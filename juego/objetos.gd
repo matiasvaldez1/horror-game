@@ -88,6 +88,7 @@ func build(juego):
 ## Etiqueta impresa de un producto suelto (marcas.gd): arriba si es chato, al frente si es caja
 ## y envolvente si es lata o botella. Solo se ve: no toca la colisión.
 func _impreso(b:RigidBody3D, marca:String):
+	b.set_meta("marca",marca)
 	# El tamaño sale de la colisión que armó nuevo(): caja o cilindro.
 	var forma:Shape3D = b.get_children().filter(func(n): return n is CollisionShape3D)[0].shape
 	if forma is CylinderShape3D:
@@ -525,6 +526,10 @@ func despertar(pos:Vector3, radio:float):
 		if b!=mano and not b.freeze and b.visible and b.global_position.distance_to(pos)<radio: b.sleeping = false
 
 func reponer(b:RigidBody3D):
+	# Lo de la cigarrera, la heladera y la plata del mostrador vuelve a su lugar (mostrador.gd).
+	if b.has_meta("mostrador"):
+		j.mostrador.rescatar(b)
+		return
 	b.transform = _inicio[b]
 	b.linear_velocity = Vector3.ZERO
 	b.angular_velocity = Vector3.ZERO
@@ -536,9 +541,11 @@ func reiniciar():
 		if is_instance_valid(r): r.queue_free()
 	_restos.clear()
 	for b in lista:
+		if b.has_meta("mostrador"): continue
 		b.show()
 		b.freeze = false
 		b.collision_layer = CAPA
 		b.collision_mask = 1|CAPA
 		reponer(b)
+	j.mostrador.reiniciar()
 	_silencio = 1.5

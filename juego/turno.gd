@@ -17,6 +17,7 @@ var ajustes = preload("res://ajustes.gd").new()
 var objetos = preload("res://objetos.gd").new()
 var mate = preload("res://mate.gd").new()
 var tareas = preload("res://tareas.gd").new()
+var mostrador = preload("res://mostrador.gd").new()
 var conversacion = preload("res://conversacion.gd").new()
 var titulo = preload("res://titulo.gd").new()
 var gomeria = preload("res://gomeria.gd").new()
@@ -58,6 +59,9 @@ func _ready():
 	mate.build(self,objetos)
 	mundo.add_child(tareas)
 	tareas.build(self,objetos)
+	# Cigarrera, heladeras, bandeja de la ventanilla y cajón de la caja.
+	mundo.add_child(mostrador)
+	mostrador.build(self)
 	mundo.add_child(gomeria)
 	gomeria.build(self)
 	mundo.add_child(clima)
@@ -151,15 +155,17 @@ func pista():
 		if guion!="": texto = "[E]  "+guion
 	var junto:String = tareas.accion(mano,blanco)
 	if junto=="": junto = mate.accion(mano,blanco)
+	if junto=="": junto = mostrador.accion(mano,blanco)
 	if junto!="" and blanco and (not mano or not objetos.es_objeto(blanco) or blanco!=mano):
 		texto = "[E]  "+junto
 		if junto=="Reponer": texto += "  ·  mantené E para seguir"
 	# Lo que la lista muestra sin [E]: blancos de herramientas o cosas que esperan otro objeto.
 	var indicio:String = tareas.indicio(mano,blanco) if texto=="" else ""
+	if indicio=="" and texto=="": indicio = mostrador.indicio(mano,blanco)
 	if mano:
 		var partes:Array[String] = []
 		# Un área que con esto en la mano no hace nada no ofrece [E].
-		var muda:bool = tareas.bloquea(mano,blanco)
+		var muda:bool = tareas.bloquea(mano,blanco) or mostrador.bloquea(mano,blanco)
 		if texto!="": partes.append(texto)
 		elif indicio!="": partes.append(indicio)
 		elif blanco is Area3D and not muda: partes.append("[E]  "+str(blanco.get_meta("prompt")))
@@ -291,8 +297,9 @@ func _input(event):
 	elif tecla and event.keycode==KEY_E and mano:
 		if tareas.accion(mano,blanco)!="": tareas.ejecutar(mano,blanco)
 		elif mate.accion(mano,blanco)!="": mate.ejecutar(mano,blanco)
+		elif mostrador.accion(mano,blanco)!="": mostrador.ejecutar(mano,blanco)
 		elif blanco is Area3D:
-			if not tareas.bloquea(mano,blanco): usar(blanco)
+			if not tareas.bloquea(mano,blanco) and not mostrador.bloquea(mano,blanco): usar(blanco)
 		elif not tareas.bloquea(mano,blanco): objetos.soltar()
 	elif (click or (tecla and event.keycode==KEY_E)) and is_instance_valid(blanco):
 		usar(blanco)
@@ -334,6 +341,9 @@ func usar(a:CollisionObject3D):
 		return
 	if id in ["pileta","anafe","tacho"]:
 		mate.ejecutar(null,a)
+		return
+	if mostrador.accion(objetos.mano,a)!="":
+		mostrador.ejecutar(objetos.mano,a)
 		return
 	if historia.accion(id): return
 	if gomeria.accion(id): return
@@ -387,9 +397,6 @@ func usar(a:CollisionObject3D):
 			var n := clampi(falta/60,1,5)
 			var resto:String = ("casi %s horas" % horas[n]) if falta%60>=30 else ("más de %s hora%s" % [horas[n-1],"s" if n>1 else ""])
 			hud.aviso("Me hice un café doble. Faltaban "+resto+" para el relevo.")
-		"heladera":
-			sonido.play_fx("clic",pos)
-			hud.aviso("Cada vez que arrancaba el motor vibraban todas las botellas.")
 		"fijo":
 			sonido.play_fx("clic",pos)
 			if llamada:

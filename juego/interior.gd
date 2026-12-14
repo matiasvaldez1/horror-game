@@ -10,6 +10,10 @@ var papel:Node3D
 var ticket:Area3D
 var radio:Node3D
 var _elapsed := 0.0
+## Lugares de la cigarrera y las heladeras que se pueden vaciar uno por uno (mostrador.gd):
+## zona, marca, centro del envase y las instancias de los lotes que lo dibujan.
+var lugares:Array = []
+var _mallas := {}
 
 func build(geometry) -> void:
 	g = geometry
@@ -94,6 +98,7 @@ func _finish_batches() -> void:
 				mult.set_instance_custom_data(i, _batches[key][i][1])
 			else:
 				mult.set_instance_color(i, _batches[key][i][1])
+		_mallas[key] = mult
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = mult
 		if impreso:
@@ -160,6 +165,28 @@ func piezas_botella(marca: String, base: Vector3) -> Array:
 		["tubo",base+Vector3(0,0.155,0),0.0525,0.111,marca],
 		["cilindro",base+Vector3(0,0.313,0),0.023,0.063,color],
 		["cilindro",base+Vector3(0,0.346,0),0.0275,0.025,TAPA.get(marca,"#d8d2c2")]]
+
+const LOTE := {"caja":"box","etiqueta":"etiqueta","cilindro":"bottle","tubo":"tubo"}
+
+## Como _poner, pero anota qué instancias de cada lote son de este lugar para poder vaciarlo.
+func _lugar(zona: String, marca: String, centro: Vector3, lista: Array) -> void:
+	var piezas := []
+	for p in lista:
+		var lote: String = LOTE[p[0]]
+		piezas.append([lote, _batches[lote].size() if _batches.has(lote) else 0])
+		_poner([p])
+	for pieza in piezas:
+		pieza.append(_batches[pieza[0]][pieza[1]][0])
+	lugares.append({"zona":zona,"marca":marca,"pos":centro,"piezas":piezas,"lleno":true})
+
+## Muestra u oculta lo que dibuja un lugar. Oculto, cada instancia queda chiquita y bajo el piso.
+func ver_lugar(i: int, ver: bool) -> void:
+	var l: Dictionary = lugares[i]
+	l.lleno = ver
+	for pieza in l.piezas:
+		var t: Transform3D = pieza[2]
+		if not ver: t = Transform3D(Basis.from_scale(Vector3.ONE*0.0001), t.origin+Vector3.DOWN*30.0)
+		_mallas[pieza[0]].set_instance_transform(pieza[1], t)
 
 func _poner(lista: Array) -> void:
 	for p in lista:
@@ -326,11 +353,14 @@ func _drinks() -> void:
 				if x > -3.5 and j == 1 and i >= 5 and i <= 7: continue
 				var px: float = x - 0.424 + i*0.12
 				var marca: String = HELADERAS[n][j][floori(i/3.0)]
-				_poner(piezas_botella(marca,Vector3(px,y,-2.921)))
+				var envase := piezas_botella(marca,Vector3(px,y,-2.921))
+				# Cada botella, y cada lata de la pila, se saca por separado.
+				var paso := 3 if marca.begins_with("lata_") else 4
+				for k in range(0,envase.size(),paso):
+					_lugar("heladera"+str(n),marca,envase[k][1],envase.slice(k,k+paso))
 				_item(Vector3(px,y+0.03,-2.808),Vector3(0.067,0.027,0.006),"#f1ebcf")
 		g.light(self,Vector3(x,1.289,-2.417),"#a8daff",0.58,1.93)
 		n += 1
-	g.action(self,Vector3(-3.64,1.11,-2.803),Vector3(2.33,1.921,0.14),"heladera","Revisar la heladera")
 
 ## Góndolas: por cada una (z) y cada cara, filas de abajo (j = 0) hacia arriba con cinco marcas
 ## de a tres lugares. Los huecos de reposición tienen la misma marca que sale de la caja.
@@ -411,8 +441,8 @@ func _cigarrera() -> void:
 		for c in 12:
 			var marca: String = atados[floori(c/2.0+f)%atados.size()]
 			var px := x0-0.3575+c*0.065
-			_item(Vector3(px,y+0.05,z-0.02),Vector3(0.055,0.088,0.023),g.marca(marca).color)
-			_etiqueta(Vector3(px,y+0.05,z-0.0325),Vector2(0.054,0.087),marca,PI)
+			_lugar("cigarrera",marca,Vector3(px,y+0.05,z-0.02),[["caja",Vector3(px,y+0.05,z-0.02),Vector3(0.055,0.088,0.023),g.marca(marca).color,0.0],
+				["etiqueta",Vector3(px,y+0.05,z-0.0325),Vector2(0.054,0.087),marca,PI]])
 		_b(x0,y+0.012,z-0.078,0.84,0.022,0.006,"#d8cfa8")
 	_b(x0,1.215,4.77,0.84,0.07,0.006,"#f2ecd8")
 	_text("FUMAR ES PERJUDICIAL PARA LA SALUD",x0,1.215,4.765,0.78,"#2a2018",PI)

@@ -1298,3 +1298,25 @@ for(const [a,d,f1,f2] of [[.5,.9,2600,380],[2.4,1.3,420,3100],[4.3,.7,1900,900],
   tone(a,d,.05,f1,f2,0,.15,.25)
 aire(true,.02)
 save('radio_estatica',.6,.4)
+
+// Mostrador (0.7): la puerta de la heladera y el cajón de la caja. Semilla propia.
+seed=67000412
+// Abre: el burlete despega con un chupón, la hoja de vidrio tiembla y el motor se oye un poco más.
+start(.95)
+noise(.01,.06,.5,260,1.4,40,.002);tone(.012,.09,.35,95,70,28,.002)
+noise(.05,.5,.08,3200,.8,6,.04,.2)
+for(const f of [1810,2470,3390])tone(.06,.5,.03,f,f*.995,9,.002)
+tone(.1,.8,.06,50,50,0,.2,.3);noise(.1,.8,.06,140,2,0,.2,.3)
+save('mostrador_heladera_abre',.62)
+// Cierra: golpe sordo de goma contra el marco y el vidrio que vibra corto.
+start(.6)
+impulse(.01,92,0,.7);noise(.012,.12,.45,180,1.1,30,.001)
+for(const f of [1760,2510])tone(.02,.32,.03,f,f*.99,14,.001)
+noise(.03,.1,.12,2600,.9,40,.001)
+save('mostrador_heladera_cierra',.62)
+// Cajón: corre sobre las guías y frena contra el tope, con las monedas que saltan.
+start(.62)
+noise(.01,.2,.14,900,.7,4,.02,.03);tone(.01,.2,.03,240,180,4,.02,.03)
+impulse(.22,190,.2,.8)
+for(let i=0;i<6;i++){const f=3800+1600*rng();tone(.23+.1*rng(),.08,.05,f,f,40,.001)}
+save('mostrador_cajon',.66)
