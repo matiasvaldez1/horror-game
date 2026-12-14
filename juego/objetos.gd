@@ -57,13 +57,20 @@ func build(juego):
 	for i in golosinas.size():
 		var o:Array = golosinas[i]
 		var marca:Dictionary = g.marca(o[1])
-		_impreso(nuevo(o[0]+str(i),marca.nombre,Vector3(3.08+(i%3)*.2,.44+i*.07,1.19+floori(i/3.0)*.18),o[2],o[3],marca.color,o[4],o[5]),o[1])
+		# La séptima va parada en el hueco entre los dos alfajores: una tercera fila caía afuera del canasto.
+		var lugar := Vector3(3.08+(i%3)*.2,.44+i*.07,1.19+floori(i/3.0)*.18) if i<6 else Vector3(3.18,.44,1.19)
+		_impreso(nuevo(o[0]+str(i),marca.nombre,lugar,o[2],o[3],marca.color,o[4],o[5]),o[1])
 	# Huecos de las góndolas y frente de la heladera.
 	for z in [-1.401,.392]:
 		for cara in [-1,1]:
 			var pz:float = z+.408*cara
 			var lata:String = ["lata_esprait","lata_fanti"][(cara+1)/2]
-			_impreso(nuevo("lata_g"+str(z)+str(cara),g.marca(lata).nombre,Vector3(-3.714,1.212,pz),"lata",Vector3(.033,.122,.033),g.marca(lata).color,.36,"lata"),lata)
+			var b := nuevo("lata_g"+str(z)+str(cara),g.marca(lata).nombre,Vector3(-3.714,1.212,pz),"lata",Vector3(.033,.122,.033),g.marca(lata).color,.36,"lata")
+			_impreso(b,lata)
+			# El estante no tiene colisión propia (queda adentro de la de la góndola): la lata espera
+			# quieta en el hueco hasta que se agarra. Suelta, se caía al piso apenas arrancaba el turno.
+			b.set_meta("estante",true)
+			b.freeze = true
 	_impreso(nuevo("vino","vino Termidol en caja",Vector3(-1.62,0,-2.45),"caja",Vector3(.072,.19,.072),"#7b1f2a",1.05,"carton"),"termidol")
 	for i in 3:
 		var envase:String = ["siete_op","kilmes","siete_op"][i]
@@ -289,6 +296,11 @@ func soltar(con_cuidado:=true):
 			_derecho_y_apoyado(b)
 			# Q llega desde _input: el paso de física pisaría la posición. Se repite al empezar el próximo.
 			get_tree().physics_frame.connect(_derecho_y_apoyado.bind(b),CONNECT_ONE_SHOT)
+		else:
+			# Lo demás baja hasta lo que tiene abajo con el giro que traía: el atado parado que caía
+			# quince centímetros se volcaba de canto y quedaba mirando para otro lado.
+			_apoyar(b,false)
+			get_tree().physics_frame.connect(_apoyado.bind(b),CONNECT_ONE_SHOT)
 		j.sonido.play_fx("soltar",b.global_position)
 
 func _derecho_y_apoyado(b:RigidBody3D):
@@ -297,13 +309,18 @@ func _derecho_y_apoyado(b:RigidBody3D):
 	b.angular_velocity = Vector3.ZERO
 	_apoyar(b)
 
+func _apoyado(b:RigidBody3D):
+	if b==mano: return
+	b.angular_velocity = Vector3.ZERO
+	_apoyar(b,false)
+
 ## Lo apoya en la superficie que se mira, si está a mano. Si no, lo baja hasta lo que tiene abajo.
-func _apoyar(b:RigidBody3D):
-	var medio := _alto(b)*.5
+func _apoyar(b:RigidBody3D, mirada:=true):
+	var medio := _medio(b)
 	var mundo := get_world_3d().direct_space_state
 	var cam:Camera3D = j.nico.cam
 	var mira := PhysicsRayQueryParameters3D.create(cam.global_position,cam.global_position-cam.global_basis.z*1.6,1)
-	var punto := mundo.intersect_ray(mira)
+	var punto := mundo.intersect_ray(mira) if mirada else {}
 	if not punto.is_empty() and punto.normal.y>.7:
 		var ahi:Vector3 = punto.position+Vector3.UP*(medio+.004)
 		if _libre(b,ahi):
@@ -318,6 +335,20 @@ func _apoyar(b:RigidBody3D):
 	if destino.y<b.global_position.y and _libre(b,destino):
 		b.global_position = destino
 		b.linear_velocity = Vector3.ZERO
+
+## Media altura en vertical con el giro que tiene: un atado acostado no mide lo mismo que parado.
+func _medio(b:RigidBody3D) -> float:
+	var base := b.global_basis.orthonormalized()
+	for c in b.get_children():
+		if c is CollisionShape3D:
+			if c.shape is BoxShape3D:
+				var t:Vector3 = c.shape.size*.5
+				return absf(base.x.y)*t.x+absf(base.y.y)*t.y+absf(base.z.y)*t.z
+			if c.shape is CylinderShape3D:
+				var y := absf(base.y.y)
+				return y*c.shape.height*.5+sqrt(maxf(0.0,1.0-y*y))*c.shape.radius
+			if c.shape is SphereShape3D: return c.shape.radius
+	return _alto(b)*.5
 
 func _alto(b:RigidBody3D) -> float:
 	for c in b.get_children():
@@ -424,7 +455,12 @@ func _physics_process(dt:float):
 		if b!=mano and b.get_contact_count()>0 and b.linear_velocity.length()<.08 and b.angular_velocity.length()<.9:
 			var quieto:float = b.get_meta("quieto",0.0)+dt
 			b.set_meta("quieto",quieto)
-			if quieto>.8: b.sleeping = true
+			# Se duerme sin velocidad: con la que traía del último balanceo, el motor lo volvía a
+			# despertar en el cuadro siguiente y el cilindro cabeceaba de un canto al otro sin parar.
+			if quieto>.8:
+				b.linear_velocity = Vector3.ZERO
+				b.angular_velocity = Vector3.ZERO
+				b.sleeping = true
 		else: b.set_meta("quieto",0.0)
 		var antes:Vector3 = b.get_meta("v",Vector3.ZERO)
 		var cambio := (antes-b.linear_velocity).length()
@@ -519,9 +555,14 @@ func _sostener(dt:float):
 		_soltar_lejos = 0.0
 	elif _soltar_lejos>.25:
 		# Trabado detrás del mostrador: si en la mano hay lugar, vuelve a la mano. Si no, se deja con cuidado.
+		# La mano puede quedar unos centímetros adentro del mueble (girarse con una caja al lado de la
+		# góndola): se prueba un poco más arriba antes de soltarlo.
 		_soltar_lejos = 0.0
-		if _libre(mano,meta): mano.global_position = meta
-		else: soltar()
+		for alto in [0.0,.05,.1,.15,.2]:
+			if _libre(mano,meta+Vector3.UP*alto):
+				mano.global_position = meta+Vector3.UP*alto
+				return
+		soltar()
 
 func romper(b:RigidBody3D):
 	var pos := b.global_position
@@ -582,6 +623,7 @@ func reponer(b:RigidBody3D):
 	b.linear_velocity = Vector3.ZERO
 	b.angular_velocity = Vector3.ZERO
 	b.sleeping = false
+	if b.has_meta("estante"): b.freeze = true
 
 func reiniciar():
 	if mano: soltar(false)

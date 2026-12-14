@@ -99,6 +99,11 @@ func _tope(pos: Vector3, size: Vector3) -> void:
 	var body := StaticBody3D.new()
 	add_child(body)
 	body.position = pos
+	# El tope no se ve: lo que se revolea contra él cae ahí y no rebota de vuelta desde el aire.
+	var sordo := PhysicsMaterial.new()
+	sordo.bounce = 1.0
+	sordo.absorbent = true
+	body.physics_material_override = sordo
 	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = size

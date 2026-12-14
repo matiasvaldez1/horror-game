@@ -65,6 +65,24 @@ func ejecutar():
 	j.ui.aceptada.emit(j.ui.opciones.find("Explorar la estación"))
 	await segundos(2.2)
 
+	# Nada tiembla solo: con la cámara quieta, lo apoyado en el mostrador y las latas no se mueven en dos segundos y duermen.
+	var quietos:Array[RigidBody3D] = []
+	for b in o.lista:
+		var id:String = b.get_meta("id")
+		if b.visible and not b.freeze and (id in ["mate","termo","yerba","bombilla","atado","encendedor","encendedor2","birome","cuaderno","calculadora"] or b.get_meta("material")=="lata"):
+			quietos.append(b)
+	var nombres:Array = quietos.map(func(b): return b.get_meta("id"))
+	verificar(nombres.has("mate") and nombres.has("termo") and nombres.has("yerba") and quietos.size()>=8,"objetos del mostrador para medir el temblor: "+str(nombres))
+	await segundos(1.0)
+	var fotos := {}
+	for b in quietos: fotos[b] = b.global_transform
+	await segundos(2.0)
+	for b in quietos:
+		var t0:Transform3D = fotos[b]
+		var corrido:float = t0.origin.distance_to(b.global_position)
+		var giro:float = rad_to_deg((t0.basis.orthonormalized().inverse()*b.global_basis.orthonormalized()).get_rotation_quaternion().get_angle())
+		verificar(corrido<.0002 and giro<.02 and b.sleeping,"%s quieto y dormido (%.5f m, %.3f°, %s)" % [b.get_meta("id"),corrido,giro,"duerme" if b.sleeping else "despierto"])
+
 	# Agarrar el mate mirándolo desde atrás del mostrador.
 	await mirar(Vector3(.37,.02,3.25),m.mate.global_position)
 	verificar(j.blanco==m.mate,"mirar el mate, vi "+str(j.blanco))
