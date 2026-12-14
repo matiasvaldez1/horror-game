@@ -2,7 +2,6 @@ extends Node
 ## Cámara de las charlas. Entra suave, encuadra la cara, deja espiar un poco y vuelve.
 
 const ALTO := 52.0
-const FOV := 52.0
 const ENTRADA := .6
 const SALIDA := .4
 var j
@@ -15,6 +14,11 @@ var _yaw0 := 0.0
 var _pitch0 := 0.0
 var _fov0 := 65.0
 var _mira := Vector2.ZERO
+var _ojos := Vector3.ZERO
+var _lado0 := Vector2.ZERO
+var _salida0 := 0.0
+var _lado_salida := Vector2.ZERO
+var _fov_salida := 0.0
 var arriba:ColorRect
 var abajo:ColorRect
 
@@ -25,14 +29,17 @@ func montar(juego):
 
 ## Devuelve true si la charla ya estaba en pantalla, para no repetir la entrada del panel.
 func empezar(id:String) -> bool:
-	var seguia := activo and barras>.5
+	var seguia := activo and barras>0.0 and actor==id
 	if actor!="" and id!=actor: _soltar_mirada(actor)
-	if id!=actor or not seguia:
+	if not seguia:
 		foco = 0.0
 		_yaw0 = j.nico.rotation.y
 		_pitch0 = j.nico.cam.rotation.x
 		_fov0 = j.nico.cam.fov
+		_lado0 = Vector2(j.nico.cam.position.x,j.nico.cam.position.z)
+		_mira = Vector2.ZERO
 	actor = id
+	if not seguia and actor!="": _ojos = _cabeza()
 	activo = true
 	saliendo = false
 	if actor!="" and j.gente.has_method("mirar"): j.gente.mirar(actor,j.nico.cam)
@@ -41,7 +48,9 @@ func empezar(id:String) -> bool:
 func terminar():
 	if not activo: return
 	saliendo = true
-	_fov0 = j.nico.cam.fov
+	_salida0 = barras
+	_lado_salida = Vector2(j.nico.cam.position.x,j.nico.cam.position.z)
+	_fov_salida = j.nico.cam.fov
 	# Si la respuesta abre otra línea en el mismo cuadro, la charla sigue sin cortar.
 	await get_tree().process_frame
 	if not saliendo: return
@@ -52,11 +61,18 @@ func _soltar_mirada(id:String):
 	if id!="" and j.gente.has_method("mirar"): j.gente.mirar(id,null)
 
 func cortar():
+	if actor!="": _soltar_mirada(actor)
+	_asomarse(Vector2.ZERO)
+	j.nico.cam.fov = j.nico.campo_visual
 	activo = false
 	saliendo = false
 	barras = 0.0
 	actor = ""
 	_ubicar_barras()
+
+func _asomarse(lado:Vector2):
+	j.nico.cam.position.x = lado.x
+	j.nico.cam.position.z = lado.y
 
 func _cerca() -> bool:
 	if actor=="" or not j.gente.is_inside_tree(): return false
@@ -76,7 +92,9 @@ func _process(dt:float):
 	var nico = j.nico
 	if saliendo:
 		barras = move_toward(barras,0.0,dt/SALIDA)
-		nico.cam.fov = lerpf(nico.campo_visual,_fov0,smoothstep(0.0,1.0,barras))
+		var resto := smoothstep(0.0,maxf(_salida0,.001),barras)
+		nico.cam.fov = lerpf(nico.campo_visual,_fov_salida,resto)
+		_asomarse(_lado_salida*resto)
 		_ubicar_barras()
 		if barras<=0.0:
 			activo = false
@@ -88,15 +106,30 @@ func _process(dt:float):
 	_ubicar_barras()
 	if not _cerca(): return
 	var e := smoothstep(0.0,1.0,foco)
-	# La cara queda arriba del panel de subtítulos.
-	var hacia:Vector3 = _cabeza()+Vector3.DOWN*.17-nico.cam.global_position
+	# Al hablar desde la caja, Nico se asoma por el costado del visor.
+	# El cuerpo queda quieto y el rayo de uso sigue saliendo de la cámara.
+	var lado := Vector2.ZERO
+	var caja:bool = actor=="sergio" and nico.position.z>2.65
+	if caja:
+		lado.x = clampf(.48-nico.position.x,0.0,.29)
+		lado.y = -minf(.27,nico.position.z-2.65)
+	_asomarse(_lado0.lerp(lado,e))
+	# Seguir la mirada sin copiar cada cabeceo ni recortar la frente de cerca.
+	_ojos = _ojos.lerp(_cabeza(),1.0-exp(-dt*8.0))
+	var hacia:Vector3 = _ojos-nico.cam.global_position
+	var distancia := hacia.length()
+	var plano := clampf(52.0-(distancia-1.35)*19.0,36.0,60.0)
+	var lente := minf(38.0 if caja else plano,nico.campo_visual)
+	hacia.y -= distancia*tan(deg_to_rad(lente*.5))*.24
 	if not j.prueba:
 		var vista:Vector2 = j.get_viewport().get_visible_rect().size
 		var m:Vector2 = (j.get_viewport().get_mouse_position()/vista*2.0-Vector2.ONE).clamp(-Vector2.ONE,Vector2.ONE)
-		_mira = _mira.lerp(Vector2(-m.x*.2,-m.y*.11),minf(dt*3.5,1.0))
+		# Recorrer las respuestas con el cursor no inclina la cámara hacia el piso.
+		var margen := Vector2(signf(m.x)*smoothstep(.68,1.0,absf(m.x)),minf(m.y,0.0))
+		_mira = _mira.lerp(-margen*Vector2(.09,.05),1.0-exp(-dt*4.0))
 	var yaw := atan2(-hacia.x,-hacia.z)+_mira.x
 	var pitch := atan2(hacia.y,Vector2(hacia.x,hacia.z).length())+_mira.y
 	nico.rotation.y = lerp_angle(_yaw0,yaw,e)
 	nico.cam.rotation.x = lerpf(_pitch0,pitch,e)
 	nico.cam.rotation.z = 0.0
-	nico.cam.fov = lerpf(_fov0,FOV,e)
+	nico.cam.fov = lerpf(_fov0,lente,e)

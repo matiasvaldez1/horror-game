@@ -9,7 +9,7 @@ var _vidrios := {}
 # Cada actor tiene su capa visual propia desde la 13: la luz de su cara solo toca sus mallas,
 # así no ilumina el vidrio ni a nadie que esté del otro lado de una puerta.
 const CAPA_CARA := 12
-const RELLENO := {"mariana":.75,"hombre":.4,"ruben":.6,"sergio":.6,"cliente":.55}
+const RELLENO := {"mariana":.75,"hombre":.4,"ruben":.6,"sergio":.16,"cliente":.55}
 
 class Actor:
 	var raiz: Node3D

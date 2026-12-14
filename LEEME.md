@@ -1,5 +1,10 @@
 # Turno noche · Despertame a las tres y media
 
+## Versión 0.6.1
+
+- **Capturas del turno.** F4 o Ctrl + P guarda la vista sin interfaz, incluso durante la pausa. Con Shift se incluye todo lo que se ve en pantalla, desde los diálogos hasta los datos de F1. Los PNG se guardan en la carpeta `Turno Noche - Capturas` de Descargas.
+- **Charlas.** Nico se asoma al hablar con Sergio desde la caja. La cámara acompaña la mirada sin copiar cada cabeceo y mantiene el encuadre al elegir una respuesta. Al pausar, el texto se detiene y sigue desde la misma letra cuando volvés.
+
 ## Versión 0.6
 
 - **El turno antes de las dos.** Después de Rubén hay al menos cuatro minutos y medio de juego antes del cierre. Un camionero pide un atado y una gaseosa por la ventanilla. Escuchá el pedido, pasá por la caja y volvé a cobrarle. Si lo dejás esperando, sigue viaje. Si te trabás con la lista, Sergio llama al fijo.
@@ -103,6 +108,8 @@ Es un capítulo de prueba que une dos momentos de la misma noche mediante una el
 | F1 | Ctrl + D | Pausar y abrir Control de turno. Esc o F1 vuelve al estado anterior |
 | F2 | Ctrl + M | Dibujar los volúmenes de interacción cercanos, incluso detrás de paredes. Naranja indica el objeto bajo la mira |
 | F3 | Ctrl + I | Alternar el visor en vivo con etapa, segundos, FPS, coordenadas, objeto y decisiones |
+| F4 | Ctrl + P | Guardar una captura limpia del mundo 3D |
+| Shift + F4 | Ctrl + Shift + P | Guardar una captura con la interfaz |
 
 También podés entrar desde Esc → Panel de desarrollo. Si tu Mac usa las teclas de función para brillo o Mission Control, probá con Fn o usá las alternativas de la tabla.
 

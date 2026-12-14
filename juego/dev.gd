@@ -42,6 +42,10 @@ var boton_marcas:Button
 var objetivo:Label
 var restaurar_hud := false
 var ultima_mira := "—"
+var carpeta_capturas := OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS).path_join("Turno Noche - Capturas")
+var guardando := false
+var aviso_foto:Label
+var aviso_hasta_foto := 0
 
 func montar(juego):
 	j = juego
@@ -78,8 +82,12 @@ func anotar(t:String):
 	if eventos.size()>80: eventos.pop_front()
 
 func _input(e:InputEvent):
-	if j.ajustes.visible: return
 	if not e is InputEventKey or not e.pressed or e.echo: return
+	if e.keycode==KEY_F4 or (e.ctrl_pressed and e.keycode==KEY_P):
+		get_viewport().set_input_as_handled()
+		capturar(e.shift_pressed)
+		return
+	if j.ajustes.visible: return
 	if e.keycode==KEY_F1 or (e.ctrl_pressed and e.keycode==KEY_D):
 		get_viewport().set_input_as_handled()
 		if panel.visible: cerrar()
@@ -93,6 +101,35 @@ func _input(e:InputEvent):
 	elif panel.visible and e.keycode==KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		cerrar()
+
+## El SubViewport sigue mostrando el mundo con el menú abierto. La captura
+## limpia no necesita esconder la interfaz ni reanudar la simulación.
+func capturar(con_interfaz:bool):
+	if guardando or DisplayServer.get_name()=="headless": return
+	guardando = true
+	aviso_foto.hide()
+	await RenderingServer.frame_post_draw
+	var pantalla:Viewport = get_viewport() if con_interfaz else j.vista
+	var imagen := pantalla.get_texture().get_image()
+	if not con_interfaz:
+		imagen.resize(j.vista.size.x*2,j.vista.size.y*2,Image.INTERPOLATE_NEAREST)
+	var fecha := Time.get_datetime_string_from_system().replace(":","-").replace("T"," ")
+	var base := carpeta_capturas.path_join("%s - %s" % [fecha,etapa()])
+	var ruta := base+".png"
+	var numero := 2
+	while FileAccess.file_exists(ruta):
+		ruta = base+" (%d).png" % numero
+		numero += 1
+	var error := DirAccess.make_dir_recursive_absolute(carpeta_capturas)
+	if error==OK: error = imagen.save_png(ruta)
+	if error==OK:
+		anotar("Captura  /  "+ruta.get_file())
+		aviso_foto.text = "Captura guardada en Descargas / Turno Noche - Capturas"
+	else:
+		aviso_foto.text = "No se pudo guardar la captura · "+error_string(error)
+	aviso_foto.show()
+	aviso_hasta_foto = Time.get_ticks_msec()+2100
+	guardando = false
 
 func abrir():
 	if bloqueado or panel.visible: return
@@ -138,6 +175,7 @@ func toggle_visor():
 	actualizar()
 
 func _process(_delta):
+	if aviso_foto.visible and Time.get_ticks_msec()>=aviso_hasta_foto: aviso_foto.hide()
 	if not panel.visible and not visor.visible: return
 	if Time.get_ticks_msec()-ultimo<100: return
 	ultimo = Time.get_ticks_msec()
@@ -255,7 +293,7 @@ func cambiar_alarma():
 	actualizar()
 
 func copiar():
-	var datos := "Turno Noche 0.6 · Godot "+str(Engine.get_version_info().string)+"\n"+resumen_estado()
+	var datos := "Turno Noche %s · Godot " % ProjectSettings.get_setting("application/config/version")+str(Engine.get_version_info().string)+"\n"+resumen_estado()
 	datos+="\nObjetivo  "+h.OBJETIVOS.get(h.etapa,"—")+"\nDiálogo  "+h.pendiente+"\nEventos\n"+"\n".join(eventos)+"\nRitmo\n"+h.resumen_ritmo()
 	if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
 		DisplayServer.clipboard_set(datos)
@@ -382,5 +420,9 @@ func construir():
 	boton_marcas=boton(p,"",20,565,137,34,toggle_marcas)
 	ver=boton(p,"",165,565,137,34,toggle_visor)
 	boton(p,"Esc  Volver",310,565,138,34,cerrar)
+	texto(panel,"F4   Captura limpia      Shift + F4   Con interfaz",28,613,615,23,13,PAPEL).add_theme_constant_override("outline_size",4)
+	aviso_foto=texto(self,"",28,153,640,30,14,PAPEL)
+	aviso_foto.add_theme_constant_override("outline_size",5)
+	aviso_foto.hide()
 	aviso=texto(p,"",20,600,440,24,12,NARANJA)
 	panel.hide()

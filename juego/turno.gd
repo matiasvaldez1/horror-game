@@ -196,6 +196,8 @@ func poner_pausa(valor:bool):
 	hud.menu.visible = valor
 	mundo.process_mode = Node.PROCESS_MODE_DISABLED if valor else Node.PROCESS_MODE_INHERIT
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if valor or ui.modo!="" else Input.MOUSE_MODE_CAPTURED
+	# También se detienen la máquina de escribir y la entrada de los subtítulos.
+	ui.process_mode = mundo.process_mode
 	ui.visible = not valor
 	if valor: hud.seguir.grab_focus()
 

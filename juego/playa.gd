@@ -454,7 +454,8 @@ func _campo() -> void:
 			crown.mesh.top_radius = 0.32
 			crown.rotation.z = azar.randf_range(-0.2,0.19)
 			crown.add_to_group("copas")
-	for x in [-17.3,-15.4,11.5,12.78]:
+	# Las dos ventanas de la derecha quedan a un costado del saludo en el surtidor 2.
+	for x in [-17.3,-15.4,21.0,22.28]:
 		g.box(self,Vector3(x,1.79,-41),Vector3(0.38,0.28,0.2),AMBAR,false,1.4)
 
 func carga(fraccion:float) -> void:

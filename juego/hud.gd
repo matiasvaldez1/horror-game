@@ -102,7 +102,7 @@ func montar(juego):
 	menu = rect(self,Vector2.ZERO,Vector2(1152,648),Color("#06090ceb"))
 	menu.visible = false
 	a_maquina(rotulo(menu,"TURNO NOCHE",Vector2(0,44),Vector2(1152,60),40,true))
-	rotulo(menu,"Despertame a las tres y media    /    Prueba 0.6",Vector2(0,103),Vector2(1152,28),13,true).modulate = naranja
+	rotulo(menu,"Despertame a las tres y media    /    Prueba %s" % ProjectSettings.get_setting("application/config/version"),Vector2(0,103),Vector2(1152,28),13,true).modulate = naranja
 	seguir = boton(menu,"Volver al turno",158,func(): juego.poner_pausa(false))
 	boton_ajustes = boton(menu,"Ajustes",214,juego.ajustes.abrir)
 	boton(menu,"Volver a la caja",270,func(): juego.cerrar(); juego.nico.inicio(); juego.poner_pausa(false))

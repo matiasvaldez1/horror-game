@@ -45,7 +45,7 @@ perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --headless -
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --alternativa
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --intermedia
-for caso in gomeria clima mate perro radio salto; do
+for caso in gomeria clima mate perro radio salto dialogos; do
     perl -e 'alarm shift; exec @ARGV' 450 "./Jugar Turno Noche.command" --headless --script "res://prueba_${caso}.gd"
 done
 ```
@@ -55,6 +55,8 @@ Rutas de `--historia`: la principal termina en *Amanecer* llamando a la comisar�
 Todas tienen que terminar con 0 fallos o 0 errores. En esta Mac no existe `timeout`: hay que usar el envoltorio de `perl` que está arriba. Corridas con ventana (sin `--headless`) guardan capturas en `/tmp`.
 
 En la 0.6, `prueba_salto.gd` cubre el reloj atrasado, la espera con las manos ocupadas el salto de las 03:12 y 48 combinaciones de carteles de final. Las rutas de historia pasan por la ventanilla del camionero y comprueban el CSV en un archivo temporal. El de partidas reales está en `~/Library/Application Support/Godot/app_userdata/Turno Noche/ritmo.csv` en macOS. Revisar también los mensajes de Godot en el registro, incluso si el script devuelve cero.
+
+Para revisar la cámara de Sergio y Mariana y los dos atajos de captura con imagen, corré `"./Jugar Turno Noche.command" --windowed --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 --script res://prueba_dialogos.gd`. El registro indica las rutas de las capturas temporales. La versión que usan el HUD y el panel sale de `config/version` en `project.godot`. Mantenela sincronizada con el preset de macOS.
 
 ## Exportar
 
