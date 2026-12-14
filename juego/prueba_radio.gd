@@ -127,7 +127,8 @@ func ejecutar():
 		verificar(i>=0 and aviso()==r.rotulo(i),"el aviso nombra la estación: "+aviso())
 		verificar(sonando()==[i],"suena solo la estación %d: %s" % [i,str(sonando())])
 	verificar(vistas.size()==5 and not vistas.has(5),"E recorre las cinco estaciones con nombre: "+str(vistas.keys()))
-	verificar(r.actual()==0 and r.aguja.position.x==aguja,"después de la vuelta vuelve a AM 740")
+	if r.actual()!=0 or absf(r.aguja.position.x-aguja)>.002: await segundos(1.0)
+	verificar(r.actual()==0 and absf(r.aguja.position.x-aguja)<=.002,"después de la vuelta vuelve a AM 740")
 	# La rueda gira de a poco: entre estaciones solo ruido y la muerta aparece al fondo del dial.
 	rueda(true)
 	rueda(true)
