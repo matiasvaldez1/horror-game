@@ -43,7 +43,7 @@ func ejecutar(turno) -> bool:
 	nico = juego.nico
 	for a in juego.get_tree().get_nodes_in_group("interactivos"):
 		areas[a.get_meta("id")]=a
-	verificar(areas.size()==44,"cantidad de interacciones")
+	verificar(areas.size()==45,"cantidad de interacciones")
 	nico.position.y = .002
 	nico.caminar(1.0/60.0)
 	nico.position.y = .002

@@ -17,6 +17,10 @@ const GAIN := {
 	"bolsa": -11.0, "tapa": -6.0, "gato": -9.0, "trapear": -13.0, "barrer": -13.0, "estante": -10.0,
 	"frotar": -15.0, "varilla": -11.0, "rafaga": -9.0, "perro": -10.0, "bocina": -9.0,
 	"persiana": -8.0, "compresor": -13.0,
+	"perro_ladrido0": -5.0, "perro_ladrido1": -5.0, "perro_ladrido_corto": -9.0, "perro_lejos": -13.0,
+	"perro_gemido": -13.0, "perro_grunido": -9.0, "perro_jadeo": -19.0, "perro_collar": -21.0,
+	"perro_pata0": -22.0, "perro_pata1": -22.0, "perro_pata2": -22.0, "perro_pata3": -22.0,
+	"perro_pique": -12.0, "perro_sacudida": -13.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
@@ -27,6 +31,10 @@ const RADIOS := {
 	"pasos_afuera": 10.0, "puerta_tension": 10.0, "rotura_vidrio": 4.0,
 	"tapa": 8.0, "gato": 6.0, "rafaga": 14.0, "perro": 30.0, "bocina": 40.0,
 	"persiana": 8.0, "compresor": 5.0,
+	"perro_ladrido0": 14.0, "perro_ladrido1": 14.0, "perro_ladrido_corto": 8.0, "perro_lejos": 45.0,
+	"perro_gemido": 4.5, "perro_grunido": 3.5, "perro_jadeo": 1.6, "perro_collar": 1.6,
+	"perro_pata0": 1.4, "perro_pata1": 1.4, "perro_pata2": 1.4, "perro_pata3": 1.4,
+	"perro_pique": 3.0, "perro_sacudida": 3.0,
 }
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
 
@@ -188,20 +196,24 @@ func _process(delta: float) -> void:
 			_truck.play()
 			_traffic_wait = _rng.randf_range(34.0, 75.0)
 
-func play_fx(id: String, pos: Vector3) -> void:
+## Devuelve la fuente, por si hay que cortarla antes de tiempo (el perro que se calla de golpe).
+func play_fx(id: String, pos: Vector3) -> AudioStreamPlayer3D:
 	if not GAIN.has(id):
-		return
+		return null
 	if id == "motor":
 		seguir_motor(pos)
 		_motor.play()
-		return
+		return null
 	var voice := _place(id, pos, GAIN[id], RADIOS.get(id, 2.0))
 	voice.finished.connect(voice.queue_free)
 	voice.play()
+	return voice
 
 # Golpes de objetos sueltos. La fuerza es el cambio de velocidad en m/s.
 func golpe(material: String, pos: Vector3, fuerza: float) -> void:
-	var voice := _place("golpe_" + material + str(_rng.randi_range(0, 2)), pos, -9.0, 1.6)
+	# La pelota del perro pica con su propio sonido.
+	var id := "perro_pique" if material == "pelota" else "golpe_" + material + str(_rng.randi_range(0, 2))
+	var voice := _place(id, pos, -9.0, 1.6)
 	voice.volume_db = -9.0 + linear_to_db(clampf(fuerza / 5.0, 0.06, 1.0))
 	voice.pitch_scale = _rng.randf_range(0.9, 1.1)
 	voice.finished.connect(voice.queue_free)

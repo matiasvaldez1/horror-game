@@ -20,6 +20,7 @@ var tareas = preload("res://tareas.gd").new()
 var conversacion = preload("res://conversacion.gd").new()
 var titulo = preload("res://titulo.gd").new()
 var gomeria = preload("res://gomeria.gd").new()
+var perro = preload("res://perro.gd").new()
 var dev
 var blanco:CollisionObject3D
 var radio := false
@@ -58,6 +59,9 @@ func _ready():
 	tareas.build(self,objetos)
 	mundo.add_child(gomeria)
 	gomeria.build(self)
+	# Chiquito, el perro del playón. Necesita los objetos (la pelota) y el auto ya armados.
+	mundo.add_child(perro)
+	perro.build(self)
 	var pantalla := TextureRect.new()
 	pantalla.texture = vista.get_texture()
 	pantalla.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -312,6 +316,7 @@ func accion_puerta(id:String):
 func usar(a:CollisionObject3D):
 	var id:String = a.get_meta("id")
 	if dev: dev.anotar("Usar  /  "+id)
+	if perro.accion(id): return
 	var pos := a.global_position
 	if objetos.es_objeto(a):
 		objetos.agarrar(a)
