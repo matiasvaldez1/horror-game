@@ -95,45 +95,45 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Baño: papel, jabón líquido y el espejo.
 - `lista.tanques` — juego/copy/textos.md:170 — juego/tareas.gd:35  
   Medir los tanques con la varilla. Anotar en la planilla.
-- `lista.papel.nico` — juego/copy/textos.md:173 — juego/tareas.gd:428  
+- `lista.papel.nico` — juego/copy/textos.md:173 — juego/tareas.gd:443  
   Nico:
-- `lista.papel.firma` — juego/copy/textos.md:176 — juego/tareas.gd:431  
+- `lista.papel.firma` — juego/copy/textos.md:176 — juego/tareas.gd:446  
   —S.
-- `lista.corto.basura` — juego/copy/textos.md:179 — juego/tareas.gd:435  
+- `lista.corto.basura` — juego/copy/textos.md:179 — juego/tareas.gd:450  
   Basura
-- `lista.corto.trapear` — juego/copy/textos.md:182 — juego/tareas.gd:435  
+- `lista.corto.trapear` — juego/copy/textos.md:182 — juego/tareas.gd:450  
   Trapear
-- `lista.corto.playon` — juego/copy/textos.md:185 — juego/tareas.gd:435  
+- `lista.corto.playon` — juego/copy/textos.md:185 — juego/tareas.gd:450  
   Playón
-- `lista.corto.bano` — juego/copy/textos.md:188 — juego/tareas.gd:435  
+- `lista.corto.bano` — juego/copy/textos.md:188 — juego/tareas.gd:450  
   Baño
-- `lista.corto.tanques` — juego/copy/textos.md:191 — juego/tareas.gd:435  
+- `lista.corto.tanques` — juego/copy/textos.md:191 — juego/tareas.gd:450  
   Tanques
-- `lista.avance.basura` — juego/copy/textos.md:194 — juego/tareas.gd:456  
+- `lista.avance.basura` — juego/copy/textos.md:194 — juego/tareas.gd:471  
   bolsas {bolsas}/3, nuevas {nuevas}/3
-- `lista.avance.trapear` — juego/copy/textos.md:197 — juego/tareas.gd:458  
+- `lista.avance.trapear` — juego/copy/textos.md:197 — juego/tareas.gd:473  
   {limpias}/{total} manchas
-- `lista.avance.playon` — juego/copy/textos.md:200 — juego/tareas.gd:467  
+- `lista.avance.playon` — juego/copy/textos.md:200 — juego/tareas.gd:482  
   papeles {barridos}/{total}, toallas {toallas}/2
-- `lista.avance.si` — juego/copy/textos.md:203 — juego/tareas.gd:469  
+- `lista.avance.si` — juego/copy/textos.md:203 — juego/tareas.gd:484  
   sí
-- `lista.avance.no` — juego/copy/textos.md:206 — juego/tareas.gd:470  
+- `lista.avance.no` — juego/copy/textos.md:206 — juego/tareas.gd:485  
   no
-- `lista.avance.bano` — juego/copy/textos.md:209 — juego/tareas.gd:471  
+- `lista.avance.bano` — juego/copy/textos.md:209 — juego/tareas.gd:486  
   papel {papel}, jabón {jabon}, espejo {espejo}
-- `lista.avance.tanques` — juego/copy/textos.md:212 — juego/tareas.gd:473  
+- `lista.avance.tanques` — juego/copy/textos.md:212 — juego/tareas.gd:488  
   medidos {medidos}/2, anotados {anotados}/2
-- `lista.si_te_da_tiempo` — juego/copy/textos.md:215 — juego/tareas.gd:480  
+- `lista.si_te_da_tiempo` — juego/copy/textos.md:215 — juego/tareas.gd:495  
   Si te da el tiempo:
-- `lista.nota_ojo` — juego/copy/textos.md:218 — juego/tareas.gd:485  
+- `lista.nota_ojo` — juego/copy/textos.md:218 — juego/tareas.gd:500  
   Ojo: el contenedor está atrás del depósito. La pileta, at…
-- `lista.nota_cierre` — juego/copy/textos.md:221 — juego/tareas.gd:486  
+- `lista.nota_cierre` — juego/copy/textos.md:221 — juego/tareas.gd:501  
   A las dos cerrá todo y atendé por ventanilla.  —S.
-- `lista.anotado_tanque` — juego/copy/textos.md:224 — juego/tareas.gd:489  
+- `lista.anotado_tanque` — juego/copy/textos.md:224 — juego/tareas.gd:504  
   {tanque} {nivel} m
-- `lista.anotado_mano` — juego/copy/textos.md:227 — juego/tareas.gd:490  
+- `lista.anotado_mano` — juego/copy/textos.md:227 — juego/tareas.gd:505  
   Anotado en la mano:  {notas}
-- `lista.titulo` — juego/copy/textos.md:230 — juego/tareas.gd:491  
+- `lista.titulo` — juego/copy/textos.md:230 — juego/tareas.gd:506  
   Lista de Sergio   /   {hora}
 
 ## tareas
@@ -170,155 +170,155 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   El baño quedó presentable. Para lo que era.
 - `tareas.listo.tanques` — juego/copy/textos.md:283 — juego/tareas.gd:43  
   Planilla de tanques completa.
-- `tareas.prompt.lista_sergio` — juego/copy/textos.md:286 — juego/tareas.gd:128  
+- `tareas.prompt.lista_sergio` — juego/copy/textos.md:286 — juego/tareas.gd:143  
   Lista de Sergio
-- `tareas.prompt.planilla_tanques` — juego/copy/textos.md:289 — juego/tareas.gd:132  
+- `tareas.prompt.planilla_tanques` — juego/copy/textos.md:289 — juego/tareas.gd:147  
   Planilla de tanques
-- `tareas.prompt.tacho_basura` — juego/copy/textos.md:292 — juego/tareas.gd:144, juego/tareas.gd:148  
+- `tareas.prompt.tacho_basura` — juego/copy/textos.md:292 — juego/tareas.gd:159, juego/tareas.gd:163  
   Tacho de basura
-- `tareas.prompt.contenedor` — juego/copy/textos.md:295 — juego/tareas.gd:187  
+- `tareas.prompt.contenedor` — juego/copy/textos.md:295 — juego/tareas.gd:202  
   Contenedor
-- `tareas.prompt.mancha_barro` — juego/copy/textos.md:298 — juego/tareas.gd:198  
+- `tareas.prompt.mancha_barro` — juego/copy/textos.md:298 — juego/tareas.gd:213  
   Mancha de barro
-- `tareas.prompt.mancha` — juego/copy/textos.md:301 — juego/tareas.gd:198  
+- `tareas.prompt.mancha` — juego/copy/textos.md:301 — juego/tareas.gd:213  
   Mancha
-- `tareas.prompt.estante_vacio` — juego/copy/textos.md:304 — juego/tareas.gd:211  
+- `tareas.prompt.estante_vacio` — juego/copy/textos.md:304 — juego/tareas.gd:226  
   Estante vacío
-- `tareas.prompt.hueco_vacio` — juego/copy/textos.md:307 — juego/tareas.gd:211  
+- `tareas.prompt.hueco_vacio` — juego/copy/textos.md:307 — juego/tareas.gd:226  
   Hueco vacío
-- `tareas.prompt.papel` — juego/copy/textos.md:310 — juego/tareas.gd:226  
+- `tareas.prompt.papel` — juego/copy/textos.md:310 — juego/tareas.gd:241  
   Papel
-- `tareas.prompt.toallero_vacio` — juego/copy/textos.md:313 — juego/tareas.gd:239  
+- `tareas.prompt.toallero_vacio` — juego/copy/textos.md:313 — juego/tareas.gd:254  
   Toallero vacío
-- `tareas.prompt.espejo_sucio` — juego/copy/textos.md:316 — juego/tareas.gd:262, juego/tareas.gd:363  
+- `tareas.prompt.espejo_sucio` — juego/copy/textos.md:316 — juego/tareas.gd:277, juego/tareas.gd:378  
   Espejo sucio
-- `tareas.prompt.portarrollos_vacio` — juego/copy/textos.md:319 — juego/tareas.gd:264  
+- `tareas.prompt.portarrollos_vacio` — juego/copy/textos.md:319 — juego/tareas.gd:279  
   Portarrollos vacío
-- `tareas.prompt.jabonera_vacia` — juego/copy/textos.md:322 — juego/tareas.gd:269  
+- `tareas.prompt.jabonera_vacia` — juego/copy/textos.md:322 — juego/tareas.gd:284  
   Jabonera vacía
-- `tareas.prompt.boca_tanque` — juego/copy/textos.md:325 — juego/tareas.gd:281  
+- `tareas.prompt.boca_tanque` — juego/copy/textos.md:325 — juego/tareas.gd:296  
   Boca del tanque de {tanque}
-- `tareas.prompt.reponer` — juego/copy/textos.md:328 — juego/tareas.gd:435, juego/tareas.gd:663, juego/tareas.gd:786, juego/tareas.gd:943, juego/turno.gd:166  
+- `tareas.prompt.reponer` — juego/copy/textos.md:328 — juego/tareas.gd:450, juego/tareas.gd:678, juego/tareas.gd:801, juego/tareas.gd:958, juego/turno.gd:166  
   Reponer
-- `tareas.prompt.sacar_bolsa` — juego/copy/textos.md:331 — juego/tareas.gd:648  
+- `tareas.prompt.sacar_bolsa` — juego/copy/textos.md:331 — juego/tareas.gd:663  
   Sacar la bolsa
-- `tareas.prompt.poner_bolsa_nueva` — juego/copy/textos.md:334 — juego/tareas.gd:649, juego/tareas.gd:660  
+- `tareas.prompt.poner_bolsa_nueva` — juego/copy/textos.md:334 — juego/tareas.gd:664, juego/tareas.gd:675  
   Poner una bolsa nueva
-- `tareas.prompt.leer_lista_sergio` — juego/copy/textos.md:337 — juego/tareas.gd:652  
+- `tareas.prompt.leer_lista_sergio` — juego/copy/textos.md:337 — juego/tareas.gd:667  
   Leer la lista de Sergio
-- `tareas.prompt.cerrar_tapa` — juego/copy/textos.md:340 — juego/tareas.gd:653  
+- `tareas.prompt.cerrar_tapa` — juego/copy/textos.md:340 — juego/tareas.gd:668  
   Cerrar la tapa
-- `tareas.prompt.abrir_tapa` — juego/copy/textos.md:343 — juego/tareas.gd:653  
+- `tareas.prompt.abrir_tapa` — juego/copy/textos.md:343 — juego/tareas.gd:668  
   Abrir la tapa
-- `tareas.prompt.anotar_planilla` — juego/copy/textos.md:346 — juego/tareas.gd:655  
+- `tareas.prompt.anotar_planilla` — juego/copy/textos.md:346 — juego/tareas.gd:670  
   Anotar en la planilla
-- `tareas.prompt.tirar_bolsa` — juego/copy/textos.md:349 — juego/tareas.gd:658  
+- `tareas.prompt.tirar_bolsa` — juego/copy/textos.md:349 — juego/tareas.gd:673  
   Tirar la bolsa
-- `tareas.prompt.llenar_balde` — juego/copy/textos.md:352 — juego/tareas.gd:661  
+- `tareas.prompt.llenar_balde` — juego/copy/textos.md:352 — juego/tareas.gd:676  
   Llenar el balde
-- `tareas.prompt.mojar_trapeador` — juego/copy/textos.md:355 — juego/tareas.gd:662  
+- `tareas.prompt.mojar_trapeador` — juego/copy/textos.md:355 — juego/tareas.gd:677  
   Mojar el trapeador
-- `tareas.prompt.poner_toallas` — juego/copy/textos.md:358 — juego/tareas.gd:664  
+- `tareas.prompt.poner_toallas` — juego/copy/textos.md:358 — juego/tareas.gd:679  
   Poner toallas
-- `tareas.prompt.poner_rollo` — juego/copy/textos.md:361 — juego/tareas.gd:665  
+- `tareas.prompt.poner_rollo` — juego/copy/textos.md:361 — juego/tareas.gd:680  
   Poner el rollo
-- `tareas.prompt.cargar_jabonera` — juego/copy/textos.md:364 — juego/tareas.gd:666  
+- `tareas.prompt.cargar_jabonera` — juego/copy/textos.md:364 — juego/tareas.gd:681  
   Cargar la jabonera
-- `tareas.prompt.medir_tanque` — juego/copy/textos.md:367 — juego/tareas.gd:667  
+- `tareas.prompt.medir_tanque` — juego/copy/textos.md:367 — juego/tareas.gd:682  
   Medir el tanque
-- `tareas.ayuda.trapeador_deposito` — juego/copy/textos.md:370 — juego/tareas.gd:685  
+- `tareas.ayuda.trapeador_deposito` — juego/copy/textos.md:370 — juego/tareas.gd:700  
   con el trapeador del depósito
-- `tareas.ayuda.papel_escoba_deposito` — juego/copy/textos.md:373 — juego/tareas.gd:687  
+- `tareas.ayuda.papel_escoba_deposito` — juego/copy/textos.md:373 — juego/tareas.gd:702  
   Papel  ·  con la escoba del depósito
-- `tareas.ayuda.rejilla_bano` — juego/copy/textos.md:376 — juego/tareas.gd:690  
+- `tareas.ayuda.rejilla_bano` — juego/copy/textos.md:376 — juego/tareas.gd:705  
   con la rejilla del baño
-- `tareas.ayuda.hay_rollos_deposito` — juego/copy/textos.md:379 — juego/tareas.gd:691  
+- `tareas.ayuda.hay_rollos_deposito` — juego/copy/textos.md:379 — juego/tareas.gd:706  
   hay rollos en el depósito y en el baño
-- `tareas.ayuda.jabon_liquido_esta` — juego/copy/textos.md:382 — juego/tareas.gd:692  
+- `tareas.ayuda.jabon_liquido_esta` — juego/copy/textos.md:382 — juego/tareas.gd:707  
   el jabón líquido está en el depósito
-- `tareas.ayuda.aca_van_no` — juego/copy/textos.md:385 — juego/tareas.gd:696  
+- `tareas.ayuda.aca_van_no` — juego/copy/textos.md:385 — juego/tareas.gd:711  
   Acá van {falta}, no {otra}
-- `tareas.ayuda.caja_en_deposito` — juego/copy/textos.md:388 — juego/tareas.gd:697  
+- `tareas.ayuda.caja_en_deposito` — juego/copy/textos.md:388 — juego/tareas.gd:712  
   la caja de {falta} está en el depósito
-- `tareas.ayuda.rollos_toallas_deposito` — juego/copy/textos.md:391 — juego/tareas.gd:698  
+- `tareas.ayuda.rollos_toallas_deposito` — juego/copy/textos.md:391 — juego/tareas.gd:713  
   rollos de toallas en el depósito
-- `tareas.ayuda.midiendo` — juego/copy/textos.md:394 — juego/tareas.gd:700  
+- `tareas.ayuda.midiendo` — juego/copy/textos.md:394 — juego/tareas.gd:715  
   Midiendo…
-- `tareas.ayuda.varilla_esta_playon` — juego/copy/textos.md:397 — juego/tareas.gd:701  
+- `tareas.ayuda.varilla_esta_playon` — juego/copy/textos.md:397 — juego/tareas.gd:716  
   la varilla está en el playón, junto a las bocas
-- `tareas.ayuda.tacho_basura_primero` — juego/copy/textos.md:400 — juego/tareas.gd:703  
+- `tareas.ayuda.tacho_basura_primero` — juego/copy/textos.md:400 — juego/tareas.gd:718  
   Tacho de basura  ·  primero tirá esta bolsa
-- `tareas.prompt.trapear` — juego/copy/textos.md:403 — juego/tareas.gd:710  
+- `tareas.prompt.trapear` — juego/copy/textos.md:403 — juego/tareas.gd:725  
   Trapear
-- `tareas.prompt.barrer` — juego/copy/textos.md:406 — juego/tareas.gd:711  
+- `tareas.prompt.barrer` — juego/copy/textos.md:406 — juego/tareas.gd:726  
   Barrer
-- `tareas.prompt.limpiar` — juego/copy/textos.md:409 — juego/tareas.gd:712  
+- `tareas.prompt.limpiar` — juego/copy/textos.md:409 — juego/tareas.gd:727  
   Limpiar
-- `tareas.ayuda.piso_limpio` — juego/copy/textos.md:412 — juego/tareas.gd:722  
+- `tareas.ayuda.piso_limpio` — juego/copy/textos.md:412 — juego/tareas.gd:737  
   Piso limpio
-- `tareas.ayuda.seco_mojalo_balde` — juego/copy/textos.md:415 — juego/tareas.gd:725  
+- `tareas.ayuda.seco_mojalo_balde` — juego/copy/textos.md:415 — juego/tareas.gd:740  
   Seco: mojalo en el balde
-- `tareas.ayuda.balde_vacio_llenalo` — juego/copy/textos.md:418 — juego/tareas.gd:725  
+- `tareas.ayuda.balde_vacio_llenalo` — juego/copy/textos.md:418 — juego/tareas.gd:740  
   Balde vacío: llenalo en la pileta de atrás del mostrador
-- `tareas.ayuda.queda_1_mancha` — juego/copy/textos.md:421 — juego/tareas.gd:726  
+- `tareas.ayuda.queda_1_mancha` — juego/copy/textos.md:421 — juego/tareas.gd:741  
   queda 1 mancha
-- `tareas.ayuda.quedan_manchas` — juego/copy/textos.md:424 — juego/tareas.gd:726  
+- `tareas.ayuda.quedan_manchas` — juego/copy/textos.md:424 — juego/tareas.gd:741  
   quedan {n} manchas
-- `tareas.ayuda.trapeando` — juego/copy/textos.md:427 — juego/tareas.gd:727  
+- `tareas.ayuda.trapeando` — juego/copy/textos.md:427 — juego/tareas.gd:742  
   Trapeando
-- `tareas.ayuda.mantene_trapear` — juego/copy/textos.md:430 — juego/tareas.gd:727  
+- `tareas.ayuda.mantene_trapear` — juego/copy/textos.md:430 — juego/tareas.gd:742  
   Mantené clic para trapear
-- `tareas.ayuda.trapeador_mojado` — juego/copy/textos.md:433 — juego/tareas.gd:728  
+- `tareas.ayuda.trapeador_mojado` — juego/copy/textos.md:433 — juego/tareas.gd:743  
   Trapeador mojado
-- `tareas.ayuda.playon_barrido` — juego/copy/textos.md:436 — juego/tareas.gd:731  
+- `tareas.ayuda.playon_barrido` — juego/copy/textos.md:436 — juego/tareas.gd:746  
   Playón barrido
-- `tareas.ayuda.queda_1_papel` — juego/copy/textos.md:439 — juego/tareas.gd:732  
+- `tareas.ayuda.queda_1_papel` — juego/copy/textos.md:439 — juego/tareas.gd:747  
   queda 1 papel
-- `tareas.ayuda.quedan_papeles` — juego/copy/textos.md:442 — juego/tareas.gd:732  
+- `tareas.ayuda.quedan_papeles` — juego/copy/textos.md:442 — juego/tareas.gd:747  
   quedan {n} papeles
-- `tareas.ayuda.barriendo` — juego/copy/textos.md:445 — juego/tareas.gd:733  
+- `tareas.ayuda.barriendo` — juego/copy/textos.md:445 — juego/tareas.gd:748  
   Barriendo
-- `tareas.ayuda.mantene_barrer` — juego/copy/textos.md:448 — juego/tareas.gd:733  
+- `tareas.ayuda.mantene_barrer` — juego/copy/textos.md:448 — juego/tareas.gd:748  
   Mantené clic para barrer
-- `tareas.ayuda.escoba_playon` — juego/copy/textos.md:451 — juego/tareas.gd:734  
+- `tareas.ayuda.escoba_playon` — juego/copy/textos.md:451 — juego/tareas.gd:749  
   Escoba  ·  {resto} en el playón
-- `tareas.ayuda.rejilla` — juego/copy/textos.md:454 — juego/tareas.gd:736, juego/tareas.gd:737  
+- `tareas.ayuda.rejilla` — juego/copy/textos.md:454 — juego/tareas.gd:751, juego/tareas.gd:752  
   Rejilla
-- `tareas.ayuda.vaho_volvia_apenas` — juego/copy/textos.md:457 — juego/tareas.gd:737  
+- `tareas.ayuda.vaho_volvia_apenas` — juego/copy/textos.md:457 — juego/tareas.gd:752  
   El vaho volvía apenas pasaba la rejilla
-- `tareas.ayuda.limpiando` — juego/copy/textos.md:460 — juego/tareas.gd:738  
+- `tareas.ayuda.limpiando` — juego/copy/textos.md:460 — juego/tareas.gd:753  
   Limpiando
-- `tareas.ayuda.mantene_espejo` — juego/copy/textos.md:463 — juego/tareas.gd:738  
+- `tareas.ayuda.mantene_espejo` — juego/copy/textos.md:463 — juego/tareas.gd:753  
   Mantené clic para limpiar el espejo
-- `tareas.ayuda.rejilla_espejo_bano` — juego/copy/textos.md:466 — juego/tareas.gd:739  
+- `tareas.ayuda.rejilla_espejo_bano` — juego/copy/textos.md:466 — juego/tareas.gd:754  
   Rejilla  ·  el espejo del baño está sucio
-- `tareas.varilla_salio_mojada` — juego/copy/textos.md:469 — juego/tareas.gd:906  
+- `tareas.varilla_salio_mojada` — juego/copy/textos.md:469 — juego/tareas.gd:921  
   La varilla salió mojada hasta {nivel} m. Tanque de {tanque}.
-- `tareas.planilla_tanques.r1` — juego/copy/textos.md:472 — juego/tareas.gd:913  
+- `tareas.planilla_tanques.r1` — juego/copy/textos.md:472 — juego/tareas.gd:928  
   1,83 m
-- `tareas.planilla_tanques.r2` — juego/copy/textos.md:475 — juego/tareas.gd:913  
+- `tareas.planilla_tanques.r2` — juego/copy/textos.md:475 — juego/tareas.gd:928  
   1,38 m
-- `tareas.planilla_tanques.r3` — juego/copy/textos.md:478 — juego/tareas.gd:913  
+- `tareas.planilla_tanques.r3` — juego/copy/textos.md:478 — juego/tareas.gd:928  
   0,92 m
-- `tareas.planilla_tanques` — juego/copy/textos.md:481 — juego/tareas.gd:914  
+- `tareas.planilla_tanques` — juego/copy/textos.md:481 — juego/tareas.gd:929  
   ¿Cuánto marcaba la varilla en el tanque de {tanque}?
-- `tareas.tache_numero_no` — juego/copy/textos.md:484 — juego/tareas.gd:923  
+- `tareas.tache_numero_no` — juego/copy/textos.md:484 — juego/tareas.gd:938  
   Taché el número. No era eso. Lo tenía anotado en la mano.…
-- `tareas.trapeador_estaba_seco` — juego/copy/textos.md:487 — juego/tareas.gd:989  
+- `tareas.trapeador_estaba_seco` — juego/copy/textos.md:487 — juego/tareas.gd:1004  
   El trapeador estaba seco. Tenía que mojarlo en el balde.
-- `tareas.primero_tenia_llenar` — juego/copy/textos.md:490 — juego/tareas.gd:989  
+- `tareas.primero_tenia_llenar` — juego/copy/textos.md:490 — juego/tareas.gd:1004  
   Primero tenía que llenar el balde en la pileta de atrás d…
-- `tareas.prompt.espejo` — juego/copy/textos.md:493 — juego/tareas.gd:1029  
+- `tareas.prompt.espejo` — juego/copy/textos.md:493 — juego/tareas.gd:1044  
   Espejo
-- `tareas.susto.gato` — juego/copy/textos.md:496 — juego/tareas.gd:1070  
+- `tareas.susto.gato` — juego/copy/textos.md:496 — juego/tareas.gd:1085  
   Un gato. Casi me muero del susto.
-- `tareas.susto.tapa` — juego/copy/textos.md:499 — juego/tareas.gd:1073  
+- `tareas.susto.tapa` — juego/copy/textos.md:499 — juego/tareas.gd:1088  
   El viento me cerró la tapa en la cara.
-- `tareas.susto.rafaga` — juego/copy/textos.md:502 — juego/tareas.gd:1089  
+- `tareas.susto.rafaga` — juego/copy/textos.md:502 — juego/tareas.gd:1104  
   Una ráfaga me trajo dos papeles de vuelta.
-- `tareas.susto.rejilla` — juego/copy/textos.md:505 — juego/tareas.gd:1097  
+- `tareas.susto.rejilla` — juego/copy/textos.md:505 — juego/tareas.gd:1112  
   Algo silbó por la rejilla. El viento, nada más.
-- `tareas.prompt.espejo_empanado` — juego/copy/textos.md:508 — juego/tareas.gd:1160  
+- `tareas.prompt.espejo_empanado` — juego/copy/textos.md:508 — juego/tareas.gd:1175  
   Espejo empañado
 
 ## mate
@@ -543,11 +543,11 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Levantar el tubo
 - `mundo.prompt.preparar_cafe` — juego/copy/textos.md:842 — juego/interior.gd:320  
   Preparar café
-- `mundo.prompt.revisar_surtidor` — juego/copy/textos.md:845 — juego/playa.gd:287  
+- `mundo.prompt.revisar_surtidor` — juego/copy/textos.md:845 — juego/playa.gd:292  
   Revisar surtidor {n}
-- `mundo.prompt.mirar_renault` — juego/copy/textos.md:848 — juego/playa.gd:355  
+- `mundo.prompt.mirar_renault` — juego/copy/textos.md:848 — juego/playa.gd:360  
   Mirar el Renault
-- `mundo.prompt.leer_cartel_ruta` — juego/copy/textos.md:851 — juego/playa.gd:418  
+- `mundo.prompt.leer_cartel_ruta` — juego/copy/textos.md:851 — juego/playa.gd:423  
   Leer cartel de la ruta
 - `mundo.caja.treinta_mil_super` — juego/copy/textos.md:854 — juego/turno.gd:371  
   Treinta mil de súper. Quedó anotado en la cuenta del taller.
@@ -616,47 +616,47 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   billete de $ {pesos}
 - `objeto.vuelto` — juego/copy/textos.md:960 — juego/mostrador.gd:347  
   vuelto de $ {pesos}
-- `objeto.agarrar` — juego/copy/textos.md:963 — juego/mostrador.gd:382, juego/mostrador.gd:388, juego/objetos.gd:126, juego/tareas.gd:409  
+- `objeto.agarrar` — juego/copy/textos.md:963 — juego/mostrador.gd:382, juego/mostrador.gd:388, juego/objetos.gd:133, juego/tareas.gd:424  
   Agarrar  {cosa}
 - `objeto.cuaderno_turnos` — juego/copy/textos.md:966 — juego/objetos.gd:41  
   cuaderno de turnos
-- `objeto.vino_termidol_caja` — juego/copy/textos.md:969 — juego/objetos.gd:68  
+- `objeto.vino_termidol_caja` — juego/copy/textos.md:969 — juego/objetos.gd:75  
   vino Termidol en caja
-- `objeto.botella_de` — juego/copy/textos.md:972 — juego/objetos.gd:71  
+- `objeto.botella_de` — juego/copy/textos.md:972 — juego/objetos.gd:78  
   botella de {marca}
-- `objeto.bidon_aceite_elaion` — juego/copy/textos.md:975 — juego/objetos.gd:73  
+- `objeto.bidon_aceite_elaion` — juego/copy/textos.md:975 — juego/objetos.gd:80  
   bidón de aceite Elaión
-- `objeto.cajon_envases` — juego/copy/textos.md:978 — juego/objetos.gd:75  
+- `objeto.cajon_envases` — juego/copy/textos.md:978 — juego/objetos.gd:82  
   cajón de envases
-- `objeto.rollo_papel` — juego/copy/textos.md:981 — juego/objetos.gd:76, juego/objetos.gd:89  
+- `objeto.rollo_papel` — juego/copy/textos.md:981 — juego/objetos.gd:83, juego/objetos.gd:96  
   rollo de papel
-- `objeto.envase_vidrio` — juego/copy/textos.md:984 — juego/objetos.gd:79  
+- `objeto.envase_vidrio` — juego/copy/textos.md:984 — juego/objetos.gd:86  
   envase de vidrio
-- `objeto.lata_vacia` — juego/copy/textos.md:987 — juego/objetos.gd:83  
+- `objeto.lata_vacia` — juego/copy/textos.md:987 — juego/objetos.gd:90  
   lata vacía
-- `objeto.botella_agua_villa` — juego/copy/textos.md:990 — juego/objetos.gd:84  
+- `objeto.botella_agua_villa` — juego/copy/textos.md:990 — juego/objetos.gd:91  
   botella de agua Villa del Norte
-- `objeto.jabon` — juego/copy/textos.md:993 — juego/objetos.gd:88  
+- `objeto.jabon` — juego/copy/textos.md:993 — juego/objetos.gd:95  
   jabón
-- `objeto.romper.sergio_1` — juego/copy/textos.md:996 — juego/objetos.gd:570  
+- `objeto.romper.sergio_1` — juego/copy/textos.md:996 — juego/objetos.gd:611  
   —¿Qué hacés, nene? Eso lo pago yo.
-- `objeto.romper.sergio_2` — juego/copy/textos.md:999 — juego/objetos.gd:570  
+- `objeto.romper.sergio_2` — juego/copy/textos.md:999 — juego/objetos.gd:611  
   —Pibe, dejá de romper las cosas.
-- `objeto.romper.sergio_3` — juego/copy/textos.md:1002 — juego/objetos.gd:570  
+- `objeto.romper.sergio_3` — juego/copy/textos.md:1002 — juego/objetos.gd:611  
   —Tranqui con la mercadería.
 - `objeto.pelota_tenis` — juego/copy/textos.md:1005 — juego/perro.gd:202  
   pelota de tenis
-- `objeto.bolsa_basura` — juego/copy/textos.md:1008 — juego/tareas.gd:158  
+- `objeto.bolsa_basura` — juego/copy/textos.md:1008 — juego/tareas.gd:173  
   bolsa de basura
-- `objeto.caja` — juego/copy/textos.md:1011 — juego/tareas.gd:216, juego/tareas.gd:354  
+- `objeto.caja` — juego/copy/textos.md:1011 — juego/tareas.gd:231, juego/tareas.gd:369  
   caja de {cosa}
-- `objeto.rollo_toallas` — juego/copy/textos.md:1014 — juego/tareas.gd:242  
+- `objeto.rollo_toallas` — juego/copy/textos.md:1014 — juego/tareas.gd:257  
   rollo de toallas
-- `objeto.jabon_liquido` — juego/copy/textos.md:1017 — juego/tareas.gd:270  
+- `objeto.jabon_liquido` — juego/copy/textos.md:1017 — juego/tareas.gd:285  
   jabón líquido
-- `objeto.varilla_medicion` — juego/copy/textos.md:1020 — juego/tareas.gd:286  
+- `objeto.varilla_medicion` — juego/copy/textos.md:1020 — juego/tareas.gd:301  
   varilla de medición
-- `objeto.caja_vacia` — juego/copy/textos.md:1023 — juego/tareas.gd:869  
+- `objeto.caja_vacia` — juego/copy/textos.md:1023 — juego/tareas.gd:884  
   caja vacía
 
 ## perro
@@ -1277,7 +1277,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Planilla de relevo
 - `quien.caja_arqueo` — juego/copy/textos.md:2052 — juego/episodio.gd:1385  
   Caja  /  Arqueo
-- `quien.planilla_tanques` — juego/copy/textos.md:2055 — juego/tareas.gd:914  
+- `quien.planilla_tanques` — juego/copy/textos.md:2055 — juego/tareas.gd:929  
   Planilla de tanques  /  {tanque}
 
 ## personas
@@ -1305,9 +1305,9 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   BAÑOS
 - `cartel.servicio` — juego/copy/textos.md:2095 — juego/edificio.gd:84  
   SERVICIO
-- `cartel.ypn` — juego/copy/textos.md:2098 — juego/edificio.gd:123, juego/edificio.gd:220, juego/playa.gd:213, juego/playa.gd:241, juego/playa.gd:242  
+- `cartel.ypn` — juego/copy/textos.md:2098 — juego/edificio.gd:123, juego/edificio.gd:220, juego/playa.gd:218, juego/playa.gd:246, juego/playa.gd:247  
   YPN
-- `cartel.lleno` — juego/copy/textos.md:2101 — juego/edificio.gd:124, juego/playa.gd:401  
+- `cartel.lleno` — juego/copy/textos.md:2101 — juego/edificio.gd:124, juego/playa.gd:406  
   LLENO
 - `cartel.tienda_cafe_24` — juego/copy/textos.md:2104 — juego/edificio.gd:125  
   TIENDA  ·  CAFÉ  ·  24 HS
@@ -1369,33 +1369,33 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   CAM 02
 - `cartel.oferta` — juego/copy/textos.md:2197 — juego/objetos.gd:49  
   OFERTA
-- `cartel.yacimientos_petroliferos_nacionales` — juego/copy/textos.md:2200 — juego/playa.gd:193  
+- `cartel.yacimientos_petroliferos_nacionales` — juego/copy/textos.md:2200 — juego/playa.gd:198  
   YACIMIENTOS PETROLÍFEROS NACIONALES
-- `cartel.ruta_3_km` — juego/copy/textos.md:2203 — juego/playa.gd:194  
+- `cartel.ruta_3_km` — juego/copy/textos.md:2203 — juego/playa.gd:199  
   RUTA 3   ·   KM 412
-- `cartel.importe` — juego/copy/textos.md:2206 — juego/playa.gd:246  
+- `cartel.importe` — juego/copy/textos.md:2206 — juego/playa.gd:251  
   IMPORTE  $
-- `cartel.litros` — juego/copy/textos.md:2209 — juego/playa.gd:246, juego/playa.gd:247  
+- `cartel.litros` — juego/copy/textos.md:2209 — juego/playa.gd:251, juego/playa.gd:252  
   LITROS
-- `cartel.surtidor_precio` — juego/copy/textos.md:2212 — juego/playa.gd:254  
+- `cartel.surtidor_precio` — juego/copy/textos.md:2212 — juego/playa.gd:259  
   PRECIO POR LITRO   {precio}
-- `cartel.super` — juego/copy/textos.md:2215 — juego/playa.gd:272, juego/playa.gd:391  
+- `cartel.super` — juego/copy/textos.md:2215 — juego/playa.gd:277, juego/playa.gd:396  
   SÚPER
-- `cartel.gasoil` — juego/copy/textos.md:2218 — juego/playa.gd:272, juego/playa.gd:391  
+- `cartel.gasoil` — juego/copy/textos.md:2218 — juego/playa.gd:277, juego/playa.gd:396  
   GASOIL
-- `cartel.patente` — juego/copy/textos.md:2221 — juego/playa.gd:347, juego/playa.gd:348  
+- `cartel.patente` — juego/copy/textos.md:2221 — juego/playa.gd:352, juego/playa.gd:353  
   BXR 406
-- `cartel.r_9` — juego/copy/textos.md:2224 — juego/playa.gd:349  
+- `cartel.r_9` — juego/copy/textos.md:2224 — juego/playa.gd:354  
   R 9
-- `cartel.descanso` — juego/copy/textos.md:2227 — juego/playa.gd:366, juego/playa.gd:367  
+- `cartel.descanso` — juego/copy/textos.md:2227 — juego/playa.gd:371, juego/playa.gd:372  
   DESCANSO
-- `cartel.precio_litro` — juego/copy/textos.md:2230 — juego/playa.gd:400  
+- `cartel.precio_litro` — juego/copy/textos.md:2230 — juego/playa.gd:405  
   PRECIO POR LITRO  ·  $
-- `cartel.abierto_24_hs` — juego/copy/textos.md:2233 — juego/playa.gd:402  
+- `cartel.abierto_24_hs` — juego/copy/textos.md:2233 — juego/playa.gd:407  
   ABIERTO 24 HS
-- `cartel.rn_3` — juego/copy/textos.md:2236 — juego/playa.gd:416  
+- `cartel.rn_3` — juego/copy/textos.md:2236 — juego/playa.gd:421  
   RN 3
-- `cartel.km_412` — juego/copy/textos.md:2239 — juego/playa.gd:417  
+- `cartel.km_412` — juego/copy/textos.md:2239 — juego/playa.gd:422  
   km 412
 - `cartel.fm_88_92` — juego/copy/textos.md:2242 — juego/radio.gd:59  
   FM  88    92    96   100   104   108 AM  530       740   …
@@ -1403,11 +1403,11 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   VOLUMEN
 - `cartel.dial` — juego/copy/textos.md:2249 — juego/radio.gd:64  
   DIAL
-- `cartel.tanques` — juego/copy/textos.md:2252 — juego/tareas.gd:131  
+- `cartel.tanques` — juego/copy/textos.md:2252 — juego/tareas.gd:146  
   TANQUES
-- `cartel.municipalidad` — juego/copy/textos.md:2255 — juego/tareas.gd:173  
+- `cartel.municipalidad` — juego/copy/textos.md:2255 — juego/tareas.gd:188  
   MUNICIPALIDAD
-- `cartel.falta` — juego/copy/textos.md:2258 — juego/tareas.gd:212  
+- `cartel.falta` — juego/copy/textos.md:2258 — juego/tareas.gd:227  
   FALTA
 
 ## guia
