@@ -130,7 +130,7 @@ func ejecutar():
 	j.usar(j.local.ticket)
 	verificar(j.lectura=="" and "Todavía no" in aviso(),"el ticket no se lee antes de imprimirlo")
 	j.usar(area("surtidor2"))
-	verificar(not "15,79" in aviso(),"el surtidor 2 no anticipa la carga: "+aviso())
+	verificar(not "14,29" in aviso(),"el surtidor 2 no anticipa la carga: "+aviso())
 	j.usar(area("cafe"))
 	verificar("más de cinco horas" in aviso() or "casi" in aviso(),"el café cuenta las horas que faltan: "+aviso())
 	j.usar(area("radio"))

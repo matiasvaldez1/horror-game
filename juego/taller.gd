@@ -4,6 +4,7 @@ var _cube := BoxMesh.new()
 var _materials := {}
 var _cylinders := {}
 var _cube_shape := BoxShape3D.new()
+var _texturas_mancha := {}
 
 func material(color:String, glow:float = 0.0) -> StandardMaterial3D:
 	var key := color + "/" + str(glow)
@@ -101,3 +102,54 @@ func action(parent:Node3D, pos:Vector3, size:Vector3, id:String, prompt:String) 
 	shape(a,size)
 	a.add_to_group("interactivos")
 	return a
+
+## Mancha plana pegada al piso: barro, aceite o una pisada. No tiene espesor y el borde se funde,
+## así no parece un disco apoyado. Devuelve el plano con su propio material para poder desvanecerlo.
+func mancha(parent:Node3D, pos:Vector3, tam:Vector2, color:String, forma:="barro", semilla:=0, yaw:=0.0) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	var plano := PlaneMesh.new()
+	plano.size = tam
+	n.mesh = plano
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _textura_mancha(forma,semilla%4)
+	m.albedo_color = Color(color)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = .32 if forma!="pisada" else .6
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.position = pos
+	n.rotation.y = yaw
+	parent.add_child(n)
+	return n
+
+func _textura_mancha(forma:String, variante:int) -> ImageTexture:
+	var clave := forma+str(variante)
+	if _texturas_mancha.has(clave): return _texturas_mancha[clave]
+	var lado := 64
+	var img := Image.create(lado,lado,false,Image.FORMAT_RGBA8)
+	var ruido := FastNoiseLite.new()
+	ruido.seed = 412+variante*31+(7 if forma=="pisada" else 0)
+	ruido.frequency = .09
+	for y in lado:
+		for x in lado:
+			var u := (x+.5)/lado*2.0-1.0
+			var v := (y+.5)/lado*2.0-1.0
+			var a := 0.0
+			if forma=="pisada":
+				# Suela de bota: puntera ancha, arco angosto y taco, con dibujo de tacos.
+				var punta := 1.0-Vector2(u/.82,(v+.38)/.58).length()
+				var taco := 1.0-Vector2(u/.66,(v-.58)/.36).length()
+				var arco := 1.0-Vector2(u/.5,(v-.12)/.45).length()
+				a = clampf(maxf(maxf(punta,taco),arco)*5.0,0.0,1.0)
+				if int((v+1.0)*9.0)%2==0: a *= .78
+				a *= .75+.25*ruido.get_noise_2d(x*2.0,y*2.0)
+			else:
+				# Borde irregular que se desvanece y un centro más cargado.
+				var r := Vector2(u,v).length()+ruido.get_noise_2d(x,y)*.32
+				a = clampf((1.0-r)*2.6,0.0,1.0)
+				a *= .78+.22*ruido.get_noise_2d(x*3.0+50,y*3.0)
+			img.set_pixel(x,y,Color(1,1,1,clampf(a,0.0,1.0)))
+	var t := ImageTexture.create_from_image(img)
+	_texturas_mancha[clave] = t
+	return t

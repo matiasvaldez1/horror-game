@@ -7,7 +7,23 @@ const NARANJA := "#dc5223"
 const METAL := "#424849"
 const GOMA := "#181b20"
 const AMBAR := "#ffc458"
-const PISO := -0.02
+## Precio del litro de súper, en pesos de hoy.
+const PRECIO_SUPER := 2099.0
+
+## Importe con separador de miles y centavos, como el visor del surtidor.
+static func pesos(v:float) -> String:
+	var entero := int(v)
+	var centavos := int(round((v-entero)*100.0))
+	var txt := str(entero)
+	var partes:Array[String] = []
+	while txt.length()>3:
+		partes.push_front(txt.right(3))
+		txt = txt.left(txt.length()-3)
+	partes.push_front(txt)
+	return "$ "+".".join(partes)+",%02d" % centavos
+
+# Tres milímetros debajo del piso de los locales: coincide con el piso físico y no parpadea.
+const PISO := -0.003
 const POS_DOS := Vector3(5.6,0,-9)
 const POS_DESCANSO := Vector3(-10.8,0,-1.62)
 const POS_RUTA := Vector3(39,0,-21)
@@ -197,8 +213,8 @@ func _surtidor(x: float, num: int) -> void:
 	_pieza(n,Vector3(0,1.78,0),Vector3(1,0.065,0.66),AZUL)
 	_pieza(n,Vector3(0,1.075,0),Vector3(0.96,0.068,0.636),NARANJA)
 	_pieza(n,Vector3(0,1.48,0.32),Vector3(0.74,0.33,0.05),GOMA)
-	var importe: Label3D = g.label(n,"$  30,00",Vector3(0,1.55,0.35),0.49,"#96eca9")
-	var litros: Label3D = g.label(n,"15,79 L",Vector3(0,1.401,0.35),0.33,"#a5d49b")
+	var importe: Label3D = g.label(n,"$ 30.000,00",Vector3(0,1.55,0.35),0.49,"#96eca9")
+	var litros: Label3D = g.label(n,"14,29 L",Vector3(0,1.401,0.35),0.33,"#a5d49b")
 	if num == 2:
 		_importe = importe
 		_litros = litros
@@ -212,7 +228,7 @@ func _surtidor(x: float, num: int) -> void:
 		_tramo(_en_uso,ultimo,Vector3(1.29,.92,1.89),.088,"#187443")
 		_tramo(_en_uso,Vector3(1.29,.92,1.89),Vector3(1.50,.85,1.89),.042,"#8a9393")
 	else:
-		importe.text = "$   0,00"
+		importe.text = "$ 0,00"
 		litros.text = "0,00 L"
 	g.label(n,"SÚPER" if num==2 else "GASOIL",Vector3(0,0.76,0.29),0.58)
 	for i in 4:
@@ -302,7 +318,7 @@ func _playon() -> void:
 	# Descanso, rayas de cal y topes. Dejar un pasillo libre detrás de los edificios.
 	for i in 4:
 		var x := -15.3+3.0*i
-		_pieza(self,Vector3(x,-0.012,-1.35),Vector3(0.086,0.006,5.49),"#aea995")
+		_pieza(self,Vector3(x,PISO+0.002,-1.35),Vector3(0.086,0.004,5.49),"#aea995")
 		if i < 3:
 			g.box(self,Vector3(x+1.48,0.083,1.06),Vector3(2.075,0.196,0.29),"#a58b56",true)
 	g.box(self,Vector3(-10.72,1.061,1.3),Vector3(0.11,2.13,0.11),METAL,true)
@@ -326,8 +342,8 @@ func _playon() -> void:
 	for d in [-1,1]:
 		var yaw := PI if d < 0 else 0.0
 		g.label(p,"PAMPA",Vector3(0,4.57,0.15*d),2.09,"#ffffdd",yaw)
-		g.label(p,"SÚPER   1,90",Vector3(0,3.59,0.15*d),2.12,"#ffeeb8",yaw)
-		g.label(p,"GASOIL  1,50",Vector3(0,3.035,0.15*d),2.12,"#ffeeb8",yaw)
+		g.label(p,"SÚPER   2.099",Vector3(0,3.59,0.15*d),2.12,"#ffeeb8",yaw)
+		g.label(p,"GASOIL  2.179",Vector3(0,3.035,0.15*d),2.12,"#ffeeb8",yaw)
 		g.label(p,"ABIERTO 24 H",Vector3(0,2.36,0.15*d),1.78,"#b7dcf2",yaw)
 
 func _ruta() -> void:
@@ -383,8 +399,9 @@ func _campo() -> void:
 func carga(fraccion:float) -> void:
 	var f := clampf(fraccion,0.0,1.0)
 	var cargando := f > 0.0 and f < 1.0
-	_importe.text = ("$  %5.2f" % (30.0*f)).replace(".",",")
-	_litros.text = ("%5.2f L" % (30.0*f/1.9)).replace(".",",")
+	# Precios de hoy: treinta mil de súper a $ 2.099 el litro.
+	_importe.text = pesos(30000.0*f)
+	_litros.text = ("%5.2f L" % (30000.0*f/PRECIO_SUPER)).replace(".",",")
 	_en_soporte.visible = not cargando
 	_en_uso.visible = cargando
 

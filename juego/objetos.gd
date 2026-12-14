@@ -336,7 +336,8 @@ func romper(b:RigidBody3D):
 	b.freeze = true
 	b.collision_layer = 0
 	b.collision_mask = 0
-	var charco:MeshInstance3D = g.cyl(self,Vector3(pos.x,.003,pos.z),.17+_azar.randf()*.08,.002,"#2d2a1f",10)
+	var r := .34+_azar.randf()*.16
+	var charco:MeshInstance3D = g.mancha(self,Vector3(pos.x,.0015,pos.z),Vector2(r,r),"#2d2a1f","barro",_azar.randi())
 	_restos.append(charco)
 	var color:Color = b.get_child(0).material_override.albedo_color
 	for i in 8:

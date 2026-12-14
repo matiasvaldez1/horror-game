@@ -363,15 +363,12 @@ func _cubiertas():
 	# Pizarra de precios a mano.
 	g.box(self,Vector3(-1.2,2.1,2.39),Vector3(1.1,.7,.05),"#1f2a24")
 	g.box(self,Vector3(-1.2,2.1,2.42),Vector3(1.18,.78,.02),MADERA)
-	g.label(self,"PARCHE ......... $ 8\nCÁMARA ........ $ 25\nBALANCEO ...... $ 6\nNO FIAMOS",Vector3(-1.2,2.1,2.362),.92,"#dcdcd0",PI)
+	g.label(self,"PARCHE ....... $ 8.000\nCÁMARA ...... $ 25.000\nBALANCEO .... $ 6.000\nNO FIAMOS",Vector3(-1.2,2.1,2.362),.92,"#dcdcd0",PI)
 
 func _piso():
 	# Manchas de aceite donde paran los autos y el surco de las cubiertas.
 	for datos in [[Vector3(-1.6,0,-1.0),.4,.55],[Vector3(-2.1,0,-.1),.22,.5],[Vector3(-.8,0,.2),.3,.7],[Vector3(1.2,0,-.9),.18,.6]]:
-		var mancha:MeshInstance3D = g.cyl(self,datos[0]+Vector3.UP*.0065,datos[1],.003,"#302e29",12)
-		mancha.scale.x *= datos[2]
-		mancha.rotation.y = datos[1]*5.0
-		mancha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.mancha(self,datos[0]+Vector3.UP*.0055,Vector2(datos[1]*2.4*datos[2],datos[1]*2.4),"#302e29","barro",int(datos[1]*10),datos[1]*5.0)
 	for x in [-.9,-2.78]:
 		g.box(self,Vector3(x,.006,-.9),Vector3(.05,.002,3.0),"#bb9541")
 
@@ -420,12 +417,10 @@ func _huellas():
 		var normal := Vector3(-dir.z,0,dir.x)
 		var pasos := int(a.distance_to(b)/.38)
 		for k in pasos:
-			var p := a+dir*(k*.38)+normal*.08*lado+Vector3.UP*.0075
-			var h:MeshInstance3D = g.box(_rastros,p,Vector3(.11,.003,.27),"#2b3134")
-			h.rotation.y = atan2(dir.x,dir.z)
+			var p := a+dir*(k*.38)+normal*.08*lado+Vector3.UP*.0055
+			g.mancha(_rastros,p,Vector2(.13,.3),"#2b3134","pisada",k,atan2(dir.x,dir.z))
 			lado = -lado
-	var charco:MeshInstance3D = g.cyl(_rastros,Vector3(1.85,.0075,-.1),.2,.003,"#2b3134",12)
-	charco.scale.x *= .6
+	g.mancha(_rastros,Vector3(1.85,.0055,-.1),Vector2(.26,.44),"#2b3134","barro",2)
 
 func _lluvia():
 	# La lluvia del playón no debe caer adentro del galpón: se recorta la zona del descanso.
@@ -479,7 +474,7 @@ func accion(id:String) -> bool:
 			pista = true
 			_usos.gom_libro.set_meta("prompt","Volver a leer el libro de trabajos")
 			j.sonido.play_fx("papel",_usos.gom_libro.global_position)
-			j.ver(id,"Gomería El Cruce    /    Libro de trabajos","Sábado 11  —  Méndez, acoplado. Dos recapadas. Debe $ 40.\n\nDomingo 12  —  Cerrado.\n\nLunes 13  —  Camioneta F-100 gris, parche goma trasera. $ 8.\nPagó un tipo de campera de cuero. Preguntó si por acá paraba un Renault 9 blanco. Dijo que era de la señora.\nNo le dije nada. Se quedó un rato mirando la ruta.\n\nMartes 14  —")
+			j.ver(id,"Gomería El Cruce    /    Libro de trabajos","Sábado 11  —  Méndez, acoplado. Dos recapadas. Debe $ 40.000.\n\nDomingo 12  —  Cerrado.\n\nLunes 13  —  Camioneta F-100 gris, parche goma trasera. $ 8.000.\nPagó un tipo de campera de cuero. Preguntó si por acá paraba un Renault 9 blanco. Dijo que era de la señora.\nNo le dije nada. Se quedó un rato mirando la ruta.\n\nMartes 14  —")
 		"gom_compresor":
 			j.sonido.play_fx("compresor",_usos.gom_compresor.global_position)
 			j.hud.aviso("Arrancó con un golpe y cortó solo. Tenía presión de sobra.")

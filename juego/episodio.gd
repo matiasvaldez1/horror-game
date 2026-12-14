@@ -252,7 +252,7 @@ func ronda():
 	if etapa=="cierre" and not abierta("servicio") and not abierta("frente"):
 		texto = "Ya cerraste. Prepará un café en el extremo izquierdo del mostrador."
 	if etapa=="golpes": texto += "\nPodés atenderla o pedirle que espere afuera."
-	if etapa=="importe": texto += "\n\nMariana pidió treinta pesos de súper."
+	if etapa=="importe": texto += "\n\nMariana pidió treinta mil de súper."
 	if etapa=="caja": texto += "\n\nPatente anotada en la mano     BXR 406"
 	if etapa=="favor": texto += "\n\nEscribí los cuatro números 0330 y confirmá."
 	var dato := "Activada para las 03:30" if programada else "Sin programar"
@@ -570,7 +570,7 @@ func terminar(ruta:String):
 		final_nombre = "AMANECER"
 		final_frase = "Mariana se fue a las siete, en un remís, con el ticket del taller en el bolsillo." if abrio else "A Mariana se la llevó el móvil. Nunca supe a dónde."
 	else:
-		cartas.append(["05:40","Terminé el arqueo. Treinta pesos de súper en la cuenta del taller. Cerraba justo, al centavo."])
+		cartas.append(["05:40","Terminé el arqueo. Treinta mil de súper en la cuenta del taller. Cerraba justo, al centavo."])
 		if encaro: cartas.append(["05:52","No le conté a nadie lo de la F-100. Al libro de la gomería no lo volví a abrir."])
 		elif conto: cartas.append(["05:52","Por la ventanilla le había contado lo de las tres y media. Traté de no pensarlo más."])
 		cartas.append(["06:00","Sergio llegó con el termo. Me preguntó cómo había ido. Le dije que había sido una noche tranquila."])
@@ -875,7 +875,7 @@ func accion(id:String) -> bool:
 			else: hud.aviso("Lo saludé con la mano.")
 		"surtidor2":
 			if etapa=="importe":
-				hablar("importe","Surtidor 2   /   Súper","Levanté el pico. ¿Cuánto me había pedido?",["$ 20,00","$ 30,00","Lleno"])
+				hablar("importe","Surtidor 2   /   Súper","Levanté el pico. ¿Cuánto me había pedido?",["$ 20.000","$ 30.000","Lleno"])
 			elif etapa=="pico":
 				playa.carga(1)
 				audio.play_fx("surtidor",Vector3(3,1,-10))
@@ -896,12 +896,12 @@ func accion(id:String) -> bool:
 				if lugar.z<2.55:
 					hud.aviso("Tenía que pasar detrás del mostrador.")
 					return true
-				hablar("chapa","Caja  /  Cuenta del taller","Súper · 15,79 litros · $ 30,00. ¿Qué patente va en el vale?",["BRX 406","BXR 460","BXR 406"])
+				hablar("chapa","Caja  /  Cuenta del taller","Súper · 14,29 litros · $ 30.000,00. ¿Qué patente va en el vale?",["BRX 406","BXR 460","BXR 406"])
 			elif etapa=="ticket": return accion("ticket")
 			elif etapa in ["llega","saludo","importe","cargando","pico","patente"]: hud.aviso(OBJETIVOS[etapa])
 			elif etapa=="arqueo":
 				audio.play_fx("caja",Vector3(-.51,1.24,2.23))
-				hablar("arqueo","Caja  /  Arqueo","Treinta pesos de súper en la cuenta del taller. El resto, en cero. Afuera, alguien seguía parado contra el vidrio.",["Cerrar la caja y terminar el turno","Todavía no"])
+				hablar("arqueo","Caja  /  Arqueo","Treinta mil de súper en la cuenta del taller. El resto, en cero. Afuera, alguien seguía parado contra el vidrio.",["Cerrar la caja y terminar el turno","Todavía no"])
 			else: return false
 		"ticket":
 			if etapa=="ticket":

@@ -173,23 +173,8 @@ func _basura():
 func _piso():
 	for i in MANCHAS.size():
 		var p:Vector3 = MANCHAS[i]
-		var m := MeshInstance3D.new()
-		var disco := CylinderMesh.new()
-		disco.top_radius = .22+.08*((i*37)%5)/4.0
-		disco.bottom_radius = disco.top_radius
-		disco.height = .002
-		disco.radial_segments = 9
-		disco.rings = 0
-		m.mesh = disco
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color("#4a3a26") if i<3 else Color("#3b2a1c")
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.roughness = .3
-		m.material_override = mat
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		m.position = p+Vector3.UP*.004
-		m.scale = Vector3(1.0,1,.7+.2*(i%2))
-		add_child(m)
+		var radio := .22+.08*((i*37)%5)/4.0
+		var m:MeshInstance3D = g.mancha(self,p+Vector3.UP*.0015,Vector2(radio*2.3,radio*2.3*(.7+.2*(i%2))),"#4a3a26" if i<3 else "#3b2a1c","barro",i,i*1.3)
 		var a:Area3D = g.action(self,p+Vector3.UP*.03,Vector3(.6,.06,.5),"mancha","Mancha de barro" if i<3 else "Mancha")
 		a.set_meta("p",0.0)
 		a.set_meta("vis",m)
@@ -218,7 +203,7 @@ func _playon():
 	for k in 6:
 		var p := Vector3(-5.5+k*2.2+azar.randf_range(-.5,.5),0,-5.6-azar.randf_range(0,2.2)-(1.6 if k in [1,4] else 0.0))
 		var a:Area3D = g.action(self,p+Vector3.UP*.06,Vector3(.4,.14,.4),"papel_suelo","Papel")
-		var hoja:MeshInstance3D = g.box(a,Vector3(0,-.054,0),Vector3(.13,.004,.1),["#ece6d2","#d8c9a3","#e8e0c8"][k%3])
+		var hoja:MeshInstance3D = g.box(a,Vector3(0,-.0575,0),Vector3(.13,.002,.1),["#ece6d2","#d8c9a3","#e8e0c8"][k%3])
 		hoja.rotation.y = azar.randf()*TAU
 		a.set_meta("p",0.0)
 		# El viento mueve el área entera: el origen es el del área, no el del piso.
@@ -268,8 +253,8 @@ func _bano():
 func _tanques():
 	for id in BOCAS:
 		var p:Vector3 = BOCAS[id]
-		g.cyl(self,p+Vector3.UP*.008,.27,.016,"#2f3335",12)
-		g.cyl(self,p+Vector3.UP*.018,.2,.01,"#1b8a3a" if id=="boca_super" else "#d6a52a",12)
+		g.cyl(self,p+Vector3.UP*.002,.27,.006,"#2f3335",12)
+		g.cyl(self,p+Vector3.UP*.006,.2,.004,"#1b8a3a" if id=="boca_super" else "#d6a52a",12)
 		var rotulo:Label3D = g.label(self,NOMBRE_BOCA[id].to_upper(),p+Vector3(0,.026,.34),.4,"#d9d1b0")
 		rotulo.rotation.x = -PI/2
 		var a:Area3D = g.action(self,p+Vector3.UP*.06,Vector3(.5,.1,.5),id,"Boca del tanque de "+NOMBRE_BOCA[id])
@@ -1114,10 +1099,8 @@ func de_madrugada():
 		var normal := Vector3(-dir.z,0,dir.x)
 		var pasos := int(a.distance_to(b)/.36)
 		for k in pasos:
-			var p := a+dir*(k*.36)+normal*.08*lado+Vector3.UP*.006
-			var h:MeshInstance3D = g.box(_huellas,p,Vector3(.1,.003,.24),"#3a2c1d")
-			h.rotation.y = atan2(dir.x,dir.z)
-			h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var p := a+dir*(k*.36)+normal*.08*lado+Vector3.UP*.0015
+			g.mancha(_huellas,p,Vector2(.12,.28),"#3a2c1d","pisada",k,atan2(dir.x,dir.z))
 			lado = -lado
 	# Alguien usó el baño: el espejo se volvió a empañar.
 	_espejo.show()
