@@ -30,3 +30,20 @@ Las fuentes describen el logo y los cambios de marca, pero no las piezas física
 - Azul `#17377f`, blanco `#e3e6e3` y amarillo `#f0b21e`, en `playa.gd` y en `edificio.gd` (`AZUL_YPN`, `BLANCO_YPN`, `AMARILLO_YPN`).
 - Isologo: caja azul con borde blanco, sigla YPN en blanco y filete amarillo abajo (`_logo` en `playa.gd`).
 - Letras: Oswald para los carteles, DSEG7 Classic para los visores y Caveat para lo escrito a mano.
+
+## Carteles de afuera y de los locales chicos
+
+Los pinta `herramientas/carteles.py` en un solo atlas (`juego/texturas/carteles.png`, VRAM comprimido con mipmaps) y escribe la tabla `juego/carteles.gd`. Cada cartel tiene su estilo, según quién lo hizo:
+
+| Estilo | Para qué | Ejemplos |
+|---|---|---|
+| `chapa_pintada` | Letrista de ruta: fondo a pincel, letra con sombra, filete, óxido y chorreado de los bulones. | Gomería El Cruce |
+| `pared_pintada` | Pintura directo sobre el revoque, recortada por alfa y descascarada. | Parches · Cámaras · Balanceo |
+| `carton` | Cartón con fibrón colgado de alambre. | Cerrado, guardia en el shop |
+| `esmaltada` | Chapa enlozada con saltaduras que dejan ver el hierro. | Balansur 86, riesgo eléctrico |
+| `vinilo` / `caja_luz` | Vinilo de la red YPN sobre acrílico, retroiluminado o apagado y roto. | Baños, Depósito, Salida, Descanso |
+| `estencil` | Aerosol con plantilla: puentes, rocío y gotas. | Servicio, Envases, Municipalidad, bocas de tanques |
+| `vial` | Placa reflectiva verde de la vialidad (parodia), con perdigones. | RN 3 · km 412 |
+| `pizarra`, `papel` | Tiza y papel impreso envejecido. | Precios de Tito, almanaque, fixture, planilla de tanques |
+
+En el juego: `g.letrero(padre, "id", pos, yaw)` pone el plano (los textos salen del guion por la meta `leyenda`); `g.bastidor`, `g.poste` y `g.mensula` arman el marco, el poste o la ménsula. Para sumar uno, ver el encabezado de la herramienta.

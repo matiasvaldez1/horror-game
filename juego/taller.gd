@@ -586,3 +586,100 @@ func _referidos(v, tocados:Dictionary):
 		for k in v:
 			_referidos(k,tocados)
 			_referidos(v[k],tocados)
+
+## Carteles de afuera y de los locales chicos: un atlas pintado por herramientas/carteles.py y la tabla
+## carteles.gd (celda, medida en metros, luz y recorte). Comparten tres materiales y una textura.
+const CARTELES = preload("res://carteles.gd")
+const ATLAS_CARTELES = preload("res://texturas/carteles.png")
+var _mallas_cartel := {}
+var _materiales_cartel := {}
+
+## Material de los carteles: opaco, recortado por alfa (pintura sobre la pared, chapa con esquinas) o
+## retroiluminado con `luz` de brillo.
+func material_cartel(recorte:bool, luz:float) -> StandardMaterial3D:
+	var clave := "%s/%s" % [recorte,luz]
+	if not _materiales_cartel.has(clave):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = ATLAS_CARTELES
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		m.roughness = .8
+		if recorte:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			m.alpha_scissor_threshold = .5
+		if luz>0.0:
+			m.emission_enabled = true
+			m.emission_texture = ATLAS_CARTELES
+			m.emission = Color.WHITE
+			m.emission_energy_multiplier = luz
+		_materiales_cartel[clave] = m
+	return _materiales_cartel[clave]
+
+## Medida en metros del cartel `id`.
+func tam_cartel(id:String) -> Vector2:
+	return CARTELES.CARTELES[id].tam
+
+## Un lugar marcado en la pintura del cartel (carteles.py `L.punto`), en metros desde el centro, +y arriba.
+func punto_cartel(id:String, nombre:String) -> Vector2:
+	return CARTELES.CARTELES[id].puntos[nombre]
+
+## Plano del cartel con sus coordenadas del atlas ya puestas: así todos comparten material.
+func _malla_cartel(id:String) -> ArrayMesh:
+	if _mallas_cartel.has(id): return _mallas_cartel[id]
+	var d:Dictionary = CARTELES.CARTELES[id]
+	var t:Vector2 = d.tam*.5
+	var r:Rect2 = d.uv
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-t.x,t.y,0),Vector3(t.x,t.y,0),Vector3(t.x,-t.y,0),Vector3(-t.x,-t.y,0)])
+	arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK,Vector3.BACK,Vector3.BACK,Vector3.BACK])
+	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)])
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0,1,2,0,2,3])
+	var malla := ArrayMesh.new()
+	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
+	_mallas_cartel[id] = malla
+	return malla
+
+## Cartel pintado `id` mirando a +Z local, con el centro en `pos`; `inclinar` lo acuesta (-PI/2 mira
+## arriba, para lo pintado en el piso). Lleva la meta `leyenda` con lo que dice, sacado del guion.
+func letrero(parent:Node3D, id:String, pos:Vector3, yaw:=0.0, inclinar:=0.0) -> MeshInstance3D:
+	var d:Dictionary = CARTELES.CARTELES[id]
+	var n := MeshInstance3D.new()
+	n.name = "Cartel_"+id
+	n.mesh = _malla_cartel(id)
+	n.material_override = material_cartel(d.recorte,d.luz)
+	n.position = pos
+	n.rotation = Vector3(inclinar,yaw,0)
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.set_meta("leyenda",CARTELES.leyenda(id))
+	parent.add_child(n)
+	return n
+
+## Marco de chapa plegada para un cartel de `tam` que mira a +Z girado `yaw`: contrachapa atrás de
+## `prof` metros, cuatro cantos que asoman medio centímetro y bulones en las esquinas.
+## Son cajas sueltas en `parent`: fundir() las junta en la malla del lugar.
+func bastidor(parent:Node3D, pos:Vector3, tam:Vector2, yaw:=0.0, color:="#3a3f40", canto:=.03, prof:=.04, bulones:=true):
+	var giro := Basis(Vector3.UP,yaw)
+	box(parent,pos+giro*Vector3(0,0,-(prof+.004)*.5),Vector3(tam.x+canto*2,tam.y+canto*2,prof-.004),color,false,0.0,yaw)
+	for s in [-1,1]:
+		box(parent,pos+giro*Vector3(0,s*(tam.y+canto)*.5,-prof*.5+.003),Vector3(tam.x+canto*2,canto,prof+.006),color,false,0.0,yaw)
+		box(parent,pos+giro*Vector3(s*(tam.x+canto)*.5,0,-prof*.5+.003),Vector3(canto,tam.y,prof+.006),color,false,0.0,yaw)
+	if bulones:
+		for x in [-1,1]:
+			for y in [-1,1]:
+				box(parent,pos+giro*Vector3(x*(tam.x+canto)*.5,y*(tam.y+canto)*.5,.008),Vector3(.016,.016,.008),"#8b8a82",false,0.0,yaw)
+
+## Caño de poste galvanizado con su dado de hormigón y abrazaderas a la altura de `abrazaderas`.
+func poste(parent:Node3D, base:Vector3, alto:float, radio:=.04, color:="#8d8b82", abrazaderas:Array=[]):
+	cyl(parent,base+Vector3.UP*alto*.5,radio,alto,color,8)
+	box(parent,base+Vector3.UP*.04,Vector3(radio*6,.1,radio*6),"#7e7a70",false)
+	for y in abrazaderas:
+		box(parent,base+Vector3.UP*y,Vector3(radio*2.6,.05,radio*2.6),"#5d5f5a",false)
+
+## Ménsula de hierro ángulo que sale de la pared en `pos` hacia +Z girada `yaw`, con dos tiras de
+## alambre que bajan a los agujeros de un cartel colgado de `ancho` metros a `caida` por debajo.
+func mensula(parent:Node3D, pos:Vector3, ancho:float, caida:float, yaw:=0.0, color:="#2c2f30"):
+	var giro := Basis(Vector3.UP,yaw)
+	box(parent,pos,Vector3(ancho+.1,.03,.03),color,false,0.0,yaw)
+	for s in [-1,1]:
+		box(parent,pos+giro*Vector3(s*(ancho*.5+.03),-.04,-.01),Vector3(.03,.1,.03),color,false,0.0,yaw)
+		box(parent,pos+giro*Vector3(s*ancho*.45,-caida*.5,0),Vector3(.006,caida,.006),"#9a988e",false,0.0,yaw)

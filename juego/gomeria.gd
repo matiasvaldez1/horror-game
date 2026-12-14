@@ -95,15 +95,18 @@ func _galpon():
 	for y in [1.18,1.81,2.39]:
 		g.box(self,Vector3(1.86,y,FRENTE),Vector3(1.69,.05,.17),HIERRO)
 	g.box(self,Vector3(1.86,1.15,-2.59),Vector3(1.76,.06,.2),"#8c8062")
-	# Chapa enlozada bajo el alero y el costado que se ve desde el shop.
-	g.box(self,Vector3(0,2.78,-2.61),Vector3(6.6,.62,.06),ROJO)
-	for y in [2.53,3.03]:
-		g.box(self,Vector3(0,y,-2.645),Vector3(6.5,.03,.012),HUESO)
-	g.label(self,Copy.t("cartel.gomeria_cruce"),Vector3(0,2.78,-2.652),5.2,HUESO,PI)
-	g.label(self,Copy.t("cartel.parches_camaras_balanceo"),Vector3(3.39,1.99,0),3.95,HUESO,PI/2)
-	g.box(self,Vector3(.23,1.63,-2.585),Vector3(1.37,.56,.03),HUESO)
-	g.label(self,Copy.t("cartel.cerrado"),Vector3(.23,1.72,-2.602),1.09,ROJO,PI)
-	g.label(self,Copy.t("cartel.guardia_shop"),Vector3(.23,1.52,-2.602),1.13,HIERRO,PI)
+	# Chapa pintada a mano bajo el alero, en su bastidor de hierro ángulo, y el costado que se ve desde el
+	# shop pintado directo sobre el revoque (herramientas/carteles.py).
+	g.bastidor(self,Vector3(0,2.78,-2.64),g.tam_cartel("gomeria_frente"),PI,HIERRO,.03,.06)
+	g.letrero(self,"gomeria_frente",Vector3(0,2.78,-2.64),PI)
+	g.letrero(self,"gomeria_costado",Vector3(3.376,1.99,0),PI/2)
+	# El cartón de Tito, colgado de un clavo con alambre.
+	g.box(self,Vector3(.23,1.64,-2.574),Vector3(1.12,.5,.008),"#7a5c3a")
+	g.letrero(self,"gomeria_cerrado",Vector3(.23,1.64,-2.581),PI)
+	g.box(self,Vector3(.23,2.05,-2.58),Vector3(.02,.02,.02),HIERRO)
+	for s in [-1,1]:
+		var alambre:MeshInstance3D = g.box(self,Vector3(.23+s*.2575,1.95,-2.586),Vector3(.005,.55,.005),"#9a988e")
+		alambre.rotation.z = s*1.2
 	for x in [EJE,1.5]:
 		g.box(self,Vector3(x,3.33,-2.86),Vector3(.04,.05,.5),HIERRO)
 		g.box(self,Vector3(x,3.27,-3.1),Vector3(.4,.1,.17),HIERRO)
@@ -248,24 +251,10 @@ func _escritorio():
 	g.cyl(self,c+Vector3(.12,1.04,.02),.09,.1,"#3b5d4f",10).rotation.z = .5
 	_velador = g.light(self,c+Vector3(-.02,.95,.02),"#ffcf8e",.65,1.5)
 	# Almanaque de la casa de repuestos, noviembre de 2006.
-	g.box(self,Vector3(3.215,1.62,.3),Vector3(.012,.66,.46),"#efe6cc")
-	g.box(self,Vector3(3.208,1.86,.3),Vector3(.006,.16,.46),ROJO)
-	g.label(self,Copy.t("cartel.repuestos_sur"),Vector3(3.203,1.86,.3),.4,HUESO,-PI/2)
-	g.label(self,Copy.t("cartel.noviembre_2006"),Vector3(3.207,1.74,.3),.36,"#2b2620",-PI/2)
-	# Una columna por día de la semana: el 1 de noviembre de 2006 cayó miércoles.
-	# Las líneas vacías no ocupan alto en un Label3D: los números arrancan una fila más abajo.
-	for k in 7:
-		var columna := "LMMJVSD"[k]+"\n"
-		var dias:Array[String] = []
-		for fila in 5:
-			var dia := fila*7+k-1
-			if dia>=1 and dia<=30: dias.append(str(dia))
-		var arriba := 1.64
-		var encabezado:Label3D = g.label(self,"LMMJVSD"[k],Vector3(3.207,arriba,.3+(k-3)*.056),.04,"#3a3530",-PI/2)
-		var numeros:Label3D = g.label(self,"\n".join(dias),Vector3(3.207,arriba-(.1 if k<2 else .05),.3+(k-3)*.056),.04,"#3a3530",-PI/2)
-		for n:Label3D in [encabezado,numeros]:
-			n.pixel_size = .0008
-			n.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	# El 1 de noviembre de 2006 cayó miércoles; la grilla y los días tachados están en la pintura.
+	g.box(self,Vector3(3.222,1.62,.3),Vector3(.004,.67,.47),"#5a4a36")
+	g.letrero(self,"gomeria_almanaque",Vector3(3.217,1.62,.3),-PI/2)
+	var marcado:Vector2 = g.punto_cartel("gomeria_almanaque","dia_marcado")
 	var aro := MeshInstance3D.new()
 	var birome := TorusMesh.new()
 	birome.inner_radius = .021
@@ -274,16 +263,12 @@ func _escritorio():
 	birome.ring_segments = 4
 	aro.mesh = birome
 	aro.material_override = g.material("#2a3fa0")
-	aro.position = Vector3(3.2,1.457,.136)
+	aro.position = Vector3(3.212,1.62+marcado.y,.3+marcado.x)
 	aro.rotation.z = PI/2
 	add_child(aro)
 	_uso("gom_calendario",Copy.t("gomeria.prompt.mirar_almanaque"),Vector3(3.17,1.62,.3),Vector3(.12,.7,.5))
 	# Afiche del Mundial pegado con cinta, ya amarillento.
-	g.box(self,Vector3(-3.215,1.85,1.45),Vector3(.01,.72,.52),"#eef0ef")
-	for dz in [-.18,0.0,.18]:
-		g.box(self,Vector3(-3.21,1.85,1.45+dz),Vector3(.006,.72,.08),"#7fb2dc")
-	g.label(self,Copy.t("cartel.alemania_2006"),Vector3(-3.204,2.1,1.45),.44,"#1d2c55",PI/2)
-	g.label(self,Copy.t("cartel.fixture"),Vector3(-3.204,1.6,1.45),.3,"#1d2c55",PI/2)
+	g.letrero(self,"gomeria_mundial",Vector3(-3.224,1.85,1.45),PI/2).rotation.z = .018
 
 func _balanceadora():
 	var base := Vector3(-2.6,0,.45)
@@ -291,7 +276,7 @@ func _balanceadora():
 	g.box(self,base+Vector3(0,.985,0),Vector3(1.02,.03,.97),"#7a2f20")
 	g.box(self,base+Vector3(0,1.48,.29),Vector3(.71,.96,.32),HIERRO)
 	g.box(self,base+Vector3(0,1.86,.08),Vector3(.98,.36,.3),VERDE)
-	g.label(self,Copy.t("cartel.balansur_86"),base+Vector3(0,1.86,-.072),.72,HUESO,PI)
+	g.letrero(self,"gomeria_balansur",base+Vector3(0,1.86,-.074),PI)
 	g.cyl(self,base+Vector3(0,1.25,-.03),.05,.34,"#99978c",8).rotation.x = PI/2
 	add_child(_rueda)
 	_rueda.position = base+Vector3(0,1.25,-.3)
@@ -368,7 +353,7 @@ func _cubiertas():
 	# Pizarra de precios a mano.
 	g.box(self,Vector3(-1.2,2.1,2.39),Vector3(1.1,.7,.05),"#1f2a24")
 	g.box(self,Vector3(-1.2,2.1,2.42),Vector3(1.18,.78,.02),MADERA)
-	g.label(self,Copy.t("cartel.parche_8_000"),Vector3(-1.2,2.1,2.362),.92,"#dcdcd0",PI)
+	g.letrero(self,"gomeria_pizarra",Vector3(-1.2,2.1,2.361),PI)
 
 func _piso():
 	# Manchas de aceite donde paran los autos y el surco de las cubiertas.
