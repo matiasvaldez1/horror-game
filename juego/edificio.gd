@@ -89,6 +89,7 @@ func build(helper):
 	g.light(self,Vector3(9.74,2.36,-.44),"#a9daca",1.4,4.4)
 	g.light(self,Vector3(8.9,2.42,2.1),"#ffaf60",1.1,3.9)
 	g.box(self,Vector3(8.76,2.83,2.1),Vector3(.18,.15,.23),"#ffd281",false,1.6)
+	g.fundir(self)
 
 func sala(pos:Vector3, ancho:float, fondo:float):
 	var losa = g.box(self,pos+Vector3.DOWN*.065,Vector3(ancho,.13,fondo),HUESO,true)

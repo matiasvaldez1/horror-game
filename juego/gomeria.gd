@@ -53,6 +53,7 @@ func build(juego):
 	add_child(_rastros)
 	_huellas()
 	_rastros.hide()
+	g.fundir(self)
 
 func interior(p:Vector3) -> bool:
 	var local := p-CENTRO

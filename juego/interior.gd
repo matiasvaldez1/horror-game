@@ -27,6 +27,7 @@ func build(geometry) -> void:
 	_posters()
 	_afiches()
 	_finish_batches()
+	g.fundir(self)
 
 func _b(x, y, z, w, h, d, color, solid=false, glow=0.0, yaw=0.0) -> MeshInstance3D:
 	return g.box(self, Vector3(x,y,z), Vector3(w,h,d), color, solid, glow, yaw)
