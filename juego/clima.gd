@@ -17,6 +17,8 @@ const RUMBO := Vector3(-.94,0,.34)
 ## Capas de gotas por zona: [densidad relativa a la de antes, intensidad donde aparece, donde está entera].
 const CAPAS := [[.45,0.0,.12],[.55,.12,.45],[1.6,.5,1.0]]
 const ALFA := .21
+## Metros a la cámara donde una gota es invisible y donde ya se ve entera.
+const CERCA := Vector2(1.0,4.0)
 ## Puntos donde una chapa floja golpetea con las ráfagas fuertes.
 const CHAPAS := [Vector3(-14.34,1.6,3.6),Vector3(9.6,2.8,5.4),Vector3(-4.8,3.2,-4.3)]
 
@@ -77,6 +79,10 @@ func zona(mundo:Node3D, z:Vector4):
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.albedo_color = Color(.56,.69,.74,ALFA)
+		# Pegadas a la cámara se veían como palos blancos: se apagan hasta CERCA y a media distancia quedan enteras.
+		mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+		mat.distance_fade_min_distance = CERCA.x
+		mat.distance_fade_max_distance = CERCA.y
 		gotas.material_override = mat
 		gotas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mundo.add_child(gotas)
