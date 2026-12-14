@@ -20,6 +20,7 @@ var tareas = preload("res://tareas.gd").new()
 var conversacion = preload("res://conversacion.gd").new()
 var titulo = preload("res://titulo.gd").new()
 var gomeria = preload("res://gomeria.gd").new()
+var clima = preload("res://clima.gd").new()
 var dev
 var blanco:CollisionObject3D
 var radio := false
@@ -58,6 +59,7 @@ func _ready():
 	tareas.build(self,objetos)
 	mundo.add_child(gomeria)
 	gomeria.build(self)
+	mundo.add_child(clima)
 	var pantalla := TextureRect.new()
 	pantalla.texture = vista.get_texture()
 	pantalla.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -77,6 +79,7 @@ func _ready():
 	mundo.add_child(gente)
 	mundo.add_child(titulo)
 	titulo.montar(self)
+	clima.montar(self)
 	if not prueba or "--historia" in OS.get_cmdline_user_args():
 		gente.build(g)
 		historia.preparar(self,gente,ui)
@@ -111,30 +114,9 @@ func ambiente():
 	for zona in [Vector4(0,-15.5,34,4.6),Vector4(-12.1,-1,9.2,22),Vector4(14.8,-2,5.4,23),Vector4(0,-5.75,15.8,2.9),Vector4(6.94,-2,3.55,3.6),Vector4(10.4,2.46,3.34,6.75),Vector4(0,7.9,19,4.5)]:
 		lluvia(zona)
 
+# Las gotas las arma clima.gd en capas, para que la lluvia pueda subir y bajar.
 func lluvia(zona:Vector4):
-	if DisplayServer.get_name() == "headless": return
-	var gotas := CPUParticles3D.new()
-	gotas.position = Vector3(zona.x,5,zona.y)
-	gotas.amount = maxi(24,int(zona.z*zona.w*1.35))
-	gotas.lifetime = .61
-	gotas.preprocess = .62
-	gotas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	gotas.emission_box_extents = Vector3(zona.z*.5,.05,zona.w*.5)
-	gotas.direction = Vector3(-.08,-1,.03)
-	gotas.spread = 1.1
-	gotas.initial_velocity_min = 9
-	gotas.initial_velocity_max = 11
-	gotas.gravity = Vector3.DOWN*2.0
-	var m := BoxMesh.new()
-	m.size = Vector3(.008,.165,.008)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(.56,.69,.74,.21)
-	m.material = mat
-	gotas.mesh = m
-	gotas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mundo.add_child(gotas)
+	clima.zona(mundo,zona)
 
 func interior(p:Vector3) -> bool:
 	return (absf(p.x) < 5 and p.z > -4 and p.z < 5) or (p.x>=5 and p.x<8.55 and p.z>0 and p.z<5) or (p.x>9 and p.x<12 and p.z> -4 and p.z< -1) or gomeria.interior(p)

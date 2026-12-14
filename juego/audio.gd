@@ -17,6 +17,10 @@ const GAIN := {
 	"bolsa": -11.0, "tapa": -6.0, "gato": -9.0, "trapear": -13.0, "barrer": -13.0, "estante": -10.0,
 	"frotar": -15.0, "varilla": -11.0, "rafaga": -9.0, "perro": -10.0, "bocina": -9.0,
 	"persiana": -8.0, "compresor": -13.0,
+	# Clima (clima.gd): truenos, viento, silbidos y chapa floja.
+	"clima_trueno_cerca0": -2.0, "clima_trueno_cerca1": -2.0,
+	"clima_trueno_lejos0": -7.0, "clima_trueno_lejos1": -7.0, "clima_trueno_lejos2": -7.0,
+	"clima_viento": -16.0, "clima_viento_adentro": -22.0, "clima_silbido": -15.0, "clima_chapa": -9.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
@@ -27,6 +31,7 @@ const RADIOS := {
 	"pasos_afuera": 10.0, "puerta_tension": 10.0, "rotura_vidrio": 4.0,
 	"tapa": 8.0, "gato": 6.0, "rafaga": 14.0, "perro": 30.0, "bocina": 40.0,
 	"persiana": 8.0, "compresor": 5.0,
+	"clima_chapa": 7.0, "clima_silbido": 2.2,
 }
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
 
@@ -40,6 +45,7 @@ func preparar_canales():
 
 func canal_de(id:String) -> String:
 	if id.begins_with("baldosa") or id.begins_with("piedra"): return "Pasos"
+	if id.begins_with("clima_"): return "Ambiente"
 	match id:
 		"ventana","lluvia","heladera","tubos","gotera","camion": return "Ambiente"
 		"radio": return "Radio"
@@ -71,6 +77,13 @@ var _capa_meta := {}
 var _tubos: AudioStreamPlayer3D
 var _zumbido: AudioStreamPlayer3D
 var _tubo_tenso := false
+## Lo maneja clima.gd: dB sobre la lluvia de siempre, viento y silbido entre 0 y 1.
+var lluvia_db := 0.0
+var viento := 0.0
+var silbido := 0.0
+var _viento: AudioStreamPlayer
+var _viento_adentro: AudioStreamPlayer
+var _silbidos: Array[AudioStreamPlayer3D] = []
 
 func _clip(id: String, repeat := false) -> AudioStreamWAV:
 	var key := id + "_loop" if repeat else id
@@ -124,6 +137,13 @@ func build(player: Node3D) -> void:
 	player.get_viewport().audio_listener_enable_3d = true
 	_window = _bed("ventana", -18.0)
 	_rain = _bed("lluvia", -75.0)
+	_viento = _bed("clima_viento", -80.0)
+	_viento_adentro = _bed("clima_viento_adentro", -80.0)
+	# Silbidos en la rejilla del baño y en la puerta de atrás del depósito.
+	for punto in [Vector3(11.13, 2.23, -3.75), Vector3(8.3, 2.2, 4.6)]:
+		var s := _place("clima_silbido", punto, -80.0, RADIOS.clima_silbido, true)
+		s.play(_rng.randf_range(0.0, 10.0))
+		_silbidos.append(s)
 	compresor = _place("heladera", Vector3(-3.4, 0.7, -3.0), -18.0, 3.6, true)
 	_tubos = _place("tubos", Vector3(0, 3.12, 1.8), -26.0, 2.5, true)
 	_zumbido = _place("zumbido_tenso", Vector3(0, 3.12, 1.8), -60.0, 2.5, true, false)
@@ -174,10 +194,16 @@ func _process(delta: float) -> void:
 	var duck := _alarma.playing or _timbre.playing
 	_radio.volume_db = move_toward(_radio.volume_db, -23.0 if duck else -15.0, delta*18.0)
 	var target := 0.0 if _inside else 1.0
-	if _wet_mix != target:
-		_wet_mix = move_toward(_wet_mix, target, delta * 1.45)
-		_rain.volume_db = -14.0 + linear_to_db(maxf(0.001, _wet_mix))
-		_window.volume_db = -18.0 + linear_to_db(maxf(0.001, 1.0 - _wet_mix))
+	_wet_mix = move_toward(_wet_mix, target, delta * 1.45)
+	_rain.volume_db = -14.0 + lluvia_db + linear_to_db(maxf(0.001, _wet_mix))
+	_window.volume_db = -18.0 + lluvia_db * 0.8 + linear_to_db(maxf(0.001, 1.0 - _wet_mix))
+	# Afuera el viento suena entero; adentro llega grave y tapado por los vidrios.
+	_viento.volume_db = GAIN.clima_viento + linear_to_db(maxf(0.0005, viento * _wet_mix))
+	_viento_adentro.volume_db = GAIN.clima_viento_adentro + linear_to_db(maxf(0.0005, viento * (1.0 - _wet_mix)))
+	_viento.pitch_scale = 0.88 + 0.3 * viento
+	for s in _silbidos:
+		s.volume_db = GAIN.clima_silbido + linear_to_db(maxf(0.0005, silbido))
+		s.max_db = s.volume_db
 	if _truck.playing:
 		_truck.global_position.x = 15.0 * (_truck.get_playback_position() - 5.0)
 		_truck.volume_db = lerpf(-17.0, -11.0, _wet_mix)
@@ -187,6 +213,18 @@ func _process(delta: float) -> void:
 			_truck.global_position.x = -75.0
 			_truck.play()
 			_traffic_wait = _rng.randf_range(34.0, 75.0)
+
+## Trueno sin posición: rodea todo. Adentro llega más bajo.
+func trueno(id: String, cerca: bool) -> void:
+	if not GAIN.has(id): return
+	var voice := AudioStreamPlayer.new()
+	voice.bus = "Ambiente"
+	voice.stream = _clip(id)
+	voice.volume_db = GAIN[id] - 6.0 * (1.0 - _wet_mix) - (0.0 if cerca else 2.0)
+	voice.pitch_scale = _rng.randf_range(0.9, 1.05) * (1.0 if _wet_mix > 0.5 else 0.94)
+	add_child(voice)
+	voice.finished.connect(voice.queue_free)
+	voice.play()
 
 func play_fx(id: String, pos: Vector3) -> void:
 	if not GAIN.has(id):

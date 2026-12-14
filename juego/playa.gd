@@ -175,6 +175,7 @@ func _reflejos() -> void:
 	manchas.mesh = mesh
 	manchas.position = Vector3(0,PISO+0.005,-9)
 	manchas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	manchas.add_to_group("charcos")
 	add_child(manchas)
 
 func _marquesina() -> void:
@@ -393,6 +394,7 @@ func _campo() -> void:
 			crown.mesh = crown.mesh.duplicate()
 			crown.mesh.top_radius = 0.32
 			crown.rotation.z = azar.randf_range(-0.2,0.19)
+			crown.add_to_group("copas")
 	for x in [-17.3,-15.4,11.5,12.78]:
 		g.box(self,Vector3(x,1.79,-41),Vector3(0.38,0.28,0.2),AMBAR,false,1.4)
 

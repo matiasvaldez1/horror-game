@@ -842,3 +842,71 @@ start(2.6)
   noise(.35,2.0,.1,3300,2,0,.4,.45)
 }
 save('compresor',.7)
+
+// ==== clima: truenos, viento, silbidos y chapa (juego/clima.gd) ====
+// Semilla propia: agregar sonidos antes de este bloque no cambia estos ni al revés.
+seed=20061115
+function retumbo(at,duration,gain,hz,q,golpes,attack=.05){
+  // Ruido grave filtrado con tumbos irregulares: el trueno que rueda por el campo.
+  const f=resonator(hz,q), g=resonator(hz*2.3,q*.8)
+  const env=curve(golpes)
+  add(at,duration,gain,(t,u)=>{
+    const x=rng()*2-1
+    return (f(x)+.35*g(x))*env(u)
+  },attack,.6)
+}
+for(const [i,v] of [{d:6.5,lento:0},{d:7.2,lento:.12}].entries()){
+  // Cerca: el latigazo seco, el desgarro y después el retumbo largo.
+  start(v.d)
+  const at=.02+v.lento
+  noise(at,.09,1.0,3200,.5,38,.0006,.02)
+  noise(at,.12,.9,900,.4,24,.0006,.03)
+  for(let k=0;k<26;k++){
+    const t=at+.015+.45*rng()**1.6
+    noise(t,.05,.25+.5*rng(),1200+3600*rng(),1.2,70,.0005,.01)
+  }
+  impulse(at+.03,70+20*i,0,.9)
+  retumbo(at,v.d-at,2.4,62+10*i,.7,[[0,1],[.06,.7],[.14,.95],[.25,.55],[.38,.7],[.55,.3],[.75,.12],[1,0]],.01)
+  retumbo(at+.05,v.d-at-.1,1.1,140,.9,[[0,1],[.1,.6],[.3,.4],[.6,.12],[1,0]],.02)
+  save('clima_trueno_cerca'+i,.92)
+}
+for(const [i,v] of [9.0,8.0,10.0].entries()){
+  // Lejos: solo queda el rumor grave, que entra despacio y tarda en irse.
+  start(v)
+  const tumbos=[[0,0]]
+  let t=.08
+  while(t<.9){ tumbos.push([t,.35+.65*rng()]); t+=.06+.12*rng() }
+  tumbos.push([1,0])
+  retumbo(.05,v-.1,2.2,42+8*i,.8,tumbos,.8)
+  retumbo(.2,v-.4,.6,95+15*i,.9,tumbos,1.0)
+  save('clima_trueno_lejos'+i,.8)
+}
+for(const interior of [false,true]){
+  // Viento de la pampa: un fondo continuo que sube y baja sin cortes.
+  const d=19
+  start(d)
+  const ciclo=u=>Math.sin(tau*u)
+  sweep(0,d,1,u=>(interior?160:260)+(interior?60:160)*(.5+.5*ciclo(u*3)),.55,1,1)
+  sweep(0,d,interior?.12:.42,u=>(interior?420:900)+(interior?120:600)*(.5+.5*ciclo(u*5+.3)),1.4,1,1)
+  if(!interior) sweep(0,d,.16,u=>2400+900*(.5+.5*ciclo(u*7+.6)),3,1,1)
+  for(let k=0;k<d;k+=1.5+rng()*3) sweep(k,3.2,interior?.25:.55,u=>(interior?200:420)+(interior?150:700)*Math.sin(Math.PI*u)**2,.8,1.2,1.4)
+  save(interior?'clima_viento_adentro':'clima_viento',.7,1)
+}
+{
+  // Silbido por rendijas: un pasabanda muy angosto que sube y baja de tono.
+  const d=13
+  start(d)
+  sweep(0,d,1,u=>980+260*Math.sin(tau*u*2)+90*Math.sin(tau*u*7),22,1,1)
+  sweep(0,d,.5,u=>1630+300*Math.sin(tau*u*3+.8),28,1,1)
+  sweep(0,d,.4,u=>500+120*Math.sin(tau*u*4),3,1,1)
+  save('clima_silbido',.6,1)
+}
+{
+  // Chapa floja que golpetea con la ráfaga.
+  start(1.6)
+  let t=.03
+  for(let k=0;k<9;k++){ impulse(t,150+60*rng(),.5,.25+.6*rng()*(1-k/12)); t+=.06+.17*rng() }
+  noise(.02,1.4,.07,2600,2,1.2,.05,.4)
+  save('clima_chapa',.7)
+}
+// ==== fin clima ====
