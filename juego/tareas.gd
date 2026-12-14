@@ -1,4 +1,5 @@
 extends Node3D
+signal hecha(id:String)
 ## Lista del turno que dejó Sergio: basura, piso, reposición, playón, baño y tanques.
 ## Igual que el mate: accion() arma el texto de [E], ejecutar() lo hace y clic() es el clic sostenido de las herramientas.
 ## Cada tarea deja una pista que se puede pasar por alto y un sobresalto elegido al azar entre dos.
@@ -395,6 +396,7 @@ func leer():
 func completar(id:String):
 	if hecho[id]: return
 	hecho[id] = true
+	hecha.emit(id)
 	j.sonido.play_fx("papel",j.nico.cam.global_position)
 	j.hud.aviso(LISTO[id],4.0)
 	_mostrar()
@@ -638,7 +640,7 @@ func responder(turno:String, i:int) -> bool:
 
 func _physics_process(dt:float):
 	avance_frote = -1.0
-	if frotando and o.mano and not j.pausa and j.ui.modo=="":
+	if frotando and o.mano and not j.pausa and j.ui.modo=="" and j.lectura=="":
 		frotar(j.blanco,dt)
 	# Papeles que el viento arrastra despacio por el playón.
 	var t := Time.get_ticks_msec()/1000.0

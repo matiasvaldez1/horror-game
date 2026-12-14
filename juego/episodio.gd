@@ -63,6 +63,17 @@ var tramo := 0
 var caja_envases:Node3D
 var proximo_aviso := 0.0
 var intentos := 0
+## Segundos de respiro después de cada tarea: nada nuevo pasa mientras corre.
+var calma := 0.0
+var marca := 0.0
+## Cinemática de entrada: hora y frase de cada cartel.
+const INTRO := [
+	["14 NOV 2006","Ruta 3, kilómetro 412. Llovía desde la tarde y no paraba de pasar camiones."],
+	["00:31","Sergio me dio las llaves, me mostró la caja dos veces y se fue a dormir a la casa de atrás."],
+	["00:40","«Cualquier cosa, el fijo. Y si golpean la chapa, fijate bien quién es.»"],
+	["00:48","Mi primera noche solo. A esa hora ya sabía cobrar. Eso creía."],
+]
+const CARTEL := 6.0
 
 func preparar(juego,actores,pantallas):
 	j = juego
@@ -72,6 +83,8 @@ func preparar(juego,actores,pantallas):
 	audio = j.sonido
 	hud = j.hud
 	ui.aceptada.connect(responder)
+	ui.saltar_corte.connect(func(): if etapa=="intro": reloj = (floorf(reloj/CARTEL)+1.0)*CARTEL)
+	j.tareas.hecha.connect(func(_id): calma = 40.0)
 	ui.pip.connect(audio.voz)
 	ui.tecla_celular.connect(teclear)
 	ui.atras.connect(func():
@@ -88,6 +101,7 @@ func preparar(juego,actores,pantallas):
 	caja_envases.hide()
 
 func cursor(visible:bool):
+	if visible: j.tareas.frotando = false
 	if not j.prueba:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
 	j.nico.enfocar = false
@@ -97,9 +111,11 @@ func portada():
 	ui.portada(FileAccess.file_exists(partida))
 	hud.visible = false
 	cursor(true)
+	j.titulo.empezar()
 
 func jugar():
 	if ui.modo=="dialogo": j.conversacion.terminar()
+	j.titulo.parar()
 	ui.limpiar()
 	hud.visible = true
 	cursor(false)
@@ -125,7 +141,7 @@ func elegir_modo(opcion:String):
 		else:
 			hud.reloj.text = "00:48"
 			cambio("intro")
-			ui.corte("00:48","Mi primera noche solo. Sergio me dejó una lista y se fue a dormir. A esa hora ya sabía cobrar. Eso creía.")
+			ui.corte(INTRO[0][0],INTRO[0][1])
 
 func cambio(nueva:String,hora:String="",nota:String=""):
 	etapa = nueva
@@ -388,12 +404,17 @@ func avanzar(dt:float):
 	if playa.moviendo: audio.seguir_motor(playa.coche.global_position)
 	if ui.modo not in ["","corte"] or j.lectura!="": return
 	reloj+=dt
+	calma = maxf(0.0,calma-dt)
 	if reloj>proximo_aviso and OBJETIVOS.has(etapa) and etapa not in SIN_AVISO:
 		hud.aviso(OBJETIVOS[etapa],5.0)
 		proximo_aviso += 90 if etapa in ["turno","tareas"] else 33
 	match etapa:
 		"intro":
-			if reloj>3.8:
+			var cartel := int(reloj/CARTEL)
+			if cartel<INTRO.size() and cartel!=tramo:
+				tramo = cartel
+				ui.corte(INTRO[cartel][0],INTRO[cartel][1])
+			if cartel>=INTRO.size():
 				jugar()
 				cambio("turno","","WASD    Caminar      E    Usar      Tab    Lista del turno")
 		"turno":
@@ -402,7 +423,7 @@ func avanzar(dt:float):
 			var minutos := mini(48+int(reloj/15.0),76)
 			hud.reloj.text = "%02d:%02d" % [minutos/60,minutos%60]
 			var hechas:int = j.tareas.cuantas()
-			if (hechas>=2 and reloj>60) or (hechas>=1 and reloj>300) or reloj>540:
+			if calma<=0.0 and ((hechas>=2 and reloj>60) or (hechas>=1 and reloj>300) or reloj>540):
 				trasladar("dos")
 				cambio("llega","01:17","Se escucharon ruedas en la piedra. Alguien entraba a la estación.")
 		"llega":
@@ -422,6 +443,9 @@ func avanzar(dt:float):
 				trasladar("descanso")
 				tramo=1
 			elif tramo==1 and not playa.moviendo:
+				tramo = 2
+				marca = reloj
+			elif tramo==2 and reloj>marca+25.0:
 				gente.ubicar("ruben",CHAPA,-PI/2)
 				caja_envases.show()
 				audio.play_fx("golpes",CHAPA+Vector3.UP)
@@ -429,12 +453,12 @@ func avanzar(dt:float):
 				if abierta("servicio"): cambio("envases")
 		"tareas":
 			if reloj>6: gente.ocultar("ruben")
-			if j.tareas.obligatorias():
+			if j.tareas.obligatorias() and calma<=0.0 and reloj>20.0:
 				cambio("cierre","02:05","Con eso alcanzaba. Sergio había dicho que a las dos cerrara todo.")
 		"cierre":
 			if reloj>6: gente.ocultar("ruben")
 		"salto":
-			if reloj>3.6:
+			if reloj>6.5:
 				jugar()
 				tarde()
 		"partida":

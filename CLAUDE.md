@@ -1,0 +1,71 @@
+# Turno Noche — contexto para agentes
+
+Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. Pasa en una estación de servicio de la Ruta 3, km 412, la noche del 14 de noviembre de 2006. Nico hace su primer turno solo. Hecho en **Godot 4.6.3** (renderer Compatibility). El flujo de trabajo parte de indicaciones en lenguaje natural. El agente implementa y verifica los cambios.
+
+## Cómo trabajar
+
+- Hablar con el usuario en **español rioplatense**. Identificadores, comentarios y textos del juego también en español.
+- **Todo se construye por código**, sin escenas armadas en el editor. Los helpers están en `juego/taller.gd`: `g.box`, `g.cyl`, `g.label`, `g.light`, `g.action` (un Area3D en la capa 2 y el grupo `interactivos`, con meta `id` y `prompt`).
+- Estilo GDScript del repo: indentar con tabs, tipos explícitos cuando la inferencia falla (`var x:MeshInstance3D = g.box(...)`) y nombres cortos en castellano.
+- Respetar el estilo existente antes de escribir algo nuevo.
+- Sonidos: se sintetizan en `herramientas/sonidos.mjs` con `node herramientas/sonidos.mjs` y se registran en `GAIN` y `RADIOS` de `juego/audio.gd`.
+- Caras: `herramientas/pintar_caras.py` pinta los retratos y `herramientas/caras.py` los alinea a `juego/caras/<id>.png`.
+- Mensajes de commit: en minúscula, en una sola línea.
+
+## Mapa del código (`juego/`)
+
+| Archivo | Qué hace |
+|---|---|
+| `turno.gd` | Raíz: arma el mundo, las entradas, el rayo de la vista (`blanco`) y la ayuda de pantalla (`pista`). |
+| `episodio.gd` | Director de la historia: etapas (`cambio`), objetivos, `CLIMA` (tensión por etapa) y diálogos (`hablar` y `responder`). |
+| `tareas.gd` | Lista del turno de Sergio: basura, trapear, reponer, playón, baño y tanques. Incluye sobresaltos al azar y pistas de las 03:12. |
+| `objetos.gd` | Unos 50 objetos que se agarran, se inspeccionan y se revolean (RigidBody3D, capa 4). Las herramientas usan la meta `pose`. |
+| `mate.gd` | El ritual completo del mate: pava, anafe, termo, yerba y bombilla. |
+| `personas.gd` | Mariana, el hombre y Rubén: rigs, caminata, mirada, gestos y caras de foto. |
+| `conversacion.gd` | Cámara de las charlas, con barras de cine y encuadre. |
+| `titulo.gd` | Seis planos de portada, cámara independiente y transición al jugador. Requiere prueba con ventana. |
+| `pantallas.gd` | Portada, diálogos con texto letra por letra y celular. |
+| `hud.gd` | Avisos, ayuda, pausa y lectura de papeles. |
+| `audio.gd` | Buses, sonidos con posición, capas de tensión y voces. |
+| `edificio.gd`, `interior.gd`, `playa.gd` | Shop, depósito, baño, playón y ruta. |
+| `dev.gd`, `escenas_dev.gd` | Panel de desarrollo (F1) con saltos a los 17 tramos y pestañas Mundo, Registro, Mate y Tareas. |
+
+Capas de colisión: 1 escenario, 2 áreas de uso, 4 objetos sueltos, 16 Nico, 32 vidrios rotos.
+
+## Pruebas (desde la raíz, en macOS)
+
+```
+perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --headless --script res://prueba_tareas.gd
+"./Jugar Turno Noche.command" --headless --script res://prueba_objetos.gd
+"./Jugar Turno Noche.command" --headless --script res://prueba_personas.gd
+"./Jugar Turno Noche.command" --headless --script res://prueba_dev.gd
+"./Jugar Turno Noche.command" --headless --script res://prueba_ajustes.gd
+"./Jugar Turno Noche.command" --headless --script res://prueba_caras.gd
+"./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --prueba
+"./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia
+"./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --alternativa
+```
+
+Todas tienen que terminar con 0 fallos o 0 errores. En esta Mac no existe `timeout`: hay que usar el envoltorio de `perl` que está arriba. Corridas con ventana (sin `--headless`) guardan capturas en `/tmp`.
+
+## Exportar
+
+Las plantillas de Godot 4.6.3 van en `~/Library/Application Support/Godot/export_templates/4.6.3.stable/`. Los presets están en `juego/export_presets.cfg`.
+
+```
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path juego --export-release "Windows" "../exportar/Turno Noche.exe"
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path juego --export-release "macOS" "../exportar/Turno Noche.app"
+```
+
+`exportar/` y los `.zip` no van al repo (`.gitignore`), porque el `.exe` pesa más de 100 MB.
+
+## Diseño
+
+- `produccion/PLAN.md`: el plan general del episodio, con los finales pendientes.
+- `produccion/RECURSOS.md`: guion de mezcla de sonido y recursos.
+- `produccion/PLAN-0.3.md`: el plan de objetos, mate, charlas y movimiento.
+- `produccion/REVISION-TEORIA.md`: teoría de diseño aplicada al juego y pendientes por prioridad.
+- `capturas/auditoria/` contiene vistas de la portada y del recorrido de la 0.4.
+- `LEEME.md`: novedades por versión, controles y panel de desarrollo.
+
+Principios del juego: horror de lo cotidiano y sin nada sobrenatural, pistas que se pueden perder y nada de marcadores de objetivo en el clímax. La lista de Sergio es un papel dentro del mundo, no un HUD.

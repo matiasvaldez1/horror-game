@@ -18,6 +18,7 @@ var objetos = preload("res://objetos.gd").new()
 var mate = preload("res://mate.gd").new()
 var tareas = preload("res://tareas.gd").new()
 var conversacion = preload("res://conversacion.gd").new()
+var titulo = preload("res://titulo.gd").new()
 var dev
 var blanco:CollisionObject3D
 var radio := false
@@ -71,6 +72,8 @@ func _ready():
 	hud.menu.z_index = 10
 	add_child(historia)
 	mundo.add_child(gente)
+	mundo.add_child(titulo)
+	titulo.montar(self)
 	if not prueba or "--historia" in OS.get_cmdline_user_args():
 		gente.build(g)
 		historia.preparar(self,gente,ui)
@@ -193,6 +196,7 @@ func _notification(what):
 		poner_pausa(true)
 
 func poner_pausa(valor:bool):
+	if valor: tareas.frotando = false
 	pausa = valor
 	nico.enfocar = false
 	hud.menu.visible = valor
@@ -275,6 +279,7 @@ func cerrar():
 
 func ver(id:String, titulo:String, contenido:String, textura=null):
 	lectura = id
+	tareas.frotando = false
 	nico.enfocar = false
 	hud.leer(titulo,contenido,textura)
 
@@ -372,26 +377,28 @@ func salir(reiniciar:=false):
 	if reiniciar: get_tree().reload_current_scene()
 	else: get_tree().quit()
 
+func apagar_audio_de_prueba():
+	sonido.apagar()
+	# El reloj acelerado de las pruebas no acelera el hilo de audio.
+	var limite := Time.get_ticks_msec() + 230
+	while Time.get_ticks_msec() < limite:
+		await get_tree().process_frame
+		OS.delay_msec(6)
+
 func probar():
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	if "--historia" in OS.get_cmdline_user_args():
 		var prueba_historia = load("res://prueba_historia.gd").new()
 		var resultado:bool = await prueba_historia.ejecutar(self)
-		sonido.apagar()
-		# El reloj acelerado de las pruebas no acelera el hilo de audio.
-		var limite := Time.get_ticks_msec() + 230
-		while Time.get_ticks_msec() < limite:
-			await get_tree().process_frame
-			OS.delay_msec(6)
+		await apagar_audio_de_prueba()
 		get_tree().quit(0 if resultado else 1)
 		return
 	print("INTERACCIONES ",get_tree().get_nodes_in_group("interactivos").size())
 	if DisplayServer.get_name()=="headless":
 		var ensayo = preload("res://ensayo.gd").new()
 		var ok:bool = await ensayo.ejecutar(self)
-		sonido.apagar()
-		await get_tree().create_timer(.2).timeout
+		await apagar_audio_de_prueba()
 		get_tree().quit(0 if ok else 1)
 		return
 	else:

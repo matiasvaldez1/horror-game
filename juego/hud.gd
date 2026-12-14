@@ -16,7 +16,11 @@ var reloj:Label
 var centro:ColorRect
 var crema := Color("#faecd2")
 var naranja := Color("#ffad67")
-var letra := SystemFont.new()
+var letra:FontFile = preload("res://fuentes/BarlowSemiCondensed-Medium.ttf")
+var maquina:FontFile = preload("res://fuentes/SpecialElite-Regular.ttf")
+var mono := SystemFont.new()
+var escala := 1.0
+const ESCALAS := {"Chico":.88,"Normal":1.0,"Grande":1.14}
 
 func rect(p, pos:Vector2, tam:Vector2, c:Color):
 	var r := ColorRect.new()
@@ -27,7 +31,7 @@ func rect(p, pos:Vector2, tam:Vector2, c:Color):
 	p.add_child(r)
 	return r
 
-func rotulo(p,txt:String,pos:Vector2,tam:Vector2,px:int=20,centrar:bool=false):
+func rotulo(p,txt:String,pos:Vector2,tam:Vector2,px:int=15,centrar:bool=false):
 	var l := Label.new()
 	l.position = pos
 	l.size = tam
@@ -35,9 +39,9 @@ func rotulo(p,txt:String,pos:Vector2,tam:Vector2,px:int=20,centrar:bool=false):
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if centrar: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_override("font",letra)
-	l.add_theme_font_size_override("font_size",px)
+	medida(l,px)
 	l.add_theme_color_override("font_color",crema)
-	l.add_theme_constant_override("outline_size",4)
+	l.add_theme_constant_override("outline_size",3)
 	l.add_theme_color_override("font_outline_color",Color(0,0,0,.9))
 	p.add_child(l)
 	return l
@@ -45,49 +49,68 @@ func rotulo(p,txt:String,pos:Vector2,tam:Vector2,px:int=20,centrar:bool=false):
 func boton(p,txt:String,y:float,fn:Callable) -> Button:
 	var b := Button.new()
 	b.text = txt
-	b.position = Vector2(380,y)
-	b.size = Vector2(392,45)
+	b.position = Vector2(416,y)
+	b.size = Vector2(320,38)
 	b.add_theme_font_override("font",letra)
-	b.add_theme_font_size_override("font_size",20)
+	medida(b,15)
 	b.pressed.connect(fn)
 	p.add_child(b)
 	return b
 
+# El tamaño base queda guardado para poder cambiar la escala desde Ajustes.
+func medida(c:Control,px:int):
+	c.set_meta(&"px",px)
+	c.add_theme_font_size_override("font_size",maxi(8,roundi(px*escala)))
+
+func a_maquina(l:Control) -> Control:
+	l.add_theme_font_override("font",maquina)
+	return l
+
+func reescalar(raiz:Node,nueva:float):
+	escala = nueva
+	if raiz.has_meta(&"px") and raiz is Control: medida(raiz,raiz.get_meta(&"px"))
+	for n in raiz.get_children(): reescalar(n,nueva)
+
 func montar(juego):
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	letra.font_names = PackedStringArray(["Menlo","Consolas","DejaVu Sans Mono","monospace"])
-	reloj = rotulo(self,"03:17",Vector2(36,20),Vector2(148,35),21)
-	atajo = rotulo(self,"[Tab]  Ronda",Vector2(826,20),Vector2(292,35),17)
+	# Los símbolos del celular y las flechas salen de una letra del sistema.
+	mono.font_names = PackedStringArray(["Menlo","Consolas","DejaVu Sans Mono","monospace"])
+	for f in [letra,maquina]:
+		if f.fallbacks.is_empty(): f.fallbacks = [mono]
+	reloj = a_maquina(rotulo(self,"03:17",Vector2(36,20),Vector2(148,35),14))
+	atajo = rotulo(self,"[Tab]  Ronda",Vector2(826,20),Vector2(292,35),11)
 	atajo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	centro = rect(self,Vector2(573,321),Vector2(6,6),Color("#1b1610aa"))
 	cruz = rect(centro,Vector2.ONE,Vector2(4,4),crema)
-	prompt = rotulo(self,"",Vector2(90,369),Vector2(972,36),20,true)
-	texto = rotulo(self,"",Vector2(18,529),Vector2(1116,81),20,true)
+	prompt = rotulo(self,"",Vector2(90,366),Vector2(972,32),12,true)
+	texto = rotulo(self,"",Vector2(126,535),Vector2(900,70),13,true)
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Sobre la escena 3D el borde negro tiene que sostener la letra chica.
+	for l in [prompt,texto]: l.add_theme_constant_override("outline_size",5)
 	panel = rect(self,Vector2.ZERO,Vector2(1152,648),Color("#06080bd8"))
-	titulo = rotulo(panel,"",Vector2(84,56),Vector2(984,50),28,true)
+	titulo = a_maquina(rotulo(panel,"",Vector2(84,60),Vector2(984,46),22,true))
 	titulo.modulate = naranja
-	parrafo = rotulo(panel,"",Vector2(222,125),Vector2(719,380),20)
+	parrafo = a_maquina(rotulo(panel,"",Vector2(196,125),Vector2(760,390),16))
 	parrafo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	video = TextureRect.new()
 	video.position = Vector2(296,115)
 	video.size = Vector2(560,420)
 	video.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	panel.add_child(video)
-	rotulo(panel,"[E]   Volver",Vector2(0,557),Vector2(1152,37),18,true)
+	rotulo(panel,"[E]   Volver",Vector2(0,560),Vector2(1152,32),13,true)
 	cerrar()
 	menu = rect(self,Vector2.ZERO,Vector2(1152,648),Color("#06090ceb"))
 	menu.visible = false
-	rotulo(menu,"TURNO NOCHE",Vector2(0,36),Vector2(1152,66),45,true)
-	rotulo(menu,"Despertame a las tres y media    /    Prueba 0.4",Vector2(0,101),Vector2(1152,32),17,true).modulate = naranja
+	a_maquina(rotulo(menu,"TURNO NOCHE",Vector2(0,44),Vector2(1152,60),40,true))
+	rotulo(menu,"Despertame a las tres y media    /    Prueba 0.4",Vector2(0,103),Vector2(1152,28),13,true).modulate = naranja
 	seguir = boton(menu,"Volver al turno",158,func(): juego.poner_pausa(false))
 	boton_ajustes = boton(menu,"Ajustes",214,juego.ajustes.abrir)
 	boton(menu,"Volver a la caja",270,func(): juego.cerrar(); juego.nico.inicio(); juego.poner_pausa(false))
 	boton(menu,"Volver al título",326,func(): juego.salir(true))
 	boton(menu,"Salir",382,func(): juego.salir())
-	boton(menu,"F1    Panel de desarrollo",579,func():
+	boton(menu,"F1    Panel de desarrollo",584,func():
 		if juego.dev: juego.dev.abrir())
-	rotulo(menu,"WASD   Caminar     Shift   Apurar     Mouse   Mirar     E o clic   Usar o agarrar\nCon algo en la mano:   Clic   Tirar (sostenido con herramientas)     Clic der.   Mirar y girar     R   Usar     Q   Dejar\nC   Celular    Tab   Turno     F11   Pantalla completa     Esc   Pausa",Vector2(0,452),Vector2(1152,103),17,true)
+	rotulo(menu,"WASD   Caminar     Shift   Apurar     Mouse   Mirar     E o clic   Usar o agarrar\nCon algo en la mano:   Clic   Tirar (sostenido con herramientas)     Clic der.   Mirar y girar     R   Usar     Q   Dejar\nC   Celular    Tab   Turno     F11   Pantalla completa     Esc   Pausa",Vector2(0,462),Vector2(1152,86),13,true)
 
 func foco(a):
 	prompt.text = "[E]  " + str(a.get_meta("prompt")) if is_instance_valid(a) else ""

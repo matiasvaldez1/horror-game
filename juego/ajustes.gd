@@ -3,7 +3,8 @@ extends Control
 const ARCHIVO := "user://ajustes.cfg"
 const INICIAL := {
 	"Master":35, "Ambiente":60, "Radio":50, "Efectos":80, "Pasos":65, "Alertas":60,
-	"sensibilidad":23, "campo":65, "balanceo":true, "pantalla":false, "silencio":false
+	"sensibilidad":23, "campo":65, "balanceo":true, "pantalla":false, "silencio":false,
+	"letra":"Normal"
 }
 const NOMBRES := ["General","Ambiente","Radio","Efectos","Pasos","Alertas"]
 const COBRE := Color("#f2ac6c")
@@ -33,6 +34,7 @@ func cargar(juego):
 			if valor is int:
 				var rango := limites(clave)
 				valor = clampi(valor,rango.x,rango.y)
+			if clave=="letra" and valor not in j.hud.ESCALAS: continue
 			valores[clave] = valor
 	aplicar()
 
@@ -52,6 +54,8 @@ func aplicar():
 	j.nico.balanceo = valores.balanceo
 	j.nico.campo_visual = valores.campo
 	j.nico.cam.fov = j.nico.campo_visual
+	var escala:float = j.hud.ESCALAS[valores.letra]
+	if escala!=j.hud.escala: j.hud.reescalar(j,escala)
 	if DisplayServer.get_name()!="headless":
 		var ventana:Window = j.get_window()
 		var completa := ventana.mode in [Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
@@ -77,6 +81,10 @@ func cambiar(clave:String,valor):
 func alternar_pantalla():
 	if j.prueba: return
 	cambiar("pantalla",j.get_window().mode not in [Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN])
+
+func cambiar_letra():
+	var nombres:Array = j.hud.ESCALAS.keys()
+	cambiar("letra",nombres[(nombres.find(valores.letra)+1)%nombres.size()])
 
 func restablecer():
 	valores = INICIAL.duplicate()
@@ -114,6 +122,8 @@ func refrescar():
 		if valor is bool:
 			controles[clave].text = "Sí" if valor else "No"
 			controles[clave].set_pressed_no_signal(valor)
+		elif valor is String:
+			controles[clave].text = valor
 		else:
 			controles[clave].set_value_no_signal(valor)
 			cifras[clave].text = str(valor)+("°" if clave=="campo" else "" if clave=="sensibilidad" else "%")
@@ -126,7 +136,7 @@ func escuchar():
 	muestra.bus = canal_prueba
 	muestra.play()
 
-func texto(t:String,x:int,y:int,w:int,tam:=18,color:=CREMA) -> Label:
+func texto(t:String,x:int,y:int,w:int,tam:=14,color:=CREMA) -> Label:
 	var l:Label = j.hud.rotulo(self,t,Vector2(x,y),Vector2(w,38),tam)
 	l.add_theme_constant_override("outline_size",0)
 	l.add_theme_color_override("font_color",color)
@@ -147,7 +157,7 @@ func boton(t:String,x:int,y:int,w:int,accion:Callable,principal:=false) -> Butto
 	b.position = Vector2(x,y)
 	b.size = Vector2(w,38)
 	b.add_theme_font_override("font",j.hud.letra)
-	b.add_theme_font_size_override("font_size",17)
+	j.hud.medida(b,14)
 	b.add_theme_stylebox_override("normal",caja(COBRE if principal else Color("#283332")))
 	b.add_theme_stylebox_override("hover",caja(Color("#ffca94") if principal else Color("#394745")))
 	b.add_theme_stylebox_override("pressed",caja(Color("#553921"),COBRE))
@@ -162,7 +172,7 @@ func boton(t:String,x:int,y:int,w:int,accion:Callable,principal:=false) -> Butto
 
 func barra(clave:String,t:String,x:int,y:int,ancho:int,margen:int):
 	texto(t,x,y,margen)
-	var numero := texto("",x+ancho-52,y,52,18,COBRE)
+	var numero := texto("",x+ancho-52,y,52,14,COBRE)
 	numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cifras[clave] = numero
 	var b := HSlider.new()
@@ -205,23 +215,25 @@ func montar():
 	j.hud.rect(self,Vector2.ZERO,Vector2(1152,648),Color("#040606ab"))
 	j.hud.rect(self,Vector2(72,46),Vector2(1008,556),Color("#101717fa"))
 	j.hud.rect(self,Vector2(72,46),Vector2(6,556),COBRE)
-	texto("Ajustes",116,78,360,36)
-	estado = texto("Guardado automático",655,78,377,16,GRIS)
+	j.hud.a_maquina(texto("Ajustes",116,78,360,28))
+	estado = texto("Guardado automático",655,78,377,12,GRIS)
 	estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	for y in [135,519]:
 		j.hud.rect(self,Vector2(116,y),Vector2(916,1),Color("#3a4341"))
 	j.hud.rect(self,Vector2(580,160),Vector2(1,334),Color("#3a4341"))
-	texto("SONIDO",116,148,320,16,COBRE)
+	texto("SONIDO",116,148,320,12,COBRE)
 	for i in NOMBRES.size():
 		barra(j.sonido.CANALES[i],NOMBRES[i],116,191+i*43,425,118)
 	interruptor("silencio","Silenciar todo",116,456,425)
-	texto("CÁMARA Y PANTALLA",619,148,410,16,COBRE)
+	texto("CÁMARA Y PANTALLA",619,148,410,12,COBRE)
 	barra("sensibilidad","Sensibilidad",619,191,413,173)
 	barra("campo","Campo de visión",619,234,413,173)
-	interruptor("balanceo","Balanceo al caminar",619,288,413)
-	interruptor("pantalla","Pantalla completa",619,340,413)
-	texto("Ajustá un volumen y probalo con",619,393,418,16,GRIS)
-	texto("el sonido de la caja.",619,416,418,16,GRIS)
+	interruptor("balanceo","Balanceo al caminar",619,280,413)
+	interruptor("pantalla","Pantalla completa",619,324,413)
+	texto("Tamaño de texto",619,368,300)
+	var letra := boton("",619+413-110,368,110,cambiar_letra)
+	controles["letra"] = letra
+	texto("Ajustá un volumen y probalo con el sonido de la caja.",619,412,418,12,GRIS)
 	probar = boton("",619,456,413,escuchar)
 	boton("Restablecer",116,542,176,restablecer)
 	boton("Volver  [Esc]",822,542,210,cerrar,true)

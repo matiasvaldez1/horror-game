@@ -94,6 +94,7 @@ func _input(e:InputEvent):
 
 func abrir():
 	if bloqueado or panel.visible: return
+	j.tareas.frotando = false
 	abrimos_con = Input.mouse_mode
 	j.nico.enfocar = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -269,6 +270,9 @@ func fondo(p:Node,x:int,y:int,w:int,alto:int,c:Color) -> ColorRect:
 
 func texto(p:Node,t:String,x:int,y:int,w:int,alto:int,tam:int,color:Color=PAPEL) -> Label:
 	var l:Label = j.hud.rotulo(p,t,Vector2(x,y),Vector2(w,alto),tam)
+	# El panel de desarrollo queda fuera de la escala de texto del jugador.
+	l.remove_meta(&"px")
+	l.add_theme_font_size_override("font_size",tam)
 	l.add_theme_constant_override("outline_size",0)
 	l.add_theme_color_override("font_color",color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -294,7 +298,7 @@ func boton(p:Node,t:String,x:int,y:int,w:int,alto:int,fn:Callable) -> Button:
 	b.size=Vector2(w,alto)
 	b.focus_mode=Control.FOCUS_NONE
 	b.add_theme_font_override("font",j.hud.letra)
-	b.add_theme_font_size_override("font_size",15)
+	b.add_theme_font_size_override("font_size",14)
 	b.add_theme_stylebox_override("hover",estilo(Color("#435354")))
 	b.add_theme_stylebox_override("pressed",estilo(Color("#62503b")))
 	b.add_theme_stylebox_override("disabled",estilo(Color("#202729")))
@@ -307,19 +311,19 @@ func boton(p:Node,t:String,x:int,y:int,w:int,alto:int,fn:Callable) -> Button:
 func construir():
 	visor=fondo(self,24,63,434,82,Color("#0b1215de"))
 	fondo(visor,0,0,3,82,MENTA)
-	lectura=texto(visor,"",12,4,416,74,15,MENTA)
+	lectura=texto(visor,"",12,4,416,74,13,MENTA)
 	visor.hide()
 	panel=fondo(self,0,0,1152,648,Color("#0104042b"))
 	panel.mouse_filter=Control.MOUSE_FILTER_STOP
-	objetivo=texto(panel,"",28,530,602,92,17)
+	objetivo=texto(panel,"",28,530,602,92,15)
 	objetivo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	objetivo.add_theme_constant_override("outline_size",5)
 	var p := fondo(panel,674,10,468,628,TINTA)
 	fondo(p,0,0,468,3,NARANJA)
-	texto(p,"Control de turno",20,11,268,31,21)
-	estado=texto(p,"",269,11,99,31,15,MENTA)
+	texto(p,"Control de turno",20,11,268,31,18)
+	estado=texto(p,"",269,11,99,31,13,MENTA)
 	boton(p,"F1  ×",375,11,73,30,cerrar)
-	resumen=texto(p,"",20,43,426,25,15,SUAVE)
+	resumen=texto(p,"",20,43,426,25,13,SUAVE)
 	for i in 5:
 		pestanas.append(boton(p,["Escenas","Mundo","Registro","Mate","Tareas"][i],20+i*86,79,82,34,cambiar_pagina.bind(i)))
 		paginas.append(fondo(p,20,123,428,381,Color.TRANSPARENT))
@@ -333,10 +337,10 @@ func construir():
 	saltar=boton(s,"",0,312,428,36,salto)
 	saltar.add_theme_color_override("font_color",Color("#262019"))
 	saltar.add_theme_stylebox_override("normal",estilo(NARANJA))
-	texto(s,"El salto reemplaza el turno en curso.",0,350,428,28,15,SUAVE)
+	texto(s,"El salto reemplaza el turno en curso.",0,350,428,28,13,SUAVE)
 	var m := paginas[1]
-	informe=texto(m,"",0,0,428,154,16,MENTA)
-	texto(m,"Mover a Nico",0,156,428,26,16)
+	informe=texto(m,"",0,0,428,154,14,MENTA)
+	texto(m,"Mover a Nico",0,156,428,26,14)
 	var d := 0
 	for sitio in Escenas.SITIOS:
 		boton(m,sitio,d%2*218,184+(d/2)*31,210,28,viaje.bind(sitio))
@@ -344,20 +348,20 @@ func construir():
 	activar=boton(m,"",0,344,210,33,cambiar_alarma)
 	boton(m,"Copiar estado",218,344,210,33,copiar)
 	var l := paginas[2]
-	texto(l,"Últimos eventos del recorrido",0,0,428,27,16,SUAVE)
-	registro=texto(l,"",0,32,428,302,15)
+	texto(l,"Últimos eventos del recorrido",0,0,428,27,14,SUAVE)
+	registro=texto(l,"",0,32,428,302,13)
 	registro.vertical_alignment=VERTICAL_ALIGNMENT_TOP
 	boton(l,"Copiar informe",0,344,210,33,copiar)
 	boton(l,"Limpiar registro",218,344,210,33,func(): eventos.clear(); actualizar())
 	var mt := paginas[3]
-	informe_mate=texto(mt,"",0,0,428,120,16,MENTA)
+	informe_mate=texto(mt,"",0,0,428,120,14,MENTA)
 	informe_mate.vertical_alignment=VERTICAL_ALIGNMENT_TOP
 	boton(mt,"Agua caliente",0,140,210,33,func(): j.mate.calentar(); mensaje("Pava y termo a 82 °C."))
 	boton(mt,"Mate listo",218,140,210,33,mate_listo)
 	boton(mt,"Reiniciar mate",0,181,210,33,func(): j.mate.reiniciar(); mensaje("Mate como al empezar el turno."))
 	boton(mt,"Reiniciar objetos",218,181,210,33,func(): j.objetos.reiniciar(); j.mate.reiniciar(); j.tareas.reiniciar(); mensaje("Objetos en su lugar."))
 	var tr := paginas[4]
-	informe_tareas=texto(tr,"",0,0,428,150,15,MENTA)
+	informe_tareas=texto(tr,"",0,0,428,150,13,MENTA)
 	informe_tareas.vertical_alignment=VERTICAL_ALIGNMENT_TOP
 	var k := 0
 	for t in j.tareas.TAREAS:
@@ -366,15 +370,15 @@ func construir():
 		k += 1
 	boton(tr,"Reiniciar tareas",0,272,210,33,func(): j.tareas.reiniciar(); mensaje("Lista como al empezar."))
 	boton(tr,"Pistas de las 03:12",218,272,210,33,func(): j.tareas.de_madrugada(); mensaje("Huellas, espejo y camioneta."))
-	texto(tr,"Clic sostenido con trapeador, escoba o rejilla.\nBalde lleno en la pileta de atrás del mostrador.",0,316,428,60,15,SUAVE)
-	texto(mt,"E agarrar   R usar en la mano   Q dejar\nClic tirar (mantener = más fuerza)\nClic derecho mirar y girar   Rueda acercar",0,232,428,90,15,SUAVE)
+	texto(tr,"Clic sostenido con trapeador, escoba o rejilla.\nBalde lleno en la pileta de atrás del mostrador.",0,316,428,60,13,SUAVE)
+	texto(mt,"E agarrar   R usar en la mano   Q dejar\nClic tirar (mantener = más fuerza)\nClic derecho mirar y girar   Rueda acercar",0,232,428,90,13,SUAVE)
 	fondo(p,20,513,428,1,Color("#48504c"))
-	texto(p,"Ritmo",20,524,72,30,16)
+	texto(p,"Ritmo",20,524,72,30,14)
 	for i in 4:
 		var ritmo:float = [.25,1,2,4][i]
 		velocidades.append(boton(p,str(ritmo).trim_suffix(".0")+"×",92+i*90,523,85,32,func(): Engine.time_scale=ritmo; actualizar()))
 	boton_marcas=boton(p,"",20,565,137,34,toggle_marcas)
 	ver=boton(p,"",165,565,137,34,toggle_visor)
 	boton(p,"Esc  Volver",310,565,138,34,cerrar)
-	aviso=texto(p,"",20,600,440,24,14,NARANJA)
+	aviso=texto(p,"",20,600,440,24,12,NARANJA)
 	panel.hide()

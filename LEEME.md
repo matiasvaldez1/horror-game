@@ -4,10 +4,11 @@
 
 ### Novedades
 
-- **Arranque tranquilo.** El turno empieza a las 00:48 con la estación vacía, la lista de Sergio y el mate. El reloj avanza despacio y cada tarea suma unos minutos. Mariana llega cuando hiciste dos tareas, cuando pasaron cinco minutos después de la primera o, como máximo, a los nueve minutos.
-- **Lista del turno.** La lista está disponible desde el principio. Cuando se va Rubén, a las 01:52, Sergio deja una lista pegada en el mostrador, al lado de la caja. Se lee con **E** o con **Tab**, y cada tarea hecha se tacha en el papel. Las tres primeras son obligatorias para cerrar a las 02:05. Las otras tres son opcionales.
+- **Portada.** Seis planos de la estación se alternan en un ciclo de 94 segundos. La introducción dura 24 segundos y podés avanzar cada cartel con E o Espacio.
+- **Arranque tranquilo.** El turno empieza a las 00:48 con la estación vacía. Cada tarea completa suma un minuto al contador interno. Mariana llega al completar dos tareas, al pasar cinco minutos de ese contador con una hecha o al superar nueve minutos sin completar ninguna. Hay 40 segundos de margen desde la última tarea antes de la llegada o el cierre.
+- **Lista del turno.** Sergio la dejó pegada al lado de la caja. Está disponible desde el principio y vuelve a ser la prioridad cuando se va Rubén. Se lee con **E** o con **Tab**, y cada tarea hecha se tacha en el papel. Las tres primeras son obligatorias para cerrar a las 02:05. Las otras tres son opcionales.
   - **Basura.** Sacá la bolsa de cada tacho (shop, baño y playón) y tirala en el contenedor verde que está atrás del depósito. Podés tirarla con **E** o revolearla arriba del contenedor. Después poné una bolsa nueva en cada tacho.
-  - **Trapear.** Llevá el balde del depósito a la pileta de atrás del mostrador y llenalo. Mojá el trapeador en el balde y limpiá las manchas manteniendo apretado el clic. Cada mojada alcanza para dos manchas.
+  - **Trapear.** Llevá el balde del depósito a la pileta de atrás del mostrador y llenalo. Mojá el trapeador en el balde y limpiá las manchas manteniendo apretado el clic. Cada mojada alcanza para tres manchas. Si abriste la lista o pausaste, volvé a apretar el clic para seguir limpiando.
   - **Reponer.** Las cajas de alfajores, galletitas y gaseosas están en el depósito. Llevá cada una a su hueco, marcado con un cartel de FALTA, y apretá **E** tres veces.
   - **Playón.** Barré con la escoba los papeles que arrastra el viento y poné los rollos de toallas en los dos surtidores.
   - **Baño.** Poné el rollo en el portarrollos, cargá la jabonera con el jabón líquido del depósito y limpiá el espejo con la rejilla.
@@ -34,11 +35,11 @@ Hacé doble clic en **Turno Noche.app** o en **Jugar Turno Noche.command** desde
 
 Entrá en **Ajustes** desde el título o con **Esc → Ajustes** durante el turno. El volumen general arranca al 35 %. Podés cambiar ambiente (lluvia, ruta y zumbidos), radio, efectos, pasos y alertas (teléfonos y despertador) por separado. **Probar** reproduce el sonido de la caja en el último canal que moviste. **Silenciar todo** conserva tus niveles.
 
-También podés cambiar sensibilidad, campo de visión, balanceo al caminar y pantalla completa. Los cambios se aplican en el momento y se guardan en `user://ajustes.cfg`. **Restablecer** recupera los valores iniciales sin tocar la partida. **Esc** vuelve al menú anterior.
+También podés cambiar sensibilidad, campo de visión, balanceo al caminar, pantalla completa y tamaño de texto (Chico, Normal o Grande). Los cambios se aplican en el momento y se guardan en `user://ajustes.cfg`. **Restablecer** recupera los valores iniciales sin tocar la partida. **Esc** vuelve al menú anterior.
 
 Elegí **Empezar la historia**. A la 01:17 un Renault blanco entra a la estación. Pasá por la derecha del mostrador, abrí la puerta de vidrio y salí a hablar con la conductora junto al surtidor 2. Si perdés el hilo, Tab te muestra qué está pendiente.
 
-Después de cerrar el shop y preparar café, se guarda un punto de reanudación. La opción **Retomar a las 03:12** aparece en el título. Recupera ese momento y el estado de la alarma que llevabas al hacer el café. Volver a jugar el primer tramo y completar el cierre reemplaza ese punto. Las decisiones posteriores se pueden volver a probar.
+Después de cerrar el shop y preparar café, se guarda un punto de reanudación. La opción **Retomar a las 03:12** aparece en el título. Recupera ese momento y el estado de la alarma que llevabas al hacer el café. Al retomar desde el título se reinician las tareas y los objetos. Volver a jugar el primer tramo y completar el cierre reemplaza ese punto. Las decisiones posteriores se pueden volver a probar.
 
 **Explorar la estación** conserva la ronda breve de la primera versión. Es independiente de la historia y no modifica el punto de reanudación.
 
@@ -49,7 +50,7 @@ Después de cerrar el shop y preparar café, se guarda un punto de reanudación.
 | E o clic izquierdo | Interactuar en el centro de la vista. Cerrar una lectura |
 | Clic derecho sostenido | Acercar la vista. Con algo en la mano, mirarlo de cerca y girarlo con el mouse |
 | E sobre un objeto | Agarrar. Con algo en la mano, usarlo con lo que mirás (cebar, llenar, vaciar…) |
-| Clic con algo en la mano | Tirar. Mantené apretado para tirar más fuerte |
+| Clic con algo en la mano | Tirar. Con el trapeador, la escoba o la rejilla, mantené el clic para limpiar |
 | R | Usar lo que tenés en la mano (tomar mate, sacudir, acomodar la bombilla) |
 | Q | Dejar lo que tenés en la mano |
 | Rueda | Acercar o alejar el objeto |

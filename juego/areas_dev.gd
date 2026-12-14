@@ -40,4 +40,4 @@ func _draw():
 		xy.x -= nombre.length()*4.3
 		draw_rect(Rect2(xy-Vector2(4,17),Vector2(9*nombre.length()+8,21)),Color("#081012dd"))
 		tono.a = 1
-		draw_string(j.hud.letra,xy,nombre,HORIZONTAL_ALIGNMENT_LEFT,-1,14,tono)
+		draw_string(j.hud.letra,xy,nombre,HORIZONTAL_ALIGNMENT_LEFT,-1,13,tono)

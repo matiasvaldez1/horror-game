@@ -4,6 +4,7 @@ signal aceptada(indice:int)
 signal tecla_celular(tecla:String)
 signal atras
 signal pip(voz:String)
+signal saltar_corte
 var hud
 var modo := ""
 var opciones:Array = []
@@ -75,7 +76,7 @@ func boton(t:String,x:int,y:int,w:int,h:int,accion:Callable,tecla:=false):
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER if tecla else HORIZONTAL_ALIGNMENT_LEFT
 	b.focus_mode = FOCUS_NONE
 	b.add_theme_font_override("font",hud.letra)
-	b.add_theme_font_size_override("font_size",18 if tecla else 19)
+	hud.medida(b,14 if tecla else 15)
 	for estado in ["hover","pressed","normal"]:
 		b.add_theme_stylebox_override(estado,estilo(Color("#454e54") if tecla else Color.TRANSPARENT,9 if tecla else 0))
 		b.add_theme_color_override("font_"+estado+"_color",MARFIL)
@@ -108,29 +109,29 @@ func portada(continuar:bool):
 	fondo(0,0,1152,648,Color("#05070950"))
 	for i in 80:
 		fondo(8*i,0,8,648,Color(.02,.026,.025,.87*(1.0-pow(i/80.0,2))))
-	rotulo("RUTA 3   /   KM 412",69,78,520,40,21,COBRE)
-	var titulo := rotulo("TURNO\nNOCHE",63,119,490,193,91)
-	titulo.add_theme_constant_override("line_spacing",-18)
-	rotulo("Despertame a las tres y media",70,330,600,39,21)
+	hud.a_maquina(rotulo("RUTA 3   /   KM 412",70,88,520,32,16,COBRE))
+	var titulo:Label = hud.a_maquina(rotulo("TURNO\nNOCHE",64,120,490,190,82))
+	titulo.add_theme_constant_override("line_spacing",-22)
+	rotulo("Despertame a las tres y media",72,318,600,32,16)
 	var lista:Array = ["Empezar la historia"]
 	if continuar: lista.append("Retomar a las 03:12")
 	lista.append_array(["Explorar la estación","Ajustes","Salir"])
-	elegir(lista,58,383,403,40)
-	rotulo("F1   Panel de desarrollo",69,588,410,28,16,Color("#cebda6"))
-	rotulo("14 NOV 2006",899,550,205,42,21,MARFIL,true)
-	rotulo("PRUEBA  0.4",899,584,205,23,14,COBRE,true)
+	elegir(lista,58,372,340,34)
+	rotulo("F1   Panel de desarrollo",70,596,410,24,12,Color("#cebda6"))
+	hud.a_maquina(rotulo("14 NOV 2006",899,556,205,34,17,MARFIL,true))
+	rotulo("PRUEBA  0.4",899,586,205,20,11,COBRE,true)
 
 func dialogo(quien:String,linea:String,respuestas:Array,voz:="",seguido:=false):
 	iniciar("dialogo")
-	var alto:int = 135 + respuestas.size()*39
-	var top:int = 619-alto
-	fondo(92,top,968,alto,Color("#080c0df0"))
-	fondo(92,top,4,alto,COBRE)
-	cabecera = rotulo(quien,127,top+11,870,29,18,COBRE)
-	texto = rotulo(linea,127,top+43,897,68,20)
+	var alto:int = 108 + respuestas.size()*31
+	var top:int = 622-alto
+	fondo(146,top,860,alto,Color("#080c0df0"))
+	fondo(146,top,3,alto,COBRE)
+	cabecera = hud.a_maquina(rotulo(quien,176,top+10,700,24,14,COBRE))
+	texto = rotulo(linea,176,top+36,800,60,16)
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	elegir(respuestas,115,top+116,910,39)
-	rotulo("↑ ↓  ·  E",907,top+11,129,29,15,Color("#adb4a7"))
+	elegir(respuestas,164,top+98,812,31)
+	rotulo("↑ ↓  ·  E",880,top+10,100,24,12,Color("#adb4a7"))
 	_voz = voz
 	if not seguido and not instantaneo:
 		base.modulate.a = 0.0
@@ -176,27 +177,28 @@ func celular(hora:String,estado:String,ayuda:String):
 	carcasa.size = Vector2(320,568)
 	carcasa.add_theme_stylebox_override("panel",estilo(Color("#303942"),46))
 	base.add_child(carcasa)
-	rotulo("T E L S U R",432,53,288,38,18,MARFIL,true)
+	rotulo("T E L S U R",432,55,288,34,14,MARFIL,true)
 	fondo(433,97,286,207,Color("#11171a"))
 	fondo(441,105,270,191,VERDE)
-	rotulo("▮▮▮   SUR     "+hora+"  ▰",452,108,251,31,16,TINTA,true)
+	rotulo("▮▮▮   SUR     "+hora+"  ▰",452,108,251,31,13,TINTA,true)
 	fondo(451,141,250,2,TINTA)
-	rotulo("Despertador",451,149,250,26,20,TINTA,true)
-	lcd = rotulo(estado,451,181,250,65,44,TINTA,true)
-	indicacion = rotulo(ayuda,446,254,260,30,16,TINTA,true)
+	rotulo("Despertador",451,149,250,26,16,TINTA,true)
+	lcd = rotulo(estado,451,181,250,65,38,TINTA,true)
+	lcd.add_theme_font_override("font",hud.mono)
+	indicacion = rotulo(ayuda,446,254,260,30,13,TINTA,true)
 	for i in 2:
 		var t:String = ["Volver","Aceptar"][i]
 		boton(t,443+136*i,322,129,42,func(): tecla_celular.emit(t),true)
 	for i in 12:
 		var t:String = ["1","2","3","4","5","6","7","8","9","Borrar","0","OK"][i]
 		boton(t,444+90*(i%3),379+50*floori(i/3.0),84,42,func(): tecla_celular.emit(t),true)
-	rotulo("C   /   Guardar el celular",320,612,512,31,15,MARFIL,true)
+	rotulo("C   /   Guardar el celular",320,612,512,31,12,MARFIL,true)
 
 func corte(hora:String,frase:String):
 	iniciar("corte")
 	fondo(0,0,1152,648,Color("#050708"))
-	rotulo(hora,0,228,1152,85,44,MARFIL,true)
-	rotulo(frase,35,320,1082,72,19,COBRE,true)
+	hud.a_maquina(rotulo(hora,0,232,1152,80,40,MARFIL,true))
+	hud.a_maquina(rotulo(frase,35,318,1082,64,16,COBRE,true))
 
 func entrada(e:InputEvent):
 	if escribiendo and e.is_pressed() and not e.is_echo():
@@ -209,6 +211,9 @@ func entrada(e:InputEvent):
 		if e is InputEventKey and e.keycode>=KEY_1 and e.keycode<=KEY_5: completar()
 	if not e is InputEventKey or not e.pressed or e.echo: return
 	var k = e.keycode
+	if modo == "corte" and k in [KEY_E,KEY_SPACE,KEY_ENTER,KEY_KP_ENTER]:
+		saltar_corte.emit()
+		return
 	if modo == "celular":
 		if k in [KEY_ESCAPE, KEY_C]: tecla_celular.emit("Volver")
 		elif k in [KEY_E,KEY_ENTER,KEY_KP_ENTER]: tecla_celular.emit("OK")

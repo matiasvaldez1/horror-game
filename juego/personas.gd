@@ -22,6 +22,7 @@ class Actor:
 	var munecas: Array[Node3D] = []
 	var pupilas: Node3D
 	var llaves: Node3D
+	var mopa: Node3D
 	var camino: Array[Vector3] = []
 	var velocidad := 1.4
 	var rapidez := 0.0
@@ -119,7 +120,7 @@ func build(g):
 	_material.vertex_color_use_as_albedo = true
 	_material.vertex_color_is_srgb = true
 	_material.roughness = .91
-	for id in ["mariana","hombre","ruben"]:
+	for id in ["mariana","hombre","ruben","nico"]:
 		var a := Actor.new()
 		_actores[id] = a
 		a.id = id
@@ -144,6 +145,16 @@ func build(g):
 			a.pelo = "#514238"
 			a.tiempo = 4.7
 			a.escala = .985
+		elif id=="nico":
+			# Solo aparece en los planos de la portada: el juego es en primera persona.
+			nombre = "Nico"
+			a.piel = "#c99474"
+			a.ropa = "#26515b"
+			a.pantalon = "#2a2e36"
+			a.pelo = "#1b1512"
+			a.escala = 1.0
+			a.tiempo = 1.3
+			a.calma = .8
 		else:
 			a.piel = "#d49d78"
 			a.escala = .945
@@ -167,7 +178,9 @@ func build(g):
 		_cara(a,id)
 		_ropa(a,id)
 		if id=="ruben": _llaves(a)
+		if id=="nico": _uniforme(a)
 		a.area = g.action(a.raiz,Vector3(0,1.327*a.escala,0),Vector3(.55,.86*a.escala,.385),id,"Hablar con "+nombre)
+		if id=="nico": a.area.remove_from_group("interactivos")
 		ocultar(id)
 
 func _pierna(a:Actor,lado:int,entallada:bool):
@@ -197,6 +210,29 @@ func _mano(codo:Node3D,lado:int,piel:String) -> Node3D:
 	p.forma([[-.384,.011,.013,.052,-lado*.013],[-.35,.016,.019,.051,-lado*.023],[-.314,.016,.019,.035,-lado*.013]],piel,6)
 	p.terminar(muneca,_material).position.y = .25
 	return muneca
+
+# Chomba de la estación con la franja naranja y el secador de piso.
+func _uniforme(a:Actor):
+	var p := Pieza.new()
+	p.forma([[.3,.226,.167],[.35,.226,.166]],"#ba5229",10)
+	p.forma([[.535,.1,.094],[.585,.1,.092]],"#ba5229",10)
+	p.terminar(a.cuerpo,_material,true)
+	a.mopa = _articulacion(a.pelvis,Vector3.ZERO)
+	var arriba := Vector3(0,.55,.22)
+	var abajo := Vector3(0,-.84,.92)
+	var eje := (arriba-abajo).normalized()
+	var frente := Vector3.RIGHT.cross(eje).normalized()
+	var palo := _articulacion(a.mopa,(arriba+abajo)*.5)
+	palo.basis = Basis(eje.cross(frente),eje,frente)
+	var largo := arriba.distance_to(abajo)*.5
+	p = Pieza.new()
+	p.forma([[-largo,.014,.014],[largo,.014,.014]],"#a07a4c",6)
+	p.terminar(palo,_material)
+	# Las secciones de cuatro lados tienen las esquinas a 45°: el radio va dividido por 0,707.
+	p = Pieza.new()
+	p.forma([[.0,.311,.057],[.04,.311,.057]],"#2d5f9a",4)
+	p.forma([[-.03,.325,.092],[.0,.325,.092]],"#cfc6aa",4)
+	p.terminar(_articulacion(a.mopa,abajo),_material)
 
 # Llavero de Rubén, sólo visible mientras lo hace girar.
 func _llaves(a:Actor):
@@ -232,6 +268,12 @@ func _cara(a:Actor,id:String):
 		p.forma([[.022,.007,.01,.044,-.077],[.123,.018,.03,.066,-.082],[.18,.028,.029,.083,-.063],[.207,.033,.026,.072,-.039]],a.pelo,6)
 		p.forma([[.065,.007,.01,.055,.083],[.145,.019,.027,.071,.077],[.201,.035,.037,.058,.046]],a.pelo,6)
 		p.panel(Vector3(-.089,.142,.095),Vector3(-.063,.214,.082),Vector3(.034,.23,.086),Vector3(.009,.178,.119),a.pelo)
+	elif id=="nico":
+		# Pelo corto con flequillo, patillas y nada de barba: tiene diecinueve.
+		p.forma([[.205,.07,.04,.088],[.232,.055,.03,.08]],a.pelo,8)
+		for l in [-1,1]:
+			p.forma([[.095,.01,.014,-.004,l*.09],[.167,.013,.04,-.006,l*.09]],a.pelo,6)
+			p.frente(l*.033,.098,.109,.036,.004,"#3a2a22")
 	elif ruben:
 		p.forma([[.159,.113,.13,-.008],[.201,.113,.13,-.007],[.248,.075,.102,-.017],[.26,.05,.086,-.018]],"#21374c",10)
 		p.forma([[.154,.105,.111,.09],[.167,.106,.11,.089]],"#1b2b3d",8)
@@ -427,6 +469,7 @@ const QUIETOS := {
 	"mariana": [["peso","campera","ruta","frotar","peso","ruta"],Vector2(1.8,3.4),Vector2(1.2,3.0)],
 	"hombre": [["nada","inclinar","nada","fijo"],Vector2(4.5,7.5),Vector2(4.0,8.0)],
 	"ruben": [["apoyar","llaves","reloj","peso"],Vector2(2.6,4.6),Vector2(2.0,4.5)],
+	"nico": [["trapear"],Vector2(600,600),Vector2(.2,.4)],
 }
 const GESTOS := {"hombros":1.3,"senalar":2.1,"negar":1.35,"asentir":1.15,"manos":1.6}
 
@@ -449,7 +492,7 @@ func ubicar(id:String,pos:Vector3,yaw:float):
 	a.espera = a.azar.randf_range(.8,2.5)
 	a.resortes.clear()
 	a.raiz.show()
-	a.area.collision_layer = 2
+	a.area.collision_layer = 0 if id=="nico" else 2
 	_animar(a,0.0)
 
 func ocultar(id:String):
@@ -466,7 +509,15 @@ func andar(id:String,puntos:Array,velocidad:float=1.4,yaw_final:float=0.0):
 	a.rumbo = yaw_final
 	a.velocidad = maxf(.05,velocidad)
 	a.raiz.show()
-	a.area.collision_layer = 2
+	a.area.collision_layer = 0 if id=="nico" else 2
+
+## Reposo largo elegido a mano, como el trapeado de Nico en la portada.
+func reposo(id:String,nombre:String,duracion:float=600.0):
+	var a:Actor = _actores[id]
+	a.quieto = nombre
+	a.quieto_t = 0.0
+	a.quieto_dur = duracion
+	a.quieto_lado = 1.0
 
 func hablando(id:String,valor:bool):
 	_actores[id].habla = valor
@@ -658,6 +709,9 @@ func _postura(a:Actor,nombre:String,s:float,lado:float) -> Array:
 		"fijo": return [Vector3(.08,0,0),Vector3(.025,0,0),0.0]
 		"llaves": return [Vector3(.06,-.05,0),Vector3(0,0,-.03),.02]
 		"reloj": return [Vector3(.5,.22,0),Vector3(.05,.1,0),0.0]
+		"trapear":
+			var o := sin(s*2.4)
+			return [Vector3(.34,-.14*o,0),Vector3(.2,.34*o,0),.014*o]
 	return [Vector3.ZERO,Vector3.ZERO,0.0]
 
 # Brazo, codo, muñeca y altura del hombro; vacío si ese brazo no participa.
@@ -687,6 +741,11 @@ func _brazo(a:Actor,nombre:String,i:int,s:float) -> Array:
 		"reloj":
 			if i!=1: return []
 			return [Vector3(-.5,-lado*.55,0),Vector3(-1.7,-lado*.6,-lado*.25),Vector3(.1,0,0),.015]
+		"trapear":
+			# La izquierda arriba del palo y la derecha más abajo, empujando.
+			var empuje := .08*sin(s*4.8)
+			if i==0: return [Vector3(-.5,0,.35),Vector3(-1.8+empuje,0,0),Vector3(.2,0,0),0.0]
+			return [Vector3(-.6,0,-.35),Vector3(-.52-empuje,0,0),Vector3.ZERO,0.0]
 	return []
 
 func _animar(a:Actor,dt:float):
@@ -759,6 +818,7 @@ func _animar(a:Actor,dt:float):
 		a.parpadeo = a.azar.randf_range(6.5,12.0) if a.id=="hombre" else a.azar.randf_range(2.4,5.2)
 	if a.foto: a.ojos.visible = a.parpadeo<0.0
 	else: a.ojos.scale.y = .13 if a.parpadeo<0.0 else 1.0
+	if a.mopa: a.mopa.rotation.y = a.cuerpo.rotation.y
 	if a.llaves:
 		a.llaves.visible = reposo=="llaves" and qw>.05
 		a.llaves.rotation.x = t*14.0

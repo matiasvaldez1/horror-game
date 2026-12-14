@@ -214,6 +214,7 @@ func agarrar(b:RigidBody3D):
 
 func soltar(con_cuidado:=true):
 	if not mano: return
+	j.tareas.frotando = false
 	var b := mano
 	mano = null
 	mirando = false
