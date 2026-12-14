@@ -56,6 +56,12 @@ func ejecutar():
 	verificar(j.hud.reloj.text>"02:20" and j.hud.reloj.text<"03:00","el reloj sigue corriendo lento: "+j.hud.reloj.text)
 	verificar(avisos.any(func(a): return "Dos y cuarto" in a or "dos y cuarto" in a),"Nico nota el atraso: "+str(avisos))
 	for t in ["basura","trapear","reponer"]: j.tareas.resolver(t)
+	# En 900 s sin tocar nada vinieron el camionero y la llamada de Sergio: se despachan.
+	print("  pendiente: cliente=%s llama=%s" % [h.cliente,h.llama])
+	j.gente.ocultar("cliente")
+	h.cliente = "listo"
+	if h.llama!="": j.sonido.descolgar()
+	h.llama = ""
 	var antes:String = j.hud.reloj.text
 	correr(160.0)
 	verificar(h.etapa=="cierre","con la lista hecha llega el cierre")
