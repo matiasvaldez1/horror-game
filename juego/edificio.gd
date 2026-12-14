@@ -1,4 +1,5 @@
 extends Node3D
+const Copy = preload("res://copy.gd")
 
 const MARCO = "#404943"
 const AZUL = "#26515b"
@@ -72,15 +73,15 @@ func build(helper):
 	muro(11.94,-1,.2,false)
 	muro(-3.62,-4,2.83,false)
 	frente()
-	puerta("frente",Vector3(-.73,0,-4),1.46,0,"vidrio","Entrada")
-	puerta("servicio",Vector3(8.55,0,2.7),1.4,PI/2,"chapa","Servicio")
-	puerta("bano",Vector3(10.63,0,-1),1.2,0,"madera","Baño",-1)
+	puerta("frente",Vector3(-.73,0,-4),1.46,0,"vidrio",Copy.t("mundo.puerta.entrada"))
+	puerta("servicio",Vector3(8.55,0,2.7),1.4,PI/2,"chapa",Copy.t("mundo.puerta.servicio"))
+	puerta("bano",Vector3(10.63,0,-1),1.2,0,"madera",Copy.t("mundo.puerta.bano"),-1)
 	g.box(self,Vector3(5,2.84,2.6),Vector3(.19,.94,1.6),REVOQUE,true)
-	g.label(self,"DEPÓSITO",Vector3(4.89,2.58,2.6),1.07,"#202929",-PI/2)
+	g.label(self,Copy.t("cartel.deposito"),Vector3(4.89,2.58,2.6),1.07,"#202929",-PI/2)
 	g.box(self,Vector3(10.5,2.82,-.84),Vector3(2.27,.5,.1),AZUL)
-	g.label(self,"BAÑOS",Vector3(10.5,2.82,-.775),1.47)
+	g.label(self,Copy.t("cartel.banos"),Vector3(10.5,2.82,-.775),1.47)
 	marquesina_shop()
-	g.label(self,"SERVICIO",Vector3(8.68,2.6,2),1.01,"#192522",PI/2)
+	g.label(self,Copy.t("cartel.servicio"),Vector3(8.68,2.6,2),1.01,"#192522",PI/2)
 	for p in [Vector3(.0,3.2,2.1),Vector3(-2.65,3.2,-1.15),Vector3(2.33,3.2,-2.1),Vector3(6.77,3.2,2.65),Vector3(10.55,3.2,-2.41)]:
 		fluorescente(p)
 	servicio()
@@ -119,9 +120,9 @@ func marquesina_shop():
 	g.box(self,caja,Vector3(1.24,.5,.06),BLANCO_YPN,false,.6)
 	g.box(self,caja+Vector3(0,0,-.01),Vector3(1.18,.44,.06),AZUL_YPN,false,.45)
 	g.box(self,caja+Vector3(0,-.16,-.012),Vector3(1.18,.03,.06),AMARILLO_YPN,false,.7)
-	g.label(self,"YPN",caja+Vector3(0,.02,-.045),.92,"#ffffff",PI)
-	g.label(self,"LLENO",Vector3(.4,3.45,-4.628),2.1,AZUL_YPN,PI)
-	g.label(self,"TIENDA  ·  CAFÉ  ·  24 HS",Vector3(3.55,3.42,-4.628),2.4,"#2a3f73",PI)
+	g.label(self,Copy.t("cartel.ypn"),caja+Vector3(0,.02,-.045),.92,"#ffffff",PI)
+	g.label(self,Copy.t("cartel.lleno"),Vector3(.4,3.45,-4.628),2.1,AZUL_YPN,PI)
+	g.label(self,Copy.t("cartel.tienda_cafe_24"),Vector3(3.55,3.42,-4.628),2.4,"#2a3f73",PI)
 	# El tramo ciego del frente lleva el mismo zócalo azul que los paños vidriados.
 	g.box(self,Vector3(-3.62,.59,-4.083),Vector3(2.83,.9,.02),AZUL_YPN)
 	g.box(self,Vector3(-3.62,1.07,-4.083),Vector3(2.83,.06,.022),AMARILLO_YPN)
@@ -146,9 +147,9 @@ func frente():
 			if bordes.has(borde): continue
 			bordes[borde] = true
 			g.box(self,Vector3(borde,1.44,-4),Vector3(.065,2.14,.13),MARCO)
-	g.label(self,"VENTANILLA",Vector3(-1.48,1.03,-3.945),.84,"#f2d4af")
+	g.label(self,Copy.t("cartel.ventanilla"),Vector3(-1.48,1.03,-3.945),.84,"#f2d4af")
 	g.box(self,Vector3(-1.48,.92,-4),Vector3(1.34,.06,.45),MARCO)
-	g.action(self,Vector3(-1.48,1.34,-4),Vector3(1.21,.8,.24),"ventana","Mirar por la ventanilla")
+	g.action(self,Vector3(-1.48,1.34,-4),Vector3(1.21,.8,.24),"ventana",Copy.t("mundo.prompt.mirar_ventanilla"))
 
 func puerta(id:String, pivote:Vector3, ancho:float, ang:float, tipo:String, titulo:String, sentido:int=1):
 	var base := Node3D.new()
@@ -171,15 +172,15 @@ func puerta(id:String, pivote:Vector3, ancho:float, ang:float, tipo:String, titu
 			g.box(hoja,Vector3(centro,y,0),Vector3(ancho,.17,.085),MARCO)
 		g.box(hoja,Vector3(centro,1.13,0),Vector3(ancho,.066,.046),NARANJA)
 		g.box(hoja,Vector3(centro,1.59,0),Vector3(.42,.14,.061),AZUL)
-		g.label(hoja,"CORREDIZA",Vector3(centro,1.59,.033),.36)
-		g.label(hoja,"CORRER",Vector3(centro,1.59,-.033),.31,"#ffffff",PI)
+		g.label(hoja,Copy.t("cartel.corrediza"),Vector3(centro,1.59,.033),.36)
+		g.label(hoja,Copy.t("cartel.correr"),Vector3(centro,1.59,-.033),.31,"#ffffff",PI)
 	else:
 		g.box(hoja,Vector3(centro,1.17,0),Vector3(ancho,2.34,.09),AZUL if tipo=="chapa" else "#764e34",true)
 		for i in 9:
 			g.box(hoja,Vector3(ancho*(i+.5)/9,1.17,0),Vector3(.03,2.28,.115),MARCO if tipo=="chapa" else "#583e29")
 	for lado in [-1,1]:
 		g.box(hoja,Vector3(.16 if sentido==1 else ancho-.16,1.09,lado*.086),Vector3(.041,.37,.065),"#d9b982")
-	var a = g.action(hoja,Vector3(centro,1.17,0),Vector3(ancho+.1,2.33,.35),id,"Abrir · "+titulo)
+	var a = g.action(hoja,Vector3(centro,1.17,0),Vector3(ancho+.1,2.33,.35),id,Copy.t("mundo.puerta.abrir",{"puerta":titulo}))
 	puertas[id] = {"hoja":hoja,"area":a,"abierta":false,"moviendo":false,"base":base,"ancho":ancho,"destino":sentido*(ancho-.16),"titulo":titulo,"tipo":tipo}
 
 func mover(id:String, jugador:Vector3) -> String:
@@ -187,10 +188,10 @@ func mover(id:String, jugador:Vector3) -> String:
 	if d.moviendo: return ""
 	var p:Vector3 = d.base.to_local(jugador)
 	if d.abierta and absf(p.z)<.53 and p.x>-.27 and p.x<d.ancho+.27:
-		return "Dá un paso atrás para cerrar."
+		return Copy.t("mundo.puerta.paso_atras")
 	d.abierta = not d.abierta
 	d.moviendo = true
-	d.area.set_meta("prompt",("Cerrar · " if d.abierta else "Abrir · ")+d.titulo)
+	d.area.set_meta("prompt",(Copy.t("mundo.puerta.cerrar",{"puerta":d.titulo}) if d.abierta else Copy.t("mundo.puerta.abrir",{"puerta":d.titulo})))
 	var t := create_tween().set_trans(Tween.TRANS_SINE)
 	t.tween_property(d.hoja,"position:x",d.destino if d.abierta else 0.0,.47)
 	t.tween_callback(func(): d.moviendo=false)
@@ -216,14 +217,14 @@ func servicio():
 				g.box(self,Vector3(x,y+.239,z),Vector3(.60,.463,.748),color)
 				g.box(self,Vector3(x,y+.239,z),Vector3(.065,.474,.756),"#c19b65")
 				if i%2 == 0:
-					g.label(self,"YPN",Vector3(x,y+.219,z+(.38 if z<2 else -.38)),.34,"#302820",0.0 if z<2 else PI)
+					g.label(self,Copy.t("cartel.ypn"),Vector3(x,y+.219,z+(.38 if z<2 else -.38)),.34,"#302820",0.0 if z<2 else PI)
 			g.box(self,Vector3(6.8,y,z),Vector3(2.93,.055,.787),"#4b5b55")
 	g.box(self,Vector3(5.16,1.4,1.25),Vector3(.19,.48,.39),"#465656")
-	g.label(self,"LUZ",Vector3(5.265,1.51,1.25),.18,"#ffffff",PI/2)
+	g.label(self,Copy.t("cartel.luz"),Vector3(5.265,1.51,1.25),.18,"#ffffff",PI/2)
 	g.box(self,Vector3(5.27,1.34,1.25),Vector3(.08,.11,.09),HUESO)
-	g.action(self,Vector3(5.28,1.4,1.25),Vector3(.29,.58,.5),"tablero","Revisar el tablero")
-	g.label(self,"ENVASES",Vector3(6.87,2.19,.21),1.1,"#201d18")
-	g.label(self,"SALIDA",Vector3(8.42,2.59,2),.85,"#302d22",-PI/2)
+	g.action(self,Vector3(5.28,1.4,1.25),Vector3(.29,.58,.5),"tablero",Copy.t("mundo.prompt.revisar_tablero"))
+	g.label(self,Copy.t("cartel.envases"),Vector3(6.87,2.19,.21),1.1,"#201d18")
+	g.label(self,Copy.t("cartel.salida"),Vector3(8.42,2.59,2),.85,"#302d22",-PI/2)
 
 func sanitario():
 	g.box(self,Vector3(9.55,.74,-1.7),Vector3(.84,.21,.58),HUESO,true)
@@ -235,7 +236,7 @@ func sanitario():
 	g.box(self,Vector3(9.55,1.54,-1.111),Vector3(.7,.76,.06),MARCO)
 	g.box(self,Vector3(9.55,1.54,-1.16),Vector3(.63,.69,.04),"#687c76")
 	chorro = g.cyl(self,Vector3(9.54,.936,-1.635),.009,.19,"#94ccde",5)
-	g.action(self,Vector3(9.55,.96,-1.76),Vector3(.94,.52,.76),"lavabo","Cerrar la canilla")
+	g.action(self,Vector3(9.55,.96,-1.76),Vector3(.94,.52,.76),"lavabo",Copy.t("mundo.prompt.cerrar_canilla"))
 	g.box(self,Vector3(9.94,.85,-3.59),Vector3(.49,.53,.26),HUESO,true)
 	g.cyl(self,Vector3(9.94,.245,-3.18),.29,.45,HUESO,10)
 	g.cyl(self,Vector3(9.94,.493,-3.18),.31,.055,"#b6ae9a",10)
@@ -243,11 +244,11 @@ func sanitario():
 	g.box(self,Vector3(10.62,1.17,-3.15),Vector3(.08,2.34,1.58),AZUL,true)
 	g.box(self,Vector3(10.31,1.2,-3.817),Vector3(.18,.18,.13),"#e6d6a4")
 	g.box(self,Vector3(11.9,1.42,-2.4),Vector3(.1,.57,.41),"#8d8c7b")
-	g.label(self,"NO TIRAR\nPAPELES",Vector3(11.83,1.44,-2.40),.36,"#251c15",-PI/2)
+	g.label(self,Copy.t("cartel.no_tirar_papeles"),Vector3(11.83,1.44,-2.40),.36,"#251c15",-PI/2)
 	g.box(self,Vector3(11.12,2.23,-3.88),Vector3(1.35,.45,.085),"#181d23")
 	for i in 5:
 		g.box(self,Vector3(11.12,2.045+i*.085,-3.8),Vector3(1.39,.026,.076),"#575853")
-	g.action(self,Vector3(11.13,2.23,-3.75),Vector3(1.38,.5,.3),"rejilla","Escuchar por la rejilla")
+	g.action(self,Vector3(11.13,2.23,-3.75),Vector3(1.38,.5,.3),"rejilla",Copy.t("mundo.prompt.escuchar_rejilla"))
 
 func noche():
 	for foco in luces_shop:

@@ -1,4 +1,5 @@
 extends Node3D
+const Copy = preload("res://copy.gd")
 ## El mate de Nico. Se arma, se ceba, se toma y se lava sin depender de la historia.
 ## La mesada está detrás del mostrador, contra la pared del calendario.
 
@@ -12,7 +13,7 @@ const BOMBILLA_MESADA = Vector3(2.29,.97,4.62)
 const MESADA_Y := .9472
 ## Fracción de pava por segundo que se va mientras hierve a borbotones.
 const GASTO_HERVOR := .005
-const RICO := ["Rico.","Justo como me gusta.","Mate y ruta 3. No pedía mucho más.","Con este frío era lo único que andaba bien.","Uno más y vuelvo a la caja."]
+var RICO := [Copy.t("mate.rico.rico"),Copy.t("mate.rico.justo_como_gusta"),Copy.t("mate.rico.mate_ruta_3"),Copy.t("mate.rico.este_frio_era"),Copy.t("mate.rico.uno_mas_vuelvo")]
 ## Cebadas que aguanta la yerba antes de quedar lavada.
 const LAVADO := 12
 ## Sorbos que da cada cebada, entre el mínimo y el máximo.
@@ -105,18 +106,18 @@ func build(juego, objetos):
 	g.box(self,Vector3(2.04,1.03,4.87),Vector3(.05,.02,.02),"#b6362a")
 	_chorro = g.cyl(self,Vector3(1.95,1.03,4.73),.007,.16,"#94ccde",5)
 	_chorro.hide()
-	g.action(self,PILETA+Vector3(0,.08,0),Vector3(.52,.24,.42),"pileta","Abrir la canilla")
+	g.action(self,PILETA+Vector3(0,.08,0),Vector3(.52,.24,.42),"pileta",Copy.t("mate.prompt.abrir_canilla"))
 	g.box(self,Vector3(.95,.95,4.68),Vector3(.34,.04,.32),"#2b2b2b",true)
 	_bobina = g.cyl(self,Vector3(.95,.972,4.68),.1,.006,"#3a2a22",12)
 	g.box(self,Vector3(.95,.95,4.52),Vector3(.05,.03,.02),"#d8d2c2")
-	g.action(self,ANAFE+Vector3(0,.02,0),Vector3(.36,.08,.34),"anafe","Prender el anafe")
+	g.action(self,ANAFE+Vector3(0,.02,0),Vector3(.36,.08,.34),"anafe",Copy.t("mate.prompt.prender_anafe"))
 	var tacho := StaticBody3D.new()
 	add_child(tacho)
 	tacho.position = TACHO+Vector3.UP*.23
 	g.shape(tacho,Vector3(.34,.46,.34))
 	g.cyl(self,TACHO+Vector3.UP*.23,.17,.46,"#3d4a3f",10)
 	g.cyl(self,TACHO+Vector3.UP*.455,.15,.01,"#151715",10)
-	g.action(self,TACHO+Vector3.UP*.5,Vector3(.36,.14,.36),"tacho","Tacho de basura")
+	g.action(self,TACHO+Vector3.UP*.5,Vector3(.36,.14,.36),"tacho",Copy.t("mate.prompt.tacho"))
 	# Mate, termo y yerba quedan sobre el mostrador, donde estaban en la 0.1.
 	mate = o.nuevo("mate","mate",Vector3(.37,1.014,2.28),"simple",Vector3(.045,.095,.045),"#71381f",.15,"madera")
 	_calabaza()
@@ -131,7 +132,7 @@ func build(juego, objetos):
 	g.cyl(termo,Vector3(0,.12,0),.047,.04,"#c4bda5",12)
 	g.cyl(termo,Vector3(0,.16,0),.04,.05,"#252220",12)
 	g.box(termo,Vector3(.065,.02,0),Vector3(.022,.24,.035),"#232223")
-	yerba = o.nuevo("yerba","paquete de yerba",Vector3(.62,1.014,2.42),"caja",Vector3(.11,.2,.07),"#d8c85a",.5,"carton")
+	yerba = o.nuevo("yerba",Copy.t("objeto.paquete_yerba"),Vector3(.62,1.014,2.42),"caja",Vector3(.11,.2,.07),"#d8c85a",.5,"carton")
 	g.box(yerba,Vector3(0,-.02,.0365),Vector3(.09,.05,.002),"#2d5a2a")
 	g.box(yerba,Vector3(0,.08,.0365),Vector3(.1,.025,.002),"#b8262a")
 	bombilla = o.nuevo("bombilla","bombilla",Vector3(.2,1.014,2.5),"caja",Vector3(.012,.012,.2),"#d6d2c4",.03,"lata")
@@ -474,40 +475,40 @@ func accion(mano:RigidBody3D, blanco) -> String:
 	var id := _id(blanco)
 	if mano==null:
 		match id:
-			"anafe": return "Apagar el anafe" if anafe else "Prender el anafe"
-			"pileta": return "Abrir la canilla"
-			"tacho": return "Tacho de basura"
+			"anafe": return Copy.t("mate.prompt.apagar_anafe") if anafe else Copy.t("mate.prompt.prender_anafe")
+			"pileta": return Copy.t("mate.prompt.abrir_canilla")
+			"tacho": return Copy.t("mate.prompt.tacho")
 		return ""
 	var tengo := _id(mano)
-	if id=="pava" and en_anafe and tengo=="mate": return "Cebar con la pava"
+	if id=="pava" and en_anafe and tengo=="mate": return Copy.t("mate.prompt.cebar_pava")
 	match tengo+">"+id:
-		"pava>pileta": return "Llenar la pava"
-		"pava>anafe": return "Poner la pava en el anafe"
-		"pava>termo": return "Pasar el agua al termo"
-		"pava>mate","termo>mate","mate>termo","mate>pava": return "Cebar"
-		"yerba>mate","mate>yerba": return "Echar yerba"
-		"bombilla>mate","mate>bombilla": return "Poner la bombilla"
-		"mate>tacho": return "Vaciar la yerba"
-		"mate>pileta": return "Enjuagar el mate"
-		"mate>ruben","mate>hombre": return "Convidar un mate" if cebado else ""
+		"pava>pileta": return Copy.t("mate.prompt.llenar_pava")
+		"pava>anafe": return Copy.t("mate.prompt.poner_pava_anafe")
+		"pava>termo": return Copy.t("mate.prompt.pasar_agua_termo")
+		"pava>mate","termo>mate","mate>termo","mate>pava": return Copy.t("mate.prompt.cebar")
+		"yerba>mate","mate>yerba": return Copy.t("mate.prompt.echar_yerba")
+		"bombilla>mate","mate>bombilla": return Copy.t("mate.prompt.poner_bombilla")
+		"mate>tacho": return Copy.t("mate.prompt.vaciar_yerba")
+		"mate>pileta": return Copy.t("mate.prompt.enjuagar_mate")
+		"mate>ruben","mate>hombre": return Copy.t("mate.prompt.convidar_mate") if cebado else ""
 	return ""
 
 ## Texto para [R], lo que se hace con el objeto en la mano.
 func uso(mano:RigidBody3D) -> String:
 	if mano!=mate: return ""
-	if tapada: return "Acomodar la bombilla"
-	if cebado and puesta: return "Tomar"
-	if cargado and not puesta and not montana: return "Tapar y sacudir"
+	if tapada: return Copy.t("mate.prompt.acomodar_bombilla")
+	if cebado and puesta: return Copy.t("mate.prompt.tomar")
+	if cargado and not puesta and not montana: return Copy.t("mate.prompt.tapar_sacudir")
 	return ""
 
 ## Con el mate en la mano y sin [R], lo que le falta para tomar. Desde las 03:12 no se guía.
 func indicio(mano:RigidBody3D) -> String:
 	if mano!=mate or uso(mano)!="": return ""
 	if j.historia.activo and j.historia.etapa in j.historia.SIN_AVISO: return ""
-	if not cargado: return "Sucio  ·  enjuagalo en la pileta" if sucio else "Vacío  ·  echale yerba"
-	if lavado(): return "Lavado  ·  tirá la yerba en el tacho"
-	if not puesta: return "Sin bombilla"
-	return "Sin agua  ·  cebalo con el termo o la pava"
+	if not cargado: return Copy.t("mate.prompt.sucio_enjuagalo_pileta") if sucio else Copy.t("mate.prompt.vacio_echale_yerba")
+	if lavado(): return Copy.t("mate.prompt.lavado_tira_yerba")
+	if not puesta: return Copy.t("mate.prompt.sin_bombilla")
+	return Copy.t("mate.prompt.sin_agua_cebalo")
 
 func ejecutar(mano:RigidBody3D, blanco):
 	var id := _id(blanco)
@@ -520,8 +521,8 @@ func ejecutar(mano:RigidBody3D, blanco):
 				_mostrar()
 			"pileta":
 				_correr_agua(1.6)
-				j.hud.aviso("El agua salía helada.")
-			"tacho": j.hud.aviso("Puchos, tickets y la yerba de Sergio.")
+				j.hud.aviso(Copy.t("mate.agua_salia_helada"))
+			"tacho": j.hud.aviso(Copy.t("mate.puchos_tickets_yerba"))
 		return
 	if id=="pava" and en_anafe and tengo=="mate":
 		_cebar("pava")
@@ -529,62 +530,62 @@ func ejecutar(mano:RigidBody3D, blanco):
 	match tengo+">"+id:
 		"pava>pileta":
 			if pava_agua>.95:
-				j.hud.aviso("Ya estaba llena.")
+				j.hud.aviso(Copy.t("mate.estaba_llena"))
 				return
 			_correr_agua(2.2)
 			pava_agua = 1.0
 			pava_temp = minf(pava_temp,16.0)
 			_vacia_avisada = false
 			secada = false
-			j.hud.aviso("Llené la pava." if en_anafe or not anafe else "Llené la pava. Faltaba ponerla en el anafe.")
+			j.hud.aviso(Copy.t("mate.llene_pava") if en_anafe or not anafe else Copy.t("mate.llene_pava_faltaba"))
 		"pava>anafe":
 			o.soltar(false)
 			_apoyar_pava()
 			j.sonido.play_fx("soltar",ANAFE)
-			if not anafe: j.hud.aviso("Faltaba prender el anafe.")
+			if not anafe: j.hud.aviso(Copy.t("mate.faltaba_anafe"))
 		"pava>termo":
 			if pava_agua<.05:
-				j.hud.aviso("La pava estaba vacía.")
+				j.hud.aviso(Copy.t("mate.pava_estaba_vacia"))
 				return
 			var total := minf(1.0,termo_agua+pava_agua)
 			termo_temp = (termo_temp*termo_agua+pava_temp*(total-termo_agua))/maxf(total,.01)
 			pava_agua -= total-termo_agua
 			termo_agua = total
 			j.sonido.play_fx("cebar",termo.global_position)
-			j.hud.aviso("Llené el termo." if pava_temp>65 else "Llené el termo. El agua estaba tibia.")
+			j.hud.aviso(Copy.t("mate.llene_termo") if pava_temp>65 else Copy.t("mate.llene_termo_agua"))
 		"pava>mate","mate>pava": _cebar("pava")
 		"termo>mate","mate>termo": _cebar("termo")
 		"yerba>mate","mate>yerba": _echar_yerba()
 		"bombilla>mate","mate>bombilla": _poner_bombilla(tengo=="bombilla")
 		"mate>tacho":
 			if not cargado:
-				j.hud.aviso("Estaba vacío.")
+				j.hud.aviso(Copy.t("mate.estaba_vacio"))
 				return
 			var con_bombilla := puesta
 			_vaciar(BOMBILLA_MESADA)
 			j.sonido.play_fx("vaciar",TACHO+Vector3.UP*.4)
-			j.hud.aviso("Golpecito contra el tacho. Dejé la bombilla en la mesada." if con_bombilla else "Golpecito contra el tacho. Yerba nueva.")
+			j.hud.aviso(Copy.t("mate.golpecito_contra_tacho") if con_bombilla else Copy.t("mate.golpecito_contra_tacho_2"))
 		"mate>pileta":
 			if cargado:
-				j.hud.aviso("Primero tiraba la yerba en el tacho.")
+				j.hud.aviso(Copy.t("mate.primero_tiraba_yerba"))
 				return
 			_correr_agua(1.5)
 			sucio = false
 			j.sonido.play_fx("enjuagar",PILETA)
-			j.hud.aviso("Lo enjuagué. Quedó listo.")
+			j.hud.aviso(Copy.t("mate.enjuague_quedo_listo"))
 		"mate>ruben":
 			if not cebado: return
 			cebado = false
 			sorbos = 0
-			j.hud.aviso("—Gracias, pibe. Si golpean la chapa, preguntá quién es antes de abrir.",5.5)
+			j.hud.aviso(Copy.t("mate.convidar.ruben"),5.5)
 		"mate>hombre":
 			if not cebado: return
 			_prestar()
 	_mostrar()
 
 func _echar_yerba():
-	if cargado: j.hud.aviso("Ya tenía yerba. Primero la tiraba en el tacho.")
-	elif sucio: j.hud.aviso("Estaba sucio. Lo enjuagaba antes en la pileta.")
+	if cargado: j.hud.aviso(Copy.t("mate.tenia_yerba_primero"))
+	elif sucio: j.hud.aviso(Copy.t("mate.estaba_sucio_enjuagaba"))
 	else:
 		cargado = true
 		montana = false
@@ -593,11 +594,11 @@ func _echar_yerba():
 		seco = false
 		quemado = false
 		j.sonido.play_fx("yerba",mate.global_position)
-		j.hud.aviso("Hasta las tres cuartas partes. Ahora tapar y sacudir.  [R]")
+		j.hud.aviso(Copy.t("mate.hasta_tres_cuartas"))
 
 func _poner_bombilla(en_mano:bool):
-	if not cargado: j.hud.aviso("Primero la yerba.")
-	elif puesta: j.hud.aviso("Ya tenía bombilla.")
+	if not cargado: j.hud.aviso(Copy.t("mate.primero_yerba"))
+	elif puesta: j.hud.aviso(Copy.t("mate.tenia_bombilla"))
 	else:
 		if en_mano: o.soltar(false)
 		_guardar_bombilla()
@@ -605,8 +606,8 @@ func _poner_bombilla(en_mano:bool):
 		tapada = false
 		movido = 0.0
 		j.sonido.play_fx("bombilla",mate.global_position)
-		if cebado: j.hud.aviso("La bombilla en su lugar. Ahora sí.  [R] Tomar")
-		else: j.hud.aviso("La clavé del lado bajo. Sin moverla más." if montana else "Sin sacudir. Se me iba a tapar.")
+		if cebado: j.hud.aviso(Copy.t("mate.bombilla_lugar_ahora"))
+		else: j.hud.aviso(Copy.t("mate.clave_lado_bajo") if montana else Copy.t("mate.sin_sacudir_iba"))
 
 func usar(mano:RigidBody3D):
 	if mano!=mate: return
@@ -614,32 +615,32 @@ func usar(mano:RigidBody3D):
 		tapada = false
 		movido = 0.0
 		j.sonido.play_fx("bombilla",mate.global_position)
-		j.hud.aviso("La destapé moviéndola un poquito. Mal hecho, pero salía.")
-	elif cebado and not puesta: j.hud.aviso("Sin bombilla no se podía tomar.")
+		j.hud.aviso(Copy.t("mate.destape_moviendola_poquito"))
+	elif cebado and not puesta: j.hud.aviso(Copy.t("mate.sin_bombilla_no"))
 	elif cebado: _tomar()
-	elif lavado(): j.hud.aviso("Está lavado. Había que tirar la yerba en el tacho y armar otro.")
-	elif cargado and puesta: j.hud.aviso("Estaba vacío. Lo cebaba con el termo o con la pava.")
+	elif lavado(): j.hud.aviso(Copy.t("mate.esta_lavado_habia"))
+	elif cargado and puesta: j.hud.aviso(Copy.t("mate.estaba_vacio_cebaba"))
 	elif cargado and not puesta and not montana:
 		montana = true
 		o.sacudir(.8)
 		j.sonido.play_fx("sacudir",mate.global_position)
-		j.hud.aviso("Tapé con la mano, sacudí y lo incliné. La montañita.")
+		j.hud.aviso(Copy.t("mate.tape_mano_sacudi"))
 	_mostrar()
 
 func _cebar(fuente:String):
 	if not puesta:
-		j.hud.aviso("Le faltaba la bombilla." if cargado else "Le faltaba yerba.")
+		j.hud.aviso(Copy.t("mate.faltaba_bombilla") if cargado else Copy.t("mate.faltaba_yerba"))
 		return
 	if cebado:
-		j.hud.aviso("Todavía tenía agua.  [R] Tomar")
+		j.hud.aviso(Copy.t("mate.todavia_tenia_agua"))
 		return
 	if lavado():
-		j.hud.aviso("Está lavado. Había que tirar la yerba en el tacho y armar otro.")
+		j.hud.aviso(Copy.t("mate.esta_lavado_habia"))
 		return
 	var agua := pava_agua if fuente=="pava" else termo_agua
 	var temp := pava_temp if fuente=="pava" else termo_temp
 	if agua<.04:
-		j.hud.aviso("La pava estaba vacía. La llenaba en la pileta." if fuente=="pava" else "El termo estaba vacío. Lo llenaba con la pava.")
+		j.hud.aviso(Copy.t("mate.pava_estaba_vacia_2") if fuente=="pava" else Copy.t("mate.termo_estaba_vacio"))
 		return
 	if fuente=="pava": pava_agua = maxf(0.0,pava_agua-.04)
 	else: termo_agua = maxf(0.0,termo_agua-.04)
@@ -654,9 +655,9 @@ func _cebar(fuente:String):
 	j.sonido.play_fx("cebar",mate.global_position)
 	if temp>=93.0 and not quemado:
 		quemado = true
-		j.hud.aviso("Uh. El agua estaba hirviendo. Quemé la yerba.",4.0)
+		j.hud.aviso(Copy.t("mate.uh_agua_estaba"),4.0)
 	elif temp<55.0:
-		j.hud.aviso("El agua estaba tibia.")
+		j.hud.aviso(Copy.t("mate.agua_estaba_tibia"))
 	if not montana and randf()<.4: tapada = true
 
 ## Un sorbo. El agua baja; el último suena a mate vacío y Nico, a veces, dice algo.
@@ -664,7 +665,7 @@ func _tomar():
 	o.sorbo = 1.25
 	if tapada:
 		j.sonido.play_fx("sorbo",mate.global_position)
-		j.hud.aviso("No salía nada. Se había tapado la bombilla.  [R]")
+		j.hud.aviso(Copy.t("mate.no_salia_nada"))
 		return
 	# El panel de desarrollo marca cebado sin sorbos: alcanza para uno.
 	sorbos = maxi(sorbos,1)-1
@@ -675,11 +676,11 @@ func _tomar():
 	cebado = false
 	j.sonido.play_fx("mate_vacio",mate.global_position)
 	var frase := ""
-	if quemado: frase = "Amargo. La yerba quemada no se arregla."
-	elif cebado_temp<55.0: frase = "Tibio. Así no se puede."
-	elif cebadas==1: frase = "El primero, amargo. Como siempre."
-	elif cebadas>=LAVADO: frase = "Está lavado."
-	elif cebadas==LAVADO-2: frase = "Se estaba lavando."
+	if quemado: frase = Copy.t("mate.amargo_yerba_quemada")
+	elif cebado_temp<55.0: frase = Copy.t("mate.tibio_asi_no")
+	elif cebadas==1: frase = Copy.t("mate.primero_amargo_como")
+	elif cebadas>=LAVADO: frase = Copy.t("mate.esta_lavado")
+	elif cebadas==LAVADO-2: frase = Copy.t("mate.estaba_lavando")
 	elif cebadas%3==0:
 		frase = RICO[_rico%RICO.size()]
 		_rico += 1
@@ -688,7 +689,7 @@ func _tomar():
 		diego = true
 		get_tree().create_timer(3.5).timeout.connect(func():
 			j.sonido.play_fx("sms",j.nico.cam.global_position)
-			j.hud.aviso("SMS  Diego:  ¿estás tomando mate solo a las 3 de la mañana? jaja",5.5))
+			j.hud.aviso(Copy.t("mate.sms_diego"),5.5))
 
 func _vaciar(salida:Vector3):
 	cargado = false
@@ -711,7 +712,7 @@ func _prestar():
 	mate.hide()
 	mate.freeze = true
 	mate.collision_layer = 0
-	j.hud.aviso("—Gracias, maestro.",3.0)
+	j.hud.aviso(Copy.t("mate.convidar.hombre"),3.0)
 	await get_tree().create_timer(7.0).timeout
 	if not prestado: return
 	prestado = false
@@ -731,7 +732,7 @@ func _prestar():
 	else:
 		o.reponer(mate)
 	j.sonido.play_fx("soltar",mate.global_position)
-	j.hud.aviso("Me lo devolvió lleno. No había tomado. ¿Y la bombilla?",5.5)
+	j.hud.aviso(Copy.t("mate.convidar.devuelto"),5.5)
 
 func _correr_agua(segundos:float):
 	_canilla_t = segundos
@@ -744,12 +745,12 @@ func al_rotar(delta:Vector2):
 	movido += delta.length()*.0085
 	if movido>4.0 and not tapada:
 		tapada = true
-		j.hud.aviso("Moví la bombilla. Se iba a tapar.")
+		j.hud.aviso(Copy.t("mate.movi_bombilla_iba"))
 
 func al_golpear(fuerza:float):
 	if fuerza>2.5 and cargado:
 		_vaciar(Vector3.INF)
-		j.hud.aviso("Volcó la yerba por todos lados. Había que enjuagarlo.")
+		j.hud.aviso(Copy.t("mate.volco_yerba_todos"))
 		_mostrar()
 
 # Un mate acostado no puede seguir lleno: se vuelca la yerba.
@@ -762,7 +763,7 @@ func _volcado():
 	if mate==o.mano or mate.freeze or not mate.visible or mate.linear_velocity.length()>.25: return
 	if cargado and mate.global_basis.y.y<.34:
 		_vaciar(Vector3.INF)
-		j.hud.aviso("Se volcó el mate. Yerba por todos lados.")
+		j.hud.aviso(Copy.t("mate.volco_mate_yerba"))
 		_mostrar()
 
 ## Lo que se pierde (bajo el piso, metido en un mueble o arriba del techo) vuelve a su lugar.
@@ -810,8 +811,8 @@ func _physics_process(dt:float):
 		_vacia_avisada = true
 		if secada:
 			j.sonido.play_fx("pava_chirrido",ANAFE+Vector3.UP*.05)
-			j.hud.aviso("Se secó la pava. Olía a fierro quemado. Había que apagar el anafe.",4.5)
-		else: j.hud.aviso("La pava estaba vacía en el fuego. Había que llenarla en la pileta.")
+			j.hud.aviso(Copy.t("mate.seco_pava_olia"),4.5)
+		else: j.hud.aviso(Copy.t("mate.pava_estaba_vacia_3"))
 	termo_temp = move_toward(termo_temp,18.0,dt*.012)
 	# El burbujeo depende del fuego: sacada del anafe, la pava se calma en unos segundos.
 	var meta := clampf((pava_temp-55.0)/40.0,0.0,1.0) if hirviendo and pava_agua>0.0 else 0.0

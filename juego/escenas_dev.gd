@@ -1,4 +1,5 @@
 extends RefCounted
+const Copy = preload("res://copy.gd")
 ## Puntos de entrada estables en un turno recién instanciado. Los diálogos
 ## y los eventos transitorios se disparan mediante las acciones del episodio.
 const ESCENAS = [
@@ -58,7 +59,7 @@ static func abrir(j,puerta:String):
 	var d:Dictionary = j.edificio.puertas[puerta]
 	d.hoja.position.x = d.destino
 	d.abierta = true
-	d.area.set_meta("prompt","Cerrar · "+d.titulo)
+	d.area.set_meta("prompt",Copy.t("mundo.puerta.cerrar",{"puerta":d.titulo}))
 
 static func iniciar(j,indice:int,alarma:bool,revelo:bool):
 	var h = j.historia

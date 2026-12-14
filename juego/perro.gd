@@ -1,4 +1,5 @@
 extends Node3D
+const Copy = preload("res://copy.gd")
 ## Chiquito, el perro negro del afiche de la vidriera: «SE PERDIÓ CHIQUITO · Grande, negro. No muerde.»
 ## Anda suelto por el playón. Pasea, olfatea, se rasca, se echa bajo la marquesina para no mojarse,
 ## sigue a Nico cuando sale y, si tiene ganas, le trae una pelota de tenis para que se la tire.
@@ -198,7 +199,7 @@ func build(juego):
 	raiz.name = "Chiquito"
 	_modelo()
 	_cucha()
-	pelota = j.objetos.nuevo("pelota","pelota de tenis",CUCHA+Vector3(.42,0,.48),"pelota",Vector3(.033,.066,.033),"#c9d94c",.058,"pelota")
+	pelota = j.objetos.nuevo("pelota",Copy.t("objeto.pelota_tenis"),CUCHA+Vector3(.42,0,.48),"pelota",Vector3(.033,.066,.033),"#c9d94c",.058,"pelota")
 	var rebote := PhysicsMaterial.new()
 	rebote.bounce = .62
 	rebote.friction = .9
@@ -359,7 +360,7 @@ func _modelo():
 		p.local = p.neutro
 		p.cana = .08 if p.delantera else .5
 		patas.append(p)
-	area = g.action(cuerpo,Vector3(0,.02,0),Vector3(.34,.46,.92),"perro","Acariciar al perro")
+	area = g.action(cuerpo,Vector3(0,.02,0),Vector3(.34,.46,.92),"perro",Copy.t("perro.prompt.acariciar_perro"))
 	_gotas = CPUParticles3D.new()
 	_gotas.emitting = false
 	_gotas.one_shot = true
@@ -1694,24 +1695,24 @@ func accion(id:String) -> bool:
 		_tomar()
 		_modo = "libre"
 		_cambiar("echado_pelota")
-		j.hud.aviso("Le di la pelota. Se echó a morderla.",3.0)
+		j.hud.aviso(Copy.t("perro.di_pelota_echo"),3.0)
 		return true
 	_caricias += 1
 	if _modo=="oculto":
-		j.hud.aviso("Temblaba. No quiso salir de ahí.",3.0)
+		j.hud.aviso(Copy.t("perro.temblaba_no_quiso"),3.0)
 		return true
 	if _modo=="inquieto" or _alerta>0.0:
-		j.hud.aviso("Ni me miró. Tenía los ojos clavados afuera.",3.0)
+		j.hud.aviso(Copy.t("perro.ni_miro_tenia"),3.0)
 		return true
 	_feliz = 3.0
 	_sonar("perro_collar",cabeza.global_position)
 	if not _sabe_nombre:
 		_sabe_nombre = true
-		area.set_meta("prompt","Acariciar a Chiquito")
-		j.hud.aviso("Estaba empapado. Tenía un collar de cuero gastado con una chapita: CHIQUITO.",4.4)
+		area.set_meta("prompt",Copy.t("perro.prompt.acariciar_chiquito"))
+		j.hud.aviso(Copy.t("perro.collar"),4.4)
 		return true
-	var frases := ["Me olió la mano y movió la cola.","Se apoyó contra mi pierna. Pesaba como una bolsa de arena.",
-		"Le rasqué atrás de la oreja. Cerró los ojos.","Olía a perro mojado y a gasoil."]
+	var frases := [Copy.t("perro.caricia.olio_mano_movio"),Copy.t("perro.caricia.apoyo_contra_pierna"),
+		Copy.t("perro.caricia.oreja"),Copy.t("perro.caricia.olor")]
 	j.hud.aviso(frases[_caricias%frases.size()],3.0)
 	return true
 
@@ -1738,7 +1739,7 @@ func simular(dt:float):
 	_varar_pelota()
 	_ambiente(dt)
 	if area.collision_layer!=0:
-		area.set_meta("prompt","Darle la pelota" if j.objetos.mano==pelota else ("Acariciar a Chiquito" if _sabe_nombre else "Acariciar al perro"))
+		area.set_meta("prompt",Copy.t("perro.prompt.darle_pelota") if j.objetos.mano==pelota else (Copy.t("perro.acariciar_chiquito") if _sabe_nombre else Copy.t("perro.acariciar_perro")))
 	for p in patas:
 		if not p.vuela and _quieto_pose():
 			deriva_max = maxf(deriva_max,p.deriva)

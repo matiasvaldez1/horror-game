@@ -1,4 +1,5 @@
 extends Node3D
+const Copy = preload("res://copy.gd")
 
 # Exterior. El norte es -Z y la vereda del shop termina en Z=-4.
 # Paleta YPN, calcada de la imagen de bandera de los años 2000: azul profundo, blanco y un filete amarillo.
@@ -194,8 +195,8 @@ func _marquesina() -> void:
 		_pieza(self,c+Vector3(0,3.6,0),Vector3(ancho+0.04,0.04,0.1),"#b9bdbb",giro)
 		if ancho > 10.0:
 			_logo(self,c+Vector3(0,4.03,0)+normal*0.05,1.0,yaw)
-			g.label(self,"YACIMIENTOS PETROLÍFEROS NACIONALES",c+Vector3(-4.3*cos(yaw),3.78,0)+normal*0.03,3.4,"#e8eef7",yaw)
-			g.label(self,"RUTA 3   ·   KM 412",c+Vector3(4.6*cos(yaw),3.78,0)+normal*0.03,1.9,"#e8eef7",yaw)
+			g.label(self,Copy.t("cartel.yacimientos_petroliferos_nacionales"),c+Vector3(-4.3*cos(yaw),3.78,0)+normal*0.03,3.4,"#e8eef7",yaw)
+			g.label(self,Copy.t("cartel.ruta_3_km"),c+Vector3(4.6*cos(yaw),3.78,0)+normal*0.03,1.9,"#e8eef7",yaw)
 		else:
 			_logo(self,c+Vector3(0,4.03,0)+normal*0.05,0.78,yaw)
 	# Plafones cuadrados embutidos en el cielorraso, dos hileras sobre cada isla.
@@ -214,7 +215,7 @@ func _logo(n:Node3D, pos:Vector3, escala:float, yaw:float) -> void:
 	caja.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	g.box(n,pos+normal*0.006,Vector3(tam.x,tam.y,tam.z),AZUL,false,0.45,yaw)
 	g.box(n,pos+normal*0.006-Vector3.UP*0.33*escala,Vector3(tam.x+0.006,0.05*escala,tam.z+0.006),AMARILLO,false,0.7,yaw)
-	var sigla: Label3D = g.label(n,"YPN",pos+normal*(tam.z*0.5+0.012)+Vector3.UP*0.03*escala,1.5*escala,"#ffffff",yaw)
+	var sigla: Label3D = g.label(n,Copy.t("cartel.ypn"),pos+normal*(tam.z*0.5+0.012)+Vector3.UP*0.03*escala,1.5*escala,"#ffffff",yaw)
 	sigla.modulate = Color(1.3,1.3,1.35)
 
 func _surtidor(x: float, num: int) -> void:
@@ -242,20 +243,20 @@ func _surtidor(x: float, num: int) -> void:
 	_pieza(n,Vector3(0,1.43,0),Vector3(0.93,0.74,0.6),"#d7dad6")
 	_pieza(n,Vector3(0,1.83,0),Vector3(0.95,0.16,0.62),AZUL)
 	_pieza(n,Vector3(0,1.745,0),Vector3(0.952,0.025,0.622),AMARILLO)
-	g.label(n,"YPN",Vector3(0,1.83,0.315),0.22,"#ffffff")
-	g.label(n,"YPN",Vector3(0,1.83,-0.315),0.22,"#ffffff",PI)
+	g.label(n,Copy.t("cartel.ypn"),Vector3(0,1.83,0.315),0.22,"#ffffff")
+	g.label(n,Copy.t("cartel.ypn"),Vector3(0,1.83,-0.315),0.22,"#ffffff",PI)
 	_pieza(n,Vector3(0,1.05,0.282),Vector3(0.006,0.62,0.02),"#9da29e")
 	_pieza(n,Vector3(0,1.47,0.31),Vector3(0.76,0.4,0.02),"#2b2f31")
 	g.box(n,Vector3(0,1.47,0.322),Vector3(0.7,0.34,0.01),"#a7bf86",false,0.55)
-	for fila in [[1.555,"IMPORTE  $"],[1.4,"LITROS"]]:
-		g.label(n,fila[1],Vector3(-0.27,fila[0],0.329),0.11 if fila[1]=="LITROS" else 0.15,"#2c3a24")
+	for fila in [[1.555,Copy.t("cartel.importe")],[1.4,Copy.t("cartel.litros")]]:
+		g.label(n,fila[1],Vector3(-0.27,fila[0],0.329),0.11 if fila[1]==Copy.t("cartel.litros") else 0.15,"#2c3a24")
 		g.label(n,"88888888",Vector3(0.07,fila[0],0.328),0.44,"#9bb37e",0.0,g.visor)
 	var importe: Label3D = g.label(n,_visor(30000.0,6),Vector3(0.07,1.555,0.33),0.44,"#1b2414",0.0,g.visor)
 	var litros: Label3D = g.label(n,_visor(14.29,6),Vector3(0.07,1.4,0.33),0.44,"#1b2414",0.0,g.visor)
 	# Los segmentos encendidos se dibujan después de los apagados aunque estén casi en el mismo plano.
 	importe.render_priority = 1
 	litros.render_priority = 1
-	g.label(n,"PRECIO POR LITRO   "+str(int(PRECIO_SUPER if num==2 else PRECIO_GASOIL)),Vector3(0,1.3,0.329),0.36,"#2c3a24")
+	g.label(n,Copy.t("cartel.surtidor_precio",{"precio":int(PRECIO_SUPER if num==2 else PRECIO_GASOIL)}),Vector3(0,1.3,0.329),0.36,"#2c3a24")
 	if num == 2:
 		_importe = importe
 		_litros = litros
@@ -273,7 +274,7 @@ func _surtidor(x: float, num: int) -> void:
 		litros.text = _visor(0.0,6)
 	# Faja del producto: verde para la súper y negra con amarillo para el gasoil.
 	_pieza(n,Vector3(0,0.76,0.285),Vector3(0.8,0.2,0.02),"#1e7a46" if num==2 else "#1d1f22")
-	g.label(n,"SÚPER" if num==2 else "GASOIL",Vector3(0,0.76,0.297),0.5,"#ffffff" if num==2 else AMARILLO)
+	g.label(n,Copy.t("cartel.super") if num==2 else Copy.t("cartel.gasoil"),Vector3(0,0.76,0.297),0.5,"#ffffff" if num==2 else AMARILLO)
 	for i in 4:
 		_pieza(n,Vector3(0,0.38+0.046*i,0.285),Vector3(0.65,0.018,0.02),"#8f9592")
 	for d in [-1,1]:
@@ -288,7 +289,7 @@ func _surtidor(x: float, num: int) -> void:
 		for z in [-1.31,0.8]:
 			_pieza(n,Vector3(0.56*d,0.34,z),Vector3(0.08,0.44,0.08),"#edbe49")
 			_pieza(n,Vector3(0.56*d,0.41,z),Vector3(0.084,0.077,0.084),GOMA)
-	g.action(n,Vector3(0,1.04,0),Vector3(1.33,1.82,0.84),"surtidor%d" % num,"Revisar surtidor %d" % num)
+	g.action(n,Vector3(0,1.04,0),Vector3(1.33,1.82,0.84),"surtidor%d" % num,Copy.t("mundo.prompt.revisar_surtidor",{"n":num}))
 
 func _auto() -> void:
 	var n := Node3D.new()
@@ -348,15 +349,15 @@ func _auto() -> void:
 	_pieza(n,Vector3(-0.19,0.454,1.99),Vector3(1.32,0.168,0.146),METAL)
 	_pieza(n,Vector3(0.67,0.417,2.002),Vector3(0.357,0.155,0.142),METAL,Basis(Vector3.BACK,-0.108))
 	_pieza(n,Vector3(0,0.707,1.987),Vector3(0.548,0.186,0.04),GOMA)
-	g.label(n,"BXR 406",Vector3(0,0.707,2.014),0.476,"#e4e6d8")
-	g.label(n,"BXR 406",Vector3(0,0.45,-2.07),0.448,"#e4e6d8",PI)
-	g.label(n,"R 9",Vector3(0.56,0.885,1.986),0.131,"#454549")
+	g.label(n,Copy.t("cartel.patente"),Vector3(0,0.707,2.014),0.476,"#e4e6d8")
+	g.label(n,Copy.t("cartel.patente"),Vector3(0,0.45,-2.07),0.448,"#e4e6d8",PI)
+	g.label(n,Copy.t("cartel.r_9"),Vector3(0.56,0.885,1.986),0.131,"#454549")
 	g.light(_pilotos,Vector3(-0.46,0.49,2.46),"#ff3321",0.72,2.34)
 	# La sombra del auto pasa por encima de las tapas de los tanques: va más alta que ellas.
 	_huella(n,Vector3(0,PISO+.015,0),Vector2(2.8,5.0),Color("#070809"),.93)
 	for lado in [-1,1]:
 		_huella(_pilotos,Vector3(lado*.57,PISO+.012,2.35),Vector2(.59,1.98),Color("#f32a13"),.54 if lado<0 else .32)
-	_accion_auto = g.action(n,Vector3(0,0.755,0),Vector3(1.805,1.385,4.25),"auto","Mirar el Renault")
+	_accion_auto = g.action(n,Vector3(0,0.755,0),Vector3(1.805,1.385,4.25),"auto",Copy.t("mundo.prompt.mirar_renault"))
 
 func _playon() -> void:
 	# Descanso, rayas de cal y topes. Dejar un pasillo libre detrás de los edificios.
@@ -367,8 +368,8 @@ func _playon() -> void:
 			g.box(self,Vector3(x+1.48,0.083,1.06),Vector3(2.075,0.196,0.29),"#a58b56",true)
 	g.box(self,Vector3(-10.72,1.061,1.3),Vector3(0.11,2.13,0.11),METAL,true)
 	g.box(self,Vector3(-10.72,1.92,1.33),Vector3(2.11,0.58,0.089),AZUL)
-	g.label(self,"DESCANSO",Vector3(-10.72,1.92,1.27),1.57,"#fff6cf",PI)
-	g.label(self,"DESCANSO",Vector3(-10.72,1.92,1.39),1.57)
+	g.label(self,Copy.t("cartel.descanso"),Vector3(-10.72,1.92,1.27),1.57,"#fff6cf",PI)
+	g.label(self,Copy.t("cartel.descanso"),Vector3(-10.72,1.92,1.39),1.57)
 	for x in [-16,15]:
 		g.box(self,Vector3(x,2.52,-4.5),Vector3(0.135,5.18,0.135),METAL,true)
 		_tramo(self,Vector3(x,4.88,-4.5),Vector3(x-1.15,5.41,-4.5),0.062,METAL)
@@ -392,7 +393,7 @@ func _playon() -> void:
 		var yaw := PI if d < 0 else 0.0
 		var cara := Vector3(0,0,0.15*d)
 		_logo(p,Vector3(0,5.43,0.15*d),0.82,yaw)
-		for fila in [[3.97,"SÚPER","#1e7a46",PRECIO_SUPER],[3.17,"GASOIL","#1d1f22",PRECIO_GASOIL]]:
+		for fila in [[3.97,Copy.t("cartel.super"),"#1e7a46",PRECIO_SUPER],[3.17,Copy.t("cartel.gasoil"),"#1d1f22",PRECIO_GASOIL]]:
 			var y:float = fila[0]
 			g.box(p,Vector3(-0.68*d,y,0.143*d),Vector3(1.0,0.56,0.02),fila[2],false,0.25)
 			g.label(p,fila[1],Vector3(-0.68*d,y,0.156*d),0.78,"#ffffff",yaw)
@@ -401,9 +402,9 @@ func _playon() -> void:
 			var precio: Label3D = g.label(p,str(int(fila[3])),Vector3(0.52*d,y,0.157*d),1.12,"#ff3a1c",yaw,g.visor)
 			precio.modulate = Color(1.6,0.45,0.25)
 			precio.render_priority = 1
-		g.label(p,"PRECIO POR LITRO  ·  $",cara*1.04+Vector3(0,2.6,0),1.6,"#c9d6f2",yaw)
-		g.label(p,"LLENO",cara*1.04+Vector3(0,2.24,0),0.9,"#ffffff",yaw)
-		g.label(p,"ABIERTO 24 HS",cara*1.04+Vector3(0,1.27,0),0.74,"#c9d6f2",yaw)
+		g.label(p,Copy.t("cartel.precio_litro"),cara*1.04+Vector3(0,2.6,0),1.6,"#c9d6f2",yaw)
+		g.label(p,Copy.t("cartel.lleno"),cara*1.04+Vector3(0,2.24,0),0.9,"#ffffff",yaw)
+		g.label(p,Copy.t("cartel.abierto_24_hs"),cara*1.04+Vector3(0,1.27,0),0.74,"#c9d6f2",yaw)
 
 func _ruta() -> void:
 	_pieza(self,Vector3(0,-0.082,-23),Vector3(192,0.101,8.8),"#43464a")
@@ -417,9 +418,9 @@ func _ruta() -> void:
 	g.box(self,Vector3(-7,0.65,-17),Vector3(0.125,1.34,0.125),"#8d8b82",true)
 	g.box(self,Vector3(-7,1.39,-17),Vector3(0.94,1.04,0.087),"#d5dbbd",true)
 	_pieza(self,Vector3(-7,1.39,-16.95),Vector3(0.86,0.96,0.03),"#154831")
-	g.label(self,"RN 3",Vector3(-7,1.615,-16.926),0.57)
-	g.label(self,"km 412",Vector3(-7,1.173,-16.926),0.74)
-	g.action(self,Vector3(-7,1.38,-17),Vector3(1.06,1.14,0.25),"ruta","Leer cartel de la ruta")
+	g.label(self,Copy.t("cartel.rn_3"),Vector3(-7,1.615,-16.926),0.57)
+	g.label(self,Copy.t("cartel.km_412"),Vector3(-7,1.173,-16.926),0.74)
+	g.action(self,Vector3(-7,1.38,-17),Vector3(1.06,1.14,0.25),"ruta",Copy.t("mundo.prompt.leer_cartel_ruta"))
 	# Postes y cables de baja tensión.
 	for x in range(-48,66,16):
 		_pieza(self,Vector3(x,3.5,-30),Vector3(0.18,7.35,0.18),"#594939")

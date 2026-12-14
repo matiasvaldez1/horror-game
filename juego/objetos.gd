@@ -1,4 +1,5 @@
 extends Node3D
+const Copy = preload("res://copy.gd")
 ## Objetos sueltos que Nico puede agarrar, mirar de cerca y revolear.
 ## Capas: 1 escenario, 2 áreas de uso, 4 objetos, 16 Nico, 32 vidrios rotos.
 
@@ -37,7 +38,7 @@ func build(juego):
 	# Mostrador: caja en -0,53, monitor en -1,51, radio en -2,47 y café en -3,53.
 	var m := 1.014
 	nuevo("birome","birome",Vector3(-2.02,m,2.42),"birome",Vector3(.012,.012,.145),"#1d3b9a",.012,"plastico")
-	nuevo("cuaderno","cuaderno de turnos",Vector3(-1.98,m,1.93),"caja",Vector3(.21,.016,.29),"#2f5a3b",.25,"carton")
+	nuevo("cuaderno",Copy.t("objeto.cuaderno_turnos"),Vector3(-1.98,m,1.93),"caja",Vector3(.21,.016,.29),"#2f5a3b",.25,"carton")
 	nuevo("calculadora","calculadora",Vector3(-2.93,m,2.38),"caja",Vector3(.09,.02,.145),"#2a2a2c",.12,"plastico")
 	nuevo("encendedor","encendedor",Vector3(.09,m,1.86),"caja",Vector3(.024,.08,.012),"#c5281c",.02,"plastico")
 	nuevo("encendedor2","encendedor",Vector3(.14,m,1.92),"caja",Vector3(.024,.08,.012),"#2e7fbd",.02,"plastico")
@@ -45,7 +46,7 @@ func build(juego):
 	# Canasto de ofertas al costado de la entrada al depósito.
 	g.box(self,Vector3(3.3,.2,1.3),Vector3(.62,.4,.46),"#4b5459",true)
 	g.box(self,Vector3(3.3,.42,1.3),Vector3(.64,.03,.48),"#a63a20",true)
-	g.label(self,"OFERTA",Vector3(3.3,.24,1.065),.42,"#ffe9a5",PI)
+	g.label(self,Copy.t("cartel.oferta"),Vector3(3.3,.24,1.065),.42,"#ffe9a5",PI)
 	# Cada golosina lleva la marca (parodia) que imprime su etiqueta y le da el nombre.
 	var golosinas := [["alfajor","unidad_jorgelin","caja",Vector3(.092,.027,.072),.05,"carton"],
 		["alfajor","unidad_guaymayen","caja",Vector3(.092,.027,.072),.05,"carton"],
@@ -71,28 +72,28 @@ func build(juego):
 			# quieta en el hueco hasta que se agarra. Suelta, se caía al piso apenas arrancaba el turno.
 			b.set_meta("estante",true)
 			b.freeze = true
-	_impreso(nuevo("vino","vino Termidol en caja",Vector3(-1.62,0,-2.45),"caja",Vector3(.072,.19,.072),"#7b1f2a",1.05,"carton"),"termidol")
+	_impreso(nuevo("vino",Copy.t("objeto.vino_termidol_caja"),Vector3(-1.62,0,-2.45),"caja",Vector3(.072,.19,.072),"#7b1f2a",1.05,"carton"),"termidol")
 	for i in 3:
 		var envase:String = ["siete_op","kilmes","siete_op"][i]
-		_impreso(nuevo("botella"+str(i),"botella de "+g.marca(envase).nombre,Vector3(3.95+i*.2,1.11,-2.55+i*.35),"botella",Vector3(.042,.33,.042),["#355e33","#6b3a1a","#355e33"][i],1.1,"vidrio",true),envase)
+		_impreso(nuevo("botella"+str(i),Copy.t("objeto.botella_de",{"marca":g.marca(envase).nombre}),Vector3(3.95+i*.2,1.11,-2.55+i*.35),"botella",Vector3(.042,.33,.042),["#355e33","#6b3a1a","#355e33"][i],1.1,"vidrio",true),envase)
 	# Depósito.
-	_impreso(nuevo("bidon","bidón de aceite Elaión",Vector3(5.62,0,3.86),"caja",Vector3(.2,.29,.12),"#dfe3e6",1.4,"plastico"),"elaion")
+	_impreso(nuevo("bidon",Copy.t("objeto.bidon_aceite_elaion"),Vector3(5.62,0,3.86),"caja",Vector3(.2,.29,.12),"#dfe3e6",1.4,"plastico"),"elaion")
 	nuevo("balde","balde",Vector3(5.52,0,1.12),"balde",Vector3(.14,.26,.14),"#2c66b1",.6,"plastico")
-	nuevo("cajon","cajón de envases",Vector3(6.55,0,1.1),"caja",Vector3(.42,.27,.32),"#a52a1d",1.8,"plastico")
-	nuevo("rollo","rollo de papel",Vector3(7.7,0,1.05),"rollo",Vector3(.055,.11,.055),"#ece7d9",.1,"carton")
+	nuevo("cajon",Copy.t("objeto.cajon_envases"),Vector3(6.55,0,1.1),"caja",Vector3(.42,.27,.32),"#a52a1d",1.8,"plastico")
+	nuevo("rollo",Copy.t("objeto.rollo_papel"),Vector3(7.7,0,1.05),"rollo",Vector3(.055,.11,.055),"#ece7d9",.1,"carton")
 	nuevo("escoba","escoba",Vector3(8.05,.03,1.6),"escoba",Vector3(.03,1.2,.03),"#9b6b3b",.8,"madera")
 	for i in 3:
-		nuevo("envase"+str(i),"envase de vidrio",Vector3(6.05+i*.13,0,3.78),"botella",Vector3(.042,.33,.042),"#2b4f32",.9,"vidrio",true)
+		nuevo("envase"+str(i),Copy.t("objeto.envase_vidrio"),Vector3(6.05+i*.13,0,3.78),"botella",Vector3(.042,.33,.042),"#2b4f32",.9,"vidrio",true)
 	# Playón.
 	for p in [Vector3(-2.6,0,-6.1),Vector3(-1.7,0,-6.35)]:
 		nuevo("cono"+str(p.x),"cono",p,"cono",Vector3(.15,.46,.15),"#e05d1d",.9,"plastico")
-	nuevo("lata_vacia","lata vacía",Vector3(1.25,0,-5.45),"lata",Vector3(.033,.122,.033),"#9a9c9a",.02,"lata")
-	_impreso(nuevo("agua","botella de agua Villa del Norte",Vector3(2.05,0,-5.6),"botella",Vector3(.038,.3,.038),"#8cc5dd",.45,"plastico"),"villa_norte")
+	nuevo("lata_vacia",Copy.t("objeto.lata_vacia"),Vector3(1.25,0,-5.45),"lata",Vector3(.033,.122,.033),"#9a9c9a",.02,"lata")
+	_impreso(nuevo("agua",Copy.t("objeto.botella_agua_villa"),Vector3(2.05,0,-5.6),"botella",Vector3(.038,.3,.038),"#8cc5dd",.45,"plastico"),"villa_norte")
 	for i in 3:
 		nuevo("piedra"+str(i),"piedra",Vector3(-3.1+i*.35,0,-7.55),"piedra",Vector3(.07,.06,.08),"#6f6a62",.45,"madera")
 	# Baño.
-	nuevo("jabon","jabón",Vector3(9.78,.85,-1.84),"caja",Vector3(.08,.03,.05),"#e9b9c4",.1,"plastico")
-	nuevo("rollo_bano","rollo de papel",Vector3(10.45,0,-3.5),"rollo",Vector3(.055,.11,.055),"#efece2",.1,"carton")
+	nuevo("jabon",Copy.t("objeto.jabon"),Vector3(9.78,.85,-1.84),"caja",Vector3(.08,.03,.05),"#e9b9c4",.1,"plastico")
+	nuevo("rollo_bano",Copy.t("objeto.rollo_papel"),Vector3(10.45,0,-3.5),"rollo",Vector3(.055,.11,.055),"#efece2",.1,"carton")
 
 ## Etiqueta impresa de un producto suelto (marcas.gd): arriba si es chato, al frente si es caja
 ## y envolvente si es lata o botella. Solo se ve: no toca la colisión.
@@ -129,7 +130,7 @@ func nuevo(id:String,nombre:String,pos:Vector3,forma:String,tam:Vector3,color:St
 	b.set_meta("nombre",nombre)
 	b.set_meta("material",material)
 	b.set_meta("fragil",fragil)
-	b.set_meta("prompt","Agarrar  "+nombre)
+	b.set_meta("prompt",Copy.t("objeto.agarrar",{"cosa":nombre}))
 	add_child(b)
 	var alto := tam.y
 	var col := CollisionShape3D.new()
@@ -607,7 +608,7 @@ func _reaccion(pos:Vector3,fuerza:float):
 				if j.gente.has_method("mirar"): j.gente.mirar(id,j.nico.cam))
 		if id=="ruben" and _queja<=0.0 and fuerza>2.4:
 			_queja = 14.0
-			j.hud.aviso(["—¿Qué hacés, nene? Eso lo pago yo.","—Pibe, dejá de romper las cosas.","—Tranqui con la mercadería."][_azar.randi_range(0,2)],3.2)
+			j.hud.aviso([Copy.t("objeto.romper.sergio_1"),Copy.t("objeto.romper.sergio_2"),Copy.t("objeto.romper.sergio_3")][_azar.randi_range(0,2)],3.2)
 
 ## Despierta los objetos cercanos, por si se quedaron sin apoyo.
 func despertar(pos:Vector3, radio:float):

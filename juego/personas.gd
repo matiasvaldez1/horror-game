@@ -1,4 +1,5 @@
 extends Node3D
+const Copy = preload("res://copy.gd")
 ## Modelos articulados, en metros. El frente local está en +Z.
 ## Cada segmento rígido usa una única malla con color en los vértices.
 
@@ -150,9 +151,9 @@ func build(g):
 		a.azar.randomize()
 		a.raiz = _articulacion(self,Vector3.ZERO)
 		a.raiz.name = id.capitalize()
-		var nombre := "Mariana"
+		var nombre := Copy.t("personas.nombre.mariana")
 		if id=="hombre":
-			nombre = "el hombre"
+			nombre = Copy.t("personas.nombre.hombre")
 			a.piel = "#b58b70"
 			a.ropa = "#51594a"
 			a.pantalon = "#292c2b"
@@ -161,7 +162,7 @@ func build(g):
 			a.tiempo = 2.25
 			a.calma = .22
 		elif id=="ruben":
-			nombre = "Rubén"
+			nombre = Copy.t("personas.nombre.ruben")
 			a.piel = "#b97c58"
 			a.ropa = "#834736"
 			a.pantalon = "#34404b"
@@ -170,7 +171,7 @@ func build(g):
 			a.escala = .985
 		elif id=="sergio":
 			# El encargado: cincuenta y pico, cansado, termina su turno y se va a la casa de atrás.
-			nombre = "Sergio"
+			nombre = Copy.t("personas.nombre.sergio")
 			a.piel = "#bc8565"
 			# Campera azul de la estación: un punto más clara que el azul YPN para que se lea bajo los tubos.
 			a.ropa = "#223f77"
@@ -181,7 +182,7 @@ func build(g):
 			a.calma = .7
 		elif id=="cliente":
 			# Un camionero de paso, antes de las dos: campera gastada, jean y ganas de seguir viaje.
-			nombre = "el camionero"
+			nombre = Copy.t("personas.nombre.camionero")
 			a.piel = "#c08868"
 			a.ropa = "#5d4a36"
 			a.pantalon = "#2e3a4f"
@@ -191,7 +192,7 @@ func build(g):
 			a.calma = .95
 		elif id=="nico":
 			# Solo aparece en los planos de la portada: el juego es en primera persona.
-			nombre = "Nico"
+			nombre = Copy.t("personas.nombre.nico")
 			a.piel = "#c99474"
 			a.ropa = "#26515b"
 			a.pantalon = "#2a2e36"
@@ -225,7 +226,7 @@ func build(g):
 		if id=="sergio": _encargado(a)
 		if id=="nico": _uniforme(a)
 		if RELLENO.has(id): _luz_rostro(a,RELLENO.keys().find(id))
-		a.area = g.action(a.raiz,Vector3(0,1.327*a.escala,0),Vector3(.55,.86*a.escala,.385),id,"Hablar con "+nombre)
+		a.area = g.action(a.raiz,Vector3(0,1.327*a.escala,0),Vector3(.55,.86*a.escala,.385),id,Copy.t("personas.prompt.hablar",{"nombre":nombre}))
 		if id=="nico": a.area.remove_from_group("interactivos")
 		ocultar(id)
 

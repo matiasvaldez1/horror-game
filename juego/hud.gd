@@ -1,4 +1,5 @@
 extends Control
+const Copy = preload("res://copy.gd")
 
 var atajo:Label
 var prompt:Label
@@ -78,7 +79,7 @@ func montar(juego):
 	for f in [letra,maquina]:
 		if f.fallbacks.is_empty(): f.fallbacks = [mono]
 	reloj = a_maquina(rotulo(self,"03:17",Vector2(36,20),Vector2(148,35),14))
-	atajo = rotulo(self,"[Tab]  Ronda",Vector2(826,20),Vector2(292,35),11)
+	atajo = rotulo(self,Copy.t("ayuda.tab_ronda"),Vector2(826,20),Vector2(292,35),11)
 	atajo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	centro = rect(self,Vector2(573,321),Vector2(6,6),Color("#1b1610aa"))
 	cruz = rect(centro,Vector2.ONE,Vector2(4,4),crema)
@@ -97,20 +98,20 @@ func montar(juego):
 	video.size = Vector2(560,420)
 	video.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	panel.add_child(video)
-	rotulo(panel,"[E]   Volver",Vector2(0,560),Vector2(1152,32),13,true)
+	rotulo(panel,Copy.t("ayuda.volver"),Vector2(0,560),Vector2(1152,32),13,true)
 	cerrar()
 	menu = rect(self,Vector2.ZERO,Vector2(1152,648),Color("#06090ceb"))
 	menu.visible = false
-	a_maquina(rotulo(menu,"TURNO NOCHE",Vector2(0,44),Vector2(1152,60),40,true))
-	rotulo(menu,"Despertame a las tres y media    /    Prueba %s" % ProjectSettings.get_setting("application/config/version"),Vector2(0,103),Vector2(1152,28),13,true).modulate = naranja
-	seguir = boton(menu,"Volver al turno",158,func(): juego.poner_pausa(false))
-	boton_ajustes = boton(menu,"Ajustes",214,juego.ajustes.abrir)
-	boton(menu,"Volver a la caja",270,func(): juego.cerrar(); juego.nico.inicio(); juego.poner_pausa(false))
-	boton(menu,"Volver al título",326,func(): juego.salir(true))
-	boton(menu,"Salir",382,func(): juego.salir())
-	boton(menu,"F1    Panel de desarrollo",584,func():
+	a_maquina(rotulo(menu,Copy.t("pausa.turno_noche"),Vector2(0,44),Vector2(1152,60),40,true))
+	rotulo(menu,Copy.t("pausa.subtitulo",{"version":ProjectSettings.get_setting("application/config/version")}),Vector2(0,103),Vector2(1152,28),13,true).modulate = naranja
+	seguir = boton(menu,Copy.t("pausa.volver_turno"),158,func(): juego.poner_pausa(false))
+	boton_ajustes = boton(menu,Copy.t("pausa.ajustes"),214,juego.ajustes.abrir)
+	boton(menu,Copy.t("pausa.volver_caja"),270,func(): juego.cerrar(); juego.nico.inicio(); juego.poner_pausa(false))
+	boton(menu,Copy.t("pausa.volver_titulo"),326,func(): juego.salir(true))
+	boton(menu,Copy.t("pausa.salir"),382,func(): juego.salir())
+	boton(menu,Copy.t("pausa.f1_panel_desarrollo"),584,func():
 		if juego.dev: juego.dev.abrir())
-	rotulo(menu,"WASD   Caminar     Shift   Apurar     Mouse   Mirar     E o clic   Usar o agarrar\nCon algo en la mano:   Clic   Tirar     Clic der.   Mirar y girar     Z X o Shift+Rueda   Girar     T   Enderezar     R   Usar     Q   Dejar\nTrapeador, escoba y rejilla:   Mantené el clic para usarlos, no se tiran     E sostenida   Reponer de a uno\nC   Celular    Tab   Turno     F11   Pantalla completa     Esc   Pausa",Vector2(0,448),Vector2(1152,112),13,true)
+	rotulo(menu,Copy.t("pausa.controles"),Vector2(0,448),Vector2(1152,112),13,true)
 
 func foco(a):
 	prompt.text = "[E]  " + str(a.get_meta("prompt")) if is_instance_valid(a) else ""

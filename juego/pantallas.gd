@@ -1,4 +1,5 @@
 extends Control
+const Copy = preload("res://copy.gd")
 ## Presentación del episodio. El director conserva la lógica de la noche.
 signal aceptada(indice:int)
 signal tecla_celular(tecla:String)
@@ -115,17 +116,17 @@ func portada(continuar:bool):
 	fondo(0,0,1152,648,Color("#05070950"))
 	for i in 80:
 		fondo(8*i,0,8,648,Color(.02,.026,.025,.87*(1.0-pow(i/80.0,2))))
-	hud.a_maquina(rotulo("RUTA 3   /   KM 412",70,88,520,32,16,COBRE))
-	var titulo:Label = hud.a_maquina(rotulo("TURNO\nNOCHE",64,120,490,190,82))
+	hud.a_maquina(rotulo(Copy.t("portada.ruta_3_km"),70,88,520,32,16,COBRE))
+	var titulo:Label = hud.a_maquina(rotulo(Copy.t("portada.turno_noche"),64,120,490,190,82))
 	titulo.add_theme_constant_override("line_spacing",-22)
-	rotulo("Despertame a las tres y media",72,318,600,32,16)
-	var lista:Array = ["Empezar la historia"]
-	if continuar: lista.append("Retomar a las 03:12")
-	lista.append_array(["Explorar la estación","Ajustes","Salir"])
+	rotulo(Copy.t("portada.despertame_tres_media"),72,318,600,32,16)
+	var lista:Array = [Copy.t("portada.empezar_historia")]
+	if continuar: lista.append(Copy.t("portada.retomar_03_12"))
+	lista.append_array([Copy.t("portada.explorar_estacion"),Copy.t("portada.ajustes"),Copy.t("portada.salir")])
 	elegir(lista,58,372,340,34)
-	rotulo("F1   Panel de desarrollo",70,596,410,24,12,Color("#cebda6"))
-	hud.a_maquina(rotulo("14 NOV 2006",899,556,205,34,17,MARFIL,true))
-	rotulo("PRUEBA  %s" % ProjectSettings.get_setting("application/config/version"),899,586,205,20,11,COBRE,true)
+	rotulo(Copy.t("portada.f1_panel_desarrollo"),70,596,410,24,12,Color("#cebda6"))
+	hud.a_maquina(rotulo(Copy.t("portada.14_nov_2006"),899,556,205,34,17,MARFIL,true))
+	rotulo(Copy.t("portada.version",{"version":ProjectSettings.get_setting("application/config/version")}),899,586,205,20,11,COBRE,true)
 
 func dialogo(quien:String,linea:String,respuestas:Array,voz:="",seguido:=false):
 	iniciar("dialogo")
@@ -137,7 +138,7 @@ func dialogo(quien:String,linea:String,respuestas:Array,voz:="",seguido:=false):
 	texto = rotulo(linea,176,top+36,800,60,16)
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	elegir(respuestas,164,top+98,812,31)
-	rotulo("↑ ↓  ·  E",880,top+10,100,24,12,Color("#adb4a7"))
+	rotulo(Copy.t("ui.dialogo.teclas"),880,top+10,100,24,12,Color("#adb4a7"))
 	_voz = voz
 	if not seguido and not instantaneo:
 		base.modulate.a = 0.0
@@ -185,21 +186,21 @@ func celular(hora:String,estado:String,ayuda:String):
 	carcasa.size = Vector2(320,568)
 	carcasa.add_theme_stylebox_override("panel",estilo(Color("#303942"),46))
 	base.add_child(carcasa)
-	rotulo("T E L S U R",432,55,288,34,14,MARFIL,true)
+	rotulo(Copy.t("celular.marca"),432,55,288,34,14,MARFIL,true)
 	fondo(433,97,286,207,Color("#11171a"))
 	fondo(441,105,270,191,VERDE)
-	rotulo("▮▮▮   SUR     "+hora+"  ▰",452,108,251,31,13,TINTA,true)
+	rotulo(Copy.t("celular.pantalla",{"hora":hora}),452,108,251,31,13,TINTA,true)
 	fondo(451,141,250,2,TINTA)
-	rotulo("Despertador",451,149,250,26,16,TINTA,true)
+	rotulo(Copy.t("celular.despertador"),451,149,250,26,16,TINTA,true)
 	lcd = rotulo(estado,451,181,250,65,38,TINTA,true)
 	lcd.add_theme_font_override("font",hud.mono)
 	indicacion = rotulo(ayuda,446,254,260,30,13,TINTA,true)
 	# Como un Nokia de 2006: una sola tecla de arriba. Confirmar es el OK del teclado.
-	boton("Volver",443,322,265,42,func(): tecla_celular.emit("Volver"),true)
+	boton(Copy.t("celular.volver"),443,322,265,42,func(): tecla_celular.emit("Volver"),true)
 	for i in 12:
 		var t:String = ["1","2","3","4","5","6","7","8","9","Borrar","0","OK"][i]
-		boton(t,444+90*(i%3),379+50*floori(i/3.0),84,42,func(): tecla_celular.emit(t),true)
-	rotulo("C   /   Guardar el celular",320,612,512,31,12,MARFIL,true)
+		boton({"Borrar":Copy.t("celular.borrar"),"OK":Copy.t("celular.ok")}.get(t,t),444+90*(i%3),379+50*floori(i/3.0),84,42,func(): tecla_celular.emit(t),true)
+	rotulo(Copy.t("celular.c_guardar_celular"),320,612,512,31,12,MARFIL,true)
 
 func relato(cabeza:String,cuerpo:String):
 	iniciar("corte")
@@ -209,7 +210,7 @@ func relato(cabeza:String,cuerpo:String):
 	_relato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_relato.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_relato.add_theme_constant_override("line_spacing",5)
-	_relato_aviso = rotulo("E   Continuar",236,588,680,22,12,Color("#8f8778"))
+	_relato_aviso = rotulo(Copy.t("intro.continuar"),236,588,680,22,12,Color("#8f8778"))
 	_relato_aviso.hide()
 	relato_listo = false
 	_relato_letras = -12.0
@@ -253,31 +254,31 @@ func diario(fecha:String,titular:String,cuerpo:String):
 	var hoja:ColorRect = fondo(286,86,580,446,Color("#d8d0bb"))
 	hoja.rotation = -.012
 	var tinta := Color("#24211c")
-	rotulo("EL REGIONAL",306,100,540,46,30,tinta,true)
-	rotulo(fecha+"   ·   Edición del sur",306,146,540,22,11,Color("#5b554a"),true)
+	rotulo(Copy.t("final.diario.regional"),306,100,540,46,30,tinta,true)
+	rotulo(Copy.t("final.diario.fecha",{"fecha":fecha}),306,146,540,22,11,Color("#5b554a"),true)
 	fondo(306,172,540,2,tinta)
 	fondo(306,177,540,1,tinta)
-	rotulo("POLICIALES   /   RUTA 3",316,192,520,20,11,Color("#8a2f1c"))
+	rotulo(Copy.t("final.diario.policiales_ruta_3"),316,192,520,20,11,Color("#8a2f1c"))
 	var t := rotulo(titular.to_upper(),316,214,520,64,22,tinta)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var c := rotulo(cuerpo,316,290,520,190,14,tinta)
 	c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	c.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	fondo(316,494,520,1,Color("#9d957f"))
-	rotulo("Cualquier dato, a la comisaría más cercana o al 911.",316,500,520,22,11,Color("#5b554a"))
-	rotulo("E   Seguir",0,606,1152,24,12,Color("#adb4a7"),true)
+	rotulo(Copy.t("final.diario.cualquier_dato_comisaria"),316,500,520,22,11,Color("#5b554a"))
+	rotulo(Copy.t("final.diario.seguir"),0,606,1152,24,12,Color("#adb4a7"),true)
 
 ## Pantalla de cierre del episodio: nombre del final, una frase de Nico y la vuelta al título.
 func final(nombre:String,frase:String,lista:Array):
 	iniciar("final")
 	fondo(0,0,1152,648,Color("#050708"))
-	rotulo("TURNO NOCHE",0,150,1152,28,14,COBRE,true)
+	rotulo(Copy.t("final.turno_noche"),0,150,1152,28,14,COBRE,true)
 	hud.a_maquina(rotulo(nombre,0,184,1152,80,44,MARFIL,true))
 	var l := rotulo(frase,176,276,800,60,16,COBRE,true)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fondo(536,352,80,1,Color("#5c5245"))
 	elegir(lista,436,380,280,34)
-	rotulo("Prueba %s   ·   Ruta 3, km 412   ·   14 NOV 2006" % ProjectSettings.get_setting("application/config/version"),0,596,1152,24,12,Color("#cebda6"),true)
+	rotulo(Copy.t("final.pie",{"version":ProjectSettings.get_setting("application/config/version")}),0,596,1152,24,12,Color("#cebda6"),true)
 
 func entrada(e:InputEvent):
 	if modo=="corte" and is_instance_valid(_relato) and e.is_pressed() and not e.is_echo():
