@@ -259,76 +259,55 @@ func _freezer() -> void:
 	_text("HELADOS",4.286,0.663,-0.725,1.035)
 
 func _posters() -> void:
-	_b(4.913,1.917,-1.833,0.024,1.383,0.978,"#e5d29a")
-	_b(4.892,2.39,-1.833,0.021,0.368,0.918,"#a23725")
-	_text("PROMO",4.866,2.386,-1.833,0.78,"#fff0ce",-PI/2)
-	_text("CAFÉ",4.866,2.035,-1.833,0.599,"#4b2312",-PI/2)
-	_b(4.875,1.786,-1.89,0.029,0.182,0.389,"#faf7df")
-	_b(4.876,1.792,-1.659,0.025,0.118,0.12,"#fbf4d4")
-	_b(4.877,1.667,-1.841,0.027,0.022,0.647,"#6c311d")
-	_text("$ 1,50",4.866,1.452,-1.833,0.611,"#972f21",-PI/2)
+	_afiche("promo_cafe",4.924,1.917,-1.833,ESTE,0.978,1.383)
 	# Calendario de la gomería, con el 1 de noviembre de 2006 en miércoles.
-	_b(-2.32,1.717,4.913,0.821,1.132,0.027,"#e0d5ae")
-	_b(-2.32,2.155,4.887,0.824,0.267,0.036,"#32566b")
-	_text("GOMERÍA\nEL CRUCE",-2.32,2.155,4.86,0.587,"#fff1bd",PI)
-	_text("NOVIEMBRE  2006",-2.32,1.909,4.863,0.681,"#7b231b",PI)
-	_text("L    M    M    J    V    S    D\n            1    2    3    4    5\n6     7    8    9   10  11  12\n13  14   15  16  17  18  19\n20  21   22  23  24  25  26\n27  28   29  30                 ",-2.32,1.535,4.862,0.667,"#493a2e",PI)
-	_b(2.41,1.818,4.893,1.661,0.483,0.038,"#12647a")
-	_text("PAMPA   •   KM 412",2.41,1.821,4.86,1.454,"#fff5e2",PI)
+	_afiche("calendario",-2.32,1.717,4.924,FONDO,0.821,1.132)
+	_b(2.41,1.818,4.9,1.661,0.483,0.038,"#0d4a5a")
+	_afiche("pampa",2.41,1.818,4.877,FONDO,1.661,0.483)
 
-# Afiches, calcos y volantes de 2006, gastados por el sol. Cada uno es un pivote
-# pegado a la pared (+Z local mira al que lo lee), con un poco de giro y alguna esquina rota.
+# Afiches, calcos y volantes de 2006, gastados por el sol. Cada uno es un papel plano pegado
+# a la pared (+Z local mira al que lo lee), con un poco de giro. El dibujo, las esquinas rotas
+# y los precios están en juego/afiches/<nombre>.svg, que se genera con herramientas/afiches.py.
 const ESTE = -PI/2
 const OESTE = PI/2
 const FONDO = PI
 const AFUERA = 0.0
+var _papeles := {}
 
-func _afiche(x, y, z, yaw, w, h, color, giro=0.0, rotura=-1) -> Node3D:
+func _papel(nombre:String) -> StandardMaterial3D:
+	if _papeles.has(nombre):
+		return _papeles[nombre]
+	var imagen := Image.new()
+	imagen.load_svg_from_string(FileAccess.get_file_as_string("res://afiches/"+nombre+".svg"))
+	imagen.generate_mipmaps()
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = ImageTexture.create_from_image(imagen)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	m.alpha_scissor_threshold = 0.5
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	m.roughness = 0.86
+	_papeles[nombre] = m
+	return m
+
+func _afiche(nombre, x, y, z, yaw, w, h, giro=0.0) -> Node3D:
 	var n := Node3D.new()
 	n.position = Vector3(x,y,z)
 	n.rotation = Vector3(0,yaw,giro)
 	add_child(n)
-	var puntos := PackedVector2Array()
-	var esquinas := [Vector2(-w/2,h/2),Vector2(w/2,h/2),Vector2(w/2,-h/2),Vector2(-w/2,-h/2)]
-	for i in 4:
-		var e: Vector2 = esquinas[i]
-		if i != rotura:
-			puntos.append(e)
-			continue
-		# Esquina arrancada: el borde baja en diagonal con dientes.
-		var antes: Vector2 = e.move_toward(esquinas[(i+3)%4],0.075)
-		var despues: Vector2 = e.move_toward(esquinas[(i+1)%4],0.06)
-		puntos.append(antes)
-		for k in [0.3,0.55,0.8]:
-			puntos.append(antes.lerp(despues,k) + (e-antes.lerp(despues,k)).normalized()*_rng.randf_range(-0.008,0.012))
-		puntos.append(despues)
-	_forma(n,puntos,color,0.0)
+	if w > 0.0:
+		_hoja(n,nombre,w,h,0.0)
 	return n
 
-func _forma(n:Node3D, puntos:PackedVector2Array, color:String, z:float) -> MeshInstance3D:
-	var centro := Vector2.ZERO
-	for p in puntos:
-		centro += p
-	centro /= puntos.size()
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_normal(Vector3.BACK)
-	for i in puntos.size():
-		for p in [centro,puntos[i],puntos[(i+1)%puntos.size()]]:
-			st.set_uv(Vector2(p.x,-p.y))
-			st.add_vertex(Vector3(p.x,p.y,z))
+func _hoja(n:Node3D, nombre:String, w:float, h:float, z:float) -> MeshInstance3D:
+	var plano := QuadMesh.new()
+	plano.size = Vector2(w,h)
 	var m := MeshInstance3D.new()
-	m.mesh = st.commit()
-	m.material_override = g.material(color)
+	m.mesh = plano
+	m.position.z = z
+	m.material_override = _papel(nombre)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(m)
 	return m
-
-func _franja(n:Node3D, x, y, w, h, color) -> void:
-	_forma(n,PackedVector2Array([Vector2(x-w/2,y+h/2),Vector2(x+w/2,y+h/2),Vector2(x+w/2,y-h/2),Vector2(x-w/2,y-h/2)]),color,0.0015)
-
-func _linea(n:Node3D, txt, x, y, ancho, color) -> Label3D:
-	return g.label(n,txt,Vector3(x,y,0.003),ancho,color)
 
 func _cinta(n:Node3D, x, y, giro) -> void:
 	var c := g.box(n,Vector3(x,y,0.002),Vector3(0.07,0.024,0.0015),"#d4cdaa") as MeshInstance3D
@@ -337,110 +316,43 @@ func _cinta(n:Node3D, x, y, giro) -> void:
 func _afiches() -> void:
 	var n: Node3D
 	# Pared este, al lado de la heladera de helados.
-	n = _afiche(4.926,1.86,0.45,ESTE,0.74,1.0,"#dcd2b3",0.012,3)
-	_franja(n,0,0.36,0.74,0.28,"#4d6880")
-	_linea(n,"KILMES",0,0.36,0.56,"#f1e6c4")
-	_franja(n,-0.17,-0.08,0.13,0.34,"#8e6230")
-	_franja(n,-0.17,-0.03,0.13,0.1,"#d9c99a")
-	_franja(n,-0.17,0.14,0.05,0.1,"#8e6230")
-	_linea(n,"La cerveza\ndel amigo",0.12,0.06,0.36,"#3f4f63")
-	_linea(n,"Retornable 1 L\n$ 2,40",0.12,-0.13,0.3,"#a2463a")
-	_linea(n,"BEBER CON MODERACIÓN. PROHIBIDA SU VENTA A MENORES DE 18 AÑOS.",0.03,-0.43,0.58,"#3e382c")
+	_afiche("kilmes",4.926,1.86,0.45,ESTE,0.74,1.0,0.012)
 	# Pared este, detrás del mostrador.
-	n = _afiche(4.926,1.82,4.25,ESTE,0.56,0.78,"#3b3a33",-0.02)
-	_linea(n,"FERNET\nBRANCO",0,0.2,0.42,"#d8cda2")
-	_franja(n,0,-0.02,0.4,0.012,"#9c8b55")
-	_linea(n,"con Cola Pampa,\ncomo manda Córdoba",0,-0.14,0.4,"#c3b88f")
-	_linea(n,"750 cc",0,-0.32,0.12,"#9c8b55")
+	n = _afiche("fernet",4.926,1.82,4.25,ESTE,0.56,0.78,-0.02)
 	_cinta(n,-0.25,0.37,0.5)
 	_cinta(n,0.25,0.37,-0.4)
 	# Pared oeste, sobre las góndolas.
-	n = _afiche(-4.926,1.95,-1.25,OESTE,0.84,0.58,"#d6c9a0",0.015,3)
-	_franja(n,0,0.19,0.84,0.2,"#a8473a")
-	_linea(n,"MANÁUS",0,0.19,0.44,"#f3e2bc")
-	_linea(n,"la gaseosa de la mesa larga",0,0.0,0.62,"#5c3a30")
-	_linea(n,"2,25 L  ·  $ 1,60",0,-0.12,0.36,"#a8473a")
-	_linea(n,"Cola  ·  Naranja  ·  Lima-limón  ·  Pomelo",0,-0.23,0.6,"#4e3e2c")
-	n = _afiche(-4.926,1.9,0.35,OESTE,0.52,0.72,"#ccd0a4",-0.018)
-	_linea(n,"Yerba mate",0,0.27,0.24,"#4b5a2d")
-	_linea(n,"PLAYADITA",0,0.17,0.44,"#36622f")
-	_franja(n,0,0.0,0.3,0.18,"#8ea25f")
-	_linea(n,"Suave desde\nel primer mate",0,-0.15,0.32,"#4b5a2d")
-	_linea(n,"Ahora con menos palo*",0,-0.27,0.36,"#7a3a2a")
-	_linea(n,"*que el año pasado",0.08,-0.32,0.16,"#3e3e26")
+	_afiche("manaus",-4.926,1.95,-1.25,OESTE,0.84,0.58,0.015)
+	_afiche("playadita",-4.926,1.9,0.35,OESTE,0.52,0.72,-0.018)
 	# Pared oeste, detrás del mostrador: donde se venden los cigarrillos.
-	n = _afiche(-4.926,1.86,3.4,OESTE,0.58,0.82,"#e1dccb")
-	_franja(n,0,0.25,0.58,0.32,"#b4463a")
-	_franja(n,0,0.075,0.58,0.025,"#c49a4a")
-	_linea(n,"MARLBURRO",0,0.25,0.48,"#efe6cf")
-	_linea(n,"El sabor del\ncampo abierto",0,-0.07,0.36,"#86281e")
-	_franja(n,0,-0.32,0.52,0.1,"#2a2724")
-	_linea(n,"EL FUMAR ES PERJUDICIAL PARA LA SALUD",0,-0.32,0.48,"#e1dccb")
+	_afiche("marlburro",-4.926,1.86,3.4,OESTE,0.58,0.82)
 	# Pared del fondo, sobre la caja.
-	n = _afiche(-0.55,1.7,4.926,FONDO,0.5,0.3,"#e6dfca",-0.03)
-	_linea(n,"HOY NO SE FÍA\nMAÑANA SÍ",0,0.025,0.42,"#a2281e")
-	_linea(n,"La Gerencia",0.13,-0.11,0.14,"#3c3a52")
+	n = _afiche("no_se_fia",-0.55,1.7,4.926,FONDO,0.5,0.3,-0.03)
 	_cinta(n,0,0.15,0.0)
-	n = _afiche(0.32,1.42,4.926,FONDO,0.3,0.13,"#87a6b7",0.08,2)
-	_linea(n,"BUSTAMANTE 2007",0,0.02,0.26,"#f2eee0")
-	_linea(n,"Intendente  ·  Orden y trabajo",0,-0.037,0.22,"#2e4a5c")
-	n = _afiche(1.95,2.62,4.926,FONDO,2.6,0.34,"#e3d6a8",0.006,1)
-	_franja(n,0,0.135,2.44,0.04,"#4d7a8a")
-	_franja(n,0,-0.135,2.44,0.04,"#4d7a8a")
-	_linea(n,"¡ FELIZ DÍA DEL CAMIONERO !",0,0.03,1.7,"#a2463a")
-	_linea(n,"15 de diciembre  ·  Pampa saluda a los muchachos de la ruta",0,-0.075,1.6,"#4a4536")
+	_afiche("bustamante",0.32,1.42,4.926,FONDO,0.3,0.13,0.08)
+	n = _afiche("camionero",1.95,2.62,4.926,FONDO,2.6,0.34,0.006)
 	_cinta(n,-1.27,0.15,0.6)
 	_cinta(n,1.27,-0.15,0.6)
 	# Depósito: el afiche que alguien se trajo de un recital.
-	n = _afiche(8.476,1.65,3.5,ESTE,0.52,0.74,"#2e3944",0.02,2)
-	_linea(n,"LAS PULGAS",0,0.24,0.44,"#e6c650")
-	_linea(n,"en vivo",0,0.15,0.18,"#d9d2b8")
-	_franja(n,0,0.0,0.4,0.16,"#55606a")
-	_linea(n,"Polideportivo Municipal\nsábado 2 de diciembre",0,-0.16,0.4,"#d9d2b8")
-	_linea(n,"Entradas en Disquería El Surco",0,-0.29,0.36,"#e6c650")
+	_afiche("pulgas",8.476,1.65,3.5,ESTE,0.52,0.74,0.02)
 	# Pared de afuera, al lado de la vidriera: la cartelera del pueblo.
-	n = _afiche(-4.4,1.86,-4.074,FONDO,0.64,0.9,"#7a4038",-0.01,1)
-	_linea(n,"LOS PATRICIOS\nREDONDITOS DE RICOTA",0,0.27,0.56,"#ead9b4")
-	_linea(n,"en La Plata",0,0.12,0.3,"#e6b65a")
-	_franja(n,0,-0.04,0.5,0.17,"#5b302a")
-	_linea(n,"Estadio Único  ·  sábado 25/11",0,-0.04,0.46,"#ead9b4")
-	_linea(n,"PROHIBIDO INGRESAR CON PIROTECNIA",0,-0.33,0.5,"#e6b65a")
-	n = _afiche(-3.55,1.95,-4.074,FONDO,0.46,0.64,"#c9c3ae",0.025)
-	_linea(n,"CALLEJERITOS",0,0.21,0.4,"#2d2d33")
-	_linea(n,"Club Social y Deportivo\nKm 412  ·  viernes 10",0,0.07,0.38,"#202026")
-	_franja(n,0,-0.17,0.36,0.14,"#88857a")
+	_afiche("patricios",-4.4,1.86,-4.074,FONDO,0.64,0.9,-0.01)
+	n = _afiche("callejeritos",-3.55,1.95,-4.074,FONDO,0.46,0.64,0.025)
 	var tira := Node3D.new()
 	tira.position = Vector3(0,-0.02,0.002)
 	tira.rotation.z = 0.42
 	n.add_child(tira)
-	_franja(tira,0,0,0.48,0.09,"#e9e4d4")
-	_linea(tira,"SUSPENDIDO",0,0,0.4,"#b0281e")
-	n = _afiche(-2.75,1.5,-4.074,FONDO,0.32,0.42,"#e4e0d2",0.03)
-	_linea(n,"SE PERDIÓ\nCHIQUITO",0,0.14,0.24,"#1f1f1f")
-	_franja(n,0,-0.01,0.18,0.1,"#5e5c56")
-	_linea(n,"Grande, negro. No muerde.\nSe llama Chiquito.\nTel. 15-412-0631",0,-0.14,0.26,"#2f2f2f")
+	_hoja(tira,"suspendido",0.48,0.09,0.0)
+	n = _afiche("chiquito",-2.75,1.5,-4.074,FONDO,0.32,0.42,0.03)
 	_cinta(n,0,0.2,0.1)
 	# Un volante de búsqueda que quedó tapado a medias por otro.
-	n = _afiche(-3.0,2.1,-4.074,FONDO,0.36,0.48,"#d8d4c6",-0.015)
-	_linea(n,"SE BUSCA",0,0.18,0.3,"#151515")
-	_franja(n,0,0.03,0.16,0.18,"#4c4a46")
-	_linea(n,"Romina Soledad A., 19 años.\nVista por última vez el 3/8\nen la parada de la Ruta 3, km 405.",0,-0.14,0.32,"#262626")
-	n = _afiche(-2.85,1.96,-4.082,FONDO,0.34,0.42,"#ddd2ae",0.035,2)
-	_linea(n,"VENDO\nFALCON 81",0,0.12,0.26,"#283b5a")
-	_linea(n,"Motor 3.0 nafta / GNC\nPapeles al día\nAcepto permuta",0,-0.06,0.27,"#3b3a33")
-	_linea(n,"15-473-2210",0,-0.17,0.16,"#283b5a")
+	_afiche("se_busca",-3.0,2.1,-4.074,FONDO,0.36,0.48,-0.015)
+	n = _afiche("falcon",-2.85,1.96,-4.082,FONDO,0.34,0.42,0.035)
 	_cinta(n,-0.13,0.2,-0.5)
 	# Pared de afuera del baño, bajo el farol.
-	n = _afiche(9.55,1.62,-0.926,AFUERA,0.5,0.7,"#d79aa8",-0.02,3)
-	_linea(n,"GRAN BAILE",0,0.27,0.3,"#4e2a5c")
-	_linea(n,"DAMAS\nGRATAROLA",0,0.12,0.42,"#f6e9a0")
-	_linea(n,"Club Social y Deportivo Km 412\nsábado 18  ·  23 hs",0,-0.07,0.42,"#4e2a5c")
-	_franja(n,0,-0.23,0.42,0.08,"#4e2a5c")
-	_linea(n,"Damas gratis hasta la 1",0,-0.23,0.34,"#f6e9a0")
+	_afiche("damas",9.55,1.62,-0.926,AFUERA,0.5,0.7,-0.02)
 	# El mismo candidato, pegado en la columna del surtidor 2.
-	n = _afiche(3.0,1.98,-10.736,AFUERA,0.3,0.13,"#87a6b7",-0.05)
-	_linea(n,"BUSTAMANTE 2007",0,0.02,0.26,"#f2eee0")
-	_linea(n,"Intendente  ·  Orden y trabajo",0,-0.037,0.22,"#2e4a5c")
+	_afiche("bustamante",3.0,1.98,-10.736,AFUERA,0.3,0.13,-0.05)
 
 func _connect_feed(screen: MeshInstance3D) -> void:
 	if DisplayServer.get_name() == "headless":
