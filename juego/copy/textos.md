@@ -2114,7 +2114,8 @@ Hablar con {nombre}
 
 ## Carteles del mundo
 
-Letreros 3D: marquesinas, surtidores, góndolas, gomería.
+Letreros 3D: marquesinas, surtidores, góndolas, gomería. Los de afuera y de los locales chicos se pintan en
+un atlas con `python3 herramientas/carteles.py`: después de cambiar uno de esos textos hay que volver a correrla.
 
 `cartel.deposito`
 DEPÓSITO
@@ -2124,6 +2125,9 @@ BAÑOS
 
 `cartel.servicio`
 SERVICIO
+
+`cartel.solo_personal`
+SOLO PERSONAL
 
 `cartel.ypn`
 YPN
@@ -2159,6 +2163,10 @@ PAPELES
 `cartel.gomeria_cruce`
 GOMERÍA   EL CRUCE
 
+`cartel.gomeria_cubiertas`
+se arreglan
+cubiertas
+
 `cartel.parches_camaras_balanceo`
 PARCHES   •   CÁMARAS   •   BALANCEO
 
@@ -2185,6 +2193,9 @@ FIXTURE
 
 `cartel.balansur_86`
 BALANSUR   86
+
+`cartel.industria_argentina`
+INDUSTRIA ARGENTINA
 
 `cartel.parche_8_000`
 PARCHE ....... $ 8.000
@@ -2269,6 +2280,12 @@ RN 3
 `cartel.km_412`
 km 412
 
+`cartel.ruta_nacional`
+RUTA NACIONAL
+
+`cartel.vialidad`
+DIRECCIÓN NACIONAL DE CAMINOS
+
 `cartel.fm_88_92`
 FM  88    92    96   100   104   108
 AM  530       740      1000     1300    1600
@@ -2284,6 +2301,9 @@ TANQUES
 
 `cartel.municipalidad`
 MUNICIPALIDAD
+
+`cartel.no_arrojar_escombros`
+NO ARROJAR ESCOMBROS
 
 `cartel.falta`
 FALTA

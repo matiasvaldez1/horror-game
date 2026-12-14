@@ -141,9 +141,10 @@ func _lista():
 	_papel_lista.rotation = Vector3(-PI/2,PI,0)
 	_papel_lista.font_size = 10
 	g.action(self,LISTA+Vector3.UP*.03,Vector3(.3,.08,.36),"lista",Copy.t("tareas.prompt.lista_sergio"))
-	g.box(self,PLANILLA,Vector3(.02,.32,.23),"#efe7cf")
-	g.box(self,PLANILLA+Vector3(.012,.15,0),Vector3(.02,.04,.08),"#6b6b66")
-	g.label(self,Copy.t("cartel.tanques"),PLANILLA+Vector3(.015,.1,0),.18,"#2a2620",PI/2)
+	# Tablita de fibrofácil con la planilla impresa y el broche.
+	g.box(self,PLANILLA,Vector3(.02,.32,.23),"#7a5a3a")
+	g.letrero(self,"planilla_tanques",PLANILLA+Vector3(.0115,-.01,0),PI/2)
+	g.box(self,PLANILLA+Vector3(.014,.15,0),Vector3(.012,.04,.08),"#6b6b66")
 	g.action(self,PLANILLA+Vector3(.05,0,0),Vector3(.1,.36,.3),"planilla",Copy.t("tareas.prompt.planilla_tanques"))
 
 func _tacho(id:String,pos:Vector3,propio:bool):
@@ -185,7 +186,7 @@ func _basura():
 	var c := CONTENEDOR
 	g.box(self,c+Vector3(0,.58,0),Vector3(1.7,1.04,1.05),"#2f5a3a",true)
 	g.box(self,c+Vector3(0,.09,0),Vector3(1.74,.12,1.09),"#203826")
-	g.label(self,Copy.t("cartel.municipalidad"),c+Vector3(0,.72,-.548),.8,"#d9d1b0",PI)
+	g.letrero(self,"contenedor",c+Vector3(0,.64,-.529),PI)
 	for x in [-.7,.7]:
 		for z in [-.4,.4]: g.cyl(self,c+Vector3(x,.06,z),.06,.05,"#151515",8)
 	_tapa = Node3D.new()
@@ -291,8 +292,8 @@ func _tanques():
 		var p:Vector3 = BOCAS[id]
 		g.cyl(self,p+Vector3.UP*.002,.27,.006,"#2f3335",12)
 		g.cyl(self,p+Vector3.UP*.006,.2,.004,"#1b8a3a" if id=="boca_super" else "#d6a52a",12)
-		var rotulo:Label3D = g.label(self,NOMBRE_BOCA[id].to_upper(),p+Vector3(0,.026,.34),.4,"#d9d1b0")
-		rotulo.rotation.x = -PI/2
+		# Esténcil en el piso con la flecha hacia la boca, gastado por las ruedas.
+		g.letrero(self,id,p+Vector3(0,.004,.43),0.0,-PI/2)
 		var a:Area3D = g.action(self,p+Vector3.UP*.06,Vector3(.5,.1,.5),id,Copy.t("tareas.prompt.boca_tanque",{"tanque":NOMBRE_BOCA[id]}))
 		var vara:MeshInstance3D = g.cyl(self,p+Vector3.UP*.55,.009,1.1,"#9b6b3b",6)
 		vara.hide()

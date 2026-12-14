@@ -77,11 +77,14 @@ func build(helper):
 	puerta("servicio",Vector3(8.55,0,2.7),1.4,PI/2,"chapa",Copy.t("mundo.puerta.servicio"))
 	puerta("bano",Vector3(10.63,0,-1),1.2,0,"madera",Copy.t("mundo.puerta.bano"),-1)
 	g.box(self,Vector3(5,2.84,2.6),Vector3(.19,.94,1.6),REVOQUE,true)
-	g.label(self,Copy.t("cartel.deposito"),Vector3(4.89,2.58,2.6),1.07,"#202929",-PI/2)
-	g.box(self,Vector3(10.5,2.82,-.84),Vector3(2.27,.5,.1),AZUL)
-	g.label(self,Copy.t("cartel.banos"),Vector3(10.5,2.82,-.775),1.47)
+	# Placa de la red sobre la puerta del depósito, la caja de luz de los baños y el esténcil de la puerta
+	# de chapa: herramientas/carteles.py.
+	g.bastidor(self,Vector3(4.896,2.58,2.6),g.tam_cartel("deposito"),-PI/2,"#c9ccc8",.012,.012,false)
+	g.letrero(self,"deposito",Vector3(4.896,2.58,2.6),-PI/2)
+	g.box(self,Vector3(10.5,2.82,-.84),Vector3(2.3,.52,.12),"#8d9295")
+	g.letrero(self,"banos",Vector3(10.5,2.82,-.778))
 	marquesina_shop()
-	g.label(self,Copy.t("cartel.servicio"),Vector3(8.68,2.6,2),1.01,"#192522",PI/2)
+	g.letrero(self,"servicio",Vector3(8.629,2.58,2),PI/2)
 	for p in [Vector3(.0,3.2,2.1),Vector3(-2.65,3.2,-1.15),Vector3(2.33,3.2,-2.1),Vector3(6.77,3.2,2.65),Vector3(10.55,3.2,-2.41)]:
 		fluorescente(p)
 	servicio()
@@ -220,11 +223,12 @@ func servicio():
 					g.label(self,Copy.t("cartel.ypn"),Vector3(x,y+.219,z+(.38 if z<2 else -.38)),.34,"#302820",0.0 if z<2 else PI)
 			g.box(self,Vector3(6.8,y,z),Vector3(2.93,.055,.787),"#4b5b55")
 	g.box(self,Vector3(5.16,1.4,1.25),Vector3(.19,.48,.39),"#465656")
-	g.label(self,Copy.t("cartel.luz"),Vector3(5.265,1.51,1.25),.18,"#ffffff",PI/2)
+	g.letrero(self,"luz",Vector3(5.258,1.53,1.25),PI/2)
 	g.box(self,Vector3(5.27,1.34,1.25),Vector3(.08,.11,.09),HUESO)
 	g.action(self,Vector3(5.28,1.4,1.25),Vector3(.29,.58,.5),"tablero",Copy.t("mundo.prompt.revisar_tablero"))
-	g.label(self,Copy.t("cartel.envases"),Vector3(6.87,2.19,.21),1.1,"#201d18")
-	g.label(self,Copy.t("cartel.salida"),Vector3(8.42,2.59,2),.85,"#302d22",-PI/2)
+	g.letrero(self,"envases",Vector3(6.87,2.19,.076))
+	g.box(self,Vector3(8.457,2.59,2),Vector3(.045,.32,.9),"#dfe2dc")
+	g.letrero(self,"salida",Vector3(8.432,2.59,2),-PI/2)
 
 func sanitario():
 	g.box(self,Vector3(9.55,.74,-1.7),Vector3(.84,.21,.58),HUESO,true)
@@ -244,7 +248,7 @@ func sanitario():
 	g.box(self,Vector3(10.62,1.17,-3.15),Vector3(.08,2.34,1.58),AZUL,true)
 	g.box(self,Vector3(10.31,1.2,-3.817),Vector3(.18,.18,.13),"#e6d6a4")
 	g.box(self,Vector3(11.9,1.42,-2.4),Vector3(.1,.57,.41),"#8d8c7b")
-	g.label(self,Copy.t("cartel.no_tirar_papeles"),Vector3(11.83,1.44,-2.40),.36,"#251c15",-PI/2)
+	g.letrero(self,"no_tirar_papeles",Vector3(11.847,1.42,-2.40),-PI/2)
 	g.box(self,Vector3(11.12,2.23,-3.88),Vector3(1.35,.45,.085),"#181d23")
 	for i in 5:
 		g.box(self,Vector3(11.12,2.045+i*.085,-3.8),Vector3(1.39,.026,.076),"#575853")

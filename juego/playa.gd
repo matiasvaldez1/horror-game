@@ -366,10 +366,13 @@ func _playon() -> void:
 		_pieza(self,Vector3(x,PISO+0.002,-1.35),Vector3(0.086,0.004,5.49),"#aea995")
 		if i < 3:
 			g.box(self,Vector3(x+1.48,0.083,1.06),Vector3(2.075,0.196,0.29),"#a58b56",true)
-	g.box(self,Vector3(-10.72,1.061,1.3),Vector3(0.11,2.13,0.11),METAL,true)
-	g.box(self,Vector3(-10.72,1.92,1.33),Vector3(2.11,0.58,0.089),AZUL)
-	g.label(self,Copy.t("cartel.descanso"),Vector3(-10.72,1.92,1.27),1.57,"#fff6cf",PI)
-	g.label(self,Copy.t("cartel.descanso"),Vector3(-10.72,1.92,1.39),1.57)
+	# El caño llega hasta abajo de la caja: antes la atravesaba y partía el cartel al medio.
+	g.box(self,Vector3(-10.72,0.81,1.33),Vector3(0.11,1.62,0.11),METAL,true)
+	# Caja de luz de dos caras, apagada hace rato y con el acrílico roto (herramientas/carteles.py).
+	g.box(self,Vector3(-10.72,1.92,1.33),Vector3(2.14,0.6,0.13),"#4f5558")
+	_pieza(self,Vector3(-10.72,2.235,1.33),Vector3(2.18,0.035,0.15),METAL)
+	g.letrero(self,"descanso",Vector3(-10.72,1.92,1.263),PI)
+	g.letrero(self,"descanso",Vector3(-10.72,1.92,1.397))
 	for x in [-16,15]:
 		g.box(self,Vector3(x,2.52,-4.5),Vector3(0.135,5.18,0.135),METAL,true)
 		_tramo(self,Vector3(x,4.88,-4.5),Vector3(x-1.15,5.41,-4.5),0.062,METAL)
@@ -415,11 +418,13 @@ func _ruta() -> void:
 	for x in range(-42,43,6):
 		_pieza(self,Vector3(x,0.33,-27.9),Vector3(0.127,0.86,0.132),"#bbb5a0")
 		_pieza(self,Vector3(x,0.613,-27.9),Vector3(0.134,0.13,0.136),GOMA)
-	g.box(self,Vector3(-7,0.65,-17),Vector3(0.125,1.34,0.125),"#8d8b82",true)
-	g.box(self,Vector3(-7,1.39,-17),Vector3(0.94,1.04,0.087),"#d5dbbd",true)
-	_pieza(self,Vector3(-7,1.39,-16.95),Vector3(0.86,0.96,0.03),"#154831")
-	g.label(self,Copy.t("cartel.rn_3"),Vector3(-7,1.615,-16.926),0.57)
-	g.label(self,Copy.t("cartel.km_412"),Vector3(-7,1.173,-16.926),0.74)
+	# Mojón de la vialidad: placa reflectiva sobre chapa galvanizada, abrazada a un caño.
+	g.box(self,Vector3(-7,0.65,-17.07),Vector3(0.09,1.34,0.09),"#8d8b82",true)
+	_pieza(self,Vector3(-7,0.04,-17.07),Vector3(0.3,0.1,0.3),"#7e7a70")
+	for y in [1.1,1.7]:
+		_pieza(self,Vector3(-7,y,-17.05),Vector3(0.14,0.045,0.1),"#5d5f5a")
+	g.box(self,Vector3(-7,1.39,-17.008),Vector3(0.87,0.97,0.016),"#9a9d97",true)
+	g.letrero(self,"ruta_km",Vector3(-7,1.39,-16.998))
 	g.action(self,Vector3(-7,1.38,-17),Vector3(1.06,1.14,0.25),"ruta",Copy.t("mundo.prompt.leer_cartel_ruta"))
 	# Postes y cables de baja tensión.
 	for x in range(-48,66,16):
