@@ -614,7 +614,7 @@ func restaurar(d:Dictionary):
 		if p>=1.0: _limpiar(manchas[i])
 		else:
 			manchas[i].set_meta("p",p)
-			manchas[i].get_meta("vis").fuerza = 1.0-p
+			manchas[i].get_meta("vis").fuerza = _resto_barro(p)
 	balde_agua = bool(d.get("balde_agua",false))
 	humedo = int(d.get("humedo",0))
 	# Góndolas.
@@ -1026,7 +1026,7 @@ func frotar(blanco, dt:float) -> bool:
 	match id:
 		"mancha":
 			# El trapeador va borrando el barro del mismo piso.
-			blanco.get_meta("vis").fuerza = 1.0-p
+			blanco.get_meta("vis").fuerza = _resto_barro(p)
 			if p>=1.0: _limpiar(blanco)
 		"papel_suelo":
 			if p>=1.0: _barrer(blanco)
@@ -1044,6 +1044,11 @@ func _espejo_listo():
 	_espejo_area.set_meta("p",1.0)
 	_espejo_area.set_meta("prompt",Copy.t("tareas.prompt.espejo"))
 	_espejo.hide()
+
+## Cuánto barro se ve a medio trapear. Lineal, a dos tercios ya no se distinguía del piso a oscuras y
+## la lista seguía diciendo que faltaba una: queda a la vista hasta la última pasada.
+func _resto_barro(p:float) -> float:
+	return 1.0-.6*p*p
 
 func _limpiar(a:Area3D):
 	if not a.visible: return

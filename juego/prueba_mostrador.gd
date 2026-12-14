@@ -198,6 +198,12 @@ func ejecutar():
 	verificar(m.cajon_abierto and m.cajon.position.z>m.CAJON.z+.2,"se abre el cajón")
 	texto = await mirar(CAJA_DESDE,m.cajon_area.global_position)
 	verificar(texto=="Guardar la plata en el cajón","prompt para guardar: "+texto)
+	# Como lo mira un jugador: desde arriba, adentro del cajón o sobre la máquina, también ofrece guardar.
+	texto = await mirar(CAJA_DESDE,m.cajon.to_global(Vector3(0,-.02,-.2)))
+	verificar(texto=="Guardar la plata en el cajón","mirando adentro del cajón: "+texto)
+	texto = await mirar(CAJA_DESDE,j.local.visor.global_position+Vector3(0,-.11,.1))
+	verificar(texto=="Guardar la plata en el cajón","mirando la máquina con el cajón abierto: "+texto)
+	texto = await mirar(CAJA_DESDE,m.cajon_area.global_position)
 	await foto("cajon")
 	tecla(KEY_E)
 	verificar(m.guardado and not m.billete.visible and o.mano==null,"la plata queda en el cajón")

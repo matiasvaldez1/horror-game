@@ -101,7 +101,8 @@ func _cajon():
 	g.box(_plata_guardada,Vector3(.03,-.01,-.24),Vector3(.1,.008,.14),"#6d7fa6")
 	g.box(_plata_guardada,Vector3(.03,-.005,-.24),Vector3(.04,.002,.1),"#c9d3e6")
 	_plata_guardada.hide()
-	cajon_area = g.action(cajon,Vector3(0,0,.03),Vector3(.5,.1,.08),"cajon",Copy.t("mostrador.prompt.cajon_caja"))
+	# El área cubre el frente y la bandeja del cajón: abierto, se apunta adentro, donde va la plata.
+	cajon_area = g.action(cajon,Vector3(0,.01,-.14),Vector3(.5,.12,.4),"cajon",Copy.t("mostrador.prompt.cajon_caja"))
 
 func _puerta(n:int):
 	var h:Dictionary = HELADERAS[n]
@@ -371,7 +372,10 @@ func _clima() -> bool:
 
 func _id(blanco) -> String:
 	if blanco==null or not (blanco is Area3D): return ""
-	return str(blanco.get_meta("id",""))
+	var id := str(blanco.get_meta("id",""))
+	# Con el cajón afuera, mirar la caja es mirar el cajón: si no, [E] soltaba la plata sobre la máquina.
+	if id=="caja" and cajon_abierto: return "cajon"
+	return id
 
 ## Texto de [E] para lo que se mira con lo que hay en la mano. Vacío si no le toca al mostrador.
 func accion(mano:RigidBody3D, blanco) -> String:
@@ -445,6 +449,10 @@ func ejecutar(mano:RigidBody3D, blanco):
 ## --- Cada cuadro -----------------------------------------------------------
 
 func _physics_process(dt:float):
+	# La plata del pago que cae adentro del cajón abierto queda guardada, aunque no se haya usado [E].
+	if cajon_abierto and not guardado and billete and billete.visible and billete!=o.mano:
+		var adentro := cajon.to_local(billete.global_position)
+		if absf(adentro.x)<.26 and adentro.z>-.36 and adentro.z<.04 and absf(adentro.y)<.12: guardar_plata(billete)
 	# Cajón: sale y entra con un tirón corto.
 	var z := cajon.position.z-CAJON.z
 	if absf(z-_cajon_meta)>.001: cajon.position.z = CAJON.z+move_toward(z,_cajon_meta,dt*(1.6 if cajon_abierto else 2.2))
