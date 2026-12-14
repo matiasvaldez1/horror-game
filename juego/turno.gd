@@ -428,6 +428,8 @@ func salir(reiniciar:=false):
 	else: get_tree().quit()
 
 func apagar_audio_de_prueba():
+	# Evita que el clima o el perro generen otra voz mientras se vacía el audio.
+	process_mode = Node.PROCESS_MODE_DISABLED
 	sonido.apagar()
 	# El reloj acelerado de las pruebas no acelera el hilo de audio.
 	var limite := Time.get_ticks_msec() + 230

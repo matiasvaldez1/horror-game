@@ -79,6 +79,7 @@ func ejecutar():
 	a = j.ajustes
 	verificar(a.valores.Master==nivel and AudioServer.is_bus_mute(0) and not j.nico.balanceo,"persistencia")
 	verificar(AudioServer.bus_count==6,"sin duplicar canales")
+	j.historia.ritmo = ""
 	clic(j.ui.botones[0])
 	await process_frame
 	esc()

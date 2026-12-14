@@ -54,7 +54,7 @@ Rutas de `--historia`: la principal termina en *Amanecer* llamando a la comisar�
 
 Todas tienen que terminar con 0 fallos o 0 errores. En esta Mac no existe `timeout`: hay que usar el envoltorio de `perl` que está arriba. Corridas con ventana (sin `--headless`) guardan capturas en `/tmp`.
 
-En la 0.6, `prueba_salto.gd` cubre el reloj atrasado, la espera con las manos ocupadas y el salto de las 03:12. Las rutas de historia pasan por la ventanilla del camionero y comprueban el CSV en un archivo temporal. El de partidas reales está en `~/Library/Application Support/Godot/app_userdata/Turno Noche/ritmo.csv` en macOS. Revisar también los mensajes de Godot en el registro, incluso si el script devuelve cero.
+En la 0.6, `prueba_salto.gd` cubre el reloj atrasado, la espera con las manos ocupadas el salto de las 03:12 y 48 combinaciones de carteles de final. Las rutas de historia pasan por la ventanilla del camionero y comprueban el CSV en un archivo temporal. El de partidas reales está en `~/Library/Application Support/Godot/app_userdata/Turno Noche/ritmo.csv` en macOS. Revisar también los mensajes de Godot en el registro, incluso si el script devuelve cero.
 
 ## Exportar
 

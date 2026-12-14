@@ -139,7 +139,7 @@ func ejecutar():
 	o.agarrar(trapeador)
 	correr(89.0)
 	verificar(h.etapa=="turno" and o.mano==trapeador,"Mariana espera si Nico está ocupado")
-	correr(1.0)
+	correr(1.5)
 	verificar(h.etapa=="llega" and o.mano==trapeador,"Mariana llega sin quitarle la herramienta")
 	for t in ["basura","trapear","reponer"]: j.tareas.resolver(t)
 	h.cambio("tareas","02:09")
@@ -153,6 +153,41 @@ func ejecutar():
 	verificar(h.etapa=="cierre" and o.mano==trapeador,"el cierre no se traba con la herramienta")
 	verificar(j.hud.reloj.text=="02:09","el reloj no vuelve a las 02:05")
 
+	probar_cartas()
 	await j.apagar_audio_de_prueba()
 	print("SALTO | fallos=",fallos)
 	quit(fallos)
+
+## Todos los desenlaces posibles según la llamada, la puerta y la charla del vidrio.
+func probar_cartas():
+	var casos := 0
+	for llamada in ["","mariana","comisaria","sergio"]:
+		for abierta in [false,true]:
+			if llamada=="mariana" and not abierta: continue
+			if llamada=="" and abierta: continue
+			for respuesta in ["nada","alarma","silencio","señora"]:
+				for f100 in [false,true]:
+					h.pidio = llamada
+					h.abrio = abierta
+					h.encaro = f100
+					h.conto = respuesta=="alarma"
+					h.callado = respuesta in ["silencio","señora"]
+					h.revelo_el = respuesta=="señora"
+					var ayuda:bool = llamada!=""
+					h.armar_cartas("amanecer" if ayuda else "seguir")
+					var detalle := "%s / puerta %s / %s / F-100 %s" % [llamada,abierta,respuesta,f100]
+					var texto := str(h.cartas)
+					verificar(h.cartas.has(["diario"])==(not ayuda),"diario: "+detalle)
+					verificar(("F-100" in texto)==f100,"libro: "+detalle)
+					verificar(("señora" in texto)==(ayuda and h.revelo_el and not f100),"señora: "+detalle)
+					verificar(("03:52" in texto)==(ayuda and not abierta),"puerta: "+detalle)
+					verificar(("Llamó ella" in texto)==(llamada=="mariana"),"llamada de Mariana: "+detalle)
+					verificar(("linterna" in texto)==(llamada=="sergio"),"llamada a Sergio: "+detalle)
+					var hora := ""
+					for carta in h.cartas:
+						if carta[0]=="diario": continue
+						verificar(carta[0]>hora,"orden de las horas: "+detalle)
+						hora = carta[0]
+					verificar(hora=="06:00","última hora: "+detalle)
+					casos += 1
+	print("  carteles de final: ",casos," combinaciones")

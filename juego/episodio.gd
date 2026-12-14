@@ -29,6 +29,7 @@ const CLIENTE_DESDE := 75.0
 const LISTA_TRABADA := 200.0
 const EQUIVOCADO := 185.0
 const TIMBRE := 22.0
+const SILENCIO_0329 := 9.0
 const CLIENTE_ENTRADA := Vector3(-15.0,0,-15.6)
 const CLIENTE_CAMINO := [Vector3(-6.0,0,-9.5),Vector3(-2.6,0,-6.0)]
 const CAMIONETA := Vector3(-26,1.0,-17.9)
@@ -93,7 +94,7 @@ var proximo_aviso := 0.0
 var intentos := 0
 ## Segundos de respiro después de cada tarea: nada nuevo pasa mientras corre.
 var calma := 0.0
-var espera_manos := 0.0
+var manos_desde := -1.0
 var marca := 0.0
 ## Hora de ficción en minutos desde la medianoche. Avanza sola, sin saltos.
 var minutos := 48.0
@@ -233,7 +234,7 @@ func elegir_modo(opcion:String):
 
 func cambio(nueva:String,hora:String="",nota:String=""):
 	etapa = nueva
-	espera_manos = 0.0
+	manos_desde = -1.0
 	reloj = 0
 	tramo = 0
 	proximo_aviso = 40
@@ -275,12 +276,12 @@ func libre() -> bool:
 
 ## El margen empieza cuando la escena ya puede avanzar. Tener el mate en la mano
 ## no debe congelar la noche ni hacer que le saquemos nada al jugador.
-func puede_avanzar(listo:bool,dt:float,margen:float) -> bool:
+func puede_avanzar(listo:bool,margen:float) -> bool:
 	if not listo:
-		espera_manos = 0.0
+		manos_desde = -1.0
 		return false
-	espera_manos += dt
-	return libre() or espera_manos>=margen
+	if manos_desde<0.0: manos_desde = reloj
+	return libre() or reloj-manos_desde>=margen
 
 ## Música de tensión por etapa: [capa, golpe sin posición, tubos que fallan].
 const CLIMA := {
@@ -309,7 +310,7 @@ func ambientar(nueva:String):
 		match nueva:
 			"partida": clima_turno.forzar("tormenta",420.0)
 			"visita": clima_turno.relampago(true)
-			"espera": clima_turno.silencio(9.0)
+			"espera": clima_turno.silencio(SILENCIO_0329)
 			"retirada","arqueo": clima_turno.forzar("llovizna",600.0)
 	# Chiquito lo nota antes que Nico: ladra cuando vuelve el Renault, gruñe al hombre en la ventanilla
 	# y a las 03:29 ladra hacia la chapa y se calla de golpe. Ese silencio es la señal.
@@ -901,6 +902,13 @@ func responder_puerta():
 func terminar(ruta:String):
 	if tocando: apagar()
 	gente.vigilar("hombre",null,false)
+	armar_cartas(ruta)
+	cambio("fin","06:00")
+	tramo = -1
+	medir("final:"+ruta)
+	print("RITMO\n"+resumen_ritmo())
+
+func armar_cartas(ruta:String):
 	cartas = []
 	if ruta=="amanecer":
 		var llegada := "El Renault salió sin prender las luces. El móvil llegó once minutos después y se quedó hasta que aclaró."
@@ -926,10 +934,6 @@ func terminar(ruta:String):
 		cartas.append(["diario"])
 		final_nombre = "SEGUÍ TRABAJANDO"
 		final_frase = "Todavía cobro de noche. Cuando golpean dos veces, tardo en abrir."
-	cambio("fin","06:00")
-	tramo = -1
-	medir("final:"+ruta)
-	print("RITMO\n"+resumen_ritmo())
 
 func avanzar(dt:float):
 	if not activo or j.pausa: return
@@ -975,7 +979,7 @@ func avanzar(dt:float):
 			elif hechas>=1: meta = 300.0
 			correr_hora(dt,76.0,maxf(meta,reloj+calma))
 			var lista := reloj>=meta and calma<=0.0 and llama=="" and minutos>=75.5
-			if puede_avanzar(lista,dt,90.0):
+			if puede_avanzar(lista,90.0):
 				trasladar("dos")
 				cambio("llega","01:17","Se escucharon ruedas en la piedra. Alguien entraba a la estación.")
 		"llega":
@@ -1014,7 +1018,7 @@ func avanzar(dt:float):
 			# El cierre espera a que se vaya el camionero y a que el fijo deje de sonar.
 			var quieto := cliente in ["","listo"] and llama==""
 			var cerrar := listas and quieto and calma<=0.0 and reloj>=MINIMO_TAREAS and minutos>=123.5
-			if puede_avanzar(cerrar,dt,60.0):
+			if puede_avanzar(cerrar,60.0):
 				if minutos>=125.0: cambio("cierre","","Por fin. Era tarde: Sergio había dicho que a las dos cerrara todo.")
 				else: cambio("cierre","02:05","Con eso alcanzaba. Sergio había dicho que a las dos cerrara todo.")
 		"cierre":
@@ -1059,7 +1063,7 @@ func avanzar(dt:float):
 				audio.play_fx("golpes",CHAPA+Vector3.UP)
 				cambio("perdida","03:27","El teléfono dejó de sonar. Escuché una voz en la puerta de servicio.")
 		"espera":
-			if reloj>3.0:
+			if reloj>=SILENCIO_0329:
 				sono = programada
 				tocando = programada
 				programada = false

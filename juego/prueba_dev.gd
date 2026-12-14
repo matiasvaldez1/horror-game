@@ -102,7 +102,7 @@ func ejecutar():
 			h.accion("fijo")
 			validar(j.ui.modo=="dialogo" and not j.sonido._timbre.playing,"atender el fijo")
 		if indice==15:
-			h.avanzar(3.1)
+			h.avanzar(h.SILENCIO_0329+.1)
 			validar(h.tocando and h.conto,"banderas de alarma")
 			tecla(KEY_F1)
 			d.cambiar_pagina(1)
