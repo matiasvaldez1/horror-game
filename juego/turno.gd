@@ -164,18 +164,23 @@ func pista():
 	if junto=="": junto = mate.accion(mano,blanco)
 	if junto!="" and blanco and (not mano or not objetos.es_objeto(blanco) or blanco!=mano):
 		texto = "[E]  "+junto
+		if junto=="Reponer": texto += "  ·  mantené E para seguir"
+	# Lo que la lista muestra sin [E]: blancos de herramientas o cosas que esperan otro objeto.
+	var indicio:String = tareas.indicio(mano,blanco) if texto=="" else ""
 	if mano:
 		var partes:Array[String] = []
+		# Un área que con esto en la mano no hace nada no ofrece [E].
+		var muda:bool = tareas.bloquea(mano,blanco)
 		if texto!="": partes.append(texto)
-		elif blanco is Area3D: partes.append("[E]  "+str(blanco.get_meta("prompt")))
+		elif indicio!="": partes.append(indicio)
+		elif blanco is Area3D and not muda: partes.append("[E]  "+str(blanco.get_meta("prompt")))
 		var r:String = mate.uso(mano)
 		if r!="": partes.append("[R]  "+r)
-		var herramienta:String = tareas.clic(mano)
-		if herramienta!="":
-			if tareas.avance_frote>=0.0:
-				var n := clampi(roundi(tareas.avance_frote*8),0,8)
-				partes.append(herramienta.get_slice("   ",0)+"  "+"▮".repeat(n)+"▯".repeat(8-n))
-			else: partes.append("Clic sostenido  "+herramienta+"    Q  Dejar")
+		if tareas.clic(mano)!="":
+			# Con herramienta, una sola instrucción: el clic sostenido o el paso que falta.
+			var herramienta:String = tareas.instruccion(mano,blanco)
+			if herramienta!="": partes.append(herramienta)
+			if not (muda and indicio==""): partes.append("Q  Dejar")
 		elif objetos.carga>=0.0:
 			var n := clampi(roundi(objetos.carga/.8*8),0,8)
 			partes.append("Fuerza  "+"▮".repeat(n)+"▯".repeat(8-n))
@@ -183,7 +188,7 @@ func pista():
 		else: partes.append("Clic  Tirar    Clic der.  Mirar    Q  Dejar")
 		texto = "    ".join(partes)
 	elif texto=="" and blanco:
-		texto = "[E]  "+str(blanco.get_meta("prompt"))
+		texto = indicio if indicio!="" else "[E]  "+str(blanco.get_meta("prompt"))
 	hud.prompt.text = texto
 	# Con algo en la mano la ayuda baja para no tapar el objeto.
 	hud.prompt.position.y = 476 if mano else 369
@@ -206,7 +211,10 @@ func poner_pausa(valor:bool):
 	if valor: hud.seguir.grab_focus()
 
 func _input(event):
-	if not is_node_ready() or (dev and dev.panel.visible): return
+	if not is_node_ready(): return
+	# Soltar la E corta la reposición sostenida, pase lo que pase en pantalla.
+	if event is InputEventKey and event.keycode==KEY_E and not event.pressed: tareas.soltar_e()
+	if dev and dev.panel.visible: return
 	var tecla:bool = event is InputEventKey and event.pressed and not event.echo
 	var click:bool = event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT
 	if tecla and event.keycode==KEY_F11:
@@ -268,8 +276,9 @@ func _input(event):
 	elif tecla and event.keycode==KEY_E and mano:
 		if tareas.accion(mano,blanco)!="": tareas.ejecutar(mano,blanco)
 		elif mate.accion(mano,blanco)!="": mate.ejecutar(mano,blanco)
-		elif blanco is Area3D: usar(blanco)
-		else: objetos.soltar()
+		elif blanco is Area3D:
+			if not tareas.bloquea(mano,blanco): usar(blanco)
+		elif not tareas.bloquea(mano,blanco): objetos.soltar()
 	elif (click or (tecla and event.keycode==KEY_E)) and is_instance_valid(blanco):
 		usar(blanco)
 
@@ -316,19 +325,34 @@ func usar(a:CollisionObject3D):
 		return
 	var primera := not leidas.has(id)
 	leidas[id]=true
+	# Con la historia en curso, las respuestas de la ronda libre no pueden adelantar
+	# la venta, el ticket ni el regreso del Renault: cada objeto dice lo que hay a esa hora.
+	var etapa:String = historia.etapa if historia.activo else "fin"
+	var cargado:bool = etapa not in ["inicio","intro","turno","llega","saludo","importe","cargando"]
+	var vendido:bool = cargado and etapa not in ["pico","patente","caja"]
+	var pidio:bool = vendido and etapa!="ticket"
+	var volvio:bool = etapa in ["regresa","visita","agua","termo","llamada","perdida","duda","espera","alarma","golpes","entrada","refugio","fin"]
 	match id:
 		"caja":
 			sonido.play_fx("caja",pos)
-			hud.aviso("Treinta pesos de súper. Quedó anotado en la cuenta del taller.")
+			hud.aviso("Treinta pesos de súper. Quedó anotado en la cuenta del taller." if vendido else "La caja estaba en cero. Todavía no había vendido nada.")
 		"ticket":
+			if not vendido:
+				hud.aviso("Todavía no había impreso ningún vale.")
+				return
 			sonido.play_fx("papel",pos)
-			ver(id,"PAMPA    /    Duplicado  000842","RUTA NACIONAL 3     ·     KM 412\n14 NOV 2006                       01:17\n\nSurtidor 2    /    Súper          15,79 L\nPatente                           BXR 406\n\nCuenta corriente                  $ 30,00\n\nTel. del shop   42-1148   /   «03:30»")
+			# En la historia el vale sale a las 01:21; la hora de Mariana aparece recién cuando la pide.
+			var hora := "01:21" if historia.activo else "01:17"
+			var pie := "Tel. del shop   42-1148"+("   /   «03:30»" if pidio else "")
+			ver(id,"PAMPA    /    Duplicado  000842","RUTA NACIONAL 3     ·     KM 412\n14 NOV 2006                       "+hora+"\n\nSurtidor 2    /    Súper          15,79 L\nPatente                           BXR 406\n\nCuenta corriente                  $ 30,00\n\n"+pie)
 		"monitor":
 			if local._crt:
 				ver(id,"Cámara 01    /    Playón","",local._crt.get_texture())
 			else: hud.aviso("Desde acá se veía el surtidor dos.")
 		"auto":
-			hud.aviso("BXR 406. Era el mismo auto que había atendido hacía dos horas.",4.3)
+			if volvio: hud.aviso("BXR 406. Era el mismo auto que había atendido hacía dos horas.",4.3)
+			elif etapa=="llega": hud.aviso("Recién entraba. Esperé a que frenara.")
+			else: hud.aviso("Un Renault 9 blanco. BXR 406.")
 		"radio":
 			radio = not radio
 			sonido.set_radio(radio)
@@ -336,7 +360,13 @@ func usar(a:CollisionObject3D):
 			hud.aviso("AM 740" if radio else "Apagué la radio.")
 		"cafe":
 			sonido.play_fx("cafe",pos)
-			hud.aviso("Me hice un café doble. Faltaban casi tres horas para el relevo.")
+			# El relevo es a las seis: la frase sale del reloj de pantalla.
+			var partes:PackedStringArray = hud.reloj.text.split(":")
+			var falta:int = 360-(int(partes[0])*60+int(partes[1])) if partes.size()==2 else 163
+			var horas := ["una","dos","tres","cuatro","cinco","seis"]
+			var n := clampi(falta/60,1,5)
+			var resto:String = ("casi %s horas" % horas[n]) if falta%60>=30 else ("más de %s hora%s" % [horas[n-1],"s" if n>1 else ""])
+			hud.aviso("Me hice un café doble. Faltaban "+resto+" para el relevo.")
 		"heladera":
 			sonido.play_fx("clic",pos)
 			hud.aviso("Cada vez que arrancaba el motor vibraban todas las botellas.")
@@ -358,7 +388,9 @@ func usar(a:CollisionObject3D):
 		"ruta": hud.aviso("Ruta 3, kilómetro 412. A esta hora pasaban más camiones que autos.")
 		"surtidor1","surtidor2":
 			sonido.play_fx("surtidor",pos)
-			hud.aviso("Súper  ·  15,79 litros  ·  $ 30,00" if id=="surtidor2" else "Este no se había usado en toda la noche.")
+			if id=="surtidor1": hud.aviso("Este no se había usado en toda la noche.")
+			elif cargado: hud.aviso("Súper  ·  15,79 litros  ·  $ 30,00")
+			else: hud.aviso("El visor del dos estaba en cero. Todavía no había cargado a nadie.")
 	if not historia.activo and not llamada and leidas.has("auto") and leidas.has("lavabo") and leidas.has("ticket"):
 		llamada = true
 		espera = 4.4

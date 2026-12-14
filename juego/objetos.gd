@@ -4,6 +4,8 @@ extends Node3D
 
 const CAPA := 4
 const ALCANCE := 2.3
+## Las herramientas largas van un poco a la derecha y abajo: el mango no cruza la mira.
+const COSTADO_HERRAMIENTA := Vector2(.16,.06)
 var j
 var g
 var lista:Array[RigidBody3D] = []
@@ -201,6 +203,8 @@ func agarrar(b:RigidBody3D):
 	mano.linear_damp = 6.0
 	mano.angular_damp = 8.0
 	mano.sleeping = false
+	# Lo que estaba apoyado encima no puede quedar dormido en el aire.
+	despertar(b.global_position,.6)
 	_relativa = j.nico.cam.global_basis.inverse()*mano.global_basis.orthonormalized()
 	distancia = clampf(j.nico.cam.global_position.distance_to(mano.global_position),.55,.8)
 	# Las herramientas largas se toman siempre igual y no chocan mientras se usan.
@@ -268,6 +272,10 @@ func _physics_process(dt:float):
 		if b.sleeping or b.freeze or not b.visible:
 			b.set_meta("v",Vector3.ZERO)
 			continue
+		# En caída libre no hay contactos: el rescate va antes de filtrar por golpes.
+		if b.global_position.y< -2.0:
+			reponer(b)
+			continue
 		var antes:Vector3 = b.get_meta("v",Vector3.ZERO)
 		var cambio := (antes-b.linear_velocity).length()
 		b.set_meta("v",b.linear_velocity)
@@ -280,7 +288,6 @@ func _physics_process(dt:float):
 			j.sonido.golpe(b.get_meta("material"),b.global_position,cambio)
 			if j.mate and b==j.mate.mate: j.mate.al_golpear(cambio)
 			if cambio>3.0: _reaccion(b.global_position,cambio)
-		if b.global_position.y< -2.0: reponer(b)
 
 func _sostener(dt:float):
 	var cam:Camera3D = j.nico.cam
@@ -297,6 +304,8 @@ func _sostener(dt:float):
 		d = .2
 		bajo = .07
 	var meta := cam.global_position - base.z*d - base.y*bajo
+	if mano.has_meta("pose") and not mirando:
+		meta += base.x*COSTADO_HERRAMIENTA.x - base.y*COSTADO_HERRAMIENTA.y
 	if _sacudir>0.0:
 		_sacudir = maxf(0.0,_sacudir-dt)
 		meta += base.y*sin(_sacudir*48.0)*.035
@@ -364,10 +373,16 @@ func _reaccion(pos:Vector3,fuerza:float):
 			_queja = 14.0
 			j.hud.aviso(["—¿Qué hacés, nene? Eso lo pago yo.","—Pibe, dejá de romper las cosas.","—Tranqui con la mercadería."][_azar.randi_range(0,2)],3.2)
 
+## Despierta los objetos cercanos, por si se quedaron sin apoyo.
+func despertar(pos:Vector3, radio:float):
+	for b in lista:
+		if b!=mano and not b.freeze and b.visible and b.global_position.distance_to(pos)<radio: b.sleeping = false
+
 func reponer(b:RigidBody3D):
 	b.transform = _inicio[b]
 	b.linear_velocity = Vector3.ZERO
 	b.angular_velocity = Vector3.ZERO
+	b.sleeping = false
 
 func reiniciar():
 	if mano: soltar(false)

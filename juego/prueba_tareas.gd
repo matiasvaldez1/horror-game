@@ -67,6 +67,32 @@ func id_blanco() -> String:
 func frotar_hasta(a:Area3D, segundos_de_uso:float):
 	for i in int(segundos_de_uso/.1)+1: t.frotar(a,.1)
 
+func soltar_tecla(k:Key):
+	var e := InputEventKey.new()
+	e.keycode = k
+	e.pressed = false
+	j._input(e)
+
+func ayuda() -> String:
+	j.pista()
+	return j.hud.prompt.text
+
+func aviso() -> String:
+	return j.hud.texto.text
+
+## Compara dos estados guardados; los números con un margen chico.
+func igual(a, b) -> bool:
+	if a is Dictionary and b is Dictionary:
+		if a.size()!=b.size(): return false
+		for k in a: if not b.has(k) or not igual(a[k],b[k]): return false
+		return true
+	if a is Array and b is Array:
+		if a.size()!=b.size(): return false
+		for i in a.size(): if not igual(a[i],b[i]): return false
+		return true
+	if (a is float or a is int) and (b is float or b is int): return absf(float(a)-float(b))<.0001
+	return a==b
+
 func ejecutar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
@@ -85,8 +111,55 @@ func ejecutar():
 	tecla(KEY_E)
 	verificar(j.lectura=="lista","leer la lista")
 	await foto("lista")
+	verificar("atrás del depósito" in j.hud.parrafo.text and "atrás del mostrador" in j.hud.parrafo.text,"la lista dice dónde están el contenedor y la pileta")
 	tecla(KEY_E)
 	verificar(j.lectura=="","cerrar la lista")
+
+	# Con la historia en curso a las 00:48, nada adelanta la venta ni el ticket de Mariana.
+	var hist = j.historia
+	var leidas_antes:Dictionary = j.leidas.duplicate()
+	hist.activo = true
+	hist.etapa = "turno"
+	hist.calma = 999.0
+	j.local.venta(false,false)
+	j.usar(area("caja"))
+	verificar("en cero" in aviso() and not "cuenta del taller" in aviso(),"la caja no anticipa la venta: "+aviso())
+	verificar(j.local.ticket.collision_layer==0,"sin vale impreso no hay área de ticket")
+	await mirar(Vector3(-.16,.02,3.45),j.local.ticket.global_position)
+	verificar(j.blanco!=j.local.ticket,"la mira no toma el ticket oculto")
+	j.usar(j.local.ticket)
+	verificar(j.lectura=="" and "Todavía no" in aviso(),"el ticket no se lee antes de imprimirlo")
+	j.usar(area("surtidor2"))
+	verificar(not "15,79" in aviso(),"el surtidor 2 no anticipa la carga: "+aviso())
+	j.usar(area("cafe"))
+	verificar("más de cinco horas" in aviso() or "casi" in aviso(),"el café cuenta las horas que faltan: "+aviso())
+	j.usar(area("radio"))
+	verificar(aviso()=="AM 740","la radio dice AM 740")
+	j.usar(area("radio"))
+	var dial := false
+	for n in j.local.find_children("*","Label3D",true,false): if "740" in n.text: dial = true
+	verificar(dial,"el dial impreso también dice 740")
+	# Después de cobrar: vale con la hora de la impresión y la hora pedida recién desde el favor.
+	hist.etapa = "favor"
+	j.local.venta(true,false)
+	verificar(j.local.ticket.collision_layer==2,"el vale impreso se puede leer")
+	j.usar(j.local.ticket)
+	verificar(j.lectura=="ticket" and "01:21" in j.hud.parrafo.text and "03:30" in j.hud.parrafo.text,"vale de la historia: "+j.hud.parrafo.text)
+	j.cerrar()
+	j.usar(area("caja"))
+	verificar("cuenta del taller" in aviso(),"la caja recuerda la venta ya hecha")
+	hist.etapa = "tareas"
+	j.usar(area("auto"))
+	verificar(not "dos horas" in aviso(),"el Renault no está de vuelta todavía: "+aviso())
+	hist.etapa = "visita"
+	j.usar(area("auto"))
+	verificar("dos horas" in aviso(),"a las 03:17 el Renault sí volvió")
+	hist.activo = false
+	hist.etapa = "inicio"
+	j.leidas = leidas_antes
+	j.usar(j.local.ticket)
+	verificar("01:17" in j.hud.parrafo.text and "03:30" in j.hud.parrafo.text,"la ronda libre conserva su ticket")
+	j.cerrar()
 
 	# Basura: sacar la bolsa del shop con E y tirarla al contenedor de atrás.
 	await mirar(Vector3(2.62,.02,3.75),j.mate.TACHO+Vector3.UP*.5)
@@ -99,16 +172,38 @@ func ejecutar():
 	await foto("contenedor")
 	tecla(KEY_E)
 	verificar(o.mano==null and t.en_contenedor==1,"bolsa al contenedor")
-	# La del baño se revolea arriba del contenedor y cuenta igual.
+	# La del baño se revolea arriba del contenedor: con la tapa cerrada queda encima y
+	# cuenta cuando se abre.
 	var tb:Area3D = area("tacho_bano")
 	t.ejecutar(null,tb)
 	var bolsa:RigidBody3D = o.mano
+	verificar(t.accion(bolsa,tb)=="Poner una bolsa nueva","con la bolsa vieja en la mano se ofrece la nueva")
+	verificar(t.bloquea(bolsa,area("tacho_playon")) and "primero tirá" in t.indicio(bolsa,area("tacho_playon")),"otro tacho lleno no ofrece [E] con la bolsa en la mano")
+	t.ejecutar(null,area("contenedor"))
+	if t._tapa_abierta: t.ejecutar(null,area("contenedor"))
+	await segundos(.4)
 	o.soltar(false)
 	bolsa.global_position = t.CONTENEDOR+Vector3(0,1.5,0)
 	bolsa.linear_velocity = Vector3.ZERO
 	await segundos(.8)
-	verificar(t.en_contenedor==2,"bolsa revoleada al contenedor (%d)" % t.en_contenedor)
+	verificar(t.en_contenedor==1 and bolsa.visible and bolsa.global_position.y>1.0,"con la tapa cerrada la bolsa queda arriba (%d)" % t.en_contenedor)
+	await mirar(Vector3(10.9,.02,5.75),t.CONTENEDOR+Vector3.UP*1.22)
+	verificar(ayuda().begins_with("[E]  Abrir la tapa") or j.blanco==bolsa,"la tapa cerrada se ofrece abrir: "+ayuda())
+	t.ejecutar(null,area("contenedor"))
+	await cuadros(3)
+	verificar(t.en_contenedor==2,"al abrir la tapa la bolsa cae adentro (%d)" % t.en_contenedor)
+	# Una bolsa soltada arriba de un tacho queda encima, al alcance, y una caída del mapa vuelve.
 	t.ejecutar(null,area("tacho_playon"))
+	var suelta:RigidBody3D = o.mano
+	o.soltar(false)
+	suelta.global_position = t.TACHO_BANO+Vector3.UP*.9
+	await segundos(1.0)
+	verificar(suelta.global_position.y>.5,"la bolsa no se mete adentro del tacho (%.2f)" % suelta.global_position.y)
+	suelta.global_position = Vector3(0,-3,0)
+	suelta.linear_velocity = Vector3.DOWN*4
+	await cuadros(3)
+	verificar(suelta.global_position.y>.3 and suelta.global_position.distance_to(t.TACHO_PLAYON)<1.2,"la bolsa caída del mapa vuelve a su tacho")
+	o.agarrar(suelta)
 	t.ejecutar(o.mano,area("contenedor"))
 	for id in ["tacho","tacho_bano","tacho_playon"]:
 		var a:Area3D = area(id)
@@ -118,6 +213,21 @@ func ejecutar():
 		t.ejecutar(null,a)
 	verificar(t.hecho.basura,"basura completa: "+t.avance("basura"))
 
+	# Piso: con el trapeador seco y el balde vacío, la ayuda dice el próximo paso y no ofrece [E].
+	var trapo := objeto("trapeador")
+	o.agarrar(trapo)
+	await mirar(t.manchas[0].global_position+Vector3(0,0,1.3),t.manchas[0].global_position)
+	verificar(j.blanco==t.manchas[0],"mirar la mancha con el trapeador")
+	verificar(ayuda()=="Balde vacío: llenalo en la pileta de atrás del mostrador","balde vacío: "+ayuda())
+	tecla(KEY_E)
+	verificar(o.mano==trapo,"E sobre la mancha no suelta el trapeador")
+	await cuadros(12)
+	var en_camara:Vector3 = j.nico.cam.global_transform.affine_inverse()*trapo.global_position
+	verificar(en_camara.x>.08,"el trapeador va corrido a la derecha (%.2f)" % en_camara.x)
+	o.soltar()
+	# Sin nada en la mano, la mancha explica con qué se limpia.
+	await mirar(t.manchas[0].global_position+Vector3(0,0,1.3),t.manchas[0].global_position)
+	verificar(not ayuda().begins_with("[E]") and "trapeador" in ayuda(),"la mancha sin herramienta no ofrece [E]: "+ayuda())
 	# Piso: llenar el balde, mojar el trapeador y trapear con el clic sostenido.
 	var balde := objeto("balde")
 	o.agarrar(balde)
@@ -135,11 +245,14 @@ func ejecutar():
 	var mancha:Area3D = t.manchas[0]
 	await mirar(mancha.global_position+Vector3(0,0,1.3),mancha.global_position)
 	verificar(not t.frotar(j.blanco,.1),"seco no limpia")
+	verificar(ayuda()=="Seco: mojalo en el balde","seco con agua en el balde: "+ayuda())
 	verificar(t.accion(trapeador,balde)=="Mojar el trapeador","ofrecer mojar")
 	t.ejecutar(trapeador,balde)
 	verificar(t.humedo==3,"trapeador mojado")
 	await mirar(mancha.global_position+Vector3(0,0,1.3),mancha.global_position)
 	verificar(j.blanco==mancha,"mirar la mancha, vi "+id_blanco())
+	verificar(ayuda()=="Mantené clic para trapear  ·  quedan 6 manchas","una sola instrucción: "+ayuda())
+	await foto("herramienta")
 	boton(MOUSE_BUTTON_LEFT,true)
 	verificar(t.frotando,"clic sostenido")
 	await cuadros(14)
@@ -173,14 +286,62 @@ func ejecutar():
 
 	# Reposición: tres lugares por hueco con la caja que corresponde.
 	var lugares := {"hueco_alfajores":[Vector3(-2.146,.02,-.78),"caja_alfajores"],"hueco_galletitas":[Vector3(-2.146,.02,-.2),"caja_galletitas"],"hueco_gaseosas":[Vector3(-2.774,.02,-1.95),"caja_gaseosas"]}
+	# Con la caja equivocada el hueco dice qué va y E no hace nada.
+	o.agarrar(t.cajas["caja_gaseosas"])
+	await mirar(lugares.hueco_alfajores[0],t.HUECOS.hueco_alfajores.area)
+	verificar("Acá van alfajores" in ayuda() and not "[E]" in ayuda(),"caja equivocada: "+ayuda())
+	tecla(KEY_E)
+	soltar_tecla(KEY_E)
+	verificar(t.huecos.hueco_alfajores.filas==0 and o.mano==t.cajas.caja_gaseosas,"la caja equivocada no repone ni se suelta")
+	o.soltar()
 	for h in lugares:
 		o.agarrar(t.cajas[lugares[h][1]])
 		await mirar(lugares[h][0],t.HUECOS[h].area)
 		verificar(id_blanco()==h,"mirar "+h+", vi "+id_blanco())
 		verificar(t.accion(o.mano,j.blanco)=="Reponer","ofrecer reponer "+h)
-		for k in 3: tecla(KEY_E)
+		match h:
+			"hueco_alfajores":
+				# Un toque pone el primero; mantener E sigue de a uno.
+				tecla(KEY_E)
+				verificar(t.huecos[h].filas==1,"el primero sale con E")
+				await segundos(.2)
+				verificar(t.huecos[h].filas==1,"no repone de golpe")
+				await segundos(.75)
+				verificar(t.huecos[h].filas==3,"mantener E completa el hueco (%d)" % t.huecos[h].filas)
+				soltar_tecla(KEY_E)
+				await foto("reponer")
+			"hueco_galletitas":
+				# Irse con E apretada corta, igual que abrir la lista o pausar.
+				tecla(KEY_E)
+				await mirar(lugares[h][0],lugares[h][0]+Vector3(0,1.0,3.0))
+				await segundos(.5)
+				verificar(t.huecos[h].filas==1,"irse con E apretada no sigue reponiendo (%d)" % t.huecos[h].filas)
+				soltar_tecla(KEY_E)
+				await mirar(lugares[h][0],t.HUECOS[h].area)
+				tecla(KEY_E)
+				tecla(KEY_TAB)
+				await segundos(.5)
+				verificar(t.huecos[h].filas==2,"la lista corta la reposición (%d)" % t.huecos[h].filas)
+				tecla(KEY_TAB)
+				soltar_tecla(KEY_E)
+				await mirar(lugares[h][0],t.HUECOS[h].area)
+				tecla(KEY_E)
+				j.poner_pausa(true)
+				verificar("Mantené el clic" in str(j.hud.menu.get_children().map(func(n): return n.text if n is Label else "")),"la pausa explica el clic sostenido")
+				if DisplayServer.get_name()!="headless":
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_png("/tmp/tn04_pausa.png")
+				await segundos(.5)
+				j.poner_pausa(false)
+				await segundos(.5)
+				verificar(t.huecos[h].filas==3 and t._reponiendo=="","la pausa corta y el toque llena (%d)" % t.huecos[h].filas)
+				soltar_tecla(KEY_E)
+			_:
+				for k in 3:
+					tecla(KEY_E)
+					soltar_tecla(KEY_E)
 		verificar(t.huecos[h].filas==3,"lleno "+h)
-		if h=="hueco_alfajores": await foto("reponer")
+		verificar(t.huecos[h].area.collision_layer==0 and o.mano.get_meta("prompt")=="Agarrar  caja vacía","hueco lleno sin área y caja vacía "+h)
 		o.soltar()
 	verificar(t.accion(t.cajas["caja_alfajores"],area("hueco_galletitas"))=="","no se repone con la caja equivocada")
 	verificar(t.hecho.reponer,"reposición completa")
@@ -223,10 +384,19 @@ func ejecutar():
 	tecla(KEY_E)
 	await segundos(.2)
 	verificar(t.medidas.has("boca_super") and o.mano==varilla,"medir súper y recuperar la varilla")
-	t.ejecutar(o.mano,area("boca_gasoil"))
-	await segundos(.2)
-	verificar(t.medidas.size()==2,"medir gasoil")
+	# Midiendo de verdad (sin acelerar): la varilla no se puede agarrar y, si en el medio
+	# se agarró otra cosa, queda al lado de la boca.
+	j.ui.instantaneo = false
+	await mirar(Vector3(7.25,.02,-5.2),t.BOCAS.boca_gasoil)
+	tecla(KEY_E)
+	verificar(t._medicion!=null and varilla.collision_layer==0 and o.mano==null,"midiendo, la varilla no está al alcance")
+	verificar(t.accion(null,j.blanco)=="" and t.indicio(null,j.blanco)=="Midiendo…","la boca avisa que está midiendo")
+	var cono := objeto("piedra0")
+	o.agarrar(cono)
+	await segundos(2.0)
+	verificar(t.medidas.size()==2 and o.mano==cono and varilla.visible and varilla.collision_layer==o.CAPA,"la varilla vuelve sin quitar lo que tengo en la mano")
 	o.soltar()
+	j.ui.instantaneo = true
 	await mirar(Vector3(6.2,.02,3.0),t.PLANILLA)
 	verificar(t.accion(null,j.blanco)=="Anotar en la planilla","ofrecer anotar, vi "+id_blanco())
 	tecla(KEY_E)
@@ -242,6 +412,67 @@ func ejecutar():
 	verificar(t.hecho.tanques,"tanques completos: "+t.avance("tanques"))
 	verificar(t.obligatorias(),"obligatorias hechas")
 	verificar("x  Tanques" in t._papel_lista.text,"la lista se tacha")
+
+	# Guardar y retomar: avance parcial, sin sustos, avisos, tildes nuevos ni reloj.
+	var hechas := 0
+	t.hecha.connect(func(_id): hechas += 1)
+	t.reiniciar()
+	o.reiniciar()
+	t.resolver("reponer")
+	t.ejecutar(null,area("tacho_bano"))
+	t.ejecutar(o.mano,area("contenedor"))
+	t.ejecutar(null,area("tacho_playon"))
+	o.soltar(false)
+	t.balde_agua = true
+	t.humedo = 2
+	t.manchas[1].set_meta("p",.4)
+	t._limpiar(t.manchas[2])
+	t._barrer(t.papeles[3])
+	t._toallas("toallero1")
+	t._gastar(objeto("toallas0"))
+	t.medidas["boca_super"] = true
+	t._reponer("hueco_alfajores") # ya lleno: no hace nada
+	var guardado:Dictionary = t.estado()
+	var archivo := ConfigFile.new()
+	archivo.set_value("noche","tareas",guardado)
+	verificar(archivo.save("user://prueba_tareas.cfg")==OK,"guardar el estado en ConfigFile")
+	var leido := ConfigFile.new()
+	leido.load("user://prueba_tareas.cfg")
+	var recuperado:Dictionary = leido.get_value("noche","tareas",{})
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prueba_tareas.cfg"))
+	# Para ver que no dispara sustos, se restaura como si ninguno hubiera pasado.
+	recuperado["asustado"] = []
+	t.reiniciar()
+	o.reiniciar()
+	verificar(t.cuantas()==0 and t.manchas[2].visible,"reiniciar antes de restaurar")
+	var reloj_antes:String = j.hud.reloj.text
+	var minutos_antes:float = j.historia.reloj
+	var aviso_antes:String = aviso()
+	hechas = 0
+	t.restaurar(recuperado)
+	recuperado["asustado"] = guardado["asustado"]
+	var vuelto:Dictionary = t.estado()
+	vuelto["asustado"] = guardado["asustado"]
+	verificar(igual(guardado,vuelto),"restaurar deja el mismo estado\n"+str(guardado)+"\n"+str(vuelto))
+	verificar(t._asustado.is_empty() and hechas==0 and aviso()==aviso_antes and j.hud.reloj.text==reloj_antes and j.historia.reloj==minutos_antes,"restaurar no dispara sustos, avisos, tildes ni reloj")
+	verificar(t.hecho.reponer and not t.hecho.basura and t.huecos.hueco_gaseosas.filas==3 and t.cajas.caja_gaseosas.get_meta("nombre")=="caja vacía","góndolas y caja vacía restauradas")
+	verificar(not t.tachos.tacho_bano.bolsa.visible and t.tachos.tacho_playon.bolsa.visible and t.tachos.tacho.estado=="lleno" and t.en_contenedor==1,"bolsas restauradas")
+	verificar(not t.manchas[2].visible and absf(t.manchas[1].get_meta("vis").material_override.albedo_color.a-.6)<.01 and t.humedo==1 and t._agua_balde.visible,"piso y balde restaurados")
+	verificar(not t.papeles[3].visible and t.toalleros.toallero1.puesto and not objeto("toallas0").visible and t.medidas.has("boca_super"),"playón, toallas y varilla restaurados")
+	await cuadros(30)
+	verificar(t._asustado.is_empty() and t.en_contenedor==1,"después de restaurar no pasa nada solo")
+	# Un guardado viejo, sin tareas, deja la lista como al empezar.
+	t.restaurar({})
+	verificar(t.cuantas()==0 and t.huecos.hueco_gaseosas.filas==0 and objeto("toallas0").visible,"guardado viejo")
+	# Todo hecho y ya de madrugada: se restaura igual y las huellas no se duplican.
+	for id in t.hecho: t.resolver(id)
+	t.de_madrugada()
+	var completo:Dictionary = t.estado()
+	var huellas:int = t._huellas.get_child_count()
+	t.reiniciar()
+	t.restaurar(completo)
+	t.de_madrugada()
+	verificar(t.cuantas()==6 and igual(completo,t.estado()) and t._huellas.get_child_count()==huellas and t._espejo.visible,"restaurar todo hecho y de madrugada\n"+str(completo)+"\n"+str(t.estado()))
 
 	# A las 03:12 aparecen las pistas. Reiniciar vuelve todo atrás.
 	t.de_madrugada()

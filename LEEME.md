@@ -1,5 +1,9 @@
 # Turno noche · Despertame a las tres y media
 
+## Versión 0.5
+
+- **Tareas sin contradicciones.** Con la historia en curso, la caja, el ticket, el surtidor 2, el Renault y el café dicen lo que corresponde a esa hora: a las 00:48 la caja está en cero y el vale no existe hasta que se imprime (sale a las 01:21 y la hora de Mariana aparece recién cuando la pide). La radio dice AM 740 en el dial y en el aviso. Las tareas se guardan con el punto de reanudación y se rearman al retomar sin sustos ni minutos de más. Con una herramienta en la mano la ayuda da una sola instrucción («Mantené clic para trapear · quedan 4 manchas», «Seco: mojalo en el balde», «Balde vacío: llenalo en la pileta de atrás del mostrador») y el mango va corrido a la derecha, lejos de la mira. Para reponer, el primer producto sale con **E** y manteniéndola siguen de a uno. La lista avisa dónde están el contenedor y la pileta. Arreglos: la varilla ya no se agarra mientras mide, los papeles del playón no se hunden en el piso, las bolsas no se pierden adentro de los tachos ni de la tapa cerrada, lo que cae del mapa vuelve y lo que estaba apoyado encima de algo que se agarra no queda flotando.
+
 ## Versión 0.4 — La lista de Sergio
 
 ### Novedades
