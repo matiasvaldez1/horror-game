@@ -1302,19 +1302,19 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## personas
 
-- `personas.nombre.mariana` — juego/copy/textos.md:2093 — juego/personas.gd:154  
+- `personas.nombre.mariana` — juego/copy/textos.md:2093 — juego/personas.gd:179  
   Mariana
-- `personas.nombre.hombre` — juego/copy/textos.md:2096 — juego/personas.gd:156  
+- `personas.nombre.hombre` — juego/copy/textos.md:2096 — juego/personas.gd:181  
   el hombre
-- `personas.nombre.ruben` — juego/copy/textos.md:2099 — juego/personas.gd:165  
+- `personas.nombre.ruben` — juego/copy/textos.md:2099 — juego/personas.gd:190  
   Rubén
-- `personas.nombre.sergio` — juego/copy/textos.md:2102 — juego/personas.gd:174  
+- `personas.nombre.sergio` — juego/copy/textos.md:2102 — juego/personas.gd:199  
   Sergio
-- `personas.nombre.camionero` — juego/copy/textos.md:2105 — juego/personas.gd:185  
+- `personas.nombre.camionero` — juego/copy/textos.md:2105 — juego/personas.gd:210  
   el camionero
-- `personas.nombre.nico` — juego/copy/textos.md:2108 — juego/personas.gd:195  
+- `personas.nombre.nico` — juego/copy/textos.md:2108 — juego/personas.gd:220  
   Nico
-- `personas.prompt.hablar` — juego/copy/textos.md:2111 — juego/personas.gd:229  
+- `personas.prompt.hablar` — juego/copy/textos.md:2111 — juego/personas.gd:254  
   Hablar con {nombre}
 
 ## cartel
