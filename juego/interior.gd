@@ -392,7 +392,8 @@ func _gondolas() -> void:
 		_b(-3.045,0.677,z,3.38,1.354,0.754,"#473d31",true)
 		for j in 4:
 			var y := 0.154+j*0.342
-			_b(-3.045,y,z,3.45,0.064,0.823,"#af9666")
+			# Los estantes terminan adentro del lateral, no en su misma cara.
+			_b(-3.045,y,z,3.43,0.064,0.823,"#af9666")
 			for face in [-1,1]:
 				var pz: float = z+0.408*face
 				var fila: Array = GONDOLAS["%s/%d" % [str(z),face]][j]

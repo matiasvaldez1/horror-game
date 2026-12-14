@@ -41,6 +41,9 @@ func _ready():
 	vista.size = Vector2i(576,324)
 	vista.own_world_3d = true
 	vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	# La vista es chica y se agranda sin filtrar: sin multimuestreo, los cantos finos (zócalos, marcos,
+	# filetes) saltan de un píxel a otro con el balanceo de la cámara. A 576x324 el 4x casi no cuesta.
+	vista.msaa_3d = Viewport.MSAA_4X
 	add_child(vista)
 	vista.add_child(mundo)
 	ambiente()

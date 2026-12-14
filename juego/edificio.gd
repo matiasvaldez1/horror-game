@@ -93,7 +93,8 @@ func build(helper):
 
 func sala(pos:Vector3, ancho:float, fondo:float):
 	var losa = g.box(self,pos+Vector3.DOWN*.065,Vector3(ancho,.13,fondo),HUESO,true)
-	losa.material_override = piso
+	# Cada local tiene su propia máscara de suciedad sobre las mismas baldosas.
+	g.piso(losa,piso,Rect2(pos.x-ancho*.5,pos.z-fondo*.5,ancho,fondo),pos.y)
 	var cubierta = g.box(self,pos+Vector3.UP*3.39,Vector3(ancho+.15,.18,fondo+.15),HUESO,true)
 	cubierta.material_override = techo
 
@@ -101,9 +102,11 @@ func muro(x:float,z:float,largo:float,lateral:bool):
 	var ang := PI/2 if lateral else 0.0
 	var base = g.box(self,Vector3(x,1.65,z),Vector3(largo,3.3,.14),REVOQUE,true,0.0,ang)
 	base.material_override = pared
-	g.box(self,Vector3(x,.46,z),Vector3(largo,.92,.153),AZUL,false,0.0,ang)
-	g.box(self,Vector3(x,.994,z),Vector3(largo,.055,.155),NARANJA,false,0.0,ang)
-	g.box(self,Vector3(x,.07,z),Vector3(largo,.14,.169),MARCO,false,0.0,ang)
+	# Zócalo, filete y guardapolvo sobresalen de la pared también en las puntas: si terminaran en el
+	# mismo plano que el revoque, el canto del vano titilaría entre los dos colores.
+	g.box(self,Vector3(x,.46,z),Vector3(largo+.013,.92,.153),AZUL,false,0.0,ang)
+	g.box(self,Vector3(x,.994,z),Vector3(largo+.015,.055,.155),NARANJA,false,0.0,ang)
+	g.box(self,Vector3(x,.07,z),Vector3(largo+.029,.14,.169),MARCO,false,0.0,ang)
 
 ## Frente de la tienda LLENO: cenefa blanca retroiluminada con filete amarillo y banda azul,
 ## el isologo YPN a un lado y el nombre de la tienda en azul. Mismo volumen que la cenefa vieja.
@@ -124,18 +127,23 @@ func marquesina_shop():
 	g.box(self,Vector3(-3.62,1.07,-4.083),Vector3(2.83,.06,.022),AMARILLO_YPN)
 
 func frente():
+	var bordes := {}
 	for tramo in [[-2.24,-.73],[.73,2.94],[2.94,5.06]]:
 		var ancho:float = tramo[1]-tramo[0]
 		var x:float = (tramo[0]+tramo[1])*.5
-		g.box(self,Vector3(x,.22,-4),Vector3(ancho,.44,.14),AZUL_YPN,true)
-		g.box(self,Vector3(x,2.88,-4),Vector3(ancho,.84,.14),BLANCO_YPN,true)
+		# Medio centímetro más gruesos que la pared de al lado y que los travesaños: sin caras en el mismo plano.
+		g.box(self,Vector3(x,.22,-4),Vector3(ancho,.44,.15),AZUL_YPN,true)
+		g.box(self,Vector3(x,2.88,-4),Vector3(ancho,.84,.15),BLANCO_YPN,true)
 		var paño = g.box(self,Vector3(x,1.44,-4),Vector3(ancho,2.04,.035),AZUL,true)
 		paño.material_override = vidrio
 		paño.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		g.box(self,Vector3(x,1.13,-4),Vector3(ancho,.066,.046),AMARILLO_YPN)
 		for y in [.44,2.42]:
-			g.box(self,Vector3(x,y,-4),Vector3(ancho,.086,.139),MARCO)
+			g.box(self,Vector3(x,y,-4),Vector3(ancho-.01,.086,.162),MARCO)
+		# Dos tramos comparten el parante del medio: va una sola vez.
 		for borde in tramo:
+			if bordes.has(borde): continue
+			bordes[borde] = true
 			g.box(self,Vector3(borde,1.44,-4),Vector3(.065,2.14,.13),MARCO)
 	g.label(self,"VENTANILLA",Vector3(-1.48,1.03,-3.945),.84,"#f2d4af")
 	g.box(self,Vector3(-1.48,.92,-4),Vector3(1.34,.06,.45),MARCO)
@@ -153,7 +161,7 @@ func puerta(id:String, pivote:Vector3, ancho:float, ang:float, tipo:String, titu
 	base.add_child(hoja)
 	hoja.position.z = -.142 if id == "frente" else .15
 	if tipo == "vidrio":
-		var v = g.box(hoja,Vector3(centro,1.17,0),Vector3(ancho,2.31,.036),AZUL,true)
+		var v = g.box(hoja,Vector3(centro,1.17,0),Vector3(ancho-.02,2.31,.036),AZUL,true)
 		v.material_override = vidrio
 		v.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for x in [.045,ancho-.045]:

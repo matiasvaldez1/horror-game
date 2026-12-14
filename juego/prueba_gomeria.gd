@@ -118,12 +118,12 @@ func ejecutar():
 	gm.madrugada()
 	gm.madrugada()
 	await physics_frame
-	verificar(gm._rastros.visible,"faltan las huellas mojadas")
+	verificar(gm._rastros[0].fuerza==1.0,"faltan las huellas mojadas")
 	verificar(gm.encendida,"el tubo no quedó prendido")
 	verificar(is_equal_approx(gm._altura,gm.MEDIA),"la persiana no quedó a media altura")
 	verificar(gm.pista,"madrugada borró la pista")
 	gm.reiniciar()
-	verificar(not gm.pista and not gm._rastros.visible and not gm.encendida and gm._altura==0.0,"reiniciar")
+	verificar(not gm.pista and gm._rastros[0].fuerza==0.0 and not gm.encendida and gm._altura==0.0,"reiniciar")
 	print("GOMERIA | fallos ",fallos)
 	j.sonido.apagar()
 	await create_timer(.2).timeout

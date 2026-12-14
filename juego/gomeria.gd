@@ -33,7 +33,8 @@ var _luz:OmniLight3D
 var _tubo:MeshInstance3D
 var _zumbido:AudioStreamPlayer3D
 var _velador:OmniLight3D
-var _rastros := Node3D.new()
+## Botas mojadas pintadas en el piso del galpón: aparecen (fuerza 1) recién a las 03:12.
+var _rastros:Array = []
 var _usos := {}
 
 func build(juego):
@@ -50,9 +51,7 @@ func build(juego):
 	_piso()
 	_luces()
 	_lluvia()
-	add_child(_rastros)
 	_huellas()
-	_rastros.hide()
 	g.fundir(self)
 
 func interior(p:Vector3) -> bool:
@@ -66,7 +65,11 @@ func _uso(id:String,txt:String,pos:Vector3,tam:Vector3) -> Area3D:
 
 func _galpon():
 	# El piso pintado queda cuatro milímetros arriba del playón. No se nota el escalón.
-	g.box(self,Vector3(0,-.014,0),Vector3(6.6,.036,5),"#6e675a")
+	var piso:MeshInstance3D = g.box(self,Vector3(0,-.014,0),Vector3(6.6,.036,5),"#6e675a")
+	var liso := StandardMaterial3D.new()
+	liso.albedo_color = Color("#6e675a")
+	liso.roughness = .92
+	g.piso(piso,liso,Rect2(CENTRO.x-3.3,CENTRO.z-2.5,6.6,5),CENTRO.y+.004)
 	g.box(self,Vector3(0,3.21,0),Vector3(7,.18,5.45),HIERRO,true)
 	g.box(self,Vector3(0,3.105,0),Vector3(6.46,.03,4.86),"#5b5f5c")
 	g.box(self,Vector3(0,1.56,2.5),Vector3(6.68,3.12,.14),HUESO,true).material_override = j.edificio.pared
@@ -369,7 +372,7 @@ func _cubiertas():
 func _piso():
 	# Manchas de aceite donde paran los autos y el surco de las cubiertas.
 	for datos in [[Vector3(-1.6,0,-1.0),.4,.55],[Vector3(-2.1,0,-.1),.22,.5],[Vector3(-.8,0,.2),.3,.7],[Vector3(1.2,0,-.9),.18,.6]]:
-		g.mancha(self,datos[0]+Vector3.UP*.0055,Vector2(datos[1]*2.4*datos[2],datos[1]*2.4),"#302e29","barro",int(datos[1]*10),datos[1]*5.0)
+		g.ensuciar(to_global(datos[0]+Vector3.UP*.004),Vector2(datos[1]*2.4*datos[2],datos[1]*2.4),"#302e29","barro",int(datos[1]*10),datos[1]*5.0)
 	for x in [-.9,-2.78]:
 		g.box(self,Vector3(x,.006,-.9),Vector3(.05,.002,3.0),"#bb9541")
 
@@ -418,10 +421,10 @@ func _huellas():
 		var normal := Vector3(-dir.z,0,dir.x)
 		var pasos := int(a.distance_to(b)/.38)
 		for k in pasos:
-			var p := a+dir*(k*.38)+normal*.08*lado+Vector3.UP*.0055
-			g.mancha(_rastros,p,Vector2(.13,.3),"#2b3134","pisada",k,atan2(dir.x,dir.z))
+			var p := a+dir*(k*.38)+normal*.08*lado+Vector3.UP*.004
+			_rastros.append(g.ensuciar(to_global(p),Vector2(.13,.3),"#2b3134","pisada",k,atan2(dir.x,dir.z),self,0.0))
 			lado = -lado
-	g.mancha(_rastros,Vector3(1.85,.0055,-.1),Vector2(.26,.44),"#2b3134","barro",2)
+	_rastros.append(g.ensuciar(to_global(Vector3(1.85,.004,-.1)),Vector2(.26,.44),"#2b3134","barro",2,0.0,self,0.0))
 
 func _lluvia():
 	# La lluvia del playón no debe caer adentro del galpón: se recorta la zona del descanso.
@@ -437,7 +440,7 @@ func _lluvia():
 func madrugada():
 	if _tarde: return
 	_tarde = true
-	_rastros.show()
+	for m in _rastros: m.fuerza = 1.0
 	_velador.light_color = Color("#fbc085")
 	_interruptor(true,false)
 	if _en_paso(): _correr(true)
@@ -451,7 +454,7 @@ func madrugada():
 func reiniciar():
 	_tarde = false
 	pista = false
-	_rastros.hide()
+	for m in _rastros: m.fuerza = 0.0
 	_velador.light_color = Color("#ffcf8e")
 	if _motor and _motor.is_valid(): _motor.kill()
 	abierta = false

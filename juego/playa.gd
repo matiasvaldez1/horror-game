@@ -39,6 +39,8 @@ var _litros: Label3D
 var _en_soporte := Node3D.new()
 var _en_uso := Node3D.new()
 var g
+## Pavimento que se ensucia (taller.gd Piso): también lleva los reflejos horneados.
+var _pavimento
 var azar := RandomNumberGenerator.new()
 # Agrupar las piezas decorativas por nodo para no enviar una llamada por poste o cable.
 var lotes := {}
@@ -124,7 +126,10 @@ func _suelo() -> void:
 	pav.uv1_scale = Vector3(6,5,1)
 	pav.roughness = 0.39
 	var piso: MeshInstance3D = g.box(self, Vector3(0,PISO-0.12,-4),Vector3(36,0.24,30),"#656868",true)
-	piso.material_override = pav
+	# El barro se pinta en el mismo pavimento, en la franja que va de la marquesina al frente y al baño.
+	_pavimento = g.piso(piso,pav,Rect2(-4,-13,16,13),PISO,56.0)
+	# clima.gd sube y baja el brillo de los reflejos con la lluvia.
+	piso.add_to_group("charcos")
 	_pieza(self,Vector3(0,-0.23,0),Vector3(240,0.28,175),"#353e2a")
 	for lado in [-1,1]:
 		_tope(Vector3(lado*18.1,1.5,-4),Vector3(0.2,4,29))
@@ -132,7 +137,7 @@ func _suelo() -> void:
 	_tope(Vector3(0,1.5,-18.1),Vector3(36,4,0.2))
 
 # Manchas de luz de baja resolución sobre el piso, como en una textura horneada.
-# Se dibujan en un plano propio y no modifican las colisiones.
+# Se pintan en el mismo material del pavimento: un plano encima titilaba con lo que estaba tirado en el piso.
 func _reflejos() -> void:
 	var img := Image.create(192, 112, false, Image.FORMAT_RGBA8)
 	var luces := [
@@ -161,19 +166,7 @@ func _reflejos() -> void:
 					pixel = pixel.blend(Color(item[2],alpha))
 			img.set_pixel(x,y,pixel)
 	img.generate_mipmaps()
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_texture = ImageTexture.create_from_image(img)
-	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(16,10)
-	var manchas := MeshInstance3D.new()
-	manchas.material_override = mat
-	manchas.mesh = mesh
-	manchas.position = Vector3(0,PISO+0.005,-9)
-	manchas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	manchas.add_to_group("charcos")
-	add_child(manchas)
+	_pavimento.reflejos(ImageTexture.create_from_image(img),Rect2(-8,-14,16,10))
 
 func _marquesina() -> void:
 	# Losa de la marquesina con el cielorraso de chapa blanca. La colisión sigue en la misma altura.
@@ -190,7 +183,7 @@ func _marquesina() -> void:
 		var normal := Vector3(sin(yaw),0,cos(yaw))
 		var giro := Basis(Vector3.UP,yaw)
 		g.box(self,c+Vector3(0,4.26,0),Vector3(ancho,0.52,0.08),BLANCO,false,0.42,yaw)
-		g.box(self,c+Vector3(0,3.98,0)+normal*0.004,Vector3(ancho,0.07,0.08),AMARILLO,false,0.55,yaw)
+		g.box(self,c+Vector3(0,3.98,0)+normal*0.007,Vector3(ancho+0.006,0.07,0.08),AMARILLO,false,0.55,yaw)
 		g.box(self,c+Vector3(0,3.78,0)+normal*0.004,Vector3(ancho,0.34,0.08),AZUL,false,0.32,yaw)
 		_pieza(self,c+Vector3(0,4.54,0),Vector3(ancho+0.04,0.05,0.1),"#b9bdbb",giro)
 		_pieza(self,c+Vector3(0,3.6,0),Vector3(ancho+0.04,0.04,0.1),"#b9bdbb",giro)
@@ -215,7 +208,7 @@ func _logo(n:Node3D, pos:Vector3, escala:float, yaw:float) -> void:
 	var caja: MeshInstance3D = g.box(n,pos,Vector3(tam.x+0.08*escala,tam.y+0.08*escala,tam.z),BLANCO,false,0.6,yaw)
 	caja.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	g.box(n,pos+normal*0.006,Vector3(tam.x,tam.y,tam.z),AZUL,false,0.45,yaw)
-	g.box(n,pos+normal*0.006-Vector3.UP*0.33*escala,Vector3(tam.x,0.05*escala,tam.z+0.004),AMARILLO,false,0.7,yaw)
+	g.box(n,pos+normal*0.006-Vector3.UP*0.33*escala,Vector3(tam.x+0.006,0.05*escala,tam.z+0.006),AMARILLO,false,0.7,yaw)
 	var sigla: Label3D = g.label(n,"YPN",pos+normal*(tam.z*0.5+0.012)+Vector3.UP*0.03*escala,1.5*escala,"#ffffff",yaw)
 	sigla.modulate = Color(1.3,1.3,1.35)
 
@@ -342,7 +335,7 @@ func _auto() -> void:
 		haz.light_energy = 4.3
 		haz.light_color = Color("#fff2c6")
 		_pieza(n,Vector3(.57*lado,.74,2.015),Vector3(.404,.162,.033),"#711e15")
-		g.box(_pilotos,Vector3(0.57*lado,0.74,2.019),Vector3(0.402,0.16,0.04),"#ff2619",false,1.55 if lado<0 else 0.53)
+		g.box(_pilotos,Vector3(0.57*lado,0.74,2.021),Vector3(0.402,0.16,0.04),"#ff2619",false,1.55 if lado<0 else 0.53)
 		_pieza(n,Vector3(0.594*lado,0.748,2.039),Vector3(0.418,0.018,0.015),"#671916")
 		_pieza(n,Vector3(0.76*lado,0.741,2.042),Vector3(0.072,0.161,0.011),"#be691c")
 	_pieza(n,Vector3(0,0.727,-1.99),Vector3(0.773,0.195,0.04),GOMA)
@@ -354,7 +347,8 @@ func _auto() -> void:
 	g.label(n,"BXR 406",Vector3(0,0.45,-2.07),0.448,"#e4e6d8",PI)
 	g.label(n,"R 9",Vector3(0.56,0.885,1.986),0.131,"#454549")
 	g.light(_pilotos,Vector3(-0.46,0.49,2.46),"#ff3321",0.72,2.34)
-	_huella(n,Vector3(0,PISO+.009,0),Vector2(2.8,5.0),Color("#070809"),.93)
+	# La sombra del auto pasa por encima de las tapas de los tanques: va más alta que ellas.
+	_huella(n,Vector3(0,PISO+.015,0),Vector2(2.8,5.0),Color("#070809"),.93)
 	for lado in [-1,1]:
 		_huella(_pilotos,Vector3(lado*.57,PISO+.012,2.35),Vector2(.59,1.98),Color("#f32a13"),.54 if lado<0 else .32)
 	_accion_auto = g.action(n,Vector3(0,0.755,0),Vector3(1.805,1.385,4.25),"auto","Mirar el Renault")
@@ -385,7 +379,7 @@ func _playon() -> void:
 	g.box(p,Vector3(0,3.46,0),Vector3(2.62,2.99,0.27),AZUL,true)
 	_pieza(p,Vector3(0,0.3,0),Vector3(1.1,0.6,0.5),"#5b5e5c")
 	_pieza(p,Vector3(0,1.27,0),Vector3(0.9,1.34,0.3),AZUL)
-	g.box(p,Vector3(0,5.38,0),Vector3(2.62,1.46,0.29),BLANCO,false,0.42)
+	g.box(p,Vector3(0,5.38,0),Vector3(2.626,1.46,0.29),BLANCO,false,0.42)
 	g.box(p,Vector3(0,4.62,0),Vector3(2.64,0.06,0.3),AMARILLO,false,0.6)
 	_pieza(p,Vector3(0,6.13,0),Vector3(2.68,0.05,0.33),"#b9bdbb")
 	_pieza(p,Vector3(0,1.95,0),Vector3(2.68,0.05,0.33),"#b9bdbb")

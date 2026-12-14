@@ -47,7 +47,7 @@ var _base := {}
 var _rayo:DirectionalLight3D
 var _capas := []
 var _copas := []
-var _charcos:StandardMaterial3D
+var _charcos:ShaderMaterial
 ## Cuadros con el rayo prendido a cero al arrancar: compila sus sombreadores antes del primer fogonazo.
 var _calentar := 4
 
@@ -213,7 +213,7 @@ func _pintar():
 		_calentar -= 1
 	if _charcos:
 		var brillo := lerpf(.7,1.2,intensidad)+f*1.4
-		_charcos.albedo_color = Color(brillo,brillo,brillo,1)
+		_charcos.set_shader_parameter("brillo_reflejos",brillo)
 	# Las gotas se inclinan con el viento. El emisor se corre contra el viento para que caigan en su zona.
 	var tumbe := Vector3(viento.x,0,viento.z)/11.0
 	tumbe = tumbe.limit_length(.24)

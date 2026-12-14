@@ -70,6 +70,11 @@ func frente_hueco(h:String,lugares:Dictionary) -> Vector3:
 	if t.HUECOS[h].get("estante",false): p.x = lugares[h][0].x
 	return p
 
+## Cuánta tierra tiene pintada el piso en el centro de una mancha (alfa de la máscara).
+func suciedad(m) -> float:
+	var px:Vector2 = (Vector2(m.pos.x,m.pos.z)-m.piso.zona.position)*m.piso.px
+	return m.piso.color.get_pixel(int(px.x),int(px.y)).a
+
 func frotar_hasta(a:Area3D, segundos_de_uso:float):
 	for i in int(segundos_de_uso/.1)+1: t.frotar(a,.1)
 
@@ -249,6 +254,8 @@ func ejecutar():
 	verificar(t.clic(o.mano).begins_with("Trapear"),"el trapeador se usa con clic")
 	verificar(trapeador.collision_mask==0,"el trapeador no choca en la mano")
 	var mancha:Area3D = t.manchas[0]
+	var barro = mancha.get_meta("vis")
+	verificar(barro.piso!=null and barro.nodo==null and suciedad(barro)>.4,"el barro está pintado en el piso del shop, no es un plano encima")
 	await mirar(mancha.global_position+Vector3(0,0,1.3),mancha.global_position)
 	verificar(not t.frotar(j.blanco,.1),"seco no limpia")
 	verificar(ayuda()=="Seco: mojalo en el balde","seco con agua en el balde: "+ayuda())
@@ -264,6 +271,7 @@ func ejecutar():
 	await cuadros(14)
 	var avance:float = mancha.get_meta("p")
 	verificar(avance>0 and avance<1,"avance parcial al mantener clic")
+	verificar(absf(barro.fuerza-(1.0-avance))<.01 and suciedad(barro)<1.0-avance+.05,"el trapeador borra la tierra del piso de a poco (%.2f)" % suciedad(barro))
 	tecla(KEY_TAB)
 	boton(MOUSE_BUTTON_LEFT,false)
 	await cuadros(5)
@@ -282,6 +290,7 @@ func ejecutar():
 	await segundos(2.2)
 	boton(MOUSE_BUTTON_LEFT,false)
 	verificar(not mancha.visible,"mancha limpia con el clic (%.2f)" % float(mancha.get_meta("p")))
+	verificar(suciedad(barro)<.01,"el piso quedó limpio donde estaba el barro (%.2f)" % suciedad(barro))
 	verificar(o.mano==trapeador,"el clic no revolea la herramienta")
 	for m in t.manchas:
 		if m.visible:
@@ -468,7 +477,7 @@ func ejecutar():
 	verificar(t._asustado.is_empty() and hechas==0 and aviso()==aviso_antes and j.hud.reloj.text==reloj_antes and j.historia.reloj==minutos_antes,"restaurar no dispara sustos, avisos, tildes ni reloj")
 	verificar(t.hecho.reponer and not t.hecho.basura and t.huecos.hueco_gaseosas.filas==3 and t.cajas.caja_gaseosas.get_meta("nombre")=="caja vacía","góndolas y caja vacía restauradas")
 	verificar(not t.tachos.tacho_bano.bolsa.visible and t.tachos.tacho_playon.bolsa.visible and t.tachos.tacho.estado=="lleno" and t.en_contenedor==1,"bolsas restauradas")
-	verificar(not t.manchas[2].visible and absf(t.manchas[1].get_meta("vis").material_override.albedo_color.a-.6)<.01 and t.humedo==1 and t._agua_balde.visible,"piso y balde restaurados")
+	verificar(not t.manchas[2].visible and absf(t.manchas[1].get_meta("vis").fuerza-.6)<.01 and t.humedo==1 and t._agua_balde.visible,"piso y balde restaurados")
 	verificar(not t.papeles[3].visible and t.toalleros.toallero1.puesto and not objeto("toallas0").visible and t.medidas.has("boca_super"),"playón, toallas y varilla restaurados")
 	await cuadros(30)
 	verificar(t._asustado.is_empty() and t.en_contenedor==1,"después de restaurar no pasa nada solo")
@@ -479,21 +488,23 @@ func ejecutar():
 	for id in t.hecho: t.resolver(id)
 	t.de_madrugada()
 	var completo:Dictionary = t.estado()
-	var huellas:int = t._huellas.get_child_count()
+	var huellas:int = t._rastro.size()
 	t.reiniciar()
 	t.restaurar(completo)
 	t.de_madrugada()
-	verificar(t.cuantas()==6 and igual(completo,t.estado()) and t._huellas.get_child_count()==huellas and t._espejo.visible,"restaurar todo hecho y de madrugada\n"+str(completo)+"\n"+str(t.estado()))
+	verificar(t.cuantas()==6 and igual(completo,t.estado()) and t._rastro.size()==huellas and t._espejo.visible,"restaurar todo hecho y de madrugada\n"+str(completo)+"\n"+str(t.estado()))
 
 	# A las 03:12 aparecen las pistas. Reiniciar vuelve todo atrás.
 	t.de_madrugada()
-	verificar(t.camioneta.visible and t._huellas.get_child_count()>20 and t._espejo.visible,"pistas de madrugada")
+	verificar(t.camioneta.visible and t._rastro.size()>20 and t._espejo.visible,"pistas de madrugada")
+	verificar(t._rastro.all(func(m): return m.piso!=null and m.nodo==null),"las pisadas de las 03:12 quedan pintadas en el piso")
+	verificar(suciedad(t._rastro[t._rastro.size()-1])>.2,"se ven las pisadas en el piso del playón")
 	await mirar(Vector3(7.6,.02,-5.2),Vector3(9.4,0,-.8))
 	await foto("huellas")
 	t.reiniciar()
 	await cuadros(2)
 	verificar(not t.hecho.basura and t.manchas[0].visible and t.en_contenedor==0 and not t.camioneta.visible or t.camioneta.visible,"reiniciar tareas")
-	verificar(t.huecos.hueco_gaseosas.filas==0 and t._huellas==null,"reiniciar huecos y huellas")
+	verificar(t.huecos.hueco_gaseosas.filas==0 and t._huellas==null and t._rastro.is_empty(),"reiniciar huecos y huellas")
 
 	print("TAREAS | fallos ",fallos)
 	j.sonido.apagar()
