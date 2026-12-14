@@ -5,6 +5,12 @@ signal tecla_celular(tecla:String)
 signal atras
 signal pip(voz:String)
 signal saltar_corte
+signal relato_fin
+## Relato de entrada: un texto largo que se escribe a máquina, letra por letra.
+var relato_listo := false
+var _relato:Label
+var _relato_aviso:Label
+var _relato_letras := 0.0
 var hud
 var modo := ""
 var opciones:Array = []
@@ -154,14 +160,16 @@ func completar():
 	apuntar(seleccion)
 
 func _process(dt:float):
+	if modo=="corte" and is_instance_valid(_relato) and not relato_listo:
+		_escribir_relato(dt)
 	if not escribiendo: return
 	if modo!="dialogo" or not is_instance_valid(texto):
 		escribiendo = false
 		return
 	var antes := texto.visible_characters
 	_letras += dt*48.0
-	var ahora := clampi(floori(_letras),0,texto.text.length())
-	if ahora==antes: return
+	var ahora := clampi(floori(_letras),antes,texto.text.length())
+	if ahora<=antes: return
 	texto.visible_characters = ahora
 	for i in range(antes,ahora):
 		var c := texto.text[i]
@@ -193,6 +201,45 @@ func celular(hora:String,estado:String,ayuda:String):
 		var t:String = ["1","2","3","4","5","6","7","8","9","Borrar","0","OK"][i]
 		boton(t,444+90*(i%3),379+50*floori(i/3.0),84,42,func(): tecla_celular.emit(t),true)
 	rotulo("C   /   Guardar el celular",320,612,512,31,12,MARFIL,true)
+
+func relato(cabeza:String,cuerpo:String):
+	iniciar("corte")
+	fondo(0,0,1152,648,Color("#050708"))
+	hud.a_maquina(rotulo(cabeza,236,58,680,28,13,COBRE))
+	_relato = hud.a_maquina(rotulo(cuerpo,236,104,680,460,16,MARFIL))
+	_relato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_relato.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_relato.add_theme_constant_override("line_spacing",5)
+	_relato_aviso = rotulo("E   Continuar",236,588,680,22,12,Color("#8f8778"))
+	_relato_aviso.hide()
+	relato_listo = false
+	_relato_letras = -12.0
+	_relato.visible_characters = 0
+	if instantaneo: _cerrar_relato()
+
+func _escribir_relato(dt:float):
+	var antes := _relato.visible_characters
+	_relato_letras += dt*34.0
+	# Nunca retrocede: la pausa de un punto se cobra una sola vez.
+	var ahora := clampi(floori(_relato_letras),antes,_relato.text.length())
+	if ahora<=antes: return
+	_relato.visible_characters = ahora
+	# La máquina se detiene en los puntos y más todavía entre párrafos.
+	for i in range(antes,ahora):
+		var c := _relato.text[i]
+		if c=="\n": _relato_letras -= 9.0
+		elif c in ".?!…": _relato_letras -= 7.0
+		elif c in ",;:—": _relato_letras -= 3.0
+	if ahora>=_relato.text.length(): _cerrar_relato()
+
+func _cerrar_relato():
+	relato_listo = true
+	_relato.visible_characters = -1
+	_relato_aviso.show()
+	# El parpadeo vive en el rótulo: muere con él cuando cambia la pantalla.
+	var t := _relato_aviso.create_tween().set_loops()
+	t.tween_property(_relato_aviso,"modulate:a",.35,.8)
+	t.tween_property(_relato_aviso,"modulate:a",1.0,.8)
 
 func corte(hora:String,frase:String):
 	iniciar("corte")
@@ -234,6 +281,12 @@ func final(nombre:String,frase:String,lista:Array):
 	rotulo("Prueba 0.5   ·   Ruta 3, km 412   ·   14 NOV 2006",0,596,1152,24,12,Color("#cebda6"),true)
 
 func entrada(e:InputEvent):
+	if modo=="corte" and is_instance_valid(_relato) and e.is_pressed() and not e.is_echo():
+		var seguir:bool = (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT) or (e is InputEventKey and e.keycode in [KEY_E,KEY_ENTER,KEY_SPACE,KEY_KP_ENTER])
+		if seguir:
+			if relato_listo: relato_fin.emit()
+			else: _cerrar_relato()
+			return
 	if escribiendo and e.is_pressed() and not e.is_echo():
 		if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
 			completar()

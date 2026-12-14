@@ -99,12 +99,19 @@ var final_frase := ""
 var planilla:Area3D
 var tareas_ensayo := {}
 var pista_ensayo := false
-## Cinemática de entrada: hora y frase de cada cartel.
-const INTRO := [
-	["14 NOV 2006","Ruta 3, kilómetro 412. Llovía desde la tarde y no paraba de pasar camiones."],
-	["00:31","Sergio ya me había mostrado la caja dos veces. Antes de irse a dormir a la casa de atrás quería repasar todo una vez más."],
-	["00:48","Mi primera noche solo. A esa hora ya sabía cobrar. Eso creía."],
-]
+## Relato de entrada, a máquina. Nico cuenta desde después: por eso el pasado.
+const INTRO_CABEZA := "MARTES 14 DE NOVIEMBRE DE 2006   ·   RUTA 3, KM 412"
+const INTRO := """Llovía desde la tarde. Esa lluvia finita del sur de la provincia, que nunca termina de caer y que el viento te mete adentro de la campera.
+
+Yo tenía diecinueve años y hacía tres semanas que trabajaba en la YPN del kilómetro 412. Siempre de día, siempre con Sergio al lado, que me miraba cobrar como si le fuera a romper la caja.
+
+Esa noche era distinta. Sergio se iba a dormir a la casa de atrás y la estación quedaba para mí. Me había dicho que a la madrugada no pasa nada: algún camión, un micro que para a mear, alguno que se perdió buscando Tres Arroyos. Que con la lista y el mate la noche se iba sola.
+
+Le creí. A esa hora ya sabía cobrar.
+
+Eso creía."""
+var intro_listo := -1.0
+var intro_seguir := false
 const CARTEL := 6.0
 
 func preparar(juego,actores,pantallas):
@@ -116,6 +123,7 @@ func preparar(juego,actores,pantallas):
 	hud = j.hud
 	ui.aceptada.connect(responder)
 	ui.saltar_corte.connect(saltar_cartel)
+	ui.relato_fin.connect(func(): if etapa=="intro": intro_seguir = true)
 	j.tareas.hecha.connect(func(_id): calma = 40.0)
 	ui.pip.connect(audio.voz)
 	ui.tecla_celular.connect(teclear)
@@ -143,8 +151,7 @@ func preparar(juego,actores,pantallas):
 	planilla = j.g.action(j.mundo,Vector3(.86,1.05,2.6),Vector3(.34,.12,.26),"planilla_relevo","Leer la planilla de relevo")
 
 func saltar_cartel():
-	if etapa=="intro": reloj = (floorf(reloj/CARTEL)+1.0)*CARTEL
-	elif etapa=="fin" and ui.modo=="corte": reloj = maxf(reloj,fin_carta)
+	if etapa=="fin" and ui.modo=="corte": reloj = maxf(reloj,fin_carta)
 
 func cursor(visible:bool):
 	if visible: j.tareas.frotando = false
@@ -187,7 +194,9 @@ func elegir_modo(opcion:String):
 		else:
 			fijar_hora("00:48")
 			cambio("intro")
-			ui.corte(INTRO[0][0],INTRO[0][1])
+			intro_listo = -1.0
+			intro_seguir = false
+			ui.relato(INTRO_CABEZA,INTRO)
 
 func cambio(nueva:String,hora:String="",nota:String=""):
 	etapa = nueva
@@ -591,11 +600,9 @@ func avanzar(dt:float):
 		proximo_aviso += 90 if etapa in ["turno","tareas"] else 33
 	match etapa:
 		"intro":
-			var cartel := int(reloj/CARTEL)
-			if cartel<INTRO.size() and cartel!=tramo:
-				tramo = cartel
-				ui.corte(INTRO[cartel][0],INTRO[cartel][1])
-			if cartel>=INTRO.size():
+			# Sigue con E cuando terminó de escribirse, o sola después de un rato de silencio.
+			if ui.relato_listo and intro_listo<0.0: intro_listo = reloj
+			if intro_seguir or (intro_listo>=0.0 and reloj>intro_listo+12.0):
 				jugar()
 				relevo()
 		"relevo":
