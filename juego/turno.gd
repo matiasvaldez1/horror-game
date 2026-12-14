@@ -118,9 +118,10 @@ func ambiente():
 	atmosfera.environment = env
 	mundo.add_child(atmosfera)
 	# Cobertura horizontal continua en los umbrales. Evita el escalón de dos centímetros.
+	# Va a la altura del asfalto (los locales tienen su losa): lo del playón no flota sobre el pavimento.
 	var suelo := StaticBody3D.new()
 	mundo.add_child(suelo)
-	suelo.position = Vector3(0,-.05,-4)
+	suelo.position = Vector3(0,-.053,-4)
 	g.shape(suelo,Vector3(36,.1,28))
 	for zona in [Vector4(0,-15.5,34,4.6),Vector4(-12.1,-1,9.2,22),Vector4(14.8,-2,5.4,23),Vector4(0,-5.75,15.8,2.9),Vector4(6.94,-2,3.55,3.6),Vector4(10.4,2.46,3.34,6.75),Vector4(0,7.9,19,4.5)]:
 		lluvia(zona)

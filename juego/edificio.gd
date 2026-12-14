@@ -138,8 +138,9 @@ func frente():
 		paño.material_override = vidrio
 		paño.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		g.box(self,Vector3(x,1.13,-4),Vector3(ancho,.066,.046),AMARILLO_YPN)
+		# Los travesaños son sólidos: lo que se apoya en el marco no se mete en el aluminio.
 		for y in [.44,2.42]:
-			g.box(self,Vector3(x,y,-4),Vector3(ancho-.01,.086,.162),MARCO)
+			g.box(self,Vector3(x,y,-4),Vector3(ancho-.01,.086,.162),MARCO,true)
 		# Dos tramos comparten el parante del medio: va una sola vez.
 		for borde in tramo:
 			if bordes.has(borde): continue
@@ -226,7 +227,8 @@ func servicio():
 
 func sanitario():
 	g.box(self,Vector3(9.55,.74,-1.7),Vector3(.84,.21,.58),HUESO,true)
-	g.box(self,Vector3(9.54,.843,-1.73),Vector3(.56,.013,.36),"#766e5e")
+	# La loza de arriba también es sólida: el jabón no se hunde en el lavabo.
+	g.box(self,Vector3(9.54,.843,-1.73),Vector3(.56,.013,.36),"#766e5e",true)
 	g.cyl(self,Vector3(9.54,.845,-1.7),.06,.018,MARCO)
 	g.cyl(self,Vector3(9.54,.947,-1.47),.031,.245,MARCO)
 	g.box(self,Vector3(9.54,1.054,-1.55),Vector3(.067,.061,.22),"#a0a299")

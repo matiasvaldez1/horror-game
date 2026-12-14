@@ -385,6 +385,7 @@ func ejecutar():
 	verificar(m._charco==null and not m.secada and m.derramado==0.0,"reiniciar limpia el charco")
 
 	await tomar_y_lavar()
+	await bombilla_nunca_se_pierde()
 
 	print("Mate · fallos ",fallos)
 	j.sonido.apagar()
@@ -503,6 +504,205 @@ func tomar_y_lavar():
 	o.soltar(false)
 	m.reiniciar()
 	await cuadros(3)
+
+## Desde algún lugar donde Nico puede pararse, la mira toma la bombilla con las manos vacías.
+func alcanzable(b:RigidBody3D) -> bool:
+	var mundo:PhysicsDirectSpaceState3D = o.get_world_3d().direct_space_state
+	var n = j.nico
+	var antes:Transform3D = n.global_transform
+	var cabeza:Vector3 = n.cam.rotation
+	var p:Vector3 = b.global_position
+	var visto := false
+	for dx in range(-7,8):
+		for dz in range(-7,8):
+			var pie := Vector3(p.x+dx*.22,0,p.z+dz*.22)
+			var libre := true
+			for h in [.3,.9,1.5]:
+				var q := PhysicsPointQueryParameters3D.new()
+				q.position = pie+Vector3.UP*h
+				q.collision_mask = 1
+				if not mundo.intersect_point(q,1).is_empty(): libre = false
+			var ojo:Vector3 = pie+Vector3.UP*n.altura
+			if not libre or ojo.distance_to(p)>2.4: continue
+			var rumbo:Vector3 = p-ojo
+			n.position = pie
+			n.rotation.y = atan2(-rumbo.x,-rumbo.z)
+			n.cam.rotation = Vector3(atan2(rumbo.y,Vector2(rumbo.x,rumbo.z).length()),0,0)
+			if n.apuntar()==b:
+				visto = true
+				break
+		if visto: break
+	n.global_transform = antes
+	n.cam.rotation = cabeza
+	return visto
+
+## Suelta, la bombilla descansa sobre algo: un poco más gruesa, toca lo que tiene abajo o al lado.
+func apoyada(b:RigidBody3D) -> bool:
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	var forma := BoxShape3D.new()
+	forma.size = Vector3(.012,.012,.2)+Vector3.ONE*.006
+	consulta.shape = forma
+	consulta.transform = b.global_transform
+	consulta.collision_mask = 1|o.CAPA
+	consulta.exclude = [b.get_rid()]
+	return not o.get_world_3d().direct_space_state.intersect_shape(consulta,1).is_empty()
+
+## La bombilla está en un solo lugar: puesta en el mate (oculta y sin física), en la mano, o suelta,
+## a la vista, con colisión y al alcance de la mira desde algún lado.
+func bombilla_bien(detalle:String):
+	var b:RigidBody3D = m.bombilla
+	var ok := false
+	if m.puesta: ok = not b.visible and b.freeze and b.collision_layer==0 and m._bombilla_vis.visible and o.mano!=b
+	elif o.mano==b: ok = b.visible and not m._bombilla_vis.visible
+	else:
+		ok = b.visible and not b.freeze and b.collision_layer==o.CAPA and not m._bombilla_vis.visible and not m._bombilla_pendiente
+		# Lo que cayó lejos tarda un poco más en asentarse o en volver a la mesada.
+		if ok and not (alcanzable(b) and apoyada(b)):
+			await segundos(2.5)
+			ok = b.visible and not b.freeze and b.collision_layer==o.CAPA and alcanzable(b) and apoyada(b)
+	verificar(ok,"la bombilla se pierde: %s · puesta %s, visible %s, capa %d, congelada %s, en la mano %s, pendiente %s, en %s" % [detalle,m.puesta,b.visible,b.collision_layer,b.freeze,o.mano==b,m._bombilla_pendiente,str(b.global_position.snapped(Vector3.ONE*.01))])
+
+## Bug: "se bugueó la bombilla y desapareció". Barrido de todo lo que le puede pasar a la bombilla.
+func bombilla_nunca_se_pierde():
+	await de_nuevo()
+	await bombilla_bien("al empezar")
+	# Vaciar en el tacho, también tapada: queda en la mesada.
+	m.tapada = true
+	o.agarrar(m.mate)
+	m.ejecutar(m.mate,area("tacho"))
+	o.soltar(false)
+	await segundos(1.2)
+	await bombilla_bien("vaciada tapada en el tacho")
+	verificar(not m.tapada,"vaciar destapa")
+	# Rearmar y volcar sobre el mostrador, acostado entre el termo y la yerba.
+	m.sucio = false
+	m.ejecutar(m.mate,m.yerba)
+	m.usar(m.mate)
+	m.ejecutar(m.mate,m.bombilla)
+	await bombilla_bien("puesta de nuevo")
+	o.reponer(m.mate)
+	m.mate.global_transform = Transform3D(Basis(Vector3.RIGHT,PI/2),m.termo.global_position+Vector3(-.09,.05,.12))
+	await segundos(2.0)
+	verificar(not m.cargado,"acostado al lado del termo se vuelca")
+	await bombilla_bien("volcado entre el termo y la yerba")
+	# Revolear el mate armado contra la pared y las heladeras: se vuelca al golpear y la bombilla aparece.
+	for hacia in [Vector3(.37,1.3,1.0),Vector3(3.0,1.0,4.6),Vector3(-1.0,1.6,5.2),Vector3(.37,.2,2.9)]:
+		await de_nuevo()
+		await mirar(Vector3(.37,.02,3.25),hacia)
+		o.agarrar(m.mate)
+		await cuadros(4)
+		o.carga = .9
+		o.tirar()
+		await segundos(3.5)
+		await bombilla_bien("mate revoleado hacia "+str(hacia))
+	# Agarrar el mate en el aire después del golpe: la bombilla no puede quedar esperando.
+	await de_nuevo()
+	await mirar(Vector3(.37,.02,3.25),Vector3(.37,1.3,1.0))
+	o.agarrar(m.mate)
+	await cuadros(4)
+	o.carga = .9
+	o.tirar()
+	for i in 45:
+		await physics_frame
+		if m._bombilla_pendiente: break
+	if not m._bombilla_pendiente: m._vaciar(Vector3.INF)
+	o.agarrar(m.mate)
+	await cuadros(3)
+	verificar(m.bombilla.visible and not m._bombilla_pendiente,"con el mate en la mano, la bombilla pendiente se suelta")
+	o.soltar(false)
+	await segundos(2.0)
+	await bombilla_bien("mate agarrado en el aire")
+	# Revolear la bombilla suelta para todos lados, fuerte y suave.
+	await de_nuevo()
+	m._vaciar(m.BOMBILLA_MESADA)
+	for k in 12:
+		var rumbo := TAU*k/12.0
+		var desde := Vector3(.4+(k%4)*.6,.02,3.4)
+		await mirar(desde,desde+Vector3(sin(rumbo),.35 if k%2 else -.5,cos(rumbo))*2.0+Vector3.UP*1.3)
+		m.bombilla.global_position = j.nico.cam.global_position-j.nico.cam.global_basis.z*.5
+		o.agarrar(m.bombilla)
+		await cuadros(3)
+		o.carga = .9 if k%3 else .2
+		o.tirar()
+		await segundos(4.0)
+		await bombilla_bien("revoleada %d" % k)
+	# Soltarla donde se escondía: la pileta, el anafe con la pava, el tacho lleno y vacío, el teléfono,
+	# la caja, al pie de la radio, contra la pared de la mesada y adentro del paquete de yerba.
+	await de_nuevo()
+	m._vaciar(m.BOMBILLA_MESADA)
+	for lugar in [Vector3(1.95,1.02,4.66),Vector3(1.04,1.08,4.6),Vector3(2.62,.75,4.68),Vector3(1.18,1.25,2.24),Vector3(-.53,1.62,1.98),Vector3(-2.45,1.04,2.3),Vector3(1.3,1.0,4.93),Vector3(.2,1.1,2.5)]:
+		m.bombilla.global_transform = Transform3D(Basis.IDENTITY,lugar)
+		m.bombilla.linear_velocity = Vector3.ZERO
+		m.bombilla.sleeping = false
+		await segundos(1.5)
+		await bombilla_bien("soltada en "+str(lugar))
+	var tacho:Dictionary = j.tareas.tachos.tacho
+	tacho.estado = "vacio"
+	j.tareas._mostrar()
+	m.bombilla.global_transform = Transform3D(Basis.IDENTITY,m.TACHO+Vector3.UP*.7)
+	await segundos(1.5)
+	await bombilla_bien("en el tacho sin bolsa")
+	tacho.estado = "lleno"
+	j.tareas._mostrar()
+	m.bombilla.global_transform = Transform3D(Basis.IDENTITY,m.yerba.global_position)
+	await segundos(2.5)
+	await bombilla_bien("metida en el paquete de yerba")
+	m.bombilla.global_position = Vector3(1.0,-.8,3.2)
+	await segundos(1.0)
+	await bombilla_bien("bajo el piso")
+	verificar(m.bombilla.global_position.distance_to(m.BOMBILLA_MESADA)<.3,"la bombilla perdida vuelve a la mesada")
+	# Estados cruzados: oculta sin estar puesta, puesta con la bombilla en la mano, objetos reiniciados solos.
+	m._guardar_bombilla()
+	await segundos(.8)
+	await bombilla_bien("oculta y sin estar puesta")
+	o.agarrar(m.bombilla)
+	m.puesta = true
+	m._guardar_bombilla()
+	await segundos(.8)
+	await bombilla_bien("puesta desde el panel con la bombilla en la mano")
+	o.reiniciar()
+	await segundos(.8)
+	await bombilla_bien("reiniciar solo los objetos")
+	# El mate prestado con una bombilla pendiente: no queda esperando un mate que no está.
+	await de_nuevo()
+	m._vaciar(Vector3.INF)
+	m.mate.hide()
+	await segundos(.8)
+	await bombilla_bien("pendiente con el mate fuera de la escena")
+	m.mate.show()
+	await de_nuevo()
+	o.agarrar(m.mate)
+	m.cebado = true
+	m._prestar()
+	await segundos(7.4)
+	await bombilla_bien("después del préstamo")
+	o.soltar(false)
+	# Guardado y retomado: puesta guardada con la bombilla en la mano, y suelta guardada con la bombilla puesta.
+	await de_nuevo()
+	var guardado:Dictionary = m.estado()
+	m._vaciar(m.BOMBILLA_MESADA)
+	o.agarrar(m.bombilla)
+	m.restaurar(guardado)
+	await cuadros(2)
+	await bombilla_bien("retomar puesta con la bombilla en la mano")
+	verificar(m.puesta and o.mano==null,"no quedan dos bombillas")
+	m._vaciar(m.BOMBILLA_MESADA)
+	guardado = m.estado()
+	m.sucio = false
+	m.ejecutar(m.mate,m.yerba)
+	m.ejecutar(m.mate,m.bombilla)
+	m.restaurar(guardado)
+	await cuadros(2)
+	await bombilla_bien("retomar suelta con la bombilla puesta")
+	# El salto de hora con la bombilla en la mano: vuelve a la mesada.
+	o.agarrar(m.bombilla)
+	m.restaurar(m.estado())
+	m.envejecer()
+	j.historia.manos_libres()
+	await segundos(1.0)
+	await bombilla_bien("salto de hora con la bombilla en la mano")
+	verificar(m.bombilla.global_position.distance_to(m.BOMBILLA_MESADA)<.3,"después del salto la bombilla está en la mesada")
+	await de_nuevo()
 
 func foto(nombre:String):
 	if DisplayServer.get_name()=="headless": return

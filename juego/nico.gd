@@ -81,4 +81,22 @@ func apuntar(excluir:RigidBody3D=null) -> CollisionObject3D:
 	var otro := mundo.intersect_ray(bloqueo)
 	if not otro.is_empty() and otro.position.distance_to(blanco.position)>.14:
 		return null
+	# Con las manos vacías, lo suelto que quedó adentro de un área (la bombilla en la pileta o
+	# al pie de la radio) se agarra: el área no lo tapa. Lo que se para (la pava sobre el anafe)
+	# tiene que estar adentro del todo, para que el anafe se siga prendiendo.
+	if not excluir and blanco.collider is Area3D:
+		var cosa := mundo.intersect_ray(PhysicsRayQueryParameters3D.create(desde,hasta,4))
+		if not cosa.is_empty() and cosa.collider is RigidBody3D:
+			var tapado := mundo.intersect_ray(PhysicsRayQueryParameters3D.create(desde,cosa.position,1,[get_rid()]))
+			if tapado.is_empty():
+				var bola := SphereShape3D.new()
+				bola.radius = .001 if cosa.collider.has_meta("parado") else .03
+				var cerca := PhysicsShapeQueryParameters3D.new()
+				cerca.shape = bola
+				cerca.transform = Transform3D(Basis.IDENTITY,cosa.collider.global_position)
+				cerca.collision_mask = 2
+				cerca.collide_with_areas = true
+				cerca.collide_with_bodies = false
+				for r in mundo.intersect_shape(cerca,8):
+					if r.collider==blanco.collider: return cosa.collider
 	return blanco.collider

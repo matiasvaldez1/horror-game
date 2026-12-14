@@ -97,15 +97,16 @@ func build(juego, objetos):
 	for x in [.8,1.45,2.1]:
 		g.box(self,Vector3(x,.5,4.425),Vector3(.6,.8,.012),"#5a3d2a")
 		g.box(self,Vector3(x+.22,.75,4.415),Vector3(.02,.1,.02),"#c8c2b0")
-	g.box(self,Vector3(1.95,.947,4.66),Vector3(.5,.012,.38),"#9fa4a6")
-	g.box(self,Vector3(1.95,.952,4.66),Vector3(.42,.012,.3),"#4a4e50")
+	# La pileta y el anafe también son sólidos: lo que cae ahí no se mete adentro de la chapa.
+	g.box(self,Vector3(1.95,.947,4.66),Vector3(.5,.012,.38),"#9fa4a6",true)
+	g.box(self,Vector3(1.95,.952,4.66),Vector3(.42,.012,.3),"#4a4e50",true)
 	g.cyl(self,Vector3(1.95,1.03,4.87),.013,.17,"#c8c8c2",6)
 	g.box(self,Vector3(1.95,1.11,4.8),Vector3(.022,.022,.16),"#c8c8c2")
 	g.box(self,Vector3(2.04,1.03,4.87),Vector3(.05,.02,.02),"#b6362a")
 	_chorro = g.cyl(self,Vector3(1.95,1.03,4.73),.007,.16,"#94ccde",5)
 	_chorro.hide()
 	g.action(self,PILETA+Vector3(0,.08,0),Vector3(.52,.24,.42),"pileta","Abrir la canilla")
-	g.box(self,Vector3(.95,.95,4.68),Vector3(.34,.04,.32),"#2b2b2b")
+	g.box(self,Vector3(.95,.95,4.68),Vector3(.34,.04,.32),"#2b2b2b",true)
 	_bobina = g.cyl(self,Vector3(.95,.972,4.68),.1,.006,"#3a2a22",12)
 	g.box(self,Vector3(.95,.95,4.52),Vector3(.05,.03,.02),"#d8d2c2")
 	g.action(self,ANAFE+Vector3(0,.02,0),Vector3(.36,.08,.34),"anafe","Prender el anafe")
@@ -135,6 +136,8 @@ func build(juego, objetos):
 	g.box(yerba,Vector3(0,.08,.0365),Vector3(.1,.025,.002),"#b8262a")
 	bombilla = o.nuevo("bombilla","bombilla",Vector3(.2,1.014,2.5),"caja",Vector3(.012,.012,.2),"#d6d2c4",.03,"lata")
 	g.box(bombilla,Vector3(0,0,-.09),Vector3(.028,.006,.03),"#c9c4b4")
+	# Si se pierde o se cae del mapa, vuelve a la mesada como al vaciar el mate.
+	o._inicio[bombilla] = Transform3D(Basis.IDENTITY,BOMBILLA_MESADA+Vector3.UP*.01)
 	pava = o.nuevo("pava","pava",ANAFE,"simple",Vector3(.085,.15,.085),"#9b9d99",.9,"lata")
 	g.cyl(pava,Vector3(0,.078,0),.062,.012,"#7d7f7b",12)
 	g.cyl(pava,Vector3(0,.094,0),.012,.02,"#222222",6)
@@ -390,13 +393,59 @@ func _guardar_bombilla():
 	bombilla.collision_mask = 0
 
 func _soltar_bombilla(pos:Vector3):
+	# En la mano ya está suelta: no se la saca de ahí.
+	if bombilla==o.mano: return
 	bombilla.show()
 	bombilla.collision_layer = o.CAPA
 	bombilla.collision_mask = 1|o.CAPA
 	bombilla.freeze = false
-	bombilla.global_transform = Transform3D(Basis.IDENTITY,pos)
+	bombilla.global_transform = Transform3D(Basis.IDENTITY,_lugar_bombilla(pos))
 	bombilla.linear_velocity = Vector3.ZERO
 	bombilla.angular_velocity = Vector3.ZERO
+	bombilla.sleeping = false
+	bombilla.set_meta("perdido",0.0)
+
+## Un lugar cerca de `centro` donde la bombilla entra sin meterse en un mueble, en el mate ni en
+## otro objeto, y sin una pared en el medio. Si no hay ninguno, la mesada.
+func _lugar_bombilla(centro:Vector3) -> Vector3:
+	for d in [Vector3.ZERO,Vector3(.1,0,0),Vector3(-.1,0,0),Vector3(0,0,.12),Vector3(0,0,-.12),Vector3(.1,0,.12),Vector3(-.1,0,-.12),Vector3(.1,0,-.12),Vector3(-.1,0,.12),Vector3(0,.1,0)]:
+		var p:Vector3 = centro+d
+		if _cabe_bombilla(p) and _a_la_vista(centro,p): return p
+	if centro.distance_to(BOMBILLA_MESADA)>.01: return _lugar_bombilla(BOMBILLA_MESADA)
+	return BOMBILLA_MESADA+Vector3.UP*.12
+
+func _cabe_bombilla(p:Vector3) -> bool:
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	var forma := BoxShape3D.new()
+	forma.size = Vector3(.03,.016,.21)
+	consulta.shape = forma
+	consulta.transform = Transform3D(Basis.IDENTITY,p)
+	consulta.collision_mask = 1|o.CAPA
+	consulta.exclude = [bombilla.get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(consulta,1).is_empty()
+
+func _a_la_vista(desde:Vector3, hasta:Vector3) -> bool:
+	if desde.distance_to(hasta)<.001: return true
+	var rayo := PhysicsRayQueryParameters3D.create(desde,hasta,1)
+	return get_world_3d().direct_space_state.intersect_ray(rayo).is_empty()
+
+## La bombilla siempre está en un solo lugar: puesta en el mate (oculta, sin física) o suelta,
+## a la vista y agarrable. Si quedó a mitad de camino, se acomoda.
+func _cuidar_bombilla():
+	if puesta:
+		_bombilla_pendiente = false
+		if bombilla==o.mano: o.soltar(false)
+		if bombilla.visible or bombilla.collision_layer!=0 or not bombilla.freeze: _guardar_bombilla()
+		if not _bombilla_vis.visible: _mostrar()
+	elif _bombilla_pendiente:
+		# El mate que se llevaron no la puede soltar al lado: vuelve a la mesada.
+		if not mate.visible:
+			_bombilla_pendiente = false
+			_soltar_bombilla(BOMBILLA_MESADA)
+	elif bombilla!=o.mano and (not bombilla.visible or bombilla.collision_layer!=o.CAPA):
+		_soltar_bombilla(BOMBILLA_MESADA)
+		if j.dev: j.dev.anotar("Mate  /  vuelve la bombilla")
+	if not puesta and _bombilla_vis.visible: _mostrar()
 
 func _mostrar():
 	_yerba_vis.visible = cargado
@@ -672,6 +721,7 @@ func _prestar():
 	mate.freeze = false
 	mate.show()
 	puesta = false
+	_bombilla_pendiente = false
 	_soltar_bombilla(LAVABO)
 	_mostrar()
 	# Me lo pone en la mano. Si la tengo ocupada, lo deja derecho en el mostrador.
@@ -704,10 +754,12 @@ func al_golpear(fuerza:float):
 
 # Un mate acostado no puede seguir lleno: se vuelca la yerba.
 func _volcado():
-	if mate==o.mano or mate.freeze or not mate.visible or mate.linear_velocity.length()>.25: return
-	if _bombilla_pendiente:
+	# La bombilla que se cayó con el mate aparece al lado cuando se queda quieto, o enseguida si lo
+	# agarré en el aire: si no, el mate se rearmaba sin bombilla a la vista en ningún lado.
+	if _bombilla_pendiente and mate.visible and (mate==o.mano or mate.linear_velocity.length()<=.25):
 		_bombilla_pendiente = false
-		_soltar_bombilla(mate.global_position+Vector3(0,.04,.1))
+		_soltar_bombilla(mate.global_position+Vector3.UP*.04)
+	if mate==o.mano or mate.freeze or not mate.visible or mate.linear_velocity.length()>.25: return
 	if cargado and mate.global_basis.y.y<.34:
 		_vaciar(Vector3.INF)
 		j.hud.aviso("Se volcó el mate. Yerba por todos lados.")
@@ -727,16 +779,20 @@ func _rescatar(paso:float):
 			b.set_meta("perdido",0.0)
 			continue
 		if y< -.3 or lejos or float(b.get_meta("perdido"))>=1.5: volver(b)
+	_cuidar_bombilla()
 
+## Metido en un mueble, o adentro de otro objeto (la bombilla que quedó dentro del paquete de yerba).
 func _dentro(b:RigidBody3D) -> bool:
 	var consulta := PhysicsPointQueryParameters3D.new()
 	consulta.position = b.global_position
-	consulta.collision_mask = 1
+	consulta.collision_mask = 1|o.CAPA
+	consulta.exclude = [b.get_rid()]
 	return not get_world_3d().direct_space_state.intersect_point(consulta,1).is_empty()
 
 func volver(b:RigidBody3D):
 	b.set_meta("perdido",0.0)
 	if b==pava: _apoyar_pava()
+	elif b==bombilla and not puesta: _soltar_bombilla(BOMBILLA_MESADA)
 	else: o.reponer(b)
 	if j.dev: j.dev.anotar("Mate  /  vuelve "+o.nombre(b))
 
@@ -884,6 +940,8 @@ func restaurar(d:Dictionary):
 	_agua_y = .026 if cebado else 0.0
 	_bombilla_pendiente = false
 	# Retomando de cero, la bombilla está guardada en el mate: si no estaba puesta, queda en la mesada.
-	if puesta and bombilla!=o.mano: _guardar_bombilla()
+	# Con la bombilla en la mano y guardada como puesta, se suelta para que no haya dos.
+	if puesta and bombilla==o.mano: o.soltar(false)
+	if puesta: _guardar_bombilla()
 	elif not puesta and not bombilla.visible: _soltar_bombilla(BOMBILLA_MESADA)
 	_mostrar()

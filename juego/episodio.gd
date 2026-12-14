@@ -181,12 +181,12 @@ func preparar(juego,actores,pantallas):
 	# La planilla de relevo: Sergio firmó arriba, Nico firma abajo a la mañana.
 	var hoja := Node3D.new()
 	j.mundo.add_child(hoja)
-	hoja.position = Vector3(.86,1.021,2.6)
+	hoja.position = Vector3(.86,1.015,2.6)
 	hoja.rotation.y = 1.48
-	j.g.box(hoja,Vector3.ZERO,Vector3(.21,.004,.29),"#efe6cc")
+	j.g.box(hoja,Vector3.ZERO,Vector3(.21,.002,.29),"#efe6cc")
 	for i in 5:
-		j.g.box(hoja,Vector3(-.075+i*.035,.003,-.02 if i%2 else -.04),Vector3(.006,.002,.19 if i%2 else .15),"#6f6252")
-	j.g.cyl(hoja,Vector3(.12,.008,.02),.006,.13,"#1f3f8a").rotation.x = PI/2
+		j.g.box(hoja,Vector3(-.075+i*.035,.0012,-.02 if i%2 else -.04),Vector3(.006,.0005,.19 if i%2 else .15),"#6f6252")
+	j.g.cyl(hoja,Vector3(.12,.007,.02),.006,.13,"#1f3f8a").rotation.x = PI/2
 	planilla = j.g.action(j.mundo,Vector3(.86,1.05,2.6),Vector3(.34,.12,.26),"planilla_relevo","Leer la planilla de relevo")
 
 func saltar_cartel():

@@ -44,7 +44,7 @@ func build(juego):
 	_impreso(nuevo("atado",g.marca("marlbro").nombre,Vector3(1.38,m,1.72),"caja",Vector3(.056,.088,.023),"#e7e1d0",.03,"carton"),"marlbro")
 	# Canasto de ofertas al costado de la entrada al depósito.
 	g.box(self,Vector3(3.3,.2,1.3),Vector3(.62,.4,.46),"#4b5459",true)
-	g.box(self,Vector3(3.3,.42,1.3),Vector3(.64,.03,.48),"#a63a20")
+	g.box(self,Vector3(3.3,.42,1.3),Vector3(.64,.03,.48),"#a63a20",true)
 	g.label(self,"OFERTA",Vector3(3.3,.24,1.065),.42,"#ffe9a5",PI)
 	# Cada golosina lleva la marca (parodia) que imprime su etiqueta y le da el nombre.
 	var golosinas := [["alfajor","unidad_jorgelin","caja",Vector3(.092,.027,.072),.05,"carton"],
@@ -57,7 +57,7 @@ func build(juego):
 	for i in golosinas.size():
 		var o:Array = golosinas[i]
 		var marca:Dictionary = g.marca(o[1])
-		_impreso(nuevo(o[0]+str(i),marca.nombre,Vector3(3.08+(i%3)*.2,.43+i*.07,1.19+floori(i/3.0)*.18),o[2],o[3],marca.color,o[4],o[5]),o[1])
+		_impreso(nuevo(o[0]+str(i),marca.nombre,Vector3(3.08+(i%3)*.2,.44+i*.07,1.19+floori(i/3.0)*.18),o[2],o[3],marca.color,o[4],o[5]),o[1])
 	# Huecos de las góndolas y frente de la heladera.
 	for z in [-1.401,.392]:
 		for cara in [-1,1]:
@@ -412,10 +412,16 @@ func _physics_process(dt:float):
 		if b.global_position.y< -2.0:
 			reponer(b)
 			continue
+		# Lo que se movió a mano (reponer, la bombilla que aparece al lado del mate) vuelve a contar desde
+		# cero: el primer cuadro todavía trae los contactos de donde estaba y se dormía en el aire.
+		var donde:Vector3 = b.get_meta("donde",Vector3.INF)
+		b.set_meta("donde",b.global_position)
+		if donde.distance_to(b.global_position)>.02: b.set_meta("quieto",0.0)
 		# Latas, termo y balde tiemblan sin bajar nunca del umbral de reposo del motor. Quietos un
 		# rato, se duermen: si no, la sombra del fluorescente se vuelve a dibujar en cada cuadro.
 		# El contador no se reinicia al dormirlo: los que se tocan se duermen juntos o se despiertan entre sí.
-		if b!=mano and b.linear_velocity.length()<.08 and b.angular_velocity.length()<.9:
+		# Sin contactos no está apoyado: lo recién puesto con velocidad cero no se duerme en el aire.
+		if b!=mano and b.get_contact_count()>0 and b.linear_velocity.length()<.08 and b.angular_velocity.length()<.9:
 			var quieto:float = b.get_meta("quieto",0.0)+dt
 			b.set_meta("quieto",quieto)
 			if quieto>.8: b.sleeping = true

@@ -147,12 +147,19 @@ func _tacho(id:String,pos:Vector3,propio:bool):
 		g.action(self,pos+Vector3.UP*.5,Vector3(.36,.14,.36),id,"Tacho de basura")
 	var lleno:MeshInstance3D = g.cyl(self,pos+Vector3.UP*.49,.16,.08,"#18191b",10)
 	var nueva:MeshInstance3D = g.cyl(self,pos+Vector3.UP*.462,.172,.02,"#2c2f33",10)
+	# La bolsa llena asoma sobre el tacho: lo que cae encima se apoya en la bolsa y no queda escondido adentro.
+	var bulto := StaticBody3D.new()
+	add_child(bulto)
+	bulto.position = pos+Vector3.UP*.49
+	bulto.collision_layer = o.CAPA
+	bulto.collision_mask = 0
+	g.shape(bulto,Vector3(.3,.08,.3))
 	var b:RigidBody3D = o.nuevo("bolsa_"+id,"bolsa de basura",pos+Vector3.UP*.3,"bolsa",Vector3(.28,.36,.24),"#18191b",1.4,"plastico")
 	# La bolsa no vuelve con el resto de los objetos: la maneja esta lista.
 	o.lista.erase(b)
 	o._inicio.erase(b)
 	bolsas.append(b)
-	tachos[id] = {"pos":pos,"estado":"lleno","lleno":lleno,"nueva":nueva,"bolsa":b}
+	tachos[id] = {"pos":pos,"estado":"lleno","lleno":lleno,"nueva":nueva,"bolsa":b,"bulto":bulto}
 
 func _basura():
 	_tacho("tacho",j.mate.TACHO,false)
@@ -169,6 +176,13 @@ func _basura():
 	add_child(_tapa)
 	_tapa.position = c+Vector3(0,1.11,.52)
 	g.box(_tapa,Vector3(0,.02,-.52),Vector3(1.74,.04,1.07),"#264b31")
+	# La tapa frena lo que se le revolea encima y gira con ella. Solo a los objetos: abierta no empuja a Nico.
+	var cierre := StaticBody3D.new()
+	_tapa.add_child(cierre)
+	cierre.position = Vector3(0,.02,-.52)
+	cierre.collision_layer = o.CAPA
+	cierre.collision_mask = 0
+	g.shape(cierre,Vector3(1.74,.04,1.07))
 	g.action(self,c+Vector3(0,1.22,0),Vector3(1.7,.3,1.05),"contenedor","Contenedor")
 	g.box(self,c+Vector3(1.4,1.4,.7),Vector3(.09,2.8,.09),"#424849",true)
 	g.box(self,c+Vector3(1.2,2.72,.7),Vector3(.4,.06,.06),"#424849")
@@ -406,6 +420,9 @@ func _mostrar():
 	for id in tachos:
 		var t:Dictionary = tachos[id]
 		t.lleno.visible = t.estado=="lleno"
+		# Llena asoma la bolsa; nueva, el borde doblado sobre el tacho.
+		t.bulto.collision_layer = 0 if t.estado=="vacio" else o.CAPA
+		t.bulto.position = t.pos+Vector3.UP*(.49 if t.estado=="lleno" else .432)
 		t.nueva.visible = t.estado=="nuevo"
 	var texto := "Nico:\n"
 	for t in TAREAS:

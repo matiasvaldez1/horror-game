@@ -102,6 +102,7 @@ var cola:Array[Node3D] = []
 var patas:Array[Pata] = []
 var area:Area3D
 var pelota:RigidBody3D
+var _camas:Array[StaticBody3D] = []
 var _gotas:CPUParticles3D
 var _jadeo:AudioStreamPlayer3D
 var _mats := {}
@@ -389,6 +390,15 @@ func _cucha():
 	n.rotation.y = .35
 	g.box(n,Vector3(0,.006,0),Vector3(.95,.012,.7),"#7a6345")
 	g.box(n,Vector3(.05,.022,-.03),Vector3(.78,.022,.56),"#4c3b45")
+	# El cartón y la manta frenan la pelota. Son de la capa de los objetos: Nico y el perro pasan por arriba.
+	for capa in [[Vector3(0,.006,0),Vector3(.95,.012,.7)],[Vector3(.05,.022,-.03),Vector3(.78,.022,.56)]]:
+		var cama := StaticBody3D.new()
+		n.add_child(cama)
+		_camas.append(cama)
+		cama.position = capa[0]
+		cama.collision_layer = j.objetos.CAPA
+		cama.collision_mask = 0
+		g.shape(cama,capa[1])
 	g.box(n,Vector3(-.2,.03,.12),Vector3(.3,.02,.24),"#5b4652",false,0.0,.4)
 	var plato:MeshInstance3D = g.cyl(n,Vector3(.62,.025,-.32),.11,.05,"#8d9091",10)
 	plato.rotation.z = .06
@@ -416,6 +426,8 @@ func _armar_grilla():
 	var fuera:Array[RID] = []
 	for pieza in j.playa.coche.get_children():
 		if pieza is CollisionObject3D: fuera.append(pieza.get_rid())
+	# La cucha frena la pelota pero el perro duerme ahí.
+	for cama in _camas: fuera.append(cama.get_rid())
 	consulta.exclude = fuera
 	for k in FILAS:
 		for i in COLUMNAS:

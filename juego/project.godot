@@ -21,3 +21,6 @@ textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.035,0.05,0.072,1)
 textures/default_filters/use_nearest_mipmap_filter=false
 lights_and_shadows/positional_shadow/atlas_size=2048
+
+[physics]
+3d/solver/contact_max_allowed_penetration=0.001
