@@ -910,3 +910,122 @@ for(const interior of [false,true]){
   save('clima_chapa',.7)
 }
 // ==== fin clima ====
+// Chiquito, el perro del playón. Semilla propia: no mueve nada de lo anterior.
+seed=14112412
+function ladrido(at,f0,dur,amp,formantes,aspero=.3){
+  // Pulso glótico áspero por tres formantes de hocico largo. Sube de golpe y cae.
+  const banco=formantes.map(([hz,q])=>resonator(hz,q))
+  let fase=0
+  add(at,dur,amp,(t,u)=>{
+    const f=f0*(u<.16?mix(.78,1.14,u/.16):mix(1.14,.6,(u-.16)/.84))
+    fase+=f*(1+aspero*.25*(rng()-.5))/rate
+    const p=fase%1
+    let x=(1-2*p)+.6*Math.exp(-p*9)
+    x*=1+aspero*(rng()-.5)
+    x+=.45*(rng()-.5)*Math.exp(-u*5)
+    const env=Math.exp(-u*2.6)*(1-Math.exp(-t*160))
+    return env*(banco.reduce((s,r)=>s+r(x),0)+.1*x)
+  },.004,.05)
+}
+for(const [v,f0,forms] of [[0,330,[[560,3.5],[1180,5],[2450,6]]],[1,300,[[500,3.2],[1050,4.5],[2300,6]]]]){
+  start(.62)
+  ladrido(.01,f0,.26,1,forms)
+  noise(.01,.05,.25,2200,1.2,60,.001)
+  echoes([[.06,.22],[.13,.12]])
+  save('perro_ladrido'+v,.82)
+}
+start(.3)
+{
+  // Un «buf» corto y con más aire, de los que pide la pelota.
+  ladrido(.01,250,.15,.7,[[430,3],[950,4],[2100,5]],.45)
+  noise(.01,.14,.4,900,.9,22,.004,.05)
+}
+save('perro_ladrido_corto',.62)
+start(3.4)
+{
+  // Otro perro, lejos, en el campo: sin agudos y con el eco del descampado.
+  for(const [t,f] of [[.1,360],[.55,345],[1.25,370]]) ladrido(t,f,.24,.8,[[480,2.5],[900,3],[1500,3]],.2)
+}
+echoes([[.32,.3],[.71,.16],[1.2,.08]])
+save('perro_lejos',.42)
+start(1.5)
+{
+  // Gemido nasal: dos subidas finas, con vibrato y un poco de aire.
+  const f=curve([[0,640],[.22,1050],[.5,880],[.62,700],[.8,1120],[1.25,760]])
+  const nariz=resonator(1600,2.2)
+  let ph=0
+  add(.03,1.3,.7,(t,u)=>{
+    ph+=f(t)*(1+.012*Math.sin(tau*6.5*t))/rate
+    const p=tau*ph
+    const x=Math.sin(p)+.32*Math.sin(2*p)+.1*Math.sin(3*p)+.06*(rng()-.5)
+    return (x+.8*nariz(x))*(.55+.45*Math.sin(Math.PI*Math.min(1,u*1.6)))*(u>.5&&u<.56?.3:1)
+  },.06,.2)
+}
+save('perro_gemido',.5)
+start(1.9)
+{
+  // Gruñido grave: pulsos irregulares y un ronquido de pecho.
+  const pecho=resonator(290,2.5),boca=resonator(780,3.5)
+  let ph=0
+  add(.05,1.75,.9,(t,u)=>{
+    ph+=(78+9*Math.sin(tau*2.3*t)+14*(rng()-.5))/rate
+    const p=ph%1
+    const x=(Math.exp(-p*7)-.3)*(1+.6*(rng()-.5))
+    const ola=.65+.35*Math.sin(tau*(1.7+.4*u)*t)
+    return ola*(pecho(x)+.6*boca(x)+.15*x)
+  },.25,.35)
+}
+save('perro_grunido',.66)
+start(1.4)
+{
+  // Jadeo: aire que entra y sale por la boca abierta, tres veces y media por segundo.
+  for(let i=0;i<5;i++){
+    const t=i*.28
+    noise(t,.15,.55,1550,1.1,4,.03,.06)
+    noise(t+.14,.13,.4,1050,1.2,5,.03,.06)
+  }
+}
+save('perro_jadeo',.44,.28)
+for(let v=0;v<4;v++){
+  start(.16)
+  {
+    // Almohadilla sobre asfalto mojado: un chasquido de agua y una uña.
+    const s=.9+.2*rng()
+    noise(.003,.06,.7,2400*s,1.4,70,.001,.02)
+    noise(.003,.09,.35,700*s,1.0,45,.002,.03)
+    tone(.003,.05,.12,150*s,110*s,60,.001)
+    if(rng()<.7) tone(.012+.01*rng(),.02,.08,3900+900*rng(),3600,140,.0005,.005)
+    for(let i=0;i<3;i++) tone(.02+.05*rng(),.025,.04,1800+1400*rng(),2600,80,.001,.01)
+  }
+  save('perro_pata'+v,.5)
+}
+start(.5)
+{
+  // Chapita contra la hebilla del collar.
+  for(const t of [.01,.09,.16,.27]){
+    const s=.95+.1*rng()
+    for(const [f,d,g] of [[3150,30,.3],[4720,40,.22],[6380,55,.14],[8100,70,.08]]) tone(t,.2,g*(.5+.5*rng()),f*s,f*s,d,.0005,.03)
+  }
+}
+save('perro_collar',.4)
+start(.2)
+{
+  // Pelota de tenis contra el piso mojado: un «pok» hueco.
+  tone(.002,.09,.7,520,360,48,.0008,.02)
+  tone(.002,.06,.25,1240,980,70,.0008,.01)
+  noise(.002,.04,.4,1700,1.3,90,.0005,.01)
+  noise(.004,.06,.18,4200,2,80,.001,.02)
+}
+save('perro_pique',.6)
+start(1.3)
+{
+  // Sacudida: el pelo y las orejas que flamean y la lluvia que sale volando.
+  add(.03,1.0,.8,(t,u)=>{
+    const ala=Math.max(0,Math.sin(tau*7.5*t))**2
+    return (rng()*2-1)*ala*(1-u)**.6
+  },.08,.2)
+  sweep(.03,1.0,.4,u=>900+1800*Math.sin(Math.PI*u),1.1,.08,.2)
+  for(let i=0;i<70;i++) tone(.1+1.05*rng(),.03,.03+.05*rng(),2000+3500*rng(),1500+3000*rng(),90,.001,.01)
+  for(const t of [.15,.34,.52,.7]) tone(t,.15,.05,4720,4720,40,.0005,.03)
+}
+save('perro_sacudida',.55)

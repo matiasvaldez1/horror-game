@@ -194,6 +194,22 @@ func nuevo(id:String,nombre:String,pos:Vector3,forma:String,tam:Vector3,color:St
 				# Marcas de medida cada diez centímetros.
 				for k in int(largo*10):
 					g.box(b,Vector3(-largo*.5+k*.1,0,0),Vector3(.006,.02,.02),"#202020")
+		"pelota":
+			var s := SphereShape3D.new()
+			s.radius = tam.x
+			col.shape = s
+			var m := MeshInstance3D.new()
+			var esfera := SphereMesh.new()
+			esfera.radius = tam.x
+			esfera.height = tam.x*2.0
+			esfera.radial_segments = 8
+			esfera.rings = 4
+			m.mesh = esfera
+			m.material_override = g.material(color)
+			b.add_child(m)
+			# La costura blanca, apenas una franja.
+			var costura:MeshInstance3D = g.cyl(b,Vector3.ZERO,tam.x*1.02,tam.x*.22,"#e8ecd8",8)
+			costura.rotation.z = .5
 		"bolsa":
 			var s := BoxShape3D.new()
 			s.size = tam
