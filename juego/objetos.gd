@@ -439,7 +439,9 @@ func _physics_process(dt:float):
 			if j.mate and b==j.mate.mate: j.mate.al_golpear(cambio)
 			if cambio>3.0: _reaccion(b.global_position,cambio)
 
-func _sostener(dt:float):
+## Dónde va lo que tengo en la mano según la cámara de este momento: delante, un poco abajo y con
+## el giro que le di. La física lo persigue a sesenta cuadros; la vista lo dibuja acá en cada cuadro.
+func _pose_mano() -> Transform3D:
 	var cam:Camera3D = j.nico.cam
 	var base := cam.global_basis
 	var d := distancia
@@ -450,20 +452,59 @@ func _sostener(dt:float):
 	if j.ui.modo=="dialogo":
 		bajo = .55
 	if sorbo>0.0:
-		sorbo = maxf(0.0,sorbo-dt)
 		d = .2
 		bajo = .07
 	var meta := cam.global_position - base.z*d - base.y*bajo
 	if mano.has_meta("pose") and not mirando:
 		meta += base.x*COSTADO_HERRAMIENTA.x - base.y*COSTADO_HERRAMIENTA.y
 	if _sacudir>0.0:
-		_sacudir = maxf(0.0,_sacudir-dt)
 		meta += base.y*sin(_sacudir*48.0)*.035
-	var falta := meta-mano.global_position
-	mano.linear_velocity = (falta/maxf(dt,.001)*.55).limit_length(9.0)
-	if girando!=0.0: girar(girando*dt*2.6)
 	var giro := _derecho(base) if _nivel else base*_relativa
 	if sorbo>0.0: giro = base*Basis(Vector3.RIGHT,.9)
+	return Transform3D(giro.orthonormalized(),meta)
+
+## Lo que se ve del objeto en la mano. El cuerpo se mueve con la física, a sesenta pasos por
+## segundo, y la cámara gira con cada cuadro: dibujado donde está el cuerpo, el objeto temblaba
+## delante de la cara. Mientras lo tengo, sus mallas cuelgan de este nodo y se dibujan en la pose
+## exacta de cada cuadro. Si el cuerpo quedó trabado contra algo, se ven donde está el cuerpo.
+var _vista:Node3D
+var _vista_de:RigidBody3D
+var _trabado := 0.0
+
+func _process(_dt:float):
+	if _vista_de!=mano: _devolver_vista()
+	if not mano or not is_instance_valid(mano): return
+	if not _vista:
+		_vista_de = mano
+		_vista = Node3D.new()
+		_vista.name = "Vista"
+		var piezas := mano.get_children().filter(func(n): return n is Node3D and not (n is CollisionShape3D))
+		mano.add_child(_vista)
+		for n in piezas: n.reparent(_vista,false)
+	var pose := _pose_mano()
+	# Apoyado contra algo, la vista va volviendo al cuerpo: si no, se metería en la pared.
+	var meta := 0.0 if mano.get_contact_count()==0 else 1.0
+	_trabado = move_toward(_trabado,meta,_dt*8.0)
+	_vista.global_transform = pose.interpolate_with(mano.global_transform,_trabado)
+
+func _devolver_vista():
+	if _vista and is_instance_valid(_vista):
+		var duenio := _vista.get_parent()
+		for n in _vista.get_children(): n.reparent(duenio,false)
+		_vista.queue_free()
+	_vista = null
+	_vista_de = null
+
+func _sostener(dt:float):
+	var cam:Camera3D = j.nico.cam
+	if sorbo>0.0: sorbo = maxf(0.0,sorbo-dt)
+	if _sacudir>0.0: _sacudir = maxf(0.0,_sacudir-dt)
+	if girando!=0.0: girar(girando*dt*2.6)
+	var pose := _pose_mano()
+	var meta := pose.origin
+	var giro := pose.basis
+	var falta := meta-mano.global_position
+	mano.linear_velocity = (falta/maxf(dt,.001)*.55).limit_length(9.0)
 	var q := (giro.orthonormalized()*mano.global_basis.orthonormalized().inverse()).get_rotation_quaternion()
 	var angulo := q.get_angle()
 	if angulo>PI: angulo -= TAU
