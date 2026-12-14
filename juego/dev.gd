@@ -53,6 +53,8 @@ func montar(juego):
 	construir()
 	h.cambio_etapa.connect(func(nombre): anotar("Etapa  /  "+nombre))
 	h.eleccion.connect(func(t): anotar(t))
+	# El registro muestra lo que mide la telemetría, menos los cambios de etapa que ya anota.
+	h.medida.connect(func(fila:String): if not fila.ends_with(",etapa"): anotar("Ritmo  /  "+fila.get_slice(",",3)+"  ("+fila.get_slice(",",0)+" s)"))
 	if get_tree().has_meta(META):
 		var salto:Dictionary = get_tree().get_meta(META)
 		get_tree().remove_meta(META)
@@ -254,7 +256,7 @@ func cambiar_alarma():
 
 func copiar():
 	var datos := "Turno Noche 0.5 · Godot "+str(Engine.get_version_info().string)+"\n"+resumen_estado()
-	datos+="\nObjetivo  "+h.OBJETIVOS.get(h.etapa,"—")+"\nDiálogo  "+h.pendiente+"\nEventos\n"+"\n".join(eventos)
+	datos+="\nObjetivo  "+h.OBJETIVOS.get(h.etapa,"—")+"\nDiálogo  "+h.pendiente+"\nEventos\n"+"\n".join(eventos)+"\nRitmo\n"+h.resumen_ritmo()
 	if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
 		DisplayServer.clipboard_set(datos)
 		mensaje("Informe copiado al portapapeles.")
