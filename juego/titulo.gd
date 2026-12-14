@@ -3,9 +3,10 @@ extends Node3D
 ## Sin ventana no arma nada: las pruebas no ven ni la cámara ni el auto.
 
 const PLANOS := [
+	# Arranca a la derecha del poste de luz de x = -16: a dos metros de la lente partía el cuadro en dos.
 	{"id":"exterior","dur":17.0,"fov":34.0,"adentro":false,
-		"desde":[Vector3(-17.0,1.6,-32.0),Vector3(-4.6,2.4,-12.0)],
-		"hasta":[Vector3(-14.6,1.65,-32.0),Vector3(-2.8,2.4,-12.0)]},
+		"desde":[Vector3(-15.4,1.6,-32.0),Vector3(-4.6,2.4,-12.0)],
+		"hasta":[Vector3(-13.0,1.65,-32.0),Vector3(-2.8,2.4,-12.0)]},
 	{"id":"surtidores","dur":15.0,"fov":30.0,"adentro":false,
 		"desde":[Vector3(-11.8,.55,-15.2),Vector3(-4.6,1.3,-9.6)],
 		"hasta":[Vector3(-11.8,.75,-14.0),Vector3(-4.0,1.5,-9.8)]},
@@ -34,6 +35,9 @@ var coche:Node3D
 var motor:AudioStreamPlayer3D
 var gotas:CPUParticles3D
 var foco:OmniLight3D
+## Objetos sueltos que la portada congeló. Tiemblan apenas sobre el mostrador y cada temblor
+## obliga a redibujar la sombra del fluorescente: en la portada nadie los toca.
+var quietos:Array[RigidBody3D] = []
 
 func montar(juego):
 	j = juego
@@ -132,6 +136,10 @@ func empezar():
 	show()
 	set_process(true)
 	cam.current = true
+	for b in j.objetos.lista:
+		if b.freeze or b==j.objetos.mano: continue
+		b.freeze = true
+		quietos.append(b)
 	indice = -1
 	_siguiente()
 
@@ -140,6 +148,8 @@ func parar():
 	activo = false
 	set_process(false)
 	_limpiar()
+	for b in quietos: b.freeze = false
+	quietos.clear()
 	hide()
 	cam.current = false
 	j.nico.cam.current = true

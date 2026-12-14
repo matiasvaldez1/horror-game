@@ -172,7 +172,8 @@ func build(g):
 			# El encargado: cincuenta y pico, cansado, termina su turno y se va a la casa de atrás.
 			nombre = "Sergio"
 			a.piel = "#bc8565"
-			a.ropa = "#26515b"
+			# Campera azul de la estación: un punto más clara que el azul YPN para que se lea bajo los tubos.
+			a.ropa = "#223f77"
 			a.pantalon = "#2f343b"
 			a.pelo = "#6b5f55"
 			a.escala = 1.01
@@ -429,8 +430,10 @@ func _cargar_foto(a:Actor):
 	var ruta := "res://caras/"+a.id+".png"
 	var imagen:Image
 	# El PNG suelto manda: así una cara nueva aparece sin reimportar el proyecto.
+	# Se lee como bytes: Image.load_from_file() avisa en cada carga que no sirve para exportar.
 	if FileAccess.file_exists(ruta):
-		imagen = Image.load_from_file(ruta)
+		imagen = Image.new()
+		if imagen.load_png_from_buffer(FileAccess.get_file_as_bytes(ruta))!=OK: imagen = null
 	elif ResourceLoader.exists(ruta):
 		var t = load(ruta)
 		if t is Texture2D: imagen = t.get_image()

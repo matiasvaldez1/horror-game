@@ -157,7 +157,16 @@ func _textura_mancha(forma:String, variante:int) -> ImageTexture:
 			var u := (x+.5)/lado*2.0-1.0
 			var v := (y+.5)/lado*2.0-1.0
 			var a := 0.0
-			if forma=="pisada":
+			if forma=="mano":
+				# Palma apoyada en un vidrio: la palma carga más barro que los dedos y el pulgar se abre.
+				var palma := 1.0-Vector2(u/.5,(v-.3)/.42).length()
+				var dedos := 0.0
+				for d in [[-.36,-.62,.1],[-.12,-.78,.11],[.12,-.74,.11],[.35,-.52,.095]]:
+					dedos = maxf(dedos,_trazo(Vector2(u,v),Vector2(d[0]*.85,-.05),Vector2(d[0],d[1]),d[2]))
+				var pulgar := _trazo(Vector2(u,v),Vector2(.38,.3),Vector2(.74,-.02),.1)
+				a = clampf(maxf(palma*4.0,maxf(dedos,pulgar)*.8),0.0,1.0)
+				a *= .55+.45*ruido.get_noise_2d(x*3.0,y*3.0)
+			elif forma=="pisada":
 				# Suela de bota: puntera ancha, arco angosto y taco, con dibujo de tacos.
 				var punta := 1.0-Vector2(u/.82,(v+.38)/.58).length()
 				var taco := 1.0-Vector2(u/.66,(v-.58)/.36).length()
@@ -174,6 +183,12 @@ func _textura_mancha(forma:String, variante:int) -> ImageTexture:
 	var t := ImageTexture.create_from_image(img)
 	_texturas_mancha[clave] = t
 	return t
+
+# Cápsula de `a` a `b` con radio `r`: 1 en el eje, 0 en el borde.
+func _trazo(p:Vector2, a:Vector2, b:Vector2, r:float) -> float:
+	var ab := b-a
+	var k := clampf((p-a).dot(ab)/ab.length_squared(),0.0,1.0)
+	return clampf((1.0-p.distance_to(a+ab*k)/r)*3.0,0.0,1.0)
 
 ## Rectángulo de la etiqueta en el atlas (posición y tamaño en UV), sin el margen de la celda.
 func celda(id:String) -> Rect2:
@@ -268,3 +283,62 @@ func tubo() -> ArrayMesh:
 	_tubo = ArrayMesh.new()
 	_tubo.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
 	return _tubo
+
+## Funde en pocas mallas las cajas sueltas de `raiz` que nadie más vuelve a tocar: color liso, sin
+## brillo ni transparencia y sin hijos. Cada caja era una llamada de dibujo (más una por luz).
+## Las agrupa por celdas de `celda` metros, así cada malla sigue alcanzada por las mismas pocas luces.
+## No toca lo que el script de `raiz` guarda en sus variables ni lo que se pasa en `guardar`.
+func fundir(raiz:Node3D, guardar:Array = [], celda := 4.0) -> int:
+	var tocados := {}
+	for n in guardar: tocados[n] = true
+	for p in raiz.get_property_list():
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE: _referidos(raiz.get(p.name),tocados)
+	var lisos := {}
+	for m in _materials.values():
+		if not m.emission_enabled: lisos[m] = true
+	var grupos := {}
+	var fundidas := 0
+	for n in raiz.get_children():
+		if not (n is MeshInstance3D) or tocados.has(n) or n.mesh!=_cube or not n.visible: continue
+		if n.get_child_count()>0 or not lisos.has(n.material_override) or n.get_groups().size()>0: continue
+		var clave := Vector3i(floori(n.position.x/celda),floori(n.position.z/celda),n.cast_shadow)
+		if not grupos.has(clave): grupos[clave] = []
+		grupos[clave].append(n)
+	var cubo := _cube.get_mesh_arrays()
+	var vertices:PackedVector3Array = cubo[Mesh.ARRAY_VERTEX]
+	var normales:PackedVector3Array = cubo[Mesh.ARRAY_NORMAL]
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = 0.92
+	for clave in grupos:
+		if grupos[clave].size()<2: continue
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for n in grupos[clave]:
+			var t:Transform3D = n.transform
+			var giro := t.basis.inverse().transposed()
+			var tinte:Color = n.material_override.albedo_color
+			for i in cubo[Mesh.ARRAY_INDEX]:
+				st.set_color(tinte)
+				st.set_normal((giro*normales[i]).normalized())
+				st.add_vertex(t*vertices[i])
+			raiz.remove_child(n)
+			n.queue_free()
+			fundidas += 1
+		var junta := MeshInstance3D.new()
+		junta.name = "Fundidas"
+		junta.mesh = st.commit()
+		junta.material_override = mat
+		junta.cast_shadow = clave.z
+		raiz.add_child(junta)
+	return fundidas
+
+func _referidos(v, tocados:Dictionary):
+	if v is Node: tocados[v] = true
+	elif v is Array:
+		for x in v: _referidos(x,tocados)
+	elif v is Dictionary:
+		for k in v:
+			_referidos(k,tocados)
+			_referidos(v[k],tocados)

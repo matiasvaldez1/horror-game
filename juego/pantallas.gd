@@ -194,9 +194,8 @@ func celular(hora:String,estado:String,ayuda:String):
 	lcd = rotulo(estado,451,181,250,65,38,TINTA,true)
 	lcd.add_theme_font_override("font",hud.mono)
 	indicacion = rotulo(ayuda,446,254,260,30,13,TINTA,true)
-	for i in 2:
-		var t:String = ["Volver","Aceptar"][i]
-		boton(t,443+136*i,322,129,42,func(): tecla_celular.emit(t),true)
+	# Como un Nokia de 2006: una sola tecla de arriba. Confirmar es el OK del teclado.
+	boton("Volver",443,322,265,42,func(): tecla_celular.emit("Volver"),true)
 	for i in 12:
 		var t:String = ["1","2","3","4","5","6","7","8","9","Borrar","0","OK"][i]
 		boton(t,444+90*(i%3),379+50*floori(i/3.0),84,42,func(): tecla_celular.emit(t),true)

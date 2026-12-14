@@ -409,6 +409,14 @@ func _physics_process(dt:float):
 		if b.global_position.y< -2.0:
 			reponer(b)
 			continue
+		# Latas, termo y balde tiemblan sin bajar nunca del umbral de reposo del motor. Quietos un
+		# rato, se duermen: si no, la sombra del fluorescente se vuelve a dibujar en cada cuadro.
+		# El contador no se reinicia al dormirlo: los que se tocan se duermen juntos o se despiertan entre sí.
+		if b!=mano and b.linear_velocity.length()<.08 and b.angular_velocity.length()<.9:
+			var quieto:float = b.get_meta("quieto",0.0)+dt
+			b.set_meta("quieto",quieto)
+			if quieto>.8: b.sleeping = true
+		else: b.set_meta("quieto",0.0)
 		var antes:Vector3 = b.get_meta("v",Vector3.ZERO)
 		var cambio := (antes-b.linear_velocity).length()
 		b.set_meta("v",b.linear_velocity)

@@ -41,9 +41,18 @@ func ejecutar():
 	verificar(c._copas.size()>=30,"álamos en el grupo copas: "+str(c._copas.size()))
 	verificar(c._charcos!=null,"charcos del playón")
 	c.set_process(false)
+	# montar() ya sorteó con randomize() y el primer cuadro real avanzó el reloj: todo lo que
+	# depende del azar vuelve a un punto fijo para que la corrida sea siempre la misma.
 	c.azar.seed = 412
 	c._ruido.seed = 412
 	c._proximo = 50.0
+	c._cambio = 40.0
+	c.meta = .5
+	c.intensidad = .5
+	c.t = 0.0
+	c._pendientes.clear()
+	c.relampagos = 0
+	c.truenos = 0
 	var base:float = c._base.densidad
 
 	# Veinte minutos sueltos: la lluvia tiene que moverse y los relámpagos llegar solos.
@@ -58,8 +67,10 @@ func ejecutar():
 	var niebla:float = j.mundo.get_children().filter(func(n): return n is WorldEnvironment)[0].environment.fog_density
 	verificar(niebla>=base*.69 and niebla<=base*1.31,"niebla fuera de rango "+str(niebla))
 
-	# Un relámpago cercano a pedido: destello ya y trueno con demora.
+	# Un relámpago cercano a pedido: destello ya y trueno con demora. Un trueno lejano de la vuelta
+	# libre todavía puede estar en camino (llegan hasta 23 s tarde) y se contaría como este.
 	c._proximo = 999.0
+	c._pendientes.clear()
 	var antes:int = c.truenos
 	c.relampago(true)
 	var demora:float = c.ultima_demora
