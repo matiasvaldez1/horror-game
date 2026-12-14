@@ -39,6 +39,23 @@ CARAS = {
 		ojo_alto=.0058, labio_ancho=.0172, semilla=34),
 }
 
+# Lo que no cierra, de a poco: a primera vista son caras normales y al segundo algo molesta.
+# separa: cada ojo se corre hacia afuera (m). desnivel: el ojo derecho de la imagen sube y el otro baja (m).
+# pupila: escala de pupila e iris. esclera: blanco del ojo, menos es más gris. bizco: el iris derecho
+# se va para afuera (m). brillo: reflejo del ojo. frio: piel desaturada, cerosa y fría. ojeras: se suman.
+# colores y jpeg van a caras.py: foto de baja calidad. La boca torcida va en personas.gd (RAREZA),
+# porque la boca 3D tapa la pintada.
+RAREZA = {
+	"sergio": dict(separa=.0004, desnivel=.0004, pupila=.93, esclera=.95, bizco=.0002, brillo=.85, frio=.1,
+		ojeras=.1, colores=44, jpeg=0),
+	"mariana": dict(separa=.0004, desnivel=-.0004, pupila=.9, esclera=.95, bizco=.0002, brillo=.9, frio=.08,
+		ojeras=.08, colores=44, jpeg=0),
+	"ruben": dict(separa=.0008, desnivel=.0008, pupila=.82, esclera=.91, bizco=.0005, brillo=.6, frio=.2,
+		ojeras=.2, colores=36, jpeg=76),
+	"hombre": dict(separa=.0014, desnivel=.0014, pupila=.68, esclera=.86, bizco=.001, brillo=.3, frio=.17,
+		ojeras=.35, colores=32, jpeg=72),
+}
+
 
 def px(x, y):
 	return ((x - X0) * ESCALA, (Y1 - y) * ESCALA)
@@ -94,41 +111,48 @@ def piel(c, rnd):
 
 
 def ojo(base, cx, f, rnd):
+	r = f["raro"]
+	lado = 1 if cx > 0 else -1
+	cx += lado * r["separa"]
+	oy = OJO_Y + lado * r["desnivel"] * .5
 	alto = f["ojo_alto"]
 	ancho = .0165
 	# Cuenca y párpado superior en sombra.
 	c = capa()
 	d = ImageDraw.Draw(c)
-	elipse(d, cx, OJO_Y + .003, .019, .011, tono(f["piel"], .55, 120))
+	elipse(d, cx, oy + .003, .019, .011, tono(f["piel"], .55, 120))
 	sumar(base, c, .004)
-	if f["ojeras"] > 0:
+	ojeras = f["ojeras"] + r["ojeras"]
+	if ojeras > 0:
 		c = capa()
 		d = ImageDraw.Draw(c)
-		elipse(d, cx + (.002 if cx > 0 else -.002), OJO_Y - .0085, .013, .004, (90, 55, 60, round(110 * f["ojeras"])))
+		elipse(d, cx + (.002 if cx > 0 else -.002), oy - .0085, .013, .004, (80, 55, 68, round(110 * min(1.2, ojeras))))
 		sumar(base, c, .0025)
 	# Almendra del ojo.
 	almendra = []
 	for k in range(25):
 		t = k / 24
 		x = cx - ancho + 2 * ancho * t
-		almendra.append((x, OJO_Y + alto * math.sin(math.pi * t) ** .8 * (1.0 + .25 * (t - .5) * (1 if cx > 0 else -1))))
+		almendra.append((x, oy + alto * math.sin(math.pi * t) ** .8 * (1.0 + .25 * (t - .5) * (1 if cx > 0 else -1))))
 	for k in range(25):
 		t = 1 - k / 24
 		x = cx - ancho + 2 * ancho * t
-		almendra.append((x, OJO_Y - alto * .7 * math.sin(math.pi * t) ** .9))
+		almendra.append((x, oy - alto * .7 * math.sin(math.pi * t) ** .9))
 	mascara = Image.new("L", (ANCHO, ALTO), 0)
 	ImageDraw.Draw(mascara).polygon([px(*p) for p in almendra], fill=255)
 	interior = capa()
 	d = ImageDraw.Draw(interior)
-	d.rectangle([(0, 0), (ANCHO, ALTO)], fill=(176, 160, 148, 255))
-	ix = cx + rnd.uniform(-.0006, .0006)
-	elipse(d, ix, OJO_Y + .0004, .0066, .0066, tono(f["iris"], 1.0))
-	elipse(d, ix, OJO_Y + .0004, .0048, .0048, tono(f["iris"], .75))
-	elipse(d, ix, OJO_Y + .0004, .0025, .0025, (12, 9, 8, 255))
-	elipse(d, ix - .0017, OJO_Y + .0022, .0009, .0009, (235, 230, 225, 255))
+	e = r["esclera"]
+	d.rectangle([(0, 0), (ANCHO, ALTO)], fill=tuple(round(v * e + 150 * (1 - e)) for v in (176, 160, 148)) + (255,))
+	ix = cx + rnd.uniform(-.0006, .0006) + (r["bizco"] if cx > 0 else 0)
+	iris = 1 - (1 - r["pupila"]) * .45
+	elipse(d, ix, oy + .0004, .0066 * iris, .0066 * iris, tono(f["iris"], 1.0))
+	elipse(d, ix, oy + .0004, .0048 * iris, .0048 * iris, tono(f["iris"], .75))
+	elipse(d, ix, oy + .0004, .0025 * r["pupila"], .0025 * r["pupila"], (12, 9, 8, 255))
+	elipse(d, ix - .0017 * iris, oy + .0022 * iris, .0009, .0009, (235, 230, 225, round(255 * r["brillo"])))
 	# Sombra del párpado sobre el blanco.
 	for k in range(6):
-		elipse(d, cx, OJO_Y + alto * 1.35 - k * .0004, ancho * 1.1, alto * .55, (60, 40, 35, 26))
+		elipse(d, cx, oy + alto * 1.35 - k * .0004, ancho * 1.1, alto * .55, (60, 40, 35, 26))
 	interior.putalpha(mascara.filter(ImageFilter.GaussianBlur(m(.0004))))
 	sumar(base, interior)
 	# Línea de pestañas arriba, más fina abajo, y pliegue del párpado.
@@ -143,11 +167,14 @@ def ojo(base, cx, f, rnd):
 
 def ceja(base, cx, f):
 	lado = 1 if cx > 0 else -1
+	r = f["raro"]
+	cx += lado * r["separa"] * .5
+	oy = OJO_Y + lado * r["desnivel"] * .3
 	pts = []
 	for k in range(16):
 		t = k / 15
 		x = cx - lado * .015 + lado * .033 * t
-		pts.append((x, OJO_Y + .015 + .0045 * math.sin(math.pi * min(1.0, t * 1.25)) - .002 * t))
+		pts.append((x, oy + .015 + .0045 * math.sin(math.pi * min(1.0, t * 1.25)) - .002 * t))
 	c = capa()
 	d = ImageDraw.Draw(c)
 	for k, (x, y) in enumerate(pts[:-1]):
@@ -317,7 +344,7 @@ def arrugas(base, f):
 
 
 def pintar(nombre):
-	f = CARAS[nombre]
+	f = dict(CARAS[nombre], raro=RAREZA[nombre])
 	rnd = random.Random(f["semilla"])
 	base = piel(f["piel"], rnd)
 	# Mentón y cuello en sombra debajo del óvalo.
@@ -335,6 +362,13 @@ def pintar(nombre):
 	barba(base, f, rnd)
 	bigote(base, f, rnd)
 	pelo(base, f, rnd)
+	# Piel cerosa y fría: menos color y un velo azulado.
+	k = f["raro"]["frio"]
+	if k > 0:
+		gris = base.convert("L").convert("RGBA")
+		base = Image.blend(base, gris, k * .55)
+		base = Image.merge("RGBA", [b.point(lambda v, m=m: min(255, round(v * m)))
+			for b, m in zip(base.split(), (1 - .05 * k, 1 - .01 * k, 1 + .05 * k, 1))])
 	# Grano de cámara barata.
 	ruido = Image.effect_noise((ANCHO, ALTO), 10).convert("RGBA")
 	ruido.putalpha(22)
@@ -344,7 +378,8 @@ def pintar(nombre):
 	base.convert("RGB").save(salida)
 	ojos = [px(-OJO_X, OJO_Y), px(OJO_X, OJO_Y), px(0, BOCA_Y)]
 	puntos = ["%.1f,%.1f" % p for p in ojos]
-	subprocess.run([sys.executable, str(RAIZ / "herramientas" / "caras.py"), nombre, str(salida)] + puntos, check=True)
+	calidad = ["--colores", str(f["raro"]["colores"]), "--jpeg", str(f["raro"]["jpeg"])]
+	subprocess.run([sys.executable, str(RAIZ / "herramientas" / "caras.py"), nombre, str(salida)] + puntos + calidad, check=True)
 
 
 if __name__ == "__main__":

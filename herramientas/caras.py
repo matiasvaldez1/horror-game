@@ -2,12 +2,14 @@
 """Convierte una foto de frente en la textura de cara de un personaje.
 
 Uso:
-  python3 herramientas/caras.py mariana foto.png 412,540 610,538 511,742
+  python3 herramientas/caras.py mariana foto.png 412,540 610,538 511,742 [--colores 48] [--jpeg 0]
 
 Los tres pares son, en píxeles de la foto: centro del ojo izquierdo de la imagen,
 centro del ojo derecho y centro de la boca. La salida es juego/caras/<id>.png,
 alineada con la cabeza de personas.gd y con los bordes desvanecidos.
+--colores baja la paleta y --jpeg (calidad, 0 = sin) le pasa una compresión de foto vieja.
 """
+import io
 import sys
 from pathlib import Path
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
@@ -43,10 +45,17 @@ def resolver(m, v):
 
 
 def main():
-    if len(sys.argv) != 6:
+    args = sys.argv[1:]
+    opciones = {"--colores": 48, "--jpeg": 0}
+    for clave in opciones:
+        if clave in args:
+            i = args.index(clave)
+            opciones[clave] = int(args[i + 1])
+            del args[i:i + 2]
+    if len(args) != 5:
         raise SystemExit(__doc__)
-    nombre, foto = sys.argv[1], sys.argv[2]
-    origen = [tuple(float(n) for n in p.split(",")) for p in sys.argv[3:6]]
+    nombre, foto = args[0], args[1]
+    origen = [tuple(float(n) for n in p.split(",")) for p in args[2:5]]
     destino = [a_pixel(-OJO_X, OJO_Y, SUPER), a_pixel(OJO_X, OJO_Y, SUPER), a_pixel(0, BOCA_Y, SUPER)]
     imagen = ImageOps.exif_transpose(Image.open(foto)).convert("RGB")
     # PIL pide la transformación inversa: de cada píxel de salida al de la foto.
@@ -55,8 +64,13 @@ def main():
     b = resolver(m, [o[1] for o in origen])
     grande = imagen.transform((ANCHO * SUPER, ALTO * SUPER), Image.AFFINE, a + b, Image.BICUBIC)
     cara = grande.resize((ANCHO, ALTO), Image.LANCZOS)
+    if opciones["--jpeg"] > 0:
+        # Bloques y bordes sucios de una cámara digital barata, sin llegar a romper la cara.
+        buf = io.BytesIO()
+        cara.save(buf, "JPEG", quality=opciones["--jpeg"], subsampling=2)
+        cara = Image.open(io.BytesIO(buf.getvalue())).convert("RGB")
     # Algo de dureza de época: menos colores y un leve contraste, sin correr el tono de la piel.
-    cara = ImageEnhance.Contrast(cara).enhance(1.12).quantize(colors=48, dither=Image.Dither.NONE).convert("RGB")
+    cara = ImageEnhance.Contrast(cara).enhance(1.12).quantize(colors=opciones["--colores"], dither=Image.Dither.NONE).convert("RGB")
     # La foto solo cubre el óvalo de la cabeza: ancho por altura según personas.gd.
     filas = [(.012, .042), (.036, .074), (.085, .086), (.127, .09), (.175, .086), (.2, .07)]
     alfa = Image.new("L", (ANCHO, ALTO), 0)

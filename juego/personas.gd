@@ -11,6 +11,20 @@ var _vidrios := {}
 # así no ilumina el vidrio ni a nadie que esté del otro lado de una puerta.
 const CAPA_CARA := 12
 const RELLENO := {"mariana":.75,"hombre":.4,"ruben":.6,"sergio":.16,"cliente":.55}
+# Lo que no termina de cerrar en cada cara, muy de a poco (las rarezas del retrato están en pintar_caras.py).
+# demora: segundos que siguen mirando después de que se les suelta la mirada.
+# desfase: el párpado derecho baja un instante después que el izquierdo.
+# labios: segundos que tarda la boca en arrancar y en parar respecto de la voz.
+# tic: cada cuántos segundos, más o menos, la cabeza da un respingo chico (0 = nunca).
+# menton: cuánto se estira la mandíbula hacia abajo, en metros.
+# boca: cuánto más alta queda la comisura derecha, en metros: una sonrisa a medias que los ojos no acompañan.
+const RAREZA := {
+	"sergio": {"demora":.15,"desfase":0.0,"labios":0.0,"tic":0.0,"menton":0.0,"boca":.0005},
+	"mariana": {"demora":.1,"desfase":0.0,"labios":0.0,"tic":0.0,"menton":0.0,"boca":0.0},
+	"ruben": {"demora":.4,"desfase":.03,"labios":.07,"tic":24.0,"menton":.002,"boca":.0012},
+	"cliente": {"demora":.35,"desfase":0.0,"labios":.06,"tic":20.0,"menton":.002,"boca":.0022},
+	"hombre": {"demora":.9,"desfase":.06,"labios":.17,"tic":10.0,"menton":.006,"boca":.0018},
+}
 
 class Actor:
 	var raiz: Node3D
@@ -27,6 +41,14 @@ class Actor:
 	var pies: Array[Node3D] = []
 	var munecas: Array[Node3D] = []
 	var pupilas: Node3D
+	var parpados: Array[Node3D] = []
+	var labio := 0.0
+	var labio_habla := false
+	var labio_espera := 0.0
+	var soltar := 0.0
+	var tic := 0.0
+	var tic_t := -1.0
+	var tic_giro := Vector3.ZERO
 	var llaves: Node3D
 	var mopa: Node3D
 	var camino: Array[Vector3] = []
@@ -133,6 +155,9 @@ class Pieza:
 		parte.material_override = mat
 		padre.add_child(parte)
 		return parte
+
+func _raro(a:Actor,clave:String) -> float:
+	return RAREZA[a.id][clave] if RAREZA.has(a.id) else 0.0
 
 func _articulacion(padre:Node3D,pos:Vector3) -> Node3D:
 	var nodo := Node3D.new()
@@ -362,7 +387,7 @@ func _cara(a:Actor,id:String):
 	var mujer := id=="mariana"
 	var ruben := id=="ruben"
 	var menton := .045 if mujer else .06
-	p.forma([[.009,menton,.056,.037],[.036,.077,.084,.019],[.085,.09,.105,.008],[.127,.096,.108,.004],[.181,.094,.11,-.001],[.223,.072,.089,-.006],[.245,.03,.041,-.009]],a.piel,12)
+	p.forma([[.009-_raro(a,"menton"),menton,.056,.037],[.036,.077,.084,.019],[.085,.09,.105,.008],[.127,.096,.108,.004],[.181,.094,.11,-.001],[.223,.072,.089,-.006],[.245,.03,.041,-.009]],a.piel,12)
 	# Puente y alas de la nariz, sien, orejas y arcos superciliares.
 	if not a.foto:
 		p.forma([[.074,.014,.011,.111],[.082,.018,.021,.114],[.097,.011,.014,.112],[.137,.009,.006,.105]],a.piel,6)
@@ -411,15 +436,18 @@ func _cara(a:Actor,id:String):
 		return
 	p = Pieza.new()
 	var pupila := Pieza.new()
+	# Al camionero, sin foto, le toca lo suyo: un ojo apenas más alto, pupilas chicas y una que se va.
+	var raro := id=="cliente"
 	for l in [-1,1]:
-		p.frente(l*.034,0,.001,.033,.011,"#dbbb9e")
-		pupila.frente(l*.034,0,.002,.013,.011,"#2a1c19")
-		p.frente(l*.034,.005,.003,.035,.004,"#47332c")
+		var alto:float = .0015*l if raro else 0.0
+		p.frente(l*.034,alto,.001,.033,.011,"#d0b9a4" if raro else "#dbbb9e")
+		pupila.frente(l*.034+(.0012 if raro and l>0 else 0.0),alto,.002,.011 if raro else .013,.0095 if raro else .011,"#2a1c19")
+		p.frente(l*.034,alto+.005,.003,.035,.004,"#47332c")
 	p.terminar(a.ojos,_material)
 	a.pupilas = _articulacion(a.ojos,Vector3.ZERO)
 	pupila.terminar(a.pupilas,_material)
 	p = Pieza.new()
-	p.frente(0,0,.0,.052,.006,"#773e34" if mujer else "#523930")
+	p.frente(0,0,.0,.052,.006,"#773e34" if mujer else "#523930",_raro(a,"boca"))
 	p.terminar(a.boca,_material)
 
 ## Caras de foto: juego/caras/<id>.png, generadas con herramientas/caras.py.
@@ -512,14 +540,18 @@ func _mascara(a:Actor):
 	malla.material_override = m
 	malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	a.cabeza.add_child(malla)
-	# Párpados que solo aparecen al parpadear, y una boca que se abre al hablar.
-	var p := Pieza.new()
+	# Párpados que solo aparecen al parpadear, uno por ojo, y una boca que se abre al hablar.
+	# Son un poco más altos que el ojo: en algunas caras los ojos no están a la misma altura.
 	for l in [-1,1]:
-		p.frente(l*.034,.0,.0045,.03,.014,a.parpado)
-	p.terminar(a.ojos,_material)
+		var p := Pieza.new()
+		p.frente(l*.034,.0,.0045,.031,.017,a.parpado)
+		var lado := _articulacion(a.ojos,Vector3.ZERO)
+		p.terminar(lado,_material)
+		lado.hide()
+		a.parpados.append(lado)
 	a.pupilas = _articulacion(a.ojos,Vector3.ZERO)
-	p = Pieza.new()
-	p.frente(0,0,.004,.036,.004,"#2a1714")
+	var p := Pieza.new()
+	p.frente(0,0,.004,.036,.004,"#2a1714",_raro(a,"boca"))
 	p.terminar(a.boca,_material)
 
 func _ropa(a:Actor,id:String):
@@ -624,6 +656,12 @@ func ubicar(id:String,pos:Vector3,yaw:float):
 	a.tanteo = false
 	a.ladeo = 0.0
 	a.resortes.clear()
+	a.soltar = 0.0
+	a.labio = 0.0
+	a.labio_habla = false
+	a.labio_espera = 0.0
+	a.tic_t = -1.0
+	a.tic = a.azar.randf_range(.6,1.5)*_raro(a,"tic")
 	a.raiz.show()
 	a.area.collision_layer = 0 if id=="nico" else 2
 	_animar(a,0.0)
@@ -674,6 +712,11 @@ func mirar(id:String,objetivo):
 	# Un cambio de mirada grande suele venir con un parpadeo.
 	if objetivo!=null and str(objetivo)!=str(a.mira) and a.vigila==null and a.parpadeo>.4 and a.azar.randf()<.5:
 		a.parpadeo = 0.0
+	# Al soltarlo, algunos siguen mirando un instante de más.
+	if objetivo==null and a.mira!=null and _raro(a,"demora")>0.0:
+		a.soltar = _raro(a,"demora")
+		return
+	a.soltar = 0.0
 	a.mira = objetivo
 
 func cabeza_global(id:String) -> Vector3:
@@ -1090,6 +1133,9 @@ func _brazo(a:Actor,nombre:String,i:int,s:float,objetivo=null,cual:int=0) -> Arr
 func _animar(a:Actor,dt:float):
 	a.tiempo += dt
 	var t := a.tiempo
+	if a.soltar>0.0:
+		a.soltar -= dt
+		if a.soltar<=0.0: a.mira = null
 	var parado := a.camino.is_empty() and a.rapidez<.01
 	a.marcha = move_toward(a.marcha,clampf(a.rapidez/.5,0.0,1.0),dt*6.0)
 	a.voz = move_toward(a.voz,1.0 if a.habla else 0.0,dt*4.5)
@@ -1169,19 +1215,41 @@ func _animar(a:Actor,dt:float):
 	# Límites del cuello, por más que se sumen mirada y gesto.
 	cabeza = Vector3(clampf(cabeza.x,-.72,.75),clampf(cabeza.y,-1.24,1.24),clampf(cabeza.z,-.34,.34))
 	a.cabeza.rotation = _resorte(a,"cabeza",cabeza,dt,2.4,.8)
+	# Un respingo de la cabeza cada tanto, seco, que el resorte no alcanza a suavizar.
+	if _raro(a,"tic")>0.0:
+		if a.tic_t<0.0:
+			a.tic -= dt
+			if a.tic<=0.0:
+				a.tic_t = 0.0
+				a.tic_giro = Vector3(a.azar.randf_range(-.02,.03),a.azar.randf_range(-.035,.035),a.azar.randf_range(-.04,.04))
+		else:
+			a.tic_t += dt
+			a.cabeza.rotation += a.tic_giro*sin(PI*minf(a.tic_t/.16,1.0))
+			if a.tic_t>=.16:
+				a.tic_t = -1.0
+				a.tic = a.azar.randf_range(.6,1.5)*_raro(a,"tic")
 	# Los ojos llegan antes que la cabeza.
 	var ojos := Vector2(ang.x+guia-a.cabeza.rotation.y-a.cuerpo.rotation.y,ang.y-a.cabeza.rotation.x)
 	if punto==null and fijo==0.0: ojos = Vector2(guia*.8,0)
 	a.pupilas.position = _resorte(a,"ojos",Vector3(clampf(ojos.x*.025,-.008,.008),clampf(-ojos.y*.012,-.003,.003),0),dt,7.0,.9)
 	var silaba := clampf(.5+.5*sin(t*11.3)*sin(t*3.7+.6)+.25*sin(t*17.9),0.0,1.0)
-	a.boca.scale.y = 1.0+v*1.3*silaba
+	# La boca sigue a la voz con su propio tiempo: en algunos llega tarde y se queda moviendo un instante.
+	if a.habla!=a.labio_habla:
+		a.labio_espera += dt
+		if a.labio_espera>=_raro(a,"labios"): a.labio_habla = a.habla
+	else: a.labio_espera = 0.0
+	a.labio = move_toward(a.labio,1.0 if a.labio_habla else 0.0,dt*4.5)
+	a.boca.scale.y = 1.0+a.labio*1.3*silaba
 	a.parpadeo -= dt
-	if a.parpadeo<-.11:
+	var desfase := _raro(a,"desfase")
+	if a.parpadeo<-.11-desfase:
 		if a.id=="hombre": a.parpadeo = a.azar.randf_range(9.0,16.0) if vigilando else a.azar.randf_range(6.5,12.0)
 		# De vez en cuando, un parpadeo doble.
 		elif a.azar.randf()<.12: a.parpadeo = .16
 		else: a.parpadeo = a.azar.randf_range(2.4,5.2)
-	if a.foto: a.ojos.visible = a.parpadeo<0.0
+	if a.foto:
+		a.parpados[0].visible = a.parpadeo<0.0 and a.parpadeo>=-.11
+		a.parpados[1].visible = a.parpadeo<-desfase
 	else: a.ojos.scale.y = .13 if a.parpadeo<0.0 else 1.0
 	if a.mopa: a.mopa.rotation.y = a.cuerpo.rotation.y
 	if a.llaves:
