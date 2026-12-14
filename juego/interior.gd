@@ -8,6 +8,7 @@ var _crt: SubViewport
 var visor:Label3D
 var papel:Node3D
 var ticket:Area3D
+var radio:Node3D
 var _elapsed := 0.0
 
 func build(geometry) -> void:
@@ -290,12 +291,12 @@ func _radio() -> void:
 	_b(-2.57,1.176,2.238,0.255,0.244,0.026,"#242524")
 	for i in 11:
 		_b(-2.572,1.069+0.021*i,2.256,0.241,0.005,0.014,"#5c5753")
-	_b(-2.328,1.239,2.248,0.185,0.077,0.019,"#c9954c",false,0.36)
-	_text("AM  740",-2.328,1.236,2.262,0.148,"#452d13")
-	for x in [-2.37,-2.275]:
-		_c(x,1.122,2.262,0.03,0.045,"#92836e").rotation.x = PI/2
 	_c(-2.715,1.52,2.109,0.005,0.47,"#8d8b80").rotation.z = 0.19
-	g.action(self,Vector3(-2.47,1.19,2.24),Vector3(0.54,0.319,0.23),"radio","Usar la radio")
+	# El dial, las perillas y las estaciones están en radio.gd.
+	radio = preload("res://radio.gd").new()
+	radio.position = Vector3(-2.47,1.19,2.24)
+	add_child(radio)
+	radio.build(g)
 
 ## Heladeras: filas de abajo (j = 0) hacia arriba. Cada fila tiene tres marcas de a tres lugares.
 const HELADERAS := [

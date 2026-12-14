@@ -58,9 +58,9 @@ func preparar_canales():
 func canal_de(id:String) -> String:
 	if id.begins_with("baldosa") or id.begins_with("piedra"): return "Pasos"
 	if id.begins_with("clima_"): return "Ambiente"
+	if id.begins_with("radio"): return "Radio"
 	match id:
 		"ventana","lluvia","heladera","tubos","gotera","camion": return "Ambiente"
-		"radio": return "Radio"
 		"pava_hervor", "tension_drone", "tension_pulso", "tension_cuerdas", "zumbido_tenso": return "Ambiente"
 		"pava_silbido": return "Alertas"
 		"fijo","alarma","sms","timbre": return "Alertas"
@@ -77,10 +77,10 @@ var compresor:AudioStreamPlayer3D
 var canilla: AudioStreamPlayer3D
 var _rain: AudioStreamPlayer
 var _window: AudioStreamPlayer
-var _radio: AudioStreamPlayer3D
+## La radio del mostrador (radio.gd): estaciones, volumen y dial.
+var radio: Node3D
 var _truck: AudioStreamPlayer3D
 var _wet_mix := 0.0
-var _radio_on := false
 var _last_step := -1
 var _traffic_wait := 14.0
 var _rng := RandomNumberGenerator.new()
@@ -165,7 +165,8 @@ func build(player: Node3D) -> void:
 		_capas[id] = capa
 		_capa_meta[id] = 0.0
 	canilla = _place("gotera", Vector3(9.54, 0.94, -1.7), -12.0, 1.6, true)
-	_radio = _place("radio", Vector3(-2.47, 1.19, 2.24), -15.0, 3.5, true, false)
+	radio = get_tree().get_first_node_in_group("radio")
+	if radio: radio.conectar(self)
 	_truck = _place("camion", Vector3(0, 1.3, -23), -14.0, 20.0)
 	for quien in ["mariana", "hombre", "ruben", "nico", "diego"]:
 		for i in 3:
@@ -203,8 +204,6 @@ func _process(delta: float) -> void:
 		if z > 0.001 and not _zumbido.playing: _zumbido.play()
 		elif z <= 0.001 and _zumbido.playing: _zumbido.stop()
 		_tubos.volume_db = -26.0 - 30.0 * z / db_to_linear(-16.0)
-	var duck := _alarma.playing or _timbre.playing
-	_radio.volume_db = move_toward(_radio.volume_db, -23.0 if duck else -15.0, delta*18.0)
 	var target := 0.0 if _inside else 1.0
 	_wet_mix = move_toward(_wet_mix, target, delta * 1.45)
 	_rain.volume_db = -14.0 + lluvia_db + linear_to_db(maxf(0.001, _wet_mix))
@@ -327,15 +326,6 @@ func descolgar() -> void:
 
 func set_inside(inside: bool) -> void:
 	_inside = inside
-
-func set_radio(on: bool) -> void:
-	if on != _radio_on:
-		_radio_on = on
-		if on:
-			_radio.play(_rng.randf_range(0.0, _radio.stream.get_length()))
-		else:
-			_radio.stop()
-		play_fx("clic", _radio.global_position)
 
 func step(pos: Vector3, inside: bool) -> void:
 	_last_step = (_last_step + _rng.randi_range(1, 3)) % 4

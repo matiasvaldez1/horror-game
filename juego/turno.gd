@@ -242,6 +242,19 @@ func _input(event):
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
 		if mano: objetos.inspeccionar(event.pressed)
 		else: nico.enfocar = event.pressed
+	# Con las manos libres, la rueda y Z X sobre la radio giran sus perillas.
+	if not mano and is_instance_valid(blanco) and str(blanco.get_meta("id")).begins_with("radio"):
+		var giro := 0
+		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			giro = 1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1
+		elif event is InputEventKey and event.pressed and event.keycode in [KEY_Z,KEY_X]:
+			giro = 1 if event.keycode==KEY_X else -1
+		if giro!=0:
+			if blanco.get_meta("id")=="radio_dial":
+				var llega:int = sonido.radio.sintonizar(giro*.01)
+				if llega>=0 and sonido.radio.encendida: hud.aviso(sonido.radio.rotulo(llega))
+			else: sonido.radio.volumen(sonido.radio.nivel+giro*.05)
+			return
 	if mano:
 		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 			# Las herramientas se usan con el clic sostenido, no se revolean.
@@ -355,11 +368,14 @@ func usar(a:CollisionObject3D):
 			if volvio: hud.aviso("BXR 406. Era el mismo auto que había atendido hacía dos horas.",4.3)
 			elif etapa=="llega": hud.aviso("Recién entraba. Esperé a que frenara.")
 			else: hud.aviso("Un Renault 9 blanco. BXR 406.")
-		"radio":
-			radio = not radio
-			sonido.set_radio(radio)
-			a.set_meta("prompt","Apagar la radio" if radio else "Prender la radio")
-			hud.aviso("AM 740" if radio else "Apagué la radio.")
+		"radio","radio_volumen":
+			sonido.radio.prendida(not sonido.radio.encendida)
+			radio = sonido.radio.encendida
+			hud.aviso(sonido.radio.rotulo(sonido.radio.actual()) if radio else "Apagué la radio.")
+		"radio_dial":
+			sonido.radio.prendida(true)
+			radio = true
+			hud.aviso(sonido.radio.rotulo(sonido.radio.siguiente()))
 		"cafe":
 			sonido.play_fx("cafe",pos)
 			# El relevo es a las seis: la frase sale del reloj de pantalla.
