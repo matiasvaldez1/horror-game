@@ -17,6 +17,8 @@ const GAIN := {
 	"bolsa": -11.0, "tapa": -6.0, "gato": -9.0, "trapear": -13.0, "barrer": -13.0, "estante": -10.0,
 	"frotar": -15.0, "varilla": -11.0, "rafaga": -9.0, "perro": -10.0, "bocina": -9.0,
 	"persiana": -8.0, "compresor": -13.0,
+	# Pava: hervor a borbotones, chirrido en el anafe y pava seca.
+	"pava_borbotones": -12.0, "pava_chirrido": -13.0, "pava_seca": -15.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
@@ -27,6 +29,8 @@ const RADIOS := {
 	"pasos_afuera": 10.0, "puerta_tension": 10.0, "rotura_vidrio": 4.0,
 	"tapa": 8.0, "gato": 6.0, "rafaga": 14.0, "perro": 30.0, "bocina": 40.0,
 	"persiana": 8.0, "compresor": 5.0,
+	# Pava.
+	"pava_borbotones": 2.4, "pava_chirrido": 2.2, "pava_seca": 2.0,
 }
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
 

@@ -187,8 +187,8 @@ func pista():
 		elif objetos.carga>=0.0:
 			var n := clampi(roundi(objetos.carga/.8*8),0,8)
 			partes.append("Fuerza  "+"▮".repeat(n)+"▯".repeat(8-n))
-		elif objetos.mirando: partes.append("Mouse  Girar    Rueda  Acercar")
-		else: partes.append("Clic  Tirar    Clic der.  Mirar    Q  Dejar")
+		elif objetos.mirando: partes.append("Mouse  Girar    Rueda  Acercar    T  Enderezar")
+		else: partes.append("Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar")
 		texto = "    ".join(partes)
 	elif texto=="" and blanco:
 		texto = indicio if indicio!="" else "[E]  "+str(blanco.get_meta("prompt"))
@@ -217,6 +217,9 @@ func _input(event):
 	if not is_node_ready(): return
 	# Soltar la E corta la reposición sostenida, pase lo que pase en pantalla.
 	if event is InputEventKey and event.keycode==KEY_E and not event.pressed: tareas.soltar_e()
+	# Soltar Z o X corta el giro aunque la tecla se suelte en pausa o en una charla.
+	if event is InputEventKey and event.keycode in [KEY_Z,KEY_X] and not event.pressed:
+		if objetos.girando==(1.0 if event.keycode==KEY_Z else -1.0): objetos.girando = 0.0
 	if dev and dev.panel.visible: return
 	var tecla:bool = event is InputEventKey and event.pressed and not event.echo
 	var click:bool = event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT
@@ -263,7 +266,15 @@ func _input(event):
 			elif objetos.carga>=0.0: objetos.tirar()
 			return
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-			objetos.acercar(-.04 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .04)
+			# Con Shift la rueda gira de a quince grados. Sola, acerca o aleja.
+			if event.shift_pressed: objetos.girar(PI/12 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -PI/12)
+			else: objetos.acercar(-.04 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .04)
+			return
+		if tecla and event.keycode in [KEY_Z,KEY_X]:
+			objetos.girando = 1.0 if event.keycode==KEY_Z else -1.0
+			return
+		if tecla and event.keycode==KEY_T:
+			objetos.enderezar()
 			return
 		if tecla and event.keycode==KEY_Q:
 			objetos.soltar()

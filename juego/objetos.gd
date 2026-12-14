@@ -19,6 +19,11 @@ var carga := -1.0
 var sorbo := 0.0
 var _sacudir := 0.0
 var _soltar_lejos := 0.0
+## Giro con Z y X mientras se lleva algo: -1, 0 o 1.
+var girando := 0.0
+## Lo que se para (mate, termo, pava) se lleva derecho y sólo gira sobre su eje.
+var _nivel := false
+var _nivel_yaw := 0.0
 var _silencio := 2.0
 var _queja := 0.0
 var _azar := RandomNumberGenerator.new()
@@ -206,6 +211,9 @@ func agarrar(b:RigidBody3D):
 	# Lo que estaba apoyado encima no puede quedar dormido en el aire.
 	despertar(b.global_position,.6)
 	_relativa = j.nico.cam.global_basis.inverse()*mano.global_basis.orthonormalized()
+	_nivel = b.has_meta("parado")
+	_nivel_yaw = angle_difference(_yaw(j.nico.cam.global_basis),_yaw(mano.global_basis))
+	girando = 0.0
 	distancia = clampf(j.nico.cam.global_position.distance_to(mano.global_position),.55,.8)
 	# Las herramientas largas se toman siempre igual y no chocan mientras se usan.
 	if b.has_meta("pose"):
@@ -222,6 +230,8 @@ func soltar(con_cuidado:=true):
 	var b := mano
 	mano = null
 	mirando = false
+	girando = 0.0
+	_nivel = false
 	carga = -1.0
 	sorbo = 0.0
 	b.gravity_scale = 1.0
@@ -233,7 +243,64 @@ func soltar(con_cuidado:=true):
 	if con_cuidado:
 		b.linear_velocity = b.linear_velocity.limit_length(.6)
 		b.angular_velocity = Vector3.ZERO
+		# Dejar con cuidado respeta el giro. Lo que se para queda derecho y se apoya sin caer.
+		if b.has_meta("parado"):
+			_derecho_y_apoyado(b)
+			# Q llega desde _input: el paso de física pisaría la posición. Se repite al empezar el próximo.
+			get_tree().physics_frame.connect(_derecho_y_apoyado.bind(b),CONNECT_ONE_SHOT)
 		j.sonido.play_fx("soltar",b.global_position)
+
+func _derecho_y_apoyado(b:RigidBody3D):
+	if b==mano: return
+	b.global_basis = Basis(Vector3.UP,_yaw(b.global_basis))
+	b.angular_velocity = Vector3.ZERO
+	_apoyar(b)
+
+## Lo apoya en la superficie que se mira, si está a mano. Si no, lo baja hasta lo que tiene abajo.
+func _apoyar(b:RigidBody3D):
+	var medio := _alto(b)*.5
+	var mundo := get_world_3d().direct_space_state
+	var cam:Camera3D = j.nico.cam
+	var mira := PhysicsRayQueryParameters3D.create(cam.global_position,cam.global_position-cam.global_basis.z*1.6,1)
+	var punto := mundo.intersect_ray(mira)
+	if not punto.is_empty() and punto.normal.y>.7:
+		var ahi:Vector3 = punto.position+Vector3.UP*(medio+.004)
+		if _libre(b,ahi):
+			b.global_position = ahi
+			b.linear_velocity = Vector3.ZERO
+			return
+	var desde := b.global_position+Vector3.UP*medio
+	var consulta := PhysicsRayQueryParameters3D.create(desde,desde+Vector3.DOWN*1.4,1|CAPA,[b.get_rid()])
+	var piso := mundo.intersect_ray(consulta)
+	if piso.is_empty() or piso.normal.y<.7: return
+	var destino := Vector3(b.global_position.x,piso.position.y+medio+.004,b.global_position.z)
+	if destino.y<b.global_position.y and _libre(b,destino):
+		b.global_position = destino
+		b.linear_velocity = Vector3.ZERO
+
+func _alto(b:RigidBody3D) -> float:
+	for c in b.get_children():
+		if c is CollisionShape3D:
+			if c.shape is CylinderShape3D: return c.shape.height
+			if c.shape is BoxShape3D: return c.shape.size.y
+	return .1
+
+## Hay lugar para el objeto en esa posición, sin meterse en el escenario.
+func _libre(b:RigidBody3D, pos:Vector3) -> bool:
+	for c in b.get_children():
+		if c is CollisionShape3D:
+			var consulta := PhysicsShapeQueryParameters3D.new()
+			consulta.shape = c.shape
+			consulta.transform = Transform3D(b.global_basis,pos)
+			consulta.collision_mask = 1
+			return get_world_3d().direct_space_state.intersect_shape(consulta,1).is_empty()
+	return true
+
+## Rumbo horizontal de una base: el ángulo sobre el eje vertical.
+func _yaw(base:Basis) -> float:
+	var x := Vector2(base.x.x,base.x.z)
+	if x.length()>.3: return atan2(-base.x.z,base.x.x)
+	return atan2(base.z.x,base.z.z)
 
 func tirar():
 	if not mano: return
@@ -256,8 +323,36 @@ func sacudir(segundos:float):
 
 func rotar(delta:Vector2):
 	if mano and j.mate and mano==j.mate.mate: j.mate.al_rotar(delta)
+	_suelto()
 	var k := .0085
 	_relativa = (Basis(Vector3.UP,delta.x*k)*Basis(Vector3.RIGHT,delta.y*k)*_relativa).orthonormalized()
+
+## Gira lo que se lleva sobre el eje vertical del mundo, sin mirarlo de cerca.
+func girar(angulo:float):
+	if not mano or mano.has_meta("pose"): return
+	if _nivel:
+		_nivel_yaw = wrapf(_nivel_yaw+angulo,-PI,PI)
+		return
+	var base:Basis = j.nico.cam.global_basis
+	_relativa = (base.inverse()*Basis(Vector3.UP,angulo)*base*_relativa).orthonormalized()
+
+## Endereza lo que se lleva: queda parado y conserva el rumbo.
+func enderezar():
+	if not mano or mano.has_meta("pose"): return
+	var base:Basis = j.nico.cam.global_basis
+	_nivel_yaw = angle_difference(_yaw(base),_yaw(base*_relativa)) if not _nivel else _nivel_yaw
+	_nivel = true
+	j.sonido.play_fx("agarrar",mano.global_position)
+
+func _derecho(base:Basis) -> Basis:
+	return Basis(Vector3.UP,_yaw(base)+_nivel_yaw)
+
+# Girar con el mouse suelta el nivel: desde ahí el giro es libre.
+func _suelto():
+	if not _nivel or not mano: return
+	var base:Basis = j.nico.cam.global_basis
+	_relativa = base.inverse()*_derecho(base)
+	_nivel = false
 
 func acercar(paso:float):
 	distancia = clampf(distancia+paso,.32,1.1)
@@ -311,7 +406,8 @@ func _sostener(dt:float):
 		meta += base.y*sin(_sacudir*48.0)*.035
 	var falta := meta-mano.global_position
 	mano.linear_velocity = (falta/maxf(dt,.001)*.55).limit_length(9.0)
-	var giro := base*_relativa
+	if girando!=0.0: girar(girando*dt*2.6)
+	var giro := _derecho(base) if _nivel else base*_relativa
 	if sorbo>0.0: giro = base*Basis(Vector3.RIGHT,.9)
 	var q := (giro.orthonormalized()*mano.global_basis.orthonormalized().inverse()).get_rotation_quaternion()
 	var angulo := q.get_angle()
@@ -326,7 +422,10 @@ func _sostener(dt:float):
 		mano.global_position = meta
 		_soltar_lejos = 0.0
 	elif _soltar_lejos>.25:
-		soltar(false)
+		# Trabado detrás del mostrador: si en la mano hay lugar, vuelve a la mano. Si no, se deja con cuidado.
+		_soltar_lejos = 0.0
+		if _libre(mano,meta): mano.global_position = meta
+		else: soltar()
 
 func romper(b:RigidBody3D):
 	var pos := b.global_position
