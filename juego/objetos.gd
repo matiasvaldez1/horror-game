@@ -34,31 +34,35 @@ func build(juego):
 	nuevo("calculadora","calculadora",Vector3(-2.93,m,2.38),"caja",Vector3(.09,.02,.145),"#2a2a2c",.12,"plastico")
 	nuevo("encendedor","encendedor",Vector3(.09,m,1.86),"caja",Vector3(.024,.08,.012),"#c5281c",.02,"plastico")
 	nuevo("encendedor2","encendedor",Vector3(.14,m,1.92),"caja",Vector3(.024,.08,.012),"#2e7fbd",.02,"plastico")
-	nuevo("atado","atado de puchos",Vector3(1.38,m,1.72),"caja",Vector3(.056,.088,.023),"#e7e1d0",.03,"carton")
+	_impreso(nuevo("atado",g.marca("marlbro").nombre,Vector3(1.38,m,1.72),"caja",Vector3(.056,.088,.023),"#e7e1d0",.03,"carton"),"marlbro")
 	# Canasto de ofertas al costado de la entrada al depósito.
 	g.box(self,Vector3(3.3,.2,1.3),Vector3(.62,.4,.46),"#4b5459",true)
 	g.box(self,Vector3(3.3,.42,1.3),Vector3(.64,.03,.48),"#a63a20")
 	g.label(self,"OFERTA",Vector3(3.3,.24,1.065),.42,"#ffe9a5",PI)
-	var golosinas := [["alfajor","alfajor","caja",Vector3(.092,.027,.072),"#1e4d9e",.05,"carton"],
-		["alfajor","alfajor","caja",Vector3(.092,.027,.072),"#e1b22a",.05,"carton"],
-		["papas","papas fritas","caja",Vector3(.16,.21,.06),"#d7372a",.06,"carton"],
-		["galletitas","galletitas","caja",Vector3(.2,.05,.07),"#3a6f3a",.18,"carton"],
-		["chicles","chicles","caja",Vector3(.06,.02,.11),"#9f2f86",.03,"carton"],
-		["lata","lata de gaseosa","lata",Vector3(.033,.122,.033),"#b7231b",.36,"lata"],
-		["lata","lata de gaseosa","lata",Vector3(.033,.122,.033),"#2a4b8c",.36,"lata"]]
+	# Cada golosina lleva la marca (parodia) que imprime su etiqueta y le da el nombre.
+	var golosinas := [["alfajor","unidad_jorgelin","caja",Vector3(.092,.027,.072),.05,"carton"],
+		["alfajor","unidad_guaymayen","caja",Vector3(.092,.027,.072),.05,"carton"],
+		["papas","leis","caja",Vector3(.16,.21,.06),.06,"carton"],
+		["galletitas","criolladas","caja",Vector3(.2,.05,.07),.18,"carton"],
+		["chicles","chicle_bueldent","caja",Vector3(.06,.02,.11),.03,"carton"],
+		["lata","lata_cola","lata",Vector3(.033,.122,.033),.36,"lata"],
+		["lata","lata_spid","lata",Vector3(.033,.122,.033),.36,"lata"]]
 	for i in golosinas.size():
 		var o:Array = golosinas[i]
-		nuevo(o[0]+str(i),o[1],Vector3(3.08+(i%3)*.2,.43+i*.07,1.19+floori(i/3.0)*.18),o[2],o[3],o[4],o[5],o[6])
+		var marca:Dictionary = g.marca(o[1])
+		_impreso(nuevo(o[0]+str(i),marca.nombre,Vector3(3.08+(i%3)*.2,.43+i*.07,1.19+floori(i/3.0)*.18),o[2],o[3],marca.color,o[4],o[5]),o[1])
 	# Huecos de las góndolas y frente de la heladera.
 	for z in [-1.401,.392]:
 		for cara in [-1,1]:
 			var pz:float = z+.408*cara
-			nuevo("lata_g"+str(z)+str(cara),"lata de gaseosa",Vector3(-3.714,1.212,pz),"lata",Vector3(.033,.122,.033),["#3e7d34","#d67f1f"][(cara+1)/2],.36,"lata")
-	nuevo("vino","vino en caja",Vector3(-1.62,0,-2.45),"caja",Vector3(.072,.19,.072),"#7b1f2a",1.05,"carton")
+			var lata:String = ["lata_esprait","lata_fanti"][(cara+1)/2]
+			_impreso(nuevo("lata_g"+str(z)+str(cara),g.marca(lata).nombre,Vector3(-3.714,1.212,pz),"lata",Vector3(.033,.122,.033),g.marca(lata).color,.36,"lata"),lata)
+	_impreso(nuevo("vino","vino Termidol en caja",Vector3(-1.62,0,-2.45),"caja",Vector3(.072,.19,.072),"#7b1f2a",1.05,"carton"),"termidol")
 	for i in 3:
-		nuevo("botella"+str(i),"botella de vidrio",Vector3(3.95+i*.2,1.11,-2.55+i*.35),"botella",Vector3(.042,.33,.042),["#355e33","#6b3a1a","#355e33"][i],1.1,"vidrio",true)
+		var envase:String = ["siete_op","kilmes","siete_op"][i]
+		_impreso(nuevo("botella"+str(i),"botella de "+g.marca(envase).nombre,Vector3(3.95+i*.2,1.11,-2.55+i*.35),"botella",Vector3(.042,.33,.042),["#355e33","#6b3a1a","#355e33"][i],1.1,"vidrio",true),envase)
 	# Depósito.
-	nuevo("bidon","bidón de aceite",Vector3(5.62,0,3.86),"caja",Vector3(.2,.29,.12),"#d8b221",1.4,"plastico")
+	_impreso(nuevo("bidon","bidón de aceite Elaión",Vector3(5.62,0,3.86),"caja",Vector3(.2,.29,.12),"#dfe3e6",1.4,"plastico"),"elaion")
 	nuevo("balde","balde",Vector3(5.52,0,1.12),"balde",Vector3(.14,.26,.14),"#2c66b1",.6,"plastico")
 	nuevo("cajon","cajón de envases",Vector3(6.55,0,1.1),"caja",Vector3(.42,.27,.32),"#a52a1d",1.8,"plastico")
 	nuevo("rollo","rollo de papel",Vector3(7.7,0,1.05),"rollo",Vector3(.055,.11,.055),"#ece7d9",.1,"carton")
@@ -69,12 +73,30 @@ func build(juego):
 	for p in [Vector3(-2.6,0,-6.1),Vector3(-1.7,0,-6.35)]:
 		nuevo("cono"+str(p.x),"cono",p,"cono",Vector3(.15,.46,.15),"#e05d1d",.9,"plastico")
 	nuevo("lata_vacia","lata vacía",Vector3(1.25,0,-5.45),"lata",Vector3(.033,.122,.033),"#9a9c9a",.02,"lata")
-	nuevo("agua","botella de agua",Vector3(2.05,0,-5.6),"botella",Vector3(.038,.3,.038),"#8cc5dd",.45,"plastico")
+	_impreso(nuevo("agua","botella de agua Villa del Norte",Vector3(2.05,0,-5.6),"botella",Vector3(.038,.3,.038),"#8cc5dd",.45,"plastico"),"villa_norte")
 	for i in 3:
 		nuevo("piedra"+str(i),"piedra",Vector3(-3.1+i*.35,0,-7.55),"piedra",Vector3(.07,.06,.08),"#6f6a62",.45,"madera")
 	# Baño.
 	nuevo("jabon","jabón",Vector3(9.78,.85,-1.84),"caja",Vector3(.08,.03,.05),"#e9b9c4",.1,"plastico")
 	nuevo("rollo_bano","rollo de papel",Vector3(10.45,0,-3.5),"rollo",Vector3(.055,.11,.055),"#efece2",.1,"carton")
+
+## Etiqueta impresa de un producto suelto (marcas.gd): arriba si es chato, al frente si es caja
+## y envolvente si es lata o botella. Solo se ve: no toca la colisión.
+func _impreso(b:RigidBody3D, marca:String):
+	# El tamaño sale de la colisión que armó nuevo(): caja o cilindro.
+	var forma:Shape3D = b.get_children().filter(func(n): return n is CollisionShape3D)[0].shape
+	if forma is CylinderShape3D:
+		var r:float = forma.radius
+		var h:float = forma.height
+		if b.get_meta("material")=="lata": g.etiqueta_tubo(b,Vector3.ZERO,r*1.03,h*.9,marca)
+		else: g.etiqueta_tubo(b,Vector3(0,-h*.12,0),r*1.03,h*.22,marca)
+	else:
+		var tam:Vector3 = forma.size
+		if tam.y < tam.x*.5:
+			g.etiqueta(b,Vector3(0,tam.y*.5+.001,0),Vector2(tam.x*.96,tam.z*.96),marca,0.0,-PI/2)
+		else:
+			for lado in [1,-1]:
+				g.etiqueta(b,Vector3(0,0,lado*(tam.z*.5+.002)),Vector2(tam.x*.96,tam.y*.96),marca,0.0 if lado>0 else PI)
 
 ## Arma un cuerpo con la base apoyada en `pos`.
 func nuevo(id:String,nombre:String,pos:Vector3,forma:String,tam:Vector3,color:String,masa:float,material:String,fragil:=false) -> RigidBody3D:
