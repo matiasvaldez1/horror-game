@@ -113,9 +113,16 @@ var final_frase := ""
 var planilla:Area3D
 var tareas_ensayo := {}
 var pista_ensayo := false
-## El camionero de la hora muerta: "", "camina", "espera", "busca", "cobrar", "se_va" o "listo".
+var mostrador_ensayo := {}
+## El camionero de la hora muerta: "", "camina", "espera", "busca", "cobrar", "charla", "se_va" o "listo".
+## Pide por la ventanilla, Nico le pone lo que pidió en la bandeja, él deja la plata,
+## Nico la guarda en el cajón y le da el vuelto. Recién ahí comenta la camioneta.
 var cliente := ""
 var cliente_t := 0.0
+## Lo que pide: un atado de Derbi y una Cola-Coca de litro y medio. Paga con diez mil.
+const PEDIDO := ["derbi","cola_coca"]
+const PRECIO := 6700
+const BILLETE := 10000
 ## El fijo antes de las dos: quién llama mientras suena ("sergio" o "equivocado").
 var llama := ""
 var timbre := 0.0
@@ -465,11 +472,13 @@ func guardar():
 		alarma_ensayo = programada
 		tareas_ensayo = lista
 		pista_ensayo = j.gomeria.pista
+		mostrador_ensayo = j.mostrador.estado()
 		return
 	var datos := ConfigFile.new()
 	datos.set_value("noche","alarma",programada)
 	datos.set_value("noche","tareas",lista)
 	datos.set_value("noche","gomeria",j.gomeria.pista)
+	datos.set_value("noche","mostrador",j.mostrador.estado())
 	datos.set_value("noche","jugado",jugado)
 	if datos.save(partida)!=OK: push_warning("No se pudo guardar el punto de reanudación.")
 
@@ -479,15 +488,19 @@ func tarde():
 	# Los guardados de la 0.4 no tienen tareas ni gomería: la lista arranca de cero.
 	var lista := {}
 	var pista := false
+	var vendido := {}
 	if ensayo:
 		programada = alarma_ensayo
 		lista = tareas_ensayo
 		pista = pista_ensayo
+		vendido = mostrador_ensayo
 	elif datos.load(partida)==OK:
 		programada = datos.get_value("noche","alarma",true)
 		var guardada = datos.get_value("noche","tareas",{})
 		if guardada is Dictionary: lista = guardada
 		pista = bool(datos.get_value("noche","gomeria",false))
+		var caja = datos.get_value("noche","mostrador",{})
+		if caja is Dictionary: vendido = caja
 		# Al retomar, la telemetría sigue contando desde donde se guardó.
 		if jugado<=0.0: jugado = float(datos.get_value("noche","jugado",0.0))
 	for id in ["ruben","hombre","mariana","sergio","cliente"]: gente.ocultar(id)
@@ -497,6 +510,8 @@ func tarde():
 	# Pasó una hora: el anafe ya no está prendido y Nico no sigue con nada en la mano.
 	var anafe:bool = j.mate.envejecer()
 	manos_libres()
+	# Heladeras y cajón cerrados, la bandeja vacía y en los estantes falta lo que se vendió.
+	j.mostrador.restaurar(vendido)
 	for id in j.edificio.puertas:
 		var d:Dictionary = j.edificio.puertas[id]
 		d.hoja.position.x = 0
@@ -625,13 +640,9 @@ func responder(i:int):
 		"cli_pedido":
 			cliente = "busca"
 			cliente_t = 0.0
+			j.mostrador.abrir_venta(PRECIO)
 			medir("cliente:pedido")
-			hud.aviso("Un atado de Colonial y una cola grande. Había que cobrarle en la caja.",4.5)
-		"cli_caja":
-			audio.play_fx("caja",Vector3(-.51,1.24,2.23))
-			cliente = "cobrar"
-			cliente_t = 0.0
-			hud.aviso("Agarré el atado y la botella. El camionero esperaba en la ventanilla.",4.0)
+			hud.aviso("Un Derbi y una Cola-Coca grande. Los cigarrillos, atrás de la caja; la cola, en la heladera.",5.0)
 		"cli_paga":
 			var linea := "Hace un rato largo que está ahí, para el lado de la gomería. Cuando pasé no había nadie adentro."
 			if i==1: linea = "Una camioneta clarita, para el lado de la gomería. Cuando pasé no había nadie adentro."
@@ -771,14 +782,24 @@ func hora_muerta(dt:float):
 				gente.mirar("cliente",j.nico.cam)
 				audio.play_fx("nudillos",VIDRIO+Vector3.UP)
 				hud.aviso("[ Golpean la ventanilla, a la izquierda de la entrada ]",4.0)
-		"espera","busca","cobrar":
+		"espera","busca","cobrar","charla":
+			if cliente=="busca": revisar_bandeja(dt)
+			elif cliente=="cobrar": revisar_cobro(dt)
+			elif cliente=="charla" and j.nico.position.distance_to(VIDRIO)<3.2 and ui.modo=="": charla_cliente()
 			# Si Nico no lo atiende, golpea otra vez y al final se va a cargar a otro lado.
+			# Cada paso del pedido y del cobro le devuelve la paciencia.
 			if cliente!="busca" and cliente_t>40.0 and cliente_t-dt<=40.0:
 				audio.play_fx("nudillos",VIDRIO+Vector3.UP)
-				hud.aviso("—¿Hay alguien? Pibe…",3.0)
+				hud.aviso({"espera":"—¿Hay alguien? Pibe…","cobrar":"—¿Y el vuelto, pibe?","charla":"—¡Pibe! Vení un cachito."}[cliente],3.0)
 			if cliente_t>120.0:
-				hud.aviso("—Dejá, pibe. Paro en Tres Arroyos.",3.5)
-				despedir_cliente(false)
+				if cliente=="busca" or cliente=="espera":
+					hud.aviso("—Dejá, pibe. Paro en Tres Arroyos.",3.5)
+					despedir_cliente(false)
+				else:
+					# Ya se llevó lo suyo: el vuelto o la charla se pierden.
+					hud.aviso("—Dejá el vuelto, pibe. Me voy." if cliente=="cobrar" else "—Bueno, buen turno, pibe.",3.5)
+					if cliente=="cobrar": medir("cliente:sin_vuelto")
+					despedir_cliente(true)
 		"se_va":
 			if not gente.en_camino("cliente"):
 				gente.ocultar("cliente")
@@ -794,7 +815,78 @@ func llamar(quien:String):
 	medir("fijo:"+quien)
 	hud.aviso("[ Suena el teléfono de la caja ]",3.0)
 
+## Lo que hay en la bandeja durante el pedido: lo que pidió se queda, lo otro lo devuelve.
+func revisar_bandeja(dt:float):
+	var faltan:Array = PEDIDO.duplicate()
+	var listos:Array[RigidBody3D] = []
+	for b in j.mostrador.en_bandeja():
+		if b.has_meta("plata"): continue
+		var m := str(b.get_meta("marca",""))
+		# Tarda un poco en mirarlo antes de decir algo.
+		var visto:float = b.get_meta("visto",0.0)+dt
+		b.set_meta("visto",visto)
+		if visto<1.0 or b.get_meta("devuelto",false): continue
+		if m in faltan:
+			faltan.erase(m)
+			listos.append(b)
+			if not b.get_meta("aceptado",false):
+				b.set_meta("aceptado",true)
+				cliente_t = 0.0
+				if faltan.size()>0:
+					audio.voz("ruben")
+					gente.gesto("cliente","asentir")
+					hud.aviso("—Eso. Y la cola grande." if m=="derbi" else "—Esa. Y el Derbi.",3.0)
+		else:
+			b.set_meta("devuelto",true)
+			audio.voz("ruben")
+			gente.gesto("cliente","negar")
+			hud.aviso(reproche(m),3.5)
+			j.mostrador.empujar(b)
+			medir("cliente:devuelve:"+m)
+	if faltan.is_empty():
+		for b in listos: j.mostrador.llevar(b)
+		audio.voz("ruben")
+		gente.gesto("cliente","senalar")
+		hud.aviso("—Joya. Tomá, cobrate de diez.",3.5)
+		j.mostrador.pagar(BILLETE)
+		cliente = "cobrar"
+		cliente_t = 0.0
+		medir("cliente:entrega")
+
+## Lo que dice el camionero cuando le ponen otra cosa en la bandeja.
+func reproche(m:String) -> String:
+	if m=="lata_cola": return "—Esa no, la grande, pibe."
+	if m=="cola_coca": return "—Con una alcanza, pibe."
+	if m=="derbi": return "—Un atado nomás, pibe."
+	var nombre:String = j.g.marca(m).nombre if m!="" else ""
+	if nombre.begins_with("atado"): return "—Esos no, pibe. Derbi."
+	if m in j.mostrador.GRANDES or m.begins_with("lata_"): return "—Esa no. Cola-Coca, la grande, pibe."
+	return "—¿Y eso? No, pibe. Un Derbi y una cola grande."
+
+## El cobro: espera el vuelto en la bandeja y que la plata quede en el cajón.
+func revisar_cobro(dt:float):
+	var m = j.mostrador
+	for b in m.en_bandeja():
+		if b==m.cambio and not m.vuelto_dado:
+			var visto:float = b.get_meta("visto",0.0)+dt
+			b.set_meta("visto",visto)
+			if visto>=.8:
+				m.llevar(b)
+				cliente_t = 0.0
+				audio.play_fx("papel",VIDRIO+Vector3.UP*1.0)
+	if m.cobrado():
+		m.cerrar_venta()
+		cliente = "charla"
+		cliente_t = 0.0
+		medir("cliente:cobro")
+
+## Con la plata en la caja y el vuelto en el bolsillo, recién ahí comenta la camioneta.
+func charla_cliente():
+	cliente_t = 0.0
+	hablar("cli_paga","El camionero","Gracias, pibe. —Se guardó el vuelto sin contarlo—. Che, ¿esa camioneta parada en la banquina, sin luces, es de alguien de acá?",["Ni idea. Capaz que alguno durmiendo.","¿Qué camioneta?"],"cliente")
+
 func despedir_cliente(pago:bool):
+	j.mostrador.cerrar_venta()
 	cliente = "se_va"
 	cliente_t = 0.0
 	gente.mirar("cliente",null)
@@ -820,7 +912,7 @@ func recordatorio() -> String:
 	return linea
 
 ## Atiende el fijo, la ventanilla y la caja mientras pasa algo en la hora muerta.
-func atender(id:String,lugar:Vector3) -> bool:
+func atender(id:String) -> bool:
 	if id=="fijo" and llama!="":
 		audio.descolgar()
 		var quien := llama
@@ -834,24 +926,23 @@ func atender(id:String,lugar:Vector3) -> bool:
 	if id in ["ventana","cliente"]:
 		match cliente:
 			"espera":
-				hablar("cli_pedido","El camionero","Buenas, pibe. ¿Atendés? Dame un atado de Colonial y una cola, de la grande. Dejé el camión en la entrada.",["Ya te lo cobro."],"cliente")
+				hablar("cli_pedido","El camionero","Buenas, pibe. ¿Atendés? Dame un atado de Derbi y una cola, de la grande. Ponelo en la bandeja, que dejé el camión en la entrada.",["Ya te lo alcanzo."],"cliente")
 				return true
 			"busca":
-				hud.aviso("Primero tenía que cobrarle en la caja.")
+				audio.voz("ruben")
+				hud.aviso("—Un Derbi y una Cola-Coca grande, pibe. En la bandeja.",3.5)
 				return true
 			"cobrar":
-				audio.play_fx("papel",VIDRIO+Vector3.UP*1.2)
-				hablar("cli_paga","El camionero","Tomá, seis setecientos, justo. —Contó los billetes contra el vidrio—. Che, ¿esa camioneta parada en la banquina, sin luces, es de alguien de acá?",["Ni idea. Capaz que alguno durmiendo.","¿Qué camioneta?"],"cliente")
+				audio.voz("ruben")
+				var falta := "—Te dejé diez lucas en la bandeja, pibe." if not j.mostrador.guardado and j.mostrador.billete.visible else "—Son tres trescientos de vuelto, pibe."
+				hud.aviso(falta,3.5)
+				return true
+			"charla":
+				charla_cliente()
 				return true
 			"camina","se_va":
 				if id=="cliente": hud.aviso("Lo saludé con la mano.")
 				return id=="cliente"
-	if id=="caja" and cliente=="busca":
-		if lugar.z<2.55:
-			hud.aviso("Tenía que pasar detrás del mostrador.")
-			return true
-		hablar("cli_caja","Caja  /  Venta","Cigarrillos Colonial · 20 · $ 3.800,00. Cola 1,5 l · $ 2.900,00. Total $ 6.700,00.",["Cobrar y volver a la ventanilla"])
-		return true
 	return false
 
 ## --- Telemetría de ritmo ----------------------------------------------------
@@ -1182,8 +1273,8 @@ func texto_accion(id:String) -> String:
 	if id=="fijo" and etapa in PEDIR_AYUDA and pidio=="": return "Pedir ayuda por el fijo"
 	if etapa in ["turno","tareas"]:
 		if id=="fijo" and llama!="": return "Atender el teléfono"
-		if id in ["ventana","cliente"] and cliente in ["espera","cobrar"]: return "Atender por ventanilla"
-		if id=="caja" and cliente=="busca": return "Cobrarle al camionero"
+		if id in ["ventana","cliente"] and cliente in ["espera","charla"]: return "Atender por ventanilla"
+		if id in ["ventana","cliente"] and cliente in ["busca","cobrar"]: return "Hablarle por la ventanilla"
 	return nombres.get(etapa+"/"+id,"")
 
 func accion(id:String) -> bool:
@@ -1225,7 +1316,7 @@ func accion(id:String) -> bool:
 			hud.aviso("Después de las dos atendía por ventanilla.")
 			return true
 		return false
-	if etapa in ["turno","tareas"] and atender(id,lugar): return true
+	if etapa in ["turno","tareas"] and atender(id): return true
 	match id:
 		"sergio":
 			if etapa=="relevo" and tramo<2:

@@ -36,6 +36,28 @@ func usar(id:String,x:float,z:float):
 		j.blanco = blanco
 		tecla(KEY_E)
 
+## Mira algo desde un lugar y aprieta E, con lo que haya en la mano.
+func tocar(desde:Vector3,hacia:Vector3,detalle:String):
+	j.nico.position = desde
+	j.nico.cam.look_at(hacia)
+	j.blanco = j.nico.apuntar(j.objetos.mano)
+	revisar(j.blanco!=null,"al mirar "+detalle)
+	if j.blanco: tecla(KEY_E)
+
+## Saca un producto del estante y lo deja en la bandeja de la ventanilla.
+func a_la_bandeja(zona:String,marca:String):
+	var m = j.mostrador
+	var i := -1
+	for k in j.local.lugares.size():
+		if j.local.lugares[k].zona==zona and j.local.lugares[k].marca==marca and j.local.lugares[k].lleno: i = k
+	var p:Vector3 = j.local.lugares[i].pos
+	var desde := Vector3(p.x,0,3.95) if zona=="cigarrera" else Vector3(p.x,0,-2.15)
+	if zona!="cigarrera" and not m.abierta(int(zona.trim_prefix("heladera"))): tocar(desde,p,"la heladera cerrada")
+	tocar(desde,p,marca)
+	revisar(j.objetos.mano!=null and j.objetos.mano.get_meta("marca","")==marca,"en la mano "+marca)
+	tocar(Vector3(-1.44,0,-2.95),m.BANDEJA,"la bandeja")
+	revisar(j.objetos.mano==null,"dejar "+marca+" en la bandeja")
+
 func reloj(segundos:float):
 	h.avanzar(segundos)
 	await arbol.physics_frame
@@ -195,11 +217,23 @@ func ejecutar(juego) -> bool:
 	usar("ventana",-1.44,-2.46)
 	revisar(h.pendiente=="cli_pedido","el camionero pide")
 	tecla(KEY_E)
-	revisar(h.cliente=="busca","cobrarle en la caja")
-	usar("caja",-.16,3.45)
-	revisar(h.pendiente=="cli_caja","venta en la caja")
-	tecla(KEY_E)
-	usar("ventana",-1.44,-2.46)
+	revisar(h.cliente=="busca","busca el pedido")
+	# Con las manos: el atado de la cigarrera y la cola de la heladera a la bandeja.
+	await a_la_bandeja("cigarrera","derbi")
+	await a_la_bandeja("heladera1","cola_coca")
+	for k in 8: await reloj(.2)
+	revisar(h.cliente=="cobrar" and j.mostrador.billete.visible,"se lleva el pedido y deja la plata")
+	tocar(Vector3(-1.44,0,-2.95),j.mostrador.billete.global_position,"el billete")
+	revisar(j.objetos.mano==j.mostrador.billete,"agarrar el billete")
+	tocar(Vector3(-.16,0,3.45),a["caja"].global_position,"la caja")
+	for k in 40: await arbol.physics_frame
+	revisar(j.local.visor.text=="6.700,00" and j.mostrador.cajon_abierto,"marcar el importe abre el cajón")
+	tocar(Vector3(-.3,0,3.4),j.mostrador.cajon_area.global_position,"el cajón")
+	revisar(j.mostrador.guardado,"la plata en el cajón")
+	tocar(Vector3(-.3,0,3.4),j.mostrador.cajon_area.global_position,"el cajón")
+	revisar(j.objetos.mano==j.mostrador.cambio,"sacar el vuelto")
+	tocar(Vector3(-1.44,0,-2.95),j.mostrador.BANDEJA,"la bandeja")
+	for k in 8: await reloj(.2)
 	revisar(h.pendiente=="cli_paga" and "camioneta" in j.ui.texto.text,"comenta la camioneta de la banquina")
 	tecla(KEY_E)
 	tecla(KEY_E)
@@ -386,7 +420,7 @@ func ejecutar(juego) -> bool:
 	# Telemetría: una fila por etapa, tareas y visitas, con el final al pie.
 	var csv := FileAccess.get_file_as_string(h.ritmo)
 	revisar(csv.begins_with("sesion,segundos,hora,etapa,evento"),"cabecera del CSV de ritmo")
-	for evento in [",tareas,etapa",",cierre,etapa","tarea:","cliente:pago","final:"]:
+	for evento in [",tareas,etapa",",cierre,etapa","tarea:","cliente:entrega","cliente:cobro","cliente:pago","final:"]:
 		revisar(evento in csv,"telemetría registra "+evento)
 	print(h.resumen_ritmo())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.ritmo))

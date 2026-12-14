@@ -43,7 +43,7 @@ func ejecutar(turno) -> bool:
 	nico = juego.nico
 	for a in juego.get_tree().get_nodes_in_group("interactivos"):
 		areas[a.get_meta("id")]=a
-	verificar(areas.size()==47,"cantidad de interacciones")
+	verificar(areas.size()==51,"cantidad de interacciones: %d" % areas.size())
 	nico.position.y = .002
 	nico.caminar(1.0/60.0)
 	nico.position.y = .002
@@ -65,7 +65,15 @@ func ejecutar(turno) -> bool:
 	ir(0,-.3)
 	ir(-.47,-2.34)
 	ir(-3.34,-2.34)
-	usar("heladera")
+	# La heladera se abre, se saca una botella, se devuelve y se cierra.
+	usar("heladera1")
+	verificar(juego.mostrador.abierta(1),"abrir la heladera")
+	usar("heladera1")
+	var botella = juego.objetos.mano
+	verificar(botella!=null and botella.has_meta("lugar"),"sacar una botella de la heladera")
+	usar("heladera1")
+	verificar(juego.objetos.mano==null and botella and juego.local.lugares[botella.get_meta("lugar")].lleno,"devolver la botella")
+	juego.mostrador.alternar(1)
 	ir(-1.01,-2.34)
 	ir(-1.01,-2.83)
 	usar("ventana")

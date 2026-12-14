@@ -69,6 +69,10 @@ static func iniciar(j,indice:int,alarma:bool,revelo:bool):
 	j.gomeria.reiniciar()
 	var id:String = ESCENAS[indice][0]
 	var hora:String = ESCENAS[indice][1]
+	# El camionero llega en la hora muerta: en el cierre ya pasó, antes todavía no.
+	j.gente.ocultar("cliente")
+	h.cliente = "listo" if id=="cierre" else ""
+	h.cliente_t = 0.0
 	h.ensayo = true
 	h.elegir_modo("Empezar la historia")
 	if id=="intro": return
