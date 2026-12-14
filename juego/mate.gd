@@ -5,7 +5,13 @@ extends Node3D
 const ANAFE = Vector3(.95,.97,4.68)
 const PILETA = Vector3(1.95,.93,4.66)
 const TACHO = Vector3(2.62,0,4.68)
-const LAVABO = Vector3(9.66,.86,-1.82)
+## La bombilla del mate prestado aparece en el piso del baño, al pie del lavabo: sobre la pileta la tapaba el área de la canilla.
+const LAVABO = Vector3(10.14,.03,-1.9)
+## Al vaciar el mate, la bombilla queda sobre la mesada y no en el hueco junto al tacho.
+const BOMBILLA_MESADA = Vector3(2.29,.97,4.62)
+const MESADA_Y := .9472
+## Fracción de pava por segundo que se va mientras hierve a borbotones.
+const GASTO_HERVOR := .005
 const RICO := ["Rico.","Justo como me gusta.","Mate y ruta 3. No pedía mucho más.","Con este frío era lo único que andaba bien.","Uno más y vuelvo a la caja."]
 var j
 var g
@@ -21,8 +27,19 @@ var _agua_vis:MeshInstance3D
 var _bobina:MeshInstance3D
 var _chorro:MeshInstance3D
 var _vapor:CPUParticles3D
+var _vapor_fuerte:CPUParticles3D
+var _gotas:CPUParticles3D
+var _gotas_tapa:CPUParticles3D
+var _charco:MeshInstance3D
 var _hervor:AudioStreamPlayer3D
 var _silbido:AudioStreamPlayer3D
+var _borbotones:AudioStreamPlayer3D
+var _seca:AudioStreamPlayer3D
+var _burbujeo := 0.0
+var _chirrido_t := 0.0
+var _revisar := 0.0
+## La bombilla que se cae con el mate aparece al lado cuando el mate se queda quieto.
+var _bombilla_pendiente := false
 var _canilla:AudioStreamPlayer3D
 var _canilla_t := 0.0
 # Estado del mate.
@@ -44,6 +61,8 @@ var termo_temp := 71.0
 var anafe := false
 var en_anafe := true
 var _vacia_avisada := false
+var derramado := 0.0
+var secada := false
 var diego := false
 var prestado := false
 var _rico := 0
@@ -54,7 +73,8 @@ func build(juego, objetos):
 	o = objetos
 	# Mesada, pileta, anafe y tacho.
 	g.box(self,Vector3(1.45,.465,4.68),Vector3(1.8,.93,.5),"#6a4a33",true)
-	g.box(self,Vector3(1.45,.93,4.68),Vector3(1.84,.03,.54),"#c9c0a8")
+	# La tapa de la mesada también es sólida: lo que se apoya no se hunde en la fórmica.
+	g.box(self,Vector3(1.45,.93,4.68),Vector3(1.84,.03,.54),"#c9c0a8",true)
 	for x in [.8,1.45,2.1]:
 		g.box(self,Vector3(x,.5,4.425),Vector3(.6,.8,.012),"#5a3d2a")
 		g.box(self,Vector3(x+.22,.75,4.415),Vector3(.02,.1,.02),"#c8c2b0")
@@ -109,37 +129,65 @@ func build(juego, objetos):
 	for x in [-.05,.05]:
 		g.box(pava,Vector3(x,.115,0),Vector3(.012,.05,.012),"#1d1d1d")
 	g.box(pava,Vector3(0,.142,0),Vector3(.13,.016,.02),"#1d1d1d")
-	_vapor = CPUParticles3D.new()
-	pava.add_child(_vapor)
-	_vapor.position = Vector3(.14,.06,0)
-	_vapor.amount = 14
-	_vapor.lifetime = 1.3
-	_vapor.direction = Vector3(.3,1,0)
-	_vapor.spread = 14
-	_vapor.initial_velocity_min = .18
-	_vapor.initial_velocity_max = .32
-	_vapor.gravity = Vector3.UP*.06
-	_vapor.scale_amount_min = .7
-	_vapor.scale_amount_max = 1.6
-	var nube := SphereMesh.new()
-	nube.radius = .02
-	nube.height = .04
-	nube.radial_segments = 6
-	nube.rings = 3
-	var blanco := StandardMaterial3D.new()
-	blanco.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	blanco.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	blanco.albedo_color = Color(.92,.94,.95,.16)
-	nube.material = blanco
-	_vapor.mesh = nube
-	_vapor.emitting = false
-	_hervor = j.sonido.bucle("pava_hervor",pava,-40.0,1.6)
-	_silbido = j.sonido.bucle("pava_silbido",pava,-14.0,3.0)
+	_vapor = _particulas(pava,Vector3(.14,.06,0),14,1.3,Color(.92,.94,.95,.16),.02,Vector3.UP*.06,Vector3(.3,1,0),14,.18,.32)
+	# Hervor fuerte: más vapor por el pico y la tapa, y gotas que saltan.
+	_vapor_fuerte = _particulas(pava,Vector3(.07,.1,0),30,1.6,Color(.93,.95,.96,.22),.028,Vector3.UP*.1,Vector3(.2,1,0),28,.25,.5)
+	_vapor_fuerte.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_vapor_fuerte.emission_box_extents = Vector3(.07,.01,.04)
+	_gotas = _particulas(pava,Vector3(.145,.065,0),10,.45,Color(.75,.86,.92,.75),.0045,Vector3.DOWN*9.8,Vector3(.6,.5,0),30,.5,.95)
+	_gotas_tapa = _particulas(pava,Vector3(0,.1,0),6,.4,Color(.75,.86,.92,.75),.004,Vector3.DOWN*9.8,Vector3.UP,60,.45,.8)
+	_hervor = j.sonido.bucle("pava_hervor",pava,-40.0,2.2)
+	_silbido = j.sonido.bucle("pava_silbido",pava,-14.0,3.5)
+	_borbotones = j.sonido.bucle("pava_borbotones",pava,j.sonido.GAIN.pava_borbotones,j.sonido.RADIOS.pava_borbotones)
+	_seca = j.sonido.bucle("pava_seca",pava,j.sonido.GAIN.pava_seca,j.sonido.RADIOS.pava_seca)
+	for b in [mate,termo,pava,yerba]: b.set_meta("parado",true)
 	_canilla = j.sonido.bucle("canilla_chorro",self,-12.0,1.8)
 	_canilla.position = PILETA
 	reiniciar()
 
+func _particulas(padre:Node3D, pos:Vector3, cantidad:int, vida:float, color:Color, radio:float, gravedad:Vector3, rumbo:Vector3, abre:float, vel_min:float, vel_max:float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	padre.add_child(p)
+	p.position = pos
+	p.amount = cantidad
+	p.lifetime = vida
+	p.direction = rumbo
+	p.spread = abre
+	p.initial_velocity_min = vel_min
+	p.initial_velocity_max = vel_max
+	p.gravity = gravedad
+	p.scale_amount_min = .7
+	p.scale_amount_max = 1.6
+	var bola := SphereMesh.new()
+	bola.radius = radio
+	bola.height = radio*2.0
+	bola.radial_segments = 6
+	bola.rings = 3
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = color
+	bola.material = m
+	p.mesh = bola
+	p.emitting = false
+	return p
+
 func reiniciar():
+	# Prestado o en la mano, el mate vuelve al mostrador entero y con colisión.
+	if o.mano in [mate,pava,termo,yerba,bombilla]: o.soltar(false)
+	mate.show()
+	mate.freeze = false
+	mate.collision_layer = o.CAPA
+	mate.collision_mask = 1|o.CAPA
+	o.reponer(mate)
+	movido = 0.0
+	_bombilla_pendiente = false
+	derramado = 0.0
+	secada = false
+	_burbujeo = 0.0
+	if _charco:
+		_charco.queue_free()
+		_charco = null
 	cargado = true
 	montana = true
 	puesta = true
@@ -161,10 +209,10 @@ func reiniciar():
 	_guardar_bombilla()
 	_mostrar()
 
-func _apoyar_pava():
+func _apoyar_pava(rumbo:=-.4):
 	pava.linear_velocity = Vector3.ZERO
 	pava.angular_velocity = Vector3.ZERO
-	pava.global_transform = Transform3D(Basis(Vector3.UP,-.4),ANAFE+Vector3.UP*.079)
+	pava.global_transform = Transform3D(Basis(Vector3.UP,rumbo),ANAFE+Vector3.UP*.079)
 	pava.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	pava.freeze = true
 	en_anafe = true
@@ -180,8 +228,9 @@ func _soltar_bombilla(pos:Vector3):
 	bombilla.collision_layer = o.CAPA
 	bombilla.collision_mask = 1|o.CAPA
 	bombilla.freeze = false
-	bombilla.global_position = pos
+	bombilla.global_transform = Transform3D(Basis.IDENTITY,pos)
 	bombilla.linear_velocity = Vector3.ZERO
+	bombilla.angular_velocity = Vector3.ZERO
 
 func _mostrar():
 	_yerba_vis.visible = cargado
@@ -208,14 +257,14 @@ func accion(mano:RigidBody3D, blanco) -> String:
 			"tacho": return "Tacho de basura"
 		return ""
 	var tengo := _id(mano)
-	if id=="pava" and en_anafe and tengo=="mate": return "Cebar con la pava" if puesta else ""
+	if id=="pava" and en_anafe and tengo=="mate": return "Cebar con la pava"
 	match tengo+">"+id:
 		"pava>pileta": return "Llenar la pava"
 		"pava>anafe": return "Poner la pava en el anafe"
 		"pava>termo": return "Pasar el agua al termo"
 		"pava>mate","termo>mate","mate>termo","mate>pava": return "Cebar"
-		"yerba>mate": return "Echar yerba"
-		"bombilla>mate": return "Poner la bombilla"
+		"yerba>mate","mate>yerba": return "Echar yerba"
+		"bombilla>mate","mate>bombilla": return "Poner la bombilla"
 		"mate>tacho": return "Vaciar la yerba"
 		"mate>pileta": return "Enjuagar el mate"
 		"mate>ruben","mate>hombre": return "Convidar un mate" if cebado else ""
@@ -225,7 +274,7 @@ func accion(mano:RigidBody3D, blanco) -> String:
 func uso(mano:RigidBody3D) -> String:
 	if mano!=mate: return ""
 	if tapada: return "Acomodar la bombilla"
-	if cebado: return "Tomar"
+	if cebado and puesta: return "Tomar"
 	if cargado and not puesta and not montana: return "Tapar y sacudir"
 	return ""
 
@@ -255,7 +304,8 @@ func ejecutar(mano:RigidBody3D, blanco):
 			pava_agua = 1.0
 			pava_temp = minf(pava_temp,16.0)
 			_vacia_avisada = false
-			j.hud.aviso("Llené la pava.")
+			secada = false
+			j.hud.aviso("Llené la pava." if en_anafe or not anafe else "Llené la pava. Faltaba ponerla en el anafe.")
 		"pava>anafe":
 			o.soltar(false)
 			_apoyar_pava()
@@ -273,34 +323,16 @@ func ejecutar(mano:RigidBody3D, blanco):
 			j.hud.aviso("Llené el termo." if pava_temp>65 else "Llené el termo. El agua estaba tibia.")
 		"pava>mate","mate>pava": _cebar("pava")
 		"termo>mate","mate>termo": _cebar("termo")
-		"yerba>mate":
-			if cargado: j.hud.aviso("Ya tenía yerba. Primero la tiraba en el tacho.")
-			elif sucio: j.hud.aviso("Estaba sucio. Lo enjuagaba antes.")
-			else:
-				cargado = true
-				montana = false
-				cebadas = 0
-				quemado = false
-				j.sonido.play_fx("yerba",mate.global_position)
-				j.hud.aviso("Hasta las tres cuartas partes. Ahora tapar y sacudir.  [R]")
-		"bombilla>mate":
-			if not cargado: j.hud.aviso("Primero la yerba.")
-			elif puesta: j.hud.aviso("Ya tenía bombilla.")
-			else:
-				o.soltar(false)
-				_guardar_bombilla()
-				puesta = true
-				tapada = false
-				movido = 0.0
-				j.sonido.play_fx("bombilla",mate.global_position)
-				j.hud.aviso("La clavé del lado bajo. Sin moverla más." if montana else "Sin sacudir. Se me iba a tapar.")
+		"yerba>mate","mate>yerba": _echar_yerba()
+		"bombilla>mate","mate>bombilla": _poner_bombilla(tengo=="bombilla")
 		"mate>tacho":
 			if not cargado:
 				j.hud.aviso("Estaba vacío.")
 				return
-			_vaciar(TACHO+Vector3(-.2,1.0,-.05))
+			var con_bombilla := puesta
+			_vaciar(BOMBILLA_MESADA)
 			j.sonido.play_fx("vaciar",TACHO+Vector3.UP*.4)
-			j.hud.aviso("Golpecito contra el tacho. Yerba nueva.")
+			j.hud.aviso("Golpecito contra el tacho. Dejé la bombilla en la mesada." if con_bombilla else "Golpecito contra el tacho. Yerba nueva.")
 		"mate>pileta":
 			if cargado:
 				j.hud.aviso("Primero tiraba la yerba en el tacho.")
@@ -319,12 +351,38 @@ func ejecutar(mano:RigidBody3D, blanco):
 			_prestar()
 	_mostrar()
 
+func _echar_yerba():
+	if cargado: j.hud.aviso("Ya tenía yerba. Primero la tiraba en el tacho.")
+	elif sucio: j.hud.aviso("Estaba sucio. Lo enjuagaba antes en la pileta.")
+	else:
+		cargado = true
+		montana = false
+		cebadas = 0
+		quemado = false
+		j.sonido.play_fx("yerba",mate.global_position)
+		j.hud.aviso("Hasta las tres cuartas partes. Ahora tapar y sacudir.  [R]")
+
+func _poner_bombilla(en_mano:bool):
+	if not cargado: j.hud.aviso("Primero la yerba.")
+	elif puesta: j.hud.aviso("Ya tenía bombilla.")
+	else:
+		if en_mano: o.soltar(false)
+		_guardar_bombilla()
+		puesta = true
+		tapada = false
+		movido = 0.0
+		j.sonido.play_fx("bombilla",mate.global_position)
+		if cebado: j.hud.aviso("La bombilla en su lugar. Ahora sí.  [R] Tomar")
+		else: j.hud.aviso("La clavé del lado bajo. Sin moverla más." if montana else "Sin sacudir. Se me iba a tapar.")
+
 func usar(mano:RigidBody3D):
 	if mano!=mate: return
 	if tapada:
 		tapada = false
+		movido = 0.0
 		j.sonido.play_fx("bombilla",mate.global_position)
 		j.hud.aviso("La destapé moviéndola un poquito. Mal hecho, pero salía.")
+	elif cebado and not puesta: j.hud.aviso("Sin bombilla no se podía tomar.")
 	elif cebado: _tomar()
 	elif cargado and not puesta and not montana:
 		montana = true
@@ -343,10 +401,10 @@ func _cebar(fuente:String):
 	var agua := pava_agua if fuente=="pava" else termo_agua
 	var temp := pava_temp if fuente=="pava" else termo_temp
 	if agua<.04:
-		j.hud.aviso("La pava estaba vacía." if fuente=="pava" else "El termo estaba vacío.")
+		j.hud.aviso("La pava estaba vacía. La llenaba en la pileta." if fuente=="pava" else "El termo estaba vacío. Lo llenaba con la pava.")
 		return
-	if fuente=="pava": pava_agua -= .04
-	else: termo_agua -= .04
+	if fuente=="pava": pava_agua = maxf(0.0,pava_agua-.04)
+	else: termo_agua = maxf(0.0,termo_agua-.04)
 	cebado = true
 	cebado_temp = temp
 	j.sonido.play_fx("cebar",mate.global_position)
@@ -390,7 +448,8 @@ func _vaciar(salida:Vector3):
 	cebadas = 0
 	if puesta:
 		puesta = false
-		_soltar_bombilla(salida)
+		if salida==Vector3.INF: _bombilla_pendiente = true
+		else: _soltar_bombilla(salida)
 
 func _prestar():
 	prestado = true
@@ -403,13 +462,19 @@ func _prestar():
 	if not prestado: return
 	prestado = false
 	var cam:Camera3D = j.nico.cam
-	mate.global_position = cam.global_position-cam.global_basis.z*.45+Vector3.DOWN*.15
 	mate.collision_layer = o.CAPA
+	mate.collision_mask = 1|o.CAPA
 	mate.freeze = false
 	mate.show()
 	puesta = false
 	_soltar_bombilla(LAVABO)
 	_mostrar()
+	# Me lo pone en la mano. Si la tengo ocupada, lo deja derecho en el mostrador.
+	if o.mano==null:
+		mate.global_transform = Transform3D(Basis.IDENTITY,cam.global_position-cam.global_basis.z*.6+Vector3.DOWN*.15)
+		o.agarrar(mate)
+	else:
+		o.reponer(mate)
 	j.sonido.play_fx("soltar",mate.global_position)
 	j.hud.aviso("Me lo devolvió lleno. No había tomado. ¿Y la bombilla?",5.5)
 
@@ -428,35 +493,117 @@ func al_rotar(delta:Vector2):
 
 func al_golpear(fuerza:float):
 	if fuerza>2.5 and cargado:
-		_vaciar(mate.global_position+Vector3.UP*.08)
-		j.hud.aviso("Volcó la yerba por todos lados.")
+		_vaciar(Vector3.INF)
+		j.hud.aviso("Volcó la yerba por todos lados. Había que enjuagarlo.")
 		_mostrar()
+
+# Un mate acostado no puede seguir lleno: se vuelca la yerba.
+func _volcado():
+	if mate==o.mano or mate.freeze or not mate.visible or mate.linear_velocity.length()>.25: return
+	if _bombilla_pendiente:
+		_bombilla_pendiente = false
+		_soltar_bombilla(mate.global_position+Vector3(0,.04,.1))
+	if cargado and mate.global_basis.y.y<.34:
+		_vaciar(Vector3.INF)
+		j.hud.aviso("Se volcó el mate. Yerba por todos lados.")
+		_mostrar()
+
+## Lo que se pierde (bajo el piso, metido en un mueble o arriba del techo) vuelve a su lugar.
+func _rescatar(paso:float):
+	var cosas:Array[RigidBody3D] = [mate,termo,yerba,pava]
+	if not puesta: cosas.append(bombilla)
+	for b in cosas:
+		if b==o.mano or b.freeze or not b.visible: continue
+		var y := b.global_position.y
+		var lejos := Vector2(b.global_position.x,b.global_position.z).length()>60.0
+		if y< -.3 or y>3.3 or lejos or _dentro(b):
+			b.set_meta("perdido",float(b.get_meta("perdido",0.0))+paso)
+		else:
+			b.set_meta("perdido",0.0)
+			continue
+		if y< -.3 or lejos or float(b.get_meta("perdido"))>=1.5: volver(b)
+
+func _dentro(b:RigidBody3D) -> bool:
+	var consulta := PhysicsPointQueryParameters3D.new()
+	consulta.position = b.global_position
+	consulta.collision_mask = 1
+	return not get_world_3d().direct_space_state.intersect_point(consulta,1).is_empty()
+
+func volver(b:RigidBody3D):
+	b.set_meta("perdido",0.0)
+	if b==pava: _apoyar_pava()
+	else: o.reponer(b)
+	if j.dev: j.dev.anotar("Mate  /  vuelve "+o.nombre(b))
 
 func _physics_process(dt:float):
 	if en_anafe and not pava.freeze: en_anafe = false
+	if not en_anafe and pava!=o.mano: _pava_sobre_anafe()
 	var hirviendo := en_anafe and anafe
 	if hirviendo and pava_agua>0.0:
 		pava_temp = minf(100.0,pava_temp+dt*2.4)
 	else:
 		pava_temp = move_toward(pava_temp,18.0,dt*.12)
+	var rebalsa := hirviendo and pava_temp>=99.0 and pava_agua>0.0
+	if rebalsa: _rebalsar(dt)
 	if hirviendo and pava_agua<=0.0 and not _vacia_avisada:
 		_vacia_avisada = true
-		j.hud.aviso("La pava estaba vacía en el fuego. Había que llenarla en la pileta.")
+		if secada:
+			j.sonido.play_fx("pava_chirrido",ANAFE+Vector3.UP*.05)
+			j.hud.aviso("Se secó la pava. Olía a fierro quemado. Había que apagar el anafe.",4.5)
+		else: j.hud.aviso("La pava estaba vacía en el fuego. Había que llenarla en la pileta.")
 	termo_temp = move_toward(termo_temp,18.0,dt*.012)
-	var calor := clampf((pava_temp-55.0)/40.0,0.0,1.0) if pava_agua>0 else 0.0
-	if calor>0.0:
-		if not _hervor.playing: _hervor.play()
-		_hervor.volume_db = lerpf(-34.0,-11.0,calor)
-	elif _hervor.playing: _hervor.stop()
-	var silba := hirviendo and pava_temp>=96.0 and pava_agua>0
-	if silba and not _silbido.playing: _silbido.play()
-	elif not silba and _silbido.playing: _silbido.stop()
-	_vapor.emitting = pava_temp>70.0 and pava_agua>0
+	# El burbujeo depende del fuego: sacada del anafe, la pava se calma en unos segundos.
+	var meta := clampf((pava_temp-55.0)/40.0,0.0,1.0) if hirviendo and pava_agua>0.0 else 0.0
+	_burbujeo = move_toward(_burbujeo,meta,dt*(.5 if meta>_burbujeo else .3))
+	_bucle(_hervor,_burbujeo>.01,lerpf(-34.0,-9.0,_burbujeo))
+	_bucle(_borbotones,rebalsa,j.sonido.GAIN.pava_borbotones)
+	_bucle(_silbido,hirviendo and pava_temp>=96.0 and pava_agua>0.0,-14.0)
+	_bucle(_seca,hirviendo and pava_agua<=0.0,j.sonido.GAIN.pava_seca)
+	_vapor.emitting = pava_temp>70.0 and pava_agua>0.0
+	_vapor_fuerte.emitting = hirviendo and pava_temp>=96.0 and pava_agua>0.0
+	_gotas.emitting = rebalsa
+	_gotas_tapa.emitting = rebalsa
 	if _canilla_t>0.0:
 		_canilla_t -= dt
 		if _canilla_t<=0.0:
 			_canilla.stop()
 			_chorro.hide()
+	_volcado()
+	_revisar -= dt
+	if _revisar<=0.0:
+		_revisar = .5
+		_rescatar(.5)
+
+func _bucle(sonido:AudioStreamPlayer3D, suena:bool, db:float):
+	if suena:
+		if not sonido.playing: sonido.play()
+		sonido.volume_db = db
+	elif sonido.playing: sonido.stop()
+
+# Hierve a borbotones: escupe agua por el pico y la tapa, chirría en el anafe y deja un charco.
+func _rebalsar(dt:float):
+	var antes := pava_agua
+	pava_agua = maxf(0.0,pava_agua-dt*GASTO_HERVOR)
+	derramado += antes-pava_agua
+	if pava_agua<=0.0: secada = true
+	if not _charco:
+		var pico := pava.global_position+pava.global_basis.x*.17
+		var lugar := Vector3(clampf(pico.x,.62,2.28),MESADA_Y,clampf(pico.z,4.48,4.88))
+		_charco = g.mancha(self,lugar,Vector2.ONE,"#4f6670","barro",3,randf()*TAU)
+	var r := minf(.36,.07+derramado*1.1)
+	_charco.scale = Vector3(r,1.0,r)
+	_chirrido_t -= dt
+	if _chirrido_t<=0.0:
+		_chirrido_t = randf_range(1.1,2.8)
+		j.sonido.play_fx("pava_chirrido",ANAFE+Vector3.UP*.03)
+
+# La pava dejada con Q sobre el anafe queda puesta, igual que con E.
+func _pava_sobre_anafe():
+	if pava.freeze or not pava.visible: return
+	var p := pava.global_position
+	if Vector2(p.x-ANAFE.x,p.z-ANAFE.z).length()>.17 or p.y<ANAFE.y or p.y>ANAFE.y+.22: return
+	if pava.linear_velocity.length()>.4 or pava.global_basis.y.y<.9: return
+	_apoyar_pava(o._yaw(pava.global_basis))
 
 func resumen() -> String:
 	var estado := "vacío"
@@ -465,10 +612,13 @@ func resumen() -> String:
 	if cebado: estado += ", cebado"
 	if tapada: estado += ", TAPADO"
 	if quemado: estado += ", quemado"
-	return "Mate  %s  ·  cebadas %d\nPava  %d %%  %.0f °C%s  ·  Anafe %s\nTermo  %d %%  %.0f °C" % [estado,cebadas,roundi(pava_agua*100),pava_temp," en el anafe" if en_anafe else "","prendido" if anafe else "apagado",roundi(termo_agua*100),termo_temp]
+	if not puesta and cargado: estado += ", sin bombilla"
+	return "Mate  %s  ·  cebadas %d\nPava  %d %%  %.0f °C%s%s  ·  Anafe %s\nTermo  %d %%  %.0f °C" % [estado,cebadas,roundi(pava_agua*100),pava_temp," en el anafe" if en_anafe else "",", seca" if secada and pava_agua<=0.0 else "","prendido" if anafe else "apagado",roundi(termo_agua*100),termo_temp]
 
 func calentar():
 	pava_agua = maxf(pava_agua,1.0)
+	secada = false
+	_vacia_avisada = false
 	pava_temp = 82.0
 	termo_agua = 1.0
 	termo_temp = 82.0

@@ -110,7 +110,7 @@ func montar(juego):
 	boton(menu,"Salir",382,func(): juego.salir())
 	boton(menu,"F1    Panel de desarrollo",584,func():
 		if juego.dev: juego.dev.abrir())
-	rotulo(menu,"WASD   Caminar     Shift   Apurar     Mouse   Mirar     E o clic   Usar o agarrar\nCon algo en la mano:   Clic   Tirar     Clic der.   Mirar y girar     R   Usar     Q   Dejar\nTrapeador, escoba y rejilla:   Mantené el clic para usarlos, no se tiran     E sostenida   Reponer de a uno\nC   Celular    Tab   Turno     F11   Pantalla completa     Esc   Pausa",Vector2(0,448),Vector2(1152,112),13,true)
+	rotulo(menu,"WASD   Caminar     Shift   Apurar     Mouse   Mirar     E o clic   Usar o agarrar\nCon algo en la mano:   Clic   Tirar     Clic der.   Mirar y girar     Z X o Shift+Rueda   Girar     T   Enderezar     R   Usar     Q   Dejar\nTrapeador, escoba y rejilla:   Mantené el clic para usarlos, no se tiran     E sostenida   Reponer de a uno\nC   Celular    Tab   Turno     F11   Pantalla completa     Esc   Pausa",Vector2(0,448),Vector2(1152,112),13,true)
 
 func foco(a):
 	prompt.text = "[E]  " + str(a.get_meta("prompt")) if is_instance_valid(a) else ""

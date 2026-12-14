@@ -25,6 +25,8 @@ const GAIN := {
 	"perro_gemido": -13.0, "perro_grunido": -9.0, "perro_jadeo": -19.0, "perro_collar": -21.0,
 	"perro_pata0": -22.0, "perro_pata1": -22.0, "perro_pata2": -22.0, "perro_pata3": -22.0,
 	"perro_pique": -12.0, "perro_sacudida": -13.0,
+	# Pava: hervor a borbotones, chirrido en el anafe y pava seca.
+	"pava_borbotones": -12.0, "pava_chirrido": -13.0, "pava_seca": -15.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
@@ -40,6 +42,8 @@ const RADIOS := {
 	"perro_gemido": 4.5, "perro_grunido": 3.5, "perro_jadeo": 1.6, "perro_collar": 1.6,
 	"perro_pata0": 1.4, "perro_pata1": 1.4, "perro_pata2": 1.4, "perro_pata3": 1.4,
 	"perro_pique": 3.0, "perro_sacudida": 3.0,
+	# Pava.
+	"pava_borbotones": 2.4, "pava_chirrido": 2.2, "pava_seca": 2.0,
 }
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
 

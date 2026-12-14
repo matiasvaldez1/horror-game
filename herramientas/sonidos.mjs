@@ -1029,3 +1029,31 @@ start(1.3)
   for(const t of [.15,.34,.52,.7]) tone(t,.15,.05,4720,4720,40,.0005,.03)
 }
 save('perro_sacudida',.55)
+// ── Pava (mate.gd): hervor a borbotones, chirrido en el anafe y pava seca. ──
+start(2.4)
+{
+  // Borbotones: burbujas grandes que revientan abajo y la tapa que golpetea arriba.
+  noise(0,2.4,.55,120,.7)
+  noise(0,2.4,.18,420,1.1)
+  bubbles(0,2.4,170,140,480,.06,22)
+  bubbles(0,2.4,60,600,1300,.025,55)
+  for(let i=0;i<16;i++) impulse(.05+i*.145+.03*rng(),1250+250*rng(),.45,.05+.05*rng())
+}
+save('pava_borbotones',.6,.4)
+start(.9)
+{
+  // Chirrido: el agua que cae sobre la resistencia al rojo y se evapora de golpe.
+  impulse(.005,2400,0,.25)
+  noise(.01,.85,.6,5200,.9,4.5,.004,.35)
+  noise(.01,.6,.35,2600,1.4,7,.004,.25)
+  for(let i=0;i<22;i++) noise(.02+rng()*.5,.012,.18*rng(),3500+3000*rng(),3,120,.0005)
+}
+save('pava_chirrido',.55)
+start(2.8)
+{
+  // Pava seca: la chapa del fondo que se dilata con tics y un siseo seco, sin agua.
+  noise(0,2.8,.12,3100,.8)
+  noise(0,2.8,.2,160,1)
+  for(let i=0;i<9;i++) impulse(rng()*2.7,520+400*rng(),.8,.18+.2*rng())
+}
+save('pava_seca',.55,.4)
