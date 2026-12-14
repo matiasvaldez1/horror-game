@@ -1,4 +1,5 @@
 extends Node3D
+const Copy = preload("res://copy.gd")
 ## Muebles del shop. Coordenadas en metros, con el frente de la tienda en -Z.
 
 var g
@@ -238,7 +239,7 @@ func _counter() -> void:
 		_b(x,0.52,1.639,0.91,0.72,0.018,"#905536")
 	# Frente visto por el cliente.
 	_b(-0.45,0.62,1.618,1.62,0.32,0.014,"#224858")
-	_text("CAJA   •   EFECTIVO",-0.45,0.62,1.605,1.42,"#ffe9a5",PI)
+	_text(Copy.t("cartel.caja_efectivo"),-0.45,0.62,1.605,1.42,"#ffe9a5",PI)
 	_b(0.83,1.07,1.774,1.25,0.115,0.252,"#782e20")
 	# Exhibidor de golosinas: tiras de pastillas y obleas, con la marca impresa arriba.
 	var tiras := ["tira_bueldent","tira_toplain","tira_jols","tira_sugus","tira_buter","tira_tota","tira_rodesio","tira_mogol"]
@@ -277,8 +278,8 @@ func _register() -> void:
 	for i in 6:
 		g.box(papel,Vector3(-0.83,1.173-i*0.02,2.526),Vector3(0.1 if i%3 else 0.063,0.006,0.003),"#776756")
 	g.box(papel,Vector3(-0.83,0.96,2.526),Vector3(0.126,0.018,0.004),"#96351b")
-	g.action(self,Vector3(-0.482,1.266,2.222),Vector3(0.467,0.396,0.56),"caja","Revisar la caja")
-	ticket = g.action(self,Vector3(-0.84,1.21,2.42),Vector3(0.258,0.455,0.362),"ticket","Leer el ticket")
+	g.action(self,Vector3(-0.482,1.266,2.222),Vector3(0.467,0.396,0.56),"caja",Copy.t("mundo.prompt.revisar_caja"))
+	ticket = g.action(self,Vector3(-0.84,1.21,2.42),Vector3(0.258,0.455,0.362),"ticket",Copy.t("mundo.prompt.leer_ticket"))
 
 func _monitor() -> void:
 	_b(-1.51,1.331,1.981,0.724,0.58,0.516,"#302f30",true)
@@ -287,12 +288,12 @@ func _monitor() -> void:
 	_b(-1.21,1.089,2.249,0.031,0.019,0.013,"#81de47",false,0.7)
 	for i in 5:
 		_b(-1.444+i*0.041,1.087,2.245,0.027,0.028,0.024,"#57554e")
-	_text("TEXVISIÓN",-1.722,1.088,2.248,0.172)
+	_text(Copy.t("cartel.texvision"),-1.722,1.088,2.248,0.172)
 	for i in 8:
 		_b(-1.143,1.372,1.876+i*0.029,0.011,0.21,0.014,"#191b1b")
 	var screen := _b(-1.51,1.358,2.268,0.562,0.412,0.013,"#678482")
 	_connect_feed(screen)
-	g.action(self,Vector3(-1.51,1.36,2.24),Vector3(0.725,0.583,0.147),"monitor","Mirar el monitor")
+	g.action(self,Vector3(-1.51,1.36,2.24),Vector3(0.725,0.583,0.147),"monitor",Copy.t("mundo.prompt.mirar_monitor"))
 
 func _phone() -> void:
 	_b(1.18,1.06,2.24,0.366,0.09,0.317,"#a59a85",true)
@@ -304,19 +305,19 @@ func _phone() -> void:
 			_item(Vector3(1.182+i*0.045,1.112,2.214+j*0.042),Vector3(0.037,0.017,0.029),"#474641")
 	for i in 25:
 		_item(Vector3(0.985 + 0.023*sin(i*2.4),1.03,2.107+i*0.009),Vector3(0.031,0.014,0.009),"#393633")
-	g.action(self,Vector3(1.18,1.15,2.24),Vector3(0.41,0.274,0.357),"fijo","Levantar el tubo")
+	g.action(self,Vector3(1.18,1.15,2.24),Vector3(0.41,0.274,0.357),"fijo",Copy.t("mundo.prompt.levantar_tubo"))
 
 func _coffee() -> void:
 	_b(-3.53,1.36,2.003,0.67,0.695,0.338,"#753628",true)
 	_b(-3.53,1.607,2.201,0.686,0.219,0.209,"#9d291b")
-	_text("CAFÉ AL PASO",-3.53,1.61,2.312,0.573)
+	_text(Copy.t("cartel.cafe_paso"),-3.53,1.61,2.312,0.573)
 	_b(-3.53,1.063,2.291,0.636,0.1,0.332,"#34322e",true)
 	_b(-3.53,1.311,2.186,0.564,0.356,0.044,"#383535")
 	for x in [-3.68,-3.39]:
 		_c(x,1.459,2.315,0.036,0.09,"#b8b6aa")
 		_c(x,1.193,2.315,0.068,0.157,"#e7d8b4")
 		_c(x,1.272,2.315,0.064,0.003,"#523325")
-	g.action(self,Vector3(-3.53,1.36,2.24),Vector3(0.7,0.689,0.326),"cafe","Preparar café")
+	g.action(self,Vector3(-3.53,1.36,2.24),Vector3(0.7,0.689,0.326),"cafe",Copy.t("mundo.prompt.preparar_cafe"))
 
 func _radio() -> void:
 	_b(-2.47,1.172,2.142,0.535,0.314,0.18,"#383434",true)
@@ -342,7 +343,7 @@ func _drinks() -> void:
 		_b(x,1.125,-3.396,1.16,2.25,0.728,"#242b2b",true)
 		_b(x,1.074,-3.023,1.077,1.757,0.024,"#142735")
 		_b(x,2.069,-2.929,1.093,0.264,0.241,"#b0211c",false,0.34)
-		_text("BIEN FRÍA",x,2.071,-2.797,0.876)
+		_text(Copy.t("cartel.bien_fria"),x,2.071,-2.797,0.876)
 		for side in [-1,1]:
 			_b(x+0.549*side,1.067,-2.94,0.044,1.76,0.266,"#465356")
 			_b(x+0.519*side,1.067,-2.835,0.019,1.686,0.033,"#c3ffff",false,1.4)
@@ -411,11 +412,11 @@ func _gondolas() -> void:
 					_poner(piezas(fila[floori(i/3.0)],Vector3(x,y+0.032,pz),face,_rng))
 		_b(-1.34,0.71,z,0.041,1.265,0.817,"#966637")
 		# Cada cabecera con su oferta: la misma promo dos veces delata el decorado.
-		var cartel: Array = ["PAPAS\n2 x 1","#b3391a","#ffecae"] if z > 0 else ["GALLETITAS\n3 x 2","#1f5a96","#fff4d6"]
+		var cartel: Array = [Copy.t("cartel.papas_2_x"),"#b3391a","#ffecae"] if z > 0 else [Copy.t("cartel.galletitas_3_x"),"#1f5a96","#fff4d6"]
 		_b(-1.31,0.82,z,0.021,0.611,0.637,cartel[1])
 		_text(cartel[0],-1.29,0.835,z,0.495,cartel[2],PI/2)
 	_b(-3.63,2.565,-3.69,2.365,0.423,0.05,"#efb94c")
-	_text("ALFAJORES   2 x 1",-3.63,2.57,-3.656,2.115,"#9d2414")
+	_text(Copy.t("cartel.alfajores_2_x"),-3.63,2.57,-3.656,2.115,"#9d2414")
 
 func _freezer() -> void:
 	_b(4.286,0.512,-1.997,1.168,1.024,2.452,"#a4aca4",true)
@@ -440,7 +441,7 @@ func _cigarrera() -> void:
 	_b(x0,2.17,z,0.9,0.03,0.18,"#5a4030")
 	_b(x0,1.27,z,0.9,0.03,0.18,"#5a4030")
 	_b(x0,2.12,4.738,0.88,0.075,0.012,"#b0211c")
-	_text("CIGARRILLOS",x0,2.12,4.73,0.4,"#fff1cd",PI)
+	_text(Copy.t("cartel.cigarrillos"),x0,2.12,4.73,0.4,"#fff1cd",PI)
 	var atados := ["marlbro","marlbro","norris","locky","yoqui","derbi","marlbro"]
 	for f in 5:
 		var y := 1.3+f*0.155
@@ -452,7 +453,7 @@ func _cigarrera() -> void:
 				["etiqueta",Vector3(px,y+0.05,z-0.0325),Vector2(0.054,0.087),marca,PI]])
 		_b(x0,y+0.012,z-0.078,0.84,0.022,0.006,"#d8cfa8")
 	_b(x0,1.215,4.77,0.84,0.07,0.006,"#f2ecd8")
-	_text("FUMAR ES PERJUDICIAL PARA LA SALUD",x0,1.215,4.765,0.78,"#2a2018",PI)
+	_text(Copy.t("cartel.fumar_perjudicial_para"),x0,1.215,4.765,0.78,"#2a2018",PI)
 	# El fernet va arriba, lejos del alcance del cliente.
 	for i in 3:
 		_poner(piezas_botella("fernet",Vector3(x0-0.2+i*0.2,2.185,z)))
@@ -593,7 +594,7 @@ void fragment() {
 	mat.shader = shader
 	mat.set_shader_parameter("cam",_crt.get_texture())
 	screen.material_override = mat
-	_text("CAM 02",-1.726,1.522,2.281,0.102,"#bcddd4")
+	_text(Copy.t("cartel.cam_02"),-1.726,1.522,2.281,0.102,"#bcddd4")
 
 func _process(delta: float) -> void:
 	_elapsed += delta

@@ -1,0 +1,2743 @@
+# Turno Noche — textos del juego
+
+Todo lo que ve el jugador sale de este archivo. Está ordenado como se juega: relevo, turno, Mariana, tareas, la hora muerta, el cierre, las 03:12 y los finales; al final van los carteles y la interfaz.
+
+Cómo editar:
+
+- Cada texto empieza con su clave entre comillas invertidas, sola en una línea. El texto sigue abajo, hasta la próxima clave o el próximo título.
+- No cambies las claves: el código las busca por nombre. Para saber dónde se usa una, mirá `copy/INDICE.md`.
+- Lo que va entre llaves, como `{hora}`, lo completa el juego. Mantené el nombre de la variable.
+- Los saltos de línea se respetan. Una línea vacía dentro de un texto es un párrafo.
+- Las líneas que empiezan con `>` son notas (quién habla, a qué responde) y no se muestran.
+- Para validar: `python3 herramientas/copy.py` desde la raíz del repo.
+
+
+## Portada
+
+Título y menú de inicio.
+
+`portada.ruta_3_km`
+RUTA 3   /   KM 412
+
+`portada.turno_noche`
+TURNO
+NOCHE
+
+`portada.despertame_tres_media`
+Despertame a las tres y media
+
+`portada.empezar_historia`
+Empezar la historia
+
+`portada.retomar_03_12`
+Retomar a las 03:12
+
+`portada.explorar_estacion`
+Explorar la estación
+
+`portada.ajustes`
+Ajustes
+
+`portada.salir`
+Salir
+
+`portada.f1_panel_desarrollo`
+F1   Panel de desarrollo
+
+`portada.14_nov_2006`
+14 NOV 2006
+
+`portada.version`
+PRUEBA  {version}
+
+
+## Relato de entrada
+
+Lo que Nico cuenta a máquina antes de empezar.
+
+`intro.cabeza`
+MARTES 14 DE NOVIEMBRE DE 2006   ·   RUTA 3, KM 412
+
+`intro.relato`
+Llovía desde la tarde. Esa lluvia finita del sur de la provincia, que nunca termina de caer y que el viento te mete adentro de la campera.
+
+Yo tenía diecinueve años y hacía tres semanas que trabajaba en la YPN del kilómetro 412. Siempre de día, siempre con Sergio al lado, que me miraba cobrar como si le fuera a romper la caja.
+
+Esa noche era distinta. Sergio se iba a dormir a la casa de atrás y la estación quedaba para mí. Me había dicho que a la madrugada no pasa nada: algún camión, un micro que para a mear, alguno que se perdió buscando Tres Arroyos. Que con la lista y el mate la noche se iba sola.
+
+Le creí. A esa hora ya sabía cobrar.
+
+Eso creía.
+
+`intro.continuar`
+E   Continuar
+
+
+## 00:48 · Relevo con Sergio
+
+Sergio espera del otro lado del mostrador y se va.
+
+`relevo.teclas`
+WASD   Caminar      Mouse   Mirar
+
+`relevo.nico_veni_cachito`
+—Nico. Vení un cachito, que me voy.
+
+`relevo.rel_caja`
+> Sergio
+Bueno, pibe, me voy. La caja ya la sabés: vale, patente y la copia de la izquierda para el cliente. Lo del taller va a cuenta.
+
+`relevo.rel_caja.r1`
+> responde Nico
+Vale, patente, copia.
+
+`relevo.rel_lista`
+> Sergio
+Te dejé la lista ahí, pegada al lado de la caja. Lo de arriba no puede faltar. Lo demás, si te da el tiempo.
+
+`relevo.rel_lista.r1`
+> responde Nico
+Dale. La voy tachando.
+
+`relevo.rel_chapa`
+> Sergio
+El depósito da afuera por la puerta de chapa. Si golpean la chapa, fijate bien quién es. Rubén golpea dos veces, cortito.
+
+`relevo.rel_chapa.r1`
+> responde Nico
+Dos golpes, Rubén.
+
+`relevo.rel_ventanilla`
+> Sergio
+A las dos cerrás el frente y la chapa, y atendés por la ventanilla. Después de las dos no entra nadie. Ni conocidos.
+
+`relevo.rel_ventanilla.r1`
+> responde Nico
+Ni conocidos.
+
+`relevo.rel_mate`
+> Sergio
+La pava está en el anafe, atrás tuyo. Yerba hay. Y a las seis firmás la planilla de relevo, abajo de la mía.
+
+`relevo.rel_mate.r1`
+> responde Nico
+Gracias, Sergio.
+
+`relevo.rel_mate.r2`
+> responde Nico
+¿Y si pasa algo?
+
+`relevo.rel_fijo`
+> Sergio
+El fijo. Te pegué al lado el número de casa y el de la comisaría. Pero no va a pasar nada, pibe. Es martes.
+
+`relevo.rel_fijo.r1`
+> responde Nico
+Es martes.
+
+`relevo.sergio_iba`
+Sergio ya se iba.
+
+`relevo.cualquier_cosa_fijo`
+—Cualquier cosa, el fijo. Chau, pibe.
+
+
+## Solo en la estación
+
+`turno.solo`
+Me quedé solo. La lista estaba al lado de la caja.      Tab   Lista del turno
+
+
+## La lista de Sergio
+
+El papel pegado al lado de la caja y lo que muestra Tab durante las tareas.
+
+`lista.basura`
+Basura de shop, baño y playón al contenedor. Bolsa nueva.
+
+`lista.trapear`
+Trapear el shop. Balde y trapeador en el depósito.
+
+`lista.reponer`
+Reponer los dos estantes vacíos y la heladera. Cajas en el depósito.
+
+`lista.playon`
+Barrer el playón y poner toallas en los surtidores.
+
+`lista.bano`
+Baño: papel, jabón líquido y el espejo.
+
+`lista.tanques`
+Medir los tanques con la varilla. Anotar en la planilla.
+
+`lista.papel.nico`
+Nico:
+
+`lista.papel.firma`
+—S.
+
+`lista.corto.basura`
+Basura
+
+`lista.corto.trapear`
+Trapear
+
+`lista.corto.playon`
+Playón
+
+`lista.corto.bano`
+Baño
+
+`lista.corto.tanques`
+Tanques
+
+`lista.avance.basura`
+bolsas {bolsas}/3, nuevas {nuevas}/3
+
+`lista.avance.trapear`
+{limpias}/{total} manchas
+
+`lista.avance.playon`
+papeles {barridos}/{total}, toallas {toallas}/2
+
+`lista.avance.si`
+sí
+
+`lista.avance.no`
+no
+
+`lista.avance.bano`
+papel {papel}, jabón {jabon}, espejo {espejo}
+
+`lista.avance.tanques`
+medidos {medidos}/2, anotados {anotados}/2
+
+`lista.si_te_da_tiempo`
+Si te da el tiempo:
+
+`lista.nota_ojo`
+Ojo: el contenedor está atrás del depósito. La pileta, atrás del mostrador.
+
+`lista.nota_cierre`
+A las dos cerrá todo y atendé por ventanilla.  —S.
+
+`lista.anotado_tanque`
+{tanque} {nivel} m
+
+`lista.anotado_mano`
+Anotado en la mano:  {notas}
+
+`lista.titulo`
+Lista de Sergio   /   {hora}
+
+
+## Tareas del turno
+
+Avisos, prompts y ayudas de basura, piso, reposición, playón, baño y tanques.
+
+`tareas.fin_era_tarde`
+Por fin. Era tarde: Sergio había dicho que a las dos cerrara todo.
+
+`tareas.eso_alcanzaba_sergio`
+Con eso alcanzaba. Sergio había dicho que a las dos cerrara todo.
+
+`tareas.atraso.0215.hora`
+Dos y cuarto
+
+`tareas.atraso.0215.aviso`
+Las dos y cuarto. Sergio había dicho a las dos, y lo de arriba de la lista seguía sin hacer.
+
+`tareas.atraso.0230.hora`
+Dos y media
+
+`tareas.atraso.0230.aviso`
+Dos y media. Si Sergio veía la lista así a las seis, me mataba.
+
+`tareas.atraso.0245.hora`
+Tres menos cuarto
+
+`tareas.atraso.0245.aviso`
+Tres menos cuarto. Lo de arriba de la lista no podía faltar.
+
+`tareas.atraso.radio`
+[ Radio Ruta ]  —{hora} de la madrugada en la ruta tres. Sigue lloviendo.
+
+`tareas.tanque.super`
+súper
+
+`tareas.listo.basura`
+Basura lista. Me quedó olor a contenedor en las manos.
+
+`tareas.listo.trapear`
+El piso quedó brillando. Por un rato, por lo menos.
+
+`tareas.listo.reponer`
+Góndola y heladera completas. Sergio iba a estar contento.
+
+`tareas.listo.playon`
+Playón barrido. El viento iba a traer más papeles, seguro.
+
+`tareas.listo.bano`
+El baño quedó presentable. Para lo que era.
+
+`tareas.listo.tanques`
+Planilla de tanques completa.
+
+`tareas.prompt.lista_sergio`
+Lista de Sergio
+
+`tareas.prompt.planilla_tanques`
+Planilla de tanques
+
+`tareas.prompt.tacho_basura`
+Tacho de basura
+
+`tareas.prompt.contenedor`
+Contenedor
+
+`tareas.prompt.mancha_barro`
+Mancha de barro
+
+`tareas.prompt.mancha`
+Mancha
+
+`tareas.prompt.estante_vacio`
+Estante vacío
+
+`tareas.prompt.hueco_vacio`
+Hueco vacío
+
+`tareas.prompt.papel`
+Papel
+
+`tareas.prompt.toallero_vacio`
+Toallero vacío
+
+`tareas.prompt.espejo_sucio`
+Espejo sucio
+
+`tareas.prompt.portarrollos_vacio`
+Portarrollos vacío
+
+`tareas.prompt.jabonera_vacia`
+Jabonera vacía
+
+`tareas.prompt.boca_tanque`
+Boca del tanque de {tanque}
+
+`tareas.prompt.reponer`
+Reponer
+
+`tareas.prompt.sacar_bolsa`
+Sacar la bolsa
+
+`tareas.prompt.poner_bolsa_nueva`
+Poner una bolsa nueva
+
+`tareas.prompt.leer_lista_sergio`
+Leer la lista de Sergio
+
+`tareas.prompt.cerrar_tapa`
+Cerrar la tapa
+
+`tareas.prompt.abrir_tapa`
+Abrir la tapa
+
+`tareas.prompt.anotar_planilla`
+Anotar en la planilla
+
+`tareas.prompt.tirar_bolsa`
+Tirar la bolsa
+
+`tareas.prompt.llenar_balde`
+Llenar el balde
+
+`tareas.prompt.mojar_trapeador`
+Mojar el trapeador
+
+`tareas.prompt.poner_toallas`
+Poner toallas
+
+`tareas.prompt.poner_rollo`
+Poner el rollo
+
+`tareas.prompt.cargar_jabonera`
+Cargar la jabonera
+
+`tareas.prompt.medir_tanque`
+Medir el tanque
+
+`tareas.ayuda.trapeador_deposito`
+con el trapeador del depósito
+
+`tareas.ayuda.papel_escoba_deposito`
+Papel  ·  con la escoba del depósito
+
+`tareas.ayuda.rejilla_bano`
+con la rejilla del baño
+
+`tareas.ayuda.hay_rollos_deposito`
+hay rollos en el depósito y en el baño
+
+`tareas.ayuda.jabon_liquido_esta`
+el jabón líquido está en el depósito
+
+`tareas.ayuda.aca_van_no`
+Acá van {falta}, no {otra}
+
+`tareas.ayuda.caja_en_deposito`
+la caja de {falta} está en el depósito
+
+`tareas.ayuda.rollos_toallas_deposito`
+rollos de toallas en el depósito
+
+`tareas.ayuda.midiendo`
+Midiendo…
+
+`tareas.ayuda.varilla_esta_playon`
+la varilla está en el playón, junto a las bocas
+
+`tareas.ayuda.tacho_basura_primero`
+Tacho de basura  ·  primero tirá esta bolsa
+
+`tareas.prompt.trapear`
+Trapear
+
+`tareas.prompt.barrer`
+Barrer
+
+`tareas.prompt.limpiar`
+Limpiar
+
+`tareas.ayuda.piso_limpio`
+Piso limpio
+
+`tareas.ayuda.seco_mojalo_balde`
+Seco: mojalo en el balde
+
+`tareas.ayuda.balde_vacio_llenalo`
+Balde vacío: llenalo en la pileta de atrás del mostrador
+
+`tareas.ayuda.queda_1_mancha`
+queda 1 mancha
+
+`tareas.ayuda.quedan_manchas`
+quedan {n} manchas
+
+`tareas.ayuda.trapeando`
+Trapeando
+
+`tareas.ayuda.mantene_trapear`
+Mantené clic para trapear
+
+`tareas.ayuda.trapeador_mojado`
+Trapeador mojado
+
+`tareas.ayuda.playon_barrido`
+Playón barrido
+
+`tareas.ayuda.queda_1_papel`
+queda 1 papel
+
+`tareas.ayuda.quedan_papeles`
+quedan {n} papeles
+
+`tareas.ayuda.barriendo`
+Barriendo
+
+`tareas.ayuda.mantene_barrer`
+Mantené clic para barrer
+
+`tareas.ayuda.escoba_playon`
+Escoba  ·  {resto} en el playón
+
+`tareas.ayuda.rejilla`
+Rejilla
+
+`tareas.ayuda.vaho_volvia_apenas`
+El vaho volvía apenas pasaba la rejilla
+
+`tareas.ayuda.limpiando`
+Limpiando
+
+`tareas.ayuda.mantene_espejo`
+Mantené clic para limpiar el espejo
+
+`tareas.ayuda.rejilla_espejo_bano`
+Rejilla  ·  el espejo del baño está sucio
+
+`tareas.varilla_salio_mojada`
+La varilla salió mojada hasta {nivel} m. Tanque de {tanque}.
+
+`tareas.planilla_tanques.r1`
+1,83 m
+
+`tareas.planilla_tanques.r2`
+1,38 m
+
+`tareas.planilla_tanques.r3`
+0,92 m
+
+`tareas.planilla_tanques`
+¿Cuánto marcaba la varilla en el tanque de {tanque}?
+
+`tareas.tache_numero_no`
+Taché el número. No era eso. Lo tenía anotado en la mano. [Tab]
+
+`tareas.trapeador_estaba_seco`
+El trapeador estaba seco. Tenía que mojarlo en el balde.
+
+`tareas.primero_tenia_llenar`
+Primero tenía que llenar el balde en la pileta de atrás del mostrador.
+
+`tareas.prompt.espejo`
+Espejo
+
+`tareas.susto.gato`
+Un gato. Casi me muero del susto.
+
+`tareas.susto.tapa`
+El viento me cerró la tapa en la cara.
+
+`tareas.susto.rafaga`
+Una ráfaga me trajo dos papeles de vuelta.
+
+`tareas.susto.rejilla`
+Algo silbó por la rejilla. El viento, nada más.
+
+`tareas.prompt.espejo_empanado`
+Espejo empañado
+
+
+## Mate
+
+Pava, anafe, termo, yerba y bombilla.
+
+`mate.rico.rico`
+Rico.
+
+`mate.rico.justo_como_gusta`
+Justo como me gusta.
+
+`mate.rico.mate_ruta_3`
+Mate y ruta 3. No pedía mucho más.
+
+`mate.rico.este_frio_era`
+Con este frío era lo único que andaba bien.
+
+`mate.rico.uno_mas_vuelvo`
+Uno más y vuelvo a la caja.
+
+`mate.prompt.abrir_canilla`
+Abrir la canilla
+
+`mate.prompt.prender_anafe`
+Prender el anafe
+
+`mate.prompt.tacho`
+Tacho de basura
+
+`mate.prompt.apagar_anafe`
+Apagar el anafe
+
+`mate.prompt.cebar_pava`
+Cebar con la pava
+
+`mate.prompt.llenar_pava`
+Llenar la pava
+
+`mate.prompt.poner_pava_anafe`
+Poner la pava en el anafe
+
+`mate.prompt.pasar_agua_termo`
+Pasar el agua al termo
+
+`mate.prompt.cebar`
+Cebar
+
+`mate.prompt.echar_yerba`
+Echar yerba
+
+`mate.prompt.poner_bombilla`
+Poner la bombilla
+
+`mate.prompt.vaciar_yerba`
+Vaciar la yerba
+
+`mate.prompt.enjuagar_mate`
+Enjuagar el mate
+
+`mate.prompt.convidar_mate`
+Convidar un mate
+
+`mate.prompt.acomodar_bombilla`
+Acomodar la bombilla
+
+`mate.prompt.tomar`
+Tomar
+
+`mate.prompt.tapar_sacudir`
+Tapar y sacudir
+
+`mate.prompt.sucio_enjuagalo_pileta`
+Sucio  ·  enjuagalo en la pileta
+
+`mate.prompt.vacio_echale_yerba`
+Vacío  ·  echale yerba
+
+`mate.prompt.lavado_tira_yerba`
+Lavado  ·  tirá la yerba en el tacho
+
+`mate.prompt.sin_bombilla`
+Sin bombilla
+
+`mate.prompt.sin_agua_cebalo`
+Sin agua  ·  cebalo con el termo o la pava
+
+`mate.agua_salia_helada`
+El agua salía helada.
+
+`mate.puchos_tickets_yerba`
+Puchos, tickets y la yerba de Sergio.
+
+`mate.estaba_llena`
+Ya estaba llena.
+
+`mate.llene_pava`
+Llené la pava.
+
+`mate.llene_pava_faltaba`
+Llené la pava. Faltaba ponerla en el anafe.
+
+`mate.pava_estaba_vacia`
+La pava estaba vacía.
+
+`mate.faltaba_anafe`
+Faltaba prender el anafe.
+
+`mate.llene_termo`
+Llené el termo.
+
+`mate.llene_termo_agua`
+Llené el termo. El agua estaba tibia.
+
+`mate.estaba_vacio`
+Estaba vacío.
+
+`mate.golpecito_contra_tacho`
+Golpecito contra el tacho. Dejé la bombilla en la mesada.
+
+`mate.golpecito_contra_tacho_2`
+Golpecito contra el tacho. Yerba nueva.
+
+`mate.primero_tiraba_yerba`
+Primero tiraba la yerba en el tacho.
+
+`mate.enjuague_quedo_listo`
+Lo enjuagué. Quedó listo.
+
+`mate.convidar.ruben`
+—Gracias, pibe. Si golpean la chapa, preguntá quién es antes de abrir.
+
+`mate.tenia_yerba_primero`
+Ya tenía yerba. Primero la tiraba en el tacho.
+
+`mate.estaba_sucio_enjuagaba`
+Estaba sucio. Lo enjuagaba antes en la pileta.
+
+`mate.hasta_tres_cuartas`
+Hasta las tres cuartas partes. Ahora tapar y sacudir.  [R]
+
+`mate.primero_yerba`
+Primero la yerba.
+
+`mate.tenia_bombilla`
+Ya tenía bombilla.
+
+`mate.bombilla_lugar_ahora`
+La bombilla en su lugar. Ahora sí.  [R] Tomar
+
+`mate.clave_lado_bajo`
+La clavé del lado bajo. Sin moverla más.
+
+`mate.sin_sacudir_iba`
+Sin sacudir. Se me iba a tapar.
+
+`mate.destape_moviendola_poquito`
+La destapé moviéndola un poquito. Mal hecho, pero salía.
+
+`mate.sin_bombilla_no`
+Sin bombilla no se podía tomar.
+
+`mate.esta_lavado_habia`
+Está lavado. Había que tirar la yerba en el tacho y armar otro.
+
+`mate.estaba_vacio_cebaba`
+Estaba vacío. Lo cebaba con el termo o con la pava.
+
+`mate.tape_mano_sacudi`
+Tapé con la mano, sacudí y lo incliné. La montañita.
+
+`mate.faltaba_bombilla`
+Le faltaba la bombilla.
+
+`mate.faltaba_yerba`
+Le faltaba yerba.
+
+`mate.todavia_tenia_agua`
+Todavía tenía agua.  [R] Tomar
+
+`mate.pava_estaba_vacia_2`
+La pava estaba vacía. La llenaba en la pileta.
+
+`mate.termo_estaba_vacio`
+El termo estaba vacío. Lo llenaba con la pava.
+
+`mate.uh_agua_estaba`
+Uh. El agua estaba hirviendo. Quemé la yerba.
+
+`mate.agua_estaba_tibia`
+El agua estaba tibia.
+
+`mate.no_salia_nada`
+No salía nada. Se había tapado la bombilla.  [R]
+
+`mate.amargo_yerba_quemada`
+Amargo. La yerba quemada no se arregla.
+
+`mate.tibio_asi_no`
+Tibio. Así no se puede.
+
+`mate.primero_amargo_como`
+El primero, amargo. Como siempre.
+
+`mate.esta_lavado`
+Está lavado.
+
+`mate.estaba_lavando`
+Se estaba lavando.
+
+`mate.sms_diego`
+SMS  Diego:  ¿estás tomando mate solo a las 3 de la mañana? jaja
+
+`mate.convidar.hombre`
+—Gracias, maestro.
+
+`mate.convidar.devuelto`
+Me lo devolvió lleno. No había tomado. ¿Y la bombilla?
+
+`mate.movi_bombilla_iba`
+Moví la bombilla. Se iba a tapar.
+
+`mate.volco_yerba_todos`
+Volcó la yerba por todos lados. Había que enjuagarlo.
+
+`mate.volco_mate_yerba`
+Se volcó el mate. Yerba por todos lados.
+
+`mate.seco_pava_olia`
+Se secó la pava. Olía a fierro quemado. Había que apagar el anafe.
+
+`mate.pava_estaba_vacia_3`
+La pava estaba vacía en el fuego. Había que llenarla en la pileta.
+
+
+## Mostrador, caja y heladeras
+
+`mostrador.prompt.cigarrera`
+Cigarrera
+
+`mostrador.prompt.bandeja_ventanilla`
+Bandeja de la ventanilla
+
+`mostrador.prompt.cajon_caja`
+Cajón de la caja
+
+`mostrador.prompt.heladera`
+Heladera
+
+`mostrador.marca_grande`
+{marca} 1,5 l
+
+`mostrador.prompt.devolver_cigarrera`
+Devolver a la cigarrera
+
+`mostrador.prompt.abrir_heladera`
+Abrir la heladera
+
+`mostrador.prompt.devolver_heladera`
+Devolver a la heladera
+
+`mostrador.prompt.cerrar_heladera`
+Cerrar la heladera
+
+`mostrador.prompt.dejar_bandeja`
+Dejar en la bandeja
+
+`mostrador.prompt.guardar_plata_cajon`
+Guardar la plata en el cajón
+
+`mostrador.prompt.sacar_vuelto`
+Sacar el vuelto  ·  $ {pesos}
+
+`mostrador.prompt.cerrar_cajon`
+Cerrar el cajón
+
+`mostrador.prompt.abrir_cajon`
+Abrir el cajón
+
+`mostrador.prompt.marcar`
+Marcar $ {pesos} y abrir el cajón
+
+`mostrador.ayuda.cajon`
+Cajón de la caja  ·  se abre al marcar una venta
+
+
+## La estación
+
+Puertas, cosas para mirar y lo que Nico piensa al usarlas.
+
+`mundo.puerta.entrada`
+Entrada
+
+`mundo.puerta.servicio`
+Servicio
+
+`mundo.puerta.bano`
+Baño
+
+`mundo.prompt.mirar_ventanilla`
+Mirar por la ventanilla
+
+`mundo.puerta.abrir`
+Abrir · {puerta}
+
+`mundo.puerta.paso_atras`
+Dá un paso atrás para cerrar.
+
+`mundo.puerta.cerrar`
+Cerrar · {puerta}
+
+`mundo.prompt.revisar_tablero`
+Revisar el tablero
+
+`mundo.prompt.cerrar_canilla`
+Cerrar la canilla
+
+`mundo.prompt.escuchar_rejilla`
+Escuchar por la rejilla
+
+`mundo.prompt.revisar_caja`
+Revisar la caja
+
+`mundo.prompt.leer_ticket`
+Leer el ticket
+
+`mundo.prompt.mirar_monitor`
+Mirar el monitor
+
+`mundo.prompt.levantar_tubo`
+Levantar el tubo
+
+`mundo.prompt.preparar_cafe`
+Preparar café
+
+`mundo.prompt.revisar_surtidor`
+Revisar surtidor {n}
+
+`mundo.prompt.mirar_renault`
+Mirar el Renault
+
+`mundo.prompt.leer_cartel_ruta`
+Leer cartel de la ruta
+
+`mundo.caja.treinta_mil_super`
+Treinta mil de súper. Quedó anotado en la cuenta del taller.
+
+`mundo.caja.caja_estaba_cero`
+La caja estaba en cero. Todavía no había vendido nada.
+
+`mundo.ticket.todavia_no_habia`
+Todavía no había impreso ningún vale.
+
+`mundo.ticket.pie_alarma`
+Tel. del shop   42-1148   /   «03:30»
+
+`mundo.ticket.pie`
+Tel. del shop   42-1148
+
+`mundo.ticket.titulo`
+YPN    /    Duplicado  000842
+
+`mundo.ticket.cuerpo`
+RUTA NACIONAL 3     ·     KM 412
+14 NOV 2006                       {hora}
+
+Surtidor 2    /    Súper          14,29 L
+Patente                           BXR 406
+
+Cuenta corriente            $ 30.000,00
+
+{pie}
+
+`mundo.monitor.camara_01_playon`
+Cámara 01    /    Playón
+
+`mundo.monitor.desde_aca_veia`
+Desde acá se veía el surtidor dos.
+
+`mundo.auto.bxr_406_era`
+BXR 406. Era el mismo auto que había atendido hacía dos horas.
+
+`mundo.auto.recien_entraba_espere`
+Recién entraba. Esperé a que frenara.
+
+`mundo.auto.renault_9_blanco`
+Un Renault 9 blanco. BXR 406.
+
+`mundo.radio.apague_radio`
+Apagué la radio.
+
+`mundo.cafe.numeros`
+una,dos,tres,cuatro,cinco,seis
+
+`mundo.cafe.casi_horas`
+casi {n} horas
+
+`mundo.cafe.mas_horas`
+más de {n} horas
+
+`mundo.cafe.mas_hora`
+más de {n} hora
+
+`mundo.cafe.doble`
+Me hice un café doble. Faltaban {resto} para el relevo.
+
+`mundo.lavabo.revisar_canilla`
+Revisar la canilla
+
+`mundo.lavabo.cerre_bien_fin`
+La cerré bien. Por fin dejó de gotear.
+
+`mundo.lavabo.estaba_bien_cerrada`
+Estaba bien cerrada.
+
+`mundo.rejilla.desde_bano_escuchaba`
+Desde el baño se escuchaba hasta la radio del shop.
+
+`mundo.tablero.sergio_habia_marcado`
+Sergio había marcado la llave del playón con cinta roja.
+
+`mundo.ventana.despues_dos_atendiamos`
+Después de las dos atendíamos por la ventanilla.
+
+`mundo.ruta.ruta_3_kilometro`
+Ruta 3, kilómetro 412. A esta hora pasaban más camiones que autos.
+
+`mundo.surtidor1.este_no_habia`
+Este no se había usado en toda la noche.
+
+`mundo.surtidor1.super_14_29`
+Súper  ·  14,29 litros  ·  $ 30.000,00
+
+`mundo.surtidor1.visor_dos_estaba`
+El visor del dos estaba en cero. Todavía no había cargado a nadie.
+
+`mundo.termine_ronda_tocaba`
+Terminé la ronda. Me tocaba volver a la caja.
+
+
+## Objetos que se agarran
+
+Nombres que aparecen en "Agarrar …".
+
+`objeto.paquete_yerba`
+paquete de yerba
+
+`objeto.billete`
+billete de $ {pesos}
+
+`objeto.vuelto`
+vuelto de $ {pesos}
+
+`objeto.agarrar`
+Agarrar  {cosa}
+
+`objeto.cuaderno_turnos`
+cuaderno de turnos
+
+`objeto.vino_termidol_caja`
+vino Termidol en caja
+
+`objeto.botella_de`
+botella de {marca}
+
+`objeto.bidon_aceite_elaion`
+bidón de aceite Elaión
+
+`objeto.cajon_envases`
+cajón de envases
+
+`objeto.rollo_papel`
+rollo de papel
+
+`objeto.envase_vidrio`
+envase de vidrio
+
+`objeto.lata_vacia`
+lata vacía
+
+`objeto.botella_agua_villa`
+botella de agua Villa del Norte
+
+`objeto.jabon`
+jabón
+
+`objeto.romper.sergio_1`
+—¿Qué hacés, nene? Eso lo pago yo.
+
+`objeto.romper.sergio_2`
+—Pibe, dejá de romper las cosas.
+
+`objeto.romper.sergio_3`
+—Tranqui con la mercadería.
+
+`objeto.pelota_tenis`
+pelota de tenis
+
+`objeto.bolsa_basura`
+bolsa de basura
+
+`objeto.caja`
+caja de {cosa}
+
+`objeto.rollo_toallas`
+rollo de toallas
+
+`objeto.jabon_liquido`
+jabón líquido
+
+`objeto.varilla_medicion`
+varilla de medición
+
+`objeto.caja_vacia`
+caja vacía
+
+
+## Chiquito
+
+`perro.prompt.acariciar_perro`
+Acariciar al perro
+
+`perro.di_pelota_echo`
+Le di la pelota. Se echó a morderla.
+
+`perro.temblaba_no_quiso`
+Temblaba. No quiso salir de ahí.
+
+`perro.ni_miro_tenia`
+Ni me miró. Tenía los ojos clavados afuera.
+
+`perro.prompt.acariciar_chiquito`
+Acariciar a Chiquito
+
+`perro.collar`
+Estaba empapado. Tenía un collar de cuero gastado con una chapita: CHIQUITO.
+
+`perro.caricia.olio_mano_movio`
+Me olió la mano y movió la cola.
+
+`perro.caricia.apoyo_contra_pierna`
+Se apoyó contra mi pierna. Pesaba como una bolsa de arena.
+
+`perro.caricia.oreja`
+Le rasqué atrás de la oreja. Cerró los ojos.
+
+`perro.caricia.olor`
+Olía a perro mojado y a gasoil.
+
+`perro.prompt.darle_pelota`
+Darle la pelota
+
+`perro.acariciar_chiquito`
+Acariciar a Chiquito
+
+`perro.acariciar_perro`
+Acariciar al perro
+
+
+## Radio
+
+`radio.prompt.prender_radio`
+Prender la radio
+
+`radio.sin_estacion`
+Nada, puro ruido entre dos estaciones.
+
+`radio.estacion.ruta`
+> AM 740
+Radio Ruta
+
+`radio.estacion.movida`
+> FM 89.5
+La Movida
+
+`radio.estacion.sin_frenos`
+> FM 94.1
+Sin Frenos
+
+`radio.estacion.pampa`
+> FM 97.3
+Pampa Adentro
+
+`radio.estacion.arrabal`
+> FM 102.7
+Arrabal
+
+`radio.prompt.apagar_radio`
+Apagar la radio
+
+`radio.prender_radio`
+Prender la radio
+
+`radio.prompt.volumen`
+{accion}    Rueda o Z X  Volumen {volumen} %
+
+`radio.prompt.dial`
+Cambiar de estación    Rueda o Z X  Sintonizar    {estacion}
+
+
+## Gomería El Cruce
+
+`gomeria.prompt.levantar_persiana`
+Levantar la persiana
+
+`gomeria.prompt.bajar_persiana`
+Bajar la persiana
+
+`gomeria.prompt.leer_libro_trabajos`
+Leer el libro de trabajos
+
+`gomeria.prompt.mirar_almanaque`
+Mirar el almanaque
+
+`gomeria.prompt.hacer_girar_rueda`
+Hacer girar la rueda
+
+`gomeria.prompt.probar_compresor`
+Probar el compresor
+
+`gomeria.prompt.prender_tubo`
+Prender el tubo
+
+`gomeria.prompt.apagar_tubo`
+Apagar el tubo
+
+`gomeria.prompt.volver_leer_libro`
+Volver a leer el libro de trabajos
+
+`gomeria.persiana_abajo`
+Mejor me corro antes de bajarla.
+
+`gomeria.libro.titulo`
+Gomería El Cruce    /    Libro de trabajos
+
+`gomeria.sabado_11_mendez`
+Sábado 11  —  Méndez, acoplado. Dos recapadas. Debe $ 40.000.
+
+Domingo 12  —  Cerrado.
+
+Lunes 13  —  Camioneta F-100 gris, parche goma trasera. $ 8.000.
+Pagó un tipo de campera de cuero. Preguntó si por acá paraba un Renault 9 blanco. Dijo que era de la señora.
+No le dije nada. Se quedó un rato mirando la ruta.
+
+Martes 14  —
+
+`gomeria.arranco_golpe_corto`
+Arrancó con un golpe y cortó solo. Tenía presión de sobra.
+
+`gomeria.13_estaba_marcado`
+El 13 estaba marcado en birome. Al lado decía «F-100».
+
+`gomeria.giro_rato_largo`
+Giró un rato largo. Tito la tenía bien aceitada.
+
+
+## 01:17 · Mariana y el Renault
+
+Carga, patente, vale, ticket y el favor de la alarma.
+
+`mariana.llega`
+Se escucharon ruedas en la piedra. Alguien entraba a la estación.
+
+`mariana.mujer_bajo_renault`
+Una mujer bajó del Renault. Salí a atenderla.
+
+`mariana.no_interrumpir`
+No quise interrumpirla.
+
+`mariana.pedido`
+> Mariana
+Buenas. ¿Me ponés treinta de súper? Disculpá, ¿siguen tomando la cuenta del taller?
+
+`mariana.pedido.r1`
+> responde Nico
+Sí. ¿Te hago un vale?
+
+`mariana.taller`
+> Mariana
+Sí, a nombre de Taller El Vasco. Si podés, dame una copia con la patente. Después se me arma un lío.
+
+`mariana.taller.r1`
+> responde Nico
+Dale. Son treinta de súper.
+
+`mariana.taller.despues`
+Tenía que cargarle treinta de súper en el dos.
+
+`mariana.necesitaba_patente_para`
+Necesitaba la patente para la cuenta del taller.
+
+`mariana.todavia_estaba_cargando`
+Todavía estaba cargando.
+
+`mariana.primero_tenia_hablar`
+Primero tenía que hablar con la clienta.
+
+`mariana.para_pidio_treinta`
+Pará. Me pidió treinta de súper. Mejor reviso el importe.
+
+`mariana.importe`
+> Surtidor 2   /   Súper
+Levanté el pico. ¿Cuánto me había pedido?
+
+`mariana.importe.r1`
+> responde Nico
+$ 20.000
+
+`mariana.importe.r2`
+> responde Nico
+$ 30.000
+
+`mariana.importe.r3`
+> responde Nico
+Lleno
+
+`mariana.corta_surtidor_para`
+[ Corta el surtidor ]   E para devolver el pico.
+
+`mariana.bxr_406_anote`
+BXR 406. Me anoté la patente en la mano y volví a la caja.
+
+`mariana.bxr_406_renault`
+BXR 406. Un Renault 9 blanco.
+
+`mariana.tenia_pasar_detras`
+Tenía que pasar detrás del mostrador.
+
+`mariana.esa_no_era`
+Esa no era. Me la había anotado en la mano. [Tab]
+
+`mariana.imprimi_vale_faltaba`
+Imprimí el vale. Faltaba darle la copia de la izquierda.
+
+`mariana.chapa`
+> Caja  /  Cuenta del taller
+Súper · 14,29 litros · $ 30.000,00. ¿Qué patente va en el vale?
+
+`mariana.chapa.r1`
+> responde Nico
+BRX 406
+
+`mariana.chapa.r2`
+> responde Nico
+BXR 460
+
+`mariana.chapa.r3`
+> responde Nico
+BXR 406
+
+`mariana.espere_acercara_mostrador`
+Esperé a que se acercara al mostrador.
+
+`mariana.todavia_no_habia`
+Todavía no había impreso el vale.
+
+`mariana.favor`
+> Mariana
+¿Te molesta si paro un rato donde están los camiones? Hace un rato cabeceé al volante.
+
+`mariana.favor.r1`
+> responde Nico
+Para nada. Al costado del cartel hay lugar.
+
+`mariana.promesa`
+> Mariana
+¿Si a las tres y media sigo ahí me despertás? Me da miedo quedarme dormida hasta que aclare.
+
+`mariana.promesa.r1`
+> responde Nico
+Te pongo una alarma en mi celular.
+
+`mariana.promesa.despues`
+[C]  Abrir el celular y programar las 03:30.
+
+`mariana.despedida`
+> Mariana
+Gracias, Nico. Si me ves dormida, golpeá fuerte. Tengo el sueño pesadísimo.
+
+`mariana.despedida.r1`
+> responde Nico
+Quedate tranquila. A las tres y media.
+
+
+## 01:45 · Rubén y los envases
+
+`ruben.dos_golpes_puerta`
+[ Dos golpes en la puerta de chapa del depósito ]
+
+`ruben.salude_mano`
+Lo saludé con la mano.
+
+`ruben.ruben_fue_sergio`
+Rubén se fue. Sergio me había dejado una lista pegada al lado de la caja.
+
+`ruben.envases`
+> Rubén
+Te traje los envases, pibe. Dos golpes cortitos y sabés que soy yo. Ah, dejale luz a la chica del Renault.
+
+`ruben.envases.r1`
+> responde Nico
+Dale, Rubén. Buen viaje.
+
+
+## Hora muerta · El fijo
+
+Sergio llama si la lista no avanza; un número equivocado si ya pasó el camionero.
+
+`telefono.ser_lista.trabado`
+No pasa nada, pibe. La primera noche es así.
+
+`telefono.ser_lista.bien`
+Bien, bien.
+
+`telefono.ser_hola`
+> Sergio  /  Por teléfono
+¿Nico? Soy Sergio. No me puedo dormir, che. ¿Cómo viene la lista?
+
+`telefono.ser_hola.r1`
+> responde Nico
+Bien. Voy de a poco.
+
+`telefono.ser_hola.r2`
+> responde Nico
+Medio trabado.
+
+`telefono.ser_lista.r1`
+> responde Nico
+Dale. Ahora lo hago.
+
+`telefono.ser_chau`
+> Sergio  /  Por teléfono
+Y a las dos cerrás todo, ¿eh? Ni conocidos. Andá, que se te lava el mate.
+
+`telefono.ser_chau.r1`
+> responde Nico
+Chau, Sergio.
+
+`telefono.eq_chau`
+> Un muchacho  /  Por teléfono
+Uh, perdoná, flaco. Me pasaron cualquier número. ¿No sabés de alguno que ande a esta hora?
+
+`telefono.eq_chau.r1`
+> responde Nico
+A esta hora, ninguno. Suerte.
+
+`telefono.eq_hola`
+> Un muchacho  /  Por teléfono
+¿Remises La Estrella? Necesito un auto para Tres Arroyos. Ahora, si puede ser.
+
+`telefono.eq_hola.r1`
+> responde Nico
+No, acá es la YPN del 412.
+
+`telefono.suena`
+[ Suena el teléfono de la caja ]
+
+`telefono.dejo_de_sonar`
+El teléfono dejó de sonar.
+
+`telefono.recordatorio.donde.basura`
+La basura va al contenedor, atrás del depósito. Y bolsa nueva en los tres tachos.
+
+`telefono.recordatorio.donde.trapear`
+El balde y el trapeador están en el depósito. El shop se marca todo con el barro.
+
+`telefono.recordatorio.donde.reponer`
+Las cajas para la góndola y la heladera están en el depósito, rotuladas.
+
+`telefono.recordatorio.nombre.basura`
+la basura
+
+`telefono.recordatorio.nombre.piso`
+el piso
+
+`telefono.recordatorio.nombre.reposicion`
+la reposición
+
+`telefono.recordatorio.listo`
+Lo de arriba ya está, ¿no? Lo demás, si te da el tiempo.
+
+`telefono.recordatorio.falta`
+Lo de arriba de la lista no me lo dejes, ¿eh? {donde}
+
+`telefono.recordatorio.despues`
+Y después {tarea}.
+
+
+## Hora muerta · El camionero
+
+Pide por la ventanilla, paga y comenta la camioneta.
+
+`camionero.hay_alguien_pibe`
+—¿Hay alguien? Pibe…
+
+`camionero.vuelto_pibe`
+—¿Y el vuelto, pibe?
+
+`camionero.pibe_veni_cachito`
+—¡Pibe! Vení un cachito.
+
+`camionero.deja_pibe_paro`
+—Dejá, pibe. Paro en Tres Arroyos.
+
+`camionero.deja_vuelto_pibe`
+—Dejá el vuelto, pibe. Me voy.
+
+`camionero.bueno_buen_turno`
+—Bueno, buen turno, pibe.
+
+`camionero.derbi_cola_coca`
+—Un Derbi y una Cola-Coca grande, pibe. En la bandeja.
+
+`camionero.te_deje_diez`
+—Te dejé diez lucas en la bandeja, pibe.
+
+`camionero.son_tres_trescientos`
+—Son tres trescientos de vuelto, pibe.
+
+`camionero.golpean_ventanilla_izquierda`
+[ Golpean la ventanilla, a la izquierda de la entrada ]
+
+`camionero.salude_mano`
+Lo saludé con la mano.
+
+`camionero.pedido_pensado`
+Un Derbi y una Cola-Coca grande. Los cigarrillos, atrás de la caja; la cola, en la heladera.
+
+`camionero.cli_pedido`
+> El camionero
+Buenas, pibe. ¿Atendés? Dame un atado de Derbi y una cola, de la grande. Ponelo en la bandeja, que dejé el camión en la entrada.
+
+`camionero.cli_pedido.r1`
+> responde Nico
+Ya te lo alcanzo.
+
+`camionero.cli_chau.ni_idea`
+Hace un rato largo que está ahí, para el lado de la gomería. Cuando pasé no había nadie adentro.
+
+`camionero.cli_chau.que_camioneta`
+Una camioneta clarita, para el lado de la gomería. Cuando pasé no había nadie adentro.
+
+`camionero.cli_paga`
+> El camionero
+Gracias, pibe. —Se guardó el vuelto sin contarlo—. Che, ¿esa camioneta parada en la banquina, sin luces, es de alguien de acá?
+
+`camionero.cli_paga.r1`
+> responde Nico
+Ni idea. Capaz que alguno durmiendo.
+
+`camionero.cli_paga.r2`
+> responde Nico
+¿Qué camioneta?
+
+`camionero.cli_chau`
+> El camionero
+—Se encogió de hombros—. Bueno, buen turno, pibe. Cerrá bien.
+
+`camionero.cli_chau.r1`
+> responde Nico
+Buen viaje.
+
+`camionero.sobre_entrada_escucho`
+Sobre la entrada se escuchó la puerta de un camión.
+
+`camionero.eso_cola_grande`
+—Eso. Y la cola grande.
+
+`camionero.esa_derbi`
+—Esa. Y el Derbi.
+
+`camionero.joya_toma_cobrate`
+—Joya. Tomá, cobrate de diez.
+
+`camionero.esa_no_grande`
+—Esa no, la grande, pibe.
+
+`camionero.alcanza_pibe`
+—Con una alcanza, pibe.
+
+`camionero.atado_nomas_pibe`
+—Un atado nomás, pibe.
+
+`camionero.esos_no_pibe`
+—Esos no, pibe. Derbi.
+
+`camionero.esa_no_cola`
+—Esa no. Cola-Coca, la grande, pibe.
+
+`camionero.eso_no_pibe`
+—¿Y eso? No, pibe. Un Derbi y una cola grande.
+
+
+## 02:05 · Cierre
+
+`cierre.antes_cafe_sergio`
+Antes del café, Sergio me había pedido que cerrara las dos puertas.
+
+`cierre.cafe_0312`
+El tiempo pasó despacio. Me quedé tomando café atrás del mostrador.
+
+
+## 03:12 · La madrugada
+
+El Renault vuelve, el hombre en la ventanilla, el fijo, los golpes y la ayuda.
+
+`madrugada.protegida`
+Gracias. ¿Puedo usar el teléfono? No me queda batería.
+
+`madrugada.protegida.r1`
+Sí. Está al lado de la caja.
+
+`madrugada.protegida.conto`
+¿Por qué le dijiste que me ibas a despertar? Por eso sabía dónde estaba.
+
+`madrugada.protegida.conto.r1`
+No sabía quién era. Perdoname.
+
+`madrugada.protegida.pidio`
+Gracias. ¿Llamaste a alguien?
+
+`madrugada.protegida.pidio.r1`
+Sí. Están viniendo.
+
+`madrugada.ayuda.el_fijo`
+—El fijo, Nico.
+
+`madrugada.entrada.cerra`
+—Cerrá, por favor.
+
+`madrugada.suena_despertador`
+[ Suena el despertador ]
+
+`madrugada.heladera_apagada`
+Se había apagado el motor de la heladera. Escuché pasos al costado.
+
+`madrugada.vidrio.espera`
+Tenía la cara casi pegada al vidrio. El aliento lo empañaba y se borraba.
+
+`madrugada.termo_lleno`
+Llené el termo. El hombre seguía en la ventanilla.
+
+`madrugada.renault_no_estaba`
+El Renault ya no estaba. Capaz que había decidido seguir viaje.
+
+`madrugada.monitor_caja_imagen`
+En el monitor de la caja, la imagen del playón saltó. Algo había cruzado.
+
+`madrugada.otra_vez_mismo`
+Otra vez el mismo ruido de motor.
+
+`madrugada.alguien_golpea_ventanilla`
+[ Alguien golpea la ventanilla a la izquierda de la entrada ]
+
+`madrugada.golpes_ventanilla`
+[ Golpes en la ventanilla ]
+
+`madrugada.seguia_otro_lado`
+Seguía del otro lado del vidrio, mirándome.
+
+`madrugada.vidrio_devolvia_propio`
+El vidrio me devolvía mi propio reflejo.
+
+`madrugada.agua_maestro`
+—¿Y el agua, maestro?
+
+`madrugada.buscar`
+Sí, mi señora. Viene atrás, tapada con la campera. La pobrecita no da más.
+
+`madrugada.buscar.conto`
+¿A las tres y media te dijo? Mirá vos. Ahora duerme atrás. No hace falta que la llames.
+
+`madrugada.buscar.callado`
+Gracias, maestro. Bien caliente, ¿eh? Que el viaje es largo.
+
+`madrugada.agua.revela`
+—La señora duerme atrás, ¿viste? No le hagas ruido con la cafetera.
+
+`madrugada.vidrio.agua`
+Me miraba sin parpadear. Esperaba el termo.
+
+`madrugada.agua`
+> El hombre
+Buenas, maestro. ¿Me llenás el termo? Estoy haciendo ruta desde anoche.
+
+`madrugada.agua.r1`
+> responde Nico
+¿Y la mujer que manejaba el Renault?
+
+`madrugada.agua.r2`
+> responde Nico
+¿Viene con la chica que me pidió que la despierte a las tres y media?
+
+`madrugada.agua.r3`
+> responde Nico
+Dale, dejame el termo ahí.
+
+`madrugada.buscar.r1_callado`
+> responde Nico
+Ya vuelvo.
+
+`madrugada.buscar.r1`
+> responde Nico
+Te lleno el termo. Esperame acá.
+
+`madrugada.buscar.despues`
+El agua caliente estaba en la cafetera.
+
+`madrugada.maestro_termo`
+—Maestro. El termo.
+
+`madrugada.termo`
+Gracias. Che… ¿No tendrás otra llave del baño? Está ocupado hace rato.
+
+`madrugada.termo.callado`
+Gracias. La señora duerme atrás, ¿viste? Che… ¿No tendrás otra llave del baño? Está ocupado hace rato.
+
+`madrugada.termo.r1`
+> responde Nico
+Se traba de adentro. Ahí me están llamando.
+
+`madrugada.telefono_dejo_sonar`
+El teléfono dejó de sonar. Escuché una voz en la puerta de servicio.
+
+`madrugada.vidrio.llamada`
+No le saqué los ojos de encima mientras sonaba el teléfono.
+
+`madrugada.fijo`
+> Mariana  /  Por teléfono
+Soy la chica del Renault. Estoy en el baño del costado. El hombre que está ahí no vino conmigo.
+
+`madrugada.fijo.r1`
+> responde Nico
+¿Cómo hizo para llevarse el auto?
+
+`madrugada.habia_llamado_quedaba`
+Ya había llamado. Quedaba esperar.
+
+`madrugada.habia_tono`
+Había tono.
+
+`madrugada.llave`
+> Mariana  /  Por teléfono
+Es mi ex. Todavía tiene una copia de la llave. Me encerré cuando lo vi bajar de una camioneta. ¿Sigue en la ventana?
+
+`madrugada.llave.r1`
+> responde Nico
+Sí. Del otro lado del baño hay una puerta de chapa.
+
+`madrugada.vidrio.perdida`
+Seguía ahí, con las manos en los bolsillos. Miraba para adentro.
+
+`madrugada.pasos`
+> Mariana  /  Por teléfono
+Saqué el número del ticket. Voy a salir cuando él mire para adentro. Te golpeo dos veces, ¿sí?
+
+`madrugada.pasos.r1`
+> responde Nico
+Dos veces. Te espero.
+
+`madrugada.pasos.despues`
+[ Golpes en el vidrio del frente ]
+
+`madrugada.perdida`
+> Una voz  /  Desde el costado
+¡Nico! Soy la del Renault. Me escondí en el baño. Distraelo. Cuando vuelva a golpear dos veces, abrime.
+
+`madrugada.perdida.r1`
+> responde Nico
+Voy a la ventana. Quedate ahí.
+
+`madrugada.duda.r1`
+Mi vieja. Siempre llama a esta hora.
+
+`madrugada.duda.r2`
+El encargado. Está por llegar.
+
+`madrugada.duda.r3`
+¿Usted tiene una F-100 gris?
+
+`madrugada.duda`
+> El hombre
+¿Quién era? Me pareció escuchar la voz de mi mujer.
+
+`madrugada.f100`
+> El hombre
+No. —Se quedó mirándome sin parpadear—. ¿Quién te habló de una F-100?
+
+`madrugada.f100.r1`
+> responde Nico
+Nadie. Pregunto.
+
+`madrugada.no_ibas_despertar`
+—¿No la ibas a despertar a las tres y media?
+
+`madrugada.vas_atender_eso`
+—¿Vas a atender eso?
+
+`madrugada.dos_golpes_puerta`
+[ Dos golpes en la puerta de chapa ]
+
+`madrugada.vidrio.alarma`
+No se movía. La lluvia le chorreaba por la cara y no se la secaba.
+
+`madrugada.dos_golpes_puerta_2`
+[ Dos golpes en la puerta de servicio ]
+
+`madrugada.vidrio.golpes`
+Él también había escuchado los golpes. Giró la cabeza hacia el costado.
+
+`madrugada.soy_yo_nico`
+—Soy yo, Nico. Por favor.
+
+`madrugada.puerta`
+> Una voz  /  Al otro lado de la chapa
+Nico, soy Mariana. Abrime. Está mirando para el otro lado.
+
+`madrugada.puerta.r1`
+> responde Nico
+Abrirle y dejarla pasar
+
+`madrugada.puerta.r2`
+> responde Nico
+Pedirle que espere
+
+`madrugada.negativa`
+> Nico
+La mano me temblaba. Del otro lado de la chapa se escuchaba cómo le castañeteaban los dientes.
+
+`madrugada.negativa.r1`
+> responde Nico
+Abrirle
+
+`madrugada.negativa.r2`
+> responde Nico
+Dejar la puerta cerrada
+
+`madrugada.quede_quieto_escuche`
+Me quedé quieto. Escuché cómo se alejaba. Del lado de la ruta venía una luz.
+
+`madrugada.quieto`
+> Nico
+Me quedé quieto. Escuché cómo se alejaba y después, otra vez, los dos golpes. Esta vez en el vidrio de adelante.
+
+`madrugada.quieto.r1`
+> responde Nico
+Volver a la caja
+
+`madrugada.mariana_quedo_lado`
+Mariana se quedó al lado de los cajones.
+
+`madrugada.nico`
+—Nico…
+
+`madrugada.dos_golpes`
+> Mariana
+Dos golpes en el vidrio. Otros dos. —No le abras. Así golpeaba él cuando volvía de trabajar.
+
+`madrugada.dos_golpes.r1_pidio`
+> responde Nico
+Ya llamé. Están viniendo.
+
+`madrugada.dos_golpes.r1`
+> responde Nico
+Voy a pedir ayuda.
+
+`madrugada.mariana_miraba_telefono`
+Mariana miraba el teléfono de la caja.
+
+`madrugada.nico_prestas_telefono`
+—Nico, ¿me prestás el teléfono?
+
+`madrugada.nico_fijo_favor`
+—Nico. El fijo. Por favor.
+
+`madrugada.mariana_paso_lado`
+Mariana pasó al lado mío y fue hasta el fijo.
+
+`madrugada.mariana_colgo_vienen`
+Mariana colgó. —Ya vienen.
+
+`madrugada.marcar`
+> Fijo
+Al lado del teléfono estaban los dos números que había pegado Sergio con cinta.
+
+`madrugada.marcar.r1`
+> responde Nico
+Comisaría
+
+`madrugada.marcar.r2`
+> responde Nico
+La casa de Sergio
+
+`madrugada.marcar.r3`
+> responde Nico
+Colgar
+
+`madrugada.comisaria`
+> Comisaría  /  Por teléfono
+Comisaría, buenas noches.
+
+`madrugada.comisaria.r1`
+> responde Nico
+Llamo de la YPN de la ruta, kilómetro 412. Hay un hombre afuera y una chica que necesita ayuda.
+
+`madrugada.casa`
+> Sergio  /  Por teléfono
+¿Nico? ¿Qué pasó?
+
+`madrugada.casa.r1`
+> responde Nico
+Hay un tipo afuera. Hay una chica que necesita ayuda.
+
+`madrugada.ayuda_viene.comisaria`
+> Comisaría  /  Por teléfono
+Ya sale un móvil. No le abra a nadie y quédese adentro.
+
+`madrugada.ayuda_viene.comisaria.r1`
+> responde Nico
+Gracias.
+
+`madrugada.ayuda_viene.sergio`
+> Sergio  /  Por teléfono
+Voy para allá. Llamo yo a la comisaría. No abras el frente, ¿me escuchaste?
+
+`madrugada.ayuda_viene.sergio.r1`
+> responde Nico
+Sí.
+
+`madrugada.colgue_ahora_habia`
+Colgué. Ahora había que esperar.
+
+`madrugada.sobre_ruta_lejos`
+Sobre la ruta, lejos, se prendió una luz.
+
+`madrugada.casa_atras_prendio`
+En la casa de atrás se prendió una luz.
+
+`madrugada.renault_doblo_hacia`
+El Renault dobló hacia la ruta sin prender las luces.
+
+`madrugada.vidrio.arqueo`
+Seguía parado contra el vidrio. No había parpadeado.
+
+`madrugada.escucho_portazo_lado`
+Se escuchó un portazo del lado del estacionamiento.
+
+`madrugada.habia_quedado_dormido`
+Me había quedado dormido con el anafe prendido. Lo apagué; la pava estaba tibia, por la mitad.
+
+`madrugada.corri_para_dejarla`
+Me corrí para dejarla pasar.
+
+
+## Planilla, arqueo y finales
+
+Carteles de cada final, el diario y la pantalla de cierre.
+
+`final.radio_0341`
+[ Radio Ruta ]  —…tres y cuarenta y uno en la ruta tres. Sigue la llovizna.
+
+`final.planilla_relevo_seguia`
+La planilla de relevo seguía en el mostrador, con el renglón de novedades en blanco.
+
+`final.planilla.titulo`
+YPN    /    Planilla de relevo
+
+`final.martes_14_noviembre`
+Martes 14 de noviembre de 2006
+
+Entrega     Sergio  ·  00:48
+Recibe       ____________
+
+Novedades   Sin novedad. Envases para Rubén.
+
+Firma de quien recibe   ____________
+
+`final.firma`
+> Planilla de relevo
+Entrega: Sergio, 00:48. Recibe: Nico. Novedades del turno: dejé un renglón para cada cosa y no me alcanzó.
+
+`final.firma.r1`
+> responde Nico
+Anotar lo que pasó y firmar
+
+`final.arqueo`
+> Caja  /  Arqueo
+Treinta mil de súper en la cuenta del taller. El resto, en cero. Afuera, alguien seguía parado contra el vidrio.
+
+`final.arqueo.r1`
+> responde Nico
+Cerrar la caja y terminar el turno
+
+`final.arqueo.r2`
+> responde Nico
+Todavía no
+
+`final.diario.fecha_texto`
+VIERNES 17 DE NOVIEMBRE DE 2006
+
+`final.diario.titular`
+Buscan a una mujer que viajaba por la ruta 3
+
+`final.volver_titulo`
+Volver al título
+
+`final.salir`
+Salir
+
+`final.prompt.planilla`
+Leer la planilla de relevo
+
+`final.amanecer.0341`
+El Renault salió sin prender las luces. El móvil llegó once minutos después y se quedó hasta que aclaró.
+
+`final.amanecer.0341_sergio`
+Sergio cruzó el playón con una linterna y el handy. El Renault ya doblaba hacia la ruta.
+
+`final.amanecer.0341_mariana`
+Llamó ella. Yo no me había movido de al lado de la caja. El Renault se fue antes de que llegara el móvil.
+
+`final.amanecer.0352_no_abrio`
+La encontraron sentada contra la chapa del baño, del lado de afuera. No me miró cuando pasó por la ventanilla.
+
+`final.amanecer.0430_encaro`
+Al oficial le conté lo de la F-100 gris. Tito la tenía anotada en el libro de la gomería, con fecha del lunes.
+
+`final.amanecer.0430_revelo`
+Nadie le había hablado de ninguna señora esa noche. La nombró él solo, del otro lado del vidrio.
+
+`final.amanecer.0430_conto`
+Mariana no volvió a preguntarme por la alarma. Yo tampoco supe qué decirle.
+
+`final.amanecer.0600`
+Sergio llegó con el termo lleno. Leyó la planilla dos veces, firmó abajo de la mía y me cebó un mate.
+
+`final.amanecer.nombre`
+AMANECER
+
+`final.amanecer.frase_abrio`
+Mariana se fue a las siete, en un remís, con el ticket del taller en el bolsillo.
+
+`final.amanecer.frase`
+A Mariana se la llevó el móvil. Nunca supe a dónde.
+
+`final.seguir.0540`
+Terminé el arqueo. Treinta mil de súper en la cuenta del taller. Cerraba justo, al centavo.
+
+`final.seguir.0552_encaro`
+No le conté a nadie lo de la F-100. Al libro de la gomería no lo volví a abrir.
+
+`final.seguir.0552_conto`
+Por la ventanilla le había contado lo de las tres y media. Traté de no pensarlo más.
+
+`final.seguir.0600`
+Sergio llegó con el termo. Me preguntó cómo había ido. Le dije que había sido una noche tranquila.
+
+`final.seguir.nombre`
+SEGUÍ TRABAJANDO
+
+`final.seguir.frase`
+Todavía cobro de noche. Cuando golpean dos veces, tardo en abrir.
+
+`final.diario.cuerpo`
+Su familia pidió colaboración para dar con el paradero de Mariana E., de 34 años. Fue vista por última vez el martes a la noche en una estación de servicio del kilómetro 412. Viajaba en un Renault 9 blanco, patente BXR 406.
+
+Su ex pareja declaró que esa noche ella siguió viaje sola. La causa fue caratulada como averiguación de paradero.
+
+`final.diario.regional`
+EL REGIONAL
+
+`final.diario.fecha`
+{fecha}   ·   Edición del sur
+
+`final.diario.policiales_ruta_3`
+POLICIALES   /   RUTA 3
+
+`final.diario.cualquier_dato_comisaria`
+Cualquier dato, a la comisaría más cercana o al 911.
+
+`final.diario.seguir`
+E   Seguir
+
+`final.turno_noche`
+TURNO NOCHE
+
+`final.pie`
+Prueba {version}   ·   Ruta 3, km 412   ·   14 NOV 2006
+
+
+## Nombres en los diálogos
+
+Lo que aparece arriba de cada línea de diálogo.
+
+`quien.sergio`
+Sergio
+
+`quien.mariana`
+Mariana
+
+`quien.surtidor_2_super`
+Surtidor 2   /   Súper
+
+`quien.caja_cuenta_taller`
+Caja  /  Cuenta del taller
+
+`quien.ruben`
+Rubén
+
+`quien.camionero`
+El camionero
+
+`quien.sergio_telefono`
+Sergio  /  Por teléfono
+
+`quien.muchacho_telefono`
+Un muchacho  /  Por teléfono
+
+`quien.hombre`
+El hombre
+
+`quien.mariana_telefono`
+Mariana  /  Por teléfono
+
+`quien.voz_desde_costado`
+Una voz  /  Desde el costado
+
+`quien.voz_otro_lado_chapa`
+Una voz  /  Al otro lado de la chapa
+
+`quien.nico`
+Nico
+
+`quien.fijo`
+Fijo
+
+`quien.comisaria_telefono`
+Comisaría  /  Por teléfono
+
+`quien.planilla_relevo`
+Planilla de relevo
+
+`quien.caja_arqueo`
+Caja  /  Arqueo
+
+`quien.planilla_tanques`
+Planilla de tanques  /  {tanque}
+
+
+## Nombres en las ayudas
+
+Se usan en "Hablar con {nombre}".
+
+`personas.nombre.mariana`
+Mariana
+
+`personas.nombre.hombre`
+el hombre
+
+`personas.nombre.ruben`
+Rubén
+
+`personas.nombre.sergio`
+Sergio
+
+`personas.nombre.camionero`
+el camionero
+
+`personas.nombre.nico`
+Nico
+
+`personas.prompt.hablar`
+Hablar con {nombre}
+
+
+## Carteles del mundo
+
+Letreros 3D: marquesinas, surtidores, góndolas, gomería.
+
+`cartel.deposito`
+DEPÓSITO
+
+`cartel.banos`
+BAÑOS
+
+`cartel.servicio`
+SERVICIO
+
+`cartel.ypn`
+YPN
+
+`cartel.lleno`
+LLENO
+
+`cartel.tienda_cafe_24`
+TIENDA  ·  CAFÉ  ·  24 HS
+
+`cartel.ventanilla`
+VENTANILLA
+
+`cartel.corrediza`
+CORREDIZA
+
+`cartel.correr`
+CORRER
+
+`cartel.luz`
+LUZ
+
+`cartel.envases`
+ENVASES
+
+`cartel.salida`
+SALIDA
+
+`cartel.no_tirar_papeles`
+NO TIRAR
+PAPELES
+
+`cartel.gomeria_cruce`
+GOMERÍA   EL CRUCE
+
+`cartel.parches_camaras_balanceo`
+PARCHES   •   CÁMARAS   •   BALANCEO
+
+`cartel.cerrado`
+CERRADO
+
+`cartel.guardia_shop`
+GUARDIA EN EL SHOP
+
+`cartel.parches`
+PARCHES
+
+`cartel.repuestos_sur`
+REPUESTOS  DEL  SUR
+
+`cartel.noviembre_2006`
+NOVIEMBRE  2006
+
+`cartel.alemania_2006`
+ALEMANIA 2006
+
+`cartel.fixture`
+FIXTURE
+
+`cartel.balansur_86`
+BALANSUR   86
+
+`cartel.parche_8_000`
+PARCHE ....... $ 8.000
+CÁMARA ...... $ 25.000
+BALANCEO .... $ 6.000
+NO FIAMOS
+
+`cartel.caja_efectivo`
+CAJA   •   EFECTIVO
+
+`cartel.texvision`
+TEXVISIÓN
+
+`cartel.cafe_paso`
+CAFÉ AL PASO
+
+`cartel.bien_fria`
+BIEN FRÍA
+
+`cartel.papas_2_x`
+PAPAS
+2 x 1
+
+`cartel.galletitas_3_x`
+GALLETITAS
+3 x 2
+
+`cartel.alfajores_2_x`
+ALFAJORES   2 x 1
+
+`cartel.cigarrillos`
+CIGARRILLOS
+
+`cartel.fumar_perjudicial_para`
+FUMAR ES PERJUDICIAL PARA LA SALUD
+
+`cartel.cam_02`
+CAM 02
+
+`cartel.oferta`
+OFERTA
+
+`cartel.yacimientos_petroliferos_nacionales`
+YACIMIENTOS PETROLÍFEROS NACIONALES
+
+`cartel.ruta_3_km`
+RUTA 3   ·   KM 412
+
+`cartel.importe`
+IMPORTE  $
+
+`cartel.litros`
+LITROS
+
+`cartel.surtidor_precio`
+PRECIO POR LITRO   {precio}
+
+`cartel.super`
+SÚPER
+
+`cartel.gasoil`
+GASOIL
+
+`cartel.patente`
+BXR 406
+
+`cartel.r_9`
+R 9
+
+`cartel.descanso`
+DESCANSO
+
+`cartel.precio_litro`
+PRECIO POR LITRO  ·  $
+
+`cartel.abierto_24_hs`
+ABIERTO 24 HS
+
+`cartel.rn_3`
+RN 3
+
+`cartel.km_412`
+km 412
+
+`cartel.fm_88_92`
+FM  88    92    96   100   104   108
+AM  530       740      1000     1300    1600
+
+`cartel.volumen`
+VOLUMEN
+
+`cartel.dial`
+DIAL
+
+`cartel.tanques`
+TANQUES
+
+`cartel.municipalidad`
+MUNICIPALIDAD
+
+`cartel.falta`
+FALTA
+
+
+## Ronda (Tab), avisos y acciones de la historia
+
+Lo que muestra Tab antes de las 02:05 y los textos de [E] que pone la historia.
+
+`guia.explorar.teclas`
+WASD   Caminar       E   Usar       Tab   Ronda       Esc   Pausa
+
+`guia.historia.atajos`
+C  Celular   ·   Tab  Turno
+
+`guia.ronda.sin_objetivo`
+Esperá un momento.
+
+`guia.ronda.cerraste`
+Ya cerraste. Prepará un café en el extremo izquierdo del mostrador.
+
+`guia.ronda.importe`
+Mariana pidió treinta mil de súper.
+
+`guia.ronda.patente`
+Patente anotada en la mano     BXR 406
+
+`guia.ronda.favor`
+Escribí los cuatro números 0330 y confirmá.
+
+`guia.ronda.alarma_activada`
+Activada para las 03:30
+
+`guia.ronda.alarma_sin_programar`
+Sin programar
+
+`guia.ronda.alarma_sonando`
+Sonando
+
+`guia.ronda.alarma_silenciada`
+Silenciada
+
+`guia.ronda.titulo`
+YPN   /   {hora}
+
+`guia.ronda.cuerpo`
+{objetivo}
+
+Despertador    {despertador}
+
+[C] Celular     [E] Usar o hablar     [Esc] Pausa
+
+`guia.accion.importe.surtidor2`
+Elegir importe
+
+`guia.accion.pico.surtidor2`
+Devolver el pico
+
+`guia.accion.patente.auto`
+Anotar la patente
+
+`guia.accion.caja.caja`
+Registrar la venta
+
+`guia.accion.ticket.ticket`
+Entregar el ticket
+
+`guia.accion.agua.cafe`
+Llenar el termo
+
+`guia.accion.termo.ventana`
+Pasar el termo
+
+`guia.accion.visita.ventana`
+Atender por ventanilla
+
+`guia.accion.llamada.fijo`
+Atender el teléfono
+
+`guia.accion.duda.ventana`
+Responderle
+
+`guia.accion.golpes.servicio`
+Escuchar detrás de la chapa
+
+`guia.accion.perdida.servicio`
+Escuchar detrás de la puerta
+
+`guia.accion.ruben.servicio`
+Abrirle a Rubén
+
+`guia.accion.relevo.sergio`
+Hablar con Sergio
+
+`guia.accion.ayuda.fijo`
+Llamar desde el fijo
+
+`guia.accion.planilla.planilla_relevo`
+Anotar la novedad y firmar
+
+`guia.accion.arqueo.caja`
+Terminar el arqueo
+
+`guia.accion.pedir_ayuda`
+Pedir ayuda por el fijo
+
+`guia.accion.hablarle_ventanilla`
+Hablarle por la ventanilla
+
+`guia.sergio_dijo_atendiera`
+Sergio me dijo que atendiera por el frente.
+
+`guia.deje_abierta_para`
+La dejé abierta para que Mariana pudiera pasar.
+
+`guia.mejor_cerraba_desde`
+Mejor la cerraba desde adentro.
+
+`guia.ruben_queria_decirme`
+Rubén quería decirme algo.
+
+`guia.tenia_dejarla_pasar`
+Tenía que dejarla pasar primero.
+
+`guia.despues_dos_atendia`
+Después de las dos atendía por ventanilla.
+
+
+## Objetivos de cada etapa
+
+Se repiten como aviso si el jugador se traba (antes de las 03:12).
+
+`objetivo.relevo`
+Sergio me esperaba del otro lado del mostrador para hacer el relevo.
+
+`objetivo.turno`
+Sergio me dejó una lista al lado de la caja. Hasta que caiga alguien, hay tiempo.
+
+`objetivo.llega`
+El Renault blanco acaba de entrar. Esperá a que pare.
+
+`objetivo.saludo`
+Salí por el frente. Hablá con la mujer junto al Renault, en el surtidor 2.
+
+`objetivo.importe`
+En el surtidor 2, elegí el importe que pidió Mariana.
+
+`objetivo.cargando`
+Esperá a que corte el surtidor.
+
+`objetivo.pico`
+Devolvé el pico al surtidor 2.
+
+`objetivo.patente`
+Mirá la patente del Renault. Necesitás anotarla para la cuenta del taller.
+
+`objetivo.caja`
+Volvé al shop. Pasá detrás del mostrador y registrá la venta en la caja.
+
+`objetivo.ticket`
+Sacá el ticket de la izquierda del teclado de la caja para dárselo a Mariana.
+
+`objetivo.favor`
+Abrí tu celular con C y programá la alarma para las 03:30.
+
+`objetivo.descanso`
+Mariana se va a estacionar a un costado. Dejá libre la entrada.
+
+`objetivo.ruben`
+Dos golpes en la chapa. Abrile a Rubén por la puerta de servicio, en el depósito.
+
+`objetivo.envases`
+Hablá con Rubén en la entrada del depósito.
+
+`objetivo.tareas`
+Sergio me había dejado una lista en el mostrador, al lado de la caja.
+
+`objetivo.espera`
+Mariana va a salir del baño. Escuchá.
+
+`objetivo.cierre`
+Cerrá servicio y la entrada de vidrio desde adentro. Después prepará un café en el extremo izquierdo del mostrador.
+
+`objetivo.partida`
+Algo se mueve en el estacionamiento. Acercate al monitor de la caja.
+
+`objetivo.monitor`
+Revisá el monitor junto a la caja.
+
+`objetivo.regresa`
+Se oyen ruedas en la piedra. Mirá afuera.
+
+`objetivo.visita`
+Un hombre te espera en la ventanilla, a la izquierda de la entrada.
+
+`objetivo.agua`
+Llená el termo en la cafetera y volvé a la ventanilla.
+
+`objetivo.termo`
+Devolvé el termo por la ventanilla.
+
+`objetivo.llamada`
+El fijo está sonando a la derecha de la caja.
+
+`objetivo.perdida`
+Alguien te llama detrás de la puerta de chapa. Acercate por el depósito.
+
+`objetivo.duda`
+Respondé al hombre por la ventanilla.
+
+`objetivo.alarma`
+Escuchá la puerta de servicio.
+
+`objetivo.golpes`
+Escuchaste dos golpes en el depósito. Decidí si abrir la puerta de chapa.
+
+`objetivo.entrada`
+Dejá espacio para que entre Mariana y cerrá la puerta de servicio.
+
+`objetivo.refugio`
+Hablá con Mariana en el depósito.
+
+`objetivo.ayuda`
+Mariana miraba el fijo, a la derecha de la caja.
+
+`objetivo.retirada`
+Mirá afuera por el vidrio.
+
+`objetivo.planilla`
+Anotá la novedad en la planilla de relevo, sobre el mostrador.
+
+`objetivo.arqueo`
+Terminá el arqueo en la caja.
+
+`objetivo.fin`
+La noche terminó.
+
+
+## Ayuda de pantalla
+
+Línea de teclas al pie con algo en la mano.
+
+`ayuda.tab_ronda`
+[Tab]  Ronda
+
+`ayuda.volver`
+[E]   Volver
+
+`ayuda.mantene_para_seguir`
+mantené E para seguir
+
+`ayuda.q_dejar`
+Q  Dejar
+
+`ayuda.fuerza`
+Fuerza  {barra}
+
+`ayuda.mouse_girar_rueda`
+Mouse  Girar    Rueda  Acercar    T  Enderezar
+
+`ayuda.clic_tirar_clic`
+Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+
+
+## Celular
+
+`celular.ok_desactivar`
+OK   Desactivar
+
+`celular.ingresa_hora`
+Ingresá la hora
+
+`celular.cancele_despertador`
+Cancelé el despertador.
+
+`celular.proba_03_30`
+Probá con 03:30
+
+`celular.paso_hora`
+Ya pasó la hora
+
+`celular.todavia_temprano`
+Todavía es temprano
+
+`celular.alarma_guardada_para`
+Alarma guardada para las 03:30.
+
+`celular.ok_guardar`
+OK   Guardar
+
+`celular.hora_minutos`
+Hora y minutos
+
+`celular.silencie_alarma`
+Silencié la alarma.
+
+`celular.marca`
+T E L S U R
+
+`celular.pantalla`
+▮▮▮   SUR     {hora}  ▰
+
+`celular.despertador`
+Despertador
+
+`celular.volver`
+Volver
+
+`celular.c_guardar_celular`
+C   /   Guardar el celular
+
+`celular.borrar`
+Borrar
+
+`celular.ok`
+OK
+
+
+## Modo "Explorar la estación"
+
+`exploracion.suena_fijo`
+[ Suena el teléfono de la caja ]
+
+`exploracion.sergio_dejo_anotado`
+Sergio me dejó anotado lo que faltaba para cerrar la caja.
+
+`exploracion.leer_duplicado_caja`
+Leer el duplicado de la caja
+
+`exploracion.comparar_patente_renault`
+Comparar la patente del Renault en el surtidor 2
+
+`exploracion.cerrar_canilla_bano`
+Cerrar la canilla en el baño del costado
+
+`exploracion.atender_fijo_mostrador`
+Atender el fijo en el mostrador
+
+`exploracion.fin_ronda_podes`
+Fin de la ronda. Podés seguir recorriendo la estación.
+
+`exploracion.bano_llega_deposito`
+Al baño se llega por el depósito o por el playón.
+
+`exploracion.ypn_ronda_madrugada`
+YPN    /    Ronda de madrugada
+
+`exploracion.llamada_entrante`
+Llamada entrante
+
+`exploracion.hola_estacion_soy`
+—¿Hola? ¿La estación? Soy la chica del Renault.
+
+—Me habías pedido que te despertara a las tres y media.
+
+—Sí. Escuchame… El que volvió con mi auto no vino conmigo.
+
+[ Fin de la prueba 0.1 · Podés seguir explorando ]
+
+`exploracion.habia_tono_deje`
+Había tono. Dejé el tubo en su lugar.
+
+
+## Pausa
+
+`pausa.turno_noche`
+TURNO NOCHE
+
+`pausa.subtitulo`
+Despertame a las tres y media    /    Prueba {version}
+
+`pausa.volver_turno`
+Volver al turno
+
+`pausa.ajustes`
+Ajustes
+
+`pausa.volver_caja`
+Volver a la caja
+
+`pausa.volver_titulo`
+Volver al título
+
+`pausa.salir`
+Salir
+
+`pausa.f1_panel_desarrollo`
+F1    Panel de desarrollo
+
+`pausa.controles`
+WASD   Caminar     Shift   Apurar     Mouse   Mirar     E o clic   Usar o agarrar
+Con algo en la mano:   Clic   Tirar     Clic der.   Mirar y girar     Z X o Shift+Rueda   Girar     T   Enderezar     R   Usar     Q   Dejar
+Trapeador, escoba y rejilla:   Mantené el clic para usarlos, no se tiran     E sostenida   Reponer de a uno
+C   Celular    Tab   Turno     F11   Pantalla completa     Esc   Pausa
+
+
+## Ajustes
+
+`ajustes.general`
+General
+
+`ajustes.ambiente`
+Ambiente
+
+`ajustes.radio`
+Radio
+
+`ajustes.efectos`
+Efectos
+
+`ajustes.pasos`
+Pasos
+
+`ajustes.alertas`
+Alertas
+
+`ajustes.cambios_guardados`
+Cambios guardados
+
+`ajustes.no_pudo_guardar`
+No se pudo guardar
+
+`ajustes.guardando`
+Guardando…
+
+`ajustes.si`
+Sí
+
+`ajustes.no`
+No
+
+`ajustes.chico`
+Chico
+
+`ajustes.normal`
+Normal
+
+`ajustes.grande`
+Grande
+
+`ajustes.probar`
+Probar · {canal}
+
+`ajustes.ajustes`
+Ajustes
+
+`ajustes.guardado_automatico`
+Guardado automático
+
+`ajustes.sonido`
+SONIDO
+
+`ajustes.silenciar_todo`
+Silenciar todo
+
+`ajustes.camara_pantalla`
+CÁMARA Y PANTALLA
+
+`ajustes.sensibilidad`
+Sensibilidad
+
+`ajustes.campo_vision`
+Campo de visión
+
+`ajustes.balanceo_caminar`
+Balanceo al caminar
+
+`ajustes.pantalla_completa`
+Pantalla completa
+
+`ajustes.tamano_texto`
+Tamaño de texto
+
+`ajustes.ajusta_volumen_probalo`
+Ajustá un volumen y probalo con el sonido de la caja.
+
+`ajustes.restablecer`
+Restablecer
+
+`ajustes.volver_esc`
+Volver  [Esc]
+
+
+## Interfaz
+
+`ui.dialogo.teclas`
+↑ ↓  ·  E

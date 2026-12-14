@@ -1,4 +1,5 @@
 extends Control
+const Copy = preload("res://copy.gd")
 ## Las preferencias se aplican antes de que empiecen los bucles de ambiente.
 const ARCHIVO := "user://ajustes.cfg"
 const INICIAL := {
@@ -6,7 +7,7 @@ const INICIAL := {
 	"sensibilidad":23, "campo":65, "balanceo":true, "pantalla":false, "silencio":false,
 	"letra":"Normal"
 }
-const NOMBRES := ["General","Ambiente","Radio","Efectos","Pasos","Alertas"]
+var NOMBRES := [Copy.t("ajustes.general"),Copy.t("ajustes.ambiente"),Copy.t("ajustes.radio"),Copy.t("ajustes.efectos"),Copy.t("ajustes.pasos"),Copy.t("ajustes.alertas")]
 const COBRE := Color("#f2ac6c")
 const CREMA := Color("#f0e6d1")
 const GRIS := Color("#b1bcb7")
@@ -67,7 +68,7 @@ func guardar():
 	var cfg := ConfigFile.new()
 	for clave in valores: cfg.set_value("ajustes",clave,valores[clave])
 	var ok := cfg.save(archivo)==OK
-	estado.text = "Cambios guardados" if ok else "No se pudo guardar"
+	estado.text = Copy.t("ajustes.cambios_guardados") if ok else Copy.t("ajustes.no_pudo_guardar")
 	if not ok: push_warning("No se pudo guardar "+archivo)
 
 func cambiar(clave:String,valor):
@@ -75,7 +76,7 @@ func cambiar(clave:String,valor):
 	if clave in j.sonido.CANALES: canal_prueba = clave
 	aplicar()
 	refrescar()
-	estado.text = "Guardando…"
+	estado.text = Copy.t("ajustes.guardando")
 	guardar_luego.start()
 
 func alternar_pantalla():
@@ -120,15 +121,15 @@ func refrescar():
 	for clave in controles:
 		var valor = valores[clave]
 		if valor is bool:
-			controles[clave].text = "Sí" if valor else "No"
+			controles[clave].text = Copy.t("ajustes.si") if valor else Copy.t("ajustes.no")
 			controles[clave].set_pressed_no_signal(valor)
 		elif valor is String:
-			controles[clave].text = valor
+			controles[clave].text = {"Chico":Copy.t("ajustes.chico"),"Normal":Copy.t("ajustes.normal"),"Grande":Copy.t("ajustes.grande")}.get(valor,valor)
 		else:
 			controles[clave].set_value_no_signal(valor)
 			cifras[clave].text = str(valor)+("°" if clave=="campo" else "" if clave=="sensibilidad" else "%")
 	var nombre:String = NOMBRES[j.sonido.CANALES.find(canal_prueba)]
-	probar.text = "Probar · "+nombre
+	probar.text = Copy.t("ajustes.probar",{"canal":nombre})
 	probar.disabled = valores.silencio or valores.Master==0 or valores[canal_prueba]==0
 
 func escuchar():
@@ -215,26 +216,26 @@ func montar():
 	j.hud.rect(self,Vector2.ZERO,Vector2(1152,648),Color("#040606ab"))
 	j.hud.rect(self,Vector2(72,46),Vector2(1008,556),Color("#101717fa"))
 	j.hud.rect(self,Vector2(72,46),Vector2(6,556),COBRE)
-	j.hud.a_maquina(texto("Ajustes",116,78,360,28))
-	estado = texto("Guardado automático",655,78,377,12,GRIS)
+	j.hud.a_maquina(texto(Copy.t("ajustes.ajustes"),116,78,360,28))
+	estado = texto(Copy.t("ajustes.guardado_automatico"),655,78,377,12,GRIS)
 	estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	for y in [135,519]:
 		j.hud.rect(self,Vector2(116,y),Vector2(916,1),Color("#3a4341"))
 	j.hud.rect(self,Vector2(580,160),Vector2(1,334),Color("#3a4341"))
-	texto("SONIDO",116,148,320,12,COBRE)
+	texto(Copy.t("ajustes.sonido"),116,148,320,12,COBRE)
 	for i in NOMBRES.size():
 		barra(j.sonido.CANALES[i],NOMBRES[i],116,191+i*43,425,118)
-	interruptor("silencio","Silenciar todo",116,456,425)
-	texto("CÁMARA Y PANTALLA",619,148,410,12,COBRE)
-	barra("sensibilidad","Sensibilidad",619,191,413,173)
-	barra("campo","Campo de visión",619,234,413,173)
-	interruptor("balanceo","Balanceo al caminar",619,280,413)
-	interruptor("pantalla","Pantalla completa",619,324,413)
-	texto("Tamaño de texto",619,368,300)
+	interruptor("silencio",Copy.t("ajustes.silenciar_todo"),116,456,425)
+	texto(Copy.t("ajustes.camara_pantalla"),619,148,410,12,COBRE)
+	barra("sensibilidad",Copy.t("ajustes.sensibilidad"),619,191,413,173)
+	barra("campo",Copy.t("ajustes.campo_vision"),619,234,413,173)
+	interruptor("balanceo",Copy.t("ajustes.balanceo_caminar"),619,280,413)
+	interruptor("pantalla",Copy.t("ajustes.pantalla_completa"),619,324,413)
+	texto(Copy.t("ajustes.tamano_texto"),619,368,300)
 	var letra := boton("",619+413-110,368,110,cambiar_letra)
 	controles["letra"] = letra
-	texto("Ajustá un volumen y probalo con el sonido de la caja.",619,412,418,12,GRIS)
+	texto(Copy.t("ajustes.ajusta_volumen_probalo"),619,412,418,12,GRIS)
 	probar = boton("",619,456,413,escuchar)
-	boton("Restablecer",116,542,176,restablecer)
-	boton("Volver  [Esc]",822,542,210,cerrar,true)
+	boton(Copy.t("ajustes.restablecer"),116,542,176,restablecer)
+	boton(Copy.t("ajustes.volver_esc"),822,542,210,cerrar,true)
 	refrescar()

@@ -1,4 +1,5 @@
 extends Node
+const Copy = preload("res://copy.gd")
 
 const Taller = preload("res://taller.gd")
 var g := Taller.new()
@@ -147,7 +148,7 @@ func _physics_process(dt):
 	if historia.activo: return
 	if llamada and not final and nico.position.distance_to(Vector3(1,1,2))<3.75 and espera<=0:
 		sonido.play_fx("fijo",Vector3(1.18,1.15,2.24))
-		hud.aviso("[ Suena el teléfono de la caja ]",2.8)
+		hud.aviso(Copy.t("exploracion.suena_fijo"),2.8)
 		espera = 7
 
 # Arma la línea de ayuda con lo que se mira y lo que hay en la mano.
@@ -162,7 +163,7 @@ func pista():
 	if junto=="": junto = mostrador.accion(mano,blanco)
 	if junto!="" and blanco and (not mano or not objetos.es_objeto(blanco) or blanco!=mano):
 		texto = "[E]  "+junto
-		if junto=="Reponer": texto += "  ·  mantené E para seguir"
+		if junto==Copy.t("tareas.prompt.reponer"): texto += "  ·  "+Copy.t("ayuda.mantene_para_seguir")
 	# Lo que la lista muestra sin [E]: blancos de herramientas o cosas que esperan otro objeto.
 	var indicio:String = tareas.indicio(mano,blanco) if texto=="" else ""
 	if indicio=="" and texto=="": indicio = mostrador.indicio(mano,blanco)
@@ -180,12 +181,12 @@ func pista():
 			# Con herramienta, una sola instrucción: el clic sostenido o el paso que falta.
 			var herramienta:String = tareas.instruccion(mano,blanco)
 			if herramienta!="": partes.append(herramienta)
-			if not (muda and indicio==""): partes.append("Q  Dejar")
+			if not (muda and indicio==""): partes.append(Copy.t("ayuda.q_dejar"))
 		elif objetos.carga>=0.0:
 			var n := clampi(roundi(objetos.carga/.8*8),0,8)
-			partes.append("Fuerza  "+"▮".repeat(n)+"▯".repeat(8-n))
-		elif objetos.mirando: partes.append("Mouse  Girar    Rueda  Acercar    T  Enderezar")
-		else: partes.append("Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar")
+			partes.append(Copy.t("ayuda.fuerza",{"barra":"▮".repeat(n)+"▯".repeat(8-n)}))
+		elif objetos.mirando: partes.append(Copy.t("ayuda.mouse_girar_rueda"))
+		else: partes.append(Copy.t("ayuda.clic_tirar_clic"))
 		texto = "    ".join(partes)
 	elif texto=="" and blanco:
 		texto = indicio if indicio!="" else "[E]  "+str(blanco.get_meta("prompt"))
@@ -320,12 +321,12 @@ func ver(id:String, titulo:String, contenido:String, textura=null):
 	hud.leer(titulo,contenido,textura)
 
 func ver_ronda():
-	var texto := "Sergio me dejó anotado lo que faltaba para cerrar la caja.\n\n"
-	for i in [["ticket","Leer el duplicado de la caja"],["auto","Comparar la patente del Renault en el surtidor 2"],["lavabo","Cerrar la canilla en el baño del costado"]]:
+	var texto := Copy.t("exploracion.sergio_dejo_anotado")+"\n\n"
+	for i in [["ticket",Copy.t("exploracion.leer_duplicado_caja")],["auto",Copy.t("exploracion.comparar_patente_renault")],["lavabo",Copy.t("exploracion.cerrar_canilla_bano")]]:
 		texto += ("[ x ]    " if leidas.has(i[0]) else "[    ]    ") + i[1] + "\n"
-	if llamada: texto += ("[ x ]    " if final else "[    ]    ") + "Atender el fijo en el mostrador\n"
-	texto += "\n" + ("Fin de la ronda. Podés seguir recorriendo la estación." if final else "Al baño se llega por el depósito o por el playón.")
-	ver("ronda","YPN    /    Ronda de madrugada",texto)
+	if llamada: texto += ("[ x ]    " if final else "[    ]    ") + Copy.t("exploracion.atender_fijo_mostrador") + "\n"
+	texto += "\n" + (Copy.t("exploracion.fin_ronda_podes") if final else Copy.t("exploracion.bano_llega_deposito"))
+	ver("ronda",Copy.t("exploracion.ypn_ronda_madrugada"),texto)
 
 func accion_puerta(id:String):
 	var pos:Vector3 = edificio.puertas[id].area.global_position
@@ -367,28 +368,28 @@ func usar(a:CollisionObject3D):
 	match id:
 		"caja":
 			sonido.play_fx("caja",pos)
-			hud.aviso("Treinta mil de súper. Quedó anotado en la cuenta del taller." if vendido else "La caja estaba en cero. Todavía no había vendido nada.")
+			hud.aviso(Copy.t("mundo.caja.treinta_mil_super") if vendido else Copy.t("mundo.caja.caja_estaba_cero"))
 		"ticket":
 			if not vendido:
-				hud.aviso("Todavía no había impreso ningún vale.")
+				hud.aviso(Copy.t("mundo.ticket.todavia_no_habia"))
 				return
 			sonido.play_fx("papel",pos)
 			# En la historia el vale sale a las 01:21; la hora de Mariana aparece recién cuando la pide.
 			var hora := "01:21" if historia.activo else "01:17"
-			var pie := "Tel. del shop   42-1148"+("   /   «03:30»" if pidio else "")
-			ver(id,"YPN    /    Duplicado  000842","RUTA NACIONAL 3     ·     KM 412\n14 NOV 2006                       "+hora+"\n\nSurtidor 2    /    Súper          14,29 L\nPatente                           BXR 406\n\nCuenta corriente            $ 30.000,00\n\n"+pie)
+			var pie := Copy.t("mundo.ticket.pie_alarma") if pidio else Copy.t("mundo.ticket.pie")
+			ver(id,Copy.t("mundo.ticket.titulo"),Copy.t("mundo.ticket.cuerpo",{"hora":hora,"pie":pie}))
 		"monitor":
 			if local._crt:
-				ver(id,"Cámara 01    /    Playón","",local._crt.get_texture())
-			else: hud.aviso("Desde acá se veía el surtidor dos.")
+				ver(id,Copy.t("mundo.monitor.camara_01_playon"),"",local._crt.get_texture())
+			else: hud.aviso(Copy.t("mundo.monitor.desde_aca_veia"))
 		"auto":
-			if volvio: hud.aviso("BXR 406. Era el mismo auto que había atendido hacía dos horas.",4.3)
-			elif etapa=="llega": hud.aviso("Recién entraba. Esperé a que frenara.")
-			else: hud.aviso("Un Renault 9 blanco. BXR 406.")
+			if volvio: hud.aviso(Copy.t("mundo.auto.bxr_406_era"),4.3)
+			elif etapa=="llega": hud.aviso(Copy.t("mundo.auto.recien_entraba_espere"))
+			else: hud.aviso(Copy.t("mundo.auto.renault_9_blanco"))
 		"radio","radio_volumen":
 			sonido.radio.prendida(not sonido.radio.encendida)
 			radio = sonido.radio.encendida
-			hud.aviso(sonido.radio.rotulo(sonido.radio.actual()) if radio else "Apagué la radio.")
+			hud.aviso(sonido.radio.rotulo(sonido.radio.actual()) if radio else Copy.t("mundo.radio.apague_radio"))
 		"radio_dial":
 			sonido.radio.prendida(true)
 			radio = true
@@ -398,36 +399,36 @@ func usar(a:CollisionObject3D):
 			# El relevo es a las seis: la frase sale del reloj de pantalla.
 			var partes:PackedStringArray = hud.reloj.text.split(":")
 			var falta:int = 360-(int(partes[0])*60+int(partes[1])) if partes.size()==2 else 163
-			var horas := ["una","dos","tres","cuatro","cinco","seis"]
+			var horas := Copy.t("mundo.cafe.numeros").split(",")
 			var n := clampi(falta/60,1,5)
-			var resto:String = ("casi %s horas" % horas[n]) if falta%60>=30 else ("más de %s hora%s" % [horas[n-1],"s" if n>1 else ""])
-			hud.aviso("Me hice un café doble. Faltaban "+resto+" para el relevo.")
+			var resto:String = Copy.t("mundo.cafe.casi_horas",{"n":horas[n]}) if falta%60>=30 else (Copy.t("mundo.cafe.mas_horas",{"n":horas[n-1]}) if n>1 else Copy.t("mundo.cafe.mas_hora",{"n":horas[n-1]}))
+			hud.aviso(Copy.t("mundo.cafe.doble",{"resto":resto}))
 		"fijo":
 			sonido.play_fx("clic",pos)
 			if llamada:
 				final = true
-				ver(id,"Llamada entrante","—¿Hola? ¿La estación? Soy la chica del Renault.\n\n—Me habías pedido que te despertara a las tres y media.\n\n—Sí. Escuchame… El que volvió con mi auto no vino conmigo.\n\n[ Fin de la prueba 0.1 · Podés seguir explorando ]")
-			else: hud.aviso("Había tono. Dejé el tubo en su lugar.")
+				ver(id,Copy.t("exploracion.llamada_entrante"),Copy.t("exploracion.hola_estacion_soy"))
+			else: hud.aviso(Copy.t("exploracion.habia_tono_deje"))
 		"lavabo":
 			sonido.play_fx("clic",pos)
 			edificio.chorro.visible = false
 			sonido.canilla.stop()
-			a.set_meta("prompt","Revisar la canilla")
-			hud.aviso("La cerré bien. Por fin dejó de gotear." if primera else "Estaba bien cerrada.")
-		"rejilla": hud.aviso("Desde el baño se escuchaba hasta la radio del shop.")
-		"tablero": hud.aviso("Sergio había marcado la llave del playón con cinta roja.")
-		"ventana": hud.aviso("Después de las dos atendíamos por la ventanilla.")
-		"ruta": hud.aviso("Ruta 3, kilómetro 412. A esta hora pasaban más camiones que autos.")
+			a.set_meta("prompt",Copy.t("mundo.lavabo.revisar_canilla"))
+			hud.aviso(Copy.t("mundo.lavabo.cerre_bien_fin") if primera else Copy.t("mundo.lavabo.estaba_bien_cerrada"))
+		"rejilla": hud.aviso(Copy.t("mundo.rejilla.desde_bano_escuchaba"))
+		"tablero": hud.aviso(Copy.t("mundo.tablero.sergio_habia_marcado"))
+		"ventana": hud.aviso(Copy.t("mundo.ventana.despues_dos_atendiamos"))
+		"ruta": hud.aviso(Copy.t("mundo.ruta.ruta_3_kilometro"))
 		"surtidor1","surtidor2":
 			sonido.play_fx("surtidor",pos)
-			if id=="surtidor1": hud.aviso("Este no se había usado en toda la noche.")
-			elif cargado: hud.aviso("Súper  ·  14,29 litros  ·  $ 30.000,00")
-			else: hud.aviso("El visor del dos estaba en cero. Todavía no había cargado a nadie.")
+			if id=="surtidor1": hud.aviso(Copy.t("mundo.surtidor1.este_no_habia"))
+			elif cargado: hud.aviso(Copy.t("mundo.surtidor1.super_14_29"))
+			else: hud.aviso(Copy.t("mundo.surtidor1.visor_dos_estaba"))
 	if not historia.activo and not llamada and leidas.has("auto") and leidas.has("lavabo") and leidas.has("ticket"):
 		llamada = true
 		espera = 4.4
 		hud.reloj.text = "03:18"
-		hud.aviso("Terminé la ronda. Me tocaba volver a la caja.",4.1)
+		hud.aviso(Copy.t("mundo.termine_ronda_tocaba"),4.1)
 
 func salir(reiniciar:=false):
 	ajustes.al_salir()

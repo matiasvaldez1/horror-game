@@ -1,4 +1,5 @@
 extends Node3D
+const Copy = preload("res://copy.gd")
 ## Atender con las manos: lo que se saca de la cigarrera y de las heladeras, la bandeja
 ## de la ventanilla, la caja que marca el importe y el cajón de la plata.
 ## Acá está lo físico. Qué quiere el cliente y qué dice lo decide episodio.gd.
@@ -59,7 +60,7 @@ func build(juego):
 	_bandeja()
 	_cajon()
 	for n in HELADERAS.size(): _puerta(n)
-	cigarrera_area = g.action(self,Vector3(-1.33,1.66,4.76),Vector3(.86,.8,.1),"cigarrera","Cigarrera")
+	cigarrera_area = g.action(self,Vector3(-1.33,1.66,4.76),Vector3(.86,.8,.1),"cigarrera",Copy.t("mostrador.prompt.cigarrera"))
 	g.fundir(self)
 
 func _bandeja():
@@ -76,7 +77,7 @@ func _bandeja():
 	for lado in [-1,1]:
 		g.box(self,Vector3(b.x+lado*(BANDEJA_TAM.x*.5+.01),b.y+.035,-4.0),Vector3(.02,.08,.05),"#3b4245")
 	# El área es la chapa misma: lo que está apoyado encima se mira (y se agarra) antes.
-	bandeja_area = g.action(self,b+Vector3(0,-.004,.02),Vector3(BANDEJA_TAM.x,.009,BANDEJA_TAM.y+.04),"bandeja","Bandeja de la ventanilla")
+	bandeja_area = g.action(self,b+Vector3(0,-.004,.02),Vector3(BANDEJA_TAM.x,.009,BANDEJA_TAM.y+.04),"bandeja",Copy.t("mostrador.prompt.bandeja_ventanilla"))
 
 func _cajon():
 	cajon = Node3D.new()
@@ -100,7 +101,7 @@ func _cajon():
 	g.box(_plata_guardada,Vector3(.03,-.01,-.24),Vector3(.1,.008,.14),"#6d7fa6")
 	g.box(_plata_guardada,Vector3(.03,-.005,-.24),Vector3(.04,.002,.1),"#c9d3e6")
 	_plata_guardada.hide()
-	cajon_area = g.action(cajon,Vector3(0,0,.03),Vector3(.5,.1,.08),"cajon","Cajón de la caja")
+	cajon_area = g.action(cajon,Vector3(0,0,.03),Vector3(.5,.1,.08),"cajon",Copy.t("mostrador.prompt.cajon_caja"))
 
 func _puerta(n:int):
 	var h:Dictionary = HELADERAS[n]
@@ -126,7 +127,7 @@ func _puerta(n:int):
 	g.box(pivote,Vector3(lado*ancho*.5,1.07,-.017),Vector3(ancho-.02,1.74,.004),"#5d6668")
 	puertas.append({"pivote":pivote,"abierta":false,"giro":0.0})
 	# Los estantes, detrás del vidrio: con la puerta cerrada se abre, con la puerta abierta se saca.
-	g.action(self,Vector3(h.x,1.11,-2.84),Vector3(1.1,1.92,.08),"heladera"+str(n),"Heladera")
+	g.action(self,Vector3(h.x,1.11,-2.84),Vector3(1.1,1.92,.08),"heladera"+str(n),Copy.t("mostrador.prompt.heladera"))
 
 func es_heladera(id:String) -> bool:
 	return id.begins_with("heladera")
@@ -178,7 +179,7 @@ func apuntado(id:String) -> int:
 
 func nombre_marca(m:String) -> String:
 	var n:String = g.marca(m).nombre
-	return n+" 1,5 l" if m in GRANDES else n
+	return Copy.t("mostrador.marca_grande",{"marca":n}) if m in GRANDES else n
 
 ## El cuerpo suelto de un lugar. Se arma la primera vez que se saca.
 func cuerpo(i:int) -> RigidBody3D:
@@ -310,7 +311,7 @@ func pagar(pesos:int):
 	pago = pesos
 	vuelto = maxi(0,pesos-importe)
 	if billete==null:
-		billete = o.nuevo("billete","billete de $ "+pesos_texto(pesos).trim_suffix(",00"),LUGARES_BANDEJA[1],"caja",Vector3(.15,.004,.066),"#6d7fa6",.01,"carton")
+		billete = o.nuevo("billete",Copy.t("objeto.billete",{"pesos":pesos_texto(pesos).trim_suffix(",00")}),LUGARES_BANDEJA[1],"caja",Vector3(.15,.004,.066),"#6d7fa6",.01,"carton")
 		g.box(billete,Vector3(-.035,.0025,0),Vector3(.05,.001,.05),"#c9d3e6")
 		g.box(billete,Vector3(.05,.0025,.018),Vector3(.03,.001,.012),"#28324a")
 		billete.set_meta("plata","pago")
@@ -343,7 +344,7 @@ func guardar_plata(b:RigidBody3D):
 
 func sacar_vuelto():
 	if cambio==null:
-		cambio = o.nuevo("vuelto","vuelto de $ "+pesos_texto(vuelto).trim_suffix(",00"),cajon.global_position,"caja",Vector3(.14,.01,.064),"#b98a5a",.02,"carton")
+		cambio = o.nuevo("vuelto",Copy.t("objeto.vuelto",{"pesos":pesos_texto(vuelto).trim_suffix(",00")}),cajon.global_position,"caja",Vector3(.14,.01,.064),"#b98a5a",.02,"carton")
 		g.box(cambio,Vector3(.01,.006,.004),Vector3(.14,.002,.062),"#8b6fa8")
 		g.cyl(cambio,Vector3(.045,.01,-.015),.012,.008,"#c9b26a",8)
 		cambio.set_meta("plata","vuelto")
@@ -376,30 +377,30 @@ func _id(blanco) -> String:
 func accion(mano:RigidBody3D, blanco) -> String:
 	var id := _id(blanco)
 	if id=="cigarrera":
-		if mano: return "Devolver a la cigarrera" if en_mano_de("cigarrera") else ""
+		if mano: return Copy.t("mostrador.prompt.devolver_cigarrera") if en_mano_de("cigarrera") else ""
 		var i := apuntado(id)
-		return "Agarrar  "+nombre_marca(local.lugares[i].marca) if i>=0 else ""
+		return Copy.t("objeto.agarrar",{"cosa":nombre_marca(local.lugares[i].marca)}) if i>=0 else ""
 	if es_heladera(id):
 		var n := heladera_de(id)
-		if not abierta(n): return "Abrir la heladera"
-		if mano: return "Devolver a la heladera" if en_mano_de("heladera") else ""
+		if not abierta(n): return Copy.t("mostrador.prompt.abrir_heladera")
+		if mano: return Copy.t("mostrador.prompt.devolver_heladera") if en_mano_de("heladera") else ""
 		var i := apuntado(id)
-		return "Agarrar  "+nombre_marca(local.lugares[i].marca) if i>=0 else "Cerrar la heladera"
+		return Copy.t("objeto.agarrar",{"cosa":nombre_marca(local.lugares[i].marca)}) if i>=0 else Copy.t("mostrador.prompt.cerrar_heladera")
 	if id=="bandeja":
-		return "Dejar en la bandeja" if mano and not mano.has_meta("pose") and not _clima() else ""
+		return Copy.t("mostrador.prompt.dejar_bandeja") if mano and not mano.has_meta("pose") and not _clima() else ""
 	if id=="cajon":
 		if cajon_abierto:
-			if mano and mano.get_meta("plata","")=="pago": return "Guardar la plata en el cajón"
-			if mano==null and vuelto>0 and not vuelto_sacado and pago>0: return "Sacar el vuelto  ·  $ "+pesos_texto(vuelto).trim_suffix(",00")
-			return "Cerrar el cajón"
+			if mano and mano.get_meta("plata","")=="pago": return Copy.t("mostrador.prompt.guardar_plata_cajon")
+			if mano==null and vuelto>0 and not vuelto_sacado and pago>0: return Copy.t("mostrador.prompt.sacar_vuelto",{"pesos":pesos_texto(vuelto).trim_suffix(",00")})
+			return Copy.t("mostrador.prompt.cerrar_cajon")
 		if importe>0 and not marcado: return marcar_texto()
-		if importe>0: return "Abrir el cajón"
+		if importe>0: return Copy.t("mostrador.prompt.abrir_cajon")
 		return ""
 	if id=="caja" and importe>0 and not marcado: return marcar_texto()
 	return ""
 
 func marcar_texto() -> String:
-	return "Marcar $ "+pesos_texto(importe).trim_suffix(",00")+" y abrir el cajón"
+	return Copy.t("mostrador.prompt.marcar",{"pesos":pesos_texto(importe).trim_suffix(",00")})
 
 ## Con algo en la mano, lo del mostrador que no hace nada con [E] no lo ofrece.
 func bloquea(mano:RigidBody3D, blanco) -> bool:
@@ -411,10 +412,10 @@ func bloquea(mano:RigidBody3D, blanco) -> bool:
 func indicio(mano:RigidBody3D, blanco) -> String:
 	var id := _id(blanco)
 	if id=="" or accion(mano,blanco)!="": return ""
-	if id=="cigarrera": return "" if mano else "Cigarrera"
-	if es_heladera(id): return "" if mano else "Heladera"
-	if id=="bandeja": return "" if mano else "Bandeja de la ventanilla"
-	if id=="cajon": return "" if mano else "Cajón de la caja  ·  se abre al marcar una venta"
+	if id=="cigarrera": return "" if mano else Copy.t("mostrador.prompt.cigarrera")
+	if es_heladera(id): return "" if mano else Copy.t("mostrador.prompt.heladera")
+	if id=="bandeja": return "" if mano else Copy.t("mostrador.prompt.bandeja_ventanilla")
+	if id=="cajon": return "" if mano else Copy.t("mostrador.ayuda.cajon")
 	return ""
 
 func ejecutar(mano:RigidBody3D, blanco):

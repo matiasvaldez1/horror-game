@@ -1,4 +1,5 @@
 extends Node3D
+const Copy = preload("res://copy.gd")
 ## Gomería El Cruce: el galpón de Tito, detrás del descanso y al costado del shop.
 ## Las coordenadas del mobiliario son locales al centro del galpón. El frente mira a la ruta (-z).
 const CENTRO := Vector3(-12.5,0,6.1)
@@ -98,11 +99,11 @@ func _galpon():
 	g.box(self,Vector3(0,2.78,-2.61),Vector3(6.6,.62,.06),ROJO)
 	for y in [2.53,3.03]:
 		g.box(self,Vector3(0,y,-2.645),Vector3(6.5,.03,.012),HUESO)
-	g.label(self,"GOMERÍA   EL CRUCE",Vector3(0,2.78,-2.652),5.2,HUESO,PI)
-	g.label(self,"PARCHES   •   CÁMARAS   •   BALANCEO",Vector3(3.39,1.99,0),3.95,HUESO,PI/2)
+	g.label(self,Copy.t("cartel.gomeria_cruce"),Vector3(0,2.78,-2.652),5.2,HUESO,PI)
+	g.label(self,Copy.t("cartel.parches_camaras_balanceo"),Vector3(3.39,1.99,0),3.95,HUESO,PI/2)
 	g.box(self,Vector3(.23,1.63,-2.585),Vector3(1.37,.56,.03),HUESO)
-	g.label(self,"CERRADO",Vector3(.23,1.72,-2.602),1.09,ROJO,PI)
-	g.label(self,"GUARDIA EN EL SHOP",Vector3(.23,1.52,-2.602),1.13,HIERRO,PI)
+	g.label(self,Copy.t("cartel.cerrado"),Vector3(.23,1.72,-2.602),1.09,ROJO,PI)
+	g.label(self,Copy.t("cartel.guardia_shop"),Vector3(.23,1.52,-2.602),1.13,HIERRO,PI)
 	for x in [EJE,1.5]:
 		g.box(self,Vector3(x,3.33,-2.86),Vector3(.04,.05,.5),HIERRO)
 		g.box(self,Vector3(x,3.27,-3.1),Vector3(.4,.1,.17),HIERRO)
@@ -123,7 +124,7 @@ func _persiana():
 	g.box(self,Vector3(-3.07,2.4,-2.3),Vector3(.06,.04,.06),HIERRO)
 	_cadena = g.box(self,Vector3(-3.07,1.82,-2.3),Vector3(.022,1.1,.022),"#b3ac8b")
 	g.box(self,Vector3(EJE,ALTO+.01,FRENTE),Vector3(ANCHO+.1,.02,.16),HIERRO)
-	_accion = _uso("gom_persiana","Levantar la persiana",Vector3.ZERO,Vector3.ONE)
+	_accion = _uso("gom_persiana",Copy.t("gomeria.prompt.levantar_persiana"),Vector3.ZERO,Vector3.ONE)
 	_mover(0.0)
 	_ajustar_uso()
 
@@ -136,7 +137,7 @@ func _ajustar_uso():
 	else:
 		_accion.position = Vector3(EJE,1.2,FRENTE)
 		forma.size = Vector3(ANCHO+.2,ALTO,.36)
-	_accion.set_meta("prompt","Bajar la persiana" if abierta else "Levantar la persiana")
+	_accion.set_meta("prompt",Copy.t("gomeria.prompt.bajar_persiana") if abierta else Copy.t("gomeria.prompt.levantar_persiana"))
 
 func _mover(y:float):
 	_altura = y
@@ -193,7 +194,7 @@ func _banco():
 		g.cyl(self,p,.07,.21,ROJO if i%2 else "#c39231",10)
 		g.cyl(self,p+Vector3.UP*.11,.072,.012,"#b7b99e",10)
 	g.box(self,Vector3(.2,1.09,1.86),Vector3(.32,.04,.2),"#7e6f4d")
-	g.label(self,"PARCHES",Vector3(.2,1.112,1.86),.24,"#2b2620",0.0).rotation.x = -PI/2
+	g.label(self,Copy.t("cartel.parches"),Vector3(.2,1.112,1.86),.24,"#2b2620",0.0).rotation.x = -PI/2
 	var llanta:MeshInstance3D = g.cyl(self,Vector3(1.75,1.153,2.0),.21,.165,"#a7aca8",16)
 	g.cyl(self,Vector3(1.75,1.238,2.0),.06,.006,HIERRO,8)
 	llanta.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -234,7 +235,7 @@ func _escritorio():
 		for i in 6:
 			g.box(self,libro+Vector3(.09-i*.035,.0137,dz),Vector3(.004,.001,.15-.03*(i%2)),"#4a4f6b")
 	g.box(self,libro+Vector3(-.05,.018,.24),Vector3(.13,.008,.008),"#1b3d79").rotation.y = .3
-	_uso("gom_libro","Leer el libro de trabajos",libro+Vector3(0,.07,0),Vector3(.42,.2,.52))
+	_uso("gom_libro",Copy.t("gomeria.prompt.leer_libro_trabajos"),libro+Vector3(0,.07,0),Vector3(.42,.2,.52))
 	g.cyl(self,c+Vector3(.1,.81,.36),.04,.09,"#6c4a2a",10)
 	g.cyl(self,c+Vector3(.1,.858,.36),.031,.006,"#4d6b2a",10)
 	g.box(self,c+Vector3(.11,.9,.35),Vector3(.006,.14,.006),"#c9c9c0").rotation.z = .25
@@ -249,8 +250,8 @@ func _escritorio():
 	# Almanaque de la casa de repuestos, noviembre de 2006.
 	g.box(self,Vector3(3.215,1.62,.3),Vector3(.012,.66,.46),"#efe6cc")
 	g.box(self,Vector3(3.208,1.86,.3),Vector3(.006,.16,.46),ROJO)
-	g.label(self,"REPUESTOS  DEL  SUR",Vector3(3.203,1.86,.3),.4,HUESO,-PI/2)
-	g.label(self,"NOVIEMBRE  2006",Vector3(3.207,1.74,.3),.36,"#2b2620",-PI/2)
+	g.label(self,Copy.t("cartel.repuestos_sur"),Vector3(3.203,1.86,.3),.4,HUESO,-PI/2)
+	g.label(self,Copy.t("cartel.noviembre_2006"),Vector3(3.207,1.74,.3),.36,"#2b2620",-PI/2)
 	# Una columna por día de la semana: el 1 de noviembre de 2006 cayó miércoles.
 	# Las líneas vacías no ocupan alto en un Label3D: los números arrancan una fila más abajo.
 	for k in 7:
@@ -276,13 +277,13 @@ func _escritorio():
 	aro.position = Vector3(3.2,1.457,.136)
 	aro.rotation.z = PI/2
 	add_child(aro)
-	_uso("gom_calendario","Mirar el almanaque",Vector3(3.17,1.62,.3),Vector3(.12,.7,.5))
+	_uso("gom_calendario",Copy.t("gomeria.prompt.mirar_almanaque"),Vector3(3.17,1.62,.3),Vector3(.12,.7,.5))
 	# Afiche del Mundial pegado con cinta, ya amarillento.
 	g.box(self,Vector3(-3.215,1.85,1.45),Vector3(.01,.72,.52),"#eef0ef")
 	for dz in [-.18,0.0,.18]:
 		g.box(self,Vector3(-3.21,1.85,1.45+dz),Vector3(.006,.72,.08),"#7fb2dc")
-	g.label(self,"ALEMANIA 2006",Vector3(-3.204,2.1,1.45),.44,"#1d2c55",PI/2)
-	g.label(self,"FIXTURE",Vector3(-3.204,1.6,1.45),.3,"#1d2c55",PI/2)
+	g.label(self,Copy.t("cartel.alemania_2006"),Vector3(-3.204,2.1,1.45),.44,"#1d2c55",PI/2)
+	g.label(self,Copy.t("cartel.fixture"),Vector3(-3.204,1.6,1.45),.3,"#1d2c55",PI/2)
 
 func _balanceadora():
 	var base := Vector3(-2.6,0,.45)
@@ -290,7 +291,7 @@ func _balanceadora():
 	g.box(self,base+Vector3(0,.985,0),Vector3(1.02,.03,.97),"#7a2f20")
 	g.box(self,base+Vector3(0,1.48,.29),Vector3(.71,.96,.32),HIERRO)
 	g.box(self,base+Vector3(0,1.86,.08),Vector3(.98,.36,.3),VERDE)
-	g.label(self,"BALANSUR   86",base+Vector3(0,1.86,-.072),.72,HUESO,PI)
+	g.label(self,Copy.t("cartel.balansur_86"),base+Vector3(0,1.86,-.072),.72,HUESO,PI)
 	g.cyl(self,base+Vector3(0,1.25,-.03),.05,.34,"#99978c",8).rotation.x = PI/2
 	add_child(_rueda)
 	_rueda.position = base+Vector3(0,1.25,-.3)
@@ -305,7 +306,7 @@ func _balanceadora():
 		var a := i*TAU/6.0
 		g.cyl(_rueda,Vector3(.13*cos(a),.13*sin(a),-.08),.03,.01,HIERRO,8).rotation.x = PI/2
 	g.box(_rueda,Vector3(0,.37,-.11),Vector3(.03,.05,.008),"#d9b547")
-	_uso("gom_rueda","Hacer girar la rueda",_rueda.position,Vector3(.8,.8,.3))
+	_uso("gom_rueda",Copy.t("gomeria.prompt.hacer_girar_rueda"),_rueda.position,Vector3(.8,.8,.3))
 
 func _aro() -> TorusMesh:
 	var aro := TorusMesh.new()
@@ -339,7 +340,7 @@ func _compresor():
 	add_child(cuerpo)
 	cuerpo.position = c+Vector3(0,.48,0)
 	g.shape(cuerpo,Vector3(.6,.96,1.1))
-	_uso("gom_compresor","Probar el compresor",c+Vector3(0,.6,0),Vector3(.66,.6,1.12))
+	_uso("gom_compresor",Copy.t("gomeria.prompt.probar_compresor"),c+Vector3(0,.6,0),Vector3(.66,.6,1.12))
 
 func _cubiertas():
 	var aro := _aro()
@@ -367,7 +368,7 @@ func _cubiertas():
 	# Pizarra de precios a mano.
 	g.box(self,Vector3(-1.2,2.1,2.39),Vector3(1.1,.7,.05),"#1f2a24")
 	g.box(self,Vector3(-1.2,2.1,2.42),Vector3(1.18,.78,.02),MADERA)
-	g.label(self,"PARCHE ....... $ 8.000\nCÁMARA ...... $ 25.000\nBALANCEO .... $ 6.000\nNO FIAMOS",Vector3(-1.2,2.1,2.362),.92,"#dcdcd0",PI)
+	g.label(self,Copy.t("cartel.parche_8_000"),Vector3(-1.2,2.1,2.362),.92,"#dcdcd0",PI)
 
 func _piso():
 	# Manchas de aceite donde paran los autos y el surco de las cubiertas.
@@ -379,7 +380,7 @@ func _piso():
 func _luces():
 	g.box(self,Vector3(-3.205,1.42,-1.9),Vector3(.03,.13,.09),HUESO)
 	_llave = g.box(self,Vector3(-3.18,1.42,-1.9),Vector3(.025,.05,.03),HIERRO)
-	_uso("gom_luz","Prender el tubo",Vector3(-3.15,1.42,-1.9),Vector3(.2,.4,.35))
+	_uso("gom_luz",Copy.t("gomeria.prompt.prender_tubo"),Vector3(-3.15,1.42,-1.9),Vector3(.2,.4,.35))
 	g.box(self,Vector3(0,2.88,0),Vector3(1.56,.06,.2),HIERRO)
 	_tubo = g.box(self,Vector3(0,2.83,0),Vector3(1.46,.045,.07),HUESO)
 	_luz = g.light(self,Vector3(0,2.6,0),"#c4ded9",0.0,4.3)
@@ -389,7 +390,7 @@ func _luces():
 func _interruptor(valor:bool,parpadear:bool=true):
 	encendida = valor
 	_llave.rotation.z = .4 if valor else -.4
-	_usos.gom_luz.set_meta("prompt","Apagar el tubo" if valor else "Prender el tubo")
+	_usos.gom_luz.set_meta("prompt",Copy.t("gomeria.prompt.apagar_tubo") if valor else Copy.t("gomeria.prompt.prender_tubo"))
 	if _parpadeo and _parpadeo.is_valid(): _parpadeo.kill()
 	if valor:
 		_zumbido.play()
@@ -449,7 +450,7 @@ func madrugada():
 		abierta = false
 		_mover(MEDIA)
 		_ajustar_uso()
-	_usos.gom_libro.set_meta("prompt","Volver a leer el libro de trabajos" if pista else "Leer el libro de trabajos")
+	_usos.gom_libro.set_meta("prompt",Copy.t("gomeria.prompt.volver_leer_libro") if pista else Copy.t("gomeria.prompt.leer_libro_trabajos"))
 
 func reiniciar():
 	_tarde = false
@@ -461,14 +462,14 @@ func reiniciar():
 	_mover(0.0)
 	_ajustar_uso()
 	_interruptor(false,false)
-	_usos.gom_libro.set_meta("prompt","Leer el libro de trabajos")
+	_usos.gom_libro.set_meta("prompt",Copy.t("gomeria.prompt.leer_libro_trabajos"))
 
 func accion(id:String) -> bool:
 	match id:
 		"gom_persiana":
 			if _motor and _motor.is_running(): return true
 			if abierta and _en_paso():
-				j.hud.aviso("Mejor me corro antes de bajarla.")
+				j.hud.aviso(Copy.t("gomeria.persiana_abajo"))
 			else:
 				_correr(not abierta)
 		"gom_luz":
@@ -476,19 +477,19 @@ func accion(id:String) -> bool:
 			j.sonido.play_fx("clic",_llave.global_position)
 		"gom_libro":
 			pista = true
-			_usos.gom_libro.set_meta("prompt","Volver a leer el libro de trabajos")
+			_usos.gom_libro.set_meta("prompt",Copy.t("gomeria.prompt.volver_leer_libro"))
 			j.sonido.play_fx("papel",_usos.gom_libro.global_position)
-			j.ver(id,"Gomería El Cruce    /    Libro de trabajos","Sábado 11  —  Méndez, acoplado. Dos recapadas. Debe $ 40.000.\n\nDomingo 12  —  Cerrado.\n\nLunes 13  —  Camioneta F-100 gris, parche goma trasera. $ 8.000.\nPagó un tipo de campera de cuero. Preguntó si por acá paraba un Renault 9 blanco. Dijo que era de la señora.\nNo le dije nada. Se quedó un rato mirando la ruta.\n\nMartes 14  —")
+			j.ver(id,Copy.t("gomeria.libro.titulo"),Copy.t("gomeria.sabado_11_mendez"))
 		"gom_compresor":
 			j.sonido.play_fx("compresor",_usos.gom_compresor.global_position)
-			j.hud.aviso("Arrancó con un golpe y cortó solo. Tenía presión de sobra.")
+			j.hud.aviso(Copy.t("gomeria.arranco_golpe_corto"))
 		"gom_calendario":
-			j.hud.aviso("El 13 estaba marcado en birome. Al lado decía «F-100».")
+			j.hud.aviso(Copy.t("gomeria.13_estaba_marcado"))
 		"gom_rueda":
 			if _giro and _giro.is_running(): return true
 			j.sonido.play_fx("estante",_rueda.global_position)
 			_giro = create_tween()
 			_giro.tween_property(_rueda,"rotation:z",_rueda.rotation.z-TAU*3.4,3.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-			j.hud.aviso("Giró un rato largo. Tito la tenía bien aceitada.")
+			j.hud.aviso(Copy.t("gomeria.giro_rato_largo"))
 		_: return false
 	return true

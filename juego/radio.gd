@@ -1,4 +1,5 @@
 extends Node3D
+const Copy = preload("res://copy.gd")
 ## La radio del mostrador: la perilla de la izquierda prende, apaga y sube el volumen; la de la
 ## derecha mueve la aguja del dial. interior.gd la arma con el gabinete y audio.gd le da sonido
 ## con conectar(). Las estaciones salen de herramientas/sonidos.mjs (radio_*.wav).
@@ -11,12 +12,12 @@ extends Node3D
 ##   j.sonido.radio.prendida(true)   ·   .estacion(0)   ·   .volumen(.4)
 
 ## La posición va de 0 a 1 sobre el dial. El AM y el FM comparten aguja, como en las radios baratas.
-const ESTACIONES := [
-	{"id":"radio_am740", "banda":"AM", "frec":"740", "nombre":"Radio Ruta", "pos":.196, "db":2.2},
-	{"id":"radio_cumbia", "banda":"FM", "frec":"89.5", "nombre":"La Movida", "pos":.075, "db":.3},
-	{"id":"radio_rock", "banda":"FM", "frec":"94.1", "nombre":"Sin Frenos", "pos":.305, "db":-1.2},
-	{"id":"radio_chamame", "banda":"FM", "frec":"97.3", "nombre":"Pampa Adentro", "pos":.465, "db":-2.8},
-	{"id":"radio_tango", "banda":"FM", "frec":"102.7", "nombre":"Arrabal", "pos":.735, "db":2.0},
+var ESTACIONES := [
+	{"id":"radio_am740", "banda":"AM", "frec":"740", "nombre":Copy.t("radio.estacion.ruta"), "pos":.196, "db":2.2},
+	{"id":"radio_cumbia", "banda":"FM", "frec":"89.5", "nombre":Copy.t("radio.estacion.movida"), "pos":.075, "db":.3},
+	{"id":"radio_rock", "banda":"FM", "frec":"94.1", "nombre":Copy.t("radio.estacion.sin_frenos"), "pos":.305, "db":-1.2},
+	{"id":"radio_chamame", "banda":"FM", "frec":"97.3", "nombre":Copy.t("radio.estacion.pampa"), "pos":.465, "db":-2.8},
+	{"id":"radio_tango", "banda":"FM", "frec":"102.7", "nombre":Copy.t("radio.estacion.arrabal"), "pos":.735, "db":2.0},
 	# Sin nombre y fuera de la vuelta con E: un camionero que se cuela por la banda ciudadana.
 	# Solo aparece girando la rueda hasta el fondo del dial.
 	{"id":"radio_muerta", "banda":"AM", "frec":"1580", "nombre":"", "pos":.981, "db":-3.5, "oculta":true},
@@ -55,13 +56,13 @@ func build(g) -> void:
 	# Ventana del dial: encendida brilla, apagada queda opaca.
 	_luz = g.box(self,Vector3(.142,.049,.008),Vector3(.185,.077,.019),"#c9954c",false,.36)
 	_apagada = g.box(self,Vector3(.142,.049,.008),Vector3(.185,.077,.019),"#7a5f3c")
-	g.label(self,"FM  88    92    96   100   104   108\nAM  530       740      1000     1300    1600",Vector3(.142,.046,.0185),.162,"#452d13")
+	g.label(self,Copy.t("cartel.fm_88_92"),Vector3(.142,.046,.0185),.162,"#452d13")
 	aguja = g.box(self,Vector3(_x(dial),.049,.0195),Vector3(.0025,.066,.002),"#b3241b")
 	perilla_volumen = _perilla(g,.1)
 	perilla_dial = _perilla(g,.195)
-	g.label(self,"VOLUMEN",Vector3(.1,-.113,.0125),.042,"#a9a08f")
-	g.label(self,"DIAL",Vector3(.195,-.113,.0125),.022,"#a9a08f")
-	area = g.action(self,Vector3.ZERO,Vector3(.54,.319,.23),"radio","Prender la radio")
+	g.label(self,Copy.t("cartel.volumen"),Vector3(.1,-.113,.0125),.042,"#a9a08f")
+	g.label(self,Copy.t("cartel.dial"),Vector3(.195,-.113,.0125),.022,"#a9a08f")
+	area = g.action(self,Vector3.ZERO,Vector3(.54,.319,.23),"radio",Copy.t("radio.prompt.prender_radio"))
 	# Las perillas sobresalen del área del gabinete: la mira las toma primero.
 	area_volumen = g.action(self,Vector3(.1,-.068,.09),Vector3(.085,.085,.07),"radio_volumen","")
 	area_dial = g.action(self,Vector3(.195,-.068,.09),Vector3(.085,.085,.07),"radio_dial","")
@@ -151,7 +152,7 @@ func actual() -> int:
 	return -1
 
 func rotulo(i:int) -> String:
-	if i<0: return "Nada, puro ruido entre dos estaciones."
+	if i<0: return Copy.t("radio.sin_estacion")
 	var e:Dictionary = ESTACIONES[i]
 	return e.banda+" "+e.frec+("  ·  "+e.nombre if e.nombre!="" else "")
 
@@ -161,10 +162,10 @@ func _mostrar() -> void:
 	aguja.position.x = _x(dial)
 	_luz.visible = encendida
 	_apagada.visible = not encendida
-	var prender := "Apagar la radio" if encendida else "Prender la radio"
+	var prender := Copy.t("radio.prompt.apagar_radio") if encendida else Copy.t("radio.prender_radio")
 	area.set_meta("prompt",prender)
-	area_volumen.set_meta("prompt","%s    Rueda o Z X  Volumen %d %%" % [prender,roundi(nivel*100)])
-	area_dial.set_meta("prompt","Cambiar de estación    Rueda o Z X  Sintonizar    "+rotulo(actual()).trim_suffix("."))
+	area_volumen.set_meta("prompt",Copy.t("radio.prompt.volumen",{"accion":prender,"volumen":roundi(nivel*100)}))
+	area_dial.set_meta("prompt",Copy.t("radio.prompt.dial",{"estacion":rotulo(actual()).trim_suffix(".")}))
 
 func _process(delta:float) -> void:
 	# audio.apagar() detiene todo al salir: la radio no vuelve a arrancar sola.
