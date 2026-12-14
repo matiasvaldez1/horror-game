@@ -227,7 +227,8 @@ func _laminate() -> StandardMaterial3D:
 
 func _counter() -> void:
 	_b(-1.28,0.49,2.13,5.63,0.98,0.96,"#70412b",true)
-	_b(-1.28,0.98,2.13,5.77,0.068,1.0,"#9e8465").material_override = _laminate()
+	# La tapa laminada también es sólida: sin ella lo apoyado se hundía cuatro centímetros en la fórmica.
+	_b(-1.28,0.98,2.13,5.77,0.068,1.0,"#9e8465",true).material_override = _laminate()
 	_b(-1.28,0.939,2.13,5.73,0.036,0.985,"#432c22")
 	_b(-1.28,0.078,2.13,5.68,0.145,0.984,"#392925")
 	for j in 6:
