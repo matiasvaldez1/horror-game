@@ -389,6 +389,8 @@ func insistir():
 var ATRASO := {135:[Copy.t("tareas.atraso.0215.hora"),Copy.t("tareas.atraso.0215.aviso")],
 	150:[Copy.t("tareas.atraso.0230.hora"),Copy.t("tareas.atraso.0230.aviso")],
 	165:[Copy.t("tareas.atraso.0245.hora"),Copy.t("tareas.atraso.0245.aviso")]}
+## A las tres menos cuarto Nico nombra solo lo que le falta.
+var ATRASO_FALTA := {"reponer":Copy.t("tareas.atraso.0245.aviso.reponer"),"tanques":Copy.t("tareas.atraso.0245.aviso.tanques")}
 var atraso := 0
 
 func atrasarse(dt:float):
@@ -399,8 +401,32 @@ func atrasarse(dt:float):
 		var radio = audio.get("radio")
 		if radio and radio.encendida and radio.actual()==0:
 			hud.aviso(Copy.t("tareas.atraso.radio",{"hora":ATRASO[m][0]}),5.0)
-			get_tree().create_timer(5.5).timeout.connect(func(): if etapa=="tareas": hud.aviso(ATRASO[m][1],5.0))
-		else: hud.aviso(ATRASO[m][1],5.0)
+			get_tree().create_timer(5.5).timeout.connect(func(): if etapa=="tareas" and not j.tareas.obligatorias(): hud.aviso(aviso_atraso(m),5.0))
+		else: hud.aviso(aviso_atraso(m),5.0)
+
+func aviso_atraso(m:int) -> String:
+	var faltan:Array[String] = j.tareas.faltan()
+	if m==165 and faltan.size()==1: return ATRASO_FALTA[faltan[0]]
+	return ATRASO[m][1]
+
+## El aviso de la lista nombra solo lo que falta. En el turno, con la basura y el piso
+## hechos, calla: Mariana está por llegar. Después de Rubén, con la lista entera, no
+## manda a revisar nada: queda esperar a que pase la hora muerta. Mientras el camionero
+## está o suena el fijo, calla: eso ya tiene sus propios avisos.
+var OBJETIVO_FALTA := {
+	"basura":Copy.t("objetivo.turno.basura"),
+	"trapear":Copy.t("objetivo.turno.trapear"),
+	"reponer":Copy.t("objetivo.tareas.reponer"),
+	"tanques":Copy.t("objetivo.tareas.tanques"),
+}
+func objetivo(e:String) -> String:
+	if e not in ["turno","tareas"]: return OBJETIVOS.get(e,"")
+	var faltan:Array[String] = j.tareas.faltan(e)
+	if faltan.size()==1: return OBJETIVO_FALTA[faltan[0]]
+	if faltan.is_empty():
+		if e=="turno" or (etapa==e and (cliente not in ["","listo"] or llama!="")): return ""
+		return Copy.t("objetivo.tareas.listo")
+	return OBJETIVOS[e]
 
 func ronda():
 	if etapa in SOLO_LISTA or etapa in SIN_AVISO:
@@ -930,7 +956,10 @@ func recordatorio() -> String:
 		"reponer":Copy.t("telefono.recordatorio.nombre.reposicion"),"tanques":Copy.t("telefono.recordatorio.nombre.tanques")}
 	var faltan:Array[String] = j.tareas.faltan("turno" if etapa=="turno" else "tareas")
 	if faltan.is_empty(): return Copy.t("telefono.recordatorio.listo")
+	var ANTES := {"basura":Copy.t("telefono.recordatorio.antes_gente.basura"),"trapear":Copy.t("telefono.recordatorio.antes_gente.trapear"),
+		"reponer":Copy.t("telefono.recordatorio.antes_cerrar.reponer"),"tanques":Copy.t("telefono.recordatorio.antes_cerrar.tanques")}
 	var antes := Copy.t("telefono.recordatorio.antes_gente") if etapa=="turno" else Copy.t("telefono.recordatorio.antes_cerrar")
+	if faltan.size()==1: antes = ANTES[faltan[0]]
 	var linea:String = Copy.t("telefono.recordatorio.falta",{"antes":antes,"donde":DONDE[faltan[0]]})
 	if faltan.size()>1: linea += " "+Copy.t("telefono.recordatorio.despues",{"tarea":NOMBRE[faltan[1]]})
 	return linea
@@ -1062,7 +1091,8 @@ func avanzar(dt:float):
 	if etapa in ["turno","tareas"]: hora_muerta(dt)
 	if reloj>proximo_aviso and etapa in SIN_AVISO: insistir()
 	elif reloj>proximo_aviso and OBJETIVOS.has(etapa):
-		hud.aviso(OBJETIVOS[etapa],5.0)
+		var texto := objetivo(etapa)
+		if texto!="": hud.aviso(texto,5.0)
 		proximo_aviso += 90 if etapa in ["turno","tareas"] else 33
 	match etapa:
 		"intro":

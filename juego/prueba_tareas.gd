@@ -2,6 +2,7 @@ extends SceneTree
 ## Lista del turno completa con la escena real: basura, piso, reposición y tanques.
 ## El playón y el baño son decorado: sin prompts de tarea ni cuenta.
 ## Con ventana guarda /tmp/tn04_<nombre>.png.
+const Copy = preload("res://copy.gd")
 var fallos := 0
 var j
 var o
@@ -230,6 +231,13 @@ func ejecutar():
 		t.ejecutar(null,a)
 	verificar(t.hecho.basura,"basura completa: "+t.avance("basura"))
 	verificar(not t.obligatorias("turno") and not t.obligatorias() and t.faltan("turno")==["trapear"],"sin trapear falta lo de antes de que venga gente")
+	# Los avisos de la lista nombran solo lo que falta.
+	var hl = j.historia
+	verificar(hl.objetivo("turno")==Copy.t("objetivo.turno.trapear"),"el aviso del turno pide solo el piso: "+hl.objetivo("turno"))
+	var etapa_antes:String = hl.etapa
+	hl.etapa = "turno"
+	verificar(hl.recordatorio().begins_with(Copy.t("telefono.recordatorio.antes_gente.trapear")),"Sergio recuerda solo el piso: "+hl.recordatorio())
+	hl.etapa = etapa_antes
 
 	# Piso: con el trapeador seco y el balde vacío, la ayuda dice el próximo paso y no ofrece [E].
 	var trapo := objeto("trapeador")
@@ -305,6 +313,8 @@ func ejecutar():
 			frotar_hasta(m,1.7)
 	verificar(t.hecho.trapear,"piso completo: "+t.avance("trapear"))
 	verificar(t.obligatorias("turno") and not t.obligatorias() and t.faltan()==["reponer","tanques"],"basura y piso: Mariana puede llegar, el cierre no")
+	verificar(j.historia.objetivo("turno")=="","con basura y piso el aviso del turno calla")
+	verificar(j.historia.objetivo("tareas")==Copy.t("objetivo.tareas"),"después de Rubén faltan reponer y tanques")
 	o.soltar()
 
 	# Reposición: tres lugares por hueco con la caja que corresponde.
@@ -373,6 +383,13 @@ func ejecutar():
 		o.soltar()
 	verificar(t.accion(t.cajas["caja_alfajores"],area("hueco_galletitas"))=="","no se repone con la caja equivocada")
 	verificar(t.hecho.reponer,"reposición completa")
+	verificar(j.historia.objetivo("tareas")==Copy.t("objetivo.tareas.tanques"),"con la reposición hecha el aviso pide solo los tanques")
+	var etapa_r:String = j.historia.etapa
+	j.historia.etapa = "tareas"
+	verificar(j.historia.recordatorio().begins_with(Copy.t("telefono.recordatorio.antes_cerrar.tanques")),"Sergio recuerda solo los tanques: "+j.historia.recordatorio())
+	verificar(not Copy.t("objetivo.tareas.reponer") in j.historia.recordatorio() and not "reponer" in j.historia.recordatorio(),"Sergio ya no nombra la reposición: "+j.historia.recordatorio())
+	j.historia.etapa = etapa_r
+	verificar(j.historia.aviso_atraso(165)==Copy.t("tareas.atraso.0245.aviso.tanques"),"a las tres menos cuarto Nico nombra solo los tanques: "+j.historia.aviso_atraso(165))
 
 	# Playón y baño: decorado. Ni papeles, ni toalleros, ni portarrollo, ni jabonera ofrecen nada.
 	for id in ["papel_suelo","toallero1","toallero2","portarrollo","jabonera"]: verificar(area(id)==null,"sin área de tarea: "+id)
@@ -428,6 +445,17 @@ func ejecutar():
 	await segundos(.5)
 	verificar(t.hecho.tanques,"tanques completos: "+t.avance("tanques"))
 	verificar(t.obligatorias() and t.cuantas()==4,"obligatorias hechas")
+	verificar(j.historia.objetivo("tareas")==Copy.t("objetivo.tareas.listo"),"con la lista entera el aviso no manda a revisar nada: "+j.historia.objetivo("tareas"))
+	var hc = j.historia
+	var et_c:String = hc.etapa
+	var cli_c:String = hc.cliente
+	hc.etapa = "tareas"
+	for falta in ["Faltaba","reponer","tanques"]: verificar(not falta in hc.objetivo("tareas"),"con la lista entera el aviso no dice que falta "+falta)
+	verificar(hc.recordatorio()==Copy.t("telefono.recordatorio.listo"),"con la lista entera Sergio no pide nada: "+hc.recordatorio())
+	hc.cliente = "cobrar"
+	verificar(hc.objetivo("tareas")=="","con la lista entera y el camionero en la ventanilla el aviso calla")
+	hc.cliente = cli_c
+	hc.etapa = et_c
 	verificar("x  Tanques" in t._papel_lista.text,"la lista se tacha")
 
 	# Guardar y retomar: avance parcial, sin sustos, avisos, tildes nuevos ni reloj.

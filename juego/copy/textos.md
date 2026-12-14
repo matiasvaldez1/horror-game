@@ -238,6 +238,12 @@ Tres menos cuarto
 `tareas.atraso.0245.aviso`
 Tres menos cuarto. Sin reponer y sin los tanques no podía cerrar.
 
+`tareas.atraso.0245.aviso.reponer`
+Tres menos cuarto. Sin reponer no podía cerrar.
+
+`tareas.atraso.0245.aviso.tanques`
+Tres menos cuarto. Sin medir los tanques no podía cerrar.
+
 `tareas.atraso.radio`
 [ Radio Ruta ]  —{hora} de la madrugada en la ruta tres. Sigue lloviendo.
 
@@ -1310,8 +1316,20 @@ los tanques
 `telefono.recordatorio.antes_gente`
 Que no caiga nadie sin la basura y el piso hechos, ¿eh?
 
+`telefono.recordatorio.antes_gente.basura`
+Que no caiga nadie sin la basura sacada, ¿eh?
+
+`telefono.recordatorio.antes_gente.trapear`
+Que no caiga nadie con el piso sucio, ¿eh?
+
 `telefono.recordatorio.antes_cerrar`
 No me cerrés sin reponer y sin los tanques, ¿eh?
+
+`telefono.recordatorio.antes_cerrar.reponer`
+No me cerrés sin reponer, ¿eh?
+
+`telefono.recordatorio.antes_cerrar.tanques`
+No me cerrés sin medir los tanques, ¿eh?
 
 `telefono.recordatorio.listo`
 Ya está todo, ¿no? Bien, pibe. Entonces cerrá tranquilo.
@@ -2618,6 +2636,12 @@ Sergio me esperaba del otro lado del mostrador para hacer el relevo.
 `objetivo.turno`
 Sergio quería la basura y el piso hechos antes de que caiga alguien. La lista está al lado de la caja.
 
+`objetivo.turno.basura`
+Faltaba sacar la basura. Sergio la quería hecha antes de que caiga alguien.
+
+`objetivo.turno.trapear`
+Faltaba trapear. Sergio quería el piso limpio antes de que caiga alguien.
+
 `objetivo.llega`
 El Renault blanco acaba de entrar. Esperá a que pare.
 
@@ -2656,6 +2680,15 @@ Hablá con Rubén en la entrada del depósito.
 
 `objetivo.tareas`
 Faltaba reponer y medir los tanques. Sin eso, Sergio no quería que cerrara.
+
+`objetivo.tareas.reponer`
+Faltaba reponer la góndola y la heladera. Sin eso, Sergio no quería que cerrara.
+
+`objetivo.tareas.tanques`
+Faltaba medir los tanques. Sin eso, Sergio no quería que cerrara.
+
+`objetivo.tareas.listo`
+La lista de Sergio estaba hecha. Quedaba aguantar hasta las dos para cerrar.
 
 `objetivo.espera`
 Mariana va a salir del baño. Escuchá.
