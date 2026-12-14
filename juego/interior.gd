@@ -369,8 +369,8 @@ func _gondolas() -> void:
 						_item(Vector3(x,y,pz+face*0.034),Vector3(0.121,0.051,0.018),"#ffcc55")
 						_item(Vector3(x,y,pz+face*0.045),Vector3(0.076,0.015,0.007),"#362612")
 					if i == 4 and j == 3: continue
-					# Huecos que la lista del turno manda a reponer (tareas.gd).
-					if i >= 10 and i <= 12 and ((z > 0 and face == -1 and j == 1) or (z < 0 and face == 1 and j == 2)): continue
+					# Los dos estantes que la lista del turno manda a reponer (tareas.gd) arrancan vacíos.
+					if (z > 0 and face == -1 and j == 1) or (z < 0 and face == 1 and j == 2): continue
 					_poner(piezas(fila[floori(i/3.0)],Vector3(x,y+0.032,pz),face,_rng))
 		_b(-1.34,0.71,z,0.041,1.265,0.817,"#966637")
 		_b(-1.31,0.82,z,0.021,0.611,0.637,"#b3391a")

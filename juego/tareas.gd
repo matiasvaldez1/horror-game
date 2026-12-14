@@ -18,16 +18,17 @@ const NOMBRE_BOCA := {"boca_super":"súper","boca_gasoil":"gasoil"}
 const MANCHAS := [Vector3(-.35,0,-3.35),Vector3(.3,0,-2.75),Vector3(-.15,0,-2.15),Vector3(-2.85,0,1.5),Vector3(-2.6,0,-.45),Vector3(3.0,0,-1.55)]
 ## Etiqueta impresa en cada caja del depósito (marcas.gd).
 const CAJA_MARCA := {"alfajores":"caja_jorgelin","galletitas":"caja_criolladas","gaseosas":"caja_cola"}
-## Tres lugares por hueco, con la altura del estante, hacia dónde mira y la marca que trae la caja.
+## Dos estantes enteros de la góndola (quince lugares, las marcas de interior.gd GONDOLAS)
+## y tres botellas en la heladera. La caja del depósito trae lo que va en cada uno.
 const HUECOS := {
-	"hueco_alfajores":{"x":[-2.37,-2.146,-1.922],"y":.496,"z":-.016,"area":Vector3(-2.146,.66,-.1),"marca":"jorgelin"},
-	"hueco_galletitas":{"x":[-2.37,-2.146,-1.922],"y":.838,"z":-.993,"area":Vector3(-2.146,1.0,-.91),"marca":"criolladas"},
+	"hueco_alfajores":{"estante":true,"gondola":"0.392/-1","fila":1,"y":.496,"z":-.016,"cara":-1.0,"area":Vector3(-3.045,.66,-.1),"marca":"jorgelin"},
+	"hueco_galletitas":{"estante":true,"gondola":"-1.401/1","fila":2,"y":.838,"z":-.993,"cara":1.0,"area":Vector3(-3.045,1.0,-.91),"marca":"criolladas"},
 	"hueco_gaseosas":{"x":[-2.894,-2.774,-2.654],"y":.65,"z":-2.921,"area":Vector3(-2.774,.8,-2.7),"marca":"cola_coca"},
 }
 const TAREAS := [
 	["basura","Basura de shop, baño y playón al contenedor. Bolsa nueva.",true],
 	["trapear","Trapear el shop. Balde y trapeador en el depósito.",true],
-	["reponer","Reponer góndola y heladera. Cajas en el depósito.",true],
+	["reponer","Reponer los dos estantes vacíos y la heladera. Cajas en el depósito.",true],
 	["playon","Barrer el playón y poner toallas en los surtidores.",false],
 	["bano","Baño: papel, jabón líquido y el espejo.",false],
 	["tanques","Medir los tanques con la varilla. Anotar en la planilla.",false],
@@ -190,7 +191,7 @@ func _piso():
 func _reposicion():
 	for id in HUECOS:
 		var h:Dictionary = HUECOS[id]
-		var a:Area3D = g.action(self,h.area,Vector3(.7,.3,.1) if id!="hueco_gaseosas" else Vector3(.42,.34,.08),id,"Hueco vacío")
+		var a:Area3D = g.action(self,h.area,Vector3(3.4,.3,.1) if h.get("estante",false) else Vector3(.42,.34,.08),id,"Estante vacío" if h.get("estante",false) else "Hueco vacío")
 		var cartel:Label3D = g.label(self,"FALTA",h.area+Vector3(0,-.14 if id!="hueco_gaseosas" else -.17,.06 if id!="hueco_alfajores" else -.06),.18,"#b3241c",0.0 if id!="hueco_alfajores" else PI,g.mano)
 		huecos[id] = {"filas":0,"nodos":[],"area":a,"cartel":cartel}
 	var i := 0
@@ -433,8 +434,11 @@ func avance(id:String) -> String:
 			return "%d/%d manchas" % [manchas.size()-_sucias(),manchas.size()]
 		"reponer":
 			var filas := 0
-			for h in huecos.values(): filas += h.filas
-			return "%d/9" % filas
+			var total := 0
+			for h in huecos:
+				filas += huecos[h].filas
+				total += cupos(h)
+			return "%d/%d" % [filas,total]
 		"playon":
 			return "papeles %d/%d, toallas %d/2" % [papeles.size()-_sueltos(),papeles.size(),toalleros.values().filter(func(t): return t.puesto).size()]
 		"bano":
@@ -484,7 +488,7 @@ func resolver(id:String):
 		"trapear":
 			for a in manchas: _limpiar(a)
 		"reponer":
-			for h in huecos: while huecos[h].filas<3: _reponer(h)
+			for h in huecos: while huecos[h].filas<cupos(h): _reponer(h)
 		"playon":
 			for p in papeles: _barrer(p)
 			for t in toalleros: _toallas(t)
@@ -574,7 +578,7 @@ func restaurar(d:Dictionary):
 	# Góndolas.
 	var filas:Dictionary = d.get("huecos",{})
 	for id in huecos:
-		for k in clampi(int(filas.get(id,0)),0,3): _reponer(id)
+		for k in clampi(int(filas.get(id,0)),0,cupos(id)): _reponer(id)
 	# Playón.
 	var hojas:Array = d.get("papeles",[])
 	for i in mini(hojas.size(),papeles.size()):
@@ -630,7 +634,7 @@ func accion(mano:RigidBody3D, blanco) -> String:
 	if tengo.begins_with("bolsa_") and tachos.has(id) and tachos[id].estado=="vacio": return "Poner una bolsa nueva"
 	if tengo=="balde" and id=="pileta" and not balde_agua: return "Llenar el balde"
 	if tengo=="trapeador" and id=="balde": return "Mojar el trapeador" if balde_agua else ""
-	if tengo.begins_with("caja_") and huecos.has(id) and "hueco_"+tengo.trim_prefix("caja_")==id and huecos[id].filas<3: return "Reponer"
+	if tengo.begins_with("caja_") and huecos.has(id) and "hueco_"+tengo.trim_prefix("caja_")==id and huecos[id].filas<cupos(id): return "Reponer"
 	if mano.has_meta("toallas") and toalleros.has(id) and not toalleros[id].puesto: return "Poner toallas"
 	if tengo in ["rollo","rollo_bano"] and id=="portarrollo" and not bano.rollo: return "Poner el rollo"
 	if tengo=="jabon_liquido" and id=="jabonera" and not bano.jabon: return "Cargar la jabonera"
@@ -755,7 +759,7 @@ func ejecutar(mano:RigidBody3D, blanco):
 		if accion(mano,blanco)!="Reponer": return
 		_reponer(id)
 		# Si se mantiene E, sigue reponiendo de a uno (turno.gd avisa cuando se suelta).
-		_reponiendo = id if huecos[id].filas<3 else ""
+		_reponiendo = id if huecos[id].filas<cupos(id) else ""
 		_intervalo = REPONER_CADA
 	elif mano.has_meta("toallas") and toalleros.has(id):
 		if toalleros[id].puesto: return
@@ -803,32 +807,42 @@ func _tirar_bolsa(b:RigidBody3D):
 	if en_contenedor==1: _susto("basura")
 	_revisar()
 
+## Lugares de cada hueco: un estante de góndola tiene quince, la heladera tres.
+func cupos(id:String) -> int:
+	return 15 if HUECOS[id].get("estante",false) else 3
+
+func _llenos() -> int:
+	var n := 0
+	for id in huecos: if huecos[id].filas>=cupos(id): n += 1
+	return n
+
 func _reponer(id:String):
 	var h:Dictionary = huecos[id]
 	var d:Dictionary = HUECOS[id]
 	var i:int = h.filas
-	if i>=3: return
-	var x:float = d.x[i]
+	if i>=cupos(id): return
 	var nodo := Node3D.new()
 	add_child(nodo)
 	# Lo que sale de la caja es igual a lo que ya hay en la góndola (interior.gd).
-	if id=="hueco_gaseosas":
-		j.local.armar(nodo,j.local.piezas_botella(d.marca,Vector3(x,d.y,d.z)))
-	else:
+	if d.get("estante",false):
+		# De izquierda a derecha, con la marca que le toca a cada lugar del estante.
+		var marca:String = j.local.GONDOLAS[d.gondola][d.fila][floori(i/3.0)]
 		var azar := RandomNumberGenerator.new()
 		azar.seed = i+7
-		j.local.armar(nodo,j.local.piezas(d.marca,Vector3(x,d.y+.032,d.z),-1.0 if id=="hueco_alfajores" else 1.0,azar))
+		j.local.armar(nodo,j.local.piezas(marca,Vector3(-4.61+i*.224,d.y+.032,d.z),d.cara,azar))
+	elif id=="hueco_gaseosas":
+		var x:float = d.x[i]
+		j.local.armar(nodo,j.local.piezas_botella(d.marca,Vector3(x,d.y,d.z)))
 	h.nodos.append(nodo)
 	h.filas += 1
-	if h.filas>=3:
+	if h.filas>=cupos(id):
 		h.cartel.hide()
 		# Hueco completo: el área se apaga y la caja queda vacía.
 		h.area.collision_layer = 0
 		_rotular(cajas[id.replace("hueco_","caja_")],"caja vacía")
 	if _silencioso: return
 	j.sonido.play_fx("estante",h.area.global_position)
-	var completos := huecos.values().filter(func(x): return x.filas>=3).size()
-	if completos==2 and h.filas>=3: _susto("reponer")
+	if _llenos()==2 and h.filas>=cupos(id): _susto("reponer")
 	_revisar()
 
 func _toallas(id:String):
@@ -906,7 +920,7 @@ func _physics_process(dt:float):
 			if _intervalo<=0.0:
 				_intervalo = REPONER_CADA
 				_reponer(_reponiendo)
-				if huecos[_reponiendo].filas>=3: _reponiendo = ""
+				if huecos[_reponiendo].filas>=cupos(_reponiendo): _reponiendo = ""
 	if frotando and o.mano and libre:
 		frotar(j.blanco,dt)
 	# Papeles que el viento arrastra despacio por el playón. Las ráfagas de clima.gd los empujan más.
@@ -1009,7 +1023,7 @@ func _revisar():
 	_mostrar()
 	if not hecho.basura and en_contenedor>=3 and tachos.values().all(func(t): return t.estado=="nuevo"): completar("basura")
 	if not hecho.trapear and _sucias()==0: completar("trapear")
-	if not hecho.reponer and huecos.values().all(func(h): return h.filas>=3): completar("reponer")
+	if not hecho.reponer and _llenos()==huecos.size(): completar("reponer")
 	if not hecho.playon and _sueltos()==0 and toalleros.values().all(func(t): return t.puesto): completar("playon")
 	if not hecho.bano and bano.rollo and bano.jabon and _espejo_area.get_meta("p")>=1.0: completar("bano")
 	if not hecho.tanques and anotadas.size()>=2: completar("tanques")

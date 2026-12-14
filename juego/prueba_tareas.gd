@@ -64,6 +64,12 @@ func objeto(id:String) -> RigidBody3D:
 func id_blanco() -> String:
 	return str(j.blanco.get_meta("id")) if j.blanco else "nada"
 
+## Los estantes son anchos: se apunta al tramo que queda enfrente de donde se para Nico.
+func frente_hueco(h:String,lugares:Dictionary) -> Vector3:
+	var p:Vector3 = t.HUECOS[h].area
+	if t.HUECOS[h].get("estante",false): p.x = lugares[h][0].x
+	return p
+
 func frotar_hasta(a:Area3D, segundos_de_uso:float):
 	for i in int(segundos_de_uso/.1)+1: t.frotar(a,.1)
 
@@ -288,7 +294,7 @@ func ejecutar():
 	var lugares := {"hueco_alfajores":[Vector3(-2.146,.02,-.78),"caja_alfajores"],"hueco_galletitas":[Vector3(-2.146,.02,-.2),"caja_galletitas"],"hueco_gaseosas":[Vector3(-2.774,.02,-1.95),"caja_gaseosas"]}
 	# Con la caja equivocada el hueco dice qué va y E no hace nada.
 	o.agarrar(t.cajas["caja_gaseosas"])
-	await mirar(lugares.hueco_alfajores[0],t.HUECOS.hueco_alfajores.area)
+	await mirar(lugares.hueco_alfajores[0],frente_hueco("hueco_alfajores",lugares))
 	verificar("Acá van alfajores" in ayuda() and not "[E]" in ayuda(),"caja equivocada: "+ayuda())
 	tecla(KEY_E)
 	soltar_tecla(KEY_E)
@@ -296,7 +302,7 @@ func ejecutar():
 	o.soltar()
 	for h in lugares:
 		o.agarrar(t.cajas[lugares[h][1]])
-		await mirar(lugares[h][0],t.HUECOS[h].area)
+		await mirar(lugares[h][0],frente_hueco(h,lugares))
 		verificar(id_blanco()==h,"mirar "+h+", vi "+id_blanco())
 		verificar(t.accion(o.mano,j.blanco)=="Reponer","ofrecer reponer "+h)
 		match h:
@@ -307,7 +313,9 @@ func ejecutar():
 				await segundos(.2)
 				verificar(t.huecos[h].filas==1,"no repone de golpe")
 				await segundos(.75)
-				verificar(t.huecos[h].filas==3,"mantener E completa el hueco (%d)" % t.huecos[h].filas)
+				verificar(t.huecos[h].filas>=3,"mantener E sigue reponiendo (%d)" % t.huecos[h].filas)
+				await segundos(.35*t.cupos(h)+.3)
+				verificar(t.huecos[h].filas==t.cupos(h),"mantener E completa el estante (%d)" % t.huecos[h].filas)
 				soltar_tecla(KEY_E)
 				await foto("reponer")
 			"hueco_galletitas":
@@ -317,14 +325,14 @@ func ejecutar():
 				await segundos(.5)
 				verificar(t.huecos[h].filas==1,"irse con E apretada no sigue reponiendo (%d)" % t.huecos[h].filas)
 				soltar_tecla(KEY_E)
-				await mirar(lugares[h][0],t.HUECOS[h].area)
+				await mirar(lugares[h][0],frente_hueco(h,lugares))
 				tecla(KEY_E)
 				tecla(KEY_TAB)
 				await segundos(.5)
 				verificar(t.huecos[h].filas==2,"la lista corta la reposición (%d)" % t.huecos[h].filas)
 				tecla(KEY_TAB)
 				soltar_tecla(KEY_E)
-				await mirar(lugares[h][0],t.HUECOS[h].area)
+				await mirar(lugares[h][0],frente_hueco(h,lugares))
 				tecla(KEY_E)
 				j.poner_pausa(true)
 				verificar("Mantené el clic" in str(j.hud.menu.get_children().map(func(n): return n.text if n is Label else "")),"la pausa explica el clic sostenido")
@@ -334,13 +342,16 @@ func ejecutar():
 				await segundos(.5)
 				j.poner_pausa(false)
 				await segundos(.5)
-				verificar(t.huecos[h].filas==3 and t._reponiendo=="","la pausa corta y el toque llena (%d)" % t.huecos[h].filas)
+				verificar(t.huecos[h].filas==3 and t._reponiendo=="","la pausa corta la reposición (%d)" % t.huecos[h].filas)
 				soltar_tecla(KEY_E)
+				while t.huecos[h].filas<t.cupos(h):
+					tecla(KEY_E)
+					soltar_tecla(KEY_E)
 			_:
 				for k in 3:
 					tecla(KEY_E)
 					soltar_tecla(KEY_E)
-		verificar(t.huecos[h].filas==3,"lleno "+h)
+		verificar(t.huecos[h].filas==t.cupos(h),"lleno "+h)
 		verificar(t.huecos[h].area.collision_layer==0 and o.mano.get_meta("prompt")=="Agarrar  caja vacía","hueco lleno sin área y caja vacía "+h)
 		o.soltar()
 	verificar(t.accion(t.cajas["caja_alfajores"],area("hueco_galletitas"))=="","no se repone con la caja equivocada")
