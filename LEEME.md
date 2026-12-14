@@ -4,14 +4,15 @@
 
 ### Novedades
 
-- **Lista del turno.** Cuando se va Rubén, a las 01:52, Sergio deja una lista pegada en el mostrador, al lado de la caja. Se lee con **E** o con **Tab**, y cada tarea hecha se tacha en el papel. Las tres primeras son obligatorias para cerrar a las 02:05. Las otras tres son opcionales.
+- **Arranque tranquilo.** El turno empieza a las 00:48 con la estación vacía, la lista de Sergio y el mate. El reloj avanza despacio y cada tarea suma unos minutos. Mariana llega cuando hiciste dos tareas, cuando pasaron cinco minutos después de la primera o, como máximo, a los nueve minutos.
+- **Lista del turno.** La lista está disponible desde el principio. Cuando se va Rubén, a las 01:52, Sergio deja una lista pegada en el mostrador, al lado de la caja. Se lee con **E** o con **Tab**, y cada tarea hecha se tacha en el papel. Las tres primeras son obligatorias para cerrar a las 02:05. Las otras tres son opcionales.
   - **Basura.** Sacá la bolsa de cada tacho (shop, baño y playón) y tirala en el contenedor verde que está atrás del depósito. Podés tirarla con **E** o revolearla arriba del contenedor. Después poné una bolsa nueva en cada tacho.
   - **Trapear.** Llevá el balde del depósito a la pileta de atrás del mostrador y llenalo. Mojá el trapeador en el balde y limpiá las manchas manteniendo apretado el clic. Cada mojada alcanza para dos manchas.
   - **Reponer.** Las cajas de alfajores, galletitas y gaseosas están en el depósito. Llevá cada una a su hueco, marcado con un cartel de FALTA, y apretá **E** tres veces.
   - **Playón.** Barré con la escoba los papeles que arrastra el viento y poné los rollos de toallas en los dos surtidores.
   - **Baño.** Poné el rollo en el portarrollos, cargá la jabonera con el jabón líquido del depósito y limpiá el espejo con la rejilla.
   - **Tanques.** La varilla está junto a las bocas del playón. Medí los dos tanques y anotá las medidas en la planilla del depósito, a la derecha al entrar desde el shop.
-- **Herramientas.** El trapeador, la escoba y la rejilla se usan con el clic sostenido y no se revolean. Se toman siempre de la misma forma y no chocan con nada mientras las tenés en la mano.
+- **Herramientas.** El trapeador, la escoba y la rejilla se usan con el clic sostenido y no se revolean. La ayuda de abajo indica si el trapeador está mojado o seco, y mientras se frota muestra una barra de avance. Se toman siempre de la misma forma y no chocan con nada mientras las tenés en la mano.
 - **Sobresaltos.** Cada tarea tiene un sobresalto chico, elegido al azar entre dos variantes en cada partida: un gato o la tapa en el contenedor, un tubo que parpadea, una bocina, una caja que se cae, una ráfaga, faros que se encienden. Ninguno es sobrenatural.
 - **Pistas.** Desde las 01:52 hay una camioneta estacionada con las luces apagadas en la banquina de la ruta. A las 03:12 hay huellas de barro que van del playón a la puerta del baño lateral, y el espejo que limpiaste está empañado otra vez. Nada se anuncia: está para quien lo mire.
 - **Menos avisos.** Los recordatorios del objetivo aparecen recién a los 40 segundos sin avanzar, y en el clímax (desde la llamada perdida hasta el final) ya no aparecen.
