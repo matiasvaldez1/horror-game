@@ -114,7 +114,8 @@ func montar(juego):
 	rotulo(menu,Copy.t("pausa.controles"),Vector2(0,448),Vector2(1152,112),13,true)
 
 func foco(a):
-	prompt.text = "[E]  " + str(a.get_meta("prompt")) if is_instance_valid(a) else ""
+	var r = a.get_meta("prompt") if is_instance_valid(a) and a.has_meta("prompt") else null
+	prompt.text = "[E]  " + str(r) if r != null and str(r) != "" else ""
 	cruz.color = naranja if prompt.text else crema
 
 func aviso(txt:String, segundos:float=3.0):

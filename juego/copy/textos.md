@@ -1056,6 +1056,36 @@ Le rasqué atrás de la oreja. Cerró los ojos.
 `perro.caricia.olor`
 Olía a perro mojado y a gasoil.
 
+`perro.caricia.lamio`
+Me lamió los dedos. Tenía la lengua tibia.
+
+`perro.prompt.cucha_perro`
+Cucha del perro
+
+`perro.prompt.cucha_chiquito`
+Cucha de Chiquito
+
+`perro.prompt.manta_perro`
+Manta del perro
+
+`perro.prompt.manta_chiquito`
+Manta de Chiquito
+
+`perro.prompt.plato_perro`
+Plato del perro
+
+`perro.prompt.plato_chiquito`
+Plato de Chiquito
+
+`perro.mirar.cucha`
+Un cartón con una manta encima, contra la pared seca. Alguien le armó un lugar.
+
+`perro.mirar.manta`
+Una manta de cuadros llena de pelos negros. Está tibia todavía.
+
+`perro.mirar.plato`
+Un plato abollado con agua de lluvia y dos o tres bolitas de alimento.
+
 `perro.prompt.darle_pelota`
 Darle la pelota
 

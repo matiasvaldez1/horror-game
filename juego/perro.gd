@@ -44,6 +44,32 @@ const RINCONES := [Vector3(-12.4,0,2.3),Vector3(-8.0,0,6.0),Vector3(-2.0,0,7.6),
 	Vector3(13.6,0,-2.5),Vector3(10.5,0,-8.5),Vector3(-12.5,0,-10.0),Vector3(-14.0,0,-3.0),Vector3(2.5,0,-15.3),
 	Vector3(-4.2,0,-5.6),Vector3(7.6,0,-4.8),Vector3(14.5,0,6.5),Vector3(-16.4,0,-14.0),Vector3(-9.5,0,-15.2)]
 const ESPERA_TIRO := 25.0
+## El plato abollado, al lado de la manta (la cucha está girada .35).
+const PLATO := CUCHA+Vector3(.472,0,-.513)
+## Voces de Chiquito: variantes, prioridad y espera mínima entre dos del mismo tipo.
+## Prioridad 2 (ladridos) suena siempre; 1 se calla lejos de Nico; 0 (lo chico) solo de cerca y si no hay mucho sonando.
+const VOCES := {
+	"alerta":[["perro_ladrido0","perro_ladrido1","perro_ladrido2","perro_ladrido3"],2,.3],
+	"amenaza":[["perro_ladrido_grave0","perro_ladrido_grave1"],2,.5],
+	"juego":[["perro_ladrido_corto","perro_ladrido_juego0","perro_ladrido_juego1","perro_ladrido_juego2"],2,.9],
+	"lejos":[["perro_lejos","perro_lejos1"],2,20.0],
+	"grunido":[["perro_grunido","perro_grunido1"],1,1.5],
+	"gemido":[["perro_gemido","perro_gemido1","perro_gemido2"],1,2.0],
+	"sacudida":[["perro_sacudida","perro_sacudida1"],1,3.0],
+	"contento":[["perro_contento0","perro_contento1"],1,2.5],
+	"olfateo":[["perro_olfateo0","perro_olfateo1"],0,1.6],
+	"lamida":[["perro_lamida0","perro_lamida1"],0,.8],
+	"cola":[["perro_cola0","perro_cola1"],0,2.0],
+	"agua":[["perro_agua"],0,3.0],
+	"suspiro":[["perro_suspiro"],0,15.0],
+	"ronquido":[["perro_ronquido"],0,3.0],
+	"collar":[["perro_collar"],0,.25],
+	"pata":[["perro_pata0","perro_pata1","perro_pata2","perro_pata3"],0,.045],
+}
+## Hasta dónde se oye cada prioridad (desde Nico) y cuántas voces (ladridos, gemidos) pueden sonar juntas.
+## Con dos voces sonando, los ruidos chicos se callan.
+const OIDO := [8.0,22.0,INF]
+const VOCES_JUNTAS := 3
 ## Medidas en metros. Cuerpo parado a medio metro, como un perro grande de campo.
 const ALTO := .5
 const BRAZO := Vector2(.25,.22)
@@ -110,6 +136,8 @@ var _mats := {}
 var _tubos := {}
 var _caja := BoxMesh.new()
 var azar := RandomNumberGenerator.new()
+## Aparte del de la conducta: variar las voces no cambia lo que hace el perro.
+var _azar_voz := RandomNumberGenerator.new()
 
 # Navegación.
 var _astar := AStarGrid2D.new()
@@ -185,6 +213,18 @@ var _lejano := 90.0
 var _caricias := 0
 var _sabe_nombre := false
 var _voces:Array[AudioStreamPlayer3D] = []
+var _ultima_voz := {}
+var _ultima_variante := {}
+## Los últimos tipos de voz que sonaron, para las pruebas.
+var oidas:Array[String] = []
+var _caricia := 0.0
+var _frase_t := -99.0
+var _ronca := 4.0
+var _sed := 30.0
+var _a_tomar := false
+var _techo_antes := true
+var _sacudir_pend := false
+var _cosas := {}
 var ciclos := 0
 var visible_en_historia := true:
 	set(valor):
@@ -195,6 +235,7 @@ func build(juego):
 	j = juego
 	g = j.g
 	azar.seed = 412
+	_azar_voz.seed = 1114
 	add_child(raiz)
 	raiz.name = "Chiquito"
 	_modelo()
@@ -400,10 +441,23 @@ func _cucha():
 		cama.collision_layer = j.objetos.CAPA
 		cama.collision_mask = 0
 		g.shape(cama,capa[1])
+		# El rayo de la vista también las toca: sin id ni prompt la ayuda decía «null».
+		var id:String = "cucha" if _camas.size()==1 else "manta"
+		cama.set_meta("id",id)
+		_cosas[id] = cama
 	g.box(n,Vector3(-.2,.03,.12),Vector3(.3,.02,.24),"#5b4652",false,0.0,.4)
 	var plato:MeshInstance3D = g.cyl(n,Vector3(.62,.025,-.32),.11,.05,"#8d9091",10)
 	plato.rotation.z = .06
 	g.cyl(n,Vector3(.62,.045,-.32),.085,.012,"#3b3a30",10)
+	_cosas["plato"] = g.action(n,Vector3(.62,.05,-.32),Vector3(.26,.12,.26),"plato","")
+	_nombrar()
+
+## Los prompts de la cucha y sus cosas: sin nombre hasta que Nico lee la chapita.
+func _nombrar():
+	var s := _sabe_nombre
+	_cosas.cucha.set_meta("prompt",Copy.t("perro.prompt.cucha_chiquito") if s else Copy.t("perro.prompt.cucha_perro"))
+	_cosas.manta.set_meta("prompt",Copy.t("perro.prompt.manta_chiquito") if s else Copy.t("perro.prompt.manta_perro"))
+	_cosas.plato.set_meta("prompt",Copy.t("perro.prompt.plato_chiquito") if s else Copy.t("perro.prompt.plato_perro"))
 
 # --- Grilla de navegación ---
 
@@ -547,7 +601,9 @@ func _andar(dt:float):
 		resto = hacia.length()
 		for k in range(1,_camino.size()): resto += _camino[k].distance_to(_camino[k-1])
 		if hacia.length()>.02: deseado = atan2(hacia.x,hacia.z)
-		if resto<.06 and _camino.size()==1:
+		# Ya encima del final pero de costado: no da vueltas alrededor del punto.
+		var de_lado := absf(wrapf(deseado-raiz.rotation.y,-PI,PI))>1.2
+		if (resto<.06 or resto<.3 and de_lado) and _camino.size()==1:
 			_camino.clear()
 	elif _mirar_rumbo()!=INF and _quieto_pose():
 		deseado = _mirar_rumbo()
@@ -620,6 +676,9 @@ func _punto(objetivo):
 
 func _poner(pose:String, dur:=.6):
 	if pose==_pose: return
+	# Se echa a dormir con un suspiro por la nariz.
+	if pose in ["echado","dormido"] and _pose in ["parado","sentado"] and _grilla:
+		_voz("suspiro",cabeza.global_position)
 	_pose = pose
 	_w = 0.0
 	_w_dur = dur
@@ -798,7 +857,7 @@ func _pisar(p:Pata):
 	aterrizajes += 1
 	if not visible_en_historia or _modo=="oculto" and estado=="oculto": return
 	if j.nico.global_position.distance_to(p.pie)<9.0 and azar.randf()<.8:
-		_sonar("perro_pata"+str(azar.randi_range(0,3)),p.pie)
+		_voz("pata",p.pie)
 
 func _cuerpo(dt:float):
 	_tiempo += dt
@@ -882,6 +941,13 @@ func _cabeza(dt:float):
 		var golpe := sin(clampf(1.0-_ladra/.32,0.0,1.0)*PI)
 		cuello_x -= golpe*.18
 		cabeza_total -= golpe*.22
+	# La caricia: levanta el hocico hacia la mano y entorna los ojos.
+	var mimo := 0.0
+	if _caricia>0.0:
+		_caricia = maxf(0.0,_caricia-dt)
+		mimo = sin(clampf(1.0-_caricia/1.4,0.0,1.0)*PI)
+		cabeza_total -= mimo*.3
+		cuello_x -= mimo*.12
 	if _pose=="rascar": cabeza_total += .1
 	var heredado := cuerpo.rotation.x+pecho.rotation.x
 	var suave := _resorte("cabeza",Vector3(cuello_x,yaw,cabeza_total),dt,2.4 if galope<.5 else 4.0,1.0)
@@ -889,6 +955,8 @@ func _cabeza(dt:float):
 	var torcer := 0.0
 	if _pose=="rascar": torcer = -.35
 	if _sacudir>0.0: torcer = -sin(_sacudir*44.0)*.5*smoothstep(0.0,.25,_sacudir)
+	# Se frota contra la mano: la cabeza se ladea de un lado al otro.
+	torcer += mimo*.28*sin(_tiempo*7.0)
 	cabeza.rotation = Vector3(suave.z-heredado-suave.x,suave.y*.55,torcer)
 	# Mandíbula: jadeo, ladrido, pelota en la boca o masticando.
 	var abre := 0.0
@@ -902,7 +970,7 @@ func _cabeza(dt:float):
 	chapita.rotation.x = -cuello.rotation.x-heredado+_resorte("chapa",Vector3(_vel_med*.15,0,0),dt,1.6,.25).x
 	# Parpadeo.
 	_parpadeo -= dt
-	var cerrado := _parpadeo<.12 or _pose=="dormido" or _rasca>0.0
+	var cerrado := _parpadeo<.12 or _pose=="dormido" or _rasca>0.0 or _caricia>.3
 	if _parpadeo<0.0: _parpadeo = azar.randf_range(2.5,6.5)
 	for ojo in ojos: ojo.scale.y = .004 if cerrado else .02
 
@@ -915,6 +983,7 @@ func _orejas(dt:float):
 		"miedo": meta = Vector3(-.75,2.35,.15)
 	if _vel_med>3.0: meta = Vector3(-.95,1.85,.2)
 	elif _vel_med>.5: meta.y -= .15
+	if _caricia>0.0: meta = meta.lerp(Vector3(-.6,2.2,.2),minf(1.0,_caricia*2.0))
 	# La cabeza que se mueve y el galope las sacuden.
 	var giro:Vector3 = _resortes.get("cabeza",[Vector3.ZERO,Vector3.ZERO])[1]
 	meta.y += giro.z*.3
@@ -1001,7 +1070,16 @@ func _pensar(dt:float):
 	_t += dt
 	_ganas -= dt
 	_afuera_t = _afuera_t+dt if _nico_afuera() else 0.0
-	if not _bajo_techo(raiz.position) and _pose=="parado": _mojado = minf(_mojado+dt,60.0)
+	var techo := _bajo_techo(raiz.position)
+	if not techo and _pose=="parado": _mojado = minf(_mojado+dt,60.0)
+	# Entra bajo la marquesina empapado: en cuanto frena, se sacude ahí mismo.
+	if techo and not _techo_antes and _mojado>20.0: _sacudir_pend = true
+	if not techo or estado not in ["pasear","seguir"]: _sacudir_pend = false
+	_techo_antes = techo
+	if _sacudir_pend and _llego() and _v<.05 and _quieto_pose() and _sacudir<=0.0:
+		_sacudir_pend = false
+		_sacudirse()
+	_sed -= dt
 	if _alerta>0.0: _alerta -= dt
 	_vigilar_pelota(dt)
 	if _reponer>=0.0: _reponer_pelota(dt)
@@ -1068,7 +1146,9 @@ func _pasear(dt:float):
 				return
 			_hocico = 0.0
 			var r := azar.randf()
-			if r<.3: _meta = BAJO_TECHO[azar.randi_range(0,BAJO_TECHO.size()-1)]
+			_a_tomar = _sed<=0.0 and r<.4 and _alcanzable_punto(PLATO)
+			if _a_tomar: _meta = PLATO+(PLATO-CUCHA).normalized()*.55
+			elif r<.3: _meta = BAJO_TECHO[azar.randi_range(0,BAJO_TECHO.size()-1)]
 			elif r<.75: _meta = RINCONES[azar.randi_range(0,RINCONES.size()-1)]
 			else: _meta = _al_azar(6.0)
 			_meta = _cerca_destino(_meta+Vector3(azar.randf_range(-.6,.6),0,azar.randf_range(-.6,.6)))
@@ -1079,7 +1159,10 @@ func _pasear(dt:float):
 				_hocico = 1.0 if azar.randf()<.25 else 0.0
 			else: _espera = 1.0
 		1:
-			if _hocico>0.0 and _v>.1: _rapidez = .75
+			if _sacudir>0.0 or _sacudir_pend and _llego(): return
+			if _hocico>0.0 and _v>.1:
+				_rapidez = .75
+				if _azar_voz.randf()<dt*.6: _voz("olfateo",cabeza.global_position)
 			if _llego():
 				_hocico = 0.0
 				_sub = 2
@@ -1089,7 +1172,7 @@ func _pasear(dt:float):
 			_espera -= dt
 			if _rasca>0.0:
 				_rasca -= dt
-				if int(_rasca*4.0)!=int((_rasca+dt)*4.0): _sonar("perro_collar",cabeza.global_position)
+				if int(_rasca*4.0)!=int((_rasca+dt)*4.0): _voz("collar",cabeza.global_position)
 				if _rasca<=0.0: _poner("sentado",.5)
 			if _espera<=0.0:
 				_hocico = 0.0
@@ -1101,6 +1184,10 @@ func _pasear(dt:float):
 func _actividad():
 	var techo := _bajo_techo(raiz.position)
 	var r := azar.randf()
+	if _a_tomar and _plano(raiz.position).distance_to(PLATO)<1.2:
+		_a_tomar = false
+		_tomar_agua()
+		return
 	if techo and _mojado>20.0 and r<.75:
 		_sacudirse()
 		_espera = 1.6
@@ -1113,6 +1200,7 @@ func _actividad():
 	if r<.4:
 		_hocico = 1.0
 		_espera = azar.randf_range(2.5,5.5)
+		_voz("olfateo",cabeza.global_position)
 	elif r<.72:
 		_poner("sentado",.6)
 		_espera = azar.randf_range(4.0,10.0)
@@ -1136,10 +1224,20 @@ func _sacudirse():
 	_mojado = 0.0
 	_gotas.restart()
 	_gotas.emitting = true
-	_sonar("perro_sacudida",raiz.position+Vector3.UP*.5)
+	_voz("sacudida",raiz.position+Vector3.UP*.5)
+
+## Lengüetazos en el plato: la nariz abajo y el agua que suena.
+func _tomar_agua():
+	_mirar = PLATO
+	_hocico = 1.0
+	_agacha = 1.0
+	_espera = 2.8
+	_sed = azar.randf_range(120.0,240.0)
+	_voz("agua",PLATO+Vector3.UP*.05)
 
 func _seguir(dt:float):
 	_espera -= dt
+	if _sacudir>0.0: return
 	if _quiere_jugar():
 		_cambiar("a_pelota")
 		return
@@ -1206,6 +1304,7 @@ func _al_tirar():
 	if _modo!="libre" or estado in ["ladrar","huir"]: return
 	if _jugando() or _dist_nico()<20.0:
 		_cambiar("perseguir")
+		if _azar_voz.randf()<.6: _voz("juego",cabeza.global_position)
 
 func _al_dejar():
 	if _modo!="libre" or estado in ["ladrar","huir"]: return
@@ -1289,7 +1388,7 @@ func _levantar_pelota(dt:float):
 	_agacha = _hocico
 	if _t>.42 and not _en_boca:
 		_tomar()
-		_sonar("perro_collar",cabeza.global_position)
+		_voz("collar",cabeza.global_position)
 	if _t>.8:
 		_hocico = 0.0
 		_agacha = 0.0
@@ -1330,7 +1429,7 @@ func _ofrecer(dt:float):
 	elif _sub==1:
 		if _t>.9:
 			_poner("reverencia",.35)
-			if j.ui.modo=="": _sonar("perro_ladrido_corto",cabeza.global_position)
+			if j.ui.modo=="": _voz("juego",cabeza.global_position)
 			_feliz = 2.0
 			_sub = 2
 	elif _sub==2:
@@ -1338,7 +1437,7 @@ func _ofrecer(dt:float):
 			_poner("sentado",.5)
 			_sub = 3
 	else:
-		if azar.randf()<dt*.12 and j.ui.modo=="": _sonar("perro_ladrido_corto",cabeza.global_position)
+		if azar.randf()<dt*.12 and j.ui.modo=="": _voz("juego",cabeza.global_position)
 	if _sub>=1:
 		if _dist_a_pelota()>2.5 and _quieta>.5: _cambiar("a_pelota")
 		elif _t>ESPERA_TIRO or (not _nico_afuera() and _t>6.0): _cambiar("echado_pelota")
@@ -1368,7 +1467,7 @@ func _espera_tiro(dt:float):
 			if _espera<=0.0:
 				_espera = azar.randf_range(5.0,9.0)
 				if _t>2.0 and j.ui.modo=="":
-					_sonar("perro_ladrido_corto",cabeza.global_position)
+					_voz("juego",cabeza.global_position)
 					_ladra = .26
 		else:
 			_poner("echado",.9)
@@ -1471,7 +1570,7 @@ func _puerta(dt:float):
 		_espera -= dt
 		if _espera<=0.0:
 			_espera = azar.randf_range(8.0,14.0)
-			_sonar("perro_gemido",cabeza.global_position)
+			_voz("gemido",cabeza.global_position)
 	if _t>90.0:
 		_soltar_boca(false)
 		if j.objetos.mano!=pelota: _reponer = 30.0
@@ -1495,13 +1594,13 @@ func _rendido(dt:float):
 		animo = "miedo"
 		if _t>.6 and _espera==0.0:
 			_espera = 1.0
-			_sonar("perro_gemido",cabeza.global_position)
+			_voz("gemido",cabeza.global_position)
 		if _t>2.8 and _espera==1.0:
 			_espera = 2.0
 			_poner("sentado",.6)
 		if _t>3.4 and _espera==2.0:
 			_espera = 3.0
-			_sonar("perro_gemido",cabeza.global_position)
+			_voz("gemido",cabeza.global_position)
 		if _t>6.5:
 			_reponer = azar.randf_range(35.0,50.0)
 			_ganas = _reponer+azar.randf_range(10.0,30.0)
@@ -1534,8 +1633,11 @@ func modo(nombre:String):
 	if nombre not in ["libre","quieto","inquieto","oculto"]:
 		push_warning("Modo de perro desconocido: "+nombre)
 		return
+	var estaba := _modo
 	_modo = nombre
 	if nombre!="libre": _soltar_boca(false)
+	if estaba=="oculto" and nombre=="libre": _voz("gemido",cabeza.global_position)
+	if estaba=="libre" and nombre=="inquieto": _voz("grunido",cabeza.global_position)
 	match nombre:
 		"libre": _cambiar("pasear")
 		"quieto":
@@ -1602,12 +1704,13 @@ func _ladrar(dt:float):
 		if _ladridos>0:
 			_ladridos -= 1
 			_ladra = .32
-			_sonar("perro_ladrido"+str(azar.randi_range(0,1)),cabeza.global_position)
+			# Al hombre, y desde las 03:12, ladra grave y mostrando los dientes.
+			_voz("amenaza" if _modo=="inquieto" else "alerta",cabeza.global_position)
 			_espera = azar.randf_range(.5,.85)
 		else:
 			_sub = 2
 			_t = 0.0
-			_sonar("perro_grunido",cabeza.global_position)
+			_voz("grunido",cabeza.global_position)
 	elif _sub==2:
 		_agacha = .4
 		if _t>2.0:
@@ -1631,7 +1734,7 @@ func _inquieto(dt:float):
 		_espera = azar.randf_range(3.0,7.0)
 		_mirar = null
 		if azar.randf()<.5:
-			_sonar("perro_gemido" if azar.randf()<.6 else "perro_grunido",cabeza.global_position)
+			_voz("gemido" if azar.randf()<.6 else "grunido",cabeza.global_position)
 
 func _oculto(dt:float):
 	if _llego() and _quieto_pose() and _t>.5:
@@ -1656,12 +1759,39 @@ func _mostrar(valor:bool):
 
 # --- Sonido y ambiente ---
 
-func _sonar(id:String, pos:Vector3):
-	if not visible_en_historia or _modo=="oculto": return
+func _sonar(id:String, pos:Vector3) -> AudioStreamPlayer3D:
+	if not visible_en_historia or _modo=="oculto": return null
 	var voz:AudioStreamPlayer3D = j.sonido.play_fx(id,pos)
 	if voz:
 		_voces.append(voz)
 		if _voces.size()>8: _voces.pop_front()
+	return voz
+
+## Una voz del perro: elige variante sin repetir, varía tono y volumen, respeta la espera del tipo
+## y deja afuera lo chico si Nico está lejos o ya suenan muchas.
+func _voz(tipo:String, pos:Vector3) -> AudioStreamPlayer3D:
+	var v:Array = VOCES[tipo]
+	var prioridad:int = v[1]
+	if _tiempo-float(_ultima_voz.get(tipo,-99.0))<float(v[2]): return null
+	if j.nico.global_position.distance_to(pos)>OIDO[prioridad]: return null
+	if prioridad<2:
+		var sonando := 0
+		for x in _voces: if is_instance_valid(x) and x.playing and int(x.get_meta("prioridad",0))>0: sonando += 1
+		if sonando>=VOCES_JUNTAS-(1 if prioridad==0 else 0): return null
+	var ids:Array = v[0]
+	var k := _azar_voz.randi_range(0,ids.size()-1)
+	if ids.size()>1 and k==_ultima_variante.get(tipo,-1): k = (k+1)%ids.size()
+	var voz := _sonar(ids[k],pos)
+	if voz==null: return null
+	_ultima_voz[tipo] = _tiempo
+	_ultima_variante[tipo] = k
+	voz.set_meta("prioridad",prioridad)
+	voz.pitch_scale = _azar_voz.randf_range(.93,1.07)
+	voz.volume_db -= _azar_voz.randf_range(0.0,2.5)
+	voz.max_db = voz.volume_db
+	oidas.append(tipo)
+	if oidas.size()>64: oidas.pop_front()
+	return voz
 
 func _ambiente(dt:float):
 	_cansancio = maxf(0.0,_cansancio-dt*(.03 if _vel_med>2.0 else .06))
@@ -1678,15 +1808,22 @@ func _ambiente(dt:float):
 		_lejano = azar.randf_range(80.0,170.0)
 		if _modo=="libre" and estado in ["pasear","seguir","quieto"]:
 			var campo := Vector3(azar.randf_range(-40,40),1,azar.randf_range(-60,-35))
-			j.sonido.play_fx("perro_lejos",campo)
+			_voz("lejos",campo)
 			if azar.randf()<.55:
 				get_tree().create_timer(1.6).timeout.connect(func():
 					if _modo=="libre" and estado in ["pasear","seguir","quieto"]: ladrar_hacia(Vector3(raiz.position.x,.5,-24),azar.randi_range(1,3)))
-	if _vel_med>1.5 and azar.randf()<dt*.35: _sonar("perro_collar",cabeza.global_position)
+	if _vel_med>1.5 and azar.randf()<dt*.35: _voz("collar",cabeza.global_position)
+	if _pose=="dormido" and _w>=1.0:
+		_ronca -= dt
+		if _ronca<=0.0:
+			_ronca = _azar_voz.randf_range(3.2,4.6)
+			_voz("ronquido",cabeza.global_position)
+	else: _ronca = 2.0
 
 # --- Interacción ---
 
 func accion(id:String) -> bool:
+	if id in ["cucha","manta","plato"]: return _mirar_cosa(id)
 	if id!="perro": return false
 	if not visible_en_historia: return true
 	_mirar = j.nico
@@ -1705,15 +1842,35 @@ func accion(id:String) -> bool:
 		j.hud.aviso(Copy.t("perro.ni_miro_tenia"),3.0)
 		return true
 	_feliz = 3.0
-	_sonar("perro_collar",cabeza.global_position)
+	_caricia = 1.4
+	if _pose=="dormido": _poner("echado",.6)
+	var boca_pos := cabeza.global_position
+	_voz("contento",boca_pos)
+	_voz("collar",boca_pos)
+	# Echado o sentado, la cola golpea el piso; parado, la lengua le alcanza la mano.
+	if _pose!="parado": _voz("cola",grupa.global_position+Vector3.DOWN*.3)
+	if _pose=="parado" or _azar_voz.randf()<.4:
+		get_tree().create_timer(.45).timeout.connect(func(): if _caricia>0.0: _voz("lamida",cabeza.global_position))
 	if not _sabe_nombre:
 		_sabe_nombre = true
 		area.set_meta("prompt",Copy.t("perro.prompt.acariciar_chiquito"))
+		_nombrar()
 		j.hud.aviso(Copy.t("perro.collar"),4.4)
+		_frase_t = _tiempo
 		return true
+	# Una frase cada tanto: acariciarlo seguido no llena la pantalla de texto.
+	if _tiempo-_frase_t<7.0: return true
+	_frase_t = _tiempo
 	var frases := [Copy.t("perro.caricia.olio_mano_movio"),Copy.t("perro.caricia.apoyo_contra_pierna"),
-		Copy.t("perro.caricia.oreja"),Copy.t("perro.caricia.olor")]
+		Copy.t("perro.caricia.oreja"),Copy.t("perro.caricia.olor"),Copy.t("perro.caricia.lamio")]
 	j.hud.aviso(frases[_caricias%frases.size()],3.0)
+	return true
+
+func _mirar_cosa(id:String) -> bool:
+	match id:
+		"cucha": j.hud.aviso(Copy.t("perro.mirar.cucha"),3.4)
+		"manta": j.hud.aviso(Copy.t("perro.mirar.manta"),3.0)
+		"plato": j.hud.aviso(Copy.t("perro.mirar.plato"),3.2)
 	return true
 
 # --- Cuadro a cuadro ---

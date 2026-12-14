@@ -151,12 +151,18 @@ func _physics_process(dt):
 		hud.aviso(Copy.t("exploracion.suena_fijo"),2.8)
 		espera = 7
 
+## El prompt de lo que se mira. Un cuerpo sin meta (o con null) no ofrece nada: nunca «null» en pantalla.
+func rotulo(b) -> String:
+	if not is_instance_valid(b) or not b.has_meta("prompt"): return ""
+	var r = b.get_meta("prompt")
+	return "" if r==null else str(r).strip_edges()
+
 # Arma la línea de ayuda con lo que se mira y lo que hay en la mano.
 func pista():
 	var mano = objetos.mano
 	var texto := ""
 	if historia.activo and blanco and not mano:
-		var guion:String = historia.texto_accion(blanco.get_meta("id"))
+		var guion:String = historia.texto_accion(str(blanco.get_meta("id","")))
 		if guion!="": texto = "[E]  "+guion
 	var junto:String = tareas.accion(mano,blanco)
 	if junto=="": junto = mate.accion(mano,blanco)
@@ -173,7 +179,7 @@ func pista():
 		var muda:bool = tareas.bloquea(mano,blanco) or mostrador.bloquea(mano,blanco)
 		if texto!="": partes.append(texto)
 		elif indicio!="": partes.append(indicio)
-		elif blanco is Area3D and not muda: partes.append("[E]  "+str(blanco.get_meta("prompt")))
+		elif blanco is Area3D and not muda and rotulo(blanco)!="": partes.append("[E]  "+rotulo(blanco))
 		var r:String = mate.uso(mano)
 		if r!="": partes.append("[R]  "+r)
 		elif texto=="" and mate.indicio(mano)!="": partes.append(mate.indicio(mano))
@@ -189,7 +195,8 @@ func pista():
 		else: partes.append(Copy.t("ayuda.clic_tirar_clic"))
 		texto = "    ".join(partes)
 	elif texto=="" and blanco:
-		texto = indicio if indicio!="" else "[E]  "+str(blanco.get_meta("prompt"))
+		if indicio!="": texto = indicio
+		elif rotulo(blanco)!="": texto = "[E]  "+rotulo(blanco)
 	hud.prompt.text = texto
 	# Con algo en la mano la ayuda baja para no tapar el objeto.
 	hud.prompt.position.y = 476 if mano else 369
@@ -257,7 +264,7 @@ func _input(event):
 		if mano: objetos.inspeccionar(event.pressed)
 		else: nico.enfocar = event.pressed
 	# Con las manos libres, la rueda y Z X sobre la radio giran sus perillas.
-	if not mano and is_instance_valid(blanco) and str(blanco.get_meta("id")).begins_with("radio"):
+	if not mano and is_instance_valid(blanco) and str(blanco.get_meta("id","")).begins_with("radio"):
 		var giro := 0
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			giro = 1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1
@@ -335,6 +342,7 @@ func accion_puerta(id:String):
 	elif fx!="": sonido.play_fx(fx,pos)
 
 func usar(a:CollisionObject3D):
+	if not a.has_meta("id"): return
 	var id:String = a.get_meta("id")
 	if dev: dev.anotar("Usar  /  "+id)
 	if perro.accion(id): return
