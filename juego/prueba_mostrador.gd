@@ -102,7 +102,7 @@ func correr(segundos:float):
 func con_camionero():
 	Escenas.iniciar(j,escena("tareas"),true,false)
 	await cuadros(2)
-	for t in ["basura","trapear","reponer"]: j.tareas.resolver(t)
+	for t in ["basura","trapear","reponer","tanques"]: j.tareas.resolver(t)
 	h.calma = 0.0
 	h.reloj = h.CLIENTE_DESDE+1.0
 	h.avanzar(.1)

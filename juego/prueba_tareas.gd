@@ -1,5 +1,6 @@
 extends SceneTree
-## Lista del turno completa con la escena real: basura, piso, reposición, playón, baño y tanques.
+## Lista del turno completa con la escena real: basura, piso, reposición y tanques.
+## El playón y el baño son decorado: sin prompts de tarea ni cuenta.
 ## Con ventana guarda /tmp/tn04_<nombre>.png.
 var fallos := 0
 var j
@@ -123,6 +124,11 @@ func ejecutar():
 	verificar(j.lectura=="lista","leer la lista")
 	await foto("lista")
 	verificar("atrás del depósito" in j.hud.parrafo.text and "atrás del mostrador" in j.hud.parrafo.text,"la lista dice dónde están el contenedor y la pileta")
+	verificar("Antes de que venga gente: basura y trapear. Después: reponer y tanques." in j.hud.parrafo.text,"la lista dice el orden: "+j.hud.parrafo.text)
+	verificar(j.hud.parrafo.text.count("[    ]")==4 and not "Playón" in j.hud.parrafo.text and not "Baño:" in j.hud.parrafo.text,"cuatro renglones, sin playón ni baño")
+	verificar(t.TAREAS.map(func(x): return x[0])==["basura","trapear","reponer","tanques"] and t.MANCHAS.size()==3,"lista de cuatro y tres manchas")
+	for m in t.MANCHAS: verificar(m.z<-1.5 and absf(m.x)<1.0,"mancha en el frente, no en las góndolas: "+str(m))
+	verificar("después:" in t._papel_lista.text,"el papel separa lo de después")
 	tecla(KEY_E)
 	verificar(j.lectura=="","cerrar la lista")
 
@@ -223,6 +229,7 @@ func ejecutar():
 				if x.get_meta("id")=="tacho": a = x
 		t.ejecutar(null,a)
 	verificar(t.hecho.basura,"basura completa: "+t.avance("basura"))
+	verificar(not t.obligatorias("turno") and not t.obligatorias() and t.faltan("turno")==["trapear"],"sin trapear falta lo de antes de que venga gente")
 
 	# Piso: con el trapeador seco y el balde vacío, la ayuda dice el próximo paso y no ofrece [E].
 	var trapo := objeto("trapeador")
@@ -264,7 +271,7 @@ func ejecutar():
 	verificar(t.humedo==3,"trapeador mojado")
 	await mirar(mancha.global_position+Vector3(0,0,1.3),mancha.global_position)
 	verificar(j.blanco==mancha,"mirar la mancha, vi "+id_blanco())
-	verificar(ayuda()=="Mantené clic para trapear  ·  quedan 6 manchas","una sola instrucción: "+ayuda())
+	verificar(ayuda()=="Mantené clic para trapear  ·  quedan 3 manchas","una sola instrucción: "+ayuda())
 	await foto("herramienta")
 	boton(MOUSE_BUTTON_LEFT,true)
 	verificar(t.frotando,"clic sostenido")
@@ -297,6 +304,7 @@ func ejecutar():
 			if t.humedo<=0: t.ejecutar(trapeador,balde)
 			frotar_hasta(m,1.7)
 	verificar(t.hecho.trapear,"piso completo: "+t.avance("trapear"))
+	verificar(t.obligatorias("turno") and not t.obligatorias() and t.faltan()==["reponer","tanques"],"basura y piso: Mariana puede llegar, el cierre no")
 	o.soltar()
 
 	# Reposición: tres lugares por hueco con la caja que corresponde.
@@ -366,35 +374,24 @@ func ejecutar():
 	verificar(t.accion(t.cajas["caja_alfajores"],area("hueco_galletitas"))=="","no se repone con la caja equivocada")
 	verificar(t.hecho.reponer,"reposición completa")
 
-	# Playón: barrer los papeles que vuela el viento y poner toallas.
+	# Playón y baño: decorado. Ni papeles, ni toalleros, ni portarrollo, ni jabonera ofrecen nada.
+	for id in ["papel_suelo","toallero1","toallero2","portarrollo","jabonera"]: verificar(area(id)==null,"sin área de tarea: "+id)
+	verificar(t.papeles.size()==6 and t.papeles.all(func(p): return not p is CollisionObject3D),"los papeles del playón son decorado")
 	var escoba := objeto("escoba")
 	o.agarrar(escoba)
-	var papel:Area3D = t.papeles[0]
-	await mirar(papel.global_position+Vector3(0,0,1.4),papel.global_position)
-	verificar(id_blanco()=="papel_suelo","mirar un papel, vi "+id_blanco())
-	for vuelta in 4:
-		for p in t.papeles:
-			if p.visible: frotar_hasta(p,1.0)
-	verificar(t.papeles.all(func(p): return not p.visible),"papeles barridos")
+	await cuadros(3)
+	verificar(t.clic(escoba)=="" and escoba.has_meta("pose"),"la escoba se lleva como herramienta pero no barre nada")
 	o.soltar()
-	for n in [0,1]:
-		o.agarrar(objeto("toallas"+str(n)))
-		t.ejecutar(o.mano,area("toallero"+str(n+1)))
-	verificar(t.hecho.playon,"playón completo: "+t.avance("playon"))
-
-	# Baño: rollo, jabón y espejo con la rejilla.
-	o.agarrar(objeto("rollo_bano"))
-	verificar(t.accion(o.mano,area("portarrollo"))=="Poner el rollo","ofrecer el rollo")
-	t.ejecutar(o.mano,area("portarrollo"))
-	o.agarrar(objeto("jabon_liquido"))
-	t.ejecutar(o.mano,area("jabonera"))
+	await cuadros(3)
 	o.agarrar(objeto("rejilla"))
 	await mirar(Vector3(9.55,.02,-2.35),Vector3(9.55,1.55,-1.2))
 	verificar(id_blanco()=="espejo","mirar el espejo, vi "+id_blanco())
+	verificar(t.clic(o.mano)=="" and not "[E]" in ayuda() and t.bloquea(o.mano,j.blanco),"el espejo no se limpia: "+ayuda())
+	verificar(not t._espejo.visible,"antes de las 03:12 el espejo está limpio")
 	await foto("espejo")
-	frotar_hasta(t._espejo_area,3.1)
-	verificar(t.hecho.bano,"baño completo: "+t.avance("bano"))
 	o.soltar()
+	await mirar(Vector3(9.55,.02,-2.35),Vector3(9.55,1.55,-1.2))
+	verificar(ayuda()=="Espejo","sin nada en la mano el espejo solo se nombra: "+ayuda())
 
 	# Tanques: medir con la varilla y anotarlo en la planilla del depósito.
 	var varilla := objeto("varilla")
@@ -430,7 +427,7 @@ func ejecutar():
 	j.ui.aceptada.emit(2)
 	await segundos(.5)
 	verificar(t.hecho.tanques,"tanques completos: "+t.avance("tanques"))
-	verificar(t.obligatorias(),"obligatorias hechas")
+	verificar(t.obligatorias() and t.cuantas()==4,"obligatorias hechas")
 	verificar("x  Tanques" in t._papel_lista.text,"la lista se tacha")
 
 	# Guardar y retomar: avance parcial, sin sustos, avisos, tildes nuevos ni reloj.
@@ -447,9 +444,6 @@ func ejecutar():
 	t.humedo = 2
 	t.manchas[1].set_meta("p",.4)
 	t._limpiar(t.manchas[2])
-	t._barrer(t.papeles[3])
-	t._toallas("toallero1")
-	t._gastar(objeto("toallas0"))
 	t.medidas["boca_super"] = true
 	t._reponer("hueco_alfajores") # ya lleno: no hace nada
 	var guardado:Dictionary = t.estado()
@@ -478,12 +472,26 @@ func ejecutar():
 	verificar(t.hecho.reponer and not t.hecho.basura and t.huecos.hueco_gaseosas.filas==3 and t.cajas.caja_gaseosas.get_meta("nombre")=="caja vacía","góndolas y caja vacía restauradas")
 	verificar(not t.tachos.tacho_bano.bolsa.visible and t.tachos.tacho_playon.bolsa.visible and t.tachos.tacho.estado=="lleno" and t.en_contenedor==1,"bolsas restauradas")
 	verificar(not t.manchas[2].visible and absf(t.manchas[1].get_meta("vis").fuerza-t._resto_barro(.4))<.01 and t.humedo==1 and t._agua_balde.visible,"piso y balde restaurados")
-	verificar(not t.papeles[3].visible and t.toalleros.toallero1.puesto and not objeto("toallas0").visible and t.medidas.has("boca_super"),"playón, toallas y varilla restaurados")
+	verificar(t.medidas.has("boca_super"),"varilla restaurada")
 	await cuadros(30)
 	verificar(t._asustado.is_empty() and t.en_contenedor==1,"después de restaurar no pasa nada solo")
 	# Un guardado viejo, sin tareas, deja la lista como al empezar.
 	t.restaurar({})
 	verificar(t.cuantas()==0 and t.huecos.hueco_gaseosas.filas==0 and objeto("toallas0").visible,"guardado viejo")
+	# Un guardado de la 0.8.1: playón, baño, toallas gastadas y seis manchas. No rompe y lo que ya no está se ignora.
+	var viejo := {"hecho":{"basura":true,"trapear":false,"reponer":false,"playon":true,"bano":true,"tanques":false},
+		"sustos":{"basura":1,"trapear":0,"reponer":1,"playon":0,"bano":1,"tanques":1},"asustado":["playon","bano","basura"],
+		"tachos":{"tacho":"nuevo","tacho_bano":"nuevo","tacho_playon":"nuevo"},"tiradas":{"tacho":true,"tacho_bano":true,"tacho_playon":true},
+		"en_contenedor":3,"tapa":false,"manchas":[1.0,.5,0.0,1.0,1.0,0.0],"balde_agua":true,"humedo":1,
+		"huecos":{"hueco_alfajores":15,"hueco_galletitas":0,"hueco_gaseosas":0},"papeles":[1.0,1.0,1.0,1.0,1.0,1.0],
+		"toalleros":{"toallero1":true,"toallero2":true},"bano":{"rollo":true,"jabon":true,"espejo":1.0},
+		"medidas":["boca_super"],"anotadas":[],"gastados":["toallas0","toallas1","rollo_bano"],"camioneta":true,"madrugada":false}
+	t.restaurar(viejo)
+	verificar(t.hecho.size()==4 and t.sustos.size()==4 and not t._asustado.has("playon") and t._asustado.has("basura"),"guardado viejo: la lista queda de cuatro")
+	verificar(t.hecho.basura and not t.hecho.trapear and not t.manchas[0].visible and t.manchas[1].visible and t.manchas[2].visible,"guardado viejo: las primeras tres manchas")
+	verificar(objeto("toallas0").visible and objeto("rollo_bano").visible and not t._espejo.visible,"guardado viejo: toallas, rollo y espejo como decorado")
+	verificar(not t.estado().has("papeles") and not t.estado().has("bano") and not t.estado().has("gastados"),"el estado nuevo no guarda playón ni baño")
+	t.reiniciar()
 	# Todo hecho y ya de madrugada: se restaura igual y las huellas no se duplican.
 	for id in t.hecho: t.resolver(id)
 	t.de_madrugada()
@@ -492,11 +500,12 @@ func ejecutar():
 	t.reiniciar()
 	t.restaurar(completo)
 	t.de_madrugada()
-	verificar(t.cuantas()==6 and igual(completo,t.estado()) and t._rastro.size()==huellas and t._espejo.visible,"restaurar todo hecho y de madrugada\n"+str(completo)+"\n"+str(t.estado()))
+	verificar(t.cuantas()==4 and igual(completo,t.estado()) and t._rastro.size()==huellas and t._espejo.visible,"restaurar todo hecho y de madrugada\n"+str(completo)+"\n"+str(t.estado()))
 
 	# A las 03:12 aparecen las pistas. Reiniciar vuelve todo atrás.
 	t.de_madrugada()
-	verificar(t.camioneta.visible and t._rastro.size()>20 and t._espejo.visible,"pistas de madrugada")
+	verificar(t.camioneta.visible and t._rastro.size()>20 and t._espejo.visible and t._espejo.material_override.albedo_texture==t._vaho,"pistas de madrugada")
+	verificar(t._espejo_area.get_meta("prompt")=="Espejo empañado" and t.indicio(null,t._espejo_area)=="Espejo empañado","el espejo empañado se mira a las 03:12")
 	verificar(t._rastro.all(func(m): return m.piso!=null and m.nodo==null),"las pisadas de las 03:12 quedan pintadas en el piso")
 	verificar(suciedad(t._rastro[t._rastro.size()-1])>.2,"se ven las pisadas en el piso del playón")
 	await mirar(Vector3(7.6,.02,-5.2),Vector3(9.4,0,-.8))
@@ -505,6 +514,7 @@ func ejecutar():
 	await cuadros(2)
 	verificar(not t.hecho.basura and t.manchas[0].visible and t.en_contenedor==0 and not t.camioneta.visible or t.camioneta.visible,"reiniciar tareas")
 	verificar(t.huecos.hueco_gaseosas.filas==0 and t._huellas==null and t._rastro.is_empty(),"reiniciar huecos y huellas")
+	verificar(not t._espejo.visible and t._espejo_area.get_meta("prompt")=="Espejo","reiniciar limpia el espejo")
 
 	print("TAREAS | fallos ",fallos)
 	j.sonido.apagar()

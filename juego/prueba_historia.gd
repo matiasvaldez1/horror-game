@@ -133,11 +133,28 @@ func ejecutar(juego) -> bool:
 	await reloj(30.0)
 	revisar(h.etapa=="turno" and not j.playa.moviendo,"tiempo libre antes de Mariana")
 	revisar(j.hud.reloj.text>=antes and j.hud.reloj.text<"01:00","la hora avanza despacio")
-	for t in ["trapear","reponer"]: j.tareas.resolver(t)
-	await reloj(41.0)
-	revisar(h.etapa=="turno","mínimo de juego antes de Mariana")
+	# Sin basura y piso Mariana no llega, por más que pase la noche: la hora se arrastra hasta las 01:12.
+	j.tareas.resolver("trapear")
+	for k in 40:
+		if h.llama!="": break
+		await reloj(10.0)
+	# Sergio llama si la lista no avanza y recuerda lo que falta para que venga gente.
+	revisar(h.llama=="sergio","Sergio llama en el turno si la lista no avanza")
+	usar("fijo",1.11,3.7)
+	revisar(h.pendiente=="ser_hola","atender a Sergio en el turno")
+	tecla(KEY_2)
+	revisar("contenedor" in j.ui.texto.text and "Que no caiga nadie" in j.ui.texto.text,"Sergio recuerda la basura antes de que venga gente: "+j.ui.texto.text)
+	tecla(KEY_E)
+	tecla(KEY_E)
+	revisar(h.llama=="" and j.ui.modo=="","colgar con Sergio")
+	for k in 30: await reloj(30.0)
+	revisar(h.etapa=="turno" and not j.playa.moviendo,"sin la basura Mariana no llega (%.0f s de turno)" % h.reloj)
+	revisar(j.hud.reloj.text=="01:12","la hora espera en las 01:12: "+j.hud.reloj.text)
 	j.objetos.mano = j.objetos.lista[0]
-	await reloj(90.0)
+	j.tareas.resolver("basura")
+	await reloj(41.0)
+	revisar(h.etapa=="turno","la calma después de la última tarea")
+	await reloj(89.0)
 	revisar(h.etapa=="turno","Mariana espera a que Nico tenga las manos libres")
 	j.objetos.mano = null
 	revisar(j.hud.reloj.text=="01:16","la hora llega a las 01:16 antes de Mariana")
@@ -196,9 +213,10 @@ func ejecutar(juego) -> bool:
 	paso("tareas")
 	tecla(KEY_TAB)
 	revisar(j.lectura=="lista","Tab abre la lista de Sergio")
+	revisar("Antes de que venga gente" in j.hud.parrafo.text,"la lista dice el orden")
 	tecla(KEY_E)
-	# La intermedia deja la basura sin hacer: la lista se traba y llama Sergio.
-	for t in (["trapear","reponer","bano"] if intermedia else ["basura","trapear","reponer","bano"]): j.tareas.resolver(t)
+	# La intermedia deja los tanques sin medir: la lista se traba y llama Sergio.
+	for t in (["reponer"] if intermedia else ["reponer","tanques"]): j.tareas.resolver(t)
 	await reloj(21.0)
 	await reloj(21.0)
 	revisar(h.etapa=="tareas","mínimo de juego antes del cierre")
@@ -252,10 +270,13 @@ func ejecutar(juego) -> bool:
 	if intermedia:
 		revisar(h.pendiente=="ser_hola","llama Sergio")
 		tecla(KEY_2)
-		revisar("contenedor" in j.ui.texto.text,"Sergio recuerda lo que falta de la lista")
+		revisar("varilla" in j.ui.texto.text and "No me cerrés" in j.ui.texto.text,"Sergio recuerda lo que falta para cerrar: "+j.ui.texto.text)
 		tecla(KEY_E)
 		tecla(KEY_E)
-		j.tareas.resolver("basura")
+		# Sin los tanques no hay cierre, aunque pase el tiempo.
+		for k in 6: await reloj(30.0)
+		revisar(h.etapa=="tareas","sin los tanques no hay cierre")
+		j.tareas.resolver("tanques")
 	else:
 		revisar(h.pendiente=="eq_hola","número equivocado")
 		tecla(KEY_E)
@@ -420,7 +441,7 @@ func ejecutar(juego) -> bool:
 	# Telemetría: una fila por etapa, tareas y visitas, con el final al pie.
 	var csv := FileAccess.get_file_as_string(h.ritmo)
 	revisar(csv.begins_with("sesion,segundos,hora,etapa,evento"),"cabecera del CSV de ritmo")
-	for evento in [",tareas,etapa",",cierre,etapa","tarea:","cliente:entrega","cliente:cobro","cliente:pago","final:"]:
+	for evento in [",tareas,etapa",",cierre,etapa","tarea:","lista:turno","lista:tareas","cliente:entrega","cliente:cobro","cliente:pago","final:"]:
 		revisar(evento in csv,"telemetría registra "+evento)
 	print(h.resumen_ritmo())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.ritmo))

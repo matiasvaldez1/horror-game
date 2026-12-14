@@ -70,6 +70,11 @@ static func iniciar(j,indice:int,alarma:bool,revelo:bool):
 	j.gomeria.reiniciar()
 	var id:String = ESCENAS[indice][0]
 	var hora:String = ESCENAS[indice][1]
+	# La historia no avanza sin la lista: desde Mariana ya están la basura y el piso, y desde el
+	# cierre (y a las 03:12, que se retoma de ahí) la lista entera.
+	if id not in ["intro","relevo"]:
+		j.tareas.dar_por_hechas(["basura","trapear"] if hora<"02:05" else j.tareas.TAREAS.map(func(t): return t[0]))
+		if hora>="03:00": h.tareas_ensayo = j.tareas.estado()
 	# El camionero llega en la hora muerta: en el cierre ya pasó, antes todavía no.
 	j.gente.ocultar("cliente")
 	h.cliente = "listo" if id=="cierre" else ""

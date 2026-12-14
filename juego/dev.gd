@@ -235,6 +235,11 @@ func actualizar():
 		var lineas := ""
 		for t in j.tareas.TAREAS:
 			lineas += ("x  " if j.tareas.hecho[t[0]] else "·  ")+j.tareas._corto(t[0]).rpad(9)+j.tareas.avance(t[0])+"\n"
+		# Lo que traba la historia: Mariana espera basura y piso; el cierre, la lista entera.
+		var mariana:Array[String] = j.tareas.faltan("turno")
+		var cierre:Array[String] = j.tareas.faltan()
+		lineas += "Para Mariana  "+(", ".join(mariana) if mariana else "listo")+"\n"
+		lineas += "Para el cierre  "+(", ".join(cierre) if cierre else "listo")+"\n"
 		informe_tareas.text = lineas+"Sobresaltos  "+str(j.tareas.sustos)
 	if Time.get_ticks_msec()>aviso_hasta: aviso.text=""
 

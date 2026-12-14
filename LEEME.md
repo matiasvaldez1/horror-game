@@ -1,5 +1,15 @@
 # Turno noche · Despertame a las tres y media
 
+## Versión 0.8.2
+
+- **Menos limpieza.** La lista de Sergio tiene cuatro renglones: basura, trapear, reponer y tanques (medir con la varilla y anotar en la planilla). El playón y el baño ya no son tareas: los papeles siguen volando, los toalleros y el portarrollo están cargados y el espejo está limpio hasta las 03:12, cuando aparece empañado. Trapear son tres manchas de barro, las del frente del shop entre la entrada y la caja.
+- **La lista manda.** La historia avanza solo cuando terminás las tareas que corresponden. El papel lo dice: «Antes de que venga gente: basura y trapear. Después: reponer y tanques.» Mariana llega cuando están la basura y el piso, después de los 40 segundos de respiro y con las manos libres. Mientras tanto, la hora avanza despacio y se queda en las 01:12. El cierre de las 02:05 necesita además la góndola, la heladera y los tanques, que el camionero se haya ido y que haya sonado el fijo. Ese tramo dura al menos 100 segundos, ya no cuatro minutos y medio. Si la lista se atrasa después de las dos, la noche sigue lenta y Nico lo nota.
+- **Sergio empuja.** Si la lista no avanza, Sergio llama al fijo hasta dos veces en cada tramo y dice qué falta para seguir: antes de Mariana, la basura y el piso; antes del cierre, la reposición y los tanques. Si lo atendés, la segunda llamada tarda otro rato. Antes no esperaba y volvía a sonar enseguida.
+- **Guardado.** Los guardados de la 0.8.1 cargan igual: lo del playón, el baño y las manchas que ya no están se ignora.
+- **Panel F1.** Los saltos desde Mariana dejan hechas la basura y el piso, y los saltos desde el cierre dejan hecha toda la lista. La pestaña Tareas muestra lo que traba a Mariana y al cierre.
+- **Telemetría.** `ritmo.csv` suma `lista:turno` y `lista:tareas`: el momento en que queda hecha la parte de la lista que espera cada tramo.
+- **Pruebas.** `prueba_tareas.gd` revisa los cuatro renglones, las tres manchas, el decorado sin prompts, el espejo de las 03:12 y un guardado de la 0.8.1. `prueba_historia.gd` y `prueba_salto.gd` comprueban que Mariana no llega sin basura y piso aunque pase mucho tiempo, y que sin reponer ni tanques no hay cierre.
+
 ## Versión 0.8.1
 
 - **Para la demo.** «Explorar la estación» y el panel F1 solo existen en desarrollo, no en el ejecutable exportado. Esc en la portada ya no cierra el juego y «Volver al título» y «Salir» piden confirmación. El volumen general arranca en 75 % y la lluvia baja 4 dB.

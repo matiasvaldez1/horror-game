@@ -20,15 +20,18 @@ const SERGIO = Vector3(.3,0,1.15)
 const PANO = Vector3(1.8,0,-4.35)
 ## Detrás del mostrador, junto al fijo.
 const TELEFONO = Vector3(1.25,0,3.05)
-## Mínimo de juego real antes de cada visita, en segundos.
-const MINIMO_TURNO := 150.0
-## El tramo de tareas es la hora muerta: tiene que durar, pero con algo adentro.
-const MINIMO_TAREAS := 270.0
+## La historia avanza con la lista, no con el reloj: Mariana llega cuando están la basura
+## y el piso, y el cierre de las 02:05, cuando además están la reposición y los tanques.
+## El tramo de tareas respira un mínimo aunque la lista ya esté hecha.
+const MINIMO_TAREAS := 100.0
+## Hasta dónde se arrastra la hora de pantalla sin lo de antes de que venga gente (01:12).
+const TOPE_TURNO := 72.0
 ## Hora muerta: el camionero llega a los tantos segundos de tareas, y el fijo suena
-## si la lista no avanza (Sergio) o si ya pasó el cliente (número equivocado).
+## si la lista no avanza (Sergio) o, con la lista hecha y el camionero ido, antes del cierre
+## (número equivocado). El cierre espera que haya sonado el fijo.
 const CLIENTE_DESDE := 75.0
 const LISTA_TRABADA := 200.0
-const EQUIVOCADO := 185.0
+const EQUIVOCADO := 90.0
 const TIMBRE := 22.0
 const SILENCIO_0329 := 9.0
 const CLIENTE_ENTRADA := Vector3(-15.0,0,-15.6)
@@ -157,7 +160,9 @@ func preparar(juego,actores,pantallas):
 	j.tareas.hecha.connect(func(_id): calma = 40.0)
 	j.tareas.hecha.connect(func(id):
 		sin_avance = 0.0
-		medir("tarea:"+id))
+		medir("tarea:"+id)
+		# La parte de la lista que este tramo esperaba ya está: desde acá corre la calma.
+		if etapa in ["turno","tareas"] and j.tareas.tramo(id) in [etapa,"turno"] and j.tareas.obligatorias(etapa): medir("lista:"+etapa))
 	ui.pip.connect(audio.voz)
 	ui.tecla_celular.connect(teclear)
 	# En la portada, Esc no cierra el juego: lleva el cursor a «Salir».
@@ -243,7 +248,10 @@ func cambio(nueva:String,hora:String="",nota:String=""):
 	tramo = 0
 	proximo_aviso = 40
 	if hora!="": fijar_hora(hora)
-	if nueva=="tareas": atraso = 0
+	# Cada tramo de la lista tiene sus llamadas: hasta dos de Sergio y, después de Rubén, el equivocado.
+	if nueva=="tareas":
+		atraso = 0
+		llamadas.clear()
 	if nueva in ["turno","tareas"]: sin_avance = 0.0
 	medir("etapa")
 	cambio_etapa.emit(etapa)
@@ -376,7 +384,7 @@ func insistir():
 			proximo_aviso += 45.0
 			hud.aviso(Copy.t("final.planilla_relevo_seguia"),5.0)
 
-## Pasadas las 02:04 con la lista a medias. La hora sigue a paso de madrugada hasta las 02:55
+## Pasadas las 02:04 sin reponer o sin los tanques. La hora sigue a paso de madrugada hasta las 02:55
 ## (nunca toca las 03:12) y, en cada cuarto, la radio o Nico mismo la cantan.
 var ATRASO := {135:[Copy.t("tareas.atraso.0215.hora"),Copy.t("tareas.atraso.0215.aviso")],
 	150:[Copy.t("tareas.atraso.0230.hora"),Copy.t("tareas.atraso.0230.aviso")],
@@ -773,7 +781,7 @@ func hora_muerta(dt:float):
 			llama = ""
 			hud.aviso(Copy.t("telefono.dejo_de_sonar"),3.0)
 	elif cliente in ["","listo"] and calma<=0.0:
-		if not j.tareas.obligatorias() and sin_avance>=LISTA_TRABADA and int(llamadas.get("sergio",0))<2:
+		if not j.tareas.obligatorias(etapa) and sin_avance>=LISTA_TRABADA and int(llamadas.get("sergio",0))<2:
 			llamar("sergio")
 		elif etapa=="tareas" and j.tareas.obligatorias() and cliente=="listo" and reloj>=EQUIVOCADO and llamadas.is_empty():
 			llamar("equivocado")
@@ -909,19 +917,21 @@ func despedir_cliente(pago:bool):
 	gente.andar("cliente",vuelta+[CLIENTE_ENTRADA],1.3,PI)
 	medir("cliente:"+("pago" if pago else "sin_atender"))
 
-## Sergio recuerda la lista sin leerla: dónde está lo que falta de arriba.
+## Sergio recuerda la lista sin leerla: lo que falta para que siga la noche y dónde está.
+## En el turno, lo de antes de que venga gente; después de Rubén, lo de antes de cerrar.
 func recordatorio() -> String:
 	var DONDE := {
 		"basura":Copy.t("telefono.recordatorio.donde.basura"),
 		"trapear":Copy.t("telefono.recordatorio.donde.trapear"),
 		"reponer":Copy.t("telefono.recordatorio.donde.reponer"),
+		"tanques":Copy.t("telefono.recordatorio.donde.tanques"),
 	}
-	var NOMBRE := {"basura":Copy.t("telefono.recordatorio.nombre.basura"),"trapear":Copy.t("telefono.recordatorio.nombre.piso"),"reponer":Copy.t("telefono.recordatorio.nombre.reposicion")}
-	var faltan:Array[String] = []
-	for t in j.tareas.TAREAS:
-		if t[2] and not j.tareas.hecho[t[0]]: faltan.append(t[0])
+	var NOMBRE := {"basura":Copy.t("telefono.recordatorio.nombre.basura"),"trapear":Copy.t("telefono.recordatorio.nombre.piso"),
+		"reponer":Copy.t("telefono.recordatorio.nombre.reposicion"),"tanques":Copy.t("telefono.recordatorio.nombre.tanques")}
+	var faltan:Array[String] = j.tareas.faltan("turno" if etapa=="turno" else "tareas")
 	if faltan.is_empty(): return Copy.t("telefono.recordatorio.listo")
-	var linea:String = Copy.t("telefono.recordatorio.falta",{"donde":DONDE[faltan[0]]})
+	var antes := Copy.t("telefono.recordatorio.antes_gente") if etapa=="turno" else Copy.t("telefono.recordatorio.antes_cerrar")
+	var linea:String = Copy.t("telefono.recordatorio.falta",{"antes":antes,"donde":DONDE[faltan[0]]})
 	if faltan.size()>1: linea += " "+Copy.t("telefono.recordatorio.despues",{"tarea":NOMBRE[faltan[1]]})
 	return linea
 
@@ -933,6 +943,8 @@ func atender(id:String) -> bool:
 		llama = ""
 		medir("atendio:"+quien)
 		if quien=="sergio":
+			# Atendido, Sergio vuelve a llamar recién si la lista sigue trabada otro rato.
+			sin_avance = 0.0
 			hablar("ser_hola",Copy.t("quien.sergio_telefono"),Copy.t("telefono.ser_hola"),[Copy.t("telefono.ser_hola.r1"),Copy.t("telefono.ser_hola.r2")])
 		else:
 			hablar("eq_hola",Copy.t("quien.muchacho_telefono"),Copy.t("telefono.eq_hola"),[Copy.t("telefono.eq_hola.r1")])
@@ -1076,14 +1088,13 @@ func avanzar(dt:float):
 					cambio("turno","",Copy.t("turno.solo"))
 		"turno":
 			# La primera media hora es tranquila: lista, mate y estación vacía.
-			# Mariana llega después de un mínimo de juego y un par de tareas o, si no, cuando pasó un buen rato.
-			# La hora de pantalla corre hacia las 01:16 al ritmo de esa llegada y entra cuando Nico tiene las manos libres.
-			var hechas:int = j.tareas.cuantas()
-			var meta := 540.0
-			if hechas>=2: meta = MINIMO_TURNO
-			elif hechas>=1: meta = 300.0
-			correr_hora(dt,76.0,maxf(meta,reloj+calma))
-			var lista := reloj>=meta and calma<=0.0 and llama=="" and minutos>=75.5
+			# Mariana llega recién con la basura y el piso hechos, nunca por tiempo. Sin eso la hora
+			# se arrastra hasta las 01:12 y espera; con eso corre hacia las 01:16 durante la calma
+			# y Mariana entra cuando Nico tiene las manos libres.
+			var listas:bool = j.tareas.obligatorias("turno")
+			if listas: correr_hora(dt,76.0,reloj+maxf(calma,12.0))
+			else: correr_hora(dt,TOPE_TURNO,360.0)
+			var lista := listas and calma<=0.0 and llama=="" and minutos>=75.5
 			if puede_avanzar(lista,90.0):
 				trasladar("dos")
 				cambio("llega","01:17",Copy.t("mariana.llega"))
@@ -1115,13 +1126,13 @@ func avanzar(dt:float):
 		"tareas":
 			if reloj>6: gente.ocultar("ruben")
 			var listas:bool = j.tareas.obligatorias()
-			var meta := maxf(MINIMO_TAREAS if listas else 480.0,reloj+calma)
+			var meta := maxf(MINIMO_TAREAS if listas else 300.0,reloj+calma)
 			correr_hora(dt,124.0,meta)
-			# Sin lo de arriba de la lista el cierre no llega, pero la noche no se detiene:
+			# Sin la lista entera el cierre no llega, pero la noche no se detiene:
 			# el reloj sigue, lento, y Nico se va atrasando con lo que le pidió Sergio.
 			if not listas and minutos>=124.0: atrasarse(dt)
-			# El cierre espera a que se vaya el camionero y a que el fijo deje de sonar.
-			var quieto := cliente in ["","listo"] and llama==""
+			# El cierre espera a que se vaya el camionero, a que haya sonado el fijo y a que deje de sonar.
+			var quieto := cliente=="listo" and llama=="" and not llamadas.is_empty()
 			var cerrar := listas and quieto and calma<=0.0 and reloj>=MINIMO_TAREAS and minutos>=123.5
 			if puede_avanzar(cerrar,60.0):
 				if minutos>=125.0: cambio("cierre","",Copy.t("tareas.fin_era_tarde"))

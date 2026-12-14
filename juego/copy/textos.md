@@ -150,7 +150,10 @@ Me quedé solo. La lista estaba al lado de la caja.      Tab   Lista del turno
 
 ## La lista de Sergio
 
-El papel pegado al lado de la caja y lo que muestra Tab durante las tareas.
+El papel pegado al lado de la caja y lo que muestra Tab durante las tareas. Cuatro renglones: los dos primeros antes de que llegue Mariana, los otros dos antes del cierre.
+
+`lista.orden`
+Antes de que venga gente: basura y trapear. Después: reponer y tanques.
 
 `lista.basura`
 Basura de shop, baño y playón al contenedor. Bolsa nueva.
@@ -161,17 +164,14 @@ Trapear el shop. Balde y trapeador en el depósito.
 `lista.reponer`
 Reponer los dos estantes vacíos y la heladera. Cajas en el depósito.
 
-`lista.playon`
-Barrer el playón y poner toallas en los surtidores.
-
-`lista.bano`
-Baño: papel, jabón líquido y el espejo.
-
 `lista.tanques`
 Medir los tanques con la varilla. Anotar en la planilla.
 
 `lista.papel.nico`
 Nico:
+
+`lista.papel.despues`
+después:
 
 `lista.papel.firma`
 —S.
@@ -182,12 +182,6 @@ Basura
 `lista.corto.trapear`
 Trapear
 
-`lista.corto.playon`
-Playón
-
-`lista.corto.bano`
-Baño
-
 `lista.corto.tanques`
 Tanques
 
@@ -197,23 +191,8 @@ bolsas {bolsas}/3, nuevas {nuevas}/3
 `lista.avance.trapear`
 {limpias}/{total} manchas
 
-`lista.avance.playon`
-papeles {barridos}/{total}, toallas {toallas}/2
-
-`lista.avance.si`
-sí
-
-`lista.avance.no`
-no
-
-`lista.avance.bano`
-papel {papel}, jabón {jabon}, espejo {espejo}
-
 `lista.avance.tanques`
 medidos {medidos}/2, anotados {anotados}/2
-
-`lista.si_te_da_tiempo`
-Si te da el tiempo:
 
 `lista.nota_ojo`
 Ojo: el contenedor está atrás del depósito. La pileta, atrás del mostrador.
@@ -233,7 +212,7 @@ Lista de Sergio   /   {hora}
 
 ## Tareas del turno
 
-Avisos, prompts y ayudas de basura, piso, reposición, playón, baño y tanques.
+Avisos, prompts y ayudas de basura, piso, reposición y tanques.
 
 `tareas.fin_era_tarde`
 Por fin. Era tarde: Sergio había dicho que a las dos cerrara todo.
@@ -245,7 +224,7 @@ Con eso alcanzaba. Sergio había dicho que a las dos cerrara todo.
 Dos y cuarto
 
 `tareas.atraso.0215.aviso`
-Las dos y cuarto. Sergio había dicho a las dos, y lo de arriba de la lista seguía sin hacer.
+Las dos y cuarto. Sergio había dicho a las dos, y la lista seguía a medias.
 
 `tareas.atraso.0230.hora`
 Dos y media
@@ -257,7 +236,7 @@ Dos y media. Si Sergio veía la lista así a las seis, me mataba.
 Tres menos cuarto
 
 `tareas.atraso.0245.aviso`
-Tres menos cuarto. Lo de arriba de la lista no podía faltar.
+Tres menos cuarto. Sin reponer y sin los tanques no podía cerrar.
 
 `tareas.atraso.radio`
 [ Radio Ruta ]  —{hora} de la madrugada en la ruta tres. Sigue lloviendo.
@@ -273,12 +252,6 @@ El piso quedó brillando. Por un rato, por lo menos.
 
 `tareas.listo.reponer`
 Góndola y heladera completas. Sergio iba a estar contento.
-
-`tareas.listo.playon`
-Playón barrido. El viento iba a traer más papeles, seguro.
-
-`tareas.listo.bano`
-El baño quedó presentable. Para lo que era.
 
 `tareas.listo.tanques`
 Planilla de tanques completa.
@@ -298,29 +271,11 @@ Contenedor
 `tareas.prompt.mancha_barro`
 Mancha de barro
 
-`tareas.prompt.mancha`
-Mancha
-
 `tareas.prompt.estante_vacio`
 Estante vacío
 
 `tareas.prompt.hueco_vacio`
 Hueco vacío
-
-`tareas.prompt.papel`
-Papel
-
-`tareas.prompt.toallero_vacio`
-Toallero vacío
-
-`tareas.prompt.espejo_sucio`
-Espejo sucio
-
-`tareas.prompt.portarrollos_vacio`
-Portarrollos vacío
-
-`tareas.prompt.jabonera_vacia`
-Jabonera vacía
 
 `tareas.prompt.boca_tanque`
 Boca del tanque de {tanque}
@@ -355,41 +310,17 @@ Llenar el balde
 `tareas.prompt.mojar_trapeador`
 Mojar el trapeador
 
-`tareas.prompt.poner_toallas`
-Poner toallas
-
-`tareas.prompt.poner_rollo`
-Poner el rollo
-
-`tareas.prompt.cargar_jabonera`
-Cargar la jabonera
-
 `tareas.prompt.medir_tanque`
 Medir el tanque
 
 `tareas.ayuda.trapeador_deposito`
 con el trapeador del depósito
 
-`tareas.ayuda.papel_escoba_deposito`
-Papel  ·  con la escoba del depósito
-
-`tareas.ayuda.rejilla_bano`
-con la rejilla del baño
-
-`tareas.ayuda.hay_rollos_deposito`
-hay rollos en el depósito y en el baño
-
-`tareas.ayuda.jabon_liquido_esta`
-el jabón líquido está en el depósito
-
 `tareas.ayuda.aca_van_no`
 Acá van {falta}, no {otra}
 
 `tareas.ayuda.caja_en_deposito`
 la caja de {falta} está en el depósito
-
-`tareas.ayuda.rollos_toallas_deposito`
-rollos de toallas en el depósito
 
 `tareas.ayuda.midiendo`
 Midiendo…
@@ -402,12 +333,6 @@ Tacho de basura  ·  primero tirá esta bolsa
 
 `tareas.prompt.trapear`
 Trapear
-
-`tareas.prompt.barrer`
-Barrer
-
-`tareas.prompt.limpiar`
-Limpiar
 
 `tareas.ayuda.piso_limpio`
 Piso limpio
@@ -432,39 +357,6 @@ Mantené clic para trapear
 
 `tareas.ayuda.trapeador_mojado`
 Trapeador mojado
-
-`tareas.ayuda.playon_barrido`
-Playón barrido
-
-`tareas.ayuda.queda_1_papel`
-queda 1 papel
-
-`tareas.ayuda.quedan_papeles`
-quedan {n} papeles
-
-`tareas.ayuda.barriendo`
-Barriendo
-
-`tareas.ayuda.mantene_barrer`
-Mantené clic para barrer
-
-`tareas.ayuda.escoba_playon`
-Escoba  ·  {resto} en el playón
-
-`tareas.ayuda.rejilla`
-Rejilla
-
-`tareas.ayuda.vaho_volvia_apenas`
-El vaho volvía apenas pasaba la rejilla
-
-`tareas.ayuda.limpiando`
-Limpiando
-
-`tareas.ayuda.mantene_espejo`
-Mantené clic para limpiar el espejo
-
-`tareas.ayuda.rejilla_espejo_bano`
-Rejilla  ·  el espejo del baño está sucio
 
 `tareas.varilla_salio_mojada`
 La varilla salió mojada hasta {nivel} m. Tanque de {tanque}.
@@ -498,12 +390,6 @@ Un gato. Casi me muero del susto.
 
 `tareas.susto.tapa`
 El viento me cerró la tapa en la cara.
-
-`tareas.susto.rafaga`
-Una ráfaga me trajo dos papeles de vuelta.
-
-`tareas.susto.rejilla`
-Algo silbó por la rejilla. El viento, nada más.
 
 `tareas.prompt.espejo_empanado`
 Espejo empañado
@@ -1343,7 +1229,7 @@ Dale, Rubén. Buen viaje.
 
 ## Hora muerta · El fijo
 
-Sergio llama si la lista no avanza; un número equivocado si ya pasó el camionero.
+Sergio llama si la lista no avanza y recuerda lo que falta para que siga la noche; un número equivocado si la lista está y ya pasó el camionero.
 
 `telefono.ser_lista.trabado`
 No pasa nada, pibe. La primera noche es así.
@@ -1406,6 +1292,9 @@ El balde y el trapeador están en el depósito. El shop se marca todo con el bar
 `telefono.recordatorio.donde.reponer`
 Las cajas para la góndola y la heladera están en el depósito, rotuladas.
 
+`telefono.recordatorio.donde.tanques`
+La varilla está en el playón, junto a las bocas. Lo que marca, anotalo en la planilla.
+
 `telefono.recordatorio.nombre.basura`
 la basura
 
@@ -1415,11 +1304,20 @@ el piso
 `telefono.recordatorio.nombre.reposicion`
 la reposición
 
+`telefono.recordatorio.nombre.tanques`
+los tanques
+
+`telefono.recordatorio.antes_gente`
+Que no caiga nadie sin la basura y el piso hechos, ¿eh?
+
+`telefono.recordatorio.antes_cerrar`
+No me cerrés sin reponer y sin los tanques, ¿eh?
+
 `telefono.recordatorio.listo`
-Lo de arriba ya está, ¿no? Lo demás, si te da el tiempo.
+Ya está todo, ¿no? Bien, pibe. Entonces cerrá tranquilo.
 
 `telefono.recordatorio.falta`
-Lo de arriba de la lista no me lo dejes, ¿eh? {donde}
+{antes} {donde}
 
 `telefono.recordatorio.despues`
 Y después {tarea}.
@@ -2718,7 +2616,7 @@ Se repiten como aviso si el jugador se traba (antes de las 03:12).
 Sergio me esperaba del otro lado del mostrador para hacer el relevo.
 
 `objetivo.turno`
-Sergio me dejó una lista al lado de la caja. Hasta que caiga alguien, hay tiempo.
+Sergio quería la basura y el piso hechos antes de que caiga alguien. La lista está al lado de la caja.
 
 `objetivo.llega`
 El Renault blanco acaba de entrar. Esperá a que pare.
@@ -2757,7 +2655,7 @@ Dos golpes en la chapa. Abrile a Rubén por la puerta de servicio, en el depósi
 Hablá con Rubén en la entrada del depósito.
 
 `objetivo.tareas`
-Sergio me había dejado una lista en el mostrador, al lado de la caja.
+Faltaba reponer y medir los tanques. Sin eso, Sergio no quería que cerrara.
 
 `objetivo.espera`
 Mariana va a salir del baño. Escuchá.

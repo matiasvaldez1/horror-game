@@ -62,6 +62,12 @@ func ejecutar():
 	h.cliente = "listo"
 	if h.llama!="": j.sonido.descolgar()
 	h.llama = ""
+	correr(600.0)
+	if h.llama!="": j.sonido.descolgar()
+	h.llama = ""
+	verificar(h.etapa=="tareas","sin los tanques no hay cierre, aunque pase mucho tiempo")
+	verificar(h.llamadas.get("sergio",0)>=1,"Sergio llama si la lista no avanza")
+	j.tareas.resolver("tanques")
 	var antes:String = j.hud.reloj.text
 	correr(160.0)
 	verificar(h.etapa=="cierre","con la lista hecha llega el cierre")
@@ -137,7 +143,28 @@ func ejecutar():
 	h.accion("ventana")
 	verificar("reflejo" in aviso(),"sin nadie afuera, el reflejo")
 
+	# --- Sin basura y piso Mariana no llega: ni por tiempo, ni con el resto de la lista hecha.
+	j.tareas.reiniciar()
+	h.cambio("turno","00:51")
+	for t in ["reponer","tanques"]: j.tareas.resolver(t)
+	h.calma = 0.0
+	correr(1500.0)
+	if h.llama!="": j.sonido.descolgar()
+	h.llama = ""
+	verificar(h.etapa=="turno" and j.hud.reloj.text=="01:12","sin basura ni piso, Mariana no llega y la hora espera en 01:12: "+j.hud.reloj.text)
+	j.tareas.resolver("trapear")
+	correr(600.0)
+	if h.llama!="": j.sonido.descolgar()
+	h.llama = ""
+	verificar(h.etapa=="turno" and j.hud.reloj.text=="01:12","sin la basura tampoco: "+j.hud.reloj.text)
+	j.tareas.resolver("basura")
+	correr(39.0)
+	verificar(h.etapa=="turno","la calma después de la última tarea")
+	correr(3.0)
+	verificar(h.etapa=="llega","con basura y piso llega Mariana")
+
 	# --- Ni una herramienta ni el mate frenan la historia para siempre.
+	for t in ["basura","trapear"]: j.tareas.resolver(t)
 	h.cambio("turno","01:16")
 	h.reloj = 540.0
 	h.calma = 0.0
@@ -147,7 +174,7 @@ func ejecutar():
 	verificar(h.etapa=="turno" and o.mano==trapeador,"Mariana espera si Nico está ocupado")
 	correr(1.5)
 	verificar(h.etapa=="llega" and o.mano==trapeador,"Mariana llega sin quitarle la herramienta")
-	for t in ["basura","trapear","reponer"]: j.tareas.resolver(t)
+	for t in ["basura","trapear","reponer","tanques"]: j.tareas.resolver(t)
 	h.cambio("tareas","02:09")
 	h.cliente = "listo"
 	h.llamadas["sergio"] = 1

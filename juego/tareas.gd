@@ -1,7 +1,9 @@
 extends Node3D
 const Copy = preload("res://copy.gd")
 signal hecha(id:String)
-## Lista del turno que dejó Sergio: basura, piso, reposición, playón, baño y tanques.
+## Lista del turno que dejó Sergio: basura y piso antes de que venga gente; reposición y tanques después.
+## Cada tramo de la historia espera su parte de la lista (obligatorias): no hay avance por tiempo.
+## El playón y el baño quedan como decorado: papeles al viento, toalleros y el espejo de las 03:12.
 ## Igual que el mate: accion() arma el texto de [E], ejecutar() lo hace y clic() es el clic sostenido de las herramientas.
 ## instruccion() e indicio() arman la ayuda de pantalla cuando [E] no hace nada.
 ## Cada tarea deja una pista que se puede pasar por alto y un sobresalto elegido al azar entre dos.
@@ -16,7 +18,8 @@ const CAMIONETA = Vector3(-26,0,-17.9)
 const BOCAS := {"boca_super":Vector3(6.3,0,-6.45),"boca_gasoil":Vector3(7.25,0,-6.45)}
 const NIVELES := {"boca_super":"1,38","boca_gasoil":"0,92"}
 var NOMBRE_BOCA := {"boca_super":Copy.t("tareas.tanque.super"),"boca_gasoil":"gasoil"}
-const MANCHAS := [Vector3(-.35,0,-3.35),Vector3(.3,0,-2.75),Vector3(-.15,0,-2.15),Vector3(-2.85,0,1.5),Vector3(-2.6,0,-.45),Vector3(3.0,0,-1.55)]
+## El barro que entró por la puerta del frente, en el camino a la caja. Ninguna en el pasillo de góndolas.
+const MANCHAS := [Vector3(-.35,0,-3.35),Vector3(.3,0,-2.75),Vector3(-.15,0,-2.15)]
 ## Etiqueta impresa en cada caja del depósito (marcas.gd).
 const CAJA_MARCA := {"alfajores":"caja_jorgelin","galletitas":"caja_criolladas","gaseosas":"caja_cola"}
 ## Dos estantes enteros de la góndola (quince lugares, las marcas de interior.gd GONDOLAS)
@@ -26,20 +29,18 @@ const HUECOS := {
 	"hueco_galletitas":{"estante":true,"gondola":"-1.401/1","fila":2,"y":.838,"z":-.993,"cara":1.0,"area":Vector3(-3.045,1.0,-.91),"marca":"criolladas"},
 	"hueco_gaseosas":{"x":[-2.894,-2.774,-2.654],"y":.65,"z":-2.921,"area":Vector3(-2.774,.8,-2.7),"marca":"cola_coca"},
 }
+## Cada renglón: id, texto y el tramo que lo espera. "turno": Mariana no llega sin eso;
+## "tareas": el cierre de las 02:05 no llega sin eso.
 var TAREAS := [
-	["basura",Copy.t("lista.basura"),true],
-	["trapear",Copy.t("lista.trapear"),true],
-	["reponer",Copy.t("lista.reponer"),true],
-	["playon",Copy.t("lista.playon"),false],
-	["bano",Copy.t("lista.bano"),false],
-	["tanques",Copy.t("lista.tanques"),false],
+	["basura",Copy.t("lista.basura"),"turno"],
+	["trapear",Copy.t("lista.trapear"),"turno"],
+	["reponer",Copy.t("lista.reponer"),"tareas"],
+	["tanques",Copy.t("lista.tanques"),"tareas"],
 ]
 var LISTO := {
 	"basura":Copy.t("tareas.listo.basura"),
 	"trapear":Copy.t("tareas.listo.trapear"),
 	"reponer":Copy.t("tareas.listo.reponer"),
-	"playon":Copy.t("tareas.listo.playon"),
-	"bano":Copy.t("tareas.listo.bano"),
 	"tanques":Copy.t("tareas.listo.tanques"),
 }
 var j
@@ -65,8 +66,6 @@ var _medicion:Tween
 var _revision := 0
 ## Mientras restaura no hay sustos, avisos, sonidos ni minutos de más.
 var _silencioso := false
-## Insumos que se usaron y desaparecieron (toallas, rollo).
-var _gastados:Array[String] = []
 
 var tachos := {}
 var bolsas:Array[RigidBody3D] = []
@@ -79,15 +78,10 @@ var humedo := 0
 var _agua_balde:MeshInstance3D
 var huecos := {}
 var cajas := {}
-var papeles:Array[Area3D] = []
-var toalleros := {}
-var bano := {"rollo":false,"jabon":false}
-var _portarrollo:Area3D
-var _jabonera:Area3D
+## Papeles del playón: decorado que arrastra el viento.
+var papeles:Array[Node3D] = []
 var _espejo:MeshInstance3D
 var _espejo_area:Area3D
-var _rollo_puesto:MeshInstance3D
-var _jabon_lleno:MeshInstance3D
 var medidas := {}
 var anotadas := {}
 var _bocas_vis := {}
@@ -210,8 +204,8 @@ func _piso():
 	for i in MANCHAS.size():
 		var p:Vector3 = MANCHAS[i]
 		var radio := .22+.08*((i*37)%5)/4.0
-		var m = g.ensuciar(p,Vector2(radio*2.3,radio*2.3*(.7+.2*(i%2))),"#4a3a26" if i<3 else "#3b2a1c","barro",i,i*1.3,self)
-		var a:Area3D = g.action(self,p+Vector3.UP*.03,Vector3(.6,.06,.5),"mancha",Copy.t("tareas.prompt.mancha_barro") if i<3 else Copy.t("tareas.prompt.mancha"))
+		var m = g.ensuciar(p,Vector2(radio*2.3,radio*2.3*(.7+.2*(i%2))),"#4a3a26","barro",i,i*1.3,self)
+		var a:Area3D = g.action(self,p+Vector3.UP*.03,Vector3(.6,.06,.5),"mancha",Copy.t("tareas.prompt.mancha_barro"))
 		a.set_meta("p",0.0)
 		a.set_meta("vis",m)
 		manchas.append(a)
@@ -236,31 +230,31 @@ func _reposicion():
 		cajas["caja_"+nombre] = b
 		i += 1
 
+## Decorado: papeles que arrastra el viento, toalleros cargados en los surtidores y la escoba en el depósito.
+## No es parte de la lista: nada de esto tiene [E] ni cuenta.
 func _playon():
 	for k in 6:
 		var p := Vector3(-5.5+k*2.2+azar.randf_range(-.5,.5),0,-5.6-azar.randf_range(0,2.2)-(1.6 if k in [1,4] else 0.0))
-		var a:Area3D = g.action(self,p+Vector3.UP*.06,Vector3(.4,.14,.4),"papel_suelo",Copy.t("tareas.prompt.papel"))
-		var hoja:MeshInstance3D = g.box(a,Vector3(0,-.0575,0),Vector3(.13,.002,.1),["#ece6d2","#d8c9a3","#e8e0c8"][k%3])
-		hoja.rotation.y = azar.randf()*TAU
-		a.set_meta("p",0.0)
-		# El viento mueve el área entera: el origen es el del área, no el del piso.
-		a.set_meta("origen",a.position)
-		a.set_meta("fase",azar.randf()*TAU)
-		papeles.append(a)
+		var hoja := Node3D.new()
+		add_child(hoja)
+		hoja.position = p+Vector3.UP*.06
+		var papel:MeshInstance3D = g.box(hoja,Vector3(0,-.0575,0),Vector3(.13,.002,.1),["#ece6d2","#d8c9a3","#e8e0c8"][k%3])
+		papel.rotation.y = azar.randf()*TAU
+		# El viento mueve el nodo entero: el origen es el del nodo, no el del piso.
+		hoja.set_meta("origen",hoja.position)
+		hoja.set_meta("fase",azar.randf()*TAU)
+		papeles.append(hoja)
 	for n in [1,2]:
 		var x := -3.0 if n==1 else 3.0
 		var pos := Vector3(x+.47,1.25,-10)
 		g.box(self,pos,Vector3(.07,.32,.26),"#5d6a6c")
-		var rollo:MeshInstance3D = g.box(self,pos+Vector3(.045,-.12,0),Vector3(.02,.12,.2),"#f2eee2")
-		var area:Area3D = g.action(self,pos+Vector3(.03,0,0),Vector3(.12,.38,.32),"toallero"+str(n),Copy.t("tareas.prompt.toallero_vacio"))
-		toalleros["toallero"+str(n)] = {"puesto":false,"vis":rollo,"area":area}
+		g.box(self,pos+Vector3(.045,-.12,0),Vector3(.02,.12,.2),"#f2eee2")
 	for k in 2:
-		var t:RigidBody3D = o.nuevo("toallas"+str(k),Copy.t("objeto.rollo_toallas"),Vector3(7.2+k*.2,0,1.12),"rollo",Vector3(.07,.2,.07),"#f4f0e4",.3,"carton")
-		t.set_meta("toallas",true)
-	var e:RigidBody3D = _objeto("escoba")
-	e.set_meta("herramienta","barrer")
-	_herramienta(e)
+		o.nuevo("toallas"+str(k),Copy.t("objeto.rollo_toallas"),Vector3(7.2+k*.2,0,1.12),"rollo",Vector3(.07,.2,.07),"#f4f0e4",.3,"carton")
+	_herramienta(_objeto("escoba"))
 
+## Decorado: portarrollo y jabonera cargados y el espejo limpio. El espejo guarda su área
+## porque a las 03:12 se empaña (de_madrugada) y se mira.
 func _bano():
 	_espejo = MeshInstance3D.new()
 	var q := QuadMesh.new()
@@ -268,24 +262,21 @@ func _bano():
 	_espejo.mesh = q
 	var mat := StandardMaterial3D.new()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color("#7d7462",.72)
+	mat.albedo_color = Color("#dde4e2",.94)
 	mat.roughness = 1.0
 	_espejo.material_override = mat
 	_espejo.position = Vector3(9.55,1.54,-1.185)
 	_espejo.rotation.y = PI
 	_espejo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_espejo.hide()
 	add_child(_espejo)
-	_espejo_area = g.action(self,Vector3(9.55,1.56,-1.22),Vector3(.66,.6,.06),"espejo",Copy.t("tareas.prompt.espejo_sucio"))
-	_espejo_area.set_meta("p",0.0)
-	_portarrollo = g.action(self,Vector3(10.31,1.2,-3.76),Vector3(.24,.24,.16),"portarrollo",Copy.t("tareas.prompt.portarrollos_vacio"))
-	_rollo_puesto = g.cyl(self,Vector3(10.31,1.13,-3.74),.055,.11,"#efece2",8)
-	_rollo_puesto.rotation.z = PI/2
+	_espejo_area = g.action(self,Vector3(9.55,1.56,-1.22),Vector3(.66,.6,.06),"espejo",Copy.t("tareas.prompt.espejo"))
+	var rollo:MeshInstance3D = g.cyl(self,Vector3(10.31,1.13,-3.74),.055,.11,"#efece2",8)
+	rollo.rotation.z = PI/2
 	g.box(self,Vector3(10.05,1.3,-1.06),Vector3(.12,.2,.08),"#d7dad3")
-	_jabon_lleno = g.box(self,Vector3(10.05,1.27,-1.1),Vector3(.08,.1,.005),"#e7a7bd")
-	_jabonera = g.action(self,Vector3(10.05,1.3,-1.12),Vector3(.18,.26,.1),"jabonera",Copy.t("tareas.prompt.jabonera_vacia"))
+	g.box(self,Vector3(10.05,1.27,-1.1),Vector3(.08,.1,.005),"#e7a7bd")
 	o.nuevo("jabon_liquido",Copy.t("objeto.jabon_liquido"),Vector3(6.95,0,1.12),"botella",Vector3(.045,.26,.045),"#e7a7bd",.6,"plastico")
-	var r:RigidBody3D = o.nuevo("rejilla","rejilla",Vector3(9.94,1.12,-3.59),"caja",Vector3(.2,.012,.16),"#d8c35a",.05,"carton")
-	r.set_meta("herramienta","limpiar")
+	o.nuevo("rejilla","rejilla",Vector3(9.94,1.12,-3.59),"caja",Vector3(.2,.012,.16),"#d8c35a",.05,"carton")
 
 func _tanques():
 	for id in BOCAS:
@@ -368,28 +359,13 @@ func reiniciar():
 		h.cartel.show()
 		h.area.collision_layer = 2
 	for id in cajas: _rotular(cajas[id],Copy.t("objeto.caja",{"cosa":str(id).trim_prefix("caja_")}))
-	for p in papeles:
-		p.set_meta("p",0.0)
-		p.show()
-		p.collision_layer = 2
-	for id in toalleros: toalleros[id].puesto = false
-	bano.rollo = false
-	bano.jabon = false
-	_espejo_area.set_meta("p",0.0)
-	_espejo_area.set_meta("prompt",Copy.t("tareas.prompt.espejo_sucio"))
-	_espejo_area.collision_layer = 2
-	_espejo.material_override.albedo_color = Color("#7d7462",.72)
+	_espejo_area.set_meta("prompt",Copy.t("tareas.prompt.espejo"))
 	_espejo.material_override.albedo_texture = null
-	_espejo.show()
+	_espejo.hide()
 	medidas.clear()
 	anotadas.clear()
 	for id in _bocas_vis: _bocas_vis[id].hide()
-	# Los insumos gastados y la varilla que estaba midiendo vuelven a su lugar.
-	for id in _gastados:
-		var b := _objeto(id)
-		_sacar(b)
-		if b: o.reponer(b)
-	_gastados.clear()
+	# La varilla que estaba midiendo vuelve a su lugar.
 	var varilla := _objeto("varilla")
 	if varilla and not varilla.visible:
 		_sacar(varilla)
@@ -426,14 +402,6 @@ func _rotular(caja:RigidBody3D, nombre:String):
 
 func _mostrar():
 	_agua_balde.visible = balde_agua
-	_rollo_puesto.visible = bano.rollo
-	_jabon_lleno.visible = bano.jabon
-	# Lo que ya está hecho no ofrece nada: el área se apaga para que la mira no la tome.
-	_portarrollo.collision_layer = 0 if bano.rollo else 2
-	_jabonera.collision_layer = 0 if bano.jabon else 2
-	for r in toalleros.values():
-		r.vis.visible = r.puesto
-		r.area.collision_layer = 0 if r.puesto else 2
 	for id in tachos:
 		var t:Dictionary = tachos[id]
 		t.lleno.visible = t.estado=="lleno"
@@ -443,26 +411,37 @@ func _mostrar():
 		t.nueva.visible = t.estado=="nuevo"
 	var texto := Copy.t("lista.papel.nico")+"\n"
 	for t in TAREAS:
+		if t[0]=="reponer": texto += Copy.t("lista.papel.despues")+"\n"
 		texto += ("x  " if hecho[t[0]] else "□  ")+_corto(t[0])+"\n"
 	_papel_lista.text = texto+Copy.t("lista.papel.firma")
 	g.ancho(_papel_lista,.095)
 
 func _corto(id:String) -> String:
-	return {"basura":Copy.t("lista.corto.basura"),"trapear":Copy.t("lista.corto.trapear"),"reponer":Copy.t("tareas.prompt.reponer"),"playon":Copy.t("lista.corto.playon"),"bano":Copy.t("lista.corto.bano"),"tanques":Copy.t("lista.corto.tanques")}[id]
+	return {"basura":Copy.t("lista.corto.basura"),"trapear":Copy.t("lista.corto.trapear"),"reponer":Copy.t("tareas.prompt.reponer"),"tanques":Copy.t("lista.corto.tanques")}[id]
 
 func cuantas() -> int:
 	return hecho.values().filter(func(v): return v).size()
 
-func obligatorias() -> bool:
+## Lo que falta de la lista hasta el tramo `hasta`, en el orden del papel. "turno" es lo de
+## antes de que venga gente (basura y trapear); "tareas", la lista entera.
+func faltan(hasta:String="tareas") -> Array[String]:
+	var lista:Array[String] = []
 	for t in TAREAS:
-		if t[2] and not hecho[t[0]]: return false
-	return true
+		if hasta=="turno" and t[2]!="turno": continue
+		if not hecho[t[0]]: lista.append(t[0])
+	return lista
+
+## El tramo que espera esta tarea: "turno" o "tareas".
+func tramo(id:String) -> String:
+	for t in TAREAS: if t[0]==id: return t[2]
+	return ""
+
+## La historia no sigue sin esto: Mariana espera obligatorias("turno") y el cierre, obligatorias().
+func obligatorias(hasta:String="tareas") -> bool:
+	return faltan(hasta).is_empty()
 
 func _sucias() -> int:
 	return manchas.filter(func(a): return a.get_meta("p")<1.0).size()
-
-func _sueltos() -> int:
-	return papeles.filter(func(a): return a.get_meta("p")<1.0).size()
 
 func avance(id:String) -> String:
 	match id:
@@ -479,21 +458,14 @@ func avance(id:String) -> String:
 				filas += huecos[h].filas
 				total += cupos(h)
 			return "%d/%d" % [filas,total]
-		"playon":
-			return Copy.t("lista.avance.playon",{"barridos":papeles.size()-_sueltos(),"total":papeles.size(),"toallas":toalleros.values().filter(func(t): return t.puesto).size()})
-		"bano":
-			var si := Copy.t("lista.avance.si")
-			var no := Copy.t("lista.avance.no")
-			return Copy.t("lista.avance.bano",{"papel":si if bano.rollo else no,"jabon":si if bano.jabon else no,"espejo":si if _espejo_area.get_meta("p")>=1.0 else no})
 		"tanques":
 			return Copy.t("lista.avance.tanques",{"medidos":medidas.size(),"anotados":anotadas.size()})
 	return ""
 
 ## La lista en papel. Es lo mismo que abre Tab durante las tareas.
 func leer():
-	var texto := ""
+	var texto := Copy.t("lista.orden")+"\n\n"
 	for t in TAREAS:
-		if t[0]=="playon": texto += Copy.t("lista.si_te_da_tiempo")+"\n"
 		texto += ("[ x ]  " if hecho[t[0]] else "[    ]  ")+t[1]
 		if not hecho[t[0]]: texto += "   ("+avance(t[0])+")"
 		texto += "\n"
@@ -531,20 +503,19 @@ func resolver(id:String):
 			for a in manchas: _limpiar(a)
 		"reponer":
 			for h in huecos: while huecos[h].filas<cupos(h): _reponer(h)
-		"playon":
-			for p in papeles: _barrer(p)
-			for t in toalleros: _toallas(t)
-			for k in 2: _gastar(_objeto("toallas"+str(k)))
-		"bano":
-			bano.rollo = true
-			bano.jabon = true
-			_gastar(_objeto("rollo_bano"))
-			_espejo_listo()
 		"tanques":
 			for b in BOCAS:
 				medidas[b] = true
 				anotadas[b] = true
 	_revisar()
+
+## Para los saltos del panel: la lista como la habría dejado quien llegó hasta ahí,
+## sin avisos, sustos, calma ni telemetría.
+func dar_por_hechas(ids:Array):
+	_silencioso = true
+	for id in ids: resolver(id)
+	_silencioso = false
+	_mostrar()
 
 # --- Guardar y retomar ----------------------------------------------------
 
@@ -570,28 +541,23 @@ func estado() -> Dictionary:
 	var filas := {}
 	for id in huecos: filas[id] = huecos[id].filas
 	d["huecos"] = filas
-	d["papeles"] = papeles.map(func(a): return float(a.get_meta("p")))
-	var puestos := {}
-	for id in toalleros: puestos[id] = toalleros[id].puesto
-	d["toalleros"] = puestos
-	d["bano"] = {"rollo":bano.rollo,"jabon":bano.jabon,"espejo":float(_espejo_area.get_meta("p"))}
 	d["medidas"] = medidas.keys()
 	d["anotadas"] = anotadas.keys()
-	d["gastados"] = Array(_gastados)
 	d["camioneta"] = camioneta.visible
 	d["madrugada"] = _huellas!=null
 	return d
 
-## Rearma el mundo desde estado(): tachos, bolsas, manchas, góndolas, papeles, toallas,
-## baño, tanques y tildes. No dispara sustos, avisos, sonidos ni la señal `hecha`,
-## y no toca el reloj. Un diccionario vacío (guardado viejo) deja la lista como al empezar.
+## Rearma el mundo desde estado(): tachos, bolsas, manchas, góndolas, tanques y tildes.
+## No dispara sustos, avisos, sonidos ni la señal `hecha`, y no toca el reloj.
+## Un diccionario vacío (guardado viejo) deja la lista como al empezar. Los guardados de antes
+## de la 0.8.2 traen playón, baño, toallas y seis manchas: lo que ya no está en la lista se ignora.
 func restaurar(d:Dictionary):
 	reiniciar()
 	if d.is_empty(): return
 	_silencioso = true
 	var variantes:Dictionary = d.get("sustos",{})
 	for id in variantes: if sustos.has(id): sustos[id] = int(variantes[id])
-	for id in d.get("asustado",[]): _asustado[str(id)] = true
+	for id in d.get("asustado",[]): if hecho.has(str(id)): _asustado[str(id)] = true
 	# Basura: las bolsas tiradas quedan guardadas; las sueltas, arriba de su tacho.
 	var estados:Dictionary = d.get("tachos",{})
 	var tiradas:Dictionary = d.get("tiradas",{})
@@ -621,24 +587,6 @@ func restaurar(d:Dictionary):
 	var filas:Dictionary = d.get("huecos",{})
 	for id in huecos:
 		for k in clampi(int(filas.get(id,0)),0,cupos(id)): _reponer(id)
-	# Playón.
-	var hojas:Array = d.get("papeles",[])
-	for i in mini(hojas.size(),papeles.size()):
-		var p := float(hojas[i])
-		if p>=1.0: _barrer(papeles[i])
-		else: papeles[i].set_meta("p",p)
-	var puestos:Dictionary = d.get("toalleros",{})
-	for id in toalleros: if bool(puestos.get(id,false)): _toallas(id)
-	for id in d.get("gastados",[]): _gastar(_objeto(str(id)))
-	# Baño.
-	var b:Dictionary = d.get("bano",{})
-	bano.rollo = bool(b.get("rollo",false))
-	bano.jabon = bool(b.get("jabon",false))
-	var limpio := float(b.get("espejo",0.0))
-	if limpio>=1.0: _espejo_listo()
-	else:
-		_espejo_area.set_meta("p",limpio)
-		_espejo.material_override.albedo_color.a = .72*(1.0-limpio)
 	# Tanques.
 	for id in d.get("medidas",[]): if BOCAS.has(id): medidas[str(id)] = true
 	for id in d.get("anotadas",[]): if BOCAS.has(id): anotadas[str(id)] = true
@@ -677,9 +625,6 @@ func accion(mano:RigidBody3D, blanco) -> String:
 	if tengo=="balde" and id=="pileta" and not balde_agua: return Copy.t("tareas.prompt.llenar_balde")
 	if tengo=="trapeador" and id=="balde": return Copy.t("tareas.prompt.mojar_trapeador") if balde_agua else ""
 	if tengo.begins_with("caja_") and huecos.has(id) and "hueco_"+tengo.trim_prefix("caja_")==id and huecos[id].filas<cupos(id): return Copy.t("tareas.prompt.reponer")
-	if mano.has_meta("toallas") and toalleros.has(id) and not toalleros[id].puesto: return Copy.t("tareas.prompt.poner_toallas")
-	if tengo in ["rollo","rollo_bano"] and id=="portarrollo" and not bano.rollo: return Copy.t("tareas.prompt.poner_rollo")
-	if tengo=="jabon_liquido" and id=="jabonera" and not bano.jabon: return Copy.t("tareas.prompt.cargar_jabonera")
 	if tengo=="varilla" and BOCAS.has(id) and _medicion==null: return Copy.t("tareas.prompt.medir_tanque")
 	return ""
 
@@ -688,7 +633,7 @@ func accion(mano:RigidBody3D, blanco) -> String:
 func bloquea(mano:RigidBody3D, blanco) -> bool:
 	if mano==null or accion(mano,blanco)!="": return false
 	var id := _id(blanco)
-	return tachos.has(id) or id in ["mancha","papel_suelo","espejo","portarrollo","jabonera"] or huecos.has(id) or toalleros.has(id) or BOCAS.has(id)
+	return tachos.has(id) or id in ["mancha","espejo"] or huecos.has(id) or BOCAS.has(id)
 
 ## Ayuda sin [E] para lo que se mira y todavía no se puede usar. Vacío si no corresponde.
 func indicio(mano:RigidBody3D, blanco) -> String:
@@ -699,19 +644,13 @@ func indicio(mano:RigidBody3D, blanco) -> String:
 	match id:
 		"mancha":
 			return "" if herramienta=="trapear" else prompt+"  ·  "+Copy.t("tareas.ayuda.trapeador_deposito")
-		"papel_suelo":
-			return "" if herramienta=="barrer" else Copy.t("tareas.ayuda.papel_escoba_deposito")
-		"espejo":
-			if _espejo_area.get_meta("p")>=1.0 or _huellas: return prompt
-			return "" if herramienta=="limpiar" else prompt+"  ·  "+Copy.t("tareas.ayuda.rejilla_bano")
-		"portarrollo": return prompt+"  ·  "+Copy.t("tareas.ayuda.hay_rollos_deposito")
-		"jabonera": return prompt+"  ·  "+Copy.t("tareas.ayuda.jabon_liquido_esta")
+		# El espejo se mira, no se usa: a las 03:12 dice que está empañado.
+		"espejo": return prompt
 	if huecos.has(id):
 		var falta := id.trim_prefix("hueco_")
 		var tengo := _id(mano)
 		if tengo.begins_with("caja_") and tengo!="caja_"+falta: return Copy.t("tareas.ayuda.aca_van_no",{"falta":falta,"otra":tengo.trim_prefix("caja_")})
 		return prompt+"  ·  "+Copy.t("tareas.ayuda.caja_en_deposito",{"falta":falta})
-	if toalleros.has(id): return prompt+"  ·  "+Copy.t("tareas.ayuda.rollos_toallas_deposito")
 	if BOCAS.has(id):
 		if _medicion: return Copy.t("tareas.ayuda.midiendo")
 		return prompt+"  ·  "+Copy.t("tareas.ayuda.varilla_esta_playon")
@@ -724,8 +663,6 @@ func clic(mano:RigidBody3D) -> String:
 	if mano==null: return ""
 	match str(mano.get_meta("herramienta","")):
 		"trapear": return Copy.t("tareas.prompt.trapear")
-		"barrer": return Copy.t("tareas.prompt.barrer")
-		"limpiar": return Copy.t("tareas.prompt.limpiar")
 	return ""
 
 ## Una sola instrucción para la herramienta en la mano según lo que se mira.
@@ -742,17 +679,6 @@ func instruccion(mano:RigidBody3D, blanco) -> String:
 			var resto := Copy.t("tareas.ayuda.queda_1_mancha") if quedan==1 else Copy.t("tareas.ayuda.quedan_manchas",{"n":quedan})
 			if id=="mancha": return (_barra(Copy.t("tareas.ayuda.trapeando")) if avance_frote>=0.0 else Copy.t("tareas.ayuda.mantene_trapear"))+"  ·  "+resto
 			return Copy.t("tareas.ayuda.trapeador_mojado")+"  ·  "+resto
-		"barrer":
-			var quedan := _sueltos()
-			if quedan==0: return Copy.t("tareas.ayuda.playon_barrido")
-			var resto := Copy.t("tareas.ayuda.queda_1_papel") if quedan==1 else Copy.t("tareas.ayuda.quedan_papeles",{"n":quedan})
-			if id=="papel_suelo": return (_barra(Copy.t("tareas.ayuda.barriendo")) if avance_frote>=0.0 else Copy.t("tareas.ayuda.mantene_barrer"))+"  ·  "+resto
-			return Copy.t("tareas.ayuda.escoba_playon",{"resto":resto})
-		"limpiar":
-			if _espejo_area.get_meta("p")>=1.0: return Copy.t("tareas.ayuda.rejilla")
-			if _huellas: return Copy.t("tareas.ayuda.vaho_volvia_apenas") if id=="espejo" else Copy.t("tareas.ayuda.rejilla")
-			if id=="espejo": return _barra(Copy.t("tareas.ayuda.limpiando")) if avance_frote>=0.0 else Copy.t("tareas.ayuda.mantene_espejo")
-			return Copy.t("tareas.ayuda.rejilla_espejo_bano")
 	return ""
 
 func _barra(verbo:String) -> String:
@@ -804,33 +730,12 @@ func ejecutar(mano:RigidBody3D, blanco):
 		# Si se mantiene E, sigue reponiendo de a uno (turno.gd avisa cuando se suelta).
 		_reponiendo = id if huecos[id].filas<cupos(id) else ""
 		_intervalo = REPONER_CADA
-	elif mano.has_meta("toallas") and toalleros.has(id):
-		if toalleros[id].puesto: return
-		_toallas(id)
-		_gastar(mano)
-	elif tengo in ["rollo","rollo_bano"] and id=="portarrollo":
-		if bano.rollo: return
-		bano.rollo = true
-		_gastar(mano)
-		j.sonido.play_fx("papel",_rollo_puesto.global_position)
-		_revisar()
-	elif tengo=="jabon_liquido" and id=="jabonera":
-		if bano.jabon: return
-		bano.jabon = true
-		j.sonido.play_fx("vaciar",blanco.global_position)
-		_revisar()
 	elif tengo=="varilla" and BOCAS.has(id):
 		if _medicion==null: _medir(id)
 
 ## Se soltó la E: corta la reposición sostenida.
 func soltar_e():
 	_reponiendo = ""
-
-func _gastar(b:RigidBody3D):
-	if b==null: return
-	_guardar(b)
-	var id := _id(b)
-	if not _gastados.has(id): _gastados.append(id)
 
 func _abrir(abrir:bool):
 	if _tapa_abierta==abrir: return
@@ -886,12 +791,6 @@ func _reponer(id:String):
 	if _silencioso: return
 	j.sonido.play_fx("estante",h.area.global_position)
 	if _llenos()==2 and h.filas>=cupos(id): _susto("reponer")
-	_revisar()
-
-func _toallas(id:String):
-	toalleros[id].puesto = true
-	toalleros[id].vis.show()
-	if not _silencioso: j.sonido.play_fx("papel",toalleros[id].vis.global_position)
 	_revisar()
 
 func _medir(id:String):
@@ -1006,15 +905,9 @@ func frotar(blanco, dt:float) -> bool:
 				return false
 			dura = 1.6
 			fx = "trapear"
-		"barrer>papel_suelo":
-			dura = .9
-			fx = "barrer"
-		"limpiar>espejo":
-			dura = 3.0
-			fx = "frotar"
 		_: return false
-	# Lo ya limpio (o el espejo que se volvió a empañar) no se sigue frotando.
-	if float(blanco.get_meta("p",0.0))>=1.0 or (id=="espejo" and _huellas): return false
+	# Lo ya limpio no se sigue frotando.
+	if float(blanco.get_meta("p",0.0))>=1.0: return false
 	var p:float = minf(1.0,float(blanco.get_meta("p",0.0))+dt/dura)
 	blanco.set_meta("p",p)
 	avance_frote = p
@@ -1023,27 +916,10 @@ func frotar(blanco, dt:float) -> bool:
 	if _ruido<=0.0:
 		_ruido = .5
 		j.sonido.play_fx(fx,blanco.global_position)
-	match id:
-		"mancha":
-			# El trapeador va borrando el barro del mismo piso.
-			blanco.get_meta("vis").fuerza = _resto_barro(p)
-			if p>=1.0: _limpiar(blanco)
-		"papel_suelo":
-			if p>=1.0: _barrer(blanco)
-		"espejo":
-			var c:Color = _espejo.material_override.albedo_color
-			c.a = .72*(1.0-p)
-			_espejo.material_override.albedo_color = c
-			if p>=1.0:
-				_espejo_listo()
-				_susto("bano")
-				_revisar()
+	# El trapeador va borrando el barro del mismo piso.
+	blanco.get_meta("vis").fuerza = _resto_barro(p)
+	if p>=1.0: _limpiar(blanco)
 	return true
-
-func _espejo_listo():
-	_espejo_area.set_meta("p",1.0)
-	_espejo_area.set_meta("prompt",Copy.t("tareas.prompt.espejo"))
-	_espejo.hide()
 
 ## Cuánto barro se ve a medio trapear. Lineal, a dos tercios ya no se distinguía del piso a oscuras y
 ## la lista seguía diciendo que faltaba una: queda a la vista hasta la última pasada.
@@ -1057,15 +933,7 @@ func _limpiar(a:Area3D):
 	a.hide()
 	a.collision_layer = 0
 	humedo = maxi(0,humedo-1)
-	if manchas.size()-_sucias()==3: _susto("trapear")
-	_revisar()
-
-func _barrer(a:Area3D):
-	if not a.visible: return
-	a.set_meta("p",1.0)
-	a.hide()
-	a.collision_layer = 0
-	if papeles.size()-_sueltos()==3: _susto("playon")
+	if manchas.size()-_sucias()==2: _susto("trapear")
 	_revisar()
 
 func _revisar():
@@ -1073,8 +941,6 @@ func _revisar():
 	if not hecho.basura and en_contenedor>=3 and tachos.values().all(func(t): return t.estado=="nuevo"): completar("basura")
 	if not hecho.trapear and _sucias()==0: completar("trapear")
 	if not hecho.reponer and _llenos()==huecos.size(): completar("reponer")
-	if not hecho.playon and _sueltos()==0 and toalleros.values().all(func(t): return t.puesto): completar("playon")
-	if not hecho.bano and bano.rollo and bano.jabon and _espejo_area.get_meta("p")>=1.0: completar("bano")
 	if not hecho.tanques and anotadas.size()>=2: completar("tanques")
 
 # --- Sobresaltos y pistas -------------------------------------------------
@@ -1101,29 +967,11 @@ func _susto(id:String):
 			s.golpe("carton",Vector3(6.8,1.4,4.5),7.0)
 		"reponer1":
 			s.golpe("lata",Vector3(3.3,.5,1.3),5.0)
-		"playon0":
-			s.play_fx("rafaga",j.nico.position+Vector3.UP)
-			for p in papeles.slice(0,2):
-				p.set_meta("p",0.0)
-				p.show()
-				p.collision_layer = 2
-			aviso = Copy.t("tareas.susto.rafaga")
-		"playon1":
+		"tanques0":
 			if camioneta.visible:
 				_faros_camioneta()
 			else:
 				s.play_fx("perro",Vector3(-20,1,-35))
-		"bano0":
-			s.play_fx("rafaga",Vector3(11.13,2.23,-3.75))
-			aviso = Copy.t("tareas.susto.rejilla")
-		"bano1":
-			if j.edificio.puertas.has("bano") and j.edificio.puertas.bano.abierta:
-				var fx:String = j.edificio.mover("bano",j.nico.position)
-				if fx!="" and fx.length()<=10: s.play_fx(fx,j.edificio.puertas.bano.area.global_position)
-			else:
-				s.play_fx("rafaga",Vector3(11.13,2.23,-3.75))
-		"tanques0":
-			s.play_fx("perro",Vector3(-20,1,-35))
 		"tanques1":
 			s.play_fx("portazo",camioneta.global_position if camioneta.visible else Vector3(-30,1,-22))
 	if aviso!="":
@@ -1173,8 +1021,7 @@ func de_madrugada():
 		marca.rotation = Vector3(PI/2,0,[.2,-.2,.03][k])
 		marca.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_pisadas([Vector3(2.7,0,-4.5),Vector3(5.4,0,-4.7),Vector3(7.3,0,-3.6),Vector3(8.3,0,-1.7),Vector3(9.1,0,-.45),Vector3(10.0,0,-.55)])
-	# Alguien usó el baño: el espejo se volvió a empañar y le pasaron la mano para mirarse.
-	# Ya no se limpia: el vaho vuelve apenas lo frota la rejilla.
+	# Alguien usó el baño: el espejo se empañó y le pasaron la mano para mirarse.
 	_espejo.show()
 	_espejo.material_override.albedo_texture = _vaho
 	_espejo.material_override.albedo_color = Color("#dde4e2",.94)
