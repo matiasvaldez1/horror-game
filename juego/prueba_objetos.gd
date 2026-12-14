@@ -206,6 +206,50 @@ func ejecutar():
 	await cuadros(2)
 	verificar(botella.visible and m.cargado and m.en_anafe,"reiniciar objetos y mate")
 
+	# Escoba y trapeador soltados con Q frente al estante del depósito, mirando derecho: no quedan
+	# en la ranura entre el estante y la pared y se pueden volver a agarrar.
+	for id in ["trapeador","escoba"]:
+		var h:RigidBody3D = o.lista.filter(func(b): return b.get_meta("id")==id)[0]
+		for paso in 6:
+			var x := 6.0+paso*.17
+			var z := 1.07+(paso%3)*.07
+			o.agarrar(h)
+			await mirar(Vector3(x,.02,z),Vector3(x,1.6,-1.0))
+			await cuadros(20)
+			tecla(KEY_Q)
+			await segundos(2.0)
+			verificar(h.global_position.z>.81 or h.global_position.z<.07 or h.global_position.x<5.3 or h.global_position.x>8.3,"%s fuera de la ranura del estante (%.2f, %.2f, %.2f)" % [id,h.global_position.x,h.global_position.y,h.global_position.z])
+			await mirar(Vector3(x,.02,1.75),h.global_position)
+			verificar(j.blanco==h,"%s se vuelve a apuntar desde el frente, vi %s" % [id,str(j.blanco)])
+			tecla(KEY_E)
+			verificar(o.mano==h,"volver a agarrar %s" % id)
+			o.soltar()
+			o.reponer(h)
+			await cuadros(5)
+
+	# Con algo en la mano y una [E] a la vista, el clic corto usa (la pava al anafe) y no revolea.
+	o.agarrar(m.pava)
+	await cuadros(10)
+	m.ejecutar(m.pava,area("pileta"))
+	await mirar(Vector3(2.3,.02,3.75),area("anafe").global_position)
+	verificar(m.accion(o.mano,j.blanco)!="","ofrecer la pava al anafe, vi "+str(j.blanco))
+	boton(MOUSE_BUTTON_LEFT,true)
+	await cuadros(1)
+	boton(MOUSE_BUTTON_LEFT,false)
+	verificar(m.en_anafe and o.mano==null,"el clic corto apoya la pava en el anafe")
+	# Sostenido, carga y revolea igual.
+	var suelta:RigidBody3D = o.lista.filter(func(b): return b.get_meta("material")=="lata" and b.visible and not b.freeze)[0]
+	o.agarrar(suelta)
+	await mirar(Vector3(2.3,.02,3.75),area("anafe").global_position)
+	boton(MOUSE_BUTTON_LEFT,true)
+	await segundos(.4)
+	boton(MOUSE_BUTTON_LEFT,false)
+	verificar(o.mano==null and suelta.linear_velocity.length()>2.0,"el clic sostenido revolea (%.1f m/s)" % suelta.linear_velocity.length())
+	await segundos(.5)
+	o.reiniciar()
+	m.reiniciar()
+	await cuadros(2)
+
 	# Charla: entra suave, encuadra la cara, escribe letra por letra y sale.
 	j.nico.position = Vector3(-.17,.02,4.27)
 	j.gente.ubicar("mariana",Vector3(-.2,0,1.05),0.0)
