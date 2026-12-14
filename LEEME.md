@@ -1,7 +1,14 @@
 # Turno noche · Despertame a las tres y media
 
-## Versión 0.8 (en curso)
+## Versión 0.8
 
+- **Física con Jolt.** Lo apoyado queda quieto y sobre la superficie: el mate, el termo y las latas ya no cabecean solos ni se hunden. Lo que tenés en la mano se dibuja en la pose de cada cuadro y no tiembla delante de la cámara.
+- **Copy centralizado.** Todo el texto que ve el jugador está en `juego/copy/textos.md`, ordenado como se juega. `python3 herramientas/copy.py` valida y regenera `juego/copy/INDICE.md` con dónde se usa cada clave.
+- **Carteles.** Los carteles de la gomería, baños, depósito, contenedor, tanques, ruta y afueras salen de un atlas generado por `herramientas/carteles.py`, con chapa pintada, esmalte, esténcil, vinilo, placa vial y desgaste.
+- **Chiquito.** Ladridos de alerta, juego y amenaza, gruñidos, gemidos, olfateo, lamidas, cola, agua, suspiro y ronquido; la caricia tiene gesto. La cucha, la manta y el plato tienen nombre (ya no dicen «null»).
+- **Caras.** Un poco más raras: ojos desparejos, pupilas chicas, piel fría, boca que llega tarde a la voz. El hombre es el más extraño; Sergio y Mariana apenas.
+- **Rendimiento.** `produccion/RENDIMIENTO.md` con el plan y `juego/medir_rendimiento.gd -- --presupuesto`. El tirón de las 03:12 bajó de 187 a 36 ms.
+- **Documentación.** Guía visual del código en `produccion/guia/index.html` y auditoría de la demo en `produccion/AUDITORIA-0.8.md`.
 - **Las afueras.** Desde el playón se puede salir a la ruta. Enfrente hay un campo con pasto alto que se mueve con el viento, alambrados de quebracho torcidos y caídos, una tranquera abierta hacia los ranchos de la estancia (las ventanas que se veían prendidas ahora tienen casa), postes de luz de madera con sus cables colgando a lo largo de la ruta, un árbol seco, un molino que gira con el viento y su tanque australiano, una camioneta oxidada y carteles: vialidad, velocidad máxima, distancias, «Se vende campo», un loteo, «Prohibido arrojar basura» con el basural al pie y dos publicidades viejas. Sobre la banquina está la garita del colectivo.
 - **Paraje El Tala.** Por el camino de tierra que sale de la ruta se llega a un caserío de pocas cuadras: calles de tierra con cunetas, un tramo de asfalto roto hasta el cartel de «Fin del asfalto», siete casas bajas (algunas con luz, una con el televisor prendido), el almacén Los Primos con la persiana baja, una plaza con hamaca y subibaja, la capilla, el Club Social y Deportivo Km 412 y un baldío. Casi todo está a oscuras: hay dos faroles y el foco del club. De lejos, la estación es lo único que brilla.
 - **Bordes.** Lo caminable mide unos 250 por 210 m. Lo cierran los alambrados, los caballetes de Vialidad en las puntas de la ruta y la tranquera del fondo del pueblo, y Nico lo dice cuando llega («Más allá no hay nada. Mejor no alejarme de la estación.»). Desde las 03:12 la ruta se vuelve a cerrar: Nico no deja la estación sola.
