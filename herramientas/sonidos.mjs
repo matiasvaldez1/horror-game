@@ -1320,3 +1320,29 @@ noise(.01,.2,.14,900,.7,4,.02,.03);tone(.01,.2,.03,240,180,4,.02,.03)
 impulse(.22,190,.2,.8)
 for(let i=0;i<6;i++){const f=3800+1600*rng();tone(.23+.1*rng(),.08,.05,f,f,40,.001)}
 save('mostrador_cajon',.66)
+
+// Mate (0.7): sorbos por la bombilla y el ruido del mate vacío. Semilla propia.
+seed=41203006
+// Sorbo: el agua sube por la bombilla con un chupido que se afina y tragos chicos de líquido.
+for(let v=0;v<4;v++){
+  const d=.52+.22*rng(), s=.9+.2*rng()
+  start(d+.12)
+  sweep(.02,d,.55,u=>(420+900*u)*s,2.4,.06,.12)
+  noise(.02,d,.1,3600*s,.7,0,.08,.14)
+  for(let t=.06;t<d;t+=.035+.05*rng()) noise(t,.05,.12+.2*rng(),(700+700*rng())*s,2.2,28,.004)
+  bubbles(.08,d,10+Math.floor(8*rng()),220*s,520*s,.06,38)
+  tone(d*.82,.09,.09,170*s,120*s,30,.004)
+  save('mate_sorbo'+v,.58)
+}
+// Vacío: primero agua, después aire que cruza la yerba mojada. El chisporroteo sube y se apaga.
+start(1.45)
+sweep(.02,.36,.5,u=>500+700*u,2.4,.05,.08)
+bubbles(.05,.35,12,240,480,.06,38)
+for(let t=.28;t<1.32;t+=.008+.012*rng()){
+  const u=(t-.28)/1.04, env=Math.sin(Math.PI*Math.min(1,u*1.25))
+  noise(t,.022,(.25+.55*rng())*env,900+2600*rng(),1.6,110,.0006)
+  if(rng()<.18) tone(t,.03,.06*env,300+500*rng(),700+900*rng(),60,.001,.01)
+}
+sweep(.28,1.08,.22,u=>3200+1400*Math.sin(Math.PI*u),.9,.08,.3)
+noise(.3,1,.08,650,1.2,1.2,.05,.3)
+save('mate_vacio',.66)

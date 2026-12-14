@@ -13,6 +13,15 @@ const MESADA_Y := .9472
 ## Fracción de pava por segundo que se va mientras hierve a borbotones.
 const GASTO_HERVOR := .005
 const RICO := ["Rico.","Justo como me gusta.","Mate y ruta 3. No pedía mucho más.","Con este frío era lo único que andaba bien.","Uno más y vuelvo a la caja."]
+## Cebadas que aguanta la yerba antes de quedar lavada.
+const LAVADO := 12
+## Sorbos que da cada cebada, entre el mínimo y el máximo.
+const SORBOS := Vector2i(3,5)
+## Radio de la boca por dentro: la yerba y el agua llegan hasta la pared.
+const BOCA := .0305
+## Verde de la yerba nueva y el verde amarronado pálido de la yerba lavada.
+const VERDE := Color("#6f9a2c")
+const LAVADA := Color("#9c9468")
 var j
 var g
 var o
@@ -21,7 +30,10 @@ var pava:RigidBody3D
 var termo:RigidBody3D
 var yerba:RigidBody3D
 var bombilla:RigidBody3D
-var _yerba_vis:Node3D
+var _yerba_vis:MeshInstance3D
+var _interior:MeshInstance3D
+var _mat_seca:StandardMaterial3D
+var _mat_mojada:StandardMaterial3D
 var _bombilla_vis:Node3D
 var _agua_vis:MeshInstance3D
 var _bobina:MeshInstance3D
@@ -51,7 +63,14 @@ var cebado_temp := 0.0
 var sucio := false
 var tapada := false
 var quemado := false
-var cebadas := 15
+var cebadas := 2
+## Sorbos que le quedan a la cebada y los que tenía al cebarla (para el nivel del agua).
+var sorbos := 0
+var sorbos_cebada := 0
+## La yerba se secó en la hora que pasó: ya no brilla, pero sigue igual de lavada.
+var seco := false
+var _agua_y := 0.0
+var _sorbo_n := 0
 var movido := 0.0
 # Agua.
 var pava_agua := 0.0
@@ -99,15 +118,10 @@ func build(juego, objetos):
 	g.action(self,TACHO+Vector3.UP*.5,Vector3(.36,.14,.36),"tacho","Tacho de basura")
 	# Mate, termo y yerba quedan sobre el mostrador, donde estaban en la 0.1.
 	mate = o.nuevo("mate","mate",Vector3(.37,1.014,2.28),"simple",Vector3(.045,.095,.045),"#71381f",.15,"madera")
-	g.cyl(mate,Vector3(0,-.042,0),.033,.016,"#4c2c20",10)
-	g.cyl(mate,Vector3(0,.045,0),.047,.012,"#c2ad8b",10)
-	_yerba_vis = Node3D.new()
-	mate.add_child(_yerba_vis)
-	g.cyl(_yerba_vis,Vector3.ZERO,.039,.03,"#5d6b2c",10)
-	_agua_vis = g.cyl(mate,Vector3(.012,.047,0),.022,.004,"#2f3a17",8)
+	_calabaza()
 	_bombilla_vis = Node3D.new()
 	mate.add_child(_bombilla_vis)
-	_bombilla_vis.position = Vector3(.016,.075,0)
+	_bombilla_vis.position = Vector3(.02,.075,0)
 	_bombilla_vis.rotation.z = -.32
 	g.cyl(_bombilla_vis,Vector3.ZERO,.0045,.2,"#d6d2c4",6)
 	g.cyl(_bombilla_vis,Vector3(0,.1,0),.006,.012,"#b49a55",6)
@@ -144,6 +158,153 @@ func build(juego, objetos):
 	_canilla = j.sonido.bucle("canilla_chorro",self,-12.0,1.8)
 	_canilla.position = PILETA
 	reiniciar()
+
+## La calabaza abierta: el cilindro de objetos.nuevo() queda solo como colisión. Por la boca
+## se ven la virola, la yerba armada en montañita y el agua cuando está cebado.
+func _calabaza():
+	for c in mate.get_children():
+		if c is MeshInstance3D: c.queue_free()
+	var afuera := _torno(PackedVector2Array([Vector2(0,-.0475),Vector2(.026,-.0475),Vector2(.034,-.044),Vector2(.041,-.036),Vector2(.046,-.022),Vector2(.047,-.008),Vector2(.045,.008),Vector2(.041,.021),Vector2(.037,.031),Vector2(.0345,.039)]),20)
+	_pieza(afuera,_material(Color("#71381f"),.8))
+	_interior = _pieza(_torno(PackedVector2Array([Vector2(.0345,.039),Vector2(.031,.034),Vector2(BOCA,.015),Vector2(.029,.004),Vector2(.02,-.003),Vector2(0,-.005)]),20),_material(Color("#3a2416"),.9))
+	g.cyl(mate,Vector3(0,-.043,0),.03,.009,"#4c2c20",12)
+	# La virola de alpaca sobre el borde.
+	var virola := TorusMesh.new()
+	virola.inner_radius = .0305
+	virola.outer_radius = .0375
+	virola.rings = 20
+	virola.ring_segments = 6
+	var anillo := _pieza(virola,_material(Color("#c4beb0"),.35,.6))
+	anillo.position.y = .039
+	_mat_seca = _material(VERDE,.95)
+	_mat_seca.albedo_texture = _textura_yerba()
+	_mat_mojada = _material(VERDE.darkened(.45),.38)
+	_mat_mojada.albedo_texture = _mat_seca.albedo_texture
+	_mat_mojada.metallic_specular = .7
+	_yerba_vis = _pieza(ArrayMesh.new(),null)
+	# El agua: un disco que llega a la pared y deja asomar la montañita.
+	var disco := CylinderMesh.new()
+	disco.top_radius = BOCA
+	disco.bottom_radius = BOCA
+	disco.height = .0012
+	disco.radial_segments = 20
+	disco.rings = 0
+	var agua := _material(Color(.36,.4,.16,.82),.06,.15)
+	agua.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	agua.metallic_specular = 1.0
+	_agua_vis = _pieza(disco,agua)
+
+func _pieza(malla:Mesh, m:Material) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	n.mesh = malla
+	n.material_override = m
+	mate.add_child(n)
+	return n
+
+func _material(color:Color, aspereza:float, metal:=0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = aspereza
+	m.metallic = metal
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+## Superficie de revolución con el perfil (radio, altura). Las normales salen del perfil:
+## hacia afuera mientras sube y hacia el eje cuando baja por dentro.
+func _torno(perfil:PackedVector2Array, lados:int) -> ArrayMesh:
+	var normales := PackedVector2Array()
+	for i in perfil.size():
+		var a := perfil[maxi(i-1,0)]
+		var b := perfil[mini(i+1,perfil.size()-1)]
+		var d := (b-a).normalized()
+		normales.append(Vector2(d.y,-d.x))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in perfil.size()-1:
+		for k in lados:
+			var esquinas := [[i,k],[i+1,k],[i+1,k+1],[i,k],[i+1,k+1],[i,k+1]]
+			for e in esquinas:
+				var p := perfil[e[0]]
+				var n := normales[e[0]]
+				var t := TAU*float(e[1])/lados
+				st.set_normal(Vector3(cos(t)*n.x,n.y,sin(t)*n.x).normalized())
+				st.add_vertex(Vector3(cos(t)*p.x,p.y,sin(t)*p.x))
+	return st.commit()
+
+## Hojas, palitos y polvo de yerba en gris: el color lo pone el material según lo lavada que esté.
+static var _grano:ImageTexture
+func _textura_yerba() -> ImageTexture:
+	if _grano: return _grano
+	var img := Image.create_empty(128,128,false,Image.FORMAT_RGB8)
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 1406
+	for y in 128:
+		for x in 128:
+			var v := azar.randf_range(.66,.9)
+			img.set_pixel(x,y,Color(v,v,v*.95))
+	for i in 1400:
+		var x := azar.randi_range(0,126)
+		var y := azar.randi_range(0,126)
+		var v := azar.randf_range(.3,.5)
+		for d in [Vector2i(0,0),Vector2i(1,0),Vector2i(0,1)]:
+			if azar.randf()<.8: img.set_pixelv(Vector2i(x,y)+d,Color(v,v*1.05,v*.85))
+	# Palitos claros, más amarillos.
+	for i in 170:
+		var p := Vector2(azar.randf_range(4,124),azar.randf_range(4,124))
+		var rumbo := Vector2.RIGHT.rotated(azar.randf()*TAU)
+		var v := azar.randf_range(1.0,1.15)
+		for l in azar.randi_range(3,7):
+			var q := Vector2i(p+rumbo*l)
+			img.set_pixelv(q.clamp(Vector2i.ZERO,Vector2i(127,127)),Color(minf(1.0,v*1.08),minf(1.0,v),v*.62))
+	img.generate_mipmaps()
+	_grano = ImageTexture.create_from_image(img)
+	return _grano
+
+## Alto de la yerba en el punto (x, z) de la boca. Armada, la montañita sube del lado contrario
+## a la bombilla (+x) y deja un pocito donde entra el agua.
+func _alto_yerba(x:float, z:float) -> float:
+	var grano := sin(x*1300.0+z*410.0)*sin(z*1150.0-x*520.0)*.0009+sin(x*2900.0-z*2300.0)*.0004
+	if not montana: return .027+grano
+	var s := smoothstep(-BOCA,BOCA,x)
+	var pozo := .006*exp(-(pow(x-.013,2)+z*z)/.00009)
+	return lerpf(.0372,.011,s)-pozo+grano*1.4
+
+## La montañita como malla: lo que el agua ya tocó va en otra superficie, más oscura y brillante.
+func _armar_yerba():
+	var hasta := -1.0
+	if cebadas>0 and not seco: hasta = .021+.0011*cebadas
+	if cebado: hasta = maxf(hasta,_agua_y+.002)
+	var partes := [SurfaceTool.new(),SurfaceTool.new()]
+	var usadas := [0,0]
+	for st in partes: st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var anillos := 9
+	var lados := 28
+	var punto := func(i:int,k:int) -> Vector3:
+		var r := BOCA*float(i)/anillos
+		var t := TAU*float(k)/lados
+		var x := cos(t)*r
+		var z := sin(t)*r
+		return Vector3(x,_alto_yerba(x,z),z)
+	for i in anillos:
+		for k in lados:
+			var tris := [[punto.call(i,k),punto.call(i+1,k),punto.call(i+1,k+1)]]
+			if i>0: tris.append([punto.call(i,k),punto.call(i+1,k+1),punto.call(i,k+1)])
+			for tri in tris:
+				var medio:float = (tri[0].y+tri[1].y+tri[2].y)/3.0
+				var cual := 1 if medio<hasta+sin(tri[0].x*900.0)*.0012 else 0
+				usadas[cual] += 1
+				for v in tri:
+					var d := .0006
+					var n := Vector3(_alto_yerba(v.x-d,v.z)-_alto_yerba(v.x+d,v.z),2.0*d,_alto_yerba(v.x,v.z-d)-_alto_yerba(v.x,v.z+d)).normalized()
+					partes[cual].set_normal(n)
+					partes[cual].set_uv(Vector2(v.x,v.z)/(BOCA*2.0)+Vector2(.5,.5))
+					partes[cual].add_vertex(v)
+	var malla := ArrayMesh.new()
+	for c in 2:
+		if usadas[c]==0: continue
+		partes[c].commit(malla)
+		malla.surface_set_material(malla.get_surface_count()-1,_mat_mojada if c==1 else _mat_seca)
+	_yerba_vis.mesh = malla
 
 func _particulas(padre:Node3D, pos:Vector3, cantidad:int, vida:float, color:Color, radio:float, gravedad:Vector3, rumbo:Vector3, abre:float, vel_min:float, vel_max:float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
@@ -196,7 +357,12 @@ func reiniciar():
 	tapada = false
 	quemado = false
 	prestado = false
-	cebadas = 15
+	# Sergio dejó el mate armado y con un par de cebadas: se puede tomar apenas se ceba.
+	cebadas = 2
+	sorbos = 0
+	sorbos_cebada = 0
+	seco = false
+	_agua_y = 0.0
 	pava_agua = 0.0
 	pava_temp = 18.0
 	termo_agua = .5
@@ -234,15 +400,22 @@ func _soltar_bombilla(pos:Vector3):
 
 func _mostrar():
 	_yerba_vis.visible = cargado
-	_yerba_vis.position = Vector3(-.008 if montana else 0.0,.028,0)
-	_yerba_vis.rotation.z = .32 if montana else 0.0
+	if cargado: _armar_yerba()
 	_bombilla_vis.visible = puesta
-	_agua_vis.visible = cebado
+	_agua_vis.visible = cebado and cargado
+	_agua_vis.position.y = _agua_y
 	_bobina.material_override = g.material("#d4431b",1.5) if anafe else g.material("#3a2a22")
-	var tono := "#5d6b2c"
-	if sucio or cebadas>=10: tono = "#4a5426"
-	if not montana and cargado: tono = "#6f7c3a"
-	_yerba_vis.get_child(0).material_override = g.material(tono)
+	# De verde vivo a verde amarronado pálido con cada cebada. Quemada, más oscura; seca, opaca.
+	var tono := VERDE.lerp(LAVADA,clampf(float(cebadas)/LAVADO,0.0,1.0))
+	if quemado: tono = tono.darkened(.25)
+	if seco: tono = tono.lerp(Color("#a8a27c"),.25)
+	_mat_seca.albedo_color = tono
+	_mat_mojada.albedo_color = tono.darkened(.48)
+	# Sin yerba, la calabaza por dentro: oscura, verdosa si quedó sucia.
+	_interior.material_override.albedo_color = Color("#3b3a1e") if sucio else Color("#3a2416")
+
+func lavado() -> bool:
+	return cargado and cebadas>=LAVADO
 
 func _id(n) -> String:
 	return str(n.get_meta("id")) if is_instance_valid(n) and n.has_meta("id") else ""
@@ -277,6 +450,15 @@ func uso(mano:RigidBody3D) -> String:
 	if cebado and puesta: return "Tomar"
 	if cargado and not puesta and not montana: return "Tapar y sacudir"
 	return ""
+
+## Con el mate en la mano y sin [R], lo que le falta para tomar. Desde las 03:12 no se guía.
+func indicio(mano:RigidBody3D) -> String:
+	if mano!=mate or uso(mano)!="": return ""
+	if j.historia.activo and j.historia.etapa in j.historia.SIN_AVISO: return ""
+	if not cargado: return "Sucio  ·  enjuagalo en la pileta" if sucio else "Vacío  ·  echale yerba"
+	if lavado(): return "Lavado  ·  tirá la yerba en el tacho"
+	if not puesta: return "Sin bombilla"
+	return "Sin agua  ·  cebalo con el termo o la pava"
 
 func ejecutar(mano:RigidBody3D, blanco):
 	var id := _id(blanco)
@@ -344,7 +526,7 @@ func ejecutar(mano:RigidBody3D, blanco):
 		"mate>ruben":
 			if not cebado: return
 			cebado = false
-			cebadas += 1
+			sorbos = 0
 			j.hud.aviso("—Gracias, pibe. Si golpean la chapa, preguntá quién es antes de abrir.",5.5)
 		"mate>hombre":
 			if not cebado: return
@@ -358,6 +540,8 @@ func _echar_yerba():
 		cargado = true
 		montana = false
 		cebadas = 0
+		sorbos = 0
+		seco = false
 		quemado = false
 		j.sonido.play_fx("yerba",mate.global_position)
 		j.hud.aviso("Hasta las tres cuartas partes. Ahora tapar y sacudir.  [R]")
@@ -384,6 +568,8 @@ func usar(mano:RigidBody3D):
 		j.hud.aviso("La destapé moviéndola un poquito. Mal hecho, pero salía.")
 	elif cebado and not puesta: j.hud.aviso("Sin bombilla no se podía tomar.")
 	elif cebado: _tomar()
+	elif lavado(): j.hud.aviso("Está lavado. Había que tirar la yerba en el tacho y armar otro.")
+	elif cargado and puesta: j.hud.aviso("Estaba vacío. Lo cebaba con el termo o con la pava.")
 	elif cargado and not puesta and not montana:
 		montana = true
 		o.sacudir(.8)
@@ -396,7 +582,10 @@ func _cebar(fuente:String):
 		j.hud.aviso("Le faltaba la bombilla." if cargado else "Le faltaba yerba.")
 		return
 	if cebado:
-		j.hud.aviso("Ya estaba cebado.  [R] Tomar")
+		j.hud.aviso("Todavía tenía agua.  [R] Tomar")
+		return
+	if lavado():
+		j.hud.aviso("Está lavado. Había que tirar la yerba en el tacho y armar otro.")
 		return
 	var agua := pava_agua if fuente=="pava" else termo_agua
 	var temp := pava_temp if fuente=="pava" else termo_temp
@@ -407,6 +596,12 @@ func _cebar(fuente:String):
 	else: termo_agua = maxf(0.0,termo_agua-.04)
 	cebado = true
 	cebado_temp = temp
+	cebadas += 1
+	sorbos = randi_range(SORBOS.x,SORBOS.y)
+	sorbos_cebada = sorbos
+	seco = false
+	# El agua llega al borde y en un momento la yerba la chupa.
+	_agua_y = .0345
 	j.sonido.play_fx("cebar",mate.global_position)
 	if temp>=93.0 and not quemado:
 		quemado = true
@@ -415,23 +610,31 @@ func _cebar(fuente:String):
 		j.hud.aviso("El agua estaba tibia.")
 	if not montana and randf()<.4: tapada = true
 
+## Un sorbo. El agua baja; el último suena a mate vacío y Nico, a veces, dice algo.
 func _tomar():
 	o.sorbo = 1.25
-	j.sonido.play_fx("sorbo",mate.global_position)
 	if tapada:
+		j.sonido.play_fx("sorbo",mate.global_position)
 		j.hud.aviso("No salía nada. Se había tapado la bombilla.  [R]")
 		return
+	# El panel de desarrollo marca cebado sin sorbos: alcanza para uno.
+	sorbos = maxi(sorbos,1)-1
+	if sorbos>0:
+		j.sonido.play_fx("mate_sorbo%d" % _sorbo_n,mate.global_position)
+		_sorbo_n = (_sorbo_n+1)%4
+		return
 	cebado = false
-	cebadas += 1
-	get_tree().create_timer(.85).timeout.connect(func(): j.sonido.play_fx("sorbo_fin",mate.global_position))
-	var frase:String = RICO[_rico%RICO.size()]
-	_rico += 1
+	j.sonido.play_fx("mate_vacio",mate.global_position)
+	var frase := ""
 	if quemado: frase = "Amargo. La yerba quemada no se arregla."
 	elif cebado_temp<55.0: frase = "Tibio. Así no se puede."
 	elif cebadas==1: frase = "El primero, amargo. Como siempre."
-	elif cebadas>=14: frase = "Lavadísimo. Había que cambiar la yerba."
-	elif cebadas>=10: frase = "Ya estaba lavado."
-	j.hud.aviso(frase)
+	elif cebadas>=LAVADO: frase = "Está lavado."
+	elif cebadas==LAVADO-2: frase = "Se estaba lavando."
+	elif cebadas%3==0:
+		frase = RICO[_rico%RICO.size()]
+		_rico += 1
+	if frase!="": j.hud.aviso(frase)
 	if cebadas==4 and not diego:
 		diego = true
 		get_tree().create_timer(3.5).timeout.connect(func():
@@ -446,6 +649,8 @@ func _vaciar(salida:Vector3):
 	quemado = false
 	sucio = true
 	cebadas = 0
+	sorbos = 0
+	seco = false
 	if puesta:
 		puesta = false
 		if salida==Vector3.INF: _bombilla_pendiente = true
@@ -568,6 +773,11 @@ func _physics_process(dt:float):
 		if _canilla_t<=0.0:
 			_canilla.stop()
 			_chorro.hide()
+	if cebado:
+		# Cada sorbo baja el agua; recién cebado, la yerba la chupa en un momento.
+		var nivel := lerpf(.017,.026,float(sorbos)/maxf(sorbos_cebada,1.0))
+		_agua_y = move_toward(_agua_y,nivel,dt*.008)
+		_agua_vis.position.y = _agua_y
 	_volcado()
 	_revisar -= dt
 	if _revisar<=0.0:
@@ -609,7 +819,9 @@ func resumen() -> String:
 	var estado := "vacío"
 	if cargado: estado = "con yerba" + (", montañita" if montana else "") + (", bombilla" if puesta else "")
 	if sucio: estado = "sucio"
-	if cebado: estado += ", cebado"
+	if cebado: estado += ", cebado (%d sorbos)" % sorbos
+	if lavado(): estado += ", LAVADO"
+	elif seco: estado += ", seco"
 	if tapada: estado += ", TAPADO"
 	if quemado: estado += ", quemado"
 	if not puesta and cargado: estado += ", sin bombilla"
@@ -637,8 +849,41 @@ func envejecer() -> bool:
 	secada = secada and pava_agua<=0.0
 	_burbujeo = 0.0
 	termo_temp = maxf(18.0,termo_temp-30.0)
+	# El mate cebado se secó: no quedan sorbos y la yerba pierde el brillo, igual de lavada.
 	if cebado:
 		cebado = false
 		cebado_temp = 0.0
+	sorbos = 0
+	if cargado and cebadas>0: seco = true
 	_mostrar()
 	return prendido
+
+## Lo que se guarda para retomar a las 03:12.
+func estado() -> Dictionary:
+	return {"cargado":cargado,"montana":montana,"puesta":puesta,"cebado":cebado,"sorbos":sorbos,
+		"sorbos_cebada":sorbos_cebada,"cebadas":cebadas,"sucio":sucio,"quemado":quemado,"seco":seco,
+		"cebado_temp":cebado_temp,"pava_agua":pava_agua,"termo_agua":termo_agua,"termo_temp":termo_temp}
+
+func restaurar(d:Dictionary):
+	if d.is_empty(): return
+	cargado = bool(d.get("cargado",cargado))
+	montana = bool(d.get("montana",montana))
+	puesta = bool(d.get("puesta",puesta))
+	cebado = bool(d.get("cebado",false))
+	sorbos = int(d.get("sorbos",0))
+	sorbos_cebada = int(d.get("sorbos_cebada",sorbos))
+	cebadas = int(d.get("cebadas",cebadas))
+	sucio = bool(d.get("sucio",false))
+	quemado = bool(d.get("quemado",false))
+	seco = bool(d.get("seco",false))
+	cebado_temp = float(d.get("cebado_temp",0.0))
+	pava_agua = float(d.get("pava_agua",pava_agua))
+	termo_agua = float(d.get("termo_agua",termo_agua))
+	termo_temp = float(d.get("termo_temp",termo_temp))
+	tapada = false
+	_agua_y = .026 if cebado else 0.0
+	_bombilla_pendiente = false
+	# Retomando de cero, la bombilla está guardada en el mate: si no estaba puesta, queda en la mesada.
+	if puesta and bombilla!=o.mano: _guardar_bombilla()
+	elif not puesta and not bombilla.visible: _soltar_bombilla(BOMBILLA_MESADA)
+	_mostrar()

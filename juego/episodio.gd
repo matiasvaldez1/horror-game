@@ -114,6 +114,7 @@ var planilla:Area3D
 var tareas_ensayo := {}
 var pista_ensayo := false
 var mostrador_ensayo := {}
+var mate_ensayo := {}
 ## El camionero de la hora muerta: "", "camina", "espera", "busca", "cobrar", "charla", "se_va" o "listo".
 ## Pide por la ventanilla, Nico le pone lo que pidió en la bandeja, él deja la plata,
 ## Nico la guarda en el cajón y le da el vuelto. Recién ahí comenta la camioneta.
@@ -473,12 +474,14 @@ func guardar():
 		tareas_ensayo = lista
 		pista_ensayo = j.gomeria.pista
 		mostrador_ensayo = j.mostrador.estado()
+		mate_ensayo = j.mate.estado()
 		return
 	var datos := ConfigFile.new()
 	datos.set_value("noche","alarma",programada)
 	datos.set_value("noche","tareas",lista)
 	datos.set_value("noche","gomeria",j.gomeria.pista)
 	datos.set_value("noche","mostrador",j.mostrador.estado())
+	datos.set_value("noche","mate",j.mate.estado())
 	datos.set_value("noche","jugado",jugado)
 	if datos.save(partida)!=OK: push_warning("No se pudo guardar el punto de reanudación.")
 
@@ -489,11 +492,13 @@ func tarde():
 	var lista := {}
 	var pista := false
 	var vendido := {}
+	var mate := {}
 	if ensayo:
 		programada = alarma_ensayo
 		lista = tareas_ensayo
 		pista = pista_ensayo
 		vendido = mostrador_ensayo
+		mate = mate_ensayo
 	elif datos.load(partida)==OK:
 		programada = datos.get_value("noche","alarma",true)
 		var guardada = datos.get_value("noche","tareas",{})
@@ -501,6 +506,8 @@ func tarde():
 		pista = bool(datos.get_value("noche","gomeria",false))
 		var caja = datos.get_value("noche","mostrador",{})
 		if caja is Dictionary: vendido = caja
+		var guardado = datos.get_value("noche","mate",{})
+		if guardado is Dictionary: mate = guardado
 		# Al retomar, la telemetría sigue contando desde donde se guardó.
 		if jugado<=0.0: jugado = float(datos.get_value("noche","jugado",0.0))
 	for id in ["ruben","hombre","mariana","sergio","cliente"]: gente.ocultar(id)
@@ -508,6 +515,8 @@ func tarde():
 	if llama!="": audio.descolgar()
 	llama = ""
 	# Pasó una hora: el anafe ya no está prendido y Nico no sigue con nada en la mano.
+	# El mate vuelve como quedó a las dos y se seca.
+	j.mate.restaurar(mate)
 	var anafe:bool = j.mate.envejecer()
 	manos_libres()
 	# Heladeras y cajón cerrados, la bandeja vacía y en los estantes falta lo que se vendió.
