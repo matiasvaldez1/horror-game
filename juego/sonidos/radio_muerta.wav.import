@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://pbmm86vpk6du"
-path="res://.godot/imported/radio.wav-5703b569c9812bea5be001d64edc4ab7.sample"
+uid="uid://dbfhuwj7ndlhn"
+path="res://.godot/imported/radio_muerta.wav-90ec6251a0d556fc43606dc5f3643523.sample"
 
 [deps]
 
-source_file="res://sonidos/radio.wav"
-dest_files=["res://.godot/imported/radio.wav-5703b569c9812bea5be001d64edc4ab7.sample"]
+source_file="res://sonidos/radio_muerta.wav"
+dest_files=["res://.godot/imported/radio_muerta.wav-90ec6251a0d556fc43606dc5f3643523.sample"]
 
 [params]
 

@@ -159,44 +159,6 @@ start(1.35)
 for(let t of [.02,.51,1])for(let [delay,f] of [[0,784],[.135,1046]])for(let k of [1,3,5])tone(t+delay,.11,1/(k*k),k*f,k*f,1,.004,.017)
 save('alarma',.45)
 start(.134);impulse(.005,450,.08,.36);impulse(.053,328,0,.27);save('clic',.5)
-// Radio AM: original slow 6/8 theme. One extra measure wraps the tails.
-const beat=.21, bar=6*beat, song=16*bar
-const chords=[[45,52,57,60,64],[41,48,53,57,60],[38,45,53,57,62],[40,47,56,59,62],
-              [45,52,57,60,64],[43,50,55,59,62],[41,48,53,57,60],[40,47,56,59,64]]
-const melody=[[76,0,72,71,0,69],[69,0,0,72,69,0],[65,0,69,74,72,69],[68,0,0,71,0,0],
-              [72,71,69,76,0,72],[71,0,67,62,0,67],[69,0,72,77,76,72],[71,0,0,68,71,0],
-              [69,0,72,76,81,0],[79,77,76,72,0,69],[74,0,77,76,74,72],[71,0,68,64,0,0],
-              [69,0,72,76,0,79],[79,0,74,71,67,0],[65,0,69,72,69,65],[64,0,68,71,68,0]]
-const hz=m=>440*2**((m-69)/12)
-start(song+bar)
-for(let i=0;i<16;i++){
-  let t=i*bar, chord=chords[i%8]
-  for(let j=0;j<6;j++){
-    let a=t+j*beat, f=hz(chord[[0,2,4,1,3,2][j]])
-    for(let k of [1,2,3,4])tone(a,.51,.078/(k*k),k*f,k*f,7,.003,.13)
-    const note=melody[i][j]
-    if(note){
-      let hold=1
-      while(j+hold<6 && !melody[i][j+hold])hold++
-      for(let k of [1,2,3,4])for(let off of [0,.0033]){
-        let x=hz(note)*k*(1+off)
-        tone(a,.98*beat*hold,.037/k,x,x,1.3,.023,.049)
-      }
-    }
-    if(j===0 || j===3)tone(a,.24,.108,125,57,19)
-    if(j===2 || j===5)noise(a,.095,.058,2700,1.5,19)
-    if(j===3)noise(a,.108,.11,1170,.82,19)
-  }
-}
-for(let i=0;i<len(bar);i++)out[i]+=out[len(song)+i]||0
-out=out.slice(0,len(song))
-let low=0,high=0
-for(let i=0;i<out.length;i++){
-  let x=Math.tanh(8*out[i])
-  low+=.058*(x-low);high+=.45*(x-low-high)
-  out[i]=high*(.7+.22*Math.sin(tau*i/out.length*3))+.025*(rng()-.5)
-}
-save('radio',.63)
 
 // Segunda visita. Mantener la semilla independiente de los ambientes anteriores.
 seed=20061114
@@ -1057,3 +1019,282 @@ start(2.8)
   for(let i=0;i<9;i++) impulse(rng()*2.7,520+400*rng(),.8,.18+.2*rng())
 }
 save('pava_seca',.55,.4)
+// ── Radio del mostrador (radio.gd): cinco estaciones, una frecuencia muerta y el ruido del dial. ──
+// Todo inventado: ninguna canción real y ninguna palabra que se entienda. Semilla propia.
+seed=7401580
+const nota=m=>440*2**((m-69)/12)
+function envolver(total){
+  // Lo que suena después del último compás vuelve al principio: el bucle no corta colas.
+  const n=len(total)
+  for(let i=n;i<out.length;i++) out[(i-n)%n]+=out[i]
+  out=out.slice(0,n)
+}
+function cuerda(at,f,dur,gain,apagar=.996){
+  // Karplus-Strong: un soplo de ruido que da vueltas en un lazo del largo de la cuerda.
+  const n=Math.max(2,Math.round(rate/f)), lazo=new Float64Array(n)
+  for(let i=0;i<n;i++) lazo[i]=rng()*2-1
+  // Un púa blanda: el ruido inicial se suaviza antes de soltarlo.
+  for(let pasada=0;pasada<2;pasada++) for(let i=1;i<n;i++) lazo[i]=.5*(lazo[i]+lazo[i-1])
+  let k=0
+  add(at,dur,gain,()=>{
+    const y=lazo[k], sig=(k+1)%n
+    lazo[k]=apagar*.5*(lazo[k]+lazo[sig])
+    k=sig
+    return y
+  },.001,.05)
+}
+function rasguido(at,acorde,gain,abajo=true,dur=.6){
+  const cuerdas=abajo?acorde:[...acorde].reverse()
+  cuerdas.forEach((m,i)=>cuerda(at+i*.012,nota(m),dur,gain*(.7+.3*rng())))
+}
+function fuelle(at,dur,gain,f,abre=.005,brillo=7,temblor=0){
+  // Lengüetas de acordeón o de bandoneón: dos voces apenas desafinadas y el ataque del fuelle.
+  add(at,dur,gain,(t)=>{
+    let s=0
+    for(const d of [1-abre,1+abre]) for(let k=1;k<=brillo;k++) s+=Math.sin(tau*f*d*k*t+k)/k**1.1
+    return s*.4*(1+temblor*Math.sin(tau*5.2*t))
+  },.035,.07)
+}
+function piano(at,f,dur,gain){
+  for(let k=1;k<=4;k++) tone(at,dur,gain/(k*k),f*k*(1+.0007*k*k),f*k*(1+.0007*k*k),4+5*k,.002,.06)
+}
+function bajo(at,f,dur,gain){
+  add(at,dur,gain,(t)=>(Math.sin(tau*f*t)+.35*Math.sin(tau*2*f*t)+.1*Math.sin(tau*3*f*t))*Math.exp(-t*2.2),.005,.06)
+}
+const bombo=(at,g=1)=>{tone(at,.28,.55*g,120,44,12,.001);noise(at,.02,.25*g,1200,.7,90,.001)}
+const redoble=(at,g=1)=>{noise(at,.2,.5*g,1800,.55,20,.001);tone(at,.09,.2*g,210,180,30,.001)}
+const platillo=(at,g=1,largo=.05)=>noise(at,largo,.16*g,7200,.8,3/largo,.001)
+function guiro(at,dur,g){
+  // El rascado del güiro: los dientes de a uno.
+  for(let t=0;t<dur;t+=1/62) noise(at+t,.014,g*(.55+.45*rng()),3400,2.2,140,.0005)
+}
+const VOCALES=[[730,1090,2440],[530,1840,2480],[270,2290,3010],[570,840,2410],[300,870,2240],[440,1020,2240]]
+function habla(at,dur,gain,f0,ritmo=4.6,pausas=.12,cae=0){
+  // Sílabas sin palabras: pulsos de glotis por tres formantes que saltan de vocal en vocal.
+  const silabas=[]
+  for(let t=0;t<dur;){
+    const d=(.65+.7*rng())/ritmo
+    silabas.push([t,d,VOCALES[Math.floor(rng()*VOCALES.length)],rng()<.45])
+    t+=d
+    if(rng()<pausas) t+=.18+.45*rng()
+  }
+  silabas.push([dur+9,1,VOCALES[0],false])
+  const F=[500,1500,2500], est=[[0,0,0,0],[0,0,0,0],[0,0,0,0]]
+  let fase=0, s=0
+  add(at,dur,gain,(t)=>{
+    while(t>=silabas[s+1][0]) s++
+    const [t0,d,v,consonante]=silabas[s], p=(t-t0)/d
+    const nivel=p>1?0:Math.sin(Math.PI*Math.min(1,p*1.15))**.6
+    const altura=f0*(1+.13*Math.sin(tau*.31*t+1.7*Math.sin(tau*.07*t)))*(1+.06*Math.sin(Math.PI*p))*(1-cae*t/dur)
+    fase+=altura/rate; fase-=Math.floor(fase)
+    let x=fase<.35?Math.sin(Math.PI*fase/.35)**2-.3:-.3
+    if(consonante && p<.2) x=(rng()*2-1)*.9
+    let y=0
+    for(let k=0;k<3;k++){
+      F[k]+=(v[k]-F[k])*.006
+      const w=tau*F[k]/rate, al=Math.sin(w)/(2*(k?9:6))
+      const b=al/(1+al), a=2*Math.cos(w)/(1+al), c=(al-1)/(1+al), e=est[k]
+      const z=b*(x-e[1])+a*e[2]+c*e[3]
+      e[1]=e[0];e[0]=x;e[3]=e[2];e[2]=z
+      y+=z/(1+k*.8)
+    }
+    return y*nivel
+  },.04,.1)
+}
+function aire(am,soplido,vaiven=0){
+  // AM: banda angosta, soplido y un vaivén lento. FM: más agudos y apenas un siseo.
+  let max=0
+  for(const s of out) max=Math.max(max,Math.abs(s))
+  const corte=am?.5:.86, piso=am?.07:.018, n=out.length
+  let lento=0,p1=0,p2=0
+  const paso=x=>{
+    x=Math.tanh(1.7*x/max)
+    lento+=piso*(x-lento); x-=lento
+    p1+=corte*(x-p1); p2+=corte*(p1-p2)
+    return p2
+  }
+  // Los filtros arrancan calientes con el final del bucle, así la vuelta no hace clic.
+  for(let i=n-2000;i<n;i++) paso(out[i])
+  for(let i=0;i<n;i++) out[i]=paso(out[i])*(1-vaiven+vaiven*Math.cos(tau*3*i/n))+soplido*(rng()*2-1)
+}
+
+// AM 740 · Radio Ruta: cortina, locutor, una tanda, el informe del tiempo y la hora.
+start(36.3)
+{
+  const cortina=at=>{
+    [67,72,76,79,84].forEach((m,i)=>{
+      tone(at+i*.15,.55,.15,nota(m),nota(m),5)
+      tone(at+i*.15,.3,.04,nota(m)*2.76,nota(m)*2.76,14)
+    })
+    for(const m of [60,64,67,72]) fuelle(at+.8,1.3,.045,nota(m),.003,5)
+    bombo(at+.8,.6)
+  }
+  cortina(.35)
+  habla(2.6,13.4,.5,108,4.7)
+  // La tanda: musiquita saltarina y una voz apurada que lee el aviso.
+  ;[72,76,79,76,74,77,81,77,79,79].forEach((m,i)=>{
+    tone(16.6+i*.22,.2,.09,nota(m),nota(m),9)
+    if(i%2==0) bajo(16.6+i*.22,nota(m-24),.4,.14)
+  })
+  habla(16.7,3.7,.38,196,6.3,.04)
+  cortina(20.7)
+  // El informe del tiempo: frases cortas que caen al final, una ciudad por vez.
+  for(let i=0;i<6;i++) habla(22.9+i*1.72,1.35,.5,116,5.4,0,.14)
+  // La hora oficial: tres pitidos cortos y uno largo.
+  for(let i=0;i<4;i++) tone(33.5+i*.62,i<3?.1:.5,.2,1000,1000,0,.004,.012)
+}
+aire(true,.014,.1)
+save('radio_am740',.66,.3)
+
+// FM 89.5 · La Movida: cumbia con güiro, bajo y teclado de acordeón.
+{
+  const negra=.625, compas=4*negra, compases=12
+  start(compas*(compases+1))
+  const acordes=[[57,60,64],[55,59,62],[53,57,60],[52,56,59]]
+  const riff=[[76,0,74,76,0,72,74,0],[74,0,71,74,0,67,71,0],[72,0,69,72,0,65,69,72],[71,0,68,71,74,0,71,68]]
+  for(let c=0;c<compases;c++){
+    const t=c*compas, ac=acordes[c%4], r=riff[c%4]
+    for(let b=0;b<4;b++){
+      const a=t+b*negra
+      guiro(a,.2,.1);guiro(a+negra*.5,.07,.075);guiro(a+negra*.75,.07,.075)
+      if(b%2==0) bombo(a,.65); else noise(a,.13,.26,620,1.2,25,.002)
+      platillo(a+negra*.5,.45)
+    }
+    const raiz=nota(ac[0]-24), quinta=nota(ac[0]-17)
+    bajo(t,raiz,.5,.3);bajo(t+1.5*negra,quinta,.4,.25);bajo(t+2*negra,raiz,.5,.28);bajo(t+3.5*negra,quinta,.3,.22)
+    for(const s of [.5,1.5,2.5,3.5]) for(const m of ac) fuelle(t+s*negra,.17,.03,nota(m+12),.006,5)
+    if(c%6>=2) r.forEach((m,i)=>{
+      if(!m) return
+      let h=1
+      while(i+h<8 && !r[i+h]) h++
+      fuelle(t+i*negra/2,negra/2*h*.9,.055,nota(m),.007,7,.1)
+    })
+  }
+  envolver(compas*compases)
+}
+aire(false,.004)
+save('radio_cumbia',.66)
+
+// FM 94.1 · Sin Frenos: rock nacional, guitarra rasgueada, bajo y batería.
+{
+  const negra=.5, compas=4*negra, compases=16
+  start(compas*(compases+1))
+  const E=[40,47,52,56,59,64], A=[45,52,57,61,64], D=[50,57,62,66], Cm=[49,56,61,64,68], B=[47,54,59,63,66]
+  const vuelta=[E,A,D,A,Cm,A,B,B]
+  const golpes=[[0,1],[2,1],[3,0],[5,0],[6,1],[7,0]]
+  for(let c=0;c<compases;c++){
+    const t=c*compas, ac=vuelta[c%8], ultimo=c%8==7
+    for(const [k,abajo] of golpes) rasguido(t+k*negra/2,ac,abajo?.085:.06,abajo,k==7?.4:.55)
+    for(let k=0;k<8;k++){
+      const a=t+k*negra/2
+      platillo(a,k%2?.4:.6)
+      if(k==0||k==5||(k==4&&!ultimo)) bombo(a,.8)
+      if(k==2||k==6) redoble(a,.75)
+      if(ultimo&&k>=6) redoble(a+negra/4,.5)
+      bajo(a,nota(ac[0]-12),negra/2*.95,.2)
+    }
+    if(c%8==0) platillo(t,1.4,.9)
+  }
+  envolver(compas*compases)
+}
+aire(false,.004)
+save('radio_rock',.66)
+
+// FM 97.3 · Pampa Adentro: chamamé, acordeón en terceras y guitarra arpegiada.
+{
+  const corchea=.19, compas=6*corchea, compases=24
+  start(compas*(compases+1))
+  const D=[50,54,57], A7=[45,49,52,55], G=[43,47,50]
+  const acordes=[D,A7,D,G,D,A7,A7,D]
+  const melodia=[[69,0,74,0,73,71],[69,0,0,67,66,64],[66,0,69,0,74,0],[71,0,74,0,71,67],
+                 [69,0,66,0,69,74],[73,0,71,0,69,67],[64,0,67,69,71,73],[74,0,0,0,0,0]]
+  const escala=[2,4,6,7,9,11,1]
+  const tercera=m=>escala.includes((m-3)%12)?m-3:m-4
+  for(let c=0;c<compases;c++){
+    const t=c*compas, ac=acordes[c%8], fila=melodia[c%8]
+    // Bordoneo: el bajo en el uno y los tonos del acorde subiendo y bajando.
+    cuerda(t,nota(ac[0]-12),1.1,.17)
+    ;[1,2,3,2,1].forEach((v,i)=>cuerda(t+(i+1)*corchea,nota(ac[v%ac.length]+12),.5,.085))
+    // En la última vuelta el acordeón descansa cuatro compases y queda la guitarra sola.
+    if(c>=16 && c<20) continue
+    fila.forEach((m,i)=>{
+      if(!m) return
+      let h=1
+      while(i+h<6 && !fila[i+h]) h++
+      const largo=corchea*h*.92
+      fuelle(t+i*corchea,largo,.05,nota(m),.008,7,.07)
+      fuelle(t+i*corchea,largo,.04,nota(tercera(m)),.008,7,.07)
+    })
+    for(const k of [0,3]) fuelle(t+k*corchea,corchea*.8,.02,nota(ac[0]),.008,5)
+  }
+  envolver(compas*compases)
+}
+aire(false,.005)
+save('radio_chamame',.66)
+
+// FM 102.7 · Arrabal: tango de trasnoche, bandoneón, contrabajo y el marcato del piano.
+{
+  const negra=.56, compas=4*negra, compases=12
+  start(compas*(compases+1))
+  const Dm=[50,53,57,62], A7=[45,49,52,55], D7=[50,54,57,60], Gm=[43,50,55,58], E7=[52,56,59,62]
+  const acordes=[Dm,A7,Dm,D7,Gm,Dm,E7,A7,Dm,Gm,A7,Dm]
+  const melodia=[[[0,1.5,74],[1.5,.5,73],[2,2,74]],[[0,1,76],[1,1,77],[2,1,76],[3,1,73]],[[0,3,74],[3,1,69]],
+    [[0,1,72],[1,1,74],[2,1,78],[3,1,81]],[[0,2,79],[2,1,77],[3,1,74]],[[0,1.5,77],[1.5,.5,76],[2,2,74]],
+    [[0,1,71],[1,1,74],[2,1,76],[3,1,80]],[[0,3,81],[3,1,79]],[[0,1,77],[1,1,74],[2,2,69]],
+    [[0,1,70],[1,1,74],[2,1,79],[3,1,77]],[[0,2,76],[2,1,73],[3,1,69]],[[0,4,74]]]
+  for(let c=0;c<compases;c++){
+    const t=c*compas, ac=acordes[c], sig=acordes[(c+1)%compases]
+    for(let b=0;b<4;b++){
+      const fuerte=b%2==0
+      piano(t+b*negra,nota(ac[0]-12),.3,fuerte?.2:.12)
+      for(const m of ac.slice(1)) piano(t+b*negra+.01,nota(m),.22,fuerte?.07:.045)
+    }
+    bajo(t,nota(ac[0]-24),negra*1.6,.3);bajo(t+2*negra,nota(ac[2]-24),negra*1.4,.24)
+    // El arrastre: el contrabajo sube arrastrado hasta el uno del compás siguiente.
+    tone(t+3.4*negra,.6*negra,.14,nota(sig[0]-26),nota(sig[0]-24)*1.3,0,.12,.03)
+    for(const [b,d,m] of melodia[c]){
+      fuelle(t+b*negra,d*negra*.97,.05,nota(m),.0015,6,.05)
+      fuelle(t+b*negra,d*negra*.97,.025,nota(m-12),.0015,6,.05)
+    }
+  }
+  envolver(compas*compases)
+  // Es un disco viejo: crujidos sueltos.
+  for(let i=0;i<140;i++) noise(rng()*compas*compases,.005,.04+.12*rng(),2600,.9,300,.0005)
+}
+aire(false,.007)
+save('radio_tango',.66)
+
+// AM 1580, sin nombre: estática, un batido que va y viene y la banda de los camioneros que se cuela.
+{
+  start(30.4)
+  habla(6.25,3.3,.5,94,5.2,.08)
+  habla(10.65,1.5,.5,124,5.7,0)
+  habla(20.45,2.5,.5,94,5,.05,.1)
+  for(const [a,b] of [[6.1,9.6],[10.5,12.2],[20.3,23]]){
+    noise(a,.1,.5,1800,.5,12,.002)
+    tone(a,b-a,.035,118,118,0,.05,.05)
+    noise(b,.26,.65,2100,.45,7,.002)
+  }
+  const banda=resonator(1350,1.3), cb=out.map(x=>banda(Math.tanh(4*x)))
+  start(30.4)
+  noise(0,30.4,.55,1500,.35);noise(0,30.4,.35,420,.6)
+  for(let i=0;i<260;i++) noise(rng()*30.4,.006,.25+.55*rng(),2000+3000*rng(),1,300,.0005)
+  let fase=0
+  add(0,30.4,.03,(t)=>{
+    fase+=tau*(880+140*Math.sin(tau*t/15.2))/rate
+    return Math.sin(fase)
+  },1,1)
+  const n=out.length
+  for(let i=0;i<n;i++) out[i]=out[i]*(.72+.28*Math.cos(tau*5*i/n))+cb[i]*.35
+}
+aire(true,.01)
+save('radio_muerta',.6,.4)
+
+// Entre estaciones: ruido de banda ancha, chasquidos y silbidos que suben y bajan con el dial.
+start(6.9)
+noise(0,6.9,.6,1700,.3);noise(0,6.9,.3,520,.5)
+for(let i=0;i<90;i++) noise(rng()*6.9,.006,.2+.6*rng(),1500+3500*rng(),1,300,.0005)
+for(const [a,d,f1,f2] of [[.5,.9,2600,380],[2.4,1.3,420,3100],[4.3,.7,1900,900],[5.4,1,700,2300]])
+  tone(a,d,.05,f1,f2,0,.15,.25)
+aire(true,.02)
+save('radio_estatica',.6,.4)

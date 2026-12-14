@@ -140,7 +140,7 @@ func ejecutar():
 	j.usar(area("cafe"))
 	verificar("más de cinco horas" in aviso() or "casi" in aviso(),"el café cuenta las horas que faltan: "+aviso())
 	j.usar(area("radio"))
-	verificar(aviso()=="AM 740","la radio dice AM 740")
+	verificar(aviso().begins_with("AM 740"),"la radio dice AM 740: "+aviso())
 	j.usar(area("radio"))
 	var dial := false
 	for n in j.local.find_children("*","Label3D",true,false): if "740" in n.text: dial = true

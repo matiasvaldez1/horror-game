@@ -50,7 +50,7 @@ func ejecutar():
 	await escena()
 	var a = j.ajustes
 	verificar(is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(0)),.35),"volumen al iniciar")
-	verificar(j.sonido._rain.bus=="Ambiente" and j.sonido._radio.bus=="Radio" and j.sonido._alarma.bus=="Alertas" and j.sonido._motor.bus=="Efectos","canales")
+	verificar(j.sonido._rain.bus=="Ambiente" and j.sonido.radio.fuentes[0].bus=="Radio" and j.sonido.radio.estatica.bus=="Radio" and j.sonido._alarma.bus=="Alertas" and j.sonido._motor.bus=="Efectos","canales")
 	verificar(j.sonido.canal_de("baldosa1")=="Pasos","pisadas")
 	await foto("portada_ajustes")
 	clic(j.ui.botones[j.ui.opciones.find("Ajustes")])

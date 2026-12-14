@@ -19,6 +19,7 @@
 - **Guardado.** El punto de reanudación de las 03:12 guarda también la lista de Sergio y si se leyó el libro de la gomería. Los guardados de la 0.4 se retoman con la lista vacía.
 - **Afiches nuevos.** Los diecinueve afiches, calcos y volantes del shop, el depósito y la cartelera de afuera ahora son dibujos planos en SVG (`juego/afiches/`), generados con `herramientas/afiches.py` (necesita `fonttools` y Pillow). Las letras salen de las fuentes del juego. Las bandas tienen una foto en trama de puntos y las marcas tienen su producto. Los volantes fotocopiados tienen tiritas arrancadas. El SE BUSCA sigue a medias debajo del Falcon. Los precios están en pesos de hoy: Kilmes $ 2.800, Manáus $ 1.900, promo café $ 2.500, Fernet $ 14.500, Playadita $ 5.200 y el Falcon $ 4.500.000 o permuto.
 - **Góndola argentina.** Los estantes ya no son cajas de colores: cada producto tiene su etiqueta impresa, con los colores y la forma del envase de 2006 y el nombre cambiado. Hay alfajores Jorgelín, Guaymayén y Habana MdP, galletitas Criolladas, Exprés y La Traviatta (24 agujeritos), papas Leis y Pejuamar, yerba Taraguá y Playerito, y Tota, Rodesio, Bon y Bon y Mantequel. En las heladeras hay Cola-Coca, Paso de los Toritos, Manáus, Villavicenzo, Kilmes y Spid en lata. Detrás de la caja hay una cigarrera con Marlbro, Philip Norris y Locky Estraik, con el Fernet Branco arriba. En el mostrador hay pastillas y aromatizantes Arbolito, y el freezer es de helados Frigorín. Lo que se repone sale igual a lo que ya hay en el estante (Jorgelín, Criolladas y Cola-Coca), y las cajas del depósito traen la marca impresa. Los objetos sueltos dicen qué son: «lata de Spid», «alfajor Guaymayén». Las etiquetas salen de un atlas que pinta `herramientas/etiquetas.py` y van en lote, así que la tienda sigue andando fluida.
+- **La radio del mostrador.** Ahora tiene dos perillas. La de la izquierda prende y apaga con **E**, y con la rueda o **Z / X** sube y baja el volumen; la perilla gira y la ayuda muestra el porcentaje. La de la derecha mueve la aguja del dial: con **E** salta a la próxima estación pasando por la estática y con la rueda se sintoniza de a poco, con ruido y silbidos entre una y otra. Hay cinco estaciones, todas inventadas: *AM 740 · Radio Ruta* (locutor, tanda, el informe del tiempo y la hora oficial), *FM 89.5 · La Movida* (cumbia con güiro), *FM 94.1 · Sin Frenos* (rock nacional), *FM 97.3 · Pampa Adentro* (chamamé) y *FM 102.7 · Arrabal* (tango de trasnoche). Las estaciones siguen al aire aunque no se escuchen, y el volumen y el dial quedan donde los dejaste. Al fondo del dial hay algo más, para quien gire hasta ahí.
 
 ## Versión 0.4 — La lista de Sergio
 
@@ -73,10 +74,11 @@ Después de cerrar el shop y preparar café, se guarda un punto de reanudación.
 | Clic con algo en la mano | Tirar. Con el trapeador, la escoba o la rejilla, mantené el clic para limpiar |
 | R | Usar lo que tenés en la mano (tomar mate, sacudir, acomodar la bombilla) |
 | Q | Dejar con cuidado lo que tenés en la mano. Conserva el giro; el mate, el termo y la pava quedan parados donde mirás |
-| Z / X sostenidas | Girar lo que tenés en la mano a la izquierda o a la derecha |
+| Z / X sostenidas | Girar lo que tenés en la mano a la izquierda o a la derecha. Con las manos libres, sobre una perilla de la radio: bajar o subir el volumen, o mover el dial |
 | Shift + rueda | Girar lo que tenés en la mano de a quince grados |
 | T | Enderezar lo que tenés en la mano |
-| Rueda | Acercar o alejar el objeto |
+| Rueda | Acercar o alejar el objeto. Con las manos libres, sobre una perilla de la radio: volumen o sintonía |
+| E sobre la radio | Perilla izquierda: prender o apagar. Perilla derecha: pasar a la próxima estación |
 | C | Sacar o guardar el celular. Si suena, silenciar la alarma |
 | Números y Enter | Escribir cuatro dígitos y confirmar en el celular. También se pueden tocar sus teclas |
 | Flechas y E, o clic | Elegir respuesta en una conversación |
@@ -110,7 +112,7 @@ Mirar el panel, activar el visor o cambiar el ritmo conserva el guardado normal.
 
 ## Desarrollo y verificación
 
-El proyecto editable está en juego. La escena raíz es turno.tscn. Los archivos episodio.gd y pantallas.gd dirigen las decisiones, el reloj y el celular. personas.gd, playa.gd, interior.gd y edificio.gd contienen personajes y decorados. audio.gd mezcla los sonidos. objetos.gd maneja los objetos sueltos, mate.gd el mate y conversacion.gd la cámara de las charlas. Los 94 WAV están incluidos. Desde la carpeta principal se regeneran con `node herramientas/sonidos.mjs`.
+El proyecto editable está en juego. La escena raíz es turno.tscn. Los archivos episodio.gd y pantallas.gd dirigen las decisiones, el reloj y el celular. personas.gd, playa.gd, interior.gd y edificio.gd contienen personajes y decorados. audio.gd mezcla los sonidos. objetos.gd maneja los objetos sueltos, mate.gd el mate y conversacion.gd la cámara de las charlas. Los 136 WAV están incluidos. Desde la carpeta principal se regeneran con `node herramientas/sonidos.mjs`.
 
 Pruebas automáticas desde la carpeta principal en macOS
 
@@ -124,6 +126,6 @@ Para verificar el panel desde la carpeta principal ejecutá `"./Jugar Turno Noch
 
 Para probar los controles y el guardado de preferencias ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_ajustes.gd`. Usa un archivo temporal independiente.
 
-Para probar objetos, mate y charlas ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_objetos.gd`. Para los movimientos de los personajes, `"./Jugar Turno Noche.command" --headless --script res://prueba_personas.gd`. Para la lista del turno completa, `"./Jugar Turno Noche.command" --headless --script res://prueba_tareas.gd`. Para la gomería (persiana, tubo, libro de trabajos y cambios de las 03:12), `"./Jugar Turno Noche.command" --headless --script res://prueba_gomeria.gd`. Para el mate, el giro en la mano y la pava que hierve, `"./Jugar Turno Noche.command" --headless --script res://prueba_mate.gd`.
+Para probar objetos, mate y charlas ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_objetos.gd`. Para los movimientos de los personajes, `"./Jugar Turno Noche.command" --headless --script res://prueba_personas.gd`. Para la lista del turno completa, `"./Jugar Turno Noche.command" --headless --script res://prueba_tareas.gd`. Para la gomería (persiana, tubo, libro de trabajos y cambios de las 03:12), `"./Jugar Turno Noche.command" --headless --script res://prueba_gomeria.gd`. Para el mate, el giro en la mano y la pava que hierve, `"./Jugar Turno Noche.command" --headless --script res://prueba_mate.gd`. Para la radio (perillas, estaciones, interferencia y volumen), `"./Jugar Turno Noche.command" --headless --script res://prueba_radio.gd`.
 
 Las caras salen de `python3 herramientas/pintar_caras.py`, que deja un retrato alineado en `caras-fuente/` y la textura final en `juego/caras/`. Para usar otra imagen de frente, `python3 herramientas/caras.py <id> foto.png ojoIzqX,Y ojoDerX,Y bocaX,Y` con las coordenadas en píxeles de la foto. Sin `juego/caras/<id>.png`, el personaje vuelve a la cara modelada. `"./Jugar Turno Noche.command" --script res://prueba_caras.gd` guarda primeros planos en `/tmp/turno_cara_<id>.png`.
