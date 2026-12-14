@@ -122,9 +122,11 @@ func portada(continuar:bool):
 	rotulo(Copy.t("portada.despertame_tres_media"),72,318,600,32,16)
 	var lista:Array = [Copy.t("portada.empezar_historia")]
 	if continuar: lista.append(Copy.t("portada.retomar_03_12"))
-	lista.append_array([Copy.t("portada.explorar_estacion"),Copy.t("portada.ajustes"),Copy.t("portada.salir")])
+	# El paseo de la 0.1 y el panel F1 quedan para el editor y las pruebas: el release no los muestra.
+	if OS.is_debug_build(): lista.append(Copy.t("portada.explorar_estacion"))
+	lista.append_array([Copy.t("portada.ajustes"),Copy.t("portada.salir")])
 	elegir(lista,58,372,340,34)
-	rotulo(Copy.t("portada.f1_panel_desarrollo"),70,596,410,24,12,Color("#cebda6"))
+	if OS.is_debug_build(): rotulo(Copy.t("portada.f1_panel_desarrollo"),70,596,410,24,12,Color("#cebda6"))
 	hud.a_maquina(rotulo(Copy.t("portada.14_nov_2006"),899,556,205,34,17,MARFIL,true))
 	rotulo(Copy.t("portada.version",{"version":ProjectSettings.get_setting("application/config/version")}),899,586,205,20,11,COBRE,true)
 

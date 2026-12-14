@@ -2968,6 +2968,15 @@ Volver al título
 `pausa.salir`
 Salir
 
+`pausa.seguro`
+¿Seguro? Se pierde lo que no se guardó
+
+`pausa.si`
+Sí
+
+`pausa.no`
+No
+
 `pausa.f1_panel_desarrollo`
 F1    Panel de desarrollo
 

@@ -8,6 +8,11 @@ var tiempo := 0.0
 var menu:ColorRect
 var seguir:Button
 var boton_ajustes:Button
+var confirma:ColorRect
+var confirma_si:Button
+var confirma_no:Button
+var al_confirmar:Callable
+var foco_previo:Control
 var panel:ColorRect
 var titulo:Label
 var parrafo:Label
@@ -107,11 +112,39 @@ func montar(juego):
 	seguir = boton(menu,Copy.t("pausa.volver_turno"),158,func(): juego.poner_pausa(false))
 	boton_ajustes = boton(menu,Copy.t("pausa.ajustes"),214,juego.ajustes.abrir)
 	boton(menu,Copy.t("pausa.volver_caja"),270,func(): juego.cerrar(); juego.nico.inicio(); juego.poner_pausa(false))
-	boton(menu,Copy.t("pausa.volver_titulo"),326,func(): juego.salir(true))
-	boton(menu,Copy.t("pausa.salir"),382,func(): juego.salir())
-	boton(menu,Copy.t("pausa.f1_panel_desarrollo"),584,func():
-		if juego.dev: juego.dev.abrir())
+	boton(menu,Copy.t("pausa.volver_titulo"),326,func(): confirmar(func(): juego.salir(true)))
+	boton(menu,Copy.t("pausa.salir"),382,func(): confirmar(juego.salir))
+	if OS.is_debug_build():
+		boton(menu,Copy.t("pausa.f1_panel_desarrollo"),584,func():
+			if juego.dev: juego.dev.abrir())
 	rotulo(menu,Copy.t("pausa.controles"),Vector2(0,448),Vector2(1152,112),13,true)
+	# «¿Seguro?» antes de volver al título o salir. Va en la raíz porque en la portada el HUD está oculto.
+	confirma = rect(juego,Vector2.ZERO,Vector2(1152,648),Color("#06090cf2"))
+	confirma.mouse_filter = Control.MOUSE_FILTER_STOP
+	confirma.z_index = 20
+	confirma.visible = false
+	a_maquina(rotulo(confirma,Copy.t("pausa.seguro"),Vector2(0,230),Vector2(1152,60),24,true))
+	confirma_si = boton(confirma,Copy.t("pausa.si"),314,func(): responder_confirma(true))
+	confirma_no = boton(confirma,Copy.t("pausa.no"),370,func(): responder_confirma(false))
+	for b in [confirma_si,confirma_no]: b.mouse_entered.connect(b.grab_focus)
+
+func confirmar(fn:Callable):
+	al_confirmar = fn
+	foco_previo = get_viewport().gui_get_focus_owner()
+	confirma.get_parent().move_child(confirma,-1)
+	confirma.visible = true
+	confirma_no.grab_focus()
+
+func responder_confirma(si:bool):
+	confirma.visible = false
+	if si: al_confirmar.call()
+	elif is_instance_valid(foco_previo) and foco_previo.is_visible_in_tree(): foco_previo.grab_focus()
+
+func tecla_confirma(k:int):
+	if k==KEY_ESCAPE: responder_confirma(false)
+	elif k in [KEY_UP,KEY_W,KEY_DOWN,KEY_S,KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D,KEY_TAB]:
+		(confirma_no if confirma_si.has_focus() else confirma_si).grab_focus()
+	elif k in [KEY_E,KEY_ENTER,KEY_SPACE,KEY_KP_ENTER]: responder_confirma(confirma_si.has_focus())
 
 func foco(a):
 	var r = a.get_meta("prompt") if is_instance_valid(a) and a.has_meta("prompt") else null

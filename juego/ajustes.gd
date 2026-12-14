@@ -3,7 +3,7 @@ const Copy = preload("res://copy.gd")
 ## Las preferencias se aplican antes de que empiecen los bucles de ambiente.
 const ARCHIVO := "user://ajustes.cfg"
 const INICIAL := {
-	"Master":35, "Ambiente":60, "Radio":50, "Efectos":80, "Pasos":65, "Alertas":60,
+	"Master":75, "Ambiente":60, "Radio":50, "Efectos":80, "Pasos":65, "Alertas":60,
 	"sensibilidad":23, "campo":65, "balanceo":true, "pantalla":false, "silencio":false,
 	"letra":"Normal"
 }

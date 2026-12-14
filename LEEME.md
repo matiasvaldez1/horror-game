@@ -101,7 +101,7 @@
 
 Hacé doble clic en **Turno Noche.app** o en **Jugar Turno Noche.command** desde Finder en una Mac con Godot instalado en Aplicaciones. Dejá el lanzador junto a la carpeta **juego**. La primera vez se importan los recursos. También podés importar **juego/project.godot** en Godot 4.6.3 y tocar F5. El escenario se construye al ejecutar la escena.
 
-Entrá en **Ajustes** desde el título o con **Esc → Ajustes** durante el turno. El volumen general arranca al 35 %. Podés cambiar ambiente (lluvia, ruta y zumbidos), radio, efectos, pasos y alertas (teléfonos y despertador) por separado. **Probar** reproduce el sonido de la caja en el último canal que moviste. **Silenciar todo** conserva tus niveles.
+Entrá en **Ajustes** desde el título o con **Esc → Ajustes** durante el turno. El volumen general arranca al 75 %. Podés cambiar ambiente (lluvia, ruta y zumbidos), radio, efectos, pasos y alertas (teléfonos y despertador) por separado. **Probar** reproduce el sonido de la caja en el último canal que moviste. **Silenciar todo** conserva tus niveles.
 
 También podés cambiar sensibilidad, campo de visión, balanceo al caminar, pantalla completa y tamaño de texto (Chico, Normal o Grande). Los cambios se aplican en el momento y se guardan en `user://ajustes.cfg`. **Restablecer** recupera los valores iniciales sin tocar la partida. **Esc** vuelve al menú anterior.
 

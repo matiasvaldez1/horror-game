@@ -104,9 +104,10 @@ func _ready():
 	if not prueba:
 		ajustes.montar()
 		if not get_tree().has_meta(&"tn_ensayo"): historia.portada()
-		dev = preload("res://dev.gd").new()
-		add_child(dev)
-		dev.montar(self)
+		if OS.is_debug_build():
+			dev = preload("res://dev.gd").new()
+			add_child(dev)
+			dev.montar(self)
 	else:
 		call_deferred("probar")
 
@@ -235,6 +236,11 @@ func _input(event):
 		if objetos.girando==(1.0 if event.keycode==KEY_Z else -1.0): objetos.girando = 0.0
 	if dev and dev.panel.visible: return
 	var tecla:bool = event is InputEventKey and event.pressed and not event.echo
+	if hud.confirma.visible:
+		if tecla:
+			hud.tecla_confirma(event.keycode)
+			get_viewport().set_input_as_handled()
+		return
 	var click:bool = event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT
 	if tecla and event.keycode==KEY_F11:
 		ajustes.alternar_pantalla()

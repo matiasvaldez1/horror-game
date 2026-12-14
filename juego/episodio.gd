@@ -159,8 +159,9 @@ func preparar(juego,actores,pantallas):
 		medir("tarea:"+id))
 	ui.pip.connect(audio.voz)
 	ui.tecla_celular.connect(teclear)
+	# En la portada, Esc no cierra el juego: lleva el cursor a «Salir».
 	ui.atras.connect(func():
-		if ui.modo=="inicio": j.salir()
+		if ui.modo=="inicio": ui.apuntar(ui.opciones.size()-1)
 		else: j.poner_pausa(true))
 	caja_envases = Node3D.new()
 	j.mundo.add_child(caja_envases)
@@ -209,10 +210,11 @@ func elegir_modo(opcion:String):
 	if opcion==Copy.t("portada.ajustes"):
 		j.ajustes.abrir()
 		return
-	jugar()
 	if opcion==Copy.t("portada.salir"):
-		j.salir()
-	elif opcion==Copy.t("portada.explorar_estacion"):
+		hud.confirmar(j.salir)
+		return
+	jugar()
+	if opcion==Copy.t("portada.explorar_estacion"):
 		hud.aviso(Copy.t("guia.explorar.teclas"),6)
 	else:
 		activo = true
