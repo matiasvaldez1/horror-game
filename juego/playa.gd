@@ -46,6 +46,8 @@ var azar := RandomNumberGenerator.new()
 # Agrupar las piezas decorativas por nodo para no enviar una llamada por poste o cable.
 var lotes := {}
 var puntos := BoxMesh.new().get_mesh_arrays()
+## Paredes invisibles del playón: afueras.gd abre la de la ruta y la vuelve a cerrar en el clímax.
+var topes:Array[StaticBody3D] = []
 
 func build(helper) -> void:
 	g = helper
@@ -110,6 +112,7 @@ func _tope(pos: Vector3, size: Vector3) -> void:
 	shape.size = size
 	col.shape = shape
 	body.add_child(col)
+	topes.append(body)
 
 func _suelo() -> void:
 	# Pavimento húmedo con áridos, remiendos y juntas cada tres metros.

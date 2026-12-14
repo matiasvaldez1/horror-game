@@ -1,5 +1,15 @@
 # Turno noche · Despertame a las tres y media
 
+## Versión 0.8 (en curso)
+
+- **Las afueras.** Desde el playón se puede salir a la ruta. Enfrente hay un campo con pasto alto que se mueve con el viento, alambrados de quebracho torcidos y caídos, una tranquera abierta hacia los ranchos de la estancia (las ventanas que se veían prendidas ahora tienen casa), postes de luz de madera con sus cables colgando a lo largo de la ruta, un árbol seco, un molino que gira con el viento y su tanque australiano, una camioneta oxidada y carteles: vialidad, velocidad máxima, distancias, «Se vende campo», un loteo, «Prohibido arrojar basura» con el basural al pie y dos publicidades viejas. Sobre la banquina está la garita del colectivo.
+- **Paraje El Tala.** Por el camino de tierra que sale de la ruta se llega a un caserío de pocas cuadras: calles de tierra con cunetas, un tramo de asfalto roto hasta el cartel de «Fin del asfalto», siete casas bajas (algunas con luz, una con el televisor prendido), el almacén Los Primos con la persiana baja, una plaza con hamaca y subibaja, la capilla, el Club Social y Deportivo Km 412 y un baldío. Casi todo está a oscuras: hay dos faroles y el foco del club. De lejos, la estación es lo único que brilla.
+- **Bordes.** Lo caminable mide unos 250 por 210 m. Lo cierran los alambrados, los caballetes de Vialidad en las puntas de la ruta y la tranquera del fondo del pueblo, y Nico lo dice cuando llega («Más allá no hay nada. Mejor no alejarme de la estación.»). Desde las 03:12 la ruta se vuelve a cerrar: Nico no deja la estación sola.
+- **La ruta.** Pasa un camión de verdad, con luces, cuando se lo oye. Si Nico está en la ruta, el camión se abre al otro carril y toca bocina, y el Renault frena hasta que se corra.
+- **Hallazgos.** Hay diez cosas para encontrar afuera, que se miran con **E**: algunas son de época y otras tienen que ver con la noche. Una es inquietante. El panel F1 (pestaña Mundo) lleva la cuenta.
+- **Rendimiento.** El campo y el pueblo van en una malla por celda de 40 m, el pasto en MultiMesh y las ventanas con emisión en vez de luces; lo lejano se apaga con distancia de visibilidad y, desde el pueblo, el interior del shop no se dibuja. `medir_afueras.gd` mide ms por cuadro y llamadas de dibujo, con `-- --sin-afueras` para comparar.
+- **Pruebas.** `prueba_afueras.gd` camina del playón al pueblo, llega a cada hallazgo y lo activa, choca con cada borde, prueba en una grilla que Nico no se cae, el cierre del clímax, el Renault que frena y que el perro no se va. Con ventana (y `--always-on-top`, para que macOS no deje de dibujar) guarda las capturas en `capturas/0.8/afueras/`.
+
 ## Versión 0.7
 
 - **Atender con las manos.** El camionero de antes de las dos ya no se cobra hablando. Pide por la ventanilla un atado de Derbi y una Cola-Coca grande. El atado sale de la cigarrera, detrás de la caja, y la cola, de la heladera. Al sacarlos queda el hueco en el estante y en la mano tenés el envase real, con su etiqueta. Se puede agarrar cualquier otra cosa, equivocarse y devolverla a su lugar con **E**.

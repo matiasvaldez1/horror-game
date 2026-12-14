@@ -196,9 +196,9 @@ func resumen_estado() -> String:
 	for id in j.edificio.puertas:
 		if h.abierta(id): puertas.append(id)
 	var auto:String = "en marcha" if j.playa.moviendo else j.playa._estado
-	return "%s   ·   %s   ·   %.1f s\n%s   ·   %s   ·   %s FPS\nXYZ    %.2f   %.2f   %.2f\nMira   %s\nAlarma %s  ·  Lo sabe %s\nAuto   %s   /   Tramo %d   /   Ayuda %s\nPuertas abiertas   %s" % [
+	return "%s   ·   %s   ·   %.1f s\n%s   ·   %s   ·   %s FPS\nXYZ    %.2f   %.2f   %.2f\nMira   %s\nAlarma %s  ·  Lo sabe %s  ·  Afueras %s\nAuto   %s   /   Tramo %d   /   Ayuda %s\nPuertas abiertas   %s" % [
 		j.hud.reloj.text,etapa(),h.reloj,vista,"adentro" if j.interior(p) else "afuera",
-		Engine.get_frames_per_second(),p.x,p.y,p.z,ultima_mira,a,"sí" if h.conto else "no",
+		Engine.get_frames_per_second(),p.x,p.y,p.z,ultima_mira,a,"sí" if h.conto else "no",j.afueras.cuenta() if j.afueras else "—",
 		auto,h.tramo,h.pidio if h.pidio!="" else "no",", ".join(puertas) if puertas.size() else "ninguna"]
 
 func actualizar():
