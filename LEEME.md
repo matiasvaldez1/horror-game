@@ -1,5 +1,12 @@
 # Turno noche · Despertame a las tres y media
 
+## Versión 0.8.1
+
+- **Para la demo.** «Explorar la estación» y el panel F1 solo existen en desarrollo, no en el ejecutable exportado. Esc en la portada ya no cierra el juego y «Volver al título» y «Salir» piden confirmación. El volumen general arranca en 75 % y la lluvia baja 4 dB.
+- **Manos.** La escoba y el trapeador no quedan trabados detrás del estante, y con algo en la mano un clic corto hace lo mismo que **E** cuando hay una acción.
+- **Lluvia.** Las gotas pegadas a la cámara se desvanecen y ya no se ven como palos blancos.
+- **Afueras.** El camión entra y sale fuera de la vista con un motor en bucle que se oye según la distancia. Los hallazgos se guardan al retomar y el aviso de los diez no se pierde aunque leas el diario un rato.
+
 ## Versión 0.8
 
 - **Física con Jolt.** Lo apoyado queda quieto y sobre la superficie: el mate, el termo y las latas ya no cabecean solos ni se hunden. Lo que tenés en la mano se dibuja en la pose de cada cuadro y no tiembla delante de la cámara.
