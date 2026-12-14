@@ -1,5 +1,16 @@
 # Turno noche · Despertame a las tres y media
 
+## Versión 0.7
+
+- **Atender con las manos.** El camionero de antes de las dos ya no se cobra hablando. Pide por la ventanilla un atado de Derbi y una Cola-Coca grande. El atado sale de la cigarrera, detrás de la caja, y la cola, de la heladera. Al sacarlos queda el hueco en el estante y en la mano tenés el envase real, con su etiqueta. Se puede agarrar cualquier otra cosa, equivocarse y devolverla a su lugar con **E**.
+- **Heladeras con puerta.** Las dos heladeras tienen puerta de vidrio que se abre y se cierra con **E**, con el chupón del burlete y el golpe al cerrar. Si te alejás y la dejás abierta, se cierra sola. Las latas salen de a una, empezando por la de arriba de la pila.
+- **La bandeja de la ventanilla.** Bajo el vidrio hay una bandeja pasaplatos de chapa. Lo que dejás ahí (con **E** o soltándolo encima) es lo que le entregás. Si no es lo que pidió, lo empuja de vuelta y te lo dice: «Esa no, la grande, pibe». Cuando tiene las dos cosas se las lleva y deja un billete de diez mil.
+- **La caja registradora.** Con la venta abierta, la caja ofrece marcar el importe. El visor escribe $ 6.700 tecla por tecla, en pesos de hoy como los $ 30.000 de súper de Mariana (Derbi $ 3.800 y Cola-Coca de litro y medio $ 2.900), y el cajón sale con su campanita. Guardá el billete en el cajón, sacá los $ 3.300 de vuelto y dejalos en la bandeja. Recién con la plata en la caja y el vuelto en su bolsillo te cuenta lo de la camioneta parada en la banquina. Fuera de una venta, el cajón no abre.
+- **Paciencia.** Si nadie le termina el pedido, el camionero sigue viaje sin pagar y lo que dejaste en la bandeja queda ahí. Si ya pagó y el vuelto no llega, golpea, lo pide y al final se va sin él. Cada paso del pedido y del cobro le devuelve la paciencia. El cierre de las 02:05 espera a que se vaya.
+- **Ayuda sin marcadores.** La línea de abajo dice qué hace **E** con lo que tenés en la mano: «Agarrar», «Devolver a la heladera», «Dejar en la bandeja», «Marcar $ 6.700 y abrir el cajón», «Guardar la plata en el cajón», «Sacar el vuelto». En el clímax la bandeja no ofrece nada.
+- **Guardado.** El punto de reanudación recuerda lo que se vendió: a las 03:12 faltan el atado y la botella. Las heladeras y el cajón amanecen cerrados y la bandeja vacía.
+- **Pruebas.** `prueba_mostrador.gd` cubre el producto correcto y el equivocado, la devolución, la entrega, el cobro con el cajón, la plata en la caja, el vuelto, la paciencia del cliente y el guardado. Las rutas de historia atienden al camionero con las manos.
+
 ## Versión 0.6.1
 
 - **Capturas del turno.** F4 o Ctrl + P guarda la vista sin interfaz, incluso durante la pausa. Con Shift se incluye todo lo que se ve en pantalla, desde los diálogos hasta los datos de F1. Los PNG se guardan en la carpeta `Turno Noche - Capturas` de Descargas.
@@ -127,7 +138,7 @@ Mirar el panel, activar el visor o cambiar el ritmo conserva el guardado normal.
 
 ## Desarrollo y verificación
 
-El proyecto editable está en juego. La escena raíz es turno.tscn. Los archivos episodio.gd y pantallas.gd dirigen las decisiones, el reloj y el celular. personas.gd, playa.gd, interior.gd y edificio.gd contienen personajes y decorados. audio.gd mezcla los sonidos. objetos.gd maneja los objetos sueltos, mate.gd el mate y conversacion.gd la cámara de las charlas. Los 136 WAV están incluidos. Desde la carpeta principal se regeneran con `node herramientas/sonidos.mjs`.
+El proyecto editable está en juego. La escena raíz es turno.tscn. Los archivos episodio.gd y pantallas.gd dirigen las decisiones, el reloj y el celular. personas.gd, playa.gd, interior.gd y edificio.gd contienen personajes y decorados. audio.gd mezcla los sonidos. objetos.gd maneja los objetos sueltos, mate.gd el mate y conversacion.gd la cámara de las charlas. Los 139 WAV están incluidos. Desde la carpeta principal se regeneran con `node herramientas/sonidos.mjs`.
 
 Pruebas automáticas desde la carpeta principal en macOS
 
@@ -141,6 +152,6 @@ Para verificar el panel desde la carpeta principal ejecutá `"./Jugar Turno Noch
 
 Para probar los controles y el guardado de preferencias ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_ajustes.gd`. Usa un archivo temporal independiente.
 
-Para probar objetos, mate y charlas ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_objetos.gd`. Para los movimientos de los personajes, `"./Jugar Turno Noche.command" --headless --script res://prueba_personas.gd`. Para la lista del turno completa, `"./Jugar Turno Noche.command" --headless --script res://prueba_tareas.gd`. Para la gomería (persiana, tubo, libro de trabajos y cambios de las 03:12), `"./Jugar Turno Noche.command" --headless --script res://prueba_gomeria.gd`. Para el mate, el giro en la mano y la pava que hierve, `"./Jugar Turno Noche.command" --headless --script res://prueba_mate.gd`. Para la radio (perillas, estaciones, interferencia y volumen), `"./Jugar Turno Noche.command" --headless --script res://prueba_radio.gd`.
+Para probar objetos, mate y charlas ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_objetos.gd`. Para los movimientos de los personajes, `"./Jugar Turno Noche.command" --headless --script res://prueba_personas.gd`. Para la lista del turno completa, `"./Jugar Turno Noche.command" --headless --script res://prueba_tareas.gd`. Para la gomería (persiana, tubo, libro de trabajos y cambios de las 03:12), `"./Jugar Turno Noche.command" --headless --script res://prueba_gomeria.gd`. Para el mate, el giro en la mano y la pava que hierve, `"./Jugar Turno Noche.command" --headless --script res://prueba_mate.gd`. Para la radio (perillas, estaciones, interferencia y volumen), `"./Jugar Turno Noche.command" --headless --script res://prueba_radio.gd`. Para el mostrador (cigarrera, heladeras, bandeja, caja y cajón con el camionero), `"./Jugar Turno Noche.command" --headless --script res://prueba_mostrador.gd`.
 
 Las caras salen de `python3 herramientas/pintar_caras.py`, que deja un retrato alineado en `caras-fuente/` y la textura final en `juego/caras/`. Para usar otra imagen de frente, `python3 herramientas/caras.py <id> foto.png ojoIzqX,Y ojoDerX,Y bocaX,Y` con las coordenadas en píxeles de la foto. Sin `juego/caras/<id>.png`, el personaje vuelve a la cara modelada. `"./Jugar Turno Noche.command" --script res://prueba_caras.gd` guarda primeros planos en `/tmp/turno_cara_<id>.png`.
