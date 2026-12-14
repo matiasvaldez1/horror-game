@@ -6,6 +6,8 @@ extends Node3D
 ## Desde la historia, por ejemplo para cortar a estática en un momento tenso:
 ##   j.sonido.radio.interferencia(1.0)   # solo ruido; la estación sigue en el dial
 ##   j.sonido.radio.interferencia(0.0)   # vuelve la señal
+##   j.sonido.radio.interferencia(.6,20.0)   # la estática crece de a poco, en 20 s
+##   j.sonido.radio.cortar(true)   # se pierde todo: queda un soplido, ni estación ni ruido
 ##   j.sonido.radio.prendida(true)   ·   .estacion(0)   ·   .volumen(.4)
 
 ## La posición va de 0 a 1 sobre el dial. El AM y el FM comparten aguja, como en las radios baratas.
@@ -28,6 +30,10 @@ var encendida := false
 var nivel := .6
 var dial := .196
 var ruido := 0.0
+## Sin señal: ni estación ni estática, apenas el soplido del parlante.
+var corte := false
+var _ruido_meta := 0.0
+var _ruido_paso := 0.0
 var fuentes:Array[AudioStreamPlayer3D] = []
 var estatica:AudioStreamPlayer3D
 var perilla_volumen:Node3D
@@ -125,8 +131,15 @@ func sintonizar(paso:float) -> int:
 	return ahora if ahora!=antes else -1
 
 ## Ruido por encima de la señal, de 0 a 1. Lo usa la historia.
-func interferencia(v:float) -> void:
-	ruido = clampf(v,0.0,1.0)
+## Con `segundos` llega de a poco, como una tormenta que se acerca.
+func interferencia(v:float, segundos:=0.0) -> void:
+	_ruido_meta = clampf(v,0.0,1.0)
+	_ruido_paso = absf(_ruido_meta-ruido)/segundos if segundos>0.0 else 0.0
+	if segundos<=0.0: ruido = _ruido_meta
+
+## La señal se va del todo o vuelve.
+func cortar(valor:bool) -> void:
+	corte = valor
 
 func senal(i:int) -> float:
 	return smoothstep(0.0,1.0,1.0-absf(dial-ESTACIONES[i].pos)/ANCHO)
@@ -157,6 +170,7 @@ func _process(delta:float) -> void:
 	# audio.apagar() detiene todo al salir: la radio no vuelve a arrancar sola.
 	if not sonido or not sonido.is_processing(): return
 	_reloj += delta
+	if _ruido_paso>0.0: ruido = move_toward(ruido,_ruido_meta,delta*_ruido_paso)
 	var moviendo := absf(dial-_meta)>.0005
 	if moviendo:
 		dial = move_toward(dial,_meta,delta*.8)
@@ -165,11 +179,12 @@ func _process(delta:float) -> void:
 	var base := BASE+linear_to_db(maxf(nivel,.0001))-8.0*_duck
 	var mejor := 0.0
 	for i in ESTACIONES.size():
-		var s := senal(i) if encendida and not moviendo else 0.0
+		var s := senal(i) if encendida and not moviendo and not corte else 0.0
 		mejor = maxf(mejor,s)
 		_ganancia[i] = move_toward(_ganancia[i],s*(1.0-ruido),delta*5.0)
 		_mezclar(fuentes[i],_ganancia[i],base+ESTACIONES[i].db,i*11.0)
 	var e := maxf(1.0-mejor,ruido)*.55+.04 if encendida else 0.0
+	if corte and encendida: e = .04
 	_g_estatica = move_toward(_g_estatica,e,delta*5.0)
 	_mezclar(estatica,_g_estatica,base-3.0,0.0)
 
