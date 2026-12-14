@@ -174,6 +174,7 @@ func pista():
 		elif blanco is Area3D and not muda: partes.append("[E]  "+str(blanco.get_meta("prompt")))
 		var r:String = mate.uso(mano)
 		if r!="": partes.append("[R]  "+r)
+		elif texto=="" and mate.indicio(mano)!="": partes.append(mate.indicio(mano))
 		if tareas.clic(mano)!="":
 			# Con herramienta, una sola instrucción: el clic sostenido o el paso que falta.
 			var herramienta:String = tareas.instruccion(mano,blanco)

@@ -29,6 +29,8 @@ const GAIN := {
 	"pava_borbotones": -12.0, "pava_chirrido": -13.0, "pava_seca": -15.0,
 	# Mostrador: puerta de la heladera y cajón de la caja.
 	"mostrador_heladera_abre": -12.0, "mostrador_heladera_cierra": -10.0, "mostrador_cajon": -9.0,
+	# Mate: sorbos por la bombilla y el chupido del mate vacío.
+	"mate_sorbo0": -13.0, "mate_sorbo1": -13.0, "mate_sorbo2": -13.0, "mate_sorbo3": -13.0, "mate_vacio": -11.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
@@ -47,6 +49,7 @@ const RADIOS := {
 	# Pava.
 	"pava_borbotones": 2.4, "pava_chirrido": 2.2, "pava_seca": 2.0,
 	"mostrador_heladera_abre": 3.0, "mostrador_heladera_cierra": 3.5, "mostrador_cajon": 2.5,
+	"mate_sorbo0": 1.2, "mate_sorbo1": 1.2, "mate_sorbo2": 1.2, "mate_sorbo3": 1.2, "mate_vacio": 1.4,
 }
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
 
@@ -62,6 +65,8 @@ func canal_de(id:String) -> String:
 	if id.begins_with("baldosa") or id.begins_with("piedra"): return "Pasos"
 	if id.begins_with("clima_"): return "Ambiente"
 	if id.begins_with("radio"): return "Radio"
+	# Los sorbos van con los efectos: son de Nico, no del ambiente.
+	if id.begins_with("mate_"): return "Efectos"
 	match id:
 		"ventana","lluvia","heladera","tubos","gotera","camion": return "Ambiente"
 		"pava_hervor", "tension_drone", "tension_pulso", "tension_cuerdas", "zumbido_tenso": return "Ambiente"

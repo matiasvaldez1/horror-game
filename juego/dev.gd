@@ -249,6 +249,10 @@ func mate_listo():
 	m.cebado = true
 	m.cebado_temp = 80.0
 	m.cebadas = 2
+	m.sorbos = 4
+	m.sorbos_cebada = 4
+	m.seco = false
+	m._agua_y = .026
 	m._guardar_bombilla()
 	m._mostrar()
 	mensaje("Mate cebado. Agarralo y tomá con R.")

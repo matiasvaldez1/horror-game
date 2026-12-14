@@ -78,6 +78,11 @@ func ejecutar():
 	m.pava_agua = 1.0
 	m.pava_temp = 100.0
 	m.anafe = true
+	# El mate cebado a medio tomar cruza la hora con sus cebadas, pero seco.
+	m.termo_temp = 80.0
+	m.cebadas = 6
+	m._cebar("termo")
+	m.usar(m.mate)
 	var trapeador:RigidBody3D
 	for b in o.lista: if b.get_meta("id")=="trapeador": trapeador = b
 	o.agarrar(trapeador)
@@ -90,6 +95,7 @@ func ejecutar():
 	verificar(not m.anafe,"el anafe quedó apagado")
 	verificar(m.pava_agua<=.5 and m.pava_agua>0.0 and m.pava_temp<50.0,"la pava tibia y por la mitad: %.2f %.0f °C" % [m.pava_agua,m.pava_temp])
 	verificar(o.mano==null,"Nico no cruza la hora con nada en la mano")
+	verificar(m.cargado and m.cebadas==7 and not m.cebado and m.sorbos==0 and m.seco,"el mate se secó en la hora: "+m.resumen())
 	verificar(trapeador.position.distance_to(o._inicio[trapeador].origin)<.05,"el trapeador volvió a su lugar")
 	verificar(radio._ruido_meta>0.0 and not radio.corte,"la radio empieza a ensuciarse a las 03:12")
 

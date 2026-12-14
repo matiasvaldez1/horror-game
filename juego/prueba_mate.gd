@@ -1,5 +1,6 @@
 extends SceneTree
 ## El mate que no se traba: bombilla, tapada, préstamo, vuelcos, rescates, giro en la mano y la pava que hierve.
+## Desde la 0.7 también se toma de verdad: sorbos, agua que baja, yerba que se lava, armar otro y guardado.
 var fallos := 0
 var j
 var o
@@ -383,10 +384,125 @@ func ejecutar():
 	m.reiniciar()
 	verificar(m._charco==null and not m.secada and m.derramado==0.0,"reiniciar limpia el charco")
 
+	await tomar_y_lavar()
+
 	print("Mate · fallos ",fallos)
 	j.sonido.apagar()
 	await segundos(.2)
 	quit(0 if fallos==0 else 1)
+
+## El mate de punta a punta: se toma de a sorbos, se lava, se tira y se arma otro.
+func tomar_y_lavar():
+	await de_nuevo()
+	verificar(j.sonido.GAIN.has("mate_vacio") and j.sonido.RADIOS.has("mate_sorbo0") and j.sonido.canal_de("mate_sorbo0")=="Efectos","sonidos del mate registrados")
+	for id in ["mate_sorbo0","mate_sorbo1","mate_sorbo2","mate_sorbo3","mate_vacio"]:
+		verificar(ResourceLoader.exists("res://sonidos/"+id+".wav"),"existe "+id)
+	# El mate de Sergio arranca armado, sin tapa: se ve la yerba y se puede tomar apenas se ceba.
+	verificar(m.cargado and m.puesta and not m.lavado() and not m.cebado,"el mate arranca listo para cebar: "+m.resumen())
+	verificar(m._yerba_vis.visible and m._yerba_vis.mesh.get_surface_count()>0,"la yerba se ve por la boca")
+	var cima := -1.0
+	for v in m._yerba_vis.mesh.get_faces(): cima = maxf(cima,v.y)
+	verificar(cima<.039 and cima>.03,"la montañita no tapa la boca (%.3f)" % cima)
+	for c in m.mate.get_children():
+		if c is MeshInstance3D and c.mesh is CylinderMesh and c.position.y>.03 and c!=m._agua_vis: verificar(false,"sigue habiendo una tapa sobre la boca")
+	# Sin cebar, R explica y la ayuda dice qué falta.
+	await mirar(Vector3(.37,.02,3.25),m.mate.global_position)
+	tecla(KEY_E)
+	await cuadros(3)
+	verificar(o.mano==m.mate,"agarrar el mate")
+	await mirar(Vector3(.37,.02,3.25),Vector3(.37,.6,1.2))
+	j.pista()
+	verificar(j.hud.prompt.text.contains("cebalo con el termo"),"la ayuda pide cebar: "+j.hud.prompt.text)
+	tecla(KEY_R)
+	verificar(j.hud.texto.text.contains("vacío") and not m.cebado,"R sin agua avisa: "+j.hud.texto.text)
+	# Cebar con el termo mirándolo, con la tecla de siempre.
+	var termo:float = m.termo_agua
+	m.termo_temp = 80.0
+	await mirar(Vector3(.6,.02,3.0),m.termo.global_position)
+	verificar(j.blanco==m.termo and j.hud.prompt.text.contains("[E]  Cebar"),"mirar el termo con el mate ofrece cebar: "+j.hud.prompt.text)
+	tecla(KEY_E)
+	verificar(m.cebado and m.cebadas==3,"cebar con el termo: "+m.resumen())
+	verificar(m.sorbos>=3 and m.sorbos<=5 and m.sorbos==m.sorbos_cebada,"cada cebada da de 3 a 5 sorbos (%d)" % m.sorbos)
+	verificar(m.termo_agua<termo,"el termo se gasta (%.2f)" % m.termo_agua)
+	verificar(m._agua_vis.visible and m._yerba_vis.mesh.get_surface_count()==2,"se ve el agua y la yerba mojada")
+	j.pista()
+	verificar(j.hud.prompt.text.contains("[R]  Tomar"),"ofrece tomar: "+j.hud.prompt.text)
+	await segundos(1.5)
+	var nivel:float = m._agua_y
+	verificar(nivel<.033,"la yerba chupa el agua recién cebada (%.3f)" % nivel)
+	# Cada sorbo suena y baja el agua, sin avisos en el medio.
+	var total:int = m.sorbos
+	for i in total-1:
+		j.hud.texto.text = "-"
+		tecla(KEY_R)
+		await cuadros(2)
+		verificar(suena("mate_sorbo%d" % i),"suena el sorbo %d" % i)
+		verificar(j.hud.texto.text=="-","un sorbo del medio no llena la pantalla de avisos")
+		await segundos(1.4)
+	verificar(m.cebado and m.sorbos==1,"queda el último sorbo")
+	verificar(m._agua_y<nivel-.004,"el agua baja con los sorbos (%.3f a %.3f)" % [nivel,m._agua_y])
+	tecla(KEY_R)
+	await cuadros(2)
+	verificar(suena("mate_vacio"),"el último sorbo suena a mate vacío")
+	verificar(not m.cebado and m.sorbos==0 and not m._agua_vis.visible,"el mate quedó vacío")
+	verificar(m.uso(m.mate)=="","vacío no ofrece tomar")
+	await segundos(1.6)
+	# Se lava: cebada tras cebada el verde se apaga y Nico lo dice.
+	var verde:Color = m._mat_seca.albedo_color
+	m.termo_agua = 1.0
+	while m.cebadas<m.LAVADO:
+		m.ejecutar(m.mate,m.termo)
+		verificar(m.cebado,"cebar la cebada %d" % m.cebadas)
+		while m.cebado: m.usar(m.mate)
+	verificar(m.lavado() and j.hud.texto.text.contains("Está lavado"),"Nico dice que está lavado: "+j.hud.texto.text)
+	var lavada:Color = m._mat_seca.albedo_color
+	verificar(lavada.s<verde.s-.2 and lavada.r>verde.r,"la yerba lavada pierde el verde (%s a %s)" % [verde.to_html(false),lavada.to_html(false)])
+	verificar(m.termo_agua<1.0-.04*(m.LAVADO-4),"el termo se fue gastando (%.2f)" % m.termo_agua)
+	m.ejecutar(m.mate,m.termo)
+	verificar(not m.cebado and j.hud.texto.text.contains("tacho"),"lavado no se ceba: "+j.hud.texto.text)
+	await mirar(Vector3(.37,.02,3.25),Vector3(.37,.6,1.2))
+	verificar(j.hud.prompt.text.contains("Lavado"),"la ayuda pide tirar la yerba: "+j.hud.prompt.text)
+	# Vaciar en el tacho, enjuagar y armar otro con yerba nueva.
+	await mirar(Vector3(2.62,.02,3.75),m.TACHO+Vector3.UP*.5)
+	verificar(j.hud.prompt.text.contains("Vaciar la yerba"),"el tacho ofrece vaciar: "+j.hud.prompt.text)
+	tecla(KEY_E)
+	verificar(not m.cargado and m.sucio and m.cebadas==0 and not m._yerba_vis.visible,"vaciar el mate lavado")
+	await mirar(Vector3(1.95,.02,3.75),m.PILETA+Vector3.UP*.08)
+	tecla(KEY_E)
+	verificar(not m.sucio,"enjuagarlo")
+	m.ejecutar(m.mate,m.yerba)
+	verificar(m.cargado and not m.montana,"yerba nueva")
+	tecla(KEY_R)
+	verificar(m.montana,"tapar y sacudir")
+	m.ejecutar(m.mate,m.bombilla)
+	verificar(m.puesta,"la bombilla de nuevo")
+	m.ejecutar(m.mate,m.termo)
+	verificar(m.cebado and m.cebadas==1 and not m.lavado(),"el mate nuevo se ceba: "+m.resumen())
+	verificar(m._mat_seca.albedo_color.s>lavada.s+.2,"la yerba nueva vuelve a ser verde")
+	tecla(KEY_R)
+	# Guardado: el estado vuelve igual y el salto de hora seca el mate cebado.
+	var guardado:Dictionary = m.estado()
+	m.reiniciar()
+	verificar(m.cebadas==2,"reiniciar vuelve al mate de Sergio")
+	m.restaurar(guardado)
+	verificar(m.cebado and m.cebadas==1 and m.sorbos==guardado.sorbos and m.puesta and m.montana,"restaurar el mate: "+m.resumen())
+	verificar(m._agua_vis.visible,"restaurado cebado se ve el agua")
+	m.envejecer()
+	verificar(not m.cebado and m.sorbos==0 and m.seco and m.cebadas==1,"pasada la hora el mate se secó: "+m.resumen())
+	verificar(m._yerba_vis.mesh.get_surface_count()==1,"seca, la yerba ya no brilla")
+	m.ejecutar(m.mate,m.termo)
+	verificar(m.cebado and not m.seco and m.cebadas==2,"se vuelve a cebar después del salto")
+	# Un mate tirado sin bombilla se retoma con la bombilla en la mesada.
+	m.reiniciar()
+	m._vaciar(Vector3.INF)
+	m._bombilla_pendiente = false
+	guardado = m.estado()
+	m.reiniciar()
+	m.restaurar(guardado)
+	verificar(not m.cargado and m.sucio and m.bombilla.visible and m.bombilla.global_position.distance_to(m.BOMBILLA_MESADA)<.2,"retomar un mate vacío deja la bombilla en la mesada")
+	o.soltar(false)
+	m.reiniciar()
+	await cuadros(3)
 
 func foto(nombre:String):
 	if DisplayServer.get_name()=="headless": return
