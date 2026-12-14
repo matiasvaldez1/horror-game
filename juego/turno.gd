@@ -2,6 +2,8 @@ extends Node
 const Copy = preload("res://copy.gd")
 
 const Taller = preload("res://taller.gd")
+## Un clic más corto que esto, con algo en la mano y un [E] a la vista, usa en vez de revolear.
+const CLIC_CORTO := .15
 var g := Taller.new()
 var edificio = preload("res://edificio.gd").new()
 var local = preload("res://interior.gd").new()
@@ -288,8 +290,14 @@ func _input(event):
 			if tareas.clic(mano)!="":
 				tareas.frotando = event.pressed
 				return
+			# Un clic corto hace lo mismo que la E si hay algo para hacer. Sostenido, carga y revolea.
 			if event.pressed: objetos.carga = 0.0
-			elif objetos.carga>=0.0: objetos.tirar()
+			elif objetos.carga>=0.0:
+				if objetos.carga<CLIC_CORTO and _accion_con_mano(mano):
+					objetos.carga = -1.0
+					_usar_con_mano(mano)
+					tareas.soltar_e()
+				else: objetos.tirar()
 			return
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			# Con Shift la rueda gira de a quince grados. Sola, acerca o aleja.
@@ -314,14 +322,26 @@ func _input(event):
 		if historia.activo: historia.ronda()
 		else: ver_ronda()
 	elif tecla and event.keycode==KEY_E and mano:
-		if tareas.accion(mano,blanco)!="": tareas.ejecutar(mano,blanco)
-		elif mate.accion(mano,blanco)!="": mate.ejecutar(mano,blanco)
-		elif mostrador.accion(mano,blanco)!="": mostrador.ejecutar(mano,blanco)
-		elif blanco is Area3D:
-			if not tareas.bloquea(mano,blanco) and not mostrador.bloquea(mano,blanco): usar(blanco)
-		elif not tareas.bloquea(mano,blanco): objetos.soltar()
+		if not _usar_con_mano(mano) and not tareas.bloquea(mano,blanco): objetos.soltar()
 	elif (click or (tecla and event.keycode==KEY_E)) and is_instance_valid(blanco):
 		usar(blanco)
+
+## Lo que la E hace con algo en la mano sobre el blanco: tareas, mate, mostrador o el área que se mira.
+## Falso si no había nada de eso (la E entonces deja lo que se lleva).
+func _usar_con_mano(mano:RigidBody3D) -> bool:
+	if tareas.accion(mano,blanco)!="": tareas.ejecutar(mano,blanco)
+	elif mate.accion(mano,blanco)!="": mate.ejecutar(mano,blanco)
+	elif mostrador.accion(mano,blanco)!="": mostrador.ejecutar(mano,blanco)
+	elif blanco is Area3D:
+		if not tareas.bloquea(mano,blanco) and not mostrador.bloquea(mano,blanco): usar(blanco)
+	else: return false
+	return true
+
+## Hay un [E] en la ayuda con esto en la mano (las mismas condiciones que pista()).
+func _accion_con_mano(mano:RigidBody3D) -> bool:
+	if not is_instance_valid(blanco) or blanco==mano: return false
+	if tareas.accion(mano,blanco)!="" or mate.accion(mano,blanco)!="" or mostrador.accion(mano,blanco)!="": return true
+	return blanco is Area3D and not tareas.bloquea(mano,blanco) and not mostrador.bloquea(mano,blanco) and rotulo(blanco)!=""
 
 func cerrar():
 	lectura = ""

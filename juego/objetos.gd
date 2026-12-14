@@ -286,7 +286,9 @@ func soltar(con_cuidado:=true):
 	b.gravity_scale = 1.0
 	b.can_sleep = true
 	b.sleeping = false
-	if b.has_meta("pose"): b.collision_mask = 1|CAPA
+	if b.has_meta("pose"):
+		b.collision_mask = 1|CAPA
+		_herramienta_a_mano(b)
 	b.linear_damp = 0.0
 	b.angular_damp = 1.2
 	if con_cuidado:
@@ -303,6 +305,48 @@ func soltar(con_cuidado:=true):
 			_apoyar(b,false)
 			get_tree().physics_frame.connect(_apoyado.bind(b),CONNECT_ONE_SHOT)
 		j.sonido.play_fx("soltar",b.global_position)
+
+## Las herramientas largas se llevan sin chocar y al soltarlas pueden quedar adentro de un mueble: la física
+## las empujaba a la ranura entre el estante del depósito y la pared, donde no se podían volver a agarrar.
+## Si no hay lugar o la mira no llega, se corren hacia atrás; si tampoco, quedan acostadas en el piso a los
+## pies de Nico, y como última opción vuelven a donde estaban.
+func _herramienta_a_mano(b:RigidBody3D):
+	var cam:Camera3D = j.nico.cam
+	if not _herramienta_ok(b,b.global_position):
+		var atras := cam.global_basis.z
+		atras.y = 0.0
+		atras = atras.normalized() if atras.length()>.01 else Vector3.BACK
+		var lugares:Array[Transform3D] = []
+		for d in [.2,.4,.6,.8,1.0,1.2]:
+			lugares.append(Transform3D(b.global_basis,b.global_position+atras*d))
+		# Acostada con el palo de costado, como quedaría si se cae, un poco delante o detrás de los pies.
+		var piso := Basis(Vector3.UP,atan2(-atras.z,atras.x)+PI/2)
+		for d in [-.25,0.0,.25]:
+			lugares.append(Transform3D(piso,Vector3(j.nico.global_position.x,j.nico.global_position.y+.04,j.nico.global_position.z)+atras*d))
+		var puesta := false
+		for t in lugares:
+			var antes := b.global_transform
+			b.global_transform = t
+			if _herramienta_ok(b,t.origin):
+				b.linear_velocity = Vector3.ZERO
+				b.angular_velocity = Vector3.ZERO
+				puesta = true
+				break
+			b.global_transform = antes
+		if not puesta: reponer(b)
+	# Red: si igual terminó donde la mira no llega desde donde se soltó, vuelve a su lugar.
+	get_tree().create_timer(1.5,false).timeout.connect(_herramienta_perdida.bind(b,cam.global_position))
+
+func _herramienta_ok(b:RigidBody3D, pos:Vector3) -> bool:
+	if not _libre(b,pos): return false
+	var cam:Camera3D = j.nico.cam
+	var rayo := PhysicsRayQueryParameters3D.create(cam.global_position,pos,1)
+	return get_world_3d().direct_space_state.intersect_ray(rayo).is_empty()
+
+func _herramienta_perdida(b:RigidBody3D, desde:Vector3):
+	if not is_instance_valid(b) or b==mano or not b.visible or not _inicio.has(b): return
+	var rayo := PhysicsRayQueryParameters3D.create(desde,b.global_position,1)
+	if not get_world_3d().direct_space_state.intersect_ray(rayo).is_empty(): reponer(b)
 
 func _derecho_y_apoyado(b:RigidBody3D):
 	if b==mano: return
