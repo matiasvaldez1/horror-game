@@ -2112,6 +2112,284 @@ Nico
 Hablar con {nombre}
 
 
+## Afueras
+
+El campo de enfrente, la ruta caminable y el Paraje El Tala (`afueras.gd`), en el orden en que se
+recorren: la ruta, el campo, el paraje y los diez hallazgos. Los carteles se pintan en el atlas con
+`python3 herramientas/carteles.py`: después de cambiar uno de esos textos hay que volver a correrla.
+
+### La ruta
+
+> Lo que dice Nico al llegar a las puntas de la ruta.
+`afueras.borde_ruta`
+La ruta seguía derecho hasta perderse en la niebla. Caminando no llegaba a ningún lado.
+
+> Cuando un auto o el camión lo encuentran parado en el asfalto.
+`afueras.bocina`
+Me tocaron bocina. Estaba parado en el medio de la ruta.
+
+> Desde las 03:12, si intenta alejarse del playón.
+`afueras.climax`
+No podía dejar la estación sola. No esa noche.
+
+> Placa amarilla de Vialidad junto a los caballetes de las dos puntas.
+`afueras.cartel.obras`
+OBRAS EN LA
+BANQUINA
+
+`afueras.cartel.obras_pie`
+DESVÍO A 300 m
+
+> Discos de velocidad máxima, uno en cada mano.
+`afueras.cartel.velocidad_80`
+80
+
+`afueras.cartel.velocidad_60`
+60
+
+> Placa de destinos sobre la banquina norte, hacia el oeste.
+`afueras.cartel.destinos`
+CNEL. ÁVALOS 64
+LAS MOSTAZAS 38
+TRES LAGUNAS 121
+
+> Los dos cartelones del campo, de cara a la ruta. Están apagados hace años.
+`afueras.cartel.cola_coca`
+Cola-Coca
+
+`afueras.cartel.cola_coca_bajada`
+Destapá la noche
+
+`afueras.cartel.semillas`
+SEMILLAS EL CARANCHO
+
+`afueras.cartel.semillas_bajada`
+Rinde más, aunque no llueva
+
+> Garita del colectivo: pintadas en la pared del fondo y el horario pegado con cinta.
+`afueras.cartel.aguante`
+AGUANTE EL TALA
+
+`afueras.cartel.sergio_89`
+SERGIO 89
+
+`afueras.cartel.vero_lucas`
+Vero y Lucas
+2004
+
+`afueras.cartel.chiquito_volve`
+CHIQUITO VOLVÉ
+
+`afueras.cartel.veloz`
+EL VELOZ DEL SUD
+
+`afueras.cartel.veloz_horario`
+Línea 412
+Último 23:40
+
+### El campo
+
+`afueras.borde_campo`
+El alambrado del fondo. Del otro lado, campo y más campo.
+
+`afueras.borde`
+Más allá no hay nada. Mejor no alejarme de la estación.
+
+> Chapa del fabricante en la cola del molino.
+`afueras.cartel.molino`
+R. SOSA
+
+`afueras.cartel.molino_pie`
+MOLINOS · TRES LAGUNAS
+
+> Chapa pintada sobre el alambrado, al lado del playón.
+`afueras.cartel.se_vende`
+SE VENDE CAMPO
+50 HAS · DUEÑO DIRECTO
+02983-15-5
+
+`afueras.campo.prompt`
+Leer el cartel
+
+`afueras.campo`
+«Se vende campo. 50 hectáreas. Dueño directo». El teléfono estaba borrado por el sol.
+
+### Paraje El Tala
+
+> Placa verde de la entrada, sobre la ruta.
+`afueras.cartel.pueblo`
+PARAJE EL TALA
+
+`afueras.cartel.pueblo_pie`
+Pob. 312 hab.
+
+`afueras.pueblo.prompt`
+Leer el cartel
+
+`afueras.pueblo`
+Paraje El Tala, trescientos doce habitantes. A esa hora parecían menos.
+
+`afueras.cartel.loteo`
+LOTEO EL TALA
+Lotes de 10 x 30
+Financiación en 36 cuotas
+
+`afueras.lotes.prompt`
+Leer el cartel
+
+`afueras.lotes`
+«Loteo El Tala. Lotes de 10 x 30, en 36 cuotas». Nunca vi a nadie construir nada.
+
+`afueras.cartel.basura`
+PROHIBIDO ARROJAR
+BASURA · MULTA
+
+`afueras.cartel.basura_pie`
+Municipalidad
+
+`afueras.basura.prompt`
+Leer el cartel
+
+`afueras.basura`
+«Prohibido arrojar basura. Multa». Al pie del cartel había bolsas, un televisor y dos cubiertas.
+
+> Pintado a mano a la entrada del camino de tierra.
+`afueras.cartel.bienvenidos`
+BIENVENIDOS A EL TALA
+
+`afueras.cartel.fiesta`
+Fiesta del Tala · Enero
+
+`afueras.cartel.almacen`
+ALMACÉN Y DESPENSA LOS PRIMOS
+
+`afueras.cartel.afiche_anio`
+2007
+
+`afueras.cartel.afiche`
+¡RAMÍREZ
+VUELVE!
+
+`afueras.cartel.afiche_lista`
+Frente Vecinal del Tala · Lista 503
+
+`afueras.cartel.remis`
+REMÍS
+
+`afueras.cartel.remises`
+REMISES EL TALA
+24 HS · 42-0570
+
+`afueras.cartel.club`
+CLUB SOCIAL Y DEPORTIVO KM 412
+
+> Cartón en la puerta de la capilla, escrito con fibrón.
+`afueras.cartel.capilla`
+Capilla Ntra. Sra.
+del Camino
+
+`afueras.cartel.misa`
+Misa: domingos 10 hs
+(cuando viene el padre)
+
+`afueras.cartel.fin_asfalto`
+FIN DEL ASFALTO
+
+`afueras.asfalto.prompt`
+Leer el cartel
+
+`afueras.asfalto`
+Fin del asfalto. Lo habían prometido hasta la plaza; llegó hasta el cartel.
+
+`afueras.cartel.propiedad_privada`
+PROPIEDAD PRIVADA
+
+`afueras.borde_pueblo`
+La calle seguía de tierra, a oscuras, hacia el campo. Ahí se terminaba el pueblo.
+
+### Hallazgos
+
+Los diez que cuentan, en el orden en que se suelen encontrar.
+
+`afueras.colillas.prompt`
+Mirar el pasto aplastado
+
+`afueras.colillas`
+Abajo de la chapa el pasto estaba aplastado en redondo. Colillas de Derbi, secas, una al lado de la otra. Alguien había estado parado acá mucho rato. Desde acá se veía el mostrador entero.
+
+`afueras.walkman.prompt`
+Mirar el walkman
+
+`afueras.walkman`
+Un walkman con auriculares de vincha, olvidado en el banco de la garita. Le quedaba pila: un enganchado de cuarteto del lado B, rebobinado con birome.
+
+`afueras.diario.prompt`
+Leer el diario
+
+`afueras.diario.titulo`
+EL REGIONAL    /    Lunes 13 de noviembre de 2006
+
+`afueras.diario`
+ANUNCIAN CALOR PARA EL FIN DE SEMANA
+Después de las lluvias, el servicio prevé 34 grados.
+
+RUTA 3: PIDEN BANQUINAS EN EL KM 412
+Los vecinos del Paraje El Tala juntan firmas desde marzo.
+
+CLASIFICADOS
+Vendo Falcon 81, papeles al día. O permuto.
+Se perdió perro negro, grande. Responde a Chiquito. 15-412-0631.
+Remises El Tala, 24 hs. Viajes a la terminal.
+
+Alguien había arrancado la página del horóscopo.
+
+`afueras.pintadas.prompt`
+Mirar las pintadas
+
+`afueras.pintadas`
+«SERGIO 89», con aerosol, abajo de veinte capas de otros nombres. Sergio decía que se había criado por acá.
+
+`afueras.huellas.prompt`
+Mirar las huellas
+
+`afueras.huellas`
+Huellas de camioneta en el barro, frescas. Una cubierta de atrás marcaba distinto, como un parche. Doblaban hacia el pueblo y volvían.
+
+`afueras.afiche.prompt`
+Mirar el afiche
+
+`afueras.afiche`
+«2007: ¡RAMÍREZ VUELVE! · Frente Vecinal del Tala · Lista 503». Faltaba un año para votar y ya empapelaban el pueblo. Alguien le había dibujado anteojos.
+
+`afueras.radio.prompt`
+Escuchar la radio
+
+`afueras.radio`
+Una radio a pilas en el alféizar, clavada en AM 1580. Entre la estática hablaba un camionero, como contestándole a alguien que nadie más oía. Adentro no había luz.
+
+`afueras.remis.prompt`
+Leer el cartel del remís
+
+`afueras.remis`
+«REMISES EL TALA · 24 HS». El auto tenía el cartel en el techo y el capó todavía tibio. En la casa no había ninguna luz.
+
+`afueras.lechuza.prompt`
+Mirar adentro del auto
+
+`afueras.lechuza`
+Un auto viejo sin ruedas, sobre ladrillos. En el asiento de atrás una lechuza me miraba sin moverse. No hice ruido.
+
+`afueras.pelota.prompt`
+Mirar el tanque
+
+`afueras.pelota`
+En el tanque flotaba una pelota de tenis pelada, igual a la de Chiquito. Seguro la había traído él, de alguna escapada.
+
+> Después del décimo, unos segundos más tarde.
+`afueras.todos`
+Ya había visto todo lo que había para ver. La estación seguía ahí, encendida, esperándome.
+
+
 ## Carteles del mundo
 
 Letreros 3D: marquesinas, surtidores, góndolas, gomería. Los de afuera y de los locales chicos se pintan en

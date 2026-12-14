@@ -70,5 +70,6 @@ func medir():
 		for t in tiempos: suma += t
 		tiempos.sort()
 		print("%-22s %7.2f   %6.2f   %7.2f      %5d     %5d     %7d" % [p[0],suma/tiempos.size(),tiempos[int(tiempos.size()*.95)],gpu/400.0,llamadas,objetos,primitivas])
+	print("memoria de texturas %.1f MB" % (Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)/1048576.0))
 	await j.apagar_audio_de_prueba()
 	quit()

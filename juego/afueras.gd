@@ -1,4 +1,5 @@
 extends Node3D
+const Copy = preload("res://copy.gd")
 ## Las afueras de la estación: el campo de enfrente, la ruta caminable, el camino de tierra y el
 ## Paraje El Tala, un caserío de pocas cuadras al sudeste. Todo es estático y va en lotes por celda:
 ## una malla por celda de 40 m (más el suelo, las luces y el pasto en MultiMesh), así el campo entero
@@ -10,33 +11,34 @@ extends Node3D
 ##
 ## Desde las 03:12 la ruta se cierra otra vez: Nico no deja la estación sola.
 
-## Todo lo que se lee afuera, junto, para migrarlo fácil al copy central.
-const TEXTOS := {
+## Lo que se lee afuera (textos en copy/textos.md, sección Afueras): [prompt, lo que dice Nico] o,
+## para leer en pantalla, [prompt, título, texto]. Los bordes y avisos son un texto solo.
+var TEXTOS := {
 	# Hallazgos (cuentan para el contador).
-	"af_walkman":["Mirar el walkman","Un walkman con auriculares de vincha, olvidado en el banco de la garita. Le quedaba pila: un enganchado de cuarteto del lado B, rebobinado con birome."],
-	"af_diario":["Leer el diario","EL REGIONAL    /    Lunes 13 de noviembre de 2006","ANUNCIAN CALOR PARA EL FIN DE SEMANA\nDespués de las lluvias, el servicio prevé 34 grados.\n\nRUTA 3: PIDEN BANQUINAS EN EL KM 412\nLos vecinos del Paraje El Tala juntan firmas desde marzo.\n\nCLASIFICADOS\nVendo Falcon 81, papeles al día. O permuto.\nSe perdió perro negro, grande. Responde a Chiquito. 15-412-0631.\nRemises El Tala, 24 hs. Viajes a la terminal.\n\nAlguien había arrancado la página del horóscopo."],
-	"af_afiche":["Mirar el afiche","«2007: ¡RAMÍREZ VUELVE! · Frente Vecinal del Tala · Lista 503». Faltaba un año para votar y ya empapelaban el pueblo. Alguien le había dibujado anteojos."],
-	"af_radio":["Escuchar la radio","Una radio a pilas en el alféizar, clavada en AM 1580. Entre la estática hablaba un camionero, como contestándole a alguien que nadie más oía. Adentro no había luz."],
-	"af_pintadas":["Mirar las pintadas","«SERGIO 89», con aerosol, abajo de veinte capas de otros nombres. Sergio decía que se había criado por acá."],
-	"af_colillas":["Mirar el pasto aplastado","Abajo de la chapa el pasto estaba aplastado en redondo. Colillas de Derbi, secas, una al lado de la otra. Alguien había estado parado acá mucho rato. Desde acá se veía el mostrador entero."],
-	"af_huellas":["Mirar las huellas","Huellas de camioneta en el barro, frescas. Una cubierta de atrás marcaba distinto, como un parche. Doblaban hacia el pueblo y volvían."],
-	"af_lechuza":["Mirar adentro del auto","Un auto viejo sin ruedas, sobre ladrillos. En el asiento de atrás una lechuza me miraba sin moverse. No hice ruido."],
-	"af_pelota":["Mirar el tanque","En el tanque flotaba una pelota de tenis pelada, igual a la de Chiquito. Seguro la había traído él, de alguna escapada."],
-	"af_remis":["Leer el cartel del remís","«REMISES EL TALA · 24 HS». El auto tenía el cartel en el techo y el capó todavía tibio. En la casa no había ninguna luz."],
+	"af_walkman":[Copy.t("afueras.walkman.prompt"),Copy.t("afueras.walkman")],
+	"af_diario":[Copy.t("afueras.diario.prompt"),Copy.t("afueras.diario.titulo"),Copy.t("afueras.diario")],
+	"af_afiche":[Copy.t("afueras.afiche.prompt"),Copy.t("afueras.afiche")],
+	"af_radio":[Copy.t("afueras.radio.prompt"),Copy.t("afueras.radio")],
+	"af_pintadas":[Copy.t("afueras.pintadas.prompt"),Copy.t("afueras.pintadas")],
+	"af_colillas":[Copy.t("afueras.colillas.prompt"),Copy.t("afueras.colillas")],
+	"af_huellas":[Copy.t("afueras.huellas.prompt"),Copy.t("afueras.huellas")],
+	"af_lechuza":[Copy.t("afueras.lechuza.prompt"),Copy.t("afueras.lechuza")],
+	"af_pelota":[Copy.t("afueras.pelota.prompt"),Copy.t("afueras.pelota")],
+	"af_remis":[Copy.t("afueras.remis.prompt"),Copy.t("afueras.remis")],
 	# Carteles que se leen pero no cuentan.
-	"af_pueblo":["Leer el cartel","Paraje El Tala, trescientos doce habitantes. A esa hora parecían menos."],
-	"af_asfalto":["Leer el cartel","Fin del asfalto. Lo habían prometido hasta la plaza; llegó hasta el cartel."],
-	"af_basura":["Leer el cartel","«Prohibido arrojar basura. Multa». Al pie del cartel había bolsas, un televisor y dos cubiertas."],
-	"af_campo":["Leer el cartel","«Se vende campo. 50 hectáreas. Dueño directo». El teléfono estaba borrado por el sol."],
-	"af_lotes":["Leer el cartel","«Loteo El Tala. Lotes de 10 x 30, en 36 cuotas». Nunca vi a nadie construir nada."],
+	"af_pueblo":[Copy.t("afueras.pueblo.prompt"),Copy.t("afueras.pueblo")],
+	"af_asfalto":[Copy.t("afueras.asfalto.prompt"),Copy.t("afueras.asfalto")],
+	"af_basura":[Copy.t("afueras.basura.prompt"),Copy.t("afueras.basura")],
+	"af_campo":[Copy.t("afueras.campo.prompt"),Copy.t("afueras.campo")],
+	"af_lotes":[Copy.t("afueras.lotes.prompt"),Copy.t("afueras.lotes")],
 	# Lo que dice Nico en los bordes.
-	"borde":"Más allá no hay nada. Mejor no alejarme de la estación.",
-	"borde_ruta":"La ruta seguía derecho hasta perderse en la niebla. Caminando no llegaba a ningún lado.",
-	"borde_pueblo":"La calle seguía de tierra, a oscuras, hacia el campo. Ahí se terminaba el pueblo.",
-	"borde_campo":"El alambrado del fondo. Del otro lado, campo y más campo.",
-	"climax":"No podía dejar la estación sola. No esa noche.",
-	"bocina":"Me tocaron bocina. Estaba parado en el medio de la ruta.",
-	"todos":"Ya había visto todo lo que había para ver. La estación seguía ahí, encendida, esperándome.",
+	"borde":Copy.t("afueras.borde"),
+	"borde_ruta":Copy.t("afueras.borde_ruta"),
+	"borde_pueblo":Copy.t("afueras.borde_pueblo"),
+	"borde_campo":Copy.t("afueras.borde_campo"),
+	"climax":Copy.t("afueras.climax"),
+	"bocina":Copy.t("afueras.bocina"),
+	"todos":Copy.t("afueras.todos"),
 }
 ## Los diez que cuentan, en el orden en que se suelen encontrar.
 const HALLAZGOS := ["af_colillas","af_walkman","af_diario","af_pintadas","af_huellas","af_afiche","af_radio","af_remis","af_lechuza","af_pelota"]
@@ -118,7 +120,7 @@ func build(juego) -> void:
 	for i in cubo[Mesh.ARRAY_INDEX]:
 		_cubo_v.append(cubo[Mesh.ARRAY_VERTEX][i])
 		_cubo_n.append(cubo[Mesh.ARRAY_NORMAL][i])
-	_cuerpo.name = "Topes"
+	_cuerpo.name = "topes"
 	add_child(_cuerpo)
 	_suelo()
 	_ruta()
@@ -202,7 +204,7 @@ func _cerrar_lotes() -> void:
 		var malla := ArrayMesh.new()
 		malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
 		var m := MeshInstance3D.new()
-		m.name = "Lote_"+clave
+		m.name = "lote_"+clave
 		m.mesh = malla
 		m.material_override = brillo if clave.begins_with("luz") else mat
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -231,10 +233,30 @@ func _muro(a:Vector2, b:Vector2) -> void:
 	var d := b-a
 	_solido(Vector3(c.x,1.5,c.y),Vector3(.4,4,d.length()+.4),atan2(d.x,d.y))
 
-func _letrero(txt:String, pos:Vector3, ancho:float, color := "#e9e4d2", yaw := 0.0, fuente:Font = null) -> Label3D:
-	var l:Label3D = g.label(self,txt,pos,ancho,color,yaw,fuente)
-	l.visibility_range_end = RANGO_LETRAS
-	return l
+## Cartel pintado `id` del atlas (herramientas/carteles.py) con el centro en `pos`, mirando a `yaw`.
+## Se apaga a una distancia que crece con su tamaño: un cartelón se ve de lejos, un papel no.
+func _letrero(id:String, pos:Vector3, yaw := 0.0) -> MeshInstance3D:
+	var c:MeshInstance3D = g.letrero(self,id,pos,yaw)
+	var tam:Vector2 = g.tam_cartel(id)
+	c.visibility_range_end = clampf(maxf(tam.x,tam.y)*25.0,RANGO_LETRAS,RANGO)
+	return c
+
+## Arma con los helpers del taller (poste, bastidor, ménsula) en un nodo suelto y pasa sus cajas y
+## caños a los lotes por celda: el montaje de los carteles no suma llamadas de dibujo.
+func _montaje(armar:Callable) -> void:
+	var suelto := Node3D.new()
+	armar.call(suelto)
+	for n in suelto.get_children():
+		if not n is MeshInstance3D: continue
+		var color:String = "#"+n.material_override.albedo_color.to_html(false)
+		if n.mesh is CylinderMesh:
+			# El caño de ocho lados queda como dos cajas cruzadas: de lejos es redondo.
+			var r:float = n.scale.x*1.8
+			for giro in [0.0,PI/4]:
+				_p(n.position,Vector3(r,n.scale.y,r),color,Basis(Vector3.UP,giro))
+		else:
+			_p(n.position,n.scale,color,Basis(Vector3.UP,n.rotation.y))
+	suelto.free()
 
 # --- Suelo, ruta y calles ---
 
@@ -295,10 +317,7 @@ func _ruta() -> void:
 				_t3(Vector3(x+d,0,z+.9),Vector3(x,1.1,z+.9),.06,"#7a7466")
 			for k in 6:
 				_p(Vector3(x,.95,z-.75+k*.3),Vector3(.05,.22,.3),"#d9d4c4" if k%2==0 else "#c2381f")
-		var cartel := Transform3D(Basis(Vector3.UP,PI/2*punta[1]),Vector3(x,0,-17.4))
-		_pt(cartel,Vector3(0,.9,0),Vector3(.1,1.8,.1),"#6b6a64")
-		_pt(cartel,Vector3(0,1.8,0),Vector3(1.6,.9,.05),"#e8a21e")
-		_letrero("OBRAS EN LA\nBANQUINA",Vector3(x+.04*punta[1],1.8,-17.4),1.3,"#1d1b16",PI/2*punta[1])
+		_cartel("obras_banquina",Vector3(x,0,-17.4),PI/2*punta[1],1.35,1)
 
 func _postes() -> void:
 	# El tendido de playa.gd va de -48 a 64. Se sigue hacia los dos lados con el mismo paso.
@@ -413,8 +432,8 @@ func _alambrados() -> void:
 	_muro(Vector2(-95,-31.5),Vector2(-95,-16.6))
 	_muro(Vector2(150,-31.5),Vector2(150,-16.6))
 	_muro(Vector2(130,-16.6),Vector2(150,-16.6))
-	_p(Vector3(50.6,1.2,135.2),Vector3(.5,.32,.04),"#b9b29c")
-	_letrero("PROPIEDAD PRIVADA",Vector3(50.6,1.2,135.17),.46,"#7e2a1c",PI)
+	_p(Vector3(50.6,1.2,135.2),Vector3(.48,.3,.03),"#55524a")
+	_letrero("propiedad_privada",Vector3(50.6,1.2,135.18),PI)
 
 ## Tranquera de caño: pivota sobre su poste izquierdo; `abre` en radianes.
 func _tranquera(pie:Vector3, yaw:float, abre:float) -> void:
@@ -458,8 +477,8 @@ func _campo() -> void:
 	_tanque(Vector3(108.5,0,-61))
 	_cascaron(Transform3D(Basis(Vector3.UP,.7),Vector3(-56,0,-47)),true)
 	_colillas(Vector3(-3,0,-34.2))
-	_cartelon(Vector3(28,0,-36),0.0,"#9f2a1f","Cola-Coca","Destapá la noche","#f2e9da")
-	_cartelon(Vector3(-62,0,-36.5),0.0,"#2f5b33","SEMILLAS EL CARANCHO","Rinde más, aunque no llueva","#efe6c8")
+	_cartelon(Vector3(28,0,-36),0.0,"cola_coca_ruta")
+	_cartelon(Vector3(-62,0,-36.5),0.0,"semillas_ruta")
 	# Los álamos de playa.gd que quedaron adentro de lo caminable tienen tronco sólido.
 	for copa in get_tree().get_nodes_in_group("copas"):
 		var p:Vector3 = copa.global_position
@@ -500,7 +519,7 @@ func _molino(pie:Vector3) -> void:
 	_p(pie+Vector3(0,alto+.9,1.2),Vector3(.08,.08,2.4),"#5f625e")
 	_p(pie+Vector3(0,alto+1.1,2.5),Vector3(.03,1.0,1.2),"#8a8d86")
 	_t3(pie+Vector3(0,alto,0),pie+Vector3(0,.5,0),.04,"#5f625e")
-	_letrero("R. SOSA",Vector3(pie.x+.02,alto+1.1,pie.z+2.5),.8,"#2d2f2c",PI/2)
+	_letrero("molino_sosa",Vector3(pie.x+.018,alto+1.1,pie.z+2.5),PI/2)
 
 func _tanque(c:Vector3) -> void:
 	# Tanque australiano: aro de chapa, agua oscura y un bebedero de cemento.
@@ -556,58 +575,63 @@ func _colillas(c:Vector3) -> void:
 	_solido(c+Vector3(0,.9,-.55),Vector3(2.4,1.8,.3))
 	g.action(self,c+Vector3(0,.35,.4),Vector3(2.0,.8,1.4),"af_colillas",TEXTOS.af_colillas[0])
 
-## Cartel publicitario oxidado sobre dos patas, mirando a la ruta.
-func _cartelon(pie:Vector3, yaw:float, fondo:String, marca:String, bajada:String, letra:String) -> void:
+## Cartelón de caja de luz sobre dos patas, mirando a la ruta. Hace años que nadie le cambia los tubos.
+func _cartelon(pie:Vector3, yaw:float, id:String) -> void:
 	var t := Transform3D(Basis(Vector3.UP,yaw),pie)
+	var tam:Vector2 = g.tam_cartel(id)
 	for d in [-2.2,2.2]:
-		_pt(t,Vector3(d,2.3,-.15),Vector3(.2,4.6,.2),"#4c4f4d")
-		_solido(t*Vector3(d,1,-.15),Vector3(.3,2,.3))
-	_pt(t,Vector3(0,4.6,0),Vector3(6.4,3.0,.1),fondo)
-	_pt(t,Vector3(0,4.6,-.08),Vector3(6.5,3.1,.06),"#3e3a35")
-	for i in 9:
-		_pt(t,Vector3(azar.randf_range(-2.9,2.9),azar.randf_range(3.3,5.9),.055),Vector3(azar.randf_range(.2,.9),azar.randf_range(.1,.6),.01),OXIDO)
-	_pt(t,Vector3(1.5,3.3,.055),Vector3(1.6,.4,.01),"#3e3a35")
-	var l:Label3D = _letrero(marca,t*Vector3(0,5.0,.07),5.2,letra,yaw)
-	l.visibility_range_end = 70.0
-	_letrero(bajada,t*Vector3(0,3.95,.07),3.8,letra,yaw).visibility_range_end = 45.0
+		_pt(t,Vector3(d,2.3,-.3),Vector3(.2,4.6,.2),"#4c4f4d")
+		_solido(t*Vector3(d,1,-.3),Vector3(.3,2,.3))
+	# La caja: chapa de atrás, cantos y una pasarela con baranda para cambiar los tubos.
+	_pt(t,Vector3(0,4.6,-.2),Vector3(tam.x+.2,tam.y+.2,.36),"#3e3a35")
+	_pt(t,Vector3(0,3.0,.12),Vector3(tam.x+.3,.06,.5),"#4c4f4d")
+	for k in 7:
+		_pt(t,Vector3(-3.0+k,3.35,.34),Vector3(.03,.7,.03),"#4c4f4d")
+	_pt(t,Vector3(0,3.68,.34),Vector3(tam.x+.3,.03,.03),"#4c4f4d")
+	_letrero(id,t*Vector3(0,4.6,.0),yaw)
+	# Las manchas de óxido ahora vienen pintadas, pero el azar se consume igual que antes: así el pasto,
+	# la basura y los baches no cambian de lugar.
+	for i in 36: azar.randf()
 
 # --- Carteles de ruta y del campo ---
 
-func _cartel(pie:Vector3, yaw:float, tam:Vector2, fondo:String, txt:String, letra:String, alto := 1.6, ancho_txt := 0.0) -> Label3D:
-	var t := Transform3D(Basis(Vector3.UP,yaw),pie)
-	_pt(t,Vector3(0,alto*.5,-.04),Vector3(.09,alto,.09),"#7c7a72")
-	_pt(t,Vector3(0,alto+tam.y*.5-.1,0),Vector3(tam.x,tam.y,.04),fondo)
-	_solido(pie+Vector3.UP,Vector3(.25,2,.25))
-	return _letrero(txt,t*Vector3(0,alto+tam.y*.5-.1,.025),ancho_txt if ancho_txt>0.0 else tam.x*.86,letra,yaw)
-
-## Disco de velocidad máxima, con su aro rojo.
-func _velocidad(pie:Vector3, yaw:float, numero:String) -> void:
-	var t := Transform3D(Basis(Vector3.UP,yaw),pie)
-	_pt(t,Vector3(0,1.0,-.04),Vector3(.08,2.0,.08),"#7c7a72")
-	_solido(pie+Vector3.UP,Vector3(.25,2,.25))
-	for anillo in [[.4,"#b8261c",0.0],[.31,"#e4e1d8",.012]]:
-		var d:MeshInstance3D = g.cyl(self,t*Vector3(0,2.3,anillo[2]),anillo[0],.02,anillo[1],16)
-		d.rotation = Vector3(PI/2,yaw,0)
-		d.visibility_range_end = RANGO
-	_letrero(numero,t*Vector3(0,2.3,.03),.34,"#1b1b1b",yaw)
+## Cartel `id` en uno o dos caños, con el borde de abajo a `alto` metros, mirando hacia `yaw`.
+## Con `marco`, bastidor de chapa plegada; sin él, una contrachapa lisa que tapa el revés de la placa,
+## un poco más chica para que no asome por las esquinas romas (o el disco de velocidad).
+func _cartel(id:String, pie:Vector3, yaw:float, alto:float, postes := 2, marco := "", color_poste := "#7c7a72") -> MeshInstance3D:
+	var tam:Vector2 = g.tam_cartel(id)
+	var giro := Basis(Vector3.UP,yaw)
+	var centro := pie+Vector3.UP*(alto+tam.y*.5)
+	var xs := [0.0] if postes==1 else [-tam.x*.34,tam.x*.34]
+	var redondo := id.begins_with("velocidad")
+	_montaje(func(n:Node3D):
+		for x in xs:
+			g.poste(n,pie+giro*Vector3(x,0,-.08),alto+tam.y-.05,.04,color_poste,[alto+.12,alto+tam.y-.15])
+		if marco!="":
+			g.bastidor(n,centro,tam,yaw,marco,.025,.035)
+		else:
+			var lado := tam*(.68 if redondo else 1.0)-Vector2(.06,.06)
+			g.box(n,centro+giro*Vector3(0,0,-.012),Vector3(lado.x,lado.y,.016),"#8d9190",false,0.0,yaw)
+	)
+	for x in xs: _solido(pie+giro*Vector3(x,1,-.08),Vector3(.25,2,.25))
+	return _letrero(id,centro,yaw)
 
 func _carteles() -> void:
-	_velocidad(Vector3(-40,0,-17.6),-PI/2,"80")
-	_velocidad(Vector3(118,0,-28.6),PI/2,"60")
-	_cartel(Vector3(-70,0,-28.8),PI/2,Vector2(2.4,1.3),"#1c5a3a","CNEL. ÁVALOS     64\nLAS MOSTAZAS     38\nTRES LAGUNAS   121","#eef0e6",1.8)
-	var pueblo := _cartel(Vector3(44.2,0,-17.7),PI,Vector2(2.2,1.0),"#1c5a3a","PARAJE EL TALA\n→   Pob. 312 hab.","#eef0e6",1.5)
-	pueblo.visibility_range_end = 40.0
+	_cartel("velocidad_80",Vector3(-40,0,-17.6),-PI/2,1.89,1)
+	_cartel("velocidad_60",Vector3(118,0,-28.6),PI/2,1.89,1)
+	_cartel("destinos",Vector3(-70,0,-28.8),PI/2,1.7)
+	_cartel("paraje_tala",Vector3(44.2,0,-17.7),PI,1.4)
 	g.action(self,Vector3(44.2,2.0,-17.7),Vector3(2.2,1.1,.4),"af_pueblo",TEXTOS.af_pueblo[0])
 	# Cartel pintado a mano a la entrada del pueblo.
-	_cartel(Vector3(46.0,0,-4),PI/2,Vector2(2.4,.8),"#cdbf98","BIENVENIDOS A EL TALA\nFiesta del Tala · Enero","#4a2a1a",1.1)
-	_cartel(Vector3(53.9,0,111),PI,Vector2(1.6,.6),"#e1ddd0","FIN DEL ASFALTO","#20201c",1.4)
+	_cartel("bienvenidos_tala",Vector3(46.0,0,-4),PI/2,1.0,2,"#4b3a2a",QUEBRACHO)
+	_cartel("fin_asfalto",Vector3(53.9,0,111),PI,1.3,1)
 	g.action(self,Vector3(53.9,1.7,111),Vector3(1.6,.7,.4),"af_asfalto",TEXTOS.af_asfalto[0])
-	_cartel(Vector3(24.5,0,-17.1),PI,Vector2(2.0,1.1),"#d8d2bf","SE VENDE CAMPO\n50 HAS · DUEÑO DIRECTO\n02983-15-5","#a2281e",.9)
+	_cartel("se_vende_campo",Vector3(24.5,0,-17.1),PI,.8,2,"#4a4038",QUEBRACHO)
 	g.action(self,Vector3(24.5,1.5,-17.1),Vector3(2.0,1.2,.4),"af_campo",TEXTOS.af_campo[0])
-	_cartel(Vector3(40,0,-15.8),PI,Vector2(2.6,1.3),"#c9c3ad","LOTEO EL TALA\nLotes de 10 x 30\nFinanciación en 36 cuotas","#1f3a6a",1.6)
+	_cartel("loteo_tala",Vector3(40,0,-15.8),PI,1.5,2,"#3f4446")
 	g.action(self,Vector3(40,2.2,-15.8),Vector3(2.6,1.4,.4),"af_lotes",TEXTOS.af_lotes[0])
 	# El basural al pie del cartel que lo prohíbe.
-	_cartel(Vector3(68,0,-15.2),PI,Vector2(1.9,.9),"#e4e0d2","PROHIBIDO ARROJAR\nBASURA · MULTA\nMunicipalidad","#a2281e",1.3)
+	_cartel("prohibido_basura",Vector3(68,0,-15.2),PI,1.2)
 	g.action(self,Vector3(68,1.8,-15.2),Vector3(1.9,1.0,.4),"af_basura",TEXTOS.af_basura[0])
 	for i in 9:
 		_p(Vector3(68+azar.randf_range(-2.2,2.2),.12,-14.2+azar.randf_range(-.6,.9)),Vector3(.55,.32,.45),"#17191b" if i%2 else "#2b3a2c",Basis(Vector3.UP,azar.randf()*TAU))
@@ -636,14 +660,13 @@ func _garita() -> void:
 	# Pintadas en la pared del fondo, del lado de adentro.
 	var adentro := PI
 	var fondo := t*Vector3(0,0,-.71)
-	_letrero("AGUANTE EL TALA",fondo+Vector3(.6,1.85,0),1.4,"#b0352a",adentro,g.mano)
-	_letrero("SERGIO 89",fondo+Vector3(-.1,1.45,0),.8,"#2b4f8a",adentro,g.mano)
-	_letrero("Vero y Lucas\n2004",fondo+Vector3(.85,1.2,0),.6,"#4a4640",adentro,g.mano)
-	_letrero("CHIQUITO VOLVÉ",fondo+Vector3(-.5,.95,0),1.0,"#55504a",adentro,g.mano)
+	_letrero("pintada_aguante",fondo+Vector3(.6,1.85,-.002),adentro)
+	_letrero("pintada_sergio",fondo+Vector3(-.1,1.45,-.004),adentro)
+	_letrero("pintada_vero",fondo+Vector3(.85,1.2,-.003),adentro)
+	_letrero("pintada_chiquito",fondo+Vector3(-.5,.95,-.002),adentro)
 	g.action(self,fondo+Vector3(0,1.45,-.15),Vector3(2.4,1.2,.3),"af_pintadas",TEXTOS.af_pintadas[0])
 	# Horario de la empresa, pegado con cinta.
-	_p(t*Vector3(1.0,1.55,-.705),Vector3(.32,.42,.005),"#d9d3bf",t.basis)
-	_letrero("EL VELOZ DEL SUD\nLínea 412\nÚltimo 23:40",t*Vector3(1.0,1.57,-.7),.27,"#262626",adentro)
+	_letrero("horario_veloz",t*Vector3(1.0,1.55,-.703),adentro)
 	# El walkman y el diario sobre el banco.
 	var banco := t*Vector3(0,.47,-.52)
 	_p(banco+Vector3(-.7,.018,0),Vector3(.08,.03,.115),"#2a2d33",Basis(Vector3.UP,.3))
@@ -745,17 +768,12 @@ func _almacen() -> void:
 		_pt(t,Vector3(1.2,.12+k*.16,3.53),Vector3(2.6,.13,.04),"#7b807c" if k%2 else "#6b706d")
 	_pt(t,Vector3(1.2,2.38,3.55),Vector3(2.8,.22,.12),"#53575a")
 	_pt(t,Vector3(0,2.95,3.56),Vector3(7.6,.55,.04),"#c8bd9e")
-	_letrero("ALMACÉN Y DESPENSA  LOS PRIMOS",t*Vector3(0,2.95,3.6),6.8,"#7d2a1d",PI/2)
-	_pt(t,Vector3(-3.35,2.1,3.58),Vector3(.8,.55,.02),"#9f2a1f")
-	_letrero("Cola-Coca",t*Vector3(-3.35,2.12,3.6),.62,"#f2e9da",PI/2)
-	_pt(t,Vector3(-3.62,2.08,3.592),Vector3(.18,.3,.01),OXIDO)
+	_letrero("almacen_primos",t*Vector3(0,2.95,3.582),PI/2)
+	# La chapa enlozada cuelga de una ménsula clavada en la pared, al lado de la puerta.
+	_montaje(func(n:Node3D): g.mensula(n,t*Vector3(-3.35,2.5,3.6),.7,.13,PI/2))
+	_letrero("chapa_cola_coca",t*Vector3(-3.35,2.1,3.6),PI/2)
 	# El afiche electoral, pegado sobre la pared al lado de la persiana.
-	_pt(t,Vector3(3.1,1.5,3.53),Vector3(.9,1.2,.01),"#efe3c4")
-	_pt(t,Vector3(3.1,1.92,3.535),Vector3(.9,.36,.01),"#1d4b8f")
-	_letrero("2007",t*Vector3(3.1,1.98,3.545),.42,"#f4efe2",PI/2)
-	_letrero("¡RAMÍREZ\nVUELVE!",t*Vector3(3.1,1.45,3.545),.72,"#1d4b8f",PI/2)
-	_letrero("Frente Vecinal del Tala · Lista 503",t*Vector3(3.1,1.02,3.545),.8,"#7d2a1d",PI/2)
-	_letrero("o o",t*Vector3(3.15,1.62,3.55),.22,"#151515",PI/2,g.mano)
+	_letrero("afiche_ramirez",t*Vector3(3.1,1.5,3.53),PI/2)
 	g.action(self,t*Vector3(3.1,1.5,3.7),Vector3(1.1,1.3,.4),"af_afiche",TEXTOS.af_afiche[0])
 	# Un banco de madera en la vereda y cajones de envases.
 	_pt(t,Vector3(-1.5,.45,4.1),Vector3(1.6,.06,.35),"#6b5038")
@@ -786,13 +804,14 @@ func _remis(t:Transform3D) -> void:
 			r.rotation.z = PI/2
 			r.visibility_range_end = 70.0
 	_pt(a,Vector3(0,1.53,.2),Vector3(.7,.2,.22),"#e3dfcf")
-	_letrero("REMÍS",a*Vector3(0,1.53,.32),.55,"#1b1b1b",0.0)
+	_letrero("remis_techo",a*Vector3(0,1.53,.311),0.0)
+	_letrero("remis_techo",a*Vector3(0,1.53,.089),PI)
 	_pt(a,Vector3(-.5,.7,-2.21),Vector3(.32,.14,.02),"#cfc9b0")
 	_pt(a,Vector3(.5,.7,-2.21),Vector3(.32,.14,.02),"#cfc9b0")
 	_solido(Vector3(52.1,.8,86),Vector3(1.8,1.6,4.4))
 	# Chapa del frente de la casa.
-	_pt(t,Vector3(-1.5,1.75,3.04),Vector3(1.5,.6,.03),"#e7e2d1")
-	_letrero("REMISES EL TALA\n24 HS · 42-0570",t*Vector3(-1.5,1.75,3.06),1.3,"#1d3f8a",-PI/2)
+	_pt(t,Vector3(-1.5,1.75,3.03),Vector3(1.52,.62,.03),"#4a4d4c")
+	_letrero("remises_tala",t*Vector3(-1.5,1.75,3.047),-PI/2)
 	g.action(self,t*Vector3(-1.5,1.6,3.2),Vector3(.5,1.0,1.8),"af_remis",TEXTOS.af_remis[0])
 
 func _tele_armar(pos:Vector3) -> void:
@@ -803,7 +822,7 @@ func _tele_armar(pos:Vector3) -> void:
 func _club() -> void:
 	var t := _casa(Vector3(78,0,108),PI,12,8,"#8c8879",false)
 	_pt(t,Vector3(0,2.3,4.03),Vector3(10,.5,.03),"#1f4d33")
-	_letrero("CLUB SOCIAL Y DEPORTIVO KM 412",t*Vector3(0,2.3,4.06),8.6,"#efe9d3",PI)
+	_letrero("club_km412",t*Vector3(0,2.3,4.047),PI)
 	_luz(t*Vector3(-3.6,2.15,4.1),Vector3(.25,.12,.18),"#f0f4ff",t.basis)
 	var l:OmniLight3D = g.light(self,t*Vector3(-3.6,1.9,4.6),"#dfe8ff",1.1,7.0)
 	l.distance_fade_enabled = true
@@ -868,8 +887,7 @@ func _plaza() -> void:
 	_pt(t,Vector3(0,1.2,3.52),Vector3(1.3,2.4,.04),"#4a3424")
 	_luz(t*Vector3(0,2.7,3.55),Vector3(.3,.3,.03),"#ffe6b0",t.basis)
 	_solido(t*Vector3(0,1.8,0),Vector3(5,3.6,7),-PI/2)
-	_letrero("Capilla Ntra. Sra. del Camino\nMisa: domingos 10 hs\n(cuando viene el padre)",t*Vector3(1.6,1.6,3.53),1.0,"#3b2b1d",-PI/2)
-	_p(t*Vector3(1.6,1.6,3.515),Vector3(.02,.55,1.15),"#e5dcc3")
+	_letrero("capilla_misa",t*Vector3(1.6,1.6,3.525),-PI/2)
 
 func _baldio() -> void:
 	# El baldío del fondo: yuyos altos, una montaña de escombro y el auto de la lechuza.
@@ -911,7 +929,7 @@ func _faro() -> void:
 		var q := QuadMesh.new()
 		q.size = datos[1]
 		var h := MeshInstance3D.new()
-		h.name = "Halo"
+		h.name = "halo"
 		h.mesh = q
 		h.material_override = m
 		h.position = datos[0]
@@ -1138,7 +1156,7 @@ void fragment() {
 			mm.set_instance_transform(i,lista[i][0])
 			mm.set_instance_color(i,lista[i][1])
 		var inst := MultiMeshInstance3D.new()
-		inst.name = "Pasto_%d_%d" % [celda.x,celda.y]
+		inst.name = "pasto_%d_%d" % [celda.x,celda.y]
 		inst.multimesh = mm
 		inst.material_override = _pasto
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1164,7 +1182,7 @@ func _topes() -> void:
 	_cuerpo.add_child(_camioneta)
 	# Piso firme de todo lo caminable, un poco abajo del pastizal y de la ruta.
 	var piso := StaticBody3D.new()
-	piso.name = "PisoAfueras"
+	piso.name = "piso_afueras"
 	add_child(piso)
 	for r in CAMINABLE:
 		var col := CollisionShape3D.new()
@@ -1286,7 +1304,7 @@ func accion(id:String) -> bool:
 	var datos:Array = TEXTOS[id]
 	if id in HALLAZGOS and not hallados.has(id):
 		hallados[id] = true
-		if j.dev: j.dev.anotar("Hallazgo  /  %s  (%d/%d)" % [id,hallados.size(),HALLAZGOS.size()])
+		if j.dev: j.dev.anotar("hallazgo  /  %s  (%d/%d)" % [id,hallados.size(),HALLAZGOS.size()])
 	if datos.size()>2:
 		j.sonido.play_fx("papel",j.nico.position+Vector3.UP)
 		j.ver(id,datos[1],datos[2])

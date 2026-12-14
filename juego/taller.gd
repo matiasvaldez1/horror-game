@@ -588,19 +588,20 @@ func _referidos(v, tocados:Dictionary):
 			_referidos(v[k],tocados)
 
 ## Carteles de afuera y de los locales chicos: un atlas pintado por herramientas/carteles.py y la tabla
-## carteles.gd (celda, medida en metros, luz y recorte). Comparten tres materiales y una textura.
+## carteles.gd (página, celda, medida en metros, luz y recorte). Cada página es una textura: la 0 lleva
+## el shop, la gomería y el playón; la 1, las afueras. Comparten pocos materiales por página.
 const CARTELES = preload("res://carteles.gd")
-const ATLAS_CARTELES = preload("res://texturas/carteles.png")
+const ATLAS_CARTELES := [preload("res://texturas/carteles.png"),preload("res://texturas/carteles_2.png")]
 var _mallas_cartel := {}
 var _materiales_cartel := {}
 
 ## Material de los carteles: opaco, recortado por alfa (pintura sobre la pared, chapa con esquinas) o
 ## retroiluminado con `luz` de brillo.
-func material_cartel(recorte:bool, luz:float) -> StandardMaterial3D:
-	var clave := "%s/%s" % [recorte,luz]
+func material_cartel(recorte:bool, luz:float, pagina:=0) -> StandardMaterial3D:
+	var clave := "%s/%s/%d" % [recorte,luz,pagina]
 	if not _materiales_cartel.has(clave):
 		var m := StandardMaterial3D.new()
-		m.albedo_texture = ATLAS_CARTELES
+		m.albedo_texture = ATLAS_CARTELES[pagina]
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		m.roughness = .8
 		if recorte:
@@ -608,7 +609,7 @@ func material_cartel(recorte:bool, luz:float) -> StandardMaterial3D:
 			m.alpha_scissor_threshold = .5
 		if luz>0.0:
 			m.emission_enabled = true
-			m.emission_texture = ATLAS_CARTELES
+			m.emission_texture = ATLAS_CARTELES[pagina]
 			m.emission = Color.WHITE
 			m.emission_energy_multiplier = luz
 		_materiales_cartel[clave] = m
@@ -646,7 +647,7 @@ func letrero(parent:Node3D, id:String, pos:Vector3, yaw:=0.0, inclinar:=0.0) -> 
 	var n := MeshInstance3D.new()
 	n.name = "Cartel_"+id
 	n.mesh = _malla_cartel(id)
-	n.material_override = material_cartel(d.recorte,d.luz)
+	n.material_override = material_cartel(d.recorte,d.luz,d.pagina)
 	n.position = pos
 	n.rotation = Vector3(inclinar,yaw,0)
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

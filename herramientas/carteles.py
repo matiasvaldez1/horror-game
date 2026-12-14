@@ -7,8 +7,9 @@ Uso:
   después: /Applications/Godot.app/Contents/MacOS/Godot --headless --import --path juego
 
 Salidas:
-  juego/texturas/carteles.png  atlas RGBA con mipmaps (el alfa recorta lo que es pintura sobre pared)
-  juego/carteles.gd            celda UV, tamaño en metros, brillo, recorte, puntos y leyenda de cada cartel
+  juego/texturas/carteles.png    atlas RGBA con mipmaps (el alfa recorta lo que es pintura sobre pared)
+  juego/texturas/carteles_2.png  segunda página: los carteles de las afueras (ruta, campo, El Tala)
+  juego/carteles.gd              página, celda UV, tamaño en metros, brillo, recorte, puntos y leyenda
 
 Los textos grandes salen de juego/copy/textos.md (claves `cartel.*`): se corrige el texto ahí y se
 vuelve a correr la herramienta. La letra chica que nadie lee de lejos (fixture, días del almanaque,
@@ -22,6 +23,9 @@ Agregar un cartel nuevo (por ejemplo para juego/afueras.gd):
        color/fondo/tinta   colores del estilo      luz      brillo de la emisión (0 = apagado)
        desgaste 0..1 (óxido, saltado, sol, mugre)  semilla  para variar el azar
        dibujo   función(L, spec) para lo que el estilo no trae (íconos, grillas)
+       pagina   0 (shop, gomería, playón) o 1 (afueras): cada página es una textura de 2048 de ancho
+       fuentes  letra de cada texto en vinilo/caja_luz/esmaltada; `nombre` en pared_pintada
+       forma    variante de vial: km, obra, velocidad, destinos, pueblo, placa
   2. Correr la herramienta y el import de Godot.
   3. En el script: g.letrero(padre, "id", pos, yaw) pone el plano; g.bastidor(), g.poste() y
      g.mensula() arman el marco, el poste o la ménsula de chapa con tornillos (taller.gd).
@@ -37,6 +41,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 JUEGO = RAIZ / "juego"
 FUENTES = JUEGO / "fuentes"
 ATLAS = JUEGO / "texturas/carteles.png"
+PAGINAS = [ATLAS, JUEGO / "texturas/carteles_2.png"]
 TABLA = JUEGO / "carteles.gd"
 TEXTOS = JUEGO / "copy/textos.md"
 ANCHO_ATLAS = 2048
@@ -82,7 +87,7 @@ def texto(ref):
     """Clave de textos.md (lleva un punto) o literal."""
     if "." in ref and " " not in ref and ref in TEXTOS_JUEGO:
         return TEXTOS_JUEGO[ref]
-    if "." in ref and " " not in ref and ref.split(".")[0] == "cartel":
+    if "." in ref and " " not in ref and ref.split(".")[0] in ("cartel", "afueras"):
         raise SystemExit(f"falta la clave {ref} en {TEXTOS}")
     return ref
 
@@ -456,7 +461,8 @@ def filete(L, x0, y0, x1, y1, color, grosor=0.012):
     d.rectangle((a, b, c, e), outline=color, width=g)
     k = g * 2.6
     d.rectangle((a + k, b + k, c - k, e - k), outline=color, width=max(1, g // 2))
-    rr = (e - b) * 0.18
+    # En una chapa alta los rulos no crecen con ella: el letrista usa el mismo pincel.
+    rr = min((e - b) * 0.18, (c - a) * 0.035)
     for (px, py, sx, sy) in ((a, b, 1, 1), (c, b, -1, 1), (c, e, -1, -1), (a, e, 1, -1)):
         cx, cy = px + sx * (k + rr), py + sy * (k + rr)
         d.arc((cx - rr, cy - rr, cx + rr, cy + rr), 0, 360, fill=color, width=max(1, g // 2))
@@ -531,6 +537,12 @@ def chapa_pintada(L, s):
     borde = m.filter(ImageFilter.MaxFilter(_impar(L.h * 0.022)))
     L.pintar(sombra, borde)
     L.pintar(tinta, m)
+    if s.get("caja_pie"):
+        # Segundo renglón más chico, a pincel suelto (teléfono, fecha de la fiesta).
+        pie = L.letras(compacto(texto(s["textos"][1])), s["caja_pie"], nombre=s.get("fuente_pie", "mano"), temblor=0.6)
+        L.pintar(sombra, ImageChops.offset(pie, int(L.h * 0.015), int(L.h * 0.02)))
+        L.pintar(s.get("tinta_pie", tinta), pie)
+        m = ImageChops.lighter(m, pie)
     # Brillo del pincel dentro de la letra.
     L.multiplicar("#c9bb92", ImageChops.multiply(m, escalar(vetas, 0.6)))
     _gastar(L, s, debajo="#3c3a36")
@@ -563,9 +575,14 @@ def _gastar(L, s, debajo="#2d2c2a"):
 def pared_pintada(L, s):
     """Letras pintadas directo sobre el revoque: el fondo es transparente y la pintura se descascara."""
     L.rgb.paste(solido(L.tam, s.get("tinta", "#8a2e1f")))
-    m = L.letras(compacto(texto(s["textos"][0])), s.get("caja", (0.02, 0.04, 0.98, 0.96)), temblor=0.35, espacio=0.03)
-    sombra = ImageChops.offset(m, int(L.h * 0.02), int(L.h * 0.025))
-    L.pintar(s.get("sombra", "#2d514d"), sombra)
+    m = L.letras(compacto(texto(s["textos"][0])), s.get("caja", (0.02, 0.04, 0.98, 0.96)), nombre=s.get("nombre", "cartel"),
+                 temblor=0.35, espacio=0.03)
+    if s.get("sombra", "#2d514d"):
+        sombra = ImageChops.offset(m, int(L.h * 0.02), int(L.h * 0.025))
+        L.pintar(s.get("sombra", "#2d514d"), sombra)
+    else:
+        # Aerosol sin sombra: el rocío se abre alrededor del trazo.
+        sombra = escalar(m.filter(ImageFilter.GaussianBlur(L.h * 0.025)), 0.55)
     L.pintar(s.get("tinta", "#8a2e1f"), m)
     if s.get("dibujo"):
         s["dibujo"](L, s)
@@ -585,11 +602,13 @@ def carton(L, s):
     for i in range(0, L.w, max(4, int(L.w / 90))):
         L.d.line((i, 0, i, L.h), fill="#b08d5f", width=max(1, SUPER))
     t0 = compacto(texto(s["textos"][0]))
-    m = L.letras(t0, (0.08, 0.1, 0.92, 0.55), nombre="mano", temblor=0.3)
+    cajas = s.get("cajas", [(0.08, 0.1, 0.92, 0.55), (0.1, 0.6, 0.8, 0.84)])
+    m = L.letras(t0, cajas[0], nombre="mano", temblor=0.3)
     L.pintar(s.get("tinta", "#b3241c"), m)
-    m = L.letras(compacto(texto(s["textos"][1])), (0.1, 0.6, 0.8, 0.84), nombre="mano", temblor=0.3)
+    m = L.letras(compacto(texto(s["textos"][1])), cajas[1], nombre="mano", temblor=0.3)
     L.pintar("#1d1c1f", m)
-    flecha(L, 0.89, 0.72, 0.12, 0.09, "#1d1c1f", hacia=s.get("flecha", "i"))
+    if s.get("flecha", "i"):
+        flecha(L, 0.89, 0.72, 0.12, 0.09, "#1d1c1f", hacia=s.get("flecha", "i"))
     # Mancha de agua: la lluvia de anoche.
     agua = rampa(ruido(L.w, L.h, L.h * 0.4, L.rng, 3), 150, 210)
     agua = ImageChops.multiply(agua, Image.linear_gradient("L").resize(L.tam))
@@ -617,7 +636,8 @@ def esmaltada(L, s):
         s["dibujo"](L, s)
     cajas = s.get("cajas", [(0.1, 0.18, 0.9, 0.62), (0.15, 0.7, 0.85, 0.84)])
     for i, ref in enumerate(s["textos"]):
-        m = L.letras(compacto(texto(ref)), cajas[i], nombre="cartel" if i == 0 else "cartel_fino")
+        nombre = s.get("fuentes", ["cartel", "cartel_fino", "cartel_fino", "cartel_fino"])[i]
+        m = L.letras(compacto(texto(ref)), cajas[i], nombre=nombre, temblor=0.25 if nombre.startswith("mano") else 0.0)
         L.pintar(s.get("tintas", [tinta] * 4)[i], m)
     # Brillo del esmalte: una veta clara en diagonal.
     brillo = Image.linear_gradient("L").rotate(35, expand=False).resize(L.tam)
@@ -644,7 +664,9 @@ def vinilo(L, s):
         s["dibujo"](L, s)
     cajas = s.get("cajas", [(0.08, 0.16, 0.92, 0.74)])
     for i, ref in enumerate(s["textos"]):
-        m = L.letras(compacto(texto(ref)), cajas[i], nombre="cartel" if i == 0 else "cartel_fino", espacio=0.05 if i == 0 else 0.02)
+        nombre = s.get("fuentes", ["cartel", "cartel_fino", "cartel_fino", "cartel_fino"])[i]
+        m = L.letras(compacto(texto(ref)), cajas[i], nombre=nombre, espacio=0 if nombre.startswith("mano") else (0.05 if i == 0 else 0.02),
+                     temblor=0.2 if nombre.startswith("mano") else 0.0)
         L.pintar(s.get("tintas", ["#ffffff"] * 4)[i], m)
     k = s.get("desgaste", 0.35)
     if s.get("luz"):
@@ -741,6 +763,8 @@ def estencil(L, s):
 
 def vial(L, s):
     """Placa reflectiva de la vialidad (parodia): verde, borde blanco, escudo de ruta y kilómetro."""
+    if s.get("forma", "km") != "km":
+        return VIALES[s["forma"]](L, s)
     verde = s.get("fondo", "#0f5a3c")
     d = L.d
     k = min(L.w, L.h) * 0.045
@@ -787,6 +811,117 @@ def vial(L, s):
     L.grano(0.06)
     L.tornillos([(0.5, 0.055), (0.5, 0.945)], rad=0.022)
     L.esquinas(0.06)
+
+
+def _lamina(L, s, tornillos, perdigones=4, esquinas=0.06, sol="#d8e2d6"):
+    """Lo que la ruta le hace a una lámina reflectiva: trama de prismas, sol, perdigones, óxido en los
+    agujeros, barro de los camiones y rayones. Común a las formas nuevas de `vial`."""
+    trama = L.mascara()
+    td = ImageDraw.Draw(trama)
+    paso = max(6, int(L.w / 40))
+    for i in range(-L.h, L.w, paso):
+        td.line((i, 0, i + L.h, L.h), fill=22, width=1)
+        td.line((i + L.h, 0, i, L.h), fill=22, width=1)
+    L.pintar("#ffffff", trama)
+    k = s.get("desgaste", 0.6)
+    L.sol(k * 0.5, color=sol)
+    for _ in range(perdigones):
+        x, y = L.rng.uniform(0.12, 0.88), L.rng.uniform(0.12, 0.88)
+        cx, cy = L.p(x, y)
+        rr = min(L.w, L.h) * 0.012
+        L.d.ellipse((cx - rr * 3, cy - rr * 3, cx + rr * 3, cy + rr * 3), fill="#7a5233")
+        L.d.ellipse((cx - rr * 1.6, cy - rr * 1.6, cx + rr * 1.6, cy + rr * 1.6), fill="#c9c5b8")
+        L.d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill="#141414")
+    L.oxido(k * 0.5, bordes=0.02, abajo=0.3, huecos=[(x, y, 0.03) for (x, y) in tornillos])
+    L.chorreado(tornillos, "#6a3a1e", largo=0.35, fuerza=0.25 + 0.4 * k)
+    L.mugre(k * 0.7, abajo=0.9)
+    L.rayones(int(14 * k))
+    L.grano(0.06)
+    L.tornillos(tornillos, rad=0.022)
+    if esquinas:
+        L.esquinas(esquinas)
+
+
+def _vial_obra(L, s):
+    """Placa naranja de obra: borde negro, letra de vialidad, renglón chico abajo."""
+    d = L.d
+    k = min(L.w, L.h) * 0.05
+    d.rounded_rectangle((k, k, L.w - k, L.h - k), radius=k * 1.6, outline="#171512", width=int(k * 0.8))
+    m = L.letras(compacto(texto(s["textos"][0])), (0.1, 0.12, 0.9, 0.66), nombre="vial", interlinea=0.25)
+    L.pintar("#171512", m)
+    if len(s["textos"]) > 1:
+        # Franjas de peligro a los costados del renglón chico.
+        for x0 in (0.08, 0.8):
+            for i in range(4):
+                a = x0 + i * 0.03
+                d.polygon([L.p(a, 0.86), L.p(a + 0.015, 0.86), L.p(a + 0.035, 0.74), L.p(a + 0.02, 0.74)], fill="#171512")
+        m = L.letras(compacto(texto(s["textos"][1])), (0.24, 0.73, 0.76, 0.87), nombre="vial")
+        L.pintar("#171512", m)
+    _lamina(L, s, [(0.5, 0.08), (0.5, 0.92)], sol="#f0d9a0")
+
+
+def _vial_velocidad(L, s):
+    """Disco de velocidad máxima: aro rojo, número negro, recortado redondo."""
+    d = L.d
+    d.ellipse((0, 0, L.w - 1, L.h - 1), fill="#b8261c")
+    a = L.w * 0.13
+    d.ellipse((a, a, L.w - a, L.h - a), fill=s.get("fondo", "#e9e6dc"))
+    m = L.letras(texto(s["textos"][0]), (0.24, 0.28, 0.76, 0.72), nombre="vial")
+    L.pintar("#161616", m)
+    _lamina(L, s, [(0.5, 0.06), (0.5, 0.94)], perdigones=3, esquinas=0, sol="#e6dcd0")
+    m = Image.new("L", L.tam, 0)
+    ImageDraw.Draw(m).ellipse((1, 1, L.w - 2, L.h - 2), fill=255)
+    L.alfa = ImageChops.multiply(L.alfa, m)
+
+
+def _vial_destinos(L, s):
+    """Placa verde de destinos: cada renglón con el pueblo a la izquierda y los kilómetros a la derecha."""
+    d = L.d
+    k = min(L.w, L.h) * 0.045
+    d.rounded_rectangle((k, k, L.w - k, L.h - k), radius=k * 2, outline="#eef1ea", width=int(k * 0.9))
+    lineas = compacto(texto(s["textos"][0])).split("\n")
+    alto = 0.76 / len(lineas)
+    for i, l in enumerate(lineas):
+        y0 = 0.12 + i * alto
+        nombre, _, km = l.rpartition(" ")
+        caja = (0, y0 + alto * 0.14, 0, y0 + alto * 0.8)
+        f = L.letras(nombre, (0.08, caja[1], 0.7, caja[3]), nombre="vial", alinear="i")
+        L.pintar("#f3f3ee", f)
+        m = L.letras(km, (0.76, caja[1], 0.92, caja[3]), nombre="vial", alinear="d")
+        L.pintar("#f3f3ee", m)
+    _lamina(L, s, [(0.5, 0.06), (0.5, 0.94)])
+
+
+def _vial_pueblo(L, s):
+    """Placa verde de localidad: el nombre grande y, abajo, la flecha y los habitantes."""
+    d = L.d
+    k = min(L.w, L.h) * 0.05
+    d.rounded_rectangle((k, k, L.w - k, L.h - k), radius=k * 2, outline="#eef1ea", width=int(k * 0.9))
+    m = L.letras(compacto(texto(s["textos"][0])), (0.08, 0.14, 0.92, 0.5), nombre="vial")
+    L.pintar("#f3f3ee", m)
+    flecha(L, 0.2, 0.7, 0.16, 0.13, "#f3f3ee", hacia=s.get("flecha", "d"))
+    m = L.letras(compacto(texto(s["textos"][1])), (0.34, 0.6, 0.88, 0.8), nombre="vial", alinear="i")
+    L.pintar("#f3f3ee", m)
+    _lamina(L, s, [(0.5, 0.07), (0.5, 0.93)])
+
+
+def _vial_placa(L, s):
+    """Placa blanca de información, borde negro: la más barata del catálogo."""
+    d = L.d
+    k = min(L.w, L.h) * 0.06
+    d.rounded_rectangle((k, k, L.w - k, L.h - k), radius=k * 1.5, outline="#1a1a17", width=int(k * 0.7))
+    m = L.letras(compacto(texto(s["textos"][0])), (0.1, 0.22, 0.9, 0.78), nombre="vial")
+    L.pintar("#1a1a17", m)
+    _lamina(L, s, [(0.06, 0.5), (0.94, 0.5)], sol="#e8e4d6")
+
+
+VIALES = {
+    "obra": _vial_obra,
+    "velocidad": _vial_velocidad,
+    "destinos": _vial_destinos,
+    "pueblo": _vial_pueblo,
+    "placa": _vial_placa,
+}
 
 
 def pizarra(L, s):
@@ -1052,6 +1187,49 @@ def _bocas(L, s):
     L.d = tmp
 
 
+def _horario(L, s):
+    """Horario de la empresa de colectivos, impreso en una hoja A5 y pegado con cinta."""
+    d = L.d
+    d.rectangle(L.caja(0, 0, 1, 0.2), fill="#7d2a1d")
+    m = L.letras(compacto(texto(s["textos"][0])), (0.06, 0.04, 0.94, 0.16))
+    L.pintar("#f1e6c6", m)
+    m = L.letras(compacto(texto(s["textos"][1])), (0.08, 0.24, 0.92, 0.42), nombre="cartel_fino")
+    L.pintar("#262626", m)
+    # La grilla de horarios, que de lejos es una mancha gris.
+    for k in range(9):
+        y = 0.48 + k * 0.05
+        hora = "%02d:%02d" % (5 + k * 2, (k * 25) % 60)
+        m = L.letras(hora + "   ·   " + "%02d:%02d" % (6 + k * 2, (k * 25 + 40) % 60), (0.12, y, 0.88, y + 0.035), nombre="maquina")
+        L.pintar("#3a3732", m)
+    # La última fila, marcada con birome.
+    d.ellipse(L.caja(0.08, 0.86, 0.92, 0.93), outline="#2a3fa0", width=SUPER * 2)
+
+
+def _afiche(L, s):
+    """Afiche electoral de pegatina: banda azul con el año, el apellido y la lista. Alguien le dibujó
+    anteojos a birome en la cara del candidato."""
+    d = L.d
+    d.rectangle(L.caja(0, 0, 1, 0.3), fill="#1d4b8f")
+    m = L.letras(compacto(texto(s["textos"][0])), (0.2, 0.05, 0.8, 0.25))
+    L.pintar("#f4efe2", m)
+    # La cara del candidato, en dos tintas, como sale de imprenta barata.
+    cx, cy = L.p(0.5, 0.47)
+    rr = L.h * 0.1
+    d.ellipse((cx - rr * 0.8, cy - rr, cx + rr * 0.8, cy + rr), fill="#d2a07c")
+    d.chord((cx - rr * 0.85, cy - rr * 1.1, cx + rr * 0.85, cy + rr * 0.2), 180, 360, fill="#3b2b22")
+    d.rectangle((cx - rr * 1.4, cy + rr * 0.95, cx + rr * 1.4, cy + rr * 1.5), fill="#2a2f3a")
+    d.arc((cx - rr * 0.35, cy + rr * 0.2, cx + rr * 0.35, cy + rr * 0.6), 20, 160, fill="#5a2a1c", width=SUPER * 2)
+    # Los anteojos a birome.
+    for sx in (-0.32, 0.32):
+        ox = cx + sx * rr
+        d.ellipse((ox - rr * 0.28, cy - rr * 0.22, ox + rr * 0.28, cy + rr * 0.22), outline="#151515", width=SUPER * 3)
+    d.line((cx - rr * 0.06, cy, cx + rr * 0.06, cy), fill="#151515", width=SUPER * 3)
+    m = L.letras(compacto(texto(s["textos"][1])), (0.08, 0.64, 0.92, 0.86))
+    L.pintar("#1d4b8f", m)
+    m = L.letras(compacto(texto(s["textos"][2])), (0.06, 0.89, 0.94, 0.96), nombre="cartel_fino")
+    L.pintar("#7d2a1d", m)
+
+
 # --- registro -----------------------------------------------------------------
 CARTELES = []
 
@@ -1106,6 +1284,67 @@ cartel("boca_super", 0.62, 0.3, "estencil", textos=["cartel.super"], tinta="#e9c
 cartel("boca_gasoil", 0.62, 0.3, "estencil", textos=["cartel.gasoil"], tinta="#e9c437", cajas=[(0.05, 0.3, 0.95, 0.95)],
        dibujo=_bocas, desgaste=0.85, gotas=0, px=500, semilla=3)
 
+# Afueras (página 2): ruta, campo y Paraje El Tala, en el orden en que se recorren. Lejos de las luces
+# de la estación una placa sin brillo es una mancha negra: todas llevan el mismo reflejo bajo (la
+# lámina reflectiva, el esmalte, la pintura clara contra la noche) y así comparten dos materiales.
+AFUERAS = dict(pagina=1, luz=0.22)
+cartel("obras_banquina", 1.6, 0.9, "vial", forma="obra", textos=["afueras.cartel.obras", "afueras.cartel.obras_pie"],
+       fondo="#e3a020", desgaste=0.7, px=300, **AFUERAS)
+cartel("velocidad_80", 0.82, 0.82, "vial", forma="velocidad", textos=["afueras.cartel.velocidad_80"], desgaste=0.6, px=300, **AFUERAS)
+cartel("velocidad_60", 0.82, 0.82, "vial", forma="velocidad", textos=["afueras.cartel.velocidad_60"], desgaste=0.75, px=300,
+       semilla=2, **AFUERAS)
+cartel("destinos", 2.4, 1.3, "vial", forma="destinos", textos=["afueras.cartel.destinos"], fondo="#0f5a3c", desgaste=0.65, px=260, **AFUERAS)
+cartel("cola_coca_ruta", 6.4, 3.0, "caja_luz", textos=["afueras.cartel.cola_coca", "afueras.cartel.cola_coca_bajada"],
+       fondo="#9f2a1f", filete="#f2e9da", tintas=["#f2e9da", "#f2e9da"], fuentes=["mano", "cartel_fino"],
+       cajas=[(0.12, 0.08, 0.88, 0.58), (0.2, 0.62, 0.8, 0.8)], rota=True, desgaste=0.9, px=120, **AFUERAS)
+cartel("semillas_ruta", 6.4, 3.0, "caja_luz", textos=["afueras.cartel.semillas", "afueras.cartel.semillas_bajada"],
+       fondo="#2f5b33", filete="#d8b23a", tintas=["#efe6c8", "#d8b23a"], cajas=[(0.08, 0.16, 0.92, 0.5), (0.14, 0.58, 0.86, 0.76)],
+       desgaste=0.85, px=120, **AFUERAS)
+cartel("pintada_aguante", 1.4, 0.32, "pared_pintada", textos=["afueras.cartel.aguante"], nombre="mano", tinta="#b0352a",
+       sombra=None, desgaste=0.5, px=400, **AFUERAS)
+cartel("pintada_sergio", 0.8, 0.26, "pared_pintada", textos=["afueras.cartel.sergio_89"], nombre="mano", tinta="#2b4f8a",
+       sombra=None, desgaste=0.75, px=420, **AFUERAS)
+cartel("pintada_vero", 0.6, 0.34, "pared_pintada", textos=["afueras.cartel.vero_lucas"], nombre="mano_fina", tinta="#4a4640",
+       sombra=None, desgaste=0.6, px=420, **AFUERAS)
+cartel("pintada_chiquito", 1.0, 0.22, "pared_pintada", textos=["afueras.cartel.chiquito_volve"], nombre="mano", tinta="#55504a",
+       sombra=None, desgaste=0.35, px=420, **AFUERAS)
+cartel("horario_veloz", 0.32, 0.42, "papel", textos=["afueras.cartel.veloz", "afueras.cartel.veloz_horario"], fondo="#e4dcc4",
+       dibujo=_horario, desgaste=0.6, px=700, cinta=[(0.15, 0.02), (0.85, 0.02)], **AFUERAS)
+cartel("molino_sosa", 1.0, 0.4, "esmaltada", textos=["afueras.cartel.molino", "afueras.cartel.molino_pie"], fondo="#d9d2bd",
+       tinta="#22231f", tintas=["#22231f", "#7d2a1d"], desgaste=0.8, px=360, **AFUERAS)
+cartel("se_vende_campo", 2.0, 1.1, "chapa_pintada", textos=["afueras.cartel.se_vende"], fondo="#d8d2bf", tinta="#8e1c14",
+       sombra="#b3a68a", caja=(0.05, 0.12, 0.95, 0.88), desgaste=0.5, px=260, tornillos=[(0.03, 0.1), (0.97, 0.1), (0.03, 0.9), (0.97, 0.9)],
+       chorros=[(0.03, 0.1), (0.97, 0.1)], **AFUERAS)
+cartel("paraje_tala", 2.2, 1.0, "vial", forma="pueblo", textos=["afueras.cartel.pueblo", "afueras.cartel.pueblo_pie"],
+       fondo="#0f5a3c", desgaste=0.55, px=260, **AFUERAS)
+cartel("loteo_tala", 2.6, 1.3, "chapa_pintada", textos=["afueras.cartel.loteo"], fondo="#c9c3ad", tinta="#17305e",
+       sombra="#a49c84", caja=(0.05, 0.12, 0.95, 0.88), desgaste=0.55, px=260, tornillos=[(0.02, 0.08), (0.98, 0.08), (0.02, 0.92), (0.98, 0.92)],
+       chorros=[(0.02, 0.08), (0.35, 0.06), (0.98, 0.08)], **AFUERAS)
+cartel("prohibido_basura", 1.9, 0.9, "esmaltada", textos=["afueras.cartel.basura", "afueras.cartel.basura_pie"], fondo="#e4e0d2",
+       tinta="#a2281e", tintas=["#a2281e", "#22231f"], cajas=[(0.1, 0.14, 0.9, 0.66), (0.25, 0.72, 0.75, 0.86)], desgaste=0.85,
+       px=260, **AFUERAS)
+cartel("bienvenidos_tala", 2.4, 0.8, "chapa_pintada", textos=["afueras.cartel.bienvenidos", "afueras.cartel.fiesta"],
+       fondo="#cdbf98", tinta="#4a2a1a", sombra="#c9a56a", caja=(0.06, 0.14, 0.94, 0.56), caja_pie=(0.18, 0.62, 0.82, 0.86),
+       tinta_pie="#8a2e1f", desgaste=0.65, px=260, **AFUERAS)
+cartel("almacen_primos", 7.6, 0.55, "chapa_pintada", textos=["afueras.cartel.almacen"], fondo="#c8bd9e", tinta="#7d2a1d",
+       sombra="#2a1712", caja=(0.03, 0.14, 0.97, 0.86), desgaste=0.7, px=200, **AFUERAS)
+cartel("chapa_cola_coca", 0.8, 0.55, "esmaltada", textos=["afueras.cartel.cola_coca"], fondo="#9f2a1f", tinta="#f2e9da",
+       fuentes=["mano"], cajas=[(0.12, 0.16, 0.88, 0.8)], desgaste=0.9, px=400, **AFUERAS)
+cartel("afiche_ramirez", 0.9, 1.2, "papel", textos=["afueras.cartel.afiche_anio", "afueras.cartel.afiche", "afueras.cartel.afiche_lista"],
+       fondo="#efe3c4", dibujo=_afiche, desgaste=0.75, px=440, **AFUERAS)
+cartel("remis_techo", 0.7, 0.2, "caja_luz", textos=["afueras.cartel.remis"], fondo="#e3dfcf", filete=None, tintas=["#1b1b1b"],
+       cajas=[(0.1, 0.14, 0.9, 0.86)], desgaste=0.4, px=480, **AFUERAS)
+cartel("remises_tala", 1.5, 0.6, "chapa_pintada", textos=["afueras.cartel.remises"], fondo="#e7e2d1", tinta="#1d3f8a",
+       sombra="#a39d8a", desgaste=0.45, px=320, tornillos=[(0.03, 0.12), (0.97, 0.12), (0.03, 0.88), (0.97, 0.88)], **AFUERAS)
+cartel("club_km412", 10.0, 0.5, "chapa_pintada", textos=["afueras.cartel.club"], fondo="#1f4d33", tinta="#efe9d3",
+       sombra="#0e1d14", caja=(0.02, 0.12, 0.98, 0.88), desgaste=0.75, px=150, **AFUERAS)
+cartel("capilla_misa", 1.15, 0.55, "carton", textos=["afueras.cartel.capilla", "afueras.cartel.misa"], fondo="#bfa27a",
+       tinta="#3b2b1d", flecha=None, cajas=[(0.08, 0.08, 0.92, 0.5), (0.1, 0.56, 0.9, 0.9)], px=420, **AFUERAS)
+cartel("fin_asfalto", 1.6, 0.6, "vial", forma="placa", textos=["afueras.cartel.fin_asfalto"], fondo="#e1ddd0", desgaste=0.75,
+       px=280, **AFUERAS)
+cartel("propiedad_privada", 0.5, 0.32, "esmaltada", textos=["afueras.cartel.propiedad_privada"], fondo="#d6cfb6", tinta="#7e2a1c",
+       cajas=[(0.12, 0.2, 0.88, 0.8)], desgaste=0.8, px=600, **AFUERAS)
+
 
 # --- atlas --------------------------------------------------------------------
 def estirar_borde(atlas, img, x, y):
@@ -1142,6 +1381,48 @@ def acomodar(imagenes):
     return lugares, alto_pot
 
 
+def horizonte(imagenes):
+    """Línea de horizonte: cada celda (de la más ancha a la más angosta) baja hasta donde menos sube el
+    techo de lo ya puesto. Aprovecha los huecos que dejan los estantes con carteles anchos y bajos."""
+    orden = sorted(imagenes, key=lambda par: (-par[1].size[0] * par[1].size[1], -par[1].size[0]))
+    techo = [(0, ANCHO_ATLAS, 0)]  # tramos (x, ancho, y)
+    lugares = {}
+    for id, img in orden:
+        w, h = img.size[0] + RELLENO * 2, img.size[1] + RELLENO * 2
+        mejor = None
+        for i, (x, _, _) in enumerate(techo):
+            if x + w > ANCHO_ATLAS:
+                break
+            # El piso de la celda es el tramo más alto que pisa.
+            y, falta, k = 0, w, i
+            while falta > 0:
+                tx, tw, ty = techo[k]
+                y = max(y, ty)
+                falta -= tw - (x - tx if k == i else 0)
+                k += 1
+            if mejor is None or y + h < mejor[1] + mejor[2] or (y + h == mejor[1] + mejor[2] and x < mejor[0]):
+                mejor = (x, y, h)
+        x, y, h = mejor
+        lugares[id] = (x + RELLENO, y + RELLENO)
+        # Rehace el techo: el tramo nuevo tapa lo que cubre de los viejos.
+        nuevo = []
+        for (tx, tw, ty) in techo:
+            if tx + tw <= x or tx >= x + w:
+                nuevo.append((tx, tw, ty))
+                continue
+            if tx < x:
+                nuevo.append((tx, x - tx, ty))
+            if tx + tw > x + w:
+                nuevo.append((x + w, tx + tw - x - w, ty))
+        nuevo.append((x, w, y + h))
+        techo = sorted(nuevo)
+    alto = max(ty for _, _, ty in techo)
+    alto_pot = 1
+    while alto_pot < alto:
+        alto_pot *= 2
+    return lugares, alto_pot
+
+
 def leyenda(spec):
     claves = [t for t in spec.get("textos", []) if "." in t and " " not in t]
     if not claves:
@@ -1162,21 +1443,33 @@ def main():
         if muestras:
             Path("/tmp/carteles").mkdir(exist_ok=True)
             img.save(f"/tmp/carteles/{spec['id']}.png")
-    lugares, alto = acomodar(imagenes)
-    atlas = Image.new("RGBA", (ANCHO_ATLAS, alto), (0, 0, 0, 0))
-    for id, img in imagenes:
-        estirar_borde(atlas, img, *lugares[id])
-    ATLAS.parent.mkdir(parents=True, exist_ok=True)
-    atlas.save(ATLAS, optimize=True)
+    pagina = {s["id"]: s.get("pagina", 0) for s in CARTELES}
+    lugares, altos = {}, {}
+    for n, ruta in enumerate(PAGINAS):
+        propias = [(id, img) for id, img in imagenes if pagina[id] == n]
+        lug, alto = acomodar(propias)
+        # Si la línea de horizonte ahorra media página, se usa esa (las páginas que ya entraban no se mueven).
+        lug_h, alto_h = horizonte(propias)
+        if alto_h < alto:
+            lug, alto = lug_h, alto_h
+        lugares.update(lug)
+        altos[n] = alto
+        atlas = Image.new("RGBA", (ANCHO_ATLAS, alto), (0, 0, 0, 0))
+        for id, img in propias:
+            estirar_borde(atlas, img, *lug[id])
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        atlas.save(ruta, optimize=True)
+        print(f"  página {n}: {len(propias)} carteles en {ruta.relative_to(RAIZ)} ({ANCHO_ATLAS}x{alto})")
     tam = {id: img.size for id, img in imagenes}
     filas = []
     for spec in CARTELES:
         id = spec["id"]
         x, y = lugares[id]
         w, h = tam[id]
+        alto = altos[pagina[id]]
         recorte = spec["estilo"] in ("pared_pintada", "estencil", "carton", "esmaltada", "vial")
         pts = ",".join(f'"{k}":Vector2({v[0]:.4f},{v[1]:.4f})' for k, v in puntos[id].items())
-        filas.append(f'\t"{id}":{{"uv":Rect2({x / ANCHO_ATLAS:.6f},{y / alto:.6f},{w / ANCHO_ATLAS:.6f},{h / alto:.6f}),'
+        filas.append(f'\t"{id}":{{"pagina":{pagina[id]},"uv":Rect2({x / ANCHO_ATLAS:.6f},{y / alto:.6f},{w / ANCHO_ATLAS:.6f},{h / alto:.6f}),'
                      f'"tam":Vector2({spec["tam"][0]},{spec["tam"][1]}),"luz":{float(spec.get("luz", 0.0))},'
                      f'"recorte":{"true" if recorte else "false"},"puntos":{{{pts}}}}},')
     casos = "\n".join(f'\t\t"{s["id"]}": return {leyenda(s)}' for s in CARTELES)
@@ -1195,7 +1488,7 @@ static func leyenda(id:String) -> String:
 {casos}
 	return ""
 ''', encoding="utf-8")
-    print(f"{len(CARTELES)} carteles en {ATLAS.relative_to(RAIZ)} ({ANCHO_ATLAS}x{alto}) y {TABLA.relative_to(RAIZ)}")
+    print(f"{len(CARTELES)} carteles en {len(PAGINAS)} páginas y {TABLA.relative_to(RAIZ)}")
 
 
 if __name__ == "__main__":
