@@ -16,11 +16,13 @@ const BOCAS := {"boca_super":Vector3(6.3,0,-6.45),"boca_gasoil":Vector3(7.25,0,-
 const NIVELES := {"boca_super":"1,38","boca_gasoil":"0,92"}
 const NOMBRE_BOCA := {"boca_super":"súper","boca_gasoil":"gasoil"}
 const MANCHAS := [Vector3(-.35,0,-3.35),Vector3(.3,0,-2.75),Vector3(-.15,0,-2.15),Vector3(-2.85,0,1.5),Vector3(-2.6,0,-.45),Vector3(3.0,0,-1.55)]
-## Tres lugares por hueco, con la altura del estante y hacia dónde mira.
+## Etiqueta impresa en cada caja del depósito (marcas.gd).
+const CAJA_MARCA := {"alfajores":"caja_jorgelin","galletitas":"caja_criolladas","gaseosas":"caja_cola"}
+## Tres lugares por hueco, con la altura del estante, hacia dónde mira y la marca que trae la caja.
 const HUECOS := {
-	"hueco_alfajores":{"x":[-2.37,-2.146,-1.922],"y":.496,"z":-.016,"area":Vector3(-2.146,.66,-.1),"colores":["#b83320","#d99220","#593847"]},
-	"hueco_galletitas":{"x":[-2.37,-2.146,-1.922],"y":.838,"z":-.993,"area":Vector3(-2.146,1.0,-.91),"colores":["#236a79","#38623e","#d99220"]},
-	"hueco_gaseosas":{"x":[-2.894,-2.774,-2.654],"y":.65,"z":-2.921,"area":Vector3(-2.774,.8,-2.7),"colores":["#682818","#446941","#326274"]},
+	"hueco_alfajores":{"x":[-2.37,-2.146,-1.922],"y":.496,"z":-.016,"area":Vector3(-2.146,.66,-.1),"marca":"jorgelin"},
+	"hueco_galletitas":{"x":[-2.37,-2.146,-1.922],"y":.838,"z":-.993,"area":Vector3(-2.146,1.0,-.91),"marca":"criolladas"},
+	"hueco_gaseosas":{"x":[-2.894,-2.774,-2.654],"y":.65,"z":-2.921,"area":Vector3(-2.774,.8,-2.7),"marca":"cola_coca"},
 }
 const TAREAS := [
 	["basura","Basura de shop, baño y playón al contenedor. Bolsa nueva.",true],
@@ -194,8 +196,9 @@ func _reposicion():
 	var i := 0
 	for nombre in ["alfajores","galletitas","gaseosas"]:
 		var b:RigidBody3D = o.nuevo("caja_"+nombre,"caja de "+nombre,Vector3(6.6+i*.5,0,3.92),"caja",Vector3(.34,.2,.26),"#b48c5b",2.2,"carton")
-		var rotulo:Label3D = g.label(b,nombre.to_upper(),Vector3(0,.02,.131),.3,"#3a2a1a")
-		rotulo.font_size = 22
+		# Cartón impreso con la marca de lo que trae, de los dos lados largos.
+		for lado in [1,-1]:
+			g.etiqueta(b,Vector3(0,0,lado*.1315),Vector2(.32,.13),CAJA_MARCA[nombre],0.0 if lado>0 else PI)
 		cajas["caja_"+nombre] = b
 		i += 1
 
@@ -806,17 +809,15 @@ func _reponer(id:String):
 	var i:int = h.filas
 	if i>=3: return
 	var x:float = d.x[i]
-	var color:String = d.colores[i]
 	var nodo := Node3D.new()
 	add_child(nodo)
+	# Lo que sale de la caja es igual a lo que ya hay en la góndola (interior.gd).
 	if id=="hueco_gaseosas":
-		g.cyl(nodo,Vector3(x,d.y+.149,d.z),.051,.266,color,8)
-		g.cyl(nodo,Vector3(x,d.y+.155,d.z),.0525,.111,"#ead293",8)
-		g.cyl(nodo,Vector3(x,d.y+.313,d.z),.023,.063,color,6)
+		j.local.armar(nodo,j.local.piezas_botella(d.marca,Vector3(x,d.y,d.z)))
 	else:
-		var cara := -1.0 if id=="hueco_alfajores" else 1.0
-		g.box(nodo,Vector3(x,d.y+.152,d.z),Vector3(.201,.24,.113),color)
-		g.box(nodo,Vector3(x,d.y+.2,d.z+cara*.062),Vector3(.184,.058,.01),"#fae3af")
+		var azar := RandomNumberGenerator.new()
+		azar.seed = i+7
+		j.local.armar(nodo,j.local.piezas(d.marca,Vector3(x,d.y+.032,d.z),-1.0 if id=="hueco_alfajores" else 1.0,azar))
 	h.nodos.append(nodo)
 	h.filas += 1
 	if h.filas>=3:

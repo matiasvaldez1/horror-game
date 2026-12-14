@@ -5,6 +5,13 @@ var _materials := {}
 var _cylinders := {}
 var _cube_shape := BoxShape3D.new()
 var _texturas_mancha := {}
+## Etiquetas de la góndola: un atlas pintado por herramientas/etiquetas.py y la tabla de marcas.gd.
+const MARCAS = preload("res://marcas.gd")
+const ATLAS = preload("res://texturas/etiquetas.png")
+var _quad := QuadMesh.new()
+var _tubo:ArrayMesh
+var _materiales_marca := {}
+var _material_atlas:ShaderMaterial
 
 func material(color:String, glow:float = 0.0) -> StandardMaterial3D:
 	var key := color + "/" + str(glow)
@@ -153,3 +160,97 @@ func _textura_mancha(forma:String, variante:int) -> ImageTexture:
 	var t := ImageTexture.create_from_image(img)
 	_texturas_mancha[clave] = t
 	return t
+
+## Rectángulo de la etiqueta en el atlas (posición y tamaño en UV), sin el margen de la celda.
+func celda(id:String) -> Rect2:
+	var n:int = MARCAS.PRODUCTOS[id].celda
+	var paso := Vector2(1.0/MARCAS.COLUMNAS,1.0/MARCAS.FILAS)
+	var borde := paso*MARCAS.MARGEN*1.06
+	return Rect2(Vector2(n%MARCAS.COLUMNAS,n/MARCAS.COLUMNAS)*paso+borde,paso-borde*2.0)
+
+func marca(id:String) -> Dictionary:
+	return MARCAS.PRODUCTOS[id]
+
+## Material compartido por las etiquetas en MultiMesh: cada instancia lleva su celda en INSTANCE_CUSTOM.
+func material_atlas() -> ShaderMaterial:
+	if _material_atlas: return _material_atlas
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode cull_back;
+uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_disable;
+void vertex() { UV = INSTANCE_CUSTOM.xy + UV * INSTANCE_CUSTOM.zw; }
+void fragment() {
+	ALBEDO = texture(atlas, UV).rgb;
+	ROUGHNESS = 0.72;
+}"""
+	_material_atlas = ShaderMaterial.new()
+	_material_atlas.shader = sh
+	_material_atlas.set_shader_parameter("atlas",ATLAS)
+	return _material_atlas
+
+## Material de una sola marca, para piezas sueltas fuera de los lotes.
+func material_marca(id:String) -> StandardMaterial3D:
+	if not _materiales_marca.has(id):
+		var r := celda(id)
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = ATLAS
+		m.uv1_scale = Vector3(r.size.x,r.size.y,1)
+		m.uv1_offset = Vector3(r.position.x,r.position.y,0)
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.roughness = .72
+		_materiales_marca[id] = m
+	return _materiales_marca[id]
+
+## Plano impreso de ancho x alto que mira a +Z local; `inclinar` lo acuesta (-PI/2 mira arriba).
+func etiqueta(parent:Node3D, pos:Vector3, tam:Vector2, id:String, yaw:=0.0, inclinar:=0.0) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	n.mesh = _quad
+	n.material_override = material_marca(id)
+	n.position = pos
+	n.rotation = Vector3(inclinar,yaw,0)
+	n.scale = Vector3(tam.x,tam.y,1)
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(n)
+	return n
+
+## Etiqueta envolvente de botella o lata, con un logo de frente hacia +Z.
+func etiqueta_tubo(parent:Node3D, pos:Vector3, radio:float, alto:float, id:String) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	n.mesh = tubo()
+	n.material_override = material_marca(id)
+	n.position = pos
+	n.rotation.y = -PI/2
+	n.scale = Vector3(radio,alto,radio)
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(n)
+	return n
+
+## Tubo abierto de radio y alto 1, con U alrededor y V de arriba abajo.
+func tubo() -> ArrayMesh:
+	if _tubo: return _tubo
+	var lados := 14
+	var v := PackedVector3Array()
+	var nor := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for i in lados+1:
+		var a := float(i)/lados*TAU
+		var d := Vector3(sin(a),0,cos(a))
+		for k in 2:
+			v.append(d+Vector3.UP*(.5-k))
+			nor.append(d)
+			uv.append(Vector2(float(i)/lados,k))
+	for i in lados:
+		var b := i*2
+		idx.append_array([b,b+2,b+1,b+1,b+2,b+3])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = nor
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = idx
+	_tubo = ArrayMesh.new()
+	_tubo.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
+	return _tubo

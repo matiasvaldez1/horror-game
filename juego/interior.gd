@@ -22,6 +22,7 @@ func build(geometry) -> void:
 	_drinks()
 	_gondolas()
 	_freezer()
+	_cigarrera()
 	_posters()
 	_afiches()
 	_finish_batches()
@@ -43,34 +44,137 @@ func _item(pos: Vector3, size: Vector3, color: String, bottle=false, yaw=0.0) ->
 	var basis := Basis(Vector3.UP, yaw) * Basis.from_scale(size)
 	_batches[id].append([Transform3D(basis, pos), Color(color)])
 
+# Las etiquetas impresas también van en lote: un plano o un tubo por producto y la celda
+# del atlas en el dato propio de cada instancia.
+func _etiqueta(pos: Vector3, tam: Vector2, marca: String, yaw:=0.0, inclinar:=0.0) -> void:
+	_lote_etiqueta("etiqueta", Transform3D(Basis.from_euler(Vector3(inclinar,yaw,0)) * Basis.from_scale(Vector3(tam.x,tam.y,1)), pos), marca)
+
+func _etiqueta_tubo(pos: Vector3, radio: float, alto: float, marca: String) -> void:
+	_lote_etiqueta("tubo", Transform3D(Basis(Vector3.UP,-PI/2) * Basis.from_scale(Vector3(radio,alto,radio)), pos), marca)
+
+func _lote_etiqueta(id: String, t: Transform3D, marca: String) -> void:
+	if not _batches.has(id):
+		_batches[id] = []
+	var r: Rect2 = g.celda(marca)
+	_batches[id].append([t, Color(r.position.x,r.position.y,r.size.x,r.size.y)])
+
 func _finish_batches() -> void:
 	for key in _batches:
-		var mesh: PrimitiveMesh
+		var mesh: Mesh
+		var impreso: bool = key == "etiqueta" or key == "tubo"
 		if key == "bottle":
 			var tube := CylinderMesh.new()
 			tube.height = 1.0
 			tube.radial_segments = 8
 			tube.rings = 1
 			mesh = tube
+		elif key == "etiqueta":
+			mesh = QuadMesh.new()
+		elif key == "tubo":
+			mesh = g.tubo()
 		else:
 			mesh = BoxMesh.new()
-		var mat := StandardMaterial3D.new()
-		mat.vertex_color_use_as_albedo = true
-		mat.vertex_color_is_srgb = true
-		mat.roughness = 0.89
-		mesh.material = mat
+		if not impreso:
+			var mat := StandardMaterial3D.new()
+			mat.vertex_color_use_as_albedo = true
+			mat.vertex_color_is_srgb = true
+			mat.roughness = 0.89
+			mesh.material = mat
 		var mult := MultiMesh.new()
 		mult.transform_format = MultiMesh.TRANSFORM_3D
-		mult.use_colors = true
+		mult.use_colors = not impreso
+		mult.use_custom_data = impreso
 		mult.mesh = mesh
 		mult.instance_count = _batches[key].size()
 		for i in mult.instance_count:
 			mult.set_instance_transform(i, _batches[key][i][0])
-			mult.set_instance_color(i, _batches[key][i][1])
+			if impreso:
+				mult.set_instance_custom_data(i, _batches[key][i][1])
+			else:
+				mult.set_instance_color(i, _batches[key][i][1])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = mult
+		if impreso:
+			node.material_override = g.material_atlas()
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 	_batches.clear()
+
+## Formato de cada producto en el estante: tamaño de un envase, cuántos se apilan y cuántos van de costado.
+const FORMATO := {
+	"exhibidor":{"tam":Vector3(0.2,0.104,0.11),"pila":2,"lado":1},
+	"paquete":{"tam":Vector3(0.2,0.066,0.11),"pila":3,"lado":1},
+	"bolsa":{"tam":Vector3(0.19,0.25,0.08),"pila":1,"lado":1},
+	"yerba":{"tam":Vector3(0.095,0.2,0.06),"pila":1,"lado":2},
+	"botella":{"tam":Vector3(0.102,0.266,0.102),"pila":1,"lado":1},
+	"lata":{"tam":Vector3(0.066,0.122,0.066),"pila":2,"lado":2},
+}
+const FORMATO_MARCA := {
+	"jorgelin":"exhibidor","guaymayen":"exhibidor","habana":"exhibidor","fantochin":"exhibidor","terrabuzzi":"exhibidor","capitan":"exhibidor",
+	"bueldent":"exhibidor","toplain":"exhibidor","mogol":"exhibidor","roquetas":"exhibidor","sugus":"exhibidor","buter":"exhibidor","jols":"exhibidor","bazuca":"exhibidor",
+	"tota":"exhibidor","rodesio":"exhibidor","bon_y_bon":"exhibidor","mantequel":"exhibidor",
+	"oreco":"paquete","pepitas":"paquete","rumbita":"paquete","sonrisitas":"paquete","criolladas":"paquete","expres":"paquete","traviatta":"paquete","don_saturno":"paquete",
+	"leis":"bolsa","pejuamar":"bolsa","cuatro_d":"bolsa","chitos":"bolsa","palitroques":"bolsa","mani":"bolsa",
+	"taragua":"yerba","playerito":"yerba","reunion":"yerba","la_merce":"yerba","mate_cocido":"yerba","elaion":"yerba","termidol":"yerba",
+}
+## Tapita de cada botella de la heladera.
+const TAPA := {"cola_coca":"#c8141c","esprait":"#1f8a46","fanti":"#f07f15","siete_op":"#1b8a3c","toritos":"#e8c53a","manaus":"#c4161c",
+	"livite":"#e85a8a","cepita":"#3fae3f","villavicenzo":"#2a5fa8","villa_norte":"#3aa0d8","gatorrey":"#f47a20","kilmes":"#c9a24a","brama":"#c9a24a","fernet":"#1a1a1a"}
+
+## Piezas de un lugar de estante: cajas de color y etiquetas. `base` es el centro del lugar
+## apoyado en el estante y `cara` hacia dónde mira el frente (+1 o -1 en Z).
+## Lo usan los lotes de la góndola y, pieza por pieza, la reposición de tareas.gd.
+func piezas(marca: String, base: Vector3, cara: float, azar: RandomNumberGenerator) -> Array:
+	var lista := []
+	var esp: Dictionary = FORMATO[FORMATO_MARCA.get(marca,"botella") if not marca.begins_with("lata_") else "lata"]
+	var tam: Vector3 = esp.tam
+	var color: String = g.marca(marca).color
+	var giro := 0.0 if cara > 0 else PI
+	for l in esp.lado:
+		var dx: float = (l - (esp.lado-1)/2.0) * (tam.x + 0.008)
+		var y := base.y
+		for k in esp.pila:
+			var yaw := azar.randf_range(-0.05,0.05)
+			var c := base + Vector3(dx + azar.randf_range(-0.006,0.006), y - base.y + tam.y/2, azar.randf_range(-0.008,0.008))
+			var frente := Basis(Vector3.UP,yaw) * Vector3(0,0,cara*(tam.z/2+0.002))
+			lista.append(["caja",c,tam,color,yaw])
+			lista.append(["etiqueta",c+frente,Vector2(tam.x*0.97,tam.y*0.96),marca,yaw+giro])
+			y += tam.y + 0.002
+	return lista
+
+## Una botella o lata de la heladera, parada sobre `base`.
+func piezas_botella(marca: String, base: Vector3) -> Array:
+	var color: String = g.marca(marca).color
+	if marca.begins_with("lata_"):
+		var lista := []
+		for l in 2:
+			for k in 2:
+				var c := base + Vector3((l-0.5)*0.058, 0.062+k*0.124, 0)
+				lista.append(["cilindro",c,0.029,0.122,color])
+				lista.append(["tubo",c,0.0295,0.118,marca])
+				lista.append(["cilindro",c+Vector3(0,0.062,0),0.026,0.004,"#c9cbc8"])
+		return lista
+	return [["cilindro",base+Vector3(0,0.149,0),0.051,0.266,color],
+		["tubo",base+Vector3(0,0.155,0),0.0525,0.111,marca],
+		["cilindro",base+Vector3(0,0.313,0),0.023,0.063,color],
+		["cilindro",base+Vector3(0,0.346,0),0.0275,0.025,TAPA.get(marca,"#d8d2c2")]]
+
+func _poner(lista: Array) -> void:
+	for p in lista:
+		match p[0]:
+			"caja": _item(p[1],p[2],p[3],false,p[4])
+			"etiqueta": _etiqueta(p[1],p[2],p[3],p[4])
+			"cilindro": _item(p[1],Vector3(p[2]*2,p[3],p[2]*2),p[4],true)
+			"tubo": _etiqueta_tubo(p[1],p[2],p[3],p[4])
+
+## Las mismas piezas como nodos sueltos dentro de `padre` (para lo que aparece al reponer).
+func armar(padre: Node3D, lista: Array) -> void:
+	for p in lista:
+		match p[0]:
+			"caja": g.box(padre,p[1],p[2],p[3],false,0.0,p[4])
+			"etiqueta": g.etiqueta(padre,p[1],p[2],p[3],p[4])
+			"cilindro": g.cyl(padre,p[1],p[2],p[3],p[4],8)
+			"tubo": g.etiqueta_tubo(padre,p[1],p[2],p[3],p[4])
 
 func _laminate() -> StandardMaterial3D:
 	# Formica marcada, con aros de café en el lado de la cafetera.
@@ -106,10 +210,14 @@ func _counter() -> void:
 	_b(-0.45,0.62,1.618,1.62,0.32,0.014,"#224858")
 	_text("CAJA   •   EFECTIVO",-0.45,0.62,1.605,1.42,"#ffe9a5",PI)
 	_b(0.83,1.07,1.774,1.25,0.115,0.252,"#782e20")
+	# Exhibidor de golosinas: tiras de pastillas y obleas, con la marca impresa arriba.
+	var tiras := ["tira_bueldent","tira_toplain","tira_jols","tira_sugus","tira_buter","tira_tota","tira_rodesio","tira_mogol"]
 	for j in 19:
 		var x := 0.258 + j * 0.063
-		_item(Vector3(x,1.149,1.77),Vector3(0.051,0.057,0.205),["#e8b638","#ca3920","#334379","#ede6c8"][j%4])
-		_item(Vector3(x,1.179,1.77),Vector3(0.047,0.004,0.071),"#f4dd97")
+		var tira: String = tiras[(j*3)%tiras.size()]
+		_item(Vector3(x,1.149,1.77),Vector3(0.051,0.057,0.205),g.marca(tira).color)
+		_etiqueta(Vector3(x,1.1785,1.77),Vector2(0.049,0.2),tira,0.0,-PI/2)
+	_arbolitos()
 	for i in 5:
 		_c(0.014+0.044*i,1.017,2.357+_rng.randf_range(-0.075,0.08),0.023,0.009,"#b99455",10)
 
@@ -189,9 +297,14 @@ func _radio() -> void:
 	_c(-2.715,1.52,2.109,0.005,0.47,"#8d8b80").rotation.z = 0.19
 	g.action(self,Vector3(-2.47,1.19,2.24),Vector3(0.54,0.319,0.23),"radio","Usar la radio")
 
+## Heladeras: filas de abajo (j = 0) hacia arriba. Cada fila tiene tres marcas de a tres lugares.
+const HELADERAS := [
+	[["lata_spid","lata_kilmes","lata_cola"],["gatorrey","cepita","toritos"],["villavicenzo","villa_norte","livite"],["kilmes","brama","kilmes"]],
+	[["lata_cola","lata_fanti","lata_esprait"],["toritos","manaus","cola_coca"],["cola_coca","cola_coca","manaus"],["esprait","fanti","siete_op"]],
+]
+
 func _drinks() -> void:
-	var drinks := ["#682818","#446941","#cd7128","#326274"]
-	var decals := ["#cc2c1c","#ead293","#da381d","#abc5dd"]
+	var n := 0
 	for x in [-4.24,-3.07]:
 		_b(x,1.125,-3.396,1.16,2.25,0.728,"#242b2b",true)
 		_b(x,1.074,-3.023,1.077,1.757,0.024,"#142735")
@@ -206,19 +319,42 @@ func _drinks() -> void:
 			_b(x,y,-2.934,1.041,0.035,0.24,"#8b9998")
 			for i in 8:
 				if i == 3 and j == 2: continue
+				# Hueco que la lista del turno manda a reponer (tareas.gd).
 				if x > -3.5 and j == 1 and i >= 5 and i <= 7: continue
 				var px: float = x - 0.424 + i*0.12
-				var kind := (floori(i/3.0)+j)%4
-				_item(Vector3(px,y+0.149,-2.921),Vector3(0.102,0.266,0.102),drinks[kind],true)
-				_item(Vector3(px,y+0.155,-2.921),Vector3(0.105,0.111,0.105),decals[kind],true)
-				_item(Vector3(px,y+0.313,-2.921),Vector3(0.046,0.063,0.046),drinks[kind],true)
-				_item(Vector3(px,y+0.346,-2.921),Vector3(0.055,0.025,0.055),decals[kind],true)
-				_item(Vector3(px,y+0.16,-2.867),Vector3(0.067,0.027,0.006),"#f1ebcf")
+				var marca: String = HELADERAS[n][j][floori(i/3.0)]
+				_poner(piezas_botella(marca,Vector3(px,y,-2.921)))
+				_item(Vector3(px,y+0.03,-2.808),Vector3(0.067,0.027,0.006),"#f1ebcf")
 		g.light(self,Vector3(x,1.289,-2.417),"#a8daff",0.58,1.93)
+		n += 1
 	g.action(self,Vector3(-3.64,1.11,-2.803),Vector3(2.33,1.921,0.14),"heladera","Revisar la heladera")
 
+## Góndolas: por cada una (z) y cada cara, filas de abajo (j = 0) hacia arriba con cinco marcas
+## de a tres lugares. Los huecos de reposición tienen la misma marca que sale de la caja.
+const GONDOLAS := {
+	# Mira a las heladeras: almacén abajo, galletitas dulces y snacks arriba.
+	"-1.401/-1":[["taragua","playerito","reunion","la_merce","mate_cocido"],
+		["oreco","pepitas","rumbita","sonrisitas","oreco"],
+		["mani","leis","pejuamar","cuatro_d","chitos"],
+		["leis","pejuamar","cuatro_d","chitos","palitroques"]],
+	# Pasillo del medio, lado galletitas (hueco de Criolladas en la fila 2).
+	"-1.401/1":[["playerito","taragua","la_merce","reunion","mate_cocido"],
+		["pepitas","sonrisitas","rumbita","oreco","pepitas"],
+		["criolladas","expres","traviatta","criolladas","don_saturno"],
+		["traviatta","expres","don_saturno","criolladas","traviatta"]],
+	# Pasillo del medio, lado alfajores (hueco de Jorgelín en la fila 1).
+	"0.392/-1":[["roquetas","mogol","sugus","buter","jols"],
+		["guaymayen","fantochin","terrabuzzi","jorgelin","jorgelin"],
+		["guaymayen","jorgelin","fantochin","capitan","guaymayen"],
+		["habana","terrabuzzi","capitan","fantochin","habana"]],
+	# Mira al mostrador: lo del auto abajo, golosinas y chocolates arriba.
+	"0.392/1":[["elaion","elaion","termidol","termidol","elaion"],
+		["leis","pejuamar","cuatro_d","chitos","mani"],
+		["bueldent","toplain","mogol","roquetas","bazuca"],
+		["tota","rodesio","bon_y_bon","mantequel","tota"]],
+}
+
 func _gondolas() -> void:
-	var tones := ["#b83320","#d99220","#236a79","#38623e","#593847"]
 	for z in [-1.401,0.392]:
 		_b(-3.045,0.677,z,3.38,1.354,0.754,"#473d31",true)
 		for j in 4:
@@ -226,20 +362,16 @@ func _gondolas() -> void:
 			_b(-3.045,y,z,3.45,0.064,0.823,"#af9666")
 			for face in [-1,1]:
 				var pz: float = z+0.408*face
+				var fila: Array = GONDOLAS["%s/%d" % [str(z),face]][j]
 				for i in 15:
 					var x := -4.61+i*0.224
-					if i == 4 and j == 3: continue
-					# Huecos que la lista del turno manda a reponer (tareas.gd).
-					if i >= 10 and i <= 12 and ((z > 0 and face == -1 and j == 1) or (z < 0 and face == 1 and j == 2)): continue
-					var h := _rng.randf_range(0.205,0.268)
-					var c: String = tones[(floori(i/3.0)+j)%5]
-					_item(Vector3(x,y+h/2+0.032,pz),Vector3(0.201,h,0.113),c,false,_rng.randf_range(-0.07,0.07))
-					_item(Vector3(x,y+h*0.74,pz+face*0.062),Vector3(0.184,0.058,0.01),"#fae3af")
-					_item(Vector3(x,y+h*0.74,pz+face*0.069),Vector3(0.101,0.021,0.006),c)
-					_item(Vector3(x,y+0.072,pz+face*0.063),Vector3(0.138,0.018,0.013),"#e1a951")
 					if i%3 == 1:
 						_item(Vector3(x,y,pz+face*0.034),Vector3(0.121,0.051,0.018),"#ffcc55")
 						_item(Vector3(x,y,pz+face*0.045),Vector3(0.076,0.015,0.007),"#362612")
+					if i == 4 and j == 3: continue
+					# Huecos que la lista del turno manda a reponer (tareas.gd).
+					if i >= 10 and i <= 12 and ((z > 0 and face == -1 and j == 1) or (z < 0 and face == 1 and j == 2)): continue
+					_poner(piezas(fila[floori(i/3.0)],Vector3(x,y+0.032,pz),face,_rng))
 		_b(-1.34,0.71,z,0.041,1.265,0.817,"#966637")
 		_b(-1.31,0.82,z,0.021,0.611,0.637,"#b3391a")
 		_text("PAPAS\n2 x 1",-1.29,0.835,z,0.495,"#ffecae",PI/2)
@@ -254,9 +386,45 @@ func _freezer() -> void:
 		_b(4.286,1.095,z,1.021,0.029,1.109,"#547984")
 		_b(4.289,1.131,z,0.345,0.039,0.069,"#adc2ba")
 	_b(3.693,0.663,-1.997,0.031,0.424,2.46,"#275477")
-	_text("HELADOS",3.667,0.663,-1.997,1.629,"#fff5c3",-PI/2)
+	_etiqueta(Vector3(3.674,0.663,-1.997),Vector2(1.2,0.4),"frigorin",-PI/2)
 	_b(4.286,0.663,-0.758,1.161,0.424,0.046,"#275477")
-	_text("HELADOS",4.286,0.663,-0.725,1.035)
+	_etiqueta(Vector3(4.286,0.663,-0.732),Vector2(1.11,0.37),"frigorin")
+
+## Cigarrera colgada en la pared de atrás de la caja, con el fernet arriba.
+func _cigarrera() -> void:
+	var x0 := -1.33
+	var z := 4.83
+	_b(x0,1.72,4.905,0.88,0.88,0.024,"#3a2a20")
+	for lado in [-1,1]:
+		_b(x0+lado*0.43,1.72,z,0.024,0.88,0.17,"#5a4030")
+	_b(x0,2.17,z,0.9,0.03,0.18,"#5a4030")
+	_b(x0,1.27,z,0.9,0.03,0.18,"#5a4030")
+	_b(x0,2.12,4.738,0.88,0.075,0.012,"#b0211c")
+	_text("CIGARRILLOS",x0,2.12,4.73,0.4,"#fff1cd",PI)
+	var atados := ["marlbro","marlbro","norris","locky","yoqui","derbi","marlbro"]
+	for f in 5:
+		var y := 1.3+f*0.155
+		_b(x0,y,z,0.84,0.012,0.16,"#7a5a40")
+		for c in 12:
+			var marca: String = atados[floori(c/2.0+f)%atados.size()]
+			var px := x0-0.3575+c*0.065
+			_item(Vector3(px,y+0.05,z-0.02),Vector3(0.055,0.088,0.023),g.marca(marca).color)
+			_etiqueta(Vector3(px,y+0.05,z-0.0325),Vector2(0.054,0.087),marca,PI)
+		_b(x0,y+0.012,z-0.078,0.84,0.022,0.006,"#d8cfa8")
+	_b(x0,1.215,4.77,0.84,0.07,0.006,"#f2ecd8")
+	_text("FUMAR ES PERJUDICIAL PARA LA SALUD",x0,1.215,4.765,0.78,"#2a2018",PI)
+	# El fernet va arriba, lejos del alcance del cliente.
+	for i in 3:
+		_poner(piezas_botella("fernet",Vector3(x0-0.2+i*0.2,2.185,z)))
+
+## Aromatizantes Arbolito colgados de una varilla en la punta del mostrador.
+func _arbolitos() -> void:
+	_c(1.48,1.32,1.75,0.006,0.6,"#8d8b80")
+	_b(1.48,1.6,1.75,0.012,0.012,0.36,"#8d8b80")
+	for i in 5:
+		var zz := 1.6+i*0.075
+		_b(1.48,1.555,zz,0.003,0.07,0.003,"#d8d2c2")
+		g.etiqueta(self,Vector3(1.48,1.47,zz),Vector2(0.07,0.12),"arbolito",PI/2+_rng.randf_range(-0.3,0.3))
 
 func _posters() -> void:
 	_b(4.913,1.917,-1.833,0.024,1.383,0.978,"#e5d29a")
