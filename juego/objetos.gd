@@ -11,6 +11,8 @@ var g
 var lista:Array[RigidBody3D] = []
 var _inicio := {}
 var _restos:Array[Node3D] = []
+## Lo que dejó una botella rota en el piso (g.ensuciar).
+var _charcos:Array = []
 var mano:RigidBody3D
 var _relativa := Basis.IDENTITY
 var distancia := .72
@@ -482,8 +484,7 @@ func romper(b:RigidBody3D):
 	b.collision_layer = 0
 	b.collision_mask = 0
 	var r := .34+_azar.randf()*.16
-	var charco:MeshInstance3D = g.mancha(self,Vector3(pos.x,.0015,pos.z),Vector2(r,r),"#2d2a1f","barro",_azar.randi())
-	_restos.append(charco)
+	_charcos.append(g.ensuciar(Vector3(pos.x,0,pos.z),Vector2(r,r),"#2d2a1f","barro",_azar.randi(),0.0,self))
 	var color:Color = b.get_child(0).material_override.albedo_color
 	for i in 8:
 		var a := RigidBody3D.new()
@@ -535,6 +536,8 @@ func reiniciar():
 	for r in _restos:
 		if is_instance_valid(r): r.queue_free()
 	_restos.clear()
+	for c in _charcos: g.limpiar(c)
+	_charcos.clear()
 	for b in lista:
 		b.show()
 		b.freeze = false

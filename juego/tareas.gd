@@ -93,6 +93,8 @@ var _bocas_vis := {}
 var camioneta:Node3D
 var _faros:Array[MeshInstance3D] = []
 var _huellas:Node3D
+## Pisadas y barro de las 03:12 pintados en el piso (g.ensuciar). Las manos del vidrio van en _huellas.
+var _rastro:Array = []
 
 func build(juego, objetos):
 	j = juego
@@ -177,7 +179,7 @@ func _piso():
 	for i in MANCHAS.size():
 		var p:Vector3 = MANCHAS[i]
 		var radio := .22+.08*((i*37)%5)/4.0
-		var m:MeshInstance3D = g.mancha(self,p+Vector3.UP*.0015,Vector2(radio*2.3,radio*2.3*(.7+.2*(i%2))),"#4a3a26" if i<3 else "#3b2a1c","barro",i,i*1.3)
+		var m = g.ensuciar(p,Vector2(radio*2.3,radio*2.3*(.7+.2*(i%2))),"#4a3a26" if i<3 else "#3b2a1c","barro",i,i*1.3,self)
 		var a:Area3D = g.action(self,p+Vector3.UP*.03,Vector3(.6,.06,.5),"mancha","Mancha de barro" if i<3 else "Mancha")
 		a.set_meta("p",0.0)
 		a.set_meta("vis",m)
@@ -324,7 +326,7 @@ func reiniciar():
 	_tapa.rotation.x = 0.0
 	for a in manchas:
 		a.set_meta("p",0.0)
-		a.get_meta("vis").material_override.albedo_color.a = 1.0
+		a.get_meta("vis").fuerza = 1.0
 		a.show()
 		a.collision_layer = 2
 	for id in huecos:
@@ -363,6 +365,8 @@ func reiniciar():
 		o.reponer(varilla)
 	if _huellas: _huellas.queue_free()
 	_huellas = null
+	for m in _rastro: g.limpiar(m)
+	_rastro.clear()
 	for f in _faros: f.hide()
 	_mostrar()
 
@@ -573,7 +577,7 @@ func restaurar(d:Dictionary):
 		if p>=1.0: _limpiar(manchas[i])
 		else:
 			manchas[i].set_meta("p",p)
-			manchas[i].get_meta("vis").material_override.albedo_color.a = 1.0-p
+			manchas[i].get_meta("vis").fuerza = 1.0-p
 	balde_agua = bool(d.get("balde_agua",false))
 	humedo = int(d.get("humedo",0))
 	# Góndolas.
@@ -984,7 +988,8 @@ func frotar(blanco, dt:float) -> bool:
 		j.sonido.play_fx(fx,blanco.global_position)
 	match id:
 		"mancha":
-			blanco.get_meta("vis").material_override.albedo_color.a = 1.0-p
+			# El trapeador va borrando el barro del mismo piso.
+			blanco.get_meta("vis").fuerza = 1.0-p
 			if p>=1.0: _limpiar(blanco)
 		"papel_suelo":
 			if p>=1.0: _barrer(blanco)
@@ -1006,7 +1011,7 @@ func _espejo_listo():
 func _limpiar(a:Area3D):
 	if not a.visible: return
 	a.set_meta("p",1.0)
-	a.get_meta("vis").material_override.albedo_color.a = 0.0
+	a.get_meta("vis").fuerza = 0.0
 	a.hide()
 	a.collision_layer = 0
 	humedo = maxi(0,humedo-1)
@@ -1113,9 +1118,9 @@ func de_madrugada():
 	add_child(_huellas)
 	_pisadas([Vector3(-.3,0,-11.4),Vector3(1.5,0,-7.2),Vector3(2.3,0,-4.62)])
 	for k in 2:
-		var pie := Vector3(2.25+k*.27,.0015,-4.3-k*.04)
-		g.mancha(_huellas,pie,Vector2(.12,.28),"#3a2c1d","pisada",k,PI+.08-k*.16)
-	g.mancha(_huellas,Vector3(2.39,.0016,-4.24),Vector2(.5,.2),"#3a2c1d","barro",3)
+		var pie := Vector3(2.25+k*.27,0,-4.3-k*.04)
+		_rastro.append(g.ensuciar(pie,Vector2(.12,.28),"#3a2c1d","pisada",k,PI+.08-k*.16,_huellas))
+	_rastro.append(g.ensuciar(Vector3(2.39,0,-4.24),Vector2(.5,.2),"#3a2c1d","barro",3,0.0,_huellas))
 	# Las dos manos haciéndose pantalla contra el vidrio, a la altura de la cara. La derecha bajó
 	# arrastrando el barro: esa raya es lo que se alcanza a ver desde la caja.
 	for k in 3:
@@ -1142,8 +1147,8 @@ func _pisadas(camino:Array):
 		var normal := Vector3(-dir.z,0,dir.x)
 		var pasos := int(a.distance_to(b)/.36)
 		for k in pasos:
-			var p := a+dir*(k*.36)+normal*.08*lado+Vector3.UP*.0015
-			g.mancha(_huellas,p,Vector2(.12,.28),"#3a2c1d","pisada",k,atan2(dir.x,dir.z))
+			var p := a+dir*(k*.36)+normal*.08*lado
+			_rastro.append(g.ensuciar(p,Vector2(.12,.28),"#3a2c1d","pisada",k,atan2(dir.x,dir.z),_huellas))
 			lado = -lado
 
 ## Vaho del espejo: más espeso en los bordes, con la pasada de una mano a la altura de la cara

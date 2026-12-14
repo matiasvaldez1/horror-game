@@ -5,6 +5,7 @@ var _materials := {}
 var _cylinders := {}
 var _cube_shape := BoxShape3D.new()
 var _texturas_mancha := {}
+var _imagenes_mancha := {}
 ## Letras del mundo: cartel condensado y grueso para la cartelería, siete segmentos para los visores
 ## y birome para lo que alguien escribió a mano. Las tres son OFL y están en `fuentes/`.
 var cartel := _variante(preload("res://fuentes/Oswald-Variable.ttf"),600)
@@ -124,8 +125,240 @@ func action(parent:Node3D, pos:Vector3, size:Vector3, id:String, prompt:String) 
 	a.add_to_group("interactivos")
 	return a
 
-## Mancha plana pegada al piso: barro, aceite o una pisada. No tiene espesor y el borde se funde,
-## así no parece un disco apoyado. Devuelve el plano con su propio material para poder desvanecerlo.
+## Piso que se ensucia: una máscara en coordenadas de mundo (XZ) que tiñe el material del mismo piso.
+## La tierra no es un plano apoyado encima, es el color del piso en ese lugar: no flota ni titila.
+class Piso extends RefCounted:
+	var zona:Rect2
+	var alto:float
+	var px:float
+	var tam:Vector2i
+	var color:Image
+	var humedad:Image
+	var tex_color:ImageTexture
+	var tex_humedad:ImageTexture
+	var marcas:Array = []
+	var material:ShaderMaterial
+	var _pendiente := false
+
+	func _init(rect:Rect2, y:float, resolucion:float):
+		zona = rect
+		alto = y
+		px = resolucion
+		tam = Vector2i(ceili(rect.size.x*px),ceili(rect.size.y*px))
+		color = Image.create(tam.x,tam.y,false,Image.FORMAT_RGBA8)
+		humedad = Image.create(tam.x,tam.y,false,Image.FORMAT_L8)
+		tex_color = ImageTexture.create_from_image(color)
+		tex_humedad = ImageTexture.create_from_image(humedad)
+
+	## Luz horneada sin sombreado (reflejos en el agua) en el rectángulo XZ `donde`.
+	func reflejos(textura:Texture2D, donde:Rect2):
+		material.set_shader_parameter("reflejos",textura)
+		material.set_shader_parameter("zona_reflejos",Vector4(donde.position.x,donde.position.y,1.0/donde.size.x,1.0/donde.size.y))
+
+	func contiene(p:Vector3) -> bool:
+		return zona.has_point(Vector2(p.x,p.z)) and absf(p.y-alto)<.03
+
+	## Rectángulo de píxeles que ocupa una mancha (con su giro), recortado a la máscara.
+	func caja(m) -> Rect2i:
+		var radio:float = m.tam.length()*.5
+		var c := (Vector2(m.pos.x,m.pos.z)-zona.position)*px
+		var r := Rect2i(Vector2i(floori(c.x-radio*px)-1,floori(c.y-radio*px)-1),Vector2i(ceili(radio*px*2.0)+3,ceili(radio*px*2.0)+3))
+		return r.intersection(Rect2i(Vector2i.ZERO,tam))
+
+	## Vuelve a pintar un rectángulo desde cero con todas las manchas que lo tocan, en orden.
+	func repintar(r:Rect2i):
+		if r.size.x<=0 or r.size.y<=0: return
+		color.fill_rect(r,Color(0,0,0,0))
+		humedad.fill_rect(r,Color(0,0,0))
+		for m in marcas:
+			if m.fuerza<=0.0: continue
+			var parte:Rect2i = m.caja.intersection(r)
+			if parte.size.x<=0 or parte.size.y<=0: continue
+			var forma:Image = m.muestra
+			var ancho := forma.get_width()
+			var largo := forma.get_height()
+			var giro := Vector2(cos(m.yaw),sin(m.yaw))
+			var tinte:Color = m.color
+			var medida:Vector2 = m.tam
+			var centro := Vector2(m.pos.x,m.pos.z)
+			var fuerza:float = m.fuerza*tinte.a
+			var humedo:float = m.humedad
+			for y in range(parte.position.y,parte.end.y):
+				for x in range(parte.position.x,parte.end.x):
+					var d := zona.position+Vector2(x+.5,y+.5)/px-centro
+					# Al espacio del plano que reemplaza: u sobre su X local y v sobre su Z local.
+					var u := (d.x*giro.x-d.y*giro.y)/medida.x+.5
+					var v := (d.x*giro.y+d.y*giro.x)/medida.y+.5
+					if u<0.0 or u>=1.0 or v<0.0 or v>=1.0: continue
+					var a := forma.get_pixel(int(u*ancho),int(v*largo)).a*fuerza
+					if a<=.003: continue
+					var antes := color.get_pixel(x,y)
+					var junta := a+antes.a*(1.0-a)
+					var c := (Color(tinte.r,tinte.g,tinte.b)*a+Color(antes.r,antes.g,antes.b)*antes.a*(1.0-a))/junta
+					c.a = junta
+					color.set_pixel(x,y,c)
+					var h := (humedo*a+humedad.get_pixel(x,y).r*antes.a*(1.0-a))/junta
+					humedad.set_pixel(x,y,Color(h,h,h))
+		if not _pendiente:
+			_pendiente = true
+			Engine.get_main_loop().process_frame.connect(_subir,CONNECT_ONE_SHOT)
+
+	## Sube la máscara a la placa una vez por cuadro, por más manchas que hayan cambiado.
+	func _subir():
+		_pendiente = false
+		tex_color.update(color)
+		tex_humedad.update(humedad)
+
+## Una mancha: vive pintada en un piso o, si no cae sobre ninguno, como plano suelto.
+class Mancha extends RefCounted:
+	# El piso guarda sus manchas; la mancha lo mira de reojo para no armar un ciclo que nunca se libera.
+	var _piso:WeakRef
+	var piso:Piso:
+		get: return _piso.get_ref() if _piso else null
+		set(v): _piso = weakref(v) if v else null
+	var nodo:MeshInstance3D
+	var pos:Vector3
+	var tam:Vector2
+	var color:Color
+	var yaw:float
+	var humedad:float
+	var muestra:Image
+	var caja:Rect2i
+	var fuerza := 1.0:
+		set(v):
+			v = clampf(v,0.0,1.0)
+			if v==fuerza: return
+			fuerza = v
+			if piso: piso.repintar(caja)
+			elif nodo:
+				nodo.material_override.albedo_color.a = v
+				nodo.visible = v>0.0
+
+var _pisos:Array[Piso] = []
+var _shader_piso:Shader
+var _muestras := {}
+
+## Convierte el material de un piso en uno que se puede ensuciar. `zona` es el rectángulo XZ de mundo
+## donde se pinta y `px` los píxeles por metro de la máscara. Con `uv1_world_triplanar` el dibujo del
+## piso sigue las coordenadas de mundo, como lo hacía el material original.
+func piso(n:MeshInstance3D, base:StandardMaterial3D, zona:Rect2, alto:float, px:=64.0) -> Piso:
+	if not _shader_piso:
+		_shader_piso = Shader.new()
+		_shader_piso.code = """shader_type spatial;
+render_mode cull_back;
+uniform sampler2D base : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform vec4 tinte : source_color = vec4(1.0);
+uniform bool mundo = false;
+uniform vec2 escala = vec2(1.0);
+uniform vec2 corrimiento = vec2(0.0);
+uniform float rugosidad = 0.9;
+uniform sampler2D suciedad : source_color, filter_linear, repeat_disable;
+uniform sampler2D humedad : filter_linear, repeat_disable;
+uniform vec4 zona;
+uniform sampler2D reflejos : source_color, hint_default_transparent, filter_linear_mipmap, repeat_disable;
+uniform vec4 zona_reflejos;
+uniform float brillo_reflejos = 1.0;
+varying vec3 pos_mundo;
+varying vec3 normal_mundo;
+// Fuera de su rectángulo una máscara no pinta nada (sin esto se estiraría el borde por todo el piso).
+float dentro(vec2 m) {
+	return step(0.0, m.x) * step(m.x, 1.0) * step(0.0, m.y) * step(m.y, 1.0);
+}
+void vertex() {
+	pos_mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	normal_mundo = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+void fragment() {
+	vec2 uv = UV;
+	if (mundo) {
+		vec3 n = abs(normal_mundo);
+		uv = n.y > 0.5 ? pos_mundo.xz : (n.x > n.z ? pos_mundo.zy * vec2(-1.0, -1.0) : pos_mundo.xy * vec2(1.0, -1.0));
+	}
+	vec3 color = texture(base, uv * escala + corrimiento).rgb * tinte.rgb;
+	float rug = rugosidad;
+	if (normal_mundo.y > 0.5) {
+		vec2 m = (pos_mundo.xz - zona.xy) * zona.zw;
+		vec4 s = texture(suciedad, m);
+		s.a *= dentro(m);
+		// Barro húmedo brilla; la pisada seca queda mate.
+		rug = mix(rug, mix(0.78, 0.26, texture(humedad, m).r), s.a);
+		color = mix(color, s.rgb, s.a);
+		// Reflejos horneados: tapan el piso iluminado como lo haría un plano sin luz encima, sin serlo.
+		vec2 q = (pos_mundo.xz - zona_reflejos.xy) * zona_reflejos.zw;
+		vec4 r = texture(reflejos, q);
+		r.a *= dentro(q);
+		color *= 1.0 - r.a;
+		EMISSION = r.rgb * r.a * brillo_reflejos;
+	}
+	ALBEDO = color;
+	ROUGHNESS = rug;
+}"""
+	var p := Piso.new(zona,alto,px)
+	var m := ShaderMaterial.new()
+	m.shader = _shader_piso
+	m.set_shader_parameter("base",base.albedo_texture)
+	m.set_shader_parameter("tinte",base.albedo_color)
+	m.set_shader_parameter("mundo",base.uv1_world_triplanar)
+	m.set_shader_parameter("escala",Vector2(base.uv1_scale.x,base.uv1_scale.y))
+	m.set_shader_parameter("corrimiento",Vector2(base.uv1_offset.x,base.uv1_offset.y))
+	m.set_shader_parameter("rugosidad",base.roughness)
+	m.set_shader_parameter("suciedad",p.tex_color)
+	m.set_shader_parameter("humedad",p.tex_humedad)
+	m.set_shader_parameter("zona",Vector4(zona.position.x,zona.position.y,1.0/zona.size.x,1.0/zona.size.y))
+	n.material_override = m
+	p.material = m
+	_pisos.append(p)
+	return p
+
+## Ensucia el piso que hay en `pos`: barro, aceite o una pisada pintados en el mismo piso, con el
+## borde fundido. `tam` y `yaw` son los del plano que ocuparía. Si ahí no hay un piso que se pueda
+## ensuciar (una mesada, la vereda de afuera), queda como plano pegado a la superficie en `padre`.
+## Devuelve la mancha: con `fuerza` se desvanece al limpiarla.
+func ensuciar(pos:Vector3, tam:Vector2, color:String, forma:="barro", semilla:=0, yaw:=0.0, padre:Node3D=null, fuerza:=1.0) -> Mancha:
+	var m := Mancha.new()
+	m.pos = pos
+	m.tam = tam
+	m.color = Color(color)
+	m.yaw = yaw
+	m.humedad = .36 if forma=="pisada" else .92
+	# El piso visible es el más alto de los que tocan ese punto: el del shop sobre el playón.
+	for p in _pisos:
+		if p.contiene(pos) and (not m.piso or p.alto>m.piso.alto): m.piso = p
+	if m.piso:
+		m.muestra = _muestra(forma,semilla%4,Vector2i(ceili(tam.x*m.piso.px*2.0),ceili(tam.y*m.piso.px*2.0)))
+		m.caja = m.piso.caja(m)
+		m.fuerza = fuerza
+		m.piso.marcas.append(m)
+		if fuerza>0.0: m.piso.repintar(m.caja)
+	elif padre:
+		m.nodo = mancha(padre,pos+Vector3.UP*.0015,tam,color,forma,semilla,yaw)
+		m.fuerza = fuerza
+		m.nodo.visible = fuerza>0.0
+	return m
+
+## Saca la mancha del piso (o el plano suelto) para siempre.
+func limpiar(m:Mancha):
+	if not m: return
+	if m.piso:
+		m.piso.marcas.erase(m)
+		m.piso.repintar(m.caja)
+		m.piso = null
+	elif m.nodo and is_instance_valid(m.nodo):
+		m.nodo.queue_free()
+		m.nodo = null
+
+## Forma de la mancha achicada a la resolución de la máscara, así el borde no se serrucha.
+func _muestra(forma:String, variante:int, lado:Vector2i) -> Image:
+	lado = lado.clamp(Vector2i(4,4),Vector2i(64,64))
+	var clave := "%s%d/%d/%d" % [forma,variante,lado.x,lado.y]
+	if not _muestras.has(clave):
+		var img:Image = _imagen_mancha(forma,variante).duplicate()
+		img.resize(lado.x,lado.y,Image.INTERPOLATE_BILINEAR)
+		_muestras[clave] = img
+	return _muestras[clave]
+
+## Mancha plana suelta, para lo que no es piso: el agua en la mesada o las manos en el vidrio.
+## No tiene espesor y el borde se funde. Devuelve el plano con su propio material para poder desvanecerlo.
 func mancha(parent:Node3D, pos:Vector3, tam:Vector2, color:String, forma:="barro", semilla:=0, yaw:=0.0) -> MeshInstance3D:
 	var n := MeshInstance3D.new()
 	var plano := PlaneMesh.new()
@@ -146,7 +379,12 @@ func mancha(parent:Node3D, pos:Vector3, tam:Vector2, color:String, forma:="barro
 
 func _textura_mancha(forma:String, variante:int) -> ImageTexture:
 	var clave := forma+str(variante)
-	if _texturas_mancha.has(clave): return _texturas_mancha[clave]
+	if not _texturas_mancha.has(clave): _texturas_mancha[clave] = ImageTexture.create_from_image(_imagen_mancha(forma,variante))
+	return _texturas_mancha[clave]
+
+func _imagen_mancha(forma:String, variante:int) -> Image:
+	var clave := forma+str(variante)
+	if _imagenes_mancha.has(clave): return _imagenes_mancha[clave]
 	var lado := 64
 	var img := Image.create(lado,lado,false,Image.FORMAT_RGBA8)
 	var ruido := FastNoiseLite.new()
@@ -180,9 +418,8 @@ func _textura_mancha(forma:String, variante:int) -> ImageTexture:
 				a = clampf((1.0-r)*2.6,0.0,1.0)
 				a *= .78+.22*ruido.get_noise_2d(x*3.0+50,y*3.0)
 			img.set_pixel(x,y,Color(1,1,1,clampf(a,0.0,1.0)))
-	var t := ImageTexture.create_from_image(img)
-	_texturas_mancha[clave] = t
-	return t
+	_imagenes_mancha[clave] = img
+	return img
 
 # Cápsula de `a` a `b` con radio `r`: 1 en el eje, 0 en el borde.
 func _trazo(p:Vector2, a:Vector2, b:Vector2, r:float) -> float:
@@ -289,6 +526,8 @@ func tubo() -> ArrayMesh:
 ## Las agrupa por celdas de `celda` metros, así cada malla sigue alcanzada por las mismas pocas luces.
 ## No toca lo que el script de `raiz` guarda en sus variables ni lo que se pasa en `guardar`.
 func fundir(raiz:Node3D, guardar:Array = [], celda := 4.0) -> int:
+	# El diagnóstico de titileo necesita ver cada caja por separado.
+	if "--sin-fundir" in OS.get_cmdline_user_args(): return 0
 	var tocados := {}
 	for n in guardar: tocados[n] = true
 	for p in raiz.get_property_list():
