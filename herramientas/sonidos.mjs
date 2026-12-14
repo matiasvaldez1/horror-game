@@ -818,3 +818,27 @@ start(2.6)
   sweep(.0,2.5,.3,u=>200+300*Math.sin(Math.PI*u),.6,.8,.8)
 }
 save('bocina',.5)
+
+start(1.5)
+{
+  // Persiana de chapa que se enrolla: las lamas golpean en las guías y el eje rueda arriba.
+  for(let i=0;i<24;i++) impulse(.04+i*.047+.012*rng(),200+70*rng(),.1,.16+.1*rng())
+  sweep(.02,1.2,.35,u=>170+110*Math.sin(Math.PI*u),.9,.08,.25)
+  noise(.02,1.2,.12,2300,3,0,.1,.3)
+  impulse(1.2,118,.3,.7)
+}
+save('persiana',.7)
+
+start(2.6)
+{
+  // Compresor de gomería que arranca: golpe del motor, el pistón que toma vuelo y el aire al tanque.
+  impulse(.03,68,.2,.9)
+  let giro=0
+  add(.05,2.3,.32,(t,u)=>{
+    giro+=tau*(24+22*Math.min(1,t*2.6))/rate
+    return (Math.sin(giro)+.42*Math.sin(2*giro)+.25*Math.sin(3*giro))*(1-.35*u)
+  },.05,.4)
+  sweep(.2,2.1,.22,u=>650+520*u,1.1,.3,.45)
+  noise(.35,2.0,.1,3300,2,0,.4,.45)
+}
+save('compresor',.7)

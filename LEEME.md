@@ -1,5 +1,11 @@
 # Turno noche · Despertame a las tres y media
 
+## Versión 0.5
+
+### Novedades
+
+- **Gomería El Cruce.** Al costado del descanso, a la izquierda del shop, está el galpón de Tito. La persiana se levanta y se baja con **E**, y adentro hay un tubo que tarda en prender, cubiertas apiladas, la balanceadora, el compresor, la batea, el banco de herramientas y un escritorio con el almanaque de noviembre. En el escritorio está el libro de trabajos: lo que anotó Tito el lunes no se anuncia, está para quien lo lea. Después de las 03:12 algo cambió en el galpón.
+
 ## Versión 0.4 — La lista de Sergio
 
 ### Novedades
@@ -101,6 +107,6 @@ Para verificar el panel desde la carpeta principal ejecutá `"./Jugar Turno Noch
 
 Para probar los controles y el guardado de preferencias ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_ajustes.gd`. Usa un archivo temporal independiente.
 
-Para probar objetos, mate y charlas ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_objetos.gd`. Para los movimientos de los personajes, `"./Jugar Turno Noche.command" --headless --script res://prueba_personas.gd`. Para la lista del turno completa, `"./Jugar Turno Noche.command" --headless --script res://prueba_tareas.gd`.
+Para probar objetos, mate y charlas ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_objetos.gd`. Para los movimientos de los personajes, `"./Jugar Turno Noche.command" --headless --script res://prueba_personas.gd`. Para la lista del turno completa, `"./Jugar Turno Noche.command" --headless --script res://prueba_tareas.gd`. Para la gomería (persiana, tubo, libro de trabajos y cambios de las 03:12), `"./Jugar Turno Noche.command" --headless --script res://prueba_gomeria.gd`.
 
 Las caras salen de `python3 herramientas/pintar_caras.py`, que deja un retrato alineado en `caras-fuente/` y la textura final en `juego/caras/`. Para usar otra imagen de frente, `python3 herramientas/caras.py <id> foto.png ojoIzqX,Y ojoDerX,Y bocaX,Y` con las coordenadas en píxeles de la foto. Sin `juego/caras/<id>.png`, el personaje vuelve a la cara modelada. `"./Jugar Turno Noche.command" --script res://prueba_caras.gd` guarda primeros planos en `/tmp/turno_cara_<id>.png`.

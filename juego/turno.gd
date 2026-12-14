@@ -19,6 +19,7 @@ var mate = preload("res://mate.gd").new()
 var tareas = preload("res://tareas.gd").new()
 var conversacion = preload("res://conversacion.gd").new()
 var titulo = preload("res://titulo.gd").new()
+var gomeria = preload("res://gomeria.gd").new()
 var dev
 var blanco:CollisionObject3D
 var radio := false
@@ -55,6 +56,8 @@ func _ready():
 	mate.build(self,objetos)
 	mundo.add_child(tareas)
 	tareas.build(self,objetos)
+	mundo.add_child(gomeria)
+	gomeria.build(self)
 	var pantalla := TextureRect.new()
 	pantalla.texture = vista.get_texture()
 	pantalla.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -134,7 +137,7 @@ func lluvia(zona:Vector4):
 	mundo.add_child(gotas)
 
 func interior(p:Vector3) -> bool:
-	return (absf(p.x) < 5 and p.z > -4 and p.z < 5) or (p.x>=5 and p.x<8.55 and p.z>0 and p.z<5) or (p.x>9 and p.x<12 and p.z> -4 and p.z< -1)
+	return (absf(p.x) < 5 and p.z > -4 and p.z < 5) or (p.x>=5 and p.x<8.55 and p.z>0 and p.z<5) or (p.x>9 and p.x<12 and p.z> -4 and p.z< -1) or gomeria.interior(p)
 
 func _physics_process(dt):
 	if pausa or prueba: return
@@ -311,6 +314,7 @@ func usar(a:CollisionObject3D):
 		mate.ejecutar(null,a)
 		return
 	if historia.accion(id): return
+	if gomeria.accion(id): return
 	if edificio.puertas.has(id):
 		accion_puerta(id)
 		return

@@ -32,7 +32,8 @@ const SITIOS = {
 	"Baño":[Vector3(11.26,.02,-2.36),Vector3(9.55,.96,-1.76)],
 	"Servicio":[Vector3(10.03,.02,2.05),Vector3(8.55,1.24,2.05)],
 	"Teléfono":[Vector3(1.11,.02,3.70),Vector3(1.18,1.15,2.24)],
-	"Cafetera":[Vector3(-3.2,.02,3.65),Vector3(-3.53,1.36,2.24)]
+	"Cafetera":[Vector3(-3.2,.02,3.65),Vector3(-3.53,1.36,2.24)],
+	"Gomería":[Vector3(-14.34,.02,1.9),Vector3(-13.6,1.2,7.6)]
 }
 
 static func mover(j,sitio:String):
@@ -61,6 +62,7 @@ static func iniciar(j,indice:int,alarma:bool,revelo:bool):
 	j.objetos.reiniciar()
 	j.mate.reiniciar()
 	j.tareas.reiniciar()
+	j.gomeria.reiniciar()
 	var id:String = ESCENAS[indice][0]
 	var hora:String = ESCENAS[indice][1]
 	h.ensayo = true
