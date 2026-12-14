@@ -90,6 +90,18 @@ func ejecutar():
 	for a in get_nodes_in_group("interactivos"):
 		if a.get_meta("id")=="perro": ids += 1
 	verificar(ids==1,"un solo uso del perro, hay "+str(ids))
+	# Nada de lo que toca el rayo de la vista (áreas y objetos) se queda sin prompt: la cama decía «null».
+	var mudos:Array[String] = []
+	for a in get_nodes_in_group("interactivos"):
+		if a.collision_layer!=0 and j.rotulo(a)=="": mudos.append(str(a.get_meta("id","?")))
+	verificar(mudos.is_empty(),"áreas sin prompt: "+str(mudos))
+	mudos.clear()
+	for c in j.find_children("*","CollisionObject3D",true,false):
+		if c.collision_layer & (2|4) and c.has_meta("id") and j.rotulo(c)=="": mudos.append(str(c.get_meta("id")))
+	for cama in p._camas:
+		if j.rotulo(cama)=="": mudos.append("cama "+str(cama.name))
+	verificar(mudos.is_empty(),"cosas del perro o del rayo sin prompt: "+str(mudos))
+	verificar(j.rotulo(p._cosas.cucha)=="Cucha del perro" and j.rotulo(p._cosas.manta)=="Manta del perro" and j.rotulo(p._cosas.plato)=="Plato del perro","prompts de la cucha antes del nombre")
 
 	# 1. Paseo libre de 120 s con Nico adentro del shop: dentro del alambrado y sin patinar.
 	p.set_physics_process(false)
@@ -138,6 +150,8 @@ func ejecutar():
 		if volvio: verificar(p.pelota.global_position.distance_to(j.nico.position)<1.8,"vuelta %d: la dejó lejos" % vuelta)
 		print("  vuelta %d: devuelta (%s)" % [vuelta,str(p.pelota.global_position)])
 	verificar(p.ciclos>=4,"menos de tres vueltas completas")
+	verificar("juego" in p.oidas,"no ladró jugando con la pelota: "+str(p.oidas))
+	verificar("pata" in p.oidas,"no se oyen las patas")
 
 	# 3. Dejarla en el piso con Q corta el juego: se echa al lado.
 	await hasta(func(): return o.mano==null and p.pelota.linear_velocity.length()<.3,3.0)
@@ -160,6 +174,7 @@ func ejecutar():
 	verificar(await hasta(func(): return p.estado=="perseguir",1.0),"no la persigue hacia la ruta")
 	verificar(await hasta(func(): return p.estado=="rendido",20.0),"no se rinde con la pelota en la ruta (estado %s, pelota %s)" % [p.estado,str(p.pelota.global_position)])
 	verificar(dentro(p.raiz.position),"salió a la ruta: "+str(p.raiz.position))
+	verificar(await hasta(func(): return "gemido" in p.oidas,8.0),"no gime con la pelota perdida")
 	verificar(await hasta(func(): return p.estado=="pasear",12.0),"no vuelve a pasear después de rendirse")
 	pararse(Vector3(8,0,6),Vector3(8,1.6,0))
 	p._reponer = .1
@@ -182,16 +197,18 @@ func ejecutar():
 	verificar(p.estado=="ladrar","ladrar_hacia no ladra")
 	verificar(await hasta(func(): return p.estado!="ladrar",15.0),"no termina de ladrar")
 	verificar(p._ladridos==0,"le quedaron ladridos")
+	verificar("alerta" in p.oidas and "grunido" in p.oidas,"ladrar_hacia no suena a alerta y gruñido: "+str(p.oidas))
 	p.ladrar_hacia(Vector3(5,1,-4),0)
 	verificar(await hasta(func(): return p.estado!="ladrar",8.0),"no termina de gruñir")
 	p.modo("inquieto")
 	await create_timer(3.0).timeout
 	verificar(p.estado=="inquieto" and p.animo=="alerta","modo inquieto")
+	p.oidas.clear()
 	p.ladrar_hacia(Vector3(0,1,-8),2)
-	await create_timer(.6).timeout
+	verificar(await hasta(func(): return "amenaza" in p.oidas,4.0),"inquieto no ladra grave: "+str(p.oidas))
 	p.esconderse()
 	verificar(p.estado=="oculto" and p._voces.is_empty(),"esconderse no corta los ladridos")
-	verificar(await hasta(func(): return p._pose=="echado" and p._llego(),25.0),"no se echó en el escondite")
+	verificar(await hasta(func(): return p._pose=="echado" and p._llego(),25.0),"no se echó en el escondite (estado %s, pose %s, en %s, camino %s, meta %s)" % [p.estado,p._pose,str(p.raiz.position),str(p._camino),str(p._meta)])
 	var escondido := false
 	for e in p.ESCONDITES: escondido = escondido or p.raiz.position.distance_to(e)<1.2
 	verificar(escondido,"no está en un escondite: "+str(p.raiz.position))
@@ -212,6 +229,108 @@ func ejecutar():
 	j.usar(p.area)
 	verificar("CHIQUITO" in j.hud.texto.text,"la primera caricia no muestra la chapita")
 	verificar(p.area.get_meta("prompt")=="Acariciar a Chiquito","el prompt no cambia al nombre")
+	verificar(j.rotulo(p._cosas.cucha)=="Cucha de Chiquito" and j.rotulo(p._cosas.plato)=="Plato de Chiquito","la cucha no toma el nombre")
+	verificar("contento" in p.oidas and p._caricia>0.0 and p._feliz>0.0,"la caricia no suena ni se mueve: "+str(p.oidas))
+	# Otra caricia enseguida: sonido y cola, pero sin otro texto.
+	j.hud.texto.text = ""
+	await create_timer(3.0).timeout
+	pararse(p.raiz.position+Vector3(1.0,0,0),p.raiz.position+Vector3.UP*.4)
+	p._poner("sentado",.01)
+	p.oidas.clear()
+	j.usar(p.area)
+	verificar(j.hud.texto.text=="","la segunda caricia seguida repite texto")
+	verificar("contento" in p.oidas and "cola" in p.oidas,"sentado, la caricia no mueve la cola contra el piso: "+str(p.oidas))
+
+	# 6. Voces de cada evento, con Nico al lado.
+	p.modo("quieto")
+	pararse(p.raiz.position+Vector3(1.2,0,.4),p.raiz.position+Vector3.UP*.4)
+	p.oidas.clear()
+	p._callar()
+	p._ultima_voz.clear()
+	p.raiz.position = p.PLATO+(p.PLATO-p.CUCHA).normalized()*.55
+	p._antes = p.raiz.position
+	pararse(p.PLATO+Vector3(.6,0,.9),p.PLATO)
+	p._tomar_agua()
+	verificar("agua" in p.oidas,"tomar agua no suena")
+	p._callar()
+	p._sacudirse()
+	verificar("sacudida" in p.oidas,"sacudirse no suena")
+	p._callar()
+	p._poner("parado",.01)
+	p._poner("echado",.4)
+	verificar("suspiro" in p.oidas,"echarse no suspira")
+	p._callar()
+	# Olfatea al llegar a un rincón descubierto (bajo techo prefiere echarse).
+	p.raiz.position = Vector3(3.6,0,8.0)
+	pararse(Vector3(4.6,0,7.4),Vector3(3.6,.4,8.0))
+	for i in 30:
+		p._ultima_voz.erase("olfateo")
+		p._poner("parado",.01)
+		p._actividad()
+		if "olfateo" in p.oidas: break
+	verificar("olfateo" in p.oidas,"olfatear no suena")
+	p._cambiar("quieto")
+	p._poner("dormido",.01)
+	pararse(p.raiz.position+Vector3(1.0,0,.6),p.raiz.position+Vector3.UP*.3)
+	verificar(await hasta(func(): return "ronquido" in p.oidas,8.0),"dormido no ronca")
+	# Mojado y entrando bajo la marquesina: se sacude.
+	p.modo("libre")
+	p._ganas = 999.0
+	p._poner("parado",.01)
+	p.raiz.position = Vector3(-1.3,0,-8.0)
+	p._antes = p.raiz.position
+	pararse(Vector3(-1.3,0,-6.6),Vector3(-1.3,.5,-8.0))
+	await cuadros(3)
+	p._parar()
+	p._cambiar("pasear")
+	p._espera = 5.0
+	p._mojado = 30.0
+	p._techo_antes = false
+	p._ultima_voz.erase("sacudida")
+	verificar(await hasta(func(): return p._sacudir>0.0 or p._mojado<1.0,2.0),"mojado bajo techo no se sacude (estado %s, pose %s, w %.2f, v %.2f, camino %d, pend %s, mojado %.1f)" % [p.estado,p._pose,p._w,p._v,p._camino.size(),p._sacudir_pend,p._mojado])
+	verificar("sacudida" in p.oidas,"la sacudida bajo techo no suena")
+	# Espera por tipo y prioridad por distancia.
+	p._ultima_voz.clear()
+	p._callar()
+	verificar(p._voz("lamida",j.nico.global_position)!=null,"la lamida de cerca no suena")
+	verificar(p._voz("lamida",j.nico.global_position)==null,"la lamida no respeta su espera")
+	verificar(p._voz("olfateo",j.nico.global_position+Vector3(30,0,0))==null,"el olfateo lejano suena igual")
+	verificar(p._voz("alerta",j.nico.global_position+Vector3(30,0,0))!=null,"el ladrido lejano no suena")
+	var ids_voz := {}
+	for tipo in p.VOCES:
+		for id in p.VOCES[tipo][0]:
+			verificar(j.sonido.GAIN.has(id) and j.sonido.RADIOS.has(id),"sin GAIN o RADIOS: "+id)
+			verificar(ResourceLoader.exists("res://sonidos/"+id+".wav"),"falta el wav "+id)
+			ids_voz[id] = true
+
+	# 7. La cucha, la manta y el plato con el rayo de la vista: nunca «null».
+	o.reponer(p.pelota)
+	p.ir_a(Vector3(8,0,4))
+	var cosas := {"manta":p.CUCHA+Vector3(.05,.03,-.03),"plato":p.PLATO+Vector3.UP*.05}
+	var desde := {"manta":p.CUCHA+Vector3(-.9,0,1.1),"plato":p.PLATO+Vector3(.6,0,.8)}
+	for id in cosas:
+		pararse(desde[id],cosas[id])
+		await cuadros(2)
+		j.blanco = j.nico.apuntar(null)
+		j.pista()
+		verificar(is_instance_valid(j.blanco) and j.blanco.get_meta("id","")==id,"mirando la %s el blanco es %s" % [id,str(j.blanco.get_meta("id","—")) if is_instance_valid(j.blanco) else "nada"])
+		verificar(j.hud.prompt.text.begins_with("[E]") and not "null" in j.hud.prompt.text,"prompt de la %s: «%s»" % [id,j.hud.prompt.text])
+		if is_instance_valid(j.blanco): j.usar(j.blanco)
+	# Un cuerpo cualquiera sin meta en la capa de objetos: la ayuda queda vacía, no «null».
+	var suelto := StaticBody3D.new()
+	suelto.collision_layer = o.CAPA
+	p.add_child(suelto)
+	j.g.shape(suelto,Vector3(.4,.4,.4))
+	suelto.global_position = j.nico.cam.global_position-j.nico.cam.global_basis.z*.7
+	await cuadros(2)
+	j.blanco = j.nico.apuntar(null)
+	if j.blanco!=suelto: print("  el rayo tocó ",j.blanco," ",j.blanco.get_meta("id","") if is_instance_valid(j.blanco) else "")
+	j.pista()
+	j.hud.foco(j.blanco)
+	verificar(j.blanco==suelto,"el rayo no toca el cuerpo sin meta")
+	verificar(j.hud.prompt.text=="","un cuerpo sin prompt muestra «%s»" % j.hud.prompt.text)
+	j.usar(suelto)
+	suelto.queue_free()
 	Engine.time_scale = 1.0
 	print("PERRO | fallos ",fallos)
 	j.sonido.apagar()

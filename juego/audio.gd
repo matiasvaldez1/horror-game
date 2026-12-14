@@ -25,6 +25,13 @@ const GAIN := {
 	"perro_gemido": -13.0, "perro_grunido": -9.0, "perro_jadeo": -19.0, "perro_collar": -21.0,
 	"perro_pata0": -22.0, "perro_pata1": -22.0, "perro_pata2": -22.0, "perro_pata3": -22.0,
 	"perro_pique": -12.0, "perro_sacudida": -13.0,
+	# Chiquito (0.7): variantes de ladrido, voces chicas y ruidos de cerca. Igualados por RMS con los de arriba.
+	"perro_ladrido2": -5.0, "perro_ladrido3": -5.5, "perro_ladrido_grave0": -4.0, "perro_ladrido_grave1": -4.5,
+	"perro_ladrido_juego0": -9.5, "perro_ladrido_juego1": -9.5, "perro_ladrido_juego2": -10.0, "perro_lejos1": -13.0,
+	"perro_grunido1": -10.5, "perro_gemido1": -14.5, "perro_gemido2": -14.5, "perro_sacudida1": -13.0,
+	"perro_contento0": -16.0, "perro_contento1": -16.0, "perro_cola0": -12.0, "perro_cola1": -12.0,
+	"perro_olfateo0": -15.0, "perro_olfateo1": -15.0, "perro_lamida0": -17.0, "perro_lamida1": -17.0,
+	"perro_agua": -14.0, "perro_suspiro": -15.0, "perro_ronquido": -18.0,
 	# Pava: hervor a borbotones, chirrido en el anafe y pava seca.
 	"pava_borbotones": -12.0, "pava_chirrido": -13.0, "pava_seca": -15.0,
 	# Mostrador: puerta de la heladera y cajón de la caja.
@@ -46,6 +53,12 @@ const RADIOS := {
 	"perro_gemido": 4.5, "perro_grunido": 3.5, "perro_jadeo": 1.6, "perro_collar": 1.6,
 	"perro_pata0": 1.4, "perro_pata1": 1.4, "perro_pata2": 1.4, "perro_pata3": 1.4,
 	"perro_pique": 3.0, "perro_sacudida": 3.0,
+	"perro_ladrido2": 14.0, "perro_ladrido3": 14.0, "perro_ladrido_grave0": 16.0, "perro_ladrido_grave1": 16.0,
+	"perro_ladrido_juego0": 8.0, "perro_ladrido_juego1": 8.0, "perro_ladrido_juego2": 8.0, "perro_lejos1": 45.0,
+	"perro_grunido1": 3.5, "perro_gemido1": 4.5, "perro_gemido2": 4.5, "perro_sacudida1": 3.0,
+	"perro_contento0": 2.2, "perro_contento1": 2.2, "perro_cola0": 2.0, "perro_cola1": 2.0,
+	"perro_olfateo0": 1.5, "perro_olfateo1": 1.5, "perro_lamida0": 1.2, "perro_lamida1": 1.2,
+	"perro_agua": 1.6, "perro_suspiro": 1.8, "perro_ronquido": 1.6,
 	# Pava.
 	"pava_borbotones": 2.4, "pava_chirrido": 2.2, "pava_seca": 2.0,
 	"mostrador_heladera_abre": 3.0, "mostrador_heladera_cierra": 3.5, "mostrador_cajon": 2.5,

@@ -1346,3 +1346,155 @@ for(let t=.28;t<1.32;t+=.008+.012*rng()){
 sweep(.28,1.08,.22,u=>3200+1400*Math.sin(Math.PI*u),.9,.08,.3)
 noise(.3,1,.08,650,1.2,1.2,.05,.3)
 save('mate_vacio',.66)
+// Chiquito (0.7): más ladridos, gruñidos, gemidos, olfateo, lamidas, la cola contra el piso, el agua
+// del plato, el suspiro al echarse y el ronquido. Va al final con semilla propia: no mueve nada de arriba.
+seed=24111406
+// Ladrido con cuerpo: el pulso de ladrido(), el golpe del pecho y el aire que sale después.
+function guau(at,f0,dur,amp,formantes,aspero=.3,pecho=1){
+  ladrido(at,f0,dur,amp,formantes,aspero)
+  tone(at+.004,dur*.7,amp*.22*pecho,f0*.42,f0*.3,9,.006,.05)
+  noise(at+dur*.55,dur*.6,amp*.12,1400,.8,9,.02,.06)
+}
+// Un tono nasal que sigue una curva: gemidos, el gemidito contento y el llanto.
+function nasal(at,dur,amp,f,nariz=1600,vibrato=.012,aire=.06){
+  const r=resonator(nariz,2.2)
+  let ph=0
+  add(at,dur,amp,(t,u)=>{
+    ph+=f(u)*(1+vibrato*Math.sin(tau*6.2*t)+.004*(rng()-.5))/rate
+    const p=tau*ph
+    const x=Math.sin(p)+.3*Math.sin(2*p)+.09*Math.sin(3*p)+aire*(rng()-.5)
+    return x+.8*r(x)
+  },.04,Math.min(.2,dur*.3))
+}
+// Pulsos de pecho por dos resonancias: gruñidos y ronquidos.
+function rasposo(at,dur,amp,hz,graves,agudos,ola=1.7){
+  const a=resonator(graves,2.5),b=resonator(agudos,3.5)
+  let ph=0
+  add(at,dur,amp,(t,u)=>{
+    ph+=(hz(u)+14*(rng()-.5))/rate
+    const p=ph%1
+    const x=(Math.exp(-p*7)-.3)*(1+.6*(rng()-.5))
+    return (.65+.35*Math.sin(tau*ola*t))*(a(x)+.6*b(x)+.15*x)
+  },.2,.3)
+}
+// Alerta: dos ladridos secos y uno doble, como cuando algo se mueve en la ruta.
+for(const [v,f0,forms,golpes] of [[2,345,[[590,3.4],[1240,5],[2550,6]],[0]],[3,315,[[540,3.3],[1120,4.6],[2380,6]],[0,.3]]]){
+  start(.62+golpes.at(-1))
+  for(const t of golpes) guau(.01+t,f0*(t?1.04:1),.24,t?.85:1,forms,.32)
+  echoes([[.06,.22],[.13,.12]])
+  save('perro_ladrido'+v,.82)
+}
+// Juego: más agudos, cortos y con la boca abierta. Los que tira con la pelota a los pies.
+for(let v=0;v<3;v++){
+  const f0=420+40*v+20*rng()
+  start(.36)
+  guau(.01,f0,.13+.02*v,.8,[[680+40*v,3],[1450,4.5],[2950,6]],.22,.5)
+  noise(.01,.05,.18,2600,1.2,60,.001)
+  save('perro_ladrido_juego'+v,.62)
+}
+// Amenaza: un gruñido que sube y revienta en un ladrido grave y áspero, mostrando los dientes.
+for(let v=0;v<2;v++){
+  start(v?1.25:.95)
+  rasposo(.01,.42,.5,u=>70+25*u,260,700,2.2)
+  const f0=200+20*v
+  guau(.4,f0,.34,1,[[420,2.8],[900,4],[2000,5]],.55,1.6)
+  if(v) guau(.86,f0*.94,.28,.8,[[400,2.8],[860,4],[1950,5]],.6,1.4)
+  echoes([[.07,.2],[.16,.1]])
+  save('perro_ladrido_grave'+v,.84)
+}
+// Lejano con eco: otro perro del campo que contesta, sin agudos y con el descampado detrás.
+start(4.2)
+for(const [t,f] of [[.1,410],[.42,395],[.75,420],[1.7,400]]) ladrido(t,f,.2,.75,[[470,2.2],[860,2.6],[1300,2.6]],.18)
+echoes([[.38,.34],[.83,.18],[1.4,.09],[2.1,.05]])
+save('perro_lejos1',.42)
+// Gruñido largo y bajo, con la «r» que va y viene.
+start(2.6)
+rasposo(.05,2.45,.9,u=>66+10*Math.sin(Math.PI*u),240,690,1.2)
+save('perro_grunido1',.66)
+// Llanto: un gemido largo que cae y se corta en un hipo.
+start(2.2)
+nasal(.03,1.5,.7,curve([[0,980],[.15,1240],[.55,1020],[1,620]]),1500,.02)
+nasal(1.62,.45,.5,curve([[0,900],[.4,1100],[1,700]]),1500,.015)
+save('perro_gemido1',.48)
+// Gemido corto, de nariz, como una pregunta.
+start(.75)
+nasal(.02,.6,.65,curve([[0,700],[.5,1150],[1,1050]]),1700,.01)
+save('perro_gemido2',.46)
+// Olfateo: aspiraciones rápidas por la trufa y un soplido al final.
+for(let v=0;v<2;v++){
+  start(.95)
+  const n=4+v
+  for(let i=0;i<n;i++){
+    const t=.01+i*(.085+.015*rng())
+    noise(t,.05,.5+.3*rng(),3400+800*rng(),1.6,30,.006,.015)
+    noise(t,.05,.2,1400,1.2,30,.006,.015)
+  }
+  noise(.02+n*.095,.22,.45,1700,.9,9,.01,.12)
+  noise(.02+n*.095,.18,.2,380,.8,12,.01,.1)
+  save('perro_olfateo'+v,.5)
+}
+// Lamida: la lengua mojada que pasa y chasquea contra los dientes.
+for(let v=0;v<2;v++){
+  start(.4)
+  sweep(.01,.16,.6,u=>1300+1500*Math.sin(Math.PI*u),2.2,.03,.06)
+  tone(.14+.02*v,.04,.25,900+200*rng(),1700,60,.001,.01)
+  noise(.15+.02*v,.03,.35,3200,1.5,80,.0008,.01)
+  if(v) {sweep(.2,.12,.4,u=>1700+900*Math.sin(Math.PI*u),2.2,.02,.05);tone(.31,.03,.18,1100,1900,70,.001,.008)}
+  save('perro_lamida'+v,.5)
+}
+// Contento: un gemidito que sube por la nariz, dos veces, con la boca cerrada.
+for(let v=0;v<2;v++){
+  start(.9)
+  const s=1+.08*v
+  nasal(.02,.26,.55,curve([[0,820*s],[.6,1320*s],[1,1180*s]]),1900,.008,.03)
+  nasal(.33+.04*v,.32,.45,curve([[0,900*s],[.5,1400*s],[1,1000*s]]),1900,.008,.03)
+  noise(.66,.18,.12,900,.8,10,.02,.1)
+  save('perro_contento'+v,.44)
+}
+// Cola contra el piso: golpes sordos de cola gruesa en el cemento, a seis por segundo.
+for(let v=0;v<2;v++){
+  start(1.05)
+  for(let i=0;i<5+v;i++){
+    const t=.01+i*(.16+.012*rng()), a=(.7+.3*rng())*(i%2?.75:1)
+    tone(t,.09,.45*a,95+15*rng(),62,38,.0015,.03)
+    noise(t,.07,1.1*a,480+120*rng(),.9,40,.001,.02)
+    noise(t,.05,.5*a,1100+200*rng(),1.1,55,.001,.015)
+    noise(t,.03,.2*a,2600,1.2,90,.001,.01)
+  }
+  save('perro_cola'+v,.56)
+}
+// Tomar agua: lengüetazos que suben el agua del plato, a tres y medio por segundo, y el plato que suena.
+start(2.6)
+for(let t=.05;t<2.35;t+=.27+.03*rng()){
+  sweep(t,.07,.4,u=>600+1800*u,3,.004,.02)
+  tone(t+.05,.04,.18,700+300*rng(),1500+500*rng(),55,.001,.01)
+  noise(t+.06,.03,.25,2800+600*rng(),1.4,70,.0008,.01)
+  if(rng()<.35) tone(t+.03,.12,.03,2380,2380,25,.001,.04)
+}
+save('perro_agua',.52)
+// Suspiro: se echa y larga el aire por la nariz, con un quejido grave al principio.
+start(1.5)
+nasal(.02,.32,.22,curve([[0,190],[1,150]]),480,.004,.2)
+sweep(.05,1.3,.6,u=>1200-650*u,1,.15,.6)
+noise(.05,1.3,.2,420,.8,0,.15,.6)
+save('perro_suspiro',.42)
+// Ronquido suave: un ronroneo al tomar aire y un soplido largo al soltarlo.
+start(2.4)
+rasposo(.05,.85,.6,u=>48+10*Math.sin(Math.PI*u),330,820,.5)
+noise(.05,.85,.12,900,1,0,.3,.3)
+sweep(1.05,1.1,.35,u=>1100-400*u,1.1,.1,.6)
+save('perro_ronquido',.38)
+// Sacudida con chapita: la variante en la que se oye el collar.
+start(1.3)
+{
+  // El pelo pasa por dos bandas y las orejas aletean grave: no es ruido parejo.
+  const pelo=resonator(2100,.9),oreja=resonator(340,1.4)
+  add(.03,1.0,.9,(t,u)=>{
+    const ala=Math.max(0,Math.sin(tau*8.1*t))**2, x=rng()*2-1
+    return (pelo(x)+1.6*oreja(x)*Math.max(0,Math.sin(tau*8.1*t+.6)))*ala*(1-u)**.6
+  },.08,.2)
+}
+sweep(.03,1.0,.4,u=>800+1600*Math.sin(Math.PI*u),1.1,.08,.2)
+for(let i=0;i<60;i++) tone(.1+1.05*rng(),.03,.03+.05*rng(),2000+3500*rng(),1500+3000*rng(),90,.001,.01)
+for(let t=.08;t<.95;t+=.062) {const s=.95+.1*rng(); for(const [f,d,g] of [[3150,30,.12],[4720,40,.08],[6380,55,.05]]) tone(t,.12,g,f*s,f*s,d,.0005,.03)}
+save('perro_sacudida1',.55)
