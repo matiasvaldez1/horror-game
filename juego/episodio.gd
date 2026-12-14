@@ -252,6 +252,15 @@ func ambientar(nueva:String):
 	if clima[1]!="": audio.cuerpo(clima[1])
 	if nueva=="espera": audio.play_fx("pasos_afuera",Vector3(11.5,.3,-5.2))
 	if nueva=="golpes": audio.play_fx("puerta_tension",CHAPA+Vector3.UP)
+	# El tiempo acompaña: crece la tormenta al volver el Renault, un relámpago muestra al hombre
+	# en el vidrio, el viento se corta antes de los golpes y al amanecer queda llovizna.
+	var clima_turno = j.get("clima")
+	if clima_turno:
+		match nueva:
+			"partida": clima_turno.forzar("tormenta",420.0)
+			"visita": clima_turno.relampago(true)
+			"espera": clima_turno.silencio(9.0)
+			"retirada","arqueo": clima_turno.forzar("llovizna",600.0)
 
 func ronda():
 	if etapa in ["turno","tareas"]:

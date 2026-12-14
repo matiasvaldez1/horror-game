@@ -193,7 +193,7 @@ func ejecutar():
 	j.gente.ubicar("mariana",Vector3(-.2,0,1.05),0.0)
 	j.nico.rotation.y = 2.4
 	await cuadros(2)
-	j.historia.hablar("prueba","Mariana","Hola. ¿Esto se escucha bien desde ahí atrás?",["Sí, perfecto."],"mariana")
+	j.historia.hablar("prueba","Mariana","Hola. ¿Esto se escucha bien desde ahí atrás? Te lo pregunto porque con la lluvia y el ruido de la heladera no te escucho ni la mitad de lo que decís, y no quiero que me cobres de más.",["Sí, perfecto."],"mariana")
 	verificar(j.ui.escribiendo and not j.ui.botones[0].visible,"texto letra por letra")
 	await segundos(.15)
 	verificar(absf(angle_difference(j.nico.rotation.y,2.4))>.05 and absf(angle_difference(j.nico.rotation.y,2.4))<2.2,"la cámara gira de a poco")
