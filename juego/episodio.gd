@@ -40,7 +40,7 @@ const OBJETIVOS = {
 	"tareas":"Sergio me había dejado una lista en el mostrador, al lado de la caja.",
 	"cierre":"Cerrá servicio y la entrada de vidrio desde adentro. Después prepará un café en el extremo izquierdo del mostrador.",
 	"partida":"Algo se mueve en el estacionamiento. Acercate al monitor de la caja.",
-	"monitor":"Revisá el monitor junto a la caja. Con C podés cambiar la alarma.",
+	"monitor":"Revisá el monitor junto a la caja.",
 	"regresa":"Se oyen ruedas en la piedra. Mirá afuera.",
 	"visita":"Un hombre te espera en la ventanilla, a la izquierda de la entrada.",
 	"agua":"Llená el termo en la cafetera y volvé a la ventanilla.",
@@ -49,7 +49,7 @@ const OBJETIVOS = {
 	"perdida":"Alguien te llama detrás de la puerta de chapa. Acercate por el depósito.",
 	"duda":"Respondé al hombre por la ventanilla.",
 	"espera":"Mariana va a salir del baño. Escuchá.",
-	"alarma":"Podés silenciar el celular con C. Escuchá la puerta de servicio.",
+	"alarma":"Escuchá la puerta de servicio.",
 	"golpes":"Escuchaste dos golpes en el depósito. Decidí si abrir la puerta de chapa.",
 	"entrada":"Dejá espacio para que entre Mariana y cerrá la puerta de servicio.",
 	"refugio":"Hablá con Mariana en el depósito.",
@@ -204,14 +204,19 @@ func cambio(nueva:String,hora:String="",nota:String=""):
 	tramo = 0
 	proximo_aviso = 40
 	if hora!="": fijar_hora(hora)
+	if nueva=="tareas": atraso = 0
 	cambio_etapa.emit(etapa)
 	ambientar(etapa)
 	if nota!="": hud.aviso(nota,5.4)
 	else: hud.tiempo = 0.0
 
-## En el clímax no hay recordatorios: el jugador decide con lo que escucha.
-## Tampoco en el arqueo: nadie empuja a Nico a terminar el turno.
-const SIN_AVISO := ["perdida","espera","alarma","golpes","entrada","ayuda","retirada","arqueo","fin"]
+## Desde las 03:12 no hay recordatorios: el jugador decide con lo que ve y escucha.
+## Tampoco en el arqueo: nadie empuja a Nico a terminar el turno. Si alguien se traba,
+## el mundo insiste (ver `insistir`), nunca un objetivo.
+const SIN_AVISO := ["partida","monitor","regresa","visita","agua","termo","llamada","perdida","duda","espera",
+	"alarma","golpes","entrada","refugio","ayuda","retirada","planilla","arqueo","fin"]
+## Después de las 02:05 Tab muestra la lista de Sergio como quedó, nada más.
+const SOLO_LISTA := ["turno","tareas","cierre","salto"]
 
 func fijar_hora(hora:String):
 	hud.reloj.text = hora
@@ -275,15 +280,77 @@ func ambientar(nueva:String):
 				perro.ladrar_hacia(CHAPA,6)
 				get_tree().create_timer(2.6).timeout.connect(func(): if etapa in ["espera","alarma"]: perro.esconderse())
 			"retirada": perro.modo("libre")
+	# La radio del mostrador se ensucia con la tormenta, se pierde cuando llega el hombre y a las 03:29
+	# se corta del todo, junto con el perro y el viento. Cuando el Renault se va, vuelve Radio Ruta.
+	# Si él sigue en el vidrio, queda muda.
+	var radio = audio.get("radio")
+	if radio:
+		match nueva:
+			"partida": radio.interferencia(.3,45.0)
+			"monitor": radio.interferencia(.5,30.0)
+			"regresa": radio.interferencia(.8,10.0)
+			"visita","agua","termo","llamada","perdida","duda": radio.interferencia(1.0,6.0)
+			"espera","alarma","golpes","entrada","refugio","ayuda","retirada","arqueo": radio.cortar(true)
+			"planilla":
+				radio.cortar(false)
+				radio.interferencia(0.0,6.0)
+				if radio.encendida:
+					radio.estacion(0)
+					get_tree().create_timer(7.0).timeout.connect(func():
+						if etapa=="planilla" and radio.encendida and radio.actual()==0:
+							hud.aviso("[ Radio Ruta ]  —…tres y cuarenta y uno en la ruta tres. Sigue la llovizna.",5.0))
+			"fin": pass
+			_:
+				radio.cortar(false)
+				radio.interferencia(0.0)
+
+## Red para quien se traba en el clímax: no dice qué hacer, insiste lo que ya está pasando.
+func insistir():
+	proximo_aviso += 45.0
+	match etapa:
+		"monitor":
+			hud.aviso("En el monitor de la caja, la imagen del playón saltó. Algo había cruzado.",4.5)
+		"visita":
+			audio.play_fx("nudillos",VIDRIO+Vector3.UP)
+			hud.aviso("[ Golpes en la ventanilla ]",3.0)
+		"agua":
+			audio.voz("hombre")
+			hud.aviso("—¿Y el agua, maestro?",3.5)
+		"termo":
+			audio.voz("hombre")
+			hud.aviso("—Maestro. El termo.",3.5)
+		"refugio":
+			audio.voz("mariana")
+			hud.aviso("—Nico…",3.0)
+		"planilla":
+			proximo_aviso += 45.0
+			hud.aviso("La planilla de relevo seguía en el mostrador, con el renglón de novedades en blanco.",5.0)
+
+## Pasadas las 02:04 con la lista a medias. La hora sigue a paso de madrugada hasta las 02:55
+## (nunca toca las 03:12) y, en cada cuarto, la radio o Nico mismo la cantan.
+const ATRASO := {135:["Dos y cuarto","Las dos y cuarto. Sergio había dicho a las dos, y lo de arriba de la lista seguía sin hacer."],
+	150:["Dos y media","Dos y media. Si Sergio veía la lista así a las seis, me mataba."],
+	165:["Tres menos cuarto","Tres menos cuarto. Lo de arriba de la lista no podía faltar."]}
+var atraso := 0
+
+func atrasarse(dt:float):
+	correr_hora(dt,175.0,reloj+9999.0)
+	for m in ATRASO:
+		if minutos<m or atraso>=m: continue
+		atraso = m
+		var radio = audio.get("radio")
+		if radio and radio.encendida and radio.actual()==0:
+			hud.aviso("[ Radio Ruta ]  —%s de la madrugada en la ruta tres. Sigue lloviendo." % ATRASO[m][0],5.0)
+			get_tree().create_timer(5.5).timeout.connect(func(): if etapa=="tareas": hud.aviso(ATRASO[m][1],5.0))
+		else: hud.aviso(ATRASO[m][1],5.0)
 
 func ronda():
-	if etapa in ["turno","tareas"]:
+	if etapa in SOLO_LISTA or etapa in SIN_AVISO:
 		j.tareas.leer()
 		return
 	var texto:String = OBJETIVOS.get(etapa,"Esperá un momento.")
 	if etapa=="cierre" and not abierta("servicio") and not abierta("frente"):
 		texto = "Ya cerraste. Prepará un café en el extremo izquierdo del mostrador."
-	if etapa=="golpes": texto += "\nPodés atenderla o pedirle que espere afuera."
 	if etapa=="importe": texto += "\n\nMariana pidió treinta mil de súper."
 	if etapa=="caja": texto += "\n\nPatente anotada en la mano     BXR 406"
 	if etapa=="favor": texto += "\n\nEscribí los cuatro números 0330 y confirmá."
@@ -372,6 +439,9 @@ func tarde():
 		if guardada is Dictionary: lista = guardada
 		pista = bool(datos.get_value("noche","gomeria",false))
 	for id in ["ruben","hombre","mariana","sergio"]: gente.ocultar(id)
+	# Pasó una hora: el anafe ya no está prendido y Nico no sigue con nada en la mano.
+	var anafe:bool = j.mate.envejecer()
+	manos_libres()
 	for id in j.edificio.puertas:
 		var d:Dictionary = j.edificio.puertas[id]
 		d.hoja.position.x = 0
@@ -393,6 +463,24 @@ func tarde():
 	j.gomeria.madrugada()
 	cambio("partida","03:12","Se escuchó un portazo del lado del estacionamiento.")
 	audio.play_fx("portazo",Vector3(-10.8,1,-1.62))
+	if anafe:
+		get_tree().create_timer(6.0).timeout.connect(func():
+			if etapa in ["partida","monitor"]: hud.aviso("Me había quedado dormido con el anafe prendido. Lo apagué; la pava estaba tibia, por la mitad.",5.0))
+
+## Lo que Nico tenía en la mano al cerrar no cruza la hora con él: las herramientas largas y el
+## balde vuelven al depósito, lo del mate a la mesada y lo demás queda apoyado donde estaba.
+func manos_libres():
+	var b:RigidBody3D = j.objetos.mano
+	j.tareas.frotando = false
+	if not b: return
+	var mate = j.mate
+	if b in [mate.mate,mate.pava,mate.termo,mate.yerba,mate.bombilla]:
+		j.objetos.soltar(false)
+		mate.volver(b)
+	elif b.has_meta("pose") or b.get_meta("id")=="balde":
+		j.objetos.soltar(false)
+		j.objetos.reponer(b)
+	else: j.objetos.soltar()
 
 func celular():
 	if tocando:
@@ -618,7 +706,8 @@ func avanzar(dt:float):
 	if ui.modo not in ["","corte"] or j.lectura!="": return
 	reloj+=dt
 	calma = maxf(0.0,calma-dt)
-	if reloj>proximo_aviso and OBJETIVOS.has(etapa) and etapa not in SIN_AVISO:
+	if reloj>proximo_aviso and etapa in SIN_AVISO: insistir()
+	elif reloj>proximo_aviso and OBJETIVOS.has(etapa):
 		hud.aviso(OBJETIVOS[etapa],5.0)
 		proximo_aviso += 90 if etapa in ["turno","tareas"] else 33
 	match etapa:
@@ -686,8 +775,12 @@ func avanzar(dt:float):
 			var listas:bool = j.tareas.obligatorias()
 			var meta := maxf(MINIMO_TAREAS if listas else 400.0,reloj+calma)
 			correr_hora(dt,124.0,meta)
+			# Sin lo de arriba de la lista el cierre no llega, pero la noche no se detiene:
+			# el reloj sigue, lento, y Nico se va atrasando con lo que le pidió Sergio.
+			if not listas and minutos>=124.0: atrasarse(dt)
 			if listas and calma<=0.0 and reloj>=MINIMO_TAREAS and minutos>=123.5 and (libre() or reloj>meta+60.0):
-				cambio("cierre","02:05","Con eso alcanzaba. Sergio había dicho que a las dos cerrara todo.")
+				if minutos>=135.0: cambio("cierre",hud.reloj.text,"Por fin. Era tarde: Sergio había dicho que a las dos cerrara todo.")
+				else: cambio("cierre","02:05","Con eso alcanzaba. Sergio había dicho que a las dos cerrara todo.")
 		"cierre":
 			if reloj>6: gente.ocultar("ruben")
 		"salto":
@@ -737,7 +830,7 @@ func avanzar(dt:float):
 				cambio("alarma","03:30")
 				if tocando:
 					audio.sonar_alarma(j.nico.cam.global_position)
-					hud.aviso("[ Suena el despertador ]     C    Silenciar",4)
+					hud.aviso("[ Suena el despertador ]",4)
 				else: hud.aviso("Se había apagado el motor de la heladera. Escuché pasos al costado.")
 		"alarma":
 			if reloj>3.1 and not gente.en_camino("mariana"):
@@ -819,6 +912,23 @@ func avanzar(dt:float):
 
 const DIARIO := "Su familia pidió colaboración para dar con el paradero de Mariana E., de 34 años. Fue vista por última vez el martes a la noche en una estación de servicio del kilómetro 412. Viajaba en un Renault 9 blanco, patente BXR 406.\n\nSu ex pareja declaró que esa noche ella siguió viaje sola. La causa fue caratulada como averiguación de paradero."
 
+## Lo que se ve por la ventanilla cuando él está del otro lado.
+const VIDRIO_OCUPADO := {
+	"agua":"Me miraba sin parpadear. Esperaba el termo.",
+	"llamada":"No le saqué los ojos de encima mientras sonaba el teléfono.",
+	"perdida":"Seguía ahí, con las manos en los bolsillos. Miraba para adentro.",
+	"espera":"Tenía la cara casi pegada al vidrio. El aliento lo empañaba y se borraba.",
+	"alarma":"No se movía. La lluvia le chorreaba por la cara y no se la secaba.",
+	"golpes":"Él también había escuchado los golpes. Giró la cabeza hacia el costado.",
+	"arqueo":"Seguía parado contra el vidrio. No había parpadeado.",
+}
+
+## El hombre está a la vista, del otro lado del frente.
+func hombre_afuera() -> bool:
+	if not gente._actores["hombre"].raiz.visible: return false
+	var p:Vector3 = gente.posicion("hombre")
+	return p.z<-4.0 and p.x>-3.0 and p.x<3.0
+
 func texto_accion(id:String) -> String:
 	var nombres := {
 		"importe/surtidor2":"Elegir importe", "pico/surtidor2":"Devolver el pico",
@@ -898,6 +1008,8 @@ func accion(id:String) -> bool:
 			elif etapa=="ayuda": hud.aviso("—El fijo, Nico.")
 			elif etapa=="favor": celular()
 			elif etapa=="ticket": return accion("ticket")
+			elif etapa=="entrada": hud.aviso("—Cerrá, por favor.")
+			elif etapa in SIN_AVISO: hud.aviso("No quise interrumpirla.")
 			else: hud.aviso(OBJETIVOS.get(etapa,"No quise interrumpirla."))
 		"ruben":
 			if etapa=="envases":
@@ -977,7 +1089,7 @@ func accion(id:String) -> bool:
 					var opciones := ["Mi vieja. Siempre llama a esta hora.","El encargado. Está por llegar."]
 					if j.gomeria.pista: opciones.append("¿Usted tiene una F-100 gris?")
 					hablar("duda","El hombre","¿Quién era? Me pareció escuchar la voz de mi mujer.",opciones,"hombre")
-				_: hud.aviso("El vidrio me devolvía mi propio reflejo.")
+				_: hud.aviso(VIDRIO_OCUPADO.get(etapa,"Seguía del otro lado del vidrio, mirándome.") if hombre_afuera() else "El vidrio me devolvía mi propio reflejo.")
 		"fijo":
 			if etapa=="llamada":
 				audio.descolgar()

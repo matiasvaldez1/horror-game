@@ -622,3 +622,23 @@ func calentar():
 	pava_temp = 82.0
 	termo_agua = 1.0
 	termo_temp = 82.0
+
+## Pasó una hora con Nico tomando café atrás del mostrador. El anafe se apagó (lo apagó él,
+## medio dormido), la pava quedó tibia y por la mitad, el termo se enfrió y el mate se secó.
+## Devuelve true si el anafe estaba prendido, para que Nico lo recuerde.
+func envejecer() -> bool:
+	var prendido := anafe
+	anafe = false
+	if prendido and en_anafe:
+		pava_agua = minf(pava_agua,.5)
+		pava_temp = 41.0
+	else: pava_temp = 18.0
+	_vacia_avisada = false
+	secada = secada and pava_agua<=0.0
+	_burbujeo = 0.0
+	termo_temp = maxf(18.0,termo_temp-30.0)
+	if cebado:
+		cebado = false
+		cebado_temp = 0.0
+	_mostrar()
+	return prendido
