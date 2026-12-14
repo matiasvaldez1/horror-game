@@ -406,8 +406,10 @@ func _gondolas() -> void:
 					if (z > 0 and face == -1 and j == 1) or (z < 0 and face == 1 and j == 2): continue
 					_poner(piezas(fila[floori(i/3.0)],Vector3(x,y+0.032,pz),face,_rng))
 		_b(-1.34,0.71,z,0.041,1.265,0.817,"#966637")
-		_b(-1.31,0.82,z,0.021,0.611,0.637,"#b3391a")
-		_text("PAPAS\n2 x 1",-1.29,0.835,z,0.495,"#ffecae",PI/2)
+		# Cada cabecera con su oferta: la misma promo dos veces delata el decorado.
+		var cartel: Array = ["PAPAS\n2 x 1","#b3391a","#ffecae"] if z > 0 else ["GALLETITAS\n3 x 2","#1f5a96","#fff4d6"]
+		_b(-1.31,0.82,z,0.021,0.611,0.637,cartel[1])
+		_text(cartel[0],-1.29,0.835,z,0.495,cartel[2],PI/2)
 	_b(-3.63,2.565,-3.69,2.365,0.423,0.05,"#efb94c")
 	_text("ALFAJORES   2 x 1",-3.63,2.57,-3.656,2.115,"#9d2414")
 
