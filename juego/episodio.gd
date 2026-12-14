@@ -257,7 +257,7 @@ func ronda():
 	if etapa=="favor": texto += "\n\nEscribí los cuatro números 0330 y confirmá."
 	var dato := "Activada para las 03:30" if programada else "Sin programar"
 	if sono: dato = "Sonando" if tocando else "Silenciada"
-	j.ver("ronda","PAMPA   /   "+hud.reloj.text,texto+"\n\nDespertador    "+dato+"\n\n[C] Celular     [E] Usar o hablar     [Esc] Pausa")
+	j.ver("ronda","YPN   /   "+hud.reloj.text,texto+"\n\nDespertador    "+dato+"\n\n[C] Celular     [E] Usar o hablar     [Esc] Pausa")
 
 func abierta(id:String) -> bool:
 	return j.edificio.puertas[id].abierta
@@ -518,7 +518,7 @@ func responder(i:int):
 			if pidio!="": cambio("retirada")
 			else: cambio("ayuda","","Mariana miraba el teléfono de la caja.")
 		"marcar":
-			if i==0: hablar("comisaria","Comisaría  /  Por teléfono","Comisaría, buenas noches.",["Llamo de la estación Pampa, kilómetro 412. Hay un hombre afuera y una chica que necesita ayuda."])
+			if i==0: hablar("comisaria","Comisaría  /  Por teléfono","Comisaría, buenas noches.",["Llamo de la YPN de la ruta, kilómetro 412. Hay un hombre afuera y una chica que necesita ayuda."])
 			elif i==1: hablar("casa","Sergio  /  Por teléfono","¿Nico? ¿Qué pasó?",["Hay un tipo afuera. Hay una chica que necesita ayuda."])
 		"comisaria":
 			hablar("ayuda_viene","Comisaría  /  Por teléfono","Ya sale un móvil. No le abra a nadie y quédese adentro.",["Gracias."])
@@ -851,7 +851,7 @@ func accion(id:String) -> bool:
 				hablar("firma","Planilla de relevo","Entrega: Sergio, 00:48. Recibe: Nico. Novedades del turno: dejé un renglón para cada cosa y no me alcanzó.",["Anotar lo que pasó y firmar"])
 			else:
 				audio.play_fx("papel",planilla.global_position)
-				j.ver("planilla","PAMPA    /    Planilla de relevo","Martes 14 de noviembre de 2006\n\nEntrega     Sergio  ·  00:48\nRecibe       ____________\n\nNovedades   Sin novedad. Envases para Rubén.\n\nFirma de quien recibe   ____________")
+				j.ver("planilla","YPN    /    Planilla de relevo","Martes 14 de noviembre de 2006\n\nEntrega     Sergio  ·  00:48\nRecibe       ____________\n\nNovedades   Sin novedad. Envases para Rubén.\n\nFirma de quien recibe   ____________")
 		"mariana":
 			if etapa=="saludo":
 				hablar("pedido","Mariana","Buenas. ¿Me ponés treinta de súper? Disculpá, ¿siguen tomando la cuenta del taller?",["Sí. ¿Te hago un vale?"],"mariana")

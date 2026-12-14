@@ -5,6 +5,10 @@ const AZUL = "#26515b"
 const REVOQUE = "#b0a383"
 const NARANJA = "#ba5229"
 const HUESO = "#dad1b4"
+# Colores de bandera YPN, los mismos de la marquesina del playón.
+const AZUL_YPN = "#17377f"
+const BLANCO_YPN = "#e3e6e3"
+const AMARILLO_YPN = "#f0b21e"
 var g
 var luces_shop:Array[OmniLight3D] = []
 var chorro:MeshInstance3D
@@ -75,9 +79,7 @@ func build(helper):
 	g.label(self,"DEPÓSITO",Vector3(4.89,2.58,2.6),1.07,"#202929",-PI/2)
 	g.box(self,Vector3(10.5,2.82,-.84),Vector3(2.27,.5,.1),AZUL)
 	g.label(self,"BAÑOS",Vector3(10.5,2.82,-.775),1.47)
-	g.box(self,Vector3(0,3.42,-4.25),Vector3(10.38,.56,.74),AZUL)
-	g.box(self,Vector3(0,3.13,-4.25),Vector3(10.38,.084,.75),NARANJA,false,.35)
-	g.label(self,"P A M P A     /     AUTOSERVICIO",Vector3(0,3.43,-4.628),5.8,"#ffdeb1",PI)
+	marquesina_shop()
 	g.label(self,"SERVICIO",Vector3(8.68,2.6,2),1.01,"#192522",PI/2)
 	for p in [Vector3(.0,3.2,2.1),Vector3(-2.65,3.2,-1.15),Vector3(2.33,3.2,-2.1),Vector3(6.77,3.2,2.65),Vector3(10.55,3.2,-2.41)]:
 		fluorescente(p)
@@ -102,16 +104,34 @@ func muro(x:float,z:float,largo:float,lateral:bool):
 	g.box(self,Vector3(x,.994,z),Vector3(largo,.055,.155),NARANJA,false,0.0,ang)
 	g.box(self,Vector3(x,.07,z),Vector3(largo,.14,.169),MARCO,false,0.0,ang)
 
+## Frente de la tienda LLENO: cenefa blanca retroiluminada con filete amarillo y banda azul,
+## el isologo YPN a un lado y el nombre de la tienda en azul. Mismo volumen que la cenefa vieja.
+func marquesina_shop():
+	g.box(self,Vector3(0,3.42,-4.25),Vector3(10.38,.56,.74),BLANCO_YPN,false,.38)
+	g.box(self,Vector3(0,3.16,-4.25),Vector3(10.4,.05,.752),AMARILLO_YPN,false,.5)
+	g.box(self,Vector3(0,3.07,-4.25),Vector3(10.4,.13,.752),AZUL_YPN,false,.25)
+	g.box(self,Vector3(0,3.715,-4.25),Vector3(10.42,.04,.77),"#b9bdbb")
+	var caja := Vector3(-3.95,3.45,-4.64)
+	g.box(self,caja,Vector3(1.24,.5,.06),BLANCO_YPN,false,.6)
+	g.box(self,caja+Vector3(0,0,-.01),Vector3(1.18,.44,.06),AZUL_YPN,false,.45)
+	g.box(self,caja+Vector3(0,-.16,-.012),Vector3(1.18,.03,.06),AMARILLO_YPN,false,.7)
+	g.label(self,"YPN",caja+Vector3(0,.02,-.045),.92,"#ffffff",PI)
+	g.label(self,"LLENO",Vector3(.4,3.45,-4.628),2.1,AZUL_YPN,PI)
+	g.label(self,"TIENDA  ·  CAFÉ  ·  24 HS",Vector3(3.55,3.42,-4.628),2.4,"#2a3f73",PI)
+	# El tramo ciego del frente lleva el mismo zócalo azul que los paños vidriados.
+	g.box(self,Vector3(-3.62,.59,-4.083),Vector3(2.83,.9,.02),AZUL_YPN)
+	g.box(self,Vector3(-3.62,1.07,-4.083),Vector3(2.83,.06,.022),AMARILLO_YPN)
+
 func frente():
 	for tramo in [[-2.24,-.73],[.73,2.94],[2.94,5.06]]:
 		var ancho:float = tramo[1]-tramo[0]
 		var x:float = (tramo[0]+tramo[1])*.5
-		g.box(self,Vector3(x,.22,-4),Vector3(ancho,.44,.14),AZUL,true)
-		g.box(self,Vector3(x,2.88,-4),Vector3(ancho,.84,.14),REVOQUE,true)
+		g.box(self,Vector3(x,.22,-4),Vector3(ancho,.44,.14),AZUL_YPN,true)
+		g.box(self,Vector3(x,2.88,-4),Vector3(ancho,.84,.14),BLANCO_YPN,true)
 		var paño = g.box(self,Vector3(x,1.44,-4),Vector3(ancho,2.04,.035),AZUL,true)
 		paño.material_override = vidrio
 		paño.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		g.box(self,Vector3(x,1.13,-4),Vector3(ancho,.066,.046),NARANJA)
+		g.box(self,Vector3(x,1.13,-4),Vector3(ancho,.066,.046),AMARILLO_YPN)
 		for y in [.44,2.42]:
 			g.box(self,Vector3(x,y,-4),Vector3(ancho,.086,.139),MARCO)
 		for borde in tramo:
@@ -186,7 +206,7 @@ func servicio():
 				g.box(self,Vector3(x,y+.239,z),Vector3(.60,.463,.748),color)
 				g.box(self,Vector3(x,y+.239,z),Vector3(.065,.474,.756),"#c19b65")
 				if i%2 == 0:
-					g.label(self,"PAMPA",Vector3(x,y+.219,z+(.38 if z<2 else -.38)),.34,"#302820",0.0 if z<2 else PI)
+					g.label(self,"YPN",Vector3(x,y+.219,z+(.38 if z<2 else -.38)),.34,"#302820",0.0 if z<2 else PI)
 			g.box(self,Vector3(6.8,y,z),Vector3(2.93,.055,.787),"#4b5b55")
 	g.box(self,Vector3(5.16,1.4,1.25),Vector3(.19,.48,.39),"#465656")
 	g.label(self,"LUZ",Vector3(5.265,1.51,1.25),.18,"#ffffff",PI/2)

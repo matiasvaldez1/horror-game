@@ -1,26 +1,23 @@
 extends Node3D
 
 # Exterior. El norte es -Z y la vereda del shop termina en Z=-4.
-const AZUL := "#125278"
-const PINTURA := "#eee5ca"
-const NARANJA := "#dc5223"
+# Paleta YPN, calcada de la imagen de bandera de los años 2000: azul profundo, blanco y un filete amarillo.
+const AZUL := "#17377f"
+const BLANCO := "#e3e6e3"
+const AMARILLO := "#f0b21e"
 const METAL := "#424849"
 const GOMA := "#181b20"
 const AMBAR := "#ffc458"
 ## Precio del litro de súper, en pesos de hoy.
 const PRECIO_SUPER := 2099.0
+const PRECIO_GASOIL := 2179.0
 
-## Importe con separador de miles y centavos, como el visor del surtidor.
-static func pesos(v:float) -> String:
-	var entero := int(v)
-	var centavos := int(round((v-entero)*100.0))
-	var txt := str(entero)
-	var partes:Array[String] = []
-	while txt.length()>3:
-		partes.push_front(txt.right(3))
-		txt = txt.left(txt.length()-3)
-	partes.push_front(txt)
-	return "$ "+".".join(partes)+",%02d" % centavos
+## Cifra para el visor de siete segmentos: enteros rellenos con dígitos apagados ("!" en DSEG)
+## y el punto decimal pegado al dígito anterior, así el ancho no cambia mientras corre la carga.
+static func _visor(v:float, enteros:int) -> String:
+	var centavos := int(round(v*100.0))
+	var txt := "%d.%02d" % [centavos/100, centavos%100]
+	return "!".repeat(maxi(0,enteros-str(centavos/100).length()))+txt
 
 # Tres milímetros debajo del piso de los locales: coincide con el piso físico y no parpadea.
 const PISO := -0.003
@@ -178,43 +175,88 @@ func _reflejos() -> void:
 	add_child(manchas)
 
 func _marquesina() -> void:
-	g.box(self,Vector3(0,3.91,-10),Vector3(15.8,0.43,6.4),AZUL)
-	_pieza(self,Vector3(0,3.69,-10),Vector3(15.6,0.07,6.2),"#abaeac")
-	_pieza(self,Vector3(0,4.13,-10),Vector3(15.86,0.09,6.46),PINTURA)
-	g.box(self,Vector3(0,3.81,-10),Vector3(15.82,0.085,6.43),NARANJA,false,0.34)
+	# Losa de la marquesina con el cielorraso de chapa blanca. La colisión sigue en la misma altura.
+	g.box(self,Vector3(0,3.91,-10),Vector3(15.8,0.43,6.4),BLANCO)
+	_pieza(self,Vector3(0,3.69,-10),Vector3(15.6,0.07,6.2),"#c9ccc8")
 	for j in range(-7,8):
-		_pieza(self,Vector3(j,3.645,-10),Vector3(0.025,0.022,6.17),"#697a80")
-	for frente in [-1,1]:
-		g.label(self, "P A M P A", Vector3(0,3.975,-10+frente*3.225),1.65,"#fff4ce",PI if frente<0 else 0.0)
-		for x in [-5.3,0,5.3]:
-			var z: float = -10.0 + frente*2.05
-			_pieza(self,Vector3(x,3.62,z),Vector3(1.91,0.11,0.34),METAL)
-			for banda in [-0.083,0.083]:
-				g.box(self,Vector3(x,3.55,z+banda),Vector3(1.71,0.052,0.055),"#bdfeff",false,1.85)
+		_pieza(self,Vector3(j,3.645,-10),Vector3(0.025,0.022,6.17),"#9aa3a3")
+	# Frente de casi un metro: blanco arriba, filete amarillo y banda azul abajo, todo retroiluminado.
+	var largo := {"x":15.92,"z":6.52}
+	for lado in [[Vector3(0,0,3.26),largo.x,0.0],[Vector3(0,0,-3.26),largo.x,PI],[Vector3(7.96,0,0),largo.z,PI/2],[Vector3(-7.96,0,0),largo.z,-PI/2]]:
+		var c:Vector3 = Vector3(0,0,-10)+lado[0]
+		var ancho:float = lado[1]
+		var yaw:float = lado[2]
+		var normal := Vector3(sin(yaw),0,cos(yaw))
+		var giro := Basis(Vector3.UP,yaw)
+		g.box(self,c+Vector3(0,4.26,0),Vector3(ancho,0.52,0.08),BLANCO,false,0.42,yaw)
+		g.box(self,c+Vector3(0,3.98,0)+normal*0.004,Vector3(ancho,0.07,0.08),AMARILLO,false,0.55,yaw)
+		g.box(self,c+Vector3(0,3.78,0)+normal*0.004,Vector3(ancho,0.34,0.08),AZUL,false,0.32,yaw)
+		_pieza(self,c+Vector3(0,4.54,0),Vector3(ancho+0.04,0.05,0.1),"#b9bdbb",giro)
+		_pieza(self,c+Vector3(0,3.6,0),Vector3(ancho+0.04,0.04,0.1),"#b9bdbb",giro)
+		if ancho > 10.0:
+			_logo(self,c+Vector3(0,4.03,0)+normal*0.05,1.0,yaw)
+			g.label(self,"YACIMIENTOS PETROLÍFEROS NACIONALES",c+Vector3(-4.3*cos(yaw),3.78,0)+normal*0.03,3.4,"#e8eef7",yaw)
+			g.label(self,"RUTA 3   ·   KM 412",c+Vector3(4.6*cos(yaw),3.78,0)+normal*0.03,1.9,"#e8eef7",yaw)
+		else:
+			_logo(self,c+Vector3(0,4.03,0)+normal*0.05,0.78,yaw)
+	# Plafones cuadrados embutidos en el cielorraso, dos hileras sobre cada isla.
+	for x in [-5.3,-1.75,1.75,5.3]:
+		for z in [-11.6,-8.4]:
+			_pieza(self,Vector3(x,3.645,z),Vector3(0.78,0.04,0.78),"#8e9696")
+			g.box(self,Vector3(x,3.62,z),Vector3(0.62,0.03,0.62),"#e6fbff",false,1.9)
 	for x in [-4.1,3.8]:
-		g.light(self,Vector3(x,3.08,-9.35),"#adf5ff",2.25,6.4)
+		g.light(self,Vector3(x,3.08,-9.35),"#c8f2ff",2.25,6.4)
+
+## Isologo YPN: rectángulo azul con borde blanco y la sigla calada, iluminado desde adentro.
+func _logo(n:Node3D, pos:Vector3, escala:float, yaw:float) -> void:
+	var normal := Vector3(sin(yaw),0,cos(yaw))
+	var tam := Vector3(1.86,0.92,0.1)*escala
+	var caja: MeshInstance3D = g.box(n,pos,Vector3(tam.x+0.08*escala,tam.y+0.08*escala,tam.z),BLANCO,false,0.6,yaw)
+	caja.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.box(n,pos+normal*0.006,Vector3(tam.x,tam.y,tam.z),AZUL,false,0.45,yaw)
+	g.box(n,pos+normal*0.006-Vector3.UP*0.33*escala,Vector3(tam.x,0.05*escala,tam.z+0.004),AMARILLO,false,0.7,yaw)
+	var sigla: Label3D = g.label(n,"YPN",pos+normal*(tam.z*0.5+0.012)+Vector3.UP*0.03*escala,1.5*escala,"#ffffff",yaw)
+	sigla.modulate = Color(1.3,1.3,1.35)
 
 func _surtidor(x: float, num: int) -> void:
 	var n := Node3D.new()
 	n.name = "Surtidor%d" % num
 	add_child(n)
 	n.position = Vector3(x,0,-10)
-	g.box(n,Vector3(0,0.054,-0.28),Vector3(1.47,0.148,2.54),"#817b6d",true)
-	_pieza(n,Vector3(0,0.1,-0.28),Vector3(1.482,0.065,2.555),"#d19f39")
-	g.box(n,Vector3(0,1.88,-0.95),Vector3(0.42,3.6,0.42),"#b5bbb7",true)
-	_pieza(n,Vector3(0,0.7,-0.95),Vector3(0.44,1.26,0.44),AZUL)
-	_pieza(n,Vector3(0,2.58,-0.95),Vector3(0.64,0.69,0.46),AZUL)
-	_pieza(n,Vector3(0,2.25,-0.95),Vector3(0.66,0.069,0.48),NARANJA)
-	g.label(n,str(num),Vector3(0,2.6,-0.7),0.28)
-	g.label(n,str(num),Vector3(0,2.6,-1.2),0.28,"#ffefc8",PI)
-	g.box(n,Vector3(0,0.95,0),Vector3(0.87,1.67,0.56),AZUL,true)
-	_pieza(n,Vector3(0,0.22,0),Vector3(0.96,0.17,0.64),METAL)
-	_pieza(n,Vector3(0,1.43,0),Vector3(0.95,0.74,0.62),PINTURA)
-	_pieza(n,Vector3(0,1.78,0),Vector3(1,0.065,0.66),AZUL)
-	_pieza(n,Vector3(0,1.075,0),Vector3(0.96,0.068,0.636),NARANJA)
-	_pieza(n,Vector3(0,1.48,0.32),Vector3(0.74,0.33,0.05),GOMA)
-	var importe: Label3D = g.label(n,"$ 30.000,00",Vector3(0,1.55,0.35),0.49,"#96eca9")
-	var litros: Label3D = g.label(n,"14,29 L",Vector3(0,1.401,0.35),0.33,"#a5d49b")
+	# Isla con cordón pintado: amarillo arriba y narices a rayas negras en las puntas.
+	g.box(n,Vector3(0,0.054,-0.28),Vector3(1.47,0.148,2.54),"#8a8679",true)
+	_pieza(n,Vector3(0,0.1,-0.28),Vector3(1.482,0.065,2.555),"#d9d6cc")
+	for punta in [-1.555,0.995]:
+		for k in 5:
+			_pieza(n,Vector3(-0.59+k*0.295,0.07,punta),Vector3(0.15,0.13,0.012),GOMA if k%2==0 else AMARILLO)
+	# Columna revestida en blanco, zócalo azul con filete y el número de la isla en una caja de luz.
+	g.box(n,Vector3(0,1.88,-0.95),Vector3(0.42,3.6,0.42),BLANCO,true)
+	_pieza(n,Vector3(0,0.62,-0.95),Vector3(0.44,1.1,0.44),AZUL)
+	_pieza(n,Vector3(0,1.2,-0.95),Vector3(0.445,0.05,0.445),AMARILLO)
+	g.box(n,Vector3(0,2.6,-0.95),Vector3(0.6,0.6,0.46),AZUL,false,0.35)
+	_pieza(n,Vector3(0,2.27,-0.95),Vector3(0.62,0.05,0.48),AMARILLO)
+	g.label(n,str(num),Vector3(0,2.62,-0.715),0.25,"#ffffff")
+	g.label(n,str(num),Vector3(0,2.62,-1.185),0.25,"#ffffff",PI)
+	# Surtidor de gabinete blanco: zócalo gris, cuerpo con puertas, cabezal azul y visor de cristal líquido.
+	g.box(n,Vector3(0,0.95,0),Vector3(0.87,1.67,0.56),BLANCO,true)
+	_pieza(n,Vector3(0,0.21,0),Vector3(0.94,0.15,0.62),"#5a5f60")
+	_pieza(n,Vector3(0,1.43,0),Vector3(0.93,0.74,0.6),"#d7dad6")
+	_pieza(n,Vector3(0,1.83,0),Vector3(0.95,0.16,0.62),AZUL)
+	_pieza(n,Vector3(0,1.745,0),Vector3(0.952,0.025,0.622),AMARILLO)
+	g.label(n,"YPN",Vector3(0,1.83,0.315),0.22,"#ffffff")
+	g.label(n,"YPN",Vector3(0,1.83,-0.315),0.22,"#ffffff",PI)
+	_pieza(n,Vector3(0,1.05,0.282),Vector3(0.006,0.62,0.02),"#9da29e")
+	_pieza(n,Vector3(0,1.47,0.31),Vector3(0.76,0.4,0.02),"#2b2f31")
+	g.box(n,Vector3(0,1.47,0.322),Vector3(0.7,0.34,0.01),"#a7bf86",false,0.55)
+	for fila in [[1.555,"IMPORTE  $"],[1.4,"LITROS"]]:
+		g.label(n,fila[1],Vector3(-0.27,fila[0],0.329),0.11 if fila[1]=="LITROS" else 0.15,"#2c3a24")
+		g.label(n,"88888888",Vector3(0.07,fila[0],0.328),0.44,"#9bb37e",0.0,g.visor)
+	var importe: Label3D = g.label(n,_visor(30000.0,6),Vector3(0.07,1.555,0.33),0.44,"#1b2414",0.0,g.visor)
+	var litros: Label3D = g.label(n,_visor(14.29,6),Vector3(0.07,1.4,0.33),0.44,"#1b2414",0.0,g.visor)
+	# Los segmentos encendidos se dibujan después de los apagados aunque estén casi en el mismo plano.
+	importe.render_priority = 1
+	litros.render_priority = 1
+	g.label(n,"PRECIO POR LITRO   "+str(int(PRECIO_SUPER if num==2 else PRECIO_GASOIL)),Vector3(0,1.3,0.329),0.36,"#2c3a24")
 	if num == 2:
 		_importe = importe
 		_litros = litros
@@ -228,11 +270,13 @@ func _surtidor(x: float, num: int) -> void:
 		_tramo(_en_uso,ultimo,Vector3(1.29,.92,1.89),.088,"#187443")
 		_tramo(_en_uso,Vector3(1.29,.92,1.89),Vector3(1.50,.85,1.89),.042,"#8a9393")
 	else:
-		importe.text = "$ 0,00"
-		litros.text = "0,00 L"
-	g.label(n,"SÚPER" if num==2 else "GASOIL",Vector3(0,0.76,0.29),0.58)
+		importe.text = _visor(0.0,6)
+		litros.text = _visor(0.0,6)
+	# Faja del producto: verde para la súper y negra con amarillo para el gasoil.
+	_pieza(n,Vector3(0,0.76,0.285),Vector3(0.8,0.2,0.02),"#1e7a46" if num==2 else "#1d1f22")
+	g.label(n,"SÚPER" if num==2 else "GASOIL",Vector3(0,0.76,0.297),0.5,"#ffffff" if num==2 else AMARILLO)
 	for i in 4:
-		_pieza(n,Vector3(0,0.38+0.046*i,0.285),Vector3(0.65,0.018,0.02),"#18323c")
+		_pieza(n,Vector3(0,0.38+0.046*i,0.285),Vector3(0.65,0.018,0.02),"#8f9592")
 	for d in [-1,1]:
 		var pico := _en_soporte if num == 2 and d == 1 else n
 		var prev := Vector3(0.46*d,1.66,-0.07)
@@ -331,20 +375,35 @@ func _playon() -> void:
 		_pieza(self,Vector3(x-1.32,5.39,-4.5),Vector3(0.65,0.153,0.285),METAL)
 		g.box(self,Vector3(x-1.32,5.303,-4.5),Vector3(0.48,0.066,0.19),"#ffb461",false,2.1)
 		g.light(self,Vector3(x-1.32,4.77,-4.5),"#ffae5f",2.5,9)
-	# Tótem sobre la entrada, con precios ficticios del período.
+	# Tótem sobre la entrada: pilar azul angosto, cabezal blanco con el isologo y precios en led.
 	var p := Node3D.new()
 	add_child(p)
 	p.position = Vector3(-12,0,-15)
 	p.rotation.y = 0.43
 	g.box(p,Vector3(0,2.59,0),Vector3(0.44,5.2,0.23),METAL,true)
 	g.box(p,Vector3(0,3.46,0),Vector3(2.62,2.99,0.27),AZUL,true)
-	g.box(p,Vector3(0,4.091,0),Vector3(2.67,0.193,0.31),NARANJA,false,0.58)
+	_pieza(p,Vector3(0,0.3,0),Vector3(1.1,0.6,0.5),"#5b5e5c")
+	_pieza(p,Vector3(0,1.27,0),Vector3(0.9,1.34,0.3),AZUL)
+	g.box(p,Vector3(0,5.38,0),Vector3(2.62,1.46,0.29),BLANCO,false,0.42)
+	g.box(p,Vector3(0,4.62,0),Vector3(2.64,0.06,0.3),AMARILLO,false,0.6)
+	_pieza(p,Vector3(0,6.13,0),Vector3(2.68,0.05,0.33),"#b9bdbb")
+	_pieza(p,Vector3(0,1.95,0),Vector3(2.68,0.05,0.33),"#b9bdbb")
 	for d in [-1,1]:
 		var yaw := PI if d < 0 else 0.0
-		g.label(p,"PAMPA",Vector3(0,4.57,0.15*d),2.09,"#ffffdd",yaw)
-		g.label(p,"SÚPER   2.099",Vector3(0,3.59,0.15*d),2.12,"#ffeeb8",yaw)
-		g.label(p,"GASOIL  2.179",Vector3(0,3.035,0.15*d),2.12,"#ffeeb8",yaw)
-		g.label(p,"ABIERTO 24 H",Vector3(0,2.36,0.15*d),1.78,"#b7dcf2",yaw)
+		var cara := Vector3(0,0,0.15*d)
+		_logo(p,Vector3(0,5.43,0.15*d),0.82,yaw)
+		for fila in [[3.97,"SÚPER","#1e7a46",PRECIO_SUPER],[3.17,"GASOIL","#1d1f22",PRECIO_GASOIL]]:
+			var y:float = fila[0]
+			g.box(p,Vector3(-0.68*d,y,0.143*d),Vector3(1.0,0.56,0.02),fila[2],false,0.25)
+			g.label(p,fila[1],Vector3(-0.68*d,y,0.156*d),0.78,"#ffffff",yaw)
+			g.box(p,Vector3(0.52*d,y,0.143*d),Vector3(1.3,0.62,0.02),"#0b0c0d")
+			g.label(p,"8888",Vector3(0.52*d,y,0.155*d),1.12,"#3a120c",yaw,g.visor)
+			var precio: Label3D = g.label(p,str(int(fila[3])),Vector3(0.52*d,y,0.157*d),1.12,"#ff3a1c",yaw,g.visor)
+			precio.modulate = Color(1.6,0.45,0.25)
+			precio.render_priority = 1
+		g.label(p,"PRECIO POR LITRO  ·  $",cara*1.04+Vector3(0,2.6,0),1.6,"#c9d6f2",yaw)
+		g.label(p,"LLENO",cara*1.04+Vector3(0,2.24,0),0.9,"#ffffff",yaw)
+		g.label(p,"ABIERTO 24 HS",cara*1.04+Vector3(0,1.27,0),0.74,"#c9d6f2",yaw)
 
 func _ruta() -> void:
 	_pieza(self,Vector3(0,-0.082,-23),Vector3(192,0.101,8.8),"#43464a")
@@ -400,8 +459,8 @@ func carga(fraccion:float) -> void:
 	var f := clampf(fraccion,0.0,1.0)
 	var cargando := f > 0.0 and f < 1.0
 	# Precios de hoy: treinta mil de súper a $ 2.099 el litro.
-	_importe.text = pesos(30000.0*f)
-	_litros.text = ("%5.2f L" % (30000.0*f/PRECIO_SUPER)).replace(".",",")
+	_importe.text = _visor(30000.0*f,6)
+	_litros.text = _visor(30000.0*f/PRECIO_SUPER,6)
 	_en_soporte.visible = not cargando
 	_en_uso.visible = cargando
 
