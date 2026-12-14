@@ -7,6 +7,7 @@ var _batches := {}
 var _crt: SubViewport
 var visor:Label3D
 var papel:Node3D
+var ticket:Area3D
 var _elapsed := 0.0
 
 func build(geometry) -> void:
@@ -136,7 +137,7 @@ func _register() -> void:
 		g.box(papel,Vector3(-0.83,1.173-i*0.02,2.526),Vector3(0.1 if i%3 else 0.063,0.006,0.003),"#776756")
 	g.box(papel,Vector3(-0.83,0.96,2.526),Vector3(0.126,0.018,0.004),"#96351b")
 	g.action(self,Vector3(-0.482,1.266,2.222),Vector3(0.467,0.396,0.56),"caja","Revisar la caja")
-	g.action(self,Vector3(-0.84,1.21,2.42),Vector3(0.258,0.455,0.362),"ticket","Leer el ticket")
+	ticket = g.action(self,Vector3(-0.84,1.21,2.42),Vector3(0.258,0.455,0.362),"ticket","Leer el ticket")
 
 func _monitor() -> void:
 	_b(-1.51,1.331,1.981,0.724,0.58,0.516,"#302f30")
@@ -182,7 +183,7 @@ func _radio() -> void:
 	for i in 11:
 		_b(-2.572,1.069+0.021*i,2.256,0.241,0.005,0.014,"#5c5753")
 	_b(-2.328,1.239,2.248,0.185,0.077,0.019,"#c9954c",false,0.36)
-	_text("AM  790",-2.328,1.236,2.262,0.148,"#452d13")
+	_text("AM  740",-2.328,1.236,2.262,0.148,"#452d13")
 	for x in [-2.37,-2.275]:
 		_c(x,1.122,2.262,0.03,0.045,"#92836e").rotation.x = PI/2
 	_c(-2.715,1.52,2.109,0.005,0.47,"#8d8b80").rotation.z = 0.19
@@ -484,4 +485,6 @@ func _process(delta: float) -> void:
 func venta(cobrada:bool, entregada:bool):
 	visor.text = "30.00" if cobrada else "00.00"
 	papel.visible = cobrada
+	# Sin vale impreso no hay nada que leer: el área se apaga junto con el papel.
+	ticket.collision_layer = 2 if cobrada else 0
 	papel.position.y = -.04 if entregada else .0

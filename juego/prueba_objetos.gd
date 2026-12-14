@@ -158,6 +158,25 @@ func ejecutar():
 	await segundos(1.5)
 	verificar(lata.global_position.y>-.5,"la lata no atraviesa el piso")
 
+	# Algo que atraviesa el piso cae sin contactos: igual vuelve a su lugar.
+	var piedra:RigidBody3D = o.lista.filter(func(b): return b.get_meta("id")=="piedra1")[0]
+	piedra.global_position = Vector3(-2.75,-3.0,-7.55)
+	piedra.linear_velocity = Vector3.DOWN*6.0
+	await cuadros(3)
+	verificar(piedra.global_position.y>-.5,"rescatar lo que cae del mapa (%.1f)" % piedra.global_position.y)
+	# Lo que estaba apoyado sobre algo que se agarra no queda dormido en el aire.
+	var agua:RigidBody3D = o.lista.filter(func(b): return b.get_meta("id")=="agua")[0]
+	var arriba:RigidBody3D = o.lista.filter(func(b): return b.get_meta("id")=="chicles4")[0]
+	arriba.global_position = agua.global_position+Vector3.UP*.4
+	arriba.linear_velocity = Vector3.ZERO
+	arriba.sleeping = true
+	await cuadros(2)
+	o.agarrar(agua)
+	verificar(not arriba.sleeping,"despertar lo que tenía encima")
+	await segundos(.6)
+	verificar(arriba.global_position.y<.2,"lo de arriba cae al piso (%.2f)" % arriba.global_position.y)
+	o.soltar()
+
 	# Una botella que cae fuerte se rompe. Reiniciar la repone.
 	var botella:RigidBody3D = o.lista.filter(func(b): return b.get_meta("id")=="botella0")[0]
 	botella.global_position += Vector3.UP*.4
