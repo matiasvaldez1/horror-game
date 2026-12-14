@@ -17,18 +17,18 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | Archivo | Qué hace |
 |---|---|
 | `turno.gd` | Raíz: arma el mundo, las entradas, el rayo de la vista (`blanco`) y la ayuda de pantalla (`pista`). |
-| `episodio.gd` | Director de la historia: etapas (`cambio`), objetivos, `CLIMA` (tensión por etapa) y diálogos (`hablar` y `responder`). |
+| `episodio.gd` | Director de la historia: relevo con Sergio, etapas (`cambio`), hora de ficción (`correr_hora`), objetivos, `CLIMA` (tensión por etapa), diálogos (`hablar` y `responder`), finales (`terminar`) y guardado. |
 | `tareas.gd` | Lista del turno de Sergio: basura, trapear, reponer, playón, baño y tanques. Incluye sobresaltos al azar y pistas de las 03:12. |
 | `objetos.gd` | Unos 50 objetos que se agarran, se inspeccionan y se revolean (RigidBody3D, capa 4). Las herramientas usan la meta `pose`. |
 | `mate.gd` | El ritual completo del mate: pava, anafe, termo, yerba y bombilla. |
 | `personas.gd` | Mariana, el hombre y Rubén: rigs, caminata, mirada, gestos y caras de foto. |
 | `conversacion.gd` | Cámara de las charlas, con barras de cine y encuadre. |
 | `titulo.gd` | Seis planos de portada, cámara independiente y transición al jugador. Requiere prueba con ventana. |
-| `pantallas.gd` | Portada, diálogos con texto letra por letra y celular. |
+| `pantallas.gd` | Portada, diálogos con texto letra por letra, celular, diario y pantalla de cierre de cada final. |
 | `hud.gd` | Avisos, ayuda, pausa y lectura de papeles. |
 | `audio.gd` | Buses, sonidos con posición, capas de tensión y voces. |
 | `edificio.gd`, `interior.gd`, `playa.gd` | Shop, depósito, baño, playón y ruta. |
-| `dev.gd`, `escenas_dev.gd` | Panel de desarrollo (F1) con saltos a los 17 tramos y pestañas Mundo, Registro, Mate y Tareas. |
+| `dev.gd`, `escenas_dev.gd` | Panel de desarrollo (F1) con saltos a los 21 tramos y pestañas Mundo, Registro, Mate y Tareas. |
 
 Capas de colisión: 1 escenario, 2 áreas de uso, 4 objetos sueltos, 16 Nico, 32 vidrios rotos.
 
@@ -44,7 +44,11 @@ perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --headless -
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --prueba
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --alternativa
+"./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --intermedia
+"./Jugar Turno Noche.command" --headless --script res://prueba_gomeria.gd
 ```
+
+Rutas de `--historia`: la principal termina en *Amanecer* llamando a la comisaría; `--alternativa` retoma desde el archivo, calla con el hombre, le pregunta por la F-100 y termina en *Seguí trabajando*; `--intermedia` abre sin llamar y Mariana llama ella.
 
 Todas tienen que terminar con 0 fallos o 0 errores. En esta Mac no existe `timeout`: hay que usar el envoltorio de `perl` que está arriba. Corridas con ventana (sin `--headless`) guardan capturas en `/tmp`.
 

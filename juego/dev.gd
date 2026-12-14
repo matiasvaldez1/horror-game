@@ -156,10 +156,10 @@ func resumen_estado() -> String:
 	for id in j.edificio.puertas:
 		if h.abierta(id): puertas.append(id)
 	var auto:String = "en marcha" if j.playa.moviendo else j.playa._estado
-	return "%s   ·   %s   ·   %.1f s\n%s   ·   %s   ·   %s FPS\nXYZ    %.2f   %.2f   %.2f\nMira   %s\nAlarma %s  ·  Lo sabe %s\nAuto   %s   /   Tramo %d\nPuertas abiertas   %s" % [
+	return "%s   ·   %s   ·   %.1f s\n%s   ·   %s   ·   %s FPS\nXYZ    %.2f   %.2f   %.2f\nMira   %s\nAlarma %s  ·  Lo sabe %s\nAuto   %s   /   Tramo %d   /   Ayuda %s\nPuertas abiertas   %s" % [
 		j.hud.reloj.text,etapa(),h.reloj,vista,"adentro" if j.interior(p) else "afuera",
 		Engine.get_frames_per_second(),p.x,p.y,p.z,ultima_mira,a,"sí" if h.conto else "no",
-		auto,h.tramo,", ".join(puertas) if puertas.size() else "ninguna"]
+		auto,h.tramo,h.pidio if h.pidio!="" else "no",", ".join(puertas) if puertas.size() else "ninguna"]
 
 func actualizar():
 	ultima_mira = str(j.blanco.get_meta("id")) if is_instance_valid(j.blanco) else "—"
@@ -253,7 +253,7 @@ func cambiar_alarma():
 	actualizar()
 
 func copiar():
-	var datos := "Turno Noche 0.4 · Godot "+str(Engine.get_version_info().string)+"\n"+resumen_estado()
+	var datos := "Turno Noche 0.5 · Godot "+str(Engine.get_version_info().string)+"\n"+resumen_estado()
 	datos+="\nObjetivo  "+h.OBJETIVOS.get(h.etapa,"—")+"\nDiálogo  "+h.pendiente+"\nEventos\n"+"\n".join(eventos)
 	if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
 		DisplayServer.clipboard_set(datos)
@@ -330,7 +330,7 @@ func construir():
 	var s := paginas[0]
 	for i in Escenas.ESCENAS.size():
 		var info:Array = Escenas.ESCENAS[i]
-		destinos.append(boton(s,info[1]+"   "+info[2],i%2*218,(i/2)*30,210,28,elegir.bind(i)))
+		destinos.append(boton(s,info[1]+"   "+info[2],i%2*218,(i/2)*25,210,23,elegir.bind(i)))
 	alarma=boton(s,"",0,274,210,31,func(): con_alarma=not con_alarma; actualizar())
 	revelar=boton(s,"",218,274,210,31,func(): con_dato=not con_dato; actualizar())
 	revelar.tooltip_text="El hombre sabe que Nico prometió despertar a Mariana."

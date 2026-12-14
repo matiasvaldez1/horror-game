@@ -44,12 +44,30 @@ func animar():
 	for i in 1600:
 		h.avanzar(1.0/30.0)
 		await arbol.process_frame
-		if not j.playa.moviendo and not j.gente.en_camino("mariana") and not j.gente.en_camino("hombre") and not j.gente.en_camino("ruben"):
-			h.avanzar(.02)
-			if not j.playa.moviendo and not j.gente.en_camino("mariana") and not j.gente.en_camino("hombre"):
-				break
+		if not quietos():
+			continue
+		h.avanzar(.02)
+		if quietos(): break
 	await arbol.physics_frame
 	await arbol.physics_frame
+
+func quietos() -> bool:
+	if j.playa.moviendo: return false
+	for id in ["mariana","hombre","ruben","sergio"]:
+		if j.gente.en_camino(id): return false
+	return true
+
+## Pasa los carteles del final hasta la pantalla de cierre.
+func final(nombre:String):
+	paso("fin")
+	for k in 12:
+		if j.ui.modo=="final": break
+		if j.ui.modo=="corte" and k==1: await mostrar("carta_"+nombre)
+		if h.tramo>=0 and h.tramo<h.cartas.size() and h.cartas[h.tramo][0]=="diario": await mostrar("diario")
+		await reloj(6.1)
+	revisar(j.ui.modo=="final","pantalla de cierre "+nombre)
+	revisar(j.ui.opciones.size()==2 and j.ui.opciones[0]=="Volver al título","volver al título desde el final")
+	await mostrar("final_"+nombre)
 
 func esperar_puerta():
 	await arbol.create_timer(.63).timeout
@@ -66,13 +84,41 @@ func ejecutar(juego) -> bool:
 	h.partida = "user://prueba_"+str(OS.get_process_id())+".cfg"
 	h.portada()
 	await mostrar("portada")
+	var alternativa := "--alternativa" in OS.get_cmdline_user_args()
+	var intermedia := "--intermedia" in OS.get_cmdline_user_args()
 	tecla(KEY_1)
-	for k in 5: await reloj(6.1)
+	for k in 3: await reloj(6.1)
+	paso("relevo")
+	revisar(j.hud.reloj.text=="00:48","hora del relevo")
+	usar("sergio",.1,2.9)
+	await mostrar("sergio")
+	revisar(h.pendiente=="rel_caja","Sergio empieza el relevo")
+	for k in 4: tecla(KEY_E)
+	revisar(h.pendiente=="rel_mate","recorrido de Sergio")
+	if alternativa: tecla(KEY_E)
+	else:
+		tecla(KEY_2)
+		revisar(h.pendiente=="rel_fijo","pregunta por el fijo")
+		tecla(KEY_E)
+	revisar(j.gente.en_camino("sergio"),"Sergio se va")
+	await animar()
+	await reloj(.1)
 	paso("turno")
+	revisar(not j.gente._actores["sergio"].raiz.visible,"Sergio fuera de vista")
+	revisar(not h.abierta("frente"),"Sergio cerró el frente")
+	var antes:String = j.hud.reloj.text
 	await reloj(30.0)
 	revisar(h.etapa=="turno" and not j.playa.moviendo,"tiempo libre antes de Mariana")
+	revisar(j.hud.reloj.text>=antes and j.hud.reloj.text<"01:00","la hora avanza despacio")
 	for t in ["trapear","reponer"]: j.tareas.resolver(t)
 	await reloj(41.0)
+	revisar(h.etapa=="turno","mínimo de juego antes de Mariana")
+	j.objetos.mano = j.objetos.lista[0]
+	await reloj(90.0)
+	revisar(h.etapa=="turno","Mariana espera a que Nico tenga las manos libres")
+	j.objetos.mano = null
+	revisar(j.hud.reloj.text=="01:16","la hora llega a las 01:16 antes de Mariana")
+	await reloj(1.0)
 	await animar()
 	paso("saludo")
 	usar("frente",0,-2.8)
@@ -128,9 +174,16 @@ func ejecutar(juego) -> bool:
 	tecla(KEY_TAB)
 	revisar(j.lectura=="lista","Tab abre la lista de Sergio")
 	tecla(KEY_E)
-	for t in ["basura","trapear","reponer"]: j.tareas.resolver(t)
+	for t in ["basura","trapear","reponer","bano"]: j.tareas.resolver(t)
 	await reloj(21.0)
 	await reloj(21.0)
+	revisar(h.etapa=="tareas","mínimo de juego antes del cierre")
+	revisar(j.hud.reloj.text>"01:52" and j.hud.reloj.text<"02:05","la hora corre hacia el cierre")
+	if alternativa:
+		j.gomeria.accion("gom_libro")
+		revisar(j.gomeria.pista,"pista de la gomería")
+		j.cerrar()
+	await reloj(50.0)
 	paso("cierre")
 	usar("servicio",7.62,1.96)
 	await esperar_puerta()
@@ -140,7 +193,11 @@ func ejecutar(juego) -> bool:
 	paso("salto")
 	revisar(FileAccess.file_exists(h.partida),"guardar punto de control")
 	h.programada = false
-	if "--alternativa" in OS.get_cmdline_user_args():
+	var hechas:int = j.tareas.cuantas()
+	if alternativa:
+		# Como una instancia nueva: la lista y la gomería sólo pueden volver desde el archivo.
+		j.tareas.reiniciar()
+		j.gomeria.reiniciar()
 		h.portada()
 		revisar(j.ui.opciones.has("Retomar a las 03:12"), "botón de reanudación")
 		tecla(KEY_2)
@@ -148,11 +205,13 @@ func ejecutar(juego) -> bool:
 		await reloj(7.0)
 	paso("partida")
 	revisar(h.programada, "restaurar alarma")
+	revisar(j.tareas.cuantas()==hechas and hechas>=4, "las tareas sobreviven al guardado (%d de %d)" % [j.tareas.cuantas(),hechas])
+	revisar(j.gomeria.pista==alternativa, "la pista de la gomería sobrevive al guardado")
+	revisar(j.gomeria._tarde, "gomería de madrugada")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.partida))
 	await reloj(3)
 	await animar()
 	paso("monitor")
-	var alternativa := "--alternativa" in OS.get_cmdline_user_args()
 	if alternativa:
 		tecla(KEY_C)
 		tecla(KEY_E)
@@ -161,11 +220,16 @@ func ejecutar(juego) -> bool:
 	if j.lectura!="": tecla(KEY_E)
 	await animar()
 	paso("visita")
+	revisar(j.gente._actores["hombre"].vigila!=null,"el hombre vigila a Nico")
 	usar("ventana",-1.44,-2.46)
 	await mostrar("hombre")
-	tecla(KEY_1 if alternativa else KEY_2)
+	tecla(KEY_3 if alternativa else (KEY_1 if intermedia else KEY_2))
 	tecla(KEY_E)
-	revisar(h.conto!=alternativa,"conocimiento del visitante")
+	revisar(h.conto==(not alternativa and not intermedia),"conocimiento del visitante")
+	revisar(h.callado==alternativa,"respuesta neutral")
+	if alternativa:
+		await reloj(4.5)
+		revisar(h.revelo_el,"el hombre nombra a la señora sin que nadie la mencione")
 	usar("cafe",-3.2,3.65)
 	usar("ventana",-1.44,-2.46)
 	tecla(KEY_E)
@@ -179,20 +243,49 @@ func ejecutar(juego) -> bool:
 		usar("fijo",1.11,3.7)
 		for i in 3: tecla(KEY_E)
 	paso("duda")
+	if alternativa:
+		await reloj(11.0)
+		await animar()
+		if grafica:
+			# Encuadre de la captura: desde el shop, mirando el paño donde se pegó.
+			j.nico.position = Vector3(1.3,0,-1.2)
+			j.nico.cam.look_at(h.PANO+Vector3(0,1.5,0))
+			await mostrar("vidrio")
+		revisar(j.gente._actores["hombre"].pegado,"el hombre se pega al vidrio")
 	usar("ventana",-1.44,-2.46)
-	tecla(KEY_E)
+	if alternativa:
+		revisar(j.ui.opciones.size()==3,"opción de la F-100")
+		tecla(KEY_3)
+		revisar(h.encaro and h.pendiente=="f100","preguntarle por la F-100")
+		tecla(KEY_E)
+	else:
+		revisar(j.ui.opciones.size()==2,"sin pista no hay F-100")
+		tecla(KEY_E)
 	await reloj(3.2)
 	revisar(h.tocando!=alternativa,"sonido del despertador")
 	await animar()
 	await reloj(4.0)
 	paso("golpes")
 	if not alternativa: tecla(KEY_C)
+	revisar(h.texto_accion("servicio")=="Escuchar detrás de la chapa","la chapa no dice quién golpea")
 	usar("servicio",7.3,2.13)
+	revisar(j.ui.cabecera.text.begins_with("Una voz"),"cabecera sin nombre")
 	if alternativa:
 		tecla(KEY_2)
 		usar("servicio",7.3,2.13)
 		tecla(KEY_2)
 		tecla(KEY_2)
+		revisar(h.pendiente=="quieto","Nico se queda quieto")
+		tecla(KEY_E)
+		paso("arqueo")
+		usar("caja",-.16,3.45)
+		revisar(h.pendiente=="arqueo","arqueo en la caja")
+		tecla(KEY_2)
+		paso("arqueo")
+		usar("caja",-.16,3.45)
+		tecla(KEY_1)
+		revisar(h.cartas.has(["diario"]),"el diario días después")
+		await final("seguir")
 	else:
 		tecla(KEY_1)
 		await esperar_puerta()
@@ -203,10 +296,41 @@ func ejecutar(juego) -> bool:
 		paso("refugio")
 		usar("mariana",7.92,2.68)
 		await mostrar("refugio")
+		revisar(h.pendiente=="protegida","Mariana en el depósito")
+		revisar(("Por qué" in j.ui.texto.text)==(not intermedia),"Mariana pregunta por la alarma")
 		tecla(KEY_E)
-	paso("fin")
-	tecla(KEY_1)
-	revisar(j.ui.modo=="","salir del diálogo")
+		revisar(h.pendiente=="dos_golpes","dos golpes en el vidrio")
+		tecla(KEY_E)
+		paso("ayuda")
+		if intermedia:
+			# Nico no llama: Mariana insiste y termina llamando ella.
+			for k in 4: await reloj(15.0)
+			await animar()
+			await reloj(7.0)
+			revisar(h.pidio=="mariana","Mariana llama ella")
+		else:
+			usar("fijo",1.11,3.7)
+			revisar(h.pendiente=="marcar","marcar desde el fijo")
+			tecla(KEY_1)
+			tecla(KEY_E)
+			tecla(KEY_E)
+			revisar(h.pidio=="comisaria","llamar a la comisaría")
+		paso("retirada")
+		await reloj(4.0)
+		await animar()
+		await animar()
+		await reloj(.1)
+		paso("planilla")
+		revisar(not j.gente._actores["hombre"].raiz.visible and j.playa._estado=="ruta","el hombre se fue")
+		if grafica:
+			j.nico.position = Vector3(.8,0,3.5)
+			j.nico.cam.look_at(h.planilla.global_position)
+			await mostrar("planilla")
+		usar("planilla_relevo",.8,3.5)
+		revisar(h.pendiente=="firma","firmar la planilla")
+		tecla(KEY_E)
+		revisar(not h.cartas.has(["diario"]),"amanecer sin diario")
+		await final("amanecer")
 	Engine.time_scale=1.0
-	print("HISTORIA | alternativa=",alternativa," | errores=",errores)
+	print("HISTORIA | alternativa=",alternativa," | intermedia=",intermedia," | errores=",errores)
 	return errores==0

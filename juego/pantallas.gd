@@ -119,7 +119,7 @@ func portada(continuar:bool):
 	elegir(lista,58,372,340,34)
 	rotulo("F1   Panel de desarrollo",70,596,410,24,12,Color("#cebda6"))
 	hud.a_maquina(rotulo("14 NOV 2006",899,556,205,34,17,MARFIL,true))
-	rotulo("PRUEBA  0.4",899,586,205,20,11,COBRE,true)
+	rotulo("PRUEBA  0.5",899,586,205,20,11,COBRE,true)
 
 func dialogo(quien:String,linea:String,respuestas:Array,voz:="",seguido:=false):
 	iniciar("dialogo")
@@ -199,6 +199,39 @@ func corte(hora:String,frase:String):
 	fondo(0,0,1152,648,Color("#050708"))
 	hud.a_maquina(rotulo(hora,0,232,1152,80,40,MARFIL,true))
 	hud.a_maquina(rotulo(frase,35,318,1082,64,16,COBRE,true))
+
+## Diario de días después: una hoja sobre negro. Se pasa como un cartel.
+func diario(fecha:String,titular:String,cuerpo:String):
+	iniciar("corte")
+	fondo(0,0,1152,648,Color("#050708"))
+	var hoja:ColorRect = fondo(286,86,580,446,Color("#d8d0bb"))
+	hoja.rotation = -.012
+	var tinta := Color("#24211c")
+	rotulo("EL REGIONAL",306,100,540,46,30,tinta,true)
+	rotulo(fecha+"   ·   Edición del sur",306,146,540,22,11,Color("#5b554a"),true)
+	fondo(306,172,540,2,tinta)
+	fondo(306,177,540,1,tinta)
+	rotulo("POLICIALES   /   RUTA 3",316,192,520,20,11,Color("#8a2f1c"))
+	var t := rotulo(titular.to_upper(),316,214,520,64,22,tinta)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var c := rotulo(cuerpo,316,290,520,190,14,tinta)
+	c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	c.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	fondo(316,494,520,1,Color("#9d957f"))
+	rotulo("Cualquier dato, a la comisaría más cercana o al 911.",316,500,520,22,11,Color("#5b554a"))
+	rotulo("E   Seguir",0,606,1152,24,12,Color("#adb4a7"),true)
+
+## Pantalla de cierre del episodio: nombre del final, una frase de Nico y la vuelta al título.
+func final(nombre:String,frase:String,lista:Array):
+	iniciar("final")
+	fondo(0,0,1152,648,Color("#050708"))
+	rotulo("TURNO NOCHE",0,150,1152,28,14,COBRE,true)
+	hud.a_maquina(rotulo(nombre,0,184,1152,80,44,MARFIL,true))
+	var l := rotulo(frase,176,276,800,60,16,COBRE,true)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fondo(536,352,80,1,Color("#5c5245"))
+	elegir(lista,436,380,280,34)
+	rotulo("Prueba 0.5   ·   Ruta 3, km 412   ·   14 NOV 2006",0,596,1152,24,12,Color("#cebda6"),true)
 
 func entrada(e:InputEvent):
 	if escribiendo and e.is_pressed() and not e.is_echo():

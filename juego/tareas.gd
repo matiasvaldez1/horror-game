@@ -480,14 +480,7 @@ func completar(id:String):
 	hecha.emit(id)
 	j.sonido.play_fx("papel",j.nico.cam.global_position)
 	j.hud.aviso(LISTO[id],4.0)
-	# Cada tarea se come unos minutos del reloj.
-	if j.historia.etapa=="turno": j.historia.reloj += 60.0
-	if j.historia.etapa=="tareas":
-		var partes:PackedStringArray = j.hud.reloj.text.split(":")
-		if partes.size()==2:
-			# Nunca pasa de las 02:04: el cierre de las dos lo marca la historia.
-			var minutos := mini(int(partes[0])*60+int(partes[1])+4,124)
-			j.hud.reloj.text = "%02d:%02d" % [minutos/60,minutos%60]
+	# La hora la lleva el episodio: cada tarea hecha acerca la próxima visita y el reloj apura el paso, sin saltos.
 
 ## Para el panel y las pruebas: deja hecha una tarea como si se hubiera jugado.
 func resolver(id:String):

@@ -3,6 +3,7 @@ extends RefCounted
 ## y los eventos transitorios se disparan mediante las acciones del episodio.
 const ESCENAS = [
 	["intro", "00:48", "Inicio"],
+	["relevo", "00:48", "Relevo"],
 	["saludo", "01:17", "Mariana"],
 	["importe", "01:17", "Surtidor"],
 	["caja", "01:17", "Cobro"],
@@ -18,7 +19,10 @@ const ESCENAS = [
 	["duda", "03:27", "Respuesta"],
 	["espera", "03:29", "Alarma"],
 	["golpes", "03:30", "Dos golpes"],
-	["refugio", "03:30", "Refugio"]
+	["refugio", "03:30", "Refugio"],
+	["ayuda", "03:33", "Pedir ayuda"],
+	["planilla", "03:41", "Amanecer"],
+	["arqueo", "03:33", "Seguí trabajando"]
 ]
 
 # Coordenadas de pie y punto de mira. Evitan las hojas móviles y las góndolas.
@@ -69,6 +73,9 @@ static func iniciar(j,indice:int,alarma:bool,revelo:bool):
 	h.elegir_modo("Empezar la historia")
 	if id=="intro": return
 	h.jugar()
+	if id=="relevo":
+		h.relevo()
+		return
 	if hora<"03:00":
 		abrir(j,"frente")
 		var descanso:bool = id in ["ruben","tareas","cierre"]
@@ -92,6 +99,12 @@ static func iniciar(j,indice:int,alarma:bool,revelo:bool):
 				j.playa.campera(true)
 				j.gente.ubicar("hombre",h.VIDRIO,0)
 		if id!="visita": h.conto = revelo
+		if id=="planilla":
+			# El hombre ya se fue: el Renault salió hacia la ruta.
+			j.gente.ocultar("hombre")
+			j.playa.estacionar("ruta")
+			h.pidio = "comisaria"
+		if id in ["ayuda","planilla"]: h.abrio = true
 	var sitio := "Caja"
 	match id:
 		"saludo": sitio = "Renault"
@@ -113,7 +126,13 @@ static func iniciar(j,indice:int,alarma:bool,revelo:bool):
 			sitio = "Teléfono"
 			j.sonido.llamada(h.FIJO)
 		"perdida": sitio = "Depósito"
-		"espera","golpes","refugio":
+		"arqueo":
+			j.sonido.compresor.stop()
+			j.gente.quitar_campera()
+			h.sono = alarma
+			h.programada = false
+			j.gente.acercarse_vidrio("hombre",h.PANO)
+		"espera","golpes","refugio","ayuda","planilla":
 			j.sonido.compresor.stop()
 			j.gente.quitar_campera()
 			if id=="espera":
@@ -129,6 +148,7 @@ static func iniciar(j,indice:int,alarma:bool,revelo:bool):
 					j.sonido.play_fx("golpes",h.CHAPA+Vector3.UP)
 				else:
 					j.gente.ubicar("mariana",Vector3(6.77,0,1.34),.94)
+				if id=="planilla": sitio = "Caja"
 	mover(j,sitio)
 	if id=="refugio":
 		j.nico.position = Vector3(7.92,.02,2.68)

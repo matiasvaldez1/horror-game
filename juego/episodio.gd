@@ -11,7 +11,19 @@ const VIDRIO = Vector3(-1.46,0,-4.61)
 const CHAPA = Vector3(9.32,0,2.05)
 const FIJO = Vector3(1.18,1.15,2.24)
 const MOSTRADOR = Vector3(.08,0,1.13)
+## Donde espera Sergio para el relevo, del lado del cliente.
+const SERGIO = Vector3(.3,0,1.15)
+## Paño de vidrio del frente, a la derecha de la entrada: ahí se pega el hombre.
+const PANO = Vector3(1.8,0,-4.35)
+## Detrás del mostrador, junto al fijo.
+const TELEFONO = Vector3(1.25,0,3.05)
+## Mínimo de juego real antes de cada visita, en segundos.
+const MINIMO_TURNO := 150.0
+const MINIMO_TAREAS := 90.0
+## Climax: desde el fijo se puede pedir ayuda en estas etapas.
+const PEDIR_AYUDA := ["duda","espera","alarma","golpes","entrada","refugio","ayuda","arqueo"]
 const OBJETIVOS = {
+	"relevo":"Sergio me esperaba del otro lado del mostrador para hacer el relevo.",
 	"turno":"Sergio me dejó una lista al lado de la caja. Hasta que caiga alguien, hay tiempo.",
 	"llega":"El Renault blanco acaba de entrar. Esperá a que pare.",
 	"saludo":"Salí por el frente. Hablá con la mujer junto al Renault, en el surtidor 2.",
@@ -41,7 +53,11 @@ const OBJETIVOS = {
 	"golpes":"Escuchaste dos golpes en el depósito. Decidí si abrir la puerta de chapa.",
 	"entrada":"Dejá espacio para que entre Mariana y cerrá la puerta de servicio.",
 	"refugio":"Hablá con Mariana en el depósito.",
-	"fin":"Fin de la prueba. Podés seguir explorando o volver al título desde la pausa."
+	"ayuda":"Mariana miraba el fijo, a la derecha de la caja.",
+	"retirada":"Mirá afuera por el vidrio.",
+	"planilla":"Anotá la novedad en la planilla de relevo, sobre el mostrador.",
+	"arqueo":"Terminá el arqueo en la caja.",
+	"fin":"La noche terminó."
 }
 var j
 var ui
@@ -66,11 +82,27 @@ var intentos := 0
 ## Segundos de respiro después de cada tarea: nada nuevo pasa mientras corre.
 var calma := 0.0
 var marca := 0.0
+## Hora de ficción en minutos desde la medianoche. Avanza sola, sin saltos.
+var minutos := 48.0
+## El hombre y lo que se dijo por la ventanilla.
+var callado := false
+var revelo_el := false
+var encaro := false
+## A quién se llamó desde el fijo: "", "comisaria", "sergio" o "mariana".
+var pidio := ""
+var abrio := false
+## Carteles del final: [hora, frase] o ["diario"].
+var cartas:Array = []
+var fin_carta := 0.0
+var final_nombre := ""
+var final_frase := ""
+var planilla:Area3D
+var tareas_ensayo := {}
+var pista_ensayo := false
 ## Cinemática de entrada: hora y frase de cada cartel.
 const INTRO := [
 	["14 NOV 2006","Ruta 3, kilómetro 412. Llovía desde la tarde y no paraba de pasar camiones."],
-	["00:31","Sergio me dio las llaves, me mostró la caja dos veces y se fue a dormir a la casa de atrás."],
-	["00:40","«Cualquier cosa, el fijo. Y si golpean la chapa, fijate bien quién es.»"],
+	["00:31","Sergio ya me había mostrado la caja dos veces. Antes de irse a dormir a la casa de atrás quería repasar todo una vez más."],
 	["00:48","Mi primera noche solo. A esa hora ya sabía cobrar. Eso creía."],
 ]
 const CARTEL := 6.0
@@ -83,7 +115,7 @@ func preparar(juego,actores,pantallas):
 	audio = j.sonido
 	hud = j.hud
 	ui.aceptada.connect(responder)
-	ui.saltar_corte.connect(func(): if etapa=="intro": reloj = (floorf(reloj/CARTEL)+1.0)*CARTEL)
+	ui.saltar_corte.connect(saltar_cartel)
 	j.tareas.hecha.connect(func(_id): calma = 40.0)
 	ui.pip.connect(audio.voz)
 	ui.tecla_celular.connect(teclear)
@@ -99,6 +131,20 @@ func preparar(juego,actores,pantallas):
 			j.g.cyl(caja_envases,Vector3(x,.31,z),.05,.12,"#274337")
 			j.g.cyl(caja_envases,Vector3(x,.403,z),.023,.09,"#315342")
 	caja_envases.hide()
+	# La planilla de relevo: Sergio firmó arriba, Nico firma abajo a la mañana.
+	var hoja := Node3D.new()
+	j.mundo.add_child(hoja)
+	hoja.position = Vector3(.86,1.021,2.6)
+	hoja.rotation.y = 1.48
+	j.g.box(hoja,Vector3.ZERO,Vector3(.21,.004,.29),"#efe6cc")
+	for i in 5:
+		j.g.box(hoja,Vector3(-.075+i*.035,.003,-.02 if i%2 else -.04),Vector3(.006,.002,.19 if i%2 else .15),"#6f6252")
+	j.g.cyl(hoja,Vector3(.12,.008,.02),.006,.13,"#1f3f8a").rotation.x = PI/2
+	planilla = j.g.action(j.mundo,Vector3(.86,1.05,2.6),Vector3(.34,.12,.26),"planilla_relevo","Leer la planilla de relevo")
+
+func saltar_cartel():
+	if etapa=="intro": reloj = (floorf(reloj/CARTEL)+1.0)*CARTEL
+	elif etapa=="fin" and ui.modo=="corte": reloj = maxf(reloj,fin_carta)
 
 func cursor(visible:bool):
 	if visible: j.tareas.frotando = false
@@ -139,7 +185,7 @@ func elegir_modo(opcion:String):
 		if opcion.begins_with("Retomar"):
 			tarde()
 		else:
-			hud.reloj.text = "00:48"
+			fijar_hora("00:48")
 			cambio("intro")
 			ui.corte(INTRO[0][0],INTRO[0][1])
 
@@ -148,14 +194,34 @@ func cambio(nueva:String,hora:String="",nota:String=""):
 	reloj = 0
 	tramo = 0
 	proximo_aviso = 40
-	if hora!="": hud.reloj.text = hora
+	if hora!="": fijar_hora(hora)
 	cambio_etapa.emit(etapa)
 	ambientar(etapa)
 	if nota!="": hud.aviso(nota,5.4)
 	else: hud.tiempo = 0.0
 
 ## En el clímax no hay recordatorios: el jugador decide con lo que escucha.
-const SIN_AVISO := ["perdida","espera","alarma","golpes","entrada","fin"]
+## Tampoco en el arqueo: nadie empuja a Nico a terminar el turno.
+const SIN_AVISO := ["perdida","espera","alarma","golpes","entrada","ayuda","retirada","arqueo","fin"]
+
+func fijar_hora(hora:String):
+	hud.reloj.text = hora
+	var partes := hora.split(":")
+	if partes.size()==2: minutos = int(partes[0])*60+int(partes[1])
+
+## Lleva la hora de pantalla hacia `hasta` para llegar cuando el reloj de juego toque `meta`.
+## Nunca retrocede ni salta: como mucho apura el paso cuando falta poco.
+func correr_hora(dt:float,hasta:float,meta:float):
+	var resto := hasta-minutos
+	if resto<=0.0: return
+	var ritmo := maxf(resto/maxf(meta-reloj,12.0),25.0/540.0)
+	minutos = minf(hasta,minutos+ritmo*dt)
+	var m := int(minutos)
+	hud.reloj.text = "%02d:%02d" % [m/60%24,m%60]
+
+## Nico no está en medio de nada: sin herramienta ni objeto en la mano.
+func libre() -> bool:
+	return j.objetos.mano==null and not j.tareas.frotando
 
 ## Música de tensión por etapa: [capa, golpe sin posición, tubos que fallan].
 const CLIMA := {
@@ -166,7 +232,8 @@ const CLIMA := {
 	"duda":["tension_pulso","",true], "espera":["tension_drone","",true],
 	"alarma":["tension_pulso","latido_rapido",true], "golpes":["tension_pulso","golpe_tension",true],
 	"entrada":["tension_pulso","respiracion",true], "refugio":["tension_drone","",true],
-	"fin":["","silencio_corte",false],
+	"ayuda":["tension_drone","",true], "retirada":["tension_pulso","",true],
+	"arqueo":["tension_drone","",false], "fin":["","silencio_corte",false],
 }
 
 func ambientar(nueva:String):
@@ -202,6 +269,19 @@ func trasladar(destino:String):
 func caminar(id:String,camino:Array,angulo:float=0.0):
 	gente.andar(id,camino,1.58,angulo)
 
+## Sergio espera del otro lado del mostrador y no le saca los ojos de encima a Nico.
+func relevo():
+	gente.ubicar("sergio",SERGIO,-.15)
+	gente.vigilar("sergio",j.nico.cam,true)
+	cambio("relevo","","WASD   Caminar      Mouse   Mirar")
+
+func despedir_sergio():
+	gente.vigilar("sergio",null,false)
+	if not abierta("frente"): j.accion_puerta("frente")
+	gente.andar("sergio",[Vector3(.1,0,-2.3),Vector3(0,0,-5.3),Vector3(6.5,0,-5.2),Vector3(12.9,0,-4.6),Vector3(13.3,0,2.5),Vector3(13.6,0,7.5)],1.25,0.0)
+	tramo = 2
+	hud.aviso("—Cualquier cosa, el fijo. Chau, pibe.",3.5)
+
 func hablar(accion:String,nombre:String,linea:String,opciones:Array,actor:String=""):
 	pendiente = accion
 	quien = actor
@@ -211,14 +291,18 @@ func hablar(accion:String,nombre:String,linea:String,opciones:Array,actor:String
 		if gesto!="" and gente.has_method("gesto"): gente.gesto(actor,gesto,GESTOS_LUGAR.get(accion))
 	var seguido:bool = j.conversacion.empezar(actor)
 	var voz := actor
+	if voz=="sergio": voz = "diego"
 	if voz=="" and ("Mariana" in nombre or "voz" in nombre.to_lower()): voz = "mariana"
 	ui.dialogo(nombre,linea,opciones,voz,seguido)
 	cursor(true)
 
 ## Gesto que acompaña cada línea. Las líneas sin entrada eligen por el texto.
 const GESTOS := {"pedido":"manos","taller":"asentir","favor":"manos","promesa":"hombros","despedida":"asentir",
-	"envases":"senalar","agua":"asentir","buscar":"hombros","termo":"senalar","protegida":"manos"}
-const GESTOS_LUGAR := {"envases":Vector3(7.5,.4,3.6),"termo":Vector3(10.5,1.0,-2.5)}
+	"envases":"senalar","agua":"asentir","buscar":"hombros","termo":"senalar","protegida":"manos","dos_golpes":"negar",
+	"rel_caja":"senalar","rel_lista":"senalar","rel_chapa":"senalar","rel_ventanilla":"senalar","rel_mate":"senalar","rel_fijo":"senalar"}
+const GESTOS_LUGAR := {"envases":Vector3(7.5,.4,3.6),"termo":Vector3(10.5,1.0,-2.5),
+	"rel_caja":Vector3(-.48,1.27,2.22),"rel_lista":Vector3(-1.0,1.02,1.86),"rel_chapa":Vector3(5.2,1.3,2.6),
+	"rel_ventanilla":Vector3(-1.46,1.4,-4.0),"rel_mate":Vector3(.95,1.0,4.68),"rel_fijo":Vector3(1.18,1.15,2.24)}
 
 func gesto_de(accion:String,linea:String) -> String:
 	if GESTOS.has(accion): return GESTOS[accion]
@@ -228,21 +312,34 @@ func gesto_de(accion:String,linea:String) -> String:
 	return ""
 
 func guardar():
+	var lista:Dictionary = j.tareas.estado()
 	if ensayo:
 		alarma_ensayo = programada
+		tareas_ensayo = lista
+		pista_ensayo = j.gomeria.pista
 		return
 	var datos := ConfigFile.new()
 	datos.set_value("noche","alarma",programada)
+	datos.set_value("noche","tareas",lista)
+	datos.set_value("noche","gomeria",j.gomeria.pista)
 	if datos.save(partida)!=OK: push_warning("No se pudo guardar el punto de reanudación.")
 
 func tarde():
 	var datos := ConfigFile.new()
 	programada = true
+	# Los guardados de la 0.4 no tienen tareas ni gomería: la lista arranca de cero.
+	var lista := {}
+	var pista := false
 	if ensayo:
 		programada = alarma_ensayo
+		lista = tareas_ensayo
+		pista = pista_ensayo
 	elif datos.load(partida)==OK:
 		programada = datos.get_value("noche","alarma",true)
-	for id in ["ruben","hombre","mariana"]: gente.ocultar(id)
+		var guardada = datos.get_value("noche","tareas",{})
+		if guardada is Dictionary: lista = guardada
+		pista = bool(datos.get_value("noche","gomeria",false))
+	for id in ["ruben","hombre","mariana","sergio"]: gente.ocultar(id)
 	for id in j.edificio.puertas:
 		var d:Dictionary = j.edificio.puertas[id]
 		d.hoja.position.x = 0
@@ -257,7 +354,11 @@ func tarde():
 	caja_envases.position = Vector3(7.52,0,3.61)
 	caja_envases.show()
 	j.edificio.noche()
+	# Primero la lista como quedó a las dos; después lo que cambió a las 03:12.
+	j.tareas.restaurar(lista)
 	j.tareas.de_madrugada()
+	j.gomeria.pista = pista
+	j.gomeria.madrugada()
 	cambio("partida","03:12","Se escuchó un portazo del lado del estacionamiento.")
 	audio.play_fx("portazo",Vector3(-10.8,1,-1.62))
 
@@ -287,7 +388,7 @@ func teclear(tecla:String):
 			digitos = ""
 			ui.lcd.text = "--:--"
 			return
-		if sono or etapa in ["alarma","golpes","entrada","refugio","fin"]:
+		if sono or etapa in ["alarma","golpes","entrada","refugio","ayuda","retirada","planilla","arqueo","fin"]:
 			ui.indicacion.text = "Ya pasó la hora"
 			return
 		if etapa not in ["favor","descanso","ruben","envases","tareas","cierre","partida","monitor","regresa","visita","agua","termo","llamada","duda","espera"]:
@@ -316,6 +417,9 @@ func responder(i:int):
 	if ui.modo=="inicio":
 		elegir_modo(ui.opciones[i])
 		return
+	if ui.modo=="final":
+		j.salir(i==0)
+		return
 	if ui.modo!="dialogo": return
 	if quien!="": gente.hablando(quien,false)
 	var turno := pendiente
@@ -324,6 +428,18 @@ func responder(i:int):
 	jugar()
 	if j.tareas.responder(turno,i): return
 	match turno:
+		"rel_caja":
+			hablar("rel_lista","Sergio","Te dejé la lista ahí, pegada al lado de la caja. Lo de arriba no puede faltar. Lo demás, si te da el tiempo.",["Dale. La voy tachando."],"sergio")
+		"rel_lista":
+			hablar("rel_chapa","Sergio","El depósito da afuera por la puerta de chapa. Si golpean la chapa, fijate bien quién es. Rubén golpea dos veces, cortito.",["Dos golpes, Rubén."],"sergio")
+		"rel_chapa":
+			hablar("rel_ventanilla","Sergio","A las dos cerrás el frente y la chapa, y atendés por la ventanilla. Después de las dos no entra nadie. Ni conocidos.",["Ni conocidos."],"sergio")
+		"rel_ventanilla":
+			hablar("rel_mate","Sergio","La pava está en el anafe, atrás tuyo. Yerba hay. Y a las seis firmás la planilla de relevo, abajo de la mía.",["Gracias, Sergio.","¿Y si pasa algo?"],"sergio")
+		"rel_mate":
+			if i==1: hablar("rel_fijo","Sergio","El fijo. Te pegué al lado el número de casa y el de la comisaría. Pero no va a pasar nada, pibe. Es martes.",["Es martes."],"sergio")
+			else: despedir_sergio()
+		"rel_fijo": despedir_sergio()
 		"pedido":
 			hablar("taller","Mariana","Sí, a nombre de Taller El Vasco. Si podés, dame una copia con la patente. Después se me arma un lío.",["Dale. Son treinta de súper."],"mariana")
 		"taller": cambio("importe","","Tenía que cargarle treinta de súper en el dos.")
@@ -352,9 +468,11 @@ func responder(i:int):
 			cambio("tareas","01:52","Rubén se fue. Sergio me había dejado una lista pegada al lado de la caja.")
 		"agua":
 			conto = i==1
+			callado = i==2
 			var frase := "Sí, mi señora. Viene atrás, tapada con la campera. La pobrecita no da más."
 			if conto: frase = "¿A las tres y media te dijo? Mirá vos. Ahora duerme atrás. No hace falta que la llames."
-			hablar("buscar","El hombre",frase,["Te lleno el termo. Esperame acá."],"hombre")
+			if callado: frase = "Gracias, maestro. Bien caliente, ¿eh? Que el viaje es largo."
+			hablar("buscar","El hombre",frase,["Ya vuelvo." if callado else "Te lleno el termo. Esperame acá."],"hombre")
 		"buscar": cambio("agua","","El agua caliente estaba en la cafetera.")
 		"termo":
 			cambio("llamada","03:23","[ Suena el teléfono de la caja ]")
@@ -365,12 +483,14 @@ func responder(i:int):
 			hablar("pasos","Mariana  /  Por teléfono","Saqué el número del ticket. Voy a salir cuando él mire para adentro. Te golpeo dos veces, ¿sí?",["Dos veces. Te espero."])
 		"pasos": cambio("duda","03:27","[ Golpes en el vidrio del frente ]"); audio.play_fx("nudillos",VIDRIO+Vector3.UP)
 		"duda":
-			cambio("espera","03:29")
-			audio.compresor.stop()
-			if i==1: caminar("hombre",[Vector3(-.92,0,-4.79)],-.81)
-			gente.ubicar("mariana",Vector3(11.31,0,-.54),0.0)
-			gente.quitar_campera()
-			caminar("mariana",[Vector3(11.28,0,.38),Vector3(9.43,0,1.36),CHAPA],-PI/2)
+			if i==2:
+				encaro = true
+				hablar("f100","El hombre","No. —Se quedó mirándome sin parpadear—. ¿Quién te habló de una F-100?",["Nadie. Pregunto."],"hombre")
+			else: seguir_duda(i==1)
+		"f100":
+			# Le tocó un dato que no debía tener: se pega al vidrio y no lo suelta.
+			seguir_duda(false)
+			gente.acercarse_vidrio("hombre",PANO)
 		"puerta":
 			if i==0: responder_puerta()
 			else:
@@ -383,21 +503,82 @@ func responder(i:int):
 			if i==0: responder_puerta()
 			else:
 				caminar("mariana",[Vector3(11.15,0,.4),Vector3(11.18,0,-.57)],PI)
-				terminar("Me quedé quieto. Escuché cómo se alejaba y después, otra vez, los dos golpes. Esta vez en el vidrio de adelante.")
+				audio.play_fx("nudillos",VIDRIO+Vector3.UP)
+				if pidio!="":
+					cambio("retirada","","Me quedé quieto. Escuché cómo se alejaba. Del lado de la ruta venía una luz.")
+				else:
+					hablar("quieto","Nico","Me quedé quieto. Escuché cómo se alejaba y después, otra vez, los dos golpes. Esta vez en el vidrio de adelante.",["Volver a la caja"])
+		"quieto":
+			gente.acercarse_vidrio("hombre",PANO)
+			cambio("arqueo")
 		"protegida":
 			audio.play_fx("nudillos",VIDRIO+Vector3.UP)
-			terminar("Sonaron dos golpes en el vidrio. Después otros dos. Mariana me agarró del brazo. «No le abras. Así golpeaba él cuando volvía de trabajar».")
-		"cierre":
-			if i==1: j.salir(true)
+			hablar("dos_golpes","Mariana","Dos golpes en el vidrio. Otros dos. —No le abras. Así golpeaba él cuando volvía de trabajar.",["Ya llamé. Están viniendo." if pidio!="" else "Voy a pedir ayuda."],"mariana")
+		"dos_golpes":
+			if pidio!="": cambio("retirada")
+			else: cambio("ayuda","","Mariana miraba el teléfono de la caja.")
+		"marcar":
+			if i==0: hablar("comisaria","Comisaría  /  Por teléfono","Comisaría, buenas noches.",["Llamo de la estación Pampa, kilómetro 412. Hay un hombre afuera y una chica que necesita ayuda."])
+			elif i==1: hablar("casa","Sergio  /  Por teléfono","¿Nico? ¿Qué pasó?",["Hay un tipo afuera. Hay una chica que necesita ayuda."])
+		"comisaria":
+			hablar("ayuda_viene","Comisaría  /  Por teléfono","Ya sale un móvil. No le abra a nadie y quédese adentro.",["Gracias."])
+			pidio = "comisaria"
+		"casa":
+			hablar("ayuda_viene","Sergio  /  Por teléfono","Voy para allá. Llamo yo a la comisaría. No abras el frente, ¿me escuchaste?",["Sí."])
+			pidio = "sergio"
+		"ayuda_viene":
+			if etapa in ["ayuda","arqueo"]: cambio("retirada")
+			else: hud.aviso("Colgué. Ahora había que esperar.")
+		"firma":
+			audio.play_fx("papel",planilla.global_position)
+			terminar("amanecer")
+		"arqueo":
+			if i==0: terminar("seguir")
+
+func seguir_duda(paso:bool):
+	cambio("espera","03:29")
+	audio.compresor.stop()
+	if paso: caminar("hombre",[Vector3(-.92,0,-4.79)],-.81)
+	gente.ubicar("mariana",Vector3(11.31,0,-.54),0.0)
+	gente.quitar_campera()
+	caminar("mariana",[Vector3(11.28,0,.38),Vector3(9.43,0,1.36),CHAPA],-PI/2)
 
 func responder_puerta():
+	abrio = true
 	j.accion_puerta("servicio")
 	cambio("entrada","","Me corrí para dejarla pasar.")
 
-func terminar(frase:String):
+## Arma los carteles del final según lo que pasó en la noche y los pasa como en la entrada.
+func terminar(ruta:String):
 	if tocando: apagar()
-	cambio("fin","03:31")
-	hablar("cierre","Fin de la prueba 0.4",frase,["Seguir explorando","Volver al título"])
+	gente.vigilar("hombre",null,false)
+	cartas = []
+	if ruta=="amanecer":
+		var llegada := "El Renault salió sin prender las luces. El móvil llegó once minutos después y se quedó hasta que aclaró."
+		if pidio=="sergio": llegada = "Sergio cruzó el playón con una linterna y el handy. El Renault ya doblaba hacia la ruta."
+		elif pidio=="mariana": llegada = "Llamó ella. Yo no me había movido de al lado de la caja. El Renault se fue antes de que llegara el móvil."
+		cartas.append(["03:41",llegada])
+		if not abrio:
+			cartas.append(["03:52","La encontraron sentada contra la chapa del baño, del lado de afuera. No me miró cuando pasó por la ventanilla."])
+		if encaro:
+			cartas.append(["04:30","Al oficial le conté lo de la F-100 gris. Tito la tenía anotada en el libro de la gomería, con fecha del lunes."])
+		elif callado and revelo_el:
+			cartas.append(["04:30","Nadie le había hablado de ninguna señora esa noche. La nombró él solo, del otro lado del vidrio."])
+		elif conto:
+			cartas.append(["04:30","Mariana no volvió a preguntarme por la alarma. Yo tampoco supe qué decirle."])
+		cartas.append(["06:00","Sergio llegó con el termo lleno. Leyó la planilla dos veces, firmó abajo de la mía y me cebó un mate."])
+		final_nombre = "AMANECER"
+		final_frase = "Mariana se fue a las siete, en un remís, con el ticket del taller en el bolsillo." if abrio else "A Mariana se la llevó el móvil. Nunca supe a dónde."
+	else:
+		cartas.append(["05:40","Terminé el arqueo. Treinta pesos de súper en la cuenta del taller. Cerraba justo, al centavo."])
+		if encaro: cartas.append(["05:52","No le conté a nadie lo de la F-100. Al libro de la gomería no lo volví a abrir."])
+		elif conto: cartas.append(["05:52","Por la ventanilla le había contado lo de las tres y media. Traté de no pensarlo más."])
+		cartas.append(["06:00","Sergio llegó con el termo. Me preguntó cómo había ido. Le dije que había sido una noche tranquila."])
+		cartas.append(["diario"])
+		final_nombre = "SEGUÍ TRABAJANDO"
+		final_frase = "Todavía cobro de noche. Cuando golpean dos veces, tardo en abrir."
+	cambio("fin","06:00")
+	tramo = -1
 
 func avanzar(dt:float):
 	if not activo or j.pausa: return
@@ -416,14 +597,33 @@ func avanzar(dt:float):
 				ui.corte(INTRO[cartel][0],INTRO[cartel][1])
 			if cartel>=INTRO.size():
 				jugar()
-				cambio("turno","","WASD    Caminar      E    Usar      Tab    Lista del turno")
+				relevo()
+		"relevo":
+			correr_hora(dt,51.0,150.0)
+			if tramo==0 and reloj>9.0:
+				# Si Nico no se acerca, Sergio lo llama: la E se aprende mirándolo.
+				tramo = 1
+				hud.aviso("—Nico. Vení un cachito, que me voy.",3.5)
+				gente.gesto("sergio","manos")
+			elif tramo>=2:
+				var puerta:Dictionary = j.edificio.puertas.frente
+				if tramo==2 and gente.posicion("sergio").z<-5.0 and puerta.abierta and not puerta.moviendo:
+					j.accion_puerta("frente")
+					tramo = 3
+				if not gente.en_camino("sergio"):
+					gente.ocultar("sergio")
+					cambio("turno","","Me quedé solo. La lista estaba al lado de la caja.      Tab   Lista del turno")
 		"turno":
 			# La primera media hora es tranquila: lista, mate y estación vacía.
-			# Mariana llega después de un par de tareas o, si no, cuando pasó un buen rato.
-			var minutos := mini(48+int(reloj/15.0),76)
-			hud.reloj.text = "%02d:%02d" % [minutos/60,minutos%60]
+			# Mariana llega después de un mínimo de juego y un par de tareas o, si no, cuando pasó un buen rato.
+			# La hora de pantalla corre hacia las 01:16 al ritmo de esa llegada y entra cuando Nico tiene las manos libres.
 			var hechas:int = j.tareas.cuantas()
-			if calma<=0.0 and ((hechas>=2 and reloj>60) or (hechas>=1 and reloj>300) or reloj>540):
+			var meta := 540.0
+			if hechas>=2: meta = MINIMO_TURNO
+			elif hechas>=1: meta = 300.0
+			meta = maxf(meta,reloj+calma)
+			correr_hora(dt,76.0,meta)
+			if reloj>=meta and calma<=0.0 and minutos>=75.5 and (libre() or reloj>meta+90.0):
 				trasladar("dos")
 				cambio("llega","01:17","Se escucharon ruedas en la piedra. Alguien entraba a la estación.")
 		"llega":
@@ -453,7 +653,10 @@ func avanzar(dt:float):
 				if abierta("servicio"): cambio("envases")
 		"tareas":
 			if reloj>6: gente.ocultar("ruben")
-			if j.tareas.obligatorias() and calma<=0.0 and reloj>20.0:
+			var listas:bool = j.tareas.obligatorias()
+			var meta := maxf(MINIMO_TAREAS if listas else 400.0,reloj+calma)
+			correr_hora(dt,124.0,meta)
+			if listas and calma<=0.0 and reloj>=MINIMO_TAREAS and minutos>=123.5 and (libre() or reloj>meta+60.0):
 				cambio("cierre","02:05","Con eso alcanzaba. Sergio había dicho que a las dos cerrara todo.")
 		"cierre":
 			if reloj>6: gente.ocultar("ruben")
@@ -475,7 +678,22 @@ func avanzar(dt:float):
 				tramo=1
 			elif tramo==1 and not gente.en_camino("hombre"):
 				audio.play_fx("nudillos",VIDRIO+Vector3.UP)
+				gente.vigilar("hombre",j.nico.cam,true)
 				cambio("visita","","[ Alguien golpea la ventanilla a la izquierda de la entrada ]")
+		"agua":
+			# Nadie le nombró a Mariana, pero él sí. Se dice una vez, para quien lo escuche.
+			if callado and not revelo_el and reloj>4.0:
+				revelo_el = true
+				audio.voz("hombre")
+				hud.aviso("—La señora duerme atrás, ¿viste? No le hagas ruido con la cafetera.",5.5)
+		"duda":
+			# Si Nico no vuelve a la ventanilla, el hombre se pega al vidrio.
+			if tramo==0 and reloj>10.0:
+				tramo = 1
+				gente.acercarse_vidrio("hombre",PANO)
+			elif tramo==1 and reloj>18.0:
+				tramo = 2
+				audio.play_fx("nudillos",PANO+Vector3.UP*1.4)
 		"llamada":
 			if reloj>24:
 				audio.descolgar()
@@ -497,6 +715,7 @@ func avanzar(dt:float):
 				if tocando:
 					hud.aviso("—¿No la ibas a despertar a las tres y media?" if conto else "—¿Vas a atender eso?",3.0)
 				else:
+					gente.vigilar("hombre",null,false)
 					caminar("hombre",[Vector3(.24,0,-4.72),Vector3(4.7,0,-5.13)],PI/2)
 					hud.aviso("[ Dos golpes en la puerta de chapa ]")
 				cambio("golpes")
@@ -516,15 +735,71 @@ func avanzar(dt:float):
 				hud.aviso("—Cerrá, por favor.")
 			elif tramo==2 and not abierta("servicio"):
 				cambio("refugio","","Mariana se quedó al lado de los cajones.")
+		"ayuda":
+			# Si Nico no llama, ella lo pide. Y si sigue sin moverse, llama ella: no hay final forzado.
+			if tramo==0 and reloj>12.0:
+				tramo = 1
+				hud.aviso("—Nico, ¿me prestás el teléfono?",4.0)
+			elif tramo==1 and reloj>32.0:
+				tramo = 2
+				hud.aviso("—Nico. El fijo. Por favor.",4.0)
+			elif tramo==2 and reloj>55.0:
+				tramo = 3
+				pidio = "mariana"
+				caminar("mariana",[Vector3(5.6,0,2.6),Vector3(3.4,0,2.95),TELEFONO],PI)
+				hud.aviso("Mariana pasó al lado mío y fue hasta el fijo.",4.0)
+			elif tramo==3 and not gente.en_camino("mariana"):
+				tramo = 4
+				marca = reloj
+				audio.play_fx("tecla",FIJO)
+			elif tramo==4 and reloj>marca+6.0:
+				cambio("retirada","","Mariana colgó. —Ya vienen.")
+		"retirada":
+			if tramo==0 and reloj>3.5:
+				tramo = 1
+				gente.vigilar("hombre",null,false)
+				caminar("hombre",[Vector3(.3,0,-5.6),PLAYA,CONDUCTOR],0.0)
+				hud.aviso("Sobre la ruta, lejos, se prendió una luz." if pidio!="sergio" else "En la casa de atrás se prendió una luz.",4.0)
+			elif tramo==1 and not gente.en_camino("hombre"):
+				tramo = 2
+				gente.ocultar("hombre")
+				audio.play_fx("portazo",CONDUCTOR)
+				trasladar("ruta")
+			elif tramo==2 and not playa.moviendo:
+				cambio("planilla","03:41","El Renault dobló hacia la ruta sin prender las luces.")
+		"fin":
+			# Mismos carteles que la entrada; el diario dura el doble.
+			var desde := 0.0
+			var i := 0
+			while i<cartas.size():
+				var dura:float = CARTEL*(2.0 if cartas[i][0]=="diario" else 1.0)
+				if reloj<desde+dura: break
+				desde += dura
+				i += 1
+			if i<cartas.size():
+				if i!=tramo:
+					tramo = i
+					fin_carta = desde+CARTEL*(2.0 if cartas[i][0]=="diario" else 1.0)
+					if cartas[i][0]=="diario": ui.diario("VIERNES 17 DE NOVIEMBRE DE 2006","Buscan a una mujer que viajaba por la ruta 3",DIARIO)
+					else: ui.corte(cartas[i][0],cartas[i][1])
+			elif tramo<cartas.size():
+				tramo = cartas.size()
+				cursor(true)
+				ui.final(final_nombre,final_frase,["Volver al título","Salir"])
+
+const DIARIO := "Su familia pidió colaboración para dar con el paradero de Mariana E., de 34 años. Fue vista por última vez el martes a la noche en una estación de servicio del kilómetro 412. Viajaba en un Renault 9 blanco, patente BXR 406.\n\nSu ex pareja declaró que esa noche ella siguió viaje sola. La causa fue caratulada como averiguación de paradero."
 
 func texto_accion(id:String) -> String:
 	var nombres := {
 		"importe/surtidor2":"Elegir importe", "pico/surtidor2":"Devolver el pico",
 		"patente/auto":"Anotar la patente", "caja/caja":"Registrar la venta", "ticket/ticket":"Entregar el ticket",
 		"agua/cafe":"Llenar el termo", "termo/ventana":"Pasar el termo", "visita/ventana":"Atender por ventanilla",
-		"llamada/fijo":"Atender el teléfono","duda/ventana":"Responderle", "golpes/servicio":"Escuchar a Mariana",
-		"perdida/servicio":"Escuchar detrás de la puerta", "ruben/servicio":"Abrirle a Rubén"
+		"llamada/fijo":"Atender el teléfono","duda/ventana":"Responderle", "golpes/servicio":"Escuchar detrás de la chapa",
+		"perdida/servicio":"Escuchar detrás de la puerta", "ruben/servicio":"Abrirle a Rubén",
+		"relevo/sergio":"Hablar con Sergio", "ayuda/fijo":"Llamar desde el fijo",
+		"planilla/planilla_relevo":"Anotar la novedad y firmar", "arqueo/caja":"Terminar el arqueo"
 	}
+	if id=="fijo" and etapa in PEDIR_AYUDA and pidio=="": return "Pedir ayuda por el fijo"
 	return nombres.get(etapa+"/"+id,"")
 
 func accion(id:String) -> bool:
@@ -550,7 +825,8 @@ func accion(id:String) -> bool:
 			return true
 		if id=="servicio" and etapa=="golpes":
 			if tocando: apagar()
-			hablar("puerta","Mariana  /  Al otro lado de la chapa","Nico, abrime. Soy yo. Está mirando para el otro lado.",["Abrirle y dejarla pasar","Pedirle que espere"])
+			# Hasta que habla, la chapa no dice quién golpea.
+			hablar("puerta","Una voz  /  Al otro lado de la chapa","Nico, soy Mariana. Abrime. Está mirando para el otro lado.",["Abrirle y dejarla pasar","Pedirle que espere"])
 			return true
 		if id=="servicio" and etapa=="entrada":
 			if tramo<2: hud.aviso("Tenía que dejarla pasar primero.")
@@ -559,18 +835,37 @@ func accion(id:String) -> bool:
 		if id=="servicio" and etapa=="perdida":
 			hablar("pasos","Una voz  /  Desde el costado","¡Nico! Soy la del Renault. Me escondí en el baño. Distraelo. Cuando vuelva a golpear dos veces, abrime.",["Voy a la ventana. Quedate ahí."])
 			return true
-		if etapa in ["partida","monitor","regresa","visita","agua","termo","llamada","perdida","duda","espera","alarma","golpes","entrada","refugio"]:
+		if etapa in ["partida","monitor","regresa","visita","agua","termo","llamada","perdida","duda","espera","alarma","golpes","entrada","refugio","ayuda","retirada","planilla","arqueo"]:
 			if id=="frente" and etapa in ["visita","termo","duda"]:
 				return accion("ventana")
 			hud.aviso("Después de las dos atendía por ventanilla.")
 			return true
 		return false
 	match id:
+		"sergio":
+			if etapa=="relevo" and tramo<2:
+				hablar("rel_caja","Sergio","Bueno, pibe, me voy. La caja ya la sabés: vale, patente y la copia de la izquierda para el cliente. Lo del taller va a cuenta.",["Vale, patente, copia."],"sergio")
+			else: hud.aviso("Sergio ya se iba.")
+		"planilla_relevo":
+			if etapa=="planilla":
+				hablar("firma","Planilla de relevo","Entrega: Sergio, 00:48. Recibe: Nico. Novedades del turno: dejé un renglón para cada cosa y no me alcanzó.",["Anotar lo que pasó y firmar"])
+			else:
+				audio.play_fx("papel",planilla.global_position)
+				j.ver("planilla","PAMPA    /    Planilla de relevo","Martes 14 de noviembre de 2006\n\nEntrega     Sergio  ·  00:48\nRecibe       ____________\n\nNovedades   Sin novedad. Envases para Rubén.\n\nFirma de quien recibe   ____________")
 		"mariana":
 			if etapa=="saludo":
 				hablar("pedido","Mariana","Buenas. ¿Me ponés treinta de súper? Disculpá, ¿siguen tomando la cuenta del taller?",["Sí. ¿Te hago un vale?"],"mariana")
 			elif etapa=="refugio":
-				hablar("protegida","Mariana","¿Le dijiste que me ibas a despertar?" if conto else "Gracias. ¿Puedo usar el teléfono? No me queda batería.",["Le conté lo de la alarma. Perdoname." if conto else "Sí, vení. Está al lado de la caja."],"mariana")
+				var linea := "Gracias. ¿Puedo usar el teléfono? No me queda batería."
+				var respuesta := "Sí. Está al lado de la caja."
+				if conto:
+					linea = "¿Por qué le dijiste que me ibas a despertar? Por eso sabía dónde estaba."
+					respuesta = "No sabía quién era. Perdoname."
+				elif pidio!="":
+					linea = "Gracias. ¿Llamaste a alguien?"
+					respuesta = "Sí. Están viniendo."
+				hablar("protegida","Mariana",linea,[respuesta],"mariana")
+			elif etapa=="ayuda": hud.aviso("—El fijo, Nico.")
 			elif etapa=="favor": celular()
 			elif etapa=="ticket": return accion("ticket")
 			else: hud.aviso(OBJETIVOS.get(etapa,"No quise interrumpirla."))
@@ -604,6 +899,9 @@ func accion(id:String) -> bool:
 				hablar("chapa","Caja  /  Cuenta del taller","Súper · 15,79 litros · $ 30,00. ¿Qué patente va en el vale?",["BRX 406","BXR 460","BXR 406"])
 			elif etapa=="ticket": return accion("ticket")
 			elif etapa in ["llega","saludo","importe","cargando","pico","patente"]: hud.aviso(OBJETIVOS[etapa])
+			elif etapa=="arqueo":
+				audio.play_fx("caja",Vector3(-.51,1.24,2.23))
+				hablar("arqueo","Caja  /  Arqueo","Treinta pesos de súper en la cuenta del taller. El resto, en cero. Afuera, alguien seguía parado contra el vidrio.",["Cerrar la caja y terminar el turno","Todavía no"])
 			else: return false
 		"ticket":
 			if etapa=="ticket":
@@ -638,14 +936,27 @@ func accion(id:String) -> bool:
 			return false
 		"hombre","ventana":
 			match etapa:
-				"visita": hablar("agua","El hombre","Buenas, maestro. ¿Me llenás el termo? Estoy haciendo ruta desde anoche.",["¿Y la mujer que manejaba el Renault?","¿Viene con la chica que me pidió que la despierte a las tres y media?"],"hombre")
-				"termo": hablar("termo","El hombre","Gracias. Che… ¿No tendrás otra llave del baño? Está ocupado hace rato.",["Se traba de adentro. Ahí me están llamando."],"hombre")
-				"duda": hablar("duda","El hombre","¿Quién era? Me pareció escuchar la voz de mi mujer.",["Mi vieja. Siempre llama a esta hora.","El encargado. Está por llegar."],"hombre")
+				"visita": hablar("agua","El hombre","Buenas, maestro. ¿Me llenás el termo? Estoy haciendo ruta desde anoche.",["¿Y la mujer que manejaba el Renault?","¿Viene con la chica que me pidió que la despierte a las tres y media?","Dale, dejame el termo ahí."],"hombre")
+				"termo":
+					var linea := "Gracias. Che… ¿No tendrás otra llave del baño? Está ocupado hace rato."
+					if callado and not revelo_el:
+						revelo_el = true
+						linea = "Gracias. La señora duerme atrás, ¿viste? Che… ¿No tendrás otra llave del baño? Está ocupado hace rato."
+					hablar("termo","El hombre",linea,["Se traba de adentro. Ahí me están llamando."],"hombre")
+				"duda":
+					var opciones := ["Mi vieja. Siempre llama a esta hora.","El encargado. Está por llegar."]
+					if j.gomeria.pista: opciones.append("¿Usted tiene una F-100 gris?")
+					hablar("duda","El hombre","¿Quién era? Me pareció escuchar la voz de mi mujer.",opciones,"hombre")
 				_: hud.aviso("El vidrio me devolvía mi propio reflejo.")
 		"fijo":
 			if etapa=="llamada":
 				audio.descolgar()
 				hablar("fijo","Mariana  /  Por teléfono","Soy la chica del Renault. Estoy en el baño del costado. El hombre que está ahí no vino conmigo.",["¿Cómo hizo para llevarse el auto?"])
+			elif etapa in PEDIR_AYUDA:
+				if pidio!="": hud.aviso("Ya había llamado. Quedaba esperar.")
+				else:
+					audio.play_fx("clic",FIJO)
+					hablar("marcar","Fijo","Al lado del teléfono estaban los dos números que había pegado Sergio con cinta.",["Comisaría","La casa de Sergio","Colgar"])
 			else: hud.aviso("Había tono.")
 		_: return false
 	return true
