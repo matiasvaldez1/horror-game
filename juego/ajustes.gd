@@ -1,0 +1,228 @@
+extends Control
+## Las preferencias se aplican antes de que empiecen los bucles de ambiente.
+const ARCHIVO := "user://ajustes.cfg"
+const INICIAL := {
+	"Master":35, "Ambiente":60, "Radio":50, "Efectos":80, "Pasos":65, "Alertas":60,
+	"sensibilidad":23, "campo":65, "balanceo":true, "pantalla":false, "silencio":false
+}
+const NOMBRES := ["General","Ambiente","Radio","Efectos","Pasos","Alertas"]
+const COBRE := Color("#f2ac6c")
+const CREMA := Color("#f0e6d1")
+const GRIS := Color("#b1bcb7")
+var j
+var valores := INICIAL.duplicate()
+var controles := {}
+var cifras := {}
+var muestra:AudioStreamPlayer
+var estado:Label
+var guardar_luego:Timer
+var archivo := ARCHIVO
+var canal_prueba := "Master"
+var probar:Button
+
+func cargar(juego):
+	j = juego
+	hide()
+	if j.prueba: return
+	archivo = j.get_tree().get_meta(&"tn_archivo_ajustes",ARCHIVO)
+	var cfg := ConfigFile.new()
+	if cfg.load(archivo)==OK:
+		for clave in INICIAL:
+			var valor = cfg.get_value("ajustes",clave,INICIAL[clave])
+			if typeof(valor)!=typeof(INICIAL[clave]): continue
+			if valor is int:
+				var rango := limites(clave)
+				valor = clampi(valor,rango.x,rango.y)
+			valores[clave] = valor
+	aplicar()
+
+func limites(clave:String) -> Vector2i:
+	match clave:
+		"sensibilidad": return Vector2i(5,65)
+		"campo": return Vector2i(50,90)
+		_: return Vector2i(0,100)
+
+func aplicar():
+	for canal in j.sonido.CANALES:
+		var indice := AudioServer.get_bus_index(canal)
+		var v:int = valores[canal]
+		AudioServer.set_bus_volume_db(indice,linear_to_db(maxi(v,1)/100.0))
+		AudioServer.set_bus_mute(indice,v==0 or (canal=="Master" and valores.silencio))
+	j.nico.sensibilidad = valores.sensibilidad/10000.0
+	j.nico.balanceo = valores.balanceo
+	j.nico.campo_visual = valores.campo
+	j.nico.cam.fov = j.nico.campo_visual
+	if DisplayServer.get_name()!="headless":
+		var ventana:Window = j.get_window()
+		var completa := ventana.mode in [Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
+		if completa!=valores.pantalla:
+			ventana.mode = Window.MODE_FULLSCREEN if valores.pantalla else Window.MODE_WINDOWED
+
+func guardar():
+	guardar_luego.stop()
+	var cfg := ConfigFile.new()
+	for clave in valores: cfg.set_value("ajustes",clave,valores[clave])
+	var ok := cfg.save(archivo)==OK
+	estado.text = "Cambios guardados" if ok else "No se pudo guardar"
+	if not ok: push_warning("No se pudo guardar "+archivo)
+
+func cambiar(clave:String,valor):
+	valores[clave] = valor
+	if clave in j.sonido.CANALES: canal_prueba = clave
+	aplicar()
+	refrescar()
+	estado.text = "Guardando…"
+	guardar_luego.start()
+
+func alternar_pantalla():
+	if j.prueba: return
+	cambiar("pantalla",j.get_window().mode not in [Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN])
+
+func restablecer():
+	valores = INICIAL.duplicate()
+	canal_prueba = "Master"
+	muestra.stop()
+	aplicar()
+	refrescar()
+	guardar()
+
+func abrir():
+	if j.dev: j.dev.hide()
+	j.ui.hide()
+	j.hud.menu.hide()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	refrescar()
+	show()
+	controles.Master.grab_focus()
+
+func cerrar():
+	if j.dev: j.dev.show()
+	muestra.stop()
+	if guardar_luego and not guardar_luego.is_stopped(): guardar()
+	hide()
+	j.ui.visible = not j.pausa
+	j.hud.menu.visible = j.pausa
+	if j.pausa: j.hud.boton_ajustes.grab_focus()
+
+func al_salir():
+	if muestra: muestra.stop()
+	if guardar_luego and not guardar_luego.is_stopped(): guardar()
+
+func refrescar():
+	for clave in controles:
+		var valor = valores[clave]
+		if valor is bool:
+			controles[clave].text = "Sí" if valor else "No"
+			controles[clave].set_pressed_no_signal(valor)
+		else:
+			controles[clave].set_value_no_signal(valor)
+			cifras[clave].text = str(valor)+("°" if clave=="campo" else "" if clave=="sensibilidad" else "%")
+	var nombre:String = NOMBRES[j.sonido.CANALES.find(canal_prueba)]
+	probar.text = "Probar · "+nombre
+	probar.disabled = valores.silencio or valores.Master==0 or valores[canal_prueba]==0
+
+func escuchar():
+	muestra.stop()
+	muestra.bus = canal_prueba
+	muestra.play()
+
+func texto(t:String,x:int,y:int,w:int,tam:=18,color:=CREMA) -> Label:
+	var l:Label = j.hud.rotulo(self,t,Vector2(x,y),Vector2(w,38),tam)
+	l.add_theme_constant_override("outline_size",0)
+	l.add_theme_color_override("font_color",color)
+	l.mouse_filter = MOUSE_FILTER_IGNORE
+	return l
+
+func caja(color:Color,borde:=Color.TRANSPARENT) -> StyleBoxFlat:
+	var e := StyleBoxFlat.new()
+	e.bg_color = color
+	e.set_corner_radius_all(3)
+	e.border_color = borde
+	e.set_border_width_all(1)
+	return e
+
+func boton(t:String,x:int,y:int,w:int,accion:Callable,principal:=false) -> Button:
+	var b := Button.new()
+	b.text = t
+	b.position = Vector2(x,y)
+	b.size = Vector2(w,38)
+	b.add_theme_font_override("font",j.hud.letra)
+	b.add_theme_font_size_override("font_size",17)
+	b.add_theme_stylebox_override("normal",caja(COBRE if principal else Color("#283332")))
+	b.add_theme_stylebox_override("hover",caja(Color("#ffca94") if principal else Color("#394745")))
+	b.add_theme_stylebox_override("pressed",caja(Color("#553921"),COBRE))
+	b.add_theme_stylebox_override("focus",caja(Color.TRANSPARENT,CREMA))
+	b.add_theme_color_override("font_color",Color("#181e1a") if principal else CREMA)
+	b.add_theme_color_override("font_hover_color",Color("#181e1a") if principal else CREMA)
+	b.add_theme_color_override("font_pressed_color",COBRE)
+	b.add_theme_color_override("font_focus_color",Color("#181e1a") if principal else CREMA)
+	add_child(b)
+	b.pressed.connect(accion)
+	return b
+
+func barra(clave:String,t:String,x:int,y:int,ancho:int,margen:int):
+	texto(t,x,y,margen)
+	var numero := texto("",x+ancho-52,y,52,18,COBRE)
+	numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cifras[clave] = numero
+	var b := HSlider.new()
+	b.position = Vector2(x+margen,y+2)
+	b.size = Vector2(ancho-margen-65,34)
+	var rango := limites(clave)
+	b.min_value = rango.x
+	b.max_value = rango.y
+	b.step = 1
+	b.scrollable = false
+	for tipo in ["slider","grabber_area","grabber_area_highlight"]:
+		var estilo := caja(Color("#404a49") if tipo=="slider" else COBRE)
+		estilo.content_margin_top = 3
+		estilo.content_margin_bottom = 3
+		b.add_theme_stylebox_override(tipo,estilo)
+	add_child(b)
+	controles[clave] = b
+	b.value_changed.connect(func(v): cambiar(clave,roundi(v)))
+
+func interruptor(clave:String,t:String,x:int,y:int,ancho:int):
+	texto(t,x,y,ancho-90)
+	var b := boton("",x+ancho-84,y,84,func(): cambiar(clave,not valores[clave]))
+	b.toggle_mode = true
+	controles[clave] = b
+
+func montar():
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_STOP
+	z_index = 20
+	guardar_luego = Timer.new()
+	add_child(guardar_luego)
+	guardar_luego.one_shot = true
+	guardar_luego.wait_time = .35
+	guardar_luego.ignore_time_scale = true
+	guardar_luego.timeout.connect(guardar)
+	muestra = AudioStreamPlayer.new()
+	add_child(muestra)
+	muestra.stream = j.sonido._clip("caja")
+	muestra.volume_db = -12
+	j.hud.rect(self,Vector2.ZERO,Vector2(1152,648),Color("#040606ab"))
+	j.hud.rect(self,Vector2(72,46),Vector2(1008,556),Color("#101717fa"))
+	j.hud.rect(self,Vector2(72,46),Vector2(6,556),COBRE)
+	texto("Ajustes",116,78,360,36)
+	estado = texto("Guardado automático",655,78,377,16,GRIS)
+	estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for y in [135,519]:
+		j.hud.rect(self,Vector2(116,y),Vector2(916,1),Color("#3a4341"))
+	j.hud.rect(self,Vector2(580,160),Vector2(1,334),Color("#3a4341"))
+	texto("SONIDO",116,148,320,16,COBRE)
+	for i in NOMBRES.size():
+		barra(j.sonido.CANALES[i],NOMBRES[i],116,191+i*43,425,118)
+	interruptor("silencio","Silenciar todo",116,456,425)
+	texto("CÁMARA Y PANTALLA",619,148,410,16,COBRE)
+	barra("sensibilidad","Sensibilidad",619,191,413,173)
+	barra("campo","Campo de visión",619,234,413,173)
+	interruptor("balanceo","Balanceo al caminar",619,288,413)
+	interruptor("pantalla","Pantalla completa",619,340,413)
+	texto("Ajustá un volumen y probalo con",619,393,418,16,GRIS)
+	texto("el sonido de la caja.",619,416,418,16,GRIS)
+	probar = boton("",619,456,413,escuchar)
+	boton("Restablecer",116,542,176,restablecer)
+	boton("Volver  [Esc]",822,542,210,cerrar,true)
+	refrescar()

@@ -1,0 +1,84 @@
+extends CharacterBody3D
+signal pisada
+var cam := Camera3D.new()
+var altura := 1.7
+var sensibilidad := .0023
+var distancia := 0.0
+var fase := 0.0
+var enfocar := false
+var balanceo := true
+var campo_visual := 65.0
+
+func _ready():
+	var capsula := CapsuleShape3D.new()
+	capsula.radius = .256
+	capsula.height = 1.78
+	var forma := CollisionShape3D.new()
+	forma.shape = capsula
+	forma.position.y = .90
+	add_child(forma)
+	# Nico no empuja ni frena los objetos sueltos.
+	collision_layer = 16
+	collision_mask = 1
+	add_child(cam)
+	floor_snap_length = .18
+	cam.near = .04
+	cam.far = 135
+	cam.fov = campo_visual
+	cam.current = true
+	inicio()
+
+func inicio():
+	position = Vector3(-.17,.04,4.27)
+	rotation.y = .04
+	cam.position = Vector3.UP*altura
+	cam.rotation.x = -.157
+	velocity = Vector3.ZERO
+
+func mirar(delta:Vector2):
+	rotate_y(-delta.x*sensibilidad)
+	cam.rotation.x = clampf(cam.rotation.x-delta.y*sensibilidad,-1.45,1.45)
+
+func eje(pos,neg) -> float:
+	return float(Input.is_physical_key_pressed(pos))-float(Input.is_physical_key_pressed(neg))
+
+func caminar(dt:float):
+	var marcha := Vector3(eje(KEY_D,KEY_A),0,eje(KEY_S,KEY_W)).normalized()
+	var velocidad := 3.65 if Input.is_key_pressed(KEY_SHIFT) else 2.04
+	if enfocar: velocidad = 1.23
+	var objetivo := transform.basis*marcha*velocidad
+	velocity.x = move_toward(velocity.x,objetivo.x,dt*16)
+	velocity.z = move_toward(velocity.z,objetivo.z,dt*16)
+	velocity.y = -1.4 if is_on_floor() else velocity.y - dt*16
+	var antes := position
+	move_and_slide()
+	var paso := Vector2(position.x-antes.x,position.z-antes.z).length()
+	if is_on_floor():
+		distancia += paso
+		fase += paso*4.2
+		if distancia>=.75:
+			distancia=0
+			pisada.emit()
+	if position.y < -1.5: inicio()
+	var mov := sin(fase*2.0)*.014 if paso>.001 and balanceo and not enfocar else 0.0
+	cam.position.y = lerpf(cam.position.y,altura+mov,minf(dt*15,1.0))
+	cam.fov = move_toward(cam.fov,37.0 if enfocar else campo_visual,dt*145)
+	mirar(Vector2(eje(KEY_RIGHT,KEY_LEFT),eje(KEY_DOWN,KEY_UP))*dt*1.97/sensibilidad)
+
+func apuntar(excluir:RigidBody3D=null) -> CollisionObject3D:
+	var desde := cam.global_position
+	var hasta := desde - cam.global_basis.z*2.55
+	var mundo := get_world_3d().direct_space_state
+	var consulta := PhysicsRayQueryParameters3D.create(desde,hasta,2|4)
+	consulta.collide_with_areas = true
+	consulta.collide_with_bodies = true
+	if excluir: consulta.exclude = [excluir.get_rid()]
+	consulta.hit_from_inside = true
+	var blanco := mundo.intersect_ray(consulta)
+	if blanco.is_empty(): return null
+	# Las áreas pueden sobresalir unos centímetros del mueble pero no se usan a través de paredes.
+	var bloqueo := PhysicsRayQueryParameters3D.create(desde,blanco.position,1,[get_rid()])
+	var otro := mundo.intersect_ray(bloqueo)
+	if not otro.is_empty() and otro.position.distance_to(blanco.position)>.14:
+		return null
+	return blanco.collider

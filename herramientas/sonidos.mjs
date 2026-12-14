@@ -1,0 +1,820 @@
+// Run with node herramientas/sonidos.mjs. All music and foley are synthesized here.
+// 16-bit little-endian PCM. No external samples, packages, or network required.
+import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs'
+const dir = new URL('../juego/sonidos/',import.meta.url)
+mkdirSync(dir,{recursive:true})
+let seed = 3170330
+const rng = () => ((seed = Math.imul(1664525,seed) + 1013904223 >>> 0) / 4294967296)
+const rate = 22050, tau = Math.PI*2, len = t => Math.round(rate*t)
+const mix = (a,b,t) => a+(b-a)*t
+let out
+function start(seconds) { out = new Float64Array(len(seconds)) }
+function add(at,duration,gain,fn,attack=.003,tail=.03){
+  const start=len(at), n=len(duration), a=Math.max(1,len(attack)), b=Math.max(1,len(tail))
+  for(let i=0; i<n; i++){
+    const idx = i+start
+    if(idx < out.length && idx >= 0)
+      out[idx] += fn(i/rate, i/n)*gain*Math.min(1,i/a,(n-1-i)/b)
+  }
+}
+function tone(at,duration,gain,f,end=f,decay=0,attack=.003,tail=.03){
+  add(at,duration,gain,(t,u)=>Math.sin(tau*t*mix(f,end,u/2))*Math.exp(-t*decay),attack,tail)
+}
+function noise(at,duration,gain,freq,q=1,decay=0,attack=.003,tail=.03) {
+  // Resonant bandpass driven by white noise.
+  const w=tau*freq/rate, alpha=Math.sin(w)/(2*q)
+  const b=alpha/(1+alpha), a=2*Math.cos(w)/(1+alpha), c=(alpha-1)/(1+alpha)
+  let x1=0,x2=0,y1=0,y2=0
+  add(at,duration,gain,(t)=>{
+    const x=rng()*2-1
+    const y=b*(x-x2)+a*y1+c*y2
+    x2=x1; x1=x; y2=y1; y1=y
+    return y*Math.exp(-t*decay)
+  },attack,tail)
+}
+function impulse(at,base,metal=0,amp=1){
+  noise(at,.084,.85*amp,1530,1,51,.001)
+  noise(at,.135,.7*amp,378,.8,35,.001)
+  tone(at,.17,.22*amp,base,base*.63,26,.001)
+  if(metal) [1.37,2.07,3.74,5.12].forEach((r,i)=>{
+    const f=base*r
+    tone(at,.5,amp*metal/(i+2),f,f*.99,10+i*6,.001)
+  })
+}
+function save(name,peak=.74,blend=0){
+  // Crossfade the first samples into the tail for seamless room loops.
+  const fade=len(blend), n=out.length-fade
+  for(let i=0;i<fade;i++) out[i+n]=out[i+n]*Math.cos(i/fade*Math.PI/2)+out[i]*Math.sin(i/fade*Math.PI/2)
+  const pcm = out.subarray(fade)
+  let max=0,avg=0
+  for(const s of pcm){max=Math.max(max,Math.abs(s)); avg+=s*s}
+  if(!max || !isFinite(avg)) throw Error(name)
+  const file=Buffer.alloc(44+n*2)
+  file.write('RIFF');file.writeUInt32LE(36+n*2,4);file.write('WAVEfmt ',8)
+  file.writeUInt32LE(16,16);file.writeUInt16LE(1,20);file.writeUInt16LE(1,22)
+  file.writeUInt32LE(rate,24);file.writeUInt32LE(rate*2,28);file.writeUInt16LE(2,32)
+  file.writeUInt16LE(16,34);file.write('data',36);file.writeUInt32LE(n*2,40)
+  for(let i=0;i<n;i++) file.writeInt16LE(Math.round(32767*peak*pcm[i]/max),44+i*2)
+  console.log(name, (n/rate).toFixed(2)+'s', (20*Math.log10(Math.sqrt(avg/n)*peak/max)).toFixed(1)+'dB RMS')
+  const target=new URL(name+'.wav',dir)
+  if (!existsSync(target) || !readFileSync(target).equals(file)) writeFileSync(target,file)
+}
+// Rain on concrete and muffled through panes have different bandwidths.
+for(const interior of [false,true]){
+  const d=14.5
+  start(d)
+  noise(0,d,.9,interior?275:540,.6)
+  noise(0,d,interior?.21:.37,interior?690:1980,.48)
+  noise(0,d,interior?.026:.092,5310,.65)
+  for(let i=0;i<2800;i++){
+    let t=rng()*d, f=interior?420+rng()*820:970+rng()*4120
+    noise(t,.08,.04+rng()*.42,f,2+rng()*4,59,.001)
+  }
+  for(let i=0;i<d;i+=1+rng()*2)noise(i,3,.33,135,.81,0,1.3,1.5)
+  save(interior?'ventana':'lluvia',.73,.5)
+}
+start(9.4)
+for(let t=.1;t<9.25;t+=.23+rng()*1.8){
+  noise(t,.115,.33,2120,.7,64,.001)
+  tone(t,.065,.093,610+rng()*100,1100,72,.0006)
+  tone(t,.18,.026,375,358,19)
+}
+save('gotera',.62,.4)
+start(7.5)
+for(let [f,a] of [[50,.04],[100,.07],[152,.016],[200,.018],[300,.01]])
+  add(0,7.5,a,t=>Math.sin(tau*f*t+.13*Math.sin(tau*4*t))*(1+.15*Math.sin(tau*.57*t)))
+noise(0,7.5,.3,124,1.3);noise(0,7.5,.09,415,1)
+save('heladera',.56,.5)
+start(6.5)
+for(let [f,a] of [[100,.08],[200,.18],[300,.07],[600,.016],[1200,.008]])
+  add(0,6.5,a,t=>Math.sin(tau*f*t)*(1+.09*Math.sin(tau*3*t)))
+noise(0,6.5,.16,780,1.1)
+save('tubos',.42,.5)
+start(10)
+let phase=0
+add(0,10,.4,t=>{
+  const dist=Math.hypot(15*(t-5),9)
+  phase+=tau*(52-6*Math.tanh(t-5))/rate
+  return (Math.sin(phase)+.48*Math.sin(phase*2)+.32*Math.sin(phase*3)+.11*Math.sin(phase*5))*13/(dist+8)
+},1.1,1.5)
+noise(.3,9.2,.55,123,.62,0,4.25,4.45)
+noise(1.9,6.3,.25,1070,.6,0,3.1,3.2)
+noise(3.9,2.55,.24,1885,.54,0,1.1,1.45)
+save('camion')
+for(let i=0;i<4;i++)for(let inside of [true,false]){
+  start(.43)
+  let base=112+rng()*26
+  tone(.023,.11,.12,base,58,28)
+  noise(.016,.17,.55,154+rng()*44,.69,25,.009)
+  noise(.015,.11,.19,1020,1.6,35,.002)
+  noise(.103,.20,.4,306+rng()*100,.71,23,.021)
+  noise(.125,.16,.072,1770,1,20,.01)
+  if(!inside){
+    for(let k=0;k<37;k++)noise(.013+.25*rng(),.045,.08+rng()*.25,800+rng()*4700,1+rng()*4,89,.0008)
+    noise(.12,.25,.085,2200,.9,10,.041)
+  }
+  save((inside?'baldosa':'piedra')+i,.64)
+}
+// Doors
+start(1.4)
+impulse(.02,263,.065,.8);impulse(.12,215,.07,.5)
+for(let i=0;i<2;i++)for(let [f,v] of [[1425,.09],[2090,.042],[2830,.018]])tone(.148+.12*i,1,.84*v,f,f,4,.002)
+noise(.19,.53,.09,460,1.2,0,.16,.16);save('vidrio')
+start(.9)
+impulse(.02,147,.21);impulse(.15,220,.14,.65)
+noise(.11,.47,.14,207,1,0,.15,.15)
+tone(.24,.3,.025,426,522,0,.06,.1);impulse(.64,110,.35,.66)
+save('chapa')
+start(.85)
+impulse(.016,145,0);impulse(.08,127,.08,.42)
+add(.11,.51,.055,(t,u)=>Math.sin(tau*(211*t+57*t*t)+.7*Math.sin(tau*37*t))*(1-u),.05,.2)
+noise(.13,.55,.2,281,4,0,.06,.18);impulse(.66,104,.013,.53)
+save('madera')
+// Props
+start(1.48);impulse(.01,315,0,.62);tone(.092,.064,.076,970)
+impulse(.208,150,.035)
+for(let k=0;k<7;k++)tone(.24+rng()*.15,.23,.024,1310+k*313,1310+k*313,21)
+for(let i=0;i<13;i++)impulse(.455+.046*i,261+.7*i,0,.19)
+noise(.43,.66,.06,1180,.7);noise(1.17,.149,.17,2470,.6,6)
+save('caja')
+start(1.3);noise(.04,1,.12,1410,1.5,0,.2,.25);noise(.1,.65,.2,421,3,0,.1,.14)
+for(let i=0;i<30;i++){let f=390+310*rng();tone(.24+.69*rng(),.055,.017,f,f*1.62,44)}
+impulse(1.12,151,0,.33);save('mate')
+start(1.5);impulse(.012,288,0,.56);impulse(.111,305,0,.4)
+tone(.245,1.19,.055,425,425,0,.018,.11);noise(.202,1.29,.013,1500,.71)
+save('fijo')
+start(2.45);impulse(.01,244,.07,.41)
+noise(.29,1.79,.106,1600,.44,0,.32,.4)
+for(let i=0;i<77;i++){let f=320+180*rng();tone(.33+1.65*rng(),.076,.029,f,f*1.74,43)}
+tone(.2,1.69,.031,112,107,0,.08,.07);impulse(2.092,222,.12,.61)
+save('cafe')
+start(2.4);impulse(.021,177,.14);impulse(.11,243,.17,.48)
+for(let i=0;i<24;i++)impulse(.26+.075*i,158,0,.139)
+noise(.16,1.93,.19,430,.92);tone(.16,1.87,.038,83,92,0,.13,.06)
+impulse(2.07,165,.11);save('surtidor')
+start(.82)
+for(let i=0;i<38;i++)noise(.013+.41*rng(),.116,.03+.092*rng(),1350+4000*rng(),.6+rng(),21,.001)
+noise(.335,.38,.116,1500,.82,0,.11,.2);save('papel')
+start(1.35)
+for(let t of [.02,.51,1])for(let [delay,f] of [[0,784],[.135,1046]])for(let k of [1,3,5])tone(t+delay,.11,1/(k*k),k*f,k*f,1,.004,.017)
+save('alarma',.45)
+start(.134);impulse(.005,450,.08,.36);impulse(.053,328,0,.27);save('clic',.5)
+// Radio AM: original slow 6/8 theme. One extra measure wraps the tails.
+const beat=.21, bar=6*beat, song=16*bar
+const chords=[[45,52,57,60,64],[41,48,53,57,60],[38,45,53,57,62],[40,47,56,59,62],
+              [45,52,57,60,64],[43,50,55,59,62],[41,48,53,57,60],[40,47,56,59,64]]
+const melody=[[76,0,72,71,0,69],[69,0,0,72,69,0],[65,0,69,74,72,69],[68,0,0,71,0,0],
+              [72,71,69,76,0,72],[71,0,67,62,0,67],[69,0,72,77,76,72],[71,0,0,68,71,0],
+              [69,0,72,76,81,0],[79,77,76,72,0,69],[74,0,77,76,74,72],[71,0,68,64,0,0],
+              [69,0,72,76,0,79],[79,0,74,71,67,0],[65,0,69,72,69,65],[64,0,68,71,68,0]]
+const hz=m=>440*2**((m-69)/12)
+start(song+bar)
+for(let i=0;i<16;i++){
+  let t=i*bar, chord=chords[i%8]
+  for(let j=0;j<6;j++){
+    let a=t+j*beat, f=hz(chord[[0,2,4,1,3,2][j]])
+    for(let k of [1,2,3,4])tone(a,.51,.078/(k*k),k*f,k*f,7,.003,.13)
+    const note=melody[i][j]
+    if(note){
+      let hold=1
+      while(j+hold<6 && !melody[i][j+hold])hold++
+      for(let k of [1,2,3,4])for(let off of [0,.0033]){
+        let x=hz(note)*k*(1+off)
+        tone(a,.98*beat*hold,.037/k,x,x,1.3,.023,.049)
+      }
+    }
+    if(j===0 || j===3)tone(a,.24,.108,125,57,19)
+    if(j===2 || j===5)noise(a,.095,.058,2700,1.5,19)
+    if(j===3)noise(a,.108,.11,1170,.82,19)
+  }
+}
+for(let i=0;i<len(bar);i++)out[i]+=out[len(song)+i]||0
+out=out.slice(0,len(song))
+let low=0,high=0
+for(let i=0;i<out.length;i++){
+  let x=Math.tanh(8*out[i])
+  low+=.058*(x-low);high+=.45*(x-low-high)
+  out[i]=high*(.7+.22*Math.sin(tau*i/out.length*3))+.025*(rng()-.5)
+}
+save('radio',.63)
+
+// Segunda visita. Mantener la semilla independiente de los ambientes anteriores.
+seed=20061114
+function resonator(hz,q){
+  const w=tau*hz/rate, k=Math.sin(w)/(2*q)
+  const b=k/(1+k), a=2*Math.cos(w)/(1+k), c=(k-1)/(1+k)
+  let x1=0,x2=0,y1=0,y2=0
+  return x=>{
+    const y=b*(x-x2)+a*y1+c*y2
+    x2=x1;x1=x;y2=y1;y1=y
+    return y
+  }
+}
+function curve(points){
+  let i=0
+  return t=>{
+    while(i<points.length-2 && t>points[i+1][0]) i++
+    const [t1,v1]=points[i], [t2,v2]=points[i+1]
+    const u=Math.max(0,Math.min(1,(t-t1)/(t2-t1)))
+    return mix(v1,v2,u*u*(3-2*u))
+  }
+}
+function echoes(delays){
+  // Reflexiones cortas del techo de la playa y las paredes del local.
+  const dry=out.slice()
+  for(const [time,gain] of delays) for(let i=len(time);i<dry.length;i++)
+    out[i]+=dry[i-len(time)]*gain
+}
+start(4.5)
+impulse(.03,183,.08,.52)
+noise(.062,.47,.37,628,2.6,0,.052,.084)
+for(const t of [.09,.183,.32,.4]){
+  tone(t,.118,.048,458,287,10)
+  noise(t,.09,.49,158,.96,13)
+  impulse(t,166,.048,.139)
+}
+{
+  // Dos encendidos por vuelta, con una pequeña asimetría en cada cilindro.
+  const rpm=curve([[0,420],[.26,1380],[.6,930],[1.37,2190],[1.55,2030],
+    [1.84,1540],[2.58,2050],[3.45,1140],[3.84,880],[3.99,894],[4.22,170]])
+  const throttle=curve([[0,1.2],[.55,.62],[1.23,1.08],[1.67,.6],[2.2,1.0],
+    [2.71,.81],[3.5,.68],[4,.46],[4.22,.05]])
+  const chamber=resonator(87,2.1),block=resonator(182,3.7),pipe=resonator(310,4.2)
+  const hiss=resonator(960,1.5),valves=resonator(2143,2.7)
+  const cyl=[.93,1.08,1,.96]
+  let cycle=0,drift=0
+  add(.32,4.21,.94,t=>{
+    drift=.995*drift+.005*(rng()-.5)
+    const hz=rpm(t)/30*(1+.6*drift+.012*Math.sin(39*t))
+    cycle+=hz/rate
+    const u=cycle%1,p=tau*cycle,d=cyl[Math.floor(cycle)%4]
+    const burst=d*(Math.exp(-11*u)-.32*Math.exp(-7*Math.abs(u-.31)))
+    const x=burst*(1.1+(rng()-.5)*1.6), n=(rng()-.5)*2
+    return throttle(t)*(.74*chamber(x)+.52*block(x)+.30*pipe(x)
+      +.059*Math.sin(p)+.027*Math.sin(2*p)+.009*Math.sin(p*4)
+      +.1*hiss(n*(burst+.27))+.069*valves(n*Math.exp(-50*Math.abs(u-.53))))
+  },.05,.2)
+}
+noise(.53,3.46,.28,243,.87,0,.73,.65)
+noise(.86,3,.096,1600,.74,0,1.12,.62)
+for(let i=0;i<104;i++) noise(.92+2.76*rng(),.036,.04+.063*rng(),1500+rng()*3000,1.6,111,.001)
+impulse(4.22,113,.058,.34)
+echoes([[.028,.2],[.075,.102]])
+save('motor',.85)
+
+start(.995)
+noise(.008,.172,.37,267,.58,0,.14,.01)
+noise(.152,.26,.61,157,.74,16,.002)
+tone(.154,.33,.4,102,51,15,.001)
+impulse(.158,179,.145,.88)
+impulse(.187,243,.19,.57)
+impulse(.237,287,.067,.19)
+for(const f of [458,715,1329]) tone(.17,.54,.04,f,f*.994,13,.001)
+echoes([[.034,.27],[.052,.21],[.094,.12],[.145,.076]])
+save('portazo',.82)
+
+// La primera confirmación reaparece como motivo de la alarma.
+start(.337)
+for(const [t,f] of [[.02,784],[.155,1046]]) for(const k of [1,3,5])
+  tone(t,.11,1/(k*k),k*f,k*f,1,.004,.017)
+save('guardar',.45)
+start(.098)
+tone(.004,.06,.082,948,948,3,.002,.011)
+impulse(.045,361,.024,.134)
+save('tecla',.34)
+start(.804)
+for(const [t,f] of [[.01,1175],[.10,1175],[.245,1568],[.43,1175],[.52,1175]]){
+  tone(t,.072,.20,f,f,0,.003,.012)
+  tone(t,.072,.024,f*3,f*3,0,.003,.012)
+}
+save('sms',.43)
+
+// Timbre electrónico del fijo de la caja, distinto del tono de línea al atender.
+start(3.75)
+for(let i=0;i<18;i++){
+  const f=i%2?1083:821
+  for(const [k,weight] of [[1,.26],[2,.09],[3,.042],[5,.011]]){
+    tone(.018+i*.055,.077,weight,k*f,k*f,7,.003,.019)
+  }
+}
+echoes([[.031,.21],[.052,.13],[.117,.092]])
+save('timbre',.55)
+
+// Dejar resonar la chapa. La respuesta del vidrio es seca y más aguda.
+for(const metal of [true,false]){
+  start(metal?1.38:.88)
+  const modes=metal?[[103,.21,11],[159,.27,7],[283,.18,9],[486,.085,8],[712,.061,12],[1173,.024,12]]:
+    [[336,.17,27],[663,.09,29],[1047,.045,33],[1669,.036,42],[2249,.033,37]]
+  for(const [t,amp] of (metal?[[.025,.88],[.433,1]]:[[.026,.77],[.233,.95],[.46,.86]])){
+    noise(t,.084,amp*.47,metal?572:1786,1,48,.0007)
+    tone(t,.124,.21*amp,metal?146:307,metal?93:183,33,.001)
+    for(const [f,gain,decay] of modes) tone(t,.78,amp*gain,f,f,decay,.0006,.037)
+    if(metal) {
+      noise(t+.014,.18,.46,2834,3,36,.001)
+      impulse(t+.061,427,.115,.129)
+    }
+  }
+  echoes([[.019,.22],[.038,.16],[.077,.077]])
+  save(metal?'golpes':'nudillos',.81)
+}
+
+start(4.38)
+impulse(.002,196,.19,.84)
+impulse(.08,154,.097,.31)
+for(const [f,amp] of [[50,.032],[100,.052],[200,.027],[300,.018],[700,.009]]){
+  tone(.111,3.895,amp,f,f,0,.18,.045)
+}
+noise(.106,3.884,.36,258,1.42,0,.23,.072)
+noise(.235,3.74,.157,764,.91,0,.26,.04)
+noise(.49,3.39,.081,1915,1.1,0,.51,.117)
+for(let t=.18;t<3.87;t+=.075+.008*rng()) impulse(t,171,.031,.071+rng()*.05)
+tone(3.97,.163,.052,212,71,13,.002,.05)
+impulse(4,161,.18)
+impulse(4.061,284,.12,.37)
+save('llenar',.73)
+
+// Objetos sueltos, mate y voces. Semilla propia para no mover lo anterior.
+seed=19871203
+function sweep(at,duration,gain,curveHz,q,attack,tail){
+  // Pasabanda con centro móvil: viento, succión, chorros.
+  let x1=0,x2=0,y1=0,y2=0
+  add(at,duration,gain,(t,u)=>{
+    const w=tau*curveHz(u)/rate, k=Math.sin(w)/(2*q)
+    const b=k/(1+k), a=2*Math.cos(w)/(1+k), c=(k-1)/(1+k), x=rng()*2-1
+    const y=b*(x-x2)+a*y1+c*y2
+    x2=x1;x1=x;y2=y1;y1=y
+    return y
+  },attack,tail)
+}
+function seamless(blend){
+  // El mismo fundido de save(), para sumar después tonos ya periódicos.
+  const fade=len(blend), n=out.length-fade
+  for(let i=0;i<fade;i++) out[i+n]=out[i+n]*Math.cos(i/fade*Math.PI/2)+out[i]*Math.sin(i/fade*Math.PI/2)
+  out=out.slice(fade)
+}
+const bubbles=(from,to,count,lo,hi,gain,decay=45)=>{
+  for(let i=0;i<count;i++){
+    const f=lo+(hi-lo)*rng()
+    tone(from+(to-from)*rng(),.06,gain*(.3+.7*rng()),f,f*(1.5+.4*rng()),decay,.001,.01)
+  }
+}
+for(let v=0;v<3;v++){
+  const s=.92+.16*rng()
+  start(.4)
+  for(const [t,amp] of [[.004,1],[.07+.05*rng(),.36],[.15+.07*rng(),.14]]){
+    noise(t,.03,.6*amp,4300*s,1.2,95,.0005)
+    tone(t,.05,.13*amp,240*s,150*s,40,.0008)
+    for(const [f,g,d] of [[1210,.3,22],[2380,.22,28],[3560,.18,30],[5120,.12,40],[6900,.06,45]])
+      tone(t,.35,amp*g*(.7+.6*rng()),f*s,f*s*.995,d*(1+amp),.0005,.02)
+  }
+  save('golpe_lata'+v,.7)
+  start(.36)
+  noise(.003,.025,.55,3100*s,1,120,.0005)
+  tone(.003,.08,.28,180*s,120*s,50,.001)
+  for(const [f,g,d] of [[1830,.22,14],[2960,.12,18],[4410,.07,22],[6200,.04,30]])
+    tone(.003,.34,g,f*s,f*s,d,.0005,.03)
+  if(v===2) noise(.05,.02,.18,3300,1,140,.0005)
+  save('golpe_vidrio'+v,.7)
+  start(.25)
+  tone(.002,.09,.22,95*s,68*s,35,.002)
+  noise(.002,.13,.8,190*s,.7,30,.002)
+  noise(.002,.09,.35,520*s,1,45,.002)
+  for(let k=0;k<9;k++) noise(.002+.05*rng(),.03,.06+.08*rng(),1800+2600*rng(),1,90,.0008)
+  save('golpe_carton'+v,.7)
+  start(.3)
+  const f=(560+90*v)*s
+  noise(.003,.02,.4,2200*s,1,110,.0005)
+  tone(.003,.2,.35,f,f*.97,28,.0008)
+  tone(.003,.12,.1,f*2.31,f*2.28,45,.0008)
+  noise(.003,.2,.5,f,7,25,.001)
+  noise(.11+.04*rng(),.12,.16,f*1.04,7,40,.001)
+  tone(.11,.08,.08,f,f,45,.001)
+  save('golpe_plastico'+v,.7)
+  start(.3)
+  noise(.002,.03,.5,1800*s,1,80,.0005)
+  tone(.002,.18,.4,330*s,300*s,35,.0008)
+  tone(.002,.12,.15,820*s,815*s,50,.0008)
+  tone(.002,.08,.07,1430*s,1430*s,70,.0008)
+  noise(.002,.16,.35,380*s,3,40,.001)
+  save('golpe_madera'+v,.7)
+}
+start(1.3)
+noise(.01,.25,.9,3500,.5,14,.0005)
+noise(.01,.15,.6,1200,.7,25,.0005)
+tone(.01,.12,.3,160,90,30,.001)
+for(let i=0;i<110;i++){
+  const t=.02+rng()**1.8*1.1, f=2400+6200*rng()
+  tone(t,.13,(.03+.12*rng())*(1.1-t/1.2),f,f,40+40*rng(),.0005,.01)
+  if(rng()<.4) noise(t,.02,.08*(1.1-t/1.2),f*.8,1.4,150,.0005)
+}
+for(const t of [.19,.33,.52,.78]) noise(t,.05,.25,2100,1,70,.0008)
+echoes([[.021,.15],[.047,.08]])
+save('rotura_vidrio',.74)
+start(.14)
+noise(.005,.12,.5,2400,.6,0,.03,.07)
+noise(.01,.1,.4,700,.8,0,.02,.06)
+for(let k=0;k<12;k++) noise(.01+.09*rng(),.02,.05+.08*rng(),3000+3000*rng(),1.5,120,.0005)
+save('agarrar',.55)
+start(.18)
+noise(.004,.04,.5,1600,1,90,.001)
+tone(.004,.08,.3,210,150,45,.001)
+noise(.004,.1,.3,420,1.2,40,.001)
+save('soltar',.6)
+start(.28)
+sweep(.005,.27,1,u=>400+1500*Math.sin(Math.PI*u),1.3,.11,.14)
+sweep(.005,.27,.4,u=>1200+2600*Math.sin(Math.PI*u),.9,.1,.15)
+save('tirar',.6)
+
+// Pava y canilla. Los ciclos usan el mismo fundido que la lluvia.
+start(2.4)
+noise(0,2.4,.5,1800,.5)
+noise(0,2.4,.4,3800,.7)
+noise(0,2.4,.4,450,1.2)
+noise(0,2.4,.12,1240,12)
+noise(0,2.4,.08,2630,14)
+bubbles(0,2.4,220,500,2000,.05,50)
+for(let i=0;i<60;i++) noise(rng()*2.4,.03,.1+.15*rng(),900+2500*rng(),2,80,.001)
+save('canilla_chorro',.7,.4)
+start(3.4)
+noise(0,3.4,.8,90,.8)
+noise(0,3.4,.35,180,1)
+noise(0,3.4,.06,3000,.6)
+bubbles(0,3.4,260,250,700,.04,40)
+bubbles(0,3.4,90,900,1600,.015,70)
+for(let i=0;i<6;i++) tone(rng()*3.4,.15,.03,2100+200*rng(),2100,30,.001)
+save('pava_hervor',.6,.4)
+start(2.4)
+noise(0,2.4,.25,1900,6)
+noise(0,2.4,.08,3800,5)
+noise(0,2.4,.05,1000,1)
+seamless(.4)
+for(let i=0;i<out.length;i++){
+  // Todas las frecuencias completan ciclos enteros en 2 s: el tono no salta.
+  const t=i/rate, p=tau*1900*t+3*Math.sin(tau*5.5*t)+10*Math.sin(tau*.5*t)
+  out[i]+=(.5*Math.sin(p)+.07*Math.sin(2*p))*(1+.2*Math.sin(tau*7*t))
+}
+save('pava_silbido',.5)
+
+// Mate.
+start(1.3)
+noise(.05,1.1,.35,1500,.6,0,.08,.25)
+noise(.05,1.1,.3,2800,.8,0,.08,.25)
+noise(.1,1,.3,350,2,0,.1,.3)
+bubbles(.1,1.15,120,300,900,.07)
+save('cebar',.66)
+start(1)
+sweep(.04,.88,.8,u=>900+600*u,2,.1,.3)
+for(let t=.05;t<.85;t+=.03+.04*rng()) noise(t,.06,.2+.3*rng(),1100+600*rng(),1.5,20,.01)
+bubbles(.08,.85,50,600,1400,.05)
+save('sorbo',.6)
+start(.95)
+noise(.02,.85,.25,2500,.5,0,.05,.2)
+for(let t=.03;t<.85;t+=.018+.012*rng()) noise(t,.03,(.4+.6*rng())*(.5+t),800+2000*rng(),1,60,.001)
+bubbles(.03,.88,110,200,600,.08,35)
+save('sorbo_fin',.66)
+start(1.05)
+for(let i=0;i<600;i++) noise(.05+.9*Math.sqrt(rng()),.02,.03+.06*rng(),2500+5000*rng(),1.5,150,.0005)
+noise(.05,.9,.15,4500,.6,0,.15,.3)
+noise(.05,.9,.05,1300,1,0,.1,.3)
+save('yerba',.6)
+start(.85)
+for(let i=0;i<5;i++){
+  const t=.03+i*.16
+  noise(t,.1,.5,4000,.7,25,.004)
+  for(let k=0;k<40;k++) noise(t+.08*rng(),.015,.04+.05*rng(),2500+5000*rng(),1.5,160,.0005)
+  tone(t+.05,.06,.15,180,140,50,.001)
+}
+save('sacudir',.62)
+start(.32)
+noise(.003,.01,.4,5000,1,200,.0003)
+tone(.003,.06,.2,220,180,50,.001)
+for(const [f,g,d] of [[2650,.2,18],[4150,.14,24],[6200,.08,30],[8100,.04,35]]) tone(.003,.3,g,f,f,d,.0004,.02)
+for(const [f,g,d] of [[2650,.07,30],[4150,.05,35]]) tone(.045,.2,g,f,f,d,.0004,.02)
+save('bombilla',.6)
+start(1.55)
+noise(.05,1.4,.3,2200,.5,0,.1,.3)
+noise(.1,1.3,.3,300,1.5,0,.15,.3)
+for(let i=0;i<40;i++) noise(.08+1.3*rng(),.06+.09*rng(),.1+.2*rng(),600+1900*rng(),1,30,.002)
+bubbles(.08,1.4,150,400,1500,.05)
+save('enjuagar',.66)
+start(.62)
+tone(.02,.12,.5,110,70,30,.002)
+noise(.02,.15,.6,220,.8,25,.002)
+sweep(.04,.3,.5,u=>1200-700*u,3,.02,.12)
+bubbles(.05,.4,25,300,900,.08,60)
+for(let i=0;i<5;i++) noise(.3+.25*rng(),.03,.08,1800,2,90,.001)
+save('vaciar',.68)
+
+// Voces de diálogo: un pulso glotal corto por dos o tres formantes.
+for(const [name,f0,formants,o] of [
+  ['mariana',250,[[800,4],[1900,6]],{breath:.1,soft:1}],
+  ['hombre',92,[[480,6],[1050,8]],{ring:37}],
+  ['ruben',128,[[600,5],[1200,7],[2500,8]],{jitter:.25,fry:1}],
+  ['nico',160,[[700,5],[1250,6],[2600,8]],{jitter:.03}],
+  ['diego',140,[[550,5],[1700,7],[2500,8]],{jitter:.05}],
+]) for(let v=0;v<3;v++){
+  const f=f0*[1,1.13,.89][v], shift=[1,1.08,.93][v]
+  const bank=formants.map(([hz,q])=>resonator(hz*shift,q))
+  let ph=0
+  start(.065)
+  add(.003,.058,1,(t,u)=>{
+    ph+=f*(1-.08*u)*(1+(o.jitter||0)*(rng()-.5))/rate
+    const p=tau*ph
+    let x=o.soft?Math.sin(p)+.3*Math.sin(2*p):Math.sin(p)+.5*Math.sin(2*p)+.33*Math.sin(3*p)+.25*Math.sin(4*p)
+    if(o.fry) x*=Math.floor(ph)%2?.55:1
+    if(o.ring) x*=1+.3*Math.sin(tau*o.ring*t)
+    x+=(o.breath||.03)*(rng()-.5)
+    return bank.reduce((sum,r)=>sum+r(x),0)+.15*x
+  },.008,.03)
+  save('voz_'+name+v,.45)
+}
+
+// Tensión. Semilla propia: los ciclos de abajo no deben mover lo anterior.
+seed=20060321
+function layer(fn){
+  // Sumar sobre el ciclo ya fundido. Cada frecuencia tiene que cerrar vueltas enteras.
+  for(let i=0;i<out.length;i++) out[i]+=fn(i/rate)
+}
+function latido(at,amp,hz=58){
+  // Golpe sordo de pecho: más cuerpo que ataque.
+  tone(at,.3,.55*amp,hz,hz*.6,13,.004,.08)
+  noise(at,.22,.7*amp,74,.8,18,.004)
+  noise(at,.06,.08*amp,420,1,60,.002)
+}
+start(8.5)
+noise(0,8.5,.55,62,.9)
+noise(0,8.5,.12,210,1.4,0,.5,.5)
+noise(0,8.5,.025,1300,.7)
+seamless(.5)
+layer(t=>{
+  const swell=1+.35*Math.sin(tau*t/8)
+  return swell*(.09*Math.sin(tau*41*t)+.08*Math.sin(tau*41.375*t+1)
+    +.07*Math.sin(tau*55*t)+.06*Math.sin(tau*55.25*t+2)
+    +.03*Math.sin(tau*69.25*t)*(1+Math.sin(tau*.25*t+.6))
+    +.012*Math.sin(tau*110.5*t+.3))
+})
+save('tension_drone',.6)
+
+start(8.5)
+noise(0,8.5,.5,55,.9)
+noise(0,8.5,.1,180,1.6)
+noise(0,8.5,.02,900,.8)
+seamless(.5)
+layer(t=>(1+.25*Math.sin(tau*.25*t))*(.08*Math.sin(tau*46.25*t)+.07*Math.sin(tau*46.625*t+1.3)
+  +.05*Math.sin(tau*65.5*t+.4)+.04*Math.sin(tau*69.375*t)))
+for(let k=0;k<8;k++){
+  const t=.15+k+.012*(rng()-.5)
+  latido(t,1)
+  latido(t+.27,.62,52)
+}
+save('tension_pulso',.62)
+
+start(10.6)
+noise(0,10.6,.05,3400,6,0,2,2)
+noise(0,10.6,.03,5100,4,0,2,2)
+seamless(.6)
+for(const [f,gain,swells,off] of [[880,.05,1,0],[932.3,.04,2,1.7],[1318.5,.03,3,.8],[1396.9,.025,1,3.1],[1864.6,.012,2,2.2]]){
+  layer(t=>{
+    const env=(1-Math.cos(tau*swells*t/10+off))/2
+    const p=tau*f*t+.004*f/6*Math.sin(tau*6*t+off)
+    return gain*env*env*(Math.sin(p)+.35*Math.sin(2*p)+.18*Math.sin(3*p)+.08*Math.sin(5*p))
+  })
+}
+save('tension_cuerdas',.32)
+
+{
+  // Tubo que no termina de prender: el arranque se queda trabado y la luz respira.
+  const d=6.5
+  start(d+.5)
+  noise(0,d+.5,.14,780,1.1)
+  noise(0,d+.5,.05,3100,.9)
+  seamless(.5)
+  const env=new Float64Array(out.length).fill(1)
+  for(let i=0;i<7;i++){
+    const at=len(d*rng()), n=len(.05+.4*rng()), depth=.4+.5*rng()
+    for(let j=0;j<n;j++){
+      const k=(at+j)%env.length, u=j/n
+      env[k]*=1-depth*Math.sin(Math.PI*u)*(.6+.4*Math.sin(tau*23*u))
+    }
+    if(at/rate<d-.1) noise(at/rate,.03,.22,2600,1.3,90,.0006)
+  }
+  let smooth=1
+  for(let i=0;i<out.length;i++){
+    const t=i/rate
+    smooth+=.004*(env[i]-smooth)
+    let x=0
+    for(const [f,a] of [[100,.07],[200,.2],[300,.09],[400,.03],[600,.025],[1200,.012]])
+      x+=a*Math.sin(tau*f*t+.2*Math.sin(tau*2*t))
+    out[i]=(out[i]+x*(1+.07*Math.sin(tau*4*t)))*smooth*(1+.05*Math.sin(tau*100*t))
+  }
+  save('zumbido_tenso',.44)
+}
+
+start(3.4)
+tone(.005,2.2,.8,74,22,1.4,.002,.4)
+noise(.005,.5,.9,95,.7,7,.002)
+noise(.005,.12,.3,600,.8,30,.001)
+impulse(.01,92,.12,.55)
+for(const [f,amp,decay] of [[187,.06,1.2],[263,.05,1.5],[411,.04,1.9],[587,.028,2.3],[853,.016,2.9],[1291,.009,3.5]]){
+  tone(.02,3.3,amp,f,f*.985,decay,.004,.2)
+  tone(.02,3.3,amp*.7,f*1.006,f*.99,decay,.004,.2)
+}
+noise(.1,3.2,.12,310,3,1.3,.05,.3)
+echoes([[.11,.22],[.24,.13],[.41,.07]])
+save('golpe_tension',.7)
+
+start(2.65)
+{
+  const cut=2.5
+  sweep(0,cut,.9,u=>180+3200*u*u,1.8,2.3,.004)
+  sweep(0,cut,.4,u=>90+300*u,1.2,2.1,.004)
+  add(0,cut,1,(t,u)=>{
+    const g=u**2.4, rise=1+.06*u*u
+    return g*(.08*Math.sin(tau*220*rise*t)+.07*Math.sin(tau*233.1*rise*t)
+      +.05*Math.sin(tau*311.1*rise*t)+.045*Math.sin(tau*329.6*rise*t)
+      +.025*Math.sin(tau*466.2*rise*t)+.1*Math.sin(tau*49*t))
+  },.2,.004)
+}
+save('revelacion',.72)
+
+start(4.1)
+for(let t=.05;t<3.8;){
+  const bpm=90+40*t/3.8, amp=.75+.25*t/3.8
+  latido(t,amp)
+  latido(t+.21-.05*t/3.8,.6*amp,51)
+  t+=60/bpm
+}
+save('latido_rapido',.7)
+
+start(4.4)
+{
+  // Inspiraciones cortadas por el temblor; la exhalación es más larga y grave.
+  let t=.08
+  for(let k=0;k<3;k++){
+    const inhale=.42+.1*rng(), exhale=.55+.12*rng()
+    for(const [f,q,g] of [[1700,.8,.5],[3200,.9,.22],[620,1.1,.18]]){
+      const r=resonator(f*(.95+.1*rng()),q), shake=6+4*rng()
+      add(t,inhale,g,(s,u)=>r(rng()*2-1)*u*(1-.55*Math.max(0,Math.sin(tau*shake*s))),.05,.04)
+    }
+    t+=inhale+.06+.05*rng()
+    for(const [f,q,g] of [[950,.8,.5],[2100,.9,.18],[380,1.2,.2]]){
+      const r=resonator(f*(.95+.1*rng()),q), shake=4+3*rng()
+      add(t,exhale,g,(s,u)=>r(rng()*2-1)*(1-u)**1.3*(1-.35*Math.max(0,Math.sin(tau*shake*s))),.03,.1)
+    }
+    t+=exhale+.12+.1*rng()
+  }
+}
+save('respiracion',.55)
+
+start(1.2)
+{
+  const cut=1.02, hi=resonator(6200,.5), mid=resonator(3300,.9), low=resonator(900,.7)
+  add(0,cut,1,(t,u)=>{
+    const x=rng()*2-1, g=u**3.5
+    return g*(.7*hi(x)+.45*mid(x)+.2*low(x))
+  },.02,.003)
+  sweep(0,cut,.3,u=>2000+5000*u,6,.9,.003)
+}
+save('silencio_corte',.65)
+
+start(2.6)
+{
+  // Chapa lejana: el roce se traba y suelta, excitando modos bajos del marco.
+  const rateHz=curve([[0,22],[.5,48],[1.1,36],[1.6,64],[2.05,41],[2.3,18]])
+  const amp=curve([[0,0],[.25,.7],[1,1],[1.5,.8],[1.9,1],[2.3,0]])
+  const modes=[[310,9,.5],[547,11,.4],[812,13,.3],[1149,15,.2],[1607,18,.1]].map(([f,q,g])=>[resonator(f,q),g])
+  let cyc=0
+  add(.05,2.3,1,t=>{
+    const before=cyc
+    cyc+=rateHz(t)*(1+.25*(rng()-.5))/rate
+    const x=Math.floor(cyc)>Math.floor(before)?1+.6*rng():.02*(rng()-.5)
+    return amp(t)*modes.reduce((s,[r,g])=>s+g*r(x),0)
+  },.1,.15)
+}
+noise(.05,2.3,.05,240,.8,0,.6,.6)
+impulse(2.38,118,.08,.22)
+echoes([[.09,.35],[.21,.2],[.37,.11]])
+save('puerta_tension',.6)
+
+start(5.2)
+for(let k=0;k<6;k++){
+  const t=.12+k*.84+.06*(rng()-.5), s=.9+.2*rng()
+  tone(t,.12,.1,88*s,58*s,30,.006)
+  noise(t,.16,.4,180*s,.8,22,.006)
+  for(let i=0;i<26;i++) noise(t+.02+.16*rng()**1.5,.035,.04+.09*rng(),1200+3400*rng(),1.3,85,.0008)
+  sweep(t+.03,.18,.12,u=>700-350*u,4,.02,.08)
+  bubbles(t+.04,t+.2,4,400,900,.025,60)
+}
+echoes([[.07,.22],[.16,.12]])
+save('pasos_afuera',.5)
+
+// Tareas del turno. Semilla propia para no mover lo anterior.
+seed=19112006
+
+start(.9)
+{
+  // Bolsa de consorcio: crujidos de plástico grueso y el peso que se asienta.
+  for(let i=0;i<34;i++){
+    const t=.02+.62*rng()**1.2
+    noise(t,.03+.04*rng(),.12+.2*rng(),2400+4200*rng(),1.6,60,.001,.01)
+  }
+  sweep(.05,.55,.25,u=>900+2200*u*(1-u)*4,1.2,.05,.2)
+  impulse(.68,96,0,.35)
+}
+save('bolsa',.6)
+
+start(1.6)
+{
+  // Tapa de contenedor de chapa que cae: golpe grave y modos del cajón.
+  impulse(.03,74,.35,1)
+  for(const [f,d,g] of [[143,7,.3],[229,9,.22],[411,12,.14],[677,15,.08]]) tone(.03,1.4,g,f,f*.985,d,.001,.2)
+  noise(.03,.4,.3,260,.7,9,.001,.2)
+}
+echoes([[.08,.3],[.19,.16]])
+save('tapa',.8)
+
+start(1.1)
+{
+  // Gato asustado: un maullido áspero que sube y se corta, y el salto en la chapa.
+  const f=curve([[0,430],[.15,780],[.42,690],[.55,520]])
+  add(.05,.55,.5,(t,u)=>{
+    const p=Math.sin(tau*t*f(t))
+    return (p+.35*Math.sin(2*tau*t*f(t))+.2*(rng()*2-1))*(1-u)**.4
+  },.04,.12)
+  noise(.05,.55,.25,2600,2,2,.04,.1)
+  impulse(.72,180,.25,.6)
+  for(let i=0;i<6;i++) noise(.8+.04*i,.03,.12,3000+1500*rng(),2,80,.001,.01)
+}
+save('gato',.7)
+
+start(.75)
+{
+  // Trapeador mojado: chirrido de goma, agua que se arrastra.
+  sweep(.02,.62,.5,u=>500+700*Math.sin(Math.PI*u),1.3,.05,.15)
+  for(let i=0;i<10;i++){const f=1300+900*rng(); tone(.05+.55*rng(),.05,.06,f,f*1.15,40,.002,.01)}
+  bubbles(.1,.6,8,500,1400,.05)
+}
+save('trapear',.5)
+
+start(.6)
+{
+  // Escoba de paja sobre baldosa o cemento.
+  sweep(.02,.5,.6,u=>3200+2500*u,.9,.04,.18)
+  for(let i=0;i<40;i++) noise(.02+.48*rng(),.012,.08,4000+3000*rng(),2.5,120,.001,.005)
+}
+save('barrer',.5)
+
+start(.5)
+{
+  // Mercadería que se acomoda en el estante: cartón contra chapa pintada.
+  impulse(.02,160,.06,.5)
+  noise(.02,.12,.3,900,1.2,25,.002,.05)
+  impulse(.14,190,.04,.25)
+}
+save('estante',.6)
+
+start(.7)
+{
+  // Rejilla sobre vidrio: chirrido intermitente.
+  const f=curve([[0,1800],[.3,2300],[.6,1900]])
+  add(.03,.6,.25,(t,u)=>Math.sin(tau*t*f(t))*Math.max(0,Math.sin(tau*7*t))**2,.03,.08)
+  sweep(.03,.6,.25,u=>2600+800*u,1.5,.05,.1)
+}
+save('frotar',.45)
+
+start(1.4)
+{
+  // Varilla de tanque: roce del metal en la boca y el líquido que la moja.
+  sweep(.02,.7,.35,u=>1800-900*u,3,.05,.1)
+  tone(.02,.9,.08,2100,1900,3,.01,.2)
+  bubbles(.75,1.2,10,300,900,.08,30)
+  noise(.75,.5,.2,420,1,6,.05,.2)
+}
+save('varilla',.55)
+
+start(2.4)
+{
+  // Ráfaga de viento entre las columnas de la playa.
+  sweep(.05,2.2,.8,u=>300+900*Math.sin(Math.PI*u)**2,.7,.6,.8)
+  sweep(.05,2.2,.3,u=>1800+1400*Math.sin(Math.PI*u*1.3)**2,2,.7,.8)
+}
+save('rafaga',.6)
+
+start(2.2)
+{
+  // Perro lejos, del otro lado de la ruta.
+  for(const t of [.1,.48,.95,1.45]){
+    const f=curve([[0,520],[.06,680],[.16,400]])
+    add(t,.2,.5,(s,u)=>(Math.sin(tau*s*f(s))+.5*Math.sin(2*tau*s*f(s))+.3*(rng()*2-1))*(1-u)**.6,.01,.06)
+  }
+}
+echoes([[.21,.35],[.47,.2],[.8,.1]])
+save('perro',.5)
+
+start(2.6)
+{
+  // Bocina de camión que pasa: dos tonos desafinados con efecto Doppler.
+  for(const [f,g] of [[233,.5],[311,.4],[466,.15]]) tone(.1,1.6,g,f*1.04,f*.9,.4,.08,.6)
+  sweep(.0,2.5,.3,u=>200+300*Math.sin(Math.PI*u),.6,.8,.8)
+}
+save('bocina',.5)

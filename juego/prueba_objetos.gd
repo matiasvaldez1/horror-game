@@ -1,0 +1,199 @@
+extends SceneTree
+## Objetos sueltos, ciclo completo del mate y cámara de charla, con la escena real.
+var fallos := 0
+var j
+var o
+var m
+var pips := 0
+
+func _initialize():
+	call_deferred("ejecutar")
+
+func verificar(ok:bool,detalle:String):
+	if not ok:
+		fallos += 1
+		printerr("FALLÓ ",detalle)
+
+func tecla(k:Key):
+	var e := InputEventKey.new()
+	e.keycode = k
+	e.pressed = true
+	j._input(e)
+
+func boton(b:MouseButton,apretado:bool):
+	var e := InputEventMouseButton.new()
+	e.button_index = b
+	e.pressed = apretado
+	j._input(e)
+
+func cuadros(n:int):
+	for i in n: await physics_frame
+
+func segundos(t:float):
+	await create_timer(t).timeout
+
+func mirar(desde:Vector3,hacia:Vector3):
+	var n = j.nico
+	n.position = desde
+	n.velocity = Vector3.ZERO
+	var rumbo:Vector3 = hacia-(desde+Vector3.UP*n.altura)
+	n.rotation.y = atan2(-rumbo.x,-rumbo.z)
+	n.cam.rotation = Vector3(atan2(rumbo.y,Vector2(rumbo.x,rumbo.z).length()),0,0)
+	await cuadros(2)
+	j.blanco = n.apuntar(o.mano)
+
+func foto(nombre:String):
+	if DisplayServer.get_name()=="headless": return
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("/tmp/tn03_"+nombre+".png")
+
+func area(id:String) -> Area3D:
+	for a in get_nodes_in_group("interactivos"):
+		if a.get_meta("id")==id: return a
+	return null
+
+func ejecutar():
+	change_scene_to_file("res://turno.tscn")
+	await scene_changed
+	await process_frame
+	await physics_frame
+	j = current_scene
+	o = j.objetos
+	m = j.mate
+	j.ui.pip.connect(func(_v): pips += 1)
+	j.ui.aceptada.emit(j.ui.opciones.find("Explorar la estación"))
+	await segundos(2.2)
+
+	# Agarrar el mate mirándolo desde atrás del mostrador.
+	await mirar(Vector3(.37,.02,3.25),m.mate.global_position)
+	verificar(j.blanco==m.mate,"mirar el mate, vi "+str(j.blanco))
+	tecla(KEY_E)
+	verificar(o.mano==m.mate,"agarrar el mate")
+	await cuadros(20)
+	var cerca:float = m.mate.global_position.distance_to(j.nico.cam.global_position)
+	verificar(cerca<.95,"el mate sigue a la mano (%.2f m)" % cerca)
+	# Mirarlo de cerca y girarlo.
+	var antes:Basis = m.mate.global_basis
+	boton(MOUSE_BUTTON_RIGHT,true)
+	verificar(o.mirando,"inspeccionar")
+	for i in 10:
+		var mov := InputEventMouseMotion.new()
+		mov.screen_relative = Vector2(25,0)
+		j._input(mov)
+		await physics_frame
+	await cuadros(10)
+	verificar(not m.mate.global_basis.is_equal_approx(antes),"girar el mate")
+	await foto("inspeccion")
+	boton(MOUSE_BUTTON_RIGHT,false)
+
+	# Yerba vieja al tacho, enjuagar, yerba nueva, sacudir y bombilla.
+	await mirar(Vector3(2.62,.02,3.75),m.TACHO+Vector3.UP*.5)
+	verificar(m.accion(o.mano,j.blanco)=="Vaciar la yerba","ofrecer vaciar, vi "+str(j.blanco))
+	tecla(KEY_E)
+	verificar(not m.cargado and m.sucio and m.bombilla.visible,"vaciar el mate")
+	await mirar(Vector3(1.95,.02,3.75),m.PILETA+Vector3.UP*.08)
+	verificar(m.accion(o.mano,j.blanco)=="Enjuagar el mate","ofrecer enjuagar")
+	tecla(KEY_E)
+	verificar(not m.sucio,"enjuagar")
+	tecla(KEY_Q)
+	verificar(o.mano==null,"dejar el mate")
+	await cuadros(30)
+	o.agarrar(m.yerba)
+	m.ejecutar(m.yerba,m.mate)
+	verificar(m.cargado and not m.montana,"echar yerba")
+	o.agarrar(m.mate)
+	verificar(m.uso(o.mano)=="Tapar y sacudir","ofrecer sacudir")
+	tecla(KEY_R)
+	verificar(m.montana,"sacudir")
+	o.soltar()
+	o.agarrar(m.bombilla)
+	m.ejecutar(m.bombilla,m.mate)
+	verificar(m.puesta and not m.bombilla.visible,"poner la bombilla")
+
+	# Pava: llenar, anafe, hervir, termo.
+	o.agarrar(m.pava)
+	await cuadros(2)
+	verificar(not m.en_anafe,"sacar la pava del anafe")
+	m.ejecutar(m.pava,area("pileta"))
+	verificar(m.pava_agua>.9,"llenar la pava")
+	m.ejecutar(m.pava,area("anafe"))
+	verificar(m.en_anafe and o.mano==null,"apoyar la pava")
+	m.ejecutar(null,area("anafe"))
+	verificar(m.anafe,"prender el anafe")
+	for i in 40: m._physics_process(1.0)
+	verificar(m.pava_temp>=96.0,"hervir (%.0f °C)" % m.pava_temp)
+	await mirar(Vector3(1.3,.02,3.55),m.ANAFE+Vector3(.4,0,0))
+	await segundos(1.2)
+	await foto("mesada")
+	await cuadros(2)
+	verificar(m._silbido.playing,"silba la pava")
+	o.agarrar(m.pava)
+	m.ejecutar(m.pava,m.termo)
+	verificar(m.termo_agua>.95 and m.termo_temp>80.0,"pasar al termo (%.0f °C)" % m.termo_temp)
+	o.soltar()
+	# Cebar con agua hervida quema la yerba. Tomar cuenta la cebada.
+	o.agarrar(m.mate)
+	m.ejecutar(m.mate,m.pava)
+	verificar(m.cebado and m.quemado,"cebar con agua hervida")
+	m.tapada = false
+	verificar(m.uso(o.mano)=="Tomar","ofrecer tomar")
+	tecla(KEY_R)
+	verificar(not m.cebado and m.cebadas==1,"tomar")
+	await segundos(1.4)
+	tecla(KEY_Q)
+
+	# Tirar una lata con fuerza.
+	var lata:RigidBody3D = o.lista.filter(func(b): return b.get_meta("id")=="lata_vacia")[0]
+	await mirar(Vector3(1.25,.02,-4.6),lata.global_position)
+	verificar(j.blanco==lata,"mirar la lata, vi "+str(j.blanco))
+	tecla(KEY_E)
+	verificar(o.mano==lata,"agarrar la lata")
+	await cuadros(10)
+	await foto("mano")
+	boton(MOUSE_BUTTON_LEFT,true)
+	await segundos(.9)
+	boton(MOUSE_BUTTON_LEFT,false)
+	verificar(o.mano==null and lata.linear_velocity.length()>5.0,"tirar la lata (%.1f m/s)" % lata.linear_velocity.length())
+	await segundos(1.5)
+	verificar(lata.global_position.y>-.5,"la lata no atraviesa el piso")
+
+	# Una botella que cae fuerte se rompe. Reiniciar la repone.
+	var botella:RigidBody3D = o.lista.filter(func(b): return b.get_meta("id")=="botella0")[0]
+	botella.global_position += Vector3.UP*.4
+	botella.linear_velocity = Vector3(0,-9,0)
+	await segundos(.6)
+	verificar(not botella.visible,"romper la botella")
+	o.reiniciar()
+	m.reiniciar()
+	await cuadros(2)
+	verificar(botella.visible and m.cargado and m.en_anafe,"reiniciar objetos y mate")
+
+	# Charla: entra suave, encuadra la cara, escribe letra por letra y sale.
+	j.nico.position = Vector3(-.17,.02,4.27)
+	j.gente.ubicar("mariana",Vector3(-.2,0,1.05),0.0)
+	j.nico.rotation.y = 2.4
+	await cuadros(2)
+	j.historia.hablar("prueba","Mariana","Hola. ¿Esto se escucha bien desde ahí atrás?",["Sí, perfecto."],"mariana")
+	verificar(j.ui.escribiendo and not j.ui.botones[0].visible,"texto letra por letra")
+	await segundos(.15)
+	verificar(absf(angle_difference(j.nico.rotation.y,2.4))>.05 and absf(angle_difference(j.nico.rotation.y,2.4))<2.2,"la cámara gira de a poco")
+	await segundos(.9)
+	var cara:Vector3 = j.gente.posicion("mariana")+Vector3.UP*1.4-j.nico.cam.global_position
+	var desvio := rad_to_deg((-j.nico.cam.global_basis.z).angle_to(cara))
+	verificar(desvio<14.0,"encuadrar a Mariana (%.1f°)" % desvio)
+	verificar(absf(j.nico.cam.fov-j.conversacion.FOV)<1.0,"cerrar el campo visual")
+	verificar(pips>0,"voces al escribir")
+	await foto("charla")
+	tecla(KEY_E)
+	await process_frame
+	verificar(not j.ui.escribiendo and j.ui.botones[0].visible,"completar el texto con E")
+	tecla(KEY_E)
+	await segundos(.7)
+	verificar(j.ui.modo=="" and not j.conversacion.activo,"salir de la charla")
+	verificar(absf(j.nico.cam.fov-j.nico.campo_visual)<1.5,"volver al campo visual")
+
+	print("Objetos · fallos ",fallos)
+	j.sonido.apagar()
+	await segundos(.2)
+	quit(0 if fallos==0 else 1)

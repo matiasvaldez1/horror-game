@@ -1,0 +1,104 @@
+# Turno noche · Despertame a las tres y media
+
+## Versión 0.4 — La lista de Sergio
+
+### Novedades
+
+- **Lista del turno.** Cuando se va Rubén, a las 01:52, Sergio deja una lista pegada en el mostrador, al lado de la caja. Se lee con **E** o con **Tab**, y cada tarea hecha se tacha en el papel. Las tres primeras son obligatorias para cerrar a las 02:05. Las otras tres son opcionales.
+  - **Basura.** Sacá la bolsa de cada tacho (shop, baño y playón) y tirala en el contenedor verde que está atrás del depósito. Podés tirarla con **E** o revolearla arriba del contenedor. Después poné una bolsa nueva en cada tacho.
+  - **Trapear.** Llevá el balde del depósito a la pileta de atrás del mostrador y llenalo. Mojá el trapeador en el balde y limpiá las manchas manteniendo apretado el clic. Cada mojada alcanza para dos manchas.
+  - **Reponer.** Las cajas de alfajores, galletitas y gaseosas están en el depósito. Llevá cada una a su hueco, marcado con un cartel de FALTA, y apretá **E** tres veces.
+  - **Playón.** Barré con la escoba los papeles que arrastra el viento y poné los rollos de toallas en los dos surtidores.
+  - **Baño.** Poné el rollo en el portarrollos, cargá la jabonera con el jabón líquido del depósito y limpiá el espejo con la rejilla.
+  - **Tanques.** La varilla está junto a las bocas del playón. Medí los dos tanques y anotá las medidas en la planilla del depósito, a la derecha al entrar desde el shop.
+- **Herramientas.** El trapeador, la escoba y la rejilla se usan con el clic sostenido y no se revolean. Se toman siempre de la misma forma y no chocan con nada mientras las tenés en la mano.
+- **Sobresaltos.** Cada tarea tiene un sobresalto chico, elegido al azar entre dos variantes en cada partida: un gato o la tapa en el contenedor, un tubo que parpadea, una bocina, una caja que se cae, una ráfaga, faros que se encienden. Ninguno es sobrenatural.
+- **Pistas.** Desde las 01:52 hay una camioneta estacionada con las luces apagadas en la banquina de la ruta. A las 03:12 hay huellas de barro que van del playón a la puerta del baño lateral, y el espejo que limpiaste está empañado otra vez. Nada se anuncia: está para quien lo mire.
+- **Menos avisos.** Los recordatorios del objetivo aparecen recién a los 40 segundos sin avanzar, y en el clímax (desde la llamada perdida hasta el final) ya no aparecen.
+
+### Versión 0.3 — Cosas en la mano
+
+### Novedades
+
+- **Objetos sueltos.** Hay unos 45 objetos que se pueden agarrar, mirar de cerca, girar y tirar: latas, alfajores, botellas de vidrio que se rompen, envases, conos, un balde, una escoba y más. Cada material tiene su propio golpe. Si Rubén está cerca y tirás algo, se queja. El hombre gira la cabeza hacia los ruidos fuertes.
+- **Mate.** Detrás del mostrador hay una mesada con pileta, anafe y tacho de basura. El mate arranca lavado. Vaciá la yerba en el tacho, enjuagalo, echale yerba nueva, sacudilo con **R**, poné la bombilla y cebá con la pava o el termo. Para calentar el agua, llená la pava en la pileta, apoyala en el anafe y prendelo. El agua hervida quema la yerba. Si movés mucho la bombilla, se tapa. También podés convidarle un mate a Rubén o al hombre.
+- **Conversaciones.** La cámara se acerca suave a la cara de quien habla y se cierra el campo visual. Entran barras de cine y el texto se escribe letra por letra, con la voz de cada personaje. Con **E** o clic completás la línea. Moviendo el mouse podés espiar un poco alrededor.
+- **Personajes.** Caminan siguiendo curvas, aceleran y frenan, giran en el lugar, te siguen con la mirada y gesticulan mientras hablan. Cuando están quietos, cada uno tiene sus propios movimientos.
+- **Tensión.** Hay drones, pulsos y golpes que cambian según el momento de la noche, y los tubos fluorescentes empiezan a zumbar distinto después de las 03:12.
+- **Caras.** Mariana, el hombre y Rubén tienen caras con textura de retrato: piel con volumen, ojos, cejas, barba de dos días, bigote y arrugas. Están pintadas por código, no salen de fotos de nadie.
+
+### Versión 0.2 — Las dos visitas
+
+Hacé doble clic en **Turno Noche.app** o en **Jugar Turno Noche.command** desde Finder en una Mac con Godot instalado en Aplicaciones. Dejá el lanzador junto a la carpeta **juego**. La primera vez se importan los recursos. También podés importar **juego/project.godot** en Godot 4.6.3 y tocar F5. El escenario se construye al ejecutar la escena.
+
+Entrá en **Ajustes** desde el título o con **Esc → Ajustes** durante el turno. El volumen general arranca al 35 %. Podés cambiar ambiente (lluvia, ruta y zumbidos), radio, efectos, pasos y alertas (teléfonos y despertador) por separado. **Probar** reproduce el sonido de la caja en el último canal que moviste. **Silenciar todo** conserva tus niveles.
+
+También podés cambiar sensibilidad, campo de visión, balanceo al caminar y pantalla completa. Los cambios se aplican en el momento y se guardan en `user://ajustes.cfg`. **Restablecer** recupera los valores iniciales sin tocar la partida. **Esc** vuelve al menú anterior.
+
+Elegí **Empezar la historia**. A la 01:17 un Renault blanco entra a la estación. Pasá por la derecha del mostrador, abrí la puerta de vidrio y salí a hablar con la conductora junto al surtidor 2. Si perdés el hilo, Tab te muestra qué está pendiente.
+
+Después de cerrar el shop y preparar café, se guarda un punto de reanudación. La opción **Retomar a las 03:12** aparece en el título. Recupera ese momento y el estado de la alarma que llevabas al hacer el café. Volver a jugar el primer tramo y completar el cierre reemplaza ese punto. Las decisiones posteriores se pueden volver a probar.
+
+**Explorar la estación** conserva la ronda breve de la primera versión. Es independiente de la historia y no modifica el punto de reanudación.
+
+| Control | Acción |
+|---|---|
+| WASD y mouse | Caminar y mirar |
+| Shift | Apurar el paso |
+| E o clic izquierdo | Interactuar en el centro de la vista. Cerrar una lectura |
+| Clic derecho sostenido | Acercar la vista. Con algo en la mano, mirarlo de cerca y girarlo con el mouse |
+| E sobre un objeto | Agarrar. Con algo en la mano, usarlo con lo que mirás (cebar, llenar, vaciar…) |
+| Clic con algo en la mano | Tirar. Mantené apretado para tirar más fuerte |
+| R | Usar lo que tenés en la mano (tomar mate, sacudir, acomodar la bombilla) |
+| Q | Dejar lo que tenés en la mano |
+| Rueda | Acercar o alejar el objeto |
+| C | Sacar o guardar el celular. Si suena, silenciar la alarma |
+| Números y Enter | Escribir cuatro dígitos y confirmar en el celular. También se pueden tocar sus teclas |
+| Flechas y E, o clic | Elegir respuesta en una conversación |
+| Tab | Consultar el turno |
+| Esc | Volver de una lectura o pausar. La pausa permite ajustar sensibilidad y volumen, regresar a la caja o volver al título |
+| F11 | Alternar pantalla completa |
+
+Es un capítulo de prueba que une dos momentos de la misma noche mediante una elipsis. Los personajes tienen animaciones procedurales y diálogos escritos. Las dos salidas del tramo son provisionales. El relevo, el episodio completo y sus finales están en desarrollo.
+
+## Panel de desarrollo
+
+| Tecla | Alternativa en Mac | Función |
+|---|---|---|
+| F1 | Ctrl + D | Pausar y abrir Control de turno. Esc o F1 vuelve al estado anterior |
+| F2 | Ctrl + M | Dibujar los volúmenes de interacción cercanos, incluso detrás de paredes. Naranja indica el objeto bajo la mira |
+| F3 | Ctrl + I | Alternar el visor en vivo con etapa, segundos, FPS, coordenadas, objeto y decisiones |
+
+También podés entrar desde Esc → Panel de desarrollo. Si tu Mac usa las teclas de función para brillo o Mission Control, probá con Fn o usá las alternativas de la tabla.
+
+En **Escenas** elegí uno de los 17 puntos y confirmá con el botón naranja. Los selectores de alarma y de información del visitante afectan el próximo salto cuando corresponda. Para probar el diálogo de las 03:30, elegí **03:29 Alarma**, activá ambos selectores y dejá sonar el celular. Repetí con la alarma desactivada. Los saltos reconstruyen el tramo desde condiciones predefinidas y reemplazan el avance en curso.
+
+En **Mundo** inspeccioná la posición, las puertas, el Renault y las decisiones. Podés mover a Nico a diez lugares cuando estés caminando. Si lo dejás del lado equivocado de una puerta cerrada, usá Mundo → Caja. El botón de alarma cambia el estado actual cuando la historia lo permite. La velocidad de simulación se ajusta de 0,25× a 4×. Los sonidos conservan su velocidad normal.
+
+En **Mate** se ve el estado del mate, de la pava, del termo y lo que tenés en la mano. **Agua caliente** deja la pava y el termo a 82 °C. **Mate listo** lo deja cebado. **Reiniciar objetos** devuelve todo a su lugar. Saltar a una escena también reinicia los objetos.
+
+En **Tareas** se ve el avance de cada tarea de la lista y qué sobresalto le tocó a cada una en esta partida. Hay un botón para resolver cada tarea, otro para reiniciar la lista y otro para mostrar las pistas de las 03:12.
+
+En **Registro** usá Copiar informe para compartir el estado y hasta 80 eventos recientes. El texto se copia localmente. Incluí también qué esperabas que pasara y qué viste.
+
+Mirar el panel, activar el visor o cambiar el ritmo conserva el guardado normal. Los saltos, el teletransporte y la modificación de la alarma desde el panel pasan la historia a modo de prueba. El avance de esa sesión no se guarda en disco. Para salir del modo de prueba, volvé al título desde Esc y empezá o retomá la historia.
+
+## Desarrollo y verificación
+
+El proyecto editable está en juego. La escena raíz es turno.tscn. Los archivos episodio.gd y pantallas.gd dirigen las decisiones, el reloj y el celular. personas.gd, playa.gd, interior.gd y edificio.gd contienen personajes y decorados. audio.gd mezcla los sonidos. objetos.gd maneja los objetos sueltos, mate.gd el mate y conversacion.gd la cámara de las charlas. Los 94 WAV están incluidos. Desde la carpeta principal se regeneran con `node herramientas/sonidos.mjs`.
+
+Pruebas automáticas desde la carpeta principal en macOS
+
+- `"./Jugar Turno Noche.command" --headless -- --prueba` recorre el nivel usando el cuerpo físico y comprueba los objetos de la ronda libre.
+- `"./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia` verifica la venta y la ruta que atiende la llamada.
+- `"./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --alternativa` verifica la reanudación, la cancelación del despertador y la rama que pierde la llamada.
+
+Las pruebas de historia ubican al jugador en puntos de interacción, apuntan con el rayo de la cámara y simulan entradas. Usan un guardado de prueba separado. No miden la duración de una partida humana.
+
+Para verificar el panel desde la carpeta principal ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_dev.gd`. Esta prueba simula atajos y clics, carga los 17 tramos y revisa que el panel respete la pausa, las conversaciones y el guardado.
+
+Para probar los controles y el guardado de preferencias ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_ajustes.gd`. Usa un archivo temporal independiente.
+
+Para probar objetos, mate y charlas ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_objetos.gd`. Para los movimientos de los personajes, `"./Jugar Turno Noche.command" --headless --script res://prueba_personas.gd`. Para la lista del turno completa, `"./Jugar Turno Noche.command" --headless --script res://prueba_tareas.gd`.
+
+Las caras salen de `python3 herramientas/pintar_caras.py`, que deja un retrato alineado en `caras-fuente/` y la textura final en `juego/caras/`. Para usar otra imagen de frente, `python3 herramientas/caras.py <id> foto.png ojoIzqX,Y ojoDerX,Y bocaX,Y` con las coordenadas en píxeles de la foto. Sin `juego/caras/<id>.png`, el personaje vuelve a la cara modelada. `"./Jugar Turno Noche.command" --script res://prueba_caras.gd` guarda primeros planos en `/tmp/turno_cara_<id>.png`.

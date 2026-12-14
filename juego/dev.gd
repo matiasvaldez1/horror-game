@@ -1,0 +1,380 @@
+extends CanvasLayer
+## F1 controla el turno. F3 conserva la telemetría al volver al juego.
+const Escenas = preload("res://escenas_dev.gd")
+const TINTA := Color("#10171af7")
+const PAPEL := Color("#f3efdd")
+const SUAVE := Color("#a2b6b6")
+const MENTA := Color("#8bd4bd")
+const NARANJA := Color("#f6b56d")
+const META := &"tn_ensayo"
+var j
+var h
+var panel:ColorRect
+var visor:ColorRect
+var lectura:Label
+var resumen:Label
+var estado:Label
+var paginas:Array[Control] = []
+var pestanas:Array[Button] = []
+var destinos:Array[Button] = []
+var velocidades:Array[Button] = []
+var saltar:Button
+var alarma:Button
+var revelar:Button
+var activar:Button
+var aviso:Label
+var informe_mate:Label
+var informe_tareas:Label
+var informe:Label
+var registro:Label
+var ver:Button
+var eventos:Array = []
+var elegida := 0
+var pagina := 0
+var con_alarma := true
+var con_dato := false
+var abrimos_con := Input.MOUSE_MODE_VISIBLE
+var ultimo := 0
+var bloqueado := false
+var aviso_hasta := 0
+var marcas = preload("res://areas_dev.gd").new()
+var boton_marcas:Button
+var objetivo:Label
+var restaurar_hud := false
+var ultima_mira := "—"
+
+func montar(juego):
+	j = juego
+	h = j.historia
+	layer = 50
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(marcas)
+	marcas.montar(j)
+	construir()
+	h.cambio_etapa.connect(func(nombre): anotar("Etapa  /  "+nombre))
+	h.eleccion.connect(func(t): anotar(t))
+	if get_tree().has_meta(META):
+		var salto:Dictionary = get_tree().get_meta(META)
+		get_tree().remove_meta(META)
+		elegida = salto.indice
+		con_alarma = salto.alarma
+		con_dato = salto.dato
+		eventos = salto.log
+		visor.visible = salto.visor
+		marcas.visible = salto.marcas
+		Engine.time_scale = salto.ritmo
+		var anteriores := eventos.duplicate()
+		Escenas.iniciar(j,elegida,con_alarma,con_dato)
+		eventos = anteriores
+		anotar("Salto  /  "+Escenas.ESCENAS[elegida][2])
+		actualizar()
+	else:
+		anotar("Sesión iniciada")
+
+func anotar(t:String):
+	eventos.append("%s  %s" % [j.hud.reloj.text,t])
+	if eventos.size()>80: eventos.pop_front()
+
+func _input(e:InputEvent):
+	if j.ajustes.visible: return
+	if not e is InputEventKey or not e.pressed or e.echo: return
+	if e.keycode==KEY_F1 or (e.ctrl_pressed and e.keycode==KEY_D):
+		get_viewport().set_input_as_handled()
+		if panel.visible: cerrar()
+		else: abrir()
+	elif e.keycode==KEY_F2 or (e.ctrl_pressed and e.keycode==KEY_M):
+		get_viewport().set_input_as_handled()
+		toggle_marcas()
+	elif e.keycode==KEY_F3 or (e.ctrl_pressed and e.keycode==KEY_I):
+		get_viewport().set_input_as_handled()
+		toggle_visor()
+	elif panel.visible and e.keycode==KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		cerrar()
+
+func abrir():
+	if bloqueado or panel.visible: return
+	abrimos_con = Input.mouse_mode
+	j.nico.enfocar = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	restaurar_hud = j.hud.visible and not j.pausa and j.lectura=="" and j.ui.modo==""
+	if restaurar_hud: j.hud.hide()
+	objetivo.visible = restaurar_hud
+	if restaurar_hud:
+		objetivo.text = h.OBJETIVOS.get(h.etapa,"Recorré la estación libremente.") if h.activo else "Exploración libre   /   Tab muestra la ronda."
+	panel.show()
+	get_tree().paused = true
+	if h.activo:
+		for i in Escenas.ESCENAS.size():
+			if Escenas.ESCENAS[i][0]==h.etapa: elegida = i
+		if h.etapa in ["descanso","ruben","envases","tareas","cierre","salto","partida","monitor","regresa","visita","agua","termo","llamada","perdida","duda","espera"]:
+			con_alarma = h.programada
+		con_dato = h.conto
+	cambiar_pagina(pagina)
+	actualizar()
+
+func cerrar():
+	if not panel.visible: return
+	panel.hide()
+	if restaurar_hud: j.hud.show()
+	get_tree().paused = false
+	Input.mouse_mode = abrimos_con
+	if j.pausa: j.hud.seguir.grab_focus()
+	actualizar()
+
+func _exit_tree():
+	if panel and panel.visible: get_tree().paused = false
+	if not j.prueba: Engine.time_scale = 1.0
+
+func toggle_marcas():
+	marcas.visible = not marcas.visible
+	actualizar()
+
+func toggle_visor():
+	visor.visible = not visor.visible
+	actualizar()
+
+func _process(_delta):
+	if not panel.visible and not visor.visible: return
+	if Time.get_ticks_msec()-ultimo<100: return
+	ultimo = Time.get_ticks_msec()
+	actualizar()
+
+func etapa() -> String:
+	if j.ui.modo=="inicio": return "título"
+	if h.activo: return h.etapa
+	return "exploración"
+
+func resumen_estado() -> String:
+	var p:Vector3 = j.nico.position
+	var vista:String = j.ui.modo if j.ui.modo!="" else j.lectura
+	if vista=="": vista = "juego"
+	if j.pausa: vista="pausa"
+	var a:String = "sonando" if h.tocando else ("activa" if h.programada else ("silenciada" if h.sono else "apagada"))
+	var puertas := PackedStringArray()
+	for id in j.edificio.puertas:
+		if h.abierta(id): puertas.append(id)
+	var auto:String = "en marcha" if j.playa.moviendo else j.playa._estado
+	return "%s   ·   %s   ·   %.1f s\n%s   ·   %s   ·   %s FPS\nXYZ    %.2f   %.2f   %.2f\nMira   %s\nAlarma %s  ·  Lo sabe %s\nAuto   %s   /   Tramo %d\nPuertas abiertas   %s" % [
+		j.hud.reloj.text,etapa(),h.reloj,vista,"adentro" if j.interior(p) else "afuera",
+		Engine.get_frames_per_second(),p.x,p.y,p.z,ultima_mira,a,"sí" if h.conto else "no",
+		auto,h.tramo,", ".join(puertas) if puertas.size() else "ninguna"]
+
+func actualizar():
+	ultima_mira = str(j.blanco.get_meta("id")) if is_instance_valid(j.blanco) else "—"
+	if visor.visible:
+		lectura.text = "%s  ·  %s  +%.1fs   %s×  %d FPS\nXYZ  %.1f  %.1f  %.1f    Mira  %s\nAlarma %s   ·   Dato %s%s" % [
+			j.hud.reloj.text,etapa(),h.reloj,str(Engine.time_scale),Engine.get_frames_per_second(),
+			j.nico.position.x,j.nico.position.y,j.nico.position.z,ultima_mira,
+			"sonando" if h.tocando else ("sí" if h.programada else "no"),"sí" if h.conto else "no",
+			"   / PRUEBA" if h.ensayo else ""]
+	if not panel.visible: return
+	resumen.text = "%s   /   %s   +%.1fs     %d FPS" % [j.hud.reloj.text,etapa(),h.reloj,Engine.get_frames_per_second()]
+	estado.text = "PRUEBA" if h.ensayo else "EN PAUSA"
+	boton_marcas.text = "F2  Áreas ✓" if marcas.visible else "F2  Áreas"
+	ver.text = "F3  Visor ✓" if visor.visible else "F3  Visor"
+	for i in velocidades.size():
+		marcar(velocidades[i],is_equal_approx(Engine.time_scale,float([.25,1,2,4][i])))
+	if pagina==0:
+		for i in destinos.size(): marcar(destinos[i],i==elegida)
+		alarma.text = "Alarma   "+("Sí" if con_alarma else "No")
+		revelar.text = "Él lo sabe   "+("Sí" if con_dato else "No")
+		alarma.disabled = elegida<5
+		revelar.disabled = elegida<10
+		saltar.text = "Ir a  "+Escenas.ESCENAS[elegida][1]+"   /   "+Escenas.ESCENAS[elegida][2]
+	elif pagina==1:
+		informe.text = resumen_estado()
+		activar.text = "Silenciar" if h.tocando else ("Cancelar alarma" if h.programada else "Activar alarma")
+		activar.disabled = not h.activo or j.ui.modo!="" or h.etapa not in ["descanso","ruben","envases","tareas","cierre","partida","monitor","regresa","visita","agua","termo","llamada","perdida","duda","espera"] and not h.tocando
+	elif pagina==2:
+		registro.text = "\n".join(eventos.slice(maxi(0,eventos.size()-14)))
+	else:
+		var en_mano:String = str(j.objetos.mano.get_meta("nombre")) if j.objetos.mano else "nada"
+		informe_mate.text = j.mate.resumen()+"\nEn la mano  "+en_mano
+		var lineas := ""
+		for t in j.tareas.TAREAS:
+			lineas += ("x  " if j.tareas.hecho[t[0]] else "·  ")+j.tareas._corto(t[0]).rpad(9)+j.tareas.avance(t[0])+"\n"
+		informe_tareas.text = lineas+"Sobresaltos  "+str(j.tareas.sustos)
+	if Time.get_ticks_msec()>aviso_hasta: aviso.text=""
+
+func mate_listo():
+	var m = j.mate
+	m.cargado = true
+	m.montana = true
+	m.puesta = true
+	m.sucio = false
+	m.tapada = false
+	m.quemado = false
+	m.cebado = true
+	m.cebado_temp = 80.0
+	m.cebadas = 2
+	m._guardar_bombilla()
+	m._mostrar()
+	mensaje("Mate cebado. Agarralo y tomá con R.")
+
+func cambiar_pagina(i:int):
+	pagina = i
+	for k in paginas.size():
+		paginas[k].visible = i==k
+		marcar(pestanas[k],i==k)
+	actualizar()
+
+func elegir(i:int):
+	elegida = i
+	actualizar()
+
+func salto():
+	if bloqueado: return
+	bloqueado = true
+	get_tree().set_meta(META,{"indice":elegida,"alarma":con_alarma,"dato":con_dato,"log":eventos,"visor":visor.visible,"marcas":marcas.visible,"ritmo":Engine.time_scale})
+	cerrar()
+	j.salir(true)
+
+func viaje(sitio:String):
+	if j.ui.modo!="" or j.lectura!="" or j.pausa:
+		mensaje("Volvé al juego para moverte.")
+		return
+	if not h.ensayo and h.activo:
+		h.ensayo = true
+		h.alarma_ensayo = h.programada
+	Escenas.mover(j,sitio)
+	anotar("Mover  /  "+sitio)
+	cerrar()
+
+func cambiar_alarma():
+	if activar.disabled: return
+	h.ensayo = true
+	if h.tocando: h.apagar()
+	else: h.programada = not h.programada
+	h.alarma_ensayo = h.programada
+	anotar("Despertador  /  "+("activado" if h.programada else "desactivado"))
+	mensaje("Cambio de prueba. Guardado protegido.")
+	actualizar()
+
+func copiar():
+	var datos := "Turno Noche 0.4 · Godot "+str(Engine.get_version_info().string)+"\n"+resumen_estado()
+	datos+="\nObjetivo  "+h.OBJETIVOS.get(h.etapa,"—")+"\nDiálogo  "+h.pendiente+"\nEventos\n"+"\n".join(eventos)
+	if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+		DisplayServer.clipboard_set(datos)
+		mensaje("Informe copiado al portapapeles.")
+	else:
+		mensaje("Portapapeles no disponible.")
+
+func mensaje(t:String):
+	aviso.text=t
+	aviso_hasta=Time.get_ticks_msec()+2800
+
+func fondo(p:Node,x:int,y:int,w:int,alto:int,c:Color) -> ColorRect:
+	return j.hud.rect(p,Vector2(x,y),Vector2(w,alto),c)
+
+func texto(p:Node,t:String,x:int,y:int,w:int,alto:int,tam:int,color:Color=PAPEL) -> Label:
+	var l:Label = j.hud.rotulo(p,t,Vector2(x,y),Vector2(w,alto),tam)
+	l.add_theme_constant_override("outline_size",0)
+	l.add_theme_color_override("font_color",color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.clip_text = true
+	return l
+
+func estilo(c:Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = c
+	s.set_corner_radius_all(4)
+	return s
+
+func marcar(b:Button,activo:bool):
+	if b.has_meta("marcado") and b.get_meta("marcado")==activo: return
+	b.set_meta("marcado",activo)
+	b.add_theme_stylebox_override("normal",estilo(Color("#37453f") if activo else Color("#243033")))
+	b.add_theme_color_override("font_color",MENTA if activo else PAPEL)
+
+func boton(p:Node,t:String,x:int,y:int,w:int,alto:int,fn:Callable) -> Button:
+	var b := Button.new()
+	b.text=t
+	b.position=Vector2(x,y)
+	b.size=Vector2(w,alto)
+	b.focus_mode=Control.FOCUS_NONE
+	b.add_theme_font_override("font",j.hud.letra)
+	b.add_theme_font_size_override("font_size",15)
+	b.add_theme_stylebox_override("hover",estilo(Color("#435354")))
+	b.add_theme_stylebox_override("pressed",estilo(Color("#62503b")))
+	b.add_theme_stylebox_override("disabled",estilo(Color("#202729")))
+	b.add_theme_color_override("font_disabled_color",Color("#85908e"))
+	marcar(b,false)
+	b.pressed.connect(fn)
+	p.add_child(b)
+	return b
+
+func construir():
+	visor=fondo(self,24,63,434,82,Color("#0b1215de"))
+	fondo(visor,0,0,3,82,MENTA)
+	lectura=texto(visor,"",12,4,416,74,15,MENTA)
+	visor.hide()
+	panel=fondo(self,0,0,1152,648,Color("#0104042b"))
+	panel.mouse_filter=Control.MOUSE_FILTER_STOP
+	objetivo=texto(panel,"",28,530,602,92,17)
+	objetivo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	objetivo.add_theme_constant_override("outline_size",5)
+	var p := fondo(panel,674,10,468,628,TINTA)
+	fondo(p,0,0,468,3,NARANJA)
+	texto(p,"Control de turno",20,11,268,31,21)
+	estado=texto(p,"",269,11,99,31,15,MENTA)
+	boton(p,"F1  ×",375,11,73,30,cerrar)
+	resumen=texto(p,"",20,43,426,25,15,SUAVE)
+	for i in 5:
+		pestanas.append(boton(p,["Escenas","Mundo","Registro","Mate","Tareas"][i],20+i*86,79,82,34,cambiar_pagina.bind(i)))
+		paginas.append(fondo(p,20,123,428,381,Color.TRANSPARENT))
+	var s := paginas[0]
+	for i in Escenas.ESCENAS.size():
+		var info:Array = Escenas.ESCENAS[i]
+		destinos.append(boton(s,info[1]+"   "+info[2],i%2*218,(i/2)*30,210,28,elegir.bind(i)))
+	alarma=boton(s,"",0,274,210,31,func(): con_alarma=not con_alarma; actualizar())
+	revelar=boton(s,"",218,274,210,31,func(): con_dato=not con_dato; actualizar())
+	revelar.tooltip_text="El hombre sabe que Nico prometió despertar a Mariana."
+	saltar=boton(s,"",0,312,428,36,salto)
+	saltar.add_theme_color_override("font_color",Color("#262019"))
+	saltar.add_theme_stylebox_override("normal",estilo(NARANJA))
+	texto(s,"El salto reemplaza el turno en curso.",0,350,428,28,15,SUAVE)
+	var m := paginas[1]
+	informe=texto(m,"",0,0,428,154,16,MENTA)
+	texto(m,"Mover a Nico",0,156,428,26,16)
+	var d := 0
+	for sitio in Escenas.SITIOS:
+		boton(m,sitio,d%2*218,184+(d/2)*31,210,28,viaje.bind(sitio))
+		d+=1
+	activar=boton(m,"",0,344,210,33,cambiar_alarma)
+	boton(m,"Copiar estado",218,344,210,33,copiar)
+	var l := paginas[2]
+	texto(l,"Últimos eventos del recorrido",0,0,428,27,16,SUAVE)
+	registro=texto(l,"",0,32,428,302,15)
+	registro.vertical_alignment=VERTICAL_ALIGNMENT_TOP
+	boton(l,"Copiar informe",0,344,210,33,copiar)
+	boton(l,"Limpiar registro",218,344,210,33,func(): eventos.clear(); actualizar())
+	var mt := paginas[3]
+	informe_mate=texto(mt,"",0,0,428,120,16,MENTA)
+	informe_mate.vertical_alignment=VERTICAL_ALIGNMENT_TOP
+	boton(mt,"Agua caliente",0,140,210,33,func(): j.mate.calentar(); mensaje("Pava y termo a 82 °C."))
+	boton(mt,"Mate listo",218,140,210,33,mate_listo)
+	boton(mt,"Reiniciar mate",0,181,210,33,func(): j.mate.reiniciar(); mensaje("Mate como al empezar el turno."))
+	boton(mt,"Reiniciar objetos",218,181,210,33,func(): j.objetos.reiniciar(); j.mate.reiniciar(); j.tareas.reiniciar(); mensaje("Objetos en su lugar."))
+	var tr := paginas[4]
+	informe_tareas=texto(tr,"",0,0,428,150,15,MENTA)
+	informe_tareas.vertical_alignment=VERTICAL_ALIGNMENT_TOP
+	var k := 0
+	for t in j.tareas.TAREAS:
+		var id:String = t[0]
+		boton(tr,"Resolver  "+j.tareas._corto(id),k%2*218,160+(k/2)*36,210,32,func(): j.tareas.resolver(id); mensaje("Tarea resuelta: "+j.tareas._corto(id)+"."))
+		k += 1
+	boton(tr,"Reiniciar tareas",0,272,210,33,func(): j.tareas.reiniciar(); mensaje("Lista como al empezar."))
+	boton(tr,"Pistas de las 03:12",218,272,210,33,func(): j.tareas.de_madrugada(); mensaje("Huellas, espejo y camioneta."))
+	texto(tr,"Clic sostenido con trapeador, escoba o rejilla.\nBalde lleno en la pileta de atrás del mostrador.",0,316,428,60,15,SUAVE)
+	texto(mt,"E agarrar   R usar en la mano   Q dejar\nClic tirar (mantener = más fuerza)\nClic derecho mirar y girar   Rueda acercar",0,232,428,90,15,SUAVE)
+	fondo(p,20,513,428,1,Color("#48504c"))
+	texto(p,"Ritmo",20,524,72,30,16)
+	for i in 4:
+		var ritmo:float = [.25,1,2,4][i]
+		velocidades.append(boton(p,str(ritmo).trim_suffix(".0")+"×",92+i*90,523,85,32,func(): Engine.time_scale=ritmo; actualizar()))
+	boton_marcas=boton(p,"",20,565,137,34,toggle_marcas)
+	ver=boton(p,"",165,565,137,34,toggle_visor)
+	boton(p,"Esc  Volver",310,565,138,34,cerrar)
+	aviso=texto(p,"",20,600,440,24,14,NARANJA)
+	panel.hide()

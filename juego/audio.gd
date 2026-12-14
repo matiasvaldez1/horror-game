@@ -1,0 +1,296 @@
+extends Node
+## Each WAV is generated from herramientas/sonidos.mjs.
+## Keep this node in the same viewport as Nico's camera for positional audio.
+
+const GAIN := {
+	"vidrio": -10.0, "chapa": -9.0, "madera": -9.0, "caja": -7.0,
+	"mate": -12.0, "fijo": -12.0, "cafe": -11.0, "surtidor": -9.0,
+	"papel": -12.0, "alarma": -18.0, "clic": -10.0,
+	"motor": -8.0, "portazo": -6.0, "guardar": -17.0, "tecla": -16.0,
+	"sms": -16.0, "timbre": -12.0, "nudillos": -7.0, "golpes": -8.0,
+	"llenar": -7.5,
+	"rotura_vidrio": -6.0, "agarrar": -16.0, "soltar": -13.0, "tirar": -14.0,
+	"cebar": -11.0, "sorbo": -12.0, "sorbo_fin": -11.0, "yerba": -12.0, "sacudir": -12.0,
+	"bombilla": -13.0, "enjuagar": -10.0, "vaciar": -9.0,
+	"golpe_tension": -9.0, "revelacion": -10.0, "latido_rapido": -10.0, "respiracion": -8.0,
+	"silencio_corte": -11.0, "puerta_tension": -4.0, "pasos_afuera": -6.0,
+	"bolsa": -11.0, "tapa": -6.0, "gato": -9.0, "trapear": -13.0, "barrer": -13.0, "estante": -10.0,
+	"frotar": -15.0, "varilla": -11.0, "rafaga": -9.0, "perro": -10.0, "bocina": -9.0,
+}
+## Capas de tensión. Se cruzan entre sí según la etapa.
+const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
+const MATERIALES := ["lata", "vidrio", "carton", "plastico", "madera"]
+const RADIOS := {
+	"motor": 11.0, "portazo": 9.0, "timbre": 6.5,
+	"golpes": 7.5, "nudillos": 7.5, "llenar": 3.1,
+	"pasos_afuera": 10.0, "puerta_tension": 10.0, "rotura_vidrio": 4.0,
+	"tapa": 8.0, "gato": 6.0, "rafaga": 14.0, "perro": 30.0, "bocina": 40.0,
+}
+const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
+
+func preparar_canales():
+	for canal in CANALES:
+		if AudioServer.get_bus_index(canal) == -1:
+			AudioServer.add_bus()
+			var indice := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(indice,canal)
+			AudioServer.set_bus_send(indice,"Master")
+
+func canal_de(id:String) -> String:
+	if id.begins_with("baldosa") or id.begins_with("piedra"): return "Pasos"
+	match id:
+		"ventana","lluvia","heladera","tubos","gotera","camion": return "Ambiente"
+		"radio": return "Radio"
+		"pava_hervor", "tension_drone", "tension_pulso", "tension_cuerdas", "zumbido_tenso": return "Ambiente"
+		"pava_silbido": return "Alertas"
+		"fijo","alarma","sms","timbre": return "Alertas"
+		_: return "Efectos"
+
+var _player: Node3D
+var _motor: AudioStreamPlayer3D
+var _alarma: AudioStreamPlayer3D
+var _timbre: AudioStreamPlayer3D
+var _bolsillo := Vector3.ZERO
+var _samples: Dictionary = {}
+var _inside := true
+var compresor:AudioStreamPlayer3D
+var canilla: AudioStreamPlayer3D
+var _rain: AudioStreamPlayer
+var _window: AudioStreamPlayer
+var _radio: AudioStreamPlayer3D
+var _truck: AudioStreamPlayer3D
+var _wet_mix := 0.0
+var _radio_on := false
+var _last_step := -1
+var _traffic_wait := 14.0
+var _rng := RandomNumberGenerator.new()
+var _capas := {}
+var _capa_meta := {}
+var _tubos: AudioStreamPlayer3D
+var _zumbido: AudioStreamPlayer3D
+var _tubo_tenso := false
+
+func _clip(id: String, repeat := false) -> AudioStreamWAV:
+	var key := id + "_loop" if repeat else id
+	if _samples.has(key):
+		return _samples[key]
+	var path := "res://sonidos/" + id + ".wav"
+	var clip: AudioStreamWAV
+	if ResourceLoader.exists(path):
+		clip = load(path) as AudioStreamWAV
+	else:
+		clip = AudioStreamWAV.load_from_file(path)
+	if clip == null:
+		push_warning("Falta sonido " + path)
+		return null
+	if repeat:
+		# A single notification and a ringing alarm share the same WAV, not the loop flags.
+		clip = clip.duplicate()
+		clip.loop_begin = 0
+		clip.loop_end = roundi(clip.get_length() * clip.mix_rate)
+		clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	_samples[key] = clip
+	return clip
+
+func _bed(id: String, db: float) -> AudioStreamPlayer:
+	var speaker := AudioStreamPlayer.new()
+	speaker.bus = canal_de(id)
+	speaker.stream = _clip(id, true)
+	speaker.volume_db = db
+	add_child(speaker)
+	speaker.play()
+	return speaker
+
+func _place(id: String, pos: Vector3, db: float, radius: float, repeat := false, autoplay := true) -> AudioStreamPlayer3D:
+	var speaker := AudioStreamPlayer3D.new()
+	speaker.bus = canal_de(id)
+	speaker.stream = _clip(id, repeat)
+	speaker.volume_db = db
+	speaker.unit_size = radius
+	speaker.max_db = db
+	speaker.max_distance = maxf(12.0, radius * 6.0)
+	speaker.attenuation_filter_cutoff_hz = 6100.0
+	speaker.attenuation_filter_db = -12.0
+	add_child(speaker)
+	speaker.global_position = pos
+	if repeat and autoplay:
+		speaker.play()
+	return speaker
+
+func build(player: Node3D) -> void:
+	_player = player
+	player.get_viewport().audio_listener_enable_3d = true
+	_window = _bed("ventana", -18.0)
+	_rain = _bed("lluvia", -75.0)
+	compresor = _place("heladera", Vector3(-3.4, 0.7, -3.0), -18.0, 3.6, true)
+	_tubos = _place("tubos", Vector3(0, 3.12, 1.8), -26.0, 2.5, true)
+	_zumbido = _place("zumbido_tenso", Vector3(0, 3.12, 1.8), -60.0, 2.5, true, false)
+	for id in TENSION:
+		var capa := _bed(id, -80.0)
+		capa.stop()
+		_capas[id] = capa
+		_capa_meta[id] = 0.0
+	canilla = _place("gotera", Vector3(9.54, 0.94, -1.7), -12.0, 1.6, true)
+	_radio = _place("radio", Vector3(-2.47, 1.19, 2.24), -15.0, 3.5, true, false)
+	_truck = _place("camion", Vector3(0, 1.3, -23), -14.0, 20.0)
+	for quien in ["mariana", "hombre", "ruben", "nico", "diego"]:
+		for i in 3:
+			_clip("voz_" + quien + str(i))
+	for id in GAIN:
+		_clip(id)
+	for m in MATERIALES:
+		for i in 3:
+			_clip("golpe_" + m + str(i))
+	for i in range(4):
+		_clip("baldosa" + str(i))
+		_clip("piedra" + str(i))
+	_motor = _place("motor", Vector3.ZERO, GAIN.motor, RADIOS.motor)
+	_timbre = _place("timbre", Vector3.ZERO, GAIN.timbre, RADIOS.timbre, true, false)
+	_alarma = _place("alarma", Vector3.ZERO, GAIN.alarma, 2.5, true, false)
+
+func _process(delta: float) -> void:
+	if not _rain:
+		return
+	if _alarma.playing:
+		_alarma.global_position = _player.global_position + _bolsillo
+	for id in _capas:
+		var capa: AudioStreamPlayer = _capas[id]
+		var meta: float = _capa_meta[id]
+		var actual := db_to_linear(capa.volume_db) if capa.playing else 0.0
+		var nuevo := move_toward(actual, meta, delta * 0.35)
+		if nuevo <= 0.001:
+			if capa.playing: capa.stop()
+		else:
+			if not capa.playing: capa.play()
+			capa.volume_db = linear_to_db(nuevo)
+	if _zumbido:
+		var z := move_toward(db_to_linear(_zumbido.volume_db), db_to_linear(-16.0) if _tubo_tenso else 0.0, delta * 0.2)
+		_zumbido.volume_db = linear_to_db(maxf(z, 0.00001))
+		if z > 0.001 and not _zumbido.playing: _zumbido.play()
+		elif z <= 0.001 and _zumbido.playing: _zumbido.stop()
+		_tubos.volume_db = -26.0 - 30.0 * z / db_to_linear(-16.0)
+	var duck := _alarma.playing or _timbre.playing
+	_radio.volume_db = move_toward(_radio.volume_db, -23.0 if duck else -15.0, delta*18.0)
+	var target := 0.0 if _inside else 1.0
+	if _wet_mix != target:
+		_wet_mix = move_toward(_wet_mix, target, delta * 1.45)
+		_rain.volume_db = -14.0 + linear_to_db(maxf(0.001, _wet_mix))
+		_window.volume_db = -18.0 + linear_to_db(maxf(0.001, 1.0 - _wet_mix))
+	if _truck.playing:
+		_truck.global_position.x = 15.0 * (_truck.get_playback_position() - 5.0)
+		_truck.volume_db = lerpf(-17.0, -11.0, _wet_mix)
+	else:
+		_traffic_wait -= delta
+		if _traffic_wait <= 0.0:
+			_truck.global_position.x = -75.0
+			_truck.play()
+			_traffic_wait = _rng.randf_range(34.0, 75.0)
+
+func play_fx(id: String, pos: Vector3) -> void:
+	if not GAIN.has(id):
+		return
+	if id == "motor":
+		seguir_motor(pos)
+		_motor.play()
+		return
+	var voice := _place(id, pos, GAIN[id], RADIOS.get(id, 2.0))
+	voice.finished.connect(voice.queue_free)
+	voice.play()
+
+# Golpes de objetos sueltos. La fuerza es el cambio de velocidad en m/s.
+func golpe(material: String, pos: Vector3, fuerza: float) -> void:
+	var voice := _place("golpe_" + material + str(_rng.randi_range(0, 2)), pos, -9.0, 1.6)
+	voice.volume_db = -9.0 + linear_to_db(clampf(fuerza / 5.0, 0.06, 1.0))
+	voice.pitch_scale = _rng.randf_range(0.9, 1.1)
+	voice.finished.connect(voice.queue_free)
+	voice.play()
+
+# Bucle que acompaña a un objeto que se mueve, como la pava o la canilla.
+func bucle(id: String, nodo: Node3D, db: float, radio := 2.0) -> AudioStreamPlayer3D:
+	var speaker := AudioStreamPlayer3D.new()
+	speaker.bus = canal_de(id)
+	speaker.stream = _clip(id, true)
+	speaker.volume_db = db
+	speaker.unit_size = radio
+	speaker.max_distance = maxf(12.0, radio * 6.0)
+	nodo.add_child(speaker)
+	return speaker
+
+# Pip de voz para el texto letra por letra.
+func voz(quien: String) -> void:
+	if not _player: return
+	var clip := _clip("voz_" + quien + str(_rng.randi_range(0, 2)))
+	if clip == null: return
+	var voice := AudioStreamPlayer.new()
+	voice.bus = "Efectos"
+	voice.stream = clip
+	voice.volume_db = -19.0
+	voice.pitch_scale = _rng.randf_range(0.95, 1.05)
+	add_child(voice)
+	voice.finished.connect(voice.queue_free)
+	voice.play()
+
+## Deja sonando una sola capa de tensión (o ninguna con ""). El cruce dura unos segundos.
+func tension(id: String, cuanto := 1.0) -> void:
+	for capa in _capa_meta:
+		_capa_meta[capa] = db_to_linear(TENSION[capa]) * cuanto if capa == id else 0.0
+
+func tubos_tensos(valor: bool) -> void:
+	_tubo_tenso = valor
+
+## Sonidos del cuerpo de Nico o golpes de música, sin posición.
+func cuerpo(id: String) -> void:
+	if not GAIN.has(id): return
+	var voice := AudioStreamPlayer.new()
+	voice.bus = "Efectos"
+	voice.stream = _clip(id)
+	voice.volume_db = GAIN[id]
+	add_child(voice)
+	voice.finished.connect(voice.queue_free)
+	voice.play()
+
+func seguir_motor(pos: Vector3) -> void:
+	_motor.global_position = pos
+
+func sonar_alarma(pos: Vector3) -> void:
+	_bolsillo = pos - _player.global_position
+	_alarma.global_position = pos
+	if not _alarma.playing:
+		_alarma.play()
+
+func silenciar_alarma() -> void:
+	_alarma.stop()
+
+func llamada(pos: Vector3) -> void:
+	_timbre.global_position = pos
+	if not _timbre.playing:
+		_timbre.play()
+
+func descolgar() -> void:
+	_timbre.stop()
+
+func set_inside(inside: bool) -> void:
+	_inside = inside
+
+func set_radio(on: bool) -> void:
+	if on != _radio_on:
+		_radio_on = on
+		if on:
+			_radio.play(_rng.randf_range(0.0, _radio.stream.get_length()))
+		else:
+			_radio.stop()
+		play_fx("clic", _radio.global_position)
+
+func step(pos: Vector3, inside: bool) -> void:
+	_last_step = (_last_step + _rng.randi_range(1, 3)) % 4
+	var id := ("baldosa" if inside else "piedra") + str(_last_step)
+	var voice := _place(id, pos, -13.0, 2.0)
+	voice.finished.connect(voice.queue_free)
+	voice.pitch_scale = _rng.randf_range(0.94, 1.06)
+	voice.play()
+
+func apagar() -> void:
+	for fuente in get_children():
+		if fuente is AudioStreamPlayer3D or fuente is AudioStreamPlayer:
+			fuente.stop()
+	set_process(false)

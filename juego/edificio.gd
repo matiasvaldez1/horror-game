@@ -1,0 +1,224 @@
+extends Node3D
+
+const MARCO = "#404943"
+const AZUL = "#26515b"
+const REVOQUE = "#b0a383"
+const NARANJA = "#ba5229"
+const HUESO = "#dad1b4"
+var g
+var luces_shop:Array[OmniLight3D] = []
+var chorro:MeshInstance3D
+var puertas := {}
+var azar := RandomNumberGenerator.new()
+var techo:StandardMaterial3D
+var piso:StandardMaterial3D
+var pared:StandardMaterial3D
+var vidrio := StandardMaterial3D.new()
+
+func textura(tipo:int) -> StandardMaterial3D:
+	var img := Image.create(96,96,false,Image.FORMAT_RGB8)
+	for y in 96:
+		for x in 96:
+			var col := Color("#ada07e")
+			var grano := azar.randf_range(-.045,.045)
+			if tipo == 0:
+				col = Color("#93846e") if (x < 48) == (y < 48) else Color("#655e53")
+				if x%48 < 2 or y%48 < 2: col = Color("#3d3935")
+				elif x%48 == 2 or y%48 == 2: grano += 0.075
+			elif tipo == 1:
+				col = Color("#908774")
+				if x < 2 or y < 2: col = Color("#504b41")
+			else:
+				grano -= .08 * pow(y/96.0,4)
+			img.set_pixel(x,y,Color(col.r+grano,col.g+grano,col.b+grano))
+	img.generate_mipmaps()
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	m.roughness = .94
+	return m
+
+func build(helper):
+	g = helper
+	azar.seed = 14112006
+	piso = textura(0)
+	techo = textura(1)
+	pared = textura(2)
+	vidrio.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	vidrio.albedo_color = Color(0.23,0.39,0.41,.12)
+	vidrio.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# La envolvente se divide en el vano de cada puerta, las colisiones no cruzan los accesos.
+	sala(Vector3(0,0,.5),10.12,9.12)
+	sala(Vector3(6.8,0,2.5),3.6,5.12)
+	sala(Vector3(10.5,0,-2.5),3.14,3.14)
+	muro(0,5,10.1,false)
+	muro(-5,.5,9.12,true)
+	muro(5,-1.1,5.8,true)
+	muro(5,4.2,1.6,true)
+	muro(6.8,0,3.6,false)
+	muro(6.8,5,3.6,false)
+	muro(8.55,.65,1.3,true)
+	muro(8.55,3.85,2.3,true)
+	muro(9,-2.5,3,true)
+	muro(12,-2.5,3,true)
+	muro(10.5,-4,3.1,false)
+	muro(9.8,-1,1.66,false)
+	muro(11.94,-1,.2,false)
+	muro(-3.62,-4,2.83,false)
+	frente()
+	puerta("frente",Vector3(-.73,0,-4),1.46,0,"vidrio","Entrada")
+	puerta("servicio",Vector3(8.55,0,2.7),1.4,PI/2,"chapa","Servicio")
+	puerta("bano",Vector3(10.63,0,-1),1.2,0,"madera","Baño",-1)
+	g.box(self,Vector3(5,2.84,2.6),Vector3(.19,.94,1.6),REVOQUE,true)
+	g.label(self,"DEPÓSITO",Vector3(4.89,2.58,2.6),1.07,"#202929",-PI/2)
+	g.box(self,Vector3(10.5,2.82,-.84),Vector3(2.27,.5,.1),AZUL)
+	g.label(self,"BAÑOS",Vector3(10.5,2.82,-.775),1.47)
+	g.box(self,Vector3(0,3.42,-4.25),Vector3(10.38,.56,.74),AZUL)
+	g.box(self,Vector3(0,3.13,-4.25),Vector3(10.38,.084,.75),NARANJA,false,.35)
+	g.label(self,"P A M P A     /     AUTOSERVICIO",Vector3(0,3.43,-4.628),5.8,"#ffdeb1",PI)
+	g.label(self,"SERVICIO",Vector3(8.68,2.6,2),1.01,"#192522",PI/2)
+	for p in [Vector3(.0,3.2,2.1),Vector3(-2.65,3.2,-1.15),Vector3(2.33,3.2,-2.1),Vector3(6.77,3.2,2.65),Vector3(10.55,3.2,-2.41)]:
+		fluorescente(p)
+	servicio()
+	sanitario()
+	g.box(self,Vector3(9.74,2.52,-.81),Vector3(.5,.11,.19),"#ffffdf",false,1.6)
+	g.light(self,Vector3(9.74,2.36,-.44),"#a9daca",1.4,4.4)
+	g.light(self,Vector3(8.9,2.42,2.1),"#ffaf60",1.1,3.9)
+	g.box(self,Vector3(8.76,2.83,2.1),Vector3(.18,.15,.23),"#ffd281",false,1.6)
+
+func sala(pos:Vector3, ancho:float, fondo:float):
+	var losa = g.box(self,pos+Vector3.DOWN*.065,Vector3(ancho,.13,fondo),HUESO,true)
+	losa.material_override = piso
+	var cubierta = g.box(self,pos+Vector3.UP*3.39,Vector3(ancho+.15,.18,fondo+.15),HUESO,true)
+	cubierta.material_override = techo
+
+func muro(x:float,z:float,largo:float,lateral:bool):
+	var ang := PI/2 if lateral else 0.0
+	var base = g.box(self,Vector3(x,1.65,z),Vector3(largo,3.3,.14),REVOQUE,true,0.0,ang)
+	base.material_override = pared
+	g.box(self,Vector3(x,.46,z),Vector3(largo,.92,.153),AZUL,false,0.0,ang)
+	g.box(self,Vector3(x,.994,z),Vector3(largo,.055,.155),NARANJA,false,0.0,ang)
+	g.box(self,Vector3(x,.07,z),Vector3(largo,.14,.169),MARCO,false,0.0,ang)
+
+func frente():
+	for tramo in [[-2.24,-.73],[.73,2.94],[2.94,5.06]]:
+		var ancho:float = tramo[1]-tramo[0]
+		var x:float = (tramo[0]+tramo[1])*.5
+		g.box(self,Vector3(x,.22,-4),Vector3(ancho,.44,.14),AZUL,true)
+		g.box(self,Vector3(x,2.88,-4),Vector3(ancho,.84,.14),REVOQUE,true)
+		var paño = g.box(self,Vector3(x,1.44,-4),Vector3(ancho,2.04,.035),AZUL,true)
+		paño.material_override = vidrio
+		paño.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.box(self,Vector3(x,1.13,-4),Vector3(ancho,.066,.046),NARANJA)
+		for y in [.44,2.42]:
+			g.box(self,Vector3(x,y,-4),Vector3(ancho,.086,.139),MARCO)
+		for borde in tramo:
+			g.box(self,Vector3(borde,1.44,-4),Vector3(.065,2.14,.13),MARCO)
+	g.label(self,"VENTANILLA",Vector3(-1.48,1.03,-3.945),.84,"#f2d4af")
+	g.box(self,Vector3(-1.48,.92,-4),Vector3(1.34,.06,.45),MARCO)
+	g.action(self,Vector3(-1.48,1.34,-4),Vector3(1.21,.8,.24),"ventana","Mirar por la ventanilla")
+
+func puerta(id:String, pivote:Vector3, ancho:float, ang:float, tipo:String, titulo:String, sentido:int=1):
+	var base := Node3D.new()
+	add_child(base)
+	base.position = pivote
+	base.rotation.y = ang
+	var centro := ancho*.5
+	g.box(base,Vector3(centro,2.83,0),Vector3(ancho,.96,.15),REVOQUE,true)
+	g.box(base,Vector3(centro,2.35,0),Vector3(ancho,.08,.23),MARCO)
+	var hoja := Node3D.new()
+	base.add_child(hoja)
+	hoja.position.z = -.142 if id == "frente" else .15
+	if tipo == "vidrio":
+		var v = g.box(hoja,Vector3(centro,1.17,0),Vector3(ancho,2.31,.036),AZUL,true)
+		v.material_override = vidrio
+		v.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for x in [.045,ancho-.045]:
+			g.box(hoja,Vector3(x,1.17,0),Vector3(.09,2.34,.085),MARCO)
+		for y in [.11,2.26]:
+			g.box(hoja,Vector3(centro,y,0),Vector3(ancho,.17,.085),MARCO)
+		g.box(hoja,Vector3(centro,1.13,0),Vector3(ancho,.066,.046),NARANJA)
+		g.box(hoja,Vector3(centro,1.59,0),Vector3(.42,.14,.061),AZUL)
+		g.label(hoja,"CORREDIZA",Vector3(centro,1.59,.033),.36)
+		g.label(hoja,"CORRER",Vector3(centro,1.59,-.033),.31,"#ffffff",PI)
+	else:
+		g.box(hoja,Vector3(centro,1.17,0),Vector3(ancho,2.34,.09),AZUL if tipo=="chapa" else "#764e34",true)
+		for i in 9:
+			g.box(hoja,Vector3(ancho*(i+.5)/9,1.17,0),Vector3(.03,2.28,.115),MARCO if tipo=="chapa" else "#583e29")
+	for lado in [-1,1]:
+		g.box(hoja,Vector3(.16 if sentido==1 else ancho-.16,1.09,lado*.086),Vector3(.041,.37,.065),"#d9b982")
+	var a = g.action(hoja,Vector3(centro,1.17,0),Vector3(ancho+.1,2.33,.35),id,"Abrir · "+titulo)
+	puertas[id] = {"hoja":hoja,"area":a,"abierta":false,"moviendo":false,"base":base,"ancho":ancho,"destino":sentido*(ancho-.16),"titulo":titulo,"tipo":tipo}
+
+func mover(id:String, jugador:Vector3) -> String:
+	var d:Dictionary = puertas[id]
+	if d.moviendo: return ""
+	var p:Vector3 = d.base.to_local(jugador)
+	if d.abierta and absf(p.z)<.53 and p.x>-.27 and p.x<d.ancho+.27:
+		return "Dá un paso atrás para cerrar."
+	d.abierta = not d.abierta
+	d.moviendo = true
+	d.area.set_meta("prompt",("Cerrar · " if d.abierta else "Abrir · ")+d.titulo)
+	var t := create_tween().set_trans(Tween.TRANS_SINE)
+	t.tween_property(d.hoja,"position:x",d.destino if d.abierta else 0.0,.47)
+	t.tween_callback(func(): d.moviendo=false)
+	return d.tipo
+
+func fluorescente(p:Vector3):
+	g.box(self,p,Vector3(1.56,.094,.33),MARCO)
+	var fria:bool = p.z < -1.5 or p.x > 4
+	for j in [-.088,.088]:
+		g.box(self,p+Vector3(0,-.073,j),Vector3(1.48,.051,.053),"#e0fff2" if fria else "#ffdeb1",false,1.5)
+	var foco = g.light(self,p+Vector3(0,-.4,0),"#bde3e2" if fria else "#ffd191",(1.85 if p.z>2 else 2.36) if p.x<5 else 1.36,5.6 if p.x<5 else 3.65)
+	if p.z>2.0 and p.x<4: foco.shadow_enabled = true
+	if p.x<4: luces_shop.append(foco)
+
+func servicio():
+	for z in [.47,4.55]:
+		g.box(self,Vector3(6.8,1.01,z),Vector3(2.83,2.02,.68),MARCO,true)
+		for nivel in range(3):
+			var y := .17 + .64*nivel
+			for i in range(4):
+				var x := 5.79+i*.67
+				var color:String = ["#946039","#b48c5b","#91673b","#aa7443"][azar.randi_range(0,3)]
+				g.box(self,Vector3(x,y+.239,z),Vector3(.60,.463,.748),color)
+				g.box(self,Vector3(x,y+.239,z),Vector3(.065,.474,.756),"#c19b65")
+				if i%2 == 0:
+					g.label(self,"PAMPA",Vector3(x,y+.219,z+(.38 if z<2 else -.38)),.34,"#302820",0.0 if z<2 else PI)
+			g.box(self,Vector3(6.8,y,z),Vector3(2.93,.055,.787),"#4b5b55")
+	g.box(self,Vector3(5.16,1.4,1.25),Vector3(.19,.48,.39),"#465656")
+	g.label(self,"LUZ",Vector3(5.265,1.51,1.25),.18,"#ffffff",PI/2)
+	g.box(self,Vector3(5.27,1.34,1.25),Vector3(.08,.11,.09),HUESO)
+	g.action(self,Vector3(5.28,1.4,1.25),Vector3(.29,.58,.5),"tablero","Revisar el tablero")
+	g.label(self,"ENVASES",Vector3(6.87,2.19,.21),1.1,"#201d18")
+	g.label(self,"SALIDA",Vector3(8.42,2.59,2),.85,"#302d22",-PI/2)
+
+func sanitario():
+	g.box(self,Vector3(9.55,.74,-1.7),Vector3(.84,.21,.58),HUESO,true)
+	g.box(self,Vector3(9.54,.843,-1.73),Vector3(.56,.013,.36),"#766e5e")
+	g.cyl(self,Vector3(9.54,.845,-1.7),.06,.018,MARCO)
+	g.cyl(self,Vector3(9.54,.947,-1.47),.031,.245,MARCO)
+	g.box(self,Vector3(9.54,1.054,-1.55),Vector3(.067,.061,.22),"#a0a299")
+	g.box(self,Vector3(9.55,1.54,-1.111),Vector3(.7,.76,.06),MARCO)
+	g.box(self,Vector3(9.55,1.54,-1.16),Vector3(.63,.69,.04),"#687c76")
+	chorro = g.cyl(self,Vector3(9.54,.936,-1.635),.009,.19,"#94ccde",5)
+	g.action(self,Vector3(9.55,.96,-1.76),Vector3(.94,.52,.76),"lavabo","Cerrar la canilla")
+	g.box(self,Vector3(9.94,.85,-3.59),Vector3(.49,.53,.26),HUESO,true)
+	g.cyl(self,Vector3(9.94,.245,-3.18),.29,.45,HUESO,10)
+	g.cyl(self,Vector3(9.94,.493,-3.18),.31,.055,"#b6ae9a",10)
+	g.box(self,Vector3(9.94,.37,-3.25),Vector3(.43,.63,.59),HUESO,true)
+	g.box(self,Vector3(10.62,1.17,-3.15),Vector3(.08,2.34,1.58),AZUL,true)
+	g.box(self,Vector3(10.31,1.2,-3.817),Vector3(.18,.18,.13),"#e6d6a4")
+	g.box(self,Vector3(11.9,1.42,-2.4),Vector3(.1,.57,.41),"#8d8c7b")
+	g.label(self,"NO TIRAR\nPAPELES",Vector3(11.83,1.44,-2.40),.36,"#251c15",-PI/2)
+	g.box(self,Vector3(11.12,2.23,-3.88),Vector3(1.35,.45,.085),"#181d23")
+	for i in 5:
+		g.box(self,Vector3(11.12,2.045+i*.085,-3.8),Vector3(1.39,.026,.076),"#575853")
+	g.action(self,Vector3(11.13,2.23,-3.75),Vector3(1.38,.5,.3),"rejilla","Escuchar por la rejilla")
+
+func noche():
+	for foco in luces_shop:
+		foco.light_energy = 1.28 if foco.position.z>1 else .72
+		if foco.position.x< -1: foco.light_color = Color("#afc6cb")

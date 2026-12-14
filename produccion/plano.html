@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turno noche · Ensayo de escena</title>
+<style>
+*{box-sizing:border-box}body{margin:0}main{font:15px/1.45 system-ui,sans-serif;color:#f4e8ce;background:#191f22;padding:16px;border-radius:var(--radius,8px);max-width:980px;margin:auto}
+nav{display:flex;gap:6px;margin-bottom:10px}button{font:inherit;color:inherit;cursor:pointer;border:1px solid #526063;background:#222b2e;border-radius:4px;padding:8px 10px;flex:1}button[aria-pressed=true],#listen{background:#efb36c;color:#20201f;border-color:#efb36c}button:focus-visible{outline:3px solid #89c8ca;outline-offset:2px}
+b{font-family:monospace;font-size:1.08em}svg{display:block;width:100%;font:15px system-ui,sans-serif;fill:#eee5d2}svg .sm{font:bold 12px monospace;letter-spacing:1.5px;fill:#a9b1ac}.route{fill:none;stroke:#efb36c;stroke-width:2;stroke-dasharray:5 6;marker-end:url(#arr)}.mar{fill:#89d5d1}.nico{fill:#f8be73}h2{font-size:1.14em;margin:12px 0 3px}p{margin:0 0 12px;color:#e1dbd1;min-height:4.5em}footer{display:flex;align-items:center;gap:14px}#listen{font-weight:600;flex:none}output{font:13px/1.4 monospace;color:#a9d5d1}progress{width:100%;height:4px;accent-color:#efb36c;display:block;margin-top:10px}
+@media(max-width:560px){nav b{display:block}nav button{font-size:12px;padding:6px 2px}main{font-size:14px}svg{font-size:19px}svg .sm{font-size:16px;letter-spacing:0}footer{gap:8px}output{font-size:11px}#listen{font-size:12px}p{min-height:7.5em}}
+</style>
+<main>
+<nav><button aria-pressed="true"><b>01:17</b> El favor</button><button aria-pressed="false"><b>03:17</b> La vuelta</button><button aria-pressed="false"><b>03:30</b> La alarma</button></nav>
+<svg viewBox="0 0 664 340" role="img" aria-label="Planta esquemática. La ruta al norte, el estacionamiento a la izquierda, el baño y la entrada de servicio a la derecha.">
+<defs>
+<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#95a297" stroke-opacity=".085"/></pattern>
+<marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#efb36c"/></marker>
+<g id="auto"><rect width="41" height="76" rx="7" fill="#c8c5b7"/><path d="M4 14H37L34 27H7ZM6 51H35L37 62H4Z" fill="#29343a"/><path d="M3 74H12M29 74H38" stroke="#e86753" stroke-width="5"/></g>
+</defs>
+<path fill="#252e32" d="M0 40H664V340H0Z"/><rect width="664" height="340" fill="url(#grid)"/>
+<path d="M5 16H250M413 16H660" stroke="#c4b694" stroke-dasharray="26 14" stroke-width="2"/><text x="332" y="21" text-anchor="middle" class="sm">RUTA 3 · KM 412</text>
+<g stroke="#738381" fill="none"><path d="M20 66V175H146V66M83 66V175"/><rect x="198" y="61" width="245" height="111" stroke-dasharray="8 6"/><path d="M211 111H310M211 126H310" stroke-width="4"/></g>
+<g text-anchor="middle"><text x="84" y="199" class="sm">DESCANSO</text><text x="259" y="97">Surtidor 2</text></g>
+<path fill="#35332d" d="M136 212H492V330H136Z"/>
+<g stroke="#adb7ac" stroke-width="4" fill="none"><path d="M273 212H136V330H492V290M492 259V212H311M374 212V244M374 278V330M548 172V110H642V196H581"/><path d="M145 212H264M319 212H363" stroke="#85b4bb"/><path d="M236 254H339M159 242H208M159 264H208" stroke="#978b73" stroke-width="10"/></g>
+<text x="175" y="313">Shop</text><text x="268" y="311">Caja</text><text x="394" y="311">Depósito</text><text x="570" y="151">Baño</text><text class="sm" x="508" y="281">SERVICIO</text>
+<g id="scene"></g>
+</svg>
+<h2></h2><p></p>
+<footer><button id="listen">▶ Escuchar 10 s</button><output aria-live="polite">Boceto sonoro · Usá auriculares</output></footer>
+<progress value="0" max="10" aria-label="Tiempo de reproducción"></progress>
+</main>
+<script>
+const $=sel=>document.querySelector(sel),tabs=[...document.querySelectorAll('nav button')],play=$('#listen')
+const car=(x,y)=>'<use href="#auto" x="'+x+'" y="'+y+'"/>'
+const dot=(x,y,name,cls,dx=14,dy=5)=>'<circle cx="'+x+'" cy="'+y+'" r="7" class="'+cls+'"/><text x="'+(x+dx)+'" y="'+(y+dy)+'" class="'+cls+'">'+name+'</text>'
+const nico=dot(287,281,'Nico','nico'),atDoor=dot(287,191,'Él','',14,4)
+const parts=[
+['«Si a las tres y media sigo ahí, ¿me despertás?»','Mariana paga en la caja. Vos anotás la patente para la cuenta del taller, le das el ticket y programás la alarma. Ella estaciona a un costado.',nico+car(33,83)+dot(110,136,'Mariana','mar',-28,-17)+'<path class="route" d="M285 231L285 188L172 156L127 141"/>',['Caja y papel','Dos notas del celular','Arranca el motor','Se aleja a la izquierda']],
+['«¿No tendrás otra llave del baño?»','El Renault vuelve al surtidor. Un hombre se acerca a la ventanilla. El fijo suena a tu derecha. Mariana llama desde el baño con el número del ticket.',nico+car(350,78)+atDoor+dot(590,172,'Mariana','mar',-34,-46)+'<path class="route" d="M353 156L300 187"/>',['Motor sobre la piedra','Portazo','Golpes en el vidrio','Teléfono fijo']],
+['Vuelve a sonar el celular','Podés silenciarla y cruzar el depósito para abrirle a Mariana. Si la cancelaste antes, escuchás los golpes en la puerta de servicio con más claridad.',nico+car(350,78)+atDoor+dot(514,258,'Mariana','mar',14,-8)+'<path class="route" d="M303 282L380 265L475 274"/><path d="M562 183L519 242" stroke="#89d5d1" stroke-dasharray="4 4" fill="none" stroke-width="2"/>',['Corta la heladera','Alarma de Nico','Dos golpes en la chapa','La manija del frente']]
+]
+let idx=0,ctx,bus,tm
+function stop(){clearInterval(tm);if(bus){bus.disconnect();bus=null}play.textContent='▶ Escuchar 10 s';$('output').textContent='Boceto sonoro · Usá auriculares';$('progress').value=0}
+function choose(i){stop();idx=i;tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));let a=parts[i];$('h2').textContent=a[0];$('p').textContent=a[1];$('#scene').innerHTML=a[2]}
+tabs.forEach((b,i)=>b.onclick=()=>choose(i));choose(0)
+play.onclick=async()=>{
+if(bus){stop();return}
+try{
+ctx??=new AudioContext();await ctx.resume()
+const c=ctx,t=c.currentTime+.08
+bus=c.createGain();bus.gain.value=.54;bus.connect(c.destination)
+const buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),samples=buf.getChannelData(0)
+for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+function voice(start,d,f,end,v,pan=0,type='sine',attack=.009,release=.05){
+const a=t+start,o=type==='noise'?c.createBufferSource():c.createOscillator(),g=c.createGain(),p=c.createStereoPanner()
+let out=o
+if(type==='noise'){o.buffer=buf;o.loop=true;out=c.createBiquadFilter();out.type='bandpass';out.frequency.value=f;out.Q.value=end;o.connect(out)}else{o.type=type;o.frequency.setValueAtTime(f,a);o.frequency.exponentialRampToValueAtTime(end,a+d)}
+p.pan.value=pan;out.connect(g);g.connect(p);p.connect(bus);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+attack);g.gain.setValueAtTime(v,a+Math.max(attack,d-release));g.gain.exponentialRampToValueAtTime(.0001,a+d);o.start(a);o.stop(a+d+.01);return p.pan}
+const thud=(a,f,pan)=>{voice(a,.19,f,f*.6,.32,pan,'sine',.002,.18);voice(a,.095,1100,1,.17,pan,'noise',.002,.09);voice(a+.02,.3,f*2.6,f*2.5,.08,pan,'sine',.001,.29)}
+const beep=(a)=>{for(let n=0;n<2;n++){voice(a+n*.14,.118,[784,1046][n],[784,1046][n],.113,0,'square');voice(a+n*.14,.15,[1568,2092][n],[1568,2092][n],.031)}}
+voice(0,10,1640,.5,.061,.35,'noise',.15,.55);voice(0,10,275,.9,.094,-.35,'noise',.22,.6)
+for(let n of [1,2,3])voice(0,idx===2?1.15:10,51*n,51*n,.072/n,-.55,'triangle',.1,.15)
+if(idx===0){thud(.35,210,-.18);voice(.59,.85,2400,1,.2,-.14,'noise');for(let j=0;j<12;j++)voice(.6+j*.058,.045,285,242,.065,-.2,'triangle');beep(2.7);thud(4.78,131,.52)}
+if(idx<2){let a=idx?0:5,d=idx?2.2:4.6;for(let n=1;n<5;n++){let p=voice(a,d,(idx?89:52)*n,(idx?42:105)*n,.19/n,.6,'triangle',idx?.11:.6,idx?.5:2.4);p.setValueAtTime(idx?-.72:.54,t+a);p.linearRampToValueAtTime(idx?.54:-.92,t+a+d)}voice(a,d,610,.6,.135,.12,'noise',.24,.6)}
+if(idx===1){thud(2.55,97,.47);thud(4.9,360,-.05);thud(5.16,345,-.05);for(let a of [7.12,7.54,8.85,9.27])for(let n=0;n<6;n++)voice(a+n*.055,.05,n%2?540:460,n%2?540:460,.118,.62,'triangle')}
+if(idx===2){thud(1.13,110,-.55);for(let a of [2.12,2.65,3.18,3.71,4.24,4.77,5.30])beep(a);for(let a of [5.17,5.56]){thud(a,154,.83);voice(a,.55,423,412,.109,.83,'sine',.003,.54)}thud(7.8,235,-.2);thud(8,430,-.2);voice(8.09,.6,1900,2,.16,-.2,'noise',.045,.4);thud(8.72,134,-.2)}
+play.textContent='■ Detener';tm=setInterval(()=>{let e=Math.max(0,c.currentTime-t);if(e>=10){stop();return}$('progress').value=e;$('output').textContent=parts[idx][3][(idx===2?[2,5,7.6]:[2.4,4.7,7]).filter(x=>e>=x).length]},65)
+}catch(error){console.error(error);stop();$('output').textContent='Audio no disponible en este visor.'}}
+</script></html>

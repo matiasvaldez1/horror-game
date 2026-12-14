@@ -1,0 +1,6 @@
+# Builds y paquetes: se regeneran con el export de Godot y zip.
+exportar/
+*.zip
+.DS_Store
+__pycache__/
+juego/.godot/

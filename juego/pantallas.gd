@@ -1,0 +1,223 @@
+extends Control
+## Presentación del episodio. El director conserva la lógica de la noche.
+signal aceptada(indice:int)
+signal tecla_celular(tecla:String)
+signal atras
+signal pip(voz:String)
+var hud
+var modo := ""
+var opciones:Array = []
+var seleccion := 0
+var botones:Array[Button] = []
+var lcd:Label
+var indicacion:Label
+var base:Control
+var cabecera:Label
+var texto:Label
+var escribiendo := false
+var instantaneo := false
+var _letras := 0.0
+var _voz := ""
+const COBRE := Color("#f2ac6c")
+const MARFIL := Color("#f0e6d1")
+const TINTA := Color("#181e1a")
+const VERDE := Color("#b5c779")
+
+func montar(h):
+	hud = h
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func limpiar():
+	escribiendo = false
+	if is_instance_valid(base):
+		base.visible = false
+		base.queue_free()
+	modo = ""
+	botones.clear()
+	hud.centro.visible = true
+	hud.texto.visible = true
+	hud.prompt.visible = true
+
+func iniciar(tipo:String):
+	limpiar()
+	base = Control.new()
+	add_child(base)
+	base.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	modo = tipo
+	hud.centro.visible = false
+	hud.prompt.visible = false
+	hud.texto.visible = false
+	seleccion = 0
+
+func rotulo(mensaje:String,x:int,y:int,w:int,h:int,tam:int,color:Color=MARFIL,centro:bool=false) -> Label:
+	var l:Label = hud.rotulo(base,mensaje,Vector2(x,y),Vector2(w,h),tam,centro)
+	l.add_theme_color_override("font_color",color)
+	l.add_theme_constant_override("outline_size",0)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func fondo(x:int,y:int,w:int,h:int,color:Color):
+	return hud.rect(base,Vector2(x,y),Vector2(w,h),color)
+
+func estilo(color:Color,radio:int=2) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = color
+	s.set_corner_radius_all(radio)
+	return s
+
+func boton(t:String,x:int,y:int,w:int,h:int,accion:Callable,tecla:=false):
+	var b := Button.new()
+	b.text = t
+	b.position = Vector2(x,y)
+	b.size = Vector2(w,h)
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER if tecla else HORIZONTAL_ALIGNMENT_LEFT
+	b.focus_mode = FOCUS_NONE
+	b.add_theme_font_override("font",hud.letra)
+	b.add_theme_font_size_override("font_size",18 if tecla else 19)
+	for estado in ["hover","pressed","normal"]:
+		b.add_theme_stylebox_override(estado,estilo(Color("#454e54") if tecla else Color.TRANSPARENT,9 if tecla else 0))
+		b.add_theme_color_override("font_"+estado+"_color",MARFIL)
+	b.add_theme_color_override("font_hover_color",COBRE)
+	base.add_child(b)
+	b.pressed.connect(accion)
+	return b
+
+func apuntar(i:int):
+	if botones.is_empty(): return
+	seleccion = posmod(i,botones.size())
+	for j in botones.size():
+		var activo:bool = j==seleccion
+		botones[j].text = ("  >  " if activo else "     ") + opciones[j]
+		botones[j].add_theme_color_override("font_color", COBRE if activo else MARFIL)
+		var e := estilo(Color("#372b20ea") if activo else Color.TRANSPARENT)
+		botones[j].add_theme_stylebox_override("normal",e)
+		botones[j].add_theme_stylebox_override("hover",e)
+
+func elegir(lista:Array,x:int,y:int,w:int,paso:int):
+	opciones = lista
+	for i in lista.size():
+		var b:Button = boton("",x,y+i*paso,w,paso-3,func(): aceptada.emit(i))
+		b.mouse_entered.connect(func(): apuntar(i))
+		botones.append(b)
+	apuntar(0)
+
+func portada(continuar:bool):
+	iniciar("inicio")
+	fondo(0,0,1152,648,Color("#05070950"))
+	for i in 80:
+		fondo(8*i,0,8,648,Color(.02,.026,.025,.87*(1.0-pow(i/80.0,2))))
+	rotulo("RUTA 3   /   KM 412",69,78,520,40,21,COBRE)
+	var titulo := rotulo("TURNO\nNOCHE",63,119,490,193,91)
+	titulo.add_theme_constant_override("line_spacing",-18)
+	rotulo("Despertame a las tres y media",70,330,600,39,21)
+	var lista:Array = ["Empezar la historia"]
+	if continuar: lista.append("Retomar a las 03:12")
+	lista.append_array(["Explorar la estación","Ajustes","Salir"])
+	elegir(lista,58,383,403,40)
+	rotulo("F1   Panel de desarrollo",69,588,410,28,16,Color("#cebda6"))
+	rotulo("14 NOV 2006",899,550,205,42,21,MARFIL,true)
+	rotulo("PRUEBA  0.4",899,584,205,23,14,COBRE,true)
+
+func dialogo(quien:String,linea:String,respuestas:Array,voz:="",seguido:=false):
+	iniciar("dialogo")
+	var alto:int = 135 + respuestas.size()*39
+	var top:int = 619-alto
+	fondo(92,top,968,alto,Color("#080c0df0"))
+	fondo(92,top,4,alto,COBRE)
+	cabecera = rotulo(quien,127,top+11,870,29,18,COBRE)
+	texto = rotulo(linea,127,top+43,897,68,20)
+	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	elegir(respuestas,115,top+116,910,39)
+	rotulo("↑ ↓  ·  E",907,top+11,129,29,15,Color("#adb4a7"))
+	_voz = voz
+	if not seguido and not instantaneo:
+		base.modulate.a = 0.0
+		base.position.y = 22
+		var t := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.tween_property(base,"modulate:a",1.0,.28)
+		t.tween_property(base,"position:y",0.0,.32)
+	if instantaneo: return
+	# El texto entra letra por letra y las respuestas aparecen al final.
+	escribiendo = true
+	_letras = -4.0 if not seguido else 0.0
+	texto.visible_characters = 0
+	for b in botones: b.hide()
+
+func completar():
+	if not escribiendo: return
+	escribiendo = false
+	if is_instance_valid(texto): texto.visible_characters = -1
+	for b in botones: if is_instance_valid(b): b.show()
+	apuntar(seleccion)
+
+func _process(dt:float):
+	if not escribiendo: return
+	if modo!="dialogo" or not is_instance_valid(texto):
+		escribiendo = false
+		return
+	var antes := texto.visible_characters
+	_letras += dt*48.0
+	var ahora := clampi(floori(_letras),0,texto.text.length())
+	if ahora==antes: return
+	texto.visible_characters = ahora
+	for i in range(antes,ahora):
+		var c := texto.text[i]
+		if c in ",.;:?!…—": _letras -= 2.6
+		if _voz!="" and i%3==0 and c!=" ": pip.emit(_voz)
+	if ahora>=texto.text.length(): completar()
+
+func celular(hora:String,estado:String,ayuda:String):
+	iniciar("celular")
+	fondo(0,0,1152,648,Color("#04080ab0"))
+	var carcasa := Panel.new()
+	carcasa.position = Vector2(416,40)
+	carcasa.size = Vector2(320,568)
+	carcasa.add_theme_stylebox_override("panel",estilo(Color("#303942"),46))
+	base.add_child(carcasa)
+	rotulo("T E L S U R",432,53,288,38,18,MARFIL,true)
+	fondo(433,97,286,207,Color("#11171a"))
+	fondo(441,105,270,191,VERDE)
+	rotulo("▮▮▮   SUR     "+hora+"  ▰",452,108,251,31,16,TINTA,true)
+	fondo(451,141,250,2,TINTA)
+	rotulo("Despertador",451,149,250,26,20,TINTA,true)
+	lcd = rotulo(estado,451,181,250,65,44,TINTA,true)
+	indicacion = rotulo(ayuda,446,254,260,30,16,TINTA,true)
+	for i in 2:
+		var t:String = ["Volver","Aceptar"][i]
+		boton(t,443+136*i,322,129,42,func(): tecla_celular.emit(t),true)
+	for i in 12:
+		var t:String = ["1","2","3","4","5","6","7","8","9","Borrar","0","OK"][i]
+		boton(t,444+90*(i%3),379+50*floori(i/3.0),84,42,func(): tecla_celular.emit(t),true)
+	rotulo("C   /   Guardar el celular",320,612,512,31,15,MARFIL,true)
+
+func corte(hora:String,frase:String):
+	iniciar("corte")
+	fondo(0,0,1152,648,Color("#050708"))
+	rotulo(hora,0,228,1152,85,44,MARFIL,true)
+	rotulo(frase,35,320,1082,72,19,COBRE,true)
+
+func entrada(e:InputEvent):
+	if escribiendo and e.is_pressed() and not e.is_echo():
+		if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
+			completar()
+			return
+		if e is InputEventKey and e.keycode in [KEY_E,KEY_ENTER,KEY_SPACE,KEY_KP_ENTER]:
+			completar()
+			return
+		if e is InputEventKey and e.keycode>=KEY_1 and e.keycode<=KEY_5: completar()
+	if not e is InputEventKey or not e.pressed or e.echo: return
+	var k = e.keycode
+	if modo == "celular":
+		if k in [KEY_ESCAPE, KEY_C]: tecla_celular.emit("Volver")
+		elif k in [KEY_E,KEY_ENTER,KEY_KP_ENTER]: tecla_celular.emit("OK")
+		elif k in [KEY_BACKSPACE,KEY_DELETE]: tecla_celular.emit("Borrar")
+		elif k>=KEY_0 and k<=KEY_9: tecla_celular.emit(str(k-KEY_0))
+		elif k>=KEY_KP_0 and k<=KEY_KP_9: tecla_celular.emit(str(k-KEY_KP_0))
+	elif not botones.is_empty():
+		if k in [KEY_UP,KEY_W]: apuntar(seleccion-1)
+		elif k in [KEY_DOWN,KEY_S]: apuntar(seleccion+1)
+		elif k in [KEY_E,KEY_ENTER,KEY_SPACE,KEY_KP_ENTER]: aceptada.emit(seleccion)
+		elif k>=KEY_1 and k<=KEY_5 and k-KEY_1<botones.size(): aceptada.emit(k-KEY_1)
+		elif k==KEY_ESCAPE: atras.emit()

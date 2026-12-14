@@ -1,0 +1,382 @@
+extends Node3D
+## Objetos sueltos que Nico puede agarrar, mirar de cerca y revolear.
+## Capas: 1 escenario, 2 áreas de uso, 4 objetos, 16 Nico, 32 vidrios rotos.
+
+const CAPA := 4
+const ALCANCE := 2.3
+var j
+var g
+var lista:Array[RigidBody3D] = []
+var _inicio := {}
+var _restos:Array[Node3D] = []
+var mano:RigidBody3D
+var _relativa := Basis.IDENTITY
+var distancia := .72
+var mirando := false
+var carga := -1.0
+var sorbo := 0.0
+var _sacudir := 0.0
+var _soltar_lejos := 0.0
+var _silencio := 2.0
+var _queja := 0.0
+var _azar := RandomNumberGenerator.new()
+
+func build(juego):
+	j = juego
+	g = juego.g
+	_azar.seed = 2006
+	# Mostrador: caja en -0,53, monitor en -1,51, radio en -2,47 y café en -3,53.
+	var m := 1.014
+	nuevo("birome","birome",Vector3(-2.02,m,2.42),"birome",Vector3(.012,.012,.145),"#1d3b9a",.012,"plastico")
+	nuevo("cuaderno","cuaderno de turnos",Vector3(-1.98,m,1.93),"caja",Vector3(.21,.016,.29),"#2f5a3b",.25,"carton")
+	nuevo("calculadora","calculadora",Vector3(-2.93,m,2.38),"caja",Vector3(.09,.02,.145),"#2a2a2c",.12,"plastico")
+	nuevo("encendedor","encendedor",Vector3(.09,m,1.86),"caja",Vector3(.024,.08,.012),"#c5281c",.02,"plastico")
+	nuevo("encendedor2","encendedor",Vector3(.14,m,1.92),"caja",Vector3(.024,.08,.012),"#2e7fbd",.02,"plastico")
+	nuevo("atado","atado de puchos",Vector3(1.38,m,1.72),"caja",Vector3(.056,.088,.023),"#e7e1d0",.03,"carton")
+	# Canasto de ofertas al costado de la entrada al depósito.
+	g.box(self,Vector3(3.3,.2,1.3),Vector3(.62,.4,.46),"#4b5459",true)
+	g.box(self,Vector3(3.3,.42,1.3),Vector3(.64,.03,.48),"#a63a20")
+	g.label(self,"OFERTA",Vector3(3.3,.24,1.065),.42,"#ffe9a5",PI)
+	var golosinas := [["alfajor","alfajor","caja",Vector3(.092,.027,.072),"#1e4d9e",.05,"carton"],
+		["alfajor","alfajor","caja",Vector3(.092,.027,.072),"#e1b22a",.05,"carton"],
+		["papas","papas fritas","caja",Vector3(.16,.21,.06),"#d7372a",.06,"carton"],
+		["galletitas","galletitas","caja",Vector3(.2,.05,.07),"#3a6f3a",.18,"carton"],
+		["chicles","chicles","caja",Vector3(.06,.02,.11),"#9f2f86",.03,"carton"],
+		["lata","lata de gaseosa","lata",Vector3(.033,.122,.033),"#b7231b",.36,"lata"],
+		["lata","lata de gaseosa","lata",Vector3(.033,.122,.033),"#2a4b8c",.36,"lata"]]
+	for i in golosinas.size():
+		var o:Array = golosinas[i]
+		nuevo(o[0]+str(i),o[1],Vector3(3.08+(i%3)*.2,.43+i*.07,1.19+floori(i/3.0)*.18),o[2],o[3],o[4],o[5],o[6])
+	# Huecos de las góndolas y frente de la heladera.
+	for z in [-1.401,.392]:
+		for cara in [-1,1]:
+			var pz:float = z+.408*cara
+			nuevo("lata_g"+str(z)+str(cara),"lata de gaseosa",Vector3(-3.714,1.212,pz),"lata",Vector3(.033,.122,.033),["#3e7d34","#d67f1f"][(cara+1)/2],.36,"lata")
+	nuevo("vino","vino en caja",Vector3(-1.62,0,-2.45),"caja",Vector3(.072,.19,.072),"#7b1f2a",1.05,"carton")
+	for i in 3:
+		nuevo("botella"+str(i),"botella de vidrio",Vector3(3.95+i*.2,1.11,-2.55+i*.35),"botella",Vector3(.042,.33,.042),["#355e33","#6b3a1a","#355e33"][i],1.1,"vidrio",true)
+	# Depósito.
+	nuevo("bidon","bidón de aceite",Vector3(5.62,0,3.86),"caja",Vector3(.2,.29,.12),"#d8b221",1.4,"plastico")
+	nuevo("balde","balde",Vector3(5.52,0,1.12),"balde",Vector3(.14,.26,.14),"#2c66b1",.6,"plastico")
+	nuevo("cajon","cajón de envases",Vector3(6.55,0,1.1),"caja",Vector3(.42,.27,.32),"#a52a1d",1.8,"plastico")
+	nuevo("rollo","rollo de papel",Vector3(7.7,0,1.05),"rollo",Vector3(.055,.11,.055),"#ece7d9",.1,"carton")
+	nuevo("escoba","escoba",Vector3(8.05,.03,1.6),"escoba",Vector3(.03,1.2,.03),"#9b6b3b",.8,"madera")
+	for i in 3:
+		nuevo("envase"+str(i),"envase de vidrio",Vector3(6.05+i*.13,0,3.78),"botella",Vector3(.042,.33,.042),"#2b4f32",.9,"vidrio",true)
+	# Playón.
+	for p in [Vector3(-2.6,0,-6.1),Vector3(-1.7,0,-6.35)]:
+		nuevo("cono"+str(p.x),"cono",p,"cono",Vector3(.15,.46,.15),"#e05d1d",.9,"plastico")
+	nuevo("lata_vacia","lata vacía",Vector3(1.25,0,-5.45),"lata",Vector3(.033,.122,.033),"#9a9c9a",.02,"lata")
+	nuevo("agua","botella de agua",Vector3(2.05,0,-5.6),"botella",Vector3(.038,.3,.038),"#8cc5dd",.45,"plastico")
+	for i in 3:
+		nuevo("piedra"+str(i),"piedra",Vector3(-3.1+i*.35,0,-7.55),"piedra",Vector3(.07,.06,.08),"#6f6a62",.45,"madera")
+	# Baño.
+	nuevo("jabon","jabón",Vector3(9.78,.85,-1.84),"caja",Vector3(.08,.03,.05),"#e9b9c4",.1,"plastico")
+	nuevo("rollo_bano","rollo de papel",Vector3(10.45,0,-3.5),"rollo",Vector3(.055,.11,.055),"#efece2",.1,"carton")
+
+## Arma un cuerpo con la base apoyada en `pos`.
+func nuevo(id:String,nombre:String,pos:Vector3,forma:String,tam:Vector3,color:String,masa:float,material:String,fragil:=false) -> RigidBody3D:
+	var b := RigidBody3D.new()
+	b.name = "Objeto_"+id
+	b.collision_layer = CAPA
+	b.collision_mask = 1|CAPA
+	b.mass = masa
+	b.continuous_cd = true
+	b.contact_monitor = true
+	b.max_contacts_reported = 2
+	b.can_sleep = true
+	b.angular_damp = 1.2
+	b.set_meta("id",id)
+	b.set_meta("nombre",nombre)
+	b.set_meta("material",material)
+	b.set_meta("fragil",fragil)
+	b.set_meta("prompt","Agarrar  "+nombre)
+	add_child(b)
+	var alto := tam.y
+	var col := CollisionShape3D.new()
+	match forma:
+		"caja","piedra":
+			var s := BoxShape3D.new()
+			s.size = tam
+			col.shape = s
+			g.box(b,Vector3.ZERO,tam,color)
+			if forma=="caja" and tam.y>.05:
+				g.box(b,Vector3(0,tam.y*.18,tam.z*.5+.001),Vector3(tam.x*.82,tam.y*.3,.002),"#f3e6c2")
+		"birome":
+			var s := BoxShape3D.new()
+			s.size = tam
+			col.shape = s
+			alto = tam.y
+			var cuerpo:MeshInstance3D = g.cyl(b,Vector3.ZERO,.005,tam.z,"#f1efe6",6)
+			cuerpo.rotation.x = PI/2
+			var tapa:MeshInstance3D = g.cyl(b,Vector3(0,0,tam.z*.4),.0055,.035,color,6)
+			tapa.rotation.x = PI/2
+		"lata","rollo","balde","simple":
+			var s := CylinderShape3D.new()
+			s.radius = tam.x
+			s.height = tam.y
+			col.shape = s
+			g.cyl(b,Vector3.ZERO,tam.x,tam.y,color,10)
+			if forma=="lata":
+				g.cyl(b,Vector3(0,tam.y*.5,0),tam.x*.92,.004,"#c9cbc8",10)
+				g.cyl(b,Vector3(0,-tam.y*.1,0),tam.x*1.01,tam.y*.3,"#f0e8d2",10)
+			elif forma=="rollo":
+				g.cyl(b,Vector3.ZERO,tam.x*.4,tam.y*1.01,"#8d7a5e",8)
+			elif forma=="balde":
+				g.cyl(b,Vector3(0,tam.y*.47,0),tam.x*1.05,.02,color,10)
+		"botella":
+			var s := CylinderShape3D.new()
+			s.radius = tam.x
+			s.height = tam.y
+			col.shape = s
+			g.cyl(b,Vector3(0,-tam.y*.15,0),tam.x,tam.y*.7,color,10)
+			g.cyl(b,Vector3(0,tam.y*.27,0),tam.x*.45,tam.y*.3,color,8)
+			g.cyl(b,Vector3(0,tam.y*.44,0),tam.x*.5,tam.y*.07,"#c9b35a",8)
+			g.cyl(b,Vector3(0,-tam.y*.12,0),tam.x*1.01,tam.y*.22,"#efe2bf",10)
+		"cono":
+			var s := CylinderShape3D.new()
+			s.radius = tam.x*.8
+			s.height = tam.y
+			col.shape = s
+			var m := MeshInstance3D.new()
+			var cono := CylinderMesh.new()
+			cono.top_radius = .025
+			cono.bottom_radius = tam.x*.85
+			cono.height = tam.y
+			cono.radial_segments = 10
+			cono.rings = 0
+			m.mesh = cono
+			m.material_override = g.material(color)
+			b.add_child(m)
+			g.box(b,Vector3(0,-tam.y*.48,0),Vector3(tam.x*2.1,.03,tam.x*2.1),"#2b2b2b")
+			g.cyl(b,Vector3(0,tam.y*.05,0),tam.x*.55,.06,"#f2f2ea",10)
+		"escoba","trapeador","varilla":
+			# Acostada en el piso, el palo sobre X y la cabeza hacia -X.
+			var largo := tam.y
+			var s := BoxShape3D.new()
+			s.size = Vector3(largo,.07,.26 if forma!="varilla" else .04)
+			col.shape = s
+			alto = .07 if forma!="varilla" else .03
+			var palo:MeshInstance3D = g.cyl(b,Vector3(.1 if forma!="varilla" else 0.0,0,0),.013 if forma!="varilla" else .009,largo*.875 if forma!="varilla" else largo,color,6)
+			palo.rotation.z = PI/2
+			if forma=="escoba":
+				g.box(b,Vector3(-.53,0,0),Vector3(.07,.07,.26),"#c0392b")
+				g.box(b,Vector3(-.58,0,0),Vector3(.06,.05,.25),"#d9c27a")
+			elif forma=="trapeador":
+				g.box(b,Vector3(-.52,0,0),Vector3(.05,.04,.22),"#3c3c3c")
+				for k in 7:
+					g.box(b,Vector3(-.58,0,-.09+k*.03),Vector3(.1,.025,.022),"#b9b3a2")
+			else:
+				# Marcas de medida cada diez centímetros.
+				for k in int(largo*10):
+					g.box(b,Vector3(-largo*.5+k*.1,0,0),Vector3(.006,.02,.02),"#202020")
+		"bolsa":
+			var s := BoxShape3D.new()
+			s.size = tam
+			col.shape = s
+			g.box(b,Vector3.ZERO,tam,color)
+			g.box(b,Vector3(0,tam.y*.5+.03,0),Vector3(.07,.06,.05),color)
+			g.box(b,Vector3(.02,tam.y*.5+.07,0),Vector3(.09,.025,.03),color)
+	b.add_child(col)
+	b.position = pos+Vector3.UP*(alto*.5+.004)
+	b.rotation.y = _azar.randf_range(-.3,.3) if forma!="birome" else .4
+	lista.append(b)
+	_inicio[b] = b.transform
+	return b
+
+func es_objeto(n) -> bool:
+	return n is RigidBody3D and n.collision_layer & CAPA != 0
+
+func nombre(b:RigidBody3D) -> String:
+	return str(b.get_meta("nombre"))
+
+func agarrar(b:RigidBody3D):
+	if mano: soltar(false)
+	if b.freeze:
+		b.freeze = false
+	mano = b
+	mano.gravity_scale = 0.0
+	# Quieto en la mano se dormiría y, al soltarlo, quedaría flotando.
+	mano.can_sleep = false
+	mano.linear_damp = 6.0
+	mano.angular_damp = 8.0
+	mano.sleeping = false
+	_relativa = j.nico.cam.global_basis.inverse()*mano.global_basis.orthonormalized()
+	distancia = clampf(j.nico.cam.global_position.distance_to(mano.global_position),.55,.8)
+	# Las herramientas largas se toman siempre igual y no chocan mientras se usan.
+	if b.has_meta("pose"):
+		_relativa = b.get_meta("pose")
+		distancia = .9
+		b.collision_mask = 0
+	carga = -1.0
+	_soltar_lejos = 0.0
+	j.sonido.play_fx("agarrar",b.global_position)
+
+func soltar(con_cuidado:=true):
+	if not mano: return
+	var b := mano
+	mano = null
+	mirando = false
+	carga = -1.0
+	sorbo = 0.0
+	b.gravity_scale = 1.0
+	b.can_sleep = true
+	b.sleeping = false
+	if b.has_meta("pose"): b.collision_mask = 1|CAPA
+	b.linear_damp = 0.0
+	b.angular_damp = 1.2
+	if con_cuidado:
+		b.linear_velocity = b.linear_velocity.limit_length(.6)
+		b.angular_velocity = Vector3.ZERO
+		j.sonido.play_fx("soltar",b.global_position)
+
+func tirar():
+	if not mano: return
+	var fuerza := clampf(carga/.8,0.0,1.0)
+	var b := mano
+	soltar(false)
+	var cam:Camera3D = j.nico.cam
+	var rapidez := lerpf(2.6,10.5,fuerza)/maxf(1.0,sqrt(b.mass/.6))
+	b.linear_velocity = -cam.global_basis.z*rapidez + Vector3.UP*(.6+fuerza)
+	b.angular_velocity = Vector3(_azar.randf_range(-6,6),_azar.randf_range(-4,4),_azar.randf_range(-6,6))*fuerza
+	j.sonido.play_fx("tirar",b.global_position)
+	if fuerza>.45: _reaccion(b.global_position,2.5)
+
+func inspeccionar(valor:bool):
+	if not mano: return
+	mirando = valor
+
+func sacudir(segundos:float):
+	_sacudir = segundos
+
+func rotar(delta:Vector2):
+	if mano and j.mate and mano==j.mate.mate: j.mate.al_rotar(delta)
+	var k := .0085
+	_relativa = (Basis(Vector3.UP,delta.x*k)*Basis(Vector3.RIGHT,delta.y*k)*_relativa).orthonormalized()
+
+func acercar(paso:float):
+	distancia = clampf(distancia+paso,.32,1.1)
+
+func _physics_process(dt:float):
+	_silencio = maxf(0.0,_silencio-dt)
+	_queja = maxf(0.0,_queja-dt)
+	if mano:
+		_sostener(dt)
+	if carga>=0.0: carga += dt
+	for b in lista:
+		if b.sleeping or b.freeze or not b.visible:
+			b.set_meta("v",Vector3.ZERO)
+			continue
+		var antes:Vector3 = b.get_meta("v",Vector3.ZERO)
+		var cambio := (antes-b.linear_velocity).length()
+		b.set_meta("v",b.linear_velocity)
+		if b==mano or cambio<1.0 or b.get_contact_count()==0: continue
+		if _silencio<=0.0 and Time.get_ticks_msec()-int(b.get_meta("ultimo",0))>90:
+			b.set_meta("ultimo",Time.get_ticks_msec())
+			if b.get_meta("fragil") and cambio>4.2:
+				romper(b)
+				continue
+			j.sonido.golpe(b.get_meta("material"),b.global_position,cambio)
+			if j.mate and b==j.mate.mate: j.mate.al_golpear(cambio)
+			if cambio>3.0: _reaccion(b.global_position,cambio)
+		if b.global_position.y< -2.0: reponer(b)
+
+func _sostener(dt:float):
+	var cam:Camera3D = j.nico.cam
+	var base := cam.global_basis
+	var d := distancia
+	var bajo := .1
+	if mirando:
+		d = minf(distancia,.42)
+		bajo = .02
+	if j.ui.modo=="dialogo":
+		bajo = .55
+	if sorbo>0.0:
+		sorbo = maxf(0.0,sorbo-dt)
+		d = .2
+		bajo = .07
+	var meta := cam.global_position - base.z*d - base.y*bajo
+	if _sacudir>0.0:
+		_sacudir = maxf(0.0,_sacudir-dt)
+		meta += base.y*sin(_sacudir*48.0)*.035
+	var falta := meta-mano.global_position
+	mano.linear_velocity = (falta/maxf(dt,.001)*.55).limit_length(9.0)
+	var giro := base*_relativa
+	if sorbo>0.0: giro = base*Basis(Vector3.RIGHT,.9)
+	var q := (giro.orthonormalized()*mano.global_basis.orthonormalized().inverse()).get_rotation_quaternion()
+	var angulo := q.get_angle()
+	if angulo>PI: angulo -= TAU
+	var eje := q.get_axis() if absf(angulo)>.0001 else Vector3.ZERO
+	mano.angular_velocity = (eje*angulo/maxf(dt,.001)*.5).limit_length(22.0)
+	# Se suelta si quedó trabado detrás de un mueble.
+	if falta.length()>.6: _soltar_lejos += dt
+	else: _soltar_lejos = 0.0
+	# Si Nico aparece en otro lado (panel de desarrollo), el objeto viaja con él.
+	if cam.global_position.distance_to(mano.global_position)>ALCANCE:
+		mano.global_position = meta
+		_soltar_lejos = 0.0
+	elif _soltar_lejos>.25:
+		soltar(false)
+
+func romper(b:RigidBody3D):
+	var pos := b.global_position
+	j.sonido.play_fx("rotura_vidrio",pos)
+	_reaccion(pos,6.0)
+	b.hide()
+	b.freeze = true
+	b.collision_layer = 0
+	b.collision_mask = 0
+	var charco:MeshInstance3D = g.cyl(self,Vector3(pos.x,.003,pos.z),.17+_azar.randf()*.08,.002,"#2d2a1f",10)
+	_restos.append(charco)
+	var color:Color = b.get_child(0).material_override.albedo_color
+	for i in 8:
+		var a := RigidBody3D.new()
+		a.collision_layer = 32
+		a.collision_mask = 1
+		a.mass = .02
+		add_child(a)
+		a.global_position = pos+Vector3(_azar.randf_range(-.05,.05),.05,_azar.randf_range(-.05,.05))
+		var t := Vector3(_azar.randf_range(.015,.04),.004,_azar.randf_range(.015,.035))
+		var m:MeshInstance3D = g.box(a,Vector3.ZERO,t,"#"+color.lightened(.15).to_html(false))
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var c := CollisionShape3D.new()
+		var s := BoxShape3D.new()
+		s.size = t
+		c.shape = s
+		a.add_child(c)
+		a.linear_velocity = Vector3(_azar.randf_range(-1.6,1.6),_azar.randf_range(.4,1.4),_azar.randf_range(-1.6,1.6))
+		a.angular_velocity = Vector3(_azar.randf_range(-9,9),_azar.randf_range(-9,9),_azar.randf_range(-9,9))
+		_restos.append(a)
+
+func _reaccion(pos:Vector3,fuerza:float):
+	if not j.gente or not j.gente.is_inside_tree(): return
+	for id in ["ruben","hombre"]:
+		var nodo:Node3D = j.gente.get_node_or_null(id.capitalize())
+		if not nodo or not nodo.visible: continue
+		var lejos := nodo.global_position.distance_to(pos)
+		if lejos>9.0: continue
+		if j.gente.has_method("mirar"):
+			j.gente.mirar(id,pos+Vector3.UP*.1)
+			get_tree().create_timer(2.6).timeout.connect(func():
+				if j.gente.has_method("mirar"): j.gente.mirar(id,j.nico.cam))
+		if id=="ruben" and _queja<=0.0 and fuerza>2.4:
+			_queja = 14.0
+			j.hud.aviso(["—¿Qué hacés, nene? Eso lo pago yo.","—Pibe, dejá de romper las cosas.","—Tranqui con la mercadería."][_azar.randi_range(0,2)],3.2)
+
+func reponer(b:RigidBody3D):
+	b.transform = _inicio[b]
+	b.linear_velocity = Vector3.ZERO
+	b.angular_velocity = Vector3.ZERO
+
+func reiniciar():
+	if mano: soltar(false)
+	for r in _restos:
+		if is_instance_valid(r): r.queue_free()
+	_restos.clear()
+	for b in lista:
+		b.show()
+		b.freeze = false
+		b.collision_layer = CAPA
+		b.collision_mask = 1|CAPA
+		reponer(b)
+	_silencio = 1.5

@@ -1,0 +1,417 @@
+extends Node
+
+const Taller = preload("res://taller.gd")
+var g := Taller.new()
+var edificio = preload("res://edificio.gd").new()
+var local = preload("res://interior.gd").new()
+var playa = preload("res://playa.gd").new()
+var nico = preload("res://nico.gd").new()
+var sonido = preload("res://audio.gd").new()
+var vista := SubViewport.new()
+var mundo := Node3D.new()
+var hud = preload("res://hud.gd").new()
+var historia = preload("res://episodio.gd").new()
+var ui = preload("res://pantallas.gd").new()
+var gente = preload("res://personas.gd").new()
+var ajustes = preload("res://ajustes.gd").new()
+var objetos = preload("res://objetos.gd").new()
+var mate = preload("res://mate.gd").new()
+var tareas = preload("res://tareas.gd").new()
+var conversacion = preload("res://conversacion.gd").new()
+var dev
+var blanco:CollisionObject3D
+var radio := false
+var adentro := true
+var leidas := {}
+var llamada := false
+var final := false
+var lectura := ""
+var espera := .0
+var pausa := false
+var prueba := false
+
+func _ready():
+	get_tree().auto_accept_quit = false
+	prueba = "--prueba" in OS.get_cmdline_user_args() or "--historia" in OS.get_cmdline_user_args()
+	vista.size = Vector2i(576,324)
+	vista.own_world_3d = true
+	vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vista)
+	vista.add_child(mundo)
+	ambiente()
+	for bloque in [edificio,playa,local]:
+		mundo.add_child(bloque)
+		bloque.build(g)
+	mundo.add_child(nico)
+	mundo.add_child(sonido)
+	sonido.preparar_canales()
+	ajustes.cargar(self)
+	sonido.build(nico)
+	nico.pisada.connect(func(): sonido.step(nico.position,adentro))
+	mundo.add_child(objetos)
+	objetos.build(self)
+	mundo.add_child(mate)
+	mate.build(self,objetos)
+	mundo.add_child(tareas)
+	tareas.build(self,objetos)
+	var pantalla := TextureRect.new()
+	pantalla.texture = vista.get_texture()
+	pantalla.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pantalla.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pantalla.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	add_child(pantalla)
+	add_child(hud)
+	hud.montar(self)
+	add_child(conversacion)
+	conversacion.montar(self)
+	add_child(ui)
+	ui.montar(hud)
+	ui.instantaneo = prueba
+	add_child(ajustes)
+	hud.menu.z_index = 10
+	add_child(historia)
+	mundo.add_child(gente)
+	if not prueba or "--historia" in OS.get_cmdline_user_args():
+		gente.build(g)
+		historia.preparar(self,gente,ui)
+	if not prueba:
+		ajustes.montar()
+		if not get_tree().has_meta(&"tn_ensayo"): historia.portada()
+		dev = preload("res://dev.gd").new()
+		add_child(dev)
+		dev.montar(self)
+	else:
+		call_deferred("probar")
+
+func ambiente():
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("#101925")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#8799bd")
+	env.ambient_light_energy = .30
+	env.fog_enabled = true
+	env.fog_light_color = Color("#1c3140")
+	env.fog_density = .017
+	env.fog_sky_affect = .15
+	var atmosfera := WorldEnvironment.new()
+	atmosfera.environment = env
+	mundo.add_child(atmosfera)
+	# Cobertura horizontal continua en los umbrales. Evita el escalón de dos centímetros.
+	var suelo := StaticBody3D.new()
+	mundo.add_child(suelo)
+	suelo.position = Vector3(0,-.05,-4)
+	g.shape(suelo,Vector3(36,.1,28))
+	for zona in [Vector4(0,-15.5,34,4.6),Vector4(-12.1,-1,9.2,22),Vector4(14.8,-2,5.4,23),Vector4(0,-5.75,15.8,2.9),Vector4(6.94,-2,3.55,3.6),Vector4(10.4,2.46,3.34,6.75),Vector4(0,7.9,19,4.5)]:
+		lluvia(zona)
+
+func lluvia(zona:Vector4):
+	if DisplayServer.get_name() == "headless": return
+	var gotas := CPUParticles3D.new()
+	gotas.position = Vector3(zona.x,5,zona.y)
+	gotas.amount = maxi(24,int(zona.z*zona.w*1.35))
+	gotas.lifetime = .61
+	gotas.preprocess = .62
+	gotas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	gotas.emission_box_extents = Vector3(zona.z*.5,.05,zona.w*.5)
+	gotas.direction = Vector3(-.08,-1,.03)
+	gotas.spread = 1.1
+	gotas.initial_velocity_min = 9
+	gotas.initial_velocity_max = 11
+	gotas.gravity = Vector3.DOWN*2.0
+	var m := BoxMesh.new()
+	m.size = Vector3(.008,.165,.008)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(.56,.69,.74,.21)
+	m.material = mat
+	gotas.mesh = m
+	gotas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mundo.add_child(gotas)
+
+func interior(p:Vector3) -> bool:
+	return (absf(p.x) < 5 and p.z > -4 and p.z < 5) or (p.x>=5 and p.x<8.55 and p.z>0 and p.z<5) or (p.x>9 and p.x<12 and p.z> -4 and p.z< -1)
+
+func _physics_process(dt):
+	if pausa or prueba: return
+	espera = maxf(0,espera-dt)
+	historia.avanzar(dt)
+	if lectura != "" or ui.modo!="": return
+	nico.caminar(dt)
+	adentro = interior(nico.position)
+	sonido.set_inside(adentro)
+	blanco = nico.apuntar(objetos.mano)
+	hud.foco(blanco)
+	pista()
+	if historia.activo: return
+	if llamada and not final and nico.position.distance_to(Vector3(1,1,2))<3.75 and espera<=0:
+		sonido.play_fx("fijo",Vector3(1.18,1.15,2.24))
+		hud.aviso("[ Suena el teléfono de la caja ]",2.8)
+		espera = 7
+
+# Arma la línea de ayuda con lo que se mira y lo que hay en la mano.
+func pista():
+	var mano = objetos.mano
+	var texto := ""
+	if historia.activo and blanco and not mano:
+		var guion:String = historia.texto_accion(blanco.get_meta("id"))
+		if guion!="": texto = "[E]  "+guion
+	var junto:String = tareas.accion(mano,blanco)
+	if junto=="": junto = mate.accion(mano,blanco)
+	if junto!="" and blanco and (not mano or not objetos.es_objeto(blanco) or blanco!=mano):
+		texto = "[E]  "+junto
+	if mano:
+		var partes:Array[String] = []
+		if texto!="": partes.append(texto)
+		elif blanco is Area3D: partes.append("[E]  "+str(blanco.get_meta("prompt")))
+		var r:String = mate.uso(mano)
+		if r!="": partes.append("[R]  "+r)
+		var herramienta:String = tareas.clic(mano)
+		if herramienta!="":
+			if tareas.avance_frote>=0.0:
+				var n := clampi(roundi(tareas.avance_frote*8),0,8)
+				partes.append(herramienta.get_slice("   ",0)+"  "+"▮".repeat(n)+"▯".repeat(8-n))
+			else: partes.append("Clic sostenido  "+herramienta+"    Q  Dejar")
+		elif objetos.carga>=0.0:
+			var n := clampi(roundi(objetos.carga/.8*8),0,8)
+			partes.append("Fuerza  "+"▮".repeat(n)+"▯".repeat(8-n))
+		elif objetos.mirando: partes.append("Mouse  Girar    Rueda  Acercar")
+		else: partes.append("Clic  Tirar    Clic der.  Mirar    Q  Dejar")
+		texto = "    ".join(partes)
+	elif texto=="" and blanco:
+		texto = "[E]  "+str(blanco.get_meta("prompt"))
+	hud.prompt.text = texto
+	# Con algo en la mano la ayuda baja para no tapar el objeto.
+	hud.prompt.position.y = 476 if mano else 369
+	hud.cruz.color = hud.naranja if texto!="" else hud.crema
+
+func _notification(what):
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		salir()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not prueba and not pausa and ui.modo!="inicio" and not (dev and dev.panel.visible):
+		poner_pausa(true)
+
+func poner_pausa(valor:bool):
+	pausa = valor
+	nico.enfocar = false
+	hud.menu.visible = valor
+	mundo.process_mode = Node.PROCESS_MODE_DISABLED if valor else Node.PROCESS_MODE_INHERIT
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if valor or ui.modo!="" else Input.MOUSE_MODE_CAPTURED
+	ui.visible = not valor
+	if valor: hud.seguir.grab_focus()
+
+func _input(event):
+	if not is_node_ready() or (dev and dev.panel.visible): return
+	var tecla:bool = event is InputEventKey and event.pressed and not event.echo
+	var click:bool = event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT
+	if tecla and event.keycode==KEY_F11:
+		ajustes.alternar_pantalla()
+		get_viewport().set_input_as_handled()
+		return
+	if ajustes.visible:
+		if tecla and event.keycode==KEY_ESCAPE:
+			ajustes.cerrar()
+			get_viewport().set_input_as_handled()
+		return
+	if tecla and event.keycode==KEY_ESCAPE and ui.modo=="corte" and not pausa:
+		poner_pausa(true)
+		get_viewport().set_input_as_handled()
+		return
+	if not pausa and ui.modo!="":
+		ui.entrada(event)
+		if tecla: get_viewport().set_input_as_handled()
+		return
+	if tecla and event.keycode==KEY_ESCAPE:
+		if lectura!="" and not pausa: cerrar()
+		else: poner_pausa(not pausa)
+		get_viewport().set_input_as_handled()
+		return
+	if pausa: return
+	if lectura!="":
+		if click or (tecla and event.keycode in [KEY_E,KEY_TAB,KEY_SPACE,KEY_ENTER]): cerrar()
+		return
+	var mano = objetos.mano
+	if event is InputEventMouseMotion:
+		if mano and objetos.mirando: objetos.rotar(event.screen_relative)
+		else: nico.mirar(event.screen_relative)
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
+		if mano: objetos.inspeccionar(event.pressed)
+		else: nico.enfocar = event.pressed
+	if mano:
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+			# Las herramientas se usan con el clic sostenido, no se revolean.
+			if tareas.clic(mano)!="":
+				tareas.frotando = event.pressed
+				return
+			if event.pressed: objetos.carga = 0.0
+			elif objetos.carga>=0.0: objetos.tirar()
+			return
+		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			objetos.acercar(-.04 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .04)
+			return
+		if tecla and event.keycode==KEY_Q:
+			objetos.soltar()
+			return
+		if tecla and event.keycode==KEY_R:
+			mate.usar(mano)
+			return
+	if tecla and event.keycode==KEY_C and historia.activo:
+		historia.celular()
+	elif tecla and event.keycode==KEY_TAB:
+		if historia.activo: historia.ronda()
+		else: ver_ronda()
+	elif tecla and event.keycode==KEY_E and mano:
+		if tareas.accion(mano,blanco)!="": tareas.ejecutar(mano,blanco)
+		elif mate.accion(mano,blanco)!="": mate.ejecutar(mano,blanco)
+		elif blanco is Area3D: usar(blanco)
+		else: objetos.soltar()
+	elif (click or (tecla and event.keycode==KEY_E)) and is_instance_valid(blanco):
+		usar(blanco)
+
+func cerrar():
+	lectura = ""
+	hud.cerrar()
+
+func ver(id:String, titulo:String, contenido:String, textura=null):
+	lectura = id
+	nico.enfocar = false
+	hud.leer(titulo,contenido,textura)
+
+func ver_ronda():
+	var texto := "Sergio me dejó anotado lo que faltaba para cerrar la caja.\n\n"
+	for i in [["ticket","Leer el duplicado de la caja"],["auto","Comparar la patente del Renault en el surtidor 2"],["lavabo","Cerrar la canilla en el baño del costado"]]:
+		texto += ("[ x ]    " if leidas.has(i[0]) else "[    ]    ") + i[1] + "\n"
+	if llamada: texto += ("[ x ]    " if final else "[    ]    ") + "Atender el fijo en el mostrador\n"
+	texto += "\n" + ("Fin de la ronda. Podés seguir recorriendo la estación." if final else "Al baño se llega por el depósito o por el playón.")
+	ver("ronda","PAMPA    /    Ronda de madrugada",texto)
+
+func accion_puerta(id:String):
+	var pos:Vector3 = edificio.puertas[id].area.global_position
+	var fx:String = edificio.mover(id,nico.position)
+	if fx.length() > 10: hud.aviso(fx)
+	elif fx!="": sonido.play_fx(fx,pos)
+
+func usar(a:CollisionObject3D):
+	var id:String = a.get_meta("id")
+	if dev: dev.anotar("Usar  /  "+id)
+	var pos := a.global_position
+	if objetos.es_objeto(a):
+		objetos.agarrar(a)
+		return
+	if tareas.accion(null,a)!="":
+		tareas.ejecutar(null,a)
+		return
+	if id in ["pileta","anafe","tacho"]:
+		mate.ejecutar(null,a)
+		return
+	if historia.accion(id): return
+	if edificio.puertas.has(id):
+		accion_puerta(id)
+		return
+	var primera := not leidas.has(id)
+	leidas[id]=true
+	match id:
+		"caja":
+			sonido.play_fx("caja",pos)
+			hud.aviso("Treinta pesos de súper. Quedó anotado en la cuenta del taller.")
+		"ticket":
+			sonido.play_fx("papel",pos)
+			ver(id,"PAMPA    /    Duplicado  000842","RUTA NACIONAL 3     ·     KM 412\n14 NOV 2006                       01:17\n\nSurtidor 2    /    Súper          15,79 L\nPatente                           BXR 406\n\nCuenta corriente                  $ 30,00\n\nTel. del shop   42-1148   /   «03:30»")
+		"monitor":
+			if local._crt:
+				ver(id,"Cámara 01    /    Playón","",local._crt.get_texture())
+			else: hud.aviso("Desde acá se veía el surtidor dos.")
+		"auto":
+			hud.aviso("BXR 406. Era el mismo auto que había atendido hacía dos horas.",4.3)
+		"radio":
+			radio = not radio
+			sonido.set_radio(radio)
+			a.set_meta("prompt","Apagar la radio" if radio else "Prender la radio")
+			hud.aviso("AM 740" if radio else "Apagué la radio.")
+		"cafe":
+			sonido.play_fx("cafe",pos)
+			hud.aviso("Me hice un café doble. Faltaban casi tres horas para el relevo.")
+		"heladera":
+			sonido.play_fx("clic",pos)
+			hud.aviso("Cada vez que arrancaba el motor vibraban todas las botellas.")
+		"fijo":
+			sonido.play_fx("clic",pos)
+			if llamada:
+				final = true
+				ver(id,"Llamada entrante","—¿Hola? ¿La estación? Soy la chica del Renault.\n\n—Me habías pedido que te despertara a las tres y media.\n\n—Sí. Escuchame… El que volvió con mi auto no vino conmigo.\n\n[ Fin de la prueba 0.1 · Podés seguir explorando ]")
+			else: hud.aviso("Había tono. Dejé el tubo en su lugar.")
+		"lavabo":
+			sonido.play_fx("clic",pos)
+			edificio.chorro.visible = false
+			sonido.canilla.stop()
+			a.set_meta("prompt","Revisar la canilla")
+			hud.aviso("La cerré bien. Por fin dejó de gotear." if primera else "Estaba bien cerrada.")
+		"rejilla": hud.aviso("Desde el baño se escuchaba hasta la radio del shop.")
+		"tablero": hud.aviso("Sergio había marcado la llave del playón con cinta roja.")
+		"ventana": hud.aviso("Después de las dos atendíamos por la ventanilla.")
+		"ruta": hud.aviso("Ruta 3, kilómetro 412. A esta hora pasaban más camiones que autos.")
+		"surtidor1","surtidor2":
+			sonido.play_fx("surtidor",pos)
+			hud.aviso("Súper  ·  15,79 litros  ·  $ 30,00" if id=="surtidor2" else "Este no se había usado en toda la noche.")
+	if not historia.activo and not llamada and leidas.has("auto") and leidas.has("lavabo") and leidas.has("ticket"):
+		llamada = true
+		espera = 4.4
+		hud.reloj.text = "03:18"
+		hud.aviso("Terminé la ronda. Me tocaba volver a la caja.",4.1)
+
+func salir(reiniciar:=false):
+	ajustes.al_salir()
+	if dev:
+		dev.bloqueado = true
+		dev.cerrar()
+	set_process_input(false)
+	set_physics_process(false)
+	sonido.apagar()
+	await get_tree().create_timer(.12).timeout
+	if reiniciar: get_tree().reload_current_scene()
+	else: get_tree().quit()
+
+func probar():
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if "--historia" in OS.get_cmdline_user_args():
+		var prueba_historia = load("res://prueba_historia.gd").new()
+		var resultado:bool = await prueba_historia.ejecutar(self)
+		sonido.apagar()
+		# El reloj acelerado de las pruebas no acelera el hilo de audio.
+		var limite := Time.get_ticks_msec() + 230
+		while Time.get_ticks_msec() < limite:
+			await get_tree().process_frame
+			OS.delay_msec(6)
+		get_tree().quit(0 if resultado else 1)
+		return
+	print("INTERACCIONES ",get_tree().get_nodes_in_group("interactivos").size())
+	if DisplayServer.get_name()=="headless":
+		var ensayo = preload("res://ensayo.gd").new()
+		var ok:bool = await ensayo.ejecutar(self)
+		sonido.apagar()
+		await get_tree().create_timer(.2).timeout
+		get_tree().quit(0 if ok else 1)
+		return
+	else:
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("/tmp/turno_inicio.png")
+		ver_ronda()
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("/tmp/turno_ronda.png")
+		cerrar()
+		for a in get_tree().get_nodes_in_group("interactivos"):
+			if a.get_meta("id") in ["ticket","monitor"]:
+				usar(a)
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("/tmp/turno_"+a.get_meta("id")+".png")
+				cerrar()
+		for punto in [[Vector3(-.17,0,4.27),Vector3(-.52,1.1,-.62),"caja"],[Vector3(.35,0,-5.6),Vector3(4.3,1.55,-10),"playa"],[Vector3(3.07,0,-6.26),Vector3(-.3,1.63,-1),"frente"],[Vector3(8.94,0,3.5),Vector3(10.6,1.56,-1.4),"bano"]]:
+			nico.position = punto[0]
+			nico.cam.look_at(punto[1])
+			for i in 6: await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			vista.get_texture().get_image().save_png("/tmp/turno_"+punto[2]+".png")
+	salir()
