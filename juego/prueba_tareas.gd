@@ -353,7 +353,7 @@ func ejecutar():
 				await segundos(.5)
 				verificar(t.huecos[h].filas==3 and t._reponiendo=="","la pausa corta la reposición (%d)" % t.huecos[h].filas)
 				soltar_tecla(KEY_E)
-				while t.huecos[h].filas<t.cupos(h):
+				while t.huecos[h].filas<t.cupos(h) and id_blanco()==h:
 					tecla(KEY_E)
 					soltar_tecla(KEY_E)
 			_:
