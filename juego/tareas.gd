@@ -346,6 +346,7 @@ func reiniciar():
 	_espejo_area.set_meta("prompt","Espejo sucio")
 	_espejo_area.collision_layer = 2
 	_espejo.material_override.albedo_color = Color("#7d7462",.72)
+	_espejo.material_override.albedo_texture = null
 	_espejo.show()
 	medidas.clear()
 	anotadas.clear()
@@ -660,7 +661,7 @@ func indicio(mano:RigidBody3D, blanco) -> String:
 		"papel_suelo":
 			return "" if herramienta=="barrer" else "Papel  ·  con la escoba del depósito"
 		"espejo":
-			if _espejo_area.get_meta("p")>=1.0: return prompt
+			if _espejo_area.get_meta("p")>=1.0 or _huellas: return prompt
 			return "" if herramienta=="limpiar" else prompt+"  ·  con la rejilla del baño"
 		"portarrollo": return prompt+"  ·  hay rollos en el depósito y en el baño"
 		"jabonera": return prompt+"  ·  el jabón líquido está en el depósito"
@@ -708,6 +709,7 @@ func instruccion(mano:RigidBody3D, blanco) -> String:
 			return "Escoba  ·  "+resto+" en el playón"
 		"limpiar":
 			if _espejo_area.get_meta("p")>=1.0: return "Rejilla"
+			if _huellas: return "El vaho volvía apenas pasaba la rejilla" if id=="espejo" else "Rejilla"
 			if id=="espejo": return _barra("Limpiando") if avance_frote>=0.0 else "Mantené clic para limpiar el espejo"
 			return "Rejilla  ·  el espejo del baño está sucio"
 	return ""
@@ -971,7 +973,7 @@ func frotar(blanco, dt:float) -> bool:
 			fx = "frotar"
 		_: return false
 	# Lo ya limpio (o el espejo que se volvió a empañar) no se sigue frotando.
-	if float(blanco.get_meta("p",0.0))>=1.0: return false
+	if float(blanco.get_meta("p",0.0))>=1.0 or (id=="espejo" and _huellas): return false
 	var p:float = minf(1.0,float(blanco.get_meta("p",0.0))+dt/dura)
 	blanco.set_meta("p",p)
 	avance_frote = p
@@ -1104,10 +1106,34 @@ func de_madrugada():
 	camioneta.show()
 	# Puede llamarse de nuevo al retomar: las huellas no se duplican.
 	if _huellas: return
-	# Huellas de barro desde el playón hasta la puerta del baño lateral.
+	# Huellas de barro desde abajo de la marquesina hasta el vidrio de enfrente de la caja: alguien se
+	# paró ahí, apoyó la mano para mirar adentro y siguió por el frente hasta la puerta del baño lateral.
+	# Desde la caja se ven las del playón iluminado y la mano; las del umbral, desde la ventanilla.
 	_huellas = Node3D.new()
 	add_child(_huellas)
-	var camino := [Vector3(5.6,0,-6.9),Vector3(7.3,0,-3.6),Vector3(8.3,0,-1.7),Vector3(9.1,0,-.45),Vector3(10.0,0,-.55)]
+	_pisadas([Vector3(-.3,0,-11.4),Vector3(1.5,0,-7.2),Vector3(2.3,0,-4.62)])
+	for k in 2:
+		var pie := Vector3(2.25+k*.27,.0015,-4.3-k*.04)
+		g.mancha(_huellas,pie,Vector2(.12,.28),"#3a2c1d","pisada",k,PI+.08-k*.16)
+	g.mancha(_huellas,Vector3(2.39,.0016,-4.24),Vector2(.5,.2),"#3a2c1d","barro",3)
+	# Las dos manos haciéndose pantalla contra el vidrio, a la altura de la cara. La derecha bajó
+	# arrastrando el barro: esa raya es lo que se alcanza a ver desde la caja.
+	for k in 3:
+		var forma := "mano" if k<2 else "barro"
+		var pos := Vector3(2.24+k*.4,1.5-k*.03,-4.024) if k<2 else Vector3(2.66,1.2,-4.025)
+		var tam := Vector2(.17,.21) if k<2 else Vector2(.15,.6)
+		var marca:MeshInstance3D = g.mancha(_huellas,pos,tam,"#c7ae86",forma,k)
+		marca.rotation = Vector3(PI/2,0,[.2,-.2,.03][k])
+		marca.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_pisadas([Vector3(2.7,0,-4.5),Vector3(5.4,0,-4.7),Vector3(7.3,0,-3.6),Vector3(8.3,0,-1.7),Vector3(9.1,0,-.45),Vector3(10.0,0,-.55)])
+	# Alguien usó el baño: el espejo se volvió a empañar y le pasaron la mano para mirarse.
+	# Ya no se limpia: el vaho vuelve apenas lo frota la rejilla.
+	_espejo.show()
+	_espejo.material_override.albedo_texture = _textura_vaho()
+	_espejo.material_override.albedo_color = Color("#dde4e2",.94)
+	_espejo_area.set_meta("prompt","Espejo empañado")
+
+func _pisadas(camino:Array):
 	var lado := 1.0
 	for i in camino.size()-1:
 		var a:Vector3 = camino[i]
@@ -1119,7 +1145,32 @@ func de_madrugada():
 			var p := a+dir*(k*.36)+normal*.08*lado+Vector3.UP*.0015
 			g.mancha(_huellas,p,Vector2(.12,.28),"#3a2c1d","pisada",k,atan2(dir.x,dir.z))
 			lado = -lado
-	# Alguien usó el baño: el espejo se volvió a empañar.
-	_espejo.show()
-	_espejo.material_override.albedo_color = Color("#c3cdca",.5)
-	_espejo_area.set_meta("prompt","Espejo empañado")
+
+## Vaho del espejo: más espeso en los bordes, con la pasada de una mano a la altura de la cara
+## y el agua que bajó desde ahí.
+func _textura_vaho() -> ImageTexture:
+	var lado := 128
+	var img := Image.create(lado,lado,false,Image.FORMAT_RGBA8)
+	var ruido := FastNoiseLite.new()
+	ruido.seed = 312
+	ruido.frequency = .045
+	var gotas := []
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 1203
+	for k in 7: gotas.append([azar.randf_range(.3,.72),azar.randf_range(.012,.022),azar.randf_range(.55,.95)])
+	for y in lado:
+		for x in lado:
+			var u := (x+.5)/lado
+			var v := (y+.5)/lado
+			var borde := minf(minf(u,1.0-u),minf(v,1.0-v))
+			var a := .62+.2*ruido.get_noise_2d(x,y)+.18*clampf(1.0-borde*8.0,0.0,1.0)
+			# La pasada: una banda curva y despareja, más limpia en el medio que en las puntas.
+			var curva := .4+.07*sin(u*3.1+.4)
+			var ancho := .085+.02*ruido.get_noise_2d(x*2.0+90,0)
+			var pasada := clampf(1.0-absf(v-curva)/ancho,0.0,1.0)*clampf((u-.14)*7.0,0.0,1.0)*clampf((.88-u)*7.0,0.0,1.0)
+			a *= 1.0-.86*smoothstep(0.0,.45,pasada)
+			for gota in gotas:
+				var dx:float = absf(u-gota[0])
+				if dx<gota[1] and v>curva and v<gota[2]: a *= .35+.65*dx/gota[1]
+			img.set_pixel(x,y,Color(1,1,1,clampf(a,0.0,1.0)))
+	return ImageTexture.create_from_image(img)

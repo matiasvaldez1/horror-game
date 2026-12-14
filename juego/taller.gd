@@ -157,7 +157,16 @@ func _textura_mancha(forma:String, variante:int) -> ImageTexture:
 			var u := (x+.5)/lado*2.0-1.0
 			var v := (y+.5)/lado*2.0-1.0
 			var a := 0.0
-			if forma=="pisada":
+			if forma=="mano":
+				# Palma apoyada en un vidrio: la palma carga más barro que los dedos y el pulgar se abre.
+				var palma := 1.0-Vector2(u/.5,(v-.3)/.42).length()
+				var dedos := 0.0
+				for d in [[-.36,-.62,.1],[-.12,-.78,.11],[.12,-.74,.11],[.35,-.52,.095]]:
+					dedos = maxf(dedos,_trazo(Vector2(u,v),Vector2(d[0]*.85,-.05),Vector2(d[0],d[1]),d[2]))
+				var pulgar := _trazo(Vector2(u,v),Vector2(.38,.3),Vector2(.74,-.02),.1)
+				a = clampf(maxf(palma*4.0,maxf(dedos,pulgar)*.8),0.0,1.0)
+				a *= .55+.45*ruido.get_noise_2d(x*3.0,y*3.0)
+			elif forma=="pisada":
 				# Suela de bota: puntera ancha, arco angosto y taco, con dibujo de tacos.
 				var punta := 1.0-Vector2(u/.82,(v+.38)/.58).length()
 				var taco := 1.0-Vector2(u/.66,(v-.58)/.36).length()
@@ -174,6 +183,12 @@ func _textura_mancha(forma:String, variante:int) -> ImageTexture:
 	var t := ImageTexture.create_from_image(img)
 	_texturas_mancha[clave] = t
 	return t
+
+# Cápsula de `a` a `b` con radio `r`: 1 en el eje, 0 en el borde.
+func _trazo(p:Vector2, a:Vector2, b:Vector2, r:float) -> float:
+	var ab := b-a
+	var k := clampf((p-a).dot(ab)/ab.length_squared(),0.0,1.0)
+	return clampf((1.0-p.distance_to(a+ab*k)/r)*3.0,0.0,1.0)
 
 ## Rectángulo de la etiqueta en el atlas (posición y tamaño en UV), sin el margen de la celda.
 func celda(id:String) -> Rect2:
