@@ -201,7 +201,8 @@ func ejecutar():
 	var cara:Vector3 = j.gente.posicion("mariana")+Vector3.UP*1.4-j.nico.cam.global_position
 	var desvio := rad_to_deg((-j.nico.cam.global_basis.z).angle_to(cara))
 	verificar(desvio<14.0,"encuadrar a Mariana (%.1f°)" % desvio)
-	verificar(absf(j.nico.cam.fov-j.conversacion.FOV)<1.0,"cerrar el campo visual")
+	# El lente de cada plano lo elige conversacion.gd: más cerrado que el de Nico y nunca de teleobjetivo.
+	verificar(j.nico.cam.fov<j.nico.campo_visual-1.0 and j.nico.cam.fov>=36.0,"cerrar el campo visual (%.1f°)" % j.nico.cam.fov)
 	verificar(pips>0,"voces al escribir")
 	await foto("charla")
 	tecla(KEY_E)
