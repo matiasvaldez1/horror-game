@@ -101,6 +101,11 @@ var _window: AudioStreamPlayer
 ## La radio del mostrador (radio.gd): estaciones, volumen y dial.
 var radio: Node3D
 var _truck: AudioStreamPlayer3D
+## El camión de la ruta: arranca y termina más allá de la niebla y del lejano de la cámara
+## (lo caminable va de x=-95 a x=150 y afuera se ve hasta 190 m).
+const CAMION_DESDE := -300.0
+const CAMION_HASTA := 360.0
+const CAMION_VEL := 20.0
 var _wet_mix := 0.0
 var _last_step := -1
 var _traffic_wait := 14.0
@@ -188,7 +193,10 @@ func build(player: Node3D) -> void:
 	canilla = _place("gotera", Vector3(9.54, 0.94, -1.7), -12.0, 1.6, true)
 	radio = get_tree().get_first_node_in_group("radio")
 	if radio: radio.conectar(self)
-	_truck = _place("camion", Vector3(0, 1.3, -23), -14.0, 20.0)
+	# Motor en bucle: la distancia la pone el 3D, que se apaga de a poco lejos de la ruta.
+	_truck = _place("camion", Vector3(CAMION_DESDE, 1.3, -23), -14.0, 20.0, true, false)
+	_truck.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_SQUARE_DISTANCE
+	_truck.max_distance = 0.0
 	for quien in ["mariana", "hombre", "ruben", "nico", "diego"]:
 		for i in 3:
 			_clip("voz_" + quien + str(i))
@@ -237,12 +245,16 @@ func _process(delta: float) -> void:
 		s.volume_db = GAIN.clima_silbido + linear_to_db(maxf(0.0005, silbido))
 		s.max_db = s.volume_db
 	if _truck.playing:
-		_truck.global_position.x = 15.0 * (_truck.get_playback_position() - 5.0)
+		_truck.global_position.x += CAMION_VEL * delta
 		_truck.volume_db = lerpf(-17.0, -11.0, _wet_mix)
+		# Un Doppler simple: más agudo mientras se acerca, más grave cuando se aleja.
+		var hacia := (_player.global_position - _truck.global_position).normalized()
+		_truck.pitch_scale = 343.0 / (343.0 - CAMION_VEL * hacia.x)
+		if _truck.global_position.x >= CAMION_HASTA: _truck.stop()
 	else:
 		_traffic_wait -= delta
 		if _traffic_wait <= 0.0:
-			_truck.global_position.x = -75.0
+			_truck.global_position.x = CAMION_DESDE
 			_truck.play()
 			_traffic_wait = _rng.randf_range(34.0, 75.0)
 

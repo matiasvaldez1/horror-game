@@ -147,6 +147,26 @@ func ejecutar():
 		verificar(af.accion(id) and j.hud.texto.text==af.TEXTOS[id][1],"cartel "+id)
 	verificar(af.hallados.size()==10,"los carteles no suman hallazgos")
 
+	print("  %.1f s  2b. El diario como último hallazgo" % (Time.get_ticks_msec()/1000.0))
+	# 2b. Si el diario es el último y Nico lo lee más de 6 s, el aviso de los diez sale al cerrarlo.
+	await create_timer(6.5).timeout
+	af._todos_pendiente = false
+	af.hallados.erase("af_diario")
+	af._avisos.erase("todos")
+	j.hud.aviso("",.1)
+	verificar(af.accion("af_diario") and j.lectura=="af_diario","el diario no se abrió como último hallazgo")
+	verificar(af.cuenta()=="10/10","cuenta con el diario al final "+af.cuenta())
+	await create_timer(7.0).timeout
+	verificar(j.hud.texto.text!=af.TEXTOS.todos,"el aviso de los diez salió con el diario abierto")
+	j.cerrar()
+	await process_frame
+	await process_frame
+	verificar(j.hud.texto.text==af.TEXTOS.todos,"al cerrar el diario no salió el aviso de los diez ("+j.hud.texto.text+")")
+	af.accion("af_diario")
+	j.cerrar()
+	await process_frame
+	verificar(not af._todos_pendiente,"el aviso de los diez quedó pendiente otra vez")
+
 	# 3. Bordes: desde adentro, caminar hacia afuera frena y Nico lo dice.
 	for b in af.BORDES:
 		var a2:Vector2 = b[0]
@@ -269,6 +289,30 @@ func ejecutar():
 		await foto("radio",Vector3(46.8,0,86.6),Vector3(45.18,1.1,87.74))
 		await foto("lechuza",Vector3(111.9,0,113.3),Vector3(110.1,1.2,114.4))
 		await foto("tanque",Vector3(102.6,0,-59.4),Vector3(104.2,1.1,-60.8))
+	print("  %.1f s  9. Retomar a las 03:12" % (Time.get_ticks_msec()/1000.0))
+	# 9. Los hallazgos cruzan el guardado de las 03:12: retomar no vuelve la cuenta a cero.
+	var h = j.historia
+	h.ensayo = false
+	h.partida = "user://prueba_afueras_%d_partida.cfg" % OS.get_process_id()
+	h.guardar()
+	var datos := ConfigFile.new()
+	verificar(datos.load(h.partida)==OK and (datos.get_value("noche","hallazgos",[]) as Array).size()==10,"el guardado no tiene los hallazgos")
+	af.hallados.clear()
+	h.tarde()
+	await process_frame
+	verificar(af.cuenta()=="10/10","al retomar la cuenta quedó en "+af.cuenta())
+	verificar(af._avisos.get("todos",0.0)==INF,"al retomar, el aviso de los diez podría repetirse")
+	datos.set_value("noche","hallazgos",["af_walkman","af_lechuza","no_existe"])
+	datos.save(h.partida)
+	h.tarde()
+	await process_frame
+	verificar(af.cuenta()=="2/10","al retomar con dos hallazgos la cuenta quedó en "+af.cuenta())
+	datos.erase_section_key("noche","hallazgos")
+	datos.save(h.partida)
+	h.tarde()
+	await process_frame
+	verificar(af.cuenta()=="0/10","un guardado viejo sin hallazgos dejó "+af.cuenta())
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.partida))
 	print("PRUEBA AFUERAS ","OK" if fallos==0 else "FALLÓ")
 	print("fallos: ",fallos)
 	await j.apagar_audio_de_prueba()

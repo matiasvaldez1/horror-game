@@ -103,6 +103,8 @@ var _libre_t := 0.0
 var _rumbo := Vector3.FORWARD
 var _auto_antes := Vector3.ZERO
 var _avisos := {}
+## El aviso de los diez queda acá hasta que no haya lectura ni pantalla abierta.
+var _todos_pendiente := false
 var _dist_antes := 0.0
 var _ladridos := 25.0
 var _t := 0.0
@@ -1263,6 +1265,9 @@ func afuera_del_playon(p:Vector3) -> float:
 
 func _process(dt:float) -> void:
 	if not j: return
+	if _todos_pendiente and j.ui.modo=="" and j.lectura=="":
+		_todos_pendiente = false
+		j.hud.aviso(TEXTOS.todos,5.0)
 	_camion_mover(dt)
 	_lluvia_seguir()
 	var c = j.clima
@@ -1312,8 +1317,20 @@ func accion(id:String) -> bool:
 		j.hud.aviso(datos[1],5.5)
 	if id in HALLAZGOS and hallados.size()==HALLAZGOS.size() and not _avisos.has("todos"):
 		_avisos["todos"] = INF
-		get_tree().create_timer(6.0).timeout.connect(func(): if j.ui.modo=="" and j.lectura=="": j.hud.aviso(TEXTOS.todos,5.0))
+		get_tree().create_timer(6.0).timeout.connect(func(): _todos_pendiente = true)
 	return true
 
 func cuenta() -> String:
 	return "%d/%d" % [hallados.size(),HALLAZGOS.size()]
+
+## Para el guardado de las 03:12.
+func estado() -> Array:
+	return hallados.keys()
+
+func restaurar(lista:Array) -> void:
+	hallados.clear()
+	for id in lista:
+		if id in HALLAZGOS: hallados[id] = true
+	_todos_pendiente = false
+	if hallados.size()==HALLAZGOS.size(): _avisos["todos"] = INF
+	else: _avisos.erase("todos")
