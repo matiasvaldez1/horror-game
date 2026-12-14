@@ -301,7 +301,7 @@ func ver_ronda():
 		texto += ("[ x ]    " if leidas.has(i[0]) else "[    ]    ") + i[1] + "\n"
 	if llamada: texto += ("[ x ]    " if final else "[    ]    ") + "Atender el fijo en el mostrador\n"
 	texto += "\n" + ("Fin de la ronda. Podés seguir recorriendo la estación." if final else "Al baño se llega por el depósito o por el playón.")
-	ver("ronda","PAMPA    /    Ronda de madrugada",texto)
+	ver("ronda","YPN    /    Ronda de madrugada",texto)
 
 func accion_puerta(id:String):
 	var pos:Vector3 = edificio.puertas[id].area.global_position
@@ -348,7 +348,7 @@ func usar(a:CollisionObject3D):
 			# En la historia el vale sale a las 01:21; la hora de Mariana aparece recién cuando la pide.
 			var hora := "01:21" if historia.activo else "01:17"
 			var pie := "Tel. del shop   42-1148"+("   /   «03:30»" if pidio else "")
-			ver(id,"PAMPA    /    Duplicado  000842","RUTA NACIONAL 3     ·     KM 412\n14 NOV 2006                       "+hora+"\n\nSurtidor 2    /    Súper          14,29 L\nPatente                           BXR 406\n\nCuenta corriente            $ 30.000,00\n\n"+pie)
+			ver(id,"YPN    /    Duplicado  000842","RUTA NACIONAL 3     ·     KM 412\n14 NOV 2006                       "+hora+"\n\nSurtidor 2    /    Súper          14,29 L\nPatente                           BXR 406\n\nCuenta corriente            $ 30.000,00\n\n"+pie)
 		"monitor":
 			if local._crt:
 				ver(id,"Cámara 01    /    Playón","",local._crt.get_texture())

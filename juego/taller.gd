@@ -5,6 +5,19 @@ var _materials := {}
 var _cylinders := {}
 var _cube_shape := BoxShape3D.new()
 var _texturas_mancha := {}
+## Letras del mundo: cartel condensado y grueso para la cartelería, siete segmentos para los visores
+## y birome para lo que alguien escribió a mano. Las tres son OFL y están en `fuentes/`.
+var cartel := _variante(preload("res://fuentes/Oswald-Variable.ttf"),600)
+var visor := _variante(preload("res://fuentes/DSEG7Classic-Bold.ttf"),0,[cartel])
+var mano := _variante(preload("res://fuentes/Caveat-Variable.ttf"),600)
+
+func _variante(base:FontFile, peso:int, respaldo:Array[Font]=[]) -> FontVariation:
+	var f := FontVariation.new()
+	f.base_font = base
+	if peso > 0:
+		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"):peso}
+	f.fallbacks = respaldo
+	return f
 
 func material(color:String, glow:float = 0.0) -> StandardMaterial3D:
 	var key := color + "/" + str(glow)
@@ -44,8 +57,10 @@ func shape(body:CollisionObject3D, size:Vector3):
 	col.shape = form
 	body.add_child(col)
 
-func label(parent:Node3D, txt:String, pos:Vector3, width:float, color:String="#ffefc8", yaw:float=0.0) -> Label3D:
+func label(parent:Node3D, txt:String, pos:Vector3, width:float, color:String="#ffefc8", yaw:float=0.0, fuente:Font=null) -> Label3D:
 	var n := Label3D.new()
+	var font:Font = fuente if fuente else cartel
+	n.font = font
 	n.text = txt
 	n.font_size = 46
 	n.outline_size = 0
@@ -55,7 +70,6 @@ func label(parent:Node3D, txt:String, pos:Vector3, width:float, color:String="#f
 	n.double_sided = false
 	n.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	parent.add_child(n)
-	var font := ThemeDB.fallback_font
 	var longest := 1.0
 	for line in txt.split("\n"):
 		longest = maxf(longest, font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,46).x)

@@ -189,7 +189,7 @@ func _reposicion():
 	for id in HUECOS:
 		var h:Dictionary = HUECOS[id]
 		var a:Area3D = g.action(self,h.area,Vector3(.7,.3,.1) if id!="hueco_gaseosas" else Vector3(.42,.34,.08),id,"Hueco vacío")
-		var cartel:Label3D = g.label(self,"FALTA",h.area+Vector3(0,-.14 if id!="hueco_gaseosas" else -.17,.06 if id!="hueco_alfajores" else -.06),.18,"#b3241c",0.0 if id!="hueco_alfajores" else PI)
+		var cartel:Label3D = g.label(self,"FALTA",h.area+Vector3(0,-.14 if id!="hueco_gaseosas" else -.17,.06 if id!="hueco_alfajores" else -.06),.18,"#b3241c",0.0 if id!="hueco_alfajores" else PI,g.mano)
 		huecos[id] = {"filas":0,"nodos":[],"area":a,"cartel":cartel}
 	var i := 0
 	for nombre in ["alfajores","galletitas","gaseosas"]:
