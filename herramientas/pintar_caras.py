@@ -2,7 +2,7 @@
 """Pinta las caras de los personajes por código, sin fotos de nadie.
 
 Uso:
-  python3 herramientas/pintar_caras.py            # las tres
+  python3 herramientas/pintar_caras.py            # todas
   python3 herramientas/pintar_caras.py ruben
 
 Cada retrato sale a caras-fuente/<id>.png ya alineado con la cabeza y después
@@ -34,6 +34,9 @@ CARAS = {
 	"ruben": dict(piel=(176, 126, 94), pelo=(112, 98, 86), labios=(146, 92, 80), iris=(58, 44, 30),
 		cejas=1.1, ceja_alto=.0032, entradas=.192, ojeras=.75, barba=.25, bigote=1, arrugas=1.0,
 		ojo_alto=.0064, labio_ancho=.018, semilla=21),
+	"sergio": dict(piel=(188, 140, 110), pelo=(118, 104, 92), labios=(150, 98, 88), iris=(62, 50, 38),
+		cejas=1.0, ceja_alto=.003, entradas=.198, ojeras=.95, barba=.4, bigote=0, arrugas=.85,
+		ojo_alto=.0058, labio_ancho=.0172, semilla=34),
 }
 
 

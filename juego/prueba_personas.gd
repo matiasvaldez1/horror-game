@@ -162,6 +162,136 @@ func ejecutar():
 	validar(gente._actores["ruben"].quieto=="","hablar corta el reposo")
 	gente.hablando("ruben",false)
 	gente.ocultar("ruben")
+	for id in ["mariana","hombre"]: gente.ocultar(id)
+	# Sergio: oculto de entrada, camina, señala y gira para señalar lo que tiene atrás.
+	var s = gente._actores["sergio"]
+	validar(not s.raiz.visible,"sergio arranca oculto")
+	validar(s.termo!=null and s.llavero!=null,"sergio con termo y llavero")
+	gente.ubicar("sergio",Vector3(0,0,0),0.0)
+	gente.andar("sergio",[Vector3(0,0,2),Vector3(2,0,3.5)],1.3,PI/2)
+	validar(await llegar("sergio"),"sergio llega")
+	validar(gente.posicion("sergio")==Vector3(2,0,3.5),"sergio exacto")
+	await cuadros(40)
+	gente.gesto("sergio","senalar",Vector3(4,1.2,4.5))
+	await cuadros(15)
+	validar(s.gesto_brazo==1,"sergio señala con la derecha")
+	validar(revisar("sergio"),"sergio señalando")
+	await foto("sergio_senala")
+	await cuadros(60)
+	validar(s.gesto=="","sergio termina de señalar")
+	# A la espalda: primero gira en el lugar.
+	var antes:float = s.raiz.rotation.y
+	gente.gesto("sergio","senalar",Vector3(-2,1.2,3.5))
+	await cuadros(20)
+	validar(absf(wrapf(s.raiz.rotation.y-antes,-PI,PI))>.8,"sergio gira para señalar atrás")
+	await cuadros(70)
+	validar(revisar("sergio") and s.gesto=="","sergio vuelve del giro")
+	# Un gesto que pisa a otro se funde, no salta.
+	gente.gesto("sergio","manos")
+	await cuadros(18)
+	var codo:Vector3 = s.codos[1].rotation
+	gente.gesto("sergio","hombros")
+	var salto := 0.0
+	for i in 12:
+		await cuadros(1)
+		salto = maxf(salto,(s.codos[1].rotation-codo).length())
+		codo = s.codos[1].rotation
+	validar(salto<.25,"gesto encadenado sin salto "+str(salto))
+	gente.hablando("sergio",true)
+	await cuadros(40)
+	validar(revisar("sergio"),"sergio hablando")
+	gente.hablando("sergio",false)
+	# El pie apoyado no patina, ni a paso normal ni a paso lento.
+	for vel in [1.4,.42]:
+		gente.ubicar("sergio",Vector3(0,0,0),0.0)
+		gente.andar("sergio",[Vector3(0,0,9)],vel,0.0)
+		var previo := [null,null]
+		var patina := 0.0
+		var tiempo := 0.0
+		while gente.en_camino("sergio") and tiempo<30.0:
+			gente._process(1.0/30.0)
+			tiempo += 1.0/30.0
+			var z:float = gente.posicion("sergio").z
+			for i in 2:
+				var ciclo := fposmod(s.paso+.5*i,1.0)
+				var p:Vector3 = s.pies[i].global_position
+				if z>1.5 and z<7.5 and ciclo>.05 and ciclo<.45 and previo[i]!=null:
+					patina = maxf(patina,Vector2(p.x-previo[i].x,p.z-previo[i].z).length())
+				previo[i] = p if ciclo>.05 and ciclo<.45 else null
+		validar(patina<.002,"pie sin patinar a %.2f m/s: %.4f"%[vel,patina])
+	gente.ocultar("sergio")
+	# Vigilar: con una columna en el medio, el hombre se reacomoda hasta volver a ver.
+	var piso := StaticBody3D.new()
+	mundo.add_child(piso)
+	piso.position = Vector3(0,-.1,0)
+	var forma := CollisionShape3D.new()
+	forma.shape = BoxShape3D.new()
+	forma.shape.size = Vector3(40,.2,40)
+	piso.add_child(forma)
+	var columna := StaticBody3D.new()
+	mundo.add_child(columna)
+	columna.position = Vector3(0,1.3,-4)
+	forma = CollisionShape3D.new()
+	forma.shape = BoxShape3D.new()
+	forma.shape.size = Vector3(.9,2.6,.3)
+	columna.add_child(forma)
+	var vidrio := StaticBody3D.new()
+	mundo.add_child(vidrio)
+	vidrio.position = Vector3(6,1.2,-4)
+	vidrio.set_meta("vidrio",true)
+	forma = CollisionShape3D.new()
+	forma.shape = BoxShape3D.new()
+	forma.shape.size = Vector3(3,2.4,.04)
+	vidrio.add_child(forma)
+	await physics_frame
+	await physics_frame
+	var ojo := Node3D.new()
+	mundo.add_child(ojo)
+	ojo.position = Vector3(0,1.6,-1.5)
+	var h = gente._actores["hombre"]
+	gente.ubicar("hombre",Vector3(0,0,-6.2),0.0)
+	gente.vigilar("hombre",ojo,true)
+	validar(not gente._ve(h.ojos.global_position,ojo.global_position),"la columna tapa la vista")
+	var t2 := 0.0
+	var arranco := -1.0
+	while t2<16.0:
+		gente._process(1.0/30.0)
+		t2 += 1.0/30.0
+		if arranco<0.0 and gente.posicion("hombre").distance_to(Vector3(0,0,-6.2))>.45: arranco = t2
+		if t2>4.0 and not gente.en_camino("hombre") and gente._ve(h.ojos.global_position,ojo.global_position): break
+	var corrido:float = gente.posicion("hombre").distance_to(Vector3(0,0,-6.2))
+	validar(arranco>2.9,"espera unos segundos antes de reacomodarse "+str(arranco))
+	validar(gente._ve(h.ojos.global_position,ojo.global_position),"vuelve a ver al objetivo")
+	validar(corrido>.3 and corrido<2.95,"se corre poco: "+str(corrido))
+	validar(h.ladeo<1.0 and revisar("hombre"),"hombre sano vigilando")
+	print("Personas · vigilar se corrió %.2f m en %.1f s"%[corrido,t2])
+	await cuadros(90)
+	var mira:float = h.cabeza.rotation.y+h.cuerpo.rotation.y+h.raiz.rotation.y
+	var hacia:Vector3 = ojo.global_position-h.ojos.global_position
+	validar(absf(wrapf(mira-atan2(hacia.x,hacia.z),-PI,PI))<.3,"lo sigue mirando")
+	validar(h.quieto=="","vigilando no se distrae")
+	# Detrás de un vidrio lo ve igual: no se mueve.
+	gente.ubicar("hombre",Vector3(6,0,-6),0.0)
+	ojo.position = Vector3(6,1.6,-2)
+	for i in 200: gente._process(1.0/30.0)
+	validar(gente.posicion("hombre")==Vector3(6,0,-6),"a través del vidrio no se mueve")
+	# Pegarse al vidrio: termina a un palmo, de frente, quieto y con los brazos abajo.
+	gente.acercarse_vidrio("hombre",Vector3(6.4,0,-5.1))
+	validar(await llegar("hombre",20.0),"llega al vidrio")
+	await cuadros(60)
+	var pos:Vector3 = gente.posicion("hombre")
+	validar(absf(pos.z-(-4.02-.24))<.03 and absf(pos.x-6.4)<.05,"pegado al vidrio "+str(pos))
+	validar(absf(wrapf(h.raiz.rotation.y,-PI,PI))<.1,"de frente al vidrio "+str(h.raiz.rotation.y))
+	validar(h.quieto=="vidrio","pose del vidrio")
+	validar(h.brazos[0].rotation.x>-.15 and h.brazos[1].rotation.x>-.15,"brazos al costado")
+	await foto("hombre_vidrio")
+	for i in 150: gente._process(1.0/30.0)
+	validar(gente.posicion("hombre")==pos and h.quieto=="vidrio","sigue pegado")
+	gente.vigilar("hombre",null,false)
+	gente.andar("hombre",[Vector3(6,0,-7)],1.0,PI)
+	await cuadros(30)
+	validar(h.quieto=="" or h.quieto_dur<h.quieto_t+.7,"se despega al caminar")
+	gente.ocultar("hombre")
 	print("Personas · reposos ",vistos.keys())
 	print("PERSONAS | errores=",fallos)
 	quit(1 if fallos else 0)

@@ -5,6 +5,11 @@ extends Node3D
 var _actores := {}
 var _material := StandardMaterial3D.new()
 var _sin_campera := false
+var _vidrios := {}
+# Cada actor tiene su capa visual propia desde la 13: la luz de su cara solo toca sus mallas,
+# así no ilumina el vidrio ni a nadie que esté del otro lado de una puerta.
+const CAPA_CARA := 12
+const RELLENO := {"mariana":.75,"hombre":.4,"ruben":.6,"sergio":.6}
 
 class Actor:
 	var raiz: Node3D
@@ -46,12 +51,30 @@ class Actor:
 	var quieto_t := 0.0
 	var quieto_dur := 0.0
 	var quieto_lado := 1.0
+	var quieto_fijo := false
 	var espera := 2.0
 	var gesto := ""
 	var gesto_t := 0.0
 	var gesto_dur := 0.0
 	var gesto_obj = null
 	var gesto_brazo := 0
+	var gesto_w := 0.0
+	# El gesto anterior se desvanece en vez de cortarse cuando llega otro.
+	var previo := ""
+	var previo_t := 0.0
+	var previo_w := 0.0
+	var previo_obj = null
+	var previo_brazo := 0
+	var vigila = null
+	var ciego := 0.0
+	var sondeo := 0.0
+	var tanteo := false
+	var ladeo := 0.0
+	var pegado := false
+	var al_llegar := ""
+	var termo: Node3D
+	var llavero: Node3D
+	var rebote: OmniLight3D
 	var azar := RandomNumberGenerator.new()
 	var piel := "#bd8665"
 	var pelo := "#32251e"
@@ -120,7 +143,7 @@ func build(g):
 	_material.vertex_color_use_as_albedo = true
 	_material.vertex_color_is_srgb = true
 	_material.roughness = .91
-	for id in ["mariana","hombre","ruben","nico"]:
+	for id in ["mariana","hombre","ruben","sergio","nico"]:
 		var a := Actor.new()
 		_actores[id] = a
 		a.id = id
@@ -145,6 +168,16 @@ func build(g):
 			a.pelo = "#514238"
 			a.tiempo = 4.7
 			a.escala = .985
+		elif id=="sergio":
+			# El encargado: cincuenta y pico, cansado, termina su turno y se va a la casa de atrás.
+			nombre = "Sergio"
+			a.piel = "#bc8565"
+			a.ropa = "#26515b"
+			a.pantalon = "#2f343b"
+			a.pelo = "#6b5f55"
+			a.escala = 1.01
+			a.tiempo = 1.7
+			a.calma = .7
 		elif id=="nico":
 			# Solo aparece en los planos de la portada: el juego es en primera persona.
 			nombre = "Nico"
@@ -178,10 +211,69 @@ func build(g):
 		_cara(a,id)
 		_ropa(a,id)
 		if id=="ruben": _llaves(a)
+		if id=="sergio": _encargado(a)
 		if id=="nico": _uniforme(a)
+		if RELLENO.has(id): _luz_rostro(a,RELLENO.keys().find(id))
 		a.area = g.action(a.raiz,Vector3(0,1.327*a.escala,0),Vector3(.55,.86*a.escala,.385),id,"Hablar con "+nombre)
 		if id=="nico": a.area.remove_from_group("interactivos")
 		ocultar(id)
+
+# Un relleno tenue y cálido delante de la cara, como el rebote de la marquesina en la piel.
+# Vive en la cabeza y solo alumbra la capa del propio actor.
+func _luz_rostro(a:Actor,indice:int):
+	a.rebote = OmniLight3D.new()
+	a.rebote.name = "Relleno"
+	a.rebote.position = Vector3(.16,.2,.48)
+	a.rebote.light_color = Color("#f4e2cc")
+	a.rebote.omni_range = 1.05
+	a.rebote.omni_attenuation = 1.2
+	a.rebote.light_specular = 0.0
+	a.rebote.light_energy = 0.0
+	a.rebote.shadow_enabled = false
+	a.rebote.light_cull_mask = 1 << (CAPA_CARA+indice)
+	a.rebote.visible = false
+	a.cabeza.add_child(a.rebote)
+	_capas(a)
+
+func _capas(a:Actor):
+	if a.rebote==null: return
+	for m:MeshInstance3D in a.raiz.find_children("*","MeshInstance3D",true,false):
+		m.layers = 1 | a.rebote.light_cull_mask
+
+# Campera de trabajo azul de la estación con vivos naranjas, termo en la izquierda y llavero en el cinto.
+func _encargado(a:Actor):
+	var p := Pieza.new()
+	p.forma([[.25,.222,.167],[.297,.224,.169]],"#ba5229",10)
+	p.forma([[.262,.2225,.1685],[.271,.2235,.1688]],"#e2cfa3",10)
+	# Credencial, birome en el bolsillo y cierre.
+	p.frente(-.104,.392,.166,.074,.046,"#dcd2b6")
+	p.frente(-.104,.386,.1665,.052,.007,"#2c3a44")
+	p.frente(.118,.4,.167,.008,.05,"#1c2c3c")
+	p.frente(.118,.427,.168,.009,.01,"#a82216")
+	p.forma([[.056,.236,.165],[.082,.234,.164]],"#1d1b1c",10)
+	p.frente(0,.069,.168,.052,.03,"#8a7657")
+	p.terminar(a.cuerpo,_material)
+	for i in 2:
+		p = Pieza.new()
+		p.forma([[-.16,.081,.078],[-.12,.083,.08]],"#ba5229")
+		p.terminar(a.brazos[i],_material)
+		p = Pieza.new()
+		p.forma([[-.262,.06,.064],[-.228,.07,.073]],"#ba5229")
+		p.terminar(a.codos[i],_material)
+	# Reloj de pulsera en la derecha, el que mira cuando se quiere ir.
+	p = Pieza.new()
+	p.forma([[-.235,.047,.051],[-.215,.048,.052]],"#261c16")
+	p.forma([[-.237,.018,.019,0,.049],[-.213,.018,.019,0,.049]],"#a49c84",6)
+	p.terminar(a.codos[1],_material)
+	# Termo verde de los de siempre, agarrado del cuerpo.
+	a.termo = _articulacion(a.munecas[0],Vector3(.034,0,.012))
+	p = Pieza.new()
+	p.forma([[-.37,.036,.036],[-.355,.041,.041],[-.12,.041,.041],[-.095,.034,.034],[-.075,.029,.029]],"#2c5a3b",10)
+	p.forma([[-.075,.031,.031],[-.03,.031,.031],[-.022,.024,.024]],"#b8b7ae",10)
+	p.forma([[-.3,.0415,.0415],[-.285,.0415,.0415]],"#b8b7ae",10)
+	p.terminar(a.termo,_material)
+	a.llavero = _articulacion(a.cuerpo,Vector3(.15,.045,.082))
+	_manojo(a.llavero)
 
 func _pierna(a:Actor,lado:int,entallada:bool):
 	var muslo := _articulacion(a.pelvis,Vector3(lado*.092,0,0))
@@ -206,9 +298,14 @@ func _pierna(a:Actor,lado:int,entallada:bool):
 func _mano(codo:Node3D,lado:int,piel:String) -> Node3D:
 	var muneca := _articulacion(codo,Vector3(0,-.25,0))
 	var p := Pieza.new()
-	p.forma([[-.414,.015,.033,.018],[-.38,.024,.044,.009],[-.329,.028,.048],[-.274,.024,.032],[-.239,.025,.032]],piel,6)
-	p.forma([[-.384,.011,.013,.052,-lado*.013],[-.35,.016,.019,.051,-lado*.023],[-.314,.016,.019,.035,-lado*.013]],piel,6)
-	p.terminar(muneca,_material).position.y = .25
+	# Palma, pulgar y cuatro dedos apenas curvados.
+	p.forma([[-.1,.023,.044],[-.079,.028,.048],[-.024,.024,.032],[.011,.025,.032]],piel,6)
+	p.forma([[-.12,.011,.013,.052,-lado*.018],[-.1,.016,.019,.051,-lado*.024],[-.064,.016,.019,.035,-lado*.013]],piel,6)
+	for i in 4:
+		var z := -.0315+.021*i
+		var punta:float = [-.142,-.157,-.164,-.158][i]
+		p.forma([[punta,.009,.009,z,-lado*.022],[-.126,.014,.011,z,-lado*.009],[-.086,.018,.012,z]],piel,5)
+	p.terminar(muneca,_material)
 	return muneca
 
 # Chomba de la estación con la franja naranja y el secador de piso.
@@ -237,13 +334,16 @@ func _uniforme(a:Actor):
 # Llavero de Rubén, sólo visible mientras lo hace girar.
 func _llaves(a:Actor):
 	a.llaves = _articulacion(a.munecas[0],Vector3(.012,-.125,.03))
+	_manojo(a.llaves)
+	a.llaves.hide()
+
+func _manojo(padre:Node3D):
 	var p := Pieza.new()
 	p.forma([[-.003,.016,.016],[.003,.016,.016]],"#8f8a80",8)
 	p.forma([[-.006,.009,.009,.0,-.024],[.006,.009,.009,.0,-.024]],"#2f3a2c",6)
 	p.forma([[-.058,.006,.003,.0,.014],[-.004,.009,.004,.0,.014]],"#c9b57a",4)
 	p.forma([[-.05,.005,.003,.0,-.004],[.0,.008,.004,.0,-.004]],"#a8a39a",4)
-	p.terminar(a.llaves,_material)
-	a.llaves.hide()
+	p.terminar(padre,_material)
 
 func _cara(a:Actor,id:String):
 	var p := Pieza.new()
@@ -274,6 +374,13 @@ func _cara(a:Actor,id:String):
 		for l in [-1,1]:
 			p.forma([[.095,.01,.014,-.004,l*.09],[.167,.013,.04,-.006,l*.09]],a.pelo,6)
 			p.frente(l*.033,.098,.109,.036,.004,"#3a2a22")
+	elif id=="sergio":
+		# Entradas marcadas, costados canosos y la nuca recién cortada.
+		for l in [-1,1]:
+			p.forma([[.07,.01,.016,-.004,l*.089],[.172,.014,.046,-.008,l*.089]],"#8b8178",6)
+			if not a.foto: p.frente(l*.033,.098,.109,.04,.006,"#7d7066")
+		p.forma([[.06,.075,.05,-.055],[.17,.094,.06,-.055]],"#7a6e64",8)
+		if not a.foto: p.forma([[.002,.048,.055,.038],[.026,.077,.086,.018],[.041,.082,.082,.016]],"#7f6c5f",10)
 	elif ruben:
 		p.forma([[.159,.113,.13,-.008],[.201,.113,.13,-.007],[.248,.075,.102,-.017],[.26,.05,.086,-.018]],"#21374c",10)
 		p.forma([[.154,.105,.111,.09],[.167,.106,.11,.089]],"#1b2b3d",8)
@@ -417,14 +524,14 @@ func _ropa(a:Actor,id:String):
 	p.forma([[.536,.061,.063],[.682,.054,.064,.008]],a.piel)
 	p.forma([[.534,.105,.099],[.584,.096,.092]],"#673039" if mujer else "#272929",10)
 	if not mujer or jean:
-		var camisa := "#802f33" if mujer else "#30302c"
+		var camisa := "#802f33" if mujer else ("#55666c" if id=="sergio" else "#30302c")
 		p.tri(Vector3(-.077,.556,.105),Vector3(.077,.556,.105),Vector3(0,.315,radio+.023),camisa)
 		for d in [-1,1]:
 			var cuello := Vector3(.071*d,.581,.087)
 			var solapa := Vector3(.124*d,.526,.095)
 			var punta := Vector3(.067*d,.474,.142)
 			p.tri(punta,solapa if d<0 else cuello,cuello if d<0 else solapa,borde)
-			if jean or id=="ruben":
+			if jean or id in ["ruben","sergio"]:
 				p.frente(d*.101,.371,radio-.001,.101,.084,color)
 				p.frente(d*.101,.408,radio+.002,.105,.017,borde)
 				p.frente(d*.101,.399,radio+.004,.012,.012,"#c2a984")
@@ -463,12 +570,14 @@ func quitar_campera():
 				n.remove_child(pieza)
 				pieza.queue_free()
 	_ropa(a,"mariana")
+	_capas(a)
 
 # Gestos de reposo por personaje: [nombres, duración, espera entre uno y otro].
 const QUIETOS := {
 	"mariana": [["peso","campera","ruta","frotar","peso","ruta"],Vector2(1.8,3.4),Vector2(1.2,3.0)],
 	"hombre": [["nada","inclinar","nada","fijo"],Vector2(4.5,7.5),Vector2(4.0,8.0)],
 	"ruben": [["apoyar","llaves","reloj","peso"],Vector2(2.6,4.6),Vector2(2.0,4.5)],
+	"sergio": [["peso","reloj","ojos","peso","nada"],Vector2(2.4,4.2),Vector2(2.2,5.0)],
 	"nico": [["trapear"],Vector2(600,600),Vector2(.2,.4)],
 }
 const GESTOS := {"hombros":1.3,"senalar":2.1,"negar":1.35,"asentir":1.15,"manos":1.6}
@@ -488,8 +597,17 @@ func ubicar(id:String,pos:Vector3,yaw:float):
 	a.habla = false
 	a.voz = 0.0
 	a.gesto = ""
+	a.gesto_w = 0.0
+	a.previo = ""
+	a.previo_w = 0.0
 	a.quieto = ""
+	a.quieto_fijo = false
 	a.espera = a.azar.randf_range(.8,2.5)
+	a.pegado = false
+	a.al_llegar = ""
+	a.ciego = 0.0
+	a.tanteo = false
+	a.ladeo = 0.0
 	a.resortes.clear()
 	a.raiz.show()
 	a.area.collision_layer = 0 if id=="nico" else 2
@@ -502,22 +620,29 @@ func ocultar(id:String):
 	a.camino.clear()
 	a.rapidez = 0.0
 	a.habla = false
+	a.vigila = null
+	a.pegado = false
+	a.al_llegar = ""
 
 func andar(id:String,puntos:Array,velocidad:float=1.4,yaw_final:float=0.0):
 	var a:Actor = _actores[id]
 	a.camino.assign(_suavizar(a.raiz.position,puntos))
 	a.rumbo = yaw_final
 	a.velocidad = maxf(.05,velocidad)
+	a.pegado = false
+	a.al_llegar = ""
 	a.raiz.show()
 	a.area.collision_layer = 0 if id=="nico" else 2
 
 ## Reposo largo elegido a mano, como el trapeado de Nico en la portada.
+## Solo se corta cuando el actor vuelve a caminar.
 func reposo(id:String,nombre:String,duracion:float=600.0):
 	var a:Actor = _actores[id]
 	a.quieto = nombre
 	a.quieto_t = 0.0
 	a.quieto_dur = duracion
 	a.quieto_lado = 1.0
+	a.quieto_fijo = true
 
 func hablando(id:String,valor:bool):
 	_actores[id].habla = valor
@@ -530,22 +655,71 @@ func posicion(id:String) -> Vector3:
 
 ## Punto del mundo, nodo a seguir o null para dejar de mirar.
 func mirar(id:String,objetivo):
-	_actores[id].mira = objetivo
+	var a:Actor = _actores[id]
+	# Un cambio de mirada grande suele venir con un parpadeo.
+	if objetivo!=null and str(objetivo)!=str(a.mira) and a.vigila==null and a.parpadeo>.4 and a.azar.randf()<.5:
+		a.parpadeo = 0.0
+	a.mira = objetivo
 
 func cabeza_global(id:String) -> Vector3:
 	return _actores[id].ojos.global_position
 
 ## hombros, senalar, negar, asentir o manos. Señalar acepta un punto o un nodo.
+## Si el punto queda a la espalda, primero gira en el lugar y después señala.
 func gesto(id:String,nombre:String,objetivo=null):
 	if not GESTOS.has(nombre): return
 	var a:Actor = _actores[id]
+	if a.gesto!="" and a.gesto_w>.02:
+		a.previo = a.gesto
+		a.previo_t = a.gesto_t
+		a.previo_w = a.gesto_w
+		a.previo_obj = a.gesto_obj
+		a.previo_brazo = a.gesto_brazo
 	a.gesto = nombre
 	a.gesto_t = 0.0
 	a.gesto_dur = GESTOS[nombre]
 	a.gesto_obj = objetivo
 	if nombre=="senalar":
-		var local := a.raiz.global_transform.affine_inverse()*_apunta(a)
-		a.gesto_brazo = 1 if local.x>.05 else 0
+		var local := a.raiz.global_transform.affine_inverse()*_apunta(a,objetivo)
+		var ang := atan2(local.x,local.z)
+		# Sergio tiene el termo en la izquierda: señala con la derecha.
+		if a.termo: a.gesto_brazo = 1
+		else: a.gesto_brazo = 1 if local.x>.05 else 0
+		var rango := Vector2(-.35,1.45) if a.gesto_brazo==1 else Vector2(-1.45,.35)
+		if a.camino.is_empty() and (ang<rango.x or ang>rango.y):
+			var meta := .6*float(2*a.gesto_brazo-1)
+			a.rumbo = wrapf(a.raiz.rotation.y+ang-meta,-PI,PI)
+			a.gesto_t = -minf(.9,absf(wrapf(ang-meta,-PI,PI))*.4)
+
+## Mientras está activo, el actor no le saca los ojos de encima al objetivo (un nodo o un punto).
+## Si lo pierde de vista, ladea la cabeza, da un paso lento y, pasados unos tres segundos,
+## se reacomoda despacio a menos de 2,5 m desde donde vuelva a verlo.
+func vigilar(id:String,objetivo,activo:bool):
+	var a:Actor = _actores[id]
+	a.vigila = objetivo if activo else null
+	a.ciego = 0.0
+	a.sondeo = 0.0
+	a.tanteo = false
+
+## Camina despacio hasta el punto y se queda pegado al vidrio más cercano, quieto,
+## con los brazos al costado del cuerpo. Se despega con el próximo andar o ubicar.
+func acercarse_vidrio(id:String,punto:Vector3):
+	var a:Actor = _actores[id]
+	var destino := punto
+	var hacia := punto-a.raiz.position
+	var yaw := atan2(hacia.x,hacia.z) if Vector2(hacia.x,hacia.z).length()>.05 else a.raiz.rotation.y
+	var cara := _buscar_vidrio(to_global(punto))
+	if not cara.is_empty():
+		var n:Vector3 = cara.normal
+		n.y = 0.0
+		if n.length()>.1:
+			n = n.normalized()
+			destino = to_local(cara.position+n*.24)
+			destino.y = punto.y
+			yaw = atan2(-n.x,-n.z)
+	andar(id,[destino],.5,yaw)
+	a.al_llegar = "vidrio"
+	a.pegado = true
 
 # Las esquinas se redondean con curvas cuadráticas; el último punto queda exacto.
 func _suavizar(origen:Vector3,puntos:Array) -> Array[Vector3]:
@@ -595,8 +769,135 @@ func _adelante(a:Actor,distancia:float) -> Vector3:
 func _process(dt:float):
 	for a:Actor in _actores.values():
 		if not a.raiz.visible: continue
+		if a.vigila!=null and is_inside_tree(): _vigilar(a,dt)
 		_mover(a,dt)
 		_animar(a,dt)
+
+# --- Vigilancia ---
+
+# Los paños de vidrio son cuerpos finos con un material transparente al lado; la vista los atraviesa.
+func _es_vidrio(c:Object) -> bool:
+	if not c is Node3D: return false
+	var clave := c.get_instance_id()
+	if _vidrios.has(clave): return _vidrios[clave]
+	var vidrio := false
+	if c.has_meta("vidrio"):
+		vidrio = c.get_meta("vidrio")
+	elif c.get_parent():
+		for n in c.get_parent().get_children():
+			if n is MeshInstance3D and n.global_position.distance_to(c.global_position)<.01:
+				var m = n.material_override
+				if m is BaseMaterial3D and m.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED: vidrio = true
+	_vidrios[clave] = vidrio
+	return vidrio
+
+func _ve(desde:Vector3,hasta:Vector3) -> bool:
+	var espacio := get_world_3d().direct_space_state
+	var excluir:Array[RID] = []
+	for i in 4:
+		var r := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(desde,hasta,1,excluir))
+		if r.is_empty(): return true
+		if not _es_vidrio(r.collider): return false
+		excluir.append(r.rid)
+	return false
+
+# Piso al mismo nivel, camino libre a la altura de rodillas, pecho y cabeza, y lugar para el cuerpo.
+func _pisable(origen:Vector3,q:Vector3) -> bool:
+	var espacio := get_world_3d().direct_space_state
+	var piso := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(q+Vector3.UP*.6,q+Vector3.DOWN*.4,1))
+	if piso.is_empty() or absf(piso.position.y-origen.y)>.1 or piso.normal.y<.8: return false
+	var tramo := q-origen
+	tramo.y = 0.0
+	var largo := tramo.length()
+	if largo<.01: return false
+	var dir := tramo/largo
+	var costado := Vector3(dir.z,0,-dir.x)*.2
+	for alto in [.35,1.0,1.55]:
+		for c in [-1.0,1.0]:
+			var ini:Vector3 = origen+Vector3.UP*alto+costado*c
+			if not espacio.intersect_ray(PhysicsRayQueryParameters3D.create(ini,ini+tramo+dir*.3,1)).is_empty(): return false
+	var bola := SphereShape3D.new()
+	bola.radius = .26
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = bola
+	consulta.collision_mask = 1
+	for alto in [.5,1.2]:
+		consulta.transform = Transform3D(Basis(),q+Vector3.UP*alto)
+		if not espacio.intersect_shape(consulta,1).is_empty(): return false
+	return true
+
+# El lugar más cercano, sin acercarse ni alejarse mucho del objetivo, desde donde se lo ve.
+func _mirador(a:Actor,objetivo:Vector3):
+	var origen := a.raiz.global_position
+	var alto := a.ojos.global_position.y-origen.y
+	var lejos := Vector2(objetivo.x-origen.x,objetivo.z-origen.z).length()
+	var mejor = null
+	var costo := INF
+	for r in [.7,1.3,1.9,2.5]:
+		if r>=costo: break
+		for k in 12:
+			var ang:float = TAU*k/12.0+r*1.7
+			var q:Vector3 = origen+Vector3(sin(ang),0,cos(ang))*r
+			var c:float = r+.6*absf(Vector2(objetivo.x-q.x,objetivo.z-q.z).length()-lejos)
+			if c>=costo: continue
+			if not _ve(q+Vector3.UP*alto,objetivo): continue
+			if not _pisable(origen,q): continue
+			mejor = q
+			costo = c
+	return mejor
+
+func _buscar_vidrio(p:Vector3) -> Dictionary:
+	if not is_inside_tree(): return {}
+	var espacio := get_world_3d().direct_space_state
+	var mejor := {}
+	var cerca := INF
+	var origen := p+Vector3.UP*1.25
+	for k in 16:
+		var dir := Vector3(sin(TAU*k/16.0),0,cos(TAU*k/16.0))
+		var r := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(origen,origen+dir*1.3,1))
+		if r.is_empty(): continue
+		var d:float = origen.distance_to(r.position)-(.5 if _es_vidrio(r.collider) else 0.0)
+		if d<cerca:
+			cerca = d
+			mejor = r
+	return mejor
+
+func _vigilar(a:Actor,dt:float):
+	var p = _punto(a.vigila)
+	if p==null: return
+	var andando := not a.camino.is_empty()
+	var hacia:Vector3 = to_local(p)-a.raiz.position
+	# Si el objetivo se le va a la espalda, gira el cuerpo entero, despacio.
+	if not andando and not a.pegado and Vector2(hacia.x,hacia.z).length()>.3:
+		var yaw := atan2(hacia.x,hacia.z)
+		if absf(wrapf(yaw-a.rumbo,-PI,PI))>1.05: a.rumbo = yaw
+	a.sondeo -= dt
+	if a.sondeo>0.0: return
+	a.sondeo = .25
+	if _ve(a.ojos.global_position,p):
+		a.ciego = 0.0
+		a.tanteo = false
+		return
+	a.ciego += .25
+	if andando or a.pegado: return
+	if a.ciego>=1.5 and not a.tanteo:
+		# Un solo paso lento hacia adelante, como quien estira el cuello para ver.
+		a.tanteo = true
+		var plano := Vector3(hacia.x,0,hacia.z)
+		if plano.length()>.6:
+			var q:Vector3 = a.raiz.global_position+plano.normalized()*.38
+			if _pisable(a.raiz.global_position,q): andar(a.id,[to_local(q)],.28,atan2(hacia.x,hacia.z))
+	elif a.ciego>=3.0:
+		var q = _mirador(a,p)
+		if q==null:
+			a.ciego = 1.75
+			return
+		var desde:Vector3 = to_local(p)-to_local(q)
+		andar(a.id,[to_local(q)],.42,atan2(desde.x,desde.z))
+		a.ciego = 0.0
+		a.tanteo = true
+
+# --- Movimiento ---
 
 func _mover(a:Actor,dt:float):
 	var deseado := a.rumbo
@@ -605,9 +906,10 @@ func _mover(a:Actor,dt:float):
 		if Vector2(hacia.x,hacia.z).length()>.01: deseado = atan2(hacia.x,hacia.z)
 	a.desvio = wrapf(deseado-a.raiz.rotation.y,-PI,PI)
 	# Resorte crítico sobre el rumbo, en subpasos para tolerar cuadros largos.
+	# Vigilando gira más lento, como si no quisiera hacer ruido.
 	var andando := a.rapidez>.4
-	var w := 6.0 if andando else 4.4
-	var tope := 3.4 if andando else 2.4
+	var w := 6.0 if andando else (3.0 if a.vigila!=null else 4.4)
+	var tope := 3.4 if andando else (1.2 if a.vigila!=null else 2.4)
 	var n := maxi(1,ceili(dt*90.0))
 	var h := dt/n
 	for k in n:
@@ -622,18 +924,26 @@ func _mover(a:Actor,dt:float):
 		var encare := clampf((1.05-absf(a.desvio))/.45,0.0,1.0)
 		var meta := minf(a.velocidad*encare,sqrt(2.0*acel*_restante(a))+.08)
 		a.rapidez = move_toward(a.rapidez,meta,acel*dt)
-	a.zancada = clampf(a.rapidez/1.3,0.0,1.0)
+	# El largo del paso crece con la velocidad y la cadencia la completa: un paso lento es largo y pausado.
+	# La planta y el avance usan el mismo largo, así el pie apoyado no patina.
+	var largo_meta := pow(clampf(a.rapidez/1.3,0.0,1.24),.6)
+	if largo_meta>=a.zancada or a.rapidez>.05: a.zancada = largo_meta
+	else: a.zancada = move_toward(a.zancada,largo_meta,dt*1.2)
 	var distancia := a.rapidez*dt
 	while not a.camino.is_empty() and distancia>0.0:
 		var tramo := a.camino[0]-a.raiz.position
 		var largo := tramo.length()
-		a.paso = fposmod(a.paso+minf(distancia,largo)/(1.28*a.escala*maxf(a.zancada,.2)),1.0)
+		a.paso = fposmod(a.paso+minf(distancia,largo)/(1.28*a.escala*maxf(a.zancada,.05)),1.0)
 		if largo>distancia:
 			a.raiz.position += tramo/largo*distancia
 			break
 		a.raiz.position = a.camino.pop_front()
 		distancia -= largo
-	if a.camino.is_empty(): a.rapidez = 0.0
+	if a.camino.is_empty():
+		a.rapidez = 0.0
+		if a.al_llegar!="":
+			reposo(a.id,a.al_llegar)
+			a.al_llegar = ""
 	# Pasitos cortos mientras gira sin avanzar.
 	var pisa := clampf((absf(a.giro)-.45)/1.1,0.0,1.0)*(1.0-clampf(a.rapidez/.5,0.0,1.0))
 	a.pisar = move_toward(a.pisar,pisa,dt*4.0)
@@ -666,8 +976,8 @@ func _punto(objetivo):
 	if objetivo is Vector3: return objetivo
 	return null
 
-func _apunta(a:Actor) -> Vector3:
-	var p = _punto(a.gesto_obj)
+func _apunta(a:Actor,objetivo) -> Vector3:
+	var p = _punto(objetivo)
 	if p==null: p = a.raiz.global_transform*Vector3(0,1.25,3.0)
 	return p
 
@@ -679,9 +989,12 @@ func _angulos(a:Actor,punto:Vector3) -> Vector2:
 
 func _elegir(a:Actor,dt:float,libre:bool):
 	if a.quieto!="":
-		if not libre: a.quieto_dur = minf(a.quieto_dur,a.quieto_t+.6)
+		var corta := not libre
+		if a.quieto_fijo: corta = not a.camino.is_empty()
+		if corta: a.quieto_dur = minf(a.quieto_dur,a.quieto_t+.6)
 		return
-	if not libre:
+	# Vigilando no se distrae con nada.
+	if not libre or a.vigila!=null:
 		a.espera = maxf(a.espera,1.0)
 		return
 	a.espera -= dt
@@ -695,12 +1008,16 @@ func _elegir(a:Actor,dt:float,libre:bool):
 	a.quieto_lado = -1.0 if a.azar.randf()<.5 else 1.0
 
 # Cabeza, torso y corrimiento de cadera para cada gesto o reposo.
-func _postura(a:Actor,nombre:String,s:float,lado:float) -> Array:
+func _postura(a:Actor,nombre:String,s:float,lado:float,objetivo=null) -> Array:
 	match nombre:
 		"hombros": return [Vector3(-.06,0,.1),Vector3(-.03,0,0),0.0]
 		"manos": return [Vector3(-.05,0,0),Vector3(-.04,0,0),0.0]
 		"negar": return [Vector3(.05,.36*sin(s*TAU*1.8),0),Vector3(0,-.04*sin(s*TAU*1.8),0),0.0]
 		"asentir": return [Vector3(.2*(.5-.5*cos(s*TAU*1.9)),0,0),Vector3(.025,0,0),0.0]
+		"senalar":
+			# El torso acompaña un poco hacia donde apunta.
+			var ang := _angulos(a,_apunta(a,objetivo))
+			return [Vector3.ZERO,Vector3(0,clampf(ang.x*.22,-.32,.32),0),0.0]
 		"peso": return [Vector3(0,0,-.05*lado),Vector3(0,0,.035*lado),.03*lado]
 		"apoyar": return [Vector3(.02,0,-.08*lado),Vector3(.02,.05*lado,.07*lado),.042*lado]
 		"campera": return [Vector3(.3,-.12,0),Vector3(.04,0,0),0.0]
@@ -709,13 +1026,15 @@ func _postura(a:Actor,nombre:String,s:float,lado:float) -> Array:
 		"fijo": return [Vector3(.08,0,0),Vector3(.025,0,0),0.0]
 		"llaves": return [Vector3(.06,-.05,0),Vector3(0,0,-.03),.02]
 		"reloj": return [Vector3(.5,.22,0),Vector3(.05,.1,0),0.0]
+		"ojos": return [Vector3(.25,.04*sin(s*1.3),-.05),Vector3(.04,0,0),.02]
+		"vidrio": return [Vector3(-.06,0,0),Vector3(.07,0,0),0.0]
 		"trapear":
 			var o := sin(s*2.4)
 			return [Vector3(.34,-.14*o,0),Vector3(.2,.34*o,0),.014*o]
 	return [Vector3.ZERO,Vector3.ZERO,0.0]
 
 # Brazo, codo, muñeca y altura del hombro; vacío si ese brazo no participa.
-func _brazo(a:Actor,nombre:String,i:int,s:float) -> Array:
+func _brazo(a:Actor,nombre:String,i:int,s:float,objetivo=null,cual:int=0) -> Array:
 	var lado := float(2*i-1)
 	match nombre:
 		"hombros": return [Vector3(-.22,0,lado*.3),Vector3(-1.3,-lado*.9,lado*.5),Vector3(.35,0,0),.045*sin(clampf(s/1.1,0,1)*PI)]
@@ -723,8 +1042,8 @@ func _brazo(a:Actor,nombre:String,i:int,s:float) -> Array:
 			var b := .06*sin(s*5.0)
 			return [Vector3(-.5+b,0,lado*.22),Vector3(-1.05,-lado*1.1,lado*.4),Vector3(.25,0,0),.01]
 		"senalar":
-			if i!=a.gesto_brazo: return []
-			var local := a.raiz.global_transform.affine_inverse()*_apunta(a)
+			if i!=cual: return []
+			var local := a.raiz.global_transform.affine_inverse()*_apunta(a,objetivo)
 			var d := local/a.escala-Vector3(lado*.2,1.379,0)
 			var beta := wrapf(atan2(d.x,d.z)-a.cuerpo.rotation.y,-PI,PI)
 			beta = clampf(beta,-1.5,.4) if i==0 else clampf(beta,-.4,1.5)
@@ -741,6 +1060,11 @@ func _brazo(a:Actor,nombre:String,i:int,s:float) -> Array:
 		"reloj":
 			if i!=1: return []
 			return [Vector3(-.5,-lado*.55,0),Vector3(-1.7,-lado*.6,-lado*.25),Vector3(.1,0,0),.015]
+		"ojos":
+			# Se refriega los ojos con la derecha: lleva demasiadas horas despierto.
+			if i!=1: return []
+			return [Vector3(-1.0,-lado*.75,-lado*.1),Vector3(-2.2+.1*sin(s*5.0),0,0),Vector3(.2+.15*sin(s*5.0),0,0),.03]
+		"vidrio": return [Vector3(.0,0,lado*.075),Vector3(-.07,-lado*.1,0),Vector3(-.04,0,0),-.012]
 		"trapear":
 			# La izquierda arriba del palo y la derecha más abajo, empujando.
 			var empuje := .08*sin(s*4.8)
@@ -758,8 +1082,15 @@ func _animar(a:Actor,dt:float):
 	var gw := 0.0
 	if a.gesto!="":
 		a.gesto_t += dt
-		gw = _rampa(a.gesto_t,a.gesto_dur,.25)
+		gw = _rampa(a.gesto_t,a.gesto_dur,.3)
 		if a.gesto_t>=a.gesto_dur: a.gesto = ""
+	a.gesto_w = gw
+	var pw := 0.0
+	if a.previo!="":
+		a.previo_t += dt
+		a.previo_w = move_toward(a.previo_w,0.0,dt*3.5)
+		pw = a.previo_w
+		if pw<=0.0: a.previo = ""
 	var qw := 0.0
 	var reposo := a.quieto
 	if reposo!="":
@@ -767,22 +1098,28 @@ func _animar(a:Actor,dt:float):
 		qw = _rampa(a.quieto_t,a.quieto_dur,.6)
 		if a.quieto_t>=a.quieto_dur:
 			a.quieto = ""
+			a.quieto_fijo = false
 			var datos:Array = QUIETOS[a.id]
 			var espera:Vector2 = datos[2]
 			a.espera = a.azar.randf_range(espera.x,espera.y)
 	var pq := _postura(a,reposo,a.quieto_t,a.quieto_lado)
-	var pg := _postura(a,a.gesto,a.gesto_t,1.0)
-	var c := a.calma
+	var pp := _postura(a,a.previo,a.previo_t,1.0,a.previo_obj)
+	var pg := _postura(a,a.gesto,a.gesto_t,1.0,a.gesto_obj)
+	var vigilando = a.vigila!=null
+	# Vigilando o pegado al vidrio casi no respira: esa quietud es lo que inquieta.
+	var c := a.calma*(.3 if vigilando or reposo=="vidrio" else 1.0)
 	var v := a.voz
-	# Mirada: objetivo propio, o el que dicte el gesto o el reposo.
+	a.ladeo = move_toward(a.ladeo,1.0 if vigilando and a.ciego>=.75 and parado else 0.0,dt*(.45 if vigilando else 1.0))
+	# Mirada: objetivo propio, el que vigila, o el que dicte el gesto o el reposo.
 	var ang := Vector2.ZERO
 	var fijo := 0.0
 	var punto = _punto(a.mira)
+	if punto==null and vigilando: punto = _punto(a.vigila)
 	if punto!=null:
 		ang = _angulos(a,punto)
 		fijo = 1.0
 	elif a.gesto=="senalar":
-		ang = _angulos(a,_apunta(a))*gw
+		ang = _angulos(a,_apunta(a,a.gesto_obj))*gw
 		fijo = gw
 	elif reposo=="ruta":
 		ang = _angulos(a,a.raiz.global_position+Vector3(0,1.5,-9))*qw
@@ -797,31 +1134,52 @@ func _animar(a:Actor,dt:float):
 	var ancho := maxf(a.zancada,a.pisar*.13)
 	var lev := maxf(a.marcha,a.pisar*.55)
 	var ritmo := cos(a.paso*TAU)*ancho
-	var aire := sin(t*(1.6 if a.id=="hombre" else 2.08))*.004*minf(c,1.0)
-	var corre:float = pq[2]*qw+pg[2]*gw
+	var respira := sin(t*(1.6 if a.id=="hombre" else 2.08))
+	var aire := respira*.004*minf(c,1.0)
+	var corre:float = pq[2]*qw+pp[2]*pw+pg[2]*gw
 	a.pelvis.position = Vector3(sin(TAU*a.paso)*ancho*.024+corre,.887-.045*ritmo*ritmo-absf(corre)*.25,0)
 	a.pelvis.rotation.z = corre
 	a.cuerpo.position.y = aire
-	var cuerpo := Vector3(.025+.045*a.marcha,.065*ritmo+.03*sin(t*.89)*c+torso+clampf(a.desvio*.22,-.3,.3)*(1.0-fijo),.019*sin(t*1.27)*c+.019*(1-a.marcha))
-	cuerpo += pq[1]*qw+pg[1]*gw
+	# Los hombros giran a contramano de las piernas: el brazo que va adelante lleva su hombro.
+	var cuerpo := Vector3(.025+.045*a.marcha+.008*respira*minf(c,1.0),-.05*ritmo+.03*sin(t*.89)*c+torso+clampf(a.desvio*.22,-.3,.3)*(1.0-fijo),.019*sin(t*1.27)*c+.019*(1-a.marcha))
+	var extra:Vector3 = pq[1]*qw+pp[1]*pw+pg[1]*gw
+	cuerpo += extra+Vector3(.03*a.ladeo,0,0)
+	cuerpo = Vector3(clampf(cuerpo.x,-.3,.45),clampf(cuerpo.y,-.58,.58),clampf(cuerpo.z,-.2,.2))
 	a.cuerpo.rotation = _resorte(a,"cuerpo",cuerpo,dt,3.0,.75)
-	var cabeza := Vector3(-.035+.035*sin(t*.78)*c+v*.051*sin(t*5.5)+ang.y,.06*sin(t*1.09)*c-.07*ritmo+giro+guia,.042*cos(t*.86)*c)
-	cabeza += pq[0]*qw+pg[0]*gw
+	# Al hablar: cabeceos chicos e irregulares, no un metrónomo.
+	var cabeceo := v*(.032*sin(t*2.7)*(.6+.4*sin(t*.9+1.3))+.013*sin(t*6.1))
+	var cabeza := Vector3(-.035+.035*sin(t*.78)*c+cabeceo+ang.y,.06*sin(t*1.09)*c+.045*ritmo+giro+guia+v*.025*sin(t*1.7)-extra.y*fijo,.042*cos(t*.86)*c)
+	cabeza += pq[0]*qw+pp[0]*pw+pg[0]*gw
+	cabeza += Vector3(.05,0,.2*a.quieto_lado)*a.ladeo
+	# Límites del cuello, por más que se sumen mirada y gesto.
+	cabeza = Vector3(clampf(cabeza.x,-.72,.75),clampf(cabeza.y,-1.24,1.24),clampf(cabeza.z,-.34,.34))
 	a.cabeza.rotation = _resorte(a,"cabeza",cabeza,dt,2.4,.8)
 	# Los ojos llegan antes que la cabeza.
 	var ojos := Vector2(ang.x+guia-a.cabeza.rotation.y-a.cuerpo.rotation.y,ang.y-a.cabeza.rotation.x)
 	if punto==null and fijo==0.0: ojos = Vector2(guia*.8,0)
 	a.pupilas.position = _resorte(a,"ojos",Vector3(clampf(ojos.x*.025,-.008,.008),clampf(-ojos.y*.012,-.003,.003),0),dt,7.0,.9)
-	a.boca.scale.y = 1.0+v*1.2*absf(sin(t*13.7))
+	var silaba := clampf(.5+.5*sin(t*11.3)*sin(t*3.7+.6)+.25*sin(t*17.9),0.0,1.0)
+	a.boca.scale.y = 1.0+v*1.3*silaba
 	a.parpadeo -= dt
 	if a.parpadeo<-.11:
-		a.parpadeo = a.azar.randf_range(6.5,12.0) if a.id=="hombre" else a.azar.randf_range(2.4,5.2)
+		if a.id=="hombre": a.parpadeo = a.azar.randf_range(9.0,16.0) if vigilando else a.azar.randf_range(6.5,12.0)
+		# De vez en cuando, un parpadeo doble.
+		elif a.azar.randf()<.12: a.parpadeo = .16
+		else: a.parpadeo = a.azar.randf_range(2.4,5.2)
 	if a.foto: a.ojos.visible = a.parpadeo<0.0
 	else: a.ojos.scale.y = .13 if a.parpadeo<0.0 else 1.0
 	if a.mopa: a.mopa.rotation.y = a.cuerpo.rotation.y
 	if a.llaves:
 		a.llaves.visible = reposo=="llaves" and qw>.05
 		a.llaves.rotation.x = t*14.0
+	if a.llavero:
+		# Cuelga del cinto: compensa la inclinación del torso y se hamaca con los pasos.
+		var hamaca := Vector3(-a.cuerpo.rotation.x+.3*sin(a.paso*TAU*2.0)*ancho,0,-a.cuerpo.rotation.z+.18*sin(a.paso*TAU)*ancho)
+		a.llavero.rotation = _resorte(a,"llavero",hamaca,dt,1.7,.3)
+	if a.rebote:
+		var charla := maxf(v,1.0 if a.mira!=null else 0.0)
+		a.rebote.light_energy = move_toward(a.rebote.light_energy,RELLENO[a.id]*(.3+.7*charla),dt*.8)
+		a.rebote.visible = a.rebote.light_energy>.01
 	# Pie de apoyo y pie suelto cuando se corre el peso.
 	var suelto := 0 if corre>0.0 else 1
 	var flojo := clampf(absf(corre)/.03,0.0,1.0)
@@ -839,17 +1197,21 @@ func _animar(a:Actor,dt:float):
 		var radio := clampf(Vector2(z,y).length(),.02,.82999)
 		var flex := acos(clampf((radio*radio-.42*.42-.41*.41)/(2*.42*.41),-1,1))
 		var cadera := -atan2(z,y)-atan2(.41*sin(flex),.42+.41*cos(flex))
-		var rodar := -corre/.83-corre
+		# La pierna se abre lo justo para que el vaivén de la cadera no arrastre el pie apoyado.
+		var rodar := asin(clampf(-a.pelvis.position.x/radio,-.5,.5))-corre
 		a.muslos[i].rotation = Vector3(cadera,0,rodar)
 		a.rodillas[i].rotation.x = flex
 		a.pies[i].rotation = Vector3(-cadera-flex+altura*lev*2.5,0,-rodar)
 		var lado := float(2*i-1)
+		# El brazo pendula con la pierna contraria, en seno, y el codo se dobla más al ir adelante.
+		var carga := i==0 and a.termo!=null
+		var vaiven := cos(TAU*ciclo)*.32*ancho*(.6 if carga else 1.0)
 		var charla := v*(.48+.36*sin(t*4.2)) if i==0 else v*(.12+.12*cos(t*2.2))
-		var brazo := Vector3(.082+avance*ancho*.96-charla*.44,0,lado*(.115+.14*charla+aire+.012*sin(t*2.1+i)*c))
-		var codo := Vector3(-.24-charla*1.27-a.marcha*.12+.06*sin(t*1.3+i*3.6)*c,-lado*.16,-lado*.061)
-		var muneca := Vector3(-.08-charla*.25+.1*avance*ancho,0,0)
+		var brazo := Vector3(.082+vaiven*.96-charla*.44,0,lado*(.115+.14*charla+aire+.012*sin(t*2.1+i)*c+(.07 if carga else 0.0)))
+		var codo := Vector3(-.24-charla*1.27-a.marcha*.12-.35*maxf(-vaiven,0.0)+.06*sin(t*1.3+i*3.6)*c-(.1 if carga else 0.0),-lado*.16,-lado*.061)
+		var muneca := Vector3(-.08-charla*.25+.1*vaiven,0,0)
 		var sube := 0.0
-		for capa in [[_brazo(a,reposo,i,a.quieto_t),qw],[_brazo(a,a.gesto,i,a.gesto_t),gw]]:
+		for capa in [[_brazo(a,reposo,i,a.quieto_t),qw],[_brazo(a,a.previo,i,a.previo_t,a.previo_obj,a.previo_brazo),pw],[_brazo(a,a.gesto,i,a.gesto_t,a.gesto_obj,a.gesto_brazo),gw]]:
 			var pose:Array = capa[0]
 			if pose.is_empty(): continue
 			var w:float = capa[1]
@@ -857,7 +1219,7 @@ func _animar(a:Actor,dt:float):
 			codo = codo.lerp(pose[1],w)
 			muneca = muneca.lerp(pose[2],w)
 			sube = lerpf(sube,pose[3],w)
-		a.brazos[i].rotation = _resorte(a,"brazo%d"%i,brazo,dt,3.2,.55)
-		a.codos[i].rotation = _resorte(a,"codo%d"%i,codo,dt,3.8,.5)
-		a.munecas[i].rotation = _resorte(a,"muneca%d"%i,muneca,dt,4.5,.45)
+		a.brazos[i].rotation = _resorte(a,"brazo%d"%i,brazo,dt,3.2,.62)
+		a.codos[i].rotation = _resorte(a,"codo%d"%i,codo,dt,3.8,.6)
+		a.munecas[i].rotation = _resorte(a,"muneca%d"%i,muneca,dt,4.5,.55)
 		a.brazos[i].position.y = .492+_resorte(a,"hombro%d"%i,Vector3(sube,0,0),dt,4.0,.7).x
