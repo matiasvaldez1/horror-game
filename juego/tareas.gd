@@ -908,13 +908,15 @@ func _physics_process(dt:float):
 				if huecos[_reponiendo].filas>=3: _reponiendo = ""
 	if frotando and o.mano and libre:
 		frotar(j.blanco,dt)
-	# Papeles que el viento arrastra despacio por el playón.
+	# Papeles que el viento arrastra despacio por el playón. Las ráfagas de clima.gd los empujan más.
 	var t := Time.get_ticks_msec()/1000.0
+	var soplo:float = 1.0+j.clima.rafaga*.6
+	var corrido:Vector3 = j.clima.viento*.02
 	for p in papeles:
 		if not p.visible: continue
 		var f:float = p.get_meta("fase")
 		var origen:Vector3 = p.get_meta("origen")
-		p.global_position = origen+Vector3(sin(t*.23+f)*.45,0,cos(t*.17+f*1.7)*.3)
+		p.global_position = origen+Vector3(sin(t*.23+f)*.45,0,cos(t*.17+f*1.7)*.3)*soplo+corrido
 		p.rotation.y = sin(t*.4+f)*.6
 	for id in tachos:
 		var b:RigidBody3D = tachos[id].bolsa
