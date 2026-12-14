@@ -90,17 +90,21 @@ for(let [f,a] of [[100,.08],[200,.18],[300,.07],[600,.016],[1200,.008]])
   add(0,6.5,a,t=>Math.sin(tau*f*t)*(1+.09*Math.sin(tau*3*t)))
 noise(0,6.5,.16,780,1.1)
 save('tubos',.42,.5)
-start(10)
+// El camión es un motor en bucle sin distancia: la pone el AudioStreamPlayer3D de audio.gd.
+// La semilla queda como estaba antes para que no cambie ningún sonido de abajo.
+const semilla_camion=seed
+start(6.5)
 let phase=0
-add(0,10,.4,t=>{
-  const dist=Math.hypot(15*(t-5),9)
-  phase+=tau*(52-6*Math.tanh(t-5))/rate
-  return (Math.sin(phase)+.48*Math.sin(phase*2)+.32*Math.sin(phase*3)+.11*Math.sin(phase*5))*13/(dist+8)
-},1.1,1.5)
-noise(.3,9.2,.55,123,.62,0,4.25,4.45)
-noise(1.9,6.3,.25,1070,.6,0,3.1,3.2)
-noise(3.9,2.55,.24,1885,.54,0,1.1,1.45)
-save('camion')
+add(0,6.5,.4,t=>{
+  phase+=tau*(50+1.2*Math.sin(tau*.31*t))/rate
+  return (Math.sin(phase)+.48*Math.sin(phase*2)+.32*Math.sin(phase*3)+.11*Math.sin(phase*5))*(1+.08*Math.sin(tau*2.3*t))
+},.003,.003)
+noise(0,6.5,.42,123,.62,0,.003,.003)
+noise(0,6.5,.16,1070,.6,0,.003,.003)
+noise(0,6.5,.06,1885,.54,0,.003,.003)
+save('camion',.74,.5)
+seed=semilla_camion
+for(let i=len(9.2)+len(6.3)+len(2.55);i>0;i--) rng()
 for(let i=0;i<4;i++)for(let inside of [true,false]){
   start(.43)
   let base=112+rng()*26
