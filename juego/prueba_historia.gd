@@ -53,7 +53,7 @@ func animar():
 
 func quietos() -> bool:
 	if j.playa.moviendo: return false
-	for id in ["mariana","hombre","ruben","sergio"]:
+	for id in ["mariana","hombre","ruben","sergio","cliente"]:
 		if j.gente.en_camino(id): return false
 	return true
 
@@ -82,6 +82,7 @@ func ejecutar(juego) -> bool:
 	for zona in arbol.get_nodes_in_group("interactivos"):
 		a[zona.get_meta("id")]=zona
 	h.partida = "user://prueba_"+str(OS.get_process_id())+".cfg"
+	h.ritmo = "user://prueba_ritmo_"+str(OS.get_process_id())+".csv"
 	h.portada()
 	await mostrar("portada")
 	var alternativa := "--alternativa" in OS.get_cmdline_user_args()
@@ -174,7 +175,8 @@ func ejecutar(juego) -> bool:
 	tecla(KEY_TAB)
 	revisar(j.lectura=="lista","Tab abre la lista de Sergio")
 	tecla(KEY_E)
-	for t in ["basura","trapear","reponer","bano"]: j.tareas.resolver(t)
+	# La intermedia deja la basura sin hacer: la lista se traba y llama Sergio.
+	for t in (["trapear","reponer","bano"] if intermedia else ["basura","trapear","reponer","bano"]): j.tareas.resolver(t)
 	await reloj(21.0)
 	await reloj(21.0)
 	revisar(h.etapa=="tareas","mínimo de juego antes del cierre")
@@ -183,8 +185,53 @@ func ejecutar(juego) -> bool:
 		j.gomeria.accion("gom_libro")
 		revisar(j.gomeria.pista,"pista de la gomería")
 		j.cerrar()
-	await reloj(50.0)
+	# El camionero de la hora muerta: llega caminando, pide por ventanilla, paga y se va.
+	await reloj(35.0)
+	revisar(h.cliente=="camina" and j.gente._actores["cliente"].raiz.visible,"llega el camionero")
+	await animar()
+	await reloj(.1)
+	revisar(h.cliente=="espera","el camionero golpea la ventanilla")
+	revisar(h.texto_accion("ventana")=="Atender por ventanilla","prompt de la ventanilla")
+	usar("ventana",-1.44,-2.46)
+	revisar(h.pendiente=="cli_pedido","el camionero pide")
+	tecla(KEY_E)
+	revisar(h.cliente=="busca","cobrarle en la caja")
+	usar("caja",-.16,3.45)
+	revisar(h.pendiente=="cli_caja","venta en la caja")
+	tecla(KEY_E)
+	usar("ventana",-1.44,-2.46)
+	revisar(h.pendiente=="cli_paga" and "camioneta" in j.ui.texto.text,"comenta la camioneta de la banquina")
+	tecla(KEY_E)
+	tecla(KEY_E)
+	revisar(h.cliente=="se_va","el camionero se va")
+	await animar()
+	await reloj(.1)
+	revisar(h.cliente=="listo" and not j.gente._actores["cliente"].raiz.visible,"el camionero se fue")
+	revisar(h.etapa=="tareas","el cierre espera el mínimo de la hora muerta")
+	# Con la lista al día suena un número equivocado; con la lista trabada, Sergio.
+	for k in 12:
+		if h.llama!="": break
+		await reloj(10.0)
+	revisar(h.llama==("sergio" if intermedia else "equivocado"),"suena el fijo en la hora muerta")
+	revisar(h.texto_accion("fijo")=="Atender el teléfono","prompt del fijo")
+	usar("fijo",1.11,3.7)
+	if intermedia:
+		revisar(h.pendiente=="ser_hola","llama Sergio")
+		tecla(KEY_2)
+		revisar("contenedor" in j.ui.texto.text,"Sergio recuerda lo que falta de la lista")
+		tecla(KEY_E)
+		tecla(KEY_E)
+		j.tareas.resolver("basura")
+	else:
+		revisar(h.pendiente=="eq_hola","número equivocado")
+		tecla(KEY_E)
+		tecla(KEY_E)
+	revisar(h.llama=="" and j.ui.modo=="","colgar el fijo")
+	for k in 10:
+		if h.etapa!="tareas": break
+		await reloj(20.0)
 	paso("cierre")
+	revisar(h.reloj>=0.0 and h.jugado>0.0,"la telemetría cuenta el tiempo jugado")
 	usar("servicio",7.62,1.96)
 	await esperar_puerta()
 	usar("frente",.03,-2.61)
@@ -209,6 +256,7 @@ func ejecutar(juego) -> bool:
 	revisar(j.gomeria.pista==alternativa, "la pista de la gomería sobrevive al guardado")
 	revisar(j.gomeria._tarde, "gomería de madrugada")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.partida))
+	if alternativa: revisar(h.jugado>200.0,"la telemetría retoma el tiempo guardado")
 	await reloj(3)
 	await animar()
 	paso("monitor")
@@ -331,6 +379,13 @@ func ejecutar(juego) -> bool:
 		tecla(KEY_E)
 		revisar(not h.cartas.has(["diario"]),"amanecer sin diario")
 		await final("amanecer")
+	# Telemetría: una fila por etapa, tareas y visitas, con el final al pie.
+	var csv := FileAccess.get_file_as_string(h.ritmo)
+	revisar(csv.begins_with("sesion,segundos,hora,etapa,evento"),"cabecera del CSV de ritmo")
+	for evento in [",tareas,etapa",",cierre,etapa","tarea:","cliente:pago","final:"]:
+		revisar(evento in csv,"telemetría registra "+evento)
+	print(h.resumen_ritmo())
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.ritmo))
 	Engine.time_scale=1.0
 	print("HISTORIA | alternativa=",alternativa," | intermedia=",intermedia," | errores=",errores)
 	return errores==0

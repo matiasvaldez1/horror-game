@@ -9,7 +9,7 @@ var _vidrios := {}
 # Cada actor tiene su capa visual propia desde la 13: la luz de su cara solo toca sus mallas,
 # así no ilumina el vidrio ni a nadie que esté del otro lado de una puerta.
 const CAPA_CARA := 12
-const RELLENO := {"mariana":.75,"hombre":.4,"ruben":.6,"sergio":.6}
+const RELLENO := {"mariana":.75,"hombre":.4,"ruben":.6,"sergio":.6,"cliente":.55}
 
 class Actor:
 	var raiz: Node3D
@@ -143,7 +143,7 @@ func build(g):
 	_material.vertex_color_use_as_albedo = true
 	_material.vertex_color_is_srgb = true
 	_material.roughness = .91
-	for id in ["mariana","hombre","ruben","sergio","nico"]:
+	for id in ["mariana","hombre","ruben","sergio","nico","cliente"]:
 		var a := Actor.new()
 		_actores[id] = a
 		a.id = id
@@ -178,6 +178,16 @@ func build(g):
 			a.escala = 1.01
 			a.tiempo = 1.7
 			a.calma = .7
+		elif id=="cliente":
+			# Un camionero de paso, antes de las dos: campera gastada, jean y ganas de seguir viaje.
+			nombre = "el camionero"
+			a.piel = "#c08868"
+			a.ropa = "#5d4a36"
+			a.pantalon = "#2e3a4f"
+			a.pelo = "#3d3631"
+			a.escala = 1.02
+			a.tiempo = 3.3
+			a.calma = .95
 		elif id=="nico":
 			# Solo aparece en los planos de la portada: el juego es en primera persona.
 			nombre = "Nico"
@@ -579,6 +589,7 @@ const QUIETOS := {
 	"ruben": [["apoyar","llaves","reloj","peso"],Vector2(2.6,4.6),Vector2(2.0,4.5)],
 	"sergio": [["peso","reloj","ojos","peso","nada"],Vector2(2.4,4.2),Vector2(2.2,5.0)],
 	"nico": [["trapear"],Vector2(600,600),Vector2(.2,.4)],
+	"cliente": [["peso","reloj","nada","peso"],Vector2(2.2,4.0),Vector2(2.0,4.5)],
 }
 const GESTOS := {"hombros":1.3,"senalar":2.1,"negar":1.35,"asentir":1.15,"manos":1.6}
 
