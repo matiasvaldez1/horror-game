@@ -424,7 +424,12 @@ func _physics_process(dt:float):
 		if b!=mano and b.get_contact_count()>0 and b.linear_velocity.length()<.08 and b.angular_velocity.length()<.9:
 			var quieto:float = b.get_meta("quieto",0.0)+dt
 			b.set_meta("quieto",quieto)
-			if quieto>.8: b.sleeping = true
+			# Se duerme sin velocidad: con la que traía del último balanceo, el motor lo volvía a
+			# despertar en el cuadro siguiente y el cilindro cabeceaba de un canto al otro sin parar.
+			if quieto>.8:
+				b.linear_velocity = Vector3.ZERO
+				b.angular_velocity = Vector3.ZERO
+				b.sleeping = true
 		else: b.set_meta("quieto",0.0)
 		var antes:Vector3 = b.get_meta("v",Vector3.ZERO)
 		var cambio := (antes-b.linear_velocity).length()
