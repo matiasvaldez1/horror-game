@@ -261,6 +261,20 @@ func ambientar(nueva:String):
 			"visita": clima_turno.relampago(true)
 			"espera": clima_turno.silencio(9.0)
 			"retirada","arqueo": clima_turno.forzar("llovizna",600.0)
+	# Chiquito lo nota antes que Nico: ladra cuando vuelve el Renault, gruñe al hombre en la ventanilla
+	# y a las 03:29 ladra hacia la chapa y se calla de golpe. Ese silencio es la señal.
+	var perro = j.get("perro")
+	if perro:
+		match nueva:
+			"partida": perro.modo("inquieto")
+			"regresa":
+				perro.modo("inquieto")
+				perro.ladrar_hacia(CONDUCTOR,3)
+			"visita": perro.ladrar_hacia(VIDRIO,0)
+			"espera":
+				perro.ladrar_hacia(CHAPA,6)
+				get_tree().create_timer(2.6).timeout.connect(func(): if etapa in ["espera","alarma"]: perro.esconderse())
+			"retirada": perro.modo("libre")
 
 func ronda():
 	if etapa in ["turno","tareas"]:
