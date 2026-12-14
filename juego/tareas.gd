@@ -95,6 +95,10 @@ var _faros:Array[MeshInstance3D] = []
 var _huellas:Node3D
 ## Pisadas y barro de las 03:12 pintados en el piso (g.ensuciar). Las manos del vidrio van en _huellas.
 var _rastro:Array = []
+## Lo de las 03:12 que es caro de armar se prepara al cargar: pintar el vaho y las manos con set_pixel
+## lleva unos 50 ms y el primer cuadro con el material de doble cara compilaba su sombreador (~110 ms).
+var _vaho:ImageTexture
+var _calentador:MeshInstance3D
 
 func build(juego, objetos):
 	j = juego
@@ -112,11 +116,22 @@ func build(juego, objetos):
 	_bano()
 	_tanques()
 	_camioneta()
+	_calentar()
 	if j.historia.has_signal("cambio_etapa"):
 		j.historia.cambio_etapa.connect(func(e): if e=="tareas": camioneta.show())
 	reiniciar()
 
 # --- Armado ---------------------------------------------------------------
+
+## Deja listo lo que usa de_madrugada(): las texturas y un plano invisible con el mismo material que
+## las manos del vidrio, en el mismo lugar. Mientras viva, el sombreador queda compilado y no se pierde.
+func _calentar():
+	_vaho = _textura_vaho()
+	for k in 3: g._textura_mancha("mano" if k<2 else "barro",k)
+	_calentador = g.mancha(self,Vector3(2.66,1.5,-4.026),Vector2(.05,.05),"#c7ae86","mano",0)
+	_calentador.rotation = Vector3(PI/2,0,0)
+	_calentador.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_calentador.material_override.albedo_color.a = 0.0
 
 func _lista():
 	g.box(self,LISTA,Vector3(.21,.003,.29),"#f1ead4")
@@ -1152,7 +1167,7 @@ func de_madrugada():
 	# Alguien usó el baño: el espejo se volvió a empañar y le pasaron la mano para mirarse.
 	# Ya no se limpia: el vaho vuelve apenas lo frota la rejilla.
 	_espejo.show()
-	_espejo.material_override.albedo_texture = _textura_vaho()
+	_espejo.material_override.albedo_texture = _vaho
 	_espejo.material_override.albedo_color = Color("#dde4e2",.94)
 	_espejo_area.set_meta("prompt","Espejo empañado")
 
