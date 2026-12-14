@@ -23,6 +23,7 @@ var titulo = preload("res://titulo.gd").new()
 var gomeria = preload("res://gomeria.gd").new()
 var clima = preload("res://clima.gd").new()
 var perro = preload("res://perro.gd").new()
+var afueras
 var dev
 var blanco:CollisionObject3D
 var radio := false
@@ -71,6 +72,11 @@ func _ready():
 	# Chiquito, el perro del playón. Necesita los objetos (la pelota) y el auto ya armados.
 	mundo.add_child(perro)
 	perro.build(self)
+	# El campo de enfrente, la ruta y el Paraje El Tala. Con --sin-afueras queda el mundo de antes (para medir).
+	if not "--sin-afueras" in OS.get_cmdline_user_args():
+		afueras = preload("res://afueras.gd").new()
+		mundo.add_child(afueras)
+		afueras.build(self)
 	var pantalla := TextureRect.new()
 	pantalla.texture = vista.get_texture()
 	pantalla.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -352,6 +358,7 @@ func usar(a:CollisionObject3D):
 		return
 	if historia.accion(id): return
 	if gomeria.accion(id): return
+	if afueras and afueras.accion(id): return
 	if edificio.puertas.has(id):
 		accion_puerta(id)
 		return

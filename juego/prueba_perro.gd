@@ -160,7 +160,8 @@ func ejecutar():
 	verificar(await hasta(func(): return p.estado=="perseguir",1.0),"no la persigue hacia la ruta")
 	verificar(await hasta(func(): return p.estado=="rendido",20.0),"no se rinde con la pelota en la ruta (estado %s, pelota %s)" % [p.estado,str(p.pelota.global_position)])
 	verificar(dentro(p.raiz.position),"salió a la ruta: "+str(p.raiz.position))
-	verificar(await hasta(func(): return p.estado=="pasear",12.0),"no vuelve a pasear después de rendirse")
+	# Con la ruta abierta la pelota cae en el asfalto, lejos: camina hasta el borde y recién ahí gime.
+	verificar(await hasta(func(): return p.estado=="pasear",20.0),"no vuelve a pasear después de rendirse")
 	pararse(Vector3(8,0,6),Vector3(8,1.6,0))
 	p._reponer = .1
 	await cuadros(10)
