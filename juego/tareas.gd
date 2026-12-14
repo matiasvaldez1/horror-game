@@ -411,6 +411,7 @@ func _mostrar():
 	for t in TAREAS:
 		texto += ("x  " if hecho[t[0]] else "□  ")+_corto(t[0])+"\n"
 	_papel_lista.text = texto+"—S."
+	g.ancho(_papel_lista,.095)
 
 func _corto(id:String) -> String:
 	return {"basura":"Basura","trapear":"Trapear","reponer":"Reponer","playon":"Playón","bano":"Baño","tanques":"Tanques"}[id]

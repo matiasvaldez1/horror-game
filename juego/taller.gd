@@ -78,11 +78,16 @@ func label(parent:Node3D, txt:String, pos:Vector3, width:float, color:String="#f
 	n.double_sided = false
 	n.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	parent.add_child(n)
-	var longest := 1.0
-	for line in txt.split("\n"):
-		longest = maxf(longest, font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,46).x)
-	n.pixel_size = width / longest
+	ancho(n,width)
 	return n
+
+## Ajusta el tamaño de un cartel para que su renglón más largo mida `width` metros.
+## Un cartel que nace vacío no se mide: sin texto, el renglón de un píxel lo volvería gigante.
+func ancho(n:Label3D, width:float):
+	var longest := 0.0
+	for line in n.text.split("\n"):
+		longest = maxf(longest, n.font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,n.font_size).x)
+	if longest>0.0: n.pixel_size = width / longest
 
 func cyl(parent:Node3D, pos:Vector3, radius:float, height:float, color:String, sides:int=8) -> MeshInstance3D:
 	if not _cylinders.has(sides):
