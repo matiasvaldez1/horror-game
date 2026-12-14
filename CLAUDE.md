@@ -21,7 +21,7 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | `tareas.gd` | Lista del turno de Sergio: basura, trapear, reponer, playón, baño y tanques. Incluye sobresaltos al azar y pistas de las 03:12. |
 | `objetos.gd` | Unos 50 objetos que se agarran, se inspeccionan y se revolean (RigidBody3D, capa 4). Las herramientas usan la meta `pose`. |
 | `mate.gd` | El ritual completo del mate: pava, anafe, termo, yerba y bombilla. |
-| `personas.gd` | Mariana, el hombre y Rubén: rigs, caminata, mirada, gestos y caras de foto. |
+| `personas.gd` | Sergio, Mariana, el hombre, el camionero y Rubén: rigs, caminata, mirada, gestos y caras de foto. |
 | `conversacion.gd` | Cámara de las charlas, con barras de cine y encuadre. |
 | `titulo.gd` | Seis planos de portada, cámara independiente y transición al jugador. Requiere prueba con ventana. |
 | `pantallas.gd` | Portada, diálogos con texto letra por letra, celular, diario y pantalla de cierre de cada final. |
@@ -45,12 +45,16 @@ perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --headless -
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --alternativa
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --intermedia
-"./Jugar Turno Noche.command" --headless --script res://prueba_gomeria.gd
+for caso in gomeria clima mate perro radio salto; do
+    perl -e 'alarm shift; exec @ARGV' 450 "./Jugar Turno Noche.command" --headless --script "res://prueba_${caso}.gd"
+done
 ```
 
 Rutas de `--historia`: la principal termina en *Amanecer* llamando a la comisaría; `--alternativa` retoma desde el archivo, calla con el hombre, le pregunta por la F-100 y termina en *Seguí trabajando*; `--intermedia` abre sin llamar y Mariana llama ella.
 
 Todas tienen que terminar con 0 fallos o 0 errores. En esta Mac no existe `timeout`: hay que usar el envoltorio de `perl` que está arriba. Corridas con ventana (sin `--headless`) guardan capturas en `/tmp`.
+
+En la 0.6, `prueba_salto.gd` cubre el reloj atrasado, la espera con las manos ocupadas y el salto de las 03:12. Las rutas de historia pasan por la ventanilla del camionero y comprueban el CSV en un archivo temporal. El de partidas reales está en `~/Library/Application Support/Godot/app_userdata/Turno Noche/ritmo.csv` en macOS. Revisar también los mensajes de Godot en el registro, incluso si el script devuelve cero.
 
 ## Exportar
 

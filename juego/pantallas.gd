@@ -125,7 +125,7 @@ func portada(continuar:bool):
 	elegir(lista,58,372,340,34)
 	rotulo("F1   Panel de desarrollo",70,596,410,24,12,Color("#cebda6"))
 	hud.a_maquina(rotulo("14 NOV 2006",899,556,205,34,17,MARFIL,true))
-	rotulo("PRUEBA  0.5",899,586,205,20,11,COBRE,true)
+	rotulo("PRUEBA  0.6",899,586,205,20,11,COBRE,true)
 
 func dialogo(quien:String,linea:String,respuestas:Array,voz:="",seguido:=false):
 	iniciar("dialogo")
@@ -278,7 +278,7 @@ func final(nombre:String,frase:String,lista:Array):
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fondo(536,352,80,1,Color("#5c5245"))
 	elegir(lista,436,380,280,34)
-	rotulo("Prueba 0.5   ·   Ruta 3, km 412   ·   14 NOV 2006",0,596,1152,24,12,Color("#cebda6"),true)
+	rotulo("Prueba 0.6   ·   Ruta 3, km 412   ·   14 NOV 2006",0,596,1152,24,12,Color("#cebda6"),true)
 
 func entrada(e:InputEvent):
 	if modo=="corte" and is_instance_valid(_relato) and e.is_pressed() and not e.is_echo():

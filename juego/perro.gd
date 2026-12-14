@@ -1565,8 +1565,12 @@ func ladrar_hacia(pos:Vector3, veces:int):
 	_foco = pos
 	_ladridos = maxi(veces,0)
 	_cambiar("ladrar")
-	if _plano(pos).distance_to(raiz.position)>9.0:
-		_meta = _cerca_destino(_plano(pos)+(raiz.position-_plano(pos)).normalized()*6.0)
+	if _grilla: _acercarse_al_foco()
+
+func _acercarse_al_foco():
+	var destino := _plano(_foco)
+	if destino.distance_to(raiz.position)>9.0:
+		_meta = _cerca_destino(destino+(raiz.position-destino).normalized()*6.0)
 		_ir(_meta,2.6)
 
 func _ladrar(dt:float):
@@ -1708,6 +1712,8 @@ func simular(dt:float):
 	if not _grilla:
 		_armar_grilla()
 		_auto(true)
+		# Un salto de F1 puede pedir un ladrido antes del primer cuadro de física.
+		if estado=="ladrar": _acercarse_al_foco()
 	if not visible_en_historia: return
 	_pensar(dt)
 	_andar(dt)

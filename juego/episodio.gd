@@ -93,6 +93,7 @@ var proximo_aviso := 0.0
 var intentos := 0
 ## Segundos de respiro después de cada tarea: nada nuevo pasa mientras corre.
 var calma := 0.0
+var espera_manos := 0.0
 var marca := 0.0
 ## Hora de ficción en minutos desde la medianoche. Avanza sola, sin saltos.
 var minutos := 48.0
@@ -232,6 +233,7 @@ func elegir_modo(opcion:String):
 
 func cambio(nueva:String,hora:String="",nota:String=""):
 	etapa = nueva
+	espera_manos = 0.0
 	reloj = 0
 	tramo = 0
 	proximo_aviso = 40
@@ -270,6 +272,15 @@ func correr_hora(dt:float,hasta:float,meta:float):
 ## Nico no está en medio de nada: sin herramienta ni objeto en la mano.
 func libre() -> bool:
 	return j.objetos.mano==null and not j.tareas.frotando
+
+## El margen empieza cuando la escena ya puede avanzar. Tener el mate en la mano
+## no debe congelar la noche ni hacer que le saquemos nada al jugador.
+func puede_avanzar(listo:bool,dt:float,margen:float) -> bool:
+	if not listo:
+		espera_manos = 0.0
+		return false
+	espera_manos += dt
+	return libre() or espera_manos>=margen
 
 ## Música de tensión por etapa: [capa, golpe sin posición, tubos que fallan].
 const CLIMA := {
@@ -962,9 +973,9 @@ func avanzar(dt:float):
 			var meta := 540.0
 			if hechas>=2: meta = MINIMO_TURNO
 			elif hechas>=1: meta = 300.0
-			meta = maxf(meta,reloj+calma)
-			correr_hora(dt,76.0,meta)
-			if reloj>=meta and calma<=0.0 and llama=="" and minutos>=75.5 and (libre() or reloj>meta+90.0):
+			correr_hora(dt,76.0,maxf(meta,reloj+calma))
+			var lista := reloj>=meta and calma<=0.0 and llama=="" and minutos>=75.5
+			if puede_avanzar(lista,dt,90.0):
 				trasladar("dos")
 				cambio("llega","01:17","Se escucharon ruedas en la piedra. Alguien entraba a la estación.")
 		"llega":
@@ -1002,8 +1013,9 @@ func avanzar(dt:float):
 			if not listas and minutos>=124.0: atrasarse(dt)
 			# El cierre espera a que se vaya el camionero y a que el fijo deje de sonar.
 			var quieto := cliente in ["","listo"] and llama==""
-			if listas and quieto and calma<=0.0 and reloj>=MINIMO_TAREAS and minutos>=123.5 and (libre() or reloj>meta+60.0):
-				if minutos>=135.0: cambio("cierre",hud.reloj.text,"Por fin. Era tarde: Sergio había dicho que a las dos cerrara todo.")
+			var cerrar := listas and quieto and calma<=0.0 and reloj>=MINIMO_TAREAS and minutos>=123.5
+			if puede_avanzar(cerrar,dt,60.0):
+				if minutos>=125.0: cambio("cierre","","Por fin. Era tarde: Sergio había dicho que a las dos cerrara todo.")
 				else: cambio("cierre","02:05","Con eso alcanzaba. Sergio había dicho que a las dos cerrara todo.")
 		"cierre":
 			if reloj>6: gente.ocultar("ruben")

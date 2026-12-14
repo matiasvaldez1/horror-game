@@ -255,7 +255,7 @@ func cambiar_alarma():
 	actualizar()
 
 func copiar():
-	var datos := "Turno Noche 0.5 · Godot "+str(Engine.get_version_info().string)+"\n"+resumen_estado()
+	var datos := "Turno Noche 0.6 · Godot "+str(Engine.get_version_info().string)+"\n"+resumen_estado()
 	datos+="\nObjetivo  "+h.OBJETIVOS.get(h.etapa,"—")+"\nDiálogo  "+h.pendiente+"\nEventos\n"+"\n".join(eventos)+"\nRitmo\n"+h.resumen_ritmo()
 	if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
 		DisplayServer.clipboard_set(datos)

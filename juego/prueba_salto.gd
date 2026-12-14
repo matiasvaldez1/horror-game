@@ -131,5 +131,28 @@ func ejecutar():
 	h.accion("ventana")
 	verificar("reflejo" in aviso(),"sin nadie afuera, el reflejo")
 
+	# --- Ni una herramienta ni el mate frenan la historia para siempre.
+	h.cambio("turno","01:16")
+	h.reloj = 540.0
+	h.calma = 0.0
+	h.sin_avance = 0.0
+	o.agarrar(trapeador)
+	correr(89.0)
+	verificar(h.etapa=="turno" and o.mano==trapeador,"Mariana espera si Nico está ocupado")
+	correr(1.0)
+	verificar(h.etapa=="llega" and o.mano==trapeador,"Mariana llega sin quitarle la herramienta")
+	for t in ["basura","trapear","reponer"]: j.tareas.resolver(t)
+	h.cambio("tareas","02:09")
+	h.cliente = "listo"
+	h.llamadas["sergio"] = 1
+	h.reloj = 600.0
+	h.calma = 5.0
+	correr(63.0)
+	verificar(h.etapa=="tareas","el margen del cierre empieza después de la calma")
+	correr(2.0)
+	verificar(h.etapa=="cierre" and o.mano==trapeador,"el cierre no se traba con la herramienta")
+	verificar(j.hud.reloj.text=="02:09","el reloj no vuelve a las 02:05")
+
+	await j.apagar_audio_de_prueba()
 	print("SALTO | fallos=",fallos)
 	quit(fallos)

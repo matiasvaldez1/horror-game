@@ -53,6 +53,7 @@ func ejecutar():
 	if not paused: quit(1); return
 	tecla(KEY_ESCAPE)
 	validar(not paused and j.ui.modo=="inicio","volver al título")
+	j.historia.ritmo = ""
 	tecla(KEY_1)
 	tecla(KEY_F1)
 	var tiempo:float=j.historia.reloj

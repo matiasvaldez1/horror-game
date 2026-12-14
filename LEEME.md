@@ -1,5 +1,13 @@
 # Turno noche · Despertame a las tres y media
 
+## Versión 0.6
+
+- **El turno antes de las dos.** Después de Rubén hay al menos cuatro minutos y medio de juego antes del cierre. Un camionero pide un atado y una gaseosa por la ventanilla. Escuchá el pedido, pasá por la caja y volvé a cobrarle. Si lo dejás esperando, sigue viaje. Si te trabás con la lista, Sergio llama al fijo.
+- **Tiempo para terminar lo que estás haciendo.** Después de tachar una tarea hay 40 segundos de respiro. Si seguís con algo en la mano, Mariana espera hasta 90 segundos más y el cierre hasta un minuto. Si tardás con la lista, el reloj sigue avanzando despacio.
+- **De madrugada.** Al retomar a las 03:12, Nico tiene las manos libres y el anafe está apagado. Tab vuelve a mostrar la lista de Sergio. Prestá atención al vidrio, al perro y a lo que se escucha en la radio.
+- **Detalles de la estación.** Hay rastros nuevos que se pueden ver desde adentro del shop, vaho en el espejo del baño y un visor de caja que coincide con el ticket. El menú tiene menos objetos moviéndose fuera de cuadro y el celular se confirma con OK.
+- **Pruebas.** F1 permite saltar entre escenas. En una partida normal se guardan los tiempos de las etapas y los eventos en `user://ritmo.csv`, solo en tu máquina. Los saltos de F1 quedan afuera de ese registro.
+
 ## Versión 0.5
 
 ### Novedades
