@@ -1,5 +1,11 @@
 # Turno noche · Despertame a las tres y media
 
+## Versión 0.5
+
+### Novedades
+
+- **Sergio y los personajes.** Sergio, el encargado, ya tiene cuerpo: campera azul de la estación con vivos naranjas, termo, llavero y cara propia. Señala con la mano libre y, si lo que muestra le queda a la espalda, primero se da vuelta. Las caminatas ya no patinan, los pasos lentos son largos y pausados, los hombros acompañan al brazo que va adelante, los gestos se funden entre sí, el habla tiene cabeceos irregulares y el cuello tiene límite. El hombre puede quedarse vigilando y, si pierde de vista a Nico, ladea la cabeza y se reacomoda despacio; también puede pegarse al vidrio, quieto y con los brazos caídos. Una luz de relleno tenue, que solo toca a cada personaje, deja leer las caras bajo la marquesina.
+
 ## Versión 0.4 — La lista de Sergio
 
 ### Novedades
