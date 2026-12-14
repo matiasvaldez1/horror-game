@@ -230,7 +230,8 @@ func _register() -> void:
 	_b(-0.53,1.226,2.01,0.78,0.182,0.37,"#d7c8a4")
 	_b(-0.53,1.359,1.938,0.72,0.223,0.26,"#ccb88e")
 	_b(-0.47,1.371,2.073,0.484,0.142,0.023,"#172119")
-	visor = _text("30.00",-0.42,1.374,2.089,0.286,"#adfc58")
+	# El ancho sale del importe más largo; el ticket y el surtidor lo dicen en pesos de hoy.
+	visor = _text("30.000,00",-0.43,1.374,2.089,0.36,"#adfc58")
 	_b(-0.441,1.208,2.3,0.535,0.04,0.327,"#544c39").rotation.x = 0.31
 	for j in 5:
 		for i in 8:
@@ -565,7 +566,7 @@ func _process(delta: float) -> void:
 
 
 func venta(cobrada:bool, entregada:bool):
-	visor.text = "30.00" if cobrada else "00.00"
+	visor.text = "30.000,00" if cobrada else "0,00"
 	papel.visible = cobrada
 	# Sin vale impreso no hay nada que leer: el área se apaga junto con el papel.
 	ticket.collision_layer = 2 if cobrada else 0
