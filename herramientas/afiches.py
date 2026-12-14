@@ -644,23 +644,22 @@ def camionero():
 	camion(a, 80, 110, 300, azul)
 	camion(a, 2220, 110, 300, "#a2463a")
 	a.texto("¡ FELIZ DÍA DEL CAMIONERO !", 1300, 190, 120, "#a2463a", peso=4, ancho_max=1600)
-	a.texto("15 de diciembre  ·  Pampa saluda a los muchachos de la ruta", 1300, 262, 52, "#4a4536", ancho_max=1500)
+	a.texto("15 de diciembre  ·  YPN saluda a los muchachos de la ruta", 1300, 262, 52, "#4a4536", ancho_max=1500)
 	a.gastar(granos=500)
 	a.guardar()
 
 
 def pampa():
-	a = Afiche("pampa", 1661, 483, "#12647a", px=768, recto=True, sol=0.12)
-	a.rect(0, 0, 1661, 40, "#e8a33a")
-	a.rect(0, 443, 1661, 40, "#e8a33a")
-	# El logo: un sol bajo partido por la ruta.
-	a.circ(230, 250, 150, "#e8a33a")
-	a.rect(60, 250, 340, 170, "#12647a")
-	a.poli([(200, 250), (260, 250), (330, 420), (130, 420)], "#2b2b2b")
-	a.poli([(226, 270), (234, 270), (238, 300), (222, 300)], "#f5efe0")
-	a.poli([(220, 330), (240, 330), (246, 380), (214, 380)], "#f5efe0")
-	a.texto("PAMPA", 900, 270, 230, "#fff5e2", peso=6, esp=20, sesgo=-6)
-	a.texto("ESTACIÓN DE SERVICIO  ·  RUTA 3  ·  KM 412", 900, 370, 54, "#e8a33a", esp=4, ancho_max=1180)
+	# Cartel institucional de la estación: el isologo YPN de la época, azul con filete amarillo.
+	a = Afiche("pampa", 1661, 483, "#123f7a", px=768, recto=True, sol=0.12)
+	a.rect(0, 0, 1661, 34, "#f2c230")
+	a.rect(0, 449, 1661, 34, "#f2c230")
+	a.rect(90, 90, 420, 300, "#f5f3ea")
+	a.rect(110, 110, 380, 260, "#123f7a")
+	a.rect(110, 300, 380, 22, "#f2c230")
+	a.texto("YPN", 300, 255, 170, "#f5f3ea", peso=6, esp=10)
+	a.texto("LLENO", 1060, 240, 200, "#f5f3ea", peso=6, esp=24)
+	a.texto("YACIMIENTOS PETROLÍFEROS NACIONALES  ·  RUTA 3  ·  KM 412", 1060, 360, 44, "#f2c230", esp=3, ancho_max=1000)
 	a.gastar(granos=300, pliegue=False)
 	a.guardar()
 
