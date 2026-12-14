@@ -1,0 +1,129 @@
+extends SceneTree
+## El salto de las 02:05 a las 03:12 y el clímax sin ayudas: la pava y la mano envejecen una hora,
+## no hay objetivos en pantalla ni en Tab, la radio sigue a la historia, el vidrio no miente y
+## el reloj no se clava en 02:04 cuando falta la lista.
+var fallos := 0
+var j
+var h
+const Escenas = preload("res://escenas_dev.gd")
+
+func _initialize():
+	call_deferred("ejecutar")
+
+func verificar(ok:bool,detalle:String):
+	if not ok:
+		fallos += 1
+		printerr("FALLÓ ",detalle,"  etapa=",h.etapa if h else "")
+
+func cuadros(n:int):
+	for i in n: await physics_frame
+
+func escena(id:String) -> int:
+	for i in Escenas.ESCENAS.size():
+		if Escenas.ESCENAS[i][0]==id: return i
+	return -1
+
+func aviso() -> String:
+	return j.hud.texto.text
+
+## Corre el director `segundos` de juego y junta todo lo que salió en pantalla.
+func correr(segundos:float) -> Array:
+	var vistos := []
+	var t := 0.0
+	while t<segundos:
+		h.avanzar(.5)
+		t += .5
+		if j.hud.texto.text!="" and not vistos.has(j.hud.texto.text): vistos.append(j.hud.texto.text)
+	return vistos
+
+func ejecutar():
+	change_scene_to_file("res://turno.tscn")
+	await scene_changed
+	await process_frame
+	await physics_frame
+	j = current_scene
+	h = j.historia
+	var m = j.mate
+	var o = j.objetos
+	var radio = j.sonido.radio
+
+	# --- La hora se atrasa sin las obligatorias, pero no se clava ni llega a las 03:12.
+	Escenas.iniciar(j,escena("tareas"),true,false)
+	await cuadros(2)
+	verificar(h.etapa=="tareas" and not j.tareas.obligatorias(),"arranca la lista sin hacer")
+	var avisos := correr(900.0)
+	verificar(h.etapa=="tareas","sin la lista no hay cierre")
+	verificar(j.hud.reloj.text>"02:20" and j.hud.reloj.text<"03:00","el reloj sigue corriendo lento: "+j.hud.reloj.text)
+	verificar(avisos.any(func(a): return "Dos y cuarto" in a or "dos y cuarto" in a),"Nico nota el atraso: "+str(avisos))
+	for t in ["basura","trapear","reponer"]: j.tareas.resolver(t)
+	var antes:String = j.hud.reloj.text
+	correr(160.0)
+	verificar(h.etapa=="cierre","con la lista hecha llega el cierre")
+	verificar(j.hud.reloj.text>=antes,"el cierre no atrasa la hora: %s → %s" % [antes,j.hud.reloj.text])
+	h.ronda()
+	verificar(j.lectura=="lista","Tab en el cierre es la lista de Sergio")
+	j.cerrar()
+
+	# --- El salto: anafe prendido, pava hirviendo y el trapeador en la mano.
+	Escenas.iniciar(j,escena("cierre"),true,false)
+	await cuadros(2)
+	radio.prendida(true)
+	radio.estacion(0)
+	m.pava_agua = 1.0
+	m.pava_temp = 100.0
+	m.anafe = true
+	var trapeador:RigidBody3D
+	for b in o.lista: if b.get_meta("id")=="trapeador": trapeador = b
+	o.agarrar(trapeador)
+	await cuadros(3)
+	verificar(o.mano==trapeador,"Nico agarra el trapeador")
+	h.guardar()
+	h.tarde()
+	await cuadros(2)
+	verificar(h.etapa=="partida","salta a las 03:12")
+	verificar(not m.anafe,"el anafe quedó apagado")
+	verificar(m.pava_agua<=.5 and m.pava_agua>0.0 and m.pava_temp<50.0,"la pava tibia y por la mitad: %.2f %.0f °C" % [m.pava_agua,m.pava_temp])
+	verificar(o.mano==null,"Nico no cruza la hora con nada en la mano")
+	verificar(trapeador.position.distance_to(o._inicio[trapeador].origin)<.05,"el trapeador volvió a su lugar")
+	verificar(radio._ruido_meta>0.0 and not radio.corte,"la radio empieza a ensuciarse a las 03:12")
+
+	# --- Clímax sin objetivos: ni avisos por reloj, ni la alarma soplada, ni Tab con instrucciones.
+	avisos = correr(5.0)
+	await create_timer(6.5).timeout
+	verificar("anafe" in aviso(),"Nico recuerda el anafe: "+aviso())
+	await cuadros(10)
+	verificar(not m.secada and m._vacia_avisada==false,"la pava no se seca en el clímax")
+	for id in ["monitor","visita","agua","termo","llamada","duda"]:
+		h.cambio(id)
+		h.tramo = 5
+		var vistos := correr(100.0)
+		for a in vistos:
+			verificar(not a.begins_with(h.OBJETIVOS.get(id,"·")),"%s sin objetivo en pantalla: %s" % [id,a])
+			verificar(not ("Con C" in a or "Podés" in a),"%s sin pistas: %s" % [id,a])
+		h.ronda()
+		verificar(j.lectura=="lista","Tab en %s es la lista" % id)
+		j.cerrar()
+		if id in ["visita","agua","termo","duda"]: verificar(radio._ruido_meta>=1.0,"la radio se pierde con el hombre")
+	h.cambio("golpes")
+	h.ronda()
+	verificar(j.lectura=="lista" and not ("atender" in j.hud.parrafo.text),"Tab no revela quién golpea")
+	j.cerrar()
+	verificar(radio.corte,"a las 03:29 la radio se corta")
+	h.cambio("planilla")
+	verificar(not radio.corte and radio._ruido_meta==0.0 and radio._meta==radio.ESTACIONES[0].pos,"con la retirada vuelve Radio Ruta")
+	h.cambio("arqueo")
+	verificar(radio.corte,"si él sigue en el vidrio la radio queda muda")
+
+	# --- El vidrio: el reflejo sólo cuando no hay nadie del otro lado.
+	j.gente.ubicar("hombre",h.VIDRIO,0.0)
+	for id in ["agua","llamada","espera","golpes"]:
+		h.cambio(id)
+		h.accion("ventana")
+		verificar(not ("reflejo" in aviso()),"con el hombre en el vidrio (%s): %s" % [id,aviso()])
+	j.gente.ocultar("hombre")
+	h.cambio("llamada")
+	h.accion("ventana")
+	verificar("reflejo" in aviso(),"sin nadie afuera, el reflejo")
+
+	print("SALTO | fallos=",fallos)
+	quit(fallos)
