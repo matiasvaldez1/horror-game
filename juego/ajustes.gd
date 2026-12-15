@@ -74,9 +74,11 @@ var capturando := -1
 ## La acción que espera tecla, o "".
 var capturando_accion := ""
 var filtro: ShaderMaterial
-const COBRE := Color("#f2ac6c")
-const CREMA := Color("#f0e6d1")
-const GRIS := Color("#b1bcb7")
+const CRT = preload("res://menu_crt.gd")
+const MENTA := Color("#dcf2e3")
+const BLANCO := Color("#f2fff6")
+const GRIS := Color("#a4bbaf")
+var fondo_crt: Control
 var j
 var valores := INICIAL.duplicate()
 ## Veces que se usó cada acción: la ayuda deja de nombrar lo que ya se aprendió (hud.conoce).
@@ -430,7 +432,7 @@ func nombre_movimiento() -> String:
 func abrir_teclas():
 	for control in get_children():
 		if control is Control:
-			control.visible = control == panel_teclas
+			control.visible = control == panel_teclas or control == fondo_crt
 	mostrar_teclas()
 	teclas_botones[0].grab_focus()
 
@@ -473,7 +475,16 @@ func escuchar_accion(accion: String):
 
 
 func _input(e: InputEvent):
-	if (capturando < 0 and capturando_accion == "") or not is_visible_in_tree():
+	if not is_visible_in_tree():
+		return
+	if capturando < 0 and capturando_accion == "":
+		# En las pestañas las flechas eligen ficha. Dentro, cada barra usa sus propias flechas.
+		if e is InputEventKey and e.pressed and e.keycode in [KEY_LEFT, KEY_RIGHT]:
+			var indice := pestanas.values().find(get_viewport().gui_get_focus_owner())
+			if indice >= 0:
+				var salto := 1 if e.keycode == KEY_RIGHT else -1
+				mostrar_ficha(FICHAS[posmod(indice + salto, FICHAS.size())])
+				get_viewport().set_input_as_handled()
 		return
 	var boton_mouse: bool = e is InputEventMouseButton and e.pressed and capturando_accion != ""
 	if boton_mouse and Nico.codigo(e) != 0:
@@ -563,36 +574,38 @@ func nombre_accion(k: int) -> String:
 
 
 func montar_teclas():
-	panel_teclas = j.hud.rect(self, Vector2.ZERO, Vector2(1152, 648), Color("#060a0ef5"))
+	panel_teclas = j.hud.rect(self, Vector2.ZERO, Vector2(1152, 648), Color.TRANSPARENT)
 	panel_teclas.mouse_filter = MOUSE_FILTER_STOP
 	panel_teclas.hide()
 	var marca := get_child_count()
-	j.hud.a_maquina(texto(Copy.t("ajustes.teclas_titulo"), 116, 60, 600, 26))
-	texto(Copy.t("ajustes.caminar"), 116, 110, 400, 13, COBRE)
+	texto(Copy.t("ajustes.teclas_titulo"), 80, 80, 600, 30).uppercase = true
+	texto(Copy.t("ajustes.caminar"), 80, 121, 400, 13, MENTA)
 	var direcciones := [
 		Copy.t("ajustes.avanzar"), Copy.t("ajustes.izquierda"), Copy.t("ajustes.retroceder"), Copy.t("ajustes.derecha")
 	]
 	for i in direcciones.size():
-		texto(direcciones[i], 116, 146 + i * 42, 250, 15)
-		teclas_botones.append(boton("", 372, 146 + i * 42, 150, escuchar_tecla.bind(i)))
-	texto(Copy.t("ajustes.teclas_esquemas"), 116, 324, 406, 13, GRIS)
+		texto(direcciones[i], 80, 160 + i * 42, 250, 15)
+		teclas_botones.append(boton("", 365, 160 + i * 42, 150, escuchar_tecla.bind(i)))
+	texto(Copy.t("ajustes.teclas_esquemas"), 80, 337, 465, 13, GRIS)
 	for i in MOVIMIENTOS.size():
 		var activar := func():
 			cambiar("movimiento", MOVIMIENTOS[i])
 			mostrar_teclas()
-		esquemas.append(boton("", 116 + i * 138, 360, 130, activar))
-	texto(Copy.t("ajustes.acciones"), 600, 110, 432, 13, COBRE)
+		var esquema := boton("", 80 + i * 160, 377, 150, activar)
+		j.hud.medida(esquema, 12)
+		esquemas.append(esquema)
+	texto(Copy.t("ajustes.acciones"), 555, 121, 490, 13, MENTA)
 	var orden := Nico.ACCIONES.keys()
 	for i in orden.size():
 		var accion: String = orden[i]
-		texto(nombre_de(accion), 600, 146 + i * 38, 270, 15)
-		acciones_botones[accion] = boton("", 882, 146 + i * 38, 150, escuchar_accion.bind(accion))
+		texto(nombre_de(accion), 555, 160 + i * 37, 338, 14)
+		acciones_botones[accion] = boton("", 922, 160 + i * 37, 155, escuchar_accion.bind(accion))
 		acciones_botones[accion].size.y = 34
-	ayuda_teclas = texto("", 116, 420, 406, 14, COBRE)
-	ayuda_teclas.size.y = 80
+	ayuda_teclas = texto("", 80, 436, 465, 14, MENTA)
+	ayuda_teclas.size.y = 100
 	ayuda_teclas.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ayuda_teclas.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	boton(Copy.t("ajustes.volver_esc"), 822, 542, 210, cerrar_teclas, true)
+	boton(Copy.t("ajustes.volver_esc"), 893, 542, 175, cerrar_teclas, true)
 	# Reusar tema y escala de Ajustes. El panel vive en la misma capa y el foco queda dentro.
 	for control in get_children().slice(marca):
 		control.reparent(panel_teclas, false)
@@ -619,6 +632,10 @@ func abrir():
 	if leer_pantalla() and guardar_luego:
 		guardar_luego.start()
 	refrescar()
+	# La misma cámara cubre las fichas y el editor. Tomar la hora al entrar en pausa.
+	for anterior in fondo_crt.get_children():
+		anterior.queue_free()
+	CRT.fondo(fondo_crt, 3, j.hud.reloj.text if j.pausa else "03:12:08", true)
 	show()
 	mostrar_ficha(ficha)
 
@@ -657,7 +674,13 @@ func mostrar_ficha(nombre: String):
 	for f in pestanas:
 		var activa: bool = f == nombre
 		pestanas[f].set_pressed_no_signal(activa)
-		pestanas[f].add_theme_color_override("font_color", COBRE if activa else CREMA)
+		pestanas[f].add_theme_color_override("font_color", BLANCO if activa else GRIS)
+	for control in de_ficha[nombre]:
+		if control.focus_mode == FOCUS_ALL:
+			for p in pestanas.values():
+				p.focus_neighbor_bottom = p.get_path_to(control)
+			control.focus_neighbor_top = control.get_path_to(pestanas[nombre])
+			break
 	if is_visible_in_tree():
 		pestanas[nombre].grab_focus()
 
@@ -712,21 +735,13 @@ func escuchar():
 	muestra.play()
 
 
-func texto(t: String, x: int, y: int, w: int, tam := 14, color := CREMA) -> Label:
+func texto(t: String, x: int, y: int, w: int, tam := 14, color := BLANCO) -> Label:
 	var l: Label = j.hud.rotulo(self, t, Vector2(x, y), Vector2(w, 38), tam)
+	l.add_theme_font_override("font", CRT.fuente())
 	l.add_theme_constant_override("outline_size", 0)
 	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = MOUSE_FILTER_IGNORE
 	return l
-
-
-func caja(color: Color, borde := Color.TRANSPARENT) -> StyleBoxFlat:
-	var e := StyleBoxFlat.new()
-	e.bg_color = color
-	e.set_corner_radius_all(3)
-	e.border_color = borde
-	e.set_border_width_all(1)
-	return e
 
 
 func boton(t: String, x: int, y: int, w: int, accion: Callable, principal := false) -> Button:
@@ -734,25 +749,26 @@ func boton(t: String, x: int, y: int, w: int, accion: Callable, principal := fal
 	b.text = t
 	b.position = Vector2(x, y)
 	b.size = Vector2(w, 38)
-	b.add_theme_font_override("font", j.hud.letra)
-	j.hud.medida(b, 14)
+	b.add_theme_font_override("font", CRT.fuente())
+	j.hud.medida(b, 15 if principal else 14)
 	b.clip_text = true
-	b.add_theme_stylebox_override("normal", caja(COBRE if principal else Color("#283332")))
-	b.add_theme_stylebox_override("hover", caja(Color("#ffca94") if principal else Color("#394745")))
-	b.add_theme_stylebox_override("pressed", caja(Color("#553921"), COBRE))
-	b.add_theme_stylebox_override("focus", caja(Color.TRANSPARENT, CREMA))
-	b.add_theme_color_override("font_color", Color("#181e1a") if principal else CREMA)
-	b.add_theme_color_override("font_hover_color", Color("#181e1a") if principal else CREMA)
-	b.add_theme_color_override("font_pressed_color", COBRE)
-	b.add_theme_color_override("font_focus_color", Color("#181e1a") if principal else CREMA)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var vacio := StyleBoxEmpty.new()
+	for tipo in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(tipo, vacio)
+	b.add_theme_color_override("font_color", MENTA)
+	b.add_theme_color_override("font_disabled_color", GRIS.darkened(.3))
+	for tipo in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(tipo, BLANCO)
 	add_child(b)
+	CRT.cursor(b)
 	b.pressed.connect(accion)
 	return b
 
 
 func barra(clave: String, t: String, x: int, y: int, ancho: int, margen: int):
 	texto(t, x, y, margen)
-	var numero := texto("", x + ancho - 52, y, 52, 14, COBRE)
+	var numero := texto("", x + ancho - 52, y, 52, 14, MENTA)
 	numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cifras[clave] = numero
 	var b := HSlider.new()
@@ -763,39 +779,47 @@ func barra(clave: String, t: String, x: int, y: int, ancho: int, margen: int):
 	b.max_value = rango.y
 	b.step = 1
 	b.scrollable = false
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	for tipo in ["slider", "grabber_area", "grabber_area_highlight"]:
-		var estilo := caja(Color("#404a49") if tipo == "slider" else COBRE)
-		estilo.content_margin_top = 3
-		estilo.content_margin_bottom = 3
+		var estilo := StyleBoxFlat.new()
+		estilo.bg_color = Color("#47574e") if tipo == "slider" else MENTA
+		estilo.content_margin_top = 1
+		estilo.content_margin_bottom = 1
 		b.add_theme_stylebox_override(tipo, estilo)
+	for tipo in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		var activo: bool = tipo == "grabber_highlight"
+		var marca := Image.create(6, 22 if activo else 12, false, Image.FORMAT_RGBA8)
+		marca.fill(BLANCO if activo else MENTA)
+		b.add_theme_icon_override(tipo, ImageTexture.create_from_image(marca))
 	add_child(b)
 	controles[clave] = b
 	b.value_changed.connect(func(v): cambiar(clave, roundi(v)))
 
 
 func interruptor(clave: String, t: String, x: int, y: int, ancho: int):
-	texto(t, x, y, ancho - 90)
+	texto(t, x, y, ancho - 170)
 	# La pantalla completa se lee de la ventana antes de invertirla: pudo cambiar desde el sistema.
 	var alternar := func():
 		if clave == "pantalla":
 			leer_pantalla()
 		cambiar(clave, not valores[clave])
-	var b := boton("", x + ancho - 84, y, 84, alternar)
+	var b := boton("", x + ancho - 150, y, 150, alternar)
 	b.toggle_mode = true
 	controles[clave] = b
 
 
 ## Un botón que recorre opciones (letra, calidad, estética, velocidad, salida).
-func selector(clave: String, t: String, x: int, y: int, ancho: int, opciones: Array, w := 120):
+func selector(clave: String, t: String, x: int, y: int, ancho: int, opciones: Array, w := 150):
 	texto(t, x, y, ancho - w - 6)
 	controles[clave] = boton("", x + ancho - w, y, w, ciclar.bind(clave, opciones))
 
 
 ## Una nota gris debajo de un control.
 func nota(t: String, x: int, y: int, w: int):
-	var l := texto(t, x, y, w, 12, GRIS)
-	l.size.y = 44
+	var l := texto("", x, y, w, 12, GRIS)
+	l.size.y = 84
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.text = t
 	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 
 
@@ -824,11 +848,12 @@ func montar():
 	add_child(muestra)
 	muestra.stream = j.sonido._clip("caja")
 	muestra.volume_db = -12
-	j.hud.rect(self, Vector2.ZERO, Vector2(1152, 648), Color("#040606ab"))
-	j.hud.rect(self, Vector2(72, 46), Vector2(1008, 556), Color("#101717fa"))
-	j.hud.rect(self, Vector2(72, 46), Vector2(6, 556), COBRE)
-	j.hud.a_maquina(texto(Copy.t("ajustes.ajustes"), 116, 66, 360, 28))
-	estado = texto(Copy.t("ajustes.guardado_automatico"), 655, 66, 377, 12, GRIS)
+	fondo_crt = Control.new()
+	add_child(fondo_crt)
+	fondo_crt.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	fondo_crt.mouse_filter = MOUSE_FILTER_IGNORE
+	texto(Copy.t("ajustes.ajustes"), 80, 80, 480, 30).uppercase = true
+	estado = texto(Copy.t("ajustes.guardado_automatico"), 655, 80, 413, 12, GRIS)
 	estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	# Pestañas: una ficha por tema, para que cada pantalla tenga pocas cosas.
 	for i in FICHAS.size():
@@ -839,66 +864,67 @@ func montar():
 			Copy.t("ajustes.ficha.controles"),
 			Copy.t("ajustes.ficha.texto")
 		]
-		var p := boton(rotulos[i], 116 + i * 184, 112, 176, mostrar_ficha.bind(nombre))
+		var p := boton(rotulos[i].to_upper(), 80 + i * 176, 127, 155, mostrar_ficha.bind(nombre))
 		p.toggle_mode = true
+		j.hud.medida(p, 16)
+		var marca_activa := StyleBoxFlat.new()
+		marca_activa.draw_center = false
+		marca_activa.border_width_bottom = 2
+		marca_activa.border_color = MENTA
+		p.add_theme_stylebox_override("pressed", marca_activa)
+		p.add_theme_stylebox_override("hover_pressed", marca_activa)
 		pestanas[nombre] = p
-	for y in [160, 519]:
-		j.hud.rect(self, Vector2(116, y), Vector2(916, 1), Color("#3a4341"))
 	var marca := get_child_count()
-	j.hud.rect(self, Vector2(580, 178), Vector2(1, 320), Color("#3a4341"))
-	texto(Copy.t("ajustes.sonido"), 116, 172, 320, 12, COBRE)
+	pestanas.sonido.accessibility_name = Copy.t("ajustes.sonido")
 	for i in NOMBRES.size():
-		barra(j.sonido.CANALES[i], NOMBRES[i], 116, 206 + i * 42, 425, 118)
-	interruptor("silencio", Copy.t("ajustes.silenciar_todo"), 116, 462, 425)
-	texto(Copy.t("ajustes.escucha"), 619, 172, 410, 12, COBRE)
-	selector("salida", Copy.t("ajustes.salida"), 619, 206, 413, SALIDAS, 150)
-	nota(Copy.t("ajustes.salida_ayuda"), 619, 248, 413)
-	nota(Copy.t("ajustes.ajusta_volumen_probalo"), 619, 312, 413)
-	probar = boton("", 619, 360, 220, escuchar)
+		barra(j.sonido.CANALES[i], NOMBRES[i], 80, 206 + i * 42, 460, 135)
+	interruptor("silencio", Copy.t("ajustes.silenciar_todo"), 80, 462, 460)
+	texto(Copy.t("ajustes.escucha"), 619, 172, 410, 12, GRIS)
+	selector("salida", Copy.t("ajustes.salida"), 619, 206, 449, SALIDAS, 150)
+	nota(Copy.t("ajustes.salida_ayuda"), 619, 248, 449)
+	nota(Copy.t("ajustes.ajusta_volumen_probalo"), 619, 320, 449)
+	probar = boton("", 619, 382, 260, escuchar)
 	_a_ficha("sonido", marca)
 	marca = get_child_count()
-	j.hud.rect(self, Vector2(580, 178), Vector2(1, 320), Color("#3a4341"))
-	texto(Copy.t("ajustes.pantalla"), 116, 172, 320, 12, COBRE)
-	barra("brillo", Copy.t("ajustes.brillo"), 116, 206, 425, 173)
-	barra("campo", Copy.t("ajustes.campo_vision"), 116, 248, 425, 173)
-	selector("calidad", Copy.t("ajustes.calidad"), 116, 290, 425, CALIDADES.keys())
+	texto(Copy.t("ajustes.pantalla"), 80, 172, 320, 12, GRIS)
+	barra("brillo", Copy.t("ajustes.brillo"), 80, 206, 460, 195)
+	barra("campo", Copy.t("ajustes.campo_vision"), 80, 248, 460, 195)
+	selector("calidad", Copy.t("ajustes.calidad"), 80, 290, 460, CALIDADES.keys())
 	controles.calidad.tooltip_text = Copy.t("ajustes.calidad_ayuda")
-	selector("estetica", Copy.t("ajustes.retro"), 116, 332, 425, ESTETICAS.keys())
-	interruptor("lineas", Copy.t("ajustes.lineas"), 116, 374, 425)
-	interruptor("pantalla", Copy.t("ajustes.pantalla_completa"), 116, 416, 425)
-	texto(Copy.t("ajustes.movimiento_camara"), 619, 172, 410, 12, COBRE)
-	interruptor("balanceo", Copy.t("ajustes.balanceo_caminar"), 619, 206, 413)
-	barra("intensidad", Copy.t("ajustes.pasos_camara"), 619, 248, 413, 173)
-	interruptor("destellos", Copy.t("ajustes.menos_destellos"), 619, 290, 413)
-	nota(Copy.t("ajustes.menos_destellos_ayuda"), 619, 332, 413)
+	selector("estetica", Copy.t("ajustes.retro"), 80, 332, 460, ESTETICAS.keys())
+	interruptor("lineas", Copy.t("ajustes.lineas"), 80, 374, 460)
+	interruptor("pantalla", Copy.t("ajustes.pantalla_completa"), 80, 416, 460)
+	texto(Copy.t("ajustes.movimiento_camara"), 619, 172, 410, 12, GRIS)
+	interruptor("balanceo", Copy.t("ajustes.balanceo_caminar"), 619, 206, 449)
+	barra("intensidad", Copy.t("ajustes.pasos_camara"), 619, 248, 449, 267)
+	interruptor("destellos", Copy.t("ajustes.menos_destellos"), 619, 290, 449)
+	nota(Copy.t("ajustes.menos_destellos_ayuda"), 619, 332, 449)
 	_a_ficha("imagen", marca)
 	marca = get_child_count()
-	j.hud.rect(self, Vector2(580, 178), Vector2(1, 320), Color("#3a4341"))
-	texto(Copy.t("ajustes.mouse"), 116, 172, 320, 12, COBRE)
-	barra("sensibilidad", Copy.t("ajustes.sensibilidad"), 116, 206, 425, 173)
-	interruptor("invertir_y", Copy.t("ajustes.invertir_y"), 116, 248, 425)
-	barra("suavizado", Copy.t("ajustes.suavizado"), 116, 290, 425, 173)
-	texto(Copy.t("ajustes.teclado"), 619, 172, 410, 12, COBRE)
-	resumen_teclas = texto("", 619, 206, 413, 14)
-	resumen_teclas.size.y = 120
+	texto(Copy.t("ajustes.mouse"), 80, 172, 320, 12, GRIS)
+	barra("sensibilidad", Copy.t("ajustes.sensibilidad"), 80, 206, 460, 195)
+	interruptor("invertir_y", Copy.t("ajustes.invertir_y"), 80, 248, 460)
+	barra("suavizado", Copy.t("ajustes.suavizado"), 80, 290, 460, 195)
+	texto(Copy.t("ajustes.teclado"), 619, 172, 410, 12, GRIS)
+	resumen_teclas = texto("", 619, 206, 449, 13)
+	resumen_teclas.size.y = 155
 	resumen_teclas.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	resumen_teclas.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	controles["movimiento"] = boton("", 619, 340, 220, abrir_teclas)
+	controles["movimiento"] = boton("", 619, 405, 240, abrir_teclas)
 	_a_ficha("controles", marca)
 	marca = get_child_count()
-	j.hud.rect(self, Vector2(580, 178), Vector2(1, 320), Color("#3a4341"))
-	texto(Copy.t("ajustes.lectura"), 116, 172, 320, 12, COBRE)
-	selector("letra", Copy.t("ajustes.tamano_texto"), 116, 206, 425, j.hud.ESCALAS.keys())
-	selector("velocidad", Copy.t("ajustes.velocidad"), 116, 248, 425, VELOCIDADES.keys())
-	interruptor("subtitulos", Copy.t("ajustes.subtitulos"), 116, 290, 425)
-	barra("fondo", Copy.t("ajustes.fondo"), 116, 332, 425, 173)
-	nota(Copy.t("ajustes.subtitulos_ayuda"), 116, 374, 425)
-	texto(Copy.t("ajustes.oido"), 619, 172, 410, 12, COBRE)
-	interruptor("rotulos", Copy.t("ajustes.rotulos"), 619, 206, 413)
-	nota(Copy.t("ajustes.rotulos_ayuda"), 619, 248, 413)
+	texto(Copy.t("ajustes.lectura"), 80, 172, 320, 12, GRIS)
+	selector("letra", Copy.t("ajustes.tamano_texto"), 80, 206, 460, j.hud.ESCALAS.keys())
+	selector("velocidad", Copy.t("ajustes.velocidad"), 80, 248, 460, VELOCIDADES.keys())
+	interruptor("subtitulos", Copy.t("ajustes.subtitulos"), 80, 290, 460)
+	barra("fondo", Copy.t("ajustes.fondo"), 80, 332, 460, 195)
+	nota(Copy.t("ajustes.subtitulos_ayuda"), 80, 374, 460)
+	texto(Copy.t("ajustes.oido"), 619, 172, 410, 12, GRIS)
+	interruptor("rotulos", Copy.t("ajustes.rotulos"), 619, 206, 449)
+	nota(Copy.t("ajustes.rotulos_ayuda"), 619, 248, 449)
 	_a_ficha("texto", marca)
-	boton(Copy.t("ajustes.restablecer"), 116, 542, 176, restablecer)
-	boton(Copy.t("ajustes.volver_esc"), 822, 542, 210, cerrar, true)
+	boton(Copy.t("ajustes.restablecer"), 80, 542, 176, restablecer)
+	boton(Copy.t("ajustes.volver_esc"), 893, 542, 175, cerrar, true)
 	montar_teclas()
 	refrescar()
 	mostrar_ficha("sonido")

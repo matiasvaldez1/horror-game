@@ -16,15 +16,14 @@ Cómo editar:
 
 Título y menú de inicio.
 
-`portada.ruta_3_km`
-RUTA 3   /   KM 412
+`crt.episodio`
+01  /  TURNO NOCHE
 
-`portada.turno_noche`
-TURNO
-NOCHE
+`crt.empezar`
+Empezar
 
-`portada.despertame_tres_media`
-Despertame a las tres y media
+`crt.explorar`
+Explorar
 
 `portada.empezar_historia`
 Empezar la historia
@@ -50,20 +49,11 @@ Ajustes
 `portada.salir`
 Salir
 
-`portada.f1_panel_desarrollo`
-F1   Panel de desarrollo
-
-`portada.14_nov_2006`
-14 NOV 2006
-
 `portada.version`
 DEMO  {version}
 
 `portada.marca`
 MADRUGADA
-
-`portada.antologia`
-Historias de terror argentinas
 
 `portada.episodio`
 EPISODIO 01
@@ -87,7 +77,7 @@ Godot Engine  ·  godotengine.org/license
 Tipografías
 
 `portada.licencias`
-Barlow, Oswald, Caveat y DSEG7   /   SIL Open Font License 1.1
+Barlow, Oswald, Caveat, Cousine y DSEG7   /   SIL OFL 1.1
 Special Elite   /   Apache License 2.0
 
 `portada.ver_licencias`
@@ -127,7 +117,7 @@ MADRUGADA — Turno Noche
 ## Créditos y opinión
 
 `creditos.episodio`
-EPISODIO 01   /   TURNO NOCHE   /   DEMO
+EPISODIO 01   /   TURNO NOCHE
 
 `creditos.sonido_titulo`
 Sonido
@@ -3851,8 +3841,17 @@ Había tono. Dejé el tubo en su lugar.
 
 ## Pausa
 
-`pausa.subtitulo`
-Episodio 01   /   Turno Noche   ·   Demo {version}
+`pausa.titulo`
+PAUSA
+
+`pausa.turno_hora`
+TURNO NOCHE · {hora}
+
+`pausa.ayuda`
+Controles
+
+`pausa.opciones`
+Más opciones
 
 `pausa.volver_turno`
 Volver al turno

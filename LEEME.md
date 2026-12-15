@@ -1,13 +1,21 @@
 # MADRUGADA · Historias de terror argentinas
 
-## Episodio 01 — Turno Noche · Demo 1.0.1
+## Episodio 01 — Turno Noche · Demo 1.0.2
 
 Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006. El primer turno de Nico, solo en la estación.
 
-- [Recorridos, rendimiento y guía de playtest](docs/auditorias/DEMO-1.0.md) · [Portada](capturas/1.0/producto/portada.png) · [Guion editable](juego/copy/textos.md)
+- [Recorridos, rendimiento y guía de playtest](docs/auditorias/DEMO-1.0.md) · [Portada](capturas/1.0.2/portada.png) · [Guion editable](juego/copy/textos.md)
 - Nuevo descanso de Mariana, doble golpe de Rubén, cámara con tres segundos de demora, ronda del hombre y silencios antes de la alarma. La apertura de las puertas modifica el sonido de la lluvia.
 - Se usa el peso de 2006. La referencia para súper ($1,889) y gasoil ($1,439) es de [mayo de 2006](https://cdi.mecon.gob.ar/bases/docelec/lg1153.pdf#page=36). Los importes del comercio y la gomería son estimaciones. El cobro del shop usa centavos enteros.
 - La primera partida permite calibrar el brillo. Ajustes incluye esquemas de movimiento, balanceo y líneas de pantalla. Se conserva el directorio de datos de Turno Noche para poder retomar la 0.9.
+
+## Versión 1.0.2
+
+La [pantalla de carga](juego/arranque.png) y los [menús](capturas/1.0.2/ajustes.png) usan la estética de circuito cerrado. La portada conserva los planos en movimiento. La recomendación de auriculares aparece en la calibración inicial. «Explorar» sigue disponible en desarrollo.
+
+La [pausa](capturas/1.0.2/pausa.png) muestra la hora del turno. En «Más opciones» se encuentran los créditos, la vuelta a la caja y la salida. Los ajustes conservan las cuatro pestañas y la reasignación de teclas.
+
+Para revisar las pantallas desde la raíz, ejecutá `"./Jugar Turno Noche.command" --windowed --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 --script res://medicion/capturas_menus.gd`. Las imágenes quedan en `/tmp/bmenus` y la prueba usa datos temporales.
 
 ## Versión 1.0.1
 

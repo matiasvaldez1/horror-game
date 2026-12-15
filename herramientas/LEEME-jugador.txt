@@ -42,7 +42,7 @@ CONTROLES
   T ....................... enderezarlo
   C ....................... sacar o guardar el celular
   Tab ..................... consultar el turno
-  Esc ..................... pausa: ajustes, créditos y opinión, volver al título
+  Esc ..................... pausa (créditos en Más opciones)
   F11 ..................... pantalla completa
   F4 ...................... captura (queda en Descargas/Turno Noche - Capturas)
 
@@ -80,7 +80,7 @@ CRÉDITOS
 Idea y dirección: {autor}
 {desarrollo}
 Motor: Godot Engine (godotengine.org/license), licencia MIT.
-Tipografías: Barlow, Oswald, Caveat y DSEG7 (SIL Open Font License 1.1) y
+Tipografías: Barlow, Oswald, Caveat, Cousine y DSEG7 (SIL Open Font License 1.1) y
 Special Elite (Apache License 2.0). Los textos completos están en el juego,
 en Créditos > Licencias y atribuciones.
 Sonido, retratos, afiches, carteles y texturas: hechos para este juego, sin

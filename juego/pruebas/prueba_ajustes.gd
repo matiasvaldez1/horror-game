@@ -114,7 +114,7 @@ func migracion(a):
 
 func boton_menu(texto: String) -> Button:
 	for b in j.hud.menu.get_children():
-		if b is Button and b.text == texto:
+		if b is Button and b.text.to_lower() == texto.to_lower():
 			return b
 	return null
 
@@ -192,6 +192,13 @@ func ejecutar():
 	verificar(a.ficha == "sonido" and a.controles.Master.is_visible_in_tree(), "abre en la ficha de sonido")
 	verificar(not a.controles.calidad.is_visible_in_tree(), "lo de otra ficha no se ve")
 	await foto("ajustes")
+	tecla(KEY_LEFT)
+	verificar(a.ficha == "texto" and a.pestanas.texto.has_focus(), "desde Sonido a Texto con izquierda")
+	tecla(KEY_RIGHT)
+	tecla(KEY_DOWN)
+	verificar(a.controles.Master.has_focus(), "bajar al primer volumen")
+	tecla(KEY_UP)
+	verificar(a.pestanas.sonido.has_focus(), "volver a la pestaña activa")
 	clic(a.controles.Master, .19)
 	var nivel: int = a.valores.Master
 	verificar(nivel < 25 and nivel > 10, "clic volumen general")
@@ -394,6 +401,20 @@ func ejecutar():
 	verificar(a.valores.letra == "Muy grande" and is_equal_approx(j.hud.escala, 1.35), "Muy grande")
 	verificar(j.hud.prompt.get_theme_font_size("font_size") >= 18 and j.nico.lupa < 37.0, "la ayuda y la lupa crecen")
 	await foto("ajustes_muy_grande")
+	for escala in j.hud.ESCALAS:
+		a.cambiar("letra", escala)
+		for nombre in a.FICHAS:
+			await ficha(a, nombre)
+			if nombre == "sonido" and escala == "Muy grande":
+				await foto("ajustes_sonido_grande")
+			for c in a.de_ficha[nombre]:
+				if c is Label:
+					verificar(c.get_rect().end.x <= 1072, "texto fuera de pantalla en " + nombre + ": " + c.text)
+				if c is Button:
+					var letra: Font = c.get_theme_font("font")
+					var px: int = c.get_theme_font_size("font_size")
+					var ancho := letra.get_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+					verificar(ancho <= c.size.x, "botón recortado en " + nombre + ": " + c.text)
 	esc()
 	verificar(not a.visible and j.ui.visible and j.ui.modo == "inicio" and not a.muestra.playing, "volver a portada")
 	await j.apagar_audio_de_prueba()

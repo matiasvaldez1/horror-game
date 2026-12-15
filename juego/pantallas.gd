@@ -1,4 +1,5 @@
 extends Control
+const CRT = preload("res://menu_crt.gd")
 const Copy = preload("res://copy.gd")
 const Marca = preload("res://marca.gd")
 ## Presentación del episodio. El director conserva la lógica de la noche.
@@ -177,11 +178,11 @@ func apuntar(i: int):
 		if modo == "dialogo":
 			_marcar(j, activo)
 			continue
-		botones[j].text = ("  >  " if activo else "     ") + opciones[j]
-		botones[j].add_theme_color_override("font_color", COBRE if activo else MARFIL)
-		var e := estilo(Color("#372b20ea") if activo else Color.TRANSPARENT)
-		botones[j].add_theme_stylebox_override("normal", e)
-		botones[j].add_theme_stylebox_override("hover", e)
+		var b: Button = botones[j]
+		b.set_meta(&"seleccionado", activo)
+		for estado in ["", "hover_", "pressed_"]:
+			b.add_theme_color_override("font_" + estado + "color", Color(CRT.TINTA, 1.0 if activo else .73))
+		b.queue_redraw()
 
 
 ## Respuesta de diálogo: la elegida se enciende en cobre con una raya a la izquierda; el resto, en marfil.
@@ -205,6 +206,15 @@ func elegir(lista: Array, x: int, y: int, w: int, paso: int):
 	opciones = lista
 	for i in lista.size():
 		var b: Button = boton("", x, y + i * paso, w, paso - 3, func(): elegir_opcion(i))
+		var etiqueta: String = lista[i]
+		if etiqueta == Copy.t("portada.empezar_historia"):
+			etiqueta = Copy.t("crt.empezar")
+		elif etiqueta == Copy.t("portada.explorar_estacion"):
+			etiqueta = Copy.t("crt.explorar")
+		b.text = etiqueta.to_upper()
+		b.add_theme_font_override("font", CRT.fuente())
+		hud.medida(b, 25 if paso == 42 else 17)
+		CRT.cursor(b)
 		b.mouse_entered.connect(func(): apuntar(i))
 		botones.append(b)
 	apuntar(0)
@@ -251,19 +261,25 @@ func volver_portada():
 func creditos():
 	iniciar("inicio")
 	ficha = "creditos"
-	fondo(0, 0, 1152, 648, Color("#04070af4"))
-	# La misma página que abre la pausa: logo, autoría, sonido, imagen, gracias y el link de opinión.
+	CRT.fondo(base, 4, "03:12:08", true)
 	Marca.creditos(hud, base)
-	elegir([Copy.t("portada.volver"), Copy.t("portada.ver_licencias")], 464, 502, 224, 38)
+	elegir([Copy.t("portada.volver"), Copy.t("portada.ver_licencias")], 80, 498, 360, 38)
 
 
 func licencias():
 	iniciar("inicio")
 	ficha = "licencias"
-	fondo(0, 0, 1152, 648, NOCHE)
-	hud.a_maquina(rotulo(Copy.t("portada.ver_licencias"), 120, 42, 912, 50, 28, COBRE))
+	CRT.fondo(base, 6, "03:12:08", true)
+	CRT.texto(base, Copy.t("portada.ver_licencias").to_upper(), 80, 72, 25)
 	var textos := PackedStringArray([Copy.t("creditos.hecho_aca")])
-	for archivo in ["OFL-Barlow.txt", "OFL-Caveat.txt", "OFL-DSEG.txt", "OFL-Oswald.txt", "LICENSE-SpecialElite.txt"]:
+	for archivo in [
+		"OFL-Cousine.txt",
+		"OFL-Barlow.txt",
+		"OFL-Caveat.txt",
+		"OFL-DSEG.txt",
+		"OFL-Oswald.txt",
+		"LICENSE-SpecialElite.txt"
+	]:
 		textos.append(archivo.get_basename() + "\n\n" + FileAccess.get_file_as_string("res://fuentes/" + archivo))
 	textos.append("Godot Engine\n\n" + Engine.get_license_text())
 	for componente in Engine.get_copyright_info():
@@ -274,16 +290,16 @@ func licencias():
 	for nombre in licencias_motor:
 		textos.append(nombre + "\n\n" + licencias_motor[nombre])
 	avisos_legales = RichTextLabel.new()
-	avisos_legales.position = Vector2(120, 108)
-	avisos_legales.size = Vector2(912, 401)
+	avisos_legales.position = Vector2(80, 118)
+	avisos_legales.size = Vector2(992, 401)
 	avisos_legales.add_theme_font_override("normal_font", hud.letra)
 	avisos_legales.add_theme_font_size_override("normal_font_size", roundi(17 * hud.escala))
 	avisos_legales.add_theme_color_override("default_color", MARFIL)
 	avisos_legales.selection_enabled = true
 	avisos_legales.text = "\n\n".join(textos)
 	base.add_child(avisos_legales)
-	elegir([Copy.t("portada.volver_creditos")], 120, 551, 224, 40)
-	rotulo(Copy.t("portada.desplazar"), 736, 550, 296, 40, 14, COBRE, true)
+	elegir([Copy.t("portada.volver_creditos")], 80, 541, 300, 40)
+	rotulo(Copy.t("portada.desplazar"), 736, 540, 296, 40, 14, CRT.TINTA, true)
 
 
 func calibrar():
@@ -292,9 +308,12 @@ func calibrar():
 	ficha = "brillo"
 	_brillo_previo = ajustes.valores.brillo
 	fondo(0, 0, 1152, 648, NOCHE)
-	hud.a_maquina(rotulo(Copy.t("portada.preparar"), 0, 45, 1152, 62, 36, MARFIL, true))
+	CRT.fondo(base, 3, "03:12:08", true)
+	rotulo(Copy.t("portada.preparar").to_upper(), 0, 55, 1152, 62, 30, CRT.TINTA, true).add_theme_font_override(
+		"font", CRT.fuente()
+	)
 	rotulo(Copy.t("portada.aviso"), 0, 125, 1152, 58, 17, MARFIL, true)
-	rotulo(Copy.t("portada.auriculares"), 0, 193, 1152, 28, 16, COBRE, true)
+	rotulo(Copy.t("portada.auriculares"), 0, 193, 1152, 28, 16, CRT.TINTA, true)
 	fondo(369, 245, 414, 86, Color.BLACK)
 	for x in [387, 515, 643]:
 		muestras.append(fondo(x, 259, 122, 58, Color.BLACK))
@@ -306,7 +325,7 @@ func calibrar():
 	brillo.scrollable = false
 	brillo.value = _brillo_previo
 	base.add_child(brillo)
-	nivel = rotulo("", 750, 385, 60, 32, 16, COBRE)
+	nivel = rotulo("", 750, 385, 60, 32, 16, CRT.TINTA)
 	actualizar_muestras()
 	brillo.value_changed.connect(
 		func(v):
@@ -314,7 +333,7 @@ func calibrar():
 			actualizar_muestras()
 	)
 	rotulo(Copy.t("portada.flechas"), 0, 425, 1152, 27, 14, Color("#cebda6"), true)
-	elegir([Copy.t("portada.continuar"), Copy.t("portada.volver")], 476, 491, 200, 40)
+	elegir([Copy.t("portada.continuar"), Copy.t("portada.volver")], 476, 491, 260, 40)
 
 
 func actualizar_muestras():
@@ -331,19 +350,14 @@ func portada(continuar: bool):
 	if get_tree().get_meta(&"tn_gracia_portada", false):
 		get_tree().remove_meta(&"tn_gracia_portada")
 		gracia = 0.0 if instantaneo else GRACIA
-	fondo(0, 0, 1152, 648, Color("#05070950"))
-	var sombra := TextureRect.new()
-	sombra.texture = degrade([Color("#050708f5"), Color("#050708ca"), Color("#05070800")], [0, .40, 1], false)
-	sombra.size = Vector2(658, 648)
-	sombra.mouse_filter = MOUSE_FILTER_IGNORE
-	base.add_child(sombra)
-	Marca.logo(base, Vector2(70, 28), 440, 52, false)
-	fondo(72, 114, 43, 1, COBRE)
-	rotulo(Copy.t("portada.episodio"), 127, 103, 185, 22, 13, COBRE)
-	var titulo: Label = hud.a_maquina(rotulo(Copy.t("portada.turno_noche"), 65, 140, 490, 162, 69))
-	titulo.add_theme_constant_override("line_spacing", -14)
-	rotulo(Copy.t("portada.despertame_tres_media"), 72, 315, 600, 32, 16)
-	hud.a_maquina(rotulo(Copy.t("portada.ruta_3_km"), 883, 522, 237, 31, 16, COBRE, true))
+	CRT.fondo(base, 1, "03:12:08")
+	var marca := CRT.texto(base, Copy.t("portada.marca"), 78, 130, 58)
+	marca.name = "LogoMadrugada"
+	var fuente := FontVariation.new()
+	fuente.base_font = CRT.fuente()
+	fuente.spacing_glyph = -3
+	marca.add_theme_font_override("font", fuente)
+	CRT.texto(base, Copy.t("crt.episodio"), 81, 208, 19)
 	var lista: Array = [Copy.t("portada.empezar_historia")]
 	if continuar:
 		lista.append(retomar if retomar != "" else Copy.t("portada.retomar_03_12"))
@@ -351,22 +365,7 @@ func portada(continuar: bool):
 	if OS.is_debug_build():
 		lista.append(Copy.t("portada.explorar_estacion"))
 	lista.append_array([Copy.t("portada.ajustes"), Copy.t("portada.creditos"), Copy.t("portada.salir")])
-	elegir(lista, 58, 363, 340, 35)
-	if OS.is_debug_build():
-		rotulo(Copy.t("portada.f1_panel_desarrollo"), 70, 596, 410, 24, 12, Color("#cebda6"))
-	# Fija, no solo en la calibración: el turno se juega con el oído.
-	rotulo(Copy.t("portada.auriculares"), 70, 616, 480, 22, 12, Color("#cebda6"))
-	hud.a_maquina(rotulo(Copy.t("portada.14_nov_2006"), 899, 556, 205, 34, 17, MARFIL, true))
-	rotulo(
-		Copy.t("portada.version", {"version": ProjectSettings.get_setting("application/config/version")}),
-		899,
-		586,
-		205,
-		20,
-		11,
-		COBRE,
-		true
-	)
+	elegir(lista, 81, 274, 420, 42)
 
 
 func dialogo(quien: String, linea: String, respuestas: Array, voz := "", seguido := false):
@@ -685,7 +684,9 @@ func final(nombre: String, frase: String, lista: Array):
 	iniciar("final")
 	gracia = 0.0 if instantaneo else GRACIA
 	fondo(0, 0, 1152, 648, Color("#050708"))
-	Marca.logo(base, Vector2(0, 24), 1152, 40, true, false)
+	var marca := CRT.texto(base, Copy.t("portada.marca"), 0, 40, 32)
+	marca.name = "LogoMadrugada"
+	marca.position.x = (1152 - marca.get_minimum_size().x) * .5
 	rotulo(Copy.t("portada.episodio") + "   /   " + Copy.t("final.turno_noche"), 0, 104, 1152, 24, 13, COBRE, true)
 	hud.a_maquina(rotulo(nombre, 0, 140, 1152, 70, 44, MARFIL, true))
 	var l := rotulo(frase, 176, 212, 800, 52, 16, COBRE, true)

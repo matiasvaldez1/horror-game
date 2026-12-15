@@ -1,5 +1,6 @@
 extends Control
 const Copy = preload("res://copy.gd")
+const CRT = preload("res://menu_crt.gd")
 const Marca = preload("res://marca.gd")
 
 var j
@@ -7,19 +8,27 @@ var atajo: Label
 var prompt: Label
 var texto: Label
 var tiempo := 0.0
+var capa_juego: Control
 var menu: ColorRect
+var fondo_pausa: Control
+var subtitulo_pausa: Label
+var boton_ayuda: Button
+var boton_opciones: Button
 var controles_pausa: Label
 ## La segunda columna de controles de la pausa: herramientas y atajos.
 var controles_atajos: Label
 var seguir: Button
 var boton_ajustes: Button
 var confirma: ColorRect
+var fondo_confirma: Control
 var confirma_si: Button
 var confirma_no: Button
 var boton_caja: Button
-## Créditos y opinión desde la pausa: tapan el menú sin salir del turno.
+## Subpáginas de la pausa. Esc las cierra desde turno.gd sin reanudar el juego.
 var creditos_pausa: Control
 var boton_creditos: Button
+var opciones: Control
+var volver_a: Button
 ## Cuándo se abrió «¿Seguro?»: el segundo clic de un doble clic no cae en «Sí».
 var confirma_desde := 0
 var al_confirmar: Callable
@@ -130,14 +139,67 @@ func rotulo(p, txt: String, pos: Vector2, tam: Vector2, px: int = 15, centrar: b
 
 func boton(p, txt: String, y: float, fn: Callable) -> Button:
 	var b := Button.new()
-	b.text = txt
-	b.position = Vector2(416, y)
-	b.size = Vector2(320, 38)
-	b.add_theme_font_override("font", letra)
-	medida(b, 15)
+	b.text = txt.to_upper()
+	b.position = Vector2(80, y)
+	b.size = Vector2(0, 40)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_font_override("font", CRT.fuente())
+	medida(b, 24)
+	for estado in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
+	b.add_theme_color_override("font_color", Color("#abc3b6"))
+	b.add_theme_color_override("font_disabled_color", Color("#78857e"))
+	for estado in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(estado, Color("#edfff4"))
+	b.mouse_entered.connect(
+		func():
+			if not b.disabled:
+				b.grab_focus()
+	)
+	# Al pasar del mouse al teclado, sólo el botón con foco conserva el cursor.
+	b.set_meta(&"seleccionado", false)
+	b.focus_entered.connect(func(): b.set_meta(&"seleccionado", true))
+	b.focus_exited.connect(func(): b.set_meta(&"seleccionado", false))
 	b.pressed.connect(fn)
 	p.add_child(b)
+	CRT.cursor(b)
 	return b
+
+
+func encabezado(padre: Control, txt: String, y: float, px: int) -> Label:
+	var l: Label = rotulo(padre, txt.to_upper(), Vector2(80, y), Vector2(984, 0), px)
+	l.add_theme_font_override("font", CRT.fuente())
+	l.add_theme_constant_override("outline_size", 0)
+	l.add_theme_color_override("font_color", Color("#dcf2e3"))
+	return l
+
+
+func camara(padre: Control, oscuro: bool) -> Control:
+	var fondo := Control.new()
+	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	padre.add_child(fondo)
+	fondo.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	padre.move_child(fondo, 0)
+	CRT.fondo(fondo, 2, reloj.text, oscuro)
+	return fondo
+
+
+func fondo_de_pausa(oscuro := false):
+	if is_instance_valid(fondo_pausa):
+		fondo_pausa.free()
+	fondo_pausa = camara(menu, oscuro or j.ui.modo in ["corte", "final"])
+
+
+func al_pausar():
+	# Ajustes sólo oculta el menú. Mantener la toma y los avisos suspendidos hasta reanudar.
+	capa_juego.visible = not j.pausa
+	if not j.pausa:
+		cerrar_creditos()
+		if is_instance_valid(fondo_pausa):
+			fondo_pausa.free()
+	elif menu.is_visible_in_tree() and not is_instance_valid(fondo_pausa):
+		subtitulo_pausa.text = Copy.t("pausa.turno_hora", {"hora": reloj.text})
+		fondo_de_pausa()
 
 
 # El tamaño base queda guardado para poder cambiar la escala desde Ajustes.
@@ -168,23 +230,27 @@ func montar(juego):
 	for f in [letra, maquina]:
 		if f.fallbacks.is_empty():
 			f.fallbacks = [mono]
-	reloj = a_maquina(rotulo(self, "03:17", Vector2(36, 20), Vector2(148, 35), 14))
-	atajo = rotulo(self, "", Vector2(676, 20), Vector2(442, 35), MINIMO)
+	capa_juego = Control.new()
+	capa_juego.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(capa_juego)
+	capa_juego.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	reloj = a_maquina(rotulo(capa_juego, "03:17", Vector2(36, 20), Vector2(148, 35), 14))
+	atajo = rotulo(capa_juego, "", Vector2(676, 20), Vector2(442, 35), MINIMO)
 	atajo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	medida(atajo, MINIMO, MINIMO)
 	refrescar_atajo()
-	sonidos = rotulo(self, "", Vector2(36, 58), Vector2(460, 80), 14)
+	sonidos = rotulo(capa_juego, "", Vector2(36, 58), Vector2(460, 80), 14)
 	medida(sonidos, 14, MINIMO)
 	sonidos.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	sonidos.add_theme_constant_override("outline_size", 5)
 	sonidos.modulate = Color("#e6dcc4")
-	centro = rect(self, Vector2(573, 321), Vector2(6, 6), Color("#1b1610aa"))
+	centro = rect(capa_juego, Vector2(573, 321), Vector2(6, 6), Color("#1b1610aa"))
 	cruz = rect(centro, Vector2.ONE, Vector2(4, 4), crema)
-	fondo_aviso = rect(self, Vector2.ZERO, Vector2.ZERO, Color(0, 0, 0, 0))
-	prompt = rotulo(self, "", Vector2(90, 366), Vector2(972, 32), 14, true)
+	fondo_aviso = rect(capa_juego, Vector2.ZERO, Vector2.ZERO, Color(0, 0, 0, 0))
+	prompt = rotulo(capa_juego, "", Vector2(90, 366), Vector2(972, 32), 14, true)
 	medida(prompt, 14, MINIMO)
 	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texto = rotulo(self, "", Vector2(126, AVISO), Vector2(900, 70), 15, true)
+	texto = rotulo(capa_juego, "", Vector2(126, AVISO), Vector2(900, 70), 15, true)
 	medida(texto, 15, MINIMO)
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Sobre la escena 3D el borde negro tiene que sostener la letra chica.
@@ -195,7 +261,7 @@ func montar(juego):
 	for n in juego.find_children("*", "AudioStreamPlayer", true, false):
 		_fuente(n)
 	get_tree().node_added.connect(_fuente)
-	panel = rect(self, Vector2.ZERO, Vector2(1152, 648), Color("#06080bd8"))
+	panel = rect(capa_juego, Vector2.ZERO, Vector2(1152, 648), Color("#06080bd8"))
 	titulo = a_maquina(rotulo(panel, "", Vector2(84, 60), Vector2(984, 46), 22, true))
 	titulo.modulate = naranja
 	parrafo = a_maquina(rotulo(panel, "", Vector2(196, 125), Vector2(760, 390), 16))
@@ -207,23 +273,28 @@ func montar(juego):
 	panel.add_child(video)
 	volver = rotulo(panel, Copy.t("ayuda.volver"), Vector2(0, 560), Vector2(1152, 32), 14, true)
 	cerrar()
-	menu = rect(self, Vector2.ZERO, Vector2(1152, 648), Color("#06090ceb"))
-	# Sobre la pantalla final el menú tapa sus botones: un clic que no cae en el menú no los toca.
+	menu = rect(self, Vector2.ZERO, Vector2(1152, 648), Color.TRANSPARENT)
 	menu.mouse_filter = Control.MOUSE_FILTER_STOP
-	menu.visible = false
-	menu.visibility_changed.connect(
-		func():
-			if not menu.visible:
-				cerrar_creditos()
-	)
-	Marca.logo(menu, Vector2(0, 20), 1152, 44, true, false)
-	rotulo(menu, Copy.t("pausa.subtitulo", {"version": ProjectSettings.get_setting("application/config/version")}), Vector2(0, 106), Vector2(1152, 28), 13, true).modulate = naranja
-	seguir = boton(menu, Copy.t("pausa.volver_turno"), 158, func(): juego.poner_pausa(false))
-	boton_ajustes = boton(menu, Copy.t("pausa.ajustes"), 214, juego.ajustes.abrir)
+	menu.hide()
+	menu.visibility_changed.connect(al_pausar)
+	encabezado(menu, Copy.t("pausa.titulo"), 122, 52).name = "TituloPausa"
+	subtitulo_pausa = encabezado(menu, "", 210, 18)
+	subtitulo_pausa.name = "SubtituloPausa"
+	seguir = boton(menu, Copy.t("pausa.volver_turno"), 260, func(): juego.poner_pausa(false))
+	boton_ajustes = boton(menu, Copy.t("pausa.ajustes"), 302, juego.ajustes.abrir)
+	boton_ayuda = boton(menu, Copy.t("pausa.ayuda"), 344, abrir_ayuda)
+	boton(menu, Copy.t("pausa.volver_titulo"), 386, func(): confirmar(func(): juego.salir(true)))
+	boton_opciones = boton(menu, Copy.t("pausa.opciones"), 428, abrir_opciones)
+
+	opciones = Control.new()
+	menu.add_child(opciones)
+	opciones.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	opciones.hide()
+	encabezado(opciones, Copy.t("pausa.opciones"), 122, 52)
 	boton_caja = boton(
-		menu,
+		opciones,
 		Copy.t("pausa.volver_caja"),
-		270,
+		260,
 		func():
 			if boton_caja.disabled:
 				return
@@ -231,54 +302,74 @@ func montar(juego):
 			juego.nico.inicio()
 			juego.poner_pausa(false)
 	)
-	boton(menu, Copy.t("pausa.volver_titulo"), 326, func(): confirmar(func(): juego.salir(true)))
-	boton_creditos = boton(menu, Copy.t("creditos.pausa"), 382, abrir_creditos)
-	boton(menu, Copy.t("pausa.salir"), 438, func(): confirmar(juego.salir))
+	boton_creditos = boton(opciones, Copy.t("creditos.pausa"), 302, abrir_creditos)
+	boton(opciones, Copy.t("pausa.salir"), 344, func(): confirmar(juego.salir))
 	if OS.is_debug_build():
 		boton(
-			menu,
+			opciones,
 			Copy.t("pausa.f1_panel_desarrollo"),
-			584,
+			386,
 			func():
 				if juego.dev:
 					juego.dev.abrir()
 		)
-	# Los controles van a los costados de los botones, agrupados por lo que Nico está haciendo.
-	controles_pausa = rotulo(menu, "", Vector2(44, 158), Vector2(350, 400), 13)
-	controles_atajos = rotulo(menu, "", Vector2(772, 158), Vector2(336, 400), 13)
+	boton(opciones, Copy.t("creditos.volver_pausa"), 428 if OS.is_debug_build() else 386, cerrar_creditos)
+
+	controles_pausa = rotulo(menu, "", Vector2(80, 120), Vector2(490, 400), 15)
+	controles_atajos = rotulo(menu, "", Vector2(596, 120), Vector2(480, 400), 15)
 	for l in [controles_pausa, controles_atajos]:
+		l.hide()
 		l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_constant_override("line_spacing", 3)
-		l.modulate = Color("#e9dfca")
+		l.add_theme_font_override("font", CRT.fuente())
+		l.add_theme_constant_override("line_spacing", 2)
+		l.add_theme_color_override("font_color", Color("#dcf2e3"))
 	actualizar_controles(juego.nico.movimiento)
-	# «¿Seguro?» antes de volver al título o salir. Va en la raíz porque en la portada el HUD está oculto.
-	confirma = rect(juego, Vector2.ZERO, Vector2(1152, 648), Color("#06090cf2"))
+
+	# En la portada el HUD está oculto, así que la confirmación va en la raíz.
+	confirma = rect(juego, Vector2.ZERO, Vector2(1152, 648), Color.TRANSPARENT)
 	confirma.mouse_filter = Control.MOUSE_FILTER_STOP
 	confirma.z_index = 20
 	confirma.visible = false
-	a_maquina(rotulo(confirma, Copy.t("pausa.seguro"), Vector2(0, 230), Vector2(1152, 60), 24, true))
-	confirma_si = boton(confirma, Copy.t("pausa.si"), 314, func(): responder_confirma(true))
-	confirma_no = boton(confirma, Copy.t("pausa.no"), 370, func(): responder_confirma(false))
-	for b in [confirma_si, confirma_no]:
-		b.mouse_entered.connect(b.grab_focus)
+	encabezado(confirma, Copy.t("pausa.seguro"), 175, 29)
+	confirma_no = boton(confirma, Copy.t("pausa.no"), 276, func(): responder_confirma(false))
+	confirma_si = boton(confirma, Copy.t("pausa.si"), 318, func(): responder_confirma(true))
 
 
-## La misma página de créditos de la portada, con el link de opinión, sobre la pausa.
-func abrir_creditos():
+func subpagina(nombre: String, origen: Button):
 	cerrar_creditos()
+	volver_a = origen
 	for n in menu.get_children():
-		if n is CanvasItem:
+		if n is CanvasItem and n != fondo_pausa:
 			n.set_meta(&"antes_creditos", n.visible)
-			n.visible = false
+			n.hide()
 	creditos_pausa = Control.new()
-	creditos_pausa.name = "CreditosPausa"
-	creditos_pausa.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	creditos_pausa.name = nombre
 	creditos_pausa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.add_child(creditos_pausa)
+	creditos_pausa.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+
+
+func abrir_opciones():
+	subpagina("OpcionesPausa", boton_opciones)
+	opciones.show()
+	(boton_creditos if boton_caja.disabled else boton_caja).grab_focus()
+
+
+func abrir_ayuda():
+	subpagina("AyudaPausa", boton_ayuda)
+	fondo_de_pausa(true)
+	encabezado(creditos_pausa, Copy.t("pausa.ayuda"), 67, 30)
+	controles_pausa.show()
+	controles_atajos.show()
+	boton(creditos_pausa, Copy.t("creditos.volver_pausa"), 535, cerrar_creditos).grab_focus()
+
+
+func abrir_creditos():
+	subpagina("CreditosPausa", boton_opciones)
+	fondo_de_pausa(true)
 	Marca.creditos(self, creditos_pausa, true)
-	var volver := boton(creditos_pausa, Copy.t("creditos.volver_pausa"), 500, cerrar_creditos)
-	volver.grab_focus()
+	boton(creditos_pausa, Copy.t("creditos.volver_pausa"), 535, cerrar_creditos).grab_focus()
 
 
 func cerrar_creditos():
@@ -291,8 +382,9 @@ func cerrar_creditos():
 		if n.has_meta(&"antes_creditos"):
 			n.visible = n.get_meta(&"antes_creditos")
 			n.remove_meta(&"antes_creditos")
-	if menu.visible:
-		boton_creditos.grab_focus()
+	if menu.is_visible_in_tree():
+		fondo_de_pausa()
+		volver_a.grab_focus()
 
 
 func actualizar_controles(movimiento: String):
@@ -341,6 +433,11 @@ func confirmar(fn: Callable):
 	al_confirmar = fn
 	foco_previo = get_viewport().gui_get_focus_owner()
 	confirma.get_parent().move_child(confirma, -1)
+	fondo_confirma = camara(confirma, true)
+	if j.pausa:
+		menu.modulate.a = 0.0
+	else:
+		j.ui.hide()
 	confirma.visible = true
 	confirma_no.grab_focus()
 	confirma_desde = Time.get_ticks_msec()
@@ -350,6 +447,11 @@ func responder_confirma(si: bool):
 	if si and Time.get_ticks_msec() - confirma_desde < 400:
 		return
 	confirma.visible = false
+	fondo_confirma.free()
+	if j.pausa:
+		menu.modulate.a = 1.0
+	else:
+		j.ui.show()
 	if si:
 		al_confirmar.call()
 	elif is_instance_valid(foco_previo) and foco_previo.is_visible_in_tree():
@@ -492,7 +594,7 @@ func libre() -> bool:
 
 
 func _process(dt):
-	if not menu.visible and not panel.visible:
+	if not j.pausa and not panel.visible:
 		# Alguien escribió el aviso a mano o lo cortó (una etapa nueva): lo que esperaba ya no corresponde.
 		if texto.text != _puesto or tiempo < _previo - dt - .05:
 			cola.clear()

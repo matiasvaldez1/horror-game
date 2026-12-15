@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Marca MADRUGADA: pantalla de arranque e ícono de Windows a partir de juego/madrugada.svg.
+"""Marca MADRUGADA: pantalla de arranque e ícono de Windows con el rótulo de circuito cerrado.
 
 Escribe:
-  juego/arranque.png    logotipo para boot_splash (ícono, MADRUGADA y la línea de la antología)
+  juego/arranque.png    logotipo para boot_splash (cámara, MADRUGADA y episodio)
   juego/madrugada.ico   ícono de Windows con 16, 24, 32, 48, 64, 128 y 256 px
 
 El texto sale como trazos de las fuentes de juego/fuentes (igual que afiches.py) y lo rasteriza el
 mismo ThorVG de Godot con herramientas/rasterizar.gd, así el logo del arranque coincide con el que
-arma pantallas.gd. Las palabras salen de juego/copy/textos.md (portada.marca y portada.antologia).
+arma pantallas.gd. Las palabras salen de juego/copy/textos.md (portada.marca y crt.episodio).
 
-Uso:  python3 -m herramientas.marca      (necesita fonttools, Pillow y Godot 4.6)
+Uso:  python3 -m herramientas.marca      (necesita fonttools y Godot 4.6)
 """
 import os
 import re
@@ -25,8 +25,7 @@ from fontTools.ttLib import TTFont
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUEGO = os.path.join(RAIZ, "juego")
 GODOT = os.environ.get("GODOT", "/Applications/Godot.app/Contents/MacOS/Godot")
-MARFIL = "#f0e6d1"
-COBRE = "#f2ac6c"
+TINTA = "#dcf2e3"
 TAMANOS = (16, 24, 32, 48, 64, 128, 256)
 
 
@@ -70,23 +69,21 @@ def renglon(fuente, txt, centro, base, tam, color, esp):
 	return f'<path transform="translate({_n(x)} {_n(base)})" d="{fuente.trazo(txt, tam, esp)}" fill="{color}"/>'
 
 
-def icono(x, y, lado):
-	"""El ícono tal cual, metido como grupo: ThorVG no siempre resuelve un <svg> anidado."""
-	with open(os.path.join(JUEGO, "madrugada.svg"), encoding="utf-8") as f:
-		cuerpo = re.search(r"<svg[^>]*>(.*)</svg>", f.read(), re.S).group(1)
-	return f'<g transform="translate({_n(x)} {_n(y)}) scale({lado / 512:.4f})">{cuerpo}</g>'
-
-
 def arranque():
 	w, h = 640, 400
-	oswald = Fuente("Oswald-Variable.ttf", 600)
-	barlow = Fuente("BarlowSemiCondensed-Medium.ttf")
+	mono = Fuente("Cousine-Bold.ttf")
+	titulo = texto("portada.marca").upper()
+	ancho = mono.ancho(titulo, 72, -3.75)
+	x = (w - ancho) / 2
+	def linea(txt, y, tam, margen=0):
+		return renglon(mono, txt, x + margen + mono.ancho(txt, tam) / 2, y, tam, TINTA, 0)
 	partes = [
-		icono(w / 2 - 86, 34, 172),
-		renglon(oswald, texto("portada.marca").upper(), w / 2, 286, 60, MARFIL, 11),
-		f'<rect x="{_n(w / 2 - 30)}" y="306" width="60" height="1.6" fill="{COBRE}"/>',
-		renglon(barlow, texto("portada.antologia").upper(), w / 2, 342, 17, COBRE, 4.2),
+		f'<circle cx="{_n(x + 7)}" cy="119" r="6" fill="#eb594f"/>',
+		linea("CAM 01    PLAY", 126, 20, 26),
+		renglon(mono, titulo, w / 2, 215, 72, TINTA, -3.75),
+		linea(texto("crt.episodio"), 268, 23, 2),
 	]
+	partes.extend(f'<rect x="0" y="{y}" width="{w}" height="1" fill="#030806" opacity=".12"/>' for y in range(100, 275, 3))
 	return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{"".join(partes)}</svg>'
 
 

@@ -71,18 +71,37 @@ func ejecutar():
 	verificar(OS.get_user_data_dir().ends_with("Turno Noche"), "carpeta de datos de siempre")
 	verificar(not j.depurar("--prueba") and not j.prueba, "sin argumentos de prueba no hay ensayo")
 
-	# Portada: logo gráfico y auriculares fijos.
-	verificar(j.ui.modo == "inicio" and buscar(j.ui.base, "LogoMadrugada") != null, "logo en la portada")
-	verificar(Copy.t("portada.auriculares") in textos(j.ui.base), "auriculares en la portada")
-	var icono := buscar(j.ui.base, "LogoMadrugada").get_child(0) as TextureRect
-	verificar(icono and icono.texture == Marca.ICONO, "el logo usa madrugada.svg")
+	var marca := buscar(j.ui.base, "LogoMadrugada") as Label
+	verificar(j.ui.modo == "inicio" and marca and marca.text == Copy.t("portada.marca"), "marca en la portada")
+	verificar(Copy.t("crt.episodio") in textos(j.ui.base), "episodio en portada")
+	verificar(j.ui.botones[0].text == Copy.t("crt.empezar").to_upper(), "acción principal")
+	verificar(j.ui.botones[0].get_meta(&"seleccionado", false), "cursor inicial")
+	tecla(KEY_DOWN)
+	verificar(
+		not j.ui.botones[0].get_meta(&"seleccionado", false) and j.ui.botones[1].get_meta(&"seleccionado", false),
+		"cursor al navegar"
+	)
+	tecla(KEY_UP)
 	await create_timer(1.5).timeout
 	await foto("portada")
 
 	# Créditos sin link: no aparece nada del bloque de opinión.
 	ProjectSettings.set_setting(Marca.CLAVE_OPINION, "")
-	j.ui.creditos()
+	var creditos: Button = j.ui.botones[j.ui.opciones.find(Copy.t("portada.creditos"))]
+	var pos := creditos.get_global_rect().get_center()
+	var movimiento := InputEventMouseMotion.new()
+	movimiento.position = pos
+	root.push_input(movimiento, true)
 	await process_frame
+	verificar(creditos.get_meta(&"seleccionado", false), "cursor con mouse")
+	for presionado in [true, false]:
+		var clic := InputEventMouseButton.new()
+		clic.position = pos
+		clic.button_index = MOUSE_BUTTON_LEFT
+		clic.pressed = presionado
+		root.push_input(clic, true)
+	await process_frame
+	verificar(j.ui.ficha == "creditos", "abrir créditos con mouse")
 	var t := textos(j.ui.base)
 	verificar(buscar(j.ui.base, "LogoMadrugada") != null, "logo en los créditos")
 	verificar(Copy.t("creditos.sonido") in t and Copy.t("creditos.imagen") in t, "sonido y retratos en créditos")
@@ -113,13 +132,15 @@ func ejecutar():
 	j.ui.volver_portada()
 	await process_frame
 
-	# Pausa: logo MADRUGADA, sin «TURNO NOCHE» de título, créditos con opinión y Esc que vuelve.
 	j.ui.limpiar()
 	j.poner_pausa(true)
 	var menu: Control = j.hud.menu
-	verificar(buscar(menu, "LogoMadrugada") != null, "logo en la pausa")
-	verificar(not "TURNO NOCHE" in textos(menu), "la pausa ya no se titula TURNO NOCHE")
-	verificar(j.hud.boton_creditos and j.hud.boton_creditos.text == Copy.t("creditos.pausa"), "créditos en la pausa")
+	verificar(buscar(menu, "TituloPausa") != null, "título en la pausa")
+	verificar(buscar(menu, "SubtituloPausa") != null, "turno y hora")
+	verificar(
+		j.hud.boton_creditos and j.hud.boton_creditos.text == Copy.t("creditos.pausa").to_upper(),
+		"créditos en la pausa"
+	)
 	j.hud.boton_creditos.pressed.emit()
 	await process_frame
 	verificar(is_instance_valid(j.hud.creditos_pausa), "abrir créditos desde la pausa")
