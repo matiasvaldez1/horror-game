@@ -1,34 +1,35 @@
 extends Control
 const Copy = preload("res://copy.gd")
 
-var atajo:Label
-var prompt:Label
-var texto:Label
+var atajo: Label
+var prompt: Label
+var texto: Label
 var tiempo := 0.0
-var menu:ColorRect
-var seguir:Button
-var boton_ajustes:Button
-var confirma:ColorRect
-var confirma_si:Button
-var confirma_no:Button
-var al_confirmar:Callable
-var foco_previo:Control
-var panel:ColorRect
-var titulo:Label
-var parrafo:Label
-var video:TextureRect
-var cruz:ColorRect
-var reloj:Label
-var centro:ColorRect
+var menu: ColorRect
+var seguir: Button
+var boton_ajustes: Button
+var confirma: ColorRect
+var confirma_si: Button
+var confirma_no: Button
+var al_confirmar: Callable
+var foco_previo: Control
+var panel: ColorRect
+var titulo: Label
+var parrafo: Label
+var video: TextureRect
+var cruz: ColorRect
+var reloj: Label
+var centro: ColorRect
 var crema := Color("#faecd2")
 var naranja := Color("#ffad67")
-var letra:FontFile = preload("res://fuentes/BarlowSemiCondensed-Medium.ttf")
-var maquina:FontFile = preload("res://fuentes/SpecialElite-Regular.ttf")
+var letra: FontFile = preload("res://fuentes/BarlowSemiCondensed-Medium.ttf")
+var maquina: FontFile = preload("res://fuentes/SpecialElite-Regular.ttf")
 var mono := SystemFont.new()
 var escala := 1.0
-const ESCALAS := {"Chico":.88,"Normal":1.0,"Grande":1.14}
+const ESCALAS := {"Chico": .88, "Normal": 1.0, "Grande": 1.14}
 
-func rect(p, pos:Vector2, tam:Vector2, c:Color):
+
+func rect(p, pos: Vector2, tam: Vector2, c: Color):
 	var r := ColorRect.new()
 	r.position = pos
 	r.size = tam
@@ -37,139 +38,177 @@ func rect(p, pos:Vector2, tam:Vector2, c:Color):
 	p.add_child(r)
 	return r
 
-func rotulo(p,txt:String,pos:Vector2,tam:Vector2,px:int=15,centrar:bool=false):
+
+func rotulo(p, txt: String, pos: Vector2, tam: Vector2, px: int = 15, centrar: bool = false):
 	var l := Label.new()
 	l.position = pos
 	l.size = tam
 	l.text = txt
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	if centrar: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_override("font",letra)
-	medida(l,px)
-	l.add_theme_color_override("font_color",crema)
-	l.add_theme_constant_override("outline_size",3)
-	l.add_theme_color_override("font_outline_color",Color(0,0,0,.9))
+	if centrar:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", letra)
+	medida(l, px)
+	l.add_theme_color_override("font_color", crema)
+	l.add_theme_constant_override("outline_size", 3)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, .9))
 	p.add_child(l)
 	return l
 
-func boton(p,txt:String,y:float,fn:Callable) -> Button:
+
+func boton(p, txt: String, y: float, fn: Callable) -> Button:
 	var b := Button.new()
 	b.text = txt
-	b.position = Vector2(416,y)
-	b.size = Vector2(320,38)
-	b.add_theme_font_override("font",letra)
-	medida(b,15)
+	b.position = Vector2(416, y)
+	b.size = Vector2(320, 38)
+	b.add_theme_font_override("font", letra)
+	medida(b, 15)
 	b.pressed.connect(fn)
 	p.add_child(b)
 	return b
 
-# El tamaño base queda guardado para poder cambiar la escala desde Ajustes.
-func medida(c:Control,px:int):
-	c.set_meta(&"px",px)
-	c.add_theme_font_size_override("font_size",maxi(8,roundi(px*escala)))
 
-func a_maquina(l:Control) -> Control:
-	l.add_theme_font_override("font",maquina)
+# El tamaño base queda guardado para poder cambiar la escala desde Ajustes.
+func medida(c: Control, px: int):
+	c.set_meta(&"px", px)
+	c.add_theme_font_size_override("font_size", maxi(8, roundi(px * escala)))
+
+
+func a_maquina(l: Control) -> Control:
+	l.add_theme_font_override("font", maquina)
 	return l
 
-func reescalar(raiz:Node,nueva:float):
+
+func reescalar(raiz: Node, nueva: float):
 	escala = nueva
-	if raiz.has_meta(&"px") and raiz is Control: medida(raiz,raiz.get_meta(&"px"))
-	for n in raiz.get_children(): reescalar(n,nueva)
+	if raiz.has_meta(&"px") and raiz is Control:
+		medida(raiz, raiz.get_meta(&"px"))
+	for n in raiz.get_children():
+		reescalar(n, nueva)
+
 
 func montar(juego):
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	# Los símbolos del celular y las flechas salen de una letra del sistema.
-	mono.font_names = PackedStringArray(["Menlo","Consolas","DejaVu Sans Mono","monospace"])
-	for f in [letra,maquina]:
-		if f.fallbacks.is_empty(): f.fallbacks = [mono]
-	reloj = a_maquina(rotulo(self,"03:17",Vector2(36,20),Vector2(148,35),14))
-	atajo = rotulo(self,Copy.t("ayuda.tab_ronda"),Vector2(826,20),Vector2(292,35),11)
+	mono.font_names = PackedStringArray(["Menlo", "Consolas", "DejaVu Sans Mono", "monospace"])
+	for f in [letra, maquina]:
+		if f.fallbacks.is_empty():
+			f.fallbacks = [mono]
+	reloj = a_maquina(rotulo(self, "03:17", Vector2(36, 20), Vector2(148, 35), 14))
+	atajo = rotulo(self, Copy.t("ayuda.tab_ronda"), Vector2(826, 20), Vector2(292, 35), 11)
 	atajo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	centro = rect(self,Vector2(573,321),Vector2(6,6),Color("#1b1610aa"))
-	cruz = rect(centro,Vector2.ONE,Vector2(4,4),crema)
-	prompt = rotulo(self,"",Vector2(90,366),Vector2(972,32),12,true)
-	texto = rotulo(self,"",Vector2(126,535),Vector2(900,70),13,true)
+	centro = rect(self, Vector2(573, 321), Vector2(6, 6), Color("#1b1610aa"))
+	cruz = rect(centro, Vector2.ONE, Vector2(4, 4), crema)
+	prompt = rotulo(self, "", Vector2(90, 366), Vector2(972, 32), 12, true)
+	texto = rotulo(self, "", Vector2(126, 535), Vector2(900, 70), 13, true)
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Sobre la escena 3D el borde negro tiene que sostener la letra chica.
-	for l in [prompt,texto]: l.add_theme_constant_override("outline_size",5)
-	panel = rect(self,Vector2.ZERO,Vector2(1152,648),Color("#06080bd8"))
-	titulo = a_maquina(rotulo(panel,"",Vector2(84,60),Vector2(984,46),22,true))
+	for l in [prompt, texto]:
+		l.add_theme_constant_override("outline_size", 5)
+	panel = rect(self, Vector2.ZERO, Vector2(1152, 648), Color("#06080bd8"))
+	titulo = a_maquina(rotulo(panel, "", Vector2(84, 60), Vector2(984, 46), 22, true))
 	titulo.modulate = naranja
-	parrafo = a_maquina(rotulo(panel,"",Vector2(196,125),Vector2(760,390),16))
+	parrafo = a_maquina(rotulo(panel, "", Vector2(196, 125), Vector2(760, 390), 16))
 	parrafo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	video = TextureRect.new()
-	video.position = Vector2(296,115)
-	video.size = Vector2(560,420)
+	video.position = Vector2(296, 115)
+	video.size = Vector2(560, 420)
 	video.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	panel.add_child(video)
-	rotulo(panel,Copy.t("ayuda.volver"),Vector2(0,560),Vector2(1152,32),13,true)
+	rotulo(panel, Copy.t("ayuda.volver"), Vector2(0, 560), Vector2(1152, 32), 13, true)
 	cerrar()
-	menu = rect(self,Vector2.ZERO,Vector2(1152,648),Color("#06090ceb"))
+	menu = rect(self, Vector2.ZERO, Vector2(1152, 648), Color("#06090ceb"))
 	menu.visible = false
-	a_maquina(rotulo(menu,Copy.t("pausa.turno_noche"),Vector2(0,44),Vector2(1152,60),40,true))
-	rotulo(menu,Copy.t("pausa.subtitulo",{"version":ProjectSettings.get_setting("application/config/version")}),Vector2(0,103),Vector2(1152,28),13,true).modulate = naranja
-	seguir = boton(menu,Copy.t("pausa.volver_turno"),158,func(): juego.poner_pausa(false))
-	boton_ajustes = boton(menu,Copy.t("pausa.ajustes"),214,juego.ajustes.abrir)
-	boton(menu,Copy.t("pausa.volver_caja"),270,func(): juego.cerrar(); juego.nico.inicio(); juego.poner_pausa(false))
-	boton(menu,Copy.t("pausa.volver_titulo"),326,func(): confirmar(func(): juego.salir(true)))
-	boton(menu,Copy.t("pausa.salir"),382,func(): confirmar(juego.salir))
+	a_maquina(rotulo(menu, Copy.t("pausa.turno_noche"), Vector2(0, 44), Vector2(1152, 60), 40, true))
+	rotulo(menu, Copy.t("pausa.subtitulo", {"version": ProjectSettings.get_setting("application/config/version")}), Vector2(0, 103), Vector2(1152, 28), 13, true).modulate = naranja
+	seguir = boton(menu, Copy.t("pausa.volver_turno"), 158, func(): juego.poner_pausa(false))
+	boton_ajustes = boton(menu, Copy.t("pausa.ajustes"), 214, juego.ajustes.abrir)
+	boton(
+		menu,
+		Copy.t("pausa.volver_caja"),
+		270,
+		func():
+			juego.cerrar()
+			juego.nico.inicio()
+			juego.poner_pausa(false)
+	)
+	boton(menu, Copy.t("pausa.volver_titulo"), 326, func(): confirmar(func(): juego.salir(true)))
+	boton(menu, Copy.t("pausa.salir"), 382, func(): confirmar(juego.salir))
 	if OS.is_debug_build():
-		boton(menu,Copy.t("pausa.f1_panel_desarrollo"),584,func():
-			if juego.dev: juego.dev.abrir())
-	rotulo(menu,Copy.t("pausa.controles"),Vector2(0,448),Vector2(1152,112),13,true)
+		boton(
+			menu,
+			Copy.t("pausa.f1_panel_desarrollo"),
+			584,
+			func():
+				if juego.dev:
+					juego.dev.abrir()
+		)
+	rotulo(menu, Copy.t("pausa.controles"), Vector2(0, 448), Vector2(1152, 112), 13, true)
 	# «¿Seguro?» antes de volver al título o salir. Va en la raíz porque en la portada el HUD está oculto.
-	confirma = rect(juego,Vector2.ZERO,Vector2(1152,648),Color("#06090cf2"))
+	confirma = rect(juego, Vector2.ZERO, Vector2(1152, 648), Color("#06090cf2"))
 	confirma.mouse_filter = Control.MOUSE_FILTER_STOP
 	confirma.z_index = 20
 	confirma.visible = false
-	a_maquina(rotulo(confirma,Copy.t("pausa.seguro"),Vector2(0,230),Vector2(1152,60),24,true))
-	confirma_si = boton(confirma,Copy.t("pausa.si"),314,func(): responder_confirma(true))
-	confirma_no = boton(confirma,Copy.t("pausa.no"),370,func(): responder_confirma(false))
-	for b in [confirma_si,confirma_no]: b.mouse_entered.connect(b.grab_focus)
+	a_maquina(rotulo(confirma, Copy.t("pausa.seguro"), Vector2(0, 230), Vector2(1152, 60), 24, true))
+	confirma_si = boton(confirma, Copy.t("pausa.si"), 314, func(): responder_confirma(true))
+	confirma_no = boton(confirma, Copy.t("pausa.no"), 370, func(): responder_confirma(false))
+	for b in [confirma_si, confirma_no]:
+		b.mouse_entered.connect(b.grab_focus)
 
-func confirmar(fn:Callable):
+
+func confirmar(fn: Callable):
 	al_confirmar = fn
 	foco_previo = get_viewport().gui_get_focus_owner()
-	confirma.get_parent().move_child(confirma,-1)
+	confirma.get_parent().move_child(confirma, -1)
 	confirma.visible = true
 	confirma_no.grab_focus()
 
-func responder_confirma(si:bool):
-	confirma.visible = false
-	if si: al_confirmar.call()
-	elif is_instance_valid(foco_previo) and foco_previo.is_visible_in_tree(): foco_previo.grab_focus()
 
-func tecla_confirma(k:int):
-	if k==KEY_ESCAPE: responder_confirma(false)
-	elif k in [KEY_UP,KEY_W,KEY_DOWN,KEY_S,KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D,KEY_TAB]:
+func responder_confirma(si: bool):
+	confirma.visible = false
+	if si:
+		al_confirmar.call()
+	elif is_instance_valid(foco_previo) and foco_previo.is_visible_in_tree():
+		foco_previo.grab_focus()
+
+
+func tecla_confirma(k: int):
+	if k == KEY_ESCAPE:
+		responder_confirma(false)
+	elif k in [KEY_UP, KEY_W, KEY_DOWN, KEY_S, KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D, KEY_TAB]:
 		(confirma_no if confirma_si.has_focus() else confirma_si).grab_focus()
-	elif k in [KEY_E,KEY_ENTER,KEY_SPACE,KEY_KP_ENTER]: responder_confirma(confirma_si.has_focus())
+	elif k in [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
+		responder_confirma(confirma_si.has_focus())
+
 
 func foco(a):
 	var r = a.get_meta("prompt") if is_instance_valid(a) and a.has_meta("prompt") else null
 	prompt.text = "[E]  " + str(r) if r != null and str(r) != "" else ""
 	cruz.color = naranja if prompt.text else crema
 
-func aviso(txt:String, segundos:float=3.0):
+
+func aviso(txt: String, segundos: float = 3.0):
 	tiempo = segundos
 	texto.text = txt
 	texto.modulate.a = 1.0
 
+
 func _process(dt):
 	if not menu.visible and not panel.visible:
-		tiempo = maxf(0,tiempo-dt)
-		texto.modulate.a = minf(1.0,tiempo*4)
+		tiempo = maxf(0, tiempo - dt)
+		texto.modulate.a = minf(1.0, tiempo * 4)
 
-func leer(t:String,txt:String,imagen=null):
+
+func leer(t: String, txt: String, imagen = null):
 	titulo.text = t
 	parrafo.text = txt
 	panel.visible = true
 	centro.visible = false
 	texto.visible = false
 	prompt.visible = false
-	video.visible = imagen!=null
+	video.visible = imagen != null
 	video.texture = imagen
+
 
 func cerrar():
 	panel.visible = false

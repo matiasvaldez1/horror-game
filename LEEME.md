@@ -196,3 +196,14 @@ Para probar los controles y el guardado de preferencias ejecutá `"./Jugar Turno
 Para probar objetos, mate y charlas ejecutá `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_objetos.gd`. Para los movimientos de los personajes, `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_personas.gd`. Para la lista del turno completa, `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_tareas.gd`. Para la gomería (persiana, tubo, libro de trabajos y cambios de las 03:12), `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_gomeria.gd`. Para el mate, el giro en la mano y la pava que hierve, `"./Jugar Turno Noche.command" --headless --script res://prueba_mate.gd`. Para la radio (perillas, estaciones, interferencia y volumen), `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_radio.gd`. Para el mostrador (cigarrera, heladeras, bandeja, caja y cajón con el camionero), `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_mostrador.gd`.
 
 Las caras salen de `python3 herramientas/pintar_caras.py`, que deja un retrato alineado en `herramientas/caras-fuente/` y la textura final en `juego/caras/`. Para usar otra imagen de frente, `python3 herramientas/caras.py <id> foto.png ojoIzqX,Y ojoDerX,Y bocaX,Y` con las coordenadas en píxeles de la foto. Sin `juego/caras/<id>.png`, el personaje vuelve a la cara modelada. `"./Jugar Turno Noche.command" --script res://pruebas/prueba_caras.gd` guarda primeros planos en `/tmp/turno_cara_<id>.png`.
+
+El código de `juego/` se formatea con gdtoolkit 4.5 según `.gdformatrc` (tabs, 120 columnas). `.editorconfig` fija tabs para GDScript y el estilo de cada herramienta.
+
+```
+python3 -m venv .venv_gd && .venv_gd/bin/pip install "gdtoolkit==4.5.0"
+.venv_gd/bin/gdformat juego/
+.venv_gd/bin/gdformat --check juego/
+python3 herramientas/copy.py
+```
+
+`copy.py` regenera `juego/copy/INDICE.md`, que guarda números de línea. gdtoolkit no parsea una lambda de una línea con `if` o `for` adentro (`func(): if x: y`): hay que escribirla en varias líneas.

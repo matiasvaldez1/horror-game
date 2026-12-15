@@ -8,26 +8,30 @@ var _texturas_mancha := {}
 var _imagenes_mancha := {}
 ## Letras del mundo: cartel condensado y grueso para la cartelería, siete segmentos para los visores
 ## y birome para lo que alguien escribió a mano. Las tres son OFL y están en `fuentes/`.
-var cartel := _variante(preload("res://fuentes/Oswald-Variable.ttf"),600)
-var visor := _variante(preload("res://fuentes/DSEG7Classic-Bold.ttf"),0,[cartel])
-var mano := _variante(preload("res://fuentes/Caveat-Variable.ttf"),600)
+var cartel := _variante(preload("res://fuentes/Oswald-Variable.ttf"), 600)
+var visor := _variante(preload("res://fuentes/DSEG7Classic-Bold.ttf"), 0, [cartel])
+var mano := _variante(preload("res://fuentes/Caveat-Variable.ttf"), 600)
 
-func _variante(base:FontFile, peso:int, respaldo:Array[Font]=[]) -> FontVariation:
+
+func _variante(base: FontFile, peso: int, respaldo: Array[Font] = []) -> FontVariation:
 	var f := FontVariation.new()
 	f.base_font = base
 	if peso > 0:
-		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"):peso}
+		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): peso}
 	f.fallbacks = respaldo
 	return f
+
+
 ## Etiquetas de la góndola: un atlas pintado por herramientas/etiquetas.py y la tabla de marcas.gd.
 const MARCAS = preload("res://marcas.gd")
 const ATLAS = preload("res://texturas/etiquetas.png")
 var _quad := QuadMesh.new()
-var _tubo:ArrayMesh
+var _tubo: ArrayMesh
 var _materiales_marca := {}
-var _material_atlas:ShaderMaterial
+var _material_atlas: ShaderMaterial
 
-func material(color:String, glow:float = 0.0) -> StandardMaterial3D:
+
+func material(color: String, glow: float = 0.0) -> StandardMaterial3D:
 	var key := color + "/" + str(glow)
 	if not _materials.has(key):
 		var m := StandardMaterial3D.new()
@@ -40,10 +44,13 @@ func material(color:String, glow:float = 0.0) -> StandardMaterial3D:
 		_materials[key] = m
 	return _materials[key]
 
-func box(parent:Node3D, pos:Vector3, size:Vector3, color:String, solid:bool=false, glow:float=0.0, yaw:float=0.0) -> MeshInstance3D:
+
+func box(
+	parent: Node3D, pos: Vector3, size: Vector3, color: String, solid: bool = false, glow: float = 0.0, yaw: float = 0.0
+) -> MeshInstance3D:
 	var n := MeshInstance3D.new()
 	n.mesh = _cube
-	n.material_override = material(color,glow)
+	n.material_override = material(color, glow)
 	n.position = pos
 	n.rotation.y = yaw
 	n.scale = size
@@ -53,21 +60,31 @@ func box(parent:Node3D, pos:Vector3, size:Vector3, color:String, solid:bool=fals
 		parent.add_child(body)
 		body.position = pos
 		body.rotation.y = yaw
-		shape(body,size)
+		shape(body, size)
 	if glow > 0.0 or size.length_squared() < 0.045:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return n
 
-func shape(body:CollisionObject3D, size:Vector3):
+
+func shape(body: CollisionObject3D, size: Vector3):
 	var col := CollisionShape3D.new()
 	var form := BoxShape3D.new()
 	form.size = size
 	col.shape = form
 	body.add_child(col)
 
-func label(parent:Node3D, txt:String, pos:Vector3, width:float, color:String="#ffefc8", yaw:float=0.0, fuente:Font=null) -> Label3D:
+
+func label(
+	parent: Node3D,
+	txt: String,
+	pos: Vector3,
+	width: float,
+	color: String = "#ffefc8",
+	yaw: float = 0.0,
+	fuente: Font = null
+) -> Label3D:
 	var n := Label3D.new()
-	var font:Font = fuente if fuente else cartel
+	var font: Font = fuente if fuente else cartel
 	n.font = font
 	n.text = txt
 	n.font_size = 46
@@ -78,18 +95,21 @@ func label(parent:Node3D, txt:String, pos:Vector3, width:float, color:String="#f
 	n.double_sided = false
 	n.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	parent.add_child(n)
-	ancho(n,width)
+	ancho(n, width)
 	return n
+
 
 ## Ajusta el tamaño de un cartel para que su renglón más largo mida `width` metros.
 ## Un cartel que nace vacío no se mide: sin texto, el renglón de un píxel lo volvería gigante.
-func ancho(n:Label3D, width:float):
+func ancho(n: Label3D, width: float):
 	var longest := 0.0
 	for line in n.text.split("\n"):
-		longest = maxf(longest, n.font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,n.font_size).x)
-	if longest>0.0: n.pixel_size = width / longest
+		longest = maxf(longest, n.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, n.font_size).x)
+	if longest > 0.0:
+		n.pixel_size = width / longest
 
-func cyl(parent:Node3D, pos:Vector3, radius:float, height:float, color:String, sides:int=8) -> MeshInstance3D:
+
+func cyl(parent: Node3D, pos: Vector3, radius: float, height: float, color: String, sides: int = 8) -> MeshInstance3D:
 	if not _cylinders.has(sides):
 		var cylinder := CylinderMesh.new()
 		cylinder.top_radius = 1.0
@@ -101,12 +121,13 @@ func cyl(parent:Node3D, pos:Vector3, radius:float, height:float, color:String, s
 	var n := MeshInstance3D.new()
 	n.mesh = _cylinders[sides]
 	n.material_override = material(color)
-	n.scale = Vector3(radius,height,radius)
+	n.scale = Vector3(radius, height, radius)
 	n.position = pos
 	parent.add_child(n)
 	return n
 
-func light(parent:Node3D, pos:Vector3, color:String, energy:float, radius:float) -> OmniLight3D:
+
+func light(parent: Node3D, pos: Vector3, color: String, energy: float, radius: float) -> OmniLight3D:
 	var n := OmniLight3D.new()
 	n.position = pos
 	n.light_color = Color(color)
@@ -116,97 +137,113 @@ func light(parent:Node3D, pos:Vector3, color:String, energy:float, radius:float)
 	parent.add_child(n)
 	return n
 
-func action(parent:Node3D, pos:Vector3, size:Vector3, id:String, prompt:String) -> Area3D:
+
+func action(parent: Node3D, pos: Vector3, size: Vector3, id: String, prompt: String) -> Area3D:
 	var a := Area3D.new()
 	a.name = "Uso_" + id
 	a.position = pos
 	a.collision_layer = 2
 	a.collision_mask = 0
 	a.monitoring = false
-	a.set_meta("id",id)
-	a.set_meta("prompt",prompt)
+	a.set_meta("id", id)
+	a.set_meta("prompt", prompt)
 	parent.add_child(a)
-	shape(a,size)
+	shape(a, size)
 	a.add_to_group("interactivos")
 	return a
 
+
 ## Piso que se ensucia: una máscara en coordenadas de mundo (XZ) que tiñe el material del mismo piso.
 ## La tierra no es un plano apoyado encima, es el color del piso en ese lugar: no flota ni titila.
-class Piso extends RefCounted:
-	var zona:Rect2
-	var alto:float
-	var px:float
-	var tam:Vector2i
-	var color:Image
-	var humedad:Image
-	var tex_color:ImageTexture
-	var tex_humedad:ImageTexture
-	var marcas:Array = []
-	var material:ShaderMaterial
+class Piso:
+	extends RefCounted
+	var zona: Rect2
+	var alto: float
+	var px: float
+	var tam: Vector2i
+	var color: Image
+	var humedad: Image
+	var tex_color: ImageTexture
+	var tex_humedad: ImageTexture
+	var marcas: Array = []
+	var material: ShaderMaterial
 	var _pendiente := false
 
-	func _init(rect:Rect2, y:float, resolucion:float):
+	func _init(rect: Rect2, y: float, resolucion: float):
 		zona = rect
 		alto = y
 		px = resolucion
-		tam = Vector2i(ceili(rect.size.x*px),ceili(rect.size.y*px))
-		color = Image.create(tam.x,tam.y,false,Image.FORMAT_RGBA8)
-		humedad = Image.create(tam.x,tam.y,false,Image.FORMAT_L8)
+		tam = Vector2i(ceili(rect.size.x * px), ceili(rect.size.y * px))
+		color = Image.create(tam.x, tam.y, false, Image.FORMAT_RGBA8)
+		humedad = Image.create(tam.x, tam.y, false, Image.FORMAT_L8)
 		tex_color = ImageTexture.create_from_image(color)
 		tex_humedad = ImageTexture.create_from_image(humedad)
 
 	## Luz horneada sin sombreado (reflejos en el agua) en el rectángulo XZ `donde`.
-	func reflejos(textura:Texture2D, donde:Rect2):
-		material.set_shader_parameter("reflejos",textura)
-		material.set_shader_parameter("zona_reflejos",Vector4(donde.position.x,donde.position.y,1.0/donde.size.x,1.0/donde.size.y))
+	func reflejos(textura: Texture2D, donde: Rect2):
+		material.set_shader_parameter("reflejos", textura)
+		material.set_shader_parameter(
+			"zona_reflejos", Vector4(donde.position.x, donde.position.y, 1.0 / donde.size.x, 1.0 / donde.size.y)
+		)
 
-	func contiene(p:Vector3) -> bool:
-		return zona.has_point(Vector2(p.x,p.z)) and absf(p.y-alto)<.03
+	func contiene(p: Vector3) -> bool:
+		return zona.has_point(Vector2(p.x, p.z)) and absf(p.y - alto) < .03
 
 	## Rectángulo de píxeles que ocupa una mancha (con su giro), recortado a la máscara.
 	func caja(m) -> Rect2i:
-		var radio:float = m.tam.length()*.5
-		var c := (Vector2(m.pos.x,m.pos.z)-zona.position)*px
-		var r := Rect2i(Vector2i(floori(c.x-radio*px)-1,floori(c.y-radio*px)-1),Vector2i(ceili(radio*px*2.0)+3,ceili(radio*px*2.0)+3))
-		return r.intersection(Rect2i(Vector2i.ZERO,tam))
+		var radio: float = m.tam.length() * .5
+		var c := (Vector2(m.pos.x, m.pos.z) - zona.position) * px
+		var r := Rect2i(
+			Vector2i(floori(c.x - radio * px) - 1, floori(c.y - radio * px) - 1),
+			Vector2i(ceili(radio * px * 2.0) + 3, ceili(radio * px * 2.0) + 3)
+		)
+		return r.intersection(Rect2i(Vector2i.ZERO, tam))
 
 	## Vuelve a pintar un rectángulo desde cero con todas las manchas que lo tocan, en orden.
-	func repintar(r:Rect2i):
-		if r.size.x<=0 or r.size.y<=0: return
-		color.fill_rect(r,Color(0,0,0,0))
-		humedad.fill_rect(r,Color(0,0,0))
+	func repintar(r: Rect2i):
+		if r.size.x <= 0 or r.size.y <= 0:
+			return
+		color.fill_rect(r, Color(0, 0, 0, 0))
+		humedad.fill_rect(r, Color(0, 0, 0))
 		for m in marcas:
-			if m.fuerza<=0.0: continue
-			var parte:Rect2i = m.caja.intersection(r)
-			if parte.size.x<=0 or parte.size.y<=0: continue
-			var forma:Image = m.muestra
+			if m.fuerza <= 0.0:
+				continue
+			var parte: Rect2i = m.caja.intersection(r)
+			if parte.size.x <= 0 or parte.size.y <= 0:
+				continue
+			var forma: Image = m.muestra
 			var ancho := forma.get_width()
 			var largo := forma.get_height()
-			var giro := Vector2(cos(m.yaw),sin(m.yaw))
-			var tinte:Color = m.color
-			var medida:Vector2 = m.tam
-			var centro := Vector2(m.pos.x,m.pos.z)
-			var fuerza:float = m.fuerza*tinte.a
-			var humedo:float = m.humedad
-			for y in range(parte.position.y,parte.end.y):
-				for x in range(parte.position.x,parte.end.x):
-					var d := zona.position+Vector2(x+.5,y+.5)/px-centro
+			var giro := Vector2(cos(m.yaw), sin(m.yaw))
+			var tinte: Color = m.color
+			var medida: Vector2 = m.tam
+			var centro := Vector2(m.pos.x, m.pos.z)
+			var fuerza: float = m.fuerza * tinte.a
+			var humedo: float = m.humedad
+			for y in range(parte.position.y, parte.end.y):
+				for x in range(parte.position.x, parte.end.x):
+					var d := zona.position + Vector2(x + .5, y + .5) / px - centro
 					# Al espacio del plano que reemplaza: u sobre su X local y v sobre su Z local.
-					var u := (d.x*giro.x-d.y*giro.y)/medida.x+.5
-					var v := (d.x*giro.y+d.y*giro.x)/medida.y+.5
-					if u<0.0 or u>=1.0 or v<0.0 or v>=1.0: continue
-					var a := forma.get_pixel(int(u*ancho),int(v*largo)).a*fuerza
-					if a<=.003: continue
-					var antes := color.get_pixel(x,y)
-					var junta := a+antes.a*(1.0-a)
-					var c := (Color(tinte.r,tinte.g,tinte.b)*a+Color(antes.r,antes.g,antes.b)*antes.a*(1.0-a))/junta
+					var u := (d.x * giro.x - d.y * giro.y) / medida.x + .5
+					var v := (d.x * giro.y + d.y * giro.x) / medida.y + .5
+					if u < 0.0 or u >= 1.0 or v < 0.0 or v >= 1.0:
+						continue
+					var a := forma.get_pixel(int(u * ancho), int(v * largo)).a * fuerza
+					if a <= .003:
+						continue
+					var antes := color.get_pixel(x, y)
+					var junta := a + antes.a * (1.0 - a)
+					var c := (
+						(Color(tinte.r, tinte.g, tinte.b) * a + Color(antes.r, antes.g, antes.b) * antes.a * (1.0 - a))
+						/ junta
+					)
 					c.a = junta
-					color.set_pixel(x,y,c)
-					var h := (humedo*a+humedad.get_pixel(x,y).r*antes.a*(1.0-a))/junta
-					humedad.set_pixel(x,y,Color(h,h,h))
+					color.set_pixel(x, y, c)
+					var h := (humedo * a + humedad.get_pixel(x, y).r * antes.a * (1.0 - a)) / junta
+					humedad.set_pixel(x, y, Color(h, h, h))
 		if not _pendiente:
 			_pendiente = true
-			Engine.get_main_loop().process_frame.connect(_subir,CONNECT_ONE_SHOT)
+			Engine.get_main_loop().process_frame.connect(_subir, CONNECT_ONE_SHOT)
 
 	## Sube la máscara a la placa una vez por cuadro, por más manchas que hayan cambiado.
 	func _subir():
@@ -214,39 +251,47 @@ class Piso extends RefCounted:
 		tex_color.update(color)
 		tex_humedad.update(humedad)
 
+
 ## Una mancha: vive pintada en un piso o, si no cae sobre ninguno, como plano suelto.
-class Mancha extends RefCounted:
+class Mancha:
+	extends RefCounted
 	# El piso guarda sus manchas; la mancha lo mira de reojo para no armar un ciclo que nunca se libera.
-	var _piso:WeakRef
-	var piso:Piso:
-		get: return _piso.get_ref() if _piso else null
-		set(v): _piso = weakref(v) if v else null
-	var nodo:MeshInstance3D
-	var pos:Vector3
-	var tam:Vector2
-	var color:Color
-	var yaw:float
-	var humedad:float
-	var muestra:Image
-	var caja:Rect2i
+	var _piso: WeakRef
+	var piso: Piso:
+		get:
+			return _piso.get_ref() if _piso else null
+		set(v):
+			_piso = weakref(v) if v else null
+	var nodo: MeshInstance3D
+	var pos: Vector3
+	var tam: Vector2
+	var color: Color
+	var yaw: float
+	var humedad: float
+	var muestra: Image
+	var caja: Rect2i
 	var fuerza := 1.0:
 		set(v):
-			v = clampf(v,0.0,1.0)
-			if v==fuerza: return
+			v = clampf(v, 0.0, 1.0)
+			if v == fuerza:
+				return
 			fuerza = v
-			if piso: piso.repintar(caja)
+			if piso:
+				piso.repintar(caja)
 			elif nodo:
 				nodo.material_override.albedo_color.a = v
-				nodo.visible = v>0.0
+				nodo.visible = v > 0.0
 
-var _pisos:Array[Piso] = []
-var _shader_piso:Shader
+
+var _pisos: Array[Piso] = []
+var _shader_piso: Shader
 var _muestras := {}
+
 
 ## Convierte el material de un piso en uno que se puede ensuciar. `zona` es el rectángulo XZ de mundo
 ## donde se pinta y `px` los píxeles por metro de la máscara. Con `uv1_world_triplanar` el dibujo del
 ## piso sigue las coordenadas de mundo, como lo hacía el material original.
-func piso(n:MeshInstance3D, base:StandardMaterial3D, zona:Rect2, alto:float, px:=64.0) -> Piso:
+func piso(n: MeshInstance3D, base: StandardMaterial3D, zona: Rect2, alto: float, px := 64.0) -> Piso:
 	if not _shader_piso:
 		_shader_piso = Shader.new()
 		_shader_piso.code = """shader_type spatial;
@@ -298,52 +343,68 @@ void fragment() {
 	ALBEDO = color;
 	ROUGHNESS = rug;
 }"""
-	var p := Piso.new(zona,alto,px)
+	var p := Piso.new(zona, alto, px)
 	var m := ShaderMaterial.new()
 	m.shader = _shader_piso
-	m.set_shader_parameter("base",base.albedo_texture)
-	m.set_shader_parameter("tinte",base.albedo_color)
-	m.set_shader_parameter("mundo",base.uv1_world_triplanar)
-	m.set_shader_parameter("escala",Vector2(base.uv1_scale.x,base.uv1_scale.y))
-	m.set_shader_parameter("corrimiento",Vector2(base.uv1_offset.x,base.uv1_offset.y))
-	m.set_shader_parameter("rugosidad",base.roughness)
-	m.set_shader_parameter("suciedad",p.tex_color)
-	m.set_shader_parameter("humedad",p.tex_humedad)
-	m.set_shader_parameter("zona",Vector4(zona.position.x,zona.position.y,1.0/zona.size.x,1.0/zona.size.y))
+	m.set_shader_parameter("base", base.albedo_texture)
+	m.set_shader_parameter("tinte", base.albedo_color)
+	m.set_shader_parameter("mundo", base.uv1_world_triplanar)
+	m.set_shader_parameter("escala", Vector2(base.uv1_scale.x, base.uv1_scale.y))
+	m.set_shader_parameter("corrimiento", Vector2(base.uv1_offset.x, base.uv1_offset.y))
+	m.set_shader_parameter("rugosidad", base.roughness)
+	m.set_shader_parameter("suciedad", p.tex_color)
+	m.set_shader_parameter("humedad", p.tex_humedad)
+	m.set_shader_parameter("zona", Vector4(zona.position.x, zona.position.y, 1.0 / zona.size.x, 1.0 / zona.size.y))
 	n.material_override = m
 	p.material = m
 	_pisos.append(p)
 	return p
 
+
 ## Ensucia el piso que hay en `pos`: barro, aceite o una pisada pintados en el mismo piso, con el
 ## borde fundido. `tam` y `yaw` son los del plano que ocuparía. Si ahí no hay un piso que se pueda
 ## ensuciar (una mesada, la vereda de afuera), queda como plano pegado a la superficie en `padre`.
 ## Devuelve la mancha: con `fuerza` se desvanece al limpiarla.
-func ensuciar(pos:Vector3, tam:Vector2, color:String, forma:="barro", semilla:=0, yaw:=0.0, padre:Node3D=null, fuerza:=1.0) -> Mancha:
+func ensuciar(
+	pos: Vector3,
+	tam: Vector2,
+	color: String,
+	forma := "barro",
+	semilla := 0,
+	yaw := 0.0,
+	padre: Node3D = null,
+	fuerza := 1.0
+) -> Mancha:
 	var m := Mancha.new()
 	m.pos = pos
 	m.tam = tam
 	m.color = Color(color)
 	m.yaw = yaw
-	m.humedad = .36 if forma=="pisada" else .92
+	m.humedad = .36 if forma == "pisada" else .92
 	# El piso visible es el más alto de los que tocan ese punto: el del shop sobre el playón.
 	for p in _pisos:
-		if p.contiene(pos) and (not m.piso or p.alto>m.piso.alto): m.piso = p
+		if p.contiene(pos) and (not m.piso or p.alto > m.piso.alto):
+			m.piso = p
 	if m.piso:
-		m.muestra = _muestra(forma,semilla%4,Vector2i(ceili(tam.x*m.piso.px*2.0),ceili(tam.y*m.piso.px*2.0)))
+		m.muestra = _muestra(
+			forma, semilla % 4, Vector2i(ceili(tam.x * m.piso.px * 2.0), ceili(tam.y * m.piso.px * 2.0))
+		)
 		m.caja = m.piso.caja(m)
 		m.fuerza = fuerza
 		m.piso.marcas.append(m)
-		if fuerza>0.0: m.piso.repintar(m.caja)
+		if fuerza > 0.0:
+			m.piso.repintar(m.caja)
 	elif padre:
-		m.nodo = mancha(padre,pos+Vector3.UP*.0015,tam,color,forma,semilla,yaw)
+		m.nodo = mancha(padre, pos + Vector3.UP * .0015, tam, color, forma, semilla, yaw)
 		m.fuerza = fuerza
-		m.nodo.visible = fuerza>0.0
+		m.nodo.visible = fuerza > 0.0
 	return m
 
+
 ## Saca la mancha del piso (o el plano suelto) para siempre.
-func limpiar(m:Mancha):
-	if not m: return
+func limpiar(m: Mancha):
+	if not m:
+		return
 	if m.piso:
 		m.piso.marcas.erase(m)
 		m.piso.repintar(m.caja)
@@ -352,28 +413,32 @@ func limpiar(m:Mancha):
 		m.nodo.queue_free()
 		m.nodo = null
 
+
 ## Forma de la mancha achicada a la resolución de la máscara, así el borde no se serrucha.
-func _muestra(forma:String, variante:int, lado:Vector2i) -> Image:
-	lado = lado.clamp(Vector2i(4,4),Vector2i(64,64))
-	var clave := "%s%d/%d/%d" % [forma,variante,lado.x,lado.y]
+func _muestra(forma: String, variante: int, lado: Vector2i) -> Image:
+	lado = lado.clamp(Vector2i(4, 4), Vector2i(64, 64))
+	var clave := "%s%d/%d/%d" % [forma, variante, lado.x, lado.y]
 	if not _muestras.has(clave):
-		var img:Image = _imagen_mancha(forma,variante).duplicate()
-		img.resize(lado.x,lado.y,Image.INTERPOLATE_BILINEAR)
+		var img: Image = _imagen_mancha(forma, variante).duplicate()
+		img.resize(lado.x, lado.y, Image.INTERPOLATE_BILINEAR)
 		_muestras[clave] = img
 	return _muestras[clave]
 
+
 ## Mancha plana suelta, para lo que no es piso: el agua en la mesada o las manos en el vidrio.
 ## No tiene espesor y el borde se funde. Devuelve el plano con su propio material para poder desvanecerlo.
-func mancha(parent:Node3D, pos:Vector3, tam:Vector2, color:String, forma:="barro", semilla:=0, yaw:=0.0) -> MeshInstance3D:
+func mancha(
+	parent: Node3D, pos: Vector3, tam: Vector2, color: String, forma := "barro", semilla := 0, yaw := 0.0
+) -> MeshInstance3D:
 	var n := MeshInstance3D.new()
 	var plano := PlaneMesh.new()
 	plano.size = tam
 	n.mesh = plano
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = _textura_mancha(forma,semilla%4)
+	m.albedo_texture = _textura_mancha(forma, semilla % 4)
 	m.albedo_color = Color(color)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = .32 if forma!="pisada" else .6
+	m.roughness = .32 if forma != "pisada" else .6
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	n.material_override = m
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -382,69 +447,79 @@ func mancha(parent:Node3D, pos:Vector3, tam:Vector2, color:String, forma:="barro
 	parent.add_child(n)
 	return n
 
-func _textura_mancha(forma:String, variante:int) -> ImageTexture:
-	var clave := forma+str(variante)
-	if not _texturas_mancha.has(clave): _texturas_mancha[clave] = ImageTexture.create_from_image(_imagen_mancha(forma,variante))
+
+func _textura_mancha(forma: String, variante: int) -> ImageTexture:
+	var clave := forma + str(variante)
+	if not _texturas_mancha.has(clave):
+		_texturas_mancha[clave] = ImageTexture.create_from_image(_imagen_mancha(forma, variante))
 	return _texturas_mancha[clave]
 
-func _imagen_mancha(forma:String, variante:int) -> Image:
-	var clave := forma+str(variante)
-	if _imagenes_mancha.has(clave): return _imagenes_mancha[clave]
+
+func _imagen_mancha(forma: String, variante: int) -> Image:
+	var clave := forma + str(variante)
+	if _imagenes_mancha.has(clave):
+		return _imagenes_mancha[clave]
 	var lado := 64
-	var img := Image.create(lado,lado,false,Image.FORMAT_RGBA8)
+	var img := Image.create(lado, lado, false, Image.FORMAT_RGBA8)
 	var ruido := FastNoiseLite.new()
-	ruido.seed = 412+variante*31+(7 if forma=="pisada" else 0)
+	ruido.seed = 412 + variante * 31 + (7 if forma == "pisada" else 0)
 	ruido.frequency = .09
 	for y in lado:
 		for x in lado:
-			var u := (x+.5)/lado*2.0-1.0
-			var v := (y+.5)/lado*2.0-1.0
+			var u := (x + .5) / lado * 2.0 - 1.0
+			var v := (y + .5) / lado * 2.0 - 1.0
 			var a := 0.0
-			if forma=="mano":
+			if forma == "mano":
 				# Palma apoyada en un vidrio: la palma carga más barro que los dedos y el pulgar se abre.
-				var palma := 1.0-Vector2(u/.5,(v-.3)/.42).length()
+				var palma := 1.0 - Vector2(u / .5, (v - .3) / .42).length()
 				var dedos := 0.0
-				for d in [[-.36,-.62,.1],[-.12,-.78,.11],[.12,-.74,.11],[.35,-.52,.095]]:
-					dedos = maxf(dedos,_trazo(Vector2(u,v),Vector2(d[0]*.85,-.05),Vector2(d[0],d[1]),d[2]))
-				var pulgar := _trazo(Vector2(u,v),Vector2(.38,.3),Vector2(.74,-.02),.1)
-				a = clampf(maxf(palma*4.0,maxf(dedos,pulgar)*.8),0.0,1.0)
-				a *= .55+.45*ruido.get_noise_2d(x*3.0,y*3.0)
-			elif forma=="pisada":
+				for d in [[-.36, -.62, .1], [-.12, -.78, .11], [.12, -.74, .11], [.35, -.52, .095]]:
+					dedos = maxf(dedos, _trazo(Vector2(u, v), Vector2(d[0] * .85, -.05), Vector2(d[0], d[1]), d[2]))
+				var pulgar := _trazo(Vector2(u, v), Vector2(.38, .3), Vector2(.74, -.02), .1)
+				a = clampf(maxf(palma * 4.0, maxf(dedos, pulgar) * .8), 0.0, 1.0)
+				a *= .55 + .45 * ruido.get_noise_2d(x * 3.0, y * 3.0)
+			elif forma == "pisada":
 				# Suela de bota: puntera ancha, arco angosto y taco, con dibujo de tacos.
-				var punta := 1.0-Vector2(u/.82,(v+.38)/.58).length()
-				var taco := 1.0-Vector2(u/.66,(v-.58)/.36).length()
-				var arco := 1.0-Vector2(u/.5,(v-.12)/.45).length()
-				a = clampf(maxf(maxf(punta,taco),arco)*5.0,0.0,1.0)
-				if int((v+1.0)*9.0)%2==0: a *= .78
-				a *= .75+.25*ruido.get_noise_2d(x*2.0,y*2.0)
+				var punta := 1.0 - Vector2(u / .82, (v + .38) / .58).length()
+				var taco := 1.0 - Vector2(u / .66, (v - .58) / .36).length()
+				var arco := 1.0 - Vector2(u / .5, (v - .12) / .45).length()
+				a = clampf(maxf(maxf(punta, taco), arco) * 5.0, 0.0, 1.0)
+				if int((v + 1.0) * 9.0) % 2 == 0:
+					a *= .78
+				a *= .75 + .25 * ruido.get_noise_2d(x * 2.0, y * 2.0)
 			else:
 				# Borde irregular que se desvanece y un centro más cargado.
-				var r := Vector2(u,v).length()+ruido.get_noise_2d(x,y)*.32
-				a = clampf((1.0-r)*2.6,0.0,1.0)
-				a *= .78+.22*ruido.get_noise_2d(x*3.0+50,y*3.0)
-			img.set_pixel(x,y,Color(1,1,1,clampf(a,0.0,1.0)))
+				var r := Vector2(u, v).length() + ruido.get_noise_2d(x, y) * .32
+				a = clampf((1.0 - r) * 2.6, 0.0, 1.0)
+				a *= .78 + .22 * ruido.get_noise_2d(x * 3.0 + 50, y * 3.0)
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(a, 0.0, 1.0)))
 	_imagenes_mancha[clave] = img
 	return img
 
+
 # Cápsula de `a` a `b` con radio `r`: 1 en el eje, 0 en el borde.
-func _trazo(p:Vector2, a:Vector2, b:Vector2, r:float) -> float:
-	var ab := b-a
-	var k := clampf((p-a).dot(ab)/ab.length_squared(),0.0,1.0)
-	return clampf((1.0-p.distance_to(a+ab*k)/r)*3.0,0.0,1.0)
+func _trazo(p: Vector2, a: Vector2, b: Vector2, r: float) -> float:
+	var ab := b - a
+	var k := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+	return clampf((1.0 - p.distance_to(a + ab * k) / r) * 3.0, 0.0, 1.0)
+
 
 ## Rectángulo de la etiqueta en el atlas (posición y tamaño en UV), sin el margen de la celda.
-func celda(id:String) -> Rect2:
-	var n:int = MARCAS.PRODUCTOS[id].celda
-	var paso := Vector2(1.0/MARCAS.COLUMNAS,1.0/MARCAS.FILAS)
-	var borde := paso*MARCAS.MARGEN*1.06
-	return Rect2(Vector2(n%MARCAS.COLUMNAS,n/MARCAS.COLUMNAS)*paso+borde,paso-borde*2.0)
+func celda(id: String) -> Rect2:
+	var n: int = MARCAS.PRODUCTOS[id].celda
+	var paso := Vector2(1.0 / MARCAS.COLUMNAS, 1.0 / MARCAS.FILAS)
+	var borde := paso * MARCAS.MARGEN * 1.06
+	return Rect2(Vector2(n % MARCAS.COLUMNAS, n / MARCAS.COLUMNAS) * paso + borde, paso - borde * 2.0)
 
-func marca(id:String) -> Dictionary:
+
+func marca(id: String) -> Dictionary:
 	return MARCAS.PRODUCTOS[id]
+
 
 ## Material compartido por las etiquetas en MultiMesh: cada instancia lleva su celda en INSTANCE_CUSTOM.
 func material_atlas() -> ShaderMaterial:
-	if _material_atlas: return _material_atlas
+	if _material_atlas:
+		return _material_atlas
 	var sh := Shader.new()
 	sh.code = """shader_type spatial;
 render_mode cull_back;
@@ -456,17 +531,18 @@ void fragment() {
 }"""
 	_material_atlas = ShaderMaterial.new()
 	_material_atlas.shader = sh
-	_material_atlas.set_shader_parameter("atlas",ATLAS)
+	_material_atlas.set_shader_parameter("atlas", ATLAS)
 	return _material_atlas
 
+
 ## Material de una sola marca, para piezas sueltas fuera de los lotes.
-func material_marca(id:String) -> StandardMaterial3D:
+func material_marca(id: String) -> StandardMaterial3D:
 	if not _materiales_marca.has(id):
 		var r := celda(id)
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = ATLAS
-		m.uv1_scale = Vector3(r.size.x,r.size.y,1)
-		m.uv1_offset = Vector3(r.position.x,r.position.y,0)
+		m.uv1_scale = Vector3(r.size.x, r.size.y, 1)
+		m.uv1_offset = Vector3(r.position.x, r.position.y, 0)
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -474,48 +550,52 @@ func material_marca(id:String) -> StandardMaterial3D:
 		_materiales_marca[id] = m
 	return _materiales_marca[id]
 
+
 ## Plano impreso de ancho x alto que mira a +Z local; `inclinar` lo acuesta (-PI/2 mira arriba).
-func etiqueta(parent:Node3D, pos:Vector3, tam:Vector2, id:String, yaw:=0.0, inclinar:=0.0) -> MeshInstance3D:
+func etiqueta(parent: Node3D, pos: Vector3, tam: Vector2, id: String, yaw := 0.0, inclinar := 0.0) -> MeshInstance3D:
 	var n := MeshInstance3D.new()
 	n.mesh = _quad
 	n.material_override = material_marca(id)
 	n.position = pos
-	n.rotation = Vector3(inclinar,yaw,0)
-	n.scale = Vector3(tam.x,tam.y,1)
+	n.rotation = Vector3(inclinar, yaw, 0)
+	n.scale = Vector3(tam.x, tam.y, 1)
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(n)
 	return n
 
+
 ## Etiqueta envolvente de botella o lata, con un logo de frente hacia +Z.
-func etiqueta_tubo(parent:Node3D, pos:Vector3, radio:float, alto:float, id:String) -> MeshInstance3D:
+func etiqueta_tubo(parent: Node3D, pos: Vector3, radio: float, alto: float, id: String) -> MeshInstance3D:
 	var n := MeshInstance3D.new()
 	n.mesh = tubo()
 	n.material_override = material_marca(id)
 	n.position = pos
-	n.rotation.y = -PI/2
-	n.scale = Vector3(radio,alto,radio)
+	n.rotation.y = -PI / 2
+	n.scale = Vector3(radio, alto, radio)
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(n)
 	return n
 
+
 ## Tubo abierto de radio y alto 1, con U alrededor y V de arriba abajo.
 func tubo() -> ArrayMesh:
-	if _tubo: return _tubo
+	if _tubo:
+		return _tubo
 	var lados := 14
 	var v := PackedVector3Array()
 	var nor := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var idx := PackedInt32Array()
-	for i in lados+1:
-		var a := float(i)/lados*TAU
-		var d := Vector3(sin(a),0,cos(a))
+	for i in lados + 1:
+		var a := float(i) / lados * TAU
+		var d := Vector3(sin(a), 0, cos(a))
 		for k in 2:
-			v.append(d+Vector3.UP*(.5-k))
+			v.append(d + Vector3.UP * (.5 - k))
 			nor.append(d)
-			uv.append(Vector2(float(i)/lados,k))
+			uv.append(Vector2(float(i) / lados, k))
 	for i in lados:
-		var b := i*2
-		idx.append_array([b,b+2,b+1,b+1,b+2,b+3])
+		var b := i * 2
+		idx.append_array([b, b + 2, b + 1, b + 1, b + 2, b + 3])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v
@@ -523,50 +603,59 @@ func tubo() -> ArrayMesh:
 	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_INDEX] = idx
 	_tubo = ArrayMesh.new()
-	_tubo.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
+	_tubo.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return _tubo
+
 
 ## Funde en pocas mallas las cajas sueltas de `raiz` que nadie más vuelve a tocar: color liso, sin
 ## brillo ni transparencia y sin hijos. Cada caja era una llamada de dibujo (más una por luz).
 ## Las agrupa por celdas de `celda` metros, así cada malla sigue alcanzada por las mismas pocas luces.
 ## No toca lo que el script de `raiz` guarda en sus variables ni lo que se pasa en `guardar`.
-func fundir(raiz:Node3D, guardar:Array = [], celda := 4.0) -> int:
+func fundir(raiz: Node3D, guardar: Array = [], celda := 4.0) -> int:
 	# El diagnóstico de titileo necesita ver cada caja por separado.
-	if "--sin-fundir" in OS.get_cmdline_user_args(): return 0
+	if "--sin-fundir" in OS.get_cmdline_user_args():
+		return 0
 	var tocados := {}
-	for n in guardar: tocados[n] = true
+	for n in guardar:
+		tocados[n] = true
 	for p in raiz.get_property_list():
-		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE: _referidos(raiz.get(p.name),tocados)
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			_referidos(raiz.get(p.name), tocados)
 	var lisos := {}
 	for m in _materials.values():
-		if not m.emission_enabled: lisos[m] = true
+		if not m.emission_enabled:
+			lisos[m] = true
 	var grupos := {}
 	var fundidas := 0
 	for n in raiz.get_children():
-		if not (n is MeshInstance3D) or tocados.has(n) or n.mesh!=_cube or not n.visible: continue
-		if n.get_child_count()>0 or not lisos.has(n.material_override) or n.get_groups().size()>0: continue
-		var clave := Vector3i(floori(n.position.x/celda),floori(n.position.z/celda),n.cast_shadow)
-		if not grupos.has(clave): grupos[clave] = []
+		if not (n is MeshInstance3D) or tocados.has(n) or n.mesh != _cube or not n.visible:
+			continue
+		if n.get_child_count() > 0 or not lisos.has(n.material_override) or n.get_groups().size() > 0:
+			continue
+		var clave := Vector3i(floori(n.position.x / celda), floori(n.position.z / celda), n.cast_shadow)
+		if not grupos.has(clave):
+			grupos[clave] = []
 		grupos[clave].append(n)
 	var cubo := _cube.get_mesh_arrays()
-	var vertices:PackedVector3Array = cubo[Mesh.ARRAY_VERTEX]
-	var normales:PackedVector3Array = cubo[Mesh.ARRAY_NORMAL]
+	var vertices: PackedVector3Array = cubo[Mesh.ARRAY_VERTEX]
+	var normales: PackedVector3Array = cubo[Mesh.ARRAY_NORMAL]
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true
 	mat.roughness = 0.92
 	for clave in grupos:
-		if grupos[clave].size()<2: continue
+		if grupos[clave].size() < 2:
+			continue
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for n in grupos[clave]:
-			var t:Transform3D = n.transform
+			var t: Transform3D = n.transform
 			var giro := t.basis.inverse().transposed()
-			var tinte:Color = n.material_override.albedo_color
+			var tinte: Color = n.material_override.albedo_color
 			for i in cubo[Mesh.ARRAY_INDEX]:
 				st.set_color(tinte)
-				st.set_normal((giro*normales[i]).normalized())
-				st.add_vertex(t*vertices[i])
+				st.set_normal((giro * normales[i]).normalized())
+				st.add_vertex(t * vertices[i])
 			raiz.remove_child(n)
 			n.queue_free()
 			fundidas += 1
@@ -578,27 +667,32 @@ func fundir(raiz:Node3D, guardar:Array = [], celda := 4.0) -> int:
 		raiz.add_child(junta)
 	return fundidas
 
-func _referidos(v, tocados:Dictionary):
-	if v is Node: tocados[v] = true
+
+func _referidos(v, tocados: Dictionary):
+	if v is Node:
+		tocados[v] = true
 	elif v is Array:
-		for x in v: _referidos(x,tocados)
+		for x in v:
+			_referidos(x, tocados)
 	elif v is Dictionary:
 		for k in v:
-			_referidos(k,tocados)
-			_referidos(v[k],tocados)
+			_referidos(k, tocados)
+			_referidos(v[k], tocados)
+
 
 ## Carteles de afuera y de los locales chicos: un atlas pintado por herramientas/carteles.py y la tabla
 ## carteles.gd (página, celda, medida en metros, luz y recorte). Cada página es una textura: la 0 lleva
 ## el shop, la gomería y el playón; la 1, las afueras. Comparten pocos materiales por página.
 const CARTELES = preload("res://carteles.gd")
-const ATLAS_CARTELES := [preload("res://texturas/carteles.png"),preload("res://texturas/carteles_2.png")]
+const ATLAS_CARTELES := [preload("res://texturas/carteles.png"), preload("res://texturas/carteles_2.png")]
 var _mallas_cartel := {}
 var _materiales_cartel := {}
 
+
 ## Material de los carteles: opaco, recortado por alfa (pintura sobre la pared, chapa con esquinas) o
 ## retroiluminado con `luz` de brillo.
-func material_cartel(recorte:bool, luz:float, pagina:=0) -> StandardMaterial3D:
-	var clave := "%s/%s/%d" % [recorte,luz,pagina]
+func material_cartel(recorte: bool, luz: float, pagina := 0) -> StandardMaterial3D:
+	var clave := "%s/%s/%d" % [recorte, luz, pagina]
 	if not _materiales_cartel.has(clave):
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = ATLAS_CARTELES[pagina]
@@ -607,7 +701,7 @@ func material_cartel(recorte:bool, luz:float, pagina:=0) -> StandardMaterial3D:
 		if recorte:
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 			m.alpha_scissor_threshold = .5
-		if luz>0.0:
+		if luz > 0.0:
 			m.emission_enabled = true
 			m.emission_texture = ATLAS_CARTELES[pagina]
 			m.emission = Color.WHITE
@@ -615,72 +709,141 @@ func material_cartel(recorte:bool, luz:float, pagina:=0) -> StandardMaterial3D:
 		_materiales_cartel[clave] = m
 	return _materiales_cartel[clave]
 
+
 ## Medida en metros del cartel `id`.
-func tam_cartel(id:String) -> Vector2:
+func tam_cartel(id: String) -> Vector2:
 	return CARTELES.CARTELES[id].tam
 
+
 ## Un lugar marcado en la pintura del cartel (carteles.py `L.punto`), en metros desde el centro, +y arriba.
-func punto_cartel(id:String, nombre:String) -> Vector2:
+func punto_cartel(id: String, nombre: String) -> Vector2:
 	return CARTELES.CARTELES[id].puntos[nombre]
 
+
 ## Plano del cartel con sus coordenadas del atlas ya puestas: así todos comparten material.
-func _malla_cartel(id:String) -> ArrayMesh:
-	if _mallas_cartel.has(id): return _mallas_cartel[id]
-	var d:Dictionary = CARTELES.CARTELES[id]
-	var t:Vector2 = d.tam*.5
-	var r:Rect2 = d.uv
+func _malla_cartel(id: String) -> ArrayMesh:
+	if _mallas_cartel.has(id):
+		return _mallas_cartel[id]
+	var d: Dictionary = CARTELES.CARTELES[id]
+	var t: Vector2 = d.tam * .5
+	var r: Rect2 = d.uv
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-t.x,t.y,0),Vector3(t.x,t.y,0),Vector3(t.x,-t.y,0),Vector3(-t.x,-t.y,0)])
-	arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK,Vector3.BACK,Vector3.BACK,Vector3.BACK])
-	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)])
-	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0,1,2,0,2,3])
+	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array(
+		[Vector3(-t.x, t.y, 0), Vector3(t.x, t.y, 0), Vector3(t.x, -t.y, 0), Vector3(-t.x, -t.y, 0)]
+	)
+	arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array(
+		[r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	)
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
 	var malla := ArrayMesh.new()
-	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
+	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	_mallas_cartel[id] = malla
 	return malla
 
+
 ## Cartel pintado `id` mirando a +Z local, con el centro en `pos`; `inclinar` lo acuesta (-PI/2 mira
 ## arriba, para lo pintado en el piso). Lleva la meta `leyenda` con lo que dice, sacado del guion.
-func letrero(parent:Node3D, id:String, pos:Vector3, yaw:=0.0, inclinar:=0.0) -> MeshInstance3D:
-	var d:Dictionary = CARTELES.CARTELES[id]
+func letrero(parent: Node3D, id: String, pos: Vector3, yaw := 0.0, inclinar := 0.0) -> MeshInstance3D:
+	var d: Dictionary = CARTELES.CARTELES[id]
 	var n := MeshInstance3D.new()
-	n.name = "Cartel_"+id
+	n.name = "Cartel_" + id
 	n.mesh = _malla_cartel(id)
-	n.material_override = material_cartel(d.recorte,d.luz,d.pagina)
+	n.material_override = material_cartel(d.recorte, d.luz, d.pagina)
 	n.position = pos
-	n.rotation = Vector3(inclinar,yaw,0)
+	n.rotation = Vector3(inclinar, yaw, 0)
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	n.set_meta("leyenda",CARTELES.leyenda(id))
+	n.set_meta("leyenda", CARTELES.leyenda(id))
 	parent.add_child(n)
 	return n
+
 
 ## Marco de chapa plegada para un cartel de `tam` que mira a +Z girado `yaw`: contrachapa atrás de
 ## `prof` metros, cuatro cantos que asoman medio centímetro y bulones en las esquinas.
 ## Son cajas sueltas en `parent`: fundir() las junta en la malla del lugar.
-func bastidor(parent:Node3D, pos:Vector3, tam:Vector2, yaw:=0.0, color:="#3a3f40", canto:=.03, prof:=.04, bulones:=true):
-	var giro := Basis(Vector3.UP,yaw)
-	box(parent,pos+giro*Vector3(0,0,-(prof+.004)*.5),Vector3(tam.x+canto*2,tam.y+canto*2,prof-.004),color,false,0.0,yaw)
-	for s in [-1,1]:
-		box(parent,pos+giro*Vector3(0,s*(tam.y+canto)*.5,-prof*.5+.003),Vector3(tam.x+canto*2,canto,prof+.006),color,false,0.0,yaw)
-		box(parent,pos+giro*Vector3(s*(tam.x+canto)*.5,0,-prof*.5+.003),Vector3(canto,tam.y,prof+.006),color,false,0.0,yaw)
+func bastidor(
+	parent: Node3D,
+	pos: Vector3,
+	tam: Vector2,
+	yaw := 0.0,
+	color := "#3a3f40",
+	canto := .03,
+	prof := .04,
+	bulones := true
+):
+	var giro := Basis(Vector3.UP, yaw)
+	box(
+		parent,
+		pos + giro * Vector3(0, 0, -(prof + .004) * .5),
+		Vector3(tam.x + canto * 2, tam.y + canto * 2, prof - .004),
+		color,
+		false,
+		0.0,
+		yaw
+	)
+	for s in [-1, 1]:
+		box(
+			parent,
+			pos + giro * Vector3(0, s * (tam.y + canto) * .5, -prof * .5 + .003),
+			Vector3(tam.x + canto * 2, canto, prof + .006),
+			color,
+			false,
+			0.0,
+			yaw
+		)
+		box(
+			parent,
+			pos + giro * Vector3(s * (tam.x + canto) * .5, 0, -prof * .5 + .003),
+			Vector3(canto, tam.y, prof + .006),
+			color,
+			false,
+			0.0,
+			yaw
+		)
 	if bulones:
-		for x in [-1,1]:
-			for y in [-1,1]:
-				box(parent,pos+giro*Vector3(x*(tam.x+canto)*.5,y*(tam.y+canto)*.5,.008),Vector3(.016,.016,.008),"#8b8a82",false,0.0,yaw)
+		for x in [-1, 1]:
+			for y in [-1, 1]:
+				box(
+					parent,
+					pos + giro * Vector3(x * (tam.x + canto) * .5, y * (tam.y + canto) * .5, .008),
+					Vector3(.016, .016, .008),
+					"#8b8a82",
+					false,
+					0.0,
+					yaw
+				)
+
 
 ## Caño de poste galvanizado con su dado de hormigón y abrazaderas a la altura de `abrazaderas`.
-func poste(parent:Node3D, base:Vector3, alto:float, radio:=.04, color:="#8d8b82", abrazaderas:Array=[]):
-	cyl(parent,base+Vector3.UP*alto*.5,radio,alto,color,8)
-	box(parent,base+Vector3.UP*.04,Vector3(radio*6,.1,radio*6),"#7e7a70",false)
+func poste(parent: Node3D, base: Vector3, alto: float, radio := .04, color := "#8d8b82", abrazaderas: Array = []):
+	cyl(parent, base + Vector3.UP * alto * .5, radio, alto, color, 8)
+	box(parent, base + Vector3.UP * .04, Vector3(radio * 6, .1, radio * 6), "#7e7a70", false)
 	for y in abrazaderas:
-		box(parent,base+Vector3.UP*y,Vector3(radio*2.6,.05,radio*2.6),"#5d5f5a",false)
+		box(parent, base + Vector3.UP * y, Vector3(radio * 2.6, .05, radio * 2.6), "#5d5f5a", false)
+
 
 ## Ménsula de hierro ángulo que sale de la pared en `pos` hacia +Z girada `yaw`, con dos tiras de
 ## alambre que bajan a los agujeros de un cartel colgado de `ancho` metros a `caida` por debajo.
-func mensula(parent:Node3D, pos:Vector3, ancho:float, caida:float, yaw:=0.0, color:="#2c2f30"):
-	var giro := Basis(Vector3.UP,yaw)
-	box(parent,pos,Vector3(ancho+.1,.03,.03),color,false,0.0,yaw)
-	for s in [-1,1]:
-		box(parent,pos+giro*Vector3(s*(ancho*.5+.03),-.04,-.01),Vector3(.03,.1,.03),color,false,0.0,yaw)
-		box(parent,pos+giro*Vector3(s*ancho*.45,-caida*.5,0),Vector3(.006,caida,.006),"#9a988e",false,0.0,yaw)
+func mensula(parent: Node3D, pos: Vector3, ancho: float, caida: float, yaw := 0.0, color := "#2c2f30"):
+	var giro := Basis(Vector3.UP, yaw)
+	box(parent, pos, Vector3(ancho + .1, .03, .03), color, false, 0.0, yaw)
+	for s in [-1, 1]:
+		box(
+			parent,
+			pos + giro * Vector3(s * (ancho * .5 + .03), -.04, -.01),
+			Vector3(.03, .1, .03),
+			color,
+			false,
+			0.0,
+			yaw
+		)
+		box(
+			parent,
+			pos + giro * Vector3(s * ancho * .45, -caida * .5, 0),
+			Vector3(.006, caida, .006),
+			"#9a988e",
+			false,
+			0.0,
+			yaw
+		)

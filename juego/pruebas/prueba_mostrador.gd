@@ -8,118 +8,144 @@ var h
 var m
 var o
 const Escenas = preload("res://escenas_dev.gd")
-const BANDEJA_DESDE := Vector3(-1.44,0,-2.95)
-const CAJA_DESDE := Vector3(-.3,0,3.4)
+const BANDEJA_DESDE := Vector3(-1.44, 0, -2.95)
+const CAJA_DESDE := Vector3(-.3, 0, 3.4)
+
 
 func _initialize():
 	call_deferred("ejecutar")
 
-func verificar(ok:bool,detalle:String):
+
+func verificar(ok: bool, detalle: String):
 	if not ok:
 		fallos += 1
-		printerr("FALLÓ ",detalle,"  cliente=",h.cliente if h else "")
+		printerr("FALLÓ ", detalle, "  cliente=", h.cliente if h else "")
 
-func tecla(k:Key):
+
+func tecla(k: Key):
 	var e := InputEventKey.new()
 	e.keycode = k
 	e.pressed = true
 	j._input(e)
 
-func cuadros(n:int):
-	for i in n: await physics_frame
 
-func escena(id:String) -> int:
+func cuadros(n: int):
+	for i in n:
+		await physics_frame
+
+
+func escena(id: String) -> int:
 	for i in Escenas.ESCENAS.size():
-		if Escenas.ESCENAS[i][0]==id: return i
+		if Escenas.ESCENAS[i][0] == id:
+			return i
 	return -1
 
-func foto(nombre:String):
-	if DisplayServer.get_name()=="headless": return
-	if j.pausa: j.poner_pausa(false)
+
+func foto(nombre: String):
+	if DisplayServer.get_name() == "headless":
+		return
+	if j.pausa:
+		j.poner_pausa(false)
 	j.pista()
-	for i in 3: await process_frame
+	for i in 3:
+		await process_frame
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("/tmp/tn07_"+nombre+".png")
+	root.get_texture().get_image().save_png("/tmp/tn07_" + nombre + ".png")
+
 
 ## Mira algo desde un lugar. Devuelve lo que ofrece [E] el mostrador con lo que hay en la mano.
-func mirar(desde:Vector3,hacia:Vector3) -> String:
-	if j.pausa: j.poner_pausa(false)
+func mirar(desde: Vector3, hacia: Vector3) -> String:
+	if j.pausa:
+		j.poner_pausa(false)
 	var n = j.nico
 	n.position = desde
 	n.velocity = Vector3.ZERO
-	var rumbo:Vector3 = hacia-(desde+Vector3.UP*n.altura)
-	n.rotation.y = atan2(-rumbo.x,-rumbo.z)
-	n.cam.rotation = Vector3(atan2(rumbo.y,Vector2(rumbo.x,rumbo.z).length()),0,0)
+	var rumbo: Vector3 = hacia - (desde + Vector3.UP * n.altura)
+	n.rotation.y = atan2(-rumbo.x, -rumbo.z)
+	n.cam.rotation = Vector3(atan2(rumbo.y, Vector2(rumbo.x, rumbo.z).length()), 0, 0)
 	await cuadros(2)
 	j.blanco = n.apuntar(o.mano)
-	return m.accion(o.mano,j.blanco)
+	return m.accion(o.mano, j.blanco)
 
-func lugar(zona:String,marca:String) -> int:
+
+func lugar(zona: String, marca: String) -> int:
 	for i in j.local.lugares.size():
-		var l:Dictionary = j.local.lugares[i]
-		if l.zona==zona and l.marca==marca and l.lleno: return i
+		var l: Dictionary = j.local.lugares[i]
+		if l.zona == zona and l.marca == marca and l.lleno:
+			return i
 	return -1
 
-func desde_lugar(i:int) -> Vector3:
-	var p:Vector3 = j.local.lugares[i].pos
-	return Vector3(p.x,0,3.95) if j.local.lugares[i].zona=="cigarrera" else Vector3(p.x,0,-2.15)
+
+func desde_lugar(i: int) -> Vector3:
+	var p: Vector3 = j.local.lugares[i].pos
+	return Vector3(p.x, 0, 3.95) if j.local.lugares[i].zona == "cigarrera" else Vector3(p.x, 0, -2.15)
+
 
 ## Saca un producto: abre la heladera si hace falta. Devuelve el índice del lugar.
-func sacar(zona:String,marca:String) -> int:
-	var i := lugar(zona,marca)
-	verificar(i>=0,"hay "+marca+" en "+zona)
-	if i<0: return -1
-	var p:Vector3 = j.local.lugares[i].pos
+func sacar(zona: String, marca: String) -> int:
+	var i := lugar(zona, marca)
+	verificar(i >= 0, "hay " + marca + " en " + zona)
+	if i < 0:
+		return -1
+	var p: Vector3 = j.local.lugares[i].pos
 	if zona.begins_with("heladera") and not m.abierta(int(zona.trim_prefix("heladera"))):
-		verificar(await mirar(desde_lugar(i),p)=="Abrir la heladera","la heladera cerrada se abre")
+		verificar(await mirar(desde_lugar(i), p) == "Abrir la heladera", "la heladera cerrada se abre")
 		tecla(KEY_E)
 		await cuadros(40)
-		verificar(absf(m.puertas[int(zona.trim_prefix("heladera"))].pivote.rotation.y)>.9,"la puerta gira al abrir")
-	var texto := await mirar(desde_lugar(i),p)
-	verificar(texto=="Agarrar  "+m.nombre_marca(marca),"prompt de "+marca+": "+texto)
+		verificar(absf(m.puertas[int(zona.trim_prefix("heladera"))].pivote.rotation.y) > .9, "la puerta gira al abrir")
+	var texto := await mirar(desde_lugar(i), p)
+	verificar(texto == "Agarrar  " + m.nombre_marca(marca), "prompt de " + marca + ": " + texto)
 	tecla(KEY_E)
-	verificar(o.mano!=null and o.mano.get_meta("marca","")==marca,"en la mano "+marca)
+	verificar(o.mano != null and o.mano.get_meta("marca", "") == marca, "en la mano " + marca)
 	# De una pila de latas sale la de arriba: el hueco es el de lo que quedó en la mano.
-	if o.mano and o.mano.has_meta("lugar"): i = o.mano.get_meta("lugar")
-	verificar(not j.local.lugares[i].lleno,"queda el hueco de "+marca)
+	if o.mano and o.mano.has_meta("lugar"):
+		i = o.mano.get_meta("lugar")
+	verificar(not j.local.lugares[i].lleno, "queda el hueco de " + marca)
 	return i
 
+
 func a_la_bandeja():
-	var texto := await mirar(BANDEJA_DESDE,m.BANDEJA)
-	verificar(texto=="Dejar en la bandeja","prompt de la bandeja: "+texto)
+	var texto := await mirar(BANDEJA_DESDE, m.BANDEJA)
+	verificar(texto == "Dejar en la bandeja", "prompt de la bandeja: " + texto)
 	tecla(KEY_E)
-	verificar(o.mano==null,"queda en la bandeja")
+	verificar(o.mano == null, "queda en la bandeja")
+
 
 ## Corre el director un rato, como si pasara el tiempo de juego.
-func correr(segundos:float):
+func correr(segundos: float):
 	var t := 0.0
-	while t<segundos:
+	while t < segundos:
 		h.avanzar(.1)
 		t += .1
 		await physics_frame
 
+
 ## Escena de las tareas con la lista hecha y el camionero golpeando la ventanilla.
 func con_camionero():
-	Escenas.iniciar(j,escena("tareas"),true,false)
+	Escenas.iniciar(j, escena("tareas"), true, false)
 	await cuadros(2)
-	for t in ["basura","trapear","reponer","tanques"]: j.tareas.resolver(t)
+	for t in ["basura", "trapear", "reponer", "tanques"]:
+		j.tareas.resolver(t)
 	h.calma = 0.0
-	h.reloj = h.CLIENTE_DESDE+1.0
+	h.reloj = h.CLIENTE_DESDE + 1.0
 	h.avanzar(.1)
-	verificar(h.cliente=="camina","llega el camionero")
+	verificar(h.cliente == "camina", "llega el camionero")
 	for k in 900:
-		if h.cliente=="espera": break
-		h.avanzar(1.0/30.0)
+		if h.cliente == "espera":
+			break
+		h.avanzar(1.0 / 30.0)
 		await process_frame
-	verificar(h.cliente=="espera","golpea la ventanilla")
+	verificar(h.cliente == "espera", "golpea la ventanilla")
+
 
 func pedir():
-	j.nico.position = Vector3(-1.44,0,-2.46)
-	j.nico.cam.look_at(h.VIDRIO+Vector3.UP*1.4)
+	j.nico.position = Vector3(-1.44, 0, -2.46)
+	j.nico.cam.look_at(h.VIDRIO + Vector3.UP * 1.4)
 	h.accion("ventana")
-	verificar(h.pendiente=="cli_pedido" and "Derbi" in j.ui.texto.text,"pide un Derbi y una cola grande")
+	verificar(h.pendiente == "cli_pedido" and "Derbi" in j.ui.texto.text, "pide un Derbi y una cola grande")
 	tecla(KEY_E)
-	verificar(h.cliente=="busca" and m.importe==h.PRECIO,"abre la venta")
+	verificar(h.cliente == "busca" and m.importe == h.PRECIO, "abre la venta")
+
 
 func ejecutar():
 	change_scene_to_file("res://turno.tscn")
@@ -133,182 +159,199 @@ func ejecutar():
 	Engine.time_scale = 3.0
 	j.ui.instantaneo = true
 	h.ritmo = ""
-	h.partida = "user://prueba_mostrador_"+str(OS.get_process_id())+".cfg"
+	h.partida = "user://prueba_mostrador_" + str(OS.get_process_id()) + ".cfg"
 
 	# --- Productos: se sacan, dejan el hueco y vuelven al estante.
 	await con_camionero()
 	await pedir()
-	var i := await sacar("cigarrera","derbi")
+	var i := await sacar("cigarrera", "derbi")
 	await foto("cigarrera")
-	verificar(await mirar(desde_lugar(i),j.local.lugares[i].pos)=="Devolver a la cigarrera","prompt para devolver")
+	verificar(await mirar(desde_lugar(i), j.local.lugares[i].pos) == "Devolver a la cigarrera", "prompt para devolver")
 	tecla(KEY_E)
-	verificar(o.mano==null and j.local.lugares[i].lleno,"el atado vuelve a la cigarrera")
-	var cola := lugar("heladera1","cola_coca")
-	await sacar("heladera1","cola_coca")
+	verificar(o.mano == null and j.local.lugares[i].lleno, "el atado vuelve a la cigarrera")
+	var cola := lugar("heladera1", "cola_coca")
+	await sacar("heladera1", "cola_coca")
 	await foto("heladera")
-	verificar(await mirar(desde_lugar(cola),j.local.lugares[cola].pos)=="Devolver a la heladera","devolver a la heladera")
+	verificar(
+		await mirar(desde_lugar(cola), j.local.lugares[cola].pos) == "Devolver a la heladera", "devolver a la heladera"
+	)
 	tecla(KEY_E)
-	verificar(o.mano==null and j.local.lugares[cola].lleno,"la botella vuelve a su hueco")
+	verificar(o.mano == null and j.local.lugares[cola].lleno, "la botella vuelve a su hueco")
 
 	# --- El equivocado: la lata. El camionero la devuelve y lo dice.
-	var lata := await sacar("heladera1","lata_cola")
-	verificar(o.mano.get_meta("nombre")=="lata de Cola-Coca","la lata dice qué es")
+	var lata := await sacar("heladera1", "lata_cola")
+	verificar(o.mano.get_meta("nombre") == "lata de Cola-Coca", "la lata dice qué es")
 	await a_la_bandeja()
 	await foto("bandeja_lata")
 	await correr(1.5)
-	verificar("la grande" in j.hud.texto.text,"«Esa no, la grande, pibe»: "+j.hud.texto.text)
-	var devuelta:RigidBody3D = m.cuerpos[lata]
-	verificar(devuelta.visible and devuelta.get_meta("devuelto",false) and h.cliente=="busca","la lata queda del lado de Nico")
-	verificar(devuelta.global_position.z>m.BANDEJA.z,"la empuja para adentro")
+	verificar("la grande" in j.hud.texto.text, "«Esa no, la grande, pibe»: " + j.hud.texto.text)
+	var devuelta: RigidBody3D = m.cuerpos[lata]
+	verificar(
+		devuelta.visible and devuelta.get_meta("devuelto", false) and h.cliente == "busca",
+		"la lata queda del lado de Nico"
+	)
+	verificar(devuelta.global_position.z > m.BANDEJA.z, "la empuja para adentro")
 	# Se agarra de la bandeja y se devuelve a la heladera.
-	await mirar(BANDEJA_DESDE,devuelta.global_position)
-	verificar(j.blanco==devuelta,"la lata se mira en la bandeja")
+	await mirar(BANDEJA_DESDE, devuelta.global_position)
+	verificar(j.blanco == devuelta, "la lata se mira en la bandeja")
 	tecla(KEY_E)
-	verificar(o.mano==devuelta,"agarrar la lata de la bandeja")
-	verificar(await mirar(desde_lugar(lata),j.local.lugares[lata].pos)=="Devolver a la heladera","prompt para devolver la lata")
+	verificar(o.mano == devuelta, "agarrar la lata de la bandeja")
+	verificar(
+		await mirar(desde_lugar(lata), j.local.lugares[lata].pos) == "Devolver a la heladera",
+		"prompt para devolver la lata"
+	)
 	tecla(KEY_E)
-	verificar(j.local.lugares[lata].lleno,"la lata vuelve a la heladera")
+	verificar(j.local.lugares[lata].lleno, "la lata vuelve a la heladera")
 
 	# --- La entrega: el atado y la cola grande. Se los lleva y deja diez mil.
-	var atado := await sacar("cigarrera","derbi")
+	var atado := await sacar("cigarrera", "derbi")
 	await a_la_bandeja()
 	await correr(1.5)
-	verificar(h.cliente=="busca" and m.cuerpos[atado].get_meta("aceptado",false),"el atado le sirve y espera la cola")
-	cola = await sacar("heladera1","cola_coca")
+	verificar(
+		h.cliente == "busca" and m.cuerpos[atado].get_meta("aceptado", false), "el atado le sirve y espera la cola"
+	)
+	cola = await sacar("heladera1", "cola_coca")
 	await a_la_bandeja()
 	await correr(1.5)
-	verificar(h.cliente=="cobrar","entregado: pasa al cobro")
-	verificar(not m.cuerpos[atado].visible and not m.cuerpos[cola].visible,"se llevó el atado y la cola")
-	verificar(m.vendidos.has(atado) and m.vendidos.has(cola),"los huecos quedan vendidos")
-	verificar(m.billete.visible and m.en_bandeja().has(m.billete),"deja el billete en la bandeja")
-	verificar(m.vuelto==3300,"vuelto de tres trescientos")
+	verificar(h.cliente == "cobrar", "entregado: pasa al cobro")
+	verificar(not m.cuerpos[atado].visible and not m.cuerpos[cola].visible, "se llevó el atado y la cola")
+	verificar(m.vendidos.has(atado) and m.vendidos.has(cola), "los huecos quedan vendidos")
+	verificar(m.billete.visible and m.en_bandeja().has(m.billete), "deja el billete en la bandeja")
+	verificar(m.vuelto == 3300, "vuelto de tres trescientos")
 	await foto("bandeja_plata")
 
 	# --- El cobro: marcar el importe, guardar la plata y dar el vuelto.
-	await mirar(BANDEJA_DESDE,m.billete.global_position)
+	await mirar(BANDEJA_DESDE, m.billete.global_position)
 	tecla(KEY_E)
-	verificar(o.mano==m.billete,"agarrar el billete")
-	var texto := await mirar(CAJA_DESDE,j.local.visor.global_position+Vector3(0,-.11,.1))
-	verificar(texto=="Marcar $ 6.700 y abrir el cajón","prompt para marcar: "+texto)
+	verificar(o.mano == m.billete, "agarrar el billete")
+	var texto := await mirar(CAJA_DESDE, j.local.visor.global_position + Vector3(0, -.11, .1))
+	verificar(texto == "Marcar $ 6.700 y abrir el cajón", "prompt para marcar: " + texto)
 	tecla(KEY_E)
 	await cuadros(3)
-	verificar(j.local.visor.text.length() in [1,2,3],"el visor se escribe tecla por tecla: "+j.local.visor.text)
+	verificar(j.local.visor.text.length() in [1, 2, 3], "el visor se escribe tecla por tecla: " + j.local.visor.text)
 	await cuadros(40)
-	verificar(j.local.visor.text=="6.700,00","el visor marca 6.700,00: "+j.local.visor.text)
-	verificar(m.cajon_abierto and m.cajon.position.z>m.CAJON.z+.2,"se abre el cajón")
-	texto = await mirar(CAJA_DESDE,m.cajon_area.global_position)
-	verificar(texto=="Guardar la plata en el cajón","prompt para guardar: "+texto)
+	verificar(j.local.visor.text == "6.700,00", "el visor marca 6.700,00: " + j.local.visor.text)
+	verificar(m.cajon_abierto and m.cajon.position.z > m.CAJON.z + .2, "se abre el cajón")
+	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
+	verificar(texto == "Guardar la plata en el cajón", "prompt para guardar: " + texto)
 	# Como lo mira un jugador: desde arriba, adentro del cajón o sobre la máquina, también ofrece guardar.
-	texto = await mirar(CAJA_DESDE,m.cajon.to_global(Vector3(0,-.02,-.2)))
-	verificar(texto=="Guardar la plata en el cajón","mirando adentro del cajón: "+texto)
-	texto = await mirar(CAJA_DESDE,j.local.visor.global_position+Vector3(0,-.11,.1))
-	verificar(texto=="Guardar la plata en el cajón","mirando la máquina con el cajón abierto: "+texto)
-	texto = await mirar(CAJA_DESDE,m.cajon_area.global_position)
+	texto = await mirar(CAJA_DESDE, m.cajon.to_global(Vector3(0, -.02, -.2)))
+	verificar(texto == "Guardar la plata en el cajón", "mirando adentro del cajón: " + texto)
+	texto = await mirar(CAJA_DESDE, j.local.visor.global_position + Vector3(0, -.11, .1))
+	verificar(texto == "Guardar la plata en el cajón", "mirando la máquina con el cajón abierto: " + texto)
+	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
 	await foto("cajon")
 	tecla(KEY_E)
-	verificar(m.guardado and not m.billete.visible and o.mano==null,"la plata queda en el cajón")
-	verificar(h.cliente=="cobrar","sin vuelto todavía no termina")
-	texto = await mirar(CAJA_DESDE,m.cajon_area.global_position)
-	verificar(texto=="Sacar el vuelto  ·  $ 3.300","prompt del vuelto: "+texto)
+	verificar(m.guardado and not m.billete.visible and o.mano == null, "la plata queda en el cajón")
+	verificar(h.cliente == "cobrar", "sin vuelto todavía no termina")
+	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
+	verificar(texto == "Sacar el vuelto  ·  $ 3.300", "prompt del vuelto: " + texto)
 	tecla(KEY_E)
-	verificar(o.mano==m.cambio,"el vuelto en la mano")
-	texto = await mirar(CAJA_DESDE,m.cajon_area.global_position)
-	verificar(texto=="Cerrar el cajón","con el vuelto en la mano se cierra el cajón")
+	verificar(o.mano == m.cambio, "el vuelto en la mano")
+	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
+	verificar(texto == "Cerrar el cajón", "con el vuelto en la mano se cierra el cajón")
 	tecla(KEY_E)
 	await cuadros(20)
-	verificar(not m.cajon_abierto and m.cajon.position.z<m.CAJON.z+.01,"cajón cerrado")
+	verificar(not m.cajon_abierto and m.cajon.position.z < m.CAJON.z + .01, "cajón cerrado")
 	await a_la_bandeja()
 	await correr(1.5)
-	verificar(m.vuelto_dado and not m.cambio.visible,"se lleva el vuelto")
-	verificar(h.pendiente=="cli_paga" and "camioneta" in j.ui.texto.text,"recién ahí la charla de la camioneta")
+	verificar(m.vuelto_dado and not m.cambio.visible, "se lleva el vuelto")
+	verificar(h.pendiente == "cli_paga" and "camioneta" in j.ui.texto.text, "recién ahí la charla de la camioneta")
 	tecla(KEY_E)
 	tecla(KEY_E)
-	verificar(h.cliente=="se_va" and m.importe==0,"se va con la venta cerrada")
+	verificar(h.cliente == "se_va" and m.importe == 0, "se va con la venta cerrada")
 	var eventos := []
-	for fila in h.marcas_ritmo: eventos.append(fila[3])
-	for e in ["cliente:pedido","cliente:devuelve:lata_cola","cliente:entrega","cliente:cobro","cliente:pago"]:
-		verificar(eventos.has(e),"telemetría "+e)
+	for fila in h.marcas_ritmo:
+		eventos.append(fila[3])
+	for e in ["cliente:pedido", "cliente:devuelve:lata_cola", "cliente:entrega", "cliente:cobro", "cliente:pago"]:
+		verificar(eventos.has(e), "telemetría " + e)
 
 	# --- Guardado y retomado: lo vendido sigue faltando, todo cerrado y sin camionero.
 	m.alternar(0)
 	m.abrir_cajon()
 	h.guardar()
-	verificar(h.mostrador_ensayo.get("vendidos",[]).has(atado),"el ensayo guarda lo vendido")
+	verificar(h.mostrador_ensayo.get("vendidos", []).has(atado), "el ensayo guarda lo vendido")
 	h.ensayo = false
 	h.guardar()
 	h.ensayo = true
 	h.mostrador_ensayo = {}
 	m.reiniciar()
-	verificar(j.local.lugares[atado].lleno,"una instancia nueva arranca llena")
+	verificar(j.local.lugares[atado].lleno, "una instancia nueva arranca llena")
 	h.ensayo = false
 	m.alternar(1)
 	h.tarde()
 	await cuadros(2)
-	verificar(not j.local.lugares[atado].lleno and not j.local.lugares[cola].lleno,"al retomar falta lo vendido")
-	verificar(not m.abierta(0) and not m.abierta(1) and not m.cajon_abierto,"heladeras y cajón cerrados al retomar")
-	verificar(h.cliente=="listo" and not j.gente._actores["cliente"].raiz.visible,"el camionero no está al retomar")
-	verificar(m.importe==0 and m.en_bandeja().is_empty(),"bandeja vacía al retomar")
+	verificar(not j.local.lugares[atado].lleno and not j.local.lugares[cola].lleno, "al retomar falta lo vendido")
+	verificar(not m.abierta(0) and not m.abierta(1) and not m.cajon_abierto, "heladeras y cajón cerrados al retomar")
+	verificar(h.cliente == "listo" and not j.gente._actores["cliente"].raiz.visible, "el camionero no está al retomar")
+	verificar(m.importe == 0 and m.en_bandeja().is_empty(), "bandeja vacía al retomar")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.partida))
 	h.ensayo = true
 
 	# --- Timeout en el pedido: se cansa y se va sin pagar; lo de la bandeja queda.
 	await con_camionero()
 	await pedir()
-	verificar(j.local.lugares[atado].lleno,"el panel repone la cigarrera")
-	await sacar("cigarrera","derbi")
+	verificar(j.local.lugares[atado].lleno, "el panel repone la cigarrera")
+	await sacar("cigarrera", "derbi")
 	await a_la_bandeja()
 	await correr(2.0)
 	h.cliente_t = 119.0
 	await correr(1.5)
-	verificar(h.cliente=="se_va","se va si nadie le termina el pedido")
-	verificar("Tres Arroyos" in j.hud.texto.text,"avisa que para en Tres Arroyos")
-	verificar(m.importe==0 and m.en_bandeja().size()==1,"la venta se cierra y el atado queda en la bandeja")
+	verificar(h.cliente == "se_va", "se va si nadie le termina el pedido")
+	verificar("Tres Arroyos" in j.hud.texto.text, "avisa que para en Tres Arroyos")
+	verificar(m.importe == 0 and m.en_bandeja().size() == 1, "la venta se cierra y el atado queda en la bandeja")
 	var marcas := []
-	for fila in h.marcas_ritmo: marcas.append(fila[3])
-	verificar(marcas.has("cliente:sin_atender"),"telemetría del cliente sin atender")
+	for fila in h.marcas_ritmo:
+		marcas.append(fila[3])
+	verificar(marcas.has("cliente:sin_atender"), "telemetría del cliente sin atender")
 	# El cierre de las 02:05 espera que se vaya.
-	h.reloj = h.MINIMO_TAREAS+1.0
+	h.reloj = h.MINIMO_TAREAS + 1.0
 	h.minutos = 124.5
 	h.avanzar(.1)
-	verificar(h.etapa=="tareas","el cierre espera a que se vaya")
+	verificar(h.etapa == "tareas", "el cierre espera a que se vaya")
 	for k in 900:
-		if h.cliente=="listo": break
-		h.avanzar(1.0/30.0)
+		if h.cliente == "listo":
+			break
+		h.avanzar(1.0 / 30.0)
 		await process_frame
-	verificar(h.cliente=="listo","se fue")
+	verificar(h.cliente == "listo", "se fue")
 
 	# --- Timeout en el cobro: ya pagó, el vuelto se pierde.
 	await con_camionero()
 	await pedir()
-	await sacar("cigarrera","derbi")
+	await sacar("cigarrera", "derbi")
 	await a_la_bandeja()
-	await sacar("heladera1","cola_coca")
+	await sacar("heladera1", "cola_coca")
 	await a_la_bandeja()
 	await correr(1.5)
-	verificar(h.cliente=="cobrar","de nuevo al cobro")
+	verificar(h.cliente == "cobrar", "de nuevo al cobro")
 	h.cliente_t = 39.9
 	await correr(.3)
-	verificar("vuelto" in j.hud.texto.text,"golpea y pide el vuelto")
+	verificar("vuelto" in j.hud.texto.text, "golpea y pide el vuelto")
 	h.cliente_t = 119.9
 	await correr(.3)
-	verificar(h.cliente=="se_va" and m.importe==0,"se va sin el vuelto")
+	verificar(h.cliente == "se_va" and m.importe == 0, "se va sin el vuelto")
 	marcas = []
-	for fila in h.marcas_ritmo: marcas.append(fila[3])
-	verificar(marcas.has("cliente:sin_vuelto"),"telemetría sin vuelto")
+	for fila in h.marcas_ritmo:
+		marcas.append(fila[3])
+	verificar(marcas.has("cliente:sin_vuelto"), "telemetría sin vuelto")
 
 	# --- Fuera de la venta el cajón no abre y en el clímax la bandeja no ofrece nada.
 	m.reiniciar()
-	await mirar(CAJA_DESDE,m.cajon_area.global_position)
+	await mirar(CAJA_DESDE, m.cajon_area.global_position)
 	tecla(KEY_E)
-	verificar(not m.cajon_abierto,"sin venta el cajón no abre")
-	await sacar("cigarrera","marlbro")
+	verificar(not m.cajon_abierto, "sin venta el cajón no abre")
+	await sacar("cigarrera", "marlbro")
 	h.etapa = "visita"
-	verificar(await mirar(BANDEJA_DESDE,m.BANDEJA)=="","en el clímax no hay ayuda de la bandeja")
+	verificar(await mirar(BANDEJA_DESDE, m.BANDEJA) == "", "en el clímax no hay ayuda de la bandeja")
 	h.etapa = "tareas"
 	o.reiniciar()
-	verificar(o.mano==null and lugar("cigarrera","marlbro")>=0 and m.vendidos.is_empty(),"reiniciar objetos repone el mostrador")
+	verificar(
+		o.mano == null and lugar("cigarrera", "marlbro") >= 0 and m.vendidos.is_empty(),
+		"reiniciar objetos repone el mostrador"
+	)
 
 	Engine.time_scale = 1.0
-	print("MOSTRADOR | fallos: ",fallos)
+	print("MOSTRADOR | fallos: ", fallos)
 	await j.apagar_audio_de_prueba()
-	quit(0 if fallos==0 else 1)
+	quit(0 if fallos == 0 else 1)

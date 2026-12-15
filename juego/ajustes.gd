@@ -3,11 +3,27 @@ const Copy = preload("res://copy.gd")
 ## Las preferencias se aplican antes de que empiecen los bucles de ambiente.
 const ARCHIVO := "user://ajustes.cfg"
 const INICIAL := {
-	"Master":75, "Ambiente":60, "Radio":50, "Efectos":80, "Pasos":65, "Alertas":60,
-	"sensibilidad":23, "campo":65, "balanceo":true, "pantalla":false, "silencio":false,
-	"letra":"Normal"
+	"Master": 75,
+	"Ambiente": 60,
+	"Radio": 50,
+	"Efectos": 80,
+	"Pasos": 65,
+	"Alertas": 60,
+	"sensibilidad": 23,
+	"campo": 65,
+	"balanceo": true,
+	"pantalla": false,
+	"silencio": false,
+	"letra": "Normal"
 }
-var NOMBRES := [Copy.t("ajustes.general"),Copy.t("ajustes.ambiente"),Copy.t("ajustes.radio"),Copy.t("ajustes.efectos"),Copy.t("ajustes.pasos"),Copy.t("ajustes.alertas")]
+var NOMBRES := [
+	Copy.t("ajustes.general"),
+	Copy.t("ajustes.ambiente"),
+	Copy.t("ajustes.radio"),
+	Copy.t("ajustes.efectos"),
+	Copy.t("ajustes.pasos"),
+	Copy.t("ajustes.alertas")
+]
 const COBRE := Color("#f2ac6c")
 const CREMA := Color("#f0e6d1")
 const GRIS := Color("#b1bcb7")
@@ -15,77 +31,96 @@ var j
 var valores := INICIAL.duplicate()
 var controles := {}
 var cifras := {}
-var muestra:AudioStreamPlayer
-var estado:Label
-var guardar_luego:Timer
+var muestra: AudioStreamPlayer
+var estado: Label
+var guardar_luego: Timer
 var archivo := ARCHIVO
 var canal_prueba := "Master"
-var probar:Button
+var probar: Button
+
 
 func cargar(juego):
 	j = juego
 	hide()
-	if j.prueba: return
-	archivo = j.get_tree().get_meta(&"tn_archivo_ajustes",ARCHIVO)
+	if j.prueba:
+		return
+	archivo = j.get_tree().get_meta(&"tn_archivo_ajustes", ARCHIVO)
 	var cfg := ConfigFile.new()
-	if cfg.load(archivo)==OK:
+	if cfg.load(archivo) == OK:
 		for clave in INICIAL:
-			var valor = cfg.get_value("ajustes",clave,INICIAL[clave])
-			if typeof(valor)!=typeof(INICIAL[clave]): continue
+			var valor = cfg.get_value("ajustes", clave, INICIAL[clave])
+			if typeof(valor) != typeof(INICIAL[clave]):
+				continue
 			if valor is int:
 				var rango := limites(clave)
-				valor = clampi(valor,rango.x,rango.y)
-			if clave=="letra" and valor not in j.hud.ESCALAS: continue
+				valor = clampi(valor, rango.x, rango.y)
+			if clave == "letra" and valor not in j.hud.ESCALAS:
+				continue
 			valores[clave] = valor
 	aplicar()
 
-func limites(clave:String) -> Vector2i:
+
+func limites(clave: String) -> Vector2i:
 	match clave:
-		"sensibilidad": return Vector2i(5,65)
-		"campo": return Vector2i(50,90)
-		_: return Vector2i(0,100)
+		"sensibilidad":
+			return Vector2i(5, 65)
+		"campo":
+			return Vector2i(50, 90)
+		_:
+			return Vector2i(0, 100)
+
 
 func aplicar():
 	for canal in j.sonido.CANALES:
 		var indice := AudioServer.get_bus_index(canal)
-		var v:int = valores[canal]
-		AudioServer.set_bus_volume_db(indice,linear_to_db(maxi(v,1)/100.0))
-		AudioServer.set_bus_mute(indice,v==0 or (canal=="Master" and valores.silencio))
-	j.nico.sensibilidad = valores.sensibilidad/10000.0
+		var v: int = valores[canal]
+		AudioServer.set_bus_volume_db(indice, linear_to_db(maxi(v, 1) / 100.0))
+		AudioServer.set_bus_mute(indice, v == 0 or (canal == "Master" and valores.silencio))
+	j.nico.sensibilidad = valores.sensibilidad / 10000.0
 	j.nico.balanceo = valores.balanceo
 	j.nico.campo_visual = valores.campo
 	j.nico.cam.fov = j.nico.campo_visual
-	var escala:float = j.hud.ESCALAS[valores.letra]
-	if escala!=j.hud.escala: j.hud.reescalar(j,escala)
-	if DisplayServer.get_name()!="headless":
-		var ventana:Window = j.get_window()
-		var completa := ventana.mode in [Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
-		if completa!=valores.pantalla:
+	var escala: float = j.hud.ESCALAS[valores.letra]
+	if escala != j.hud.escala:
+		j.hud.reescalar(j, escala)
+	if DisplayServer.get_name() != "headless":
+		var ventana: Window = j.get_window()
+		var completa := ventana.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+		if completa != valores.pantalla:
 			ventana.mode = Window.MODE_FULLSCREEN if valores.pantalla else Window.MODE_WINDOWED
+
 
 func guardar():
 	guardar_luego.stop()
 	var cfg := ConfigFile.new()
-	for clave in valores: cfg.set_value("ajustes",clave,valores[clave])
-	var ok := cfg.save(archivo)==OK
+	for clave in valores:
+		cfg.set_value("ajustes", clave, valores[clave])
+	var ok := cfg.save(archivo) == OK
 	estado.text = Copy.t("ajustes.cambios_guardados") if ok else Copy.t("ajustes.no_pudo_guardar")
-	if not ok: push_warning("No se pudo guardar "+archivo)
+	if not ok:
+		push_warning("No se pudo guardar " + archivo)
 
-func cambiar(clave:String,valor):
+
+func cambiar(clave: String, valor):
 	valores[clave] = valor
-	if clave in j.sonido.CANALES: canal_prueba = clave
+	if clave in j.sonido.CANALES:
+		canal_prueba = clave
 	aplicar()
 	refrescar()
 	estado.text = Copy.t("ajustes.guardando")
 	guardar_luego.start()
 
+
 func alternar_pantalla():
-	if j.prueba: return
-	cambiar("pantalla",j.get_window().mode not in [Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN])
+	if j.prueba:
+		return
+	cambiar("pantalla", j.get_window().mode not in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN])
+
 
 func cambiar_letra():
-	var nombres:Array = j.hud.ESCALAS.keys()
-	cambiar("letra",nombres[(nombres.find(valores.letra)+1)%nombres.size()])
+	var nombres: Array = j.hud.ESCALAS.keys()
+	cambiar("letra", nombres[(nombres.find(valores.letra) + 1) % nombres.size()])
+
 
 func restablecer():
 	valores = INICIAL.duplicate()
@@ -95,8 +130,10 @@ func restablecer():
 	refrescar()
 	guardar()
 
+
 func abrir():
-	if j.dev: j.dev.hide()
+	if j.dev:
+		j.dev.hide()
 	j.ui.hide()
 	j.hud.menu.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -104,18 +141,26 @@ func abrir():
 	show()
 	controles.Master.grab_focus()
 
+
 func cerrar():
-	if j.dev: j.dev.show()
+	if j.dev:
+		j.dev.show()
 	muestra.stop()
-	if guardar_luego and not guardar_luego.is_stopped(): guardar()
+	if guardar_luego and not guardar_luego.is_stopped():
+		guardar()
 	hide()
 	j.ui.visible = not j.pausa
 	j.hud.menu.visible = j.pausa
-	if j.pausa: j.hud.boton_ajustes.grab_focus()
+	if j.pausa:
+		j.hud.boton_ajustes.grab_focus()
+
 
 func al_salir():
-	if muestra: muestra.stop()
-	if guardar_luego and not guardar_luego.is_stopped(): guardar()
+	if muestra:
+		muestra.stop()
+	if guardar_luego and not guardar_luego.is_stopped():
+		guardar()
+
 
 func refrescar():
 	for clave in controles:
@@ -124,27 +169,37 @@ func refrescar():
 			controles[clave].text = Copy.t("ajustes.si") if valor else Copy.t("ajustes.no")
 			controles[clave].set_pressed_no_signal(valor)
 		elif valor is String:
-			controles[clave].text = {"Chico":Copy.t("ajustes.chico"),"Normal":Copy.t("ajustes.normal"),"Grande":Copy.t("ajustes.grande")}.get(valor,valor)
+			controles[clave].text = (
+				{
+					"Chico": Copy.t("ajustes.chico"),
+					"Normal": Copy.t("ajustes.normal"),
+					"Grande": Copy.t("ajustes.grande")
+				}
+				. get(valor, valor)
+			)
 		else:
 			controles[clave].set_value_no_signal(valor)
-			cifras[clave].text = str(valor)+("°" if clave=="campo" else "" if clave=="sensibilidad" else "%")
-	var nombre:String = NOMBRES[j.sonido.CANALES.find(canal_prueba)]
-	probar.text = Copy.t("ajustes.probar",{"canal":nombre})
-	probar.disabled = valores.silencio or valores.Master==0 or valores[canal_prueba]==0
+			cifras[clave].text = str(valor) + ("°" if clave == "campo" else "" if clave == "sensibilidad" else "%")
+	var nombre: String = NOMBRES[j.sonido.CANALES.find(canal_prueba)]
+	probar.text = Copy.t("ajustes.probar", {"canal": nombre})
+	probar.disabled = valores.silencio or valores.Master == 0 or valores[canal_prueba] == 0
+
 
 func escuchar():
 	muestra.stop()
 	muestra.bus = canal_prueba
 	muestra.play()
 
-func texto(t:String,x:int,y:int,w:int,tam:=14,color:=CREMA) -> Label:
-	var l:Label = j.hud.rotulo(self,t,Vector2(x,y),Vector2(w,38),tam)
-	l.add_theme_constant_override("outline_size",0)
-	l.add_theme_color_override("font_color",color)
+
+func texto(t: String, x: int, y: int, w: int, tam := 14, color := CREMA) -> Label:
+	var l: Label = j.hud.rotulo(self, t, Vector2(x, y), Vector2(w, 38), tam)
+	l.add_theme_constant_override("outline_size", 0)
+	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = MOUSE_FILTER_IGNORE
 	return l
 
-func caja(color:Color,borde:=Color.TRANSPARENT) -> StyleBoxFlat:
+
+func caja(color: Color, borde := Color.TRANSPARENT) -> StyleBoxFlat:
 	var e := StyleBoxFlat.new()
 	e.bg_color = color
 	e.set_corner_radius_all(3)
@@ -152,52 +207,56 @@ func caja(color:Color,borde:=Color.TRANSPARENT) -> StyleBoxFlat:
 	e.set_border_width_all(1)
 	return e
 
-func boton(t:String,x:int,y:int,w:int,accion:Callable,principal:=false) -> Button:
+
+func boton(t: String, x: int, y: int, w: int, accion: Callable, principal := false) -> Button:
 	var b := Button.new()
 	b.text = t
-	b.position = Vector2(x,y)
-	b.size = Vector2(w,38)
-	b.add_theme_font_override("font",j.hud.letra)
-	j.hud.medida(b,14)
-	b.add_theme_stylebox_override("normal",caja(COBRE if principal else Color("#283332")))
-	b.add_theme_stylebox_override("hover",caja(Color("#ffca94") if principal else Color("#394745")))
-	b.add_theme_stylebox_override("pressed",caja(Color("#553921"),COBRE))
-	b.add_theme_stylebox_override("focus",caja(Color.TRANSPARENT,CREMA))
-	b.add_theme_color_override("font_color",Color("#181e1a") if principal else CREMA)
-	b.add_theme_color_override("font_hover_color",Color("#181e1a") if principal else CREMA)
-	b.add_theme_color_override("font_pressed_color",COBRE)
-	b.add_theme_color_override("font_focus_color",Color("#181e1a") if principal else CREMA)
+	b.position = Vector2(x, y)
+	b.size = Vector2(w, 38)
+	b.add_theme_font_override("font", j.hud.letra)
+	j.hud.medida(b, 14)
+	b.add_theme_stylebox_override("normal", caja(COBRE if principal else Color("#283332")))
+	b.add_theme_stylebox_override("hover", caja(Color("#ffca94") if principal else Color("#394745")))
+	b.add_theme_stylebox_override("pressed", caja(Color("#553921"), COBRE))
+	b.add_theme_stylebox_override("focus", caja(Color.TRANSPARENT, CREMA))
+	b.add_theme_color_override("font_color", Color("#181e1a") if principal else CREMA)
+	b.add_theme_color_override("font_hover_color", Color("#181e1a") if principal else CREMA)
+	b.add_theme_color_override("font_pressed_color", COBRE)
+	b.add_theme_color_override("font_focus_color", Color("#181e1a") if principal else CREMA)
 	add_child(b)
 	b.pressed.connect(accion)
 	return b
 
-func barra(clave:String,t:String,x:int,y:int,ancho:int,margen:int):
-	texto(t,x,y,margen)
-	var numero := texto("",x+ancho-52,y,52,14,COBRE)
+
+func barra(clave: String, t: String, x: int, y: int, ancho: int, margen: int):
+	texto(t, x, y, margen)
+	var numero := texto("", x + ancho - 52, y, 52, 14, COBRE)
 	numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cifras[clave] = numero
 	var b := HSlider.new()
-	b.position = Vector2(x+margen,y+2)
-	b.size = Vector2(ancho-margen-65,34)
+	b.position = Vector2(x + margen, y + 2)
+	b.size = Vector2(ancho - margen - 65, 34)
 	var rango := limites(clave)
 	b.min_value = rango.x
 	b.max_value = rango.y
 	b.step = 1
 	b.scrollable = false
-	for tipo in ["slider","grabber_area","grabber_area_highlight"]:
-		var estilo := caja(Color("#404a49") if tipo=="slider" else COBRE)
+	for tipo in ["slider", "grabber_area", "grabber_area_highlight"]:
+		var estilo := caja(Color("#404a49") if tipo == "slider" else COBRE)
 		estilo.content_margin_top = 3
 		estilo.content_margin_bottom = 3
-		b.add_theme_stylebox_override(tipo,estilo)
+		b.add_theme_stylebox_override(tipo, estilo)
 	add_child(b)
 	controles[clave] = b
-	b.value_changed.connect(func(v): cambiar(clave,roundi(v)))
+	b.value_changed.connect(func(v): cambiar(clave, roundi(v)))
 
-func interruptor(clave:String,t:String,x:int,y:int,ancho:int):
-	texto(t,x,y,ancho-90)
-	var b := boton("",x+ancho-84,y,84,func(): cambiar(clave,not valores[clave]))
+
+func interruptor(clave: String, t: String, x: int, y: int, ancho: int):
+	texto(t, x, y, ancho - 90)
+	var b := boton("", x + ancho - 84, y, 84, func(): cambiar(clave, not valores[clave]))
 	b.toggle_mode = true
 	controles[clave] = b
+
 
 func montar():
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -213,29 +272,29 @@ func montar():
 	add_child(muestra)
 	muestra.stream = j.sonido._clip("caja")
 	muestra.volume_db = -12
-	j.hud.rect(self,Vector2.ZERO,Vector2(1152,648),Color("#040606ab"))
-	j.hud.rect(self,Vector2(72,46),Vector2(1008,556),Color("#101717fa"))
-	j.hud.rect(self,Vector2(72,46),Vector2(6,556),COBRE)
-	j.hud.a_maquina(texto(Copy.t("ajustes.ajustes"),116,78,360,28))
-	estado = texto(Copy.t("ajustes.guardado_automatico"),655,78,377,12,GRIS)
+	j.hud.rect(self, Vector2.ZERO, Vector2(1152, 648), Color("#040606ab"))
+	j.hud.rect(self, Vector2(72, 46), Vector2(1008, 556), Color("#101717fa"))
+	j.hud.rect(self, Vector2(72, 46), Vector2(6, 556), COBRE)
+	j.hud.a_maquina(texto(Copy.t("ajustes.ajustes"), 116, 78, 360, 28))
+	estado = texto(Copy.t("ajustes.guardado_automatico"), 655, 78, 377, 12, GRIS)
 	estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	for y in [135,519]:
-		j.hud.rect(self,Vector2(116,y),Vector2(916,1),Color("#3a4341"))
-	j.hud.rect(self,Vector2(580,160),Vector2(1,334),Color("#3a4341"))
-	texto(Copy.t("ajustes.sonido"),116,148,320,12,COBRE)
+	for y in [135, 519]:
+		j.hud.rect(self, Vector2(116, y), Vector2(916, 1), Color("#3a4341"))
+	j.hud.rect(self, Vector2(580, 160), Vector2(1, 334), Color("#3a4341"))
+	texto(Copy.t("ajustes.sonido"), 116, 148, 320, 12, COBRE)
 	for i in NOMBRES.size():
-		barra(j.sonido.CANALES[i],NOMBRES[i],116,191+i*43,425,118)
-	interruptor("silencio",Copy.t("ajustes.silenciar_todo"),116,456,425)
-	texto(Copy.t("ajustes.camara_pantalla"),619,148,410,12,COBRE)
-	barra("sensibilidad",Copy.t("ajustes.sensibilidad"),619,191,413,173)
-	barra("campo",Copy.t("ajustes.campo_vision"),619,234,413,173)
-	interruptor("balanceo",Copy.t("ajustes.balanceo_caminar"),619,280,413)
-	interruptor("pantalla",Copy.t("ajustes.pantalla_completa"),619,324,413)
-	texto(Copy.t("ajustes.tamano_texto"),619,368,300)
-	var letra := boton("",619+413-110,368,110,cambiar_letra)
+		barra(j.sonido.CANALES[i], NOMBRES[i], 116, 191 + i * 43, 425, 118)
+	interruptor("silencio", Copy.t("ajustes.silenciar_todo"), 116, 456, 425)
+	texto(Copy.t("ajustes.camara_pantalla"), 619, 148, 410, 12, COBRE)
+	barra("sensibilidad", Copy.t("ajustes.sensibilidad"), 619, 191, 413, 173)
+	barra("campo", Copy.t("ajustes.campo_vision"), 619, 234, 413, 173)
+	interruptor("balanceo", Copy.t("ajustes.balanceo_caminar"), 619, 280, 413)
+	interruptor("pantalla", Copy.t("ajustes.pantalla_completa"), 619, 324, 413)
+	texto(Copy.t("ajustes.tamano_texto"), 619, 368, 300)
+	var letra := boton("", 619 + 413 - 110, 368, 110, cambiar_letra)
 	controles["letra"] = letra
-	texto(Copy.t("ajustes.ajusta_volumen_probalo"),619,412,418,12,GRIS)
-	probar = boton("",619,456,413,escuchar)
-	boton(Copy.t("ajustes.restablecer"),116,542,176,restablecer)
-	boton(Copy.t("ajustes.volver_esc"),822,542,210,cerrar,true)
+	texto(Copy.t("ajustes.ajusta_volumen_probalo"), 619, 412, 418, 12, GRIS)
+	probar = boton("", 619, 456, 413, escuchar)
+	boton(Copy.t("ajustes.restablecer"), 116, 542, 176, restablecer)
+	boton(Copy.t("ajustes.volver_esc"), 822, 542, 210, cerrar, true)
 	refrescar()

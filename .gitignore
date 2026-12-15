@@ -3,4 +3,5 @@ exportar/
 *.zip
 .DS_Store
 __pycache__/
+.venv_gd/
 juego/.godot/

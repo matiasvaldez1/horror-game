@@ -13,14 +13,49 @@ const Copy = preload("res://copy.gd")
 
 ## La posición va de 0 a 1 sobre el dial. El AM y el FM comparten aguja, como en las radios baratas.
 var ESTACIONES := [
-	{"id":"radio_am740", "banda":"AM", "frec":"740", "nombre":Copy.t("radio.estacion.ruta"), "pos":.196, "db":2.2},
-	{"id":"radio_cumbia", "banda":"FM", "frec":"89.5", "nombre":Copy.t("radio.estacion.movida"), "pos":.075, "db":.3},
-	{"id":"radio_rock", "banda":"FM", "frec":"94.1", "nombre":Copy.t("radio.estacion.sin_frenos"), "pos":.305, "db":-1.2},
-	{"id":"radio_chamame", "banda":"FM", "frec":"97.3", "nombre":Copy.t("radio.estacion.pampa"), "pos":.465, "db":-2.8},
-	{"id":"radio_tango", "banda":"FM", "frec":"102.7", "nombre":Copy.t("radio.estacion.arrabal"), "pos":.735, "db":2.0},
+	{
+		"id": "radio_am740",
+		"banda": "AM",
+		"frec": "740",
+		"nombre": Copy.t("radio.estacion.ruta"),
+		"pos": .196,
+		"db": 2.2
+	},
+	{
+		"id": "radio_cumbia",
+		"banda": "FM",
+		"frec": "89.5",
+		"nombre": Copy.t("radio.estacion.movida"),
+		"pos": .075,
+		"db": .3
+	},
+	{
+		"id": "radio_rock",
+		"banda": "FM",
+		"frec": "94.1",
+		"nombre": Copy.t("radio.estacion.sin_frenos"),
+		"pos": .305,
+		"db": -1.2
+	},
+	{
+		"id": "radio_chamame",
+		"banda": "FM",
+		"frec": "97.3",
+		"nombre": Copy.t("radio.estacion.pampa"),
+		"pos": .465,
+		"db": -2.8
+	},
+	{
+		"id": "radio_tango",
+		"banda": "FM",
+		"frec": "102.7",
+		"nombre": Copy.t("radio.estacion.arrabal"),
+		"pos": .735,
+		"db": 2.0
+	},
 	# Sin nombre y fuera de la vuelta con E: un camionero que se cuela por la banda ciudadana.
 	# Solo aparece girando la rueda hasta el fondo del dial.
-	{"id":"radio_muerta", "banda":"AM", "frec":"1580", "nombre":"", "pos":.981, "db":-3.5, "oculta":true},
+	{"id": "radio_muerta", "banda": "AM", "frec": "1580", "nombre": "", "pos": .981, "db": -3.5, "oculta": true},
 ]
 ## Media banda de cada estación sobre el dial.
 const ANCHO := .04
@@ -35,50 +70,54 @@ var ruido := 0.0
 var corte := false
 var _ruido_meta := 0.0
 var _ruido_paso := 0.0
-var fuentes:Array[AudioStreamPlayer3D] = []
-var estatica:AudioStreamPlayer3D
-var perilla_volumen:Node3D
-var perilla_dial:Node3D
-var aguja:MeshInstance3D
-var area:Area3D
-var area_volumen:Area3D
-var area_dial:Area3D
+var fuentes: Array[AudioStreamPlayer3D] = []
+var estatica: AudioStreamPlayer3D
+var perilla_volumen: Node3D
+var perilla_dial: Node3D
+var aguja: MeshInstance3D
+var area: Area3D
+var area_volumen: Area3D
+var area_dial: Area3D
 var _meta := .196
-var _ganancia:Array[float] = []
+var _ganancia: Array[float] = []
 var _g_estatica := 0.0
 var _duck := 0.0
 var _reloj := 0.0
-var _luz:MeshInstance3D
-var _apagada:MeshInstance3D
+var _luz: MeshInstance3D
+var _apagada: MeshInstance3D
+
 
 func build(g) -> void:
 	add_to_group("radio")
 	# Ventana del dial: encendida brilla, apagada queda opaca.
-	_luz = g.box(self,Vector3(.142,.049,.008),Vector3(.185,.077,.019),"#c9954c",false,.36)
-	_apagada = g.box(self,Vector3(.142,.049,.008),Vector3(.185,.077,.019),"#7a5f3c")
-	g.label(self,Copy.t("cartel.fm_88_92"),Vector3(.142,.046,.0185),.162,"#452d13")
-	aguja = g.box(self,Vector3(_x(dial),.049,.0195),Vector3(.0025,.066,.002),"#b3241b")
-	perilla_volumen = _perilla(g,.1)
-	perilla_dial = _perilla(g,.195)
-	g.label(self,Copy.t("cartel.volumen"),Vector3(.1,-.113,.0125),.042,"#a9a08f")
-	g.label(self,Copy.t("cartel.dial"),Vector3(.195,-.113,.0125),.022,"#a9a08f")
-	area = g.action(self,Vector3.ZERO,Vector3(.54,.319,.23),"radio",Copy.t("radio.prompt.prender_radio"))
+	_luz = g.box(self, Vector3(.142, .049, .008), Vector3(.185, .077, .019), "#c9954c", false, .36)
+	_apagada = g.box(self, Vector3(.142, .049, .008), Vector3(.185, .077, .019), "#7a5f3c")
+	g.label(self, Copy.t("cartel.fm_88_92"), Vector3(.142, .046, .0185), .162, "#452d13")
+	aguja = g.box(self, Vector3(_x(dial), .049, .0195), Vector3(.0025, .066, .002), "#b3241b")
+	perilla_volumen = _perilla(g, .1)
+	perilla_dial = _perilla(g, .195)
+	g.label(self, Copy.t("cartel.volumen"), Vector3(.1, -.113, .0125), .042, "#a9a08f")
+	g.label(self, Copy.t("cartel.dial"), Vector3(.195, -.113, .0125), .022, "#a9a08f")
+	area = g.action(self, Vector3.ZERO, Vector3(.54, .319, .23), "radio", Copy.t("radio.prompt.prender_radio"))
 	# Las perillas sobresalen del área del gabinete: la mira las toma primero.
-	area_volumen = g.action(self,Vector3(.1,-.068,.09),Vector3(.085,.085,.07),"radio_volumen","")
-	area_dial = g.action(self,Vector3(.195,-.068,.09),Vector3(.085,.085,.07),"radio_dial","")
+	area_volumen = g.action(self, Vector3(.1, -.068, .09), Vector3(.085, .085, .07), "radio_volumen", "")
+	area_dial = g.action(self, Vector3(.195, -.068, .09), Vector3(.085, .085, .07), "radio_dial", "")
 	_mostrar()
 
-func _perilla(g,x:float) -> Node3D:
+
+func _perilla(g, x: float) -> Node3D:
 	var eje := Node3D.new()
-	eje.position = Vector3(x,-.068,.022)
+	eje.position = Vector3(x, -.068, .022)
 	add_child(eje)
-	g.cyl(eje,Vector3.ZERO,.03,.045,"#92836e",12).rotation.x = PI/2
+	g.cyl(eje, Vector3.ZERO, .03, .045, "#92836e", 12).rotation.x = PI / 2
 	# La rayita blanca deja ver cuánto giró.
-	g.box(eje,Vector3(0,.017,.0235),Vector3(.005,.022,.003),"#e9e0cc")
+	g.box(eje, Vector3(0, .017, .0235), Vector3(.005, .022, .003), "#e9e0cc")
 	return eje
 
-func _x(d:float) -> float:
-	return .142-.08+.16*d
+
+func _x(d: float) -> float:
+	return .142 - .08 + .16 * d
+
 
 ## audio.gd crea una fuente por estación y una de estática, todas en el bus Radio y en la radio.
 func conectar(audio) -> void:
@@ -88,111 +127,139 @@ func conectar(audio) -> void:
 		_ganancia.append(0.0)
 	estatica = _fuente("radio_estatica")
 
-func _fuente(id:String) -> AudioStreamPlayer3D:
-	var f:AudioStreamPlayer3D = sonido._place(id,global_position,-80.0,3.5,true,false)
+
+func _fuente(id: String) -> AudioStreamPlayer3D:
+	var f: AudioStreamPlayer3D = sonido._place(id, global_position, -80.0, 3.5, true, false)
 	f.max_db = 6.0
 	return f
 
-func prendida(valor:bool) -> void:
-	if valor==encendida: return
+
+func prendida(valor: bool) -> void:
+	if valor == encendida:
+		return
 	encendida = valor
-	if sonido: sonido.play_fx("clic",global_position)
+	if sonido:
+		sonido.play_fx("clic", global_position)
 	_mostrar()
 
-func volumen(v:float) -> void:
-	nivel = clampf(v,0.0,1.0)
+
+func volumen(v: float) -> void:
+	nivel = clampf(v, 0.0, 1.0)
 	_mostrar()
+
 
 ## Lleva la aguja hasta la estación. En el camino solo se oye ruido.
-func estacion(i:int) -> void:
+func estacion(i: int) -> void:
 	_meta = ESTACIONES[i].pos
 	_mostrar()
+
 
 ## La próxima estación con nombre a la derecha del dial; después de la última vuelve a la primera.
 func siguiente() -> int:
 	var elegida := -1
 	var primera := -1
 	for i in ESTACIONES.size():
-		var e:Dictionary = ESTACIONES[i]
-		if e.get("oculta",false): continue
-		if primera==-1 or e.pos<ESTACIONES[primera].pos: primera = i
-		if e.pos>_meta+.001 and (elegida==-1 or e.pos<ESTACIONES[elegida].pos): elegida = i
-	if elegida==-1: elegida = primera
+		var e: Dictionary = ESTACIONES[i]
+		if e.get("oculta", false):
+			continue
+		if primera == -1 or e.pos < ESTACIONES[primera].pos:
+			primera = i
+		if e.pos > _meta + .001 and (elegida == -1 or e.pos < ESTACIONES[elegida].pos):
+			elegida = i
+	if elegida == -1:
+		elegida = primera
 	estacion(elegida)
 	return elegida
 
+
 ## La rueda gira el dial de a poco y se oye todo lo que hay en el camino.
 ## Devuelve la estación a la que acaba de llegar, o -1.
-func sintonizar(paso:float) -> int:
+func sintonizar(paso: float) -> int:
 	var antes := actual()
-	dial = clampf(dial+paso,0.0,1.0)
+	dial = clampf(dial + paso, 0.0, 1.0)
 	_meta = dial
 	_mostrar()
 	var ahora := actual()
-	return ahora if ahora!=antes else -1
+	return ahora if ahora != antes else -1
+
 
 ## Ruido por encima de la señal, de 0 a 1. Lo usa la historia.
 ## Con `segundos` llega de a poco, como una tormenta que se acerca.
-func interferencia(v:float, segundos:=0.0) -> void:
-	_ruido_meta = clampf(v,0.0,1.0)
-	_ruido_paso = absf(_ruido_meta-ruido)/segundos if segundos>0.0 else 0.0
-	if segundos<=0.0: ruido = _ruido_meta
+func interferencia(v: float, segundos := 0.0) -> void:
+	_ruido_meta = clampf(v, 0.0, 1.0)
+	_ruido_paso = absf(_ruido_meta - ruido) / segundos if segundos > 0.0 else 0.0
+	if segundos <= 0.0:
+		ruido = _ruido_meta
+
 
 ## La señal se va del todo o vuelve.
-func cortar(valor:bool) -> void:
+func cortar(valor: bool) -> void:
 	corte = valor
 
-func senal(i:int) -> float:
-	return smoothstep(0.0,1.0,1.0-absf(dial-ESTACIONES[i].pos)/ANCHO)
+
+func senal(i: int) -> float:
+	return smoothstep(0.0, 1.0, 1.0 - absf(dial - ESTACIONES[i].pos) / ANCHO)
+
 
 ## La estación donde está la aguja, o -1 entre estaciones.
 func actual() -> int:
 	for i in ESTACIONES.size():
-		if senal(i)>.5: return i
+		if senal(i) > .5:
+			return i
 	return -1
 
-func rotulo(i:int) -> String:
-	if i<0: return Copy.t("radio.sin_estacion")
-	var e:Dictionary = ESTACIONES[i]
-	return e.banda+" "+e.frec+("  ·  "+e.nombre if e.nombre!="" else "")
+
+func rotulo(i: int) -> String:
+	if i < 0:
+		return Copy.t("radio.sin_estacion")
+	var e: Dictionary = ESTACIONES[i]
+	return e.banda + " " + e.frec + ("  ·  " + e.nombre if e.nombre != "" else "")
+
 
 func _mostrar() -> void:
-	perilla_volumen.rotation.z = lerpf(2.4,-2.4,nivel)
-	perilla_dial.rotation.z = -dial*TAU*1.5
+	perilla_volumen.rotation.z = lerpf(2.4, -2.4, nivel)
+	perilla_dial.rotation.z = -dial * TAU * 1.5
 	aguja.position.x = _x(dial)
 	_luz.visible = encendida
 	_apagada.visible = not encendida
 	var prender := Copy.t("radio.prompt.apagar_radio") if encendida else Copy.t("radio.prender_radio")
-	area.set_meta("prompt",prender)
-	area_volumen.set_meta("prompt",Copy.t("radio.prompt.volumen",{"accion":prender,"volumen":roundi(nivel*100)}))
-	area_dial.set_meta("prompt",Copy.t("radio.prompt.dial",{"estacion":rotulo(actual()).trim_suffix(".")}))
+	area.set_meta("prompt", prender)
+	area_volumen.set_meta("prompt", Copy.t("radio.prompt.volumen", {"accion": prender, "volumen": roundi(nivel * 100)}))
+	area_dial.set_meta("prompt", Copy.t("radio.prompt.dial", {"estacion": rotulo(actual()).trim_suffix(".")}))
 
-func _process(delta:float) -> void:
+
+func _process(delta: float) -> void:
 	# audio.apagar() detiene todo al salir: la radio no vuelve a arrancar sola.
-	if not sonido or not sonido.is_processing(): return
+	if not sonido or not sonido.is_processing():
+		return
 	_reloj += delta
-	if _ruido_paso>0.0: ruido = move_toward(ruido,_ruido_meta,delta*_ruido_paso)
-	var moviendo := absf(dial-_meta)>.0005
+	if _ruido_paso > 0.0:
+		ruido = move_toward(ruido, _ruido_meta, delta * _ruido_paso)
+	var moviendo := absf(dial - _meta) > .0005
 	if moviendo:
-		dial = move_toward(dial,_meta,delta*.8)
+		dial = move_toward(dial, _meta, delta * .8)
 		_mostrar()
-	_duck = move_toward(_duck,1.0 if sonido._alarma.playing or sonido._timbre.playing else 0.0,delta*2.0)
-	var base := BASE+linear_to_db(maxf(nivel,.0001))-8.0*_duck
+	_duck = move_toward(_duck, 1.0 if sonido._alarma.playing or sonido._timbre.playing else 0.0, delta * 2.0)
+	var base := BASE + linear_to_db(maxf(nivel, .0001)) - 8.0 * _duck
 	var mejor := 0.0
 	for i in ESTACIONES.size():
 		var s := senal(i) if encendida and not moviendo and not corte else 0.0
-		mejor = maxf(mejor,s)
-		_ganancia[i] = move_toward(_ganancia[i],s*(1.0-ruido),delta*5.0)
-		_mezclar(fuentes[i],_ganancia[i],base+ESTACIONES[i].db,i*11.0)
-	var e := maxf(1.0-mejor,ruido)*.55+.04 if encendida else 0.0
-	if corte and encendida: e = .04
-	_g_estatica = move_toward(_g_estatica,e,delta*5.0)
-	_mezclar(estatica,_g_estatica,base-3.0,0.0)
+		mejor = maxf(mejor, s)
+		_ganancia[i] = move_toward(_ganancia[i], s * (1.0 - ruido), delta * 5.0)
+		_mezclar(fuentes[i], _ganancia[i], base + ESTACIONES[i].db, i * 11.0)
+	var e := maxf(1.0 - mejor, ruido) * .55 + .04 if encendida else 0.0
+	if corte and encendida:
+		e = .04
+	_g_estatica = move_toward(_g_estatica, e, delta * 5.0)
+	_mezclar(estatica, _g_estatica, base - 3.0, 0.0)
+
 
 # Las estaciones siguen al aire aunque nadie las escuche: al volver, retoman donde iban.
-func _mezclar(f:AudioStreamPlayer3D, g:float, db:float, desfase:float) -> void:
-	if g<=.001:
-		if f.playing: f.stop()
+func _mezclar(f: AudioStreamPlayer3D, g: float, db: float, desfase: float) -> void:
+	if g <= .001:
+		if f.playing:
+			f.stop()
 		return
-	if not f.playing: f.play(fposmod(_reloj+desfase,f.stream.get_length()))
-	f.volume_db = db+linear_to_db(g)
+	if not f.playing:
+		f.play(fposmod(_reloj + desfase, f.stream.get_length()))
+	f.volume_db = db + linear_to_db(g)
