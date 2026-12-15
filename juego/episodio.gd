@@ -381,10 +381,14 @@ func portada():
 func jugar():
 	if ui.modo == "dialogo":
 		j.conversacion.terminar()
+	# El relato leído entero da paso a la noche con un plano de entrada, no con un corte.
+	var entrar: bool = etapa == "intro" and ui.modo == "corte" and ui.relato_listo
 	j.titulo.parar()
 	ui.limpiar()
 	hud.visible = true
 	cursor(false)
+	if entrar:
+		j.titulo.entrada()
 
 
 func elegir_modo(opcion: String):
@@ -2310,6 +2314,9 @@ func terminar(ruta: String):
 	tramo = -1
 	medir("final:" + ruta)
 	print("RITMO\n" + resumen_ritmo())
+	# Antes de los carteles, un plano en el mundo: el playón cuando aclara, el Renault que dobla o la
+	# planilla. Mientras dura, la interfaz queda en «plano» y los carteles esperan.
+	j.plano_final.rodar(j.plano_final.elegir(ruta, pidio))
 
 
 func armar_cartas(ruta: String):

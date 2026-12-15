@@ -103,6 +103,130 @@ func letra_grande():
 	await process_frame
 
 
+## La cabeza de quien habla queda dentro del cuadro (entre el 10 y el 90 % de la vista, delante de la
+## lente) y el lente no atraviesa paredes: el rayo de la cabeza de Nico a la cámara no toca la capa 1.
+func encuadre(paso: String, actor: String):
+	await despausado(0.0)
+	verificar(j.ui.modo == "dialogo" and j.conversacion.actor == actor, paso + ": charla abierta con " + actor)
+	await despausado(.85)
+	j.ui.completar()
+	await process_frame
+	var cam: Camera3D = j.nico.cam
+	var cabeza: Vector3 = j.gente.cabeza_global(actor)
+	var lugar := cam.unproject_position(cabeza) / Vector2(j.vista.size)
+	var adentro := lugar.x >= .1 and lugar.x <= .9 and lugar.y >= .1 and lugar.y <= .9
+	print("  ", paso, "  cabeza ", lugar, "  campo ", cam.fov)
+	verificar(not cam.is_position_behind(cabeza) and adentro, paso + ": la cabeza de " + actor + " en cuadro " + str(lugar))
+	var origen: Vector3 = j.nico.to_global(Vector3.UP * cam.position.y)
+	var rayo := PhysicsRayQueryParameters3D.create(origen, cam.global_position, 1, [j.nico.get_rid()])
+	var choque: Dictionary = j.nico.get_world_3d().direct_space_state.intersect_ray(rayo)
+	verificar(choque.is_empty(), paso + ": el lente no atraviesa paredes " + str(choque.get("position", "")))
+	revisar_caja(paso)
+
+
+## Espera sin que la pausa por perder el foco de la ventana (otra ventana adelante) congele la escena.
+func despausado(segundos: float):
+	var fin := Time.get_ticks_msec() + int(segundos * 1000.0)
+	while true:
+		if j.pausa:
+			j.poner_pausa(false)
+		await process_frame
+		if Time.get_ticks_msec() >= fin:
+			break
+
+
+## Responde y revisa el encuadre de la frase que sigue.
+func seguir_charla(i: int, paso: String, actor: String):
+	j.historia.responder(i)
+	verificar(j.historia.pendiente == paso, "después viene " + paso + " (" + j.historia.pendiente + ")")
+	await encuadre(paso, actor)
+
+
+func cerrar_charla():
+	if j.ui.modo == "dialogo":
+		j.historia.jugar()
+	await despausado(.6)
+	verificar(not j.conversacion.activo, "charla cerrada")
+
+
+## Mariana en el mostrador: el favor, la promesa, el viaje y su madre.
+func charlas_mariana():
+	var h = j.historia
+	Escenas.iniciar(j, 5, true, false)
+	await process_frame
+	h.hablar(
+		"favor", Copy.t("quien.mariana"), Copy.t("mariana.favor"), [Copy.t("mariana.favor.r1")], "mariana"
+	)
+	await encuadre("favor", "mariana")
+	await seguir_charla(0, "promesa", "mariana")
+	await seguir_charla(1, "viaje", "mariana")
+	await seguir_charla(0, "madre", "mariana")
+	await cerrar_charla()
+	j.gente.ocultar("mariana")
+
+
+## Rubén en la chapa del depósito.
+func charla_ruben():
+	var h = j.historia
+	Escenas.iniciar(j, 6, true, false)
+	Escenas.abrir(j, "servicio")
+	h.cambio("envases")
+	await process_frame
+	h.accion("ruben")
+	await encuadre("envases", "ruben")
+	await cerrar_charla()
+	j.gente.ocultar("ruben")
+
+
+## El hombre del otro lado del vidrio: el agua, el termo, la ronda por el paño y el duplicado del vale.
+func charlas_hombre():
+	var h = j.historia
+	Escenas.iniciar(j, 11, true, false)
+	await process_frame
+	h.accion("hombre")
+	verificar(h.pendiente == "agua", "el hombre pide agua")
+	await encuadre("agua", "hombre")
+	await seguir_charla(0, "buscar", "hombre")
+	h.responder(0)
+	h.cambio("termo")
+	await process_frame
+	h.accion("hombre")
+	await encuadre("termo", "hombre")
+	h.responder(0)
+	# Deja el termo y se va al paño: Nico lo encara ahí.
+	var tope := Time.get_ticks_msec() + 30000
+	while not (h.tramo >= 3 and not j.gente.en_camino("hombre")) and Time.get_ticks_msec() < tope:
+		await despausado(0.0)
+	verificar(
+		h.tramo >= 3,
+		(
+			"el hombre llega al paño (etapa %s, tramo %d, reloj %.1f, menú «%s», lectura «%s»)"
+			% [h.etapa, h.tramo, h.reloj, j.ui.modo, j.lectura]
+		)
+	)
+	j.nico.position = Vector3(h.PANO.x, .02, h.PANO.z + 1.25)
+	j.nico.velocity = Vector3.ZERO
+	var rumbo: Vector3 = h.PANO + Vector3.UP * 1.5 - (j.nico.position + Vector3.UP * j.nico.cam.position.y)
+	j.nico.rotation.y = atan2(-rumbo.x, -rumbo.z)
+	j.nico.cam.rotation = Vector3(atan2(rumbo.y, Vector2(rumbo.x, rumbo.z).length()), 0, 0)
+	await physics_frame
+	h.accion("hombre")
+	verificar(h.pendiente == "ronda", "pregunta en la ronda (" + h.pendiente + ")")
+	await encuadre("ronda", "hombre")
+	await seguir_charla(0, "ronda_auto", "hombre")
+	await cerrar_charla()
+	Escenas.iniciar(j, 14, true, false)
+	await process_frame
+	h.accion("hombre")
+	verificar(h.pendiente == "duda", "la duda en la ventanilla")
+	await encuadre("duda", "hombre")
+	await seguir_charla(0, "duplicado", "hombre")
+	await seguir_charla(0, "insiste", "hombre")
+	await seguir_charla(0, "soltar_vale", "hombre")
+	await cerrar_charla()
+	j.gente.ocultar("hombre")
+
+
 func charla(id: String):
 	var cam: Camera3D = j.nico.cam
 	var origen: Vector3 = j.nico.position
@@ -118,6 +242,14 @@ func charla(id: String):
 	verificar(absf(lugar.x - .5) < .12 and lugar.y > .25 and lugar.y < .49, "ojos por encima del diálogo de " + id)
 	verificar(cam.fov <= j.nico.campo_visual and cam.fov >= 36.0, "campo de visión de " + id)
 	verificar(origen.distance_to(j.nico.position) < .05, "Nico se queda en su lugar")
+	var cabeza: Vector3 = j.gente.cabeza_global(id)
+	var desde_nico: Vector3 = j.nico.to_global(Vector3.UP * cam.position.y)
+	var rayo := PhysicsRayQueryParameters3D.create(desde_nico, cam.global_position, 1, [j.nico.get_rid()])
+	verificar(
+		j.nico.get_world_3d().direct_space_state.intersect_ray(rayo).is_empty(),
+		id + ": el lente no atraviesa paredes"
+	)
+	verificar(not cam.is_position_behind(cabeza), id + ": la cabeza delante de la lente")
 	revisar_caja(id)
 	await foto(true)
 	var antes := cam.fov
@@ -162,6 +294,11 @@ func ejecutar():
 	Escenas.iniciar(j, 2, true, false)
 	await charla("mariana")
 	await letra_grande()
+	j.gente.ocultar("mariana")
+	await charlas_mariana()
+	await charla_ruben()
+	await charlas_hombre()
+	Escenas.iniciar(j, 2, true, false)
 	j.conversacion.empezar("mariana")
 	await create_timer(.15).timeout
 	j.conversacion.cortar()
