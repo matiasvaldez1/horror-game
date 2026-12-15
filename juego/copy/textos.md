@@ -163,7 +163,7 @@ Dale. La voy tachando.
 
 `relevo.rel_chapa`
 > Sergio
-El depósito da afuera por la puerta de chapa. Si golpean la chapa, fijate bien quién es. Rubén golpea dos veces, cortito.
+El depósito da afuera por la puerta de chapa. Si golpean ahí, fijate bien quién es. Rubén golpea dos veces, cortito.
 
 `relevo.rel_chapa.r1`
 > responde Nico
@@ -483,10 +483,10 @@ Mirarse al espejo
 Mirar el espejo empañado
 
 `tareas.espejo.limpio`
-Ojeras de primer turno y el pelo aplastado. Iba a tener esta cara hasta las seis.
+Ojeras de primera noche y el pelo aplastado. Iba a tener esta cara hasta las seis.
 
 `tareas.espejo.empanado`
-Alguien se había mirado antes que yo. La pasada de la mano seguía ahí, a la altura de una cara.
+En el vapor había una pasada de mano, a la altura de una cara.
 
 
 ## Mate
@@ -698,7 +698,7 @@ Está lavado.
 Se estaba lavando.
 
 `mate.sms_diego`
-SMS  Diego:  ¿estás tomando mate solo a las 3 de la mañana? jaja
+SMS  Diego:  q onda la primer noche solo? no te duermas jaja
 
 `mate.convidar.hombre`
 —Gracias, maestro.
@@ -793,7 +793,7 @@ Mirar por la ventanilla
 Abrir · {puerta}
 
 `mundo.puerta.paso_atras`
-Dá un paso atrás para cerrar.
+Da un paso atrás para cerrar.
 
 `mundo.puerta.cerrar`
 Cerrar · {puerta}
@@ -867,7 +867,7 @@ Cámara 02    /    Playón
 Desde acá se veía el surtidor dos.
 
 `mundo.auto.bxr_406_era`
-BXR 406. Era el mismo auto que había atendido hacía dos horas.
+Un Renault 9 blanco. BXR 406. El capó todavía estaba caliente.
 
 `mundo.auto.recien_entraba_espere`
 Recién entraba. Esperé a que frenara.
@@ -935,7 +935,7 @@ Papas, galletitas y puré en caja, todo con la etiqueta para adelante. Sergio es
 Abrir el freezer
 
 `utileria.freezer`
-Palitos de agua y dos potes con escarcha de otra temporada. Lo cerré antes de que se escape el frío.
+Palitos de agua y dos potes con escarcha de otra temporada. Lo cerré antes de que se escapara el frío.
 
 `utileria.arbolitos.prompt`
 Oler los arbolitos
@@ -970,7 +970,7 @@ Aceite YPN, de a doce. Sergio dijo que no se tocan hasta que venga el pedido del
 Revisar el matafuego
 
 `utileria.extintor`
-Cargado hasta marzo de 2007, con la aguja en verde. Ojalá no tener que leer las instrucciones.
+Cargado hasta marzo de 2007, con la aguja en verde. Ojalá nunca tuviera que leer las instrucciones.
 
 `utileria.botiquin.prompt`
 Abrir el botiquín
@@ -1104,13 +1104,13 @@ Una F-100 gris, barrosa hasta las manijas. No era mía y no pensaba tocarla.
 Golpear la puerta
 
 `utileria.casa.primera`
-Golpeé dos veces. Nadie. A esta hora en El Tala duermen todos.
+Golpeé dos veces. Nadie. A esa hora en El Tala dormían todos.
 
 `utileria.casa.segunda`
 Golpeé otra vez. Un perro ladró del fondo y nada más.
 
 `utileria.casa.otra`
-No iba a insistir. Eran las tres de la mañana.
+No iba a insistir. No a esa hora.
 
 `utileria.capilla.prompt`
 Golpear la puerta de la capilla
@@ -1259,10 +1259,10 @@ Plato del perro
 Plato de Chiquito
 
 `perro.mirar.cucha`
-Un cartón con una manta encima, contra la pared seca. Alguien le armó un lugar.
+Un cartón con una manta encima, contra la pared seca. Alguien le había armado un lugar.
 
 `perro.mirar.manta`
-Una manta de cuadros llena de pelos negros. Está tibia todavía.
+Una manta de cuadros llena de pelos negros. Estaba tibia todavía.
 
 `perro.mirar.plato`
 Un plato abollado con agua de lluvia y dos o tres bolitas de alimento.
@@ -1351,7 +1351,7 @@ Volver a leer el libro de trabajos
 Mejor me corro antes de bajarla.
 
 `gomeria.persiana_algo_abajo`
-Hay algo abajo de la persiana. Así no baja.
+Había algo abajo de la persiana. Así no bajaba.
 
 `gomeria.libro.titulo`
 Gomería El Cruce    /    Libro de trabajos
@@ -1392,7 +1392,7 @@ No quise interrumpirla.
 
 `mariana.reaccion.cerca`
 > Mariana, si Nico se le viene encima
-—Uy… perdón. Estás muy encima.
+—¡Ay! Me asustaste.
 
 `mariana.reaccion.mirada`
 > Mariana, si Nico se le queda mirando
@@ -1487,7 +1487,7 @@ Todavía no había impreso el vale.
 
 `mariana.favor`
 > Mariana
-¿Te molesta si paro un rato donde están los camiones? Hace un rato cabeceé al volante.
+¿Te molesta si paro un rato donde están los camiones? Recién cabeceé al volante.
 
 `mariana.favor.r1`
 > responde Nico
@@ -1526,7 +1526,7 @@ No sabe que voy. Si le aviso, se queda toda la noche en la cocina con la radio b
 De día me conocen todos los del taller. Mañana a primera hora ya se iba a enterar… Bueno. Mejor así.
 
 `mariana.descanso`
-Se estacionó al costado. Podía consultar con Sergio lo del vale por el fijo.
+Se estacionó al costado. Si me quedaba alguna duda con el vale, podía llamar a Sergio por el fijo.
 
 `mariana.consultar`
 Llamar a Sergio por el vale
@@ -1545,7 +1545,7 @@ Llamar a Sergio por el vale
 
 `mariana.ser_viaje`
 > Sergio  /  Por teléfono
-Llamó un tipo a casa por eso. Que se le quedó la mujer en la ruta. Le dije que hasta que me fui no había parado nadie.
+Llamó un tipo a casa preguntando. Que se le había quedado la mujer en la ruta, con el Renault del Vasco. Le dije que hasta que me fui no había parado nadie.
 
 `mariana.ser_vuelto`
 > Sergio  /  Por teléfono
@@ -1556,7 +1556,7 @@ Una para ella y una para nosotros. Dásela en mano. Ya me vinieron a pedir dupli
 Ah, bueno. Gracias, Sergio.
 
 `mariana.renault`
-Se había hecho un ovillo en el asiento de atrás. Apenas se le veía el sol de la campera.
+Se había hecho un ovillo en el asiento de atrás. Apenas se le veía el borde de la campera.
 
 `mariana.renault_madre`
 Dormía hecha un ovillo en el asiento de atrás. A las cinco salían los libritos.
@@ -1585,7 +1585,7 @@ Quedate tranquila. A las tres y media.
 Lo saludé con la mano.
 
 `ruben.ruben_fue_sergio`
-Rubén se fue. Sergio me había dejado una lista pegada al lado de la caja.
+Rubén se fue. Quedaba lo de la lista.
 
 `ruben.reaccion.cerca`
 > Rubén, si Nico se le viene encima
@@ -1597,7 +1597,7 @@ Rubén se fue. Sergio me había dejado una lista pegada al lado de la caja.
 
 `ruben.envases`
 > Rubén
-Te traje los envases, pibe. Dos golpes cortitos y sabés que soy yo. Ah, dejale luz a la chica del Renault.
+Te traje los envases, pibe. Dos golpes cortitos y sabés que soy yo. Ah, y dejale prendida la luz del playón a la chica del Renault.
 
 `ruben.envases.r1`
 > responde Nico
@@ -1664,7 +1664,7 @@ El teléfono dejó de sonar.
 La basura va al contenedor, atrás del depósito. Y bolsa nueva en los tres tachos.
 
 `telefono.recordatorio.donde.trapear`
-El balde y el trapeador están en el depósito. El shop se marca todo con el barro.
+El balde y el trapeador están en el depósito. Con este barro, el shop se marca enseguida.
 
 `telefono.recordatorio.donde.reponer`
 Las cajas para la góndola y la heladera están en el depósito, rotuladas.
@@ -1780,7 +1780,7 @@ Gracias, pibe. —Se guardó el vuelto sin contarlo—. Che, ¿esa camioneta par
 
 `camionero.cli_paga.r1`
 > responde Nico
-Ni idea. Capaz que alguno durmiendo.
+Ni idea. Capaz que es alguno durmiendo.
 
 `camionero.cli_paga.r2`
 > responde Nico
@@ -1851,7 +1851,7 @@ El fijo sonó una vez y cortó.
 Chiquito se quedó mirando el campo. Yo no veía nada.
 
 `inquietud.f100_vuelta`
-La misma camioneta gris. Ahora para el otro lado, igual de despacio.
+Una camioneta gris, para el otro lado. Igual de despacio.
 
 `inquietud.luz_bano`
 ¿La luz del baño no estaba prendida?
@@ -1876,16 +1876,16 @@ El cuaderno no estaba ahí. ¿O sí?
 Pasos en el ripio, atrás del local. Chiquito no ladró.
 
 `inquietud.motor_ida`
-Un motor regulando despacito, como si buscara la entrada.
+Un motor regulando despacito, sobre la ruta.
 
 `inquietud.motor_vuelta`
-Otra vez ese motor. Esta vez venía del otro lado.
+Ese motor otra vez. Del otro lado.
 
 `inquietud.motor_solo`
-El motor bajó de vueltas justo al pasar por el frente.
+Un motor bajó de vueltas frente a la estación.
 
 `inquietud.apaga`
-[ Se cerró una puerta del lado de la banquina ]
+[ Un portazo, del lado de la ruta ]
 
 `inquietud.banquina.se_va`
 Prendió las luces y se fue, despacio.
@@ -1895,7 +1895,7 @@ Era mi reflejo. Tenía que ser mi reflejo.
 
 `inquietud.eco.libro`
 > Al cerrar el libro de la gomería, si vio pasar la F-100 las dos veces.
-Una F-100 gris. La que pasó dos veces por la ruta.
+Una F-100 gris. Me quedé mirando el renglón.
 
 `inquietud.eco.manos`
 > Desde las 03:12, mirando las manos en el vidrio, si vio el reflejo.
@@ -1976,7 +1976,7 @@ El vidrio me devolvía mi propio reflejo.
 —¿Y el agua, maestro?
 
 `madrugada.buscar`
-Sí, mi señora. Viene atrás, tapada con la campera. La pobrecita no da más.
+Mi señora. Viene atrás, tapada con la campera. La pobre no da más.
 
 `madrugada.buscar.conto`
 ¿A las tres y media te dijo? Mirá vos. Ahora duerme atrás. No hace falta que la llames.
@@ -2000,7 +2000,7 @@ Buenas, maestro. ¿Me llenás el termo? Estoy haciendo ruta desde anoche.
 
 `madrugada.agua.r2`
 > responde Nico
-¿Viene con la chica que me pidió que la despierte a las tres y media?
+¿Viene con la chica que me pidió que la despertara a las tres y media?
 
 `madrugada.agua.r3`
 > responde Nico
@@ -2084,7 +2084,7 @@ Había tono.
 
 `madrugada.llave`
 > Mariana  /  Por teléfono
-Es mi ex. Todavía tiene una copia de la llave. Me encerré cuando lo vi bajar de una camioneta. ¿Sigue en la ventana?
+Es mi ex. Todavía tiene una copia de la llave. Me encerré cuando lo vi bajar de una camioneta. ¿Sigue en la ventanilla?
 
 `madrugada.llave.r1`
 > responde Nico
@@ -2110,7 +2110,7 @@ Dos veces. Te espero.
 
 `madrugada.perdida.r1`
 > responde Nico
-Voy a la ventana. Quedate ahí.
+Voy a la ventanilla. Quedate ahí.
 
 `madrugada.duda.r1`
 Mi vieja. Siempre llama a esta hora.
@@ -2119,7 +2119,7 @@ Mi vieja. Siempre llama a esta hora.
 El encargado. Está por llegar.
 
 `madrugada.duda.r3`
-¿Usted tiene una F-100 gris?
+¿Esa F-100 gris es tuya?
 
 `madrugada.duda`
 > El hombre
@@ -2148,11 +2148,11 @@ Bueno, maestro. Antes de que me olvide, me falta la copia del vale. El del Renau
 
 `madrugada.duplicado_f100`
 > El hombre
-Ni idea de qué me hablás. Buscame el vale del Renault, dale. En la copia que te quedaste figura la hora, ¿no?
+Preguntás mucho vos. Buscame el vale del Renault, dale. En la copia que te quedaste figura la hora, ¿no?
 
 `madrugada.duplicado_relevo`
 > El hombre
-Mejor. Así le preguntamos a los dos. ¿Me das un duplicado del vale del Renault? En la copia de ella no se lee la hora.
+Mejor, así lo espero. Mientras tanto pasame un duplicado del vale del Renault, que en la copia de ella no se lee la hora.
 
 `madrugada.duplicado.r1`
 > responde Nico
@@ -2176,7 +2176,7 @@ Primero necesito la firma de ella. ¿La llamás?
 
 `madrugada.insiste.r2`
 > responde Nico
-Esperá afuera. Ahora te averiguo.
+Esperá ahí. Ahora te averiguo.
 
 `madrugada.firma`
 > El hombre
@@ -2664,7 +2664,7 @@ Línea 412
 El alambrado del fondo. Del otro lado, campo y más campo.
 
 `afueras.borde`
-Más allá no hay nada. Mejor no alejarme de la estación.
+Más allá no había nada. Mejor no alejarme de la estación.
 
 > Chapa del fabricante en la cola del molino.
 `afueras.cartel.molino`
@@ -2786,7 +2786,7 @@ Los diez que cuentan, en el orden en que se suelen encontrar.
 Mirar el pasto aplastado
 
 `afueras.colillas`
-Abajo de la chapa el pasto estaba aplastado en redondo. Colillas de Derbi, secas, una al lado de la otra. Alguien había estado parado acá mucho rato. Desde acá se veía el mostrador entero.
+Abajo de la chapa, el pasto aplastado en redondo. Colillas de Derbi, secas, una al lado de la otra. Desde ahí se veía el mostrador entero.
 
 `afueras.walkman.prompt`
 Mirar el walkman
@@ -2802,7 +2802,7 @@ EL REGIONAL    /    Lunes 13 de noviembre de 2006
 
 `afueras.diario`
 ANUNCIAN CALOR PARA EL FIN DE SEMANA
-Después de las lluvias, el servicio prevé 34 grados.
+Después de las lluvias, el Servicio Meteorológico prevé 34 grados.
 
 RUTA 3: PIDEN BANQUINAS EN EL KM 412
 Los vecinos del Paraje El Tala juntan firmas desde marzo.
@@ -3199,13 +3199,13 @@ Sergio me esperaba del otro lado del mostrador para hacer el relevo.
 Basura y piso, listo. Podía cebarme unos mates hasta que cayera alguien.
 
 `objetivo.turno`
-Sergio quería la basura y el piso hechos antes de que caiga alguien. La lista está al lado de la caja.
+Sergio quería la basura y el piso hechos antes de que cayera alguien. La lista estaba al lado de la caja.
 
 `objetivo.turno.basura`
-Faltaba sacar la basura. Sergio la quería hecha antes de que caiga alguien.
+Faltaba sacar la basura. Sergio la quería hecha antes de que cayera alguien.
 
 `objetivo.turno.trapear`
-Faltaba trapear. Sergio quería el piso limpio antes de que caiga alguien.
+Faltaba trapear. Sergio quería el piso limpio antes de que cayera alguien.
 
 `objetivo.llega`
 El Renault blanco acaba de entrar. Esperá a que pare.
