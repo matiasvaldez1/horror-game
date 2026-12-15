@@ -301,7 +301,7 @@ func ejecutar():
 	o.inspeccionar(true)
 	j.pista()
 	verificar(
-		j.hud.prompt.text.contains("Mouse  Girar") and j.hud.prompt.text.contains("T  Enderezar"),
+		j.hud.prompt.text.contains("Girar") and j.hud.prompt.text.contains("[T]  Enderezar"),
 		"la ayuda muestra el giro: " + j.hud.prompt.text
 	)
 	o.inspeccionar(false)

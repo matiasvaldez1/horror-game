@@ -7,6 +7,22 @@ extends RefCounted
 const ARCHIVO := "res://copy/textos.md"
 static var textos := {}
 static var faltantes := {}
+## Variables que cualquier texto puede pedir sin que la llamada las pase: las teclas que eligió quien
+## juega ({tecla_usar}, {tecla_ronda}…). Las publica nico.gd al cargar o cambiar los controles.
+const GLOBAL := "tecla_"
+const TECLAS := {
+	"tecla_usar": "E",
+	"tecla_tomar": "R",
+	"tecla_dejar": "Q",
+	"tecla_inspeccionar": "Clic der.",
+	"tecla_girar": "Z X",
+	"tecla_enderezar": "T",
+	"tecla_correr": "Shift",
+	"tecla_celular": "C",
+	"tecla_ronda": "Tab",
+	"tecla_caminar": "WASD",
+}
+static var globales := {}
 
 
 ## Lee un archivo de textos y devuelve {clave: texto}. Las claves repetidas se avisan.
@@ -54,6 +70,10 @@ static func t(clave: String, datos: Dictionary = {}) -> String:
 			push_error("Copy: falta la clave " + clave)
 		return clave
 	var texto: String = textos[clave]
+	if GLOBAL in texto:
+		var todos: Dictionary = TECLAS.merged(globales, true)
+		todos.merge(datos, true)
+		return texto.format(todos)
 	return texto.format(datos) if not datos.is_empty() else texto
 
 

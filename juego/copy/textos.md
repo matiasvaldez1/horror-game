@@ -132,7 +132,7 @@ A las doce y cuarenta y ocho me llamó a la caja.
 Ya tenía puesta la campera.
 
 `intro.continuar`
-E   Continuar
+[{tecla_usar}]  Continuar
 
 
 ## 00:48 · Relevo con Sergio
@@ -218,7 +218,7 @@ Sergio todavía estaba saliendo.
 ## Solo en la estación
 
 `turno.solo`
-Me quedé solo. La lista estaba al lado de la caja.      Tab   Lista del turno
+Me quedé solo. La lista estaba al lado de la caja.      [{tecla_ronda}]  Ronda
 
 
 ## La lista de Sergio
@@ -456,7 +456,7 @@ La varilla salió mojada hasta {nivel} m. Tanque de {tanque}.
 ¿Cuánto marcaba la varilla en el tanque de {tanque}?
 
 `tareas.tache_numero_no`
-Taché el número. No era eso. Lo tenía anotado en la mano. [Tab]
+Taché el número. No era eso. Lo tenía anotado en la mano. [{tecla_ronda}]
 
 `tareas.trapeador_estaba_seco`
 El trapeador estaba seco. Tenía que mojarlo en el balde.
@@ -626,7 +626,7 @@ Ya tenía yerba. Primero la tiraba en el tacho.
 Estaba sucio. Lo enjuagaba antes en la pileta.
 
 `mate.hasta_tres_cuartas`
-Hasta las tres cuartas partes. Ahora tapar y sacudir.  [R]
+Hasta las tres cuartas partes. Ahora tapar y sacudir.  [{tecla_tomar}]
 
 `mate.primero_yerba`
 Primero la yerba.
@@ -635,7 +635,7 @@ Primero la yerba.
 Ya tenía bombilla.
 
 `mate.bombilla_lugar_ahora`
-La bombilla en su lugar. Ahora sí.  [R] Tomar
+La bombilla en su lugar. Ahora sí.  [{tecla_tomar}]  Tomar
 
 `mate.clave_lado_bajo`
 La clavé del lado bajo. Sin moverla más.
@@ -665,7 +665,7 @@ Le faltaba la bombilla.
 Le faltaba yerba.
 
 `mate.todavia_tenia_agua`
-Todavía tenía agua.  [R] Tomar
+Todavía tenía agua.  [{tecla_tomar}]  Tomar
 
 `mate.pava_estaba_vacia_2`
 La pava estaba vacía. La llenaba en la pileta.
@@ -680,7 +680,7 @@ Uh. El agua estaba hirviendo. Quemé la yerba.
 El agua estaba tibia.
 
 `mate.no_salia_nada`
-No salía nada. Se había tapado la bombilla.  [R]
+No salía nada. Se había tapado la bombilla.  [{tecla_tomar}]
 
 `mate.amargo_yerba_quemada`
 Amargo. La yerba quemada no se arregla.
@@ -1312,10 +1312,10 @@ Apagar la radio
 Prender la radio
 
 `radio.prompt.volumen`
-{accion}    Rueda o Z X  Volumen {volumen} %
+{accion}    [Rueda o {tecla_girar}]  Volumen {volumen} %
 
 `radio.prompt.dial`
-Cambiar de estación    Rueda o Z X  Sintonizar    {estacion}
+Cambiar de estación    [Rueda o {tecla_girar}]  Sintonizar    {estacion}
 
 
 ## Gomería El Cruce
@@ -1446,7 +1446,7 @@ $ 30
 Lleno
 
 `mariana.corta_surtidor_para`
-[ Corta el surtidor ]   E para devolver el pico.
+[ Corta el surtidor ]   [{tecla_usar}]  Devolver el pico
 
 `mariana.bxr_406_anote`
 BXR 406. Me anoté la patente en la mano y volví a la caja.
@@ -1458,7 +1458,7 @@ BXR 406. Un Renault 9 blanco.
 Tenía que pasar detrás del mostrador.
 
 `mariana.esa_no_era`
-Esa no era. Me la había anotado en la mano. [Tab]
+Esa no era. Me la había anotado en la mano. [{tecla_ronda}]
 
 `mariana.imprimi_vale_faltaba`
 Imprimí el vale. Faltaba darle la copia de la izquierda.
@@ -1562,7 +1562,7 @@ Se había hecho un ovillo en el asiento de atrás. Apenas se le veía el sol de 
 Dormía hecha un ovillo en el asiento de atrás. A las cinco salían los libritos.
 
 `mariana.promesa.despues`
-[C]  Abrir el celular y programar las 03:30.
+[{tecla_celular}]  Abrir el celular y programar las 03:30.
 
 `mariana.despedida`
 > Mariana
@@ -2482,7 +2482,7 @@ POLICIALES   /   RUTA 3
 Cualquier dato, a la comisaría más cercana o al 911.
 
 `final.diario.seguir`
-E   Seguir
+[{tecla_usar}]  Seguir
 
 `final.turno_noche`
 TURNO NOCHE
@@ -3070,10 +3070,7 @@ FALTA
 Lo que muestra Tab antes de las 02:05 y los textos de [E] que pone la historia.
 
 `guia.explorar.teclas`
-{movimiento}   Caminar       E   Usar       Tab   Ronda       Esc   Pausa
-
-`guia.historia.atajos`
-C  Celular   ·   Tab  Turno
+[{movimiento}]  Caminar      [{tecla_usar}]  Usar      [{tecla_ronda}]  Ronda      [Esc]  Pausa
 
 `guia.ronda.sin_objetivo`
 Esperá un momento.
@@ -3110,7 +3107,7 @@ YPN   /   {hora}
 
 Despertador    {despertador}
 
-[C] Celular     [E] Usar o hablar     [Esc] Pausa
+[{tecla_celular}]  Celular      [{tecla_usar}]  Usar o hablar      [Esc]  Pausa
 
 `guia.accion.importe.surtidor2`
 Elegir importe
@@ -3232,7 +3229,7 @@ Volvé al shop. Pasá detrás del mostrador y registrá la venta en la caja.
 Sacá el ticket de la izquierda del teclado de la caja para dárselo a Mariana.
 
 `objetivo.favor`
-Abrí tu celular con C y programá la alarma para las 03:30.
+Abrí tu celular con {tecla_celular} y programá la alarma para las 03:30.
 
 `objetivo.descanso`
 Mariana se va a estacionar a un costado. Dejá libre la entrada.
@@ -3318,28 +3315,126 @@ La noche terminó.
 
 ## Ayuda de pantalla
 
-Línea de teclas al pie con algo en la mano.
+Línea de teclas al pie. Un gesto, un verbo y un formato: «[tecla]  Verbo». Las teclas salen de Ajustes ({tecla_usar}, {tecla_dejar}…). Lo que es siempre igual (dejar, tirar, inspeccionar, girar) se deja de nombrar después de tres usos; queda lo de ese momento.
 
-`ayuda.tab_ronda`
-[Tab]  Ronda
+`ayuda.atajo.ronda`
+[{tecla_ronda}]  Ronda
+
+`ayuda.atajo.celular`
+[{tecla_celular}]  Celular
 
 `ayuda.volver`
-[E]   Volver
+[{tecla_usar}]  Volver
 
 `ayuda.mantene_para_seguir`
-mantené E para seguir
+mantené {tecla_usar} para seguir
 
-`ayuda.q_dejar`
-Q  Dejar
+`ayuda.dejar`
+[{tecla_dejar}]  Dejar
+
+`ayuda.inspeccionar`
+[{tecla_inspeccionar}]  Inspeccionar
+
+`ayuda.tirar`
+[Clic]  Tirar
 
 `ayuda.fuerza`
 Fuerza  {barra}
 
-`ayuda.mouse_girar_rueda`
-Mouse  Girar    Rueda  Acercar    T  Enderezar
+`ayuda.girar`
+[Mouse o {tecla_girar}]  Girar
 
-`ayuda.clic_tirar_clic`
-Q  Dejar    Clic der.  Inspeccionar    Clic  Tirar
+`ayuda.acercar`
+[Rueda]  Acercar
+
+`ayuda.enderezar`
+[{tecla_enderezar}]  Enderezar
+
+> Rótulos de sonido (Ajustes → Texto): lo que suena y pesa en la historia, entre corchetes.
+
+`ayuda.sonido.trueno_cerca`
+[ Un trueno, cerca ]
+
+`ayuda.sonido.trueno_lejos`
+[ Truena lejos ]
+
+`ayuda.sonido.chapa`
+[ Golpea una chapa suelta ]
+
+`ayuda.sonido.ladrido`
+[ Ladra Chiquito ]
+
+`ayuda.sonido.perro_lejos`
+[ Un perro ladra lejos ]
+
+`ayuda.sonido.grunido`
+[ Chiquito gruñe ]
+
+`ayuda.sonido.gemido`
+[ Chiquito gime ]
+
+`ayuda.sonido.f100`
+[ Motor de una camioneta vieja ]
+
+`ayuda.sonido.radio_voz`
+[ La radio cambia de voz ]
+
+`ayuda.sonido.radio_corta`
+[ La radio se corta ]
+
+`ayuda.sonido.agua`
+[ Corre agua en el baño ]
+
+`ayuda.sonido.timbre_uno`
+[ El teléfono suena una vez ]
+
+`ayuda.sonido.ripio`
+[ Pasos en el ripio ]
+
+`ayuda.sonido.bisagra`
+[ Cruje una bisagra ]
+
+`ayuda.sonido.pasos`
+[ Pasos afuera ]
+
+`ayuda.sonido.nudillos`
+[ Golpean el vidrio ]
+
+`ayuda.sonido.golpes`
+[ Golpes en la chapa ]
+
+`ayuda.sonido.golpe`
+[ Un golpe seco ]
+
+`ayuda.sonido.puerta`
+[ Empujan una puerta ]
+
+`ayuda.sonido.portazo`
+[ Un portazo ]
+
+`ayuda.sonido.vidrio`
+[ Se rompe un vidrio ]
+
+`ayuda.sonido.motor`
+[ Arranca un motor ]
+
+`ayuda.sonido.bocina`
+[ Una bocina en la ruta ]
+
+`ayuda.sonido.alarma`
+[ Suena el despertador ]
+
+`ayuda.sonido.telefono`
+[ Suena el teléfono ]
+
+`ayuda.sonido.sms`
+[ Vibra el celular ]
+
+`ayuda.sonido.persiana`
+[ Baja una persiana ]
+
+`ayuda.sonido.gato`
+[ Un gato ]
 
 
 ## Celular
@@ -3387,7 +3482,7 @@ Despertador
 Volver
 
 `celular.c_guardar_celular`
-C   /   Guardar el celular
+[{tecla_celular}]  Guardar el celular
 
 `celular.borrar`
 Borrar
@@ -3476,11 +3571,35 @@ No
 `pausa.f1_panel_desarrollo`
 F1    Panel de desarrollo
 
-`pausa.controles`
-{movimiento}   Caminar     Shift   Apurar     Mouse   Mirar     E o clic   Usar o agarrar
-Con algo en la mano:   Clic   Tirar     Clic der.   Mirar y girar     Z X o Shift+Rueda   Girar     T   Enderezar     R   Usar     Q   Dejar
-Trapeador, escoba y rejilla:   Mantené el clic para usarlos, no se tiran     E sostenida   Reponer de a uno
-C   Celular    Tab   Turno     F11   Pantalla completa     Esc   Pausa
+`pausa.controles.caminar`
+CAMINAR
+[{movimiento}]  Caminar
+[{tecla_correr}]  Apurar
+[Mouse]  Mirar
+[{tecla_usar} o Clic]  Usar o agarrar
+[{tecla_inspeccionar}]  Mirar de cerca
+
+`pausa.controles.mano`
+CON ALGO EN LA MANO
+[Clic]  Tirar (sostenido, más fuerte)
+[{tecla_inspeccionar}]  Inspeccionar
+[Mouse o {tecla_girar}]  Girar
+[Rueda]  Acercar
+[{tecla_enderezar}]  Enderezar
+[{tecla_tomar}]  Tomar o usar
+[{tecla_dejar}]  Dejar
+
+`pausa.controles.herramientas`
+TRAPEADOR, ESCOBA Y REJILLA
+Mantené el clic para usarlos: no se tiran.
+[{tecla_usar} sostenida]  Reponer de a uno
+
+`pausa.controles.atajos`
+ATAJOS
+[{tecla_celular}]  Celular
+[{tecla_ronda}]  Ronda
+[F11]  Pantalla completa
+[Esc]  Pausa
 
 
 ## Ajustes
@@ -3488,8 +3607,85 @@ C   Celular    Tab   Turno     F11   Pantalla completa     Esc   Pausa
 `ajustes.brillo`
 Brillo
 
-`ajustes.movimiento`
-Teclas para caminar
+`ajustes.teclas_titulo`
+Teclas
+
+`ajustes.caminar`
+CAMINAR
+
+`ajustes.acciones`
+ACCIONES
+
+`ajustes.editar_teclas`
+Cambiar teclas
+
+`ajustes.teclas_resumen`
+Caminar: {movimiento}
+Usar {tecla_usar}  ·  Tomar {tecla_tomar}  ·  Dejar {tecla_dejar}  ·  Inspeccionar {tecla_inspeccionar}
+Apurar {tecla_correr}  ·  Celular {tecla_celular}  ·  Ronda {tecla_ronda}
+
+`ajustes.accion.usar`
+Usar o agarrar
+
+`ajustes.accion.tomar`
+Tomar o usar lo que tenés
+
+`ajustes.accion.dejar`
+Dejar
+
+`ajustes.accion.inspeccionar`
+Inspeccionar o mirar de cerca
+
+`ajustes.accion.girar`
+Girar el objeto (un lado)
+
+`ajustes.accion.girar_otro`
+Girar el objeto (el otro)
+
+`ajustes.accion.enderezar`
+Enderezar
+
+`ajustes.accion.correr`
+Apurar el paso
+
+`ajustes.accion.celular`
+Celular
+
+`ajustes.accion.ronda`
+Ronda
+
+`ajustes.acciones_pedir`
+Pulsá la tecla o el botón del mouse que querés usar. Esc cancela el cambio.
+
+`ajustes.acciones_no`
+Esa no se puede asignar. Probá con una letra, Tab, Shift, Ctrl, Alt o un botón del mouse que no sea el izquierdo.
+
+`ajustes.acciones_camina`
+Esa tecla es para caminar. Elegí otra o cambiá primero las de caminar.
+
+`ajustes.teclas_de_accion`
+Esa tecla ya es de «{accion}». Cambiala ahí primero o elegí otra.
+
+`ajustes.tecla.shift`
+Shift
+
+`ajustes.tecla.ctrl`
+Ctrl
+
+`ajustes.tecla.mayusculas`
+Bloq Mayús
+
+`ajustes.boton.der`
+Clic der.
+
+`ajustes.boton.medio`
+Clic medio
+
+`ajustes.boton.4`
+Botón 4
+
+`ajustes.boton.5`
+Botón 5
 
 `ajustes.avanzar`
 Avanzar
@@ -3504,7 +3700,7 @@ Retroceder
 Ir a la derecha
 
 `ajustes.teclas_ayuda`
-Elegí una dirección para asignarle una letra o una flecha.
+Elegí una dirección o una acción para cambiarle la tecla. Las acciones aceptan también botones del mouse.
 
 `ajustes.teclas_pedir`
 Pulsá la tecla que querés usar. Esc cancela el cambio.
@@ -3519,7 +3715,19 @@ Otra dirección usa esa tecla. Probá con una distinta o cancelá con Esc.
 ESQUEMAS RÁPIDOS
 
 `ajustes.retro`
+Efectos retro
+
+`ajustes.lineas`
 Líneas de TV
+
+`ajustes.estetica.ps2`
+PS2
+
+`ajustes.estetica.suave`
+Suave
+
+`ajustes.estetica.nitida`
+Nítida
 
 `ajustes.pasos_camara`
 Intensidad del balanceo
@@ -3566,6 +3774,9 @@ Normal
 `ajustes.grande`
 Grande
 
+`ajustes.muy_grande`
+Muy grande
+
 `ajustes.probar`
 Probar · {canal}
 
@@ -3581,8 +3792,92 @@ SONIDO
 `ajustes.silenciar_todo`
 Silenciar todo
 
-`ajustes.camara_pantalla`
-CÁMARA Y PANTALLA
+`ajustes.ficha.sonido`
+Sonido
+
+`ajustes.ficha.imagen`
+Imagen
+
+`ajustes.ficha.controles`
+Controles
+
+`ajustes.ficha.texto`
+Texto
+
+`ajustes.escucha`
+CÓMO ESCUCHÁS
+
+`ajustes.salida`
+Salida de audio
+
+`ajustes.salida.parlantes`
+Parlantes
+
+`ajustes.salida.auriculares`
+Auriculares
+
+`ajustes.salida_ayuda`
+Con auriculares los lados se separan más y lo lejano se oye más lejos.
+
+`ajustes.pantalla`
+PANTALLA
+
+`ajustes.movimiento_camara`
+MOVIMIENTO
+
+`ajustes.menos_destellos`
+Menos destellos
+
+`ajustes.menos_destellos_ayuda`
+Relámpagos más suaves, sin picos fuertes en las alarmas y menos cabeceo al tomar mate.
+
+`ajustes.mouse`
+MOUSE
+
+`ajustes.invertir_y`
+Invertir el eje vertical
+
+`ajustes.suavizado`
+Suavizado
+
+`ajustes.teclado`
+TECLADO
+
+`ajustes.lectura`
+LECTURA
+
+`ajustes.velocidad`
+Velocidad del texto
+
+`ajustes.velocidad.lenta`
+Lenta
+
+`ajustes.velocidad.normal`
+Normal
+
+`ajustes.velocidad.rapida`
+Rápida
+
+`ajustes.velocidad.instante`
+Al instante
+
+`ajustes.subtitulos`
+Subtítulos
+
+`ajustes.fondo`
+Fondo
+
+`ajustes.subtitulos_ayuda`
+Lo que piensa Nico y lo que se oye, abajo. Las charlas se leen siempre.
+
+`ajustes.oido`
+LO QUE SE OYE
+
+`ajustes.rotulos`
+Rótulos de sonido
+
+`ajustes.rotulos_ayuda`
+Arriba a la izquierda, entre corchetes: truenos, golpes, el perro, la radio, motores. La flecha dice de qué lado.
 
 `ajustes.sensibilidad`
 Sensibilidad
@@ -3627,7 +3922,7 @@ Volver  [Esc]
 ## Interfaz
 
 `ui.dialogo.teclas`
-↑ ↓  ·  E
+↑ ↓  ·  {tecla_usar}
 
 `ui.dialogo.seguir`
-E
+{tecla_usar}

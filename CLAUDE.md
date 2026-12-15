@@ -25,7 +25,8 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | `conversacion.gd` | Cámara de las charlas, con barras de cine y encuadre. |
 | `titulo.gd` | Seis planos de portada, cámara independiente y transición al jugador. Requiere prueba con ventana. |
 | `pantallas.gd` | Portada, diálogos con texto letra por letra, celular, diario y pantalla de cierre de cada final. |
-| `hud.gd` | Avisos, ayuda, pausa y lectura de papeles. |
+| `hud.gd` | Avisos en cola con prioridad (`aviso`, `libre`), ayuda que calla lo aprendido (`ayuda`, `conoce`, `usado`), atajo, pausa, papeles y rótulos de sonido (`rotular`). |
+| `ajustes.gd`, `nico.gd` | Ajustes en cuatro fichas guardados en `ajustes.cfg` (con el conteo de ayudas en `[uso]`). `nico.traducir()` convierte las teclas reasignadas en las de fábrica antes de que las lea `turno.gd`. |
 | `audio.gd` | Buses, sonidos con posición, capas de tensión y voces. |
 | `edificio.gd`, `interior.gd`, `playa.gd` | Shop, depósito, baño, playón y ruta. |
 | `pruebas/`, `medicion/` | Pruebas que se lanzan con `--script` (más `ensayo.gd` y `prueba_historia.gd`, que carga `turno.gd`) y scripts de medición y capturas de revisión. |
@@ -48,6 +49,7 @@ perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --headless -
 "./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_personas.gd
 "./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_dev.gd
 "./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_ajustes.gd
+"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_hud.gd
 "./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_caras.gd
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --prueba
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia
@@ -82,10 +84,11 @@ Diálogos, avisos, pensamientos de Nico, prompts de [E], lista de Sergio, relato
 
 - Formato: la clave va entre comillas invertidas, sola en una línea (`` `relevo.rel_caja` ``). El texto sigue abajo hasta la próxima clave o el próximo título `#`. Las líneas que empiezan con `>` son notas (quién habla) y no se muestran. Los saltos de línea se respetan.
 - En el código: `Copy.t("clave")` o, con variables, `Copy.t("lista.titulo",{"hora":hora})`, y en el texto `{hora}`. Cada script que lo usa lleva `const Copy = preload("res://copy.gd")` debajo del `extends`. Un `const` que arma textos pasa a `var`, porque `Copy.t` no es una expresión constante.
+- Teclas: ningún texto escribe una letra de control. Se usan las variables globales `{tecla_usar}`, `{tecla_tomar}`, `{tecla_dejar}`, `{tecla_inspeccionar}`, `{tecla_girar}`, `{tecla_enderezar}`, `{tecla_correr}`, `{tecla_celular}`, `{tecla_ronda}` y `{tecla_caminar}`: las completa `Copy.t` solo con lo que eligió quien juega (las publica `nico.publicar()`), así que la llamada no las pasa. El formato de una ayuda es `[tecla]  Verbo`; en el código, `hud.tecla("usar") + texto`.
 - Claves: `sección.qué`. En los diálogos la clave es el paso de `hablar` (`mariana.favor`) y las respuestas son `.r1`, `.r2`…. Los nombres de quien habla están en `quien.*`.
 - Un texto nuevo se agrega en su sección de `textos.md` y se usa con `Copy.t`. Si el código compara con un texto visible (`junto==Copy.t("tareas.prompt.reponer")`), las dos puntas usan la misma clave.
 - Validar: `python3 herramientas/copy.py` informa claves usadas sin definir, claves sin uso, variables que no cierran y literales visibles que quedaron en el código (`--sueltos` lista todos los sospechosos), y regenera `juego/copy/INDICE.md` con cada clave → `juego/copy/textos.md:línea` y los `juego/archivo.gd:línea` donde se usa. `prueba_copy.gd` hace lo mismo dentro de Godot y arranca el juego para ver que no falte ninguna clave.
-- Quedan en el código a propósito: los nombres de productos de `marcas.gd` (los genera `herramientas/etiquetas.py`), los ids que también se ven (`alfajores`, `galletitas` y `gaseosas` en las cajas, `Chico`, `Normal` y `Grande` como valor guardado de la letra), las teclas `OK` y `Borrar` del celular como señal, y el formato fijo de pantalla (`[E]  `, `[R]  `, casillas `[ x ]`, separadores `  ·  `, `--:--`, `LMMJVSD` del almanaque). El panel F1 y las pruebas no pasan por el guion.
+- Quedan en el código a propósito: los nombres de productos de `marcas.gd` (los genera `herramientas/etiquetas.py`), los ids que también se ven (`alfajores`, `galletitas` y `gaseosas` en las cajas, `Chico`, `Normal`, `Grande` y `Muy grande` como valor guardado de la letra), las teclas `OK` y `Borrar` del celular como señal, y el formato fijo de pantalla (`"[%s]  "` con la tecla asignada, que arma `hud.tecla()`, casillas `[ x ]`, separadores `  ·  `, `--:--`, `LMMJVSD` del almanaque). El panel F1 y las pruebas no pasan por el guion.
 - El export lleva el archivo por `include_filter` en `juego/export_presets.cfg`.
 
 ## Exportar

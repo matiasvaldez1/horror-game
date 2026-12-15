@@ -511,7 +511,11 @@ func _process(dt: float):
 		escribiendo = false
 		return
 	var antes := texto.visible_characters
-	_letras += dt * 48.0
+	# Velocidad del texto de Ajustes; «Al instante» lo muestra entero.
+	if hud.velocidad_texto <= 0.0:
+		completar()
+		return
+	_letras += dt * 48.0 * hud.velocidad_texto
 	var ahora := clampi(floori(_letras), antes, texto.text.length())
 	if ahora <= antes:
 		return
@@ -543,6 +547,7 @@ func celular(hora: String, estado: String, ayuda: String):
 	lcd = rotulo(estado, 451, 181, 250, 65, 38, TINTA, true)
 	lcd.add_theme_font_override("font", hud.mono)
 	indicacion = rotulo(ayuda, 446, 254, 260, 30, 13, TINTA, true)
+	hud.medida(indicacion, 13, hud.MINIMO)
 	# Como un Nokia de 2006: una sola tecla de arriba. Confirmar es el OK del teclado.
 	boton(Copy.t("celular.volver"), 443, 322, 265, 42, func(): tecla_celular.emit("Volver"), true)
 	for i in 12:
@@ -556,7 +561,8 @@ func celular(hora: String, estado: String, ayuda: String):
 			func(): tecla_celular.emit(t),
 			true
 		)
-	rotulo(Copy.t("celular.c_guardar_celular"), 320, 612, 512, 31, 12, MARFIL, true)
+	# La tecla del celular es la que eligió quien juega; la letra no baja del mínimo de las ayudas.
+	hud.medida(rotulo(Copy.t("celular.c_guardar_celular"), 320, 610, 512, 33, 13, MARFIL, true), 13, hud.MINIMO)
 
 
 func relato(cabeza: String, cuerpo: String):
@@ -578,7 +584,10 @@ func relato(cabeza: String, cuerpo: String):
 
 func _escribir_relato(dt: float):
 	var antes := _relato.visible_characters
-	_relato_letras += dt * 34.0
+	if hud.velocidad_texto <= 0.0:
+		_cerrar_relato()
+		return
+	_relato_letras += dt * 34.0 * hud.velocidad_texto
 	# Nunca retrocede: la pausa de un punto se cobra una sola vez.
 	var ahora := clampi(floori(_relato_letras), antes, _relato.text.length())
 	if ahora <= antes:
@@ -684,12 +693,14 @@ func entrada(e: InputEvent):
 			completar()
 	if not e is InputEventKey or not e.pressed or e.echo:
 		return
+	# turno.gd ya tradujo las teclas de quien juega: caminar llega como flechas, usar como E y el celular
+	# como C (nico.traducir).
 	var k = e.keycode
 	if ficha == "licencias":
 		var barra := avisos_legales.get_v_scroll_bar()
-		if k in [KEY_UP, KEY_DOWN, KEY_PAGEUP, KEY_PAGEDOWN, KEY_W, KEY_S]:
+		if k in [KEY_UP, KEY_DOWN, KEY_PAGEUP, KEY_PAGEDOWN]:
 			var salto := 360 if k in [KEY_PAGEUP, KEY_PAGEDOWN] else 56
-			barra.value += -salto if k in [KEY_UP, KEY_PAGEUP, KEY_W] else salto
+			barra.value += -salto if k in [KEY_UP, KEY_PAGEUP] else salto
 			return
 		if k == KEY_ESCAPE:
 			elegir_opcion(0)
@@ -697,8 +708,8 @@ func entrada(e: InputEvent):
 	if ficha != "" and k == KEY_ESCAPE:
 		volver_portada()
 		return
-	if ficha == "brillo" and k in [KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D]:
-		brillo.value += -2 if k in [KEY_LEFT, KEY_A] else 2
+	if ficha == "brillo" and k in [KEY_LEFT, KEY_RIGHT]:
+		brillo.value += -2 if k == KEY_LEFT else 2
 		return
 	if (
 		gracia > 0.0
@@ -721,9 +732,9 @@ func entrada(e: InputEvent):
 		elif k >= KEY_KP_0 and k <= KEY_KP_9:
 			tecla_celular.emit(str(k - KEY_KP_0))
 	elif not botones.is_empty():
-		if k in [KEY_UP, KEY_W]:
+		if k == KEY_UP:
 			apuntar(seleccion - 1)
-		elif k in [KEY_DOWN, KEY_S]:
+		elif k == KEY_DOWN:
 			apuntar(seleccion + 1)
 		elif k in [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
 			elegir_opcion(seleccion)
