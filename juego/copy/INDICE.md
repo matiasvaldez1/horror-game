@@ -178,7 +178,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Hueco vacío
 - `tareas.prompt.boca_tanque` — juego/copy/textos.md:297 — juego/tareas.gd:397  
   Boca del tanque de {tanque}
-- `tareas.prompt.reponer` — juego/copy/textos.md:300 — juego/tareas.gd:566, juego/tareas.gd:845, juego/tareas.gd:1004, juego/tareas.gd:1173, juego/turno.gd:358  
+- `tareas.prompt.reponer` — juego/copy/textos.md:300 — juego/tareas.gd:566, juego/tareas.gd:845, juego/tareas.gd:1004, juego/tareas.gd:1173, juego/turno.gd:359  
   Reponer
 - `tareas.prompt.sacar_bolsa` — juego/copy/textos.md:303 — juego/tareas.gd:808  
   Sacar la bolsa
@@ -493,59 +493,59 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Mirar el Renault
 - `mundo.prompt.leer_cartel_ruta` — juego/copy/textos.md:769 — juego/playa.gd:547  
   Leer cartel de la ruta
-- `mundo.caja.treinta_mil_super` — juego/copy/textos.md:772 — juego/turno.gd:747  
+- `mundo.caja.treinta_mil_super` — juego/copy/textos.md:772 — juego/turno.gd:748  
   Treinta mil de súper. Quedó anotado en la cuenta del taller.
-- `mundo.caja.caja_estaba_cero` — juego/copy/textos.md:775 — juego/turno.gd:747  
+- `mundo.caja.caja_estaba_cero` — juego/copy/textos.md:775 — juego/turno.gd:748  
   La caja estaba en cero. Todavía no había vendido nada.
-- `mundo.ticket.todavia_no_habia` — juego/copy/textos.md:778 — juego/turno.gd:750  
+- `mundo.ticket.todavia_no_habia` — juego/copy/textos.md:778 — juego/turno.gd:751  
   Todavía no había impreso ningún vale.
-- `mundo.ticket.pie_alarma` — juego/copy/textos.md:781 — juego/turno.gd:755  
+- `mundo.ticket.pie_alarma` — juego/copy/textos.md:781 — juego/turno.gd:756  
   Tel. del shop   42-1148   /   «03:30»
-- `mundo.ticket.pie` — juego/copy/textos.md:784 — juego/turno.gd:755  
+- `mundo.ticket.pie` — juego/copy/textos.md:784 — juego/turno.gd:756  
   Tel. del shop   42-1148
-- `mundo.ticket.titulo` — juego/copy/textos.md:787 — juego/turno.gd:756  
+- `mundo.ticket.titulo` — juego/copy/textos.md:787 — juego/turno.gd:757  
   YPN    /    Duplicado  000842
-- `mundo.ticket.cuerpo` — juego/copy/textos.md:790 — juego/turno.gd:756  
+- `mundo.ticket.cuerpo` — juego/copy/textos.md:790 — juego/turno.gd:757  
   RUTA NACIONAL 3     ·     KM 412 14 NOV 2006             …
-- `mundo.monitor.camara_01_playon` — juego/copy/textos.md:801 — juego/turno.gd:759  
+- `mundo.monitor.camara_01_playon` — juego/copy/textos.md:801 — juego/turno.gd:760  
   Cámara 01    /    Playón
-- `mundo.monitor.desde_aca_veia` — juego/copy/textos.md:804 — juego/turno.gd:761  
+- `mundo.monitor.desde_aca_veia` — juego/copy/textos.md:804 — juego/turno.gd:762  
   Desde acá se veía el surtidor dos.
-- `mundo.auto.bxr_406_era` — juego/copy/textos.md:807 — juego/turno.gd:764  
+- `mundo.auto.bxr_406_era` — juego/copy/textos.md:807 — juego/turno.gd:765  
   BXR 406. Era el mismo auto que había atendido hacía dos h…
-- `mundo.auto.recien_entraba_espere` — juego/copy/textos.md:810 — juego/turno.gd:766  
+- `mundo.auto.recien_entraba_espere` — juego/copy/textos.md:810 — juego/turno.gd:767  
   Recién entraba. Esperé a que frenara.
-- `mundo.auto.renault_9_blanco` — juego/copy/textos.md:813 — juego/turno.gd:768  
+- `mundo.auto.renault_9_blanco` — juego/copy/textos.md:813 — juego/turno.gd:769  
   Un Renault 9 blanco. BXR 406.
-- `mundo.radio.apague_radio` — juego/copy/textos.md:816 — juego/turno.gd:772  
+- `mundo.radio.apague_radio` — juego/copy/textos.md:816 — juego/turno.gd:773  
   Apagué la radio.
-- `mundo.cafe.numeros` — juego/copy/textos.md:819 — juego/turno.gd:785  
+- `mundo.cafe.numeros` — juego/copy/textos.md:819 — juego/turno.gd:786  
   una,dos,tres,cuatro,cinco,seis
-- `mundo.cafe.casi_horas` — juego/copy/textos.md:822 — juego/turno.gd:788  
+- `mundo.cafe.casi_horas` — juego/copy/textos.md:822 — juego/turno.gd:789  
   casi {n} horas
-- `mundo.cafe.mas_horas` — juego/copy/textos.md:825 — juego/turno.gd:791  
+- `mundo.cafe.mas_horas` — juego/copy/textos.md:825 — juego/turno.gd:792  
   más de {n} horas
-- `mundo.cafe.mas_hora` — juego/copy/textos.md:828 — juego/turno.gd:793  
+- `mundo.cafe.mas_hora` — juego/copy/textos.md:828 — juego/turno.gd:794  
   más de {n} hora
-- `mundo.cafe.doble` — juego/copy/textos.md:831 — juego/turno.gd:796  
+- `mundo.cafe.doble` — juego/copy/textos.md:831 — juego/turno.gd:797  
   Me hice un café doble. Faltaban {resto} para el relevo.
 - `mundo.lavabo.cerre_bien_fin` — juego/copy/textos.md:834 — juego/utileria.gd:283  
   La cerré bien. Por fin dejó de gotear.
-- `mundo.rejilla.desde_bano_escuchaba` — juego/copy/textos.md:837 — juego/turno.gd:810  
+- `mundo.rejilla.desde_bano_escuchaba` — juego/copy/textos.md:837 — juego/turno.gd:811  
   Desde el baño se escuchaba hasta la radio del shop.
-- `mundo.tablero.sergio_habia_marcado` — juego/copy/textos.md:840 — juego/turno.gd:812  
+- `mundo.tablero.sergio_habia_marcado` — juego/copy/textos.md:840 — juego/turno.gd:813  
   Sergio había marcado la llave del playón con cinta roja.
-- `mundo.ventana.despues_dos_atendiamos` — juego/copy/textos.md:843 — juego/turno.gd:814  
+- `mundo.ventana.despues_dos_atendiamos` — juego/copy/textos.md:843 — juego/turno.gd:815  
   Después de las dos atendíamos por la ventanilla.
-- `mundo.ruta.ruta_3_kilometro` — juego/copy/textos.md:846 — juego/turno.gd:816  
+- `mundo.ruta.ruta_3_kilometro` — juego/copy/textos.md:846 — juego/turno.gd:817  
   Ruta 3, kilómetro 412. A esta hora pasaban más camiones q…
-- `mundo.surtidor1.este_no_habia` — juego/copy/textos.md:849 — juego/turno.gd:820  
+- `mundo.surtidor1.este_no_habia` — juego/copy/textos.md:849 — juego/turno.gd:821  
   Este no se había usado en toda la noche.
-- `mundo.surtidor1.super_14_29` — juego/copy/textos.md:852 — juego/turno.gd:822  
+- `mundo.surtidor1.super_14_29` — juego/copy/textos.md:852 — juego/turno.gd:823  
   Súper  ·  14,29 litros  ·  $ 30.000,00
-- `mundo.surtidor1.visor_dos_estaba` — juego/copy/textos.md:855 — juego/turno.gd:824  
+- `mundo.surtidor1.visor_dos_estaba` — juego/copy/textos.md:855 — juego/turno.gd:825  
   El visor del dos estaba en cero. Todavía no había cargado…
-- `mundo.termine_ronda_tocaba` — juego/copy/textos.md:858 — juego/turno.gd:829  
+- `mundo.termine_ronda_tocaba` — juego/copy/textos.md:858 — juego/turno.gd:830  
   Terminé la ronda. Me tocaba volver a la caja.
 
 ## utileria
@@ -1907,15 +1907,15 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   [Tab]  Ronda
 - `ayuda.volver` — juego/copy/textos.md:3087 — juego/hud.gd:121  
   [E]   Volver
-- `ayuda.mantene_para_seguir` — juego/copy/textos.md:3090 — juego/turno.gd:359  
+- `ayuda.mantene_para_seguir` — juego/copy/textos.md:3090 — juego/turno.gd:360  
   mantené E para seguir
-- `ayuda.q_dejar` — juego/copy/textos.md:3093 — juego/turno.gd:385  
+- `ayuda.q_dejar` — juego/copy/textos.md:3093 — juego/turno.gd:386  
   Q  Dejar
-- `ayuda.fuerza` — juego/copy/textos.md:3096 — juego/turno.gd:388  
+- `ayuda.fuerza` — juego/copy/textos.md:3096 — juego/turno.gd:389  
   Fuerza  {barra}
-- `ayuda.mouse_girar_rueda` — juego/copy/textos.md:3099 — juego/turno.gd:390  
+- `ayuda.mouse_girar_rueda` — juego/copy/textos.md:3099 — juego/turno.gd:391  
   Mouse  Girar    Rueda  Acercar    T  Enderezar
-- `ayuda.clic_tirar_clic` — juego/copy/textos.md:3102 — juego/turno.gd:392  
+- `ayuda.clic_tirar_clic` — juego/copy/textos.md:3102 — juego/turno.gd:393  
   Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Ender…
 
 ## celular
@@ -1957,29 +1957,29 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## exploracion
 
-- `exploracion.suena_fijo` — juego/copy/textos.md:3162 — juego/turno.gd:329  
+- `exploracion.suena_fijo` — juego/copy/textos.md:3162 — juego/turno.gd:330  
   [ Suena el teléfono de la caja ]
-- `exploracion.sergio_dejo_anotado` — juego/copy/textos.md:3165 — juego/turno.gd:665  
+- `exploracion.sergio_dejo_anotado` — juego/copy/textos.md:3165 — juego/turno.gd:666  
   Sergio me dejó anotado lo que faltaba para cerrar la caja.
-- `exploracion.leer_duplicado_caja` — juego/copy/textos.md:3168 — juego/turno.gd:667  
+- `exploracion.leer_duplicado_caja` — juego/copy/textos.md:3168 — juego/turno.gd:668  
   Leer el duplicado de la caja
-- `exploracion.comparar_patente_renault` — juego/copy/textos.md:3171 — juego/turno.gd:668  
+- `exploracion.comparar_patente_renault` — juego/copy/textos.md:3171 — juego/turno.gd:669  
   Comparar la patente del Renault en el surtidor 2
-- `exploracion.cerrar_canilla_bano` — juego/copy/textos.md:3174 — juego/turno.gd:669  
+- `exploracion.cerrar_canilla_bano` — juego/copy/textos.md:3174 — juego/turno.gd:670  
   Cerrar la canilla en el baño del costado
-- `exploracion.atender_fijo_mostrador` — juego/copy/textos.md:3177 — juego/turno.gd:673  
+- `exploracion.atender_fijo_mostrador` — juego/copy/textos.md:3177 — juego/turno.gd:674  
   Atender el fijo en el mostrador
-- `exploracion.fin_ronda_podes` — juego/copy/textos.md:3180 — juego/turno.gd:674  
+- `exploracion.fin_ronda_podes` — juego/copy/textos.md:3180 — juego/turno.gd:675  
   Fin de la ronda. Podés seguir recorriendo la estación.
-- `exploracion.bano_llega_deposito` — juego/copy/textos.md:3183 — juego/turno.gd:674  
+- `exploracion.bano_llega_deposito` — juego/copy/textos.md:3183 — juego/turno.gd:675  
   Al baño se llega por el depósito o por el playón.
-- `exploracion.ypn_ronda_madrugada` — juego/copy/textos.md:3186 — juego/turno.gd:675  
+- `exploracion.ypn_ronda_madrugada` — juego/copy/textos.md:3186 — juego/turno.gd:676  
   YPN    /    Ronda de madrugada
-- `exploracion.llamada_entrante` — juego/copy/textos.md:3189 — juego/turno.gd:801  
+- `exploracion.llamada_entrante` — juego/copy/textos.md:3189 — juego/turno.gd:802  
   Llamada entrante
-- `exploracion.hola_estacion_soy` — juego/copy/textos.md:3192 — juego/turno.gd:801  
+- `exploracion.hola_estacion_soy` — juego/copy/textos.md:3192 — juego/turno.gd:802  
   —¿Hola? ¿La estación? Soy la chica del Renault.  —Me habí…
-- `exploracion.habia_tono_deje` — juego/copy/textos.md:3201 — juego/turno.gd:803  
+- `exploracion.habia_tono_deje` — juego/copy/textos.md:3201 — juego/turno.gd:804  
   Había tono. Dejé el tubo en su lugar.
 
 ## pausa

@@ -107,6 +107,9 @@ func ejecutar():
 	# Alta, Media, Baja: sin multimuestreo ni sombras y la vista al 75 %.
 	clic(a.controles.calidad)
 	verificar(a.valores.calidad == "Media" and j.vista.msaa_3d == Viewport.MSAA_2X, "calidad media")
+	verificar(
+		j.luces.nivel == "medio" and j.luces.env.glow_enabled and not j.luces.espejo_permitido(), "luces en media"
+	)
 	clic(a.controles.calidad)
 	verificar(
 		(
@@ -117,6 +120,7 @@ func ejecutar():
 		),
 		"calidad baja"
 	)
+	verificar(j.luces.nivel == "bajo" and not j.luces.env.glow_enabled and not j.luces.reflejo_activo, "luces en baja")
 	esc()
 	verificar(not a.visible and j.ui.visible and j.ui.modo == "inicio" and not a.muestra.playing, "volver a portada")
 	j.sonido.apagar()
@@ -125,6 +129,7 @@ func ejecutar():
 	a = j.ajustes
 	verificar(a.valores.Master == nivel and AudioServer.is_bus_mute(0) and not j.nico.balanceo, "persistencia")
 	verificar(a.valores.calidad == "Baja" and j.vista.size == Vector2i(432, 243), "persistencia de la calidad")
+	verificar(j.luces.nivel == "bajo" and not j.luces.env.glow_enabled, "las luces arrancan con la calidad guardada")
 	verificar(AudioServer.bus_count == 6, "sin duplicar canales")
 	j.historia.ritmo = ""
 	clic(j.ui.botones[0])
@@ -166,6 +171,7 @@ func ejecutar():
 			clic(b)
 	verificar(a.valores == a.iniciales() and not AudioServer.is_bus_mute(0), "restablecer")
 	verificar(j.vista.size == Vector2i(576, 324) and j.clima._rayo.shadow_enabled, "restablecer la calidad")
+	verificar(j.luces.nivel == "alto" or a.valores.calidad != "Alta", "restablecer las luces")
 	for b in a.get_children():
 		if b is Button and b.text.begins_with("Volver"):
 			clic(b)
