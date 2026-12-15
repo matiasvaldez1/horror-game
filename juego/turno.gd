@@ -412,6 +412,9 @@ func _input(event):
 		else:
 			ver_ronda()
 	elif tecla and event.keycode == KEY_E and mano:
+		# Con el mate en la boca la E no hace nada: ni ceba ni lo suelta. Para soltarlo está la Q.
+		if objetos.sorbiendo():
+			return
 		if not _usar_con_mano(mano) and not tareas.bloquea(mano, blanco):
 			objetos.soltar()
 	elif (click or (tecla and event.keycode == KEY_E)) and is_instance_valid(blanco):

@@ -299,6 +299,34 @@ func ejecutar():
 					a = x
 		t.ejecutar(null, a)
 	verificar(t.hecho.basura, "basura completa: " + t.avance("basura"))
+	# Bug: con la bolsa nueva puesta la ayuda ofrecía [E] y la E no hacía nada, o repetía lo de la bolsa vieja.
+	var tacho_shop: Area3D
+	for x in get_nodes_in_group("interactivos"):
+		if x.get_meta("id") == "tacho":
+			tacho_shop = x
+	await mirar(Vector3(2.62, .02, 3.75), j.mate.TACHO + Vector3.UP * .5)
+	verificar(
+		id_blanco() == "tacho" and ayuda() == "Tacho de basura", "el tacho con bolsa nueva no ofrece [E]: " + ayuda()
+	)
+	j.hud.aviso("-", 1.0)
+	tecla(KEY_E)
+	verificar(aviso() == "-", "E en el tacho con bolsa nueva no habla de la yerba de Sergio: " + aviso())
+	await mirar(t.TACHO_PLAYON + Vector3(0, .02, 1.0), t.TACHO_PLAYON + Vector3.UP * .5)
+	verificar(
+		id_blanco() == "tacho_playon" and ayuda() == "Tacho de basura", "el del playón tampoco ofrece [E]: " + ayuda()
+	)
+	# Bug: con una bolsa en la mano, un tacho con bolsa nueva pedía «primero tirá esta bolsa».
+	verificar(
+		t.indicio(t.tachos.tacho.bolsa, area("tacho_playon")) == "", "un tacho con bolsa nueva no pide tirar la bolsa"
+	)
+	# Bug: sin bolsa en el tacho del shop se podía vaciar el mate adentro.
+	t.tachos.tacho.estado = "vacio"
+	verificar(j.mate.accion(j.mate.mate, tacho_shop) == "", "sin bolsa el tacho no ofrece vaciar la yerba")
+	verificar("primero poné una bolsa" in t.indicio(j.mate.mate, tacho_shop), "sin bolsa pide ponerla primero")
+	var con_yerba: bool = j.mate.cargado
+	j.mate.ejecutar(j.mate.mate, tacho_shop)
+	verificar(j.mate.cargado == con_yerba, "sin bolsa no se vacía el mate en el tacho")
+	t.tachos.tacho.estado = "nuevo"
 	verificar(
 		not t.obligatorias("turno") and not t.obligatorias() and t.faltan("turno") == ["trapear"],
 		"sin trapear falta lo de antes de que venga gente"
@@ -549,6 +577,12 @@ func ejecutar():
 	await mirar(Vector3(9.55, .02, -2.35), Vector3(9.55, 1.55, -1.2))
 	verificar(ayuda() == "Espejo", "sin nada en la mano el espejo solo se nombra: " + ayuda())
 
+	# Bug: sin nada medido la planilla ofrecía [E] y la E no hacía nada.
+	await mirar(Vector3(6.2, .02, 3.0), t.PLANILLA)
+	verificar(
+		id_blanco() == "planilla" and not ayuda().begins_with("[E]") and "varilla" in ayuda(),
+		"sin medir, la planilla manda a la varilla sin [E]: " + ayuda()
+	)
 	# Tanques: medir con la varilla y anotarlo en la planilla del depósito.
 	var varilla := objeto("varilla")
 	o.agarrar(varilla)
@@ -591,6 +625,8 @@ func ejecutar():
 	j.ui.aceptada.emit(2)
 	await segundos(.5)
 	verificar(t.hecho.tanques, "tanques completos: " + t.avance("tanques"))
+	await mirar(Vector3(6.2, .02, 3.0), t.PLANILLA)
+	verificar(ayuda() == "Planilla de tanques", "con todo anotado la planilla no ofrece [E]: " + ayuda())
 	verificar(t.obligatorias() and t.cuantas() == 4, "obligatorias hechas")
 	verificar(
 		j.historia.objetivo("tareas") == Copy.t("objetivo.tareas.listo"),

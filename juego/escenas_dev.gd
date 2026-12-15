@@ -67,6 +67,9 @@ static func abrir(j, puerta: String):
 static func iniciar(j, indice: int, alarma: bool, revelo: bool):
 	var h = j.historia
 	j.conversacion.cortar()
+	# Si sonaba el fijo, se corta: con «llama» armado el camionero no llega y el timbre no para.
+	h.llama = ""
+	j.sonido.descolgar()
 	j.objetos.reiniciar()
 	j.mate.reiniciar()
 	j.tareas.reiniciar()

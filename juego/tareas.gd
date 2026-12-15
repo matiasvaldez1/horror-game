@@ -847,6 +847,8 @@ func bloquea(mano: RigidBody3D, blanco) -> bool:
 	if mano == null or accion(mano, blanco) != "":
 		return false
 	var id := _id(blanco)
+	if id == "planilla":
+		return accion(null, blanco) == ""
 	return tachos.has(id) or id in ["mancha", "espejo"] or huecos.has(id) or BOCAS.has(id)
 
 
@@ -863,6 +865,13 @@ func indicio(mano: RigidBody3D, blanco) -> String:
 		# El espejo se mira, no se usa: a las 03:12 dice que está empañado.
 		"espejo":
 			return prompt
+		# Sin nada medido para anotar, la planilla se mira y no ofrece [E].
+		"planilla":
+			if accion(null, blanco) != "":
+				return ""
+			if medidas.size() < BOCAS.size() and _id(mano) != "varilla":
+				return prompt + "  ·  " + Copy.t("tareas.ayuda.varilla_esta_playon")
+			return prompt
 	if huecos.has(id):
 		var falta := id.trim_prefix("hueco_")
 		var tengo := _id(mano)
@@ -873,8 +882,14 @@ func indicio(mano: RigidBody3D, blanco) -> String:
 		if _medicion:
 			return Copy.t("tareas.ayuda.midiendo")
 		return prompt + "  ·  " + Copy.t("tareas.ayuda.varilla_esta_playon")
-	if tachos.has(id) and mano:
-		return Copy.t("tareas.ayuda.tacho_basura_primero") if _id(mano).begins_with("bolsa_") else ""
+	if tachos.has(id):
+		var estado: String = tachos[id].estado
+		# Con la bolsa nueva puesta no queda nada que hacer: se mira, sin [E].
+		if mano == null:
+			return prompt if estado == "nuevo" else ""
+		if _id(mano).begins_with("bolsa_"):
+			return Copy.t("tareas.ayuda.tacho_basura_primero") if estado == "lleno" else ""
+		return Copy.t("tareas.ayuda.tacho_sin_bolsa") if estado == "vacio" else ""
 	return ""
 
 
