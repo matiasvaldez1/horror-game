@@ -145,6 +145,7 @@ func ejecutar():
 	await programador()
 	await uno_por_uno()
 	await pool()
+	await cruces()
 	await guardado()
 	print("prueba_inquietud: %d fallos" % fallos)
 	await j.apagar_audio_de_prueba()
@@ -349,7 +350,7 @@ func uno_por_uno():
 	await poner(caja, mostrador)
 	verificar(q.puede("luz_bano"), "luz: desde la caja sí")
 	disparar("luz_bano")
-	verificar(q._luz.light_energy == 0.0 and not q._tubo.visible, "luz: apagada")
+	verificar(q._luz.light_energy == 0.0 and not j.utileria.luces.bano.prendida, "luz: apagada con la tecla")
 	await poner(Vector3(10.3, .02, 2.2), q.APLIQUE)
 	q.paso(.01)
 	hablar()
@@ -357,7 +358,10 @@ func uno_por_uno():
 	await captura("05_luz_bano")
 	await poner(caja, mostrador)
 	correr(95.0, .5)
-	verificar(not q.luz_apagada and q._luz.light_energy > 0.0, "luz: sin mirarla vuelve a estar prendida")
+	verificar(
+		not q.luz_apagada and q._luz.light_energy > 0.0 and j.utileria.luces.bano.prendida,
+		"luz: sin mirarla vuelve a estar prendida"
+	)
 	verificar(no_repite("luz_bano"), "luz: no se repite")
 
 	# Agua: desde el baño no; desde la caja se oye correr y para justo antes de que Nico llegue.
@@ -447,6 +451,158 @@ func uno_por_uno():
 	correr(1.0)
 	hablar()
 	verificar(dijo("inquietud.eco.libro"), "eco: el libro de la gomería")
+
+
+# --- Cruces con la utilería, la F-100 parada de la lista y el camión de afueras ---
+
+
+func cruces():
+	q.espera = 1e9
+	var u = j.utileria
+	var caja := Vector3(-.16, .02, 3.72)
+	var mostrador := Vector3(-.5, 1.27, 2.2)
+	var tecla: Area3D = u.luces.bano.area
+
+	# Luz: la tecla del baño gobierna también el aplique de afuera.
+	u.luz("bano", false)
+	verificar(q._luz.light_energy == 0.0, "luz: la tecla apaga el aplique de afuera")
+	u.luz("bano", true)
+	verificar(q._luz.light_energy > 0.0, "luz: la tecla prende el aplique de afuera")
+	# Si Nico la apagó con la tecla, la inquietud no la «apaga» ni le hace dudar.
+	q.dichos.erase("inquietud.luz_bano")
+	q._luz_vista = true
+	u.luz("bano", false)
+	await poner(caja, mostrador)
+	verificar(not q.puede("luz_bano"), "luz: apagada por Nico no se apaga otra vez")
+	await poner(Vector3(10.3, .02, 2.2), q.APLIQUE)
+	q.paso(.01)
+	hablar()
+	verificar(not dijo("inquietud.luz_bano"), "luz: Nico no duda de lo que apagó él")
+	u.luz("bano", true)
+	# Apagada por la inquietud: la tecla ofrece prenderla y la prende de verdad.
+	await poner(caja, mostrador)
+	verificar(q.puede("luz_bano"), "luz: prendida y sin mirar, se puede apagar")
+	q.disparar("luz_bano")
+	q.espera = 1e9
+	verificar(j.rotulo(tecla) == Copy.t("utileria.luz.prender"), "luz: la tecla ofrece prenderla")
+	j.usar(tecla)
+	q.paso(.01)
+	verificar(u.luces.bano.prendida and q._luz.light_energy > 0.0, "luz: la tecla prende lo que apagó la inquietud")
+	verificar(not q.luz_apagada, "luz: la inquietud se entera de que Nico la prendió")
+	await poner(Vector3(10.3, .02, 2.2), q.APLIQUE)
+	q.paso(.01)
+	hablar()
+	verificar(not dijo("inquietud.luz_bano"), "luz: prendida por Nico, no duda")
+	# Con la puerta del baño abierta y a la vista, no se apaga: se vería el baño quedar a oscuras.
+	Escenas.abrir(j, "bano")
+	await poner(Vector3(10.6, .02, 6.5), Vector3(11.2, .4, -1.5))
+	verificar(not q.puede("luz_bano"), "luz: con la puerta abierta a la vista no")
+	j.edificio.mover("bano", Vector3(10.6, 0, 6.5))
+	await esperar(.6)
+
+	# Agua: con la canilla abierta por Nico no hay agua «de la nada».
+	u.canilla = "cerrada"
+	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.76))
+	j.usar(lavabo())
+	verificar(u.canilla == "abierta", "agua: Nico abre la canilla")
+	verificar(
+		j.edificio.chorro.scale.is_equal_approx(j.edificio.CHORRO_ABIERTO), "agua: el chorro abierto es un hilo de agua"
+	)
+	await poner(caja, mostrador)
+	verificar(not q.puede("agua"), "agua: con la canilla abierta no")
+	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.76))
+	j.usar(lavabo())
+	verificar(u.canilla == "cerrada" and not j.edificio.chorro.visible, "agua: Nico la cierra")
+	# Cerrada bien: el agua corre y, al llegar, Nico no dice que goteaba.
+	q.dichos.erase("inquietud.agua")
+	q.dichos.erase("inquietud.agua.cerrada")
+	await poner(caja, mostrador)
+	verificar(q.puede("agua"), "agua: cerrada, desde la caja sí")
+	q.disparar("agua")
+	q.espera = 1e9
+	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.76))
+	q.paso(.1)
+	verificar(not j.edificio.chorro.visible, "agua: cerrada bien, el chorro no queda a la vista")
+	verificar(j.edificio.chorro.scale.is_equal_approx(j.edificio.CHORRO_GOTA), "agua: el chorro vuelve a su tamaño")
+	correr(1.0)
+	hablar()
+	verificar(j.hud.texto.text == Copy.t("inquietud.agua.cerrada_bien"), "agua: Nico no miente: " + j.hud.texto.text)
+
+	# Puerta: si Nico la cerró y la volvió a abrir, no duda de cómo estaba.
+	var puerta: Dictionary = j.edificio.puertas.bano
+	q.dichos.erase("inquietud.puerta")
+	await poner(caja, mostrador)
+	q.disparar("puerta_bano")
+	q.espera = 1e9
+	var lejos := Vector3(10.6, 0, 6.5)
+	j.edificio.mover("bano", lejos)
+	await esperar(.6)
+	j.edificio.mover("bano", lejos)
+	await esperar(.6)
+	await poner(Vector3(10.6, .02, 2.4), q.PUERTA_BANO)
+	q.paso(.01)
+	hablar()
+	verificar(not dijo("inquietud.puerta"), "puerta: abierta por Nico, no duda")
+	j.edificio.mover("bano", lejos)
+	await esperar(.6)
+
+	# F-100: es sólida en la ruta y la parada de la lista se va de la banquina mientras anda.
+	var parada: Node3D = j.tareas.camioneta
+	parada.show()
+	await poner(Vector3(5.0, .02, -8.0), Vector3(5, 1, 3))
+	await cuadros(2)
+	verificar(u._camioneta_cuerpo.collision_layer == 1, "parada: la F-100 de la lista es sólida")
+	verificar(q._parada_libre(), "parada: de espaldas puede irse")
+	q._arrancar("ida")
+	q.paso(1.0 / 30.0)
+	q.paso(1.0 / 30.0)
+	verificar(not parada.visible, "parada: mientras pasa, la de la banquina no está")
+	verificar(q._cuerpo.collision_layer == 1, "f100: sólida en la ruta")
+	verificar(j.sonido._traffic_wait >= 20.0, "f100: el camión espera")
+	# Frenada por Nico parado en la ruta, el camión sigue esperando.
+	q.f100.position.x = -20.0
+	await poner(Vector3(-12.0, .02, q.MANO_ESTE), Vector3(-30.0, 1.0, q.MANO_ESTE))
+	j.sonido._traffic_wait = 0.0
+	correr(5.0)
+	verificar(q.f100_estado == "ida" and j.sonido._traffic_wait > 0.0, "f100: frenada, el camión no la atraviesa")
+	# Nico no la atraviesa caminando: el cuerpo choca.
+	var espacio: PhysicsDirectSpaceState3D = j.nico.get_world_3d().direct_space_state
+	var rayo := PhysicsRayQueryParameters3D.create(
+		q.f100.global_position + Vector3(0, 1, 4), q.f100.global_position + Vector3(0, 1, 0), 1
+	)
+	var choque: Dictionary = espacio.intersect_ray(rayo)
+	verificar(not choque.is_empty() and choque.collider == q._cuerpo, "f100: la caja de la camioneta choca")
+	# Llega el cierre: se va en cuanto Nico no la mira y la parada vuelve a su lugar.
+	h.etapa = "cierre"
+	await poner(Vector3(5.0, .02, -8.0), Vector3(5, 1, 3))
+	q.paso(.1)
+	q.paso(.1)
+	verificar(q.f100_estado == "" and not q.f100.visible, "f100: fuera de la hora muerta, se va sin que la miren")
+	verificar(q._cuerpo.collision_layer == 0, "f100: guardada, no choca")
+	verificar(parada.visible, "parada: vuelve a la banquina sin que la miren")
+	# El camionero en la ventanilla señala la parada: la que anda se va y la parada vuelve.
+	h.etapa = "tareas"
+	q._arrancar("ida")
+	q.paso(.1)
+	verificar(not parada.visible, "camionero: con la F-100 en la ruta, la parada no está")
+	h.cliente = "espera"
+	q.paso(.1)
+	q.paso(.1)
+	verificar(q.f100_estado == "" and parada.visible, "camionero: la parada está cuando la señala")
+	h.cliente = "listo"
+	# Mirando la parada, la F-100 de la ruta no arranca: serían dos.
+	await poner(Vector3(-20.0, .02, -12.0), parada.global_position + Vector3.UP)
+	verificar(not q._ruta_libre(), "f100: con la parada a la vista no pasa")
+	verificar(not q.puede("banquina"), "banquina: con la parada a la vista no")
+	j.sonido._traffic_wait = 1e9
+	await poner(caja, mostrador)
+
+
+func lavabo() -> Area3D:
+	for a in get_nodes_in_group("interactivos"):
+		if a.get_meta("id", "") == "lavabo":
+			return a
+	return null
 
 
 # --- Guardado: lo que pasó y lo que se vio cruza a las 03:12 ---

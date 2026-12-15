@@ -924,7 +924,7 @@ Apagar la luz
 
 > La primera vez que apaga la luz del baño.
 `utileria.luz_bano.apagada`
-A oscuras, el baño se oía más grande. Volví a buscar la tecla rápido.
+A oscuras, el baño se oía más grande. Me quedé con la mano en la tecla.
 
 > La primera vez que apaga la luz del depósito.
 `utileria.luz_deposito.apagada`
@@ -1736,6 +1736,10 @@ Se oía correr agua en el baño.
 
 `inquietud.agua.cerrada`
 La canilla estaba cerrada. Goteaba, nada más.
+
+`inquietud.agua.cerrada_bien`
+> Si Nico ya había cerrado bien la gotera.
+La canilla estaba cerrada. Ni una gota.
 
 `inquietud.cuaderno`
 El cuaderno no estaba ahí. ¿O sí?

@@ -38,7 +38,8 @@ const LARGA := 120.0
 ## Lugares.
 const FIJO := Vector3(1.18, 1.15, 2.24)
 const LAVABO := Vector3(9.54, .94, -1.7)
-## El aplique de afuera, sobre la puerta del baño, y su luz (edificio.gd).
+## El aplique de afuera, sobre la puerta del baño, y su luz (edificio.gd). Va en la tecla del baño
+## (utileria.gd): la inquietud apaga esa tecla y Nico la vuelve a prender con la misma.
 const APLIQUE := Vector3(9.74, 2.52, -.81)
 const APLIQUE_LUZ := Vector3(9.74, 2.36, -.44)
 const PUERTA_BANO := Vector3(11.23, 1.2, -1.0)
@@ -79,6 +80,10 @@ var f100_estado := ""
 var _faros: Array[MeshInstance3D] = []
 var _pilotos: Array[MeshInstance3D] = []
 var _luz_f100: OmniLight3D
+## Caja sólida de la F-100: Nico y lo que se revolea chocan contra ella (como el camión de afueras.gd).
+var _cuerpo := AnimatableBody3D.new()
+## La F-100 parada de tareas.gd es esta misma: mientras esta anda, aquella no está en la banquina.
+var _escondida := false
 var _brasa: MeshInstance3D
 var _motor: AudioStreamPlayer3D
 var _visto_t := 0.0
@@ -87,8 +92,7 @@ var _quieta := 0.0
 # Luz del baño
 var _luz: OmniLight3D
 var _tubo: MeshInstance3D
-var _tubo_apagado: MeshInstance3D
-var _energia := 1.4
+## La apagó la inquietud y Nico todavía no la volvió a prender.
 var luz_apagada := false
 var _luz_vista := false
 var _luz_oculta := 0.0
@@ -119,14 +123,9 @@ func build(juego):
 	activo = not j.prueba and not "--script" in OS.get_cmdline_args()
 	_armar_f100()
 	_armar_sombra()
-	for n in j.edificio.get_children():
-		if n is OmniLight3D and n.position.distance_to(APLIQUE_LUZ) < .05:
-			_luz = n
-			_energia = n.light_energy
-		elif n is MeshInstance3D and n.position.distance_to(APLIQUE) < .05:
-			_tubo = n
-	_tubo_apagado = g.box(self, APLIQUE, Vector3(.51, .115, .195), "#b9bbb1")
-	_tubo_apagado.hide()
+	var afuera: Dictionary = j.edificio.luces_cuarto.bano.afuera
+	_luz = afuera.foco
+	_tubo = afuera.tubo
 	for b in j.objetos.lista:
 		if b.get_meta("id", "") == "cuaderno":
 			_cuaderno = b
@@ -135,17 +134,26 @@ func build(juego):
 		_transparentes.append(t.get_rid())
 	if j.afueras:
 		_transparentes.append(j.afueras._cuerpo.get_rid())
+	# Las cajas de las dos F-100 tampoco: lo que se mira es la camioneta misma.
+	_transparentes.append(_cuerpo.get_rid())
+	_transparentes.append(j.utileria._camioneta_cuerpo.get_rid())
 
 
 # --- Armado ---------------------------------------------------------------
 
 
 ## Una Ford F-100 gris de los setenta: capó largo, cabina, caja, paragolpes cromados y la goma de atrás
-## con el parche que anotó Tito en el libro de la gomería. Sin colisión: nunca toca a Nico (frena antes).
+## con el parche que anotó Tito en el libro de la gomería. Sólida, pero nunca empuja a Nico: frena antes.
 ## El frente mira a -Z local.
 func _armar_f100():
 	add_child(f100)
 	f100.hide()
+	_cuerpo.sync_to_physics = false
+	_cuerpo.collision_layer = 0
+	_cuerpo.collision_mask = 0
+	f100.add_child(_cuerpo)
+	_cuerpo.position = Vector3(0, 1.0, .04)
+	g.shape(_cuerpo, Vector3(2.0, 1.7, 5.3))
 	var chapa := COLOR_F100
 	g.box(f100, Vector3(0, .78, -1.45), Vector3(1.9, .55, 1.9), chapa)
 	g.box(f100, Vector3(0, .98, -1.45), Vector3(1.8, .12, 1.85), "#8a8f94")
@@ -247,6 +255,7 @@ func paso(dt: float):
 		return
 	_t += dt
 	_seguir_f100(dt)
+	_seguir_parada()
 	_seguir_luz(dt)
 	_seguir_agua(dt)
 	_seguir_perro(dt)
@@ -262,6 +271,10 @@ func paso(dt: float):
 		if _etapa == "turno":
 			espera = maxf(espera, PRIMERO)
 	if _etapa not in ETAPAS:
+		# Fuera del turno y de la hora muerta (el cierre, el salto a las 03:12) la F-100 no sigue: se va en
+		# cuanto Nico no la mira.
+		if f100_estado != "" and not _a_la_vista(f100.global_position + Vector3.UP, 70.0):
+			_guardar_f100()
 		return
 	if estimulo():
 		quietud = 0.0
@@ -335,7 +348,10 @@ func puede(id: String) -> bool:
 			return _a_la_vista(cabeza, 30.0) or (not j.interior(n) and n.distance_to(cabeza) < 25.0)
 		"radio":
 			var r = j.sonido.radio
-			return r and r.encendida and not r.corte and r.ruido < .3 and n.distance_to(r.global_position) < 10.0
+			if not r or not r.encendida or r.corte or r.ruido >= .3 or n.distance_to(r.global_position) >= 10.0:
+				return false
+			# Con la mano en la radio, o la aguja todavía yendo adonde la dejó, el cambio sería suyo.
+			return absf(r.dial - r._meta) < .001 and j.blanco not in [r.area, r.area_volumen, r.area_dial]
 		"fijo":
 			return h.llama == "" and n.distance_to(FIJO) < 14.0
 		"f100_ida":
@@ -351,21 +367,27 @@ func puede(id: String) -> bool:
 			return (
 				hechos.has("f100_ida")
 				and f100_estado == ""
+				and _parada_libre()
 				and n.distance_to(BANQUINA) > 20.0
 				and not _a_la_vista(BANQUINA + Vector3.UP, 140.0)
 			)
 		"luz_bano":
+			# Con la puerta abierta se vería el baño quedar a oscuras.
+			var abierta: bool = j.edificio.puertas.bano.abierta
 			return (
 				_luz != null
 				and _luz_vista
 				and not luz_apagada
+				and j.utileria.luces.bano.prendida
 				and n.distance_to(APLIQUE) > 7.0
+				and not (abierta and _a_la_vista(PUERTA_BANO, 80.0))
 				and not _a_la_vista(APLIQUE, 80.0)
 				and not _a_la_vista(APLIQUE_LUZ + Vector3(0, -1.5, .8), 80.0)
 			)
 		"agua":
+			# Si Nico dejó la canilla abierta, el agua que se oye es la suya.
 			var d := n.distance_to(LAVABO)
-			return d > 5.0 and d < 18.0 and not _en_bano(n)
+			return j.utileria.canilla != "abierta" and d > 5.0 and d < 18.0 and not _en_bano(n)
 		"cuaderno":
 			var b := _cuaderno
 			return (
@@ -401,7 +423,33 @@ func puede(id: String) -> bool:
 ## Sin el camión de afueras ni el Renault en la ruta: la camioneta pasa sola.
 func _ruta_libre() -> bool:
 	var camion: AudioStreamPlayer3D = j.sonido._truck
-	return not (camion and camion.playing) and not j.playa.moviendo
+	return not (camion and camion.playing) and not j.playa.moviendo and _parada_libre()
+
+
+## La F-100 parada de la hora muerta (tareas.gd) es la misma: solo se va de la banquina sin que Nico mire.
+func _parada_libre() -> bool:
+	var parada: Node3D = j.tareas.camioneta
+	return not parada.visible or not _a_la_vista(parada.global_position + Vector3.UP, 140.0)
+
+
+## Mientras esta anda, la parada no está; cuando termina y nadie mira el lugar, vuelve a estar.
+func _seguir_parada():
+	var parada: Node3D = j.tareas.camioneta
+	# El camionero en la ventanilla señala la parada: la que anda se va en cuanto nadie la mira.
+	if f100_estado != "" and h.cliente not in ["", "listo"] and _escondida:
+		if not _a_la_vista(f100.global_position + Vector3.UP, 70.0):
+			_guardar_f100()
+	if f100_estado != "":
+		if parada.visible and not _a_la_vista(parada.global_position + Vector3.UP, 140.0):
+			parada.hide()
+			_escondida = true
+	elif _escondida:
+		var lugar := parada.global_position + Vector3.UP
+		if parada.visible:
+			_escondida = false
+		elif not _a_la_vista(lugar, 140.0) and _nico().distance_to(lugar) > 12.0:
+			parada.show()
+			_escondida = false
 
 
 ## Desde adentro del shop, mirando derecho al paño de la derecha de la entrada, a unos pasos del vidrio.
@@ -486,7 +534,8 @@ func disparar(id: String, forzado := false):
 			_agua.play()
 			_agua_t = 11.0
 			_agua_fue = true
-			j.edificio.chorro.scale = Vector3(.03, .19, .03)
+			j.edificio.chorro.show()
+			j.edificio.chorro.scale = j.edificio.CHORRO_ABIERTO
 			if not j.interior(_nico()) or _nico().distance_to(LAVABO) < 12.0:
 				decir("inquietud.agua", Copy.t("inquietud.agua"), 3.0, 1.2)
 		"cuaderno":
@@ -575,6 +624,7 @@ func _arrancar(sentido: String):
 	_brasa.hide()
 	_faros_f100(true)
 	_motor_f100(true)
+	_seguir_parada()
 	# El camión de afueras espera a que la camioneta termine de pasar.
 	j.sonido._traffic_wait = maxf(j.sonido._traffic_wait, 45.0)
 
@@ -589,6 +639,7 @@ func _estacionar():
 	_faros_f100(false)
 	_motor_f100(false)
 	_brasa.show()
+	_seguir_parada()
 
 
 func _motor_f100(prender: bool):
@@ -605,6 +656,7 @@ func _motor_f100(prender: bool):
 func _guardar_f100():
 	f100_estado = ""
 	f100.hide()
+	_cuerpo.collision_layer = 0
 	_motor_f100(false)
 	_faros_f100(false)
 	_brasa.hide()
@@ -613,8 +665,17 @@ func _guardar_f100():
 func _seguir_f100(dt: float):
 	if f100_estado == "":
 		return
+	# Sólida un cuadro después de aparecer: la física toma recién ahora el lugar nuevo.
+	_cuerpo.collision_layer = 1
 	var centro := f100.global_position + Vector3.UP
 	var visto := _a_la_vista(centro, 70.0)
+	if f100_estado != "banquina":
+		# El camión de afueras espera a que termine de pasar, aunque se quede frenada por Nico.
+		j.sonido._traffic_wait = maxf(j.sonido._traffic_wait, 20.0)
+		# Si el Renault sale a la ruta y nadie la mira, la camioneta ya pasó.
+		if j.playa.moviendo and not visto:
+			_guardar_f100()
+			return
 	if f100_estado == "banquina":
 		# La brasa se aviva cada tanto: alguien fuma adentro, con las luces apagadas.
 		_brasa.visible = fmod(_t, 4.3) < 1.4
@@ -666,15 +727,15 @@ func _seguir_f100(dt: float):
 func _prender(prender: bool):
 	luz_apagada = not prender
 	_luz_oculta = 0.0
-	if _luz:
-		_luz.light_energy = _energia if prender else 0.0
-	if _tubo:
-		_tubo.visible = prender
-	_tubo_apagado.visible = not prender
+	j.utileria.luz("bano", prender)
 
 
 func _seguir_luz(dt: float):
 	if not luz_apagada:
+		return
+	# Nico la prendió con la tecla: ya no hay nada que volver a prender.
+	if j.utileria.luces.bano.prendida:
+		luz_apagada = false
 		return
 	# Apagada y ya vista así: un rato largo sin mirarla y vuelve a estar prendida, como si nada.
 	if _a_la_vista(APLIQUE, 60.0):
@@ -694,7 +755,14 @@ func _seguir_agua(dt: float):
 	if _agua_t <= 0.0 or n.distance_to(LAVABO) < 3.6 or _en_bano(n):
 		_agua_t = 0.0
 		_agua.stop()
-		j.edificio.chorro.scale = Vector3(.009, .19, .009)
+		_canilla_como_estaba()
+
+
+## El chorro vuelve a lo que dejó Nico: la gotera de siempre o cerrada del todo (utileria.gd).
+func _canilla_como_estaba():
+	var chorro: MeshInstance3D = j.edificio.chorro
+	chorro.scale = j.edificio.CHORRO_GOTA
+	chorro.visible = j.utileria.canilla == "gotea"
 
 
 func _seguir_perro(dt: float):
@@ -728,13 +796,15 @@ func _notar():
 	if not libre():
 		return
 	var n := _nico()
-	if not luz_apagada and _luz and _a_la_vista(APLIQUE, 25.0):
+	if not luz_apagada and j.utileria.luces.bano.prendida and _a_la_vista(APLIQUE, 25.0):
 		_luz_vista = true
 	if luz_apagada and not vistos.has("luz_bano") and _a_la_vista(APLIQUE, 14.0):
 		vistos["luz_bano"] = true
 		decir("inquietud.luz_bano", Copy.t("inquietud.luz_bano"), 3.5, .5)
 	var puerta: Dictionary = j.edificio.puertas.bano
-	if hechos.has("puerta_bano") and puerta.abierta and n.distance_to(PUERTA_BANO) < 7.0:
+	# Solo mientras siga como la dejó la inquietud: si Nico la movió, ya sabe cómo estaba.
+	var entreabierta: bool = puerta.abierta and absf(puerta.hoja.position.x - puerta.destino * .3) < .02
+	if hechos.has("puerta_bano") and entreabierta and n.distance_to(PUERTA_BANO) < 7.0:
 		# La hoja corrida tapa el centro del vano: alcanza con ver el marco.
 		if _a_la_vista(PUERTA_BANO, 7.0, .8):
 			decir("inquietud.puerta", Copy.t("inquietud.puerta"), 3.5, .4)
@@ -747,7 +817,12 @@ func _notar():
 			decir("inquietud.cuaderno", Copy.t("inquietud.cuaderno"), 3.5, .5)
 	if _agua_fue and _agua_t <= 0.0 and n.distance_to(LAVABO) < 2.4:
 		_agua_fue = false
-		decir("inquietud.agua.cerrada", Copy.t("inquietud.agua.cerrada"), 3.5, .6)
+		# Lo que dice depende de cómo la había dejado: goteando o cerrada bien.
+		match j.utileria.canilla:
+			"gotea":
+				decir("inquietud.agua.cerrada", Copy.t("inquietud.agua.cerrada"), 3.5, .6)
+			"cerrada":
+				decir("inquietud.agua.cerrada", Copy.t("inquietud.agua.cerrada_bien"), 3.5, .6)
 
 
 ## El cuaderno de turnos aparece corrido sobre el mostrador, girado, más cerca del borde.
@@ -851,12 +926,13 @@ func restaurar(d: Dictionary):
 	_forzados.clear()
 	_cola.clear()
 	_guardar_f100()
+	_escondida = false
 	_prender(true)
 	_agua_t = 0.0
 	_agua_fue = false
 	if _agua:
 		_agua.stop()
-	j.edificio.chorro.scale = Vector3(.009, .19, .009)
+	_canilla_como_estaba()
 	_sombra.hide()
 	_perro_t = 0.0
 	_cuaderno_en = Vector3.ZERO
