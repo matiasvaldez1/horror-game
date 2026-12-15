@@ -129,6 +129,33 @@ const GAIN := {
 	# Neón de la vidriera (luces.gd): zumbido en bucle y el chisporroteo del tramo que falla.
 	"luz_neon": -30.0,
 	"luz_chispa": -21.0,
+	# Pisadas por superficie (1.0.1), igualadas por RMS con baldosa y piedra (que pisan a -13).
+	"paso_charco0": -12.0,
+	"paso_charco1": -12.0,
+	"paso_charco2": -12.5,
+	"paso_charco3": -12.5,
+	"paso_pasto0": -13.5,
+	"paso_pasto1": -13.5,
+	"paso_pasto2": -13.5,
+	"paso_pasto3": -13.5,
+	"paso_ripio0": -12.5,
+	"paso_ripio1": -12.5,
+	"paso_ripio2": -11.5,
+	"paso_ripio3": -11.0,
+	"paso_chapa0": -10.0,
+	"paso_chapa1": -10.0,
+	"paso_chapa2": -10.0,
+	"paso_chapa3": -9.0,
+	# Tráfico de la ruta, la heladera que corta y arranca, el Renault en ralentí, el aliento de Nico y los grillos.
+	"auto": -15.0,
+	"moto": -17.0,
+	"freno": -9.0,
+	"heladera_arranque": -21.0,
+	"heladera_corte": -16.0,
+	"sub_ralenti": -24.0,
+	"aliento": -31.0,
+	"aliento_agitado": -21.0,
+	"grillos": -27.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
@@ -211,26 +238,143 @@ const RADIOS := {
 	# Neón de la vidriera (luces.gd).
 	"luz_neon": 1.1,
 	"luz_chispa": 2.5,
+	"paso_charco0": 2.0,
+	"paso_charco1": 2.0,
+	"paso_charco2": 2.0,
+	"paso_charco3": 2.0,
+	"paso_pasto0": 2.0,
+	"paso_pasto1": 2.0,
+	"paso_pasto2": 2.0,
+	"paso_pasto3": 2.0,
+	"paso_ripio0": 2.4,
+	"paso_ripio1": 2.4,
+	"paso_ripio2": 2.4,
+	"paso_ripio3": 2.4,
+	"paso_chapa0": 2.6,
+	"paso_chapa1": 2.6,
+	"paso_chapa2": 2.6,
+	"paso_chapa3": 2.6,
+	"auto": 16.0,
+	"moto": 14.0,
+	"freno": 25.0,
+	"heladera_arranque": 3.6,
+	"heladera_corte": 3.6,
+	"sub_ralenti": 9.0,
 }
+## Lo que suena según dónde está quien escucha. Las cuatro reverbs viven en serie en el bus Sala, cada una
+## con su paso en seco: la de la habitación de Nico se abre y las demás se cierran (y se apagan) en un segundo.
+## El shop es vidrio y baldosa; el depósito, chapa con eco metálico; el baño, azulejo corto; afuera, seco.
+const SALAS := {
+	"shop": {"room_size": .34, "damping": .35, "wet": .1, "predelay_msec": 12.0, "predelay_feedback": .1, "hipass": .2},
+	"deposito":
+	{"room_size": .55, "damping": .08, "wet": .17, "predelay_msec": 27.0, "predelay_feedback": .38, "hipass": .25},
+	"bano":
+	{"room_size": .16, "damping": .15, "wet": .15, "predelay_msec": 4.0, "predelay_feedback": .05, "hipass": .3},
+	"afuera":
+	{"room_size": .6, "damping": .75, "wet": .035, "predelay_msec": 70.0, "predelay_feedback": .0, "hipass": .45},
+}
+## Qué canales pasan por las salas. El ambiente ya es el espacio: va directo al Master.
+const POR_SALA := ["Efectos", "Pasos", "Alertas", "Radio"]
+## La gomería suena como el depósito: chapa y cemento.
+const SALA_DE := {"gomeria": "deposito"}
+## La puerta que da afuera desde cada habitación. El baño no tiene puerta al shop: la suya ('bano') es una salida
+## al exterior, así que abrirla no deja entrar la lluvia al depósito.
+const SALIDAS := {"shop": "frente", "deposito": "servicio", "bano": "bano"}
+## Lo que une dos habitaciones: un vano que no cierra ("") o la puerta que hay que mirar en edificio.puertas.
+const UNIONES := {
+	"deposito|shop": "",
+	"afuera|shop": "frente",
+	"afuera|deposito": "servicio",
+	"afuera|bano": "bano",
+	"afuera|gomeria": ""
+}
+## Cuánto tapa cada cosa que cruza el rayo entre la fuente y quien escucha (capa 1). Las paredes, todo.
+const TAPA := {"vidrio": .45, "madera": .8, "chapa": 1.0}
+## Con la fuente tapada del todo: dB menos y corte de agudos del filtro de atenuación.
+const TAPADO_DB := 12.0
+const TAPADO_HZ := 650.0
+## Golpes que nacen en una superficie (la chapa, el vidrio): lo que esté a menos de esto de la fuente es lo que suena.
+const GOLPEADOS := ["golpes", "nudillos", "puerta_tension", "clima_chapa"]
+## Los que caminan además de Nico. Si personas.gd emite `paso`, se usa esa señal.
+const ANDAN := ["mariana", "hombre", "ruben", "sergio", "cliente"]
+const ZANCADA := .72
+## Tráfico: [peso antes de las 02:00, peso después, velocidad m/s, dB sobre la mezcla de la ruta].
+const TRAFICO := {"camion": [3.0, 5.0, 20.0, 0.0], "auto": [5.0, 3.0, 26.0, -1.0], "moto": [2.0, 0.0, 23.0, -2.0]}
+## Carriles de la ruta 3: hacia el este (+x) el de la estación, hacia el oeste el de enfrente.
+const CARRIL_ESTE := -21.2
+const CARRIL_OESTE := -24.8
+## Superficies de afuera. Las bocas de los tanques son chapa; la ruta, asfalto con agua; las banquinas, ripio.
+const BOCAS := Rect2(5.7, -7.0, 2.2, 1.1)
+const PLAYON := Rect2(-18.0, -19.0, 36.0, 30.0)
+const RUTA := Vector2(-27.4, -18.6)
+const BANQUINAS := Vector2(-29.8, -16.4)
+## Etapas en que Nico, quieto cerca de la chapa, contiene la respiración (y se le nota).
+const CONTIENE := ["espera", "alarma", "golpes", "entrada", "refugio", "ayuda"]
+## Las interrupciones de lo conocido: una vez cada una por partida, en los tiempos lentos.
+const HUECOS := ["heladera", "tubos", "radio"]
+const HUECO_ETAPAS := ["turno", "descanso", "tareas"]
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
 ## Tope de voces de un solo disparo por canal (golpes, efectos con posición, pisadas, truenos, cuerpo).
 ## Las fuentes se reusan: antes cada sonido, y cada letra de un diálogo, creaba y liberaba un reproductor.
 ## Si el canal está lleno se corta la voz que empezó hace más tiempo.
-const VOCES := {"Efectos": 14, "Pasos": 3, "Alertas": 4, "Ambiente": 5, "Radio": 2}
+const VOCES := {"Efectos": 14, "Pasos": 6, "Alertas": 4, "Ambiente": 5, "Radio": 2}
 const VOCES_2D := {"Efectos": 4, "Ambiente": 3}
 
 
 func preparar_canales():
+	# Las salas van antes que los canales: un bus solo puede mandar a uno de índice menor.
+	if AudioServer.get_bus_index("Sala") == -1:
+		AudioServer.add_bus(1)
+		AudioServer.set_bus_name(1, "Sala")
+		AudioServer.set_bus_send(1, "Master")
+		for sala in SALAS:
+			var r := AudioEffectReverb.new()
+			r.dry = 1.0
+			r.wet = 0.0
+			r.spread = .6
+			for k in SALAS[sala]:
+				if k != "wet":
+					r.set(k, SALAS[sala][k])
+			AudioServer.add_bus_effect(1, r)
+			AudioServer.set_bus_effect_enabled(1, AudioServer.get_bus_effect_count(1) - 1, false)
 	for canal in CANALES:
 		if AudioServer.get_bus_index(canal) == -1:
 			AudioServer.add_bus()
 			var indice := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(indice, canal)
-			AudioServer.set_bus_send(indice, "Master")
+		if canal != "Master":
+			AudioServer.set_bus_send(AudioServer.get_bus_index(canal), "Sala" if canal in POR_SALA else "Master")
+	# Las voces de los diálogos: pasan por los efectos y se tapan si quien habla está detrás de algo.
+	if AudioServer.get_bus_index("Voz") == -1:
+		AudioServer.add_bus()
+		var voz := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(voz, "Voz")
+		AudioServer.set_bus_send(voz, "Efectos")
+		AudioServer.add_bus_effect(voz, AudioEffectLowPassFilter.new())
+		AudioServer.set_bus_effect_enabled(voz, 0, false)
+	# Parlantes: un compresor en el Master achica el rango (ver salida()).
+	var master := AudioServer.get_bus_index("Master")
+	var tiene := false
+	for i in AudioServer.get_bus_effect_count(master):
+		tiene = tiene or AudioServer.get_bus_effect(master, i) is AudioEffectCompressor
+	if not tiene:
+		var c := AudioEffectCompressor.new()
+		c.threshold = -20.0
+		c.ratio = 3.5
+		c.gain = 5.0
+		c.attack_us = 2000.0
+		c.release_ms = 350.0
+		AudioServer.add_bus_effect(master, c)
+		AudioServer.set_bus_effect_enabled(master, AudioServer.get_bus_effect_count(master) - 1, false)
+
+
+## Cuántos buses arma preparar_canales(): los canales, la sala y la voz.
+func buses() -> int:
+	return CANALES.size() + 2
 
 
 func canal_de(id: String) -> String:
-	if id.begins_with("baldosa") or id.begins_with("piedra"):
+	if id.begins_with("baldosa") or id.begins_with("piedra") or id.begins_with("paso_"):
 		return "Pasos"
 	if id.begins_with("clima_"):
 		return "Ambiente"
@@ -241,6 +385,8 @@ func canal_de(id: String) -> String:
 		return "Efectos"
 	match id:
 		"ventana", "lluvia", "heladera", "tubos", "gotera", "camion", "luz_neon":
+			return "Ambiente"
+		"auto", "moto", "freno", "heladera_arranque", "heladera_corte", "sub_ralenti", "grillos":
 			return "Ambiente"
 		"pava_hervor", "tension_drone", "tension_pulso", "tension_cuerdas", "zumbido_tenso":
 			return "Ambiente"
@@ -298,6 +444,58 @@ var _pool_2d := {}
 ## Las letras de los diálogos: un solo reproductor con polifonía y un azar de tres clips por voz.
 var _letra: AudioStreamPlayer
 var _letras := {}
+## El turno (turno.gd): historia, gente, playa e inquietud. Se busca hacia arriba la primera vez.
+var _j
+## Habitaciones de turno.gd y la gomería, en XZ. Se leen al armar: turno.gd precarga este script.
+var _bano := Rect2()
+var _deposito := Rect2()
+var _gomeria := Rect2()
+var _charcos: Array = []
+## La sala que suena ahora y la mezcla (de 0 a 1) de cada reverb.
+var sala := "shop"
+var _salas := {}
+## Fuentes con bucle que se tapan solas mientras suenan: [fuente, dB sin tapar].
+var _seguidas: Array = []
+var _tapar_t := 0.0
+## Lo tapado de la radio y de la voz de cada uno, para no tirar un rayo por letra.
+var tapado_radio := 0.0
+var _voz_tapada := {}
+## 'auriculares' o 'parlantes' (salida()).
+var modo_salida := "auriculares"
+var _paneo := 1.0
+## Pasos de la gente: id → [última posición, metros desde la última pisada].
+var _huellas := {}
+var _con_senal := false
+var pisadas_ajenas := 0
+## Tráfico: la clase del que pasa ahora (el camión es el de afueras.gd), su sentido y si frena.
+var _auto: AudioStreamPlayer3D
+var _auto_tipo := ""
+var _auto_sentido := 1.0
+var _auto_vel := 0.0
+var _luces_auto: Node3D
+var _juegos_luces: Array[Node3D] = []
+var _frena := false
+var _frenando := false
+var ultimo_vehiculo := ""
+## La heladera: anda y corta en ciclos que se alargan con la madrugada.
+var _heladera_t := 30.0
+var _heladera_quieta := false
+var _heladera_vuelve := -1.0
+## El Renault en ralentí mientras Mariana descansa: grave, del otro lado de los vidrios.
+var _sub: AudioStreamPlayer3D
+var _sub_nivel := 0.0
+var _grillos: AudioStreamPlayer
+## Nico respira: 0 tranquilo, 1 sin aire. Sube al correr, en el refugio o quieto detrás de la chapa.
+var agitacion := 0.0
+var _aliento: AudioStreamPlayer
+var _jadeo: AudioStreamPlayer
+## Huecos de lo conocido: segundos hasta el próximo, los que ya pasaron y lo que dura el de los tubos.
+var _hueco_t := 75.0
+var huecos: Array[String] = []
+var _tubos_mudos := 0.0
+var _tubos_corte := 0.0
+## Los sonidos del cuerpo y golpes sin posición que sonaron, en orden (para las pruebas de la música).
+var cuerpos: Array[String] = []
 
 
 func _clip(id: String, repeat := false) -> AudioStreamWAV:
@@ -345,6 +543,7 @@ func _place(
 	speaker.max_distance = maxf(12.0, radius * 6.0)
 	speaker.attenuation_filter_cutoff_hz = 6100.0
 	speaker.attenuation_filter_db = -12.0
+	speaker.panning_strength = _paneo
 	add_child(speaker)
 	speaker.global_position = pos
 	if repeat and autoplay:
@@ -390,6 +589,9 @@ func _uno(id: String, pos: Vector3, db: float, radius: float) -> AudioStreamPlay
 	speaker.max_db = db
 	speaker.max_distance = maxf(12.0, radius * 6.0)
 	speaker.pitch_scale = 1.0
+	speaker.attenuation_filter_cutoff_hz = 6100.0
+	speaker.attenuation_filter_db = -12.0
+	speaker.panning_strength = _paneo
 	speaker.remove_meta("prioridad")
 	speaker.global_position = pos
 	return speaker
@@ -473,6 +675,50 @@ func build(player: Node3D) -> void:
 	_motor = _place("motor", Vector3.ZERO, GAIN.motor, RADIOS.motor)
 	_timbre = _place("timbre", Vector3.ZERO, GAIN.timbre, RADIOS.timbre, true, false)
 	_alarma = _place("alarma", Vector3.ZERO, GAIN.alarma, 2.5, true, false)
+	# Las habitaciones salen de turno.gd y de gomeria.gd; los charcos grandes, de luces.gd.
+	var mapa: Dictionary = load("res://turno.gd").get_script_constant_map()
+	_bano = mapa.BANO
+	_deposito = mapa.DEPOSITO
+	var centro: Vector3 = load("res://gomeria.gd").get_script_constant_map().CENTRO
+	_gomeria = Rect2(centro.x - 3.3, centro.z - 2.5, 6.6, 5.0)
+	_charcos = load("res://luces.gd").get_script_constant_map().CHARCOS_GRANDES
+	for s in [_timbre, _motor, canilla]:
+		_seguidas.append([s, s.volume_db])
+	for nombre in SALAS:
+		_salas[nombre] = 0.0
+	_sub = _place("sub_ralenti", Vector3(0, .5, -9), -80.0, RADIOS.sub_ralenti, true, false)
+	_sub.attenuation_filter_cutoff_hz = 400.0
+	_grillos = _bed("grillos", -80.0)
+	_aliento = _bed("aliento", -80.0)
+	_jadeo = _bed("aliento_agitado", -80.0)
+	_auto = _place("auto", Vector3(CAMION_DESDE, .8, CARRIL_ESTE), -80.0, RADIOS.auto, true, false)
+	_auto.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_SQUARE_DISTANCE
+	_auto.max_distance = 0.0
+	_armar_luces_auto()
+	_letra.bus = "Voz"
+	_heladera_t = _rng.randf_range(25.0, 45.0)
+
+
+## Faros y luces traseras de los autos y las motos que pasan de noche: de lejos, en la niebla, un auto es
+## eso. Solo emisivos, sin luz que ilumine. Se arman al cargar (ocultos), así el sombreador ya está compilado.
+func _armar_luces_auto():
+	var g = _juego().get("g") if _juego() else null
+	_luces_auto = Node3D.new()
+	add_child(_luces_auto)
+	_luces_auto.visible = false
+	for tipo in ["auto", "moto"]:
+		var juego_luces := Node3D.new()
+		juego_luces.name = tipo
+		_luces_auto.add_child(juego_luces)
+		_juegos_luces.append(juego_luces)
+	if g == null:
+		return
+	for lado in [-1, 1]:
+		g.box(_juegos_luces[0], Vector3(1.9, .68, lado * .58), Vector3(.05, .13, .24), "#fff2c8", false, 3.0)
+		g.box(_juegos_luces[0], Vector3(-1.95, .78, lado * .6), Vector3(.05, .1, .2), "#ff2a1a", false, 2.0)
+	# La moto: un faro y una luz atrás.
+	g.box(_juegos_luces[1], Vector3(1.0, .95, 0), Vector3(.05, .14, .14), "#fff2c8", false, 3.0)
+	g.box(_juegos_luces[1], Vector3(-1.0, .8, 0), Vector3(.05, .1, .12), "#ff2a1a", false, 2.0)
 
 
 func _process(delta: float) -> void:
@@ -492,6 +738,9 @@ func _process(delta: float) -> void:
 			if not capa.playing:
 				capa.play()
 			capa.volume_db = linear_to_db(nuevo)
+	var p := _player.global_position
+	var minutos := _minutos()
+	_huecos(delta)
 	if _zumbido:
 		var z := move_toward(db_to_linear(_zumbido.volume_db), db_to_linear(-16.0) if _tubo_tenso else 0.0, delta * 0.2)
 		_zumbido.volume_db = linear_to_db(maxf(z, 0.00001))
@@ -499,18 +748,18 @@ func _process(delta: float) -> void:
 			_zumbido.play()
 		elif z <= 0.001 and _zumbido.playing:
 			_zumbido.stop()
-		_tubos.volume_db = -26.0 - 30.0 * z / db_to_linear(-16.0)
+		_tubos.volume_db = -26.0 - 30.0 * z / db_to_linear(-16.0) - 60.0 * _tubos_mudos
 	# La lluvia entra por los vanos con una transición breve al abrir o cerrar.
 	var paso := 0.0
-	var p := _player.global_position
+	var donde := habitacion(p)
 	if _inside:
 		for id in puertas:
 			var d: Dictionary = puertas[id]
-			# Una puerta del baño abierta no deja entrar lluvia por la chapa del depósito.
+			# Solo la puerta que da afuera desde donde está Nico: la del baño no abre el depósito a la lluvia.
 			if d.abierta and id == _salida(p):
 				var distancia := p.distance_to((d.area as Node3D).global_position)
 				paso = maxf(paso, 1.0 - smoothstep(1.0, 5.0, distancia))
-	var al_fondo := _inside and (p.x >= 5.0 or p.x < -5.0)
+	var al_fondo := _inside and donde != "shop"
 	_abertura = move_toward(_abertura, paso, delta * 1.9)
 	_aislado = move_toward(_aislado, 1.0 if al_fondo else 0.0, delta * 1.4)
 	var target := .42 * _abertura if _inside else 1.0
@@ -518,21 +767,39 @@ func _process(delta: float) -> void:
 	_recorte = move_toward(_recorte, 1.0 if _espera else 0.0, delta * (.32 if _espera else .8))
 	_tubos.volume_db -= 12.0 * _recorte
 	compresor.volume_db = -18.0 - 9.0 * _aislado
-	_motor.attenuation_filter_cutoff_hz = lerpf(6800, 1600, pared)
 	_truck.attenuation_filter_cutoff_hz = lerpf(6100, 1200, pared)
+	_auto.attenuation_filter_cutoff_hz = _truck.attenuation_filter_cutoff_hz
 	_wet_mix = move_toward(_wet_mix, target, delta * 1.45)
 	# Medido en la caja: con -14/-18 la lluvia tapaba la radio (8 dB arriba) y las voces (6 dB); con 4 dB menos queda a la par.
 	_rain.volume_db = -18.0 - 6.0 * _recorte + lluvia_db + linear_to_db(maxf(0.001, _wet_mix))
 	_window.volume_db = (
 		-22.0 - 9.0 * _recorte - 5.0 * pared + lluvia_db * 0.8 + linear_to_db(maxf(0.001, 1.0 - _wet_mix))
 	)
-	# Afuera el viento suena entero; adentro llega grave y tapado por los vidrios.
-	_viento.volume_db = GAIN.clima_viento + linear_to_db(maxf(0.0005, viento * _wet_mix))
-	_viento_adentro.volume_db = GAIN.clima_viento_adentro + linear_to_db(maxf(0.0005, viento * (1.0 - _wet_mix)))
+	# Afuera el viento suena entero; adentro llega grave y tapado por los vidrios. Pasadas las dos amaina.
+	var amaina := lerpf(1.0, .6, smoothstep(110.0, 190.0, minutos))
+	_viento.volume_db = GAIN.clima_viento + linear_to_db(maxf(0.0005, viento * amaina * _wet_mix))
+	_viento_adentro.volume_db = (
+		GAIN.clima_viento_adentro + linear_to_db(maxf(0.0005, viento * amaina * (1.0 - _wet_mix)))
+	)
 	_viento.pitch_scale = 0.88 + 0.3 * viento
 	for s in _silbidos:
 		s.volume_db = GAIN.clima_silbido + linear_to_db(maxf(0.0005, silbido))
 		s.max_db = s.volume_db
+	_noche(delta, minutos)
+	_heladera(delta, minutos)
+	_salar(delta, donde)
+	_respirar(delta)
+	_tapar_t -= delta
+	if _tapar_t <= 0.0:
+		_tapar_t = .12
+		var oyente := _oyente()
+		for par in _seguidas:
+			var f: AudioStreamPlayer3D = par[0]
+			if f.playing:
+				_tapar(f, par[1], oclusion(f.global_position, oyente))
+		if radio:
+			tapado_radio = oclusion(radio.global_position + Vector3.UP * .2, oyente)
+	_seguir_gente()
 
 
 # El vehículo y su colisión avanzan al mismo ritmo aunque baje la tasa de dibujo.
@@ -541,19 +808,100 @@ func _physics_process(delta: float):
 		return
 	var pared := _aislado * (1.0 - _abertura)
 	if _truck.playing:
-		_truck.global_position.x += CAMION_VEL * delta
+		var vel := CAMION_VEL
+		# El camión que frena: baja de cambio frente a la estación, suelta el aire y vuelve a acelerar.
+		if _frena:
+			var x := _truck.global_position.x
+			vel = lerpf(CAMION_VEL, 8.0, smoothstep(-70.0, -10.0, x) * (1.0 - smoothstep(20.0, 90.0, x)))
+			if not _frenando and x > -70.0:
+				_frenando = true
+				play_fx("freno", _truck.global_position + Vector3(4, 0, 0))
+		_truck.global_position.x += vel * delta
 		_truck.volume_db = lerpf(-17.0, -11.0, _wet_mix) - 4.0 * pared - 9.0 * _recorte
-		# Un Doppler simple: más agudo mientras se acerca, más grave cuando se aleja.
-		var hacia := (_player.global_position - _truck.global_position).normalized()
-		_truck.pitch_scale = 343.0 / (343.0 - CAMION_VEL * hacia.x)
+		_truck.pitch_scale = (
+			_doppler(_truck.global_position, Vector3.RIGHT * vel) * lerpf(1.0, .8, (CAMION_VEL - vel) / 12.0)
+		)
 		if _truck.global_position.x >= CAMION_HASTA:
 			_truck.stop()
 	else:
-		_traffic_wait -= delta
-		if _traffic_wait <= 0.0:
-			_truck.global_position.x = CAMION_DESDE
-			_truck.play()
-			_traffic_wait = _rng.randf_range(34.0, 75.0)
+		_frena = false
+		_frenando = false
+	if _auto.playing:
+		var dx := _auto_sentido * _auto_vel * delta
+		_auto.global_position.x += dx
+		var tipo: Array = TRAFICO[_auto_tipo]
+		_auto.volume_db = GAIN[_auto_tipo] + tipo[3] + lerpf(-2.0, 4.0, _wet_mix) - 4.0 * pared - 9.0 * _recorte
+		_auto.pitch_scale = _doppler(_auto.global_position, Vector3.RIGHT * _auto_sentido * _auto_vel)
+		_luces_auto.global_position = _auto.global_position - Vector3.UP * .8
+		var x := _auto.global_position.x
+		if (_auto_sentido > 0 and x >= CAMION_HASTA) or (_auto_sentido < 0 and x <= CAMION_DESDE):
+			_auto.stop()
+			_luces_auto.visible = false
+	if _truck.playing or _auto.playing or _espera:
+		return
+	_traffic_wait -= delta
+	if _traffic_wait <= 0.0:
+		pasar(_elegir_vehiculo())
+		_traffic_wait = espera_trafico(_minutos()) * _rng.randf_range(.6, 1.4)
+
+
+## Un Doppler simple: más agudo mientras se acerca, más grave cuando se aleja.
+func _doppler(pos: Vector3, vel: Vector3) -> float:
+	var hacia := (_player.global_position - pos).normalized()
+	return 343.0 / (343.0 - vel.dot(hacia))
+
+
+## Segundos promedio entre un vehículo y el siguiente. A la medianoche la ruta todavía tiene gente; pasadas
+## las dos se vacía, y a las tres casi no pasa nadie: un motor a lo lejos se vuelve un acontecimiento.
+func espera_trafico(minutos: float) -> float:
+	if minutos < 120.0:
+		return 45.0
+	return lerpf(110.0, 200.0, smoothstep(120.0, 180.0, minutos))
+
+
+func _elegir_vehiculo() -> String:
+	var tarde := _minutos() >= 120.0
+	var total := 0.0
+	for tipo in TRAFICO:
+		total += TRAFICO[tipo][1 if tarde else 0]
+	var r := _rng.randf() * total
+	for tipo in TRAFICO:
+		r -= TRAFICO[tipo][1 if tarde else 0]
+		if r <= 0.0:
+			return tipo
+	return "camion"
+
+
+## Hace pasar un vehículo. El camión es el de afueras.gd (va por el carril de la estación, hacia el este, y a
+## veces frena); el auto y la moto van por cualquiera de las dos manos, con sus luces. Mientras la F-100 de
+## inquietud.gd anda por la ruta no pasa nadie; con Nico parado en el asfalto pasa el camión, que lo esquiva.
+func pasar(tipo: String):
+	ultimo_vehiculo = tipo
+	var f100 = _juego().get("inquietud") if _juego() else null
+	var ocupada: bool = f100 != null and f100.get("f100_estado") in ["ida", "vuelta", "se_va"]
+	var en_ruta := _player.global_position.z < -16.0
+	if ocupada:
+		return
+	if tipo == "camion" or en_ruta or _luces_auto.get_child_count() == 0:
+		_frena = _rng.randf() < .3
+		_frenando = false
+		_truck.global_position.x = CAMION_DESDE
+		_truck.play()
+		return
+	_auto_tipo = tipo
+	_auto_sentido = 1.0 if _rng.randf() < .5 else -1.0
+	_auto_vel = TRAFICO[tipo][2] * _rng.randf_range(.9, 1.1)
+	_auto.stream = _clip(tipo, true)
+	_auto.unit_size = RADIOS[tipo]
+	_auto.global_position = Vector3(
+		CAMION_DESDE if _auto_sentido > 0 else CAMION_HASTA, .8, CARRIL_ESTE if _auto_sentido > 0 else CARRIL_OESTE
+	)
+	_luces_auto.rotation.y = 0.0 if _auto_sentido > 0 else PI
+	_luces_auto.global_position = _auto.global_position - Vector3.UP * .8
+	_juegos_luces[0].visible = tipo == "auto"
+	_juegos_luces[1].visible = tipo == "moto"
+	_luces_auto.visible = true
+	_auto.play()
 
 
 ## Trueno sin posición: rodea todo. Adentro llega más bajo.
@@ -567,21 +915,25 @@ func trueno(id: String, cerca: bool) -> void:
 
 
 ## Devuelve la fuente, por si hay que cortarla antes de tiempo (el perro que se calla de golpe). Salvo las
-## del perro, sale del pool: sirve para retocarla enseguida, no para guardarla.
+## del perro, sale del pool: sirve para retocarla enseguida, no para guardarla. Lo que suena detrás de una
+## pared o de una puerta cerrada llega más bajo y sin agudos (oclusion()).
 func play_fx(id: String, pos: Vector3) -> AudioStreamPlayer3D:
 	if not GAIN.has(id):
 		return null
 	if id == "motor":
 		seguir_motor(pos)
 		_motor.play()
+		_tapar(_motor, GAIN.motor, oclusion(pos, _oyente()))
 		return null
 	# El perro guarda sus voces para contarlas, cortarlas y liberarlas (perro.gd): las suyas no se reusan.
 	if id.begins_with("perro_"):
 		var propia := _place(id, pos, GAIN[id], RADIOS.get(id, 2.0))
 		propia.finished.connect(propia.queue_free)
+		_tapar(propia, GAIN[id], oclusion(pos, _oyente()))
 		propia.play()
 		return propia
 	var voice := _uno(id, pos, GAIN[id], RADIOS.get(id, 2.0))
+	_tapar(voice, GAIN[id], oclusion(pos, _oyente(), id in GOLPEADOS))
 	voice.play()
 	return voice
 
@@ -591,7 +943,7 @@ func golpe(material: String, pos: Vector3, fuerza: float) -> void:
 	# La pelota del perro pica con su propio sonido.
 	var id := "perro_pique" if material == "pelota" else "golpe_" + material + str(_rng.randi_range(0, 2))
 	var voice := _uno(id, pos, -9.0, 1.6)
-	voice.volume_db = -9.0 + linear_to_db(clampf(fuerza / 5.0, 0.06, 1.0))
+	_tapar(voice, -9.0 + linear_to_db(clampf(fuerza / 5.0, 0.06, 1.0)), oclusion(pos, _oyente()))
 	voice.pitch_scale = _rng.randf_range(0.9, 1.1)
 	voice.play()
 
@@ -604,41 +956,501 @@ func bucle(id: String, nodo: Node3D, db: float, radio := 2.0) -> AudioStreamPlay
 	speaker.volume_db = db
 	speaker.unit_size = radio
 	speaker.max_distance = maxf(12.0, radio * 6.0)
+	speaker.panning_strength = _paneo
 	nodo.add_child(speaker)
 	return speaker
 
 
-# Pip de voz para el texto letra por letra.
+## Quién pone el cuerpo a cada voz de los diálogos (la de Rubén también es la del camionero).
+const CUERPOS := {"mariana": ["mariana"], "hombre": ["hombre"], "ruben": ["ruben", "cliente"], "diego": ["sergio"]}
+
+
+# Pip de voz para el texto letra por letra. Si quien habla está detrás de un vidrio o de una pared, llega
+# más bajo y tapado; si no se lo ve en ningún lado (el fijo, el celular), suena entero y centrado.
 func voz(quien: String) -> void:
 	if not _player or not _letras.has(quien):
 		return
 	# Con polifonía, play() suma una voz sin cortar la anterior; cambiar de quien habla las corta.
 	if _letra.stream != _letras[quien]:
 		_letra.stream = _letras[quien]
+	var oc := voz_tapada(quien)
+	_letra.volume_db = -19.0 - 9.0 * oc
+	var bus := AudioServer.get_bus_index("Voz")
+	if bus >= 0:
+		(AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter).cutoff_hz = lerpf(9000.0, 900.0, oc)
+		AudioServer.set_bus_effect_enabled(bus, 0, oc > .05)
 	_letra.play()
 
 
+## Lo tapada que llega la voz de `quien` (de 0 a 1). Se recalcula cada cuarto de segundo, no por letra.
+func voz_tapada(quien: String) -> float:
+	var ahora := Time.get_ticks_msec()
+	var guardada: Array = _voz_tapada.get(quien, [-1000, 0.0])
+	if ahora - guardada[0] < 250:
+		return guardada[1]
+	var oc := 0.0
+	var j = _juego()
+	if j:
+		var actores: Dictionary = j.gente.get("_actores")
+		for id in CUERPOS.get(quien, []):
+			if actores.has(id) and actores[id].raiz.visible:
+				oc = oclusion(j.gente.cabeza_global(id), _oyente())
+				break
+	_voz_tapada[quien] = [ahora, oc]
+	return oc
+
+
+## --- Dónde suena: habitaciones, paredes y puertas ---
+
+
+func _juego():
+	if _j == null:
+		var n := get_parent()
+		while n and n.get("historia") == null:
+			n = n.get_parent()
+		_j = n
+	return _j
+
+
+func _minutos() -> float:
+	var j = _juego()
+	return j.historia.minutos if j else 48.0
+
+
+func _etapa() -> String:
+	var j = _juego()
+	return j.historia.etapa if j and j.historia.activo else ""
+
+
+## Donde está quien escucha: la cámara que dibuja (la de Nico, la de una charla o la de la portada).
+func _oyente() -> Vector3:
+	var cam := _player.get_viewport().get_camera_3d() if _player else null
+	return cam.global_position if cam else _player.global_position + Vector3.UP * 1.6
+
+
+## shop, deposito, bano, gomeria o afuera. Los rectángulos son los de turno.gd (BANO y DEPOSITO); el pasillo
+## que va del shop al depósito cuenta como depósito.
+func habitacion(p: Vector3) -> String:
+	var q := Vector2(p.x, p.z)
+	if _bano.has_point(q):
+		return "bano"
+	if _deposito.has_point(q) or (p.x >= 5.0 and p.x < 8.55 and p.z > 0.0 and p.z < 5.0):
+		return "deposito"
+	if absf(p.x) < 5.0 and p.z > -4.0 and p.z < 5.0:
+		return "shop"
+	if _gomeria.has_point(q):
+		return "gomeria"
+	return "afuera"
+
+
+## La puerta que da afuera desde donde está Nico (SALIDAS), o "" si no hay una.
 func _salida(p: Vector3) -> String:
-	if p.x < -5.0:
-		return ""
-	if p.x < 5.0:
-		return "frente"
-	return "bano" if p.x > 9.0 else "servicio"
+	return SALIDAS.get(habitacion(p), "")
 
 
-## Antes de la alarma se alejan los fondos. Ni el teléfono ni los pasos pasan por este recorte.
+## Cuánto se tapa lo que suena en `fuente` para quien escucha en `oyente`, de 0 (línea directa) a 1. Tira un
+## rayo contra la capa 1 y suma lo que cruza (TAPA). En la misma habitación los muebles tapan poco; entre dos
+## que se tocan, el vano y la puerta abierta dejan pasar el sonido aunque el rayo dé contra una pared.
+## `golpeado`: la fuente es la superficie que suena (la chapa que golpean), no algo detrás de ella.
+func oclusion(fuente: Vector3, oyente: Vector3, golpeado := false) -> float:
+	var a := habitacion(fuente)
+	var b := habitacion(oyente)
+	var rayo := _rayo(fuente, oyente, 1.0 if golpeado else .3)
+	if a == b:
+		return minf(rayo, .3)
+	var par := [a, b]
+	par.sort()
+	var clave := "|".join(PackedStringArray(par))
+	if UNIONES.has(clave):
+		var puerta: String = UNIONES[clave]
+		if puerta == "":
+			return minf(rayo, .55)
+		if puertas.has(puerta) and puertas[puerta].abierta:
+			return minf(rayo, .3)
+	return rayo
+
+
+func _rayo(desde: Vector3, hasta: Vector3, propio: float) -> float:
+	if not _player or not _player.is_inside_tree():
+		return 0.0
+	var espacio := _player.get_world_3d().direct_space_state
+	var total := 0.0
+	var fuera: Array[RID] = []
+	for i in 4:
+		var r := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(desde, hasta, 1, fuera))
+		if r.is_empty():
+			break
+		fuera.append(r.rid)
+		if (r.position as Vector3).distance_to(desde) < propio:
+			continue
+		total += _cuanto_tapa(r.collider, r.position)
+		if total >= 1.0:
+			break
+	return minf(total, 1.0)
+
+
+func _cuanto_tapa(cosa: Object, donde: Vector3) -> float:
+	var padre = cosa.get_parent() if cosa is Node else null
+	for id in puertas:
+		if padre == puertas[id].hoja:
+			return TAPA.get(puertas[id].tipo, 1.0)
+	# La vidriera del frente.
+	if absf(donde.z + 4.0) < .35 and absf(donde.x) < 5.0 and donde.y > .7:
+		return TAPA.vidrio
+	return 1.0
+
+
+## Baja y oscurece una fuente según lo tapada que está.
+func _tapar(f: AudioStreamPlayer3D, db: float, oc: float):
+	f.volume_db = db - TAPADO_DB * oc
+	f.max_db = f.volume_db
+	f.attenuation_filter_cutoff_hz = lerpf(6100.0, TAPADO_HZ, oc)
+	f.attenuation_filter_db = lerpf(-12.0, -40.0, oc)
+
+
+## Cruza las reverbs del bus Sala hacia la habitación de quien escucha.
+func _salar(delta: float, _donde: String):
+	var aqui := habitacion(_oyente())
+	sala = SALA_DE.get(aqui, aqui)
+	var bus := AudioServer.get_bus_index("Sala")
+	if bus < 0:
+		return
+	var i := 0
+	for nombre in SALAS:
+		var antes: float = _salas[nombre]
+		var ahora := move_toward(antes, 1.0 if nombre == sala else 0.0, delta * 1.2)
+		if ahora != antes or (ahora > 0.0) != AudioServer.is_bus_effect_enabled(bus, i):
+			_salas[nombre] = ahora
+			(AudioServer.get_bus_effect(bus, i) as AudioEffectReverb).wet = SALAS[nombre].wet * ahora
+			AudioServer.set_bus_effect_enabled(bus, i, ahora > 0.0)
+		i += 1
+
+
+## La reverb que suena ahora con más peso, para las pruebas y el panel.
+func reverb_de(nombre: String) -> float:
+	var bus := AudioServer.get_bus_index("Sala")
+	var i: int = SALAS.keys().find(nombre)
+	if bus < 0 or i < 0 or not AudioServer.is_bus_effect_enabled(bus, i):
+		return 0.0
+	return (AudioServer.get_bus_effect(bus, i) as AudioEffectReverb).wet
+
+
+## --- Pisadas ---
+
+
+## Lo que hay bajo los pies: baldosa adentro (piedra en la gomería) y, afuera, chapa en las bocas de los
+## tanques, charco en los dos grandes y en la ruta mojada, piedra en el playón, ripio en las banquinas y pasto
+## o barro en el resto.
+func superficie(p: Vector3, adentro: bool) -> String:
+	if adentro:
+		return "piedra" if habitacion(p) == "gomeria" else "baldosa"
+	var q := Vector2(p.x, p.z)
+	if BOCAS.has_point(q):
+		return "chapa"
+	for c in _charcos:
+		if (c as Rect2).has_point(q):
+			return "charco"
+	if p.z > RUTA.x and p.z < RUTA.y:
+		return "charco"
+	if PLAYON.has_point(q):
+		return "piedra"
+	if p.z > BANQUINAS.x and p.z < BANQUINAS.y:
+		return "ripio"
+	return "pasto"
+
+
+func _clip_paso(familia: String, n: int) -> String:
+	return familia + str(n) if familia in ["baldosa", "piedra"] else "paso_" + familia + str(n)
+
+
+func step(pos: Vector3, inside: bool) -> void:
+	_last_step = (_last_step + _rng.randi_range(1, 3)) % 4
+	var id := _clip_paso(superficie(pos, inside), _last_step)
+	var voice := _uno(id, pos, GAIN.get(id, -13.0), 2.0)
+	voice.pitch_scale = _rng.randf_range(0.94, 1.06)
+	voice.play()
+
+
+## Una pisada de alguien que no es Nico, con su superficie y tapada por lo que haya en el medio. El hombre
+## pisa más fuerte: de adentro se lo oye dar la vuelta al edificio.
+func pisada(quien: String, pos: Vector3):
+	var j = _juego()
+	var adentro: bool = j.interior(pos) if j else false
+	var id := _clip_paso(superficie(pos, adentro), _rng.randi_range(0, 3))
+	var db: float = GAIN.get(id, -13.0) + (3.0 if quien == "hombre" else 0.0)
+	pisadas_ajenas += 1
+	var voice := _uno(id, pos + Vector3.UP * .05, db, 3.0)
+	_tapar(voice, db, oclusion(pos + Vector3.UP * .3, _oyente()))
+	voice.pitch_scale = _rng.randf_range(0.92, 1.04)
+	voice.play()
+
+
+## Sigue a la gente: una pisada cada ZANCADA metros. Si personas.gd emite `paso`, se usa esa señal.
+func _seguir_gente():
+	var j = _juego()
+	if not j or _con_senal or not j.get("gente"):
+		return
+	var gente = j.gente
+	if gente.has_signal("paso"):
+		_con_senal = true
+		var n := 0
+		for sen in gente.get_signal_list():
+			if sen.name == "paso":
+				n = sen.args.size()
+		match n:
+			1:
+				gente.paso.connect(func(a): _paso_senal([a]))
+			2:
+				gente.paso.connect(func(a, b): _paso_senal([a, b]))
+			_:
+				_con_senal = false
+		if _con_senal:
+			return
+	var actores = gente.get("_actores")
+	if actores == null:
+		return
+	for id in ANDAN:
+		if not actores.has(id):
+			continue
+		var raiz: Node3D = actores[id].raiz
+		if not raiz.visible:
+			_huellas.erase(id)
+			continue
+		var pos := raiz.global_position
+		if not _huellas.has(id):
+			_huellas[id] = [pos, 0.0]
+			continue
+		var h: Array = _huellas[id]
+		var d := Vector2(pos.x - h[0].x, pos.z - h[0].z).length()
+		h[0] = pos
+		# Un salto de lugar (ubicar) no es caminar.
+		if d > 1.5:
+			h[1] = 0.0
+			continue
+		h[1] += d
+		if h[1] >= ZANCADA:
+			h[1] = 0.0
+			pisada(id, pos)
+
+
+func _paso_senal(args: Array):
+	var quien := ""
+	var pos = null
+	for a in args:
+		if a is Vector3:
+			pos = a
+		elif a is String or a is StringName:
+			quien = str(a)
+	if pos != null:
+		pisada(quien, pos)
+
+
+## --- La madrugada ---
+
+
+## Lo que cambia con la hora: los grillos se callan (y con la lluvia fuerte casi no se oyen), la radio pasa
+## a la trasnoche y el Renault en ralentí crece mientras Mariana descansa y en la hora muerta.
+func _noche(delta: float, minutos: float):
+	var grillos := (1.0 - smoothstep(70.0, 150.0, minutos)) * clampf(1.0 - (lluvia_db + 2.0) / 7.0, .15, 1.0)
+	grillos *= (1.0 - _recorte) * lerpf(.18, 1.0, _wet_mix)
+	_grillos.volume_db = GAIN.grillos + linear_to_db(maxf(.0005, grillos))
+	if radio:
+		radio.trasnoche = smoothstep(110.0, 125.0, minutos)
+	_sub_nivel = move_toward(_sub_nivel, _sub_meta(minutos), delta * .06)
+	if _sub_nivel > .001:
+		var coche: Node3D = _juego().playa.coche
+		_sub.global_position = coche.global_position + Vector3.UP * .4
+		_sub.volume_db = GAIN.sub_ralenti + linear_to_db(_sub_nivel)
+		_sub.max_db = _sub.volume_db
+		if not _sub.playing:
+			_sub.play(_rng.randf_range(0.0, 6.0))
+	elif _sub.playing:
+		_sub.stop()
+
+
+## El Renault queda en marcha mientras ella duerme adentro: apenas un temblor grave que sube en la hora
+## muerta. Cuando arranca para irse, el temblor se va con él.
+func sub_meta() -> float:
+	return _sub_meta(_minutos())
+
+
+func _sub_meta(minutos: float) -> float:
+	var j = _juego()
+	if not j or not j.historia.activo:
+		return 0.0
+	var playa = j.playa
+	if playa.moviendo or not playa.coche.visible or playa.get("_estado") != "descanso":
+		return 0.0
+	match j.historia.etapa:
+		"descanso":
+			return .7
+		"ruben", "envases":
+			return .6
+		"tareas":
+			return lerpf(.6, 1.0, smoothstep(112.0, 124.0, minutos))
+		"cierre", "salto", "partida":
+			return 1.0
+	return 0.0
+
+
+## La heladera anda y corta. Con la madrugada cada ciclo dura más: los silencios entre uno y otro, también.
+func _heladera(delta: float, minutos: float):
+	if _heladera_vuelve > 0.0:
+		_heladera_vuelve -= delta
+		if _heladera_vuelve <= 0.0:
+			_heladera_quieta = false
+			_arrancar_heladera()
+	if _heladera_quieta:
+		return
+	_heladera_t -= delta
+	if _heladera_t > 0.0:
+		return
+	if compresor.playing:
+		_cortar_heladera()
+	else:
+		_arrancar_heladera()
+
+
+func _arrancar_heladera():
+	var noche := smoothstep(48.0, 190.0, _minutos())
+	_heladera_t = lerpf(40.0, 90.0, noche) * _rng.randf_range(.8, 1.2)
+	if compresor.playing:
+		return
+	compresor.play()
+	play_fx("heladera_arranque", compresor.global_position)
+
+
+func _cortar_heladera():
+	var noche := smoothstep(48.0, 190.0, _minutos())
+	_heladera_t = lerpf(25.0, 55.0, noche) * _rng.randf_range(.8, 1.2)
+	if not compresor.playing:
+		return
+	compresor.stop()
+	play_fx("heladera_corte", compresor.global_position)
+
+
+## Nico respira siempre, casi sin oírse. Correr lo deja sin aire; en el refugio, o quieto del lado de adentro
+## de la chapa en el clímax, contiene el aliento y se le nota. Después se calma solo.
+func _respirar(delta: float):
+	var j = _juego()
+	var activo: bool = j != null and j.historia.activo
+	var v := Vector2(_player.velocity.x, _player.velocity.z).length()
+	var etapa := _etapa()
+	var meta := 0.0
+	if etapa == "refugio":
+		meta = .5
+	elif etapa in CONTIENE and v < .25 and habitacion(_player.global_position) == "deposito":
+		var chapa: Vector3 = j.historia.CHAPA
+		if Vector2(_player.global_position.x - chapa.x, _player.global_position.z - chapa.z).length() < 3.2:
+			meta = .45
+	if v > 3.0:
+		agitacion = minf(1.0, agitacion + delta * .12)
+	elif agitacion < meta:
+		agitacion = move_toward(agitacion, meta, delta * .1)
+	else:
+		agitacion = move_toward(agitacion, meta, delta * (.05 if v < .25 else .03))
+	var calma := (1.0 - .75 * smoothstep(.3, .8, agitacion)) if activo else 0.0
+	_aliento.volume_db = GAIN.aliento + linear_to_db(maxf(.0005, calma))
+	_jadeo.volume_db = (
+		GAIN.aliento_agitado + linear_to_db(maxf(.0005, smoothstep(.15, 1.0, agitacion) if activo else 0.0))
+	)
+	_jadeo.pitch_scale = lerpf(.92, 1.08, agitacion)
+
+
+## --- Huecos de lo conocido ---
+
+
+## Temprano, en los tiempos lentos, un sonido de siempre se interrumpe un momento: la heladera corta antes de
+## tiempo, los tubos dejan de zumbar, la radio pierde la estación un segundo. Se pueden perder. No compiten con
+## inquietud.gd: esperan a que no pase nada, a que el próximo microevento esté lejos y a que nadie hable.
+func _huecos(delta: float):
+	_tubos_corte = maxf(0.0, _tubos_corte - delta)
+	_tubos_mudos = move_toward(_tubos_mudos, 1.0 if _tubos_corte > 0.0 else 0.0, delta * 6.0)
+	if huecos.size() >= HUECOS.size() or _etapa() not in HUECO_ETAPAS:
+		return
+	_hueco_t -= delta
+	if _hueco_t > 0.0:
+		return
+	var q = _juego().get("inquietud")
+	if q and (q.en_curso() or q.espera < 20.0 or q.estimulo()):
+		_hueco_t = 6.0
+		return
+	var quedan: Array = HUECOS.filter(func(x): return x not in huecos)
+	quedan.shuffle()
+	for tipo in quedan:
+		if hueco(tipo):
+			break
+	_hueco_t = _rng.randf_range(70.0, 120.0)
+
+
+## Interrumpe `tipo` (heladera, tubos o radio) si se puede. Devuelve si pasó.
+func hueco(tipo: String) -> bool:
+	match tipo:
+		"heladera":
+			if not compresor.playing or _heladera_quieta:
+				return false
+			_cortar_heladera()
+			_heladera_t = _rng.randf_range(7.0, 12.0)
+		"tubos":
+			_tubos_corte = _rng.randf_range(2.2, 3.2)
+		"radio":
+			var q = _juego().get("inquietud") if _juego() else null
+			if not radio or not radio.encendida or (q and q.hechos.has("radio")):
+				return false
+			radio.perder(1.0)
+		_:
+			return false
+	huecos.append(tipo)
+	return true
+
+
+## --- Salida ---
+
+
+## 'auriculares': paneo entero y todo el rango. 'parlantes': el paneo se cierra (los parlantes de una notebook
+## están a un palmo) y un compresor en el Master levanta lo bajo, para que la respiración y los pasos no se
+## pierdan. Lo llama Ajustes.
+func salida(modo: String):
+	modo_salida = "parlantes" if modo == "parlantes" else "auriculares"
+	_paneo = .5 if modo_salida == "parlantes" else 1.0
+	for f in get_children():
+		if f is AudioStreamPlayer3D:
+			f.panning_strength = _paneo
+	var master := AudioServer.get_bus_index("Master")
+	for i in AudioServer.get_bus_effect_count(master):
+		if AudioServer.get_bus_effect(master, i) is AudioEffectCompressor:
+			AudioServer.set_bus_effect_enabled(master, i, modo_salida == "parlantes")
+
+
+## Antes de la alarma se alejan los fondos y la heladera corta (se oye el corte: el silencio que deja permite
+## oír el lateral). Ni el teléfono ni los pasos pasan por este recorte. En la mañana, y al volver al turno,
+## la heladera arranca; en el arqueo (Seguí trabajando) vuelve sola al rato, como si nada.
 func escucha(etapa: String):
 	_espera = etapa == "espera"
 	if _espera:
-		compresor.stop()
-	elif etapa in ["turno", "planilla"] and not compresor.playing:
-		compresor.play()
+		_heladera_quieta = true
+		_heladera_vuelve = -1.0
+		_cortar_heladera()
+	elif etapa in ["turno", "planilla"]:
+		_heladera_quieta = false
+		_heladera_vuelve = -1.0
+		_arrancar_heladera()
+	elif etapa == "arqueo" and _heladera_quieta:
+		_heladera_vuelve = 25.0
 
 
 ## Deja sonando una sola capa de tensión (o ninguna con ""). El cruce dura unos segundos.
 func tension(id: String, cuanto := 1.0) -> void:
 	for capa in _capa_meta:
 		_capa_meta[capa] = db_to_linear(TENSION[capa]) * cuanto if capa == id else 0.0
+
+
+## La capa de tensión que está sonando o subiendo, o "".
+func capa_activa() -> String:
+	for capa in _capa_meta:
+		if _capa_meta[capa] > 0.0 or (_capas[capa] as AudioStreamPlayer).playing:
+			return capa
+	return ""
 
 
 func tubos_tensos(valor: bool) -> void:
@@ -652,6 +1464,7 @@ func cuerpo(id: String) -> void:
 	var voice := _uno_2d(id, "Efectos")
 	voice.volume_db = GAIN[id]
 	voice.play()
+	cuerpos.append(id)
 
 
 func seguir_motor(pos: Vector3) -> void:
@@ -673,6 +1486,7 @@ func llamada(pos: Vector3) -> void:
 	_timbre.global_position = pos
 	if not _timbre.playing:
 		_timbre.play()
+		_tapar(_timbre, GAIN.timbre, oclusion(pos, _oyente()))
 
 
 func descolgar() -> void:
@@ -683,23 +1497,11 @@ func set_inside(inside: bool) -> void:
 	_inside = inside
 
 
-func step(pos: Vector3, inside: bool) -> void:
-	_last_step = (_last_step + _rng.randi_range(1, 3)) % 4
-	var id := ("baldosa" if inside else "piedra") + str(_last_step)
-	var asfalto := not inside and pos.z < -19 and pos.z > -28
-	var voice := _uno(id, pos, -13.0, 2.0)
-	voice.pitch_scale = _rng.randf_range(0.94, 1.06)
-	if asfalto:
-		voice.pitch_scale *= .82
-		voice.volume_db -= 2.5
-	elif inside and pos.x >= 5:
-		voice.pitch_scale *= 1.09
-	voice.play()
-
-
 func apagar() -> void:
 	for fuente in get_children():
 		if fuente is AudioStreamPlayer3D or fuente is AudioStreamPlayer:
 			fuente.stop()
+	if _luces_auto:
+		_luces_auto.visible = false
 	set_process(false)
 	set_physics_process(false)

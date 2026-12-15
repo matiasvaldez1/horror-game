@@ -1,0 +1,272 @@
+extends SceneTree
+## Sonido espacial y terror sonoro: la chapa cerrada tapa, la reverb sigue a la habitación, las pisadas
+## dependen del piso, la ruta se vacía de madrugada, Nico se agita y se calma solo y la música no anticipa.
+## Ejecutar con --headless --script res://pruebas/prueba_sonido.gd
+const Escenas = preload("res://escenas_dev.gd")
+var fallos := 0
+var j
+var s
+var h
+
+
+func _initialize():
+	call_deferred("ejecutar")
+
+
+func verificar(ok: bool, detalle: String):
+	if not ok:
+		fallos += 1
+		printerr("FALLÓ ", detalle)
+
+
+func cuadros(n: int):
+	for i in n:
+		await physics_frame
+
+
+func pararse(pos: Vector3, yaw := 0.0):
+	j.nico.position = pos
+	j.nico.rotation.y = yaw
+	j.nico.velocity = Vector3.ZERO
+	await cuadros(3)
+
+
+func correr(segundos: float, paso := .1):
+	for i in int(segundos / paso):
+		s._process(paso)
+
+
+func ejecutar():
+	change_scene_to_file("res://turno.tscn")
+	await scene_changed
+	await process_frame
+	j = current_scene
+	s = j.sonido
+	h = j.historia
+	h.ritmo = ""
+	h.sesion = "aislada"
+	await espacial()
+	await pisadas()
+	trafico()
+	await madrugada()
+	await musica()
+	salida()
+	await j.apagar_audio_de_prueba()
+	print("SONIDO | fallos ", fallos)
+	quit(int(fallos > 0))
+
+
+## Una fuente afuera, detrás de la chapa: cerrada llega más baja y más oscura que abierta.
+func espacial():
+	verificar(s.habitacion(Vector3(0, 1, 2)) == "shop", "habitación: shop")
+	verificar(s.habitacion(Vector3(7.3, 1, 2.1)) == "deposito", "habitación: depósito")
+	verificar(s.habitacion(Vector3(10.5, 1, -2.5)) == "bano", "habitación: baño")
+	verificar(s.habitacion(Vector3(0, 1, -8)) == "afuera", "habitación: afuera")
+	verificar(s._salida(Vector3(10.5, 0, -2.5)) == "bano", "el baño sale afuera por su puerta")
+	verificar(s._salida(Vector3(7.3, 0, 2.1)) == "servicio", "el depósito sale por la chapa")
+	await pararse(Vector3(7.28, .02, 2.12), -PI / 2)
+	var fuente := Vector3(10.6, 1.3, 2.0)
+	var oyente: Vector3 = s._oyente()
+	verificar(s.habitacion(oyente) == "deposito", "quien escucha está en el depósito")
+	var cerrada: float = s.oclusion(fuente, oyente)
+	var f: AudioStreamPlayer3D = s.play_fx("portazo", fuente)
+	var db_cerrada := f.volume_db
+	var hz_cerrada := f.attenuation_filter_cutoff_hz
+	f.stop()
+	Escenas.abrir(j, "servicio")
+	await cuadros(3)
+	var abierta: float = s.oclusion(fuente, oyente)
+	f = s.play_fx("portazo", fuente)
+	verificar(cerrada > .8, "la chapa cerrada tapa (%.2f)" % cerrada)
+	verificar(abierta < cerrada - .4, "la chapa abierta deja pasar (%.2f)" % abierta)
+	verificar(db_cerrada < f.volume_db - 5.0, "más bajo con la chapa cerrada")
+	verificar(hz_cerrada < f.attenuation_filter_cutoff_hz - 2000.0, "sin agudos con la chapa cerrada")
+	f.stop()
+	# Los golpes en la chapa nacen en la chapa: se oyen desde adentro aunque esté cerrada.
+	j.edificio.puertas.servicio.hoja.position.x = 0
+	j.edificio.puertas.servicio.abierta = false
+	await cuadros(3)
+	verificar(s.oclusion(h.CHAPA + Vector3.UP, oyente, true) < .5, "los golpes en la chapa no se tapan con ella")
+	# Costo: una consulta (hasta cuatro rayos) y un cuadro entero del audio, para SONIDO-1.0.1.md.
+	var t0 := Time.get_ticks_usec()
+	for i in 200:
+		s.oclusion(fuente, Vector3(0, 1.6, 2))
+	var consulta := (Time.get_ticks_usec() - t0) / 200.0
+	t0 = Time.get_ticks_usec()
+	for i in 200:
+		s._process(1.0 / 60.0)
+	print(
+		(
+			"SONIDO | oclusión %.1f µs por consulta · _process %.1f µs por cuadro"
+			% [consulta, (Time.get_ticks_usec() - t0) / 200.0]
+		)
+	)
+	# La reverb sigue a quien escucha: del shop al depósito.
+	await pararse(Vector3(0, .02, 2.0))
+	correr(2.0)
+	verificar(s.sala == "shop" and s.reverb_de("shop") > 0.0, "reverb del shop")
+	var shop: float = s.reverb_de("shop")
+	await pararse(Vector3(7.28, .02, 2.12))
+	correr(.3)
+	verificar(s.reverb_de("shop") < shop and s.reverb_de("deposito") > 0.0, "cruce suave de reverb")
+	correr(2.0)
+	verificar(s.sala == "deposito" and s.reverb_de("shop") == 0.0, "reverb del depósito")
+	verificar(s.reverb_de("deposito") > shop, "el depósito retumba más que el shop")
+	await pararse(Vector3(0, .02, -8.0))
+	correr(2.0)
+	verificar(s.sala == "afuera" and s.reverb_de("afuera") < shop, "afuera es seco")
+
+
+func ultimo_paso() -> String:
+	var lista: Array = s._pool.get("Pasos", [])
+	return (lista[-1] as AudioStreamPlayer3D).stream.resource_path.get_file() if not lista.is_empty() else ""
+
+
+func pisadas():
+	var casos := {
+		Vector3(0, 0, 2): ["baldosa", true],
+		Vector3(6.6, 0, -6.5): ["chapa", false],
+		Vector3(1.5, 0, -6.3): ["charco", false],
+		Vector3(0, 0, -23): ["charco", false],
+		Vector3(12, 0, -12): ["piedra", false],
+		Vector3(30, 0, -28.6): ["ripio", false],
+		Vector3(40, 0, -60): ["pasto", false],
+		Vector3(-12.5, 0, 6.1): ["piedra", true],
+	}
+	for pos in casos:
+		var esperada: String = casos[pos][0]
+		verificar(s.superficie(pos, casos[pos][1]) == esperada, "superficie en %s: %s" % [pos, esperada])
+		s.step(pos, casos[pos][1])
+		verificar(esperada in ultimo_paso(), "pisada de %s, no %s" % [esperada, ultimo_paso()])
+	# La gente pisa sola: el hombre que rodea el edificio se oye desde adentro.
+	await pararse(Vector3(0, .02, 2.0))
+	j.gente.ubicar("hombre", Vector3(10.9, 0, -5.4), 0.0)
+	s._huellas.clear()
+	s._seguir_gente()
+	var antes: int = s.pisadas_ajenas
+	var raiz: Node3D = j.gente._actores.hombre.raiz
+	for i in 40:
+		raiz.position.x -= .1
+		s._seguir_gente()
+	verificar(s.pisadas_ajenas - antes >= 4, "pisadas del hombre (%d)" % (s.pisadas_ajenas - antes))
+	j.gente.ocultar("hombre")
+
+
+func trafico():
+	verificar(s.espera_trafico(180.0) > s.espera_trafico(60.0) * 2.0, "a las 03:00 la ruta se vacía")
+	h.minutos = 180.0
+	var tipos := {}
+	for i in 200:
+		tipos[s._elegir_vehiculo()] = true
+	verificar(not tipos.has("moto") and tipos.has("camion"), "de madrugada no pasan motos")
+	h.minutos = 50.0
+	tipos.clear()
+	for i in 200:
+		tipos[s._elegir_vehiculo()] = true
+	verificar(tipos.size() == 3, "a la medianoche pasan camiones, autos y motos")
+	s._truck.stop()
+	s.pasar("auto")
+	verificar(s._auto.playing and s._luces_auto.visible, "el auto pasa con sus luces")
+	var x0: float = s._auto.global_position.x
+	s._physics_process(.5)
+	verificar(not is_equal_approx(s._auto.global_position.x, x0), "el auto avanza")
+	s._auto.stop()
+	s._luces_auto.visible = false
+	s._traffic_wait = 1e9
+
+
+func madrugada():
+	h.activo = true
+	h.etapa = "turno"
+	# Nico corre: le falta el aire. Se queda quieto: se calma solo.
+	s.agitacion = 0.0
+	j.nico.velocity = Vector3(3.6, 0, 0)
+	var jadeo0: float = s._jadeo.volume_db
+	for i in 80:
+		s._respirar(.1)
+	verificar(s.agitacion > .6, "correr agita (%.2f)" % s.agitacion)
+	verificar(s._jadeo.volume_db > jadeo0 + 10.0, "se oye el jadeo")
+	j.nico.velocity = Vector3.ZERO
+	for i in 250:
+		s._respirar(.1)
+	verificar(s.agitacion < .1, "se calma solo (%.2f)" % s.agitacion)
+	# En el refugio contiene la respiración.
+	h.etapa = "refugio"
+	for i in 100:
+		s._respirar(.1)
+	verificar(s.agitacion > .3, "en el refugio respira agitado")
+	h.etapa = "turno"
+	s.agitacion = 0.0
+	# La hora vacía el ambiente: grillos que se callan, trasnoche en la radio, heladera con ciclos largos.
+	s.lluvia_db = 0.0
+	await pararse(Vector3(0, .02, -8.0))
+	h.minutos = 50.0
+	correr(3.0)
+	var grillos: float = s._grillos.volume_db
+	verificar(s.radio.trasnoche == 0.0, "a la medianoche Radio Ruta es la de siempre")
+	h.minutos = 185.0
+	correr(3.0)
+	verificar(s._grillos.volume_db < grillos - 20.0, "a las 03:05 no hay grillos")
+	verificar(s.radio.trasnoche == 1.0, "pasadas las dos es la trasnoche")
+	s._cortar_heladera()
+	var tarde: float = s._heladera_t
+	h.minutos = 50.0
+	s._arrancar_heladera()
+	s._cortar_heladera()
+	verificar(tarde > s._heladera_t * 1.3 or tarde > 35.0, "la heladera corta más rato de madrugada")
+	s.escucha("turno")
+	verificar(s.compresor.playing, "la heladera arranca con el turno")
+	# Los huecos: los tubos dejan de zumbar un momento y vuelven.
+	var tubos: float = s._tubos.volume_db
+	verificar(s.hueco("tubos"), "hueco de los tubos")
+	correr(1.0)
+	verificar(s._tubos.volume_db < tubos - 30.0, "los tubos se callan")
+	correr(3.0)
+	verificar(is_equal_approx(s._tubos.volume_db, tubos), "los tubos vuelven")
+	verificar(s.hueco("heladera") and not s.compresor.playing, "la heladera corta antes de tiempo")
+	verificar(not s.hueco("radio") or s.radio.encendida, "la radio apagada no tiene hueco")
+	# El Renault en ralentí mientras Mariana descansa.
+	j.playa.estacionar("descanso")
+	h.etapa = "descanso"
+	verificar(s.sub_meta() > .5, "el Renault queda en marcha en el descanso")
+	h.etapa = "visita"
+	verificar(s.sub_meta() == 0.0, "sin ralentí fuera de los tiempos lentos")
+	h.etapa = "turno"
+	h.activo = false
+
+
+## A las 03:12 no hay capa ni golpe antes de ver que el Renault no está; la alarma no trae el latido antes.
+func musica():
+	s.cuerpos.clear()
+	h.etapa = "partida"
+	h.ambientar("partida")
+	verificar(s.capa_activa() == "", "partida sin capa de tensión")
+	verificar("golpe_tension" not in s.cuerpos, "partida sin golpe")
+	h.etapa = "monitor"
+	h.ambientar("monitor")
+	verificar(s.capa_activa() == "tension_drone", "la capa entra con el monitor")
+	h.tocando = true
+	h.etapa = "alarma"
+	h.ambientar("alarma")
+	verificar("latido_rapido" not in s.cuerpos, "el latido no se adelanta a la alarma")
+	await create_timer(2.0).timeout
+	verificar("latido_rapido" in s.cuerpos, "el latido llega después de la alarma")
+	h.tocando = false
+	h.etapa = "inicio"
+	s.tension("")
+
+
+func salida():
+	s.salida("parlantes")
+	var master := AudioServer.get_bus_index("Master")
+	var comprime := false
+	for i in AudioServer.get_bus_effect_count(master):
+		if AudioServer.get_bus_effect(master, i) is AudioEffectCompressor:
+			comprime = AudioServer.is_bus_effect_enabled(master, i)
+	verificar(comprime and is_equal_approx(s._timbre.panning_strength, .5), "parlantes: menos paneo y compresor")
+	s.salida("auriculares")
+	comprime = false
+	for i in AudioServer.get_bus_effect_count(master):
+		if AudioServer.get_bus_effect(master, i) is AudioEffectCompressor:
+			comprime = AudioServer.is_bus_effect_enabled(master, i)
+	verificar(not comprime and is_equal_approx(s._timbre.panning_strength, 1.0), "auriculares: todo el rango")

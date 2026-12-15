@@ -68,6 +68,15 @@ Cada fila representa un conjunto que se puede probar por separado. Las cantidade
 
 Tiempos de ensayo. Los golpes ocurren cuando Mariana llega físicamente al lateral. Si Nico ya está ahí, se cambia la frase por contacto directo. Repetir una señal perdida sin reproducir toda la llamada.
 
+### La heladera después de la espera (1.0.1)
+
+A las 03:29 el compresor corta (se oye el golpe del corte) y no vuelve mientras dura el clímax: el hueco que deja es lo que permite oír el lateral. Lo que pasa después depende del final:
+
+- **Amanecer** (`planilla`): la heladera arranca con la luz. Es el sonido de que la noche terminó.
+- **Seguí trabajando** (`arqueo`, la ruta alternativa): la heladera **vuelve sola** unos 25 segundos después de entrar al arqueo, con su arranque, como si nada. Nico no hizo nada y el local retoma su rutina sin preguntarle: la normalidad que vuelve es la parte cruel de ese final. La capa de tensión sigue debajo; el compresor no la tapa, la acompaña.
+
+El detalle de la mezcla 1.0.1 (oclusión, salas, pisadas, tráfico, respiración y niveles medidos) está en `docs/auditorias/SONIDO-1.0.1.md`.
+
 ### Entrega de audio
 
 - El plano contiene bocetos sintetizados de 10 s para comparar ritmo y posición. Las voces son texto. La producción final necesita grabaciones o síntesis definitiva y mezcla dentro del nivel.

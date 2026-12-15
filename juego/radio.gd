@@ -19,7 +19,9 @@ var ESTACIONES := [
 		"frec": "740",
 		"nombre": Copy.t("radio.estacion.ruta"),
 		"pos": .196,
-		"db": 2.2
+		"db": 2.2,
+		# Pasadas las dos, Radio Ruta es la trasnoche: el locutor habla despacio sobre un piano solo.
+		"noche": "radio_trasnoche"
 	},
 	{
 		"id": "radio_cumbia",
@@ -85,6 +87,12 @@ var _duck := 0.0
 var _reloj := 0.0
 var _luz: MeshInstance3D
 var _apagada: MeshInstance3D
+## De 0 a 1: cuánto de la programación de la madrugada suena en las estaciones que la tienen (audio.gd).
+var trasnoche := 0.0
+## Segundos que le quedan a un hueco: la estación se pierde y vuelve sola (audio.gd, hueco("radio")).
+var _hueco := 0.0
+## Las fuentes de la trasnoche, por índice de estación.
+var _noches := {}
 
 
 func build(g) -> void:
@@ -122,9 +130,11 @@ func _x(d: float) -> float:
 ## audio.gd crea una fuente por estación y una de estática, todas en el bus Radio y en la radio.
 func conectar(audio) -> void:
 	sonido = audio
-	for e in ESTACIONES:
-		fuentes.append(_fuente(e.id))
+	for i in ESTACIONES.size():
+		fuentes.append(_fuente(ESTACIONES[i].id))
 		_ganancia.append(0.0)
+		if ESTACIONES[i].has("noche"):
+			_noches[i] = _fuente(ESTACIONES[i].noche)
 	estatica = _fuente("radio_estatica")
 
 
@@ -197,6 +207,11 @@ func cortar(valor: bool) -> void:
 	corte = valor
 
 
+## La estación se pierde un momento, sin moverse la aguja, y vuelve sola.
+func perder(segundos: float) -> void:
+	_hueco = maxf(_hueco, segundos)
+
+
 func senal(i: int) -> float:
 	return smoothstep(0.0, 1.0, 1.0 - absf(dial - ESTACIONES[i].pos) / ANCHO)
 
@@ -233,6 +248,7 @@ func _process(delta: float) -> void:
 	if not sonido or not sonido.is_processing():
 		return
 	_reloj += delta
+	_hueco = maxf(0.0, _hueco - delta)
 	if _ruido_paso > 0.0:
 		ruido = move_toward(ruido, _ruido_meta, delta * _ruido_paso)
 	var moviendo := absf(dial - _meta) > .0005
@@ -242,20 +258,28 @@ func _process(delta: float) -> void:
 	_duck = move_toward(_duck, 1.0 if sonido._alarma.playing or sonido._timbre.playing else 0.0, delta * 2.0)
 	var base := BASE + linear_to_db(maxf(nivel, .0001)) - 8.0 * _duck
 	var mejor := 0.0
+	# Del otro lado de una pared, o del vidrio, la radio llega más baja y sin agudos.
+	var tapada: float = sonido.tapado_radio
+	base -= sonido.TAPADO_DB * tapada
 	for i in ESTACIONES.size():
-		var s := senal(i) if encendida and not moviendo and not corte else 0.0
+		var s := senal(i) if encendida and not moviendo and not corte and _hueco <= 0.0 else 0.0
 		mejor = maxf(mejor, s)
-		_ganancia[i] = move_toward(_ganancia[i], s * (1.0 - ruido), delta * 5.0)
-		_mezclar(fuentes[i], _ganancia[i], base + ESTACIONES[i].db, i * 11.0)
+		_ganancia[i] = move_toward(_ganancia[i], s * (1.0 - ruido), delta * (12.0 if _hueco > 0.0 else 5.0))
+		var noche: float = trasnoche if _noches.has(i) else 0.0
+		_mezclar(fuentes[i], _ganancia[i] * (1.0 - noche), base + ESTACIONES[i].db, i * 11.0, tapada)
+		if _noches.has(i):
+			_mezclar(_noches[i], _ganancia[i] * noche, base + ESTACIONES[i].db + 3.0, i * 11.0, tapada)
+	if _hueco > 0.0:
+		mejor = 0.0
 	var e := maxf(1.0 - mejor, ruido) * .55 + .04 if encendida else 0.0
 	if corte and encendida:
 		e = .04
 	_g_estatica = move_toward(_g_estatica, e, delta * 5.0)
-	_mezclar(estatica, _g_estatica, base - 3.0, 0.0)
+	_mezclar(estatica, _g_estatica, base - 3.0, 0.0, tapada)
 
 
 # Las estaciones siguen al aire aunque nadie las escuche: al volver, retoman donde iban.
-func _mezclar(f: AudioStreamPlayer3D, g: float, db: float, desfase: float) -> void:
+func _mezclar(f: AudioStreamPlayer3D, g: float, db: float, desfase: float, tapada := 0.0) -> void:
 	if g <= .001:
 		if f.playing:
 			f.stop()
@@ -263,3 +287,5 @@ func _mezclar(f: AudioStreamPlayer3D, g: float, db: float, desfase: float) -> vo
 	if not f.playing:
 		f.play(fposmod(_reloj + desfase, f.stream.get_length()))
 	f.volume_db = db + linear_to_db(g)
+	f.attenuation_filter_cutoff_hz = lerpf(6100.0, sonido.TAPADO_HZ, tapada)
+	f.attenuation_filter_db = lerpf(-12.0, -40.0, tapada)

@@ -590,9 +590,11 @@ func contar_quieto(dt: float):
 	quieto_lista += dt
 
 
-## Música de tensión por etapa: [capa, golpe sin posición, tubos que fallan].
+## Música de tensión por etapa: [capa, golpe sin posición, tubos que fallan]. La música no anticipa: a las
+## 03:12 suenan el portazo y el Renault que se va, y la capa entra recién con el monitor, cuando Nico ya vio
+## que no está. A las 03:30 suena la alarma (si quedó puesta); el corazón se acelera después, no antes.
 const CLIMA := {
-	"partida": ["tension_drone", "golpe_tension", true],
+	"partida": ["", "", false],
 	"monitor": ["tension_drone", "", true],
 	"regresa": ["", "", false],
 	"visita": ["tension_cuerdas", "", true],
@@ -602,7 +604,7 @@ const CLIMA := {
 	"perdida": ["tension_pulso", "respiracion", true],
 	"duda": ["tension_pulso", "", true],
 	"espera": ["", "", false],
-	"alarma": ["tension_pulso", "latido_rapido", true],
+	"alarma": ["", "", true],
 	"golpes": ["", "", false],
 	"entrada": ["tension_pulso", "respiracion", true],
 	"refugio": ["tension_drone", "", true],
@@ -624,6 +626,13 @@ func ambientar(nueva: String):
 		audio.play_fx("pasos_afuera", Vector3(11.5, .3, -5.2))
 	if nueva == "golpes":
 		audio.play_fx("puerta_tension", CHAPA + Vector3.UP)
+	# El latido llega después del despertador, como respuesta del cuerpo. Sin alarma, no hay nada que anticipar.
+	if nueva == "alarma" and tocando:
+		j.temporizador(1.6).connect(
+			func():
+				if etapa == "alarma" and tocando:
+					audio.cuerpo("latido_rapido")
+		)
 	# El tiempo acompaña: crece la tormenta al volver el Renault, un relámpago muestra al hombre
 	# en el vidrio, el viento se corta antes de los golpes y al amanecer queda llovizna.
 	var clima_turno = j.get("clima")
