@@ -1,7 +1,7 @@
 extends SceneTree
 ## Capturas de cada zona para revisar la luz: glow, tono, neón, charcos y reflejos (luces.gd).
 ## Con ventana: --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --fixed-fps 30
-##   --script res://medicion/capturas_luces.gd -- --salida <carpeta> [--calidad alto|medio|bajo] [--prefijo antes_]
+##   --script res://medicion/capturas_luces.gd -- --salida <carpeta> [--calidad Alta|Media|Baja] [--prefijo antes_]
 ## Con `-- --sin-luces` el juego arranca sin luces.gd: sirve de «antes» para comparar.
 const Escenas = preload("res://escenas_dev.gd")
 
@@ -63,8 +63,10 @@ func ejecutar():
 	await scene_changed
 	await process_frame
 	j = current_scene
-	if calidad != "" and j.get("luces") != null:
-		j.luces.calidad(calidad)
+	# Por Ajustes, como el selector: así también cambian multimuestreo, escala, sombras y lluvia.
+	var nombres := {"alto": "Alta", "medio": "Media", "bajo": "Baja"}
+	if calidad != "":
+		j.ajustes.calidad(nombres.get(calidad.to_lower(), calidad))
 	# Para afinar el tono sin recompilar: --exp 1.2 --tono aces|agx|filmic --blanco 6 --glow .5
 	if j.get("luces") != null:
 		var e: Environment = j.luces.env

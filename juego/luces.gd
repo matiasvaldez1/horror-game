@@ -245,10 +245,12 @@ vec2 onda(vec2 p, float t) {
 		// Agua: con lluvia el pavimento brilla más; en los charcos queda oscuro y casi espejo.
 		vec2 cq = (pos_mundo.xz - zona_charcos.xy) * zona_charcos.zw;
 		vec4 mc = texture(charcos_mascara, cq) * dentro(cq);
-		float charco = smoothstep(0.45, 0.6, mc.r + lluvia * 0.12) * (1.0 - s.a);
+		// Borde ancho: el agua se come el pavimento de a poco, sin la línea de un recorte.
+		float charco = smoothstep(0.3, 0.7, mc.r + lluvia * 0.12) * (1.0 - s.a);
 		rug = mix(rug, rug * mix(0.85, 0.55, lluvia), 1.0 - s.a);
 		rug = mix(rug, 0.1, charco);
-		color *= mix(1.0, 0.82, charco);
+		// El asfalto empapado oscurece: así el charco se lee también sin reflejo plano (Media y Baja).
+		color *= mix(1.0, 0.62, charco);
 		vec2 pendiente = vec2(0.0);
 		if (ondas > 0.0 && charco > 0.01) {
 			float ritmo = TIME * mix(0.6, 1.4, lluvia);
@@ -263,8 +265,10 @@ vec2 onda(vec2 p, float t) {
 		float k = charco * mc.g * espejo_activo;
 		if (k > 0.001) {
 			vec3 refl = texture(espejo, vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + pendiente * 0.025).rgb;
-			float fres = mix(0.5, 1.0, pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0));
-			EMISSION = mix(EMISSION, refl * fres * 1.25 + cielo * charco * 0.45 * fres, k);
+			// El agua devuelve menos de lo que recibe: el reflejo nunca queda más claro que el cielo de
+			// verdad. El cielo ya viene en la vista espejada (su fondo), no se suma otra vez.
+			float fres = mix(0.6, 0.95, pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0));
+			EMISSION = mix(EMISSION, refl * fres, k);
 			color *= 1.0 - 0.6 * k;
 		}"""
 	var anclas := ["uniform float brillo_reflejos = 1.0;", "EMISSION = r.rgb * r.a * brillo_reflejos;"]
@@ -353,6 +357,13 @@ func _marcar_reflejables() -> void:
 func _vidrios() -> void:
 	vidrio_mat = j.edificio.vidrio
 	vidrio_mat.set_meta("original", [vidrio_mat.shading_mode, vidrio_mat.roughness, vidrio_mat.blend_mode])
+	# Las dos variantes (brillante en Alta y Media, plana en Baja) se precalientan y quedan vivas: así
+	# cambiar la calidad desde Ajustes no compila nada, se arranque con la que se arranque.
+	var brillante := vidrio_mat.duplicate() as StandardMaterial3D
+	brillante.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	brillante.blend_mode = BaseMaterial3D.BLEND_MODE_PREMULT_ALPHA
+	g.precalentar(brillante)
+	g.precalentar(vidrio_mat.duplicate())
 
 
 func _vidrio_brillante(si: bool) -> void:
@@ -380,6 +391,12 @@ func _calentar() -> void:
 	_calentador.world_3d = j.vista.find_world_3d()
 	_calentador.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var c := Camera3D.new()
+	# Con su propio Environment, glow y ajustes de color compilan aunque se arranque en Baja: cambiar a
+	# Alta desde Ajustes no congela. La vista principal no se entera.
+	var e := env.duplicate() as Environment
+	e.glow_enabled = true
+	e.adjustment_enabled = true
+	c.environment = e
 	_calentador.add_child(c)
 	add_child(_calentador)
 	c.current = true
