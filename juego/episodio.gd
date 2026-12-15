@@ -173,6 +173,10 @@ func preparar(juego, actores, pantallas):
 				medir("lista:" + etapa)
 	)
 	ui.pip.connect(audio.voz)
+	# La boca de quien habla sigue cada sílaba; si Nico se les viene encima, reaccionan.
+	ui.pip.connect(func(_voz): gente.silaba(quien))
+	gente.atento(j.nico.cam, func(): return j.objetos.mano)
+	gente.reaccion.connect(comentar)
 	ui.tecla_celular.connect(teclear)
 	# En la portada, Esc no cierra el juego: lleva el cursor a «Salir».
 	ui.atras.connect(
@@ -630,7 +634,7 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 	pendiente = accion
 	quien = actor
 	if actor != "":
-		gente.hablando(actor, true)
+		gente.hablando(actor, true, linea)
 		var gesto := gesto_de(accion, linea)
 		if gesto != "" and gente.has_method("gesto"):
 			gente.gesto(actor, gesto, GESTOS_LUGAR.get(accion))
@@ -653,6 +657,15 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 		voz = "mariana"
 	ui.dialogo(nombre, linea, opciones, voz, seguido)
 	cursor(true)
+
+
+## Lo que dice alguien si Nico se le viene encima o se le queda mirando. En una charla, o con otro aviso
+## en pantalla, solo reacciona el cuerpo.
+func comentar(id: String, texto: String):
+	if ui.modo != "" or j.pausa or hud.tiempo > .3:
+		return
+	hud.aviso(texto, 2.6)
+	audio.voz({"sergio": "diego", "cliente": "ruben"}.get(id, id))
 
 
 ## Gesto que acompaña cada línea. Las líneas sin entrada eligen por el texto.

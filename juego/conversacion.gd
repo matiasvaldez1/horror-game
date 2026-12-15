@@ -19,6 +19,7 @@ var _lado0 := Vector2.ZERO
 var _salida0 := 0.0
 var _lado_salida := Vector2.ZERO
 var _fov_salida := 0.0
+var _lente := 0.0
 var arriba: ColorRect
 var abajo: ColorRect
 
@@ -44,6 +45,7 @@ func empezar(id: String) -> bool:
 	actor = id
 	if not seguia and actor != "":
 		_ojos = _cabeza()
+		_lente = 0.0
 	activo = true
 	saliendo = false
 	if actor != "" and j.gente.has_method("mirar"):
@@ -139,12 +141,17 @@ func _process(dt: float):
 		lado.x = clampf(.48 - nico.position.x, 0.0, .29)
 		lado.y = -minf(.27, nico.position.z - 2.65)
 	_asomarse(_lado0.lerp(lado, e))
-	# Seguir la mirada sin copiar cada cabeceo ni recortar la frente de cerca.
-	_ojos = _ojos.lerp(_cabeza(), 1.0 - exp(-dt * 8.0))
+	# Seguir la cabeza sin copiar cada cabeceo, asentimiento o gesto: lo chico queda dentro del cuadro
+	# y la cámara solo acompaña, despacio, lo que se corre de verdad (un paso atrás, un giro). Sin mareo.
+	var falta := _cabeza() - _ojos
+	_ojos += falta * smoothstep(.012, .06, falta.length()) * (1.0 - exp(-dt * 5.0))
 	var hacia: Vector3 = _ojos - nico.cam.global_position
 	var distancia := hacia.length()
 	var plano := clampf(52.0 - (distancia - 1.35) * 19.0, 36.0, 60.0)
-	var lente := minf(38.0 if caja else plano, nico.campo_visual)
+	var meta := minf(38.0 if caja else plano, nico.campo_visual)
+	# El lente cambia más despacio todavía: si el otro retrocede, el plano se abre sin zoom brusco.
+	_lente = meta if _lente <= 0.0 else lerpf(_lente, meta, 1.0 - exp(-dt * 1.5))
+	var lente := _lente
 	hacia.y -= distancia * tan(deg_to_rad(lente * .5)) * .24
 	if not j.prueba:
 		var vista: Vector2 = j.get_viewport().get_visible_rect().size

@@ -315,6 +315,140 @@ func ejecutar():
 	await cuadros(30)
 	validar(h.quieto == "" or h.quieto_dur < h.quieto_t + .7, "se despega al caminar")
 	gente.ocultar("hombre")
+	await capas(mundo)
 	print("Personas · reposos ", vistos.keys())
 	print("PERSONAS | errores=", fallos)
 	quit(1 if fallos else 0)
+
+
+func pasar(segundos: float, ids: Array = []):
+	var t := 0.0
+	while t < segundos:
+		gente._process(1.0 / 30.0)
+		t += 1.0 / 30.0
+		for id in ids:
+			if not revisar(id):
+				validar(false, "pose finita de " + id)
+				return
+
+
+## Capas de la 0.9: la API sigue igual, la boca sigue la voz, parpadeo con desfase, vistazos y proximidad.
+func capas(mundo: Node3D):
+	for m in ["vigilar", "acercarse_vidrio", "mirar", "ubicar", "andar", "gesto", "hablando", "silaba", "atento"]:
+		validar(gente.has_method(m), "API: " + m)
+	# La boca sigue las sílabas: abre con cada una, distinto, y se cierra cuando dejan de llegar.
+	var s = gente._actores["sergio"]
+	gente.ubicar("sergio", Vector3(-6, 0, 0), 0.0)
+	gente.hablando("sergio", true, "¿Y vos quién sos?")
+	validar(s.tono == "pregunta", "tono de pregunta")
+	var alturas := {}
+	var maximo := 0.0
+	for i in 45:
+		if i % 3 == 0:
+			gente.silaba("sergio")
+		gente._process(1.0 / 30.0)
+		maximo = maxf(maximo, s.boca.scale.y)
+		alturas[snappedf(s.boca.scale.y, .05)] = true
+	validar(maximo > 1.6, "la boca abre con la voz " + str(maximo))
+	validar(alturas.size() > 5, "la boca no abre parejo " + str(alturas.size()))
+	pasar(.8, ["sergio"])
+	validar(s.boca.scale.y < 1.03, "sin sílabas la boca se cierra aunque siga el turno " + str(s.boca.scale.y))
+	gente.hablando("sergio", false)
+	validar(not gente._actores["sergio"].habla, "hablando(id, false) sigue andando")
+	# Las sílabas del hombre llegan tarde (RAREZA.labios).
+	var h = gente._actores["hombre"]
+	gente.ubicar("hombre", Vector3(-8, 0, 0), 0.0)
+	gente.hablando("hombre", true)
+	gente.silaba("hombre")
+	var arranca := -1.0
+	for i in 15:
+		gente._process(1.0 / 30.0)
+		if arranca < 0.0 and h.abre > .05:
+			arranca = (i + 1) / 30.0
+	validar(arranca > .15 and arranca < .3, "la boca del hombre arranca tarde " + str(arranca))
+	gente.hablando("hombre", false)
+	# Sin sílabas (una charla sin texto) queda el vaivén de siempre.
+	var r = gente._actores["ruben"]
+	gente.ubicar("ruben", Vector3(-10, 0, 0), 0.0)
+	gente.hablando("ruben", true)
+	var vaiven := 0.0
+	for i in 45:
+		gente._process(1.0 / 30.0)
+		vaiven = maxf(vaiven, r.boca.scale.y)
+	validar(vaiven > 1.3, "vaivén sin voz " + str(vaiven))
+	gente.hablando("ruben", false)
+	gente.silaba("nadie")
+	gente.silaba("")
+	# Parpadeo: el párpado derecho del hombre baja un instante después que el izquierdo.
+	if h.foto:
+		h.parpadeo = 0.0
+		gente._process(.02)
+		validar(h.parpados[0].visible and not h.parpados[1].visible, "desfase del parpadeo")
+		pasar(.5)
+		validar(not h.parpados[0].visible and not h.parpados[1].visible, "el parpadeo termina")
+	# Vistazos: mirando a Nico, los ojos se van a la boca, a la mano o a un costado, y saltan de a poco.
+	var cam := Node3D.new()
+	mundo.add_child(cam)
+	var mano := Node3D.new()
+	mundo.add_child(mano)
+	gente.atento(cam, func(): return mano)
+	cam.position = Vector3(-10, 1.6, 1.6)
+	mano.position = Vector3(-9.8, 1.0, 1.4)
+	gente.mirar("ruben", cam)
+	var tipos := {}
+	var miradas := {}
+	for i in 600:
+		gente._process(1.0 / 30.0)
+		tipos[r.vistazo] = true
+		miradas[snappedf(r.mirada_antes.x, .0002) if r.cara else snappedf(r.pupilas.position.x, .0002)] = true
+	validar(tipos.size() >= 3, "vistazos de Rubén " + str(tipos.keys()))
+	validar(miradas.size() > 4, "los ojos no quedan quietos " + str(miradas.size()))
+	validar(revisar("ruben"), "Rubén sano mirando")
+	gente.mirar("ruben", null)
+	await cuadros(30)
+	# Proximidad: si Nico se le viene encima, da un paso atrás, lo mira y lo dice una vez.
+	var dichos := []
+	gente.reaccion.connect(func(id, texto): dichos.append([id, texto]))
+	for id in ["hombre", "ruben", "mariana"]:
+		gente.ocultar(id)
+	gente.ubicar("sergio", Vector3(-6, 0, 6), 0.0)
+	await cuadros(5)
+	cam.position = Vector3(-6, 1.6, 6.5)
+	cam.rotation = Vector3(0, 0, 0)
+	pasar(.6, ["sergio"])
+	validar(dichos.size() == 1 and dichos[0][0] == "sergio", "sergio reacciona " + str(dichos))
+	validar(dichos.size() > 0 and dichos[0][1] != "", "con texto del guion")
+	validar(s.reojo > 0.0, "lo mira")
+	pasar(2.5, ["sergio"])
+	var paso: Vector3 = gente.posicion("sergio")
+	validar(paso.z < 5.8 and paso.z > 5.5, "paso atrás " + str(paso))
+	validar(absf(wrapf(s.raiz.rotation.y, -PI, PI)) < .25, "retrocede de frente " + str(s.raiz.rotation.y))
+	cam.position = Vector3(-6, 1.6, paso.z + .45)
+	pasar(3.0, ["sergio"])
+	validar(dichos.size() == 1, "cooldown de la reacción " + str(dichos.size()))
+	s.enfriar = 0.0
+	pasar(.6, ["sergio"])
+	validar(dichos.size() == 2, "pasado el cooldown reacciona otra vez")
+	gente.ocultar("sergio")
+	# El hombre no retrocede ni dice nada: se queda y le sostiene la mirada, sin parpadear.
+	gente.ubicar("hombre", Vector3(-8, 0, 6), 0.0)
+	cam.position = Vector3(-8, 1.6, 6.45)
+	pasar(.6, ["hombre"])
+	validar(h.reojo > 0.0 and h.parpadeo > 3.0, "el hombre sostiene la mirada")
+	pasar(3.0, ["hombre"])
+	validar(gente.posicion("hombre") == Vector3(-8, 0, 6), "el hombre no retrocede")
+	validar(dichos.size() == 2, "el hombre no dice nada")
+	gente.ocultar("hombre")
+	# Mirarlo fijo mucho rato también molesta.
+	var mar = gente._actores["mariana"]
+	gente.ubicar("mariana", Vector3(-6, 0, -1), 0.0)
+	cam.position = Vector3(-6, 1.6, 1.6)
+	await cuadros(2)
+	cam.look_at(mar.ojos.global_position)
+	pasar(6.0, ["mariana"])
+	validar(dichos.size() == 3 and dichos[-1][0] == "mariana", "mariana reacciona a la mirada " + str(dichos))
+	validar(gente.posicion("mariana") == Vector3(-6, 0, -1), "por una mirada no se mueve")
+	gente.ocultar("mariana")
+	gente.atento(null)
+	cam.queue_free()
+	mano.queue_free()

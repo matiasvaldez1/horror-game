@@ -25,6 +25,63 @@ const RAREZA := {
 	"cliente": {"demora": .35, "desfase": 0.0, "labios": .06, "tic": 20.0, "menton": .002, "boca": .0022},
 	"hombre": {"demora": .9, "desfase": .06, "labios": .17, "tic": 10.0, "menton": .006, "boca": .0018},
 }
+# Cómo es cada uno cuando habla, escucha o espera.
+# manos: los brazos al hablar (abierta, frio, quieto, nervioso, suelto).
+# vistazo: cada cuántos segundos, más o menos, los ojos se le van de la cara de Nico (0 = nunca).
+# cejas: cuánto las mueve al preguntar o remarcar. inquieto: cuánto se acomoda el peso y los dedos.
+# cerca: a cuántos metros le molesta que Nico se le venga encima (0 = no reacciona).
+const ANIMO := {
+	"sergio": {"manos": "abierta", "vistazo": 3.4, "cejas": 1.0, "inquieto": .45, "cerca": .7},
+	"mariana": {"manos": "frio", "vistazo": 2.7, "cejas": .85, "inquieto": .6, "cerca": .75},
+	"hombre": {"manos": "quieto", "vistazo": 0.0, "cejas": .12, "inquieto": .04, "cerca": .7},
+	"ruben": {"manos": "nervioso", "vistazo": 1.5, "cejas": 1.15, "inquieto": 1.0, "cerca": .8},
+	"cliente": {"manos": "suelto", "vistazo": 4.2, "cejas": .6, "inquieto": .3, "cerca": .65},
+	"nico": {"manos": "", "vistazo": 3.0, "cejas": .6, "inquieto": .3, "cerca": 0.0},
+}
+## Se queja si Nico se le viene encima o se le queda mirando. El texto ya sale del guion.
+signal reaccion(id: String, texto: String)
+var COMENTARIOS := {
+	"sergio": {"cerca": Copy.t("relevo.reaccion.cerca"), "mirada": Copy.t("relevo.reaccion.mirada")},
+	"mariana": {"cerca": Copy.t("mariana.reaccion.cerca"), "mirada": Copy.t("mariana.reaccion.mirada")},
+	"ruben": {"cerca": Copy.t("ruben.reaccion.cerca"), "mirada": Copy.t("ruben.reaccion.mirada")},
+	"cliente": {"cerca": Copy.t("camionero.reaccion.cerca"), "mirada": Copy.t("camionero.reaccion.mirada")},
+}
+## Nico (su cámara) y una función que devuelve lo que tiene en la mano. Los pone atento().
+var observador: Node3D
+var _mano_de := Callable()
+# La máscara de las caras de foto se deforma apenas: cejas, ceño, mandíbula y el iris dentro del ojo.
+const MASCARA := """
+shader_type spatial;
+uniform sampler2D foto : source_color, filter_nearest;
+uniform float cejas = 0.0;
+uniform float ceno = 0.0;
+uniform float mandibula = 0.0;
+uniform vec2 mirada = vec2(0.0);
+
+void vertex() {
+	float y = VERTEX.y;
+	float c = smoothstep(.118, .129, y) * (1.0 - smoothstep(.15, .178, y));
+	VERTEX.y += (cejas - ceno * (1.0 - smoothstep(.012, .045, abs(VERTEX.x)))) * c;
+	float m = 1.0 - smoothstep(.042, .056, y);
+	VERTEX.y -= mandibula * m;
+	VERTEX.z -= mandibula * m * .35;
+}
+
+void fragment() {
+	vec2 lugar = vec2(mix(-.085, .085, UV.x), mix(.215, -.005, UV.y));
+	vec2 uv = UV;
+	for (int i = 0; i < 2; i++) {
+		vec2 d = (lugar - vec2(float(i * 2 - 1) * .034, .111)) / vec2(.0165, .0058);
+		uv -= vec2(mirada.x / .17, -mirada.y / .22) * clamp(1.0 - dot(d, d), 0.0, 1.0);
+	}
+	vec4 color = texture(foto, uv);
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+	ALPHA_SCISSOR_THRESHOLD = .5;
+	ROUGHNESS = .95;
+}
+"""
+var _sombreador: Shader
 
 
 class Actor:
@@ -106,6 +163,44 @@ class Actor:
 	var pantalon := "#393e47"
 	var foto: Image
 	var parpado := "#c08a6a"
+	# Ojos que van y vienen: microsacadas, vistazos fuera de la cara y la mirada que les queda en la máscara.
+	var sacada := Vector2.ZERO
+	var sacada_t := .5
+	var vistazo := ""
+	var vistazo_t := 0.0
+	var vistazo_espera := 2.0
+	var vistazo_lado := 1.0
+	var cierre := 0.0
+	# Boca con la voz: cada sílaba llega con la demora de RAREZA.labios y abre distinto.
+	var silabas: Array[float] = []
+	var apertura := 0.0
+	var abre := 0.0
+	var vocal := 1.0
+	var con_voz := false
+	var sin_voz := 0.0
+	var tono := ""
+	var golpe := 0.0
+	var cejas := 0.0
+	var ceno := 0.0
+	var cejas_nodo: Node3D
+	var cara: ShaderMaterial
+	var cara_antes := Vector4(INF, 0, 0, 0)
+	var mirada_antes := Vector2(INF, 0)
+	var escucha := 0.0
+	var asiente := -1.0
+	var asiente_espera := 4.0
+	# Cuerpo: el peso que pasa de una pierna a la otra, la inercia al frenar y el paso atrás.
+	var apoyo := 0.0
+	var apoyo_meta := 1.0
+	var apoyo_t := 6.0
+	var inercia := 0.0
+	var rapidez_antes := 0.0
+	var reculando := false
+	var cerca_t := 0.0
+	var fijado_t := 0.0
+	var enfriar := 0.0
+	var reojo := 0.0
+	var echado := 0.0
 
 
 class Pieza:
@@ -466,6 +561,8 @@ func _cara(a: Actor, id: String):
 			a.piel,
 			6
 		)
+	# Las cejas modeladas van en una pieza aparte para poder levantarlas.
+	var cejas := Pieza.new()
 	for d in [-1, 1]:
 		p.forma(
 			[[.071, .009, .009, 0, d * .094], [.105, .015, .02, .002, d * .093], [.134, .012, .015, 0, d * .093]],
@@ -473,7 +570,7 @@ func _cara(a: Actor, id: String):
 			6
 		)
 		if not a.foto:
-			p.frente(
+			cejas.frente(
 				.036 * d, .134, .109, .047, .007 if mujer else .011, a.pelo, d * (.005 if id == "hombre" else -.003)
 			)
 		if mujer:
@@ -559,6 +656,8 @@ func _cara(a: Actor, id: String):
 	if a.foto:
 		_mascara(a)
 		return
+	a.cejas_nodo = _articulacion(a.cabeza, Vector3.ZERO)
+	cejas.terminar(a.cejas_nodo, _material)
 	p = Pieza.new()
 	var pupila := Pieza.new()
 	# Al camionero, sin foto, le toca lo suyo: un ojo apenas más alto, pupilas chicas y una que se va.
@@ -687,13 +786,13 @@ func _mascara(a: Actor):
 	var malla := MeshInstance3D.new()
 	malla.name = "Cara"
 	malla.mesh = st.commit()
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = ImageTexture.create_from_image(a.foto)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	m.alpha_scissor_threshold = .5
-	m.roughness = .95
-	malla.material_override = m
+	if _sombreador == null:
+		_sombreador = Shader.new()
+		_sombreador.code = MASCARA
+	a.cara = ShaderMaterial.new()
+	a.cara.shader = _sombreador
+	a.cara.set_shader_parameter("foto", ImageTexture.create_from_image(a.foto))
+	malla.material_override = a.cara
 	malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	a.cabeza.add_child(malla)
 	# Párpados que solo aparecen al parpadear, uno por ojo, y una boca que se abre al hablar.
@@ -854,6 +953,18 @@ func ubicar(id: String, pos: Vector3, yaw: float):
 	a.labio_espera = 0.0
 	a.tic_t = -1.0
 	a.tic = a.azar.randf_range(.6, 1.5) * _raro(a, "tic")
+	a.silabas.clear()
+	a.apertura = 0.0
+	a.abre = 0.0
+	a.golpe = 0.0
+	a.vistazo = ""
+	a.reculando = false
+	a.inercia = 0.0
+	a.rapidez_antes = 0.0
+	a.cerca_t = 0.0
+	a.fijado_t = 0.0
+	a.reojo = 0.0
+	a.echado = 0.0
 	a.raiz.show()
 	a.area.collision_layer = 0 if id == "nico" else 2
 	_animar(a, 0.0)
@@ -876,6 +987,7 @@ func andar(id: String, puntos: Array, velocidad: float = 1.4, yaw_final: float =
 	a.camino.assign(_suavizar(a.raiz.position, puntos))
 	a.rumbo = yaw_final
 	a.velocidad = maxf(.05, velocidad)
+	a.reculando = false
 	a.pegado = false
 	a.al_llegar = ""
 	a.raiz.show()
@@ -893,8 +1005,52 @@ func reposo(id: String, nombre: String, duracion: float = 600.0):
 	a.quieto_fijo = true
 
 
-func hablando(id: String, valor: bool):
-	_actores[id].habla = valor
+## La línea, si viene, da el tono: pregunta, énfasis o duda cambian cejas, cabeza y manos.
+func hablando(id: String, valor: bool, linea: String = ""):
+	var a: Actor = _actores[id]
+	if valor and not a.habla:
+		a.con_voz = false
+	a.habla = valor
+	if valor:
+		a.tono = _tono(linea)
+
+
+func _tono(linea: String) -> String:
+	if "…" in linea or "..." in linea:
+		return "duda"
+	if "?" in linea:
+		return "pregunta"
+	if "!" in linea:
+		return "enfasis"
+	return ""
+
+
+## Una sílaba de la voz de quien habla (el pip del texto letra por letra): la boca se abre con ella.
+func silaba(id: String):
+	if not _actores.has(id):
+		return
+	var a: Actor = _actores[id]
+	if a.raiz.visible and a.silabas.size() < 16:
+		a.silabas.append(_raro(a, "labios"))
+
+
+## Nico, para reaccionar si se acerca o los mira fijo, y lo que tiene en la mano, para mirarlo de reojo.
+func atento(cam: Node3D, mano: Callable = Callable()):
+	observador = cam
+	_mano_de = mano
+
+
+func _en_mano():
+	if not _mano_de.is_valid():
+		return null
+	var m = _mano_de.call()
+	if m is Node3D and is_instance_valid(m) and m.is_inside_tree():
+		return m
+	return null
+
+
+func _animo(a: Actor, clave: String):
+	return ANIMO[a.id][clave] if ANIMO.has(a.id) else ANIMO["nico"][clave]
 
 
 func en_camino(id: String) -> bool:
@@ -1050,6 +1206,8 @@ func _process(dt: float):
 			continue
 		if a.vigila != null and is_inside_tree():
 			_vigilar(a, dt)
+		if observador != null:
+			_cercania(a, dt)
 		_mover(a, dt)
 		_animar(a, dt)
 
@@ -1205,12 +1363,75 @@ func _vigilar(a: Actor, dt: float):
 		a.tanteo = true
 
 
+# --- Cercanía ---
+
+
+# Si Nico se les viene encima o se les queda mirando, reaccionan: un paso atrás, la mirada y una frase.
+# El hombre no retrocede: se queda y le sostiene la mirada.
+func _cercania(a: Actor, dt: float):
+	a.reojo = maxf(0.0, a.reojo - dt)
+	a.echado = move_toward(a.echado, 1.0 if a.reojo > 1.6 and a.id != "hombre" else 0.0, dt * 2.5)
+	var limite: float = _animo(a, "cerca")
+	if limite <= 0.0 or not is_instance_valid(observador) or not observador.is_inside_tree():
+		return
+	a.enfriar = maxf(0.0, a.enfriar - dt)
+	var o := observador.global_position
+	var r := a.raiz.global_position
+	var plano := Vector2(o.x - r.x, o.z - r.z)
+	var d := plano.length()
+	a.cerca_t = a.cerca_t + dt if d < limite and absf(o.y - r.y) < 2.2 else 0.0
+	# Mirarlo fijo: la vista de Nico clavada en la cabeza, sin charla de por medio.
+	var charla: bool = a.habla or (a.mira is Node3D and a.mira == observador)
+	if d < 4.5 and not charla:
+		var hacia := (a.ojos.global_position - o).normalized()
+		var clavada := hacia.dot(-observador.global_basis.z) > .994
+		a.fijado_t = a.fijado_t + dt if clavada else maxf(0.0, a.fijado_t - dt * 2.0)
+	else:
+		a.fijado_t = 0.0
+	if a.enfriar > 0.0:
+		return
+	if a.cerca_t > .35:
+		_reaccionar(a, "cerca", plano)
+	elif a.fijado_t > 5.0:
+		_reaccionar(a, "mirada", plano)
+
+
+func _reaccionar(a: Actor, motivo: String, plano: Vector2):
+	a.enfriar = a.azar.randf_range(22.0, 32.0)
+	a.cerca_t = 0.0
+	a.fijado_t = 0.0
+	if a.id == "hombre":
+		a.reojo = 6.5
+		a.parpadeo = maxf(a.parpadeo, 7.0)
+		return
+	a.reojo = a.azar.randf_range(2.4, 3.6)
+	if a.parpadeo > .4:
+		a.parpadeo = 0.0
+	if (
+		motivo == "cerca"
+		and a.camino.is_empty()
+		and not a.pegado
+		and a.quieto != "vidrio"
+		and plano.length() > .05
+		and is_inside_tree()
+	):
+		var atras := Vector3(-plano.x, 0, -plano.y).normalized() * .32
+		var q := a.raiz.global_position + atras
+		if _pisable(a.raiz.global_position, q):
+			andar(a.id, [to_local(q)], .55, atan2(plano.x, plano.y))
+			a.reculando = true
+	var textos: Dictionary = COMENTARIOS.get(a.id, {})
+	if textos.has(motivo):
+		reaccion.emit(a.id, textos[motivo])
+
+
 # --- Movimiento ---
 
 
 func _mover(a: Actor, dt: float):
 	var deseado := a.rumbo
-	if not a.camino.is_empty():
+	# Reculando sigue de frente: el paso atrás no gira el cuerpo.
+	if not a.camino.is_empty() and not a.reculando:
 		var hacia := _adelante(a, .45) - a.raiz.position
 		if Vector2(hacia.x, hacia.z).length() > .01:
 			deseado = atan2(hacia.x, hacia.z)
@@ -1242,10 +1463,12 @@ func _mover(a: Actor, dt: float):
 	else:
 		a.zancada = move_toward(a.zancada, largo_meta, dt * 1.2)
 	var distancia := a.rapidez * dt
+	# Para atrás el ciclo corre al revés: el pie apoyado tampoco patina.
+	var sentido := -1.0 if a.reculando else 1.0
 	while not a.camino.is_empty() and distancia > 0.0:
 		var tramo := a.camino[0] - a.raiz.position
 		var largo := tramo.length()
-		a.paso = fposmod(a.paso + minf(distancia, largo) / (1.28 * a.escala * maxf(a.zancada, .05)), 1.0)
+		a.paso = fposmod(a.paso + sentido * minf(distancia, largo) / (1.28 * a.escala * maxf(a.zancada, .05)), 1.0)
 		if largo > distancia:
 			a.raiz.position += tramo / largo * distancia
 			break
@@ -1253,6 +1476,7 @@ func _mover(a: Actor, dt: float):
 		distancia -= largo
 	if a.camino.is_empty():
 		a.rapidez = 0.0
+		a.reculando = false
 		if a.al_llegar != "":
 			reposo(a.id, a.al_llegar)
 			a.al_llegar = ""
@@ -1493,14 +1717,23 @@ func _animar(a: Actor, dt: float):
 	a.ladeo = move_toward(
 		a.ladeo, 1.0 if vigilando and a.ciego >= .75 and parado else 0.0, dt * (.45 if vigilando else 1.0)
 	)
-	# Mirada: objetivo propio, el que vigila, o el que dicte el gesto o el reposo.
+	# Escucha: mira a alguien y no habla.
+	a.escucha = move_toward(a.escucha, 1.0 if a.mira != null and not a.habla and parado else 0.0, dt * 1.5)
+	_silabas(a, dt)
+	# Mirada: objetivo propio, Nico después de una reacción, el que vigila, o el que dicte el gesto o el reposo.
 	var ang := Vector2.ZERO
 	var fijo := 0.0
 	var punto = _punto(a.mira)
+	if punto == null and a.reojo > 0.0:
+		punto = _punto(observador)
 	if punto == null and vigilando:
 		punto = _punto(a.vigila)
+	var ang_ojos := Vector2.ZERO
 	if punto != null:
-		ang = _angulos(a, punto)
+		# Los ojos se van un instante de la cara (la boca, la mano, un costado) y la cabeza apenas los sigue.
+		var foco: Vector3 = _vistazo(a, dt, punto)
+		ang = _angulos(a, punto.lerp(foco, .3))
+		ang_ojos = _angulos(a, foco) if foco != punto else ang
 		fijo = 1.0
 	elif a.gesto == "senalar":
 		ang = _angulos(a, _apunta(a, a.gesto_obj)) * gw
@@ -1508,10 +1741,15 @@ func _animar(a: Actor, dt: float):
 	elif reposo == "ruta":
 		ang = _angulos(a, a.raiz.global_position + Vector3(0, 1.5, -9)) * qw
 		fijo = qw
+	if punto == null:
+		a.vistazo = ""
+		ang_ojos = ang
 	# Detrás de la espalda no cambia de hombro a cada cuadro.
 	if absf(ang.x) > 2.4 and ang.x * a.cabeza.rotation.y < 0.0:
 		ang.x = -ang.x
+		ang_ojos.x = -ang_ojos.x
 	ang.y = clampf(ang.y, -.61, .61)
+	ang_ojos.y = clampf(ang_ojos.y, -.61, .61)
 	var torso := signf(ang.x) * clampf(absf(ang.x) - .785, 0.0, .9) * .5
 	var giro := clampf(ang.x - torso, -1.22, 1.22)
 	# Al girar, la cabeza se adelanta y el torso la sigue.
@@ -1521,7 +1759,21 @@ func _animar(a: Actor, dt: float):
 	var ritmo := cos(a.paso * TAU) * ancho
 	var respira := sin(t * (1.6 if a.id == "hombre" else 2.08))
 	var aire := respira * .004 * minf(c, 1.0)
-	var corre: float = pq[2] * qw + pp[2] * pw + pg[2] * gw
+	# El peso pasa de una pierna a la otra cada tanto, más seguido en los inquietos; vigilando, nada.
+	var inquieto: float = _animo(a, "inquieto")
+	a.apoyo_t -= dt
+	if a.apoyo_t <= 0.0:
+		a.apoyo_meta = -a.apoyo_meta
+		a.apoyo_t = a.azar.randf_range(5.0, 11.0) / (.55 + inquieto)
+	a.apoyo = move_toward(a.apoyo, a.apoyo_meta, dt * (.45 + .6 * inquieto))
+	var asentado := 0.0 if vigilando or reposo in ["vidrio", "trapear"] else minf(1.0, .35 + inquieto)
+	var peso := .016 * (smoothstep(-1.0, 1.0, a.apoyo) * 2.0 - 1.0) * asentado * (1.0 - a.marcha)
+	# Inercia: al arrancar y al frenar el torso se va un poco adelante y el resorte lo trae.
+	if dt > 0.0:
+		var acel := (a.rapidez - a.rapidez_antes) / dt
+		a.inercia = lerpf(a.inercia, clampf(acel, -3.0, 3.0), 1.0 - exp(-dt * 5.0))
+	a.rapidez_antes = a.rapidez
+	var corre: float = pq[2] * qw + pp[2] * pw + pg[2] * gw + peso
 	a.pelvis.position = Vector3(
 		sin(TAU * a.paso) * ancho * .024 + corre, .887 - .045 * ritmo * ritmo - absf(corre) * .25, 0
 	)
@@ -1529,20 +1781,25 @@ func _animar(a: Actor, dt: float):
 	a.cuerpo.position.y = aire
 	# Los hombros giran a contramano de las piernas: el brazo que va adelante lleva su hombro.
 	var cuerpo := Vector3(
-		.025 + .045 * a.marcha + .008 * respira * minf(c, 1.0),
+		.025 + .045 * a.marcha + .008 * respira * minf(c, 1.0) + .012 * absf(a.inercia) - .05 * a.echado,
 		-.05 * ritmo + .03 * sin(t * .89) * c + torso + clampf(a.desvio * .22, -.3, .3) * (1.0 - fijo),
-		.019 * sin(t * 1.27) * c + .019 * (1 - a.marcha)
+		.019 * sin(t * 1.27) * c + .019 * (1 - a.marcha) - peso * .6
 	)
 	var extra: Vector3 = pq[1] * qw + pp[1] * pw + pg[1] * gw
 	cuerpo += extra + Vector3(.03 * a.ladeo, 0, 0)
 	cuerpo = Vector3(clampf(cuerpo.x, -.3, .45), clampf(cuerpo.y, -.58, .58), clampf(cuerpo.z, -.2, .2))
 	a.cuerpo.rotation = _resorte(a, "cuerpo", cuerpo, dt, 3.0, .75)
-	# Al hablar: cabeceos chicos e irregulares, no un metrónomo.
-	var cabeceo := v * (.032 * sin(t * 2.7) * (.6 + .4 * sin(t * .9 + 1.3)) + .013 * sin(t * 6.1))
+	# Al hablar: cabeceos chicos e irregulares, no un metrónomo, y un acento en los golpes de la frase.
+	var cabeceo := v * (.032 * sin(t * 2.7) * (.6 + .4 * sin(t * .9 + 1.3)) + .013 * sin(t * 6.1) + .035 * a.golpe)
+	# Pregunta: la cabeza se ladea; duda: baja un poco. Escuchando, cada tanto asiente apenas.
+	var ladea := (.05 if a.tono == "pregunta" else 0.0) * v
+	var gacha := (.045 if a.tono == "duda" else 0.0) * v + _asentir(a, dt)
+	# Rubén no se queda quieto ni con la cabeza.
+	var nervio := (.012 * sin(t * 5.3) + .008 * sin(t * 8.9 + 1.0)) * maxf(0.0, inquieto - .5) * 2.0 * c
 	var cabeza := Vector3(
-		-.035 + .035 * sin(t * .78) * c + cabeceo + ang.y,
-		.06 * sin(t * 1.09) * c + .045 * ritmo + giro + guia + v * .025 * sin(t * 1.7) - extra.y * fijo,
-		.042 * cos(t * .86) * c
+		-.035 + .035 * sin(t * .78) * c + cabeceo + gacha + ang.y - .06 * a.echado,
+		.06 * sin(t * 1.09) * c + .045 * ritmo + giro + guia + v * .025 * sin(t * 1.7) - extra.y * fijo + nervio,
+		.042 * cos(t * .86) * c + ladea
 	)
 	cabeza += pq[0] * qw + pp[0] * pw + pg[0] * gw
 	cabeza += Vector3(.05, 0, .2 * a.quieto_lado) * a.ladeo
@@ -1564,13 +1821,23 @@ func _animar(a: Actor, dt: float):
 			if a.tic_t >= .16:
 				a.tic_t = -1.0
 				a.tic = a.azar.randf_range(.6, 1.5) * _raro(a, "tic")
-	# Los ojos llegan antes que la cabeza.
-	var ojos := Vector2(ang.x + guia - a.cabeza.rotation.y - a.cuerpo.rotation.y, ang.y - a.cabeza.rotation.x)
+	# Los ojos llegan antes que la cabeza, y saltan de a poquito aunque miren lo mismo.
+	var ojos := Vector2(ang_ojos.x + guia - a.cabeza.rotation.y - a.cuerpo.rotation.y, ang_ojos.y - a.cabeza.rotation.x)
 	if punto == null and fijo == 0.0:
 		ojos = Vector2(guia * .8, 0)
-	a.pupilas.position = _resorte(
+	_sacada(a, dt)
+	var pupila := _resorte(
 		a, "ojos", Vector3(clampf(ojos.x * .025, -.008, .008), clampf(-ojos.y * .012, -.003, .003), 0), dt, 7.0, .9
 	)
+	pupila += Vector3(a.sacada.x, a.sacada.y, 0)
+	if a.cara:
+		# En la foto el iris se corre dentro del ojo, menos que una pupila modelada.
+		var m := Vector2(pupila.x * .55, pupila.y * .55)
+		if m.distance_squared_to(a.mirada_antes) > 1e-10:
+			a.mirada_antes = m
+			a.cara.set_shader_parameter("mirada", m)
+	else:
+		a.pupilas.position = pupila
 	var silaba := clampf(.5 + .5 * sin(t * 11.3) * sin(t * 3.7 + .6) + .25 * sin(t * 17.9), 0.0, 1.0)
 	# La boca sigue a la voz con su propio tiempo: en algunos llega tarde y se queda moviendo un instante.
 	if a.habla != a.labio_habla:
@@ -1580,22 +1847,20 @@ func _animar(a: Actor, dt: float):
 	else:
 		a.labio_espera = 0.0
 	a.labio = move_toward(a.labio, 1.0 if a.labio_habla else 0.0, dt * 4.5)
-	a.boca.scale.y = 1.0 + a.labio * 1.3 * silaba
-	a.parpadeo -= dt
-	var desfase := _raro(a, "desfase")
-	if a.parpadeo < -.11 - desfase:
-		if a.id == "hombre":
-			a.parpadeo = a.azar.randf_range(9.0, 16.0) if vigilando else a.azar.randf_range(6.5, 12.0)
-		# De vez en cuando, un parpadeo doble.
-		elif a.azar.randf() < .12:
-			a.parpadeo = .16
-		else:
-			a.parpadeo = a.azar.randf_range(2.4, 5.2)
-	if a.foto:
-		a.parpados[0].visible = a.parpadeo < 0.0 and a.parpadeo >= -.11
-		a.parpados[1].visible = a.parpadeo < -desfase
-	else:
-		a.ojos.scale.y = .13 if a.parpadeo < 0.0 else 1.0
+	# Con sílabas de verdad la boca las sigue una por una; sin voz que llegue queda el vaivén de siempre.
+	# El vaivén espera un poco: la primera sílaba del texto llega enseguida.
+	a.sin_voz = 0.0 if a.con_voz or a.labio <= 0.0 else a.sin_voz + dt
+	var abre_meta := a.apertura
+	if not a.con_voz:
+		abre_meta = a.labio * silaba * smoothstep(.25, .5, a.sin_voz)
+		if a.labio > .5 and a.azar.randf() < dt * 1.2:
+			a.golpe = 1.0
+	a.abre = move_toward(a.abre, abre_meta, dt * 14.0)
+	# Escuchando aprieta un poco los labios.
+	a.boca.scale = Vector3(lerpf(1.0, a.vocal, a.abre) * (1.0 - .07 * a.escucha), 1.0 + a.abre * 1.25, 1.0)
+	a.boca.position.y = .056 - .0012 * a.abre
+	_gesto_cara(a, dt, v)
+	_parpadear(a, dt, vigilando, v)
 	if a.mopa:
 		a.mopa.rotation.y = a.cuerpo.rotation.y
 	if a.llaves:
@@ -1613,6 +1878,12 @@ func _animar(a: Actor, dt: float):
 		var charla := maxf(v, 1.0 if a.mira != null else 0.0)
 		a.rebote.light_energy = move_toward(a.rebote.light_energy, RELLENO[a.id] * (.3 + .7 * charla), dt * .8)
 		a.rebote.visible = a.rebote.light_energy > .01
+	# Cada uno gesticula a su modo; Mariana, además, escucha de brazos cruzados.
+	var estilo: String = _animo(a, "manos")
+	var gesticula := v * (1.0 - a.marcha)
+	if estilo == "frio":
+		gesticula = maxf(gesticula, a.escucha * .85 * (1.0 - a.marcha))
+	var frio := 1.0 if _sin_campera else .35
 	# Pie de apoyo y pie suelto cuando se corre el peso.
 	var suelto := 0 if corre > 0.0 else 1
 	var flojo := clampf(absf(corre) / .03, 0.0, 1.0)
@@ -1639,7 +1910,9 @@ func _animar(a: Actor, dt: float):
 		# El brazo pendula con la pierna contraria, en seno, y el codo se dobla más al ir adelante.
 		var carga := i == 0 and a.termo != null
 		var vaiven := cos(TAU * ciclo) * .32 * ancho * (.6 if carga else 1.0)
-		var charla := v * (.48 + .36 * sin(t * 4.2)) if i == 0 else v * (.12 + .12 * cos(t * 2.2))
+		var charla := 0.0
+		if estilo == "":
+			charla = v * (.48 + .36 * sin(t * 4.2)) if i == 0 else v * (.12 + .12 * cos(t * 2.2))
 		var brazo := Vector3(
 			.082 + vaiven * .96 - charla * .44,
 			0,
@@ -1657,8 +1930,18 @@ func _animar(a: Actor, dt: float):
 			-lado * .16,
 			-lado * .061
 		)
-		var muneca := Vector3(-.08 - charla * .25 + .1 * vaiven, 0, 0)
-		var sube := 0.0
+		# Las manos no quedan de palo: la muñeca se acomoda sola, despacio.
+		var muneca := Vector3(
+			-.08 - charla * .25 + .1 * vaiven + .05 * sin(t * .7 + i * 2.0) * c, 0, .04 * sin(t * .53 + i) * c
+		)
+		var sube := aire * .5
+		if gesticula > .01 and estilo != "":
+			var propia := _charla(a, i, t, estilo, frio)
+			if not propia.is_empty():
+				brazo = brazo.lerp(propia[0], gesticula)
+				codo = codo.lerp(propia[1], gesticula)
+				muneca = muneca.lerp(propia[2], gesticula)
+				sube = lerpf(sube, propia[3], gesticula)
 		for capa in [
 			[_brazo(a, reposo, i, a.quieto_t), qw],
 			[_brazo(a, a.previo, i, a.previo_t, a.previo_obj, a.previo_brazo), pw],
@@ -1676,3 +1959,212 @@ func _animar(a: Actor, dt: float):
 		a.codos[i].rotation = _resorte(a, "codo%d" % i, codo, dt, 3.8, .6)
 		a.munecas[i].rotation = _resorte(a, "muneca%d" % i, muneca, dt, 4.5, .55)
 		a.brazos[i].position.y = .492 + _resorte(a, "hombro%d" % i, Vector3(sube, 0, 0), dt, 4.0, .7).x
+
+
+# Las sílabas que ya llegaron abren la boca, cada una con su vocal; algunas marcan un golpe de la frase.
+func _silabas(a: Actor, dt: float):
+	var i := 0
+	while i < a.silabas.size():
+		a.silabas[i] -= dt
+		if a.silabas[i] > 0.0:
+			i += 1
+			continue
+		a.silabas.remove_at(i)
+		a.con_voz = true
+		a.apertura = maxf(a.apertura, a.azar.randf_range(.45, 1.0))
+		a.vocal = a.azar.randf_range(.8, 1.12)
+		if a.azar.randf() < (.2 if a.tono == "enfasis" else .1):
+			a.golpe = 1.0
+	a.apertura = move_toward(a.apertura, 0.0, dt * 8.0)
+	a.golpe = move_toward(a.golpe, 0.0, dt * 2.4)
+
+
+# Cejas que suben al preguntar o al remarcar, un ceño chico en la duda (y en Rubén, siempre un poco)
+# y la mandíbula que baja con la boca.
+func _gesto_cara(a: Actor, dt: float, v: float):
+	var cejas := (.0011 * a.golpe + (.0014 if a.tono == "pregunta" else 0.0)) * v
+	var ceno := (.0009 if a.tono == "duda" else 0.0) * v
+	if a.asiente >= 0.0:
+		cejas += .0006 * a.escucha
+	if a.id == "ruben":
+		ceno += .0005
+	elif a.id == "mariana" and _sin_campera:
+		ceno += .0004
+	var expresivo: float = _animo(a, "cejas")
+	a.cejas = move_toward(a.cejas, cejas * expresivo, dt * .02)
+	a.ceno = move_toward(a.ceno, ceno * expresivo, dt * .01)
+	if a.cara:
+		var q := Vector4(a.cejas, a.ceno, a.abre * .0026, 0)
+		if not q.is_equal_approx(a.cara_antes):
+			a.cara_antes = q
+			a.cara.set_shader_parameter("cejas", q.x)
+			a.cara.set_shader_parameter("ceno", q.y)
+			a.cara.set_shader_parameter("mandibula", q.z)
+	elif a.cejas_nodo:
+		a.cejas_nodo.position.y = a.cejas - a.ceno * .5
+
+
+# Escuchando, cada tanto un asentimiento chico. El hombre no: escucha sin mover nada.
+func _asentir(a: Actor, dt: float) -> float:
+	if a.escucha < .5 or a.id == "hombre" or a.vigila != null:
+		a.asiente = -1.0
+		return 0.0
+	if a.asiente < 0.0:
+		a.asiente_espera -= dt
+		if a.asiente_espera <= 0.0:
+			a.asiente = 0.0
+			a.asiente_espera = a.azar.randf_range(2.8, 6.5)
+		return 0.0
+	a.asiente += dt
+	if a.asiente >= .7:
+		a.asiente = -1.0
+		return 0.0
+	return .055 * sin(PI * a.asiente / .7) * a.escucha
+
+
+# Microsacadas: los ojos nunca están del todo quietos. Los del hombre casi.
+func _sacada(a: Actor, dt: float):
+	a.sacada_t -= dt
+	if a.sacada_t > 0.0:
+		return
+	var quieto := a.id == "hombre"
+	a.sacada_t = a.azar.randf_range(1.2, 2.8) if quieto else a.azar.randf_range(.22, .85)
+	var r := .0009 if quieto else .0022
+	a.sacada = Vector2(a.azar.randf_range(-r, r), a.azar.randf_range(-r, r) * .4)
+
+
+# Adónde se van los ojos cuando miran a alguien: casi siempre a la cara, a veces a la boca,
+# a lo que tiene en la mano o a un costado (más al hablar, como quien busca la palabra).
+func _vistazo(a: Actor, dt: float, punto: Vector3) -> Vector3:
+	var cada: float = _animo(a, "vistazo")
+	if cada <= 0.0 or a.vigila != null or a.reojo > 0.0:
+		a.vistazo = ""
+		return punto
+	if a.vistazo != "":
+		a.vistazo_t -= dt
+		if a.vistazo_t <= 0.0:
+			a.vistazo = ""
+			a.vistazo_espera = cada * a.azar.randf_range(.6, 1.4) * (.6 if a.tono == "duda" and a.habla else 1.0)
+	else:
+		a.vistazo_espera -= dt
+		if a.vistazo_espera <= 0.0:
+			var r := a.azar.randf()
+			if r < .3 and _en_mano() != null:
+				a.vistazo = "mano"
+			elif r < (.7 if a.habla else .5):
+				a.vistazo = "costado"
+				if a.parpadeo > .4 and a.azar.randf() < .35:
+					a.parpadeo = 0.0
+			else:
+				a.vistazo = "boca"
+			a.vistazo_t = a.azar.randf_range(.35, 1.0) * (1.5 if a.vistazo == "costado" and a.habla else 1.0)
+			a.vistazo_lado = -1.0 if a.azar.randf() < .5 else 1.0
+	match a.vistazo:
+		"boca":
+			return punto + Vector3(0, -.08, 0)
+		"mano":
+			var m = _punto(_en_mano())
+			if m != null:
+				return m
+		"costado":
+			var hacia := punto - a.ojos.global_position
+			var lado := Vector3(hacia.z, 0, -hacia.x).normalized()
+			return punto + lado * .5 * a.vistazo_lado + Vector3(0, .16 if a.habla else -.14, 0)
+	return punto
+
+
+# El párpado baja rápido, se queda un instante y sube más despacio.
+func _parpado(t: float, largo: float) -> float:
+	if t <= 0.0 or t >= largo:
+		return 0.0
+	if t < .045:
+		return t / .045
+	if t < largo - .07:
+		return 1.0
+	return (largo - t) / .07
+
+
+func _parpadear(a: Actor, dt: float, vigilando: bool, v: float):
+	a.parpadeo -= dt
+	var desfase := _raro(a, "desfase")
+	var largo := .32 if a.cierre > 0.0 else .145
+	if a.parpadeo < -largo - desfase:
+		a.cierre = 0.0
+		if a.id == "hombre":
+			a.parpadeo = a.azar.randf_range(9.0, 16.0) if vigilando else a.azar.randf_range(6.5, 12.0)
+			# A veces un parpadeo lento, pesado, que tarda en abrir.
+			if a.azar.randf() < .15:
+				a.cierre = 1.0
+		# De vez en cuando, un parpadeo doble.
+		elif a.azar.randf() < .12:
+			a.parpadeo = .16
+		# Hablando se parpadea más.
+		elif v > .5:
+			a.parpadeo = a.azar.randf_range(1.6, 3.6)
+		else:
+			a.parpadeo = a.azar.randf_range(2.4, 5.2)
+	var izq := _parpado(-a.parpadeo, largo)
+	var der := _parpado(-a.parpadeo - desfase, largo)
+	if a.foto:
+		var k := [izq, der]
+		for i in 2:
+			var p: Node3D = a.parpados[i]
+			p.visible = k[i] > .02
+			if p.visible:
+				p.scale.y = k[i]
+				p.position.y = .0085 * (1.0 - k[i])
+	else:
+		a.ojos.scale.y = 1.0 - .87 * izq
+
+
+# Brazo, codo, muñeca y hombro de cada uno mientras habla.
+# Sergio abre la derecha con la palma para arriba (en la izquierda tiene el termo); Mariana con los brazos
+# cruzados, frotándose de frío; Rubén con las manos juntas que no se quedan quietas; el camionero suelto,
+# una mano colgando y la otra que acompaña despacio. El hombre no mueve los brazos.
+func _charla(a: Actor, i: int, t: float, estilo: String, frio: float) -> Array:
+	var lado := float(2 * i - 1)
+	var g := a.golpe
+	match estilo:
+		"abierta":
+			var ola := sin(t * .75)
+			if i == 0:
+				return [
+					Vector3(-.2, 0, lado * .16),
+					Vector3(-1.35 + .06 * ola, -lado * .2, -lado * .08),
+					Vector3(-.3, 0, 0),
+					0.0
+				]
+			return [
+				Vector3(-.45 - .14 * g + .05 * ola, .1 * ola, lado * .38),
+				Vector3(-1.35 - .25 * g, -lado * (.45 + .1 * ola), lado * .3),
+				Vector3(.35 + .25 * g, 0, 0),
+				.012 * g
+			]
+		"frio":
+			var frota := .1 * sin(t * 6.2 + i * PI) * frio
+			var suelta := g * a.voz if i == 1 else 0.0
+			return [
+				Vector3(-.36 - .1 * suelta, -lado * .5 * (1.0 - suelta * .5), lado * .04),
+				Vector3(-1.78 + frota + .55 * suelta, 0, -lado * .38 * (1.0 - suelta)),
+				Vector3(.08 + .2 * suelta, 0, 0),
+				.02
+			]
+		"nervioso":
+			var dedos := .09 * sin(t * 8.3 + i * 2.1)
+			return [
+				Vector3(-.3 - .06 * g, -lado * .28, lado * .06),
+				Vector3(-1.3 + dedos - .2 * g, 0, -lado * .3),
+				Vector3(.2 + .2 * sin(t * 5.1 + i), 0, .15 * sin(t * 3.3 + i)),
+				.015 + .01 * g
+			]
+		"suelto":
+			if i == 0:
+				return []
+			var ola := sin(t * .55)
+			return [
+				Vector3(-.3 - .1 * g + .06 * ola, .05, lado * .32),
+				Vector3(-1.0 - .25 * g, -lado * .3, lado * .15),
+				Vector3(.18 + .15 * g, 0, 0),
+				0.0
+			]
+	return []

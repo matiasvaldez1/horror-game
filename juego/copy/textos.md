@@ -144,6 +144,14 @@ Sergio ya se iba.
 `relevo.sergio_saliendo`
 Sergio todavía estaba saliendo.
 
+`relevo.reaccion.cerca`
+> Sergio, si Nico se le viene encima
+—Epa, pibe. Dame un poco de aire.
+
+`relevo.reaccion.mirada`
+> Sergio, si Nico se le queda mirando
+—¿Qué pasa? ¿Me quedó yerba en los dientes?
+
 
 ## Solo en la estación
 
@@ -1320,6 +1328,14 @@ Una mujer bajó del Renault. Salí a atenderla.
 `mariana.no_interrumpir`
 No quise interrumpirla.
 
+`mariana.reaccion.cerca`
+> Mariana, si Nico se le viene encima
+—Uy… perdón. Estás muy encima.
+
+`mariana.reaccion.mirada`
+> Mariana, si Nico se le queda mirando
+—¿Qué? ¿Pasa algo?
+
 `mariana.pedido`
 > Mariana
 Buenas. ¿Me ponés treinta de súper? Disculpá, ¿siguen tomando la cuenta del taller?
@@ -1445,6 +1461,14 @@ Lo saludé con la mano.
 
 `ruben.ruben_fue_sergio`
 Rubén se fue. Sergio me había dejado una lista pegada al lado de la caja.
+
+`ruben.reaccion.cerca`
+> Rubén, si Nico se le viene encima
+—Eh, eh. Tranqui, flaco.
+
+`ruben.reaccion.mirada`
+> Rubén, si Nico se le queda mirando
+—¿Qué mirás? ¿Te debo algo?
 
 `ruben.envases`
 > Rubén
@@ -1581,6 +1605,14 @@ Pide por la ventanilla, paga y comenta la camioneta.
 
 `camionero.deja_vuelto_pibe`
 —Dejá el vuelto, pibe. Me voy.
+
+`camionero.reaccion.cerca`
+> el camionero, si Nico se le viene encima
+—Despacio, pibe. Hay lugar.
+
+`camionero.reaccion.mirada`
+> el camionero, si Nico se le queda mirando
+—¿Me conocés de algún lado?
 
 `camionero.bueno_buen_turno`
 —Bueno, buen turno, pibe.
