@@ -10,11 +10,13 @@ Revisa:
   - claves del guion que ningún script usa
   - variables {x} del texto que la llamada no completa, o que completa de más
   - literales con pinta de texto visible que quedaron fuera del guion
+  - plata de 2006: montos en miles ("$ 4.500", "20 mil", "mil pesos", "lucas") en el guion y en los
+    generadores de afiches, carteles y etiquetas, salvo los de la lista blanca MILES_PERMITIDOS
 
 Salida:
   juego/copy/INDICE.md  cada clave con su línea en textos.md y los archivo:línea donde se usa
 
-Sale con código 1 si falta alguna clave o hay variables que no cierran.
+Sale con código 1 si falta alguna clave, hay variables que no cierran o aparece plata en miles.
 """
 import re
 import sys
@@ -36,6 +38,28 @@ PERMITIDOS = {
     "[E]  ", "[R]  ", "[ x ]  ", "[    ]  ", "[ x ]    ", "[    ]    ", "x  ", "□  ", "  >  ", "     ",
     "--:--", "88888888", "LMMJVSD",
 }
+# Noviembre de 2006: la nafta a $ 1,89, una gaseosa grande a $ 3,80. Un monto en miles casi siempre es
+# plata de otra época. Lo que sí vale miles va acá, con su archivo y el texto exacto (docs/diseno/PRECIOS-2006.md).
+PLATA = [JUEGO / "copy/textos.md", RAIZ / "herramientas/afiches.py", RAIZ / "herramientas/carteles.py",
+    RAIZ / "herramientas/etiquetas.py"]
+MILES = re.compile(
+    r"\$\s?\d{1,3}(?:\.\d{3})+|\$\s?\d{4,}|\b\d+(?:[.,]\d+)?\s?mil\b|\bmil\s+(?:pesos|mangos|del\s+ala)\b"
+    r"|\b(?:lucas?|luquitas?|palos\s+verdes)\b")
+MILES_PERMITIDOS = {
+    ("herramientas/afiches.py", "$ 4.500"),  # Falcon 81 usado, clasificado del shop
+}
+
+
+def revisar_plata():
+    """Montos en miles fuera de la lista blanca: [archivo:línea  texto]."""
+    fuera = []
+    for f in PLATA:
+        rel = f.relative_to(RAIZ).as_posix()
+        for n, linea in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
+            for m in MILES.finditer(linea):
+                if (rel, m.group(0)) not in MILES_PERMITIDOS:
+                    fuera.append(f"{rel}:{n}  {m.group(0)!r}  en  {linea.strip()[:70]!r}")
+    return fuera
 
 
 def leer_textos():
@@ -155,18 +179,19 @@ def main():
 
     faltan = sorted(k for k in usos if k not in textos)
     sin_uso = [k for k in textos if k not in usos]
+    plata = revisar_plata()
     escribir_indice(textos, usos)
 
     print(f"{len(textos)} textos en {TEXTOS.relative_to(RAIZ)}, {sum(len(u) for u in usos.values())} usos en el código.")
     for titulo, lista in [("Claves repetidas en textos.md", repetidas), ("Claves usadas sin definir", [f"{k}  ({', '.join(usos[k])})" for k in faltan]),
-            ("Variables que no cierran", problemas), ("Claves sin uso", [f"{k}  ({TEXTOS.relative_to(RAIZ)}:{textos[k][1]})" for k in sin_uso]),
+            ("Variables que no cierran", problemas), ("Plata en miles (pesos de 2006)", plata), ("Claves sin uso", [f"{k}  ({TEXTOS.relative_to(RAIZ)}:{textos[k][1]})" for k in sin_uso]),
             ("Literales visibles fuera del guion" if not sueltos_todos else "Literales sospechosos", sueltos)]:
         if lista:
             print(f"\n{titulo} ({len(lista)}):")
             for x in lista:
                 print("  " + x)
     print(f"\nÍndice: {INDICE.relative_to(RAIZ)}")
-    return 1 if faltan or problemas or repetidas else 0
+    return 1 if faltan or problemas or repetidas or plata else 0
 
 
 def escribir_indice(textos, usos):

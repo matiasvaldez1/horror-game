@@ -6,6 +6,15 @@ const Copy = preload("res://copy.gd")
 const FUERA := [
 	"prueba_", "dev", "escenas_dev", "areas_dev", "capturas_", "medir_", "diagnostico_", "ensayo", "copy.gd"
 ]
+## Plata de 2006: el mismo chequeo que herramientas/copy.py (MILES y MILES_PERMITIDOS).
+const PLATA := [
+	"juego/copy/textos.md", "herramientas/afiches.py", "herramientas/carteles.py", "herramientas/etiquetas.py"
+]
+const MILES := (
+	"\\$\\s?\\d{1,3}(?:\\.\\d{3})+|\\$\\s?\\d{4,}|\\b\\d+(?:[.,]\\d+)?\\s?mil\\b"
+	+ "|\\bmil\\s+(?:pesos|mangos|del\\s+ala)\\b|\\b(?:lucas?|luquitas?|palos\\s+verdes)\\b"
+)
+const MILES_PERMITIDOS := ["herramientas/afiches.py|$ 4.500"]
 var fallos := 0
 
 
@@ -63,6 +72,23 @@ func pedidas(texto: String) -> Array:
 	return lista
 
 
+## Montos en miles fuera de la lista blanca, en el guion y en los generadores de carteles.
+func revisar_plata():
+	var raiz := ProjectSettings.globalize_path("res://").path_join("..")
+	var regla := RegEx.create_from_string(MILES)
+	for rel in PLATA:
+		var src := FileAccess.get_file_as_string(raiz.path_join(rel))
+		verificar(src != "", "se lee %s para revisar la plata" % rel)
+		var lineas := src.split("\n")
+		for n in lineas.size():
+			for m in regla.search_all(lineas[n]):
+				var monto := m.get_string()
+				verificar(
+					"%s|%s" % [rel, monto] in MILES_PERMITIDOS,
+					"%s:%d  plata en miles: %s (pesos de 2006)" % [rel, n + 1, monto]
+				)
+
+
 func ejecutar():
 	var textos := Copy.leer()
 	verificar(textos.size() > 500, "se leen los textos (%d)" % textos.size())
@@ -104,6 +130,7 @@ func ejecutar():
 		verificar(
 			not RegEx.create_from_string("\\{\\w+\\}").search(final), "%s sin variables pendientes: %s" % [clave, final]
 		)
+	revisar_plata()
 	# El export lleva el archivo de textos.
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
 	verificar(presets.count("copy/textos.md") >= 2, "los presets de Windows y macOS exportan copy/textos.md")
