@@ -49,30 +49,30 @@ const CLIENTE_DESDE := 75.0
 const LISTA_TRABADA := 200.0
 const EQUIVOCADO := 90.0
 const TIMBRE := 22.0
-const SILENCIO_0329 := 30.0
-const DEMORA_GOLPES := 13.0
+const SILENCIO_0329 := 11.0
+const DEMORA_GOLPES := 5.0
 ## 03:12: pasos, una camioneta que para en el acceso, una puerta y recién ahí el Renault (ver CLIMAX-1.0.1.md).
-const PASOS_0312 := 8.0
-const CAMIONETA_0312 := 16.0
-const PUERTA_0312 := 23.0
-const PARTIDA := 32.0
-const REGRESO := 15.0
+const PASOS_0312 := 3.0
+const CAMIONETA_0312 := 7.0
+const PUERTA_0312 := 11.0
+const PARTIDA := 16.0
+const REGRESO := 6.0
 ## Sin mirar el CRT, la etapa del monitor sigue sola después de este rato (las dos insistencias ya pasaron).
-const MONITOR_ESPERA := 80.0
+const MONITOR_ESPERA := 35.0
 ## Mirar el playón por el vidrio este tiempo también alcanza: no hay nada y la noche sigue.
 const MONITOR_VIDRIO := 2.0
-const RONDA := 52.0
+const RONDA := 24.0
 ## Lo que hace el hombre en la ronda para que no sea espera muerta: mira al depósito y vuelve a mirar a Nico.
-const RONDA_MIRA := 22.0
-const RONDA_MANOS := 44.0
-const RETIRADA := 39.0
+const RONDA_MIRA := 10.0
+const RONDA_MANOS := 20.0
+const RETIRADA := 18.0
 ## Con Mariana adentro, el hombre rodea el local hasta la chapa antes de irse.
-const RETIRADA_VALE := 8.0
-const RETIRADA_RELOJ := 16.0
-const RETIRADA_RODEA := 26.0
-const RETIRADA_GOLPES := 8.0
-const RETIRADA_VOZ := 17.0
-const RETIRADA_LARGA := 100.0
+const RETIRADA_VALE := 3.0
+const RETIRADA_RELOJ := 8.0
+const RETIRADA_RODEA := 13.0
+const RETIRADA_GOLPES := 4.0
+const RETIRADA_VOZ := 9.0
+const RETIRADA_LARGA := 65.0
 const RODEO_IDA := [
 	Vector3(4.8, 0, -5.4),
 	Vector3(10.9, 0, -5.4),
@@ -448,7 +448,7 @@ func cambio(nueva: String, hora: String = "", nota: String = ""):
 	manos_desde = -1.0
 	reloj = 0
 	tramo = 0
-	proximo_aviso = 24 if nueva == "monitor" else 40
+	proximo_aviso = 10 if nueva == "monitor" else 40
 	if hora != "":
 		fijar_hora(hora)
 	# Cada tramo de la lista tiene sus llamadas: hasta dos de Sergio y, después de Rubén, el equivocado.
@@ -745,7 +745,7 @@ func mira_playon() -> bool:
 ## Red para quien se traba en el clímax: no dice qué hacer, insiste lo que ya está pasando.
 ## A la tercera vez (INSISTE_HASTA) el mundo sigue sin Nico, como seguiría si él no estuviera.
 func insistir():
-	proximo_aviso += 45.0
+	proximo_aviso += 13.0 if etapa == "monitor" else 45.0
 	insistencias += 1
 	var cansado := insistencias >= INSISTE_HASTA
 	if insistencias == INSISTE_HASTA:
@@ -2630,7 +2630,7 @@ func retirada(dt: float):
 	elif tramo == 2 and abrio and reloj > RETIRADA_RODEA:
 		tramo = 10
 		gente.vigilar("hombre", null, false)
-		gente.andar("hombre", RODEO_IDA, .9, -PI / 2)
+		gente.andar("hombre", RODEO_IDA, 1.36, -PI / 2)
 	elif tramo == 10 and (not gente.en_camino("hombre") or reloj > RETIRADA_RODEA + 40.0):
 		tramo = 11
 		marca = reloj
@@ -2648,16 +2648,16 @@ func retirada(dt: float):
 		tramo = 13
 		audio.voz("hombre")
 		hud.aviso(Copy.t("madrugada.retirada.voz"), 5.0)
-	elif tramo == 13 and reloj > marca + RETIRADA_VOZ + 7.0:
+	elif tramo == 13 and reloj > marca + RETIRADA_VOZ + 5.0:
 		tramo = 3
 		gente.mirar("mariana", null)
 		if pidio != "sergio":
 			audio.play_fx("motor", CAMIONETA)
-		gente.andar("hombre", RODEO_VUELTA, 1.2, 0.0)
+		gente.andar("hombre", RODEO_VUELTA, 1.85, 0.0)
 		hud.aviso(
 			Copy.t("madrugada.sobre_ruta_lejos") if pidio != "sergio" else Copy.t("madrugada.casa_atras_prendio"), 4.0
 		)
-	elif tramo == 2 and not abrio and reloj > 21.0:
+	elif tramo == 2 and not abrio and reloj > 13.0:
 		tramo = 5
 		if pidio != "sergio":
 			audio.play_fx("motor", CAMIONETA)
@@ -2673,23 +2673,23 @@ func retirada(dt: float):
 ## Mientras mira hacia el baño, el hombre da pie a una pregunta opcional. La llamada llega igual.
 func ronda_hombre(dt: float):
 	correr_hora(dt, 203.0, RONDA)
-	# Cada diez o quince segundos hace algo que se lee desde la caja: se va al paño, golpea,
+	# Desde la caja se lee la secuencia: se va al paño, golpea,
 	# se queda mirando para el depósito, vuelve y se frota las manos sin sacarle los ojos de encima a Nico.
 	if reloj >= RONDA_MIRA and reloj - dt < RONDA_MIRA:
 		gente.mirar("hombre", CHAPA + Vector3(-1.2, 1.5, 0))
 	if reloj >= RONDA_MANOS and reloj - dt < RONDA_MANOS:
 		gente.mirar("hombre", j.nico.cam)
 		gente.gesto("hombre", "manos")
-	if tramo == 1 and reloj > 6.0:
+	if tramo == 1 and reloj > 3.0:
 		tramo = 2
 		gente.acercarse_vidrio("hombre", PANO)
 	elif tramo == 2 and not gente.en_camino("hombre"):
 		tramo = 3
 		audio.play_fx("nudillos", PANO + Vector3.UP)
 		hud.aviso(Copy.t("madrugada.ronda_pano"), 4.5)
-	elif tramo == 3 and reloj > 34.0:
+	elif tramo == 3 and reloj > 15.0:
 		tramo = 4
-		gente.andar("hombre", [VIDRIO], .65, 0.0)
+		gente.andar("hombre", [VIDRIO], 1.05, 0.0)
 	elif tramo == 4 and not gente.en_camino("hombre") and reloj >= RONDA:
 		gente.vigilar("hombre", j.nico.cam, true)
 		cambio("llamada", "03:23", Copy.t("telefono.suena"))
@@ -2878,7 +2878,7 @@ func avanzar(dt: float):
 				# Rodea el Renault por delante de la vidriera, en dirección al baño.
 				# En la cámara se ve el desvío aunque Nico siga en la caja.
 				gente.andar(
-					"hombre", [PLAYA, Vector3(4.8, 0, -5.4), Vector3(10.9, 0, -5.4), Vector3(11.13, 0, -4.5)], .73, 0.0
+					"hombre", [PLAYA, Vector3(4.8, 0, -5.4), Vector3(10.9, 0, -5.4), Vector3(11.13, 0, -4.5)], 1.14, 0.0
 				)
 				tramo = 2
 			elif tramo == 2 and not gente.en_camino("hombre"):
@@ -2888,8 +2888,8 @@ func avanzar(dt: float):
 					hud.aviso(Copy.t("madrugada.costado"), 4.0)
 				marca = reloj
 				tramo = 3
-			elif tramo == 3 and reloj > marca + 6.5:
-				gente.andar("hombre", [Vector3(10.9, 0, -5.4), Vector3(-1.46, 0, -5.08), VIDRIO], .98, 0.0)
+			elif tramo == 3 and reloj > marca + 3.5:
+				gente.andar("hombre", [Vector3(10.9, 0, -5.4), Vector3(-1.46, 0, -5.08), VIDRIO], 1.4, 0.0)
 				tramo = 4
 			elif tramo == 4 and not gente.en_camino("hombre"):
 				audio.play_fx("nudillos", VIDRIO + Vector3.UP)
@@ -2986,13 +2986,13 @@ func avanzar(dt: float):
 				cambio("refugio", "", Copy.t("madrugada.mariana_quedo_lado"))
 		"ayuda":
 			# Si Nico no llama, ella lo pide. Y si sigue sin moverse, llama ella: no hay final forzado.
-			if tramo == 0 and reloj > 12.0:
+			if tramo == 0 and reloj > 7.0:
 				tramo = 1
 				hud.aviso(Copy.t("madrugada.nico_prestas_telefono"), 4.0)
-			elif tramo == 1 and reloj > 32.0:
+			elif tramo == 1 and reloj > 18.0:
 				tramo = 2
 				hud.aviso(Copy.t("madrugada.nico_fijo_favor"), 4.0)
-			elif tramo == 2 and reloj > 55.0:
+			elif tramo == 2 and reloj > 35.0:
 				tramo = 3
 				pidio = "mariana"
 				caminar("mariana", [Vector3(5.6, 0, 2.6), Vector3(3.4, 0, 2.95), TELEFONO], PI)

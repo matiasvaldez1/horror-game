@@ -531,7 +531,10 @@ func ejecutar(juego) -> bool:
 	await reloj(1.1)
 	await animar()
 	revisar(h.etapa == "regresa" and h.tramo == 3, "el hombre mira primero por el costado")
-	await reloj(7.0)
+	for i in 40:
+		if h.tramo != 3:
+			break
+		await reloj(.25)
 	await animar()
 	paso("visita")
 	if quedarse:
@@ -563,9 +566,14 @@ func ejecutar(juego) -> bool:
 		revisar(h.pendiente == "ronda", "charla opcional frente al vidrio")
 		tecla(KEY_1)
 		tecla(KEY_E)
-	await reloj(30.0)
-	await animar()
-	await reloj(h.RONDA)
+	# Medir hasta que suene el fijo. Sumar RONDA entera acá contaba dos veces el paseo.
+	for i in 140:
+		if h.etapa != "termo":
+			break
+		if j.gente.en_camino("hombre"):
+			await animar()
+		else:
+			await reloj(.5)
 	paso("llamada")
 	if alternativa or sin_atender:
 		await reloj(25)
@@ -667,8 +675,10 @@ func ejecutar(juego) -> bool:
 		paso("ayuda")
 		if intermedia:
 			# Nico no llama: Mariana insiste y termina llamando ella.
-			for k in 4:
-				await reloj(15.0)
+			for k in 65:
+				if h.tramo >= 3:
+					break
+				await reloj(1.0)
 			await animar()
 			await reloj(7.0)
 			revisar(h.pidio == "mariana", "Mariana llama ella")
@@ -698,7 +708,7 @@ func ejecutar(juego) -> bool:
 		paso("planilla")
 		var climax: float = h.jugado - desde_0312
 		print("CLÍMAX  03:12 → planilla  %.0f s (%.1f min)" % [climax, climax / 60.0])
-		revisar(climax >= 360.0 and climax <= 480.0, "el clímax dura de 6 a 8 minutos: %.0f s" % climax)
+		revisar(climax >= 210.0 and climax <= 300.0, "clímax fuera del rango de 3:30 a 5:00: %.0f s" % climax)
 		leyendo = false
 		revisar(not j.gente._actores["hombre"].raiz.visible and j.playa._estado == "ruta", "el hombre se fue")
 		if grafica:
