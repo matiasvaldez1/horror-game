@@ -249,6 +249,8 @@ var fin_carta := 0.0
 var final_nombre := ""
 var final_frase := ""
 var planilla: Area3D
+var birome: MeshInstance3D
+var reposo_birome: Transform3D
 var tareas_ensayo := {}
 var pista_ensayo := false
 var mostrador_ensayo := {}
@@ -349,7 +351,9 @@ func preparar(juego, actores, pantallas):
 			Vector3(.006, .0005, .19 if i % 2 else .15),
 			"#6f6252"
 		)
-	j.g.cyl(hoja, Vector3(.12, .007, .02), .006, .13, "#1f3f8a").rotation.x = PI / 2
+	birome = j.g.cyl(hoja, Vector3(.12, .007, .02), .006, .13, "#1f3f8a")
+	birome.rotation.x = PI / 2
+	reposo_birome = birome.transform
 	planilla = j.g.action(
 		j.mundo, Vector3(.86, 1.05, 2.6), Vector3(.34, .12, .26), "planilla_relevo", Copy.t("final.prompt.planilla")
 	)

@@ -206,5 +206,13 @@ func accion(id: String) -> bool:
 	_prueba.tween_interval(.73)
 	_prueba.tween_callback(func(): j.hud.aviso(Copy.t("auxilio.grabacion"), 4.0))
 	_prueba.tween_interval(LOCUCION.get_length() - .73)
-	_prueba.tween_callback(func(): descolgar(false))
+	# Si lo levantamos del cable antes de ver el Clio, al soltarlo debe seguir colgando.
+	# Levantarlo para pedir auxilio interrumpe esta prueba mediante _detener().
+	var volver_al_cable := descolgado
+	_prueba.tween_callback(
+		func():
+			grabacion.stop()
+			_colocar(volver_al_cable, true)
+			j.sonido.play_fx("clic", POS + Vector3.UP * 1.5)
+	)
 	return true

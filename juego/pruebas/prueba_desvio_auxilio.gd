@@ -52,7 +52,13 @@ func ejecutar():
 	revisar(a.tubo.position.y < 1 and a.tubo.rotation.z > 2.8, "colgado del cable")
 	for c in a._cable:
 		revisar(c.transform.is_finite() and c.scale.z > 0, "cable continuo")
+	revisar(a.accion("desvio_auxilio"), "probar la línea antes de revisar el auto")
+	await create_timer(5.7).timeout
+	revisar(a.descolgado and a.tubo.position.y < 1 and not a.grabacion.playing, "la pista sigue colgando")
+	a.accion("desvio_auxilio")
+	await create_timer(.5).timeout
 	a.descolgar(true)
+	revisar(not a.grabacion.playing, "pedir ayuda interrumpe la locución")
 	await create_timer(.53).timeout
 	revisar(a.tubo.position.is_equal_approx(a.ESCUCHA), "Nico levanta el tubo del cable")
 	a.descolgar(false)

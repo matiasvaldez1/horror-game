@@ -1,5 +1,7 @@
 extends Node3D
 ## El secador vuelve al balde al terminar. Cada paño conserva las pasadas al soltar el clic.
+signal cambio
+
 const Copy = preload("res://copy.gd")
 const Pieza = preload("res://personas.gd").Pieza
 const BALDE := "desvio_secador"
@@ -105,6 +107,36 @@ func preparar(auto: Node3D):
 	set_process(true)
 
 
+func estado() -> Dictionary:
+	if not activo:
+		return {}
+	return {"panos": _progreso.duplicate(), "en_mano": en_mano}
+
+
+func restaurar(datos: Dictionary):
+	# Ya se preparó el vehículo correspondiente. Nunca reactivar un clic que quedó a medias.
+	if not activo:
+		return
+	var panos = datos.get("panos")
+	if not panos is Array or panos.size() != ZONAS.size():
+		return
+	for i in ZONAS.size():
+		if (panos[i] is float or panos[i] is int) and is_finite(panos[i]):
+			_pintar(i, clampf(panos[i], 0., 1.))
+	en_mano = datos.get("en_mano", false) == true
+	_secador.visible = not en_mano
+	if _progreso.count(1.) == ZONAS.size():
+		_terminar()
+
+
+func _pintar(i: int, p: float):
+	_progreso[i] = p
+	var fila := 0
+	for parte in _suciedad[i].get_children():
+		fila += 1
+		parte.visible = p * 6. < fila
+
+
 func limpiar():
 	activo = false
 	listo = false
@@ -143,6 +175,7 @@ func accion(id: String) -> bool:
 		if id == BALDE:
 			en_mano = true
 			_secador.hide()
+			cambio.emit()
 			j.sonido.play_fx("frotar", _balde.global_position)
 			j.hud.aviso(Copy.t("lavado.uso"), 4.)
 		else:
@@ -176,6 +209,8 @@ func _frotar(dt: float, id: String, clic: bool):
 	if i < 0 and clic:
 		i = ZONAS.find(id)
 	if i < 0 or _progreso[i] >= 1.:
+		if _sonando >= 0 and _progreso[_sonando] < 1.:
+			cambio.emit()
 		_sonando = -1
 		_escobilla.global_transform = (
 			j.nico.cam.global_transform * Transform3D(Basis(Vector3.FORWARD, -.29), Vector3(.36, -.125, -.574))
@@ -186,24 +221,25 @@ func _frotar(dt: float, id: String, clic: bool):
 		_sonando = i
 		j.sonido.play_fx("frotar", _zonas[i].global_position)
 	var p := minf(1., _progreso[i] + dt / PASADA)
-	_progreso[i] = p
-	var fila := 0
-	for parte in _suciedad[i].get_children():
-		fila += 1
-		parte.visible = p * 6. < fila
+	_pintar(i, p)
 	var pos := _zonas[i].position + Vector3(0, lerpf(-.31, .31, p), -.054)
 	_escobilla.global_transform = _vidrio.global_transform * Transform3D(Basis(Vector3.RIGHT, .32), pos)
 	_escobilla.show()
 	if p < 1.:
 		return
 	_automatica = -1
-	if _progreso.count(1.) == 3:
-		_escobilla.hide()
-		_secador.show()
-		_balde.collision_layer = 0
-		for zona in _zonas:
-			zona.collision_layer = 0
-		listo = true
-		en_mano = false
+	if _progreso.count(1.) == ZONAS.size():
+		_terminar()
 		j.hud.aviso(Copy.t("lavado.delfin") if _auto.has_node("Delfin") else Copy.t("lavado.fin"), 3.5)
-		set_process(false)
+	cambio.emit()
+
+
+func _terminar():
+	_escobilla.hide()
+	_secador.show()
+	_balde.collision_layer = 0
+	for zona in _zonas:
+		zona.collision_layer = 0
+	listo = true
+	en_mano = false
+	set_process(false)

@@ -182,7 +182,10 @@ func camara(padre: Control, oscuro: bool) -> Control:
 	padre.add_child(fondo)
 	fondo.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	padre.move_child(fondo, 0)
-	CRT.fondo(fondo, 2, reloj.text, oscuro)
+	var madrugada := false
+	if j and j.get("desvio") and j.desvio.activo:
+		madrugada = j.desvio.fase in j.desvio.NOCHE or j.desvio.fase == "amanecer"
+	CRT.fondo(fondo, 2, reloj.text, oscuro, madrugada)
 	return fondo
 
 
@@ -201,7 +204,13 @@ func al_pausar():
 			fondo_pausa.free()
 	elif menu.is_visible_in_tree() and not is_instance_valid(fondo_pausa):
 		subtitulo_pausa.text = Copy.t("pausa.turno_hora", {"hora": reloj.text})
-		if get_parent().get("desvio") and get_parent().desvio.activo:
+		boton_caja.text = Copy.t("pausa.volver_caja").to_upper()
+		if j.get("desvio") and j.desvio.activo:
+			if j.desvio.paso == "regresar":
+				boton_caja.text = Copy.t("pausa.volver_cabina").to_upper()
+			elif j.desvio.paso in ["cargando", "lavar"]:
+				# Conservar la pasada o el importe exactos si se sale desde la pausa.
+				j.desvio.guardar()
 			subtitulo_pausa.text = Copy.t("ruta2.pausa", {"hora": reloj.text})
 		fondo_de_pausa()
 
@@ -308,6 +317,12 @@ func montar(juego):
 			juego.cerrar()
 			juego.dejar_asiento()
 			juego.nico.inicio()
+			if juego.desvio.activo:
+				if juego.desvio.paso == "regresar":
+					rescatar_en_cabina()
+				else:
+					juego.paseo.bici.position = juego.paseo.bici.ORIGEN
+					juego.paseo.bici.rotation = Vector3(0, -PI / 2 + .49, 0)
 			juego.poner_pausa(false)
 	)
 	boton_creditos = boton(opciones, Copy.t("creditos.pausa"), 302, abrir_creditos)
@@ -356,6 +371,13 @@ func subpagina(nombre: String, origen: Button):
 	creditos_pausa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.add_child(creditos_pausa)
 	creditos_pausa.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+
+
+## Al volver de la cantera, aparecer directamente en la caja saltearía el trayecto por El Tala.
+func rescatar_en_cabina():
+	j.nico.position = Vector3(111, 0, 33)
+	j.paseo.bici.position = Vector3(109, 0, 33)
+	j.paseo.bici.rotation = Vector3(0, PI / 2, 0)
 
 
 func abrir_opciones():

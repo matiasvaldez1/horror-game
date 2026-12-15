@@ -111,7 +111,7 @@ func fase(id: String):
 		return
 	if i < ETAPAS.find("cartel"):
 		colocado = false
-	if i < ETAPAS.find("ruben"):
+	if i < ETAPAS.find("familia"):
 		corregido = false
 	if i < ETAPAS.find("buscar"):
 		recogido = false
@@ -120,9 +120,9 @@ func fase(id: String):
 	_activar(_cartel, i >= ETAPAS.find("cartel"))
 	_faroles.visible = i >= ETAPAS.find("relevo") and id != "amanecer"
 	_ripio.set_shader_parameter("mojado", smoothstep(7., 10., float(i)) if id != "amanecer" else .55)
-	var cambiado := i >= ETAPAS.find("ruben") and not corregido
+	var cambiado := i >= ETAPAS.find("familia") and not corregido
 	_girar(0.0 if colocado and not cambiado else (PI / 2 if colocado else PI), false)
-	_activar(_rastros, i >= ETAPAS.find("ruben"))
+	_activar(_rastros, i >= ETAPAS.find("familia"))
 	_activar(_objeto, i >= ETAPAS.find("buscar") and not recogido)
 	_activar(_autos.desvio_auto, i >= ETAPAS.find("buscar"))
 	_refrescar_autos()
@@ -216,7 +216,7 @@ func texto(id: String) -> String:
 		"desvio_cartel":
 			if not colocado:
 				return Copy.t("huella.instalar")
-			if not corregido and ETAPAS.find(_etapa) >= ETAPAS.find("ruben"):
+			if not corregido and ETAPAS.find(_etapa) >= ETAPAS.find("familia"):
 				return Copy.t("huella.torcida")
 			return Copy.t("huella.senal")
 		"desvio_tranquera":

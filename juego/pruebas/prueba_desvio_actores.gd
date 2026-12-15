@@ -75,22 +75,34 @@ func ejecutar():
 			continue
 		if nombre == "":
 			if id == "salida":
-				for k in 510:
+				for k in 1050:
 					pasar()
 			revisar(not puesta.auto_actual, "no quedan autos ni luces")
 			continue
 		if id == "familia":
 			j.nico.position = j.playa.POS_DOS
-			for k in 210:
+			for k in 375:
 				pasar()
 			revisar(not puesta.listo() and puesta._bocina > 0, "frena y toca bocina")
 			j.nico.position = Vector3(-1.44, 0, -2.92)
 		var dur := 0.
-		for k in 510:
+		var max_entrada := 0.
+		var vaiven := 0.
+		for k in 1050:
 			if puesta.listo():
 				break
 			pasar()
+			if puesta.estado == "llega" and puesta.auto_actual.position.distance_to(j.playa.POS_DOS) < 4.:
+				max_entrada = maxf(max_entrada, puesta._velocidad)
+			if puesta._delfin:
+				vaiven = maxf(vaiven, puesta._delfin.rotation.x)
 			dur += DT
+		revisar(max_entrada < 3.5, "frena antes del surtidor")
+		revisar(not puesta._motor.playing, "apaga motor al llegar")
+		if id == "clio":
+			revisar(vaiven > .215, "el delfín oscila y golpea al bajar Mariana")
+		if id == "amenaza":
+			revisar(dur > 14. and puesta._destino().x < -1.8, "la camioneta tarda y el hombre espera al costado")
 		await physics_frame
 		await physics_frame
 		print(id, " llegada ", dur, " conductor ", nombre, " en ", j.gente.posicion(nombre))
@@ -107,6 +119,11 @@ func ejecutar():
 		revisar(puesta.auto_actual == anterior, "la fase repetida no duplica")
 		if id == "vial":
 			var auto: Node3D = puesta.auto_actual
+			var sello := false
+			for rotulo in auto.get_node("Puerta").find_children("*", "Label3D", true, false):
+				if rotulo.text == Actores.Copy.t("ruta2.union"):
+					sello = true
+			revisar(sello, "La Unión sobre la hoja de la puerta")
 			for lado in [-1, 1]:
 				var chapa := auto.to_global(Vector3(0, .52, 2.13 * lado))
 				var pie := auto.to_global(Vector3(0, 0, 3.4 * lado))
@@ -124,7 +141,7 @@ func ejecutar():
 		puesta.despedir(doblar)
 		var ultimo := Vector3.ZERO
 		dur = 0
-		for k in 510:
+		for k in 1050:
 			if puesta.auto_actual == null:
 				break
 			ultimo = puesta.auto_actual.position
@@ -133,16 +150,52 @@ func ejecutar():
 		print(id, " salida ", dur, " al final en ", ultimo)
 		revisar(not puesta.auto_actual and not j.gente._actores[nombre].raiz.visible, "salió")
 		revisar(
-			ultimo.z > 20. if doblar else (ultimo.x < -84. if id == "ruben" else ultimo.x > 100.),
+			(
+				(ultimo.x > 100. and absf(ultimo.z - 33.) < .5)
+				if doblar
+				else (ultimo.x < -84. if id == "ruben" else ultimo.x > 100.)
+			),
 			"tomó la dirección elegida"
 		)
+	# La indicación alternativa de los dos clientes que van a la escuela cruza el pueblo.
+	for fila in [["familia", false], ["clio", false], ["matrimonio", true], ["aviso", true]]:
+		puesta.fase(fila[0], true)
+		puesta.despedir(fila[1])
+		var paso_kiosco := false
+		var paso_cantera := false
+		var arranco := false
+		for k in 1050:
+			if not puesta.auto_actual:
+				break
+			if puesta.estado == "sale":
+				arranco = true
+				var pos: Vector3 = puesta.auto_actual.position
+				paso_kiosco = paso_kiosco or pos.distance_to(Vector3(49, 0, 60)) < 1.
+				paso_cantera = paso_cantera or pos.distance_to(Vector3(99, 0, 33)) < 1.
+				if not puesta._motor.playing or puesta._motor.stream.loop_mode != AudioStreamWAV.LOOP_FORWARD:
+					revisar(false, "motor continuo durante la salida")
+					break
+			pasar()
+		revisar(arranco and not puesta.auto_actual, "completa salida alternativa")
+		revisar(paso_cantera == fila[1] and paso_kiosco != fila[1], "toma el camino correcto")
 	for id in Actores.VISITAS:
 		puesta.fase(id, true)
 		revisar(puesta.listo() and j.gente._actores[puesta.interlocutor()].raiz.visible, "retoma sin repetir llegada")
 		revisar(not puesta.auto_actual.get_node("Faros").visible, "los faros no quedan encendidos")
 	puesta.fase("decision", true)
+	puesta.presionar()
+	revisar(puesta.estado == "presiona" and not puesta.listo(), "se despega de la ventana")
+	for k in 125:
+		pasar()
+	revisar(
+		puesta.en_puerta and puesta.listo() and j.gente.posicion("hombre").distance_to(Actores.PUERTA) < .15,
+		"golpea la puerta"
+	)
 	puesta.fase("salida")
 	revisar(puesta.estado == "vuelve", "sale a pie si se juega de corrido")
+	for k in 650:
+		pasar()
+	revisar(not puesta.auto_actual and not puesta.en_puerta, "se retira desde el frente")
 	puesta.fase("salida", true)
 	revisar(
 		puesta.estado == "" and not puesta.auto_actual and not j.gente._actores.hombre.raiz.visible, "salida al retomar"

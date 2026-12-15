@@ -1,9 +1,10 @@
 extends RefCounted
 ## Vehículos del turno y los mismos coches en el camino. La trompa apunta a -Z.
 ## El largo, el techo y la carga hacen reconocible cada silueta aun sin ver la patente.
+const Copy = preload("res://copy.gd")
 const DATOS := {
 	# Dominio, chapa, semiancho, semilargo, techo, final del habitáculo.
-	"vial": ["VDL 731", "#d2c9a5", .87, 2.04, 1.67, .34],
+	"vial": ["VDL 731", "#e26922", .87, 2.04, 1.67, .34],
 	"familia": ["CTP 219", "#39745a", .81, 2.0, 1.51, 1.72],
 	"matrimonio": ["RNV 058", "#782e3c", .83, 2.05, 1.42, 1.31],
 	"clio": ["BXR 406", "#e4e2d3", .795, 1.84, 1.405, 1.65],
@@ -85,6 +86,14 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 		g.box(hoja, Vector3((ancho + .073) * lado, piso + .07, frente + .12) - eje, Vector3(.205, .104, .138), SOMBRA)
 		g.box(hoja, Vector3((ancho + .073) * lado, piso + .07, frente + .194) - eje, Vector3(.165, .079, .014), CROMO)
 		g.box(hoja, Vector3(x, piso + alto / 2, .063) - eje, Vector3(.059, alto, .061), GOMA)
+		if tipo == "vial":
+			# El nombre va en la hoja móvil. La cinta deja al descubierto la línea de abajo.
+			var placa := Vector3((ancho + .005) * lado, .667, -.53) - eje
+			g.box(hoja, placa, Vector3(.009, .255, .77), "#dfd4ae")
+			g.box(hoja, placa + Vector3(.009 * lado, .084, 0), Vector3(.006, .081, .79), "#de551b").rotation.x = (
+				.039 * lado
+			)
+			g.label(hoja, Copy.t("ruta2.union"), placa + Vector3(.014 * lado, -.038, 0), .67, "#372c20", lado * PI / 2)
 		# Tapizado, apoyabrazos, pestillo y manivela del levantavidrios.
 		var cara := Vector3((ancho - .103) * lado, piso - .25, frente + .55) - eje
 		g.box(hoja, cara, Vector3(.026, .448, 1.034), "#373837")
@@ -226,8 +235,9 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 			g.box(caja, Vector3(1.072 * d, 1.732, 1.492), Vector3(.032, .262, 2.29), "#7e3830")
 	if tipo == "clio" and not abandonado:
 		# El delfín de esta clienta aparece más tarde, sin su aro, en el camino.
-		var recuerdo := _nodo(carro, "Delfin", Vector3(0, 1.191, -.545))
-		g.box(recuerdo, Vector3(0, .174, 0), Vector3(.213, .054, .048), GOMA)
+		var eje_delfin := _nodo(carro, "Delfin", Vector3(0, 1.366, -.545))
+		g.box(caja, eje_delfin.position, Vector3(.213, .054, .048), GOMA)
+		var recuerdo := _nodo(eje_delfin, "Medalla", Vector3(0, -.175, 0))
 		g.box(recuerdo, Vector3(0, .108, 0), Vector3(.005, .128, .005), "#dbcba7")
 		var fondo: MeshInstance3D = g.cyl(recuerdo, Vector3.ZERO, .065, .012, "#f2dd95", 16)
 		fondo.scale.z = .043
@@ -242,7 +252,7 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 			g.box(recuerdo, Vector3(.005, .016, z), Vector3(.014, .015, .002), azul).rotation.z = -.61
 			g.box(recuerdo, Vector3(.032, -.004, z), Vector3(.013, .031, .002), azul).rotation.z = .86
 			g.box(recuerdo, Vector3(.042, -.01, z), Vector3(.023, .013, .002), azul).rotation.z = -.55
-		recuerdo.scale = Vector3(1.22, 1.12, 1.)
+		recuerdo.scale = Vector3(1.22, 1.0, 1.)
 		g.fundir(recuerdo)
 	if abandonado:
 		puerta.rotation.y = -1.06

@@ -20,7 +20,7 @@ static func texto(padre: Control, valor: String, x: int, y: int, px: int) -> Lab
 	return l
 
 
-static func fondo(padre: Control, canal: int, hora: String, oscuro: bool = false):
+static func fondo(padre: Control, canal: int, hora: String, oscuro: bool = false, madrugada := false):
 	var velo := ColorRect.new()
 	velo.name = "CircuitoCerrado"
 	velo.size = Vector2(1152, 648)
@@ -46,7 +46,8 @@ void fragment(){
 	piloto.draw.connect(func(): piloto.draw_circle(Vector2.ZERO, 5, Color("#eb594f"), true, -1, true))
 	padre.add_child(piloto)
 	texto(padre, "CAM %02d    PLAY" % canal, 101, 39, 16)
-	var sello := texto(padre, "14/11/06   " + hora + (":00" if hora.length() == 5 else ""), 0, 590, 16)
+	var fecha := "15/11/06" if madrugada else "14/11/06"
+	var sello := texto(padre, fecha + "   " + hora + (":00" if hora.length() == 5 else ""), 0, 590, 16)
 	sello.position.x = 1072 - sello.get_minimum_size().x
 	sello.add_theme_constant_override("outline_size", 3)
 	sello.add_theme_color_override("font_outline_color", Color("#03080699"))

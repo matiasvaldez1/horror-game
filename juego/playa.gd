@@ -628,9 +628,9 @@ func _campo() -> void:
 		g.box(self, Vector3(x, 1.79, -41), Vector3(0.38, 0.28, 0.2), AMBAR, false, 1.4)
 
 
-func carga(fraccion: float) -> void:
+func carga(fraccion: float, pico_afuera := false) -> void:
 	var f := clampf(fraccion, 0.0, 1.0)
-	var cargando := f > 0.0 and f < 1.0
+	var cargando := pico_afuera or (f > 0.0 and f < 1.0)
 	_importe.text = _visor(CARGA_SUPER * f, 6)
 	_litros.text = _visor(CARGA_SUPER * f / PRECIO_SUPER, 6)
 	_en_soporte.visible = not cargando

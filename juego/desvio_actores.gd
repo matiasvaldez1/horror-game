@@ -6,6 +6,17 @@ const Copy = preload("res://copy.gd")
 const SERGIO := Vector3(.3, 0, 1.15)
 const PLAYA := Vector3(4.4, 0, -7.05)
 const VIDRIO := Vector3(-1.46, 0, -4.61)
+const PUERTA := Vector3(-.12, 0, -4.55)
+# Las visitas no pisan la misma baldosa. Los extremos evitan el parante y la bandeja.
+const SITIOS := {
+	"familia": Vector3(4.46, 0, -7.39),
+	"clio": Vector3(3.92, 0, -6.32),
+	"matrimonio": Vector3(-1.28, 0, -4.72),
+	"ruben": Vector3(-1.57, 0, -4.55),
+	"aviso": Vector3(-1.22, 0, -4.9),
+	"amenaza": Vector3(-1.96, 0, -4.57),
+	"decision": Vector3(-1.96, 0, -4.57),
+}
 const CAJA := ["manana", "pueblo", "regreso", "turno", "relevo"]
 const VISITAS := {
 	"vial": "hombre",
@@ -36,9 +47,16 @@ var _id := ""
 var _reloj := 0.0
 var _curva: Curve3D
 var _largo := 0.0
-var _tiempo := 0.0
+var _avance := 0.0
+var _velocidad := 0.0
+var _motor: AudioStreamPlayer3D
+var _mezcla := 0.0
+var _delfin: Node3D
+var _impulso := 0.0
+var _oyo_delfin := false
 var _bocina := 0.0
 var _aviso := false
+var en_puerta := false
 var _doblar := false
 var _sergio_sale := false
 var _chapa: Area3D
@@ -157,6 +175,10 @@ func fase(id: String, instantaneo := false):
 	var tipo := "vial" if id in VIALES else id
 	auto_actual = Autos.armar(j.g, tipo, _vidrio)
 	add_child(auto_actual)
+	_motor = j.sonido.motor_visita(auto_actual, tipo in ["vial", "ruben"])
+	_delfin = auto_actual.get_node_or_null("Delfin")
+	_impulso = 0.
+	_oyo_delfin = false
 	auto_actual.get_node("Pasajeros").show()
 	if tipo == "vial":
 		# Ambos dominios se leen con E. Comparten id, área y prompt.
@@ -185,11 +207,15 @@ func _salir_sergio():
 
 
 func _limpiar():
+	en_puerta = false
 	if _id != "":
 		_gente.ocultar(_id)
 	_chaleco.hide()
 	_gorra.hide()
 	if auto_actual:
+		_motor.stop()
+		_motor = null
+		_delfin = null
 		_colision(false)
 		auto_actual.hide()
 		auto_actual.queue_free()
@@ -210,6 +236,7 @@ func _colision(activar: bool):
 
 
 func _estacionar():
+	_motor.stop()
 	auto_actual.position = j.playa.POS_DOS
 	auto_actual.rotation.y = j.playa.ANG_DOS
 	auto_actual.get_node("Faros").hide()
@@ -218,7 +245,9 @@ func _estacionar():
 
 
 func _destino() -> Vector3:
-	return PLAYA if _visita in A_CARGAR else VIDRIO
+	if en_puerta:
+		return PUERTA
+	return SITIOS.get(_visita, PLAYA if _visita in A_CARGAR else VIDRIO)
 
 
 func _chofer() -> Vector3:
@@ -227,8 +256,12 @@ func _chofer() -> Vector3:
 
 func _camino() -> Array:
 	if _visita in A_CARGAR:
-		return [Vector3(3.968, 0, -7.65), PLAYA]
-	return [Vector3(3.96, 0, -7.49), Vector3(3.24, 0, -5.92), Vector3(-1.32, 0, -5.43), VIDRIO]
+		if _visita == "clio":
+			return [Vector3(3.81, 0, -7.44), Vector3(3.65, 0, -6.75), _destino()]
+		return [Vector3(3.968, 0, -7.65), _destino()]
+	var meta := _destino()
+	var borde := -5.65 if _visita == "matrimonio" else -5.24
+	return [Vector3(3.96, 0, -7.49), Vector3(3.24, 0, -5.92), Vector3(meta.x + .17, 0, borde), meta]
 
 
 func _esperar(avisar: bool):
@@ -237,7 +270,17 @@ func _esperar(avisar: bool):
 	_gente.mirar(_id, j.nico.cam)
 	if _visita in ["amenaza", "decision"]:
 		_gente.expresion(_id, .00083, .00017, true)
-		_gente.vigilar(_id, j.nico.cam, true)
+		# No dejar que el seguimiento libre lo arrastre a otro paño de vidrio.
+		_gente.reposo(_id, "vidrio", 60.)
+	elif _visita == "familia":
+		_gente.mirar(_id, auto_actual.to_global(Vector3(.32, 1.1, .77)))
+		_gente.gesto(_id, "retrovisor")
+	elif _visita == "clio":
+		_gente.gesto(_id, "abrigarse")
+	elif _visita == "ruben":
+		_gente.gesto(_id, "buscar_adentro")
+	elif _visita == "matrimonio":
+		_gente.gesto(_id, "reloj")
 	elif _visita == "vial":
 		_gente.gesto(_id, "senalar", Vector3(49, 1.45, -17))
 	if avisar:
@@ -245,6 +288,18 @@ func _esperar(avisar: bool):
 		if _visita in ["amenaza", "decision"]:
 			fx = "nudillos"
 		j.sonido.play_fx(fx, _destino() + Vector3.UP * 1.36)
+
+
+## Cruza delante del vidrio. En puerta queda esperando la resolución del director.
+func presionar():
+	if en_puerta or estado != "espera" or not _visita in ["amenaza", "decision"]:
+		return
+	estado = "presiona"
+	_gente.vigilar(_id, null, false)
+	_gente.mirar(_id, null)
+	_gente.reposo(_id, "", 0.)
+	_gente.andar(_id, [Vector3(-1.46, 0, -4.84), Vector3(-.47, 0, -4.76), PUERTA], 1.16, 0.)
+	_gente._actores[_id].area.collision_layer = 0
 
 
 func despedir(desvio: bool):
@@ -259,6 +314,7 @@ func despedir(desvio: bool):
 	camino.append(_chofer())
 	_gente.andar(_id, camino, 1.82, PI / 2, j.clima.intensidad if _id != "hombre" else 0.0)
 	_gente._actores[_id].area.collision_layer = 0
+	_gente.reposo(_id, "", 0.)
 	estado = "vuelve"
 	_reloj = 0
 
@@ -270,21 +326,29 @@ func _entrar():
 	if _visita in ["ruben", "amenaza", "decision"]:
 		puntos = [Vector4(65, -24.4, PI / 2, 9), Vector4(18, -24.4, PI / 2, 5), Vector4(11.3, -11.4, 2.84, 2.8)]
 	puntos.append_array([Vector4(8, -6.52, PI / 2, 1.65), Vector4(5.6, -9, j.playa.ANG_DOS, 1.56)])
-	_recorrido(puntos, 5.9)
+	_recorrido(puntos)
 
 
 func _salir():
 	estado = "sale"
 	var puntos := [Vector4(5.6, -9, j.playa.ANG_DOS, 2), Vector4(7.9, -16.85, -.57, 2.3)]
-	if _doblar:
+	if _doblar or _visita in ["familia", "clio"]:
 		puntos.append_array(
 			[
 				Vector4(16, -21.5, -PI / 2, 5),
 				Vector4(43, -21.5, -PI / 2, 3),
 				Vector4(49, -14.4, -PI, 3.5),
-				Vector4(49, 29, -PI, 7)
+				Vector4(49, 28.3, -PI, 2.7)
 			]
 		)
+		if _doblar:
+			# Pasar por detrás del caballete (x 53, z 31.5), entrar al ripio.
+			puntos.append_array(
+				[Vector4(54.7, 33.45, -PI / 2, 2.9), Vector4(72, 33, -PI / 2, 5), Vector4(110, 33, -PI / 2, 7)]
+			)
+		else:
+			# Elvira queda en z 60.8, la escuela está más allá de las últimas casas.
+			puntos.append_array([Vector4(49, 60, -PI, 7), Vector4(49, 118, -PI, 10)])
 	elif _visita == "ruben":
 		puntos = [
 			Vector4(5.6, -9, j.playa.ANG_DOS, 2),
@@ -294,10 +358,10 @@ func _salir():
 		]
 	else:
 		puntos.append_array([Vector4(17, -21.5, -PI / 2, 5), Vector4(115, -21.5, -PI / 2, 17)])
-	_recorrido(puntos, 7.8 if _doblar else 8.25)
+	_recorrido(puntos)
 
 
-func _recorrido(puntos: Array, duracion: float):
+func _recorrido(puntos: Array):
 	_reloj = 0
 	_curva = Curve3D.new()
 	_curva.bake_interval = .08
@@ -305,12 +369,15 @@ func _recorrido(puntos: Array, duracion: float):
 		var dir: Vector3 = Vector3(-sin(paso.z), 0, -cos(paso.z)) * paso.w
 		_curva.add_point(Vector3(paso.x, 0, paso.y), -dir, dir)
 	_largo = _curva.get_baked_length()
-	_tiempo = duracion
+	_avance = 0.
+	_velocidad = 16. if estado == "llega" else 0.
+	_mezcla = 0.
 	auto_actual.transform = _curva.sample_baked_with_rotation(0)
 	auto_actual.get_node("Faros").show()
 	auto_actual.get_node("Conductor").show()
 	_colision(false)
-	j.sonido.play_fx("motor", auto_actual.position)
+	j.sonido.acelerar_visita(_motor, _velocidad, _visita in VIALES)
+	_motor.play()
 
 
 func _estorba(pose: Transform3D) -> bool:
@@ -320,11 +387,27 @@ func _estorba(pose: Transform3D) -> bool:
 
 
 func _mover(dt: float):
-	var t := minf((_reloj + dt) / _tiempo, 1.0)
-	# Frena sólo al llegar al surtidor. En el camino vecinal conserva una marcha prudente.
-	var distancia := _largo * (1.0 - pow(1.0 - t, 1.6) if estado == "llega" else pow(t, 1.36))
+	# Velocidad en m/s según la distancia al surtidor. Separar el último giro
+	# de la recta evita pasar la bomba a velocidad de ruta.
+	var resta := _largo - _avance
+	var meta: float
+	if estado == "llega":
+		meta = minf(sqrt(4.6 * resta), 3.05 + 13. * smoothstep(10., 46., resta))
+	else:
+		meta = 3.2 + 13.0 * smoothstep(9., 34., _avance)
+		if _doblar or _visita in ["familia", "clio"]:
+			meta = minf(meta, 5.0 + 6. * smoothstep(0., 17., absf(_avance - 57.)))
+			if _doblar:
+				meta = minf(meta, 4.3 + 5. * smoothstep(0., 15., absf(_avance - 106.)))
+	_velocidad = minf(meta, _velocidad + dt * 3.2)
+	var distancia := minf(_largo, _avance + dt * _velocidad)
 	var pose := _curva.sample_baked_with_rotation(distancia, true)
+	_mezcla -= dt
+	if _mezcla <= 0:
+		j.sonido.acelerar_visita(_motor, _velocidad, _visita in VIALES)
+		_mezcla = .1
 	if _estorba(pose):
+		_velocidad = 0.
 		if _bocina <= 0:
 			j.sonido.play_fx("bocina", auto_actual.position)
 			_bocina = 8.0
@@ -335,10 +418,10 @@ func _mover(dt: float):
 	_reloj += dt
 	var avance := auto_actual.position.distance_to(pose.origin)
 	auto_actual.transform = pose
-	j.sonido.seguir_motor(auto_actual.position)
+	_avance = distancia
 	for rueda in auto_actual.get_node("Ruedas").get_children():
 		rueda.rotate_x(-avance / rueda.get_child(0).scale.x)
-	if t < 1:
+	if distancia < _largo:
 		return
 	if estado == "sale":
 		_limpiar()
@@ -351,6 +434,22 @@ func _mover(dt: float):
 	_gente._actores[_id].area.collision_layer = 0
 
 
+## Tres contactos sobre la hoja, separados como los golpes de nudillos.wav.
+## Se resuelve después de la marcha para que la mano no atraviese el vidrio
+## mientras el torso termina de girar hacia él.
+func _golpear(dt: float):
+	var t := _reloj - .48
+	if t >= .86:
+		return
+	if t >= 0.0 and t - dt < 0.0:
+		j.sonido.play_fx("nudillos", PUERTA + Vector3.UP * 1.5)
+	var a = _gente._actores[_id]
+	var peso := smoothstep(-.42, -.04, t) * (1. - smoothstep(.48, .86, t))
+	var retroceso := .15 * pow(sin(PI * clampf(t, 0., .44) / .22), 2)
+	var palma := Vector3(PUERTA.x + .22, 1.46, -4.115 - retroceso)
+	_gente._alcanzar(a, 1, peso, a.cuerpo.to_local(palma), Vector3(.82, -1., 0.))
+
+
 func _process(dt: float):
 	if j.pausa:
 		return
@@ -360,6 +459,32 @@ func _process(dt: float):
 	if not auto_actual:
 		return
 	_bocina -= dt
+	if _delfin:
+		# Aunque Nico haya llegado mucho después del portazo, al acercarse por
+		# primera vez se oye la medalla antes de que pueda preguntar por ella.
+		if not _oyo_delfin and estado == "espera" and j.nico.position.distance_squared_to(_destino()) < 5.76:
+			_oyo_delfin = true
+			if absf(_impulso) < .4 and absf(_delfin.rotation.x) < .08:
+				_impulso = 2.65
+		# Péndulo de 17,5 cm. El golpe de la puerta vuelve a excitarlo.
+		var antes := _delfin.rotation.x
+		var tiron := .12 if estado == "llega" and _largo - _avance < 5 else 0.
+		var n := maxi(1, ceili(dt * 60.))
+		var paso := dt / n
+		var angulo := antes
+		for i in n:
+			_impulso += (-56. * angulo - 1.65 * _impulso + tiron * 56.) * paso
+			angulo += _impulso * paso
+		_delfin.rotation.x = angulo
+		if antes < .215 and _delfin.rotation.x >= .215:
+			j.sonido.golpe("vidrio", _delfin.global_position, clampf(_impulso * 1.45, .65, 2.3))
+	if (
+		_visita == "familia"
+		and estado == "espera"
+		and _reloj < 1.25
+		and (_reloj + dt >= 1.25 or _gente._actores[_id].habla)
+	):
+		_gente.mirar(_id, j.nico.cam)
 	if _chapa and _visita in ["vial", "cartel"]:
 		auto_actual.get_node("Balizas").visible = fmod(_reloj, 1.3) < .46
 	if estado in ["llega", "sale"]:
@@ -376,6 +501,8 @@ func _process(dt: float):
 			if _reloj < dur:
 				return
 			j.sonido.play_fx("portazo", _chofer() + Vector3.UP)
+			if _delfin:
+				_impulso = 3.8
 			if sube:
 				_gente.ocultar(_id)
 				_salir()
@@ -383,8 +510,18 @@ func _process(dt: float):
 				estado = "camina"
 				_reloj = 0
 				var apuro: float = j.clima.intensidad if _id != "hombre" else 0.
-				_gente.andar(_id, _camino(), 1.52, -.65 if _visita in A_CARGAR else 0.0, apuro)
+				var paso: float = {"ruben": 2.25, "clio": 1.88, "matrimonio": 1.28, "amenaza": 1.26}.get(_visita, 1.52)
+				_gente.andar(_id, _camino(), paso, -.65 if _visita in A_CARGAR else 0.0, apuro)
 				_gente._actores[_id].area.collision_layer = 0
+		"espera":
+			if en_puerta:
+				_golpear(dt)
+		"presiona":
+			if not _gente.en_camino(_id):
+				en_puerta = true
+				estado = "espera"
+				_gente.mirar(_id, j.nico.cam)
+				_reloj = 0.
 		"camina":
 			if not _gente.en_camino(_id):
 				_gente._actores[_id].area.collision_layer = 2

@@ -346,10 +346,11 @@ func accion(id: String) -> bool:
 	match id:
 		"vec_kiosquera":
 			var nombre := Copy.t("vecinos.elvira")
-			if _foto:
+			# En El desvío ya conoce a Nico y el rollo pertenece al cumpleaños.
+			if _foto and not j.desvio.activo:
 				_foto = false
 				_decir(_elvira, nombre, Copy.t("vecinos.elvira_foto"), Copy.t("vecinos.elvira_foto.r1"))
-			elif _avisada:
+			elif j.desvio.activo or _avisada:
 				_decir(_elvira, nombre, Copy.t("vecinos.elvira_gato"), Copy.t("vecinos.elvira_gato.r1"))
 			else:
 				_decir(_elvira, nombre, Copy.t("vecinos.elvira_turno"), Copy.t("vecinos.elvira_turno.r1"))

@@ -1476,6 +1476,22 @@ func cuerpo(id: String) -> void:
 	cuerpos.append(id)
 
 
+## El episodio 01 conserva su arranque de una sola pasada. La visita del 02
+## lleva el bucle del tránsito bajo el capot hasta frenar, incluso si espera a Nico.
+func motor_visita(coche: Node3D, pesado: bool) -> AudioStreamPlayer3D:
+	var motor := bucle("camion" if pesado else "auto", coche, -13., RADIOS.motor)
+	motor.bus = canal_de("motor")
+	motor.position = Vector3(0,.73,-1.24)
+	motor.max_db = -11.
+	return motor
+
+
+func acelerar_visita(motor: AudioStreamPlayer3D, velocidad: float, grave: bool):
+	var carga := smoothstep(0.,14.,velocidad)
+	motor.pitch_scale = lerpf(.72,1.23,carga) * (.86 if grave else 1.0)
+	_tapar(motor,lerpf(-16.,-11.,carga),oclusion(motor.global_position,_oyente()))
+
+
 func seguir_motor(pos: Vector3) -> void:
 	_motor.global_position = pos
 

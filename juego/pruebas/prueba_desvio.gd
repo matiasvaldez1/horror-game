@@ -67,7 +67,7 @@ func tiempo(s: float):
 
 func visita(f: String):
 	j.nico.position = Vector3(-1.44, 0, -2.9)
-	for n in 52:
+	for n in 65:
 		if d.fase == f and d.elenco.listo():
 			break
 		tiempo(1)
@@ -188,11 +188,15 @@ func probar():
 		resp(partida % 2)
 		j.tareas.resolver("tanques")
 		tiempo(.3)
+		ver(d.paso == "anotar_chata", "anotar el primer vehículo")
+		usar("planilla_relevo")
+		ver(d.datos.anotada and d.paso == "despedir", "planilla de la caja")
 		usar("sergio")
 		resp(partida % 2)
 		resp()
 		d.seguir()
 		visita("familia")
+		ver(is_equal_approx(d.ruta._flecha.get_meta("destino"), PI / 2), "flecha desviada antes del primer viajero")
 		venta("cliente", partida % 2)
 		ver(d.leer().fase == "matrimonio", "guardar la indicación durante la despedida")
 		visita("matrimonio")
@@ -204,6 +208,9 @@ func probar():
 		visita("clio")
 		venta("mariana", partida % 2)
 		visita("ruben")
+		usar("fijo")
+		ver(j.ui.cabecera.text == "Elvira", "llamada del kiosco")
+		resp()
 		if partida == 0:
 			await j.apagar_audio_de_prueba()
 			await escena()
@@ -217,9 +224,12 @@ func probar():
 		usar("ventana")
 		resp()
 		tiempo(20)
+		if partida == 1:
+			usar("desvio_huellas")
 		usar("desvio_cartel")
 		resp(int(partida == 2))
-		usar("desvio_huellas")
+		if partida != 1:
+			usar("desvio_huellas")
 		ver(d.fase == "llamada" and d.ruta.corregido == (partida != 2), "giro del cartel")
 		usar("fijo")
 		resp(partida % 2)
@@ -252,6 +262,20 @@ func probar():
 		visita("aviso")
 		usar("ventana")
 		resp(int(partida == 2))
+		for n in 45:
+			if d.fase == "amenaza":
+				break
+			tiempo(1)
+		ver(d.fase == "amenaza", "regreso del hombre")
+		if partida == 1:
+			tecla(KEY_TAB)
+		tiempo(15.25 - d.segundos)
+		ver(j.edificio.sin_luz and j.lectura == "", "el corte interrumpe la lectura")
+		if partida == 2:
+			tecla(KEY_M)
+			tiempo(4)
+			ver(not j.edificio.sin_luz, "el mapa no prolonga el apagón")
+			j.cerrar()
 		visita("amenaza")
 		tiempo(.55)
 		ver(j.gente._actores.hombre.ceno < .003, "ceño del hombre en el vidrio")
@@ -260,18 +284,35 @@ func probar():
 			usar("frente")
 			ver(not j.edificio.puertas.frente.abierta, "cerrar el shop")
 		usar("ventana")
+		if partida == 0:
+			ver(j.ui.opciones[0] == Copy.t("ruta2.conoce"), "sabe dónde está Mariana")
 		resp()
 		resp()
 		resp()
+		usar("planilla_relevo")
+		resp(2)
+		ver(d.paso == "resolver", "revisar la planilla no decide")
 		if partida == 0:
 			usar("fijo")
 			resp()
 			usar("planilla_relevo")
 			resp()
+			ver(d.paso == "entrega_copia", "llevar el original")
+			usar("ventana")
+			resp()
+		elif partida == 1:
+			usar("planilla_relevo")
+			resp(1)
+			tiempo(5)
+			ver(d.paso == "presion" and d.elenco.en_puerta, "el hombre prueba la puerta")
+			tiempo(11)
 		else:
 			usar("ventana")
 			resp()
-		tiempo(23)
+			resp()
+		ver(d.fase == "salida", "salida tras reacción")
+		ver(is_instance_valid(d.ambiente.testigo) == (partida != 2), "vuelve solo el viajero advertido")
+		tiempo(29)
 		ver(d.fase == "amanecer", "amanecer")
 		d.seguir()
 		usar("planilla_relevo")

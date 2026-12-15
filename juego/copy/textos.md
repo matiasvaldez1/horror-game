@@ -4677,6 +4677,84 @@ Del espejo colgaba un delfín azul. Tenía uno igual mi hermana.
 
 ## El desvío · episodio 02
 
+`pausa.volver_cabina`
+Volver a la cabina
+
+`ruta2.union`
+LA UNIÓN
+
+`ruta2.birome`
+Anotá la camioneta en la planilla junto al fijo, detrás de la caja.
+
+`ruta2.escribir`
+Anotar VDL 731
+
+`ruta2.tinta`
+19:46   ·   VDL 731   ·   Sin carga.
+
+`ruta2.rub_temprano`
+La puse yo, Rubén. Después me la cambiaron de lado.
+
+`ruta2.pensar`
+Dejar la planilla por ahora.
+
+`ruta2.pasar_avisado`
+Ya avisaste al destacamento. Pasale el original por la ventanilla.
+
+`ruta2.pasar`
+Pasale solo el original por la ventanilla. Todavía podés llamar desde el fijo.
+
+`ruta2.pasar_prompt`
+Pasar el original
+
+`ruta2.dar_original`
+Doblala al medio que pasa. Eso. ¿Y el papel azul que estaba abajo?
+
+`ruta2.mentir`
+Es papel carbónico. Si lo quiere, venga mañana y se lo pide a Sergio.
+
+`ruta2.papeles`
+Mirá vos. Sergio les hace firmar hasta los tachones. Bueno, a vos no te vi y vos a mí tampoco.
+
+`ruta2.fin_papeles`
+Cierro la ventanilla.
+
+`ruta2.volver_dentro`
+Volvé al shop. Cerrá el frente desde adentro.
+
+`ruta2.presion`
+Se fue de la ventana. No abras el frente.
+
+`ruta2.puerta`
+Está en la puerta. Usá el fijo para pedir ayuda o mantené la puerta cerrada hasta que se vaya.
+
+`ruta2.puerta_avisado`
+Ya avisaste. Quedate adentro y esperá a que se aleje de la puerta.
+
+`ruta2.cerrado`
+La llave estaba puesta de mi lado. La dejé ahí.
+
+`ruta2.cristal`
+Probó el picaporte. Una vez. Después, despacito, otra vez.
+
+`ruta2.testigo_regresa`
+Dos bocinazos desde la ruta. Era el del auto azul, que había pegado la vuelta.
+
+`ruta2.ayuda_cerca`
+Una bocina en el playón. Por fin llegaba el móvil.
+
+`ruta2.aviso_cabina`
+El móvil ya salió para la cantera. ¿El de la camioneta está ahí con usted?
+
+`ruta2.conoce`
+¿Por qué le dijo a Mariana que yo le había avisado?
+
+`ruta2.miente`
+¿Eso te dijo? Mirá vos. Dale, alcanzame la hoja esa donde anotaste los autos.
+
+`ruta2.ya_recta`
+La flecha seguía como la había dejado la segunda vez. El alambre aguantó.
+
 `ruta2.error`
 No pude guardar el turno. Revisá el espacio disponible.
 
@@ -4807,7 +4885,7 @@ Está sonando el fijo de la estación. Volvé al mostrador.
 Andá a la cantera por la huella. Buscá las balizas del Clio. [M] Mapa
 
 `ruta2.s33`
-Hay un tubo colgando en el puesto amarillo, junto al Clio.
+Usá el teléfono amarillo junto al Clio para pedir ayuda.
 
 `ruta2.s34`
 Volvé al shop. Necesitás avisar al próximo que pare.
@@ -4828,13 +4906,13 @@ Me saqué las zapatillas para cruzar el zanjón. Las dejé ahí nomás. ¿Podés
 Dejá el auto. Quedate con Elvira, yo vuelvo a la estación.
 
 `ruta2.hermana`
-Me lo trajo mi hermana de San Clemente. ¿Me hacés un favor? Si llama al negocio, decile que estoy acá.
+Me lo trajo mi hermana de Mar del Plata. Si te llama al negocio, decile que estoy en lo de Elvira. Que no venga sola.
 
 `ruta2.s35`
-Usá el fijo para pedir ayuda o entregale la planilla por la ventanilla.
+Podés llamar al destacamento antes de decidir. Revisá la planilla junto al fijo o entregá todo por la ventanilla.
 
 `ruta2.s36`
-Guardá la planilla junto al fijo o dásela al hombre por la ventanilla.
+Ya avisaste. Revisá la planilla junto al fijo o entregá todo por la ventanilla.
 
 `ruta2.s37`
 Escuchá. El motor sigue prendido.
@@ -4858,7 +4936,7 @@ Gomería · VDL 731. Dos cubiertas usadas, a cuenta de la cantera.
 Anotaciones de Nico
 
 `ruta2.patente`
-17:15  Camioneta   VDL 731
+19:46  Camioneta   VDL 731
 
 `ruta2.por_ahi`
 Seguir la flecha
@@ -4968,7 +5046,7 @@ Se alcanzaba a leer algo en la puerta, abajo de la calco naranja. Cantera La Uni
 Desde ahí se veía el playón.
 
 `ruta2.anotar`
-VDL 731. Debajo de la cinta naranja decía «La Unión».
+VDL 731. Abajo de la pintura nueva todavía se leía «La Unión».
 
 `ruta2.cumple`
 ¡Al fin las fotos! Mirá cómo salió mi nieto. ¿Le ves la boca toda roja? Cuando trajeron la torta ya se había comido las cerezas.
@@ -5030,13 +5108,13 @@ El uno estaba fuera de servicio.
 El utilitario de la tarde no había cargado. ¿Quedaría en la cinta?
 
 `ruta2.copia`
-La copia carbónica seguía pegada a la hoja. Podía dejarla abajo del cajón.
+Arriba estaba mi letra. En la hoja de abajo se leía hasta donde había tachado. Desde la ventana me seguía mirando.
 
 `ruta2.debajo`
-Guardar el duplicado y darle la primera hoja.
+Esconder la copia y llevarle el original.
 
 `ruta2.ambas`
-Guardar las dos. Que se vaya.
+Guardar las dos hojas y negarme a entregarlas.
 
 `ruta2.lt`
 AM 890   /   Boletín de las nueve y media
@@ -5093,7 +5171,7 @@ Sí. Voy a casa a comer y vengo.
 Voy.
 
 `ruta2.relevo`
-Me voy, que ya me llamaron dos veces del club. Anotame hora y patente de cada uno, aunque no cargue. Después me vienen con que les cobré dos veces y andá a buscar el ticket.
+¿Anotaste la chata? Hacé lo mismo con los que paren, aunque no carguen. La otra vez me reclamaron una venta de hacía un mes. Andá a buscar el ticket.
 
 `ruta2.relevo1`
 ¿Hasta qué hora está cortada la ruta?
@@ -5162,10 +5240,10 @@ Si querés llamar, te presto el de acá.
 ¿Ese golpecito es el delfín del espejo?
 
 `ruta2.ruben1`
-Nico, mañana le traigo los cajones a Sergio. Decile que me los descuente si quiere. ¿Y ese cartel que pusieron ahí?
+Nico, ¿quién puso la flecha a la entrada de El Tala? Casi me llevo puesto al tipo que estaba ahí agachado.
 
 `ruta2.rub1`
-Se hundió una alcantarilla pasando la curva. Cortaron la tres.
+Yo la puse. ¿Cómo que había alguien?
 
 `ruta2.ultimo`
 El de la camioneta me hizo bajar el vidrio en la curva. Me dijo que si no le creía a él le preguntara al chico de la estación. ¿Está cortado o no?
@@ -5216,10 +5294,10 @@ El corte que dijeron es en la 51. Siga por la tres.
 Acá me avisaron otra cosa. Siga la flecha de El Tala.
 
 `ruta2.duda`
-Sí, ésa es la de Beto. El invierno pasado me quiso cobrar por sacarme del barro. ¿Sabés quién me había hecho entrar por ahí? Él mismo.
+Sí, es la de Beto. El invierno pasado me quiso cobrar por sacarme del barro. ¿Sabés quién me había hecho entrar por ahí? Él mismo.
 
 `ruta2.duda1`
-Rubén, avisá en el pueblo. Voy a ver cómo quedó la flecha.
+Avisá en el pueblo. Yo voy a ver si quedó alguien en el camino.
 
 `ruta2.hoja`
 No hace falta que abras. Doblala al medio que pasa.
@@ -5261,7 +5339,7 @@ Nicolás, de la estación. Manden un móvil al portón dos.
 Colgar.
 
 `ruta2.kiosco_2`
-¿Nico? Soy Elvira. Recién le pregunté al del micro. Dice que pasó lo más bien. ¿A vos quién te dijo que estaba cortado?
+¿Nico? Elvira. Pasó el último micro. El chofer me dijo que vino por la tres, que de corte nada. ¿Quién te dijo a vos que estaba cortada?
 
 `ruta2.ella`
 Un hombre de chaleco. ¿Me avisa si lo ve?
@@ -5333,10 +5411,10 @@ Sí. Me lo trajo mi hermana de Mar del Plata. Cada vez que la veo lo cuelgo y a 
 Nico. Te cargo y te llevo el ticket.
 
 `ruta2.curva`
-¿Qué corte, pibe? Si vengo de ahí. Pasé solo, ni un cono había. ¿La chata naranja que salió de acá te cargó algo?
+Uno de chaleco. Tenía la chata de culata, con las luces apagadas. Cuando le hice altas se tapó la cara con el brazo. ¿No estuvo acá hace un rato?
 
 `ruta2.pat`
-No cargó. Pará, dejame mirar qué anoté.
+Pará, fijate si es la que tengo en la cinta.
 
 `ruta2.detalle`
 Sí, un dos blanco. Pará, está volviendo la camioneta. El tipo me dijo «Nico me avisó que venías sola». ¿Vos hablaste con él?
