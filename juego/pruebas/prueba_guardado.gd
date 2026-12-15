@@ -207,10 +207,13 @@ func ejecutar():
 	revisar(j.playa._estado == "descanso", "el Renault sigue en el descanso")
 	revisar(j.local.visor.text == "30,00", "la venta de Mariana sigue cobrada")
 
+	h.charla_hermana = true
+	h.ofreci_fijo = true
 	await hasta("duda")
 	revisar(copias.has("salto"), "se guarda antes de las 03:12")
 	await salir()
 	await retomar("03:12")
+	revisar(h.charla_hermana and h.ofreci_fijo, "recuerda la charla de la ventanilla a las 03:12")
 	revisar(h.etapa == "partida", "salir en la duda retoma a las 03:12")
 
 	await hasta("golpes")
@@ -218,6 +221,7 @@ func ejecutar():
 	datos = leer()
 	await salir()
 	await retomar("03:29")
+	revisar(h.charla_hermana and h.ofreci_fijo, "recuerda la charla de la ventanilla a las 03:29")
 	revisar(h.etapa == "espera" and j.hud.reloj.text == "03:29", "salir en los golpes retoma a las 03:29")
 	sin_duplicados(datos, ["hombre", "mariana"])
 

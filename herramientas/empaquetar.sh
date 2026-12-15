@@ -64,7 +64,7 @@ done
 
 if [[ -z "$opinion" ]]; then
 	echo "AVISO: madrugada/feedback_url está vacío: la demo sale sin link de opinión." >&2
-	linea_opinion="Contanos qué te pasó en el turno a quien te pasó la demo."
+	linea_opinion="Contale a quien te pasó la demo qué te dio miedo y dónde te trabaste."
 else
 	linea_opinion="Contanos qué te dio miedo, qué te aburrió y dónde te trabaste:
 $opinion"

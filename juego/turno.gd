@@ -152,7 +152,7 @@ func _ready():
 		ajustes.montar()
 		if not get_tree().has_meta(&"tn_ensayo"):
 			historia.portada()
-		if OS.is_debug_build():
+		if OS.is_debug_build() and ResourceLoader.exists("res://dev.gd"):
 			# Con load: el export deja afuera dev.gd, escenas_dev.gd y areas_dev.gd.
 			dev = load("res://dev.gd").new()
 			add_child(dev)
@@ -260,6 +260,19 @@ func precalentar():
 	await RenderingServer.frame_post_draw
 	for n in juegos:
 		n.queue_free()
+	# El cruce de luces del surtidor se compila en la primera vista a nivel de calle.
+	# Prepararlo bajo el fundido, sin mover al jugador ni a los actores.
+	if cam.is_current():
+		var previa := Camera3D.new()
+		mundo.add_child(previa)
+		previa.global_position = Vector3(3.63, 1.7, -5.66)
+		previa.look_at(Vector3(4.01, 1.34, -7.08))
+		previa.make_current()
+		await RenderingServer.frame_post_draw
+		if previa.is_current():
+			cam.make_current()
+		previa.queue_free()
+		await RenderingServer.frame_post_draw
 	pantalla.visible = true
 
 

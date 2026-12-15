@@ -11,43 +11,43 @@ Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006. El primer turno de Nico,
 
 ## Versión 1.0.1
 
-La 1.0 cerró la demo; la 1.0.1 la termina. Cada frente del plan quedó con su revisión en `docs/auditorias/` y `docs/diseno/`.
+[Cobertura del plan y pruebas de integración](docs/auditorias/1.0.1/COBERTURA.md) · [Tres propuestas de menú](docs/menus/index.html)
 
 ### Ritmo, inquietud y telemetría
 
-<!-- A completar al integrar: director de ritmo adaptativo, director de inquietud y telemetría local. -->
+El turno deja más o menos margen según cuánto tardes con la lista. La tormenta y las paredes influyen en qué pistas podés oír. El registro local distingue una señal al alcance de Nico de una que tuvo en cuadro.
 
 ### Mariana y el clímax
 
-<!-- A completar al integrar: presencia de Mariana, 03:12 extendida, consecuencias y coherencia de la noche. -->
+Mariana puede contarte por qué viaja y volver a buscarte durante el descanso. La respuesta sobre el duplicado del vale cambia lo que queda asentado después.
 
 ### Monitor diferido y actuación
 
-<!-- A completar al integrar: escena del CCTV y actuación de los personajes. -->
+La imagen de la cámara llega tres segundos tarde. Mirar por el vidrio también deja avanzar. La actuación incorpora miradas, apoyos del pie y transiciones al subir al auto.
 
 ### Cámara y dirección
 
-<!-- A completar al integrar: intro, transiciones, últimos cinco minutos y planos finales. -->
+La entrada desde la portada, el salto de hora y el plano de cierre tienen dirección propia. El último encuadre depende de la ruta y de a quién llamaste.
 
 ### Sonido
 
-<!-- A completar al integrar: sonido espacial y terror sonoro. -->
+Las pisadas acompañan el contacto del pie con el piso. Las puertas modifican la lluvia y el sonido de la calle. Antes de la alarma se corta la heladera. [Detalle de mezcla](docs/auditorias/SONIDO-1.0.1.md).
 
 ### Arte, imagen y rendimiento
 
-<!-- A completar al integrar: dirección de arte, QA visual y rendimiento. -->
+Vidriera, depósito y baño tienen marcas de uso. El [lavatorio](capturas/1.0.1/lavabo.png) está contra la pared con pie de loza, jabón y canilla alineados.
 
 ### Interfaz y accesibilidad
 
-<!-- A completar al integrar: HUD, controles reconfigurables y accesibilidad. -->
+Las ayudas se retiran con el uso. Podés cambiar movimiento y acciones, tamaño y velocidad del texto, rótulos de sonido y salida para auriculares o parlantes.
 
 ### Textos y plata de 2006
 
-<!-- A completar al integrar: revisión editorial de textos.md y precios de 2006. -->
+El [guion](juego/copy/textos.md) y las referencias al vale se revisaron junto con los [precios de 2006](docs/diseno/PRECIOS-2006.md).
 
 ### QA, guardado y redes contra trabas
 
-<!-- A completar al integrar: QA narrativa e interacciones y guardado automático. -->
+Hay cuatro puntos de reanudación y migración de partidas anteriores. Se probaron llamadas ignoradas, tareas fuera de orden y quedarse escondido. [Casos de prueba](docs/auditorias/QA-1.0.1.md).
 
 ### Marca MADRUGADA y distribución
 

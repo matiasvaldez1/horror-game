@@ -116,7 +116,9 @@ func encuadre(paso: String, actor: String):
 	var lugar := cam.unproject_position(cabeza) / Vector2(j.vista.size)
 	var adentro := lugar.x >= .1 and lugar.x <= .9 and lugar.y >= .1 and lugar.y <= .9
 	print("  ", paso, "  cabeza ", lugar, "  campo ", cam.fov)
-	verificar(not cam.is_position_behind(cabeza) and adentro, paso + ": la cabeza de " + actor + " en cuadro " + str(lugar))
+	verificar(
+		not cam.is_position_behind(cabeza) and adentro, paso + ": la cabeza de " + actor + " en cuadro " + str(lugar)
+	)
 	var origen: Vector3 = j.nico.to_global(Vector3.UP * cam.position.y)
 	var rayo := PhysicsRayQueryParameters3D.create(origen, cam.global_position, 1, [j.nico.get_rid()])
 	var choque: Dictionary = j.nico.get_world_3d().direct_space_state.intersect_ray(rayo)
@@ -154,9 +156,7 @@ func charlas_mariana():
 	var h = j.historia
 	Escenas.iniciar(j, 5, true, false)
 	await process_frame
-	h.hablar(
-		"favor", Copy.t("quien.mariana"), Copy.t("mariana.favor"), [Copy.t("mariana.favor.r1")], "mariana"
-	)
+	h.hablar("favor", Copy.t("quien.mariana"), Copy.t("mariana.favor"), [Copy.t("mariana.favor.r1")], "mariana")
 	await encuadre("favor", "mariana")
 	await seguir_charla(0, "promesa", "mariana")
 	await seguir_charla(1, "viaje", "mariana")
@@ -246,8 +246,7 @@ func charla(id: String):
 	var desde_nico: Vector3 = j.nico.to_global(Vector3.UP * cam.position.y)
 	var rayo := PhysicsRayQueryParameters3D.create(desde_nico, cam.global_position, 1, [j.nico.get_rid()])
 	verificar(
-		j.nico.get_world_3d().direct_space_state.intersect_ray(rayo).is_empty(),
-		id + ": el lente no atraviesa paredes"
+		j.nico.get_world_3d().direct_space_state.intersect_ray(rayo).is_empty(), id + ": el lente no atraviesa paredes"
 	)
 	verificar(not cam.is_position_behind(cabeza), id + ": la cabeza delante de la lente")
 	revisar_caja(id)

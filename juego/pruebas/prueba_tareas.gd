@@ -228,10 +228,10 @@ func ejecutar():
 	verificar("cuenta del taller" in aviso(), "la caja recuerda la venta ya hecha")
 	hist.etapa = "tareas"
 	j.usar(area("auto"))
-	verificar(not "dos horas" in aviso(), "el Renault no está de vuelta todavía: " + aviso())
+	verificar(not Copy.t("mundo.auto.bxr_406_era") in aviso(), "el Renault no está de vuelta todavía: " + aviso())
 	hist.etapa = "visita"
 	j.usar(area("auto"))
-	verificar("dos horas" in aviso(), "a las 03:17 el Renault sí volvió")
+	verificar(Copy.t("mundo.auto.bxr_406_era") in aviso(), "a las 03:17 el Renault sí volvió")
 	hist.activo = false
 	hist.etapa = "inicio"
 	j.leidas = leidas_antes

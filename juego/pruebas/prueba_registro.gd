@@ -27,7 +27,9 @@ func cabecera(j, r):
 	for campo in ["version=", "calidad=", "resolucion=", "letra=", "teclas="]:
 		verificar(campo in c, "cabecera con " + campo + ": " + c)
 	verificar(not "," in c and not ":" in c, "la cabecera no rompe el CSV: " + c)
-	verificar(("version=" + str(ProjectSettings.get_setting("application/config/version"))) in c, "versión del proyecto")
+	verificar(
+		("version=" + str(ProjectSettings.get_setting("application/config/version"))) in c, "versión del proyecto"
+	)
 
 
 ## El mayor intervalo sin avanzar en cada tramo y los segundos quieto, al dejar el tramo.
@@ -66,7 +68,9 @@ func fallidas(j, h, r):
 	a.queue_free()
 	r.segundos = 1.0
 	r.latir(h)
-	verificar(ultimo(h).begins_with("latido:") and ultimo(h).split(":")[5] == "2", "fallidas en el latido: " + ultimo(h))
+	verificar(
+		ultimo(h).begins_with("latido:") and ultimo(h).split(":")[5] == "2", "fallidas en el latido: " + ultimo(h)
+	)
 
 
 ## Al salir: el tiempo por lugar.
@@ -97,7 +101,9 @@ func ejecutar():
 	verificar(h.marcas_ritmo.size() == 2, "una zona y un latido")
 	verificar(h.marcas_ritmo[0][3] == "zona:shop", "primera visita")
 	# fps:lentos:intentos:vacíos:fallidas:rechazados:quieto:zona
-	verificar(h.marcas_ritmo[1][3] == "latido:20:0:0:0:0:0:30:shop", "latido sin datos personales: " + h.marcas_ritmo[1][3])
+	verificar(
+		h.marcas_ritmo[1][3] == "latido:20:0:0:0:0:0:30:shop", "latido sin datos personales: " + h.marcas_ritmo[1][3]
+	)
 	j.pausa = true
 	r.cuadro(j, 60.0)
 	j.pausa = false

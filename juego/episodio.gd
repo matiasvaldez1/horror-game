@@ -58,7 +58,7 @@ const PUERTA_0312 := 23.0
 const PARTIDA := 32.0
 const REGRESO := 15.0
 ## Sin mirar el CRT, la etapa del monitor sigue sola después de este rato (las dos insistencias ya pasaron).
-const MONITOR_ESPERA := 100.0
+const MONITOR_ESPERA := 80.0
 ## Mirar el playón por el vidrio este tiempo también alcanza: no hay nada y la noche sigue.
 const MONITOR_VIDRIO := 2.0
 const RONDA := 52.0
@@ -128,6 +128,9 @@ const BANDERAS := [
 	"revelo_el",
 	"encaro",
 	"charla_viaje",
+	"charla_hermana",
+	"ofreci_fijo",
+	"camara_puerta",
 	"mirado_renault",
 	"consulte_vale",
 	"le_pregunte",
@@ -197,7 +200,6 @@ var caja_envases: Node3D
 var proximo_aviso := 0.0
 var intentos := 0
 ## Cómo estaba la puerta de chapa cuando la figura del monitor llegó al costado: "", "abierta" o "cerrada".
-## Es la marca `camara` de la noche: pasa a marcas["camara"] cuando exista ese diccionario.
 var camara_puerta := ""
 ## Insistencias diegéticas del monitor (como mucho dos) y segundos mirando el playón por el vidrio.
 var monitor_avisos := 0
@@ -443,7 +445,7 @@ func cambio(nueva: String, hora: String = "", nota: String = ""):
 	manos_desde = -1.0
 	reloj = 0
 	tramo = 0
-	proximo_aviso = 40
+	proximo_aviso = 24 if nueva == "monitor" else 40
 	if hora != "":
 		fijar_hora(hora)
 	# Cada tramo de la lista tiene sus llamadas: hasta dos de Sergio y, después de Rubén, el equivocado.
@@ -698,6 +700,21 @@ func ambientar(nueva: String):
 			_:
 				radio.cortar(false)
 				radio.interferencia(0.0)
+
+
+## Durante el corte de la cámara Nico puede correr la chapa un palmo para mirar.
+## El hueco es menor que el diámetro de Nico. El cerrojo sigue puesto hasta los golpes.
+const RENDIJA := .29
+
+
+func tantear_chapa():
+	var puerta: Dictionary = j.edificio.puertas.servicio
+	var recorrido: float = puerta.destino
+	# mover() toma el destino al crear la animación. Se conserva la apertura completa
+	# de Rubén y Mariana, y al cerrar se respeta la misma detección de obstáculos.
+	puerta.destino = RENDIJA
+	j.accion_puerta("servicio")
+	puerta.destino = recorrido
 
 
 ## La figura del monitor llegó a la chapa: queda anotado cómo estaba la puerta (la marca `camara`).
@@ -2388,6 +2405,10 @@ func seguir_duda(paso: bool):
 
 func responder_puerta():
 	abrio = true
+	var chapa: Dictionary = j.edificio.puertas.servicio
+	if chapa.abierta:
+		# Si Nico seguía apoyado en la rendija, terminar de abrir en vez de cerrarla.
+		chapa.abierta = false
 	j.accion_puerta("servicio")
 	cambio("entrada", "", Copy.t("madrugada.corri_para_dejarla"))
 
@@ -2592,6 +2613,14 @@ func ronda_hombre(dt: float):
 func avanzar(dt: float):
 	if not activo or j.pausa:
 		return
+	# El viento devuelve la hoja al tope al llegar el hombre. Si Nico obstruye el
+	# vano se espera a que se aparte, sin cerrarle encima ni repetir el aviso.
+	if etapa in ["visita", "agua", "termo", "llamada", "perdida", "duda", "espera", "alarma", "golpes"]:
+		var chapa: Dictionary = j.edificio.puertas.servicio
+		if chapa.abierta and not chapa.moviendo and is_equal_approx(chapa.hoja.position.x, RENDIJA):
+			var fx: String = j.edificio.mover("servicio", j.nico.position, j.objetos)
+			if not chapa.abierta:
+				audio.play_fx(fx, chapa.area.global_position)
 	if playa.moviendo:
 		audio.seguir_motor(playa.coche.global_position)
 	jugado += dt
@@ -2844,6 +2873,10 @@ func avanzar(dt: float):
 				apagar()
 		"entrada":
 			if tramo == 0 and not j.edificio.puertas.servicio.moviendo:
+				# Si contestamos durante el cierre por viento, recién ahora puede abrir.
+				if not abierta("servicio"):
+					j.accion_puerta("servicio")
+					return
 				caminar("mariana", [Vector3(7.71, 0, 2.02), Vector3(6.77, 0, 1.34)], .94)
 				tramo = 1
 			elif tramo == 1 and not gente.en_camino("mariana"):
@@ -2998,6 +3031,10 @@ func accion(id: String) -> bool:
 			return true
 		if etapa == "cierre" and abierta(id) and not dentro:
 			hud.aviso(Copy.t("guia.mejor_cerraba_desde"))
+			return true
+		if id == "servicio" and etapa in ["partida", "monitor", "regresa"]:
+			if dentro and lugar.x >= 5.0 and lugar.x < 8.55:
+				tantear_chapa()
 			return true
 		if id == "servicio" and etapa == "ruben":
 			j.accion_puerta(id)

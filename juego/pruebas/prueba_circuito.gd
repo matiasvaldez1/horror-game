@@ -30,6 +30,8 @@ func invisible_para(j, cam: Camera3D) -> bool:
 
 
 func ejecutar():
+	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
+		set_meta(clave, "user://prueba_circuito_%s_%d.cfg" % [clave, OS.get_process_id()])
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
 	await process_frame
@@ -42,8 +44,25 @@ func ejecutar():
 	var cam: Camera3D = j.nico.cam
 	var grafica := DisplayServer.get_name() != "headless"
 	for abierta in [false, true]:
-		j.edificio.puertas.servicio.abierta = abierta
-		j.historia.cambio_etapa.emit("regresa")
+		var chapa: Dictionary = j.edificio.puertas.servicio
+		h.cambio("monitor")
+		j.nico.position = Vector3(7.28, 0, 2.12)
+		cam.look_at(chapa.area.global_position)
+		await physics_frame
+		await physics_frame
+		verificar(j.blanco == chapa.area, "no se puede apuntar a la chapa desde el depósito")
+		if abierta:
+			var tecla := InputEventKey.new()
+			tecla.keycode = KEY_E
+			tecla.pressed = true
+			j._input(tecla)
+			tecla.pressed = false
+			j._input(tecla)
+			await create_timer(.6).timeout
+			verificar(is_equal_approx(chapa.hoja.position.x, h.RENDIJA), "la hoja no se entreabre")
+			verificar(chapa.hoja.position.x < .51, "Nico podría salir de la estación")
+		verificar(chapa.abierta == abierta, "la interacción no deja la chapa como se esperaba")
+		h.accion("monitor")
 		var vivo: Array[Dictionary] = []
 		var emitidos := {}
 		var demoras: Array[float] = []
@@ -137,6 +156,15 @@ func ejecutar():
 	await physics_frame
 	await physics_frame
 	verificar(c.barro_visto, "Nico no nota el barro del umbral")
+	h.cambio("visita")
+	h.avanzar(.01)
+	verificar(not h.abierta("servicio") and j.edificio.puertas.servicio.moviendo, "no empezó a cerrar")
+	# Contestar durante el cierre por viento no debe dejar a Mariana atravesando la chapa.
+	h.cambio("golpes")
+	h.accion("servicio")
+	h.responder(0)
+	await create_timer(1.3).timeout
+	verificar(h.abierta("servicio") and j.edificio.puertas.servicio.hoja.position.x > 1.0, "Mariana no puede entrar")
 	# Sin mirar el CRT: dos insistencias del mundo y la etapa sigue sola.
 	j.nico.position = Vector3(-1.0, 0, 3.6)
 	cam.look_at(Vector3(-1.0, 1.0, 6.0))
@@ -160,5 +188,8 @@ func ejecutar():
 	h.cambio("visita")
 	await process_frame
 	await j.apagar_audio_de_prueba()
+	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
+		if FileAccess.file_exists(get_meta(clave)):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(get_meta(clave)))
 	print("CIRCUITO | fallos ", fallos)
 	quit(int(fallos > 0))

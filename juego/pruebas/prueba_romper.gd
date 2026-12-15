@@ -543,6 +543,8 @@ func charlas():
 	h.accion("ventana")
 	if j.ui.modo == "dialogo":
 		h.responder(1)
+		revisar(h.pendiente == "ronda_encargado", "contesta por el encargado")
+		h.responder(0)
 	await esperar(120.0, func(): return h.etapa != "termo")
 	revisar(h.etapa == "llamada", "la ronda termina en la llamada: " + h.etapa)
 

@@ -30,18 +30,18 @@ func esperar(segundos: float):
 
 
 func hasta(condicion: Callable, tope: float) -> float:
-	var desde := Time.get_ticks_msec()
-	while not condicion.call() and (Time.get_ticks_msec() - desde) / 1000.0 * Engine.time_scale < tope:
+	# El fundido usa tiempo de simulación, incluso con --fixed-fps.
+	var transcurrido := 0.0
+	while not condicion.call() and transcurrido < tope:
 		await physics_frame
-	return (Time.get_ticks_msec() - desde) / 1000.0 * Engine.time_scale
+		transcurrido += root.get_physics_process_delta_time()
+	return transcurrido
 
 
 func derecha(detalle: String):
 	var cam: Camera3D = j.nico.cam
 	verificar(is_zero_approx(cam.rotation.z), detalle + ": la cámara queda derecha (%.4f)" % cam.rotation.z)
-	verificar(
-		absf(cam.fov - j.nico.campo_visual) < .05, detalle + ": campo de visión de Ajustes (%.2f)" % cam.fov
-	)
+	verificar(absf(cam.fov - j.nico.campo_visual) < .05, detalle + ": campo de visión de Ajustes (%.2f)" % cam.fov)
 	verificar(d.lente.modulate.a < .01, detalle + ": el lente se abre del todo")
 	verificar(j.vista.get_camera_3d() == cam, detalle + ": la vista es la de Nico")
 

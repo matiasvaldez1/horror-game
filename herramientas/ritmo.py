@@ -32,12 +32,33 @@ def resumir(filas):
     print("Tramos más largos")
     for nombre, t in etapas.most_common(6):
         print(f"  {reloj(t)}  {nombre}")
-    for clave in ("zona", "inquietud", "perceptible", "opcion", "final", "salida"):
+    for clave in ("zona", "inquietud", "perceptible", "opcion", "repite", "fallida", "rechazo", "final", "salida"):
         valores = [e.split(":", 1)[1] for e in eventos if e.startswith(clave + ":")]
         if valores:
             print(f"{clave} ({len(valores)})", ", ".join(valores))
-    muestras = [list(map(int, e.split(":")[1:])) for e in eventos if e.startswith("muestra:")]
+    muestras = []
+    fallidas = rechazos = 0
+    tramos = []
+    for evento in eventos:
+        campos = evento.split(":")
+        try:
+            if campos[0] == "muestra" and len(campos) == 5:
+                muestras.append(tuple(map(int, campos[1:])))
+            elif campos[0] == "latido" and len(campos) == 9:
+                fps, lentos, intentos, vacios, fallos, sin_respuesta, _ = map(int, campos[1:8])
+                muestras.append((fps, lentos, intentos, vacios))
+                fallidas += fallos
+                rechazos += sin_respuesta
+            elif campos[0] == "sin_progreso" and len(campos) == 4:
+                tramos.append((int(campos[2]), campos[1], int(campos[3])))
+        except ValueError:
+            continue  # Puede faltar el final de la última línea tras un cierre forzado.
+    if tramos:
+        print("Intervalos más largos sin avanzar (incluyen esperas narrativas)")
+        for segundos, etapa, quieto in sorted(tramos, reverse=True)[:4]:
+            print(f"  {reloj(segundos)}  {etapa}  (quieto en toda la etapa {reloj(quieto)})")
     if muestras:
+        print(f"Usos incompatibles {fallidas} · sin respuesta {rechazos}")
         fps, lentos, intentos, vacios = zip(*muestras)
         print("FPS de simulación por intervalo (mínimo)", min(fps))
         print("Cuadros de más de 50 ms", sum(lentos))

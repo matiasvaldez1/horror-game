@@ -5,6 +5,8 @@ var a := {}
 var errores := 0
 var grafica := false
 var arbol: SceneTree
+var leyendo := false
+var sin_monitor := false
 var sin_atender := false
 var desorden := false
 var quedarse := false
@@ -142,6 +144,7 @@ func ejecutar(juego) -> bool:
 	var intermedia := "--intermedia" in OS.get_cmdline_user_args()
 	# Rutas de QA: no atender el fijo nunca (y silenciar la alarma apenas suena), hacer la lista fuera del
 	# orden del papel, y quedarse escondido en el depósito desde que el hombre golpea la ventanilla.
+	sin_monitor = "--sin_monitor" in OS.get_cmdline_user_args()
 	sin_atender = "--sin_atender" in OS.get_cmdline_user_args()
 	desorden = "--desorden" in OS.get_cmdline_user_args()
 	quedarse = "--quedarse" in OS.get_cmdline_user_args()
@@ -738,3 +741,38 @@ func cerrar_prueba(alternativa: bool, intermedia: bool):
 		print("HISTORIA | ruta sin monitor")
 	print("HISTORIA | alternativa=", alternativa, " | intermedia=", intermedia, " | errores=", errores)
 	return errores == 0
+
+
+func no_atender(quien: String):
+	revisar(h.llama == quien, "suena " + quien)
+	await reloj(h.TIMBRE + 1.0)
+	revisar(h.llama == "", "el fijo deja de sonar solo")
+	if quien == "sergio":
+		# Insiste una vez más un rato después, y tampoco se atiende.
+		for k in 12:
+			if h.llama != "":
+				break
+			await reloj(10.0)
+		revisar(h.llama == "sergio", "Sergio insiste")
+		await reloj(h.TIMBRE + 1.0)
+		revisar(int(h.llamadas.get("sergio", 0)) == 2 and h.llama == "", "Sergio llamó dos veces y nadie atendió")
+
+
+## Escondido en el depósito desde que el hombre golpea la ventanilla, sin atender nada: la noche sigue
+## sola (el hombre se cansa, suena el fijo, Mariana llama, se aleja) y termina en el arqueo.
+func escondido():
+	j.nico.position = Vector3(6.2, 0, 3.6)
+	var vistas: Array[String] = [h.etapa]
+	for k in 400:
+		await reloj(2.0)
+		if h.etapa != vistas[-1]:
+			vistas.append(h.etapa)
+			print("ETAPA ", h.etapa)
+		if h.etapa == "fin" or j.ui.modo == "dialogo":
+			break
+	revisar(j.ui.modo != "dialogo", "nadie le habla a Nico escondido: " + h.pendiente)
+	for e in ["llamada", "perdida", "duda", "espera", "alarma", "golpes", "arqueo", "fin"]:
+		revisar(e in vistas, "escondido, la noche pasa por " + e + ": " + str(vistas))
+	revisar(not h.conto and not h.callado and not h.abrio and h.pidio == "", "nadie supo nada de Nico")
+	revisar(h.cartas.has(["diario"]), "termina en el diario")
+	await final("seguir")

@@ -361,7 +361,7 @@ func estimulo() -> bool:
 
 func intensidad() -> int:
 	if _etapa == "turno":
-		return 2 if quietud >= LARGA else 1
+		return 2 if quietud >= LARGA or hechos.size() >= 2 else 1
 	if _etapa == "descanso":
 		return 2
 	return 3 if hechos.size() >= 4 or quietud >= LARGA or _final_hora_muerta() else 2
@@ -385,6 +385,39 @@ func remate_listo() -> bool:
 	return not activo or not falta_remate() or _remate_espera >= REMATE_TOPE
 
 
+## Si ya se perdió una pista, reservamos la próxima para un sonido que llegue
+## a este ambiente o para un gesto que esté a la vista.
+func _al_alcance(id: String) -> bool:
+	match id:
+		"agua":
+			return _oye(LAVABO, "agua")
+		"fijo":
+			return _oye(FIJO, "fijo")
+		"radio":
+			return _oye(j.sonido.radio.global_position, "radio")
+		"puerta_bano":
+			return _oye(PUERTA_BANO, "bisagra")
+		"banquina":
+			return _oye(BANQUINA, "portazo") or _de_frente(BANQUINA)
+		"f100_ida", "f100_vuelta":
+			var z := MANO_ESTE if id == "f100_ida" else MANO_OESTE
+			return _oye(Vector3(0, 1, z), "motor")
+		"ripio":
+			return _oye(Vector3(clampf(_nico().x, -4.0, 7.5), .2, 5.9), "ripio")
+		"luz_bano", "cuaderno":
+			return false
+	return true
+
+
+## La radio ocupa el lugar de uno de los dos ruidos habituales de la noche.
+## La elección dura toda la partida, aunque cambie de estación o apague el aparato.
+var reemplazo := ""
+
+
+func _disponible(id: String) -> bool:
+	return id != reemplazo and not hechos.has(id) and puede(id)
+
+
 ## Al principio del turno arranca bajo. Después de Rubén tienen prioridad las señales
 ## de alguien cerca. Si la posición de Nico no lo permite, se elige una más leve.
 func elegir() -> String:
@@ -394,22 +427,35 @@ func elegir() -> String:
 			return ""
 		var remates: Array[String] = []
 		for id in EVENTOS:
-			if EVENTOS[id] == 3 and not hechos.has(id) and puede(id):
-				remates.append(id)
+			if EVENTOS[id] == 3 and _disponible(id):
+				if _al_alcance(id):
+					remates.append(id)
+				elif _remate_espera > 25.0 and remates.is_empty():
+					remates.append(id)
 		return "" if remates.is_empty() else remates[azar.randi_range(0, remates.size() - 1)]
 	# Si la última pista pudo quedar fuera de cuadro, dar prioridad a una próxima
 	# y audible. Se mantienen las condiciones de cada escena y el intervalo.
-	if hechos.size() > vistos.size() and not vistos.has(ultimo):
-		for id in ["reflejo", "ripio", "radio", "fijo", "agua", "perro"]:
+	if hechos.size() > vistos.size() or hechos.size() < 2:
+		if hechos.is_empty() and reemplazo == "" and puede("radio") and _al_alcance("radio"):
+			return "radio"
+		var cercanos: Array[String] = []
+		for id in EVENTOS:
 			var nivel: int = EVENTOS[id]
-			if nivel <= intensidad() and quietud >= QUIETUD[nivel] and not hechos.has(id) and puede(id):
-				return id
+			if nivel <= intensidad() and quietud >= QUIETUD[nivel] and _disponible(id) and _al_alcance(id):
+				cercanos.append(id)
+		if not cercanos.is_empty():
+			return cercanos[azar.randi_range(0, cercanos.size() - 1)]
+		# Tras perder una pista esperamos hasta 18 s a que cambie de ambiente.
+		if espera > -18.0 and hechos.size() > vistos.size():
+			return ""
 	for nivel in range(intensidad(), 0, -1):
 		if quietud < QUIETUD[nivel]:
 			continue
 		var candidatos: Array[String] = []
 		for id in EVENTOS:
-			if EVENTOS[id] == nivel and not hechos.has(id) and puede(id):
+			if EVENTOS[id] == nivel and _disponible(id):
+				if id in ["agua", "puerta_bano", "fijo", "f100_vuelta", "ripio"] and not _al_alcance(id):
+					continue
 				candidatos.append(id)
 		if not candidatos.is_empty():
 			return candidatos[azar.randi_range(0, candidatos.size() - 1)]
@@ -653,6 +699,8 @@ func disparar(id: String, forzado := false):
 				func(): return _a_la_vista(j.perro.cabeza.global_position, 30.0)
 			)
 		"radio":
+			if hechos.size() == 1:
+				reemplazo = "fijo" if azar.randf() < .5 else "f100_ida"
 			_radio()
 		"fijo":
 			s.play_fx("inq_timbre_uno", FIJO)
@@ -938,6 +986,8 @@ func _seguir_agua(dt: float):
 	if _agua_t <= 0.0:
 		return
 	_agua_t -= dt
+	if _oye(LAVABO, "agua"):
+		perceptible("agua")
 	var n := _nico()
 	# Para justo antes de que Nico llegue: adentro la canilla está como siempre.
 	if _agua_t <= 0.0 or n.distance_to(LAVABO) < 3.6 or _en_bano(n):
@@ -1113,13 +1163,14 @@ func estado() -> Dictionary:
 		"vistos": vistos.keys(),
 		"dichos": dichos.keys(),
 		"identificadas": identificadas.keys(),
-		"mirados": mirados.keys()
-		"hechos": hechos.keys(), "vistos": vistos.keys(), "dichos": dichos.keys(), "identificadas": identificadas.keys()
+		"mirados": mirados.keys(),
+		"reemplazo": reemplazo
 	}
 
 
 ## Al retomar a las 03:12: lo que pasó y lo que se vio sigue contando; lo que estaba en marcha se apaga.
 func restaurar(d: Dictionary):
+	reemplazo = str(d.get("reemplazo", ""))
 	hechos.clear()
 	vistos.clear()
 	dichos.clear()

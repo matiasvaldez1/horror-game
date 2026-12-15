@@ -284,7 +284,7 @@ func preparar_espacio():
 	espacio = j.nico.get_world_3d().direct_space_state
 	var forma := CapsuleShape3D.new()
 	forma.radius = .27
-	forma.height = 1.05
+	forma.height = 1.68
 	_forma = PhysicsShapeQueryParameters3D.new()
 	_forma.shape = forma
 	_forma.collision_mask = 1
@@ -300,9 +300,9 @@ func preparar_espacio():
 func piso(x: float, z: float) -> float:
 	var r := PhysicsRayQueryParameters3D.create(Vector3(x, 2.4, z), Vector3(x, -3, z), 1, _excluir)
 	var golpe := espacio.intersect_ray(r)
-	if golpe.is_empty() or golpe.position.y > 1.0 or golpe.normal.y < .7:
+	if golpe.is_empty() or golpe.position.y > .12 or golpe.normal.y < .7:
 		return NAN
-	_forma.transform = Transform3D(Basis.IDENTITY, Vector3(x, golpe.position.y + 1.0, z))
+	_forma.transform = Transform3D(Basis.IDENTITY, Vector3(x, golpe.position.y + .89, z))
 	if not espacio.intersect_shape(_forma, 1).is_empty():
 		return NAN
 	return golpe.position.y
@@ -668,6 +668,12 @@ func _usar(nodo: Node3D, desde := Vector3.INF, apuntar := Vector3.INF, tecla_uso
 			await esperar(.15)
 			if j.blanco == nodo:
 				await esperar(azar.randf_range(.2, .6))
+				# Chiquito puede llevarse la pelota mientras el jugador reacciona.
+				if j.blanco != nodo:
+					await mirar(nodo.global_position if apuntar == Vector3.INF else apuntar)
+					await cuadro()
+					if j.blanco != nodo:
+						continue
 				anotar("   usa %s  (ayuda: %s)" % [nombre, j.hud.prompt.text])
 				if tecla_uso == KEY_E:
 					await pulsar(KEY_E)

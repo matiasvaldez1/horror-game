@@ -144,10 +144,10 @@ func pisadas():
 	s._huellas.clear()
 	s._seguir_gente()
 	var antes: int = s.pisadas_ajenas
-	var raiz: Node3D = j.gente._actores.hombre.raiz
-	for i in 40:
-		raiz.position.x -= .1
-		s._seguir_gente()
+	# La animación emite paso al apoyar el pie. Mover la raíz a mano sería un teletransporte.
+	j.gente.andar("hombre", [Vector3(6.9, 0, -5.4)], 1.4)
+	for i in 240:
+		j.gente._process(1.0 / 60)
 	verificar(s.pisadas_ajenas - antes >= 4, "pisadas del hombre (%d)" % (s.pisadas_ajenas - antes))
 	j.gente.ocultar("hombre")
 

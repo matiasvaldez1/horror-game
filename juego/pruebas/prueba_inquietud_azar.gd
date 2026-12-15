@@ -36,6 +36,8 @@ var detalle := false
 
 
 func _initialize():
+	set_meta(&"tn_partida", "user://azar_%d.cfg" % OS.get_process_id())
+	set_meta(&"tn_archivo_ajustes", "user://azar_ajustes_%d.cfg" % OS.get_process_id())
 	var args := OS.get_cmdline_user_args()
 	var i := args.find("--partidas")
 	if i >= 0:
@@ -85,7 +87,9 @@ func caminar(puntos: Array, etapa: String):
 	var n = j.nico
 	for p in puntos:
 		var meta := Vector3(p.x, .02, p.y)
-		while h.etapa == etapa:
+		# Este muestreo no navega obstáculos. Si choca, sigue con el próximo punto.
+		var limite: float = t + n.position.distance_to(meta) / 2.6 + 1.5
+		while h.etapa == etapa and t < limite:
 			var falta: Vector3 = meta - n.position
 			falta.y = 0
 			if falta.length() < .1:
@@ -161,6 +165,11 @@ func partida(numero: int) -> Dictionary:
 	q.activo = true
 	q.reiniciar()
 	q.azar.seed = s
+	# Alternar entre quienes escuchan AM y quienes dejan la radio apagada.
+	j.sonido.radio.prendida(numero % 2 == 0)
+	if j.sonido.radio.encendida:
+		j.sonido.radio.estacion(0)
+		j.sonido.radio.dial = j.sonido.radio._meta
 	poner(CAJA)
 	var inicio := t
 	# Turno: basura y piso cuando le toca a cada jugador.
@@ -198,8 +207,7 @@ func ejecutar():
 	q = j.inquietud
 	j.set_process_input(false)
 	Engine.time_scale = ESCALA
-	if not "--fixed-fps" in OS.get_cmdline_args():
-		print("  (sin --fixed-fps va al ritmo del reloj: tarda)")
+	h.ritmo = ""
 	var cuenta := {}
 	var perceptibles: Array[int] = []
 	for id in q.EVENTOS:
