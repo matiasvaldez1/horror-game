@@ -574,8 +574,14 @@ func disparar(id: String, forzado := false):
 				var portazo: AudioStreamPlayer3D = s.play_fx("portazo", BANQUINA + Vector3.UP)
 				if portazo:
 					portazo.unit_size = 17.0
-					decir("inquietud.apaga", Copy.t("inquietud.apaga"), 3.2, .3,
-						func(): return f100_estado == "banquina" and not vistos.has("banquina"), "banquina")
+					decir(
+						"inquietud.apaga",
+						Copy.t("inquietud.apaga"),
+						3.2,
+						.3,
+						func(): return f100_estado == "banquina" and not vistos.has("banquina"),
+						"banquina"
+					)
 		"luz_bano":
 			_prender(false)
 		"agua":
@@ -757,13 +763,25 @@ func _seguir_f100(dt: float):
 	if f100_estado in ["ida", "vuelta"]:
 		var id := "f100_" + f100_estado
 		_motor.pitch_scale = lerpf(.69, 1.04, smoothstep(11.0, 35.0, absf(centro.x)))
-		if (not visto and not vistos.has(id) and _motor.playing and absf(centro.x) < 18.0
-				and centro.distance_to(_nico()) < 32.0 and not estimulo()):
+		if (
+			not visto
+			and not vistos.has(id)
+			and _motor.playing
+			and absf(centro.x) < 18.0
+			and centro.distance_to(_nico()) < 32.0
+			and not estimulo()
+		):
 			var frase := Copy.t("inquietud.motor_ida")
 			if f100_estado == "vuelta":
 				frase = Copy.t("inquietud.motor_vuelta") if vistos.has("f100_ida") else Copy.t("inquietud.motor_solo")
-			decir("motor_" + id, frase, 3.4, .1,
-				func(): return not vistos.has(id) and _motor.playing and not estimulo(), id)
+			decir(
+				"motor_" + id,
+				frase,
+				3.4,
+				.1,
+				func(): return not vistos.has(id) and _motor.playing and not estimulo(),
+				id
+			)
 	if visto:
 		_visto_t += dt
 		if _visto_t > 1.2 and f100_estado in ["ida", "vuelta"] and not identificadas.has("f100_" + f100_estado):
@@ -983,8 +1001,9 @@ func _hablar():
 
 
 func estado() -> Dictionary:
-	return {"hechos": hechos.keys(), "vistos": vistos.keys(), "dichos": dichos.keys(),
-		"identificadas": identificadas.keys()}
+	return {
+		"hechos": hechos.keys(), "vistos": vistos.keys(), "dichos": dichos.keys(), "identificadas": identificadas.keys()
+	}
 
 
 ## Al retomar a las 03:12: lo que pasó y lo que se vio sigue contando; lo que estaba en marcha se apaga.
