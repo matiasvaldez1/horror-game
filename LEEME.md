@@ -1,6 +1,6 @@
 # MADRUGADA · Historias de terror argentinas
 
-## Episodio 01 — Turno Noche · Demo 1.0
+## Episodio 01 — Turno Noche · Demo 1.0.1
 
 Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006. El primer turno de Nico, solo en la estación.
 
@@ -8,6 +8,56 @@ Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006. El primer turno de Nico,
 - Nuevo descanso de Mariana, doble golpe de Rubén, cámara con tres segundos de demora, ronda del hombre y silencios antes de la alarma. La apertura de las puertas modifica el sonido de la lluvia.
 - Se usa el peso de 2006. La referencia para súper ($1,889) y gasoil ($1,439) es de [mayo de 2006](https://cdi.mecon.gob.ar/bases/docelec/lg1153.pdf#page=36). Los importes del comercio y la gomería son estimaciones. El cobro del shop usa centavos enteros.
 - La primera partida permite calibrar el brillo. Ajustes incluye esquemas de movimiento, balanceo y líneas de pantalla. Se conserva el directorio de datos de Turno Noche para poder retomar la 0.9.
+
+## Versión 1.0.1
+
+La 1.0 cerró la demo; la 1.0.1 la termina. Cada frente del plan quedó con su revisión en `docs/auditorias/` y `docs/diseno/`.
+
+### Ritmo, inquietud y telemetría
+
+<!-- A completar al integrar: director de ritmo adaptativo, director de inquietud y telemetría local. -->
+
+### Mariana y el clímax
+
+<!-- A completar al integrar: presencia de Mariana, 03:12 extendida, consecuencias y coherencia de la noche. -->
+
+### Monitor diferido y actuación
+
+<!-- A completar al integrar: escena del CCTV y actuación de los personajes. -->
+
+### Cámara y dirección
+
+<!-- A completar al integrar: intro, transiciones, últimos cinco minutos y planos finales. -->
+
+### Sonido
+
+<!-- A completar al integrar: sonido espacial y terror sonoro. -->
+
+### Arte, imagen y rendimiento
+
+<!-- A completar al integrar: dirección de arte, QA visual y rendimiento. -->
+
+### Interfaz y accesibilidad
+
+<!-- A completar al integrar: HUD, controles reconfigurables y accesibilidad. -->
+
+### Textos y plata de 2006
+
+<!-- A completar al integrar: revisión editorial de textos.md y precios de 2006. -->
+
+### QA, guardado y redes contra trabas
+
+<!-- A completar al integrar: QA narrativa e interacciones y guardado automático. -->
+
+### Marca MADRUGADA y distribución
+
+- **Logo.** El ícono de la estación con la luna, MADRUGADA y la antología, armado por código (`juego/marca.gd`), en la portada, los créditos, la pausa y el final. La misma composición es la imagen de arranque (`juego/arranque.png`). La ventana se titula «MADRUGADA — Turno Noche»; la carpeta de datos sigue siendo la de Turno Noche.
+- **Portada y créditos.** La recomendación de auriculares queda fija al pie de la portada. Los créditos suman el sonido sintetizado, los retratos, afiches y carteles pintados por código y un renglón de gracias para quienes prueban la demo. La pausa tiene el logo y «Créditos y opinión».
+- **Opinión en un clic.** Con `madrugada/feedback_url` en `project.godot`, los créditos y el final muestran «Dejar mi opinión», el link para copiar y «Copiar». Vacío, no aparece nada. Se puede cambiar sin exportar con un `override.cfg`.
+- **Final de la demo.** Gracias, la antología y el próximo episodio, el link y «Abrir carpeta de datos», que explica qué guarda `ritmo.csv` y que no se envía solo.
+- **Release limpio.** El export deja afuera `pruebas/`, `medicion/` y el panel de desarrollo; `--prueba` y `--historia` solo existen en debug. `herramientas/listar_pck.py` lo comprueba sobre el paquete.
+- **Ícono y versión de Windows.** `.ico` propio y datos de versión de MADRUGADA en el .exe, sin rcedit.
+- **Paquetes.** `herramientas/empaquetar.sh` firma el .app ad hoc, arma un `LEEME.txt` para quien juega y comprime los dos .zip. Detalle, licencias, marcas parodiadas y decisiones pendientes en [`docs/auditorias/DISTRIBUCION-1.0.1.md`](docs/auditorias/DISTRIBUCION-1.0.1.md).
 
 ## Estructura
 
@@ -22,7 +72,8 @@ Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006. El primer turno de Nico,
 │   ├── sonidos/ afiches/ caras/ fuentes/ texturas/
 │   ├── pruebas/                prueba_*.gd (--script), ensayo.gd (--prueba), prueba_historia.gd (--historia)
 │   └── medicion/               medir_*.gd y capturas_*.gd para revisar rendimiento e imagen
-├── herramientas/               sonidos.mjs, copy.py, etiquetas/carteles/afiches.py, caras
+├── herramientas/               sonidos.mjs, copy.py, etiquetas/carteles/afiches.py, caras,
+│                               marca.py (arranque e ícono), empaquetar.sh, listar_pck.py
 │   └── caras-fuente/           retratos intermedios de pintar_caras.py
 ├── docs/
 │   ├── guia/                   guía visual del código (index.html)
@@ -206,7 +257,7 @@ Después de cerrar el shop y preparar café, se guarda un punto de reanudación.
 | Números y Enter | Escribir cuatro dígitos y confirmar en el celular. También se pueden tocar sus teclas |
 | Flechas y E, o clic | Elegir respuesta en una conversación |
 | Tab | Consultar el turno |
-| Esc | Volver de una lectura o pausar. La pausa permite ajustar sensibilidad y volumen, regresar a la caja o volver al título |
+| Esc | Volver de una lectura o pausar. La pausa permite ajustar sensibilidad y volumen, regresar a la caja, ver los créditos y el link de opinión o volver al título |
 | F11 | Alternar pantalla completa |
 
 Es un capítulo de prueba que une dos momentos de la misma noche mediante una elipsis. Los personajes tienen animaciones procedurales y diálogos escritos. Las dos salidas del tramo son provisionales. El relevo, el episodio completo y sus finales están en desarrollo.
@@ -237,6 +288,19 @@ En **Registro** usá Copiar informe para compartir el estado y hasta 80 eventos 
 
 Mirar el panel, activar el visor o cambiar el ritmo conserva el guardado normal. Los saltos, el teletransporte y la modificación de la alarma desde el panel pasan la historia a modo de prueba. El avance de esa sesión no se guarda en disco. Para salir del modo de prueba, volvé al título desde Esc y empezá o retomá la historia.
 
+## Empaquetar la demo
+
+Desde la carpeta principal, con Godot 4.6.3 y sus plantillas instaladas:
+
+```
+python3 -m herramientas.marca                 # solo si cambió madrugada.svg: arranque.png y madrugada.ico
+herramientas/empaquetar.sh --exportar         # exporta los dos presets a exportar/ y arma los .zip
+```
+
+1. Si hay formulario de opinión, poné el link en `madrugada/feedback_url` (`juego/project.godot`). Vacío, el script avisa y la demo sale sin el bloque.
+2. `empaquetar.sh` comprueba que `config/version` coincide con el preset de macOS, revisa que los paquetes no traigan `pruebas/`, `medicion/` ni el panel (`herramientas/listar_pck.py --prohibidos`), firma el .app ad hoc, escribe `LEEME.txt` desde `herramientas/LEEME-jugador.txt` y deja `MADRUGADA-Turno-Noche-<versión>-macOS.zip` y `-Windows.zip` junto al export.
+3. Los .zip y `exportar/` no van al repo. La demo no está notarizada ni firmada por un editor: el LEEME explica «clic derecho > Abrir» (Gatekeeper) y «Más información > Ejecutar de todos modos» (SmartScreen).
+
 ## Desarrollo y verificación
 
 El proyecto editable está en juego. La escena raíz es turno.tscn. Los archivos episodio.gd y pantallas.gd dirigen las decisiones, el reloj y el celular. personas.gd, playa.gd, interior.gd y edificio.gd contienen personajes y decorados. audio.gd mezcla los sonidos. objetos.gd maneja los objetos sueltos, mate.gd el mate y conversacion.gd la cámara de las charlas. Los 139 WAV están incluidos. Desde la carpeta principal se regeneran con `node herramientas/sonidos.mjs`.
@@ -252,6 +316,8 @@ Las pruebas de historia ubican al jugador en puntos de interacción, apuntan con
 Para verificar el panel desde la carpeta principal ejecutá `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_dev.gd`. Esta prueba simula atajos y clics, carga los 21 tramos y revisa que el panel respete la pausa, las conversaciones y el guardado.
 
 Para probar los controles y el guardado de preferencias ejecutá `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_ajustes.gd`. Usa un archivo temporal independiente.
+
+Para la marca y la distribución (título de la ventana, logo, créditos, pausa, final, link de opinión vacío y configurado, carpeta de datos, arranque, ícono y presets) ejecutá `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_marca.gd`. Después de exportar, `python3 herramientas/listar_pck.py "exportar/Turno Noche.exe" --prohibidos` (y lo mismo con el .app) confirma que el release no trae pruebas ni el panel.
 
 Para probar objetos, mate y charlas ejecutá `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_objetos.gd`. Para los movimientos de los personajes, `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_personas.gd`. Para la lista del turno completa, `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_tareas.gd`. Para la gomería (persiana, tubo, libro de trabajos y cambios de las 03:12), `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_gomeria.gd`. Para el mate, el giro en la mano y la pava que hierve, `"./Jugar Turno Noche.command" --headless --script res://prueba_mate.gd`. Para la radio (perillas, estaciones, interferencia y volumen), `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_radio.gd`. Para el mostrador (cigarrera, heladeras, bandeja, caja y cajón con el camionero), `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_mostrador.gd`.
 

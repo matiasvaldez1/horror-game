@@ -1,5 +1,6 @@
 extends Control
 const Copy = preload("res://copy.gd")
+const Marca = preload("res://marca.gd")
 ## Presentación del episodio. El director conserva la lógica de la noche.
 signal aceptada(indice: int)
 signal tecla_celular(tecla: String)
@@ -217,15 +218,8 @@ func creditos():
 	iniciar("inicio")
 	ficha = "creditos"
 	fondo(0, 0, 1152, 648, Color("#04070af4"))
-	hud.a_maquina(rotulo(Copy.t("portada.marca"), 0, 66, 1152, 65, 45, MARFIL, true))
-	rotulo(Copy.t("portada.antologia"), 0, 124, 1152, 30, 17, COBRE, true)
-	fondo(530, 174, 92, 1, Color("#70523c"))
-	rotulo(Copy.t("portada.autoria"), 0, 194, 1152, 28, 14, COBRE, true)
-	hud.a_maquina(rotulo(Copy.t("portada.autor"), 0, 230, 1152, 40, 24, MARFIL, true))
-	rotulo(Copy.t("portada.desarrollo"), 0, 278, 1152, 26, 16, MARFIL, true)
-	rotulo(Copy.t("portada.motor"), 0, 310, 1152, 26, 16, MARFIL, true)
-	rotulo(Copy.t("portada.fuentes"), 0, 366, 1152, 28, 14, COBRE, true)
-	rotulo(Copy.t("portada.licencias"), 0, 409, 1152, 54, 16, MARFIL, true)
+	# La misma página que abre la pausa: logo, autoría, sonido, imagen, gracias y el link de opinión.
+	Marca.creditos(hud, base)
 	elegir([Copy.t("portada.volver"), Copy.t("portada.ver_licencias")], 464, 502, 224, 38)
 
 
@@ -234,7 +228,7 @@ func licencias():
 	ficha = "licencias"
 	fondo(0, 0, 1152, 648, NOCHE)
 	hud.a_maquina(rotulo(Copy.t("portada.ver_licencias"), 120, 42, 912, 50, 28, COBRE))
-	var textos := PackedStringArray()
+	var textos := PackedStringArray([Copy.t("creditos.hecho_aca")])
 	for archivo in ["OFL-Barlow.txt", "OFL-Caveat.txt", "OFL-DSEG.txt", "OFL-Oswald.txt", "LICENSE-SpecialElite.txt"]:
 		textos.append(archivo.get_basename() + "\n\n" + FileAccess.get_file_as_string("res://fuentes/" + archivo))
 	textos.append("Godot Engine\n\n" + Engine.get_license_text())
@@ -309,8 +303,7 @@ func portada(continuar: bool):
 	sombra.size = Vector2(658, 648)
 	sombra.mouse_filter = MOUSE_FILTER_IGNORE
 	base.add_child(sombra)
-	hud.a_maquina(rotulo(Copy.t("portada.marca"), 70, 37, 432, 42, 26, COBRE))
-	rotulo(Copy.t("portada.antologia"), 72, 76, 384, 22, 14)
+	Marca.logo(base, Vector2(70, 28), 440, 52, false)
 	fondo(72, 114, 43, 1, COBRE)
 	rotulo(Copy.t("portada.episodio"), 127, 103, 185, 22, 13, COBRE)
 	var titulo: Label = hud.a_maquina(rotulo(Copy.t("portada.turno_noche"), 65, 140, 490, 162, 69))
@@ -327,6 +320,8 @@ func portada(continuar: bool):
 	elegir(lista, 58, 363, 340, 35)
 	if OS.is_debug_build():
 		rotulo(Copy.t("portada.f1_panel_desarrollo"), 70, 596, 410, 24, 12, Color("#cebda6"))
+	# Fija, no solo en la calibración: el turno se juega con el oído.
+	rotulo(Copy.t("portada.auriculares"), 70, 616, 480, 22, 12, Color("#cebda6"))
 	hud.a_maquina(rotulo(Copy.t("portada.14_nov_2006"), 899, 556, 205, 34, 17, MARFIL, true))
 	rotulo(
 		Copy.t("portada.version", {"version": ProjectSettings.get_setting("application/config/version")}),
@@ -636,19 +631,40 @@ func diario(fecha: String, titular: String, cuerpo: String):
 	rotulo(Copy.t("final.diario.seguir"), 0, 606, 1152, 24, 12, Color("#adb4a7"), true)
 
 
-## Pantalla de cierre del episodio: nombre del final, una frase de Nico y la vuelta al título.
+## Pantalla de cierre del episodio: nombre del final, una frase de Nico, la antología que sigue, el link
+## para opinar, la carpeta con ritmo.csv y la vuelta al título. Los botones de abajo van con el mouse: la
+## lista de siempre se sigue eligiendo con el teclado y la E de los carteles no abre nada.
 func final(nombre: String, frase: String, lista: Array):
 	iniciar("final")
 	gracia = 0.0 if instantaneo else GRACIA
 	fondo(0, 0, 1152, 648, Color("#050708"))
-	hud.a_maquina(rotulo(Copy.t("portada.marca"), 0, 63, 1152, 46, 26, MARFIL, true))
-	rotulo(Copy.t("portada.episodio") + "   /   " + Copy.t("final.turno_noche"), 0, 117, 1152, 28, 14, COBRE, true)
-	rotulo(Copy.t("final.gracias"), 0, 535, 1152, 32, 16, MARFIL, true)
-	hud.a_maquina(rotulo(nombre, 0, 184, 1152, 80, 44, MARFIL, true))
-	var l := rotulo(frase, 176, 276, 800, 60, 16, COBRE, true)
+	Marca.logo(base, Vector2(0, 24), 1152, 40, true, false)
+	rotulo(Copy.t("portada.episodio") + "   /   " + Copy.t("final.turno_noche"), 0, 104, 1152, 24, 13, COBRE, true)
+	hud.a_maquina(rotulo(nombre, 0, 140, 1152, 70, 44, MARFIL, true))
+	var l := rotulo(frase, 176, 212, 800, 52, 16, COBRE, true)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	fondo(536, 352, 80, 1, Color("#5c5245"))
-	elegir(lista, 436, 380, 280, 34)
+	fondo(536, 276, 80, 1, Color("#5c5245"))
+	rotulo(Copy.t("final.gracias"), 0, 286, 1152, 26, 16, MARFIL, true)
+	var antologia := rotulo(Copy.t("final.antologia"), 176, 312, 800, 24, 13, Color("#cebda6"), true)
+	antologia.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	elegir(lista, 436, 350, 280, 34)
+	var opinion := Marca.bloque_opinion(
+		hud, base, Vector2(176, 438), 800, Copy.t("final.opinion_titulo"), Copy.t("final.opinion")
+	)
+	var y := 526 if opinion else 452
+	var datos := rotulo(Copy.t("final.carpeta_texto"), 176, y, 560, 56, 12, Color("#cebda6"))
+	datos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	datos.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	var carpeta := Marca.boton(
+		hud,
+		base,
+		Copy.t("final.carpeta"),
+		Vector2(756, y + 6),
+		Vector2(220, 30),
+		func(): OS.shell_open(Marca.carpeta_datos())
+	)
+	carpeta.name = "CarpetaDatos"
+	carpeta.set_meta(&"ruta", Marca.carpeta_datos())
 	rotulo(
 		Copy.t("final.pie", {"version": ProjectSettings.get_setting("application/config/version")}),
 		0,

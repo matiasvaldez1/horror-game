@@ -1,0 +1,94 @@
+MADRUGADA — Historias de terror argentinas
+Episodio 01 — Turno Noche · Demo {version}
+====================================================
+
+Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006.
+El primer turno de Nico, solo en la estación.
+
+Es una historia corta de terror en primera persona. Dura entre media hora y
+cuarenta minutos. Jugala de noche, con auriculares.
+
+Trata situaciones de acoso y violencia de pareja. Hay destellos de luz y sonidos
+repentinos.
+
+
+CÓMO ABRIRLA
+------------
+
+macOS (Intel o Apple Silicon)
+  1. Descomprimí el .zip y mové «Turno Noche.app» a Aplicaciones (o donde quieras).
+  2. La primera vez, hacé clic derecho sobre la app > Abrir > Abrir.
+     La demo no está notarizada por Apple: Gatekeeper avisa que no puede
+     comprobar al desarrollador. Con clic derecho > Abrir se abre igual y las
+     próximas veces alcanza con el doble clic.
+  3. Si macOS dice que la app «está dañada», abrí la Terminal y escribí:
+       xattr -dr com.apple.quarantine "/ruta/a/Turno Noche.app"
+
+Windows 10 u 11 (64 bits)
+  1. Descomprimí el .zip completo (no lo abras desde adentro del .zip).
+  2. Abrí «Turno Noche.exe».
+  3. Si aparece «Windows protegió su PC» (SmartScreen), hacé clic en
+     «Más información» > «Ejecutar de todos modos». Pasa porque el ejecutable
+     no tiene firma de editor.
+
+
+CONTROLES
+---------
+
+  WASD y mouse ............ caminar y mirar (Ajustes permite cambiar las teclas)
+  Shift ................... apurar el paso
+  E o clic ................ usar o agarrar lo que está en el centro
+  Clic con algo en la mano  tirarlo (escoba, trapeador y rejilla: mantené el clic)
+  Clic derecho ............ mirar de cerca y girar lo que tenés en la mano
+  R ....................... usar lo que tenés en la mano (tomar mate, sacudir…)
+  Q ....................... dejarlo con cuidado
+  Z / X, Shift + rueda .... girarlo
+  T ....................... enderezarlo
+  C ....................... sacar o guardar el celular
+  Tab ..................... consultar el turno
+  Esc ..................... pausa: ajustes, créditos y opinión, volver al título
+  F11 ..................... pantalla completa
+  F4 ...................... captura (queda en Descargas/Turno Noche - Capturas)
+
+En Ajustes hay brillo, sensibilidad, campo visual, balanceo de la cámara,
+líneas de TV, tamaño de letra, volumen por canal y calidad (Alta, Media, Baja).
+
+
+TU OPINIÓN
+----------
+
+{opinion}
+
+Al terminar, la pantalla final tiene un botón para abrir el link y otro para
+abrir la carpeta de datos.
+
+
+DÓNDE QUEDAN TUS DATOS
+----------------------
+
+macOS:    ~/Library/Application Support/Godot/app_userdata/Turno Noche/
+Windows:  %APPDATA%\Godot\app_userdata\Turno Noche\
+
+  turno02.cfg   el punto para retomar a las 03:12
+  ajustes.cfg   tus ajustes
+  ritmo.csv     cuánto tardaste en cada tramo, qué viste y dónde te trabaste.
+                No tiene datos personales y no se envía solo. Si querés
+                ayudarnos, adjuntalo con tu opinión.
+
+Para empezar de cero, borrá esa carpeta.
+
+
+CRÉDITOS
+--------
+
+Idea y dirección: {autor}
+{desarrollo}
+Motor: Godot Engine (godotengine.org/license), licencia MIT.
+Tipografías: Barlow, Oswald, Caveat y DSEG7 (SIL Open Font License 1.1) y
+Special Elite (Apache License 2.0). Los textos completos están en el juego,
+en Créditos > Licencias y atribuciones.
+Sonido, retratos, afiches, carteles y texturas: hechos para este juego, sin
+material de terceros. Las marcas que aparecen en la estación son parodias
+inventadas.
+
+Gracias por jugar el primer episodio.
