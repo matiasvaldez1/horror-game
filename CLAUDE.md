@@ -48,13 +48,10 @@ perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --headless -
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --alternativa
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --intermedia
-for caso in gomeria clima perro radio salto dialogos afueras mostrador; do
+for caso in gomeria clima mate perro radio salto dialogos afueras mostrador; do
     perl -e 'alarm shift; exec @ARGV' 450 "./Jugar Turno Noche.command" --headless --script "res://pruebas/prueba_${caso}.gd"
 done
-perl -e 'alarm shift; exec @ARGV' 450 "./Jugar Turno Noche.command" --headless --script res://prueba_mate.gd
 ```
-
-`prueba_mate.gd` sigue en `juego/` hasta que se mergee `t3/083-mate-sorbo`; después va a `juego/pruebas/` como las demás.
 
 Rutas de `--historia`: la principal termina en *Amanecer* llamando a la comisaría; `--alternativa` retoma desde el archivo, calla con el hombre, le pregunta por la F-100 y termina en *Seguí trabajando*; `--intermedia` abre sin llamar y Mariana llama ella.
 

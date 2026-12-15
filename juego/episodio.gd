@@ -1613,7 +1613,7 @@ func avanzar(dt: float):
 					j.accion_puerta("frente")
 				if tramo == 2 and donde.z < -5.0 and puerta.abierta and not puerta.moviendo:
 					# Con Nico en el umbral no cierra: lo vuelve a intentar mientras sigue cerca.
-					var fx: String = j.edificio.mover("frente", j.nico.position)
+					var fx: String = j.edificio.mover("frente", j.nico.position, j.objetos)
 					if fx.length() <= 10:
 						audio.play_fx(fx, puerta.area.global_position)
 						tramo = 3
