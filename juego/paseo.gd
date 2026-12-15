@@ -11,10 +11,13 @@ var tiempo := 0.0
 var timbres := 0
 var regreso := false
 var foto: ImageTexture
+var inventario_ui = preload("res://bolsillos.gd").new()
 
 
 func montar(juego):
 	j = juego
+	j.hud.panel.add_child(inventario_ui)
+	inventario_ui.hide()
 	add_child(bici)
 	bici.montar(j)
 	if not j.afueras:
@@ -166,44 +169,64 @@ func chico(b) -> bool:
 	return false
 
 
+func nombre(b) -> String:
+	match str(b.get_meta("id")):
+		"encendedor":
+			return Copy.t("bolso.rojo")
+		"encendedor2":
+			return Copy.t("bolso.azul")
+	return j.objetos.nombre(b)
+
+
 func ver():
-	var filas := PackedStringArray()
-	for i in 2:
-		var b = bolsillos[i]
-		filas.append("[%d]   %s" % [i + 1, j.objetos.nombre(b) if is_instance_valid(b) else Copy.t("paseo.vacio")])
-	filas.append(Copy.t("paseo.usar"))
-	if estado == "llevando":
-		filas.append(Copy.t("paseo.encargo"))
-	elif estado == "entregado":
-		filas.append(Copy.t("paseo.foto"))
-	elif estado == "pedido":
-		filas.append(Copy.t("paseo.disponible"))
-	j.ver("bolsillos", Copy.t("paseo.titulo"), "\n\n".join(filas))
+	j.objetos.carga = -1.0
+	j.objetos.inspeccionar(false)
+	j.ver("bolsillos", "", "")
+	j.historia.cursor(true)
+	inventario_ui.abrir(self)
+
+
+func cerrar():
+	inventario_ui.cerrar()
+	j.historia.cursor(j.pausa or j.ui.modo != "")
+
+
+func bloqueo(i: int) -> String:
+	if i == 2:
+		return ""
+	if bici.montado:
+		return Copy.t("bolso.bici")
+	if j.descanso.pitadas > 0:
+		return Copy.t("bolso.pucho")
+	if j.objetos.mano and not chico(j.objetos.mano):
+		return Copy.t("paseo.grande")
+	return ""
 
 
 func intercambiar(i: int):
+	if i == 2 and estado == "entregado":
+		j.cerrar()
+		mirar_foto()
+		return
+	if i not in [0, 1]:
+		return
+	var motivo := bloqueo(i)
+	if motivo != "":
+		inventario_ui.error(motivo)
+		return
 	var o = j.objetos
 	var b = bolsillos[i]
 	var mano = o.mano
+	if not b and not mano:
+		inventario_ui.error(Copy.t("bolso.vacio"))
+		return
+	# Validar antes de guardar para que un intercambio fallido conserve ambos objetos.
+	var pos: Vector3 = j.nico.cam.global_position - j.nico.cam.global_basis.z * .49
+	if b and not o._libre(b, pos):
+		inventario_ui.error(Copy.t("paseo.sitio"))
+		return
 	j.cerrar()
-	if b:
-		if mano or bici.montado or j.descanso.pitadas > 0:
-			j.hud.aviso(Copy.t("paseo.ocupado"))
-			return
-		var pos: Vector3 = j.nico.cam.global_position - j.nico.cam.global_basis.z * .49
-		if not o._libre(b, pos):
-			j.hud.aviso(Copy.t("paseo.sitio"))
-			return
-		b.global_position = pos
-		b.collision_layer = o.CAPA
-		b.collision_mask = 1 | o.CAPA
-		b.show()
-		bolsillos[i] = null
-		o.agarrar(b)
-	elif mano:
-		if not chico(mano):
-			j.hud.aviso(Copy.t("paseo.grande"))
-			return
+	if mano:
 		o.soltar(false)
 		mano.freeze = true
 		mano.linear_velocity = Vector3.ZERO
@@ -211,23 +234,22 @@ func intercambiar(i: int):
 		mano.collision_mask = 0
 		mano.collision_layer = 0
 		mano.hide()
-		bolsillos[i] = mano
-		j.sonido.play_fx("agarrar", j.nico.position)
+		if not b:
+			j.sonido.play_fx("agarrar", j.nico.position)
+	bolsillos[i] = mano
+	if b:
+		b.global_position = pos
+		b.collision_layer = o.CAPA
+		b.collision_mask = 1 | o.CAPA
+		b.show()
+		o.agarrar(b)
 
 
 func entrada(e: InputEvent, inventario: bool) -> bool:
 	var k: int = e.keycode if e is InputEventKey and e.pressed and not e.echo else -1
 	if j.lectura == "bolsillos":
-		if k in [KEY_1, KEY_2]:
-			intercambiar(k - KEY_1)
-			return true
-		if k == KEY_3 and estado == "entregado":
-			j.cerrar()
-			mirar_foto()
-			return true
-		if inventario:
-			j.cerrar()
-			return true
+		inventario_ui.entrada(e, inventario)
+		return true
 	if j.lectura != "":
 		return false
 	if inventario:

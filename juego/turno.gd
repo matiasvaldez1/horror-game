@@ -487,7 +487,9 @@ func poner_pausa(valor: bool):
 	nico.enfocar = false
 	hud.menu.visible = valor
 	mundo.process_mode = Node.PROCESS_MODE_DISABLED if valor else Node.PROCESS_MODE_INHERIT
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if valor or ui.modo != "" else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = (
+		Input.MOUSE_MODE_VISIBLE if valor or ui.modo != "" or lectura == "bolsillos" else Input.MOUSE_MODE_CAPTURED
+	)
 	# También se detienen la máquina de escribir y la entrada de los subtítulos.
 	ui.process_mode = mundo.process_mode
 	# Los carteles y la pantalla final quedan de fondo negro: el menú no destapa la tienda.
@@ -523,7 +525,8 @@ func _input(event):
 		and not event.echo
 		and (event.keycode == KEY_0 or (event.keycode == KEY_I and paseo.tecla() == "I"))
 	)
-	event = nico.traducir(event)
+	if lectura != "bolsillos" or not event is InputEventMouse:
+		event = nico.traducir(event)
 	# Soltar la E corta la reposición sostenida, pase lo que pase en pantalla.
 	if event is InputEventKey and event.keycode == KEY_E and not event.pressed:
 		tareas.soltar_e()
@@ -590,6 +593,7 @@ func _input(event):
 			get_viewport().set_input_as_handled()
 		return
 	if paseo.entrada(event, inventario):
+		get_viewport().set_input_as_handled()
 		return
 	if lectura != "":
 		if click or (tecla and event.keycode in [KEY_E, KEY_TAB, KEY_SPACE, KEY_ENTER]):
@@ -758,6 +762,8 @@ func dejar_asiento():
 
 
 func cerrar():
+	if lectura == "bolsillos":
+		paseo.cerrar()
 	lectura = ""
 	hud.cerrar()
 

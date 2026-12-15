@@ -40,7 +40,8 @@ CONTROLES
   Q ....................... dejarlo con cuidado
   Z / X, Shift + rueda .... girarlo
   T ....................... enderezarlo
-  I o 0 ................... abrir los bolsillos. 1 y 2 para guardar o sacar
+  I o 0 ................... abrir los bolsillos. Elegí con clic, 1 o 2
+  Con el bolsillo lleno ... sacá el objeto o cambialo por el que tenés en la mano
   En una silla ............ R para tomar mate o fumar con las manos libres
   Espacio ................. levantarte de la silla o cambiar la luz de la bici
   En bici ................. W para pedalear, S para frenar, E para bajar

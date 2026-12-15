@@ -4438,14 +4438,12 @@ BOLSILLOS
 Sobre amarillo al lado del fijo, para Elvira. Es de la hija.
 
 `paseo.encargo`
-Sobre de fotos · Elvira, kiosco Los Primos
-
-Al salir del shop, a la derecha por la banquina. Doblar en el cartel de El Tala y seguir el tendido de luz. La ventanita del kiosco queda a la derecha.
+Llevarle el sobre a Elvira · Kiosco Los Primos
+A la derecha por la banquina. Doblar en el cartel de El Tala.
 
 `paseo.foto`
-Foto suelta · Al dorso hay un número de revelado. Es el mismo que en las del cumpleaños.
-
-[3]  Mirar la foto
+Mirar la foto de la estación
+Tiene el mismo número de revelado que las del cumpleaños.
 
 `paseo.dorso`
 EL TALA    /    13 NOV 06    ·    24 DE 24
@@ -4454,13 +4452,46 @@ EL TALA    /    13 NOV 06    ·    24 DE 24
 Vacío
 
 `paseo.usar`
-[1] y [2]  Guardar lo que tenés en la mano o sacarlo del bolsillo.
+Agarrá algo chico y elegí dónde guardarlo.
 
 `paseo.grande`
-Ahí no entraba. Podía guardar el atado, un encendedor, una golosina o una lata.
+Eso no entra. Probá con una lata, golosinas o un encendedor.
 
-`paseo.ocupado`
-Para sacar eso tenía que tener la mano libre.
+`bolso.bici`
+Bajate de la bici para sacar algo.
+
+`bolso.pucho`
+Apagá el pucho antes de sacar algo.
+
+`bolso.rojo`
+Encendedor rojo
+
+`bolso.azul`
+Encendedor azul
+
+`bolso.mano`
+En la mano · {objeto}
+
+`bolso.libre`
+Manos libres
+
+`bolso.vacio`
+Está vacío. Agarrá algo chico para guardarlo.
+
+`bolso.guardar`
+GUARDAR ACÁ
+
+`bolso.sacar`
+SACAR
+
+`bolso.cambiar`
+INTERCAMBIAR
+
+`bolso.atajos`
+Elegí con un clic o usá las flechas y Enter.
+
+`bolso.cerrar`
+[Esc] Cerrar
 
 `paseo.sitio`
 Necesitaba un poco de lugar adelante.

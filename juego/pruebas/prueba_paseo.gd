@@ -73,8 +73,40 @@ func bolsillo(k: Key):
 	verificar(j.lectura == "", "vuelve a jugar al usar el bolsillo")
 
 
+func clic_bolso(pos: Vector2):
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	e.position = pos
+	j._input(e)
+	e.pressed = false
+	j._input(e)
+
+
 func inventario():
 	await vista(Vector3(.88, 0, 3.36), Vector3(.88, 1.7, 1))
+	var vista_bolso = p.inventario_ui
+	tecla(KEY_I)
+	await captura("vacio")
+	clic_bolso(vista_bolso.position + vista_bolso.ZONAS[0].get_center())
+	verificar(j.lectura == "bolsillos" and vista_bolso.aviso != "", "un bolsillo vacío no cierra la vista")
+	tecla(KEY_RIGHT)
+	verificar(vista_bolso.elegido == 1, "seleccionar con flechas")
+	j.poner_pausa(true)
+	j.poner_pausa(false)
+	verificar(
+		j.lectura == "bolsillos" and Input.mouse_mode in [Input.MOUSE_MODE_VISIBLE, Input.MOUSE_MODE_HIDDEN],
+		"pausa conserva inventario"
+	)
+	clic_bolso(vista_bolso.position + vista_bolso.salir.get_center())
+	verificar(j.lectura == "" and not vista_bolso.visible and j.hud.volver.visible, "cerrar con clic")
+	j.objetos.agarrar(j.mate.mate)
+	tecla(KEY_I)
+	tecla(KEY_1)
+	verificar(j.lectura == "bolsillos" and j.objetos.mano == j.mate.mate and not p.bolsillos[0], "no guarda el mate")
+	tecla(KEY_ESCAPE)
+	j.objetos.soltar(false)
+	j.objetos.reponer(j.mate.mate)
 	var elegidos: Array[RigidBody3D] = []
 	for b in j.objetos.lista:
 		if b.get_meta("id") in ["encendedor", "encendedor2"] and p.chico(b):
@@ -92,8 +124,16 @@ func inventario():
 	verificar(datos.ids == [elegidos[0].get_meta("id"), elegidos[1].get_meta("id")], "persisten ambos objetos")
 	bolsillo(KEY_2)
 	verificar(j.objetos.mano == elegidos[1] and not p.bolsillos[1], "recuperar del segundo")
-	bolsillo(KEY_1)
-	verificar(j.objetos.mano == elegidos[1] and p.bolsillos[0] == elegidos[0], "manos ocupadas sin perder nada")
+	tecla(KEY_I)
+	await captura("cambiar")
+	clic_bolso(vista_bolso.position + vista_bolso.ZONAS[0].get_center())
+	verificar(
+		j.objetos.mano == elegidos[0] and p.bolsillos[0] == elegidos[1] and j.lectura == "", "intercambio con clic"
+	)
+	tecla(KEY_I)
+	tecla(KEY_LEFT)
+	tecla(KEY_ENTER)
+	verificar(j.objetos.mano == elegidos[1] and p.bolsillos[0] == elegidos[0], "intercambio con teclado")
 	tecla(KEY_Q)
 	await physics_frame
 	await physics_frame
@@ -144,7 +184,10 @@ func pedalear():
 	verificar(not bici.luz.visible, "apagar faro")
 	tecla(KEY_SPACE)
 	verificar(bici.luz.visible, "prender faro")
-	bolsillo(KEY_1)
+	tecla(KEY_I)
+	tecla(KEY_1)
+	verificar(j.lectura == "bolsillos" and p.inventario_ui.aviso != "", "explica bajar de la bici")
+	tecla(KEY_ESCAPE)
 	verificar(not j.objetos.mano and p.bolsillos[0] != null, "sacó un objeto al pedalear")
 	j.nico.rotation.y = 0.0
 	j.nico.cam.rotation.x = -.32
@@ -202,7 +245,7 @@ func entregar():
 	verificar(p.estado == "entregado" and j.ui.modo == "" and j.vecinos._foto, "entregar sin dejar abierto el diálogo")
 	tecla(KEY_0)
 	verificar(j.lectura == "bolsillos", "atajo alternativo de inventario")
-	tecla(KEY_3)
+	clic_bolso(p.inventario_ui.ZONAS[2].get_center())
 	verificar(j.lectura == "foto", "ver la foto en el tercer espacio")
 	await captura("foto")
 	if DisplayServer.get_name() != "headless":
@@ -242,7 +285,24 @@ func probar():
 	p = j.paseo
 	var etapa: String = j.historia.etapa
 	await inventario()
+	if DisplayServer.get_name() != "headless":
+		var prev: Array = p.bolsillos.duplicate()
+		var escala: float = j.hud.escala
+		for par in [["atado", "lata5"], ["alfajor0", "chicles4"]]:
+			for objeto in j.objetos.lista:
+				var indice: int = par.find(objeto.get_meta("id"))
+				if indice >= 0:
+					p.bolsillos[indice] = objeto
+			j.hud.escala = 1.35
+			tecla(KEY_I)
+			await captura(par[0])
+			tecla(KEY_ESCAPE)
+		j.hud.escala = escala
+		p.bolsillos.assign(prev)
 	await llamada()
+	tecla(KEY_I)
+	await captura("encargo")
+	tecla(KEY_I)
 	await pedalear()
 	await entregar()
 	j.objetos.reiniciar()

@@ -256,7 +256,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Hueco vacío
 - `tareas.prompt.boca_tanque` — juego/copy/textos.md:409 — juego/tareas.gd:418<br>
   Boca del tanque de {tanque}
-- `tareas.prompt.reponer` — juego/copy/textos.md:412 — juego/tareas.gd:588, juego/tareas.gd:867, juego/tareas.gd:1026, juego/tareas.gd:1195, juego/turno.gd:412, juego/turno.gd:700<br>
+- `tareas.prompt.reponer` — juego/copy/textos.md:412 — juego/tareas.gd:588, juego/tareas.gd:867, juego/tareas.gd:1026, juego/tareas.gd:1195, juego/turno.gd:412, juego/turno.gd:704<br>
   Reponer
 - `tareas.prompt.sacar_bolsa` — juego/copy/textos.md:415 — juego/tareas.gd:830<br>
   Sacar la bolsa
@@ -571,59 +571,59 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Mirar el Renault
 - `mundo.prompt.leer_cartel_ruta` — juego/copy/textos.md:881 — juego/playa.gd:555<br>
   Leer cartel de la ruta
-- `mundo.caja.treinta_super` — juego/copy/textos.md:884 — juego/turno.gd:860<br>
+- `mundo.caja.treinta_super` — juego/copy/textos.md:884 — juego/turno.gd:866<br>
   Treinta pesos de súper. Quedó anotado en la cuenta del ta…
-- `mundo.caja.caja_estaba_cero` — juego/copy/textos.md:887 — juego/turno.gd:860<br>
+- `mundo.caja.caja_estaba_cero` — juego/copy/textos.md:887 — juego/turno.gd:866<br>
   La caja estaba en cero. Todavía no había vendido nada.
-- `mundo.ticket.todavia_no_habia` — juego/copy/textos.md:890 — juego/turno.gd:863<br>
+- `mundo.ticket.todavia_no_habia` — juego/copy/textos.md:890 — juego/turno.gd:869<br>
   Todavía no había impreso ningún vale.
-- `mundo.ticket.pie_alarma` — juego/copy/textos.md:893 — juego/turno.gd:868<br>
+- `mundo.ticket.pie_alarma` — juego/copy/textos.md:893 — juego/turno.gd:874<br>
   Tel. del shop   42-1148   /   «03:30»
-- `mundo.ticket.pie` — juego/copy/textos.md:896 — juego/turno.gd:868<br>
+- `mundo.ticket.pie` — juego/copy/textos.md:896 — juego/turno.gd:874<br>
   Tel. del shop   42-1148
-- `mundo.ticket.titulo` — juego/copy/textos.md:899 — juego/turno.gd:869<br>
+- `mundo.ticket.titulo` — juego/copy/textos.md:899 — juego/turno.gd:875<br>
   YPN    /    Duplicado  000842
-- `mundo.ticket.cuerpo` — juego/copy/textos.md:902 — juego/turno.gd:869<br>
+- `mundo.ticket.cuerpo` — juego/copy/textos.md:902 — juego/turno.gd:875<br>
   RUTA NACIONAL 3     ·     KM 412 14 NOV 2006             …
-- `mundo.monitor.camara_01_playon` — juego/copy/textos.md:913 — juego/turno.gd:874<br>
+- `mundo.monitor.camara_01_playon` — juego/copy/textos.md:913 — juego/turno.gd:880<br>
   Cámara 02    /    Playón
-- `mundo.monitor.desde_aca_veia` — juego/copy/textos.md:916 — juego/turno.gd:879<br>
+- `mundo.monitor.desde_aca_veia` — juego/copy/textos.md:916 — juego/turno.gd:885<br>
   Desde acá se veía el surtidor dos.
-- `mundo.auto.bxr_406_era` — juego/copy/textos.md:919 — juego/turno.gd:882<br>
+- `mundo.auto.bxr_406_era` — juego/copy/textos.md:919 — juego/turno.gd:888<br>
   Un Renault 9 blanco. BXR 406. El capó todavía estaba cali…
-- `mundo.auto.recien_entraba_espere` — juego/copy/textos.md:922 — juego/turno.gd:884<br>
+- `mundo.auto.recien_entraba_espere` — juego/copy/textos.md:922 — juego/turno.gd:890<br>
   Recién entraba. Esperé a que frenara.
-- `mundo.auto.renault_9_blanco` — juego/copy/textos.md:925 — juego/turno.gd:886<br>
+- `mundo.auto.renault_9_blanco` — juego/copy/textos.md:925 — juego/turno.gd:892<br>
   Un Renault 9 blanco. BXR 406.
-- `mundo.radio.apague_radio` — juego/copy/textos.md:928 — juego/turno.gd:890<br>
+- `mundo.radio.apague_radio` — juego/copy/textos.md:928 — juego/turno.gd:896<br>
   Apagué la radio.
-- `mundo.cafe.numeros` — juego/copy/textos.md:931 — juego/turno.gd:903<br>
+- `mundo.cafe.numeros` — juego/copy/textos.md:931 — juego/turno.gd:909<br>
   una,dos,tres,cuatro,cinco,seis
-- `mundo.cafe.casi_horas` — juego/copy/textos.md:934 — juego/turno.gd:906<br>
+- `mundo.cafe.casi_horas` — juego/copy/textos.md:934 — juego/turno.gd:912<br>
   casi {n} horas
-- `mundo.cafe.mas_horas` — juego/copy/textos.md:937 — juego/turno.gd:909<br>
+- `mundo.cafe.mas_horas` — juego/copy/textos.md:937 — juego/turno.gd:915<br>
   más de {n} horas
-- `mundo.cafe.mas_hora` — juego/copy/textos.md:940 — juego/turno.gd:911<br>
+- `mundo.cafe.mas_hora` — juego/copy/textos.md:940 — juego/turno.gd:917<br>
   más de {n} hora
-- `mundo.cafe.doble` — juego/copy/textos.md:943 — juego/turno.gd:914<br>
+- `mundo.cafe.doble` — juego/copy/textos.md:943 — juego/turno.gd:920<br>
   Me hice un café doble. Faltaban {resto} para el relevo.
 - `mundo.lavabo.cerre_bien_fin` — juego/copy/textos.md:946 — juego/utileria.gd:307<br>
   La cerré bien. Por fin dejó de gotear.
-- `mundo.rejilla.desde_bano_escuchaba` — juego/copy/textos.md:949 — juego/turno.gd:928<br>
+- `mundo.rejilla.desde_bano_escuchaba` — juego/copy/textos.md:949 — juego/turno.gd:934<br>
   Desde el baño se escuchaba hasta la radio del shop.
-- `mundo.tablero.sergio_habia_marcado` — juego/copy/textos.md:952 — juego/turno.gd:930<br>
+- `mundo.tablero.sergio_habia_marcado` — juego/copy/textos.md:952 — juego/turno.gd:936<br>
   Sergio había marcado la llave del playón con cinta roja.
-- `mundo.ventana.despues_dos_atendiamos` — juego/copy/textos.md:955 — juego/turno.gd:932<br>
+- `mundo.ventana.despues_dos_atendiamos` — juego/copy/textos.md:955 — juego/turno.gd:938<br>
   Después de las dos atendíamos por la ventanilla.
-- `mundo.ruta.ruta_3_kilometro` — juego/copy/textos.md:958 — juego/turno.gd:934<br>
+- `mundo.ruta.ruta_3_kilometro` — juego/copy/textos.md:958 — juego/turno.gd:940<br>
   Ruta 3, kilómetro 412. A esta hora pasaban más camiones q…
-- `mundo.surtidor1.este_no_habia` — juego/copy/textos.md:961 — juego/turno.gd:938<br>
+- `mundo.surtidor1.este_no_habia` — juego/copy/textos.md:961 — juego/turno.gd:944<br>
   Este no se había usado en toda la noche.
-- `mundo.surtidor1.carga_super` — juego/copy/textos.md:964 — juego/turno.gd:940<br>
+- `mundo.surtidor1.carga_super` — juego/copy/textos.md:964 — juego/turno.gd:946<br>
   Súper  ·  15,88 litros  ·  $ 30,00
-- `mundo.surtidor1.visor_dos_estaba` — juego/copy/textos.md:967 — juego/turno.gd:942<br>
+- `mundo.surtidor1.visor_dos_estaba` — juego/copy/textos.md:967 — juego/turno.gd:948<br>
   El visor del dos estaba en cero. Todavía no había cargado…
-- `mundo.termine_ronda_tocaba` — juego/copy/textos.md:970 — juego/turno.gd:950<br>
+- `mundo.termine_ronda_tocaba` — juego/copy/textos.md:970 — juego/turno.gd:956<br>
   Terminé la ronda. Me tocaba volver a la caja.
 
 ## utileria
@@ -2347,27 +2347,27 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 - `exploracion.suena_fijo` — juego/copy/textos.md:3796 — juego/turno.gd:381<br>
   [ Suena el teléfono de la caja ]
-- `exploracion.sergio_dejo_anotado` — juego/copy/textos.md:3799 — juego/turno.gd:773<br>
+- `exploracion.sergio_dejo_anotado` — juego/copy/textos.md:3799 — juego/turno.gd:779<br>
   Sergio me dejó anotado lo que faltaba para cerrar la caja.
-- `exploracion.leer_duplicado_caja` — juego/copy/textos.md:3802 — juego/turno.gd:775<br>
+- `exploracion.leer_duplicado_caja` — juego/copy/textos.md:3802 — juego/turno.gd:781<br>
   Leer el duplicado de la caja
-- `exploracion.comparar_patente_renault` — juego/copy/textos.md:3805 — juego/turno.gd:776<br>
+- `exploracion.comparar_patente_renault` — juego/copy/textos.md:3805 — juego/turno.gd:782<br>
   Comparar la patente del Renault en el surtidor 2
-- `exploracion.cerrar_canilla_bano` — juego/copy/textos.md:3808 — juego/turno.gd:777<br>
+- `exploracion.cerrar_canilla_bano` — juego/copy/textos.md:3808 — juego/turno.gd:783<br>
   Cerrar la canilla en el baño del costado
-- `exploracion.atender_fijo_mostrador` — juego/copy/textos.md:3811 — juego/turno.gd:781<br>
+- `exploracion.atender_fijo_mostrador` — juego/copy/textos.md:3811 — juego/turno.gd:787<br>
   Atender el fijo en el mostrador
-- `exploracion.fin_ronda_podes` — juego/copy/textos.md:3814 — juego/turno.gd:782<br>
+- `exploracion.fin_ronda_podes` — juego/copy/textos.md:3814 — juego/turno.gd:788<br>
   Fin de la ronda. Podés seguir recorriendo la estación.
-- `exploracion.bano_llega_deposito` — juego/copy/textos.md:3817 — juego/turno.gd:782<br>
+- `exploracion.bano_llega_deposito` — juego/copy/textos.md:3817 — juego/turno.gd:788<br>
   Al baño se llega por el depósito o por el playón.
-- `exploracion.ypn_ronda_madrugada` — juego/copy/textos.md:3820 — juego/turno.gd:783<br>
+- `exploracion.ypn_ronda_madrugada` — juego/copy/textos.md:3820 — juego/turno.gd:789<br>
   YPN    /    Ronda de madrugada
-- `exploracion.llamada_entrante` — juego/copy/textos.md:3823 — juego/turno.gd:919<br>
+- `exploracion.llamada_entrante` — juego/copy/textos.md:3823 — juego/turno.gd:925<br>
   Llamada entrante
-- `exploracion.hola_estacion_soy` — juego/copy/textos.md:3826 — juego/turno.gd:919<br>
+- `exploracion.hola_estacion_soy` — juego/copy/textos.md:3826 — juego/turno.gd:925<br>
   —¿Hola? ¿La estación? Soy la chica del Renault.  —Me habí…
-- `exploracion.habia_tono_deje` — juego/copy/textos.md:3835 — juego/turno.gd:921<br>
+- `exploracion.habia_tono_deje` — juego/copy/textos.md:3835 — juego/turno.gd:927<br>
   Había tono. Dejé el tubo en su lugar.
 
 ## pausa
@@ -2638,7 +2638,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## vecinos
 
-- `vecinos.elvira` — juego/copy/textos.md:4255 — juego/paseo.gd:128, juego/paseo.gd:146, juego/vecinos.gd:53, juego/vecinos.gd:329<br>
+- `vecinos.elvira` — juego/copy/textos.md:4255 — juego/paseo.gd:131, juego/paseo.gd:149, juego/vecinos.gd:53, juego/vecinos.gd:329<br>
   Elvira
 - `vecinos.remisero` — juego/copy/textos.md:4258 — juego/vecinos.gd:56, juego/vecinos.gd:344<br>
   Remisero
@@ -2714,71 +2714,99 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 - `paseo.subir` — juego/copy/textos.md:4362 — juego/bicicleta.gd:90<br>
   Subirme a la bici de Sergio
-- `paseo.bajar` — juego/copy/textos.md:4365 — juego/paseo.gd:76<br>
+- `paseo.bajar` — juego/copy/textos.md:4365 — juego/paseo.gd:79<br>
   [{tecla_usar}]  Bajar   ·   [Espacio]  Luz   ·   [{bolso}…
-- `paseo.bici` — juego/copy/textos.md:4368 — juego/paseo.gd:109<br>
+- `paseo.bici` — juego/copy/textos.md:4368 — juego/paseo.gd:112<br>
   La luz andaba. Había que darle un poco al pedal.
-- `paseo.manos` — juego/copy/textos.md:4371 — juego/paseo.gd:104<br>
+- `paseo.manos` — juego/copy/textos.md:4371 — juego/paseo.gd:107<br>
   Para subir tenía que dejar eso primero.
-- `paseo.cerca` — juego/copy/textos.md:4374 — juego/paseo.gd:106<br>
+- `paseo.cerca` — juego/copy/textos.md:4374 — juego/paseo.gd:109<br>
   Me tenía que arrimar a la bici.
-- `paseo.ahora_no` — juego/copy/textos.md:4377 — juego/paseo.gd:102, juego/paseo.gd:118<br>
+- `paseo.ahora_no` — juego/copy/textos.md:4377 — juego/paseo.gd:105, juego/paseo.gd:121<br>
   Justo ahora no podía dejar la estación.
-- `paseo.llama` — juego/copy/textos.md:4380 — juego/paseo.gd:63<br>
+- `paseo.llama` — juego/copy/textos.md:4380 — juego/paseo.gd:66<br>
   Sonaba el fijo. Sergio recién se había ido.
-- `paseo.atender` — juego/copy/textos.md:4383 — juego/paseo.gd:82<br>
+- `paseo.atender` — juego/copy/textos.md:4383 — juego/paseo.gd:85<br>
   Atender a la mujer que llamó
-- `paseo.laura` — juego/copy/textos.md:4386 — juego/paseo.gd:113, juego/paseo.gd:140<br>
+- `paseo.laura` — juego/copy/textos.md:4386 — juego/paseo.gd:116, juego/paseo.gd:143<br>
   Laura
-- `paseo.telefono` — juego/copy/textos.md:4389 — juego/paseo.gd:113<br>
+- `paseo.telefono` — juego/copy/textos.md:4389 — juego/paseo.gd:116<br>
   ¿Sergio ya se fue? Soy Laura, la de El Tala. Le dejé las …
-- `paseo.si` — juego/copy/textos.md:4392 — juego/paseo.gd:113<br>
+- `paseo.si` — juego/copy/textos.md:4392 — juego/paseo.gd:116<br>
   Sí, acá está. ¿Se lo alcanzo?
-- `paseo.no` — juego/copy/textos.md:4395 — juego/paseo.gd:113<br>
+- `paseo.no` — juego/copy/textos.md:4395 — juego/paseo.gd:116<br>
   Estoy solo. Mejor que pase Sergio mañana.
-- `paseo.direccion` — juego/copy/textos.md:4398 — juego/paseo.gd:140<br>
+- `paseo.direccion` — juego/copy/textos.md:4398 — juego/paseo.gd:143<br>
   Si salís, sí. Mi vieja es Elvira, la del kiosco. Agarrá p…
-- `paseo.voy` — juego/copy/textos.md:4401 — juego/paseo.gd:140<br>
+- `paseo.voy` — juego/copy/textos.md:4401 — juego/paseo.gd:143<br>
   Bueno, en un rato me doy una vuelta.
-- `paseo.sobre` — juego/copy/textos.md:4404 — juego/paseo.gd:30<br>
+- `paseo.sobre` — juego/copy/textos.md:4404 — juego/paseo.gd:33<br>
   Guardar el sobre de Elvira
-- `paseo.rotulo` — juego/copy/textos.md:4407 — juego/paseo.gd:28<br>
+- `paseo.rotulo` — juego/copy/textos.md:4407 — juego/paseo.gd:31<br>
   ELVIRA
-- `paseo.agenda` — juego/copy/textos.md:4410 — juego/paseo.gd:123<br>
+- `paseo.agenda` — juego/copy/textos.md:4410 — juego/paseo.gd:126<br>
   Guardé el sobre. La bici de Sergio estaba afuera, contra …
-- `paseo.entregar` — juego/copy/textos.md:4413 — juego/paseo.gd:80<br>
+- `paseo.entregar` — juego/copy/textos.md:4413 — juego/paseo.gd:83<br>
   Darle las fotos a Elvira
-- `paseo.entrega` — juego/copy/textos.md:4416 — juego/paseo.gd:128<br>
+- `paseo.entrega` — juego/copy/textos.md:4416 — juego/paseo.gd:131<br>
   Ay, ¿con esta lluvia te mandó? Dame, que se van a mojar. …
-- `paseo.ver` — juego/copy/textos.md:4419 — juego/paseo.gd:128<br>
+- `paseo.ver` — juego/copy/textos.md:4419 — juego/paseo.gd:131<br>
   A ver, ¿me la deja?
-- `paseo.revelado` — juego/copy/textos.md:4422 — juego/paseo.gd:147<br>
+- `paseo.revelado` — juego/copy/textos.md:4422 — juego/paseo.gd:150<br>
   Quedátela. Es la de ustedes, ¿no? Mirá, se ve hasta el ca…
-- `paseo.volver` — juego/copy/textos.md:4425 — juego/paseo.gd:148<br>
+- `paseo.volver` — juego/copy/textos.md:4425 — juego/paseo.gd:151<br>
   No sé. Gracias, Elvira. Me vuelvo.
-- `paseo.guardada` — juego/copy/textos.md:4428 — juego/paseo.gd:152<br>
+- `paseo.guardada` — juego/copy/textos.md:4428 — juego/paseo.gd:155<br>
   Me guardé la foto en el bolsillo.  [{bolso}]  Ver la foto
-- `paseo.regreso` — juego/copy/textos.md:4431 — juego/paseo.gd:53<br>
+- `paseo.regreso` — juego/copy/textos.md:4431 — juego/paseo.gd:56<br>
   De vuelta miré para la otra banquina. Desde ahí se veía c…
-- `paseo.titulo` — juego/copy/textos.md:4434 — juego/paseo.gd:181<br>
+- `paseo.titulo` — juego/copy/textos.md:4434 — juego/bolsillos.gd:202<br>
   BOLSILLOS
-- `paseo.disponible` — juego/copy/textos.md:4437 — juego/paseo.gd:154, juego/paseo.gd:180<br>
+- `paseo.disponible` — juego/copy/textos.md:4437 — juego/bolsillos.gd:220, juego/paseo.gd:157<br>
   Sobre amarillo al lado del fijo, para Elvira. Es de la hija.
-- `paseo.encargo` — juego/copy/textos.md:4440 — juego/paseo.gd:176<br>
-  Sobre de fotos · Elvira, kiosco Los Primos  Al salir del …
-- `paseo.foto` — juego/copy/textos.md:4445 — juego/paseo.gd:178<br>
-  Foto suelta · Al dorso hay un número de revelado. Es el m…
-- `paseo.dorso` — juego/copy/textos.md:4450 — juego/paseo.gd:260, juego/paseo.gd:270<br>
+- `paseo.encargo` — juego/copy/textos.md:4440 — juego/bolsillos.gd:222<br>
+  Llevarle el sobre a Elvira · Kiosco Los Primos A la derec…
+- `paseo.foto` — juego/copy/textos.md:4444 — juego/bolsillos.gd:224<br>
+  Mirar la foto de la estación Tiene el mismo número de rev…
+- `paseo.dorso` — juego/copy/textos.md:4448 — juego/paseo.gd:282, juego/paseo.gd:292<br>
   EL TALA    /    13 NOV 06    ·    24 DE 24
-- `paseo.vacio` — juego/copy/textos.md:4453 — juego/paseo.gd:173<br>
+- `paseo.vacio` — juego/copy/textos.md:4451 — juego/bolsillos.gd:179<br>
   Vacío
-- `paseo.usar` — juego/copy/textos.md:4456 — juego/paseo.gd:174<br>
-  [1] y [2]  Guardar lo que tenés en la mano o sacarlo del …
-- `paseo.grande` — juego/copy/textos.md:4459 — juego/paseo.gd:205<br>
-  Ahí no entraba. Podía guardar el atado, un encendedor, un…
-- `paseo.ocupado` — juego/copy/textos.md:4462 — juego/paseo.gd:191<br>
-  Para sacar eso tenía que tener la mano libre.
-- `paseo.sitio` — juego/copy/textos.md:4465 — juego/paseo.gd:195<br>
+- `paseo.usar` — juego/copy/textos.md:4454 — juego/bolsillos.gd:248<br>
+  Agarrá algo chico y elegí dónde guardarlo.
+- `paseo.grande` — juego/copy/textos.md:4457 — juego/paseo.gd:202<br>
+  Eso no entra. Probá con una lata, golosinas o un encendedor.
+
+## bolso
+
+- `bolso.bici` — juego/copy/textos.md:4460 — juego/paseo.gd:198<br>
+  Bajate de la bici para sacar algo.
+- `bolso.pucho` — juego/copy/textos.md:4463 — juego/paseo.gd:200<br>
+  Apagá el pucho antes de sacar algo.
+- `bolso.rojo` — juego/copy/textos.md:4466 — juego/paseo.gd:175<br>
+  Encendedor rojo
+- `bolso.azul` — juego/copy/textos.md:4469 — juego/paseo.gd:177<br>
+  Encendedor azul
+- `bolso.mano` — juego/copy/textos.md:4472 — juego/bolsillos.gd:207<br>
+  En la mano · {objeto}
+- `bolso.libre` — juego/copy/textos.md:4475 — juego/bolsillos.gd:207<br>
+  Manos libres
+- `bolso.vacio` — juego/copy/textos.md:4478 — juego/paseo.gd:221<br>
+  Está vacío. Agarrá algo chico para guardarlo.
+- `bolso.guardar` — juego/copy/textos.md:4481 — juego/bolsillos.gd:188<br>
+  GUARDAR ACÁ
+- `bolso.sacar` — juego/copy/textos.md:4484 — juego/bolsillos.gd:184<br>
+  SACAR
+- `bolso.cambiar` — juego/copy/textos.md:4487 — juego/bolsillos.gd:184<br>
+  INTERCAMBIAR
+- `bolso.atajos` — juego/copy/textos.md:4490 — juego/bolsillos.gd:250<br>
+  Elegí con un clic o usá las flechas y Enter.
+- `bolso.cerrar` — juego/copy/textos.md:4493 — juego/bolsillos.gd:254<br>
+  [Esc] Cerrar
+
+## paseo
+
+- `paseo.sitio` — juego/copy/textos.md:4496 — juego/paseo.gd:226<br>
   Necesitaba un poco de lugar adelante.
-- `paseo.atajo` — juego/copy/textos.md:4468 — juego/paseo.gd:84<br>
+- `paseo.atajo` — juego/copy/textos.md:4499 — juego/paseo.gd:87<br>
   [{bolso}]  Bolsillos
