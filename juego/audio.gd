@@ -191,6 +191,11 @@ const RADIOS := {
 	"mate_vacio": 1.4,
 }
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
+## Tope de voces de un solo disparo por canal (golpes, efectos con posición, pisadas, truenos, cuerpo).
+## Las fuentes se reusan: antes cada sonido, y cada letra de un diálogo, creaba y liberaba un reproductor.
+## Si el canal está lleno se corta la voz que empezó hace más tiempo.
+const VOCES := {"Efectos": 14, "Pasos": 3, "Alertas": 4, "Ambiente": 5, "Radio": 2}
+const VOCES_2D := {"Efectos": 4, "Ambiente": 3}
 
 
 func preparar_canales():
@@ -260,6 +265,12 @@ var silbido := 0.0
 var _viento: AudioStreamPlayer
 var _viento_adentro: AudioStreamPlayer
 var _silbidos: Array[AudioStreamPlayer3D] = []
+## Canal → fuentes de un solo disparo, de la que sonó hace más tiempo a la última.
+var _pool := {}
+var _pool_2d := {}
+## Las letras de los diálogos: un solo reproductor con polifonía y un azar de tres clips por voz.
+var _letra: AudioStreamPlayer
+var _letras := {}
 
 
 func _clip(id: String, repeat := false) -> AudioStreamWAV:
@@ -314,6 +325,66 @@ func _place(
 	return speaker
 
 
+## Una fuente 3D libre del canal de `id`, ya ubicada y con el clip puesto (sin bucle). La que devuelve
+## puede volver a usarse para otro sonido apenas termine: no guardarla para cortarla mucho después.
+func _uno(id: String, pos: Vector3, db: float, radius: float) -> AudioStreamPlayer3D:
+	var canal := canal_de(id)
+	var lista: Array = _pool.get(canal, []).filter(
+		func(f): return is_instance_valid(f) and not f.is_queued_for_deletion()
+	)
+	var speaker: AudioStreamPlayer3D = null
+	for f in lista:
+		if not f.playing:
+			speaker = f
+			break
+	if speaker == null:
+		if lista.size() < VOCES.get(canal, 6):
+			speaker = AudioStreamPlayer3D.new()
+			speaker.attenuation_filter_cutoff_hz = 6100.0
+			speaker.attenuation_filter_db = -12.0
+			add_child(speaker)
+		else:
+			speaker = lista[0]
+			speaker.stop()
+	lista.erase(speaker)
+	lista.append(speaker)
+	_pool[canal] = lista
+	speaker.bus = canal
+	speaker.stream = _clip(id)
+	speaker.volume_db = db
+	speaker.unit_size = radius
+	speaker.max_db = db
+	speaker.max_distance = maxf(12.0, radius * 6.0)
+	speaker.pitch_scale = 1.0
+	speaker.remove_meta("prioridad")
+	speaker.global_position = pos
+	return speaker
+
+
+## Lo mismo sin posición: truenos y sonidos del cuerpo.
+func _uno_2d(id: String, canal: String) -> AudioStreamPlayer:
+	var lista: Array = _pool_2d.get(canal, []).filter(is_instance_valid)
+	var voice: AudioStreamPlayer = null
+	for f in lista:
+		if not f.playing:
+			voice = f
+			break
+	if voice == null:
+		if lista.size() < VOCES_2D.get(canal, 3):
+			voice = AudioStreamPlayer.new()
+			add_child(voice)
+		else:
+			voice = lista[0]
+			voice.stop()
+	lista.erase(voice)
+	lista.append(voice)
+	_pool_2d[canal] = lista
+	voice.bus = canal
+	voice.stream = _clip(id)
+	voice.pitch_scale = 1.0
+	return voice
+
+
 func build(player: Node3D) -> void:
 	_player = player
 	player.get_viewport().audio_listener_enable_3d = true
@@ -343,8 +414,20 @@ func build(player: Node3D) -> void:
 	_truck.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_SQUARE_DISTANCE
 	_truck.max_distance = 0.0
 	for quien in ["mariana", "hombre", "ruben", "nico", "diego"]:
+		var azar := AudioStreamRandomizer.new()
+		azar.random_pitch = 1.05
+		azar.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
 		for i in 3:
-			_clip("voz_" + quien + str(i))
+			var clip := _clip("voz_" + quien + str(i))
+			if clip:
+				azar.add_stream(-1, clip)
+		if azar.streams_count > 0:
+			_letras[quien] = azar
+	_letra = AudioStreamPlayer.new()
+	_letra.bus = "Efectos"
+	_letra.volume_db = -19.0
+	_letra.max_polyphony = 3
+	add_child(_letra)
 	for id in GAIN:
 		_clip(id)
 	for m in MATERIALES:
@@ -415,17 +498,14 @@ func _process(delta: float) -> void:
 func trueno(id: String, cerca: bool) -> void:
 	if not GAIN.has(id):
 		return
-	var voice := AudioStreamPlayer.new()
-	voice.bus = "Ambiente"
-	voice.stream = _clip(id)
+	var voice := _uno_2d(id, "Ambiente")
 	voice.volume_db = GAIN[id] - 6.0 * (1.0 - _wet_mix) - (0.0 if cerca else 2.0)
 	voice.pitch_scale = _rng.randf_range(0.9, 1.05) * (1.0 if _wet_mix > 0.5 else 0.94)
-	add_child(voice)
-	voice.finished.connect(voice.queue_free)
 	voice.play()
 
 
-## Devuelve la fuente, por si hay que cortarla antes de tiempo (el perro que se calla de golpe).
+## Devuelve la fuente, por si hay que cortarla antes de tiempo (el perro que se calla de golpe). Salvo las
+## del perro, sale del pool: sirve para retocarla enseguida, no para guardarla.
 func play_fx(id: String, pos: Vector3) -> AudioStreamPlayer3D:
 	if not GAIN.has(id):
 		return null
@@ -433,8 +513,13 @@ func play_fx(id: String, pos: Vector3) -> AudioStreamPlayer3D:
 		seguir_motor(pos)
 		_motor.play()
 		return null
-	var voice := _place(id, pos, GAIN[id], RADIOS.get(id, 2.0))
-	voice.finished.connect(voice.queue_free)
+	# El perro guarda sus voces para contarlas, cortarlas y liberarlas (perro.gd): las suyas no se reusan.
+	if id.begins_with("perro_"):
+		var propia := _place(id, pos, GAIN[id], RADIOS.get(id, 2.0))
+		propia.finished.connect(propia.queue_free)
+		propia.play()
+		return propia
+	var voice := _uno(id, pos, GAIN[id], RADIOS.get(id, 2.0))
 	voice.play()
 	return voice
 
@@ -443,10 +528,9 @@ func play_fx(id: String, pos: Vector3) -> AudioStreamPlayer3D:
 func golpe(material: String, pos: Vector3, fuerza: float) -> void:
 	# La pelota del perro pica con su propio sonido.
 	var id := "perro_pique" if material == "pelota" else "golpe_" + material + str(_rng.randi_range(0, 2))
-	var voice := _place(id, pos, -9.0, 1.6)
+	var voice := _uno(id, pos, -9.0, 1.6)
 	voice.volume_db = -9.0 + linear_to_db(clampf(fuerza / 5.0, 0.06, 1.0))
 	voice.pitch_scale = _rng.randf_range(0.9, 1.1)
-	voice.finished.connect(voice.queue_free)
 	voice.play()
 
 
@@ -464,19 +548,12 @@ func bucle(id: String, nodo: Node3D, db: float, radio := 2.0) -> AudioStreamPlay
 
 # Pip de voz para el texto letra por letra.
 func voz(quien: String) -> void:
-	if not _player:
+	if not _player or not _letras.has(quien):
 		return
-	var clip := _clip("voz_" + quien + str(_rng.randi_range(0, 2)))
-	if clip == null:
-		return
-	var voice := AudioStreamPlayer.new()
-	voice.bus = "Efectos"
-	voice.stream = clip
-	voice.volume_db = -19.0
-	voice.pitch_scale = _rng.randf_range(0.95, 1.05)
-	add_child(voice)
-	voice.finished.connect(voice.queue_free)
-	voice.play()
+	# Con polifonía, play() suma una voz sin cortar la anterior; cambiar de quien habla las corta.
+	if _letra.stream != _letras[quien]:
+		_letra.stream = _letras[quien]
+	_letra.play()
 
 
 ## Deja sonando una sola capa de tensión (o ninguna con ""). El cruce dura unos segundos.
@@ -493,12 +570,8 @@ func tubos_tensos(valor: bool) -> void:
 func cuerpo(id: String) -> void:
 	if not GAIN.has(id):
 		return
-	var voice := AudioStreamPlayer.new()
-	voice.bus = "Efectos"
-	voice.stream = _clip(id)
+	var voice := _uno_2d(id, "Efectos")
 	voice.volume_db = GAIN[id]
-	add_child(voice)
-	voice.finished.connect(voice.queue_free)
 	voice.play()
 
 
@@ -534,8 +607,7 @@ func set_inside(inside: bool) -> void:
 func step(pos: Vector3, inside: bool) -> void:
 	_last_step = (_last_step + _rng.randi_range(1, 3)) % 4
 	var id := ("baldosa" if inside else "piedra") + str(_last_step)
-	var voice := _place(id, pos, -13.0, 2.0)
-	voice.finished.connect(voice.queue_free)
+	var voice := _uno(id, pos, -13.0, 2.0)
 	voice.pitch_scale = _rng.randf_range(0.94, 1.06)
 	voice.play()
 

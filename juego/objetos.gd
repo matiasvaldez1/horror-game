@@ -56,6 +56,13 @@ var _silencio := 2.0
 var _queja := 0.0
 ## Cuántos golpes se oyeron por actor: solo el último lo suelta.
 var _golpes := {}
+## Los cuerpos que recorre _physics_process: los despiertos, la mano y los que se acaban de dormir (una
+## vuelta más, para el rescate del techo). Se llena con sleeping_state_changed y con un barrido corto cada
+## BARRIDO ticks para lo que otro script despierta, descongela o muestra a mano: `sleeping = false` no
+## emite la señal. Antes se recorrían los ~50 en cada tick, con metas incluso para los dormidos.
+var _despiertos := {}
+var _barrido := 0
+const BARRIDO := 4
 var _azar := RandomNumberGenerator.new()
 
 
@@ -454,6 +461,8 @@ func nuevo(
 	b.position = pos + Vector3.UP * (alto * .5 + .004)
 	b.rotation.y = _azar.randf_range(-.3, .3) if forma != "birome" else .4
 	lista.append(b)
+	_despiertos[b] = true
+	b.sleeping_state_changed.connect(func(): _despiertos[b] = true)
 	_inicio[b] = b.transform
 	return b
 
@@ -757,23 +766,36 @@ func _physics_process(dt: float):
 		_sostener(dt)
 	if carga >= 0.0:
 		carga += dt
-	for b in lista:
-		# Dormido arriba del techo del shop o de la marquesina no lo alcanza ninguna mira: vuelve a su
-		# lugar, como lo que cae del mapa. Lo del mate lo rescata mate.gd con la misma altura, y la pelota
-		# del perro, perro.gd: su lugar es la cucha y la repone solo cuando Nico no la mira.
-		if (
-			b.sleeping
-			and b != mano
-			and not b.freeze
-			and b.visible
-			and b.global_position.y > 3.3
-			and not _del_mate(b)
-			and b != j.perro.pelota
-		):
-			reponer(b)
+	_barrido -= 1
+	if _barrido <= 0:
+		_barrido = BARRIDO
+		for b in lista:
+			if not b.sleeping and not b.freeze and b.visible:
+				_despiertos[b] = true
+	if mano:
+		_despiertos[mano] = true
+	for b: RigidBody3D in _despiertos.keys():
+		# Lo que salió de la lista (las bolsas de basura las maneja tareas.gd) no se recorre.
+		if not is_instance_valid(b) or not _inicio.has(b):
+			_despiertos.erase(b)
 			continue
 		if b.sleeping or b.freeze or not b.visible:
+			_despiertos.erase(b)
 			b.set_meta("v", Vector3.ZERO)
+			# Dormido arriba del techo del shop o de la marquesina no lo alcanza ninguna mira: vuelve a su
+			# lugar, como lo que cae del mapa. Lo del mate lo rescata mate.gd con la misma altura, y la pelota
+			# del perro, perro.gd: su lugar es la cucha y la repone solo cuando Nico no la mira.
+			if (
+				b.sleeping
+				and b != mano
+				and not b.freeze
+				and b.visible
+				and b.global_position.y > 3.3
+				and not _del_mate(b)
+				and b != j.perro.pelota
+			):
+				reponer(b)
+				_despiertos[b] = true
 			continue
 		# En caída libre no hay contactos: el rescate va antes de filtrar por golpes.
 		if b.global_position.y < -2.0:

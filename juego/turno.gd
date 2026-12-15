@@ -2,6 +2,16 @@ extends Node
 const Copy = preload("res://copy.gd")
 
 const Taller = preload("res://taller.gd")
+## Capas de dibujo por habitación (número de capa, de 1 a 20): lo de adentro de la gomería, el baño y el
+## depósito. La cámara que dibuja la vista apaga la capa cuando está donde las paredes lo tapan entero
+## (habitaciones()). La 13 a la 17 las usa personas.gd para la luz de las caras.
+const CAPA_GOMERIA := 20
+const CAPA_BANO := 19
+const CAPA_DEPOSITO := 18
+## Lo que entra en el baño y en el depósito: cajas apenas metidas adentro de las paredes, así las paredes
+## (que también se ven desde afuera) y las mallas fundidas por celda quedan en la capa de siempre.
+const BANO := Rect2(9.15, -3.85, 2.7, 2.7)
+const DEPOSITO := Rect2(5.1, .15, 3.3, 4.7)
 ## Un clic más corto que esto, con algo en la mano y un [E] a la vista, usa en vez de revolear.
 const CLIC_CORTO := .15
 var g := Taller.new()
@@ -11,6 +21,8 @@ var playa = preload("res://playa.gd").new()
 var nico = preload("res://nico.gd").new()
 var sonido = preload("res://audio.gd").new()
 var vista := SubViewport.new()
+## La vista 3D escalada en la ventana.
+var pantalla: TextureRect
 var mundo := Node3D.new()
 var hud = preload("res://hud.gd").new()
 var historia = preload("res://episodio.gd").new()
@@ -81,7 +93,7 @@ func _ready():
 		afueras = preload("res://afueras.gd").new()
 		mundo.add_child(afueras)
 		afueras.build(self)
-	var pantalla := TextureRect.new()
+	pantalla = TextureRect.new()
 	pantalla.texture = vista.get_texture()
 	pantalla.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	pantalla.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -101,6 +113,8 @@ func _ready():
 	mundo.add_child(titulo)
 	titulo.montar(self)
 	clima.montar(self)
+	# Ajustes ya cargó la calidad, pero el rayo, las afueras y las gotas de la portada se arman después.
+	aplicar_calidad(ajustes.CALIDADES[ajustes.valores.calidad])
 	if not prueba or "--historia" in OS.get_cmdline_user_args():
 		gente.build(g)
 		historia.preparar(self, gente, ui)
@@ -114,6 +128,122 @@ func _ready():
 			dev.montar(self)
 	else:
 		call_deferred("probar")
+	precalentar()
+	_separar_habitaciones()
+	_acortar_letras()
+
+
+## Pasa a su capa lo que está adentro de cada habitación. Solo mallas quietas: nada que cuelgue de un
+## cuerpo, de la gente, del perro o de los objetos sueltos (se mueven de habitación).
+func _separar_habitaciones():
+	for n in gomeria.find_children("*", "GeometryInstance3D", true, false):
+		n.layers = 1 << (CAPA_GOMERIA - 1)
+	for raiz in [edificio, local, mostrador, tareas, mate]:
+		for n in raiz.find_children("*", "GeometryInstance3D", true, false):
+			if not n.is_inside_tree() or _se_mueve(n, raiz) or n.layers != 1:
+				continue
+			var caja: AABB = n.global_transform * n.get_aabb()
+			for h in [[BANO, CAPA_BANO], [DEPOSITO, CAPA_DEPOSITO]]:
+				var r: Rect2 = h[0]
+				if r.encloses(Rect2(caja.position.x, caja.position.z, caja.size.x, caja.size.z)) and caja.end.y < 2.7:
+					n.layers = 1 << (h[1] - 1)
+
+
+## Cada Label3D es una llamada de dibujo. En la vista de 576x324 una letra de 4 cm a más de 250 veces su
+## alto ocupa menos de un píxel: ahí se deja de dibujar. Lo que ya trae su rango (afueras) no se toca.
+func _acortar_letras():
+	for raiz in [edificio, playa, local, mostrador, tareas, gomeria, mate]:
+		for n in raiz.find_children("*", "Label3D", true, false):
+			if n.visibility_range_end == 0.0:
+				n.visibility_range_end = maxf(n.font_size * n.pixel_size * n.global_basis.get_scale().y * 250.0, 4.0)
+
+
+func _se_mueve(n: Node, raiz: Node) -> bool:
+	var p := n.get_parent()
+	while p and p != raiz:
+		if p is PhysicsBody3D and not p is StaticBody3D:
+			return true
+		p = p.get_parent()
+	return false
+
+
+## Prende y apaga las capas de habitación de la cámara que dibuja, según dónde está. La gomería no se ve
+## desde adentro del shop, el depósito, el pasillo o el baño; el baño, solo desde el depósito, el pasillo
+## o él mismo; el depósito, desde adentro (o desde muy cerca, por la ventana).
+func habitaciones():
+	var cam := vista.get_camera_3d()
+	if cam == null:
+		return
+	var c := cam.global_position
+	var adentro_de_algo := interior(c) and not gomeria.interior(c)
+	cam.set_cull_mask_value(CAPA_GOMERIA, not adentro_de_algo)
+	cam.set_cull_mask_value(CAPA_BANO, c.x > 4.9 and c.x < 12.5 and c.z > -4.5 and c.z < 5.5)
+	var cerca := Vector2(c.x, c.z).distance_to(DEPOSITO.get_center()) < 6.0
+	cam.set_cull_mask_value(CAPA_DEPOSITO, adentro_de_algo or cerca)
+
+
+func _process(_dt):
+	habitaciones()
+
+
+## Dibuja durante la carga una copia diminuta de cada material del mundo (también de lo oculto y de lo
+## anotado con g.precalentar): así nada compila su sombreador en pleno juego. Compatibility arma una
+## variante por situación de luz, así que hay tres juegos de copias (sin luces, con una omni y con una omni
+## con sombra) y un segundo cuadro, solo con el primero, con el rayo (la sombra direccional del relámpago). La vista queda tapada
+## esos cuadros: la compilación es parte de la carga y no congela la portada.
+func precalentar():
+	if DisplayServer.get_name() == "headless":
+		return
+	await get_tree().process_frame
+	var cam := vista.get_camera_3d()
+	if cam == null or not is_inside_tree():
+		return
+	pantalla.visible = false
+	var juegos: Array[Node3D] = []
+	for k in 3:
+		var lado := (k - 1) * .08
+		var juego: Node3D = g.calentar(mundo, cam, lado)
+		juegos.append(juego)
+		if k > 0:
+			var luz := OmniLight3D.new()
+			luz.omni_range = .03
+			luz.light_energy = 0.0
+			luz.shadow_enabled = k == 2
+			luz.position = juego.position
+			juego.add_sibling(luz)
+			juegos.append(luz)
+	clima.calentar_rayo(false)
+	await RenderingServer.frame_post_draw
+	# El rayo solo con el juego sin luces: con los tres, el cuadro tardaba el doble.
+	for n in juegos.slice(1):
+		n.queue_free()
+	clima.calentar_rayo(true)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	juegos[0].queue_free()
+	pantalla.visible = true
+
+
+## Aplica una fila de ajustes.CALIDADES: [multimuestreo, escala de la vista, sombras, lluvia, pasto,
+## distancia]. Lo que no se toca en Alta queda igual que siempre.
+func aplicar_calidad(c: Array):
+	vista.msaa_3d = c[0]
+	vista.size = Vector2i((Vector2(576, 324) * float(c[1])).round())
+	# Solo el foco de la caja y el rayo proyectan sombra: se guarda cuál la tenía para poder volver.
+	for l in mundo.find_children("*", "Light3D", true, false):
+		if not l.has_meta("sombra"):
+			l.set_meta("sombra", l.shadow_enabled)
+		l.shadow_enabled = l.get_meta("sombra") and c[2]
+	clima.densidad(c[3])
+	if afueras:
+		for n in afueras.get_children():
+			if n is MultiMeshInstance3D and n.name.begins_with("pasto"):
+				var mm: MultiMesh = n.multimesh
+				mm.visible_instance_count = -1 if c[4] >= 1.0 else int(mm.instance_count * c[4])
+		for n in afueras.find_children("*", "GeometryInstance3D", true, false):
+			if not n.has_meta("rango"):
+				n.set_meta("rango", n.visibility_range_end)
+			n.visibility_range_end = n.get_meta("rango") * c[5]
 
 
 func ambiente():

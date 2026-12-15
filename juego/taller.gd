@@ -847,3 +847,116 @@ func mensula(parent: Node3D, pos: Vector3, ancho: float, caida: float, yaw := 0.
 			0.0,
 			yaw
 		)
+
+
+# --- Precalentado de sombreadores ---
+# Compatibility compila el sombreador de un material (y cada variante: instanciado, sombra, luces) la
+# primera vez que se dibuja, en pleno cuadro: un personaje que aparece, un cartel lejano o la noche de las
+# 03:12 congelaban 70-140 ms. `calentar` dibuja durante la carga, detrás de la portada, una copia diminuta
+# de cada material del árbol, también de lo que está oculto. Lo que se arma después, en pleno juego, se
+# anota al crearlo con `g.precalentar(material)` (y la malla si es una MultiMesh o lleva colores por
+# vértice): la referencia queda viva acá, así BaseMaterial3D no libera el sombreador cuando nadie lo usa.
+var _anotados: Array = []
+var _vivos: Array[Material] = []
+
+
+## Registra un material que va a aparecer en pleno juego. Se puede llamar antes o después de calentar():
+## lo que llega tarde se dibuja en el próximo calentar() o se calienta solo con `calentar_ya`.
+func precalentar(material: Material, malla: Mesh = null) -> void:
+	if material == null or material in _vivos:
+		return
+	_vivos.append(material)
+	_anotados.append([material, malla])
+
+
+## Arma bajo `camara` las copias diminutas de cada material de `raiz` y de los anotados, corridas `lado`
+## metros a un costado. Hay que dejarlas un par de cuadros dibujadas y liberar el nodo que devuelve.
+func calentar(raiz: Node, camara: Camera3D, lado := 0.0) -> Node3D:
+	var nodo := Node3D.new()
+	nodo.name = "calentador"
+	camara.add_child(nodo)
+	# Delante del plano cercano y del tamaño de una mota: se dibuja (pasa el recorte) pero no se ve.
+	nodo.position = Vector3(lado, 0, -maxf(camara.near * 4.0, .2))
+	nodo.scale = Vector3.ONE * .0004
+	var vistos := {}
+	var cuadrado := QuadMesh.new()
+	for n in raiz.find_children("*", "GeometryInstance3D", true, false):
+		if n.get_parent() == nodo:
+			continue
+		if n is MeshInstance3D:
+			if n.mesh == null:
+				continue
+			var mats: Array = [n.material_override, n.material_overlay]
+			for i in n.mesh.get_surface_count():
+				mats.append(n.get_surface_override_material(i))
+				mats.append(n.mesh.surface_get_material(i))
+			for m in mats:
+				_copia(nodo, vistos, m, n.mesh, n.cast_shadow, false)
+		elif n is MultiMeshInstance3D:
+			var mm: MultiMesh = n.multimesh
+			if mm == null or mm.mesh == null:
+				continue
+			_copia(nodo, vistos, n.material_override, mm.mesh, n.cast_shadow, true, mm.use_colors, mm.use_custom_data)
+			for i in mm.mesh.get_surface_count():
+				_copia(nodo, vistos, mm.mesh.surface_get_material(i), mm.mesh, n.cast_shadow, true, mm.use_colors)
+		elif n is CPUParticles3D:
+			if n.mesh == null:
+				continue
+			_copia(nodo, vistos, n.material_override, n.mesh, n.cast_shadow, true, true, true)
+			for i in n.mesh.get_surface_count():
+				_copia(nodo, vistos, n.mesh.surface_get_material(i), n.mesh, n.cast_shadow, true, true, true)
+		elif n is Label3D or n is SpriteBase3D:
+			# Sus materiales los arma el motor según las banderas: una copia por combinación.
+			var clave := [n.get_class(), n.shaded, n.double_sided, n.no_depth_test, n.fixed_size, n.billboard]
+			clave.append_array([n.alpha_cut, n.texture_filter, n.get("transparent"), n.material_override])
+			if vistos.has(str(clave)):
+				continue
+			vistos[str(clave)] = true
+			var copia: GeometryInstance3D = n.duplicate(0)
+			copia.visible = true
+			copia.visibility_range_end = 0.0
+			copia.transform = Transform3D.IDENTITY
+			if copia is Label3D:
+				copia.text = "a"
+			nodo.add_child(copia)
+	for a in _anotados:
+		var malla: Mesh = a[1] if a[1] else cuadrado
+		_copia(nodo, vistos, a[0], malla, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, false)
+	return nodo
+
+
+func _copia(
+	nodo: Node3D,
+	vistos: Dictionary,
+	m: Material,
+	malla: Mesh,
+	sombra: int,
+	multi: bool,
+	colores := false,
+	datos := false
+) -> void:
+	if m == null:
+		return
+	var clave := [m.get_instance_id(), multi, colores, datos, sombra]
+	if vistos.has(clave):
+		return
+	vistos[clave] = true
+	var g3: GeometryInstance3D
+	if multi:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = colores
+		mm.use_custom_data = datos
+		mm.mesh = malla
+		mm.instance_count = 1
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		g3 = mmi
+	else:
+		var mi := MeshInstance3D.new()
+		mi.mesh = malla
+		g3 = mi
+	g3.material_override = m
+	g3.cast_shadow = sombra
+	g3.extra_cull_margin = 1.0
+	nodo.add_child(g3)

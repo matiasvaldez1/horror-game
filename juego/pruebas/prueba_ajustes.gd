@@ -104,6 +104,19 @@ func ejecutar():
 	clic(a.controles.campo, .85)
 	clic(a.controles.sensibilidad, .8)
 	verificar(not j.nico.balanceo and j.nico.cam.fov > 75 and j.nico.sensibilidad > .004, "cámara")
+	# Alta, Media, Baja: sin multimuestreo ni sombras y la vista al 75 %.
+	clic(a.controles.calidad)
+	verificar(a.valores.calidad == "Media" and j.vista.msaa_3d == Viewport.MSAA_2X, "calidad media")
+	clic(a.controles.calidad)
+	verificar(
+		(
+			a.valores.calidad == "Baja"
+			and j.vista.size == Vector2i(432, 243)
+			and j.vista.msaa_3d == Viewport.MSAA_DISABLED
+			and not j.clima._rayo.shadow_enabled
+		),
+		"calidad baja"
+	)
 	esc()
 	verificar(not a.visible and j.ui.visible and j.ui.modo == "inicio" and not a.muestra.playing, "volver a portada")
 	j.sonido.apagar()
@@ -111,6 +124,7 @@ func ejecutar():
 	await escena()
 	a = j.ajustes
 	verificar(a.valores.Master == nivel and AudioServer.is_bus_mute(0) and not j.nico.balanceo, "persistencia")
+	verificar(a.valores.calidad == "Baja" and j.vista.size == Vector2i(432, 243), "persistencia de la calidad")
 	verificar(AudioServer.bus_count == 6, "sin duplicar canales")
 	j.historia.ritmo = ""
 	clic(j.ui.botones[0])
@@ -150,7 +164,8 @@ func ejecutar():
 	for b in a.get_children():
 		if b is Button and b.text == "Restablecer":
 			clic(b)
-	verificar(a.valores == a.INICIAL and not AudioServer.is_bus_mute(0), "restablecer")
+	verificar(a.valores == a.iniciales() and not AudioServer.is_bus_mute(0), "restablecer")
+	verificar(j.vista.size == Vector2i(576, 324) and j.clima._rayo.shadow_enabled, "restablecer la calidad")
 	for b in a.get_children():
 		if b is Button and b.text.begins_with("Volver"):
 			clic(b)

@@ -65,6 +65,7 @@ func build(helper) -> void:
 	_ruta()
 	_campo()
 	_unir_detalles()
+	g.fundir(self)
 	estacionar("dos")
 	carga(1.0)
 

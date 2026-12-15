@@ -2,8 +2,13 @@ extends SceneTree
 ## Medición de rendimiento por vista y presupuesto vigilado. Ver docs/auditorias/RENDIMIENTO-0.7.md.
 ## Con ventana y sin vsync (la lluvia no se arma en headless):
 ##   "./Jugar Turno Noche.command" --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd
-## Opciones (después de --): --segundos 4  --vsync  --csv <ruta>  --presupuesto  --msaa 0|2|4|8  --escala 0.5..1
-## Con --presupuesto sale con código 1 si alguna vista pasa los topes de PRESUPUESTO.
+## Opciones (después de --): --segundos 4  --vsync  --csv <ruta>  --presupuesto  --calidad Alta|Media|Baja
+##   --msaa 0|2|4|8  --escala 0.5..1  --sin-etapas  --desglose
+## Con --presupuesto sale con código 1 si alguna vista pasa los topes de PRESUPUESTO, si un tirón pasa
+## TIRON_MAX o si el peor cuadro de un cambio de etapa pasa ETAPA_MAX.
+## Orden: carga y portada; barrido de las 21 etapas desde la carga limpia (como las salta el panel F1, con
+## la historia corriendo: lo que compila en pleno juego aparece acá); se recarga la escena y se miden las
+## vistas en modo Explorar, el salto de las 03:12 y el relámpago.
 const Escenas = preload("res://escenas_dev.gd")
 
 ## Topes por vista medidos en la Mac de desarrollo sin vsync. Holgados a propósito: atrapan regresiones
@@ -18,7 +23,15 @@ const PRESUPUESTO := {
 	"gomeria": [10.0, 600, 40.0],
 	"climax_caja": [10.0, 900, 40.0],
 	"climax_playon": [10.0, 600, 40.0],
+	"campo": [10.0, 600, 40.0],
+	"pueblo": [10.0, 600, 40.0],
 }
+## Peor cuadro admitido en el segundo que sigue a la entrada a una etapa, con la historia andando. La
+## llamada del salto (rearmar el turno como el panel F1, ~30 ms a las 03:12) se anota aparte: en el juego
+## las etapas no se saltan.
+const ETAPA_MAX := 50.0
+## Segundos que se mira cada etapa después de entrar.
+const ETAPA_SEGUNDOS := 1.2
 ## Ningún cambio de etapa puede congelar más que esto, sumando la llamada y los dos cuadros que siguen
 ## (el salto de las 03:12 llegaba a ~185 ms: 70 de armado y 115 de compilar un sombreador).
 const TIRON_MAX := 60.0
@@ -31,9 +44,12 @@ var filas := []
 var excedidos := []
 var sin_dibujar := []
 var _vista_rid: RID
+var _ajustes := "user://medir_rendimiento_%d.cfg" % OS.get_process_id()
 
 
 func _initialize():
+	# Las preferencias del jugador (calidad, pantalla completa) no se mezclan con la medición.
+	set_meta(&"tn_archivo_ajustes", _ajustes)
 	var args := OS.get_cmdline_user_args()
 	for i in args.size():
 		if args[i] == "--segundos" and i + 1 < args.size():
@@ -90,6 +106,7 @@ func medir(nombre: String):
 	await cuadros(30)
 	var tiempos := PackedFloat64Array()
 	var llamadas := 0.0
+	var llamadas_vista := 0.0
 	var objetos := 0.0
 	var primitivas := 0.0
 	var proceso := 0.0
@@ -107,6 +124,11 @@ func medir(nombre: String):
 		antes = ahora
 		n += 1
 		llamadas += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		llamadas_vista += RenderingServer.viewport_get_render_info(
+			_vista_rid,
+			RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+			RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
+		)
 		objetos += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
 		primitivas += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 		proceso += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
@@ -131,6 +153,7 @@ func medir(nombre: String):
 		"peor": orden[n - 1],
 		"fps": 1000.0 * n / suma,
 		"llamadas": llamadas / n,
+		"llamadas_vista": llamadas_vista / n,
 		"objetos": objetos / n,
 		"primitivas": primitivas / n,
 		"proceso": proceso / n,
@@ -146,7 +169,7 @@ func medir(nombre: String):
 	filas.append(fila)
 	print(
 		(
-			"  %-14s %6.2f ms  p95 %6.2f  peor %6.2f  (%4.0f fps)  llamadas %5.0f  objetos %5.0f  prim %7.0f  proc %5.2f  fís %5.2f  rcpu %5.2f  rgpu %5.2f  nodos %5d  vram %5.1f MB  tex %5.1f MB  sonando %2d  activos %3d"
+			"  %-14s %6.2f ms  p95 %6.2f  peor %6.2f  (%4.0f fps)  llamadas %5.0f (vista %4.0f)  objetos %5.0f  prim %7.0f  proc %5.2f  fís %5.2f  rcpu %5.2f  rgpu %5.2f  nodos %5d  vram %5.1f MB  tex %5.1f MB  sonando %2d  activos %3d"
 			% [
 				nombre,
 				fila.ms,
@@ -154,6 +177,7 @@ func medir(nombre: String):
 				fila.peor,
 				fila.fps,
 				fila.llamadas,
+				fila.llamadas_vista,
 				fila.objetos,
 				fila.primitivas,
 				fila.proceso,
@@ -202,6 +226,12 @@ func ejecutar():
 	DisplayServer.window_set_vsync_mode(
 		DisplayServer.VSYNC_ENABLED if "--vsync" in OS.get_cmdline_user_args() else DisplayServer.VSYNC_DISABLED
 	)
+	# La calidad va en el ajustes.cfg de la medición, como la guarda el jugador: se aplica antes del precalentado.
+	var calidad := _arg("--calidad", "")
+	if calidad != "":
+		var cfg := ConfigFile.new()
+		cfg.set_value("ajustes", "calidad", calidad)
+		cfg.save(_ajustes)
 	var t0 := Time.get_ticks_usec()
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
@@ -217,18 +247,8 @@ func ejecutar():
 		)
 	)
 	filas.append({"vista": "carga", "ms": armado, "peor": primero})
+	_preparar_vista()
 	_luces()
-	_vista_rid = j.vista.get_viewport_rid()
-	RenderingServer.viewport_set_measure_render_time(_vista_rid, true)
-	var msaa := _arg("--msaa", "")
-	if msaa != "":
-		j.vista.msaa_3d = {
-			"0": Viewport.MSAA_DISABLED, "2": Viewport.MSAA_2X, "4": Viewport.MSAA_4X, "8": Viewport.MSAA_8X
-		}[msaa]
-	var escala := float(_arg("--escala", "1"))
-	if escala < 1.0:
-		j.vista.size = Vector2i(Vector2(576, 324) * escala)
-	print("  vista %s · msaa %d · %s" % [j.vista.size, j.vista.msaa_3d, RenderingServer.get_video_adapter_name()])
 	# Los primeros cuadros compilan sombreadores: se miden aparte como tirón de arranque.
 	var peor := 0.0
 	var antes := Time.get_ticks_usec()
@@ -240,6 +260,16 @@ func ejecutar():
 	print("  arranque: peor de los primeros 90 cuadros %.1f ms" % peor)
 	filas.append({"vista": "arranque", "ms": 0.0, "peor": peor})
 	await medir("portada")
+	if not "--sin-etapas" in OS.get_cmdline_user_args():
+		await etapas()
+		# Las vistas se miden en modo Explorar, sobre un turno recién cargado.
+		await j.apagar_audio_de_prueba()
+		change_scene_to_file("res://turno.tscn")
+		await scene_changed
+		await process_frame
+		j = current_scene
+		_preparar_vista()
+		await cuadros(60)
 	j.ui.aceptada.emit(j.ui.opciones.find("Explorar la estación"))
 	await create_timer(1.0).timeout
 	j.prueba = true
@@ -259,6 +289,12 @@ func ejecutar():
 	await medir("bano")
 	camara(Vector3(-14.34, 1.7, 1.9), Vector3(-13.6, 1.2, 7.6))
 	await medir("gomeria")
+	# Afuera, antes de las 03:12: en el clímax el playón queda cerrado y Nico no sale.
+	if j.afueras:
+		camara(Vector3(2, 1.7, -15), Vector3(10, 1.2, -50))
+		await medir("campo")
+		camara(Vector3(50, 1.7, 40), Vector3(62, 1.5, 80))
+		await medir("pueblo")
 	# El salto a las 03:12: lo que cambia de golpe, primero por partes y después todo junto.
 	await cronometrar("de_madrugada", func(): j.tareas.de_madrugada())
 	j.tareas.reiniciar()
@@ -277,6 +313,7 @@ func ejecutar():
 		_guardar()
 	# Con quit() en el mismo cuadro que apagar() quedaban vivos los playbacks del trueno.
 	await j.apagar_audio_de_prueba()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_ajustes))
 	for e in excedidos:
 		printerr("PRESUPUESTO EXCEDIDO ", e)
 	for e in sin_dibujar:
@@ -286,6 +323,68 @@ func ejecutar():
 		return
 	print("MEDICION OK · ", excedidos.size(), " excedidos")
 	quit(0)
+
+
+## Calidad, multimuestreo y escala pedidos por línea de comandos, y la medición de tiempos de la vista.
+func _preparar_vista():
+	var calidad := _arg("--calidad", "")
+	if calidad != "" and j.ajustes.has_method("calidad"):
+		j.ajustes.calidad(calidad)
+	_vista_rid = j.vista.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(_vista_rid, true)
+	var msaa := _arg("--msaa", "")
+	if msaa != "":
+		j.vista.msaa_3d = {
+			"0": Viewport.MSAA_DISABLED, "2": Viewport.MSAA_2X, "4": Viewport.MSAA_4X, "8": Viewport.MSAA_8X
+		}[msaa]
+	var escala := float(_arg("--escala", "1"))
+	if escala < 1.0:
+		j.vista.size = Vector2i(Vector2(576, 324) * escala)
+	print(
+		(
+			"  vista %s · msaa %d · calidad %s · %s"
+			% [
+				j.vista.size,
+				j.vista.msaa_3d,
+				j.ajustes.valores.get("calidad", "-"),
+				RenderingServer.get_video_adapter_name()
+			]
+		)
+	)
+
+
+## Entra a cada etapa como el panel F1, con la historia corriendo, y anota el peor cuadro del segundo
+## siguiente. Va antes que las vistas: lo que compila un sombreador nuevo en pleno juego se ve acá.
+func etapas():
+	j.ui.aceptada.emit(j.ui.opciones.find("Empezar la historia"))
+	await cuadros(10)
+	# Sin foco la ventana pausa el juego: acá no.
+	var despausar := func():
+		if j.pausa:
+			j.poner_pausa(false)
+	process_frame.connect(despausar)
+	var peor_total := 0.0
+	for i in Escenas.ESCENAS.size():
+		var id: String = Escenas.ESCENAS[i][0]
+		await process_frame
+		var t0 := Time.get_ticks_usec()
+		Escenas.iniciar(j, i, true, false)
+		var antes := Time.get_ticks_usec()
+		var llamada := (antes - t0) / 1000.0
+		var peor := 0.0
+		var fin := t0 + int(ETAPA_SEGUNDOS * 1e6)
+		while Time.get_ticks_usec() < fin:
+			await process_frame
+			var ahora := Time.get_ticks_usec()
+			peor = maxf(peor, (ahora - antes) / 1000.0)
+			antes = ahora
+		peor_total = maxf(peor_total, peor)
+		print("  etapa %-12s llamada %6.1f ms   peor cuadro %6.1f ms" % [id, llamada, peor])
+		filas.append({"vista": "etapa " + id, "ms": llamada, "peor": peor})
+		if peor > ETAPA_MAX:
+			excedidos.append("etapa %s: peor cuadro %.1f ms > %.0f" % [id, peor, ETAPA_MAX])
+	process_frame.disconnect(despausar)
+	print("  etapas: peor cuadro de todas %.1f ms" % peor_total)
 
 
 ## Cuántas luces hay prendidas y cuántas proyectan sombra: en Compatibility cada luz que toca una malla
@@ -365,6 +464,7 @@ func _guardar():
 		"peor",
 		"fps",
 		"llamadas",
+		"llamadas_vista",
 		"objetos",
 		"primitivas",
 		"proceso",

@@ -124,6 +124,27 @@ func montar(juego):
 	_proximo = azar.randf_range(25, 60)
 
 
+## Fracción de gotas de la calidad gráfica (1 en Alta): las capas de cada zona, la de las afueras que
+## sigue a Nico y la de la portada.
+func densidad(f: float):
+	var todas: Array = _capas.map(func(c): return c.nodo)
+	if j and j.afueras and j.afueras.get("_lluvia"):
+		todas.append(j.afueras.get("_lluvia"))
+	if j and j.titulo.gotas:
+		todas.append(j.titulo.gotas)
+	for nodo: CPUParticles3D in todas:
+		if not nodo.has_meta("gotas"):
+			nodo.set_meta("gotas", nodo.amount)
+		var n := maxi(8, roundi(nodo.get_meta("gotas") * f))
+		if nodo.amount != n:
+			nodo.amount = n
+
+
+## Prende (a cero) o apaga el rayo para el precalentado de turno.gd: compila la sombra direccional.
+func calentar_rayo(valor: bool):
+	_calentar = 3 if valor else 0
+
+
 ## Lleva el clima a un estado y lo sostiene unos segundos. Después vuelve a cambiar solo.
 func forzar(estado: String, segundos: float):
 	if not ESTADOS.has(estado):

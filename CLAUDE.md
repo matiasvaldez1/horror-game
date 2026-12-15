@@ -59,6 +59,16 @@ Todas tienen que terminar con 0 fallos o 0 errores. En esta Mac no existe `timeo
 
 En la 0.6, `prueba_salto.gd` cubre el reloj atrasado, la espera con las manos ocupadas el salto de las 03:12 y 48 combinaciones de carteles de final. Las rutas de historia pasan por la ventanilla del camionero y comprueban el CSV en un archivo temporal. El de partidas reales está en `~/Library/Application Support/Godot/app_userdata/Turno Noche/ritmo.csv` en macOS. Revisar también los mensajes de Godot en el registro, incluso si el script devuelve cero.
 
+**Rendimiento (presupuesto vigilado, en cada versión).** Con ventana, sin vsync y sin tapar la ventana:
+
+```
+perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd -- --presupuesto --csv /tmp/rendimiento.csv
+```
+
+Sale con código 1 si una vista pasa sus topes (`PRESUPUESTO`: p95, llamadas de dibujo y peor cuadro), si un tirón pasa `TIRON_MAX` o si el peor cuadro del segundo que sigue a una de las 21 etapas pasa `ETAPA_MAX`. Barre las etapas desde una carga limpia (lo que compila un sombreador en pleno juego aparece ahí) y después mide las vistas sobre un turno recargado. `--calidad Baja` (o `--msaa 0 --escala .75`) simula un equipo modesto. Usa un `ajustes.cfg` propio. Las tablas y el detalle están en `docs/auditorias/RENDIMIENTO-0.9.md`; guardá el CSV de cada versión para comparar.
+
+Un material que aparece recién en pleno juego (no está en el árbol al cargar, ni siquiera oculto) se anota al crearlo con `g.precalentar(material)` (y la malla si es una MultiMesh): `turno.precalentar()` lo dibuja durante la carga junto con todo lo demás.
+
 Para revisar la cámara de Sergio y Mariana y los dos atajos de captura con imagen, corré `"./Jugar Turno Noche.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 --script res://pruebas/prueba_dialogos.gd`. El registro indica las rutas de las capturas temporales. La versión que usan el HUD y el panel sale de `config/version` en `project.godot`. Mantenela sincronizada con el preset de macOS.
 
 ## Copy
@@ -103,7 +113,7 @@ python3 herramientas/copy.py
 - `docs/diseno/RECURSOS.md`: guion de mezcla de sonido y recursos.
 - `docs/historico/PLAN-0.3.md`: el plan de objetos, mate, charlas y movimiento.
 - `docs/diseno/REVISION-TEORIA.md`: teoría de diseño aplicada al juego y pendientes por prioridad.
-- `docs/auditorias/`: auditorías 0.4, 0.5 y 0.8 y el plan de rendimiento; sus capturas están en `capturas/auditoria-0.4/`, `auditoria-0.5/` y `auditoria-0.8/`.
+- `docs/auditorias/`: auditorías 0.4, 0.5 y 0.8, el plan de rendimiento (0.7) y su aplicación con mediciones (0.9); sus capturas están en `capturas/auditoria-0.4/`, `auditoria-0.5/` y `auditoria-0.8/`.
 - `docs/guia/index.html`: guía visual del código.
 - `LEEME.md`: novedades por versión, controles y panel de desarrollo.
 

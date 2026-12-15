@@ -14,7 +14,16 @@ const INICIAL := {
 	"balanceo": true,
 	"pantalla": false,
 	"silencio": false,
-	"letra": "Normal"
+	"letra": "Normal",
+	"calidad": "Alta"
+}
+## Calidad gráfica: [multimuestreo, escala de la vista, sombras, lluvia, pasto, distancia]. La escala achica
+## la vista de 576x324 (se agranda igual, sin filtrar); lluvia y pasto son la fracción de gotas y matas; la
+## distancia multiplica el rango de lo lejano de las afueras. Alta es el juego tal como se diseñó.
+const CALIDADES := {
+	"Alta": [Viewport.MSAA_4X, 1.0, true, 1.0, 1.0, 1.0],
+	"Media": [Viewport.MSAA_2X, 1.0, true, .7, .6, .8],
+	"Baja": [Viewport.MSAA_DISABLED, .75, false, .45, .35, .6],
 }
 var NOMBRES := [
 	Copy.t("ajustes.general"),
@@ -60,8 +69,42 @@ func cargar(juego):
 				valor = clampi(valor, rango.x, rango.y)
 			if clave == "letra" and valor not in j.hud.ESCALAS:
 				continue
+			if clave == "calidad" and valor not in CALIDADES:
+				continue
 			valores[clave] = valor
+		# Quien ya tenía ajustes de antes de la calidad arranca con la sugerida para su placa.
+		if not cfg.has_section_key("ajustes", "calidad"):
+			valores.calidad = sugerida()
+	else:
+		valores.calidad = sugerida()
 	aplicar()
+
+
+## Alta salvo que la placa parezca integrada (Intel que no es Arc, las APU de AMD) o por software: Baja.
+func sugerida() -> String:
+	var placa := (
+		(RenderingServer.get_video_adapter_name() + " " + RenderingServer.get_video_adapter_vendor()).to_lower()
+	)
+	if "intel" in placa and not "arc" in placa:
+		return "Baja"
+	for marca in ["radeon(tm) graphics", "radeon graphics", "vega", "llvmpipe", "swiftshader", "software"]:
+		if marca in placa:
+			return "Baja"
+	return "Alta"
+
+
+## Los valores de fábrica, con la calidad que corresponde a esta placa.
+func iniciales() -> Dictionary:
+	var v := INICIAL.duplicate()
+	v.calidad = sugerida()
+	return v
+
+
+## Cambia la calidad gráfica sin guardar (la medición de rendimiento la fuerza así).
+func calidad(nombre: String):
+	if nombre in CALIDADES:
+		valores.calidad = nombre
+		j.aplicar_calidad(CALIDADES[nombre])
 
 
 func limites(clave: String) -> Vector2i:
@@ -87,6 +130,7 @@ func aplicar():
 	var escala: float = j.hud.ESCALAS[valores.letra]
 	if escala != j.hud.escala:
 		j.hud.reescalar(j, escala)
+	j.aplicar_calidad(CALIDADES[valores.calidad])
 	if DisplayServer.get_name() != "headless":
 		var ventana: Window = j.get_window()
 		var completa := ventana.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
@@ -147,8 +191,13 @@ func cambiar_letra():
 	cambiar("letra", nombres[(nombres.find(valores.letra) + 1) % nombres.size()])
 
 
+func cambiar_calidad():
+	var nombres: Array = CALIDADES.keys()
+	cambiar("calidad", nombres[(nombres.find(valores.calidad) + 1) % nombres.size()])
+
+
 func restablecer():
-	valores = INICIAL.duplicate()
+	valores = iniciales()
 	canal_prueba = "Master"
 	muestra.stop()
 	aplicar()
@@ -203,7 +252,10 @@ func refrescar():
 				{
 					"Chico": Copy.t("ajustes.chico"),
 					"Normal": Copy.t("ajustes.normal"),
-					"Grande": Copy.t("ajustes.grande")
+					"Grande": Copy.t("ajustes.grande"),
+					"Alta": Copy.t("ajustes.alta"),
+					"Media": Copy.t("ajustes.media"),
+					"Baja": Copy.t("ajustes.baja")
 				}
 				. get(valor, valor)
 			)
@@ -323,13 +375,18 @@ func montar():
 	texto(Copy.t("ajustes.camara_pantalla"), 619, 148, 410, 12, COBRE)
 	barra("sensibilidad", Copy.t("ajustes.sensibilidad"), 619, 191, 413, 173)
 	barra("campo", Copy.t("ajustes.campo_vision"), 619, 234, 413, 173)
-	interruptor("balanceo", Copy.t("ajustes.balanceo_caminar"), 619, 280, 413)
-	interruptor("pantalla", Copy.t("ajustes.pantalla_completa"), 619, 324, 413)
-	texto(Copy.t("ajustes.tamano_texto"), 619, 368, 300)
-	var letra := boton("", 619 + 413 - 110, 368, 110, cambiar_letra)
+	interruptor("balanceo", Copy.t("ajustes.balanceo_caminar"), 619, 277, 413)
+	interruptor("pantalla", Copy.t("ajustes.pantalla_completa"), 619, 320, 413)
+	texto(Copy.t("ajustes.tamano_texto"), 619, 363, 300)
+	var letra := boton("", 619 + 413 - 110, 363, 110, cambiar_letra)
 	controles["letra"] = letra
-	texto(Copy.t("ajustes.ajusta_volumen_probalo"), 619, 412, 418, 12, GRIS)
-	probar = boton("", 619, 456, 413, escuchar)
+	# Multimuestreo, resolución de la vista, sombras, lluvia, pasto y distancia: ver CALIDADES.
+	texto(Copy.t("ajustes.calidad"), 619, 406, 300)
+	var calidad_boton := boton("", 619 + 413 - 110, 406, 110, cambiar_calidad)
+	calidad_boton.tooltip_text = Copy.t("ajustes.calidad_ayuda")
+	controles["calidad"] = calidad_boton
+	texto(Copy.t("ajustes.ajusta_volumen_probalo"), 619, 449, 418, 12, GRIS)
+	probar = boton("", 619, 470, 413, escuchar)
 	boton(Copy.t("ajustes.restablecer"), 116, 542, 176, restablecer)
 	boton(Copy.t("ajustes.volver_esc"), 822, 542, 210, cerrar, true)
 	refrescar()

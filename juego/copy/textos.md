@@ -3004,6 +3004,21 @@ Pantalla completa
 `ajustes.tamano_texto`
 Tamaño de texto
 
+`ajustes.calidad`
+Calidad gráfica
+
+`ajustes.calidad_ayuda`
+Baja: sin suavizado ni sombras, vista al 75 % y menos lluvia y pasto. Para computadoras con video integrado.
+
+`ajustes.alta`
+Alta
+
+`ajustes.media`
+Media
+
+`ajustes.baja`
+Baja
+
 `ajustes.ajusta_volumen_probalo`
 Ajustá un volumen y probalo con el sonido de la caja.
 
