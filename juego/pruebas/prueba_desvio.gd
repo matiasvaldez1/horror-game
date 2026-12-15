@@ -322,9 +322,12 @@ func probar():
 		if partida == 0:
 			usar("fijo")
 			resp()
+			tiempo(44.5)
 			usar("planilla_relevo")
 			resp()
 			ver(d.paso == "entrega_copia", "llevar el original")
+			tiempo(9.)
+			ver(d.paso == "entrega_copia", "margen para cruzar el salón")
 			usar("ventana")
 			resp()
 		elif caso == 3:

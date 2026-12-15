@@ -595,7 +595,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   YPN    /    Duplicado  000842
 - `mundo.ticket.cuerpo` — juego/copy/textos.md:908 — juego/turno.gd:896<br>
   RUTA NACIONAL 3     ·     KM 412 14 NOV 2006             …
-- `mundo.monitor.camara_01_playon` — juego/copy/textos.md:919 — juego/desvio.gd:832, juego/turno.gd:901<br>
+- `mundo.monitor.camara_01_playon` — juego/copy/textos.md:919 — juego/desvio.gd:864, juego/turno.gd:901<br>
   Cámara 02    /    Playón
 - `mundo.monitor.desde_aca_veia` — juego/copy/textos.md:922 — juego/turno.gd:906<br>
   Desde acá se veía el surtidor dos.
@@ -1622,9 +1622,9 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   VIERNES 17 DE NOVIEMBRE DE 2006
 - `final.diario.titular` — juego/copy/textos.md:2632 — juego/episodio.gd:3101<br>
   Buscan a una mujer que viajaba por la ruta 3
-- `final.volver_titulo` — juego/copy/textos.md:2635 — juego/desvio.gd:377, juego/episodio.gd:3107<br>
+- `final.volver_titulo` — juego/copy/textos.md:2635 — juego/desvio.gd:394, juego/episodio.gd:3107<br>
   Volver al título
-- `final.salir` — juego/copy/textos.md:2638 — juego/desvio.gd:377, juego/episodio.gd:3107<br>
+- `final.salir` — juego/copy/textos.md:2638 — juego/desvio.gd:394, juego/episodio.gd:3107<br>
   Salir
 - `final.prompt.planilla` — juego/copy/textos.md:2641 — juego/episodio.gd:358<br>
   Leer la planilla de relevo
@@ -1772,7 +1772,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 - `personas.nombre.mariana` — juego/copy/textos.md:2866 — juego/personas.gd:315<br>
   Mariana
-- `personas.nombre.hombre` — juego/copy/textos.md:2869 — juego/desvio_actores.gd:115, juego/desvio_actores.gd:127, juego/personas.gd:317<br>
+- `personas.nombre.hombre` — juego/copy/textos.md:2869 — juego/desvio_actores.gd:115, juego/desvio_actores.gd:127, juego/desvio_micro.gd:71, juego/personas.gd:317<br>
   el hombre
 - `personas.nombre.ruben` — juego/copy/textos.md:2872 — juego/personas.gd:326<br>
   Rubén
@@ -2227,81 +2227,81 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## ayuda
 
-- `ayuda.atajo.ronda` — juego/copy/textos.md:3607 — juego/hud.gd:457<br>
+- `ayuda.atajo.ronda` — juego/copy/textos.md:3607 — juego/hud.gd:458<br>
   [{tecla_ronda}]  Ronda
-- `ayuda.atajo.celular` — juego/copy/textos.md:3610 — juego/hud.gd:455<br>
+- `ayuda.atajo.celular` — juego/copy/textos.md:3610 — juego/hud.gd:456<br>
   [{tecla_celular}]  Celular
-- `ayuda.volver` — juego/copy/textos.md:3613 — juego/hud.gd:290, juego/hud.gd:427<br>
+- `ayuda.volver` — juego/copy/textos.md:3613 — juego/hud.gd:290, juego/hud.gd:428<br>
   [{tecla_usar}]  Volver
-- `ayuda.dejar` — juego/copy/textos.md:3616 — juego/hud.gd:740<br>
+- `ayuda.dejar` — juego/copy/textos.md:3616 — juego/hud.gd:741<br>
   [{tecla_dejar}]  Dejar
-- `ayuda.inspeccionar` — juego/copy/textos.md:3619 — juego/hud.gd:742<br>
+- `ayuda.inspeccionar` — juego/copy/textos.md:3619 — juego/hud.gd:743<br>
   [{tecla_inspeccionar}]  Acercar / alejar
-- `ayuda.tirar` — juego/copy/textos.md:3622 — juego/hud.gd:744<br>
+- `ayuda.tirar` — juego/copy/textos.md:3622 — juego/hud.gd:745<br>
   [Clic sostenido]  Tirar
 - `ayuda.fuerza` — juego/copy/textos.md:3625 — juego/turno.gd:450<br>
   Fuerza  {barra}
-- `ayuda.girar` — juego/copy/textos.md:3628 — juego/hud.gd:746<br>
+- `ayuda.girar` — juego/copy/textos.md:3628 — juego/hud.gd:747<br>
   [Mouse o {tecla_girar}]  Girar
-- `ayuda.acercar` — juego/copy/textos.md:3631 — juego/hud.gd:748<br>
+- `ayuda.acercar` — juego/copy/textos.md:3631 — juego/hud.gd:749<br>
   [Rueda]  Acercar
-- `ayuda.enderezar` — juego/copy/textos.md:3634 — juego/hud.gd:750<br>
+- `ayuda.enderezar` — juego/copy/textos.md:3634 — juego/hud.gd:751<br>
   [{tecla_enderezar}]  Enderezar
-- `ayuda.sonido.trueno_cerca` — juego/copy/textos.md:3639 — juego/hud.gd:701<br>
+- `ayuda.sonido.trueno_cerca` — juego/copy/textos.md:3639 — juego/hud.gd:702<br>
   [ Un trueno, cerca ]
-- `ayuda.sonido.trueno_lejos` — juego/copy/textos.md:3642 — juego/hud.gd:702<br>
+- `ayuda.sonido.trueno_lejos` — juego/copy/textos.md:3642 — juego/hud.gd:703<br>
   [ Truena lejos ]
-- `ayuda.sonido.chapa` — juego/copy/textos.md:3645 — juego/hud.gd:703<br>
+- `ayuda.sonido.chapa` — juego/copy/textos.md:3645 — juego/hud.gd:704<br>
   [ Golpea una chapa suelta ]
-- `ayuda.sonido.ladrido` — juego/copy/textos.md:3648 — juego/hud.gd:704<br>
+- `ayuda.sonido.ladrido` — juego/copy/textos.md:3648 — juego/hud.gd:705<br>
   [ Ladra Chiquito ]
-- `ayuda.sonido.perro_lejos` — juego/copy/textos.md:3651 — juego/hud.gd:705<br>
+- `ayuda.sonido.perro_lejos` — juego/copy/textos.md:3651 — juego/hud.gd:706<br>
   [ Un perro ladra lejos ]
-- `ayuda.sonido.grunido` — juego/copy/textos.md:3654 — juego/hud.gd:706<br>
+- `ayuda.sonido.grunido` — juego/copy/textos.md:3654 — juego/hud.gd:707<br>
   [ Chiquito gruñe ]
-- `ayuda.sonido.gemido` — juego/copy/textos.md:3657 — juego/hud.gd:707<br>
+- `ayuda.sonido.gemido` — juego/copy/textos.md:3657 — juego/hud.gd:708<br>
   [ Chiquito gime ]
-- `ayuda.sonido.f100` — juego/copy/textos.md:3660 — juego/hud.gd:708<br>
+- `ayuda.sonido.f100` — juego/copy/textos.md:3660 — juego/hud.gd:709<br>
   [ Motor de una camioneta vieja ]
-- `ayuda.sonido.radio_voz` — juego/copy/textos.md:3663 — juego/hud.gd:709<br>
+- `ayuda.sonido.radio_voz` — juego/copy/textos.md:3663 — juego/hud.gd:710<br>
   [ La radio cambia de voz ]
-- `ayuda.sonido.radio_corta` — juego/copy/textos.md:3666 — juego/hud.gd:710<br>
+- `ayuda.sonido.radio_corta` — juego/copy/textos.md:3666 — juego/hud.gd:711<br>
   [ La radio se corta ]
-- `ayuda.sonido.agua` — juego/copy/textos.md:3669 — juego/hud.gd:711<br>
+- `ayuda.sonido.agua` — juego/copy/textos.md:3669 — juego/hud.gd:712<br>
   [ Corre agua en el baño ]
-- `ayuda.sonido.timbre_uno` — juego/copy/textos.md:3672 — juego/hud.gd:713<br>
+- `ayuda.sonido.timbre_uno` — juego/copy/textos.md:3672 — juego/hud.gd:714<br>
   [ El teléfono suena una vez ]
-- `ayuda.sonido.ripio` — juego/copy/textos.md:3675 — juego/hud.gd:714<br>
+- `ayuda.sonido.ripio` — juego/copy/textos.md:3675 — juego/hud.gd:715<br>
   [ Pasos en el ripio ]
-- `ayuda.sonido.bisagra` — juego/copy/textos.md:3678 — juego/hud.gd:715<br>
+- `ayuda.sonido.bisagra` — juego/copy/textos.md:3678 — juego/hud.gd:716<br>
   [ Cruje una bisagra ]
-- `ayuda.sonido.pasos` — juego/copy/textos.md:3681 — juego/hud.gd:716<br>
+- `ayuda.sonido.pasos` — juego/copy/textos.md:3681 — juego/hud.gd:717<br>
   [ Pasos afuera ]
-- `ayuda.sonido.nudillos` — juego/copy/textos.md:3684 — juego/hud.gd:717<br>
+- `ayuda.sonido.nudillos` — juego/copy/textos.md:3684 — juego/hud.gd:718<br>
   [ Golpean el vidrio ]
-- `ayuda.sonido.golpes` — juego/copy/textos.md:3687 — juego/hud.gd:720<br>
+- `ayuda.sonido.golpes` — juego/copy/textos.md:3687 — juego/hud.gd:721<br>
   [ Golpes en la chapa ]
-- `ayuda.sonido.golpe` — juego/copy/textos.md:3690 — juego/hud.gd:721<br>
+- `ayuda.sonido.golpe` — juego/copy/textos.md:3690 — juego/hud.gd:722<br>
   [ Un golpe seco ]
-- `ayuda.sonido.puerta` — juego/copy/textos.md:3693 — juego/hud.gd:722<br>
+- `ayuda.sonido.puerta` — juego/copy/textos.md:3693 — juego/hud.gd:723<br>
   [ Empujan una puerta ]
-- `ayuda.sonido.portazo` — juego/copy/textos.md:3696 — juego/hud.gd:723<br>
+- `ayuda.sonido.portazo` — juego/copy/textos.md:3696 — juego/hud.gd:724<br>
   [ Un portazo ]
-- `ayuda.sonido.vidrio` — juego/copy/textos.md:3699 — juego/hud.gd:724<br>
+- `ayuda.sonido.vidrio` — juego/copy/textos.md:3699 — juego/hud.gd:725<br>
   [ Se rompe un vidrio ]
-- `ayuda.sonido.motor` — juego/copy/textos.md:3702 — juego/hud.gd:725<br>
+- `ayuda.sonido.motor` — juego/copy/textos.md:3702 — juego/hud.gd:726<br>
   [ Arranca un motor ]
-- `ayuda.sonido.bocina` — juego/copy/textos.md:3705 — juego/hud.gd:726<br>
+- `ayuda.sonido.bocina` — juego/copy/textos.md:3705 — juego/hud.gd:727<br>
   [ Una bocina en la ruta ]
-- `ayuda.sonido.alarma` — juego/copy/textos.md:3708 — juego/hud.gd:727<br>
+- `ayuda.sonido.alarma` — juego/copy/textos.md:3708 — juego/hud.gd:728<br>
   [ Suena el despertador ]
-- `ayuda.sonido.telefono` — juego/copy/textos.md:3711 — juego/hud.gd:728<br>
+- `ayuda.sonido.telefono` — juego/copy/textos.md:3711 — juego/hud.gd:729<br>
   [ Suena el teléfono ]
-- `ayuda.sonido.sms` — juego/copy/textos.md:3714 — juego/hud.gd:729<br>
+- `ayuda.sonido.sms` — juego/copy/textos.md:3714 — juego/hud.gd:730<br>
   [ Vibra el celular ]
-- `ayuda.sonido.persiana` — juego/copy/textos.md:3717 — juego/hud.gd:730<br>
+- `ayuda.sonido.persiana` — juego/copy/textos.md:3717 — juego/hud.gd:731<br>
   [ Baja una persiana ]
-- `ayuda.sonido.gato` — juego/copy/textos.md:3720 — juego/hud.gd:731<br>
+- `ayuda.sonido.gato` — juego/copy/textos.md:3720 — juego/hud.gd:732<br>
   [ Un gato ]
 
 ## celular
@@ -2406,1454 +2406,1527 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   F1    Panel de desarrollo
 - `pausa.controles.caminar` — juego/copy/textos.md:3867 — juego/hud.gd:423<br>
   CAMINAR [{movimiento}]  Caminar [{tecla_correr}]  Apurar …
-- `pausa.controles.mano` — juego/copy/textos.md:3875 — juego/hud.gd:423<br>
+- `pausa.controles.mano` — juego/copy/textos.md:3876 — juego/hud.gd:424<br>
   CON ALGO EN LA MANO [Clic sostenido]  Tirar [{tecla_inspe…
-- `pausa.controles.herramientas` — juego/copy/textos.md:3885 — juego/hud.gd:425<br>
+- `pausa.controles.herramientas` — juego/copy/textos.md:3886 — juego/hud.gd:426<br>
   TRAPEADOR, ESCOBA Y REJILLA Mantené el clic para usarlos:…
-- `pausa.controles.atajos` — juego/copy/textos.md:3890 — juego/hud.gd:425<br>
+- `pausa.controles.atajos` — juego/copy/textos.md:3891 — juego/hud.gd:426<br>
   ATAJOS [{tecla_celular}]  Celular [{tecla_ronda}]  Ronda …
 
 ## ajustes
 
-- `ajustes.brillo` — juego/copy/textos.md:3901 — juego/ajustes.gd:890<br>
+- `ajustes.brillo` — juego/copy/textos.md:3902 — juego/ajustes.gd:890<br>
   Brillo
-- `ajustes.teclas_titulo` — juego/copy/textos.md:3904 — juego/ajustes.gd:581<br>
+- `ajustes.teclas_titulo` — juego/copy/textos.md:3905 — juego/ajustes.gd:581<br>
   Teclas
-- `ajustes.caminar` — juego/copy/textos.md:3907 — juego/ajustes.gd:582<br>
+- `ajustes.caminar` — juego/copy/textos.md:3908 — juego/ajustes.gd:582<br>
   CAMINAR
-- `ajustes.acciones` — juego/copy/textos.md:3910 — juego/ajustes.gd:597<br>
+- `ajustes.acciones` — juego/copy/textos.md:3911 — juego/ajustes.gd:597<br>
   ACCIONES
-- `ajustes.editar_teclas` — juego/copy/textos.md:3913 — juego/ajustes.gd:720<br>
+- `ajustes.editar_teclas` — juego/copy/textos.md:3914 — juego/ajustes.gd:720<br>
   Cambiar teclas
-- `ajustes.teclas_resumen` — juego/copy/textos.md:3916 — juego/ajustes.gd:722<br>
+- `ajustes.teclas_resumen` — juego/copy/textos.md:3917 — juego/ajustes.gd:722<br>
   Caminar: {movimiento} Usar {tecla_usar}  ·  Tomar {tecla_…
-- `ajustes.accion.usar` — juego/copy/textos.md:3921 — juego/ajustes.gd:547<br>
+- `ajustes.accion.usar` — juego/copy/textos.md:3922 — juego/ajustes.gd:547<br>
   Usar o agarrar
-- `ajustes.accion.tomar` — juego/copy/textos.md:3924 — juego/ajustes.gd:549<br>
+- `ajustes.accion.tomar` — juego/copy/textos.md:3925 — juego/ajustes.gd:549<br>
   Tomar o usar lo que tenés
-- `ajustes.accion.dejar` — juego/copy/textos.md:3927 — juego/ajustes.gd:551<br>
+- `ajustes.accion.dejar` — juego/copy/textos.md:3928 — juego/ajustes.gd:551<br>
   Dejar
-- `ajustes.accion.inspeccionar` — juego/copy/textos.md:3930 — juego/ajustes.gd:553<br>
+- `ajustes.accion.inspeccionar` — juego/copy/textos.md:3931 — juego/ajustes.gd:553<br>
   Inspeccionar o mirar de cerca
-- `ajustes.accion.girar` — juego/copy/textos.md:3933 — juego/ajustes.gd:555<br>
+- `ajustes.accion.girar` — juego/copy/textos.md:3934 — juego/ajustes.gd:555<br>
   Girar el objeto (un lado)
-- `ajustes.accion.girar_otro` — juego/copy/textos.md:3936 — juego/ajustes.gd:557<br>
+- `ajustes.accion.girar_otro` — juego/copy/textos.md:3937 — juego/ajustes.gd:557<br>
   Girar el objeto (el otro)
-- `ajustes.accion.enderezar` — juego/copy/textos.md:3939 — juego/ajustes.gd:559<br>
+- `ajustes.accion.enderezar` — juego/copy/textos.md:3940 — juego/ajustes.gd:559<br>
   Enderezar
-- `ajustes.accion.correr` — juego/copy/textos.md:3942 — juego/ajustes.gd:561<br>
+- `ajustes.accion.correr` — juego/copy/textos.md:3943 — juego/ajustes.gd:561<br>
   Apurar el paso
-- `ajustes.accion.celular` — juego/copy/textos.md:3945 — juego/ajustes.gd:563<br>
+- `ajustes.accion.celular` — juego/copy/textos.md:3946 — juego/ajustes.gd:563<br>
   Celular
-- `ajustes.accion.ronda` — juego/copy/textos.md:3948 — juego/ajustes.gd:565<br>
+- `ajustes.accion.ronda` — juego/copy/textos.md:3949 — juego/ajustes.gd:565<br>
   Ronda
-- `ajustes.acciones_pedir` — juego/copy/textos.md:3951 — juego/ajustes.gd:474<br>
+- `ajustes.acciones_pedir` — juego/copy/textos.md:3952 — juego/ajustes.gd:474<br>
   Pulsá la tecla o el botón del mouse que querés usar. Esc …
-- `ajustes.acciones_no` — juego/copy/textos.md:3954 — juego/ajustes.gd:505, juego/ajustes.gd:528<br>
+- `ajustes.acciones_no` — juego/copy/textos.md:3955 — juego/ajustes.gd:505, juego/ajustes.gd:528<br>
   Esa no se puede asignar. Probá con una letra, Tab, Shift,…
-- `ajustes.acciones_camina` — juego/copy/textos.md:3957 — juego/ajustes.gd:531<br>
+- `ajustes.acciones_camina` — juego/copy/textos.md:3958 — juego/ajustes.gd:531<br>
   Esa tecla es para caminar. Elegí otra o cambiá primero la…
-- `ajustes.teclas_de_accion` — juego/copy/textos.md:3960 — juego/ajustes.gd:513, juego/ajustes.gd:535<br>
+- `ajustes.teclas_de_accion` — juego/copy/textos.md:3961 — juego/ajustes.gd:513, juego/ajustes.gd:535<br>
   Esa tecla ya es de «{accion}». Cambiala ahí primero o ele…
-- `ajustes.tecla.shift` — juego/copy/textos.md:3963 — juego/nico.gd:215<br>
+- `ajustes.tecla.shift` — juego/copy/textos.md:3964 — juego/nico.gd:218<br>
   Shift
-- `ajustes.tecla.ctrl` — juego/copy/textos.md:3966 — juego/nico.gd:217<br>
+- `ajustes.tecla.ctrl` — juego/copy/textos.md:3967 — juego/nico.gd:220<br>
   Ctrl
-- `ajustes.tecla.mayusculas` — juego/copy/textos.md:3969 — juego/nico.gd:219<br>
+- `ajustes.tecla.mayusculas` — juego/copy/textos.md:3970 — juego/nico.gd:222<br>
   Bloq Mayús
-- `ajustes.boton.der` — juego/copy/textos.md:3972 — juego/nico.gd:199<br>
+- `ajustes.boton.der` — juego/copy/textos.md:3973 — juego/nico.gd:202<br>
   Clic der.
-- `ajustes.boton.medio` — juego/copy/textos.md:3975 — juego/nico.gd:201<br>
+- `ajustes.boton.medio` — juego/copy/textos.md:3976 — juego/nico.gd:204<br>
   Clic medio
-- `ajustes.boton.4` — juego/copy/textos.md:3978 — juego/nico.gd:203<br>
+- `ajustes.boton.4` — juego/copy/textos.md:3979 — juego/nico.gd:206<br>
   Botón 4
-- `ajustes.boton.5` — juego/copy/textos.md:3981 — juego/nico.gd:205<br>
+- `ajustes.boton.5` — juego/copy/textos.md:3982 — juego/nico.gd:208<br>
   Botón 5
-- `ajustes.avanzar` — juego/copy/textos.md:3984 — juego/ajustes.gd:584<br>
+- `ajustes.avanzar` — juego/copy/textos.md:3985 — juego/ajustes.gd:584<br>
   Avanzar
-- `ajustes.izquierda` — juego/copy/textos.md:3987 — juego/ajustes.gd:584<br>
+- `ajustes.izquierda` — juego/copy/textos.md:3988 — juego/ajustes.gd:584<br>
   Ir a la izquierda
-- `ajustes.retroceder` — juego/copy/textos.md:3990 — juego/ajustes.gd:584<br>
+- `ajustes.retroceder` — juego/copy/textos.md:3991 — juego/ajustes.gd:584<br>
   Retroceder
-- `ajustes.derecha` — juego/copy/textos.md:3993 — juego/ajustes.gd:584<br>
+- `ajustes.derecha` — juego/copy/textos.md:3994 — juego/ajustes.gd:584<br>
   Ir a la derecha
-- `ajustes.teclas_ayuda` — juego/copy/textos.md:3996 — juego/ajustes.gd:460<br>
+- `ajustes.teclas_ayuda` — juego/copy/textos.md:3997 — juego/ajustes.gd:460<br>
   Elegí una dirección o una acción para cambiarle la tecla.…
-- `ajustes.teclas_pedir` — juego/copy/textos.md:3999 — juego/ajustes.gd:467<br>
+- `ajustes.teclas_pedir` — juego/copy/textos.md:4000 — juego/ajustes.gd:467<br>
   Pulsá la tecla que querés usar. Esc cancela el cambio.
-- `ajustes.teclas_reservada` — juego/copy/textos.md:4002 — juego/ajustes.gd:510<br>
+- `ajustes.teclas_reservada` — juego/copy/textos.md:4003 — juego/ajustes.gd:510<br>
   Tecla no disponible. Probá con otra letra o flecha, o can…
-- `ajustes.teclas_repetida` — juego/copy/textos.md:4005 — juego/ajustes.gd:518<br>
+- `ajustes.teclas_repetida` — juego/copy/textos.md:4006 — juego/ajustes.gd:518<br>
   Otra dirección usa esa tecla. Probá con una distinta o ca…
-- `ajustes.teclas_esquemas` — juego/copy/textos.md:4008 — juego/ajustes.gd:589<br>
+- `ajustes.teclas_esquemas` — juego/copy/textos.md:4009 — juego/ajustes.gd:589<br>
   ESQUEMAS RÁPIDOS
-- `ajustes.retro` — juego/copy/textos.md:4011 — juego/ajustes.gd:894<br>
+- `ajustes.retro` — juego/copy/textos.md:4012 — juego/ajustes.gd:894<br>
   Efectos retro
-- `ajustes.lineas` — juego/copy/textos.md:4014 — juego/ajustes.gd:895<br>
+- `ajustes.lineas` — juego/copy/textos.md:4015 — juego/ajustes.gd:895<br>
   Líneas de TV
-- `ajustes.estetica.ps2` — juego/copy/textos.md:4017 — juego/ajustes.gd:697<br>
+- `ajustes.estetica.ps2` — juego/copy/textos.md:4018 — juego/ajustes.gd:697<br>
   PS2
-- `ajustes.estetica.suave` — juego/copy/textos.md:4020 — juego/ajustes.gd:698<br>
+- `ajustes.estetica.suave` — juego/copy/textos.md:4021 — juego/ajustes.gd:698<br>
   Suave
-- `ajustes.estetica.nitida` — juego/copy/textos.md:4023 — juego/ajustes.gd:699<br>
+- `ajustes.estetica.nitida` — juego/copy/textos.md:4024 — juego/ajustes.gd:699<br>
   Nítida
-- `ajustes.pasos_camara` — juego/copy/textos.md:4026 — juego/ajustes.gd:899<br>
+- `ajustes.pasos_camara` — juego/copy/textos.md:4027 — juego/ajustes.gd:899<br>
   Intensidad del balanceo
-- `ajustes.general` — juego/copy/textos.md:4029 — juego/ajustes.gd:52<br>
+- `ajustes.general` — juego/copy/textos.md:4030 — juego/ajustes.gd:52<br>
   General
-- `ajustes.ambiente` — juego/copy/textos.md:4032 — juego/ajustes.gd:53<br>
+- `ajustes.ambiente` — juego/copy/textos.md:4033 — juego/ajustes.gd:53<br>
   Ambiente
-- `ajustes.radio` — juego/copy/textos.md:4035 — juego/ajustes.gd:54<br>
+- `ajustes.radio` — juego/copy/textos.md:4036 — juego/ajustes.gd:54<br>
   Radio
-- `ajustes.efectos` — juego/copy/textos.md:4038 — juego/ajustes.gd:55<br>
+- `ajustes.efectos` — juego/copy/textos.md:4039 — juego/ajustes.gd:55<br>
   Efectos
-- `ajustes.pasos` — juego/copy/textos.md:4041 — juego/ajustes.gd:56<br>
+- `ajustes.pasos` — juego/copy/textos.md:4042 — juego/ajustes.gd:56<br>
   Pasos
-- `ajustes.alertas` — juego/copy/textos.md:4044 — juego/ajustes.gd:57<br>
+- `ajustes.alertas` — juego/copy/textos.md:4045 — juego/ajustes.gd:57<br>
   Alertas
-- `ajustes.cambios_guardados` — juego/copy/textos.md:4047 — juego/ajustes.gd:339<br>
+- `ajustes.cambios_guardados` — juego/copy/textos.md:4048 — juego/ajustes.gd:339<br>
   Cambios guardados
-- `ajustes.no_pudo_guardar` — juego/copy/textos.md:4050 — juego/ajustes.gd:339<br>
+- `ajustes.no_pudo_guardar` — juego/copy/textos.md:4051 — juego/ajustes.gd:339<br>
   No se pudo guardar
-- `ajustes.guardando` — juego/copy/textos.md:4053 — juego/ajustes.gd:384<br>
+- `ajustes.guardando` — juego/copy/textos.md:4054 — juego/ajustes.gd:384<br>
   Guardando…
-- `ajustes.si` — juego/copy/textos.md:4056 — juego/ajustes.gd:712<br>
+- `ajustes.si` — juego/copy/textos.md:4057 — juego/ajustes.gd:712<br>
   Sí
-- `ajustes.no` — juego/copy/textos.md:4059 — juego/ajustes.gd:712<br>
+- `ajustes.no` — juego/copy/textos.md:4060 — juego/ajustes.gd:712<br>
   No
-- `ajustes.chico` — juego/copy/textos.md:4062 — juego/ajustes.gd:690<br>
+- `ajustes.chico` — juego/copy/textos.md:4063 — juego/ajustes.gd:690<br>
   Chico
-- `ajustes.normal` — juego/copy/textos.md:4065 — juego/ajustes.gd:691<br>
+- `ajustes.normal` — juego/copy/textos.md:4066 — juego/ajustes.gd:691<br>
   Normal
-- `ajustes.grande` — juego/copy/textos.md:4068 — juego/ajustes.gd:692<br>
+- `ajustes.grande` — juego/copy/textos.md:4069 — juego/ajustes.gd:692<br>
   Grande
-- `ajustes.muy_grande` — juego/copy/textos.md:4071 — juego/ajustes.gd:693<br>
+- `ajustes.muy_grande` — juego/copy/textos.md:4072 — juego/ajustes.gd:693<br>
   Muy grande
-- `ajustes.probar` — juego/copy/textos.md:4074 — juego/ajustes.gd:728<br>
+- `ajustes.probar` — juego/copy/textos.md:4075 — juego/ajustes.gd:728<br>
   Probar · {canal}
-- `ajustes.ajustes` — juego/copy/textos.md:4077 — juego/ajustes.gd:855<br>
+- `ajustes.ajustes` — juego/copy/textos.md:4078 — juego/ajustes.gd:855<br>
   Ajustes
-- `ajustes.guardado_automatico` — juego/copy/textos.md:4080 — juego/ajustes.gd:856<br>
+- `ajustes.guardado_automatico` — juego/copy/textos.md:4081 — juego/ajustes.gd:856<br>
   Guardado automático
-- `ajustes.sonido` — juego/copy/textos.md:4083 — juego/ajustes.gd:878<br>
+- `ajustes.sonido` — juego/copy/textos.md:4084 — juego/ajustes.gd:878<br>
   SONIDO
-- `ajustes.silenciar_todo` — juego/copy/textos.md:4086 — juego/ajustes.gd:881<br>
+- `ajustes.silenciar_todo` — juego/copy/textos.md:4087 — juego/ajustes.gd:881<br>
   Silenciar todo
-- `ajustes.ficha.sonido` — juego/copy/textos.md:4089 — juego/ajustes.gd:862<br>
+- `ajustes.ficha.sonido` — juego/copy/textos.md:4090 — juego/ajustes.gd:862<br>
   Sonido
-- `ajustes.ficha.imagen` — juego/copy/textos.md:4092 — juego/ajustes.gd:863<br>
+- `ajustes.ficha.imagen` — juego/copy/textos.md:4093 — juego/ajustes.gd:863<br>
   Imagen
-- `ajustes.ficha.controles` — juego/copy/textos.md:4095 — juego/ajustes.gd:864<br>
+- `ajustes.ficha.controles` — juego/copy/textos.md:4096 — juego/ajustes.gd:864<br>
   Controles
-- `ajustes.ficha.texto` — juego/copy/textos.md:4098 — juego/ajustes.gd:865<br>
+- `ajustes.ficha.texto` — juego/copy/textos.md:4099 — juego/ajustes.gd:865<br>
   Texto
-- `ajustes.escucha` — juego/copy/textos.md:4101 — juego/ajustes.gd:882<br>
+- `ajustes.escucha` — juego/copy/textos.md:4102 — juego/ajustes.gd:882<br>
   CÓMO ESCUCHÁS
-- `ajustes.salida` — juego/copy/textos.md:4104 — juego/ajustes.gd:883<br>
+- `ajustes.salida` — juego/copy/textos.md:4105 — juego/ajustes.gd:883<br>
   Salida de audio
-- `ajustes.salida.parlantes` — juego/copy/textos.md:4107 — juego/ajustes.gd:704<br>
+- `ajustes.salida.parlantes` — juego/copy/textos.md:4108 — juego/ajustes.gd:704<br>
   Parlantes
-- `ajustes.salida.auriculares` — juego/copy/textos.md:4110 — juego/ajustes.gd:705<br>
+- `ajustes.salida.auriculares` — juego/copy/textos.md:4111 — juego/ajustes.gd:705<br>
   Auriculares
-- `ajustes.salida_ayuda` — juego/copy/textos.md:4113 — juego/ajustes.gd:884<br>
+- `ajustes.salida_ayuda` — juego/copy/textos.md:4114 — juego/ajustes.gd:884<br>
   Con auriculares los lados se separan más y lo lejano se o…
-- `ajustes.pantalla` — juego/copy/textos.md:4116 — juego/ajustes.gd:889<br>
+- `ajustes.pantalla` — juego/copy/textos.md:4117 — juego/ajustes.gd:889<br>
   PANTALLA
-- `ajustes.movimiento_camara` — juego/copy/textos.md:4119 — juego/ajustes.gd:897<br>
+- `ajustes.movimiento_camara` — juego/copy/textos.md:4120 — juego/ajustes.gd:897<br>
   MOVIMIENTO
-- `ajustes.menos_destellos` — juego/copy/textos.md:4122 — juego/ajustes.gd:900<br>
+- `ajustes.menos_destellos` — juego/copy/textos.md:4123 — juego/ajustes.gd:900<br>
   Menos destellos
-- `ajustes.menos_destellos_ayuda` — juego/copy/textos.md:4125 — juego/ajustes.gd:901<br>
+- `ajustes.menos_destellos_ayuda` — juego/copy/textos.md:4126 — juego/ajustes.gd:901<br>
   Relámpagos más suaves, sin picos fuertes en las alarmas y…
-- `ajustes.mouse` — juego/copy/textos.md:4128 — juego/ajustes.gd:904<br>
+- `ajustes.mouse` — juego/copy/textos.md:4129 — juego/ajustes.gd:904<br>
   MOUSE
-- `ajustes.invertir_y` — juego/copy/textos.md:4131 — juego/ajustes.gd:906<br>
+- `ajustes.invertir_y` — juego/copy/textos.md:4132 — juego/ajustes.gd:906<br>
   Invertir el eje vertical
-- `ajustes.suavizado` — juego/copy/textos.md:4134 — juego/ajustes.gd:907<br>
+- `ajustes.suavizado` — juego/copy/textos.md:4135 — juego/ajustes.gd:907<br>
   Suavizado
-- `ajustes.teclado` — juego/copy/textos.md:4137 — juego/ajustes.gd:908<br>
+- `ajustes.teclado` — juego/copy/textos.md:4138 — juego/ajustes.gd:908<br>
   TECLADO
-- `ajustes.lectura` — juego/copy/textos.md:4140 — juego/ajustes.gd:916<br>
+- `ajustes.lectura` — juego/copy/textos.md:4141 — juego/ajustes.gd:916<br>
   LECTURA
-- `ajustes.velocidad` — juego/copy/textos.md:4143 — juego/ajustes.gd:918<br>
+- `ajustes.velocidad` — juego/copy/textos.md:4144 — juego/ajustes.gd:918<br>
   Velocidad del texto
-- `ajustes.velocidad.lenta` — juego/copy/textos.md:4146 — juego/ajustes.gd:700<br>
+- `ajustes.velocidad.lenta` — juego/copy/textos.md:4147 — juego/ajustes.gd:700<br>
   Lenta
-- `ajustes.velocidad.normal` — juego/copy/textos.md:4149 — juego/ajustes.gd:701<br>
+- `ajustes.velocidad.normal` — juego/copy/textos.md:4150 — juego/ajustes.gd:701<br>
   Normal
-- `ajustes.velocidad.rapida` — juego/copy/textos.md:4152 — juego/ajustes.gd:702<br>
+- `ajustes.velocidad.rapida` — juego/copy/textos.md:4153 — juego/ajustes.gd:702<br>
   Rápida
-- `ajustes.velocidad.instante` — juego/copy/textos.md:4155 — juego/ajustes.gd:703<br>
+- `ajustes.velocidad.instante` — juego/copy/textos.md:4156 — juego/ajustes.gd:703<br>
   Al instante
-- `ajustes.subtitulos` — juego/copy/textos.md:4158 — juego/ajustes.gd:919<br>
+- `ajustes.subtitulos` — juego/copy/textos.md:4159 — juego/ajustes.gd:919<br>
   Subtítulos
-- `ajustes.fondo` — juego/copy/textos.md:4161 — juego/ajustes.gd:920<br>
+- `ajustes.fondo` — juego/copy/textos.md:4162 — juego/ajustes.gd:920<br>
   Fondo
-- `ajustes.subtitulos_ayuda` — juego/copy/textos.md:4164 — juego/ajustes.gd:921<br>
+- `ajustes.subtitulos_ayuda` — juego/copy/textos.md:4165 — juego/ajustes.gd:921<br>
   Lo que piensa Nico y lo que se oye, abajo. Las charlas se…
-- `ajustes.oido` — juego/copy/textos.md:4167 — juego/ajustes.gd:922<br>
+- `ajustes.oido` — juego/copy/textos.md:4168 — juego/ajustes.gd:922<br>
   LO QUE SE OYE
-- `ajustes.rotulos` — juego/copy/textos.md:4170 — juego/ajustes.gd:923<br>
+- `ajustes.rotulos` — juego/copy/textos.md:4171 — juego/ajustes.gd:923<br>
   Rótulos de sonido
-- `ajustes.rotulos_ayuda` — juego/copy/textos.md:4173 — juego/ajustes.gd:924<br>
+- `ajustes.rotulos_ayuda` — juego/copy/textos.md:4174 — juego/ajustes.gd:924<br>
   Arriba a la izquierda, entre corchetes: truenos, golpes, …
-- `ajustes.sensibilidad` — juego/copy/textos.md:4176 — juego/ajustes.gd:905<br>
+- `ajustes.sensibilidad` — juego/copy/textos.md:4177 — juego/ajustes.gd:905<br>
   Sensibilidad
-- `ajustes.campo_vision` — juego/copy/textos.md:4179 — juego/ajustes.gd:891<br>
+- `ajustes.campo_vision` — juego/copy/textos.md:4180 — juego/ajustes.gd:891<br>
   Campo de visión
-- `ajustes.balanceo_caminar` — juego/copy/textos.md:4182 — juego/ajustes.gd:898<br>
+- `ajustes.balanceo_caminar` — juego/copy/textos.md:4183 — juego/ajustes.gd:898<br>
   Balanceo al caminar
-- `ajustes.pantalla_completa` — juego/copy/textos.md:4185 — juego/ajustes.gd:896<br>
+- `ajustes.pantalla_completa` — juego/copy/textos.md:4186 — juego/ajustes.gd:896<br>
   Pantalla completa
-- `ajustes.tamano_texto` — juego/copy/textos.md:4188 — juego/ajustes.gd:917<br>
+- `ajustes.tamano_texto` — juego/copy/textos.md:4189 — juego/ajustes.gd:917<br>
   Tamaño de texto
-- `ajustes.calidad` — juego/copy/textos.md:4191 — juego/ajustes.gd:892<br>
+- `ajustes.calidad` — juego/copy/textos.md:4192 — juego/ajustes.gd:892<br>
   Calidad
-- `ajustes.calidad_ayuda` — juego/copy/textos.md:4194 — juego/ajustes.gd:893<br>
+- `ajustes.calidad_ayuda` — juego/copy/textos.md:4195 — juego/ajustes.gd:893<br>
   Baja: sin suavizado ni sombras, vista al 75 % y menos llu…
-- `ajustes.alta` — juego/copy/textos.md:4197 — juego/ajustes.gd:694<br>
+- `ajustes.alta` — juego/copy/textos.md:4198 — juego/ajustes.gd:694<br>
   Alta
-- `ajustes.media` — juego/copy/textos.md:4200 — juego/ajustes.gd:695<br>
+- `ajustes.media` — juego/copy/textos.md:4201 — juego/ajustes.gd:695<br>
   Media
-- `ajustes.baja` — juego/copy/textos.md:4203 — juego/ajustes.gd:696<br>
+- `ajustes.baja` — juego/copy/textos.md:4204 — juego/ajustes.gd:696<br>
   Baja
-- `ajustes.ajusta_volumen_probalo` — juego/copy/textos.md:4206 — juego/ajustes.gd:885<br>
+- `ajustes.ajusta_volumen_probalo` — juego/copy/textos.md:4207 — juego/ajustes.gd:885<br>
   Ajustá un volumen y probalo con el sonido de la caja.
-- `ajustes.restablecer` — juego/copy/textos.md:4209 — juego/ajustes.gd:926<br>
+- `ajustes.restablecer` — juego/copy/textos.md:4210 — juego/ajustes.gd:926<br>
   Restablecer
-- `ajustes.volver_esc` — juego/copy/textos.md:4212 — juego/ajustes.gd:608, juego/ajustes.gd:927<br>
+- `ajustes.volver_esc` — juego/copy/textos.md:4213 — juego/ajustes.gd:608, juego/ajustes.gd:927<br>
   Volver  [Esc]
 
 ## ui
 
-- `ui.dialogo.teclas` — juego/copy/textos.md:4218 — juego/pantallas.gd:417<br>
+- `ui.dialogo.teclas` — juego/copy/textos.md:4219 — juego/pantallas.gd:417<br>
   ↑ ↓  ·  {tecla_usar}
-- `ui.dialogo.seguir` — juego/copy/textos.md:4221 — juego/pantallas.gd:417<br>
+- `ui.dialogo.seguir` — juego/copy/textos.md:4222 — juego/pantallas.gd:417<br>
   {tecla_usar}
 
 ## pueblo
 
-- `pueblo.timbre` — juego/copy/textos.md:4227 — juego/afueras.gd:1531<br>
+- `pueblo.timbre` — juego/copy/textos.md:4228 — juego/afueras.gd:1531<br>
   Tocar el timbre
-- `pueblo.timbre_aviso` — juego/copy/textos.md:4230 — juego/afueras.gd:2340<br>
+- `pueblo.timbre_aviso` — juego/copy/textos.md:4231 — juego/afueras.gd:2340<br>
   Se oyó hasta el fondo de la casa.
-- `pueblo.timbre_otra` — juego/copy/textos.md:4233 — juego/afueras.gd:2340<br>
+- `pueblo.timbre_otra` — juego/copy/textos.md:4234 — juego/afueras.gd:2340<br>
   Ya me había escuchado. Mejor no insistir.
-- `pueblo.cartel` — juego/copy/textos.md:4236 — juego/afueras.gd:1533<br>
+- `pueblo.cartel` — juego/copy/textos.md:4237 — juego/afueras.gd:1533<br>
   TOQUE TIMBRE
 
 ## vecinos
 
-- `vecinos.elvira` — juego/copy/textos.md:4242 — juego/paseo.gd:135, juego/paseo.gd:153, juego/vecinos.gd:56, juego/vecinos.gd:364<br>
+- `vecinos.elvira` — juego/copy/textos.md:4243 — juego/paseo.gd:135, juego/paseo.gd:153, juego/vecinos.gd:56, juego/vecinos.gd:366<br>
   Elvira
-- `vecinos.remisero` — juego/copy/textos.md:4245 — juego/vecinos.gd:59, juego/vecinos.gd:382<br>
+- `vecinos.remisero` — juego/copy/textos.md:4246 — juego/vecinos.gd:59, juego/vecinos.gd:384<br>
   Remisero
-- `vecinos.pasajero` — juego/copy/textos.md:4248 — juego/desvio_vida.gd:79, juego/desvio_vida.gd:82, juego/desvio_vida.gd:85, juego/desvio_vida.gd:105, juego/vecinos.gd:62, juego/vecinos.gd:351, juego/vecinos.gd:400, juego/vecinos.gd:409<br>
+- `vecinos.pasajero` — juego/copy/textos.md:4249 — juego/desvio_vida.gd:89, juego/desvio_vida.gd:92, juego/desvio_vida.gd:95, juego/desvio_vida.gd:115, juego/vecinos.gd:62, juego/vecinos.gd:351, juego/vecinos.gd:402, juego/vecinos.gd:411<br>
   Pasajero
-- `vecinos.elvira_turno` — juego/copy/textos.md:4251 — juego/vecinos.gd:374<br>
+- `vecinos.elvira_turno` — juego/copy/textos.md:4252 — juego/vecinos.gd:376<br>
   Buenas noches. ¿Viene de la estación? A Sergio le había d…
-- `vecinos.elvira_turno.r1` — juego/copy/textos.md:4254 — juego/vecinos.gd:374<br>
+- `vecinos.elvira_turno.r1` — juego/copy/textos.md:4255 — juego/vecinos.gd:376<br>
   Sí, señora. Hoy me toca a mí.
-- `vecinos.elvira_gato` — juego/copy/textos.md:4257 — juego/vecinos.gd:372<br>
+- `vecinos.elvira_gato` — juego/copy/textos.md:4258 — juego/vecinos.gd:374<br>
   Al colorado no le des más mortadela, ¿eh? Te hace ese ver…
-- `vecinos.elvira_gato.r1` — juego/copy/textos.md:4260 — juego/vecinos.gd:372<br>
+- `vecinos.elvira_gato.r1` — juego/copy/textos.md:4261 — juego/vecinos.gd:374<br>
   Mirá vos. Y yo que le creí.
-- `vecinos.elvira_foto` — juego/copy/textos.md:4263 — juego/vecinos.gd:368<br>
+- `vecinos.elvira_foto` — juego/copy/textos.md:4264 — juego/vecinos.gd:370<br>
   ¿Sabés qué me llama la atención? La cámara esa no salió d…
-- `vecinos.elvira_foto.r1` — juego/copy/textos.md:4266 — juego/vecinos.gd:368<br>
+- `vecinos.elvira_foto.r1` — juego/copy/textos.md:4267 — juego/vecinos.gd:370<br>
   ¿Y la de la estación, entonces?
-- `vecinos.remisero_motor` — juego/copy/textos.md:4269 — juego/vecinos.gd:384<br>
+- `vecinos.remisero_motor` — juego/copy/textos.md:4270 — juego/vecinos.gd:386<br>
   Buenas. Disculpá, ¿me dejás pasar un poquito de luz? Ahí …
-- `vecinos.remisero_motor.r1` — juego/copy/textos.md:4272 — juego/vecinos.gd:384<br>
+- `vecinos.remisero_motor.r1` — juego/copy/textos.md:4273 — juego/vecinos.gd:386<br>
   Uh, perdón.
-- `vecinos.remisero_viaje` — juego/copy/textos.md:4275 — juego/vecinos.gd:388<br>
+- `vecinos.remisero_viaje` — juego/copy/textos.md:4276 — juego/vecinos.gd:390<br>
   Si volvés a la estación, andá por la banquina. Me crucé u…
-- `vecinos.remisero_viaje.r1` — juego/copy/textos.md:4278 — juego/vecinos.gd:388<br>
+- `vecinos.remisero_viaje.r1` — juego/copy/textos.md:4279 — juego/vecinos.gd:390<br>
   Gracias por avisar.
-- `vecinos.remisero_gato` — juego/copy/textos.md:4281 — juego/vecinos.gd:386<br>
+- `vecinos.remisero_gato` — juego/copy/textos.md:4282 — juego/vecinos.gd:388<br>
   El gato es de la señora del almacén. Se viene a dormir ac…
-- `vecinos.remisero_gato.r1` — juego/copy/textos.md:4284 — juego/vecinos.gd:386<br>
+- `vecinos.remisero_gato.r1` — juego/copy/textos.md:4285 — juego/vecinos.gd:388<br>
   Ah, con razón.
-- `vecinos.pasajero_micro` — juego/copy/textos.md:4287 — juego/vecinos.gd:401<br>
+- `vecinos.pasajero_micro` — juego/copy/textos.md:4288 — juego/vecinos.gd:403<br>
   Disculpá, ¿ya pasó el de la una? En la garita dice menos …
-- `vecinos.pasajero_micro.r1` — juego/copy/textos.md:4290 — juego/vecinos.gd:402<br>
+- `vecinos.pasajero_micro.r1` — juego/copy/textos.md:4291 — juego/vecinos.gd:404<br>
   Desde que estoy yo no pasó ninguno.
-- `vecinos.pasajero_susto` — juego/copy/textos.md:4293 — juego/vecinos.gd:410<br>
+- `vecinos.pasajero_susto` — juego/copy/textos.md:4294 — juego/vecinos.gd:412<br>
   Ah, ¿estás solo? Recién te iba a pedir que le avisaras al…
-- `vecinos.pasajero_susto.r1` — juego/copy/textos.md:4296 — juego/vecinos.gd:411<br>
+- `vecinos.pasajero_susto.r1` — juego/copy/textos.md:4297 — juego/vecinos.gd:413<br>
   ¿A qué otro?
-- `vecinos.pasajero_vidrio` — juego/copy/textos.md:4299 — juego/vecinos.gd:352<br>
+- `vecinos.pasajero_vidrio` — juego/copy/textos.md:4300 — juego/vecinos.gd:352<br>
   Al que estaba ahí, atrás tuyo. Bah, debe ser el reflejo m…
-- `vecinos.pasajero_vidrio.r1` — juego/copy/textos.md:4302 — juego/vecinos.gd:353<br>
+- `vecinos.pasajero_vidrio.r1` — juego/copy/textos.md:4303 — juego/vecinos.gd:353<br>
   Que te vaya bien.
-- `vecinos.gato_prompt` — juego/copy/textos.md:4305 — juego/vecinos.gd:220<br>
+- `vecinos.gato_prompt` — juego/copy/textos.md:4306 — juego/vecinos.gd:220<br>
   Acariciar al gato
-- `vecinos.gato_llegada` — juego/copy/textos.md:4308 — juego/vecinos.gd:421<br>
+- `vecinos.gato_llegada` — juego/copy/textos.md:4309 — juego/vecinos.gd:423<br>
   Con esa cara de hambre me había convencido hasta a mí.
-- `vecinos.gato_mimos` — juego/copy/textos.md:4311 — juego/vecinos.gd:421<br>
+- `vecinos.gato_mimos` — juego/copy/textos.md:4312 — juego/vecinos.gd:423<br>
   Me dejó todos los pelos en el pantalón.
 
 ## descanso
 
-- `descanso.adentro` — juego/copy/textos.md:4317 — juego/descanso.gd:34<br>
+- `descanso.adentro` — juego/copy/textos.md:4318 — juego/descanso.gd:34<br>
   Sentarme atrás del mostrador
-- `descanso.afuera` — juego/copy/textos.md:4320 — juego/descanso.gd:35<br>
+- `descanso.afuera` — juego/copy/textos.md:4321 — juego/descanso.gd:35<br>
   Sentarme a mirar la lluvia
-- `descanso.levantar` — juego/copy/textos.md:4323 — juego/descanso.gd:188<br>
+- `descanso.levantar` — juego/copy/textos.md:4324 — juego/descanso.gd:188<br>
   [Espacio]  Levantarme
-- `descanso.fumar` — juego/copy/textos.md:4326 — juego/descanso.gd:187<br>
+- `descanso.fumar` — juego/copy/textos.md:4327 — juego/descanso.gd:187<br>
   [{tecla_tomar}]  Prender un pucho
-- `descanso.pitada` — juego/copy/textos.md:4329 — juego/descanso.gd:184<br>
+- `descanso.pitada` — juego/copy/textos.md:4330 — juego/descanso.gd:184<br>
   [{tecla_tomar}]  Dar una pitada
-- `descanso.apagar` — juego/copy/textos.md:4332 — juego/descanso.gd:185<br>
+- `descanso.apagar` — juego/copy/textos.md:4333 — juego/descanso.gd:185<br>
   [{tecla_dejar}]  Apagarlo
-- `descanso.apagado` — juego/copy/textos.md:4335 — juego/descanso.gd:328<br>
+- `descanso.apagado` — juego/copy/textos.md:4336 — juego/descanso.gd:328<br>
   Lo apagué en el cenicero.
-- `descanso.acercate` — juego/copy/textos.md:4338 — juego/descanso.gd:101<br>
+- `descanso.acercate` — juego/copy/textos.md:4339 — juego/descanso.gd:101<br>
   Me tenía que arrimar un poco más.
-- `descanso.manos` — juego/copy/textos.md:4341 — juego/descanso.gd:98<br>
+- `descanso.manos` — juego/copy/textos.md:4342 — juego/descanso.gd:98<br>
   Primero tenía que dejar lo que llevaba.
-- `descanso.ahora_no` — juego/copy/textos.md:4344 — juego/descanso.gd:95<br>
+- `descanso.ahora_no` — juego/copy/textos.md:4345 — juego/descanso.gd:95<br>
   No me iba a sentar justo ahora.
 
 ## paseo
 
-- `paseo.subir` — juego/copy/textos.md:4349 — juego/bicicleta.gd:118<br>
+- `paseo.subir` — juego/copy/textos.md:4350 — juego/bicicleta.gd:118<br>
   Subirme a la bici de Sergio
-- `paseo.bajar` — juego/copy/textos.md:4352 — juego/paseo.gd:82<br>
+- `paseo.bajar` — juego/copy/textos.md:4353 — juego/paseo.gd:82<br>
   [{tecla_usar}]  Bajar   ·   [Espacio]  Luz   ·   [{tecla_…
-- `paseo.bici` — juego/copy/textos.md:4355 — juego/paseo.gd:116<br>
+- `paseo.bici` — juego/copy/textos.md:4356 — juego/paseo.gd:116<br>
   La luz andaba. Había que darle un poco al pedal.
-- `paseo.manos` — juego/copy/textos.md:4358 — juego/paseo.gd:112<br>
+- `paseo.manos` — juego/copy/textos.md:4359 — juego/paseo.gd:112<br>
   Para subir tenía que dejar eso primero.
-- `paseo.cerca` — juego/copy/textos.md:4361 — juego/paseo.gd:114<br>
+- `paseo.cerca` — juego/copy/textos.md:4362 — juego/paseo.gd:114<br>
   Me tenía que arrimar a la bici.
-- `paseo.ahora_no` — juego/copy/textos.md:4364 — juego/paseo.gd:110, juego/paseo.gd:125<br>
+- `paseo.ahora_no` — juego/copy/textos.md:4365 — juego/paseo.gd:110, juego/paseo.gd:125<br>
   Justo ahora no podía dejar la estación.
-- `paseo.llama` — juego/copy/textos.md:4367 — juego/paseo.gd:69<br>
+- `paseo.llama` — juego/copy/textos.md:4368 — juego/paseo.gd:69<br>
   Sonaba el fijo. Sergio recién se había ido.
-- `paseo.atender` — juego/copy/textos.md:4370 — juego/episodio.gd:989, juego/paseo.gd:88<br>
+- `paseo.atender` — juego/copy/textos.md:4371 — juego/episodio.gd:989, juego/paseo.gd:88<br>
   Atender a la mujer que llamó
-- `paseo.laura` — juego/copy/textos.md:4373 — juego/paseo.gd:120, juego/paseo.gd:147<br>
+- `paseo.laura` — juego/copy/textos.md:4374 — juego/paseo.gd:120, juego/paseo.gd:147<br>
   Laura
-- `paseo.telefono` — juego/copy/textos.md:4376 — juego/paseo.gd:120<br>
+- `paseo.telefono` — juego/copy/textos.md:4377 — juego/paseo.gd:120<br>
   Buenas noches. ¿Está Sergio? Habla Laura, de El Tala. Le …
-- `paseo.si` — juego/copy/textos.md:4379 — juego/paseo.gd:120<br>
+- `paseo.si` — juego/copy/textos.md:4380 — juego/paseo.gd:120<br>
   Recién se fue. Acá está el sobre. ¿Se lo alcanzo?
-- `paseo.no` — juego/copy/textos.md:4382 — juego/paseo.gd:120<br>
+- `paseo.no` — juego/copy/textos.md:4383 — juego/paseo.gd:120<br>
   Sergio ya salió y estoy solo. ¿Podrá esperar hasta mañana?
-- `paseo.direccion` — juego/copy/textos.md:4385 — juego/paseo.gd:147<br>
+- `paseo.direccion` — juego/copy/textos.md:4386 — juego/paseo.gd:147<br>
   Si le queda de paso, se lo agradezco. Son las fotos del c…
-- `paseo.voy` — juego/copy/textos.md:4388 — juego/paseo.gd:147<br>
+- `paseo.voy` — juego/copy/textos.md:4389 — juego/paseo.gd:147<br>
   Bueno, en un rato me doy una vuelta.
-- `paseo.sobre` — juego/copy/textos.md:4391 — juego/paseo.gd:33<br>
+- `paseo.sobre` — juego/copy/textos.md:4392 — juego/paseo.gd:33<br>
   Guardar el sobre de Elvira
-- `paseo.rotulo` — juego/copy/textos.md:4394 — juego/paseo.gd:31<br>
+- `paseo.rotulo` — juego/copy/textos.md:4395 — juego/paseo.gd:31<br>
   ELVIRA
-- `paseo.agenda` — juego/copy/textos.md:4397 — juego/paseo.gd:130<br>
+- `paseo.agenda` — juego/copy/textos.md:4398 — juego/paseo.gd:130<br>
   Guardé el sobre. La bici de Sergio estaba afuera, contra …
-- `paseo.entregar` — juego/copy/textos.md:4400 — juego/paseo.gd:86<br>
+- `paseo.entregar` — juego/copy/textos.md:4401 — juego/paseo.gd:86<br>
   Darle las fotos a Elvira
-- `paseo.entrega` — juego/copy/textos.md:4403 — juego/paseo.gd:135<br>
+- `paseo.entrega` — juego/copy/textos.md:4404 — juego/paseo.gd:135<br>
   ¿De parte de Laura? Ay, gracias, con esta lluvia… A ver… …
-- `paseo.ver` — juego/copy/textos.md:4406 — juego/paseo.gd:135<br>
+- `paseo.ver` — juego/copy/textos.md:4407 — juego/paseo.gd:135<br>
   ¿Me deja ver?
-- `paseo.revelado` — juego/copy/textos.md:4409 — juego/paseo.gd:154<br>
+- `paseo.revelado` — juego/copy/textos.md:4410 — juego/paseo.gd:154<br>
   Quedátela. Es la de ustedes, ¿no? Mirá, se ve hasta el ca…
-- `paseo.volver` — juego/copy/textos.md:4412 — juego/paseo.gd:155<br>
+- `paseo.volver` — juego/copy/textos.md:4413 — juego/paseo.gd:155<br>
   No sé. Gracias, Elvira. Me vuelvo.
-- `paseo.guardada` — juego/copy/textos.md:4415 — juego/paseo.gd:159<br>
+- `paseo.guardada` — juego/copy/textos.md:4416 — juego/paseo.gd:159<br>
   Me guardé la foto en el bolsillo.  [{bolso}]  Ver la foto
-- `paseo.regreso` — juego/copy/textos.md:4418 — juego/paseo.gd:59<br>
+- `paseo.regreso` — juego/copy/textos.md:4419 — juego/paseo.gd:59<br>
   De vuelta miré para la otra banquina. Desde ahí se veía c…
-- `paseo.titulo` — juego/copy/textos.md:4421 — juego/bolsillos.gd:162<br>
+- `paseo.titulo` — juego/copy/textos.md:4422 — juego/bolsillos.gd:162<br>
   BOLSILLOS
-- `paseo.disponible` — juego/copy/textos.md:4424 — juego/bolsillos.gd:203, juego/episodio.gd:931, juego/episodio.gd:979, juego/paseo.gd:161<br>
+- `paseo.disponible` — juego/copy/textos.md:4425 — juego/bolsillos.gd:203, juego/episodio.gd:931, juego/episodio.gd:979, juego/paseo.gd:161<br>
   Sobre amarillo al lado del fijo, para Elvira. Es de la hija.
-- `paseo.encargo` — juego/copy/textos.md:4427 — juego/bolsillos.gd:203<br>
+- `paseo.encargo` — juego/copy/textos.md:4428 — juego/bolsillos.gd:203<br>
   Llevarle el sobre a Elvira · Kiosco Los Primos A la derec…
-- `paseo.foto` — juego/copy/textos.md:4431 — juego/bolsillos.gd:181, juego/bolsillos.gd:187<br>
+- `paseo.foto` — juego/copy/textos.md:4432 — juego/bolsillos.gd:181, juego/bolsillos.gd:187<br>
   Mirar la foto de la estación Tiene el mismo número de rev…
-- `paseo.dorso` — juego/copy/textos.md:4435 — juego/paseo.gd:291, juego/paseo.gd:301<br>
+- `paseo.dorso` — juego/copy/textos.md:4436 — juego/paseo.gd:291, juego/paseo.gd:301<br>
   EL TALA    /    13 NOV 06    ·    24 DE 24
-- `paseo.vacio` — juego/copy/textos.md:4438 — juego/bolsillos.gd:181<br>
+- `paseo.vacio` — juego/copy/textos.md:4439 — juego/bolsillos.gd:181<br>
   Vacío
-- `paseo.usar` — juego/copy/textos.md:4441 — juego/bolsillos.gd:193<br>
+- `paseo.usar` — juego/copy/textos.md:4442 — juego/bolsillos.gd:193<br>
   Agarrá algo chico y elegí dónde guardarlo.
-- `paseo.grande` — juego/copy/textos.md:4444 — juego/paseo.gd:206<br>
+- `paseo.grande` — juego/copy/textos.md:4445 — juego/paseo.gd:206<br>
   Eso no entra. Probá con una lata, golosinas o un encendedor.
 
 ## bolso
 
-- `bolso.bici` — juego/copy/textos.md:4447 — juego/paseo.gd:202<br>
+- `bolso.bici` — juego/copy/textos.md:4448 — juego/paseo.gd:202<br>
   Bajate de la bici para sacar algo.
-- `bolso.pucho` — juego/copy/textos.md:4450 — juego/paseo.gd:204<br>
+- `bolso.pucho` — juego/copy/textos.md:4451 — juego/paseo.gd:204<br>
   Apagá el pucho antes de sacar algo.
-- `bolso.rojo` — juego/copy/textos.md:4453 — juego/paseo.gd:179<br>
+- `bolso.rojo` — juego/copy/textos.md:4454 — juego/paseo.gd:179<br>
   Encendedor rojo
-- `bolso.azul` — juego/copy/textos.md:4456 — juego/paseo.gd:181<br>
+- `bolso.azul` — juego/copy/textos.md:4457 — juego/paseo.gd:181<br>
   Encendedor azul
-- `bolso.mano` — juego/copy/textos.md:4459 — juego/bolsillos.gd:164<br>
+- `bolso.mano` — juego/copy/textos.md:4460 — juego/bolsillos.gd:164<br>
   En la mano · {objeto}
-- `bolso.libre` — juego/copy/textos.md:4462 — juego/bolsillos.gd:164<br>
+- `bolso.libre` — juego/copy/textos.md:4463 — juego/bolsillos.gd:164<br>
   Manos libres
-- `bolso.vacio` — juego/copy/textos.md:4465 — juego/paseo.gd:225<br>
+- `bolso.vacio` — juego/copy/textos.md:4466 — juego/paseo.gd:225<br>
   Está vacío. Agarrá algo chico para guardarlo.
-- `bolso.guardar` — juego/copy/textos.md:4468 — juego/bolsillos.gd:191<br>
+- `bolso.guardar` — juego/copy/textos.md:4469 — juego/bolsillos.gd:191<br>
   GUARDAR ACÁ
-- `bolso.sacar` — juego/copy/textos.md:4471 — juego/bolsillos.gd:189<br>
+- `bolso.sacar` — juego/copy/textos.md:4472 — juego/bolsillos.gd:189<br>
   SACAR
-- `bolso.cambiar` — juego/copy/textos.md:4474 — juego/bolsillos.gd:189<br>
+- `bolso.cambiar` — juego/copy/textos.md:4475 — juego/bolsillos.gd:189<br>
   INTERCAMBIAR
-- `bolso.atajos` — juego/copy/textos.md:4477 — juego/bolsillos.gd:208<br>
+- `bolso.atajos` — juego/copy/textos.md:4478 — juego/bolsillos.gd:208<br>
   Elegí con un clic o usá las flechas y Enter.
-- `bolso.cerrar` — juego/copy/textos.md:4480 — juego/bolsillos.gd:209<br>
+- `bolso.cerrar` — juego/copy/textos.md:4481 — juego/bolsillos.gd:209<br>
   [Esc] Cerrar
 
 ## paseo
 
-- `paseo.sitio` — juego/copy/textos.md:4483 — juego/paseo.gd:230<br>
+- `paseo.sitio` — juego/copy/textos.md:4484 — juego/paseo.gd:230<br>
   Necesitaba un poco de lugar adelante.
-- `paseo.atajo` — juego/copy/textos.md:4486 — juego/paseo.gd:90<br>
+- `paseo.atajo` — juego/copy/textos.md:4487 — juego/paseo.gd:90<br>
   [{bolso}]  Bolsillos
 
 ## tareas
 
-- `tareas.ayuda.reposicion` — juego/copy/textos.md:4489 — juego/tareas.gd:1023<br>
+- `tareas.ayuda.reposicion` — juego/copy/textos.md:4490 — juego/tareas.gd:1023<br>
   Un clic por estante  ·  {hechos}/3
-- `tareas.ayuda.heladera` — juego/copy/textos.md:4492 — juego/tareas.gd:1027<br>
+- `tareas.ayuda.heladera` — juego/copy/textos.md:4493 — juego/tareas.gd:1027<br>
   Falta la heladera, junto a la entrada.
-- `tareas.ayuda.gondolas` — juego/copy/textos.md:4495 — juego/tareas.gd:1029<br>
+- `tareas.ayuda.gondolas` — juego/copy/textos.md:4496 — juego/tareas.gd:1029<br>
   Fijate entre las dos góndolas.
-- `tareas.ayuda.ultimo` — juego/copy/textos.md:4498 — juego/tareas.gd:1025<br>
+- `tareas.ayuda.ultimo` — juego/copy/textos.md:4499 — juego/tareas.gd:1025<br>
   Falta un estante en el pasillo del medio.
 
 ## ronda
 
-- `ronda.descanso` — juego/copy/textos.md:4501 — juego/episodio.gd:943<br>
+- `ronda.descanso` — juego/copy/textos.md:4502 — juego/episodio.gd:943<br>
   Tengo un rato libre hasta que llegue Rubén.
-- `ronda.espera` — juego/copy/textos.md:4504 — juego/episodio.gd:959<br>
+- `ronda.espera` — juego/copy/textos.md:4505 — juego/episodio.gd:959<br>
   El shop está listo. Puedo tomarme un rato.
-- `ronda.ventanilla` — juego/copy/textos.md:4507 — juego/episodio.gd:957<br>
+- `ronda.ventanilla` — juego/copy/textos.md:4508 — juego/episodio.gd:957<br>
   Atender por la ventanilla.
-- `ronda.reponer` — juego/copy/textos.md:4510 — juego/episodio.gd:967<br>
+- `ronda.reponer` — juego/copy/textos.md:4511 — juego/episodio.gd:967<br>
   Reposición
-- `ronda.entrega` — juego/copy/textos.md:4513 — juego/episodio.gd:983<br>
+- `ronda.entrega` — juego/copy/textos.md:4514 — juego/episodio.gd:983<br>
   Sobre para Elvira · El Tala   /   [{bolso}] Ver camino
-- `ronda.entrega_espera` — juego/copy/textos.md:4516 — juego/episodio.gd:985<br>
+- `ronda.entrega_espera` — juego/copy/textos.md:4517 — juego/episodio.gd:985<br>
   Sobre para Elvira   /   Retomar cuando se desocupe la est…
-- `ronda.lista_hecha` — juego/copy/textos.md:4519 — juego/episodio.gd:975<br>
+- `ronda.lista_hecha` — juego/copy/textos.md:4520 — juego/episodio.gd:975<br>
   Lista de Sergio completa.
-- `ronda.salir` — juego/copy/textos.md:4522 — juego/episodio.gd:929<br>
+- `ronda.salir` — juego/copy/textos.md:4523 — juego/episodio.gd:929<br>
   Ya estacionó. Puedo llevarle el sobre a Elvira en la bici.
 
 ## ayuda
 
-- `ayuda.sonido.aplausos` — juego/copy/textos.md:4525 — juego/hud.gd:718<br>
+- `ayuda.sonido.aplausos` — juego/copy/textos.md:4526 — juego/hud.gd:719<br>
   Palmas
-- `ayuda.sonido.chiflado` — juego/copy/textos.md:4528 — juego/hud.gd:719<br>
+- `ayuda.sonido.chiflado` — juego/copy/textos.md:4529 — juego/hud.gd:720<br>
   Silbido
 
 ## quien
 
-- `quien.clienta` — juego/copy/textos.md:4531 — juego/episodio.gd:1600, juego/episodio.gd:1735, juego/episodio.gd:1755, juego/episodio.gd:1766, juego/episodio.gd:1775, juego/episodio.gd:3301, juego/episodio.gd:3414<br>
+- `quien.clienta` — juego/copy/textos.md:4532 — juego/episodio.gd:1600, juego/episodio.gd:1735, juego/episodio.gd:1755, juego/episodio.gd:1766, juego/episodio.gd:1775, juego/episodio.gd:3301, juego/episodio.gd:3414<br>
   Clienta
 
 ## huella
 
-- `huella.vial` — juego/copy/textos.md:4536 — juego/desvio_ruta.gd:438<br>
+- `huella.vial` — juego/copy/textos.md:4537 — juego/desvio_ruta.gd:438<br>
   DESVÍO
-- `huella.privado` — juego/copy/textos.md:4539 — juego/desvio_ruta.gd:411<br>
+- `huella.privado` — juego/copy/textos.md:4540 — juego/desvio_ruta.gd:411<br>
   CAMINO PARTICULAR
-- `huella.paso` — juego/copy/textos.md:4542 — juego/desvio_ruta.gd:412<br>
+- `huella.paso` — juego/copy/textos.md:4543 — juego/desvio_ruta.gd:412<br>
   PROHIBIDO EL PASO
-- `huella.mdp` — juego/copy/textos.md:4545 — juego/desvio_ruta.gd:540<br>
+- `huella.mdp` — juego/copy/textos.md:4546 — juego/desvio_ruta.gd:540<br>
   MAR DEL PLATA
-- `huella.instalar` — juego/copy/textos.md:4548 — juego/desvio_ruta.gd:224<br>
+- `huella.instalar` — juego/copy/textos.md:4549 — juego/desvio_ruta.gd:224<br>
   Acomodar la flecha hacia El Tala
-- `huella.senal` — juego/copy/textos.md:4551 — juego/desvio_ruta.gd:227<br>
+- `huella.senal` — juego/copy/textos.md:4552 — juego/desvio_ruta.gd:227<br>
   Ver la flecha del desvío
-- `huella.torcida` — juego/copy/textos.md:4554 — juego/desvio_ruta.gd:226<br>
+- `huella.torcida` — juego/copy/textos.md:4555 — juego/desvio_ruta.gd:226<br>
   Revisar la flecha
-- `huella.rastro` — juego/copy/textos.md:4557 — juego/desvio_ruta.gd:231<br>
+- `huella.rastro` — juego/copy/textos.md:4558 — juego/desvio_ruta.gd:231<br>
   Mirar las marcas en el barro
-- `huella.auto` — juego/copy/textos.md:4560 — juego/desvio_ruta.gd:235<br>
+- `huella.auto` — juego/copy/textos.md:4561 — juego/desvio_ruta.gd:235<br>
   Asomarse al Clio
-- `huella.llavero` — juego/copy/textos.md:4563 — juego/desvio_ruta.gd:233<br>
+- `huella.llavero` — juego/copy/textos.md:4564 — juego/desvio_ruta.gd:233<br>
   Levantar el llavero
-- `huella.tranquera` — juego/copy/textos.md:4566 — juego/desvio_ruta.gd:229<br>
+- `huella.tranquera` — juego/copy/textos.md:4567 — juego/desvio_ruta.gd:229<br>
   Probar la tranquera
-- `huella.cerrada` — juego/copy/textos.md:4569 — juego/desvio_ruta.gd:251<br>
+- `huella.cerrada` — juego/copy/textos.md:4570 — juego/desvio_ruta.gd:251<br>
   Cadena y candado. Hasta acá llegaba el camino.
-- `huella.familia` — juego/copy/textos.md:4572 — juego/desvio_ruta.gd:237<br>
+- `huella.familia` — juego/copy/textos.md:4573 — juego/desvio_ruta.gd:237<br>
   Mirar el auto verde
-- `huella.matrimonio` — juego/copy/textos.md:4575 — juego/desvio_ruta.gd:239<br>
+- `huella.matrimonio` — juego/copy/textos.md:4576 — juego/desvio_ruta.gd:239<br>
   Mirar la patente
-- `huella.verde` — juego/copy/textos.md:4578 — juego/desvio_ruta.gd:253<br>
+- `huella.verde` — juego/copy/textos.md:4579 — juego/desvio_ruta.gd:253<br>
   CTP 219. El de la familia. Los asientos estaban vacíos.
-- `huella.pareja` — juego/copy/textos.md:4581 — juego/desvio_ruta.gd:255<br>
+- `huella.pareja` — juego/copy/textos.md:4582 — juego/desvio_ruta.gd:255<br>
   RNV 058. El matrimonio que había parado en la estación. N…
-- `huella.mano` — juego/copy/textos.md:4584 — juego/desvio_ruta.gd:258<br>
+- `huella.mano` — juego/copy/textos.md:4585 — juego/desvio_ruta.gd:258<br>
   Un delfín de Mar del Plata. El aro estaba abierto.
 
 ## mapa
 
-- `mapa.titulo` — juego/copy/textos.md:4590 — juego/desvio_mapa.gd:216<br>
+- `mapa.titulo` — juego/copy/textos.md:4591 — juego/desvio_mapa.gd:216<br>
   EL TALA
-- `mapa.ruta` — juego/copy/textos.md:4593 — juego/desvio_mapa.gd:161<br>
+- `mapa.ruta` — juego/copy/textos.md:4594 — juego/desvio_mapa.gd:161<br>
   RUTA NACIONAL
-- `mapa.estacion` — juego/copy/textos.md:4596 — juego/desvio_mapa.gd:163<br>
+- `mapa.estacion` — juego/copy/textos.md:4597 — juego/desvio_mapa.gd:163<br>
   Estación YPN
-- `mapa.km` — juego/copy/textos.md:4599 — juego/desvio_mapa.gd:164<br>
+- `mapa.km` — juego/copy/textos.md:4600 — juego/desvio_mapa.gd:164<br>
   km 412
-- `mapa.acceso` — juego/copy/textos.md:4602 — juego/desvio_mapa.gd:162<br>
+- `mapa.acceso` — juego/copy/textos.md:4603 — juego/desvio_mapa.gd:162<br>
   Acceso
-- `mapa.cruce` — juego/copy/textos.md:4605 — juego/desvio_mapa.gd:190<br>
+- `mapa.cruce` — juego/copy/textos.md:4606 — juego/desvio_mapa.gd:190<br>
   Cruce
-- `mapa.kiosco` — juego/copy/textos.md:4608 — juego/desvio_mapa.gd:198<br>
+- `mapa.kiosco` — juego/copy/textos.md:4609 — juego/desvio_mapa.gd:198<br>
   Kiosco de Elvira
-- `mapa.taller` — juego/copy/textos.md:4611 — juego/desvio_mapa.gd:199<br>
+- `mapa.taller` — juego/copy/textos.md:4612 — juego/desvio_mapa.gd:199<br>
   Remisero
-- `mapa.escuela` — juego/copy/textos.md:4614 — juego/desvio_mapa.gd:200<br>
+- `mapa.escuela` — juego/copy/textos.md:4615 — juego/desvio_mapa.gd:200<br>
   A la escuela
-- `mapa.tranquera` — juego/copy/textos.md:4617 — juego/desvio_mapa.gd:186<br>
+- `mapa.tranquera` — juego/copy/textos.md:4618 — juego/desvio_mapa.gd:186<br>
   Tranquera
-- `mapa.huella` — juego/copy/textos.md:4620 — juego/desvio_mapa.gd:185<br>
+- `mapa.huella` — juego/copy/textos.md:4621 — juego/desvio_mapa.gd:185<br>
   huella
-- `mapa.nico` — juego/copy/textos.md:4623 — juego/desvio_mapa.gd:219<br>
+- `mapa.nico` — juego/copy/textos.md:4624 — juego/desvio_mapa.gd:219<br>
   Estás acá
 
 ## auxilio
 
-- `auxilio.rotulo` — juego/copy/textos.md:4628 — juego/desvio_auxilio.gd:88<br>
+- `auxilio.rotulo` — juego/copy/textos.md:4629 — juego/desvio_auxilio.gd:88<br>
   CANTERA LA UNIÓN
-- `auxilio.acceso` — juego/copy/textos.md:4631 — juego/desvio_auxilio.gd:89<br>
+- `auxilio.acceso` — juego/copy/textos.md:4632 — juego/desvio_auxilio.gd:89<br>
   ACCESO 2
-- `auxilio.cabina` — juego/copy/textos.md:4634 — juego/desvio_auxilio.gd:68<br>
+- `auxilio.cabina` — juego/copy/textos.md:4635 — juego/desvio_auxilio.gd:68<br>
   AUXILIO
-- `auxilio.cartel` — juego/copy/textos.md:4637 — juego/desvio_auxilio.gd:79<br>
+- `auxilio.cartel` — juego/copy/textos.md:4638 — juego/desvio_auxilio.gd:79<br>
   LÍNEA EXTERNA · 0
-- `auxilio.probar` — juego/copy/textos.md:4640 — juego/desvio_auxilio.gd:193<br>
+- `auxilio.probar` — juego/copy/textos.md:4641 — juego/desvio_auxilio.gd:193<br>
   Probar el teléfono
-- `auxilio.tubo` — juego/copy/textos.md:4643 — juego/desvio_auxilio.gd:193<br>
+- `auxilio.tubo` — juego/copy/textos.md:4644 — juego/desvio_auxilio.gd:193<br>
   Levantar el tubo
-- `auxilio.grabacion` — juego/copy/textos.md:4646 — juego/desvio_auxilio.gd:207<br>
+- `auxilio.grabacion` — juego/copy/textos.md:4647 — juego/desvio_auxilio.gd:207<br>
   [Grabación] Cantera La Unión. Para llamar afuera, marque …
 
 ## lavado
 
-- `lavado.sacar` — juego/copy/textos.md:4651 — juego/desvio_parabrisas.gd:40, juego/desvio_parabrisas.gd:161<br>
+- `lavado.sacar` — juego/copy/textos.md:4652 — juego/desvio_parabrisas.gd:40, juego/desvio_parabrisas.gd:161<br>
   Sacar el secador del balde
-- `lavado.buscar` — juego/copy/textos.md:4654 — juego/desvio_parabrisas.gd:58, juego/desvio_parabrisas.gd:161<br>
+- `lavado.buscar` — juego/copy/textos.md:4655 — juego/desvio_parabrisas.gd:58, juego/desvio_parabrisas.gd:161<br>
   Buscar el secador al lado del surtidor
-- `lavado.agarre` — juego/copy/textos.md:4657 — juego/desvio_parabrisas.gd:182<br>
+- `lavado.agarre` — juego/copy/textos.md:4658 — juego/desvio_parabrisas.gd:182<br>
   El balde está en la punta del auto, del lado del surtidor.
-- `lavado.uso` — juego/copy/textos.md:4660 — juego/desvio_parabrisas.gd:180<br>
+- `lavado.uso` — juego/copy/textos.md:4661 — juego/desvio_parabrisas.gd:180<br>
   Apuntá a los bichos del parabrisas y mantené el clic o ap…
-- `lavado.vidrio` — juego/copy/textos.md:4663 — juego/desvio_parabrisas.gd:165<br>
+- `lavado.vidrio` — juego/copy/textos.md:4664 — juego/desvio_parabrisas.gd:165<br>
   Limpiar · {cuantos}/3   [Clic sostenido]
-- `lavado.siguiente` — juego/copy/textos.md:4666 — juego/desvio_parabrisas.gd:164<br>
+- `lavado.siguiente` — juego/copy/textos.md:4667 — juego/desvio_parabrisas.gd:164<br>
   Pasar el secador · {cuantos}/3
-- `lavado.mano` — juego/copy/textos.md:4669 — juego/desvio_parabrisas.gd:172<br>
+- `lavado.mano` — juego/copy/textos.md:4670 — juego/desvio_parabrisas.gd:172<br>
   Me faltaba una mano libre.
-- `lavado.fin` — juego/copy/textos.md:4672 — juego/desvio_parabrisas.gd:233<br>
+- `lavado.fin` — juego/copy/textos.md:4673 — juego/desvio_parabrisas.gd:233<br>
   Listo. Dejé el secador en el balde.
-- `lavado.delfin` — juego/copy/textos.md:4675 — juego/desvio_parabrisas.gd:233<br>
+- `lavado.delfin` — juego/copy/textos.md:4676 — juego/desvio_parabrisas.gd:233<br>
   Del espejo colgaba un delfín azul. Tenía uno igual mi her…
 
 ## pausa
 
-- `pausa.volver_cabina` — juego/copy/textos.md:4680 — juego/hud.gd:210<br>
+- `pausa.volver_cabina` — juego/copy/textos.md:4681 — juego/hud.gd:210<br>
   Volver a la cabina
 
 ## ruta2
 
-- `ruta2.union` — juego/copy/textos.md:4683 — juego/desvio_auto.gd:97<br>
+- `ruta2.union` — juego/copy/textos.md:4684 — juego/desvio_auto.gd:97<br>
   LA UNIÓN
-- `ruta2.birome` — juego/copy/textos.md:4686 — juego/desvio.gd:561<br>
+- `ruta2.birome` — juego/copy/textos.md:4687 — juego/desvio.gd:584<br>
   Anotá la camioneta en la planilla junto al fijo, detrás d…
-- `ruta2.escribir` — juego/copy/textos.md:4689 — juego/desvio.gd:748<br>
+- `ruta2.escribir` — juego/copy/textos.md:4690 — juego/desvio.gd:779<br>
   Anotar VDL 731
-- `ruta2.tinta` — juego/copy/textos.md:4692 — juego/desvio.gd:1546<br>
+- `ruta2.tinta` — juego/copy/textos.md:4693 — juego/desvio.gd:1597<br>
   17:15   ·   VDL 731   ·   Sin carga.
-- `ruta2.rub_temprano` — juego/copy/textos.md:4695 — juego/desvio.gd:1080<br>
+- `ruta2.rub_temprano` — juego/copy/textos.md:4696 — juego/desvio.gd:1112<br>
   La puse yo, Rubén. Después me la cambiaron de lado.
-- `ruta2.pensar` — juego/copy/textos.md:4698 — juego/desvio.gd:998<br>
+- `ruta2.pensar` — juego/copy/textos.md:4699 — juego/desvio.gd:1030<br>
   Dejar la planilla por ahora.
-- `ruta2.pasar_avisado` — juego/copy/textos.md:4701 — juego/desvio.gd:563<br>
+- `ruta2.pasar_avisado` — juego/copy/textos.md:4702 — juego/desvio.gd:592<br>
   Ya avisaste al destacamento. Pasale el original por la ve…
-- `ruta2.pasar` — juego/copy/textos.md:4704 — juego/desvio.gd:563<br>
+- `ruta2.pasar` — juego/copy/textos.md:4705 — juego/desvio.gd:592<br>
   Pasale el original por la ventanilla. Todavía podés llamar.
-- `ruta2.pasar_prompt` — juego/copy/textos.md:4707 — juego/desvio.gd:777<br>
+- `ruta2.pasar_prompt` — juego/copy/textos.md:4708 — juego/desvio.gd:808<br>
   Pasar el original
-- `ruta2.dar_original` — juego/copy/textos.md:4710 — juego/desvio.gd:1115<br>
+- `ruta2.dar_original` — juego/copy/textos.md:4711 — juego/desvio.gd:1150<br>
   Doblala al medio que pasa. Eso. ¿Y el papel azul que esta…
-- `ruta2.mentir` — juego/copy/textos.md:4713 — juego/desvio.gd:1115<br>
+- `ruta2.mentir` — juego/copy/textos.md:4714 — juego/desvio.gd:1150<br>
   Es papel carbónico. Si lo quiere, venga mañana y se lo pi…
-- `ruta2.papeles` — juego/copy/textos.md:4716 — juego/desvio.gd:1388<br>
+- `ruta2.papeles` — juego/copy/textos.md:4717 — juego/desvio.gd:1436<br>
   Mirá vos. Sergio les hace firmar hasta los tachones. Buen…
-- `ruta2.fin_papeles` — juego/copy/textos.md:4719 — juego/desvio.gd:1388<br>
+- `ruta2.fin_papeles` — juego/copy/textos.md:4720 — juego/desvio.gd:1436<br>
   Cierro la ventanilla.
-- `ruta2.volver_dentro` — juego/copy/textos.md:4722 — juego/desvio.gd:397, juego/desvio.gd:431, juego/desvio.gd:457, juego/desvio.gd:529<br>
+- `ruta2.volver_dentro` — juego/copy/textos.md:4723 — juego/desvio.gd:410, juego/desvio.gd:444, juego/desvio.gd:470, juego/desvio.gd:552<br>
   Volvé al shop. Cerrá el frente desde adentro.
-- `ruta2.presion` — juego/copy/textos.md:4725 — juego/desvio.gd:572<br>
+- `ruta2.presion` — juego/copy/textos.md:4726 — juego/desvio.gd:601<br>
   Se apartó del vidrio. ¿Dónde se metió?
-- `ruta2.puerta` — juego/copy/textos.md:4728 — juego/desvio.gd:573<br>
+- `ruta2.puerta` — juego/copy/textos.md:4729 — juego/desvio.gd:602<br>
   Escuché la chapa del depósito. El pasador está del lado d…
-- `ruta2.puerta_avisado` — juego/copy/textos.md:4731 — juego/desvio.gd:573<br>
+- `ruta2.puerta_avisado` — juego/copy/textos.md:4732 — juego/desvio.gd:602<br>
   Se fue para el depósito. Todavía tengo tiempo de trabar l…
-- `ruta2.cerrado` — juego/copy/textos.md:4734 — juego/desvio.gd:854<br>
+- `ruta2.cerrado` — juego/copy/textos.md:4735 — juego/desvio.gd:886<br>
   La llave estaba puesta de mi lado. La dejé ahí.
-- `ruta2.cristal` — juego/copy/textos.md:4737 — juego/desvio.gd:1469<br>
+- `ruta2.cristal` — juego/copy/textos.md:4738 — juego/desvio.gd:1520<br>
   Probó el picaporte. Una vez. Después, despacito, otra vez.
-- `ruta2.testigo_regresa` — juego/copy/textos.md:4740 — juego/desvio.gd:1504<br>
+- `ruta2.testigo_regresa` — juego/copy/textos.md:4741 — juego/desvio.gd:1555<br>
   Dos bocinazos desde la ruta. Era el del auto azul, que ha…
-- `ruta2.ayuda_cerca` — juego/copy/textos.md:4743 — juego/desvio.gd:1507<br>
+- `ruta2.ayuda_cerca` — juego/copy/textos.md:4744 — juego/desvio.gd:1558<br>
   Una bocina en el playón. Por fin llegaba el móvil.
-- `ruta2.aviso_cabina` — juego/copy/textos.md:4746 — juego/desvio.gd:1158<br>
+- `ruta2.aviso_cabina` — juego/copy/textos.md:4747 — juego/desvio.gd:1200<br>
   El móvil ya salió para la cantera. ¿El de la camioneta es…
-- `ruta2.conoce` — juego/copy/textos.md:4749 — juego/desvio.gd:1086<br>
+- `ruta2.conoce` — juego/copy/textos.md:4750 — juego/desvio.gd:1118<br>
   ¿Por qué le dijo a Mariana que yo le había avisado?
-- `ruta2.miente` — juego/copy/textos.md:4752 — juego/desvio.gd:1355<br>
-  ¿Eso te dijo? Mirá vos. Dale, alcanzame la hoja esa donde…
-- `ruta2.ya_recta` — juego/copy/textos.md:4755 — juego/desvio.gd:1054<br>
+- `ruta2.miente` — juego/copy/textos.md:4753 — juego/desvio.gd:1397<br>
+  ¿Eso te dijo? Escuchame. Poné que la estación pidió los a…
+- `ruta2.ya_recta` — juego/copy/textos.md:4756 — juego/desvio.gd:1086<br>
   La flecha seguía como la había dejado la segunda vez. El …
-- `ruta2.error` — juego/copy/textos.md:4758 — juego/desvio.gd:124<br>
+- `ruta2.error` — juego/copy/textos.md:4759 — juego/desvio.gd:125<br>
   No pude guardar el turno. Revisá el espacio disponible.
-- `ruta2.titulo` — juego/copy/textos.md:4761 — juego/desvio.gd:208<br>
+- `ruta2.titulo` — juego/copy/textos.md:4762 — juego/desvio.gd:209<br>
   EL DESVÍO     /     Martes 14 de noviembre de 2006
-- `ruta2.intro` — juego/copy/textos.md:4764 — juego/desvio.gd:208<br>
+- `ruta2.intro` — juego/copy/textos.md:4765 — juego/desvio.gd:209<br>
   Mi vieja todavía tiene el diario. En la foto de tapa esto…
-- `ruta2.siesta` — juego/copy/textos.md:4773 — juego/desvio.gd:345<br>
+- `ruta2.siesta` — juego/copy/textos.md:4774 — juego/desvio.gd:353<br>
   Mi vieja me dejó la chomba en el respaldo de la silla. To…
-- `ruta2.solo` — juego/copy/textos.md:4776 — juego/desvio.gd:347<br>
+- `ruta2.solo` — juego/copy/textos.md:4777 — juego/desvio.gd:355<br>
   Sergio se fue a buscar al nene. Me dejó la llave de la ca…
-- `ruta2.luz` — juego/copy/textos.md:4779 — juego/desvio.gd:349<br>
+- `ruta2.luz` — juego/copy/textos.md:4780 — juego/desvio.gd:357<br>
   A eso de las seis aflojó la lluvia. Salió el primer micro…
-- `ruta2.libre` — juego/copy/textos.md:4782 — juego/desvio.gd:530<br>
+- `ruta2.libre` — juego/copy/textos.md:4783 — juego/desvio.gd:553<br>
   Hasta que pare otro, tengo un rato.
-- `ruta2.s1` — juego/copy/textos.md:4785 — juego/desvio.gd:533<br>
+- `ruta2.s1` — juego/copy/textos.md:4786 — juego/desvio.gd:556<br>
   Hablá con Sergio, del otro lado del mostrador.
-- `ruta2.s2` — juego/copy/textos.md:4788 — juego/desvio.gd:535<br>
+- `ruta2.s2` — juego/copy/textos.md:4789 — juego/desvio.gd:558<br>
   Agarrá el sobre amarillo junto al fijo. Hay una bici afuera.
-- `ruta2.s3` — juego/copy/textos.md:4791 — juego/desvio.gd:537<br>
+- `ruta2.s3` — juego/copy/textos.md:4792 — juego/desvio.gd:560<br>
   Llevá las fotos a Elvira. Seguí la banquina a la derecha …
-- `ruta2.s4` — juego/copy/textos.md:4794 — juego/desvio.gd:539<br>
+- `ruta2.s4` — juego/copy/textos.md:4795 — juego/desvio.gd:562<br>
   Buscá al remisero junto al auto pasando el kiosco. [M] Mapa
-- `ruta2.s5` — juego/copy/textos.md:4797 — juego/desvio.gd:541<br>
+- `ruta2.s5` — juego/copy/textos.md:4798 — juego/desvio.gd:564<br>
   Probá el teléfono amarillo al fondo de la huella de la ca…
-- `ruta2.s6` — juego/copy/textos.md:4800 — juego/desvio.gd:543<br>
+- `ruta2.s6` — juego/copy/textos.md:4801 — juego/desvio.gd:566<br>
   Volvé a la estación. Buscá el libro sobre el escritorio d…
-- `ruta2.s7` — juego/copy/textos.md:4803 — juego/desvio.gd:545<br>
+- `ruta2.s7` — juego/copy/textos.md:4804 — juego/desvio.gd:568<br>
   Contale a Sergio lo que anotó el gomero.
-- `ruta2.s8` — juego/copy/textos.md:4806 — juego/desvio.gd:547<br>
+- `ruta2.s8` — juego/copy/textos.md:4807 — juego/desvio.gd:570<br>
   Dejá listo el shop. En {tecla_ronda} tenés la lista de Se…
-- `ruta2.s9` — juego/copy/textos.md:4809 — juego/desvio.gd:549<br>
+- `ruta2.s9` — juego/copy/textos.md:4810 — juego/desvio.gd:572<br>
   Avisale a Sergio que terminaste. Está en el mostrador.
-- `ruta2.s10` — juego/copy/textos.md:4812 — juego/desvio.gd:551<br>
+- `ruta2.s10` — juego/copy/textos.md:4813 — juego/desvio.gd:574<br>
   Hay un hombre de chaleco en el surtidor 2. Salí a atenderlo.
-- `ruta2.s11` — juego/copy/textos.md:4815 — juego/desvio.gd:555<br>
+- `ruta2.s11` — juego/copy/textos.md:4816 — juego/desvio.gd:578<br>
   En el cruce de El Tala, apuntá la flecha hacia la escuela…
-- `ruta2.s12` — juego/copy/textos.md:4818 — juego/desvio.gd:557<br>
+- `ruta2.s12` — juego/copy/textos.md:4819 — juego/desvio.gd:580<br>
   Volvé al surtidor 2 y avisale al hombre del chaleco.
-- `ruta2.s13` — juego/copy/textos.md:4821 — juego/desvio.gd:559<br>
+- `ruta2.s13` — juego/copy/textos.md:4822 — juego/desvio.gd:582<br>
   Medí los dos tanques del playón. Anotá los niveles en el …
-- `ruta2.s14` — juego/copy/textos.md:4824 — juego/desvio.gd:575<br>
+- `ruta2.s14` — juego/copy/textos.md:4825 — juego/desvio.gd:604<br>
   Volvé al mostrador para el cambio de turno.
-- `ruta2.s15` — juego/copy/textos.md:4827 — juego/desvio.gd:578<br>
+- `ruta2.s15` — juego/copy/textos.md:4828 — juego/desvio.gd:607<br>
   Salí al playón. Te esperan junto al surtidor 2.
-- `ruta2.cerrar_shop` — juego/copy/textos.md:4830 — juego/desvio.gd:581<br>
+- `ruta2.cerrar_shop` — juego/copy/textos.md:4831 — juego/desvio.gd:610<br>
   Cerrá la puerta de vidrio desde adentro antes de atender …
-- `ruta2.s16` — juego/copy/textos.md:4833 — juego/desvio.gd:582<br>
+- `ruta2.s16` — juego/copy/textos.md:4834 — juego/desvio.gd:611<br>
   El del chaleco está en la ventanilla. Dejá la puerta cerr…
-- `ruta2.s17` — juego/copy/textos.md:4836 — juego/desvio.gd:583<br>
+- `ruta2.s17` — juego/copy/textos.md:4837 — juego/desvio.gd:612<br>
   Atendé por la ventanilla del shop.
-- `ruta2.s18` — juego/copy/textos.md:4839 — juego/desvio.gd:585<br>
+- `ruta2.s18` — juego/copy/textos.md:4840 — juego/desvio.gd:614<br>
   En el surtidor 2, usá el pico para cargar $30 de súper.
-- `ruta2.s19` — juego/copy/textos.md:4842 — juego/desvio.gd:587<br>
+- `ruta2.s19` — juego/copy/textos.md:4843 — juego/desvio.gd:616<br>
   Cargando súper…
-- `ruta2.s20` — juego/copy/textos.md:4845 — juego/desvio.gd:591<br>
+- `ruta2.s20` — juego/copy/textos.md:4846 — juego/desvio.gd:620<br>
   Volvé a colgar el pico en el surtidor 2.
-- `ruta2.s21` — juego/copy/textos.md:4848 — juego/desvio.gd:593<br>
+- `ruta2.s21` — juego/copy/textos.md:4849 — juego/desvio.gd:622<br>
   Cobrá los $30 en la caja del shop.
-- `ruta2.s22` — juego/copy/textos.md:4851 — juego/desvio.gd:595<br>
+- `ruta2.s22` — juego/copy/textos.md:4852 — juego/desvio.gd:624<br>
   Retirá el ticket de la impresora junto a la caja.
-- `ruta2.s23` — juego/copy/textos.md:4854 — juego/desvio.gd:599<br>
+- `ruta2.s23` — juego/copy/textos.md:4855 — juego/desvio.gd:628<br>
   Llevale el ticket a quien espera en el surtidor 2.
-- `ruta2.s24` — juego/copy/textos.md:4857 — juego/desvio.gd:601<br>
+- `ruta2.s24` — juego/copy/textos.md:4858 — juego/desvio.gd:630<br>
   Buscá el parte de tránsito en la radio del mostrador.
-- `ruta2.s25` — juego/copy/textos.md:4860 — juego/desvio.gd:603<br>
+- `ruta2.s25` — juego/copy/textos.md:4861 — juego/desvio.gd:632<br>
   Contale a Oscar qué dijeron en la radio. Volvé a la venta…
-- `ruta2.s26` — juego/copy/textos.md:4863 — juego/desvio.gd:607<br>
+- `ruta2.s26` — juego/copy/textos.md:4864 — juego/desvio.gd:636<br>
   Buscá la hora de la camioneta en la planilla junto al fijo.
-- `ruta2.s27` — juego/copy/textos.md:4866 — juego/desvio.gd:609<br>
+- `ruta2.s27` — juego/copy/textos.md:4867 — juego/desvio.gd:638<br>
   Buscá la camioneta en la grabación del monitor.
-- `ruta2.s28` — juego/copy/textos.md:4869 — juego/desvio.gd:613<br>
+- `ruta2.s28` — juego/copy/textos.md:4870 — juego/desvio.gd:642<br>
   Contale a Rubén qué patente leíste.
-- `ruta2.s29` — juego/copy/textos.md:4872 — juego/desvio.gd:617<br>
+- `ruta2.s29` — juego/copy/textos.md:4873 — juego/desvio.gd:646<br>
   Volvé al cruce. Fijate si la flecha sigue como la dejaste…
-- `ruta2.s30` — juego/copy/textos.md:4875 — juego/desvio.gd:619<br>
+- `ruta2.s30` — juego/copy/textos.md:4876 — juego/desvio.gd:648<br>
   Revisá las marcas en el barro a la entrada de la huella.
-- `ruta2.s31` — juego/copy/textos.md:4878 — juego/desvio.gd:621<br>
+- `ruta2.s31` — juego/copy/textos.md:4879 — juego/desvio.gd:650<br>
   Está sonando el fijo de la estación. Volvé al mostrador.
-- `ruta2.s32` — juego/copy/textos.md:4881 — juego/desvio.gd:625<br>
+- `ruta2.s32` — juego/copy/textos.md:4882 — juego/desvio.gd:654<br>
   Andá a la cantera por la huella. Buscá las balizas del Cl…
-- `ruta2.s33` — juego/copy/textos.md:4884 — juego/desvio.gd:627<br>
+- `ruta2.s33` — juego/copy/textos.md:4885 — juego/desvio.gd:656<br>
   Usá el teléfono amarillo junto al Clio para pedir ayuda.
-- `ruta2.s34` — juego/copy/textos.md:4887 — juego/desvio.gd:633<br>
+- `ruta2.s34` — juego/copy/textos.md:4888 — juego/desvio.gd:662<br>
   Volvé al shop. Necesitás avisar al próximo que pare.
-- `ruta2.parada` — juego/copy/textos.md:4890 — juego/desvio.gd:632<br>
+- `ruta2.parada` — juego/copy/textos.md:4891 — juego/desvio.gd:661<br>
   Volvé al shop. Si pasás por el kiosco, fijate si llegó Ma…
-- `ruta2.patio` — juego/copy/textos.md:4893 — juego/desvio.gd:899<br>
+- `ruta2.patio` — juego/copy/textos.md:4894 — juego/desvio.gd:931<br>
   Está acá al costado. Me tiró piedritas a la persiana hast…
-- `ruta2.espera` — juego/copy/textos.md:4896 — juego/desvio.gd:901, juego/desvio.gd:903<br>
+- `ruta2.espera` — juego/copy/textos.md:4897 — juego/desvio.gd:933, juego/desvio.gd:935<br>
   Me saqué las zapatillas para cruzar el zanjón. Las dejé a…
-- `ruta2.ofrecer_llavero` — juego/copy/textos.md:4899 — juego/desvio.gd:901<br>
+- `ruta2.ofrecer_llavero` — juego/copy/textos.md:4900 — juego/desvio.gd:933<br>
   ¿Es tuyo este delfín? Lo encontré al lado del auto.
-- `ruta2.irme` — juego/copy/textos.md:4902 — juego/desvio.gd:901, juego/desvio.gd:903, juego/desvio.gd:1339<br>
+- `ruta2.irme` — juego/copy/textos.md:4903 — juego/desvio.gd:933, juego/desvio.gd:935, juego/desvio.gd:1381<br>
   Dejá el auto. Quedate con Elvira, yo vuelvo a la estación.
-- `ruta2.hermana` — juego/copy/textos.md:4905 — juego/desvio.gd:1339<br>
+- `ruta2.hermana` — juego/copy/textos.md:4906 — juego/desvio.gd:1381<br>
   Me lo trajo mi hermana de Mar del Plata. Si te llama al n…
-- `ruta2.s35` — juego/copy/textos.md:4908 — juego/desvio.gd:635<br>
+- `ruta2.s35` — juego/copy/textos.md:4909 — juego/desvio.gd:664<br>
   La planilla estaba junto al fijo. Todavía podía llamar o …
-- `ruta2.s36` — juego/copy/textos.md:4911 — juego/desvio.gd:637<br>
+- `ruta2.s36` — juego/copy/textos.md:4912 — juego/desvio.gd:666<br>
   Ya venían. Tenía que decidir qué hacer con la planilla.
-- `ruta2.s37` — juego/copy/textos.md:4914 — juego/desvio.gd:639<br>
+- `ruta2.s37` — juego/copy/textos.md:4915 — juego/desvio.gd:590, juego/desvio.gd:668<br>
   Todavía se oía el motor de la camioneta.
-- `ruta2.s38` — juego/copy/textos.md:4917 — juego/desvio.gd:647<br>
+- `ruta2.s38` — juego/copy/textos.md:4918 — juego/desvio.gd:676<br>
   Firmá el parte de la mañana en la planilla junto al fijo.
-- `ruta2.varilla` — juego/copy/textos.md:4920 — juego/desvio.gd:658<br>
+- `ruta2.varilla` — juego/copy/textos.md:4921 — juego/desvio.gd:687<br>
   La varilla está en el piso junto a las dos tapas de color…
-- `ruta2.delfin` — juego/copy/textos.md:4923 — juego/desvio.gd:664<br>
+- `ruta2.delfin` — juego/copy/textos.md:4924 — juego/desvio.gd:693<br>
   En el bolsillo · delfín de Mar del Plata
-- `ruta2.pista` — juego/copy/textos.md:4926 — juego/desvio.gd:666<br>
+- `ruta2.pista` — juego/copy/textos.md:4927 — juego/desvio.gd:695<br>
   Gomería · VDL 731. Dos cubiertas usadas, a cuenta de la c…
-- `ruta2.mapa` — juego/copy/textos.md:4929 — juego/desvio.gd:667<br>
+- `ruta2.mapa` — juego/copy/textos.md:4930 — juego/desvio.gd:696<br>
   [M]  Croquis de El Tala
-- `ruta2.anotaciones` — juego/copy/textos.md:4932 — juego/desvio.gd:668<br>
+- `ruta2.anotaciones` — juego/copy/textos.md:4933 — juego/desvio.gd:697<br>
   Anotaciones de Nico
-- `ruta2.patente` — juego/copy/textos.md:4935 — juego/desvio.gd:674<br>
+- `ruta2.patente` — juego/copy/textos.md:4936 — juego/desvio.gd:703<br>
   17:15   VDL 731   Sin carga
-- `ruta2.por_ahi` — juego/copy/textos.md:4938 — juego/desvio.gd:683<br>
+- `ruta2.por_ahi` — juego/copy/textos.md:4939 — juego/desvio.gd:712<br>
   Seguir la flecha
-- `ruta2.por_aca` — juego/copy/textos.md:4941 — juego/desvio.gd:687<br>
+- `ruta2.por_aca` — juego/copy/textos.md:4942 — juego/desvio.gd:716<br>
   Avisado
-- `ruta2.movil` — juego/copy/textos.md:4944 — juego/desvio.gd:707<br>
+- `ruta2.movil` — juego/copy/textos.md:4945 — juego/desvio.gd:736<br>
   Se iba la señal apenas marcaba. Tenía el fijo y el puesto…
-- `ruta2.sms` — juego/copy/textos.md:4947 — juego/desvio.gd:709<br>
+- `ruta2.sms` — juego/copy/textos.md:4948 — juego/desvio.gd:738<br>
   1 mensaje  /  Mamá
-- `ruta2.madre` — juego/copy/textos.md:4950 — juego/desvio.gd:709<br>
+- `ruta2.madre` — juego/copy/textos.md:4951 — juego/desvio.gd:738<br>
   Pasá por lo de Elvira. Preguntale si me guardó la revista…
-- `ruta2.chapa` — juego/copy/textos.md:4957 — juego/desvio.gd:737, juego/desvio_actores.gd:199<br>
+- `ruta2.chapa` — juego/copy/textos.md:4958 — juego/desvio.gd:768, juego/desvio_actores.gd:199<br>
   Anotar la patente de la camioneta
-- `ruta2.hablar` — juego/copy/textos.md:4960 — juego/desvio.gd:743<br>
+- `ruta2.hablar` — juego/copy/textos.md:4961 — juego/desvio.gd:774<br>
   Hablar
-- `ruta2.firmar` — juego/copy/textos.md:4963 — juego/desvio.gd:749<br>
+- `ruta2.firmar` — juego/copy/textos.md:4964 — juego/desvio.gd:780<br>
   Firmar el parte
-- `ruta2.parte` — juego/copy/textos.md:4966 — juego/desvio.gd:749, juego/desvio_alba.gd:90<br>
+- `ruta2.parte` — juego/copy/textos.md:4967 — juego/desvio.gd:780, juego/desvio_alba.gd:93<br>
   Revisar la planilla del turno
-- `ruta2.gomero` — juego/copy/textos.md:4969 — juego/desvio.gd:751<br>
+- `ruta2.gomero` — juego/copy/textos.md:4970 — juego/desvio.gd:782<br>
   Leer las últimas reparaciones
-- `ruta2.cinta` — juego/copy/textos.md:4972 — juego/desvio.gd:753<br>
+- `ruta2.cinta` — juego/copy/textos.md:4973 — juego/desvio.gd:784<br>
   Revisar la cámara del playón
-- `ruta2.atender` — juego/copy/textos.md:4975 — juego/desvio.gd:756, juego/desvio_alba.gd:86<br>
+- `ruta2.atender` — juego/copy/textos.md:4976 — juego/desvio.gd:787, juego/desvio_alba.gd:89<br>
   Atender el teléfono
-- `ruta2.marcar` — juego/copy/textos.md:4978 — juego/desvio.gd:757<br>
+- `ruta2.marcar` — juego/copy/textos.md:4979 — juego/desvio.gd:788<br>
   Usar el fijo
-- `ruta2.cargar` — juego/copy/textos.md:4981 — juego/desvio.gd:760<br>
+- `ruta2.cargar` — juego/copy/textos.md:4982 — juego/desvio.gd:791<br>
   Cargar $30 de súper
-- `ruta2.colgar` — juego/copy/textos.md:4984 — juego/desvio.gd:762<br>
+- `ruta2.colgar` — juego/copy/textos.md:4985 — juego/desvio.gd:793<br>
   Colgar el pico
-- `ruta2.cobrar` — juego/copy/textos.md:4987 — juego/desvio.gd:764<br>
+- `ruta2.cobrar` — juego/copy/textos.md:4988 — juego/desvio.gd:795<br>
   Cobrar $30 e imprimir ticket
-- `ruta2.papel` — juego/copy/textos.md:4990 — juego/desvio.gd:766<br>
+- `ruta2.papel` — juego/copy/textos.md:4991 — juego/desvio.gd:797<br>
   Retirar ticket
-- `ruta2.parte_radio` — juego/copy/textos.md:4993 — juego/desvio.gd:768<br>
+- `ruta2.parte_radio` — juego/copy/textos.md:4994 — juego/desvio.gd:799<br>
   Escuchar el parte de tránsito
-- `ruta2.adios` — juego/copy/textos.md:4996 — juego/desvio.gd:771<br>
+- `ruta2.adios` — juego/copy/textos.md:4997 — juego/desvio.gd:802<br>
   Ver cómo se aleja
-- `ruta2.dar` — juego/copy/textos.md:4999 — juego/desvio.gd:775<br>
+- `ruta2.dar` — juego/copy/textos.md:5000 — juego/desvio.gd:806<br>
   Entregar ticket y dar indicaciones
-- `ruta2.ceder` — juego/copy/textos.md:5002 — juego/desvio.gd:779<br>
+- `ruta2.ceder` — juego/copy/textos.md:5003 — juego/desvio.gd:810<br>
   Responder al hombre
-- `ruta2.atender_persona` — juego/copy/textos.md:5005 — juego/desvio.gd:781<br>
+- `ruta2.atender_persona` — juego/copy/textos.md:5006 — juego/desvio.gd:812<br>
   Atender
-- `ruta2.remisero` — juego/copy/textos.md:5008 — juego/desvio.gd:799<br>
+- `ruta2.remisero` — juego/copy/textos.md:5009 — juego/desvio.gd:830<br>
   El remisero
-- `ruta2.chaleco` — juego/copy/textos.md:5011 — juego/desvio.gd:800<br>
+- `ruta2.chaleco` — juego/copy/textos.md:5012 — juego/desvio.gd:831<br>
   El del chaleco
-- `ruta2.flia` — juego/copy/textos.md:5014 — juego/desvio.gd:801<br>
+- `ruta2.flia` — juego/copy/textos.md:5015 — juego/desvio.gd:832<br>
   El papá
-- `ruta2.viajero` — juego/copy/textos.md:5017 — juego/desvio.gd:805<br>
+- `ruta2.viajero` — juego/copy/textos.md:5018 — juego/desvio.gd:836<br>
   El viajero
-- `ruta2.voz` — juego/copy/textos.md:5020 — juego/desvio.gd:806<br>
+- `ruta2.voz` — juego/copy/textos.md:5021 — juego/desvio.gd:837<br>
   Una mujer
-- `ruta2.puesto` — juego/copy/textos.md:5023 — juego/desvio.gd:807<br>
+- `ruta2.puesto` — juego/copy/textos.md:5024 — juego/desvio.gd:839<br>
   Destacamento
-- `ruta2.chica` — juego/copy/textos.md:5026 — juego/desvio.gd:813<br>
+- `ruta2.chica` — juego/copy/textos.md:5027 — juego/desvio.gd:845<br>
   La del Clio
-- `ruta2.still` — juego/copy/textos.md:5029 — juego/desvio.gd:827<br>
+- `ruta2.still` — juego/copy/textos.md:5030 — juego/desvio.gd:859<br>
   17:16   /   VDL 731 · La misma patente del libro
-- `ruta2.cinta_h` — juego/copy/textos.md:5032 — juego/desvio.gd:829<br>
+- `ruta2.cinta_h` — juego/copy/textos.md:5033 — juego/desvio.gd:861<br>
   Cámara 01    /    17:16:05
-- `ruta2.cinta_vial` — juego/copy/textos.md:5035 — juego/desvio.gd:829<br>
+- `ruta2.cinta_vial` — juego/copy/textos.md:5036 — juego/desvio.gd:861<br>
   17:15   Surtidor 2. La camioneta entró marcha atrás. VDL …
-- `ruta2.monitor` — juego/copy/textos.md:5038 — juego/desvio.gd:834<br>
+- `ruta2.monitor` — juego/copy/textos.md:5039 — juego/desvio.gd:866<br>
   Desde ahí se veía el playón.
-- `ruta2.anotar` — juego/copy/textos.md:5041 — juego/desvio.gd:883<br>
+- `ruta2.anotar` — juego/copy/textos.md:5042 — juego/desvio.gd:915<br>
   VDL 731. Abajo de la pintura nueva todavía se leía «La Un…
-- `ruta2.cumple` — juego/copy/textos.md:5044 — juego/desvio.gd:905<br>
+- `ruta2.cumple` — juego/copy/textos.md:5045 — juego/desvio.gd:937<br>
   ¡Al fin las fotos! Mirá cómo salió mi nieto. ¿Le ves la b…
-- `ruta2.revista` — juego/copy/textos.md:5047 — juego/desvio.gd:905<br>
+- `ruta2.revista` — juego/copy/textos.md:5048 — juego/desvio.gd:937<br>
   Dice mamá si le guardó la Para Ti.
-- `ruta2.encargo` — juego/copy/textos.md:5050 — juego/desvio.gd:905<br>
+- `ruta2.encargo` — juego/copy/textos.md:5051 — juego/desvio.gd:937<br>
   ¿Y esa chata naranja? ¿Es de acá?
-- `ruta2.remis` — juego/copy/textos.md:5053 — juego/desvio.gd:907<br>
+- `ruta2.remis` — juego/copy/textos.md:5054 — juego/desvio.gd:939<br>
   La de Beto. A mí me sacó del barro en agosto y no me quis…
-- `ruta2.remis1` — juego/copy/textos.md:5056 — juego/desvio.gd:907<br>
+- `ruta2.remis1` — juego/copy/textos.md:5057 — juego/desvio.gd:939<br>
   ¿Se podrá pasar por ahí con la bici?
-- `ruta2.sos` — juego/copy/textos.md:5059 — juego/desvio.gd:918<br>
+- `ruta2.sos` — juego/copy/textos.md:5060 — juego/desvio.gd:950<br>
   Destacamento de El Tala. Le escucho muy bajo. ¿Desde dónd…
-- `ruta2.ubicacion` — juego/copy/textos.md:5062 — juego/desvio.gd:915<br>
+- `ruta2.ubicacion` — juego/copy/textos.md:5063 — juego/desvio.gd:947<br>
   Cantera La Unión, acceso dos. Hay un Clio vacío.
-- `ruta2.nada` — juego/copy/textos.md:5065 — juego/desvio.gd:918<br>
+- `ruta2.nada` — juego/copy/textos.md:5066 — juego/desvio.gd:950<br>
   Cortar. Volver a llamar desde la estación.
-- `ruta2.libro` — juego/copy/textos.md:5068 — juego/desvio.gd:925<br>
+- `ruta2.libro` — juego/copy/textos.md:5069 — juego/desvio.gd:957<br>
   Gomería   /   Trabajos a cuenta
-- `ruta2.goma` — juego/copy/textos.md:5071 — juego/desvio.gd:925<br>
+- `ruta2.goma` — juego/copy/textos.md:5072 — juego/desvio.gd:957<br>
   Gomería   /   Lunes 13  La Unión   ·   VDL 731 Dos usadas…
-- `ruta2.barro` — juego/copy/textos.md:5082 — juego/desvio.gd:936<br>
+- `ruta2.barro` — juego/copy/textos.md:5083 — juego/desvio.gd:968<br>
   Dos marcas finitas doblaban hacia la cantera. Una huella …
-- `ruta2.encontre` — juego/copy/textos.md:5085 — juego/desvio.gd:939<br>
+- `ruta2.encontre` — juego/copy/textos.md:5086 — juego/desvio.gd:971<br>
   El delfincito del espejo. Todavía tenía un pedazo de elás…
-- `ruta2.clio` — juego/copy/textos.md:5088 — juego/desvio.gd:953<br>
+- `ruta2.clio` — juego/copy/textos.md:5089 — juego/desvio.gd:985<br>
   BXR 406   /   Luces de emergencia
-- `ruta2.asiento` — juego/copy/textos.md:5091 — juego/desvio.gd:950<br>
+- `ruta2.asiento` — juego/copy/textos.md:5092 — juego/desvio.gd:982<br>
   El asiento del acompañante estaba corrido del todo para a…
-- `ruta2.uno` — juego/copy/textos.md:5096 — juego/desvio.gd:970<br>
+- `ruta2.uno` — juego/copy/textos.md:5097 — juego/desvio.gd:1002<br>
   El uno estaba fuera de servicio.
-- `ruta2.contrastar` — juego/copy/textos.md:5099 — juego/desvio.gd:992<br>
+- `ruta2.contrastar` — juego/copy/textos.md:5100 — juego/desvio.gd:1024<br>
   La camioneta no había cargado. Igual anoté la hora.
-- `ruta2.copia` — juego/copy/textos.md:5102 — juego/desvio.gd:997<br>
-  Arriba estaba mi letra. En la hoja de abajo se leía hasta…
-- `ruta2.debajo` — juego/copy/textos.md:5105 — juego/desvio.gd:998<br>
-  Esconder la copia y llevarle el original.
-- `ruta2.ambas` — juego/copy/textos.md:5108 — juego/desvio.gd:998<br>
-  Guardar las dos hojas y negarme a entregarlas.
-- `ruta2.lt` — juego/copy/textos.md:5111 — juego/desvio.gd:1011<br>
+- `ruta2.copia` — juego/copy/textos.md:5103 — juego/desvio.gd:1029<br>
+  «Auxilios solicitados por la estación». Si escribía eso, …
+- `ruta2.debajo` — juego/copy/textos.md:5106 — juego/desvio.gd:1030<br>
+  Esconder la copia. Darle el original sin firmar.
+- `ruta2.ambas` — juego/copy/textos.md:5109 — juego/desvio.gd:1030<br>
+  Quedarme con las dos. Que espere.
+- `ruta2.lt` — juego/copy/textos.md:5112 — juego/desvio.gd:1043<br>
   AM 740   /   Boletín de las nueve y media
-- `ruta2.parte_fm` — juego/copy/textos.md:5114 — juego/desvio.gd:1011<br>
+- `ruta2.parte_fm` — juego/copy/textos.md:5115 — juego/desvio.gd:1043<br>
   Lluvias aisladas al sur de la provincia. Demoras por obra…
-- `ruta2.bici_prestada` — juego/copy/textos.md:5121 — juego/desvio.gd:1182<br>
+- `ruta2.bici_prestada` — juego/copy/textos.md:5122 — juego/desvio.gd:1224<br>
   Llevátela. Está contra el vidrio. A la vuelta, ¿me levant…
-- `ruta2.elvira_chata` — juego/copy/textos.md:5124 — juego/desvio.gd:1194<br>
+- `ruta2.elvira_chata` — juego/copy/textos.md:5125 — juego/desvio.gd:1236<br>
   ¿La de atrás del nene? Nos trajo las mesas del club. Se q…
-- `ruta2.beto_sergio` — juego/copy/textos.md:5127 — juego/desvio.gd:1214<br>
+- `ruta2.beto_sergio` — juego/copy/textos.md:5128 — juego/desvio.gd:1256<br>
   Dejalo, después paso. Se hundió una alcantarilla en la cu…
-- `ruta2.chau_bici` — juego/copy/textos.md:5130 — juego/desvio.gd:1242<br>
+- `ruta2.chau_bici` — juego/copy/textos.md:5131 — juego/desvio.gd:1284<br>
   Sí, dejámela bajo techo. La última vez me tuve que volver…
-- `ruta2.detalle_sola` — juego/copy/textos.md:5133 — juego/desvio.gd:1307<br>
+- `ruta2.detalle_sola` — juego/copy/textos.md:5134 — juego/desvio.gd:1349<br>
   Ahora sí. Pará, ahí vuelve la camioneta. Cuando me bajé e…
-- `ruta2.cuelga_puesto` — juego/copy/textos.md:5136 — juego/desvio.gd:1316<br>
+- `ruta2.cuelga_puesto` — juego/copy/textos.md:5137 — juego/desvio.gd:1358<br>
   No cortes. Pará, se bajó. Voy a dejar el tubo acá.
-- `ruta2.exige_hoja` — juego/copy/textos.md:5139 — juego/desvio.gd:1357<br>
-  La hoja esa donde anotás los autos. Dámela, que tengo la …
-- `ruta2.inicio1` — juego/copy/textos.md:5142 — juego/desvio.gd:1037<br>
+- `ruta2.exige_hoja` — juego/copy/textos.md:5140 — juego/desvio.gd:1399<br>
+  En la hoja donde anotás los autos poné que el auxilio lo …
+- `ruta2.inicio1` — juego/copy/textos.md:5143 — juego/desvio.gd:1069<br>
   Nico, antes de que te vayas a comer. ¿Le arrimás esto a l…
-- `ruta2.ser1` — juego/copy/textos.md:5145 — juego/desvio.gd:1037<br>
+- `ruta2.ser1` — juego/copy/textos.md:5146 — juego/desvio.gd:1069<br>
   ¿A Elvira, la del kiosco?
-- `ruta2.ser2` — juego/copy/textos.md:5148 — juego/desvio.gd:1037<br>
+- `ruta2.ser2` — juego/copy/textos.md:5149 — juego/desvio.gd:1069<br>
   ¿Me prestás la bici? A pie no llego a comer.
-- `ruta2.cubiertas` — juego/copy/textos.md:5151 — juego/desvio.gd:1039<br>
+- `ruta2.cubiertas` — juego/copy/textos.md:5152 — juego/desvio.gd:1071<br>
   Ah, mirá dónde la puso. Con Cacho dimos vuelta la oficina…
-- `ruta2.venis` — juego/copy/textos.md:5154 — juego/desvio.gd:1039<br>
+- `ruta2.venis` — juego/copy/textos.md:5155 — juego/desvio.gd:1071<br>
   Me voy a casa. A las cuatro estoy de vuelta.
-- `ruta2.llega` — juego/copy/textos.md:5157 — juego/desvio.gd:1041<br>
+- `ruta2.llega` — juego/copy/textos.md:5158 — juego/desvio.gd:1073<br>
   ¡Beto! Mirá quién se acordó de nosotros. Nico, andá vos, …
-- `ruta2.voy` — juego/copy/textos.md:5160 — juego/desvio.gd:1041<br>
+- `ruta2.voy` — juego/copy/textos.md:5161 — juego/desvio.gd:1073<br>
   Voy.
-- `ruta2.relevo` — juego/copy/textos.md:5163 — juego/desvio.gd:1045<br>
+- `ruta2.relevo` — juego/copy/textos.md:5164 — juego/desvio.gd:1077<br>
   ¿Anotaste la chata? Hacé lo mismo con todos, aunque no ca…
-- `ruta2.relevo1` — juego/copy/textos.md:5166 — juego/desvio.gd:1045<br>
+- `ruta2.relevo1` — juego/copy/textos.md:5167 — juego/desvio.gd:1077<br>
   ¿Hasta qué hora está cortada la ruta?
-- `ruta2.relevo2` — juego/copy/textos.md:5169 — juego/desvio.gd:1045<br>
+- `ruta2.relevo2` — juego/copy/textos.md:5170 — juego/desvio.gd:1077<br>
   ¿Me dejás la bici?
-- `ruta2.cruce` — juego/copy/textos.md:5172 — juego/desvio.gd:1052<br>
+- `ruta2.cruce` — juego/copy/textos.md:5173 — juego/desvio.gd:1084<br>
   La flecha estaba boca abajo. De frente tenía el kiosco. A…
-- `ruta2.enderezar` — juego/copy/textos.md:5175 — juego/desvio.gd:1052<br>
+- `ruta2.enderezar` — juego/copy/textos.md:5176 — juego/desvio.gd:1084<br>
   Ajustarla derecho, hacia la escuela.
-- `ruta2.mirar` — juego/copy/textos.md:5178 — juego/desvio.gd:1052<br>
+- `ruta2.mirar` — juego/copy/textos.md:5179 — juego/desvio.gd:1084<br>
   Mirar los tornillos antes de tocarla.
-- `ruta2.giro` — juego/copy/textos.md:5181 — juego/desvio.gd:1057<br>
+- `ruta2.giro` — juego/copy/textos.md:5182 — juego/desvio.gd:1089<br>
   La había apretado con las dos manos. Ahora apuntaba a la …
-- `ruta2.recta` — juego/copy/textos.md:5184 — juego/desvio.gd:1057<br>
+- `ruta2.recta` — juego/copy/textos.md:5185 — juego/desvio.gd:1089<br>
   Enderezarla y trabarla con alambre.
-- `ruta2.dejar` — juego/copy/textos.md:5187 — juego/desvio.gd:1057<br>
+- `ruta2.dejar` — juego/copy/textos.md:5188 — juego/desvio.gd:1089<br>
   Dejarla así para que la vea la policía.
-- `ruta2.derecho` — juego/copy/textos.md:5190 — juego/desvio.gd:1059<br>
+- `ruta2.derecho` — juego/copy/textos.md:5191 — juego/desvio.gd:1091<br>
   Derecho al kiosco. La escuela queda pasando las casas.
-- `ruta2.vial1` — juego/copy/textos.md:5193 — juego/desvio.gd:1064<br>
+- `ruta2.vial1` — juego/copy/textos.md:5194 — juego/desvio.gd:1096<br>
   ¿Vos sos Nico? Te acomodé la cadena de la bici. Estaba fl…
-- `ruta2.v1` — juego/copy/textos.md:5196 — juego/desvio.gd:1064<br>
+- `ruta2.v1` — juego/copy/textos.md:5197 — juego/desvio.gd:1096<br>
   Sí, ahí lo llamo.
-- `ruta2.v2` — juego/copy/textos.md:5199 — juego/desvio.gd:1064<br>
+- `ruta2.v2` — juego/copy/textos.md:5200 — juego/desvio.gd:1096<br>
   Disculpe, ¿usted trabaja en la cantera?
-- `ruta2.conf` — juego/copy/textos.md:5202 — juego/desvio.gd:1066<br>
+- `ruta2.conf` — juego/copy/textos.md:5203 — juego/desvio.gd:1098<br>
   ¿Agarró bien la rosca? Te debo una. A la vuelta paso a bu…
-- `ruta2.conf1` — juego/copy/textos.md:5205 — juego/desvio.gd:1066<br>
+- `ruta2.conf1` — juego/copy/textos.md:5206 — juego/desvio.gd:1098<br>
   Hasta las ocho. Después quedo yo.
-- `ruta2.conf2` — juego/copy/textos.md:5208 — juego/desvio.gd:1066<br>
+- `ruta2.conf2` — juego/copy/textos.md:5209 — juego/desvio.gd:1098<br>
   Hoy hacemos la noche los dos.
-- `ruta2.familia` — juego/copy/textos.md:5211 — juego/desvio.gd:1070<br>
+- `ruta2.familia` — juego/copy/textos.md:5212 — juego/desvio.gd:1102<br>
   Buenas. Treinta de súper, por favor. ¿Te puedo pedir que …
-- `ruta2.familia1` — juego/copy/textos.md:5214 — juego/desvio.gd:1070<br>
+- `ruta2.familia1` — juego/copy/textos.md:5215 — juego/desvio.gd:1102<br>
   Dale. ¿Hasta dónde van?
-- `ruta2.oscar` — juego/copy/textos.md:5217 — juego/desvio.gd:1072<br>
+- `ruta2.oscar` — juego/copy/textos.md:5218 — juego/desvio.gd:1104<br>
   Buenas noches. ¿Usted tiene radio ahí? Mi señora dice que…
-- `ruta2.oscar1` — juego/copy/textos.md:5220 — juego/desvio.gd:1072<br>
+- `ruta2.oscar1` — juego/copy/textos.md:5221 — juego/desvio.gd:1104<br>
   Un segundito que la pongo.
-- `ruta2.clio1` — juego/copy/textos.md:5223 — juego/desvio.gd:1074<br>
+- `ruta2.clio1` — juego/copy/textos.md:5224 — juego/desvio.gd:1106<br>
   Hola. ¿Me ponés treinta de súper? Perdón, te vi venir y j…
-- `ruta2.clio2` — juego/copy/textos.md:5226 — juego/desvio.gd:1074<br>
+- `ruta2.clio2` — juego/copy/textos.md:5227 — juego/desvio.gd:1106<br>
   Si querés llamar, te presto el de acá.
-- `ruta2.clio3` — juego/copy/textos.md:5229 — juego/desvio.gd:1074<br>
+- `ruta2.clio3` — juego/copy/textos.md:5230 — juego/desvio.gd:1106<br>
   ¿Ese golpecito es el delfín del espejo?
-- `ruta2.ruben1` — juego/copy/textos.md:5232 — juego/desvio.gd:1079<br>
+- `ruta2.ruben1` — juego/copy/textos.md:5233 — juego/desvio.gd:1111<br>
   Nico, ¿quién puso la flecha a la entrada de El Tala? Casi…
-- `ruta2.rub1` — juego/copy/textos.md:5235 — juego/desvio.gd:1080<br>
+- `ruta2.rub1` — juego/copy/textos.md:5236 — juego/desvio.gd:1112<br>
   Yo la puse. ¿Cómo que había alguien?
-- `ruta2.ultimo` — juego/copy/textos.md:5238 — juego/desvio.gd:1083<br>
+- `ruta2.ultimo` — juego/copy/textos.md:5239 — juego/desvio.gd:1115<br>
   El de la camioneta me hizo bajar el vidrio en la curva. M…
-- `ruta2.ultimo1` — juego/copy/textos.md:5241 — juego/desvio.gd:1083<br>
+- `ruta2.ultimo1` — juego/copy/textos.md:5242 — juego/desvio.gd:1115<br>
   Está abierta. Si pasa por el destacamento, avise que hay …
-- `ruta2.ultimo2` — juego/copy/textos.md:5244 — juego/desvio.gd:1083<br>
+- `ruta2.ultimo2` — juego/copy/textos.md:5245 — juego/desvio.gd:1115<br>
   Yo no vi nada. Fíjese en el cartel.
-- `ruta2.solo1` — juego/copy/textos.md:5247 — juego/desvio.gd:1085<br>
+- `ruta2.solo1` — juego/copy/textos.md:5248 — juego/desvio.gd:1117<br>
   ¿Cómo andás, Nico? Al final te dejaron solo a las ocho en…
-- `ruta2.solo2` — juego/copy/textos.md:5250 — juego/desvio.gd:1085<br>
+- `ruta2.solo2` — juego/copy/textos.md:5251 — juego/desvio.gd:1117<br>
   ¿Me lo llamás a Sergio? Me dijiste que hacían la noche lo…
-- `ruta2.amenaza1` — juego/copy/textos.md:5253 — juego/desvio.gd:1086<br>
+- `ruta2.amenaza1` — juego/copy/textos.md:5254 — juego/desvio.gd:1118<br>
   ¿Dónde está la chica del Clio?
-- `ruta2.amenaza2` — juego/copy/textos.md:5256 — juego/desvio.gd:1095<br>
+- `ruta2.amenaza2` — juego/copy/textos.md:5257 — juego/desvio.gd:1127<br>
   ¿Qué quiere a esta hora?
-- `ruta2.gente` — juego/copy/textos.md:5259 — juego/desvio.gd:1100<br>
+- `ruta2.gente` — juego/copy/textos.md:5260 — juego/desvio.gd:1132<br>
   Antes de salir, una más. El del chaleco me mandó a pregun…
-- `ruta2.flecha` — juego/copy/textos.md:5262 — juego/desvio.gd:1100<br>
+- `ruta2.flecha` — juego/copy/textos.md:5263 — juego/desvio.gd:1132<br>
   Sigan la flecha naranja en el cruce.
-- `ruta2.kiosco` — juego/copy/textos.md:5265 — juego/desvio.gd:1100<br>
+- `ruta2.kiosco` — juego/copy/textos.md:5266 — juego/desvio.gd:1132<br>
   Todo derecho por el kiosco. No doblen a la cantera.
-- `ruta2.turno_noche` — juego/copy/textos.md:5268 — juego/desvio.gd:1105<br>
+- `ruta2.turno_noche` — juego/copy/textos.md:5269 — juego/desvio.gd:1137<br>
   ¿Escuchaste esos dos bocinazos? Mi hermana me hace así. Q…
-- `ruta2.dar_clio` — juego/copy/textos.md:5271 — juego/desvio.gd:1106<br>
+- `ruta2.dar_clio` — juego/copy/textos.md:5272 — juego/desvio.gd:1138<br>
   Sí, en el cruce seguí la flecha naranja.
-- `ruta2.dar_clio2` — juego/copy/textos.md:5274 — juego/desvio.gd:1106<br>
+- `ruta2.dar_clio2` — juego/copy/textos.md:5275 — juego/desvio.gd:1138<br>
   Derecho al kiosco. Si te paran en la curva no los sigas.
-- `ruta2.oscar2` — juego/copy/textos.md:5277 — juego/desvio.gd:1109<br>
+- `ruta2.oscar2` — juego/copy/textos.md:5278 — juego/desvio.gd:1141<br>
   ¿Qué dijeron al final? Tengo a mi señora recién operada. …
-- `ruta2.por51` — juego/copy/textos.md:5280 — juego/desvio.gd:1109<br>
+- `ruta2.por51` — juego/copy/textos.md:5281 — juego/desvio.gd:1141<br>
   Las demoras son en la 51. Por la tres puede ir tranquilo.
-- `ruta2.por3` — juego/copy/textos.md:5283 — juego/desvio.gd:1109<br>
+- `ruta2.por3` — juego/copy/textos.md:5284 — juego/desvio.gd:1141<br>
   Acá me avisaron otra cosa. Siga la flecha de El Tala.
-- `ruta2.duda` — juego/copy/textos.md:5286 — juego/desvio.gd:1111<br>
+- `ruta2.duda` — juego/copy/textos.md:5287 — juego/desvio.gd:1143<br>
   ¿Siete tres uno, me dijiste? Es Beto. En julio me cobró o…
-- `ruta2.duda1` — juego/copy/textos.md:5289 — juego/desvio.gd:1112<br>
+- `ruta2.duda1` — juego/copy/textos.md:5290 — juego/desvio.gd:1144<br>
   Andá avisando en el pueblo. Yo me voy hasta el cruce.
-- `ruta2.hoja` — juego/copy/textos.md:5292 — juego/desvio.gd:1117<br>
+- `ruta2.hoja` — juego/copy/textos.md:5293 — juego/desvio.gd:1152<br>
   No hace falta que abras. Doblala al medio que pasa.
-- `ruta2.hoja1` — juego/copy/textos.md:5295 — juego/desvio.gd:1117<br>
+- `ruta2.hoja1` — juego/copy/textos.md:5296 — juego/desvio.gd:1152<br>
   Pasarle la planilla completa.
-- `ruta2.hoja2` — juego/copy/textos.md:5298 — juego/desvio.gd:1117<br>
+- `ruta2.hoja2` — juego/copy/textos.md:5299 — juego/desvio.gd:1152<br>
   Un segundo. La tengo que buscar.
-- `ruta2.clio_vuelve` — juego/copy/textos.md:5301 — juego/desvio.gd:1149<br>
+- `ruta2.clio_vuelve` — juego/copy/textos.md:5302 — juego/desvio.gd:1191<br>
   ¿Nico? Mariana, la del Clio. Me mandaste por la flecha y …
-- `ruta2.clio_vuelve2` — juego/copy/textos.md:5304 — juego/desvio.gd:1149<br>
+- `ruta2.clio_vuelve2` — juego/copy/textos.md:5305 — juego/desvio.gd:1191<br>
   Nico, soy Mariana. Iba bien, por el kiosco. Me paró uno d…
-- `ruta2.kilometro` — juego/copy/textos.md:5307 — juego/desvio.gd:1150<br>
+- `ruta2.kilometro` — juego/copy/textos.md:5308 — juego/desvio.gd:1192<br>
   ¿El portón tiene un dos pintado?
-- `ruta2.compania` — juego/copy/textos.md:5310 — juego/desvio.gd:1150<br>
+- `ruta2.compania` — juego/copy/textos.md:5311 — juego/desvio.gd:1192<br>
   ¿Estás sola ahí?
-- `ruta2.socorro` — juego/copy/textos.md:5313 — juego/desvio.gd:1158<br>
+- `ruta2.socorro` — juego/copy/textos.md:5314 — juego/desvio.gd:1200<br>
   Destacamento. Sí, lo escucho. ¿Usted puede hablar?
-- `ruta2.911` — juego/copy/textos.md:5316 — juego/desvio.gd:1159<br>
+- `ruta2.911` — juego/copy/textos.md:5317 — juego/desvio.gd:1201<br>
   YPN, kilómetro 412. VDL 731. Está en la ventana.
-- `ruta2.cortar` — juego/copy/textos.md:5319 — juego/desvio.gd:1142, juego/desvio.gd:1159<br>
+- `ruta2.cortar` — juego/copy/textos.md:5320 — juego/desvio.gd:1184, juego/desvio.gd:1201<br>
   Colgar sin decir nada.
-- `ruta2.aux` — juego/copy/textos.md:5322 — juego/desvio.gd:1166<br>
+- `ruta2.aux` — juego/copy/textos.md:5323 — juego/desvio.gd:1208<br>
   Destacamento de El Tala. ¿Hola? Lo escucho lejos.
-- `ruta2.temprano` — juego/copy/textos.md:5325 — juego/desvio.gd:1166<br>
+- `ruta2.temprano` — juego/copy/textos.md:5326 — juego/desvio.gd:1208<br>
   Nicolás, de la estación. Manden un móvil al portón dos.
-- `ruta2.mejor` — juego/copy/textos.md:5328 — juego/desvio.gd:1166<br>
+- `ruta2.mejor` — juego/copy/textos.md:5329 — juego/desvio.gd:1208<br>
   Colgar.
-- `ruta2.kiosco_2` — juego/copy/textos.md:5331 — juego/desvio.gd:1168<br>
+- `ruta2.kiosco_2` — juego/copy/textos.md:5332 — juego/desvio.gd:1210<br>
   ¿Nico? Elvira. Pasó el último micro. El chofer me dijo qu…
-- `ruta2.ella` — juego/copy/textos.md:5334 — juego/desvio.gd:1168<br>
+- `ruta2.ella` — juego/copy/textos.md:5335 — juego/desvio.gd:1210<br>
   Un hombre de chaleco. ¿Me avisa si lo ve?
-- `ruta2.ocupado` — juego/copy/textos.md:5337 — juego/desvio.gd:1170<br>
+- `ruta2.ocupado` — juego/copy/textos.md:5338 — juego/desvio.gd:1212<br>
   Me daba ocupado.
-- `ruta2.bici` — juego/copy/textos.md:5340 — juego/desvio.gd:1182<br>
+- `ruta2.bici` — juego/copy/textos.md:5341 — juego/desvio.gd:1224<br>
   Sí, a Elvira. Andá en la bici mía. Y a la vuelta probame …
-- `ruta2.bici1` — juego/copy/textos.md:5343 — juego/desvio.gd:1183<br>
+- `ruta2.bici1` — juego/copy/textos.md:5344 — juego/desvio.gd:1225<br>
   Bueno. Te la dejo acá antes de irme.
-- `ruta2.elvira` — juego/copy/textos.md:5346 — juego/desvio.gd:1194<br>
+- `ruta2.elvira` — juego/copy/textos.md:5347 — juego/desvio.gd:1236<br>
   Se la guardé abajo de la caja. Mirá el vestido que le hiz…
-- `ruta2.elvira1` — juego/copy/textos.md:5349 — juego/desvio.gd:1195<br>
+- `ruta2.elvira1` — juego/copy/textos.md:5350 — juego/desvio.gd:1237<br>
   ¿No es la de la cantera?
-- `ruta2.remisero1` — juego/copy/textos.md:5352 — juego/desvio.gd:1198<br>
+- `ruta2.remisero1` — juego/copy/textos.md:5353 — juego/desvio.gd:1240<br>
   Preguntale a mi cuñado. Ahí lo tenés, con el capot levant…
-- `ruta2.gracias` — juego/copy/textos.md:5355 — juego/desvio.gd:896, juego/desvio.gd:899, juego/desvio.gd:1198<br>
+- `ruta2.gracias` — juego/copy/textos.md:5356 — juego/desvio.gd:928, juego/desvio.gd:931, juego/desvio.gd:1240<br>
   Gracias, Elvira.
-- `ruta2.remis2` — juego/copy/textos.md:5358 — juego/desvio.gd:1202<br>
+- `ruta2.remis2` — juego/copy/textos.md:5359 — juego/desvio.gd:1244<br>
   Por la escuela, sí. Si vas al teléfono agarrá el camino d…
-- `ruta2.remis3` — juego/copy/textos.md:5361 — juego/desvio.gd:1202<br>
+- `ruta2.remis3` — juego/copy/textos.md:5362 — juego/desvio.gd:1244<br>
   Bueno, gracias. Suerte con eso.
-- `ruta2.beto` — juego/copy/textos.md:5364 — juego/desvio.gd:1214<br>
+- `ruta2.beto` — juego/copy/textos.md:5365 — juego/desvio.gd:1256<br>
   Sí, hago los auxilios. Se vino abajo una alcantarilla en …
-- `ruta2.beto1` — juego/copy/textos.md:5367 — juego/desvio.gd:1215<br>
+- `ruta2.beto1` — juego/copy/textos.md:5368 — juego/desvio.gd:1257<br>
   ¿Y los autos por dónde salen después?
-- `ruta2.atajo` — juego/copy/textos.md:5370 — juego/desvio.gd:1218<br>
+- `ruta2.atajo` — juego/copy/textos.md:5371 — juego/desvio.gd:1260<br>
   Por los silos salen a la tres.
-- `ruta2.favor` — juego/copy/textos.md:5373 — juego/desvio.gd:1218<br>
+- `ruta2.favor` — juego/copy/textos.md:5374 — juego/desvio.gd:1260<br>
   Gracias. Voy hasta el cruce y le aviso.
-- `ruta2.tuerca` — juego/copy/textos.md:5376 — juego/desvio.gd:1232<br>
+- `ruta2.tuerca` — juego/copy/textos.md:5377 — juego/desvio.gd:1274<br>
   Tenía una sola mariposa. Abajo de la pintura naranja se l…
-- `ruta2.ajustar` — juego/copy/textos.md:5379 — juego/desvio.gd:1232<br>
+- `ruta2.ajustar` — juego/copy/textos.md:5380 — juego/desvio.gd:1274<br>
   Apuntar hacia la escuela.
-- `ruta2.chau` — juego/copy/textos.md:5382 — juego/desvio.gd:1242<br>
+- `ruta2.chau` — juego/copy/textos.md:5383 — juego/desvio.gd:1284<br>
   ¿El de la curva? Me dijo Beto que iban a estar un rato. S…
-- `ruta2.chau1` — juego/copy/textos.md:5385 — juego/desvio.gd:1242<br>
+- `ruta2.chau1` — juego/copy/textos.md:5386 — juego/desvio.gd:1284<br>
   Hasta mañana, Sergio.
-- `ruta2.vacaciones` — juego/copy/textos.md:5388 — juego/desvio.gd:1247<br>
+- `ruta2.vacaciones` — juego/copy/textos.md:5389 — juego/desvio.gd:1289<br>
   Monte Hermoso. Le dije que cuando llegara a cien íbamos a…
-- `ruta2.cargo` — juego/copy/textos.md:5391 — juego/desvio.gd:1247<br>
+- `ruta2.cargo` — juego/copy/textos.md:5392 — juego/desvio.gd:1289<br>
   Le dejo dos o tres, así sigue contando.
-- `ruta2.mariana1` — juego/copy/textos.md:5394 — juego/desvio.gd:1256<br>
+- `ruta2.mariana1` — juego/copy/textos.md:5395 — juego/desvio.gd:1298<br>
   Gracias, era para avisarle a mi hermana que ya llego. Si …
-- `ruta2.mariana2` — juego/copy/textos.md:5397 — juego/desvio.gd:1256<br>
+- `ruta2.mariana2` — juego/copy/textos.md:5398 — juego/desvio.gd:1298<br>
   Sí. Me lo trajo mi hermana de Mar del Plata. Cada vez que…
-- `ruta2.mariana3` — juego/copy/textos.md:5400 — juego/desvio.gd:1257<br>
+- `ruta2.mariana3` — juego/copy/textos.md:5401 — juego/desvio.gd:1299<br>
   Nico. Te anoto el fijo atrás del ticket, por las dudas.
-- `ruta2.curva` — juego/copy/textos.md:5403 — juego/desvio.gd:1270<br>
+- `ruta2.curva` — juego/copy/textos.md:5404 — juego/desvio.gd:1312<br>
   Uno de chaleco. Le hice altas y se tapó la cara con el br…
-- `ruta2.pat` — juego/copy/textos.md:5406 — juego/desvio.gd:1270<br>
+- `ruta2.pat` — juego/copy/textos.md:5407 — juego/desvio.gd:1312<br>
   Pará, tengo anotada la patente. Ahí te digo.
-- `ruta2.detalle` — juego/copy/textos.md:5409 — juego/desvio.gd:1307<br>
+- `ruta2.detalle` — juego/copy/textos.md:5410 — juego/desvio.gd:1349<br>
   Sí, un dos blanco. Pará, está volviendo la camioneta. El …
-- `ruta2.refugio` — juego/copy/textos.md:5412 — juego/desvio.gd:1308<br>
+- `ruta2.refugio` — juego/copy/textos.md:5413 — juego/desvio.gd:1350<br>
   No, Mariana. Cruzá el alambrado. Andá hacia las luces de …
-- `ruta2.guardia` — juego/copy/textos.md:5415 — juego/desvio.gd:1308<br>
+- `ruta2.guardia` — juego/copy/textos.md:5416 — juego/desvio.gd:1350<br>
   No. Quedate cerca del teléfono. Voy a pedir un patrullero.
-- `ruta2.cuelga` — juego/copy/textos.md:5418 — juego/desvio.gd:1316<br>
+- `ruta2.cuelga` — juego/copy/textos.md:5419 — juego/desvio.gd:1358<br>
   Me engancho toda con esto. Pará, voy a dejar el tubo acá.…
-- `ruta2.hola` — juego/copy/textos.md:5421 — juego/desvio.gd:1317<br>
+- `ruta2.hola` — juego/copy/textos.md:5422 — juego/desvio.gd:1359<br>
   ¿Mariana? ¿Hola?
-- `ruta2.exige` — juego/copy/textos.md:5424 — juego/desvio.gd:1355<br>
-  ¿La del Clio? Ya la vinieron a buscar. Escuchame, necesit…
-- `ruta2.exige1` — juego/copy/textos.md:5427 — juego/desvio.gd:1349, juego/desvio.gd:1359<br>
+- `ruta2.exige` — juego/copy/textos.md:5425 — juego/desvio.gd:1397<br>
+  ¿La del Clio? Ya la vinieron a buscar. En la hoja donde a…
+- `ruta2.exige1` — juego/copy/textos.md:5428 — juego/desvio.gd:1391, juego/desvio.gd:1401<br>
   ¿Y usted cómo sabe que anoto los autos?
-- `ruta2.prueba` — juego/copy/textos.md:5430 — juego/desvio.gd:1362<br>
+- `ruta2.prueba` — juego/copy/textos.md:5431 — juego/desvio.gd:1404<br>
   Te veo desde acá. Agarrás la birome, te sacás la tapita c…
-- `ruta2.prueba1` — juego/copy/textos.md:5433 — juego/desvio.gd:1362<br>
+- `ruta2.prueba1` — juego/copy/textos.md:5434 — juego/desvio.gd:1404<br>
   Espere acá.
-- `ruta2.fin1` — juego/copy/textos.md:5436 — juego/desvio.gd:1580<br>
+- `ruta2.fin1` — juego/copy/textos.md:5437 — juego/desvio.gd:1636<br>
   La copia
-- `ruta2.ultima1` — juego/copy/textos.md:5439 — juego/desvio.gd:1581<br>
+- `ruta2.ultima1` — juego/copy/textos.md:5440 — juego/desvio.gd:1637<br>
   La segunda hoja seguía marcada aunque la de arriba ya no …
-- `ruta2.dos_hojas` — juego/copy/textos.md:5442 — juego/desvio.gd:1581<br>
+- `ruta2.dos_hojas` — juego/copy/textos.md:5443 — juego/desvio.gd:1637<br>
   En la comisaría me pidieron el original. El duplicado tod…
-- `ruta2.fin2` — juego/copy/textos.md:5445 — juego/desvio.gd:1583<br>
+- `ruta2.fin2` — juego/copy/textos.md:5446 — juego/desvio.gd:1640<br>
   Un auto más
-- `ruta2.ultima2` — juego/copy/textos.md:5448 — juego/desvio.gd:1584<br>
+- `ruta2.ultima2` — juego/copy/textos.md:5449 — juego/desvio.gd:1641<br>
   Del primero me acordaba hasta cuánto había cargado. Del ú…
-- `ruta2.fin3` — juego/copy/textos.md:5451 — juego/desvio.gd:1586<br>
+- `ruta2.fin3` — juego/copy/textos.md:5452 — juego/desvio.gd:1644<br>
   Por donde dice el cartel
-- `ruta2.ultima3` — juego/copy/textos.md:5454 — juego/desvio.gd:1587<br>
-  Al otro día, la flecha volvía a apuntar a la escuela.
-- `ruta2.ausente` — juego/copy/textos.md:5457 — juego/desvio.gd:1592<br>
+- `ruta2.ultima3` — juego/copy/textos.md:5455 — juego/desvio.gd:1645<br>
+  Al pibe que entró por mí le dieron mi camisa. Hasta le qu…
+- `ruta2.ausente` — juego/copy/textos.md:5458 — juego/desvio.gd:1650<br>
   Del otro lado de la tranquera encontraron la cartera de M…
-- `ruta2.testigo` — juego/copy/textos.md:5460 — juego/desvio.gd:1590<br>
+- `ruta2.testigo` — juego/copy/textos.md:5461 — juego/desvio.gd:1648<br>
   El del auto azul se quedó hasta las seis y media. Antes d…
-- `ruta2.faltan2` — juego/copy/textos.md:5463 — juego/desvio.gd:1566<br>
+- `ruta2.faltan2` — juego/copy/textos.md:5464 — juego/desvio.gd:1617<br>
   En la cantera había otros dos autos vacíos. En el verde e…
-- `ruta2.faltan1` — juego/copy/textos.md:5466 — juego/desvio.gd:1571<br>
+- `ruta2.faltan1` — juego/copy/textos.md:5467 — juego/desvio.gd:1622<br>
   Uno de los autos que mandé por la flecha apareció sin las…
-- `ruta2.siguieron` — juego/copy/textos.md:5469 — juego/desvio.gd:1568<br>
+- `ruta2.siguieron` — juego/copy/textos.md:5470 — juego/desvio.gd:1619<br>
   Llamaron de la caminera. La familia y el matrimonio había…
-- `ruta2.queda` — juego/copy/textos.md:5472 — juego/desvio.gd:1596<br>
+- `ruta2.queda` — juego/copy/textos.md:5473 — juego/desvio.gd:1654<br>
   Con la patente y las horas de mi planilla encontraron la …
-- `ruta2.archivo` — juego/copy/textos.md:5475 — juego/desvio.gd:1600<br>
+- `ruta2.archivo` — juego/copy/textos.md:5476 — juego/desvio.gd:1658<br>
   Al mediodía volví a buscar la hoja. Sergio la había guard…
-- `ruta2.sin` — juego/copy/textos.md:5478 — juego/desvio.gd:1594<br>
+- `ruta2.sin` — juego/copy/textos.md:5479 — juego/desvio.gd:1652<br>
   Me leyeron la declaración antes de firmar. Habían puesto …
-- `ruta2.firma` — juego/copy/textos.md:5481 — juego/desvio.gd:1606<br>
+- `ruta2.firma` — juego/copy/textos.md:5482 — juego/desvio.gd:1670<br>
   Donde decía «Responsable del turno» firmé yo. Sergio me h…
-- `ruta2.lavar` — juego/copy/textos.md:5484 — juego/desvio.gd:589<br>
+- `ruta2.lavar` — juego/copy/textos.md:5485 — juego/desvio.gd:618<br>
   Sacá el secador del balde junto al auto. Pasalo por el vi…
 
 ## visita
 
-- `visita.correrse` — juego/copy/textos.md:5489 — juego/desvio_actores.gd:512<br>
+- `visita.correrse` — juego/copy/textos.md:5490 — juego/desvio_actores.gd:517<br>
   Me tuve que correr para dejarlo pasar.
 
 ## ruta2
 
-- `ruta2.ruben_sale` — juego/copy/textos.md:5494 — juego/desvio.gd:399<br>
+- `ruta2.ruben_sale` — juego/copy/textos.md:5495 — juego/desvio.gd:412<br>
   En cuanto se fuera Rubén, me iba al cruce.
-- `ruta2.ruben_planilla` — juego/copy/textos.md:5497 — juego/desvio.gd:681<br>
+- `ruta2.ruben_planilla` — juego/copy/textos.md:5498 — juego/desvio.gd:710<br>
   Rubén · avisar
-- `ruta2.ruta_tres` — juego/copy/textos.md:5500 — juego/desvio.gd:685<br>
+- `ruta2.ruta_tres` — juego/copy/textos.md:5501 — juego/desvio.gd:714<br>
   Seguir por la 3
-- `ruta2.por_kiosco` — juego/copy/textos.md:5503 — juego/desvio.gd:689<br>
+- `ruta2.por_kiosco` — juego/copy/textos.md:5504 — juego/desvio.gd:718<br>
   Derecho al kiosco
-- `ruta2.ver_playon` — juego/copy/textos.md:5506 — juego/desvio.gd:773<br>
+- `ruta2.ver_playon` — juego/copy/textos.md:5507 — juego/desvio.gd:804<br>
   Consultar tarea del playón
-- `ruta2.ya_viene` — juego/copy/textos.md:5509 — juego/desvio.gd:952, juego/desvio.gd:1163<br>
+- `ruta2.ya_viene` — juego/copy/textos.md:5510 — juego/desvio.gd:984, juego/desvio.gd:1205<br>
   Ya les di el número del portón. ¿Cuánto pueden tardar des…
-- `ruta2.trabar` — juego/copy/textos.md:5512 — juego/desvio.gd:727<br>
+- `ruta2.trabar` — juego/copy/textos.md:5513 — juego/desvio.gd:755, juego/desvio.gd:758<br>
   Trabar la puerta de servicio
-- `ruta2.asegurada` — juego/copy/textos.md:5515 — juego/desvio.gd:724, juego/desvio.gd:727, juego/desvio.gd:851<br>
+- `ruta2.asegurada` — juego/copy/textos.md:5516 — juego/desvio.gd:753, juego/desvio.gd:758, juego/desvio.gd:883<br>
   Pasador puesto
-- `ruta2.trabada` — juego/copy/textos.md:5518 — juego/desvio.gd:568<br>
+- `ruta2.trabada` — juego/copy/textos.md:5519 — juego/desvio.gd:597<br>
   El pasador entró hasta el fondo. Me quedé escuchando.
-- `ruta2.linea` — juego/copy/textos.md:5521 — juego/desvio.gd:729<br>
+- `ruta2.linea` — juego/copy/textos.md:5522 — juego/desvio.gd:760<br>
   Llamar al destacamento
-- `ruta2.escucha` — juego/copy/textos.md:5524 — juego/desvio.gd:570<br>
+- `ruta2.escucha` — juego/copy/textos.md:5525 — juego/desvio.gd:599<br>
   Dejé el tubo sobre la caja. Del otro lado se oía la radio…
-- `ruta2.rellamada` — juego/copy/textos.md:5527 — juego/desvio.gd:1142<br>
+- `ruta2.rellamada` — juego/copy/textos.md:5528 — juego/desvio.gd:1184<br>
   ¿Nicolás? No cortes. ¿Sigue ahí?
-- `ruta2.desde_donde` — juego/copy/textos.md:5530 — juego/desvio.gd:1142<br>
+- `ruta2.desde_donde` — juego/copy/textos.md:5531 — juego/desvio.gd:1184<br>
   Destacamento. ¿Hola? Lo escucho muy bajito.
-- `ruta2.dejar_linea` — juego/copy/textos.md:5533 — juego/desvio.gd:1142<br>
+- `ruta2.dejar_linea` — juego/copy/textos.md:5534 — juego/desvio.gd:1184<br>
   YPN, kilómetro 412. Es el de la chata. Me quiere entrar. …
-- `ruta2.anotar_familia` — juego/copy/textos.md:5536 — juego/desvio.gd:597<br>
+- `ruta2.anotar_familia` — juego/copy/textos.md:5537 — juego/desvio.gd:626<br>
   Anotá la patente en la planilla junto al fijo.
-- `ruta2.anotar_clio` — juego/copy/textos.md:5539 — juego/desvio.gd:597<br>
+- `ruta2.anotar_clio` — juego/copy/textos.md:5540 — juego/desvio.gd:626<br>
   En la planilla junto al fijo, anotá el Clio y escribí el …
-- `ruta2.escribir_venta` — juego/copy/textos.md:5542 — juego/desvio.gd:746<br>
+- `ruta2.escribir_venta` — juego/copy/textos.md:5543 — juego/desvio.gd:777<br>
   Anotar la venta
-- `ruta2.tinta_clio` — juego/copy/textos.md:5545 — juego/desvio.gd:1544<br>
+- `ruta2.tinta_clio` — juego/copy/textos.md:5546 — juego/desvio.gd:1595<br>
   BXR 406   ·   $30. Al dorso del ticket, el teléfono de acá.
-- `ruta2.tinta_familia` — juego/copy/textos.md:5548 — juego/desvio.gd:1544<br>
+- `ruta2.tinta_familia` — juego/copy/textos.md:5549 — juego/desvio.gd:1595<br>
   CTP 219   ·   $30. Le llevo el ticket al padre.
-- `ruta2.reverso` — juego/copy/textos.md:5551 — juego/desvio.gd:950<br>
+- `ruta2.reverso` — juego/copy/textos.md:5552 — juego/desvio.gd:982<br>
   En el asiento estaba el ticket. Abajo de mi número, con o…
-- `ruta2.ubicacion_pista` — juego/copy/textos.md:5554 — juego/desvio.gd:915<br>
+- `ruta2.ubicacion_pista` — juego/copy/textos.md:5555 — juego/desvio.gd:947<br>
   Cantera La Unión, acceso dos. Encontré el Clio. Anote una…
-- `ruta2.queda_pista` — juego/copy/textos.md:5557 — juego/desvio.gd:1596<br>
+- `ruta2.queda_pista` — juego/copy/textos.md:5558 — juego/desvio.gd:1654<br>
   En el ticket de Mariana y en mi planilla figuraba la mism…
-- `ruta2.abierta` — juego/copy/textos.md:5560 — juego/desvio.gd:729<br>
+- `ruta2.abierta` — juego/copy/textos.md:5561 — juego/desvio.gd:760<br>
   Línea abierta
-- `ruta2.escuchar` — juego/copy/textos.md:5563 — juego/desvio.gd:731<br>
+- `ruta2.escuchar` — juego/copy/textos.md:5564 — juego/desvio.gd:762<br>
   Escuchar
-- `ruta2.con_llave` — juego/copy/textos.md:5566 — juego/desvio.gd:733<br>
+- `ruta2.con_llave` — juego/copy/textos.md:5567 — juego/desvio.gd:764<br>
   Cerrada con llave
 
 ## r23
 
-- `r23.consultar` — juego/copy/textos.md:5571 — juego/desvio.gd:554<br>
+- `r23.consultar` — juego/copy/textos.md:5572 — juego/desvio.gd:577<br>
   Antes de ir al cruce podía preguntarle a Sergio.
-- `r23.sergio` — juego/copy/textos.md:5574 — juego/desvio.gd:1043<br>
+- `r23.sergio` — juego/copy/textos.md:5575 — juego/desvio.gd:1075<br>
   Por la escuela salís bien. A mi viejo lo sacó Beto el día…
-- `r23.sergio_otra` — juego/copy/textos.md:5577 — juego/desvio.gd:1043<br>
+- `r23.sergio_otra` — juego/copy/textos.md:5578 — juego/desvio.gd:1075<br>
   Sí, Nico, por la escuela. Ojo al cruzar la tres.
-- `r23.bueno` — juego/copy/textos.md:5580 — juego/desvio.gd:1043<br>
+- `r23.bueno` — juego/copy/textos.md:5581 — juego/desvio.gd:1075<br>
   Bueno, ya voy.
-- `r23.comparar` — juego/copy/textos.md:5583 — juego/desvio.gd:606<br>
+- `r23.comparar` — juego/copy/textos.md:5584 — juego/desvio.gd:635<br>
   ¿A qué hora había parado la chata?
-- `r23.hora` — juego/copy/textos.md:5586 — juego/desvio.gd:609<br>
+- `r23.hora` — juego/copy/textos.md:5587 — juego/desvio.gd:638<br>
   17:15. A esa hora la cámara apuntaba al dos.
-- `r23.falta_parte` — juego/copy/textos.md:5589 — juego/desvio.gd:611<br>
+- `r23.falta_parte` — juego/copy/textos.md:5590 — juego/desvio.gd:640<br>
   VDL 731. Me faltaba ver si la había anotado.
-- `r23.comprobar` — juego/copy/textos.md:5592 — juego/desvio.gd:616<br>
+- `r23.comprobar` — juego/copy/textos.md:5593 — juego/desvio.gd:645<br>
   Quería ver con mis propios ojos para dónde apuntaba.
-- `r23.duda_alambre` — juego/copy/textos.md:5595 — juego/desvio.gd:1111<br>
+- `r23.duda_alambre` — juego/copy/textos.md:5596 — juego/desvio.gd:1143<br>
   ¿VDL 731? La de Beto. ¿Viste si el cartel ese decía «Acce…
-- `r23.destacamento` — juego/copy/textos.md:5598 — juego/desvio.gd:1166<br>
+- `r23.destacamento` — juego/copy/textos.md:5599 — juego/desvio.gd:1208<br>
   Destacamento de El Tala. Buenas noches.
-- `r23.preventivo` — juego/copy/textos.md:5601 — juego/desvio.gd:1166<br>
+- `r23.preventivo` — juego/copy/textos.md:5602 — juego/desvio.gd:1208<br>
   En el cruce del kiosco están desviando autos hacia la can…
-- `r23.sin_marcas` — juego/copy/textos.md:5604 — juego/desvio.gd:936<br>
+- `r23.sin_marcas` — juego/copy/textos.md:5605 — juego/desvio.gd:968<br>
   Una sola huella ancha. Venía de la cantera, frenaba junto…
-- `r23.a_salvo` — juego/copy/textos.md:5607 — juego/desvio.gd:1147<br>
+- `r23.a_salvo` — juego/copy/textos.md:5608 — juego/desvio.gd:1189<br>
   ¿Nico? Soy Mariana. Estoy en el kiosco. Hice lo que me di…
-- `r23.llama` — juego/copy/textos.md:5610 — juego/desvio.gd:1146<br>
+- `r23.llama` — juego/copy/textos.md:5611 — juego/desvio.gd:1188<br>
   Pedile a Elvira que llame al destacamento. Que vaya un mó…
-- `r23.avisada` — juego/copy/textos.md:5613 — juego/desvio.gd:1146<br>
+- `r23.avisada` — juego/copy/textos.md:5614 — juego/desvio.gd:1188<br>
   Ya llamé al destacamento. ¿Qué viste?
-- `r23.prueba` — juego/copy/textos.md:5616 — juego/desvio.gd:1147<br>
+- `r23.prueba` — juego/copy/textos.md:5617 — juego/desvio.gd:1189<br>
   ¿Pudiste ver adónde fue?
-- `r23.padre` — juego/copy/textos.md:5619 — juego/desvio.gd:1290<br>
+- `r23.padre` — juego/copy/textos.md:5620 — juego/desvio.gd:1332<br>
   Elvira me pasó un papel para anotar la patente. Pará… aca…
-- `r23.oscar` — juego/copy/textos.md:5622 — juego/desvio.gd:1292<br>
+- `r23.oscar` — juego/copy/textos.md:5623 — juego/desvio.gd:1334<br>
   Acá hay un señor pidiendo que le consigan un remís. La mu…
-- `r23.sola` — juego/copy/textos.md:5625 — juego/desvio.gd:1288<br>
+- `r23.sola` — juego/copy/textos.md:5626 — juego/desvio.gd:1330<br>
   Se metió en el camino de tierra. Elvira dice que por ahí …
-- `r23.donde` — juego/copy/textos.md:5628 — juego/desvio.gd:1296, juego/desvio.gd:1298<br>
+- `r23.donde` — juego/copy/textos.md:5629 — juego/desvio.gd:1338, juego/desvio.gd:1340<br>
   ¿Por la radio? ¿Qué dijo?
-- `r23.casilla` — juego/copy/textos.md:5631 — juego/desvio.gd:1300<br>
+- `r23.casilla` — juego/copy/textos.md:5632 — juego/desvio.gd:1342<br>
   «De los vales me ocupo yo. Al de la estación dejámelo a m…
-- `r23.escucho` — juego/copy/textos.md:5634 — juego/desvio.gd:1300<br>
+- `r23.escucho` — juego/copy/textos.md:5635 — juego/desvio.gd:1342<br>
   Quedate con Elvira. Voy a mirar esos vales.
-- `r23.cabina` — juego/copy/textos.md:5637 — juego/desvio.gd:627<br>
+- `r23.cabina` — juego/copy/textos.md:5638 — juego/desvio.gd:656<br>
   Avisá al destacamento desde el teléfono amarillo, junto a…
-- `r23.denunciar` — juego/copy/textos.md:5640 — juego/desvio.gd:917<br>
+- `r23.denunciar` — juego/copy/textos.md:5641 — juego/desvio.gd:949<br>
   Cantera La Unión, acceso dos. Encontré los vales del auxi…
-- `r23.volver` — juego/copy/textos.md:5643 — juego/desvio.gd:630<br>
+- `r23.volver` — juego/copy/textos.md:5644 — juego/desvio.gd:659<br>
   Volvé a la estación. Podés pasar por el kiosco o salir po…
-- `r23.kiosco` — juego/copy/textos.md:5646 — juego/desvio.gd:894<br>
+- `r23.kiosco` — juego/copy/textos.md:5647 — juego/desvio.gd:926<br>
   Anoté la hora y la patente en el dorso del ticket. Elvira…
-- `r23.quedate` — juego/copy/textos.md:5649 — juego/desvio.gd:894<br>
+- `r23.quedate` — juego/copy/textos.md:5650 — juego/desvio.gd:926<br>
   Desde que la conozco. Guardalo vos, por las dudas.
-- `r23.elvira` — juego/copy/textos.md:5652 — juego/desvio.gd:896<br>
+- `r23.elvira` — juego/copy/textos.md:5653 — juego/desvio.gd:928<br>
   Le di un té a la chica. A vos te vendría bien uno también.
-- `r23.reclamo` — juego/copy/textos.md:5655 — juego/desvio.gd:1088<br>
+- `r23.reclamo` — juego/copy/textos.md:5656 — juego/desvio.gd:1120<br>
   ¿Por qué le hizo señas a la chica del Clio?
-- `r23.amenaza` — juego/copy/textos.md:5658 — juego/desvio.gd:1349<br>
-  ¿Quién te dijo eso? ¿La del kiosco? Mirá, hagámosla corta…
-- `r23.dentro` — juego/copy/textos.md:5661 — juego/desvio.gd:566<br>
+- `r23.amenaza` — juego/copy/textos.md:5659 — juego/desvio.gd:1391<br>
+  ¿La del kiosco te dijo eso? Anotá en la hoja de las paten…
+- `r23.dentro` — juego/copy/textos.md:5662 — juego/desvio.gd:595<br>
   Entró. Desde acá le oigo hasta las llaves.
-- `r23.dentro_linea` — juego/copy/textos.md:5664 — juego/desvio.gd:566<br>
+- `r23.dentro_linea` — juego/copy/textos.md:5665 — juego/desvio.gd:595<br>
   Entró. Del otro lado del tubo me pidieron que no hiciera …
-- `r23.ocupada` — juego/copy/textos.md:5667 — juego/desvio.gd:722, juego/desvio.gd:848<br>
+- `r23.ocupada` — juego/copy/textos.md:5668 — juego/desvio.gd:751, juego/desvio.gd:880<br>
   Hay alguien del otro lado.
-- `r23.robo` — juego/copy/textos.md:5670 — juego/desvio.gd:1502<br>
+- `r23.robo` — juego/copy/textos.md:5671 — juego/desvio.gd:1553<br>
   Se llevó las dos hojas.
-- `r23.robo_final` — juego/copy/textos.md:5673 — juego/desvio.gd:1594<br>
+- `r23.robo_final` — juego/copy/textos.md:5674 — juego/desvio.gd:1652<br>
   Sergio encontró la punta del carbónico enganchada en el b…
-- `r23.nueva` — juego/copy/textos.md:5676 — juego/desvio.gd:1606<br>
+- `r23.nueva` — juego/copy/textos.md:5677 — juego/desvio.gd:1670<br>
   Sergio arrancó una hoja del cuaderno de fiados. Ahí hicim…
-- `r23.prueba_final` — juego/copy/textos.md:5679 — juego/desvio.gd:1598<br>
+- `r23.prueba_final` — juego/copy/textos.md:5680 — juego/desvio.gd:1656<br>
   En el cajón de Beto encontraron las copias de los vales. …
-- `r23.mapa` — juego/copy/textos.md:5682 — juego/desvio_mapa.gd:182<br>
+- `r23.mapa` — juego/copy/textos.md:5683 — juego/desvio_mapa.gd:182<br>
   Casilla
-- `r23.dos_autos` — juego/copy/textos.md:5685 — juego/desvio.gd:1566<br>
+- `r23.dos_autos` — juego/copy/textos.md:5686 — juego/desvio.gd:1617<br>
   El papá del nene volvió con la grúa. En el camino encontr…
-- `r23.verde` — juego/copy/textos.md:5688 — juego/desvio.gd:1570<br>
+- `r23.verde` — juego/copy/textos.md:5689 — juego/desvio.gd:1621<br>
   Elvira me pidió que le alcanzara un par de alpargatas al …
-- `r23.pareja` — juego/copy/textos.md:5691 — juego/desvio.gd:1570<br>
+- `r23.pareja` — juego/copy/textos.md:5692 — juego/desvio.gd:1621<br>
   El del remís llevó al matrimonio al hospital. Después pas…
 
 ## casilla
 
-- `casilla.chapa` — juego/copy/textos.md:5696 — juego/desvio_casilla.gd:94<br>
+- `casilla.chapa` — juego/copy/textos.md:5697 — juego/desvio_casilla.gd:94<br>
   LA UNIÓN
-- `casilla.sereno` — juego/copy/textos.md:5699 — juego/desvio_casilla.gd:91<br>
+- `casilla.sereno` — juego/copy/textos.md:5700 — juego/desvio_casilla.gd:91<br>
   SERENO   /   02
-- `casilla.salida` — juego/copy/textos.md:5702 — juego/desvio_casilla.gd:167<br>
+- `casilla.salida` — juego/copy/textos.md:5703 — juego/desvio_casilla.gd:167<br>
   ←  A LA RUTA
-- `casilla.dial` — juego/copy/textos.md:5705 — juego/desvio_casilla.gd:135<br>
+- `casilla.dial` — juego/copy/textos.md:5706 — juego/desvio_casilla.gd:135<br>
   CANAL  3
-- `casilla.libro` — juego/copy/textos.md:5708 — juego/desvio_casilla.gd:244<br>
+- `casilla.libro` — juego/copy/textos.md:5709 — juego/desvio_casilla.gd:244<br>
   Leer el talonario
-- `casilla.radio` — juego/copy/textos.md:5711 — juego/desvio_casilla.gd:246<br>
+- `casilla.radio` — juego/copy/textos.md:5712 — juego/desvio_casilla.gd:246<br>
   Subir el volumen
-- `casilla.releer` — juego/copy/textos.md:5714 — juego/desvio_casilla.gd:246<br>
+- `casilla.releer` — juego/copy/textos.md:5715 — juego/desvio_casilla.gd:246<br>
   Recordar la transmisión
-- `casilla.busca` — juego/copy/textos.md:5717 — juego/desvio_casilla.gd:236<br>
+- `casilla.busca` — juego/copy/textos.md:5718 — juego/desvio_casilla.gd:236<br>
   Entrá a la casilla del sereno. Queda a la izquierda de la…
-- `casilla.falta_radio` — juego/copy/textos.md:5720 — juego/desvio_casilla.gd:238<br>
+- `casilla.falta_radio` — juego/copy/textos.md:5721 — juego/desvio_casilla.gd:238<br>
   La base de radio está sobre la mesa, al lado de la ventana.
-- `casilla.falta_libro` — juego/copy/textos.md:5723 — juego/desvio_casilla.gd:239<br>
+- `casilla.falta_libro` — juego/copy/textos.md:5724 — juego/desvio_casilla.gd:239<br>
   Revisá el talonario abierto sobre el escritorio, debajo d…
-- `casilla.escucha` — juego/copy/textos.md:5726 — juego/desvio_casilla.gd:267<br>
+- `casilla.escucha` — juego/copy/textos.md:5727 — juego/desvio_casilla.gd:267<br>
   Canal 3   /   La Unión
-- `casilla.vacia` — juego/copy/textos.md:5729 — juego/desvio_casilla.gd:271<br>
+- `casilla.vacia` — juego/copy/textos.md:5730 — juego/desvio_casilla.gd:271<br>
   Le di toda la vuelta a la perilla. Nada. La batería estab…
-- `casilla.diurno` — juego/copy/textos.md:5732 — juego/desvio_casilla.gd:279<br>
+- `casilla.diurno` — juego/copy/textos.md:5733 — juego/desvio_casilla.gd:279<br>
   NO DEJAR VALES EN BLANCO Los de auxilio van con firma y p…
-- `casilla.orden` — juego/copy/textos.md:5736 — juego/desvio_casilla.gd:267<br>
+- `casilla.orden` — juego/copy/textos.md:5737 — juego/desvio_casilla.gd:267<br>
   Auxilios   /   Duplicado
-- `casilla.voz` — juego/copy/textos.md:5739 — juego/desvio_casilla.gd:271<br>
+- `casilla.voz` — juego/copy/textos.md:5740 — juego/desvio_casilla.gd:271<br>
   —¿Me copiás, Beto? Ya pasé por la estación.  Un soplido l…
-- `casilla.recibo` — juego/copy/textos.md:5746 — juego/desvio_casilla.gd:252<br>
+- `casilla.recibo` — juego/copy/textos.md:5747 — juego/desvio_casilla.gd:252<br>
   La Unión       Móvil VDL 731       Beto Concepto     Saca…
-- `casilla.familia` — juego/copy/textos.md:5750 — juego/desvio_casilla.gd:254<br>
+- `casilla.familia` — juego/copy/textos.md:5751 — juego/desvio_casilla.gd:254<br>
   14/11   20:40      CTP 219      $ 80 El nene había dibuja…
-- `casilla.pareja` — juego/copy/textos.md:5754 — juego/desvio_casilla.gd:256<br>
+- `casilla.pareja` — juego/copy/textos.md:5755 — juego/desvio_casilla.gd:256<br>
   14/11   21:55      RNV 058      $ 80 Al pie, con otra let…
-- `casilla.anterior` — juego/copy/textos.md:5758 — juego/desvio_casilla.gd:257<br>
+- `casilla.anterior` — juego/copy/textos.md:5759 — juego/desvio_casilla.gd:257<br>
   En el de ayer, la misma firma donde decía chofer y donde …
-- `casilla.aviso` — juego/copy/textos.md:5761 — juego/desvio_casilla.gd:257<br>
+- `casilla.aviso` — juego/copy/textos.md:5762 — juego/desvio_casilla.gd:257<br>
   Los recibos estaban hechos. Faltaba la firma de conformidad.
-- `casilla.ojos` — juego/copy/textos.md:5764 — juego/desvio_casilla.gd:258<br>
+- `casilla.ojos` — juego/copy/textos.md:5765 — juego/desvio_casilla.gd:258<br>
   Entre los vales encontré el papelito de los turnos de la …
-- `casilla.familia_auto` — juego/copy/textos.md:5767 — juego/desvio_ruta.gd:253<br>
+- `casilla.familia_auto` — juego/copy/textos.md:5768 — juego/desvio_ruta.gd:253<br>
   CTP 219. Atrás quedó un cuaderno abierto. Había contado l…
-- `casilla.pareja_auto` — juego/copy/textos.md:5770 — juego/desvio_ruta.gd:255<br>
+- `casilla.pareja_auto` — juego/copy/textos.md:5771 — juego/desvio_ruta.gd:255<br>
   RNV 058. La ventanilla del acompañante había quedado baja…
-- `casilla.atajo` — juego/copy/textos.md:5773 — juego/desvio_casilla.gd:343<br>
+- `casilla.atajo` — juego/copy/textos.md:5774 — juego/desvio_casilla.gd:343<br>
   Detrás de la casilla hay una senda al camino de la ruta. …
 
 ## pueblo23
 
-- `pueblo23.elvira` — juego/copy/textos.md:5778 — juego/vecinos.gd:370<br>
+- `pueblo23.elvira` — juego/copy/textos.md:5779 — juego/vecinos.gd:372<br>
   Agachate un poco, Nico. Si levanto un poquito más la pers…
-- `pueblo23.elvira.r1` — juego/copy/textos.md:5781 — juego/vecinos.gd:370<br>
+- `pueblo23.elvira.r1` — juego/copy/textos.md:5782 — juego/vecinos.gd:372<br>
   Te doy una mano, si querés.
-- `pueblo23.radio` — juego/copy/textos.md:5784 — juego/desvio_pueblo.gd:59<br>
+- `pueblo23.radio` — juego/copy/textos.md:5785 — juego/desvio_pueblo.gd:59<br>
   Mi viejo tenía una igual. Para que agarre la AM había que…
-- `pueblo23.remis` — juego/copy/textos.md:5787 — juego/desvio_pueblo.gd:58<br>
+- `pueblo23.remis` — juego/copy/textos.md:5788 — juego/desvio_pueblo.gd:58<br>
   Con el capot levantado de vuelta. Ayer me llevó hasta cas…
-- `pueblo23.viaje` — juego/copy/textos.md:5790 — juego/desvio_pueblo.gd:58<br>
+- `pueblo23.viaje` — juego/copy/textos.md:5791 — juego/desvio_pueblo.gd:58<br>
   Se ve que lo pudo arrancar. Quedó la mancha de aceite en …
-- `pueblo23.rodado.prompt` — juego/copy/textos.md:5793 — juego/desvio_pueblo.gd:127<br>
+- `pueblo23.rodado.prompt` — juego/copy/textos.md:5794 — juego/desvio_pueblo.gd:127<br>
   Mirar la bici
-- `pueblo23.rodado` — juego/copy/textos.md:5796 — juego/desvio_pueblo.gd:134<br>
+- `pueblo23.rodado` — juego/copy/textos.md:5797 — juego/desvio_pueblo.gd:134<br>
   Una bici rodado doce. Todavía le quedaba una ruedita de c…
-- `pueblo23.capilla` — juego/copy/textos.md:5799 — juego/desvio_pueblo.gd:141<br>
+- `pueblo23.capilla` — juego/copy/textos.md:5800 — juego/desvio_pueblo.gd:141<br>
   Tenía el pasador puesto de adentro.
-- `pueblo23.capilla_apagada` — juego/copy/textos.md:5802 — juego/desvio_pueblo.gd:144<br>
+- `pueblo23.capilla_apagada` — juego/copy/textos.md:5803 — juego/desvio_pueblo.gd:144<br>
   Me quedé con la mano en la puerta, esperando que abrieran.
 
 ## asedio24
 
-- `asedio24.llama` — juego/copy/textos.md:5807 — juego/desvio_asedio.gd:275<br>
+- `asedio24.llama` — juego/copy/textos.md:5808 — juego/desvio_asedio.gd:335<br>
   —¿Nico? Soy yo, Beto.
-- `asedio24.visto` — juego/copy/textos.md:5810 — juego/desvio_asedio.gd:217<br>
+- `asedio24.visto` — juego/copy/textos.md:5811 — juego/desvio_asedio.gd:212<br>
   —Quedate ahí. Las busco yo.
-- `asedio24.ruido` — juego/copy/textos.md:5813 — juego/desvio_asedio.gd:194<br>
+- `asedio24.ruido` — juego/copy/textos.md:5814 — juego/desvio_asedio.gd:185<br>
   —¿Se te cayó algo?
 
 ## terror24
 
-- `terror24.descolgar` — juego/copy/textos.md:5818 — juego/desvio.gd:720<br>
+- `terror24.descolgar` — juego/copy/textos.md:5819 — juego/desvio.gd:749<br>
   Atender el fijo
-- `terror24.eco` — juego/copy/textos.md:5821 — juego/desvio_inquietud.gd:248<br>
+- `terror24.eco` — juego/copy/textos.md:5822 — juego/desvio_inquietud.gd:262<br>
   Era la misma radio que tenía al lado. Salía por el tubo, …
-- `terror24.aire` — juego/copy/textos.md:5824 — juego/desvio_inquietud.gd:251<br>
+- `terror24.aire` — juego/copy/textos.md:5825 — juego/desvio_inquietud.gd:265<br>
   ¿Hola? ... Se quedó ahí, respirando.
-- `terror24.timbre` — juego/copy/textos.md:5827 — juego/hud.gd:712<br>
+- `terror24.timbre` — juego/copy/textos.md:5828 — juego/hud.gd:713<br>
   [Campanita de la bici]
 
 ## vida24
 
-- `vida24.ventana` — juego/copy/textos.md:5833 — juego/desvio_vida.gd:66<br>
+- `vida24.ventana` — juego/copy/textos.md:5834 — juego/desvio_vida.gd:76<br>
   Atender al muchacho del bolso
-- `vida24.ida` — juego/copy/textos.md:5836 — juego/desvio_vida.gd:82<br>
+- `vida24.ida` — juego/copy/textos.md:5837 — juego/desvio_vida.gd:92<br>
   ¿Trabajás ahí? Bárbaro, ahora te pido un favorcito. Andá,…
-- `vida24.ida_r` — juego/copy/textos.md:5839 — juego/desvio_vida.gd:82<br>
+- `vida24.ida_r` — juego/copy/textos.md:5840 — juego/desvio_vida.gd:92<br>
   Dale, te veo en la ventanilla.
-- `vida24.cambio` — juego/copy/textos.md:5842 — juego/desvio_vida.gd:79<br>
+- `vida24.cambio` — juego/copy/textos.md:5843 — juego/desvio_vida.gd:89<br>
   ¿Me cambiás dos pesos por monedas? El de las cinco me hiz…
-- `vida24.si` — juego/copy/textos.md:5845 — juego/desvio_vida.gd:79<br>
+- `vida24.si` — juego/copy/textos.md:5846 — juego/desvio_vida.gd:89<br>
   A ver… tomá. Contalas que hay un par de diez.
-- `vida24.no` — juego/copy/textos.md:5848 — juego/desvio_vida.gd:79<br>
+- `vida24.no` — juego/copy/textos.md:5849 — juego/desvio_vida.gd:89<br>
   Me mataste. ¿Probaste en lo de Elvira?
-- `vida24.gracias` — juego/copy/textos.md:5851 — juego/desvio_vida.gd:105<br>
+- `vida24.gracias` — juego/copy/textos.md:5852 — juego/desvio_vida.gd:115<br>
   Están bien, están bien. Las voy a dejar acá en el bolsill…
-- `vida24.sin` — juego/copy/textos.md:5854 — juego/desvio_vida.gd:105<br>
+- `vida24.sin` — juego/copy/textos.md:5855 — juego/desvio_vida.gd:115<br>
   Recién vengo de ahí. Me quiso encajar veinte centavos de …
-- `vida24.chau` — juego/copy/textos.md:5857 — juego/desvio_vida.gd:105<br>
+- `vida24.chau` — juego/copy/textos.md:5858 — juego/desvio_vida.gd:115<br>
   Suerte, che.
-- `vida24.vuelta` — juego/copy/textos.md:5860 — juego/desvio_vida.gd:85<br>
+- `vida24.vuelta` — juego/copy/textos.md:5861 — juego/desvio_vida.gd:95<br>
   Ahí viene el micro, ¿no? Ah, no, es un camión.
-- `vida24.vuelta_r` — juego/copy/textos.md:5863 — juego/desvio_vida.gd:85<br>
+- `vida24.vuelta_r` — juego/copy/textos.md:5864 — juego/desvio_vida.gd:95<br>
   Se lo escucha de lejos, quedate tranquilo.
-- `vida24.mes` — juego/copy/textos.md:5866 — juego/desvio_vida.gd:168<br>
+- `vida24.mes` — juego/copy/textos.md:5867 — juego/desvio_vida.gd:181<br>
   NOVIEMBRE   2006
-- `vida24.diario` — juego/copy/textos.md:5869 — juego/desvio_vida.gd:195<br>
+- `vida24.diario` — juego/copy/textos.md:5870 — juego/desvio_vida.gd:208<br>
   EL REGIONAL
 
 ## turno24
 
-- `turno24.foto` — juego/copy/textos.md:5874 — juego/desvio.gd:1195<br>
+- `turno24.foto` — juego/copy/textos.md:5875 — juego/desvio.gd:1237<br>
   ¿Ése de la foto es el salón del club?
-- `turno24.club` — juego/copy/textos.md:5877 — juego/desvio.gd:1198<br>
-  El del club, sí. ¿Viste cómo quedó el piso? Se lo hizo mi…
-- `turno24.piso` — juego/copy/textos.md:5880 — juego/desvio.gd:1198<br>
-  Qué lindo le quedó. ¿Por dónde salgo para la cantera?
-- `turno24.auto` — juego/copy/textos.md:5883 — juego/desvio.gd:907<br>
+- `turno24.club` — juego/copy/textos.md:5878 — juego/desvio.gd:1240<br>
+  El del club, sí. Si vas para la cantera, preguntale a mi …
+- `turno24.piso` — juego/copy/textos.md:5881 — juego/desvio.gd:1240<br>
+  ¿El del remís? Gracias, doña.
+- `turno24.auto` — juego/copy/textos.md:5884 — juego/desvio.gd:939<br>
   ¿Al teléfono vas? Justo venía de allá cuando me empezó a …
-- `turno24.repuesto` — juego/copy/textos.md:5886 — juego/desvio.gd:1218<br>
+- `turno24.repuesto` — juego/copy/textos.md:5887 — juego/desvio.gd:1260<br>
   Tomá, llevate otra mariposa. Ponela del lado de atrás, qu…
-- `turno24.tuerca` — juego/copy/textos.md:5889 — juego/desvio.gd:1232<br>
+- `turno24.tuerca` — juego/copy/textos.md:5890 — juego/desvio.gd:1274<br>
   Puse la de Beto del otro lado. Abajo de la pintura naranj…
-- `turno24.giro` — juego/copy/textos.md:5892 — juego/desvio.gd:1057<br>
+- `turno24.giro` — juego/copy/textos.md:5893 — juego/desvio.gd:1089<br>
   La de adelante seguía puesta. La otra estaba en el pasto,…
-- `turno24.ruta` — juego/copy/textos.md:5895 — juego/desvio.gd:1106<br>
+- `turno24.ruta` — juego/copy/textos.md:5896 — juego/desvio.gd:1138<br>
   Seguí la flecha, la acabo de enderezar. Te deja en la esc…
-- `turno24.flecha` — juego/copy/textos.md:5898 — juego/desvio.gd:1147<br>
+- `turno24.flecha` — juego/copy/textos.md:5899 — juego/desvio.gd:1189<br>
   ¿Nico? Mariana. Seguí la flecha hasta la escuela. Uno de …
-- `turno24.nene` — juego/copy/textos.md:5901 — juego/desvio.gd:1294<br>
+- `turno24.nene` — juego/copy/textos.md:5902 — juego/desvio.gd:1336<br>
   ¿Están bien? Alcanzale el tubo al papá.
-- `turno24.oscar` — juego/copy/textos.md:5904 — juego/desvio.gd:1294<br>
+- `turno24.oscar` — juego/copy/textos.md:5905 — juego/desvio.gd:1336<br>
   Sí, pararon acá. ¿Me lo pasás?
-- `turno24.radio` — juego/copy/textos.md:5907 — juego/desvio.gd:1298<br>
+- `turno24.radio` — juego/copy/textos.md:5908 — juego/desvio.gd:1340<br>
   Pará, Nico. Elvira subió el volumen de la radio del remís…
-- `turno24.golpe` — juego/copy/textos.md:5910 — juego/desvio.gd:1435<br>
+- `turno24.golpe` — juego/copy/textos.md:5911 — juego/desvio.gd:1486<br>
   —Nico. ¿Me oís?
-- `turno24.vidrio` — juego/copy/textos.md:5913 — juego/desvio.gd:1439<br>
+- `turno24.vidrio` — juego/copy/textos.md:5914 — juego/desvio.gd:1490<br>
   —Dejá, voy yo.
-- `turno24.salida` — juego/copy/textos.md:5916 — juego/desvio.gd:639<br>
+- `turno24.salida` — juego/copy/textos.md:5917 — juego/desvio.gd:668<br>
   La puerta de la camioneta. Me quedé quieto hasta que arra…
-- `turno24.papel` — juego/copy/textos.md:5919 — juego/desvio.gd:1498<br>
+- `turno24.papel` — juego/copy/textos.md:5920 — juego/desvio.gd:1549<br>
   Me quedó la copia doblada en el bolsillo.
 
 ## alba
 
-- `alba.policia` — juego/copy/textos.md:5924 — juego/desvio_alba.gd:51<br>
+- `alba.policia` — juego/copy/textos.md:5925 — juego/desvio_alba.gd:53, juego/desvio_micro.gd:45<br>
   POLICÍA
-- `alba.umbral` — juego/copy/textos.md:5927 — juego/desvio.gd:641<br>
-  Antes de abrir quería revisar la puerta de servicio, en e…
-- `alba.mirar` — juego/copy/textos.md:5930 — juego/desvio_alba.gd:84<br>
+- `alba.umbral` — juego/copy/textos.md:5928 — juego/desvio.gd:670<br>
+  Sonó el fijo. Antes de abrir podía revisar la puerta del …
+- `alba.mirar` — juego/copy/textos.md:5931 — juego/desvio_alba.gd:87<br>
   Revisar el marco
-- `alba.quieta` — juego/copy/textos.md:5933 — juego/desvio_alba.gd:96<br>
+- `alba.quieta` — juego/copy/textos.md:5934 — juego/desvio_alba.gd:99<br>
   La telaraña entre el marco y la chapa seguía entera. Por …
-- `alba.carbon` — juego/copy/textos.md:5936 — juego/desvio_alba.gd:98<br>
+- `alba.carbon` — juego/copy/textos.md:5937 — juego/desvio_alba.gd:101<br>
   En la punta de la chapa quedó prendido un pedacito azul. …
-- `alba.rayada` — juego/copy/textos.md:5939 — juego/desvio_alba.gd:100<br>
+- `alba.rayada` — juego/copy/textos.md:5940 — juego/desvio_alba.gd:103<br>
   El pasador había aguantado. Lo que se movía ahora era el …
-- `alba.barro` — juego/copy/textos.md:5942 — juego/desvio_alba.gd:102<br>
+- `alba.barro` — juego/copy/textos.md:5943 — juego/desvio_alba.gd:105<br>
   Había pisado donde trapeé ayer. Se leía hasta el número d…
-- `alba.volver` — juego/copy/textos.md:5945 — juego/desvio_alba.gd:104<br>
+- `alba.volver` — juego/copy/textos.md:5946 — juego/desvio_alba.gd:107<br>
   Me limpié las manos en el pantalón.
-- `alba.noticias` — juego/copy/textos.md:5948 — juego/desvio.gd:643<br>
+- `alba.noticias` — juego/copy/textos.md:5949 — juego/desvio.gd:672<br>
   Suena el fijo. Atendé en el mostrador.
-- `alba.delfin` — juego/copy/textos.md:5951 — juego/desvio_alba.gd:108<br>
+- `alba.delfin` — juego/copy/textos.md:5952 — juego/desvio_alba.gd:111<br>
   Nico, soy Mariana. Mi hermana ya me pasó a buscar. Te que…
-- `alba.hermana` — juego/copy/textos.md:5954 — juego/desvio_alba.gd:108<br>
+- `alba.hermana` — juego/copy/textos.md:5955 — juego/desvio_alba.gd:111<br>
   Nico, soy Mariana. Estoy con mi hermana. Me trajo medias …
-- `alba.contesta` — juego/copy/textos.md:5957 — juego/desvio_alba.gd:109<br>
+- `alba.contesta` — juego/copy/textos.md:5958 — juego/desvio_alba.gd:112<br>
   Me alegro, che. Avisame cuando lleguen.
-- `alba.hallada` — juego/copy/textos.md:5960 — juego/desvio_alba.gd:111<br>
+- `alba.hallada` — juego/copy/textos.md:5961 — juego/desvio_alba.gd:114<br>
   Habla Gómez, del destacamento. La chica ya está con los m…
-- `alba.datos` — juego/copy/textos.md:5963 — juego/desvio_alba.gd:111<br>
+- `alba.datos` — juego/copy/textos.md:5964 — juego/desvio_alba.gd:114<br>
   La hermana la esperaba en la escuela. Pregunte en el kios…
-- `alba.nombre` — juego/copy/textos.md:5966 — juego/desvio.gd:796<br>
+- `alba.nombre` — juego/copy/textos.md:5967 — juego/desvio.gd:827<br>
   Una mujer
-- `alba.busca` — juego/copy/textos.md:5969 — juego/desvio_alba.gd:113<br>
+- `alba.busca` — juego/copy/textos.md:5970 — juego/desvio_alba.gd:116<br>
   ¿La estación? Me dieron este número en la escuela. Estoy …
-- `alba.clio` — juego/copy/textos.md:5972 — juego/desvio_alba.gd:113<br>
+- `alba.clio` — juego/copy/textos.md:5973 — juego/desvio_alba.gd:116<br>
   Sí, la atendí yo. Anote, por favor. Cantera La Unión, ent…
-- `alba.reencuentro` — juego/copy/textos.md:5975 — juego/desvio.gd:645<br>
+- `alba.reencuentro` — juego/copy/textos.md:5976 — juego/desvio.gd:674<br>
   Es Sergio. Atendelo por la ventanilla del shop.
-- `alba.llega` — juego/copy/textos.md:5978 — juego/desvio_alba.gd:88, juego/desvio_alba.gd:116<br>
+- `alba.llega` — juego/copy/textos.md:5979 — juego/desvio_alba.gd:91, juego/desvio_alba.gd:119<br>
   Ya viene Sergio. Lo espero en la ventanilla.
-- `alba.hablar` — juego/copy/textos.md:5981 — juego/desvio_alba.gd:88<br>
+- `alba.hablar` — juego/copy/textos.md:5982 — juego/desvio_alba.gd:91<br>
   Hablar con Sergio
-- `alba.duplicado` — juego/copy/textos.md:5984 — juego/desvio_alba.gd:118<br>
+- `alba.duplicado` — juego/copy/textos.md:5985 — juego/desvio_alba.gd:121<br>
   Nico, abrime cuando puedas. ¿Eso es lo de anoche? Dejame …
-- `alba.falta` — juego/copy/textos.md:5987 — juego/desvio_alba.gd:118<br>
+- `alba.falta` — juego/copy/textos.md:5988 — juego/desvio_alba.gd:121<br>
   No encuentro la planilla por ningún lado. Bueno, sacá una…
-- `alba.admitir` — juego/copy/textos.md:5990 — juego/desvio_alba.gd:119<br>
+- `alba.admitir` — juego/copy/textos.md:5991 — juego/desvio_alba.gd:122<br>
   Lo puse yo, Sergio. Me lo pidió Beto. Lo voy a anotar.
-- `alba.callar` — juego/copy/textos.md:5993 — juego/desvio_alba.gd:119<br>
+- `alba.callar` — juego/copy/textos.md:5994 — juego/desvio_alba.gd:123<br>
   Voy a poner las patentes y las horas. El resto te lo cuen…
-- `alba.juntos` — juego/copy/textos.md:5996 — juego/desvio_alba.gd:134<br>
+- `alba.juntos` — juego/copy/textos.md:5997 — juego/desvio_alba.gd:161<br>
   Poné también que me preguntaste. Y que yo te dije que sí.…
-- `alba.firma` — juego/copy/textos.md:5999 — juego/desvio_alba.gd:134<br>
+- `alba.firma` — juego/copy/textos.md:6000 — juego/desvio_alba.gd:155<br>
   Bueno. Escribí eso mismo, como me lo estás contando a mí.…
-- `alba.omitir` — juego/copy/textos.md:6002 — juego/desvio_alba.gd:135<br>
+- `alba.omitir` — juego/copy/textos.md:6003 — juego/desvio_alba.gd:157<br>
   Es tu turno, Nico. Yo a las ocho me fui. Acordate de eso …
-- `alba.dale` — juego/copy/textos.md:6005 — juego/desvio_alba.gd:135<br>
+- `alba.dale` — juego/copy/textos.md:6006 — juego/desvio_alba.gd:166<br>
   Dame un minuto.
-- `alba.dos` — juego/copy/textos.md:6008 — juego/desvio.gd:1610<br>
+- `alba.dos` — juego/copy/textos.md:6009 — juego/desvio.gd:1674<br>
   Abajo de mi firma, Sergio puso la suya.
-- `alba.solo` — juego/copy/textos.md:6011 — juego/desvio.gd:1610<br>
+- `alba.solo` — juego/copy/textos.md:6012 — juego/desvio.gd:1674<br>
   Anoté la hora a la que puse la flecha. Tuve que escribir …
-- `alba.vacio` — juego/copy/textos.md:6014 — juego/desvio.gd:1608<br>
+- `alba.vacio` — juego/copy/textos.md:6015 — juego/desvio.gd:1672<br>
   Dejé en blanco el renglón de las observaciones.
 
 ## asedio24
 
-- `asedio24.cubrirse` — juego/copy/textos.md:6017 — juego/desvio_asedio.gd:114<br>
+- `asedio24.cubrirse` — juego/copy/textos.md:6018 — juego/desvio_asedio.gd:106<br>
   Mantené {tecla} para agacharte detrás de la góndola.
+
+## sigilo25
+
+- `sigilo25.quieto` — juego/copy/textos.md:6023 — juego/desvio_asedio.gd:230<br>
+  —Pará ahí, Nico. Dejame verte las manos.
+- `sigilo25.oculto` — juego/copy/textos.md:6026 — juego/desvio_asedio.gd:347<br>
+  —No te voy a hacer nada. Salí de ahí, dale.
+- `sigilo25.pasos` — juego/copy/textos.md:6029 — juego/desvio_asedio.gd:198<br>
+  —Te oigo, che.
+
+## alba25
+
+- `alba25.vecino` — juego/copy/textos.md:6033 — juego/desvio_vida.gd:230, juego/desvio_vida.gd:258<br>
+  Don Luis
+- `alba25.hojas` — juego/copy/textos.md:6036 — juego/desvio_vida.gd:256<br>
+  Me levanto a las seis, barro y a las siete pasa el micro …
+- `alba25.escoba` — juego/copy/textos.md:6039 — juego/desvio_vida.gd:257<br>
+  Del otro lado de la ruta le deben estar dando las gracias.
+- `alba25.bondi` — juego/copy/textos.md:6042 — juego/desvio_vida.gd:256<br>
+  ¿Viste? Ahí tenés. Recién barrí.
+- `alba25.paso` — juego/copy/textos.md:6045 — juego/desvio_vida.gd:257<br>
+  Permiso, don.
+- `alba25.firmado` — juego/copy/textos.md:6048 — juego/desvio_alba.gd:125<br>
+  Pará, Nico. Despacio. ¿Qué te hicieron firmar?
+- `alba25.rectifico` — juego/copy/textos.md:6051 — juego/desvio_alba.gd:126<br>
+  Un auxilio que no hubo. Me apuraron. Y la flecha se la pu…
+- `alba25.escondo` — juego/copy/textos.md:6054 — juego/desvio_alba.gd:127<br>
+  Después te cuento. Dejame cerrar la caja primero.
+- `alba25.aclarar` — juego/copy/textos.md:6057 — juego/desvio_alba.gd:159<br>
+  No escribas arriba de la firma. Agarrá otra hoja. Yo te a…
+- `alba25.robo` — juego/copy/textos.md:6060 — juego/desvio_alba.gd:129<br>
+  ¿Estás bien vos? La plata que la arreglen con el seguro. …
+- `alba25.denuncia` — juego/copy/textos.md:6063 — juego/desvio_alba.gd:131<br>
+  Me llamó Gómez a casa. Dice que lo llamaste vos primero. …
+- `alba25.consulta` — juego/copy/textos.md:6066 — juego/desvio_alba.gd:133<br>
+  Ayer, cuando me preguntaste por la escuela… ¿vos ya sabía…
+- `alba25.admito` — juego/copy/textos.md:6069 — juego/desvio_alba.gd:134<br>
+  No, Sergio. Pero la puse yo. Eso lo voy a dejar por escrito.
+- `alba25.calla` — juego/copy/textos.md:6072 — juego/desvio_alba.gd:157<br>
+  ¿Y cuando me pregunten a mí qué les digo, Nico?
+- `alba25.robo_cierre` — juego/copy/textos.md:6075 — juego/desvio_alba.gd:163<br>
+  Anotalo. Yo voy a buscar el candado de la gomería. No toq…
+- `alba25.aviso` — juego/copy/textos.md:6078 — juego/desvio_alba.gd:165<br>
+  Poné la hora de la llamada también. Aunque sea más o meno…
+
+## ep25
+
+- `ep25.firmar` — juego/copy/textos.md:6081 — juego/desvio.gd:1030<br>
+  Firmar lo que pide. Guardarme la copia.
+- `ep25.recibo` — juego/copy/textos.md:6084 — juego/desvio.gd:1148<br>
+  Acá está. Nicolás… ¿Ves? Era eso nomás. Si te llaman, vos…
+- `ep25.salga` — juego/copy/textos.md:6087 — juego/desvio.gd:1148<br>
+  Ya firmé. Váyase.
+- `ep25.voz` — juego/copy/textos.md:6090 — juego/desvio.gd:838<br>
+  Alguien en la línea
+- `ep25.aviso` — juego/copy/textos.md:6093 — juego/desvio.gd:1176<br>
+  ¿Estás solo ahí? De la camioneta se bajaron dos. Al otro …
+- `ep25.quien` — juego/copy/textos.md:6096 — juego/desvio.gd:1176<br>
+  ¿Hola? ¿Quién habla?
+- `ep25.espera` — juego/copy/textos.md:6099 — juego/desvio.gd:587<br>
+  Cortaron. Me quedé escuchando del lado del depósito.
+- `ep25.fijo` — juego/copy/textos.md:6102 — juego/desvio.gd:589<br>
+  Sonaba el fijo de la caja.
+- `ep25.puerta` — juego/copy/textos.md:6105 — juego/desvio.gd:590<br>
+  Venía del depósito. La puerta seguía sin traba.
+- `ep25.corrige` — juego/copy/textos.md:6108 — juego/desvio.gd:1660<br>
+  En el destacamento me hicieron escribir otra vez lo que h…
+- `ep25.sostiene` — juego/copy/textos.md:6111 — juego/desvio.gd:1660<br>
+  Cuando me preguntaron quién había pedido la grúa, dije qu…
+- `ep25.archivo` — juego/copy/textos.md:6114 — juego/desvio.gd:1662<br>
+  Al dueño le llegó la factura por los auxilios. Abajo de t…
+- `ep25.marca` — juego/copy/textos.md:6117 — juego/desvio.gd:1664<br>
+  Cuando sacaron el pasador para cambiarlo, la chapa del ot…

@@ -2,6 +2,12 @@ extends Node3D
 ## El pasajero del micro usa la banquina también a la tarde. Puede irse
 ## sin ser atendido. La visita no ocupa el turno de un cliente de la trama.
 const Copy = preload("res://copy.gd")
+const Personas = preload("res://personas.gd")
+const LUIS := "vec_barrendero"
+const VEREDA := Vector3(45.75, 0., 77.1)
+var _luis: Personas.Actor
+var _hojas := Node3D.new()
+var _charla := false
 const ID := "vec_cliente"
 const VIDRIO := Vector3(-1.51, 0., -4.62)
 var j
@@ -25,6 +31,8 @@ func montar(juego):
 	j.ui.aceptada.connect(_elegir)
 	_casilla()
 	_patio()
+	add_child(_hojas)
+	_hojas.hide()
 	fase("")
 
 
@@ -35,6 +43,8 @@ func _etapa(etapa: String):
 func fase(id: String):
 	visible = id != ""
 	_tender.visible = id in ["manana", "pueblo", "regreso", "turno", "vial", "cartel"]
+	if not _tender.visible:
+		_retirar()
 	_silueta.hide()
 	_sombra = 0.
 	_espera = _azar.randf_range(3., 8.)
@@ -113,8 +123,11 @@ func _process(dt: float):
 			j.gente.gesto(ID, "reloj")
 	if j.nico.position.distance_squared_to(Vector3(44, 0, 75)) > 26 * 26:
 		_silueta.hide()
+		_retirar()
 		return
 	if _tender.visible:
+		if not _luis or not _luis.raiz.visible:
+			_barrer()
 		_viento += dt
 		for prenda in _tender.get_children():
 			var t: float = _viento + prenda.position.z * .65
@@ -201,3 +214,47 @@ func _casilla():
 	for i in 4:
 		g.mancha(c, Vector3(.17 * (-1 if i % 2 else 1), .023, 1.79 - .55 * i), Vector2(.29, .45), "#362c2085", "pisada", i, .09 * i).visibility_range_end = 17.
 	g.fundir(c, [], 8.)
+
+
+# La casa del fondo queda fuera de la vista desde el shop. El rig y la escoba
+# se arman una vez, recién al llegar a la cuadra, y duermen al salir.
+func _retirar():
+	if _luis and _luis.raiz.visible:
+		j.gente.ocultar(LUIS)
+		_hojas.hide()
+
+
+func _barrer():
+	if not _luis:
+		var g = j.g
+		_luis = j.gente.vecino(g, LUIS, Copy.t("alba25.vecino"), .96, "#c59173", "#938678", "#246a62", "#514537")
+		_luis.mopa = Node3D.new()
+		_luis.pelvis.get_parent().add_child(_luis.mopa)
+		_luis.mopa.position.y = .871
+		var a := Personas.MANGO_ARRIBA
+		var b := Personas.MANGO_ABAJO
+		var palo = g.cyl(_luis.mopa, (a + b) * .5, .014, a.distance_to(b), "#b08654", 7)
+		palo.quaternion = Quaternion(Vector3.UP, (a - b).normalized())
+		g.box(_luis.mopa, b + Vector3.UP * .046, Vector3(.42, .042, .077), "#913c27")
+		g.box(_luis.mopa, b, Vector3(.43, .06, .085), "#645330")
+		_hojas.position = VEREDA
+		for i in 28:
+			var ang := i * 2.4
+			var r := .08 + .42 * pow(i / 28., 2.)
+			var pos := Vector3(.95 + r * cos(ang), .013 - r * .016, .38 + r * sin(ang))
+			g.box(_hojas, pos, Vector3(.093, .008, .049), ["#a77c34", "#80532f", "#8d833e"][i % 3], false, 0., ang)
+		g.fundir(_hojas)
+	_hojas.show()
+	j.gente.ubicar(LUIS, VEREDA, PI * .5)
+	j.gente.reposo(LUIS, "trapear", 3600.)
+	_luis.quieto_t = 2.
+
+
+func saludar() -> bool:
+	if not _luis or not _luis.raiz.visible:
+		return false
+	var frase := Copy.t("alba25.bondi") if _charla else Copy.t("alba25.hojas")
+	var respuesta := Copy.t("alba25.paso") if _charla else Copy.t("alba25.escoba")
+	v._decir(_luis, Copy.t("alba25.vecino"), frase, respuesta)
+	_charla = true
+	return true

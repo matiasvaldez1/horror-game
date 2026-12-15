@@ -6,6 +6,7 @@ const CAPA_ENTREGA := 8
 var cam := Camera3D.new()
 var altura := 1.7
 var agachado := false
+const AGACHARSE := [KEY_CTRL, KEY_V, KEY_B, KEY_N, KEY_H, KEY_G, KEY_Y, KEY_U, KEY_P, KEY_O, KEY_F, KEY_T, KEY_R, KEY_X, KEY_Q, KEY_A, KEY_E]
 var _bajar := 0.
 var sentado := false
 ## En metros por segundo. Cero devuelve la marcha a pie.
@@ -81,6 +82,8 @@ func _ready():
 
 
 func inicio():
+	agachado = false
+	_bajar = 0.
 	position = Vector3(-.17, .04, 4.27)
 	rotation.y = .04
 	cam.position = Vector3.UP * altura
@@ -271,7 +274,17 @@ func direccion_mirada() -> Vector2:
 	return giro
 
 
+## Es una postura al caminar. C queda para el teléfono, M para el mapa,
+## IJKL para el esquema extendido y las flechas para orientar la vista.
+func tecla_agacharse() -> Key:
+	for k in AGACHARSE:
+		if k not in teclas and acciones.find_key(k) == null:
+			return k
+	return KEY_NONE
+
+
 func caminar(dt: float):
+	agachado = not sentado and not subiendo_bici and velocidad_bici <= 0. and Input.is_physical_key_pressed(tecla_agacharse())
 	# bicicleta.gd desplaza la cápsula hasta el asiento, incluida la prueba de colisión.
 	if subiendo_bici:
 		return

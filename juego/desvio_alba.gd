@@ -7,7 +7,6 @@ var d
 var movil: Node3D
 var reflejo: OmniLight3D
 var reloj := 0.
-var aviso := false
 var entrando := false
 
 
@@ -19,6 +18,7 @@ func montar(juego):
 
 func fase(id: String, paso: String):
 	if visible:
+		j.sonido.descolgar()
 		j.gente.ocultar("sergio")
 		hide()
 	if movil:
@@ -28,7 +28,6 @@ func fase(id: String, paso: String):
 		return
 	show()
 	reloj = 0.
-	aviso = false
 	entrando = false
 	if d.datos.get("patrulla", false) or d.datos.get("testigo", false):
 		if not movil:
@@ -37,7 +36,10 @@ func fase(id: String, paso: String):
 		movil.get_node("Casco").collision_layer = 1
 	if paso in ["reencuentro", "firmar"]:
 		_sergio(false)
-	elif paso == "noticias":
+	else:
+		j.gente.ubicar("sergio", _espera(), -2.8 if movil and movil.visible else 1.28)
+		j.gente._actores.sergio.area.collision_layer = 0
+		j.gente.gesto("sergio", "escuchar" if movil and movil.visible else "reloj")
 		j.sonido.llamada(d.h.FIJO)
 
 
@@ -62,27 +64,28 @@ func avanzar(dt: float):
 	if entrando and not j.gente.en_camino("sergio"):
 		entrando = false
 		j.gente.mirar("sergio", j.nico.cam)
-		j.gente.gesto("sergio", "saludo_corto")
+		j.gente.gesto("sergio", "buscar_adentro" if d.datos.get("robo", false) else "retrovisor" if d.datos.get("denuncia", false) else "saludo_corto")
 		j.sonido.play_fx("nudillos", d.h.VIDRIO)
-	if d.paso == "noticias" and not aviso and d.tiempo_paso > 2.:
-		aviso = true
-		j.sonido.llamada(d.h.FIJO)
+
+
+func _espera() -> Vector3:
+	return Vector3(-5.6, 0, -8.15) if movil and movil.visible else Vector3(-5.6, 0, -5.7)
 
 
 func _sergio(caminar: bool):
 	var fin := Vector3(-1.48, 0, -4.68)
 	entrando = caminar
-	j.gente.ubicar("sergio", Vector3(-5.6, 0, -5.7) if caminar else fin, 0.)
 	if caminar:
-		j.gente.andar("sergio", [Vector3(-2.6, 0, -5.45), fin], 1.39, 0.)
+		j.gente.andar("sergio", [Vector3(-2.6, 0, -5.45), fin], 1.64 if d.datos.get("robo", false) else 1.39, 0.)
 	else:
+		j.gente.ubicar("sergio", fin, 0.)
 		j.gente.mirar("sergio", j.nico.cam)
 
 
 func texto(id: String) -> String:
-	if d.paso == "umbral" and id == "servicio":
+	if id == "servicio" and not d.datos.get("marco", false):
 		return Copy.t("alba.mirar")
-	if d.paso == "noticias" and id == "fijo":
+	if d.paso in ["umbral", "noticias"] and id == "fijo":
 		return Copy.t("ruta2.atender")
 	if d.paso == "reencuentro" and id in ["ventana", "sergio"]:
 		return Copy.t("alba.llega") if entrando else Copy.t("alba.hablar")
@@ -92,7 +95,7 @@ func texto(id: String) -> String:
 
 
 func accion(id: String) -> bool:
-	if d.paso == "umbral" and id == "servicio":
+	if id == "servicio" and not d.datos.get("marco", false):
 		var marca := Copy.t("alba.quieta")
 		if d.datos.get("robo", false):
 			marca = Copy.t("alba.carbon")
@@ -102,7 +105,7 @@ func accion(id: String) -> bool:
 			marca = Copy.t("alba.barro")
 		j.sonido.play_fx("chapa", j.edificio.puertas.servicio.area.global_position)
 		d.hablar("alba_puerta", "nico", marca, [Copy.t("alba.volver")])
-	elif d.paso == "noticias" and id == "fijo":
+	elif d.paso in ["umbral", "noticias"] and id == "fijo":
 		j.sonido.descolgar()
 		if d.datos.get("casas", false):
 			var voz := Copy.t("alba.delfin") if d.datos.get("entrego", false) else Copy.t("alba.hermana")
@@ -116,7 +119,21 @@ func accion(id: String) -> bool:
 			d.aviso(Copy.t("alba.llega"))
 			return true
 		var frase := Copy.t("alba.duplicado") if d.datos.get("prueba", false) else Copy.t("alba.falta")
-		d.hablar("alba_parte", "sergio", frase, [Copy.t("alba.admitir"), Copy.t("alba.callar")])
+		var admitir := Copy.t("alba.admitir")
+		var callar := Copy.t("alba.callar")
+		if d.datos.get("firmo_beto", false):
+			frase = Copy.t("alba25.firmado")
+			admitir = Copy.t("alba25.rectifico")
+			callar = Copy.t("alba25.escondo")
+		elif d.datos.get("robo", false):
+			frase = Copy.t("alba25.robo")
+		elif d.datos.get("denuncia", false):
+			frase = Copy.t("alba25.denuncia")
+		elif d.datos.get("consulto", false):
+			frase = Copy.t("alba25.consulta")
+			admitir = Copy.t("alba25.admito")
+		d.hablar("alba_parte", "sergio", frase, [admitir, callar])
+		j.gente.expresion("sergio", .74, .18, true)
 	else:
 		return false
 	return true
@@ -125,13 +142,28 @@ func accion(id: String) -> bool:
 func responder(nodo: String, i: int):
 	match nodo:
 		"alba_puerta":
-			d.objetivo("noticias")
+			d.datos.marco = true
+			if d.paso == "umbral":
+				d.objetivo("noticias")
+			else:
+				d.guardar()
 		"alba_fijo":
 			_sergio(true)
 			d.objetivo("reencuentro")
 		"alba_parte":
 			d.datos.declaro = i == 0
-			var frase := Copy.t("alba.juntos") if d.datos.get("consulto", false) else Copy.t("alba.firma")
-			d.hablar("alba_cierre", "sergio", frase if i == 0 else Copy.t("alba.omitir"), [Copy.t("alba.dale")])
+			var frase := Copy.t("alba.firma")
+			if i != 0:
+				frase = Copy.t("alba25.calla") if d.datos.get("consulto", false) else Copy.t("alba.omitir")
+			elif d.datos.get("firmo_beto", false):
+				frase = Copy.t("alba25.aclarar")
+			elif d.datos.get("consulto", false):
+				frase = Copy.t("alba.juntos")
+			elif d.datos.get("robo", false):
+				frase = Copy.t("alba25.robo_cierre")
+			elif d.datos.get("denuncia", false):
+				frase = Copy.t("alba25.aviso")
+			d.hablar("alba_cierre", "sergio", frase, [Copy.t("alba.dale")])
+			j.gente.gesto("sergio", "asentir" if i == 0 else "negar")
 		"alba_cierre":
 			d.objetivo("firmar")

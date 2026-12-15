@@ -73,7 +73,7 @@ func recorrer(nombre: String, abierta: bool, esperado: String):
 		if elenco.en_lateral:
 			break
 	ver(elenco.en_lateral, "llegada a la puerta de servicio")
-	if caso == "visto":
+	if caso in ["visto", "corta"] or (caso == "viajero" and abierta):
 		j.nico.position = Vector3(6.7, 0, 3.4)
 	if caso == "pasos":
 		j.nico.position = Vector3(3.3, 0, -.8)
@@ -94,10 +94,10 @@ func recorrer(nombre: String, abierta: bool, esperado: String):
 	var entro := false
 	var segundos := 0.
 	var resultado := ""
-	for i in 900:
+	for i in 1100:
 		paso()
 		segundos += DT
-		resultado = a.avanzar(DT, caso == "cerrojo", (caso == "telefono" and segundos > 4.) or (caso == "tarde" and a._robo), caso == "patrulla", caso in ["viajero", "desvio"])
+		resultado = a.avanzar(DT, caso == "cerrojo", (caso == "telefono" and segundos > 4.) or (caso == "tarde" and a._robo) or (caso == "corta" and a.encaro) or (caso == "vuelta" and a.estado == "busca"), caso == "patrulla", caso in ["viajero", "desvio", "testigo"])
 		if caso in ["oculto", "lata", "deposito", "desvio"]:
 			j.nico.caminar(DT)
 			agachado = agachado or j.nico.cam.position.y < 1.1
@@ -125,20 +125,22 @@ func recorrer(nombre: String, abierta: bool, esperado: String):
 	Input.flush_buffered_events()
 	print(nombre, " ", snappedf(segundos,.01), "s ", resultado, " vio ", a.detectado, " oyó ", a.escucho)
 	ver(resultado == esperado, "resultado")
+	ver(not abierta or segundos < 35., "el robo no se estanca")
 	ver(a.avanzar(DT, false, false, true, true) == resultado, "mantiene resultado si hay una lectura")
 	ver(entro == (caso != "cerrojo"), "cruza la hoja sólo si la puerta quedó sin traba")
 	ver(a._hoja.visible == (resultado == "salvo"), "las hojas quedan donde corresponde")
 	if caso == "visto":
-		ver(a.detectado, "reacciona a Nico al entrar")
+		ver(a.detectado and a.encaro, "encara a Nico al entrar")
 	if caso == "pasos":
 		ver(a.escucho, "oye los pasos")
 	if caso == "de_pie":
 		ver(a.detectado, "ve a Nico de pie en el mismo punto")
 	if caso == "oculto":
+		j.nico.caminar(DT)
 		ver(agachado and not j.nico.agachado, "se agacha y recupera altura")
-		ver(reviso and not a.detectado, "la góndola tapa a Nico mientras registra el salón")
+		ver(reviso and not a.detectado and not a.encaro, "la góndola tapa a Nico mientras registra el salón")
 	if caso == "lata":
-		ver(frente and segundos > 18., "sigue el ruido hacia el frente y demora el robo")
+		ver(frente and segundos > 23., "sigue el ruido hacia el frente y demora el robo")
 	if caso == "deposito":
 		ver(detras, "vuelve a buscar el ruido en el depósito")
 	if caso == "cerrojo":
@@ -165,6 +167,30 @@ func recorrer(nombre: String, abierta: bool, esperado: String):
 	ver(a._hoja.visible and not a._objeto.visible, "parte de la mañana disponible")
 
 
+func probar_postura():
+	var tecla := InputEventKey.new()
+	tecla.physical_keycode = j.nico.tecla_agacharse()
+	tecla.keycode = tecla.physical_keycode
+	tecla.pressed = true
+	Input.parse_input_event(tecla.duplicate())
+	Input.flush_buffered_events()
+	for i in 18:
+		j.nico.caminar(DT)
+	ver(j.nico.agachado and j.nico.cam.position.y < 1.1, "se agacha antes del asedio")
+	j.nico.sentado = true
+	j.nico.caminar(DT)
+	ver(not j.nico.agachado, "respeta la silla")
+	j.nico.sentado = false
+	j.nico.subiendo_bici = true
+	j.nico.caminar(DT)
+	ver(not j.nico.agachado, "respeta el acceso a la bici")
+	j.nico.subiendo_bici = false
+	tecla.pressed = false
+	Input.parse_input_event(tecla.duplicate())
+	Input.flush_buffered_events()
+	j.nico.inicio()
+
+
 func probar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
@@ -179,6 +205,7 @@ func probar():
 	a = elenco.asedio
 	elenco.set_process(false)
 	j.gente.set_process(false)
+	probar_postura()
 	await recorrer("abierta", true, "robo")
 	await recorrer("forzar", false, "robo")
 	await recorrer("cerrojo", false, "salvo")
@@ -188,9 +215,12 @@ func probar():
 	await recorrer("viajero", true, "robo")
 	await recorrer("tarde", true, "robo")
 	await recorrer("visto", true, "robo")
+	await recorrer("corta", true, "salvo")
+	await recorrer("vuelta", true, "salvo")
+	await recorrer("testigo", true, "salvo")
 	await recorrer("pasos", true, "robo")
 	j.nico.acciones.correr = KEY_CTRL
-	ver(a.tecla_libre() == KEY_V, "respeta Ctrl reasignado")
+	ver(j.nico.tecla_agacharse() == KEY_V, "respeta Ctrl reasignado")
 	j.nico.acciones.correr = KEY_SHIFT
 	await recorrer("de_pie", true, "robo")
 	await recorrer("oculto", true, "robo")

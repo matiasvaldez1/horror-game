@@ -44,9 +44,23 @@ func probar():
 	vida = d.vida
 	j.gente.set_process(false)
 	v.set_process(false)
+	ver(not vida._luis, "la vereda no genera otro actor al empezar")
 	j.nico.position = Vector3(46, 0, 73)
 	vida._process(1.)
 	ver(vida._tender.is_visible_in_tree() and vida._tender.get_child_count() == 4, "ropa al sol")
+	var luis = vida._luis
+	ver(luis.raiz.visible and luis.area.collision_layer == 2 and luis.quieto == "trapear", "barriendo la vereda")
+	j.gente._process(.1)
+	var x: float = luis.mopa.position.z
+	j.gente._process(.1)
+	ver(not is_equal_approx(luis.mopa.position.z, x), "escoba animada")
+	ver(luis.mopa.get_child(0).scale.x < .02, "el mango conserva el diámetro al girar")
+	j.usar(luis.area)
+	ver(j.ui.modo == "dialogo" and j.conversacion.actor == vida.LUIS, "saludar al vecino")
+	var frase: String = j.ui.texto.text
+	j.ui.aceptada.emit(0)
+	ver(v.accion(vida.LUIS) and frase != j.ui.texto.text, "segundo saludo")
+	j.ui.aceptada.emit(0)
 	vida._espera = .05
 	vida._process(.1)
 	ver(vida._silueta.visible, "vecino detrás de la ventana")
@@ -55,6 +69,7 @@ func probar():
 	d.ir("turno", "limpiar", true)
 	j.nico.position = Vector3(-1.5, 0, -3.25)
 	caminar("viene")
+	ver(not luis.raiz.visible and not luis.area.collision_layer and not vida._hojas.visible, "sin actividad en la otra cuadra")
 	ver(not vida.atiende("ventana"), "no se atiende de lejos")
 	ver(d.accion("vec_cliente"), "se puede saludar por la calle")
 	ver(v._pasajero.camino.is_empty(), "frena al conversar")

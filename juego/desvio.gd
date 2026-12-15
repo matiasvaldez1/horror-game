@@ -100,6 +100,7 @@ func guardar():
 		"lavado": vidrio.estado(),
 		"demora_carga": demora if paso == "cargando" else 0.0,
 		"impaciencia": impaciencia,
+		"respiro": segundos if paso == "respiro" else 0.,
 		"fase": fase,
 		"paso": paso,
 		"datos": datos,
@@ -289,6 +290,13 @@ func ir(id: String, siguiente: String, retoma := false, guardado: Dictionary = {
 	alba.fase(id, siguiente)
 	if id == "salida" and datos.get("testigo", false):
 		ambiente.volver()
+	if siguiente == "respiro":
+		segundos = clampf(guardado.get("respiro", 0.), 0., 25.9)
+		_emergencia(segundos >= 6.5 and segundos < 12.)
+		if segundos >= 12. and not datos.get("voz_atras", false):
+			j.sonido.llamada(h.FIJO)
+		cerrojo = datos.get("cerrojo", false)
+		pasador.position.x = -.106 if cerrojo else 0.
 	if siguiente == "presion":
 		_preparar_presion()
 	if id == "buscar" and (siguiente == "regresar" or datos.get("advertida", false)):
@@ -374,12 +382,17 @@ func seguir():
 			j.ui.corte(carta[0], carta[1])
 			cartel = 7.0
 		else:
-			j.ui.final(final, ultimo, [Copy.t("final.volver_titulo"), Copy.t("final.salir")])
-			h.cursor(true)
+			j.plano_final.terminado.connect(_mostrar_final, CONNECT_ONE_SHOT)
+			j.plano_final.rodar("colectivo")
 		return
 	cartel = 0.0
 	h.jugar()
 	j.hud.aviso(meta(), 6)
+
+
+func _mostrar_final(_id: String):
+	j.ui.final(final, ultimo, [Copy.t("final.volver_titulo"), Copy.t("final.salir")])
+	h.cursor(true)
 
 
 func despedir(proxima: String, seguir_flecha: bool):
@@ -499,7 +512,17 @@ func avanzar(dt: float):
 	if paso == "regresar" and not j.paseo.fuera() and not j.paseo.bici.montado:
 		ir("aviso", "cliente")
 		return
-	if fase == "salida" and segundos > 8.0 and elenco.estado == "":
+	if paso == "respiro":
+		ambiente.falsa_calma(dt, segundos)
+		if segundos - dt < 6.5 and segundos >= 6.5:
+			_emergencia(true)
+		if segundos - dt < 12. and segundos >= 12.:
+			_emergencia(false)
+			datos.trabo_a_tiempo = cerrojo
+			if not datos.get("voz_atras", false):
+				j.sonido.llamada(h.FIJO)
+				aviso(meta())
+	if fase == "salida" and segundos > (26. if paso == "respiro" else 8.) and elenco.estado == "":
 		ir("amanecer", "umbral")
 		return
 	if fase == "turno" and segundos >= 35.0 and segundos - dt < 35.0:
@@ -559,6 +582,12 @@ func _indicacion() -> String:
 			return Copy.t("ruta2.s13")
 		"anotar_chata":
 			return Copy.t("ruta2.birome")
+		"respiro":
+			if datos.get("voz_atras", false):
+				return Copy.t("ep25.espera")
+			if segundos >= 12.:
+				return Copy.t("ep25.fijo")
+			return Copy.t("ep25.puerta") if segundos > 3. and not cerrojo else Copy.t("ruta2.s37")
 		"entrega_copia":
 			return Copy.t("ruta2.pasar_avisado") if datos.get("denuncia", false) else Copy.t("ruta2.pasar")
 		"presion":
@@ -722,6 +751,8 @@ func texto(id: String) -> String:
 		return Copy.t("r23.ocupada")
 	if fase == "salida" and id == "servicio" and cerrojo:
 		return Copy.t("ruta2.asegurada")
+	if paso == "respiro" and id == "servicio":
+		return Copy.t("ruta2.trabar")
 	if paso == "presion":
 		if id == "servicio":
 			return Copy.t("ruta2.asegurada") if cerrojo else Copy.t("ruta2.trabar")
@@ -752,7 +783,7 @@ func texto(id: String) -> String:
 	if id == "monitor":
 		return Copy.t("ruta2.cinta")
 	if id == "fijo":
-		if fase == "llamada":
+		if fase == "llamada" or (paso == "respiro" and segundos >= 12. and not datos.get("voz_atras", false)):
 			return Copy.t("ruta2.atender")
 		return Copy.t("ruta2.marcar")
 	if id == "surtidor2":
@@ -804,6 +835,7 @@ func hablar(nodo: String, actor: String, linea: String, opciones: Array):
 			"ruben": "Rubén",
 			"viajero": Copy.t("ruta2.viajero"),
 			"telefono": Copy.t("ruta2.voz"),
+			"voz": Copy.t("ep25.voz"),
 			"movil": Copy.t("ruta2.puesto"),
 			"nico": "Nico"
 		}
@@ -815,7 +847,7 @@ func hablar(nodo: String, actor: String, linea: String, opciones: Array):
 		nombre = "Elvira"
 	elif actor == "telefono" and datos.has("nombre"):
 		nombre = "Mariana"
-	h.hablar("d/" + nodo, nombre, linea, opciones, "" if actor in ["telefono", "movil", "nico", "hermana"] else actor)
+	h.hablar("d/" + nodo, nombre, linea, opciones, "" if actor in ["voz", "telefono", "movil", "nico", "hermana"] else actor)
 
 
 func revisar_cinta():
@@ -853,7 +885,7 @@ func accion(id: String) -> bool:
 	if fase == "decision" and id == "frente" and not j.edificio.puertas.frente.abierta:
 		aviso(Copy.t("ruta2.cerrado"))
 		return true
-	if paso == "presion" and id == "servicio":
+	if paso in ["presion", "respiro"] and id == "servicio":
 		var puerta: Dictionary = j.edificio.puertas.servicio
 		if j.nico.position.x > 8.55 or puerta.moviendo or cerrojo:
 			aviso(meta())
@@ -995,7 +1027,7 @@ func accion(id: String) -> bool:
 				"guardar",
 				"nico",
 				Copy.t("ruta2.copia"),
-				[Copy.t("ruta2.debajo"), Copy.t("ruta2.ambas"), Copy.t("ruta2.pensar")]
+				[Copy.t("ruta2.debajo"), Copy.t("ruta2.ambas"), Copy.t("ruta2.pensar"), Copy.t("ep25.firmar")]
 			)
 		else:
 			ronda()
@@ -1112,7 +1144,10 @@ func atender():
 		hablar("duda", "ruben", reconocimiento, [Copy.t("ruta2.duda1")])
 	elif paso == "entrega_copia":
 		j.sonido.play_fx("papel", h.VIDRIO)
-		hablar("original", "hombre", Copy.t("ruta2.dar_original"), [Copy.t("ruta2.mentir")])
+		if datos.get("firmo_beto", false):
+			hablar("original", "hombre", Copy.t("ep25.recibo"), [Copy.t("ep25.salga")])
+		else:
+			hablar("original", "hombre", Copy.t("ruta2.dar_original"), [Copy.t("ruta2.mentir")])
 	elif fase == "decision":
 		hablar("entregar", "hombre", Copy.t("ruta2.hoja"), [Copy.t("ruta2.hoja1"), Copy.t("ruta2.hoja2")])
 	else:
@@ -1133,6 +1168,13 @@ func casilla_resuelta():
 
 
 func telefono():
+	if paso == "respiro":
+		if segundos < 12. or datos.get("voz_atras", false):
+			aviso(meta())
+			return
+		j.sonido.descolgar()
+		hablar("segundo", "voz", Copy.t("ep25.aviso"), [Copy.t("ep25.quien")])
+		return
 	if fase == "turno" and ambiente.atender_eco():
 		return
 	if paso == "presion":
@@ -1374,6 +1416,8 @@ func responder(nodo: String, i: int):
 			aviso(meta())
 		"llamar":
 			if i == 0:
+				if not datos.get("denuncia", false) and paso == "resolver":
+					impaciencia = minf(impaciencia, 33.)
 				datos.patrulla = true
 				datos.denuncia = true
 				if paso in ["presion", "entrega_copia"]:
@@ -1383,6 +1427,10 @@ func responder(nodo: String, i: int):
 					objetivo("resguardar")
 			else:
 				aviso(meta())
+		"segundo":
+			datos.voz_atras = true
+			guardar()
+			aviso(meta())
 		"entregar":
 			if i == 0:
 				hablar("completa", "hombre", Copy.t("ruta2.papeles"), [Copy.t("ruta2.fin_papeles")])
@@ -1394,9 +1442,12 @@ func responder(nodo: String, i: int):
 			if i == 2:
 				aviso(meta())
 				return
-			datos.copia = i == 0
+			datos.firmo_beto = i == 3
+			datos.copia = i in [0, 3]
 			j.sonido.play_fx("papel", h.FIJO)
-			if i == 0:
+			if datos.copia:
+				# Sólo al separar las hojas, nunca por volver a abrir el diálogo.
+				impaciencia = minf(impaciencia, 27.)
 				objetivo("entrega_copia")
 			else:
 				_preparar_presion()
@@ -1558,7 +1609,7 @@ func resolver(conservar: bool):
 		ambiente.volver()
 	elif datos.get("denuncia", false):
 		j.sonido.play_fx("motor", Vector3(-8, 0, -21))
-	ir("salida", "amanece")
+	ir("salida", "amanece" if paso == "presion" else "respiro")
 
 
 func _noticias_del_cruce() -> String:
@@ -1576,13 +1627,20 @@ func terminar():
 	var salvo: bool = datos.get("casas", false) or ayuda
 	var testigo: bool = datos.get("testigo", false)
 	var pruebas: bool = datos.get("prueba", false)
+	var firmado: bool = datos.get("firmo_beto", false)
+	var declara: bool = datos.get("declaro", false)
+	if firmado and not declara:
+		pruebas = false
 	if ayuda and pruebas:
+		j.plano_final.variante = 1
 		final = Copy.t("ruta2.fin1")
 		ultimo = Copy.t("ruta2.ultima1") if datos.get("copia", false) else Copy.t("ruta2.dos_hojas")
 	elif salvo or testigo:
+		j.plano_final.variante = 2
 		final = Copy.t("ruta2.fin2")
 		ultimo = Copy.t("ruta2.ultima2")
 	else:
+		j.plano_final.variante = 3
 		final = Copy.t("ruta2.fin3")
 		ultimo = Copy.t("ruta2.ultima3")
 	tarjetas.clear()
@@ -1598,6 +1656,12 @@ func terminar():
 			remate = Copy.t("r23.prueba_final")
 	elif pruebas:
 		remate = Copy.t("ruta2.archivo")
+	if firmado:
+		ultimo = Copy.t("ep25.corrige") if declara else Copy.t("ep25.sostiene")
+		if not declara:
+			remate = Copy.t("ep25.archivo")
+	elif datos.get("voz_atras", false) and datos.get("trabo_a_tiempo", false):
+		ultimo = Copy.t("ep25.marca")
 	tarjetas.append(["15 / 11", remate])
 	if not h.ensayo:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(archivo()))

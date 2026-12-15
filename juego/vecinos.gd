@@ -357,6 +357,8 @@ func _aclarar():
 
 
 func accion(id: String) -> bool:
+	if vida and id == vida.LUIS:
+		return vida.saludar()
 	if pueblo.accion(id):
 		return true
 	match id:

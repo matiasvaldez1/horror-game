@@ -971,7 +971,7 @@ func bucle(id: String, nodo: Node3D, db: float, radio := 2.0) -> AudioStreamPlay
 
 
 ## Quién pone el cuerpo a cada voz de los diálogos (la de Rubén también es la del camionero).
-const CUERPOS := {"mariana": ["mariana"], "hombre": ["hombre"], "ruben": ["ruben", "cliente"], "diego": ["sergio"]}
+const CUERPOS := {"mariana": ["mariana"], "hombre": ["hombre"], "ruben": ["ruben", "cliente", "vec_barrendero"], "diego": ["sergio"]}
 
 
 # Pip de voz para el texto letra por letra. Si quien habla está detrás de un vidrio o de una pared, llega

@@ -326,8 +326,13 @@ func _espera_viva():
 			_asomado = true
 			_gente.mirar(_id, Vector3(.86, 1.05, 2.6))
 			_gente.gesto(_id, "ver_detras")
-		elif a.gesto == "" and not is_same(a.mira, j.nico.cam):
-			_gente.mirar(_id, j.nico.cam)
+		elif a.gesto == "":
+			if j.nico.agachado:
+				# Se queda mirando la caja cuando Nico desaparece de la ventanilla.
+				if is_same(a.mira, j.nico.cam) and not _gente.ve(_gente.cabeza_global(_id), j.nico.cam.global_position):
+					_gente.mirar(_id, Vector3(.86, 1.05, 2.6))
+			elif not is_same(a.mira, j.nico.cam):
+				_gente.mirar(_id, j.nico.cam)
 		return
 	if _volver_en > 0. and _reloj >= _volver_en:
 		_volver_en = 0.
@@ -581,7 +586,7 @@ func _process(dt: float):
 	if estado == "vuelve":
 		asedio.salida()
 	elif etapa == "decision" and (estado == "presiona" or en_puerta):
-		asedio.cubrirse()
+		asedio.avisar_cobertura()
 	_bocina -= dt
 	if _delfin:
 		# Aunque Nico haya llegado mucho después del portazo, al acercarse por

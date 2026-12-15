@@ -16,6 +16,11 @@ var estado := ""
 var dentro := false
 var resultado := ""
 var detectado := false
+var encaro := false
+var _ultima_vista := Vector3.ZERO
+var _ancla := Vector3.ZERO
+var _interrupcion := ""
+var _mirando := false
 var escucho := false
 var _j
 var _gente
@@ -30,11 +35,11 @@ var _regreso := []
 var _pendiente := []
 var _rumbo := 0.
 var _aviso := false
-var _tecla := KEY_NONE
 var _objeto: Node3D
 var _hoja: Node3D
 var _robo := false
 var _trayecto := []
+var _vuelta := []
 
 
 func montar(juego):
@@ -53,12 +58,14 @@ func montar(juego):
 
 func limpiar():
 	_aviso = false
-	_tecla = KEY_NONE
-	_j.nico.agachado = false
 	estado = ""
 	resultado = ""
 	dentro = false
 	detectado = false
+	encaro = false
+	_ultima_vista = Vector3.ZERO
+	_interrupcion = ""
+	_mirando = false
 	escucho = false
 	_robo = false
 	_total = 0.
@@ -73,6 +80,7 @@ func limpiar():
 	_revision = 0.
 	_avance = 0.
 	_trayecto.clear()
+	_vuelta.clear()
 	_objeto.hide()
 	_hoja.show()
 
@@ -88,34 +96,17 @@ func _andar(puntos: Array, velocidad: float, rumbo: float):
 	_gente._actores.hombre.area.collision_layer = 0
 
 
-## El celular usa C. Si en Ajustes se cambió Ctrl por otra acción,
-## escoger una tecla libre sin tocar el mapa que guardó el jugador.
-func tecla_libre() -> Key:
-	var n = _j.nico
-	for k in [KEY_CTRL, KEY_V, KEY_B, KEY_N, KEY_H, KEY_G, KEY_Y, KEY_U, KEY_P, KEY_O, KEY_F, KEY_T, KEY_R, KEY_X, KEY_Q, KEY_A, KEY_E]:
-		if k not in n.acciones.values() and k not in n.teclas:
-			return k
-	return KEY_NONE
-
-
-func cubrirse():
+func avisar_cobertura():
+	if _aviso or resultado != "":
+		return
 	var n = _j.nico
 	var pie: Vector3 = n.position
-	var tienda := absf(pie.x) < 5. and pie.z > -4. and pie.z < 5.
-	if resultado != "" or not tienda or n.sentado or n.velocidad_bici > 0.:
-		n.agachado = false
-		return
-	if _tecla == KEY_NONE or _tecla in n.acciones.values() or _tecla in n.teclas:
-		_tecla = tecla_libre()
-		_aviso = false
-	n.agachado = Input.is_physical_key_pressed(_tecla)
-	if not _aviso and pie.x < -1.65 and pie.z > -2.85 and pie.z < 1.6:
+	if pie.x > -4.9 and pie.x < -1.65 and pie.z > -2.85 and pie.z < 1.6:
 		_aviso = true
-		_j.hud.aviso(Copy.t("asedio24.cubrirse", {"tecla": n.nombre(_tecla)}), 3.1)
+		_j.hud.aviso(Copy.t("asedio24.cubrirse", {"tecla": n.nombre(n.tecla_agacharse())}), 3.1)
 
 
 func _resolver(guarda: bool) -> String:
-	_j.nico.agachado = false
 	resultado = "salvo" if guarda else "robo"
 	_cambiar("retirada")
 	return resultado
@@ -158,7 +149,7 @@ func avanzar(dt: float, cerrojo: bool, linea: bool, patrulla: bool, testigo: boo
 					_j.accion_puerta("servicio")
 			elif _tiempo >= 1.4:
 				_entrar()
-		"entra", "escucha", "revisa", "mira", "busca":
+		"entra", "escucha", "revisa", "mira", "busca", "acerca", "encara", "retoma":
 			_avanzar_adentro(dt)
 	return ""
 
@@ -183,7 +174,7 @@ func _golpe(pos: Vector3):
 		return
 	distraido = true
 	_sonido = pos
-	_mirada = 2.35
+	_mirada = 4.15
 	var actor = _gente._actores.hombre
 	_pendiente = actor.camino.duplicate()
 	_rumbo = actor.rumbo
@@ -203,7 +194,8 @@ func _percibir():
 		escucho = true
 		_sonido = nico
 		_gente.mirar(ID, nico)
-		_gente.gesto(ID, "buscar_adentro")
+		_gente.gesto(ID, "escuchar")
+		_j.historia.comentar(ID, Copy.t("sigilo25.pasos"))
 	# Oye pasos a través del estante, pero no ve detrás de la chapa ni tiene
 	# ojos en la nuca. Mientras busca una lata puede pasar Nico a su espalda.
 	var frente: Vector3 = _gente._actores.hombre.raiz.global_basis.z
@@ -212,9 +204,50 @@ func _percibir():
 	if not detectado and _gente.ve(ojos, nico):
 		detectado = true
 		_gente.mirar(ID, nico)
-		_gente._actores.hombre.velocidad = 2.15
+		_ultima_vista = nico
 		_j.sonido.cuerpo("golpe_tension")
-		_j.historia.comentar(ID, Copy.t("asedio24.visto"))
+		if not distraido and _total < 19.:
+			_encarar()
+		else:
+			_j.historia.comentar(ID, Copy.t("asedio24.visto"))
+
+
+## Ve por encima de la góndola, pero los pies respetan los muebles. Sólo
+## investiga la última posición que vio. Si Nico dobla la esquina lo pierde.
+func _encarar():
+	_interrupcion = estado
+	_ancla = _gente.posicion(ID)
+	var actor = _gente._actores.hombre
+	_pendiente = actor.camino.duplicate()
+	_rumbo = actor.rumbo
+	actor.camino.clear()
+	var hacia := _ultima_vista - _ancla
+	hacia.y = 0.
+	var cerca := minf(3.4, hacia.length() - 1.12)
+	var rumbo := atan2(hacia.x, hacia.z)
+	actor.rumbo = rumbo
+	_cambiar("acerca")
+	_j.historia.comentar(ID, Copy.t("sigilo25.quieto"))
+	# Si hay un estante en el medio, frena antes. No sigue viendo a Nico
+	# a través de la esquina ni pisa el espacio ocupado por su cuerpo.
+	while cerca > .26:
+		var destino := _ancla + hacia.normalized() * cerca
+		if _gente._pisable(_ancla, destino) and _gente._pisable(destino, _ancla):
+			_andar([destino], 1.93, rumbo)
+			break
+		cerca -= .38
+
+
+func _continuar():
+	var actor = _gente._actores.hombre
+	_cambiar(_interrupcion)
+	_interrupcion = ""
+	_gente.reposo(ID, "", 0.)
+	actor.camino.assign(_pendiente)
+	actor.rumbo = _rumbo
+	actor.velocidad = 2.15
+	_pendiente.clear()
+	_gente.mirar(ID, HOJA)
 
 
 func _inspeccionar():
@@ -232,6 +265,10 @@ func _inspeccionar():
 			_regreso = [PASILLO, ESQUINA]
 	if _regreso.is_empty():
 		_regreso = [ESQUINA]
+		if not escucho and not distraido:
+			# Sin rastro, se arrima al extremo del primer estante y escucha.
+			puntos.append(Vector3(1.6, 0, .94))
+			_regreso.push_front(PASILLO)
 	_trayecto.append_array(puntos)
 	var dir: Vector3 = destino - puntos.back()
 	_gente.mirar(ID, destino)
@@ -241,10 +278,11 @@ func _inspeccionar():
 func _ir_a_caja():
 	# La salida es por el codo del mostrador aun si llega la ayuda a mitad de la vuelta.
 	var puntos := _regreso + CAJA
-	_trayecto = ENTRADA.duplicate()
+	# Hasta salir del pasillo conserva el camino de ida para desandarlo.
+	_vuelta = ENTRADA.duplicate()
 	if not _regreso.is_empty():
-		_trayecto.append(ESQUINA)
-	_trayecto.append_array(CAJA)
+		_vuelta.append(ESQUINA)
+	_vuelta.append_array(CAJA)
 	_avance = 0.
 	_cambiar("busca")
 	_gente.mirar(ID, HOJA)
@@ -254,20 +292,42 @@ func _ir_a_caja():
 func _avanzar_adentro(dt: float):
 	_revision -= dt
 	if _mirada > 0.:
+		_tiempo -= dt
 		_mirada = maxf(0., _mirada - dt)
 		if _mirada > 0.:
+			if _mirada <= 2.3 and _mirada + dt > 2.3:
+				_gente.gesto(ID, "buscar_adentro")
 			return
 		var actor = _gente._actores.hombre
 		actor.camino.assign(_pendiente)
 		actor.rumbo = _rumbo
 		_pendiente.clear()
-	if _revision <= 0:
+	if _revision <= 0 and not detectado:
 		_revision = .12
 		_percibir()
 	if _gente.en_camino(ID):
 		return
-	_avance += dt
 	match estado:
+		"acerca":
+			_cambiar("encara")
+			encaro = true
+			_gente.gesto(ID, "pedir")
+		"encara":
+			var cabeza: Vector3 = _j.nico.cam.global_position
+			if not _mirando and _tiempo >= .67:
+				_mirando = true
+				if _gente.ve(_gente.cabeza_global(ID), cabeza) and cabeza.distance_to(_ultima_vista) < 1.8:
+					_gente.mirar(ID, cabeza)
+				else:
+					_gente.gesto(ID, "buscar_adentro")
+			if _tiempo >= 1.64:
+				_cambiar("retoma")
+				if _ancla.distance_to(_gente.posicion(ID)) > .12:
+					_andar([_ancla], 2.22, _rumbo)
+				else:
+					_continuar()
+		"retoma":
+			_continuar()
 		"entra":
 			_cambiar("escucha")
 			_gente.reposo(ID, "escuchar")
@@ -283,10 +343,16 @@ func _avanzar_adentro(dt: float):
 			_cambiar("mira")
 			_gente.reposo(ID, "motor")
 			_gente.gesto(ID, "buscar_adentro")
+			if not detectado:
+				_j.historia.comentar(ID, Copy.t("sigilo25.oculto"))
 		"mira":
-			if _tiempo >= (1.1 if detectado else 2.1):
+			if not detectado and _tiempo >= 1.8 and _tiempo - dt < 1.8:
+				_gente.reposo(ID, "escuchar")
+				_gente.mirar(ID, Vector3(-2.9, 1.14, -1.6))
+			if _tiempo >= (1.1 if detectado and not distraido else 4.2):
 				_ir_a_caja()
 		"busca":
+			_avance += dt
 			if _avance >= .5:
 				_cambiar("toma")
 				_gente.mirar(ID, HOJA)
@@ -308,17 +374,23 @@ func volver() -> Array:
 	if not dentro:
 		return []
 	var pie: Vector3 = _gente.posicion(ID)
+	var puntos := []
+	if _interrupcion != "":
+		puntos.append(_ancla)
+		pie = _ancla
+	var ruta := _trayecto
+	if not _vuelta.is_empty() and (_regreso.is_empty() or pie.z >= ESQUINA.z - .1 and pie.x <= ESQUINA.x + .1):
+		ruta = _vuelta
 	var mas_cerca := INF
 	var tramo := 0
-	for i in range(1, _trayecto.size()):
-		var p := Geometry3D.get_closest_point_to_segment(pie, _trayecto[i-1], _trayecto[i])
+	for i in range(1, ruta.size()):
+		var p := Geometry3D.get_closest_point_to_segment(pie, ruta[i-1], ruta[i])
 		var d := pie.distance_squared_to(p)
 		if d < mas_cerca:
 			mas_cerca = d
 			tramo = i
-	var puntos := []
 	for i in range(tramo - 1, -1, -1):
-		puntos.append(_trayecto[i])
+		puntos.append(ruta[i])
 	return puntos
 
 

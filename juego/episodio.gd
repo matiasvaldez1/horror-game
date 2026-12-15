@@ -1044,7 +1044,7 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 		var cara: Array = expresion_de(accion, linea)
 		gente.expresion(actor, cara[0], cara[1], cara[2])
 	var seguido: bool = j.conversacion.empezar(actor)
-	var voz: String = {"vec_kiosquera": "mariana", "vec_mecanico": "diego", "vec_cliente": "ruben"}.get(actor, actor)
+	var voz: String = {"vec_kiosquera": "mariana", "vec_mecanico": "diego", "vec_cliente": "ruben", "vec_barrendero": "ruben"}.get(actor, actor)
 	if accion in ["paseo_llamada", "paseo_direccion"]:
 		voz = "mariana"
 	if voz == "don_oscar": voz = "diego"

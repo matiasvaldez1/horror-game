@@ -3868,6 +3868,7 @@ F1    Panel de desarrollo
 CAMINAR
 [{movimiento}]  Caminar
 [{tecla_correr}]  Apurar
+[{agacharse}]  Agacharse (mantener)
 [Mouse]  Mirar
 [{tecla_usar} o Clic]  Usar o agarrar
 [{tecla_inspeccionar}]  Mirar de cerca
@@ -4750,7 +4751,7 @@ El móvil ya salió para la cantera. ¿El de la camioneta está ahí con usted?
 ¿Por qué le dijo a Mariana que yo le había avisado?
 
 `ruta2.miente`
-¿Eso te dijo? Mirá vos. Dale, alcanzame la hoja esa donde anotaste los autos.
+¿Eso te dijo? Escuchame. Poné que la estación pidió los auxilios en la hoja donde anotaste los autos. Firmala y dámela.
 
 `ruta2.ya_recta`
 La flecha seguía como la había dejado la segunda vez. El alambre aguantó.
@@ -5100,13 +5101,13 @@ El uno estaba fuera de servicio.
 La camioneta no había cargado. Igual anoté la hora.
 
 `ruta2.copia`
-Arriba estaba mi letra. En la hoja de abajo se leía hasta donde había tachado. Desde la ventana me seguía mirando.
+«Auxilios solicitados por la estación». Si escribía eso, quedaba en las dos hojas. El carbónico marcaba hasta los tachones.
 
 `ruta2.debajo`
-Esconder la copia y llevarle el original.
+Esconder la copia. Darle el original sin firmar.
 
 `ruta2.ambas`
-Guardar las dos hojas y negarme a entregarlas.
+Quedarme con las dos. Que espere.
 
 `ruta2.lt`
 AM 740   /   Boletín de las nueve y media
@@ -5137,7 +5138,7 @@ Ahora sí. Pará, ahí vuelve la camioneta. Cuando me bajé el tipo me dijo «Ni
 No cortes. Pará, se bajó. Voy a dejar el tubo acá.
 
 `ruta2.exige_hoja`
-La hoja esa donde anotás los autos. Dámela, que tengo la camioneta en marcha.
+En la hoja donde anotás los autos poné que el auxilio lo pidió la estación. Firmá abajo. Sergio me dijo que con vos estaba todo bien.
 
 `ruta2.inicio1`
 Nico, antes de que te vayas a comer. ¿Le arrimás esto a la mamá de Laura? Se lo prometí para ayer. Ahí, al lado del teléfono.
@@ -5422,7 +5423,7 @@ Me engancho toda con esto. Pará, voy a dejar el tubo acá. Si escuchás que ati
 ¿Mariana? ¿Hola?
 
 `ruta2.exige`
-¿La del Clio? Ya la vinieron a buscar. Escuchame, necesito la hoja donde anotás los autos. Pasámela por abajo.
+¿La del Clio? Ya la vinieron a buscar. En la hoja donde anotás los autos poné que el auxilio lo pidió la estación. Firmá abajo y pasámela.
 
 `ruta2.exige1`
 ¿Y usted cómo sabe que anoto los autos?
@@ -5452,7 +5453,7 @@ Del primero me acordaba hasta cuánto había cargado. Del último no me acordaba
 Por donde dice el cartel
 
 `ruta2.ultima3`
-Al otro día, la flecha volvía a apuntar a la escuela.
+Al pibe que entró por mí le dieron mi camisa. Hasta le quedó la mancha de birome en el bolsillo.
 
 `ruta2.ausente`
 Del otro lado de la tranquera encontraron la cartera de Mariana. El auto seguía en marcha.
@@ -5656,7 +5657,7 @@ Le di un té a la chica. A vos te vendría bien uno también.
 ¿Por qué le hizo señas a la chica del Clio?
 
 `r23.amenaza`
-¿Quién te dijo eso? ¿La del kiosco? Mirá, hagámosla corta. Dame la hoja donde anotaste las patentes.
+¿La del kiosco te dijo eso? Anotá en la hoja de las patentes que el auxilio lo pidieron ustedes. Con tu firma me alcanza.
 
 `r23.dentro`
 Entró. Desde acá le oigo hasta las llaves.
@@ -5875,10 +5876,10 @@ EL REGIONAL
 ¿Ése de la foto es el salón del club?
 
 `turno24.club`
-El del club, sí. ¿Viste cómo quedó el piso? Se lo hizo mi cuñado. Ahí lo tenés, hace dos horas que está peleando con el remís.
+El del club, sí. Si vas para la cantera, preguntale a mi cuñado. Ahí está, con el capot levantado.
 
 `turno24.piso`
-Qué lindo le quedó. ¿Por dónde salgo para la cantera?
+¿El del remís? Gracias, doña.
 
 `turno24.auto`
 ¿Al teléfono vas? Justo venía de allá cuando me empezó a levantar temperatura. Con la bici vas a llegar antes que yo.
@@ -5925,7 +5926,7 @@ Me quedó la copia doblada en el bolsillo.
 POLICÍA
 
 `alba.umbral`
-Antes de abrir quería revisar la puerta de servicio, en el depósito.
+Sonó el fijo. Antes de abrir podía revisar la puerta del depósito.
 
 `alba.mirar`
 Revisar el marco
@@ -6016,3 +6017,102 @@ Dejé en blanco el renglón de las observaciones.
 
 `asedio24.cubrirse`
 Mantené {tecla} para agacharte detrás de la góndola.
+
+## El desvío · Buscar entre las góndolas
+
+`sigilo25.quieto`
+—Pará ahí, Nico. Dejame verte las manos.
+
+`sigilo25.oculto`
+—No te voy a hacer nada. Salí de ahí, dale.
+
+`sigilo25.pasos`
+—Te oigo, che.
+## El desvío · En la vereda y al abrir
+
+`alba25.vecino`
+Don Luis
+
+`alba25.hojas`
+Me levanto a las seis, barro y a las siete pasa el micro y me las trae todas de vuelta.
+
+`alba25.escoba`
+Del otro lado de la ruta le deben estar dando las gracias.
+
+`alba25.bondi`
+¿Viste? Ahí tenés. Recién barrí.
+
+`alba25.paso`
+Permiso, don.
+
+`alba25.firmado`
+Pará, Nico. Despacio. ¿Qué te hicieron firmar?
+
+`alba25.rectifico`
+Un auxilio que no hubo. Me apuraron. Y la flecha se la puse yo.
+
+`alba25.escondo`
+Después te cuento. Dejame cerrar la caja primero.
+
+`alba25.aclarar`
+No escribas arriba de la firma. Agarrá otra hoja. Yo te acompaño al destacamento.
+
+`alba25.robo`
+¿Estás bien vos? La plata que la arreglen con el seguro. Me preguntaron quién puso la flecha.
+
+`alba25.denuncia`
+Me llamó Gómez a casa. Dice que lo llamaste vos primero. ¿Qué le dijiste del cartel?
+
+`alba25.consulta`
+Ayer, cuando me preguntaste por la escuela… ¿vos ya sabías para qué era la flecha?
+
+`alba25.admito`
+No, Sergio. Pero la puse yo. Eso lo voy a dejar por escrito.
+
+`alba25.calla`
+¿Y cuando me pregunten a mí qué les digo, Nico?
+
+`alba25.robo_cierre`
+Anotalo. Yo voy a buscar el candado de la gomería. No toques nada de atrás.
+
+`alba25.aviso`
+Poné la hora de la llamada también. Aunque sea más o menos. Después la buscan ellos.
+
+`ep25.firmar`
+Firmar lo que pide. Guardarme la copia.
+
+`ep25.recibo`
+Acá está. Nicolás… ¿Ves? Era eso nomás. Si te llaman, vos pediste la grúa.
+
+`ep25.salga`
+Ya firmé. Váyase.
+
+`ep25.voz`
+Alguien en la línea
+
+`ep25.aviso`
+¿Estás solo ahí? De la camioneta se bajaron dos. Al otro lo vi irse por atrás de la gomería.
+
+`ep25.quien`
+¿Hola? ¿Quién habla?
+
+`ep25.espera`
+Cortaron. Me quedé escuchando del lado del depósito.
+
+`ep25.fijo`
+Sonaba el fijo de la caja.
+
+`ep25.puerta`
+Venía del depósito. La puerta seguía sin traba.
+
+`ep25.corrige`
+En el destacamento me hicieron escribir otra vez lo que había pasado. Esta vez, con la puerta abierta y Sergio al lado.
+
+`ep25.sostiene`
+Cuando me preguntaron quién había pedido la grúa, dije que yo. Y cuando me preguntaron a qué número había llamado, me quedé en blanco.
+
+`ep25.archivo`
+Al dueño le llegó la factura por los auxilios. Abajo de todo estaba mi firma.
+
+`ep25.marca`
+Cuando sacaron el pasador para cambiarlo, la chapa del otro lado estaba doblada. Desde adentro no se veía.

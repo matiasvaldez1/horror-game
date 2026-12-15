@@ -36,6 +36,7 @@ var _espia := ""
 var _quieto := 0.0
 var _visto := 0.0
 var contexto = preload("res://desvio_sobresaltos.gd").new()
+var contragolpe = preload("res://desvio_contragolpe.gd").new()
 var _linea := 0.
 var _cuelga := 0.
 var _eco := AudioStreamPlayer3D.new()
@@ -77,7 +78,13 @@ func montar(juego):
 	add_child(_bocina)
 
 
+func falsa_calma(dt: float, segundos: float):
+	if etapa == "salida" and not j.pausa:
+		contragolpe.avanzar(self, dt, segundos)
+
+
 func fase(id: String, retoma := false):
+	contragolpe.limpiar()
 	if _espia != "":
 		# El director monta al siguiente cliente antes de cambiar el ambiente.
 		if id not in ["vial", "cartel", "amenaza", "decision", "salida"]:
@@ -142,6 +149,7 @@ func _marcar(id: String):
 	# Persiste con el próximo objetivo, sin forzar guardados en plena acción.
 	j.desvio.datos.ambiente[id] = true
 	_silencio = SILENCIO
+	contexto.registrar(self, id)
 
 
 func _guardar_chata():
@@ -221,6 +229,12 @@ func _observar(dt: float):
 	var de_frente := -cam.global_basis.z.dot(cam.global_position.direction_to(ojos)) > .93
 	if de_frente and (en_caja or j.inquietud._a_la_vista(ojos, 13.)):
 		_visto += dt
+		if _visto >= .3 and not _hecho("espia_visto"):
+			j.desvio.datos.ambiente.espia_visto = true
+			contexto.registrar(self, "espia_visto")
+	elif _quieto >= 4. and _visto < .12 and not _hecho("llamo_vidrio") and j.interior(j.nico.position):
+		j.desvio.datos.ambiente.llamo_vidrio = true
+		j.sonido.play_fx("nudillos", ojos).unit_size = 9.
 	if _visto < .62 and _quieto < 13. and j.nico.position.distance_to(ojos) > 3.4:
 		return
 	_espia = "sale"
@@ -300,6 +314,7 @@ func avanzar(dt: float):
 	if etapa == "turno" and j.desvio.vida and j.desvio.vida.atiende("vec_cliente"):
 		return
 	contexto.avanzar(self, dt)
+	contexto.compensar(self, dt)
 	if _silencio > 0 or j.tareas.frotando or j.nico.velocidad_bici > 0 or j.nico.sentado:
 		return
 	var pie: Vector3 = j.nico.position

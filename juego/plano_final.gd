@@ -4,6 +4,7 @@ extends Node3D
 ## Dura entre 6 y 10 segundos y se salta con el mismo gesto que el relato. Con la pausa se detiene.
 
 const PLANOS := {
+	"colectivo": {"dur": 10., "fov": 46., "adentro": true},
 	# Desde la banquina de enfrente, como el primer plano de la portada: la misma estación, otra luz.
 	"amanecer":
 	{
@@ -54,6 +55,8 @@ var plano: Dictionary = {}
 var t := 0.0
 var fin := 0.0
 var rodando := false
+var micro
+var variante := 0
 var _saltar := false
 var _mira := Vector3.ZERO
 var _entorno: Environment
@@ -121,12 +124,21 @@ func _empezar():
 	if plano.get("renault", false):
 		j.playa.estacionar("descanso")
 		j.playa._dormida.hide()
+	if id == "colectivo":
+		micro = preload("res://desvio_micro.gd").new()
+		add_child(micro)
+		micro.armar(j, variante)
+		micro.encuadrar(cam, 0.)
+		return
 	var desde: Array = plano.desde
 	_mira = desde[1]
 	_encuadrar(0.0, 0.0)
 
 
 func _encuadrar(u: float, dt: float):
+	if micro:
+		micro.encuadrar(cam, u)
+		return
 	var e := lerpf(u, smoothstep(0.0, 1.0, u), .6)
 	var desde: Array = plano.desde
 	var hasta: Array = plano.hasta
@@ -184,6 +196,9 @@ func _mezclar(a, b, u: float):
 
 
 func _cerrar():
+	if micro:
+		micro.cerrar()
+		micro = null
 	activo = false
 	rodando = false
 	set_process(false)

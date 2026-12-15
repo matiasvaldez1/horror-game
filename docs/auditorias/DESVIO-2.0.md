@@ -12,7 +12,7 @@ El director de la historia vive en [desvio.gd](../../juego/desvio.gd). Las horas
 | 23:35–00:30 | Contrastar lo que cuenta Rubén sobre la flecha con la planilla y el monitor. Volver al cruce, examinar el barro y atender el fijo. | ¿Se entiende qué cambió y qué responsabilidad tiene Nico? |
 | 01:00–02:00 | Si el Clio siguió la flecha torcida, buscar las balizas y revisar el auto. Si llegó al kiosco, escuchar la radio y leer los vales de la casilla. Si ya se pidió el móvil desde el shop, se puede omitir la cabina. | Si Mariana fue hacia las casas, pasar por el kiosco. Solo se puede devolver el delfín si Mariana abandonó el auto. Comprobar qué vehículos hay según las indicaciones previas. |
 | 03:12–06:14 | Cerrar el frente desde adentro, atender la ventana, decidir qué hacer con la planilla y probar qué pasa al no responderle. | Guardar las dos hojas y seguir al hombre hasta la puerta. Esperar a que rodee el local. Probar el pasador del depósito y, en otra partida, dejar la línea abierta con el destacamento. Comparar el regreso del último viajero con y sin aviso. Abrir Tab o M y comprobar que la amenaza siga avanzando. |
-| Desde las 06:14 | Revisar el marco de la puerta de servicio, atender el fijo, hablar con Sergio por la ventanilla y firmar. | Contrastar la llamada con el destino de Mariana, la presencia del móvil en la playa y la respuesta de Sergio si le pedimos consejo antes. |
+| Desde las 06:14 | Revisar el marco de la puerta de servicio si se quiere, atender el fijo, hablar con Sergio por la ventanilla y firmar. | Contrastar la llamada con el destino de Mariana, la presencia del móvil en la playa y la respuesta de Sergio si le pedimos consejo antes. |
 
 ## Pruebas de puesta en escena
 
@@ -27,11 +27,24 @@ El director de la historia vive en [desvio.gd](../../juego/desvio.gd). Las horas
 - Moverse detrás de las góndolas primero de pie y después manteniendo Ctrl. Tirar una lata lejos de Nico y comprobar que Beto reacciona al impacto. Si se oculta la copia y después se demora la entrega, el original puede desaparecer y la copia sigue contando.
 - En la cantera, dejar la bici con la luz encendida cerca de la casilla. Probar a leer las pistas en ambos órdenes. Contrastar con llegar a pie, dejar la bici lejos y volver a montar.
 
+## 2.5 · El que firma
+
+- Encontrar a Don Luis en El Tala y volver después de alejarse una cuadra. Probar el encuentro del vidrio de frente y de espaldas.
+- A las 03:12, esperar 44,5 segundos antes de separar la copia. Quedan al menos 18 segundos para entregar el original. Mirar la planilla sin elegir sigue consumiendo el plazo al salir del diálogo.
+- Al entregar, probar la puerta lateral abierta, cerrada y con pasador. La luz de emergencia entra a los 6,5 segundos. A los 12 vuelve la corriente y llama un testigo. Se puede dejar sonar. Reanudar durante el corte y después de atender.
+- Si se guardan ambas hojas, alternar entre quedarse a la vista, esconderse agachado y tirar una lata. Probar con y sin el viajero advertido.
+- Atender el fijo del amanecer sin inspeccionar el marco. Repetir revisando primero. Si Nico firmó para Beto, rectificar ante Sergio y repetir callando. Con patrulla y copia, sólo rectificar permite llegar a **La copia**.
+- Ver el cruce desde el colectivo en cada desenlace. Saltar el plano y revisar que aparezcan las opciones del final una sola vez.
+
 ## Tres finales
 
-- **La copia** requiere ayuda policial y conservar al menos una hoja. La última frase distingue si Nico se quedó con las dos.
+- **La copia** requiere ayuda policial y conservar al menos una hoja válida. Si Nico firmó bajo presión, tiene que rectificar.
 - **Un auto más** aparece si falta alguna de esas condiciones pero Mariana quedó a salvo o se alertó al último viajero.
 - **Por donde dice el cartel** cierra la ruta sin ayuda, refugio ni aviso al testigo.
+
+## Pruebas de la 2.5
+
+`prueba_desvio_firma` cubre los plazos, dos reanudaciones y el plano final. `prueba_desvio_tension` cubre los avisos y la puerta. `prueba_desvio_asedio` compara las rutas de Beto. `prueba_desvio_alba` y `prueba_desvio_vida` revisan las variantes del amanecer y los vecinos.
 
 ## Cómo reproducir
 
