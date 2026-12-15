@@ -5,6 +5,9 @@ var a := {}
 var errores := 0
 var grafica := false
 var arbol: SceneTree
+var sin_atender := false
+var desorden := false
+var quedarse := false
 
 
 func revisar(ok: bool, detalle: String):
@@ -132,6 +135,11 @@ func ejecutar(juego) -> bool:
 	await mostrar("portada")
 	var alternativa := "--alternativa" in OS.get_cmdline_user_args()
 	var intermedia := "--intermedia" in OS.get_cmdline_user_args()
+	# Rutas de QA: no atender el fijo nunca (y silenciar la alarma apenas suena), hacer la lista fuera del
+	# orden del papel, y quedarse escondido en el depósito desde que el hombre golpea la ventanilla.
+	sin_atender = "--sin_atender" in OS.get_cmdline_user_args()
+	desorden = "--desorden" in OS.get_cmdline_user_args()
+	quedarse = "--quedarse" in OS.get_cmdline_user_args()
 	tecla(KEY_1)
 	for k in 3:
 		await reloj(6.1)
@@ -184,6 +192,11 @@ func ejecutar(juego) -> bool:
 	revisar(h.etapa == "turno" and not j.playa.moviendo, "tiempo libre antes de Mariana")
 	revisar(j.hud.reloj.text >= antes and j.hud.reloj.text < "01:00", "la hora avanza despacio")
 	# Sin basura y piso Mariana no llega, por más que pase la noche: la hora se arrastra hasta las 01:12.
+	if desorden:
+		# Lo de la madrugada primero: los tanques y la góndola antes que el piso.
+		for t in ["tanques", "reponer"]:
+			j.tareas.resolver(t)
+		revisar(h.etapa == "turno" and not j.tareas.obligatorias("turno"), "la lista al revés no trae a Mariana")
 	j.tareas.resolver("trapear")
 	for k in 40:
 		if h.llama != "":
@@ -191,15 +204,18 @@ func ejecutar(juego) -> bool:
 		await reloj(10.0)
 	# Sergio llama si la lista no avanza y recuerda lo que falta para que venga gente.
 	revisar(h.llama == "sergio", "Sergio llama en el turno si la lista no avanza")
-	usar("fijo", 1.11, 3.7)
-	revisar(h.pendiente == "ser_hola", "atender a Sergio en el turno")
-	tecla(KEY_2)
-	revisar(
-		"contenedor" in j.ui.texto.text and "Que no caiga nadie" in j.ui.texto.text,
-		"Sergio recuerda la basura antes de que venga gente: " + j.ui.texto.text
-	)
-	tecla(KEY_E)
-	tecla(KEY_E)
+	if sin_atender:
+		await no_atender("sergio")
+	else:
+		usar("fijo", 1.11, 3.7)
+		revisar(h.pendiente == "ser_hola", "atender a Sergio en el turno")
+		tecla(KEY_2)
+		revisar(
+			"contenedor" in j.ui.texto.text and "Que no caiga nadie" in j.ui.texto.text,
+			"Sergio recuerda la basura antes de que venga gente: " + j.ui.texto.text
+		)
+		tecla(KEY_E)
+		tecla(KEY_E)
 	revisar(h.llama == "" and j.ui.modo == "", "colgar con Sergio")
 	for k in 30:
 		await reloj(30.0)
@@ -346,8 +362,13 @@ func ejecutar(juego) -> bool:
 		await reloj(10.0)
 	revisar(h.llama == ("sergio" if intermedia else "equivocado"), "suena el fijo en la hora muerta")
 	revisar(h.texto_accion("fijo") == "Atender el teléfono", "prompt del fijo")
-	usar("fijo", 1.11, 3.7)
-	if intermedia:
+	if sin_atender:
+		await no_atender("equivocado")
+	else:
+		usar("fijo", 1.11, 3.7)
+	if sin_atender:
+		pass
+	elif intermedia:
 		revisar(h.pendiente == "ser_hola", "llama Sergio")
 		tecla(KEY_2)
 		revisar(
@@ -423,6 +444,10 @@ func ejecutar(juego) -> bool:
 	await reloj(7.0)
 	await animar()
 	paso("visita")
+	if quedarse:
+		await escondido()
+		cerrar_prueba(alternativa, intermedia)
+		return errores == 0
 	revisar(j.gente._actores["hombre"].vigila != null, "el hombre vigila a Nico")
 	usar("ventana", -1.44, -2.46)
 	await mostrar("hombre")
@@ -448,7 +473,7 @@ func ejecutar(juego) -> bool:
 	await animar()
 	await reloj(h.RONDA)
 	paso("llamada")
-	if alternativa:
+	if alternativa or sin_atender:
 		await reloj(25)
 		paso("perdida")
 		usar("servicio", 7.3, 2.13)
@@ -486,10 +511,17 @@ func ejecutar(juego) -> bool:
 	revisar(h.etapa == "espera" and not h.tocando, "silencio a las 03:29 antes de la alarma")
 	await reloj(1.2)
 	revisar(h.tocando != alternativa, "sonido del despertador")
+	if sin_atender:
+		# La escucha de las 03:29 termina con la alarma; silenciarla apenas suena no la borra.
+		revisar(j.sonido.get("_espera") == false, "la escucha se apaga cuando suena la alarma")
+		tecla(KEY_C)
+		revisar(not h.tocando and h.sono, "silenciar la alarma apenas suena")
 	await animar()
 	await reloj(h.DEMORA_GOLPES + .1)
 	paso("golpes")
-	if not alternativa:
+	if sin_atender:
+		revisar("despertar" in j.hud.texto.text, "él la escuchó aunque se silenció: " + j.hud.texto.text)
+	elif not alternativa:
 		tecla(KEY_C)
 	revisar(h.texto_accion("servicio") == "Escuchar detrás de la chapa", "la chapa no dice quién golpea")
 	usar("servicio", 7.3, 2.13)
@@ -559,7 +591,12 @@ func ejecutar(juego) -> bool:
 		revisar(not h.cartas.has(["diario"]), "amanecer sin diario")
 		revisar(("panadería" in str(h.cartas)) == intermedia, "la charla vuelve en el final")
 		await final("amanecer")
-	# Telemetría: una fila por etapa, tareas y visitas, con el final al pie.
+	cerrar_prueba(alternativa, intermedia)
+	return errores == 0
+
+
+## Telemetría: una fila por etapa, tareas y visitas, con el final al pie.
+func cerrar_prueba(alternativa: bool, intermedia: bool):
 	var csv := FileAccess.get_file_as_string(h.ritmo)
 	revisar(csv.begins_with("sesion,segundos,hora,etapa,evento"), "cabecera del CSV de ritmo")
 	for evento in [
@@ -577,5 +614,53 @@ func ejecutar(juego) -> bool:
 	print(h.resumen_ritmo())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.ritmo))
 	Engine.time_scale = 1.0
-	print("HISTORIA | alternativa=", alternativa, " | intermedia=", intermedia, " | errores=", errores)
-	return errores == 0
+	print(
+		"HISTORIA | alternativa=",
+		alternativa,
+		" | intermedia=",
+		intermedia,
+		" | sin_atender=",
+		sin_atender,
+		" | desorden=",
+		desorden,
+		" | quedarse=",
+		quedarse,
+		" | errores=",
+		errores
+	)
+
+
+## Deja sonar el fijo hasta que se corta solo.
+func no_atender(quien: String):
+	revisar(h.llama == quien, "suena " + quien)
+	await reloj(h.TIMBRE + 1.0)
+	revisar(h.llama == "", "el fijo deja de sonar solo")
+	if quien == "sergio":
+		# Insiste una vez más un rato después, y tampoco se atiende.
+		for k in 12:
+			if h.llama != "":
+				break
+			await reloj(10.0)
+		revisar(h.llama == "sergio", "Sergio insiste")
+		await reloj(h.TIMBRE + 1.0)
+		revisar(int(h.llamadas.get("sergio", 0)) == 2 and h.llama == "", "Sergio llamó dos veces y nadie atendió")
+
+
+## Escondido en el depósito desde que el hombre golpea la ventanilla, sin atender nada: la noche sigue
+## sola (el hombre se cansa, suena el fijo, Mariana llama, se aleja) y termina en el arqueo.
+func escondido():
+	j.nico.position = Vector3(6.2, 0, 3.6)
+	var vistas: Array[String] = [h.etapa]
+	for k in 400:
+		await reloj(2.0)
+		if h.etapa != vistas[-1]:
+			vistas.append(h.etapa)
+			print("ETAPA ", h.etapa)
+		if h.etapa == "fin" or j.ui.modo == "dialogo":
+			break
+	revisar(j.ui.modo != "dialogo", "nadie le habla a Nico escondido: " + h.pendiente)
+	for e in ["llamada", "perdida", "duda", "espera", "alarma", "golpes", "arqueo", "fin"]:
+		revisar(e in vistas, "escondido, la noche pasa por " + e + ": " + str(vistas))
+	revisar(not h.conto and not h.callado and not h.abrio and h.pidio == "", "nadie supo nada de Nico")
+	revisar(h.cartas.has(["diario"]), "termina en el diario")
+	await final("seguir")

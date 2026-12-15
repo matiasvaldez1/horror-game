@@ -44,6 +44,37 @@ const RETIRADA := 39.0
 const CLIENTE_ENTRADA := Vector3(-15.0, 0, -15.6)
 const CLIENTE_CAMINO := [Vector3(-6.0, 0, -9.5), Vector3(-2.6, 0, -6.0)]
 const CAMIONETA := Vector3(-26, 1.0, -17.9)
+## Redes del clímax: si Nico no vuelve a la ventanilla a las 03:27, el hombre se cansa de preguntar a los
+## DUDA_RED segundos, o a los DUDA_ESCONDIDO si Nico se metió lejos del vidrio. En el arqueo, quedarse
+## quieto también termina el turno: a los ARQUEO_SOLO segundos aclara solo.
+const DUDA_RED := 120.0
+const DUDA_ESCONDIDO := 30.0
+const ARQUEO_SOLO := 150.0
+## Las veces que el mundo insiste antes de seguir solo (ver `insistir`).
+const INSISTE_HASTA := 3
+## Guardado automático en user://turno02.cfg. Un solo archivo con el último punto: después del relevo,
+## después del descanso de Mariana, antes de las 03:12 y a las 03:29, antes de los golpes.
+const GUARDADO := 2
+const PUNTOS := ["turno", "tareas", "salto", "espera"]
+## Lo que se decidió en la noche y cruza el guardado. Lo que sumen otros sistemas va en `marcas`,
+## que se guarda entero.
+const BANDERAS := [
+	"programada",
+	"sono",
+	"conto",
+	"callado",
+	"revelo_el",
+	"encaro",
+	"charla_viaje",
+	"mirado_renault",
+	"consulte_vale",
+	"le_pregunte",
+	"anuncie_relevo",
+	"protegi_vale",
+	"pidio",
+	"abrio",
+	"intentos"
+]
 ## Climax: desde el fijo se puede pedir ayuda en estas etapas.
 const PEDIR_AYUDA := ["duda", "espera", "alarma", "golpes", "entrada", "refugio", "ayuda", "arqueo"]
 var OBJETIVOS = {
@@ -122,6 +153,14 @@ var encaro := false
 ## A quién se llamó desde el fijo: "", "comisaria", "sergio" o "mariana".
 var pidio := ""
 var abrio := false
+## Banderas de otros paquetes que cruzan el guardado: {nombre: valor} con tipos simples.
+var marcas := {}
+## Veces que insistió el mundo en esta etapa, y segundos de Nico lejos del vidrio a las 03:27.
+var insistencias := 0
+var lejos := 0.0
+## Hora del punto guardado que ofrece la portada ("" sin partida), y si se tiró uno que no se entendía.
+var retomar_hora := ""
+var descartado := false
 ## Carteles del final: [hora, frase] o ["diario"].
 var cartas: Array = []
 var fin_carta := 0.0
@@ -169,6 +208,9 @@ func preparar(juego, actores, pantallas):
 	playa = j.playa
 	audio = j.sonido
 	hud = j.hud
+	# Las pruebas que recargan la escena guardan aparte, sin tocar la partida de verdad.
+	partida = j.get_tree().get_meta(&"tn_partida", partida)
+	ritmo = j.get_tree().get_meta(&"tn_ritmo", ritmo)
 	ui.aceptada.connect(responder)
 	ui.saltar_corte.connect(saltar_cartel)
 	ui.relato_fin.connect(
@@ -242,7 +284,12 @@ func cursor(visible: bool):
 
 
 func portada():
-	ui.portada(FileAccess.file_exists(partida))
+	var datos := leer_partida()
+	retomar_hora = str(datos.get_value("partida", "hora", "03:12")) if datos else ""
+	ui.retomar = Copy.t("portada.retomar", {"hora": retomar_hora}) if datos else ""
+	ui.portada(datos != null)
+	if descartado:
+		ui.rotulo(Copy.t("portada.guardado_descartado"), 72, 620, 640, 20, 12, ui.COBRE)
 	hud.visible = false
 	cursor(true)
 	j.titulo.empezar()
@@ -277,8 +324,8 @@ func elegir_modo(opcion: String):
 		sesion = Time.get_datetime_string_from_system()
 		jugado = 0.0
 		marcas_ritmo.clear()
-		if opcion == Copy.t("portada.retomar_03_12"):
-			tarde()
+		if retomar_hora != "" and opcion == ui.retomar:
+			retomar()
 		else:
 			fijar_hora("00:48")
 			cambio("intro")
@@ -307,13 +354,21 @@ func cambio(nueva: String, hora: String = "", nota: String = ""):
 		llamadas.clear()
 	if nueva in ["turno", "tareas"]:
 		sin_avance = 0.0
+	insistencias = 0
+	lejos = 0.0
 	medir("etapa")
+	# La lista hecha fuera del orden del papel también cuenta: si el tramo llega con todo hecho, se anota acá.
+	if nueva in ["turno", "tareas"] and j.tareas.obligatorias(nueva):
+		medir("lista:" + nueva)
 	cambio_etapa.emit(etapa)
 	ambientar(etapa)
 	if nota != "":
 		hud.aviso(nota, 5.4)
 	else:
 		hud.tiempo = 0.0
+	# El único enganche del guardado automático: cada punto se guarda al entrar en su etapa.
+	if activo and nueva in PUNTOS:
+		guardar(nueva)
 
 
 ## Desde las 03:12 no hay recordatorios: el jugador decide con lo que ve y escucha.
@@ -481,44 +536,97 @@ func ambientar(nueva: String):
 
 
 ## Red para quien se traba en el clímax: no dice qué hacer, insiste lo que ya está pasando.
+## A la tercera vez (INSISTE_HASTA) el mundo sigue sin Nico, como seguiría si él no estuviera.
 func insistir():
 	proximo_aviso += 45.0
+	insistencias += 1
+	var cansado := insistencias >= INSISTE_HASTA
+	if insistencias == INSISTE_HASTA:
+		medir("red:" + etapa)
 	match etapa:
 		"monitor":
 			hud.aviso(Copy.t("madrugada.monitor_caja_imagen"), 4.5)
 		"visita":
+			if cansado:
+				red_llamada()
+				return
 			audio.play_fx("nudillos", VIDRIO + Vector3.UP)
 			hud.aviso(Copy.t("madrugada.golpes_ventanilla"), 3.0)
 		"agua":
+			if cansado:
+				red_llamada()
+				return
 			audio.voz("hombre")
 			hud.aviso(Copy.t("madrugada.agua_maestro"), 3.5)
 		"termo":
 			if tramo > 0:
 				return
+			if cansado:
+				red_llamada()
+				return
 			audio.voz("hombre")
 			hud.aviso(Copy.t("madrugada.maestro_termo"), 3.5)
 		"perdida":
+			# Nadie fue a la chapa: el hombre vuelve a golpear el vidrio y pregunta quién llamaba.
+			if cansado:
+				cambio("duda", "03:27")
+				audio.play_fx("nudillos", VIDRIO + Vector3.UP)
+				return
 			# La voz del costado vuelve a llamar desde la chapa.
 			audio.play_fx("nudillos", CHAPA + Vector3.UP)
 			audio.voz("mariana")
 			hud.aviso(Copy.t("madrugada.nico"), 3.0)
+		"duda":
+			# Pegado al vidrio, golpea y vuelve a preguntar. Si Nico no viene, se cansa (ver `avanzar`).
+			audio.play_fx("nudillos", PANO + Vector3.UP * 1.4)
+			audio.voz("hombre")
+			hud.aviso(Copy.t("madrugada.duda.insiste"), 3.5)
 		"golpes":
 			# Con la ayuda pedida, quedarse quieto también es una decisión: llega la luz de la ruta.
 			if pidio != "":
 				caminar("mariana", [Vector3(11.15, 0, .4), Vector3(11.18, 0, -.57)], PI)
 				cambio("retirada", "", Copy.t("madrugada.quede_quieto_escuche"))
 				return
+			# Sin ayuda y sin ir a la chapa es como dejarla cerrada: ella se aleja y él vuelve al vidrio.
+			if cansado:
+				caminar("mariana", [Vector3(11.15, 0, .4), Vector3(11.18, 0, -.57)], PI)
+				audio.play_fx("nudillos", VIDRIO + Vector3.UP)
+				gente.acercarse_vidrio("hombre", PANO)
+				cambio("arqueo", "", Copy.t("madrugada.quieto"))
+				return
 			audio.play_fx("golpes", CHAPA + Vector3.UP)
 			hud.aviso(Copy.t("madrugada.dos_golpes_puerta_2"), 3.0)
 		"entrada":
+			# Si Nico no cierra la chapa, la cierra ella (nunca sobre él).
+			if cansado and tramo == 2:
+				var puerta: Dictionary = j.edificio.puertas.servicio
+				var fx: String = j.edificio.mover("servicio", j.nico.position, j.objetos)
+				if fx != "" and fx.length() <= 10 and not puerta.abierta:
+					audio.play_fx(fx, puerta.area.global_position)
+					hud.aviso(Copy.t("madrugada.entrada.cerro_ella"), 3.5)
+					return
 			audio.voz("mariana")
 			hud.aviso(Copy.t("madrugada.entrada.cerra"), 3.0)
 		"refugio":
+			# Si Nico está adentro y no le habla, le habla ella.
+			if cansado and j.interior(j.nico.position):
+				accion("mariana")
+				return
 			audio.voz("mariana")
 			hud.aviso(Copy.t("madrugada.nico"), 3.0)
+		"arqueo":
+			audio.play_fx("nudillos", PANO + Vector3.UP)
+			hud.aviso(Copy.t("madrugada.vidrio.arqueo"), 3.5)
 		"planilla":
 			proximo_aviso += 45.0
 			hud.aviso(Copy.t("final.planilla_relevo_seguia"), 5.0)
+
+
+## Si Nico no vuelve a la ventanilla entre las 03:17 y las 03:23, el hombre se queda mirando y suena el fijo.
+func red_llamada():
+	gente.vigilar("hombre", j.nico.cam, true)
+	cambio("llamada", "03:23", Copy.t("telefono.suena"))
+	audio.llamada(FIJO)
 
 
 ## Pasadas las 02:04 sin reponer o sin los tanques. La hora sigue a paso de madrugada hasta las 02:55
@@ -765,7 +873,8 @@ func gesto_de(accion: String, linea: String) -> String:
 	return ""
 
 
-func guardar():
+## Guarda el punto de reanudación. Con el panel F1 (ensayo) queda en memoria y no toca el archivo.
+func guardar(punto := "salto"):
 	var lista: Dictionary = j.tareas.estado()
 	if ensayo:
 		alarma_ensayo = programada
@@ -777,6 +886,11 @@ func guardar():
 		inquietud_ensayo = j.inquietud.estado()
 		return
 	var datos := ConfigFile.new()
+	datos.set_value("partida", "version", GUARDADO)
+	datos.set_value("partida", "juego", str(ProjectSettings.get_setting("application/config/version", "")))
+	datos.set_value("partida", "punto", punto)
+	# Antes del salto se retoma a las 03:12, no a la hora del café.
+	datos.set_value("partida", "hora", "03:12" if punto == "salto" else hud.reloj.text)
 	datos.set_value("noche", "alarma", programada)
 	datos.set_value("noche", "charla_viaje", charla_viaje)
 	datos.set_value("noche", "tareas", lista)
@@ -786,52 +900,208 @@ func guardar():
 	datos.set_value("noche", "jugado", jugado)
 	datos.set_value("noche", "hallazgos", j.afueras.estado() if j.afueras else [])
 	datos.set_value("noche", "inquietud", j.inquietud.estado())
+	var banderas := {}
+	for b in BANDERAS:
+		banderas[b] = get(b)
+	datos.set_value("noche", "banderas", banderas)
+	datos.set_value("noche", "marcas", marcas.duplicate(true))
+	datos.set_value("noche", "llamadas", llamadas.duplicate())
+	var puertas := {}
+	for id in j.edificio.puertas:
+		puertas[id] = bool(j.edificio.puertas[id].abierta)
+	datos.set_value("noche", "puertas", puertas)
 	if datos.save(partida) != OK:
 		push_warning("No se pudo guardar el punto de reanudación.")
 
 
-func tarde():
+## El punto de reanudación, ya migrado, o null. Los archivos de la 0.9 y la 1.0 no tienen versión y
+## siempre son de las 03:12: se migran. Uno roto, de otra versión o con un punto desconocido se borra,
+## y la portada lo avisa una vez.
+func leer_partida() -> ConfigFile:
+	if not FileAccess.file_exists(partida):
+		return null
 	var datos := ConfigFile.new()
-	programada = true
-	# Los guardados de la 0.4 no tienen tareas ni gomería: la lista arranca de cero.
-	var lista := {}
-	var pista := false
-	var vendido := {}
-	var mate := {}
-	var hallazgos := []
-	var inquietud := {}
+	var version := -1
+	if datos.load(partida) == OK:
+		version = int(datos.get_value("partida", "version", 0))
+	if version == 0 and datos.has_section("noche"):
+		migrar(datos)
+	elif version != GUARDADO or str(datos.get_value("partida", "punto", "")) not in PUNTOS:
+		descartado = true
+		borrar_partida()
+		return null
+	return datos
+
+
+## 0.9: alarma, tareas, gomería, mostrador, mate, jugado, hallazgos e inquietud. 1.0: además charla_viaje.
+## Los dos guardaban en el café de las 02:05 y retomaban a las 03:12.
+func migrar(datos: ConfigFile):
+	var origen := "1.0" if datos.has_section_key("noche", "charla_viaje") else "0.9"
+	datos.set_value("partida", "version", GUARDADO)
+	datos.set_value("partida", "juego", origen)
+	datos.set_value("partida", "punto", "salto")
+	datos.set_value("partida", "hora", "03:12")
+	datos.set_value(
+		"noche",
+		"banderas",
+		{
+			"programada": bool(datos.get_value("noche", "alarma", true)),
+			"charla_viaje": bool(datos.get_value("noche", "charla_viaje", false))
+		}
+	)
+
+
+func borrar_partida():
+	if FileAccess.file_exists(partida):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(partida))
+
+
+## La sección "noche" del archivo como diccionario.
+func noche(datos: ConfigFile) -> Dictionary:
+	var n := {}
+	if datos and datos.has_section("noche"):
+		for clave in datos.get_section_keys("noche"):
+			n[clave] = datos.get_value("noche", clave)
+	return n
+
+
+func _dic(n: Dictionary, clave: String) -> Dictionary:
+	var v = n.get(clave, {})
+	return v if v is Dictionary else {}
+
+
+func _lista(n: Dictionary, clave: String) -> Array:
+	var v = n.get(clave, [])
+	return v if v is Array else []
+
+
+## Banderas, marcas y llamadas del archivo. Cada bandera conserva su tipo: lo que no se entiende se ignora.
+func restaurar_banderas(n: Dictionary):
+	programada = bool(n.get("alarma", programada))
+	charla_viaje = bool(n.get("charla_viaje", charla_viaje))
+	var banderas := _dic(n, "banderas")
+	for b in BANDERAS:
+		if not banderas.has(b):
+			continue
+		var actual = get(b)
+		if actual is bool:
+			set(b, bool(banderas[b]))
+		elif actual is int:
+			set(b, int(banderas[b]))
+		else:
+			set(b, str(banderas[b]))
+	if n.has("marcas"):
+		marcas = _dic(n, "marcas").duplicate(true)
+	if n.has("llamadas"):
+		llamadas = _dic(n, "llamadas").duplicate()
+	# Al retomar, la telemetría sigue contando desde donde se guardó.
+	if jugado <= 0.0:
+		jugado = float(n.get("jugado", 0.0))
+
+
+## «Retomar» de la portada: arma el mundo del punto guardado. El mundo viene de una escena recién cargada,
+## así que nada se duplica: lo vendido, lo hecho y lo que ya pasó salen del archivo.
+func retomar():
+	var datos := leer_partida()
+	var punto := str(datos.get_value("partida", "punto", "salto")) if datos else "salto"
+	if punto == "salto":
+		tarde()
+		return
+	var hora := str(datos.get_value("partida", "hora", ""))
+	var n := noche(datos)
+	restaurar_banderas(n)
+	if punto == "espera":
+		madrugada(n)
+		a_las_0329()
+	else:
+		temprano(punto, n)
+	cambio(punto, hora)
+	# Un cartel con la hora, como el de las 03:12, y la noche sigue.
+	ui.corte(hora, Copy.t("portada.retomado"))
+	j.temporizador(3.0).connect(
+		func():
+			if ui.modo == "corte" and etapa != "fin":
+				jugar()
+	)
+
+
+## Después del relevo o del descanso: Nico solo con la lista; a las 01:52, el Renault en el descanso.
+func temprano(punto: String, n: Dictionary):
+	gente.ocultar("sergio")
+	j.mate.restaurar(_dic(n, "mate"))
+	if j.afueras:
+		j.afueras.restaurar(_lista(n, "hallazgos"))
+	j.inquietud.restaurar(_dic(n, "inquietud"))
+	j.mostrador.restaurar(_dic(n, "mostrador"))
+	j.tareas.restaurar(_dic(n, "tareas"))
+	j.gomeria.pista = bool(n.get("gomeria", false))
+	var puertas := _dic(n, "puertas")
+	for id in j.edificio.puertas:
+		var d: Dictionary = j.edificio.puertas[id]
+		d.abierta = bool(puertas.get(id, false))
+		d.hoja.position.x = d.destino if d.abierta else 0.0
+		if d.abierta:
+			d.area.set_meta("prompt", Copy.t("mundo.puerta.cerrar", {"puerta": d.titulo}))
+		else:
+			d.area.set_meta("prompt", Copy.t("mundo.puerta.abrir", {"puerta": d.titulo}))
+	j.nico.inicio()
+	if punto == "tareas":
+		playa.carga(1.0)
+		playa.estacionar("descanso")
+		j.local.venta(true, true)
+		caja_envases.position = Vector3(7.52, 0, 3.61)
+		caja_envases.show()
+
+
+## 03:29: el hombre en el vidrio, Mariana del otro lado de la chapa y la tormenta.
+func a_las_0329():
+	playa.estacionar("dos")
+	playa.campera(true)
+	gente.ubicar("hombre", Vector3(-.92, 0, -4.79) if anuncie_relevo else VIDRIO, -.81 if anuncie_relevo else 0.0)
+	gente.vigilar("hombre", j.nico.cam, true)
+	if encaro:
+		gente.acercarse_vidrio("hombre", PANO)
+	gente.quitar_campera()
+	gente.ubicar("mariana", CHAPA, -PI / 2)
+	var clima_turno = j.get("clima")
+	if clima_turno:
+		clima_turno.forzar("tormenta", 420.0)
+	var perro = j.get("perro")
+	if perro:
+		perro.modo("inquieto")
+
+
+func tarde():
+	var n := {}
 	if ensayo:
-		programada = alarma_ensayo
-		lista = tareas_ensayo
-		pista = pista_ensayo
-		vendido = mostrador_ensayo
-		mate = mate_ensayo
-		hallazgos = hallazgos_ensayo
-		inquietud = inquietud_ensayo
-	elif datos.load(partida) == OK:
-		programada = datos.get_value("noche", "alarma", true)
-		var guardada = datos.get_value("noche", "tareas", {})
-		if guardada is Dictionary:
-			lista = guardada
-		pista = bool(datos.get_value("noche", "gomeria", false))
-		var caja = datos.get_value("noche", "mostrador", {})
-		if caja is Dictionary:
-			vendido = caja
-		var guardado = datos.get_value("noche", "mate", {})
-		if guardado is Dictionary:
-			mate = guardado
-		# Los guardados de antes de la 0.8.1 no tienen hallazgos: las afueras arrancan en cero.
-		var vistos = datos.get_value("noche", "hallazgos", [])
-		if vistos is Array:
-			hallazgos = vistos
-		# Los guardados de antes de la 0.9 no tienen inquietud: nada pasó todavía.
-		charla_viaje = bool(datos.get_value("noche", "charla_viaje", false))
-		var raros = datos.get_value("noche", "inquietud", {})
-		if raros is Dictionary:
-			inquietud = raros
-		# Al retomar, la telemetría sigue contando desde donde se guardó.
-		if jugado <= 0.0:
-			jugado = float(datos.get_value("noche", "jugado", 0.0))
+		n = {
+			"alarma": alarma_ensayo,
+			"tareas": tareas_ensayo,
+			"gomeria": pista_ensayo,
+			"mostrador": mostrador_ensayo,
+			"mate": mate_ensayo,
+			"hallazgos": hallazgos_ensayo,
+			"inquietud": inquietud_ensayo
+		}
+	else:
+		n = noche(leer_partida())
+		restaurar_banderas(n)
+	# Los guardados de la 0.4 no tienen alarma, tareas ni gomería: suena, y la lista arranca de cero.
+	programada = bool(n.get("alarma", true))
+	var anafe := madrugada(n)
+	cambio("partida", "03:12", Copy.t("madrugada.escucho_portazo_lado"))
+	audio.play_fx("portazo", Vector3(-10.8, 1, -1.62))
+	if anafe:
+		j.temporizador(6.0).connect(
+			func():
+				if etapa in ["partida", "monitor"]:
+					hud.aviso(Copy.t("madrugada.habia_quedado_dormido"), 5.0)
+		)
+
+
+## El mundo de las 03:12: pasó una hora, nadie a la vista, las puertas cerradas y la lista como quedó a las
+## dos. Devuelve si el anafe había quedado prendido.
+func madrugada(n: Dictionary) -> bool:
 	for id in ["ruben", "hombre", "mariana", "sergio", "cliente"]:
 		gente.ocultar(id)
 	cliente = "listo"
@@ -840,14 +1110,15 @@ func tarde():
 	llama = ""
 	# Pasó una hora: el anafe ya no está prendido y Nico no sigue con nada en la mano.
 	# El mate vuelve como quedó a las dos y se seca.
-	j.mate.restaurar(mate)
+	j.mate.restaurar(_dic(n, "mate"))
+	# Los guardados de antes de la 0.8.1 no tienen hallazgos, y los de antes de la 0.9, inquietud.
 	if j.afueras:
-		j.afueras.restaurar(hallazgos)
-	j.inquietud.restaurar(inquietud)
+		j.afueras.restaurar(_lista(n, "hallazgos"))
+	j.inquietud.restaurar(_dic(n, "inquietud"))
 	var anafe: bool = j.mate.envejecer()
 	manos_libres()
 	# Heladeras y cajón cerrados, la bandeja vacía y en los estantes falta lo que se vendió.
-	j.mostrador.restaurar(vendido)
+	j.mostrador.restaurar(_dic(n, "mostrador"))
 	for id in j.edificio.puertas:
 		var d: Dictionary = j.edificio.puertas[id]
 		d.hoja.position.x = 0
@@ -865,18 +1136,11 @@ func tarde():
 	caja_envases.show()
 	j.edificio.noche()
 	# Primero la lista como quedó a las dos; después lo que cambió a las 03:12.
-	j.tareas.restaurar(lista)
+	j.tareas.restaurar(_dic(n, "tareas"))
 	j.tareas.de_madrugada()
-	j.gomeria.pista = pista
+	j.gomeria.pista = bool(n.get("gomeria", false))
 	j.gomeria.madrugada()
-	cambio("partida", "03:12", Copy.t("madrugada.escucho_portazo_lado"))
-	audio.play_fx("portazo", Vector3(-10.8, 1, -1.62))
-	if anafe:
-		j.temporizador(6.0).connect(
-			func():
-				if etapa in ["partida", "monitor"]:
-					hud.aviso(Copy.t("madrugada.habia_quedado_dormido"), 5.0)
-		)
+	return anafe
 
 
 ## Lo que Nico tenía en la mano al cerrar no cruza la hora con él: las herramientas largas y el
@@ -1204,8 +1468,13 @@ func responder(i: int):
 			protegi_vale = i == 1
 			medir("vale:encargado" if protegi_vale else "vale:carpeta")
 			var linea := Copy.t("madrugada.insiste_encargado") if protegi_vale else Copy.t("madrugada.insiste_carpeta")
-			hablar("insiste", Copy.t("quien.hombre"), linea,
-				[Copy.t("madrugada.insiste.r1"), Copy.t("madrugada.insiste.r2")], "hombre")
+			hablar(
+				"insiste",
+				Copy.t("quien.hombre"),
+				linea,
+				[Copy.t("madrugada.insiste.r1"), Copy.t("madrugada.insiste.r2")],
+				"hombre"
+			)
 		"insiste":
 			var linea := Copy.t("madrugada.firma") if i == 0 else Copy.t("madrugada.espera_afuera")
 			hablar("soltar_vale", Copy.t("quien.hombre"), linea, [Copy.t("madrugada.soltar_vale.r1")], "hombre")
@@ -1646,8 +1915,13 @@ func pedir_duplicado(relevo: bool):
 		linea = Copy.t("madrugada.duplicado_f100")
 	elif relevo:
 		linea = Copy.t("madrugada.duplicado_relevo")
-	hablar("duplicado", Copy.t("quien.hombre"), linea,
-		[Copy.t("madrugada.duplicado.r1"), Copy.t("madrugada.duplicado.r2")], "hombre")
+	hablar(
+		"duplicado",
+		Copy.t("quien.hombre"),
+		linea,
+		[Copy.t("madrugada.duplicado.r1"), Copy.t("madrugada.duplicado.r2")],
+		"hombre"
+	)
 
 
 func seguir_duda(paso: bool):
@@ -1671,6 +1945,9 @@ func terminar(ruta: String):
 		apagar()
 	gente.vigilar("hombre", null, false)
 	armar_cartas(ruta)
+	# Terminada la noche no queda nada para retomar: la portada vuelve a ofrecer sólo empezar.
+	if not ensayo:
+		borrar_partida()
 	cambio("fin", "06:00")
 	tramo = -1
 	medir("final:" + ruta)
@@ -1893,8 +2170,9 @@ func avanzar(dt: float):
 				audio.play_fx("portazo", CONDUCTOR)
 				# Rodea el Renault por delante de la vidriera, en dirección al baño.
 				# En la cámara se ve el desvío aunque Nico siga en la caja.
-				gente.andar("hombre", [PLAYA, Vector3(4.8, 0, -5.4), Vector3(10.9, 0, -5.4),
-					Vector3(11.13, 0, -4.5)], .73, 0.0)
+				gente.andar(
+					"hombre", [PLAYA, Vector3(4.8, 0, -5.4), Vector3(10.9, 0, -5.4), Vector3(11.13, 0, -4.5)], .73, 0.0
+				)
 				tramo = 2
 			elif tramo == 2 and not gente.en_camino("hombre"):
 				gente.gesto("hombre", "senalar", Vector3(11.13, 2.23, -4.0))
@@ -1927,6 +2205,21 @@ func avanzar(dt: float):
 			elif tramo == 1 and reloj > 18.0:
 				tramo = 2
 				audio.play_fx("nudillos", PANO + Vector3.UP * 1.4)
+			# Escondido fuera del shop o sin volver, el hombre deja de preguntar y Mariana va a la chapa.
+			var p: Vector3 = j.nico.position
+			if not (absf(p.x) < 5.0 and p.z > -4.0 and p.z < 5.0):
+				lejos += dt
+			if reloj > DUDA_RED or lejos > DUDA_ESCONDIDO:
+				medir("red:duda")
+				seguir_duda(false)
+				hud.aviso(Copy.t("madrugada.duda.se_cansa"), 4.5)
+		"arqueo":
+			# Nadie apura el arqueo, pero quedarse quieto también termina el turno: aclara solo.
+			if tramo == 0 and reloj > ARQUEO_SOLO:
+				tramo = 1
+				hud.aviso(Copy.t("final.arqueo.solo"), 5.0)
+			elif tramo == 1 and reloj > ARQUEO_SOLO + 6.0:
+				terminar("seguir")
 		"llamada":
 			if reloj > 24:
 				audio.descolgar()
@@ -2340,8 +2633,8 @@ func accion(id: String) -> bool:
 				if abierta("frente") or abierta("servicio") or not j.interior(lugar):
 					hud.aviso(Copy.t("cierre.antes_cafe_sergio"))
 					return true
-				guardar()
 				audio.play_fx("cafe", Vector3(-3.53, 1.36, 2.24))
+				# El guardado de antes de las 03:12 lo hace cambio().
 				cambio("salto")
 				ui.corte("03:12", Copy.t("cierre.cafe_0312"))
 			elif etapa == "agua":

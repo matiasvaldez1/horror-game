@@ -32,6 +32,15 @@ Empezar la historia
 `portada.retomar_03_12`
 Retomar a las 03:12
 
+`portada.retomar`
+Retomar a las {hora}
+
+`portada.retomado`
+La noche seguía donde la había dejado.
+
+`portada.guardado_descartado`
+La partida guardada era de otra versión y no se pudo retomar.
+
 `portada.explorar_estacion`
 Explorar la estación
 
@@ -1939,6 +1948,9 @@ Sí. Están viniendo.
 `madrugada.entrada.cerra`
 —Cerrá, por favor.
 
+`madrugada.entrada.cerro_ella`
+Mariana cerró la chapa ella misma.
+
 `madrugada.suena_despertador`
 [ Suena el despertador ]
 
@@ -2124,6 +2136,13 @@ El encargado. Está por llegar.
 `madrugada.duda`
 > El hombre
 ¿Quién era? Me pareció escuchar la voz de mi mujer.
+
+`madrugada.duda.insiste`
+> El hombre, del otro lado del vidrio
+—Maestro… ¿Quién era?
+
+`madrugada.duda.se_cansa`
+Dejó de golpear. Se quedó parado contra el vidrio, mirando para adentro.
 
 `madrugada.f100`
 > El hombre
@@ -2394,6 +2413,9 @@ Cerrar la caja y terminar el turno
 `final.arqueo.r2`
 > responde Nico
 Todavía no
+
+`final.arqueo.solo`
+No me moví de la caja. Afuera empezaba a clarear.
 
 `final.diario.fecha_texto`
 VIERNES 17 DE NOVIEMBRE DE 2006
