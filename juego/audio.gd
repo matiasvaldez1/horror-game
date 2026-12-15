@@ -523,7 +523,9 @@ func _process(delta: float) -> void:
 	_wet_mix = move_toward(_wet_mix, target, delta * 1.45)
 	# Medido en la caja: con -14/-18 la lluvia tapaba la radio (8 dB arriba) y las voces (6 dB); con 4 dB menos queda a la par.
 	_rain.volume_db = -18.0 - 6.0 * _recorte + lluvia_db + linear_to_db(maxf(0.001, _wet_mix))
-	_window.volume_db = -22.0 - 9.0 * _recorte - 5.0 * pared + lluvia_db * 0.8 + linear_to_db(maxf(0.001, 1.0 - _wet_mix))
+	_window.volume_db = (
+		-22.0 - 9.0 * _recorte - 5.0 * pared + lluvia_db * 0.8 + linear_to_db(maxf(0.001, 1.0 - _wet_mix))
+	)
 	# Afuera el viento suena entero; adentro llega grave y tapado por los vidrios.
 	_viento.volume_db = GAIN.clima_viento + linear_to_db(maxf(0.0005, viento * _wet_mix))
 	_viento_adentro.volume_db = GAIN.clima_viento_adentro + linear_to_db(maxf(0.0005, viento * (1.0 - _wet_mix)))
