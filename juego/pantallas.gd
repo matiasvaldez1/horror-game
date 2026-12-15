@@ -213,7 +213,7 @@ func elegir(lista: Array, x: int, y: int, w: int, paso: int):
 			etiqueta = Copy.t("crt.explorar")
 		b.text = etiqueta.to_upper()
 		b.add_theme_font_override("font", CRT.fuente())
-		hud.medida(b, 25 if paso == 42 else 17)
+		hud.medida(b, 23 if paso == 42 else 17)
 		CRT.cursor(b)
 		b.mouse_entered.connect(func(): apuntar(i))
 		botones.append(b)
