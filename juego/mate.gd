@@ -940,7 +940,7 @@ func _tragar() -> String:
 		_rico += 1
 	if cebadas == 4 and not diego:
 		diego = true
-		get_tree().create_timer(3.5).timeout.connect(
+		j.temporizador(3.5).connect(
 			func():
 				j.sonido.play_fx("sms", j.nico.cam.global_position)
 				j.hud.aviso(Copy.t("mate.sms_diego"), 5.5)
@@ -995,7 +995,7 @@ func _prestar():
 	mate.freeze = true
 	mate.collision_layer = 0
 	j.hud.aviso(Copy.t("mate.convidar.hombre"), 3.0)
-	await get_tree().create_timer(7.0).timeout
+	await j.temporizador(7.0)
 	if not prestado:
 		return
 	prestado = false

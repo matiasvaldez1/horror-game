@@ -272,6 +272,9 @@ func poner_pausa(valor: bool):
 		tareas.frotando = false
 		# El sorbo a medias baja solo al volver de la pausa.
 		objetos.cortar_sorbo(false)
+		# Un botón que se suelta fuera de la ventana no llega nunca: ni inspección ni carga quedan prendidas.
+		objetos.mirando = false
+		objetos.carga = -1.0
 	pausa = valor
 	nico.enfocar = false
 	hud.menu.visible = valor
@@ -279,9 +282,26 @@ func poner_pausa(valor: bool):
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if valor or ui.modo != "" else Input.MOUSE_MODE_CAPTURED
 	# También se detienen la máquina de escribir y la entrada de los subtítulos.
 	ui.process_mode = mundo.process_mode
-	ui.visible = not valor
+	# Los carteles y la pantalla final quedan de fondo negro: el menú no destapa la tienda.
+	ui.visible = not valor or ui.modo in ["corte", "final"]
+	# «Volver a la caja» destraba a Nico en el turno; en una charla, el celular, un cartel o encerrado
+	# con Mariana lo sacaría de la escena.
+	hud.boton_caja.disabled = (
+		ui.modo != "" or conversacion.activo or (historia.activo and historia.etapa in ["refugio", "fin"])
+	)
 	if valor:
 		hud.seguir.grab_focus()
+
+
+## Un temporizador que se detiene con la pausa: el de SceneTree sigue corriendo con el menú abierto.
+func temporizador(segundos: float) -> Signal:
+	var t := Timer.new()
+	t.one_shot = true
+	t.wait_time = segundos
+	t.timeout.connect(t.queue_free)
+	mundo.add_child(t)
+	t.start()
+	return t.timeout
 
 
 func _input(event):
@@ -294,6 +314,24 @@ func _input(event):
 	if event is InputEventKey and event.keycode in [KEY_Z, KEY_X] and not event.pressed:
 		if objetos.girando == (1.0 if event.keycode == KEY_Z else -1.0):
 			objetos.girando = 0.0
+	# Soltar el clic corta la inspección y la carga del revoleo aunque se suelte en pausa, con un papel,
+	# en una charla o con un menú: ahí la suelta no llega a la mano.
+	if (
+		event is InputEventMouseButton
+		and not event.pressed
+		and (
+			pausa
+			or lectura != ""
+			or ui.modo != ""
+			or hud.confirma.visible
+			or ajustes.visible
+			or (dev and dev.panel.visible)
+		)
+	):
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			objetos.mirando = false
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			objetos.carga = -1.0
 	if dev and dev.panel.visible:
 		return
 	var tecla: bool = event is InputEventKey and event.pressed and not event.echo
@@ -329,6 +367,8 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if pausa:
+		if tecla and hud.tecla_menu(event.keycode):
+			get_viewport().set_input_as_handled()
 		return
 	if lectura != "":
 		if click or (tecla and event.keycode in [KEY_E, KEY_TAB, KEY_SPACE, KEY_ENTER]):
@@ -634,6 +674,8 @@ func salir(reiniciar := false):
 	set_process_input(false)
 	set_physics_process(false)
 	sonido.apagar()
+	# La portada que sigue no toma la E de quien venía pasando carteles.
+	get_tree().set_meta(&"tn_gracia_portada", reiniciar)
 	await get_tree().create_timer(.12).timeout
 	if reiniciar:
 		get_tree().reload_current_scene()

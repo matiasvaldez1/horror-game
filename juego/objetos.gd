@@ -54,6 +54,8 @@ var _nivel := false
 var _nivel_yaw := 0.0
 var _silencio := 2.0
 var _queja := 0.0
+## Cuántos golpes se oyeron por actor: solo el último lo suelta.
+var _golpes := {}
 var _azar := RandomNumberGenerator.new()
 
 
@@ -1077,11 +1079,21 @@ func _reaccion(pos: Vector3, fuerza: float):
 		if lejos > 9.0:
 			continue
 		if j.gente.has_method("mirar"):
+			_golpes[id] = _golpes.get(id, 0) + 1
+			var golpe: int = _golpes[id]
 			j.gente.mirar(id, pos + Vector3.UP * .1)
 			get_tree().create_timer(2.6).timeout.connect(
 				func():
-					if j.gente.has_method("mirar"):
+					if golpe == _golpes[id] and j.gente.has_method("mirar"):
 						j.gente.mirar(id, j.nico.cam)
+			)
+			# Después lo suelta: si no, la mirada le gana a lo que dicte la historia (salvo que estén charlando).
+			get_tree().create_timer(5.6).timeout.connect(
+				func():
+					if golpe != _golpes[id] or not j.gente.has_method("mirar"):
+						return
+					if not (j.conversacion.activo and j.conversacion.actor == id):
+						j.gente.mirar(id, null)
 			)
 		if id == "ruben" and _queja <= 0.0 and fuerza > 2.4:
 			_queja = 14.0

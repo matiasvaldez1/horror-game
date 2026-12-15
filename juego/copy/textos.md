@@ -1061,6 +1061,9 @@ Volver a leer el libro de trabajos
 `gomeria.persiana_abajo`
 Mejor me corro antes de bajarla.
 
+`gomeria.persiana_algo_abajo`
+Hay algo abajo de la persiana. Así no baja.
+
 `gomeria.libro.titulo`
 Gomería El Cruce    /    Libro de trabajos
 

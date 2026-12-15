@@ -321,6 +321,31 @@ func ejecutar():
 	m.reiniciar()
 	await cuadros(2)
 
+	# Los clics soltados con la pausa o un papel abiertos no dejan prendida la inspección ni la carga.
+	var en_mano: RigidBody3D = o.lista.filter(func(b): return b.get_meta("material") == "lata" and b.visible and not b.freeze)[0]
+	o.agarrar(en_mano)
+	await cuadros(5)
+	boton(MOUSE_BUTTON_RIGHT, true)
+	tecla(KEY_ESCAPE)
+	boton(MOUSE_BUTTON_RIGHT, false)
+	tecla(KEY_ESCAPE)
+	verificar(not j.pausa and not o.mirando, "el clic derecho soltado en la pausa deja la inspección prendida")
+	boton(MOUSE_BUTTON_LEFT, true)
+	tecla(KEY_ESCAPE)
+	boton(MOUSE_BUTTON_LEFT, false)
+	tecla(KEY_ESCAPE)
+	await segundos(.3)
+	verificar(o.mano == en_mano and o.carga < 0.0, "el clic soltado en la pausa sigue cargando (%.2f)" % o.carga)
+	boton(MOUSE_BUTTON_LEFT, true)
+	j.ver("prueba", "Prueba", "Un papel.")
+	boton(MOUSE_BUTTON_LEFT, false)
+	j.cerrar()
+	await segundos(.3)
+	verificar(o.mano == en_mano and o.carga < 0.0, "el clic soltado con un papel sigue cargando (%.2f)" % o.carga)
+	o.soltar()
+	o.reiniciar()
+	await cuadros(2)
+
 	# Charla: entra suave, encuadra la cara, escribe letra por letra y sale.
 	j.nico.position = Vector3(-.17, .02, 4.27)
 	j.gente.ubicar("mariana", Vector3(-.2, 0, 1.05), 0.0)
@@ -361,6 +386,16 @@ func ejecutar():
 	await segundos(.7)
 	verificar(j.ui.modo == "" and not j.conversacion.activo, "salir de la charla")
 	verificar(absf(j.nico.cam.fov - j.nico.campo_visual) < 1.5, "volver al campo visual")
+
+	# Un golpe cerca del hombre lo da vuelta a mirar a Nico, pero después lo suelta: la historia manda.
+	j.gente.ubicar("hombre", Vector3(-1.46, 0, -4.61), 0.0)
+	var hombre = j.gente._actores["hombre"]
+	o._reaccion(Vector3(-1.4, 1.5, -4.0), 1.0)
+	await segundos(3.2)
+	verificar(hombre.mira == j.nico.cam, "el golpe no da vuelta al hombre hacia Nico")
+	await segundos(4.0)
+	verificar(hombre.mira == null, "el hombre se queda mirando a Nico después del golpe: %s" % str(hombre.mira))
+	j.gente.ocultar("hombre")
 
 	print("Objetos · fallos ", fallos)
 	j.sonido.apagar()

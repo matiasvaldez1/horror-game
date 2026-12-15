@@ -174,6 +174,17 @@ func _en_paso() -> bool:
 	return absf(p.z - FRENTE) < .58 and absf(p.x - EJE) < ANCHO * .5 + .3
 
 
+## Algo suelto en el vano (un balde, un cono): la persiana no baja encima ni lo deja metido en la chapa.
+func _obstruida() -> bool:
+	var forma := BoxShape3D.new()
+	forma.size = Vector3(ANCHO, ALTO, .3)
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = forma
+	consulta.transform = Transform3D(global_basis, to_global(Vector3(EJE, ALTO * .5, FRENTE)))
+	consulta.collision_mask = 4
+	return not get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty()
+
+
 func _correr(abrir: bool, hasta: float = -1.0):
 	abierta = abrir
 	_ajustar_uso()
@@ -187,8 +198,8 @@ func _correr(abrir: bool, hasta: float = -1.0):
 
 
 func _physics_process(_dt: float):
-	# Si alguien cruza mientras baja, vuelve a subir en vez de atraparlo.
-	if not abierta and _motor and _motor.is_running() and _en_paso():
+	# Si alguien cruza (o algo cae) mientras baja, vuelve a subir en vez de atraparlo.
+	if not abierta and _motor and _motor.is_running() and (_en_paso() or _obstruida()):
 		_correr(true)
 
 
@@ -517,6 +528,8 @@ func accion(id: String) -> bool:
 				return true
 			if abierta and _en_paso():
 				j.hud.aviso(Copy.t("gomeria.persiana_abajo"))
+			elif abierta and _obstruida():
+				j.hud.aviso(Copy.t("gomeria.persiana_algo_abajo"))
 			else:
 				_correr(not abierta)
 		"gom_luz":

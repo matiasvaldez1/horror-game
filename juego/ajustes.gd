@@ -37,11 +37,15 @@ var guardar_luego: Timer
 var archivo := ARCHIVO
 var canal_prueba := "Master"
 var probar: Button
+## Cuándo se le pidió el modo a la ventana: el paso a pantalla completa tarda y en el medio no se lee.
+var _pedido_ms := -100000
 
 
 func cargar(juego):
 	j = juego
 	hide()
+	# Con Ajustes abierto, entrar o salir de pantalla completa desde el sistema se ve enseguida.
+	j.get_window().size_changed.connect(al_cambiar_ventana)
 	if j.prueba:
 		return
 	archivo = j.get_tree().get_meta(&"tn_archivo_ajustes", ARCHIVO)
@@ -88,6 +92,7 @@ func aplicar():
 		var completa := ventana.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
 		if completa != valores.pantalla:
 			ventana.mode = Window.MODE_FULLSCREEN if valores.pantalla else Window.MODE_WINDOWED
+			_pedido_ms = Time.get_ticks_msec()
 
 
 func guardar():
@@ -101,7 +106,27 @@ func guardar():
 		push_warning("No se pudo guardar " + archivo)
 
 
+## La pantalla completa también se entra y se sale desde el sistema (botón verde, Ctrl+Cmd+F): manda
+## la ventana. Verdadero si el valor guardado cambió.
+func leer_pantalla() -> bool:
+	if Time.get_ticks_msec() - _pedido_ms < 1500:
+		return false
+	var completa: bool = j.get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+	if completa == valores.pantalla:
+		return false
+	valores.pantalla = completa
+	return true
+
+
+func al_cambiar_ventana():
+	if visible and leer_pantalla():
+		refrescar()
+		guardar_luego.start()
+
+
 func cambiar(clave: String, valor):
+	if clave != "pantalla":
+		leer_pantalla()
 	valores[clave] = valor
 	if clave in j.sonido.CANALES:
 		canal_prueba = clave
@@ -134,9 +159,12 @@ func restablecer():
 func abrir():
 	if j.dev:
 		j.dev.hide()
-	j.ui.hide()
+	# Sobre un cartel o la pantalla final el fondo negro sigue detrás de Ajustes.
+	j.ui.visible = j.ui.modo in ["corte", "final"]
 	j.hud.menu.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if leer_pantalla() and guardar_luego:
+		guardar_luego.start()
 	refrescar()
 	show()
 	controles.Master.grab_focus()
@@ -149,7 +177,7 @@ func cerrar():
 	if guardar_luego and not guardar_luego.is_stopped():
 		guardar()
 	hide()
-	j.ui.visible = not j.pausa
+	j.ui.visible = not j.pausa or j.ui.modo in ["corte", "final"]
 	j.hud.menu.visible = j.pausa
 	if j.pausa:
 		j.hud.boton_ajustes.grab_focus()
@@ -158,6 +186,8 @@ func cerrar():
 func al_salir():
 	if muestra:
 		muestra.stop()
+	if leer_pantalla() and guardar_luego:
+		guardar_luego.start()
 	if guardar_luego and not guardar_luego.is_stopped():
 		guardar()
 
@@ -253,7 +283,12 @@ func barra(clave: String, t: String, x: int, y: int, ancho: int, margen: int):
 
 func interruptor(clave: String, t: String, x: int, y: int, ancho: int):
 	texto(t, x, y, ancho - 90)
-	var b := boton("", x + ancho - 84, y, 84, func(): cambiar(clave, not valores[clave]))
+	# La pantalla completa se lee de la ventana antes de invertirla: pudo cambiar desde el sistema.
+	var alternar := func():
+		if clave == "pantalla":
+			leer_pantalla()
+		cambiar(clave, not valores[clave])
+	var b := boton("", x + ancho - 84, y, 84, alternar)
 	b.toggle_mode = true
 	controles[clave] = b
 

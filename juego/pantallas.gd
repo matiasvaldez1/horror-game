@@ -26,6 +26,10 @@ var escribiendo := false
 var instantaneo := false
 var _letras := 0.0
 var _voz := ""
+## Segundos en los que la pantalla final (o la portada que le sigue) no acepta con el teclado:
+## quien venía pasando carteles con la E no se saltea el cierre ni arranca otra partida.
+var gracia := 0.0
+const GRACIA := 1.5
 const COBRE := Color("#f2ac6c")
 const MARFIL := Color("#f0e6d1")
 const TINTA := Color("#181e1a")
@@ -128,6 +132,9 @@ func elegir(lista: Array, x: int, y: int, w: int, paso: int):
 
 func portada(continuar: bool):
 	iniciar("inicio")
+	if get_tree().get_meta(&"tn_gracia_portada", false):
+		get_tree().remove_meta(&"tn_gracia_portada")
+		gracia = 0.0 if instantaneo else GRACIA
 	fondo(0, 0, 1152, 648, Color("#05070950"))
 	for i in 80:
 		fondo(8 * i, 0, 8, 648, Color(.02, .026, .025, .87 * (1.0 - pow(i / 80.0, 2))))
@@ -199,6 +206,7 @@ func completar():
 
 
 func _process(dt: float):
+	gracia = maxf(0.0, gracia - dt)
 	if modo == "corte" and is_instance_valid(_relato) and not relato_listo:
 		_escribir_relato(dt)
 	if not escribiendo:
@@ -335,6 +343,7 @@ func diario(fecha: String, titular: String, cuerpo: String):
 ## Pantalla de cierre del episodio: nombre del final, una frase de Nico y la vuelta al título.
 func final(nombre: String, frase: String, lista: Array):
 	iniciar("final")
+	gracia = 0.0 if instantaneo else GRACIA
 	fondo(0, 0, 1152, 648, Color("#050708"))
 	rotulo(Copy.t("final.turno_noche"), 0, 150, 1152, 28, 14, COBRE, true)
 	hud.a_maquina(rotulo(nombre, 0, 184, 1152, 80, 44, MARFIL, true))
@@ -378,6 +387,12 @@ func entrada(e: InputEvent):
 	if not e is InputEventKey or not e.pressed or e.echo:
 		return
 	var k = e.keycode
+	if (
+		gracia > 0.0
+		and modo in ["final", "inicio"]
+		and (k in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or (k >= KEY_1 and k <= KEY_5))
+	):
+		return
 	if modo == "corte" and k in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		saltar_corte.emit()
 		return

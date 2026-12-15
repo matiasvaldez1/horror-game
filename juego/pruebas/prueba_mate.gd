@@ -458,6 +458,7 @@ func ejecutar():
 	await tomar_y_lavar()
 	await sorbo_animado()
 	await bombilla_nunca_se_pierde()
+	await sms_en_pausa()
 
 	print("Mate · fallos ", fallos)
 	j.sonido.apagar()
@@ -1163,3 +1164,20 @@ func foto(nombre: String):
 	await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("/tmp/tn_mate_" + nombre + ".png")
+
+
+## El SMS de Diego (y los demás avisos con demora) esperan a que se cierre la pausa.
+func sms_en_pausa():
+	m.diego = false
+	m.cebadas = 4
+	m.cebado = true
+	m.sorbos = 1
+	m.cebado_temp = 70.0
+	m._tragar()
+	j.hud.aviso("", 0.0)
+	j.poner_pausa(true)
+	await segundos(4.5)
+	verificar(j.hud.texto.text == "", "el SMS de Diego llega con la pausa abierta: «%s»" % j.hud.texto.text)
+	j.poner_pausa(false)
+	await segundos(4.5)
+	verificar("Diego" in j.hud.texto.text, "el SMS de Diego no llega al volver de la pausa: «%s»" % j.hud.texto.text)

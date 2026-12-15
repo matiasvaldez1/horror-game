@@ -122,6 +122,32 @@ func ejecutar():
 		await usar(datos[0])
 		verificar(j.hud.texto.text != "", "sin respuesta en " + datos[0])
 
+	# Con algo en el vano la persiana no baja encima; si cae mientras baja, vuelve a subir.
+	var balde: RigidBody3D = j.objetos.lista.filter(func(b): return b.get_meta("id") == "balde")[0]
+	var en_vano := func():
+		balde.global_position = gm.to_global(Vector3(gm.EJE, .05, gm.FRENTE))
+		balde.rotation = Vector3.ZERO
+		balde.linear_velocity = Vector3.ZERO
+		balde.freeze = false
+	en_vano.call()
+	await create_timer(1.0).timeout
+	await pararse(Vector3(-2.5, 0, -1.4))
+	j.hud.texto.text = ""
+	await usar("gom_persiana")
+	verificar(gm.abierta and j.hud.texto.text != "", "la persiana baja sobre el balde")
+	await create_timer(1.6).timeout
+	verificar(is_equal_approx(gm._altura, gm.ALTO), "la persiana no quedó arriba con el balde abajo")
+	j.objetos.reponer(balde)
+	await create_timer(.3).timeout
+	await usar("gom_persiana")
+	verificar(not gm.abierta, "sin el balde la persiana no empezó a bajar")
+	await create_timer(.3).timeout
+	en_vano.call()
+	await create_timer(1.8).timeout
+	verificar(gm.abierta and is_equal_approx(gm._altura, gm.ALTO), "la persiana siguió bajando sobre el balde")
+	j.objetos.reponer(balde)
+	await create_timer(.3).timeout
+
 	# Bajar la persiana desde adentro, por la cadena.
 	await pararse(Vector3(-2.5, 0, -1.4))
 	await usar("gom_persiana")

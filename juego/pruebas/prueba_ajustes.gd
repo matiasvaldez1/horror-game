@@ -38,6 +38,22 @@ func esc():
 	root.push_input(evento, true)
 
 
+func tecla(k: Key):
+	var evento := InputEventKey.new()
+	evento.keycode = k
+	evento.pressed = true
+	root.push_input(evento, true)
+	evento.pressed = false
+	root.push_input(evento, true)
+
+
+func boton_menu(texto: String) -> Button:
+	for b in j.hud.menu.get_children():
+		if b is Button and b.text == texto:
+			return b
+	return null
+
+
 func foto(nombre: String):
 	if DisplayServer.get_name() == "headless":
 		return
@@ -102,9 +118,32 @@ func ejecutar():
 	esc()
 	await process_frame
 	verificar(j.pausa, "pausa durante la intro")
+	# Sobre un cartel el fondo sigue negro y no hay «Volver a la caja».
+	verificar(j.ui.visible and j.ui.modo == "corte", "la pausa sobre el cartel destapa el mundo")
+	verificar(j.hud.boton_caja.disabled, "«Volver a la caja» sobre un cartel")
+	# Un doble clic en «Volver al título» no cae en el «Sí» de la confirmación.
+	clic(boton_menu("Volver al título"))
+	clic(boton_menu("Volver al título"))
+	await process_frame
+	verificar(j.hud.confirma.visible and j.is_processing_input(), "el doble clic se saltea «¿Seguro?»")
+	esc()
+	verificar(not j.hud.confirma.visible and j.pausa, "Esc cierra «¿Seguro?»")
+	# Si se sale de pantalla completa desde el sistema, Ajustes lo muestra y otro ajuste no la vuelve a poner.
+	a.valores.pantalla = true
 	clic(j.hud.boton_ajustes)
 	await process_frame
 	verificar(a.visible and j.pausa, "abrir desde pausa")
+	verificar(
+		not a.valores.pantalla and a.controles.pantalla.text == "No", "salir de pantalla completa desde el sistema"
+	)
+	a.valores.pantalla = true
+	a.cambiar("Radio", 40)
+	verificar(not a.valores.pantalla, "otro ajuste vuelve a poner la pantalla completa")
+	# El interruptor parte de lo que muestra la ventana, no del valor viejo.
+	a.valores.pantalla = true
+	clic(a.controles.pantalla)
+	verificar(a.valores.pantalla, "el interruptor de pantalla completa invierte el valor viejo")
+	a.valores.pantalla = false
 	var reloj: float = j.historia.reloj
 	await create_timer(.15).timeout
 	verificar(j.historia.reloj == reloj, "historia en pausa")
@@ -116,8 +155,31 @@ func ejecutar():
 		if b is Button and b.text.begins_with("Volver"):
 			clic(b)
 	verificar(not a.visible and j.hud.menu.visible and j.pausa, "volver a pausa")
-	clic(j.hud.seguir)
+	verificar(j.ui.visible, "volver de Ajustes destapa el mundo detrás del cartel")
+	# W y S recorren la pausa, E elige.
+	tecla(KEY_W)
+	verificar(j.hud.seguir.has_focus(), "W en la pausa")
+	tecla(KEY_S)
+	verificar(j.hud.boton_ajustes.has_focus(), "S en la pausa")
+	tecla(KEY_W)
+	tecla(KEY_E)
 	verificar(not j.pausa and j.ui.visible and j.historia.etapa == "intro", "seguir")
+	# En una charla o encerrado con Mariana, «Volver a la caja» no saca a Nico de la escena.
+	j.ui.limpiar()
+	j.conversacion.activo = true
+	j.poner_pausa(true)
+	verificar(j.hud.boton_caja.disabled, "«Volver a la caja» en medio de una charla")
+	j.poner_pausa(false)
+	j.conversacion.activo = false
+	var etapa: String = j.historia.etapa
+	j.historia.etapa = "refugio"
+	j.poner_pausa(true)
+	verificar(j.hud.boton_caja.disabled, "«Volver a la caja» en el refugio")
+	j.historia.etapa = etapa
+	j.poner_pausa(false)
+	j.poner_pausa(true)
+	verificar(not j.hud.boton_caja.disabled, "«Volver a la caja» en el turno")
+	j.poner_pausa(false)
 	j.sonido.apagar()
 	await create_timer(.15).timeout
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(archivo))

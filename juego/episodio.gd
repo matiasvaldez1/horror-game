@@ -415,7 +415,7 @@ func ambientar(nueva: String):
 				perro.ladrar_hacia(VIDRIO, 0)
 			"espera":
 				perro.ladrar_hacia(CHAPA, 6)
-				get_tree().create_timer(2.6).timeout.connect(
+				j.temporizador(2.6).connect(
 					func():
 						if etapa in ["espera", "alarma"]:
 							perro.esconderse()
@@ -443,7 +443,7 @@ func ambientar(nueva: String):
 				radio.interferencia(0.0, 6.0)
 				if radio.encendida:
 					radio.estacion(0)
-					get_tree().create_timer(7.0).timeout.connect(
+					j.temporizador(7.0).connect(
 						func():
 							if etapa == "planilla" and radio.encendida and radio.actual() == 0:
 								hud.aviso(Copy.t("final.radio_0341"), 5.0)
@@ -501,7 +501,7 @@ func atrasarse(dt: float):
 		var radio = audio.get("radio")
 		if radio and radio.encendida and radio.actual() == 0:
 			hud.aviso(Copy.t("tareas.atraso.radio", {"hora": ATRASO[m][0]}), 5.0)
-			get_tree().create_timer(5.5).timeout.connect(
+			j.temporizador(5.5).connect(
 				func():
 					if etapa == "tareas" and not j.tareas.obligatorias():
 						hud.aviso(aviso_atraso(m), 5.0)
@@ -777,7 +777,7 @@ func tarde():
 	cambio("partida", "03:12", Copy.t("madrugada.escucho_portazo_lado"))
 	audio.play_fx("portazo", Vector3(-10.8, 1, -1.62))
 	if anafe:
-		get_tree().create_timer(6.0).timeout.connect(
+		j.temporizador(6.0).connect(
 			func():
 				if etapa in ["partida", "monitor"]:
 					hud.aviso(Copy.t("madrugada.habia_quedado_dormido"), 5.0)
