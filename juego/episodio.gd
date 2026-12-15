@@ -120,6 +120,7 @@ var pista_ensayo := false
 var mostrador_ensayo := {}
 var mate_ensayo := {}
 var hallazgos_ensayo := []
+var inquietud_ensayo := {}
 ## El camionero de la hora muerta: "", "camina", "espera", "busca", "cobrar", "charla", "se_va" o "listo".
 ## Pide por la ventanilla, Nico le pone lo que pidió en la bandeja, él deja la plata,
 ## Nico la guarda en el cajón y le da el vuelto. Recién ahí comenta la camioneta.
@@ -711,6 +712,7 @@ func guardar():
 		mostrador_ensayo = j.mostrador.estado()
 		mate_ensayo = j.mate.estado()
 		hallazgos_ensayo = j.afueras.estado() if j.afueras else []
+		inquietud_ensayo = j.inquietud.estado()
 		return
 	var datos := ConfigFile.new()
 	datos.set_value("noche", "alarma", programada)
@@ -720,6 +722,7 @@ func guardar():
 	datos.set_value("noche", "mate", j.mate.estado())
 	datos.set_value("noche", "jugado", jugado)
 	datos.set_value("noche", "hallazgos", j.afueras.estado() if j.afueras else [])
+	datos.set_value("noche", "inquietud", j.inquietud.estado())
 	if datos.save(partida) != OK:
 		push_warning("No se pudo guardar el punto de reanudación.")
 
@@ -733,6 +736,7 @@ func tarde():
 	var vendido := {}
 	var mate := {}
 	var hallazgos := []
+	var inquietud := {}
 	if ensayo:
 		programada = alarma_ensayo
 		lista = tareas_ensayo
@@ -740,6 +744,7 @@ func tarde():
 		vendido = mostrador_ensayo
 		mate = mate_ensayo
 		hallazgos = hallazgos_ensayo
+		inquietud = inquietud_ensayo
 	elif datos.load(partida) == OK:
 		programada = datos.get_value("noche", "alarma", true)
 		var guardada = datos.get_value("noche", "tareas", {})
@@ -756,6 +761,10 @@ func tarde():
 		var vistos = datos.get_value("noche", "hallazgos", [])
 		if vistos is Array:
 			hallazgos = vistos
+		# Los guardados de antes de la 0.9 no tienen inquietud: nada pasó todavía.
+		var raros = datos.get_value("noche", "inquietud", {})
+		if raros is Dictionary:
+			inquietud = raros
 		# Al retomar, la telemetría sigue contando desde donde se guardó.
 		if jugado <= 0.0:
 			jugado = float(datos.get_value("noche", "jugado", 0.0))
@@ -770,6 +779,7 @@ func tarde():
 	j.mate.restaurar(mate)
 	if j.afueras:
 		j.afueras.restaurar(hallazgos)
+	j.inquietud.restaurar(inquietud)
 	var anafe: bool = j.mate.envejecer()
 	manos_libres()
 	# Heladeras y cajón cerrados, la bandeja vacía y en los estantes falta lo que se vendió.

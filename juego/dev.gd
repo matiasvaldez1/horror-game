@@ -25,6 +25,7 @@ var activar: Button
 var aviso: Label
 var informe_mate: Label
 var informe_tareas: Label
+var informe_inquietud: Label
 var informe: Label
 var registro: Label
 var ver: Button
@@ -353,6 +354,8 @@ func actualizar():
 		)
 	elif pagina == 2:
 		registro.text = "\n".join(eventos.slice(maxi(0, eventos.size() - 14)))
+	elif pagina == 5:
+		informe_inquietud.text = j.inquietud.resumen()
 	else:
 		var en_mano: String = str(j.objetos.mano.get_meta("nombre")) if j.objetos.mano else "nada"
 		informe_mate.text = j.mate.resumen() + "\nEn la mano  " + en_mano
@@ -547,14 +550,14 @@ func construir():
 	estado = texto(p, "", 269, 11, 99, 31, 13, MENTA)
 	boton(p, "F1  ×", 375, 11, 73, 30, cerrar)
 	resumen = texto(p, "", 20, 43, 426, 25, 13, SUAVE)
-	for i in 5:
+	for i in 6:
 		pestanas.append(
 			boton(
 				p,
-				["Escenas", "Mundo", "Registro", "Mate", "Tareas"][i],
-				20 + i * 86,
+				["Escenas", "Mundo", "Registro", "Mate", "Tareas", "Inquietud"][i],
+				20 + i * 72,
 				79,
-				82,
+				68,
 				34,
 				cambiar_pagina.bind(i)
 			)
@@ -714,6 +717,37 @@ func construir():
 		90,
 		13,
 		SUAVE
+	)
+	# Inquietud: cada microevento se dispara al volver al juego, aunque ya haya pasado o no se cumpla
+	# lo que pide (vista, distancia, radio prendida).
+	var iq := paginas[5]
+	informe_inquietud = texto(iq, "", 0, 0, 428, 150, 12, MENTA)
+	informe_inquietud.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	informe_inquietud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var n := 0
+	for id in j.inquietud.EVENTOS:
+		boton(
+			iq,
+			"%s  ·  %d" % [id, j.inquietud.EVENTOS[id]],
+			n % 2 * 218,
+			156 + (n / 2) * 30,
+			210,
+			27,
+			func():
+				j.inquietud.forzar(id)
+				mensaje("Inquietud: " + id + " al volver al juego.")
+		)
+		n += 1
+	boton(
+		iq,
+		"Reiniciar inquietud",
+		0,
+		344,
+		428,
+		33,
+		func():
+			j.inquietud.reiniciar()
+			mensaje("Ningún microevento pasó todavía.")
 	)
 	fondo(p, 20, 513, 428, 1, Color("#48504c"))
 	texto(p, "Ritmo", 20, 524, 72, 30, 14)

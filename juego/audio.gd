@@ -117,6 +117,13 @@ const GAIN := {
 	"mate_sorbo2": -13.0,
 	"mate_sorbo3": -13.0,
 	"mate_vacio": -11.0,
+	# Inquietud (inquietud.gd): la F-100, la radio con otra voz, el fijo que corta, el ripio, el agua y la bisagra.
+	"inq_f100": -9.0,
+	"inq_radio_hora": -8.0,
+	"inq_timbre_uno": -12.0,
+	"inq_ripio": -4.0,
+	"inq_agua": -13.0,
+	"inq_bisagra": -12.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
@@ -189,6 +196,12 @@ const RADIOS := {
 	"mate_sorbo2": 1.2,
 	"mate_sorbo3": 1.2,
 	"mate_vacio": 1.4,
+	"inq_f100": 14.0,
+	"inq_radio_hora": 3.5,
+	"inq_timbre_uno": 6.5,
+	"inq_ripio": 6.0,
+	"inq_agua": 3.0,
+	"inq_bisagra": 4.0,
 }
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
 

@@ -25,6 +25,14 @@
 └── exportar/                   builds (fuera del repo)
 ```
 
+## Versión 0.9 (en curso)
+
+- **Inquietud.** Estar solo en la estación incomoda de a poco. Durante el turno y la hora muerta pasan cosas chicas, sin nada sobrenatural y una sola vez por partida: un perro ladra lejos y Chiquito se queda mirando el campo; la radio corta un segundo y vuelve en otra estación, o en Radio Ruta con una voz que canta las tres y doce; el fijo suena una vez y corta; una F-100 gris (patente UGR 471, con un parche en la goma de atrás) pasa despacio hacia un lado, después aparece estacionada sin luces en la banquina, con alguien fumando adentro, y más tarde pasa despacio para el otro lado; la luz del baño que estaba prendida ya no lo está (y un rato después vuelve a estarlo); se oye correr agua en el baño, que para antes de que llegues; el cuaderno de turnos aparece corrido sobre el mostrador; la puerta del baño queda entreabierta; pasos en el ripio, atrás del local, y Chiquito no ladra; y, mirando el vidrio del frente desde adentro, alguien que parece tu reflejo. Lo que cambia de lugar o se apaga solo cambia cuando Nico no lo está mirando. Nada pasa con un diálogo, un papel, la pausa, el fijo sonando o el camionero en la ventanilla, y entre uno y otro pasan de 60 a 90 segundos. Los primeros son sutiles; con la hora muerta y el silencio largo llegan los que dejan rastro. Nico comenta poco y duda de sí mismo («¿La luz del baño no estaba prendida?»).
+- **Lo que se vio vuelve.** Si viste la F-100 las dos veces, el libro de la gomería te la recuerda. Si viste el «reflejo», a las 03:12 las manos en el vidrio están justo ahí. La historia no cambia.
+- **Guardado.** El punto de reanudación guarda qué pasó, qué se vio y qué dijo Nico. Los guardados de la 0.8 cargan igual.
+- **Panel F1.** Pestaña Inquietud: intensidad, quietud, próximo evento, lo que pasó y lo que se vio, un botón por evento (se dispara al volver al juego, aunque no se cumpla lo que pide) y otro para reiniciar.
+- **Pruebas.** `prueba_inquietud.gd` dispara cada evento en su condición y fuera de ella, comprueba que no se repita, que respete pausa, papel, diálogo, fijo y camionero, la distancia entre eventos, que la F-100 frene delante de Nico y que todo cruce el guardado. Con ventana guarda capturas en `capturas/0.9/inquietud/`.
+
 ## Versión 0.8.4
 
 - **QA.** Arreglos de los 38 bugs confirmados en `docs/auditorias/QA-0.8.3.md` y de ocho más del menú y la cobertura: lo revoleado al techo vuelve, el final no se saltea con E, el clímax ya no se congela y la comisaría llega, el Renault y el camión esquivan a Nico, el perro no pierde el miedo por una pelota, la pausa congela los temporizadores, W/S/E andan en la pausa, «Volver al título» confirma siempre, la venta del camionero no queda colgada, el vuelto no atraviesa el cajón y la persiana de la gomería no aplasta lo que hay abajo. Cada arreglo tiene su verificación en `juego/pruebas/`.
@@ -207,6 +215,8 @@ En **Mundo** inspeccioná la posición, las puertas, el Renault y las decisiones
 En **Mate** se ve el estado del mate, de la pava, del termo y lo que tenés en la mano. **Agua caliente** deja la pava y el termo a 82 °C. **Mate listo** lo deja cebado. **Reiniciar objetos** devuelve todo a su lugar. Saltar a una escena también reinicia los objetos.
 
 En **Tareas** se ve el avance de cada tarea de la lista y qué sobresalto le tocó a cada una en esta partida. Hay un botón para resolver cada tarea, otro para reiniciar la lista y otro para mostrar las pistas de las 03:12.
+
+En **Inquietud** se ven la intensidad, la quietud y el próximo microevento, y hay un botón por evento que lo dispara al volver al juego (ver la 0.9 arriba).
 
 En **Registro** usá Copiar informe para compartir el estado y hasta 80 eventos recientes. El texto se copia localmente. Incluí también qué esperabas que pasara y qué viste.
 
