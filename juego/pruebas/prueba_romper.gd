@@ -468,6 +468,20 @@ func tareas_a_medias():
 			"la chapa no se cierra sobre el trapeador: %s" % local
 		)
 		revisar(alcanzable(trapeador), "el trapeador queda a mano: %s" % trapeador.global_position)
+	# Rubén con el balde en la mano de Nico: se le abre, se le habla y se va.
+	var balde := objeto("balde")
+	o.reponer(balde)
+	ir(Vector3(6.4, 0, 3.6))
+	o.agarrar(balde)
+	if h.etapa == "ruben":
+		h.accion("servicio")
+	await esperar(3.0)
+	h.accion("ruben")
+	revisar(j.ui.modo == "dialogo" and h.pendiente == "envases", "Rubén habla con el balde en la mano de Nico")
+	h.responder(0)
+	revisar(h.etapa == "tareas", "Rubén se va y sigue la lista")
+	o.soltar(false)
+	o.reponer(balde)
 
 	# La caja de la reposición en la mano al cierre: cruza las 03:12 sin Nico y vuelve a su lugar.
 	await saltar("cierre")
