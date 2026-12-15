@@ -41,9 +41,9 @@ void sky() {
 	float altura = max(EYEDIR.y, 0.0);
 	vec3 fondo = mix(horizonte, cenit, pow(smoothstep(0.0, .75, altura), .38));
 	float cerca = clamp(dot(EYEDIR, direccion), 0.0, 1.0);
-	float halo = pow(cerca, 12.0) * .32 + pow(cerca, 85.0) * .55;
+	float halo = pow(cerca, 16.0) * .14 + pow(cerca, 100.0) * .30;
 	float disco = smoothstep(.99978, .9999, cerca);
-	fondo += tinte * claridad * (halo + disco * 3.5);
+	fondo += tinte * claridad * (halo + disco * 1.8);
 	// Dos mantos de nubes con distinta altura y deriva. El horizonte queda velado.
 	vec2 p = EYEDIR.xz / (altura + .065) * vec2(.14,.23);
 	vec2 viento = vec2(.0021,-.0007) * TIME;
@@ -51,7 +51,7 @@ void sky() {
 	float bruma = smoothstep(.018, .2, altura);
 	float cubierto = smoothstep(.68 - nubes*.47, .82 - nubes*.47, ruido_nube) * bruma;
 	vec3 nube = mix(horizonte, cenit, .4) * mix(1.24,.64, nubes);
-	nube += tinte * claridad * (.45 + halo) * (1.0 - smoothstep(.4, .85, ruido_nube));
+	nube += tinte * claridad * (.27 + halo) * (1.0 - smoothstep(.4, .85, ruido_nube));
 	nube *= mix(1.15, .61, ruido_nube);
 	COLOR = mix(fondo, nube, cubierto) + vec3(.38,.49,.74)*rayo*(1.0 - ruido_nube*.4);
 }"""
@@ -259,7 +259,11 @@ func _pintar():
 	var eje := Vector3(deg_to_rad(-_actual[6]), deg_to_rad(180. - _actual[7]), 0.)
 	sol.rotation = eje
 	sol.light_color = _actual[3]
-	sol.light_energy = _actual[5]
+	# Mantener la exposición ligada a la hora. Si depende de la potencia
+	# corregida, el tonemapper vuelve a aclarar el cielo y el interior.
+	var dia := smoothstep(.0, 1.5, _actual[5])
+	sol.light_energy = _actual[5] * lerpf(1., .69, dia)
+	sol.light_specular = lerpf(.28, .14, dia)
 	sol.visible = sol.light_energy > .01
 	_mat.set_shader_parameter("cenit", fondo)
 	_mat.set_shader_parameter("horizonte", horizonte)
@@ -269,9 +273,8 @@ func _pintar():
 	_mat.set_shader_parameter("nubes", _actual[8])
 	_mat.set_shader_parameter("rayo", _clima.destello * _clima.tenue)
 	_env.ambient_light_color = _actual[2]
-	var dia := smoothstep(.0, 1.5, sol.light_energy)
-	_env.tonemap_exposure = _original.exposicion * lerpf(1., .72, dia)
-	_env.fog_light_energy = _original.bruma * lerpf(1., .61, dia)
+	_env.tonemap_exposure = _original.exposicion * lerpf(1., .66, dia)
+	_env.fog_light_energy = _original.bruma * lerpf(1., .51, dia)
 	_clima._base.fondo = fondo
 	_clima._base.niebla = horizonte
 	_clima._base.ambiente = _actual[4]

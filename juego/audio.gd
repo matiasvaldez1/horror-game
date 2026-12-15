@@ -428,6 +428,7 @@ const CAMION_HASTA := 360.0
 const CAMION_VEL := 20.0
 var _wet_mix := 0.0
 var _last_step := -1
+var _fin_pisada := {}
 var _traffic_wait := 14.0
 var _rng := RandomNumberGenerator.new()
 var _capas := {}
@@ -729,6 +730,7 @@ func _armar_luces_auto():
 func _process(delta: float) -> void:
 	if not _rain:
 		return
+	_revisar_pisadas(delta)
 	if _alarma.playing:
 		_alarma.global_position = _player.global_position + _bolsillo
 	for id in _capas:
@@ -1172,12 +1174,32 @@ func _clip_paso(familia: String, n: int) -> String:
 	return familia + str(n) if familia in ["baldosa", "piedra"] else "paso_" + familia + str(n)
 
 
+# Cada voz se reutiliza. Al reasignarla se reemplaza también su vencimiento,
+# así una pisada vieja nunca corta la de otro personaje.
+func _sonar_pisada(voz: AudioStreamPlayer3D):
+	_fin_pisada[voz] = voz.stream.get_length() / voz.pitch_scale + .12
+	voz.play()
+
+
+func _revisar_pisadas(dt: float):
+	if _fin_pisada.is_empty():
+		return
+	for voz in _fin_pisada.keys():
+		if not is_instance_valid(voz) or not voz.playing:
+			_fin_pisada.erase(voz)
+			continue
+		_fin_pisada[voz] -= dt
+		if _fin_pisada[voz] <= 0.:
+			voz.stop()
+			_fin_pisada.erase(voz)
+
+
 func step(pos: Vector3, inside: bool) -> void:
 	_last_step = (_last_step + _rng.randi_range(1, 3)) % 4
 	var id := _clip_paso(superficie(pos, inside), _last_step)
 	var voice := _uno(id, pos, GAIN.get(id, -13.0), 2.0)
 	voice.pitch_scale = _rng.randf_range(0.94, 1.06)
-	voice.play()
+	_sonar_pisada(voice)
 
 
 ## Una pisada de alguien que no es Nico, con su superficie y tapada por lo que haya en el medio. El hombre
@@ -1191,7 +1213,7 @@ func pisada(quien: String, pos: Vector3):
 	var voice := _uno(id, pos + Vector3.UP * .05, db, 3.0)
 	_tapar(voice, db, oclusion(pos + Vector3.UP * .3, _oyente()))
 	voice.pitch_scale = _rng.randf_range(0.92, 1.04)
-	voice.play()
+	_sonar_pisada(voice)
 
 
 ## Sigue a la gente: una pisada cada ZANCADA metros. Si personas.gd emite `paso`, se usa esa señal.

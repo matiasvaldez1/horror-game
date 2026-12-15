@@ -82,6 +82,8 @@ func _ready():
 
 
 func inicio():
+	distancia = 0.
+	fase = 0.
 	agachado = false
 	_bajar = 0.
 	position = Vector3(-.17, .04, 4.27)
@@ -324,13 +326,18 @@ func _desplazar(dt: float, marcha: Vector3, velocidad: float):
 	if limite_camino.is_valid():
 		velocity = limite_camino.call(position, velocity)
 	move_and_slide()
-	var paso := Vector2(position.x - antes.x, position.z - antes.z).length()
-	if is_on_floor() and velocidad_bici <= 0.0:
+	# Un empujón, la inercia al soltar la tecla o la corrección de una
+	# colisión no son zancadas. Tampoco contar saltos de posición.
+	var paso := 0.
+	if is_on_floor() and velocidad_bici <= 0.0 and not marcha.is_zero_approx():
+		paso = minf(Vector2(position.x - antes.x, position.z - antes.z).length(), velocidad * dt)
 		distancia += paso
 		fase += paso * 4.2
 		if distancia >= .75:
 			distancia = 0
 			pisada.emit()
+	else:
+		distancia = 0.
 	if position.y < -1.5:
 		inicio()
 	var mov := (

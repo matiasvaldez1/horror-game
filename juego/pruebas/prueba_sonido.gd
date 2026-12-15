@@ -149,6 +149,19 @@ func pisadas():
 		verificar(s.superficie(pos, casos[pos][1]) == esperada, "superficie en %s: %s" % [pos, esperada])
 		s.step(pos, casos[pos][1])
 		verificar(esperada in ultimo_paso(), "pisada de %s, no %s" % [esperada, ultimo_paso()])
+	# Forzar el reciclaje de las seis voces y una muestra que no termina.
+	for i in 40:
+		s.step(Vector3.ZERO, true)
+	var propia: AudioStreamPlayer3D = s._pool.Pasos.back()
+	propia.stream = s._clip("baldosa0", true)
+	propia.play()
+	s._revisar_pisadas(.41)
+	s.pisada("hombre", Vector3.ZERO)
+	var ajena: AudioStreamPlayer3D = s._pool.Pasos.back()
+	s._revisar_pisadas(.30)
+	verificar(not propia.playing and ajena.playing, "se corta sólo la pisada vencida")
+	s._revisar_pisadas(.7)
+	verificar(s._fin_pisada.is_empty(), "sin pasos pendientes al frenar")
 	# La gente pisa sola: el hombre que rodea el edificio se oye desde adentro.
 	await pararse(Vector3(0, .02, 2.0))
 	j.gente.ubicar("hombre", Vector3(10.9, 0, -5.4), 0.0)

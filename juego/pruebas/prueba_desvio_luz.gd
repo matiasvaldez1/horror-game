@@ -34,6 +34,7 @@ func probar():
 	c._process(.1)
 	verificar(env.background_mode == Environment.BG_SKY and env.sky != null, "cielo de la mañana")
 	verificar(luz.sol.visible and luz.sol.basis.z.y > .6, "sol alto")
+	verificar(luz.sol.light_energy < 1.05 and luz.sol.light_specular < .16, "mañana sin brillo excesivo")
 	verificar(c.intensidad == 0 and c.humedad_piso == 0 and j.sonido.lluvia_db < -65, "mañana seca")
 	verificar(j.playa.luces_marquesina.all(func(l): return not l.visible), "marquesina apagada")
 	if j.afueras:
@@ -50,8 +51,9 @@ func probar():
 	var energia: float = luz.sol.light_energy
 	luz.fase("relevo")
 	luz._process(6.)
-	verificar(luz.sol.light_energy < energia and luz.sol.light_energy > .97, "transición gradual")
+	var mitad: float = luz.sol.light_energy
 	luz._process(6.)
+	verificar(energia > mitad and mitad > luz.sol.light_energy and luz.sol.light_energy > 0., "transición gradual")
 	verificar(j.playa.luces_marquesina.all(func(l): return l.visible), "se encienden los plafones")
 	luz.fase("familia", true)
 	verificar(c.intensidad > 0. and c.intensidad < .2, "primeras gotas")
