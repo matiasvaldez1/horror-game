@@ -40,6 +40,8 @@ const TECLAS := {
 	"deposito": [Vector3(5.085, 1.3, 1.64), -PI / 2],
 }
 const VASO := Vector3(-3.53, 1.113, 2.25)
+## La caja sólida de la F-100 parada de tareas.gd (coordenadas de la camioneta, centrada a .85 del piso).
+const CAMIONETA_CAJA := Vector3(4.9, 1.7, 1.8)
 ## Prompt y lo que dice Nico (copy/textos.md, sección Utilería). Lo que tiene varias respuestas las lleva
 ## en orden: la vidriera desde adentro y desde afuera, cada cajón, las veces que golpea una casa.
 var TEXTOS := {
@@ -97,6 +99,7 @@ var _chorro: AudioStreamPlayer3D
 var _cadena_t := -INF
 var _usos := {}
 var _camioneta: Area3D
+var _camioneta_cuerpo: StaticBody3D
 
 
 func build(juego):
@@ -117,6 +120,12 @@ func build(juego):
 		_tecla(cuarto)
 	_camioneta = _area(j.tareas.camioneta, "ut_camioneta", Vector3(0, .9, 0), Vector3(5.0, 1.3, 1.85))
 	_camioneta.collision_layer = 0
+	# La F-100 parada es sólida: Nico la rodea, no la atraviesa.
+	_camioneta_cuerpo = StaticBody3D.new()
+	_camioneta_cuerpo.collision_layer = 0
+	j.tareas.camioneta.add_child(_camioneta_cuerpo)
+	_camioneta_cuerpo.position = Vector3(0, .85, 0)
+	g.shape(_camioneta_cuerpo, CAMIONETA_CAJA)
 	_chorro = j.sonido.bucle("canilla_chorro", self, -13.0, 1.6)
 	_chorro.position = Vector3(9.54, .94, -1.65)
 	g.fundir(self)
@@ -182,14 +191,28 @@ func luz(cuarto: String, prendida: bool):
 	tubo.foco.light_energy = tubo.energia if prendida else 0.0
 	for t in tubo.tubos:
 		t.material_override = tubo.material if prendida else g.material("#77786c")
+	# El aplique de afuera del baño va en la misma tecla: la que apaga la inquietud es esta.
+	if tubo.has("afuera"):
+		var afuera: Dictionary = tubo.afuera
+		afuera.foco.light_energy = afuera.energia if prendida else 0.0
+		afuera.tubo.material_override = afuera.material if prendida else g.material("#b9bbb1")
 	_prompt_luz(cuarto)
 
 
 func _physics_process(_dt: float):
 	if not j:
 		return
-	# El área de la F-100 existe solo mientras la camioneta está en la banquina.
-	_camioneta.collision_layer = 2 if j.tareas.camioneta.visible else 0
+	# El área de la F-100 existe solo mientras la camioneta está en la banquina. La caja se vuelve sólida
+	# cuando Nico no está parado donde aparece: si no, lo empujaría.
+	var parada: bool = j.tareas.camioneta.visible
+	_camioneta.collision_layer = 2 if parada else 0
+	if not parada:
+		_camioneta_cuerpo.collision_layer = 0
+	elif _camioneta_cuerpo.collision_layer == 0:
+		var local: Vector3 = _camioneta_cuerpo.global_transform.affine_inverse() * j.nico.global_position
+		var borde := CAMIONETA_CAJA * .5 + Vector3(.4, 1.0, .4)
+		if absf(local.x) > borde.x or absf(local.z) > borde.z:
+			_camioneta_cuerpo.collision_layer = 1
 	# Si la historia cierra la canilla al retomar, el chorro abierto también se corta.
 	if canilla == "abierta" and not j.edificio.chorro.visible:
 		_cerrar_canilla()
@@ -284,7 +307,7 @@ func lavabo(a: Area3D) -> String:
 		"cerrada":
 			canilla = "abierta"
 			j.edificio.chorro.visible = true
-			j.edificio.chorro.scale = Vector3(2.4, 1, 2.4)
+			j.edificio.chorro.scale = j.edificio.CHORRO_ABIERTO
 			_chorro.play()
 			a.set_meta("prompt", Copy.t("mundo.prompt.cerrar_canilla"))
 			_usos["lavabo"] = veces("lavabo") + 1
@@ -296,7 +319,7 @@ func lavabo(a: Area3D) -> String:
 func _cerrar_canilla():
 	canilla = "cerrada"
 	j.edificio.chorro.visible = false
-	j.edificio.chorro.scale = Vector3.ONE
+	j.edificio.chorro.scale = j.edificio.CHORRO_GOTA
 	_chorro.stop()
 	for a in get_tree().get_nodes_in_group("interactivos"):
 		if a.get_meta("id", "") == "lavabo":

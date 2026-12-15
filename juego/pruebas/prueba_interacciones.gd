@@ -217,6 +217,17 @@ func ejecutar():
 		verificar(absf(tubo.foco.light_energy - energia) < .001, "la tecla vuelve a prender el %s" % cuarto)
 		verificar(tubo.tubos[0].material_override == tubo.material, "el tubo del %s vuelve a brillar" % cuarto)
 		limpiar()
+	# El aplique de afuera del baño va en la misma tecla.
+	var afuera: Dictionary = j.edificio.luces_cuarto.bano.afuera
+	u.luz("bano", false)
+	verificar(
+		afuera.foco.light_energy == 0.0 and afuera.tubo.material_override != afuera.material,
+		"la tecla apaga el aplique"
+	)
+	u.luz("bano", true)
+	verificar(
+		afuera.foco.light_energy > .5 and afuera.tubo.material_override == afuera.material, "la tecla prende el aplique"
+	)
 
 	# 6. La canilla del baño: la primera vez cierra la gotera; después abre y cierra con chorro y sonido.
 	var lavabo: Area3D
@@ -235,6 +246,11 @@ func ejecutar():
 	verificar(j.rotulo(lavabo) == Copy.t("utileria.lavabo.prompt.abrir"), "después ofrece abrir")
 	j.usar(lavabo)
 	verificar(u.canilla == "abierta" and j.edificio.chorro.visible and u._chorro.playing, "abrir la canilla")
+	# El chorro es un cilindro con el radio en la escala: abierto es un hilo, no un tanque.
+	verificar(
+		j.edificio.chorro.scale.is_equal_approx(j.edificio.CHORRO_ABIERTO),
+		"el chorro abierto mide un hilo de agua: %s" % j.edificio.chorro.scale
+	)
 	verificar(j.rotulo(lavabo) == Copy.t("mundo.prompt.cerrar_canilla"), "abierta ofrece cerrar")
 	j.usar(lavabo)
 	verificar(u.canilla == "cerrada" and not j.edificio.chorro.visible and not u._chorro.playing, "cerrar el chorro")
@@ -333,8 +349,21 @@ func ejecutar():
 	j.tareas.camioneta.show()
 	await cuadros(2)
 	verificar(f100.collision_layer == 2, "con la camioneta, el área aparece")
+	verificar(u._camioneta_cuerpo.collision_layer == 1, "con la camioneta, la caja es sólida")
+	# Nico parado donde aparece: la caja espera a que se corra para no empujarlo.
 	j.tareas.camioneta.hide()
 	await cuadros(2)
+	var donde_estaba: Vector3 = j.nico.position
+	j.nico.position = j.tareas.camioneta.global_position + Vector3(.5, .02, .2)
+	j.tareas.camioneta.show()
+	await cuadros(2)
+	verificar(u._camioneta_cuerpo.collision_layer == 0, "con Nico adentro de la caja, todavía no es sólida")
+	j.nico.position = donde_estaba
+	await cuadros(2)
+	verificar(u._camioneta_cuerpo.collision_layer == 1, "con Nico afuera, la caja se vuelve sólida")
+	j.tareas.camioneta.hide()
+	await cuadros(2)
+	verificar(u._camioneta_cuerpo.collision_layer == 0, "sin camioneta no hay caja")
 
 	# 11. Reiniciar deja todo como lo dejó Sergio.
 	u.luz("bano", false)

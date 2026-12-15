@@ -12,8 +12,12 @@ const BLANCO_YPN = "#e3e6e3"
 const AMARILLO_YPN = "#f0b21e"
 var g
 var luces_shop: Array[OmniLight3D] = []
-## Tubos del baño y del depósito, que tienen su tecla (utileria.gd): {"foco", "tubos", "material"}.
+## Tubos del baño y del depósito, que tienen su tecla (utileria.gd): {"foco", "tubos", "material"}. El
+## baño lleva además el aplique de afuera, sobre la puerta, en la misma tecla: {"afuera": {"foco", "tubo"…}}.
 var luces_cuarto := {}
+## El hilo de agua del lavabo es un cilindro: la escala es el radio y el alto. Gotea o corre abierta.
+const CHORRO_GOTA := Vector3(.009, .19, .009)
+const CHORRO_ABIERTO := Vector3(.03, .19, .03)
 var chorro: MeshInstance3D
 var puertas := {}
 var azar := RandomNumberGenerator.new()
@@ -98,8 +102,11 @@ func build(helper):
 	luces_cuarto["bano"] = fluorescente(Vector3(10.55, 3.2, -2.41))
 	servicio()
 	sanitario()
-	g.box(self, Vector3(9.74, 2.52, -.81), Vector3(.5, .11, .19), "#ffffdf", false, 1.6)
-	g.light(self, Vector3(9.74, 2.36, -.44), "#a9daca", 1.4, 4.4)
+	var aplique: MeshInstance3D = g.box(self, Vector3(9.74, 2.52, -.81), Vector3(.5, .11, .19), "#ffffdf", false, 1.6)
+	var luz_aplique: OmniLight3D = g.light(self, Vector3(9.74, 2.36, -.44), "#a9daca", 1.4, 4.4)
+	luces_cuarto["bano"]["afuera"] = {
+		"foco": luz_aplique, "tubo": aplique, "energia": luz_aplique.light_energy, "material": aplique.material_override
+	}
 	g.light(self, Vector3(8.9, 2.42, 2.1), "#ffaf60", 1.1, 3.9)
 	g.box(self, Vector3(8.76, 2.83, 2.1), Vector3(.18, .15, .23), "#ffd281", false, 1.6)
 	g.fundir(self)
