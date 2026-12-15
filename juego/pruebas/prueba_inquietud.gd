@@ -184,6 +184,12 @@ func programador():
 	correr(150.0, .5)
 	verificar(q.hechos.is_empty(), "en el cierre no pasa nada")
 	h.etapa = "tareas"
+	# Con un aviso en pantalla (la queja de alguien, un pensamiento) espera a que se vaya.
+	q.espera = 0.0
+	q.quietud = q.QUIETUD[1] + 1.0
+	j.hud.tiempo = 3.0
+	q.paso(.5)
+	verificar(q.hechos.is_empty(), "con un aviso en pantalla espera: %s" % [q.hechos])
 	# Libre: el primero llega cuando hay quietud, y entre uno y otro pasan de 60 a 90 s.
 	q.espera = 0.0
 	q.quietud = 0.0
@@ -191,6 +197,8 @@ func programador():
 	var t := 0.0
 	var antes := 0
 	while t < 400.0 and momentos.size() < 3:
+		# Este bucle no deja correr cuadros: el aviso se apaga a mano, al mismo ritmo.
+		j.hud.tiempo = maxf(0.0, j.hud.tiempo - .5)
 		q.paso(.5)
 		t += .5
 		if q.hechos.size() != antes:
@@ -198,6 +206,16 @@ func programador():
 			momentos.append(t)
 			print("  programador: %s a los %.1f s (intensidad %d)" % [q.ultimo, t, q.intensidad()])
 	verificar(momentos.size() >= 2, "en la hora muerta pasan cosas: %s" % [momentos])
+	# Recién pasado algo, la gente no se queja de que Nico se le viene encima (episodio.reacciona).
+	verificar(q.en_curso() and not h.reacciona("mariana"), "con la inquietud en marcha nadie reacciona")
+	verificar(h.reacciona("hombre"), "el hombre sí: solo mira")
+	j.tareas.frotando = true
+	verificar(h.trabajando(), "trapeando, Nico está trabajando")
+	j.tareas.frotando = false
+	var etapa_antes: String = h.etapa
+	h.etapa = "refugio"
+	verificar(not h.reacciona("mariana"), "en el clímax nadie reacciona")
+	h.etapa = etapa_antes
 	verificar(not momentos.is_empty() and momentos[0] >= q.QUIETUD[1], "el primero espera la quietud: %s" % [momentos])
 	for i in range(1, momentos.size()):
 		verificar(momentos[i] - momentos[i - 1] >= q.ENTRE.x, "dos seguidos muy cerca: %s" % [momentos])
