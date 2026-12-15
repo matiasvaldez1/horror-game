@@ -1957,6 +1957,25 @@ El Renault ya no estaba. Capaz que había decidido seguir viaje.
 `madrugada.monitor_caja_imagen`
 En el monitor de la caja, la imagen del playón saltó. Algo había cruzado.
 
+`camara.insiste_pasos`
+Afuera, del lado de los surtidores, alguien pisó el ripio. Después, nada.
+
+`camara.playon_vacio`
+Miré el playón por el vidrio. No había nadie. Solo la lluvia y la luz de la marquesina.
+
+`camara.ripio`
+[ Piedras, del lado del depósito. Alguien que se va rápido ]
+
+`camara.picaporte`
+[ El picaporte de la chapa. Una vez, despacio ]
+
+`camara.barro`
+Barro fresco en el umbral de la chapa. Dos pisadas para adentro y una para afuera.
+
+`camara.hombre_chapa_abierta`
+> El hombre
+—Tenés la de chapa abierta, maestro. Pasé por el costado. Se te va a llenar de agua.
+
 `madrugada.otra_vez_mismo`
 Otra vez el mismo ruido de motor.
 

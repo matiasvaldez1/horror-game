@@ -652,18 +652,37 @@ func _cabina() -> void:
 	# Acurrucada en el asiento de atrás, de espaldas a la luneta. Del lado del shop
 	# se ve el pelo sobre el brazo. A las 03:12 sólo queda la campera con el mismo sol.
 	coche.add_child(_dormida)
+	_dormida.name = "Dormida"
 	_dormida.hide()
-	_pieza(_dormida, Vector3(-.12, 1.104, .47), Vector3(.56, .28, .34), "#41638d", Basis(Vector3.BACK, -.13))
+	# Las piernas quedan quietas; el torso, la cabeza y el pelo cuelgan de la cadera para respirar y
+	# acomodarse (personas.gd los mueve). El pivote es la cadera, sobre el asiento.
+	var cuerpo := Node3D.new()
+	cuerpo.name = "Cuerpo"
+	cuerpo.position = Vector3(.12, 1.09, .46)
+	_dormida.add_child(cuerpo)
+	var o := cuerpo.position
+	_pieza(cuerpo, Vector3(-.12, 1.104, .47) - o, Vector3(.56, .28, .34), "#41638d", Basis(Vector3.BACK, -.13))
 	_pieza(_dormida, Vector3(.29, 1.076, .43), Vector3(.35, .22, .35), "#303442")
 	_tramo(_dormida, Vector3(.17, 1.1, .48), Vector3(.48, 1.15, .21), .195, "#333949")
 	_tramo(_dormida, Vector3(.48, 1.15, .21), Vector3(.47, .94, -.01), .15, "#303442")
-	_tramo(_dormida, Vector3(-.24, 1.19, .46), Vector3(-.55, 1.04, .35), .135, "#53759a")
-	_pieza(_dormida, Vector3(-.48, 1.154, .36), Vector3(.162, .154, .18), "#b47e64")
-	var pelo: MeshInstance3D = g.cyl(_dormida, Vector3(-.47, 1.173, .446), .136, .204, "#30201d", 10)
+	_tramo(cuerpo, Vector3(-.24, 1.19, .46) - o, Vector3(-.55, 1.04, .35) - o, .135, "#53759a")
+	_pieza(cuerpo, Vector3(-.48, 1.154, .36) - o, Vector3(.162, .154, .18), "#b47e64")
+	var pelo: MeshInstance3D = g.cyl(cuerpo, Vector3(-.47, 1.173, .446) - o, .136, .204, "#30201d", 10)
 	pelo.rotation.z = 1.17
-	_tramo(_dormida, Vector3(-.41, 1.17, .53), Vector3(-.53, 1.06, .61), .087, "#37231f")
-	var sol_dormida: MeshInstance3D = g.cyl(_dormida, Vector3(-.17, 1.122, .648), .054, .015, "#ffb334", 10)
+	_tramo(cuerpo, Vector3(-.41, 1.17, .53) - o, Vector3(-.53, 1.06, .61) - o, .087, "#37231f")
+	var sol_dormida: MeshInstance3D = g.cyl(cuerpo, Vector3(-.17, 1.122, .648) - o, .054, .015, "#ffb334", 10)
 	sol_dormida.rotation.x = PI / 2
+	# Un repasador a cuadros metido en el filo de la ventanilla de atrás, del lado del shop: tapa la cara
+	# desde cerca y deja ver el pelo sobre el brazo desde la caja.
+	var repasador := Node3D.new()
+	repasador.name = "Repasador"
+	_dormida.add_child(repasador)
+	_pieza(repasador, Vector3(-.705, 1.27, .42), Vector3(.012, .19, .5), "#c9c2ae")
+	for k in 4:
+		_pieza(repasador, Vector3(-.712, 1.27, .21 + k * .14), Vector3(.008, .19, .035), "#a5463f")
+	for k in 3:
+		_pieza(repasador, Vector3(-.712, 1.2 + k * .06, .42), Vector3(.008, .018, .5), "#a5463f")
+	_pieza(repasador, Vector3(-.7, 1.37, .42), Vector3(.03, .016, .5), "#b8b19d")
 	# Sol bordado en la espalda. Se reconoce a través de la luneta al acercarse.
 	coche.add_child(_jean)
 	_jean.position = Vector3(-.175, 1.001, .85)

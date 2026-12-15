@@ -132,6 +132,8 @@ func ejecutar(juego) -> bool:
 	await mostrar("portada")
 	var alternativa := "--alternativa" in OS.get_cmdline_user_args()
 	var intermedia := "--intermedia" in OS.get_cmdline_user_args()
+	# Como la principal, pero Nico nunca mira el CRT: el mundo insiste dos veces y la noche sigue sola.
+	var sin_monitor := "--sin_monitor" in OS.get_cmdline_user_args()
 	tecla(KEY_1)
 	for k in 3:
 		await reloj(6.1)
@@ -412,9 +414,20 @@ func ejecutar(juego) -> bool:
 		tecla(KEY_C)
 		tecla(KEY_E)
 		revisar(not h.programada, "cancelación")
-	usar("monitor", -1.1, 3.72)
-	if j.lectura != "":
-		tecla(KEY_E)
+	if sin_monitor:
+		j.nico.position = Vector3(-1.0, 0, 3.6)
+		j.nico.cam.look_at(Vector3(-1.0, 1.0, 6.0))
+		for k in 40:
+			await reloj(4.0)
+			if h.etapa != "monitor":
+				break
+		revisar(h.etapa == "regresa", "sin mirar el monitor la noche sigue")
+		revisar(h.monitor_avisos == 2, "dos insistencias del monitor, no más: %d" % h.monitor_avisos)
+		revisar(h.marcas_ritmo.any(func(m): return m[3] == "monitor:tiempo"), "telemetría de la salida sin monitor")
+	else:
+		usar("monitor", -1.1, 3.72)
+		if j.lectura != "":
+			tecla(KEY_E)
 	await reloj(h.REGRESO - 1.0)
 	revisar(not j.playa.moviendo and h.etapa == "regresa", "el Renault espera al monitor")
 	await reloj(1.1)
@@ -577,5 +590,7 @@ func ejecutar(juego) -> bool:
 	print(h.resumen_ritmo())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.ritmo))
 	Engine.time_scale = 1.0
+	if sin_monitor:
+		print("HISTORIA | ruta sin monitor")
 	print("HISTORIA | alternativa=", alternativa, " | intermedia=", intermedia, " | errores=", errores)
 	return errores == 0
