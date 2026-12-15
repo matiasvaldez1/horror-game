@@ -1,0 +1,20 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+VERIF dist radio-camara=2.79 lluvia_db=0.0 inside=true window_db=-18.0
+VERIF radio_apagada                 Ambiente pre=-inf post=-inf  Radio pre=-inf post=-inf  Master pre=-inf post=-inf
+VERIF capas={ "tension_drone": 0.0, "tension_pulso": 0.0, "tension_cuerdas": 0.0 }
+VERIF window_db ahora=-66.0
+VERIF ambiente_sin_ventana          Ambiente pre=-inf post=-inf  Radio pre=-inf post=-inf  Master pre=-inf post=-inf
+VERIF ambiente_con_ventana          Ambiente pre=-32.4 post=-36.8  Radio pre=-inf post=-inf  Master pre=-36.8 post=-45.9
+VERIF radio_radio_am740_n0.6        Ambiente pre=-32.5 post=-36.9  Radio pre=-41.4 post=-47.4  Master pre=-36.0 post=-45.1
+VERIF radio_radio_cumbia_n0.6       Ambiente pre=-31.4 post=-35.8  Radio pre=-32.2 post=-38.2  Master pre=-33.8 post=-42.9
+VERIF radio_radio_rock_n0.6         Ambiente pre=-30.4 post=-34.9  Radio pre=-39.2 post=-45.2  Master pre=-34.6 post=-43.7
+VERIF radio_radio_chamame_n0.6      Ambiente pre=-31.6 post=-36.0  Radio pre=-38.6 post=-44.7  Master pre=-35.6 post=-44.7
+VERIF radio_radio_tango_n0.6        Ambiente pre=-31.2 post=-35.6  Radio pre=-32.4 post=-38.5  Master pre=-33.7 post=-42.8
+VERIF radio_radio_am740_n1.0        Ambiente pre=-30.1 post=-34.6  Radio pre=-38.2 post=-44.2  Master pre=-34.0 post=-43.1
+VERIF radio_radio_tango_n1.0        Ambiente pre=-31.8 post=-36.2  Radio pre=-29.8 post=-35.8  Master pre=-33.1 post=-42.3
+VERIF window_db=-17.2 lluvia_db=1.0
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

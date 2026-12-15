@@ -10,7 +10,7 @@ Salidas:
 
 Las marcas son parodias de lo que había en un shop de ruta en 2006: mismos colores,
 formas y disposición que el envase real, con el nombre cambiado. Ver
-produccion/REFERENCIAS-GONDOLA.md.
+docs/diseno/REFERENCIAS-GONDOLA.md.
 """
 import math
 from pathlib import Path

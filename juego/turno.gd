@@ -497,14 +497,14 @@ func probar():
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	if "--historia" in OS.get_cmdline_user_args():
-		var prueba_historia = load("res://prueba_historia.gd").new()
+		var prueba_historia = load("res://pruebas/prueba_historia.gd").new()
 		var resultado:bool = await prueba_historia.ejecutar(self)
 		await apagar_audio_de_prueba()
 		get_tree().quit(0 if resultado else 1)
 		return
 	print("INTERACCIONES ",get_tree().get_nodes_in_group("interactivos").size())
 	if DisplayServer.get_name()=="headless":
-		var ensayo = preload("res://ensayo.gd").new()
+		var ensayo = preload("res://pruebas/ensayo.gd").new()
 		var ok:bool = await ensayo.ejecutar(self)
 		await apagar_audio_de_prueba()
 		get_tree().quit(0 if ok else 1)

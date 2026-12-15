@@ -1,0 +1,5 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+VERIF caja pre-fader rms=-36.9 pk=-27.2  vol_master=-9.1  salida rms=-46.1 pk=-36.3  mix_rate=44100
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
