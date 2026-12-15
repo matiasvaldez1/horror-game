@@ -34,7 +34,7 @@ const SITIOS = {
 	"Surtidor 2": [Vector3(3.18, .02, -8.29), Vector3(3, 1.21, -10)],
 	"Renault": [Vector3(3.63, .02, -5.66), Vector3(4.01, 1.34, -7.08)],
 	"Depósito": [Vector3(7.28, .02, 2.12), Vector3(8.55, 1.24, 2.05)],
-	"Baño": [Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.76)],
+	"Baño": [Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.43)],
 	"Servicio": [Vector3(10.03, .02, 2.05), Vector3(8.55, 1.24, 2.05)],
 	"Teléfono": [Vector3(1.11, .02, 3.70), Vector3(1.18, 1.15, 2.24)],
 	"Cafetera": [Vector3(-3.2, .02, 3.65), Vector3(-3.53, 1.36, 2.24)],

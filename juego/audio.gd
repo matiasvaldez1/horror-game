@@ -439,7 +439,7 @@ func build(player: Node3D) -> void:
 		capa.stop()
 		_capas[id] = capa
 		_capa_meta[id] = 0.0
-	canilla = _place("gotera", Vector3(9.54, 0.94, -1.7), -12.0, 1.6, true)
+	canilla = _place("gotera", Vector3(9.54, 0.94, -1.37), -12.0, 1.6, true)
 	radio = get_tree().get_first_node_in_group("radio")
 	if radio:
 		radio.conectar(self)

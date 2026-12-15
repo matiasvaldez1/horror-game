@@ -38,7 +38,7 @@ const QUIETUD := [0.0, 14.0, 21.0, 29.0]
 const LARGA := 120.0
 ## Lugares.
 const FIJO := Vector3(1.18, 1.15, 2.24)
-const LAVABO := Vector3(9.54, .94, -1.7)
+const LAVABO := Vector3(9.54, .94, -1.37)
 ## El aplique de afuera, sobre la puerta del baño, y su luz (edificio.gd). Va en la tecla del baño
 ## (utileria.gd): la inquietud apaga esa tecla y Nico la vuelve a prender con la misma.
 const APLIQUE := Vector3(9.74, 2.52, -.81)

@@ -94,7 +94,7 @@ func ejecutar():
 	await llamadas("playon", Vector3(.3, 1.7, -5.6), Vector3(2.0, 1.0, -12))
 	await llamadas("gomeria", Vector3(-14.34, 1.7, 1.9), Vector3(-13.6, 1.2, 7.6))
 	await llamadas("deposito", Vector3(7.28, 1.7, 2.12), Vector3(8.55, 1.24, 2.05))
-	await llamadas("bano", Vector3(11.26, 1.7, -2.36), Vector3(9.55, .96, -1.76))
+	await llamadas("bano", Vector3(11.26, 1.7, -2.36), Vector3(9.55, .96, -1.43))
 	j.gomeria._interruptor(true, false)
 	for v in VISTAS:
 		await foto(v[0], v[1], v[2], v[3])

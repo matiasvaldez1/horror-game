@@ -295,7 +295,7 @@ func ejecutar():
 	await medir("playon")
 	camara(Vector3(7.28, 1.7, 2.12), Vector3(8.55, 1.24, 2.05))
 	await medir("deposito")
-	camara(Vector3(11.26, 1.7, -2.36), Vector3(9.55, .96, -1.76))
+	camara(Vector3(11.26, 1.7, -2.36), Vector3(9.55, .96, -1.43))
 	await medir("bano")
 	camara(Vector3(-14.34, 1.7, 1.9), Vector3(-13.6, 1.2, 7.6))
 	await medir("gomeria")

@@ -274,7 +274,7 @@ func build(juego):
 	nuevo(
 		"jabon",
 		Copy.t("objeto.jabon"),
-		Vector3(9.78, .85, -1.84),
+		Vector3(9.78, .85, -1.51),
 		"caja",
 		Vector3(.08, .03, .05),
 		"#e9b9c4",

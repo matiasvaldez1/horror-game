@@ -403,13 +403,13 @@ func uno_por_uno():
 	verificar(no_repite("luz_bano"), "luz: no se repite")
 
 	# Agua: desde el baño no; desde la caja se oye correr y para justo antes de que Nico llegue.
-	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.76))
+	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.43))
 	verificar(not q.puede("agua"), "agua: adentro del baño no")
 	await poner(caja, mostrador)
 	verificar(q.puede("agua"), "agua: desde la caja sí")
 	disparar("agua")
 	verificar(q._agua.playing, "agua: corre")
-	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.76))
+	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.43))
 	q.paso(.1)
 	verificar(not q._agua.playing and is_equal_approx(j.edificio.chorro.scale.x, .009), "agua: al llegar ya no corre")
 	hablar()
@@ -540,7 +540,7 @@ func cruces():
 
 	# Agua: con la canilla abierta por Nico no hay agua «de la nada».
 	u.canilla = "cerrada"
-	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.76))
+	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.43))
 	j.usar(lavabo())
 	verificar(u.canilla == "abierta", "agua: Nico abre la canilla")
 	verificar(
@@ -548,7 +548,7 @@ func cruces():
 	)
 	await poner(caja, mostrador)
 	verificar(not q.puede("agua"), "agua: con la canilla abierta no")
-	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.76))
+	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.43))
 	j.usar(lavabo())
 	verificar(u.canilla == "cerrada" and not j.edificio.chorro.visible, "agua: Nico la cierra")
 	# Cerrada bien: el agua corre y, al llegar, Nico no dice que goteaba.
@@ -558,7 +558,7 @@ func cruces():
 	verificar(q.puede("agua"), "agua: cerrada, desde la caja sí")
 	q.disparar("agua")
 	q.espera = 1e9
-	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.76))
+	await poner(Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.43))
 	q.paso(.1)
 	verificar(not j.edificio.chorro.visible, "agua: cerrada bien, el chorro no queda a la vista")
 	verificar(j.edificio.chorro.scale.is_equal_approx(j.edificio.CHORRO_GOTA), "agua: el chorro vuelve a su tamaño")

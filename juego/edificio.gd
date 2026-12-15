@@ -392,16 +392,19 @@ func servicio():
 
 
 func sanitario():
-	g.box(self, Vector3(9.55, .74, -1.7), Vector3(.84, .21, .58), HUESO, true)
+	# El lavabo va amurado a la pared del espejo, con su pie de loza y el sifón a la vista.
+	g.box(self, Vector3(9.55, .74, -1.37), Vector3(.84, .21, .58), HUESO, true)
+	g.box(self, Vector3(9.55, .318, -1.25), Vector3(.2, .636, .24), HUESO, true)
+	g.cyl(self, Vector3(9.55, .5, -1.42), .022, .27, MARCO)
 	# La loza de arriba también es sólida: el jabón no se hunde en el lavabo.
-	g.box(self, Vector3(9.54, .843, -1.73), Vector3(.56, .013, .36), "#766e5e", true)
-	g.cyl(self, Vector3(9.54, .845, -1.7), .06, .018, MARCO)
-	g.cyl(self, Vector3(9.54, .947, -1.47), .031, .245, MARCO)
-	g.box(self, Vector3(9.54, 1.054, -1.55), Vector3(.067, .061, .22), "#a0a299")
+	g.box(self, Vector3(9.54, .843, -1.4), Vector3(.56, .013, .36), "#766e5e", true)
+	g.cyl(self, Vector3(9.54, .845, -1.37), .06, .018, MARCO)
+	g.cyl(self, Vector3(9.54, .947, -1.14), .031, .245, MARCO)
+	g.box(self, Vector3(9.54, 1.054, -1.22), Vector3(.067, .061, .22), "#a0a299")
 	g.box(self, Vector3(9.55, 1.54, -1.111), Vector3(.7, .76, .06), MARCO)
 	g.box(self, Vector3(9.55, 1.54, -1.16), Vector3(.63, .69, .04), "#687c76")
-	chorro = g.cyl(self, Vector3(9.54, .936, -1.635), .009, .19, "#94ccde", 5)
-	g.action(self, Vector3(9.55, .96, -1.76), Vector3(.94, .52, .76), "lavabo", Copy.t("mundo.prompt.cerrar_canilla"))
+	chorro = g.cyl(self, Vector3(9.54, .936, -1.305), .009, .19, "#94ccde", 5)
+	g.action(self, Vector3(9.55, .96, -1.43), Vector3(.94, .52, .76), "lavabo", Copy.t("mundo.prompt.cerrar_canilla"))
 	g.box(self, Vector3(9.94, .85, -3.59), Vector3(.49, .53, .26), HUESO, true)
 	g.cyl(self, Vector3(9.94, .245, -3.18), .29, .45, HUESO, 10)
 	g.cyl(self, Vector3(9.94, .493, -3.18), .31, .055, "#b6ae9a", 10)

@@ -128,7 +128,7 @@ func build(juego):
 	_camioneta_cuerpo.position = Vector3(0, .85, 0)
 	g.shape(_camioneta_cuerpo, CAMIONETA_CAJA)
 	_chorro = j.sonido.bucle("canilla_chorro", self, -13.0, 1.6)
-	_chorro.position = Vector3(9.54, .94, -1.65)
+	_chorro.position = Vector3(9.54, .94, -1.32)
 	g.fundir(self)
 
 
