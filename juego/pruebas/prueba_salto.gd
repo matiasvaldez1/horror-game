@@ -6,6 +6,7 @@ var fallos := 0
 var j
 var h
 const Escenas = preload("res://escenas_dev.gd")
+const Copy = preload("res://copy.gd")
 
 
 func _initialize():
@@ -227,6 +228,7 @@ func ejecutar():
 	await probar_descanso()
 	await probar_climax()
 	probar_cartas()
+	probar_consecuencias()
 	await probar_gracia()
 	await j.apagar_audio_de_prueba()
 	print("SALTO | fallos=", fallos)
@@ -381,6 +383,110 @@ func probar_cartas():
 					verificar(hora == "06:00", "última hora: " + detalle)
 					casos += 1
 	print("  carteles de final: ", casos, " combinaciones")
+
+
+## Lo que Nico dijo en la ventanilla y lo que habló con Mariana vuelve en las cartas: el duplicado
+## (carpeta o encargado), la ronda, el relevo anunciado, la consulta a Sergio, la hermana y el arqueo.
+func probar_consecuencias():
+	var casos := 0
+	var vendidos: Array[int] = j.mostrador.vendidos.duplicate()
+	j.mostrador.vendidos.clear()
+	for ruta in ["amanecer", "seguir"]:
+		for vale in [false, true]:
+			for ronda in [false, true]:
+				for relevo in [false, true]:
+					for consulta in [false, true]:
+						for hermana in [false, true]:
+							h.pidio = "comisaria" if ruta == "amanecer" else ""
+							h.abrio = ruta == "amanecer"
+							h.encaro = false
+							h.conto = false
+							h.callado = false
+							h.revelo_el = false
+							h.charla_viaje = false
+							h.protegi_vale = vale
+							h.le_pregunte = ronda
+							h.anuncie_relevo = relevo
+							h.consulte_vale = consulta
+							h.charla_hermana = hermana
+							h.armar_cartas(ruta)
+							var texto := str(h.cartas)
+							var detalle := (
+								"%s / encargado %s / ronda %s / relevo %s / consulta %s / hermana %s"
+								% [ruta, vale, ronda, relevo, consulta, hermana]
+							)
+							var amanecer: bool = ruta == "amanecer"
+							var duplicado := (
+								("final.amanecer.oficial." if amanecer else "final.seguir.0546_")
+								+ ("encargado" if vale else "carpeta")
+							)
+							verificar(Copy.t(duplicado) in texto, "duplicado: " + detalle)
+							verificar(("carpeta azul" in texto) == (not vale), "carpeta azul: " + detalle)
+							if amanecer:
+								verificar(
+									(
+										Copy.t(
+											(
+												"final.amanecer.oficial.ronda"
+												if ronda
+												else "final.amanecer.oficial.sin_ronda"
+											)
+										)
+										in texto
+									),
+									"ronda: " + detalle
+								)
+								verificar(
+									(Copy.t("final.amanecer.0600_relevo") in texto) == relevo, "relevo: " + detalle
+								)
+								verificar((Copy.t("final.amanecer.hermana") in texto) == hermana, "hermana: " + detalle)
+								verificar(
+									(Copy.t("final.amanecer.0430_sergio") in texto) == consulta, "Sergio: " + detalle
+								)
+							else:
+								verificar((Copy.t("final.seguir.0600_ronda") in texto) == ronda, "ronda: " + detalle)
+								verificar(
+									(Copy.t("final.seguir.0600_relevo") in texto) == (relevo and not ronda),
+									"relevo: " + detalle
+								)
+								verificar(
+									(Copy.t("final.seguir.0552_sergio") in texto) == consulta, "Sergio: " + detalle
+								)
+								verificar(not ("Vero" in texto), "la hermana no vuelve sin abrir: " + detalle)
+							verificar(
+								not ("señora" in texto or "F-100" in texto), "sin cartas de otras ramas: " + detalle
+							)
+							var hora := ""
+							for carta in h.cartas:
+								if carta[0] == "diario":
+									continue
+								verificar(carta[0] > hora, "orden de las horas: " + detalle)
+								hora = carta[0]
+							verificar(hora == "06:00", "última hora: " + detalle)
+							casos += 1
+	# El arqueo cuenta la plata que entró de verdad: nada, la venta del camionero o el vuelto que no esperó.
+	h.le_pregunte = false
+	h.anuncie_relevo = false
+	h.consulte_vale = false
+	h.armar_cartas("seguir")
+	verificar("cerraba en cero" in str(h.cartas[0]), "arqueo sin el camionero: " + str(h.cartas[0]))
+	for i in j.local.lugares.size():
+		if j.local.lugares[i].marca == "derbi":
+			j.mostrador.vendidos.append(i)
+	h.armar_cartas("seguir")
+	verificar(
+		"$ 6,70" in str(h.cartas[0]) and "al centavo" in str(h.cartas[0]),
+		"arqueo con el camionero: " + str(h.cartas[0])
+	)
+	h.marcas_ritmo.append([0.0, "02:00", "tareas", "cliente:sin_vuelto"])
+	h.armar_cartas("seguir")
+	verificar(
+		"$ 10,00" in str(h.cartas[0]) and "$ 3,30" in str(h.cartas[0]),
+		"arqueo con el vuelto que no esperó: " + str(h.cartas[0])
+	)
+	h.marcas_ritmo.pop_back()
+	j.mostrador.vendidos.assign(vendidos)
+	print("  consecuencias en las cartas: ", casos, " combinaciones")
 
 
 ## Quien venía pasando carteles con la E no se saltea el cierre ni arranca otra partida en la portada.

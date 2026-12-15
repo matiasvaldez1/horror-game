@@ -5,6 +5,9 @@ var a := {}
 var errores := 0
 var grafica := false
 var arbol: SceneTree
+## Desde las 03:12, cada diálogo queda en pantalla lo que tarda en leerse: el reloj de juego corre
+## y la historia no. Así la duración del clímax se mide como la viviría alguien que lee.
+var leyendo := false
 
 
 func revisar(ok: bool, detalle: String):
@@ -19,6 +22,8 @@ func paso(esperada: String):
 
 
 func tecla(k):
+	if leyendo and j.ui.modo == "dialogo" and k in [KEY_E, KEY_1, KEY_2, KEY_3]:
+		h.avanzar(1.5 + j.ui.texto.text.length() * .05)
 	var e := InputEventKey.new()
 	e.keycode = k
 	e.pressed = true
@@ -34,6 +39,9 @@ func mostrar(n: String):
 
 
 func usar(id: String, x: float, z: float):
+	# Leyendo, también camina: lo que tarda Nico en llegar a paso normal, con la noche corriendo.
+	if leyendo and j.ui.modo == "":
+		h.avanzar(Vector2(x - j.nico.position.x, z - j.nico.position.z).length() / 2.04)
 	j.nico.position = Vector3(x, 0, z)
 	j.nico.cam.look_at(a[id].global_position)
 	var blanco = j.nico.apuntar()
@@ -267,8 +275,17 @@ func ejecutar(juego) -> bool:
 	paso("descanso")
 	if intermedia:
 		revisar(j.playa._dormida.visible, "Mariana en el asiento de atrás")
+		revisar(not ("Sergio" in j.hud.texto.text), "nada anuncia la consulta del vale: " + j.hud.texto.text)
+		revisar(h.texto_accion("fijo") == "", "el fijo no dice para qué sirve")
+		h.accion("numeros")
+		revisar(
+			j.lectura == "numeros" and "carpeta azul" in j.hud.parrafo.text, "el papelito de Sergio al lado del fijo"
+		)
+		j.cerrar()
 		h.accion("fijo")
-		revisar(h.pendiente == "ser_vale", "se puede consultar lo del vale")
+		revisar(h.pendiente == "consulta", "el fijo da tono")
+		tecla(KEY_1)
+		revisar(h.pendiente == "ser_vale" and h.consulte_vale, "se puede consultar lo del vale")
 		tecla(KEY_1)
 		tecla(KEY_E)
 		h.accion("auto")
@@ -366,6 +383,53 @@ func ejecutar(juego) -> bool:
 		tecla(KEY_E)
 		tecla(KEY_E)
 	revisar(h.llama == "" and j.ui.modo == "", "colgar el fijo")
+	# Mariana en la hora muerta: baja del Renault, golpea la ventanilla, va al baño y vuelve a dormir.
+	for k in 90:
+		if h.vida in ["ventanilla", "listo"]:
+			break
+		await reloj(1.0)
+		await animar()
+	revisar(
+		h.vida == "ventanilla" and j.gente._actores["mariana"].raiz.visible, "Mariana golpea la ventanilla: " + h.vida
+	)
+	revisar(not j.playa._dormida.visible, "el asiento de atrás vacío mientras ella anda afuera")
+	revisar(h.texto_accion("ventana") == "Atender por ventanilla", "prompt de Mariana en la ventanilla")
+	revisar(h.etapa == "tareas", "mientras ella anda afuera no llega el cierre")
+	if alternativa:
+		# Nadie la atiende: no insiste y se va sola para el baño.
+		await reloj(h.VIDA_VENTANILLA + 1.0)
+		revisar(h.vida == "bano" and not h.charla_hermana, "sin charla se va sola al baño")
+	else:
+		usar("ventana", -1.44, -2.46)
+		await mostrar("mariana_ventanilla")
+		revisar(h.pendiente == "noche" and "baño" in j.ui.texto.text, "Mariana pregunta por el baño de afuera")
+		tecla(KEY_E)
+		revisar(h.pendiente == "senal", "pregunta si agarra el celular")
+		tecla(KEY_1)
+		revisar(h.pendiente == "hermana" and "Vero" in j.ui.texto.text, "habla de la hermana")
+		if intermedia:
+			tecla(KEY_1)
+			revisar(h.pendiente == "trabajo" and "Vasco" in j.ui.texto.text, "habla del trabajo en el taller")
+		else:
+			tecla(KEY_2)
+			revisar(h.pendiente == "fijo_gracias" and h.ofreci_fijo, "Nico le ofrece el fijo")
+		tecla(KEY_E)
+		revisar(h.vida == "bano" and h.charla_hermana, "después de la charla va al baño")
+	for k in 60:
+		if h.vida == "listo":
+			break
+		await reloj(2.0)
+		await animar()
+	revisar(
+		h.vida == "listo" and not j.gente._actores["mariana"].raiz.visible and j.playa._dormida.visible,
+		"Mariana vuelve a dormir al Renault"
+	)
+	if not alternativa and not intermedia:
+		# Lo del vale también se puede consultar en la hora muerta, y colgar sin llamar.
+		h.accion("fijo")
+		revisar(h.pendiente == "consulta", "el fijo da tono en la hora muerta")
+		tecla(KEY_2)
+		revisar(not h.consulte_vale and j.ui.modo == "", "colgar sin consultar")
 	for k in 20:
 		if h.etapa != "tareas":
 			break
@@ -404,9 +468,19 @@ func ejecutar(juego) -> bool:
 	if alternativa:
 		revisar(h.jugado > 200.0, "la telemetría retoma el tiempo guardado")
 	revisar(not j.playa._dormida.visible, "Mariana ya no está al volver a las 03:12")
-	await reloj(9.0)
-	await reloj(h.PARTIDA - 8.0)
-	await animar()
+	var desde_0312: float = h.jugado
+	leyendo = true
+	# Las 03:10 se escuchan: pasos, la camioneta del acceso, una puerta y recién ahí el Renault.
+	var tramos := []
+	for k in 30:
+		if h.etapa != "partida":
+			break
+		await reloj(2.0)
+		if not tramos.has(h.tramo):
+			tramos.append(h.tramo)
+		if j.playa.moviendo:
+			await animar()
+	revisar(tramos.has(2) and tramos.has(3), "la camioneta para en el acceso antes de que arranque el Renault")
 	paso("monitor")
 	if alternativa:
 		tecla(KEY_C)
@@ -428,6 +502,10 @@ func ejecutar(juego) -> bool:
 	await mostrar("hombre")
 	tecla(KEY_3 if alternativa else (KEY_1 if intermedia else KEY_2))
 	tecla(KEY_E)
+	revisar(
+		("una y media" in j.hud.texto.text) == intermedia,
+		"quien miró el Renault reconoce la campera: " + j.hud.texto.text
+	)
 	revisar(h.conto == (not alternativa and not intermedia), "conocimiento del visitante")
 	revisar(h.callado == alternativa, "respuesta neutral")
 	if alternativa:
@@ -455,7 +533,10 @@ func ejecutar(juego) -> bool:
 		tecla(KEY_E)
 	else:
 		usar("fijo", 1.11, 3.7)
-		for i in 3:
+		revisar(("rayita" in j.ui.texto.text) == (not intermedia), "la batería que cuidaba: " + j.ui.texto.text)
+		tecla(KEY_E)
+		revisar("Vero" in j.ui.texto.text, "no pudo ubicar a la hermana: " + j.ui.texto.text)
+		for i in 2:
 			tecla(KEY_E)
 	paso("duda")
 	if alternativa:
@@ -475,7 +556,9 @@ func ejecutar(juego) -> bool:
 		tecla(KEY_E)
 	else:
 		revisar(j.ui.opciones.size() == 2, "sin pista no hay F-100")
-		tecla(KEY_E)
+		# La intermedia le anuncia el relevo: «El encargado. Está por llegar».
+		tecla(KEY_2 if intermedia else KEY_E)
+		revisar(h.anuncie_relevo == intermedia, "anunciar el relevo")
 	revisar(h.pendiente == "duplicado", "quiere una copia del vale con la hora")
 	tecla(KEY_2 if intermedia else KEY_1)
 	revisar(h.protegi_vale == intermedia and h.pendiente == "insiste", "insiste según la respuesta")
@@ -504,11 +587,19 @@ func ejecutar(juego) -> bool:
 		paso("arqueo")
 		usar("caja", -.16, 3.45)
 		revisar(h.pendiente == "arqueo", "arqueo en la caja")
+		revisar("$ 6,70" in j.ui.texto.text, "el arqueo cuenta la venta del camionero: " + j.ui.texto.text)
 		tecla(KEY_2)
 		paso("arqueo")
 		usar("caja", -.16, 3.45)
 		tecla(KEY_1)
 		revisar(h.cartas.has(["diario"]), "el diario días después")
+		var cartas := str(h.cartas)
+		revisar("$ 6,70" in cartas and "al centavo" in cartas, "el arqueo cierra con la plata del camionero: " + cartas)
+		revisar("carpeta azul" in cartas, "el duplicado en la carpeta: " + cartas)
+		revisar(not ("si yo estaba solo" in cartas) and not h.le_pregunte, "sin preguntar en la ronda: " + cartas)
+		var climax: float = h.jugado - desde_0312
+		print("CLÍMAX  03:12 → arqueo  %.0f s (%.1f min)" % [climax, climax / 60.0])
+		leyendo = false
 		await final("seguir")
 	else:
 		tecla(KEY_1)
@@ -541,13 +632,26 @@ func ejecutar(juego) -> bool:
 			tecla(KEY_E)
 			revisar(h.pidio == "comisaria", "llamar a la comisaría")
 		paso("retirada")
-		await reloj(9.0)
-		await reloj(13.0)
-		await reloj(18.0)
-		await animar()
-		await animar()
-		await reloj(.1)
+		# Con Mariana adentro, él rodea el local, prueba la chapa y la nombra antes de irse.
+		var vistos := []
+		for k in 160:
+			if h.etapa != "retirada":
+				break
+			await reloj(1.0)
+			if j.hud.texto.text != "" and not vistos.has(j.hud.texto.text):
+				vistos.append(j.hud.texto.text)
+			if j.gente.en_camino("hombre") or j.playa.moviendo:
+				await animar()
+		var dicho := str(vistos)
+		revisar("picaporte" in dicho and "Ya sé que estás" in dicho, "el hombre prueba la chapa: " + dicho)
+		revisar(("carpeta azul" in dicho) == (not intermedia), "señala la carpeta del vale: " + dicho)
+		revisar(("encargado que mañana" in dicho) == intermedia, "el vale se lo pide al encargado: " + dicho)
+		revisar(("Miró el reloj" in dicho) == intermedia, "el relevo anunciado: " + dicho)
 		paso("planilla")
+		var climax: float = h.jugado - desde_0312
+		print("CLÍMAX  03:12 → planilla  %.0f s (%.1f min)" % [climax, climax / 60.0])
+		revisar(climax >= 360.0 and climax <= 480.0, "el clímax dura de 6 a 8 minutos: %.0f s" % climax)
+		leyendo = false
 		revisar(not j.gente._actores["hombre"].raiz.visible and j.playa._estado == "ruta", "el hombre se fue")
 		if grafica:
 			j.nico.position = Vector3(.8, 0, 3.5)
@@ -557,7 +661,15 @@ func ejecutar(juego) -> bool:
 		revisar(h.pendiente == "firma", "firmar la planilla")
 		tecla(KEY_E)
 		revisar(not h.cartas.has(["diario"]), "amanecer sin diario")
-		revisar(("panadería" in str(h.cartas)) == intermedia, "la charla vuelve en el final")
+		var cartas := str(h.cartas)
+		revisar(("panadería" in cartas) == intermedia, "la charla vuelve en el final")
+		revisar("Vero" in cartas, "la hermana vuelve en el final: " + cartas)
+		revisar(("carpeta azul" in cartas) == (not intermedia), "el duplicado en la carpeta: " + cartas)
+		revisar(("lo daba el encargado" in cartas) == intermedia, "el duplicado con el encargado: " + cartas)
+		revisar(("si yo estaba solo" in cartas) == intermedia, "lo que preguntó en la ronda: " + cartas)
+		revisar(("casi nada" in cartas) == (not intermedia), "sin preguntar en la ronda: " + cartas)
+		revisar(("me estabas esperando" in cartas) == intermedia, "el relevo anunciado: " + cartas)
+		revisar(("a la casa" in cartas) == intermedia, "la consulta del vale vuelve en el final: " + cartas)
 		await final("amanecer")
 	# Telemetría: una fila por etapa, tareas y visitas, con el final al pie.
 	var csv := FileAccess.get_file_as_string(h.ritmo)
