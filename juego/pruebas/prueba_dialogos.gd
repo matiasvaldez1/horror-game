@@ -1,5 +1,6 @@
 extends SceneTree
 ## Encuadre, vuelta al juego y capturas durante una conversación y la pausa.
+const Copy = preload("res://copy.gd")
 const Escenas = preload("res://escenas_dev.gd")
 var j
 var fallos := 0
@@ -50,6 +51,58 @@ func foto(con_interfaz: bool):
 	print("  captura ", ruta)
 
 
+## La caja de diálogo entra en pantalla: el texto cabe en su lugar, no pisa el nombre ni las respuestas,
+## y las respuestas no se pisan entre sí.
+func revisar_caja(caso: String):
+	var ui = j.ui
+	var t: Label = ui.texto
+	var renglones := t.get_line_count()
+	var alto := renglones * t.get_line_height() + (renglones - 1) * t.get_theme_constant("line_spacing")
+	var pantalla := Rect2(0, 0, 1152, 648)
+	var caja := Rect2(t.global_position, t.size)
+	verificar(alto <= t.size.y + 1, caso + ": el texto cabe en su caja (%d > %d)" % [alto, t.size.y])
+	verificar(pantalla.encloses(caja), caso + ": el texto queda en pantalla " + str(caja))
+	if renglones > 1:
+		verificar(t.text.length() / float(renglones) <= 76.0, caso + ": renglones de lectura cómoda")
+	var nombre := Rect2(ui.cabecera.global_position, ui.cabecera.size)
+	verificar(nombre.end.y <= caja.position.y, caso + ": el nombre va arriba del texto")
+	verificar(pantalla.encloses(nombre), caso + ": el nombre queda en pantalla")
+	var antes := caja
+	for b in ui.botones:
+		var r := Rect2(b.global_position, b.size)
+		verificar(pantalla.encloses(r), caso + ": respuesta en pantalla " + str(r))
+		verificar(r.position.y >= antes.end.y, caso + ": respuestas sin pisarse " + b.text)
+		var texto_b: Vector2 = b.get_theme_font("font").get_string_size(
+			b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")
+		)
+		verificar(texto_b.y <= r.size.y, caso + ": la respuesta cabe en su renglón")
+		antes = r
+	verificar(ui.velo.global_position.y < nombre.position.y, caso + ": el velo empieza arriba del nombre")
+
+
+## Letra Grande a 1152x648 con la línea más larga y tres respuestas, y el cambio de letra con la charla abierta.
+func letra_grande():
+	var h = j.historia
+	var larga: String = Copy.t("relevo.rel_caja") + " " + Copy.t("relevo.rel_lista") + " " + Copy.t("relevo.rel_mate")
+	var tres := [Copy.t("madrugada.agua.r1"), Copy.t("madrugada.agua.r2"), Copy.t("madrugada.agua.r3")]
+	for letra in ["Chico", "Normal", "Grande"]:
+		j.hud.reescalar(j, j.hud.ESCALAS[letra])
+		h.hablar("prueba_caja", Copy.t("quien.voz_otro_lado_chapa"), larga, tres)
+		j.ui.completar()
+		await process_frame
+		verificar(j.ui.texto.get_line_count() >= 3, letra + ": la línea larga ocupa varios renglones")
+		revisar_caja(letra)
+	# Con la charla abierta, pasar de Grande a Chico rearma la caja sin cortar la frase.
+	var texto: Label = j.ui.texto
+	j.hud.reescalar(j, j.hud.ESCALAS["Chico"])
+	await process_frame
+	verificar(j.ui.texto == texto, "la frase sigue al cambiar la letra")
+	revisar_caja("Grande a Chico")
+	j.hud.reescalar(j, j.hud.ESCALAS["Normal"])
+	h.jugar()
+	await process_frame
+
+
 func charla(id: String):
 	var cam: Camera3D = j.nico.cam
 	var origen: Vector3 = j.nico.position
@@ -65,6 +118,7 @@ func charla(id: String):
 	verificar(absf(lugar.x - .5) < .12 and lugar.y > .25 and lugar.y < .49, "ojos por encima del diálogo de " + id)
 	verificar(cam.fov <= j.nico.campo_visual and cam.fov >= 36.0, "campo de visión de " + id)
 	verificar(origen.distance_to(j.nico.position) < .05, "Nico se queda en su lugar")
+	revisar_caja(id)
 	await foto(true)
 	var antes := cam.fov
 	h.responder(0)
@@ -107,6 +161,7 @@ func ejecutar():
 	j.gente.ocultar("sergio")
 	Escenas.iniciar(j, 2, true, false)
 	await charla("mariana")
+	await letra_grande()
 	j.conversacion.empezar("mariana")
 	await create_timer(.15).timeout
 	j.conversacion.cortar()

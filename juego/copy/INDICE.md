@@ -7,27 +7,27 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## portada
 
-- `portada.ruta_3_km` — juego/copy/textos.md:19 — juego/pantallas.gd:141  
+- `portada.ruta_3_km` — juego/copy/textos.md:19 — juego/pantallas.gd:175  
   RUTA 3   /   KM 412
-- `portada.turno_noche` — juego/copy/textos.md:22 — juego/pantallas.gd:142  
+- `portada.turno_noche` — juego/copy/textos.md:22 — juego/pantallas.gd:176  
   TURNO NOCHE
-- `portada.despertame_tres_media` — juego/copy/textos.md:26 — juego/pantallas.gd:144  
+- `portada.despertame_tres_media` — juego/copy/textos.md:26 — juego/pantallas.gd:178  
   Despertame a las tres y media
-- `portada.empezar_historia` — juego/copy/textos.md:29 — juego/pantallas.gd:145  
+- `portada.empezar_historia` — juego/copy/textos.md:29 — juego/pantallas.gd:179  
   Empezar la historia
-- `portada.retomar_03_12` — juego/copy/textos.md:32 — juego/episodio.gd:262, juego/pantallas.gd:147  
+- `portada.retomar_03_12` — juego/copy/textos.md:32 — juego/episodio.gd:262, juego/pantallas.gd:181  
   Retomar a las 03:12
-- `portada.explorar_estacion` — juego/copy/textos.md:35 — juego/episodio.gd:250, juego/pantallas.gd:150  
+- `portada.explorar_estacion` — juego/copy/textos.md:35 — juego/episodio.gd:250, juego/pantallas.gd:184  
   Explorar la estación
-- `portada.ajustes` — juego/copy/textos.md:38 — juego/episodio.gd:243, juego/pantallas.gd:151  
+- `portada.ajustes` — juego/copy/textos.md:38 — juego/episodio.gd:243, juego/pantallas.gd:185  
   Ajustes
-- `portada.salir` — juego/copy/textos.md:41 — juego/episodio.gd:246, juego/pantallas.gd:151  
+- `portada.salir` — juego/copy/textos.md:41 — juego/episodio.gd:246, juego/pantallas.gd:185  
   Salir
-- `portada.f1_panel_desarrollo` — juego/copy/textos.md:44 — juego/pantallas.gd:154  
+- `portada.f1_panel_desarrollo` — juego/copy/textos.md:44 — juego/pantallas.gd:188  
   F1   Panel de desarrollo
-- `portada.14_nov_2006` — juego/copy/textos.md:47 — juego/pantallas.gd:155  
+- `portada.14_nov_2006` — juego/copy/textos.md:47 — juego/pantallas.gd:189  
   14 NOV 2006
-- `portada.version` — juego/copy/textos.md:50 — juego/pantallas.gd:157  
+- `portada.version` — juego/copy/textos.md:50 — juego/pantallas.gd:191  
   PRUEBA  {version}
 
 ## intro
@@ -36,7 +36,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   MARTES 14 DE NOVIEMBRE DE 2006   ·   RUTA 3, KM 412
 - `intro.relato` — juego/copy/textos.md:61 — juego/episodio.gd:145  
   Llovía desde la tarde. Esa lluvia finita del sur de la pr…
-- `intro.continuar` — juego/copy/textos.md:72 — juego/pantallas.gd:274  
+- `intro.continuar` — juego/copy/textos.md:72 — juego/pantallas.gd:428  
   E   Continuar
 
 ## relevo
@@ -1196,19 +1196,19 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Todavía cobro de noche. Cuando golpean dos veces, tardo e…
 - `final.diario.cuerpo` — juego/copy/textos.md:1928 — juego/episodio.gd:1835  
   Su familia pidió colaboración para dar con el paradero de…
-- `final.diario.regional` — juego/copy/textos.md:1933 — juego/pantallas.gd:328  
+- `final.diario.regional` — juego/copy/textos.md:1933 — juego/pantallas.gd:482  
   EL REGIONAL
-- `final.diario.fecha` — juego/copy/textos.md:1936 — juego/pantallas.gd:329  
+- `final.diario.fecha` — juego/copy/textos.md:1936 — juego/pantallas.gd:483  
   {fecha}   ·   Edición del sur
-- `final.diario.policiales_ruta_3` — juego/copy/textos.md:1939 — juego/pantallas.gd:332  
+- `final.diario.policiales_ruta_3` — juego/copy/textos.md:1939 — juego/pantallas.gd:486  
   POLICIALES   /   RUTA 3
-- `final.diario.cualquier_dato_comisaria` — juego/copy/textos.md:1942 — juego/pantallas.gd:339  
+- `final.diario.cualquier_dato_comisaria` — juego/copy/textos.md:1942 — juego/pantallas.gd:493  
   Cualquier dato, a la comisaría más cercana o al 911.
-- `final.diario.seguir` — juego/copy/textos.md:1945 — juego/pantallas.gd:340  
+- `final.diario.seguir` — juego/copy/textos.md:1945 — juego/pantallas.gd:494  
   E   Seguir
-- `final.turno_noche` — juego/copy/textos.md:1948 — juego/pantallas.gd:348  
+- `final.turno_noche` — juego/copy/textos.md:1948 — juego/pantallas.gd:502  
   TURNO NOCHE
-- `final.pie` — juego/copy/textos.md:1951 — juego/pantallas.gd:355  
+- `final.pie` — juego/copy/textos.md:1951 — juego/pantallas.gd:509  
   Prueba {version}   ·   Ruta 3, km 412   ·   14 NOV 2006
 
 ## quien
@@ -1744,19 +1744,19 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Hora y minutos
 - `celular.silencie_alarma` — juego/copy/textos.md:2818 — juego/episodio.gd:911  
   Silencié la alarma.
-- `celular.marca` — juego/copy/textos.md:2821 — juego/pantallas.gd:241  
+- `celular.marca` — juego/copy/textos.md:2821 — juego/pantallas.gd:395  
   T E L S U R
-- `celular.pantalla` — juego/copy/textos.md:2824 — juego/pantallas.gd:244  
+- `celular.pantalla` — juego/copy/textos.md:2824 — juego/pantallas.gd:398  
   ▮▮▮   SUR     {hora}  ▰
-- `celular.despertador` — juego/copy/textos.md:2827 — juego/pantallas.gd:246  
+- `celular.despertador` — juego/copy/textos.md:2827 — juego/pantallas.gd:400  
   Despertador
-- `celular.volver` — juego/copy/textos.md:2830 — juego/pantallas.gd:251  
+- `celular.volver` — juego/copy/textos.md:2830 — juego/pantallas.gd:405  
   Volver
-- `celular.c_guardar_celular` — juego/copy/textos.md:2833 — juego/pantallas.gd:263  
+- `celular.c_guardar_celular` — juego/copy/textos.md:2833 — juego/pantallas.gd:417  
   C   /   Guardar el celular
-- `celular.borrar` — juego/copy/textos.md:2836 — juego/pantallas.gd:255  
+- `celular.borrar` — juego/copy/textos.md:2836 — juego/pantallas.gd:409  
   Borrar
-- `celular.ok` — juego/copy/textos.md:2839 — juego/pantallas.gd:255  
+- `celular.ok` — juego/copy/textos.md:2839 — juego/pantallas.gd:409  
   OK
 
 ## exploracion
@@ -1874,5 +1874,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## ui
 
-- `ui.dialogo.teclas` — juego/copy/textos.md:3019 — juego/pantallas.gd:178  
+- `ui.dialogo.teclas` — juego/copy/textos.md:3019 — juego/pantallas.gd:240  
   ↑ ↓  ·  E
+- `ui.dialogo.seguir` — juego/copy/textos.md:3022 — juego/pantallas.gd:240  
+  E

@@ -22,6 +22,12 @@ var indicacion: Label
 var base: Control
 var cabecera: Label
 var texto: Label
+## Caja de diálogo: velo de abajo, filete junto al nombre, números de las respuestas y teclas.
+var velo: TextureRect
+var filete: TextureRect
+var numeros: Array[Label] = []
+var teclas: Label
+var _escala := 1.0
 var escribiendo := false
 var instantaneo := false
 var _letras := 0.0
@@ -34,6 +40,14 @@ const COBRE := Color("#f2ac6c")
 const MARFIL := Color("#f0e6d1")
 const TINTA := Color("#181e1a")
 const VERDE := Color("#b5c779")
+const NOCHE := Color("#04070a")
+## El nombre de quien habla toma el color de su voz; el teléfono y Nico quedan en cobre.
+const VOCES := {
+	"diego": Color("#eab46a"),
+	"mariana": Color("#ec9f8c"),
+	"hombre": Color("#9fc2b4"),
+	"ruben": Color("#d9b77f"),
+}
 
 
 func montar(h):
@@ -114,11 +128,31 @@ func apuntar(i: int):
 	seleccion = posmod(i, botones.size())
 	for j in botones.size():
 		var activo: bool = j == seleccion
+		if modo == "dialogo":
+			_marcar(j, activo)
+			continue
 		botones[j].text = ("  >  " if activo else "     ") + opciones[j]
 		botones[j].add_theme_color_override("font_color", COBRE if activo else MARFIL)
 		var e := estilo(Color("#372b20ea") if activo else Color.TRANSPARENT)
 		botones[j].add_theme_stylebox_override("normal", e)
 		botones[j].add_theme_stylebox_override("hover", e)
+
+
+## Respuesta de diálogo: la elegida se enciende en cobre con una raya a la izquierda; el resto, en marfil.
+func _marcar(j: int, activo: bool):
+	var e := estilo(Color(COBRE, .13) if activo else Color.TRANSPARENT, 3)
+	e.content_margin_left = 40
+	e.content_margin_right = 12
+	if activo:
+		e.border_width_left = 2
+		e.border_color = COBRE
+	for estado in ["normal", "hover", "pressed"]:
+		botones[j].add_theme_stylebox_override(estado, e)
+	var c: Color = COBRE if activo else Color(MARFIL, .86)
+	for estado in ["", "hover_", "pressed_"]:
+		botones[j].add_theme_color_override("font_" + estado + "color", c)
+	if j < numeros.size():
+		numeros[j].add_theme_color_override("font_color", Color(COBRE, .9) if activo else Color(MARFIL, .4))
 
 
 func elegir(lista: Array, x: int, y: int, w: int, paso: int):
@@ -167,30 +201,149 @@ func portada(continuar: bool):
 
 func dialogo(quien: String, linea: String, respuestas: Array, voz := "", seguido := false):
 	iniciar("dialogo")
-	var alto: int = 108 + respuestas.size() * 31
-	var top: int = 622 - alto
-	fondo(146, top, 860, alto, Color("#080c0df0"))
-	fondo(146, top, 3, alto, COBRE)
-	cabecera = hud.a_maquina(rotulo(quien, 176, top + 10, 700, 24, 14, COBRE))
-	texto = rotulo(linea, 176, top + 36, 800, 60, 16)
+	var tono: Color = VOCES.get(voz, COBRE)
+	# Un velo que sube desde las barras de cine: la escena se sigue viendo arriba del texto.
+	velo = TextureRect.new()
+	velo.texture = degrade(
+		[Color(NOCHE, 0), Color(NOCHE, .62), Color(NOCHE, .84), Color(NOCHE, .94)], [0.0, .26, .55, 1.0], true
+	)
+	velo.stretch_mode = TextureRect.STRETCH_SCALE
+	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	base.add_child(velo)
+	cabecera = hud.a_maquina(rotulo(quien, 0, 0, 10, 10, 16, tono))
+	cabecera.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_sombra(cabecera, 3)
+	filete = TextureRect.new()
+	filete.texture = degrade([Color(tono, .55), Color(tono, 0)], [0.0, 1.0], false)
+	filete.stretch_mode = TextureRect.STRETCH_SCALE
+	filete.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	base.add_child(filete)
+	texto = rotulo(linea, 0, 0, 10, 10, 19)
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	elegir(respuestas, 164, top + 98, 812, 31)
-	rotulo(Copy.t("ui.dialogo.teclas"), 880, top + 10, 100, 24, 12, Color("#adb4a7"))
+	texto.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	texto.add_theme_constant_override("line_spacing", 5)
+	_sombra(texto, 4)
+	opciones = respuestas
+	numeros.clear()
+	for i in respuestas.size():
+		var b: Button = boton(respuestas[i], 0, 0, 10, 10, func(): aceptada.emit(i))
+		hud.medida(b, 16)
+		b.add_theme_constant_override("outline_size", 4)
+		b.add_theme_color_override("font_outline_color", Color(0, 0, 0, .5))
+		b.mouse_entered.connect(func(): apuntar(i))
+		botones.append(b)
+		# Las respuestas llevan el número con que se eligen; con una sola no hace falta.
+		var n := rotulo(str(i + 1) if respuestas.size() > 1 else "", 0, 0, 10, 10, 13, Color(MARFIL, .45), true)
+		n.add_theme_font_override("font", hud.mono)
+		n.reparent(b, false)
+		numeros.append(n)
+	var ayuda := Copy.t("ui.dialogo.teclas") if respuestas.size() > 1 else Copy.t("ui.dialogo.seguir")
+	teclas = rotulo(ayuda, 0, 0, 10, 10, 12)
+	teclas.add_theme_color_override("font_color", Color(MARFIL, .7))
+	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	teclas.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_sombra(teclas, 3)
+	apuntar(0)
+	acomodar()
 	_voz = voz
 	if not seguido and not instantaneo:
 		base.modulate.a = 0.0
-		base.position.y = 22
+		base.position.y = 18
 		var t := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		t.tween_property(base, "modulate:a", 1.0, .28)
 		t.tween_property(base, "position:y", 0.0, .32)
 	if instantaneo:
+		_mostrar_respuestas(false)
 		return
-	# El texto entra letra por letra y las respuestas aparecen al final.
+	# El texto entra letra por letra y las respuestas aparecen al final, en el lugar que ya tenían.
 	escribiendo = true
 	_letras = -4.0 if not seguido else 0.0
 	texto.visible_characters = 0
 	for b in botones:
 		b.hide()
+	teclas.hide()
+
+
+## Sombra corrida y un borde suave: la letra se sostiene sobre el velo y sobre la escena.
+func _sombra(l: Control, borde: int):
+	l.add_theme_constant_override("outline_size", borde)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, .45))
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .7))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.add_theme_constant_override("shadow_outline_size", 5)
+
+
+func degrade(colores: Array, puntos: Array, vertical: bool) -> GradientTexture2D:
+	var g := Gradient.new()
+	g.colors = PackedColorArray(colores)
+	g.offsets = PackedFloat32Array(puntos)
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = 4 if vertical else 128
+	t.height = 128 if vertical else 4
+	t.fill_to = Vector2(0, 1) if vertical else Vector2(1, 0)
+	return t
+
+
+## Arma la caja de abajo hacia arriba según el tamaño de letra de Ajustes. Una columna centrada de
+## unos 65 caracteres, con el mismo aire entre nombre, frase y respuestas en cualquier tamaño.
+func acomodar():
+	if modo != "dialogo" or not is_instance_valid(texto):
+		return
+	_escala = hud.escala
+	var e: float = hud.escala
+	var ancho := roundf(clampf(530.0 * e, 440.0, 640.0))
+	var x := roundf((1152.0 - ancho) * .5)
+	var aire := roundf(12.0 * e)
+	var fila := roundf(31.0 * e)
+	var y := 648.0 - 24.0 - fila * botones.size()
+	for i in botones.size():
+		var b := botones[i]
+		b.position = Vector2(x - 12, y + i * fila)
+		b.size = Vector2(ancho + 24, fila - 3)
+		numeros[i].position = Vector2(4, 0)
+		numeros[i].size = Vector2(28, fila - 3)
+	texto.position.x = x
+	texto.size = Vector2(ancho, 0)
+	var renglones := maxi(1, texto.get_line_count())
+	var alto := renglones * texto.get_line_height() + (renglones - 1) * texto.get_theme_constant("line_spacing")
+	texto.size.y = alto
+	y -= aire + alto
+	texto.position.y = y
+	var nombre := roundf(22.0 * e)
+	y -= roundf(8.0 * e) + nombre
+	cabecera.position = Vector2(x, y)
+	cabecera.size = Vector2(ancho * .7, nombre)
+	var largo := cabecera.get_theme_font("font").get_string_size(
+		cabecera.text, HORIZONTAL_ALIGNMENT_LEFT, -1, cabecera.get_theme_font_size("font_size")
+	)
+	var pie := roundf(70.0 * e)
+	filete.position = Vector2(x + largo.x + 14, y + roundf(nombre * .55))
+	filete.size = Vector2(maxf(24.0, ancho - largo.x - 30 - pie), 1)
+	teclas.position = Vector2(x + ancho - pie, y + 2)
+	teclas.size = Vector2(pie, nombre)
+	# El velo empieza bastante más arriba del nombre para que el borde no se note.
+	velo.position = Vector2(0, y - 110)
+	velo.size = Vector2(1152, 648 - velo.position.y)
+
+
+func _mostrar_respuestas(suave: bool):
+	for i in botones.size():
+		var b := botones[i]
+		if not is_instance_valid(b):
+			continue
+		b.show()
+		if suave:
+			b.modulate.a = 0.0
+			b.create_tween().tween_property(b, "modulate:a", 1.0, .18).set_delay(.04 * i)
+	if is_instance_valid(teclas):
+		teclas.show()
+		teclas.modulate.a = 0.0
+		# Respira despacio: avisa que se puede seguir sin llamar la atención.
+		var t := teclas.create_tween().set_loops()
+		t.tween_property(teclas, "modulate:a", 1.0, .9)
+		t.tween_property(teclas, "modulate:a", .45, .9)
 
 
 func completar():
@@ -199,14 +352,15 @@ func completar():
 	escribiendo = false
 	if is_instance_valid(texto):
 		texto.visible_characters = -1
-	for b in botones:
-		if is_instance_valid(b):
-			b.show()
+	_mostrar_respuestas(true)
 	apuntar(seleccion)
 
 
 func _process(dt: float):
 	gracia = maxf(0.0, gracia - dt)
+	# Cambiar el tamaño de letra en Ajustes con una charla abierta rearma la caja.
+	if modo == "dialogo" and _escala != hud.escala:
+		acomodar()
 	if modo == "corte" and is_instance_valid(_relato) and not relato_listo:
 		_escribir_relato(dt)
 	if not escribiendo:

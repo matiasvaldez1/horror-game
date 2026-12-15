@@ -3018,3 +3018,6 @@ Volver  [Esc]
 
 `ui.dialogo.teclas`
 ↑ ↓  ·  E
+
+`ui.dialogo.seguir`
+E
