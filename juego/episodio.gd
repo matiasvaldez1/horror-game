@@ -26,6 +26,19 @@ const TELEFONO = Vector3(1.25, 0, 3.05)
 const MINIMO_TURNO := 300.0
 const DESCANSO := 170.0
 const MINIMO_TAREAS := 330.0
+## Respiro después de cada tarea: nada nuevo pasa mientras corre.
+const RESPIRO := 40.0
+## Director de ritmo (ver `pulso`): los pisos y el respiro se estiran un poco para quien va apurado
+## y se achican para quien ya lleva mucho en el tramo o está quieto con la lista a medias.
+## Nadie espera de más ni se apura sin querer.
+const PULSO_APURADO := 1.15
+const PULSO_TOPE := .65
+## Va apurado quien terminó la parte de la lista del tramo antes de esta fracción del piso.
+const APURADO := .6
+## Pasado el piso, cuánto más (en fracción del piso) hasta comprimir del todo.
+const PULSO_LARGO := .6
+## Segundos quieto con la lista a medias: desde el primero se empieza a comprimir y en el segundo, al tope.
+const PULSO_QUIETO := Vector2(25.0, 120.0)
 ## Hasta dónde se arrastra la hora de pantalla sin lo de antes de que venga gente (01:12).
 const TOPE_TURNO := 72.0
 ## Hora muerta: el camionero llega a los tantos segundos de tareas, y el fijo suena
@@ -149,6 +162,11 @@ var proximo_aviso := 0.0
 var intentos := 0
 ## Segundos de respiro después de cada tarea: nada nuevo pasa mientras corre.
 var calma := 0.0
+## Director de ritmo: cuándo quedó la lista del tramo, cuánto estuvo quieto Nico con la lista a medias
+## y el pulso con que terminó el turno (el descanso lo hereda, nunca más largo).
+var lista_en := -1.0
+var quieto_lista := 0.0
+var pulso_turno := 1.0
 var manos_desde := -1.0
 var marca := 0.0
 ## Hora de ficción en minutos desde la medianoche. Avanza sola, sin saltos.
@@ -226,14 +244,16 @@ func preparar(juego, actores, pantallas):
 			if etapa == "intro":
 				intro_seguir = true
 	)
-	j.tareas.hecha.connect(func(_id): calma = 40.0)
 	j.tareas.hecha.connect(
 		func(id):
 			sin_avance = 0.0
 			medir("tarea:" + id)
 			# La parte de la lista que este tramo esperaba ya está: desde acá corre la calma.
 			if etapa in ["turno", "tareas"] and j.tareas.tramo(id) in [etapa, "turno"] and j.tareas.obligatorias(etapa):
+				if lista_en < 0.0:
+					lista_en = reloj
 				medir("lista:" + etapa)
+			calma = respiro()
 	)
 	ui.pip.connect(audio.voz)
 	# La boca de quien habla sigue cada sílaba; si Nico se les viene encima, reaccionan.
@@ -337,9 +357,12 @@ func elegir_modo(opcion: String):
 		j.local.venta(false, false)
 		playa.campera(false)
 		playa.carga(0)
-		sesion = Time.get_datetime_string_from_system()
+		# La fecha sola choca si dos partidas empiezan en el mismo segundo (o se juntan CSV de varias personas).
+		sesion = Time.get_datetime_string_from_system() + "-%04x" % (randi() % 0x10000)
 		jugado = 0.0
+		pulso_turno = 1.0
 		marcas_ritmo.clear()
+		medir("sesion:" + j.registro.cabecera(j))
 		if opcion == Copy.t("portada.retomar_03_12"):
 			tarde()
 		else:
@@ -351,6 +374,9 @@ func elegir_modo(opcion: String):
 
 
 func cambio(nueva: String, hora: String = "", nota: String = ""):
+	var etapa_antes := etapa
+	if etapa_antes == "turno" and nueva != "turno":
+		pulso_turno = pulso("turno")
 	etapa = nueva
 	manos_desde = -1.0
 	reloj = 0
@@ -373,6 +399,9 @@ func cambio(nueva: String, hora: String = "", nota: String = ""):
 		llamadas.clear()
 	if nueva in ["turno", "tareas"]:
 		sin_avance = 0.0
+	# Si la parte de la lista de este tramo ya estaba hecha, llegó sobrado.
+	lista_en = 0.0 if nueva in ["turno", "tareas"] and j.tareas.obligatorias(nueva) else -1.0
+	quieto_lista = 0.0
 	medir("etapa")
 	cambio_etapa.emit(etapa)
 	ambientar(etapa)
@@ -435,14 +464,56 @@ func libre() -> bool:
 
 
 ## El margen empieza cuando la escena ya puede avanzar. Tener el mate en la mano
-## no debe congelar la noche ni hacer que le saquemos nada al jugador.
+## no debe congelar la noche ni hacer que le saquemos nada al jugador. El director lo estira
+## para quien viene apurado; nunca lo acorta: lo que Nico tiene en la mano no se lo apuramos.
 func puede_avanzar(listo: bool, margen: float) -> bool:
 	if not listo:
 		manos_desde = -1.0
 		return false
 	if manos_desde < 0.0:
 		manos_desde = reloj
-	return libre() or reloj - manos_desde >= margen
+	return libre() or reloj - manos_desde >= margen * maxf(pulso(), 1.0)
+
+
+## Director de ritmo. Cuánto se estiran (más de 1) o se achican (menos de 1) el piso del tramo, el
+## descanso y el respiro según cómo viene este jugador:
+##   · terminó la parte de la lista del tramo antes del APURADO del piso: PULSO_APURADO, un poco más
+##     de aire antes de que llegue gente;
+##   · ya pasó el piso de largo o estuvo quieto con la lista a medias: baja hasta PULSO_TOPE, lo que
+##     sigue llega antes. Gana la compresión mayor de las dos.
+## El descanso hereda el pulso del turno, pero nunca dura más que DESCANSO.
+func pulso(tramo: String = "") -> float:
+	if tramo == "":
+		tramo = etapa
+	if tramo == "descanso":
+		return minf(pulso_turno, 1.0)
+	if tramo not in ["turno", "tareas"] or tramo != etapa:
+		return 1.0
+	var base := MINIMO_TURNO if tramo == "turno" else MINIMO_TAREAS
+	var f := PULSO_APURADO if lista_en >= 0.0 and lista_en < base * APURADO else 1.0
+	var largo := clampf((reloj - base * f) / (base * PULSO_LARGO), 0.0, 1.0)
+	var trabado := clampf((quieto_lista - PULSO_QUIETO.x) / (PULSO_QUIETO.y - PULSO_QUIETO.x), 0.0, 1.0)
+	return lerpf(f, PULSO_TOPE, maxf(largo, trabado))
+
+
+## El piso del tramo con el pulso de este jugador.
+func piso(tramo: String) -> float:
+	var base: float = {"turno": MINIMO_TURNO, "descanso": DESCANSO, "tareas": MINIMO_TAREAS}.get(tramo, 0.0)
+	return base * pulso(tramo)
+
+
+## El respiro después de una tarea, con el pulso del tramo.
+func respiro() -> float:
+	return RESPIRO * pulso()
+
+
+## Quieto con la parte de la lista del tramo a medias: ni caminando ni trabajando.
+func contar_quieto(dt: float):
+	if etapa not in ["turno", "tareas"] or j.tareas.obligatorias(etapa):
+		return
+	if j.tareas.frotando or j.nico.velocity.length() > .3:
+		return
+	quieto_lista += dt
 
 
 ## Música de tensión por etapa: [capa, golpe sin posición, tubos que fallan].
@@ -648,7 +719,7 @@ func objetivo(e: String) -> String:
 	if faltan.size() == 1:
 		return OBJETIVO_FALTA[faltan[0]]
 	if faltan.is_empty():
-		if e == "turno" and etapa == e and reloj < MINIMO_TURNO - 30.0 and llama == "":
+		if e == "turno" and etapa == e and reloj < piso("turno") - 30.0 and llama == "":
 			return Copy.t("turno.respiro")
 		if e == "turno" or (etapa == e and (cliente not in ["", "listo"] or llama != "")):
 			return ""
@@ -1897,6 +1968,8 @@ func medir(evento: String):
 	marcas_ritmo.append(marca)
 	var fila := "%.1f,%s,%s,%s" % marca
 	medida.emit(fila)
+	# El registro mide el tiempo sin progresar entre una tarea, una etapa o una opción y la siguiente.
+	j.registro.avance(self, evento, jugado)
 	if ensayo or ritmo == "" or sesion == "":
 		return
 	var nuevo := not FileAccess.file_exists(ritmo)
@@ -2039,14 +2112,15 @@ func armar_cartas(ruta: String):
 ## El viento corre la chapa si Nico la dejó abierta. Nunca se cierra sobre él ni su herramienta.
 func descanso(t: float):
 	var puerta: Dictionary = j.edificio.puertas.servicio
-	if t > DESCANSO * .55 and puerta.abierta and not puerta.moviendo:
+	var largo := piso("descanso")
+	if t > largo * .55 and puerta.abierta and not puerta.moviendo:
 		var fx: String = j.edificio.mover("servicio", j.nico.position, j.objetos)
 		if not puerta.abierta:
 			audio.play_fx(fx, puerta.area.global_position)
 			medir("chapa:viento")
-		elif t >= DESCANSO and hud.tiempo <= .0:
+		elif t >= largo and hud.tiempo <= .0:
 			hud.aviso(fx, 4.0)
-	if t < DESCANSO or minutos < 110.0 or puerta.moviendo:
+	if t < largo or minutos < 110.0 or puerta.moviendo:
 		return
 	# Si Nico quedó plantado en el vano, Rubén golpea la hoja corrida en vez de atravesarlo.
 	gente.ubicar("ruben", CHAPA, -PI / 2)
@@ -2160,6 +2234,7 @@ func avanzar(dt: float):
 		return
 	reloj += dt
 	calma = maxf(0.0, calma - dt)
+	contar_quieto(dt)
 	if etapa in ["turno", "tareas"]:
 		hora_muerta(dt)
 	if reloj > proximo_aviso and etapa in SIN_AVISO:
@@ -2208,10 +2283,10 @@ func avanzar(dt: float):
 			# y Mariana entra cuando Nico tiene las manos libres.
 			var listas: bool = j.tareas.obligatorias("turno")
 			if listas:
-				correr_hora(dt, 76.0, maxf(MINIMO_TURNO, reloj + calma))
+				correr_hora(dt, 76.0, maxf(piso("turno"), reloj + calma))
 			else:
 				correr_hora(dt, TOPE_TURNO, 360.0)
-			var lista := listas and reloj >= MINIMO_TURNO and calma <= 0.0 and llama == "" and minutos >= 75.5
+			var lista := listas and reloj >= piso("turno") and calma <= 0.0 and llama == "" and minutos >= 75.5
 			if puede_avanzar(lista, 90.0):
 				trasladar("dos")
 				cambio("llega", "01:17", Copy.t("mariana.llega"))
@@ -2228,7 +2303,7 @@ func avanzar(dt: float):
 		"descanso":
 			# Mientras Mariana se acomoda la hora corre: Rubén golpea pasadas las 01:50, sin que la hora
 			# se quede en 01:21 ni salte cuando llega o cuando se va a las 01:52.
-			correr_hora(dt, 112.0, (marca if tramo == 2 else reloj) + DESCANSO)
+			correr_hora(dt, 112.0, (marca if tramo == 2 else reloj) + piso("descanso"))
 			if tramo == 0 and not gente.en_camino("mariana"):
 				gente.ocultar("mariana")
 				audio.play_fx("portazo", CONDUCTOR)
@@ -2247,7 +2322,7 @@ func avanzar(dt: float):
 			if reloj > 6:
 				gente.ocultar("ruben")
 			var listas: bool = j.tareas.obligatorias()
-			var meta := maxf(MINIMO_TAREAS if listas else 300.0, reloj + calma)
+			var meta := maxf(piso("tareas") if listas else 300.0, reloj + calma)
 			correr_hora(dt, 124.0, meta)
 			# Sin la lista entera el cierre no llega, pero la noche no se detiene:
 			# el reloj sigue, lento, y Nico se va atrasando con lo que le pidió Sergio.
@@ -2255,7 +2330,9 @@ func avanzar(dt: float):
 				atrasarse(dt)
 			# El cierre espera a que se vaya el camionero, a que haya sonado el fijo y a que deje de sonar.
 			var quieto := cliente == "listo" and llama == "" and not llamadas.is_empty()
-			var cerrar := listas and quieto and calma <= 0.0 and reloj >= MINIMO_TAREAS and minutos >= 123.5
+			var cerrar := listas and quieto and calma <= 0.0 and reloj >= piso("tareas") and minutos >= 123.5
+			# La hora muerta no cierra sin su «alguien estuvo» (inquietud.gd), con un tope de espera.
+			cerrar = cerrar and j.inquietud.remate_listo()
 			if puede_avanzar(cerrar, 60.0):
 				if minutos >= 125.0:
 					cambio("cierre", "", Copy.t("tareas.fin_era_tarde"))

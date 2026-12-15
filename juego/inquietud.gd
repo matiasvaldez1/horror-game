@@ -10,7 +10,11 @@ const Copy = preload("res://copy.gd")
 ##   · entre uno y otro pasan de ENTRE.x a ENTRE.y segundos, y cada uno ocurre una sola vez por partida;
 ##   · cada evento tiene un nivel (1 sutil, 2 algo cambió, 3 alguien estuvo): la intensidad que se permite
 ##     sube por etapa. Se reserva parte del repertorio para después de los envases;
-##   · lo que cambia de lugar o de estado solo cambia fuera de la vista de Nico (_a_la_vista).
+##   · lo que cambia de lugar o de estado solo cambia fuera de la vista de Nico (_a_la_vista);
+##   · uno de nivel 3 queda reservado para el final de la hora muerta (lista hecha, camionero ido): el tope
+##     no se agota sin él y el cierre de las 02:05 lo espera un rato (remate_listo).
+## Telemetría: «inquietud:» cuando pasa, «perceptible:» si Nico lo pudo oír (según la habitación y la lluvia)
+## o ver, y «visto:» si lo tuvo en cuadro con la vista libre.
 ## estado() y restaurar() van con el punto de reanudación de episodio.gd. forzar() es para el panel F1.
 
 ## Nivel de cada evento, en el orden del panel F1.
@@ -55,6 +59,21 @@ const PANO := Vector3(2.45, 1.45, -4.0)
 const COLOR_F100 := "#8b9095"
 ## Etapas del clímax en las que puede volver lo que se vio (ver _ecos).
 const ECO_MANOS := ["partida", "monitor", "regresa", "arqueo", "planilla"]
+## Hasta dónde se oye cada señal (m) con lluvia normal y Nico en el mismo lugar que el sonido.
+const OIDO := {
+	"radio": 10.0,
+	"fijo": 14.0,
+	"motor": 32.0,
+	"portazo": 35.0,
+	"agua": 12.0,
+	"bisagra": 12.0,
+	"ripio": 14.0,
+}
+## Lo que se pierde de oído por cada pared o vidrio en el medio, y con la lluvia más fuerte.
+const PARED := .7
+const LLUVIA_TAPA := .45
+## Cuánto puede esperar el cierre de las 02:05 al remate de nivel 3 (s).
+const REMATE_TOPE := 80.0
 
 var j
 var g
@@ -62,8 +81,13 @@ var h
 ## Apagado en las pruebas automáticas de otros sistemas: no deben ver puertas ni cuadernos moverse solos.
 var activo := true
 var hechos := {}
-## Lo que Nico llegó a ver: "f100_ida", "f100_vuelta", "banquina", "reflejo", "luz_bano"…
+## Lo que Nico pudo percibir (oír o ver): "f100_ida", "f100_vuelta", "banquina", "reflejo", "luz_bano"…
+## El nombre viene de antes de separar lo oído de lo visto: los guardados lo usan así.
 var vistos := {}
+## Lo que Nico tuvo en cuadro, con la vista libre.
+var mirados := {}
+## Segundos del final de la hora muerta sin el remate de nivel 3.
+var _remate_espera := 0.0
 ## Lo que Nico ya dijo: cada comentario sale una vez.
 var dichos := {}
 var quietud := 0.0
@@ -283,7 +307,12 @@ func paso(dt: float):
 		if f100_estado != "" and not _a_la_vista(f100.global_position + Vector3.UP, 70.0):
 			_guardar_f100()
 		return
-	if hechos.size() >= ETAPAS[_etapa] or estimulo():
+	if _final_hora_muerta() and falta_remate():
+		_remate_espera += dt
+		# El remate no espera la tanda entera: apenas pasó el último un rato.
+		if _t - _disparo_t > ENTRE.x * .6:
+			espera = minf(espera, 4.0)
+	if (hechos.size() >= ETAPAS[_etapa] and not (_etapa == "tareas" and falta_remate())) or estimulo():
 		quietud = 0.0
 		return
 	quietud += dt
@@ -324,7 +353,7 @@ func estimulo() -> bool:
 		or h.cliente not in ["", "listo"]
 		or h.calma > 32.0
 		or j.tareas.frotando
-		or (h.etapa == "descanso" and (h.tramo != 2 or h.reloj - h.marca > h.DESCANSO - 18.0))
+		or (h.etapa == "descanso" and (h.tramo != 2 or h.reloj - h.marca > h.piso("descanso") - 18.0))
 		or j.playa.moviendo
 		or j.objetos.sorbiendo()
 	)
@@ -335,12 +364,39 @@ func intensidad() -> int:
 		return 2 if quietud >= LARGA else 1
 	if _etapa == "descanso":
 		return 2
-	return 3 if hechos.size() >= 4 or quietud >= LARGA else 2
+	return 3 if hechos.size() >= 4 or quietud >= LARGA or _final_hora_muerta() else 2
+
+
+## Todavía no pasó ninguno de «alguien estuvo».
+func falta_remate() -> bool:
+	for id in hechos:
+		if EVENTOS.get(id, 0) == 3:
+			return false
+	return true
+
+
+## El final de la hora muerta: la lista entera, el camionero ido y nadie en el fijo.
+func _final_hora_muerta() -> bool:
+	return _etapa == "tareas" and h.cliente == "listo" and h.llama == "" and j.tareas.obligatorias()
+
+
+## El cierre de las 02:05 puede llegar: ya pasó uno de nivel 3, la inquietud está apagada o esperó bastante.
+func remate_listo() -> bool:
+	return not activo or not falta_remate() or _remate_espera >= REMATE_TOPE
 
 
 ## Al principio del turno arranca bajo. Después de Rubén tienen prioridad las señales
 ## de alguien cerca. Si la posición de Nico no lo permite, se elige una más leve.
 func elegir() -> String:
+	# El remate: al final de la hora muerta, o con un lugar solo en el tope, nada más que nivel 3.
+	if _etapa == "tareas" and falta_remate() and (_final_hora_muerta() or hechos.size() >= ETAPAS.tareas - 1):
+		if quietud < QUIETUD[3]:
+			return ""
+		var remates: Array[String] = []
+		for id in EVENTOS:
+			if EVENTOS[id] == 3 and not hechos.has(id) and puede(id):
+				remates.append(id)
+		return "" if remates.is_empty() else remates[azar.randi_range(0, remates.size() - 1)]
 	# Si la última pista pudo quedar fuera de cuadro, dar prioridad a una próxima
 	# y audible. Se mantienen las condiciones de cada escena y el intervalo.
 	if hechos.size() > vistos.size() and not vistos.has(ultimo):
@@ -517,6 +573,43 @@ func _a_la_vista(p: Vector3, lejos: float, margen := .35) -> bool:
 	return false
 
 
+## En qué lugar está un punto: el sonido pierde fuerza en cada pared que cruza.
+func _cuarto(p: Vector3) -> String:
+	if j.gomeria.interior(p):
+		return "gomeria"
+	if not j.interior(p):
+		return "afuera"
+	if _en_bano(p) or (p.x > 9.0 and p.z < -1.0):
+		return "bano"
+	return "deposito" if p.x >= 5.0 else "shop"
+
+
+## Al alcance del oído: la distancia de OIDO[clave], menos con la lluvia fuerte y con paredes en el medio.
+func _oye(p: Vector3, clave: String) -> bool:
+	var n := _nico()
+	var alcance: float = OIDO[clave]
+	var clima = j.get("clima")
+	if clima:
+		alcance *= 1.0 - LLUVIA_TAPA * clampf((clima.intensidad - .3) / .65, 0.0, 1.0)
+	if _cuarto(n) != _cuarto(p):
+		alcance *= PARED
+	return n.distance_to(p) <= alcance
+
+
+## Nico mira para ese lado, aunque algo se lo tape: lo nota si pasa algo en esa dirección.
+func _de_frente(p: Vector3, cono := .75) -> bool:
+	var cam: Camera3D = j.nico.cam
+	return -cam.global_transform.basis.z.dot((p - cam.global_position).normalized()) > cono
+
+
+## Nico lo tuvo en cuadro con la vista libre: también es perceptible.
+func vio(id: String):
+	perceptible(id)
+	if not mirados.has(id):
+		mirados[id] = true
+		h.medir("visto:" + id)
+
+
 ## Para el panel F1: lo deja en cola y pasa en cuanto se vuelve al juego, aunque ya haya pasado.
 func forzar(id: String):
 	hechos.erase(id)
@@ -545,7 +638,10 @@ func disparar(id: String, forzado := false):
 		"perro":
 			# Otro perro, lejos en el campo. Chiquito se va hasta el borde y se queda mirando.
 			s.play_fx("perro_lejos", CAMPO)
+			# Un ladrido de campo se oye afuera; adentro, solo se nota si se ve a Chiquito mirar.
 			if _a_la_vista(j.perro.cabeza.global_position, 30.0):
+				vio("perro")
+			elif not j.interior(_nico()):
 				perceptible("perro")
 			j.perro.ladrar_hacia(CAMPO, 0)
 			_perro_t = 16.0
@@ -560,9 +656,10 @@ func disparar(id: String, forzado := false):
 			_radio()
 		"fijo":
 			s.play_fx("inq_timbre_uno", FIJO)
-			if _nico().distance_to(FIJO) <= 14.0:
+			# Desde el baño, la gomería o el fondo del playón con lluvia, el timbre no llega.
+			if _oye(FIJO, "fijo"):
 				perceptible("fijo")
-			decir("inquietud.fijo", Copy.t("inquietud.fijo"), 3.0, 2.2)
+				decir("inquietud.fijo", Copy.t("inquietud.fijo"), 3.0, 2.2)
 		"f100_ida":
 			_desde_ida = _t
 			_arrancar("ida")
@@ -570,17 +667,19 @@ func disparar(id: String, forzado := false):
 			_arrancar("vuelta")
 		"banquina":
 			_estacionar()
-			if _nico().distance_to(BANQUINA) <= 35.0:
+			if _nico().distance_to(BANQUINA) <= OIDO.portazo:
 				var portazo: AudioStreamPlayer3D = s.play_fx("portazo", BANQUINA + Vector3.UP)
 				if portazo:
 					portazo.unit_size = 17.0
+				# El aviso del portazo, solo si se oyó o Nico miraba para ese lado: si no, se pierde.
+				if _oye(BANQUINA, "portazo") or _de_frente(BANQUINA):
+					perceptible("banquina")
 					decir(
 						"inquietud.apaga",
 						Copy.t("inquietud.apaga"),
 						3.2,
 						.3,
-						func(): return f100_estado == "banquina" and not vistos.has("banquina"),
-						"banquina"
+						func(): return f100_estado == "banquina" and not mirados.has("banquina")
 					)
 		"luz_bano":
 			_prender(false)
@@ -593,7 +692,7 @@ func disparar(id: String, forzado := false):
 			_agua_fue = true
 			j.edificio.chorro.show()
 			j.edificio.chorro.scale = j.edificio.CHORRO_ABIERTO
-			if not j.interior(_nico()) or _nico().distance_to(LAVABO) < 12.0:
+			if _oye(LAVABO, "agua"):
 				perceptible("agua")
 				decir("inquietud.agua", Copy.t("inquietud.agua"), 3.0, 1.2)
 		"cuaderno":
@@ -605,13 +704,17 @@ func disparar(id: String, forzado := false):
 			d.area.set_meta("prompt", Copy.t("mundo.puerta.cerrar", {"puerta": d.titulo}))
 			if _nico().distance_to(PUERTA_BANO) < 20.0:
 				s.play_fx("inq_bisagra", PUERTA_BANO)
+			if _oye(PUERTA_BANO, "bisagra"):
+				perceptible("puerta_bano")
 		"ripio":
 			var x := clampf(_nico().x, -4.0, 7.5)
 			var pasos: AudioStreamPlayer3D = s.play_fx("inq_ripio", Vector3(x + 3.0, .2, 5.9))
 			if pasos:
 				create_tween().tween_property(pasos, "global_position:x", x - 3.0, 5.2)
-			perceptible("ripio")
-			decir("inquietud.ripio", Copy.t("inquietud.ripio"), 3.5, 5.8)
+			# Con la tormenta encima o desde la vidriera, los pasos del fondo se pierden.
+			if _oye(Vector3(x, .2, 5.9), "ripio"):
+				perceptible("ripio")
+				decir("inquietud.ripio", Copy.t("inquietud.ripio"), 3.5, 5.8)
 		"reflejo":
 			# En la línea de lo que Nico mira, medio metro del otro lado del vidrio, de frente a él.
 			var cam: Vector3 = j.nico.cam.global_position
@@ -623,7 +726,7 @@ func disparar(id: String, forzado := false):
 			_sombra.show()
 			_sombra_t = .7
 			_sombra_desde = j.nico.cam.global_transform
-			perceptible("reflejo")
+			vio("reflejo")
 
 
 # --- Radio ----------------------------------------------------------------
@@ -638,7 +741,7 @@ func _radio():
 			if not r.encendida:
 				r.cortar(false)
 				return
-			if _nico().distance_to(r.global_position) < 10.0:
+			if _oye(r.global_position, "radio"):
 				perceptible("radio")
 			if r.actual() == 0:
 				var voz: AudioStreamPlayer3D = j.sonido.play_fx("inq_radio_hora", r.global_position)
@@ -745,7 +848,7 @@ func _seguir_f100(dt: float):
 			_sin_ver = 0.0
 			if _visto_t > 1.0:
 				identificadas["banquina"] = true
-				perceptible("banquina")
+				vio("banquina")
 		else:
 			_sin_ver += dt
 		# Si Nico se acerca, prende las luces y se va despacio. Si no, ya no está la próxima vez que mira.
@@ -763,30 +866,28 @@ func _seguir_f100(dt: float):
 	if f100_estado in ["ida", "vuelta"]:
 		var id := "f100_" + f100_estado
 		_motor.pitch_scale = lerpf(.69, 1.04, smoothstep(11.0, 35.0, absf(centro.x)))
-		if (
-			not visto
-			and not vistos.has(id)
-			and _motor.playing
-			and absf(centro.x) < 18.0
-			and centro.distance_to(_nico()) < 32.0
-			and not estimulo()
-		):
-			var frase := Copy.t("inquietud.motor_ida")
-			if f100_estado == "vuelta":
-				frase = Copy.t("inquietud.motor_vuelta") if vistos.has("f100_ida") else Copy.t("inquietud.motor_solo")
-			decir(
-				"motor_" + id,
-				frase,
-				3.4,
-				.1,
-				func(): return not vistos.has(id) and _motor.playing and not estimulo(),
-				id
-			)
+		if _motor.playing and absf(centro.x) < 18.0 and _oye(centro, "motor"):
+			perceptible(id)
+			# Nico lo comenta solo si estaba cerca de la ruta o mirando para ese lado: si no, se pierde.
+			var atento := centro.distance_to(_nico()) < 16.0 or _de_frente(centro)
+			if not visto and not mirados.has(id) and atento and not estimulo():
+				var frase := Copy.t("inquietud.motor_ida")
+				if f100_estado == "vuelta":
+					frase = (
+						Copy.t("inquietud.motor_vuelta") if vistos.has("f100_ida") else Copy.t("inquietud.motor_solo")
+					)
+				decir(
+					"motor_" + id,
+					frase,
+					3.4,
+					.1,
+					func(): return not mirados.has(id) and _motor.playing and not estimulo()
+				)
 	if visto:
 		_visto_t += dt
 		if _visto_t > 1.2 and f100_estado in ["ida", "vuelta"] and not identificadas.has("f100_" + f100_estado):
 			identificadas["f100_" + f100_estado] = true
-			perceptible("f100_" + f100_estado)
+			vio("f100_" + f100_estado)
 			if f100_estado == "vuelta" and identificadas.has("f100_ida"):
 				decir("inquietud.f100_vuelta", Copy.t("inquietud.f100_vuelta"), 4.0, .6)
 	var rumbo := -f100.global_transform.basis.z
@@ -829,7 +930,7 @@ func _seguir_luz(dt: float):
 		_luz_oculta = 0.0
 	else:
 		_luz_oculta += dt
-		if vistos.has("luz_bano") and _luz_oculta > 90.0:
+		if mirados.has("luz_bano") and _luz_oculta > 90.0:
 			_prender(true)
 
 
@@ -885,8 +986,8 @@ func _notar():
 	var n := _nico()
 	if not luz_apagada and j.utileria.luces.bano.prendida and _a_la_vista(APLIQUE, 25.0):
 		_luz_vista = true
-	if luz_apagada and not vistos.has("luz_bano") and _a_la_vista(APLIQUE, 14.0):
-		perceptible("luz_bano")
+	if luz_apagada and not mirados.has("luz_bano") and _a_la_vista(APLIQUE, 14.0):
+		vio("luz_bano")
 		decir("inquietud.luz_bano", Copy.t("inquietud.luz_bano"), 3.5, .5)
 	var puerta: Dictionary = j.edificio.puertas.bano
 	# Solo mientras siga como la dejó la inquietud: si Nico la movió, ya sabe cómo estaba.
@@ -894,7 +995,7 @@ func _notar():
 	if hechos.has("puerta_bano") and entreabierta and n.distance_to(PUERTA_BANO) < 7.0:
 		# La hoja corrida tapa el centro del vano: alcanza con ver el marco.
 		if _a_la_vista(PUERTA_BANO, 7.0, .8):
-			perceptible("puerta_bano")
+			vio("puerta_bano")
 			decir("inquietud.puerta", Copy.t("inquietud.puerta"), 3.5, .4)
 	if _cuaderno_en != Vector3.ZERO and _cuaderno:
 		var b := _cuaderno
@@ -902,7 +1003,7 @@ func _notar():
 			_cuaderno_en = Vector3.ZERO
 		elif n.distance_to(b.global_position) < 2.6 and _a_la_vista(b.global_position, 2.6):
 			_cuaderno_en = Vector3.ZERO
-			perceptible("cuaderno")
+			vio("cuaderno")
 			decir("inquietud.cuaderno", Copy.t("inquietud.cuaderno"), 3.5, .5)
 	if _agua_fue and _agua_t <= 0.0 and n.distance_to(LAVABO) < 2.4:
 		_agua_fue = false
@@ -953,9 +1054,15 @@ func _ecos(dt: float):
 		_leyendo_libro = false
 		if identificadas.has("f100_ida") and identificadas.has("f100_vuelta"):
 			decir("inquietud.eco.libro", Copy.t("inquietud.eco.libro"), 4.5, .8)
-	if not vistos.has("reflejo") or h.etapa not in ECO_MANOS or not libre():
+	if h.etapa not in ECO_MANOS or not libre():
 		return
 	var cam: Camera3D = j.nico.cam
+	# La puerta del baño que encontró entreabierta: a las 03:12 las pisadas terminan ahí.
+	if mirados.has("puerta_bano") and _de_frente(PUERTA_BANO, .9) and _a_la_vista(PUERTA_BANO, 9.0, .8):
+		decir("inquietud.eco.puerta", Copy.t("inquietud.eco.puerta"), 4.0, .6)
+	# Las manos en el vidrio remiten al reflejo solo si el reflejo pasó y se vio. Si no, quedan solas.
+	if not mirados.has("reflejo"):
+		return
 	var hacia := (PANO - cam.global_position).normalized()
 	if cam.global_position.distance_to(PANO) < 3.5 and -cam.global_transform.basis.z.dot(hacia) > .96:
 		_manos_t += dt
@@ -1002,7 +1109,11 @@ func _hablar():
 
 func estado() -> Dictionary:
 	return {
-		"hechos": hechos.keys(), "vistos": vistos.keys(), "dichos": dichos.keys(), "identificadas": identificadas.keys()
+		"hechos": hechos.keys(),
+		"vistos": vistos.keys(),
+		"dichos": dichos.keys(),
+		"identificadas": identificadas.keys(),
+		"mirados": mirados.keys()
 	}
 
 
@@ -1012,9 +1123,11 @@ func restaurar(d: Dictionary):
 	vistos.clear()
 	dichos.clear()
 	identificadas.clear()
-	for clave in ["hechos", "vistos", "dichos", "identificadas"]:
-		# Antes de la señal sonora sólo se anotaban las F-100 vistas.
-		var lista = d.get(clave, d.get("vistos", []) if clave == "identificadas" else [])
+	mirados.clear()
+	for clave in ["hechos", "vistos", "dichos", "identificadas", "mirados"]:
+		# Antes de la señal sonora sólo se anotaban las F-100 vistas; antes de la 1.0.1 lo mirado
+		# no se separaba de lo percibido.
+		var lista = d.get(clave, d.get("vistos", []) if clave in ["identificadas", "mirados"] else [])
 		if lista is Array:
 			for id in lista:
 				get(clave)[str(id)] = true
@@ -1033,6 +1146,7 @@ func restaurar(d: Dictionary):
 	_cuaderno_en = Vector3.ZERO
 	quietud = 0.0
 	espera = PRIMERO
+	_remate_espera = 0.0
 
 
 ## Para el panel: todo como al empezar la noche.
@@ -1046,7 +1160,7 @@ func resumen() -> String:
 		if not hechos.has(id):
 			faltan.append(id)
 	return (
-		"Intensidad %d  ·  quietud %.0f s  ·  próximo en %.0f s\nÚltimo  %s   ·   F-100  %s\nPasaron  %s\nVistos  %s\nFaltan  %s"
+		"Intensidad %d  ·  quietud %.0f s  ·  próximo en %.0f s\nÚltimo  %s   ·   F-100  %s\nPasaron  %s\nPercibidos  %s\nFaltan  %s"
 		% [
 			intensidad(),
 			quietud,

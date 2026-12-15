@@ -3,7 +3,13 @@ extends SceneTree
 ## (WASD físicas, mouse hacia turno._input, E, clic, números) y sin saltos de escena ni atajos de tareas.
 ## La inquietud queda prendida. Registra la ayuda de pantalla, los avisos, los diálogos y la duración de
 ## cada etapa en /tmp/rec09/<perfil>.log y, con ventana, guarda capturas en capturas/1.0/recorrido/.
-##   --perfil eficiente | explorador     --escala 2 (Engine.time_scale)
+##   --perfil eficiente | explorador | lento     --escala 2 (Engine.time_scale)     --carpeta /tmp/rec09
+## El eficiente hace la lista en orden y espera en la caja. El explorador recorre la estación entre tarea y
+## tarea y se queda mirando. El lento hace lo del eficiente pero se queda quieto un 40 % del tiempo que pasa
+## haciendo cosas (antes de cada acción): el director de ritmo tiene que comprimirle los tramos.
+## Al final anota el pulso del director en el turno y en las tareas, y los microeventos presentes,
+## perceptibles y vistos. Sale con 1 si hubo problemas o si no se cumple el criterio del perfil
+## (eficiente de 25 a 30 min; lento hasta 40 min y con el turno comprimido).
 ##   --camino x1,z1,x2,z2  imprime el camino entre dos puntos y el plano de la zona del depósito y el baño.
 const Copy = preload("res://copy.gd")
 const CARPETA := "res://../capturas/1.0/recorrido/"
@@ -12,6 +18,12 @@ var j
 var h
 var q
 var perfil := "eficiente"
+var carpeta := "/tmp/rec09"
+## El lento: fracción del tiempo activo que se queda quieto y lo hecho desde la última pausa.
+const QUIETO_LENTO := .4
+var _hecho := 0.0
+## El pulso del director en el último cuadro de cada tramo.
+var pulsos := {}
 var imagen := false
 var registro: FileAccess
 var t := 0.0
@@ -38,10 +50,13 @@ func _initialize():
 		perfil = args[i + 1]
 	i = args.find("--escala")
 	Engine.time_scale = float(args[i + 1]) if i >= 0 else 2.0
-	azar.seed = 412 if perfil == "eficiente" else 1406
+	i = args.find("--carpeta")
+	if i >= 0:
+		carpeta = args[i + 1]
+	azar.seed = {"eficiente": 412, "explorador": 1406, "lento": 977}.get(perfil, 412)
 	imagen = DisplayServer.get_name() != "headless"
-	DirAccess.make_dir_recursive_absolute("/tmp/rec09")
-	registro = FileAccess.open("/tmp/rec09/" + perfil + ".log", FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(carpeta)
+	registro = FileAccess.open(carpeta.path_join(perfil + ".log"), FileAccess.WRITE)
 	# Ajustes propios: no toca los del jugador.
 	root.set_meta(&"tn_archivo_ajustes", "user://recorrido_ajustes.cfg")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://recorrido_ajustes.cfg"))
@@ -87,6 +102,8 @@ func esperar(seg: float):
 
 
 func observar():
+	if h.etapa in ["turno", "tareas"]:
+		pulsos[h.etapa] = h.pulso()
 	if h.etapa != etapa:
 		if etapa != "":
 			tramos.append([etapa, t_etapa, t - t_etapa, j.hud.reloj.text])
@@ -616,7 +633,19 @@ func paradas(blanco: Vector3, desde: Vector3) -> Array[Vector3]:
 
 
 ## Va, mira y aprieta E sobre `nodo` (un área o un objeto). Anota la ayuda que vio.
+## Cada acción: el lento primero se queda quieto, en proporción a lo que viene haciendo.
 func usar(nodo: Node3D, desde := Vector3.INF, apuntar := Vector3.INF, tecla_uso := KEY_E) -> bool:
+	if perfil == "lento" and _hecho > 1.0:
+		var quieto := _hecho * QUIETO_LENTO / (1.0 - QUIETO_LENTO)
+		_hecho = 0.0
+		await esperar(quieto)
+	var desde_t := t
+	var ok: bool = await _usar(nodo, desde, apuntar, tecla_uso)
+	_hecho += t - desde_t
+	return ok
+
+
+func _usar(nodo: Node3D, desde := Vector3.INF, apuntar := Vector3.INF, tecla_uso := KEY_E) -> bool:
 	if nodo == null:
 		problema("usar: no existe")
 		return false
@@ -705,7 +734,8 @@ func ejecutar():
 	j.set_process_input(false)
 	# Partida y ritmo propios: sin «Retomar a las 03:12» de otra corrida, como un jugador nuevo.
 	h.partida = "user://recorrido_%s.cfg" % perfil
-	h.ritmo = "/tmp/rec09/ritmo_%s.csv" % perfil
+	h.ritmo = carpeta.path_join("ritmo_%s.csv" % perfil)
+	DirAccess.remove_absolute(h.ritmo)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.partida))
 	h.portada()
 	# La inquietud se apaga con --script; un jugador la tiene.
@@ -764,7 +794,27 @@ func terminar():
 	for tr in tramos:
 		anotar("%-10s desde %6.0f  dura %6.0f  (%s)" % [tr[0], tr[1], tr[2], tr[3]])
 	anotar("TOTAL %.0f s = %.1f min  (jugado según el episodio: %.1f min)" % [t, t / 60.0, h.jugado / 60.0])
-	anotar("inquietud: " + str(q.hechos.keys()) + "  vistos: " + str(q.vistos.keys()))
+	anotar("inquietud: " + str(q.hechos.keys()) + "  perceptibles: " + str(q.vistos.keys()))
+	anotar(
+		(
+			"MICROEVENTOS presentes %d  perceptibles %d  vistos %d  ·  sin nivel 3: %s"
+			% [q.hechos.size(), q.vistos.size(), q.mirados.size(), q.falta_remate()]
+		)
+	)
+	anotar(
+		(
+			"PULSO turno %.2f  tareas %.2f  descanso %.2f"
+			% [pulsos.get("turno", 1.0), pulsos.get("tareas", 1.0), h.pulso("descanso")]
+		)
+	)
+	var minutos := t / 60.0
+	if perfil == "eficiente" and (minutos < 25.0 or minutos > 30.0):
+		problema("el eficiente tiene que durar de 25 a 30 min: %.1f" % minutos)
+	if perfil == "lento":
+		if minutos > 40.0:
+			problema("el lento no puede pasar los 40 min: %.1f" % minutos)
+		if pulsos.get("turno", 1.0) >= 1.0 and pulsos.get("tareas", 1.0) >= 1.0:
+			problema("el director no comprimió al lento: %s" % [pulsos])
 	anotar("=== PROBLEMAS (%d) ===" % problemas.size())
 	for p in problemas:
 		anotar(p)
@@ -821,6 +871,9 @@ func turno():
 		await usar(area("ruta"))
 		await atender_ui()
 		await demorarse(12.0)
+		# Con la lista del turno hecha, cruza a la gomería de Tito y se queda mirando la ruta.
+		await gomeria()
+		await demorarse(15.0)
 	# Después de la lista: esperar a Mariana. El eficiente se queda en la caja.
 	if not h.etapa in ["llega", "saludo"]:
 		await ir(Vector3(-.16, 0, 3.45))
@@ -1010,7 +1063,7 @@ func tareas():
 	await tanques()
 	await camionero_si_hace_falta()
 	if explora():
-		await gomeria()
+		await demorarse(10.0)
 		await camionero_si_hace_falta()
 		await utileria()
 	while h.etapa == "tareas":

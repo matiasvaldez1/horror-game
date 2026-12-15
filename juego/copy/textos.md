@@ -1961,16 +1961,18 @@ El cuaderno no estaba ahí. ¿O sí?
 Pasos en el ripio, atrás del local. Chiquito no ladró.
 
 `inquietud.motor_ida`
-Un motor regulando despacito, sobre la ruta.
+> Solo si Nico estaba cerca de la ruta o mirando para ese lado y no llegó a verla.
+Un motor regulando despacito.
 
 `inquietud.motor_vuelta`
 Ese motor otra vez. Del otro lado.
 
 `inquietud.motor_solo`
-Un motor bajó de vueltas frente a la estación.
+El motor bajó de vueltas en el frente.
 
 `inquietud.apaga`
-[ Un portazo, del lado de la ruta ]
+> Solo si el portazo se oyó desde donde estaba Nico o miraba para ese lado.
+[ Se cerró una puerta del lado de la banquina ]
 
 `inquietud.banquina.se_va`
 Prendió las luces y se fue, despacio.
@@ -1983,8 +1985,12 @@ Era mi reflejo. Tenía que ser mi reflejo.
 Una F-100 gris. Me quedé mirando el renglón.
 
 `inquietud.eco.manos`
-> Desde las 03:12, mirando las manos en el vidrio, si vio el reflejo.
+> Desde las 03:12, mirando las manos en el vidrio, si vio el reflejo. Si no lo vio, las manos quedan sin comentario.
 Ahí. Ahí era donde vi mi reflejo.
+
+`inquietud.eco.puerta`
+> Desde las 03:12, mirando la puerta del baño, si antes la encontró entreabierta.
+La misma puerta.
 
 
 ## 02:05 · Cierre

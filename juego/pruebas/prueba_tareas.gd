@@ -250,6 +250,10 @@ func ejecutar():
 	await foto("contenedor")
 	tecla(KEY_E)
 	verificar(o.mano == null and t.en_contenedor == 1, "bolsa al contenedor")
+	await segundos(t.SUSTO_BASURA_DEMORA + .4)
+	verificar(
+		not t._asustado.has("basura") and t._basura_pendiente < 0.0, "el susto de la basura no sale en el primer viaje"
+	)
 	# La del baño se revolea arriba del contenedor: con la tapa cerrada queda encima y
 	# cuenta cuando se abre.
 	var tb: Area3D = area("tacho_bano")
@@ -279,6 +283,13 @@ func ejecutar():
 	t.ejecutar(null, area("contenedor"))
 	await cuadros(3)
 	verificar(t.en_contenedor == 2, "al abrir la tapa la bolsa cae adentro (%d)" % t.en_contenedor)
+	# Desde el segundo viaje: no encima del ruido de la bolsa, un rato después y con Nico cerca.
+	verificar(not t._asustado.has("basura") and t._basura_pendiente > 0.0, "el susto espera que pase el ruido")
+	await segundos(t.SUSTO_BASURA_DEMORA + .4)
+	verificar(t._asustado.has("basura"), "el susto de la basura sale en el segundo viaje")
+	if not t._tapa_abierta:
+		t.ejecutar(null, area("contenedor"))
+		await segundos(.4)
 	# Una bolsa soltada arriba de un tacho queda encima, al alcance, y una caída del mapa vuelve.
 	t.ejecutar(null, area("tacho_playon"))
 	var suelta: RigidBody3D = o.mano
