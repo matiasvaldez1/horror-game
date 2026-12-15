@@ -406,7 +406,7 @@ func interrumpir():
 	j.ui.limpiar()
 	h.portada()
 	await cuadros(20)
-	h.responder(0)
+	h.responder(j.ui.opciones.find("Empezar la historia"))
 	tecla(KEY_ESCAPE)
 	await cuadros(10)
 	if j.pausa:

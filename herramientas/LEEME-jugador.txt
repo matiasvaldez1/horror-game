@@ -1,22 +1,22 @@
 MADRUGADA — Historias de terror argentinas
-Episodio 01 — Turno Noche · Demo {version}
+Episodio 02 — El desvío · Demo {version}
 ====================================================
 
 Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006.
-El primer turno de Nico, solo en la estación.
+Arrancás por la mañana. Sergio tiene un sobre para llevar a El Tala.
+A la tarde pasa por la estación un hombre de chaleco. Te pide un favor.
 
-Es una historia corta de terror en primera persona. Dura entre media hora y
-cuarenta minutos. Jugala de noche, con auriculares.
-
-Trata situaciones de acoso y violencia de pareja. Hay destellos de luz y sonidos
-repentinos.
+Elegí Empezar para jugar El desvío. Si ya empezaste, elegí Continuar El desvío.
+Empezar reemplaza el progreso de ese episodio. El original sigue en 01 / Turno Noche.
+Los episodios incluyen amenazas, desapariciones, acoso y violencia de pareja.
+Hay destellos de luz y sonidos repentinos.
 
 
 CÓMO ABRIRLA
 ------------
 
 macOS (Intel o Apple Silicon)
-  1. Descomprimí el .zip y mové «Turno Noche.app» a Aplicaciones (o donde quieras).
+  1. Descomprimí el .zip y mové «El Desvío.app» a Aplicaciones (o donde quieras).
   2. La app tiene firma local y no está notarizada por Apple. Si el sistema
      muestra una advertencia, verificá la procedencia antes de abrirla.
   3. Si figura como dañada, descartá esa copia y volvé a descargarla
@@ -25,7 +25,7 @@ macOS (Intel o Apple Silicon)
 Windows 10 u 11 (64 bits)
   1. Descomprimí el .zip completo.
   2. El ejecutable no tiene firma de editor. Verificá la procedencia
-     de la copia antes de abrir «Turno Noche.exe».
+     de la copia antes de abrir «El Desvío.exe».
 
 
 CONTROLES
@@ -48,7 +48,8 @@ CONTROLES
   R o clic derecho en bici . tocar el timbre
   Con la caja del depósito . un clic en cada góndola y otro en la heladera
   C ....................... sacar o guardar el celular
-  Tab ..................... consultar el turno
+  Tab ..................... consultar el turno y las anotaciones
+  M o F6 .................. abrir y cerrar el croquis de El Tala en El desvío
   Esc ..................... pausa (créditos en Más opciones)
   F11 ..................... pantalla completa
   F4 ...................... captura (queda en Descargas/Turno Noche - Capturas)
@@ -62,8 +63,6 @@ TU OPINIÓN
 
 {opinion}
 
-Al terminar, la pantalla final tiene un botón para abrir el link y otro para
-abrir la carpeta de datos.
 
 
 DÓNDE QUEDAN TUS DATOS
@@ -72,13 +71,15 @@ DÓNDE QUEDAN TUS DATOS
 macOS:    ~/Library/Application Support/Godot/app_userdata/Turno Noche/
 Windows:  %APPDATA%\Godot\app_userdata\Turno Noche\
 
-  turno02.cfg   el punto para retomar a las 03:12
+  turno02.cfg.desvio   último paso de El desvío
+  turno02.cfg          partida de Turno Noche
   ajustes.cfg   tus ajustes
   ritmo.csv     cuánto tardaste en cada tramo, qué viste y dónde te trabaste.
                 No tiene datos personales y no se envía solo. Si querés
                 ayudarnos, adjuntalo con tu opinión.
 
-Para empezar de cero, borrá esa carpeta.
+Al retomar El desvío podés volver a la estación con la bici. Las decisiones
+quedan guardadas. Cuando terminás el episodio, se borra su punto de reanudación.
 
 
 CRÉDITOS
@@ -90,8 +91,7 @@ Motor: Godot Engine (godotengine.org/license), licencia MIT.
 Tipografías: Barlow, Oswald, Caveat, Cousine y DSEG7 (SIL Open Font License 1.1) y
 Special Elite (Apache License 2.0). Los textos completos están en el juego,
 en Créditos > Licencias y atribuciones.
-Sonido, retratos, afiches, carteles y texturas: hechos para este juego, sin
-material de terceros. Las marcas que aparecen en la estación son parodias
+La voz del teléfono de auxilio usa síntesis de eSpeak. Las marcas que aparecen en la estación son parodias
 inventadas.
 
-Gracias por jugar el primer episodio.
+Gracias por jugar MADRUGADA.

@@ -297,6 +297,7 @@ func _codigo_mojado(base: String) -> String:
 uniform sampler2D charcos_mascara : filter_linear, repeat_disable;
 uniform vec4 zona_charcos;
 uniform float lluvia = 0.5;
+uniform float humedad_piso = 1.0;
 uniform float ondas = 1.0;
 uniform sampler2D espejo : source_color, filter_linear, repeat_disable, hint_default_black;
 uniform float espejo_activo = 0.0;
@@ -317,8 +318,8 @@ vec2 onda(vec2 p, float t) {
 		vec2 cq = (pos_mundo.xz - zona_charcos.xy) * zona_charcos.zw;
 		vec4 mc = texture(charcos_mascara, cq) * dentro(cq);
 		// Borde ancho: el agua se come el pavimento de a poco, sin la línea de un recorte.
-		float charco = smoothstep(0.3, 0.7, mc.r + lluvia * 0.12) * (1.0 - s.a);
-		rug = mix(rug, rug * mix(0.85, 0.55, lluvia), 1.0 - s.a);
+		float charco = smoothstep(0.3, 0.7, mc.r + lluvia * 0.12) * (1.0 - s.a) * humedad_piso;
+		rug = mix(rug, rug * mix(0.85, 0.55, lluvia), (1.0 - s.a) * humedad_piso);
 		rug = mix(rug, 0.1, charco);
 		// El asfalto empapado oscurece: así el charco se lee también sin reflejo plano (Media y Baja).
 		color *= mix(1.0, 0.62, charco);
@@ -531,7 +532,7 @@ func calidad(n: String) -> void:
 
 
 func espejo_permitido() -> bool:
-	return nivel == "alto" and piso_mat != null
+	return nivel == "alto" and piso_mat != null and j.clima.humedad_piso > .01
 
 
 func _activar_espejo(si: bool) -> void:
@@ -584,6 +585,7 @@ func _process(dt: float) -> void:
 		_paso_calentar()
 	if piso_mat:
 		piso_mat.set_shader_parameter("lluvia", j.clima.intensidad)
+		piso_mat.set_shader_parameter("humedad_piso", j.clima.humedad_piso)
 	var cam: Camera3D = j.vista.get_camera_3d()
 	var ver := espejo_permitido() and charco_a_la_vista(cam)
 	if ver != reflejo_activo:

@@ -192,7 +192,7 @@ func ejecutar():
 	for f in copias.values():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	copias.clear()
-	h.responder(0)
+	h.responder(j.ui.opciones.find(Copy.t("portada.empezar_historia")))
 	piloto.ruta = "amanecer"
 	await hasta("tareas")
 	revisar(copias.has("turno") and copias.has("tareas"), "se guardan el relevo y el descanso: " + str(copias.keys()))

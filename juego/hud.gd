@@ -201,6 +201,8 @@ func al_pausar():
 			fondo_pausa.free()
 	elif menu.is_visible_in_tree() and not is_instance_valid(fondo_pausa):
 		subtitulo_pausa.text = Copy.t("pausa.turno_hora", {"hora": reloj.text})
+		if get_parent().get("desvio") and get_parent().desvio.activo:
+			subtitulo_pausa.text = Copy.t("ruta2.pausa", {"hora": reloj.text})
 		fondo_de_pausa()
 
 
@@ -238,6 +240,9 @@ func montar(juego):
 	capa_juego.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	reloj = a_maquina(rotulo(capa_juego, "03:17", Vector2(36, 20), Vector2(148, 35), 14))
 	atajo = rotulo(capa_juego, "", Vector2(676, 20), Vector2(442, 35), MINIMO)
+	for rot in [atajo, reloj]:
+		rot.add_theme_color_override("font_outline_color", Color("#090f12dc"))
+		rot.add_theme_constant_override("outline_size", 3)
 	atajo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	medida(atajo, MINIMO, MINIMO)
 	refrescar_atajo()

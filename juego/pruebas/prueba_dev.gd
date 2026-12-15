@@ -8,6 +8,7 @@ var juego := preload("res://turno.tscn")
 
 
 func _initialize():
+	set_meta(&"tn_partida", "user://qa_dev_%d.cfg" % OS.get_process_id())
 	imagen = DisplayServer.get_name() != "headless"
 	call_deferred("ejecutar")
 
@@ -64,7 +65,7 @@ func ejecutar():
 	tecla(KEY_ESCAPE)
 	validar(not paused and j.ui.modo == "inicio", "volver al título")
 	j.historia.ritmo = ""
-	tecla(KEY_1)
+	j.historia.elegir_modo("Empezar la historia")
 	tecla(KEY_F1)
 	var tiempo: float = j.historia.reloj
 	await process_frame
@@ -173,7 +174,6 @@ func ejecutar():
 			validar(h.pendiente == "arqueo", "terminar el arqueo")
 	tecla(KEY_F3)
 	validar(not d.visor.visible, "F3")
-	j.sonido.apagar()
-	await create_timer(.24).timeout
+	await j.apagar_audio_de_prueba()
 	print("DEV | %d escenas | errores=" % d.Escenas.ESCENAS.size(), fallos)
 	quit(1 if fallos else 0)

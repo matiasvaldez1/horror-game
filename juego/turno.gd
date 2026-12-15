@@ -31,6 +31,7 @@ var vista := SubViewport.new()
 var pantalla: TextureRect
 var mundo := Node3D.new()
 var hud = preload("res://hud.gd").new()
+var desvio = preload("res://desvio.gd").new()
 var historia = preload("res://episodio.gd").new()
 var ui = preload("res://pantallas.gd").new()
 var gente = preload("res://personas.gd").new()
@@ -109,6 +110,8 @@ func _ready():
 	if not "--sin-afueras" in OS.get_cmdline_user_args():
 		afueras = preload("res://afueras.gd").new()
 		mundo.add_child(afueras)
+		afueras._evitar.append(Rect2(52, 30.4, 71, 5.2))
+		afueras._evitar.append(Rect2(100.7, 22.1, 16.6, 8.3))
 		afueras.build(self)
 	# Lo que parece que se usa y no es de ningún sistema: teclas de luz, cajones, inodoro, café servido.
 	mundo.add_child(utileria)
@@ -134,6 +137,8 @@ func _ready():
 	ui.instantaneo = prueba
 	add_child(ajustes)
 	hud.menu.z_index = 10
+	add_child(desvio)
+	desvio.j = self
 	add_child(historia)
 	mundo.add_child(gente)
 	mundo.add_child(titulo)
@@ -456,6 +461,10 @@ func pista():
 			texto = indicio
 		elif rotulo(blanco) != "":
 			texto = usar + rotulo(blanco)
+	if desvio.activo and blanco and not mano:
+		var especial: String = desvio.texto(str(blanco.get_meta("id", "")))
+		if especial != "":
+			texto = usar + especial
 	texto = paseo.pista(descanso.pista(texto))
 	hud.ayuda(texto, mano != null)
 
@@ -591,11 +600,18 @@ func _input(event):
 		if tecla and hud.tecla_menu(event.keycode):
 			get_viewport().set_input_as_handled()
 		return
+	if desvio.activo and tecla and event.keycode in [KEY_M, KEY_F6] and lectura in ["", "desvio_mapa"]:
+		if lectura == "desvio_mapa":
+			cerrar()
+		else:
+			desvio.croquis()
+		get_viewport().set_input_as_handled()
+		return
 	if paseo.entrada(event, inventario):
 		get_viewport().set_input_as_handled()
 		return
 	if lectura != "":
-		if click or (tecla and event.keycode in [KEY_E, KEY_TAB, KEY_SPACE, KEY_ENTER]):
+		if click or (tecla and event.keycode in [KEY_E, KEY_TAB, KEY_SPACE, KEY_ENTER]) or (lectura == "sms" and tecla and event.keycode == KEY_C):
 			cerrar()
 		return
 	if descanso.entrada(event):
@@ -763,6 +779,8 @@ func dejar_asiento():
 
 
 func cerrar():
+	if lectura == "desvio_mapa":
+		desvio.mapa.cerrar()
 	if lectura == "bolsillos":
 		paseo.cerrar()
 	lectura = ""
@@ -806,6 +824,8 @@ func usar(a: CollisionObject3D):
 	registro.usar(historia, id)
 	if dev:
 		dev.anotar("Usar  /  " + id)
+	if desvio.activo and desvio.accion(id):
+		return
 	if paseo.accion(id) or (vecinos and vecinos.accion(id)):
 		return
 	if descanso.accion(id):

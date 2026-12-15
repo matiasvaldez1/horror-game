@@ -148,7 +148,7 @@ func ejecutar(juego) -> bool:
 	sin_atender = "--sin_atender" in OS.get_cmdline_user_args()
 	desorden = "--desorden" in OS.get_cmdline_user_args()
 	quedarse = "--quedarse" in OS.get_cmdline_user_args()
-	tecla(KEY_1)
+	h.responder(j.ui.opciones.find("Empezar la historia"))
 	for k in 3:
 		await reloj(6.1)
 	paso("relevo")
@@ -477,7 +477,7 @@ func ejecutar(juego) -> bool:
 		j.gomeria.reiniciar()
 		h.portada()
 		revisar(j.ui.opciones.has("Retomar a las 03:12"), "botón de reanudación")
-		tecla(KEY_2)
+		h.responder(j.ui.opciones.find(h.ui.retomar))
 	else:
 		await reloj(7.0)
 	paso("partida")

@@ -23,6 +23,10 @@ const CERCA := Vector2(1.0, 4.0)
 const CHAPAS := [Vector3(-14.34, 1.6, 3.6), Vector3(9.6, 2.8, 5.4), Vector3(-4.8, 3.2, -4.3)]
 
 var j
+## El desvío puede tener horas de sol seco y una tormenta pautada. En Turno Noche
+## el clima queda libre y el pavimento siempre está mojado.
+var rayos_automaticos := true
+var humedad_piso := 1.0
 var intensidad := .5
 var meta := .5
 var viento := Vector3.ZERO
@@ -210,7 +214,7 @@ func _process(dt: float):
 	_mudo = maxf(0.0, _mudo - dt)
 	_soplar(dt)
 	# Relámpagos solos, más seguidos cuanto más llueve. Callan durante el silencio.
-	if _mudo <= 0.0:
+	if rayos_automaticos and _mudo <= 0.0:
 		_proximo -= dt
 		if _proximo <= 0.0:
 			relampago(azar.randf() < lerpf(.15, .55, intensidad))
@@ -251,6 +255,8 @@ func _soplar(dt: float):
 	viento = RUMBO.rotated(Vector3.UP, giro) * fuerza
 	var s = j.sonido
 	s.lluvia_db = clampf(linear_to_db(maxf(intensidad, .01) / .5) * 1.1, -16.0, 5.0)
+	if intensidad < .05:
+		s.lluvia_db = lerpf(-80.0, s.lluvia_db, smoothstep(0.0, .05, intensidad))
 	s.viento = clampf(fuerza / 16.0, 0.0, 1.0)
 	s.silbido = clampf((fuerza - 8.0) / 7.0, 0.0, 1.0)
 	_chapa -= dt
@@ -271,7 +277,7 @@ func _pintar():
 		_calentar -= 1
 	if _charcos:
 		var brillo := lerpf(.7, 1.2, intensidad) + f * 1.4
-		_charcos.set_shader_parameter("brillo_reflejos", brillo)
+		_charcos.set_shader_parameter("brillo_reflejos", brillo * humedad_piso)
 	# Las gotas se inclinan con el viento. El emisor se corre contra el viento para que caigan en su zona.
 	var tumbe := Vector3(viento.x, 0, viento.z) / 11.0
 	tumbe = tumbe.limit_length(.24)

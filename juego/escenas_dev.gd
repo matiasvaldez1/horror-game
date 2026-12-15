@@ -43,6 +43,8 @@ const SITIOS = {
 
 
 static func mover(j, sitio: String):
+	if j.desvio.activo:
+		j.desvio.detener()
 	j.dejar_asiento()
 	var destino: Array = SITIOS[sitio]
 	var n = j.nico

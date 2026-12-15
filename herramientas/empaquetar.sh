@@ -86,16 +86,16 @@ t = t.format(version=version, opinion=opinion, autor=autor, desarrollo=desarroll
 open(salida, "w", encoding="utf-8-sig", newline="\r\n").write(t)
 PY
 
-nombre="MADRUGADA-Turno-Noche-$version"
-carpeta="MADRUGADA - Turno Noche $version"
+nombre="MADRUGADA-El-Desvio-$version"
+carpeta="MADRUGADA - El Desvío $version"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 for so in macOS Windows; do
 	mkdir -p "$tmp/$so/$carpeta"
 	cp "$leeme" "$tmp/$so/$carpeta/LEEME.txt"
 done
-ditto "$app" "$tmp/macOS/$carpeta/Turno Noche.app"
-cp "$exe" "$tmp/Windows/$carpeta/"
+ditto "$app" "$tmp/macOS/$carpeta/El Desvío.app"
+cp "$exe" "$tmp/Windows/$carpeta/El Desvío.exe"
 rm -f "$destino/$nombre-macOS.zip" "$destino/$nombre-Windows.zip"
 # ditto conserva la firma y los permisos del .app; el de Windows es un zip común.
 ditto -c -k --sequesterRsrc --keepParent "$tmp/macOS/$carpeta" "$destino/$nombre-macOS.zip"

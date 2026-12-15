@@ -982,6 +982,8 @@ func quitar_campera():
 
 # Gestos de reposo por personaje: [nombres, duración, espera entre uno y otro].
 const QUIETOS := {
+	"don_oscar": [["reloj", "frotar", "manos", "ruta"], Vector2(2.0, 3.4), Vector2(1.0, 3.0)],
+	"viajero": [["peso", "ruta", "reloj"], Vector2(1.8, 2.8), Vector2(1.2, 2.5)],
 	"vec_cliente": [["peso", "reloj", "ruta", "frotar"], Vector2(1.7, 3.8), Vector2(1.6, 3.4)],
 	"vec_kiosquera": [["peso", "manos", "apoyar"], Vector2(2.5, 4.6), Vector2(2.2, 4.1)],
 	"vec_mecanico": [["peso"], Vector2(2.0, 3.0), Vector2(2.0, 3.0)],

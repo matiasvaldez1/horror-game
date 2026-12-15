@@ -8,6 +8,7 @@ var archivo := "user://prueba_ajustes_%s.cfg" % OS.get_process_id()
 
 
 func _initialize():
+	set_meta(&"tn_partida", "user://qa_ajustes_%d.cfg" % OS.get_process_id())
 	set_meta(&"tn_archivo_ajustes", archivo)
 	call_deferred("ejecutar")
 
@@ -532,7 +533,7 @@ func ejecutar():
 	verificar(j.hud.boton_ajustes.has_focus(), "S en la pausa")
 	tecla(KEY_W)
 	tecla(KEY_E)
-	verificar(not j.pausa and j.ui.visible and j.historia.etapa == "intro", "seguir")
+	verificar(not j.pausa and j.ui.visible and j.desvio.activo and j.desvio.fase == "manana" and j.ui.modo == "corte", "seguir")
 	# En una charla o encerrado con Mariana, «Volver a la caja» no saca a Nico de la escena.
 	j.ui.limpiar()
 	j.conversacion.activo = true
@@ -553,5 +554,6 @@ func ejecutar():
 	await j.apagar_audio_de_prueba()
 	await create_timer(.15).timeout
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(archivo))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(j.desvio.archivo()))
 	print("Ajustes · fallos ", fallos)
 	quit(1 if fallos else 0)

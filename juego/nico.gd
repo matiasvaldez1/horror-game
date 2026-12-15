@@ -152,6 +152,8 @@ func traducir(e: InputEvent) -> InputEvent:
 	for accion in acciones:
 		if acciones[accion] == k:
 			return _como(e, ACCIONES[accion])
+	if k == KEY_M:
+		return _como(e, KEY_M)
 	if asignable(k):
 		return _como(e, KEY_NONE)
 	return e

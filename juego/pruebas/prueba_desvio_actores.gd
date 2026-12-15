@@ -1,0 +1,156 @@
+extends SceneTree
+## Una jornada de visitas sin adelantar sus movimientos. Incluye carga, diálogo, chapa y ambas salidas.
+const Actores = preload("res://desvio_actores.gd")
+const DT := 1.0 / 30
+var fallos := 0
+var j
+var puesta
+
+
+func _initialize():
+	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
+		set_meta(k, "user://actores2_%d_%s.tmp" % [OS.get_process_id(), k])
+	call_deferred("ejecutar")
+
+
+func revisar(ok: bool, motivo: String):
+	if not ok:
+		printerr("FALLÓ ", motivo, " en ", puesta.etapa, " ", puesta.estado)
+		fallos += 1
+
+
+func pasar():
+	j.gente._process(DT)
+	puesta._process(DT)
+
+
+func apuntar(pie: Vector3, punto: Vector3) -> String:
+	j.nico.position = pie
+	var dir := punto - (j.nico.cam.global_position as Vector3)
+	j.nico.rotation.y = atan2(-dir.x, -dir.z)
+	j.nico.cam.rotation = Vector3(atan2(dir.y, Vector2(dir.x, dir.z).length()), 0, 0)
+	var a = j.nico.apuntar()
+	return a.get_meta("id", "") if a else ""
+
+
+func ejecutar():
+	change_scene_to_file("res://turno.tscn")
+	await scene_changed
+	await process_frame
+	j = current_scene
+	j.prueba = true
+	j.historia.jugar()
+	j.poner_pausa(false)
+	puesta = Actores.new()
+	j.mundo.add_child(puesta)
+	puesta.montar(j)
+	puesta.set_process(false)
+	j.gente.set_process(false)
+	j.nico.position = Vector3(-1.44, 0, -2.92)
+	for id in [
+		"manana",
+		"pueblo",
+		"regreso",
+		"turno",
+		"vial",
+		"cartel",
+		"relevo",
+		"familia",
+		"matrimonio",
+		"clio",
+		"ruben",
+		"comprobar",
+		"llamada",
+		"buscar",
+		"aviso",
+		"amenaza",
+		"decision",
+		"salida",
+		"amanecer"
+	]:
+		puesta.fase(id)
+		var nombre: String = puesta.interlocutor()
+		if nombre == "sergio":
+			revisar(j.gente._actores.sergio.raiz.visible and puesta.listo(), "Sergio en el mostrador")
+			continue
+		if nombre == "":
+			if id == "salida":
+				for k in 510:
+					pasar()
+			revisar(not puesta.auto_actual, "no quedan autos ni luces")
+			continue
+		if id == "familia":
+			j.nico.position = j.playa.POS_DOS
+			for k in 210:
+				pasar()
+			revisar(not puesta.listo() and puesta._bocina > 0, "frena y toca bocina")
+			j.nico.position = Vector3(-1.44, 0, -2.92)
+		var dur := 0.
+		for k in 510:
+			if puesta.listo():
+				break
+			pasar()
+			dur += DT
+		await physics_frame
+		await physics_frame
+		print(id, " llegada ", dur, " conductor ", nombre, " en ", j.gente.posicion(nombre))
+		revisar(
+			puesta.listo() and j.gente.posicion(nombre).distance_to(puesta._destino()) < .22, "bajó y llegó al punto"
+		)
+		revisar(puesta.auto_actual.position.is_equal_approx(j.playa.POS_DOS), "al lado del pico")
+		revisar(puesta.auto_actual.get_node("Casco").collision_layer == 1, "estacionado")
+		if id in ["familia", "matrimonio"]:
+			var grupo = puesta.auto_actual.get_node("Pasajeros")
+			revisar(grupo.visible and grupo.get_child_count() >= 4, "acompañante en el asiento")
+		var anterior: Node3D = puesta.auto_actual
+		puesta.fase(id)
+		revisar(puesta.auto_actual == anterior, "la fase repetida no duplica")
+		if id == "vial":
+			var auto: Node3D = puesta.auto_actual
+			for lado in [-1, 1]:
+				var chapa := auto.to_global(Vector3(0, .52, 2.13 * lado))
+				var pie := auto.to_global(Vector3(0, 0, 3.4 * lado))
+				var blanco := apuntar(pie, chapa)
+				revisar(blanco == "desvio_chapa", "apuntar a patente " + blanco)
+		if id in Actores.A_CARGAR:
+			var blanco := apuntar(Vector3(3.08, 0, -8.3), Vector3(3.55, 1.24, -9.74))
+			revisar(blanco == "surtidor2", "pico libre " + blanco)
+			blanco = apuntar(Vector3(3.08, 0, -6.3), j.gente.cabeza_global(nombre))
+			revisar(blanco == nombre, "puedo hablar en playa " + blanco)
+		j.nico.position = Vector3(-1.44, 0, -2.92)
+		if id in ["vial", "cartel", "amenaza", "decision"]:
+			continue
+		var doblar: bool = id in ["familia", "clio"]
+		puesta.despedir(doblar)
+		var ultimo := Vector3.ZERO
+		dur = 0
+		for k in 510:
+			if puesta.auto_actual == null:
+				break
+			ultimo = puesta.auto_actual.position
+			pasar()
+			dur += DT
+		print(id, " salida ", dur, " al final en ", ultimo)
+		revisar(not puesta.auto_actual and not j.gente._actores[nombre].raiz.visible, "salió")
+		revisar(
+			ultimo.z > 20. if doblar else (ultimo.x < -84. if id == "ruben" else ultimo.x > 100.),
+			"tomó la dirección elegida"
+		)
+	for id in Actores.VISITAS:
+		puesta.fase(id, true)
+		revisar(puesta.listo() and j.gente._actores[puesta.interlocutor()].raiz.visible, "retoma sin repetir llegada")
+		revisar(not puesta.auto_actual.get_node("Faros").visible, "los faros no quedan encendidos")
+	puesta.fase("decision", true)
+	puesta.fase("salida")
+	revisar(puesta.estado == "vuelve", "sale a pie si se juega de corrido")
+	puesta.fase("salida", true)
+	revisar(
+		puesta.estado == "" and not puesta.auto_actual and not j.gente._actores.hombre.raiz.visible, "salida al retomar"
+	)
+	puesta.fase("amanecer", true)
+	revisar(puesta.estado == "" and not puesta.auto_actual, "amanecer con el playón libre")
+	puesta.fase("")
+	revisar(not puesta.auto_actual and not puesta._chaleco.visible and not puesta._gorra.visible, "restaura vestuario")
+	print("ACTORES DESVÍO | fallos ", fallos)
+	await j.apagar_audio_de_prueba()
+	quit(int(fallos > 0))

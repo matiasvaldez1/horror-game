@@ -1,0 +1,270 @@
+extends SceneTree
+## Tres recorridos desde portada. Simula los movimientos de los NPC y las entradas en el orden de juego.
+## El raycast, la física del aseo y cada mecanismo del vehículo se prueban también por separado.
+const Copy = preload("res://copy.gd")
+var j
+var d
+var h
+var fallos := 0
+const DT := 1.0 / 30.0
+
+
+func _initialize():
+	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
+		set_meta(k, "user://desvio_%d_%s.tmp" % [OS.get_process_id(), k])
+	call_deferred("probar")
+
+
+func ver(ok: bool, texto: String):
+	if not ok:
+		fallos += 1
+		printerr("FALLÓ ", texto, " ", d.fase, " / ", d.paso, " ", h.pendiente, " ", j.ui.modo)
+		if fallos > 7:
+			quit(1)
+
+
+func tecla(k: Key):
+	var e := InputEventKey.new()
+	e.keycode = k
+	e.pressed = true
+	j._input(e)
+
+
+func usar(id: String):
+	ver(j.ui.modo == "" and j.lectura == "", "libre para " + id)
+	if id in ["vec_kiosquera", "vec_mecanico"]:
+		j.nico.position = j.vecinos.KIOSCO
+		j.vecinos._alrededor(j.nico.position)
+	var zona
+	for a in get_nodes_in_group("interactivos"):
+		if a.get_meta("id", "") == id and a.is_inside_tree() and a.collision_layer != 0:
+			zona = a
+			break
+	if not zona:
+		ver(false, "no hay zona " + id)
+		return
+	j.blanco = zona
+	j.pista()
+	j.usar(zona)
+	if j.lectura != "":
+		j.cerrar()
+
+
+func resp(i := 0):
+	ver(j.ui.modo == "dialogo" and j.ui.opciones.size() > i, "diálogo " + str(i))
+	if j.ui.modo == "dialogo" and j.ui.opciones.size() > i:
+		j.ui.aceptada.emit(i)
+
+
+func tiempo(s: float):
+	for n in ceili(s / DT):
+		j.gente._process(DT)
+		d.elenco._process(DT)
+		if d.vidrio.activo:
+			d.vidrio._process(DT)
+		h.avanzar(DT)
+
+
+func visita(f: String):
+	j.nico.position = Vector3(-1.44, 0, -2.9)
+	for n in 52:
+		if d.fase == f and d.elenco.listo():
+			break
+		tiempo(1)
+	ver(d.fase == f and d.elenco.listo(), "esperaba " + f)
+	ver(d.meta() != "", "indicación de visita")
+	ver(not j.edificio.sin_luz, "vuelve la luz")
+	print(f, " ", j.hud.reloj.text)
+
+
+func venta(id: String, opcion: int):
+	usar(id)
+	resp(opcion if id == "mariana" else 0)
+	resp()
+	usar("surtidor2")
+	j.nico.position = Vector3(4.0, 0, -7.1)
+	tiempo(6.2)
+	ver(d.paso == "lavar", "lavado")
+	usar("desvio_secador")
+	for i in 3:
+		usar("desvio_secador")
+		tiempo(.9)
+	ver(d.paso == "pico", "colgar pico")
+	usar("surtidor2")
+	usar("caja")
+	usar("ticket")
+	usar(id)
+	resp(opcion)
+
+
+func escena():
+	change_scene_to_file("res://turno.tscn")
+	await scene_changed
+	await process_frame
+	await physics_frame
+	j = current_scene
+	d = j.desvio
+	h = j.historia
+	j.prueba = true
+	j.ui.instantaneo = true
+	j.poner_pausa(false)
+	j.gente.set_process(false)
+	h.ritmo = ""
+
+
+func empezar(continuar: bool):
+	var idx: int = j.ui.opciones.find(Copy.t("desvio.continuar") if continuar else Copy.t("desvio.inicio"))
+	ver(idx >= 0, "opción de portada")
+	if idx < 0:
+		return
+	j.ui.aceptada.emit(idx)
+	ver(d.activo, "director en marcha")
+	d.elenco.set_process(false)
+	d.vidrio.set_process(false)
+	if not continuar:
+		ver(j.ui.modo == "corte", "introducción")
+		d.seguir()
+	ver(j.ui.modo == "", "control de Nico")
+	ver(d.guardada(), "punto de control")
+
+
+func probar():
+	for partida in 3:
+		await escena()
+		empezar(false)
+		tecla(KEY_M)
+		ver(j.lectura == "desvio_mapa" and d.mapa.visible, "croquis")
+		tecla(KEY_M)
+		tecla(KEY_F6)
+		ver(j.lectura == "desvio_mapa", "atajo alternativo")
+		tecla(KEY_F6)
+		tecla(KEY_TAB)
+		ver(j.lectura == "ronda", "libreta")
+		j.cerrar()
+		usar("sergio")
+		resp(partida % 2)
+		resp()
+		usar("sobre_fotos")
+		usar("vec_kiosquera")
+		resp()
+		resp()
+		resp()
+		usar("vec_mecanico")
+		resp()
+		resp()
+		usar("desvio_auxilio")
+		usar("gom_libro")
+		usar("sergio")
+		resp()
+		ver(d.fase == "turno", "turno")
+		d.seguir()
+		for id in j.tareas.faltan("turno"):
+			j.tareas.resolver(id)
+		tiempo(.2)
+		usar("sergio")
+		resp()
+		visita("vial")
+		usar("desvio_chapa")
+		usar("hombre")
+		resp(1)
+		resp()
+		resp()
+		usar("desvio_cartel")
+		resp(1)
+		resp()
+		ver(d.ruta.colocado, "flecha hacia escuela")
+		usar("hombre")
+		resp(partida % 2)
+		j.tareas.resolver("tanques")
+		tiempo(.3)
+		usar("sergio")
+		resp()
+		resp()
+		d.seguir()
+		visita("familia")
+		venta("cliente", partida % 2)
+		ver(d.leer().fase == "matrimonio", "guardar la indicación durante la despedida")
+		visita("matrimonio")
+		usar("ventana")
+		resp()
+		usar("radio")
+		usar("ventana")
+		resp(1 - partida % 2)
+		visita("clio")
+		venta("mariana", partida % 2)
+		visita("ruben")
+		if partida == 0:
+			await j.apagar_audio_de_prueba()
+			await escena()
+			empezar(true)
+			ver(d.fase == "ruben" and d.datos.chapa and j.tareas.obligatorias(), "restaurar surtidores y tareas")
+		usar("ventana")
+		resp()
+		resp()
+		usar("planilla_relevo")
+		usar("monitor")
+		usar("ventana")
+		resp()
+		tiempo(20)
+		usar("desvio_cartel")
+		resp(int(partida == 2))
+		usar("desvio_huellas")
+		ver(d.fase == "llamada" and d.ruta.corregido == (partida != 2), "giro del cartel")
+		usar("fijo")
+		resp()
+		resp(int(partida == 2))
+		resp()
+		j.nico.position = Vector3(82, 0, 33)
+		tiempo(.2)
+		usar("desvio_objeto")
+		ver(d.ruta.recogido, "llavero")
+		j.nico.position = Vector3(111, 0, 33)
+		tiempo(.2)
+		usar("desvio_auto")
+		usar("desvio_auxilio")
+		resp(int(partida != 0))
+		if partida == 0:
+			await j.apagar_audio_de_prueba()
+			await escena()
+			empezar(true)
+			ver(d.paso == "regresar" and j.paseo.fuera(), "reanudar en la cantera")
+			ver(j.paseo.bici.position.distance_to(j.nico.position) < 3, "bici cerca al retomar")
+			j.nico.position = Vector3(45, 0, 61.65)
+			usar("mariana")
+			resp()
+			resp()
+			ver(d.datos.get("entrego", false), "devolución del delfín")
+		visita("aviso")
+		usar("ventana")
+		resp(int(partida == 2))
+		visita("amenaza")
+		if j.edificio.puertas.frente.abierta:
+			await create_timer(.8).timeout
+			usar("frente")
+			ver(not j.edificio.puertas.frente.abierta, "cerrar el shop")
+		usar("ventana")
+		resp()
+		resp()
+		resp()
+		if partida == 0:
+			usar("fijo")
+			resp()
+			usar("planilla_relevo")
+			resp()
+		else:
+			usar("ventana")
+			resp()
+		tiempo(23)
+		ver(d.fase == "amanecer", "amanecer")
+		d.seguir()
+		usar("planilla_relevo")
+		ver(d.final == Copy.t("ruta2.fin" + str(partida + 1)), "final " + str(partida))
+		print("Final ", d.final)
+		for i in 5:
+			d.seguir()
+		ver(j.ui.modo == "final" and not d.guardada(), "fin sin pisar el archivo de Turno Noche")
+		await j.apagar_audio_de_prueba()
+		if fallos:
+			break
+	print("EL DESVÍO | fallos ", fallos)
+	quit(int(fallos > 0))

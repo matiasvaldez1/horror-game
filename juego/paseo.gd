@@ -36,7 +36,7 @@ func montar(juego):
 
 func libre() -> bool:
 	var h = j.historia
-	return not h.activo or h.etapa in ["turno", "tareas"] or (h.etapa == "descanso" and h.tramo == 2)
+	return j.desvio.activo or not h.activo or h.etapa in ["turno", "tareas"] or (h.etapa == "descanso" and h.tramo == 2)
 
 
 func fuera() -> bool:
@@ -52,6 +52,8 @@ func paso(dt: float):
 	if not j.afueras:
 		return
 	bici.paso(dt)
+	if j.desvio.activo:
+		return
 	if estado == "entregado" and not regreso and not fuera():
 		regreso = true
 		j.hud.aviso(Copy.t("paseo.regreso"), 5)
@@ -259,6 +261,9 @@ func entrada(e: InputEvent, inventario: bool) -> bool:
 		return true
 	if not bici.montado:
 		return false
+	if j.desvio.activo and k == KEY_TAB:
+		j.desvio.ronda()
+		return true
 	if k == KEY_E or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
 		bici.bajar()
 	elif k == KEY_R or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT):

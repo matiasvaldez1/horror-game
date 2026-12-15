@@ -17,10 +17,19 @@ Cómo editar:
 Título y menú de inicio.
 
 `crt.episodio`
-01  /  TURNO NOCHE
+02  /  EL DESVÍO
 
 `crt.empezar`
 Empezar
+
+`desvio.inicio`
+El desvío
+
+`desvio.original`
+01  /  Turno Noche
+
+`desvio.continuar`
+Continuar El desvío
 
 `crt.explorar`
 Explorar
@@ -96,7 +105,7 @@ Volver al título
 Antes del turno
 
 `portada.aviso`
-Esta historia trata situaciones de acoso y violencia de pareja.
+Estos episodios incluyen amenazas, desapariciones, acoso y violencia de pareja.
 Hay destellos de luz y sonidos repentinos.
 
 `portada.auriculares`
@@ -112,7 +121,7 @@ Usá las flechas o arrastrá la barra. Podés cambiarlo después en Ajustes.
 Continuar
 
 `portada.ventana`
-MADRUGADA — Turno Noche
+MADRUGADA — Historias de ruta
 
 ## Créditos y opinión
 
@@ -3816,6 +3825,9 @@ Había tono. Dejé el tubo en su lugar.
 `pausa.titulo`
 PAUSA
 
+`ruta2.pausa`
+EL DESVÍO · {hora}
+
 `pausa.turno_hora`
 TURNO NOCHE · {hora}
 
@@ -4518,3 +4530,885 @@ Silbido
 
 `quien.clienta`
 Clienta
+
+## El desvío · La bifurcación y la tranquera
+
+`huella.vial`
+DESVÍO
+
+`huella.privado`
+CAMINO PARTICULAR
+
+`huella.paso`
+PROHIBIDO EL PASO
+
+`huella.mdp`
+MAR DEL PLATA
+
+`huella.instalar`
+Acomodar la flecha hacia El Tala
+
+`huella.senal`
+Ver la flecha del desvío
+
+`huella.torcida`
+Revisar la flecha
+
+`huella.rastro`
+Mirar las marcas en el barro
+
+`huella.auto`
+Asomarse al Clio
+
+`huella.llavero`
+Levantar el llavero
+
+`huella.tranquera`
+Probar la tranquera
+
+`huella.cerrada`
+Cadena y candado. Hasta acá llegaba el camino.
+
+`huella.familia`
+Mirar el auto verde
+
+`huella.matrimonio`
+Mirar la patente
+
+`huella.verde`
+CTP 219. El de la familia. Los asientos estaban vacíos.
+
+`huella.pareja`
+RNV 058. El matrimonio que había parado en la estación. No se veía a nadie.
+
+`huella.mano`
+Un delfín de Mar del Plata. El aro estaba abierto.
+
+## El desvío · Croquis de bolsillo
+> Rótulos impresos y anotaciones a mano sobre el plano. Conviene mantenerlos cortos.
+
+`mapa.titulo`
+EL TALA
+
+`mapa.ruta`
+RUTA NACIONAL
+
+`mapa.estacion`
+Estación YPN
+
+`mapa.km`
+km 412
+
+`mapa.acceso`
+Acceso
+
+`mapa.cruce`
+Cruce
+
+`mapa.kiosco`
+Kiosco de Elvira
+
+`mapa.taller`
+Remisero
+
+`mapa.escuela`
+A la escuela
+
+`mapa.tranquera`
+Tranquera
+
+`mapa.huella`
+huella
+
+`mapa.nico`
+Estás acá
+
+## El desvío · Cabina de auxilio
+
+`auxilio.rotulo`
+CANTERA LA UNIÓN
+
+`auxilio.acceso`
+ACCESO 2
+
+`auxilio.cabina`
+AUXILIO
+
+`auxilio.cartel`
+LÍNEA EXTERNA · 0
+
+`auxilio.probar`
+Probar el teléfono
+
+`auxilio.tubo`
+Levantar el tubo
+
+`auxilio.grabacion`
+[Grabación] Cantera La Unión. Para llamar afuera, marque cero.
+
+## El desvío · Servicio de parabrisas
+
+`lavado.sacar`
+Sacar el secador del balde
+
+`lavado.buscar`
+Buscar el secador al lado del surtidor
+
+`lavado.agarre`
+El balde está en la punta del auto, del lado del surtidor.
+
+`lavado.uso`
+Apuntá a los bichos del parabrisas y mantené el clic o apretá {tecla_usar}.
+
+`lavado.vidrio`
+Limpiar · {cuantos}/3   [Clic sostenido]
+
+`lavado.siguiente`
+Pasar el secador · {cuantos}/3
+
+`lavado.mano`
+Me faltaba una mano libre.
+
+`lavado.fin`
+Listo. Dejé el secador en el balde.
+
+`lavado.delfin`
+Del espejo colgaba un delfín azul. Tenía uno igual mi hermana.
+
+## El desvío · episodio 02
+
+`ruta2.error`
+No pude guardar el turno. Revisá el espacio disponible.
+
+`ruta2.titulo`
+EL DESVÍO     /     Martes 14 de noviembre de 2006
+
+`ruta2.intro`
+En casa todavía guardamos el recorte. Salgo de espaldas, con la chomba de la estación.
+
+En el diario dice que yo conocía el camino. Eso es verdad. Lo hacía en bici desde la primaria.
+
+Lo que no dice es cuántas veces, esa misma tarde, me preguntaron por dónde ir.
+
+Y que a cada uno le contesté algo distinto.
+
+`ruta2.siesta`
+A las cuatro volví para cubrirle la tarde a Sergio.
+
+`ruta2.solo`
+Sergio me dejó las llaves de la caja y se fue a buscar al nene.
+
+`ruta2.luz`
+Cuando aclaró se veía el camino entero desde el techo del shop.
+
+`ruta2.se_va`
+Anoté la hora y la patente en la planilla.
+
+`ruta2.libre`
+Un rato libre. Puedo mirar las cámaras o sentarme bajo el alero.
+
+`ruta2.s1`
+Hablá con Sergio, del otro lado del mostrador.
+
+`ruta2.s2`
+Agarrá el sobre amarillo junto al fijo. Hay una bici afuera.
+
+`ruta2.s3`
+Llevá las fotos a Elvira. Seguí la banquina a la derecha y doblá en El Tala. [M] Mapa
+
+`ruta2.s4`
+Buscá al remisero junto al auto pasando el kiosco. [M] Mapa
+
+`ruta2.s5`
+Probá el teléfono amarillo al fondo de la huella de la cantera. [M] Mapa
+
+`ruta2.s6`
+Volvé a la estación. Buscá el libro sobre el escritorio de la gomería, a la izquierda del shop.
+
+`ruta2.s7`
+Contale a Sergio lo que anotó el gomero.
+
+`ruta2.s8`
+Dejá listo el shop. En {tecla_ronda} tenés la lista de Sergio.
+
+`ruta2.s9`
+Avisale a Sergio que terminaste. Está en el mostrador.
+
+`ruta2.s10`
+Hay un hombre de chaleco en el surtidor 2. Salí a atenderlo.
+
+`ruta2.s11`
+Acomodá la flecha naranja en el cruce de El Tala. [M] Mapa
+
+`ruta2.s12`
+Volvé al surtidor 2 y avisale al hombre del chaleco.
+
+`ruta2.s13`
+Medí los dos tanques del playón. Anotá los niveles en el depósito. {tecla_ronda} Detalles
+
+`ruta2.s14`
+Volvé al mostrador para el cambio de turno.
+
+`ruta2.s15`
+Salí al playón. Te esperan junto al surtidor 2.
+
+`ruta2.cerrar_shop`
+Cerrá la puerta de vidrio desde adentro antes de atender por la ventanilla.
+
+`ruta2.s16`
+El del chaleco está en la ventanilla. Dejá la puerta cerrada.
+
+`ruta2.s17`
+Atendé por la ventanilla del shop.
+
+`ruta2.s18`
+En el surtidor 2, usá el pico para cargar $30 de súper.
+
+`ruta2.s19`
+Cargando súper…
+
+`ruta2.s20`
+Volvé a colgar el pico en el surtidor 2.
+
+`ruta2.s21`
+Cobrá los $30 en la caja del shop.
+
+`ruta2.s22`
+Retirá el ticket de la impresora junto a la caja.
+
+`ruta2.s23`
+Llevale el ticket a quien espera en el surtidor 2.
+
+`ruta2.s24`
+Buscá el parte de tránsito en la radio del mostrador.
+
+`ruta2.s25`
+Contale a Oscar qué dijeron en la radio. Volvé a la ventanilla.
+
+`ruta2.s26`
+Compará la planilla junto al fijo con la grabación del monitor.
+
+`ruta2.s27`
+Revisá el monitor de la caja. Buscá la camioneta de la tarde.
+
+`ruta2.s28`
+Rubén sigue esperando en la ventanilla.
+
+`ruta2.s29`
+Volvé al cruce. Fijate si la flecha sigue como la dejaste. [M] Mapa
+
+`ruta2.s30`
+Revisá las marcas en el barro a la entrada de la huella.
+
+`ruta2.s31`
+Está sonando el fijo de la estación. Volvé al mostrador.
+
+`ruta2.s32`
+Andá a la cantera por la huella. Buscá las balizas del Clio. [M] Mapa
+
+`ruta2.s33`
+Hay un tubo colgando en el puesto amarillo, junto al Clio.
+
+`ruta2.s34`
+Volvé al shop. Necesitás avisar al próximo que pare.
+
+`ruta2.parada`
+Volvé al shop. Si pasás por el kiosco, fijate si llegó Mariana.
+
+`ruta2.patio`
+Está acá al costado. Me golpeó la persiana con una piedra. Mirá si me iba a dormir temprano hoy.
+
+`ruta2.espera`
+Dejé las zapatillas en el barro. Cuando miré para atrás, él ya estaba en el camino de la estación.
+
+`ruta2.ofrecer_llavero`
+¿Es tuyo este delfín? Lo encontré al lado del auto.
+
+`ruta2.irme`
+Quedate con Elvira. Tengo que volver.
+
+`ruta2.hermana`
+Me lo trajo mi hermana de San Clemente. ¿Me hacés un favor? Si llama al negocio, decile que estoy acá.
+
+`ruta2.s35`
+Usá el fijo para pedir ayuda o entregale la planilla por la ventanilla.
+
+`ruta2.s36`
+Guardá la planilla junto al fijo o dásela al hombre por la ventanilla.
+
+`ruta2.s37`
+Escuchá. El motor sigue prendido.
+
+`ruta2.s38`
+Firmá el parte de la mañana en la planilla junto al fijo.
+
+`ruta2.varilla`
+La varilla está en el piso junto a las dos tapas de color, a la derecha del shop. La planilla cuelga de la pared del depósito, entrando a la izquierda.
+
+`ruta2.delfin`
+En el bolsillo · delfín de Mar del Plata
+
+`ruta2.pista`
+Gomería · VDL 731. Dos cubiertas usadas, a cuenta de la cantera.
+
+`ruta2.mapa`
+[M]  Croquis de El Tala
+
+`ruta2.anotaciones`
+Anotaciones de Nico
+
+`ruta2.patente`
+17:15  Camioneta   VDL 731
+
+`ruta2.por_ahi`
+Seguir la flecha
+
+`ruta2.por_aca`
+Avisado
+
+`ruta2.movil`
+Se iba la señal apenas marcaba. Tenía el fijo y el puesto amarillo.
+
+`ruta2.sms`
+1 mensaje  /  Mamá
+
+`ruta2.madre`
+Pasá por lo de Elvira. Preguntale si me guardó la revista.
+
+Y llamame cuando salgas. No vuelvas en la bici si llueve.
+
+Mamá
+
+`ruta2.chapa`
+Anotar la patente de la camioneta
+
+`ruta2.hablar`
+Hablar
+
+`ruta2.firmar`
+Firmar el parte
+
+`ruta2.parte`
+Revisar la planilla del turno
+
+`ruta2.gomero`
+Leer las últimas reparaciones
+
+`ruta2.cinta`
+Revisar la cámara del playón
+
+`ruta2.atender`
+Atender el teléfono
+
+`ruta2.marcar`
+Usar el fijo
+
+`ruta2.cargar`
+Cargar $30 de súper
+
+`ruta2.colgar`
+Colgar el pico
+
+`ruta2.cobrar`
+Cobrar $30 e imprimir ticket
+
+`ruta2.papel`
+Retirar ticket
+
+`ruta2.parte_radio`
+Escuchar el parte de tránsito
+
+`ruta2.adios`
+Ver cómo se aleja
+
+`ruta2.dar`
+Entregar ticket y dar indicaciones
+
+`ruta2.ceder`
+Responder al hombre
+
+`ruta2.atender_persona`
+Atender
+
+`ruta2.remisero`
+El remisero
+
+`ruta2.chaleco`
+El del chaleco
+
+`ruta2.flia`
+El papá
+
+`ruta2.viajero`
+El viajero
+
+`ruta2.voz`
+Una mujer
+
+`ruta2.puesto`
+Destacamento
+
+`ruta2.chica`
+La del Clio
+
+`ruta2.still`
+17:16   /   VDL 731 · La misma patente del libro
+
+`ruta2.cinta_h`
+Cámara 01    /    17:16:05
+
+`ruta2.cinta_vial`
+Paré la cinta cuando la camioneta dio marcha atrás.
+
+VDL 731.
+
+Se alcanzaba a leer algo en la puerta, abajo de la calco naranja. Cantera La Unión.
+
+`ruta2.monitor`
+Desde ahí se veía el playón.
+
+`ruta2.anotar`
+VDL 731. Debajo de la cinta naranja decía «La Unión».
+
+`ruta2.cumple`
+¡Nicolás! ¿Me trajiste las del cumple? A ver… Mirá el enano con esa torta. Le sacó todas las cerezas, una por una.
+
+`ruta2.revista`
+Mi vieja pregunta por la revista.
+
+`ruta2.encargo`
+¿Y esta camioneta de atrás?
+
+`ruta2.remis`
+La naranja, sí. La de la cantera. Ayer la saqué del barro. ¿La viste del lado de la escuela?
+
+`ruta2.remis1`
+En una foto de Elvira. ¿Se puede pasar por ahí?
+
+`ruta2.sos`
+Destacamento de El Tala. Le escucho muy bajo. ¿Desde dónde llama?
+
+`ruta2.ubicacion`
+Cantera La Unión, acceso dos. Hay un Clio vacío.
+
+`ruta2.nada`
+Cortar. Volver a llamar desde la estación.
+
+`ruta2.libro`
+Gomería   /   Trabajos a cuenta
+
+`ruta2.goma`
+Lun. 13   ·   La Unión   ·   VDL 731
+Dos cubiertas usadas. Paga Beto el viernes.
+
+Pidió prestada la llave del portón dos. NO DAR.
+
+Sergio, si vuelve decile que hable conmigo.
+
+                   — Cacho
+
+`ruta2.barro`
+Dos surcos finitos entraban. Arriba, una cubierta ancha. De vuelta había un solo juego de marcas.
+
+`ruta2.encontre`
+El delfín. Lo había tenido colgado del espejo del Clio.
+
+`ruta2.clio`
+BXR 406   /   Luces de emergencia
+
+`ruta2.asiento`
+La puerta del acompañante estaba abierta. Del lado de adentro del parabrisas alguien había escrito con el dedo.
+
+                  NO VUELVAS POR LA HUELLA
+
+En el asiento quedaba mi ticket. Del otro lado le habían anotado el número del shop.
+
+`ruta2.uno`
+El uno estaba fuera de servicio.
+
+`ruta2.contrastar`
+El utilitario de la tarde no había cargado. ¿Quedaría en la cinta?
+
+`ruta2.copia`
+La copia carbónica seguía pegada a la hoja. Podía dejarla abajo del cajón.
+
+`ruta2.debajo`
+Guardar el duplicado y darle la primera hoja.
+
+`ruta2.ambas`
+Guardar las dos. Que se vaya.
+
+`ruta2.lt`
+AM 890   /   Boletín de las nueve y media
+
+`ruta2.parte_fm`
+Lluvias aisladas al sur de la provincia. Demoras por obras en la ruta 51.
+
+«En la tres, entre Azul y Bahía Blanca, se circula con normalidad…»
+
+La última palabra se perdió con la estática.
+
+`ruta2.inicio1`
+Justo vos. ¿Me hacés un mandado antes de ir a comer? Laura dejó un sobre para la madre. Ahí, donde tengo el teléfono.
+
+`ruta2.ser1`
+¿La del kiosco?
+
+`ruta2.ser2`
+¿Puedo llevarme la bici?
+
+`ruta2.cubiertas`
+¿Otra vez Beto con la llave? Hace dos meses que no trabaja más ahí. Dejá, yo le aviso a Cacho. ¿A las cuatro venís?
+
+`ruta2.venis`
+Sí. Después de comer vuelvo.
+
+`ruta2.llega`
+Che, ¿me cubrís la playa? Estoy con el cierre del mes. Si el de la camioneta te pide fiado, mandámelo a mí.
+
+`ruta2.voy`
+Voy.
+
+`ruta2.relevo`
+Me tengo que ir a buscar al nene. Dejame anotado quién pasa. Con la tormenta de enero se nos borró medio rollo de la caja.
+
+`ruta2.relevo1`
+¿Hasta qué hora está cortada la ruta?
+
+`ruta2.relevo2`
+¿Me dejás la bici?
+
+`ruta2.cruce`
+La flecha estaba boca abajo. De frente tenía el kiosco. A la izquierda, la cantera.
+
+`ruta2.enderezar`
+Ajustarla derecho, hacia la escuela.
+
+`ruta2.mirar`
+Mirar los tornillos antes de tocarla.
+
+`ruta2.giro`
+Yo la había dejado apuntando al pueblo. Ahora decía que doblara a la izquierda. La tuerca estaba en el pasto.
+
+`ruta2.recta`
+Enderezarla y trabarla con alambre.
+
+`ruta2.dejar`
+Dejarla así para que la vea la policía.
+
+`ruta2.derecho`
+Derecho al kiosco. La escuela queda pasando las casas.
+
+`ruta2.vial1`
+Buenas tardes. ¿No está Sergio? Se nos hundió una alcantarilla pasando la curva. Ya hay uno de los muchachos allá, frenando autos.
+
+`ruta2.v1`
+Lo llamo, si quiere.
+
+`ruta2.v2`
+¿Usted es de la cantera?
+
+`ruta2.conf`
+¿Derecha la flecha? Bien. Si te preguntan, deciles que sigan el cartel. Una cosa más. ¿A qué hora se va Sergio?
+
+`ruta2.conf1`
+A las ocho. Me quedo yo.
+
+`ruta2.conf2`
+Hoy nos quedamos los dos.
+
+`ruta2.familia`
+Buenas. ¿Podrán ser treinta de súper? Y si me hacés la gauchada de sacarme esos bichos del vidrio… El de atrás se marea si no ve para adelante.
+
+`ruta2.familia1`
+Sí, cómo no. ¿Van para el sur?
+
+`ruta2.oscar`
+Disculpá, muchacho. Mi señora dice que escuchó por la radio que ya se puede pasar. En el auto agarramos dos segundos y se nos fue.
+
+`ruta2.oscar1`
+Espéreme que la pongo acá adentro.
+
+`ruta2.clio1`
+Hola. ¿Me cargás treinta? Perdoná que no bajé antes. Estoy tratando de enganchar señal para avisarle a mi hermana.
+
+`ruta2.clio2`
+En la curva se pierde. ¿Querés usar el fijo?
+
+`ruta2.clio3`
+¿De dónde es ese delfín?
+
+`ruta2.ruben1`
+Nico, decile a Sergio que mañana le traigo los cajones. Y ojo que tienen un cartel cruzado ahí en la entrada del pueblo.
+
+`ruta2.rub1`
+Sí, por el corte después de la curva.
+
+`ruta2.ultimo`
+¿Sigue cortado? Un tipo de chaleco me hizo luces. Me dijo que te pregunte a vos, que ya mandaste a varios.
+
+`ruta2.ultimo1`
+No lo siga. Avise en el destacamento que hay gente en peligro.
+
+`ruta2.ultimo2`
+Yo no vi nada. Fíjese en el cartel.
+
+`ruta2.solo1`
+¿Todo tranquilo, Nico? Me dijiste que a las ocho te quedabas solo. Te dejé bastante laburo, ¿eh?
+
+`ruta2.solo2`
+¿Me lo llamás a Sergio? Dijiste que se quedaba con vos. Hace dos horas que tengo la camioneta enfrente y no lo vi salir.
+
+`ruta2.amenaza1`
+¿Qué hizo con la chica del Clio?
+
+`ruta2.amenaza2`
+¿Qué necesita?
+
+`ruta2.gente`
+¿Y para seguir? El del chaleco nos dijo que te preguntáramos a vos. La nena ya no aguanta más el auto.
+
+`ruta2.flecha`
+Sigan la flecha naranja en el cruce.
+
+`ruta2.kiosco`
+Todo derecho por el kiosco. No doblen a la cantera.
+
+`ruta2.turno_noche`
+¿Me anotás el teléfono de acá atrás del ticket? Tengo que pasar por El Tala igual, mi hermana me espera en la escuela.
+
+`ruta2.dar_clio`
+Sí. Seguí la flecha que pusimos.
+
+`ruta2.dar_clio2`
+No le hagas caso al cartel. Seguí las luces de las casas.
+
+`ruta2.oscar2`
+¿Así que por la tres se puede? Mire que ya dimos dos vueltas. A mi señora la operaron ayer y se quiere ir a casa.
+
+`ruta2.por51`
+El corte que dijeron es en la 51. Siga por la tres.
+
+`ruta2.por3`
+Acá me avisaron otra cosa. Siga la flecha de El Tala.
+
+`ruta2.duda`
+Ese Beto hacía los traslados de la cantera. Un día ofreció remolcar a dos que habían quedado en el barro. Les vaciaron el auto. ¿A cuántos mandaste por ahí?
+
+`ruta2.duda1`
+Avisá en el pueblo, Rubén. Yo voy a mirar la flecha.
+
+`ruta2.hoja`
+Pasame la hoja por abajo. Nada más. Y dejá de mirar para el costado, que de ahí no va a venir nadie.
+
+`ruta2.hoja1`
+Pasarle la planilla completa.
+
+`ruta2.hoja2`
+Un segundo. La tengo que buscar.
+
+`ruta2.clio_vuelve`
+¿La estación? Soy la del Clio. Me dijiste que siguiera la flecha. Estoy en un teléfono amarillo y hay un portón con cadena.
+
+`ruta2.clio_vuelve2`
+Soy la del Clio. Hice lo que me dijiste. Pero un hombre me paró antes del kiosco. Me dijo que mi hermana había tenido un accidente acá en la cantera.
+
+`ruta2.kilometro`
+¿Ves un dos pintado en el portón?
+
+`ruta2.compania`
+¿Estás sola?
+
+`ruta2.socorro`
+Destacamento. Sí, lo escucho. ¿Usted puede hablar?
+
+`ruta2.911`
+YPN, kilómetro 412. VDL 731. Está en la ventana.
+
+`ruta2.cortar`
+Colgar sin decir nada.
+
+`ruta2.aux`
+¿En la cantera dice? ¿Quién habla?
+
+`ruta2.temprano`
+Nicolás, de la estación. Manden un móvil al portón dos.
+
+`ruta2.mejor`
+Colgar.
+
+`ruta2.kiosco_2`
+¿Nico? Soy Elvira. Recién le pregunté al del micro. Dice que pasó lo más bien. ¿A vos quién te dijo que estaba cortado?
+
+`ruta2.ella`
+Un hombre de chaleco. ¿Me avisa si lo ve?
+
+`ruta2.ocupado`
+Me daba ocupado.
+
+`ruta2.bici`
+Sí. Llevate mi bici, la dejé contra el vidrio. Y fijate si anda el teléfono de la cantera. Cacho está pagando la línea al divino botón.
+
+`ruta2.bici1`
+Dale. Antes del mediodía estoy acá.
+
+`ruta2.elvira`
+Decile que se la guardo. ¿Ves la chata naranja atrás del nene? El dueño vino a preguntar a qué hora cierra el kiosco. A mí ni me saludaba.
+
+`ruta2.elvira1`
+¿El de la cantera?
+
+`ruta2.remisero1`
+Preguntale al del remís. Está ahí a media cuadra, renegando con el radiador. Y si pasás por la escuela andá derecho, que el otro camino muere en la tranquera.
+
+`ruta2.gracias`
+Gracias, Elvira.
+
+`ruta2.remis2`
+Ni con un tractor. Cuando vuelvas, antes de salir a la ruta, doblá a la derecha. Después del teléfono amarillo hay un candado así de grande.
+
+`ruta2.remis3`
+Voy a probar la línea. Me pidió Sergio.
+
+`ruta2.beto`
+Laburé ahí, sí. Ahora estoy con la contratista. Escuchame, dejé un caballete en el cruce. ¿Me acomodás la flecha para el lado de la escuela?
+
+`ruta2.beto1`
+¿Y por ahí vuelven a salir a la tres?
+
+`ruta2.atajo`
+Sí, después de la escuela salen por el camino de los silos. Yo tengo que volver a la curva. Si viene alguno, que siga la flecha.
+
+`ruta2.favor`
+Bueno. Le aviso cuando esté.
+
+`ruta2.tuerca`
+Tenía una sola mariposa. Abajo de la pintura naranja se leía «Acceso 2». La ajusté todo lo que pude.
+
+`ruta2.ajustar`
+Apuntar hacia la escuela.
+
+`ruta2.chau`
+La bici queda. De la ruta no sé nada, acá no llamó nadie. Si se larga, cerrá el frente y atendé por la ventanilla. Nos vemos a las seis.
+
+`ruta2.chau1`
+Hasta mañana, Sergio.
+
+`ruta2.vacaciones`
+Hasta Monte Hermoso, si llegamos. Salimos a las dos y ya paramos cuatro veces.
+
+`ruta2.cargo`
+Ahí le cargo.
+
+`ruta2.mariana1`
+Gracias. Mejor la llamo cuando llegue. Soy Mariana, por si pregunta alguien. Mirá el delfín que me regaló mi hermana, me golpea el vidrio en cada pozo.
+
+`ruta2.mariana2`
+De Mar del Plata. Me lo regaló mi hermana. Soy Mariana, por si llama preguntando por mí. Le dije que paraba a cargar acá.
+
+`ruta2.mariana3`
+Yo soy Nico. Ahora te traigo el ticket.
+
+`ruta2.curva`
+¿Qué corte, pibe? Si vengo de ahí. Lo único que vi fue una chata naranja metiéndose para el lado del pueblo. ¿La tenés anotada?
+
+`ruta2.pat`
+Dejame mirar la planilla.
+
+`ruta2.detalle`
+Sí. Hay una camioneta atrás mío. Me dijo que no me bajara. «Nico me avisó que venías sola», me dijo.
+
+`ruta2.refugio`
+Pasá el alambrado. Andá hacia las luces de las casas.
+
+`ruta2.guardia`
+Quedate en línea, voy a llamar a la policía.
+
+`ruta2.cuelga`
+Nico… yo nunca le dije a ese tipo cómo te llamabas.
+
+Pará. Está viniendo para acá.
+
+`ruta2.hola`
+¿Mariana? ¿Hola?
+
+`ruta2.exige`
+¿La del delfincito? Ya la vinieron a buscar. Dame la planilla de los que pasaron y te dejo cerrar. La de al lado del teléfono.
+
+`ruta2.exige1`
+¿Para qué quiere las patentes?
+
+`ruta2.prueba`
+A mí me dijeron que hoy en la estación estaban mandando gente al camino equivocado. Si llega a pasar algo, ¿quién los mandó, Nico?
+
+`ruta2.prueba1`
+Espere acá.
+
+`ruta2.fin1`
+La copia
+
+`ruta2.ultima1`
+La segunda hoja seguía marcada aunque la de arriba ya no estuviera.
+
+`ruta2.dos_hojas`
+En la comisaría me pidieron el original. El duplicado todavía lo tengo yo.
+
+`ruta2.fin2`
+Un auto más
+
+`ruta2.ultima2`
+A veces me pregunto cuántos habrán pasado sin parar.
+
+`ruta2.fin3`
+Por donde dice el cartel
+
+`ruta2.ultima3`
+Al otro día, la flecha volvía a apuntar a la escuela.
+
+`ruta2.casa`
+A Mariana la encontró Elvira en el patio del kiosco, con las medias llenas de abrojos.
+
+`ruta2.movil2`
+El patrullero encontró a Mariana atrás de la cabina, con un corte en la frente.
+
+`ruta2.ausente`
+Del otro lado de la tranquera encontraron la cartera de Mariana. El auto seguía en marcha.
+
+`ruta2.devolvi`
+A las seis y media llamó la hermana de Mariana. De fondo se escuchaba a las dos llorar.
+
+`ruta2.testigo`
+El del auto azul volvió con un policía. Había visto la cara del hombre por el espejo.
+
+`ruta2.vuelta`
+Sergio llegó caminando. Lo primero que hizo fue contar la plata.
+
+`ruta2.faltan2`
+En la cantera había otros dos autos vacíos. En el verde encontraron el ticket con mi letra.
+
+`ruta2.faltan1`
+Uno de los autos que mandé por la flecha apareció sin las cuatro ruedas. A los pasajeros los encontraron en los silos.
+
+`ruta2.siguieron`
+Llamaron de la caminera. La familia y el matrimonio habían seguido viaje sin problemas.
+
+`ruta2.queda`
+Con la patente y las horas de mi planilla encontraron la camioneta en un galpón. Adentro había otros cinco carteles.
+
+`ruta2.archivo`
+Le entregué la hoja a Sergio. Me preguntó si también había anotado lo que les dije.
+
+`ruta2.sin`
+En mi declaración tuve que reconstruir los horarios de memoria. El primer horario lo puse mal.
+
+`ruta2.firma`
+Firmé abajo de donde decía responsable del turno.
+
+
+`ruta2.lavar`
+Sacá el secador del balde junto al auto. Pasalo por el vidrio o usá {tecla_usar} en el balde tres veces.
+
+## El desvío · Playón
+
+`visita.correrse`
+Me tuve que correr para dejarlo pasar.

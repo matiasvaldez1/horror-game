@@ -297,7 +297,9 @@ func preparar(juego, actores, pantallas):
 	ui.saltar_corte.connect(saltar_cartel)
 	ui.relato_fin.connect(
 		func():
-			if etapa == "intro":
+			if j and j.desvio.activo:
+				j.desvio.seguir()
+			elif etapa == "intro":
 				intro_seguir = true
 	)
 	j.tareas.hecha.connect(
@@ -367,6 +369,9 @@ func preparar(juego, actores, pantallas):
 
 
 func saltar_cartel():
+	if j and j.desvio.activo:
+		j.desvio.seguir()
+		return
 	if etapa == "fin" and ui.modo == "corte":
 		reloj = maxf(reloj, fin_carta)
 
@@ -406,6 +411,9 @@ func jugar():
 
 
 func elegir_modo(opcion: String):
+	if opcion in [Copy.t("desvio.inicio"), Copy.t("desvio.continuar")]:
+		j.desvio.empezar(opcion == Copy.t("desvio.continuar"))
+		return
 	if opcion == Copy.t("portada.ajustes"):
 		j.ajustes.abrir()
 		return
@@ -921,6 +929,9 @@ func indicacion_descanso() -> String:
 
 
 func ronda():
+	if j and j.desvio.activo:
+		j.desvio.ronda()
+		return
 	var lista := etapa in SOLO_LISTA or etapa in SIN_AVISO
 	var filas := PackedStringArray()
 	var objetivo_actual: String = OBJETIVOS.get(etapa, "")
@@ -1032,6 +1043,9 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 	var voz: String = {"vec_kiosquera": "mariana", "vec_mecanico": "diego", "vec_cliente": "ruben"}.get(actor, actor)
 	if accion in ["paseo_llamada", "paseo_direccion"]:
 		voz = "mariana"
+	if voz == "don_oscar": voz = "diego"
+	if voz == "viajero": voz = "ruben"
+	if accion.begins_with("d/llamada"): voz = "mariana"
 	if voz == "sergio" or accion.begins_with("ser_"):
 		voz = "diego"
 	if voz == "cliente" or accion.begins_with("eq_"):
@@ -1465,6 +1479,9 @@ func manos_libres():
 
 
 func celular():
+	if j and j.desvio.activo:
+		j.desvio.celular()
+		return
 	if tocando:
 		apagar()
 		return
@@ -1572,6 +1589,9 @@ func responder(i: int):
 	pendiente = ""
 	quien = ""
 	jugar()
+	if j and j.desvio.activo and turno.begins_with("d/"):
+		j.desvio.responder(turno.trim_prefix("d/"), i)
+		return
 	if j.paseo.responder(turno, i):
 		return
 	if j.tareas.responder(turno, i):
@@ -2697,6 +2717,10 @@ func ronda_hombre(dt: float):
 
 
 func avanzar(dt: float):
+	if j and j.desvio.activo:
+		if not j.pausa:
+			j.desvio.avanzar(dt)
+		return
 	if not activo or j.pausa:
 		return
 	# Mariana sigue corriendo aunque Nico abra la libreta. La luz vuelve con ella.
@@ -3059,6 +3083,8 @@ func hombre_afuera() -> bool:
 
 
 func texto_accion(id: String) -> String:
+	if j and j.desvio.activo:
+		return j.desvio.texto(id)
 	var nombres := {
 		"importe/surtidor2": Copy.t("guia.accion.importe.surtidor2"),
 		"pico/surtidor2": Copy.t("guia.accion.pico.surtidor2"),
@@ -3099,6 +3125,8 @@ func texto_accion(id: String) -> String:
 
 
 func accion(id: String) -> bool:
+	if j and j.desvio.activo:
+		return false
 	if not activo:
 		return false
 	var lugar: Vector3 = j.nico.position
