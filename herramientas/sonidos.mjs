@@ -1592,3 +1592,19 @@ sweep(.1,1.05,.25,u=>1240+500*u,12,.1,.3)
 for(let t=.1;t<1.2;t+=.05+.06*rng()) tone(t,.03,.05,900+400*rng(),800,60,.001,.01)
 noise(1.32,.12,.18,180,1,30,.003)
 save('inq_bisagra',.5)
+
+// Neón de la vidriera (luces.gd): zumbido del transformador a 100 Hz con su chicharra, y el
+// chisporroteo del tramo que falla. Semilla propia: no mueve ningún sonido de arriba.
+seed=24061412
+start(5.2)
+for(let [f,a] of [[100,.06],[200,.1],[300,.035],[400,.02],[1000,.006]])
+  add(0,5.2,a,t=>Math.sin(tau*f*t)*(1+.07*Math.sin(tau*1.3*t)))
+add(0,5.2,.022,t=>Math.sign(Math.sin(tau*100*t))*(.6+.4*Math.sin(tau*.7*t)))
+noise(0,5.2,.05,2600,.9)
+save('luz_neon',.36,.4)
+start(1.3)
+for(let t=.01;t<1.15;t+=.015+rng()*.09){
+  noise(t,.02+rng()*.03,.25+rng()*.5,2400+rng()*3800,1.2,90,.0005,.008)
+  if(rng()<.4) tone(t,.06,.05,100,100,30,.002,.02)
+}
+save('luz_chispa',.5)

@@ -30,6 +30,9 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | `edificio.gd`, `interior.gd`, `playa.gd` | Shop, depósito, baño, playón y ruta. |
 | `pruebas/`, `medicion/` | Pruebas que se lanzan con `--script` (más `ensayo.gd` y `prueba_historia.gd`, que carga `turno.gd`) y scripts de medición y capturas de revisión. |
 | `dev.gd`, `escenas_dev.gd` | Panel de desarrollo (F1) con saltos a los 21 tramos y pestañas Mundo, Registro, Mate y Tareas. |
+| `inquietud.gd` | Microeventos de la hora muerta (la F-100 que pasa dos veces, la radio, la luz del baño, el reflejo…), una vez por partida y fuera de la vista. |
+| `utileria.gd` | Lo que parece usable y no es de ningún sistema: teclas de luz, cajones, inodoro, café, puertas del paraje. |
+| `luces.gd` | Glow, curva de tono, neón de la vidriera, charcos con reflejo plano y brillo de vidrios; sigue la calidad de Ajustes. |
 | `copy.gd`, `copy/textos.md` | Todo el texto que ve el jugador (ver **Copy**). |
 
 Capas de colisión: 1 escenario, 2 áreas de uso, 4 objetos sueltos, 16 Nico, 32 vidrios rotos.
@@ -48,7 +51,7 @@ perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --headless -
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --alternativa
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --intermedia
-for caso in gomeria clima mate perro radio salto dialogos afueras mostrador; do
+for caso in gomeria clima mate perro radio salto dialogos afueras mostrador inquietud interacciones luces; do
     perl -e 'alarm shift; exec @ARGV' 450 "./Jugar Turno Noche.command" --headless --script "res://pruebas/prueba_${caso}.gd"
 done
 ```

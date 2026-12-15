@@ -126,6 +126,9 @@ const GAIN := {
 	"inq_ripio": -4.0,
 	"inq_agua": -13.0,
 	"inq_bisagra": -12.0,
+	# Neón de la vidriera (luces.gd): zumbido en bucle y el chisporroteo del tramo que falla.
+	"luz_neon": -30.0,
+	"luz_chispa": -21.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
@@ -205,6 +208,9 @@ const RADIOS := {
 	"inq_ripio": 6.0,
 	"inq_agua": 3.0,
 	"inq_bisagra": 4.0,
+	# Neón de la vidriera (luces.gd).
+	"luz_neon": 1.1,
+	"luz_chispa": 2.5,
 }
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
 ## Tope de voces de un solo disparo por canal (golpes, efectos con posición, pisadas, truenos, cuerpo).
@@ -234,7 +240,7 @@ func canal_de(id: String) -> String:
 	if id.begins_with("mate_"):
 		return "Efectos"
 	match id:
-		"ventana", "lluvia", "heladera", "tubos", "gotera", "camion":
+		"ventana", "lluvia", "heladera", "tubos", "gotera", "camion", "luz_neon":
 			return "Ambiente"
 		"pava_hervor", "tension_drone", "tension_pulso", "tension_cuerdas", "zumbido_tenso":
 			return "Ambiente"

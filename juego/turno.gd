@@ -41,6 +41,8 @@ var perro = preload("res://perro.gd").new()
 var utileria = preload("res://utileria.gd").new()
 var inquietud = preload("res://inquietud.gd").new()
 var afueras
+## Glow, tono, neón, charcos y reflejos (luces.gd). Null con --sin-luces.
+var luces
 var dev
 var blanco: CollisionObject3D
 var radio := false
@@ -121,6 +123,10 @@ func _ready():
 	mundo.add_child(titulo)
 	titulo.montar(self)
 	clima.montar(self)
+	if not "--sin-luces" in OS.get_cmdline_user_args():
+		luces = preload("res://luces.gd").new()
+		mundo.add_child(luces)
+		luces.build(self)
 	# Ajustes ya cargó la calidad, pero el rayo, las afueras y las gotas de la portada se arman después.
 	aplicar_calidad(ajustes.CALIDADES[ajustes.valores.calidad])
 	if not prueba or "--historia" in OS.get_cmdline_user_args():
@@ -252,6 +258,9 @@ func aplicar_calidad(c: Array):
 			if not n.has_meta("rango"):
 				n.set_meta("rango", n.visibility_range_end)
 			n.visibility_range_end = n.get_meta("rango") * c[5]
+	# Glow, neón, charcos y reflejos siguen la misma calidad (Alta, Media o Baja).
+	if luces:
+		luces.calidad(ajustes.valores.calidad)
 
 
 func ambiente():

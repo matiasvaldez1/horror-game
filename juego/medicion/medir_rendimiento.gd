@@ -4,6 +4,7 @@ extends SceneTree
 ##   "./Jugar Turno Noche.command" --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd
 ## Opciones (después de --): --segundos 4  --vsync  --csv <ruta>  --presupuesto  --calidad Alta|Media|Baja
 ##   --msaa 0|2|4|8  --escala 0.5..1  --sin-etapas  --desglose
+##   --sin-luces (el mundo sin luces.gd, para comparar; la calidad también llega a luces.gd)
 ## Con --presupuesto sale con código 1 si alguna vista pasa los topes de PRESUPUESTO, si un tirón pasa
 ## TIRON_MAX o si el peor cuadro de un cambio de etapa pasa ETAPA_MAX.
 ## Orden: carga y portada; barrido de las 21 etapas desde la carga limpia (como las salta el panel F1, con
@@ -167,6 +168,8 @@ func medir(nombre: String):
 		"cuerpos": Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS),
 	}
 	filas.append(fila)
+	if j.get("luces") != null:
+		nombre += " (espejo)" if j.luces.reflejo_activo else ""
 	print(
 		(
 			"  %-14s %6.2f ms  p95 %6.2f  peor %6.2f  (%4.0f fps)  llamadas %5.0f (vista %4.0f)  objetos %5.0f  prim %7.0f  proc %5.2f  fís %5.2f  rcpu %5.2f  rgpu %5.2f  nodos %5d  vram %5.1f MB  tex %5.1f MB  sonando %2d  activos %3d"
