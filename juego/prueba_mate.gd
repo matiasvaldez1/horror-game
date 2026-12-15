@@ -1,6 +1,7 @@
 extends SceneTree
 ## El mate que no se traba: bombilla, tapada, préstamo, vuelcos, rescates, giro en la mano y la pava que hierve.
 ## Desde la 0.7 también se toma de verdad: sorbos, agua que baja, yerba que se lava, armar otro y guardado.
+## En la 0.8.3 el sorbo se anima: sube a la boca, se sostiene, baja, se corta suave y la cámara vuelve.
 var fallos := 0
 var j
 var o
@@ -385,6 +386,7 @@ func ejecutar():
 	verificar(m._charco==null and not m.secada and m.derramado==0.0,"reiniciar limpia el charco")
 
 	await tomar_y_lavar()
+	await sorbo_animado()
 	await bombilla_nunca_se_pierde()
 
 	print("Mate · fallos ",fallos)
@@ -436,15 +438,18 @@ func tomar_y_lavar():
 	for i in total-1:
 		j.hud.texto.text = "-"
 		tecla(KEY_R)
-		await cuadros(2)
+		await hasta_fase("sostener")
 		verificar(suena("mate_sorbo%d" % i),"suena el sorbo %d" % i)
 		verificar(j.hud.texto.text=="-","un sorbo del medio no llena la pantalla de avisos")
-		await segundos(1.4)
+		await fin_del_sorbo()
 	verificar(m.cebado and m.sorbos==1,"queda el último sorbo")
 	verificar(m._agua_y<nivel-.004,"el agua baja con los sorbos (%.3f a %.3f)" % [nivel,m._agua_y])
 	tecla(KEY_R)
-	await cuadros(2)
+	await hasta_fase("sostener")
 	verificar(suena("mate_vacio"),"el último sorbo suena a mate vacío")
+	verificar(not m.cebado and m.sorbos==0 and m._agua_vis.visible,"en el último sorbo el agua se ve hasta bajarlo")
+	await fin_del_sorbo()
+	await cuadros(2)
 	verificar(not m.cebado and m.sorbos==0 and not m._agua_vis.visible,"el mate quedó vacío")
 	verificar(m.uso(m.mate)=="","vacío no ofrece tomar")
 	await segundos(1.6)
@@ -454,7 +459,9 @@ func tomar_y_lavar():
 	while m.cebadas<m.LAVADO:
 		m.ejecutar(m.mate,m.termo)
 		verificar(m.cebado,"cebar la cebada %d" % m.cebadas)
-		while m.cebado: m.usar(m.mate)
+		while m.cebado:
+			m.usar(m.mate)
+			o.terminar_sorbo()
 	verificar(m.lavado() and j.hud.texto.text.contains("Está lavado"),"Nico dice que está lavado: "+j.hud.texto.text)
 	var lavada:Color = m._mat_seca.albedo_color
 	verificar(lavada.s<verde.s-.2 and lavada.r>verde.r,"la yerba lavada pierde el verde (%s a %s)" % [verde.to_html(false),lavada.to_html(false)])
@@ -702,6 +709,168 @@ func bombilla_nunca_se_pierde():
 	await segundos(1.0)
 	await bombilla_bien("salto de hora con la bombilla en la mano")
 	verificar(m.bombilla.global_position.distance_to(m.BOMBILLA_MESADA)<.3,"después del salto la bombilla está en la mesada")
+	await de_nuevo()
+
+func hasta_fase(f:String):
+	var limite := Time.get_ticks_msec()+4000
+	while o.fase!=f and Time.get_ticks_msec()<limite: await process_frame
+
+func fin_del_sorbo():
+	var limite := Time.get_ticks_msec()+5000
+	while o.sorbiendo() and Time.get_ticks_msec()<limite: await process_frame
+	verificar(not o.sorbiendo(),"el sorbo termina")
+
+## La cámara volvió a donde estaba (con lo que haya girado el mouse encima).
+func camara_igual(pitch:float, yaw:float, giro:float, fov:float, detalle:String):
+	var c:Camera3D = j.nico.cam
+	verificar(absf(c.rotation.x-pitch)<.0001 and absf(c.rotation.y-giro)<.0001 and absf(j.nico.rotation.y-yaw)<.0001,"%s: la cámara vuelve a su rotación (%.5f / %.5f, %.5f / %.5f)" % [detalle,c.rotation.x,pitch,c.rotation.y,giro])
+	verificar(absf(c.fov-fov)<.01,"%s: el lente vuelve (%.3f / %.3f)" % [detalle,c.fov,fov])
+	verificar(j.nico.gesto==Vector3.ZERO and j.nico._gesto_puesto==Vector3.ZERO,"%s: no queda gesto puesto" % detalle)
+
+func cebado_en_la_mano():
+	if o.mano!=m.mate: o.agarrar(m.mate)
+	m.termo_agua = 1.0
+	m.termo_temp = 82.0
+	if not m.cebado: m._cebar("termo")
+	m.tapada = false
+	m.sorbos = maxi(m.sorbos,3)
+	m.sorbos_cebada = maxi(m.sorbos_cebada,m.sorbos)
+
+## El sorbo animado: fases con easing, sin saltos, R que no reinicia, cortes suaves y la cámara que vuelve.
+func sorbo_animado():
+	await de_nuevo()
+	await mirar(Vector3(.37,.02,3.25),Vector3(.37,1.5,0))
+	m.cebadas = 0
+	cebado_en_la_mano()
+	await segundos(2.0)
+	var c:Camera3D = j.nico.cam
+	var pitch := c.rotation.x
+	var yaw:float = j.nico.rotation.y
+	var fov := c.fov
+	# Un sorbo del medio, cuadro a cuadro.
+	var quedan:int = m.sorbos
+	# La pose que se dibuja, medida desde la cámara: la física mueve el cuerpo entre cuadros.
+	var antes:Vector3 = c.global_transform.affine_inverse()*o._pose_mano().origin
+	var fases:Array[String] = []
+	var salto := 0.0
+	var minimo_pitch := pitch
+	var minimo_fov := fov
+	var agua_subida := 0.0
+	var agua_sostenida := 0.0
+	var agua_antes:float = m._agua_y
+	var maximo := 0.0
+	var reinicio := false
+	tecla(KEY_R)
+	verificar(o.fase=="subir" and m.sorbos==quedan-1,"R empieza a subir el mate")
+	var limite := Time.get_ticks_msec()+5000
+	while o.sorbiendo() and Time.get_ticks_msec()<limite:
+		var fase:String = o.fase
+		var t:float = o._fase_t
+		await process_frame
+		# El paso real del sorbo en este cuadro (headless, los cuadros no van parejos).
+		var dt:float = o._fase_t-t if o.fase==fase else -1.0
+		if o.fase==fase and o._fase_t<t: reinicio = true
+		if fases.is_empty() or fases[-1]!=o.fase: fases.append(o.fase)
+		if not o.sorbiendo(): break
+		var ahora:Vector3 = c.global_transform.affine_inverse()*o._pose_mano().origin
+		if dt>.0001: salto = maxf(salto,ahora.distance_to(antes)/dt)
+		antes = ahora
+		maximo = maxf(maximo,o.sorbo)
+		minimo_pitch = minf(minimo_pitch,c.rotation.x)
+		minimo_fov = minf(minimo_fov,c.fov)
+		var bajo:float = agua_antes-m._agua_y
+		if o.fase=="subir": agua_subida += bajo
+		elif o.fase=="sostener": agua_sostenida += bajo
+		agua_antes = m._agua_y
+		# R a mitad del sorbo no lo reinicia ni gasta otro.
+		if o.fase=="sostener" and not reinicio and m.sorbos==quedan-1 and o._fase_t>.1 and o._fase_t<.2:
+			var t0:float = o._fase_t
+			tecla(KEY_R)
+			reinicio = o.fase!="sostener" or o._fase_t<t0 or m.sorbos!=quedan-1
+	verificar(fases==["subir","sostener","bajar",""] or fases==["sostener","bajar",""],"el sorbo va por fases en orden: "+str(fases))
+	verificar(not reinicio and m.sorbos==quedan-1,"R durante el sorbo no lo reinicia ni gasta otro")
+	verificar(maximo>.99,"el mate llega a la boca (%.2f)" % maximo)
+	verificar(salto<3.2,"el mate no salta entre cuadros (%.2f m/s)" % salto)
+	var cabeceo := rad_to_deg(pitch-minimo_pitch)
+	verificar(cabeceo>3.0 and cabeceo<6.5,"la cámara cabecea hacia abajo (%.1f°)" % cabeceo)
+	verificar(fov-minimo_fov>1.0 and fov-minimo_fov<3.2,"el lente se cierra un poco (%.1f°)" % (fov-minimo_fov))
+	verificar(agua_sostenida>.001 and agua_sostenida>agua_subida*3.0,"el agua baja mientras se sostiene (subiendo %.4f, sosteniendo %.4f)" % [agua_subida,agua_sostenida])
+	await cuadros(3)
+	camara_igual(pitch,yaw,0.0,fov,"sorbo entero")
+	var pose:Transform3D = o._pose_mano()
+	verificar(o._vista.global_position.distance_to(pose.origin)<.01,"el mate vuelve a la pose de la mano")
+	# El último: la frase de Nico llega al bajar, no al subir, y el tirón antes de soltar la bombilla.
+	m.sorbos = 1
+	j.hud.texto.text = "-"
+	tecla(KEY_R)
+	var tiron := false
+	var aviso_en := ""
+	limite = Time.get_ticks_msec()+6000
+	while o.sorbiendo() and Time.get_ticks_msec()<limite:
+		var fase:String = o.fase
+		await process_frame
+		if o._tiron>.5: tiron = true
+		if aviso_en=="" and j.hud.texto.text!="-": aviso_en = fase+">"+o.fase
+	verificar(tiron,"el último sorbo da el tirón final")
+	verificar(aviso_en.ends_with("bajar") and not aviso_en.begins_with("subir"),"Nico habla al bajar el mate, no al subir (%s, %s)" % [aviso_en,j.hud.texto.text])
+	verificar(j.hud.texto.text.contains("amargo"),"el primero es amargo: "+j.hud.texto.text)
+	await cuadros(3)
+	camara_igual(pitch,yaw,0.0,fov,"último sorbo")
+	# Con el mouse moviéndose durante el sorbo, los gestos se suman a la mirada y no la pisan.
+	cebado_en_la_mano()
+	tecla(KEY_R)
+	await hasta_fase("sostener")
+	var mueve := InputEventMouseMotion.new()
+	mueve.screen_relative = Vector2(40,-25)
+	j._input(mueve)
+	var mirada_yaw:float = yaw-40*j.nico.sensibilidad
+	var mirada_pitch:float = pitch+25*j.nico.sensibilidad
+	await fin_del_sorbo()
+	await cuadros(3)
+	camara_igual(mirada_pitch,mirada_yaw,0.0,fov,"con el mouse")
+	j.nico.rotation.y = yaw
+	c.rotation.x = pitch
+	# Cortes: soltar, cambiar de objeto, una charla y la pausa bajan el mate suave desde donde estaba.
+	for corte in ["soltar","otro","dialogo","pausa"]:
+		# Soltado a medias puede volcarse: cada corte empieza con el mate armado.
+		await de_nuevo()
+		await mirar(Vector3(.37,.02,3.25),Vector3(.37,1.5,0))
+		cebado_en_la_mano()
+		await cuadros(3)
+		pitch = c.rotation.x
+		var antes_sorbos:int = m.sorbos
+		tecla(KEY_R)
+		verificar(o.fase=="subir","%s: R empieza el sorbo (%s, modo «%s», mano %s, %s)" % [corte,o.fase,j.ui.modo,o.mano,m.resumen()])
+		await hasta_fase("sostener")
+		match corte:
+			"soltar": tecla(KEY_Q)
+			"otro": o.agarrar(m.termo)
+			"dialogo": j.ui.dialogo("Sergio","—",["Dale"])
+			"pausa": j.poner_pausa(true)
+		# La charla se nota en el cuadro siguiente.
+		if corte=="dialogo": await process_frame
+		verificar(o.fase=="bajar","%s: el sorbo se corta y baja (%s)" % [corte,o.fase])
+		if corte=="pausa": j.poner_pausa(false)
+		var previo:float = o.sorbo
+		var sube := false
+		limite = Time.get_ticks_msec()+3000
+		while o.sorbiendo() and Time.get_ticks_msec()<limite:
+			await process_frame
+			if o.sorbo>previo+.0001: sube = true
+			previo = o.sorbo
+		verificar(not o.sorbiendo() and not sube,"%s: baja de a poco hasta terminar" % corte)
+		verificar(m.sorbos==antes_sorbos-1,"%s: el sorbo cortado cuenta una sola vez" % corte)
+		if corte=="dialogo": j.ui.limpiar()
+		await cuadros(3)
+		camara_igual(pitch,yaw,0.0,fov,corte)
+		if o.mano: o.soltar(false)
+	# Sin el mate en la mano (panel de desarrollo) el sorbo es instantáneo, como antes.
+	await de_nuevo()
+	m.termo_temp = 82.0
+	m._cebar("termo")
+	var sin_mano:int = m.sorbos
+	m.usar(m.mate)
+	verificar(not o.sorbiendo() and m.sorbos==sin_mano-1,"sin el mate en la mano no hay animación")
 	await de_nuevo()
 
 func foto(nombre:String):

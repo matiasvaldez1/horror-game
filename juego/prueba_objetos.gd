@@ -156,7 +156,10 @@ func ejecutar():
 	verificar(m.cebado and m.quemado and m.cebadas==1,"cebar con agua hervida")
 	m.tapada = false
 	verificar(m.uso(o.mano)=="Tomar","ofrecer tomar")
-	for i in m.sorbos_cebada: tecla(KEY_R)
+	# Cada sorbo sube a la boca y baja: hasta que termina, R no empieza otro.
+	for i in m.sorbos_cebada:
+		tecla(KEY_R)
+		o.terminar_sorbo()
 	verificar(not m.cebado and m.sorbos==0 and m.cebadas==1,"tomar hasta vaciarlo")
 	await segundos(1.4)
 	tecla(KEY_Q)

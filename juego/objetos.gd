@@ -19,7 +19,32 @@ var _relativa := Basis.IDENTITY
 var distancia := .72
 var mirando := false
 var carga := -1.0
+## Cuánto está el mate en la boca: 0 en la mano, 1 con la bombilla en los labios.
 var sorbo := 0.0
+## El sorbo va por fases: sube a la boca, se sostiene mientras suena y baja. Hasta que termina
+## de bajar, R no empieza otro.
+const SUBIDA := .4
+const BAJADA := .36
+## Parte de la subida en que la bombilla toca los labios: ahí arranca el sonido.
+const TOCA := .82
+## La punta de la bombilla en el mate (mate.gd) y dónde queda respecto de la cámara al tomar:
+## centrada, abajo y lejos del lente. El mate se inclina hacia la cara con la bombilla hacia Nico.
+const PUNTA_BOMBILLA := Vector3(.051,.17,0)
+const BOCA_PUNTA := Vector3(0,-.05,-.08)
+const BOCA_INCLINA := .85
+## Lo que cabecea y cierra el lente la cámara con el mate en la boca (grados).
+const CABECEO := 4.5
+const CIERRE := 2.0
+var fase := ""
+var _fase_t := 0.0
+var _sostiene := 0.0
+var _ultimo := false
+var _baja_desde := 0.0
+var _tiron := 0.0
+var _pulso := 0.0
+var _sorbo_de:RigidBody3D
+var _al_tocar := Callable()
+var _al_bajar := Callable()
 var _sacudir := 0.0
 var _soltar_lejos := 0.0
 ## Giro con Z y X mientras se lleva algo: -1, 0 o 1.
@@ -282,7 +307,7 @@ func soltar(con_cuidado:=true):
 	girando = 0.0
 	_nivel = false
 	carga = -1.0
-	sorbo = 0.0
+	cortar_sorbo()
 	b.gravity_scale = 1.0
 	b.can_sleep = true
 	b.sleeping = false
@@ -532,17 +557,114 @@ func _pose_mano() -> Transform3D:
 		bajo = .02
 	if j.ui.modo=="dialogo":
 		bajo = .55
-	if sorbo>0.0:
-		d = .2
-		bajo = .07
 	var meta := cam.global_position - base.z*d - base.y*bajo
 	if mano.has_meta("pose") and not mirando:
 		meta += base.x*COSTADO_HERRAMIENTA.x - base.y*COSTADO_HERRAMIENTA.y
 	if _sacudir>0.0:
 		meta += base.y*sin(_sacudir*48.0)*.035
 	var giro := _derecho(base) if _nivel else base*_relativa
-	if sorbo>0.0: giro = base*Basis(Vector3.RIGHT,.9)
-	return Transform3D(giro.orthonormalized(),meta)
+	var pose := Transform3D(giro.orthonormalized(),meta)
+	if sorbo>0.0: pose = _hacia_la_boca(cam,pose)
+	return pose
+
+## Entre la mano y la boca, medido desde la cámara: el mouse sigue moviendo la mirada y el mate
+## va con ella. Sube en un arco corto, respira mientras se sostiene y da el tirón del último.
+func _hacia_la_boca(cam:Camera3D, pose:Transform3D) -> Transform3D:
+	var ojo := cam.global_transform
+	var desde := ojo.affine_inverse()*pose
+	var inclina := Basis(Vector3.RIGHT,BOCA_INCLINA)*Basis(Vector3.UP,-PI/2)
+	var hasta := Transform3D(inclina,BOCA_PUNTA-inclina*PUNTA_BOMBILLA)
+	var q := desde.basis.get_rotation_quaternion().slerp(hasta.basis.get_rotation_quaternion(),sorbo)
+	var lugar := desde.origin.lerp(hasta.origin,sorbo)+Vector3.UP*sin(PI*sorbo)*.03
+	lugar += Vector3(0,sin(_pulso*TAU*.55)*.0018,0)*sorbo+Vector3(0,.004,.009)*_tiron
+	return ojo*Transform3D(Basis(q),lugar)
+
+## Empieza un sorbo con lo que está en la mano. Suena al tocar los labios, dura lo que se pide en la
+## boca y avisa al bajar. Falso si no está en la mano o si todavía no terminó el anterior.
+func tomar_sorbo(b:RigidBody3D, sostiene:float, ultimo:bool, al_tocar:Callable, al_bajar:Callable) -> bool:
+	if b!=mano or fase!="": return false
+	fase = "subir"
+	_fase_t = 0.0
+	_sostiene = maxf(sostiene,.2)
+	_ultimo = ultimo
+	_sorbo_de = b
+	_al_tocar = al_tocar
+	_al_bajar = al_bajar
+	return true
+
+func sorbiendo() -> bool:
+	return fase!=""
+
+## Cuánto del trago ya pasó por la bombilla: 0 subiendo, crece mientras se sostiene, 1 al bajar.
+func trago() -> float:
+	match fase:
+		"subir": return 0.0
+		"sostener": return clampf(_fase_t/_sostiene,0.0,1.0)
+	return 1.0
+
+## Soltar, cambiar de objeto, una charla o la pausa: el mate baja suave desde donde estaba.
+func cortar_sorbo():
+	if fase=="subir" or fase=="sostener": _bajar()
+
+## De golpe, sin animación: suena y avisa lo pendiente (pruebas y panel de desarrollo).
+func terminar_sorbo():
+	if fase=="": return
+	var tocar := _al_tocar
+	_al_tocar = Callable()
+	if tocar.is_valid(): tocar.call()
+	_bajar()
+	fase = ""
+	sorbo = 0.0
+	_tiron = 0.0
+	_sorbo_de = null
+	_gesto()
+
+func _bajar():
+	_baja_desde = sorbo
+	fase = "bajar"
+	_fase_t = 0.0
+	_tiron = 0.0
+	_al_tocar = Callable()
+	var avisar := _al_bajar
+	_al_bajar = Callable()
+	if avisar.is_valid(): avisar.call()
+
+func _animar_sorbo(dt:float):
+	if fase=="": return
+	if fase!="bajar" and (mano!=_sorbo_de or j.ui.modo!="" or j.lectura!=""): _bajar()
+	_fase_t += dt
+	_pulso += dt
+	match fase:
+		"subir":
+			var u := minf(_fase_t/SUBIDA,1.0)
+			sorbo = ease(u,-2.2)
+			if u>=TOCA and _al_tocar.is_valid():
+				var tocar := _al_tocar
+				_al_tocar = Callable()
+				tocar.call()
+			if u>=1.0:
+				fase = "sostener"
+				_fase_t = 0.0
+		"sostener":
+			sorbo = 1.0
+			# El último se termina de chupar con un tirón corto antes de bajar.
+			var resto := _sostiene-_fase_t
+			_tiron = sin(PI*clampf(1.0-resto/.3,0.0,1.0)) if _ultimo and resto<.3 else 0.0
+			if resto<=0.0: _bajar()
+		"bajar":
+			var u := minf(_fase_t/(BAJADA*maxf(_baja_desde,.5)),1.0)
+			sorbo = _baja_desde*(1.0-ease(u,-1.8))
+			if u>=1.0:
+				fase = ""
+				sorbo = 0.0
+				_sorbo_de = null
+
+## La cámara acompaña: cabecea y cierra un poco el lente, respira mientras sostiene y vuelve.
+## Se suma a la mirada de Nico (nico.gesto), no la pisa.
+func _gesto():
+	var respira := (sin(_pulso*TAU*.55)*.0026+sin(_pulso*11.0)*.0007)*sorbo
+	j.nico.gesto = Vector3(-deg_to_rad(CABECEO)*sorbo+respira-.012*_tiron,sin(_pulso*TAU*.31)*.0015*sorbo,CIERRE*sorbo)
+	j.nico.aplicar_gesto()
 
 ## Lo que se ve del objeto en la mano. El cuerpo se mueve con la física, a sesenta pasos por
 ## segundo, y la cámara gira con cada cuadro: dibujado donde está el cuerpo, el objeto temblaba
@@ -553,6 +675,8 @@ var _vista_de:RigidBody3D
 var _trabado := 0.0
 
 func _process(_dt:float):
+	_animar_sorbo(_dt)
+	_gesto()
 	if _vista_de!=mano: _devolver_vista()
 	if not mano or not is_instance_valid(mano): return
 	if not _vista:
@@ -578,7 +702,6 @@ func _devolver_vista():
 
 func _sostener(dt:float):
 	var cam:Camera3D = j.nico.cam
-	if sorbo>0.0: sorbo = maxf(0.0,sorbo-dt)
 	if _sacudir>0.0: _sacudir = maxf(0.0,_sacudir-dt)
 	if girando!=0.0: girar(girando*dt*2.6)
 	var pose := _pose_mano()

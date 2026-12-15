@@ -8,6 +8,10 @@ var fase := 0.0
 var enfocar := false
 var balanceo := true
 var campo_visual := 65.0
+## Lo que un gesto (el sorbo del mate) suma a la mirada: cabeceo y giro en radianes, cierre del lente
+## en grados. Se aplica como diferencia: el mouse sigue mandando y al volver a cero queda como estaba.
+var gesto := Vector3.ZERO
+var _gesto_puesto := Vector3.ZERO
 
 func _ready():
 	var capsula := CapsuleShape3D.new()
@@ -34,6 +38,16 @@ func inicio():
 	cam.position = Vector3.UP*altura
 	cam.rotation.x = -.157
 	velocity = Vector3.ZERO
+	# La mirada se puso de nuevo: lo que quede del gesto se vuelve a sumar desde acá.
+	_gesto_puesto = Vector3.ZERO
+
+func aplicar_gesto():
+	var d := gesto-_gesto_puesto
+	if d==Vector3.ZERO: return
+	cam.rotation.x += d.x
+	cam.rotation.y += d.y
+	cam.fov -= d.z
+	_gesto_puesto = gesto
 
 func mirar(delta:Vector2):
 	rotate_y(-delta.x*sensibilidad)
@@ -62,7 +76,7 @@ func caminar(dt:float):
 	if position.y < -1.5: inicio()
 	var mov := sin(fase*2.0)*.014 if paso>.001 and balanceo and not enfocar else 0.0
 	cam.position.y = lerpf(cam.position.y,altura+mov,minf(dt*15,1.0))
-	cam.fov = move_toward(cam.fov,37.0 if enfocar else campo_visual,dt*145)
+	cam.fov = move_toward(cam.fov,(37.0 if enfocar else campo_visual)-_gesto_puesto.z,dt*145)
 	mirar(Vector2(eje(KEY_RIGHT,KEY_LEFT),eje(KEY_DOWN,KEY_UP))*dt*1.97/sensibilidad)
 
 func apuntar(excluir:RigidBody3D=null) -> CollisionObject3D:

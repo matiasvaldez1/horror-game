@@ -40,6 +40,7 @@ var _agua_vis:MeshInstance3D
 var _bobina:MeshInstance3D
 var _chorro:MeshInstance3D
 var _vapor:CPUParticles3D
+var _vapor_mate:CPUParticles3D
 var _vapor_fuerte:CPUParticles3D
 var _gotas:CPUParticles3D
 var _gotas_tapa:CPUParticles3D
@@ -72,6 +73,8 @@ var sorbos_cebada := 0
 var seco := false
 var _agua_y := 0.0
 var _sorbo_n := 0
+## Un sorbo en camino a la boca: el agua baja mientras se sostiene y en el último se ve hasta el final.
+var _tragando := false
 var movido := 0.0
 # Agua.
 var pava_agua := 0.0
@@ -127,6 +130,8 @@ func build(juego, objetos):
 	_bombilla_vis.rotation.z = -.32
 	g.cyl(_bombilla_vis,Vector3.ZERO,.0045,.2,"#d6d2c4",6)
 	g.cyl(_bombilla_vis,Vector3(0,.1,0),.006,.012,"#b49a55",6)
+	# Un hilo de vapor al llevarlo a la boca, si el agua está caliente.
+	_vapor_mate = _particulas(mate,Vector3(-.008,.04,0),6,.9,Color(.93,.95,.96,.1),.011,Vector3.UP*.05,Vector3.UP,18,.03,.08)
 	termo = o.nuevo("termo","termo",Vector3(.66,1.014,2.05),"simple",Vector3(.045,.3,.045),"#a19d8d",.8,"plastico")
 	g.cyl(termo,Vector3(0,-.13,0),.048,.05,"#292320",12)
 	g.cyl(termo,Vector3(0,.12,0),.047,.04,"#c4bda5",12)
@@ -361,6 +366,7 @@ func reiniciar():
 	tapada = false
 	quemado = false
 	prestado = false
+	_tragando = false
 	# Sergio dejó el mate armado y con un par de cebadas: se puede tomar apenas se ceba.
 	cebadas = 2
 	sorbos = 0
@@ -452,7 +458,7 @@ func _mostrar():
 	_yerba_vis.visible = cargado
 	if cargado: _armar_yerba()
 	_bombilla_vis.visible = puesta
-	_agua_vis.visible = cebado and cargado
+	_agua_vis.visible = (cebado or _tragando) and cargado
 	_agua_vis.position.y = _agua_y
 	_bobina.material_override = g.material("#d4431b",1.5) if anafe else g.material("#3a2a22")
 	# De verde vivo a verde amarronado pálido con cada cebada. Quemada, más oscura; seca, opaca.
@@ -617,7 +623,7 @@ func usar(mano:RigidBody3D):
 		j.sonido.play_fx("bombilla",mate.global_position)
 		j.hud.aviso(Copy.t("mate.destape_moviendola_poquito"))
 	elif cebado and not puesta: j.hud.aviso(Copy.t("mate.sin_bombilla_no"))
-	elif cebado: _tomar()
+	elif cebado and not o.sorbiendo(): _tomar()
 	elif lavado(): j.hud.aviso(Copy.t("mate.esta_lavado_habia"))
 	elif cargado and puesta: j.hud.aviso(Copy.t("mate.estaba_vacio_cebaba"))
 	elif cargado and not puesta and not montana:
@@ -662,19 +668,16 @@ func _cebar(fuente:String):
 
 ## Un sorbo. El agua baja; el último suena a mate vacío y Nico, a veces, dice algo.
 func _tomar():
-	o.sorbo = 1.25
 	if tapada:
-		j.sonido.play_fx("sorbo",mate.global_position)
-		j.hud.aviso(Copy.t("mate.no_salia_nada"))
+		_sorbo("sorbo",Copy.t("mate.no_salia_nada"),false)
 		return
 	# El panel de desarrollo marca cebado sin sorbos: alcanza para uno.
 	sorbos = maxi(sorbos,1)-1
 	if sorbos>0:
-		j.sonido.play_fx("mate_sorbo%d" % _sorbo_n,mate.global_position)
+		_sorbo("mate_sorbo%d" % _sorbo_n,"",false)
 		_sorbo_n = (_sorbo_n+1)%4
 		return
 	cebado = false
-	j.sonido.play_fx("mate_vacio",mate.global_position)
 	var frase := ""
 	if quemado: frase = Copy.t("mate.amargo_yerba_quemada")
 	elif cebado_temp<55.0: frase = Copy.t("mate.tibio_asi_no")
@@ -684,12 +687,28 @@ func _tomar():
 	elif cebadas%3==0:
 		frase = RICO[_rico%RICO.size()]
 		_rico += 1
-	if frase!="": j.hud.aviso(frase)
+	_sorbo("mate_vacio",frase,true)
 	if cebadas==4 and not diego:
 		diego = true
 		get_tree().create_timer(3.5).timeout.connect(func():
 			j.sonido.play_fx("sms",j.nico.cam.global_position)
 			j.hud.aviso(Copy.t("mate.sms_diego"),5.5))
+
+## Con el mate en la mano sube a la boca: suena al tocar los labios, se sostiene lo que dura el
+## sonido y Nico habla al bajarlo. Sin la mano (panel, pruebas), suena y avisa en el momento.
+func _sorbo(id:String, frase:String, ultimo:bool):
+	var tocar := func(): j.sonido.play_fx(id,mate.global_position)
+	var avisar := func():
+		if frase!="": j.hud.aviso(frase)
+	var clip:AudioStream = j.sonido._clip(id)
+	var largo := clip.get_length() if clip else .7
+	if o.tomar_sorbo(mate,largo-.2,ultimo,tocar,avisar):
+		_tragando = id!="sorbo"
+		_vapor_mate.restart()
+		_vapor_mate.emitting = cebado_temp>=60.0
+	else:
+		tocar.call()
+		avisar.call()
 
 func _vaciar(salida:Vector3):
 	cargado = false
@@ -701,6 +720,7 @@ func _vaciar(salida:Vector3):
 	cebadas = 0
 	sorbos = 0
 	seco = false
+	_tragando = false
 	if puesta:
 		puesta = false
 		if salida==Vector3.INF: _bombilla_pendiente = true
@@ -830,11 +850,19 @@ func _physics_process(dt:float):
 		if _canilla_t<=0.0:
 			_canilla.stop()
 			_chorro.hide()
-	if cebado:
-		# Cada sorbo baja el agua; recién cebado, la yerba la chupa en un momento.
-		var nivel := lerpf(.017,.026,float(sorbos)/maxf(sorbos_cebada,1.0))
-		_agua_y = move_toward(_agua_y,nivel,dt*.008)
+	# El vapor sale mientras sube a la boca; con la bombilla en los labios ya no.
+	if _vapor_mate.emitting and o.fase!="subir": _vapor_mate.emitting = false
+	if cebado or _tragando:
+		# Cada sorbo baja el agua mientras se sostiene en la boca; recién cebado, la yerba la chupa en un momento.
+		var pendiente:float = 1.0-o.trago() if _tragando else 0.0
+		var nivel := lerpf(.017,.026,(float(sorbos)+pendiente)/maxf(sorbos_cebada,1.0))
+		# El último se va hasta el fondo de la yerba.
+		if not cebado: nivel = lerpf(.012,.017+.009/maxf(sorbos_cebada,1.0),pendiente)
+		_agua_y = move_toward(_agua_y,nivel,dt*.012)
 		_agua_vis.position.y = _agua_y
+		if _tragando and o.trago()>=1.0:
+			_tragando = false
+			if not cebado: _mostrar()
 	_volcado()
 	_revisar -= dt
 	if _revisar<=0.0:
@@ -938,6 +966,7 @@ func restaurar(d:Dictionary):
 	termo_agua = float(d.get("termo_agua",termo_agua))
 	termo_temp = float(d.get("termo_temp",termo_temp))
 	tapada = false
+	_tragando = false
 	_agua_y = .026 if cebado else 0.0
 	_bombilla_pendiente = false
 	# Retomando de cero, la bombilla está guardada en el mate: si no estaba puesta, queda en la mesada.
