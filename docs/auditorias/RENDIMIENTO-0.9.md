@@ -135,6 +135,23 @@ Correrlo en cada versión, junto con la batería de CLAUDE.md, y guardar el CSV 
 ## 6. Pendiente
 
 - **Medir en la PC Windows con video integrado** (exportar con el preset «Windows» y correr el script con `--csv`). Confirmar que Baja queda en 60 FPS y cuánto tarda la carga con el precalentado la primera vez y las siguientes.
-- La visita a las 03:12 (~43 ms la primera vez, causa sin aislar).
+- La visita bajó a 20–33 ms en Alta y ~23 ms en Media (ver 7); el relevo sigue en ~36 ms en Alta y Media (sombras: en Baja da ~10 ms). Los dos quedan bajo `ETAPA_MAX`.
 - Más llamadas de dibujo: el perro (49 mallas), los `Label3D` de la playa (55 desde la caja, la mayoría legibles) y las góndolas. Culling por oclusión (`OccluderInstance3D`) quedó sin probar: necesita separar paredes de vidrios.
 - Lluvia en `GPUParticles3D` o MultiMesh (prioridad 9 del plan 0.7) y apagar lo que no se ve detrás de pantallas opacas (prioridad 10).
+
+## 7. Integración con luces.gd
+
+Medido con la rama integrada (rendimiento + luces), ventana de 1152 × 648, sin vsync, sin otro Godot abierto. Cada calidad llega a `luces.gd` por `turno.aplicar_calidad` (glow, ajustes de color, reflejo plano, gotas, luces de color y brillo de vidrios).
+
+**La visita**: el relámpago cercano de las 03:17 es fijo (`episodio.cambio`) y cae sobre el shop con la omni con sombra de la caja prendida. Esa variante (sombra direccional más omni con sombra) no se precalentaba: el rayo se calentaba solo con el juego de copias sin luces. En Baja (sin sombras) la visita daba 9 ms; sin `luces.gd`, 107 ms en Alta. Ahora el rayo se calienta con los tres juegos. A cambio, el cuadro tapado de la carga pasa de ~1,2 s a ~1,6–2,1 s.
+
+| Peor cuadro (ms) | Alta antes | Alta | Media antes | Media | Baja antes | Baja |
+|---|---:|---:|---:|---:|---:|---:|
+| relevo | 34,4 | 36,0 | 34,2–77,7³ | 36,0 | 14,4 | 10,1 |
+| visita | 45,0 | 19,9–32,5 | 41,5–93,0³ | 22,8 | 8,6 | 10,2 |
+| peor de las 21 etapas | 45,0 | 36,0 | 44,8–93,0³ | 36,0 | 15,6 | 17,7 |
+| salto 03:12 (llamada + dos cuadros) | 27,7 + 23,9 | 29,3 + 24,8 | 26,8 + 22,4 | 28,3 + 26,1 | 26,9 + 17,8 | 31,3 + 22,3 |
+| playón (ms medio / peor) | 2,94 / 7,6 (espejo) | 3,39 / 7,8 (espejo) | 2,46 / 12,4 | 2,85 / 11,1 | 1,88 / 8,1 | 1,74 / 5,6 |
+| shop (ms medio / peor) | 4,92 / 20,5 | 4,98 / 25,4 | 4,24 / 15,0 | 5,00 / 9,2 | 3,38 / 6,5 | 3,72 / 18,0 |
+
+³ Tres corridas en Media antes del arreglo: una con 77,7 / 93,0 y un peor cuadro de 82,9 ms en `campo` (ruido de la Mac, no se repitió), dos con 34–35 / 41–45.

@@ -203,7 +203,7 @@ func _process(_dt):
 ## Dibuja durante la carga una copia diminuta de cada material del mundo (también de lo oculto y de lo
 ## anotado con g.precalentar): así nada compila su sombreador en pleno juego. Compatibility arma una
 ## variante por situación de luz, así que hay tres juegos de copias (sin luces, con una omni y con una omni
-## con sombra) y un segundo cuadro, solo con el primero, con el rayo (la sombra direccional del relámpago). La vista queda tapada
+## con sombra) y dos cuadros más, con los tres, con el rayo (la sombra direccional del relámpago). La vista queda tapada
 ## esos cuadros: la compilación es parte de la carga y no congela la portada.
 func precalentar():
 	if DisplayServer.get_name() == "headless":
@@ -228,13 +228,14 @@ func precalentar():
 			juegos.append(luz)
 	clima.calentar_rayo(false)
 	await RenderingServer.frame_post_draw
-	# El rayo solo con el juego sin luces: con los tres, el cuadro tardaba el doble.
-	for n in juegos.slice(1):
-		n.queue_free()
+	# El rayo con los tres juegos: el relámpago de la visita (03:17) cae sobre el shop con la omni con
+	# sombra de la caja prendida, y esa variante (sombra direccional más omni con sombra) costaba ~35 ms
+	# la primera vez. El cuadro de carga tarda el doble, detrás de la portada.
 	clima.calentar_rayo(true)
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
-	juegos[0].queue_free()
+	for n in juegos:
+		n.queue_free()
 	pantalla.visible = true
 
 
