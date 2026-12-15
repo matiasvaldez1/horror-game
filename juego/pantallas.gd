@@ -340,10 +340,11 @@ func _mostrar_respuestas(suave: bool):
 	if is_instance_valid(teclas):
 		teclas.show()
 		teclas.modulate.a = 0.0
-		# Respira despacio: avisa que se puede seguir sin llamar la atención.
+		# Respira despacio: avisa que se puede seguir sin llamar la atención. En el valle no se pierde
+		# sobre el velo (la letra ya es chica y va al 70 %).
 		var t := teclas.create_tween().set_loops()
 		t.tween_property(teclas, "modulate:a", 1.0, .9)
-		t.tween_property(teclas, "modulate:a", .45, .9)
+		t.tween_property(teclas, "modulate:a", .62, .9)
 
 
 func completar():
