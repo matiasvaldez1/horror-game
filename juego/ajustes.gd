@@ -44,10 +44,10 @@ var _pedido_ms := -100000
 func cargar(juego):
 	j = juego
 	hide()
-	# Con Ajustes abierto, entrar o salir de pantalla completa desde el sistema se ve enseguida.
-	j.get_window().size_changed.connect(al_cambiar_ventana)
 	if j.prueba:
 		return
+	# Con Ajustes abierto, entrar o salir de pantalla completa desde el sistema se ve enseguida.
+	j.get_window().size_changed.connect(al_cambiar_ventana)
 	archivo = j.get_tree().get_meta(&"tn_archivo_ajustes", ARCHIVO)
 	var cfg := ConfigFile.new()
 	if cfg.load(archivo) == OK:

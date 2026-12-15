@@ -148,6 +148,27 @@ func ejecutar():
 	j.objetos.reponer(balde)
 	await create_timer(.3).timeout
 
+	# Lo que Nico tiene en la mano no cuenta como algo abajo, ni al pedirla ni mientras baja.
+	var lata: RigidBody3D = j.objetos.lista.filter(func(b): return str(b.get_meta("id")).begins_with("lata"))[0]
+	# Mirando de frente al vano, a 0,8 m: la lata queda dentro de la chapa.
+	await pararse(Vector3(gm.EJE, 0, gm.FRENTE + .8))
+	j.nico.rotation.y = gm.global_rotation.y
+	j.nico.cam.rotation = Vector3.ZERO
+	j.objetos.agarrar(lata)
+	await create_timer(.4).timeout
+	verificar(j.objetos.mano == lata, "no agarró la lata")
+	verificar(not gm._obstruida(), "la lata en la mano tapa la persiana")
+	j.hud.texto.text = ""
+	j.usar(areas.gom_persiana)
+	verificar(not gm.abierta and j.hud.texto.text == "", "con la lata en la mano la persiana no empezó a bajar")
+	await create_timer(1.6).timeout
+	verificar(is_equal_approx(gm._altura, 0.0), "con la lata en la mano la persiana volvió a subir")
+	j.objetos.soltar(false)
+	j.objetos.reponer(lata)
+	await usar("gom_persiana")
+	await create_timer(1.6).timeout
+	verificar(gm.abierta and is_equal_approx(gm._altura, gm.ALTO), "la persiana no volvió a subir")
+
 	# Bajar la persiana desde adentro, por la cadena.
 	await pararse(Vector3(-2.5, 0, -1.4))
 	await usar("gom_persiana")

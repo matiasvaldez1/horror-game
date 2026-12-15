@@ -667,33 +667,33 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Levantar la persiana
 - `gomeria.prompt.bajar_persiana` — juego/copy/textos.md:1037 — juego/gomeria.gd:154  
   Bajar la persiana
-- `gomeria.prompt.leer_libro_trabajos` — juego/copy/textos.md:1040 — juego/gomeria.gd:272, juego/gomeria.gd:505, juego/gomeria.gd:521  
+- `gomeria.prompt.leer_libro_trabajos` — juego/copy/textos.md:1040 — juego/gomeria.gd:275, juego/gomeria.gd:508, juego/gomeria.gd:524  
   Leer el libro de trabajos
-- `gomeria.prompt.mirar_almanaque` — juego/copy/textos.md:1043 — juego/gomeria.gd:300  
+- `gomeria.prompt.mirar_almanaque` — juego/copy/textos.md:1043 — juego/gomeria.gd:303  
   Mirar el almanaque
-- `gomeria.prompt.hacer_girar_rueda` — juego/copy/textos.md:1046 — juego/gomeria.gd:326  
+- `gomeria.prompt.hacer_girar_rueda` — juego/copy/textos.md:1046 — juego/gomeria.gd:329  
   Hacer girar la rueda
-- `gomeria.prompt.probar_compresor` — juego/copy/textos.md:1049 — juego/gomeria.gd:362  
+- `gomeria.prompt.probar_compresor` — juego/copy/textos.md:1049 — juego/gomeria.gd:365  
   Probar el compresor
-- `gomeria.prompt.prender_tubo` — juego/copy/textos.md:1052 — juego/gomeria.gd:417, juego/gomeria.gd:429  
+- `gomeria.prompt.prender_tubo` — juego/copy/textos.md:1052 — juego/gomeria.gd:420, juego/gomeria.gd:432  
   Prender el tubo
-- `gomeria.prompt.apagar_tubo` — juego/copy/textos.md:1055 — juego/gomeria.gd:429  
+- `gomeria.prompt.apagar_tubo` — juego/copy/textos.md:1055 — juego/gomeria.gd:432  
   Apagar el tubo
-- `gomeria.prompt.volver_leer_libro` — juego/copy/textos.md:1058 — juego/gomeria.gd:505, juego/gomeria.gd:540  
+- `gomeria.prompt.volver_leer_libro` — juego/copy/textos.md:1058 — juego/gomeria.gd:508, juego/gomeria.gd:543  
   Volver a leer el libro de trabajos
-- `gomeria.persiana_abajo` — juego/copy/textos.md:1061 — juego/gomeria.gd:530  
+- `gomeria.persiana_abajo` — juego/copy/textos.md:1061 — juego/gomeria.gd:533  
   Mejor me corro antes de bajarla.
-- `gomeria.persiana_algo_abajo` — juego/copy/textos.md:1064 — juego/gomeria.gd:532  
+- `gomeria.persiana_algo_abajo` — juego/copy/textos.md:1064 — juego/gomeria.gd:535  
   Hay algo abajo de la persiana. Así no baja.
-- `gomeria.libro.titulo` — juego/copy/textos.md:1067 — juego/gomeria.gd:542  
+- `gomeria.libro.titulo` — juego/copy/textos.md:1067 — juego/gomeria.gd:545  
   Gomería El Cruce    /    Libro de trabajos
-- `gomeria.sabado_11_mendez` — juego/copy/textos.md:1070 — juego/gomeria.gd:542  
+- `gomeria.sabado_11_mendez` — juego/copy/textos.md:1070 — juego/gomeria.gd:545  
   Sábado 11  —  Méndez, acoplado. Dos recapadas. Debe $ 40.…
-- `gomeria.arranco_golpe_corto` — juego/copy/textos.md:1081 — juego/gomeria.gd:545  
+- `gomeria.arranco_golpe_corto` — juego/copy/textos.md:1081 — juego/gomeria.gd:548  
   Arrancó con un golpe y cortó solo. Tenía presión de sobra.
-- `gomeria.13_estaba_marcado` — juego/copy/textos.md:1084 — juego/gomeria.gd:547  
+- `gomeria.13_estaba_marcado` — juego/copy/textos.md:1084 — juego/gomeria.gd:550  
   El 13 estaba marcado en birome. Al lado decía «F-100».
-- `gomeria.giro_rato_largo` — juego/copy/textos.md:1087 — juego/gomeria.gd:559  
+- `gomeria.giro_rato_largo` — juego/copy/textos.md:1087 — juego/gomeria.gd:562  
   Giró un rato largo. Tito la tenía bien aceitada.
 
 ## mariana
@@ -1454,7 +1454,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   CERRADO
 - `cartel.guardia_shop` — juego/copy/textos.md:2373 — juego/carteles.gd:432  
   GUARDIA EN EL SHOP
-- `cartel.parches` — juego/copy/textos.md:2376 — juego/gomeria.gd:230  
+- `cartel.parches` — juego/copy/textos.md:2376 — juego/gomeria.gd:233  
   PARCHES
 - `cartel.repuestos_sur` — juego/copy/textos.md:2379 — juego/carteles.gd:438  
   REPUESTOS  DEL  SUR

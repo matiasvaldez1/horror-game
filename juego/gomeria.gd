@@ -182,6 +182,9 @@ func _obstruida() -> bool:
 	consulta.shape = forma
 	consulta.transform = Transform3D(global_basis, to_global(Vector3(EJE, ALTO * .5, FRENTE)))
 	consulta.collision_mask = 4
+	# Lo que Nico tiene en la mano no cuenta: va con él y no choca con la chapa.
+	if j.objetos.mano:
+		consulta.exclude = [j.objetos.mano.get_rid()]
 	return not get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty()
 
 
