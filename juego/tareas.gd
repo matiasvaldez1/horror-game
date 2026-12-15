@@ -71,6 +71,12 @@ var azar := RandomNumberGenerator.new()
 var hecho := {}
 var sustos := {}
 var _asustado := {}
+## El susto de la basura no sale en el primer viaje ni encima del ruido de la bolsa: desde el segundo viaje
+## queda pendiente y sale cuando ese ruido pasó, con Nico todavía cerca del contenedor (o en el respiro,
+## si vuelve). Segundos que faltan; negativo, nada pendiente.
+const SUSTO_BASURA_DEMORA := 2.6
+const SUSTO_BASURA_CERCA := 7.0
+var _basura_pendiente := -1.0
 var frotando := false
 var _ruido := 0.0
 var _seco_avisado := 0.0
@@ -466,6 +472,7 @@ func reiniciar():
 	humedo = 0
 	_seco_avisado = 0.0
 	_asustado.clear()
+	_basura_pendiente = -1.0
 	for id in hecho:
 		hecho[id] = false
 	for id in tachos:
@@ -1037,8 +1044,8 @@ func _tirar_bolsa(b: RigidBody3D):
 	en_contenedor += 1
 	j.sonido.play_fx("bolsa", CONTENEDOR + Vector3.UP)
 	j.sonido.golpe("plastico", CONTENEDOR + Vector3.UP * .8, 5.0)
-	if en_contenedor == 1:
-		_susto("basura")
+	if en_contenedor >= 2 and _basura_pendiente < 0.0 and not _asustado.has("basura") and not _silencioso:
+		_basura_pendiente = SUSTO_BASURA_DEMORA
 	_revisar()
 
 
@@ -1181,6 +1188,11 @@ func _physics_process(dt: float):
 					_reponiendo = ""
 	if frotando and o.mano and libre:
 		frotar(j.blanco, dt)
+	if _basura_pendiente >= 0.0 and libre:
+		_basura_pendiente = maxf(0.0, _basura_pendiente - dt)
+		if _basura_pendiente <= 0.0 and j.nico.position.distance_to(CONTENEDOR) < SUSTO_BASURA_CERCA:
+			_basura_pendiente = -1.0
+			_susto("basura")
 	# Papeles que el viento arrastra despacio por el playón. Las ráfagas de clima.gd los empujan más.
 	var t := Time.get_ticks_msec() / 1000.0
 	var soplo: float = 1.0 + j.clima.rafaga * .6

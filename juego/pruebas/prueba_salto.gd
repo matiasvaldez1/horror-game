@@ -6,6 +6,7 @@ var fallos := 0
 var j
 var h
 const Escenas = preload("res://escenas_dev.gd")
+const Copy = preload("res://copy.gd")
 
 
 func _initialize():
@@ -194,9 +195,15 @@ func ejecutar():
 	h.llama = ""
 	verificar(h.etapa == "turno" and j.hud.reloj.text == "01:12", "sin la basura tampoco: " + j.hud.reloj.text)
 	j.tareas.resolver("basura")
-	correr(39.0)
+	# Después de una espera tan larga el director achica el respiro (episodio.pulso).
+	var respiro: float = h.calma
+	verificar(respiro < h.RESPIRO and respiro >= h.RESPIRO * h.PULSO_TOPE, "respiro comprimido: %.1f s" % respiro)
+	correr(respiro - 1.0)
 	verificar(h.etapa == "turno", "la calma después de la última tarea")
-	correr(3.0)
+	for k in 12:
+		if h.etapa != "turno":
+			break
+		correr(.5)
 	verificar(h.etapa == "llega", "con basura y piso llega Mariana")
 
 	# --- Ni una herramienta ni el mate frenan la historia para siempre.
@@ -225,6 +232,8 @@ func ejecutar():
 	verificar(j.hud.reloj.text == "02:09", "el reloj no vuelve a las 02:05")
 
 	await probar_descanso()
+	await probar_chapa_abierta()
+	await probar_director()
 	await probar_climax()
 	probar_cartas()
 	await probar_gracia()
@@ -288,6 +297,95 @@ func probar_descanso():
 		salto = maxi(salto, ahora - antes)
 	verificar(salto <= 2, "la hora corre sin saltos (máximo %d min): %s" % [salto, str(horas)])
 	verificar(horas.count("01:21") < 20, "la hora no se clava en 01:21: " + str(horas))
+
+
+## La chapa que Nico dejó abierta antes del descanso: el viento la cierra; con Nico parado en el vano no
+## se le cierra encima y Rubén golpea la hoja corrida.
+func probar_chapa_abierta():
+	var puerta: Dictionary = j.edificio.puertas.servicio
+	var vano: Vector3 = puerta.base.global_transform * Vector3(puerta.ancho * .5, 0, 0)
+	vano.y = .02
+	for parado in [false, true]:
+		Escenas.iniciar(j, escena("favor"), false, false)
+		await cuadros(2)
+		h.programada = false
+		programar()
+		h.responder(0)
+		j.gente.ubicar("mariana", h.CONDUCTOR, 0.0)
+		h.avanzar(.5)
+		j.playa.estacionar("descanso")
+		h.avanzar(.5)
+		verificar(h.etapa == "descanso" and h.tramo == 2, "Mariana se acomoda en el descanso")
+		puerta.abierta = true
+		puerta.moviendo = false
+		puerta.hoja.position.x = puerta.destino
+		j.nico.position = vano if parado else Vector3(-.16, .02, 3.72)
+		j.nico.velocity = Vector3.ZERO
+		h.marcas_ritmo.clear()
+		var vistos := []
+		var cerrada_encima := false
+		for k in 900:
+			if h.etapa != "descanso":
+				break
+			h.avanzar(.5)
+			await process_frame
+			if parado and not puerta.abierta:
+				cerrada_encima = true
+			if j.hud.texto.text != "" and not vistos.has(j.hud.texto.text):
+				vistos.append(j.hud.texto.text)
+		var marcas := []
+		for fila in h.marcas_ritmo:
+			marcas.append(fila[3])
+		if parado:
+			verificar(not cerrada_encima and puerta.abierta, "la chapa no se cierra sobre Nico parado en el vano")
+			verificar(not marcas.has("chapa:viento"), "con Nico en el vano el viento no la cierra")
+			verificar(
+				h.etapa == "envases" and vistos.has(Copy.t("ruben.golpes_abierta")),
+				"Rubén golpea la hoja abierta: %s %s" % [h.etapa, str(vistos)]
+			)
+		else:
+			verificar(not puerta.abierta and marcas.has("chapa:viento"), "el viento cierra la chapa: " + str(marcas))
+			verificar(h.etapa == "ruben", "con la chapa cerrada, Rubén golpea y espera: " + h.etapa)
+		verificar(marcas.has("ruben:golpes"), "telemetría de los golpes de Rubén: " + str(marcas))
+	j.nico.position = Vector3(-.16, .02, 3.72)
+
+
+## El director de ritmo: estira un poco al apurado y comprime al que lleva mucho o está quieto.
+func probar_director():
+	Escenas.iniciar(j, escena("tareas"), false, false)
+	await cuadros(2)
+	j.tareas.dar_por_hechas(["reponer", "tanques"])
+	h.cambio("tareas", "01:52")
+	# Con la lista hecha al entrar, el tramo llega sobrado: el piso se estira hasta PULSO_APURADO.
+	verificar(is_equal_approx(h.pulso(), h.PULSO_APURADO), "apurado: pulso %.2f" % h.pulso())
+	verificar(h.piso("tareas") > h.MINIMO_TAREAS, "apurado: el piso de las tareas se estira")
+	verificar(is_equal_approx(h.respiro(), h.RESPIRO * h.PULSO_APURADO), "apurado: respiro más largo")
+	# Muy pasado del piso: compresión al tope.
+	h.reloj = h.MINIMO_TAREAS * 3.0
+	verificar(is_equal_approx(h.pulso(), h.PULSO_TOPE), "pasado del piso: pulso %.2f" % h.pulso())
+	# Quieto con la lista a medias: comprime aunque el tramo recién empiece.
+	j.tareas.reiniciar()
+	h.cambio("tareas", "01:52")
+	verificar(is_equal_approx(h.pulso(), 1.0), "tramo nuevo con la lista a medias: pulso 1")
+	j.nico.velocity = Vector3.ZERO
+	for k in 200:
+		h.contar_quieto(1.0)
+	verificar(is_equal_approx(h.pulso(), h.PULSO_TOPE), "quieto con la lista a medias: pulso %.2f" % h.pulso())
+	verificar(h.piso("tareas") < h.MINIMO_TAREAS, "quieto: el piso de las tareas se achica")
+	# El margen de las manos nunca se acorta.
+	h.manos_desde = -1.0
+	j.objetos.agarrar(j.objetos.lista[0])
+	verificar(not h.puede_avanzar(true, 60.0), "con algo en la mano, espera")
+	h.reloj += 59.0
+	verificar(not h.puede_avanzar(true, 60.0), "el margen de las manos no se comprime")
+	j.objetos.soltar(false)
+	# El descanso hereda la compresión del turno, nunca lo estira.
+	h.pulso_turno = h.PULSO_APURADO
+	verificar(is_equal_approx(h.piso("descanso"), h.DESCANSO), "el descanso no se estira")
+	h.pulso_turno = .8
+	verificar(is_equal_approx(h.piso("descanso"), h.DESCANSO * .8), "el descanso se comprime con el turno")
+	h.pulso_turno = 1.0
+	j.tareas.reiniciar()
 
 
 ## El clímax no se congela: la voz del costado, la chapa y Mariana insisten, la ayuda pedida

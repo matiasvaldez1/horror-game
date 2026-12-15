@@ -411,6 +411,9 @@ func pista():
 
 func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		# Telemetría: cerró la ventana con la historia en curso (abandono, no fin).
+		if historia.activo and not historia.ensayo and historia.sesion != "":
+			historia.medir("cierre:ventana")
 		salir()
 	if (
 		what == NOTIFICATION_APPLICATION_FOCUS_OUT
@@ -612,8 +615,12 @@ func _input(event):
 		# Con el mate en la boca la E no hace nada: ni ceba ni lo suelta. Para soltarlo está la Q.
 		if objetos.sorbiendo():
 			return
-		if not _usar_con_mano(mano) and not tareas.bloquea(mano, blanco):
-			objetos.soltar()
+		if not _usar_con_mano(mano):
+			# Telemetría: con algo en la mano, E sobre un blanco que no lo acepta.
+			if is_instance_valid(blanco) and blanco != mano and blanco.has_meta("id"):
+				registro.fallida(historia, str(mano.get_meta("id", "")), str(blanco.get_meta("id")))
+			if not tareas.bloquea(mano, blanco):
+				objetos.soltar()
 	elif click or (tecla and event.keycode == KEY_E):
 		registro.intentos += 1
 		if is_instance_valid(blanco):
@@ -699,6 +706,7 @@ func usar(a: CollisionObject3D):
 	if not a.has_meta("id"):
 		return
 	var id: String = a.get_meta("id")
+	registro.usar(historia, id)
 	if dev:
 		dev.anotar("Usar  /  " + id)
 	if perro.accion(id):
@@ -838,6 +846,9 @@ func usar(a: CollisionObject3D):
 				hud.aviso(Copy.t("mundo.surtidor1.carga_super"))
 			else:
 				hud.aviso(Copy.t("mundo.surtidor1.visor_dos_estaba"))
+		_:
+			# Telemetría: nada respondió a la E sobre este blanco.
+			registro.rechazo(historia, id)
 	if not historia.activo and not llamada and leidas.has("auto") and leidas.has("lavabo") and leidas.has("ticket"):
 		llamada = true
 		espera = 4.4
