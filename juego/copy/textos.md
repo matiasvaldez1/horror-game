@@ -121,6 +121,58 @@ Usá las flechas o arrastrá la barra. Podés cambiarlo después en Ajustes.
 `portada.continuar`
 Continuar
 
+`portada.ventana`
+MADRUGADA — Turno Noche
+
+## Créditos y opinión
+
+`creditos.episodio`
+EPISODIO 01   /   TURNO NOCHE   /   DEMO
+
+`creditos.sonido_titulo`
+Sonido
+
+`creditos.sonido`
+La lluvia, los motores, la radio, las voces y cada golpe se sintetizaron para este episodio, sin grabaciones de nadie.
+
+`creditos.imagen_titulo`
+Retratos, afiches y carteles
+
+`creditos.imagen`
+Pintados por código. Las caras no son de nadie y las marcas son de mentira.
+
+`creditos.gracias_titulo`
+Gracias
+
+`creditos.gracias`
+A quienes juegan esta demo y nos cuentan qué sintieron. Este renglón es de ustedes.
+
+`creditos.opinion_titulo`
+Tu opinión
+
+`creditos.opinion`
+Contanos qué te dio miedo, qué te aburrió y dónde te trabaste.
+
+`creditos.abrir_link`
+Dejar mi opinión
+
+`creditos.copiar`
+Copiar
+
+`creditos.copiado`
+Copiado
+
+`creditos.pausa`
+Créditos y opinión
+
+`creditos.volver_pausa`
+Volver a la pausa
+
+`creditos.hecho_aca`
+MADRUGADA
+
+Los sonidos, los retratos, los afiches, los carteles, las texturas y el logo se hicieron para este juego con herramientas propias, sin material de terceros. Las marcas que aparecen en la estación son parodias inventadas.
+
 
 ## Relato de entrada
 
@@ -2739,6 +2791,21 @@ Gracias por jugar el primer episodio.
 `final.pie`
 MADRUGADA   /   FIN DE LA DEMO   ·   {version}
 
+`final.antologia`
+Turno Noche es el primer episodio de MADRUGADA, historias de terror argentinas. El segundo ya se está escribiendo.
+
+`final.opinion_titulo`
+¿Cómo te fue en el turno?
+
+`final.opinion`
+Contanos qué sentiste. Son un par de minutos y nos ayudan a terminar el episodio.
+
+`final.carpeta`
+Abrir carpeta de datos
+
+`final.carpeta_texto`
+Ahí quedan tu guardado y ritmo.csv, con los tiempos de cada tramo, lo que viste y dónde te trabaste. No tiene datos personales ni se envía solo. Si querés, mandalo con tu opinión.
+
 
 ## Nombres en los diálogos
 
@@ -3784,11 +3851,8 @@ Había tono. Dejé el tubo en su lugar.
 
 ## Pausa
 
-`pausa.turno_noche`
-TURNO NOCHE
-
 `pausa.subtitulo`
-MADRUGADA    /    Episodio 01    ·    Demo {version}
+Episodio 01   /   Turno Noche   ·   Demo {version}
 
 `pausa.volver_turno`
 Volver al turno

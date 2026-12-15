@@ -1,5 +1,6 @@
 extends Control
 const Copy = preload("res://copy.gd")
+const Marca = preload("res://marca.gd")
 
 var j
 var atajo: Label
@@ -16,6 +17,9 @@ var confirma: ColorRect
 var confirma_si: Button
 var confirma_no: Button
 var boton_caja: Button
+## Créditos y opinión desde la pausa: tapan el menú sin salir del turno.
+var creditos_pausa: Control
+var boton_creditos: Button
 ## Cuándo se abrió «¿Seguro?»: el segundo clic de un doble clic no cae en «Sí».
 var confirma_desde := 0
 var al_confirmar: Callable
@@ -207,8 +211,13 @@ func montar(juego):
 	# Sobre la pantalla final el menú tapa sus botones: un clic que no cae en el menú no los toca.
 	menu.mouse_filter = Control.MOUSE_FILTER_STOP
 	menu.visible = false
-	a_maquina(rotulo(menu, Copy.t("pausa.turno_noche"), Vector2(0, 44), Vector2(1152, 60), 40, true))
-	rotulo(menu, Copy.t("pausa.subtitulo", {"version": ProjectSettings.get_setting("application/config/version")}), Vector2(0, 103), Vector2(1152, 28), 13, true).modulate = naranja
+	menu.visibility_changed.connect(
+		func():
+			if not menu.visible:
+				cerrar_creditos()
+	)
+	Marca.logo(menu, Vector2(0, 20), 1152, 44, true, false)
+	rotulo(menu, Copy.t("pausa.subtitulo", {"version": ProjectSettings.get_setting("application/config/version")}), Vector2(0, 106), Vector2(1152, 28), 13, true).modulate = naranja
 	seguir = boton(menu, Copy.t("pausa.volver_turno"), 158, func(): juego.poner_pausa(false))
 	boton_ajustes = boton(menu, Copy.t("pausa.ajustes"), 214, juego.ajustes.abrir)
 	boton_caja = boton(
@@ -223,7 +232,8 @@ func montar(juego):
 			juego.poner_pausa(false)
 	)
 	boton(menu, Copy.t("pausa.volver_titulo"), 326, func(): confirmar(func(): juego.salir(true)))
-	boton(menu, Copy.t("pausa.salir"), 382, func(): confirmar(juego.salir))
+	boton_creditos = boton(menu, Copy.t("creditos.pausa"), 382, abrir_creditos)
+	boton(menu, Copy.t("pausa.salir"), 438, func(): confirmar(juego.salir))
 	if OS.is_debug_build():
 		boton(
 			menu,
@@ -252,6 +262,37 @@ func montar(juego):
 	confirma_no = boton(confirma, Copy.t("pausa.no"), 370, func(): responder_confirma(false))
 	for b in [confirma_si, confirma_no]:
 		b.mouse_entered.connect(b.grab_focus)
+
+
+## La misma página de créditos de la portada, con el link de opinión, sobre la pausa.
+func abrir_creditos():
+	cerrar_creditos()
+	for n in menu.get_children():
+		if n is CanvasItem:
+			n.set_meta(&"antes_creditos", n.visible)
+			n.visible = false
+	creditos_pausa = Control.new()
+	creditos_pausa.name = "CreditosPausa"
+	creditos_pausa.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	creditos_pausa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(creditos_pausa)
+	Marca.creditos(self, creditos_pausa, true)
+	var volver := boton(creditos_pausa, Copy.t("creditos.volver_pausa"), 500, cerrar_creditos)
+	volver.grab_focus()
+
+
+func cerrar_creditos():
+	if not is_instance_valid(creditos_pausa):
+		return
+	menu.remove_child(creditos_pausa)
+	creditos_pausa.queue_free()
+	creditos_pausa = null
+	for n in menu.get_children():
+		if n.has_meta(&"antes_creditos"):
+			n.visible = n.get_meta(&"antes_creditos")
+			n.remove_meta(&"antes_creditos")
+	if menu.visible:
+		boton_creditos.grab_focus()
 
 
 func actualizar_controles(movimiento: String):

@@ -2,6 +2,7 @@ extends Node
 const Copy = preload("res://copy.gd")
 
 const Taller = preload("res://taller.gd")
+const Marca = preload("res://marca.gd")
 ## Capas de dibujo por habitación (número de capa, de 1 a 20): lo de adentro de la gomería, el baño y el
 ## depósito. La cámara que dibuja la vista apaga la capa cuando está donde las paredes lo tapan entero
 ## (habitaciones()). La 13 a la 17 las usa personas.gd para la luz de las caras.
@@ -65,7 +66,8 @@ var _giro_contado := false
 
 func _ready():
 	get_tree().auto_accept_quit = false
-	prueba = "--prueba" in OS.get_cmdline_user_args() or "--historia" in OS.get_cmdline_user_args()
+	Marca.titular_ventana(get_window())
+	prueba = depurar("--prueba") or depurar("--historia")
 	vista.size = Vector2i(576, 324)
 	vista.own_world_3d = true
 	vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -141,7 +143,7 @@ func _ready():
 		luces.build(self)
 	# Ajustes ya cargó la calidad, pero el rayo, las afueras y las gotas de la portada se arman después.
 	aplicar_calidad(ajustes.CALIDADES[ajustes.valores.calidad])
-	if not prueba or "--historia" in OS.get_cmdline_user_args():
+	if not prueba or depurar("--historia"):
 		gente.build(g)
 		historia.preparar(self, gente, ui)
 	mundo.add_child(circuito)
@@ -151,7 +153,8 @@ func _ready():
 		if not get_tree().has_meta(&"tn_ensayo"):
 			historia.portada()
 		if OS.is_debug_build():
-			dev = preload("res://dev.gd").new()
+			# Con load: el export deja afuera dev.gd, escenas_dev.gd y areas_dev.gd.
+			dev = load("res://dev.gd").new()
 			add_child(dev)
 			dev.montar(self)
 	else:
@@ -159,6 +162,12 @@ func _ready():
 	precalentar()
 	_separar_habitaciones()
 	_acortar_letras()
+
+
+## Los argumentos de prueba (--prueba, --historia) solo cuentan en el editor y en los builds de depuración:
+## el release no trae pruebas/ ni medicion/ y arranca siempre por la portada.
+func depurar(argumento: String) -> bool:
+	return OS.is_debug_build() and argumento in OS.get_cmdline_user_args()
 
 
 ## Pasa a su capa lo que está adentro de cada habitación. Solo mallas quietas: nada que cuelgue de un
@@ -534,7 +543,9 @@ func _input(event):
 			get_viewport().set_input_as_handled()
 		return
 	if tecla and event.keycode == KEY_ESCAPE:
-		if lectura != "" and not pausa:
+		if pausa and is_instance_valid(hud.creditos_pausa):
+			hud.cerrar_creditos()
+		elif lectura != "" and not pausa:
 			cerrar()
 		else:
 			poner_pausa(not pausa)
@@ -923,7 +934,7 @@ func apagar_audio_de_prueba():
 func probar():
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	if "--historia" in OS.get_cmdline_user_args():
+	if depurar("--historia"):
 		var prueba_historia = load("res://pruebas/prueba_historia.gd").new()
 		var resultado: bool = await prueba_historia.ejecutar(self)
 		await apagar_audio_de_prueba()
@@ -931,7 +942,7 @@ func probar():
 		return
 	print("INTERACCIONES ", get_tree().get_nodes_in_group("interactivos").size())
 	if DisplayServer.get_name() == "headless":
-		var ensayo = preload("res://pruebas/ensayo.gd").new()
+		var ensayo = load("res://pruebas/ensayo.gd").new()
 		var ok: bool = await ensayo.ejecutar(self)
 		await apagar_audio_de_prueba()
 		get_tree().quit(0 if ok else 1)
