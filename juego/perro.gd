@@ -2213,7 +2213,7 @@ func _ambiente(dt: float):
 			var campo := Vector3(azar.randf_range(-40, 40), 1, azar.randf_range(-60, -35))
 			_voz("lejos", campo)
 			if azar.randf() < .55:
-				get_tree().create_timer(1.6).timeout.connect(
+				j.temporizador(1.6).connect(
 					func():
 						if _modo == "libre" and estado in ["pasear", "seguir", "quieto"]:
 							ladrar_hacia(Vector3(raiz.position.x, .5, -24), azar.randi_range(1, 3))
@@ -2266,7 +2266,7 @@ func accion(id: String) -> bool:
 	if _pose != "parado":
 		_voz("cola", grupa.global_position + Vector3.DOWN * .3)
 	if _pose == "parado" or _azar_voz.randf() < .4:
-		get_tree().create_timer(.45).timeout.connect(
+		j.temporizador(.45).connect(
 			func():
 				if _caricia > 0.0:
 					_voz("lamida", cabeza.global_position)

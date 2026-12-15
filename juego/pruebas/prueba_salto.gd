@@ -226,6 +226,7 @@ func ejecutar():
 	await probar_descanso()
 	await probar_climax()
 	probar_cartas()
+	await probar_gracia()
 	await j.apagar_audio_de_prueba()
 	print("SALTO | fallos=", fallos)
 	quit(fallos)
@@ -379,3 +380,20 @@ func probar_cartas():
 					verificar(hora == "06:00", "última hora: " + detalle)
 					casos += 1
 	print("  carteles de final: ", casos, " combinaciones")
+
+
+## Quien venía pasando carteles con la E no se saltea el cierre ni arranca otra partida en la portada.
+func probar_gracia():
+	var e := InputEventKey.new()
+	e.keycode = KEY_E
+	e.pressed = true
+	j.ui.final("Amanecer", "—", ["Volver al título", "Salir"])
+	j._input(e)
+	verificar(j.ui.modo == "final" and j.is_processing_input(), "la E apenas aparece el cierre lo saltea")
+	set_meta(&"tn_gracia_portada", true)
+	j.ui.portada(false)
+	j._input(e)
+	verificar(j.ui.modo == "inicio", "la E en la portada que sigue al final arranca otra partida")
+	await create_timer(j.ui.GRACIA + .3).timeout
+	verificar(j.ui.gracia == 0.0, "la gracia de la pantalla final no se termina")
+	j.ui.limpiar()

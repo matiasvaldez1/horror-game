@@ -1304,7 +1304,7 @@ func _susto(id: String):
 	if aviso != "":
 		# Si en el medio se reinició o se restauró la lista, el aviso ya no corresponde.
 		var revision := _revision
-		get_tree().create_timer(1.3).timeout.connect(
+		j.temporizador(1.3).connect(
 			func():
 				if revision == _revision:
 					j.hud.aviso(aviso, 3.2)

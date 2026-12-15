@@ -11,6 +11,9 @@ var boton_ajustes: Button
 var confirma: ColorRect
 var confirma_si: Button
 var confirma_no: Button
+var boton_caja: Button
+## Cuándo se abrió «¿Seguro?»: el segundo clic de un doble clic no cae en «Sí».
+var confirma_desde := 0
 var al_confirmar: Callable
 var foco_previo: Control
 var panel: ColorRect
@@ -118,16 +121,20 @@ func montar(juego):
 	rotulo(panel, Copy.t("ayuda.volver"), Vector2(0, 560), Vector2(1152, 32), 13, true)
 	cerrar()
 	menu = rect(self, Vector2.ZERO, Vector2(1152, 648), Color("#06090ceb"))
+	# Sobre la pantalla final el menú tapa sus botones: un clic que no cae en el menú no los toca.
+	menu.mouse_filter = Control.MOUSE_FILTER_STOP
 	menu.visible = false
 	a_maquina(rotulo(menu, Copy.t("pausa.turno_noche"), Vector2(0, 44), Vector2(1152, 60), 40, true))
 	rotulo(menu, Copy.t("pausa.subtitulo", {"version": ProjectSettings.get_setting("application/config/version")}), Vector2(0, 103), Vector2(1152, 28), 13, true).modulate = naranja
 	seguir = boton(menu, Copy.t("pausa.volver_turno"), 158, func(): juego.poner_pausa(false))
 	boton_ajustes = boton(menu, Copy.t("pausa.ajustes"), 214, juego.ajustes.abrir)
-	boton(
+	boton_caja = boton(
 		menu,
 		Copy.t("pausa.volver_caja"),
 		270,
 		func():
+			if boton_caja.disabled:
+				return
 			juego.cerrar()
 			juego.nico.inicio()
 			juego.poner_pausa(false)
@@ -162,9 +169,12 @@ func confirmar(fn: Callable):
 	confirma.get_parent().move_child(confirma, -1)
 	confirma.visible = true
 	confirma_no.grab_focus()
+	confirma_desde = Time.get_ticks_msec()
 
 
 func responder_confirma(si: bool):
+	if si and Time.get_ticks_msec() - confirma_desde < 400:
+		return
 	confirma.visible = false
 	if si:
 		al_confirmar.call()
@@ -179,6 +189,30 @@ func tecla_confirma(k: int):
 		(confirma_no if confirma_si.has_focus() else confirma_si).grab_focus()
 	elif k in [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
 		responder_confirma(confirma_si.has_focus())
+
+
+## W, S y E en la pausa, como en la portada y en «¿Seguro?». Las flechas, Enter y Espacio los maneja la GUI.
+func tecla_menu(k: int) -> bool:
+	var actual := get_viewport().gui_get_focus_owner()
+	if not actual or not menu.is_ancestor_of(actual):
+		actual = null
+	if k in [KEY_W, KEY_S]:
+		if not actual:
+			seguir.grab_focus()
+			return true
+		# El orden de foco recorre todo el árbol: se saltea lo que no es del menú.
+		var otro: Control = actual
+		for i in 64:
+			otro = otro.find_prev_valid_focus() if k == KEY_W else otro.find_next_valid_focus()
+			if not otro or otro == actual or menu.is_ancestor_of(otro):
+				break
+		if otro and otro != actual and menu.is_ancestor_of(otro):
+			otro.grab_focus()
+		return true
+	if k == KEY_E and actual is Button and not actual.disabled:
+		actual.pressed.emit()
+		return true
+	return false
 
 
 func foco(a):
