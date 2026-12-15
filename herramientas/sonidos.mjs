@@ -1608,3 +1608,138 @@ for(let t=.01;t<1.15;t+=.015+rng()*.09){
   if(rng()<.4) tone(t,.06,.05,100,100,30,.002,.02)
 }
 save('luz_chispa',.5)
+
+// --- Sonido espacial y terror sonoro (1.0.1). Semilla propia: no mueve ningún sonido de arriba. ---
+seed=14112006
+// Pisadas por superficie, cuatro de cada una: charco u hormigón mojado, pasto con barro, ripio de la
+// banquina y la chapa de las bocas de los tanques. audio.gd las elige por zona, no por pitch_scale.
+for(let i=0;i<4;i++){
+  // Charco: el talón aplasta el agua, salpica y quedan gotas que caen.
+  start(.5)
+  noise(.012,.12,.45,170+rng()*40,.7,26,.01)
+  noise(.02,.2,.42,1150+rng()*500,.9,18,.006)
+  noise(.03,.12,.2,2600+rng()*900,1.4,30,.004)
+  for(let k=0;k<9;k++){const f=700+rng()*1600; tone(.08+.3*rng(),.05,.03+.04*rng(),f,f*1.7,60,.001,.01)}
+  save('paso_charco'+i,.64)
+  // Pasto con barro: roce de hojas mojadas y el chasquido sordo del barro al despegar.
+  start(.55)
+  noise(.015,.14,.36,140+rng()*30,.8,22,.014)
+  noise(.02,.26,.26,3300+rng()*1500,.6,11,.03)
+  noise(.17,.16,.24,420+rng()*120,2.2,24,.012)
+  tone(.2,.06,.05,240+rng()*60,120,40,.004)
+  save('paso_pasto'+i,.6)
+  // Ripio: piedras que se corren bajo la suela, más que en la piedra del playón.
+  start(.48)
+  noise(.012,.14,.42,190+rng()*40,.7,24,.01)
+  for(let k=0;k<55;k++) noise(.01+.3*rng()*rng(),.04,.06+rng()*.24,900+rng()*4200,1.5+rng()*3,90,.0008)
+  noise(.06,.2,.1,1700,.8,15,.02)
+  save('paso_ripio'+i,.62)
+  // Chapa: la tapa del tanque cede un milímetro y queda vibrando.
+  start(.7)
+  noise(.012,.1,.4,160+rng()*30,.7,30,.008)
+  impulse(.014,190+rng()*40,.12,.5)
+  for(const [r,g] of [[3.1,.05],[4.7,.035],[7.3,.02]]){const f=(210+rng()*30)*r; tone(.016,.6,g,f,f*.995,7,.002)}
+  save('paso_chapa'+i,.6)
+}
+// Tráfico: un auto chico, una moto y el freno de aire del camión que baja de cambio frente a la estación.
+start(6.5)
+{
+  let fase=0
+  add(0,6.5,.28,t=>{
+    fase+=tau*(96+3*Math.sin(tau*.23*t))/rate
+    return Math.sin(fase)+.5*Math.sin(fase*2)+.22*Math.sin(fase*3)+.1*Math.sin(fase*4)
+  },.003,.003)
+  noise(0,6.5,.5,820,.5,0,.003,.003)
+  noise(0,6.5,.22,2600,.6,0,.003,.003)
+  noise(0,6.5,.18,240,.8,0,.003,.003)
+}
+save('auto',.66,.5)
+start(5.2)
+{
+  let fase=0
+  add(0,5.2,.3,t=>{
+    fase+=(138+6*Math.sin(tau*.41*t)+2*Math.sin(tau*7.1*t))/rate
+    fase-=Math.floor(fase)
+    return (fase*2-1)*.8+.3*Math.sign(Math.sin(tau*fase))
+  },.003,.003)
+  noise(0,5.2,.3,1900,.9,0,.003,.003)
+  noise(0,5.2,.2,420,.8,0,.003,.003)
+}
+save('moto',.6,.4)
+start(2.2)
+noise(.02,1.6,.6,3600,.6,1.6,.01,.4)
+noise(.02,.9,.25,7200,.8,3,.005,.3)
+sweep(.1,1.4,.12,u=>980-260*u,18,.08,.3)
+tone(1.7,.35,.08,90,70,6,.02,.1)
+save('freno',.62)
+// El Renault en ralentí, del otro lado de los vidrios: casi solo graves, una explosión que tropieza.
+start(8)
+{
+  let fase=0
+  add(0,8,.5,t=>{
+    fase+=tau*(27+.7*Math.sin(tau*.37*t)+.4*Math.sin(tau*1.9*t))/rate
+    return Math.sin(fase)+.6*Math.sin(fase*2+.4)+.25*Math.sin(fase*3)
+  },.003,.003)
+  noise(0,8,.18,55,1.2,0,.003,.003)
+}
+save('sub_ralenti',.6,.6)
+// Nico respira: tranquilo (dos ciclos lentos, casi nada) y agitado (corto, por la boca).
+start(8.6)
+{
+  let t=.1
+  for(let k=0;k<2;k++){
+    const r1=resonator(1300,.7), r2=resonator(520,.9)
+    add(t,1.5,.45,(s,u)=>(r1(rng()*2-1)+.5*r2(rng()*2-1))*Math.sin(Math.PI*u)**1.5,.2,.2)
+    t+=1.65
+    const r3=resonator(800,.8), r4=resonator(300,1)
+    add(t,2.0,.4,(s,u)=>(r3(rng()*2-1)+.6*r4(rng()*2-1))*(1-u)**1.4*Math.min(1,u*12),.05,.3)
+    t+=2.6
+  }
+}
+save('aliento',.42,.2)
+start(3.6)
+{
+  let t=.03
+  for(let k=0;k<5;k++){
+    const r1=resonator(1900,.8), r2=resonator(700,1)
+    add(t,.3,.5,(s,u)=>(r1(rng()*2-1)+.4*r2(rng()*2-1))*Math.sin(Math.PI*u),.03,.05)
+    t+=.32
+    const r3=resonator(1100,.8), r4=resonator(420,1)
+    add(t,.33,.5,(s,u)=>(r3(rng()*2-1)+.5*r4(rng()*2-1))*(1-u)**1.2,.02,.08)
+    t+=.38
+  }
+}
+save('aliento_agitado',.5,.12)
+// Grillos del pastizal entre chaparrón y chaparrón: tres, a ritmos distintos, que se pisan apenas.
+start(10)
+for(const [f,periodo,desde,g] of [[4480,.62,.1,.5],[4720,.81,.37,.35],[4250,1.13,.7,.25]]){
+  for(let t=desde;t<9.8;t+=periodo*(.94+.12*rng())){
+    if(rng()<.12) continue
+    for(let p=0;p<3;p++) tone(t+p*.034,.022,g,f,f*.995,30,.002,.006)
+  }
+}
+noise(0,10,.02,3000,.5)
+save('grillos',.38,.4)
+// La heladera: el arranque del compresor y el corte, con la chapa de atrás que vibra un segundo.
+start(1.3)
+impulse(.02,120,.05,.5)
+add(.05,1.2,.3,(t,u)=>Math.sin(tau*(50+50*Math.min(1,u*3))*t)*Math.min(1,u*5),.01,.2)
+noise(.05,1.2,.2,124,1.3,1.2,.05,.3)
+save('heladera_arranque',.5)
+start(1.6)
+add(0,.9,.3,(t,u)=>Math.sin(tau*(100-55*u)*t)*(1-u),.003,.2)
+impulse(.62,105,.1,.55)
+for(let t=.66;t<1.3;t+=.03+.02*rng()) noise(t,.03,.12*(1.3-t),1900+rng()*900,2,70,.001)
+save('heladera_corte',.5)
+// Radio Ruta de madrugada: el locutor de la trasnoche habla despacio, piano solo y mucho aire.
+start(30.5)
+{
+  const acordes=[[57,60,64],[53,57,60],[55,59,62],[52,55,59]]
+  for(let i=0;i<4;i++) for(const m of acordes[i]) piano(.3+i*1.9,nota(m),2.4,.07)
+  habla(8.2,9.6,.42,92,3.2,.3,.08)
+  for(let i=0;i<4;i++) for(const m of acordes[(i+2)%4]) piano(18.4+i*2.3,nota(m-12),2.9,.08)
+  habla(27,2.6,.32,96,3.4,.2,.1)
+}
+envolver(30)
+aire(true,.022,.25)
+save('radio_trasnoche',.6,.3)

@@ -379,9 +379,11 @@ func puede_avanzar(listo: bool, margen: float) -> bool:
 	return libre() or reloj - manos_desde >= margen
 
 
-## Música de tensión por etapa: [capa, golpe sin posición, tubos que fallan].
+## Música de tensión por etapa: [capa, golpe sin posición, tubos que fallan]. La música no anticipa: a las
+## 03:12 suenan el portazo y el Renault que se va, y la capa entra recién con el monitor, cuando Nico ya vio
+## que no está. A las 03:30 suena la alarma (si quedó puesta); el corazón se acelera después, no antes.
 const CLIMA := {
-	"partida": ["tension_drone", "golpe_tension", true],
+	"partida": ["", "", false],
 	"monitor": ["tension_drone", "", true],
 	"regresa": ["", "", false],
 	"visita": ["tension_cuerdas", "", true],
@@ -391,7 +393,7 @@ const CLIMA := {
 	"perdida": ["tension_pulso", "respiracion", true],
 	"duda": ["tension_pulso", "", true],
 	"espera": ["", "", false],
-	"alarma": ["tension_pulso", "latido_rapido", true],
+	"alarma": ["", "", true],
 	"golpes": ["", "", false],
 	"entrada": ["tension_pulso", "respiracion", true],
 	"refugio": ["tension_drone", "", true],
@@ -413,6 +415,13 @@ func ambientar(nueva: String):
 		audio.play_fx("pasos_afuera", Vector3(11.5, .3, -5.2))
 	if nueva == "golpes":
 		audio.play_fx("puerta_tension", CHAPA + Vector3.UP)
+	# El latido llega después del despertador, como respuesta del cuerpo. Sin alarma, no hay nada que anticipar.
+	if nueva == "alarma" and tocando:
+		j.temporizador(1.6).connect(
+			func():
+				if etapa == "alarma" and tocando:
+					audio.cuerpo("latido_rapido")
+		)
 	# El tiempo acompaña: crece la tormenta al volver el Renault, un relámpago muestra al hombre
 	# en el vidrio, el viento se corta antes de los golpes y al amanecer queda llovizna.
 	var clima_turno = j.get("clima")
@@ -1204,8 +1213,13 @@ func responder(i: int):
 			protegi_vale = i == 1
 			medir("vale:encargado" if protegi_vale else "vale:carpeta")
 			var linea := Copy.t("madrugada.insiste_encargado") if protegi_vale else Copy.t("madrugada.insiste_carpeta")
-			hablar("insiste", Copy.t("quien.hombre"), linea,
-				[Copy.t("madrugada.insiste.r1"), Copy.t("madrugada.insiste.r2")], "hombre")
+			hablar(
+				"insiste",
+				Copy.t("quien.hombre"),
+				linea,
+				[Copy.t("madrugada.insiste.r1"), Copy.t("madrugada.insiste.r2")],
+				"hombre"
+			)
 		"insiste":
 			var linea := Copy.t("madrugada.firma") if i == 0 else Copy.t("madrugada.espera_afuera")
 			hablar("soltar_vale", Copy.t("quien.hombre"), linea, [Copy.t("madrugada.soltar_vale.r1")], "hombre")
@@ -1646,8 +1660,13 @@ func pedir_duplicado(relevo: bool):
 		linea = Copy.t("madrugada.duplicado_f100")
 	elif relevo:
 		linea = Copy.t("madrugada.duplicado_relevo")
-	hablar("duplicado", Copy.t("quien.hombre"), linea,
-		[Copy.t("madrugada.duplicado.r1"), Copy.t("madrugada.duplicado.r2")], "hombre")
+	hablar(
+		"duplicado",
+		Copy.t("quien.hombre"),
+		linea,
+		[Copy.t("madrugada.duplicado.r1"), Copy.t("madrugada.duplicado.r2")],
+		"hombre"
+	)
 
 
 func seguir_duda(paso: bool):
@@ -1893,8 +1912,9 @@ func avanzar(dt: float):
 				audio.play_fx("portazo", CONDUCTOR)
 				# Rodea el Renault por delante de la vidriera, en dirección al baño.
 				# En la cámara se ve el desvío aunque Nico siga en la caja.
-				gente.andar("hombre", [PLAYA, Vector3(4.8, 0, -5.4), Vector3(10.9, 0, -5.4),
-					Vector3(11.13, 0, -4.5)], .73, 0.0)
+				gente.andar(
+					"hombre", [PLAYA, Vector3(4.8, 0, -5.4), Vector3(10.9, 0, -5.4), Vector3(11.13, 0, -4.5)], .73, 0.0
+				)
 				tramo = 2
 			elif tramo == 2 and not gente.en_camino("hombre"):
 				gente.gesto("hombre", "senalar", Vector3(11.13, 2.23, -4.0))

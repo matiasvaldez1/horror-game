@@ -217,7 +217,7 @@ func ejecutar():
 		"persistencia de controles y filtro"
 	)
 	verificar(j.luces.nivel == "bajo" and not j.luces.env.glow_enabled, "las luces arrancan con la calidad guardada")
-	verificar(AudioServer.bus_count == 6, "sin duplicar canales")
+	verificar(AudioServer.bus_count == j.sonido.buses(), "sin duplicar canales")
 	j.historia.ritmo = ""
 	clic(j.ui.botones[0])
 	await process_frame

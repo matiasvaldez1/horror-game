@@ -49,6 +49,7 @@ perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --headless -
 "./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_dev.gd
 "./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_ajustes.gd
 "./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_caras.gd
+"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_sonido.gd
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --prueba
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --alternativa
@@ -57,6 +58,8 @@ for caso in circuito registro gomeria clima mate perro radio salto dialogos afue
     perl -e 'alarm shift; exec @ARGV' 450 "./Jugar Turno Noche.command" --headless --script "res://pruebas/prueba_${caso}.gd"
 done
 ```
+
+`prueba_sonido.gd` cubre la oclusión (la chapa cerrada tapa, la abierta no), el cruce de reverb del shop al depósito, la pisada por superficie, el tráfico que se vacía de madrugada, la respiración de Nico y que la música no se adelante a las 03:12 ni a la alarma. La mezcla con audio real (RMS del Master por zona en «duda» y «espera») se mide con ventana y sin `--audio-driver Dummy`: `"./Jugar Turno Noche.command" --windowed --always-on-top --resolution 1152x648 --script res://medicion/medir_mezcla.gd`; los niveles están en `docs/auditorias/SONIDO-1.0.1.md`.
 
 Rutas de `--historia`: la principal termina en *Amanecer* llamando a la comisaría; `--alternativa` retoma desde el archivo, calla con el hombre, le pregunta por la F-100 y termina en *Seguí trabajando*; `--intermedia` abre sin llamar y Mariana llama ella.
 
