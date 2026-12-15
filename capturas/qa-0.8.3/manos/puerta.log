@@ -1,0 +1,13 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+frente cerrar con cajon en el vano: fx=vidrio
+   antes (0.000053, 0.133853, -4.14392) despues (0.000053, 0.133853, -4.14392) vel max 0.0 local z -0.144 (hoja en -0.142) dormido true
+servicio cerrar con balde en el vano: fx=chapa
+   antes (8.700201, 0.127901, 2.000008) despues (8.700201, 0.127901, 2.000008) vel max 0.0 local z 0.150 (hoja en 0.150) dormido true
+bano cerrar con rollo_bano en el vano: fx=madera
+   antes (11.23, 0.052, -0.849997) despues (11.23, 0.052, -0.849997) vel max 0.0 local z 0.150 (hoja en 0.150) dormido true
+FIN QA
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

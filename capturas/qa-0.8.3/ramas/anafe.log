@@ -1,0 +1,17 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+QA|    aviso: Cerrá servicio y la entrada de vidrio desde adentro. Después prepará un café en el extremo izquierdo del mostrador.
+QA|    aviso: Cerrá servicio y la entrada de vidrio desde adentro. Después prepará un café en el extremo izquierdo del mostrador.
+QA| de_corrido: antes de guardar anafe=true en_anafe=true pava_agua=1.00 pava_temp=91
+QA| de_corrido: a las 03:12 anafe=false en_anafe=true pava_agua=0.50 pava_temp=41 etapa=partida
+QA|    aviso: Se escuchó un portazo del lado del estacionamiento.
+QA|    aviso: Me había quedado dormido con el anafe prendido. Lo apagué; la pava estaba tibia, por la mitad.
+QA|    aviso: Cerrá servicio y la entrada de vidrio desde adentro. Después prepará un café en el extremo izquierdo del mostrador.
+QA|    aviso: Cerrá servicio y la entrada de vidrio desde adentro. Después prepará un café en el extremo izquierdo del mostrador.
+QA| retomar: antes de guardar anafe=true en_anafe=true pava_agua=1.00 pava_temp=91
+QA| retomar: a las 03:12 anafe=false en_anafe=true pava_agua=1.00 pava_temp=18 etapa=partida
+QA|    aviso: Se escuchó un portazo del lado del estacionamiento.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

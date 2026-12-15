@@ -1,0 +1,20 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+[    0.0] inicio    03:17  == ETAPA inicio  visibles=[]
+[    0.4] relevo    00:48  == ETAPA relevo  visibles=["sergio@(0.3, 0.0, 1.1)"]
+[    0.4] relevo    00:48  AVISO «WASD   Caminar      Mouse   Mirar»
+[    0.5] relevo    00:48  DIALOGO [rel_caja] Sergio: Bueno, pibe, me voy. La caja ya la sabés: vale, patente y la copia de la izquierda para el cliente. Lo del taller va a cuenta.  ops=["Vale, patente, copia."]
+[    6.7] relevo    00:48  DIALOGO [rel_lista] Sergio: Te dejé la lista ahí, pegada al lado de la caja. Lo de arriba no puede faltar. Lo demás, si te da el tiempo.  ops=["Dale. La voy tachando."]
+[   11.7] relevo    00:48  DIALOGO [rel_chapa] Sergio: El depósito da afuera por la puerta de chapa. Si golpean la chapa, fijate bien quién es. Rubén golpea dos veces, cortito.  ops=["Dos golpes, Rubén."]
+[   17.3] relevo    00:48  DIALOGO [rel_ventanilla] Sergio: A las dos cerrás el frente y la chapa, y atendés por la ventanilla. Después de las dos no entra nadie. Ni conocidos.  ops=["Ni conocidos."]
+[   22.6] relevo    00:48  DIALOGO [rel_mate] Sergio: La pava está en el anafe, atrás tuyo. Yerba hay. Y a las seis firmás la planilla de relevo, abajo de la mía.  ops=["Gracias, Sergio.", "¿Y si pasa algo?"]
+[   27.7] relevo    00:48  AVISO «—Cualquier cosa, el fijo. Chau, pibe.»
+[   39.7] relevo    00:48  AVISO «Dá un paso atrás para cerrar.»
+[   79.9] turno     00:49  == ETAPA turno  visibles=[]
+[   79.9] turno     00:49  AVISO «Me quedé solo. La lista estaba al lado de la caja.      Tab   Lista del turno»
+[   79.9] turno     00:49  frente abierta=true
+[   81.9] turno     00:49  FIN sonda=relevo_umbral fallos=0
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

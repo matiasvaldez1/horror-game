@@ -1,0 +1,11 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+rayo desde (0.0, 10.0, -10.0): (0.0, -0.003, -10.0) @StaticBody3D@394:<StaticBody3D#101669931104>
+rayo desde (3.0, 10.0, -9.0): (3.0, -0.003, -9.0) @StaticBody3D@394:<StaticBody3D#101669931104>
+rayo desde (-5.0, 10.0, -11.0): (-5.0, -0.003, -11.0) @StaticBody3D@394:<StaticBody3D#101669931104>
+lata: Objeto_lata_vacia:<RigidBody3D#155961003541> capa 4 mascara 5
+lata tras 3s: (-0.000014, 0.057022, -10.00004) min y 0.0570110976696
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

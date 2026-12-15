@@ -1,0 +1,4 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+[pueblo] estados ["pasear@0", "seguir@78", "ladrar@90", "pasear@98", "ladrar@330", "pasear@337"]
+[pueblo] pelota final (50.0, 0.0, 35.93117) freeze=true alcanzable=no cucha=false perro=(0.252617, 0.0, -12.26043) fuera=false reponer=-1.0 estado pasear hace 63 s

@@ -1,0 +1,23 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+S1 antes: sorbos=5 cebado=true cargado=true puesta=true fase='' sorbo=0.00 mano=Objeto_mate:<RigidBody3D#157840051833> mate=(0.370003, 1.158618, 2.644277) bombilla vis=false
+S1 subiendo: sorbos=5 cebado=true cargado=true puesta=true fase='subir' sorbo=0.04 mano=Objeto_mate:<RigidBody3D#157840051833> mate=(0.37, 1.167004, 2.656166) bombilla vis=false
+S1 tras Q: sorbos=5 cebado=true cargado=true puesta=true fase='' sorbo=0.00 mano=<null> mate=(0.369988, 1.061499, 2.259925) bombilla vis=false
+S2 en la boca: sorbos=3 cebado=true cargado=true puesta=true fase='sostener' sorbo=1.00 mano=Objeto_mate:<RigidBody3D#157840051833> mate=(0.369834, 1.444075, 3.137737) bombilla vis=false
+S2 tras Q (vel max 0.16): sorbos=3 cebado=true cargado=true puesta=true fase='' sorbo=0.00 mano=<null> mate=(0.368728, 1.061499, 2.402109) bombilla vis=false
+S3 en pausa: sorbos=4 cebado=true cargado=true puesta=true fase='bajar' sorbo=1.00 mano=Objeto_mate:<RigidBody3D#157840051833> mate=(0.370011, 1.442089, 3.139953) bombilla vis=false
+S3 despausado: sorbos=4 cebado=true cargado=true puesta=true fase='' sorbo=0.00 mano=Objeto_mate:<RigidBody3D#157840051833> mate=(0.370003, 1.158618, 2.644278) bombilla vis=false
+S4 revoleado: sorbos=0 cebado=false cargado=false puesta=false fase='' sorbo=0.00 mano=<null> mate=(0.764246, 0.044998, 0.44389) bombilla vis=true
+S4 +3s: sorbos=0 cebado=false cargado=false puesta=false fase='' sorbo=0.00 mano=<null> mate=(0.665904, 0.044998, 0.171687) bombilla vis=true
+   bombilla en (0.900063, 0.00597, 0.543765) visible true layer 4
+   blanco Objeto_yerba:<RigidBody3D#158712467113> accion Echar yerba
+S5 E sobre la yerba: sorbos=2 cebado=true cargado=true puesta=true fase='' sorbo=0.00 mano=Objeto_mate:<RigidBody3D#157840051833> mate=(0.557996, 1.212051, 2.629064) bombilla vis=false
+S6 ultimo en la boca: sorbos=0 cebado=false cargado=true puesta=true fase='sostener' sorbo=1.00 mano=Objeto_mate:<RigidBody3D#157840051833> mate=(0.370132, 1.442399, 3.139607) bombilla vis=false
+   blanco Objeto_termo:<RigidBody3D#158494363292> accion Cebar
+S6 cebado en la boca: sorbos=4 cebado=true cargado=true puesta=true fase='sostener' sorbo=1.00 mano=Objeto_mate:<RigidBody3D#157840051833> mate=(0.405419, 1.476561, 3.089112) bombilla vis=false
+S6 despues: sorbos=4 cebado=true cargado=true puesta=true fase='' sorbo=0.00 mano=Objeto_mate:<RigidBody3D#157840051833> mate=(0.539597, 1.340907, 2.543679) bombilla vis=false
+FIN QA
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

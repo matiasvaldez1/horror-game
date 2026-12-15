@@ -1,0 +1,95 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+QA| VARIANTE v1
+QA|    aviso[cierre 02:05]: Cerrá servicio y la entrada de vidrio desde adentro. Después prepará un café en el extremo izquierdo del mostrador.
+QA|    aviso[partida 03:12]: Se escuchó un portazo del lado del estacionamiento.
+QA| post salto etapa=partida hora=03:12 modo= pend= programada=true tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    aviso[monitor 03:12]: El Renault ya no estaba. Capaz que había decidido seguir viaje.
+QA| monitor? etapa=monitor hora=03:12 modo= pend= programada=true tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    aviso[regresa 03:17]: Desde acá se veía el surtidor dos.
+QA|    aviso[visita 03:17]: [ Alguien golpea la ventanilla a la izquierda de la entrada ]
+QA| visita? etapa=visita hora=03:17 modo= pend= programada=true tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA| agua dlg etapa=visita hora=03:17 modo=dialogo pend=agua programada=true tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    dialogo: [El hombre] Buenas, maestro. ¿Me llenás el termo? Estoy haciendo ruta desde anoche. ["¿Y la mujer que manejaba el Renault?", "¿Viene con la chica que me pidió que la despierte a las tres y media?", "Dale, dejame el termo ahí."]
+QA|    aviso[agua 03:17]: El agua caliente estaba en la cafetera.
+QA| llamada? etapa=llamada hora=03:23 modo= pend= programada=true tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    aviso[llamada 03:23]: [ Suena el teléfono de la caja ]
+QA| fijo tarde etapa=llamada hora=03:23 modo=dialogo pend=fijo programada=true tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    dialogo: [Mariana  /  Por teléfono] Soy la chica del Renault. Estoy en el baño del costado. El hombre que está ahí no vino conmigo. ["¿Cómo hizo para llevarse el auto?"]
+QA| duda? etapa=duda hora=03:27 modo= pend= programada=true tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    aviso[duda 03:27]: [ Golpes en el vidrio del frente ]
+QA| duda dlg etapa=duda hora=03:27 modo=dialogo pend=duda programada=true tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    dialogo: [El hombre] ¿Quién era? Me pareció escuchar la voz de mi mujer. ["Mi vieja. Siempre llama a esta hora.", "El encargado. Está por llegar."]
+QA|    aviso[alarma 03:30]: [ Suena el despertador ]
+QA| alarma? etapa=alarma hora=03:30 modo= pend= programada=false tocando=true sono=true conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    aviso[golpes 03:30]: —¿Vas a atender eso?
+QA| golpes? etapa=golpes hora=03:30 modo= pend= programada=false tocando=true sono=true conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA| negativa? etapa=golpes hora=03:30 modo=dialogo pend=negativa programada=false tocando=false sono=true conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    dialogo: [Nico] La mano me temblaba. Del otro lado de la chapa se escuchaba cómo le castañeteaban los dientes. ["Abrirle", "Dejar la puerta cerrada"]
+QA| quieto? etapa=golpes hora=03:30 modo=dialogo pend=quieto programada=false tocando=false sono=true conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    dialogo: [Nico] Me quedé quieto. Escuché cómo se alejaba y después, otra vez, los dos golpes. Esta vez en el vidrio de adelante. ["Volver a la caja"]
+QA| arqueo? etapa=arqueo hora=03:30 modo= pend= programada=false tocando=false sono=true conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA| marcar en arqueo etapa=arqueo hora=03:30 modo=dialogo pend=marcar programada=false tocando=false sono=true conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    dialogo: [Fijo] Al lado del teléfono estaban los dos números que había pegado Sergio con cinta. ["Comisaría", "La casa de Sergio", "Colgar"]
+QA| tras comisaria etapa=retirada hora=03:30 modo= pend= programada=false tocando=false sono=true conto=false callado=false revelo=false encaro=false pidio=comisaria abrio=false
+QA|    aviso[retirada 03:30]: —Soy yo, Nico. Por favor.
+QA|    aviso[retirada 03:30]: Sobre la ruta, lejos, se prendió una luz.
+QA|    aviso[planilla 03:41]: El Renault dobló hacia la ruta sin prender las luces.
+QA| planilla? etapa=planilla hora=03:41 modo= pend= programada=false tocando=false sono=true conto=false callado=false revelo=false encaro=false pidio=comisaria abrio=false
+RITMO
+intro  0 s
+cierre  2 s
+salto  7 s
+partida  8 s
+monitor  0 s
+regresa  11 s
+visita  0 s
+agua  5 s
+termo  0 s
+llamada  20 s
+duda  20 s
+espera  9 s
+alarma  3 s
+golpes  0 s
+arqueo  0 s
+retirada  9 s
+planilla  0 s
+Total  94 s  (1.6 min)
+QA| fin? etapa=fin hora=06:00 modo= pend= programada=false tocando=false sono=true conto=false callado=false revelo=false encaro=false pidio=comisaria abrio=false
+QA| fin etapa=fin hora=06:00 modo= pend= programada=false tocando=false sono=true conto=false callado=false revelo=false encaro=false pidio=comisaria abrio=false
+QA|    carta: modo=corte tramo=0 ["03:41", "El Renault salió sin prender las luces. El móvil llegó once minutos después y se quedó hasta que aclaró."]
+QA|    carta: modo=corte tramo=1 ["03:52", "La encontraron sentada contra la chapa del baño, del lado de afuera. No me miró cuando pasó por la ventanilla."]
+QA|    carta: modo=corte tramo=1 ["03:52", "La encontraron sentada contra la chapa del baño, del lado de afuera. No me miró cuando pasó por la ventanilla."]
+QA|    carta: modo=corte tramo=2 ["06:00", "Sergio llegó con el termo lleno. Leyó la planilla dos veces, firmó abajo de la mía y me cebó un mate."]
+QA|    carta: modo=corte tramo=2 ["06:00", "Sergio llegó con el termo lleno. Leyó la planilla dos veces, firmó abajo de la mía y me cebó un mate."]
+QA| pantalla final etapa=fin hora=06:00 modo=final pend= programada=false tocando=false sono=true conto=false callado=false revelo=false encaro=false pidio=comisaria abrio=false
+QA|    final: AMANECER / A Mariana se la llevó el móvil. Nunca supe a dónde. opciones=["Volver al título", "Salir"]
+QA|    cartas=[["03:41", "El Renault salió sin prender las luces. El móvil llegó once minutos después y se quedó hasta que aclaró."], ["03:52", "La encontraron sentada contra la chapa del baño, del lado de afuera. No me miró cuando pasó por la ventanilla."], ["06:00", "Sergio llegó con el termo lleno. Leyó la planilla dos veces, firmó abajo de la mía y me cebó un mate."]]
+QA|    tras Esc en final: pausa=true modo=final menu=true ui.visible=false
+QA|    tras 2do Esc: pausa=false modo=final ui.visible=true
+QA| TITULO modo=inicio opciones=["Empezar la historia", "Retomar a las 03:12", "Explorar la estación", "Ajustes", "Salir"] hud=false mouse=0 timescale=1.0 paused=false etapa=inicio activo=false
+QA| nueva partida etapa=intro hora=00:48 modo=corte pend= programada=false tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    minutos=48.0 jugado=0.08333333333333 tension={ "tension_drone": 0.0, "tension_pulso": 0.0, "tension_cuerdas": 0.0 }
+QA| RITMO:
+sesion,segundos,hora,etapa,evento
+qa,2.2,02:05,salto,etapa
+qa,8.7,03:12,partida,etapa
+qa,16.8,03:12,monitor,etapa
+qa,16.9,03:17,regresa,etapa
+qa,27.9,03:17,visita,etapa
+qa,28.0,03:17,agua,etapa
+qa,33.0,03:17,termo,etapa
+qa,33.0,03:23,llamada,etapa
+qa,53.0,03:27,duda,etapa
+qa,73.2,03:29,espera,etapa
+qa,82.3,03:30,alarma,etapa
+qa,85.4,03:30,golpes,etapa
+qa,85.5,03:30,arqueo,etapa
+qa,85.5,03:30,retirada,etapa
+qa,94.4,03:41,planilla,etapa
+qa,94.5,06:00,fin,etapa
+qa,94.5,06:00,fin,final:amanecer
+2026-12-14T23:07:21,0.0,00:48,intro,etapa
+
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)

@@ -1,0 +1,158 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+[    0.0] inicio    03:17  == ETAPA inicio  visibles=[]
+[    0.3] inicio    03:17  portada: ["Empezar la historia", "Retomar a las 03:12", "Explorar la estación", "Ajustes", "Salir"]
+[    0.4] intro     00:48  == ETAPA intro  visibles=[]
+[   73.2] relevo    00:48  == ETAPA relevo  visibles=["sergio@(0.3, 0.0, 1.1)"]
+[   73.2] relevo    00:48  AVISO «WASD   Caminar      Mouse   Mirar»
+[   74.2] relevo    00:48  DIALOGO [rel_caja] Sergio: Bueno, pibe, me voy. La caja ya la sabés: vale, patente y la copia de la izquierda para el cliente. Lo del taller va a cuenta.  ops=["Vale, patente, copia."]
+[   80.5] relevo    00:48  DIALOGO [rel_lista] Sergio: Te dejé la lista ahí, pegada al lado de la caja. Lo de arriba no puede faltar. Lo demás, si te da el tiempo.  ops=["Dale. La voy tachando."]
+[   85.5] relevo    00:48  DIALOGO [rel_chapa] Sergio: El depósito da afuera por la puerta de chapa. Si golpean la chapa, fijate bien quién es. Rubén golpea dos veces, cortito.  ops=["Dos golpes, Rubén."]
+[   91.1] relevo    00:48  DIALOGO [rel_ventanilla] Sergio: A las dos cerrás el frente y la chapa, y atendés por la ventanilla. Después de las dos no entra nadie. Ni conocidos.  ops=["Ni conocidos."]
+[   96.4] relevo    00:48  DIALOGO [rel_mate] Sergio: La pava está en el anafe, atrás tuyo. Yerba hay. Y a las seis firmás la planilla de relevo, abajo de la mía.  ops=["Gracias, Sergio.", "¿Y si pasa algo?"]
+[  101.5] relevo    00:48  DIALOGO [rel_fijo] Sergio: El fijo. Te pegué al lado el número de casa y el de la comisaría. Pero no va a pasar nada, pibe. Es martes.  ops=["Es martes."]
+[  106.5] relevo    00:48  AVISO «—Cualquier cosa, el fijo. Chau, pibe.»
+[  158.7] turno     00:49  == ETAPA turno  visibles=[]
+[  158.7] turno     00:49  AVISO «Me quedé solo. La lista estaba al lado de la caja.      Tab   Lista del turno»
+[  163.7] turno     00:49  AVISO «Basura lista. Me quedó olor a contenedor en las manos.»
+[  166.7] turno     00:49  AVISO «El piso quedó brillando. Por un rato, por lo menos.»
+[  288.9] llega     01:17  == ETAPA llega  visibles=[]
+[  288.9] llega     01:17  AVISO «Se escucharon ruedas en la piedra. Alguien entraba a la estación.»
+[  299.0] saludo    01:17  == ETAPA saludo  visibles=["mariana@(4.2, 0.0, -9.400001)"]
+[  299.0] saludo    01:17  AVISO «Una mujer bajó del Renault. Salí a atenderla.»
+[  303.6] saludo    01:17  DIALOGO [pedido] Mariana: Buenas. ¿Me ponés treinta de súper? Disculpá, ¿siguen tomando la cuenta del taller?  ops=["Sí. ¿Te hago un vale?"]
+[  307.7] saludo    01:17  DIALOGO [taller] Mariana: Sí, a nombre de Taller El Vasco. Si podés, dame una copia con la patente. Después se me arma un lío.  ops=["Dale. Son treinta de súper."]
+[  312.4] importe   01:17  == ETAPA importe  visibles=["mariana@(4.0, 0.0, -7.1)"]
+[  312.4] importe   01:17  AVISO «Tenía que cargarle treinta de súper en el dos.»
+[  312.5] importe   01:17  DIALOGO [importe] Surtidor 2   /   Súper: Levanté el pico. ¿Cuánto me había pedido?  ops=["$ 20.000", "$ 30.000", "Lleno"]
+[  314.5] cargando  01:17  == ETAPA cargando  visibles=["mariana@(4.0, 0.0, -7.1)"]
+[  322.5] pico      01:17  == ETAPA pico  visibles=["mariana@(4.0, 0.0, -7.1)"]
+[  322.5] pico      01:17  AVISO «[ Corta el surtidor ]   E para devolver el pico.»
+[  322.6] patente   01:17  == ETAPA patente  visibles=["mariana@(4.0, 0.0, -7.1)"]
+[  322.6] patente   01:17  AVISO «Necesitaba la patente para la cuenta del taller.»
+[  322.6] caja      01:17  == ETAPA caja  visibles=["mariana@(4.0, 0.0, -7.1)"]
+[  322.6] caja      01:17  AVISO «BXR 406. Me anoté la patente en la mano y volví a la caja.»
+[  322.7] caja      01:17  DIALOGO [chapa] Caja  /  Cuenta del taller: Súper · 14,29 litros · $ 30.000,00. ¿Qué patente va en el vale?  ops=["BRX 406", "BXR 460", "BXR 406"]
+[  326.1] ticket    01:21  == ETAPA ticket  visibles=["mariana@(2.2, 0.0, -6.0)"]
+[  326.1] ticket    01:21  AVISO «Imprimí el vale. Faltaba darle la copia de la izquierda.»
+[  337.1] ticket    01:21  DIALOGO [favor] Mariana: ¿Te molesta si paro un rato donde están los camiones? Hace un rato cabeceé al volante.  ops=["Para nada. Al costado del cartel hay lugar."]
+[  341.1] ticket    01:21  DIALOGO [promesa] Mariana: ¿Si a las tres y media sigo ahí me despertás? Me da miedo quedarme dormida hasta que aclare.  ops=["Te pongo una alarma en mi celular."]
+[  345.1] favor     01:21  == ETAPA favor  visibles=["mariana@(0.1, 0.0, 1.1)"]
+[  345.1] favor     01:21  AVISO «[C]  Abrir el celular y programar las 03:30.»
+[  345.6] favor     01:21  AVISO «Alarma guardada para las 03:30.»
+[  345.6] favor     01:21  DIALOGO [despedida] Mariana: Gracias, Nico. Si me ves dormida, golpeá fuerte. Tengo el sueño pesadísimo.  ops=["Quedate tranquila. A las tres y media."]
+[  349.3] descanso  01:21  == ETAPA descanso  visibles=["mariana@(0.1, 0.0, 1.1)"]
+[  429.3] descanso  01:21  AVISO «Mariana se va a estacionar a un costado. Dejá libre la entrada.»
+[  430.0] ruben     01:45  == ETAPA ruben  visibles=["ruben@(9.3, 0.0, 2.0)"]
+[  430.0] ruben     01:45  AVISO «[ Dos golpes en la puerta de chapa del depósito ]»
+[  430.0] envases   01:45  == ETAPA envases  visibles=["ruben@(9.3, 0.0, 2.0)"]
+[  431.3] envases   01:45  DIALOGO [envases] Rubén: Te traje los envases, pibe. Dos golpes cortitos y sabés que soy yo. Ah, dejale luz a la chica del Renault.  ops=["Dale, Rubén. Buen viaje."]
+[  436.4] tareas    01:52  == ETAPA tareas  visibles=["ruben@(9.3, 0.0, 2.0)"]
+[  436.4] tareas    01:52  AVISO «Rubén se fue. Sergio me había dejado una lista pegada al lado de la caja.»
+[  438.5] tareas    01:52  AVISO «Góndola y heladera completas. Sergio iba a estar contento.»
+[  441.5] tareas    01:52  AVISO «Planilla de tanques completa.»
+[  516.4] tareas    01:56  AVISO «La lista de Sergio estaba hecha. Quedaba aguantar hasta las dos para cerrar.»
+[  586.4] tareas    02:00  AVISO «Sobre la entrada se escuchó la puerta de un camión.»
+[  614.4] tareas    02:02  AVISO «[ Golpean la ventanilla, a la izquierda de la entrada ]»
+[  614.4] tareas    02:02  DIALOGO [cli_pedido] El camionero: Buenas, pibe. ¿Atendés? Dame un atado de Derbi y una cola, de la grande. Ponelo en la bandeja, que dejé el camión en la entrada.  ops=["Ya te lo alcanzo."]
+[  620.7] tareas    02:02  AVISO «Un Derbi y una Cola-Coca grande. Los cigarrillos, atrás de la caja; la cola, en la heladera.»
+[  622.8] tareas    02:02  AVISO «—Eso. Y la cola grande.»
+[  623.0] tareas    02:02  AVISO «—Joya. Tomá, cobrate de diez.»
+[  626.4] tareas    02:02  DIALOGO [cli_paga] El camionero: Gracias, pibe. —Se guardó el vuelto sin contarlo—. Che, ¿esa camioneta parada en la banquina, sin luces, es de alguien de acá?  ops=["Ni idea. Capaz que alguno durmiendo.", "¿Qué camioneta?"]
+[  632.9] tareas    02:02  DIALOGO [cli_chau] El camionero: Una camioneta clarita, para el lado de la gomería. Cuando pasé no había nadie adentro. —Se encogió de hombros—. Bueno, buen turno, pibe. Cerrá bien.  ops=["Buen viaje."]
+[  667.7] tareas    02:03  AVISO «[ Suena el teléfono de la caja ]»
+[  667.7] tareas    02:03  llama=equivocado
+[  667.7] tareas    02:03  DIALOGO [eq_hola] Un muchacho  /  Por teléfono: ¿Remises La Estrella? Necesito un auto para Tres Arroyos. Ahora, si puede ser.  ops=["No, acá es la YPN del 412."]
+[  671.6] tareas    02:03  DIALOGO [eq_chau] Un muchacho  /  Por teléfono: Uh, perdoná, flaco. Me pasaron cualquier número. ¿No sabés de alguno que ande a esta hora?  ops=["A esta hora, ninguno. Suerte."]
+[  675.9] cierre    02:05  == ETAPA cierre  visibles=[]
+[  675.9] cierre    02:05  AVISO «Con eso alcanzaba. Sergio había dicho que a las dos cerrara todo.»
+[  678.1] salto     02:05  == ETAPA salto  visibles=[]
+[  691.1] partida   03:12  == ETAPA partida  visibles=[]
+[  691.1] partida   03:12  AVISO «Se escuchó un portazo del lado del estacionamiento.»
+[  707.1] monitor   03:12  == ETAPA monitor  visibles=[]
+[  707.1] monitor   03:12  AVISO «El Renault ya no estaba. Capaz que había decidido seguir viaje.»
+[  707.1] regresa   03:17  == ETAPA regresa  visibles=[]
+[  707.1] regresa   03:17  AVISO «Desde acá se veía el surtidor dos.»
+[  729.0] visita    03:17  == ETAPA visita  visibles=["hombre@(-1.5, 0.0, -4.6)"]
+[  729.0] visita    03:17  AVISO «[ Alguien golpea la ventanilla a la izquierda de la entrada ]»
+[  729.1] visita    03:17  DIALOGO [agua] El hombre: Buenas, maestro. ¿Me llenás el termo? Estoy haciendo ruta desde anoche.  ops=["¿Y la mujer que manejaba el Renault?", "¿Viene con la chica que me pidió que la despierte a las tres y media?", "Dale, dejame el termo ahí."]
+[  732.6] visita    03:17  DIALOGO [buscar] El hombre: ¿A las tres y media te dijo? Mirá vos. Ahora duerme atrás. No hace falta que la llames.  ops=["Te lleno el termo. Esperame acá."]
+[  736.7] agua      03:17  == ETAPA agua  visibles=["hombre@(-1.5, 0.0, -4.6)"]
+[  736.7] agua      03:17  AVISO «El agua caliente estaba en la cafetera.»
+[  736.7] termo     03:17  == ETAPA termo  visibles=["hombre@(-1.5, 0.0, -4.6)"]
+[  736.7] termo     03:17  AVISO «Llené el termo. El hombre seguía en la ventanilla.»
+[  736.8] termo     03:17  DIALOGO [termo] El hombre: Gracias. Che… ¿No tendrás otra llave del baño? Está ocupado hace rato.  ops=["Se traba de adentro. Ahí me están llamando."]
+[  740.1] llamada   03:23  == ETAPA llamada  visibles=["hombre@(-1.5, 0.0, -4.6)"]
+[  740.1] llamada   03:23  AVISO «[ Suena el teléfono de la caja ]»
+[  740.2] llamada   03:23  DIALOGO [fijo] Mariana  /  Por teléfono: Soy la chica del Renault. Estoy en el baño del costado. El hombre que está ahí no vino conmigo.  ops=["¿Cómo hizo para llevarse el auto?"]
+[  744.7] llamada   03:23  DIALOGO [llave] Mariana  /  Por teléfono: Es mi ex. Todavía tiene una copia de la llave. Me encerré cuando lo vi bajar de una camioneta. ¿Sigue en la ventana?  ops=["Sí. Del otro lado del baño hay una puerta de chapa."]
+[  749.9] llamada   03:23  DIALOGO [pasos] Mariana  /  Por teléfono: Saqué el número del ticket. Voy a salir cuando él mire para adentro. Te golpeo dos veces, ¿sí?  ops=["Dos veces. Te espero."]
+[  754.3] duda      03:27  == ETAPA duda  visibles=["hombre@(-1.5, 0.0, -4.6)"]
+[  754.3] duda      03:27  AVISO «[ Golpes en el vidrio del frente ]»
+[  754.3] duda      03:27  DIALOGO [duda] El hombre: ¿Quién era? Me pareció escuchar la voz de mi mujer.  ops=["Mi vieja. Siempre llama a esta hora.", "El encargado. Está por llegar."]
+[  756.8] espera    03:29  == ETAPA espera  visibles=["mariana@(11.3, 0.0, -0.5)", "hombre@(-1.5, 0.0, -4.6)"]
+[  774.8] alarma    03:30  == ETAPA alarma  visibles=["mariana@(9.3, 0.0, 2.0)", "hombre@(-1.5, 0.0, -4.6)"]
+[  774.8] alarma    03:30  AVISO «[ Suena el despertador ]»
+[  781.0] golpes    03:30  == ETAPA golpes  visibles=["mariana@(9.3, 0.0, 2.0)", "hombre@(-1.5, 0.0, -4.6)"]
+[  781.0] golpes    03:30  AVISO «—¿No la ibas a despertar a las tres y media?»
+[  781.0] golpes    03:30  AVISO «Silencié la alarma.»
+[  781.1] golpes    03:30  DIALOGO [puerta] Una voz  /  Al otro lado de la chapa: Nico, soy Mariana. Abrime. Está mirando para el otro lado.  ops=["Abrirle y dejarla pasar", "Pedirle que espere"]
+[  784.1] entrada   03:30  == ETAPA entrada  visibles=["mariana@(9.3, 0.0, 2.0)", "hombre@(-1.5, 0.0, -4.6)"]
+[  784.1] entrada   03:30  AVISO «Me corrí para dejarla pasar.»
+[  789.1] entrada   03:30  AVISO «—Cerrá, por favor.»
+[  789.1] refugio   03:30  == ETAPA refugio  visibles=["mariana@(6.8, 0.0, 1.3)", "hombre@(-1.5, 0.0, -4.6)"]
+[  789.1] refugio   03:30  AVISO «Mariana se quedó al lado de los cajones.»
+[  789.2] refugio   03:30  DIALOGO [protegida] Mariana: ¿Por qué le dijiste que me ibas a despertar? Por eso sabía dónde estaba.  ops=["No sabía quién era. Perdoname."]
+[  792.6] refugio   03:30  DIALOGO [dos_golpes] Mariana: Dos golpes en el vidrio. Otros dos. —No le abras. Así golpeaba él cuando volvía de trabajar.  ops=["Voy a pedir ayuda."]
+[  797.0] ayuda     03:30  == ETAPA ayuda  visibles=["mariana@(6.8, 0.0, 1.3)", "hombre@(-1.5, 0.0, -4.6)"]
+[  797.0] ayuda     03:30  AVISO «Mariana miraba el teléfono de la caja.»
+[  797.1] ayuda     03:30  DIALOGO [marcar] Fijo: Al lado del teléfono estaban los dos números que había pegado Sergio con cinta.  ops=["Comisaría", "La casa de Sergio", "Colgar"]
+[  800.6] ayuda     03:30  DIALOGO [comisaria] Comisaría  /  Por teléfono: Comisaría, buenas noches.  ops=["Llamo de la YPN de la ruta, kilómetro 412. Hay un hombre afuera y una chica que necesita ayuda."]
+[  801.9] ayuda     03:30  DIALOGO [ayuda_viene] Comisaría  /  Por teléfono: Ya sale un móvil. No le abra a nadie y quédese adentro.  ops=["Gracias."]
+[  804.3] retirada  03:30  == ETAPA retirada  visibles=["mariana@(6.8, 0.0, 1.3)", "hombre@(-1.5, 0.0, -4.6)"]
+[  811.3] retirada  03:30  AVISO «Sobre la ruta, lejos, se prendió una luz.»
+[  823.7] planilla  03:41  == ETAPA planilla  visibles=["mariana@(6.8, 0.0, 1.3)"]
+[  823.7] planilla  03:41  AVISO «El Renault dobló hacia la ruta sin prender las luces.»
+[  823.7] planilla  03:41  DIALOGO [firma] Planilla de relevo: Entrega: Sergio, 00:48. Recibe: Nico. Novedades del turno: dejé un renglón para cada cosa y no me alcanzó.  ops=["Anotar lo que pasó y firmar"]
+RITMO
+intro  36 s
+relevo  43 s
+turno  65 s
+llega  5 s
+saludo  7 s
+importe  1 s
+cargando  4 s
+pico  0 s
+patente  0 s
+caja  2 s
+ticket  10 s
+favor  2 s
+descanso  40 s
+ruben  0 s
+envases  3 s
+tareas  120 s
+cierre  1 s
+salto  6 s
+partida  8 s
+monitor  0 s
+regresa  11 s
+visita  4 s
+agua  0 s
+termo  2 s
+llamada  7 s
+duda  1 s
+espera  9 s
+alarma  3 s
+golpes  2 s
+entrada  2 s
+refugio  4 s
+ayuda  4 s
+retirada  10 s
+planilla  3 s
+Total  414 s  (6.9 min)
+[  829.2] fin       06:00  == ETAPA fin  visibles=["mariana@(6.8, 0.0, 1.3)"]
+[  865.2] fin       06:00  FIN fallos=0
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 16 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

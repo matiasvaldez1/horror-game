@@ -1,0 +1,19 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+QA| == perdida: quieto en la caja 240 s (etapa=perdida)
+QA|      0.1s [perdida 03:27] Alguien te llama detrás de la puerta de chapa. Acercate por el depósito.
+QA|    resultado: etapa=perdida hora=03:27
+QA| == golpes: quieto en la caja 240 s (etapa=golpes)
+QA|      0.1s [golpes 03:30] Escuchaste dos golpes en el depósito. Decidí si abrir la puerta de chapa.
+QA|      3.0s [golpes 03:30] [ Dos golpes en la puerta de servicio ]
+QA|    resultado: etapa=golpes hora=03:30
+QA|      0.1s [entrada 03:30] Me corrí para dejarla pasar.
+QA|      2.5s [entrada 03:30] —Cerrá, por favor.
+QA|    abrió: etapa=entrada
+QA| == golpes: quieto en la caja 240 s (etapa=entrada)
+QA|      0.0s [entrada 03:30] —Cerrá, por favor.
+QA|    resultado: etapa=entrada hora=03:30
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 8 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

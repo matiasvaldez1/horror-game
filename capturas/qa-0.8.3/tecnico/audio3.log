@@ -1,0 +1,23 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+OPCIONES ["Empezar la historia", "Retomar a las 03:12", "Explorar la estación", "Ajustes", "Salir"]
+VISITA etapa=visita ruido=1.00 corte=false sonando=["clima_silbido_loop(-19)", "clima_silbido_loop(-19)", "clima_viento_adentro_loop(-24)", "clima_viento_loop(-82)", "heladera_loop(-18)", "lluvia_loop(-73)", "radio_estatica_loop(-24)", "radio_muerta_loop(-17)", "tension_cuerdas_loop(-18)", "tubos_loop(-30)", "tubos_loop(-56)", "ventana_loop(-18)", "zumbido_tenso_loop(-16)"]
+ESPERA etapa=espera ruido=0.04 corte=true gest=0.04 radio_fuentes=[false, false, false, false, false, false]
+ESPERA sonando=["camion_loop(-17)", "clima_silbido_loop(-81)", "clima_silbido_loop(-81)", "clima_viento_adentro_loop(-47)", "clima_viento_loop(-82)", "lluvia_loop(-73)", "radio_estatica_loop(-47)", "radio_muerta_loop(-17)", "tension_drone_loop(-20)", "tubos_loop(-30)", "tubos_loop(-56)", "ventana_loop(-18)", "zumbido_tenso_loop(-16)"]
+MUERTOS tras espera: 1
+PAUSA sonando=[]
+PAUSA aviso='Mariana va a salir del baño. Escuchá.' visible=true
+FIN_PARTE
+PLANILLA etapa=planilla ruido=0.00 corte=false actual=0 sonando=["camion_loop(-17)", "clima_silbido_loop(-15)", "clima_silbido_loop(-15)", "clima_viento_adentro_loop(-23)", "clima_viento_loop(-82)", "lluvia_loop(-73)", "radio_am740_loop(-14)", "radio_estatica_loop(-47)", "radio_muerta_loop(-17)", "tubos_loop(-26)", "tubos_loop(-30)", "ventana_loop(-18)"]
+RITMO
+intro  0 s
+partida  0 s
+planilla  10 s
+Total  10 s  (0.2 min)
+FIN t=5 etapa=fin ui=corte truenos=0 sonando=["camion_loop(-17)", "clima_silbido_loop(-21)", "clima_silbido_loop(-21)", "clima_viento_adentro_loop(-25)", "clima_viento_loop(-82)", "lluvia_loop(-73)", "perro_gemido1(-15)", "radio_am740_loop(-14)", "radio_estatica_loop(-47)", "radio_muerta_loop(-17)", "tubos_loop(-26)", "tubos_loop(-30)", "ventana_loop(-18)"]
+FIN t=10 etapa=fin ui=corte truenos=0 sonando=["camion_loop(-17)", "clima_silbido_loop(-81)", "clima_silbido_loop(-81)", "clima_viento_adentro_loop(-28)", "clima_viento_loop(-82)", "lluvia_loop(-73)", "radio_am740_loop(-14)", "radio_estatica_loop(-47)", "radio_muerta_loop(-17)", "tubos_loop(-26)", "tubos_loop(-30)", "ventana_loop(-18)"]
+FIN t=15 etapa=fin ui=final truenos=0 sonando=["camion_loop(-17)", "clima_silbido_loop(-50)", "clima_silbido_loop(-50)", "clima_viento_adentro_loop(-28)", "clima_viento_loop(-82)", "lluvia_loop(-73)", "radio_am740_loop(-14)", "radio_estatica_loop(-47)", "radio_muerta_loop(-17)", "tubos_loop(-26)", "tubos_loop(-30)", "ventana_loop(-18)"]
+FIN t=20 etapa=fin ui=final truenos=0 sonando=["clima_silbido_loop(-22)", "clima_silbido_loop(-22)", "clima_viento_adentro_loop(-25)", "clima_viento_loop(-82)", "lluvia_loop(-73)", "radio_am740_loop(-14)", "radio_estatica_loop(-47)", "radio_muerta_loop(-17)", "tubos_loop(-26)", "tubos_loop(-30)", "ventana_loop(-18)"]
+FIN t=25 etapa=fin ui=final truenos=0 sonando=["clima_silbido_loop(-18)", "clima_silbido_loop(-18)", "clima_viento_adentro_loop(-24)", "clima_viento_loop(-82)", "lluvia_loop(-73)", "radio_am740_loop(-14)", "radio_estatica_loop(-47)", "radio_muerta_loop(-17)", "tubos_loop(-26)", "tubos_loop(-30)", "ventana_loop(-18)"]
+FIN t=30 etapa=fin ui=final truenos=0 sonando=["clima_silbido_loop(-27)", "clima_silbido_loop(-27)", "clima_viento_adentro_loop(-26)", "clima_viento_loop(-82)", "lluvia_loop(-73)", "radio_am740_loop(-14)", "radio_estatica_loop(-47)", "radio_muerta_loop(-17)", "tubos_loop(-26)", "tubos_loop(-30)", "ventana_loop(-18)"]
+MUERTOS final: 1

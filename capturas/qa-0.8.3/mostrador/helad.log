@@ -1,0 +1,26 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+QA| camionero: espera
+QA| pedido: cliente=busca importe=6700
+QA| sacar cola_coca prompt=Agarrar  Cola-Coca 1,5 l mano=Cola-Coca 1,5 l
+QA| H1 mirando heladera0 cerrada con cola de h1: [Abrir la heladera]
+QA| H1 heladera0 abierta con cola de h1: [Devolver a la heladera] abierta0=true abierta1=false
+QA| H1 mano=<null> lugar 92 zona=heladera1 lleno=true heladera1 abierta=false
+QA| sacar derbi prompt=Agarrar  atado de Derbi mano=atado de Derbi
+QA| H1b derbi mirando heladera0 abierta: []
+QA| H2 abierta0=true
+QA| H2 se cerró sola tras ~16.1s reales*escala abierta0=false
+QA| sacar cola_coca prompt=Agarrar  Cola-Coca 1,5 l mano=Cola-Coca 1,5 l
+QA| H3 cerrada=true mano=Cola-Coca 1,5 l
+QA| H3 volver con cola, heladera cerrada: [Abrir la heladera]
+QA| camionero: espera
+QA| pedido: cliente=busca importe=6700
+QA| sacar derbi prompt=Agarrar  atado de Derbi mano=atado de Derbi
+QA| sacar cola_coca prompt=Agarrar  Cola-Coca 1,5 l mano=Cola-Coca 1,5 l
+QA| H4 mano=vuelto de $ 3.300
+QA| H4 cambio soltado en cajón pos=(-0.42, 1.018, 2.54) cajon=(-0.42, 1.095, 2.74)
+QA| H4 blanco=Uso_cajon:<Area3D#167201738845> prompt=Cerrar el cajón
+QA| H4 tras E: abierto=false mano=<null> cambio pos=(-0.42, 1.018, 2.54) vis=true
+QA| H4 cambio final pos=(-0.42, 1.018, 2.54) vel=(0.0, 0.0, 0.0)
+QA| H4 mirando el cambio: blanco=Objeto_vuelto:<RigidBody3D#320075733077> es_cambio=true
+QA| FIN

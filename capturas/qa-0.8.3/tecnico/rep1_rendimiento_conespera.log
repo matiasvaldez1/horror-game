@@ -1,0 +1,413 @@
+WorkerThreadPool: 12 threads, 3 max low-priority.
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+Unrecognized output string "misc2" in mapping:
+030000007e0500006920000001010000,Nintendo Switch 2 Pro Controller,a:b0,b:b1,back:b14,dpdown:b8,dpleft:b10,dpright:b9,dpup:b11,guide:b16,leftshoulder:b12,leftstick:b15,lefttrigger:b13,leftx:a0,lefty:a1~,misc1:b17,misc2:b20,paddle1:b18,paddle2:b19,rightshoulder:b4,rightstick:b7,righttrigger:b5,rightx:a2,righty:a3~,start:b6,x:b2,y:b3,platform:Mac OS X,
+SDL: Init OK!
+Accessibility: window 0 adapter created.
+Using "default" pen tablet driver...
+OpenGL debugging not supported!
+Shader 'CanvasSdfShaderGLES3' SHA256: 3512852e41ba008a92732aad9615671bbdea3bcea580bef66e7a181c76dc4b96
+Shader 'SkeletonShaderGLES3' SHA256: 1295f178f70fa3630add94029c0cad2616025c0746a770498f062c1f2be08c55
+Shader 'ParticlesShaderGLES3' SHA256: a3a730049a6bc2183bd54db9599970aef618fbe66eca6a01dbeae87a8eb6e3c2
+Shader 'ParticlesCopyShaderGLES3' SHA256: 0228d50cea8d68af8e142ccfbfab8feea3209e6161f07407cb529c0d928ef57f
+Shader 'CopyShaderGLES3' SHA256: 80d3f7ebeb28b5a569e2142a54bf916add4364329961bd7953c779c5b194aa8b
+Shader 'CubemapFilterShaderGLES3' SHA256: e62d07c7c4e5250ace571cf669096395e0c86a93dfd61b4fff212fc6ebb87f2d
+Shader 'GlowShaderGLES3' SHA256: 163bfda31c95cc864ef60f4c5423e7d94322c74495319a45d16dcd95bf1b04a3
+Shader 'PostShaderGLES3' SHA256: 6981fbe704ce863e4ec773deae5888326fadf4768cf719d703f0e0a403e80883
+Shader 'FeedShaderGLES3' SHA256: 1c3ac1925d1195069fefd0ee2ef69ff9c62ed6311768958a29e05882850157dc
+Shader 'CanvasShaderGLES3' SHA256: 88701d71c7252add1e9a6a0fd38c761f386b298d20cd8b70dc2d7ef7046f8a52
+Shader 'CanvasOcclusionShaderGLES3' SHA256: dc68bd5e1ad52c0c6ef5531199a313c7a66bd90507f6e868ebfef74f75993c4c
+Shader 'SceneShaderGLES3' SHA256: 354a99fd616adb5b2726cf90c406557966bdcb3a34e527c5a1043ff712007279
+Shader 'SkyShaderGLES3' SHA256: b97e8231460746008cc62e9b57609aac8fc3bf0adf6434ca26ea0d32d3491216
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2475187701
+EDITOR API HASH: 3867286884
+Loading resource: res://tmp_qa_tecnico_rendespera.gd
+SceneTreeFTI: traversal method DEFAULT
+Loaded system CA certificates
+Loading resource: res://turno.tscn
+Loading resource: res://turno.gd
+Loading resource: res://fuentes/Oswald-Variable.ttf
+Loading resource: res://.godot/imported/Oswald-Variable.ttf-599414c8ce51e1419f016cf12f0775f2.fontdata
+Loading resource: res://fuentes/DSEG7Classic-Bold.ttf
+Loading resource: res://.godot/imported/DSEG7Classic-Bold.ttf-3d8cd16821254fecde500732bcb8d22e.fontdata
+Loading resource: res://fuentes/Caveat-Variable.ttf
+Loading resource: res://.godot/imported/Caveat-Variable.ttf-c51b0d51a65296826680207e23b5c1d9.fontdata
+Loading resource: res://texturas/etiquetas.png
+Loading resource: res://.godot/imported/etiquetas.png-bb3016b4b464984bb5099a7e86f52c62.ctex
+Loading resource: res://texturas/carteles.png
+Loading resource: res://.godot/imported/carteles.png-9927dc3661925e3c1c20a8f69f5cb7ed.s3tc.ctex
+Loading resource: res://texturas/carteles_2.png
+Loading resource: res://.godot/imported/carteles_2.png-c2c59338dd086a33d85a1bcce1bad71d.s3tc.ctex
+Loading resource: res://fuentes/BarlowSemiCondensed-Medium.ttf
+Loading resource: res://.godot/imported/BarlowSemiCondensed-Medium.ttf-dbf52542a1fa11bf44cf4e1822c309a5.fontdata
+Loading resource: res://fuentes/SpecialElite-Regular.ttf
+Loading resource: res://.godot/imported/SpecialElite-Regular.ttf-927e38d9f0927c811bc4c0f212e7b61f.fontdata
+Loading resource: res://sonidos/ventana.wav
+Loading resource: res://.godot/imported/ventana.wav-c971e3a5bd7758d4dfeef82335cf9a51.sample
+Loading resource: res://sonidos/lluvia.wav
+Loading resource: res://.godot/imported/lluvia.wav-698dfe9fe96f899ce20f4c8ea51bdeac.sample
+Loading resource: res://sonidos/clima_viento.wav
+Loading resource: res://.godot/imported/clima_viento.wav-f28fa0fbc6d6ae518b81a87b30ac3a74.sample
+Loading resource: res://sonidos/clima_viento_adentro.wav
+Loading resource: res://.godot/imported/clima_viento_adentro.wav-85326397aee4f766c444e020b27218e8.sample
+Loading resource: res://sonidos/clima_silbido.wav
+Loading resource: res://.godot/imported/clima_silbido.wav-b3d381a949ddc477bf9aedadf5d02444.sample
+Loading resource: res://sonidos/heladera.wav
+Loading resource: res://.godot/imported/heladera.wav-e239c83ffdc6de49e9d4ea6270faeb16.sample
+Loading resource: res://sonidos/tubos.wav
+Loading resource: res://.godot/imported/tubos.wav-fc63825bbd371a3f01bd32e61948206a.sample
+Loading resource: res://sonidos/zumbido_tenso.wav
+Loading resource: res://.godot/imported/zumbido_tenso.wav-c05adc3de879649dd2bb597b30cc8bf7.sample
+Loading resource: res://sonidos/tension_drone.wav
+Loading resource: res://.godot/imported/tension_drone.wav-222efdf66ec919df12022404928be3f5.sample
+Loading resource: res://sonidos/tension_pulso.wav
+Loading resource: res://.godot/imported/tension_pulso.wav-be31e7364557e5e239478b45c095c6ce.sample
+Loading resource: res://sonidos/tension_cuerdas.wav
+Loading resource: res://.godot/imported/tension_cuerdas.wav-c44cdba4cb4204b6ef1823215626cba0.sample
+Loading resource: res://sonidos/gotera.wav
+Loading resource: res://.godot/imported/gotera.wav-d964d3b8ec25266d5143928bc520aa79.sample
+Loading resource: res://sonidos/radio_am740.wav
+Loading resource: res://.godot/imported/radio_am740.wav-18387d18216a3bb1476704b3ae028852.sample
+Loading resource: res://sonidos/radio_cumbia.wav
+Loading resource: res://.godot/imported/radio_cumbia.wav-aee269196632222aecdd6e9fb22dfa1d.sample
+Loading resource: res://sonidos/radio_rock.wav
+Loading resource: res://.godot/imported/radio_rock.wav-0d6bf107c523a566cf6637a987e0a4bb.sample
+Loading resource: res://sonidos/radio_chamame.wav
+Loading resource: res://.godot/imported/radio_chamame.wav-2abe5e374e6b0c012d41c0688a868c80.sample
+Loading resource: res://sonidos/radio_tango.wav
+Loading resource: res://.godot/imported/radio_tango.wav-07e299bb673479d6c864858f56fe38e6.sample
+Loading resource: res://sonidos/radio_muerta.wav
+Loading resource: res://.godot/imported/radio_muerta.wav-90ec6251a0d556fc43606dc5f3643523.sample
+Loading resource: res://sonidos/radio_estatica.wav
+Loading resource: res://.godot/imported/radio_estatica.wav-a3978a7e60e746650ba7a539bba3f538.sample
+Loading resource: res://sonidos/camion.wav
+Loading resource: res://.godot/imported/camion.wav-d8f594b6f8580a16fffda33b9f44adf9.sample
+Loading resource: res://sonidos/voz_mariana0.wav
+Loading resource: res://.godot/imported/voz_mariana0.wav-3ccfa00a24d0db8f78489b8d3d7604ba.sample
+Loading resource: res://sonidos/voz_mariana1.wav
+Loading resource: res://.godot/imported/voz_mariana1.wav-afae062324af9f7ee4ac08eb47936016.sample
+Loading resource: res://sonidos/voz_mariana2.wav
+Loading resource: res://.godot/imported/voz_mariana2.wav-9acfe8259633869f71afeb466d23fe7b.sample
+Loading resource: res://sonidos/voz_hombre0.wav
+Loading resource: res://.godot/imported/voz_hombre0.wav-84ff226421b6fc0645ade3e0b3e067a1.sample
+Loading resource: res://sonidos/voz_hombre1.wav
+Loading resource: res://.godot/imported/voz_hombre1.wav-e81c7ce4385e26317decb32ac56d4f20.sample
+Loading resource: res://sonidos/voz_hombre2.wav
+Loading resource: res://.godot/imported/voz_hombre2.wav-648936ed91e75970ff74b35403d11313.sample
+Loading resource: res://sonidos/voz_ruben0.wav
+Loading resource: res://.godot/imported/voz_ruben0.wav-8e9e7c38533f474bda2b0b58e144d453.sample
+Loading resource: res://sonidos/voz_ruben1.wav
+Loading resource: res://.godot/imported/voz_ruben1.wav-811e4334b125e1769846dc3b7715b3f8.sample
+Loading resource: res://sonidos/voz_ruben2.wav
+Loading resource: res://.godot/imported/voz_ruben2.wav-7cfccd74d2b8edf98c28e9756537750c.sample
+Loading resource: res://sonidos/voz_nico0.wav
+Loading resource: res://.godot/imported/voz_nico0.wav-d0ed05872748d8a0d8d307a96ea7c4f5.sample
+Loading resource: res://sonidos/voz_nico1.wav
+Loading resource: res://.godot/imported/voz_nico1.wav-a14fffe43c2261966062e1d12000af6b.sample
+Loading resource: res://sonidos/voz_nico2.wav
+Loading resource: res://.godot/imported/voz_nico2.wav-cf4f81e9c4f2d87a44a28072eae56020.sample
+Loading resource: res://sonidos/voz_diego0.wav
+Loading resource: res://.godot/imported/voz_diego0.wav-c33cebdbdc42a080ccc137cf05f23034.sample
+Loading resource: res://sonidos/voz_diego1.wav
+Loading resource: res://.godot/imported/voz_diego1.wav-926ea051c94f653f4987b98e4d965e0c.sample
+Loading resource: res://sonidos/voz_diego2.wav
+Loading resource: res://.godot/imported/voz_diego2.wav-da401a5698fb068ea617de552beb3602.sample
+Loading resource: res://sonidos/vidrio.wav
+Loading resource: res://.godot/imported/vidrio.wav-60e414e0084d4fccad11c67a1ee3d687.sample
+Loading resource: res://sonidos/chapa.wav
+Loading resource: res://.godot/imported/chapa.wav-13a3b086e3dea87e049f59fb1e7508bd.sample
+Loading resource: res://sonidos/madera.wav
+Loading resource: res://.godot/imported/madera.wav-3c9f18b5ad6a338d3735fdc25b0211a7.sample
+Loading resource: res://sonidos/caja.wav
+Loading resource: res://.godot/imported/caja.wav-bae4a4ed5b55f5cda532c97c5d99cb1e.sample
+Loading resource: res://sonidos/mate.wav
+Loading resource: res://.godot/imported/mate.wav-7ca0549c44b3293556860defec5a7ae3.sample
+Loading resource: res://sonidos/fijo.wav
+Loading resource: res://.godot/imported/fijo.wav-83ff6c65c26a55c5edba596f9d7421c1.sample
+Loading resource: res://sonidos/cafe.wav
+Loading resource: res://.godot/imported/cafe.wav-9093514389a26d93a915a8968b73e2fc.sample
+Loading resource: res://sonidos/surtidor.wav
+Loading resource: res://.godot/imported/surtidor.wav-db09cbd275ec4b53495599c8a433efbe.sample
+Loading resource: res://sonidos/papel.wav
+Loading resource: res://.godot/imported/papel.wav-77e6b462b9bfdbb6248aeebb5ad17e8a.sample
+Loading resource: res://sonidos/alarma.wav
+Loading resource: res://.godot/imported/alarma.wav-43d805e62fe1e6f4e46783896bec04fc.sample
+Loading resource: res://sonidos/clic.wav
+Loading resource: res://.godot/imported/clic.wav-59e1bf2b1434aa4cf1f1a8d2ca9c23a3.sample
+Loading resource: res://sonidos/motor.wav
+Loading resource: res://.godot/imported/motor.wav-fc401b7f6aec41556f12ac428a44c7a6.sample
+Loading resource: res://sonidos/portazo.wav
+Loading resource: res://.godot/imported/portazo.wav-f2c7ede421151a4790795899e5b747fa.sample
+Loading resource: res://sonidos/guardar.wav
+Loading resource: res://.godot/imported/guardar.wav-ef9eb4a8b15bdaca429a5a6e1be36625.sample
+Loading resource: res://sonidos/tecla.wav
+Loading resource: res://.godot/imported/tecla.wav-17b1f94ce93326a9c0ee0c034124e8af.sample
+Loading resource: res://sonidos/sms.wav
+Loading resource: res://.godot/imported/sms.wav-106c7b7072eb5ba72ce256819cb6cbe0.sample
+Loading resource: res://sonidos/timbre.wav
+Loading resource: res://.godot/imported/timbre.wav-cea22f7aad283f64dfc0640abd638257.sample
+Loading resource: res://sonidos/nudillos.wav
+Loading resource: res://.godot/imported/nudillos.wav-d0a1d196fa1812f361b8f974e706e0b4.sample
+Loading resource: res://sonidos/golpes.wav
+Loading resource: res://.godot/imported/golpes.wav-926187cab2a5a0cbc3c2b59412afdcb4.sample
+Loading resource: res://sonidos/llenar.wav
+Loading resource: res://.godot/imported/llenar.wav-1094623eebe3ca80c06d0d828b34effe.sample
+Loading resource: res://sonidos/rotura_vidrio.wav
+Loading resource: res://.godot/imported/rotura_vidrio.wav-54a9e1e0ae988a83bd24fe5f00bb67c0.sample
+Loading resource: res://sonidos/agarrar.wav
+Loading resource: res://.godot/imported/agarrar.wav-2e33f5557437a8b2ce2d8afe81ccf454.sample
+Loading resource: res://sonidos/soltar.wav
+Loading resource: res://.godot/imported/soltar.wav-70ba06d882c7662a06194461428dd715.sample
+Loading resource: res://sonidos/tirar.wav
+Loading resource: res://.godot/imported/tirar.wav-cb67086d9d5f71db6285510224a20b22.sample
+Loading resource: res://sonidos/cebar.wav
+Loading resource: res://.godot/imported/cebar.wav-2d531f53b3c75f6780d7a35900fe9b77.sample
+Loading resource: res://sonidos/sorbo.wav
+Loading resource: res://.godot/imported/sorbo.wav-17b53e43dcb03e1937714dd21c0151dc.sample
+Loading resource: res://sonidos/sorbo_fin.wav
+Loading resource: res://.godot/imported/sorbo_fin.wav-5c078f3aca9c55b8fa09bf0edaebc01c.sample
+Loading resource: res://sonidos/yerba.wav
+Loading resource: res://.godot/imported/yerba.wav-89703dd58221957d4774321d1bc2dfcc.sample
+Loading resource: res://sonidos/sacudir.wav
+Loading resource: res://.godot/imported/sacudir.wav-a57c158150b3f46164d14ba83d79dbef.sample
+Loading resource: res://sonidos/bombilla.wav
+Loading resource: res://.godot/imported/bombilla.wav-048cffe515676beff63a43784d04b71a.sample
+Loading resource: res://sonidos/enjuagar.wav
+Loading resource: res://.godot/imported/enjuagar.wav-cd82a367cc6dcf930f4fcf0c63026227.sample
+Loading resource: res://sonidos/vaciar.wav
+Loading resource: res://.godot/imported/vaciar.wav-15177ecc10146cfdfb2f2acc82fcdee9.sample
+Loading resource: res://sonidos/golpe_tension.wav
+Loading resource: res://.godot/imported/golpe_tension.wav-cf813ecd261d72c3e9583175e090f9cc.sample
+Loading resource: res://sonidos/revelacion.wav
+Loading resource: res://.godot/imported/revelacion.wav-2c04c4c5720b7c09c44cecd5ed922dff.sample
+Loading resource: res://sonidos/latido_rapido.wav
+Loading resource: res://.godot/imported/latido_rapido.wav-dccc3bc7e37d5164e63b613f860a871a.sample
+Loading resource: res://sonidos/respiracion.wav
+Loading resource: res://.godot/imported/respiracion.wav-fa787f5585f4d28856fc505066da4155.sample
+Loading resource: res://sonidos/silencio_corte.wav
+Loading resource: res://.godot/imported/silencio_corte.wav-ca28edf9c85705154a665ef966382b60.sample
+Loading resource: res://sonidos/puerta_tension.wav
+Loading resource: res://.godot/imported/puerta_tension.wav-fd14bb32396e0c0be21d595dfeb74481.sample
+Loading resource: res://sonidos/pasos_afuera.wav
+Loading resource: res://.godot/imported/pasos_afuera.wav-9249530a62c45e0da8c19a7094d14a29.sample
+Loading resource: res://sonidos/bolsa.wav
+Loading resource: res://.godot/imported/bolsa.wav-737a1d982d7cbc6d242407c2c105bff8.sample
+Loading resource: res://sonidos/tapa.wav
+Loading resource: res://.godot/imported/tapa.wav-5903e1e019b9e28d156d96db1a7c814b.sample
+Loading resource: res://sonidos/gato.wav
+Loading resource: res://.godot/imported/gato.wav-372d7177a41fdf4b0eba8734a9110cce.sample
+Loading resource: res://sonidos/trapear.wav
+Loading resource: res://.godot/imported/trapear.wav-e3746e48bc436da8ec7f0dcfdee833d4.sample
+Loading resource: res://sonidos/barrer.wav
+Loading resource: res://.godot/imported/barrer.wav-cfd8705275ba90a8daa4b314843edd3d.sample
+Loading resource: res://sonidos/estante.wav
+Loading resource: res://.godot/imported/estante.wav-488e3fd025a309679136e3d1a40851cd.sample
+Loading resource: res://sonidos/frotar.wav
+Loading resource: res://.godot/imported/frotar.wav-15c95ceb21dd1a5807fc0149133f2436.sample
+Loading resource: res://sonidos/varilla.wav
+Loading resource: res://.godot/imported/varilla.wav-d229cd36f6be57cd6e1e45c064e35cbd.sample
+Loading resource: res://sonidos/rafaga.wav
+Loading resource: res://.godot/imported/rafaga.wav-1fd63bd02364ca6a12cca6cc8580bfeb.sample
+Loading resource: res://sonidos/perro.wav
+Loading resource: res://.godot/imported/perro.wav-94ae5c4bb1af423b724157908c56463a.sample
+Loading resource: res://sonidos/bocina.wav
+Loading resource: res://.godot/imported/bocina.wav-ceafcb0471aaaac230e89665b3f15898.sample
+Loading resource: res://sonidos/persiana.wav
+Loading resource: res://.godot/imported/persiana.wav-9283d9c0ad940624a0592b3258e10144.sample
+Loading resource: res://sonidos/compresor.wav
+Loading resource: res://.godot/imported/compresor.wav-495b5ace01b246c5d2bb8867624c5a47.sample
+Loading resource: res://sonidos/clima_trueno_cerca0.wav
+Loading resource: res://.godot/imported/clima_trueno_cerca0.wav-c47604ba8efadf51cb594fd577803ea1.sample
+Loading resource: res://sonidos/clima_trueno_cerca1.wav
+Loading resource: res://.godot/imported/clima_trueno_cerca1.wav-3f9d13a5a7c08f2f282162e790c4e205.sample
+Loading resource: res://sonidos/clima_trueno_lejos0.wav
+Loading resource: res://.godot/imported/clima_trueno_lejos0.wav-7ebf3247958a41ed6d57c88eb02c7947.sample
+Loading resource: res://sonidos/clima_trueno_lejos1.wav
+Loading resource: res://.godot/imported/clima_trueno_lejos1.wav-9ebdae59754fc74c97e06b0dc95b783f.sample
+Loading resource: res://sonidos/clima_trueno_lejos2.wav
+Loading resource: res://.godot/imported/clima_trueno_lejos2.wav-1d0abedaadddfa17e8457c064145b152.sample
+Loading resource: res://sonidos/clima_viento.wav
+Loading resource: res://.godot/imported/clima_viento.wav-f28fa0fbc6d6ae518b81a87b30ac3a74.sample
+Loading resource: res://sonidos/clima_viento_adentro.wav
+Loading resource: res://.godot/imported/clima_viento_adentro.wav-85326397aee4f766c444e020b27218e8.sample
+Loading resource: res://sonidos/clima_silbido.wav
+Loading resource: res://.godot/imported/clima_silbido.wav-b3d381a949ddc477bf9aedadf5d02444.sample
+Loading resource: res://sonidos/clima_chapa.wav
+Loading resource: res://.godot/imported/clima_chapa.wav-2386af31c30ef7d75c8fb79682d3c2a9.sample
+Loading resource: res://sonidos/perro_ladrido0.wav
+Loading resource: res://.godot/imported/perro_ladrido0.wav-188208e4452950c54ad674df32fb8acf.sample
+Loading resource: res://sonidos/perro_ladrido1.wav
+Loading resource: res://.godot/imported/perro_ladrido1.wav-bc9e3be96368dd2718b01134622c5dee.sample
+Loading resource: res://sonidos/perro_ladrido_corto.wav
+Loading resource: res://.godot/imported/perro_ladrido_corto.wav-91824188fb587faf61bb251b62834c0d.sample
+Loading resource: res://sonidos/perro_lejos.wav
+Loading resource: res://.godot/imported/perro_lejos.wav-f2819e06c9ec164f8c9afed461ba860c.sample
+Loading resource: res://sonidos/perro_gemido.wav
+Loading resource: res://.godot/imported/perro_gemido.wav-9934ebd3dbfda180d6a5e58628ce7e40.sample
+Loading resource: res://sonidos/perro_grunido.wav
+Loading resource: res://.godot/imported/perro_grunido.wav-2ea97f5094ef98ecb539b9dfe023fc64.sample
+Loading resource: res://sonidos/perro_jadeo.wav
+Loading resource: res://.godot/imported/perro_jadeo.wav-5d3c6413d396cc5779a49e4cd6a6c20c.sample
+Loading resource: res://sonidos/perro_collar.wav
+Loading resource: res://.godot/imported/perro_collar.wav-7fafdf7478030013e77a0fd91ad05682.sample
+Loading resource: res://sonidos/perro_pata0.wav
+Loading resource: res://.godot/imported/perro_pata0.wav-32477881f72df8f99c99c6ca641e1b47.sample
+Loading resource: res://sonidos/perro_pata1.wav
+Loading resource: res://.godot/imported/perro_pata1.wav-9b69da2ea0329acc22d31ee0b308f76e.sample
+Loading resource: res://sonidos/perro_pata2.wav
+Loading resource: res://.godot/imported/perro_pata2.wav-d4707dece42e02b0df51fdc37ad3fd28.sample
+Loading resource: res://sonidos/perro_pata3.wav
+Loading resource: res://.godot/imported/perro_pata3.wav-0d64d22c86d7932af7a7958d50f1bbe3.sample
+Loading resource: res://sonidos/perro_pique.wav
+Loading resource: res://.godot/imported/perro_pique.wav-bd18acf32da8b9695eda38ac75a4fd25.sample
+Loading resource: res://sonidos/perro_sacudida.wav
+Loading resource: res://.godot/imported/perro_sacudida.wav-d9137797fd2293e86985f9e6ef6f3c95.sample
+Loading resource: res://sonidos/perro_ladrido2.wav
+Loading resource: res://.godot/imported/perro_ladrido2.wav-eaa4ec608d5b7bb1f00ad6e22c4101a3.sample
+Loading resource: res://sonidos/perro_ladrido3.wav
+Loading resource: res://.godot/imported/perro_ladrido3.wav-17bd52c67d617801016373839f8fc26a.sample
+Loading resource: res://sonidos/perro_ladrido_grave0.wav
+Loading resource: res://.godot/imported/perro_ladrido_grave0.wav-284034c8e1eb44b8676d50517b107364.sample
+Loading resource: res://sonidos/perro_ladrido_grave1.wav
+Loading resource: res://.godot/imported/perro_ladrido_grave1.wav-0c6e538bb375af3622c226e7647c67c4.sample
+Loading resource: res://sonidos/perro_ladrido_juego0.wav
+Loading resource: res://.godot/imported/perro_ladrido_juego0.wav-2f8861159248ce7ced024d92dd89d635.sample
+Loading resource: res://sonidos/perro_ladrido_juego1.wav
+Loading resource: res://.godot/imported/perro_ladrido_juego1.wav-dde30f5aac6fe560c9ceeba983409796.sample
+Loading resource: res://sonidos/perro_ladrido_juego2.wav
+Loading resource: res://.godot/imported/perro_ladrido_juego2.wav-db3728cdf591425161b0e991f7b3c72e.sample
+Loading resource: res://sonidos/perro_lejos1.wav
+Loading resource: res://.godot/imported/perro_lejos1.wav-785d6b040692ab765d112febb262e8e5.sample
+Loading resource: res://sonidos/perro_grunido1.wav
+Loading resource: res://.godot/imported/perro_grunido1.wav-a8e9ff992a222e91359d673f2a966411.sample
+Loading resource: res://sonidos/perro_gemido1.wav
+Loading resource: res://.godot/imported/perro_gemido1.wav-019f24ac9132afaec76a3942ae3f981d.sample
+Loading resource: res://sonidos/perro_gemido2.wav
+Loading resource: res://.godot/imported/perro_gemido2.wav-b3b973718f77a810039f57f60d23a35f.sample
+Loading resource: res://sonidos/perro_sacudida1.wav
+Loading resource: res://.godot/imported/perro_sacudida1.wav-55c18ec425a4de561652741bbbb64096.sample
+Loading resource: res://sonidos/perro_contento0.wav
+Loading resource: res://.godot/imported/perro_contento0.wav-aba7480565678034573fb5cab750c67f.sample
+Loading resource: res://sonidos/perro_contento1.wav
+Loading resource: res://.godot/imported/perro_contento1.wav-ef92f0ed464e1123e43bd87b78ab91ec.sample
+Loading resource: res://sonidos/perro_cola0.wav
+Loading resource: res://.godot/imported/perro_cola0.wav-5b2ace62e482a7c9a905628735775a1c.sample
+Loading resource: res://sonidos/perro_cola1.wav
+Loading resource: res://.godot/imported/perro_cola1.wav-8cf3848eac45f0e75b69715a7149efa1.sample
+Loading resource: res://sonidos/perro_olfateo0.wav
+Loading resource: res://.godot/imported/perro_olfateo0.wav-1ae8a8e41f83d3fb3cfcbe00d8460414.sample
+Loading resource: res://sonidos/perro_olfateo1.wav
+Loading resource: res://.godot/imported/perro_olfateo1.wav-7ba42a63450f8178ace0992174dd6582.sample
+Loading resource: res://sonidos/perro_lamida0.wav
+Loading resource: res://.godot/imported/perro_lamida0.wav-0c6f0385dec35ce1a7189f95d13d4a60.sample
+Loading resource: res://sonidos/perro_lamida1.wav
+Loading resource: res://.godot/imported/perro_lamida1.wav-b979d600d760844bc604a711809a60be.sample
+Loading resource: res://sonidos/perro_agua.wav
+Loading resource: res://.godot/imported/perro_agua.wav-406f5f18bfa7ce27bf250393adb6bb43.sample
+Loading resource: res://sonidos/perro_suspiro.wav
+Loading resource: res://.godot/imported/perro_suspiro.wav-3984238d3b707aeba70c2030c6d069c3.sample
+Loading resource: res://sonidos/perro_ronquido.wav
+Loading resource: res://.godot/imported/perro_ronquido.wav-c1c49ef98a9e6b3f73e525344e940064.sample
+Loading resource: res://sonidos/pava_borbotones.wav
+Loading resource: res://.godot/imported/pava_borbotones.wav-92aa4496c1ff684e88bf1dbadc469f5f.sample
+Loading resource: res://sonidos/pava_chirrido.wav
+Loading resource: res://.godot/imported/pava_chirrido.wav-bb406fb61b9c84f6f17f4f35c82691d3.sample
+Loading resource: res://sonidos/pava_seca.wav
+Loading resource: res://.godot/imported/pava_seca.wav-da9426bed5cdeeb9b633391e11f03174.sample
+Loading resource: res://sonidos/mostrador_heladera_abre.wav
+Loading resource: res://.godot/imported/mostrador_heladera_abre.wav-9b1a6bd820ea7e971c0f819254ccead9.sample
+Loading resource: res://sonidos/mostrador_heladera_cierra.wav
+Loading resource: res://.godot/imported/mostrador_heladera_cierra.wav-d69eca80dc51642127aa0672dd2f8ff6.sample
+Loading resource: res://sonidos/mostrador_cajon.wav
+Loading resource: res://.godot/imported/mostrador_cajon.wav-9eaec3102ceb1c862c1488299de5b3b0.sample
+Loading resource: res://sonidos/mate_sorbo0.wav
+Loading resource: res://.godot/imported/mate_sorbo0.wav-df2911cc86ecdc241be928a09cd64a19.sample
+Loading resource: res://sonidos/mate_sorbo1.wav
+Loading resource: res://.godot/imported/mate_sorbo1.wav-eea2ab4d43047a2267edb48e151f62c1.sample
+Loading resource: res://sonidos/mate_sorbo2.wav
+Loading resource: res://.godot/imported/mate_sorbo2.wav-ae8902932d43039459c404e74e4c568a.sample
+Loading resource: res://sonidos/mate_sorbo3.wav
+Loading resource: res://.godot/imported/mate_sorbo3.wav-d3b26e0cad2a1d20e7d451bd2d77a9e5.sample
+Loading resource: res://sonidos/mate_vacio.wav
+Loading resource: res://.godot/imported/mate_vacio.wav-b9adc5e112d3ffb9e1802ac9295b409b.sample
+Loading resource: res://sonidos/golpe_lata0.wav
+Loading resource: res://.godot/imported/golpe_lata0.wav-b652c61445726cf87b35be2dcd653438.sample
+Loading resource: res://sonidos/golpe_lata1.wav
+Loading resource: res://.godot/imported/golpe_lata1.wav-9ecc8ac32dc5dfac1f88e94f2cc8199e.sample
+Loading resource: res://sonidos/golpe_lata2.wav
+Loading resource: res://.godot/imported/golpe_lata2.wav-7596e37f9dd8b4c4051f469f36c86bad.sample
+Loading resource: res://sonidos/golpe_vidrio0.wav
+Loading resource: res://.godot/imported/golpe_vidrio0.wav-c12accc9c5fd0cbd372583ea88c68d75.sample
+Loading resource: res://sonidos/golpe_vidrio1.wav
+Loading resource: res://.godot/imported/golpe_vidrio1.wav-a487e7a6fb24f147c3fd72846ce6b74e.sample
+Loading resource: res://sonidos/golpe_vidrio2.wav
+Loading resource: res://.godot/imported/golpe_vidrio2.wav-022d66369075382528b72d7c1011160b.sample
+Loading resource: res://sonidos/golpe_carton0.wav
+Loading resource: res://.godot/imported/golpe_carton0.wav-b3ae651e8cfc1497b0d3bd0f7a580bc0.sample
+Loading resource: res://sonidos/golpe_carton1.wav
+Loading resource: res://.godot/imported/golpe_carton1.wav-424f72bf55cf6cde10b5a11b7359fd5b.sample
+Loading resource: res://sonidos/golpe_carton2.wav
+Loading resource: res://.godot/imported/golpe_carton2.wav-487c7030bb54bed80c52a6a155312a9f.sample
+Loading resource: res://sonidos/golpe_plastico0.wav
+Loading resource: res://.godot/imported/golpe_plastico0.wav-768770ec256bf902aaf45aaff9bf22e3.sample
+Loading resource: res://sonidos/golpe_plastico1.wav
+Loading resource: res://.godot/imported/golpe_plastico1.wav-9888c49615acdcc8b60a9ffb1c85be4c.sample
+Loading resource: res://sonidos/golpe_plastico2.wav
+Loading resource: res://.godot/imported/golpe_plastico2.wav-d3f307de6e383729358ed974a1fcd227.sample
+Loading resource: res://sonidos/golpe_madera0.wav
+Loading resource: res://.godot/imported/golpe_madera0.wav-4fba7462fb23d00de1cf3e5be652ce7a.sample
+Loading resource: res://sonidos/golpe_madera1.wav
+Loading resource: res://.godot/imported/golpe_madera1.wav-4856af361904cc41e51e86ec258bf75e.sample
+Loading resource: res://sonidos/golpe_madera2.wav
+Loading resource: res://.godot/imported/golpe_madera2.wav-e13642de1880579a2900467da0899c1a.sample
+Loading resource: res://sonidos/baldosa0.wav
+Loading resource: res://.godot/imported/baldosa0.wav-af82986f4ea2aa2e8c761a469910f74f.sample
+Loading resource: res://sonidos/piedra0.wav
+Loading resource: res://.godot/imported/piedra0.wav-ff63d272fff1c7d55b38df8cca38a917.sample
+Loading resource: res://sonidos/baldosa1.wav
+Loading resource: res://.godot/imported/baldosa1.wav-ddeb2cbbc684c5621edce57d83e9d34c.sample
+Loading resource: res://sonidos/piedra1.wav
+Loading resource: res://.godot/imported/piedra1.wav-e40335765bc6007e2754372f3d4da897.sample
+Loading resource: res://sonidos/baldosa2.wav
+Loading resource: res://.godot/imported/baldosa2.wav-28e2c48d852e50834f0d56b49d1ffd64.sample
+Loading resource: res://sonidos/piedra2.wav
+Loading resource: res://.godot/imported/piedra2.wav-50d9b23c81b15e3e0a01bfa5ece3d087.sample
+Loading resource: res://sonidos/baldosa3.wav
+Loading resource: res://.godot/imported/baldosa3.wav-a4466854f7578b025e6af8cb35eb4414.sample
+Loading resource: res://sonidos/piedra3.wav
+Loading resource: res://.godot/imported/piedra3.wav-1df77060faa9f4f4acc612e605bfde5d.sample
+Loading resource: res://sonidos/pava_hervor.wav
+Loading resource: res://.godot/imported/pava_hervor.wav-1be21196c37360fefa916d5de519d918.sample
+Loading resource: res://sonidos/pava_silbido.wav
+Loading resource: res://.godot/imported/pava_silbido.wav-58affc4f2ffcc5eab35256debf4a2451.sample
+Loading resource: res://sonidos/canilla_chorro.wav
+Loading resource: res://.godot/imported/canilla_chorro.wav-45f906d91112364450464de81b258ae2.sample
+Loading resource: res://sonidos/camion.wav
+Loading resource: res://.godot/imported/camion.wav-d8f594b6f8580a16fffda33b9f44adf9.sample
+  carga: escena armada 1034 ms · primer cuadro dibujado 4797 ms · 2477 nodos · 34 reproductores de audio
+  luces visibles: { "omni": 23, "spot": 0, "dir": 1 } · con sombra 2 · partículas 35 · multimesh 71
+  vista (576, 324) · msaa 2 · Apple M4 Pro
+  arranque: peor de los primeros 90 cuadros 48.7 ms
+  portada          5.60 ms  p95   7.62  peor  15.77  ( 178 fps)  llamadas   891  objetos  1117  prim   89917  proc 13.94  fís  0.78  rcpu  3.38  rgpu  0.00  nodos  2477  vram  90.1 MB  tex  79.1 MB  sonando 10  activos   0
+  shop             4.23 ms  p95   6.04  peor  18.70  ( 237 fps)  llamadas   554  objetos   559  prim   69188  proc 13.01  fís  1.28  rcpu  2.27  rgpu  0.00  nodos  2385  vram  90.9 MB  tex  79.8 MB  sonando 11  activos   0
+  gondolas         2.93 ms  p95   4.51  peor  12.97  ( 341 fps)  llamadas   303  objetos   306  prim   55877  proc  8.17  fís  0.86  rcpu  1.46  rgpu  0.00  nodos  2384  vram  90.9 MB  tex  79.8 MB  sonando 11  activos   0
+  playon           2.41 ms  p95   3.97  peor  17.62  ( 415 fps)  llamadas   138  objetos   140  prim   26074  proc  9.42  fís  1.09  rcpu  0.86  rgpu  0.00  nodos  2385  vram  92.9 MB  tex  79.8 MB  sonando 12  activos   0
+  deposito         2.25 ms  p95   3.67  peor  13.96  ( 444 fps)  llamadas   100  objetos   102  prim   25242  proc 36.06  fís  0.78  rcpu  0.70  rgpu  0.00  nodos  2385  vram  92.9 MB  tex  79.8 MB  sonando 12  activos   0
+  bano             4.37 ms  p95   5.73  peor  14.27  ( 229 fps)  llamadas   645  objetos   653  prim   75461  proc  9.91  fís  0.76  rcpu  2.55  rgpu  0.00  nodos  2385  vram  92.9 MB  tex  79.8 MB  sonando 12  activos   0
+  gomeria          2.14 ms  p95   3.54  peor   6.89  ( 467 fps)  llamadas   125  objetos   127  prim   25080  proc  6.18  fís  0.82  rcpu  0.77  rgpu  0.00  nodos  2384  vram  92.9 MB  tex  79.8 MB  sonando 11  activos   0
+  tirón de_madrugada                 llamada     7.7 ms   + dos cuadros    6.2 ms
+  tirón salto 03:12 (tarde)          llamada    31.1 ms   + dos cuadros   28.6 ms
+  climax_caja      4.76 ms  p95   6.35  peor   8.48  ( 210 fps)  llamadas   693  objetos   693  prim   89134  proc 17.09  fís  0.95  rcpu  2.79  rgpu  0.00  nodos  2583  vram  91.8 MB  tex  78.7 MB  sonando 13  activos   0
+  tirón relámpago cerca              llamada     0.0 ms   + dos cuadros    8.5 ms
+  climax_playon    2.57 ms  p95   4.77  peor  13.80  ( 390 fps)  llamadas   113  objetos   113  prim   35758  proc  9.49  fís  0.78  rcpu  0.77  rgpu  0.00  nodos  2584  vram  91.8 MB  tex  78.7 MB  sonando 14  activos   0
+  audio: 35 reproductores, 14 sonando al final
+MEDICION OK · 0 excedidos
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Accessibility: window 0 adapter destroyed.

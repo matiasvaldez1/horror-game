@@ -1,0 +1,17 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+RITMO
+intro  0 s
+partida  0 s
+planilla  0 s
+Total  0 s  (0.0 min)
+QA| firmó: etapa=fin modo= cartas=2
+QA| pulsación 0: modo antes=corte tramo=0 -> E
+QA| pulsación 1: modo antes=corte tramo=1 -> E
+QA| pulsación 2: aparece la pantalla final 'AMANECER'
+QA| pulsación 2: modo antes=final tramo=2 -> E
+QA| pulsación 3: la escena se recargó (volvió al título)
+QA| ahora: modo=inicio opciones=["Empezar la historia", "Retomar a las 03:12", "Explorar la estación", "Ajustes", "Salir"]
+QA| una E más en el título: etapa=intro modo=corte
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)

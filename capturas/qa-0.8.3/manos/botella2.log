@@ -1,0 +1,10 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+blanco <null>
+en la mano: true
+SCRIPT ERROR: Invalid access to property or key 'material_override' on a base object of type 'CollisionShape3D'.
+          at: romper (res://objetos.gd:1046)
+          GDScript backtrace (most recent call first):
+              [0] romper (res://objetos.gd:1046)
+              [1] _physics_process (res://objetos.gd:800)
+botella visible: false vidrios sueltos: 0 charcos: 1
+FIN QA

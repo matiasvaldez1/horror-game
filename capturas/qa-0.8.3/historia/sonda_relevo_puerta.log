@@ -1,0 +1,22 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+[    0.0] inicio    03:17  == ETAPA inicio  visibles=[]
+[    0.4] relevo    00:48  == ETAPA relevo  visibles=["sergio@(0.3, 0.0, 1.1)"]
+[    0.4] relevo    00:48  AVISO «WASD   Caminar      Mouse   Mirar»
+[    0.5] relevo    00:48  DIALOGO [rel_caja] Sergio: Bueno, pibe, me voy. La caja ya la sabés: vale, patente y la copia de la izquierda para el cliente. Lo del taller va a cuenta.  ops=["Vale, patente, copia."]
+[    6.7] relevo    00:48  DIALOGO [rel_lista] Sergio: Te dejé la lista ahí, pegada al lado de la caja. Lo de arriba no puede faltar. Lo demás, si te da el tiempo.  ops=["Dale. La voy tachando."]
+[   11.7] relevo    00:48  DIALOGO [rel_chapa] Sergio: El depósito da afuera por la puerta de chapa. Si golpean la chapa, fijate bien quién es. Rubén golpea dos veces, cortito.  ops=["Dos golpes, Rubén."]
+[   17.3] relevo    00:48  DIALOGO [rel_ventanilla] Sergio: A las dos cerrás el frente y la chapa, y atendés por la ventanilla. Después de las dos no entra nadie. Ni conocidos.  ops=["Ni conocidos."]
+[   22.6] relevo    00:48  DIALOGO [rel_mate] Sergio: La pava está en el anafe, atrás tuyo. Yerba hay. Y a las seis firmás la planilla de relevo, abajo de la mía.  ops=["Gracias, Sergio.", "¿Y si pasa algo?"]
+[   27.7] relevo    00:48  AVISO «—Cualquier cosa, el fijo. Chau, pibe.»
+[   28.7] relevo    00:48  frente abierta=true
+[   29.8] relevo    00:48  frente abierta tras cerrar=false
+[   38.0] relevo    00:48  Sergio cruza z=-3.99 con frente abierta=false
+[   38.0] relevo    00:48  captura /private/tmp/claude-501/-Users-matiasezequielvaldez--t3-scratch-2026-12-12-me-gustaria-hacer-un-jueguito-0aa6ae4c/4f93af9d-1d21-4967-9cb9-16d390b5b67a/scratchpad/qa/historia/sergio_puerta_cerrada.png
+[   39.2] relevo    00:48  Sergio del otro lado z=-4.74 frente abierta=false
+[   39.2] relevo    00:48  captura /private/tmp/claude-501/-Users-matiasezequielvaldez--t3-scratch-2026-12-12-me-gustaria-hacer-un-jueguito-0aa6ae4c/4f93af9d-1d21-4967-9cb9-16d390b5b67a/scratchpad/qa/historia/sergio_afuera_puerta_cerrada.png
+[   39.2] relevo    00:48  etapa=relevo frente=false
+[   39.2] relevo    00:48  FIN sonda=relevo_puerta fallos=0
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)

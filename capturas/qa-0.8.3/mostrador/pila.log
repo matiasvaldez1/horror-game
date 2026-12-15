@@ -1,0 +1,19 @@
+QA| camionero: espera
+QA| pedido: cliente=busca importe=6700
+QA| sacar esprait prompt=Agarrar  Esprait 1,5 l mano=Esprait 1,5 l
+QA| dejo esprait ok=true
+QA| sacar fanti prompt=Agarrar  Fanti naranja 1,5 l mano=Fanti naranja 1,5 l
+QA| dejo fanti ok=true
+QA| sacar manaus prompt=Agarrar  Manáus cola 1,5 l mano=Manáus cola 1,5 l
+QA| dejo manaus ok=true
+QA| sacar siete_op prompt=Agarrar  Siete Op 1,5 l mano=Siete Op 1,5 l
+QA| dejo siete_op ok=true
+QA| sacar toritos prompt=Agarrar  Paso de los Toritos 1,5 l mano=Paso de los Toritos 1,5 l
+QA| dejo toritos ok=true
+QA| Esprait 1,5 l pos=(-1.54, 1.13, -3.78) up=(0.01, 1.0, 0.09) en_bandeja=true
+QA| Fanti naranja 1,5 l pos=(-1.72, 1.14, -3.68) up=(-0.1, 0.99, 0.1) en_bandeja=true
+QA| Manáus cola 1,5 l pos=(-1.56, 1.14, -3.65) up=(-0.25, 0.94, 0.24) en_bandeja=true
+QA| Siete Op 1,5 l pos=(-1.64, 1.13, -3.81) up=(0.03, 1.0, -0.01) en_bandeja=true
+QA| Paso de los Toritos 1,5 l pos=(-1.62, 1.13, -3.73) up=(-0.04, 1.0, 0.0) en_bandeja=true
+QA| foto pila_rechazos
+QA| FIN

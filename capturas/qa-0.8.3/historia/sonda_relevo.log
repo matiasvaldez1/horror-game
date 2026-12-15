@@ -1,0 +1,16 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+[    0.0] inicio    03:17  == ETAPA inicio  visibles=[]
+[    0.4] intro     00:48  == ETAPA intro  visibles=[]
+[   73.2] relevo    00:48  == ETAPA relevo  visibles=["sergio@(0.3, 0.0, 1.1)"]
+[   73.2] relevo    00:48  AVISO «WASD   Caminar      Mouse   Mirar»
+[   74.2] relevo    00:48  visor caja=0,00
+[   74.2] relevo    00:48  AVISO «Treinta mil de súper. Quedó anotado en la cuenta del taller.»
+[   75.3] relevo    00:48  AVISO «Súper  ·  14,29 litros  ·  $ 30.000,00»
+QA-FALLA al mirar auto vi <null> | etapa=relevo hora=00:48 modo= pend=
+[   77.4] relevo    00:48  AVISO «Me hice un café doble. Faltaban más de cinco horas para el relevo.»
+[   78.5] relevo    00:48  FIN sonda=relevo fallos=1
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

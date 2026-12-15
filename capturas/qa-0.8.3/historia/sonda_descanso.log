@@ -1,0 +1,22 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+[    0.0] inicio    03:17  == ETAPA inicio  visibles=[]
+[    0.4] favor     01:21  == ETAPA favor  visibles=["mariana@(0.1, 0.0, 1.1)"]
+[    0.4] favor     01:21  AVISO «Abrí tu celular con C y programá la alarma para las 03:30.»
+[    0.9] favor     01:21  AVISO «Alarma guardada para las 03:30.»
+[    0.9] favor     01:21  DIALOGO [despedida] Mariana: Gracias, Nico. Si me ves dormida, golpeá fuerte. Tengo el sueño pesadísimo.  ops=["Quedate tranquila. A las tres y media."]
+[    4.7] descanso  01:21  == ETAPA descanso  visibles=["mariana@(0.1, 0.0, 1.1)"]
+[    4.8] descanso  01:21  tramo=0 mariana_vis=true camino=true coche=dos moviendo=false reloj=0.1
+[   23.7] descanso  01:21  tramo=0 mariana_vis=true camino=false coche=dos moviendo=false reloj=9.5
+[   23.8] descanso  01:21  tramo=1 mariana_vis=false camino=false coche=dos moviendo=true reloj=9.5
+[   35.4] descanso  01:21  tramo=1 mariana_vis=false camino=false coche=descanso moviendo=false reloj=15.4
+[   35.4] descanso  01:21  tramo=2 mariana_vis=false camino=false coche=descanso moviendo=false reloj=15.4
+[   84.7] descanso  01:21  AVISO «Mariana se va a estacionar a un costado. Dejá libre la entrada.»
+[   85.5] ruben     01:45  == ETAPA ruben  visibles=["ruben@(9.3, 0.0, 2.0)"]
+[   85.5] ruben     01:45  AVISO «[ Dos golpes en la puerta de chapa del depósito ]»
+[   85.5] ruben     01:45  tramo=0 mariana_vis=false camino=false coche=descanso moviendo=false reloj=0.0
+[   87.5] ruben     01:45  FIN sonda=descanso fallos=0
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

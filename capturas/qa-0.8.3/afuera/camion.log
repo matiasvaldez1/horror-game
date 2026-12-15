@@ -1,0 +1,8 @@
+[banquina opuesta sola z=-27.5] menor separacion cuerpo-camion: 4.79 m  camion=(14.7, z -21.20) nico=(20.0, -27.50)  bocina=true  aviso='Me tocaron bocina. Estaba parado en el medio de la ruta.'
+[parado de antes en su carril] menor separacion cuerpo-camion: 2.29 m  camion=(14.7, z -25.00) nico=(20.0, -21.20)  bocina=true  aviso='Me tocaron bocina. Estaba parado en el medio de la ruta.'
+[se cruza a 25 m] menor separacion cuerpo-camion: 0.81 m  camion=(14.0, z -23.44) nico=(20.0, -21.20)  bocina=true  aviso='Me tocaron bocina. Estaba parado en el medio de la ruta.'
+[se cruza a 12 m] menor separacion cuerpo-camion: -0.26 m  camion=(14.7, z -22.00) nico=(20.0, -21.20)  bocina=true  aviso='Me tocaron bocina. Estaba parado en el medio de la ruta.'
+[se cruza a 6 m] menor separacion cuerpo-camion: -0.26 m  camion=(14.7, z -21.28) nico=(20.0, -21.20)  bocina=true  aviso='Me tocaron bocina. Estaba parado en el medio de la ruta.'
+[parado en el medio z=-23.5] menor separacion cuerpo-camion: -0.01 m  camion=(14.7, z -25.00) nico=(20.0, -23.50)  bocina=true  aviso='Me tocaron bocina. Estaba parado en el medio de la ruta.'
+[parado en el otro carril z=-25] menor separacion cuerpo-camion: 2.29 m  camion=(14.7, z -21.20) nico=(20.0, -25.00)  bocina=true  aviso='Me tocaron bocina. Estaba parado en el medio de la ruta.'
+[banquina z=-27.5] menor separacion cuerpo-camion: 4.79 m  camion=(14.7, z -21.20) nico=(20.0, -27.50)  bocina=true  aviso='Me tocaron bocina. Estaba parado en el medio de la ruta.'

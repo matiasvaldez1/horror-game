@@ -1,0 +1,6 @@
+QA etapa tareas faltan ["reponer", "tanques"]
+QA revoleo varilla desde (3.0, 0.02, -7.0) termina en (2.843826, 3.499718, 0.747268) visible=true dormido=true
+QA revoleo caja_gaseosas desde (6.8, 0.02, 6.9) termina en (6.658794, 3.58, 3.225434) visible=true dormido=true
+QA tras 30 s varilla (2.843826, 3.499718, 0.747268) caja (6.658794, 3.58, 3.225434)
+QA posiciones desde donde se alcanza: []
+QA obligatorias=false faltan ["reponer", "tanques"] etapa tareas

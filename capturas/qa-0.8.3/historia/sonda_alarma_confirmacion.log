@@ -1,0 +1,14 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+[    0.0] inicio    03:17  == ETAPA inicio  visibles=[]
+[    0.4] favor     01:21  == ETAPA favor  visibles=["mariana@(0.1, 0.0, 1.1)"]
+[    0.4] favor     01:21  AVISO «Abrí tu celular con C y programá la alarma para las 03:30.»
+[    0.8] favor     01:21  AVISO «Alarma guardada para las 03:30.»
+[    0.8] favor     01:21  DIALOGO [despedida] Mariana: Gracias, Nico. Si me ves dormida, golpeá fuerte. Tengo el sueño pesadísimo.  ops=["Quedate tranquila. A las tres y media."]
+[    6.5] descanso  01:21  == ETAPA descanso  visibles=["mariana@(0.1, 0.0, 1.1)"]
+[   30.8] descanso  01:21  cuadros con «Alarma guardada» visible: 1  (programada=true, texto ahora=«Alarma guardada para las 03:30.» a=0.00)
+[   30.8] descanso  01:21  FIN sonda=alarma_confirmacion fallos=0
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

@@ -1,0 +1,9 @@
+QA pausa=true menu=true foco=Volver al turno
+QA tecla S foco=Volver al turno
+QA tecla S foco=Volver al turno
+QA tecla W foco=Volver al turno
+QA E: pausa=true foco=Volver al turno confirma=false
+QA DOWN foco=Ajustes
+QA UP foco=Volver al turno
+QA ENTER sobre Volver al turno: pausa=false
+QA nico movido=0.0

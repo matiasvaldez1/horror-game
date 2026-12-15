@@ -1,0 +1,8 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+QA| suena: llama=equivocado timbre.playing=true
+QA| tras saltar a tareas: etapa=tareas llama=equivocado timbre.playing=true cliente=
+QA| tras saltar a cierre: etapa=cierre llama=equivocado timbre.playing=true cliente=listo
+QA| tras saltar a caja: etapa=caja llama=equivocado timbre.playing=true cliente=
+QA| Lista con reloj>=75: cliente= llama=equivocado
+QA| FIN

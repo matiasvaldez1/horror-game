@@ -1,0 +1,7 @@
+QA etapa relevo faltan ["basura", "trapear", "reponer", "tanques"]
+QA revoleo bolsa_tacho_bano desde (6.8, 0.02, 6.5) termina en (6.810619, 0.137, 6.674951) visible=true dormido=true
+QA revoleo balde desde (6.8, 0.02, 6.5) termina en (5.762029, 0.137, 9.237539) visible=true dormido=false
+QA revoleo bolsa_tacho_bano desde (6.8, 0.02, 6.9) termina en (7.135157, 3.599998, 4.758411) visible=true dormido=true
+QA revoleo balde desde (6.8, 0.02, 6.9) termina en (5.350636, 3.62, 2.85179) visible=true dormido=false
+QA bolsa (7.135157, 3.599998, 4.758411) balde (4.763495, 3.619865, 2.907049)
+QA basura avance bolsas 0/3, nuevas 0/3 balde_agua false

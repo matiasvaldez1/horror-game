@@ -1,0 +1,16 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+[espera] natural: etapa=espera modo=oculto estado=oculto visible=true
+[espera] pelota en arbol=true visible=true pos=(-5.880013, 0.03, -11.82)
+[espera] caricia antes: 'Temblaba. No quiso salir de ahí.'
+[espera] mano=true
+[espera] tras pelota: modo=libre estado=echado_pelota aviso='Le di la pelota. Se echó a morderla.'
+[espera] 10 s: etapa=espera modo=libre estado=echado_pelota
+[espera] caricia despues: 'Estaba empapado. Tenía un collar de cuero gastado con una chapita: CHIQUITO.'
+[partida] natural: etapa=partida modo=inquieto estado=inquieto visible=true
+[partida] pelota en arbol=true visible=true pos=(-5.880011, 0.03, -11.82)
+[partida] caricia antes: 'Ni me miró. Tenía los ojos clavados afuera.'
+[partida] mano=true
+[partida] tras pelota: modo=libre estado=echado_pelota aviso='Le di la pelota. Se echó a morderla.'
+[partida] 10 s: etapa=partida modo=libre estado=echado_pelota
+[partida] caricia despues: 'Me lamió los dedos. Tenía la lengua tibia.'

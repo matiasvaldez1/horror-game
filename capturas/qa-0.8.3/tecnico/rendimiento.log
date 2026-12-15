@@ -1,0 +1,25 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+  carga: escena armada 1068 ms · primer cuadro dibujado 4089 ms · 2477 nodos · 34 reproductores de audio
+  luces visibles: { "omni": 23, "spot": 0, "dir": 0 } · con sombra 1 · partículas 35 · multimesh 71
+  vista (576, 324) · msaa 2 · Apple M4 Pro
+  arranque: peor de los primeros 90 cuadros 9.1 ms
+  portada          6.52 ms  p95   7.76  peor  20.72  ( 153 fps)  llamadas   888  objetos  1114  prim   89335  proc 35.48  fís  0.88  rcpu  3.31  rgpu  0.00  nodos  2477  vram  90.1 MB  tex  79.1 MB  sonando 10  activos   0
+  shop             6.90 ms  p95   7.68  peor   8.34  ( 145 fps)  llamadas   886  objetos  1112  prim   89032  proc  1.60  fís  1.23  rcpu  3.26  rgpu  0.00  nodos  2384  vram  90.9 MB  tex  79.8 MB  sonando 10  activos   0
+  gondolas         2.37 ms  p95   6.98  peor  15.55  ( 421 fps)  llamadas   135  objetos   160  prim   41896  proc  8.05  fís  0.79  rcpu  0.83  rgpu  0.00  nodos  2384  vram  92.9 MB  tex  79.8 MB  sonando 11  activos   0
+  playon           2.22 ms  p95   3.39  peor  11.27  ( 450 fps)  llamadas   155  objetos   157  prim   22797  proc  5.30  fís  0.95  rcpu  0.83  rgpu  0.00  nodos  2384  vram  92.9 MB  tex  79.8 MB  sonando 11  activos   0
+  deposito         6.90 ms  p95   7.74  peor   8.46  ( 145 fps)  llamadas   161  objetos   163  prim   21744  proc  2.94  fís  0.83  rcpu  1.07  rgpu  0.00  nodos  2384  vram  92.9 MB  tex  79.8 MB  sonando 11  activos   0
+  bano             6.90 ms  p95   7.75  peor   8.40  ( 145 fps)  llamadas   161  objetos   163  prim   21744  proc  0.56  fís  0.88  rcpu  1.07  rgpu  0.00  nodos  2385  vram  92.9 MB  tex  79.8 MB  sonando 12  activos   0
+  gomeria          6.90 ms  p95   7.83  peor   8.49  ( 145 fps)  llamadas   161  objetos   163  prim   21744  proc  0.82  fís  0.94  rcpu  1.07  rgpu  0.00  nodos  2384  vram  92.9 MB  tex  79.8 MB  sonando 11  activos   0
+  tirón de_madrugada                 llamada     6.9 ms   + dos cuadros    6.8 ms
+  tirón salto 03:12 (tarde)          llamada    28.7 ms   + dos cuadros   14.1 ms
+  climax_caja      6.90 ms  p95   7.90  peor   8.50  ( 145 fps)  llamadas   161  objetos   163  prim   21744  proc  9.75  fís  1.00  rcpu  1.07  rgpu  0.00  nodos  2583  vram  91.8 MB  tex  78.7 MB  sonando 13  activos   0
+  tirón relámpago cerca              llamada     0.0 ms   + dos cuadros   14.0 ms
+  climax_playon    6.90 ms  p95   7.78  peor   8.57  ( 145 fps)  llamadas   161  objetos   163  prim   21744  proc  0.83  fís  0.93  rcpu  1.07  rgpu  0.00  nodos  2585  vram  91.8 MB  tex  78.7 MB  sonando 15  activos   0
+  audio: 36 reproductores, 15 sonando al final
+MEDICION OK · 0 excedidos
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

@@ -1,0 +1,7 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+[ruta->dos playon (11.3,-11.4)] dist centro-centro min 0.07 m  frames_frenado=0  frames_con_colision=1  nico_desplazado=0.00 m  frames=302
+[ruta->dos playon (8,-6.52)] dist centro-centro min 0.03 m  frames_frenado=0  frames_con_colision=1  nico_desplazado=0.00 m  frames=301
+[ruta->dos en la ruta (30,-20.6)] dist centro-centro min 7.34 m  frames_frenado=863  frames_con_colision=0  nico_desplazado=0.00 m  frames=900
+[descanso->ruta salida (-9.04,-14.75)] dist centro-centro min 0.16 m  frames_frenado=0  frames_con_colision=0  nico_desplazado=0.00 m  frames=330
+[dos->descanso (.9,-14.6)] dist centro-centro min 0.08 m  frames_frenado=0  frames_con_colision=1  nico_desplazado=0.00 m  frames=349

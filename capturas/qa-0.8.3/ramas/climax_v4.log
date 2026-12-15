@@ -1,0 +1,25 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+QA| VARIANTE v4
+QA|    aviso[cierre 02:05]: Cerrá servicio y la entrada de vidrio desde adentro. Después prepará un café en el extremo izquierdo del mostrador.
+QA|    aviso[partida 03:12]: Se escuchó un portazo del lado del estacionamiento.
+QA| post salto etapa=partida hora=03:12 modo= pend= programada=true tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    aviso[monitor 03:12]: El Renault ya no estaba. Capaz que había decidido seguir viaje.
+QA| monitor? etapa=monitor hora=03:12 modo= pend= programada=true tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    aviso[regresa 03:17]: Desde acá se veía el surtidor dos.
+QA|    aviso[visita 03:17]: [ Alguien golpea la ventanilla a la izquierda de la entrada ]
+QA|    aviso[espera 03:29]: [ Golpes en el vidrio del frente ]
+QA|    aviso[alarma 03:30]: [ Suena el despertador ]
+QA|    aviso[golpes 03:30]: —¿Vas a atender eso?
+QA| golpes etapa=golpes hora=03:30 modo= pend= programada=false tocando=true sono=true conto=false callado=true revelo=true encaro=false pidio= abrio=false
+QA| pidio comisaria en golpes etapa=golpes hora=03:30 modo= pend= programada=false tocando=true sono=true conto=false callado=true revelo=true encaro=false pidio=comisaria abrio=false
+QA|    aviso[golpes 03:30]: Colgué. Ahora había que esperar.
+QA|    aviso[golpes 03:30]: [ Dos golpes en la puerta de servicio ]
+QA|    aviso[golpes 03:30]: Silencié la alarma.
+QA| espera 60 s junto a la caja etapa=golpes hora=03:30 modo= pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio=comisaria abrio=false
+QA| espera 120 s junto a la caja etapa=golpes hora=03:30 modo= pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio=comisaria abrio=false
+QA| espera 180 s junto a la caja etapa=golpes hora=03:30 modo= pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio=comisaria abrio=false
+QA| espera 240 s junto a la caja etapa=golpes hora=03:30 modo= pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio=comisaria abrio=false
+QA| espera 300 s junto a la caja etapa=golpes hora=03:30 modo= pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio=comisaria abrio=false
+QA| espera 360 s junto a la caja etapa=golpes hora=03:30 modo= pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio=comisaria abrio=false
+QA| NO VA A LA CHAPA: fin de la prueba

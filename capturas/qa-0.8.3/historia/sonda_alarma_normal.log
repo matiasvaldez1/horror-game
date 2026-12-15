@@ -1,0 +1,16 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+[    0.0] inicio    03:17  == ETAPA inicio  visibles=[]
+[    0.4] espera    03:29  == ETAPA espera  visibles=["mariana@(11.3, 0.0, -0.5)", "hombre@(-1.5, 0.0, -4.6)"]
+[    0.4] espera    03:29  AVISO «Mariana va a salir del baño. Escuchá.»
+[   18.3] alarma    03:30  == ETAPA alarma  visibles=["mariana@(9.3, 0.0, 2.0)", "hombre@(-1.5, 0.0, -4.6)"]
+[   18.3] alarma    03:30  AVISO «[ Suena el despertador ]»
+[   24.6] golpes    03:30  == ETAPA golpes  visibles=["mariana@(9.3, 0.0, 2.0)", "hombre@(-1.5, 0.0, -4.6)"]
+[   24.6] golpes    03:30  AVISO «—¿Vas a atender eso?»
+[   30.6] golpes    03:30  AVISO «[ Dos golpes en la puerta de servicio ]»
+[   34.6] golpes    03:30  hombre pos=(-1.46, 0.0, -4.61) afuera=true
+[   34.6] golpes    03:30  FIN sonda=alarma_normal fallos=0
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

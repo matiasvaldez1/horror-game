@@ -1,0 +1,105 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+QA| VARIANTE v3
+QA|    aviso[cierre 02:05]: Cerrá servicio y la entrada de vidrio desde adentro. Después prepará un café en el extremo izquierdo del mostrador.
+QA|    aviso[partida 03:12]: Se escuchó un portazo del lado del estacionamiento.
+QA| post salto etapa=partida hora=03:12 modo= pend= programada=false tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    aviso[monitor 03:12]: El Renault ya no estaba. Capaz que había decidido seguir viaje.
+QA| monitor? etapa=monitor hora=03:12 modo= pend= programada=false tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    celular[monitor] programar 0330 -> indicacion='OK   Guardar' programada=true modo=
+QA|    aviso[monitor 03:12]: Alarma guardada para las 03:30.
+QA|    aviso[regresa 03:17]: Desde acá se veía el surtidor dos.
+QA|    aviso[visita 03:17]: [ Alguien golpea la ventanilla a la izquierda de la entrada ]
+QA|    celular[visita] programar 0330 -> indicacion='OK   Guardar' programada=true modo=
+QA|    aviso[visita 03:17]: Alarma guardada para las 03:30.
+QA|    celular[agua] programar 0330 -> indicacion='OK   Guardar' programada=true modo=
+QA|    celular[termo] programar 0330 -> indicacion='OK   Guardar' programada=true modo=
+QA|    celular[llamada] programar 0330 -> indicacion='OK   Guardar' programada=true modo=
+QA|    aviso[perdida 03:27]: El teléfono dejó de sonar. Escuché una voz en la puerta de servicio.
+QA| perdida? etapa=perdida hora=03:27 modo= pend= programada=false tocando=false sono=false conto=false callado=true revelo=true encaro=false pidio= abrio=false
+QA|    celular[perdida] programar 0330 -> indicacion='Todavía es temprano' programada=false modo=celular
+QA|    celular[duda] programar 0330 -> indicacion='OK   Guardar' programada=true modo=
+QA|    aviso[duda 03:27]: Alarma guardada para las 03:30.
+QA|    celular[espera] ya programada
+QA|    aviso[alarma 03:30]: [ Suena el despertador ]
+QA| alarma? (programada en el celu) etapa=alarma hora=03:30 modo= pend= programada=false tocando=true sono=true conto=false callado=true revelo=true encaro=false pidio= abrio=false
+QA|    aviso[golpes 03:30]: —¿Vas a atender eso?
+QA| golpes etapa=golpes hora=03:30 modo= pend= programada=false tocando=true sono=true conto=false callado=true revelo=true encaro=false pidio= abrio=false
+QA|    aviso[golpes 03:30]: [ Dos golpes en la puerta de servicio ]
+QA|    aviso[golpes 03:30]: Silencié la alarma.
+QA| golpes 60s sin ir etapa=golpes hora=03:30 modo= pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio= abrio=false
+QA|    aviso[entrada 03:30]: Me corrí para dejarla pasar.
+QA|    aviso[entrada 03:30]: —Cerrá, por favor.
+QA|    aviso[refugio 03:30]: Mariana se quedó al lado de los cajones.
+QA| refugio? etapa=refugio hora=03:30 modo= pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio= abrio=true
+QA| protegida etapa=refugio hora=03:30 modo=dialogo pend=protegida programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio= abrio=true
+QA|    dialogo: [Mariana] Gracias. ¿Puedo usar el teléfono? No me queda batería. ["Sí. Está al lado de la caja."]
+QA| ayuda etapa=ayuda hora=03:30 modo= pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio= abrio=true
+QA|    aviso[ayuda 03:30]: Mariana miraba el teléfono de la caja.
+QA|    aviso[ayuda 03:30]: —Nico, ¿me prestás el teléfono?
+QA|    aviso[ayuda 03:30]: —Nico. El fijo. Por favor.
+QA|    aviso[ayuda 03:30]: Mariana pasó al lado mío y fue hasta el fijo.
+QA|    aviso[retirada 03:30]: Mariana colgó. —Ya vienen.
+QA|    aviso[retirada 03:30]: Sobre la ruta, lejos, se prendió una luz.
+QA|    aviso[planilla 03:41]: El Renault dobló hacia la ruta sin prender las luces.
+QA| mariana llamó? etapa=planilla hora=03:41 modo= pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio=mariana abrio=true
+RITMO
+intro  0 s
+cierre  2 s
+salto  7 s
+partida  8 s
+monitor  0 s
+regresa  11 s
+visita  0 s
+agua  0 s
+termo  0 s
+llamada  24 s
+perdida  1 s
+duda  0 s
+espera  9 s
+alarma  3 s
+golpes  60 s
+entrada  3 s
+refugio  1 s
+ayuda  66 s
+retirada  10 s
+planilla  8 s
+Total  214 s  (3.6 min)
+QA| fin etapa=fin hora=06:00 modo= pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio=mariana abrio=true
+QA|    carta: modo=corte tramo=0 ["03:41", "Llamó ella. Yo no me había movido de al lado de la caja. El Renault se fue antes de que llegara el móvil."]
+QA|    carta: modo=corte tramo=0 ["03:41", "Llamó ella. Yo no me había movido de al lado de la caja. El Renault se fue antes de que llegara el móvil."]
+QA|    carta: modo=corte tramo=1 ["04:30", "Nadie le había hablado de ninguna señora esa noche. La nombró él solo, del otro lado del vidrio."]
+QA|    carta: modo=corte tramo=2 ["06:00", "Sergio llegó con el termo lleno. Leyó la planilla dos veces, firmó abajo de la mía y me cebó un mate."]
+QA|    carta: modo=corte tramo=2 ["06:00", "Sergio llegó con el termo lleno. Leyó la planilla dos veces, firmó abajo de la mía y me cebó un mate."]
+QA| pantalla final etapa=fin hora=06:00 modo=final pend= programada=false tocando=false sono=true conto=false callado=true revelo=true encaro=false pidio=mariana abrio=true
+QA|    final: AMANECER / Mariana se fue a las siete, en un remís, con el ticket del taller en el bolsillo. opciones=["Volver al título", "Salir"]
+QA|    cartas=[["03:41", "Llamó ella. Yo no me había movido de al lado de la caja. El Renault se fue antes de que llegara el móvil."], ["04:30", "Nadie le había hablado de ninguna señora esa noche. La nombró él solo, del otro lado del vidrio."], ["06:00", "Sergio llegó con el termo lleno. Leyó la planilla dos veces, firmó abajo de la mía y me cebó un mate."]]
+QA|    tras Esc en final: pausa=true modo=final menu=true ui.visible=false
+QA|    tras 2do Esc: pausa=false modo=final ui.visible=true
+QA| TITULO modo=inicio opciones=["Empezar la historia", "Retomar a las 03:12", "Explorar la estación", "Ajustes", "Salir"] hud=false mouse=0 timescale=1.0 paused=false etapa=inicio activo=false
+QA| nueva partida etapa=intro hora=00:48 modo=corte pend= programada=false tocando=false sono=false conto=false callado=false revelo=false encaro=false pidio= abrio=false
+QA|    minutos=48.0 jugado=0.08333333333333 tension={ "tension_drone": 0.0, "tension_pulso": 0.0, "tension_cuerdas": 0.0 }
+QA| RITMO:
+sesion,segundos,hora,etapa,evento
+qa,2.2,02:05,salto,etapa
+qa,8.7,03:12,partida,etapa
+qa,16.8,03:12,monitor,etapa
+qa,17.1,03:17,regresa,etapa
+qa,28.1,03:17,visita,etapa
+qa,28.4,03:17,agua,etapa
+qa,28.6,03:17,termo,etapa
+qa,28.8,03:23,llamada,etapa
+qa,52.8,03:27,perdida,etapa
+qa,54.2,03:27,duda,etapa
+qa,54.4,03:29,espera,etapa
+qa,63.5,03:30,alarma,etapa
+qa,66.7,03:30,golpes,etapa
+qa,126.8,03:30,entrada,etapa
+qa,129.5,03:30,refugio,etapa
+qa,130.4,03:30,ayuda,etapa
+qa,196.0,03:30,retirada,etapa
+qa,205.8,03:41,planilla,etapa
+qa,214.0,06:00,fin,etapa
+qa,214.0,06:00,fin,final:amanecer
+2026-12-14T23:07:24,0.0,00:48,intro,etapa
+

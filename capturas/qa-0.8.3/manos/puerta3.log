@@ -1,0 +1,12 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+bidón en la mano en el vano: (0.0, 1.037175, -4.046719)
+blanco: Uso_frente:<Area3D#96804538159> prompt: [E]  Cerrar · Entrada    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+puerta abierta: false bidón (0.544029, 1.460711, -4.064932) mano=true
+mirando de nuevo al vano: bidón (0.0, 1.037175, -4.04672) mano=true
+tras Q: (0.000173, 0.144997, -4.046833) (hoja en z=-4.142, afuera si z<-4.2)
+FIN QA
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

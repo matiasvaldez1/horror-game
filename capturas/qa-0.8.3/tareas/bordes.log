@@ -1,0 +1,20 @@
+QA1 blanco tacho ayuda=[E]  Sacar la bolsa
+QA1 mano bolsa_tacho estado vacio
+QA1 con bolsa en mano, ayuda=[E]  Poner una bolsa nueva    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+QA1 estado tras E nuevo
+QA2 bolsa en (2.833623, 0.14, -3.497713)
+QA2 blanco nada ayuda=
+QA2 mano tras E nada
+QA1b tacho nuevo blanco tacho ayuda=[E]  Tacho de basura
+QA1b aviso=Puchos, tickets y la yerba de Sergio.
+QA3 heladera1 abierta=false heladera0=false
+QA3 blanco hueco_gaseosas ayuda=[E]  Reponer  ·  mantené E para seguir    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+QA3 filas gaseosas 3 heladera1 abierta=false
+QA4 blanco planilla ayuda=[E]  Planilla de tanques
+QA4 lectura= modo= aviso=- parrafo=
+QA5 estado bano nuevo
+QA5 blanco tacho_bano ayuda=[E]  Tacho de basura
+QA5 tras E aviso=- lectura= mano=<null>
+QA7 blanco planilla ayuda=[E]  Planilla de tanques
+QA7 tras E aviso=- lectura= modo=
+QA6 fin

@@ -1,0 +1,11 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+nico z=-27.0 bocina=true camion_z=-21.20 texto_hud=
+nico z=-28.0 bocina=true camion_z=-21.20 texto_hud=
+nico z=-28.3 bocina=true camion_z=-21.20 texto_hud=
+nico z=-28.6 bocina=false camion_z=-21.20 texto_hud=
+nico z=-19.0 bocina=true camion_z=-24.80 texto_hud=
+nico z=-17.4 bocina=false camion_z=-21.20 texto_hud=
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

@@ -1,0 +1,3 @@
+QAD1 estado playon nuevo blanco tacho_playon ayuda=Tacho de basura  ·  primero tirá esta bolsa    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+QAD2 estado tacho shop vacio blanco tacho ayuda=[E]  Vaciar la yerba    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+QAD2 tras E cargado=false aviso=Golpecito contra el tacho. Dejé la bombilla en la mesada. estado vacio

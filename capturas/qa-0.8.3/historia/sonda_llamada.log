@@ -1,0 +1,9 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+[    0.0] inicio    03:17  == ETAPA inicio  visibles=[]
+[    0.4] llamada   03:23  == ETAPA llamada  visibles=["hombre@(-1.5, 0.0, -4.6)"]
+[    0.4] llamada   03:23  AVISO «El fijo está sonando a la derecha de la caja.»
+[   48.4] perdida   03:27  == ETAPA perdida  visibles=["hombre@(-1.5, 0.0, -4.6)"]
+[   48.4] perdida   03:27  AVISO «El teléfono dejó de sonar. Escuché una voz en la puerta de servicio.»
+[  300.4] perdida   03:27  sigue en perdida reloj=126.0
+[  300.4] perdida   03:27  FIN sonda=llamada fallos=0
