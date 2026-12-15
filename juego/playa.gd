@@ -9,9 +9,10 @@ const AMARILLO := "#f0b21e"
 const METAL := "#424849"
 const GOMA := "#181b20"
 const AMBAR := "#ffc458"
-## Precio del litro de súper, en pesos de hoy.
-const PRECIO_SUPER := 2099.0
-const PRECIO_GASOIL := 2179.0
+## Pesos por litro, referencia de 2006. El surtidor cobra hasta completar el importe.
+const PRECIO_SUPER := 1.889
+const PRECIO_GASOIL := 1.439
+const CARGA_SUPER := 30.0
 
 
 ## Cifra para el visor de siete segmentos: enteros rellenos con dígitos apagados ("!" en DSEG)
@@ -33,6 +34,7 @@ var moviendo := false
 var _estado := "dos"
 var _trayecto: Tween
 var _jean := Node3D.new()
+var _dormida := Node3D.new()
 var _faros := Node3D.new()
 var _pilotos := Node3D.new()
 var _accion_auto: Area3D
@@ -315,14 +317,19 @@ func _surtidor(x: float, num: int) -> void:
 			n, fila[1], Vector3(-0.27, fila[0], 0.329), 0.11 if fila[1] == Copy.t("cartel.litros") else 0.15, "#2c3a24"
 		)
 		g.label(n, "88888888", Vector3(0.07, fila[0], 0.328), 0.44, "#9bb37e", 0.0, g.visor)
-	var importe: Label3D = g.label(n, _visor(30000.0, 6), Vector3(0.07, 1.555, 0.33), 0.44, "#1b2414", 0.0, g.visor)
-	var litros: Label3D = g.label(n, _visor(14.29, 6), Vector3(0.07, 1.4, 0.33), 0.44, "#1b2414", 0.0, g.visor)
+	var importe: Label3D = g.label(n, _visor(CARGA_SUPER, 6), Vector3(0.07, 1.555, 0.33), 0.44, "#1b2414", 0.0, g.visor)
+	var litros: Label3D = g.label(
+		n, _visor(CARGA_SUPER / PRECIO_SUPER, 6), Vector3(0.07, 1.4, 0.33), 0.44, "#1b2414", 0.0, g.visor
+	)
 	# Los segmentos encendidos se dibujan después de los apagados aunque estén casi en el mismo plano.
 	importe.render_priority = 1
 	litros.render_priority = 1
 	g.label(
 		n,
-		Copy.t("cartel.surtidor_precio", {"precio": int(PRECIO_SUPER if num == 2 else PRECIO_GASOIL)}),
+		Copy.t(
+			"cartel.surtidor_precio",
+			{"precio": ("%.3f" % (PRECIO_SUPER if num == 2 else PRECIO_GASOIL)).replace(".", ",")}
+		),
 		Vector3(0, 1.3, 0.329),
 		0.36,
 		"#2c3a24"
@@ -519,7 +526,7 @@ func _playon() -> void:
 			g.box(p, Vector3(0.52 * d, y, 0.143 * d), Vector3(1.3, 0.62, 0.02), "#0b0c0d")
 			g.label(p, "8888", Vector3(0.52 * d, y, 0.155 * d), 1.12, "#3a120c", yaw, g.visor)
 			var precio: Label3D = g.label(
-				p, str(int(fila[3])), Vector3(0.52 * d, y, 0.157 * d), 1.12, "#ff3a1c", yaw, g.visor
+				p, "%.3f" % fila[3], Vector3(0.52 * d, y, 0.157 * d), 1.12, "#ff3a1c", yaw, g.visor
 			)
 			precio.modulate = Color(1.6, 0.45, 0.25)
 			precio.render_priority = 1
@@ -591,9 +598,8 @@ func _campo() -> void:
 func carga(fraccion: float) -> void:
 	var f := clampf(fraccion, 0.0, 1.0)
 	var cargando := f > 0.0 and f < 1.0
-	# Precios de hoy: treinta mil de súper a $ 2.099 el litro.
-	_importe.text = _visor(30000.0 * f, 6)
-	_litros.text = _visor(30000.0 * f / PRECIO_SUPER, 6)
+	_importe.text = _visor(CARGA_SUPER * f, 6)
+	_litros.text = _visor(CARGA_SUPER * f / PRECIO_SUPER, 6)
 	_en_soporte.visible = not cargando
 	_en_uso.visible = cargando
 
@@ -643,6 +649,21 @@ func _cabina() -> void:
 		_pieza(coche, Vector3(.75 * lado, 1.346, .084), Vector3(.045, .039, 1.89), "#d8d0b7")
 	_pieza(coche, Vector3(0, 1.015, .67), Vector3(1.38, .2, .18), "#303030")
 	_pieza(coche, Vector3(0, .947, 1.03), Vector3(1.42, .042, .66), "#292926")
+	# Acurrucada en el asiento de atrás, de espaldas a la luneta. Del lado del shop
+	# se ve el pelo sobre el brazo. A las 03:12 sólo queda la campera con el mismo sol.
+	coche.add_child(_dormida)
+	_dormida.hide()
+	_pieza(_dormida, Vector3(-.12, 1.104, .47), Vector3(.56, .28, .34), "#41638d", Basis(Vector3.BACK, -.13))
+	_pieza(_dormida, Vector3(.29, 1.076, .43), Vector3(.35, .22, .35), "#303442")
+	_tramo(_dormida, Vector3(.17, 1.1, .48), Vector3(.48, 1.15, .21), .195, "#333949")
+	_tramo(_dormida, Vector3(.48, 1.15, .21), Vector3(.47, .94, -.01), .15, "#303442")
+	_tramo(_dormida, Vector3(-.24, 1.19, .46), Vector3(-.55, 1.04, .35), .135, "#53759a")
+	_pieza(_dormida, Vector3(-.48, 1.154, .36), Vector3(.162, .154, .18), "#b47e64")
+	var pelo: MeshInstance3D = g.cyl(_dormida, Vector3(-.47, 1.173, .446), .136, .204, "#30201d", 10)
+	pelo.rotation.z = 1.17
+	_tramo(_dormida, Vector3(-.41, 1.17, .53), Vector3(-.53, 1.06, .61), .087, "#37231f")
+	var sol_dormida: MeshInstance3D = g.cyl(_dormida, Vector3(-.17, 1.122, .648), .054, .015, "#ffb334", 10)
+	sol_dormida.rotation.x = PI / 2
 	# Sol bordado en la espalda. Se reconoce a través de la luneta al acercarse.
 	coche.add_child(_jean)
 	_jean.position = Vector3(-.175, 1.001, .85)
@@ -680,6 +701,7 @@ func estacionar(estado: String) -> void:
 		_trayecto.kill()
 	moviendo = false
 	_estado = estado
+	_dormida.visible = estado == "descanso"
 	coche.visible = estado != "ruta"
 	_faros.visible = false
 	_pilotos.visible = estado == "dos"

@@ -188,6 +188,5 @@ func ejecutar():
 	gm.reiniciar()
 	verificar(not gm.pista and gm._rastros[0].fuerza == 0.0 and not gm.encendida and gm._altura == 0.0, "reiniciar")
 	print("GOMERIA | fallos ", fallos)
-	j.sonido.apagar()
-	await create_timer(.2).timeout
+	await j.apagar_audio_de_prueba()
 	quit(0 if fallos == 0 else 1)

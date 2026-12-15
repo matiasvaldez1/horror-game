@@ -174,6 +174,7 @@ func ejecutar():
 
 	# --- Sin basura y piso Mariana no llega: ni por tiempo, ni con el resto de la lista hecha.
 	j.tareas.reiniciar()
+	j.playa.estacionar("ruta")
 	h.cambio("turno", "00:51")
 	for t in ["reponer", "tanques"]:
 		j.tareas.resolver(t)
@@ -261,7 +262,7 @@ func probar_descanso():
 	j.gente.ubicar("mariana", h.CONDUCTOR, 0.0)
 	h.avanzar(.5)
 	j.playa.estacionar("descanso")
-	for k in 240:
+	for k in 440:
 		if h.etapa != "descanso":
 			break
 		vistos.append_array(correr(.5))
@@ -333,12 +334,12 @@ func probar_climax():
 	# La alarma silenciada apenas suena: el hombre la escuchó y se queda en la ventanilla.
 	Escenas.iniciar(j, escena("espera"), true, false)
 	await cuadros(2)
-	correr(10.0)
+	correr(h.SILENCIO_0329 + 1.0)
 	verificar(h.etapa == "alarma" and h.tocando, "suena el despertador")
 	h.celular()
 	verificar(not h.tocando and h.sono, "silenciada enseguida")
 	j.gente.ubicar("mariana", h.CHAPA, -PI / 2)
-	vistos = correr(4.0)
+	vistos = correr(h.DEMORA_GOLPES + 1.0)
 	verificar(h.etapa == "golpes", "los golpes después de la alarma")
 	verificar(not j.gente.en_camino("hombre"), "el hombre se queda en la ventanilla")
 	verificar(vistos.has("—¿Vas a atender eso?"), "el hombre pregunta por la alarma: " + str(vistos))

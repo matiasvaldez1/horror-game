@@ -11,6 +11,11 @@ const INICIAL := {
 	"Alertas": 60,
 	"sensibilidad": 23,
 	"campo": 65,
+	"brillo": 50,
+	"calibrado": false,
+	"lineas": false,
+	"movimiento": "WASD",
+	"intensidad": 100,
 	"balanceo": true,
 	"pantalla": false,
 	"silencio": false,
@@ -33,6 +38,8 @@ var NOMBRES := [
 	Copy.t("ajustes.pasos"),
 	Copy.t("ajustes.alertas")
 ]
+const MOVIMIENTOS := ["WASD", "WASD + IJKL", "WASD + ↑↓←→"]
+var filtro: ShaderMaterial
 const COBRE := Color("#f2ac6c")
 const CREMA := Color("#f0e6d1")
 const GRIS := Color("#b1bcb7")
@@ -68,6 +75,8 @@ func cargar(juego):
 				var rango := limites(clave)
 				valor = clampi(valor, rango.x, rango.y)
 			if clave == "letra" and valor not in j.hud.ESCALAS:
+				continue
+			if clave == "movimiento" and valor not in MOVIMIENTOS:
 				continue
 			if clave == "calidad" and valor not in CALIDADES:
 				continue
@@ -125,6 +134,10 @@ func aplicar():
 		AudioServer.set_bus_mute(indice, v == 0 or (canal == "Master" and valores.silencio))
 	j.nico.sensibilidad = valores.sensibilidad / 10000.0
 	j.nico.balanceo = valores.balanceo
+	j.nico.intensidad_balanceo = valores.intensidad / 100.0
+	j.nico.movimiento = valores.movimiento
+	j.hud.actualizar_controles(valores.movimiento)
+	aplicar_pantalla()
 	j.nico.campo_visual = valores.campo
 	j.nico.cam.fov = j.nico.campo_visual
 	var escala: float = j.hud.ESCALAS[valores.letra]
@@ -135,8 +148,38 @@ func aplicar():
 		var ventana: Window = j.get_window()
 		var completa := ventana.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
 		if completa != valores.pantalla:
-			ventana.mode = Window.MODE_FULLSCREEN if valores.pantalla else Window.MODE_WINDOWED
+			# macOS puede emitir size_changed dentro de la asignación, antes de terminar la transición.
 			_pedido_ms = Time.get_ticks_msec()
+			ventana.mode = Window.MODE_FULLSCREEN if valores.pantalla else Window.MODE_WINDOWED
+
+
+## Solo modifica la imagen 3D. La tipografía y los menús conservan su contraste.
+func gamma_imagen() -> float:
+	return pow(2.0, (50 - valores.brillo) / 95.0)
+
+
+func aplicar_pantalla():
+	# Al cargar el archivo todavía no existe el TextureRect de la vista.
+	if not j.pantalla:
+		return
+	if valores.brillo == 50 and not valores.lineas:
+		j.pantalla.material = null
+		return
+	if filtro == null:
+		filtro = ShaderMaterial.new()
+		filtro.shader = Shader.new()
+		filtro.shader.code = """
+shader_type canvas_item;
+uniform float exponente;
+uniform float trama;
+void fragment(){
+	vec4 imagen = texture(TEXTURE, UV);
+	float bandas = 1.0 - trama * (0.5 + 0.5 * sin(UV.y * 324.0 * 6.2831853));
+	COLOR = vec4(pow(max(imagen.rgb, vec3(0.0)), vec3(exponente)) * bandas, imagen.a);
+}"""
+	filtro.set_shader_parameter("exponente", gamma_imagen())
+	filtro.set_shader_parameter("trama", .13 if valores.lineas else 0.0)
+	j.pantalla.material = filtro
 
 
 func guardar():
@@ -174,7 +217,10 @@ func cambiar(clave: String, valor):
 	valores[clave] = valor
 	if clave in j.sonido.CANALES:
 		canal_prueba = clave
-	aplicar()
+	if clave in ["brillo", "lineas"]:
+		aplicar_pantalla()
+	else:
+		aplicar()
 	refrescar()
 	estado.text = Copy.t("ajustes.guardando")
 	guardar_luego.start()
@@ -189,6 +235,10 @@ func alternar_pantalla():
 func cambiar_letra():
 	var nombres: Array = j.hud.ESCALAS.keys()
 	cambiar("letra", nombres[(nombres.find(valores.letra) + 1) % nombres.size()])
+
+
+func cambiar_movimiento():
+	cambiar("movimiento", MOVIMIENTOS[(MOVIMIENTOS.find(valores.movimiento) + 1) % MOVIMIENTOS.size()])
 
 
 func cambiar_calidad():
@@ -262,6 +312,8 @@ func refrescar():
 		else:
 			controles[clave].set_value_no_signal(valor)
 			cifras[clave].text = str(valor) + ("°" if clave == "campo" else "" if clave == "sensibilidad" else "%")
+	controles.intensidad.editable = valores.balanceo
+	controles.intensidad.modulate.a = 1.0 if valores.balanceo else .4
 	var nombre: String = NOMBRES[j.sonido.CANALES.find(canal_prueba)]
 	probar.text = Copy.t("ajustes.probar", {"canal": nombre})
 	probar.disabled = valores.silencio or valores.Master == 0 or valores[canal_prueba] == 0
@@ -349,6 +401,7 @@ func montar():
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
 	z_index = 20
+	aplicar_pantalla()
 	guardar_luego = Timer.new()
 	add_child(guardar_luego)
 	guardar_luego.one_shot = true
@@ -373,20 +426,23 @@ func montar():
 		barra(j.sonido.CANALES[i], NOMBRES[i], 116, 191 + i * 43, 425, 118)
 	interruptor("silencio", Copy.t("ajustes.silenciar_todo"), 116, 456, 425)
 	texto(Copy.t("ajustes.camara_pantalla"), 619, 148, 410, 12, COBRE)
-	barra("sensibilidad", Copy.t("ajustes.sensibilidad"), 619, 191, 413, 173)
-	barra("campo", Copy.t("ajustes.campo_vision"), 619, 234, 413, 173)
-	interruptor("balanceo", Copy.t("ajustes.balanceo_caminar"), 619, 277, 413)
-	interruptor("pantalla", Copy.t("ajustes.pantalla_completa"), 619, 320, 413)
-	texto(Copy.t("ajustes.tamano_texto"), 619, 363, 300)
-	var letra := boton("", 619 + 413 - 110, 363, 110, cambiar_letra)
-	controles["letra"] = letra
-	# Multimuestreo, resolución de la vista, sombras, lluvia, pasto y distancia: ver CALIDADES.
-	texto(Copy.t("ajustes.calidad"), 619, 406, 300)
-	var calidad_boton := boton("", 619 + 413 - 110, 406, 110, cambiar_calidad)
+	barra("sensibilidad", Copy.t("ajustes.sensibilidad"), 619, 181, 413, 173)
+	barra("campo", Copy.t("ajustes.campo_vision"), 619, 221, 413, 173)
+	interruptor("balanceo", Copy.t("ajustes.balanceo_caminar"), 619, 261, 413)
+	barra("intensidad", Copy.t("ajustes.pasos_camara"), 619, 301, 413, 173)
+	barra("brillo", Copy.t("ajustes.brillo"), 619, 341, 413, 173)
+	interruptor("lineas", Copy.t("ajustes.retro"), 619, 381, 413)
+	interruptor("pantalla", Copy.t("ajustes.pantalla_completa"), 619, 421, 413)
+	texto(Copy.t("ajustes.tamano_texto"), 619, 461, 172)
+	controles["letra"] = boton("", 752, 461, 88, cambiar_letra)
+	texto(Copy.t("ajustes.calidad"), 865, 461, 82)
+	var calidad_boton := boton("", 948, 461, 84, cambiar_calidad)
 	calidad_boton.tooltip_text = Copy.t("ajustes.calidad_ayuda")
 	controles["calidad"] = calidad_boton
-	texto(Copy.t("ajustes.ajusta_volumen_probalo"), 619, 449, 418, 12, GRIS)
-	probar = boton("", 619, 470, 413, escuchar)
+	texto(Copy.t("ajustes.ajusta_volumen_probalo"), 116, 148, 425, 12, GRIS).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	probar = boton("", 309, 542, 178, escuchar)
+	texto(Copy.t("ajustes.movimiento"), 514, 542, 154)
+	controles["movimiento"] = boton("", 664, 542, 138, cambiar_movimiento)
 	boton(Copy.t("ajustes.restablecer"), 116, 542, 176, restablecer)
 	boton(Copy.t("ajustes.volver_esc"), 822, 542, 210, cerrar, true)
 	refrescar()

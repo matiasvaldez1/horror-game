@@ -221,7 +221,7 @@ func ejecutar():
 	verificar(r.encendida, "el dial prende la radio")
 
 	# Al cerrar el juego la radio no vuelve a arrancar sola.
-	j.sonido.apagar()
+	await j.apagar_audio_de_prueba()
 	await cuadros(10)
 	verificar(sonando().is_empty() and not r.estatica.playing, "apagar el audio calla la radio")
 

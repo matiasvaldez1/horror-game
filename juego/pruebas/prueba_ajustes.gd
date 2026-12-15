@@ -57,8 +57,11 @@ func boton_menu(texto: String) -> Button:
 func foto(nombre: String):
 	if DisplayServer.get_name() == "headless":
 		return
+	if nombre == "portada_ajustes":
+		# Esperar al precalentamiento de luces y al fundido de la portada.
+		await create_timer(1.8).timeout
 	await process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)
 	root.get_texture().get_image().save_png("/tmp/turno_" + nombre + ".png")
 
 
@@ -86,6 +89,38 @@ func ejecutar():
 	)
 	verificar(j.sonido.canal_de("baldosa1") == "Pasos", "pisadas")
 	await foto("portada_ajustes")
+	clic(j.ui.botones[j.ui.opciones.find("Créditos")])
+	await process_frame
+	verificar(j.ui.ficha == "creditos", "créditos desde la portada")
+	await foto("creditos")
+	tecla(KEY_DOWN)
+	tecla(KEY_ENTER)
+	await process_frame
+	verificar(
+		(
+			j.ui.ficha == "licencias"
+			and "Barlow Project" in j.ui.avisos_legales.text
+			and "Godot Engine contributors" in j.ui.avisos_legales.text
+		),
+		"atribuciones de fuentes y motor"
+	)
+	tecla(KEY_PAGEDOWN)
+	verificar(j.ui.avisos_legales.get_v_scroll_bar().value > 0, "leer las licencias con teclado")
+	esc()
+	await process_frame
+	verificar(j.ui.ficha == "creditos" and j.ui.seleccion == 1, "volver de las licencias")
+	esc()
+	await process_frame
+	verificar(j.ui.ficha == "" and j.ui.opciones[j.ui.seleccion] == "Créditos", "volver desde créditos")
+	clic(j.ui.botones[0])
+	await process_frame
+	verificar(j.ui.ficha == "brillo", "antes del primer turno")
+	await foto("calibrar")
+	tecla(KEY_RIGHT)
+	verificar(a.valores.brillo == 52 and j.pantalla.material != null, "flechas en la calibración")
+	esc()
+	await process_frame
+	verificar(a.valores.brillo == 50 and not a.valores.calibrado and j.pantalla.material == null, "cancelar el brillo")
 	clic(j.ui.botones[j.ui.opciones.find("Ajustes")])
 	await process_frame
 	verificar(a.visible and not j.ui.visible, "abrir desde portada")
@@ -100,6 +135,12 @@ func ejecutar():
 	verificar(a.muestra.playing and a.muestra.bus == "Ambiente", "probar mezcla")
 	clic(a.controles.silencio)
 	verificar(AudioServer.is_bus_mute(0) and a.probar.disabled, "silenciar")
+	clic(a.controles.movimiento)
+	verificar(j.nico.movimiento == "WASD + IJKL" and "IJKL" in j.hud.controles_pausa.text, "controles alternativos")
+	clic(a.controles.intensidad, .4)
+	verificar(j.nico.intensidad_balanceo > .25 and j.nico.intensidad_balanceo < .55, "balanceo graduable")
+	clic(a.controles.lineas)
+	verificar(j.pantalla.material != null and j.pantalla.material.get_shader_parameter("trama") > 0, "efecto de TV")
 	clic(a.controles.balanceo)
 	clic(a.controles.campo, .85)
 	clic(a.controles.sensibilidad, .8)
@@ -123,17 +164,27 @@ func ejecutar():
 	verificar(j.luces.nivel == "bajo" and not j.luces.env.glow_enabled and not j.luces.reflejo_activo, "luces en baja")
 	esc()
 	verificar(not a.visible and j.ui.visible and j.ui.modo == "inicio" and not a.muestra.playing, "volver a portada")
-	j.sonido.apagar()
+	await j.apagar_audio_de_prueba()
 	await create_timer(.12).timeout
 	await escena()
 	a = j.ajustes
 	verificar(a.valores.Master == nivel and AudioServer.is_bus_mute(0) and not j.nico.balanceo, "persistencia")
 	verificar(a.valores.calidad == "Baja" and j.vista.size == Vector2i(432, 243), "persistencia de la calidad")
+	verificar(
+		j.nico.movimiento == "WASD + IJKL" and a.valores.lineas and j.pantalla.material != null,
+		"persistencia de controles y filtro"
+	)
 	verificar(j.luces.nivel == "bajo" and not j.luces.env.glow_enabled, "las luces arrancan con la calidad guardada")
 	verificar(AudioServer.bus_count == 6, "sin duplicar canales")
 	j.historia.ritmo = ""
 	clic(j.ui.botones[0])
 	await process_frame
+	tecla(KEY_LEFT)
+	tecla(KEY_ENTER)
+	await process_frame
+	verificar(a.valores.calibrado and a.valores.brillo == 48, "confirmar brillo")
+	var cfg := ConfigFile.new()
+	verificar(cfg.load(archivo) == OK and cfg.get_value("ajustes", "calibrado", false), "calibración guardada")
 	esc()
 	await process_frame
 	verificar(j.pausa, "pausa durante la intro")
@@ -201,7 +252,7 @@ func ejecutar():
 	j.poner_pausa(true)
 	verificar(not j.hud.boton_caja.disabled, "«Volver a la caja» en el turno")
 	j.poner_pausa(false)
-	j.sonido.apagar()
+	await j.apagar_audio_de_prueba()
 	await create_timer(.15).timeout
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(archivo))
 	print("Ajustes · fallos ", fallos)

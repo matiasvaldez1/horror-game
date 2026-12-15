@@ -1250,7 +1250,7 @@ cartel("gomeria_frente", 6.5, 0.62, "chapa_pintada", textos=["cartel.gomeria_cru
 cartel("gomeria_costado", 3.95, 0.62, "pared_pintada", textos=["cartel.parches_camaras_balanceo"],
        tinta="#9a2c1c", sombra="#1f3d3a", desgaste=0.55, px=300)
 cartel("gomeria_cerrado", 1.12, 0.5, "carton", textos=["cartel.cerrado", "cartel.guardia_shop"], fondo="#b8946a", flecha="i", px=420)
-cartel("gomeria_pizarra", 1.1, 0.7, "pizarra", textos=["cartel.parche_8_000"], fondo="#1f2a24", px=500)
+cartel("gomeria_pizarra", 1.1, 0.7, "pizarra", textos=["cartel.pizarra_gomeria"], fondo="#1f2a24", px=500)
 cartel("gomeria_balansur", 0.72, 0.24, "esmaltada", textos=["cartel.balansur_86", "cartel.industria_argentina"],
        fondo="#e6dcc0", tinta="#1d2c55", tintas=["#1d2c55", "#b3241c"], cajas=[(0.24, 0.16, 0.92, 0.62), (0.26, 0.68, 0.9, 0.84)],
        dibujo=_balansur, desgaste=0.5, px=700)

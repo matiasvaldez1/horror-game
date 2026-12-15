@@ -169,6 +169,13 @@ func ejecutar():
 		is_zero_approx(j.nico.cam.position.x) and is_equal_approx(j.nico.cam.fov, j.nico.campo_visual),
 		"corte sin arrastrar la cámara"
 	)
+	# A un paso de una pared, el costado del visor no hace que Nico la atraviese.
+	j.nico.position = Vector3(-4.64, 0.0, 2.5)
+	j.nico.rotation.y = 0.0
+	await physics_frame
+	j.conversacion._asomarse(Vector2(-.42, 0))
+	verificar(j.nico.cam.position.x > -.25 and j.nico.cam.position.x < -.1, "la pared limita la asomada")
+	j.conversacion.cortar()
 	await j.apagar_audio_de_prueba()
 	print("DIÁLOGOS | fallos=", fallos)
 	quit(fallos)

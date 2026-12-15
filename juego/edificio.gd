@@ -108,6 +108,9 @@ func build(helper):
 		"foco": luz_aplique, "tubo": aplique, "energia": luz_aplique.light_energy, "material": aplique.material_override
 	}
 	g.light(self, Vector3(8.9, 2.42, 2.1), "#ffaf60", 1.1, 3.9)
+	# Aplique sobre la chapa: caja contra el dintel y visera sobre el vidrio ámbar.
+	g.box(self, Vector3(8.663, 2.83, 2.1), Vector3(.084, .21, .29), "#454740")
+	g.box(self, Vector3(8.762, 2.922, 2.1), Vector3(.24, .038, .32), "#384039")
 	g.box(self, Vector3(8.76, 2.83, 2.1), Vector3(.18, .15, .23), "#ffd281", false, 1.6)
 	g.fundir(self)
 
@@ -176,6 +179,32 @@ func frente():
 	g.action(self, Vector3(-1.48, 1.34, -4), Vector3(1.21, .8, .24), "ventana", Copy.t("mundo.prompt.mirar_ventanilla"))
 
 
+# Esmalte saltado al pie y óxido que baja de las nervaduras. La textura viaja con la hoja.
+func _chapa() -> StandardMaterial3D:
+	var desgaste := RandomNumberGenerator.new()
+	desgaste.seed = 412
+	var img := Image.create(90, 150, false, Image.FORMAT_RGB8)
+	var azul := Color(AZUL)
+	var oxido := Color("#844827")
+	for x in 90:
+		var junta := absf(fmod(x + .5, 10.0) - 5.0)
+		var chorreo := desgaste.randf_range(.0, .32) if junta < 2.0 else 0.0
+		for y in 150:
+			var suciedad := pow(y / 150.0, 6.0)
+			var grano := desgaste.randf_range(-.05, .05)
+			var base := azul.darkened(.33 * suciedad + grano)
+			var mancha := chorreo * maxf(0, 1.0 - y / 110.0) + .64 * suciedad
+			if y > 145 or desgaste.randf() < mancha:
+				base = base.lerp(oxido, desgaste.randf_range(.3, .9))
+			img.set_pixel(x, y, base)
+	img.generate_mipmaps()
+	var pintura := StandardMaterial3D.new()
+	pintura.albedo_texture = ImageTexture.create_from_image(img)
+	pintura.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	pintura.roughness = .8
+	return pintura
+
+
 func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String, titulo: String, sentido: int = 1):
 	var base := Node3D.new()
 	add_child(base)
@@ -200,7 +229,9 @@ func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String,
 		g.label(hoja, Copy.t("cartel.corrediza"), Vector3(centro, 1.59, .033), .36)
 		g.label(hoja, Copy.t("cartel.correr"), Vector3(centro, 1.59, -.033), .31, "#ffffff", PI)
 	else:
-		g.box(hoja, Vector3(centro, 1.17, 0), Vector3(ancho, 2.34, .09), AZUL if tipo == "chapa" else "#764e34", true)
+		var panel: MeshInstance3D = g.box(hoja, Vector3(centro, 1.17, 0), Vector3(ancho, 2.34, .09), "#764e34", true)
+		if tipo == "chapa":
+			panel.material_override = _chapa()
 		for i in 9:
 			g.box(
 				hoja,
@@ -208,10 +239,14 @@ func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String,
 				Vector3(.03, 2.28, .115),
 				MARCO if tipo == "chapa" else "#583e29"
 			)
+	# Dos anclajes por tirador. Antes quedaba un espacio entre el herraje y el vidrio.
+	var tirador := .16 if sentido == 1 else ancho - .16
 	for lado in [-1, 1]:
-		g.box(
-			hoja, Vector3(.16 if sentido == 1 else ancho - .16, 1.09, lado * .086), Vector3(.041, .37, .065), "#d9b982"
-		)
+		for y in [.947, 1.233]:
+			g.box(hoja, Vector3(tirador, y, lado * .044), Vector3(.054, .038, .058), "#78684c")
+		g.box(hoja, Vector3(tirador, 1.09, lado * .086), Vector3(.041, .37, .065), "#d9b982")
+	# Chapa y herrajes viajan juntos. Las colisiones, el vidrio y el área quedan aparte.
+	g.fundir(hoja)
 	var a = g.action(
 		hoja,
 		Vector3(centro, 1.17, 0),
@@ -370,7 +405,8 @@ func sanitario():
 	g.box(self, Vector3(9.94, .85, -3.59), Vector3(.49, .53, .26), HUESO, true)
 	g.cyl(self, Vector3(9.94, .245, -3.18), .29, .45, HUESO, 10)
 	g.cyl(self, Vector3(9.94, .493, -3.18), .31, .055, "#b6ae9a", 10)
-	g.box(self, Vector3(9.94, .37, -3.25), Vector3(.43, .63, .59), HUESO, true)
+	g.box(self, Vector3(9.94, .24, -3.25), Vector3(.43, .46, .59), HUESO, true)
+	g.box(self, Vector3(9.94, .98, -3.45), Vector3(.115, .054, .034), MARCO)
 	g.box(self, Vector3(10.62, 1.17, -3.15), Vector3(.08, 2.34, 1.58), AZUL, true)
 	g.box(self, Vector3(10.31, 1.2, -3.817), Vector3(.18, .18, .13), "#e6d6a4")
 	g.box(self, Vector3(11.9, 1.42, -2.4), Vector3(.1, .57, .41), "#8d8c7b")

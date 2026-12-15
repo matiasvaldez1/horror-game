@@ -81,6 +81,20 @@ func ejecutar():
 		mundo.add_child(cam)
 		cam.position = Vector3(.4, 1.3, 4.2)
 		cam.look_at(Vector3(0, 1.0, 0))
+	# El secador de la portada roza el piso incluso cuando Nico cambia de apoyo.
+	gente.ubicar("nico", Vector3.ZERO, 0)
+	gente.reposo("nico", "trapear")
+	var mopa: Node3D = gente._actores.nico.mopa
+	var minimo := 1.0
+	var maximo := -1.0
+	for i in 100:
+		gente._process(1.0 / 30.0)
+		for lado in [-.22, .22]:
+			var y := mopa.to_global(Vector3(lado, -.87, .92)).y
+			minimo = minf(minimo, y)
+			maximo = maxf(maximo, y)
+	validar(minimo >= 0.0 and maximo < .003, "secador a ras del piso")
+	gente.ocultar("nico")
 	# Ubicar es instantáneo.
 	gente.ubicar("mariana", Vector3(1, 0, 2), .7)
 	validar(gente.posicion("mariana") == Vector3(1, 0, 2), "ubicar posición")
@@ -466,6 +480,19 @@ func capas(mundo: Node3D):
 	validar(dichos.size() == 3, "sin permiso no dice nada " + str(dichos.size()))
 	validar(gente.posicion("sergio") == Vector3(-6, 0, 6), "sin permiso no retrocede")
 	permitido[0] = true
+	var chapa := StaticBody3D.new()
+	var barrera := CollisionShape3D.new()
+	barrera.shape = BoxShape3D.new()
+	barrera.shape.size = Vector3(1.0, 2.4, .06)
+	chapa.add_child(barrera)
+	mundo.add_child(chapa)
+	chapa.position = Vector3(-6, 1.2, 6.3)
+	await physics_frame
+	pasar(1.2, ["sergio"])
+	validar(dichos.size() == 3 and s.reojo == 0.0, "Sergio no reacciona a través de la chapa")
+	chapa.queue_free()
+	await process_frame
+	await physics_frame
 	pasar(.6, ["sergio"])
 	validar(dichos.size() == 4 and dichos[-1][0] == "sergio", "con permiso vuelve a reaccionar")
 	gente.ocultar("sergio")

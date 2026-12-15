@@ -16,6 +16,8 @@ const DEPOSITO := Rect2(5.1, .15, 3.3, 4.7)
 const CLIC_CORTO := .15
 var g := Taller.new()
 var edificio = preload("res://edificio.gd").new()
+var registro = preload("res://registro.gd").new()
+var circuito = preload("res://circuito.gd").new()
 var local = preload("res://interior.gd").new()
 var playa = preload("res://playa.gd").new()
 var nico = preload("res://nico.gd").new()
@@ -76,6 +78,7 @@ func _ready():
 	sonido.preparar_canales()
 	ajustes.cargar(self)
 	sonido.build(nico)
+	sonido.puertas = edificio.puertas
 	nico.pisada.connect(func(): sonido.step(nico.position, adentro))
 	mundo.add_child(objetos)
 	objetos.build(self)
@@ -132,6 +135,8 @@ func _ready():
 	if not prueba or "--historia" in OS.get_cmdline_user_args():
 		gente.build(g)
 		historia.preparar(self, gente, ui)
+	mundo.add_child(circuito)
+	circuito.montar(self)
 	if not prueba:
 		ajustes.montar()
 		if not get_tree().has_meta(&"tn_ensayo"):
@@ -196,8 +201,9 @@ func habitaciones():
 	cam.set_cull_mask_value(CAPA_DEPOSITO, adentro_de_algo or cerca)
 
 
-func _process(_dt):
+func _process(dt):
 	habitaciones()
+	registro.cuadro(self, dt)
 
 
 ## Dibuja durante la carga una copia diminuta de cada material del mundo (también de lo oculto y de lo
@@ -608,8 +614,12 @@ func _input(event):
 			return
 		if not _usar_con_mano(mano) and not tareas.bloquea(mano, blanco):
 			objetos.soltar()
-	elif (click or (tecla and event.keycode == KEY_E)) and is_instance_valid(blanco):
-		usar(blanco)
+	elif click or (tecla and event.keycode == KEY_E):
+		registro.intentos += 1
+		if is_instance_valid(blanco):
+			usar(blanco)
+		else:
+			registro.vacios += 1
 
 
 ## Lo que la E hace con algo en la mano sobre el blanco: tareas, mate, mostrador o el área que se mira.
@@ -745,7 +755,7 @@ func usar(a: CollisionObject3D):
 	match id:
 		"caja":
 			sonido.play_fx("caja", pos)
-			hud.aviso(Copy.t("mundo.caja.treinta_mil_super") if vendido else Copy.t("mundo.caja.caja_estaba_cero"))
+			hud.aviso(Copy.t("mundo.caja.treinta_super") if vendido else Copy.t("mundo.caja.caja_estaba_cero"))
 		"ticket":
 			if not vendido:
 				hud.aviso(Copy.t("mundo.ticket.todavia_no_habia"))
@@ -757,7 +767,12 @@ func usar(a: CollisionObject3D):
 			ver(id, Copy.t("mundo.ticket.titulo"), Copy.t("mundo.ticket.cuerpo", {"hora": hora, "pie": pie}))
 		"monitor":
 			if local._crt:
-				ver(id, Copy.t("mundo.monitor.camara_01_playon"), "", local._crt.get_texture())
+				ver(
+					id,
+					Copy.t("mundo.monitor.camara_01_playon"),
+					"",
+					circuito.salida if circuito.salida else local._crt.get_texture()
+				)
 			else:
 				hud.aviso(Copy.t("mundo.monitor.desde_aca_veia"))
 		"auto":
@@ -820,7 +835,7 @@ func usar(a: CollisionObject3D):
 			if id == "surtidor1":
 				hud.aviso(Copy.t("mundo.surtidor1.este_no_habia"))
 			elif cargado:
-				hud.aviso(Copy.t("mundo.surtidor1.super_14_29"))
+				hud.aviso(Copy.t("mundo.surtidor1.carga_super"))
 			else:
 				hud.aviso(Copy.t("mundo.surtidor1.visor_dos_estaba"))
 	if not historia.activo and not llamada and leidas.has("auto") and leidas.has("lavabo") and leidas.has("ticket"):
@@ -831,6 +846,9 @@ func usar(a: CollisionObject3D):
 
 
 func salir(reiniciar := false):
+	if historia.activo and not historia.ensayo and historia.sesion != "":
+		registro.resumir(historia)
+		historia.medir("salida:titulo" if reiniciar else "salida:juego")
 	ajustes.al_salir()
 	if dev:
 		dev.bloqueado = true

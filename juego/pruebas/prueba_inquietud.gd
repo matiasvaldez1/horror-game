@@ -1,7 +1,7 @@
 extends SceneTree
 ## La inquietud de la hora muerta: cada microevento pasa en su condición y no fuera de ella (vista,
 ## distancia, radio prendida), pasa una sola vez, no pasa con pausa, papel, diálogo ni fijo sonando,
-## deja de 60 a 90 s entre uno y otro, y lo que pasó y lo que se vio cruza el guardado de las 03:12.
+## deja de 54 a 74 s entre uno y otro, y lo que pasó y lo que se vio cruza el guardado de las 03:12.
 ## Con ventana (y --always-on-top) guarda capturas en capturas/0.9/inquietud/.
 var fallos := 0
 var j
@@ -192,7 +192,7 @@ func programador():
 	j.hud.tiempo = 3.0
 	q.paso(.5)
 	verificar(q.hechos.is_empty(), "con un aviso en pantalla espera: %s" % [q.hechos])
-	# Libre: el primero llega cuando hay quietud, y entre uno y otro pasan de 60 a 90 s.
+	# Libre: el primero llega cuando hay quietud, y entre uno y otro pasan de 54 a 74 s.
 	q.espera = 0.0
 	q.quietud = 0.0
 	var momentos: Array[float] = []
@@ -224,6 +224,26 @@ func programador():
 	# Los de nivel 1 salen antes que los de nivel 3.
 	for id in q.hechos:
 		verificar(q.EVENTOS[id] <= 2, "con poca quietud no salta al nivel 3: " + id)
+	q.reiniciar()
+	h.etapa = "descanso"
+	h.tramo = 2
+	h.reloj = 65.0
+	h.marca = 10.0
+	q.paso(.1)
+	q.espera = 0.0
+	q.quietud = 30.0
+	j.hud.tiempo = .0
+	q.paso(.5)
+	verificar(q.hechos.size() == 1 and q.intensidad() == 2, "el descanso admite inquietud")
+	q.hechos = {"fijo": true, "perro": true, "radio": true, "agua": true, "cuaderno": true}
+	q.espera = 0.0
+	q.quietud = 100.0
+	q.paso(.5)
+	verificar(q.hechos.size() == 5, "se reserva el final para después de Rubén")
+	h.etapa = "tareas"
+	h.tramo = 0
+	q.paso(.1)
+	verificar(q.intensidad() == 3, "las tareas habilitan la intensidad máxima")
 	q.reiniciar()
 	verificar(q.hechos.is_empty() and not q.f100.visible, "reiniciar deja todo como al empezar")
 

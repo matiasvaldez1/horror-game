@@ -117,6 +117,6 @@ func ejecutar():
 	verificar(j.hud.texto.text.begins_with("WASD"), "el aviso de explorar sale del archivo: " + j.hud.texto.text)
 	verificar(Copy.faltantes.is_empty(), "ninguna clave faltante en juego: %s" % [Copy.faltantes.keys()])
 	print("COPY | textos ", textos.size(), " | usadas ", usadas.size(), " | fallos ", fallos)
-	j.sonido.apagar()
+	await j.apagar_audio_de_prueba()
 	await create_timer(.2).timeout
 	quit(0 if fallos == 0 else 1)

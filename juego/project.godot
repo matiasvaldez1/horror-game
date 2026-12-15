@@ -3,7 +3,8 @@ config_version=5
 
 [application]
 config/name="Turno Noche"
-config/version="0.9"
+config/icon="res://madrugada.svg"
+config/version="1.0"
 run/main_scene="res://turno.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 boot_splash/show_image=false

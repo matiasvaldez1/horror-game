@@ -14,6 +14,15 @@ var _relato_aviso: Label
 var _relato_letras := 0.0
 var hud
 var modo := ""
+## Créditos y calibración comparten las reglas de entrada de la portada.
+var ficha := ""
+var reanudable := false
+var brillo: HSlider
+var muestras: Array[ColorRect] = []
+var nivel: Label
+var avisos_legales: RichTextLabel
+var _opcion_previa := 0
+var _brillo_previo := 50
 var opciones: Array = []
 var seleccion := 0
 var botones: Array[Button] = []
@@ -62,6 +71,8 @@ func limpiar():
 		base.visible = false
 		base.queue_free()
 	modo = ""
+	ficha = ""
+	muestras.clear()
 	botones.clear()
 	hud.centro.visible = true
 	hud.texto.visible = true
@@ -158,32 +169,162 @@ func _marcar(j: int, activo: bool):
 func elegir(lista: Array, x: int, y: int, w: int, paso: int):
 	opciones = lista
 	for i in lista.size():
-		var b: Button = boton("", x, y + i * paso, w, paso - 3, func(): aceptada.emit(i))
+		var b: Button = boton("", x, y + i * paso, w, paso - 3, func(): elegir_opcion(i))
 		b.mouse_entered.connect(func(): apuntar(i))
 		botones.append(b)
 	apuntar(0)
 
 
+func elegir_opcion(i: int):
+	if modo != "inicio" or instantaneo:
+		aceptada.emit(i)
+		return
+	var ajustes = hud.get_parent().ajustes
+	if ficha == "creditos" and i == 1:
+		licencias()
+	elif ficha == "licencias":
+		creditos()
+		apuntar(1)
+	elif ficha == "creditos" or (ficha == "brillo" and i == 1):
+		volver_portada()
+	elif ficha == "brillo":
+		ajustes.valores.calibrado = true
+		ajustes.guardar()
+		# El director lee la opción desde la lista original de la portada.
+		portada(reanudable)
+		aceptada.emit(_opcion_previa)
+	elif opciones[i] == Copy.t("portada.creditos"):
+		_opcion_previa = i
+		creditos()
+	elif (
+		opciones[i] in [Copy.t("portada.empezar_historia"), Copy.t("portada.retomar_03_12")]
+		and not ajustes.valores.calibrado
+	):
+		_opcion_previa = i
+		calibrar()
+	else:
+		aceptada.emit(i)
+
+
+func volver_portada():
+	if ficha == "brillo":
+		hud.get_parent().ajustes.cambiar("brillo", _brillo_previo)
+	portada(reanudable)
+	apuntar(_opcion_previa)
+
+
+func creditos():
+	iniciar("inicio")
+	ficha = "creditos"
+	fondo(0, 0, 1152, 648, Color("#04070af4"))
+	hud.a_maquina(rotulo(Copy.t("portada.marca"), 0, 66, 1152, 65, 45, MARFIL, true))
+	rotulo(Copy.t("portada.antologia"), 0, 124, 1152, 30, 17, COBRE, true)
+	fondo(530, 174, 92, 1, Color("#70523c"))
+	rotulo(Copy.t("portada.autoria"), 0, 194, 1152, 28, 14, COBRE, true)
+	hud.a_maquina(rotulo(Copy.t("portada.autor"), 0, 230, 1152, 40, 24, MARFIL, true))
+	rotulo(Copy.t("portada.desarrollo"), 0, 278, 1152, 26, 16, MARFIL, true)
+	rotulo(Copy.t("portada.motor"), 0, 310, 1152, 26, 16, MARFIL, true)
+	rotulo(Copy.t("portada.fuentes"), 0, 366, 1152, 28, 14, COBRE, true)
+	rotulo(Copy.t("portada.licencias"), 0, 409, 1152, 54, 16, MARFIL, true)
+	elegir([Copy.t("portada.volver"), Copy.t("portada.ver_licencias")], 464, 502, 224, 38)
+
+
+func licencias():
+	iniciar("inicio")
+	ficha = "licencias"
+	fondo(0, 0, 1152, 648, NOCHE)
+	hud.a_maquina(rotulo(Copy.t("portada.ver_licencias"), 120, 42, 912, 50, 28, COBRE))
+	var textos := PackedStringArray()
+	for archivo in ["OFL-Barlow.txt", "OFL-Caveat.txt", "OFL-DSEG.txt", "OFL-Oswald.txt", "LICENSE-SpecialElite.txt"]:
+		textos.append(archivo.get_basename() + "\n\n" + FileAccess.get_file_as_string("res://fuentes/" + archivo))
+	textos.append("Godot Engine\n\n" + Engine.get_license_text())
+	for componente in Engine.get_copyright_info():
+		textos.append(componente.name)
+		for parte in componente.parts:
+			textos.append(" · ".join(parte.copyright) + "  /  " + parte.license)
+	var licencias_motor := Engine.get_license_info()
+	for nombre in licencias_motor:
+		textos.append(nombre + "\n\n" + licencias_motor[nombre])
+	avisos_legales = RichTextLabel.new()
+	avisos_legales.position = Vector2(120, 108)
+	avisos_legales.size = Vector2(912, 401)
+	avisos_legales.add_theme_font_override("normal_font", hud.letra)
+	avisos_legales.add_theme_font_size_override("normal_font_size", roundi(17 * hud.escala))
+	avisos_legales.add_theme_color_override("default_color", MARFIL)
+	avisos_legales.selection_enabled = true
+	avisos_legales.text = "\n\n".join(textos)
+	base.add_child(avisos_legales)
+	elegir([Copy.t("portada.volver_creditos")], 120, 551, 224, 40)
+	rotulo(Copy.t("portada.desplazar"), 736, 550, 296, 40, 14, COBRE, true)
+
+
+func calibrar():
+	var ajustes = hud.get_parent().ajustes
+	iniciar("inicio")
+	ficha = "brillo"
+	_brillo_previo = ajustes.valores.brillo
+	fondo(0, 0, 1152, 648, NOCHE)
+	hud.a_maquina(rotulo(Copy.t("portada.preparar"), 0, 45, 1152, 62, 36, MARFIL, true))
+	rotulo(Copy.t("portada.aviso"), 0, 125, 1152, 58, 17, MARFIL, true)
+	rotulo(Copy.t("portada.auriculares"), 0, 193, 1152, 28, 16, COBRE, true)
+	fondo(369, 245, 414, 86, Color.BLACK)
+	for x in [387, 515, 643]:
+		muestras.append(fondo(x, 259, 122, 58, Color.BLACK))
+	rotulo(Copy.t("portada.calibrar"), 0, 343, 1152, 34, 17, MARFIL, true)
+	brillo = HSlider.new()
+	brillo.position = Vector2(372, 385)
+	brillo.size = Vector2(365, 32)
+	brillo.focus_mode = FOCUS_NONE
+	brillo.scrollable = false
+	brillo.value = _brillo_previo
+	base.add_child(brillo)
+	nivel = rotulo("", 750, 385, 60, 32, 16, COBRE)
+	actualizar_muestras()
+	brillo.value_changed.connect(
+		func(v):
+			ajustes.cambiar("brillo", roundi(v))
+			actualizar_muestras()
+	)
+	rotulo(Copy.t("portada.flechas"), 0, 425, 1152, 27, 14, Color("#cebda6"), true)
+	elegir([Copy.t("portada.continuar"), Copy.t("portada.volver")], 476, 491, 200, 40)
+
+
+func actualizar_muestras():
+	var exponente: float = hud.get_parent().ajustes.gamma_imagen()
+	for i in muestras.size():
+		var v := pow([.045, .18, .74][i], exponente)
+		muestras[i].color = Color(v, v, v)
+	nivel.text = str(roundi(brillo.value)) + "%"
+
+
 func portada(continuar: bool):
+	reanudable = continuar
 	iniciar("inicio")
 	if get_tree().get_meta(&"tn_gracia_portada", false):
 		get_tree().remove_meta(&"tn_gracia_portada")
 		gracia = 0.0 if instantaneo else GRACIA
 	fondo(0, 0, 1152, 648, Color("#05070950"))
-	for i in 80:
-		fondo(8 * i, 0, 8, 648, Color(.02, .026, .025, .87 * (1.0 - pow(i / 80.0, 2))))
-	hud.a_maquina(rotulo(Copy.t("portada.ruta_3_km"), 70, 88, 520, 32, 16, COBRE))
-	var titulo: Label = hud.a_maquina(rotulo(Copy.t("portada.turno_noche"), 64, 120, 490, 190, 82))
-	titulo.add_theme_constant_override("line_spacing", -22)
-	rotulo(Copy.t("portada.despertame_tres_media"), 72, 318, 600, 32, 16)
+	var sombra := TextureRect.new()
+	sombra.texture = degrade([Color("#050708f5"), Color("#050708ca"), Color("#05070800")], [0, .40, 1], false)
+	sombra.size = Vector2(658, 648)
+	sombra.mouse_filter = MOUSE_FILTER_IGNORE
+	base.add_child(sombra)
+	hud.a_maquina(rotulo(Copy.t("portada.marca"), 70, 37, 432, 42, 26, COBRE))
+	rotulo(Copy.t("portada.antologia"), 72, 76, 384, 22, 14)
+	fondo(72, 114, 43, 1, COBRE)
+	rotulo(Copy.t("portada.episodio"), 127, 103, 185, 22, 13, COBRE)
+	var titulo: Label = hud.a_maquina(rotulo(Copy.t("portada.turno_noche"), 65, 140, 490, 162, 69))
+	titulo.add_theme_constant_override("line_spacing", -14)
+	rotulo(Copy.t("portada.despertame_tres_media"), 72, 315, 600, 32, 16)
+	hud.a_maquina(rotulo(Copy.t("portada.ruta_3_km"), 883, 522, 237, 31, 16, COBRE, true))
 	var lista: Array = [Copy.t("portada.empezar_historia")]
 	if continuar:
 		lista.append(Copy.t("portada.retomar_03_12"))
 	# El paseo de la 0.1 y el panel F1 quedan para el editor y las pruebas: el release no los muestra.
 	if OS.is_debug_build():
 		lista.append(Copy.t("portada.explorar_estacion"))
-	lista.append_array([Copy.t("portada.ajustes"), Copy.t("portada.salir")])
-	elegir(lista, 58, 372, 340, 34)
+	lista.append_array([Copy.t("portada.ajustes"), Copy.t("portada.creditos"), Copy.t("portada.salir")])
+	elegir(lista, 58, 363, 340, 35)
 	if OS.is_debug_build():
 		rotulo(Copy.t("portada.f1_panel_desarrollo"), 70, 596, 410, 24, 12, Color("#cebda6"))
 	hud.a_maquina(rotulo(Copy.t("portada.14_nov_2006"), 899, 556, 205, 34, 17, MARFIL, true))
@@ -500,7 +641,9 @@ func final(nombre: String, frase: String, lista: Array):
 	iniciar("final")
 	gracia = 0.0 if instantaneo else GRACIA
 	fondo(0, 0, 1152, 648, Color("#050708"))
-	rotulo(Copy.t("final.turno_noche"), 0, 150, 1152, 28, 14, COBRE, true)
+	hud.a_maquina(rotulo(Copy.t("portada.marca"), 0, 63, 1152, 46, 26, MARFIL, true))
+	rotulo(Copy.t("portada.episodio") + "   /   " + Copy.t("final.turno_noche"), 0, 117, 1152, 28, 14, COBRE, true)
+	rotulo(Copy.t("final.gracias"), 0, 535, 1152, 32, 16, MARFIL, true)
 	hud.a_maquina(rotulo(nombre, 0, 184, 1152, 80, 44, MARFIL, true))
 	var l := rotulo(frase, 176, 276, 800, 60, 16, COBRE, true)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -542,6 +685,21 @@ func entrada(e: InputEvent):
 	if not e is InputEventKey or not e.pressed or e.echo:
 		return
 	var k = e.keycode
+	if ficha == "licencias":
+		var barra := avisos_legales.get_v_scroll_bar()
+		if k in [KEY_UP, KEY_DOWN, KEY_PAGEUP, KEY_PAGEDOWN, KEY_W, KEY_S]:
+			var salto := 360 if k in [KEY_PAGEUP, KEY_PAGEDOWN] else 56
+			barra.value += -salto if k in [KEY_UP, KEY_PAGEUP, KEY_W] else salto
+			return
+		if k == KEY_ESCAPE:
+			elegir_opcion(0)
+			return
+	if ficha != "" and k == KEY_ESCAPE:
+		volver_portada()
+		return
+	if ficha == "brillo" and k in [KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D]:
+		brillo.value += -2 if k in [KEY_LEFT, KEY_A] else 2
+		return
 	if (
 		gracia > 0.0
 		and modo in ["final", "inicio"]
@@ -568,8 +726,8 @@ func entrada(e: InputEvent):
 		elif k in [KEY_DOWN, KEY_S]:
 			apuntar(seleccion + 1)
 		elif k in [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
-			aceptada.emit(seleccion)
+			elegir_opcion(seleccion)
 		elif k >= KEY_1 and k <= KEY_5 and k - KEY_1 < botones.size():
-			aceptada.emit(k - KEY_1)
+			elegir_opcion(k - KEY_1)
 		elif k == KEY_ESCAPE:
 			atras.emit()

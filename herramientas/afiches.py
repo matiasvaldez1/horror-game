@@ -6,7 +6,7 @@ las fuentes del sistema: Godot lo rasteriza con ThorVG tal cual (interior.gd).
 Las fotos de banda, el perro y la chica son siluetas pintadas con PIL y pasadas a
 trama de puntos. Nada identificable.
 
-Uso:  python3 herramientas/afiches.py      (necesita fonttools y Pillow)
+Uso:  python3 -m herramientas.afiches      (necesita fonttools y Pillow)
 Las unidades del dibujo son milímetros del papel real. El lado largo sale a 512 px
 salvo los carteles muy apaisados.
 """
@@ -528,7 +528,7 @@ def kilmes():
 	a.rect(430, 600, 260, 4, azul)
 	a.texto("Retornable 1 L", 560, 660, 40, "#5a4a32")
 	a.circ(560, 770, 92, "#a2463a")
-	a.texto("$ 2.800", 560, 790, 50, "#f6ead0", peso=1.6)
+	a.texto("$ 2,80", 560, 790, 50, "#f6ead0", peso=1.6)
 	a.rect(0, 930, 740, 70, "#2c2620")
 	a.texto("BEBER CON MODERACIÓN. PROHIBIDA SU VENTA A MENORES DE 18 AÑOS.", 420, 975, 22, "#e3d8b6", ancho_max=560)
 	a.gastar()
@@ -551,7 +551,7 @@ def fernet():
 	a.texto("con Cola Pampa, como manda Córdoba", 280, 268, 30, "#c3b88f", ancho_max=440)
 	a.rect(60, 715, 440, 3, "#9c8b55", 0.6)
 	a.texto("750 cc", 150, 750, 30, "#9c8b55")
-	a.texto("$ 14.500", 400, 752, 42, "#e9dfb8", peso=1.2)
+	a.texto("$ 14,50", 400, 752, 42, "#e9dfb8", peso=1.2)
 	a.gastar(granos=160)
 	a.guardar()
 
@@ -569,7 +569,7 @@ def manaus():
 	a.rect(50, 350, 440, 3, "#5c3a30", 0.5)
 	a.texto("Retornable 2,25 L", 270, 420, 44, "#4e3e2c")
 	a.rect(120, 450, 300, 92, rojo, rx=6)
-	a.texto("$ 1.900", 270, 517, 66, "#f3e2bc", peso=2)
+	a.texto("$ 1,90", 270, 517, 66, "#f3e2bc", peso=2)
 	a.gastar()
 	a.guardar()
 
@@ -585,7 +585,7 @@ def playadita():
 	a.texto("Suave desde el primer mate", 260, 525, 34, "#4b5a2d", ancho_max=460)
 	a.texto("Ahora con menos palo*", 260, 580, 38, "#7a3a2a", peso=1)
 	a.rect(120, 610, 280, 70, verde, rx=6)
-	a.texto("1 kg  $ 5.200", 260, 658, 40, "#eef0d0", peso=1.2)
+	a.texto("1 kg  $ 5,20", 260, 658, 40, "#eef0d0", peso=1.2)
 	a.texto("*que el año pasado", 500, 706, 18, "#3e3e26", ancla="d")
 	a.gastar()
 	a.guardar()
@@ -676,7 +676,7 @@ def promo_cafe():
 	medialuna(a, 720, 905, 190)
 	a.texto("CAFÉ", 489, 1080, 160, "#4b2312", peso=5, esp=8)
 	a.rect(200, 1130, 578, 190, rojo, rx=12)
-	a.texto("$ 2.500", 489, 1265, 140, "#fff0ce", peso=4)
+	a.texto("$ 2,50", 489, 1265, 140, "#fff0ce", peso=4)
 	a.texto("Todos los días  ·  las 24 hs", 489, 1365, 34, "#6c311d")
 	a.gastar(granos=400, pliegue=False)
 	a.guardar()
@@ -719,8 +719,8 @@ def pulgas():
 	a.texto("Polideportivo Municipal", 260, 555, 38, "#d9d2b8", ancho_max=460)
 	a.texto("sábado 2 de diciembre  ·  22 hs", 260, 600, 32, amarillo, ancho_max=460)
 	a.rect(30, 625, 460, 2, "#d9d2b8", 0.4)
-	a.texto("Anticipadas $ 12.000 en Disquería El Surco", 260, 668, 26, "#d9d2b8", ancho_max=460)
-	a.texto("En puerta $ 15.000", 260, 708, 26, amarillo)
+	a.texto("Anticipadas $ 12 en Disquería El Surco", 260, 668, 26, "#d9d2b8", ancho_max=460)
+	a.texto("En puerta $ 15", 260, 708, 26, amarillo)
 	a.gastar(granos=220)
 	a.guardar()
 
@@ -735,7 +735,7 @@ def patricios():
 	a.texto("en La Plata", 320, 700, 38, "#e6b65a", fuente=MAQUINA)
 	a.rect(40, 725, 560, 64, "#5b302a")
 	a.texto("Estadio Único  ·  sábado 25/11", 320, 770, 36, crema, ancho_max=540)
-	a.texto("Campo $ 58.000  ·  Platea $ 85.000", 320, 830, 28, crema, ancho_max=540)
+	a.texto("Campo $ 58  ·  Platea $ 85", 320, 830, 28, crema, ancho_max=540)
 	a.texto("PROHIBIDO INGRESAR CON PIROTECNIA", 320, 875, 26, "#e6b65a", ancho_max=560)
 	a.gastar(granos=300)
 	a.guardar()
@@ -747,7 +747,7 @@ def callejeritos():
 	a.texto("Club Social y Deportivo Km 412", 230, 140, 28, "#202026", ancho_max=420)
 	a.texto("viernes 10  ·  23 hs", 230, 180, 30, "#a2281e", peso=0.8)
 	a.trama(30, 205, 400, 280, foto_callejeritos, "#26262c", "#c9c3ae", paso=5.6, angulo=45, contraste=1.1)
-	a.texto("Entrada $ 8.000  ·  menores con DNI", 230, 535, 26, "#202026", ancho_max=420)
+	a.texto("Entrada $ 8  ·  menores con DNI", 230, 535, 26, "#202026", ancho_max=420)
 	a.texto("Teloneros: Los del Fondo", 230, 580, 26, "#202026", fuente=MAQUINA, ancho_max=400)
 	a.gastar(granos=200, fotocopia=True)
 	a.guardar()
@@ -793,7 +793,7 @@ def falcon():
 	a.texto("FALCON 81", 170, 118, 54, azul, peso=2)
 	auto(a, 40, 136, 260, "#3a4f6e")
 	a.texto("Motor 3.0 nafta / GNC\nPapeles al día · 2 dueños", 170, 248, 22, "#3b3a33", fuente=MAQUINA, interlinea=1.3)
-	a.texto("$ 4.500.000", 170, 316, 44, "#a2281e", peso=1.5)
+	a.texto("$ 4.500", 170, 316, 44, "#a2281e", peso=1.5)
 	a.texto("o permuto", 170, 345, 24, "#3b3a33", fuente=MAQUINA)
 	a.texto("15-473-2210", 170, 394, 34, azul, peso=1)
 	a.gastar(granos=180)
@@ -819,7 +819,7 @@ def damas():
 	a.texto("sábado 18  ·  23 hs", 250, 565, 30, violeta, peso=0.8)
 	a.rect(40, 590, 420, 80, violeta, rx=8)
 	a.texto("Damas gratis hasta la 1", 250, 625, 28, "#f6e9a0", ancho_max=400)
-	a.texto("Caballeros $ 6.000", 250, 658, 24, "#f6e9a0")
+	a.texto("Caballeros $ 6", 250, 658, 24, "#f6e9a0")
 	a.gastar(granos=260)
 	a.guardar()
 

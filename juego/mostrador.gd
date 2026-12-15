@@ -41,7 +41,7 @@ var _cajon_meta := 0.0
 var _plata_guardada: Node3D
 var bandeja_area: Area3D
 var cigarrera_area: Area3D
-## La venta en curso: importe a marcar, plata del cliente y vuelto. Cero es que no hay venta.
+## Venta en centavos enteros: importe a marcar, plata del cliente y vuelto. Cero es que no hay venta.
 var importe := 0
 var marcado := false
 var pago := 0
@@ -123,14 +123,14 @@ func _cajon():
 			cajon,
 			Vector3(-.21 + i * .12, -.018, -.24),
 			Vector3(.1, .006, .14),
-			["#b98a5a", "#8b6fa8", "#6d7fa6", "#c58f5b"][i]
+			["#b98a5a", "#8b6fa8", "#aa754e", "#c58f5b"][i]
 		)
 	for i in 5:
 		g.cyl(cajon, Vector3(-.2 + i * .1, -.016, -.07), .012, .008, "#c9b26a", 8)
 	_plata_guardada = Node3D.new()
 	cajon.add_child(_plata_guardada)
-	g.box(_plata_guardada, Vector3(.03, -.01, -.24), Vector3(.1, .008, .14), "#6d7fa6")
-	g.box(_plata_guardada, Vector3(.03, -.005, -.24), Vector3(.04, .002, .1), "#c9d3e6")
+	g.box(_plata_guardada, Vector3(.03, -.01, -.24), Vector3(.1, .008, .14), "#aa754e")
+	g.box(_plata_guardada, Vector3(.03, -.005, -.24), Vector3(.04, .002, .1), "#e3c79e")
 	_plata_guardada.hide()
 	# El área cubre el frente y la bandeja del cajón: abierto, se apunta adentro, donde va la plata.
 	cajon_area = g.action(
@@ -425,8 +425,8 @@ func llevar(b: RigidBody3D):
 
 
 ## Abre una venta: a partir de ahora la caja ofrece marcar el importe.
-func abrir_venta(pesos: int):
-	importe = pesos
+func abrir_venta(centavos: int):
+	importe = centavos
 	marcado = false
 	pago = 0
 	guardado = false
@@ -448,22 +448,23 @@ func cobrado() -> bool:
 
 
 ## El cliente deja la plata en la bandeja.
-func pagar(pesos: int):
-	pago = pesos
-	vuelto = maxi(0, pesos - importe)
+func pagar(centavos: int):
+	pago = centavos
+	vuelto = maxi(0, pago - importe)
 	if billete == null:
 		billete = o.nuevo(
 			"billete",
-			Copy.t("objeto.billete", {"pesos": pesos_texto(pesos).trim_suffix(",00")}),
+			Copy.t("objeto.billete", {"pesos": pesos_texto(pago).trim_suffix(",00")}),
 			LUGARES_BANDEJA[1],
 			"caja",
 			Vector3(.15, .004, .066),
-			"#6d7fa6",
+			"#aa754e",
 			.01,
 			"carton"
 		)
-		g.box(billete, Vector3(-.035, .0025, 0), Vector3(.05, .001, .05), "#c9d3e6")
-		g.box(billete, Vector3(.05, .0025, .018), Vector3(.03, .001, .012), "#28324a")
+		g.box(billete, Vector3(-.035, .0025, 0), Vector3(.05, .001, .05), "#e3c79e")
+		g.box(billete, Vector3(.05, .0025, .018), Vector3(.03, .001, .012), "#5f3a28")
+		g.label(billete, "10", Vector3(.05, .0035, -.012), .025, "#4a2f25").rotation.x = -PI / 2
 		billete.set_meta("plata", "pago")
 		billete.set_meta("mostrador", true)
 	_mostrar(billete)
@@ -473,7 +474,7 @@ func pagar(pesos: int):
 
 func marcar():
 	marcado = true
-	_teclas = str(importe)
+	_teclas = str(importe).pad_zeros(3)
 	_tecla_t = 0.0
 	local.visor.text = ""
 
@@ -505,12 +506,16 @@ func sacar_vuelto():
 			cajon.global_position,
 			"caja",
 			Vector3(.14, .01, .064),
-			"#b98a5a",
+			"#87a2be",
 			.02,
 			"carton"
 		)
-		g.box(cambio, Vector3(.01, .006, .004), Vector3(.14, .002, .062), "#8b6fa8")
-		g.cyl(cambio, Vector3(.045, .01, -.015), .012, .008, "#c9b26a", 8)
+		# Dos pesos en papel, un peso bimetálico y monedas de 25 y 5 centavos.
+		g.label(cambio, "2", Vector3(-.05, .006, 0), .015, "#25384f").rotation.x = -PI / 2
+		g.cyl(cambio, Vector3(.045, .006, -.012), .012, .002, "#bdc2c9", 12)
+		g.cyl(cambio, Vector3(.045, .007, -.012), .008, .001, "#c9b26a", 12)
+		g.cyl(cambio, Vector3(.018, .006, .008), .011, .002, "#c9b26a", 10)
+		g.cyl(cambio, Vector3(-.008, .006, -.005), .0085, .002, "#c9b26a", 10)
 		cambio.set_meta("plata", "vuelto")
 		cambio.set_meta("mostrador", true)
 	cambio.global_position = cajon.global_position + Vector3(0, .05, -.1)
@@ -520,13 +525,8 @@ func sacar_vuelto():
 	j.sonido.play_fx("papel", cajon.global_position)
 
 
-static func pesos_texto(n: int) -> String:
-	var s := str(n)
-	var r := ""
-	while s.length() > 3:
-		r = "." + s.substr(s.length() - 3) + r
-		s = s.substr(0, s.length() - 3)
-	return s + r + ",00"
+static func pesos_texto(centavos: int) -> String:
+	return "%d,%02d" % [centavos / 100, centavos % 100]
 
 
 ## --- Lo que ofrece cada cosa del mostrador ---------------------------------
@@ -685,6 +685,8 @@ func _physics_process(dt: float):
 		_tecla_t -= dt
 		if _tecla_t <= 0.0:
 			_tecla_t = .13
+			if _teclas.length() == 2:
+				local.visor.text += ","
 			local.visor.text += _teclas[0]
 			_teclas = _teclas.substr(1)
 			j.sonido.play_fx("tecla", Vector3(-.48, 1.27, 2.25))

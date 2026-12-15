@@ -431,7 +431,7 @@ static func leyenda(id: String) -> String:
 		"gomeria_cerrado":
 			return Copy.t("cartel.cerrado") + "\n" + Copy.t("cartel.guardia_shop")
 		"gomeria_pizarra":
-			return Copy.t("cartel.parche_8_000")
+			return Copy.t("cartel.pizarra_gomeria")
 		"gomeria_balansur":
 			return Copy.t("cartel.balansur_86") + "\n" + Copy.t("cartel.industria_argentina")
 		"gomeria_almanaque":

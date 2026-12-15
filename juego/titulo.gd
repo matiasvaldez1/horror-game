@@ -64,6 +64,7 @@ var indice := -1
 var t := 0.0
 var negro: StandardMaterial3D
 var coche: Node3D
+var ruedas: Array[Node3D] = []
 var motor: AudioStreamPlayer3D
 var gotas: CPUParticles3D
 var foco: OmniLight3D
@@ -116,10 +117,20 @@ func _auto(g):
 	g.box(coche, Vector3(0, .62, 0), Vector3(1.7, .56, 4.3), "#3b3f44")
 	g.box(coche, Vector3(0, 1.08, -.15), Vector3(1.5, .44, 2.1), "#2c3034")
 	g.box(coche, Vector3(0, 1.08, -.15), Vector3(1.52, .32, 1.9), "#0b0f12")
+	# Parabrisas, luneta, parrilla y paragolpes del sedán noventoso.
+	for lado in [-1, 1]:
+		g.box(coche, Vector3(0, 1.085, -.15 + lado * 1.055), Vector3(1.38, .31, .02), "#101a20")
+		g.box(coche, Vector3(0, .43, lado * 2.155), Vector3(1.72, .13, .09), "#181b1e")
+	g.box(coche, Vector3(0, .68, 2.155), Vector3(.69, .16, .02), "#131819")
 	for x in [-.78, .78]:
+		g.box(coche, Vector3(signf(x) * .764, 1.08, -.24), Vector3(.02, .35, .09), "#373c42")
 		for z in [-1.35, 1.35]:
-			var r: MeshInstance3D = g.cyl(coche, Vector3(x, .3, z), .3, .2, "#0e0f10", 10)
-			r.rotation.z = PI / 2
+			var eje := Node3D.new()
+			coche.add_child(eje)
+			eje.position = Vector3(x, .27, z)
+			ruedas.append(eje)
+			g.cyl(eje, Vector3.ZERO, .3, .2, "#0e0f10", 12).rotation.z = PI / 2
+			g.cyl(eje, Vector3(signf(x) * .104, 0, 0), .16, .012, "#666b6a", 10).rotation.z = PI / 2
 		g.box(coche, Vector3(x * .75, .68, 2.16), Vector3(.42, .18, .04), "#fff6d8", false, 5.0)
 		g.box(coche, Vector3(x * .75, .7, -2.16), Vector3(.34, .12, .03), "#ff2a1a", false, 2.0)
 		var haz := SpotLight3D.new()
@@ -132,6 +143,7 @@ func _auto(g):
 		haz.spot_angle = 28.0
 		coche.add_child(haz)
 	g.light(coche, Vector3(0, .7, -2.6), "#ff3a24", .8, 3.0)
+	g.fundir(coche)
 	motor = AudioStreamPlayer3D.new()
 	motor.stream = load("res://sonidos/camion.wav")
 	motor.bus = "Efectos"
@@ -211,6 +223,8 @@ func _siguiente():
 	indice = (indice + 1) % PLANOS.size()
 	t = 0.0
 	var p: Dictionary = PLANOS[indice]
+	# El primer cuadro de cada plano queda negro incluso al volver desde pausa.
+	negro.albedo_color.a = 1.0
 	cam.fov = p.fov
 	j.sonido.set_inside(p.adentro)
 	gotas.visible = not p.adentro
@@ -250,12 +264,18 @@ func _process(dt: float):
 	_encuadrar(t / p.dur)
 	if p.id == "auto" and not coche.visible and t >= p.dur * .5 - 4.0:
 		coche.show()
+		motor.pitch_scale = 1.04
 		motor.play()
 	if coche.visible:
-		coche.position.x -= 14.0 * dt
+		var recorrido: float = 14.0 * (t - (p.dur * .5 - 4.0))
+		coche.position.x = 51.0 - recorrido
+		for eje in ruedas:
+			eje.rotation.x = fposmod(recorrido / .3, TAU)
+		# La nota del motor cae al pasar delante de la cámara.
+		motor.pitch_scale = lerpf(.96, 1.04, smoothstep(-5.0, 5.0, coche.position.x - cam.position.x))
 	if p.id == "contenedor":
 		var zumba := 2.2 + .3 * sin(t * 31.0)
 		if fmod(t, 2.9) < .09 or fmod(t + .7, 4.3) < .05:
 			zumba = .3
 		foco.light_energy = zumba
-	negro.albedo_color.a = maxf(1.0 - t / CORTE, smoothstep(p.dur - CORTE, p.dur, t))
+	negro.albedo_color.a = maxf(1.0 - smoothstep(0.0, CORTE, t), smoothstep(p.dur - CORTE, p.dur, t))

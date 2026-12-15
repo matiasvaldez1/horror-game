@@ -246,7 +246,11 @@ func ejecutar(juego) -> bool:
 
 	await mostrar("favor")
 	tecla(KEY_E)
-	tecla(KEY_E)
+	tecla(KEY_2 if intermedia else KEY_E)
+	if intermedia:
+		revisar(h.pendiente == "viaje", "Mariana cuenta adónde va")
+		tecla(KEY_1)
+		tecla(KEY_E)
 	paso("favor")
 	tecla(KEY_C)
 	tecla(KEY_1)
@@ -260,6 +264,16 @@ func ejecutar(juego) -> bool:
 	tecla(KEY_E)
 	await animar()
 	await reloj(26.0)
+	paso("descanso")
+	if intermedia:
+		revisar(j.playa._dormida.visible, "Mariana en el asiento de atrás")
+		h.accion("fijo")
+		revisar(h.pendiente == "ser_vale", "se puede consultar lo del vale")
+		tecla(KEY_1)
+		tecla(KEY_E)
+		h.accion("auto")
+		revisar(h.mirado_renault and "libritos" in j.hud.texto.text, "el auto recuerda la charla")
+	await reloj(h.DESCANSO)
 	paso("ruben")
 	usar("servicio", 7.3, 2.13)
 	await esperar_puerta()
@@ -309,7 +323,7 @@ func ejecutar(juego) -> bool:
 	tocar(Vector3(-.16, 0, 3.45), a["caja"].global_position, "la caja")
 	for k in 40:
 		await arbol.physics_frame
-	revisar(j.local.visor.text == "6.700,00" and j.mostrador.cajon_abierto, "marcar el importe abre el cajón")
+	revisar(j.local.visor.text == "6,70" and j.mostrador.cajon_abierto, "marcar el importe abre el cajón")
 	tocar(Vector3(-.3, 0, 3.4), j.mostrador.cajon_area.global_position, "el cajón")
 	revisar(j.mostrador.guardado, "la plata en el cajón")
 	tocar(Vector3(-.3, 0, 3.4), j.mostrador.cajon_area.global_position, "el cajón")
@@ -352,7 +366,7 @@ func ejecutar(juego) -> bool:
 		tecla(KEY_E)
 		tecla(KEY_E)
 	revisar(h.llama == "" and j.ui.modo == "", "colgar el fijo")
-	for k in 10:
+	for k in 20:
 		if h.etapa != "tareas":
 			break
 		await reloj(20.0)
@@ -389,7 +403,9 @@ func ejecutar(juego) -> bool:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.partida))
 	if alternativa:
 		revisar(h.jugado > 200.0, "la telemetría retoma el tiempo guardado")
-	await reloj(3)
+	revisar(not j.playa._dormida.visible, "Mariana ya no está al volver a las 03:12")
+	await reloj(9.0)
+	await reloj(h.PARTIDA - 8.0)
 	await animar()
 	paso("monitor")
 	if alternativa:
@@ -399,6 +415,9 @@ func ejecutar(juego) -> bool:
 	usar("monitor", -1.1, 3.72)
 	if j.lectura != "":
 		tecla(KEY_E)
+	await reloj(h.REGRESO - 1.0)
+	revisar(not j.playa.moviendo and h.etapa == "regresa", "el Renault espera al monitor")
+	await reloj(1.1)
 	await animar()
 	paso("visita")
 	revisar(j.gente._actores["hombre"].vigila != null, "el hombre vigila a Nico")
@@ -414,6 +433,17 @@ func ejecutar(juego) -> bool:
 	usar("cafe", -3.2, 3.65)
 	usar("ventana", -1.44, -2.46)
 	tecla(KEY_E)
+	await reloj(7.0)
+	await animar()
+	paso("termo")
+	if intermedia:
+		usar("ventana", -1.44, -2.46)
+		revisar(h.pendiente == "ronda", "charla opcional frente al vidrio")
+		tecla(KEY_1)
+		tecla(KEY_E)
+	await reloj(30.0)
+	await animar()
+	await reloj(h.RONDA)
 	paso("llamada")
 	if alternativa:
 		await reloj(25)
@@ -443,12 +473,12 @@ func ejecutar(juego) -> bool:
 	else:
 		revisar(j.ui.opciones.size() == 2, "sin pista no hay F-100")
 		tecla(KEY_E)
-	await reloj(8.0)
+	await reloj(h.SILENCIO_0329 - 1.0)
 	revisar(h.etapa == "espera" and not h.tocando, "silencio a las 03:29 antes de la alarma")
 	await reloj(1.2)
 	revisar(h.tocando != alternativa, "sonido del despertador")
 	await animar()
-	await reloj(4.0)
+	await reloj(h.DEMORA_GOLPES + .1)
 	paso("golpes")
 	if not alternativa:
 		tecla(KEY_C)
@@ -502,7 +532,9 @@ func ejecutar(juego) -> bool:
 			tecla(KEY_E)
 			revisar(h.pidio == "comisaria", "llamar a la comisaría")
 		paso("retirada")
-		await reloj(4.0)
+		await reloj(9.0)
+		await reloj(13.0)
+		await reloj(18.0)
 		await animar()
 		await animar()
 		await reloj(.1)
@@ -516,6 +548,7 @@ func ejecutar(juego) -> bool:
 		revisar(h.pendiente == "firma", "firmar la planilla")
 		tecla(KEY_E)
 		revisar(not h.cartas.has(["diario"]), "amanecer sin diario")
+		revisar(("panadería" in str(h.cartas)) == intermedia, "la charla vuelve en el final")
 		await final("amanecer")
 	# Telemetría: una fila por etapa, tareas y visitas, con el final al pie.
 	var csv := FileAccess.get_file_as_string(h.ritmo)

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+ <defs>
+  <linearGradient id="cielo" x2="0" y2="1">
+   <stop stop-color="#080f19"/><stop offset=".7" stop-color="#284049"/><stop offset="1" stop-color="#0a1319"/>
+  </linearGradient>
+  <linearGradient id="luna" x2=".13" y2="1">
+   <stop stop-color="#ffe3a9"/><stop offset="1" stop-color="#df6844"/>
+  </linearGradient>
+  <clipPath id="borde"><rect x="16" y="16" width="480" height="480" rx="102"/></clipPath>
+ </defs>
+ <g clip-path="url(#borde)">
+  <path fill="url(#cielo)" d="M0 0h512v512H0z"/>
+  <circle cx="255" cy="215" r="140" fill="url(#luna)"/>
+  <path fill="#182832" d="M66 216h134l-7 6H66zm249-69h141v4H300zM85 247h368v7H85z"/>
+  <path fill="#090f17" d="M0 285l92-10v-74l-21-3 2-12 191-36 170 36v12l-19 4v70l97 15v225H0z"/>
+  <path fill="#f09159" d="M73 189l191-29 170 29v8l-170-20-191 20z"/>
+  <path fill="#fff1c8" d="M111 209l123-13v10l-123 13zm186-12 99 12v8l-99-10z"/>
+  <path fill="#25434c" d="M114 235l120-9v58l-120-7zm184-8 96 8v42l-96 5z"/>
+  <path fill="#ce7744" d="M128 244l25-2v28h-25zm31-3 30-2v33l-30-2zm174 1 48 2v26l-48 1z"/>
+  <path fill="#090f17" d="M335 280v-18l6-6 4-2v-10a7 7 0 0 1 14 0v10l8 4 3 22z"/>
+  <path fill="#284046" d="M263 290l34 1 230 192-23 29H-30z"/>
+  <path fill="#0b161e" d="M270 294h21l175 218H48z"/>
+  <path fill="#ffc282" d="M281 307h3l3 19h-6zm0 37h8l5 40h-15zm-3 75h20l12 93h-37z"/>
+ </g>
+</svg>

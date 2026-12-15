@@ -325,10 +325,18 @@ func ejecutar():
 	)
 	o.reponer(p.pelota)
 
-	# 5. API de la historia.
+	# 5. API de la historia. En una simulación acelerada los tres ladridos pueden
+	# ocupar todos los canales antes de que el audio real termine el primero.
+	p._callar()
+	p.oidas.clear()
+	var acompasar := func():
+		if p.estado == "ladrar":
+			OS.delay_msec(16)
+	physics_frame.connect(acompasar)
 	p.ladrar_hacia(Vector3(-1, 1.6, -4.2), 3)
 	verificar(p.estado == "ladrar", "ladrar_hacia no ladra")
 	verificar(await hasta(func(): return p.estado != "ladrar", 15.0), "no termina de ladrar")
+	physics_frame.disconnect(acompasar)
 	verificar(p._ladridos == 0, "le quedaron ladridos")
 	verificar("alerta" in p.oidas and "grunido" in p.oidas, "ladrar_hacia no suena a alerta y gruñido: " + str(p.oidas))
 	p.ladrar_hacia(Vector3(5, 1, -4), 0)
@@ -523,6 +531,5 @@ func ejecutar():
 	suelto.queue_free()
 	Engine.time_scale = 1.0
 	print("PERRO | fallos ", fallos)
-	j.sonido.apagar()
-	await create_timer(.2).timeout
+	await j.apagar_audio_de_prueba()
 	quit(0 if fallos == 0 else 1)

@@ -23,7 +23,9 @@ const TELEFONO = Vector3(1.25, 0, 3.05)
 ## La historia avanza con la lista, no con el reloj: Mariana llega cuando están la basura
 ## y el piso, y el cierre de las 02:05, cuando además están la reposición y los tanques.
 ## El tramo de tareas respira un mínimo aunque la lista ya esté hecha.
-const MINIMO_TAREAS := 100.0
+const MINIMO_TURNO := 300.0
+const DESCANSO := 170.0
+const MINIMO_TAREAS := 330.0
 ## Hasta dónde se arrastra la hora de pantalla sin lo de antes de que venga gente (01:12).
 const TOPE_TURNO := 72.0
 ## Hora muerta: el camionero llega a los tantos segundos de tareas, y el fijo suena
@@ -33,7 +35,12 @@ const CLIENTE_DESDE := 75.0
 const LISTA_TRABADA := 200.0
 const EQUIVOCADO := 90.0
 const TIMBRE := 22.0
-const SILENCIO_0329 := 9.0
+const SILENCIO_0329 := 25.0
+const DEMORA_GOLPES := 13.0
+const PARTIDA := 21.0
+const REGRESO := 15.0
+const RONDA := 52.0
+const RETIRADA := 39.0
 const CLIENTE_ENTRADA := Vector3(-15.0, 0, -15.6)
 const CLIENTE_CAMINO := [Vector3(-6.0, 0, -9.5), Vector3(-2.6, 0, -6.0)]
 const CAMIONETA := Vector3(-26, 1.0, -17.9)
@@ -103,6 +110,10 @@ var marca := 0.0
 ## Hora de ficción en minutos desde la medianoche. Avanza sola, sin saltos.
 var minutos := 48.0
 ## El hombre y lo que se dijo por la ventanilla.
+var charla_viaje := false
+var mirado_renault := false
+var consulte_vale := false
+var le_pregunte := false
 var callado := false
 var revelo_el := false
 var encaro := false
@@ -126,10 +137,10 @@ var inquietud_ensayo := {}
 ## Nico la guarda en el cajón y le da el vuelto. Recién ahí comenta la camioneta.
 var cliente := ""
 var cliente_t := 0.0
-## Lo que pide: un atado de Derbi y una Cola-Coca de litro y medio. Paga con diez mil.
+## Lo que pide: un atado de Derbi y una Cola-Coca de litro y medio. Paga con diez pesos. La caja trabaja en centavos.
 const PEDIDO := ["derbi", "cola_coca"]
-const PRECIO := 6700
-const BILLETE := 10000
+const PRECIO := 670
+const BILLETE := 1000
 ## El fijo antes de las dos: quién llama mientras suena ("sergio" o "equivocado").
 var llama := ""
 var timbre := 0.0
@@ -283,6 +294,12 @@ func cambio(nueva: String, hora: String = "", nota: String = ""):
 	if hora != "":
 		fijar_hora(hora)
 	# Cada tramo de la lista tiene sus llamadas: hasta dos de Sergio y, después de Rubén, el equivocado.
+	if nueva == "saludo":
+		charla_viaje = false
+		mirado_renault = false
+		consulte_vale = false
+	if nueva == "termo":
+		le_pregunte = false
 	if nueva == "tareas":
 		atraso = 0
 		llamadas.clear()
@@ -473,6 +490,8 @@ func insistir():
 			audio.voz("hombre")
 			hud.aviso(Copy.t("madrugada.agua_maestro"), 3.5)
 		"termo":
+			if tramo > 0:
+				return
 			audio.voz("hombre")
 			hud.aviso(Copy.t("madrugada.maestro_termo"), 3.5)
 		"perdida":
@@ -560,6 +579,8 @@ func objetivo(e: String) -> String:
 	if faltan.size() == 1:
 		return OBJETIVO_FALTA[faltan[0]]
 	if faltan.is_empty():
+		if e == "turno" and etapa == e and reloj < MINIMO_TURNO - 30.0 and llama == "":
+			return Copy.t("turno.respiro")
 		if e == "turno" or (etapa == e and (cliente not in ["", "listo"] or llama != "")):
 			return ""
 		return Copy.t("objetivo.tareas.listo")
@@ -754,6 +775,7 @@ func guardar():
 		return
 	var datos := ConfigFile.new()
 	datos.set_value("noche", "alarma", programada)
+	datos.set_value("noche", "charla_viaje", charla_viaje)
 	datos.set_value("noche", "tareas", lista)
 	datos.set_value("noche", "gomeria", j.gomeria.pista)
 	datos.set_value("noche", "mostrador", j.mostrador.estado())
@@ -800,6 +822,7 @@ func tarde():
 		if vistos is Array:
 			hallazgos = vistos
 		# Los guardados de antes de la 0.9 no tienen inquietud: nada pasó todavía.
+		charla_viaje = bool(datos.get_value("noche", "charla_viaje", false))
 		var raros = datos.get_value("noche", "inquietud", {})
 		if raros is Dictionary:
 			inquietud = raros
@@ -830,6 +853,7 @@ func tarde():
 	j.nico.inicio()
 	playa.carga(1.0)
 	playa.estacionar("descanso")
+	playa._dormida.hide()
 	j.local.venta(true, true)
 	j.edificio.chorro.hide()
 	audio.canilla.stop()
@@ -961,6 +985,8 @@ func apagar():
 
 
 func responder(i: int):
+	if ui.modo == "dialogo" and ui.opciones.size() > 1:
+		medir("opcion:%s:%d" % [pendiente, i + 1])
 	eleccion.emit((pendiente if pendiente != "" else ui.modo) + "  /  " + str(i + 1) + "  " + ui.opciones[i])
 	if ui.modo == "inicio":
 		elegir_modo(ui.opciones[i])
@@ -1086,13 +1112,36 @@ func responder(i: int):
 			cambio("ticket", "01:21", Copy.t("mariana.imprimi_vale_faltaba"))
 		"favor":
 			hablar(
-				"promesa", Copy.t("quien.mariana"), Copy.t("mariana.promesa"), [Copy.t("mariana.promesa.r1")], "mariana"
+				"promesa",
+				Copy.t("quien.mariana"),
+				Copy.t("mariana.promesa"),
+				[Copy.t("mariana.promesa.r1"), Copy.t("mariana.promesa.r2")],
+				"mariana"
 			)
 		"promesa":
+			if i == 1:
+				charla_viaje = true
+				medir("mariana:viaje")
+				hablar(
+					"viaje",
+					Copy.t("quien.mariana"),
+					Copy.t("mariana.viaje"),
+					[Copy.t("mariana.viaje.r1"), Copy.t("mariana.viaje.r2")],
+					"mariana"
+				)
+			else:
+				cambio("favor", "", Copy.t("mariana.promesa.despues"))
+		"viaje":
+			var linea := Copy.t("mariana.madre") if i == 0 else Copy.t("mariana.desvio")
+			hablar("madre", Copy.t("quien.mariana"), linea, [Copy.t("mariana.promesa.r1")], "mariana")
+		"madre":
 			cambio("favor", "", Copy.t("mariana.promesa.despues"))
 		"despedida":
 			caminar("mariana", [Vector3(0, 0, -2.3), Vector3(0, 0, -5.3), PLAYA, CONDUCTOR], PI / 2)
 			cambio("descanso", "", Copy.t("celular.alarma_guardada_para"))
+		"ser_vale":
+			var frase := Copy.t("mariana.ser_viaje") if i == 0 else Copy.t("mariana.ser_vuelto")
+			hablar("ser_vale_fin", Copy.t("quien.sergio_telefono"), frase, [Copy.t("mariana.ser_vale_fin.r1")])
 		"envases":
 			caja_envases.position = Vector3(7.52, 0, 3.61)
 			caminar("ruben", [Vector3(9.35, 0, 5.75), Vector3(13.0, 0, 5.7)], PI / 2)
@@ -1115,8 +1164,22 @@ func responder(i: int):
 		"buscar":
 			cambio("agua", "", Copy.t("madrugada.buscar.despues"))
 		"termo":
-			cambio("llamada", "03:23", Copy.t("telefono.suena"))
-			audio.llamada(FIJO)
+			# Deja el termo y se toma un rato para revisar el frente. Nico conserva el control.
+			tramo = 1
+			reloj = 0.0
+			proximo_aviso = RONDA + 10.0
+			gente.vigilar("hombre", null, false)
+			medir("hombre:ronda")
+			fijar_hora("03:20")
+		"ronda":
+			if i == 0:
+				hablar(
+					"ronda_auto",
+					Copy.t("quien.hombre"),
+					Copy.t("madrugada.ronda_auto"),
+					[Copy.t("madrugada.ronda_auto.r1")],
+					"hombre"
+				)
 		"fijo":
 			hablar("llave", Copy.t("quien.mariana_telefono"), Copy.t("madrugada.llave"), [Copy.t("madrugada.llave.r1")])
 		"llave":
@@ -1506,7 +1569,7 @@ func atender(id: String) -> bool:
 						and j.objetos.mano != j.mostrador.billete
 						and j.mostrador.billete in j.mostrador.en_bandeja()
 					)
-					else Copy.t("camionero.son_tres_trescientos")
+					else Copy.t("camionero.son_tres_con_treinta")
 				)
 				hud.aviso(falta, 3.5)
 				return true
@@ -1605,6 +1668,8 @@ func armar_cartas(ruta: String):
 			cartas.append(["04:30", Copy.t("final.amanecer.0430_revelo")])
 		elif conto:
 			cartas.append(["04:30", Copy.t("final.amanecer.0430_conto")])
+		if charla_viaje and abrio:
+			cartas.append(["05:00", Copy.t("final.amanecer.panaderia")])
 		cartas.append(["06:00", Copy.t("final.amanecer.0600")])
 		final_nombre = Copy.t("final.amanecer.nombre")
 		final_frase = Copy.t("final.amanecer.frase_abrio") if abrio else Copy.t("final.amanecer.frase")
@@ -1618,6 +1683,48 @@ func armar_cartas(ruta: String):
 		cartas.append(["diario"])
 		final_nombre = Copy.t("final.seguir.nombre")
 		final_frase = Copy.t("final.seguir.frase")
+
+
+## El viento corre la chapa si Nico la dejó abierta. Nunca se cierra sobre él ni su herramienta.
+func descanso(t: float):
+	var puerta: Dictionary = j.edificio.puertas.servicio
+	if t > DESCANSO * .55 and puerta.abierta and not puerta.moviendo:
+		var fx: String = j.edificio.mover("servicio", j.nico.position, j.objetos)
+		if not puerta.abierta:
+			audio.play_fx(fx, puerta.area.global_position)
+			medir("chapa:viento")
+		elif t >= DESCANSO and hud.tiempo <= .0:
+			hud.aviso(fx, 4.0)
+	if t < DESCANSO or minutos < 110.0 or puerta.moviendo:
+		return
+	# Si Nico quedó plantado en el vano, Rubén golpea la hoja corrida en vez de atravesarlo.
+	gente.ubicar("ruben", CHAPA, -PI / 2)
+	caja_envases.show()
+	audio.play_fx("golpes", CHAPA + Vector3.UP)
+	medir("ruben:golpes")
+	if puerta.abierta:
+		cambio("envases", "", Copy.t("ruben.golpes_abierta"))
+	else:
+		cambio("ruben", "", Copy.t("ruben.dos_golpes_puerta"))
+
+
+## Mientras mira hacia el baño, el hombre da pie a una pregunta opcional. La llamada llega igual.
+func ronda_hombre(dt: float):
+	correr_hora(dt, 203.0, RONDA)
+	if tramo == 1 and reloj > 6.0:
+		tramo = 2
+		gente.acercarse_vidrio("hombre", PANO)
+	elif tramo == 2 and not gente.en_camino("hombre"):
+		tramo = 3
+		audio.play_fx("nudillos", PANO + Vector3.UP)
+		hud.aviso(Copy.t("madrugada.ronda_pano"), 4.5)
+	elif tramo == 3 and reloj > 34.0:
+		tramo = 4
+		gente.andar("hombre", [VIDRIO], .65, 0.0)
+	elif tramo == 4 and not gente.en_camino("hombre") and reloj >= RONDA:
+		gente.vigilar("hombre", j.nico.cam, true)
+		cambio("llamada", "03:23", Copy.t("telefono.suena"))
+		audio.llamada(FIJO)
 
 
 func avanzar(dt: float):
@@ -1678,10 +1785,10 @@ func avanzar(dt: float):
 			# y Mariana entra cuando Nico tiene las manos libres.
 			var listas: bool = j.tareas.obligatorias("turno")
 			if listas:
-				correr_hora(dt, 76.0, reloj + maxf(calma, 12.0))
+				correr_hora(dt, 76.0, maxf(MINIMO_TURNO, reloj + calma))
 			else:
 				correr_hora(dt, TOPE_TURNO, 360.0)
-			var lista := listas and calma <= 0.0 and llama == "" and minutos >= 75.5
+			var lista := listas and reloj >= MINIMO_TURNO and calma <= 0.0 and llama == "" and minutos >= 75.5
 			if puede_avanzar(lista, 90.0):
 				trasladar("dos")
 				cambio("llega", "01:17", Copy.t("mariana.llega"))
@@ -1698,7 +1805,7 @@ func avanzar(dt: float):
 		"descanso":
 			# Mientras Mariana se acomoda la hora corre: Rubén golpea pasadas las 01:50, sin que la hora
 			# se quede en 01:21 ni salte cuando llega o cuando se va a las 01:52.
-			correr_hora(dt, 112.0, (marca if tramo == 2 else reloj) + 20.0)
+			correr_hora(dt, 112.0, (marca if tramo == 2 else reloj) + DESCANSO)
 			if tramo == 0 and not gente.en_camino("mariana"):
 				gente.ocultar("mariana")
 				audio.play_fx("portazo", CONDUCTOR)
@@ -1707,13 +1814,9 @@ func avanzar(dt: float):
 			elif tramo == 1 and not playa.moviendo:
 				tramo = 2
 				marca = reloj
-			elif tramo == 2 and reloj > marca + 25.0 and minutos >= 110.0:
-				gente.ubicar("ruben", CHAPA, -PI / 2)
-				caja_envases.show()
-				audio.play_fx("golpes", CHAPA + Vector3.UP)
-				cambio("ruben", "", Copy.t("ruben.dos_golpes_puerta"))
-				if abierta("servicio"):
-					cambio("envases")
+				hud.aviso(Copy.t("mariana.descanso"), 5.5)
+			elif tramo == 2:
+				descanso(reloj - marca)
 		"ruben", "envases":
 			# Rubén se va a las 01:52: la hora se acerca mientras charlan.
 			correr_hora(dt, 112.0, reloj + 15.0)
@@ -1743,18 +1846,28 @@ func avanzar(dt: float):
 				jugar()
 				tarde()
 		"partida":
-			if tramo == 0 and reloj > 2.5:
-				trasladar("ruta")
+			if tramo == 0 and reloj > 8.0:
 				tramo = 1
-			elif tramo == 1 and not playa.moviendo:
+				audio.play_fx("pasos_afuera", Vector3(-6.0, .3, -4.8))
+			elif tramo == 1 and reloj > PARTIDA:
+				trasladar("ruta")
+				tramo = 2
+			elif tramo == 2 and not playa.moviendo:
 				cambio("monitor", "", Copy.t("madrugada.renault_no_estaba"))
 		"regresa":
-			if not playa.moviendo and tramo == 0:
+			correr_hora(dt, 197.0, REGRESO)
+			if tramo == 0 and reloj >= REGRESO:
+				tramo = 1
+				playa.campera(true)
+				trasladar("dos")
+				fijar_hora("03:17")
+				hud.aviso(Copy.t("madrugada.otra_vez_mismo"))
+			elif not playa.moviendo and tramo == 1:
 				gente.ubicar("hombre", CONDUCTOR, 0.0)
 				audio.play_fx("portazo", CONDUCTOR)
 				caminar("hombre", [PLAYA, Vector3(-1.46, 0, -5.08), VIDRIO])
-				tramo = 1
-			elif tramo == 1 and not gente.en_camino("hombre"):
+				tramo = 2
+			elif tramo == 2 and not gente.en_camino("hombre"):
 				audio.play_fx("nudillos", VIDRIO + Vector3.UP)
 				gente.vigilar("hombre", j.nico.cam, true)
 				cambio("visita", "", Copy.t("madrugada.alguien_golpea_ventanilla"))
@@ -1764,6 +1877,9 @@ func avanzar(dt: float):
 				revelo_el = true
 				audio.voz("hombre")
 				hud.aviso(Copy.t("madrugada.agua.revela"), 5.5)
+		"termo":
+			if tramo > 0:
+				ronda_hombre(dt)
 		"duda":
 			# Si Nico no vuelve a la ventanilla, el hombre se pega al vidrio.
 			if tramo == 0 and reloj > 10.0:
@@ -1789,7 +1905,7 @@ func avanzar(dt: float):
 				else:
 					hud.aviso(Copy.t("madrugada.heladera_apagada"))
 		"alarma":
-			if reloj > 3.1 and not gente.en_camino("mariana"):
+			if reloj > DEMORA_GOLPES and not gente.en_camino("mariana"):
 				audio.play_fx("golpes", CHAPA + Vector3.UP)
 				# Aunque Nico la haya silenciado enseguida, él ya la escuchó.
 				if sono:
@@ -1838,8 +1954,16 @@ func avanzar(dt: float):
 			elif tramo == 4 and reloj > marca + 6.0:
 				cambio("retirada", "", Copy.t("madrugada.mariana_colgo_vienen"))
 		"retirada":
-			if tramo == 0 and reloj > 3.5:
+			correr_hora(dt, 220.0, RETIRADA + 19.0)
+			if tramo == 0 and reloj > 8.0:
 				tramo = 1
+				audio.play_fx("nudillos", PANO + Vector3.UP)
+			elif tramo == 1 and reloj > 21.0:
+				tramo = 2
+				if pidio != "sergio":
+					audio.play_fx("motor", CAMIONETA)
+			elif tramo == 2 and reloj > RETIRADA:
+				tramo = 3
 				gente.vigilar("hombre", null, false)
 				caminar("hombre", [Vector3(.3, 0, -5.6), PLAYA, CONDUCTOR], 0.0)
 				hud.aviso(
@@ -1850,12 +1974,12 @@ func avanzar(dt: float):
 					),
 					4.0
 				)
-			elif tramo == 1 and not gente.en_camino("hombre"):
-				tramo = 2
+			elif tramo == 3 and not gente.en_camino("hombre"):
+				tramo = 4
 				gente.ocultar("hombre")
 				audio.play_fx("portazo", CONDUCTOR)
 				trasladar("ruta")
-			elif tramo == 2 and not playa.moviendo:
+			elif tramo == 4 and not playa.moviendo:
 				cambio("planilla", "03:41", Copy.t("madrugada.renault_doblo_hacia"))
 		"fin":
 			# Mismos carteles que la entrada; el diario dura el doble.
@@ -1923,6 +2047,14 @@ func texto_accion(id: String) -> String:
 		"planilla/planilla_relevo": Copy.t("guia.accion.planilla.planilla_relevo"),
 		"arqueo/caja": Copy.t("guia.accion.arqueo.caja")
 	}
+	if etapa == "descanso" and tramo == 2 and id == "fijo" and not consulte_vale:
+		return Copy.t("mariana.consultar")
+	if etapa == "termo" and tramo > 0 and id in ["ventana", "hombre"]:
+		return (
+			Copy.t("madrugada.observar")
+			if le_pregunte or tramo < 3 or gente.en_camino("hombre")
+			else Copy.t("madrugada.preguntar")
+		)
 	if id == "fijo" and etapa in PEDIR_AYUDA and pidio == "":
 		return Copy.t("guia.accion.pedir_ayuda")
 	if etapa in ["turno", "tareas"]:
@@ -2109,6 +2241,13 @@ func accion(id: String) -> bool:
 				cambio("caja", "", Copy.t("mariana.bxr_406_anote"))
 			elif etapa == "saludo":
 				return accion("mariana")
+			elif etapa == "descanso" and tramo == 2:
+				if not mirado_renault:
+					mirado_renault = true
+					medir("mariana:renault")
+					hud.aviso(Copy.t("mariana.renault_madre") if charla_viaje else Copy.t("mariana.renault"), 5.0)
+				else:
+					hud.aviso(Copy.t("mariana.no_interrumpir"))
 			elif (
 				etapa
 				in ["importe", "cargando", "pico", "caja", "ticket", "favor", "descanso", "ruben", "envases", "cierre"]
@@ -2173,9 +2312,7 @@ func accion(id: String) -> bool:
 				return false
 		"monitor":
 			if etapa == "monitor":
-				playa.campera(true)
-				trasladar("dos")
-				cambio("regresa", "03:17", Copy.t("madrugada.otra_vez_mismo"))
+				cambio("regresa")
 			return false
 		"hombre", "ventana":
 			match etapa:
@@ -2188,6 +2325,20 @@ func accion(id: String) -> bool:
 						"hombre"
 					)
 				"termo":
+					if tramo > 0:
+						if le_pregunte or tramo < 3 or gente.en_camino("hombre"):
+							hud.aviso(Copy.t("madrugada.vidrio.ronda"))
+						else:
+							le_pregunte = true
+							medir("hombre:pregunta")
+							hablar(
+								"ronda",
+								Copy.t("quien.hombre"),
+								Copy.t("madrugada.ronda"),
+								[Copy.t("madrugada.ronda.r1"), Copy.t("madrugada.ronda.r2")],
+								"hombre"
+							)
+						return true
 					var linea := Copy.t("madrugada.termo")
 					if callado and not revelo_el:
 						revelo_el = true
@@ -2207,7 +2358,17 @@ func accion(id: String) -> bool:
 						)
 					)
 		"fijo":
-			if etapa == "llamada":
+			if etapa == "descanso" and tramo == 2 and not consulte_vale:
+				consulte_vale = true
+				medir("mariana:consulta")
+				audio.play_fx("tecla", FIJO)
+				hablar(
+					"ser_vale",
+					Copy.t("quien.sergio_telefono"),
+					Copy.t("mariana.ser_vale"),
+					[Copy.t("mariana.ser_vale.r1"), Copy.t("mariana.ser_vale.r2")]
+				)
+			elif etapa == "llamada":
 				audio.descolgar()
 				hablar(
 					"fijo", Copy.t("quien.mariana_telefono"), Copy.t("madrugada.fijo"), [Copy.t("madrugada.fijo.r1")]

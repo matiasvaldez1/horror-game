@@ -226,7 +226,7 @@ func ejecutar():
 	tecla(KEY_E)
 	verificar(j.local.lugares[lata].lleno, "la lata vuelve a la heladera")
 
-	# --- La entrega: el atado y la cola grande. Se los lleva y deja diez mil.
+	# --- La entrega: el atado y la cola grande. Se los lleva y deja diez pesos.
 	var atado := await sacar("cigarrera", "derbi")
 	await a_la_bandeja()
 	await correr(1.5)
@@ -240,7 +240,7 @@ func ejecutar():
 	verificar(not m.cuerpos[atado].visible and not m.cuerpos[cola].visible, "se llevó el atado y la cola")
 	verificar(m.vendidos.has(atado) and m.vendidos.has(cola), "los huecos quedan vendidos")
 	verificar(m.billete.visible and m.en_bandeja().has(m.billete), "deja el billete en la bandeja")
-	verificar(m.vuelto == 3300, "vuelto de tres trescientos")
+	verificar(m.pago == 1000 and m.vuelto == 330, "paga diez y recibe tres con treinta")
 	await foto("bandeja_plata")
 
 	# --- El cobro: marcar el importe, guardar la plata y dar el vuelto.
@@ -248,12 +248,12 @@ func ejecutar():
 	tecla(KEY_E)
 	verificar(o.mano == m.billete, "agarrar el billete")
 	var texto := await mirar(CAJA_DESDE, j.local.visor.global_position + Vector3(0, -.11, .1))
-	verificar(texto == "Marcar $ 6.700 y abrir el cajón", "prompt para marcar: " + texto)
+	verificar(texto == "Marcar $ 6,70 y abrir el cajón", "prompt para marcar: " + texto)
 	tecla(KEY_E)
 	await cuadros(3)
 	verificar(j.local.visor.text.length() in [1, 2, 3], "el visor se escribe tecla por tecla: " + j.local.visor.text)
 	await cuadros(40)
-	verificar(j.local.visor.text == "6.700,00", "el visor marca 6.700,00: " + j.local.visor.text)
+	verificar(j.local.visor.text == "6,70", "el visor marca 6,70: " + j.local.visor.text)
 	verificar(m.cajon_abierto and m.cajon.position.z > m.CAJON.z + .2, "se abre el cajón")
 	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
 	verificar(texto == "Guardar la plata en el cajón", "prompt para guardar: " + texto)
@@ -268,7 +268,7 @@ func ejecutar():
 	verificar(m.guardado and not m.billete.visible and o.mano == null, "la plata queda en el cajón")
 	verificar(h.cliente == "cobrar", "sin vuelto todavía no termina")
 	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
-	verificar(texto == "Sacar el vuelto  ·  $ 3.300", "prompt del vuelto: " + texto)
+	verificar(texto == "Sacar el vuelto  ·  $ 3,30", "prompt del vuelto: " + texto)
 	tecla(KEY_E)
 	verificar(o.mano == m.cambio, "el vuelto en la mano")
 	# Bug: el vuelto soltado en el cajón abierto lo atravesaba y quedaba debajo de la máquina.
@@ -277,7 +277,7 @@ func ejecutar():
 	await cuadros(30)
 	verificar(not m.cambio.visible and not m.vuelto_sacado, "el vuelto soltado en el cajón vuelve adentro")
 	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
-	verificar(texto == "Sacar el vuelto  ·  $ 3.300", "se puede volver a sacar: " + texto)
+	verificar(texto == "Sacar el vuelto  ·  $ 3,30", "se puede volver a sacar: " + texto)
 	tecla(KEY_E)
 	verificar(o.mano == m.cambio, "el vuelto otra vez en la mano")
 	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)

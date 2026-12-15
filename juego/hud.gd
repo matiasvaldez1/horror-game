@@ -6,6 +6,7 @@ var prompt: Label
 var texto: Label
 var tiempo := 0.0
 var menu: ColorRect
+var controles_pausa: Label
 var seguir: Button
 var boton_ajustes: Button
 var confirma: ColorRect
@@ -150,7 +151,8 @@ func montar(juego):
 				if juego.dev:
 					juego.dev.abrir()
 		)
-	rotulo(menu, Copy.t("pausa.controles"), Vector2(0, 448), Vector2(1152, 112), 13, true)
+	controles_pausa = rotulo(menu, "", Vector2(0, 448), Vector2(1152, 112), 13, true)
+	actualizar_controles(juego.nico.movimiento)
 	# «¿Seguro?» antes de volver al título o salir. Va en la raíz porque en la portada el HUD está oculto.
 	confirma = rect(juego, Vector2.ZERO, Vector2(1152, 648), Color("#06090cf2"))
 	confirma.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -161,6 +163,11 @@ func montar(juego):
 	confirma_no = boton(confirma, Copy.t("pausa.no"), 370, func(): responder_confirma(false))
 	for b in [confirma_si, confirma_no]:
 		b.mouse_entered.connect(b.grab_focus)
+
+
+func actualizar_controles(movimiento: String):
+	if controles_pausa:
+		controles_pausa.text = Copy.t("pausa.controles", {"movimiento": movimiento})
 
 
 func confirmar(fn: Callable):

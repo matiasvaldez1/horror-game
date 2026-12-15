@@ -259,6 +259,9 @@ var _timbre: AudioStreamPlayer3D
 var _bolsillo := Vector3.ZERO
 var _samples: Dictionary = {}
 var _inside := true
+var puertas: Dictionary = {}
+var _abertura := 0.0
+var _aislado := 0.0
 var compresor: AudioStreamPlayer3D
 var canilla: AudioStreamPlayer3D
 var _rain: AudioStreamPlayer
@@ -495,11 +498,27 @@ func _process(delta: float) -> void:
 		elif z <= 0.001 and _zumbido.playing:
 			_zumbido.stop()
 		_tubos.volume_db = -26.0 - 30.0 * z / db_to_linear(-16.0)
-	var target := 0.0 if _inside else 1.0
+	# La lluvia entra por los vanos con una transición breve al abrir o cerrar.
+	var paso := 0.0
+	var p := _player.global_position
+	if _inside:
+		for id in puertas:
+			var d: Dictionary = puertas[id]
+			if d.abierta:
+				var distancia := p.distance_to((d.area as Node3D).global_position)
+				paso = maxf(paso, 1.0 - smoothstep(1.0, 5.0, distancia))
+	var al_fondo := _inside and p.x >= 5.0
+	_abertura = move_toward(_abertura, paso, delta * 1.9)
+	_aislado = move_toward(_aislado, 1.0 if al_fondo else 0.0, delta * 1.4)
+	var target := .42 * _abertura if _inside else 1.0
+	var pared := _aislado * (1.0 - _abertura)
+	compresor.volume_db = -18.0 - 9.0 * _aislado
+	_motor.attenuation_filter_cutoff_hz = lerpf(6800, 1600, pared)
+	_truck.attenuation_filter_cutoff_hz = lerpf(6100, 1200, pared)
 	_wet_mix = move_toward(_wet_mix, target, delta * 1.45)
 	# Medido en la caja: con -14/-18 la lluvia tapaba la radio (8 dB arriba) y las voces (6 dB); con 4 dB menos queda a la par.
 	_rain.volume_db = -18.0 + lluvia_db + linear_to_db(maxf(0.001, _wet_mix))
-	_window.volume_db = -22.0 + lluvia_db * 0.8 + linear_to_db(maxf(0.001, 1.0 - _wet_mix))
+	_window.volume_db = -22.0 - 5.0 * pared + lluvia_db * 0.8 + linear_to_db(maxf(0.001, 1.0 - _wet_mix))
 	# Afuera el viento suena entero; adentro llega grave y tapado por los vidrios.
 	_viento.volume_db = GAIN.clima_viento + linear_to_db(maxf(0.0005, viento * _wet_mix))
 	_viento_adentro.volume_db = GAIN.clima_viento_adentro + linear_to_db(maxf(0.0005, viento * (1.0 - _wet_mix)))
@@ -507,9 +526,16 @@ func _process(delta: float) -> void:
 	for s in _silbidos:
 		s.volume_db = GAIN.clima_silbido + linear_to_db(maxf(0.0005, silbido))
 		s.max_db = s.volume_db
+
+
+# El vehículo y su colisión avanzan al mismo ritmo aunque baje la tasa de dibujo.
+func _physics_process(delta: float):
+	if not _truck:
+		return
+	var pared := _aislado * (1.0 - _abertura)
 	if _truck.playing:
 		_truck.global_position.x += CAMION_VEL * delta
-		_truck.volume_db = lerpf(-17.0, -11.0, _wet_mix)
+		_truck.volume_db = lerpf(-17.0, -11.0, _wet_mix) - 4.0 * pared
 		# Un Doppler simple: más agudo mientras se acerca, más grave cuando se aleja.
 		var hacia := (_player.global_position - _truck.global_position).normalized()
 		_truck.pitch_scale = 343.0 / (343.0 - CAMION_VEL * hacia.x)
@@ -636,8 +662,14 @@ func set_inside(inside: bool) -> void:
 func step(pos: Vector3, inside: bool) -> void:
 	_last_step = (_last_step + _rng.randi_range(1, 3)) % 4
 	var id := ("baldosa" if inside else "piedra") + str(_last_step)
+	var asfalto := not inside and pos.z < -19 and pos.z > -28
 	var voice := _uno(id, pos, -13.0, 2.0)
 	voice.pitch_scale = _rng.randf_range(0.94, 1.06)
+	if asfalto:
+		voice.pitch_scale *= .82
+		voice.volume_db -= 2.5
+	elif inside and pos.x >= 5:
+		voice.pitch_scale *= 1.09
 	voice.play()
 
 
@@ -646,3 +678,4 @@ func apagar() -> void:
 		if fuente is AudioStreamPlayer3D or fuente is AudioStreamPlayer:
 			fuente.stop()
 	set_process(false)
+	set_physics_process(false)

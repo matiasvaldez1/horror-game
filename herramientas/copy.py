@@ -183,7 +183,7 @@ def escribir_indice(textos, usos):
         if len(resumen) > 60:
             resumen = resumen[:57] + "…"
         donde = ", ".join(usos.get(clave, ["sin uso"]))
-        out.append(f"- `{clave}` — juego/copy/textos.md:{linea} — {donde}  \n  {resumen}")
+        out.append(f"- `{clave}` — juego/copy/textos.md:{linea} — {donde}<br>\n  {resumen}")
     INDICE.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 

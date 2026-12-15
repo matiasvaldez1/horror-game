@@ -1,0 +1,25 @@
+prueba_afueras 0 fallos: 0
+prueba_ajustes 0 Ajustes · fallos 0
+prueba_caras 0 CARAS | fallos 0
+prueba_circuito 0 CIRCUITO | fallos 0
+prueba_clima 0 CLIMA | fallos 0
+prueba_copy 0 COPY | textos 1043 | usadas 1043 | fallos 0
+prueba_dev 0 DEV | 21 escenas | errores=0
+prueba_dialogos 0 DIÁLOGOS | fallos=0
+prueba_gomeria 0 GOMERIA | fallos 0
+prueba_inquietud 0 prueba_inquietud: 0 fallos
+prueba_interacciones 0 Interacciones · fallos 0
+prueba_luces 0 LUCES | fallos 0
+prueba_mate 0 Mate · fallos 0
+prueba_mostrador 0 MOSTRADOR | fallos: 0
+prueba_objetos 0 Objetos · fallos 0
+prueba_perro 0 PERRO | fallos 0
+prueba_personas 0 PERSONAS | errores=0
+prueba_radio 0 RADIO | fallos 0
+prueba_registro 0 REGISTRO | fallos 0
+prueba_salto 0 SALTO | fallos=0
+prueba_tareas 0 TAREAS | fallos 0
+general 0 PRUEBA | recorrido y llamada | errores: 0
+historia 0 HISTORIA | alternativa=false | intermedia=false | errores=0
+alternativa 0 HISTORIA | alternativa=true | intermedia=false | errores=0
+intermedia 0 HISTORIA | alternativa=false | intermedia=true | errores=0

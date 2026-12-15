@@ -1537,6 +1537,8 @@ func _aviso(clave: String, espera: float, dura := 4.0) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	if j:
+		_camion_mover(dt)
 	if not j or not activo:
 		return
 	_t += dt
@@ -1595,7 +1597,6 @@ func _process(dt: float) -> void:
 	if _todos_pendiente and j.ui.modo == "" and j.lectura == "":
 		_todos_pendiente = false
 		j.hud.aviso(TEXTOS.todos, 5.0)
-	_camion_mover(dt)
 	_lluvia_seguir()
 	var c = j.clima
 	var v: Vector3 = c.viento if c else Vector3.ZERO

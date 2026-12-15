@@ -48,7 +48,69 @@ F1   Panel de desarrollo
 14 NOV 2006
 
 `portada.version`
-PRUEBA  {version}
+DEMO  {version}
+
+`portada.marca`
+MADRUGADA
+
+`portada.antologia`
+Historias de terror argentinas
+
+`portada.episodio`
+EPISODIO 01
+
+`portada.creditos`
+Créditos
+
+`portada.autoria`
+Idea y dirección
+
+`portada.autor`
+matiasvaldez1
+
+`portada.desarrollo`
+Desarrollo asistido por Claude y Codex
+
+`portada.motor`
+Godot Engine  ·  godotengine.org/license
+
+`portada.fuentes`
+Tipografías
+
+`portada.licencias`
+Barlow, Oswald, Caveat y DSEG7   /   SIL Open Font License 1.1
+Special Elite   /   Apache License 2.0
+
+`portada.ver_licencias`
+Licencias y atribuciones
+
+`portada.volver_creditos`
+Volver a créditos
+
+`portada.desplazar`
+Flechas o rueda para desplazarte
+
+`portada.volver`
+Volver al título
+
+`portada.preparar`
+Antes del turno
+
+`portada.aviso`
+Esta historia trata situaciones de acoso y violencia de pareja.
+Hay destellos de luz y sonidos repentinos.
+
+`portada.auriculares`
+Te recomendamos jugar con auriculares.
+
+`portada.calibrar`
+Ajustá el brillo hasta que apenas puedas distinguir el primer rectángulo.
+
+`portada.flechas`
+Usá las flechas o arrastrá la barra. Podés cambiarlo después en Ajustes.
+
+`portada.continuar`
+Continuar
 
 
 ## Relato de entrada
@@ -769,8 +831,8 @@ Mirar el Renault
 `mundo.prompt.leer_cartel_ruta`
 Leer cartel de la ruta
 
-`mundo.caja.treinta_mil_super`
-Treinta mil de súper. Quedó anotado en la cuenta del taller.
+`mundo.caja.treinta_super`
+Treinta pesos de súper. Quedó anotado en la cuenta del taller.
 
 `mundo.caja.caja_estaba_cero`
 La caja estaba en cero. Todavía no había vendido nada.
@@ -791,15 +853,15 @@ YPN    /    Duplicado  000842
 RUTA NACIONAL 3     ·     KM 412
 14 NOV 2006                       {hora}
 
-Surtidor 2    /    Súper          14,29 L
+Surtidor 2    /    Súper          15,88 L
 Patente                           BXR 406
 
-Cuenta corriente            $ 30.000,00
+Cuenta corriente            $ 30,00
 
 {pie}
 
 `mundo.monitor.camara_01_playon`
-Cámara 01    /    Playón
+Cámara 02    /    Playón
 
 `mundo.monitor.desde_aca_veia`
 Desde acá se veía el surtidor dos.
@@ -849,8 +911,8 @@ Ruta 3, kilómetro 412. A esta hora pasaban más camiones que autos.
 `mundo.surtidor1.este_no_habia`
 Este no se había usado en toda la noche.
 
-`mundo.surtidor1.super_14_29`
-Súper  ·  14,29 litros  ·  $ 30.000,00
+`mundo.surtidor1.carga_super`
+Súper  ·  15,88 litros  ·  $ 30,00
 
 `mundo.surtidor1.visor_dos_estaba`
 El visor del dos estaba en cero. Todavía no había cargado a nadie.
@@ -1295,11 +1357,11 @@ Hay algo abajo de la persiana. Así no baja.
 Gomería El Cruce    /    Libro de trabajos
 
 `gomeria.sabado_11_mendez`
-Sábado 11  —  Méndez, acoplado. Dos recapadas. Debe $ 40.000.
+Sábado 11  —  Méndez, acoplado. Dos recapadas. Debe $ 40.
 
 Domingo 12  —  Cerrado.
 
-Lunes 13  —  Camioneta F-100 gris, parche goma trasera. $ 8.000.
+Lunes 13  —  Camioneta F-100 gris, parche goma trasera. $ 8.
 Pagó un tipo de campera de cuero. Preguntó si por acá paraba un Renault 9 blanco. Dijo que era de la señora.
 No le dije nada. Se quedó un rato mirando la ruta.
 
@@ -1373,11 +1435,11 @@ Levanté el pico. ¿Cuánto me había pedido?
 
 `mariana.importe.r1`
 > responde Nico
-$ 20.000
+$ 20
 
 `mariana.importe.r2`
 > responde Nico
-$ 30.000
+$ 30
 
 `mariana.importe.r3`
 > responde Nico
@@ -1403,7 +1465,7 @@ Imprimí el vale. Faltaba darle la copia de la izquierda.
 
 `mariana.chapa`
 > Caja  /  Cuenta del taller
-Súper · 14,29 litros · $ 30.000,00. ¿Qué patente va en el vale?
+Súper · 15,88 litros · $ 30,00. ¿Qué patente va en el vale?
 
 `mariana.chapa.r1`
 > responde Nico
@@ -1439,6 +1501,66 @@ Para nada. Al costado del cartel hay lugar.
 > responde Nico
 Te pongo una alarma en mi celular.
 
+`mariana.promesa.r2`
+> responde Nico
+¿Tenés que llegar a algún lado temprano?
+
+`mariana.viaje`
+> Mariana
+Mi vieja abre la panadería a las cinco. Quiero estar cuando saque los primeros libritos. Los de las seis ya son de ayer, dice ella.
+
+`mariana.viaje.r1`
+> responde Nico
+¿Te está esperando?
+
+`mariana.viaje.r2`
+> responde Nico
+¿Y por qué no viajaste de día?
+
+`mariana.madre`
+> Mariana
+No sabe que voy. Si le aviso, se queda toda la noche en la cocina con la radio bajita, a ver si escucha el auto.
+
+`mariana.desvio`
+> Mariana
+De día me conocen todos los del taller. Mañana a primera hora ya se iba a enterar… Bueno. Mejor así.
+
+`mariana.descanso`
+Se estacionó al costado. Podía consultar con Sergio lo del vale por el fijo.
+
+`mariana.consultar`
+Llamar a Sergio por el vale
+
+`mariana.ser_vale`
+> Sergio  /  Por teléfono
+¿Nico? Sí, el del Vasco va a la carpeta azul. ¿Qué pasó? ¿No te firmó la chica?
+
+`mariana.ser_vale.r1`
+> responde Nico
+¿Cómo sabés que era una chica?
+
+`mariana.ser_vale.r2`
+> responde Nico
+¿Guardo las dos copias?
+
+`mariana.ser_viaje`
+> Sergio  /  Por teléfono
+Llamó un tipo a casa por eso. Que se le quedó la mujer en la ruta. Le dije que hasta que me fui no había parado nadie.
+
+`mariana.ser_vuelto`
+> Sergio  /  Por teléfono
+Una para ella y una para nosotros. Dásela en mano. Ya me vinieron a pedir duplicados y después andan revisando quién cargó y a qué hora.
+
+`mariana.ser_vale_fin.r1`
+> responde Nico
+Ah, bueno. Gracias, Sergio.
+
+`mariana.renault`
+Se había hecho un ovillo en el asiento de atrás. Apenas se le veía el sol de la campera.
+
+`mariana.renault_madre`
+Dormía hecha un ovillo en el asiento de atrás. A las cinco salían los libritos.
+
 `mariana.promesa.despues`
 [C]  Abrir el celular y programar las 03:30.
 
@@ -1452,6 +1574,9 @@ Quedate tranquila. A las tres y media.
 
 
 ## 01:45 · Rubén y los envases
+
+`ruben.golpes_abierta`
+[ Dos golpes cortitos contra la chapa corrida. Rubén esperaba en el umbral. ]
 
 `ruben.dos_golpes_puerta`
 [ Dos golpes en la puerta de chapa del depósito ]
@@ -1621,10 +1746,10 @@ Pide por la ventanilla, paga y comenta la camioneta.
 —Un Derbi y una Cola-Coca grande, pibe. En la bandeja.
 
 `camionero.te_deje_diez`
-—Te dejé diez lucas en la bandeja, pibe.
+—Te dejé diez pesos en la bandeja, pibe.
 
-`camionero.son_tres_trescientos`
-—Son tres trescientos de vuelto, pibe.
+`camionero.son_tres_con_treinta`
+—Son tres con treinta de vuelto, pibe.
 
 `camionero.golpean_ventanilla_izquierda`
 [ Golpean la ventanilla, a la izquierda de la entrada ]
@@ -1889,9 +2014,41 @@ Gracias. Che… ¿No tendrás otra llave del baño? Está ocupado hace rato.
 `madrugada.termo.callado`
 Gracias. La señora duerme atrás, ¿viste? Che… ¿No tendrás otra llave del baño? Está ocupado hace rato.
 
+`madrugada.observar`
+Mirar al hombre
+
+`madrugada.preguntar`
+Hablar con el hombre
+
+`madrugada.ronda_pano`
+[ Dos golpecitos, más a la derecha ]
+
+`madrugada.vidrio.ronda`
+Miraba por encima de mi hombro, para el lado del depósito.
+
+`madrugada.ronda`
+> El hombre
+¿Siempre estás vos solo a esta hora?
+
+`madrugada.ronda.r1`
+> responde Nico
+¿Por qué? ¿Necesitás algo más?
+
+`madrugada.ronda.r2`
+> responde Nico
+El encargado anda por ahí.
+
+`madrugada.ronda_auto`
+> El hombre
+No, nada. Me pareció que había alguien más. Recién, cuando pasé por atrás.
+
+`madrugada.ronda_auto.r1`
+> responde Nico
+Debe haber sido el perro.
+
 `madrugada.termo.r1`
 > responde Nico
-Se traba de adentro. Ahí me están llamando.
+Se traba de adentro. No tengo otra.
 
 `madrugada.telefono_dejo_sonar`
 El teléfono dejó de sonar. Escuché una voz en la puerta de servicio.
@@ -2159,7 +2316,7 @@ Anotar lo que pasó y firmar
 
 `final.arqueo`
 > Caja  /  Arqueo
-Treinta mil de súper en la cuenta del taller. El resto, en cero. Afuera, alguien seguía parado contra el vidrio.
+Treinta pesos de súper en la cuenta del taller. Afuera, alguien seguía parado contra el vidrio.
 
 `final.arqueo.r1`
 > responde Nico
@@ -2205,6 +2362,9 @@ Nadie le había hablado de ninguna señora esa noche. La nombró él solo, del o
 `final.amanecer.0430_conto`
 Mariana no volvió a preguntarme por la alarma. Yo tampoco supe qué decirle.
 
+`final.amanecer.panaderia`
+Mariana llamó a la panadería desde el fijo. «Má, soy yo». Se quedó escuchando un rato. «Sí, ya sé que siguen calientes».
+
 `final.amanecer.0600`
 Sergio llegó con el termo lleno. Leyó la planilla dos veces, firmó abajo de la mía y me cebó un mate.
 
@@ -2218,7 +2378,7 @@ Mariana se fue a las siete, en un remís, con el ticket del taller en el bolsill
 A Mariana se la llevó el móvil. Nunca supe a dónde.
 
 `final.seguir.0540`
-Terminé el arqueo. Treinta mil de súper en la cuenta del taller. Cerraba justo, al centavo.
+Terminé el arqueo. Treinta pesos de súper en la cuenta del taller. Cerraba justo, al centavo.
 
 `final.seguir.0552_encaro`
 No le conté a nadie lo de la F-100. Al libro de la gomería no lo volví a abrir.
@@ -2258,8 +2418,11 @@ E   Seguir
 `final.turno_noche`
 TURNO NOCHE
 
+`final.gracias`
+Gracias por jugar el primer episodio.
+
 `final.pie`
-Prueba {version}   ·   Ruta 3, km 412   ·   14 NOV 2006
+MADRUGADA   /   FIN DE LA DEMO   ·   {version}
 
 
 ## Nombres en los diálogos
@@ -2714,10 +2877,10 @@ BALANSUR   86
 `cartel.industria_argentina`
 INDUSTRIA ARGENTINA
 
-`cartel.parche_8_000`
-PARCHE ....... $ 8.000
-CÁMARA ...... $ 25.000
-BALANCEO .... $ 6.000
+`cartel.pizarra_gomeria`
+PARCHE ....... $ 8
+CÁMARA ...... $ 25
+BALANCEO .... $ 6
 NO FIAMOS
 
 `cartel.caja_efectivo`
@@ -2768,7 +2931,7 @@ IMPORTE  $
 LITROS
 
 `cartel.surtidor_precio`
-PRECIO POR LITRO   {precio}
+PRECIO POR LITRO   $ {precio}
 
 `cartel.super`
 SÚPER
@@ -2850,7 +3013,7 @@ Esperá un momento.
 Ya cerraste. Prepará un café en el extremo izquierdo del mostrador.
 
 `guia.ronda.importe`
-Mariana pidió treinta mil de súper.
+Mariana pidió treinta pesos de súper.
 
 `guia.ronda.patente`
 Patente anotada en la mano     BXR 406
@@ -2962,6 +3125,9 @@ Se repiten como aviso si el jugador se traba (antes de las 03:12).
 
 `objetivo.relevo`
 Sergio me esperaba del otro lado del mostrador para hacer el relevo.
+
+`turno.respiro`
+Basura y piso, listo. Podía cebarme unos mates hasta que cayera alguien.
 
 `objetivo.turno`
 Sergio quería la basura y el piso hechos antes de que caiga alguien. La lista está al lado de la caja.
@@ -3104,7 +3270,7 @@ Fuerza  {barra}
 Mouse  Girar    Rueda  Acercar    T  Enderezar
 
 `ayuda.clic_tirar_clic`
-Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+Q  Dejar    Clic der.  Inspeccionar    Clic  Tirar
 
 
 ## Celular
@@ -3212,7 +3378,7 @@ Había tono. Dejé el tubo en su lugar.
 TURNO NOCHE
 
 `pausa.subtitulo`
-Despertame a las tres y media    /    Prueba {version}
+MADRUGADA    /    Episodio 01    ·    Demo {version}
 
 `pausa.volver_turno`
 Volver al turno
@@ -3242,13 +3408,25 @@ No
 F1    Panel de desarrollo
 
 `pausa.controles`
-WASD   Caminar     Shift   Apurar     Mouse   Mirar     E o clic   Usar o agarrar
+{movimiento}   Caminar     Shift   Apurar     Mouse   Mirar     E o clic   Usar o agarrar
 Con algo en la mano:   Clic   Tirar     Clic der.   Mirar y girar     Z X o Shift+Rueda   Girar     T   Enderezar     R   Usar     Q   Dejar
 Trapeador, escoba y rejilla:   Mantené el clic para usarlos, no se tiran     E sostenida   Reponer de a uno
 C   Celular    Tab   Turno     F11   Pantalla completa     Esc   Pausa
 
 
 ## Ajustes
+
+`ajustes.brillo`
+Brillo
+
+`ajustes.movimiento`
+Teclas para caminar
+
+`ajustes.retro`
+Líneas de TV
+
+`ajustes.pasos_camara`
+Intensidad del balanceo
 
 `ajustes.general`
 General
@@ -3326,7 +3504,7 @@ Pantalla completa
 Tamaño de texto
 
 `ajustes.calidad`
-Calidad gráfica
+Calidad
 
 `ajustes.calidad_ayuda`
 Baja: sin suavizado ni sombras, vista al 75 % y menos lluvia y pasto. Para computadoras con video integrado.

@@ -90,8 +90,19 @@ func cortar():
 
 
 func _asomarse(lado: Vector2):
-	j.nico.cam.position.x = lado.x
-	j.nico.cam.position.z = lado.y
+	var nico = j.nico
+	# Desde posiciones raras al lado de una pared, recortar la asomada antes de
+	# que la lente la atraviese. La salida también puede coincidir con un paso.
+	if not lado.is_zero_approx():
+		var origen: Vector3 = nico.to_global(Vector3.UP * nico.cam.position.y)
+		var destino: Vector3 = nico.to_global(Vector3(lado.x, nico.cam.position.y, lado.y))
+		destino += origen.direction_to(destino) * .085
+		var espacio: PhysicsDirectSpaceState3D = nico.get_world_3d().direct_space_state
+		var r := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(origen, destino, 1))
+		if not r.is_empty():
+			lado = lado.limit_length(maxf(0.0, origen.distance_to(r.position) - .085))
+	nico.cam.position.x = lado.x
+	nico.cam.position.z = lado.y
 
 
 func _cerca() -> bool:
@@ -132,7 +143,9 @@ func _process(dt: float):
 	_ubicar_barras()
 	if not _cerca():
 		return
-	var e := smoothstep(0.0, 1.0, foco)
+	# La mirada llega primero. El cambio de focal termina un instante después.
+	var e := smoothstep(0.0, .87, foco)
+	var zoom := smoothstep(.15, 1.0, foco)
 	# Al hablar desde la caja, Nico se asoma por el costado del visor.
 	# El cuerpo queda quieto y el rayo de uso sigue saliendo de la cámara.
 	var lado := Vector2.ZERO
@@ -148,7 +161,9 @@ func _process(dt: float):
 	var hacia: Vector3 = _ojos - nico.cam.global_position
 	var distancia := hacia.length()
 	var plano := clampf(52.0 - (distancia - 1.35) * 19.0, 36.0, 60.0)
-	var meta := minf(38.0 if caja else plano, nico.campo_visual)
+	# En una charla casi cara a cara se abre el plano incluso detrás de la caja.
+	var cerca := 1.0 - smoothstep(.45, .95, distancia)
+	var meta := minf(lerpf(38.0 if caja else plano, nico.campo_visual, cerca), nico.campo_visual)
 	# El lente cambia más despacio todavía: si el otro retrocede, el plano se abre sin zoom brusco.
 	_lente = meta if _lente <= 0.0 else lerpf(_lente, meta, 1.0 - exp(-dt * 1.5))
 	var lente := _lente
@@ -166,4 +181,4 @@ func _process(dt: float):
 	nico.rotation.y = lerp_angle(_yaw0, yaw, e)
 	nico.cam.rotation.x = lerpf(_pitch0, pitch, e)
 	nico.cam.rotation.z = 0.0
-	nico.cam.fov = lerpf(_fov0, lente, e)
+	nico.cam.fov = lerpf(_fov0, lente, zoom)

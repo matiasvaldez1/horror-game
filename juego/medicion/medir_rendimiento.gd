@@ -4,6 +4,7 @@ extends SceneTree
 ##   "./Jugar Turno Noche.command" --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd
 ## Opciones (después de --): --segundos 4  --vsync  --csv <ruta>  --presupuesto  --calidad Alta|Media|Baja
 ##   --msaa 0|2|4|8  --escala 0.5..1  --sin-etapas  --desglose
+##   --sin-presentar  dibuja cada cuadro en GPU aunque macOS tape la ventana, sin presentarlo al escritorio
 ##   --sin-luces (el mundo sin luces.gd, para comparar; la calidad también llega a luces.gd)
 ## Con --presupuesto sale con código 1 si alguna vista pasa los topes de PRESUPUESTO, si un tirón pasa
 ## TIRON_MAX o si el peor cuadro de un cambio de etapa pasa ETAPA_MAX.
@@ -45,6 +46,7 @@ var filas := []
 var excedidos := []
 var sin_dibujar := []
 var _vista_rid: RID
+var dibujados_gpu := 0
 var _ajustes := "user://medir_rendimiento_%d.cfg" % OS.get_process_id()
 
 
@@ -57,6 +59,11 @@ func _initialize():
 			segundos = float(args[i + 1])
 		if args[i] == "--csv" and i + 1 < args.size():
 			csv = args[i + 1]
+	if "--sin-presentar" in args and DisplayServer.get_name() != "headless":
+		RenderingServer.render_loop_enabled = false
+		RenderingServer.frame_post_draw.connect(func(): dibujados_gpu += 1)
+		process_frame.connect(func(): RenderingServer.force_draw(false))
+		print("Medición de GPU sin presentar cuadros al escritorio.")
 	presupuesto = "--presupuesto" in args
 	call_deferred("ejecutar")
 
@@ -117,7 +124,7 @@ func medir(nombre: String):
 	var antes := Time.get_ticks_usec()
 	var fin := antes + int(segundos * 1e6)
 	var n := 0
-	var dibujados := Engine.get_frames_drawn()
+	var dibujados := Engine.get_frames_drawn() if RenderingServer.render_loop_enabled else dibujados_gpu
 	while Time.get_ticks_usec() < fin:
 		await process_frame
 		var ahora := Time.get_ticks_usec()
@@ -141,7 +148,7 @@ func medir(nombre: String):
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(_vista_rid)
 	# Con la ventana tapada o minimizada el motor sigue procesando pero no dibuja, y los monitores de
 	# render repiten las cifras del último cuadro: esa vista no se compara con el presupuesto.
-	dibujados = Engine.get_frames_drawn() - dibujados
+	dibujados = (Engine.get_frames_drawn() if RenderingServer.render_loop_enabled else dibujados_gpu) - dibujados
 	var orden := tiempos.duplicate()
 	orden.sort()
 	var suma := 0.0

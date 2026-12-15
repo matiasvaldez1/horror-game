@@ -579,6 +579,6 @@ func ejecutar():
 	await colisiones()
 
 	print("Objetos · fallos ", fallos)
-	j.sonido.apagar()
+	await j.apagar_audio_de_prueba()
 	await segundos(.2)
 	quit(0 if fallos == 0 else 1)

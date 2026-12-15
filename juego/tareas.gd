@@ -242,7 +242,7 @@ func _basura():
 	g.box(self, c + Vector3(1.4, 1.4, .7), Vector3(.09, 2.8, .09), "#424849", true)
 	g.box(self, c + Vector3(1.2, 2.72, .7), Vector3(.4, .06, .06), "#424849")
 	g.box(self, c + Vector3(1.03, 2.66, .7), Vector3(.12, .07, .12), "#ffd29a", false, 1.2)
-	_foco_contenedor = g.light(self, c + Vector3(1.03, 2.55, .7), "#ffb873", .55, 4.6)
+	_foco_contenedor = g.light(self, c + Vector3(1.03, 2.55, .7), "#ffb873", .88, 5.1)
 
 
 func _piso():

@@ -196,6 +196,8 @@ class Actor:
 	var apoyo_meta := 1.0
 	var apoyo_t := 6.0
 	var inercia := 0.0
+	var aliento := 0.0
+	var respiracion := 0.0
 	var rapidez_antes := 0.0
 	var reculando := false
 	var cerca_t := 0.0
@@ -504,7 +506,8 @@ func _uniforme(a: Actor):
 	p.forma([[.3, .226, .167], [.35, .226, .166]], "#ba5229", 10)
 	p.forma([[.535, .1, .094], [.585, .1, .092]], "#ba5229", 10)
 	p.terminar(a.cuerpo, _material, true)
-	a.mopa = _articulacion(a.pelvis, Vector3.ZERO)
+	# El secador apoya en el piso y gira con los brazos, sin heredar el ladeo de la pelvis.
+	a.mopa = _articulacion(a.pelvis.get_parent(), Vector3(0, .871, 0))
 	var arriba := Vector3(0, .55, .22)
 	var abajo := Vector3(0, -.84, .92)
 	var eje := (arriba - abajo).normalized()
@@ -949,6 +952,14 @@ func ubicar(id: String, pos: Vector3, yaw: float):
 	a.tanteo = false
 	a.ladeo = 0.0
 	a.resortes.clear()
+	# Al volver en otro tramo no arrastra la mirada ni el gesto de la escena anterior.
+	a.mira = null
+	a.escucha = 0.0
+	a.asiente = -1.0
+	a.asiente_espera = 4.0
+	a.ceno = 0.0
+	a.cejas = 0.0
+	a.sacada = Vector2.ZERO
 	a.soltar = 0.0
 	a.labio = 0.0
 	a.labio_habla = false
@@ -962,6 +973,8 @@ func ubicar(id: String, pos: Vector3, yaw: float):
 	a.vistazo = ""
 	a.reculando = false
 	a.inercia = 0.0
+	a.aliento = 0.0
+	a.respiracion = fposmod(a.tiempo * 2.08, TAU)
 	a.rapidez_antes = 0.0
 	a.cerca_t = 0.0
 	a.fijado_t = 0.0
@@ -1409,6 +1422,12 @@ func _cercania(a: Actor, dt: float):
 		a.cerca_t = 0.0
 		a.fijado_t = 0.0
 		return
+	# La distancia sola engaña cuando está del otro lado de la puerta de chapa.
+	# Consultar la vista solo al cruzar el umbral, no en cada cuadro.
+	if (a.cerca_t > .35 or a.fijado_t > 5.0) and not _ve(a.ojos.global_position, o):
+		a.cerca_t = 0.0
+		a.fijado_t = 0.0
+		return
 	if a.cerca_t > .35:
 		_reaccionar(a, "cerca", plano)
 	elif a.fijado_t > 5.0:
@@ -1457,9 +1476,10 @@ func _mover(a: Actor, dt: float):
 	a.desvio = wrapf(deseado - a.raiz.rotation.y, -PI, PI)
 	# Resorte crítico sobre el rumbo, en subpasos para tolerar cuadros largos.
 	# Vigilando gira más lento, como si no quisiera hacer ruido.
-	var andando := a.rapidez > .4
-	var w := 6.0 if andando else (3.0 if a.vigila != null else 4.4)
-	var tope := 3.4 if andando else (1.2 if a.vigila != null else 2.4)
+	# Al entrar en una curva no cambia de golpe el límite de giro al cruzar los .4 m/s.
+	var andando := smoothstep(.16, .68, a.rapidez)
+	var w := lerpf(3.0 if a.vigila != null else 4.4, 6.0, andando)
+	var tope := lerpf(1.2 if a.vigila != null else 2.4, 3.4, andando)
 	var n := maxi(1, ceili(dt * 90.0))
 	var h := dt / n
 	for k in n:
@@ -1776,7 +1796,11 @@ func _animar(a: Actor, dt: float):
 	var ancho := maxf(a.zancada, a.pisar * .13)
 	var lev := maxf(a.marcha, a.pisar * .55)
 	var ritmo := cos(a.paso * TAU) * ancho
-	var respira := sin(t * (1.6 if a.id == "hombre" else 2.08))
+	# El ciclo se acorta apenas al caminar y tarda en recuperar la calma al frenar.
+	a.aliento = lerpf(a.aliento, a.marcha, 1.0 - exp(-dt * (1.25 if a.marcha > a.aliento else .42)))
+	var pulso := (1.6 if a.id == "hombre" else 2.08) + .68 * a.aliento + .12 * sin(t * .53)
+	a.respiracion = fposmod(a.respiracion + dt * pulso, TAU)
+	var respira := sin(a.respiracion) * (1.0 + .35 * a.aliento)
 	var aire := respira * .004 * minf(c, 1.0)
 	# El peso pasa de una pierna a la otra cada tanto, más seguido en los inquietos; vigilando, nada.
 	var inquieto: float = _animo(a, "inquieto")
@@ -1882,6 +1906,8 @@ func _animar(a: Actor, dt: float):
 	_parpadear(a, dt, vigilando, v)
 	if a.mopa:
 		a.mopa.rotation.y = a.cuerpo.rotation.y
+		a.mopa.position.x = a.pelvis.position.x
+		a.mopa.position.z = .05 * sin(a.quieto_t * 4.8) * qw
 	if a.llaves:
 		a.llaves.visible = reposo == "llaves" and qw > .05
 		a.llaves.rotation.x = t * 14.0
@@ -1982,6 +2008,8 @@ func _animar(a: Actor, dt: float):
 
 # Las sílabas que ya llegaron abren la boca, cada una con su vocal; algunas marcan un golpe de la frase.
 func _silabas(a: Actor, dt: float):
+	# La sílaba recién oída conserva su ataque incluso a 30 FPS.
+	a.apertura = move_toward(a.apertura, 0.0, dt * 8.0)
 	var i := 0
 	while i < a.silabas.size():
 		a.silabas[i] -= dt
@@ -1994,7 +2022,6 @@ func _silabas(a: Actor, dt: float):
 		a.vocal = a.azar.randf_range(.8, 1.12)
 		if a.azar.randf() < (.2 if a.tono == "enfasis" else .1):
 			a.golpe = 1.0
-	a.apertura = move_toward(a.apertura, 0.0, dt * 8.0)
 	a.golpe = move_toward(a.golpe, 0.0, dt * 2.4)
 
 

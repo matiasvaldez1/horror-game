@@ -39,6 +39,6 @@ func ejecutar():
 			root.get_texture().get_image().save_png("/tmp/turno_cara_" + id + ".png")
 		print(id, "  foto ", "sí" if foto else "no")
 	print("CARAS | fallos ", fallos)
-	j.sonido.apagar()
+	await j.apagar_audio_de_prueba()
 	await create_timer(.2).timeout
 	quit(0 if fallos == 0 else 1)

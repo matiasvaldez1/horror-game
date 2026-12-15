@@ -2,11 +2,11 @@ extends SceneTree
 ## Recorrido de jugador: la partida entera desde la portada, con las entradas que tendría un jugador
 ## (WASD físicas, mouse hacia turno._input, E, clic, números) y sin saltos de escena ni atajos de tareas.
 ## La inquietud queda prendida. Registra la ayuda de pantalla, los avisos, los diálogos y la duración de
-## cada etapa en /tmp/rec09/<perfil>.log y, con ventana, guarda capturas en capturas/0.9/recorrido/.
+## cada etapa en /tmp/rec09/<perfil>.log y, con ventana, guarda capturas en capturas/1.0/recorrido/.
 ##   --perfil eficiente | explorador     --escala 2 (Engine.time_scale)
 ##   --camino x1,z1,x2,z2  imprime el camino entre dos puntos y el plano de la zona del depósito y el baño.
 const Copy = preload("res://copy.gd")
-const CARPETA := "res://../capturas/0.9/recorrido/"
+const CARPETA := "res://../capturas/1.0/recorrido/"
 const CELDA := .25
 var j
 var h
@@ -735,6 +735,9 @@ func ejecutar():
 	await esperar(3.0 if perfil == "eficiente" else 9.0)
 	await pulsar(KEY_ENTER)
 	await esperar(1.0)
+	if j.ui.ficha == "brillo":
+		await pulsar(KEY_ENTER)
+		await esperar(1.0)
 	# El relato: se lee hasta el final y se sigue con E.
 	var desde := t
 	while not j.ui.relato_listo and t - desde < 90.0:
@@ -768,7 +771,7 @@ func terminar():
 	registro.close()
 	Engine.time_scale = 1.0
 	await j.apagar_audio_de_prueba()
-	quit(0)
+	quit(int(not problemas.is_empty()))
 
 
 func explora() -> bool:
@@ -952,9 +955,14 @@ func mariana():
 	await usar(area("auto"), Vector3(4.95, 0, -6.27))
 	await esperar_etapa("caja", 30)
 	elecciones["chapa"] = 2
+	# Cruzar derecho por el vano, sin cortar en diagonal desde el auto contra el marco.
+	await ir(Vector3(0, 0, -5.15))
+	await ir(Vector3(0, 0, -3.15))
 	await usar(area("caja"), Vector3(-.16, 0, 3.45))
 	await esperar_etapa("ticket", 60)
 	await esperar(2.0)
+	if explora():
+		elecciones["promesa"] = 1
 	await usar(area("ticket"), Vector3(-.16, 0, 3.45))
 	await esperar_etapa("favor", 60)
 	await atender_dialogos()
@@ -975,6 +983,12 @@ func mariana():
 
 
 func ruben():
+	if explora():
+		await esperar(20.0)
+		await usar(area("fijo"), Vector3(1.11, 0, 3.7))
+		await atender_dialogos()
+		await usar(area("auto"), Vector3(-9.23, 0, -1.95))
+		await esperar(4.0)
 	await esperar_etapa(["ruben", "envases"], 300)
 	await esperar(2.0)
 	if h.etapa == "ruben":
@@ -1086,13 +1100,13 @@ func a_la_bandeja(zona: String, marca: String):
 	var p: Vector3 = j.local.lugares[i].pos
 	var desde := Vector3(p.x, 0, 3.95) if zona == "cigarrera" else Vector3(p.x, 0, -2.15)
 	var m = j.mostrador
+	# Comprobar el burlete al llegar: la heladera puede cerrarse durante el viaje.
+	await ir(desde)
 	if zona != "cigarrera" and not m.abierta(int(zona.trim_prefix("heladera"))):
-		await ir(desde)
 		await mirar(p)
 		await esperar(.2)
 		await pulsar(KEY_E)
 		await esperar(.6)
-	await ir(desde)
 	await mirar(p)
 	await esperar(.3)
 	anotar("   busca %s (ayuda: %s)" % [marca, j.hud.prompt.text])
@@ -1126,7 +1140,7 @@ func utileria():
 		await atender_ui()
 	await foto("utileria")
 	# El baño y la canilla.
-	await usar(area("ut_inodoro"), Vector3(10.7, 0, -2.5))
+	await usar(area("ut_inodoro"), Vector3(10.13, 0, -2.48))
 	await esperar(1.0)
 	await usar(area("espejo"), Vector3(10.0, 0, -2.2))
 	await usar(area("ut_cartel_bano"), Vector3(11.0, 0, -2.4))
@@ -1181,7 +1195,7 @@ func madrugada():
 	await usar(area("cafe"), Vector3(-3.2, 0, 3.65))
 	await esperar_etapa("termo", 20)
 	await usar(area("ventana"), Vector3(-1.44, 0, -2.46))
-	await esperar_etapa("llamada", 30)
+	await esperar_etapa("llamada", 75)
 	if explora():
 		# Duda: deja sonar el fijo.
 		await esperar_etapa("perdida", 40)
@@ -1198,7 +1212,7 @@ func madrugada():
 	await atender_dialogos()
 	await esperar_etapa("espera", 30)
 	await foto("espera")
-	await esperar_etapa("golpes", 40)
+	await esperar_etapa("golpes", 60)
 	if h.tocando:
 		await pulsar(KEY_C)
 		await esperar(.5)

@@ -297,10 +297,14 @@ func ejecutar():
 	await cuadros(15)
 	verificar(inclinacion(m.mate) < 5.0, "el mate se lleva derecho (%.0f°)" % inclinacion(m.mate))
 	j.pista()
+	verificar(j.hud.prompt.text.contains("Inspeccionar"), "la ayuda explica cómo revisar el mate")
+	o.inspeccionar(true)
+	j.pista()
 	verificar(
-		j.hud.prompt.text.contains("Z X  Girar") and j.hud.prompt.text.contains("T  Enderezar"),
+		j.hud.prompt.text.contains("Mouse  Girar") and j.hud.prompt.text.contains("T  Enderezar"),
 		"la ayuda muestra el giro: " + j.hud.prompt.text
 	)
+	o.inspeccionar(false)
 	antes = rumbo(m.mate)
 	tecla(KEY_Z)
 	await segundos(.5)
@@ -461,7 +465,7 @@ func ejecutar():
 	await sms_en_pausa()
 
 	print("Mate · fallos ", fallos)
-	j.sonido.apagar()
+	await j.apagar_audio_de_prueba()
 	await segundos(.2)
 	quit(0 if fallos == 0 else 1)
 
@@ -1117,6 +1121,11 @@ func sorbo_animado():
 ## Cortado antes de que la bombilla toque los labios no se tomó: no gasta, no suena, Nico no dice
 ## nada y el mate soltado a mitad de la subida cae desde donde se veía, sin saltar al cuerpo.
 func sorbo_sin_llegar():
+	# El audio previo corre en tiempo real incluso con --fixed-fps. Separarlo del nuevo intento.
+	var fin_audio := Time.get_ticks_msec() + 3000
+	while (suena("mate_vacio") or suena("mate_sorbo0")) and Time.get_ticks_msec() < fin_audio:
+		OS.delay_msec(10)
+		await process_frame
 	for corte in ["soltar", "dialogo", "pausa"]:
 		await de_nuevo()
 		await mirar(Vector3(.37, .02, 3.25), Vector3(.37, 1.5, 0))

@@ -20,7 +20,8 @@ const COSAS := {
 	"ut_cajas": [[Vector3(6.8, 1.1, .86), Vector3(2.9, 1.9, .06)], [Vector3(6.8, 1.1, 4.17), Vector3(2.9, 1.9, .06)]],
 	"ut_extintor": [[EXTINTOR + Vector3(-.02, .1, 0), Vector3(.24, .7, .24)]],
 	"ut_botiquin": [[BOTIQUIN + Vector3(-.05, 0, 0), Vector3(.14, .34, .42)]],
-	"ut_inodoro": [[Vector3(9.94, .43, -3.15), Vector3(.64, .2, .6)]],
+	"ut_inodoro":
+	[[Vector3(9.94, .5, -3.15), Vector3(.64, .22, .64)], [Vector3(9.94, .87, -3.45), Vector3(.51, .34, .08)]],
 	"ut_portarrollo": [[Vector3(10.31, 1.15, -3.76), Vector3(.2, .2, .16)]],
 	"ut_cartel_bano": [[Vector3(11.85, 1.42, -2.4), Vector3(.1, .6, .45)]],
 }
