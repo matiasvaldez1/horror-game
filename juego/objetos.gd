@@ -3,6 +3,9 @@ const Copy = preload("res://copy.gd")
 ## Objetos sueltos que Nico puede agarrar, mirar de cerca y revolear.
 ## Capas: 1 escenario, 2 áreas de uso, 4 objetos, 16 Nico, 32 vidrios rotos.
 
+## Durante la búsqueda el hombre escucha el impacto, no dónde Nico soltó el objeto.
+signal impacto_en_el_shop(pos: Vector3)
+
 const CAPA := 4
 const ALCANCE := 2.3
 ## Las herramientas largas van un poco a la derecha y abajo: el mango no cruza la mira.
@@ -1161,7 +1164,11 @@ func romper(b: RigidBody3D):
 func _reaccion(pos: Vector3, fuerza: float):
 	if not j.gente or not j.gente.is_inside_tree():
 		return
+	if fuerza > 3.0:
+		impacto_en_el_shop.emit(pos)
 	for id in ["ruben", "hombre"]:
+		if id == "hombre" and impacto_en_el_shop.has_connections():
+			continue
 		var nodo: Node3D = j.gente.get_node_or_null(id.capitalize())
 		if not nodo or not nodo.visible:
 			continue

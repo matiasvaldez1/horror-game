@@ -709,6 +709,7 @@ func texto_sonido(clave: String) -> String:
 			"radio_voz": Copy.t("ayuda.sonido.radio_voz"),
 			"radio_corta": Copy.t("ayuda.sonido.radio_corta"),
 			"agua": Copy.t("ayuda.sonido.agua"),
+			"campanita": Copy.t("terror24.timbre"),
 			"timbre_uno": Copy.t("ayuda.sonido.timbre_uno"),
 			"ripio": Copy.t("ayuda.sonido.ripio"),
 			"bisagra": Copy.t("ayuda.sonido.bisagra"),

@@ -1,6 +1,7 @@
 extends Node3D
 ## Señales del segundo episodio. No abren un objetivo, no toman el control
 ## de Nico y no usan el motor ni las luces de los clientes del surtidor.
+const Copy = preload("res://copy.gd")
 const Autos = preload("res://desvio_auto.gd")
 # Entre dos mojones, en el borde exterior del carril oeste.
 const BANQUINA := Vector3(-9, -.032, -26.78)
@@ -34,10 +35,23 @@ var _recular := false
 var _espia := ""
 var _quieto := 0.0
 var _visto := 0.0
+var contexto = preload("res://desvio_sobresaltos.gd").new()
+var _linea := 0.
+var _cuelga := 0.
+var _eco := AudioStreamPlayer3D.new()
 
 
 func montar(juego):
 	j = juego
+	set_process(false)
+	add_child(_eco)
+	_eco.bus = j.sonido.canal_de("fijo")
+	_eco.position = j.historia.FIJO
+	_eco.volume_db = -9.
+	_eco.unit_size = 2.
+	_eco.max_distance = 6.
+	_eco.attenuation_filter_cutoff_hz = 3400.
+	_eco.attenuation_filter_db = -24.
 	_chata = Autos.armar(j.g, "vial")
 	_chata.hide()
 	# Es una aparición a distancia. Nunca dejar un obstáculo invisible en la ruta.
@@ -74,6 +88,11 @@ func fase(id: String, retoma := false):
 		testigo.hide()
 		testigo.queue_free()
 		testigo = null
+	contexto.reiniciar()
+	_linea = 0.
+	_cuelga = 0.
+	_eco.stop()
+	set_process(false)
 	etapa = id
 	_tiempo = 0.0
 	_bocina.stop()
@@ -210,9 +229,51 @@ func _observar(dt: float):
 	j.gente._actores.hombre.area.collision_layer = 0
 
 
+func eco_disponible() -> bool:
+	return etapa == "turno" and _linea > 0.
+
+
+func atender_eco() -> bool:
+	if not eco_disponible():
+		return false
+	_linea = 0.
+	_marcar("eco")
+	j.sonido.play_fx("clic", _eco.position)
+	var radio = j.sonido.radio
+	var i: int = radio.actual() if radio and radio.encendida and radio.nivel > .05 else -1
+	if i >= 0 and radio.fuentes[i].playing:
+		var fuente: AudioStreamPlayer3D = radio.fuentes[i]
+		_eco.stream = fuente.stream
+		_eco.play(fposmod(fuente.get_playback_position() - .37, _eco.stream.get_length()))
+		j.hud.aviso(Copy.t("terror24.eco"), 4.)
+	else:
+		j.sonido.play_fx("respiracion", _eco.position)
+		j.hud.aviso(Copy.t("terror24.aire"), 4.)
+	set_process(true)
+	_cuelga = 3.6
+	return true
+
+
+# La señal de radio es un loop. Al abrir la libreta, el director deja de avanzar
+# pero la señal sigue sonando, así que cortar el tubo al empezar otra interacción.
+func _process(_dt: float):
+	if not j.pausa and (j.ui.modo != "" or j.lectura != ""):
+		_cuelga = 0.
+		_eco.stop()
+		set_process(false)
+
+
 func avanzar(dt: float):
 	if etapa == "" or j.pausa:
 		return
+	contexto.animar(j, dt)
+	if _cuelga > 0.:
+		_cuelga -= dt
+		if _cuelga <= 0.:
+			_eco.stop()
+			set_process(false)
+			j.sonido.play_fx("clic", _eco.position)
+	_linea = maxf(0., _linea - dt)
 	if is_instance_valid(testigo):
 		_vuelta(dt)
 	if j.lectura != "" or j.ui.modo != "":
@@ -236,6 +297,9 @@ func avanzar(dt: float):
 	if _chata.visible:
 		_banquina(dt)
 		return
+	if etapa == "turno" and j.desvio.vida and j.desvio.vida.atiende("vec_cliente"):
+		return
+	contexto.avanzar(self, dt)
 	if _silencio > 0 or j.tareas.frotando or j.nico.velocidad_bici > 0 or j.nico.sentado:
 		return
 	var pie: Vector3 = j.nico.position
@@ -245,8 +309,9 @@ func avanzar(dt: float):
 			if _tiempo < 18 or _hecho("timbre"):
 				return
 			var fijo: Vector3 = j.historia.FIJO
-			if pie.distance_to(fijo) < 10 and pie.distance_to(fijo) > 2.1:
+			if pie.distance_to(fijo) < 10 and (pie.distance_to(fijo) > 2.1 or _tiempo > 26):
 				j.sonido.play_fx("inq_timbre_uno", fijo)
+				_linea = 16.
 				_marcar("timbre")
 		"relevo":
 			# Esperar a que la camioneta se haya ido. No quitarle la pelota al perro.
@@ -332,7 +397,9 @@ func _retirada(dt: float, pie: Vector3):
 	# También se sale por acá cuando Nico ya llamó desde el shop. Soltar
 	# el teléfono sólo arma la escena. El movimiento de Nico la dispara.
 	if _salida < 0.0:
-		if j.lectura != "" or (j.desvio.ruta != null and j.desvio.ruta.casilla.adentro(pie)):
+		if j.lectura != "":
+			return
+		if j.desvio.ruta and j.desvio.ruta.casilla.ocupada(pie):
 			return
 		if pie.distance_to(CABINA) < 5.5:
 			return

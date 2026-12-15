@@ -1,0 +1,106 @@
+extends SceneTree
+## Llegada por la banquina, conversación opcional, elipsis y recarga en tareas.
+var j
+var v
+var d
+var vida
+var fallos := 0
+
+
+func _initialize():
+	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
+		set_meta(k, "user://vida24_%d_%s.tmp" % [OS.get_process_id(), k])
+	call_deferred("probar")
+
+
+func ver(b: bool, detalle: String):
+	if not b:
+		printerr("FALLÓ ", detalle)
+		fallos += 1
+
+
+func caminar(hasta: String):
+	for i in 1600:
+		j.gente._mover(v._pasajero, .05)
+		v._paso_pasajero(.05, j.nico.position)
+		vida._process(.05)
+		if v._estado == hasta:
+			return
+	ver(false, "esperaba " + hasta + ", quedó en " + v._estado)
+
+
+func probar():
+	change_scene_to_file("res://turno.tscn")
+	await scene_changed
+	await physics_frame
+	j = current_scene
+	j.prueba = true
+	j.poner_pausa(false)
+	j.ui.instantaneo = true
+	d = j.desvio
+	d.empezar()
+	d.seguir()
+	v = j.vecinos
+	vida = d.vida
+	j.gente.set_process(false)
+	v.set_process(false)
+	j.nico.position = Vector3(46, 0, 73)
+	vida._process(1.)
+	ver(vida._tender.is_visible_in_tree() and vida._tender.get_child_count() == 4, "ropa al sol")
+	vida._espera = .05
+	vida._process(.1)
+	ver(vida._silueta.visible, "vecino detrás de la ventana")
+	vida._process(3.)
+	ver(not vida._silueta.visible, "vecino salió del cuadro")
+	d.ir("turno", "limpiar", true)
+	j.nico.position = Vector3(-1.5, 0, -3.25)
+	caminar("viene")
+	ver(not vida.atiende("ventana"), "no se atiende de lejos")
+	ver(d.accion("vec_cliente"), "se puede saludar por la calle")
+	ver(v._pasajero.camino.is_empty(), "frena al conversar")
+	j.ui.aceptada.emit(0)
+	caminar("esperando")
+	ver(v._pasajero.raiz.position.distance_to(vida.VIDRIO) < .1, "llegó al vidrio")
+	ver(vida.atiende("ventana") and d.texto("ventana") == vida.prompt(), "prompt correcto")
+	j.nico.position = Vector3(-1.48, 0., -2.65)
+	var dir: Vector3 = Vector3(-1.48, 1.34, -4.) - j.nico.cam.global_position
+	j.nico.rotation.y = atan2(-dir.x, -dir.z)
+	j.nico.cam.rotation.x = atan2(dir.y, Vector2(dir.x, dir.z).length())
+	await physics_frame
+	await physics_frame
+	var zona = j.nico.apuntar()
+	ver(zona and zona.get_meta("id", "") == "ventana", "rayo desde el mostrador")
+	if zona:
+		j.usar(zona)
+	ver(j.ui.modo == "dialogo" and j.ui.opciones.size() == 2, "ofrece cambiar monedas")
+	j.ui.aceptada.emit(0)
+	await process_frame
+	ver(j.ui.modo == "dialogo" and j.ui.opciones.size() == 1, "agradecimiento")
+	j.ui.aceptada.emit(0)
+	ver(d.leer().datos.get("monedas", false) and d.paso == "limpiar", "registra el favor sin avanzar la historia")
+	caminar("fin")
+	ver(not v._pasajero.raiz.visible and not vida.atiende("ventana"), "libera el vidrio")
+	d.ir("turno", "limpiar", true)
+	ver(v._estado == "fin", "no pide dos veces")
+	d.datos.erase("monedas")
+	d.ir("turno", "limpiar", true)
+	caminar("esperando")
+	ver(d.accion("vec_cliente"), "se puede atender desde afuera")
+	j.ui.aceptada.emit(1)
+	await process_frame
+	ver(d.datos.has("monedas") and not d.datos.monedas and j.ui.modo == "dialogo", "se puede negar el cambio")
+	j.ui.aceptada.emit(0)
+	d.datos.erase("monedas")
+	d.ir("turno", "limpiar", true)
+	caminar("esperando")
+	v._paso_pasajero(56., j.nico.position)
+	ver(v._estado == "vuelve" and not d.datos.has("monedas"), "se va solo si nadie lo atiende")
+	d.ir("vial", "vial", true)
+	ver(not v._pasajero.raiz.visible and not vida.atiende("ventana"), "ventana libre para el resto")
+	d.ir("familia", "cliente", true)
+	ver(not vida._tender.visible, "levantaron la ropa antes de llover")
+	d.detener()
+	ver(not vida.visible and not vida.is_processing(), "limpieza al salir")
+	await j.apagar_audio_de_prueba()
+	print("VIDA | fallos ", fallos)
+	quit(int(fallos > 0))

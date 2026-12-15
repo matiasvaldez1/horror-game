@@ -1,0 +1,203 @@
+extends Node3D
+## El pasajero del micro usa la banquina también a la tarde. Puede irse
+## sin ser atendido. La visita no ocupa el turno de un cliente de la trama.
+const Copy = preload("res://copy.gd")
+const ID := "vec_cliente"
+const VIDRIO := Vector3(-1.51, 0., -4.62)
+var j
+var v
+var turno := false
+var _pregunta := false
+var _saludo := false
+var _viento := 0.
+var _tender := Node3D.new()
+var _silueta := Node3D.new()
+var _sombra := 0.
+var _espera := 0.
+var _azar := RandomNumberGenerator.new()
+
+
+func montar(juego):
+	j = juego
+	v = j.vecinos
+	v.vida = self
+	j.historia.cambio_etapa.connect(_etapa)
+	j.ui.aceptada.connect(_elegir)
+	_casilla()
+	_patio()
+	fase("")
+
+
+func _etapa(etapa: String):
+	fase(etapa.trim_prefix("desvio_") if etapa.begins_with("desvio_") and j.desvio.activo else "")
+
+
+func fase(id: String):
+	visible = id != ""
+	_tender.visible = id in ["manana", "pueblo", "regreso", "turno", "vial", "cartel"]
+	_silueta.hide()
+	_sombra = 0.
+	_espera = _azar.randf_range(3., 8.)
+	set_process(visible)
+	# Sale durante una elipsis. No mezclar su ruta con la entrada de la chata.
+	if turno or id == "turno":
+		j.gente.ocultar(ID)
+		v._estado = "espera"
+		v._trayecto.clear()
+		v._seguir = false
+		v._charlas = 0
+		v._espera = 36.
+	turno = id == "turno"
+	_pregunta = false
+	_saludo = false
+	if turno:
+		v._espera = _azar.randf_range(1., 10.)
+		if j.desvio.datos.has("monedas"):
+			v._estado = "fin"
+
+
+func atiende(id: String) -> bool:
+	if not turno or not v._pasajero.raiz.visible:
+		return false
+	return id == ID or (id == "ventana" and v._estado == "esperando")
+
+
+func prompt() -> String:
+	return Copy.t("vida24.ventana") if v._estado == "esperando" else v._pasajero.area.get_meta("prompt")
+
+
+func accion() -> bool:
+	var a = v._pasajero
+	if not a.camino.is_empty():
+		v._trayecto.assign(a.camino)
+		v._rumbo = a.rumbo
+		a.camino.clear()
+	var rumbo: Vector3 = j.nico.position - a.raiz.position
+	a.rumbo = atan2(rumbo.x, rumbo.z)
+	if v._estado == "esperando" and not j.desvio.datos.has("monedas"):
+		_pregunta = true
+		j.historia.hablar(ID, Copy.t("vecinos.pasajero"), Copy.t("vida24.cambio"), [Copy.t("vida24.si"), Copy.t("vida24.no")], ID)
+		j.gente.gesto(ID, "pedir")
+	elif v._estado == "viene":
+		v._decir(a, Copy.t("vecinos.pasajero"), Copy.t("vida24.ida"), Copy.t("vida24.ida_r"))
+		j.gente.gesto(ID, "saludo_corto")
+	else:
+		v._decir(a, Copy.t("vecinos.pasajero"), Copy.t("vida24.vuelta"), Copy.t("vida24.vuelta_r"))
+		j.gente.gesto(ID, "visera")
+	return true
+
+
+func _elegir(i: int):
+	if not _pregunta:
+		return
+	_pregunta = false
+	j.desvio.datos.monedas = i == 0
+	j.desvio.guardar()
+	v._vuelta = 1.55
+	if i == 0:
+		j.sonido.play_fx("caja", j.historia.FIJO)
+	_agradecer.call_deferred(i == 0)
+
+
+func _agradecer(cambio: bool):
+	if not turno or j.ui.modo != "":
+		return
+	v._decir(v._pasajero, Copy.t("vecinos.pasajero"), Copy.t("vida24.gracias") if cambio else Copy.t("vida24.sin"), Copy.t("vida24.chau"))
+	j.gente.gesto(ID, "asentir" if cambio else "hombros")
+
+
+func _process(dt: float):
+	if turno and not _saludo and v._estado == "esperando" and v._vuelta < 47.:
+		_saludo = true
+		if not j.desvio.datos.has("monedas"):
+			j.gente.gesto(ID, "reloj")
+	if j.nico.position.distance_squared_to(Vector3(44, 0, 75)) > 26 * 26:
+		_silueta.hide()
+		return
+	if _tender.visible:
+		_viento += dt
+		for prenda in _tender.get_children():
+			var t: float = _viento + prenda.position.z * .65
+			prenda.rotation.z = sin(t * 2.6) * .082 + .068 * sin(t * 5.1) + .07
+	# Un vecino cruza por detrás de la cortina de la única ventana encendida.
+	_espera -= dt
+	if _espera <= 0.:
+		_sombra += dt
+		_silueta.visible = true
+		_silueta.position.z = lerpf(73.49, 73.99, smoothstep(0., 2.5, _sombra))
+		_silueta.scale.x = .8 + .1 * sin(_sombra * 4.)
+		_silueta.scale.z = maxf(.01, sin(PI * minf(1., _sombra / 2.5)))
+		if _sombra >= 2.5:
+			_silueta.hide()
+			_sombra = 0.
+			_espera = _azar.randf_range(35., 74.)
+
+
+func _patio():
+	var g = j.g
+	add_child(_silueta)
+	_silueta.position = Vector3(45.04, 1.04, 73.74)
+	# Se ve entre la cortina y la luz de la ventana, detrás de la carpintería.
+	for tramo in [[.14, .28, .39], [.306, .052, .33], [.35, .036, .225], [.39, .044, .13], [.428, .032, .16], [.532, .176, .20], [.637, .034, .16], [.663, .018, .091]]:
+		g.box(_silueta, Vector3(0, tramo[0], 0), Vector3(.003, tramo[1], tramo[2]), "#413730")
+	g.box(_silueta, Vector3(0, .51, .116), Vector3(.003, .044, .033), "#413730")
+	g.fundir(_silueta)
+	add_child(_tender)
+	for i in 4:
+		var tela := Node3D.new()
+		_tender.add_child(tela)
+		tela.position = Vector3(45.16, 2., 67.94 + i * .87)
+		var tono: String = ["#d8c8a0", "#315e81", "#b59477", "#809e94"][i]
+		var alto := .75 - .12 * (i % 3)
+		var ancho := .62 if i != 2 else .43
+		g.box(tela, Vector3(0, -alto * .5, 0), Vector3(.019, alto, ancho), tono)
+		for lado in [-1, 1]:
+			g.box(tela, Vector3(0, 0, lado * (ancho * .5 - .055)), Vector3(.036, .102, .023), "#c49d65")
+		for k in 2:
+			g.box(tela, Vector3(.011, .06 - alto + k * .048, 0), Vector3(.01, .026, ancho), "#e9d8a6" if i else "#aa6a4a")
+		g.fundir(tela)
+
+
+func _casilla():
+	var c := Node3D.new()
+	j.desvio.ruta.casilla.add_child(c)
+	var g = j.g
+	# El almanaque clavadito en la chapa a la derecha del equipo.
+	g.box(c, Vector3(2.426, 1.65, -.46), Vector3(.016, .69, .56), "#d6c99f")
+	g.box(c, Vector3(2.414, 1.906, -.46), Vector3(.01, .16, .56), "#802b22")
+	g.label(c, Copy.t("vida24.mes"), Vector3(2.406, 1.906, -.46), .492, "#efe5bc", -PI / 2).visibility_range_end = 12.
+	for i in 30:
+		var col := (i + 2) % 7
+		var fila := floori((i + 2) / 7.)
+		var z := -.46 + (col - 3) * .069
+		var y := 1.753 - fila * .09
+		g.box(c, Vector3(2.412, y, z), Vector3(.007, .035, .031), "#a33223" if col == 6 else "#514b40")
+		if i < 13:
+			g.box(c, Vector3(2.406, y, z), Vector3(.006, .074, .009), "#963e2d").rotation.x = .79
+	# Cableado del tubo, caja de fusibles y aureola de humedad en la base.
+	g.box(c, Vector3(-1.227, 2.734, -.36), Vector3(2.421, .038, .039), "#302e28")
+	g.box(c, Vector3(-2.407, 2.382, -.36), Vector3(.04, .688, .039), "#302e28")
+	g.box(c, Vector3(-2.376, 1.855, -.36), Vector3(.128, .42, .30), "#444944")
+	g.box(c, Vector3(-2.307, 1.855, -.36), Vector3(.019, .37, .267), "#777667")
+	for i in 3:
+		g.box(c, Vector3(-2.28, 1.91, -.43 + i * .072), Vector3(.049, .092, .05), "#302a27")
+	for lado in [-1, 1]:
+		for k in 15:
+			var altura := .35 + .12 * sin(k * 2.34 + lado)
+			g.box(c, Vector3(lado * 2.432, altura * .5, (k - 7) * .25), Vector3(.014, altura, .248), "#544f3d" if k % 4 else "#554637")
+		for borde in [-1, 1]:
+			for k in 8:
+				var altura := .16 + .09 * sin(k * 9.88 + borde)
+				g.box(c, Vector3(lado * (1.065 + .16 * k), 1.10 - altura * .5, borde * 2.072), Vector3(.049, altura, .012), "#765437")
+	# Diario doblado sobre el banco, con la foto de la tapa y dos columnas.
+	g.box(c, Vector3(-2.1, .546, .69), Vector3(.315, .024, .42), "#a39b82")
+	g.box(c, Vector3(-2.1, .56, .69), Vector3(.315, .008, .42), "#c6bc9d")
+	g.label(c, Copy.t("vida24.diario"), Vector3(-2.1, .568, .529), .263, "#682f28").rotation.x = -PI / 2
+	g.box(c, Vector3(-2.16, .565, .66), Vector3(.151, .003, .164), "#494e49")
+	for k in 11:
+		g.box(c, Vector3(-2., .565, .587 + k * .016), Vector3(.081, .003, .008), "#5c5148")
+	for k in 5:
+		g.box(c, Vector3(-2.1, .565, .77 + k * .022), Vector3(.275, .003, .009), "#726955")
+	for i in 4:
+		g.mancha(c, Vector3(.17 * (-1 if i % 2 else 1), .023, 1.79 - .55 * i), Vector2(.29, .45), "#362c2085", "pisada", i, .09 * i).visibility_range_end = 17.
+	g.fundir(c, [], 8.)

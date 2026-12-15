@@ -34,10 +34,30 @@ func paso():
 		pie = punto
 
 
+func tirar_lata():
+	var o = j.objetos
+	var lata = o.nuevo("lata_de_prueba", "lata", Vector3(-2.72, .8, -2.48), "lata",
+		Vector3(.035, .12, .035), "#aa1111", .1, "lata")
+	j.nico.rotation.y = -PI / 2.
+	j.nico.cam.rotation.x = -.33
+	o.agarrar(lata)
+	o.carga = .74
+	o.tirar()
+	ver(not a.distraido, "el lanzamiento no se oye desde el depósito")
+	for i in 70:
+		await physics_frame
+		if a.distraido:
+			break
+	ver(a.distraido and a._sonido.x > -1. and a._sonido.z < -1.8, "reaccionó donde cayó la lata")
+	j.nico.rotation.y = 0.
+	j.nico.cam.rotation.x = 0.
+
+
 func recorrer(nombre: String, abierta: bool, esperado: String):
 	caso = nombre
 	j.nico.position = Vector3(-2., 0, -2.47)
 	j.nico.velocity = Vector3.ZERO
+	j.nico.cam.position.y = j.nico.altura
 	if abierta != j.edificio.puertas.servicio.abierta:
 		j.accion_puerta("servicio")
 		await create_timer(.7).timeout
@@ -58,18 +78,51 @@ func recorrer(nombre: String, abierta: bool, esperado: String):
 	if caso == "pasos":
 		j.nico.position = Vector3(3.3, 0, -.8)
 		j.nico.velocity = Vector3(3., 0., 0.)
+	var tecla := InputEventKey.new()
+	tecla.physical_keycode = KEY_CTRL
+	tecla.keycode = KEY_CTRL
+	if caso in ["oculto", "lata", "deposito", "desvio", "de_pie"]:
+		j.nico.position = Vector3(-3.35, 0, -2.48 if caso == "lata" else -.53)
+		tecla.pressed = caso != "de_pie"
+		Input.parse_input_event(tecla.duplicate())
+		Input.flush_buffered_events()
+	var lanzo := false
+	var reviso := false
+	var detras := false
+	var frente := false
+	var agachado := false
 	var entro := false
 	var segundos := 0.
 	var resultado := ""
 	for i in 900:
 		paso()
 		segundos += DT
-		resultado = a.avanzar(DT, caso == "cerrojo", (caso == "telefono" and segundos > 4.) or (caso == "tarde" and a._robo), caso == "patrulla", caso == "viajero")
+		resultado = a.avanzar(DT, caso == "cerrojo", (caso == "telefono" and segundos > 4.) or (caso == "tarde" and a._robo), caso == "patrulla", caso in ["viajero", "desvio"])
+		if caso in ["oculto", "lata", "deposito", "desvio"]:
+			j.nico.caminar(DT)
+			agachado = agachado or j.nico.cam.position.y < 1.1
+		if caso == "lata" and a.estado == "escucha" and not lanzo:
+			lanzo = true
+			await tirar_lata()
+		if caso in ["deposito", "desvio"] and a.estado == "escucha" and not a.distraido:
+			j.objetos._reaccion(j.nico.position, 2.5)
+			ver(not a.distraido, "soltar no delata el escondite")
+			var impacto := Vector3(7, .05, 2) if caso == "deposito" else Vector3(1, .05, -2.5)
+			j.objetos._reaccion(impacto, 4.85)
+			j.objetos._reaccion(Vector3(0, 0, 0), 3.5)
+			ver(a.distraido and a._sonido == impacto, "el rebote no reemplaza el primer ruido")
+		if a.estado == "mira":
+			reviso = true
+			detras = pie.x > 6.5
+			frente = pie.z < -2.
 		entro = entro or a.dentro
 		if j.edificio.puertas.servicio.moviendo:
 			await create_timer(.7).timeout
 		if resultado != "":
 			break
+	tecla.pressed = false
+	Input.parse_input_event(tecla.duplicate())
+	Input.flush_buffered_events()
 	print(nombre, " ", snappedf(segundos,.01), "s ", resultado, " vio ", a.detectado, " oyó ", a.escucho)
 	ver(resultado == esperado, "resultado")
 	ver(a.avanzar(DT, false, false, true, true) == resultado, "mantiene resultado si hay una lectura")
@@ -79,22 +132,36 @@ func recorrer(nombre: String, abierta: bool, esperado: String):
 		ver(a.detectado, "reacciona a Nico al entrar")
 	if caso == "pasos":
 		ver(a.escucho, "oye los pasos")
+	if caso == "de_pie":
+		ver(a.detectado, "ve a Nico de pie en el mismo punto")
+	if caso == "oculto":
+		ver(agachado and not j.nico.agachado, "se agacha y recupera altura")
+		ver(reviso and not a.detectado, "la góndola tapa a Nico mientras registra el salón")
+	if caso == "lata":
+		ver(frente and segundos > 18., "sigue el ruido hacia el frente y demora el robo")
+	if caso == "deposito":
+		ver(detras, "vuelve a buscar el ruido en el depósito")
 	if caso == "cerrojo":
 		ver(not j.edificio.puertas.servicio.abierta, "la traba aguanta")
 	if caso == "forzar":
 		ver(j.edificio.puertas.servicio.abierta and segundos > 6.2, "fuerza la puerta si nadie actúa")
 	elenco.fase("salida")
+	var salida := 0.
 	for i in 1100:
+		salida += DT
 		paso()
 		if elenco.estado == "sube":
 			break
 	ver(libre and not a.dentro and elenco.estado == "sube", "vuelve hasta la camioneta")
 	for i in 650:
+		salida += DT
 		paso()
 		if not elenco.auto_actual:
 			break
 	ver(elenco.estado == "" and not a.dentro, "sale del playón")
+	ver(salida < 18., "retirada corta, demoró %.2f s" % salida)
 	elenco.fase("amanecer")
+	ver(not j.objetos.impacto_en_el_shop.has_connections(), "deja de escuchar al salir")
 	ver(a._hoja.visible and not a._objeto.visible, "parte de la mañana disponible")
 
 
@@ -122,6 +189,14 @@ func probar():
 	await recorrer("tarde", true, "robo")
 	await recorrer("visto", true, "robo")
 	await recorrer("pasos", true, "robo")
+	j.nico.acciones.correr = KEY_CTRL
+	ver(a.tecla_libre() == KEY_V, "respeta Ctrl reasignado")
+	j.nico.acciones.correr = KEY_SHIFT
+	await recorrer("de_pie", true, "robo")
+	await recorrer("oculto", true, "robo")
+	await recorrer("lata", true, "robo")
+	await recorrer("deposito", true, "robo")
+	await recorrer("desvio", true, "salvo")
 	print("ASEDIO | fallos ", fallos)
 	await j.apagar_audio_de_prueba()
 	quit(int(fallos > 0))

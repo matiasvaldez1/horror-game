@@ -25,12 +25,22 @@ var _estatica: AudioStreamPlayer3D
 var _noche := Node3D.new()
 var _cubierto := false
 var _susto := -1.0
+var _piedras := AudioStreamPlayer3D.new()
+var _espera_piedras := -1.
+var _bici_afuera := false
+var _estacionada := Vector3.ZERO
 
 
 func montar(juego, ripio: ShaderMaterial):
 	j = juego
 	g = j.g
 	position = CENTRO
+	add_child(_piedras)
+	_piedras.position = Vector3(1.42, 2.93, -.86)
+	_piedras.bus = j.sonido.canal_de("clima_chapa")
+	_piedras.stream = _pedregullo()
+	_piedras.unit_size = 3.4
+	_piedras.volume_db = -8.
 	var casa := Node3D.new()
 	add_child(casa)
 	add_child(_noche)
@@ -158,6 +168,39 @@ func _senda(c: Node3D, ripio: ShaderMaterial):
 	g.box(c, Vector3(0, .003, 2.93), Vector3(2.35, .011, 1.85), "#715e46").material_override = ripio
 
 
+# Tres rebotes breves contra el techo de cinc. Una sola fuente en el techo,
+# separada del golpe en la pared que se oye después de cerrar el último papel.
+func _pedregullo() -> AudioStreamWAV:
+	const HZ := 22050
+	var datos := PackedByteArray()
+	datos.resize(2 * HZ)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 232
+	for i in HZ:
+		var v := 0.
+		for inicio in [0., .126, .416]:
+			var t: float = float(i) / HZ - inicio
+			if t < 0.:
+				continue
+			var golpe := rng.randf_range(-.45, .45) * exp(-110. * t)
+			var chapa := sin(TAU * 437. * t) + .62 * sin(TAU * 1281. * t) + .31 * sin(TAU * 2350. * t)
+			v += (golpe + .3 * chapa * exp(-14. * t)) * (1. - inicio)
+		datos.encode_s16(2 * i, clampi(roundi(v * 32767.), -32767, 32767))
+	var clip := AudioStreamWAV.new()
+	clip.mix_rate = HZ
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	clip.data = datos
+	return clip
+
+
+func admite_bici(pie: Vector3) -> bool:
+	return _fase == "buscar" and not j.desvio.datos.get("evidencia", false) and not adentro(pie) and pie.distance_squared_to(CENTRO) < 14. * 14.
+
+
+func ocupada(pie: Vector3) -> bool:
+	return adentro(pie) or _susto >= 0.
+
+
 func adentro(pie: Vector3) -> bool:
 	return absf(pie.x - CENTRO.x) < 2.48 and absf(pie.z - CENTRO.z) < 2.05
 
@@ -171,6 +214,10 @@ func _techo(valor: bool):
 
 
 func fase(id: String, noche: bool):
+	j.paseo.bici.apagar_reserva()
+	_bici_afuera = false
+	_piedras.stop()
+	_espera_piedras = -1.
 	_fase = id
 	_techo(false)
 	_noche.visible = noche
@@ -233,7 +280,13 @@ func accion(id: String) -> bool:
 		if activo:
 			d.datos.casilla_libro = true
 	if activo and not d.datos.get("evidencia", false):
+		if not d.datos.has("pedregullo"):
+			_espera_piedras = 1.25
+			d.datos.pedregullo = true
 		if d.datos.get("casilla_radio", false) and d.datos.get("casilla_libro", false):
+			var bici = j.paseo.bici
+			_bici_afuera = not bici.montado and admite_bici(bici.global_position)
+			_estacionada = bici.global_position
 			d.datos.evidencia = true
 			_susto = 0.
 			if d.paso == "casilla":
@@ -247,18 +300,43 @@ func _process(dt: float):
 		return
 	var dentro := adentro(j.nico.position)
 	_techo(dentro)
+	if _espera_piedras >= 0.:
+		_espera_piedras -= dt
+		if _espera_piedras <= 0.:
+			_espera_piedras = -1.
+			if dentro:
+				j.clima.silencio(3.0)
+				_piedras.play()
+				j.hud.rotular("chapa", _piedras.global_position)
 	if _susto < 0 or j.lectura != "" or j.ui.modo != "":
 		return
+	# Si leyó todo de corrido, dejar terminar los rebotes antes del corte.
+	if _espera_piedras >= 0.:
+		return
+	var bici = j.paseo.bici
+	if bici.montado or bici.global_position.distance_squared_to(_estacionada) > .01:
+		_bici_afuera = false
 	var antes := _susto
 	_susto += dt
 	if antes < .45 and _susto >= .45:
-		j.sonido.play_fx("golpes", CENTRO + Vector3(2.51, 1.48, .55))
+		j.clima.silencio(4.)
+		if _bici_afuera:
+			bici.apagar_reserva()
+			j.sonido.play_fx("clic", bici.luz.global_position)
+		else:
+			j.sonido.play_fx("golpes", CENTRO + Vector3(2.51, 1.48, .55))
 		_tubo.hide()
 		_lampara.hide()
 	if antes < 1.6 and _susto >= 1.6:
 		_tubo.show()
 		_lampara.show()
-		j.sonido.play_fx("inq_ripio", CENTRO + Vector3(-2, .15, 3))
+		if not _bici_afuera:
+			j.sonido.play_fx("inq_ripio", CENTRO + Vector3(-2, .15, 3))
+	if antes < 2.42 and _susto >= 2.42 and _bici_afuera:
+		if not j.inquietud._a_la_vista(bici._timbre.global_position, 16.):
+			bici.campanita_sola()
+		else:
+			j.sonido.play_fx("inq_ripio", CENTRO + Vector3(-2, .15, 3))
 	if _susto > 3.35:
 		_susto = -1.
 		if dentro and j.desvio.paso == "regresar":

@@ -5,6 +5,8 @@ signal pisada
 const CAPA_ENTREGA := 8
 var cam := Camera3D.new()
 var altura := 1.7
+var agachado := false
+var _bajar := 0.
 var sentado := false
 ## En metros por segundo. Cero devuelve la marcha a pie.
 var velocidad_bici := 0.0
@@ -278,8 +280,10 @@ func caminar(dt: float):
 	if enfocar:
 		velocidad = 1.23
 	if not sentado:
-		_desplazar(dt, marcha, velocidad)
+		_bajar = move_toward(_bajar, .82 if agachado else 0., 2.3 * dt)
+		_desplazar(dt, marcha, .95 if agachado else velocidad)
 	else:
+		_bajar = 0.
 		velocity = Vector3.ZERO
 	cam.fov = move_toward(cam.fov, (lupa if enfocar else campo_visual) - _gesto_puesto.z, dt * 145)
 	var giro := direccion_mirada()
@@ -321,7 +325,7 @@ func _desplazar(dt: float, marcha: Vector3, velocidad: float):
 		if paso > .001 and balanceo and not enfocar and velocidad_bici <= 0.0
 		else 0.0
 	)
-	var altura_ojo := altura - .14 if velocidad_bici > 0.0 else altura + mov
+	var altura_ojo := altura - .14 if velocidad_bici > 0.0 else altura + mov - _bajar
 	cam.position.y = lerpf(cam.position.y, altura_ojo, minf(dt * 15, 1.0))
 
 

@@ -148,5 +148,8 @@ func ejecutar():
 	revisar(j.afueras._lluvia.visible and not c._estatica.playing, "restaurar clima y silencio")
 	revisar(not r.accion(c.LIBRO) and not r.accion(c.RADIO), "sin interacciones fuera del episodio")
 	print("CASILLA DEL SERENO | fallos ", fallos)
+	# La bici y los sonidos posicionales del recorrido viven fuera del nodo de mezcla.
+	for reproductor in j.find_children("*", "AudioStreamPlayer3D", true, false):
+		reproductor.stop()
 	await j.apagar_audio_de_prueba()
 	quit(int(fallos > 0))

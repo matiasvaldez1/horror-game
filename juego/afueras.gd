@@ -828,8 +828,39 @@ func _azotea(t: Transform3D, ancho: float, alto: float, variante: int) -> void:
 		_pt(t, p + Vector3.UP * 1.29, Vector3(.62, .1, .65), "#89735c")
 
 
+## Los detalles chicos comparten los lotes y el material de la pared.
+func _revoque(t: Transform3D, ancho: float, z: float, variante: int):
+	var semilla := RandomNumberGenerator.new()
+	semilla.seed = hash(t.origin)
+	# Juntas húmedas del zócalo y salitre a ambos lados de la bajada.
+	var borde := ancho * .5
+	for k in 18:
+		var x := semilla.randf_range(-borde + .14, borde - .14)
+		if absf(x + ancho * .3) < .65:
+			continue
+		var h := semilla.randf_range(.03, .165)
+		_pt(t, Vector3(x, .60 + h * .5, z + .005), Vector3(semilla.randf_range(.055, .255), h, .012), "#6a6354" if k % 3 else "#918772")
+	for k in 6:
+		var h := semilla.randf_range(.14, .76)
+		_pt(t, Vector3(borde - .39 + k * .061, 2.53 - h * .5, z + .005), Vector3(.057, h, .012), "#514d40" if k % 2 else "#696654")
+	# Buzón con el sobre del gas mal metido, o una descascaradura con ladrillo a la vista.
+	if variante == 0:
+		for fila in 3:
+			for k in (3 - fila):
+				var x := borde - 1.26 + k * .25 + fila * .12
+				_pt(t, Vector3(x, .698 + fila * .108, z + .014), Vector3(.235, .092, .012), "#9c5a3f" if fila % 2 else "#75482e")
+	else:
+		var p := Vector3(-ancho * .3 + .86, 1.35, z + .06)
+		_pt(t, p, Vector3(.38, .32, .135), "#7e3a2e" if variante == 1 else "#2e4c41")
+		_pt(t, p + Vector3(0, .157, .02), Vector3(.405, .038, .19), "#49382e", Basis(Vector3.RIGHT, .18))
+		_pt(t, p + Vector3(0, .068, .07), Vector3(.31, .034, .014), "#2c241e")
+		_pt(t, p + Vector3(-.028, .023, .089), Vector3(.19, .1, .008), "#beb99b", Basis(Vector3.RIGHT, -.31))
+		_pt(t, p + Vector3(.098, -.097, .071), Vector3(.048, .05, .016), "#a1a092")
+
+
 func _fachada(t: Transform3D, ancho: float, fondo: float, alto: float, variante: int) -> void:
 	var z := fondo * .5
+	_revoque(t, ancho, z, variante)
 	# Canaleta de chapa y bajada con codos, soporte de la acometida y medidor embutido.
 	_pt(t, Vector3(0, alto - .16, z + .26), Vector3(ancho + .48, .12, .11), "#535a5b")
 	var x := ancho * .5 - .16
@@ -1243,7 +1274,7 @@ func _pueblo() -> void:
 		[Vector3(65.5, .5, 103.7), Vector3(3.5, 1.0, .7)],
 		[Vector3(98.4, .5, 77.5), Vector3(.7, 1.0, 3)]
 	]:
-		_p(datos[0], datos[1], "#22301f")
+		_ligustrina(datos[0], datos[1])
 		_solido(datos[0], datos[1])
 	_p(Vector3(45.5, .9, 82), Vector3(.25, 1.8, 5.5), "#8f887a")
 	_solido(Vector3(45.5, .9, 82), Vector3(.25, 1.8, 5.5))
@@ -1281,6 +1312,25 @@ func _pueblo() -> void:
 		Rect2(53, 81, 2, 5)
 	]:
 		_evitar.append(r)
+
+
+## Conservar el paso original. Las puntas recortadas rompen la línea recta del seto.
+func _ligustrina(centro: Vector3, tam: Vector3):
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(centro)
+	var giro := Basis(Vector3.UP, PI / 2 if tam.x > tam.z else 0.)
+	var largo := maxf(tam.x, tam.z)
+	var m := ceili(largo / .27)
+	_p(centro - Vector3.UP * .05, tam - Vector3(.14, .16, .14), "#22301f")
+	for k in m:
+		var z := largo * ((k + .5) / m - .5)
+		for lado in [-1., 1.]:
+			var alto := tam.y + r.randf_range(-.135, .09)
+			var tono: String = ["#2e4027", "#314329", "#394c2d", "#293820"][r.randi_range(0, 3)]
+			var p := centro + giro * Vector3(lado * .182, (alto - tam.y) * .5, z)
+			_p(p, Vector3(.34, alto, .356), tono, giro * Basis(Vector3.UP, r.randf_range(-.32, .32)))
+			if k % 2 == 0:
+				_p(p + Vector3.UP * alto * .5, Vector3(.18, .17, .21), "#475935", giro * Basis(Vector3.RIGHT, .57))
 
 
 func _farol(pie: Vector3, prendido: bool, lado := -1.0) -> void:
@@ -1547,6 +1597,11 @@ func _almacen() -> void:
 	# La chapa enlozada cuelga de una ménsula clavada en la pared, al lado de la puerta.
 	_montaje(func(n: Node3D): g.mensula(n, t * Vector3(-3.35, 2.5, 3.6), .7, .13, PI / 2))
 	_letrero("chapa_cola_coca", t * Vector3(-3.35, 2.1, 3.6), PI / 2)
+	# Tender paralelo al cerco. Las prendas se sacan antes de la tormenta.
+	for z in [67.25, 71.25]:
+		_p(Vector3(45.16, 1., z), Vector3(.064, 2.18, .064), "#616858")
+		_solido(Vector3(45.16, 1., z), Vector3(.08, 2.18, .08))
+	_t3(Vector3(45.16, 2., 67.25), Vector3(45.16, 2., 71.25), .016, "#413e36")
 	# El afiche electoral, pegado sobre la pared al lado de la persiana.
 	_letrero("afiche_ramirez", t * Vector3(3.1, 1.5, 3.53), PI / 2)
 	g.action(self, t * Vector3(3.1, 1.5, 3.7), Vector3(1.1, 1.3, .4), "af_afiche", TEXTOS.af_afiche[0])

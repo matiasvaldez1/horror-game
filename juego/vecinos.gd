@@ -34,6 +34,7 @@ var _mimos := 0.0
 var _ronroneo := false
 var _foto := false
 var pueblo
+var vida
 var _papel: Node3D
 var _avisada := false
 var _remis_charlas := 0
@@ -281,7 +282,8 @@ func _paso_pasajero(dt: float, pos: Vector3):
 		_pasajero.camino.assign(_trayecto)
 		_trayecto.clear()
 		_pasajero.rumbo = _rumbo
-	var libre: bool = not j.historia.activo or j.historia.etapa == "turno"
+	var tarde: bool = vida != null and vida.turno
+	var libre: bool = tarde or not j.historia.activo or j.historia.etapa == "turno"
 	match _estado:
 		"espera":
 			if not libre or pos.length_squared() > 18 * 18:
@@ -290,7 +292,11 @@ func _paso_pasajero(dt: float, pos: Vector3):
 			if _espera > 0:
 				return
 			_gente.ubicar(_pasajero.id, GARITA, PI)
-			_gente.andar(_pasajero.id, CAMINO + [VENTANA], 1.46, -.35)
+			var ida := CAMINO.duplicate()
+			if tarde:
+				ida.append(Vector3(-1.52, 0, -5.68))
+			ida.append(vida.VIDRIO if tarde else VENTANA)
+			_gente.andar(_pasajero.id, ida, 1.46, .0 if tarde else -.35)
 			_estado = "viene"
 		"viene":
 			if not _gente.en_camino(_pasajero.id):
@@ -298,16 +304,18 @@ func _paso_pasajero(dt: float, pos: Vector3):
 				_vuelta = 55.0
 				_gente.gesto(_pasajero.id, "manos")
 				if libre and _charlas == 0:
-					j.sonido.play_fx("chiflado", VENTANA + Vector3.UP * 1.62)
+					j.sonido.play_fx("aplausos" if tarde else "chiflado", _pasajero.raiz.position + Vector3.UP * 1.62)
 		"esperando":
 			_vuelta -= dt
 			if _vuelta <= 0.0 or not libre:
 				var vuelta := CAMINO.duplicate()
 				vuelta.reverse()
+				if tarde:
+					vuelta.push_front(Vector3(-1.52, 0, -5.68))
 				_gente.mirar(_pasajero.id, null)
 				_gente.andar(_pasajero.id, vuelta + [GARITA], 1.46, PI)
 				_estado = "vuelve"
-			elif _pasajero.mira == null and pos.distance_squared_to(VENTANA) < 6 * 6:
+			elif _pasajero.mira == null and pos.distance_squared_to(_pasajero.raiz.position) < 6 * 6:
 				_gente.mirar(_pasajero.id, j.nico.cam)
 		"vuelve":
 			if not _gente.en_camino(_pasajero.id):

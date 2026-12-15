@@ -4777,7 +4777,7 @@ Mi vieja me dejó la chomba en el respaldo de la silla. Todavía estaba húmeda.
 Sergio se fue a buscar al nene. Me dejó la llave de la caja en el platito del vuelto.
 
 `ruta2.luz`
-A eso de las seis paró la lluvia. Salió el primer micro de El Tala.
+A eso de las seis aflojó la lluvia. Salió el primer micro de El Tala.
 
 `ruta2.libre`
 Hasta que pare otro, tengo un rato.
@@ -4906,13 +4906,13 @@ Dejá el auto. Quedate con Elvira, yo vuelvo a la estación.
 Me lo trajo mi hermana de Mar del Plata. Si te llama al negocio, decile que estoy en lo de Elvira. Que no venga sola.
 
 `ruta2.s35`
-Podés llamar al destacamento antes de decidir. Revisá la planilla junto al fijo o entregá todo por la ventanilla.
+La planilla estaba junto al fijo. Todavía podía llamar o darle todo por la ventanilla.
 
 `ruta2.s36`
-Ya avisaste. Revisá la planilla junto al fijo o entregá todo por la ventanilla.
+Ya venían. Tenía que decidir qué hacer con la planilla.
 
 `ruta2.s37`
-Escuchá. El motor sigue prendido.
+Todavía se oía el motor de la camioneta.
 
 `ruta2.s38`
 Firmá el parte de la mañana en la planilla junto al fijo.
@@ -5109,7 +5109,7 @@ Esconder la copia y llevarle el original.
 Guardar las dos hojas y negarme a entregarlas.
 
 `ruta2.lt`
-AM 890   /   Boletín de las nueve y media
+AM 740   /   Boletín de las nueve y media
 
 `ruta2.parte_fm`
 Lluvias aisladas al sur de la provincia. Demoras por obras en la ruta 51.
@@ -5278,7 +5278,7 @@ Derecho al kiosco. Si te paran en la curva no los sigas.
 ¿Qué dijeron al final? Tengo a mi señora recién operada. Si me meto en el ripio me va a hacer bajar a mí.
 
 `ruta2.por51`
-El corte que dijeron es en la 51. Siga por la tres.
+Las demoras son en la 51. Por la tres puede ir tranquilo.
 
 `ruta2.por3`
 Acá me avisaron otra cosa. Siga la flecha de El Tala.
@@ -5344,7 +5344,7 @@ Sí, a Elvira. Andá en la bici mía. Y a la vuelta probame el teléfono de la c
 Bueno. Te la dejo acá antes de irme.
 
 `ruta2.elvira`
-Ahí se la guardé abajo del mostrador. Mirá la naranja de atrás. Esa chata nos llevó las mesas y los caballetes. Si no, todavía estamos haciendo viajes.
+Se la guardé abajo de la caja. Mirá el vestido que le hizo mi hermana a la nena. Le duró limpio lo que tardaron en abrir la Coca.
 
 `ruta2.elvira1`
 ¿No es la de la cantera?
@@ -5368,10 +5368,10 @@ Sí, hago los auxilios. Se vino abajo una alcantarilla en la curva. ¿Me das una
 ¿Y los autos por dónde salen después?
 
 `ruta2.atajo`
-Pasan la escuela, agarran por los silos y salen a la tres. Vos deciles que sigan la flecha. Si les explicás lo de los silos se pierden.
+Por los silos salen a la tres.
 
 `ruta2.favor`
-Bueno, voy hasta el cruce y le aviso.
+Gracias. Voy hasta el cruce y le aviso.
 
 `ruta2.tuerca`
 Tenía una sola mariposa. Abajo de la pintura naranja se leía «Acceso 2». La ajusté todo lo que pude.
@@ -5454,23 +5454,11 @@ Por donde dice el cartel
 `ruta2.ultima3`
 Al otro día, la flecha volvía a apuntar a la escuela.
 
-`ruta2.casa`
-A Mariana la encontró Elvira en el patio del kiosco, con las medias llenas de abrojos.
-
-`ruta2.movil2`
-El patrullero encontró a Mariana atrás de la cabina, con un corte en la frente.
-
 `ruta2.ausente`
 Del otro lado de la tranquera encontraron la cartera de Mariana. El auto seguía en marcha.
 
-`ruta2.devolvi`
-A las seis y media llamó la hermana de Mariana. De fondo se escuchaba a las dos llorar.
-
 `ruta2.testigo`
-El del auto azul volvió con un policía. Había visto la cara del hombre por el espejo.
-
-`ruta2.vuelta`
-Sergio llegó a las seis y media. Mientras yo le contaba, contó dos veces la plata de la caja.
+El del auto azul se quedó hasta las seis y media. Antes de irse me dio su teléfono, por si había que declarar.
 
 `ruta2.faltan2`
 En la cantera había otros dos autos vacíos. En el verde encontraron el ticket con mi letra.
@@ -5485,7 +5473,7 @@ Llamaron de la caminera. La familia y el matrimonio habían seguido viaje sin pr
 Con la patente y las horas de mi planilla encontraron la camioneta en un galpón. Adentro había otros cinco carteles.
 
 `ruta2.archivo`
-Le entregué la hoja a Sergio. Me preguntó si también había anotado lo que les dije.
+Al mediodía volví a buscar la hoja. Sergio la había guardado abajo de las monedas de diez.
 
 `ruta2.sin`
 Me leyeron la declaración antes de firmar. Habían puesto «doble a la izquierda». Les hice tachar esa parte.
@@ -5632,7 +5620,7 @@ Ya llamé al destacamento. ¿Qué viste?
 Elvira me pasó un papel para anotar la patente. Pará… acaba de entrar un nene con el papá. El tipo está descalzo. Dice que le dejaron el auto en el barro.
 
 `r23.oscar`
-Acá hay un señor pidiendo que le consigan un remís. La mujer está recién operada y le hicieron bajar del auto igual. ¿Vos los atendiste?
+Acá hay un señor pidiendo que le consigan un remís. La mujer está recién operada y la hicieron bajar del auto igual. ¿Vos los atendiste?
 
 `r23.sola`
 Se metió en el camino de tierra. Elvira dice que por ahí no se va a ningún lado. Después lo escuchamos por la radio del remís.
@@ -5644,7 +5632,7 @@ Se metió en el camino de tierra. Elvira dice que por ahí no se va a ningún la
 «De los vales me ocupo yo. Al de la estación dejámelo a mí». Elvira dice que guardan los duplicados en la casilla del sereno, antes del portón.
 
 `r23.escucho`
-Quedate con Elvira. Voy a ver qué firmaron a mi nombre.
+Quedate con Elvira. Voy a mirar esos vales.
 
 `r23.cabina`
 Avisá al destacamento desde el teléfono amarillo, junto al portón.
@@ -5671,7 +5659,7 @@ Le di un té a la chica. A vos te vendría bien uno también.
 ¿Quién te dijo eso? ¿La del kiosco? Mirá, hagámosla corta. Dame la hoja donde anotaste las patentes.
 
 `r23.dentro`
-Está adentro. Lo escucho del lado de la caja.
+Entró. Desde acá le oigo hasta las llaves.
 
 `r23.dentro_linea`
 Entró. Del otro lado del tubo me pidieron que no hiciera ruido.
@@ -5687,9 +5675,6 @@ Sergio encontró la punta del carbónico enganchada en el broche. De la planilla
 
 `r23.nueva`
 Sergio arrancó una hoja del cuaderno de fiados. Ahí hicimos el parte.
-
-`r23.sana`
-Mariana se quedó con Elvira hasta que llegó la hermana. Cuando declaró, todavía tenía el ticket con mi teléfono.
 
 `r23.prueba_final`
 En el cajón de Beto encontraron las copias de los vales. En todos, al lado de «Autorizó», estaba mi apellido.
@@ -5816,3 +5801,218 @@ Tenía el pasador puesto de adentro.
 
 `pueblo23.capilla_apagada`
 Me quedé con la mano en la puerta, esperando que abrieran.
+
+## A puertas cerradas · Adentro del shop
+
+`asedio24.llama`
+—¿Nico? Soy yo, Beto.
+
+`asedio24.visto`
+—Quedate ahí. Las busco yo.
+
+`asedio24.ruido`
+—¿Se te cayó algo?
+
+## El desvío · Línea cruzada
+
+`terror24.descolgar`
+Atender el fijo
+
+`terror24.eco`
+Era la misma radio que tenía al lado. Salía por el tubo, un poquito después.
+
+`terror24.aire`
+¿Hola? ... Se quedó ahí, respirando.
+
+`terror24.timbre`
+[Campanita de la bici]
+
+
+## El desvío · El pasajero y el sereno
+
+`vida24.ventana`
+Atender al muchacho del bolso
+
+`vida24.ida`
+¿Trabajás ahí? Bárbaro, ahora te pido un favorcito. Andá, que yo voy despacio.
+
+`vida24.ida_r`
+Dale, te veo en la ventanilla.
+
+`vida24.cambio`
+¿Me cambiás dos pesos por monedas? El de las cinco me hizo bajar la otra vez. Un peso ochenta hasta el cruce y no te agarra un billete.
+
+`vida24.si`
+A ver… tomá. Contalas que hay un par de diez.
+
+`vida24.no`
+Me mataste. ¿Probaste en lo de Elvira?
+
+`vida24.gracias`
+Están bien, están bien. Las voy a dejar acá en el bolsillo de adelante, si no después me vuelvo loco.
+
+`vida24.sin`
+Recién vengo de ahí. Me quiso encajar veinte centavos de caramelos. Bueno, gracias igual.
+
+`vida24.chau`
+Suerte, che.
+
+`vida24.vuelta`
+Ahí viene el micro, ¿no? Ah, no, es un camión.
+
+`vida24.vuelta_r`
+Se lo escucha de lejos, quedate tranquilo.
+
+`vida24.mes`
+NOVIEMBRE   2006
+
+`vida24.diario`
+EL REGIONAL
+
+## Hay alguien afuera · La tarde y el vidrio
+
+`turno24.foto`
+¿Ése de la foto es el salón del club?
+
+`turno24.club`
+El del club, sí. ¿Viste cómo quedó el piso? Se lo hizo mi cuñado. Ahí lo tenés, hace dos horas que está peleando con el remís.
+
+`turno24.piso`
+Qué lindo le quedó. ¿Por dónde salgo para la cantera?
+
+`turno24.auto`
+¿Al teléfono vas? Justo venía de allá cuando me empezó a levantar temperatura. Con la bici vas a llegar antes que yo.
+
+`turno24.repuesto`
+Tomá, llevate otra mariposa. Ponela del lado de atrás, que con el viento se afloja.
+
+`turno24.tuerca`
+Puse la de Beto del otro lado. Abajo de la pintura naranja se leía «Acceso 2».
+
+`turno24.giro`
+La de adelante seguía puesta. La otra estaba en el pasto, a dos metros del poste. Y la flecha apuntaba a la cantera.
+
+`turno24.ruta`
+Seguí la flecha, la acabo de enderezar. Te deja en la escuela.
+
+`turno24.flecha`
+¿Nico? Mariana. Seguí la flecha hasta la escuela. Uno de la chata me hizo señas para que frenara. Me volví al kiosco. ¿Lo conocés?
+
+`turno24.nene`
+¿Están bien? Alcanzale el tubo al papá.
+
+`turno24.oscar`
+Sí, pararon acá. ¿Me lo pasás?
+
+`turno24.radio`
+Pará, Nico. Elvira subió el volumen de la radio del remís. Es el de la chata otra vez.
+
+`turno24.golpe`
+—Nico. ¿Me oís?
+
+`turno24.vidrio`
+—Dejá, voy yo.
+
+`turno24.salida`
+La puerta de la camioneta. Me quedé quieto hasta que arrancó.
+
+`turno24.papel`
+Me quedó la copia doblada en el bolsillo.
+
+## Hay alguien afuera · El relevo
+
+`alba.policia`
+POLICÍA
+
+`alba.umbral`
+Antes de abrir quería revisar la puerta de servicio, en el depósito.
+
+`alba.mirar`
+Revisar el marco
+
+`alba.quieta`
+La telaraña entre el marco y la chapa seguía entera. Por acá no entró.
+
+`alba.carbon`
+En la punta de la chapa quedó prendido un pedacito azul. Me manché los dedos al sacarlo.
+
+`alba.rayada`
+El pasador había aguantado. Lo que se movía ahora era el marco entero.
+
+`alba.barro`
+Había pisado donde trapeé ayer. Se leía hasta el número de la suela.
+
+`alba.volver`
+Me limpié las manos en el pantalón.
+
+`alba.noticias`
+Suena el fijo. Atendé en el mostrador.
+
+`alba.delfin`
+Nico, soy Mariana. Mi hermana ya me pasó a buscar. Te quería decir que el delfín… lo voy a dejar colgado, al final.
+
+`alba.hermana`
+Nico, soy Mariana. Estoy con mi hermana. Me trajo medias secas. No sé cómo se le ocurrió traerme medias.
+
+`alba.contesta`
+Me alegro, che. Avisame cuando lleguen.
+
+`alba.hallada`
+Habla Gómez, del destacamento. La chica ya está con los muchachos. Se golpeó la frente. ¿Tenés a quién avisarle?
+
+`alba.datos`
+La hermana la esperaba en la escuela. Pregunte en el kiosco de Elvira.
+
+`alba.nombre`
+Una mujer
+
+`alba.busca`
+¿La estación? Me dieron este número en la escuela. Estoy buscando a mi hermana. Salió anoche en un Clio blanco.
+
+`alba.clio`
+Sí, la atendí yo. Anote, por favor. Cantera La Unión, entrada dos.
+
+`alba.reencuentro`
+Es Sergio. Atendelo por la ventanilla del shop.
+
+`alba.llega`
+Ya viene Sergio. Lo espero en la ventanilla.
+
+`alba.hablar`
+Hablar con Sergio
+
+`alba.duplicado`
+Nico, abrime cuando puedas. ¿Eso es lo de anoche? Dejame ver… Che, acá dice a qué hora pasaron. ¿Y lo que les dijiste?
+
+`alba.falta`
+No encuentro la planilla por ningún lado. Bueno, sacá una hoja del fiado y lo hacemos de vuelta. ¿Quién puso ese cartel, Nico?
+
+`alba.admitir`
+Lo puse yo, Sergio. Me lo pidió Beto. Lo voy a anotar.
+
+`alba.callar`
+Voy a poner las patentes y las horas. El resto te lo cuento después.
+
+`alba.juntos`
+Poné también que me preguntaste. Y que yo te dije que sí. Prestame la birome cuando termines.
+
+`alba.firma`
+Bueno. Escribí eso mismo, como me lo estás contando a mí. Yo me encargo de abrir.
+
+`alba.omitir`
+Es tu turno, Nico. Yo a las ocho me fui. Acordate de eso cuando firmes.
+
+`alba.dale`
+Dame un minuto.
+
+`alba.dos`
+Abajo de mi firma, Sergio puso la suya.
+
+`alba.solo`
+Anoté la hora a la que puse la flecha. Tuve que escribir en el margen.
+
+`alba.vacio`
+Dejé en blanco el renglón de las observaciones.
+
+`asedio24.cubrirse`
+Mantené {tecla} para agacharte detrás de la góndola.

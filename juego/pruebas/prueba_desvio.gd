@@ -244,6 +244,9 @@ func probar():
 		usar("fijo")
 		if partida == 1:
 			resp(1)
+			ver(j.ui.opciones[0] == Copy.t("turno24.oscar"), "no preguntar por la radio antes de oírla")
+			resp()
+			ver(j.ui.texto.text == Copy.t("turno24.radio"), "Elvira sube la radio")
 			resp()
 			resp()
 			ver(d.paso == "casilla" and d.datos.advertida, "Mariana llegó al kiosco")
@@ -329,9 +332,14 @@ func probar():
 			if not j.edificio.puertas.servicio.abierta:
 				j.accion_puerta("servicio")
 				await create_timer(.8).timeout
-			usar("planilla_relevo")
-			resp(1)
-			tiempo(25)
+			tiempo(44)
+			ver(d.paso == "resolver", "margen antes de perder la opción de entregar")
+			tiempo(2)
+			ver(d.paso == "presion", "Beto deja de esperar")
+			for n in 110:
+				if d.fase == "salida":
+					break
+				tiempo(.5)
 			ver(d.datos.get("robo", false), "se llevó la planilla por la puerta abierta")
 		elif partida == 1:
 			usar("planilla_relevo")
@@ -358,10 +366,23 @@ func probar():
 		tiempo(52)
 		ver(d.fase == "amanecer", "amanecer")
 		d.seguir()
+		ver(d.paso == "umbral", "quedó algo que revisar al amanecer")
+		usar("servicio")
+		resp()
+		ver(d.paso == "noticias", "el fijo al amanecer")
+		tiempo(3)
+		usar("fijo")
+		resp()
+		tiempo(6)
+		ver(d.paso == "reencuentro" and not d.alba.entrando, "llegó Sergio")
+		usar("ventana")
+		resp(caso % 2)
+		resp()
+		ver(d.paso == "firmar" and d.datos.declaro == (caso % 2 == 0), "qué se declara")
 		usar("planilla_relevo")
 		ver(d.final == Copy.t("ruta2.fin" + str(partida + 1)), "final " + str(partida))
 		if partida == 1:
-			ver(d.tarjetas[2][1] == Copy.t("r23.pareja"), "el matrimonio consiguió el remís")
+			ver(["08:20", Copy.t("r23.pareja")] in d.tarjetas, "el matrimonio consiguió el remís")
 		print("Final ", d.final)
 		for i in 5:
 			d.seguir()

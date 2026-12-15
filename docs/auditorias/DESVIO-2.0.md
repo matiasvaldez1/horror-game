@@ -11,7 +11,8 @@ El director de la historia vive en [desvio.gd](../../juego/desvio.gd). Las horas
 | 20:15–22:13 | Atender a la familia, al matrimonio y a Mariana. Limpiar el parabrisas de la familia. Durante la carga del Clio escuchar los dos bocinazos. En cada venta cobrar, retirar el ticket y anotar en la planilla antes de volver al surtidor. | Probar corregir la flecha desde las 20:15 y comparar con dejarla como está. El registro debe corresponderse con lo dicho en la ventanilla y en la playa. |
 | 23:35–00:30 | Contrastar lo que cuenta Rubén sobre la flecha con la planilla y el monitor. Volver al cruce, examinar el barro y atender el fijo. | ¿Se entiende qué cambió y qué responsabilidad tiene Nico? |
 | 01:00–02:00 | Si el Clio siguió la flecha torcida, buscar las balizas y revisar el auto. Si llegó al kiosco, escuchar la radio y leer los vales de la casilla. Si ya se pidió el móvil desde el shop, se puede omitir la cabina. | Si Mariana fue hacia las casas, pasar por el kiosco. Solo se puede devolver el delfín si Mariana abandonó el auto. Comprobar qué vehículos hay según las indicaciones previas. |
-| 03:12–06:14 | Cerrar el frente desde adentro, atender la ventana, decidir qué hacer con la planilla y firmar al amanecer. | Guardar las dos hojas y seguir al hombre hasta la puerta. Esperar a que rodee el local. Probar el pasador del depósito y, en otra partida, dejar la línea abierta con el destacamento. Comparar el regreso del último viajero con y sin aviso. Abrir Tab o M y comprobar que la amenaza siga avanzando. |
+| 03:12–06:14 | Cerrar el frente desde adentro, atender la ventana, decidir qué hacer con la planilla y probar qué pasa al no responderle. | Guardar las dos hojas y seguir al hombre hasta la puerta. Esperar a que rodee el local. Probar el pasador del depósito y, en otra partida, dejar la línea abierta con el destacamento. Comparar el regreso del último viajero con y sin aviso. Abrir Tab o M y comprobar que la amenaza siga avanzando. |
+| Desde las 06:14 | Revisar el marco de la puerta de servicio, atender el fijo, hablar con Sergio por la ventanilla y firmar. | Contrastar la llamada con el destino de Mariana, la presencia del móvil en la playa y la respuesta de Sergio si le pedimos consejo antes. |
 
 ## Pruebas de puesta en escena
 
@@ -21,6 +22,10 @@ El director de la historia vive en [desvio.gd](../../juego/desvio.gd). Las horas
 - El forcejeo se reanuda con la llegada a la puerta. La traba y la llamada se conservan. Si se cuelga sin pedir ayuda, la escena sigue activa.
 
 - Dejar la puerta de servicio abierta y guardar las dos hojas sin llamar ni advertir al viajero. Confirmar que Beto entra, revisa el mostrador y sale con los papeles. Repetir con el pasador puesto. La hoja del amanecer debe corresponder al resultado.
+
+- Dejar pasar 45 segundos de juego libre desde que Beto pide la hoja. A los 12 golpea, a los 27 avisa y a los 45 va a buscarla. El diálogo detiene esta espera. La libreta no la detiene.
+- Moverse detrás de las góndolas primero de pie y después manteniendo Ctrl. Tirar una lata lejos de Nico y comprobar que Beto reacciona al impacto. Si se oculta la copia y después se demora la entrega, el original puede desaparecer y la copia sigue contando.
+- En la cantera, dejar la bici con la luz encendida cerca de la casilla. Probar a leer las pistas en ambos órdenes. Contrastar con llegar a pie, dejar la bici lejos y volver a montar.
 
 ## Tres finales
 
@@ -33,6 +38,8 @@ El director de la historia vive en [desvio.gd](../../juego/desvio.gd). Las horas
 Desde la raíz, ejecutar `python3 herramientas/verificar_demo.py`. Para aislar la historia, usar `--solo prueba_desvio prueba_desvio_alcance prueba_desvio_dev`. F1 permite saltar entre escenas en el editor. F3 muestra el objetivo y las condiciones de la ruta.
 
 - [Historia](../../juego/pruebas/prueba_desvio.gd) simula cuatro recorridos y los tres finales, la salida de los vehículos y la reanudación con Rubén y en la cantera. Acorta los traslados y resuelve las tareas de limpieza por código.
+- [Sobresaltos](../../juego/pruebas/prueba_desvio_sobresaltos.gd) prueba las interrupciones de la rutina, el teléfono y la bicicleta en la casilla.
+- [Pasajero](../../juego/pruebas/prueba_desvio_vida.gd) verifica el pedido de cambio y su convivencia con el turno.
 - [Asedio](../../juego/pruebas/prueba_desvio_asedio.gd) prueba las puertas, el ruido, la retirada con y sin papeles y la ayuda a destiempo.
 - [Casilla](../../juego/pruebas/prueba_desvio_casilla.gd) verifica los dos órdenes de lectura, el guardado y la salida a pie y en bici.
 - [Pueblo](../../juego/pruebas/prueba_desvio_pueblo.gd) comprueba los cambios de turno y los sustos de una sola vez.

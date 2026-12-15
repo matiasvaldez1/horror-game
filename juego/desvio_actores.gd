@@ -405,7 +405,8 @@ func despedir(desvio: bool):
 		camino.reverse()
 		camino.pop_front()
 	camino.append(_chofer())
-	_gente.andar(_id, camino, 1.82, PI / 2, j.clima.intensidad if _id != "hombre" else 0.0)
+	# Con la planilla o sorprendido por las luces, vuelve a la chata al trote.
+	_gente.andar(_id, camino, 3.35 if etapa == "salida" else 1.82, PI / 2, j.clima.intensidad if _id != "hombre" else 0.0)
 	_gente._actores[_id].area.collision_layer = 0
 	_gente.reposo(_id, "", 0.)
 	estado = "vuelve"
@@ -492,7 +493,10 @@ func _mover(dt: float):
 			meta = minf(meta, 5.0 + 6. * smoothstep(0., 17., absf(_avance - 57.)))
 			if _doblar:
 				meta = minf(meta, 4.3 + 5. * smoothstep(0., 15., absf(_avance - 106.)))
-	_velocidad = minf(meta, _velocidad + dt * 3.2)
+	var apuro := etapa == "salida" and estado == "sale"
+	if apuro:
+		meta = 4.4 + 16. * smoothstep(7., 29., _avance)
+	_velocidad = minf(meta, _velocidad + dt * (5.4 if apuro else 3.2))
 	var distancia := minf(_largo, _avance + dt * _velocidad)
 	var pose := _curva.sample_baked_with_rotation(distancia, true)
 	_mezcla -= dt
@@ -514,6 +518,11 @@ func _mover(dt: float):
 	_avance = distancia
 	for rueda in auto_actual.get_node("Ruedas").get_children():
 		rueda.rotate_x(-avance / rueda.get_child(0).scale.x)
+	# A esta distancia ya superó las casas. Si se sigue mirando la ruta
+	# conservar el coche hasta la niebla, sin cortarlo en plena toma.
+	if apuro and distancia > 52. and not j.nico.cam.is_position_in_frustum(pose.origin + Vector3.UP):
+		_limpiar()
+		return
 	if distancia < _largo:
 		return
 	if estado == "sale":
@@ -571,6 +580,8 @@ func _process(dt: float):
 		return
 	if estado == "vuelve":
 		asedio.salida()
+	elif etapa == "decision" and (estado == "presiona" or en_puerta):
+		asedio.cubrirse()
 	_bocina -= dt
 	if _delfin:
 		# Aunque Nico haya llegado mucho después del portazo, al acercarse por

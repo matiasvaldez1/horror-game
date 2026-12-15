@@ -18,6 +18,8 @@ var _antes := Vector3.ZERO
 var _timbre := AudioStreamPlayer3D.new()
 var _palanca := Node3D.new()
 var _golpe := 0.0
+# Luz de posición del dínamo. Sólo queda carga al estacionar junto a la casilla.
+var reserva := 0.0
 const DURACION_SUBIDA := .63
 var _subida := 1.0
 var _inicio: Transform3D
@@ -145,8 +147,29 @@ func _clip_timbre() -> AudioStreamWAV:
 func tocar_timbre():
 	if not montado or _golpe > 0 or j.pausa:
 		return
+	_sonar(1.5)
+
+
+func _sonar(alcance: float):
 	_golpe = .27
+	_timbre.unit_size = alcance
 	_timbre.play()
+
+
+func campanita_sola():
+	if montado or j.pausa:
+		return
+	_sonar(7.)
+	j.hud.rotular("campanita", _timbre.global_position)
+
+
+func apagar_reserva():
+	if reserva <= 0.:
+		return
+	reserva = 0.
+	if not montado:
+		luz.hide()
+		optica.material_override = g.material("#efe6ba")
 
 
 func subir() -> bool:
@@ -169,6 +192,7 @@ func subir() -> bool:
 	medio.origin = _pie.lerp(_asiento, .5) + _rodeo
 	if n.test_move(n.global_transform, medio.origin - _pie) or n.test_move(medio, _asiento - medio.origin):
 		_rodeo = Vector3.ZERO
+	apagar_reserva()
 	j.descanso.reiniciar()
 	montado = true
 	n.velocity = Vector3.ZERO
@@ -225,8 +249,15 @@ func bajar():
 	_palanca.rotation.y = 0.0
 	j.nico.velocidad_bici = 0.0
 	j.nico.velocity = Vector3.ZERO
-	luz.hide()
-	optica.material_override = g.material("#efe6ba")
+	var conservar: bool = (
+		not j.nico.subiendo_bici and luz.visible and j.desvio.activo and j.desvio.fase == "buscar"
+		and j.desvio.ruta.casilla.admite_bici(global_position)
+	)
+	if conservar:
+		reserva = 90.
+	else:
+		luz.hide()
+		optica.material_override = g.material("#efe6ba")
 	area.collision_layer = 2
 	if j.nico.subiendo_bici:
 		global_transform = _inicio
@@ -250,7 +281,15 @@ func bajar():
 
 
 func paso(dt: float):
+	if _golpe > 0.0:
+		_golpe = maxf(0.0, _golpe - dt)
+		_palanca.rotation.y = .62 * sin(PI * _golpe / .27)
 	if not montado:
+		if reserva > 0.:
+			if dt >= reserva:
+				apagar_reserva()
+			else:
+				reserva -= dt
 		return
 	var p: Vector3 = j.nico.position
 	if j.interior(p) or p.distance_to(_antes) > 3.5 or (j.afueras and j.afueras.climax()):
@@ -258,9 +297,6 @@ func paso(dt: float):
 			j.nico.position = _antes
 		bajar()
 		return
-	if _golpe > 0.0:
-		_golpe = maxf(0.0, _golpe - dt)
-		_palanca.rotation.y = .62 * sin(PI * _golpe / .27)
 	if j.nico.subiendo_bici:
 		_montar(dt)
 		return
