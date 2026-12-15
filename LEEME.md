@@ -25,6 +25,11 @@
 └── exportar/                   builds (fuera del repo)
 ```
 
+## Versión 0.8.3
+
+- **Tomar mate.** El sorbo se anima: el mate sube a la boca con la bombilla hacia Nico, se sostiene mientras suena y baja, con un leve cabeceo de cámara. Si lo soltás, pausás o entra un diálogo, baja suave; un sorbo cortado antes de llegar a la boca no cuenta. La bombilla se ve de metal.
+- **Repo ordenado.** Documentación en `docs/` (guía, diseño, auditorías, histórico), pruebas en `juego/pruebas/`, scripts de medición y capturas en `juego/medicion/`, sin la maqueta web vieja ni capturas sueltas. Todo el GDScript formateado con `gdformat` (ver `.gdformatrc`).
+
 ## Versión 0.8.2
 
 - **Menos limpieza.** La lista de Sergio tiene cuatro renglones: basura, trapear, reponer y tanques (medir con la varilla y anotar en la planilla). El playón y el baño ya no son tareas: los papeles siguen volando, los toalleros y el portarrollo están cargados y el espejo está limpio hasta las 03:12, cuando aparece empañado. Trapear son tres manchas de barro, las del frente del shop entre la entrada y la caja.
