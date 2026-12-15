@@ -4690,7 +4690,7 @@ Anotá la camioneta en la planilla junto al fijo, detrás de la caja.
 Anotar VDL 731
 
 `ruta2.tinta`
-19:46   ·   VDL 731   ·   Sin carga.
+17:15   ·   VDL 731   ·   Sin carga.
 
 `ruta2.rub_temprano`
 La puse yo, Rubén. Después me la cambiaron de lado.
@@ -4702,7 +4702,7 @@ Dejar la planilla por ahora.
 Ya avisaste al destacamento. Pasale el original por la ventanilla.
 
 `ruta2.pasar`
-Pasale solo el original por la ventanilla. Todavía podés llamar desde el fijo.
+Pasale el original por la ventanilla. Todavía podés llamar.
 
 `ruta2.pasar_prompt`
 Pasar el original
@@ -4726,10 +4726,10 @@ Volvé al shop. Cerrá el frente desde adentro.
 Se apartó del vidrio. ¿Dónde se metió?
 
 `ruta2.puerta`
-Va para el fondo. Trabá la puerta del depósito o llamá al destacamento.
+Escuché la chapa del depósito. El pasador está del lado de adentro.
 
 `ruta2.puerta_avisado`
-Rodeó el shop. Trabá la puerta del depósito o dejá el fijo abierto con el destacamento.
+Se fue para el depósito. Todavía tengo tiempo de trabar la puerta.
 
 `ruta2.cerrado`
 La llave estaba puesta de mi lado. La dejé ahí.
@@ -4813,7 +4813,7 @@ Avisale a Sergio que terminaste. Está en el mostrador.
 Hay un hombre de chaleco en el surtidor 2. Salí a atenderlo.
 
 `ruta2.s11`
-Acomodá la flecha naranja en el cruce de El Tala. [M] Mapa
+En el cruce de El Tala, apuntá la flecha hacia la escuela. [M] Mapa
 
 `ruta2.s12`
 Volvé al surtidor 2 y avisale al hombre del chaleco.
@@ -4861,13 +4861,13 @@ Buscá el parte de tránsito en la radio del mostrador.
 Contale a Oscar qué dijeron en la radio. Volvé a la ventanilla.
 
 `ruta2.s26`
-Compará la planilla junto al fijo con la grabación del monitor.
+Buscá la hora de la camioneta en la planilla junto al fijo.
 
 `ruta2.s27`
-Revisá el monitor de la caja. Buscá la camioneta de la tarde.
+Buscá la camioneta en la grabación del monitor.
 
 `ruta2.s28`
-Rubén sigue esperando en la ventanilla.
+Contale a Rubén qué patente leíste.
 
 `ruta2.s29`
 Volvé al cruce. Fijate si la flecha sigue como la dejaste. [M] Mapa
@@ -4933,7 +4933,7 @@ Gomería · VDL 731. Dos cubiertas usadas, a cuenta de la cantera.
 Anotaciones de Nico
 
 `ruta2.patente`
-19:46  Camioneta   VDL 731
+17:15   VDL 731   Sin carga
 
 `ruta2.por_ahi`
 Seguir la flecha
@@ -5033,11 +5033,7 @@ La del Clio
 Cámara 01    /    17:16:05
 
 `ruta2.cinta_vial`
-Paré la cinta cuando la camioneta dio marcha atrás.
-
-VDL 731.
-
-Se alcanzaba a leer algo en la puerta, abajo de la calco naranja. Cantera La Unión.
+17:15   Surtidor 2. La camioneta entró marcha atrás. VDL 731.
 
 `ruta2.monitor`
 Desde ahí se veía el playón.
@@ -5055,10 +5051,10 @@ Dice mamá si le guardó la Para Ti.
 ¿Y esa chata naranja? ¿Es de acá?
 
 `ruta2.remis`
-¿Una naranja con la caja toda abollada? Ayer le di una mano para sacarla del barro. Todavía tengo la linga de él en el baúl.
+La de Beto. A mí me sacó del barro en agosto y no me quiso cobrar. Me tuvo que aguantar a mi suegra todo el viaje, encima.
 
 `ruta2.remis1`
-¿Por ahí se sale a la ruta?
+¿Se podrá pasar por ahí con la bici?
 
 `ruta2.sos`
 Destacamento de El Tala. Le escucho muy bajo. ¿Desde dónde llama?
@@ -5073,12 +5069,13 @@ Cortar. Volver a llamar desde la estación.
 Gomería   /   Trabajos a cuenta
 
 `ruta2.goma`
-Lun. 13   ·   La Unión   ·   VDL 731
-Dos cubiertas usadas. Paga Beto el viernes.
+Gomería   /   Lunes 13
 
-Pidió prestada la llave del portón dos. NO DAR.
+La Unión   ·   VDL 731
+Dos usadas atrás. Una pierde por la válvula.
 
-Sergio, si vuelve decile que hable conmigo.
+Beto dejó la llave del dos en el cajón de las mechas.
+Acordate de darle el vuelto.
 
                    — Cacho
 
@@ -5100,7 +5097,7 @@ Lo abrí. La tinta se había corrido. Apenas se leía el teléfono que le anoté
 El uno estaba fuera de servicio.
 
 `ruta2.contrastar`
-El utilitario de la tarde no había cargado. ¿Quedaría en la cinta?
+La camioneta no había cargado. Igual anoté la hora.
 
 `ruta2.copia`
 Arriba estaba mi letra. En la hoja de abajo se leía hasta donde había tachado. Desde la ventana me seguía mirando.
@@ -5125,10 +5122,10 @@ La última palabra se perdió con la estática.
 Llevátela. Está contra el vidrio. A la vuelta, ¿me levantás el tubo de la cantera a ver si da tono? A Cacho le siguen cobrando la línea.
 
 `ruta2.elvira_chata`
-¿La que está atrás del nene? Me tapó la entrada toda la tarde. El chofer del micro me tocaba bocina a mí, como si yo tuviera las llaves.
+¿La de atrás del nene? Nos trajo las mesas del club. Se quedó a comer una porción de torta ahí en la vereda, con el motor andando.
 
 `ruta2.beto_sergio`
-No, dejalo que está ocupado. ¿Me hacés la gauchada? En el cruce dejé un cartel en el piso. Poneme la flecha para la escuela, que tengo al otro muchacho solo en la curva.
+Dejalo, después paso. Se hundió una alcantarilla en la curva. Tengo a un pibe solo ahí. ¿Me ponés la flecha que dejé en el cruce para el lado de la escuela?
 
 `ruta2.chau_bici`
 Sí, dejámela bajo techo. La última vez me tuve que volver parado de lo mojado que estaba el asiento. Si llueve, cerrá el frente y atendé por la ventanilla.
@@ -5137,9 +5134,7 @@ Sí, dejámela bajo techo. La última vez me tuve que volver parado de lo mojado
 Ahora sí. Pará, ahí vuelve la camioneta. Cuando me bajé el tipo me dijo «Nico me avisó que venías sola». ¿Vos hablaste con él?
 
 `ruta2.cuelga_puesto`
-Bueno. ¿Te quedás un segundo más? Hasta que pase de largo.
-
-Está poniendo la marcha atrás.
+No cortes. Pará, se bajó. Voy a dejar el tubo acá.
 
 `ruta2.exige_hoja`
 La hoja esa donde anotás los autos. Dámela, que tengo la camioneta en marcha.
@@ -5154,19 +5149,19 @@ Nico, antes de que te vayas a comer. ¿Le arrimás esto a la mamá de Laura? Se 
 ¿Me prestás la bici? A pie no llego a comer.
 
 `ruta2.cubiertas`
-¿Beto otra vez con la llave? Si hace dos meses que lo echaron. Dejá, cuando vuelva Cacho le cuento. ¿A las cuatro te espero?
+Ah, mirá dónde la puso. Con Cacho dimos vuelta la oficina buscando esa llave. ¿Te guardo la milanesa o te vas a comer a tu casa?
 
 `ruta2.venis`
-Sí. Voy a casa a comer y vengo.
+Me voy a casa. A las cuatro estoy de vuelta.
 
 `ruta2.llega`
-¿Me atendés esa camioneta, Nico? Si viene a pedir fiado decile que estoy yo. Vas a ver qué rápido encuentra la billetera.
+¡Beto! Mirá quién se acordó de nosotros. Nico, andá vos, que tengo las manos llenas de grasa. Si pregunta por el vuelto, se lo dejé a Cacho.
 
 `ruta2.voy`
 Voy.
 
 `ruta2.relevo`
-¿Anotaste la chata? Hacé lo mismo con los que paren, aunque no carguen. La otra vez me reclamaron una venta de hacía un mes. Andá a buscar el ticket.
+¿Anotaste la chata? Hacé lo mismo con todos, aunque no carguen. Si después me vienen a reclamar algo, por lo menos sé a qué hora fue.
 
 `ruta2.relevo1`
 ¿Hasta qué hora está cortada la ruta?
@@ -5196,7 +5191,7 @@ Dejarla así para que la vea la policía.
 Derecho al kiosco. La escuela queda pasando las casas.
 
 `ruta2.vial1`
-Buenas tardes. ¿Anda Sergio? No te apures, terminá tranquilo. Vengo de la curva, se nos hundió una alcantarilla ahí atrás.
+¿Vos sos Nico? Te acomodé la cadena de la bici. Estaba flojita, ojo si te parás en los pedales. ¿Está Sergio por ahí?
 
 `ruta2.v1`
 Sí, ahí lo llamo.
@@ -5205,7 +5200,7 @@ Sí, ahí lo llamo.
 Disculpe, ¿usted trabaja en la cantera?
 
 `ruta2.conf`
-¿Quedó firme? Mirá que con el viento se da vuelta. Si la tienen que sacar más tarde, ¿hasta qué hora lo encuentro a Sergio?
+¿Agarró bien la rosca? Te debo una. A la vuelta paso a buscar el cartel. ¿Hasta qué hora lo encuentro al gordo?
 
 `ruta2.conf1`
 Hasta las ocho. Después quedo yo.
@@ -5271,13 +5266,13 @@ Sigan la flecha naranja en el cruce.
 Todo derecho por el kiosco. No doblen a la cantera.
 
 `ruta2.turno_noche`
-¿Escuchaste los dos bocinazos? Pensé que era mi hermana. Me está esperando en la escuela de El Tala. ¿Por dónde me conviene ir?
+¿Escuchaste esos dos bocinazos? Mi hermana me hace así. Quedamos en la escuela de El Tala. ¿Por dónde voy?
 
 `ruta2.dar_clio`
 Sí, en el cruce seguí la flecha naranja.
 
 `ruta2.dar_clio2`
-Seguí derecho hasta las casas. No le des bola al cartel.
+Derecho al kiosco. Si te paran en la curva no los sigas.
 
 `ruta2.oscar2`
 ¿Qué dijeron al final? Tengo a mi señora recién operada. Si me meto en el ripio me va a hacer bajar a mí.
@@ -5289,10 +5284,10 @@ El corte que dijeron es en la 51. Siga por la tres.
 Acá me avisaron otra cosa. Siga la flecha de El Tala.
 
 `ruta2.duda`
-Sí, es la de Beto. El invierno pasado me quiso cobrar por sacarme del barro. ¿Sabés quién me había hecho entrar por ahí? Él mismo.
+¿Siete tres uno, me dijiste? Es Beto. En julio me cobró ochenta mangos por sacarme de ese barro. El que me hizo entrar por ahí también fue él.
 
 `ruta2.duda1`
-Avisá en el pueblo. Yo voy a ver si quedó alguien en el camino.
+Andá avisando en el pueblo. Yo me voy hasta el cruce.
 
 `ruta2.hoja`
 No hace falta que abras. Doblala al medio que pasa.
@@ -5325,7 +5320,7 @@ YPN, kilómetro 412. VDL 731. Está en la ventana.
 Colgar sin decir nada.
 
 `ruta2.aux`
-¿En la cantera dice? ¿Quién habla?
+Destacamento de El Tala. ¿Hola? Lo escucho lejos.
 
 `ruta2.temprano`
 Nicolás, de la estación. Manden un móvil al portón dos.
@@ -5349,7 +5344,7 @@ Sí, a Elvira. Andá en la bici mía. Y a la vuelta probame el teléfono de la c
 Bueno. Te la dejo acá antes de irme.
 
 `ruta2.elvira`
-Sí, que pase cuando quiera. Che, mirá lo que salió atrás del nene. Esa chata me tapó la entrada toda la tarde. Hasta el micro tuvo que parar enfrente.
+Ahí se la guardé abajo del mostrador. Mirá la naranja de atrás. Esa chata nos llevó las mesas y los caballetes. Si no, todavía estamos haciendo viajes.
 
 `ruta2.elvira1`
 ¿No es la de la cantera?
@@ -5361,13 +5356,13 @@ Preguntale a mi cuñado. Ahí lo tenés, con el capot levantado. Desde las nueve
 Gracias, Elvira.
 
 `ruta2.remis2`
-Por la escuela, sí. Por la cantera te comés el viaje al cuete. ¿Ves el teléfono amarillo al fondo? Ahí se termina. Le pusieron cadena.
+Por la escuela, sí. Si vas al teléfono agarrá el camino de tierra, pero después te toca pegar la vuelta. El portón está con cadena.
 
 `ruta2.remis3`
-Hasta el teléfono tengo que ir, justo. Gracias.
+Bueno, gracias. Suerte con eso.
 
 `ruta2.beto`
-Trabajaba. Ahora estoy con la empresa que hace la ruta. ¿Vos conocés el cruce de la escuela? Dejé un cartel ahí, me falta acomodar la flecha para el lado de la escuela.
+Sí, hago los auxilios. Se vino abajo una alcantarilla en la curva. ¿Me das una mano? En el cruce dejé una flecha. Hay que ponerla para el lado de la escuela.
 
 `ruta2.beto1`
 ¿Y los autos por dónde salen después?
@@ -5385,7 +5380,7 @@ Tenía una sola mariposa. Abajo de la pintura naranja se leía «Acceso 2». La 
 Apuntar hacia la escuela.
 
 `ruta2.chau`
-¿Qué corte? A mí no me avisaron nada. Si se larga, cerrá el frente y atendé por la ventanilla. A las seis te relevo.
+¿El de la curva? Me dijo Beto que iban a estar un rato. Si llueve cerrá el frente y atendé por la ventanilla. A las seis te relevo.
 
 `ruta2.chau1`
 Hasta mañana, Sergio.
@@ -5406,10 +5401,10 @@ Sí. Me lo trajo mi hermana de Mar del Plata. Cada vez que la veo lo cuelgo y a 
 Nico. Te anoto el fijo atrás del ticket, por las dudas.
 
 `ruta2.curva`
-Uno de chaleco. Tenía la chata de culata, con las luces apagadas. Cuando le hice altas se tapó la cara con el brazo. ¿No estuvo acá hace un rato?
+Uno de chaleco. Le hice altas y se tapó la cara con el brazo. La chata la tenía de culata, sin luces. ¿No habrá parado acá?
 
 `ruta2.pat`
-Pará, fijate si es la que tengo en la cinta.
+Pará, tengo anotada la patente. Ahí te digo.
 
 `ruta2.detalle`
 Sí, un dos blanco. Pará, está volviendo la camioneta. El tipo me dijo «Nico me avisó que venías sola». ¿Vos hablaste con él?
@@ -5582,3 +5577,242 @@ Escuchar
 
 `ruta2.con_llave`
 Cerrada con llave
+
+## El desvío · A puertas cerradas
+
+`r23.consultar`
+Antes de ir al cruce podía preguntarle a Sergio.
+
+`r23.sergio`
+Por la escuela salís bien. A mi viejo lo sacó Beto el día de la inundación. Si te dice que pases por ahí, hacele caso.
+
+`r23.sergio_otra`
+Sí, Nico, por la escuela. Ojo al cruzar la tres.
+
+`r23.bueno`
+Bueno, ya voy.
+
+`r23.comparar`
+¿A qué hora había parado la chata?
+
+`r23.hora`
+17:15. A esa hora la cámara apuntaba al dos.
+
+`r23.falta_parte`
+VDL 731. Me faltaba ver si la había anotado.
+
+`r23.comprobar`
+Quería ver con mis propios ojos para dónde apuntaba.
+
+`r23.duda_alambre`
+¿VDL 731? La de Beto. ¿Viste si el cartel ese decía «Acceso 2»? En julio me hizo doblar ahí. Después vino él mismo a cobrarme el auxilio.
+
+`r23.destacamento`
+Destacamento de El Tala. Buenas noches.
+
+`r23.preventivo`
+En el cruce del kiosco están desviando autos hacia la cantera. Manden a alguien, por favor.
+
+`r23.sin_marcas`
+Una sola huella ancha. Venía de la cantera, frenaba junto al cartel y volvía por el mismo lugar.
+
+`r23.a_salvo`
+¿Nico? Soy Mariana. Estoy en el kiosco. Hice lo que me dijiste. El de la chata me tocó dos veces bocina y me hizo señas para que lo siguiera. Seguí de largo.
+
+`r23.llama`
+Pedile a Elvira que llame al destacamento. Que vaya un móvil a la cantera.
+
+`r23.avisada`
+Ya llamé al destacamento. ¿Qué viste?
+
+`r23.prueba`
+¿Pudiste ver adónde fue?
+
+`r23.padre`
+Elvira me pasó un papel para anotar la patente. Pará… acaba de entrar un nene con el papá. El tipo está descalzo. Dice que le dejaron el auto en el barro.
+
+`r23.oscar`
+Acá hay un señor pidiendo que le consigan un remís. La mujer está recién operada y le hicieron bajar del auto igual. ¿Vos los atendiste?
+
+`r23.sola`
+Se metió en el camino de tierra. Elvira dice que por ahí no se va a ningún lado. Después lo escuchamos por la radio del remís.
+
+`r23.donde`
+¿Por la radio? ¿Qué dijo?
+
+`r23.casilla`
+«De los vales me ocupo yo. Al de la estación dejámelo a mí». Elvira dice que guardan los duplicados en la casilla del sereno, antes del portón.
+
+`r23.escucho`
+Quedate con Elvira. Voy a ver qué firmaron a mi nombre.
+
+`r23.cabina`
+Avisá al destacamento desde el teléfono amarillo, junto al portón.
+
+`r23.denunciar`
+Cantera La Unión, acceso dos. Encontré los vales del auxilio y tienen mis horarios. Soy el playero de la YPN.
+
+`r23.volver`
+Volvé a la estación. Podés pasar por el kiosco o salir por detrás de la casilla.
+
+`r23.kiosco`
+Anoté la hora y la patente en el dorso del ticket. Elvira me hizo hacer otra copia. ¿Siempre es así de mandona?
+
+`r23.quedate`
+Desde que la conozco. Guardalo vos, por las dudas.
+
+`r23.elvira`
+Le di un té a la chica. A vos te vendría bien uno también.
+
+`r23.reclamo`
+¿Por qué le hizo señas a la chica del Clio?
+
+`r23.amenaza`
+¿Quién te dijo eso? ¿La del kiosco? Mirá, hagámosla corta. Dame la hoja donde anotaste las patentes.
+
+`r23.dentro`
+Está adentro. Lo escucho del lado de la caja.
+
+`r23.dentro_linea`
+Entró. Del otro lado del tubo me pidieron que no hiciera ruido.
+
+`r23.ocupada`
+Hay alguien del otro lado.
+
+`r23.robo`
+Se llevó las dos hojas.
+
+`r23.robo_final`
+Sergio encontró la punta del carbónico enganchada en el broche. De la planilla no quedó nada más.
+
+`r23.nueva`
+Sergio arrancó una hoja del cuaderno de fiados. Ahí hicimos el parte.
+
+`r23.sana`
+Mariana se quedó con Elvira hasta que llegó la hermana. Cuando declaró, todavía tenía el ticket con mi teléfono.
+
+`r23.prueba_final`
+En el cajón de Beto encontraron las copias de los vales. En todos, al lado de «Autorizó», estaba mi apellido.
+
+`r23.mapa`
+Casilla
+
+`r23.dos_autos`
+El papá del nene volvió con la grúa. En el camino encontraron a los del otro auto. Venían a pie, del lado de los silos.
+
+`r23.verde`
+Elvira me pidió que le alcanzara un par de alpargatas al papá del nene. Las que tenía se le habían quedado en el barro.
+
+`r23.pareja`
+El del remís llevó al matrimonio al hospital. Después pasó a cargar y me devolvió la frazada del kiosco.
+
+## El desvío · Casilla del sereno
+
+`casilla.chapa`
+LA UNIÓN
+
+`casilla.sereno`
+SERENO   /   02
+
+`casilla.salida`
+←  A LA RUTA
+
+`casilla.dial`
+CANAL  3
+
+`casilla.libro`
+Leer el talonario
+
+`casilla.radio`
+Subir el volumen
+
+`casilla.releer`
+Recordar la transmisión
+
+`casilla.busca`
+Entrá a la casilla del sereno. Queda a la izquierda de la huella, antes de la tranquera. [M] Mapa
+
+`casilla.falta_radio`
+La base de radio está sobre la mesa, al lado de la ventana.
+
+`casilla.falta_libro`
+Revisá el talonario abierto sobre el escritorio, debajo del tubo.
+
+`casilla.escucha`
+Canal 3   /   La Unión
+
+`casilla.vacia`
+Le di toda la vuelta a la perilla. Nada. La batería estaba desconectada.
+
+`casilla.diurno`
+NO DEJAR VALES EN BLANCO
+Los de auxilio van con firma y patente. Sin eso no se paga.
+
+`casilla.orden`
+Auxilios   /   Duplicado
+
+`casilla.voz`
+—¿Me copiás, Beto? Ya pasé por la estación.
+
+Un soplido largo. Después, la voz del hombre del chaleco.
+
+—¿Y quién te pensás que dejó la luz prendida en la casilla?
+
+`casilla.recibo`
+La Unión       Móvil VDL 731       Beto
+Concepto     Sacar del barro y arrimar hasta los silos
+
+`casilla.familia`
+14/11   20:40      CTP 219      $ 80
+El nene había dibujado un sol con anteojos en el margen.
+
+`casilla.pareja`
+14/11   21:55      RNV 058      $ 80
+Al pie, con otra letra, «Mi señora no puede caminar».
+
+`casilla.anterior`
+En el de ayer, la misma firma donde decía chofer y donde decía cliente.
+
+`casilla.aviso`
+Los recibos estaban hechos. Faltaba la firma de conformidad.
+
+`casilla.ojos`
+Entre los vales encontré el papelito de los turnos de la estación. Mi apellido estaba subrayado.
+
+`casilla.familia_auto`
+CTP 219. Atrás quedó un cuaderno abierto. Había contado los bichos con palitos, de a cinco.
+
+`casilla.pareja_auto`
+RNV 058. La ventanilla del acompañante había quedado baja. El asiento estaba empapado.
+
+`casilla.atajo`
+Detrás de la casilla hay una senda al camino de la ruta. Se ven los reflectores blancos.
+
+## El Tala después de la siesta
+
+`pueblo23.elvira`
+Agachate un poco, Nico. Si levanto un poquito más la persiana se me sale de la guía.
+
+`pueblo23.elvira.r1`
+Te doy una mano, si querés.
+
+`pueblo23.radio`
+Mi viejo tenía una igual. Para que agarre la AM había que apoyarle la mano arriba.
+
+`pueblo23.remis`
+Con el capot levantado de vuelta. Ayer me llevó hasta casa en ese auto.
+
+`pueblo23.viaje`
+Se ve que lo pudo arrancar. Quedó la mancha de aceite en la tierra.
+
+`pueblo23.rodado.prompt`
+Mirar la bici
+
+`pueblo23.rodado`
+Una bici rodado doce. Todavía le quedaba una ruedita de cada lado.
+
+`pueblo23.capilla`
+Tenía el pasador puesto de adentro.
+
+`pueblo23.capilla_apagada`
+Me quedé con la mano en la puerta, esperando que abrieran.

@@ -1,5 +1,5 @@
 extends SceneTree
-## Tres recorridos desde portada. Simula los movimientos de los NPC y las entradas en el orden de juego.
+## Cuatro recorridos desde portada. Simula los movimientos de los NPC y las entradas en el orden de juego.
 ## El raycast, la física del aseo y cada mecanismo del vehículo se prueban también por separado.
 const Copy = preload("res://copy.gd")
 var j
@@ -135,7 +135,8 @@ func empezar(continuar: bool):
 
 
 func probar():
-	for partida in 3:
+	for caso in 4:
+		var partida := mini(caso, 2)
 		await escena()
 		empezar(false)
 		tecla(KEY_M)
@@ -186,6 +187,9 @@ func probar():
 		)
 		resp()
 		resp()
+		if partida == 1:
+			usar("sergio")
+			resp()
 		usar("desvio_cartel")
 		resp(1)
 		resp()
@@ -210,7 +214,7 @@ func probar():
 		resp()
 		usar("radio")
 		usar("ventana")
-		resp(1 - partida % 2)
+		resp(0 if caso == 3 else 1)
 		visita("clio")
 		venta("mariana", partida % 2)
 		visita("ruben")
@@ -225,8 +229,8 @@ func probar():
 		usar("ventana")
 		resp()
 		resp()
-		usar("planilla_relevo")
-		usar("monitor")
+		usar("monitor" if partida == 1 else "planilla_relevo")
+		usar("planilla_relevo" if partida == 1 else "monitor")
 		usar("ventana")
 		resp()
 		tiempo(20)
@@ -238,23 +242,36 @@ func probar():
 			usar("desvio_huellas")
 		ver(d.fase == "llamada" and d.ruta.corregido == (partida != 2), "giro del cartel")
 		usar("fijo")
-		resp(partida % 2)
-		ver(
-			j.ui.texto.text == (Copy.t("ruta2.detalle") if partida % 2 == 0 else Copy.t("ruta2.detalle_sola")),
-			"respuesta del teléfono"
-		)
-		resp(int(partida == 2))
-		resp()
-		j.nico.position = Vector3(82, 0, 33)
-		tiempo(.2)
-		usar("desvio_objeto")
-		ver(d.ruta.recogido, "llavero")
-		j.nico.position = Vector3(111, 0, 33)
-		tiempo(.2)
-		usar("desvio_auto")
-		ver(d.datos.pista_ticket == (partida == 1), "Mariana anota la patente si desconfía")
-		usar("desvio_auxilio")
-		resp(int(partida != 0))
+		if partida == 1:
+			resp(1)
+			resp()
+			resp()
+			ver(d.paso == "casilla" and d.datos.advertida, "Mariana llegó al kiosco")
+			j.nico.position = Vector3(96, 0, 26)
+			usar("desvio_casilla_radio")
+			usar("desvio_casilla_libro")
+			ver(d.datos.evidencia and d.paso == "auxilio", "vales y radio")
+			j.nico.position = Vector3(111, 0, 33)
+			usar("desvio_auxilio")
+			resp(1)
+		else:
+			resp(partida % 2)
+			ver(
+				j.ui.texto.text == (Copy.t("ruta2.detalle") if partida % 2 == 0 else Copy.t("ruta2.detalle_sola")),
+				"respuesta del teléfono"
+			)
+			resp(int(partida == 2))
+			resp()
+			j.nico.position = Vector3(82, 0, 33)
+			tiempo(.2)
+			usar("desvio_objeto")
+			ver(d.ruta.recogido, "llavero")
+			j.nico.position = Vector3(111, 0, 33)
+			tiempo(.2)
+			usar("desvio_auto")
+			ver(d.datos.pista_ticket == (partida == 1), "Mariana anota la patente si desconfía")
+			usar("desvio_auxilio")
+			resp(int(partida != 0))
 		if partida == 0:
 			await j.apagar_audio_de_prueba()
 			await escena()
@@ -307,12 +324,24 @@ func probar():
 			ver(d.paso == "entrega_copia", "llevar el original")
 			usar("ventana")
 			resp()
+		elif caso == 3:
+			j.nico.position = Vector3(-2, 0, -2.47)
+			if not j.edificio.puertas.servicio.abierta:
+				j.accion_puerta("servicio")
+				await create_timer(.8).timeout
+			usar("planilla_relevo")
+			resp(1)
+			tiempo(25)
+			ver(d.datos.get("robo", false), "se llevó la planilla por la puerta abierta")
 		elif partida == 1:
 			usar("planilla_relevo")
 			resp(1)
 			tiempo(5)
 			ver(d.paso == "presion" and d.elenco.en_puerta, "el hombre prueba la puerta")
-			tiempo(16)
+			for n in 20:
+				if d.elenco.en_lateral:
+					break
+				tiempo(1)
 			ver(d.paso == "presion" and d.elenco.en_lateral, "esperar a oscuras no resuelve el peligro")
 			j.nico.position = Vector3(7.32, 0, 2.0)
 			usar("servicio")
@@ -326,11 +355,13 @@ func probar():
 			resp()
 		ver(d.fase == "salida", "salida tras reacción")
 		ver(is_instance_valid(d.ambiente.testigo) == (partida != 2), "vuelve solo el viajero advertido")
-		tiempo(38)
+		tiempo(52)
 		ver(d.fase == "amanecer", "amanecer")
 		d.seguir()
 		usar("planilla_relevo")
 		ver(d.final == Copy.t("ruta2.fin" + str(partida + 1)), "final " + str(partida))
+		if partida == 1:
+			ver(d.tarjetas[2][1] == Copy.t("r23.pareja"), "el matrimonio consiguió el remís")
 		print("Final ", d.final)
 		for i in 5:
 			d.seguir()

@@ -33,6 +33,7 @@ var _t := 0.0
 var _mimos := 0.0
 var _ronroneo := false
 var _foto := false
+var pueblo
 var _papel: Node3D
 var _avisada := false
 var _remis_charlas := 0
@@ -80,6 +81,9 @@ func montar(juego):
 	add_child(_bulto)
 	j.g.shape(_bulto, Vector3(.4, 1.44, .34))
 	j.ui.aceptada.connect(_respuesta)
+	pueblo = preload("res://desvio_pueblo.gd").new()
+	add_child(pueblo)
+	pueblo.montar(self)
 	_alrededor(j.nico.position)
 
 
@@ -218,6 +222,8 @@ func _armar_gato():
 func _alrededor(pos: Vector3):
 	# Apagar también la animación de los vecinos cuando el pueblo queda lejos.
 	for a: Personas.Actor in [_elvira, _remisero]:
+		if a == _remisero and not pueblo.remis:
+			continue
 		var sitio := KIOSCO if a == _elvira else REMIS
 		var distancia := pos.distance_squared_to(sitio)
 		if not a.raiz.visible and distancia < 52 * 52:
@@ -343,6 +349,8 @@ func _aclarar():
 
 
 func accion(id: String) -> bool:
+	if pueblo.accion(id):
+		return true
 	match id:
 		"vec_kiosquera":
 			var nombre := Copy.t("vecinos.elvira")
@@ -350,6 +358,8 @@ func accion(id: String) -> bool:
 			if _foto and not j.desvio.activo:
 				_foto = false
 				_decir(_elvira, nombre, Copy.t("vecinos.elvira_foto"), Copy.t("vecinos.elvira_foto.r1"))
+			elif pueblo.noche:
+				_decir(_elvira, nombre, Copy.t("pueblo23.elvira"), Copy.t("pueblo23.elvira.r1"))
 			elif j.desvio.activo or _avisada:
 				_decir(_elvira, nombre, Copy.t("vecinos.elvira_gato"), Copy.t("vecinos.elvira_gato.r1"))
 			else:

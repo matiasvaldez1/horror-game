@@ -65,6 +65,7 @@ var _bocina := 0.0
 var _aviso := false
 var en_puerta := false
 var en_lateral := false
+var asedio := preload("res://desvio_asedio.gd").new()
 var _mirar_en := 0.
 var _volver_en := 0.
 var _asomado := false
@@ -78,6 +79,7 @@ func montar(juego):
 	_gente = j.gente
 	_vidrio = j.playa._cristal()
 	_reparto()
+	asedio.montar(j)
 	set_process(false)
 
 
@@ -218,6 +220,7 @@ func _salir_sergio():
 
 
 func _limpiar():
+	asedio.limpiar()
 	en_puerta = false
 	en_lateral = false
 	if _id != "":
@@ -372,8 +375,8 @@ func rodear():
 
 ## Si se pide ayuda a mitad de camino, desanda sólo los tramos ya recorridos.
 func _desde_lateral() -> Array:
-	var pie: Vector3 = _gente.posicion(_id)
-	var camino := []
+	var pie: Vector3 = LATERAL if asedio.dentro else _gente.posicion(_id)
+	var camino := asedio.volver()
 	var distancia := INF
 	var tramo := 0
 	for k in range(1, RODEO.size()):
@@ -384,7 +387,7 @@ func _desde_lateral() -> Array:
 			tramo = k
 	for k in range(tramo - 1, 0, -1):
 		camino.append(RODEO[k])
-	camino.append_array([Vector3(3.86, 0, -5.84), Vector3(3.96, 0, -7.49)])
+	camino.append_array([Vector3(3.66, 0, -5.84), Vector3(3.74, 0, -7.49)])
 	return camino
 
 
@@ -566,6 +569,8 @@ func _process(dt: float):
 		_sergio_sale = false
 	if not auto_actual:
 		return
+	if estado == "vuelve":
+		asedio.salida()
 	_bocina -= dt
 	if _delfin:
 		# Aunque Nico haya llegado mucho después del portazo, al acercarse por
@@ -623,7 +628,10 @@ func _process(dt: float):
 				_gente._actores[_id].area.collision_layer = 0
 		"espera":
 			if en_lateral:
-				_tantear(dt)
+				if asedio.estado in ["", "chapa"]:
+					_tantear(dt)
+				else:
+					asedio.animar()
 			elif en_puerta:
 				_golpear(dt)
 			else:

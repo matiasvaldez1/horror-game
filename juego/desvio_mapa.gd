@@ -15,6 +15,8 @@ const CAMINO := Color("#fff9e2")
 const BORDE := Color("#7a725a")
 const MEDIDA := Vector2(816, 512)
 var con_ramal := false
+var con_casilla := false
+var con_atajo := false
 var aqui := Vector2.ZERO
 var rumbo := Vector2.UP
 
@@ -26,6 +28,8 @@ func abrir(juego, con_huella: bool):
 	rotation = -.012
 	mouse_filter = MOUSE_FILTER_IGNORE
 	con_ramal = con_huella
+	con_casilla = juego.desvio.fase in ["llamada","buscar","aviso","amenaza","decision","salida","amanecer"]
+	con_atajo = juego.desvio.datos.get("evidencia", false)
 	var nico = juego.nico
 	var frente: Vector3 = -nico.cam.global_basis.z
 	frente.y = 0
@@ -170,6 +174,12 @@ func _calles():
 func _anotar():
 	var cruce := punto(Vector3(50, 0, 33))
 	if con_ramal:
+		if con_casilla:
+			var casa := punto(Vector3(96, 0, 26))
+			if con_atajo:
+				draw_dashed_line(casa, punto(Vector3(56, 0, 14)), AZUL, 1.6, 6.)
+			draw_rect(Rect2(casa - Vector2(5, 5), Vector2(10, 10)), AZUL)
+			_texto(casa + Vector2(-46, -11), Copy.t("r23.mapa"), 22, 76, BIROME, AZUL, -.05)
 		var porton := punto(Vector3(118, 0, 33))
 		draw_dashed_line(cruce, porton, AZUL, 2.6, 9.)
 		_texto(cruce + Vector2(65, -8), Copy.t("mapa.huella"), 24, 85, BIROME, AZUL, -.03)

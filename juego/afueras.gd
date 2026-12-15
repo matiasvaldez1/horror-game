@@ -118,6 +118,11 @@ var activo := true
 var forzar_climax := false
 var _lotes := {}
 var _padres := {}
+var auto_remis := StaticBody3D.new()
+var lampara_remis: SpotLight3D
+var radio_pilas: AudioStreamPlayer3D
+var impulso_hamaca := 0.0
+var _armando_remis := false
 var _cubo_v := PackedVector3Array()
 var _cubo_n := PackedVector3Array()
 var _cuerpo := StaticBody3D.new()
@@ -203,6 +208,7 @@ func build(juego) -> void:
 	_acceso()
 	_alumbrado = ImageTexture.create_from_image(_mapa)
 	_mapa = null
+	_evitar.append(Rect2(92.7, 22.6, 6.6, 7.7))
 	_pasto_armar()
 	_cerrar_lotes()
 	_lluvia_armar()
@@ -219,7 +225,9 @@ func _clave(pos: Vector3) -> String:
 
 ## Una caja de `size` en `pos`, girada por `base`. Sin clave va a la celda que le toca.
 func _p(pos: Vector3, size: Vector3, color: String, base := Basis.IDENTITY, clave := "") -> void:
-	if clave == "":
+	if _armando_remis:
+		clave = "luz_remis" if clave == "luz" else "k_remis"
+	elif clave == "":
 		clave = _clave(pos)
 	if not _lotes.has(clave):
 		_lotes[clave] = []
@@ -314,7 +322,7 @@ func _solido(pos: Vector3, size: Vector3, yaw := 0.0) -> void:
 	col.shape = forma
 	col.position = pos
 	col.rotation.y = yaw
-	_cuerpo.add_child(col)
+	(auto_remis if _armando_remis else _cuerpo).add_child(col)
 
 
 ## Pared invisible de A a B (en el plano), de cuatro metros de alto.
@@ -413,6 +421,8 @@ void fragment() {
 ## En el kiosco y la parada de remís, la luz también alcanza a los actores.
 func _foco(pos: Vector3, hacia: Vector3, tono: String, potencia: float) -> void:
 	var l := SpotLight3D.new()
+	if _armando_remis:
+		lampara_remis = l
 	add_child(l)
 	l.position = pos
 	l.look_at(hacia)
@@ -1518,7 +1528,7 @@ func _motor(a: Transform3D) -> void:
 		_pt(a, Vector3(d * .761, 1.18, .17), Vector3(.038, .39, .09), chapa)
 		_pt(a, Vector3(d * .55, .72, 2.211), Vector3(.36, .18, .035), "#88251c")
 		for z in [-1.35, 1.35]:
-			var llanta: MeshInstance3D = g.cyl(self, a * Vector3(d * .91, .3, z), .155, .023, "#8b857b", 8)
+			var llanta: MeshInstance3D = g.cyl(auto_remis, a * Vector3(d * .91, .3, z), .155, .023, "#8b857b", 8)
 			llanta.rotation.z = PI / 2
 			llanta.visibility_range_end = 50
 
@@ -1559,13 +1569,18 @@ func _radio(t: Transform3D) -> void:
 	_p(t * Vector3(1.18, 1.07, 3.234), Vector3(.12, .12, .005), "#121314", t.basis)
 	_t3(t * Vector3(1.38, 1.16, 3.18), t * Vector3(1.6, 1.6, 3.18), .008, "#9aa0a0")
 	_p(t * Vector3(1.26, 1.0, 3.2), Vector3(1.2, .05, .25), "#8a857b", t.basis)
-	j.sonido._place("radio_muerta", pos, -17.0, 1.4, true)
+	radio_pilas = j.sonido._place("radio_muerta", pos, -17.0, 1.4, true)
 	g.action(self, pos, Vector3(.6, .5, .6), "af_radio", TEXTOS.af_radio[0])
 
 
 func _remis(t: Transform3D) -> void:
 	# El auto del remís estacionado en la calle, de punta hacia la ruta.
 	var a := Transform3D(Basis.IDENTITY, Vector3(52.1, 0, 86))
+	# Lote independiente para que se pueda ir sin dejar atrás el capot, las ruedas ni la colisión.
+	add_child(auto_remis)
+	_padres["k_remis"] = auto_remis
+	_padres["luz_remis"] = auto_remis
+	_armando_remis = true
 	_motor(a)
 	_pt(a, Vector3(0, .50, 0), Vector3(1.7, .4, 4.4), "#424f54")
 	_pt(a, Vector3(0, .816, .6), Vector3(1.7, .232, 3.2), "#424f54")
@@ -1573,15 +1588,16 @@ func _remis(t: Transform3D) -> void:
 	for d in [-1, 1]:
 		_pt(a, Vector3(.76 * d, 1.18, .2), Vector3(.02, .36, 1.8), VIDRIO)
 		for z in [-1.35, 1.35]:
-			var r: MeshInstance3D = g.cyl(self, a * Vector3(.8 * d, .3, z), .3, .2, "#141516", 10)
+			var r: MeshInstance3D = g.cyl(auto_remis, a * Vector3(.8 * d, .3, z), .3, .2, "#141516", 10)
 			r.rotation.z = PI / 2
 			r.visibility_range_end = 70.0
 	_pt(a, Vector3(0, 1.53, .2), Vector3(.7, .2, .22), "#e3dfcf")
-	_letrero("remis_techo", a * Vector3(0, 1.53, .311), 0.0)
-	_letrero("remis_techo", a * Vector3(0, 1.53, .089), PI)
+	_letrero("remis_techo", a * Vector3(0, 1.53, .311), 0.0).reparent(auto_remis)
+	_letrero("remis_techo", a * Vector3(0, 1.53, .089), PI).reparent(auto_remis)
 	_pt(a, Vector3(-.5, .7, -2.21), Vector3(.32, .14, .02), "#cfc9b0")
 	_pt(a, Vector3(.5, .7, -2.21), Vector3(.32, .14, .02), "#cfc9b0")
 	_solido(Vector3(52.1, .8, 86), Vector3(1.8, 1.6, 4.4))
+	_armando_remis = false
 	# Chapa del frente de la casa, junto a la puerta.
 	_pt(t, Vector3(-.866, 1.75, 3.056), Vector3(1.52, .62, .03), "#4a4d4c")
 	_letrero("remises_tala", t * Vector3(-.866, 1.75, 3.08), -PI / 2)
@@ -2229,7 +2245,7 @@ func _process(dt: float) -> void:
 	_pasto.set_shader_parameter("viento", Vector2(v.x, v.z) * .011)
 	var rafaga: float = c.rafaga if c else 0.0
 	_rueda.rotation.z += dt * (.6 + v.length() * .22)
-	_hamaca.rotation.x = sin(_t * 1.4) * .12 * (.3 + rafaga) + v.z * .006
+	_hamaca.rotation.x = sin(_t * 1.4) * .12 * (.3 + rafaga) + v.z * .006 + impulso_hamaca
 	# El televisor de la casa del fondo y los ojos de la lechuza.
 	_tele_t -= dt
 	if _tele and _tele_t <= 0.0:

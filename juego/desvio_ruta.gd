@@ -56,6 +56,7 @@ var _baliza := 0.0
 var _destello: Node3D
 var _ripio := ShaderMaterial.new()
 var _faroles := Node3D.new()
+var casilla = preload("res://desvio_casilla.gd").new()
 
 
 func montar(juego) -> void:
@@ -65,6 +66,9 @@ func montar(juego) -> void:
 	add_child(lote)
 	add_child(_faroles)
 	_camino(lote)
+	add_child(casilla)
+	casilla.montar(j, _ripio)
+	_zonas.merge(casilla.zonas)
 	_tranquera(lote)
 	g.fundir(lote, [], 20)
 	_senal()
@@ -105,6 +109,7 @@ func fase(id: String):
 	_etapa = id
 	var i := ETAPAS.find(id)
 	_activar(self, i >= 0)
+	casilla.fase(id, i >= ETAPAS.find("relevo") and id != "amanecer")
 	if i < 0:
 		_cancelar_mano()
 		set_process(false)
@@ -123,8 +128,9 @@ func fase(id: String):
 	var cambiado := i >= ETAPAS.find("familia") and not corregido
 	_girar(0.0 if colocado and not cambiado else (PI / 2 if colocado else PI), false)
 	_activar(_rastros, i >= ETAPAS.find("familia"))
-	_activar(_objeto, i >= ETAPAS.find("buscar") and not recogido)
-	_activar(_autos.desvio_auto, i >= ETAPAS.find("buscar"))
+	var clio := i >= ETAPAS.find("buscar") and not bool(j.desvio.datos.get("advertida", false))
+	_activar(_objeto, clio and not recogido)
+	_activar(_autos.desvio_auto, clio)
 	_refrescar_autos()
 	_actualizar_prompt()
 	set_process(_autos.desvio_auto.visible)
@@ -231,20 +237,22 @@ func texto(id: String) -> String:
 			return Copy.t("huella.familia")
 		"desvio_matrimonio":
 			return Copy.t("huella.matrimonio")
-	return ""
+	return casilla.texto(id)
 
 
 func accion(id: String) -> bool:
 	if not visible or not _zonas.has(id) or _zonas[id].collision_layer == 0:
 		return false
+	if casilla.zonas.has(id):
+		return casilla.accion(id)
 	match id:
 		"desvio_tranquera":
 			j.sonido.play_fx("chapa", TRANQUERA + Vector3.UP)
 			j.hud.aviso(Copy.t("huella.cerrada"), 4.0)
 		"desvio_familia":
-			j.hud.aviso(Copy.t("huella.verde"), 5.0)
+			j.hud.aviso(Copy.t("huella.verde") if j.desvio.datos.get("evidencia", false) else Copy.t("casilla.familia_auto"), 5.0)
 		"desvio_matrimonio":
-			j.hud.aviso(Copy.t("huella.pareja"), 5.0)
+			j.hud.aviso(Copy.t("huella.pareja") if j.desvio.datos.get("evidencia", false) else Copy.t("casilla.pareja_auto"), 5.0)
 		"desvio_objeto":
 			recoger()
 			j.hud.aviso(Copy.t("huella.mano"), 3.5)
@@ -333,13 +341,16 @@ func _camino(n: Node3D):
 			var cinta := Vector3(.146, .072, .145)
 			if k % 3 == 0:
 				g.box(n, p + Vector3.UP * .44, cinta, "#cfbc8e")
-			if k > 0:
+			if k > 0 and not (lado < 0 and x == 98):
 				for h in [.31, .58, .85]:
 					var a := Vector3(x - 4, h, z)
 					var medio := a + Vector3(2, -.08, 0)
 					_viga(n, a, medio, .018, HIERRO)
 					_viga(n, medio, a + Vector3.RIGHT * 4, .018, HIERRO)
-		var largo := 41.0 if lado < 0 else 56.0
+		# Portillo del sereno entre los postes 94 y 98.
+		if lado < 0:
+			_obstaculo(n, Vector3(98, .55, z), Vector3(.15, 1.33, .15))
+		var largo := 36.0 if lado < 0 else 56.0
 		_obstaculo(n, Vector3(58 + largo / 2, .48, z), Vector3(largo, 1.25, .15))
 	for x in [66, 81, 97, 114]:
 		var p := Vector3(x, 0, 36.75)

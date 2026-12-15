@@ -332,6 +332,8 @@ func _retirada(dt: float, pie: Vector3):
 	# También se sale por acá cuando Nico ya llamó desde el shop. Soltar
 	# el teléfono sólo arma la escena. El movimiento de Nico la dispara.
 	if _salida < 0.0:
+		if j.lectura != "" or (j.desvio.ruta != null and j.desvio.ruta.casilla.adentro(pie)):
+			return
 		if pie.distance_to(CABINA) < 5.5:
 			return
 		_salida = 0.0
