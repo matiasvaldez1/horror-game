@@ -519,7 +519,7 @@ func usar(a: CollisionObject3D):
 	# Con la historia en curso, las respuestas de la ronda libre no pueden adelantar
 	# la venta, el ticket ni el regreso del Renault: cada objeto dice lo que hay a esa hora.
 	var etapa: String = historia.etapa if historia.activo else "fin"
-	var cargado: bool = etapa not in ["inicio", "intro", "turno", "llega", "saludo", "importe", "cargando"]
+	var cargado: bool = etapa not in ["inicio", "intro", "relevo", "turno", "llega", "saludo", "importe", "cargando"]
 	var vendido: bool = cargado and etapa not in ["pico", "patente", "caja"]
 	var pidio: bool = vendido and etapa != "ticket"
 	var volvio: bool = (

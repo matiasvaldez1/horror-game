@@ -223,10 +223,124 @@ func ejecutar():
 	verificar(h.etapa == "cierre" and o.mano == trapeador, "el cierre no se traba con la herramienta")
 	verificar(j.hud.reloj.text == "02:09", "el reloj no vuelve a las 02:05")
 
+	await probar_descanso()
+	await probar_climax()
 	probar_cartas()
 	await j.apagar_audio_de_prueba()
 	print("SALTO | fallos=", fallos)
 	quit(fallos)
+
+
+## Programa 03:30 en el celular, como lo haría el jugador.
+func programar():
+	h.celular()
+	for t in ["0", "3", "3", "0", "OK"]:
+		h.teclear(t)
+
+
+## Del favor de Mariana a la lista de Rubén: la confirmación de la alarma se lee, el objetivo
+## no llega tarde y la hora corre de 01:21 a 01:52 sin clavarse ni saltar.
+func probar_descanso():
+	Escenas.iniciar(j, escena("favor"), false, false)
+	await cuadros(2)
+	h.programada = false
+	programar()
+	verificar(h.programada and h.pendiente == "despedida", "programar en el favor lleva a la despedida")
+	h.responder(0)
+	verificar(
+		h.etapa == "descanso" and "Alarma guardada" in aviso() and j.hud.tiempo > 3.0,
+		"la confirmación de la alarma se ve después de la despedida: «%s» %.1f s" % [aviso(), j.hud.tiempo]
+	)
+	# Mariana cruza el playón, llega al auto y el Renault se acomoda sin esperar los cuadros.
+	var horas: Array[String] = [j.hud.reloj.text]
+	var vistos := []
+	for k in 30:
+		vistos.append_array(correr(.5))
+		horas.append(j.hud.reloj.text)
+	j.gente.ubicar("mariana", h.CONDUCTOR, 0.0)
+	h.avanzar(.5)
+	j.playa.estacionar("descanso")
+	for k in 240:
+		if h.etapa != "descanso":
+			break
+		vistos.append_array(correr(.5))
+		horas.append(j.hud.reloj.text)
+	verificar(h.etapa == "ruben", "Rubén llega después del descanso")
+	verificar(
+		not vistos.any(func(v): return "estacionar" in v), "sin objetivo de Mariana ya estacionada: " + str(vistos)
+	)
+	verificar(j.hud.reloj.text >= "01:45", "Rubén golpea pasadas las 01:45: " + j.hud.reloj.text)
+	h.accion("servicio")
+	verificar(h.etapa == "envases", "abrir la chapa a Rubén")
+	correr(8.0)
+	horas.append(j.hud.reloj.text)
+	h.accion("ruben")
+	h.responder(0)
+	verificar(h.etapa == "tareas", "Rubén se va")
+	horas.append(j.hud.reloj.text)
+	var salto := 0
+	for k in range(1, horas.size()):
+		var antes := int(horas[k - 1].left(2)) * 60 + int(horas[k - 1].right(2))
+		var ahora := int(horas[k].left(2)) * 60 + int(horas[k].right(2))
+		verificar(ahora >= antes, "la hora no retrocede: %s → %s" % [horas[k - 1], horas[k]])
+		salto = maxi(salto, ahora - antes)
+	verificar(salto <= 2, "la hora corre sin saltos (máximo %d min): %s" % [salto, str(horas)])
+	verificar(horas.count("01:21") < 20, "la hora no se clava en 01:21: " + str(horas))
+
+
+## El clímax no se congela: la voz del costado, la chapa y Mariana insisten, la ayuda pedida
+## llega aunque Nico no abra, la alarma de 03:30 se puede programar a las 03:27 y silenciarla
+## enseguida no borra que sonó.
+func probar_climax():
+	Escenas.iniciar(j, escena("perdida"), false, false)
+	await cuadros(2)
+	verificar(not h.programada, "a las 03:27 sin alarma")
+	programar()
+	verificar(h.programada, "a las 03:27 todavía se puede programar las 03:30: " + j.ui.indicacion.text)
+	h.jugar()
+	var vistos := correr(60.0)
+	verificar(h.etapa == "perdida" and vistos.has("—Nico…"), "la voz del costado insiste: " + str(vistos))
+
+	Escenas.iniciar(j, escena("golpes"), false, false)
+	await cuadros(2)
+	correr(30.0)
+	j.hud.texto.text = ""
+	correr(15.0)
+	verificar(h.etapa == "golpes" and "Dos golpes" in aviso(), "la chapa vuelve a sonar: " + aviso())
+	# Pedir ayuda y no ir a la chapa: después de un rato, la luz de la ruta.
+	Escenas.iniciar(j, escena("golpes"), false, false)
+	await cuadros(2)
+	correr(30.0)
+	h.accion("fijo")
+	verificar(h.pendiente == "marcar", "el fijo en los golpes")
+	h.responder(0)
+	h.responder(0)
+	h.responder(0)
+	verificar(h.pidio == "comisaria" and "esperar" in aviso(), "llamar a la comisaría en los golpes")
+	correr(20.0)
+	verificar(h.etapa == "golpes", "la ayuda no llega en el acto")
+	correr(15.0)
+	verificar(h.etapa == "retirada", "la ayuda llega aunque Nico no abra")
+
+	# Mariana adentro y la chapa abierta: ella pide que cierre.
+	Escenas.iniciar(j, escena("golpes"), false, false)
+	await cuadros(2)
+	h.cambio("entrada")
+	vistos = correr(45.0)
+	verificar(vistos.has("—Cerrá, por favor."), "Mariana insiste con la chapa abierta: " + str(vistos))
+
+	# La alarma silenciada apenas suena: el hombre la escuchó y se queda en la ventanilla.
+	Escenas.iniciar(j, escena("espera"), true, false)
+	await cuadros(2)
+	correr(10.0)
+	verificar(h.etapa == "alarma" and h.tocando, "suena el despertador")
+	h.celular()
+	verificar(not h.tocando and h.sono, "silenciada enseguida")
+	j.gente.ubicar("mariana", h.CHAPA, -PI / 2)
+	vistos = correr(4.0)
+	verificar(h.etapa == "golpes", "los golpes después de la alarma")
+	verificar(not j.gente.en_camino("hombre"), "el hombre se queda en la ventanilla")
+	verificar(vistos.has("—¿Vas a atender eso?"), "el hombre pregunta por la alarma: " + str(vistos))
 
 
 ## Todos los desenlaces posibles según la llamada, la puerta y la charla del vidrio.

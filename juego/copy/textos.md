@@ -141,6 +141,9 @@ Sergio ya se iba.
 `relevo.cualquier_cosa_fijo`
 —Cualquier cosa, el fijo. Chau, pibe.
 
+`relevo.sergio_saliendo`
+Sergio todavía estaba saliendo.
+
 
 ## Solo en la estación
 

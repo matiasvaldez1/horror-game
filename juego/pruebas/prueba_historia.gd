@@ -137,6 +137,11 @@ func ejecutar(juego) -> bool:
 		await reloj(6.1)
 	paso("relevo")
 	revisar(j.hud.reloj.text == "00:48", "hora del relevo")
+	# A las 00:48 todavía no se vendió nada: la caja y el surtidor no adelantan la venta de Mariana.
+	usar("caja", -.16, 3.45)
+	revisar("cero" in j.hud.texto.text, "la caja del relevo está en cero: " + j.hud.texto.text)
+	usar("surtidor2", 3.18, -8.29)
+	revisar("cero" in j.hud.texto.text, "el surtidor del relevo está en cero: " + j.hud.texto.text)
 	usar("sergio", .1, 2.9)
 	await mostrar("sergio")
 	revisar(h.pendiente == "rel_caja", "Sergio empieza el relevo")
@@ -150,6 +155,25 @@ func ejecutar(juego) -> bool:
 		revisar(h.pendiente == "rel_fijo", "pregunta por el fijo")
 		tecla(KEY_E)
 	revisar(j.gente.en_camino("sergio"), "Sergio se va")
+	# Mientras sale no se le cierra el vidrio en la cara.
+	await esperar_puerta()
+	usar("frente", 0, -2.8)
+	revisar(h.abierta("frente") and "saliendo" in j.hud.texto.text, "no se cierra el frente con Sergio saliendo")
+	# Con Nico en el umbral, Sergio no cierra ni le pide nada: espera a que se corra.
+	j.nico.position = Vector3(0, 0, -3.75)
+	for k in 1200:
+		h.avanzar(1.0 / 30.0)
+		await arbol.process_frame
+		if j.gente.posicion("sergio").z < -5.0:
+			break
+	for k in 3:
+		h.avanzar(1.0 / 30.0)
+		await arbol.process_frame
+	revisar(
+		h.abierta("frente") and not ("paso atrás" in j.hud.texto.text),
+		"Sergio no cierra con Nico en el umbral: " + j.hud.texto.text
+	)
+	j.nico.position = Vector3(.1, 0, 2.9)
 	await animar()
 	await reloj(.1)
 	paso("turno")
@@ -275,8 +299,13 @@ func ejecutar(juego) -> bool:
 	for k in 8:
 		await reloj(.2)
 	revisar(h.cliente == "cobrar" and j.mostrador.billete.visible, "se lleva el pedido y deja la plata")
+	h.atender("ventana")
+	revisar("bandeja" in j.hud.texto.text, "con el billete en la bandeja lo recuerda: " + j.hud.texto.text)
 	tocar(Vector3(-1.44, 0, -2.95), j.mostrador.billete.global_position, "el billete")
 	revisar(j.objetos.mano == j.mostrador.billete, "agarrar el billete")
+	j.nico.position = Vector3(-1.44, 0, -2.46)
+	h.atender("ventana")
+	revisar(not ("bandeja" in j.hud.texto.text), "con el billete en la mano pide el vuelto: " + j.hud.texto.text)
 	tocar(Vector3(-.16, 0, 3.45), a["caja"].global_position, "la caja")
 	for k in 40:
 		await arbol.physics_frame
