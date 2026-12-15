@@ -1668,6 +1668,67 @@ Sobre la entrada se escuchó la puerta de un camión.
 —¿Y eso? No, pibe. Un Derbi y una cola grande.
 
 
+## Hora muerta · Inquietud
+
+Microeventos de `inquietud.gd` entre el relevo y el cierre: cosas chicas, sin nada sobrenatural, que
+pasan cuando Nico está solo. Nico comenta poco y duda de sí mismo.
+
+`inquietud.patente`
+> Patente de la F-100 gris (cartel 3D, adelante y atrás).
+UGR 471
+
+`inquietud.radio_hora`
+> La radio vuelve después de un corte con otra voz, que dice mal la hora.
+«…y en Radio Ruta son las tres y doce minutos.»
+
+`inquietud.radio_hora.nico`
+¿Las tres y doce? El reloj decía {hora}.
+
+`inquietud.radio_otra.nico`
+La radio cortó y volvió en {estacion}. No la toqué. ¿La toqué?
+
+`inquietud.fijo`
+El fijo sonó una vez y cortó.
+
+`inquietud.perro`
+Chiquito se quedó mirando el campo. Yo no veía nada.
+
+`inquietud.f100_vuelta`
+La misma camioneta gris. Ahora para el otro lado, igual de despacio.
+
+`inquietud.luz_bano`
+¿La luz del baño no estaba prendida?
+
+`inquietud.agua`
+Se oía correr agua en el baño.
+
+`inquietud.agua.cerrada`
+La canilla estaba cerrada. Goteaba, nada más.
+
+`inquietud.cuaderno`
+El cuaderno no estaba ahí. ¿O sí?
+
+`inquietud.puerta`
+¿No estaba cerrada la puerta del baño?
+
+`inquietud.ripio`
+Pasos en el ripio, atrás del local. Chiquito no ladró.
+
+`inquietud.banquina.se_va`
+Prendió las luces y se fue, despacio.
+
+`inquietud.reflejo`
+Era mi reflejo. Tenía que ser mi reflejo.
+
+`inquietud.eco.libro`
+> Al cerrar el libro de la gomería, si vio pasar la F-100 las dos veces.
+Una F-100 gris. La que pasó dos veces por la ruta.
+
+`inquietud.eco.manos`
+> Desde las 03:12, mirando las manos en el vidrio, si vio el reflejo.
+Ahí. Ahí era donde vi mi reflejo.
+
+
 ## 02:05 · Cierre
 
 `cierre.antes_cafe_sergio`

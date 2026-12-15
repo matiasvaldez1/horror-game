@@ -39,6 +39,7 @@ var gomeria = preload("res://gomeria.gd").new()
 var clima = preload("res://clima.gd").new()
 var perro = preload("res://perro.gd").new()
 var utileria = preload("res://utileria.gd").new()
+var inquietud = preload("res://inquietud.gd").new()
 var afueras
 var dev
 var blanco: CollisionObject3D
@@ -98,6 +99,9 @@ func _ready():
 	mundo.add_child(utileria)
 	utileria.build(self)
 	pantalla = TextureRect.new()
+	# Los microeventos de la hora muerta: necesitan el edificio, los objetos, la radio y el perro.
+	mundo.add_child(inquietud)
+	inquietud.build(self)
 	pantalla.texture = vista.get_texture()
 	pantalla.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	pantalla.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

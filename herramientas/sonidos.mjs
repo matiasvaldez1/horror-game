@@ -1521,3 +1521,74 @@ for(let i=0;i<7;i++) tone(1.5+.16*i+.04*rng(),.07,.06,300+160*rng(),180,30,.002,
 noise(2.3,2.0,.16,3300,2.2,0,.4,.7)
 noise(2.3,2.0,.1,900,1.4,0,.4,.7)
 save('int_cadena',.6)
+
+
+// Inquietud (0.9, juego/inquietud.gd): microeventos de la hora muerta. Semilla propia: va al final y
+// no mueve nada de arriba.
+seed=31120914
+// La F-100: un ocho cilindros viejo en ralentí largo, con el escape que petardea apenas. Bucle sin distancia.
+start(4.6)
+{
+  let fase=0
+  add(0,4.6,.42,t=>{
+    // Explosiones desparejas a 38 por segundo, con la válvula que pierde un golpe cada tanto.
+    fase+=tau*(38+1.4*Math.sin(tau*.5*t)+.6*Math.sin(tau*1.7*t))/rate
+    const golpe=Math.max(0,Math.sin(fase))**3*(1+.25*Math.sin(fase*.25+1.3))
+    return golpe+.35*Math.sin(fase*.5)+.18*Math.sin(fase*2)
+  },.003,.003)
+  noise(0,4.6,.3,95,.7,0,.003,.003)
+  noise(0,4.6,.12,420,.8,0,.003,.003)
+  noise(0,4.6,.035,1650,.6,0,.003,.003)
+  for(let t=.3;t<4.3;t+=.6+rng()*.9) noise(t,.05,.12,260,1.2,40,.002)
+}
+save('inq_f100',.7,.5)
+
+// La radio que vuelve con otra voz: un locutor más grave, fuera de tono, que canta una hora que no es.
+// Arranca a mitad de palabra, como cinta que se cuela, y termina con los pitidos de la hora oficial.
+start(4.4)
+habla(0,2.5,.5,92,4.1,.05,.18)
+for(let i=0;i<3;i++) tone(2.85+i*.42,.09,.2,1000,1000,0,.004,.012)
+tone(4.1,.25,.2,1000,1000,0,.004,.05)
+aire(true,.02,.15)
+save('inq_radio_hora',.6)
+
+// El fijo que suena una sola vez: medio timbre y el relé que corta.
+start(1.7)
+for(let i=0;i<13;i++){
+  const f=i%2?1083:821
+  for(const [k,weight] of [[1,.26],[2,.09],[3,.042]]) tone(.018+i*.055,.077,weight,k*f,k*f,7,.003,.019)
+}
+impulse(.78,340,.05,.18)
+noise(.79,.04,.2,2600,1.4,80,.001)
+echoes([[.031,.21],[.052,.13],[.117,.092]])
+save('inq_timbre_uno',.55)
+
+// Pasos sobre ripio atrás del local: siete pisadas lentas, piedras que se corren y una pausa larga.
+start(5.2)
+for(const [t,peso] of [[.1,1],[.82,.9],[1.55,1],[2.3,.8],[3.5,1],[4.2,.9],[4.9,.7]]){
+  noise(t,.16,.5*peso,190+rng()*40,.7,22,.012)
+  for(let k=0;k<26;k++) noise(t+.02+.17*rng(),.035,(.05+rng()*.2)*peso,900+rng()*3800,1.5+rng()*3,95,.0008)
+  noise(t+.05,.22,.12*peso,1700,.8,14,.02)
+}
+save('inq_ripio',.62)
+
+// Agua corriendo en el baño, del otro lado de la puerta: chorro tapado, caño que vibra. Bucle.
+start(3.4)
+noise(0,3.4,.6,620,.6)
+noise(0,3.4,.35,1400,.8)
+noise(0,3.4,.25,240,1)
+for(let i=0;i<140;i++){
+  const f=420+900*rng()
+  tone(rng()*3.4,.05,.03*(.3+.7*rng()),f,f*1.6,55,.001,.01)
+}
+seamless(.4)
+for(let i=0;i<out.length;i++) out[i]+=.035*Math.sin(tau*120*i/rate)
+save('inq_agua',.55)
+
+// Bisagra: la puerta del baño que se corre sola un palmo con el viento.
+start(1.6)
+sweep(.05,1.2,.5,u=>520+380*Math.sin(Math.PI*u*1.3),9,.12,.3)
+sweep(.1,1.05,.25,u=>1240+500*u,12,.1,.3)
+for(let t=.1;t<1.2;t+=.05+.06*rng()) tone(t,.03,.05,900+400*rng(),800,60,.001,.01)
+noise(1.32,.12,.18,180,1,30,.003)
+save('inq_bisagra',.5)

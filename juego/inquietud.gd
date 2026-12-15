@@ -1,0 +1,889 @@
+extends Node3D
+const Copy = preload("res://copy.gd")
+## Inquietud: microeventos de los tiempos lentos (el turno antes de Mariana y la hora muerta de la lista).
+## Nada sobrenatural: un perro lejos, la radio que se corta, una camioneta que pasa dos veces, una luz,
+## una puerta, un cuaderno que no estaba ahí. Cosas que se pueden perder y que hacen dudar de la memoria.
+##
+## Reglas:
+##   · solo con la historia en curso y en ETAPAS, nunca con un diálogo, un papel, la pausa, el fijo
+##     sonando o el camionero en la ventanilla (todo eso es estímulo y vuelve a cero la quietud);
+##   · entre uno y otro pasan de ENTRE.x a ENTRE.y segundos, y cada uno ocurre una sola vez por partida;
+##   · cada evento tiene un nivel (1 sutil, 2 algo cambió, 3 alguien estuvo): la intensidad que se permite
+##     sube con la etapa y con el tiempo sin estímulos, y siempre se elige primero lo más bajo que se pueda;
+##   · lo que cambia de lugar o de estado solo cambia fuera de la vista de Nico (_a_la_vista).
+## estado() y restaurar() van con el punto de reanudación de episodio.gd. forzar() es para el panel F1.
+
+## Nivel de cada evento, en el orden del panel F1.
+const EVENTOS := {
+	"perro": 1,
+	"radio": 1,
+	"fijo": 1,
+	"f100_ida": 1,
+	"luz_bano": 2,
+	"agua": 2,
+	"cuaderno": 2,
+	"banquina": 2,
+	"puerta_bano": 3,
+	"ripio": 3,
+	"reflejo": 3,
+	"f100_vuelta": 3,
+}
+const ETAPAS := ["turno", "tareas"]
+## Segundos entre un evento y el siguiente (al azar en el rango) y antes del primero de la noche.
+const ENTRE := Vector2(60.0, 90.0)
+const PRIMERO := 35.0
+## Segundos sin estímulos que pide cada nivel, y la quietud larga que sube un punto la intensidad.
+const QUIETUD := [0.0, 20.0, 40.0, 60.0]
+const LARGA := 120.0
+## Lugares.
+const FIJO := Vector3(1.18, 1.15, 2.24)
+const LAVABO := Vector3(9.54, .94, -1.7)
+## El aplique de afuera, sobre la puerta del baño, y su luz (edificio.gd).
+const APLIQUE := Vector3(9.74, 2.52, -.81)
+const APLIQUE_LUZ := Vector3(9.74, 2.36, -.44)
+const PUERTA_BANO := Vector3(11.23, 1.2, -1.0)
+const CAMPO := Vector3(-30, 1.2, -72)
+const BANQUINA := Vector3(22.5, 0, -17.7)
+## La ruta: la F-100 va al este por la mano de acá y vuelve al oeste por la de enfrente.
+const MANO_ESTE := -21.2
+const MANO_OESTE := -24.8
+const PUNTA := 100.0
+## Paño de la derecha de la entrada, donde a las 03:12 quedan las manos en el vidrio (tareas.gd).
+const PANO := Vector3(2.45, 1.45, -4.0)
+const COLOR_F100 := "#8b9095"
+## Etapas del clímax en las que puede volver lo que se vio (ver _ecos).
+const ECO_MANOS := ["partida", "monitor", "regresa", "arqueo", "planilla"]
+
+var j
+var g
+var h
+## Apagado en las pruebas automáticas de otros sistemas: no deben ver puertas ni cuadernos moverse solos.
+var activo := true
+var hechos := {}
+## Lo que Nico llegó a ver: "f100_ida", "f100_vuelta", "banquina", "reflejo", "luz_bano"…
+var vistos := {}
+## Lo que Nico ya dijo: cada comentario sale una vez.
+var dichos := {}
+var quietud := 0.0
+var espera := PRIMERO
+var ultimo := ""
+var azar := RandomNumberGenerator.new()
+var _t := 0.0
+var _etapa := ""
+var _forzados: Array[String] = []
+var _cola: Array = []
+var _desde_ida := -1.0
+# F-100
+var f100 := Node3D.new()
+var f100_estado := ""
+var _faros: Array[MeshInstance3D] = []
+var _pilotos: Array[MeshInstance3D] = []
+var _luz_f100: OmniLight3D
+var _brasa: MeshInstance3D
+var _motor: AudioStreamPlayer3D
+var _visto_t := 0.0
+var _sin_ver := 0.0
+var _quieta := 0.0
+# Luz del baño
+var _luz: OmniLight3D
+var _tubo: MeshInstance3D
+var _tubo_apagado: MeshInstance3D
+var _energia := 1.4
+var luz_apagada := false
+var _luz_vista := false
+var _luz_oculta := 0.0
+# Agua
+var _agua: AudioStreamPlayer3D
+var _agua_t := 0.0
+var _agua_fue := false
+# Cuaderno
+var _cuaderno: RigidBody3D
+var _cuaderno_en := Vector3.ZERO
+# Perro
+var _perro_t := 0.0
+# Reflejo
+var _sombra := Node3D.new()
+var _sombra_t := 0.0
+var _sombra_desde := Transform3D()
+var _manos_t := 0.0
+var _leyendo_libro := false
+var _transparentes: Array[RID] = []
+
+
+func build(juego):
+	j = juego
+	g = juego.g
+	h = juego.historia
+	azar.randomize()
+	# Las otras pruebas automáticas corren el turno a su ritmo: ahí la inquietud no se mete.
+	activo = not j.prueba and not "--script" in OS.get_cmdline_args()
+	_armar_f100()
+	_armar_sombra()
+	for n in j.edificio.get_children():
+		if n is OmniLight3D and n.position.distance_to(APLIQUE_LUZ) < .05:
+			_luz = n
+			_energia = n.light_energy
+		elif n is MeshInstance3D and n.position.distance_to(APLIQUE) < .05:
+			_tubo = n
+	_tubo_apagado = g.box(self, APLIQUE, Vector3(.51, .115, .195), "#b9bbb1")
+	_tubo_apagado.hide()
+	for b in j.objetos.lista:
+		if b.get_meta("id", "") == "cuaderno":
+			_cuaderno = b
+	# Los topes invisibles del playón y de las afueras no tapan la vista.
+	for t in j.playa.topes:
+		_transparentes.append(t.get_rid())
+	if j.afueras:
+		_transparentes.append(j.afueras._cuerpo.get_rid())
+
+
+# --- Armado ---------------------------------------------------------------
+
+
+## Una Ford F-100 gris de los setenta: capó largo, cabina, caja, paragolpes cromados y la goma de atrás
+## con el parche que anotó Tito en el libro de la gomería. Sin colisión: nunca toca a Nico (frena antes).
+## El frente mira a -Z local.
+func _armar_f100():
+	add_child(f100)
+	f100.hide()
+	var chapa := COLOR_F100
+	g.box(f100, Vector3(0, .78, -1.45), Vector3(1.9, .55, 1.9), chapa)
+	g.box(f100, Vector3(0, .98, -1.45), Vector3(1.8, .12, 1.85), "#8a8f94")
+	g.box(f100, Vector3(0, 1.05, -.15), Vector3(1.94, 1.1, 1.3), chapa)
+	g.box(f100, Vector3(0, 1.62, -.12), Vector3(1.86, .5, 1.24), "#8d9196")
+	g.box(f100, Vector3(0, 1.62, -.75), Vector3(1.7, .42, .03), "#11161a")
+	g.box(f100, Vector3(0, 1.62, .5), Vector3(1.5, .34, .03), "#11161a")
+	for x in [-.94, .94]:
+		g.box(f100, Vector3(x, 1.62, -.12), Vector3(.03, .36, .9), "#11161a")
+	g.box(f100, Vector3(0, .62, 1.55), Vector3(1.94, .2, 2.0), "#5f6367")
+	for x in [-.92, .92]:
+		g.box(f100, Vector3(x, .95, 1.55), Vector3(.1, .55, 2.0), chapa)
+	g.box(f100, Vector3(0, .95, 2.52), Vector3(1.94, .55, .08), chapa)
+	g.box(f100, Vector3(0, .72, -2.45), Vector3(1.6, .34, .06), "#2a2d2f")
+	for z in [-2.52, 2.6]:
+		g.box(f100, Vector3(0, .45, z), Vector3(2.0, .14, .12), "#b9bcb6")
+	# Patente: la misma adelante y atrás.
+	for lado in [-1, 1]:
+		var z := -2.6 if lado < 0 else 2.68
+		g.box(f100, Vector3(0, .6, z), Vector3(.46, .14, .01), "#e8e6dc")
+		g.label(
+			f100, Copy.t("inquietud.patente"), Vector3(0, .6, z + .012 * lado), .4, "#15181a", 0.0 if lado > 0 else PI
+		)
+	for x in [-.78, .78]:
+		var f: MeshInstance3D = g.cyl(f100, Vector3(x, .8, -2.48), .1, .04, "#fff1c4", 10)
+		f.rotation.x = PI / 2
+		_faros.append(f)
+		_pilotos.append(g.box(f100, Vector3(x, .85, 2.57), Vector3(.14, .2, .03), "#c4241a", false, 2.2))
+	for z in [-1.55, 1.45]:
+		for x in [-.9, .9]:
+			var r: MeshInstance3D = g.cyl(f100, Vector3(x, .38, z), .38, .24, "#111214", 12)
+			r.rotation.z = PI / 2
+	# El parche: un cuadrado de goma más clara en la cubierta trasera izquierda, del lado de afuera.
+	g.box(f100, Vector3(-1.03, .42, 1.5), Vector3(.02, .16, .2), "#5a5953")
+	_luz_f100 = g.light(f100, Vector3(0, .4, -6.5), "#ffe2b0", 1.2, 7.0)
+	# La brasa de un cigarrillo detrás del parabrisas, del lado del que maneja.
+	_brasa = g.box(f100, Vector3(-.4, 1.5, -.6), Vector3(.045, .045, .045), "#ff6a1e", false, 6.0)
+	_faros_f100(false)
+	_brasa.hide()
+
+
+func _faros_f100(prender: bool):
+	for f in _faros:
+		f.visible = prender
+	for p in _pilotos:
+		p.visible = prender
+	_luz_f100.visible = prender
+
+
+## Alguien parado en lo oscuro del playón, del otro lado del paño de la derecha. Visto desde el shop se
+## confunde con el reflejo de Nico en el vidrio: oscuro, sin brillo y medio transparente.
+func _armar_sombra():
+	add_child(_sombra)
+	_sombra.hide()
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color("#07090c", .62)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# [forma, posición, radio, alto, achate en z]
+	for parte in [
+		["capsula", Vector3(-.1, .46, 0), .085, .92, 1.0],
+		["capsula", Vector3(.1, .46, 0), .085, .92, 1.0],
+		["capsula", Vector3(0, 1.2, 0), .23, .78, .55],
+		["capsula", Vector3(-.27, 1.1, 0), .065, .66, 1.0],
+		["capsula", Vector3(.27, 1.1, 0), .065, .66, 1.0],
+		["esfera", Vector3(0, 1.68, 0), .11, .26, 1.0],
+	]:
+		var malla: PrimitiveMesh
+		if parte[0] == "capsula":
+			malla = CapsuleMesh.new()
+			malla.radius = parte[2]
+			malla.height = parte[3]
+		else:
+			malla = SphereMesh.new()
+			malla.radius = parte[2]
+			malla.height = parte[3]
+		var n := MeshInstance3D.new()
+		n.mesh = malla
+		n.material_override = m
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.position = parte[1]
+		n.scale.z = parte[4]
+		# Los brazos un poco abiertos, caídos al costado.
+		if absf(parte[1].x) > .2:
+			n.rotation.z = signf(parte[1].x) * .12
+		_sombra.add_child(n)
+
+
+# --- Ciclo ----------------------------------------------------------------
+
+
+func _physics_process(dt: float):
+	paso(dt)
+
+
+func paso(dt: float):
+	if not j or not activo or not h.activo:
+		return
+	_t += dt
+	_seguir_f100(dt)
+	_seguir_luz(dt)
+	_seguir_agua(dt)
+	_seguir_perro(dt)
+	_seguir_sombra(dt)
+	_notar()
+	_ecos(dt)
+	_hablar()
+	if not _forzados.is_empty() and libre():
+		disparar(_forzados.pop_front(), true)
+	if h.etapa != _etapa:
+		_etapa = h.etapa
+		quietud = 0.0
+		if _etapa == "turno":
+			espera = maxf(espera, PRIMERO)
+	if _etapa not in ETAPAS:
+		return
+	if estimulo():
+		quietud = 0.0
+		return
+	quietud += dt
+	espera -= dt
+	if espera > 0.0:
+		return
+	var id := elegir()
+	if id != "":
+		disparar(id)
+
+
+## Nada en pantalla que no sea el mundo: sin diálogo, papel, pausa, celular ni cartel.
+func libre() -> bool:
+	return not j.pausa and j.lectura == "" and j.ui.modo == "" and not j.conversacion.activo
+
+
+## Algo de la historia que ocupa a Nico: vuelve a cero la quietud.
+func estimulo() -> bool:
+	return (
+		not libre()
+		or h.llama != ""
+		or h.cliente not in ["", "listo"]
+		or h.calma > 0.0
+		or j.playa.moviendo
+		or j.objetos.sorbiendo()
+	)
+
+
+func intensidad() -> int:
+	var n := 1 if _etapa == "turno" else 2
+	if quietud >= LARGA:
+		n += 1
+	if hechos.size() >= 4:
+		n += 1
+	return mini(n, 3)
+
+
+## El evento que toca ahora: el de nivel más bajo que se pueda, entre los que todavía no pasaron.
+func elegir() -> String:
+	for nivel in range(1, intensidad() + 1):
+		if quietud < QUIETUD[nivel]:
+			break
+		var candidatos: Array[String] = []
+		for id in EVENTOS:
+			if EVENTOS[id] == nivel and not hechos.has(id) and puede(id):
+				candidatos.append(id)
+		if not candidatos.is_empty():
+			return candidatos[azar.randi_range(0, candidatos.size() - 1)]
+	return ""
+
+
+func _nico() -> Vector3:
+	return j.nico.global_position
+
+
+func _en_bano(p: Vector3) -> bool:
+	return p.x > 9.0 and p.x < 12.0 and p.z > -4.0 and p.z < -1.0
+
+
+## Lo que pide cada evento para pasar ahora. Lo que se mueve o se prende, solo fuera de la vista.
+func puede(id: String) -> bool:
+	var n := _nico()
+	match id:
+		"perro":
+			var p = j.perro
+			if not p.visible_en_historia or p._modo != "libre" or p.estado not in ["pasear", "seguir"]:
+				return false
+			var cabeza: Vector3 = p.cabeza.global_position
+			return _a_la_vista(cabeza, 30.0) or (not j.interior(n) and n.distance_to(cabeza) < 25.0)
+		"radio":
+			var r = j.sonido.radio
+			return r and r.encendida and not r.corte and r.ruido < .3 and n.distance_to(r.global_position) < 10.0
+		"fijo":
+			return h.llama == "" and n.distance_to(FIJO) < 14.0
+		"f100_ida":
+			return f100_estado == "" and _ruta_libre()
+		"f100_vuelta":
+			return (
+				hechos.has("f100_ida")
+				and f100_estado == ""
+				and (hechos.has("banquina") or _t - _desde_ida > 200.0)
+				and _ruta_libre()
+			)
+		"banquina":
+			return (
+				hechos.has("f100_ida")
+				and f100_estado == ""
+				and n.distance_to(BANQUINA) > 20.0
+				and not _a_la_vista(BANQUINA + Vector3.UP, 140.0)
+			)
+		"luz_bano":
+			return (
+				_luz != null
+				and _luz_vista
+				and not luz_apagada
+				and n.distance_to(APLIQUE) > 7.0
+				and not _a_la_vista(APLIQUE, 80.0)
+				and not _a_la_vista(APLIQUE_LUZ + Vector3(0, -1.5, .8), 80.0)
+			)
+		"agua":
+			var d := n.distance_to(LAVABO)
+			return d > 5.0 and d < 18.0 and not _en_bano(n)
+		"cuaderno":
+			var b := _cuaderno
+			return (
+				b != null
+				and b != j.objetos.mano
+				and not j.interior(n)
+				and n.distance_to(b.global_position) > 9.0
+				and b.linear_velocity.length() < .05
+				and b.global_position.distance_to(j.objetos._inicio[b].origin) < .15
+				and not _a_la_vista(b.global_position, 40.0)
+			)
+		"puerta_bano":
+			var puerta: Dictionary = j.edificio.puertas.bano
+			return (
+				not puerta.abierta
+				and not puerta.moviendo
+				and n.distance_to(PUERTA_BANO) > 6.0
+				and not _a_la_vista(PUERTA_BANO, 60.0)
+			)
+		"ripio":
+			var detras := Vector3(clampf(n.x, -4.0, 7.5), 0, 5.9)
+			return (
+				j.interior(n)
+				and not j.gomeria.interior(n)
+				and n.z > -1.5
+				and j.perro.raiz.position.distance_to(detras) > 8.0
+			)
+		"reflejo":
+			return _mira_el_pano()
+	return false
+
+
+## Sin el camión de afueras ni el Renault en la ruta: la camioneta pasa sola.
+func _ruta_libre() -> bool:
+	var camion: AudioStreamPlayer3D = j.sonido._truck
+	return not (camion and camion.playing) and not j.playa.moviendo
+
+
+## Desde adentro del shop, mirando derecho al paño de la derecha de la entrada, a unos pasos del vidrio.
+func _mira_el_pano() -> bool:
+	var n := _nico()
+	if not j.interior(n) or n.x < -.5 or n.x > 5.0 or n.z < -3.4 or n.z > 1.5:
+		return false
+	var cam: Camera3D = j.nico.cam
+	var hacia := (PANO - cam.global_position).normalized()
+	return -cam.global_transform.basis.z.dot(hacia) > .95
+
+
+## Nico lo puede estar viendo: adelante, dentro del cuadro y sin una pared en el medio.
+## Los vidrios del frente no tapan.
+func _a_la_vista(p: Vector3, lejos: float, margen := .35) -> bool:
+	var cam: Camera3D = j.nico.cam
+	var desde := cam.global_position
+	if desde.distance_to(p) > lejos or cam.is_position_behind(p) or not cam.is_position_in_frustum(p):
+		return false
+	var espacio: PhysicsDirectSpaceState3D = j.nico.get_world_3d().direct_space_state
+	var consulta := PhysicsRayQueryParameters3D.create(desde, p, 1)
+	var fuera: Array[RID] = _transparentes.duplicate()
+	for i in 4:
+		consulta.exclude = fuera
+		var r: Dictionary = espacio.intersect_ray(consulta)
+		if r.is_empty() or r.position.distance_to(p) < margen:
+			return true
+		var q: Vector3 = r.position
+		var vidrio := absf(q.z + 4.0) < .2 and q.x > -2.3 and q.x < 5.1 and q.y > .4 and q.y < 2.45
+		if not vidrio:
+			return false
+		fuera.append(r.rid)
+	return false
+
+
+## Para el panel F1: lo deja en cola y pasa en cuanto se vuelve al juego, aunque ya haya pasado.
+func forzar(id: String):
+	hechos.erase(id)
+	_forzados.append(id)
+
+
+func disparar(id: String, forzado := false):
+	hechos[id] = true
+	ultimo = id
+	quietud = 0.0
+	espera = azar.randf_range(ENTRE.x, ENTRE.y)
+	h.medir("inquietud:" + id)
+	if j.dev:
+		j.dev.anotar("Inquietud  /  " + id + ("  (F1)" if forzado else ""))
+	var s = j.sonido
+	match id:
+		"perro":
+			# Otro perro, lejos en el campo. Chiquito se va hasta el borde y se queda mirando.
+			s.play_fx("perro_lejos", CAMPO)
+			j.perro.ladrar_hacia(CAMPO, 0)
+			_perro_t = 16.0
+			decir(
+				"inquietud.perro",
+				Copy.t("inquietud.perro"),
+				4.0,
+				4.0,
+				func(): return _a_la_vista(j.perro.cabeza.global_position, 30.0)
+			)
+		"radio":
+			_radio()
+		"fijo":
+			s.play_fx("inq_timbre_uno", FIJO)
+			decir("inquietud.fijo", Copy.t("inquietud.fijo"), 3.0, 2.2)
+		"f100_ida":
+			_desde_ida = _t
+			_arrancar("ida")
+		"f100_vuelta":
+			_arrancar("vuelta")
+		"banquina":
+			_estacionar()
+		"luz_bano":
+			_prender(false)
+		"agua":
+			if not _agua:
+				_agua = s.bucle("inq_agua", self, s.GAIN.inq_agua, s.RADIOS.inq_agua)
+				_agua.global_position = LAVABO
+			_agua.play()
+			_agua_t = 11.0
+			_agua_fue = true
+			j.edificio.chorro.scale = Vector3(.03, .19, .03)
+			if not j.interior(_nico()) or _nico().distance_to(LAVABO) < 12.0:
+				decir("inquietud.agua", Copy.t("inquietud.agua"), 3.0, 1.2)
+		"cuaderno":
+			_correr_cuaderno()
+		"puerta_bano":
+			var d: Dictionary = j.edificio.puertas.bano
+			d.abierta = true
+			d.hoja.position.x = d.destino * .3
+			d.area.set_meta("prompt", Copy.t("mundo.puerta.cerrar", {"puerta": d.titulo}))
+			if _nico().distance_to(PUERTA_BANO) < 20.0:
+				s.play_fx("inq_bisagra", PUERTA_BANO)
+		"ripio":
+			var x := clampf(_nico().x, -4.0, 7.5)
+			var pasos: AudioStreamPlayer3D = s.play_fx("inq_ripio", Vector3(x + 3.0, .2, 5.9))
+			if pasos:
+				create_tween().tween_property(pasos, "global_position:x", x - 3.0, 5.2)
+			decir("inquietud.ripio", Copy.t("inquietud.ripio"), 3.5, 5.8)
+		"reflejo":
+			# En la línea de lo que Nico mira, medio metro del otro lado del vidrio, de frente a él.
+			var cam: Vector3 = j.nico.cam.global_position
+			var rumbo := PANO - cam
+			rumbo.y = 0.0
+			var pie := PANO + rumbo.normalized() * .6
+			_sombra.position = Vector3(pie.x, 0, pie.z)
+			_sombra.rotation.y = atan2(rumbo.x, rumbo.z)
+			_sombra.show()
+			_sombra_t = .7
+			_sombra_desde = j.nico.cam.global_transform
+			vistos["reflejo"] = true
+
+
+# --- Radio ----------------------------------------------------------------
+
+
+## Corta un segundo y vuelve: en AM 740 con otra voz que dice mal la hora; en otra, en otra estación.
+func _radio():
+	var r = j.sonido.radio
+	r.cortar(true)
+	j.temporizador(1.0).connect(
+		func():
+			if not r.encendida:
+				r.cortar(false)
+				return
+			if r.actual() == 0:
+				var voz: AudioStreamPlayer3D = j.sonido.play_fx("inq_radio_hora", r.global_position)
+				if voz:
+					voz.bus = "Radio"
+				j.hud.aviso(Copy.t("inquietud.radio_hora"), 3.6)
+				j.temporizador(4.4).connect(func(): r.cortar(false))
+				decir(
+					"inquietud.radio_hora.nico",
+					Copy.t("inquietud.radio_hora.nico", {"hora": j.hud.reloj.text}),
+					4.0,
+					4.8
+				)
+			else:
+				var antes: int = r.actual()
+				var otras: Array[int] = []
+				for i in r.ESTACIONES.size():
+					if i != antes and not r.ESTACIONES[i].get("oculta", false):
+						otras.append(i)
+				var i: int = otras[azar.randi_range(0, otras.size() - 1)]
+				r.dial = r.ESTACIONES[i].pos
+				r._meta = r.dial
+				r._mostrar()
+				r.cortar(false)
+				decir(
+					"inquietud.radio_otra.nico",
+					Copy.t("inquietud.radio_otra.nico", {"estacion": r.rotulo(i)}),
+					4.0,
+					1.6
+				)
+	)
+
+
+# --- F-100 ----------------------------------------------------------------
+
+
+func _arrancar(sentido: String):
+	f100_estado = sentido
+	_visto_t = 0.0
+	var este := sentido == "ida"
+	f100.position = Vector3(-PUNTA if este else PUNTA, 0, MANO_ESTE if este else MANO_OESTE)
+	f100.rotation.y = -PI / 2 if este else PI / 2
+	f100.show()
+	_brasa.hide()
+	_faros_f100(true)
+	_motor_f100(true)
+	# El camión de afueras espera a que la camioneta termine de pasar.
+	j.sonido._traffic_wait = maxf(j.sonido._traffic_wait, 45.0)
+
+
+func _estacionar():
+	f100_estado = "banquina"
+	_visto_t = 0.0
+	_sin_ver = 0.0
+	f100.position = BANQUINA
+	f100.rotation.y = -PI / 2
+	f100.show()
+	_faros_f100(false)
+	_motor_f100(false)
+	_brasa.show()
+
+
+func _motor_f100(prender: bool):
+	var s = j.sonido
+	if not _motor:
+		_motor = s.bucle("inq_f100", f100, s.GAIN.inq_f100, s.RADIOS.inq_f100)
+		_motor.position = Vector3(0, .8, -1.5)
+	if prender and not _motor.playing:
+		_motor.play()
+	elif not prender:
+		_motor.stop()
+
+
+func _guardar_f100():
+	f100_estado = ""
+	f100.hide()
+	_motor_f100(false)
+	_faros_f100(false)
+	_brasa.hide()
+
+
+func _seguir_f100(dt: float):
+	if f100_estado == "":
+		return
+	var centro := f100.global_position + Vector3.UP
+	var visto := _a_la_vista(centro, 70.0)
+	if f100_estado == "banquina":
+		# La brasa se aviva cada tanto: alguien fuma adentro, con las luces apagadas.
+		_brasa.visible = fmod(_t, 4.3) < 1.4
+		if visto:
+			_visto_t += dt
+			_sin_ver = 0.0
+			if _visto_t > 1.0:
+				vistos["banquina"] = true
+		else:
+			_sin_ver += dt
+		# Si Nico se acerca, prende las luces y se va despacio. Si no, ya no está la próxima vez que mira.
+		if _nico().distance_to(f100.global_position) < 12.0:
+			f100_estado = "se_va"
+			_brasa.hide()
+			_faros_f100(true)
+			_motor_f100(true)
+			decir("inquietud.banquina.se_va", Copy.t("inquietud.banquina.se_va"), 3.5, 1.5)
+		elif (vistos.has("banquina") and _sin_ver > 20.0) or _sin_ver > 300.0:
+			_guardar_f100()
+		return
+	if visto:
+		_visto_t += dt
+		if _visto_t > 1.2 and f100_estado in ["ida", "vuelta"] and not vistos.has("f100_" + f100_estado):
+			vistos["f100_" + f100_estado] = true
+			if f100_estado == "vuelta" and vistos.has("f100_ida"):
+				decir("inquietud.f100_vuelta", Copy.t("inquietud.f100_vuelta"), 4.0, .6)
+	var rumbo := -f100.global_transform.basis.z
+	rumbo.y = 0
+	rumbo = rumbo.normalized()
+	# Si Nico está delante, para y espera. No toca bocina.
+	var rel := _nico() - f100.global_position
+	rel.y = 0
+	var adelante := rel.dot(rumbo)
+	if adelante > -1.0 and adelante < 9.0 and (rel - rumbo * adelante).length() < 2.2:
+		_quieta = .8
+	_quieta -= dt
+	if _quieta > 0.0:
+		return
+	var x := absf(f100.position.x)
+	var vel := lerpf(4.5, 9.0, clampf((x - 25.0) / 30.0, 0.0, 1.0))
+	f100.position += rumbo * vel * dt
+	if absf(f100.position.x) > PUNTA + 1.0:
+		_guardar_f100()
+
+
+# --- Luz, agua, perro, reflejo ---------------------------------------------
+
+
+func _prender(prender: bool):
+	luz_apagada = not prender
+	_luz_oculta = 0.0
+	if _luz:
+		_luz.light_energy = _energia if prender else 0.0
+	if _tubo:
+		_tubo.visible = prender
+	_tubo_apagado.visible = not prender
+
+
+func _seguir_luz(dt: float):
+	if not luz_apagada:
+		return
+	# Apagada y ya vista así: un rato largo sin mirarla y vuelve a estar prendida, como si nada.
+	if _a_la_vista(APLIQUE, 60.0):
+		_luz_oculta = 0.0
+	else:
+		_luz_oculta += dt
+		if vistos.has("luz_bano") and _luz_oculta > 90.0:
+			_prender(true)
+
+
+func _seguir_agua(dt: float):
+	if _agua_t <= 0.0:
+		return
+	_agua_t -= dt
+	var n := _nico()
+	# Para justo antes de que Nico llegue: adentro la canilla está como siempre.
+	if _agua_t <= 0.0 or n.distance_to(LAVABO) < 3.6 or _en_bano(n):
+		_agua_t = 0.0
+		_agua.stop()
+		j.edificio.chorro.scale = Vector3(.009, .19, .009)
+
+
+func _seguir_perro(dt: float):
+	if _perro_t <= 0.0:
+		return
+	_perro_t -= dt
+	var p = j.perro
+	if p.estado != "ladrar" or p._modo != "libre":
+		_perro_t = 0.0
+		return
+	# Gruñe bajito y se queda agachado mirando el campo hasta que se le pasa.
+	if p._sub == 2 and _perro_t > 0.0:
+		p._t = minf(p._t, 1.0)
+
+
+func _seguir_sombra(dt: float):
+	if not _sombra.visible:
+		return
+	_sombra_t -= dt
+	var cam: Transform3D = j.nico.cam.global_transform
+	var movio: bool = (
+		cam.origin.distance_to(_sombra_desde.origin) > .25 or cam.basis.z.dot(_sombra_desde.basis.z) < .996
+	)
+	if _sombra_t <= 0.0 or movio:
+		_sombra.hide()
+		decir("inquietud.reflejo", Copy.t("inquietud.reflejo"), 3.5, .9)
+
+
+## Lo que Nico registra al pasar: si vio la luz prendida, y lo que cambió cuando lo vuelve a ver.
+func _notar():
+	if not libre():
+		return
+	var n := _nico()
+	if not luz_apagada and _luz and _a_la_vista(APLIQUE, 25.0):
+		_luz_vista = true
+	if luz_apagada and not vistos.has("luz_bano") and _a_la_vista(APLIQUE, 14.0):
+		vistos["luz_bano"] = true
+		decir("inquietud.luz_bano", Copy.t("inquietud.luz_bano"), 3.5, .5)
+	var puerta: Dictionary = j.edificio.puertas.bano
+	if hechos.has("puerta_bano") and puerta.abierta and n.distance_to(PUERTA_BANO) < 7.0:
+		# La hoja corrida tapa el centro del vano: alcanza con ver el marco.
+		if _a_la_vista(PUERTA_BANO, 7.0, .8):
+			decir("inquietud.puerta", Copy.t("inquietud.puerta"), 3.5, .4)
+	if _cuaderno_en != Vector3.ZERO and _cuaderno:
+		var b := _cuaderno
+		if b.global_position.distance_to(_cuaderno_en) > .2:
+			_cuaderno_en = Vector3.ZERO
+		elif n.distance_to(b.global_position) < 2.6 and _a_la_vista(b.global_position, 2.6):
+			_cuaderno_en = Vector3.ZERO
+			decir("inquietud.cuaderno", Copy.t("inquietud.cuaderno"), 3.5, .5)
+	if _agua_fue and _agua_t <= 0.0 and n.distance_to(LAVABO) < 2.4:
+		_agua_fue = false
+		decir("inquietud.agua.cerrada", Copy.t("inquietud.agua.cerrada"), 3.5, .6)
+
+
+## El cuaderno de turnos aparece corrido sobre el mostrador, girado, más cerca del borde.
+func _correr_cuaderno():
+	var b := _cuaderno
+	if not b:
+		return
+	var base: Transform3D = j.objetos._inicio[b]
+	var giro := Basis(Vector3.UP, .55) * base.basis
+	for corrido in [Vector3(-.32, .015, -.12), Vector3(.05, .015, -.22), Vector3(-.2, .015, .25)]:
+		var donde := Transform3D(giro, base.origin + corrido)
+		if _cabe(b, donde):
+			b.global_transform = donde
+			b.linear_velocity = Vector3.ZERO
+			b.angular_velocity = Vector3.ZERO
+			b.sleeping = false
+			_cuaderno_en = donde.origin
+			return
+
+
+## Con ese giro y en ese lugar no toca el escenario ni otro objeto.
+func _cabe(b: RigidBody3D, donde: Transform3D) -> bool:
+	for c in b.get_children():
+		if c is CollisionShape3D:
+			var consulta := PhysicsShapeQueryParameters3D.new()
+			consulta.shape = c.shape
+			consulta.transform = donde * c.transform
+			consulta.collision_mask = 1 | j.objetos.CAPA
+			consulta.exclude = [b.get_rid()]
+			return b.get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty()
+	return true
+
+
+## Lo que se vio vuelve después, como un pensamiento: el libro de la gomería y las manos en el vidrio.
+func _ecos(dt: float):
+	if j.lectura == "gom_libro":
+		_leyendo_libro = true
+	elif _leyendo_libro:
+		_leyendo_libro = false
+		if vistos.has("f100_ida") and vistos.has("f100_vuelta"):
+			decir("inquietud.eco.libro", Copy.t("inquietud.eco.libro"), 4.5, .8)
+	if not vistos.has("reflejo") or h.etapa not in ECO_MANOS or not libre():
+		return
+	var cam: Camera3D = j.nico.cam
+	var hacia := (PANO - cam.global_position).normalized()
+	if cam.global_position.distance_to(PANO) < 3.5 and -cam.global_transform.basis.z.dot(hacia) > .96:
+		_manos_t += dt
+		if _manos_t > 1.2:
+			decir("inquietud.eco.manos", Copy.t("inquietud.eco.manos"), 4.0, 0.0)
+	else:
+		_manos_t = 0.0
+
+
+# --- Lo que dice Nico ------------------------------------------------------
+
+
+## Un comentario de Nico, una sola vez por clave. Sale cuando no hay otro aviso en pantalla y se pierde
+## si en seis segundos no encontró lugar (o si `cuando` deja de cumplirse).
+func decir(clave: String, texto: String, segundos: float, demora: float, cuando := Callable()):
+	if dichos.has(clave):
+		return
+	dichos[clave] = true
+	_cola.append({"texto": texto, "dura": segundos, "desde": _t + demora, "cuando": cuando})
+
+
+func _hablar():
+	for i in range(_cola.size() - 1, -1, -1):
+		var c: Dictionary = _cola[i]
+		if _t < c.desde:
+			continue
+		if _t > c.desde + 6.0:
+			_cola.remove_at(i)
+			continue
+		if not libre() or j.hud.tiempo > .25:
+			continue
+		_cola.remove_at(i)
+		var cuando: Callable = c.cuando
+		if cuando.is_valid() and not cuando.call():
+			continue
+		j.hud.aviso(c.texto, c.dura)
+		return
+
+
+# --- Guardado --------------------------------------------------------------
+
+
+func estado() -> Dictionary:
+	return {"hechos": hechos.keys(), "vistos": vistos.keys(), "dichos": dichos.keys()}
+
+
+## Al retomar a las 03:12: lo que pasó y lo que se vio sigue contando; lo que estaba en marcha se apaga.
+func restaurar(d: Dictionary):
+	hechos.clear()
+	vistos.clear()
+	dichos.clear()
+	for clave in ["hechos", "vistos", "dichos"]:
+		var lista = d.get(clave, [])
+		if lista is Array:
+			for id in lista:
+				get(clave)[str(id)] = true
+	_forzados.clear()
+	_cola.clear()
+	_guardar_f100()
+	_prender(true)
+	_agua_t = 0.0
+	_agua_fue = false
+	if _agua:
+		_agua.stop()
+	j.edificio.chorro.scale = Vector3(.009, .19, .009)
+	_sombra.hide()
+	_perro_t = 0.0
+	_cuaderno_en = Vector3.ZERO
+	quietud = 0.0
+	espera = PRIMERO
+
+
+## Para el panel: todo como al empezar la noche.
+func reiniciar():
+	restaurar({})
+
+
+func resumen() -> String:
+	var faltan: Array[String] = []
+	for id in EVENTOS:
+		if not hechos.has(id):
+			faltan.append(id)
+	return (
+		"Intensidad %d  ·  quietud %.0f s  ·  próximo en %.0f s\nÚltimo  %s   ·   F-100  %s\nPasaron  %s\nVistos  %s\nFaltan  %s"
+		% [
+			intensidad(),
+			quietud,
+			maxf(espera, 0.0),
+			ultimo if ultimo != "" else "—",
+			f100_estado if f100_estado != "" else "—",
+			", ".join(hechos.keys()) if hechos else "nada",
+			", ".join(vistos.keys()) if vistos else "nada",
+			", ".join(faltan) if faltan else "nada",
+		]
+	)
