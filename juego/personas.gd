@@ -994,7 +994,23 @@ const QUIETOS := {
 	"nico": [["trapear"], Vector2(600, 600), Vector2(.2, .4)],
 	"cliente": [["peso", "reloj", "nada", "peso"], Vector2(2.2, 4.0), Vector2(2.0, 4.5)],
 }
-const GESTOS := {"hombros": 1.3, "senalar": 2.1, "negar": 1.35, "asentir": 1.15, "manos": 1.6, "inclinar": 1.6}
+const GESTOS := {
+	"leer_foto": 2.65,
+	"retrovisor": 1.85,
+	"buscar_adentro": 2.15,
+	"desestimar": 1.25,
+	"pedir": 2.25,
+	"escuchar": 1.9,
+	"abrigarse": 3.1,
+	"reloj": 1.8,
+	"peso": 2.0,
+	"hombros": 1.3,
+	"senalar": 2.1,
+	"negar": 1.35,
+	"asentir": 1.15,
+	"manos": 1.6,
+	"inclinar": 1.6
+}
 ## Reposos que bajan la cadera: [cuánto baja, cuánto se va atrás, cuánto se inclina el torso].
 const AGACHES := {
 	"motor": Vector3(.07, .07, .54),
@@ -1275,12 +1291,15 @@ func cabeza_global(id: String) -> Vector3:
 	return _actores[id].ojos.global_position
 
 
-## hombros, senalar, negar, asentir o manos. Señalar acepta un punto o un nodo.
+## Los gestos se mezclan con la pose anterior. Señalar acepta un punto o un nodo.
 ## Si el punto queda a la espalda, primero gira en el lugar y después señala.
 func gesto(id: String, nombre: String, objetivo = null):
 	if not GESTOS.has(nombre):
 		return
 	var a: Actor = _actores[id]
+	if nombre == "leer_foto" and a.gesto == nombre and a.gesto_w > .9:
+		a.gesto_t = .5
+		return
 	if a.gesto != "" and a.gesto_w > .02:
 		a.previo = a.gesto
 		a.previo_t = a.gesto_t
@@ -1881,6 +1900,26 @@ func _elegir(a: Actor, dt: float, libre: bool):
 # Cabeza, torso y corrimiento de cadera para cada gesto o reposo.
 func _postura(a: Actor, nombre: String, s: float, lado: float, objetivo = null) -> Array:
 	match nombre:
+		"leer_foto":
+			var lee := 1.0 - smoothstep(1.35, 2.2, s)
+			return [Vector3(.41 * lee, .08 * sin(s * 3) * lee, -.07), Vector3(.055, 0, 0), 0.0]
+		"retrovisor", "buscar_adentro":
+			# Primero gira la cabeza, después acompaña con los hombros.
+			var lado_mira := -1.0 if nombre == "retrovisor" else .8
+			var vuelve := 1.0 - smoothstep(1.05, 1.63, s)
+			return [
+				Vector3(.025, .43 * lado_mira * vuelve, -.04),
+				Vector3(0, .21 * lado_mira * smoothstep(.15, .57, s) * vuelve, 0),
+				.015 * lado_mira
+			]
+		"pedir":
+			return [Vector3(.14 * (1.0 - smoothstep(.65, 1.25, s)), 0, 0), Vector3(.07, -.07, 0), .018]
+		"escuchar":
+			return [Vector3(-.045, .14, -.16), Vector3(.1, .065, 0), .018]
+		"desestimar":
+			return [Vector3(-.06, -.16, .04), Vector3(0, -.09, 0), -.015]
+		"abrigarse":
+			return [Vector3(.19 + .02 * sin(6 * s), -.12, .07), Vector3(.09, 0, -.04), -.026]
 		"hombros":
 			return [Vector3(-.06, 0, .1), Vector3(-.03, 0, 0), 0.0]
 		"manos":
@@ -2034,6 +2073,27 @@ func _brazo(a: Actor, nombre: String, i: int, s: float, objetivo = null, cual: i
 				return [Vector3(-.5, 0, .35), Vector3(-1.8 + empuje, 0, 0), Vector3(.2, 0, 0), 0.0]
 			return [Vector3(-.6, 0, -.35), Vector3(-.52 - empuje, 0, 0), Vector3.ZERO, 0.0]
 	return []
+
+
+func _manos_charla(a: Actor, i: int, lado: float, gesto: String, t: float, gw: float):
+	match gesto:
+		"leer_foto":
+			# Ambas manos siguen los bordes de la foto mientras se inclina para verla.
+			var inclina := .02 * sin(3.0 * t)
+			_alcanzar(a, i, gw, Vector3(.095 * lado, .49 + inclina * lado, .345), Vector3(lado, -1, 0))
+		"abrigarse":
+			var roce := .022 * sin(7.0 * t)
+			_alcanzar(a, i, gw, Vector3(-.167 * lado, .345 + .045 * lado + roce, .164), Vector3(lado, -1, .15))
+		"pedir":
+			if i != 1:
+				return
+			var estira := smoothstep(.18, .65, t)
+			_alcanzar(a, i, gw, Vector3(.12, .39, .28 + .12 * estira), Vector3(.55, -1, 0))
+		"desestimar":
+			if i != 1:
+				return
+			var afuera := smoothstep(.33, .83, t)
+			_alcanzar(a, i, gw, Vector3(.08 + .28 * afuera, .47 - .12 * afuera, .33), Vector3(.8, -1, 0))
 
 
 func _animar(a: Actor, dt: float):
@@ -2372,6 +2432,12 @@ func _animar(a: Actor, dt: float):
 		elif a.mopa and reposo == "trapear" and qw > 0:
 			var punto_mopa := MANGO_ARRIBA.lerp(MANGO_ABAJO, .14 if i == 0 else .32)
 			_alcanzar(a, i, qw, a.cuerpo.to_local(a.mopa.to_global(punto_mopa)), Vector3(lado * .5, -1, -.2))
+		else:
+			# El jugador puede avanzar antes de que termine el gesto. Soltar primero la pose anterior.
+			if pw > 0:
+				_manos_charla(a, i, lado, a.previo, a.previo_t, pw)
+			if gw > 0:
+				_manos_charla(a, i, lado, a.gesto, a.gesto_t, gw)
 
 
 # El pie que pisa no se mueve del piso: en curvas, al arrancar o frenar, girando en el lugar, reculando o

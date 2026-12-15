@@ -845,13 +845,23 @@ func telefono():
 func responder(nodo: String, i: int):
 	match nodo:
 		"inicio":
-			hablar("mandado", "sergio", Copy.t("ruta2.bici"), [Copy.t("ruta2.bici1")])
+			hablar(
+				"mandado",
+				"sergio",
+				Copy.t("ruta2.bici") if i == 0 else Copy.t("ruta2.bici_prestada"),
+				[Copy.t("ruta2.bici1")]
+			)
 		"mandado":
 			objetivo("sobre")
 		"fotos":
 			j.paseo.estado = "dado"
 			j.paseo._actualizar()
-			hablar("elvira1", "vec_kiosquera", Copy.t("ruta2.elvira"), [Copy.t("ruta2.elvira1")])
+			hablar(
+				"elvira1",
+				"vec_kiosquera",
+				Copy.t("ruta2.elvira") if i == 0 else Copy.t("ruta2.elvira_chata"),
+				[Copy.t("ruta2.elvira1")]
+			)
 		"elvira1":
 			hablar("vecino", "vec_kiosquera", Copy.t("ruta2.remisero1"), [Copy.t("ruta2.gracias")])
 		"vecino":
@@ -866,7 +876,12 @@ func responder(nodo: String, i: int):
 			ir("vial", "vial")
 		"vial":
 			datos.desconfio = i == 1
-			hablar("vial2", "hombre", Copy.t("ruta2.beto"), [Copy.t("ruta2.beto1")])
+			hablar(
+				"vial2",
+				"hombre",
+				Copy.t("ruta2.beto") if i == 1 else Copy.t("ruta2.beto_sergio"),
+				[Copy.t("ruta2.beto1")]
+			)
 		"vial2":
 			hablar("favor", "hombre", Copy.t("ruta2.atajo"), [Copy.t("ruta2.favor")])
 		"favor":
@@ -883,7 +898,9 @@ func responder(nodo: String, i: int):
 			datos.solo = i == 0
 			ir("relevo", "tanques")
 		"relevo":
-			hablar("chau", "sergio", Copy.t("ruta2.chau"), [Copy.t("ruta2.chau1")])
+			hablar(
+				"chau", "sergio", Copy.t("ruta2.chau") if i == 0 else Copy.t("ruta2.chau_bici"), [Copy.t("ruta2.chau1")]
+			)
 		"chau":
 			ir("familia", "cliente")
 		"familia":
@@ -921,11 +938,21 @@ func responder(nodo: String, i: int):
 			else:
 				guardar()
 		"llamada":
-			hablar("llamada2", "telefono", Copy.t("ruta2.detalle"), [Copy.t("ruta2.refugio"), Copy.t("ruta2.guardia")])
+			hablar(
+				"llamada2",
+				"telefono",
+				Copy.t("ruta2.detalle") if i == 0 else Copy.t("ruta2.detalle_sola"),
+				[Copy.t("ruta2.refugio"), Copy.t("ruta2.guardia")]
+			)
 		"llamada2":
 			datos.casas = i == 0
 			j.sonido.play_fx("chapa", h.FIJO)
-			hablar("llamada3", "telefono", Copy.t("ruta2.cuelga"), [Copy.t("ruta2.hola")])
+			hablar(
+				"llamada3",
+				"telefono",
+				Copy.t("ruta2.cuelga") if i == 0 else Copy.t("ruta2.cuelga_puesto"),
+				[Copy.t("ruta2.hola")]
+			)
 		"llamada3":
 			ir("buscar", "salir")
 		"sos", "temprano":
@@ -951,7 +978,12 @@ func responder(nodo: String, i: int):
 			datos.testigo = i == 0
 			despedir("amenaza", i == 1 and not ruta.corregido)
 		"amenaza":
-			hablar("exige", "hombre", Copy.t("ruta2.exige"), [Copy.t("ruta2.exige1")])
+			hablar(
+				"exige",
+				"hombre",
+				Copy.t("ruta2.exige") if i == 0 else Copy.t("ruta2.exige_hoja"),
+				[Copy.t("ruta2.exige1")]
+			)
 		"exige":
 			hablar("prueba", "hombre", Copy.t("ruta2.prueba"), [Copy.t("ruta2.prueba1")])
 		"prueba":

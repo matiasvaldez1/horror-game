@@ -166,12 +166,12 @@ func ejecutar():
 	await cuadros(30)
 	await foto("mirar")
 	# Gestos.
-	for g in ["hombros", "senalar", "negar", "asentir", "manos"]:
+	for g in gente.GESTOS:
 		gente.gesto("mariana", g, Vector3(-3, 1, 2) if g == "senalar" else null)
 		await cuadros(12)
 		validar(revisar("mariana"), "gesto " + g)
 		await foto("gesto_" + g)
-		await cuadros(60)
+		await cuadros(ceili(gente.GESTOS[g]*30))
 		validar(a.gesto == "", "gesto " + g + " termina")
 	gente.gesto("ruben", "senalar", gente.find_child("Mariana", false, false))
 	gente.gesto("ruben", "inexistente")
@@ -663,14 +663,21 @@ func actuacion(mundo: Node3D):
 	nico.position = Vector3(4, 1.6, 2.5)
 	nico.look_at(Vector3(4, 1.6, 9))
 	gente.vigilar("hombre", nico, true)
-	# En 24 s de azar libre podría elegir solo el auto y el baño, sin tocar las llaves.
-	h.azar.seed = 412
+	# La mirada y el parpadeo también consumen azar. Aislar la secuencia de elecciones
+	# para que un cuadro extra de animación no cambie las distracciones que se prueban.
+	var elecciones := RandomNumberGenerator.new()
+	elecciones.seed = 412
+	h.azar.seed = elecciones.seed
 	gente.distraer("hombre", {"bano": Vector3(7, 1.9, 1), "renault": auto})
 	var ajenos := {}
 	var mira_a_nico := 0.0
 	var llaves := false
 	var t := 0.0
 	while t < 24.0:
+		if h.suelto_t + 1.0 / 30.0 >= .35 and (h.ajeno == "" or h.ajeno_t <= 1.0 / 30.0):
+			h.azar.state = elecciones.state
+			elecciones.randi()
+			elecciones.randf_range(3.0, 6.0)
 		gente._process(1.0 / 30.0)
 		t += 1.0 / 30.0
 		if h.ajeno != "":

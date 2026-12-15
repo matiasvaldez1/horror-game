@@ -33,6 +33,7 @@ var _t := 0.0
 var _mimos := 0.0
 var _ronroneo := false
 var _foto := false
+var _papel: Node3D
 var _avisada := false
 var _remis_charlas := 0
 var _ajustando := 0.0
@@ -59,6 +60,15 @@ func montar(juego):
 		j.g, "vec_cliente", Copy.t("vecinos.pasajero"), .975, "#c49273", "#312826", "#ad6827", "#303a3d"
 	)
 	_delantal()
+	_papel = Node3D.new()
+	_elvira.cuerpo.add_child(_papel)
+	# Copia de laboratorio de 10 × 15, con la cara impresa hacia Elvira.
+	j.g.box(_papel, Vector3.ZERO, Vector3(.16, .108, .002), "#f6deb0")
+	# Sello de fecha en el dorso, para distinguir la copia del delantal blanco.
+	j.g.box(_papel, Vector3(.018, .025, .0016), Vector3(.053, .007, .001), "#947961")
+	j.g.box(_papel, Vector3(0, 0, -.0014), Vector3(.149, .098, .001), "#6d836d")
+	j.g.box(_papel, Vector3(.04, .012, -.002), Vector3(.055, .025, .001), "#c16a34")
+	_papel.hide()
 	_mameluco()
 	_piloto()
 	_armar_gato()
@@ -225,6 +235,10 @@ func _process(dt: float):
 	var pos: Vector3 = j.nico.position
 	_t += dt
 	_alrededor(pos)
+	_papel.visible = _elvira.raiz.visible and _elvira.gesto == "leer_foto" and _elvira.gesto_w > .76
+	if _papel.visible:
+		_papel.position = Vector3(0, .49, .345)
+		_papel.rotation = Vector3(.52, 0, .21 * sin(3.0 * _elvira.gesto_t))
 	if _gato.visible:
 		_mimos = maxf(_mimos - dt, 0.0)
 		var mimo := sin(_mimos * PI / 1.65)

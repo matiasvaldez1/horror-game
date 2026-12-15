@@ -1102,6 +1102,34 @@ func trabajando() -> bool:
 ## Gesto que acompaña cada paso del guion. Un paso sin entrada no gesticula: el cuerpo sigue con su reposo.
 ## El hombre casi no se mueve: apenas se inclina al pedir el duplicado.
 const GESTOS := {
+	"d/inicio": "senalar",
+	"d/mandado": "asentir",
+	"d/fotos": "leer_foto",
+	"d/elvira1": "leer_foto",
+	"d/vecino": "senalar",
+	"d/remis": "peso",
+	"d/huella": "negar",
+	"d/cubiertas": "negar",
+	"d/llega": "inclinar",
+	"d/vial": "buscar_adentro",
+	"d/vial2": "desestimar",
+	"d/favor": "asentir",
+	"d/confirmar": "buscar_adentro",
+	"d/relevo": "reloj",
+	"d/familia": "retrovisor",
+	"d/cargar": "hombros",
+	"d/oscar": "escuchar",
+	"d/ruta_oscar": "retrovisor",
+	"d/clio": "escuchar",
+	"d/nombre": "retrovisor",
+	"d/ruta_clio": "pedir",
+	"d/mentira": "negar",
+	"d/duda": "escuchar",
+	"d/ultimo": "retrovisor",
+	"d/delfin": "abrigarse",
+	"d/visita": "abrigarse",
+	"d/exige": "pedir",
+	"d/entregar": "pedir",
 	"pedido": "manos",
 	"viaje": "senalar",
 	"madre": "hombros",
@@ -1134,6 +1162,8 @@ const GESTOS := {
 	"cli_chau": "hombros"
 }
 const GESTOS_LUGAR := {
+	"d/inicio": Vector3(1.18, 1.15, 2.24),
+	"d/vecino": Vector3(52.1, 1.1, 83.35),
 	"envases": Vector3(7.5, .4, 3.6),
 	"termo": Vector3(10.5, 1.0, -2.5),
 	"rel_caja": Vector3(-.48, 1.27, 2.22),
@@ -1149,6 +1179,19 @@ const GESTOS_LUGAR := {
 ## Ceño, cejas y si la cara queda fija (sin el tono de la frase) en cada paso. Mariana tiene miedo en el
 ## refugio y bronca en el depósito si Nico le contó al hombre; el hombre, siempre la misma cara.
 const EXPRESIONES := {
+	"d/fotos": [0.0, .0012, false],
+	"d/cubiertas": [.0007, -.0003, false],
+	"d/confirmar": [.0002, .0002, true],
+	"d/cargar": [0.0, .0007, false],
+	"d/oscar": [.0005, .0002, false],
+	"d/mentira": [.0004, .0011, false],
+	"d/duda": [.0009, -.0004, true],
+	"d/delfin": [.0012, .0013, true],
+	"d/visita": [.0012, .0013, true],
+	"d/amenaza": [.00083, .00017, true],
+	"d/exige": [.0006, 0.0, true],
+	"d/prueba": [0.0, 0.0, true],
+	"d/entregar": [.001, -.0003, true],
 	"favor": [.0002, .0006, false],
 	"promesa": [.0004, .0008, false],
 	"viaje": [0.0, .0005, false],

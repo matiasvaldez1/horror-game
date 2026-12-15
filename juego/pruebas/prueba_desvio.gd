@@ -146,7 +146,14 @@ func probar():
 		resp()
 		usar("sobre_fotos")
 		usar("vec_kiosquera")
-		resp()
+		tiempo(.52)
+		j.vecinos._process(.02)
+		ver(j.vecinos._papel.visible, "Elvira sostiene la foto")
+		resp(partida % 2)
+		ver(
+			j.ui.texto.text == (Copy.t("ruta2.elvira") if partida % 2 == 0 else Copy.t("ruta2.elvira_chata")),
+			"respuesta de Elvira"
+		)
 		resp()
 		resp()
 		usar("vec_mecanico")
@@ -166,7 +173,11 @@ func probar():
 		visita("vial")
 		usar("desvio_chapa")
 		usar("hombre")
-		resp(1)
+		resp(partida % 2)
+		ver(
+			j.ui.texto.text == (Copy.t("ruta2.beto_sergio") if partida % 2 == 0 else Copy.t("ruta2.beto")),
+			"respuesta del vial"
+		)
 		resp()
 		resp()
 		usar("desvio_cartel")
@@ -178,7 +189,7 @@ func probar():
 		j.tareas.resolver("tanques")
 		tiempo(.3)
 		usar("sergio")
-		resp()
+		resp(partida % 2)
 		resp()
 		d.seguir()
 		visita("familia")
@@ -211,7 +222,11 @@ func probar():
 		usar("desvio_huellas")
 		ver(d.fase == "llamada" and d.ruta.corregido == (partida != 2), "giro del cartel")
 		usar("fijo")
-		resp()
+		resp(partida % 2)
+		ver(
+			j.ui.texto.text == (Copy.t("ruta2.detalle") if partida % 2 == 0 else Copy.t("ruta2.detalle_sola")),
+			"respuesta del teléfono"
+		)
 		resp(int(partida == 2))
 		resp()
 		j.nico.position = Vector3(82, 0, 33)
@@ -238,6 +253,8 @@ func probar():
 		usar("ventana")
 		resp(int(partida == 2))
 		visita("amenaza")
+		tiempo(.55)
+		ver(j.gente._actores.hombre.ceno < .003, "ceño del hombre en el vidrio")
 		if j.edificio.puertas.frente.abierta:
 			await create_timer(.8).timeout
 			usar("frente")

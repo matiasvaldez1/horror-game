@@ -236,7 +236,7 @@ func _esperar(avisar: bool):
 	_reloj = 0
 	_gente.mirar(_id, j.nico.cam)
 	if _visita in ["amenaza", "decision"]:
-		_gente.expresion(_id, .83, .17, true)
+		_gente.expresion(_id, .00083, .00017, true)
 		_gente.vigilar(_id, j.nico.cam, true)
 	elif _visita == "vial":
 		_gente.gesto(_id, "senalar", Vector3(49, 1.45, -17))
