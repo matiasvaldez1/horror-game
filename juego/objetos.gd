@@ -796,6 +796,22 @@ func _physics_process(dt: float):
 			):
 				reponer(b)
 				_despiertos[b] = true
+			# Pasó por arriba de la pared invisible y quedó en el borde del piso, detrás del alambrado: no lo
+			# alcanza nadie. Vuelve a su lugar (lo del mate, a la mesada).
+			elif (
+				b.sleeping
+				and b != mano
+				and not b.freeze
+				and b.visible
+				and j.afueras
+				and not j.afueras.dentro(b.global_position)
+				and b != j.perro.pelota
+			):
+				if _del_mate(b):
+					j.mate.volver(b)
+				else:
+					reponer(b)
+				_despiertos[b] = true
 			continue
 		# En caída libre no hay contactos: el rescate va antes de filtrar por golpes.
 		if b.global_position.y < -2.0:

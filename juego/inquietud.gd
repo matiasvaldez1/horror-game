@@ -1114,6 +1114,7 @@ func estado() -> Dictionary:
 		"dichos": dichos.keys(),
 		"identificadas": identificadas.keys(),
 		"mirados": mirados.keys()
+		"hechos": hechos.keys(), "vistos": vistos.keys(), "dichos": dichos.keys(), "identificadas": identificadas.keys()
 	}
 
 

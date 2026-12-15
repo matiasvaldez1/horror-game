@@ -17,6 +17,8 @@ var modo := ""
 ## Créditos y calibración comparten las reglas de entrada de la portada.
 var ficha := ""
 var reanudable := false
+## Texto de la opción para retomar, con la hora del punto guardado (lo arma episodio.gd).
+var retomar := ""
 var brillo: HSlider
 var muestras: Array[ColorRect] = []
 var nivel: Label
@@ -197,7 +199,7 @@ func elegir_opcion(i: int):
 		_opcion_previa = i
 		creditos()
 	elif (
-		opciones[i] in [Copy.t("portada.empezar_historia"), Copy.t("portada.retomar_03_12")]
+		opciones[i] in [Copy.t("portada.empezar_historia"), Copy.t("portada.retomar_03_12"), retomar]
 		and not ajustes.valores.calibrado
 	):
 		_opcion_previa = i
@@ -319,7 +321,7 @@ func portada(continuar: bool):
 	hud.a_maquina(rotulo(Copy.t("portada.ruta_3_km"), 883, 522, 237, 31, 16, COBRE, true))
 	var lista: Array = [Copy.t("portada.empezar_historia")]
 	if continuar:
-		lista.append(Copy.t("portada.retomar_03_12"))
+		lista.append(retomar if retomar != "" else Copy.t("portada.retomar_03_12"))
 	# El paseo de la 0.1 y el panel F1 quedan para el editor y las pruebas: el release no los muestra.
 	if OS.is_debug_build():
 		lista.append(Copy.t("portada.explorar_estacion"))
