@@ -46,6 +46,16 @@ var COMENTARIOS := {
 	"ruben": {"cerca": Copy.t("ruben.reaccion.cerca"), "mirada": Copy.t("ruben.reaccion.mirada")},
 	"cliente": {"cerca": Copy.t("camionero.reaccion.cerca"), "mirada": Copy.t("camionero.reaccion.mirada")},
 }
+## Cada pisada de un actor que camina, para quien quiera oírla (el sonido no se llama desde acá).
+signal paso(actor: String, pos: Vector3)
+## Mariana dormida en el Renault (la figura de playa.gd): respira y se acomoda una sola vez si la miran.
+var _dormida: Node3D
+var _dormida_cuerpo: Node3D
+var _dormida_base := Vector3.ZERO
+var _dormida_t := 0.0
+var _dormida_mirada := 0.0
+var dormida_acomodo := -1.0
+var dormida_visible := false
 ## Nico (su cámara) y una función que devuelve lo que tiene en la mano. Los pone atento().
 var observador: Node3D
 var _mano_de := Callable()
@@ -205,6 +215,24 @@ class Actor:
 	var enfriar := 0.0
 	var reojo := 0.0
 	var echado := 0.0
+	# Bajar y subir del auto: el cuerpo agachado que se endereza (o se mete) antes de caminar (o de ocultarse).
+	var transicion := ""
+	var transicion_t := 0.0
+	var transicion_dur := 0.0
+	var agache := 0.0
+	# Ceño, cejas y si la expresión manda sobre el tono de la frase (el hombre: neutra y fija).
+	var expresion := Vector3.ZERO
+	# Lo que mira o hace cuando Nico no lo mira: puntos o nodos por nombre, y la distracción de turno.
+	var distracciones := {}
+	var ajeno := ""
+	var ajeno_t := 0.0
+	var suelto_t := 0.0
+	var capa_sola := 0
+	# Pie apoyado clavado al piso: dónde quedó (en el espacio del actor) y el giro del cuerpo al apoyarlo.
+	# Al levantarlo, lo que se había corrido vuelve de a poco en el aire, no de golpe.
+	var ancla: Array = [null, null]
+	var ancla_yaw := [0.0, 0.0]
+	var suelta: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 
 
 class Pieza:
@@ -353,7 +381,7 @@ func build(g):
 			_pierna(a, lado, id == "mariana")
 		_cara(a, id)
 		_ropa(a, id)
-		if id == "ruben":
+		if id in ["ruben", "hombre"]:
 			_llaves(a)
 		if id == "sergio":
 			_encargado(a)
@@ -926,7 +954,19 @@ const QUIETOS := {
 	"nico": [["trapear"], Vector2(600, 600), Vector2(.2, .4)],
 	"cliente": [["peso", "reloj", "nada", "peso"], Vector2(2.2, 4.0), Vector2(2.0, 4.5)],
 }
-const GESTOS := {"hombros": 1.3, "senalar": 2.1, "negar": 1.35, "asentir": 1.15, "manos": 1.6}
+const GESTOS := {"hombros": 1.3, "senalar": 2.1, "negar": 1.35, "asentir": 1.15, "manos": 1.6, "inclinar": 1.6}
+## Reposos que bajan la cadera: [cuánto baja, cuánto se va atrás, cuánto se inclina el torso].
+const AGACHES := {
+	"agachada": Vector3(.36, .14, .3),
+	"recoger": Vector3(.3, .1, .62),
+	"sentada": Vector3(.41, .3, -.05),
+	"subir_auto": Vector3(.24, .08, .55),
+	"bajar_auto": Vector3(.24, .08, .55),
+}
+## Transiciones de cuerpo que se esperan como un tramo del camino, con su duración.
+const TRANSICIONES := {"bajar_auto": 1.1, "subir_auto": .9}
+## Cuando nadie le habla y Nico no lo mira, el hombre se ocupa de otra cosa. Nunca de Nico.
+const AJENOS := ["bano", "llaves", "renault", "manga"]
 
 
 func ubicar(id: String, pos: Vector3, yaw: float):
@@ -984,6 +1024,13 @@ func ubicar(id: String, pos: Vector3, yaw: float):
 	a.fijado_t = 0.0
 	a.reojo = 0.0
 	a.echado = 0.0
+	a.transicion = ""
+	a.agache = 0.0
+	a.ancla = [null, null]
+	a.suelta = [Vector3.ZERO, Vector3.ZERO]
+	a.expresion = Vector3.ZERO
+	a.ajeno = ""
+	a.suelto_t = 0.0
 	a.raiz.show()
 	a.area.collision_layer = 0 if id == "nico" else 2
 	_animar(a, 0.0)
@@ -999,6 +1046,9 @@ func ocultar(id: String):
 	a.vigila = null
 	a.pegado = false
 	a.al_llegar = ""
+	a.transicion = ""
+	a.distracciones = {}
+	a.ajeno = ""
 
 
 func andar(id: String, puntos: Array, velocidad: float = 1.4, yaw_final: float = 0.0):
@@ -1022,6 +1072,69 @@ func reposo(id: String, nombre: String, duracion: float = 600.0):
 	a.quieto_dur = duracion
 	a.quieto_lado = 1.0
 	a.quieto_fijo = true
+
+
+## Bajar o subir del auto. Bajando, arranca agachado y no camina hasta enderezarse; subiendo, se agacha y
+## queda así hasta que lo ocultan. Mientras dura, cuenta como camino (en_camino).
+func transicion(id: String, nombre: String):
+	if not TRANSICIONES.has(nombre):
+		return
+	var a: Actor = _actores[id]
+	a.transicion = nombre
+	a.transicion_t = 0.0
+	a.transicion_dur = TRANSICIONES[nombre]
+	a.agache = 1.0 if nombre == "bajar_auto" else a.agache
+	_animar(a, 0.0)
+
+
+## Lo que hace al terminar el camino que se le acaba de dar: un reposo o una transición.
+func al_llegar(id: String, nombre: String):
+	_actores[id].al_llegar = nombre
+
+
+## Ceño y cejas que acompañan una línea (la tabla de episodio.gd). Fija: manda sobre el tono de la frase.
+func expresion(id: String, ceno: float, cejas: float, fija: bool = false):
+	if _actores.has(id):
+		_actores[id].expresion = Vector3(ceno, cejas, 1.0 if fija else 0.0)
+
+
+## Lo que mira o hace cuando Nico no lo mira (solo mientras vigila y nadie le habla). Vacío: nada.
+func distraer(id: String, puntos: Dictionary):
+	var a: Actor = _actores[id]
+	a.distracciones = puntos
+	a.ajeno = ""
+	a.suelto_t = 0.0
+
+
+## Pasa las mallas del actor a una sola capa visual (la cámara del monitor) y sin sombra. 0 lo devuelve.
+func solo_capa(id: String, capa: int):
+	var a: Actor = _actores[id]
+	if a.capa_sola == capa:
+		return
+	a.capa_sola = capa
+	var cara := a.rebote.light_cull_mask if a.rebote else 0
+	for m: GeometryInstance3D in a.raiz.find_children("*", "GeometryInstance3D", true, false):
+		if not m.has_meta("sombra"):
+			m.set_meta("sombra", m.cast_shadow)
+		# La capa de la cara la ve cualquier cámara: en el monitor queda sin el relleno de la marquesina.
+		m.layers = (1 << (capa - 1)) if capa > 0 else 1 | cara
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if capa > 0 else m.get_meta("sombra")
+
+
+## Si la vista pasa de un punto al otro (los vidrios no tapan).
+func ve(desde: Vector3, hasta: Vector3) -> bool:
+	return _ve(desde, hasta)
+
+
+## La figura dormida del Renault: un nodo con su "Cuerpo" (torso y cabeza) que respira.
+func acostar(nodo: Node3D):
+	_dormida = nodo
+	_dormida_cuerpo = nodo.get_node_or_null("Cuerpo")
+	if _dormida_cuerpo:
+		_dormida_base = _dormida_cuerpo.position
+	_dormida_t = 0.0
+	_dormida_mirada = 0.0
+	dormida_acomodo = -1.0
 
 
 ## La línea, si viene, da el tono: pregunta, énfasis o duda cambian cejas, cabeza y manos.
@@ -1086,7 +1199,8 @@ func _animo(a: Actor, clave: String):
 
 
 func en_camino(id: String) -> bool:
-	return not _actores[id].camino.is_empty()
+	var a: Actor = _actores[id]
+	return not a.camino.is_empty() or (a.transicion != "" and a.transicion_t < a.transicion_dur)
 
 
 func posicion(id: String) -> Vector3:
@@ -1240,8 +1354,105 @@ func _process(dt: float):
 			_vigilar(a, dt)
 		if observador != null:
 			_cercania(a, dt)
+		_distraido(a, dt)
 		_mover(a, dt)
 		_animar(a, dt)
+	_dormir(dt)
+
+
+# --- El hombre cuando nadie le habla ---
+
+
+## Nico lo está mirando (o está por mirarlo): la vista apunta a menos de unos 25° de su cara.
+func _observado(a: Actor) -> bool:
+	if not is_instance_valid(observador) or not observador.is_inside_tree():
+		return false
+	var o := observador.global_position
+	var hacia := a.ojos.global_position - o
+	if hacia.length() > 16.0:
+		return false
+	return hacia.normalized().dot(-observador.global_basis.z) > .9
+
+
+## Vigilando y sin charla: si Nico no lo mira, mira el baño o el Renault, revisa las llaves o limpia el vidrio
+## con la manga. Si Nico lo mira, ya lo está mirando. No hay tránsito visible de una cosa a la otra.
+func _distraido(a: Actor, dt: float):
+	if a.distracciones.is_empty() or a.vigila == null or a.habla or a.voz > .05 or not a.camino.is_empty():
+		a.ajeno = ""
+		return
+	if _observado(a):
+		a.suelto_t = 0.0
+		if a.ajeno != "":
+			a.ajeno = ""
+			# La mirada vuelve de golpe: el resorte de la cabeza no alcanza a mostrar el giro.
+			a.resortes.erase("cabeza")
+			a.resortes.erase("ojos")
+			if a.quieto in ["llaves", "manga"]:
+				a.quieto = ""
+		return
+	# Sin Nico mirándolo tampoco le sostiene la mirada de reojo.
+	a.reojo = 0.0
+	a.suelto_t += dt
+	if a.suelto_t < .35:
+		return
+	a.ajeno_t -= dt
+	if a.ajeno != "" and a.ajeno_t > 0.0:
+		return
+	var opciones: Array = []
+	for nombre in AJENOS:
+		if nombre != a.ajeno and (a.distracciones.has(nombre) or nombre in ["llaves", "manga"]):
+			opciones.append(nombre)
+	a.ajeno = opciones[a.azar.randi() % opciones.size()]
+	a.ajeno_t = a.azar.randf_range(3.0, 6.0)
+	if a.ajeno in ["llaves", "manga"]:
+		a.quieto = a.ajeno
+		a.quieto_t = 0.0
+		a.quieto_dur = a.ajeno_t
+		a.quieto_lado = 1.0
+		a.quieto_fijo = true
+	else:
+		a.resortes.erase("cabeza")
+
+
+func _ajeno_punto(a: Actor):
+	# Las llaves, en la mano, a la altura del cinto; la mancha del vidrio, abajo y al costado de la cara.
+	match a.ajeno:
+		"llaves":
+			return a.raiz.global_transform * Vector3(-.12, .9, .32)
+		"manga":
+			return a.raiz.global_transform * Vector3(.42, 1.12, .5)
+	return _punto(a.distracciones.get(a.ajeno))
+
+
+# --- Mariana dormida ---
+
+
+## Respira despacio, apenas. Si Nico se queda mirándola de cerca, se acomoda una vez y sigue durmiendo.
+func _dormir(dt: float):
+	if _dormida == null or not is_instance_valid(_dormida_cuerpo):
+		return
+	var visible := _dormida.is_visible_in_tree()
+	if visible and not dormida_visible:
+		dormida_acomodo = -1.0
+		_dormida_mirada = 0.0
+	dormida_visible = visible
+	if not visible:
+		return
+	_dormida_t += dt
+	var aire := sin(_dormida_t * 1.35)
+	var acomodo := 0.0
+	if dormida_acomodo >= 0.0:
+		dormida_acomodo += dt
+		acomodo = smoothstep(0.0, 1.6, dormida_acomodo)
+	elif is_instance_valid(observador) and observador.is_inside_tree():
+		var hacia := _dormida_cuerpo.global_position - observador.global_position
+		var cerca := hacia.length() < 4.0 and hacia.normalized().dot(-observador.global_basis.z) > .93
+		_dormida_mirada = _dormida_mirada + dt if cerca else 0.0
+		if _dormida_mirada > 1.8:
+			dormida_acomodo = 0.0
+	# Un vaivén de milímetros en el pecho y, una sola vez, el hombro que se da vuelta contra el asiento.
+	_dormida_cuerpo.position = _dormida_base + Vector3(0, .0035 * aire, 0)
+	_dormida_cuerpo.rotation = Vector3(.012 * aire, .05 * acomodo, -.09 * acomodo)
 
 
 # --- Vigilancia ---
@@ -1494,18 +1705,25 @@ func _mover(a: Actor, dt: float):
 		a.rapidez = 0.0
 	else:
 		# Frena antes de llegar y no arranca hasta encarar: más de 60° se gira en el lugar.
+		# Agachado no camina: primero se endereza (del auto, de la pared, del piso).
 		var acel := a.velocidad / .4
 		var encare := clampf((1.05 - absf(a.desvio)) / .45, 0.0, 1.0)
+		if a.agache > .2:
+			encare = 0.0
 		var meta := minf(a.velocidad * encare, sqrt(2.0 * acel * _restante(a)) + .08)
 		a.rapidez = move_toward(a.rapidez, meta, acel * dt)
 	# El largo del paso crece con la velocidad y la cadencia la completa: un paso lento es largo y pausado.
 	# La planta y el avance usan el mismo largo, así el pie apoyado no patina.
+	# Caminando, el largo nuevo entra recién al apoyar el otro pie: cambiarlo a mitad de la pisada
+	# arrastraría la planta. Al frenar se achica de a poco, con los pies quietos.
 	var largo_meta := pow(clampf(a.rapidez / 1.3, 0.0, 1.24), .6)
-	if largo_meta >= a.zancada or a.rapidez > .05:
+	if a.rapidez <= .05 and largo_meta < a.zancada:
+		# Girando en el lugar los pasitos son cortos: no arrastra el largo de la caminata.
+		a.zancada = move_toward(a.zancada, largo_meta, dt * (4.0 if a.pisar > .05 else 1.2))
+	elif a.zancada < .05:
 		a.zancada = largo_meta
-	else:
-		a.zancada = move_toward(a.zancada, largo_meta, dt * 1.2)
 	var distancia := a.rapidez * dt
+	var paso_antes := a.paso
 	# Para atrás el ciclo corre al revés: el pie apoyado tampoco patina.
 	var sentido := -1.0 if a.reculando else 1.0
 	while not a.camino.is_empty() and distancia > 0.0:
@@ -1520,13 +1738,24 @@ func _mover(a: Actor, dt: float):
 	if a.camino.is_empty():
 		a.rapidez = 0.0
 		a.reculando = false
-		if a.al_llegar != "":
+		if TRANSICIONES.has(a.al_llegar):
+			a.transicion = a.al_llegar
+			a.transicion_t = 0.0
+			a.transicion_dur = TRANSICIONES[a.al_llegar]
+			a.al_llegar = ""
+		elif a.al_llegar != "":
 			reposo(a.id, a.al_llegar)
 			a.al_llegar = ""
 	# Pasitos cortos mientras gira sin avanzar.
 	var pisa := clampf((absf(a.giro) - .45) / 1.1, 0.0, 1.0) * (1.0 - clampf(a.rapidez / .5, 0.0, 1.0))
 	a.pisar = move_toward(a.pisar, pisa, dt * 4.0)
 	a.paso = fposmod(a.paso + a.pisar * dt * 1.7, 1.0)
+	# Cada medio ciclo apoya un pie: talón al piso, y ahí cambia el largo del paso.
+	if floori(paso_antes * 2.0) != floori(a.paso * 2.0) and a.rapidez > .05:
+		a.zancada = largo_meta
+	if (a.rapidez > .1 or a.pisar > .3) and floori(paso_antes * 2.0) != floori(a.paso * 2.0) and is_inside_tree():
+		var pie: Node3D = a.pies[0 if fposmod(a.paso, 1.0) < .5 else 1]
+		paso.emit(a.id, Vector3(pie.global_position.x, a.raiz.global_position.y, pie.global_position.z))
 
 
 func _resorte(a: Actor, clave: String, meta: Vector3, dt: float, frecuencia: float, amortigua: float) -> Vector3:
@@ -1637,6 +1866,13 @@ func _postura(a: Actor, nombre: String, s: float, lado: float, objetivo = null) 
 		"trapear":
 			var o := sin(s * 2.4)
 			return [Vector3(.34, -.14 * o, 0), Vector3(.2, .34 * o, 0), .014 * o]
+		"manga":
+			return [Vector3(.06, .05 * sin(s * 6.0), 0), Vector3(.03, -.05, 0), 0.0]
+		"agachada":
+			# Acurrucada: la cabeza entre los hombros, y cada tanto un vistazo a la puerta.
+			return [Vector3(-.1, .18 * sin(s * .4), .05), Vector3(0, 0, 0), 0.0]
+		"recoger", "sentada":
+			return [Vector3(.08, 0, 0), Vector3.ZERO, 0.0]
 	return [Vector3.ZERO, Vector3.ZERO, 0.0]
 
 
@@ -1675,7 +1911,7 @@ func _brazo(a: Actor, nombre: String, i: int, s: float, objetivo = null, cual: i
 			]
 		"frotar":
 			return [
-				Vector3(-.42, -lado * .5, 0),
+				Vector3(-.55, -lado * .5, 0),
 				Vector3(-1.55 + .12 * sin(s * 7.0 + i * PI), 0, -lado * .35),
 				Vector3.ZERO,
 				.025
@@ -1705,6 +1941,32 @@ func _brazo(a: Actor, nombre: String, i: int, s: float, objetivo = null, cual: i
 			]
 		"vidrio":
 			return [Vector3(.0, 0, lado * .075), Vector3(-.07, -lado * .1, 0), Vector3(-.04, 0, 0), -.012]
+		"manga":
+			# El puño de la manga contra el vidrio, a la altura de la cara, en círculos chicos.
+			if i != 1:
+				return []
+			return [
+				Vector3(-.95 + .06 * cos(s * 6.0), -lado * .45 + .14 * sin(s * 6.0), 0),
+				Vector3(-1.5, 0, -lado * .3),
+				Vector3(.3, 0, 0),
+				.035
+			]
+		"agachada":
+			# Se abraza las rodillas.
+			return [
+				Vector3(-.75, -lado * .3, lado * .05), Vector3(-1.35, -lado * .5, -lado * .2), Vector3(.1, 0, 0), .02
+			]
+		"recoger":
+			if i != 1:
+				return []
+			return [Vector3(-.55, 0, lado * .12), Vector3(-.2, 0, 0), Vector3(-.2, 0, 0), 0.0]
+		"sentada":
+			return [Vector3(-.5, 0, lado * .18), Vector3(-.9, 0, 0), Vector3(.15, 0, 0), 0.0]
+		"subir_auto", "bajar_auto":
+			# Una mano en el marco de la puerta, la otra suelta.
+			if i != 0:
+				return []
+			return [Vector3(-1.9, -lado * .2, lado * .25), Vector3(-.5, 0, 0), Vector3(.2, 0, 0), .04]
 		"trapear":
 			# La izquierda arriba del palo y la derecha más abajo, empujando.
 			var empuje := .08 * sin(s * 4.8)
@@ -1750,6 +2012,20 @@ func _animar(a: Actor, dt: float):
 			var datos: Array = QUIETOS[a.id]
 			var espera: Vector2 = datos[2]
 			a.espera = a.azar.randf_range(espera.x, espera.y)
+	# Bajar del auto: arranca doblado y se endereza; subir: se dobla y queda así hasta que lo ocultan.
+	var tw := 0.0
+	if a.transicion != "":
+		a.transicion_t = minf(a.transicion_t + dt, a.transicion_dur)
+		var u := smoothstep(0.0, 1.0, a.transicion_t / maxf(a.transicion_dur, .01))
+		tw = 1.0 - u if a.transicion == "bajar_auto" else u
+		if a.transicion == "bajar_auto" and a.transicion_t >= a.transicion_dur:
+			a.transicion = ""
+	var baja := Vector3.ZERO
+	if AGACHES.has(reposo):
+		baja += AGACHES[reposo] * qw
+	if a.transicion != "":
+		baja += AGACHES[a.transicion] * tw
+	a.agache = clampf(baja.x / .24, 0.0, 1.0)
 	var pq := _postura(a, reposo, a.quieto_t, a.quieto_lado)
 	var pp := _postura(a, a.previo, a.previo_t, 1.0, a.previo_obj)
 	var pg := _postura(a, a.gesto, a.gesto_t, 1.0, a.gesto_obj)
@@ -1769,6 +2045,8 @@ func _animar(a: Actor, dt: float):
 	var punto = _punto(a.mira)
 	if punto == null and a.reojo > 0.0:
 		punto = _punto(observador)
+	if punto == null and a.ajeno != "":
+		punto = _ajeno_punto(a)
 	if punto == null and vigilando:
 		punto = _punto(a.vigila)
 	var ang_ojos := Vector2.ZERO
@@ -1821,8 +2099,9 @@ func _animar(a: Actor, dt: float):
 		a.inercia = lerpf(a.inercia, clampf(acel, -3.0, 3.0), 1.0 - exp(-dt * 5.0))
 	a.rapidez_antes = a.rapidez
 	var corre: float = pq[2] * qw + pp[2] * pw + pg[2] * gw + peso
+	# Agachado, la cadera baja y se va atrás; los pies quedan donde estaban.
 	a.pelvis.position = Vector3(
-		sin(TAU * a.paso) * ancho * .024 + corre, .887 - .045 * ritmo * ritmo - absf(corre) * .25, 0
+		sin(TAU * a.paso) * ancho * .024 + corre, .887 - .045 * ritmo * ritmo - absf(corre) * .25 - baja.x, -baja.y
 	)
 	a.pelvis.rotation.z = corre
 	a.cuerpo.position.y = aire
@@ -1833,8 +2112,8 @@ func _animar(a: Actor, dt: float):
 		.019 * sin(t * 1.27) * c + .019 * (1 - a.marcha) - peso * .6
 	)
 	var extra: Vector3 = pq[1] * qw + pp[1] * pw + pg[1] * gw
-	cuerpo += extra + Vector3(.03 * a.ladeo, 0, 0)
-	cuerpo = Vector3(clampf(cuerpo.x, -.3, .45), clampf(cuerpo.y, -.58, .58), clampf(cuerpo.z, -.2, .2))
+	cuerpo += extra + Vector3(.03 * a.ladeo + baja.z, 0, 0)
+	cuerpo = Vector3(clampf(cuerpo.x, -.3, .45 + baja.z), clampf(cuerpo.y, -.58, .58), clampf(cuerpo.z, -.2, .2))
 	a.cuerpo.rotation = _resorte(a, "cuerpo", cuerpo, dt, 3.0, .75)
 	# Al hablar: cabeceos chicos e irregulares, no un metrónomo, y un acento en los golpes de la frase.
 	var cabeceo := v * (.032 * sin(t * 2.7) * (.6 + .4 * sin(t * .9 + 1.3)) + .013 * sin(t * 6.1) + .035 * a.golpe)
@@ -1850,6 +2129,8 @@ func _animar(a: Actor, dt: float):
 	)
 	cabeza += pq[0] * qw + pp[0] * pw + pg[0] * gw
 	cabeza += Vector3(.05, 0, .2 * a.quieto_lado) * a.ladeo
+	# Doblado, la cabeza compensa a medias: mira el piso al recoger y adelante al salir del auto.
+	cabeza.x -= baja.z * (.2 if reposo == "recoger" else .6)
 	# Límites del cuello, por más que se sumen mirada y gesto.
 	cabeza = Vector3(clampf(cabeza.x, -.72, .75), clampf(cabeza.y, -1.24, 1.24), clampf(cabeza.z, -.34, .34))
 	a.cabeza.rotation = _resorte(a, "cabeza", cabeza, dt, 2.4, .8)
@@ -1949,19 +2230,22 @@ func _animar(a: Actor, dt: float):
 		var avance := .32 - 1.28 * ciclo if ciclo < .5 else -.32 * cos(TAU * (ciclo - .5))
 		var altura := 0.0 if ciclo < .5 else .098 * pow(sin(TAU * (ciclo - .5)), 2)
 		var junto := clampf(1.0 - ancho * 3.0, 0.0, 1.0)
-		var z := avance * ancho + .041 * (2 * i - 1) * junto
+		var z := avance * ancho + .041 * (2 * i - 1) * junto + baja.y
 		var y := a.pelvis.position.y - .092 - altura * lev
 		if i == suelto:
 			z += .03 * flojo
 			y -= .022 * flojo
+		var corrido := _clavar(a, i, ciclo, z, lev, dt)
+		z += corrido.z
 		var radio := clampf(Vector2(z, y).length(), .02, .82999)
 		var flex := acos(clampf((radio * radio - .42 * .42 - .41 * .41) / (2 * .42 * .41), -1, 1))
 		var cadera := -atan2(z, y) - atan2(.41 * sin(flex), .42 + .41 * cos(flex))
 		# La pierna se abre lo justo para que el vaivén de la cadera no arrastre el pie apoyado.
 		var rodar := asin(clampf(-a.pelvis.position.x / radio, -.5, .5)) - corre
+		rodar += asin(clampf(corrido.x / radio, -.35, .35))
 		a.muslos[i].rotation = Vector3(cadera, 0, rodar)
 		a.rodillas[i].rotation.x = flex
-		a.pies[i].rotation = Vector3(-cadera - flex + altura * lev * 2.5, 0, -rodar)
+		a.pies[i].rotation = Vector3(-cadera - flex + altura * lev * 2.5, corrido.y, -rodar)
 		var lado := float(2 * i - 1)
 		# El brazo pendula con la pierna contraria, en seno, y el codo se dobla más al ir adelante.
 		var carga := i == 0 and a.termo != null
@@ -2001,7 +2285,8 @@ func _animar(a: Actor, dt: float):
 		for capa in [
 			[_brazo(a, reposo, i, a.quieto_t), qw],
 			[_brazo(a, a.previo, i, a.previo_t, a.previo_obj, a.previo_brazo), pw],
-			[_brazo(a, a.gesto, i, a.gesto_t, a.gesto_obj, a.gesto_brazo), gw]
+			[_brazo(a, a.gesto, i, a.gesto_t, a.gesto_obj, a.gesto_brazo), gw],
+			[_brazo(a, a.transicion, i, a.transicion_t), tw]
 		]:
 			var pose: Array = capa[0]
 			if pose.is_empty():
@@ -2018,6 +2303,45 @@ func _animar(a: Actor, dt: float):
 
 		if a.mopa and reposo == "trapear" and qw > 0:
 			_agarre(a, i, qw)
+
+
+# El pie que pisa no se mueve del piso: en curvas, al arrancar o frenar, girando en el lugar, reculando o
+# agachándose, la pierna corrige lo que el ciclo de paso no alcanza. Devuelve el corrimiento lateral (x),
+# el giro de la planta (y) y el corrimiento hacia adelante (z), en el espacio de la pierna.
+func _clavar(a: Actor, i: int, ciclo: float, z: float, lev: float, dt: float) -> Vector3:
+	var hx := float(2 * i - 1) * .092
+	# Caminando, apoya recién al empezar la pisada (con el largo de paso nuevo); parado, apoyan los dos.
+	if ciclo >= .5 and lev > .08:
+		# En el aire: lo corrido vuelve a la pisada del ciclo antes de la mitad del vuelo.
+		if a.ancla[i] != null:
+			a.ancla[i] = null
+		var f := 1.0 - smoothstep(.5, .75, ciclo)
+		return a.suelta[i] * f
+	var aqui: Vector3 = a.raiz.transform * (Vector3(hx, 0, a.pelvis.position.z + z) * a.escala)
+	if a.ancla[i] == null:
+		a.ancla[i] = aqui
+		a.ancla_yaw[i] = a.raiz.rotation.y
+	else:
+		# Los pies se reacomodan muy despacio hacia la pisada del ciclo: después de un giro largo, de
+		# un cambio de ritmo o de frenar no quedan cruzados ni estirados, y nunca se nota el arrastre.
+		a.ancla[i] = a.ancla[i].move_toward(aqui, dt * .04)
+		a.ancla_yaw[i] = move_toward(
+			a.ancla_yaw[i], a.ancla_yaw[i] + wrapf(a.raiz.rotation.y - a.ancla_yaw[i], -PI, PI), dt * .3
+		)
+	var local: Vector3 = a.raiz.transform.affine_inverse() * a.ancla[i] / a.escala
+	var corrido := Vector3(
+		local.x - hx, wrapf(a.ancla_yaw[i] - a.raiz.rotation.y, -PI, PI), local.z - a.pelvis.position.z - z
+	)
+	# Más allá de lo que da la pierna, el pie cede lo justo (nunca salta a la pisada del ciclo).
+	var plano := Vector2(corrido.x, corrido.z)
+	if plano.length() > .26:
+		var sobra := plano.length() - .26
+		a.ancla[i] = a.ancla[i].move_toward(aqui, sobra * a.escala)
+		plano = plano.limit_length(.26)
+		corrido = Vector3(plano.x, corrido.y, plano.y)
+	corrido.y = clampf(corrido.y, -.7, .7)
+	a.suelta[i] = corrido
+	return corrido
 
 
 # Dos segmentos rígidos, del hombro al codo y del codo a la palma.
@@ -2074,7 +2398,14 @@ func _gesto_cara(a: Actor, dt: float, v: float):
 		ceno += .0005
 	elif a.id == "mariana" and _sin_campera:
 		ceno += .0004
-	var expresivo: float = _animo(a, "cejas")
+	# La tabla del guion: fija, reemplaza al tono (el hombre no frunce por una pregunta); si no, se suma.
+	if a.expresion.z > 0.0:
+		cejas = a.expresion.y
+		ceno = a.expresion.x
+	else:
+		cejas += a.expresion.y
+		ceno += a.expresion.x
+	var expresivo: float = 1.0 if a.expresion.z > 0.0 else _animo(a, "cejas")
 	a.cejas = move_toward(a.cejas, cejas * expresivo, dt * .02)
 	a.ceno = move_toward(a.ceno, ceno * expresivo, dt * .01)
 	if a.cara:
@@ -2228,7 +2559,7 @@ func _charla(a: Actor, i: int, t: float, estilo: String, frio: float) -> Array:
 			var frota := .1 * sin(t * 6.2 + i * PI) * frio
 			var suelta := g * a.voz if i == 1 else 0.0
 			return [
-				Vector3(-.36 - .1 * suelta, -lado * .5 * (1.0 - suelta * .5), lado * .04),
+				Vector3(-.52 - .1 * suelta, -lado * .5 * (1.0 - suelta * .5), lado * .04),
 				Vector3(-1.78 + frota + .55 * suelta, 0, -lado * .38 * (1.0 - suelta)),
 				Vector3(.08 + .2 * suelta, 0, 0),
 				.02

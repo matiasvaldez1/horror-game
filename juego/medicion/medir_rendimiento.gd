@@ -27,6 +27,8 @@ const PRESUPUESTO := {
 	"climax_playon": [10.0, 600, 40.0],
 	"campo": [10.0, 600, 40.0],
 	"pueblo": [10.0, 600, 40.0],
+	# La caja mirando el CRT con la señal diferida grabando: lectura del cuadro y cinta de 3 s.
+	"monitor_diferido": [10.0, 900, 40.0],
 }
 ## Peor cuadro admitido en el segundo que sigue a la entrada a una etapa, con la historia andando. La
 ## llamada del salto (rearmar el turno como el panel F1, ~30 ms a las 03:12) se anota aparte: en el juego
@@ -318,6 +320,11 @@ func ejecutar():
 	camara(Vector3(.3, 1.7, -5.6), Vector3(2.0, 1.0, -12))
 	await cronometrar("relámpago cerca", func(): j.clima.relampago(true))
 	await medir("climax_playon")
+	# El circuito de las 03:12 con la cinta grabando y el monitor mostrando el atraso.
+	camara(Vector3(-1.1, 1.7, 3.72), Vector3(-1.51, 1.36, 2.24))
+	j.circuito.empezar()
+	await medir("monitor_diferido")
+	j.circuito.terminar()
 	print("  audio: %d reproductores, %d sonando al final" % [_reproductores(), _sonando()])
 	if csv != "":
 		_guardar()

@@ -13,6 +13,7 @@ const PLAYA = Vector3(4.12, 0, -6.65)
 const VIDRIO = Vector3(-1.46, 0, -4.61)
 const CHAPA = Vector3(9.32, 0, 2.05)
 const FIJO = Vector3(1.18, 1.15, 2.24)
+const MONITOR = Vector3(-1.51, 1.36, 2.24)
 const MOSTRADOR = Vector3(.08, 0, 1.13)
 ## Donde espera Sergio para el relevo, del lado del cliente.
 const SERGIO = Vector3(.3, 0, 1.15)
@@ -56,6 +57,10 @@ const CAMIONETA_0312 := 16.0
 const PUERTA_0312 := 23.0
 const PARTIDA := 32.0
 const REGRESO := 15.0
+## Sin mirar el CRT, la etapa del monitor sigue sola después de este rato (las dos insistencias ya pasaron).
+const MONITOR_ESPERA := 100.0
+## Mirar el playón por el vidrio este tiempo también alcanza: no hay nada y la noche sigue.
+const MONITOR_VIDRIO := 2.0
 const RONDA := 52.0
 ## Lo que hace el hombre en la ronda para que no sea espera muerta: mira al depósito y vuelve a mirar a Nico.
 const RONDA_MIRA := 22.0
@@ -191,6 +196,12 @@ var tramo := 0
 var caja_envases: Node3D
 var proximo_aviso := 0.0
 var intentos := 0
+## Cómo estaba la puerta de chapa cuando la figura del monitor llegó al costado: "", "abierta" o "cerrada".
+## Es la marca `camara` de la noche: pasa a marcas["camara"] cuando exista ese diccionario.
+var camara_puerta := ""
+## Insistencias diegéticas del monitor (como mucho dos) y segundos mirando el playón por el vidrio.
+var monitor_avisos := 0
+var monitor_vidrio := 0.0
 ## Segundos de respiro después de cada tarea: nada nuevo pasa mientras corre.
 var calma := 0.0
 ## Director de ritmo: cuándo quedó la lista del tramo, cuánto estuvo quieto Nico con la lista a medias
@@ -445,6 +456,10 @@ func cambio(nueva: String, hora: String = "", nota: String = ""):
 		vida = ""
 	if nueva == "termo":
 		le_pregunte = false
+	if nueva == "monitor":
+		camara_puerta = ""
+		monitor_avisos = 0
+		monitor_vidrio = 0.0
 	if nueva == "tareas":
 		atraso = 0
 		llamadas.clear()
@@ -676,6 +691,28 @@ func ambientar(nueva: String):
 				radio.interferencia(0.0)
 
 
+## La figura del monitor llegó a la chapa: queda anotado cómo estaba la puerta (la marca `camara`).
+func puerta_de_la_camara(abierta_entonces: bool):
+	camara_puerta = "abierta" if abierta_entonces else "cerrada"
+	if hud.tiempo <= .3 and j.lectura == "":
+		hud.aviso(Copy.t("camara.ripio") if abierta_entonces else Copy.t("camara.picaporte"), 3.5)
+
+
+## Nico, adentro del shop, mira el playón por el vidrio del frente y nada se lo tapa.
+func mira_playon() -> bool:
+	var cam: Camera3D = j.nico.cam
+	if not is_instance_valid(cam) or not cam.is_inside_tree():
+		return false
+	var p := cam.global_position
+	if absf(p.x) > 4.8 or p.z < -4.5 or p.z > 5.0:
+		return false
+	var f := -cam.global_basis.z
+	if f.z > -.8 or absf(f.y) > .45:
+		return false
+	var lejos := p + f * ((-7.5 - p.z) / f.z)
+	return gente.ve(p, lejos)
+
+
 ## Red para quien se traba en el clímax: no dice qué hacer, insiste lo que ya está pasando.
 ## A la tercera vez (INSISTE_HASTA) el mundo sigue sin Nico, como seguiría si él no estuviera.
 func insistir():
@@ -686,7 +723,14 @@ func insistir():
 		medir("red:" + etapa)
 	match etapa:
 		"monitor":
-			hud.aviso(Copy.t("madrugada.monitor_caja_imagen"), 4.5)
+			# Dos veces, y desde el mundo: el monitor que salta y unos pasos en el playón. Después, nada.
+			monitor_avisos += 1
+			if monitor_avisos == 1:
+				audio.play_fx("clic", MONITOR)
+				hud.aviso(Copy.t("madrugada.monitor_caja_imagen"), 4.5)
+			elif monitor_avisos == 2:
+				audio.play_fx("pasos_afuera", Vector3(2.5, .3, -6.2))
+				hud.aviso(Copy.t("camara.insiste_pasos"), 4.0)
 		"visita":
 			if cansado:
 				red_llamada()
@@ -911,6 +955,8 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 		var gesto := gesto_de(accion, linea)
 		if gesto != "" and gente.has_method("gesto"):
 			gente.gesto(actor, gesto, GESTOS_LUGAR.get(accion))
+		var cara: Array = expresion_de(accion, linea)
+		gente.expresion(actor, cara[0], cara[1], cara[2])
 	var seguido: bool = j.conversacion.empezar(actor)
 	var voz := actor
 	if voz == "sergio" or accion.begins_with("ser_"):
@@ -966,9 +1012,20 @@ func trabajando() -> bool:
 	)
 
 
-## Gesto que acompaña cada línea. Las líneas sin entrada eligen por el texto.
+## Gesto que acompaña cada paso del guion. Un paso sin entrada no gesticula: el cuerpo sigue con su reposo.
+## El hombre casi no se mueve: apenas se inclina al pedir el duplicado.
 const GESTOS := {
 	"pedido": "manos",
+	"viaje": "senalar",
+	"madre": "hombros",
+	"ser_vale": "",
+	"duplicado": "inclinar",
+	"insiste": "",
+	"soltar_vale": "",
+	"ronda": "",
+	"ronda_auto": "",
+	"f100": "",
+	"duda": "",
 	"taller": "asentir",
 	"favor": "manos",
 	"promesa": "hombros",
@@ -998,20 +1055,43 @@ const GESTOS_LUGAR := {
 	"rel_ventanilla": Vector3(-1.46, 1.4, -4.0),
 	"rel_mate": Vector3(.95, 1.0, 4.68),
 	"rel_fijo": Vector3(1.18, 1.15, 2.24),
-	"cli_paga": CAMIONETA
+	"cli_paga": CAMIONETA,
+	# La panadería de la madre queda para el lado de la ruta, hacia el sur.
+	"viaje": Vector3(-2.0, 1.3, -30.0)
 }
+## Ceño, cejas y si la cara queda fija (sin el tono de la frase) en cada paso. Mariana tiene miedo en el
+## refugio y bronca en el depósito si Nico le contó al hombre; el hombre, siempre la misma cara.
+const EXPRESIONES := {
+	"favor": [.0002, .0006, false],
+	"promesa": [.0004, .0008, false],
+	"viaje": [0.0, .0005, false],
+	"madre": [.0005, -.0002, false],
+	"protegida": [.0007, .0017, false],
+	"dos_golpes": [.0009, .0019, false],
+	"agua": [0.0, 0.0, true],
+	"buscar": [0.0, 0.0, true],
+	"termo": [0.0, 0.0, true],
+	"ronda": [0.0, 0.0, true],
+	"ronda_auto": [0.0, 0.0, true],
+	"duda": [0.0, 0.0, true],
+	"f100": [0.0, 0.0, true],
+	"duplicado": [0.0, 0.0, true],
+	"insiste": [0.0, 0.0, true],
+	"soltar_vale": [0.0, 0.0, true]
+}
+## La misma línea con otra cara: el reproche de Mariana en el depósito es bronca, no miedo.
+var EXPRESIONES_LINEA := {Copy.t("madrugada.protegida.conto"): [.0016, -.0005, false]}
 
 
-func gesto_de(accion: String, linea: String) -> String:
-	if GESTOS.has(accion):
-		return GESTOS[accion]
-	if linea.begins_with("No"):
-		return "negar"
-	if linea.begins_with("Sí"):
-		return "asentir"
-	if "?" in linea:
-		return "manos"
-	return ""
+## El gesto sale del paso del guion, nunca del texto: las líneas se pueden reescribir en copy/textos.md.
+func gesto_de(accion: String, _linea: String) -> String:
+	return GESTOS.get(accion, "")
+
+
+func expresion_de(accion: String, linea: String) -> Array:
+	if EXPRESIONES_LINEA.has(linea):
+		return EXPRESIONES_LINEA[linea]
+	return EXPRESIONES.get(accion, [0.0, 0.0, false])
 
 
 ## Guarda el punto de reanudación. Con el panel F1 (ensayo) queda en memoria y no toca el archivo.
@@ -1213,6 +1293,7 @@ func a_las_0329():
 
 
 func tarde():
+	j.direccion.despertar()
 	var n := {}
 	if ensayo:
 		n = {
@@ -1546,6 +1627,7 @@ func responder(i: int):
 			cambio("favor", "", Copy.t("mariana.promesa.despues"))
 		"despedida":
 			caminar("mariana", [Vector3(0, 0, -2.3), Vector3(0, 0, -5.3), PLAYA, CONDUCTOR], PI / 2)
+			gente.al_llegar("mariana", "subir_auto")
 			cambio("descanso", "", Copy.t("celular.alarma_guardada_para"))
 		"consulta":
 			if i == 0:
@@ -2568,6 +2650,7 @@ func avanzar(dt: float):
 			if not playa.moviendo:
 				audio.play_fx("portazo", CONDUCTOR)
 				gente.ubicar("mariana", CONDUCTOR, 0.0)
+				gente.transicion("mariana", "bajar_auto")
 				caminar("mariana", [Vector3(4.01, 0, -7.08)], -.42)
 				cambio("saludo", "", Copy.t("mariana.mujer_bajo_renault"))
 		"cargando":
@@ -2636,6 +2719,15 @@ func avanzar(dt: float):
 				tramo = 4
 			elif tramo == 4 and not playa.moviendo:
 				cambio("monitor", "", Copy.t("madrugada.renault_no_estaba"))
+		"monitor":
+			# Sin el CRT la noche sigue igual: mirar el playón por el vidrio (no hay nadie) o dejar pasar el rato.
+			monitor_vidrio = monitor_vidrio + dt if mira_playon() else 0.0
+			if monitor_vidrio >= MONITOR_VIDRIO:
+				medir("monitor:vidrio")
+				cambio("regresa", "", Copy.t("camara.playon_vacio"))
+			elif reloj >= MONITOR_ESPERA:
+				medir("monitor:tiempo")
+				cambio("regresa")
 		"regresa":
 			correr_hora(dt, 197.0, REGRESO)
 			if tramo == 0 and reloj >= REGRESO:
@@ -2666,7 +2758,12 @@ func avanzar(dt: float):
 			elif tramo == 4 and not gente.en_camino("hombre"):
 				audio.play_fx("nudillos", VIDRIO + Vector3.UP)
 				gente.vigilar("hombre", j.nico.cam, true)
+				gente.distraer("hombre", {"bano": Vector3(11.13, 1.9, -4.0), "renault": playa.coche})
 				cambio("visita", "", Copy.t("madrugada.alguien_golpea_ventanilla"))
+				# Si la chapa sigue abierta desde que pasó la figura, él ya lo sabe: dio la vuelta por el costado.
+				if camara_puerta == "abierta" and abierta("servicio"):
+					audio.voz("hombre")
+					hud.aviso(Copy.t("camara.hombre_chapa_abierta"), 5.0)
 		"agua":
 			# Nadie le nombró a Mariana, pero él sí. Se dice una vez, para quien lo escuche.
 			if callado and not revelo_el and reloj > 4.0:
@@ -2744,6 +2841,8 @@ func avanzar(dt: float):
 				tramo = 2
 				hud.aviso(Copy.t("madrugada.entrada.cerra"))
 			elif tramo == 2 and not abierta("servicio"):
+				# Con la chapa cerrada se deja caer contra los estantes, abrazada a las rodillas.
+				gente.reposo("mariana", "agachada")
 				cambio("refugio", "", Copy.t("madrugada.mariana_quedo_lado"))
 		"ayuda":
 			# Si Nico no llama, ella lo pide. Y si sigue sin moverse, llama ella: no hay final forzado.

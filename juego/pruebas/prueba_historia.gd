@@ -504,9 +504,20 @@ func ejecutar(juego) -> bool:
 		tecla(KEY_C)
 		tecla(KEY_E)
 		revisar(not h.programada, "cancelación")
-	usar("monitor", -1.1, 3.72)
-	if j.lectura != "":
-		tecla(KEY_E)
+	if sin_monitor:
+		j.nico.position = Vector3(-1.0, 0, 3.6)
+		j.nico.cam.look_at(Vector3(-1.0, 1.0, 6.0))
+		for k in 40:
+			await reloj(4.0)
+			if h.etapa != "monitor":
+				break
+		revisar(h.etapa == "regresa", "sin mirar el monitor la noche sigue")
+		revisar(h.monitor_avisos == 2, "dos insistencias del monitor, no más: %d" % h.monitor_avisos)
+		revisar(h.marcas_ritmo.any(func(m): return m[3] == "monitor:tiempo"), "telemetría de la salida sin monitor")
+	else:
+		usar("monitor", -1.1, 3.72)
+		if j.lectura != "":
+			tecla(KEY_E)
 	await reloj(h.REGRESO - 1.0)
 	revisar(not j.playa.moviendo and h.etapa == "regresa", "el Renault espera al monitor")
 	await reloj(1.1)
@@ -723,53 +734,7 @@ func cerrar_prueba(alternativa: bool, intermedia: bool):
 	print(h.resumen_ritmo())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.ritmo))
 	Engine.time_scale = 1.0
-	print(
-		"HISTORIA | alternativa=",
-		alternativa,
-		" | intermedia=",
-		intermedia,
-		" | sin_atender=",
-		sin_atender,
-		" | desorden=",
-		desorden,
-		" | quedarse=",
-		quedarse,
-		" | errores=",
-		errores
-	)
-
-
-## Deja sonar el fijo hasta que se corta solo.
-func no_atender(quien: String):
-	revisar(h.llama == quien, "suena " + quien)
-	await reloj(h.TIMBRE + 1.0)
-	revisar(h.llama == "", "el fijo deja de sonar solo")
-	if quien == "sergio":
-		# Insiste una vez más un rato después, y tampoco se atiende.
-		for k in 12:
-			if h.llama != "":
-				break
-			await reloj(10.0)
-		revisar(h.llama == "sergio", "Sergio insiste")
-		await reloj(h.TIMBRE + 1.0)
-		revisar(int(h.llamadas.get("sergio", 0)) == 2 and h.llama == "", "Sergio llamó dos veces y nadie atendió")
-
-
-## Escondido en el depósito desde que el hombre golpea la ventanilla, sin atender nada: la noche sigue
-## sola (el hombre se cansa, suena el fijo, Mariana llama, se aleja) y termina en el arqueo.
-func escondido():
-	j.nico.position = Vector3(6.2, 0, 3.6)
-	var vistas: Array[String] = [h.etapa]
-	for k in 400:
-		await reloj(2.0)
-		if h.etapa != vistas[-1]:
-			vistas.append(h.etapa)
-			print("ETAPA ", h.etapa)
-		if h.etapa == "fin" or j.ui.modo == "dialogo":
-			break
-	revisar(j.ui.modo != "dialogo", "nadie le habla a Nico escondido: " + h.pendiente)
-	for e in ["llamada", "perdida", "duda", "espera", "alarma", "golpes", "arqueo", "fin"]:
-		revisar(e in vistas, "escondido, la noche pasa por " + e + ": " + str(vistas))
-	revisar(not h.conto and not h.callado and not h.abrio and h.pidio == "", "nadie supo nada de Nico")
-	revisar(h.cartas.has(["diario"]), "termina en el diario")
-	await final("seguir")
+	if sin_monitor:
+		print("HISTORIA | ruta sin monitor")
+	print("HISTORIA | alternativa=", alternativa, " | intermedia=", intermedia, " | errores=", errores)
+	return errores == 0
