@@ -553,7 +553,7 @@ func _ruta() -> void:
 	g.box(self, Vector3(-7, 1.39, -17.008), Vector3(0.87, 0.97, 0.016), "#9a9d97", true)
 	g.letrero(self, "ruta_km", Vector3(-7, 1.39, -16.998))
 	g.action(self, Vector3(-7, 1.38, -17), Vector3(1.06, 1.14, 0.25), "ruta", Copy.t("mundo.prompt.leer_cartel_ruta"))
-	_columna_sodio(Vector3(-9.6, 0, -17.55))
+	#_columna_sodio(Vector3(-9.6, 0, -17.55))
 	# Postes y cables de baja tensión.
 	for x in range(-48, 66, 16):
 		_pieza(self, Vector3(x, 3.5, -30), Vector3(0.18, 7.35, 0.18), "#594939")
