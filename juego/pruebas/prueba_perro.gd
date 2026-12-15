@@ -235,7 +235,15 @@ func ejecutar():
 	# Con la ruta abierta la pelota cae en el asfalto, lejos: camina hasta el borde y recién ahí gime.
 	verificar(await hasta(func(): return "gemido" in p.oidas, 20.0), "no gime con la pelota perdida")
 	verificar(await hasta(func(): return p.estado == "pasear", 20.0), "no vuelve a pasear después de rendirse")
+	# Mirando a la ruta tiene la cucha a la vista: no la repone delante de él.
 	pararse(Vector3(8, 0, 6), Vector3(8, 1.6, 0))
+	p._reponer = .1
+	await cuadros(10)
+	verificar(
+		p.pelota.global_position.distance_to(p.CUCHA) > 3.0,
+		"la pelota apareció en la cucha a la vista de Nico: " + str(p.pelota.global_position)
+	)
+	pararse(Vector3(8, 0, 6), Vector3(8, 1.6, 12))
 	p._reponer = .1
 	await cuadros(10)
 	verificar(
@@ -243,6 +251,39 @@ func ejecutar():
 		"la pelota no volvió a la cucha: " + str(p.pelota.global_position)
 	)
 	verificar(p._alcanzable(p.pelota.global_position) == "si", "la pelota repuesta no se alcanza")
+	# Tirada lejos sin que estuviera jugando (en el pueblo): también vuelve sola a la cucha.
+	var ganas: float = p._ganas
+	p._ganas = 999.0
+	p._reponer = -1.0
+	p.pelota.global_position = Vector3(50, .3, 36)
+	p.pelota.linear_velocity = Vector3.ZERO
+	verificar(
+		await hasta(func(): return p._reponer > 0.0, 6.0),
+		"la pelota tirada lejos no vuelve nunca (estado %s, pelota %s)" % [p.estado, str(p.pelota.global_position)]
+	)
+	p._reponer = .1
+	await cuadros(10)
+	verificar(
+		p.pelota.global_position.distance_to(p.CUCHA) < 1.2,
+		"la pelota del pueblo no volvió a la cucha: " + str(p.pelota.global_position)
+	)
+	# Arriba del mostrador, adentro del shop: no cuenta como perdida ni se mueve sola.
+	pararse(Vector3(0, 0, 2.5), Vector3(1, 1, 1.5))
+	p._reponer = -1.0
+	p.pelota.global_position = Vector3(1, 1.0, 1.5)
+	p.pelota.linear_velocity = Vector3.ZERO
+	await cuadros(180)
+	verificar(p._quieta > 2.0, "la pelota del mostrador no se quedó quieta")
+	verificar(p._reponer < 0.0, "la pelota del mostrador quedó para reponer")
+	pararse(Vector3(8, 0, 6), Vector3(8, 1.6, 12))
+	var sobre: Vector3 = p.pelota.global_position
+	p._reponer = .1
+	await cuadros(10)
+	verificar(
+		p.pelota.global_position.distance_to(sobre) < .3,
+		"la pelota del mostrador se fue sola a la cucha: " + str(p.pelota.global_position)
+	)
+	p._ganas = ganas
 	# En el techo no se alcanza; adentro del shop lo espera en la puerta.
 	verificar(p._alcanzable(Vector3(0, 3.6, 0)) == "no", "el techo cuenta como alcanzable")
 	verificar(p._alcanzable(Vector3(0, .04, -20)) == "no", "la ruta cuenta como alcanzable")
@@ -270,11 +311,22 @@ func ejecutar():
 	p.modo("inquieto")
 	await create_timer(3.0).timeout
 	verificar(p.estado == "inquieto" and p.animo == "alerta", "modo inquieto")
+	# Inquieto no juega: darle la pelota no lo saca del modo de la historia.
+	o.agarrar(p.pelota)
+	await cuadros(3)
+	p.accion("perro")
+	verificar(p._modo == "inquieto" and p.estado == "inquieto", "inquieto, la pelota lo pone a jugar: " + p._modo)
+	o.soltar(false)
+	o.reponer(p.pelota)
 	p.oidas.clear()
 	p.ladrar_hacia(Vector3(0, 1, -8), 2)
 	verificar(await hasta(func(): return "amenaza" in p.oidas, 4.0), "inquieto no ladra grave: " + str(p.oidas))
+	var cortada = p._sonar("perro_grunido", p.cabeza.global_position)
+	verificar(cortada != null and cortada.playing, "no suena el gruñido antes de esconderse")
 	p.esconderse()
 	verificar(p.estado == "oculto" and p._voces.is_empty(), "esconderse no corta los ladridos")
+	await cuadros(2)
+	verificar(not is_instance_valid(cortada), "la voz cortada al esconderse no se libera")
 	verificar(
 		await hasta(func(): return p._pose == "echado" and p._llego(), 25.0),
 		(
@@ -287,6 +339,13 @@ func ejecutar():
 		escondido = escondido or p.raiz.position.distance_to(e) < 1.2
 	verificar(escondido, "no está en un escondite: " + str(p.raiz.position))
 	verificar(p.animo == "miedo", "escondido sin miedo")
+	# Escondido tampoco: con la pelota en la mano sigue temblando en su lugar.
+	o.agarrar(p.pelota)
+	await cuadros(3)
+	p.accion("perro")
+	verificar(p._modo == "oculto" and p.estado == "oculto", "escondido, la pelota lo pone a jugar: " + p._modo)
+	o.soltar(false)
+	o.reponer(p.pelota)
 	p.modo("quieto")
 	p.ir_a(Vector3(-4, 0, -6))
 	verificar(

@@ -1164,20 +1164,27 @@ func _camion_mover(dt: float) -> void:
 	var n: Vector3 = j.nico.global_position
 	var en_ruta := n.z < -17.6 and n.z > -28.4
 	var meta := -21.2
+	var volantazo := 2.4
 	# Si Nico está en la mano del camión y adelante, se abre al otro carril y toca bocina.
-	if en_ruta and n.x > x - 2.0 and n.x < x + 60.0 and n.z > -23.6:
+	if en_ruta and n.x > x - 2.0 and n.x < x + 60.0 and n.z > -23.1:
 		meta = -25.0
-	if en_ruta and n.x > x and n.x < x + 42.0 and not _bocinazo:
+		# Si se le cruza encima, el volantazo tiene que terminar antes de que llegue la trompa.
+		var llega: float = (n.x - x - 5.9) / j.sonido.CAMION_VEL
+		volantazo = clampf(absf(meta - _camion_z) / maxf(llega, .1), 2.4, 15.0)
+	# La bocina es para Nico en la calzada, entre las líneas de los bordes, no en la banquina.
+	var en_calzada := n.z > -26.6 and n.z < -19.4
+	if en_calzada and n.x > x and n.x < x + 42.0 and not _bocinazo:
 		_bocinazo = true
 		j.sonido.play_fx("bocina", Vector3(x + 5, 1.5, _camion_z))
 		_aviso("bocina", 8.0, 3.0)
-	_camion_z = move_toward(_camion_z, meta, dt * 2.4)
+	_camion_z = move_toward(_camion_z, meta, dt * volantazo)
 	_camion.visible = true
 	_camion.position = Vector3(x, 0, _camion_z)
 	_camion.rotation.y = clampf((meta - _camion_z) * .04, -.08, .08)
 
 
-## El Renault frena si Nico se le cruza en la ruta, y toca bocina.
+## El Renault frena si Nico se le cruza, y toca bocina. En el playón va despacio: frena más cerca y
+## Nico no dice nada de la ruta.
 func _frenar(dt: float) -> void:
 	var pl = j.playa
 	if not pl.moviendo:
@@ -1197,14 +1204,16 @@ func _frenar(dt: float) -> void:
 	rel.y = 0
 	var adelante := rel.dot(_rumbo)
 	var costado := (rel - _rumbo * adelante).length()
-	var peligro := c.z < -17.0 and n.z < -17.2 and n.z > -28.6 and adelante > -.5 and adelante < 7.5 and costado < 1.8
+	var en_ruta := c.z < -17.0 and n.z < -17.2 and n.z > -28.6
+	var peligro := adelante > -.5 and adelante < (7.5 if en_ruta else 3.0) and costado < 1.8
 	if peligro:
 		_libre_t = 0.0
 		if not _frenado:
 			_frenado = true
 			tw.pause()
 			j.sonido.play_fx("bocina", c + Vector3.UP)
-			_aviso("bocina", 8.0, 3.0)
+			if en_ruta:
+				_aviso("bocina", 8.0, 3.0)
 	elif _frenado:
 		_libre_t += dt
 		if _libre_t > .8:

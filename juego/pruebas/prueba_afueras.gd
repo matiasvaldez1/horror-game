@@ -108,6 +108,38 @@ func foto(nombre: String, desde: Vector3, hacia: Vector3):
 	print("  captura ", ruta_png)
 
 
+## Hace pasar el camión con Nico parado en `nico` desde que la trompa le queda a `a` metros.
+## Devuelve la menor separación entre la cápsula y la caja del camión, y si tocó bocina.
+func camion(nico: Vector3, a: float) -> Array:
+	var tr: AudioStreamPlayer3D = j.sonido._truck
+	tr.stop()
+	await pararse(Vector3(nico.x, 0, -12))
+	af._bocinazo = false
+	af._avisos.clear()
+	tr.global_position.x = nico.x - 60.0
+	tr.play()
+	var adentro := false
+	var peor := INF
+	for i in 30 * 8:
+		await physics_frame
+		var x: float = tr.global_position.x
+		if not adentro and nico.x - x - 5.6 <= a:
+			adentro = true
+			j.nico.position = nico + Vector3.UP * .002
+			j.nico.velocity = Vector3.ZERO
+		if not adentro or not af._camion.visible:
+			continue
+		var c: Vector3 = af._camion.position
+		var n: Vector3 = j.nico.position
+		var dx := maxf(maxf((c.x - 7.7) - n.x, n.x - (c.x + 5.6)), 0.0)
+		var dz := maxf(absf(n.z - c.z) - 1.25, 0.0)
+		peor = minf(peor, Vector2(dx, dz).length() - .256)
+		if x > nico.x + 10.0:
+			break
+	tr.stop()
+	return [peor, af._bocinazo]
+
+
 func ejecutar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
@@ -344,6 +376,37 @@ func ejecutar():
 			break
 		await create_timer(.5).timeout
 	verificar(not pl.moviendo and pl._estado == "dos", "el Renault no siguió viaje")
+	# Adentro del playón también frena, sin el aviso de la ruta.
+	for caso in [["ruta", "dos", Vector3(11.3, 0, -11.4)], ["descanso", "ruta", Vector3(-9.04, 0, -14.75)]]:
+		pl.estacionar(caso[0])
+		await pararse(caso[2])
+		af._avisos.clear()
+		j.hud.aviso("", .01)
+		var cerca := INF
+		pl.trasladar(caso[1])
+		var quieto := 0
+		for i in 600:
+			await physics_frame
+			cerca = minf(cerca, pl.coche.global_position.distance_to(j.nico.position))
+			quieto = quieto + 1 if af._frenado else 0
+			if quieto > 30 or not pl.moviendo:
+				break
+		verificar(pl.moviendo and af._frenado, "el Renault no frenó en el playón (%s-%s)" % [caso[0], caso[1]])
+		verificar(cerca > 1.6, "el Renault pasó por encima de Nico en el playón (%.2f m)" % cerca)
+		verificar(j.hud.texto.text != af.TEXTOS.bocina, "en el playón Nico dice que estaba en la ruta")
+		await pararse(Vector3(30, 0, -12))
+		for i in 20:
+			if not pl.moviendo:
+				break
+			await create_timer(.5).timeout
+		verificar(not pl.moviendo and pl._estado == caso[1], "el Renault no siguió viaje en el playón")
+	# El camión: en la banquina no toca bocina; si Nico se le cruza con la trompa a 6 m, el volantazo lo esquiva.
+	var pasada: Array = await camion(Vector3(20, 0, -27.5), 999.0)
+	verificar(not pasada[1], "el camión toca bocina con Nico en la banquina")
+	pasada = await camion(Vector3(20, 0, -21.2), 6.4)
+	verificar(pasada[0] > 0.0 and pasada[1], "el camión atraviesa a Nico (%.2f m)" % pasada[0])
+	pasada = await camion(Vector3(20, 0, -23.5), 999.0)
+	verificar(pasada[0] > 0.0, "el camión atraviesa a Nico en el medio (%.2f m)" % pasada[0])
 
 	print("  %.1f s  7. El perro" % (Time.get_ticks_msec() / 1000.0))
 	# 7. El perro no se va del playón aunque Nico ande por el pueblo.
