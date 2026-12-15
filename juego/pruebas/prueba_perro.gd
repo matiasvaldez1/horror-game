@@ -157,6 +157,30 @@ func ejecutar():
 	p.set_physics_process(true)
 	p.modo("libre")
 
+	# Al sentarse con la devolución ya en marcha, Chiquito se lleva la pelota a su cama.
+	for silla in ["silla_afuera", "silla_caja"]:
+		var pie := Vector3(-3.33, 0, -5.7) if silla == "silla_afuera" else Vector3(-1.74, .01, 3.36)
+		pararse(pie, j.descanso.ASIENTOS[silla])
+		p.raiz.position = Vector3(-3, 0, -6.5)
+		p._antes = p.raiz.position
+		p._tomar()
+		p._cambiar("ofrecer")
+		j.descanso.accion(silla)
+		await cuadros(3)
+		verificar(j.nico.sentado and p.estado == "descansar" and p._en_boca, silla + " interrumpe la entrega")
+		await cuadros(600)
+		verificar(p.raiz.position.distance_to(p.CUCHA) < .6 and p._pose == "echado", silla + " descansa en la cucha")
+		verificar(
+			not p._en_boca and p.pelota.global_position.distance_to(p.CUCHA) < 2,
+			silla + " deja la pelota lejos de la silla"
+		)
+		p._ganas = 0.0
+		await cuadros(60)
+		verificar(p.estado == "descansar", silla + " no vuelve a jugar mientras Nico sigue sentado")
+		j.descanso.reiniciar()
+		await cuadros(3)
+		verificar(p.estado == "pasear" and p._ganas > 0.0, silla + " vuelve a pasear sin insistir")
+
 	# 2. La pelota: la trae, la deja, Nico la tira y vuelve. Tres vueltas.
 	Engine.time_scale = 2.0
 	o.reponer(p.pelota)

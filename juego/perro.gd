@@ -1297,7 +1297,17 @@ func _pensar(dt: float):
 		animo = "alerta"
 	if _modo == "oculto":
 		animo = "miedo"
+	# Sentarse corta incluso una entrega en curso. Los avisos de la historia y
+	# la maniobra para esquivar un auto conservan la prioridad.
+	if j.nico.sentado and _modo == "libre" and estado not in ["ladrar", "huir", "descansar"]:
+		_cambiar("descansar")
+		_mirar = null
+		_parar()
+		if raiz.position.distance_to(CUCHA) > .5:
+			_ir(CUCHA, 1.6)
 	match estado:
+		"descansar":
+			_descansar()
 		"pasear":
 			_pasear(dt)
 		"seguir":
@@ -1352,6 +1362,19 @@ func _volver():
 			_ir_escondite()
 		_:
 			_cambiar("pasear")
+
+
+func _descansar():
+	_afuera_t = 0.0
+	_ganas = maxf(_ganas, 25.0)
+	# Si ya la traía, se la lleva a la cucha y la deja ahí sin empujarla hacia Nico.
+	if not _llego():
+		return
+	_soltar_boca(false)
+	if not j.nico.sentado:
+		_volver()
+	elif _v < .05:
+		_poner("echado", .8)
 
 
 func _pasear(dt: float):
@@ -1553,13 +1576,14 @@ func _vigilar_pelota(dt: float):
 	if _en_boca and (en_mano or not pelota.freeze):
 		_en_boca = false
 		_mastica = false
-	if _sostenida and not en_mano and not _en_boca:
-		if pelota.linear_velocity.length() > 1.5:
-			_al_tirar()
-		else:
-			_al_dejar()
-	elif en_mano and not _sostenida:
-		_al_agarrar()
+	if not j.nico.sentado:
+		if _sostenida and not en_mano and not _en_boca:
+			if pelota.linear_velocity.length() > 1.5:
+				_al_tirar()
+			else:
+				_al_dejar()
+		elif en_mano and not _sostenida:
+			_al_agarrar()
 	_sostenida = en_mano
 	var quieta_antes := _quieta
 	if not en_mano and not _en_boca and (pelota.freeze or pelota.linear_velocity.length() < .25):

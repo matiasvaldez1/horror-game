@@ -1,6 +1,6 @@
 # MADRUGADA · Historias de terror argentinas
 
-## Episodio 01 — Turno Noche · Demo 1.1.0
+## Episodio 01 — Turno Noche · Demo 1.1.1
 
 Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006. El primer turno de Nico, solo en la estación.
 
@@ -9,11 +9,11 @@ Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006. El primer turno de Nico,
 - Se usa el peso de 2006. La referencia para súper ($1,889) y gasoil ($1,439) es de [mayo de 2006](https://cdi.mecon.gob.ar/bases/docelec/lg1153.pdf#page=36). Los importes del comercio y la gomería son estimaciones. El cobro del shop usa centavos enteros.
 - La primera partida permite calibrar el brillo. Ajustes incluye esquemas de movimiento, balanceo y líneas de pantalla. Se conserva el directorio de datos de Turno Noche para poder retomar la 0.9.
 
-## Versión 1.1.0 · El camino a El Tala
+## Versión 1.1.1 · El camino a El Tala
 
 - Al empezar el turno, atendé el fijo. Laura dejó un sobre amarillo al lado del teléfono. Podés llevárselo a Elvira o seguir trabajando. La historia espera mientras recorrés el paraje durante el turno y las tareas.
 - Salí del shop y doblá a la derecha. La bici de Sergio está junto al vidrio. Seguí por la banquina hasta el cartel de El Tala y doblá por el camino iluminado. En el pueblo podés hablar con Elvira y el remisero, acariciar al gato y tocar el timbre. En la estación, alguien llega desde la garita.
-- Hay dos sillas, una detrás del mostrador y otra bajo el alero. El mate queda abajo a la derecha. Sentado con las manos libres, usá **R** para fumar y **Q** para apagar el pucho.
+- Hay dos sillas, una detrás del mostrador y otra bajo el alero. El mate queda abajo a la derecha. Sentado con las manos libres, usá **R** para fumar y **Q** para apagar el pucho. Chiquito se lleva la pelota a su cucha y descansa hasta que te levantes.
 - [Pruebas y capturas de la versión](docs/auditorias/DEMO-1.1.md) · [Textos del juego](juego/copy/textos.md)
 
 ## Versión 1.0.3
