@@ -1556,10 +1556,20 @@ func _vigilar_pelota(dt: float):
 	elif en_mano and not _sostenida:
 		_al_agarrar()
 	_sostenida = en_mano
+	var quieta_antes := _quieta
 	if not en_mano and not _en_boca and (pelota.freeze or pelota.linear_velocity.length() < .25):
 		_quieta += dt
 	else:
 		_quieta = 0.0
+	# Tirada o dejada donde no llega sin que estuviera jugando: también vuelve a la cucha.
+	if (
+		quieta_antes < 2.0
+		and _quieta >= 2.0
+		and _reponer < 0.0
+		and not _jugando()
+		and _alcanzable(pelota.global_position) == "no"
+	):
+		_reponer = azar.randf_range(35.0, 50.0)
 
 
 func _jugando() -> bool:
@@ -2101,7 +2111,9 @@ func _oculto(dt: float):
 func _callar():
 	for v in _voces:
 		if is_instance_valid(v):
+			# stop() no emite finished: sin esto la fuente queda colgada del audio para siempre.
 			v.stop()
+			v.queue_free()
 	_voces.clear()
 	_jadea = 0.0
 
@@ -2211,7 +2223,8 @@ func accion(id: String) -> bool:
 	if not visible_en_historia:
 		return true
 	_mirar = j.nico
-	if j.objetos.mano == pelota:
+	# Escondido o inquieto no juega: la pelota no lo saca del modo que le puso la historia.
+	if j.objetos.mano == pelota and _modo not in ["inquieto", "oculto"]:
 		j.objetos.soltar(false)
 		_tomar()
 		_modo = "libre"

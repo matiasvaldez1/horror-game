@@ -591,25 +591,25 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 - `perro.prompt.acariciar_perro` — juego/copy/textos.md:921 — juego/perro.gd:469  
   Acariciar al perro
-- `perro.di_pelota_echo` — juego/copy/textos.md:924 — juego/perro.gd:2219  
+- `perro.di_pelota_echo` — juego/copy/textos.md:924 — juego/perro.gd:2232  
   Le di la pelota. Se echó a morderla.
-- `perro.temblaba_no_quiso` — juego/copy/textos.md:927 — juego/perro.gd:2223  
+- `perro.temblaba_no_quiso` — juego/copy/textos.md:927 — juego/perro.gd:2236  
   Temblaba. No quiso salir de ahí.
-- `perro.ni_miro_tenia` — juego/copy/textos.md:930 — juego/perro.gd:2226  
+- `perro.ni_miro_tenia` — juego/copy/textos.md:930 — juego/perro.gd:2239  
   Ni me miró. Tenía los ojos clavados afuera.
-- `perro.prompt.acariciar_chiquito` — juego/copy/textos.md:933 — juego/perro.gd:2246  
+- `perro.prompt.acariciar_chiquito` — juego/copy/textos.md:933 — juego/perro.gd:2259  
   Acariciar a Chiquito
-- `perro.collar` — juego/copy/textos.md:936 — juego/perro.gd:2248  
+- `perro.collar` — juego/copy/textos.md:936 — juego/perro.gd:2261  
   Estaba empapado. Tenía un collar de cuero gastado con una…
-- `perro.caricia.olio_mano_movio` — juego/copy/textos.md:939 — juego/perro.gd:2256  
+- `perro.caricia.olio_mano_movio` — juego/copy/textos.md:939 — juego/perro.gd:2269  
   Me olió la mano y movió la cola.
-- `perro.caricia.apoyo_contra_pierna` — juego/copy/textos.md:942 — juego/perro.gd:2257  
+- `perro.caricia.apoyo_contra_pierna` — juego/copy/textos.md:942 — juego/perro.gd:2270  
   Se apoyó contra mi pierna. Pesaba como una bolsa de arena.
-- `perro.caricia.oreja` — juego/copy/textos.md:945 — juego/perro.gd:2258  
+- `perro.caricia.oreja` — juego/copy/textos.md:945 — juego/perro.gd:2271  
   Le rasqué atrás de la oreja. Cerró los ojos.
-- `perro.caricia.olor` — juego/copy/textos.md:948 — juego/perro.gd:2259  
+- `perro.caricia.olor` — juego/copy/textos.md:948 — juego/perro.gd:2272  
   Olía a perro mojado y a gasoil.
-- `perro.caricia.lamio` — juego/copy/textos.md:951 — juego/perro.gd:2260  
+- `perro.caricia.lamio` — juego/copy/textos.md:951 — juego/perro.gd:2273  
   Me lamió los dedos. Tenía la lengua tibia.
 - `perro.prompt.cucha_perro` — juego/copy/textos.md:954 — juego/perro.gd:525  
   Cucha del perro
@@ -623,17 +623,17 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Plato del perro
 - `perro.prompt.plato_chiquito` — juego/copy/textos.md:969 — juego/perro.gd:527  
   Plato de Chiquito
-- `perro.mirar.cucha` — juego/copy/textos.md:972 — juego/perro.gd:2269  
+- `perro.mirar.cucha` — juego/copy/textos.md:972 — juego/perro.gd:2282  
   Un cartón con una manta encima, contra la pared seca. Alg…
-- `perro.mirar.manta` — juego/copy/textos.md:975 — juego/perro.gd:2271  
+- `perro.mirar.manta` — juego/copy/textos.md:975 — juego/perro.gd:2284  
   Una manta de cuadros llena de pelos negros. Está tibia to…
-- `perro.mirar.plato` — juego/copy/textos.md:978 — juego/perro.gd:2273  
+- `perro.mirar.plato` — juego/copy/textos.md:978 — juego/perro.gd:2286  
   Un plato abollado con agua de lluvia y dos o tres bolitas…
-- `perro.prompt.darle_pelota` — juego/copy/textos.md:981 — juego/perro.gd:2307  
+- `perro.prompt.darle_pelota` — juego/copy/textos.md:981 — juego/perro.gd:2320  
   Darle la pelota
-- `perro.acariciar_chiquito` — juego/copy/textos.md:984 — juego/perro.gd:2309  
+- `perro.acariciar_chiquito` — juego/copy/textos.md:984 — juego/perro.gd:2322  
   Acariciar a Chiquito
-- `perro.acariciar_perro` — juego/copy/textos.md:987 — juego/perro.gd:2309  
+- `perro.acariciar_perro` — juego/copy/textos.md:987 — juego/perro.gd:2322  
   Acariciar al perro
 
 ## radio
