@@ -36,46 +36,46 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   MARTES 14 DE NOVIEMBRE DE 2006   ·   RUTA 3, KM 412
 - `intro.relato` — juego/copy/textos.md:61 — juego/episodio.gd:146  
   Llovía desde la tarde. Esa lluvia finita del sur de la pr…
-- `intro.continuar` — juego/copy/textos.md:72 — juego/pantallas.gd:428  
+- `intro.continuar` — juego/copy/textos.md:72 — juego/pantallas.gd:429  
   E   Continuar
 
 ## relevo
 
 - `relevo.teclas` — juego/copy/textos.md:80 — juego/episodio.gd:609  
   WASD   Caminar      Mouse   Mirar
-- `relevo.nico_veni_cachito` — juego/copy/textos.md:83 — juego/episodio.gd:1630  
+- `relevo.nico_veni_cachito` — juego/copy/textos.md:83 — juego/episodio.gd:1655  
   —Nico. Vení un cachito, que me voy.
-- `relevo.rel_caja` — juego/copy/textos.md:86 — juego/episodio.gd:2013  
+- `relevo.rel_caja` — juego/copy/textos.md:86 — juego/episodio.gd:2038  
   Bueno, pibe, me voy. La caja ya la sabés: vale, patente y…
-- `relevo.rel_caja.r1` — juego/copy/textos.md:90 — juego/episodio.gd:2014  
+- `relevo.rel_caja.r1` — juego/copy/textos.md:90 — juego/episodio.gd:2039  
   Vale, patente, copia.
-- `relevo.rel_lista` — juego/copy/textos.md:94 — juego/episodio.gd:961  
+- `relevo.rel_lista` — juego/copy/textos.md:94 — juego/episodio.gd:986  
   Te dejé la lista ahí, pegada al lado de la caja. Lo de ar…
-- `relevo.rel_lista.r1` — juego/copy/textos.md:98 — juego/episodio.gd:962  
+- `relevo.rel_lista.r1` — juego/copy/textos.md:98 — juego/episodio.gd:987  
   Dale. La voy tachando.
-- `relevo.rel_chapa` — juego/copy/textos.md:102 — juego/episodio.gd:969  
+- `relevo.rel_chapa` — juego/copy/textos.md:102 — juego/episodio.gd:994  
   El depósito da afuera por la puerta de chapa. Si golpean …
-- `relevo.rel_chapa.r1` — juego/copy/textos.md:106 — juego/episodio.gd:970  
+- `relevo.rel_chapa.r1` — juego/copy/textos.md:106 — juego/episodio.gd:995  
   Dos golpes, Rubén.
-- `relevo.rel_ventanilla` — juego/copy/textos.md:110 — juego/episodio.gd:977  
+- `relevo.rel_ventanilla` — juego/copy/textos.md:110 — juego/episodio.gd:1002  
   A las dos cerrás el frente y la chapa, y atendés por la v…
-- `relevo.rel_ventanilla.r1` — juego/copy/textos.md:114 — juego/episodio.gd:978  
+- `relevo.rel_ventanilla.r1` — juego/copy/textos.md:114 — juego/episodio.gd:1003  
   Ni conocidos.
-- `relevo.rel_mate` — juego/copy/textos.md:118 — juego/episodio.gd:985  
+- `relevo.rel_mate` — juego/copy/textos.md:118 — juego/episodio.gd:1010  
   La pava está en el anafe, atrás tuyo. Yerba hay. Y a las …
-- `relevo.rel_mate.r1` — juego/copy/textos.md:122 — juego/episodio.gd:986  
+- `relevo.rel_mate.r1` — juego/copy/textos.md:122 — juego/episodio.gd:1011  
   Gracias, Sergio.
-- `relevo.rel_mate.r2` — juego/copy/textos.md:126 — juego/episodio.gd:986  
+- `relevo.rel_mate.r2` — juego/copy/textos.md:126 — juego/episodio.gd:1011  
   ¿Y si pasa algo?
-- `relevo.rel_fijo` — juego/copy/textos.md:130 — juego/episodio.gd:994  
+- `relevo.rel_fijo` — juego/copy/textos.md:130 — juego/episodio.gd:1019  
   El fijo. Te pegué al lado el número de casa y el de la co…
-- `relevo.rel_fijo.r1` — juego/copy/textos.md:134 — juego/episodio.gd:995  
+- `relevo.rel_fijo.r1` — juego/copy/textos.md:134 — juego/episodio.gd:1020  
   Es martes.
-- `relevo.sergio_iba` — juego/copy/textos.md:138 — juego/episodio.gd:2018  
+- `relevo.sergio_iba` — juego/copy/textos.md:138 — juego/episodio.gd:2043  
   Sergio ya se iba.
 - `relevo.cualquier_cosa_fijo` — juego/copy/textos.md:141 — juego/episodio.gd:630  
   —Cualquier cosa, el fijo. Chau, pibe.
-- `relevo.sergio_saliendo` — juego/copy/textos.md:144 — juego/episodio.gd:1940  
+- `relevo.sergio_saliendo` — juego/copy/textos.md:144 — juego/episodio.gd:1965  
   Sergio todavía estaba saliendo.
 - `relevo.reaccion.cerca` — juego/copy/textos.md:147 — juego/personas.gd:44  
   —Epa, pibe. Dame un poco de aire.
@@ -84,7 +84,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## turno
 
-- `turno.solo` — juego/copy/textos.md:158 — juego/episodio.gd:1648  
+- `turno.solo` — juego/copy/textos.md:158 — juego/episodio.gd:1673  
   Me quedé solo. La lista estaba al lado de la caja.      T…
 
 ## lista
@@ -130,9 +130,9 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## tareas
 
-- `tareas.fin_era_tarde` — juego/copy/textos.md:228 — juego/episodio.gd:1710  
+- `tareas.fin_era_tarde` — juego/copy/textos.md:228 — juego/episodio.gd:1735  
   Por fin. Era tarde: Sergio había dicho que a las dos cerr…
-- `tareas.eso_alcanzaba_sergio` — juego/copy/textos.md:231 — juego/episodio.gd:1712  
+- `tareas.eso_alcanzaba_sergio` — juego/copy/textos.md:231 — juego/episodio.gd:1737  
   Con eso alcanzaba. Sergio había dicho que a las dos cerra…
 - `tareas.atraso.0215.hora` — juego/copy/textos.md:234 — juego/episodio.gd:505  
   Dos y cuarto
@@ -465,11 +465,11 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Baño
 - `mundo.prompt.mirar_ventanilla` — juego/copy/textos.md:727 — juego/edificio.gd:176  
   Mirar por la ventanilla
-- `mundo.puerta.abrir` — juego/copy/textos.md:730 — juego/edificio.gd:220, juego/edificio.gd:251, juego/episodio.gd:804  
+- `mundo.puerta.abrir` — juego/copy/textos.md:730 — juego/edificio.gd:220, juego/edificio.gd:251, juego/episodio.gd:829  
   Abrir · {puerta}
 - `mundo.puerta.paso_atras` — juego/copy/textos.md:733 — juego/edificio.gd:241, juego/edificio.gd:243  
   Dá un paso atrás para cerrar.
-- `mundo.puerta.cerrar` — juego/copy/textos.md:736 — juego/edificio.gd:249, juego/inquietud.gd:547  
+- `mundo.puerta.cerrar` — juego/copy/textos.md:736 — juego/edificio.gd:249, juego/inquietud.gd:565  
   Cerrar · {puerta}
 - `mundo.prompt.revisar_tablero` — juego/copy/textos.md:739 — juego/edificio.gd:353  
   Revisar el tablero
@@ -843,483 +843,483 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## mariana
 
-- `mariana.llega` — juego/copy/textos.md:1322 — juego/episodio.gd:1662  
+- `mariana.llega` — juego/copy/textos.md:1322 — juego/episodio.gd:1687  
   Se escucharon ruedas en la piedra. Alguien entraba a la e…
-- `mariana.mujer_bajo_renault` — juego/copy/textos.md:1325 — juego/episodio.gd:1668  
+- `mariana.mujer_bajo_renault` — juego/copy/textos.md:1325 — juego/episodio.gd:1693  
   Una mujer bajó del Renault. Salí a atenderla.
-- `mariana.no_interrumpir` — juego/copy/textos.md:1328 — juego/episodio.gd:2053, juego/episodio.gd:2055  
+- `mariana.no_interrumpir` — juego/copy/textos.md:1328 — juego/episodio.gd:2078, juego/episodio.gd:2080  
   No quise interrumpirla.
 - `mariana.reaccion.cerca` — juego/copy/textos.md:1331 — juego/personas.gd:45  
   —Uy… perdón. Estás muy encima.
 - `mariana.reaccion.mirada` — juego/copy/textos.md:1335 — juego/personas.gd:45  
   —¿Qué? ¿Pasa algo?
-- `mariana.pedido` — juego/copy/textos.md:1339 — juego/episodio.gd:2030  
+- `mariana.pedido` — juego/copy/textos.md:1339 — juego/episodio.gd:2055  
   Buenas. ¿Me ponés treinta de súper? Disculpá, ¿siguen tom…
-- `mariana.pedido.r1` — juego/copy/textos.md:1343 — juego/episodio.gd:2031  
+- `mariana.pedido.r1` — juego/copy/textos.md:1343 — juego/episodio.gd:2056  
   Sí. ¿Te hago un vale?
-- `mariana.taller` — juego/copy/textos.md:1347 — juego/episodio.gd:1045  
+- `mariana.taller` — juego/copy/textos.md:1347 — juego/episodio.gd:1070  
   Sí, a nombre de Taller El Vasco. Si podés, dame una copia…
-- `mariana.taller.r1` — juego/copy/textos.md:1351 — juego/episodio.gd:1045  
+- `mariana.taller.r1` — juego/copy/textos.md:1351 — juego/episodio.gd:1070  
   Dale. Son treinta de súper.
-- `mariana.taller.despues` — juego/copy/textos.md:1355 — juego/episodio.gd:1048  
+- `mariana.taller.despues` — juego/copy/textos.md:1355 — juego/episodio.gd:1073  
   Tenía que cargarle treinta de súper en el dos.
-- `mariana.necesitaba_patente_para` — juego/copy/textos.md:1358 — juego/episodio.gd:2075  
+- `mariana.necesitaba_patente_para` — juego/copy/textos.md:1358 — juego/episodio.gd:2100  
   Necesitaba la patente para la cuenta del taller.
-- `mariana.todavia_estaba_cargando` — juego/copy/textos.md:1361 — juego/episodio.gd:2077  
+- `mariana.todavia_estaba_cargando` — juego/copy/textos.md:1361 — juego/episodio.gd:2102  
   Todavía estaba cargando.
-- `mariana.primero_tenia_hablar` — juego/copy/textos.md:1364 — juego/episodio.gd:2079  
+- `mariana.primero_tenia_hablar` — juego/copy/textos.md:1364 — juego/episodio.gd:2104  
   Primero tenía que hablar con la clienta.
-- `mariana.para_pidio_treinta` — juego/copy/textos.md:1367 — juego/episodio.gd:1051  
+- `mariana.para_pidio_treinta` — juego/copy/textos.md:1367 — juego/episodio.gd:1076  
   Pará. Me pidió treinta de súper. Mejor reviso el importe.
-- `mariana.importe` — juego/copy/textos.md:1370 — juego/episodio.gd:2066  
+- `mariana.importe` — juego/copy/textos.md:1370 — juego/episodio.gd:2091  
   Levanté el pico. ¿Cuánto me había pedido?
-- `mariana.importe.r1` — juego/copy/textos.md:1374 — juego/episodio.gd:2067  
+- `mariana.importe.r1` — juego/copy/textos.md:1374 — juego/episodio.gd:2092  
   $ 20.000
-- `mariana.importe.r2` — juego/copy/textos.md:1378 — juego/episodio.gd:2067  
+- `mariana.importe.r2` — juego/copy/textos.md:1378 — juego/episodio.gd:2092  
   $ 30.000
-- `mariana.importe.r3` — juego/copy/textos.md:1382 — juego/episodio.gd:2067  
+- `mariana.importe.r3` — juego/copy/textos.md:1382 — juego/episodio.gd:2092  
   Lleno
-- `mariana.corta_surtidor_para` — juego/copy/textos.md:1386 — juego/episodio.gd:1672  
+- `mariana.corta_surtidor_para` — juego/copy/textos.md:1386 — juego/episodio.gd:1697  
   [ Corta el surtidor ]   E para devolver el pico.
-- `mariana.bxr_406_anote` — juego/copy/textos.md:1389 — juego/episodio.gd:2084  
+- `mariana.bxr_406_anote` — juego/copy/textos.md:1389 — juego/episodio.gd:2109  
   BXR 406. Me anoté la patente en la mano y volví a la caja.
-- `mariana.bxr_406_renault` — juego/copy/textos.md:1392 — juego/episodio.gd:2091  
+- `mariana.bxr_406_renault` — juego/copy/textos.md:1392 — juego/episodio.gd:2116  
   BXR 406. Un Renault 9 blanco.
-- `mariana.tenia_pasar_detras` — juego/copy/textos.md:1395 — juego/episodio.gd:2097, juego/episodio.gd:2122  
+- `mariana.tenia_pasar_detras` — juego/copy/textos.md:1395 — juego/episodio.gd:2122, juego/episodio.gd:2147  
   Tenía que pasar detrás del mostrador.
-- `mariana.esa_no_era` — juego/copy/textos.md:1398 — juego/episodio.gd:1057  
+- `mariana.esa_no_era` — juego/copy/textos.md:1398 — juego/episodio.gd:1082  
   Esa no era. Me la había anotado en la mano. [Tab]
-- `mariana.imprimi_vale_faltaba` — juego/copy/textos.md:1401 — juego/episodio.gd:1061  
+- `mariana.imprimi_vale_faltaba` — juego/copy/textos.md:1401 — juego/episodio.gd:1086  
   Imprimí el vale. Faltaba darle la copia de la izquierda.
-- `mariana.chapa` — juego/copy/textos.md:1404 — juego/episodio.gd:2102  
+- `mariana.chapa` — juego/copy/textos.md:1404 — juego/episodio.gd:2127  
   Súper · 14,29 litros · $ 30.000,00. ¿Qué patente va en el…
-- `mariana.chapa.r1` — juego/copy/textos.md:1408 — juego/episodio.gd:2103  
+- `mariana.chapa.r1` — juego/copy/textos.md:1408 — juego/episodio.gd:2128  
   BRX 406
-- `mariana.chapa.r2` — juego/copy/textos.md:1412 — juego/episodio.gd:2103  
+- `mariana.chapa.r2` — juego/copy/textos.md:1412 — juego/episodio.gd:2128  
   BXR 460
-- `mariana.chapa.r3` — juego/copy/textos.md:1416 — juego/episodio.gd:2103  
+- `mariana.chapa.r3` — juego/copy/textos.md:1416 — juego/episodio.gd:2128  
   BXR 406
-- `mariana.espere_acercara_mostrador` — juego/copy/textos.md:1420 — juego/episodio.gd:2125  
+- `mariana.espere_acercara_mostrador` — juego/copy/textos.md:1420 — juego/episodio.gd:2150  
   Esperé a que se acercara al mostrador.
-- `mariana.todavia_no_habia` — juego/copy/textos.md:1423 — juego/episodio.gd:2132  
+- `mariana.todavia_no_habia` — juego/copy/textos.md:1423 — juego/episodio.gd:2157  
   Todavía no había impreso el vale.
-- `mariana.favor` — juego/copy/textos.md:1426 — juego/episodio.gd:2129  
+- `mariana.favor` — juego/copy/textos.md:1426 — juego/episodio.gd:2154  
   ¿Te molesta si paro un rato donde están los camiones? Hac…
-- `mariana.favor.r1` — juego/copy/textos.md:1430 — juego/episodio.gd:2129  
+- `mariana.favor.r1` — juego/copy/textos.md:1430 — juego/episodio.gd:2154  
   Para nada. Al costado del cartel hay lugar.
-- `mariana.promesa` — juego/copy/textos.md:1434 — juego/episodio.gd:1064  
+- `mariana.promesa` — juego/copy/textos.md:1434 — juego/episodio.gd:1089  
   ¿Si a las tres y media sigo ahí me despertás? Me da miedo…
-- `mariana.promesa.r1` — juego/copy/textos.md:1438 — juego/episodio.gd:1064  
+- `mariana.promesa.r1` — juego/copy/textos.md:1438 — juego/episodio.gd:1089  
   Te pongo una alarma en mi celular.
-- `mariana.promesa.despues` — juego/copy/textos.md:1442 — juego/episodio.gd:1067  
+- `mariana.promesa.despues` — juego/copy/textos.md:1442 — juego/episodio.gd:1092  
   [C]  Abrir el celular y programar las 03:30.
-- `mariana.despedida` — juego/copy/textos.md:1445 — juego/episodio.gd:918  
+- `mariana.despedida` — juego/copy/textos.md:1445 — juego/episodio.gd:943  
   Gracias, Nico. Si me ves dormida, golpeá fuerte. Tengo el…
-- `mariana.despedida.r1` — juego/copy/textos.md:1449 — juego/episodio.gd:919  
+- `mariana.despedida.r1` — juego/copy/textos.md:1449 — juego/episodio.gd:944  
   Quedate tranquila. A las tres y media.
 
 ## ruben
 
-- `ruben.dos_golpes_puerta` — juego/copy/textos.md:1456 — juego/episodio.gd:1689  
+- `ruben.dos_golpes_puerta` — juego/copy/textos.md:1456 — juego/episodio.gd:1714  
   [ Dos golpes en la puerta de chapa del depósito ]
-- `ruben.salude_mano` — juego/copy/textos.md:1459 — juego/episodio.gd:2060  
+- `ruben.salude_mano` — juego/copy/textos.md:1459 — juego/episodio.gd:2085  
   Lo saludé con la mano.
-- `ruben.ruben_fue_sergio` — juego/copy/textos.md:1462 — juego/episodio.gd:1074  
+- `ruben.ruben_fue_sergio` — juego/copy/textos.md:1462 — juego/episodio.gd:1099  
   Rubén se fue. Sergio me había dejado una lista pegada al …
 - `ruben.reaccion.cerca` — juego/copy/textos.md:1465 — juego/personas.gd:46  
   —Eh, eh. Tranqui, flaco.
 - `ruben.reaccion.mirada` — juego/copy/textos.md:1469 — juego/personas.gd:46  
   —¿Qué mirás? ¿Te debo algo?
-- `ruben.envases` — juego/copy/textos.md:1473 — juego/episodio.gd:2058  
+- `ruben.envases` — juego/copy/textos.md:1473 — juego/episodio.gd:2083  
   Te traje los envases, pibe. Dos golpes cortitos y sabés q…
-- `ruben.envases.r1` — juego/copy/textos.md:1477 — juego/episodio.gd:2058  
+- `ruben.envases.r1` — juego/copy/textos.md:1477 — juego/episodio.gd:2083  
   Dale, Rubén. Buen viaje.
 
 ## telefono
 
-- `telefono.ser_lista.trabado` — juego/copy/textos.md:1486 — juego/episodio.gd:1003  
+- `telefono.ser_lista.trabado` — juego/copy/textos.md:1486 — juego/episodio.gd:1028  
   No pasa nada, pibe. La primera noche es así.
-- `telefono.ser_lista.bien` — juego/copy/textos.md:1489 — juego/episodio.gd:1003  
+- `telefono.ser_lista.bien` — juego/copy/textos.md:1489 — juego/episodio.gd:1028  
   Bien, bien.
-- `telefono.ser_hola` — juego/copy/textos.md:1492 — juego/episodio.gd:1449  
+- `telefono.ser_hola` — juego/copy/textos.md:1492 — juego/episodio.gd:1474  
   ¿Nico? Soy Sergio. No me puedo dormir, che. ¿Cómo viene l…
-- `telefono.ser_hola.r1` — juego/copy/textos.md:1496 — juego/episodio.gd:1450  
+- `telefono.ser_hola.r1` — juego/copy/textos.md:1496 — juego/episodio.gd:1475  
   Bien. Voy de a poco.
-- `telefono.ser_hola.r2` — juego/copy/textos.md:1500 — juego/episodio.gd:1450  
+- `telefono.ser_hola.r2` — juego/copy/textos.md:1500 — juego/episodio.gd:1475  
   Medio trabado.
-- `telefono.ser_lista.r1` — juego/copy/textos.md:1504 — juego/episodio.gd:1008  
+- `telefono.ser_lista.r1` — juego/copy/textos.md:1504 — juego/episodio.gd:1033  
   Dale. Ahora lo hago.
-- `telefono.ser_chau` — juego/copy/textos.md:1508 — juego/episodio.gd:1014  
+- `telefono.ser_chau` — juego/copy/textos.md:1508 — juego/episodio.gd:1039  
   Y a las dos cerrás todo, ¿eh? Ni conocidos. Andá, que se …
-- `telefono.ser_chau.r1` — juego/copy/textos.md:1512 — juego/episodio.gd:1015  
+- `telefono.ser_chau.r1` — juego/copy/textos.md:1512 — juego/episodio.gd:1040  
   Chau, Sergio.
-- `telefono.eq_chau` — juego/copy/textos.md:1516 — juego/episodio.gd:1021  
+- `telefono.eq_chau` — juego/copy/textos.md:1516 — juego/episodio.gd:1046  
   Uh, perdoná, flaco. Me pasaron cualquier número. ¿No sabé…
-- `telefono.eq_chau.r1` — juego/copy/textos.md:1520 — juego/episodio.gd:1022  
+- `telefono.eq_chau.r1` — juego/copy/textos.md:1520 — juego/episodio.gd:1047  
   A esta hora, ninguno. Suerte.
-- `telefono.eq_hola` — juego/copy/textos.md:1524 — juego/episodio.gd:1456  
+- `telefono.eq_hola` — juego/copy/textos.md:1524 — juego/episodio.gd:1481  
   ¿Remises La Estrella? Necesito un auto para Tres Arroyos.…
-- `telefono.eq_hola.r1` — juego/copy/textos.md:1528 — juego/episodio.gd:1457  
+- `telefono.eq_hola.r1` — juego/copy/textos.md:1528 — juego/episodio.gd:1482  
   No, acá es la YPN del 412.
-- `telefono.suena` — juego/copy/textos.md:1532 — juego/episodio.gd:1093, juego/episodio.gd:1295  
+- `telefono.suena` — juego/copy/textos.md:1532 — juego/episodio.gd:1118, juego/episodio.gd:1320  
   [ Suena el teléfono de la caja ]
-- `telefono.dejo_de_sonar` — juego/copy/textos.md:1535 — juego/episodio.gd:1213  
+- `telefono.dejo_de_sonar` — juego/copy/textos.md:1535 — juego/episodio.gd:1238  
   El teléfono dejó de sonar.
-- `telefono.recordatorio.donde.basura` — juego/copy/textos.md:1538 — juego/episodio.gd:1403  
+- `telefono.recordatorio.donde.basura` — juego/copy/textos.md:1538 — juego/episodio.gd:1428  
   La basura va al contenedor, atrás del depósito. Y bolsa n…
-- `telefono.recordatorio.donde.trapear` — juego/copy/textos.md:1541 — juego/episodio.gd:1404  
+- `telefono.recordatorio.donde.trapear` — juego/copy/textos.md:1541 — juego/episodio.gd:1429  
   El balde y el trapeador están en el depósito. El shop se …
-- `telefono.recordatorio.donde.reponer` — juego/copy/textos.md:1544 — juego/episodio.gd:1405  
+- `telefono.recordatorio.donde.reponer` — juego/copy/textos.md:1544 — juego/episodio.gd:1430  
   Las cajas para la góndola y la heladera están en el depós…
-- `telefono.recordatorio.donde.tanques` — juego/copy/textos.md:1547 — juego/episodio.gd:1406  
+- `telefono.recordatorio.donde.tanques` — juego/copy/textos.md:1547 — juego/episodio.gd:1431  
   La varilla está en el playón, junto a las bocas. Lo que m…
-- `telefono.recordatorio.nombre.basura` — juego/copy/textos.md:1550 — juego/episodio.gd:1409  
+- `telefono.recordatorio.nombre.basura` — juego/copy/textos.md:1550 — juego/episodio.gd:1434  
   la basura
-- `telefono.recordatorio.nombre.piso` — juego/copy/textos.md:1553 — juego/episodio.gd:1410  
+- `telefono.recordatorio.nombre.piso` — juego/copy/textos.md:1553 — juego/episodio.gd:1435  
   el piso
-- `telefono.recordatorio.nombre.reposicion` — juego/copy/textos.md:1556 — juego/episodio.gd:1411  
+- `telefono.recordatorio.nombre.reposicion` — juego/copy/textos.md:1556 — juego/episodio.gd:1436  
   la reposición
-- `telefono.recordatorio.nombre.tanques` — juego/copy/textos.md:1559 — juego/episodio.gd:1412  
+- `telefono.recordatorio.nombre.tanques` — juego/copy/textos.md:1559 — juego/episodio.gd:1437  
   los tanques
-- `telefono.recordatorio.antes_gente` — juego/copy/textos.md:1562 — juego/episodio.gd:1424  
+- `telefono.recordatorio.antes_gente` — juego/copy/textos.md:1562 — juego/episodio.gd:1449  
   Que no caiga nadie sin la basura y el piso hechos, ¿eh?
-- `telefono.recordatorio.antes_gente.basura` — juego/copy/textos.md:1565 — juego/episodio.gd:1418  
+- `telefono.recordatorio.antes_gente.basura` — juego/copy/textos.md:1565 — juego/episodio.gd:1443  
   Que no caiga nadie sin la basura sacada, ¿eh?
-- `telefono.recordatorio.antes_gente.trapear` — juego/copy/textos.md:1568 — juego/episodio.gd:1419  
+- `telefono.recordatorio.antes_gente.trapear` — juego/copy/textos.md:1568 — juego/episodio.gd:1444  
   Que no caiga nadie con el piso sucio, ¿eh?
-- `telefono.recordatorio.antes_cerrar` — juego/copy/textos.md:1571 — juego/episodio.gd:1426  
+- `telefono.recordatorio.antes_cerrar` — juego/copy/textos.md:1571 — juego/episodio.gd:1451  
   No me cerrés sin reponer y sin los tanques, ¿eh?
-- `telefono.recordatorio.antes_cerrar.reponer` — juego/copy/textos.md:1574 — juego/episodio.gd:1420  
+- `telefono.recordatorio.antes_cerrar.reponer` — juego/copy/textos.md:1574 — juego/episodio.gd:1445  
   No me cerrés sin reponer, ¿eh?
-- `telefono.recordatorio.antes_cerrar.tanques` — juego/copy/textos.md:1577 — juego/episodio.gd:1421  
+- `telefono.recordatorio.antes_cerrar.tanques` — juego/copy/textos.md:1577 — juego/episodio.gd:1446  
   No me cerrés sin medir los tanques, ¿eh?
-- `telefono.recordatorio.listo` — juego/copy/textos.md:1580 — juego/episodio.gd:1416  
+- `telefono.recordatorio.listo` — juego/copy/textos.md:1580 — juego/episodio.gd:1441  
   Ya está todo, ¿no? Bien, pibe. Entonces cerrá tranquilo.
-- `telefono.recordatorio.falta` — juego/copy/textos.md:1583 — juego/episodio.gd:1430  
+- `telefono.recordatorio.falta` — juego/copy/textos.md:1583 — juego/episodio.gd:1455  
   {antes} {donde}
-- `telefono.recordatorio.despues` — juego/copy/textos.md:1586 — juego/episodio.gd:1432  
+- `telefono.recordatorio.despues` — juego/copy/textos.md:1586 — juego/episodio.gd:1457  
   Y después {tarea}.
 
 ## camionero
 
-- `camionero.hay_alguien_pibe` — juego/copy/textos.md:1594 — juego/episodio.gd:1258  
+- `camionero.hay_alguien_pibe` — juego/copy/textos.md:1594 — juego/episodio.gd:1283  
   —¿Hay alguien? Pibe…
-- `camionero.vuelto_pibe` — juego/copy/textos.md:1597 — juego/episodio.gd:1259  
+- `camionero.vuelto_pibe` — juego/copy/textos.md:1597 — juego/episodio.gd:1284  
   —¿Y el vuelto, pibe?
-- `camionero.pibe_veni_cachito` — juego/copy/textos.md:1600 — juego/episodio.gd:1260  
+- `camionero.pibe_veni_cachito` — juego/copy/textos.md:1600 — juego/episodio.gd:1285  
   —¡Pibe! Vení un cachito.
-- `camionero.deja_pibe_paro` — juego/copy/textos.md:1603 — juego/episodio.gd:1266  
+- `camionero.deja_pibe_paro` — juego/copy/textos.md:1603 — juego/episodio.gd:1291  
   —Dejá, pibe. Paro en Tres Arroyos.
-- `camionero.deja_vuelto_pibe` — juego/copy/textos.md:1606 — juego/episodio.gd:1272  
+- `camionero.deja_vuelto_pibe` — juego/copy/textos.md:1606 — juego/episodio.gd:1297  
   —Dejá el vuelto, pibe. Me voy.
 - `camionero.reaccion.cerca` — juego/copy/textos.md:1609 — juego/personas.gd:47  
   —Despacio, pibe. Hay lugar.
 - `camionero.reaccion.mirada` — juego/copy/textos.md:1613 — juego/personas.gd:47  
   —¿Me conocés de algún lado?
-- `camionero.bueno_buen_turno` — juego/copy/textos.md:1617 — juego/episodio.gd:1274  
+- `camionero.bueno_buen_turno` — juego/copy/textos.md:1617 — juego/episodio.gd:1299  
   —Bueno, buen turno, pibe.
-- `camionero.derbi_cola_coca` — juego/copy/textos.md:1620 — juego/episodio.gd:1473  
+- `camionero.derbi_cola_coca` — juego/copy/textos.md:1620 — juego/episodio.gd:1498  
   —Un Derbi y una Cola-Coca grande, pibe. En la bandeja.
-- `camionero.te_deje_diez` — juego/copy/textos.md:1623 — juego/episodio.gd:1478  
+- `camionero.te_deje_diez` — juego/copy/textos.md:1623 — juego/episodio.gd:1503  
   —Te dejé diez lucas en la bandeja, pibe.
-- `camionero.son_tres_trescientos` — juego/copy/textos.md:1626 — juego/episodio.gd:1484  
+- `camionero.son_tres_trescientos` — juego/copy/textos.md:1626 — juego/episodio.gd:1509  
   —Son tres trescientos de vuelto, pibe.
-- `camionero.golpean_ventanilla_izquierda` — juego/copy/textos.md:1629 — juego/episodio.gd:1244  
+- `camionero.golpean_ventanilla_izquierda` — juego/copy/textos.md:1629 — juego/episodio.gd:1269  
   [ Golpean la ventanilla, a la izquierda de la entrada ]
-- `camionero.salude_mano` — juego/copy/textos.md:1632 — juego/episodio.gd:1493  
+- `camionero.salude_mano` — juego/copy/textos.md:1632 — juego/episodio.gd:1518  
   Lo saludé con la mano.
-- `camionero.pedido_pensado` — juego/copy/textos.md:1635 — juego/episodio.gd:1029  
+- `camionero.pedido_pensado` — juego/copy/textos.md:1635 — juego/episodio.gd:1054  
   Un Derbi y una Cola-Coca grande. Los cigarrillos, atrás d…
-- `camionero.cli_pedido` — juego/copy/textos.md:1638 — juego/episodio.gd:1466  
+- `camionero.cli_pedido` — juego/copy/textos.md:1638 — juego/episodio.gd:1491  
   Buenas, pibe. ¿Atendés? Dame un atado de Derbi y una cola…
-- `camionero.cli_pedido.r1` — juego/copy/textos.md:1642 — juego/episodio.gd:1467  
+- `camionero.cli_pedido.r1` — juego/copy/textos.md:1642 — juego/episodio.gd:1492  
   Ya te lo alcanzo.
-- `camionero.cli_chau.ni_idea` — juego/copy/textos.md:1646 — juego/episodio.gd:1031  
+- `camionero.cli_chau.ni_idea` — juego/copy/textos.md:1646 — juego/episodio.gd:1056  
   Hace un rato largo que está ahí, para el lado de la gomer…
-- `camionero.cli_chau.que_camioneta` — juego/copy/textos.md:1649 — juego/episodio.gd:1033  
+- `camionero.cli_chau.que_camioneta` — juego/copy/textos.md:1649 — juego/episodio.gd:1058  
   Una camioneta clarita, para el lado de la gomería. Cuando…
-- `camionero.cli_paga` — juego/copy/textos.md:1652 — juego/episodio.gd:1382  
+- `camionero.cli_paga` — juego/copy/textos.md:1652 — juego/episodio.gd:1407  
   Gracias, pibe. —Se guardó el vuelto sin contarlo—. Che, ¿…
-- `camionero.cli_paga.r1` — juego/copy/textos.md:1656 — juego/episodio.gd:1383  
+- `camionero.cli_paga.r1` — juego/copy/textos.md:1656 — juego/episodio.gd:1408  
   Ni idea. Capaz que alguno durmiendo.
-- `camionero.cli_paga.r2` — juego/copy/textos.md:1660 — juego/episodio.gd:1383  
+- `camionero.cli_paga.r2` — juego/copy/textos.md:1660 — juego/episodio.gd:1408  
   ¿Qué camioneta?
-- `camionero.cli_chau` — juego/copy/textos.md:1664 — juego/episodio.gd:1037  
+- `camionero.cli_chau` — juego/copy/textos.md:1664 — juego/episodio.gd:1062  
   —Se encogió de hombros—. Bueno, buen turno, pibe. Cerrá b…
-- `camionero.cli_chau.r1` — juego/copy/textos.md:1668 — juego/episodio.gd:1038  
+- `camionero.cli_chau.r1` — juego/copy/textos.md:1668 — juego/episodio.gd:1063  
   Buen viaje.
-- `camionero.sobre_entrada_escucho` — juego/copy/textos.md:1672 — juego/episodio.gd:1237  
+- `camionero.sobre_entrada_escucho` — juego/copy/textos.md:1672 — juego/episodio.gd:1262  
   Sobre la entrada se escuchó la puerta de un camión.
-- `camionero.eso_cola_grande` — juego/copy/textos.md:1675 — juego/episodio.gd:1321  
+- `camionero.eso_cola_grande` — juego/copy/textos.md:1675 — juego/episodio.gd:1346  
   —Eso. Y la cola grande.
-- `camionero.esa_derbi` — juego/copy/textos.md:1678 — juego/episodio.gd:1321  
+- `camionero.esa_derbi` — juego/copy/textos.md:1678 — juego/episodio.gd:1346  
   —Esa. Y el Derbi.
-- `camionero.joya_toma_cobrate` — juego/copy/textos.md:1681 — juego/episodio.gd:1335  
+- `camionero.joya_toma_cobrate` — juego/copy/textos.md:1681 — juego/episodio.gd:1360  
   —Joya. Tomá, cobrate de diez.
-- `camionero.esa_no_grande` — juego/copy/textos.md:1684 — juego/episodio.gd:1345  
+- `camionero.esa_no_grande` — juego/copy/textos.md:1684 — juego/episodio.gd:1370  
   —Esa no, la grande, pibe.
-- `camionero.alcanza_pibe` — juego/copy/textos.md:1687 — juego/episodio.gd:1347  
+- `camionero.alcanza_pibe` — juego/copy/textos.md:1687 — juego/episodio.gd:1372  
   —Con una alcanza, pibe.
-- `camionero.atado_nomas_pibe` — juego/copy/textos.md:1690 — juego/episodio.gd:1349  
+- `camionero.atado_nomas_pibe` — juego/copy/textos.md:1690 — juego/episodio.gd:1374  
   —Un atado nomás, pibe.
-- `camionero.esos_no_pibe` — juego/copy/textos.md:1693 — juego/episodio.gd:1352  
+- `camionero.esos_no_pibe` — juego/copy/textos.md:1693 — juego/episodio.gd:1377  
   —Esos no, pibe. Derbi.
-- `camionero.esa_no_cola` — juego/copy/textos.md:1696 — juego/episodio.gd:1354  
+- `camionero.esa_no_cola` — juego/copy/textos.md:1696 — juego/episodio.gd:1379  
   —Esa no. Cola-Coca, la grande, pibe.
-- `camionero.eso_no_pibe` — juego/copy/textos.md:1699 — juego/episodio.gd:1355  
+- `camionero.eso_no_pibe` — juego/copy/textos.md:1699 — juego/episodio.gd:1380  
   —¿Y eso? No, pibe. Un Derbi y una cola grande.
 
 ## inquietud
 
-- `inquietud.patente` — juego/copy/textos.md:1708 — juego/inquietud.gd:178  
+- `inquietud.patente` — juego/copy/textos.md:1708 — juego/inquietud.gd:179  
   UGR 471
-- `inquietud.radio_hora` — juego/copy/textos.md:1712 — juego/inquietud.gd:586  
+- `inquietud.radio_hora` — juego/copy/textos.md:1712 — juego/inquietud.gd:604  
   «…y en Radio Ruta son las tres y doce minutos.»
-- `inquietud.radio_hora.nico` — juego/copy/textos.md:1716 — juego/inquietud.gd:590  
+- `inquietud.radio_hora.nico` — juego/copy/textos.md:1716 — juego/inquietud.gd:608  
   ¿Las tres y doce? El reloj decía {hora}.
-- `inquietud.radio_otra.nico` — juego/copy/textos.md:1719 — juego/inquietud.gd:607  
+- `inquietud.radio_otra.nico` — juego/copy/textos.md:1719 — juego/inquietud.gd:625  
   La radio cortó y volvió en {estacion}. No la toqué. ¿La t…
-- `inquietud.fijo` — juego/copy/textos.md:1722 — juego/inquietud.gd:520  
+- `inquietud.fijo` — juego/copy/textos.md:1722 — juego/inquietud.gd:538  
   El fijo sonó una vez y cortó.
-- `inquietud.perro` — juego/copy/textos.md:1725 — juego/inquietud.gd:511  
+- `inquietud.perro` — juego/copy/textos.md:1725 — juego/inquietud.gd:529  
   Chiquito se quedó mirando el campo. Yo no veía nada.
-- `inquietud.f100_vuelta` — juego/copy/textos.md:1728 — juego/inquietud.gd:704  
+- `inquietud.f100_vuelta` — juego/copy/textos.md:1728 — juego/inquietud.gd:722  
   La misma camioneta gris. Ahora para el otro lado, igual d…
-- `inquietud.luz_bano` — juego/copy/textos.md:1731 — juego/inquietud.gd:803  
+- `inquietud.luz_bano` — juego/copy/textos.md:1731 — juego/inquietud.gd:821  
   ¿La luz del baño no estaba prendida?
-- `inquietud.agua` — juego/copy/textos.md:1734 — juego/inquietud.gd:540  
+- `inquietud.agua` — juego/copy/textos.md:1734 — juego/inquietud.gd:558  
   Se oía correr agua en el baño.
-- `inquietud.agua.cerrada` — juego/copy/textos.md:1737 — juego/inquietud.gd:823  
+- `inquietud.agua.cerrada` — juego/copy/textos.md:1737 — juego/inquietud.gd:841  
   La canilla estaba cerrada. Goteaba, nada más.
-- `inquietud.agua.cerrada_bien` — juego/copy/textos.md:1740 — juego/inquietud.gd:825  
+- `inquietud.agua.cerrada_bien` — juego/copy/textos.md:1740 — juego/inquietud.gd:843  
   La canilla estaba cerrada. Ni una gota.
-- `inquietud.cuaderno` — juego/copy/textos.md:1744 — juego/inquietud.gd:817  
+- `inquietud.cuaderno` — juego/copy/textos.md:1744 — juego/inquietud.gd:835  
   El cuaderno no estaba ahí. ¿O sí?
-- `inquietud.puerta` — juego/copy/textos.md:1747 — juego/inquietud.gd:810  
+- `inquietud.puerta` — juego/copy/textos.md:1747 — juego/inquietud.gd:828  
   ¿No estaba cerrada la puerta del baño?
-- `inquietud.ripio` — juego/copy/textos.md:1750 — juego/inquietud.gd:555  
+- `inquietud.ripio` — juego/copy/textos.md:1750 — juego/inquietud.gd:573  
   Pasos en el ripio, atrás del local. Chiquito no ladró.
-- `inquietud.banquina.se_va` — juego/copy/textos.md:1753 — juego/inquietud.gd:695  
+- `inquietud.banquina.se_va` — juego/copy/textos.md:1753 — juego/inquietud.gd:713  
   Prendió las luces y se fue, despacio.
-- `inquietud.reflejo` — juego/copy/textos.md:1756 — juego/inquietud.gd:791  
+- `inquietud.reflejo` — juego/copy/textos.md:1756 — juego/inquietud.gd:809  
   Era mi reflejo. Tenía que ser mi reflejo.
-- `inquietud.eco.libro` — juego/copy/textos.md:1759 — juego/inquietud.gd:866  
+- `inquietud.eco.libro` — juego/copy/textos.md:1759 — juego/inquietud.gd:884  
   Una F-100 gris. La que pasó dos veces por la ruta.
-- `inquietud.eco.manos` — juego/copy/textos.md:1763 — juego/inquietud.gd:874  
+- `inquietud.eco.manos` — juego/copy/textos.md:1763 — juego/inquietud.gd:892  
   Ahí. Ahí era donde vi mi reflejo.
 
 ## cierre
 
-- `cierre.antes_cafe_sergio` — juego/copy/textos.md:1770 — juego/episodio.gd:2138  
+- `cierre.antes_cafe_sergio` — juego/copy/textos.md:1770 — juego/episodio.gd:2163  
   Antes del café, Sergio me había pedido que cerrara las do…
-- `cierre.cafe_0312` — juego/copy/textos.md:1773 — juego/episodio.gd:2143  
+- `cierre.cafe_0312` — juego/copy/textos.md:1773 — juego/episodio.gd:2168  
   El tiempo pasó despacio. Me quedé tomando café atrás del …
 
 ## madrugada
 
-- `madrugada.protegida` — juego/copy/textos.md:1781 — juego/episodio.gd:2035  
+- `madrugada.protegida` — juego/copy/textos.md:1781 — juego/episodio.gd:2060  
   Gracias. ¿Puedo usar el teléfono? No me queda batería.
-- `madrugada.protegida.r1` — juego/copy/textos.md:1784 — juego/episodio.gd:2036  
+- `madrugada.protegida.r1` — juego/copy/textos.md:1784 — juego/episodio.gd:2061  
   Sí. Está al lado de la caja.
-- `madrugada.protegida.conto` — juego/copy/textos.md:1787 — juego/episodio.gd:2038  
+- `madrugada.protegida.conto` — juego/copy/textos.md:1787 — juego/episodio.gd:2063  
   ¿Por qué le dijiste que me ibas a despertar? Por eso sabí…
-- `madrugada.protegida.conto.r1` — juego/copy/textos.md:1790 — juego/episodio.gd:2039  
+- `madrugada.protegida.conto.r1` — juego/copy/textos.md:1790 — juego/episodio.gd:2064  
   No sabía quién era. Perdoname.
-- `madrugada.protegida.pidio` — juego/copy/textos.md:1793 — juego/episodio.gd:2041  
+- `madrugada.protegida.pidio` — juego/copy/textos.md:1793 — juego/episodio.gd:2066  
   Gracias. ¿Llamaste a alguien?
-- `madrugada.protegida.pidio.r1` — juego/copy/textos.md:1796 — juego/episodio.gd:2042  
+- `madrugada.protegida.pidio.r1` — juego/copy/textos.md:1796 — juego/episodio.gd:2067  
   Sí. Están viniendo.
-- `madrugada.ayuda.el_fijo` — juego/copy/textos.md:1799 — juego/episodio.gd:2045  
+- `madrugada.ayuda.el_fijo` — juego/copy/textos.md:1799 — juego/episodio.gd:2070  
   —El fijo, Nico.
-- `madrugada.entrada.cerra` — juego/copy/textos.md:1802 — juego/episodio.gd:493, juego/episodio.gd:1793, juego/episodio.gd:2051  
+- `madrugada.entrada.cerra` — juego/copy/textos.md:1802 — juego/episodio.gd:493, juego/episodio.gd:1818, juego/episodio.gd:2076  
   —Cerrá, por favor.
-- `madrugada.suena_despertador` — juego/copy/textos.md:1805 — juego/episodio.gd:1763  
+- `madrugada.suena_despertador` — juego/copy/textos.md:1805 — juego/episodio.gd:1788  
   [ Suena el despertador ]
-- `madrugada.heladera_apagada` — juego/copy/textos.md:1808 — juego/episodio.gd:1765  
+- `madrugada.heladera_apagada` — juego/copy/textos.md:1808 — juego/episodio.gd:1790  
   Se había apagado el motor de la heladera. Escuché pasos a…
-- `madrugada.vidrio.espera` — juego/copy/textos.md:1811 — juego/episodio.gd:1866  
+- `madrugada.vidrio.espera` — juego/copy/textos.md:1811 — juego/episodio.gd:1891  
   Tenía la cara casi pegada al vidrio. El aliento lo empaña…
-- `madrugada.termo_lleno` — juego/copy/textos.md:1814 — juego/episodio.gd:2146  
+- `madrugada.termo_lleno` — juego/copy/textos.md:1814 — juego/episodio.gd:2171  
   Llené el termo. El hombre seguía en la ventanilla.
-- `madrugada.renault_no_estaba` — juego/copy/textos.md:1817 — juego/episodio.gd:1725  
+- `madrugada.renault_no_estaba` — juego/copy/textos.md:1817 — juego/episodio.gd:1750  
   El Renault ya no estaba. Capaz que había decidido seguir …
 - `madrugada.monitor_caja_imagen` — juego/copy/textos.md:1820 — juego/episodio.gd:468  
   En el monitor de la caja, la imagen del playón saltó. Alg…
-- `madrugada.otra_vez_mismo` — juego/copy/textos.md:1823 — juego/episodio.gd:2153  
+- `madrugada.otra_vez_mismo` — juego/copy/textos.md:1823 — juego/episodio.gd:2178  
   Otra vez el mismo ruido de motor.
-- `madrugada.alguien_golpea_ventanilla` — juego/copy/textos.md:1826 — juego/episodio.gd:1735  
+- `madrugada.alguien_golpea_ventanilla` — juego/copy/textos.md:1826 — juego/episodio.gd:1760  
   [ Alguien golpea la ventanilla a la izquierda de la entra…
 - `madrugada.golpes_ventanilla` — juego/copy/textos.md:1829 — juego/episodio.gd:471  
   [ Golpes en la ventanilla ]
-- `madrugada.seguia_otro_lado` — juego/copy/textos.md:1832 — juego/episodio.gd:2179  
+- `madrugada.seguia_otro_lado` — juego/copy/textos.md:1832 — juego/episodio.gd:2204  
   Seguía del otro lado del vidrio, mirándome.
-- `madrugada.vidrio_devolvia_propio` — juego/copy/textos.md:1835 — juego/episodio.gd:2181  
+- `madrugada.vidrio_devolvia_propio` — juego/copy/textos.md:1835 — juego/episodio.gd:2206  
   El vidrio me devolvía mi propio reflejo.
 - `madrugada.agua_maestro` — juego/copy/textos.md:1838 — juego/episodio.gd:474  
   —¿Y el agua, maestro?
-- `madrugada.buscar` — juego/copy/textos.md:1841 — juego/episodio.gd:1078  
+- `madrugada.buscar` — juego/copy/textos.md:1841 — juego/episodio.gd:1103  
   Sí, mi señora. Viene atrás, tapada con la campera. La pob…
-- `madrugada.buscar.conto` — juego/copy/textos.md:1844 — juego/episodio.gd:1080  
+- `madrugada.buscar.conto` — juego/copy/textos.md:1844 — juego/episodio.gd:1105  
   ¿A las tres y media te dijo? Mirá vos. Ahora duerme atrás…
-- `madrugada.buscar.callado` — juego/copy/textos.md:1847 — juego/episodio.gd:1082  
+- `madrugada.buscar.callado` — juego/copy/textos.md:1847 — juego/episodio.gd:1107  
   Gracias, maestro. Bien caliente, ¿eh? Que el viaje es largo.
-- `madrugada.agua.revela` — juego/copy/textos.md:1850 — juego/episodio.gd:1741  
+- `madrugada.agua.revela` — juego/copy/textos.md:1850 — juego/episodio.gd:1766  
   —La señora duerme atrás, ¿viste? No le hagas ruido con la…
-- `madrugada.vidrio.agua` — juego/copy/textos.md:1853 — juego/episodio.gd:1863  
+- `madrugada.vidrio.agua` — juego/copy/textos.md:1853 — juego/episodio.gd:1888  
   Me miraba sin parpadear. Esperaba el termo.
-- `madrugada.agua` — juego/copy/textos.md:1856 — juego/episodio.gd:2161  
+- `madrugada.agua` — juego/copy/textos.md:1856 — juego/episodio.gd:2186  
   Buenas, maestro. ¿Me llenás el termo? Estoy haciendo ruta…
-- `madrugada.agua.r1` — juego/copy/textos.md:1860 — juego/episodio.gd:2162  
+- `madrugada.agua.r1` — juego/copy/textos.md:1860 — juego/episodio.gd:2187  
   ¿Y la mujer que manejaba el Renault?
-- `madrugada.agua.r2` — juego/copy/textos.md:1864 — juego/episodio.gd:2162  
+- `madrugada.agua.r2` — juego/copy/textos.md:1864 — juego/episodio.gd:2187  
   ¿Viene con la chica que me pidió que la despierte a las t…
-- `madrugada.agua.r3` — juego/copy/textos.md:1868 — juego/episodio.gd:2162  
+- `madrugada.agua.r3` — juego/copy/textos.md:1868 — juego/episodio.gd:2187  
   Dale, dejame el termo ahí.
-- `madrugada.buscar.r1_callado` — juego/copy/textos.md:1872 — juego/episodio.gd:1087  
+- `madrugada.buscar.r1_callado` — juego/copy/textos.md:1872 — juego/episodio.gd:1112  
   Ya vuelvo.
-- `madrugada.buscar.r1` — juego/copy/textos.md:1876 — juego/episodio.gd:1087  
+- `madrugada.buscar.r1` — juego/copy/textos.md:1876 — juego/episodio.gd:1112  
   Te lleno el termo. Esperame acá.
-- `madrugada.buscar.despues` — juego/copy/textos.md:1880 — juego/episodio.gd:1091  
+- `madrugada.buscar.despues` — juego/copy/textos.md:1880 — juego/episodio.gd:1116  
   El agua caliente estaba en la cafetera.
 - `madrugada.maestro_termo` — juego/copy/textos.md:1883 — juego/episodio.gd:477  
   —Maestro. El termo.
-- `madrugada.termo` — juego/copy/textos.md:1886 — juego/episodio.gd:2166  
+- `madrugada.termo` — juego/copy/textos.md:1886 — juego/episodio.gd:2191  
   Gracias. Che… ¿No tendrás otra llave del baño? Está ocupa…
-- `madrugada.termo.callado` — juego/copy/textos.md:1889 — juego/episodio.gd:2169  
+- `madrugada.termo.callado` — juego/copy/textos.md:1889 — juego/episodio.gd:2194  
   Gracias. La señora duerme atrás, ¿viste? Che… ¿No tendrás…
-- `madrugada.termo.r1` — juego/copy/textos.md:1892 — juego/episodio.gd:2170  
+- `madrugada.termo.r1` — juego/copy/textos.md:1892 — juego/episodio.gd:2195  
   Se traba de adentro. Ahí me están llamando.
-- `madrugada.telefono_dejo_sonar` — juego/copy/textos.md:1896 — juego/episodio.gd:1754  
+- `madrugada.telefono_dejo_sonar` — juego/copy/textos.md:1896 — juego/episodio.gd:1779  
   El teléfono dejó de sonar. Escuché una voz en la puerta d…
-- `madrugada.vidrio.llamada` — juego/copy/textos.md:1899 — juego/episodio.gd:1864  
+- `madrugada.vidrio.llamada` — juego/copy/textos.md:1899 — juego/episodio.gd:1889  
   No le saqué los ojos de encima mientras sonaba el teléfono.
-- `madrugada.fijo` — juego/copy/textos.md:1902 — juego/episodio.gd:2188  
+- `madrugada.fijo` — juego/copy/textos.md:1902 — juego/episodio.gd:2213  
   Soy la chica del Renault. Estoy en el baño del costado. E…
-- `madrugada.fijo.r1` — juego/copy/textos.md:1906 — juego/episodio.gd:2188  
+- `madrugada.fijo.r1` — juego/copy/textos.md:1906 — juego/episodio.gd:2213  
   ¿Cómo hizo para llevarse el auto?
-- `madrugada.habia_llamado_quedaba` — juego/copy/textos.md:1910 — juego/episodio.gd:2192  
+- `madrugada.habia_llamado_quedaba` — juego/copy/textos.md:1910 — juego/episodio.gd:2217  
   Ya había llamado. Quedaba esperar.
-- `madrugada.habia_tono` — juego/copy/textos.md:1913 — juego/episodio.gd:2202  
+- `madrugada.habia_tono` — juego/copy/textos.md:1913 — juego/episodio.gd:2227  
   Había tono.
-- `madrugada.llave` — juego/copy/textos.md:1916 — juego/episodio.gd:1096  
+- `madrugada.llave` — juego/copy/textos.md:1916 — juego/episodio.gd:1121  
   Es mi ex. Todavía tiene una copia de la llave. Me encerré…
-- `madrugada.llave.r1` — juego/copy/textos.md:1920 — juego/episodio.gd:1096  
+- `madrugada.llave.r1` — juego/copy/textos.md:1920 — juego/episodio.gd:1121  
   Sí. Del otro lado del baño hay una puerta de chapa.
-- `madrugada.vidrio.perdida` — juego/copy/textos.md:1924 — juego/episodio.gd:1865  
+- `madrugada.vidrio.perdida` — juego/copy/textos.md:1924 — juego/episodio.gd:1890  
   Seguía ahí, con las manos en los bolsillos. Miraba para a…
-- `madrugada.pasos` — juego/copy/textos.md:1927 — juego/episodio.gd:1098  
+- `madrugada.pasos` — juego/copy/textos.md:1927 — juego/episodio.gd:1123  
   Saqué el número del ticket. Voy a salir cuando él mire pa…
-- `madrugada.pasos.r1` — juego/copy/textos.md:1931 — juego/episodio.gd:1098  
+- `madrugada.pasos.r1` — juego/copy/textos.md:1931 — juego/episodio.gd:1123  
   Dos veces. Te espero.
-- `madrugada.pasos.despues` — juego/copy/textos.md:1935 — juego/episodio.gd:1100  
+- `madrugada.pasos.despues` — juego/copy/textos.md:1935 — juego/episodio.gd:1125  
   [ Golpes en el vidrio del frente ]
-- `madrugada.perdida` — juego/copy/textos.md:1938 — juego/episodio.gd:1973  
+- `madrugada.perdida` — juego/copy/textos.md:1938 — juego/episodio.gd:1998  
   ¡Nico! Soy la del Renault. Me escondí en el baño. Distrae…
-- `madrugada.perdida.r1` — juego/copy/textos.md:1942 — juego/episodio.gd:1974  
+- `madrugada.perdida.r1` — juego/copy/textos.md:1942 — juego/episodio.gd:1999  
   Voy a la ventana. Quedate ahí.
-- `madrugada.duda.r1` — juego/copy/textos.md:1946 — juego/episodio.gd:2172  
+- `madrugada.duda.r1` — juego/copy/textos.md:1946 — juego/episodio.gd:2197  
   Mi vieja. Siempre llama a esta hora.
-- `madrugada.duda.r2` — juego/copy/textos.md:1949 — juego/episodio.gd:2172  
+- `madrugada.duda.r2` — juego/copy/textos.md:1949 — juego/episodio.gd:2197  
   El encargado. Está por llegar.
-- `madrugada.duda.r3` — juego/copy/textos.md:1952 — juego/episodio.gd:2174  
+- `madrugada.duda.r3` — juego/copy/textos.md:1952 — juego/episodio.gd:2199  
   ¿Usted tiene una F-100 gris?
-- `madrugada.duda` — juego/copy/textos.md:1955 — juego/episodio.gd:2175  
+- `madrugada.duda` — juego/copy/textos.md:1955 — juego/episodio.gd:2200  
   ¿Quién era? Me pareció escuchar la voz de mi mujer.
-- `madrugada.f100` — juego/copy/textos.md:1959 — juego/episodio.gd:1106  
+- `madrugada.f100` — juego/copy/textos.md:1959 — juego/episodio.gd:1131  
   No. —Se quedó mirándome sin parpadear—. ¿Quién te habló d…
-- `madrugada.f100.r1` — juego/copy/textos.md:1963 — juego/episodio.gd:1106  
+- `madrugada.f100.r1` — juego/copy/textos.md:1963 — juego/episodio.gd:1131  
   Nadie. Pregunto.
-- `madrugada.no_ibas_despertar` — juego/copy/textos.md:1967 — juego/episodio.gd:1772  
+- `madrugada.no_ibas_despertar` — juego/copy/textos.md:1967 — juego/episodio.gd:1797  
   —¿No la ibas a despertar a las tres y media?
-- `madrugada.vas_atender_eso` — juego/copy/textos.md:1970 — juego/episodio.gd:1772  
+- `madrugada.vas_atender_eso` — juego/copy/textos.md:1970 — juego/episodio.gd:1797  
   —¿Vas a atender eso?
-- `madrugada.dos_golpes_puerta` — juego/copy/textos.md:1973 — juego/episodio.gd:1777  
+- `madrugada.dos_golpes_puerta` — juego/copy/textos.md:1973 — juego/episodio.gd:1802  
   [ Dos golpes en la puerta de chapa ]
-- `madrugada.vidrio.alarma` — juego/copy/textos.md:1976 — juego/episodio.gd:1867  
+- `madrugada.vidrio.alarma` — juego/copy/textos.md:1976 — juego/episodio.gd:1892  
   No se movía. La lluvia le chorreaba por la cara y no se l…
-- `madrugada.dos_golpes_puerta_2` — juego/copy/textos.md:1979 — juego/episodio.gd:490, juego/episodio.gd:1783  
+- `madrugada.dos_golpes_puerta_2` — juego/copy/textos.md:1979 — juego/episodio.gd:490, juego/episodio.gd:1808  
   [ Dos golpes en la puerta de servicio ]
-- `madrugada.vidrio.golpes` — juego/copy/textos.md:1982 — juego/episodio.gd:1868  
+- `madrugada.vidrio.golpes` — juego/copy/textos.md:1982 — juego/episodio.gd:1893  
   Él también había escuchado los golpes. Giró la cabeza hac…
-- `madrugada.soy_yo_nico` — juego/copy/textos.md:1985 — juego/episodio.gd:1119  
+- `madrugada.soy_yo_nico` — juego/copy/textos.md:1985 — juego/episodio.gd:1144  
   —Soy yo, Nico. Por favor.
-- `madrugada.puerta` — juego/copy/textos.md:1988 — juego/episodio.gd:1959  
+- `madrugada.puerta` — juego/copy/textos.md:1988 — juego/episodio.gd:1984  
   Nico, soy Mariana. Abrime. Está mirando para el otro lado.
-- `madrugada.puerta.r1` — juego/copy/textos.md:1992 — juego/episodio.gd:1960  
+- `madrugada.puerta.r1` — juego/copy/textos.md:1992 — juego/episodio.gd:1985  
   Abrirle y dejarla pasar
-- `madrugada.puerta.r2` — juego/copy/textos.md:1996 — juego/episodio.gd:1960  
+- `madrugada.puerta.r2` — juego/copy/textos.md:1996 — juego/episodio.gd:1985  
   Pedirle que espere
-- `madrugada.negativa` — juego/copy/textos.md:2000 — juego/episodio.gd:1125  
+- `madrugada.negativa` — juego/copy/textos.md:2000 — juego/episodio.gd:1150  
   La mano me temblaba. Del otro lado de la chapa se escucha…
-- `madrugada.negativa.r1` — juego/copy/textos.md:2004 — juego/episodio.gd:1126  
+- `madrugada.negativa.r1` — juego/copy/textos.md:2004 — juego/episodio.gd:1151  
   Abrirle
-- `madrugada.negativa.r2` — juego/copy/textos.md:2008 — juego/episodio.gd:1126  
+- `madrugada.negativa.r2` — juego/copy/textos.md:2008 — juego/episodio.gd:1151  
   Dejar la puerta cerrada
-- `madrugada.quede_quieto_escuche` — juego/copy/textos.md:2012 — juego/episodio.gd:487, juego/episodio.gd:1135  
+- `madrugada.quede_quieto_escuche` — juego/copy/textos.md:2012 — juego/episodio.gd:487, juego/episodio.gd:1160  
   Me quedé quieto. Escuché cómo se alejaba. Del lado de la …
-- `madrugada.quieto` — juego/copy/textos.md:2015 — juego/episodio.gd:1137  
+- `madrugada.quieto` — juego/copy/textos.md:2015 — juego/episodio.gd:1162  
   Me quedé quieto. Escuché cómo se alejaba y después, otra …
-- `madrugada.quieto.r1` — juego/copy/textos.md:2019 — juego/episodio.gd:1137  
+- `madrugada.quieto.r1` — juego/copy/textos.md:2019 — juego/episodio.gd:1162  
   Volver a la caja
-- `madrugada.mariana_quedo_lado` — juego/copy/textos.md:2023 — juego/episodio.gd:1795  
+- `madrugada.mariana_quedo_lado` — juego/copy/textos.md:2023 — juego/episodio.gd:1820  
   Mariana se quedó al lado de los cajones.
 - `madrugada.nico` — juego/copy/textos.md:2026 — juego/episodio.gd:482, juego/episodio.gd:496  
   —Nico…
-- `madrugada.dos_golpes` — juego/copy/textos.md:2029 — juego/episodio.gd:1146  
+- `madrugada.dos_golpes` — juego/copy/textos.md:2029 — juego/episodio.gd:1171  
   Dos golpes en el vidrio. Otros dos. —No le abras. Así gol…
-- `madrugada.dos_golpes.r1_pidio` — juego/copy/textos.md:2033 — juego/episodio.gd:1147  
+- `madrugada.dos_golpes.r1_pidio` — juego/copy/textos.md:2033 — juego/episodio.gd:1172  
   Ya llamé. Están viniendo.
-- `madrugada.dos_golpes.r1` — juego/copy/textos.md:2037 — juego/episodio.gd:1147  
+- `madrugada.dos_golpes.r1` — juego/copy/textos.md:2037 — juego/episodio.gd:1172  
   Voy a pedir ayuda.
-- `madrugada.mariana_miraba_telefono` — juego/copy/textos.md:2041 — juego/episodio.gd:1154  
+- `madrugada.mariana_miraba_telefono` — juego/copy/textos.md:2041 — juego/episodio.gd:1179  
   Mariana miraba el teléfono de la caja.
-- `madrugada.nico_prestas_telefono` — juego/copy/textos.md:2044 — juego/episodio.gd:1800  
+- `madrugada.nico_prestas_telefono` — juego/copy/textos.md:2044 — juego/episodio.gd:1825  
   —Nico, ¿me prestás el teléfono?
-- `madrugada.nico_fijo_favor` — juego/copy/textos.md:2047 — juego/episodio.gd:1803  
+- `madrugada.nico_fijo_favor` — juego/copy/textos.md:2047 — juego/episodio.gd:1828  
   —Nico. El fijo. Por favor.
-- `madrugada.mariana_paso_lado` — juego/copy/textos.md:2050 — juego/episodio.gd:1808  
+- `madrugada.mariana_paso_lado` — juego/copy/textos.md:2050 — juego/episodio.gd:1833  
   Mariana pasó al lado mío y fue hasta el fijo.
-- `madrugada.mariana_colgo_vienen` — juego/copy/textos.md:2053 — juego/episodio.gd:1814  
+- `madrugada.mariana_colgo_vienen` — juego/copy/textos.md:2053 — juego/episodio.gd:1839  
   Mariana colgó. —Ya vienen.
-- `madrugada.marcar` — juego/copy/textos.md:2056 — juego/episodio.gd:2198  
+- `madrugada.marcar` — juego/copy/textos.md:2056 — juego/episodio.gd:2223  
   Al lado del teléfono estaban los dos números que había pe…
-- `madrugada.marcar.r1` — juego/copy/textos.md:2060 — juego/episodio.gd:2199  
+- `madrugada.marcar.r1` — juego/copy/textos.md:2060 — juego/episodio.gd:2224  
   Comisaría
-- `madrugada.marcar.r2` — juego/copy/textos.md:2064 — juego/episodio.gd:2199  
+- `madrugada.marcar.r2` — juego/copy/textos.md:2064 — juego/episodio.gd:2224  
   La casa de Sergio
-- `madrugada.marcar.r3` — juego/copy/textos.md:2068 — juego/episodio.gd:2199  
+- `madrugada.marcar.r3` — juego/copy/textos.md:2068 — juego/episodio.gd:2224  
   Colgar
-- `madrugada.comisaria` — juego/copy/textos.md:2072 — juego/episodio.gd:1160  
+- `madrugada.comisaria` — juego/copy/textos.md:2072 — juego/episodio.gd:1185  
   Comisaría, buenas noches.
-- `madrugada.comisaria.r1` — juego/copy/textos.md:2076 — juego/episodio.gd:1161  
+- `madrugada.comisaria.r1` — juego/copy/textos.md:2076 — juego/episodio.gd:1186  
   Llamo de la YPN de la ruta, kilómetro 412. Hay un hombre …
-- `madrugada.casa` — juego/copy/textos.md:2080 — juego/episodio.gd:1164  
+- `madrugada.casa` — juego/copy/textos.md:2080 — juego/episodio.gd:1189  
   ¿Nico? ¿Qué pasó?
-- `madrugada.casa.r1` — juego/copy/textos.md:2084 — juego/episodio.gd:1164  
+- `madrugada.casa.r1` — juego/copy/textos.md:2084 — juego/episodio.gd:1189  
   Hay un tipo afuera. Hay una chica que necesita ayuda.
-- `madrugada.ayuda_viene.comisaria` — juego/copy/textos.md:2088 — juego/episodio.gd:1169  
+- `madrugada.ayuda_viene.comisaria` — juego/copy/textos.md:2088 — juego/episodio.gd:1194  
   Ya sale un móvil. No le abra a nadie y quédese adentro.
-- `madrugada.ayuda_viene.comisaria.r1` — juego/copy/textos.md:2092 — juego/episodio.gd:1170  
+- `madrugada.ayuda_viene.comisaria.r1` — juego/copy/textos.md:2092 — juego/episodio.gd:1195  
   Gracias.
-- `madrugada.ayuda_viene.sergio` — juego/copy/textos.md:2096 — juego/episodio.gd:1177  
+- `madrugada.ayuda_viene.sergio` — juego/copy/textos.md:2096 — juego/episodio.gd:1202  
   Voy para allá. Llamo yo a la comisaría. No abras el frent…
-- `madrugada.ayuda_viene.sergio.r1` — juego/copy/textos.md:2100 — juego/episodio.gd:1178  
+- `madrugada.ayuda_viene.sergio.r1` — juego/copy/textos.md:2100 — juego/episodio.gd:1203  
   Sí.
-- `madrugada.colgue_ahora_habia` — juego/copy/textos.md:2104 — juego/episodio.gd:1185  
+- `madrugada.colgue_ahora_habia` — juego/copy/textos.md:2104 — juego/episodio.gd:1210  
   Colgué. Ahora había que esperar.
-- `madrugada.sobre_ruta_lejos` — juego/copy/textos.md:2107 — juego/episodio.gd:1822  
+- `madrugada.sobre_ruta_lejos` — juego/copy/textos.md:2107 — juego/episodio.gd:1847  
   Sobre la ruta, lejos, se prendió una luz.
-- `madrugada.casa_atras_prendio` — juego/copy/textos.md:2110 — juego/episodio.gd:1824  
+- `madrugada.casa_atras_prendio` — juego/copy/textos.md:2110 — juego/episodio.gd:1849  
   En la casa de atrás se prendió una luz.
-- `madrugada.renault_doblo_hacia` — juego/copy/textos.md:2113 — juego/episodio.gd:1834  
+- `madrugada.renault_doblo_hacia` — juego/copy/textos.md:2113 — juego/episodio.gd:1859  
   El Renault dobló hacia la ruta sin prender las luces.
-- `madrugada.vidrio.arqueo` — juego/copy/textos.md:2116 — juego/episodio.gd:1869  
+- `madrugada.vidrio.arqueo` — juego/copy/textos.md:2116 — juego/episodio.gd:1894  
   Seguía parado contra el vidrio. No había parpadeado.
-- `madrugada.escucho_portazo_lado` — juego/copy/textos.md:2119 — juego/episodio.gd:820  
+- `madrugada.escucho_portazo_lado` — juego/copy/textos.md:2119 — juego/episodio.gd:845  
   Se escuchó un portazo del lado del estacionamiento.
-- `madrugada.habia_quedado_dormido` — juego/copy/textos.md:2122 — juego/episodio.gd:826  
+- `madrugada.habia_quedado_dormido` — juego/copy/textos.md:2122 — juego/episodio.gd:851  
   Me había quedado dormido con el anafe prendido. Lo apagué…
-- `madrugada.corri_para_dejarla` — juego/copy/textos.md:2125 — juego/episodio.gd:1551  
+- `madrugada.corri_para_dejarla` — juego/copy/textos.md:2125 — juego/episodio.gd:1576  
   Me corrí para dejarla pasar.
 
 ## final
@@ -1328,135 +1328,135 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   [ Radio Ruta ]  —…tres y cuarenta y uno en la ruta tres. …
 - `final.planilla_relevo_seguia` — juego/copy/textos.md:2136 — juego/episodio.gd:499  
   La planilla de relevo seguía en el mostrador, con el reng…
-- `final.planilla.titulo` — juego/copy/textos.md:2139 — juego/episodio.gd:2024  
+- `final.planilla.titulo` — juego/copy/textos.md:2139 — juego/episodio.gd:2049  
   YPN    /    Planilla de relevo
-- `final.martes_14_noviembre` — juego/copy/textos.md:2142 — juego/episodio.gd:2024  
+- `final.martes_14_noviembre` — juego/copy/textos.md:2142 — juego/episodio.gd:2049  
   Martes 14 de noviembre de 2006  Entrega     Sergio  ·  00…
-- `final.firma` — juego/copy/textos.md:2152 — juego/episodio.gd:2021  
+- `final.firma` — juego/copy/textos.md:2152 — juego/episodio.gd:2046  
   Entrega: Sergio, 00:48. Recibe: Nico. Novedades del turno…
-- `final.firma.r1` — juego/copy/textos.md:2156 — juego/episodio.gd:2021  
+- `final.firma.r1` — juego/copy/textos.md:2156 — juego/episodio.gd:2046  
   Anotar lo que pasó y firmar
-- `final.arqueo` — juego/copy/textos.md:2160 — juego/episodio.gd:2114  
+- `final.arqueo` — juego/copy/textos.md:2160 — juego/episodio.gd:2139  
   Treinta mil de súper en la cuenta del taller. El resto, e…
-- `final.arqueo.r1` — juego/copy/textos.md:2164 — juego/episodio.gd:2115  
+- `final.arqueo.r1` — juego/copy/textos.md:2164 — juego/episodio.gd:2140  
   Cerrar la caja y terminar el turno
-- `final.arqueo.r2` — juego/copy/textos.md:2168 — juego/episodio.gd:2115  
+- `final.arqueo.r2` — juego/copy/textos.md:2168 — juego/episodio.gd:2140  
   Todavía no
-- `final.diario.fecha_texto` — juego/copy/textos.md:2172 — juego/episodio.gd:1850  
+- `final.diario.fecha_texto` — juego/copy/textos.md:2172 — juego/episodio.gd:1875  
   VIERNES 17 DE NOVIEMBRE DE 2006
-- `final.diario.titular` — juego/copy/textos.md:2175 — juego/episodio.gd:1850  
+- `final.diario.titular` — juego/copy/textos.md:2175 — juego/episodio.gd:1875  
   Buscan a una mujer que viajaba por la ruta 3
-- `final.volver_titulo` — juego/copy/textos.md:2178 — juego/episodio.gd:1856  
+- `final.volver_titulo` — juego/copy/textos.md:2178 — juego/episodio.gd:1881  
   Volver al título
-- `final.salir` — juego/copy/textos.md:2181 — juego/episodio.gd:1856  
+- `final.salir` — juego/copy/textos.md:2181 — juego/episodio.gd:1881  
   Salir
 - `final.prompt.planilla` — juego/copy/textos.md:2184 — juego/episodio.gd:213  
   Leer la planilla de relevo
-- `final.amanecer.0341` — juego/copy/textos.md:2187 — juego/episodio.gd:1569  
+- `final.amanecer.0341` — juego/copy/textos.md:2187 — juego/episodio.gd:1594  
   El Renault salió sin prender las luces. El móvil llegó on…
-- `final.amanecer.0341_sergio` — juego/copy/textos.md:2190 — juego/episodio.gd:1571  
+- `final.amanecer.0341_sergio` — juego/copy/textos.md:2190 — juego/episodio.gd:1596  
   Sergio cruzó el playón con una linterna y el handy. El Re…
-- `final.amanecer.0341_mariana` — juego/copy/textos.md:2193 — juego/episodio.gd:1573  
+- `final.amanecer.0341_mariana` — juego/copy/textos.md:2193 — juego/episodio.gd:1598  
   Llamó ella. Yo no me había movido de al lado de la caja. …
-- `final.amanecer.0352_no_abrio` — juego/copy/textos.md:2196 — juego/episodio.gd:1576  
+- `final.amanecer.0352_no_abrio` — juego/copy/textos.md:2196 — juego/episodio.gd:1601  
   La encontraron sentada contra la chapa del baño, del lado…
-- `final.amanecer.0430_encaro` — juego/copy/textos.md:2199 — juego/episodio.gd:1578  
+- `final.amanecer.0430_encaro` — juego/copy/textos.md:2199 — juego/episodio.gd:1603  
   Al oficial le conté lo de la F-100 gris. Tito la tenía an…
-- `final.amanecer.0430_revelo` — juego/copy/textos.md:2202 — juego/episodio.gd:1580  
+- `final.amanecer.0430_revelo` — juego/copy/textos.md:2202 — juego/episodio.gd:1605  
   Nadie le había hablado de ninguna señora esa noche. La no…
-- `final.amanecer.0430_conto` — juego/copy/textos.md:2205 — juego/episodio.gd:1582  
+- `final.amanecer.0430_conto` — juego/copy/textos.md:2205 — juego/episodio.gd:1607  
   Mariana no volvió a preguntarme por la alarma. Yo tampoco…
-- `final.amanecer.0600` — juego/copy/textos.md:2208 — juego/episodio.gd:1583  
+- `final.amanecer.0600` — juego/copy/textos.md:2208 — juego/episodio.gd:1608  
   Sergio llegó con el termo lleno. Leyó la planilla dos vec…
-- `final.amanecer.nombre` — juego/copy/textos.md:2211 — juego/episodio.gd:1584  
+- `final.amanecer.nombre` — juego/copy/textos.md:2211 — juego/episodio.gd:1609  
   AMANECER
-- `final.amanecer.frase_abrio` — juego/copy/textos.md:2214 — juego/episodio.gd:1585  
+- `final.amanecer.frase_abrio` — juego/copy/textos.md:2214 — juego/episodio.gd:1610  
   Mariana se fue a las siete, en un remís, con el ticket de…
-- `final.amanecer.frase` — juego/copy/textos.md:2217 — juego/episodio.gd:1585  
+- `final.amanecer.frase` — juego/copy/textos.md:2217 — juego/episodio.gd:1610  
   A Mariana se la llevó el móvil. Nunca supe a dónde.
-- `final.seguir.0540` — juego/copy/textos.md:2220 — juego/episodio.gd:1587  
+- `final.seguir.0540` — juego/copy/textos.md:2220 — juego/episodio.gd:1612  
   Terminé el arqueo. Treinta mil de súper en la cuenta del …
-- `final.seguir.0552_encaro` — juego/copy/textos.md:2223 — juego/episodio.gd:1589  
+- `final.seguir.0552_encaro` — juego/copy/textos.md:2223 — juego/episodio.gd:1614  
   No le conté a nadie lo de la F-100. Al libro de la gomerí…
-- `final.seguir.0552_conto` — juego/copy/textos.md:2226 — juego/episodio.gd:1591  
+- `final.seguir.0552_conto` — juego/copy/textos.md:2226 — juego/episodio.gd:1616  
   Por la ventanilla le había contado lo de las tres y media…
-- `final.seguir.0600` — juego/copy/textos.md:2229 — juego/episodio.gd:1592  
+- `final.seguir.0600` — juego/copy/textos.md:2229 — juego/episodio.gd:1617  
   Sergio llegó con el termo. Me preguntó cómo había ido. Le…
-- `final.seguir.nombre` — juego/copy/textos.md:2232 — juego/episodio.gd:1594  
+- `final.seguir.nombre` — juego/copy/textos.md:2232 — juego/episodio.gd:1619  
   SEGUÍ TRABAJANDO
-- `final.seguir.frase` — juego/copy/textos.md:2235 — juego/episodio.gd:1595  
+- `final.seguir.frase` — juego/copy/textos.md:2235 — juego/episodio.gd:1620  
   Todavía cobro de noche. Cuando golpean dos veces, tardo e…
-- `final.diario.cuerpo` — juego/copy/textos.md:2238 — juego/episodio.gd:1859  
+- `final.diario.cuerpo` — juego/copy/textos.md:2238 — juego/episodio.gd:1884  
   Su familia pidió colaboración para dar con el paradero de…
-- `final.diario.regional` — juego/copy/textos.md:2243 — juego/pantallas.gd:482  
+- `final.diario.regional` — juego/copy/textos.md:2243 — juego/pantallas.gd:483  
   EL REGIONAL
-- `final.diario.fecha` — juego/copy/textos.md:2246 — juego/pantallas.gd:483  
+- `final.diario.fecha` — juego/copy/textos.md:2246 — juego/pantallas.gd:484  
   {fecha}   ·   Edición del sur
-- `final.diario.policiales_ruta_3` — juego/copy/textos.md:2249 — juego/pantallas.gd:486  
+- `final.diario.policiales_ruta_3` — juego/copy/textos.md:2249 — juego/pantallas.gd:487  
   POLICIALES   /   RUTA 3
-- `final.diario.cualquier_dato_comisaria` — juego/copy/textos.md:2252 — juego/pantallas.gd:493  
+- `final.diario.cualquier_dato_comisaria` — juego/copy/textos.md:2252 — juego/pantallas.gd:494  
   Cualquier dato, a la comisaría más cercana o al 911.
-- `final.diario.seguir` — juego/copy/textos.md:2255 — juego/pantallas.gd:494  
+- `final.diario.seguir` — juego/copy/textos.md:2255 — juego/pantallas.gd:495  
   E   Seguir
-- `final.turno_noche` — juego/copy/textos.md:2258 — juego/pantallas.gd:502  
+- `final.turno_noche` — juego/copy/textos.md:2258 — juego/pantallas.gd:503  
   TURNO NOCHE
-- `final.pie` — juego/copy/textos.md:2261 — juego/pantallas.gd:509  
+- `final.pie` — juego/copy/textos.md:2261 — juego/pantallas.gd:510  
   Prueba {version}   ·   Ruta 3, km 412   ·   14 NOV 2006
 
 ## quien
 
-- `quien.sergio` — juego/copy/textos.md:2269 — juego/episodio.gd:960, juego/episodio.gd:968, juego/episodio.gd:976, juego/episodio.gd:984, juego/episodio.gd:993, juego/episodio.gd:2012  
+- `quien.sergio` — juego/copy/textos.md:2269 — juego/episodio.gd:985, juego/episodio.gd:993, juego/episodio.gd:1001, juego/episodio.gd:1009, juego/episodio.gd:1018, juego/episodio.gd:2037  
   Sergio
-- `quien.mariana` — juego/copy/textos.md:2272 — juego/episodio.gd:917, juego/episodio.gd:1045, juego/episodio.gd:1064, juego/episodio.gd:1145, juego/episodio.gd:2029, juego/episodio.gd:2043, juego/episodio.gd:2129  
+- `quien.mariana` — juego/copy/textos.md:2272 — juego/episodio.gd:942, juego/episodio.gd:1070, juego/episodio.gd:1089, juego/episodio.gd:1170, juego/episodio.gd:2054, juego/episodio.gd:2068, juego/episodio.gd:2154  
   Mariana
-- `quien.surtidor_2_super` — juego/copy/textos.md:2275 — juego/episodio.gd:2065  
+- `quien.surtidor_2_super` — juego/copy/textos.md:2275 — juego/episodio.gd:2090  
   Surtidor 2   /   Súper
-- `quien.caja_cuenta_taller` — juego/copy/textos.md:2278 — juego/episodio.gd:2101  
+- `quien.caja_cuenta_taller` — juego/copy/textos.md:2278 — juego/episodio.gd:2126  
   Caja  /  Cuenta del taller
-- `quien.ruben` — juego/copy/textos.md:2281 — juego/episodio.gd:2058  
+- `quien.ruben` — juego/copy/textos.md:2281 — juego/episodio.gd:2083  
   Rubén
-- `quien.camionero` — juego/copy/textos.md:2284 — juego/episodio.gd:1036, juego/episodio.gd:1381, juego/episodio.gd:1465  
+- `quien.camionero` — juego/copy/textos.md:2284 — juego/episodio.gd:1061, juego/episodio.gd:1406, juego/episodio.gd:1490  
   El camionero
-- `quien.sergio_telefono` — juego/copy/textos.md:2287 — juego/episodio.gd:1006, juego/episodio.gd:1013, juego/episodio.gd:1164, juego/episodio.gd:1176, juego/episodio.gd:1448  
+- `quien.sergio_telefono` — juego/copy/textos.md:2287 — juego/episodio.gd:1031, juego/episodio.gd:1038, juego/episodio.gd:1189, juego/episodio.gd:1201, juego/episodio.gd:1473  
   Sergio  /  Por teléfono
-- `quien.muchacho_telefono` — juego/copy/textos.md:2290 — juego/episodio.gd:1020, juego/episodio.gd:1455  
+- `quien.muchacho_telefono` — juego/copy/textos.md:2290 — juego/episodio.gd:1045, juego/episodio.gd:1480  
   Un muchacho  /  Por teléfono
-- `quien.hombre` — juego/copy/textos.md:2293 — juego/episodio.gd:1085, juego/episodio.gd:1106, juego/episodio.gd:2160, juego/episodio.gd:2170, juego/episodio.gd:2175  
+- `quien.hombre` — juego/copy/textos.md:2293 — juego/episodio.gd:1110, juego/episodio.gd:1131, juego/episodio.gd:2185, juego/episodio.gd:2195, juego/episodio.gd:2200  
   El hombre
-- `quien.mariana_telefono` — juego/copy/textos.md:2296 — juego/episodio.gd:653, juego/episodio.gd:1096, juego/episodio.gd:1098, juego/episodio.gd:2188  
+- `quien.mariana_telefono` — juego/copy/textos.md:2296 — juego/episodio.gd:653, juego/episodio.gd:1121, juego/episodio.gd:1123, juego/episodio.gd:2213  
   Mariana  /  Por teléfono
-- `quien.voz_desde_costado` — juego/copy/textos.md:2299 — juego/episodio.gd:653, juego/episodio.gd:1972  
+- `quien.voz_desde_costado` — juego/copy/textos.md:2299 — juego/episodio.gd:653, juego/episodio.gd:1997  
   Una voz  /  Desde el costado
-- `quien.voz_otro_lado_chapa` — juego/copy/textos.md:2302 — juego/episodio.gd:653, juego/episodio.gd:1958  
+- `quien.voz_otro_lado_chapa` — juego/copy/textos.md:2302 — juego/episodio.gd:653, juego/episodio.gd:1983  
   Una voz  /  Al otro lado de la chapa
-- `quien.nico` — juego/copy/textos.md:2305 — juego/episodio.gd:1124, juego/episodio.gd:1137  
+- `quien.nico` — juego/copy/textos.md:2305 — juego/episodio.gd:1149, juego/episodio.gd:1162  
   Nico
-- `quien.fijo` — juego/copy/textos.md:2308 — juego/episodio.gd:2197  
+- `quien.fijo` — juego/copy/textos.md:2308 — juego/episodio.gd:2222  
   Fijo
-- `quien.comisaria_telefono` — juego/copy/textos.md:2311 — juego/episodio.gd:1159, juego/episodio.gd:1168  
+- `quien.comisaria_telefono` — juego/copy/textos.md:2311 — juego/episodio.gd:1184, juego/episodio.gd:1193  
   Comisaría  /  Por teléfono
-- `quien.planilla_relevo` — juego/copy/textos.md:2314 — juego/episodio.gd:2021  
+- `quien.planilla_relevo` — juego/copy/textos.md:2314 — juego/episodio.gd:2046  
   Planilla de relevo
-- `quien.caja_arqueo` — juego/copy/textos.md:2317 — juego/episodio.gd:2113  
+- `quien.caja_arqueo` — juego/copy/textos.md:2317 — juego/episodio.gd:2138  
   Caja  /  Arqueo
 - `quien.planilla_tanques` — juego/copy/textos.md:2320 — juego/tareas.gd:1135  
   Planilla de tanques  /  {tanque}
 
 ## personas
 
-- `personas.nombre.mariana` — juego/copy/textos.md:2328 — juego/personas.gd:281  
+- `personas.nombre.mariana` — juego/copy/textos.md:2328 — juego/personas.gd:283  
   Mariana
-- `personas.nombre.hombre` — juego/copy/textos.md:2331 — juego/personas.gd:283  
+- `personas.nombre.hombre` — juego/copy/textos.md:2331 — juego/personas.gd:285  
   el hombre
-- `personas.nombre.ruben` — juego/copy/textos.md:2334 — juego/personas.gd:292  
+- `personas.nombre.ruben` — juego/copy/textos.md:2334 — juego/personas.gd:294  
   Rubén
-- `personas.nombre.sergio` — juego/copy/textos.md:2337 — juego/personas.gd:301  
+- `personas.nombre.sergio` — juego/copy/textos.md:2337 — juego/personas.gd:303  
   Sergio
-- `personas.nombre.camionero` — juego/copy/textos.md:2340 — juego/personas.gd:312  
+- `personas.nombre.camionero` — juego/copy/textos.md:2340 — juego/personas.gd:314  
   el camionero
-- `personas.nombre.nico` — juego/copy/textos.md:2343 — juego/personas.gd:322  
+- `personas.nombre.nico` — juego/copy/textos.md:2343 — juego/personas.gd:324  
   Nico
-- `personas.prompt.hablar` — juego/copy/textos.md:2346 — juego/personas.gd:365  
+- `personas.prompt.hablar` — juego/copy/textos.md:2346 — juego/personas.gd:367  
   Hablar con {nombre}
 
 ## afueras
@@ -1769,55 +1769,55 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   YPN   /   {hora}
 - `guia.ronda.cuerpo` — juego/copy/textos.md:2876 — juego/episodio.gd:588  
   {objetivo}  Despertador    {despertador}  [C] Celular    …
-- `guia.accion.importe.surtidor2` — juego/copy/textos.md:2883 — juego/episodio.gd:1883  
+- `guia.accion.importe.surtidor2` — juego/copy/textos.md:2883 — juego/episodio.gd:1908  
   Elegir importe
-- `guia.accion.pico.surtidor2` — juego/copy/textos.md:2886 — juego/episodio.gd:1884  
+- `guia.accion.pico.surtidor2` — juego/copy/textos.md:2886 — juego/episodio.gd:1909  
   Devolver el pico
-- `guia.accion.patente.auto` — juego/copy/textos.md:2889 — juego/episodio.gd:1885  
+- `guia.accion.patente.auto` — juego/copy/textos.md:2889 — juego/episodio.gd:1910  
   Anotar la patente
-- `guia.accion.caja.caja` — juego/copy/textos.md:2892 — juego/episodio.gd:1886  
+- `guia.accion.caja.caja` — juego/copy/textos.md:2892 — juego/episodio.gd:1911  
   Registrar la venta
-- `guia.accion.ticket.ticket` — juego/copy/textos.md:2895 — juego/episodio.gd:1887  
+- `guia.accion.ticket.ticket` — juego/copy/textos.md:2895 — juego/episodio.gd:1912  
   Entregar el ticket
-- `guia.accion.agua.cafe` — juego/copy/textos.md:2898 — juego/episodio.gd:1888  
+- `guia.accion.agua.cafe` — juego/copy/textos.md:2898 — juego/episodio.gd:1913  
   Llenar el termo
-- `guia.accion.termo.ventana` — juego/copy/textos.md:2901 — juego/episodio.gd:1889  
+- `guia.accion.termo.ventana` — juego/copy/textos.md:2901 — juego/episodio.gd:1914  
   Pasar el termo
-- `guia.accion.visita.ventana` — juego/copy/textos.md:2904 — juego/episodio.gd:1890, juego/episodio.gd:1907  
+- `guia.accion.visita.ventana` — juego/copy/textos.md:2904 — juego/episodio.gd:1915, juego/episodio.gd:1932  
   Atender por ventanilla
-- `guia.accion.llamada.fijo` — juego/copy/textos.md:2907 — juego/episodio.gd:1891, juego/episodio.gd:1905  
+- `guia.accion.llamada.fijo` — juego/copy/textos.md:2907 — juego/episodio.gd:1916, juego/episodio.gd:1930  
   Atender el teléfono
-- `guia.accion.duda.ventana` — juego/copy/textos.md:2910 — juego/episodio.gd:1892  
+- `guia.accion.duda.ventana` — juego/copy/textos.md:2910 — juego/episodio.gd:1917  
   Responderle
-- `guia.accion.golpes.servicio` — juego/copy/textos.md:2913 — juego/episodio.gd:1893  
+- `guia.accion.golpes.servicio` — juego/copy/textos.md:2913 — juego/episodio.gd:1918  
   Escuchar detrás de la chapa
-- `guia.accion.perdida.servicio` — juego/copy/textos.md:2916 — juego/episodio.gd:1894  
+- `guia.accion.perdida.servicio` — juego/copy/textos.md:2916 — juego/episodio.gd:1919  
   Escuchar detrás de la puerta
-- `guia.accion.ruben.servicio` — juego/copy/textos.md:2919 — juego/episodio.gd:1895  
+- `guia.accion.ruben.servicio` — juego/copy/textos.md:2919 — juego/episodio.gd:1920  
   Abrirle a Rubén
-- `guia.accion.relevo.sergio` — juego/copy/textos.md:2922 — juego/episodio.gd:1896  
+- `guia.accion.relevo.sergio` — juego/copy/textos.md:2922 — juego/episodio.gd:1921  
   Hablar con Sergio
-- `guia.accion.ayuda.fijo` — juego/copy/textos.md:2925 — juego/episodio.gd:1897  
+- `guia.accion.ayuda.fijo` — juego/copy/textos.md:2925 — juego/episodio.gd:1922  
   Llamar desde el fijo
-- `guia.accion.planilla.planilla_relevo` — juego/copy/textos.md:2928 — juego/episodio.gd:1898  
+- `guia.accion.planilla.planilla_relevo` — juego/copy/textos.md:2928 — juego/episodio.gd:1923  
   Anotar la novedad y firmar
-- `guia.accion.arqueo.caja` — juego/copy/textos.md:2931 — juego/episodio.gd:1899  
+- `guia.accion.arqueo.caja` — juego/copy/textos.md:2931 — juego/episodio.gd:1924  
   Terminar el arqueo
-- `guia.accion.pedir_ayuda` — juego/copy/textos.md:2934 — juego/episodio.gd:1902  
+- `guia.accion.pedir_ayuda` — juego/copy/textos.md:2934 — juego/episodio.gd:1927  
   Pedir ayuda por el fijo
-- `guia.accion.hablarle_ventanilla` — juego/copy/textos.md:2937 — juego/episodio.gd:1909  
+- `guia.accion.hablarle_ventanilla` — juego/copy/textos.md:2937 — juego/episodio.gd:1934  
   Hablarle por la ventanilla
-- `guia.sergio_dijo_atendiera` — juego/copy/textos.md:2940 — juego/episodio.gd:1927  
+- `guia.sergio_dijo_atendiera` — juego/copy/textos.md:2940 — juego/episodio.gd:1952  
   Sergio me dijo que atendiera por el frente.
-- `guia.deje_abierta_para` — juego/copy/textos.md:2943 — juego/episodio.gd:1937  
+- `guia.deje_abierta_para` — juego/copy/textos.md:2943 — juego/episodio.gd:1962  
   La dejé abierta para que Mariana pudiera pasar.
-- `guia.mejor_cerraba_desde` — juego/copy/textos.md:2946 — juego/episodio.gd:1943  
+- `guia.mejor_cerraba_desde` — juego/copy/textos.md:2946 — juego/episodio.gd:1968  
   Mejor la cerraba desde adentro.
-- `guia.ruben_queria_decirme` — juego/copy/textos.md:2949 — juego/episodio.gd:1950  
+- `guia.ruben_queria_decirme` — juego/copy/textos.md:2949 — juego/episodio.gd:1975  
   Rubén quería decirme algo.
-- `guia.tenia_dejarla_pasar` — juego/copy/textos.md:2952 — juego/episodio.gd:1965  
+- `guia.tenia_dejarla_pasar` — juego/copy/textos.md:2952 — juego/episodio.gd:1990  
   Tenía que dejarla pasar primero.
-- `guia.despues_dos_atendia` — juego/copy/textos.md:2955 — juego/episodio.gd:2002  
+- `guia.despues_dos_atendia` — juego/copy/textos.md:2955 — juego/episodio.gd:2027  
   Después de las dos atendía por ventanilla.
 
 ## objetivo
@@ -1922,39 +1922,39 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## celular
 
-- `celular.ok_desactivar` — juego/copy/textos.md:3112 — juego/episodio.gd:856  
+- `celular.ok_desactivar` — juego/copy/textos.md:3112 — juego/episodio.gd:881  
   OK   Desactivar
-- `celular.ingresa_hora` — juego/copy/textos.md:3115 — juego/episodio.gd:856  
+- `celular.ingresa_hora` — juego/copy/textos.md:3115 — juego/episodio.gd:881  
   Ingresá la hora
-- `celular.cancele_despertador` — juego/copy/textos.md:3118 — juego/episodio.gd:870  
+- `celular.cancele_despertador` — juego/copy/textos.md:3118 — juego/episodio.gd:895  
   Cancelé el despertador.
-- `celular.proba_03_30` — juego/copy/textos.md:3121 — juego/episodio.gd:875  
+- `celular.proba_03_30` — juego/copy/textos.md:3121 — juego/episodio.gd:900  
   Probá con 03:30
-- `celular.paso_hora` — juego/copy/textos.md:3124 — juego/episodio.gd:883  
+- `celular.paso_hora` — juego/copy/textos.md:3124 — juego/episodio.gd:908  
   Ya pasó la hora
-- `celular.todavia_temprano` — juego/copy/textos.md:3127 — juego/episodio.gd:906  
+- `celular.todavia_temprano` — juego/copy/textos.md:3127 — juego/episodio.gd:931  
   Todavía es temprano
-- `celular.alarma_guardada_para` — juego/copy/textos.md:3130 — juego/episodio.gd:913, juego/episodio.gd:1070  
+- `celular.alarma_guardada_para` — juego/copy/textos.md:3130 — juego/episodio.gd:938, juego/episodio.gd:1095  
   Alarma guardada para las 03:30.
-- `celular.ok_guardar` — juego/copy/textos.md:3133 — juego/episodio.gd:929  
+- `celular.ok_guardar` — juego/copy/textos.md:3133 — juego/episodio.gd:954  
   OK   Guardar
-- `celular.hora_minutos` — juego/copy/textos.md:3136 — juego/episodio.gd:929  
+- `celular.hora_minutos` — juego/copy/textos.md:3136 — juego/episodio.gd:954  
   Hora y minutos
-- `celular.silencie_alarma` — juego/copy/textos.md:3139 — juego/episodio.gd:935  
+- `celular.silencie_alarma` — juego/copy/textos.md:3139 — juego/episodio.gd:960  
   Silencié la alarma.
-- `celular.marca` — juego/copy/textos.md:3142 — juego/pantallas.gd:395  
+- `celular.marca` — juego/copy/textos.md:3142 — juego/pantallas.gd:396  
   T E L S U R
-- `celular.pantalla` — juego/copy/textos.md:3145 — juego/pantallas.gd:398  
+- `celular.pantalla` — juego/copy/textos.md:3145 — juego/pantallas.gd:399  
   ▮▮▮   SUR     {hora}  ▰
-- `celular.despertador` — juego/copy/textos.md:3148 — juego/pantallas.gd:400  
+- `celular.despertador` — juego/copy/textos.md:3148 — juego/pantallas.gd:401  
   Despertador
-- `celular.volver` — juego/copy/textos.md:3151 — juego/pantallas.gd:405  
+- `celular.volver` — juego/copy/textos.md:3151 — juego/pantallas.gd:406  
   Volver
-- `celular.c_guardar_celular` — juego/copy/textos.md:3154 — juego/pantallas.gd:417  
+- `celular.c_guardar_celular` — juego/copy/textos.md:3154 — juego/pantallas.gd:418  
   C   /   Guardar el celular
-- `celular.borrar` — juego/copy/textos.md:3157 — juego/pantallas.gd:409  
+- `celular.borrar` — juego/copy/textos.md:3157 — juego/pantallas.gd:410  
   Borrar
-- `celular.ok` — juego/copy/textos.md:3160 — juego/pantallas.gd:409  
+- `celular.ok` — juego/copy/textos.md:3160 — juego/pantallas.gd:410  
   OK
 
 ## exploracion

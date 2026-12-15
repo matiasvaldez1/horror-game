@@ -83,6 +83,13 @@ func ejecutar():
 	var tres := [t("mariana.chapa.r1"), t("mariana.chapa.r2"), t("mariana.chapa.r3")]
 	await charla("mariana_tres", "chapa_x", t("quien.mariana"), t("mariana.taller"), tres, "mariana")
 	h.jugar()
+	# Rubén en la puerta de servicio, con los envases.
+	Escenas.iniciar(j, 6, true, false)
+	Escenas.abrir(j, "servicio")
+	await create_timer(1.0).timeout
+	var envases := [t("ruben.envases.r1")]
+	await charla("ruben", "envases_x", t("quien.ruben"), t("ruben.envases"), envases, "ruben")
+	h.jugar()
 	# El hombre en la ventanilla, a las 03:17.
 	Escenas.iniciar(j, 11, true, false)
 	await create_timer(1.0).timeout
@@ -90,6 +97,17 @@ func ejecutar():
 	await charla("hombre_tres", "agua_x", t("quien.hombre"), t("madrugada.agua"), agua, "hombre")
 	var termo: String = t("madrugada.termo.callado") + " " + t("madrugada.buscar")
 	await charla("hombre_larga", "termo_x", t("quien.hombre"), termo, [t("madrugada.termo.r1")], "hombre")
+	# El caso más alto: la línea larga, tres respuestas y letra Grande. La cara tiene que quedar libre.
+	j.hud.reescalar(j, j.hud.ESCALAS["Grande"])
+	await charla("hombre_larga_grande", "termo_x", t("quien.hombre"), termo, agua, "hombre")
+	j.hud.reescalar(j, j.hud.ESCALAS["Chico"])
+	await charla("hombre_larga_chica", "termo_x", t("quien.hombre"), termo, agua, "hombre")
+	j.hud.reescalar(j, j.hud.ESCALAS["Normal"])
+	# Con la pausa encima: la caja se esconde y quedan las barras detrás del menú.
+	j.poner_pausa(true)
+	await cuadros(3)
+	guardar("hombre_pausa")
+	j.poner_pausa(false)
 	h.jugar()
 	# El camionero del otro lado de la ventanilla, en la hora muerta.
 	Escenas.iniciar(j, 7, true, false)

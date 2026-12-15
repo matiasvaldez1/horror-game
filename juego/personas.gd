@@ -49,6 +49,8 @@ var COMENTARIOS := {
 ## Nico (su cámara) y una función que devuelve lo que tiene en la mano. Los pone atento().
 var observador: Node3D
 var _mano_de := Callable()
+## Si devuelve false para un id, ese no reacciona a la cercanía (el clímax, Nico trabajando, la inquietud).
+var _permite := Callable()
 # La máscara de las caras de foto se deforma apenas: cejas, ceño, mandíbula y el iris dentro del ojo.
 const MASCARA := """
 shader_type spatial;
@@ -1035,9 +1037,22 @@ func silaba(id: String):
 
 
 ## Nico, para reaccionar si se acerca o los mira fijo, y lo que tiene en la mano, para mirarlo de reojo.
-func atento(cam: Node3D, mano: Callable = Callable()):
+func atento(cam: Node3D, mano: Callable = Callable(), permite: Callable = Callable()):
 	observador = cam
 	_mano_de = mano
+	_permite = permite
+
+
+## Una frase dicha fuera de la caja de diálogo (las reacciones): la boca la sigue al ritmo de las letras.
+func murmurar(id: String, frase: String):
+	if not _actores.has(id):
+		return
+	var a: Actor = _actores[id]
+	if not a.raiz.visible:
+		return
+	# Una sílaba cada tres letras, a la velocidad de la caja (48 por segundo).
+	for i in mini(floori(frase.length() / 3.0), 16 - a.silabas.size()):
+		a.silabas.append(_raro(a, "labios") + i * .0625)
 
 
 func _en_mano():
@@ -1389,6 +1404,10 @@ func _cercania(a: Actor, dt: float):
 	else:
 		a.fijado_t = 0.0
 	if a.enfriar > 0.0:
+		return
+	if _permite.is_valid() and not _permite.call(a.id):
+		a.cerca_t = 0.0
+		a.fijado_t = 0.0
 		return
 	if a.cerca_t > .35:
 		_reaccionar(a, "cerca", plano)

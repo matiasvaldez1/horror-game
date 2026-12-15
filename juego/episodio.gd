@@ -175,7 +175,7 @@ func preparar(juego, actores, pantallas):
 	ui.pip.connect(audio.voz)
 	# La boca de quien habla sigue cada sílaba; si Nico se les viene encima, reaccionan.
 	ui.pip.connect(func(_voz): gente.silaba(quien))
-	gente.atento(j.nico.cam, func(): return j.objetos.mano)
+	gente.atento(j.nico.cam, func(): return j.objetos.mano, reacciona)
 	gente.reaccion.connect(comentar)
 	ui.tecla_celular.connect(teclear)
 	# En la portada, Esc no cierra el juego: lleva el cursor a «Salir».
@@ -666,6 +666,31 @@ func comentar(id: String, texto: String):
 		return
 	hud.aviso(texto, 2.6)
 	audio.voz({"sergio": "diego", "cliente": "ruben"}.get(id, id))
+	gente.murmurar(id, texto)
+
+
+## Si alguien puede quejarse de que Nico se le viene encima. En el clímax, con Nico trabajando o con
+## algo de la inquietud en marcha sería absurdo: ni la frase ni el paso atrás. El hombre sí (solo mira).
+func reacciona(id: String) -> bool:
+	if id == "hombre":
+		return true
+	if CLIMA.has(etapa) or trabajando():
+		return false
+	return not j.inquietud.en_curso()
+
+
+## Nico con las manos en algo del turno: trapeando, reponiendo, midiendo, tomando mate, mirando un
+## objeto de cerca o moviendo el auto.
+func trabajando() -> bool:
+	var t = j.tareas
+	return (
+		t.frotando
+		or t._reponiendo != ""
+		or (t._medicion != null and t._medicion.is_valid())
+		or j.objetos.sorbiendo()
+		or j.objetos.mirando
+		or j.playa.moviendo
+	)
 
 
 ## Gesto que acompaña cada línea. Las líneas sin entrada eligen por el texto.
