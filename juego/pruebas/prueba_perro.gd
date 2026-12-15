@@ -235,7 +235,15 @@ func ejecutar():
 	# Con la ruta abierta la pelota cae en el asfalto, lejos: camina hasta el borde y recién ahí gime.
 	verificar(await hasta(func(): return "gemido" in p.oidas, 20.0), "no gime con la pelota perdida")
 	verificar(await hasta(func(): return p.estado == "pasear", 20.0), "no vuelve a pasear después de rendirse")
+	# Mirando a la ruta tiene la cucha a la vista: no la repone delante de él.
 	pararse(Vector3(8, 0, 6), Vector3(8, 1.6, 0))
+	p._reponer = .1
+	await cuadros(10)
+	verificar(
+		p.pelota.global_position.distance_to(p.CUCHA) > 3.0,
+		"la pelota apareció en la cucha a la vista de Nico: " + str(p.pelota.global_position)
+	)
+	pararse(Vector3(8, 0, 6), Vector3(8, 1.6, 12))
 	p._reponer = .1
 	await cuadros(10)
 	verificar(
@@ -258,6 +266,22 @@ func ejecutar():
 	verificar(
 		p.pelota.global_position.distance_to(p.CUCHA) < 1.2,
 		"la pelota del pueblo no volvió a la cucha: " + str(p.pelota.global_position)
+	)
+	# Arriba del mostrador, adentro del shop: no cuenta como perdida ni se mueve sola.
+	pararse(Vector3(0, 0, 2.5), Vector3(1, 1, 1.5))
+	p._reponer = -1.0
+	p.pelota.global_position = Vector3(1, 1.0, 1.5)
+	p.pelota.linear_velocity = Vector3.ZERO
+	await cuadros(180)
+	verificar(p._quieta > 2.0, "la pelota del mostrador no se quedó quieta")
+	verificar(p._reponer < 0.0, "la pelota del mostrador quedó para reponer")
+	pararse(Vector3(8, 0, 6), Vector3(8, 1.6, 12))
+	var sobre: Vector3 = p.pelota.global_position
+	p._reponer = .1
+	await cuadros(10)
+	verificar(
+		p.pelota.global_position.distance_to(sobre) < .3,
+		"la pelota del mostrador se fue sola a la cucha: " + str(p.pelota.global_position)
 	)
 	p._ganas = ganas
 	# En el techo no se alcanza; adentro del shop lo espera en la puerta.

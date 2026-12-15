@@ -1522,6 +1522,11 @@ func _quiere_jugar() -> bool:
 	return _alcanzable(pelota.global_position) == "si"
 
 
+## Bajo techo de un local, en el piso o arriba de un mueble: ahí la pelota no se mueve sola.
+func _en_local(p: Vector3) -> bool:
+	return p.y > -.5 and p.y < 3.3 and j.interior(p)
+
+
 ## "si", "adentro" (en un local) o "no" (techo, ruta, fuera del alambrado o encerrada).
 func _alcanzable(p: Vector3) -> String:
 	if p.y > .45 or p.y < -.5:
@@ -1568,6 +1573,7 @@ func _vigilar_pelota(dt: float):
 		and _reponer < 0.0
 		and not _jugando()
 		and _alcanzable(pelota.global_position) == "no"
+		and not _en_local(pelota.global_position)
 	):
 		_reponer = azar.randf_range(35.0, 50.0)
 
@@ -1949,10 +1955,16 @@ func _reponer_pelota(dt: float):
 	if j.objetos.mano == pelota or _en_boca:
 		_reponer = -1.0
 		return
-	if _alcanzable(pelota.global_position) == "si":
+	if _alcanzable(pelota.global_position) == "si" or _en_local(pelota.global_position):
 		_reponer = -1.0
 		return
-	if j.nico.global_position.distance_to(CUCHA) < 7.0:
+	# Ni la cucha ni la pelota a la vista de Nico: si no, se vería desaparecer.
+	if (
+		j.nico.global_position.distance_to(CUCHA) < 7.0
+		or j.nico.global_position.distance_to(pelota.global_position) < 7.0
+		or _a_la_vista(pelota.global_position)
+		or _a_la_vista(CUCHA)
+	):
 		_reponer = 5.0
 		return
 	pelota.freeze = false
@@ -1961,6 +1973,11 @@ func _reponer_pelota(dt: float):
 	pelota.angular_velocity = Vector3.ZERO
 	pelota.sleeping = false
 	_reponer = -1.0
+
+
+func _a_la_vista(p: Vector3) -> bool:
+	var cam: Camera3D = j.nico.cam
+	return cam.global_position.distance_to(p) < 25.0 and not cam.is_position_behind(p) and cam.is_position_in_frustum(p)
 
 
 # --- Modos de la historia ---
@@ -2318,7 +2335,7 @@ func simular(dt: float):
 			"prompt",
 			(
 				Copy.t("perro.prompt.darle_pelota")
-				if j.objetos.mano == pelota
+				if j.objetos.mano == pelota and _modo not in ["inquieto", "oculto"]
 				else (Copy.t("perro.acariciar_chiquito") if _sabe_nombre else Copy.t("perro.acariciar_perro"))
 			)
 		)
