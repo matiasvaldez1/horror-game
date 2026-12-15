@@ -14,6 +14,10 @@ var papel: Node3D
 var ticket: Area3D
 var radio: Node3D
 var _elapsed := 0.0
+var reloj_hud: Label
+var _hora_pintada := ""
+var _horario := Node3D.new()
+var _minutero := Node3D.new()
 ## Lugares de la cigarrera y las heladeras que se pueden vaciar uno por uno (mostrador.gd):
 ## zona, marca, centro del envase y las instancias de los lotes que lo dibujan.
 var lugares: Array = []
@@ -35,6 +39,8 @@ func build(geometry) -> void:
 	_cigarrera()
 	_posters()
 	_afiches()
+	_reloj_redondo()
+	_banderines()
 	_finish_batches()
 	g.fundir(self)
 
@@ -623,6 +629,85 @@ func _arbolitos() -> void:
 		g.etiqueta(self, Vector3(1.48, 1.47, zz), Vector2(0.07, 0.12), "arbolito", PI / 2 + _rng.randf_range(-0.3, 0.3))
 
 
+## Reloj de cocina a cuerda, detrás de la caja. El eje local Z sale hacia el shop.
+func _reloj_redondo():
+	var base := Node3D.new()
+	add_child(base)
+	base.name = "Reloj"
+	base.position = Vector3(-.27, 2.41, 4.91)
+	base.rotation.y = PI
+	for aro in [
+		[.274, .06, .0, "#173670"],
+		[.252, .011, .035, "#9d8b5a"],
+		[.239, .008, .042, "#e8dfc1"],
+		[.015, .021, .073, "#a83527"]
+	]:
+		var disco: MeshInstance3D = g.cyl(base, Vector3(0, 0, aro[2]), aro[0], aro[1], aro[3], 32)
+		disco.rotation.x = PI / 2
+		disco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in 60:
+		var angulo := -TAU * i / 60.0
+		var hora := i % 5 == 0
+		var dir := Vector3.UP.rotated(Vector3.BACK, angulo)
+		var marca := dir * (.207 if hora else .218)
+		var largo := Vector3(.012, .033, .002) if hora else Vector3(.005, .012, .002)
+		g.box(base, marca + Vector3.BACK * .049, largo, "#253446").rotation.z = angulo
+		if i % 15 == 0:
+			var numero := str(i / 5 if i else 12)
+			g.label(base, numero, dir * .142 + Vector3.BACK * .053, .06 if i else .098, "#192f43")
+	g.fundir(base)
+	for aguja in [_horario, _minutero]:
+		base.add_child(aguja)
+		var hora: bool = aguja == _horario
+		var largo := .133 if hora else .2
+		g.box(
+			aguja,
+			Vector3(0, largo * .5 - .021, .055 if hora else .063),
+			Vector3(.022 if hora else .013, largo, .005),
+			"#101824" if hora else "#ac3022"
+		)
+
+
+func _sincronizar_reloj():
+	if not reloj_hud or _hora_pintada == reloj_hud.text:
+		return
+	_hora_pintada = reloj_hud.text
+	var partes := _hora_pintada.split(":")
+	if partes.size() != 2:
+		return
+	var minutos := int(partes[1])
+	_horario.rotation.z = -TAU * ((int(partes[0]) % 12) + minutos / 60.0) / 12.0
+	_minutero.rotation.z = -TAU * minutos / 60.0
+
+
+## Banderines de tela colgados de una piola en la ventanilla. Las dos caras
+## quedan visibles desde el playón y desde la caja.
+func _banderines():
+	var desde := Vector3(-2.21, 2.45, -3.887)
+	var anterior := desde
+	for i in 8:
+		var parte := (i + 1) / 8.0
+		var extremo := desde + Vector3(1.45 * parte, -.11 * sin(PI * parte), 0)
+		var entre := (anterior + extremo) * .5
+		var giro := atan2(extremo.y - anterior.y, extremo.x - anterior.x)
+		g.box(self, entre, Vector3(extremo.distance_to(anterior), .007, .007), "#b9a691").rotation.z = giro
+		anterior = extremo
+		if i % 2 == 0:
+			continue
+		var bandera := Node3D.new()
+		add_child(bandera)
+		bandera.name = "Banderin%d" % i
+		bandera.position = entre
+		bandera.rotation = Vector3(-.1, .035 * (i - 4), giro * .5)
+		for k in 3:
+			g.box(
+				bandera, Vector3(0, -.022 - k * .043, 0), Vector3(.211, .043, .003), "#f5eee0" if k == 1 else "#6facd1"
+			)
+		var sol: MeshInstance3D = g.cyl(bandera, Vector3(0, -.065, 0), .018, .009, "#e39b29", 12)
+		sol.rotation.x = PI / 2
+		g.fundir(bandera)
+
+
 func _posters() -> void:
 	_afiche("promo_cafe", 4.924, 1.917, -1.833, ESTE, 0.978, 1.383)
 	# Calendario de la gomería, con el 1 de noviembre de 2006 en miércoles.
@@ -728,7 +813,6 @@ func _afiches() -> void:
 
 func _connect_feed(screen: MeshInstance3D) -> void:
 	if DisplayServer.get_name() == "headless":
-		set_process(false)
 		return
 	_pos_monitor = screen.global_position
 	_crt = SubViewport.new()
@@ -768,8 +852,11 @@ func senal(textura: Texture2D):
 
 
 func _process(delta: float) -> void:
+	_sincronizar_reloj()
+	if not _crt:
+		return
 	_elapsed += delta
-	if _elapsed >= 1.0 / 6.0 and _crt:
+	if _elapsed >= 1.0 / 6.0:
 		# En Compatibility, cada refresco del CRT puede proyectar las luces de su cámara
 		# sobre el asfalto cuando la vista principal mira hacia el campo. La pantalla
 		# apunta a +Z. Desde atrás sólo hace falta dibujar si estamos grabando la visita.

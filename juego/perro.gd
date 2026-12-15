@@ -231,6 +231,10 @@ var _meta := Vector3.ZERO
 var _foco = null
 var _ladridos := 0
 var _alerta := 0.0
+## Sólo cuentan las veces que Chiquito se arrima por su cuenta. Cada tiro de Nico
+## sigue teniendo devolución, incluso cuando ya se agotaron las invitaciones.
+var iniciativas := 0
+const MAX_INICIATIVAS := 2
 var _ganas := 25.0
 var _afuera_t := 0.0
 var _en_boca := false
@@ -1258,6 +1262,18 @@ func _bajo_techo(p: Vector3) -> bool:
 	return absf(p.x) < 7.6 and p.z > -13.1 and p.z < -6.9
 
 
+## Le deja el paso libre a quien llega, también antes de que empiece la charla.
+func _hay_visita() -> bool:
+	if j.vecinos and j.vecinos.llega_pasajero():
+		return true
+	var h = j.historia
+	if not h.activo:
+		return false
+	if h.etapa == "tareas":
+		return h.cliente not in ["", "listo"] or h.vida not in ["", "listo"] or j.gente.en_camino("ruben")
+	return h.etapa not in ["turno", "cierre"]
+
+
 func _pensar(dt: float):
 	_t += dt
 	_ganas -= dt
@@ -1277,7 +1293,8 @@ func _pensar(dt: float):
 	_sed -= dt
 	if _alerta > 0.0:
 		_alerta -= dt
-	_vigilar_pelota(dt)
+	var descanso: bool = j.nico.sentado or j.nico.velocidad_bici > 0 or (_modo == "libre" and _hay_visita())
+	_vigilar_pelota(dt, descanso)
 	if _reponer >= 0.0:
 		_reponer_pelota(dt)
 	_auto()
@@ -1297,9 +1314,9 @@ func _pensar(dt: float):
 		animo = "alerta"
 	if _modo == "oculto":
 		animo = "miedo"
-	# Sentarse corta incluso una entrega en curso. Los avisos de la historia y
+	# Una visita corta incluso una entrega en curso. Los avisos de la historia y
 	# la maniobra para esquivar un auto conservan la prioridad.
-	if j.nico.sentado and _modo == "libre" and estado not in ["ladrar", "huir", "descansar"]:
+	if descanso and _modo == "libre" and estado not in ["ladrar", "huir", "descansar"]:
 		_cambiar("descansar")
 		_mirar = null
 		_parar()
@@ -1307,7 +1324,7 @@ func _pensar(dt: float):
 			_ir(CUCHA, 1.6)
 	match estado:
 		"descansar":
-			_descansar()
+			_descansar(descanso)
 		"pasear":
 			_pasear(dt)
 		"seguir":
@@ -1364,34 +1381,40 @@ func _volver():
 			_cambiar("pasear")
 
 
-func _descansar():
+func _descansar(descanso: bool):
 	_afuera_t = 0.0
 	_ganas = maxf(_ganas, 25.0)
 	# Si ya la traía, se la lleva a la cucha y la deja ahí sin empujarla hacia Nico.
 	if not _llego():
 		return
 	_soltar_boca(false)
-	if not j.nico.sentado:
+	if not descanso:
 		_volver()
 	elif _v < .05:
 		_poner("echado", .8)
 
 
 func _pasear(dt: float):
-	if _quiere_jugar():
+	var puede_acercarse: bool = iniciativas < MAX_INICIATIVAS and _ganas <= 0.0 and j.ui.modo == "" and j.lectura == ""
+	if puede_acercarse and _quiere_jugar():
+		iniciativas += 1
+		_ganas = 100.0
 		_cambiar("a_pelota")
 		return
 	# Nico afuera y cerca: a veces se le pega un rato.
 	if (
-		_sub == 0
+		puede_acercarse
+		and _sub == 0
 		and _nico_afuera()
-		and _afuera_t > 3.0
+		and _afuera_t > 6.0
 		and _dist_nico() < 14.0
 		and _t > 1.0
 		and azar.randf() < dt * .05
 	):
+		iniciativas += 1
+		_ganas = 100.0
 		_cambiar("seguir")
-		_espera = azar.randf_range(18.0, 40.0)
+		_espera = azar.randf_range(7.0, 12.0)
 		return
 	match _sub:
 		0:
@@ -1512,9 +1535,6 @@ func _seguir(dt: float):
 	_espera -= dt
 	if _sacudir > 0.0:
 		return
-	if _quiere_jugar():
-		_cambiar("a_pelota")
-		return
 	if not _nico_afuera() or _espera <= 0.0 or _dist_nico() > 18.0:
 		_cambiar("pasear")
 		_espera = azar.randf_range(2.0, 6.0)
@@ -1571,12 +1591,12 @@ func _alcanzable(p: Vector3) -> String:
 	return "si"
 
 
-func _vigilar_pelota(dt: float):
+func _vigilar_pelota(dt: float, descanso: bool):
 	var en_mano: bool = j.objetos.mano == pelota
 	if _en_boca and (en_mano or not pelota.freeze):
 		_en_boca = false
 		_mastica = false
-	if not j.nico.sentado:
+	if not descanso:
 		if _sostenida and not en_mano and not _en_boca:
 			if pelota.linear_velocity.length() > 1.5:
 				_al_tirar()
@@ -1777,14 +1797,9 @@ func _ofrecer(dt: float):
 		if _t > 2.2:
 			_poner("sentado", .5)
 			_sub = 3
-	else:
-		if azar.randf() < dt * .12 and j.ui.modo == "":
-			_voz("juego", cabeza.global_position)
-	if _sub >= 1:
-		if _dist_a_pelota() > 2.5 and _quieta > .5:
-			_cambiar("a_pelota")
-		elif _t > ESPERA_TIRO or (not _nico_afuera() and _t > 6.0):
-			_cambiar("echado_pelota")
+	# La deja una vez. Que ruede sola no equivale a que Nico la haya tirado.
+	if _sub >= 1 and (_t > ESPERA_TIRO or (not _nico_afuera() and _t > 6.0)):
+		_cambiar("echado_pelota")
 
 
 func _espera_tiro(dt: float):

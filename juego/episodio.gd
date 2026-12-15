@@ -894,7 +894,7 @@ var OBJETIVO_FALTA := {
 func objetivo(e: String) -> String:
 	# Mariana ya está en el auto: no hay entrada que dejar libre.
 	if e == "descanso" and tramo > 0:
-		return ""
+		return indicacion_descanso() if tramo == 2 else ""
 	if e not in ["turno", "tareas"]:
 		return OBJETIVOS.get(e, "")
 	var faltan: Array[String] = j.tareas.faltan(e)
@@ -909,27 +909,69 @@ func objetivo(e: String) -> String:
 	return OBJETIVOS[e]
 
 
+func indicacion_descanso() -> String:
+	if j.paseo.estado == "llevando":
+		return Copy.t("ronda.salir")
+	if j.paseo.estado == "pedido":
+		return Copy.t("paseo.disponible")
+	return Copy.t("mariana.descanso")
+
+
 func ronda():
-	if etapa in SOLO_LISTA or etapa in SIN_AVISO:
-		j.tareas.leer()
-		return
-	var texto: String = OBJETIVOS.get(etapa, Copy.t("guia.ronda.sin_objetivo"))
-	if etapa == "cierre" and not abierta("servicio") and not abierta("frente"):
-		texto = Copy.t("guia.ronda.cerraste")
-	if etapa == "importe":
-		texto += "\n\n" + Copy.t("guia.ronda.importe")
-	if etapa == "caja":
-		texto += "\n\n" + Copy.t("guia.ronda.patente")
-	if etapa == "favor":
-		texto += "\n\n" + Copy.t("guia.ronda.favor")
-	var dato := Copy.t("guia.ronda.alarma_activada") if programada else Copy.t("guia.ronda.alarma_sin_programar")
-	if sono:
-		dato = Copy.t("guia.ronda.alarma_sonando") if tocando else Copy.t("guia.ronda.alarma_silenciada")
-	j.ver(
-		"ronda",
-		Copy.t("guia.ronda.titulo", {"hora": hud.reloj.text}),
-		Copy.t("guia.ronda.cuerpo", {"objetivo": texto, "despertador": dato})
-	)
+	var lista := etapa in SOLO_LISTA or etapa in SIN_AVISO
+	var filas := PackedStringArray()
+	var objetivo_actual: String = OBJETIVOS.get(etapa, "")
+	if etapa == "descanso" and tramo == 2:
+		objetivo_actual = Copy.t("ronda.descanso")
+	elif etapa == "importe":
+		objetivo_actual = Copy.t("guia.ronda.importe")
+	elif etapa == "caja":
+		objetivo_actual += "\n" + Copy.t("guia.ronda.patente")
+	elif etapa == "favor":
+		objetivo_actual = Copy.t("guia.ronda.favor")
+	elif etapa == "cierre" and not abierta("servicio") and not abierta("frente"):
+		objetivo_actual = Copy.t("guia.ronda.cerraste")
+	if etapa in ["turno", "tareas"]:
+		objetivo_actual = ""
+		if llama != "":
+			objetivo_actual = Copy.t("guia.accion.llamada.fijo")
+		elif cliente in ["espera", "busca", "cobrar", "charla"]:
+			objetivo_actual = Copy.t("ronda.ventanilla")
+		elif j.tareas.obligatorias(etapa):
+			objetivo_actual = Copy.t("ronda.espera") if etapa == "turno" else Copy.t("objetivo.tareas.listo")
+	if etapa in SIN_AVISO or etapa == "salto":
+		objetivo_actual = ""
+	if objetivo_actual != "":
+		filas.append(objetivo_actual)
+	var titulos := {
+		"basura": Copy.t("lista.corto.basura"),
+		"trapear": Copy.t("lista.corto.trapear"),
+		"reponer": Copy.t("ronda.reponer"),
+		"tanques": Copy.t("lista.corto.tanques")
+	}
+	var tareas := PackedStringArray()
+	for id in titulos:
+		if not j.tareas.hecho[id]:
+			tareas.append("%s    %s" % [titulos[id], j.tareas.avance(id)])
+	if tareas.is_empty():
+		tareas.append(Copy.t("ronda.lista_hecha"))
+	filas.append("\n".join(tareas))
+	if etapa not in SIN_AVISO and etapa not in ["cierre", "salto"]:
+		if j.paseo.estado == "pedido":
+			filas.append(Copy.t("paseo.disponible"))
+		elif j.paseo.estado == "llevando":
+			filas.append(
+				(
+					Copy.t("ronda.entrega", {"bolso": j.paseo.tecla()})
+					if j.paseo.libre()
+					else Copy.t("ronda.entrega_espera")
+				)
+			)
+		elif j.paseo.estado == "llama" and j.paseo.atiende():
+			filas.append(Copy.t("paseo.atender"))
+	if programada and not sono:
+		filas.append(Copy.t("guia.ronda.alarma_activada"))
+	j.ver("lista" if lista else "ronda", Copy.t("guia.ronda.titulo", {"hora": hud.reloj.text}), "\n\n".join(filas))
 
 
 func abierta(id: String) -> bool:
@@ -1147,6 +1189,7 @@ func guardar(punto := "salto"):
 	datos.set_value("noche", "mostrador", j.mostrador.estado())
 	datos.set_value("noche", "mate", j.mate.estado())
 	datos.set_value("noche", "paseo", j.paseo.guardar())
+	datos.set_value("noche", "iniciativas_perro", j.perro.iniciativas)
 	datos.set_value("noche", "jugado", jugado)
 	datos.set_value("noche", "hallazgos", j.afueras.estado() if j.afueras else [])
 	datos.set_value("noche", "inquietud", j.inquietud.estado())
@@ -1283,6 +1326,7 @@ func temprano(punto: String, n: Dictionary):
 		j.afueras.restaurar(_lista(n, "hallazgos"))
 	j.inquietud.restaurar(_dic(n, "inquietud"))
 	j.paseo.restaurar(_dic(n, "paseo"))
+	j.perro.iniciativas = clampi(int(n.get("iniciativas_perro", 0)), 0, j.perro.MAX_INICIATIVAS)
 	j.mostrador.restaurar(_dic(n, "mostrador"))
 	j.tareas.restaurar(_dic(n, "tareas"))
 	j.gomeria.pista = bool(n.get("gomeria", false))
@@ -1369,6 +1413,7 @@ func madrugada(n: Dictionary) -> bool:
 		j.afueras.restaurar(_lista(n, "hallazgos"))
 	j.inquietud.restaurar(_dic(n, "inquietud"))
 	j.paseo.restaurar(_dic(n, "paseo"))
+	j.perro.iniciativas = clampi(int(n.get("iniciativas_perro", 0)), 0, j.perro.MAX_INICIATIVAS)
 	var anafe: bool = j.mate.envejecer()
 	manos_libres()
 	# Heladeras y cajón cerrados, la bandeja vacía y en los estantes falta lo que se vendió.
@@ -1485,7 +1530,7 @@ func teclear(tecla: String):
 		else:
 			hablar(
 				"despedida",
-				Copy.t("quien.mariana"),
+				Copy.t("quien.clienta"),
 				Copy.t("mariana.despedida"),
 				[Copy.t("mariana.despedida.r1")],
 				"mariana"
@@ -1617,7 +1662,7 @@ func responder(i: int):
 			despedir_cliente(true)
 		"pedido":
 			hablar(
-				"taller", Copy.t("quien.mariana"), Copy.t("mariana.taller"), [Copy.t("mariana.taller.r1")], "mariana"
+				"taller", Copy.t("quien.clienta"), Copy.t("mariana.taller"), [Copy.t("mariana.taller.r1")], "mariana"
 			)
 		"taller":
 			cambio("importe", "", Copy.t("mariana.taller.despues"))
@@ -1637,7 +1682,7 @@ func responder(i: int):
 		"favor":
 			hablar(
 				"promesa",
-				Copy.t("quien.mariana"),
+				Copy.t("quien.clienta"),
 				Copy.t("mariana.promesa"),
 				[Copy.t("mariana.promesa.r1"), Copy.t("mariana.promesa.r2")],
 				"mariana"
@@ -1648,7 +1693,7 @@ func responder(i: int):
 				medir("mariana:viaje")
 				hablar(
 					"viaje",
-					Copy.t("quien.mariana"),
+					Copy.t("quien.clienta"),
 					Copy.t("mariana.viaje"),
 					[Copy.t("mariana.viaje.r1"), Copy.t("mariana.viaje.r2")],
 					"mariana"
@@ -1657,7 +1702,7 @@ func responder(i: int):
 				cambio("favor", "", Copy.t("mariana.promesa.despues"))
 		"viaje":
 			var linea := Copy.t("mariana.madre") if i == 0 else Copy.t("mariana.desvio")
-			hablar("madre", Copy.t("quien.mariana"), linea, [Copy.t("mariana.promesa.r1")], "mariana")
+			hablar("madre", Copy.t("quien.clienta"), linea, [Copy.t("mariana.promesa.r1")], "mariana")
 		"madre":
 			cambio("favor", "", Copy.t("mariana.promesa.despues"))
 		"despedida":
@@ -1932,7 +1977,7 @@ func hora_muerta(dt: float):
 				cliente = "espera"
 				cliente_t = 0.0
 				gente.mirar("cliente", j.nico.cam)
-				audio.play_fx("nudillos", VIDRIO + Vector3.UP)
+				audio.play_fx("aplausos", VIDRIO + Vector3.UP * 1.3)
 				hud.aviso(Copy.t("camionero.golpean_ventanilla_izquierda"), 4.0)
 		"espera", "busca", "cobrar", "charla":
 			if cliente == "busca":
@@ -2623,7 +2668,7 @@ func avanzar(dt: float):
 	if not activo or j.pausa:
 		return
 	# Una salida al paraje no consume las escenas del turno mientras la caja queda sola.
-	if etapa in ["turno", "tareas"] and (j.paseo.fuera() or j.paseo.bici.montado) and not ensayo:
+	if j.paseo.libre() and (j.paseo.fuera() or j.paseo.bici.montado) and not ensayo:
 		return
 	# El viento devuelve la hoja al tope al llegar el hombre. Si Nico obstruye el
 	# vano se espera a que se aparte, sin cerrarle encima ni repetir el aviso.
@@ -2684,7 +2729,7 @@ func avanzar(dt: float):
 					cambio("turno", "", Copy.t("turno.solo"))
 		"turno":
 			# La primera media hora es tranquila: lista, mate y estación vacía.
-			# Mariana llega recién con la basura y el piso hechos, nunca por tiempo. Sin eso la hora
+			# Mariana espera la basura, el piso y la reposición. Sin eso la hora
 			# se arrastra hasta las 01:12 y espera; con eso corre hacia las 01:16 durante la calma
 			# y Mariana entra cuando Nico tiene las manos libres.
 			var listas: bool = j.tareas.obligatorias("turno")
@@ -2703,6 +2748,11 @@ func avanzar(dt: float):
 				gente.transicion("mariana", "bajar_auto")
 				caminar("mariana", [Vector3(4.01, 0, -7.08)], -.42)
 				cambio("saludo", "", Copy.t("mariana.mujer_bajo_renault"))
+		"saludo":
+			if tramo == 0 and reloj >= 4.0 and not gente.en_camino("mariana"):
+				tramo = 1
+				if j.nico.position.distance_to(CONDUCTOR) > 5.0:
+					audio.play_fx("aplausos", Vector3(4.01, 1.35, -7.08))
 		"cargando":
 			playa.carga(clampf(reloj / 4.0, .001, .99999))
 			if reloj >= 4.0:
@@ -2719,7 +2769,7 @@ func avanzar(dt: float):
 			elif tramo == 1 and not playa.moviendo:
 				tramo = 2
 				marca = reloj
-				hud.aviso(Copy.t("mariana.descanso"), 5.5)
+				hud.aviso(indicacion_descanso(), 6.0)
 			elif tramo == 2:
 				descanso(reloj - marca)
 		"ruben", "envases":
@@ -3137,7 +3187,7 @@ func accion(id: String) -> bool:
 			if etapa == "saludo":
 				hablar(
 					"pedido",
-					Copy.t("quien.mariana"),
+					Copy.t("quien.clienta"),
 					Copy.t("mariana.pedido"),
 					[Copy.t("mariana.pedido.r1")],
 					"mariana"
@@ -3250,7 +3300,7 @@ func accion(id: String) -> bool:
 					return true
 				audio.play_fx("papel", Vector3(-.84, 1.21, 2.42))
 				hablar(
-					"favor", Copy.t("quien.mariana"), Copy.t("mariana.favor"), [Copy.t("mariana.favor.r1")], "mariana"
+					"favor", Copy.t("quien.clienta"), Copy.t("mariana.favor"), [Copy.t("mariana.favor.r1")], "mariana"
 				)
 			elif etapa in ["llega", "saludo", "importe", "cargando", "pico", "patente", "caja"]:
 				hud.aviso(Copy.t("mariana.todavia_no_habia"))

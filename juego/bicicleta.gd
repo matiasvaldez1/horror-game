@@ -15,6 +15,18 @@ var optica: MeshInstance3D
 var montado := false
 var _cadena := 0.0
 var _antes := Vector3.ZERO
+var _timbre := AudioStreamPlayer3D.new()
+var _palanca := Node3D.new()
+var _golpe := 0.0
+const DURACION_SUBIDA := .63
+var _subida := 1.0
+var _inicio: Transform3D
+var _lado := 1.0
+var _pie := Vector3.ZERO
+var _asiento := Vector3.ZERO
+var _rumbo := 0.0
+var _mirada := Vector2.ZERO
+var _rodeo := Vector3.ZERO
 
 
 func tubo(a: Vector3, b: Vector3, r: float, color: String, padre: Node3D = self):
@@ -26,7 +38,7 @@ func montar(juego):
 	j = juego
 	g = j.g
 	position = ORIGEN
-	rotation.y = -PI / 2
+	rotation.y = -PI / 2 + .49
 	for z in [-.53, .53]:
 		var rueda := Node3D.new()
 		add_child(rueda)
@@ -74,7 +86,21 @@ func montar(juego):
 	g.box(self, Vector3(0, .75, .47), Vector3(.16, .025, .38), METAL)
 	tubo(Vector3(0, .75, .59), Vector3(0, .33, .53), .014, METAL)
 	g.box(self, Vector3(0, .719, .666), Vector3(.095, .048, .02), "#b11e1e", false, .55)
-	g.cyl(self, Vector3(.131, 1.163, -.36), .041, .046, METAL)
+	# Timbre cromado con palanca de pulgar al lado del puño derecho.
+	g.cyl(self, Vector3(.131, 1.144, -.36), .039, .022, NEGRO)
+	g.cyl(self, Vector3(.131, 1.165, -.36), .044, .024, "#c9c7b6", 12)
+	g.cyl(self, Vector3(.131, 1.181, -.36), .034, .011, METAL, 12)
+	g.cyl(self, Vector3(.131, 1.189, -.36), .008, .007, NEGRO)
+	add_child(_palanca)
+	_palanca.position = Vector3(.131, 1.143, -.36)
+	g.box(_palanca, Vector3(.022, 0, .038), Vector3(.018, .009, .08), METAL).rotation.y = .52
+	g.box(_palanca, Vector3(.048, .001, .074), Vector3(.035, .017, .029), NEGRO)
+	add_child(_timbre)
+	_timbre.position = _palanca.position
+	_timbre.bus = "Efectos"
+	_timbre.volume_db = -12.0
+	_timbre.unit_size = 1.5
+	_timbre.stream = _clip_timbre()
 	g.cyl(self, Vector3(0, .91, -.46), .071, .14, NEGRO).rotation.x = PI / 2
 	optica = g.cyl(self, Vector3(0, .91, -.533), .064, .012, "#efe6ba")
 	optica.rotation.x = PI / 2
@@ -90,34 +116,124 @@ func montar(juego):
 	area = g.action(self, Vector3(0, .63, 0), Vector3(.58, 1.15, 1.61), "bici", Copy.t("paseo.subir"))
 
 
-func subir():
+## Dos golpes de un timbre de acero. Los parciales inarmónicos y el batido se
+## apagan a distintas velocidades. El golpe del resorte es más débil al volver.
+func _clip_timbre() -> AudioStreamWAV:
+	const HZ := 22050
+	var datos := PackedByteArray()
+	datos.resize(HZ * 2)
+	for i in HZ:
+		var t := float(i) / HZ
+		var v := 0.0
+		for golpe in [0.0, .117]:
+			var tiempo: float = t - golpe
+			if tiempo < 0:
+				continue
+			var fase := TAU * tiempo
+			var cuerpo := .28 * sin(fase * 1579.0) + .17 * sin(fase * 1587.0)
+			var agudo := .18 * sin(fase * 3194.0) + .082 * sin(fase * 4874.0)
+			var ataque := smoothstep(0.0, .001, tiempo) * (.73 if golpe > 0 else 1.0)
+			v += ataque * (cuerpo * exp(-6.9 * tiempo) + agudo * exp(-14.0 * tiempo))
+		datos.encode_s16(i * 2, clampi(roundi(v * 32767), -32767, 32767))
+	var clip := AudioStreamWAV.new()
+	clip.mix_rate = HZ
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	clip.data = datos
+	return clip
+
+
+func tocar_timbre():
+	if not montado or _golpe > 0 or j.pausa:
+		return
+	_golpe = .27
+	_timbre.play()
+
+
+func subir() -> bool:
+	var n: CharacterBody3D = j.nico
+	if montado or j.pausa:
+		return false
+	_inicio = global_transform
+	_pie = n.global_position
+	_asiento = _inicio.origin + _inicio.basis.z * .2
+	_asiento.y = _pie.y
+	# La cápsula del jugador debe poder pasar. No mover la bici de atrás de una
+	# pared ni meter a Nico dentro de una vidriera para alcanzar el asiento.
+	if j.interior(_asiento) or n.test_move(n.global_transform, _asiento - _pie):
+		return false
+	var lado := to_local(_pie)
+	_lado = 1.0 if lado.x < 0 else -1.0
+	# Si llega de frente, rodea el manubrio por el costado más próximo.
+	_rodeo = -_inicio.basis.x * _lado * .42 * smoothstep(.0, .55, -lado.z)
+	var medio := n.global_transform
+	medio.origin = _pie.lerp(_asiento, .5) + _rodeo
+	if n.test_move(n.global_transform, medio.origin - _pie) or n.test_move(medio, _asiento - medio.origin):
+		_rodeo = Vector3.ZERO
 	j.descanso.reiniciar()
 	montado = true
+	n.velocity = Vector3.ZERO
 	j.nico.velocidad_bici = 5.6
+	j.nico.subiendo_bici = true
 	j.nico.enfocar = false
-	j.nico.cam.rotation.x = -.24
+	_subida = 0.0
+	_rumbo = n.global_rotation.y
+	_mirada = Vector2(j.nico.cam.rotation.x, j.nico.cam.position.y)
 	area.collision_layer = 0
 	optica.material_override = g.material("#ffedc6", 1.8)
 	luz.show()
-	_antes = j.nico.position
-	_seguir()
+	_antes = _pie
+	return true
 
 
 func _seguir():
 	global_transform = j.nico.global_transform
 	global_position -= global_basis.z * .2
-	global_position.y -= .012
+	global_position.y += .009
 	rotation.z = clampf(-j.nico.direccion_marcha().x * j.nico.velocity.length() * .014, -.08, .08)
+
+
+## La rueda delantera marca la dirección. Nico se acerca, pasa la pierna y
+## se acomoda en el asiento. Si algo cruza el recorrido, se queda de pie.
+func _montar(dt: float):
+	_subida = minf(1.0, _subida + dt / DURACION_SUBIDA)
+	var fase := smoothstep(0.0, 1.0, _subida)
+	var arco := sin(PI * fase)
+	var n: CharacterBody3D = j.nico
+	var destino := _pie.lerp(_asiento, fase) + _rodeo * arco
+	if n.move_and_collide(destino - n.global_position) and n.global_position.distance_to(destino) > .015:
+		bajar()
+		return
+	_antes = n.global_position
+	n.global_rotation.y = lerp_angle(_rumbo, _inicio.basis.get_euler().y, fase)
+	rotation.z = .14 * _lado * arco
+	var cam: Camera3D = j.nico.cam
+	cam.rotation.x = lerpf(_mirada.x, -.24, fase)
+	var balanceo: float = j.nico.intensidad_balanceo if j.nico.balanceo else 0.0
+	cam.position.x = _lado * .069 * arco * balanceo
+	cam.position.y = lerpf(_mirada.y, j.nico.altura - .14, fase) - .1 * arco * balanceo
+	if _subida >= 1.0:
+		j.nico.subiendo_bici = false
+		global_transform = _inicio
 
 
 func bajar():
 	if not montado:
 		return
 	montado = false
+	j.nico.cam.position.x = 0.0
+	_golpe = 0.0
+	_palanca.rotation.y = 0.0
 	j.nico.velocidad_bici = 0.0
 	j.nico.velocity = Vector3.ZERO
 	luz.hide()
 	optica.material_override = g.material("#efe6ba")
+	area.collision_layer = 2
+	if j.nico.subiendo_bici:
+		global_transform = _inicio
+		_subida = 1.0
+		j.nico.subiendo_bici = false
+		j.nico.cam.position.y = j.nico.altura
+		return
 	rotation.z = 0.0
 	# Buscar un hueco al costado, sin estacionar en una pared ni delante de Nico.
 	var shape := BoxShape3D.new()
@@ -131,7 +247,6 @@ func bajar():
 		if get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
 			global_position = punto
 			break
-	area.collision_layer = 2
 
 
 func paso(dt: float):
@@ -142,6 +257,12 @@ func paso(dt: float):
 		if j.interior(p) and p.distance_to(_antes) < 3.5:
 			j.nico.position = _antes
 		bajar()
+		return
+	if _golpe > 0.0:
+		_golpe = maxf(0.0, _golpe - dt)
+		_palanca.rotation.y = .62 * sin(PI * _golpe / .27)
+	if j.nico.subiendo_bici:
+		_montar(dt)
 		return
 	var avance: float = (p - _antes).dot(-j.nico.basis.z)
 	_antes = p

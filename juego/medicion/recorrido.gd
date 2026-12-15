@@ -872,6 +872,7 @@ func turno():
 		await usar_id("radio_dial")
 	await basura()
 	await trapear()
+	await reponer()
 	if explora():
 		await afuera_y_perro()
 		await usar(area("ruta"))
@@ -1064,7 +1065,6 @@ func tareas():
 	await pulsar(KEY_TAB)
 	await esperar(.2)
 	await atender_ui()
-	await reponer()
 	await camionero_si_hace_falta()
 	await tanques()
 	await camionero_si_hace_falta()
@@ -1082,26 +1082,25 @@ func tareas():
 
 
 func reponer():
+	if not await agarrar("caja_reposicion"):
+		return
 	for nombre in ["alfajores", "galletitas", "gaseosas"]:
 		var id: String = "hueco_" + nombre
-		for intento in 4:
-			if j.tareas.huecos[id].filas >= j.tareas.cupos(id):
-				break
-			if not await agarrar("caja_" + nombre):
-				break
-			var hueco: Area3D = j.tareas.huecos[id].area
-			if not await usar(hueco, Vector3.INF, Vector3.INF, KEY_NONE):
-				continue
-			if j.objetos.mano != objeto("caja_" + nombre):
-				problema("se me cayó la caja de %s en el camino" % nombre)
-				continue
-			tecla(KEY_E, true)
-			var fin := t + 8.0
-			while t < fin and j.tareas.huecos[id].filas < j.tareas.cupos(id):
-				await cuadro()
-			tecla(KEY_E, false)
-		await soltar()
-		await camionero_si_hace_falta()
+		var hueco: Area3D = j.tareas.huecos[id].area
+		if j.tareas.huecos[id].filas == j.tareas.cupos(id):
+			continue
+		if not await usar(hueco, Vector3.INF, Vector3.INF, KEY_NONE):
+			break
+		if j.objetos.mano != j.tareas.caja:
+			problema("se me cayó la caja de reposición en el camino")
+			break
+		boton(MOUSE_BUTTON_LEFT, true)
+		await cuadro()
+		boton(MOUSE_BUTTON_LEFT, false)
+		await esperar(.9)
+		if j.tareas.huecos[id].filas != j.tareas.cupos(id):
+			problema("no se completó el estante " + nombre)
+	await soltar()
 	await foto("reponer")
 	anotar("   reponer: hecha=%s" % j.tareas.hecho.reponer)
 

@@ -251,6 +251,10 @@ func _process(dt: float):
 		_paso_pasajero(dt, pos)
 
 
+func llega_pasajero() -> bool:
+	return _estado in ["viene", "esperando"]
+
+
 func _paso_pasajero(dt: float, pos: Vector3):
 	if not _trayecto.is_empty():
 		# Tras hablar en la banquina, retomar el tramo exacto sin cortar camino.
@@ -273,7 +277,8 @@ func _paso_pasajero(dt: float, pos: Vector3):
 				_estado = "esperando"
 				_vuelta = 55.0
 				_gente.gesto(_pasajero.id, "manos")
-				j.sonido.play_fx("nudillos", VENTANA + Vector3(0, 1.4, .67))
+				if libre and _charlas == 0:
+					j.sonido.play_fx("chiflado", VENTANA + Vector3.UP * 1.62)
 		"esperando":
 			_vuelta -= dt
 			if _vuelta <= 0.0 or not libre:
@@ -330,7 +335,7 @@ func accion(id: String) -> bool:
 			if _foto:
 				_foto = false
 				_decir(_elvira, nombre, Copy.t("vecinos.elvira_foto"), Copy.t("vecinos.elvira_foto.r1"))
-			elif _ronroneo or _avisada:
+			elif _avisada:
 				_decir(_elvira, nombre, Copy.t("vecinos.elvira_gato"), Copy.t("vecinos.elvira_gato.r1"))
 			else:
 				_decir(_elvira, nombre, Copy.t("vecinos.elvira_turno"), Copy.t("vecinos.elvira_turno.r1"))

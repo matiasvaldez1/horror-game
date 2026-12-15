@@ -300,6 +300,23 @@ func ejecutar():
 	await process_frame
 	verificar(not af._todos_pendiente, "el aviso de los diez quedó pendiente otra vez")
 
+	for par in [
+		[Vector3(-94, 0, -23), Vector3.LEFT], [Vector3(149, 0, -23), Vector3.RIGHT], [Vector3(50, 0, 134), Vector3.BACK]
+	]:
+		var limite: Vector3 = par[0]
+		var salida: Vector3 = par[1] * 5
+		verificar(af.frenar_en_la_punta(limite, salida).length() < 1.0, "no desacelera al salir")
+		verificar(af.frenar_en_la_punta(limite, -salida) == -salida, "frena al volver")
+		af._avisos.clear()
+		await pararse(limite - salida * 5)
+		await pararse(limite - salida)
+		await physics_frame
+		var clave := "borde_pueblo" if limite.z > 0 else "borde_ruta"
+		verificar(af._avisos.has(clave), "falta aviso anticipado")
+		af._avisos.clear()
+		await physics_frame
+		verificar(not af._avisos.has(clave), "aviso repetido")
+	await pararse(Vector3(0, 0, -12))
 	# 3. Bordes: desde adentro, caminar hacia afuera frena y Nico lo dice.
 	for b in af.BORDES:
 		var a2: Vector2 = b[0]

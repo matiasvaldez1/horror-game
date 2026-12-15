@@ -6,9 +6,8 @@ const ATLAS = preload("res://texturas/etiquetas.png")
 const HILO := Color("#a0b4ad")
 const BLANCO := Color("#edf1df")
 const ORO := Color("#ffca68")
-const TINTA := Color("#121d22")
-const ZONAS := [Rect2(286, 179, 279, 230), Rect2(587, 179, 279, 230), Rect2(286, 432, 580, 80)]
-var salir := Rect2(728, 537, 138, 43)
+const ZONAS := [Rect2(195, 222, 404, 56), Rect2(195, 278, 404, 56), Rect2(195, 334, 404, 56)]
+var salir := Rect2(783, 495, 170, 48)
 var sobre_salir := false
 var p
 var j
@@ -20,8 +19,8 @@ func abrir(paseo):
 	p = paseo
 	j = p.j
 	size = Vector2(1152, 648)
-	position.y = 0 if p.estado in ["pedido", "llevando", "entregado"] else 50
-	salir.position.y = 537 - 2 * position.y
+	position = Vector2.ZERO
+	aviso = ""
 	sobre_salir = false
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -152,103 +151,59 @@ func _dibujo(b, centro: Vector2, escala := 1.0):
 	draw_set_transform(Vector2.ZERO)
 
 
-func _bolsillo(i: int):
-	var r: Rect2 = ZONAS[i]
-	var x := r.position.x
-	var y := r.position.y
-	var activo := elegido == i
-	var color := ORO if activo else HILO
-	var b = p.bolsillos[i]
-	var mano = j.objetos.mano
-	var guardar: bool = p.chico(mano)
-	draw_set_transform(r.position)
-	var perfil := PackedVector2Array(
-		[Vector2(0, 0), Vector2(279, 0), Vector2(279, 209), Vector2(239, 230), Vector2(40, 230), Vector2(0, 209)]
-	)
-	draw_colored_polygon(perfil, Color("#243a49") if activo else Color("#192835"))
-	for fila in range(3, 209, 4):
-		draw_line(Vector2(1, fila), Vector2(278, fila), Color("#00000019"))
-	for k in range(1, perfil.size()):
-		var a := perfil[k].lerp(Vector2(139, 115), .055)
-		var z := perfil[(k + 1) % perfil.size()].lerp(Vector2(139, 115), .055)
-		draw_dashed_line(a, z, Color(color, .53), 1, 4)
-	draw_rect(Rect2(0, 0, 279, 5), color if activo else Color("#506571"))
-	draw_rect(Rect2(17, 16, 29, 28), color)
-	draw_set_transform(Vector2.ZERO)
-	_texto(str(i + 1), x + 17, y + 30, 29, 16, TINTA, HORIZONTAL_ALIGNMENT_CENTER)
-	var nombre := Copy.t("paseo.vacio")
-	var accion := ""
-	if b:
-		_dibujo(b, Vector2(x + 139, y + 76))
-		nombre = p.nombre(b)
-		accion = Copy.t("bolso.cambiar") if guardar else Copy.t("bolso.sacar")
-	elif guardar:
-		draw_line(Vector2(x + 127, y + 76), Vector2(x + 151, y + 76), HILO, 2)
-		draw_line(Vector2(x + 139, y + 64), Vector2(x + 139, y + 88), HILO, 2)
-		accion = Copy.t("bolso.guardar")
-	else:
-		# Una abertura vacía con la costura a la vista.
-		draw_rect(Rect2(x + 93, y + 76, 93, 6), Color("#101920"))
-		draw_dashed_line(Vector2(x + 93, y + 71), Vector2(x + 186, y + 71), HILO, 1, 4)
-	_texto(nombre, x + 14, y + 151, 251, 22, BLANCO if b else HILO, HORIZONTAL_ALIGNMENT_CENTER, j.hud.letra)
-	if p.bloqueo(i) != "":
-		accion = ""
-	_texto(accion, x + 14, y + 187, 251, 14, color, HORIZONTAL_ALIGNMENT_CENTER)
-
-
 func _draw():
 	if not j:
 		return
-	_texto(Copy.t("paseo.titulo"), 286, 128, 240, 31, BLANCO)
-	var b = j.objetos.mano
-	if b and p.chico(b):
-		_dibujo(b, Vector2(846, 125), .46)
+	var mano = j.objetos.mano
+	var guardar: bool = p.chico(mano)
+	var foto := elegido == 2
+	var b = null if foto else p.bolsillos[elegido]
+	var centro := Vector2(792, 304)
+	_texto(Copy.t("paseo.titulo"), 205, 149, 395, 31, BLANCO)
 	_texto(
-		Copy.t("bolso.mano", {"objeto": p.nombre(b)}) if b else Copy.t("bolso.libre"),
-		526,
-		130,
-		285 if b and p.chico(b) else 340,
-		18,
+		Copy.t("bolso.mano", {"objeto": p.nombre(mano)}) if mano else Copy.t("bolso.libre"),
+		600,
+		149,
+		352,
+		17,
 		HILO,
-		HORIZONTAL_ALIGNMENT_RIGHT,
-		j.hud.letra
+		HORIZONTAL_ALIGNMENT_RIGHT
 	)
-	for i in 2:
-		_bolsillo(i)
-	var nota := ""
-	if p.estado == "pedido":
-		nota = Copy.t("paseo.disponible")
-	elif p.estado == "llevando":
-		nota = Copy.t("paseo.encargo")
-	elif p.estado == "entregado":
-		nota = Copy.t("paseo.foto")
-	if nota != "":
-		var r: Rect2 = ZONAS[2]
-		draw_rect(r, Color("#eadcbb") if elegido != 2 else ORO)
-		draw_rect(Rect2(291, 432, 2, 80), Color("#ad6657"))
-		if p.estado == "entregado":
-			_texto("[3]", 300, 470, 54, 18, TINTA, HORIZONTAL_ALIGNMENT_CENTER)
-		else:
-			draw_rect(Rect2(310, 459, 36, 25), Color("#b6863f"))
-			draw_polyline(PackedVector2Array([Vector2(310, 459), Vector2(328, 474), Vector2(346, 459)]), TINTA, 1.5)
-		var lineas := nota.split("\n")
-		for i in lineas.size():
-			_texto(
-				lineas[i],
-				364,
-				472 + (i - (lineas.size() - 1) * .5) * 25,
-				484,
-				17,
-				TINTA,
-				HORIZONTAL_ALIGNMENT_LEFT,
-				j.hud.letra
-			)
+	for y in [186, 483]:
+		draw_line(Vector2(205, y), Vector2(952, y), Color("#b7cac255"))
+	for i in 3 if p.estado == "entregado" else 2:
+		var y: float = ZONAS[i].get_center().y
+		var color := BLANCO if elegido == i else HILO
+		if elegido == i:
+			draw_colored_polygon(PackedVector2Array([Vector2(184, y - 7), Vector2(195, y), Vector2(184, y + 7)]), ORO)
+		_texto("0" + str(i + 1), 205, y, 50, 16, ORO if elegido == i else HILO)
+		var nombre: String = (
+			Copy.t("paseo.foto") if i == 2 else (p.nombre(p.bolsillos[i]) if p.bolsillos[i] else Copy.t("paseo.vacio"))
+		)
+		_texto(nombre, 265, y, 345, 23, color)
 	var ayuda: String = aviso if aviso != "" else p.bloqueo(elegido)
-	if ayuda == "" and not b and not p.bolsillos[0] and not p.bolsillos[1] and elegido != 2:
-		ayuda = Copy.t("paseo.usar")
 	if ayuda == "":
-		ayuda = Copy.t("bolso.atajos")
-	var y := salir.get_center().y
-	draw_line(Vector2(286, y - 26), Vector2(866, y - 26), Color("#63716f"))
-	_texto(ayuda, 286, y, 439, 17, ORO if aviso != "" else BLANCO, HORIZONTAL_ALIGNMENT_LEFT, j.hud.letra)
-	_texto(Copy.t("bolso.cerrar"), 728, y, 138, 14, ORO if sobre_salir else HILO, HORIZONTAL_ALIGNMENT_RIGHT)
+		if foto:
+			ayuda = Copy.t("paseo.foto")
+		elif b:
+			ayuda = Copy.t("bolso.cambiar") if guardar else Copy.t("bolso.sacar")
+		elif guardar:
+			ayuda = Copy.t("bolso.guardar")
+		else:
+			ayuda = Copy.t("paseo.usar")
+	if foto and p.foto:
+		draw_rect(Rect2(681, 219, 222, 170), Color("#d4cebb"))
+		draw_texture_rect(p.foto, Rect2(686, 224, 212, 159), false)
+	elif b or guardar:
+		_dibujo(b if b else mano, centro, 2.12)
+		for y in range(196, 412, 4):
+			draw_line(Vector2(645, y), Vector2(935, y), Color("#00000016"))
+	_texto(ayuda, 615, 435, 352, 16, ORO, HORIZONTAL_ALIGNMENT_CENTER, j.hud.letra)
+	if p.estado in ["pedido", "llevando"]:
+		var nota := (Copy.t("paseo.disponible") if p.estado == "pedido" else Copy.t("paseo.encargo")).split("\n")
+		for i in nota.size():
+			_texto(
+				nota[i], 205, 419 + 25 * i, 390, 17, BLANCO if i == 0 else HILO, HORIZONTAL_ALIGNMENT_LEFT, j.hud.letra
+			)
+	_texto(Copy.t("bolso.atajos"), 205, 519, 560, 17, HILO, HORIZONTAL_ALIGNMENT_LEFT, j.hud.letra)
+	_texto(Copy.t("bolso.cerrar"), 783, 519, 170, 15, ORO if sobre_salir else HILO, HORIZONTAL_ALIGNMENT_RIGHT)

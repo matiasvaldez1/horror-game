@@ -424,7 +424,7 @@ func tareas_a_medias():
 	# La bolsa de basura en la mano cuando llega Mariana: la noche no la espera para siempre.
 	await saltar("relevo")
 	h.cambio("turno")
-	j.tareas.dar_por_hechas(["basura", "trapear"])
+	j.tareas.dar_por_hechas(["basura", "trapear", "reponer"])
 	var bolsa: RigidBody3D = null
 	for b in o.lista:
 		if b.has_meta("pose") or b.get_meta("id") == "balde":

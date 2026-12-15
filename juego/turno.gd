@@ -126,6 +126,7 @@ func _ready():
 	add_child(pantalla)
 	add_child(hud)
 	hud.montar(self)
+	local.reloj_hud = hud.reloj
 	add_child(conversacion)
 	conversacion.montar(self)
 	add_child(ui)
@@ -409,8 +410,6 @@ func pista():
 		junto = utileria.accion(mano, blanco)
 	if junto != "" and blanco and (not mano or not objetos.es_objeto(blanco) or blanco != mano):
 		texto = usar + junto
-		if junto == Copy.t("tareas.prompt.reponer") and not hud.conoce("reponer"):
-			texto += "  ·  " + Copy.t("ayuda.mantene_para_seguir")
 	# Lo que la lista muestra sin [E]: blancos de herramientas o cosas que esperan otro objeto.
 	var indicio: String = tareas.indicio(mano, blanco) if texto == "" else ""
 	if indicio == "" and texto == "":
@@ -431,7 +430,10 @@ func pista():
 		elif texto == "" and mate.indicio(mano) != "":
 			partes.append(mate.indicio(mano))
 		var generales: Array[String] = []
-		if tareas.clic(mano) != "":
+		if mano == tareas.caja and not tareas.hecho.reponer:
+			partes.append(tareas.guia_caja())
+			partes.append(hud.ayuda_general("dejar"))
+		elif tareas.clic(mano) != "":
 			# Con herramienta, una sola instrucción: el clic sostenido o el paso que falta.
 			var herramienta: String = tareas.instruccion(mano, blanco)
 			if herramienta != "":
@@ -527,9 +529,6 @@ func _input(event):
 	)
 	if lectura != "bolsillos" or not event is InputEventMouse:
 		event = nico.traducir(event)
-	# Soltar la E corta la reposición sostenida, pase lo que pase en pantalla.
-	if event is InputEventKey and event.keycode == KEY_E and not event.pressed:
-		tareas.soltar_e()
 	# Soltar Z o X corta el giro aunque la tecla se suelte en pausa o en una charla.
 	if event is InputEventKey and event.keycode in [KEY_Z, KEY_X] and not event.pressed:
 		if objetos.girando == (1.0 if event.keycode == KEY_Z else -1.0):
@@ -641,7 +640,10 @@ func _input(event):
 			return
 	if mano:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			# Las herramientas se usan con el clic sostenido, no se revolean.
+			if mano == tareas.caja and not tareas.hecho.reponer:
+				if event.pressed and _accion_con_mano(mano):
+					_usar_con_mano(mano)
+				return
 			if tareas.clic(mano) != "":
 				tareas.frotando = event.pressed
 				return
@@ -652,7 +654,6 @@ func _input(event):
 				if objetos.carga < CLIC_CORTO and _accion_con_mano(mano):
 					objetos.carga = -1.0
 					_usar_con_mano(mano)
-					tareas.soltar_e()
 				elif objetos.carga < CLIC_CORTO:
 					objetos.carga = -1.0
 				else:
@@ -707,7 +708,7 @@ func _input(event):
 			# Telemetría: con algo en la mano, E sobre un blanco que no lo acepta.
 			if is_instance_valid(blanco) and blanco != mano and blanco.has_meta("id"):
 				registro.fallida(historia, str(mano.get_meta("id", "")), str(blanco.get_meta("id")))
-			if not tareas.bloquea(mano, blanco):
+			if (mano != tareas.caja or tareas.hecho.reponer) and not tareas.bloquea(mano, blanco):
 				objetos.soltar()
 				hud.usado("dejar")
 	elif click or (tecla and event.keycode == KEY_E):

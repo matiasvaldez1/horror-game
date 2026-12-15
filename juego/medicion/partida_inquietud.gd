@@ -205,6 +205,8 @@ func turno():
 	await esperar(25)
 	j.tareas.resolver("trapear")
 	anotar("tarea trapear")
+	j.tareas.resolver("reponer")
+	anotar("tarea reponer")
 	await caminar([Vector2(2.6, 1.0), Vector2(2.6, 3.7), Vector2(-.16, 3.72)])
 
 
@@ -215,8 +217,6 @@ func hora_muerta():
 	j.cerrar()
 	await caminar([Vector2(2.6, 3.7), Vector2(3.5, 2.6), Vector2(6.8, 2.6)])
 	await esperar(30)
-	j.tareas.resolver("reponer")
-	anotar("tarea reponer")
 	await caminar([Vector2(3.5, 2.6), Vector2(2.6, 3.7), Vector2(-.16, 3.72)])
 	await esperar(30)
 	await caminar([Vector2(2.6, 3.7), Vector2(2.6, 1.0), Vector2(.0, -3.2), Vector2(.0, -5.2), Vector2(3.0, -8.0)])

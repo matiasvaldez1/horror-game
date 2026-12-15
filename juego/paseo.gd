@@ -35,7 +35,8 @@ func montar(juego):
 
 
 func libre() -> bool:
-	return not j.historia.activo or j.historia.etapa in ["turno", "tareas"]
+	var h = j.historia
+	return not h.activo or h.etapa in ["turno", "tareas"] or (h.etapa == "descanso" and h.tramo == 2)
 
 
 func fuera() -> bool:
@@ -101,14 +102,15 @@ func accion(id: String) -> bool:
 	if not j.afueras:
 		return false
 	if id == "bici":
-		if not libre() or j.nico.sentado or j.interior(j.nico.position):
+		if j.historia.activo and j.historia.etapa == "descanso" and not libre():
+			j.hud.aviso(Copy.t("objetivo.descanso"))
+		elif not libre() or j.nico.sentado or j.interior(j.nico.position):
 			j.hud.aviso(Copy.t("paseo.ahora_no"))
 		elif j.objetos.mano:
 			j.hud.aviso(Copy.t("paseo.manos"))
-		elif bici.position.distance_to(j.nico.position) > 2.25:
+		elif bici.position.distance_to(j.nico.position) > 2.25 or not bici.subir():
 			j.hud.aviso(Copy.t("paseo.cerca"))
 		else:
-			bici.subir()
 			j.hud.aviso(Copy.t("paseo.bici"))
 		return true
 	if id == "fijo" and atiende():
@@ -259,6 +261,8 @@ func entrada(e: InputEvent, inventario: bool) -> bool:
 		return false
 	if k == KEY_E or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
 		bici.bajar()
+	elif k == KEY_R or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT):
+		bici.tocar_timbre()
 	elif k == KEY_SPACE:
 		bici.luz.visible = not bici.luz.visible
 		bici.optica.material_override = j.g.material("#ffedc6", 1.8 if bici.luz.visible else 0.0)

@@ -204,11 +204,23 @@ func ejecutar():
 		if h.etapa != "turno":
 			break
 		correr(.5)
-	verificar(h.etapa == "llega", "con basura y piso llega Mariana")
+	verificar(h.etapa == "llega", "con las tres tareas del local llega Mariana")
 
-	# --- Ni una herramienta ni el mate frenan la historia para siempre.
-	for t in ["basura", "trapear"]:
-		j.tareas.resolver(t)
+	# --- Con el local limpio pero los estantes vacíos, tampoco alcanza con esperar.
+	j.tareas.reiniciar()
+	j.playa.estacionar("ruta")
+	j.tareas.dar_por_hechas(["basura", "trapear"])
+	h.cambio("turno", "00:51")
+	h.calma = 0.0
+	correr(900.0)
+	if h.llama != "":
+		j.sonido.descolgar()
+	h.llama = ""
+	verificar(j.tareas.faltan("turno") == ["reponer"], "sólo falta reponer antes de la visita")
+	verificar(h.etapa == "turno" and j.hud.reloj.text == "01:12", "Mariana espera la reposición aunque pase el tiempo")
+
+	# --- Al reponer, ni la herramienta ni los tanques pendientes frenan la visita.
+	j.tareas.resolver("reponer")
 	h.cambio("turno", "01:16")
 	h.reloj = 540.0
 	h.calma = 0.0

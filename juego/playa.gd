@@ -413,7 +413,6 @@ func _auto() -> void:
 	_pieza(n, Vector3(0, 0.32, 0), Vector3(1.45, 0.16, 3.28), GOMA)
 	_cabina()
 	_pieza(n, Vector3(0, 1.394, 0.14), Vector3(1.475, 0.063, 1.71), blanco)
-	_pieza(n, Vector3(0, 1.15, -0.89), Vector3(1.49, 0.647, 0.055), vidrio, Basis(Vector3.RIGHT, 0.796))
 	# La parte delantera del tablero queda bajo el parabrisas.
 	_pieza(n, Vector3(0, 1.009, -.77), Vector3(1.44, .133, .48), vidrio)
 	for lado in [-1, 1]:
@@ -435,8 +434,13 @@ func _auto() -> void:
 			_pieza(n, Vector3(0.809 * lado, 0.685, z), Vector3(0.01, 0.51, 0.011), "#837e73")
 			_pieza(n, Vector3(0.819 * lado, 0.835, z - 0.13), Vector3(0.03, 0.035, 0.141), GOMA)
 		_pieza(n, Vector3(0.58 * lado, 0.733, -1.994), Vector3(0.384, 0.175, 0.056), "#aeada5")
+		# Óptica acanalada y guiño ámbar junto a la parrilla.
+		_pieza(n, Vector3(.735 * lado, .734, -2.033), Vector3(.078, .156, .023), "#d78020")
+		for fila in 3:
+			_pieza(n, Vector3(.548 * lado, .69 + fila * .044, -2.023), Vector3(.272, .012, .01), "#dbdac9")
+		_pieza(n, Vector3(.787 * lado, .739, -1.965), Vector3(.052, .155, .11), "#cd7820")
 		_pieza(n, Vector3(0.579 * lado, 0.739, 1.984), Vector3(0.467, 0.22, 0.055), GOMA)
-		g.box(_faros, Vector3(.58 * lado, .733, -2.026), Vector3(.372, .168, .018), "#fff2b8", false, 2.0)
+		g.box(_faros, Vector3(.542 * lado, .733, -2.032), Vector3(.295, .156, .013), "#fff2b8", false, 2.0)
 		var haz := SpotLight3D.new()
 		_faros.add_child(haz)
 		haz.position = Vector3(.58 * lado, .73, -2.045)
@@ -457,6 +461,12 @@ func _auto() -> void:
 		_pieza(n, Vector3(0.594 * lado, 0.748, 2.039), Vector3(0.418, 0.018, 0.015), "#671916")
 		_pieza(n, Vector3(0.76 * lado, 0.741, 2.042), Vector3(0.072, 0.161, 0.011), "#be691c")
 	_pieza(n, Vector3(0, 0.727, -1.99), Vector3(0.773, 0.195, 0.04), GOMA)
+	for fila in 4:
+		_pieza(n, Vector3(0, .666 + .041 * fila, -2.016), Vector3(.751, .012, .022), "#565d61")
+	for lado in [-1, 1]:
+		for mitad in [-1, 1]:
+			_tramo(n, Vector3(0, .727 + .082 * mitad, -2.044), Vector3(.055 * lado, .727, -2.044), .016, "#cbcbc7")
+		_pieza(n, Vector3(.56 * lado, .451, -2.063), Vector3(.47, .028, .016), GOMA)
 	_pieza(n, Vector3(0, 0.454, -1.99), Vector3(1.694, 0.168, 0.146), METAL)
 	_pieza(n, Vector3(-0.19, 0.454, 1.99), Vector3(1.32, 0.168, 0.146), METAL)
 	_pieza(n, Vector3(0.67, 0.417, 2.002), Vector3(0.357, 0.155, 0.142), METAL, Basis(Vector3.BACK, -0.108))
@@ -644,24 +654,151 @@ func _huella(padre: Node3D, pos: Vector3, ancho: Vector2, tinte: Color, opacidad
 	padre.add_child(huella)
 
 
+## El vidrio refleja la marquesina y los tubos del shop por proyección sobre sus
+## planos reales. No necesita otra cámara. La luna de atrás deja ver la campera.
+func _cristal() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, blend_mix;
+void fragment() {
+	vec3 p = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 dir = mat3(INV_VIEW_MATRIX) * reflect(-VIEW, NORMAL);
+	float sesgo = pow(1.0 - clamp(abs(dot(VIEW,NORMAL)), 0.0, 1.0), 3.0);
+	vec3 color = mix(vec3(.062,.119,.173), vec3(.24,.35,.44), smoothstep(-.18,.73,dir.y));
+	float brillo = 0.0;
+	if (dir.y > .05) {
+		vec2 c = p.xz + (3.62 - p.y) * dir.xz / dir.y;
+		vec2 techo = abs(c - vec2(0., -10.));
+		float borde = max(techo.x - 7.9, techo.y - 3.2);
+		float losa = 1. - smoothstep(-.06,.06,borde);
+		vec2 distancia = abs(vec2(abs(techo.x - 3.525) - 1.775, techo.y - 1.6));
+		float tubo = max(distancia.x, distancia.y);
+		brillo = losa * (.055 + .74*(1.-smoothstep(.21,.41,tubo)) + .12*(1.-smoothstep(.38,.85,tubo)));
+	}
+	if (dir.z > .05) {
+		vec2 c = p.xy + (-4. - p.z) * dir.xy / dir.z;
+		float frente = 1. - smoothstep(4.9,5.1,abs(c.x));
+		float linea = abs(c.y - 3.44);
+		brillo += frente * (.42*(1.-smoothstep(.18,.33,linea)) + .16*(1.-smoothstep(.78,1.,abs(c.y-1.5))));
+	}
+	// Dos brillos sesgados de baja resolución, como en los vidrios polarizados de época.
+	float banda = fract((dir.x + dir.z * .8 - .43*dir.y)*1.45 + .08);
+	float reflejo = (1.-smoothstep(.047,.079, abs(banda-.42))) * .16;
+	reflejo += (1.-smoothstep(.012,.029, abs(banda-.53))) * .1;
+	brillo += reflejo;
+	// Salpicaduras fijas al cristal. La luz cambia al rodear el auto.
+	vec2 trama = UV * vec2(134.,50.);
+	vec2 celda = floor(trama);
+	float azar = fract(sin(dot(celda,vec2(14.13,73.57)))*387.13);
+	vec2 uv = fract(trama)-vec2(.5, .3+.4*azar);
+	float gota = step(.87,azar)*(1.-smoothstep(.12,.3,length(uv)));
+	color += vec3(.77,.94,1.) * (brillo + .18*sesgo + .24*gota);
+	ALBEDO = color;
+	ALPHA = clamp(.41 + .37*sesgo + .42*brillo + .25*gota, .28,.88);
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	return mat
+
+
+## Una sola superficie por cristal, con ventanillas trapezoidales hasta los parantes.
+func _vidrio(nombre: String, cristal: Material, p: Vector3, giro: Basis, base: Vector2, abajo: Vector2):
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ancho := base.x
+	var alto := base.y
+	var vertices := [
+		Vector3(-ancho * .5, alto * .5, 0),
+		Vector3(ancho * .5, alto * .5, 0),
+		Vector3(abajo.x, -alto * .5, 0),
+		Vector3(abajo.y, -alto * .5, 0)
+	]
+	var uvs := [Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN, Vector2.ONE]
+	for i in [0, 1, 2, 2, 1, 3]:
+		st.set_normal(Vector3.BACK)
+		st.set_uv(uvs[i])
+		st.add_vertex(vertices[i])
+	var vidrio := MeshInstance3D.new()
+	vidrio.name = nombre
+	coche.add_child(vidrio)
+	vidrio.transform = Transform3D(giro, p)
+	vidrio.mesh = st.commit()
+	vidrio.material_override = cristal
+	vidrio.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 func _cabina() -> void:
-	var cristal := StandardMaterial3D.new()
-	cristal.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	cristal.albedo_color = Color(.10, .19, .21, .28)
-	cristal.roughness = .52
-	var luneta: MeshInstance3D = g.box(coche, Vector3(0, 1.148, 1.154), Vector3(1.48, .606, .014), "#172836")
-	luneta.rotation.x = -.733
-	luneta.material_override = cristal
-	luneta.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for lado in [-1, 1]:
-		var ventana: MeshInstance3D = g.box(
-			coche, Vector3(.725 * lado, 1.154, .127), Vector3(.012, .426, 1.65), "#172836"
+	var cristal := _cristal()
+	_vidrio(
+		"Luneta",
+		cristal,
+		Vector3(0, 1.148, 1.154),
+		Basis(Vector3.RIGHT, -.733),
+		Vector2(1.48, .606),
+		Vector2(-.74, .74)
+	)
+	_vidrio(
+		"Parabrisas",
+		cristal,
+		Vector3(0, 1.15, -.89),
+		Basis(Vector3.RIGHT, .796),
+		Vector2(1.49, .647),
+		Vector2(-.745, .745)
+	)
+	# Alfombra oscura sobre la chapa y los bajos de las butacas.
+	_pieza(coche, Vector3(0, .967, .109), Vector3(1.47, .029, 2.256), "#23242b")
+	# Burletes de goma, escobillas, espejo y volante.
+	_pieza(coche, Vector3(0, 1.355, -.698), Vector3(1.46, .037, .041), GOMA)
+	_pieza(coche, Vector3(0, 1.35, .949), Vector3(1.45, .028, .034), GOMA)
+	_pieza(coche, Vector3(0, 1.302, -.602), Vector3(.028, .13, .026), GOMA)
+	_pieza(coche, Vector3(0, 1.261, -.6), Vector3(.246, .078, .041), GOMA)
+	_pieza(coche, Vector3(0, 1.261, -.577), Vector3(.21, .058, .012), "#7a8d93")
+	for x in [-.35, .35]:
+		_tramo(coche, Vector3(x - .235, .984, -1.093), Vector3(x + .099, 1.024, -1.054), .014, METAL)
+		_tramo(coche, Vector3(x - .243, 1.004, -1.077), Vector3(x + .29, 1.04, -1.043), .019, GOMA)
+	var volante := MeshInstance3D.new()
+	var aro := TorusMesh.new()
+	aro.inner_radius = .15
+	aro.outer_radius = .174
+	aro.rings = 16
+	aro.ring_segments = 5
+	volante.mesh = aro
+	volante.material_override = g.material(GOMA)
+	volante.rotation.x = 1.16
+	volante.position = Vector3(-.35, 1.054, -.604)
+	coche.add_child(volante)
+	_pieza(coche, volante.position, Vector3(.335, .045, .035), GOMA)
+	_pieza(coche, volante.position, Vector3(.104, .072, .063), METAL)
+	# Calco de la selección en la esquina derecha de la luneta, fuera de la pista.
+	var calco := Basis(Vector3.RIGHT, -.733)
+	var centro := Vector3(.534, 1.051, 1.248)
+	for i in [-1, 0, 1]:
+		_pieza(
+			coche,
+			centro + calco * Vector3(0, i * .031, 0),
+			Vector3(.163, .031, .003),
+			"#72b3d8" if i else "#efe7ce",
+			calco
 		)
-		ventana.material_override = cristal
-		ventana.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_pieza(coche, centro + calco * Vector3(0, 0, .003), Vector3(.024, .023, .003), "#efb632", calco)
+	for lado in [-1, 1]:
+		var borde := Vector2(-1.223, 1.186) if lado < 0 else Vector2(-1.186, 1.223)
+		_vidrio(
+			"Ventanilla" + str(lado),
+			cristal,
+			Vector3(.728 * lado, 1.154, .127),
+			Basis(Vector3.UP, lado * PI / 2),
+			Vector2(1.65, .426),
+			borde
+		)
+		_pieza(coche, Vector3(.837 * lado, 1.029, -.809), Vector3(.155, .076, .011), "#7c9095")
+		_pieza(coche, Vector3(.34 * lado, .986, -.387), Vector3(.53, .062, .43), "#343338")
+		_pieza(coche, Vector3(.728 * lado, 1.314, .108), Vector3(.026, .03, 1.77), GOMA)
 		_pieza(coche, Vector3(.34 * lado, 1.065, -.19), Vector3(.55, .35, .15), "#3a3a3b")
 		_pieza(coche, Vector3(.34 * lado, 1.267, -.19), Vector3(.33, .14, .12), "#2b2d31")
-		_pieza(coche, Vector3(.75 * lado, 1.346, .084), Vector3(.045, .039, 1.89), "#d8d0b7")
+		_pieza(coche, Vector3(.75 * lado, 1.346, .084), Vector3(.045, .039, 1.695), "#d8d0b7")
 	_pieza(coche, Vector3(0, 1.015, .67), Vector3(1.38, .2, .18), "#303030")
 	_pieza(coche, Vector3(0, .947, 1.03), Vector3(1.42, .042, .66), "#292926")
 	# Acurrucada en el asiento de atrás, de espaldas a la luneta. Del lado del shop

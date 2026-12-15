@@ -7,7 +7,7 @@ const Copy = preload("res://copy.gd")
 ##
 ## El norte es -Z. La ruta corre sobre X en Z=-23. El playón ocupa X ±18, Z -18..10.
 ## Lo caminable: la ruta y el campo de enfrente (X -95..150, Z -75..-16.6) y el campo del sudeste con
-## el pueblo (X 18.4..130, Z -16.6..135). Afuera de eso hay alambrados, caballetes y topes.
+## el pueblo (X 18.4..130, Z -16.6..135). Afuera de eso hay alambrados y topes.
 ##
 ## Desde las 03:12 la ruta se cierra otra vez: Nico no deja la estación sola.
 
@@ -150,6 +150,7 @@ var _libre_t := 0.0
 var _rumbo := Vector3.FORWARD
 var _auto_antes := Vector3.ZERO
 var _avisos := {}
+var _recordo_caja := false
 ## El aviso de los diez queda acá hasta que no haya lectura ni pantalla abierta.
 var _todos_pendiente := false
 var _dist_antes := 0.0
@@ -165,6 +166,7 @@ var _ultimo_timbre := -10.0
 
 func build(juego) -> void:
 	j = juego
+	j.nico.limite_camino = frenar_en_la_punta
 	g = j.g
 	azar.seed = 4122006
 	var cubo := BoxMesh.new().get_mesh_arrays()
@@ -503,7 +505,7 @@ func _suelo() -> void:
 	for x in range(-105, 161, 8):
 		if absf(x) > 66:
 			_p(Vector3(x, -.024, -23), Vector3(3.44, .007, .15), "#c9bf7c", Basis.IDENTITY, "suelo")
-	# Calle Los Talas, de tierra, desde la ruta hasta la tranquera del fondo.
+	# Calle Los Talas, de tierra, desde la ruta hasta el fondo del paraje.
 	_p(Vector3(50, -.095, 58.2), Vector3(6, .04, 153.6), TIERRA, Basis.IDENTITY, "suelo")
 	_evitar.append(Rect2(46.5, -18, 7, 153))
 	for z in [55.0, 100.0]:
@@ -557,16 +559,53 @@ func _ruta() -> void:
 			continue
 		_p(Vector3(x, .35, -28.6), Vector3(.18, .8, .12), "#cfcac0")
 		_p(Vector3(x, .6, -28.6), Vector3(.185, .12, .125), "#9b2a20")
-	# Caballetes de Vialidad en las dos puntas de lo caminable.
-	for punta in [[-93.0, 1.0], [148.0, -1.0]]:
-		var x: float = punta[0]
-		for z in [-25.6, -23.0, -20.4]:
-			for d in [-.45, .45]:
-				_t3(Vector3(x + d, 0, z - .9), Vector3(x, 1.1, z - .9), .06, "#7a7466")
-				_t3(Vector3(x + d, 0, z + .9), Vector3(x, 1.1, z + .9), .06, "#7a7466")
-			for k in 6:
-				_p(Vector3(x, .95, z - .75 + k * .3), Vector3(.05, .22, .3), "#d9d4c4" if k % 2 == 0 else "#c2381f")
-		_cartel("obras_banquina", Vector3(x, 0, -17.4), PI / 2 * punta[1], 1.35, 1)
+	# La ruta visual sigue después del límite físico. Todo va en el lote del
+	# suelo, sin luces, sombras, cuerpos ni lógica por poste o por línea.
+	for lado in [-1, 1]:
+		var borde := -110.0 if lado < 0 else 160.0
+		var centro: float = borde + lado * 70.0
+		_p(Vector3(centro, -.082, -23), Vector3(140, .101, 8.8), "#43464a", Basis.IDENTITY, "suelo")
+		_p(Vector3(centro, -.19, -23), Vector3(140, .18, 96), PASTIZAL, Basis.IDENTITY, "suelo")
+		for z in [-19.67, -26.33]:
+			_p(Vector3(centro, -.024, z), Vector3(140, .007, .111), "#cfcbc0", Basis.IDENTITY, "suelo")
+		# Continuar el ritmo de la línea discontinua y el tendido eléctrico.
+		for k in 15:
+			var x: float = (112 + 8 * k) * -1 if lado < 0 else 168 + 8 * k
+			_p(Vector3(x, -.024, -23), Vector3(3.44, .007, .15), "#c9bf7c", Basis.IDENTITY, "suelo")
+		for k in range(1, 7):
+			var x: float = (-96 if lado < 0 else 144) + lado * k * 16
+			_p(Vector3(x, 3.4, -30), Vector3(.17, 6.9, .17), "#594939", Basis.IDENTITY, "suelo")
+			_p(Vector3(x, 6.6, -30), Vector3(.12, .1, 2.3), "#594939", Basis.IDENTITY, "suelo")
+			_p(Vector3(x - lado * 8, 6.69, -30), Vector3(16, .025, .025), "#242321", Basis.IDENTITY, "suelo")
+	_p(Vector3(50, -.095, 205), Vector3(6, .04, 140), TIERRA, Basis.IDENTITY, "suelo")
+	_p(Vector3(50, -.20, 205), Vector3(120, .18, 140), PASTIZAL, Basis.IDENTITY, "suelo")
+	# Surcos de ripio que continúan más allá del último alambrado.
+	for x in [49.2, 50.8]:
+		_p(Vector3(x, -.068, 199), Vector3(.42, .006, 152), "#977f63", Basis.IDENTITY, "suelo")
+	for k in 6:
+		_p(Vector3(55.2, 3.4, 140 + k * 28), Vector3(.17, 6.9, .17), "#594939", Basis.IDENTITY, "suelo")
+
+
+func _distancia_salida(pos: Vector3) -> float:
+	if pos.z >= -31.5 and pos.z <= -16.6:
+		return minf(pos.x + 95.0, 150.0 - pos.x)
+	if absf(pos.x - 50.0) <= 3.0:
+		return 135.0 - pos.z
+	return INF
+
+
+## Sólo se reduce el avance hacia afuera. Doblar y volver conservan la velocidad.
+func frenar_en_la_punta(pos: Vector3, v: Vector3) -> Vector3:
+	var falta := _distancia_salida(pos)
+	if falta < 6.0:
+		var tope := maxf(.18, (falta - .25) * 1.05)
+		if pos.z > 0:
+			v.z = minf(v.z, tope)
+		elif pos.x < 0:
+			v.x = maxf(v.x, -tope)
+		else:
+			v.x = minf(v.x, tope)
+	return v
 
 
 func _postes() -> void:
@@ -688,14 +727,11 @@ func _alambrados() -> void:
 	_alambrado(Vector2(18.4, 10.1), Vector2(18.4, 135), .35)
 	_alambrado(Vector2(18.4, 135), Vector2(47, 135), .4)
 	_alambrado(Vector2(53, 135), Vector2(130, 135), .4)
-	_tranquera(Vector3(47, 0, 135), 0.0, 0.0)
 	_muro(Vector2(47, 135), Vector2(53, 135))
-	# Puntas de la ruta: la niebla y los caballetes.
+	# Último límite de física, detrás de la zona de frenado.
 	_muro(Vector2(-95, -31.5), Vector2(-95, -16.6))
 	_muro(Vector2(150, -31.5), Vector2(150, -16.6))
 	_muro(Vector2(130, -16.6), Vector2(150, -16.6))
-	_p(Vector3(50.6, 1.2, 135.2), Vector3(.48, .3, .03), "#55524a")
-	_letrero("propiedad_privada", Vector3(50.6, 1.2, 135.18), PI)
 
 
 ## Tranquera de caño: pivota sobre su poste izquierdo; `abre` en radianes.
@@ -2145,12 +2181,19 @@ func _physics_process(dt: float) -> void:
 	else:
 		_dist_antes = lejos
 		_ultimo = n
+	# Avisar antes de que Nico frene. Para repetir hay que alejarse de la punta.
+	var salida := _distancia_salida(n)
+	if salida > 20.0:
+		_recordo_caja = false
+	elif salida < 11.0 and not _recordo_caja and j.ui.modo == "" and j.lectura == "":
+		_aviso("borde_pueblo" if n.z > 0 else "borde_ruta", 20.0)
+		_recordo_caja = true
 	# Lo que dice Nico contra el perímetro.
 	for b in BORDES:
 		var a: Vector2 = b[0]
 		var c: Vector2 = b[1]
 		var cerca := Geometry2D.get_closest_point_to_segment(q, a, c)
-		if cerca.distance_to(q) < .95:
+		if cerca.distance_to(q) < .95 and salida > 11.0:
 			_aviso(b[2], 14.0)
 			break
 	_frenar(dt)

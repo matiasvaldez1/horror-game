@@ -88,7 +88,7 @@ func id_blanco() -> String:
 func frente_hueco(h: String, lugares: Dictionary) -> Vector3:
 	var p: Vector3 = t.HUECOS[h].area
 	if t.HUECOS[h].get("estante", false):
-		p.x = lugares[h][0].x
+		p.x = lugares[h].x
 	return p
 
 
@@ -163,7 +163,17 @@ func ejecutar():
 		"la lista dice dónde están el contenedor y la pileta"
 	)
 	verificar(
-		"Antes de que venga gente: basura y trapear. Después: reponer y tanques." in j.hud.parrafo.text,
+		(
+			Copy.t("lista.orden") in j.hud.parrafo.text
+			and (
+				j.hud.parrafo.text.find(Copy.t("lista.reponer"))
+				< j.hud.parrafo.text.find(Copy.t("lista.papel.despues"))
+			)
+			and (
+				j.hud.parrafo.text.find(Copy.t("lista.tanques"))
+				> j.hud.parrafo.text.find(Copy.t("lista.papel.despues"))
+			)
+		),
 		"la lista dice el orden: " + j.hud.parrafo.text
 	)
 	verificar(
@@ -180,7 +190,13 @@ func ejecutar():
 	)
 	for m in t.MANCHAS:
 		verificar(m.z < -1.5 and absf(m.x) < 1.0, "mancha en el frente, no en las góndolas: " + str(m))
-	verificar("después:" in t._papel_lista.text, "el papel separa lo de después")
+	verificar(
+		(
+			t._papel_lista.text.find(t._corto("reponer")) < t._papel_lista.text.find(Copy.t("lista.papel.despues"))
+			and t._papel_lista.text.find(t._corto("tanques")) > t._papel_lista.text.find(Copy.t("lista.papel.despues"))
+		),
+		"el papel separa lo de después"
+	)
 	tecla(KEY_E)
 	verificar(j.lectura == "", "cerrar la lista")
 
@@ -351,20 +367,23 @@ func ejecutar():
 	verificar(j.mate.cargado == con_yerba, "sin bolsa no se vacía el mate en el tacho")
 	t.tachos.tacho.estado = "nuevo"
 	verificar(
-		not t.obligatorias("turno") and not t.obligatorias() and t.faltan("turno") == ["trapear"],
+		not t.obligatorias("turno") and not t.obligatorias() and t.faltan("turno") == ["trapear", "reponer"],
 		"sin trapear falta lo de antes de que venga gente"
 	)
 	# Los avisos de la lista nombran solo lo que falta.
 	var hl = j.historia
 	verificar(
-		hl.objetivo("turno") == Copy.t("objetivo.turno.trapear"),
-		"el aviso del turno pide solo el piso: " + hl.objetivo("turno")
+		hl.objetivo("turno") == Copy.t("objetivo.turno"),
+		"el aviso del turno pide completar la lista de adentro: " + hl.objetivo("turno")
 	)
 	var etapa_antes: String = hl.etapa
 	hl.etapa = "turno"
 	verificar(
-		hl.recordatorio().begins_with(Copy.t("telefono.recordatorio.antes_gente.trapear")),
-		"Sergio recuerda solo el piso: " + hl.recordatorio()
+		(
+			hl.recordatorio().begins_with(Copy.t("telefono.recordatorio.antes_gente"))
+			and Copy.t("telefono.recordatorio.nombre.reposicion") in hl.recordatorio()
+		),
+		"Sergio recuerda el piso y la reposición: " + hl.recordatorio()
 	)
 	hl.etapa = etapa_antes
 
@@ -454,100 +473,59 @@ func ejecutar():
 				t.ejecutar(trapeador, balde)
 			frotar_hasta(m, 1.7)
 	verificar(t.hecho.trapear, "piso completo: " + t.avance("trapear"))
-	verificar(
-		t.obligatorias("turno") and not t.obligatorias() and t.faltan() == ["reponer", "tanques"],
-		"basura y piso: Mariana puede llegar, el cierre no"
-	)
-	verificar(j.historia.objetivo("turno") == "", "con basura y piso el aviso del turno calla")
-	verificar(j.historia.objetivo("tareas") == Copy.t("objetivo.tareas"), "después de Rubén faltan reponer y tanques")
+	verificar(not t.obligatorias("turno") and t.faltan("turno") == ["reponer"], "Mariana espera la reposición")
+	verificar(j.historia.objetivo("turno") == Copy.t("objetivo.tareas.reponer"), "el turno pide reponer")
 	o.soltar()
 
-	# Reposición: tres lugares por hueco con la caja que corresponde.
+	# Reposición: levantar una sola caja y llenar cada sector de un clic o con E.
 	var lugares := {
-		"hueco_alfajores": [Vector3(-2.146, .02, -.78), "caja_alfajores"],
-		"hueco_galletitas": [Vector3(-2.146, .02, -.2), "caja_galletitas"],
-		"hueco_gaseosas": [Vector3(-2.774, .02, -1.95), "caja_gaseosas"]
+		"hueco_alfajores": Vector3(-2.146, .02, -.78),
+		"hueco_galletitas": Vector3(-2.146, .02, -.2),
+		"hueco_gaseosas": Vector3(-2.774, .02, -1.95)
 	}
-	# Con la caja equivocada el hueco dice qué va y E no hace nada.
-	o.agarrar(t.cajas["caja_gaseosas"])
-	await mirar(lugares.hueco_alfajores[0], frente_hueco("hueco_alfajores", lugares))
-	verificar("Acá van alfajores" in ayuda() and not "[E]" in ayuda(), "caja equivocada: " + ayuda())
-	tecla(KEY_E)
-	soltar_tecla(KEY_E)
-	verificar(
-		t.huecos.hueco_alfajores.filas == 0 and o.mano == t.cajas.caja_gaseosas,
-		"la caja equivocada no repone ni se suelta"
-	)
-	o.soltar()
+	verificar(o.lista.filter(func(b): return b.has_meta("reposicion")).size() == 1, "una sola caja de reposición")
+	await mirar(Vector3(6.81, .02, 2.56), t.caja.global_position)
+	verificar(j.blanco == t.caja, "apuntar a la caja, vi " + id_blanco())
+	boton(MOUSE_BUTTON_LEFT, true)
+	boton(MOUSE_BUTTON_LEFT, false)
+	verificar(o.mano == t.caja, "levantar la caja con clic")
+	await mirar(Vector3(6.81, .02, 2.56), Vector3(6.81, 1.95, 3.88))
+	boton(MOUSE_BUTTON_LEFT, true)
+	await segundos(.6)
+	boton(MOUSE_BUTTON_LEFT, false)
+	verificar(o.mano == t.caja and t.avance("reponer") == "0/3", "errar el clic no tira la caja ni repone")
+	var hechos := 0
 	for h in lugares:
-		o.agarrar(t.cajas[lugares[h][1]])
-		await mirar(lugares[h][0], frente_hueco(h, lugares))
+		await mirar(lugares[h], frente_hueco(h, lugares))
+		await cuadros(10)
+		j.blanco = j.nico.apuntar(o.mano)
 		verificar(id_blanco() == h, "mirar " + h + ", vi " + id_blanco())
-		verificar(t.accion(o.mano, j.blanco) == "Reponer", "ofrecer reponer " + h)
-		match h:
-			"hueco_alfajores":
-				# Un toque pone el primero; mantener E sigue de a uno.
-				tecla(KEY_E)
-				verificar(t.huecos[h].filas == 1, "el primero sale con E")
-				await segundos(.2)
-				verificar(t.huecos[h].filas == 1, "no repone de golpe")
-				await segundos(.75)
-				verificar(t.huecos[h].filas >= 3, "mantener E sigue reponiendo (%d)" % t.huecos[h].filas)
-				await segundos(.35 * t.cupos(h) + .3)
-				verificar(t.huecos[h].filas == t.cupos(h), "mantener E completa el estante (%d)" % t.huecos[h].filas)
-				soltar_tecla(KEY_E)
-				await foto("reponer")
-			"hueco_galletitas":
-				# Irse con E apretada corta, igual que abrir la lista o pausar.
-				tecla(KEY_E)
-				await mirar(lugares[h][0], lugares[h][0] + Vector3(0, 1.0, 3.0))
-				await segundos(.5)
-				verificar(t.huecos[h].filas == 1, "irse con E apretada no sigue reponiendo (%d)" % t.huecos[h].filas)
-				soltar_tecla(KEY_E)
-				await mirar(lugares[h][0], frente_hueco(h, lugares))
-				tecla(KEY_E)
-				tecla(KEY_TAB)
-				await segundos(.5)
-				verificar(t.huecos[h].filas == 2, "la lista corta la reposición (%d)" % t.huecos[h].filas)
-				tecla(KEY_TAB)
-				soltar_tecla(KEY_E)
-				await mirar(lugares[h][0], frente_hueco(h, lugares))
-				tecla(KEY_E)
-				j.poner_pausa(true)
-				verificar(
-					(
-						"Mantené el clic"
-						in str(j.hud.menu.get_children().map(func(n): return n.text if n is Label else ""))
-					),
-					"la pausa explica el clic sostenido"
-				)
-				if DisplayServer.get_name() != "headless":
-					await RenderingServer.frame_post_draw
-					root.get_texture().get_image().save_png("/tmp/tn04_pausa.png")
-				await segundos(.5)
-				j.poner_pausa(false)
-				await segundos(.5)
-				verificar(
-					t.huecos[h].filas == 3 and t._reponiendo == "",
-					"la pausa corta la reposición (%d)" % t.huecos[h].filas
-				)
-				soltar_tecla(KEY_E)
-				while t.huecos[h].filas < t.cupos(h) and id_blanco() == h:
-					tecla(KEY_E)
-					soltar_tecla(KEY_E)
-			_:
-				for k in 3:
-					tecla(KEY_E)
-					soltar_tecla(KEY_E)
-		verificar(t.huecos[h].filas == t.cupos(h), "lleno " + h)
+		verificar(t.accion(o.mano, j.blanco) == Copy.t("tareas.prompt.reponer"), "ofrecer reponer " + h)
+		if h == "hueco_galletitas":
+			tecla(KEY_E)
+			soltar_tecla(KEY_E)
+		else:
+			boton(MOUSE_BUTTON_LEFT, true)
+			boton(MOUSE_BUTTON_LEFT, false)
+		hechos += 1
+		var sector: Dictionary = t.huecos[h]
+		verificar(sector.filas == t.cupos(h) and sector.nodos.size() == t.cupos(h), "un clic llena " + h)
+		verificar(t.avance("reponer") == "%d/3" % hechos, "avance " + h + " " + t.avance("reponer"))
 		verificar(
-			t.huecos[h].area.collision_layer == 0 and o.mano.get_meta("prompt") == "Agarrar  caja vacía",
-			"hueco lleno sin área y caja vacía " + h
+			sector.area.collision_layer == 0 and not sector.cartel.visible and t.accion(o.mano, sector.area) == "",
+			"sin repetir " + h
 		)
-		o.soltar()
-	verificar(
-		t.accion(t.cajas["caja_alfajores"], area("hueco_galletitas")) == "", "no se repone con la caja equivocada"
-	)
+		verificar(o.mano == t.caja and t.hecho.reponer == (hechos == 3), "conservar la caja " + h)
+		await segundos(.95)
+		verificar(
+			sector.nodos.all(func(n): return n.visible and n.position.is_zero_approx()), "mercadería asentada " + h
+		)
+		if h == "hueco_alfajores":
+			await foto("reponer")
+	verificar(j.mostrador.puertas[1].abierta, "la heladera se abre al reponer")
+	verificar(t.obligatorias("turno") and t.faltan() == ["tanques"], "Mariana puede llegar antes de los tanques")
+	verificar(t.caja.get_meta("nombre") == Copy.t("objeto.caja_vacia"), "caja vacía al final")
+	o.soltar()
 	verificar(t.hecho.reponer, "reposición completa")
 	verificar(
 		j.historia.objetivo("tareas") == Copy.t("objetivo.tareas.tanques"),
@@ -727,7 +705,7 @@ func ejecutar():
 			t.hecho.reponer
 			and not t.hecho.basura
 			and t.huecos.hueco_gaseosas.filas == 3
-			and t.cajas.caja_gaseosas.get_meta("nombre") == "caja vacía"
+			and t.caja.get_meta("nombre") == Copy.t("objeto.caja_vacia")
 		),
 		"góndolas y caja vacía restauradas"
 	)
@@ -799,6 +777,24 @@ func ejecutar():
 	verificar(
 		not t.estado().has("papeles") and not t.estado().has("bano") and not t.estado().has("gastados"),
 		"el estado nuevo no guarda playón ni baño"
+	)
+	t.reiniciar()
+	# Se puede comenzar por la heladera y retomar un estante a medias.
+	j.blanco = null
+	t.ejecutar(t.caja, t.huecos.hueco_gaseosas.area)
+	verificar(Copy.t("tareas.ayuda.gondolas") in t.guia_caja(), "si empieza por la heladera la guía pide las góndolas")
+	t._reponer("hueco_alfajores")
+	var parcial: Dictionary = t.estado()
+	t.reiniciar()
+	t.restaurar(parcial)
+	t.ejecutar(t.caja, t.huecos.hueco_alfajores.area)
+	verificar(
+		(
+			t.huecos.hueco_alfajores.nodos.size() == 15
+			and t.avance("reponer") == "2/3"
+			and Copy.t("tareas.ayuda.ultimo") in t.guia_caja()
+		),
+		"al retomar completa sólo los espacios libres"
 	)
 	t.reiniciar()
 	# Todo hecho y ya de madrugada: se restaura igual y las huellas no se duplican.

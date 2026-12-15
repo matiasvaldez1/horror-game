@@ -45,6 +45,17 @@ func ejecutar():
 	h = j.historia
 	h.ritmo = ""
 	h.sesion = "aislada"
+	for id in ["aplausos", "chiflado"]:
+		var origen := Vector3(-1.2, 1.4, -4.65)
+		var llamada: AudioStreamPlayer3D = s.play_fx(id, origen)
+		verificar(llamada != null and llamada.playing, "suena la llegada " + id)
+		if llamada:
+			verificar(
+				llamada.bus == "Alertas" and llamada.global_position.is_equal_approx(origen),
+				"posición y canal de " + id
+			)
+			verificar(llamada.stream.get_length() > .5 and llamada.stream.get_length() < 1.1, "llamada breve " + id)
+			llamada.stop()
 	await espacial()
 	await pisadas()
 	trafico()

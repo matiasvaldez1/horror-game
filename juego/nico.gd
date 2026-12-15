@@ -6,6 +6,8 @@ var altura := 1.7
 var sentado := false
 ## En metros por segundo. Cero devuelve la marcha a pie.
 var velocidad_bici := 0.0
+var subiendo_bici := false
+var limite_camino: Callable
 var sensibilidad := .0023
 var distancia := 0.0
 var fase := 0.0
@@ -97,6 +99,8 @@ func aplicar_gesto():
 
 ## La mirada con el mouse: respeta el eje invertido y el suavizado de Ajustes.
 func mirar(delta: Vector2):
+	if subiendo_bici:
+		return
 	if invertir_y:
 		delta.y = -delta.y
 	if suavizado <= 0.0:
@@ -111,6 +115,9 @@ func girar_vista(delta: Vector2):
 
 
 func _process(dt: float):
+	if subiendo_bici:
+		_pendiente = Vector2.ZERO
+		return
 	if _pendiente == Vector2.ZERO:
 		return
 	# Con 1 tarda un cuarto de segundo en llegar; el resto queda para el cuadro que sigue.
@@ -259,6 +266,9 @@ func direccion_mirada() -> Vector2:
 
 
 func caminar(dt: float):
+	# bicicleta.gd desplaza la cápsula hasta el asiento, incluida la prueba de colisión.
+	if subiendo_bici:
+		return
 	var marcha := direccion_marcha()
 	var velocidad := 3.65 if apretada("correr") else 2.04
 	if enfocar:
@@ -290,6 +300,8 @@ func _desplazar(dt: float, marcha: Vector3, velocidad: float):
 		velocity.z = move_toward(velocity.z, objetivo.z, dt * 16)
 	velocity.y = -1.4 if is_on_floor() else velocity.y - dt * 16
 	var antes := position
+	if limite_camino.is_valid():
+		velocity = limite_camino.call(position, velocity)
 	move_and_slide()
 	var paso := Vector2(position.x - antes.x, position.z - antes.z).length()
 	if is_on_floor() and velocidad_bici <= 0.0:

@@ -1743,3 +1743,33 @@ start(30.5)
 envolver(30)
 aire(true,.022,.25)
 save('radio_trasnoche',.6,.3)
+
+// Se llama desde afuera. Dos palmas algo desparejas y la cola corta del alero.
+// Semilla local para que otro cambio de mezcla no altere los golpes.
+seed = 773341
+start(.92)
+for (const [t, g, f] of [[.02, .91, 925], [.313, 1, 1060]]) {
+  for (const [eco, nivel] of [[0, 1], [.028, .22], [.054, .12], [.097, .057]]) {
+    const a = t + eco, d = g * nivel
+    noise(a, .11, d, f, 1.8, 52, .0006)
+    noise(a + .0017, .087, d * .82, 2670, 1.1, 97, .0004)
+    noise(a + .003, .062, d * .41, 5260, .85, 123, .0004)
+    tone(a + .002, .066, d * .17, f * .58, f * .39, 79, .0008)
+    noise(a + .013, .4, d * .125, 1300, .68, 13, .004)
+  }
+}
+save('aplausos', .85)
+
+// Chiflido corto del pasajero. Primero toma aire, sube y corta antes de la segunda nota.
+start(.96)
+for (const [t, dur, f, pico, fin, nivel] of [[.04,.146,1150,1730,1610,.73],[.234,.391,1385,1890,1115,1]]) {
+  let fase = 0
+  noise(t-.026, dur+.045, nivel*.29, 3070, 1.2, 2.4, .029, .069)
+  add(t, dur, nivel, (s,u) => {
+    const hz = u < .27 ? mix(f,pico,Math.sin(u/.27*Math.PI/2)) : mix(pico,fin,((u-.27)/.73)**1.65)
+    fase += tau*(hz + 13*Math.sin(tau*s*11) + (rng()-.5)*18)/rate
+    return (Math.sin(fase)+.06*Math.sin(2*fase))*(1-.4*u)
+  }, .019, .086)
+}
+for(let i=out.length-1;i>=len(.048);i--) out[i]+=out[i-len(.048)]*.13
+save('chiflado', .46)

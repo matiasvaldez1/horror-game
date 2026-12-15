@@ -113,10 +113,19 @@ func build(juego):
 		),
 		"marlbro"
 	)
-	# Canasto de ofertas al costado de la entrada al depósito.
-	g.box(self, Vector3(3.3, .2, 1.3), Vector3(.62, .4, .46), "#4b5459", true)
-	g.box(self, Vector3(3.3, .42, 1.3), Vector3(.64, .03, .48), "#a63a20", true)
-	g.label(self, Copy.t("cartel.oferta"), Vector3(3.3, .24, 1.065), .42, "#ffe9a5", PI)
+	# Exhibidor al lado del freezer, sobre la pared este. Deja libre la diagonal
+	# entre la caja y el depósito. Una bandeja a la cintura, debajo del afiche.
+	var centro := Vector3(4.61, 0, .36)
+	g.box(self, centro + Vector3.UP * .43, Vector3(.49, .86, 1.04), "#445360", true)
+	g.box(self, centro + Vector3.UP * .09, Vector3(.53, .16, 1.08), "#293844")
+	g.box(self, centro + Vector3.UP * .895, Vector3(.58, .07, 1.14), "#beaf8f", true)
+	g.box(self, centro + Vector3(-.276, .775, 0), Vector3(.026, .147, 1.12), "#a2331a")
+	g.label(self, Copy.t("cartel.oferta"), centro + Vector3(-.293, .78, 0), .47, "#ffe9a5", -PI / 2)
+	for lado in [-1, 1]:
+		g.box(self, centro + Vector3(-.291, .775, lado * .4), Vector3(.004, .024, .15), "#f6c95a")
+		g.box(self, centro + Vector3(0, .97, lado * .556), Vector3(.57, .08, .026), "#756250")
+		g.box(self, centro + Vector3(-.252, .408, lado * .435), Vector3(.011, .546, .028), "#596b77")
+	g.box(self, centro + Vector3(.275, .99, 0), Vector3(.026, .12, 1.08), "#8f7757")
 	# Cada golosina lleva la marca (parodia) que imprime su etiqueta y le da el nombre.
 	var golosinas := [
 		["alfajor", "unidad_jorgelin", "caja", Vector3(.092, .027, .072), .05, "carton"],
@@ -130,13 +139,12 @@ func build(juego):
 	for i in golosinas.size():
 		var o: Array = golosinas[i]
 		var marca: Dictionary = g.marca(o[1])
-		# La séptima va parada en el hueco entre los dos alfajores: una tercera fila caía afuera del canasto.
-		var lugar := (
-			Vector3(3.08 + (i % 3) * .2, .44 + i * .07, 1.19 + floori(i / 3.0) * .18)
-			if i < 6
-			else Vector3(3.18, .44, 1.19)
-		)
-		_impreso(nuevo(o[0] + str(i), marca.nombre, lugar, o[2], o[3], marca.color, o[4], o[5]), o[1])
+		# Dos filas apoyadas en la madera, con las marcas orientadas al pasillo.
+		var lugar := centro + Vector3(.115 if i >= 4 else -.119, .93, -.397 + (i % 4) * .258)
+		var producto := nuevo(o[0] + str(i), marca.nombre, lugar, o[2], o[3], marca.color, o[4], o[5])
+		producto.rotation.y -= PI / 2
+		_inicio[producto] = producto.transform
+		_impreso(producto, o[1])
 	# Huecos de las góndolas y frente de la heladera.
 	for z in [-1.401, .392]:
 		for cara in [-1, 1]:
@@ -358,7 +366,7 @@ func nuevo(
 			s.size = tam
 			col.shape = s
 			g.box(b, Vector3.ZERO, tam, color)
-			if forma == "caja" and tam.y > .05:
+			if forma == "caja" and tam.y > .05 and id != "caja_reposicion":
 				g.box(b, Vector3(0, tam.y * .18, tam.z * .5 + .001), Vector3(tam.x * .82, tam.y * .3, .002), "#f3e6c2")
 		"birome":
 			var s := BoxShape3D.new()
@@ -495,6 +503,8 @@ func agarrar(b: RigidBody3D):
 	_nivel_yaw = angle_difference(_yaw(j.nico.cam.global_basis), _yaw(mano.global_basis))
 	girando = 0.0
 	distancia = clampf(j.nico.cam.global_position.distance_to(mano.global_position), .55, .8)
+	if b.has_meta("reposicion"):
+		_nivel_yaw = PI
 	# Las herramientas largas se toman siempre igual y no chocan mientras se usan.
 	if b.has_meta("pose"):
 		_relativa = b.get_meta("pose")
@@ -882,6 +892,12 @@ func _pose_mano() -> Transform3D:
 		var medio_alto := d * tan(deg_to_rad(cam.fov * .5))
 		lado = medio_alto * .98
 		bajo = medio_alto * .65
+	elif mano.has_meta("reposicion"):
+		# Apoyada en el brazo izquierdo para que se vea a qué estante apuntamos.
+		d = clampf(distancia * .73, .48, .65)
+		var alto := d * tan(deg_to_rad(cam.fov * .5))
+		lado = -alto * .88
+		bajo = alto * .91
 	if _acercamiento > 0.0:
 		var t := smoothstep(0.0, 1.0, _acercamiento)
 		lado *= 1.0 - t

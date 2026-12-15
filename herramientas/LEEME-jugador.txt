@@ -45,6 +45,8 @@ CONTROLES
   En una silla ............ R para tomar mate o fumar con las manos libres
   Espacio ................. levantarte de la silla o cambiar la luz de la bici
   En bici ................. W para pedalear, S para frenar, E para bajar
+  R o clic derecho en bici . tocar el timbre
+  Con la caja del depósito . un clic en cada góndola y otro en la heladera
   C ....................... sacar o guardar el celular
   Tab ..................... consultar el turno
   Esc ..................... pausa (créditos en Más opciones)

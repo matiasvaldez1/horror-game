@@ -127,6 +127,9 @@ func ejecutar():
 		"prompts de la cucha antes del nombre"
 	)
 
+	# El pasajero se controla a mano durante esta prueba para poder probar también
+	# varias devoluciones sin que coincidan con el micro de la una.
+	j.vecinos._espera = 9999.0
 	# 1. Paseo libre de 120 s con Nico adentro del shop: dentro del alambrado y sin patinar.
 	p.set_physics_process(false)
 	pararse(Vector3(-.2, 0, 3.6), Vector3(-.2, 1.6, 0))
@@ -181,6 +184,35 @@ func ejecutar():
 		await cuadros(3)
 		verificar(p.estado == "pasear" and p._ganas > 0.0, silla + " vuelve a pasear sin insistir")
 
+	# Un pasajero se acerca mientras Chiquito trae la pelota. Encara hacia la
+	# cucha y no ofrece otra mientras la ventanilla siga ocupada.
+	j.vecinos._estado = "viene"
+	p._tomar()
+	p._cambiar("traer")
+	await cuadros(2)
+	verificar(p.estado == "descansar", "corta la devolución cuando viene el pasajero")
+	j.vecinos._estado = "esperando"
+	j.vecinos._vuelta = 55.0
+	await cuadros(100)
+	verificar(p.estado == "descansar" and not p._en_boca, "deja libre la ventanilla")
+	j.vecinos._estado = "espera"
+	await cuadros(5)
+	verificar(p.estado == "pasear" and p._ganas > 0.0, "no insiste al irse el pasajero")
+	var h = j.historia
+	h.activo = true
+	for etapa in ["llega", "saludo", "ruben", "envases"]:
+		h.etapa = etapa
+		verificar(p._hay_visita(), "respeta la visita en " + etapa)
+	h.etapa = "tareas"
+	h.cliente = "camina"
+	verificar(p._hay_visita(), "respeta al camionero")
+	h.cliente = ""
+	h.vida = "camina"
+	verificar(p._hay_visita(), "respeta a Mariana de vuelta")
+	h.vida = ""
+	h.activo = false
+	h.etapa = ""
+	p.iniciativas = 1
 	# 2. La pelota: la trae, la deja, Nico la tira y vuelve. Tres vueltas.
 	Engine.time_scale = 2.0
 	o.reponer(p.pelota)
@@ -198,6 +230,7 @@ func ejecutar():
 		p.pelota.global_position.distance_to(j.nico.position) < 1.7,
 		"dejó la pelota lejos de Nico: " + str(p.pelota.global_position)
 	)
+	verificar(p.iniciativas == 2, "la segunda invitación agota el cupo")
 	var direcciones := [Vector3(-1, 0, .15), Vector3(1, 0, .35), Vector3(-1, 0, -.6), Vector3(.2, 0, 1)]
 	for vuelta in 3:
 		await hasta(func(): return o.mano == null and p.pelota.linear_velocity.length() < .3, 3.0)
@@ -221,6 +254,7 @@ func ejecutar():
 			verificar(p.pelota.global_position.distance_to(j.nico.position) < 1.8, "vuelta %d: la dejó lejos" % vuelta)
 		print("  vuelta %d: devuelta (%s)" % [vuelta, str(p.pelota.global_position)])
 	verificar(p.ciclos >= 4, "menos de tres vueltas completas")
+	verificar(p.iniciativas == 2, "los tiros de Nico no cuentan como invitaciones")
 	verificar("juego" in p.oidas, "no ladró jugando con la pelota: " + str(p.oidas))
 	verificar("pata" in p.oidas, "no se oyen las patas")
 
@@ -349,6 +383,13 @@ func ejecutar():
 	)
 	o.reponer(p.pelota)
 
+	# Sin más iniciativas, ni aunque la pelota esté a mano y Nico se quede al lado.
+	p._cambiar("pasear")
+	p._ganas = 0.0
+	p._afuera_t = 30.0
+	pararse(Vector3(-4, 0, -10.5), p.CUCHA)
+	await cuadros(300)
+	verificar(p.estado == "pasear", "no se acerca por tercera vez")
 	# 5. API de la historia. En una simulación acelerada los tres ladridos pueden
 	# ocupar todos los canales antes de que el audio real termine el primero.
 	p._callar()

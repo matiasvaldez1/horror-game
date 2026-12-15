@@ -191,6 +191,17 @@ func ejecutar():
 	j.ui.aceptada.emit(j.ui.opciones.find("Explorar la estación"))
 	await segundos(2.2)
 
+	# Las ofertas siguen a mano sin ocupar el paso hacia el depósito.
+	verificar(
+		not j.nico.test_move(Transform3D(Basis.IDENTITY, Vector3(2.4, .025, 1.31)), Vector3(1.45, 0, 0)),
+		"pasillo del exhibidor libre"
+	)
+	for producto in o.lista:
+		if producto.get_meta("id") in ["alfajor0", "alfajor1", "papas2", "galletitas3", "chicles4", "lata5", "lata6"]:
+			verificar(
+				producto.position.y > .925 and producto.position.x > 4.3,
+				"oferta apoyada junto a la pared " + str(producto.get_meta("id"))
+			)
 	# Nada tiembla solo: con la cámara quieta, lo apoyado en el mostrador y las latas no se mueven en dos segundos y duermen.
 	var quietos: Array[RigidBody3D] = []
 	for b in o.lista:

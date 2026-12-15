@@ -206,7 +206,7 @@ La de la izquierda. Sí.
 
 `relevo.rel_lista`
 > Sergio
-Te pegué la lista ahí al lado. Sacame la basura y pasale un trapo al piso. La reposición y los tanques, antes de cerrar.
+Te pegué la lista ahí al lado. Sacame la basura, pasale un trapo al piso y reponé lo del shop antes de que caiga gente. Los tanques, después, antes de cerrar.
 
 `relevo.rel_lista.r1`
 > responde Nico
@@ -273,28 +273,28 @@ Me quedé solo. Ahí al lado de la caja estaba la lista.      [{tecla_ronda}]  R
 
 ## La lista de Sergio
 
-El papel pegado al lado de la caja y lo que muestra Tab durante las tareas. Cuatro renglones: los dos primeros antes de que llegue Mariana, los otros dos antes del cierre.
+El papel pegado al lado de la caja y lo que muestra Tab durante las tareas. Cuatro renglones: los tres primeros antes de que llegue Mariana y los tanques antes del cierre.
 
 `lista.orden`
-Antes de que venga gente: basura y trapear. Después: reponer y tanques.
+Nico, antes de que caiga gente
 
 `lista.basura`
-Basura de shop, baño y playón al contenedor. Bolsa nueva.
+Sacar la basura y cambiar las bolsas
 
 `lista.trapear`
-Trapear el shop. Balde y trapeador en el depósito.
+Trapear el shop
 
 `lista.reponer`
-Reponer los dos estantes vacíos y la heladera. Cajas en el depósito.
+Reponer las dos góndolas y la heladera
 
 `lista.tanques`
-Medir los tanques con la varilla. Anotar en la planilla.
+Medir los tanques y anotar en la planilla
 
 `lista.papel.nico`
 Nico:
 
 `lista.papel.despues`
-después:
+Después:
 
 `lista.papel.firma`
 —S.
@@ -318,10 +318,10 @@ bolsas {bolsas}/3, nuevas {nuevas}/3
 medidos {medidos}/2, anotados {anotados}/2
 
 `lista.nota_ojo`
-Ojo: el contenedor está atrás del depósito. La pileta, atrás del mostrador.
+Contenedor atrás del depósito. Pileta atrás del mostrador.
 
 `lista.nota_cierre`
-A las dos cerrá todo y atendé por ventanilla.  —S.
+A las dos, atendé por ventanilla.  —S.
 
 `lista.anotado_tanque`
 {tanque} {nivel} m
@@ -445,11 +445,8 @@ Medir el tanque
 `tareas.ayuda.trapeador_deposito`
 con el trapeador del depósito
 
-`tareas.ayuda.aca_van_no`
-Acá van {falta}, no {otra}
-
 `tareas.ayuda.caja_en_deposito`
-la caja de {falta} está en el depósito
+Buscá la caja de reposición en el depósito
 
 `tareas.ayuda.midiendo`
 Midiendo…
@@ -1237,7 +1234,7 @@ pelota de tenis
 bolsa de basura
 
 `objeto.caja`
-caja de {cosa}
+caja de reposición
 
 `objeto.rollo_toallas`
 rollo de toallas
@@ -1450,19 +1447,19 @@ No quise interrumpirla.
 
 `mariana.pedido`
 > Mariana
-Buenas. ¿Me cargás treinta de súper? Ah, pará. ¿Le siguen anotando al del taller?
+Buenas noches. ¿Me carga treinta de súper, por favor? ¿Le siguen anotando al del taller?
 
 `mariana.pedido.r1`
 > responde Nico
-Sí, ¿te hago el vale?
+Sí. ¿Le hago el vale?
 
 `mariana.taller`
 > Mariana
-Sí, Taller El Vasco. ¿Me ponés la patente en mi copia también? Si no, después me lo mandan de vuelta.
+Sí, a nombre de Taller El Vasco. ¿Me anota la patente en la copia también? Si no, me la devuelven.
 
 `mariana.taller.r1`
 > responde Nico
-Dale, treinta de súper.
+Cómo no. Treinta de súper.
 
 `mariana.taller.despues`
 Tenía que cargarle treinta de súper en el dos.
@@ -1537,15 +1534,15 @@ Todavía no había impreso el vale.
 
 `mariana.favor`
 > Mariana
-Te hago una consulta. ¿Puedo dejar el auto ahí donde dice descanso y dormir un rato? Recién pegué una cabeceada.
+Disculpe, ahí donde dice descanso, ¿puedo dejar el auto y dormir un rato? Recién cabeceé en la ruta.
 
 `mariana.favor.r1`
 > responde Nico
-Sí, abajo del cartel tenés lugar.
+Sí, arrime abajo del cartel. Ahí tiene luz.
 
 `mariana.promesa`
 > Mariana
-Si a las tres y media sigo ahí, ¿me golpeás el vidrio? Mirá que soy capaz de dormir hasta que salga el sol.
+Gracias. Che, ¿te puedo pedir un favor? Si a las tres y media sigo ahí, ¿me golpeás el vidrio?
 
 `mariana.promesa.r1`
 > responde Nico
@@ -1553,11 +1550,11 @@ Dale, pongo la alarma en el celular.
 
 `mariana.promesa.r2`
 > responde Nico
-¿A dónde tenés que llegar tan temprano?
+¿Te queda mucho viaje?
 
 `mariana.viaje`
 > Mariana
-A lo de mi vieja. Tiene panadería, abre a las cinco. Si llego justo cuando saca los libritos me da la bolsita toda empañada.
+Hasta lo de mi vieja. Tiene una panadería, abre a las cinco. Si llego justo cuando saca los libritos me da la bolsita toda empañada.
 
 `mariana.viaje.r1`
 > responde Nico
@@ -1565,7 +1562,7 @@ A lo de mi vieja. Tiene panadería, abre a las cinco. Si llego justo cuando saca
 
 `mariana.viaje.r2`
 > responde Nico
-¿Y no te convenía salir de día?
+¿Y no te conviene esperar a que aclare?
 
 `mariana.madre`
 > Mariana
@@ -1573,10 +1570,10 @@ No, no le dije nada. Si sabe que ando en la ruta, baja la radio y se queda en la
 
 `mariana.desvio`
 > Mariana
-De día me ven salir los del taller. Para cuando agarro la ruta ya hay alguno que le avisó a mi ex.
+Prefiero llegar antes de que abran el taller. Si me ven pasar, en cinco minutos se entera mi ex.
 
 `mariana.descanso`
-Estacionó al costado, abajo del cartel de descanso, y apagó las luces.
+Ya estacionó. Tengo un rato antes de que venga Rubén.
 
 `mariana.numeros.prompt`
 Leer el papelito
@@ -1638,11 +1635,11 @@ Dormía hecha un ovillo atrás. Pensé en los libritos de las cinco.
 
 `mariana.despedida`
 > Mariana
-Gracias, Nico. Vos golpeá sin miedo, ¿eh? En casa a veces me tienen que llamar dos o tres veces.
+Gracias. Soy Mariana, a todo esto. ¿Vos cómo te llamás?
 
 `mariana.despedida.r1`
 > responde Nico
-A las tres y media te golpeo.
+Nico. A las tres y media te golpeo.
 
 `mariana.vida.golpea`
 > Hora muerta: Mariana baja del Renault y golpea la ventanilla
@@ -1658,7 +1655,7 @@ El asiento de atrás estaba vacío. Había dejado el auto sin traba.
 
 `mariana.noche`
 > Mariana, por la ventanilla
-Nico, perdoná que te moleste de vuelta. ¿Está abierto el baño de afuera? Me desperté del frío y ahora no me puedo dormir.
+¿Nico? Perdoná que te moleste otra vez. ¿Está abierto el baño de afuera? Me desperté del frío.
 
 `mariana.noche.r1`
 > responde Nico
@@ -1666,7 +1663,7 @@ Sí, acá a la vuelta. Tiene traba de adentro.
 
 `mariana.senal`
 > Mariana
-Gracias. ¿A vos te agarra el celular acá? Estoy tratando de avisarle a mi hermana que llego a la mañana y no me sale la llamada.
+Gracias. Che, ¿a vos te agarra el celular acá? Quiero avisarle a mi hermana que llego a la mañana y no me sale la llamada.
 
 `mariana.senal.r1`
 > responde Nico
@@ -1685,7 +1682,7 @@ Sí, la Vero. Vive enfrente de mi vieja. Es la única que sabe. A las cinco le t
 
 `mariana.hermana.r1`
 > responde Nico
-¿Y en el taller? ¿Te dieron franco?
+¿Y mañana no tenés que ir al taller?
 
 `mariana.hermana.r2`
 > responde Nico
@@ -1732,11 +1729,11 @@ Rubén se fue. Quedaba lo de la lista.
 
 `ruben.envases`
 > Rubén
-Ahí te dejé los envases. Dos golpecitos y ya sabés que soy yo. Che, a la del Renault dejale la luz del playón prendida.
+Buenas. Soy Rubén, el de los envases. Te los dejé ahí. Cuando escuches dos golpecitos, soy yo. A la del Renault dejale la luz del playón prendida, ¿eh?
 
 `ruben.envases.r1`
 > responde Nico
-Dale, Rubén. Buen viaje.
+Gracias, Rubén. Buen viaje.
 
 
 ## Hora muerta · El fijo
@@ -1775,19 +1772,19 @@ Chau, Sergio.
 
 `telefono.eq_chau`
 > Un muchacho  /  Por teléfono
-Uh, disculpame. Me anotaron mal el número. ¿No sabés de algún remís que ande a esta hora?
+Uh, disculpe. Me anotaron mal el número. ¿No sabe de algún remís que ande a esta hora?
 
 `telefono.eq_chau.r1`
 > responde Nico
-A esta hora te la debo. Suerte.
+A esta hora no sabría decirle. Suerte.
 
 `telefono.eq_hola`
 > Un muchacho  /  Por teléfono
-¿La Estrella? ¿Me mandás un remís para ir a Tres Arroyos? Lo antes que puedas.
+Buenas noches, ¿La Estrella? Necesito un remís para ir a Tres Arroyos. ¿Me puede mandar uno ahora?
 
 `telefono.eq_hola.r1`
 > responde Nico
-No, te comunicaste con la YPN del 412.
+No, acá es la YPN del kilómetro 412.
 
 `telefono.suena`
 [ Suena el teléfono de la caja ]
@@ -1802,7 +1799,7 @@ El contenedor está atrás del depósito. Dejá los tres tachos con bolsa nueva.
 En el depósito tenés balde y trapeador. Con el barro que hay, entrás dos veces y te queda todo marcado.
 
 `telefono.recordatorio.donde.reponer`
-Fijate en el depósito. En cada caja dice si es para la góndola o para la heladera.
+Traete la caja del depósito. Ahí tenés todo para la góndola y la heladera.
 
 `telefono.recordatorio.donde.tanques`
 La varilla quedó al lado de las bocas, en el playón. Anotame en la planilla lo que te dé.
@@ -1820,7 +1817,7 @@ la reposición
 los tanques
 
 `telefono.recordatorio.antes_gente`
-Que no caiga nadie y te encuentre con la basura y el piso sin hacer.
+Que no caiga nadie y te encuentre con el local a medio hacer.
 
 `telefono.recordatorio.antes_gente.basura`
 Que no caiga nadie y te encuentre con la basura todavía adentro.
@@ -1829,10 +1826,10 @@ Que no caiga nadie y te encuentre con la basura todavía adentro.
 Que no caiga nadie y te encuentre con el piso así.
 
 `telefono.recordatorio.antes_cerrar`
-No me cerrés sin reponer y medir los tanques.
+Primero reponé lo del shop. No me cerrés sin medir los tanques.
 
 `telefono.recordatorio.antes_cerrar.reponer`
-No me cerrés sin reponer, ¿eh?
+Dejá el shop surtido antes de que caiga gente.
 
 `telefono.recordatorio.antes_cerrar.tanques`
 No me cerrés sin medir los tanques, ¿eh?
@@ -1887,7 +1884,7 @@ Pide por la ventanilla, paga y comenta la camioneta.
 —Me tenés que dar tres con treinta.
 
 `camionero.golpean_ventanilla_izquierda`
-[ Golpean la ventanilla, a la izquierda de la entrada ]
+[ Se oyen palmas en la ventanilla, a la izquierda de la entrada ]
 
 `camionero.salude_mano`
 Lo saludé con la mano.
@@ -1897,11 +1894,11 @@ Un Derbi y una Cola-Coca grande. Los puchos atrás de la caja, la gaseosa en la 
 
 `camionero.cli_pedido`
 > El camionero
-Buenas, ¿me vendés un atado de Derbi y una Cola-Coca grande? Pasámelos por la bandeja, que dejé el camión ahí en la entrada.
+Buenas noches. ¿Me da un atado de Derbi y una Cola-Coca grande, por favor? Por la bandeja está bien.
 
 `camionero.cli_pedido.r1`
 > responde Nico
-Sí, bancame un segundo.
+Sí, ya se lo alcanzo.
 
 `camionero.cli_chau.ni_idea`
 ¿Durmiendo? Recién pasé despacito por al lado, para el lado de la gomería. No había nadie.
@@ -1915,7 +1912,7 @@ Gracias, pibe. Che, esa camioneta que está ahí en la banquina, toda apagada, �
 
 `camionero.cli_paga.r1`
 > responde Nico
-Ni idea. Capaz que es alguno durmiendo.
+No sé. Capaz que paró a dormir.
 
 `camionero.cli_paga.r2`
 > responde Nico
@@ -2165,11 +2162,11 @@ No me sacaba la vista de encima. Esperaba el termo.
 
 `madrugada.agua.r2`
 > responde Nico
-¿Vos venís con la chica que me pidió que la despierte a las tres y media?
+¿Usted viene con la chica que me pidió que la despertara a las tres y media?
 
 `madrugada.agua.r3`
 > responde Nico
-Dale, dejame el termo ahí.
+Sí, déjeme el termo ahí.
 
 `madrugada.buscar.r1_callado`
 > responde Nico
@@ -2177,7 +2174,7 @@ Ya vuelvo.
 
 `madrugada.buscar.r1`
 > responde Nico
-Esperame acá que te lo lleno.
+Espere acá, ya se lo lleno.
 
 `madrugada.buscar.despues`
 El agua caliente estaba en la cafetera.
@@ -2213,7 +2210,7 @@ Che, ¿a esta hora te dejan solo siempre?
 
 `madrugada.ronda.r1`
 > responde Nico
-¿Por qué? ¿Necesitás algo más?
+¿Por qué? ¿Necesita algo más?
 
 `madrugada.ronda.r2`
 > responde Nico
@@ -2889,7 +2886,7 @@ recorren: la ruta, el campo, el paraje y los diez hallazgos. Los carteles se pin
 
 > Lo que dice Nico al llegar a las puntas de la ruta.
 `afueras.borde_ruta`
-La ruta seguía derecho hasta perderse en la niebla. Caminando no llegaba a ningún lado.
+¿Adónde voy a esta hora? Dejé la caja sola.
 
 > Cuando un auto o el camión lo encuentran parado en el asfalto.
 `afueras.bocina`
@@ -3076,7 +3073,7 @@ Fin del asfalto. Lo habían prometido hasta la plaza; llegó hasta el cartel.
 PROPIEDAD PRIVADA
 
 `afueras.borde_pueblo`
-La calle seguía de tierra, a oscuras, hacia el campo. Ahí se terminaba el pueblo.
+Hasta acá llegué. Tengo que volver a la estación.
 
 ### Hallazgos
 
@@ -3372,42 +3369,23 @@ Lo que muestra Tab antes de las 02:05 y los textos de [E] que pone la historia.
 `guia.explorar.teclas`
 [{movimiento}]  Caminar      [{tecla_usar}]  Usar      [{tecla_ronda}]  Ronda      [Esc]  Pausa
 
-`guia.ronda.sin_objetivo`
-Esperá un momento.
-
 `guia.ronda.cerraste`
 Ya cerraste. Prepará un café en el extremo izquierdo del mostrador.
 
 `guia.ronda.importe`
-Mariana pidió treinta pesos de súper.
+Surtidor 2   /   $30 de súper
 
 `guia.ronda.patente`
 Patente anotada en la mano     BXR 406
 
 `guia.ronda.favor`
-Escribí los cuatro números 0330 y confirmá.
+{tecla_celular}   Programar la alarma para las 03:30
 
 `guia.ronda.alarma_activada`
-Activada para las 03:30
-
-`guia.ronda.alarma_sin_programar`
-Sin programar
-
-`guia.ronda.alarma_sonando`
-Sonando
-
-`guia.ronda.alarma_silenciada`
-Silenciada
+Alarma puesta   /   03:30
 
 `guia.ronda.titulo`
 YPN   /   {hora}
-
-`guia.ronda.cuerpo`
-{objetivo}
-
-Despertador    {despertador}
-
-[{tecla_celular}]  Celular      [{tecla_usar}]  Usar o hablar      [Esc]  Pausa
 
 `guia.accion.importe.surtidor2`
 Elegir importe
@@ -3493,10 +3471,10 @@ Se repiten como aviso si el jugador se traba (antes de las 03:12).
 Sergio me esperaba del otro lado del mostrador para hacer el relevo.
 
 `turno.respiro`
-Basura y piso, listo. Podía cebarme unos mates hasta que cayera alguien.
+Listo el shop. Hasta que cayera alguien, tenía un rato.
 
 `objetivo.turno`
-Sergio quería la basura y el piso hechos antes de que cayera alguien. La lista estaba al lado de la caja.
+Faltaba terminar la lista de Sergio. La dejé al lado de la caja.
 
 `objetivo.turno.basura`
 Faltaba sacar la basura. Sergio la quería hecha antes de que cayera alguien.
@@ -3511,7 +3489,7 @@ El Renault blanco acaba de entrar. Esperá a que pare.
 Salí por el frente. Hablá con la mujer junto al Renault, en el surtidor 2.
 
 `objetivo.importe`
-En el surtidor 2, elegí el importe que pidió Mariana.
+Elegí el importe en el surtidor 2.
 
 `objetivo.cargando`
 Esperá a que corte el surtidor.
@@ -3526,7 +3504,7 @@ Mirá la patente del Renault. Necesitás anotarla para la cuenta del taller.
 Volvé al shop. Pasá detrás del mostrador y registrá la venta en la caja.
 
 `objetivo.ticket`
-Sacá el ticket de la izquierda del teclado de la caja para dárselo a Mariana.
+Sacá el vale de la caja y dáselo a la clienta.
 
 `objetivo.favor`
 Abrí tu celular con {tecla_celular} y programá la alarma para las 03:30.
@@ -3541,16 +3519,16 @@ Dos golpes en la chapa. Abrile a Rubén por la puerta de servicio, en el depósi
 Hablá con Rubén en la entrada del depósito.
 
 `objetivo.tareas`
-Faltaba reponer y medir los tanques. Sin eso, Sergio no quería que cerrara.
+Me faltaba terminar la ronda antes de cerrar.
 
 `objetivo.tareas.reponer`
-Faltaba reponer la góndola y la heladera. Sin eso, Sergio no quería que cerrara.
+La caja para reponer estaba en el depósito.
 
 `objetivo.tareas.tanques`
 Faltaba medir los tanques. Sin eso, Sergio no quería que cerrara.
 
 `objetivo.tareas.listo`
-La lista de Sergio estaba hecha. Quedaba aguantar hasta las dos para cerrar.
+A las dos, cerrar el shop.
 
 `objetivo.espera`
 Mariana va a salir del baño. Escuchá.
@@ -3625,9 +3603,6 @@ Línea de teclas al pie. Un gesto, un verbo y un formato: «[tecla]  Verbo». La
 
 `ayuda.volver`
 [{tecla_usar}]  Volver
-
-`ayuda.mantene_para_seguir`
-mantené {tecla_usar} para seguir
 
 `ayuda.dejar`
 [{tecla_dejar}]  Dejar
@@ -3898,7 +3873,7 @@ CON ALGO EN LA MANO
 `pausa.controles.herramientas`
 TRAPEADOR, ESCOBA Y REJILLA
 Mantené el clic para usarlos: no se tiran.
-[{tecla_usar} sostenida]  Reponer de a uno
+[Clic o {tecla_usar}]  Reponer un estante
 
 `pausa.controles.atajos`
 ATAJOS
@@ -4262,10 +4237,10 @@ Remisero
 Pasajero
 
 `vecinos.elvira_turno`
-¿Vos sos el que quedó en la estación? A Sergio le había dicho que me tocara el timbre. Mirá la hora que es y yo con la persiana a medio subir.
+Buenas noches. ¿Viene de la estación? A Sergio le había dicho que me tocara el timbre. Mire la hora que es y yo con la persiana a medio subir.
 
 `vecinos.elvira_turno.r1`
-Sí, hoy arranqué yo.
+Sí, señora. Hoy me toca a mí.
 
 `vecinos.elvira_gato`
 Al colorado no le des más mortadela, ¿eh? Te hace ese verso a vos y en diez minutos se lo hace al del remís.
@@ -4280,7 +4255,7 @@ Mirá vos. Y yo que le creí.
 ¿Y la de la estación, entonces?
 
 `vecinos.remisero_motor`
-Correte un cachito que me tapás la luz. Ahí está. Mirá dónde se me vino a cortar el cable.
+Buenas. Disculpá, ¿me dejás pasar un poquito de luz? Ahí está. Mirá dónde se me vino a cortar el cable.
 
 `vecinos.remisero_motor.r1`
 Uh, perdón.
@@ -4363,7 +4338,7 @@ No me iba a sentar justo ahora.
 Subirme a la bici de Sergio
 
 `paseo.bajar`
-[{tecla_usar}]  Bajar   ·   [Espacio]  Luz   ·   [{bolso}]  Bolsillos
+[{tecla_usar}]  Bajar   ·   [Espacio]  Luz   ·   [{tecla_tomar}]  Timbre   ·   [{bolso}]  Bolsillos
 
 `paseo.bici`
 La luz andaba. Había que darle un poco al pedal.
@@ -4387,16 +4362,16 @@ Atender a la mujer que llamó
 Laura
 
 `paseo.telefono`
-¿Sergio ya se fue? Soy Laura, la de El Tala. Le dejé las fotos del cumple para mi vieja y se las olvidó ahí. ¿Te fijás si hay un sobre amarillo al lado del teléfono?
+Buenas noches. ¿Está Sergio? Habla Laura, de El Tala. Le dejé un sobre para mi mamá. ¿Se fijaría si quedó al lado del teléfono? Uno amarillo.
 
 `paseo.si`
-Sí, acá está. ¿Se lo alcanzo?
+Recién se fue. Acá está el sobre. ¿Se lo alcanzo?
 
 `paseo.no`
-Estoy solo. Mejor que pase Sergio mañana.
+Sergio ya salió y estoy solo. ¿Podrá esperar hasta mañana?
 
 `paseo.direccion`
-Si salís, sí. Mi vieja es Elvira, la del kiosco. Agarrá por la banquina hasta el cartel de El Tala y doblá para el pueblo. Es la primera ventanita con luz, a mano derecha.
+Si le queda de paso, se lo agradezco. Son las fotos del cumple. Mi mamá es Elvira, la del kiosco. Doble en el cartel de El Tala. Es la primera ventanita con luz, a mano derecha.
 
 `paseo.voy`
 Bueno, en un rato me doy una vuelta.
@@ -4414,10 +4389,10 @@ Guardé el sobre. La bici de Sergio estaba afuera, contra el vidrio.  [{bolso}] 
 Darle las fotos a Elvira
 
 `paseo.entrega`
-Ay, ¿con esta lluvia te mandó? Dame, que se van a mojar. A ver… Mirá qué grande está el nene. Pará. ¿Y ésta?
+¿De parte de Laura? Ay, gracias, con esta lluvia… A ver… Mire qué grande está mi nieto. Un momento. ¿Y ésta?
 
 `paseo.ver`
-A ver, ¿me la deja?
+¿Me deja ver?
 
 `paseo.revelado`
 Quedátela. Es la de ustedes, ¿no? Mirá, se ve hasta el cartel de la nafta. ¿Quién se habrá parado ahí enfrente a sacarles una foto?
@@ -4498,3 +4473,48 @@ Necesitaba un poco de lugar adelante.
 
 `paseo.atajo`
 [{bolso}]  Bolsillos
+
+`tareas.ayuda.reposicion`
+Un clic por estante  ·  {hechos}/3
+
+`tareas.ayuda.heladera`
+Falta la heladera, junto a la entrada.
+
+`tareas.ayuda.gondolas`
+Fijate entre las dos góndolas.
+
+`tareas.ayuda.ultimo`
+Falta un estante en el pasillo del medio.
+
+`ronda.descanso`
+Tengo un rato libre hasta que llegue Rubén.
+
+`ronda.espera`
+El shop está listo. Puedo tomarme un rato.
+
+`ronda.ventanilla`
+Atender por la ventanilla.
+
+`ronda.reponer`
+Reposición
+
+`ronda.entrega`
+Sobre para Elvira · El Tala   /   [{bolso}] Ver camino
+
+`ronda.entrega_espera`
+Sobre para Elvira   /   Retomar cuando se desocupe la estación.
+
+`ronda.lista_hecha`
+Lista de Sergio completa.
+
+`ronda.salir`
+Ya estacionó. Puedo llevarle el sobre a Elvira en la bici.
+
+`ayuda.sonido.aplausos`
+Palmas
+
+`ayuda.sonido.chiflado`
+Silbido
+
+`quien.clienta`
+Clienta

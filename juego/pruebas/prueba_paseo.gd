@@ -189,6 +189,10 @@ func pedalear():
 	verificar(j.lectura == "bolsillos" and p.inventario_ui.aviso != "", "explica bajar de la bici")
 	tecla(KEY_ESCAPE)
 	verificar(not j.objetos.mano and p.bolsillos[0] != null, "sacó un objeto al pedalear")
+	for i in 60:
+		await physics_frame
+		j.nico.caminar(1.0 / 60)
+		p.paso(1.0 / 60)
 	j.nico.rotation.y = 0.0
 	j.nico.cam.rotation.x = -.32
 	var desde: Vector3 = j.nico.position
@@ -205,6 +209,9 @@ func pedalear():
 	Input.parse_input_event(w.duplicate())
 	verificar(bici.montado and j.nico.position.z < desde.z - .7, "la bici no avanzó con W")
 	verificar(absf(bici.ruedas[0].rotation.x) > .03 and absf(bici.pedales.rotation.x) > .03, "ruedas o pedales quietos")
+	var reloj: float = j.historia.reloj
+	j.historia.avanzar(200.0)
+	verificar(j.historia.reloj == reloj, "Rubén no espera al ciclista")
 	await captura("faro")
 	if DisplayServer.get_name() == "headless":
 		# Pedalear por la banquina sin saltos. El viejo tope lateral cortaba el camino
@@ -283,7 +290,7 @@ func probar():
 	j.historia.jugar()
 	j.poner_pausa(false)
 	p = j.paseo
-	var etapa: String = j.historia.etapa
+	var h = j.historia
 	await inventario()
 	if DisplayServer.get_name() != "headless":
 		var prev: Array = p.bolsillos.duplicate()
@@ -303,11 +310,24 @@ func probar():
 	tecla(KEY_I)
 	await captura("encargo")
 	tecla(KEY_I)
+	for tarea in ["basura", "reponer", "trapear"]:
+		j.tareas.resolver(tarea)
+	h.activo = true
+	h.fijar_hora("01:24")
+	h.etapa = "descanso"
+	h.tramo = 1
+	verificar(not p.libre(), "salida antes de estacionar")
+	h.tramo = 2
+	verificar(p.libre(), "no se puede salir durante el descanso")
+	h.ronda()
+	verificar("Elvira" in j.hud.parrafo.text and "Tanques" in j.hud.parrafo.text, "faltan tareas o encargo")
+	await captura("ronda")
+	j.cerrar()
 	await pedalear()
 	await entregar()
 	j.objetos.reiniciar()
 	verificar(p.bolsillos == [null, null], "el reinicio deja copias en los bolsillos")
-	verificar(j.historia.etapa == etapa and j.ui.modo == "", "el encargo adelantó la historia")
+	verificar(h.etapa == "descanso" and j.ui.modo == "", "el encargo adelantó la historia")
 	await j.apagar_audio_de_prueba()
 	for k in [&"tn_partida", &"tn_ritmo", &"tn_archivo_ajustes"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(get_meta(k)))

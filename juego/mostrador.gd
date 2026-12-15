@@ -21,7 +21,7 @@ const CAJON_SALE := .24
 ## Heladeras: centro, bisagra y para qué lado abre la hoja.
 const HELADERAS := [{"x": -4.24, "bisagra": -4.8, "lado": 1.0}, {"x": -3.07, "bisagra": -2.51, "lado": -1.0}]
 const PUERTA_Z := -2.77
-const PUERTA_GIRO := 1.1
+const PUERTA_GIRO := 1.53
 ## Plano de los envases para saber cuál se mira.
 const FRENTE := {"cigarrera": 4.81, "heladera": -2.87}
 ## Las gaseosas grandes de la heladera son de litro y medio.

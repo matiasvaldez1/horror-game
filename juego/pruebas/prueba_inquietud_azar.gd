@@ -173,7 +173,7 @@ func partida(numero: int) -> Dictionary:
 	poner(CAJA)
 	var inicio := t
 	# Turno: basura y piso cuando le toca a cada jugador.
-	await recorrer("turno", {"basura": azar.randf_range(40.0, 150.0), "trapear": azar.randf_range(90.0, 240.0)})
+	await recorrer("turno", {"basura": azar.randf_range(40.0, 150.0), "trapear": azar.randf_range(90.0, 240.0), "reponer": 165.0})
 	# Mariana: el cobro y la despedida se saltean; el descanso corre entero, con el Renault al costado.
 	Escenas.iniciar(j, escena("favor"), false, false)
 	h.programada = true
@@ -185,7 +185,7 @@ func partida(numero: int) -> Dictionary:
 	Escenas.iniciar(j, escena("tareas"), false, false)
 	h.cambio("tareas", "01:52")
 	poner(CAJA)
-	await recorrer("tareas", {"reponer": azar.randf_range(30.0, 160.0), "tanques": azar.randf_range(60.0, 220.0)})
+	await recorrer("tareas", {"tanques": azar.randf_range(60.0, 220.0)})
 	var r := {
 		"hechos": q.hechos.keys(),
 		"perceptibles": q.vistos.keys(),

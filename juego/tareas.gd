@@ -1,7 +1,7 @@
 extends Node3D
 const Copy = preload("res://copy.gd")
 signal hecha(id: String)
-## Lista del turno que dejó Sergio: basura y piso antes de que venga gente; reposición y tanques después.
+## Lista del turno que dejó Sergio: basura, piso y reposición antes de que venga gente. Tanques después.
 ## Cada tramo de la historia espera su parte de la lista (obligatorias): no hay avance por tiempo.
 ## El playón y el baño quedan como decorado: papeles al viento, toalleros y el espejo de las 03:12.
 ## Igual que el mate: accion() arma el texto de [E], ejecutar() lo hace y clic() es el clic sostenido de las herramientas.
@@ -20,10 +20,8 @@ const NIVELES := {"boca_super": "1,38", "boca_gasoil": "0,92"}
 var NOMBRE_BOCA := {"boca_super": Copy.t("tareas.tanque.super"), "boca_gasoil": "gasoil"}
 ## El barro que entró por la puerta del frente, en el camino a la caja. Ninguna en el pasillo de góndolas.
 const MANCHAS := [Vector3(-.35, 0, -3.35), Vector3(.3, 0, -2.75), Vector3(-.15, 0, -2.15)]
-## Etiqueta impresa en cada caja del depósito (marcas.gd).
-const CAJA_MARCA := {"alfajores": "caja_jorgelin", "galletitas": "caja_criolladas", "gaseosas": "caja_cola"}
 ## Dos estantes enteros de la góndola (quince lugares, las marcas de interior.gd GONDOLAS)
-## y tres botellas en la heladera. La caja del depósito trae lo que va en cada uno.
+## y tres botellas en la heladera. La misma caja trae todo el pedido.
 const HUECOS := {
 	"hueco_alfajores":
 	{
@@ -55,7 +53,7 @@ const HUECOS := {
 var TAREAS := [
 	["basura", Copy.t("lista.basura"), "turno"],
 	["trapear", Copy.t("lista.trapear"), "turno"],
-	["reponer", Copy.t("lista.reponer"), "tareas"],
+	["reponer", Copy.t("lista.reponer"), "turno"],
 	["tanques", Copy.t("lista.tanques"), "tareas"],
 ]
 var LISTO := {
@@ -82,10 +80,9 @@ var _ruido := 0.0
 var _seco_avisado := 0.0
 var avance_frote := -1.0
 var _papel_lista: Label3D
-## Reponer con E sostenida: hueco en curso y tiempo hasta el próximo producto.
-const REPONER_CADA := .35
+## El clic completa el sector. La animación da tiempo a que se abra la heladera.
 var _reponiendo := ""
-var _intervalo := 0.0
+var _tanda := 0.0
 var _tapa_abierta := false
 var _tapa_anim: Tween
 var _medicion: Tween
@@ -104,7 +101,7 @@ var balde_agua := false
 var humedo := 0
 var _agua_balde: MeshInstance3D
 var huecos := {}
-var cajas := {}
+var caja: RigidBody3D
 ## Papeles del playón: decorado que arrastra el viento.
 var papeles: Array[Node3D] = []
 var _espejo: MeshInstance3D
@@ -294,37 +291,42 @@ func _reposicion():
 		var a: Area3D = g.action(
 			self,
 			h.area,
-			Vector3(3.4, .3, .1) if h.get("estante", false) else Vector3(.42, .34, .08),
+			Vector3(3.4, .37, .14) if h.get("estante", false) else Vector3(.53, .43, .12),
 			id,
 			Copy.t("tareas.prompt.estante_vacio") if h.get("estante", false) else Copy.t("tareas.prompt.hueco_vacio")
 		)
-		var cartel: Label3D = g.label(
-			self,
-			Copy.t("cartel.falta"),
-			h.area + Vector3(0, -.14 if id != "hueco_gaseosas" else -.17, .06 if id != "hueco_alfajores" else -.06),
-			.18,
-			"#b3241c",
-			0.0 if id != "hueco_alfajores" else PI,
-			g.mano
-		)
+		var cartel := Node3D.new()
+		add_child(cartel)
+		cartel.position = h.area + Vector3(0, -.15 if id != "hueco_gaseosas" else -.17, 0)
+		cartel.rotation.y = PI if id == "hueco_alfajores" else 0.0
+		g.box(cartel, Vector3.ZERO, Vector3(.31, .103, .008), "#eeda9b")
+		g.label(cartel, Copy.t("cartel.falta"), Vector3(0, 0, .007), .22, "#9a2318", 0.0, g.mano)
 		huecos[id] = {"filas": 0, "nodos": [], "area": a, "cartel": cartel}
-	var i := 0
-	for nombre in ["alfajores", "galletitas", "gaseosas"]:
-		var b: RigidBody3D = o.nuevo(
-			"caja_" + nombre,
-			Copy.t("objeto.caja", {"cosa": nombre}),
-			Vector3(6.6 + i * .5, 0, 3.92),
-			"caja",
-			Vector3(.34, .2, .26),
-			"#b48c5b",
-			2.2,
-			"carton"
+	caja = o.nuevo(
+		"caja_reposicion",
+		Copy.t("objeto.caja"),
+		Vector3(6.81, .002, 3.88),
+		"caja",
+		Vector3(.44, .25, .31),
+		"#b48c5b",
+		2.2,
+		"carton"
+	)
+	caja.set_meta("reposicion", true)
+	caja.set_meta("parado", true)
+	# Cinta de embalar y rótulo también arriba, visible desde la entrada al depósito.
+	g.box(caja, Vector3(0, .126, 0), Vector3(.435, .003, .049), "#8b653c")
+	g.box(caja, Vector3(0, .129, .066), Vector3(.31, .003, .112), "#efe2bd")
+	g.label(caja, Copy.t("tareas.prompt.reponer").to_upper(), Vector3(0, .133, .066), .25, "#3b2d20", PI, g.mano).rotation.x = (
+		-PI / 2
+	)
+	for lado in [-1, 1]:
+		var angulo := 0.0 if lado > 0 else PI
+		g.box(caja, Vector3(0, 0, lado * .159), Vector3(.314, .127, .004), "#ede0bb")
+		g.label(
+			caja, Copy.t("tareas.prompt.reponer").to_upper(), Vector3(0, 0, lado * .164), .25, "#3b2d20", angulo, g.mano
 		)
-		# Cartón impreso con la marca de lo que trae, de los dos lados largos.
-		for lado in [1, -1]:
-			g.etiqueta(b, Vector3(0, 0, lado * .1315), Vector2(.32, .13), CAJA_MARCA[nombre], 0.0 if lado > 0 else PI)
-		cajas["caja_" + nombre] = b
-		i += 1
+		g.box(caja, Vector3(lado * .221, 0, 0), Vector3(.004, .25, .049), "#8b653c")
 
 
 ## Decorado: papeles que arrastra el viento, toalleros cargados en los surtidores y la escoba en el depósito.
@@ -510,8 +512,7 @@ func reiniciar():
 		h.nodos.clear()
 		h.cartel.show()
 		h.area.collision_layer = 2
-	for id in cajas:
-		_rotular(cajas[id], Copy.t("objeto.caja", {"cosa": str(id).trim_prefix("caja_")}))
+	_rotular(caja, Copy.t("objeto.caja"))
 	_espejo_area.set_meta("prompt", Copy.t("tareas.prompt.espejo"))
 	_espejo.material_override.albedo_texture = null
 	_espejo.hide()
@@ -574,7 +575,7 @@ func _mostrar():
 		t.nueva.visible = t.estado == "nuevo"
 	var texto := Copy.t("lista.papel.nico") + "\n"
 	for t in TAREAS:
-		if t[0] == "reponer":
+		if t[0] == "tanques":
 			texto += Copy.t("lista.papel.despues") + "\n"
 		texto += ("x  " if hecho[t[0]] else "□  ") + _corto(t[0]) + "\n"
 	_papel_lista.text = texto + Copy.t("lista.papel.firma")
@@ -595,7 +596,7 @@ func cuantas() -> int:
 
 
 ## Lo que falta de la lista hasta el tramo `hasta`, en el orden del papel. "turno" es lo de
-## antes de que venga gente (basura y trapear); "tareas", la lista entera.
+## antes de que venga gente (basura, piso y reposición); "tareas", la lista entera.
 func faltan(hasta: String = "tareas") -> Array[String]:
 	var lista: Array[String] = []
 	for t in TAREAS:
@@ -634,25 +635,20 @@ func avance(id: String) -> String:
 		"trapear":
 			return Copy.t("lista.avance.trapear", {"limpias": manchas.size() - _sucias(), "total": manchas.size()})
 		"reponer":
-			var filas := 0
-			var total := 0
-			for h in huecos:
-				filas += huecos[h].filas
-				total += cupos(h)
-			return "%d/%d" % [filas, total]
+			return "%d/%d" % [_llenos(), huecos.size()]
 		"tanques":
 			return Copy.t("lista.avance.tanques", {"medidos": medidas.size(), "anotados": anotadas.size()})
 	return ""
 
 
-## La lista en papel. Es lo mismo que abre Tab durante las tareas.
+## El papel de Sergio. La ronda de Tab se arma en episodio.gd.
 func leer():
 	var texto := Copy.t("lista.orden") + "\n\n"
 	for t in TAREAS:
-		texto += ("[ x ]  " if hecho[t[0]] else "[    ]  ") + t[1]
-		if not hecho[t[0]]:
-			texto += "   (" + avance(t[0]) + ")"
-		texto += "\n"
+		if t[0] == "tanques":
+			texto += "\n" + Copy.t("lista.papel.despues") + "\n"
+		texto += ("[ x ]  " if hecho[t[0]] else "[    ]  ") + t[1] + "\n"
+	texto += "\n"
 	# Notas de Sergio al pie: dónde está lo que no se ve desde la caja.
 	texto += Copy.t("lista.nota_ojo") + "\n"
 	texto += Copy.t("lista.nota_cierre")
@@ -858,12 +854,7 @@ func accion(mano: RigidBody3D, blanco) -> String:
 		return Copy.t("tareas.prompt.llenar_balde")
 	if tengo == "trapeador" and id == "balde":
 		return Copy.t("tareas.prompt.mojar_trapeador") if balde_agua else ""
-	if (
-		tengo.begins_with("caja_")
-		and huecos.has(id)
-		and "hueco_" + tengo.trim_prefix("caja_") == id
-		and huecos[id].filas < cupos(id)
-	):
+	if mano == caja and huecos.has(id) and huecos[id].filas < cupos(id):
 		return Copy.t("tareas.prompt.reponer")
 	if tengo == "varilla" and BOCAS.has(id) and _medicion == null:
 		return Copy.t("tareas.prompt.medir_tanque")
@@ -902,11 +893,7 @@ func indicio(mano: RigidBody3D, blanco) -> String:
 				return prompt + "  ·  " + Copy.t("tareas.ayuda.varilla_esta_playon")
 			return prompt
 	if huecos.has(id):
-		var falta := id.trim_prefix("hueco_")
-		var tengo := _id(mano)
-		if tengo.begins_with("caja_") and tengo != "caja_" + falta:
-			return Copy.t("tareas.ayuda.aca_van_no", {"falta": falta, "otra": tengo.trim_prefix("caja_")})
-		return prompt + "  ·  " + Copy.t("tareas.ayuda.caja_en_deposito", {"falta": falta})
+		return prompt + "  ·  " + Copy.t("tareas.ayuda.caja_en_deposito") if not hecho.reponer else ""
 	if BOCAS.has(id):
 		if _medicion:
 			return Copy.t("tareas.ayuda.midiendo")
@@ -1022,21 +1009,48 @@ func ejecutar(mano: RigidBody3D, blanco):
 		_seco_avisado = 0.0
 		j.sonido.play_fx("enjuagar", blanco.global_position)
 		o.sacudir(.4)
-	elif tengo.begins_with("caja_") and huecos.has(id):
-		if accion(mano, blanco) != Copy.t("tareas.prompt.reponer"):
-			return
-		_reponer(id)
-		# Si se mantiene E, sigue reponiendo de a uno (turno.gd avisa cuando se suelta).
-		_reponiendo = id if huecos[id].filas < cupos(id) else ""
-		_intervalo = REPONER_CADA
+	elif mano == caja and huecos.has(id) and huecos[id].filas < cupos(id):
+		_llenar_sector(id)
 	elif tengo == "varilla" and BOCAS.has(id):
 		if _medicion == null:
 			_medir(id)
 
 
-## Se soltó la E: corta la reposición sostenida.
-func soltar_e():
-	_reponiendo = ""
+func guia_caja() -> String:
+	# Si gira rápido, un aviso en cola pediría volver a llenar un estante ya completo.
+	var llenos := _llenos()
+	if llenos == 0 or huecos.has(_id(j.blanco)):
+		return Copy.t("tareas.ayuda.reposicion", {"hechos": llenos})
+	var heladera: bool = huecos.hueco_gaseosas.filas == cupos("hueco_gaseosas")
+	var pista := Copy.t("tareas.ayuda.ultimo")
+	if llenos == 2 and not heladera:
+		pista = Copy.t("tareas.ayuda.heladera")
+	elif llenos == 1 and heladera:
+		pista = Copy.t("tareas.ayuda.gondolas")
+	return pista + "  ·  " + avance("reponer")
+
+
+## El estado se actualiza al hacer clic, incluso si Nico se da vuelta, suelta la
+## caja o se guarda la partida durante la animación de los productos.
+func _llenar_sector(id: String):
+	_reponiendo = id
+	var inicio: int = huecos[id].filas
+	var gaseosa := id == "hueco_gaseosas"
+	_tanda = .85 if gaseosa else .68
+	var paso := (.32 if gaseosa else .50) / (cupos(id) - inicio)
+	while huecos[id].filas < cupos(id):
+		var indice: int = huecos[id].filas - inicio
+		_reponer(id)
+		var nodo: Node3D = huecos[id].nodos.back()
+		# Entran en fila, a mano, sin atravesar el frente de vidrio.
+		nodo.position = Vector3(0, .024, .12 * HUECOS[id].get("cara", 1.0))
+		nodo.hide()
+		var anim := nodo.create_tween()
+		anim.tween_interval(indice * paso + (.34 if gaseosa else 0.0))
+		anim.tween_callback(nodo.show)
+		if indice % (1 if gaseosa else 5) == 0:
+			anim.tween_callback(j.sonido.play_fx.bind("estante", huecos[id].area.global_position))
+		anim.tween_property(nodo, "position", Vector3.ZERO, .14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _abrir(abrir: bool):
@@ -1099,12 +1113,11 @@ func _reponer(id: String):
 	h.filas += 1
 	if h.filas >= cupos(id):
 		h.cartel.hide()
-		# Hueco completo: el área se apaga y la caja queda vacía.
 		h.area.collision_layer = 0
-		_rotular(cajas[id.replace("hueco_", "caja_")], Copy.t("objeto.caja_vacia"))
+		if _llenos() == huecos.size():
+			_rotular(caja, Copy.t("objeto.caja_vacia"))
 	if _silencioso:
 		return
-	j.sonido.play_fx("estante", h.area.global_position)
 	if _llenos() == 2 and h.filas >= cupos(id):
 		_susto("reponer")
 	_revisar()
@@ -1185,22 +1198,15 @@ func _notification(what: int):
 	# La pausa deshabilita el mundo: nada de lo sostenido sigue andando al volver.
 	if what == NOTIFICATION_DISABLED:
 		frotando = false
-		_reponiendo = ""
 
 
 func _physics_process(dt: float):
 	avance_frote = -1.0
 	var libre: bool = not j.pausa and j.ui.modo == "" and j.lectura == ""
-	if _reponiendo != "":
-		if not libre or _id(j.blanco) != _reponiendo or accion(o.mano, j.blanco) != Copy.t("tareas.prompt.reponer"):
+	if _reponiendo != "" and libre:
+		_tanda -= dt
+		if _tanda <= 0.0:
 			_reponiendo = ""
-		else:
-			_intervalo -= dt
-			if _intervalo <= 0.0:
-				_intervalo = REPONER_CADA
-				_reponer(_reponiendo)
-				if huecos[_reponiendo].filas >= cupos(_reponiendo):
-					_reponiendo = ""
 	if frotando and o.mano and libre:
 		frotar(j.blanco, dt)
 	if _basura_pendiente >= 0.0 and libre:
@@ -1331,7 +1337,7 @@ func _susto(id: String):
 		"reponer0":
 			s.golpe("carton", Vector3(6.8, 1.4, 4.5), 7.0)
 		"reponer1":
-			s.golpe("lata", Vector3(3.3, .5, 1.3), 5.0)
+			s.golpe("lata", Vector3(4.59, .96, .36), 5.0)
 		"tanques0":
 			if camioneta.visible:
 				_faros_camioneta()

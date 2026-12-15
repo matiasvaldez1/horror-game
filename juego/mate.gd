@@ -1086,7 +1086,7 @@ func _rescatar(paso: float):
 			continue
 		var y := b.global_position.y
 		var lejos := Vector2(b.global_position.x, b.global_position.z).length() > 60.0
-		if y < -.3 or y > 3.3 or lejos or _dentro(b):
+		if y < -.3 or y > 3.3 or lejos or _dentro(b) or _bajo_mueble(b):
 			b.set_meta("perdido", float(b.get_meta("perdido", 0.0)) + paso)
 		else:
 			b.set_meta("perdido", 0.0)
@@ -1094,6 +1094,16 @@ func _rescatar(paso: float):
 		if y < -.3 or lejos or float(b.get_meta("perdido")) >= 1.5:
 			volver(b)
 	_cuidar_bombilla()
+
+
+## Una pieza quieta bajo la silla está apoyada, pero la mira siempre toma el
+## asiento. Comprobar desde abajo conserva los objetos que quedaron arriba.
+func _bajo_mueble(b: RigidBody3D) -> bool:
+	if b.global_position.y > .2 or b.linear_velocity.length_squared() > .01:
+		return false
+	var desde := b.global_position
+	var rayo := PhysicsRayQueryParameters3D.create(desde, desde + Vector3.UP * .65, 1, [j.nico.get_rid()])
+	return not get_world_3d().direct_space_state.intersect_ray(rayo).is_empty()
 
 
 ## Metido en un mueble, o adentro de otro objeto (la bombilla que quedó dentro del paquete de yerba).

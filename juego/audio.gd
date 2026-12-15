@@ -21,6 +21,8 @@ const GAIN := {
 	"sms": -16.0,
 	"timbre": -12.0,
 	"nudillos": -7.0,
+	"aplausos": -4.0,
+	"chiflado": -12.0,
 	"golpes": -8.0,
 	"llenar": -7.5,
 	"rotura_vidrio": -6.0,
@@ -167,6 +169,8 @@ const RADIOS := {
 	"timbre": 6.5,
 	"golpes": 7.5,
 	"nudillos": 7.5,
+	"aplausos": 10.0,
+	"chiflado": 9.0,
 	"llenar": 3.1,
 	"pasos_afuera": 10.0,
 	"puerta_tension": 10.0,
@@ -392,7 +396,7 @@ func canal_de(id: String) -> String:
 			return "Ambiente"
 		"pava_silbido":
 			return "Alertas"
-		"fijo", "alarma", "sms", "timbre":
+		"fijo", "alarma", "sms", "timbre", "aplausos", "chiflado":
 			return "Alertas"
 		_:
 			return "Efectos"

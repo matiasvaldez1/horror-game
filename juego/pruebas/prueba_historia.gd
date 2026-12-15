@@ -206,6 +206,8 @@ func ejecutar(juego) -> bool:
 			j.tareas.resolver(t)
 		revisar(h.etapa == "turno" and not j.tareas.obligatorias("turno"), "la lista al revés no trae a Mariana")
 	j.tareas.resolver("trapear")
+	if not desorden:
+		j.tareas.resolver("reponer")
 	for k in 40:
 		if h.llama != "":
 			break
@@ -316,11 +318,14 @@ func ejecutar(juego) -> bool:
 	paso("tareas")
 	tecla(KEY_TAB)
 	revisar(j.lectura == "lista", "Tab abre la lista de Sergio")
-	revisar("Antes de que venga gente" in j.hud.parrafo.text, "la lista dice el orden")
+	revisar(
+		("tanques" in j.hud.parrafo.text.to_lower()) == (not j.tareas.hecho.tanques),
+		"Tab muestra solo tanques pendientes"
+	)
 	tecla(KEY_E)
 	# La intermedia deja los tanques sin medir: la lista se traba y llama Sergio.
-	for t in ["reponer"] if intermedia else ["reponer", "tanques"]:
-		j.tareas.resolver(t)
+	if not intermedia:
+		j.tareas.resolver("tanques")
 	await reloj(21.0)
 	await reloj(21.0)
 	revisar(h.etapa == "tareas", "mínimo de juego antes del cierre")

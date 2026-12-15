@@ -803,6 +803,9 @@ func bombilla_nunca_se_pierde():
 	await de_nuevo()
 	m._vaciar(m.BOMBILLA_MESADA)
 	for lugar in [
+		# Entre las patas, sin tocar el asiento. La mira toma la silla desde todo el pasillo.
+		j.descanso.ASIENTOS.silla_caja + Vector3(.08, .025, .16),
+		j.descanso.ASIENTOS.silla_afuera + Vector3.UP * .025,
 		Vector3(1.95, 1.02, 4.66),
 		Vector3(1.04, 1.08, 4.6),
 		Vector3(2.62, .75, 4.68),
