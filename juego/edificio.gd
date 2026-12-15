@@ -12,6 +12,8 @@ const BLANCO_YPN = "#e3e6e3"
 const AMARILLO_YPN = "#f0b21e"
 var g
 var luces_shop: Array[OmniLight3D] = []
+## Tubos del baño y del depósito, que tienen su tecla (utileria.gd): {"foco", "tubos", "material"}.
+var luces_cuarto := {}
 var chorro: MeshInstance3D
 var puertas := {}
 var azar := RandomNumberGenerator.new()
@@ -90,14 +92,10 @@ func build(helper):
 	g.letrero(self, "banos", Vector3(10.5, 2.82, -.778))
 	marquesina_shop()
 	g.letrero(self, "servicio", Vector3(8.629, 2.58, 2), PI / 2)
-	for p in [
-		Vector3(.0, 3.2, 2.1),
-		Vector3(-2.65, 3.2, -1.15),
-		Vector3(2.33, 3.2, -2.1),
-		Vector3(6.77, 3.2, 2.65),
-		Vector3(10.55, 3.2, -2.41)
-	]:
+	for p in [Vector3(.0, 3.2, 2.1), Vector3(-2.65, 3.2, -1.15), Vector3(2.33, 3.2, -2.1)]:
 		fluorescente(p)
+	luces_cuarto["deposito"] = fluorescente(Vector3(6.77, 3.2, 2.65))
+	luces_cuarto["bano"] = fluorescente(Vector3(10.55, 3.2, -2.41))
 	servicio()
 	sanitario()
 	g.box(self, Vector3(9.74, 2.52, -.81), Vector3(.5, .11, .19), "#ffffdf", false, 1.6)
@@ -297,11 +295,17 @@ func _despejar(d: Dictionary, lado_jugador: float, objetos) -> bool:
 	return true
 
 
-func fluorescente(p: Vector3):
+## Devuelve el foco y los dos tubos, para la tecla de los cuartos que la tienen.
+func fluorescente(p: Vector3) -> Dictionary:
 	g.box(self, p, Vector3(1.56, .094, .33), MARCO)
 	var fria: bool = p.z < -1.5 or p.x > 4
+	var tubos: Array[MeshInstance3D] = []
 	for j in [-.088, .088]:
-		g.box(self, p + Vector3(0, -.073, j), Vector3(1.48, .051, .053), "#e0fff2" if fria else "#ffdeb1", false, 1.5)
+		tubos.append(
+			g.box(
+				self, p + Vector3(0, -.073, j), Vector3(1.48, .051, .053), "#e0fff2" if fria else "#ffdeb1", false, 1.5
+			)
+		)
 	var foco = g.light(
 		self,
 		p + Vector3(0, -.4, 0),
@@ -313,6 +317,7 @@ func fluorescente(p: Vector3):
 		foco.shadow_enabled = true
 	if p.x < 4:
 		luces_shop.append(foco)
+	return {"foco": foco, "tubos": tubos, "energia": foco.light_energy, "material": tubos[0].material_override}
 
 
 func servicio():

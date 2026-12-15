@@ -50,9 +50,10 @@ func pasar(id: String):
 func ejecutar(turno) -> bool:
 	juego = turno
 	nico = juego.nico
-	# Las afueras (af_) tienen su propia prueba.
+	# Las afueras (af_) y la utilería (ut_) tienen su propia prueba.
 	for a in juego.get_tree().get_nodes_in_group("interactivos"):
-		if not str(a.get_meta("id")).begins_with("af_"):
+		var id := str(a.get_meta("id"))
+		if not id.begins_with("af_") and not id.begins_with("ut_"):
 			areas[a.get_meta("id")] = a
 	verificar(areas.size() == 47, "cantidad de interacciones: %d" % areas.size())
 	nico.position.y = .002

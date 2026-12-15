@@ -38,6 +38,7 @@ var titulo = preload("res://titulo.gd").new()
 var gomeria = preload("res://gomeria.gd").new()
 var clima = preload("res://clima.gd").new()
 var perro = preload("res://perro.gd").new()
+var utileria = preload("res://utileria.gd").new()
 var afueras
 var dev
 var blanco: CollisionObject3D
@@ -93,6 +94,9 @@ func _ready():
 		afueras = preload("res://afueras.gd").new()
 		mundo.add_child(afueras)
 		afueras.build(self)
+	# Lo que parece que se usa y no es de ningún sistema: teclas de luz, cajones, inodoro, café servido.
+	mundo.add_child(utileria)
+	utileria.build(self)
 	pantalla = TextureRect.new()
 	pantalla.texture = vista.get_texture()
 	pantalla.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -334,6 +338,8 @@ func pista():
 		junto = mate.accion(mano, blanco)
 	if junto == "":
 		junto = mostrador.accion(mano, blanco)
+	if junto == "":
+		junto = utileria.accion(mano, blanco)
 	if junto != "" and blanco and (not mano or not objetos.es_objeto(blanco) or blanco != mano):
 		texto = "[E]  " + junto
 		if junto == Copy.t("tareas.prompt.reponer"):
@@ -352,7 +358,7 @@ func pista():
 			partes.append(indicio)
 		elif blanco is Area3D and not muda and rotulo(blanco) != "":
 			partes.append("[E]  " + rotulo(blanco))
-		var r: String = mate.uso(mano)
+		var r: String = mate.uso(mano) if mate.uso(mano) != "" else utileria.uso(mano)
 		if r != "":
 			partes.append("[R]  " + r)
 		elif texto == "" and mate.indicio(mano) != "":
@@ -572,7 +578,8 @@ func _input(event):
 			objetos.soltar()
 			return
 		if tecla and event.keycode == KEY_R:
-			mate.usar(mano)
+			if not utileria.tomar(mano):
+				mate.usar(mano)
 			return
 	if tecla and event.keycode == KEY_C and historia.activo:
 		historia.celular()
@@ -600,6 +607,8 @@ func _usar_con_mano(mano: RigidBody3D) -> bool:
 		mate.ejecutar(mano, blanco)
 	elif mostrador.accion(mano, blanco) != "":
 		mostrador.ejecutar(mano, blanco)
+	elif utileria.accion(mano, blanco) != "":
+		utileria.ejecutar(mano, blanco)
 	elif blanco is Area3D:
 		if not tareas.bloquea(mano, blanco) and not mostrador.bloquea(mano, blanco):
 			usar(blanco)
@@ -612,7 +621,12 @@ func _usar_con_mano(mano: RigidBody3D) -> bool:
 func _accion_con_mano(mano: RigidBody3D) -> bool:
 	if not is_instance_valid(blanco) or blanco == mano:
 		return false
-	if tareas.accion(mano, blanco) != "" or mate.accion(mano, blanco) != "" or mostrador.accion(mano, blanco) != "":
+	if (
+		tareas.accion(mano, blanco) != ""
+		or mate.accion(mano, blanco) != ""
+		or mostrador.accion(mano, blanco) != ""
+		or utileria.accion(mano, blanco) != ""
+	):
 		return true
 	return (
 		blanco is Area3D
@@ -684,10 +698,11 @@ func usar(a: CollisionObject3D):
 		return
 	if afueras and afueras.accion(id):
 		return
+	if utileria.usar(a):
+		return
 	if edificio.puertas.has(id):
 		accion_puerta(id)
 		return
-	var primera := not leidas.has(id)
 	leidas[id] = true
 	# Con la historia en curso, las respuestas de la ronda libre no pueden adelantar
 	# la venta, el ticket ni el regreso del Renault: cada objeto dice lo que hay a esa hora.
@@ -747,6 +762,9 @@ func usar(a: CollisionObject3D):
 			radio = true
 			hud.aviso(sonido.radio.rotulo(sonido.radio.siguiente()))
 		"cafe":
+			# Un vasito por vez: con uno lleno servido, la máquina no hace otro.
+			if not utileria.servir_cafe():
+				return
 			sonido.play_fx("cafe", pos)
 			# El relevo es a las seis: la frase sale del reloj de pantalla.
 			var partes: PackedStringArray = hud.reloj.text.split(":")
@@ -771,11 +789,10 @@ func usar(a: CollisionObject3D):
 			else:
 				hud.aviso(Copy.t("exploracion.habia_tono_deje"))
 		"lavabo":
-			sonido.play_fx("clic", pos)
-			edificio.chorro.visible = false
-			sonido.canilla.stop()
-			a.set_meta("prompt", Copy.t("mundo.lavabo.revisar_canilla"))
-			hud.aviso(Copy.t("mundo.lavabo.cerre_bien_fin") if primera else Copy.t("mundo.lavabo.estaba_bien_cerrada"))
+			# La primera vez cierra la gotera de la ronda; después la canilla abre y cierra de verdad.
+			var dice: String = utileria.lavabo(a)
+			if dice != "":
+				hud.aviso(dice)
 		"rejilla":
 			hud.aviso(Copy.t("mundo.rejilla.desde_bano_escuchaba"))
 		"tablero":

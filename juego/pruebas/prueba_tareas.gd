@@ -583,7 +583,10 @@ func ejecutar():
 	await foto("espejo")
 	o.soltar()
 	await mirar(Vector3(9.55, .02, -2.35), Vector3(9.55, 1.55, -1.2))
-	verificar(ayuda() == "Espejo", "sin nada en la mano el espejo solo se nombra: " + ayuda())
+	# Con las manos libres el espejo se usa: Nico se mira (utilería de la 0.9).
+	verificar(
+		ayuda() == "[E]  " + Copy.t("tareas.prompt.mirarse_espejo"), "sin nada en la mano Nico se mira: " + ayuda()
+	)
 
 	# Bug: sin nada medido la planilla ofrecía [E] y la E no hacía nada.
 	await mirar(Vector3(6.2, .02, 3.0), t.PLANILLA)
@@ -809,7 +812,10 @@ func ejecutar():
 		"pistas de madrugada"
 	)
 	verificar(
-		t._espejo_area.get_meta("prompt") == "Espejo empañado" and t.indicio(null, t._espejo_area) == "Espejo empañado",
+		(
+			t._espejo_area.get_meta("prompt") == "Espejo empañado"
+			and t.accion(null, t._espejo_area) == Copy.t("tareas.prompt.mirar_espejo_empanado")
+		),
 		"el espejo empañado se mira a las 03:12"
 	)
 	verificar(

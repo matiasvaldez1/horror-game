@@ -38,6 +38,7 @@ var TEXTOS := {
 	"borde_campo": Copy.t("afueras.borde_campo"),
 	"climax": Copy.t("afueras.climax"),
 	"bocina": Copy.t("afueras.bocina"),
+	"roce": Copy.t("afueras.roce"),
 	"todos": Copy.t("afueras.todos"),
 }
 ## Los diez que cuentan, en el orden en que se suelen encontrar.
@@ -130,7 +131,17 @@ var _hamaca := Node3D.new()
 var _tele: MeshInstance3D
 var _ojos: MeshInstance3D
 var _camion := Node3D.new()
+## La caja del camión es sólida para Nico: no se lo puede atravesar caminando ni tirándose encima.
+var _camion_cuerpo := AnimatableBody3D.new()
 var _camion_z := -21.2
+var _camion_listo := false
+## Donde espera la caja del camión mientras no pasa (bajo tierra, al principio de la ruta).
+const CAMION_DESDE_X := -300.0
+## Medio largo hacia la trompa y hacia la cola, medio ancho y alto de la caja (coordenadas del camión).
+const CAMION_TROMPA := 5.64
+const CAMION_COLA := -7.74
+const CAMION_ANCHO := 1.25
+const CAMION_ALTO := 3.6
 var _bocinazo := false
 var _lluvia: CPUParticles3D
 var _lluvia_mat: StandardMaterial3D
@@ -860,6 +871,10 @@ func _casa(
 	var puerta := -ancho * .3
 	_pt(t, Vector3(puerta, 1.0, fondo * .5 + .02), Vector3(.9, 2.0, .04), "#3a2b20")
 	_pt(t, Vector3(puerta, .04, fondo * .5 + .3), Vector3(1.2, .08, .6), "#8a857b")
+	# La puerta no se abre, pero se golpea (utileria.gd).
+	_golpear(
+		t, Vector3(puerta, 1.0, fondo * .5 + .15), Vector3(1.0, 2.0, .3), "ut_casa", Copy.t("utileria.casa.prompt")
+	)
 	var ventana := Vector3(ancho * .18, 1.45, fondo * .5 + .025)
 	if not con_ventana:
 		pass
@@ -872,6 +887,12 @@ func _casa(
 		_pt(t, ventana + Vector3(d, 0, .03), Vector3(.5, .86, .03), "#4d5a4a")
 	_solido(t * Vector3(0, 1.4, 0), Vector3(ancho, 2.8, fondo), yaw)
 	return t
+
+
+## Área de utilería girada como la fachada: lo que no se abre y Nico igual prueba.
+func _golpear(t: Transform3D, pos: Vector3, tam: Vector3, id: String, prompt: String) -> void:
+	var a: Area3D = g.action(self, t * pos, tam, id, prompt)
+	a.basis = t.basis
 
 
 func _pueblo() -> void:
@@ -942,6 +963,7 @@ func _almacen() -> void:
 	for k in 14:
 		_pt(t, Vector3(1.2, .12 + k * .16, 3.53), Vector3(2.6, .13, .04), "#7b807c" if k % 2 else "#6b706d")
 	_pt(t, Vector3(1.2, 2.38, 3.55), Vector3(2.8, .22, .12), "#53575a")
+	_golpear(t, Vector3(1.2, 1.2, 3.7), Vector3(2.7, 2.3, .3), "ut_almacen", Copy.t("utileria.almacen.prompt"))
 	_pt(t, Vector3(0, 2.95, 3.56), Vector3(7.6, .55, .04), "#c8bd9e")
 	_letrero("almacen_primos", t * Vector3(0, 2.95, 3.582), PI / 2)
 	# La chapa enlozada cuelga de una ménsula clavada en la pared, al lado de la puerta.
@@ -1065,6 +1087,7 @@ func _plaza() -> void:
 	_pt(t, Vector3(0, 6.2, 3.5), Vector3(.08, .7, .08), "#2c2c2c")
 	_pt(t, Vector3(0, 6.35, 3.5), Vector3(.4, .08, .08), "#2c2c2c")
 	_pt(t, Vector3(0, 1.2, 3.52), Vector3(1.3, 2.4, .04), "#4a3424")
+	_golpear(t, Vector3(0, 1.2, 3.65), Vector3(1.4, 2.4, .3), "ut_capilla", Copy.t("utileria.capilla.prompt"))
 	_luz(t * Vector3(0, 2.7, 3.55), Vector3(.3, .3, .03), "#ffe6b0", t.basis)
 	_solido(t * Vector3(0, 1.8, 0), Vector3(5, 3.6, 7), -PI / 2)
 	_letrero("capilla_misa", t * Vector3(1.6, 1.6, 3.525), -PI / 2)
@@ -1151,12 +1174,26 @@ func _camion_armar() -> void:
 	for d in [-.95, .95]:
 		_p(Vector3(-7.72, .9, d), Vector3(.04, .18, .25), "#ff2a1a", Basis.IDENTITY, "luz_camion")
 	_p(Vector3(5.6, 3.55, 0), Vector3(.1, .08, 1.6), "#ffb34a", Basis.IDENTITY, "luz_camion")
+	# Cuerpo cinemático en la capa del escenario: frena a Nico y a lo que se revolea contra la caja.
+	_camion_cuerpo.name = "camion_cuerpo"
+	_camion_cuerpo.sync_to_physics = false
+	_camion_cuerpo.collision_layer = 0
+	_camion_cuerpo.collision_mask = 0
+	add_child(_camion_cuerpo)
+	_guardar_camion()
+	var forma := CollisionShape3D.new()
+	var caja := BoxShape3D.new()
+	caja.size = Vector3(CAMION_TROMPA - CAMION_COLA, CAMION_ALTO, CAMION_ANCHO * 2)
+	forma.shape = caja
+	forma.position = Vector3((CAMION_TROMPA + CAMION_COLA) * .5, CAMION_ALTO * .5, 0)
+	_camion_cuerpo.add_child(forma)
 
 
 func _camion_mover(dt: float) -> void:
 	var tr: AudioStreamPlayer3D = j.sonido._truck if j.sonido.get("_truck") else null
 	if not tr or not tr.playing:
 		_camion.visible = false
+		_guardar_camion()
 		_bocinazo = false
 		_camion_z = -21.2
 		return
@@ -1166,11 +1203,14 @@ func _camion_mover(dt: float) -> void:
 	var meta := -21.2
 	var volantazo := 2.4
 	# Si Nico está en la mano del camión y adelante, se abre al otro carril y toca bocina.
-	if en_ruta and n.x > x - 2.0 and n.x < x + 60.0 and n.z > -23.1:
+	if en_ruta and n.x > x + CAMION_TROMPA - .5 and n.x < x + 60.0 and n.z > -23.1:
 		meta = -25.0
 		# Si se le cruza encima, el volantazo tiene que terminar antes de que llegue la trompa.
 		var llega: float = (n.x - x - 5.9) / j.sonido.CAMION_VEL
 		volantazo = clampf(absf(meta - _camion_z) / maxf(llega, .1), 2.4, 15.0)
+	elif en_ruta and n.x > x + CAMION_COLA - 1.0 and n.x < x + 60.0:
+		# Con Nico al costado no da un volantazo hacia él: sigue en el carril que traía.
+		meta = _camion_z
 	# La bocina es para Nico en la calzada, entre las líneas de los bordes, no en la banquina.
 	var en_calzada := n.z > -26.6 and n.z < -19.4
 	if en_calzada and n.x > x and n.x < x + 42.0 and not _bocinazo:
@@ -1181,6 +1221,40 @@ func _camion_mover(dt: float) -> void:
 	_camion.visible = true
 	_camion.position = Vector3(x, 0, _camion_z)
 	_camion.rotation.y = clampf((meta - _camion_z) * .04, -.08, .08)
+	# Primero se mueve y en el cuadro que sigue se vuelve sólido: el servidor de física toma la posición
+	# nueva recién en el próximo paso, y sólido donde estaba guardado empujaría a quien esté ahí.
+	_camion_cuerpo.global_transform = _camion.global_transform
+	if _camion_cuerpo.collision_layer == 0:
+		_camion_cuerpo.collision_layer = 1 if _camion_listo else 0
+		_camion_listo = true
+	_correr_de_camion()
+
+
+## Sin camión, la caja queda apagada y enterrada lejos de todo.
+func _guardar_camion() -> void:
+	_camion_cuerpo.collision_layer = 0
+	_camion_cuerpo.global_transform = Transform3D(Basis.IDENTITY, Vector3(CAMION_DESDE_X, -60, -21.2))
+	_camion_listo = false
+
+
+## Si Nico se le tira encima más cerca de lo que alcanza a esquivar, la caja no lo atraviesa: el
+## golpe de aire y el espejo lo corren a la banquina del lado donde estaba, sin arrastrarlo con el camión.
+func _correr_de_camion() -> void:
+	var nico = j.nico
+	var radio := .256
+	var local: Vector3 = _camion.global_transform.affine_inverse() * nico.global_position
+	if local.y > CAMION_ALTO or local.x < CAMION_COLA - radio or local.x > CAMION_TROMPA + radio:
+		return
+	if absf(local.z) >= CAMION_ANCHO + radio:
+		return
+	var lado := signf(local.z) if local.z != 0.0 else 1.0
+	local.z = lado * (CAMION_ANCHO + radio + .05)
+	var afuera: Vector3 = _camion.global_transform * local
+	nico.global_position = Vector3(afuera.x, nico.global_position.y, afuera.z)
+	nico.velocity = Vector3(0, nico.velocity.y, lado * 1.5)
+	if _avisos.get("roce", 0.0) <= _t:
+		j.sonido.play_fx("bocina", _camion.global_position + Vector3(5, 1.5, 0))
+	_aviso("roce", 20.0, 3.5)
 
 
 ## El Renault frena si Nico se le cruza, y toca bocina. En el playón va despacio: frena más cerca y

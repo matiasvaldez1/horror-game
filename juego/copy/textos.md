@@ -406,6 +406,18 @@ El viento me cerró la tapa en la cara.
 `tareas.prompt.espejo_empanado`
 Espejo empañado
 
+`tareas.prompt.mirarse_espejo`
+Mirarse al espejo
+
+`tareas.prompt.mirar_espejo_empanado`
+Mirar el espejo empañado
+
+`tareas.espejo.limpio`
+Ojeras de primer turno y el pelo aplastado. Iba a tener esta cara hasta las seis.
+
+`tareas.espejo.empanado`
+Alguien se había mirado antes que yo. La pasada de la mano seguía ahí, a la altura de una cara.
+
 
 ## Mate
 
@@ -811,14 +823,8 @@ más de {n} hora
 `mundo.cafe.doble`
 Me hice un café doble. Faltaban {resto} para el relevo.
 
-`mundo.lavabo.revisar_canilla`
-Revisar la canilla
-
 `mundo.lavabo.cerre_bien_fin`
 La cerré bien. Por fin dejó de gotear.
-
-`mundo.lavabo.estaba_bien_cerrada`
-Estaba bien cerrada.
 
 `mundo.rejilla.desde_bano_escuchaba`
 Desde el baño se escuchaba hasta la radio del shop.
@@ -843,6 +849,210 @@ El visor del dos estaba en cero. Todavía no había cargado a nadie.
 
 `mundo.termine_ronda_tocaba`
 Terminé la ronda. Me tocaba volver a la caja.
+
+
+## Utilería
+
+Lo que parece que se usa y no es de la lista, del mate ni de la historia (utileria.gd). Cada cosa tiene su prompt (verbo + objeto) y lo que dice Nico al usarla; las teclas, la canilla, la cadena y la máquina de café hacen algo de verdad.
+
+`utileria.gondola.prompt`
+Mirar la góndola
+
+`utileria.gondola`
+Papas, galletitas y puré en caja, todo con la etiqueta para adelante. Sergio es un obsesivo.
+
+`utileria.freezer.prompt`
+Abrir el freezer
+
+`utileria.freezer`
+Palitos de agua y dos potes con escarcha de otra temporada. Lo cerré antes de que se escape el frío.
+
+`utileria.arbolitos.prompt`
+Oler los arbolitos
+
+`utileria.arbolitos`
+Pino, vainilla y uno que dice «auto nuevo». Los tres olían igual.
+
+`utileria.golosinas.prompt`
+Mirar las golosinas
+
+`utileria.golosinas`
+Pastillas, obleas y chicles sueltos. Sergio cuenta las tiras al final del turno: mejor no tocar.
+
+`utileria.vidriera.prompt`
+Mirar por la vidriera
+
+> Desde adentro.
+`utileria.vidriera.adentro`
+Del otro lado del vidrio, la lluvia y el playón vacío. Y mi reflejo, encima de todo.
+
+> Desde la vereda.
+`utileria.vidriera.afuera`
+Adentro, las góndolas y la caja, todo prendido para nadie.
+
+`utileria.cajas.prompt`
+Revisar las cajas
+
+`utileria.cajas`
+Aceite YPN, de a doce. Sergio dijo que no se tocan hasta que venga el pedido del jueves.
+
+`utileria.extintor.prompt`
+Revisar el matafuego
+
+`utileria.extintor`
+Cargado hasta marzo de 2007, con la aguja en verde. Ojalá no tener que leer las instrucciones.
+
+`utileria.botiquin.prompt`
+Abrir el botiquín
+
+`utileria.botiquin`
+Curitas, gasa, una venda y una tira de aspirinas vencida en el 2004.
+
+`utileria.luz.prender`
+Prender la luz
+
+`utileria.luz.apagar`
+Apagar la luz
+
+> La primera vez que apaga la luz del baño.
+`utileria.luz_bano.apagada`
+A oscuras, el baño se oía más grande. Volví a buscar la tecla rápido.
+
+> La primera vez que apaga la luz del depósito.
+`utileria.luz_deposito.apagada`
+Quedó la luz del shop entrando por el vano. Las cajas parecían más altas.
+
+`utileria.lavabo.prompt.abrir`
+Abrir la canilla
+
+> La primera vez que abre la canilla del baño.
+`utileria.lavabo.agua`
+Agua helada, de pozo. Me mojé la cara y me despabilé un poco.
+
+`utileria.inodoro.prompt`
+Tirar la cadena
+
+`utileria.inodoro`
+Funcionaba. Tardaba en cargar, como todo acá.
+
+`utileria.inodoro.cargando`
+La mochila todavía se estaba llenando.
+
+`utileria.portarrollo.prompt`
+Sacar papel
+
+`utileria.portarrollo`
+Quedaba medio rollo. Hasta el cambio de turno alcanzaba, si nadie se ponía creativo.
+
+`utileria.cartel_bano.prompt`
+Leer el cartel
+
+`utileria.cartel_bano`
+«No tirar papeles en el inodoro». Alguien había tirado igual.
+
+`utileria.cajon.prompt`
+Abrir el cajón
+
+`utileria.cajon.vales`
+Bolsitas de nailon, un talonario de vales y gomitas para los billetes.
+
+`utileria.cajon.facturas`
+Facturas de la distribuidora atadas con un elástico. Nada que me tocara a mí.
+
+`utileria.cajon.pilas`
+Pilas de dudosa carga, un destornillador y una linterna sin foco.
+
+`utileria.cajon.biromes`
+Un paraguas roto y tres biromes. Ninguna escribía.
+
+`utileria.cajon.vacio`
+Vacío. Olía a nafta y a cigarrillo.
+
+`utileria.cajon.llave`
+Cerrado con llave. La llave la tiene Sergio.
+
+> El café de la máquina: sale en un vasito que se agarra y se toma con R.
+`utileria.cafe.ya_servido`
+Ya tenía un café servido. Primero ese.
+
+`utileria.cafe.prompt.tomar`
+Tomar el café
+
+`utileria.cafe.sorbo`
+Quemaba. Café de máquina, del que deja gusto a vaso.
+
+`utileria.cafe.vacio`
+Se terminó. Quedó el vasito vacío.
+
+`utileria.cafe.prompt.tirar`
+Tirar el vasito
+
+`utileria.gom_radio.prompt`
+Prender la radio de Tito
+
+`utileria.gom_radio`
+Ni un ruido. Tito le saca las pilas para que no se las lleven.
+
+`utileria.gom_mate.prompt`
+Mirar el mate de Tito
+
+`utileria.gom_mate`
+La yerba lavada desde la tarde y la bombilla torcida. El mate de otro no se toca.
+
+`utileria.gom_velador.prompt`
+Apagar el velador
+
+`utileria.gom_velador`
+Lo apagué y lo volví a prender. Tito lo deja así para que se vea que hay alguien.
+
+`utileria.gom_batea.prompt`
+Mirar la batea
+
+`utileria.gom_batea`
+Agua negra de buscar pinchaduras. No pensaba meter la mano.
+
+`utileria.gom_herramientas.prompt`
+Mirar las herramientas
+
+`utileria.gom_herramientas`
+Cada llave colgada en su silueta pintada. Si faltaba una, Tito se iba a dar cuenta.
+
+`utileria.gom_pizarra.prompt`
+Leer la pizarra
+
+`utileria.gom_pizarra`
+Precios escritos con tiza, tachados y vueltos a escribir. El último cambio era de esa semana.
+
+`utileria.camioneta.prompt`
+Mirar la F-100
+
+`utileria.camioneta`
+Una F-100 gris, barrosa hasta las manijas. No era mía y no pensaba tocarla.
+
+> Las puertas del Paraje El Tala: se golpean, nadie abre.
+`utileria.casa.prompt`
+Golpear la puerta
+
+`utileria.casa.primera`
+Golpeé dos veces. Nadie. A esta hora en El Tala duermen todos.
+
+`utileria.casa.segunda`
+Golpeé otra vez. Un perro ladró del fondo y nada más.
+
+`utileria.casa.otra`
+No iba a insistir. Eran las tres de la mañana.
+
+`utileria.capilla.prompt`
+Golpear la puerta de la capilla
+
+`utileria.capilla`
+Cerrada con candado. Del otro lado, ni un ruido.
+
+`utileria.almacen.prompt`
+Golpear la persiana
+
+`utileria.almacen`
+La chapa retumbó en toda la cuadra. Cerrado hasta la mañana, si abre.
 
 
 ## Objetos que se agarran
@@ -911,6 +1121,9 @@ caja de {cosa}
 
 `objeto.rollo_toallas`
 rollo de toallas
+
+`objeto.vaso_cafe`
+vasito de café
 
 `objeto.jabon_liquido`
 jabón líquido
@@ -2052,6 +2265,10 @@ La ruta seguía derecho hasta perderse en la niebla. Caminando no llegaba a ning
 > Cuando un auto o el camión lo encuentran parado en el asfalto.
 `afueras.bocina`
 Me tocaron bocina. Estaba parado en el medio de la ruta.
+
+> Si Nico se tira contra el camión más cerca de lo que alcanza a esquivar.
+`afueras.roce`
+El aire del acoplado me empujó a la banquina. Lo tuve a un palmo.
 
 > Desde las 03:12, si intenta alejarse del playón.
 `afueras.climax`

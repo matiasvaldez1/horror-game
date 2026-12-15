@@ -108,6 +108,15 @@ func foto(nombre: String, desde: Vector3, hacia: Vector3):
 	print("  captura ", ruta_png)
 
 
+## Distancia entre la cápsula de Nico y la caja del camión, en coordenadas del camión (va un poco girado
+## cuando da el volantazo). Negativa si se meten uno en el otro.
+func separacion() -> float:
+	var l: Vector3 = af._camion.global_transform.affine_inverse() * j.nico.global_position
+	var dx := maxf(maxf(af.CAMION_COLA - l.x, l.x - af.CAMION_TROMPA), 0.0)
+	var dz := maxf(absf(l.z) - af.CAMION_ANCHO, 0.0)
+	return Vector2(dx, dz).length() - .256
+
+
 ## Hace pasar el camión con Nico parado en `nico` desde que la trompa le queda a `a` metros.
 ## Devuelve la menor separación entre la cápsula y la caja del camión, y si tocó bocina.
 func camion(nico: Vector3, a: float) -> Array:
@@ -127,17 +136,49 @@ func camion(nico: Vector3, a: float) -> Array:
 			adentro = true
 			j.nico.position = nico + Vector3.UP * .002
 			j.nico.velocity = Vector3.ZERO
+			# Recién puesto: el camión se acomoda en el cuadro que sigue.
+			continue
 		if not adentro or not af._camion.visible:
 			continue
-		var c: Vector3 = af._camion.position
-		var n: Vector3 = j.nico.position
-		var dx := maxf(maxf((c.x - 7.7) - n.x, n.x - (c.x + 5.6)), 0.0)
-		var dz := maxf(absf(n.z - c.z) - 1.25, 0.0)
-		peor = minf(peor, Vector2(dx, dz).length() - .256)
+		peor = minf(peor, separacion())
 		if x > nico.x + 10.0:
 			break
 	tr.stop()
 	return [peor, af._bocinazo]
+
+
+## Nico espera en el otro carril y, cuando tiene la trompa al lado, camina hacia el camión. Devuelve la
+## menor separación y si llegó a tenerlo al lado.
+func camion_costado() -> Array:
+	var tr: AudioStreamPlayer3D = j.sonido._truck
+	tr.stop()
+	await pararse(Vector3(20, 0, -23.4))
+	af._avisos.clear()
+	j.nico.rotation.y = 0.0
+	tr.global_position.x = 20.0 - 14.0
+	tr.play()
+	var peor := INF
+	var al_lado := false
+	var tecla := InputEventKey.new()
+	tecla.physical_keycode = KEY_S
+	for i in 30 * 3:
+		await physics_frame
+		if not af._camion.visible:
+			continue
+		var l: Vector3 = af._camion.global_transform.affine_inverse() * j.nico.global_position
+		if l.x > af.CAMION_COLA and l.x < af.CAMION_TROMPA:
+			if not al_lado:
+				tecla.pressed = true
+				Input.parse_input_event(tecla)
+			al_lado = true
+			peor = minf(peor, separacion())
+		if tr.global_position.x > 40.0:
+			break
+	tecla.pressed = false
+	Input.parse_input_event(tecla)
+	tr.stop()
+	await physics_frame
+	return [peor, al_lado]
 
 
 func ejecutar():
@@ -407,6 +448,17 @@ func ejecutar():
 	verificar(pasada[0] > 0.0 and pasada[1], "el camión atraviesa a Nico (%.2f m)" % pasada[0])
 	pasada = await camion(Vector3(20, 0, -23.5), 999.0)
 	verificar(pasada[0] > 0.0, "el camión atraviesa a Nico en el medio (%.2f m)" % pasada[0])
+	# Tirarse encima a menos de un cuerpo: no hay volantazo que alcance, pero la caja no lo atraviesa.
+	# El aire del acoplado lo corre a la banquina, sin arrastrarlo con el camión.
+	pasada = await camion(Vector3(20, 0, -21.2), .15)
+	verificar(pasada[0] > -.02, "el camión atraviesa a Nico encima de la trompa (%.2f m)" % pasada[0])
+	verificar(absf(j.nico.position.x - 20.0) < 1.5, "el camión arrastra a Nico: " + str(j.nico.position))
+	verificar(j.hud.texto.text == af.TEXTOS.roce, "Nico no dice nada del roce: " + j.hud.texto.text)
+	# Caminar contra el costado: la caja es sólida y Nico se frena contra la chapa.
+	var lado: Array = await camion_costado()
+	verificar(lado[0] > -.02, "Nico atraviesa el costado del camión (%.2f m)" % lado[0])
+	verificar(lado[1] and lado[0] < .3, "Nico no llegó a tocar el costado del camión (%.2f m)" % lado[0])
+	verificar(not af._camion_cuerpo.collision_layer, "el cuerpo del camión queda sólido después de pasar")
 
 	print("  %.1f s  7. El perro" % (Time.get_ticks_msec() / 1000.0))
 	# 7. El perro no se va del playón aunque Nico ande por el pueblo.

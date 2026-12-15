@@ -785,6 +785,7 @@ func tarde():
 	j.local.venta(true, true)
 	j.edificio.chorro.hide()
 	audio.canilla.stop()
+	j.utileria.reiniciar("cerrada")
 	caja_envases.position = Vector3(7.52, 0, 3.61)
 	caja_envases.show()
 	j.edificio.noche()
