@@ -221,7 +221,7 @@ func poner_pausa(valor:bool):
 	if valor:
 		tareas.frotando = false
 		# El sorbo a medias baja solo al volver de la pausa.
-		objetos.cortar_sorbo()
+		objetos.cortar_sorbo(false)
 	pausa = valor
 	nico.enfocar = false
 	hud.menu.visible = valor

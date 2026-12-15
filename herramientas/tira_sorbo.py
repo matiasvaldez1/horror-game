@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Lámina del sorbo de mate: arma capturas/0.8/mate_sorbo/tira.png con las capturas de
-juego/capturas_sorbo.gd (un sorbo del medio arriba, el último abajo, seis cuadros por fila).
+juego/capturas_sorbo.gd (un sorbo del medio arriba, el último en el medio y uno soltado a
+mitad de la subida abajo, seis cuadros por fila).
 
     python3 herramientas/tira_sorbo.py /tmp/tn_sorbo
 """
@@ -16,7 +17,7 @@ MARGEN = 6
 def main():
     origen = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/tn_sorbo")
     filas = []
-    for prefijo in ("sorbo", "ultimo"):
+    for prefijo in ("sorbo", "ultimo", "suelta"):
         cuadros = sorted(origen.glob(prefijo + "_*.png"))
         filas.append(cuadros[:6])
         filas.append(cuadros[6:12])

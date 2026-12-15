@@ -1,5 +1,6 @@
 extends SceneTree
-## Tira del sorbo de mate: doce cuadros de un sorbo del medio y doce del último, con su tirón.
+## Tira del sorbo de mate: doce cuadros de un sorbo del medio, doce del último, con su tirón, y doce
+## de un sorbo soltado a mitad de la subida (el mate cae desde donde se veía, sin saltar).
 ## Con ventana: --windowed --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 --script res://capturas_sorbo.gd -- --salida <carpeta>
 ## La lámina la arma herramientas/tira_sorbo.py.
 var j
@@ -72,5 +73,21 @@ func ejecutar():
 	await tira("ultimo",ultimo)
 	for i in 10: await process_frame
 	await cuadro("99_vuelta")
+	# Soltado a mitad de camino: cuadro a cuadro alrededor de la Q.
+	m._cebar("termo")
+	m.sorbos = 3
+	m._mostrar()
+	for i in 30: await process_frame
+	tecla(KEY_R)
+	for k in 6:
+		await cuadro("suelta_%02d" % k)
+		await process_frame
+	# Antes de que la bombilla toque los labios: no se tomó.
+	print("  suelta en sorbo %.2f, fase %s, sorbos %d" % [o.sorbo,o.fase,m.sorbos])
+	o.soltar()
+	for k in range(6,12):
+		await cuadro("suelta_%02d" % k)
+		await process_frame
+	print("  suelta: sorbos %d, cebado %s" % [m.sorbos,m.cebado])
 	print("Sorbo · capturas en ",salida)
 	quit(0)

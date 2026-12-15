@@ -761,7 +761,7 @@ func sorbo_animado():
 	var maximo := 0.0
 	var reinicio := false
 	tecla(KEY_R)
-	verificar(o.fase=="subir" and m.sorbos==quedan-1,"R empieza a subir el mate")
+	verificar(o.fase=="subir" and m.sorbos==quedan,"R empieza a subir el mate y el sorbo se cuenta recién en los labios")
 	var limite := Time.get_ticks_msec()+5000
 	while o.sorbiendo() and Time.get_ticks_msec()<limite:
 		var fase:String = o.fase
@@ -770,6 +770,7 @@ func sorbo_animado():
 		# El paso real del sorbo en este cuadro (headless, los cuadros no van parejos).
 		var dt:float = o._fase_t-t if o.fase==fase else -1.0
 		if o.fase==fase and o._fase_t<t: reinicio = true
+		if fase=="subir" and o.fase=="subir" and m.sorbos!=quedan and o._fase_t/o.SUBIDA<o.TOCA-.05: reinicio = true
 		if fases.is_empty() or fases[-1]!=o.fase: fases.append(o.fase)
 		if not o.sorbiendo(): break
 		var ahora:Vector3 = c.global_transform.affine_inverse()*o._pose_mano().origin
@@ -864,6 +865,7 @@ func sorbo_animado():
 		await cuadros(3)
 		camara_igual(pitch,yaw,0.0,fov,corte)
 		if o.mano: o.soltar(false)
+	await sorbo_sin_llegar()
 	# Sin el mate en la mano (panel de desarrollo) el sorbo es instantáneo, como antes.
 	await de_nuevo()
 	m.termo_temp = 82.0
@@ -871,6 +873,61 @@ func sorbo_animado():
 	var sin_mano:int = m.sorbos
 	m.usar(m.mate)
 	verificar(not o.sorbiendo() and m.sorbos==sin_mano-1,"sin el mate en la mano no hay animación")
+	await de_nuevo()
+
+## Cortado antes de que la bombilla toque los labios no se tomó: no gasta, no suena, Nico no dice
+## nada y el mate soltado a mitad de la subida cae desde donde se veía, sin saltar al cuerpo.
+func sorbo_sin_llegar():
+	for corte in ["soltar","dialogo","pausa"]:
+		await de_nuevo()
+		await mirar(Vector3(.37,.02,3.25),Vector3(.37,1.5,0))
+		cebado_en_la_mano()
+		# El último: cortado antes no deja el mate vacío.
+		m.sorbos = 1
+		m.cebadas = 1
+		await cuadros(3)
+		j.hud.texto.text = "-"
+		tecla(KEY_R)
+		var limite := Time.get_ticks_msec()+2000
+		while o.sorbo<.5 and Time.get_ticks_msec()<limite: await process_frame
+		verificar(o.fase=="subir" and o._al_tocar.is_valid(),"%s: a mitad de la subida todavía no toca los labios (%.2f)" % [corte,o.sorbo])
+		var visto:Vector3 = o._vista.global_position
+		match corte:
+			"soltar": o.soltar()
+			"dialogo":
+				j.ui.dialogo("Sergio","—",["Dale"])
+				await process_frame
+			"pausa": j.poner_pausa(true)
+		if corte=="soltar":
+			verificar(m.mate.global_position.distance_to(visto)<.02,"soltar: el mate cae desde donde se veía (%.3f m)" % m.mate.global_position.distance_to(visto))
+		if corte=="pausa": j.poner_pausa(false)
+		await fin_del_sorbo()
+		await cuadros(2)
+		verificar(m.cebado and m.sorbos==1,"%s: el sorbo cortado antes de llegar no cuenta (%s)" % [corte,m.resumen()])
+		verificar(not suena("mate_vacio") and not suena("mate_sorbo0"),"%s: sin llegar a la boca no suena" % corte)
+		if corte=="dialogo":
+			verificar(j.hud.texto.text=="-" or not j.hud.texto.visible,"dialogo: Nico no habla encima de la charla: "+j.hud.texto.text)
+			j.ui.limpiar()
+		else:
+			verificar(j.hud.texto.text=="-","%s: Nico no dice nada sin haber tomado: %s" % [corte,j.hud.texto.text])
+		if o.mano: o.soltar(false)
+	# Cortado por una charla después de tomar el último: se tomó, pero Nico no habla encima.
+	await de_nuevo()
+	await mirar(Vector3(.37,.02,3.25),Vector3(.37,1.5,0))
+	cebado_en_la_mano()
+	m.sorbos = 1
+	m.cebadas = 1
+	await cuadros(3)
+	j.hud.texto.text = "-"
+	tecla(KEY_R)
+	await hasta_fase("sostener")
+	verificar(not m.cebado and m.sorbos==0,"en los labios el último ya se tomó")
+	j.ui.dialogo("Sergio","—",["Dale"])
+	await process_frame
+	await fin_del_sorbo()
+	verificar(j.hud.texto.text=="-","una charla que corta el sorbo no queda tapada por Nico: "+j.hud.texto.text)
+	j.ui.limpiar()
+	if o.mano: o.soltar(false)
 	await de_nuevo()
 
 func foto(nombre:String):

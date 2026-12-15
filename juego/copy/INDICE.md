@@ -261,147 +261,147 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Con este frío era lo único que andaba bien.
 - `mate.rico.uno_mas_vuelvo` — juego/copy/textos.md:420 — juego/mate.gd:16  
   Uno más y vuelvo a la caja.
-- `mate.prompt.abrir_canilla` — juego/copy/textos.md:423 — juego/mate.gd:112, juego/mate.gd:485  
+- `mate.prompt.abrir_canilla` — juego/copy/textos.md:423 — juego/mate.gd:112, juego/mate.gd:491  
   Abrir la canilla
-- `mate.prompt.prender_anafe` — juego/copy/textos.md:426 — juego/mate.gd:116, juego/mate.gd:484  
+- `mate.prompt.prender_anafe` — juego/copy/textos.md:426 — juego/mate.gd:116, juego/mate.gd:490  
   Prender el anafe
-- `mate.prompt.tacho` — juego/copy/textos.md:429 — juego/mate.gd:123, juego/mate.gd:486  
+- `mate.prompt.tacho` — juego/copy/textos.md:429 — juego/mate.gd:123, juego/mate.gd:492  
   Tacho de basura
-- `mate.prompt.apagar_anafe` — juego/copy/textos.md:432 — juego/mate.gd:484  
+- `mate.prompt.apagar_anafe` — juego/copy/textos.md:432 — juego/mate.gd:490  
   Apagar el anafe
-- `mate.prompt.cebar_pava` — juego/copy/textos.md:435 — juego/mate.gd:489  
+- `mate.prompt.cebar_pava` — juego/copy/textos.md:435 — juego/mate.gd:495  
   Cebar con la pava
-- `mate.prompt.llenar_pava` — juego/copy/textos.md:438 — juego/mate.gd:491  
+- `mate.prompt.llenar_pava` — juego/copy/textos.md:438 — juego/mate.gd:497  
   Llenar la pava
-- `mate.prompt.poner_pava_anafe` — juego/copy/textos.md:441 — juego/mate.gd:492  
+- `mate.prompt.poner_pava_anafe` — juego/copy/textos.md:441 — juego/mate.gd:498  
   Poner la pava en el anafe
-- `mate.prompt.pasar_agua_termo` — juego/copy/textos.md:444 — juego/mate.gd:493  
+- `mate.prompt.pasar_agua_termo` — juego/copy/textos.md:444 — juego/mate.gd:499  
   Pasar el agua al termo
-- `mate.prompt.cebar` — juego/copy/textos.md:447 — juego/mate.gd:494  
+- `mate.prompt.cebar` — juego/copy/textos.md:447 — juego/mate.gd:500  
   Cebar
-- `mate.prompt.echar_yerba` — juego/copy/textos.md:450 — juego/mate.gd:495  
+- `mate.prompt.echar_yerba` — juego/copy/textos.md:450 — juego/mate.gd:501  
   Echar yerba
-- `mate.prompt.poner_bombilla` — juego/copy/textos.md:453 — juego/mate.gd:496  
+- `mate.prompt.poner_bombilla` — juego/copy/textos.md:453 — juego/mate.gd:502  
   Poner la bombilla
-- `mate.prompt.vaciar_yerba` — juego/copy/textos.md:456 — juego/mate.gd:497  
+- `mate.prompt.vaciar_yerba` — juego/copy/textos.md:456 — juego/mate.gd:503  
   Vaciar la yerba
-- `mate.prompt.enjuagar_mate` — juego/copy/textos.md:459 — juego/mate.gd:498  
+- `mate.prompt.enjuagar_mate` — juego/copy/textos.md:459 — juego/mate.gd:504  
   Enjuagar el mate
-- `mate.prompt.convidar_mate` — juego/copy/textos.md:462 — juego/mate.gd:499  
+- `mate.prompt.convidar_mate` — juego/copy/textos.md:462 — juego/mate.gd:505  
   Convidar un mate
-- `mate.prompt.acomodar_bombilla` — juego/copy/textos.md:465 — juego/mate.gd:505  
+- `mate.prompt.acomodar_bombilla` — juego/copy/textos.md:465 — juego/mate.gd:511  
   Acomodar la bombilla
-- `mate.prompt.tomar` — juego/copy/textos.md:468 — juego/mate.gd:506  
+- `mate.prompt.tomar` — juego/copy/textos.md:468 — juego/mate.gd:512  
   Tomar
-- `mate.prompt.tapar_sacudir` — juego/copy/textos.md:471 — juego/mate.gd:507  
+- `mate.prompt.tapar_sacudir` — juego/copy/textos.md:471 — juego/mate.gd:513  
   Tapar y sacudir
-- `mate.prompt.sucio_enjuagalo_pileta` — juego/copy/textos.md:474 — juego/mate.gd:514  
+- `mate.prompt.sucio_enjuagalo_pileta` — juego/copy/textos.md:474 — juego/mate.gd:520  
   Sucio  ·  enjuagalo en la pileta
-- `mate.prompt.vacio_echale_yerba` — juego/copy/textos.md:477 — juego/mate.gd:514  
+- `mate.prompt.vacio_echale_yerba` — juego/copy/textos.md:477 — juego/mate.gd:520  
   Vacío  ·  echale yerba
-- `mate.prompt.lavado_tira_yerba` — juego/copy/textos.md:480 — juego/mate.gd:515  
+- `mate.prompt.lavado_tira_yerba` — juego/copy/textos.md:480 — juego/mate.gd:521  
   Lavado  ·  tirá la yerba en el tacho
-- `mate.prompt.sin_bombilla` — juego/copy/textos.md:483 — juego/mate.gd:516  
+- `mate.prompt.sin_bombilla` — juego/copy/textos.md:483 — juego/mate.gd:522  
   Sin bombilla
-- `mate.prompt.sin_agua_cebalo` — juego/copy/textos.md:486 — juego/mate.gd:517  
+- `mate.prompt.sin_agua_cebalo` — juego/copy/textos.md:486 — juego/mate.gd:523  
   Sin agua  ·  cebalo con el termo o la pava
-- `mate.agua_salia_helada` — juego/copy/textos.md:489 — juego/mate.gd:530  
+- `mate.agua_salia_helada` — juego/copy/textos.md:489 — juego/mate.gd:536  
   El agua salía helada.
-- `mate.puchos_tickets_yerba` — juego/copy/textos.md:492 — juego/mate.gd:531  
+- `mate.puchos_tickets_yerba` — juego/copy/textos.md:492 — juego/mate.gd:537  
   Puchos, tickets y la yerba de Sergio.
-- `mate.estaba_llena` — juego/copy/textos.md:495 — juego/mate.gd:539  
+- `mate.estaba_llena` — juego/copy/textos.md:495 — juego/mate.gd:545  
   Ya estaba llena.
-- `mate.llene_pava` — juego/copy/textos.md:498 — juego/mate.gd:546  
+- `mate.llene_pava` — juego/copy/textos.md:498 — juego/mate.gd:552  
   Llené la pava.
-- `mate.llene_pava_faltaba` — juego/copy/textos.md:501 — juego/mate.gd:546  
+- `mate.llene_pava_faltaba` — juego/copy/textos.md:501 — juego/mate.gd:552  
   Llené la pava. Faltaba ponerla en el anafe.
-- `mate.pava_estaba_vacia` — juego/copy/textos.md:504 — juego/mate.gd:554  
+- `mate.pava_estaba_vacia` — juego/copy/textos.md:504 — juego/mate.gd:560  
   La pava estaba vacía.
-- `mate.faltaba_anafe` — juego/copy/textos.md:507 — juego/mate.gd:551  
+- `mate.faltaba_anafe` — juego/copy/textos.md:507 — juego/mate.gd:557  
   Faltaba prender el anafe.
-- `mate.llene_termo` — juego/copy/textos.md:510 — juego/mate.gd:561  
+- `mate.llene_termo` — juego/copy/textos.md:510 — juego/mate.gd:567  
   Llené el termo.
-- `mate.llene_termo_agua` — juego/copy/textos.md:513 — juego/mate.gd:561  
+- `mate.llene_termo_agua` — juego/copy/textos.md:513 — juego/mate.gd:567  
   Llené el termo. El agua estaba tibia.
-- `mate.estaba_vacio` — juego/copy/textos.md:516 — juego/mate.gd:568  
+- `mate.estaba_vacio` — juego/copy/textos.md:516 — juego/mate.gd:574  
   Estaba vacío.
-- `mate.golpecito_contra_tacho` — juego/copy/textos.md:519 — juego/mate.gd:573  
+- `mate.golpecito_contra_tacho` — juego/copy/textos.md:519 — juego/mate.gd:579  
   Golpecito contra el tacho. Dejé la bombilla en la mesada.
-- `mate.golpecito_contra_tacho_2` — juego/copy/textos.md:522 — juego/mate.gd:573  
+- `mate.golpecito_contra_tacho_2` — juego/copy/textos.md:522 — juego/mate.gd:579  
   Golpecito contra el tacho. Yerba nueva.
-- `mate.primero_tiraba_yerba` — juego/copy/textos.md:525 — juego/mate.gd:576  
+- `mate.primero_tiraba_yerba` — juego/copy/textos.md:525 — juego/mate.gd:582  
   Primero tiraba la yerba en el tacho.
-- `mate.enjuague_quedo_listo` — juego/copy/textos.md:528 — juego/mate.gd:581  
+- `mate.enjuague_quedo_listo` — juego/copy/textos.md:528 — juego/mate.gd:587  
   Lo enjuagué. Quedó listo.
-- `mate.convidar.ruben` — juego/copy/textos.md:531 — juego/mate.gd:586  
+- `mate.convidar.ruben` — juego/copy/textos.md:531 — juego/mate.gd:592  
   —Gracias, pibe. Si golpean la chapa, preguntá quién es an…
-- `mate.tenia_yerba_primero` — juego/copy/textos.md:534 — juego/mate.gd:593  
+- `mate.tenia_yerba_primero` — juego/copy/textos.md:534 — juego/mate.gd:599  
   Ya tenía yerba. Primero la tiraba en el tacho.
-- `mate.estaba_sucio_enjuagaba` — juego/copy/textos.md:537 — juego/mate.gd:594  
+- `mate.estaba_sucio_enjuagaba` — juego/copy/textos.md:537 — juego/mate.gd:600  
   Estaba sucio. Lo enjuagaba antes en la pileta.
-- `mate.hasta_tres_cuartas` — juego/copy/textos.md:540 — juego/mate.gd:603  
+- `mate.hasta_tres_cuartas` — juego/copy/textos.md:540 — juego/mate.gd:609  
   Hasta las tres cuartas partes. Ahora tapar y sacudir.  [R]
-- `mate.primero_yerba` — juego/copy/textos.md:543 — juego/mate.gd:606  
+- `mate.primero_yerba` — juego/copy/textos.md:543 — juego/mate.gd:612  
   Primero la yerba.
-- `mate.tenia_bombilla` — juego/copy/textos.md:546 — juego/mate.gd:607  
+- `mate.tenia_bombilla` — juego/copy/textos.md:546 — juego/mate.gd:613  
   Ya tenía bombilla.
-- `mate.bombilla_lugar_ahora` — juego/copy/textos.md:549 — juego/mate.gd:615  
+- `mate.bombilla_lugar_ahora` — juego/copy/textos.md:549 — juego/mate.gd:621  
   La bombilla en su lugar. Ahora sí.  [R] Tomar
-- `mate.clave_lado_bajo` — juego/copy/textos.md:552 — juego/mate.gd:616  
+- `mate.clave_lado_bajo` — juego/copy/textos.md:552 — juego/mate.gd:622  
   La clavé del lado bajo. Sin moverla más.
-- `mate.sin_sacudir_iba` — juego/copy/textos.md:555 — juego/mate.gd:616  
+- `mate.sin_sacudir_iba` — juego/copy/textos.md:555 — juego/mate.gd:622  
   Sin sacudir. Se me iba a tapar.
-- `mate.destape_moviendola_poquito` — juego/copy/textos.md:558 — juego/mate.gd:624  
+- `mate.destape_moviendola_poquito` — juego/copy/textos.md:558 — juego/mate.gd:630  
   La destapé moviéndola un poquito. Mal hecho, pero salía.
-- `mate.sin_bombilla_no` — juego/copy/textos.md:561 — juego/mate.gd:625  
+- `mate.sin_bombilla_no` — juego/copy/textos.md:561 — juego/mate.gd:631  
   Sin bombilla no se podía tomar.
-- `mate.esta_lavado_habia` — juego/copy/textos.md:564 — juego/mate.gd:627, juego/mate.gd:644  
+- `mate.esta_lavado_habia` — juego/copy/textos.md:564 — juego/mate.gd:633, juego/mate.gd:650  
   Está lavado. Había que tirar la yerba en el tacho y armar…
-- `mate.estaba_vacio_cebaba` — juego/copy/textos.md:567 — juego/mate.gd:628  
+- `mate.estaba_vacio_cebaba` — juego/copy/textos.md:567 — juego/mate.gd:634  
   Estaba vacío. Lo cebaba con el termo o con la pava.
-- `mate.tape_mano_sacudi` — juego/copy/textos.md:570 — juego/mate.gd:633  
+- `mate.tape_mano_sacudi` — juego/copy/textos.md:570 — juego/mate.gd:639  
   Tapé con la mano, sacudí y lo incliné. La montañita.
-- `mate.faltaba_bombilla` — juego/copy/textos.md:573 — juego/mate.gd:638  
+- `mate.faltaba_bombilla` — juego/copy/textos.md:573 — juego/mate.gd:644  
   Le faltaba la bombilla.
-- `mate.faltaba_yerba` — juego/copy/textos.md:576 — juego/mate.gd:638  
+- `mate.faltaba_yerba` — juego/copy/textos.md:576 — juego/mate.gd:644  
   Le faltaba yerba.
-- `mate.todavia_tenia_agua` — juego/copy/textos.md:579 — juego/mate.gd:641  
+- `mate.todavia_tenia_agua` — juego/copy/textos.md:579 — juego/mate.gd:647  
   Todavía tenía agua.  [R] Tomar
-- `mate.pava_estaba_vacia_2` — juego/copy/textos.md:582 — juego/mate.gd:649  
+- `mate.pava_estaba_vacia_2` — juego/copy/textos.md:582 — juego/mate.gd:655  
   La pava estaba vacía. La llenaba en la pileta.
-- `mate.termo_estaba_vacio` — juego/copy/textos.md:585 — juego/mate.gd:649  
+- `mate.termo_estaba_vacio` — juego/copy/textos.md:585 — juego/mate.gd:655  
   El termo estaba vacío. Lo llenaba con la pava.
-- `mate.uh_agua_estaba` — juego/copy/textos.md:588 — juego/mate.gd:664  
+- `mate.uh_agua_estaba` — juego/copy/textos.md:588 — juego/mate.gd:670  
   Uh. El agua estaba hirviendo. Quemé la yerba.
-- `mate.agua_estaba_tibia` — juego/copy/textos.md:591 — juego/mate.gd:666  
+- `mate.agua_estaba_tibia` — juego/copy/textos.md:591 — juego/mate.gd:672  
   El agua estaba tibia.
-- `mate.no_salia_nada` — juego/copy/textos.md:594 — juego/mate.gd:672  
+- `mate.no_salia_nada` — juego/copy/textos.md:594 — juego/mate.gd:679  
   No salía nada. Se había tapado la bombilla.  [R]
-- `mate.amargo_yerba_quemada` — juego/copy/textos.md:597 — juego/mate.gd:682  
+- `mate.amargo_yerba_quemada` — juego/copy/textos.md:597 — juego/mate.gd:697  
   Amargo. La yerba quemada no se arregla.
-- `mate.tibio_asi_no` — juego/copy/textos.md:600 — juego/mate.gd:683  
+- `mate.tibio_asi_no` — juego/copy/textos.md:600 — juego/mate.gd:698  
   Tibio. Así no se puede.
-- `mate.primero_amargo_como` — juego/copy/textos.md:603 — juego/mate.gd:684  
+- `mate.primero_amargo_como` — juego/copy/textos.md:603 — juego/mate.gd:699  
   El primero, amargo. Como siempre.
-- `mate.esta_lavado` — juego/copy/textos.md:606 — juego/mate.gd:685  
+- `mate.esta_lavado` — juego/copy/textos.md:606 — juego/mate.gd:700  
   Está lavado.
-- `mate.estaba_lavando` — juego/copy/textos.md:609 — juego/mate.gd:686  
+- `mate.estaba_lavando` — juego/copy/textos.md:609 — juego/mate.gd:701  
   Se estaba lavando.
-- `mate.sms_diego` — juego/copy/textos.md:612 — juego/mate.gd:695  
+- `mate.sms_diego` — juego/copy/textos.md:612 — juego/mate.gd:709  
   SMS  Diego:  ¿estás tomando mate solo a las 3 de la mañan…
-- `mate.convidar.hombre` — juego/copy/textos.md:615 — juego/mate.gd:735  
+- `mate.convidar.hombre` — juego/copy/textos.md:615 — juego/mate.gd:753  
   —Gracias, maestro.
-- `mate.convidar.devuelto` — juego/copy/textos.md:618 — juego/mate.gd:755  
+- `mate.convidar.devuelto` — juego/copy/textos.md:618 — juego/mate.gd:773  
   Me lo devolvió lleno. No había tomado. ¿Y la bombilla?
-- `mate.movi_bombilla_iba` — juego/copy/textos.md:621 — juego/mate.gd:768  
+- `mate.movi_bombilla_iba` — juego/copy/textos.md:621 — juego/mate.gd:786  
   Moví la bombilla. Se iba a tapar.
-- `mate.volco_yerba_todos` — juego/copy/textos.md:624 — juego/mate.gd:773  
+- `mate.volco_yerba_todos` — juego/copy/textos.md:624 — juego/mate.gd:791  
   Volcó la yerba por todos lados. Había que enjuagarlo.
-- `mate.volco_mate_yerba` — juego/copy/textos.md:627 — juego/mate.gd:786  
+- `mate.volco_mate_yerba` — juego/copy/textos.md:627 — juego/mate.gd:804  
   Se volcó el mate. Yerba por todos lados.
-- `mate.seco_pava_olia` — juego/copy/textos.md:630 — juego/mate.gd:834  
+- `mate.seco_pava_olia` — juego/copy/textos.md:630 — juego/mate.gd:852  
   Se secó la pava. Olía a fierro quemado. Había que apagar …
-- `mate.pava_estaba_vacia_3` — juego/copy/textos.md:633 — juego/mate.gd:835  
+- `mate.pava_estaba_vacia_3` — juego/copy/textos.md:633 — juego/mate.gd:853  
   La pava estaba vacía en el fuego. Había que llenarla en l…
 
 ## mostrador
@@ -538,7 +538,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## objeto
 
-- `objeto.paquete_yerba` — juego/copy/textos.md:846 — juego/mate.gd:140  
+- `objeto.paquete_yerba` — juego/copy/textos.md:846 — juego/mate.gd:146  
   paquete de yerba
 - `objeto.billete` — juego/copy/textos.md:849 — juego/mostrador.gd:315  
   billete de $ {pesos}
@@ -566,11 +566,11 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   botella de agua Villa del Norte
 - `objeto.jabon` — juego/copy/textos.md:885 — juego/objetos.gd:120  
   jabón
-- `objeto.romper.sergio_1` — juego/copy/textos.md:888 — juego/objetos.gd:778  
+- `objeto.romper.sergio_1` — juego/copy/textos.md:888 — juego/objetos.gd:788  
   —¿Qué hacés, nene? Eso lo pago yo.
-- `objeto.romper.sergio_2` — juego/copy/textos.md:891 — juego/objetos.gd:778  
+- `objeto.romper.sergio_2` — juego/copy/textos.md:891 — juego/objetos.gd:788  
   —Pibe, dejá de romper las cosas.
-- `objeto.romper.sergio_3` — juego/copy/textos.md:894 — juego/objetos.gd:778  
+- `objeto.romper.sergio_3` — juego/copy/textos.md:894 — juego/objetos.gd:788  
   —Tranqui con la mercadería.
 - `objeto.pelota_tenis` — juego/copy/textos.md:897 — juego/perro.gd:243  
   pelota de tenis

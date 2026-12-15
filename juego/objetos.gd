@@ -307,6 +307,11 @@ func soltar(con_cuidado:=true):
 	girando = 0.0
 	_nivel = false
 	carga = -1.0
+	# A mitad del sorbo el cuerpo viene atrás de lo que se ve: se suelta desde donde se dibujaba.
+	if sorbo>0.0 and _vista and _vista_de==b and _libre(b,_vista.global_position):
+		b.global_transform = _vista.global_transform
+		b.linear_velocity = Vector3.ZERO
+		b.angular_velocity = Vector3.ZERO
 	cortar_sorbo()
 	b.gravity_scale = 1.0
 	b.can_sleep = true
@@ -602,9 +607,10 @@ func trago() -> float:
 		"sostener": return clampf(_fase_t/_sostiene,0.0,1.0)
 	return 1.0
 
-## Soltar, cambiar de objeto, una charla o la pausa: el mate baja suave desde donde estaba.
-func cortar_sorbo():
-	if fase=="subir" or fase=="sostener": _bajar()
+## Soltar, cambiar de objeto, una charla o la pausa: el mate baja suave desde donde estaba. Si ya
+## había tomado, Nico dice lo suyo al bajarlo, salvo que se pida callar (pausa, charla).
+func cortar_sorbo(hablar:=true):
+	if fase=="subir" or fase=="sostener": _bajar(hablar)
 
 ## De golpe, sin animación: suena y avisa lo pendiente (pruebas y panel de desarrollo).
 func terminar_sorbo():
@@ -619,7 +625,9 @@ func terminar_sorbo():
 	_sorbo_de = null
 	_gesto()
 
-func _bajar():
+## Sin llegar a los labios no se tomó: no suena ni se avisa nada.
+func _bajar(hablar:=true):
+	var tomo := not _al_tocar.is_valid()
 	_baja_desde = sorbo
 	fase = "bajar"
 	_fase_t = 0.0
@@ -627,11 +635,13 @@ func _bajar():
 	_al_tocar = Callable()
 	var avisar := _al_bajar
 	_al_bajar = Callable()
-	if avisar.is_valid(): avisar.call()
+	if avisar.is_valid() and tomo and hablar: avisar.call()
 
 func _animar_sorbo(dt:float):
 	if fase=="": return
-	if fase!="bajar" and (mano!=_sorbo_de or j.ui.modo!="" or j.lectura!=""): _bajar()
+	if fase!="bajar" and (mano!=_sorbo_de or j.ui.modo!="" or j.lectura!=""):
+		# Una charla o un papel que se abre no se tapan con lo que piensa Nico.
+		_bajar(j.ui.modo=="" and j.lectura=="")
 	_fase_t += dt
 	_pulso += dt
 	match fase:

@@ -128,7 +128,13 @@ func build(juego, objetos):
 	mate.add_child(_bombilla_vis)
 	_bombilla_vis.position = Vector3(.02,.075,0)
 	_bombilla_vis.rotation.z = -.32
-	g.cyl(_bombilla_vis,Vector3.ZERO,.0045,.2,"#d6d2c4",6)
+	# Alpaca: de cerca, en la boca, se tiene que leer metal y no un palito claro.
+	var cana:MeshInstance3D = g.cyl(_bombilla_vis,Vector3.ZERO,.0045,.2,"#d6d2c4",6)
+	var alpaca := StandardMaterial3D.new()
+	alpaca.albedo_color = Color("#a6a49d")
+	alpaca.metallic_specular = .8
+	alpaca.roughness = .4
+	cana.material_override = alpaca
 	g.cyl(_bombilla_vis,Vector3(0,.1,0),.006,.012,"#b49a55",6)
 	# Un hilo de vapor al llevarlo a la boca, si el agua está caliente.
 	_vapor_mate = _particulas(mate,Vector3(-.008,.04,0),6,.9,Color(.93,.95,.96,.1),.011,Vector3.UP*.05,Vector3.UP,18,.03,.08)
@@ -667,16 +673,25 @@ func _cebar(fuente:String):
 	if not montana and randf()<.4: tapada = true
 
 ## Un sorbo. El agua baja; el último suena a mate vacío y Nico, a veces, dice algo.
+## Se cuenta recién cuando la bombilla toca los labios: un sorbo cortado antes no se tomó.
 func _tomar():
 	if tapada:
-		_sorbo("sorbo",Copy.t("mate.no_salia_nada"),false)
+		_sorbo("sorbo",false,func(): return Copy.t("mate.no_salia_nada"))
 		return
 	# El panel de desarrollo marca cebado sin sorbos: alcanza para uno.
+	var ultimo := maxi(sorbos,1)<=1
+	_sorbo("mate_vacio" if ultimo else "mate_sorbo%d" % _sorbo_n,ultimo,_tragar)
+
+## Lo que pasa al tocar los labios: baja un sorbo y, en el último, el mate queda vacío. Devuelve
+## lo que dice Nico al bajarlo.
+func _tragar() -> String:
+	if not cebado: return ""
+	# En la boca, el agua baja mientras se sostiene; sin la mano baja de una.
+	_tragando = o.sorbiendo()
 	sorbos = maxi(sorbos,1)-1
 	if sorbos>0:
-		_sorbo("mate_sorbo%d" % _sorbo_n,"",false)
 		_sorbo_n = (_sorbo_n+1)%4
-		return
+		return ""
 	cebado = false
 	var frase := ""
 	if quemado: frase = Copy.t("mate.amargo_yerba_quemada")
@@ -687,23 +702,26 @@ func _tomar():
 	elif cebadas%3==0:
 		frase = RICO[_rico%RICO.size()]
 		_rico += 1
-	_sorbo("mate_vacio",frase,true)
 	if cebadas==4 and not diego:
 		diego = true
 		get_tree().create_timer(3.5).timeout.connect(func():
 			j.sonido.play_fx("sms",j.nico.cam.global_position)
 			j.hud.aviso(Copy.t("mate.sms_diego"),5.5))
+	return frase
 
-## Con el mate en la mano sube a la boca: suena al tocar los labios, se sostiene lo que dura el
-## sonido y Nico habla al bajarlo. Sin la mano (panel, pruebas), suena y avisa en el momento.
-func _sorbo(id:String, frase:String, ultimo:bool):
-	var tocar := func(): j.sonido.play_fx(id,mate.global_position)
+## Con el mate en la mano sube a la boca: al tocar los labios se toma y suena, se sostiene lo que
+## dura el sonido y Nico habla al bajarlo. Cortado antes de llegar, no se tomó ni se dice nada.
+## Sin la mano (panel, pruebas), todo en el momento.
+func _sorbo(id:String, ultimo:bool, tragar:Callable):
+	var frase := [""]
+	var tocar := func():
+		frase[0] = tragar.call()
+		j.sonido.play_fx(id,mate.global_position)
 	var avisar := func():
-		if frase!="": j.hud.aviso(frase)
+		if frase[0]!="": j.hud.aviso(frase[0])
 	var clip:AudioStream = j.sonido._clip(id)
 	var largo := clip.get_length() if clip else .7
 	if o.tomar_sorbo(mate,largo-.2,ultimo,tocar,avisar):
-		_tragando = id!="sorbo"
 		_vapor_mate.restart()
 		_vapor_mate.emitting = cebado_temp>=60.0
 	else:
