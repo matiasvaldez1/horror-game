@@ -52,6 +52,17 @@ func mirar_a(p: Vector3):
 	j.nico.cam.rotation = Vector3(atan2(rumbo.y, Vector2(rumbo.x, rumbo.z).length()), 0, 0)
 
 
+## Si alguna malla del objeto se dibuja desde la cámara de Nico: visible y dentro de su rango.
+func se_dibuja(b: Node3D) -> bool:
+	var cam: Vector3 = j.nico.cam.global_position
+	for m in b.find_children("*", "GeometryInstance3D", true, false):
+		if not m.is_visible_in_tree():
+			continue
+		if m.visibility_range_end == 0.0 or m.global_position.distance_to(cam) < m.visibility_range_end:
+			return true
+	return false
+
+
 # Camina en línea recta con la cápsula de Nico. Devuelve false si algo lo frena.
 func caminar(meta: Vector3) -> bool:
 	for i in int(j.nico.position.distance_to(meta) / .05) + 60:
@@ -343,6 +354,25 @@ func ejecutar():
 	await create_timer(8.0).timeout
 	var r2: Vector3 = p.raiz.position
 	verificar(absf(r2.x) < 18.5 and r2.z > -18.5 and r2.z < 10.5, "el perro se fue del playón: " + str(r2))
+
+	print("  %.1f s  7b. Lo que Nico lleva al pueblo" % (Time.get_ticks_msec() / 1000.0))
+	# 7b. Desde el pueblo el shop no se dibuja, pero lo que Nico lleva en la mano y lo que suelta ahí sí.
+	var lata: RigidBody3D = j.objetos.lista.filter(func(b): return b.get_meta("id") == "lata_vacia")[0]
+	await pararse(Vector3(0, 0, -12))
+	j.objetos.agarrar(lata)
+	await pararse(Vector3(50, 0, 60))
+	for i in 10:
+		await process_frame
+	verificar(se_dibuja(lata), "en el pueblo no se ve lo que Nico tiene en la mano")
+	verificar(not se_dibuja(j.mate.mate), "desde el pueblo se dibuja el mate del shop")
+	j.objetos.soltar(false)
+	for i in 30:
+		await process_frame
+	verificar(se_dibuja(lata), "lo que Nico suelta en el pueblo queda invisible")
+	j.objetos.reponer(lata)
+	await pararse(Vector3(0, 0, -12))
+	await process_frame
+	verificar(se_dibuja(j.mate.mate), "al volver al playón el mate no se dibuja")
 
 	print("  %.1f s  8. Capturas." % (Time.get_ticks_msec() / 1000.0))
 	# 8. Capturas.

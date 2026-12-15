@@ -94,6 +94,9 @@ const CELDA := 40.0
 const RANGO := 125.0
 const RANGO_PASTO := 58.0
 const RANGO_LETRAS := 26.0
+## Desde el pueblo lo suelto se apaga por distancia y no entero: lo del shop queda a más de 50 m (el
+## cambio es a 62 del centro y lo más alejado arranca a 11), y lo que Nico lleva o dejó cerca se sigue viendo.
+const RANGO_SUELTOS := 45.0
 const PASTIZAL := "#353e2a"
 const TIERRA := "#4a3f30"
 const BARRO := "#3b3326"
@@ -1485,12 +1488,15 @@ func _physics_process(dt: float) -> void:
 	_frenar(dt)
 
 
-## El interior del shop, lo suelto, el mate y el mostrador. Solo cambia `visible` de las raíces:
-## la lógica mira el `visible` de cada objeto, que no se toca.
+## El interior del shop, el mate y el mostrador. Solo cambia `visible` de las raíces: la lógica mira el
+## `visible` de cada objeto, que no se toca. Lo suelto no se apaga con la raíz, porque ahí cuelga lo que
+## Nico tiene en la mano: cada malla se corta sola a RANGO_SUELTOS de la cámara.
 func _ocultar_interior(valor: bool) -> void:
 	_lejos = valor
-	for n in [j.local, j.objetos, j.mate, j.mostrador]:
+	for n in [j.local, j.mate, j.mostrador]:
 		n.visible = not valor
+	for m in j.objetos.find_children("*", "GeometryInstance3D", true, false):
+		m.visibility_range_end = RANGO_SUELTOS if valor else 0.0
 
 
 ## Metros que separan a `p` del rectángulo del playón (cero adentro).

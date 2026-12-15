@@ -321,6 +321,72 @@ func ejecutar():
 	m.reiniciar()
 	await cuadros(2)
 
+	# Una botella que estuvo en la mano se rompe igual: la malla vuelve antes de la colisión y saltan los vidrios.
+	var otra: RigidBody3D = o.lista.filter(func(b): return b.get_meta("id") == "botella1")[0]
+	o.agarrar(otra)
+	await cuadros(5)
+	o.soltar(false)
+	await cuadros(5)
+	verificar(otra.get_child(0) is MeshInstance3D, "la botella soltada recupera el orden de sus piezas")
+	var vidrios: int = o._restos.size()
+	# Después de reiniciar los golpes callan un rato.
+	o._silencio = 0.0
+	otra.global_position += Vector3.UP * .4
+	otra.linear_velocity = Vector3(0, -9, 0)
+	await segundos(.6)
+	verificar(
+		not otra.visible and o._restos.size() == vidrios + 8,
+		"romper una botella que estuvo en la mano (%d vidrios)" % (o._restos.size() - vidrios)
+	)
+
+	# La losa de la marquesina es sólida, y lo que queda arriba de ella o del techo del shop vuelve a su lugar.
+	var arriba_lata: RigidBody3D = o.lista.filter(func(b): return b.get_meta("id") == "lata_vacia")[0]
+	var varilla: RigidBody3D = o.lista.filter(func(b): return b.get_meta("id") == "varilla")[0]
+	for b in [arriba_lata, varilla]:
+		b.global_position = Vector3(0, 6, -10) if b == arriba_lata else Vector3(2.8, 3.8, .75)
+		b.linear_velocity = Vector3.ZERO
+		b.sleeping = false
+	var mas_bajo := 99.0
+	for i in 45:
+		await physics_frame
+		mas_bajo = minf(mas_bajo, arriba_lata.global_position.y)
+	verificar(mas_bajo > 4.0, "la lata atraviesa la losa de la marquesina (%.2f)" % mas_bajo)
+	await segundos(2.5)
+	verificar(arriba_lata.global_position.y < 3.3, "la lata vuelve de arriba de la marquesina")
+	verificar(varilla.global_position.y < 3.3, "la varilla vuelve del techo del shop")
+
+	# Las corredizas no cierran a través de lo suelto: lo corren fuera del vano. Con algo en la mano en el vano, no cierran.
+	var frente: Dictionary = j.edificio.puertas["frente"]
+	preload("res://escenas_dev.gd").abrir(j, "frente")
+	await cuadros(3)
+	var cajon: RigidBody3D = o.lista.filter(func(b): return b.get_meta("id") == "cajon")[0]
+	cajon.global_position = frente.base.to_global(Vector3(frente.ancho * .5, .25, frente.hoja.position.z))
+	cajon.linear_velocity = Vector3.ZERO
+	await segundos(1.0)
+	j.nico.position = frente.base.to_global(Vector3(frente.ancho * .5, 0, 1.4))
+	j.accion_puerta("frente")
+	await segundos(1.0)
+	var en_vano: Vector3 = frente.base.to_local(cajon.global_position)
+	verificar(
+		not frente.abierta and absf(en_vano.z - frente.hoja.position.z) > .25,
+		"la puerta cierra a través del cajón (z %.2f, hoja %.2f)" % [en_vano.z, frente.hoja.position.z]
+	)
+	o.reponer(cajon)
+	preload("res://escenas_dev.gd").abrir(j, "frente")
+	var bidon: RigidBody3D = o.lista.filter(func(b): return b.get_meta("id") == "bidon")[0]
+	await mirar(Vector3(0, .02, -3.3), Vector3(0, 1.0, -4.3))
+	var distancia: float = o.distancia
+	o.agarrar(bidon)
+	o.distancia = 1.0
+	await cuadros(20)
+	j.accion_puerta("frente")
+	await segundos(.6)
+	verificar(frente.abierta and o.mano == bidon, "la puerta cierra a través de lo que Nico tiene en la mano")
+	o.soltar(false)
+	o.reponer(bidon)
+	o.distancia = distancia
+	await cuadros(5)
+
 	# Charla: entra suave, encuadra la cara, escribe letra por letra y sale.
 	j.nico.position = Vector3(-.17, .02, 4.27)
 	j.gente.ubicar("mariana", Vector3(-.2, 0, 1.05), 0.0)

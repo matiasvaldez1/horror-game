@@ -227,12 +227,14 @@ func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String,
 	}
 
 
-func mover(id: String, jugador: Vector3) -> String:
+func mover(id: String, jugador: Vector3, objetos = null) -> String:
 	var d: Dictionary = puertas[id]
 	if d.moviendo:
 		return ""
 	var p: Vector3 = d.base.to_local(jugador)
 	if d.abierta and absf(p.z) < .53 and p.x > -.27 and p.x < d.ancho + .27:
+		return Copy.t("mundo.puerta.paso_atras")
+	if d.abierta and objetos and not _despejar(d, p.z, objetos):
 		return Copy.t("mundo.puerta.paso_atras")
 	d.abierta = not d.abierta
 	d.moviendo = true
@@ -248,6 +250,51 @@ func mover(id: String, jugador: Vector3) -> String:
 	t.tween_property(d.hoja, "position:x", d.destino if d.abierta else 0.0, .47)
 	t.tween_callback(func(): d.moviendo = false)
 	return d.tipo
+
+
+## La hoja se teletransporta con el tween: lo suelto que quedó en el vano se corre antes al lado donde
+## está (al de Nico si está justo en el medio) y no queda incrustado en el vidrio. Lo que Nico tiene en la
+## mano no se corre: devuelve false y la puerta no cierra.
+func _despejar(d: Dictionary, lado_jugador: float, objetos) -> bool:
+	var hoja_z: float = d.hoja.position.z
+	var forma := BoxShape3D.new()
+	forma.size = Vector3(d.ancho, 2.34, .12)
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = forma
+	consulta.transform = d.base.global_transform * Transform3D(Basis.IDENTITY, Vector3(d.ancho * .5, 1.17, hoja_z))
+	consulta.collision_mask = objetos.CAPA
+	var tocados: Array[RigidBody3D] = []
+	for r in get_world_3d().direct_space_state.intersect_shape(consulta, 16):
+		var b = r.collider
+		if not objetos.es_objeto(b) or b.freeze:
+			continue
+		if b == objetos.mano:
+			return false
+		tocados.append(b)
+	for b in tocados:
+		var p: Vector3 = d.base.to_local(b.global_position)
+		var lado := signf(p.z - hoja_z)
+		if lado == 0.0:
+			lado = 1.0 if lado_jugador > hoja_z else -1.0
+		# Lo que mide el objeto en diagonal: corrido eso más medio espesor de hoja, ya no la toca.
+		var radio := .0
+		for c in b.get_children():
+			if c is CollisionShape3D:
+				radio = maxf(radio, c.shape.get_debug_mesh().get_aabb().size.length() * .5)
+		var puesto := false
+		for extra in [.0, .1, .2, .35]:
+			# Dos centímetros más arriba: apoyado en el piso, la consulta tocaría las baldosas.
+			var ahi: Vector3 = d.base.to_global(Vector3(p.x, p.y + .02, hoja_z + lado * (.07 + radio + extra)))
+			if objetos._libre(b, ahi):
+				b.global_position = ahi
+				b.linear_velocity = Vector3.ZERO
+				b.angular_velocity = Vector3.ZERO
+				b.sleeping = false
+				puesto = true
+				break
+		if not puesto:
+			objetos.reponer(b)
+	return true
 
 
 func fluorescente(p: Vector3):

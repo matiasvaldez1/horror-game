@@ -289,6 +289,14 @@ func ejecutar():
 		suelta.global_position.y > .3 and suelta.global_position.distance_to(t.TACHO_PLAYON) < 1.2,
 		"la bolsa caída del mapa vuelve a su tacho"
 	)
+	# Revoleada al techo del shop queda dormida donde ninguna mira llega: también vuelve a su tacho.
+	suelta.global_position = Vector3(1.9, 3.75, -.77)
+	suelta.linear_velocity = Vector3.ZERO
+	await segundos(3.0)
+	verificar(
+		suelta.global_position.y < 3.3 and suelta.global_position.distance_to(t.TACHO_PLAYON) < 1.2,
+		"la bolsa del techo del shop vuelve a su tacho (%s)" % str(suelta.global_position)
+	)
 	o.agarrar(suelta)
 	t.ejecutar(o.mano, area("contenedor"))
 	for id in ["tacho", "tacho_bano", "tacho_playon"]:

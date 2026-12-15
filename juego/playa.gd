@@ -188,8 +188,8 @@ func _reflejos() -> void:
 
 
 func _marquesina() -> void:
-	# Losa de la marquesina con el cielorraso de chapa blanca. La colisión sigue en la misma altura.
-	g.box(self, Vector3(0, 3.91, -10), Vector3(15.8, 0.43, 6.4), BLANCO)
+	# Losa de la marquesina con el cielorraso de chapa blanca. Es sólida: lo que se revolea choca con ella.
+	g.box(self, Vector3(0, 3.91, -10), Vector3(15.8, 0.43, 6.4), BLANCO, true)
 	_pieza(self, Vector3(0, 3.69, -10), Vector3(15.6, 0.07, 6.2), "#c9ccc8")
 	for j in range(-7, 8):
 		_pieza(self, Vector3(j, 3.645, -10), Vector3(0.025, 0.022, 6.17), "#9aa3a3")

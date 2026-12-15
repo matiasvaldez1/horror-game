@@ -449,17 +449,17 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Baño
 - `mundo.prompt.mirar_ventanilla` — juego/copy/textos.md:701 — juego/edificio.gd:171  
   Mirar por la ventanilla
-- `mundo.puerta.abrir` — juego/copy/textos.md:704 — juego/edificio.gd:215, juego/edificio.gd:244, juego/episodio.gd:762  
+- `mundo.puerta.abrir` — juego/copy/textos.md:704 — juego/edificio.gd:215, juego/edificio.gd:246, juego/episodio.gd:762  
   Abrir · {puerta}
-- `mundo.puerta.paso_atras` — juego/copy/textos.md:707 — juego/edificio.gd:236  
+- `mundo.puerta.paso_atras` — juego/copy/textos.md:707 — juego/edificio.gd:236, juego/edificio.gd:238  
   Dá un paso atrás para cerrar.
-- `mundo.puerta.cerrar` — juego/copy/textos.md:710 — juego/edificio.gd:242  
+- `mundo.puerta.cerrar` — juego/copy/textos.md:710 — juego/edificio.gd:244  
   Cerrar · {puerta}
-- `mundo.prompt.revisar_tablero` — juego/copy/textos.md:713 — juego/edificio.gd:294  
+- `mundo.prompt.revisar_tablero` — juego/copy/textos.md:713 — juego/edificio.gd:341  
   Revisar el tablero
-- `mundo.prompt.cerrar_canilla` — juego/copy/textos.md:716 — juego/edificio.gd:310  
+- `mundo.prompt.cerrar_canilla` — juego/copy/textos.md:716 — juego/edificio.gd:357  
   Cerrar la canilla
-- `mundo.prompt.escuchar_rejilla` — juego/copy/textos.md:719 — juego/edificio.gd:323  
+- `mundo.prompt.escuchar_rejilla` — juego/copy/textos.md:719 — juego/edificio.gd:370  
   Escuchar por la rejilla
 - `mundo.prompt.revisar_caja` — juego/copy/textos.md:722 — juego/interior.gd:380  
   Revisar la caja
@@ -566,11 +566,11 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   botella de agua Villa del Norte
 - `objeto.jabon` — juego/copy/textos.md:885 — juego/objetos.gd:267  
   jabón
-- `objeto.romper.sergio_1` — juego/copy/textos.md:888 — juego/objetos.gd:1089  
+- `objeto.romper.sergio_1` — juego/copy/textos.md:888 — juego/objetos.gd:1102  
   —¿Qué hacés, nene? Eso lo pago yo.
-- `objeto.romper.sergio_2` — juego/copy/textos.md:891 — juego/objetos.gd:1089  
+- `objeto.romper.sergio_2` — juego/copy/textos.md:891 — juego/objetos.gd:1102  
   —Pibe, dejá de romper las cosas.
-- `objeto.romper.sergio_3` — juego/copy/textos.md:894 — juego/objetos.gd:1089  
+- `objeto.romper.sergio_3` — juego/copy/textos.md:894 — juego/objetos.gd:1102  
   —Tranqui con la mercadería.
 - `objeto.pelota_tenis` — juego/copy/textos.md:897 — juego/perro.gd:275  
   pelota de tenis
@@ -1422,7 +1422,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   SERVICIO
 - `cartel.solo_personal` — juego/copy/textos.md:2323 — juego/carteles.gd:444, juego/carteles.gd:446  
   SOLO PERSONAL
-- `cartel.ypn` — juego/copy/textos.md:2326 — juego/edificio.gd:140, juego/edificio.gd:284, juego/playa.gd:271, juego/playa.gd:307, juego/playa.gd:308  
+- `cartel.ypn` — juego/copy/textos.md:2326 — juego/edificio.gd:140, juego/edificio.gd:331, juego/playa.gd:271, juego/playa.gd:307, juego/playa.gd:308  
   YPN
 - `cartel.lleno` — juego/copy/textos.md:2329 — juego/edificio.gd:141, juego/playa.gd:526  
   LLENO

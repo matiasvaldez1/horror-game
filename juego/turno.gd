@@ -477,7 +477,7 @@ func ver_ronda():
 
 func accion_puerta(id: String):
 	var pos: Vector3 = edificio.puertas[id].area.global_position
-	var fx: String = edificio.mover(id, nico.position)
+	var fx: String = edificio.mover(id, nico.position, objetos)
 	if fx.length() > 10:
 		hud.aviso(fx)
 	elif fx != "":

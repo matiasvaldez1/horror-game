@@ -756,6 +756,11 @@ func _physics_process(dt: float):
 	if carga >= 0.0:
 		carga += dt
 	for b in lista:
+		# Dormido arriba del techo del shop o de la marquesina no lo alcanza ninguna mira: vuelve a su
+		# lugar, como lo que cae del mapa. Lo del mate lo rescata mate.gd con la misma altura.
+		if b.sleeping and b != mano and not b.freeze and b.visible and b.global_position.y > 3.3 and not _del_mate(b):
+			reponer(b)
+			continue
 		if b.sleeping or b.freeze or not b.visible:
 			b.set_meta("v", Vector3.ZERO)
 			continue
@@ -804,6 +809,10 @@ func _physics_process(dt: float):
 				j.mate.al_golpear(cambio)
 			if cambio > 3.0:
 				_reaccion(b.global_position, cambio)
+
+
+func _del_mate(b: RigidBody3D) -> bool:
+	return j.mate != null and b in [j.mate.mate, j.mate.termo, j.mate.yerba, j.mate.pava, j.mate.bombilla]
 
 
 ## Dónde va lo que tengo en la mano según la cámara de este momento: delante, un poco abajo y con
@@ -976,7 +985,10 @@ func _process(_dt: float):
 		_vista.name = "Vista"
 		var piezas := mano.get_children().filter(func(n): return n is Node3D and not (n is CollisionShape3D))
 		mano.add_child(_vista)
+		# Cada pieza recuerda su lugar entre los hijos: al devolverla, la malla vuelve a quedar antes de
+		# la colisión (romper() saca el color del vidrio del primer hijo).
 		for n in piezas:
+			n.set_meta("orden", n.get_index())
 			n.reparent(_vista, false)
 	var pose := _pose_mano()
 	# Apoyado contra algo, la vista va volviendo al cuerpo: si no, se metería en la pared.
@@ -990,6 +1002,7 @@ func _devolver_vista():
 		var duenio := _vista.get_parent()
 		for n in _vista.get_children():
 			n.reparent(duenio, false)
+			duenio.move_child(n, n.get_meta("orden", n.get_index()))
 		_vista.queue_free()
 	_vista = null
 	_vista_de = null

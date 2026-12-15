@@ -29,6 +29,7 @@ var csv := ""
 var presupuesto := false
 var filas := []
 var excedidos := []
+var sin_dibujar := []
 var _vista_rid: RID
 
 
@@ -98,6 +99,7 @@ func medir(nombre: String):
 	var antes := Time.get_ticks_usec()
 	var fin := antes + int(segundos * 1e6)
 	var n := 0
+	var dibujados := Engine.get_frames_drawn()
 	while Time.get_ticks_usec() < fin:
 		await process_frame
 		var ahora := Time.get_ticks_usec()
@@ -114,6 +116,9 @@ func medir(nombre: String):
 			+ RenderingServer.get_frame_setup_time_cpu()
 		)
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(_vista_rid)
+	# Con la ventana tapada o minimizada el motor sigue procesando pero no dibuja, y los monitores de
+	# render repiten las cifras del último cuadro: esa vista no se compara con el presupuesto.
+	dibujados = Engine.get_frames_drawn() - dibujados
 	var orden := tiempos.duplicate()
 	orden.sort()
 	var suma := 0.0
@@ -163,7 +168,9 @@ func medir(nombre: String):
 			]
 		)
 	)
-	if PRESUPUESTO.has(nombre):
+	if dibujados < n * .9:
+		sin_dibujar.append("%s: %d de %d cuadros dibujados" % [nombre, dibujados, n])
+	elif PRESUPUESTO.has(nombre):
 		var tope: Array = PRESUPUESTO[nombre]
 		if fila.p95 > tope[0]:
 			excedidos.append("%s: p95 %.2f ms > %.1f" % [nombre, fila.p95, tope[0]])
@@ -268,10 +275,13 @@ func ejecutar():
 	print("  audio: %d reproductores, %d sonando al final" % [_reproductores(), _sonando()])
 	if csv != "":
 		_guardar()
-	j.sonido.apagar()
+	# Con quit() en el mismo cuadro que apagar() quedaban vivos los playbacks del trueno.
+	await j.apagar_audio_de_prueba()
 	for e in excedidos:
 		printerr("PRESUPUESTO EXCEDIDO ", e)
-	if presupuesto and excedidos.size() > 0:
+	for e in sin_dibujar:
+		printerr("MEDICION INVALIDA (la ventana no dibujó) ", e)
+	if presupuesto and (excedidos.size() > 0 or sin_dibujar.size() > 0):
 		quit(1)
 		return
 	print("MEDICION OK · ", excedidos.size(), " excedidos")
