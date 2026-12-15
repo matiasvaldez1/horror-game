@@ -366,11 +366,18 @@ func _uno(id: String, pos: Vector3, db: float, radius: float) -> AudioStreamPlay
 			speaker.attenuation_filter_db = -12.0
 			add_child(speaker)
 		else:
+			# Lleno: se corta la que sonó hace más tiempo, salvo los microeventos de la hora muerta
+			# (pasan una sola vez por partida) si hay otra que cortar.
 			speaker = lista[0]
+			for f in lista:
+				if not f.get_meta("fijo", false):
+					speaker = f
+					break
 			speaker.stop()
 	lista.erase(speaker)
 	lista.append(speaker)
 	_pool[canal] = lista
+	speaker.set_meta("fijo", id.begins_with("inq_"))
 	speaker.bus = canal
 	speaker.stream = _clip(id)
 	speaker.volume_db = db

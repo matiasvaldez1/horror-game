@@ -144,6 +144,7 @@ func ejecutar():
 	verificar(h.etapa == "tareas", "arranca en la hora muerta")
 	await programador()
 	await uno_por_uno()
+	await pool()
 	await guardado()
 	print("prueba_inquietud: %d fallos" % fallos)
 	await j.apagar_audio_de_prueba()
@@ -493,3 +494,16 @@ func guardado():
 	await cuadros(2)
 	verificar(q.hechos.has("radio") and q.hechos.has("cuaderno") and q.vistos.has("reflejo"), "ensayo: cruza la hora")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prueba_inquietud.cfg"))
+
+
+## Con el canal de efectos lleno de golpes, el ripio de la hora muerta (5 s, una vez por partida) no
+## se corta para hacer lugar: se corta un golpe.
+func pool():
+	var s = j.sonido
+	var ripio: AudioStreamPlayer3D = s.play_fx("inq_ripio", Vector3(0, .2, 5.9))
+	for i in s.VOCES.Efectos + 4:
+		s.golpe("lata", Vector3(0, 1, 0), 3.0)
+	await cuadros(1)
+	verificar(ripio.stream == s._clip("inq_ripio"), "pool: un golpe le sacó la fuente al ripio")
+	verificar(ripio.playing, "pool: con el canal lleno se cortó el ripio")
+	ripio.stop()
