@@ -1,5 +1,30 @@
 # Turno noche · Despertame a las tres y media
 
+## Estructura
+
+```
+.
+├── Jugar Turno Noche.command   abre juego/ con Godot 4.6 y le pasa los argumentos
+├── Turno Noche.app             lanzador de doble clic (fuente: herramientas/abrir.applescript)
+├── juego/                      proyecto Godot, todo armado por código
+│   ├── turno.tscn, turno.gd    escena raíz
+│   ├── *.gd                    sistemas: episodio, tareas, objetos, mate, personas, audio…
+│   ├── copy/                   textos.md (todo el texto visible) e INDICE.md
+│   ├── sonidos/ afiches/ caras/ fuentes/ texturas/
+│   ├── pruebas/                prueba_*.gd (--script), ensayo.gd (--prueba), prueba_historia.gd (--historia)
+│   └── medicion/               medir_*.gd y capturas_*.gd para revisar rendimiento e imagen
+├── herramientas/               sonidos.mjs, copy.py, etiquetas/carteles/afiches.py, caras
+│   └── caras-fuente/           retratos intermedios de pintar_caras.py
+├── docs/
+│   ├── guia/                   guía visual del código (index.html)
+│   ├── mapa-afueras.html       plano de las afueras
+│   ├── diseno/                 plan del episodio, sonido, teoría y referencias de marcas
+│   ├── auditorias/             auditorías 0.4, 0.5 y 0.8, rendimiento 0.7
+│   └── historico/              planes cumplidos
+├── capturas/                   imágenes que citan los documentos y las pruebas
+└── exportar/                   builds (fuera del repo)
+```
+
 ## Versión 0.8.2
 
 - **Menos limpieza.** La lista de Sergio tiene cuatro renglones: basura, trapear, reponer y tanques (medir con la varilla y anotar en la planilla). El playón y el baño ya no son tareas: los papeles siguen volando, los toalleros y el portarrollo están cargados y el espejo está limpio hasta las 03:12, cuando aparece empañado. Trapear son tres manchas de barro, las del frente del shop entre la entrada y la caja.
