@@ -984,7 +984,9 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 		var cara: Array = expresion_de(accion, linea)
 		gente.expresion(actor, cara[0], cara[1], cara[2])
 	var seguido: bool = j.conversacion.empezar(actor)
-	var voz := actor
+	var voz: String = {"vec_kiosquera": "mariana", "vec_mecanico": "diego", "vec_cliente": "ruben"}.get(actor, actor)
+	if accion in ["paseo_llamada", "paseo_direccion"]:
+		voz = "mariana"
 	if voz == "sergio" or accion.begins_with("ser_"):
 		voz = "diego"
 	if voz == "cliente" or accion.begins_with("eq_"):
@@ -1144,6 +1146,7 @@ func guardar(punto := "salto"):
 	datos.set_value("noche", "gomeria", j.gomeria.pista)
 	datos.set_value("noche", "mostrador", j.mostrador.estado())
 	datos.set_value("noche", "mate", j.mate.estado())
+	datos.set_value("noche", "paseo", j.paseo.guardar())
 	datos.set_value("noche", "jugado", jugado)
 	datos.set_value("noche", "hallazgos", j.afueras.estado() if j.afueras else [])
 	datos.set_value("noche", "inquietud", j.inquietud.estado())
@@ -1279,6 +1282,7 @@ func temprano(punto: String, n: Dictionary):
 	if j.afueras:
 		j.afueras.restaurar(_lista(n, "hallazgos"))
 	j.inquietud.restaurar(_dic(n, "inquietud"))
+	j.paseo.restaurar(_dic(n, "paseo"))
 	j.mostrador.restaurar(_dic(n, "mostrador"))
 	j.tareas.restaurar(_dic(n, "tareas"))
 	j.gomeria.pista = bool(n.get("gomeria", false))
@@ -1291,6 +1295,7 @@ func temprano(punto: String, n: Dictionary):
 			d.area.set_meta("prompt", Copy.t("mundo.puerta.cerrar", {"puerta": d.titulo}))
 		else:
 			d.area.set_meta("prompt", Copy.t("mundo.puerta.abrir", {"puerta": d.titulo}))
+	j.dejar_asiento()
 	j.nico.inicio()
 	if punto == "tareas":
 		playa.carga(1.0)
@@ -1363,6 +1368,7 @@ func madrugada(n: Dictionary) -> bool:
 	if j.afueras:
 		j.afueras.restaurar(_lista(n, "hallazgos"))
 	j.inquietud.restaurar(_dic(n, "inquietud"))
+	j.paseo.restaurar(_dic(n, "paseo"))
 	var anafe: bool = j.mate.envejecer()
 	manos_libres()
 	# Heladeras y cajón cerrados, la bandeja vacía y en los estantes falta lo que se vendió.
@@ -1372,6 +1378,7 @@ func madrugada(n: Dictionary) -> bool:
 		d.hoja.position.x = 0
 		d.abierta = false
 		d.area.set_meta("prompt", Copy.t("mundo.puerta.abrir", {"puerta": d.titulo}))
+	j.dejar_asiento()
 	j.nico.inicio()
 	playa.carga(1.0)
 	playa.estacionar("descanso")
@@ -1517,6 +1524,8 @@ func responder(i: int):
 	pendiente = ""
 	quien = ""
 	jugar()
+	if j.paseo.responder(turno, i):
+		return
 	if j.tareas.responder(turno, i):
 		return
 	match turno:
@@ -2612,6 +2621,9 @@ func ronda_hombre(dt: float):
 
 func avanzar(dt: float):
 	if not activo or j.pausa:
+		return
+	# Una salida al paraje no consume las escenas del turno mientras la caja queda sola.
+	if etapa in ["turno", "tareas"] and (j.paseo.fuera() or j.paseo.bici.montado) and not ensayo:
 		return
 	# El viento devuelve la hoja al tope al llegar el hombre. Si Nico obstruye el
 	# vano se espera a que se aparte, sin cerrarle encima ni repetir el aviso.

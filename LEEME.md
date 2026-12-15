@@ -1,6 +1,6 @@
 # MADRUGADA · Historias de terror argentinas
 
-## Episodio 01 — Turno Noche · Demo 1.0.3
+## Episodio 01 — Turno Noche · Demo 1.1.0
 
 Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006. El primer turno de Nico, solo en la estación.
 
@@ -8,6 +8,13 @@ Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006. El primer turno de Nico,
 - Nuevo descanso de Mariana, doble golpe de Rubén, cámara con tres segundos de demora, ronda del hombre y silencios antes de la alarma. La apertura de las puertas modifica el sonido de la lluvia.
 - Se usa el peso de 2006. La referencia para súper ($1,889) y gasoil ($1,439) es de [mayo de 2006](https://cdi.mecon.gob.ar/bases/docelec/lg1153.pdf#page=36). Los importes del comercio y la gomería son estimaciones. El cobro del shop usa centavos enteros.
 - La primera partida permite calibrar el brillo. Ajustes incluye esquemas de movimiento, balanceo y líneas de pantalla. Se conserva el directorio de datos de Turno Noche para poder retomar la 0.9.
+
+## Versión 1.1.0 · El camino a El Tala
+
+- Al empezar el turno, atendé el fijo. Laura dejó un sobre amarillo al lado del teléfono. Podés llevárselo a Elvira o seguir trabajando. La historia espera mientras recorrés el paraje durante el turno y las tareas.
+- Salí del shop y doblá a la derecha. La bici de Sergio está junto al vidrio. Seguí por la banquina hasta el cartel de El Tala y doblá por el camino iluminado. En el pueblo podés hablar con Elvira y el remisero, acariciar al gato y tocar el timbre. En la estación, alguien llega desde la garita.
+- Hay dos sillas, una detrás del mostrador y otra bajo el alero. El mate queda abajo a la derecha. Sentado con las manos libres, usá **R** para fumar y **Q** para apagar el pucho.
+- [Pruebas y capturas de la versión](docs/auditorias/DEMO-1.1.md) · [Textos del juego](juego/copy/textos.md)
 
 ## Versión 1.0.3
 
@@ -255,9 +262,12 @@ Después de cerrar el shop y preparar café, se guarda un punto de reanudación.
 | WASD y mouse | Caminar y mirar |
 | Shift | Apurar el paso |
 | E o clic izquierdo | Interactuar en el centro de la vista. Cerrar una lectura |
-| Clic derecho sostenido | Acercar la vista. Con algo en la mano, mirarlo de cerca y girarlo con el mouse |
+| Clic derecho | Alternar la inspección del objeto y girarlo con el mouse. Sin objeto, mantener para acercar la vista |
+| I o 0 | Bolsillos. 1 y 2 guardan o sacan un objeto chico. 3 abre la foto cuando la tengas |
+| Espacio | Levantarte de la silla o prender y apagar el faro en bici |
+| W, A/D, S en bici | Pedalear, doblar y frenar o retroceder. E o clic para bajar |
 | E sobre un objeto | Agarrar. Con algo en la mano, usarlo con lo que mirás (cebar, llenar, vaciar…) |
-| Clic con algo en la mano | Tirar. Con el trapeador, la escoba o la rejilla, mantené el clic para limpiar |
+| Clic sostenido con algo en la mano | Cargar el tiro y soltar. Con el trapeador, la escoba o la rejilla, mantené el clic para limpiar |
 | R | Usar lo que tenés en la mano (tomar mate, sacudir, acomodar la bombilla) |
 | Q | Dejar con cuidado lo que tenés en la mano. Conserva el giro; el mate, el termo y la pava quedan parados donde mirás |
 | Z / X sostenidas | Girar lo que tenés en la mano a la izquierda o a la derecha. Con las manos libres, sobre una perilla de la radio: bajar o subir el volumen, o mover el dial |

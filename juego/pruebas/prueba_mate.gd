@@ -210,6 +210,8 @@ func ejecutar():
 		j._input(mov)
 		await physics_frame
 	boton(MOUSE_BUTTON_RIGHT, false)
+	boton(MOUSE_BUTTON_RIGHT, true)
+	boton(MOUSE_BUTTON_RIGHT, false)
 	m.tapada = false
 	await cuadros(10)
 	verificar(inclinacion(m.mate) > 20.0, "girado en la mano (%.0f°)" % inclinacion(m.mate))
@@ -297,7 +299,7 @@ func ejecutar():
 	await cuadros(15)
 	verificar(inclinacion(m.mate) < 5.0, "el mate se lleva derecho (%.0f°)" % inclinacion(m.mate))
 	j.pista()
-	verificar(j.hud.prompt.text.contains("Inspeccionar"), "la ayuda explica cómo revisar el mate")
+	verificar(j.hud.prompt.text.contains(j.hud.ayuda_general("inspeccionar")), "la ayuda explica cómo revisar el mate")
 	o.inspeccionar(true)
 	j.pista()
 	verificar(
@@ -333,6 +335,8 @@ func ejecutar():
 		mov.screen_relative = Vector2(0, 25)
 		j._input(mov)
 		await physics_frame
+	boton(MOUSE_BUTTON_RIGHT, false)
+	boton(MOUSE_BUTTON_RIGHT, true)
 	boton(MOUSE_BUTTON_RIGHT, false)
 	m.tapada = false
 	await cuadros(10)
@@ -945,6 +949,7 @@ func sorbo_animado():
 	var quedan: int = m.sorbos
 	# La pose que se dibuja, medida desde la cámara: la física mueve el cuerpo entre cuadros.
 	var antes: Vector3 = c.global_transform.affine_inverse() * o._pose_mano().origin
+	verificar(antes.x > .09 and antes.y < -.06 and -antes.z < .5, "el mate deja libre el centro de la vista")
 	var fases: Array[String] = []
 	var salto := 0.0
 	var minimo_pitch := pitch

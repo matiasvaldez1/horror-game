@@ -39,9 +39,8 @@ func segundos(t: float):
 	await create_timer(t).timeout
 
 
-func mirar(hacia: Vector3):
+func mirar(hacia: Vector3, desde := Vector3(-2.3, .02, 3.55)):
 	var n = j.nico
-	var desde := Vector3(-2.3, .02, 3.55)
 	n.position = desde
 	n.velocity = Vector3.ZERO
 	var rumbo: Vector3 = hacia - (desde + Vector3.UP * n.altura)
@@ -132,14 +131,23 @@ func ejecutar():
 	# Con algo en la mano, la rueda y Z X son del objeto, no de la radio.
 	var nivel: float = r.nivel
 	var algo = j.mate.mate
-	j.objetos.agarrar(algo)
-	await cuadros(2)
+	# Agarrarlo desde la radio lo arrastraba casi tres metros en dos cuadros. El golpe
+	# al soltarlo tapaba el aviso de la emisora. Solo simulamos la perilla bajo la mira.
+	var junto_al_mate := Vector3(.37, .02, 3.25)
+	var apoyo: Vector3 = algo.global_position
+	await mirar(apoyo, junto_al_mate)
+	tecla(KEY_E)
+	await cuadros(10)
+	verificar(j.objetos.mano == algo, "agarrar el mate en el mostrador")
 	j.blanco = r.area_volumen
 	rueda(true)
 	tecla(KEY_X)
 	verificar(is_equal_approx(r.nivel, nivel), "con el mate en la mano la radio no cambia")
-	j.objetos.soltar()
-	await cuadros(3)
+	await mirar(apoyo, junto_al_mate)
+	await process_frame
+	tecla(KEY_Q)
+	await cuadros(10)
+	verificar(j.objetos.mano == null and j.mate.cargado, "dejar el mate sin volcar la yerba")
 
 	# Perilla del dial: E pasa por el ruido hasta la próxima estación con nombre.
 	await mirar(r.area_dial.global_position)

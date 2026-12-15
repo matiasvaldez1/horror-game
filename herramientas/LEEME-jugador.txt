@@ -34,12 +34,16 @@ CONTROLES
   WASD y mouse ............ caminar y mirar (Ajustes permite cambiar las teclas)
   Shift ................... apurar el paso
   E o clic ................ usar o agarrar lo que está en el centro
-  Clic con algo en la mano  tirarlo (escoba, trapeador y rejilla: mantené el clic)
-  Clic derecho ............ mirar de cerca y girar lo que tenés en la mano
+  Clic sostenido .......... cargar el tiro y soltar, o limpiar con la herramienta
+  Clic derecho ............ acercar un objeto o volver a llevarlo al costado
   R ....................... usar lo que tenés en la mano (tomar mate, sacudir…)
   Q ....................... dejarlo con cuidado
   Z / X, Shift + rueda .... girarlo
   T ....................... enderezarlo
+  I o 0 ................... abrir los bolsillos. 1 y 2 para guardar o sacar
+  En una silla ............ R para tomar mate o fumar con las manos libres
+  Espacio ................. levantarte de la silla o cambiar la luz de la bici
+  En bici ................. W para pedalear, S para frenar, E para bajar
   C ....................... sacar o guardar el celular
   Tab ..................... consultar el turno
   Esc ..................... pausa (créditos en Más opciones)

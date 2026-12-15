@@ -18,6 +18,7 @@ var mano: RigidBody3D
 var _relativa := Basis.IDENTITY
 var distancia := .72
 var mirando := false
+var _acercamiento := 0.0
 var carga := -1.0
 ## Cuánto está el mate en la boca: 0 en la mano, 1 con la bombilla en los labios.
 var sorbo := 0.0
@@ -511,6 +512,7 @@ func soltar(con_cuidado := true):
 	var b := mano
 	mano = null
 	mirando = false
+	_acercamiento = 0.0
 	girando = 0.0
 	_nivel = false
 	carga = -1.0
@@ -871,14 +873,25 @@ func _pose_mano() -> Transform3D:
 	var base := cam.global_basis
 	var d := distancia
 	var bajo := .1
-	if mirando:
-		d = minf(distancia, .42)
-		bajo = .02
+	var lado := 0.0
+	var es_mate: bool = mano == j.mate.mate
+	if es_mate:
+		# Al costado de la mirada, con la bombilla completa y la mira despejada.
+		# Conservar el encuadre al cambiar el campo visual y al usar la rueda.
+		d = clampf(distancia * .5, .31, .46)
+		var medio_alto := d * tan(deg_to_rad(cam.fov * .5))
+		lado = medio_alto * .98
+		bajo = medio_alto * .65
+	if _acercamiento > 0.0:
+		var t := smoothstep(0.0, 1.0, _acercamiento)
+		lado *= 1.0 - t
+		d = lerpf(d, .285 if es_mate else minf(distancia, .43), t)
+		bajo = lerpf(bajo, .055 if es_mate else .02, t)
 	if j.ui.modo == "dialogo":
 		bajo = .55
-	var meta := cam.global_position - base.z * d - base.y * bajo
-	if mano.has_meta("pose") and not mirando:
-		meta += base.x * COSTADO_HERRAMIENTA.x - base.y * COSTADO_HERRAMIENTA.y
+	var meta := cam.global_position - base.z * d - base.y * bajo + base.x * lado
+	if mano.has_meta("pose"):
+		meta += (base.x * COSTADO_HERRAMIENTA.x - base.y * COSTADO_HERRAMIENTA.y) * (1.0 - _acercamiento)
 	if _sacudir > 0.0:
 		meta += base.y * sin(_sacudir * 48.0) * .035
 	var giro := _derecho(base) if _nivel else base * _relativa
@@ -1022,6 +1035,7 @@ var _trabado := 0.0
 
 
 func _process(_dt: float):
+	_acercamiento = move_toward(_acercamiento, 1.0 if mirando else 0.0, _dt * 5.0)
 	_animar_sorbo(_dt)
 	_gesto()
 	if _vista_de != mano:
@@ -1186,6 +1200,8 @@ func reponer(b: RigidBody3D):
 
 
 func reiniciar():
+	# El panel de desarrollo repone todos los objetos, incluidos los guardados.
+	j.paseo.bolsillos.fill(null)
 	if mano:
 		soltar(false)
 	for r in _restos:

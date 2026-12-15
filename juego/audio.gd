@@ -699,8 +699,7 @@ func build(player: Node3D) -> void:
 	_heladera_t = _rng.randf_range(25.0, 45.0)
 
 
-## Faros y luces traseras de los autos y las motos que pasan de noche: de lejos, en la niebla, un auto es
-## eso. Solo emisivos, sin luz que ilumine. Se arman al cargar (ocultos), así el sombreador ya está compilado.
+## Luces, carrocerías y motor de cada vehículo comparten posición y visibilidad.
 func _armar_luces_auto():
 	var g = _juego().get("g") if _juego() else null
 	_luces_auto = Node3D.new()
@@ -713,6 +712,7 @@ func _armar_luces_auto():
 		_juegos_luces.append(juego_luces)
 	if g == null:
 		return
+	preload("res://transito.gd").montar(g, _juegos_luces[0], _juegos_luces[1])
 	for lado in [-1, 1]:
 		g.box(_juegos_luces[0], Vector3(1.9, .68, lado * .58), Vector3(.05, .13, .24), "#fff2c8", false, 3.0)
 		g.box(_juegos_luces[0], Vector3(-1.95, .78, lado * .6), Vector3(.05, .1, .2), "#ff2a1a", false, 2.0)
@@ -828,6 +828,10 @@ func _physics_process(delta: float):
 		_frenando = false
 	if _auto.playing:
 		var dx := _auto_sentido * _auto_vel * delta
+		var distancia := (_player.global_position.x - _auto.global_position.x) * _auto_sentido
+		var cruce := absf(_player.global_position.z - _auto.global_position.z) < 1.35
+		if cruce and distancia > 0.0:
+			dx = _auto_sentido * minf(absf(dx), maxf(0.0, distancia - 3.5))
 		_auto.global_position.x += dx
 		var tipo: Array = TRAFICO[_auto_tipo]
 		_auto.volume_db = GAIN[_auto_tipo] + tipo[3] + lerpf(-2.0, 4.0, _wet_mix) - 4.0 * pared - 9.0 * _recorte

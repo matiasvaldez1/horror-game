@@ -19,6 +19,9 @@ var g := Taller.new()
 var edificio = preload("res://edificio.gd").new()
 var registro = preload("res://registro.gd").new()
 var circuito = preload("res://circuito.gd").new()
+var vecinos = preload("res://vecinos.gd").new()
+var paseo = preload("res://paseo.gd").new()
+var descanso = preload("res://descanso.gd").new()
 var local = preload("res://interior.gd").new()
 var playa = preload("res://playa.gd").new()
 var nico = preload("res://nico.gd").new()
@@ -110,6 +113,8 @@ func _ready():
 	# Lo que parece que se usa y no es de ningún sistema: teclas de luz, cajones, inodoro, café servido.
 	mundo.add_child(utileria)
 	utileria.build(self)
+	mundo.add_child(descanso)
+	descanso.montar(self)
 	pantalla = TextureRect.new()
 	# Los microeventos de la hora muerta: necesitan el edificio, los objetos, la radio y el perro.
 	mundo.add_child(inquietud)
@@ -146,6 +151,14 @@ func _ready():
 	if not prueba or depurar("--historia"):
 		gente.build(g)
 		historia.preparar(self, gente, ui)
+	mundo.add_child(paseo)
+	paseo.montar(self)
+	if afueras and (not prueba or depurar("--historia")):
+		mundo.add_child(vecinos)
+		vecinos.montar(self)
+	else:
+		vecinos.free()
+		vecinos = null
 	mundo.add_child(circuito)
 	circuito.montar(self)
 	if not prueba:
@@ -355,6 +368,7 @@ func _physics_process(dt):
 	if lectura != "" or ui.modo != "":
 		return
 	nico.caminar(dt)
+	paseo.paso(dt)
 	adentro = interior(nico.position)
 	sonido.set_inside(adentro)
 	blanco = nico.apuntar(objetos.mano)
@@ -440,6 +454,7 @@ func pista():
 			texto = indicio
 		elif rotulo(blanco) != "":
 			texto = usar + rotulo(blanco)
+	texto = paseo.pista(descanso.pista(texto))
 	hud.ayuda(texto, mano != null)
 
 
@@ -502,6 +517,12 @@ func _input(event):
 		return
 	# Las teclas que eligió quien juega vuelven a las de fábrica: de acá para abajo E es usar, Q dejar,
 	# Tab la ronda y caminar llega como flechas (los menús las siguen).
+	var inventario: bool = (
+		event is InputEventKey
+		and event.pressed
+		and not event.echo
+		and (event.keycode == KEY_0 or (event.keycode == KEY_I and paseo.tecla() == "I"))
+	)
 	event = nico.traducir(event)
 	# Soltar la E corta la reposición sostenida, pase lo que pase en pantalla.
 	if event is InputEventKey and event.keycode == KEY_E and not event.pressed:
@@ -568,9 +589,13 @@ func _input(event):
 		if tecla and hud.tecla_menu(event.keycode):
 			get_viewport().set_input_as_handled()
 		return
+	if paseo.entrada(event, inventario):
+		return
 	if lectura != "":
 		if click or (tecla and event.keycode in [KEY_E, KEY_TAB, KEY_SPACE, KEY_ENTER]):
 			cerrar()
+		return
+	if descanso.entrada(event):
 		return
 	var mano = objetos.mano
 	if event is InputEventMouseMotion:
@@ -584,8 +609,9 @@ func _input(event):
 			nico.mirar(event.screen_relative)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		if mano:
-			objetos.inspeccionar(event.pressed)
+			nico.enfocar = false
 			if event.pressed:
+				objetos.inspeccionar(not objetos.mirando)
 				hud.usado("inspeccionar")
 				_giro_contado = false
 		else:
@@ -623,6 +649,8 @@ func _input(event):
 					objetos.carga = -1.0
 					_usar_con_mano(mano)
 					tareas.soltar_e()
+				elif objetos.carga < CLIC_CORTO:
+					objetos.carga = -1.0
 				else:
 					objetos.tirar()
 					hud.usado("tirar")
@@ -724,6 +752,11 @@ func _accion_con_mano(mano: RigidBody3D) -> bool:
 	)
 
 
+func dejar_asiento():
+	descanso.reiniciar()
+	paseo.bici.bajar()
+
+
 func cerrar():
 	lectura = ""
 	hud.cerrar()
@@ -766,6 +799,10 @@ func usar(a: CollisionObject3D):
 	registro.usar(historia, id)
 	if dev:
 		dev.anotar("Usar  /  " + id)
+	if paseo.accion(id) or (vecinos and vecinos.accion(id)):
+		return
+	if descanso.accion(id):
+		return
 	if perro.accion(id):
 		return
 	var pos := a.global_position

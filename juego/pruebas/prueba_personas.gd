@@ -663,6 +663,8 @@ func actuacion(mundo: Node3D):
 	nico.position = Vector3(4, 1.6, 2.5)
 	nico.look_at(Vector3(4, 1.6, 9))
 	gente.vigilar("hombre", nico, true)
+	# En 24 s de azar libre podría elegir solo el auto y el baño, sin tocar las llaves.
+	h.azar.seed = 412
 	gente.distraer("hombre", {"bano": Vector3(7, 1.9, 1), "renault": auto})
 	var ajenos := {}
 	var mira_a_nico := 0.0

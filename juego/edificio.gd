@@ -151,18 +151,18 @@ func muro(x: float, z: float, largo: float, lateral: bool):
 
 
 ## Frente de la tienda LLENO: cenefa blanca retroiluminada con filete amarillo y banda azul,
-## el isologo YPN a un lado y el nombre de la tienda en azul. Mismo volumen que la cenefa vieja.
+## el isologo YPN centrado sobre la entrada y el nombre de la tienda al costado. Mismo volumen que la cenefa vieja.
 func marquesina_shop():
 	g.box(self, Vector3(0, 3.42, -4.25), Vector3(10.38, .56, .74), BLANCO_YPN, false, .38)
 	g.box(self, Vector3(0, 3.16, -4.25), Vector3(10.4, .05, .752), AMARILLO_YPN, false, .5)
 	g.box(self, Vector3(0, 3.07, -4.25), Vector3(10.4, .13, .752), AZUL_YPN, false, .25)
 	g.box(self, Vector3(0, 3.715, -4.25), Vector3(10.42, .04, .77), "#b9bdbb")
-	var caja := Vector3(-3.95, 3.45, -4.64)
-	g.box(self, caja, Vector3(1.24, .5, .06), BLANCO_YPN, false, .6)
-	g.box(self, caja + Vector3(0, 0, -.01), Vector3(1.18, .44, .06), AZUL_YPN, false, .45)
-	g.box(self, caja + Vector3(0, -.16, -.012), Vector3(1.176, .03, .06), AMARILLO_YPN, false, .7)
-	g.label(self, Copy.t("cartel.ypn"), caja + Vector3(0, .02, -.045), .92, "#ffffff", PI)
-	g.label(self, Copy.t("cartel.lleno"), Vector3(.4, 3.45, -4.628), 2.1, AZUL_YPN, PI)
+	var caja := Vector3(0, 3.46, -4.67)
+	g.box(self, caja, Vector3(2.36, .79, .09), BLANCO_YPN, false, .6)
+	g.box(self, caja + Vector3(0, 0, -.01), Vector3(2.28, .72, .09), AZUL_YPN, false, .45)
+	g.box(self, caja + Vector3(0, -.3, -.024), Vector3(2.276, .046, .09), AMARILLO_YPN, false, .7)
+	g.label(self, Copy.t("cartel.ypn"), caja + Vector3(0, .04, -.063), 1.43, "#ffffff", PI)
+	g.label(self, Copy.t("cartel.lleno"), Vector3(-3.27, 3.45, -4.628), 1.46, AZUL_YPN, PI)
 	g.label(self, Copy.t("cartel.tienda_cafe_24"), Vector3(3.55, 3.42, -4.628), 2.4, "#2a3f73", PI)
 	# El tramo ciego del frente lleva el mismo zócalo azul que los paños vidriados.
 	g.box(self, Vector3(-3.62, .59, -4.083), Vector3(2.83, .9, .02), AZUL_YPN)

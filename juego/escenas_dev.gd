@@ -43,6 +43,7 @@ const SITIOS = {
 
 
 static func mover(j, sitio: String):
+	j.dejar_asiento()
 	var destino: Array = SITIOS[sitio]
 	var n = j.nico
 	n.position = destino[0]
@@ -65,6 +66,7 @@ static func abrir(j, puerta: String):
 
 
 static func iniciar(j, indice: int, alarma: bool, revelo: bool):
+	j.dejar_asiento()
 	var h = j.historia
 	j.conversacion.cortar()
 	# Si sonaba el fijo, se corta: con «llama» armado el camionero no llega y el timbre no para.

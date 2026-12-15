@@ -299,6 +299,7 @@ func montar(juego):
 			if boton_caja.disabled:
 				return
 			juego.cerrar()
+			juego.dejar_asiento()
 			juego.nico.inicio()
 			juego.poner_pausa(false)
 	)

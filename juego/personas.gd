@@ -363,42 +363,66 @@ func build(g):
 			a.piel = "#d49d78"
 			a.escala = .945
 			a.calma = 1.35
-		_cargar_foto(a)
-		var rig := _articulacion(a.raiz, Vector3.ZERO)
-		rig.scale = Vector3.ONE * a.escala
-		a.pelvis = _articulacion(rig, Vector3(0, .887, 0))
-		a.cuerpo = _articulacion(a.pelvis, Vector3.ZERO)
-		a.cabeza = _articulacion(a.cuerpo, Vector3(0, .616, .009))
-		a.boca = _articulacion(a.cabeza, Vector3(0, .056, .109))
-		a.ojos = _articulacion(a.cabeza, Vector3(0, .111, .107))
-		var hombros := .188 if id == "mariana" else .218
-		for lado in [-1, 1]:
-			var brazo := _articulacion(a.cuerpo, Vector3(lado * hombros, .492, 0))
-			var codo := _articulacion(brazo, Vector3(0, -.306, 0))
-			a.brazos.append(brazo)
-			a.codos.append(codo)
-			a.munecas.append(_mano(codo, lado, a.piel))
-			_pierna(a, lado, id == "mariana")
-		_cara(a, id)
-		_ropa(a, id)
-		if id in ["ruben", "hombre"]:
-			_llaves(a)
-		if id == "sergio":
-			_encargado(a)
-		if id == "nico":
-			_uniforme(a)
-		if RELLENO.has(id):
-			_luz_rostro(a, RELLENO.keys().find(id))
-		a.area = g.action(
-			a.raiz,
-			Vector3(0, 1.327 * a.escala, 0),
-			Vector3(.55, .86 * a.escala, .385),
-			id,
-			Copy.t("personas.prompt.hablar", {"nombre": nombre})
-		)
-		if id == "nico":
-			a.area.remove_from_group("interactivos")
-		ocultar(id)
+		_armar(g, a, nombre)
+
+
+## El reparto secundario comparte la marcha, las miradas y la cámara de diálogo.
+func vecino(
+	g, id: String, nombre: String, escala: float, piel: String, pelo: String, ropa: String, pantalon: String
+) -> Actor:
+	var a := Actor.new()
+	_actores[id] = a
+	a.id = id
+	a.azar.seed = id.hash()
+	a.raiz = _articulacion(self, Vector3.ZERO)
+	a.raiz.name = id.capitalize()
+	a.escala = escala
+	a.piel = piel
+	a.pelo = pelo
+	a.ropa = ropa
+	a.pantalon = pantalon
+	_armar(g, a, nombre)
+	return a
+
+
+func _armar(g, a: Actor, nombre: String):
+	var id := a.id
+	_cargar_foto(a)
+	var rig := _articulacion(a.raiz, Vector3.ZERO)
+	rig.scale = Vector3.ONE * a.escala
+	a.pelvis = _articulacion(rig, Vector3(0, .887, 0))
+	a.cuerpo = _articulacion(a.pelvis, Vector3.ZERO)
+	a.cabeza = _articulacion(a.cuerpo, Vector3(0, .616, .009))
+	a.boca = _articulacion(a.cabeza, Vector3(0, .056, .109))
+	a.ojos = _articulacion(a.cabeza, Vector3(0, .111, .107))
+	var hombros := .188 if id == "mariana" else .218
+	for lado in [-1, 1]:
+		var brazo := _articulacion(a.cuerpo, Vector3(lado * hombros, .492, 0))
+		var codo := _articulacion(brazo, Vector3(0, -.306, 0))
+		a.brazos.append(brazo)
+		a.codos.append(codo)
+		a.munecas.append(_mano(codo, lado, a.piel))
+		_pierna(a, lado, id == "mariana")
+	_cara(a, id)
+	_ropa(a, id)
+	if id in ["ruben", "hombre"]:
+		_llaves(a)
+	if id == "sergio":
+		_encargado(a)
+	if id == "nico":
+		_uniforme(a)
+	if RELLENO.has(id):
+		_luz_rostro(a, RELLENO.keys().find(id))
+	a.area = g.action(
+		a.raiz,
+		Vector3(0, 1.327 * a.escala, 0),
+		Vector3(.55, .86 * a.escala, .385),
+		id,
+		Copy.t("personas.prompt.hablar", {"nombre": nombre})
+	)
+	if id == "nico":
+		a.area.remove_from_group("interactivos")
+	ocultar(id)
 
 
 # Un relleno tenue y cálido delante de la cara, como el rebote de la marquesina en la piel.
@@ -575,7 +599,7 @@ func _manojo(padre: Node3D):
 
 func _cara(a: Actor, id: String):
 	var p := Pieza.new()
-	var mujer := id == "mariana"
+	var mujer := id in ["mariana", "vec_kiosquera"]
 	var ruben := id == "ruben"
 	var menton := .045 if mujer else .06
 	p.forma(
@@ -623,7 +647,16 @@ func _cara(a: Actor, id: String):
 		a.pelo,
 		10
 	)
-	if mujer:
+	if id == "vec_kiosquera":
+		# Rodete y canas sueltas junto a las orejas.
+		p.forma([[.075, .04, .03, -.106], [.136, .073, .07, -.122], [.20, .05, .046, -.115]], a.pelo, 9)
+		for d in [-1, 1]:
+			p.forma(
+				[[.085, .008, .019, .025, .087 * d], [.155, .027, .048, .02, .081 * d], [.2, .024, .02, .02, .072 * d]],
+				"#c0b6a8",
+				7
+			)
+	elif mujer:
 		# Pelo recogido, dos mechones asimétricos y cola baja.
 		p.forma(
 			[
@@ -947,6 +980,9 @@ func quitar_campera():
 
 # Gestos de reposo por personaje: [nombres, duración, espera entre uno y otro].
 const QUIETOS := {
+	"vec_cliente": [["peso", "reloj", "ruta", "frotar"], Vector2(1.7, 3.8), Vector2(1.6, 3.4)],
+	"vec_kiosquera": [["peso", "manos", "apoyar"], Vector2(2.5, 4.6), Vector2(2.2, 4.1)],
+	"vec_mecanico": [["peso"], Vector2(2.0, 3.0), Vector2(2.0, 3.0)],
 	"mariana": [["peso", "campera", "ruta", "frotar", "peso", "ruta"], Vector2(1.8, 3.4), Vector2(1.2, 3.0)],
 	"hombre": [["nada", "inclinar", "nada", "fijo"], Vector2(4.5, 7.5), Vector2(4.0, 8.0)],
 	"ruben": [["apoyar", "llaves", "reloj", "peso"], Vector2(2.6, 4.6), Vector2(2.0, 4.5)],
@@ -957,6 +993,7 @@ const QUIETOS := {
 const GESTOS := {"hombros": 1.3, "senalar": 2.1, "negar": 1.35, "asentir": 1.15, "manos": 1.6, "inclinar": 1.6}
 ## Reposos que bajan la cadera: [cuánto baja, cuánto se va atrás, cuánto se inclina el torso].
 const AGACHES := {
+	"motor": Vector3(.07, .07, .54),
 	"agachada": Vector3(.36, .14, .3),
 	"recoger": Vector3(.3, .1, .62),
 	"sentada": Vector3(.41, .3, -.05),
@@ -1863,6 +1900,8 @@ func _postura(a: Actor, nombre: String, s: float, lado: float, objetivo = null) 
 			return [Vector3(.25, .04 * sin(s * 1.3), -.05), Vector3(.04, 0, 0), .02]
 		"vidrio":
 			return [Vector3(-.06, 0, 0), Vector3(.07, 0, 0), 0.0]
+		"motor":
+			return [Vector3(.28, .11 * sin(s * 2.2), 0), Vector3(.028 * sin(s * 4.8), .04 * sin(s * 2.4), 0), .01]
 		"trapear":
 			var o := sin(s * 2.4)
 			return [Vector3(.34, -.14 * o, 0), Vector3(.2, .34 * o, 0), .014 * o]
@@ -1967,6 +2006,14 @@ func _brazo(a: Actor, nombre: String, i: int, s: float, objetivo = null, cual: i
 			if i != 0:
 				return []
 			return [Vector3(-1.9, -lado * .2, lado * .25), Vector3(-.5, 0, 0), Vector3(.2, 0, 0), .04]
+		"motor":
+			var vuelta := sin(s * 4.8) if i else 0.0
+			return [
+				Vector3(-.92 - .08 * vuelta, -.18 * lado, 0),
+				Vector3(-.55 + .18 * vuelta, 0, 0),
+				Vector3(.16, .48 * vuelta, .15 * vuelta),
+				.015
+			]
 		"trapear":
 			# La izquierda arriba del palo y la derecha más abajo, empujando.
 			var empuje := .08 * sin(s * 4.8)

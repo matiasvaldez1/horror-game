@@ -267,6 +267,11 @@ func ejecutar():
 	verificar(not m.mate.global_basis.is_equal_approx(antes), "girar el mate")
 	await foto("inspeccion")
 	boton(MOUSE_BUTTON_RIGHT, false)
+	verificar(o.mirando, "soltar el botón conserva la inspección")
+	verificar(o._acercamiento > .95, "la inspección acercó el mate")
+	boton(MOUSE_BUTTON_RIGHT, true)
+	boton(MOUSE_BUTTON_RIGHT, false)
+	verificar(not o.mirando, "otro clic devuelve la mano")
 
 	# Yerba vieja al tacho, enjuagar, yerba nueva, sacudir y bombilla.
 	await mirar(Vector3(2.62, .02, 3.75), m.TACHO + Vector3.UP * .5)

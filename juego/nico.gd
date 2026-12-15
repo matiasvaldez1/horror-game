@@ -3,6 +3,9 @@ const Copy = preload("res://copy.gd")
 signal pisada
 var cam := Camera3D.new()
 var altura := 1.7
+var sentado := false
+## En metros por segundo. Cero devuelve la marcha a pie.
+var velocidad_bici := 0.0
 var sensibilidad := .0023
 var distancia := 0.0
 var fase := 0.0
@@ -260,14 +263,36 @@ func caminar(dt: float):
 	var velocidad := 3.65 if apretada("correr") else 2.04
 	if enfocar:
 		velocidad = 1.23
-	var objetivo := transform.basis * marcha * velocidad
-	velocity.x = move_toward(velocity.x, objetivo.x, dt * 16)
-	velocity.z = move_toward(velocity.z, objetivo.z, dt * 16)
+	if not sentado:
+		_desplazar(dt, marcha, velocidad)
+	else:
+		velocity = Vector3.ZERO
+	cam.fov = move_toward(cam.fov, (lupa if enfocar else campo_visual) - _gesto_puesto.z, dt * 145)
+	var giro := direccion_mirada()
+	if invertir_y:
+		giro.y = -giro.y
+	girar_vista(giro * dt * 1.97 / sensibilidad)
+
+
+func _desplazar(dt: float, marcha: Vector3, velocidad: float):
+	if velocidad_bici > 0.0:
+		# A/D giran el manubrio. La rueda sigue apuntando al frente al doblar.
+		var avance := -velocity.dot(transform.basis.z)
+		var meta := velocidad_bici if marcha.z < 0.0 else (-1.1 if marcha.z > 0.0 else 0.0)
+		var freno := 5.5 if avance * meta < 0.0 else (2.9 if meta == 0.0 else 2.0)
+		avance = move_toward(avance, meta, dt * freno)
+		rotate_y(-signf(marcha.x) * dt * 1.55 * clampf(avance, -1.0, 1.0))
+		velocity.x = -transform.basis.z.x * avance
+		velocity.z = -transform.basis.z.z * avance
+	else:
+		var objetivo := transform.basis * marcha * velocidad
+		velocity.x = move_toward(velocity.x, objetivo.x, dt * 16)
+		velocity.z = move_toward(velocity.z, objetivo.z, dt * 16)
 	velocity.y = -1.4 if is_on_floor() else velocity.y - dt * 16
 	var antes := position
 	move_and_slide()
 	var paso := Vector2(position.x - antes.x, position.z - antes.z).length()
-	if is_on_floor():
+	if is_on_floor() and velocidad_bici <= 0.0:
 		distancia += paso
 		fase += paso * 4.2
 		if distancia >= .75:
@@ -275,13 +300,13 @@ func caminar(dt: float):
 			pisada.emit()
 	if position.y < -1.5:
 		inicio()
-	var mov := sin(fase * 2.0) * .014 * intensidad_balanceo if paso > .001 and balanceo and not enfocar else 0.0
-	cam.position.y = lerpf(cam.position.y, altura + mov, minf(dt * 15, 1.0))
-	cam.fov = move_toward(cam.fov, (lupa if enfocar else campo_visual) - _gesto_puesto.z, dt * 145)
-	var giro := direccion_mirada()
-	if invertir_y:
-		giro.y = -giro.y
-	girar_vista(giro * dt * 1.97 / sensibilidad)
+	var mov := (
+		sin(fase * 2.0) * .014 * intensidad_balanceo
+		if paso > .001 and balanceo and not enfocar and velocidad_bici <= 0.0
+		else 0.0
+	)
+	var altura_ojo := altura - .14 if velocidad_bici > 0.0 else altura + mov
+	cam.position.y = lerpf(cam.position.y, altura_ojo, minf(dt * 15, 1.0))
 
 
 func apuntar(excluir: RigidBody3D = null) -> CollisionObject3D:

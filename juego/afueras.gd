@@ -160,6 +160,7 @@ var _iniciado := false
 var _lejos := false
 var _tele_t := 0.0
 var _parpadeo := 4.0
+var _ultimo_timbre := -10.0
 
 
 func build(juego) -> void:
@@ -178,8 +179,8 @@ func build(juego) -> void:
 	_alambrados()
 	_estancia()
 	for r in [
-		Rect2(-20, -47.5, 7.5, 7),
-		Rect2(18.5, -47.5, 6.5, 7),
+		Rect2(-20, -47.5, 7.5, 8.7),
+		Rect2(18.5, -47.5, 6.5, 8.7),
 		Rect2(-13, -47.5, 3, 3),
 		Rect2(102, -67, 13, 12),
 		Rect2(97, -59, 6, 6),
@@ -196,6 +197,10 @@ func build(juego) -> void:
 	_baldio()
 	_camion_armar()
 	_topes()
+	_veredas()
+	_acceso()
+	_alumbrado = ImageTexture.create_from_image(_mapa)
+	_mapa = null
 	_pasto_armar()
 	_cerrar_lotes()
 	_lluvia_armar()
@@ -247,6 +252,7 @@ func _cerrar_lotes() -> void:
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true
 	mat.roughness = .9
+	var pueblo := _material_pueblo()
 	var brillo := StandardMaterial3D.new()
 	brillo.vertex_color_use_as_albedo = true
 	brillo.vertex_color_is_srgb = true
@@ -265,9 +271,11 @@ func _cerrar_lotes() -> void:
 			var size: Vector3 = pieza[1]
 			var tinte: Color = pieza[2]
 			var base: Basis = pieza[3]
+			# Los hastiales se cortan en oblicuo. Las normales siguen perpendiculares a las caras.
+			var normales := base.inverse().transposed()
 			for i in 36:
 				v[k] = pos + base * (_cubo_v[i] * size)
-				nr[k] = base * _cubo_n[i]
+				nr[k] = (normales * _cubo_n[i]).normalized()
 				co[k] = tinte
 				k += 1
 		var arr := []
@@ -282,6 +290,8 @@ func _cerrar_lotes() -> void:
 		m.mesh = malla
 		m.material_override = brillo if clave.begins_with("luz") else mat
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if clave == "suelo" or clave.begins_with("k"):
+			m.material_override = pueblo
 		if clave.begins_with("k"):
 			m.visibility_range_end = RANGO
 		var padre: Node3D = _padres.get(clave, self)
@@ -338,6 +348,140 @@ func _montaje(armar: Callable) -> void:
 		else:
 			_p(n.position, n.scale, color, Basis(Vector3.UP, n.rotation.y))
 	suelto.free()
+
+
+# --- Alumbrado del paraje ---
+
+# Una textura de luz en planta para las fachadas, la calle y los yuyos. Dos píxeles por metro.
+# No se suman luces dinámicas a la malla del terreno que cruza toda la escena.
+const ORIGEN_LUZ := Vector2(-32, -60)
+const TAM_LUZ := Vector2(144, 196)
+var _mapa := Image.create(288, 392, false, Image.FORMAT_RGB8)
+var _alumbrado: ImageTexture
+
+
+func _manchon(p: Vector3, radio: Vector2, tono: Color) -> void:
+	var c := (Vector2(p.x, p.z) - ORIGEN_LUZ) * 2.0
+	var r := radio * 2.0
+	for y in range(maxi(0, floori(c.y - r.y)), mini(_mapa.get_height(), ceili(c.y + r.y))):
+		for x in range(maxi(0, floori(c.x - r.x)), mini(_mapa.get_width(), ceili(c.x + r.x))):
+			var d := ((Vector2(x + .5, y + .5) - c) / r).length_squared()
+			if d < 1.0:
+				_mapa.set_pixel(x, y, _mapa.get_pixel(x, y) + tono * (1.0 - d) * (1.0 - d))
+
+
+func _material_pueblo() -> ShaderMaterial:
+	# El grano da textura de revoque viejo a los volúmenes grandes, sin UV por edificio.
+	var img := Image.create(64, 64, false, Image.FORMAT_L8)
+	var ruido := FastNoiseLite.new()
+	ruido.seed = 1948
+	ruido.frequency = .29
+	for y in 64:
+		for x in 64:
+			var v := clampf(.72 + ruido.get_noise_2d(x, y) * .34, .2, 1.0)
+			img.set_pixel(x, y, Color(v, v, v))
+	img.generate_mipmaps()
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+uniform sampler2D alumbrado : filter_linear, repeat_disable;
+uniform sampler2D grano : filter_linear_mipmap, repeat_enable;
+uniform vec4 zona;
+varying vec3 pos;
+varying vec2 pared;
+void vertex() {
+	pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 n = abs((MODEL_MATRIX * vec4(NORMAL,0.0)).xyz);
+	pared = n.y > .7 ? pos.xz : vec2(n.x > n.z ? pos.z : pos.x, pos.y);
+}
+void fragment() {
+	float v = texture(grano, pared * .31).r;
+	ALBEDO = COLOR.rgb * (.75 + .35 * v);
+	vec3 luces = texture(alumbrado, (pos.xz - zona.xy) * zona.zw).rgb;
+	EMISSION = ALBEDO * luces * (1.0 - .78 * smoothstep(2.8, 6.0, pos.y));
+	ROUGHNESS = .91;
+}"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("alumbrado", _alumbrado)
+	mat.set_shader_parameter("zona", Vector4(ORIGEN_LUZ.x, ORIGEN_LUZ.y, 1.0 / TAM_LUZ.x, 1.0 / TAM_LUZ.y))
+	mat.set_shader_parameter("grano", ImageTexture.create_from_image(img))
+	return mat
+
+
+## En el kiosco y la parada de remís, la luz también alcanza a los actores.
+func _foco(pos: Vector3, hacia: Vector3, tono: String, potencia: float) -> void:
+	var l := SpotLight3D.new()
+	add_child(l)
+	l.position = pos
+	l.look_at(hacia)
+	l.light_color = Color(tono)
+	l.light_energy = potencia
+	l.spot_range = 4.6
+	l.spot_angle = 55
+	l.spot_attenuation = .8
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 20
+	l.distance_fade_length = 12
+
+
+func _acceso() -> void:
+	# Lámparas de sodio sujetas a los postes de la cooperativa. Entre los conos queda penumbra.
+	for z in [-12.0, 18.0, 52.0, 80.0, 112.0]:
+		var p := Vector3(55.2, 0, z)
+		_t3(p + Vector3(0, 5.45, 0), p + Vector3(-2.55, 5.9, 0), .077, ALAMBRE)
+		_t3(p + Vector3(0, 5.13, 0), p + Vector3(-1.65, 5.75, 0), .044, ALAMBRE)
+		_p(p + Vector3(-2.65, 5.88, 0), Vector3(.62, .15, .32), "#463f35")
+		_luz(p + Vector3(-2.65, 5.78, 0), Vector3(.5, .085, .26), "#ffd68d")
+		_manchon(p + Vector3(-4.1, 0, 0), Vector2(9.2, 14.8), Color(.89, .55, .22))
+		_p(p + Vector3(0, 1.1, 0), Vector3(.19, .38, .19), "#d1c8b8")
+	# Dos charcos de luz fría entre columnas, nacidos de las luces de las tranqueras.
+	for z in [3.0, 35.0]:
+		var p := Vector3(44.5, 0, z)
+		_p(p + Vector3.UP * 1.74, Vector3(.14, 3.56, .14), QUEBRACHO)
+		_p(p + Vector3(.16, 3.45, 0), Vector3(.54, .09, .42), CHAPA)
+		_luz(p + Vector3(.25, 3.32, 0), Vector3(.16, .2, .16), "#c7dee7")
+		_solido(p + Vector3.UP, Vector3(.24, 2, .24))
+		_manchon(p + Vector3(1.9, 0, 0), Vector2(9.6, 11.0), Color(.25, .37, .45))
+		_tranquera(p, PI / 2, 0.0)
+		_muro(Vector2(p.x, z - 4), Vector2(p.x, z))
+	for tramo in [[-15.8, -1.0], [3.0, 14.0], [18.0, 31.0], [35.0, 48.0]]:
+		_alambrado(Vector2(44.5, tramo[0]), Vector2(44.5, tramo[1]), .47)
+	for tramo in [[-11, 12], [16, 29], [36, 49]]:
+		_alambrado(Vector2(56, tramo[0]), Vector2(56, tramo[1]), .58)
+	# Caños de alcantarilla, balizas y pasos de la cuneta a los campos.
+	for z in [1.0, 16.0, 33.0]:
+		_p(Vector3(45.3, -.06, z), Vector3(4.1, .06, 3.2), "#726b5b")
+		for lado in [-1, 1]:
+			var p := Vector3(46.3, 0, z + 1.56 * lado)
+			_p(p + Vector3.UP * .1, Vector3(.96, .28, .14), "#8b8372")
+			_p(p + Vector3.UP * .43, Vector3(.08, .78, .08), "#b6b29e")
+			_luz(p + Vector3.UP * .76, Vector3(.09, .07, .09), "#b27540")
+	# Huellones, banquinas desparejas, ripio y espejo de agua interrumpido.
+	var r := RandomNumberGenerator.new()
+	r.seed = 7412
+	for i in 60:
+		var z := -17.9 + i * .92
+		for d in [-1.0, 1.0]:
+			if i < 38 and (i + int(d)) % 9 != 0:
+				_p(Vector3(49.4 + .78 * d + .09 * sin(z * .36), -.071, z), Vector3(.23, .004, .95), "#392f24")
+			var x: float = 50 + d * r.randf_range(2.36, 3.12)
+			_p(
+				Vector3(x, -.071, z),
+				Vector3(r.randf_range(.11, .49), .009, r.randf_range(.25, .87)),
+				"#534531" if i % 2 else "#403829",
+				Basis(Vector3.UP, r.randf())
+			)
+			if i % 5 == 0:
+				_p(Vector3(x - d * .75, -.068, z), Vector3(.31, .01, .75), "#353a3c", Basis(Vector3.UP, .13))
+				_p(Vector3(x - d * .76, -.059, z), Vector3(.12, .009, .54), "#48545c")
+	for x in [46.8, 53.2]:
+		for z in range(-12, 46, 8):
+			_p(Vector3(x, .29, z), Vector3(.1, .7, .12), "#adab96")
+			_luz(Vector3(x, .56, z), Vector3(.104, .065, .125), "#987040" if x > 50 else "#814632")
+	_manchon(Vector3(43, 0, -17.5), Vector2(10, 8), Color(.24, .21, .17))
+	_manchon(Vector3(68, 0, 69), Vector2(22, 19), Color(.12, .18, .22))
+	_manchon(Vector3(46, 0, 61), Vector2(9, 8), Color(.36, .28, .15))
+	_manchon(Vector3(52, 0, 84), Vector2(7, 6), Color(.25, .22, .17))
 
 
 # --- Suelo, ruta y calles ---
@@ -574,6 +718,138 @@ func _tranquera(pie: Vector3, yaw: float, abre: float) -> void:
 # --- La estancia de enfrente: las ventanas encendidas de playa.gd ya tienen rancho ---
 
 
+## Las aberturas se arman sobre la pared local +Z. La radio descansa en el alféizar del frente.
+func _abertura(t: Transform3D, p: Vector3, luz: bool, tono: String, postigos := true) -> void:
+	var marco := "#45352a"
+	if luz:
+		_luz(t * p, Vector3(1.02, .83, .024), tono, t.basis)
+		_manchon(t * (p + Vector3.BACK * .7), Vector2(4.2, 4.2), Color(.35, .25, .12))
+	else:
+		_pt(t, p, Vector3(1.02, .83, .024), VIDRIO)
+	for d in [-1.0, 1.0]:
+		_pt(t, p + Vector3(.53 * d, 0, .025), Vector3(.07, .95, .09), marco)
+		_pt(t, p + Vector3(0, .44 * d, .025), Vector3(1.12, .07, .09), marco)
+		if postigos:
+			_pt(t, p + Vector3(.82 * d, 0, .018), Vector3(.47, .9, .039), "#405144")
+			for y in [-.33, -.21, -.09, .03, .15, .27, .39]:
+				_pt(t, p + Vector3(.82 * d, y, .05), Vector3(.41, .06, .026), "#576852", Basis(Vector3.RIGHT, -.34))
+		if luz:
+			_pt(t, p + Vector3(.4 * d, 0, .018), Vector3(.17, .82, .008), "#784131")
+			_pt(t, p + Vector3(.31 * d, .19, .019), Vector3(.09, .4, .01), "#975442", Basis(Vector3.BACK, d * .22))
+	_pt(t, p + Vector3(0, 0, .028), Vector3(.04, .85, .046), marco)
+	_pt(t, p + Vector3(0, .13, .032), Vector3(1.02, .04, .04), marco)
+	_pt(t, p + Vector3(0, -.5, .054), Vector3(1.25, .07, .19), "#a19985")
+
+
+func _puerta(t: Transform3D, p: Vector3, color: String) -> void:
+	_pt(t, p, Vector3(.91, 2, .04), color)
+	for d in [-.485, .485]:
+		_pt(t, p + Vector3(d, .03, .04), Vector3(.075, 2.06, .085), "#544435")
+	_pt(t, p + Vector3(0, 1.05, .04), Vector3(1.05, .095, .085), "#544435")
+	for d in [-.19, .19]:
+		for y in [-.42, .49]:
+			_pt(t, p + Vector3(d, y, .032), Vector3(.31, .71, .03), "#584436")
+			_pt(t, p + Vector3(d, y, .055), Vector3(.255, .66, .02), color)
+	_pt(t, p + Vector3(.39, 0, .043), Vector3(.045, .15, .035), "#ac9571")
+	_pt(t, p + Vector3(.34, .04, .09), Vector3(.14, .033, .048), "#b19160")
+	_pt(t, p + Vector3(0, -.985, .3), Vector3(1.2, .09, .6), "#8a857b")
+	_pt(t, p + Vector3(.04, -.93, .3), Vector3(.68, .02, .38), "#4c3320", Basis(Vector3.UP, .06))
+
+
+## Detalles que se leen desde la ruta. Alternan el tanque y la antena para romper la silueta.
+func _azotea(t: Transform3D, ancho: float, alto: float, variante: int) -> void:
+	var p := Vector3(ancho * .28, alto, -.5)
+	if variante == 0:
+		_pt(t, p + Vector3.DOWN * .15, Vector3(1.29, .38, 1.29), "#595953")
+		var tanque: MeshInstance3D = g.cyl(self, t * (p + Vector3.UP * .63), .61, 1.2, "#757976", 10)
+		tanque.visibility_range_end = 75
+		for y in [.15, 1.24]:
+			var aro: MeshInstance3D = g.cyl(self, t * (p + Vector3.UP * y), .65, .08, "#4d5050", 10)
+			aro.visibility_range_end = 75
+		_pt(t, p + Vector3(.69, .34, 0), Vector3(.047, .95, .047), ALAMBRE)
+		_pt(t, p + Vector3(.55, .78, 0), Vector3(.34, .05, .05), ALAMBRE)
+	elif variante == 1:
+		_pt(t, p + Vector3.UP * 1.33, Vector3(.045, 3.0, .045), ALAMBRE)
+		_pt(t, p + Vector3.UP * 2.7, Vector3(1.25, .032, .032), ALAMBRE)
+		for i in 5:
+			_pt(t, p + Vector3(-.54 + .27 * i, 2.7, 0), Vector3(.021, .022, 1.3 - .18 * i), "#a1a5a1")
+		for d in [-1, 1]:
+			_t3(t * (p + Vector3.UP * 1.5), t * (p + Vector3(1.5 * d, -.18, 0)), .012, ALAMBRE)
+	else:
+		_pt(t, p + Vector3.UP * .4, Vector3(.49, 1.25, .52), "#98593b")
+		_pt(t, p + Vector3.UP * 1.04, Vector3(.6, .08, .62), "#afa08a")
+		_pt(t, p + Vector3.UP * 1.15, Vector3(.42, .18, .45), "#2e2827")
+		_pt(t, p + Vector3.UP * 1.29, Vector3(.62, .1, .65), "#89735c")
+
+
+func _fachada(t: Transform3D, ancho: float, fondo: float, alto: float, variante: int) -> void:
+	var z := fondo * .5
+	# Canaleta de chapa y bajada con codos, soporte de la acometida y medidor embutido.
+	_pt(t, Vector3(0, alto - .16, z + .26), Vector3(ancho + .48, .12, .11), "#535a5b")
+	var x := ancho * .5 - .16
+	_pt(t, Vector3(x, (alto - .33) * .5, z + .09), Vector3(.085, alto - .33, .085), "#707d79")
+	_t3(t * Vector3(x, alto - .33, z + .09), t * Vector3(x, alto - .16, z + .28), .083, "#707d79")
+	for y in [.43, 1.98]:
+		_pt(t, Vector3(x, y, z + .1), Vector3(.14, .04, .11), "#464943")
+	_pt(t, Vector3(-x, 1.4, z + .05), Vector3(.27, .4, .11), "#737772")
+	_pt(t, Vector3(-x, 1.47, z + .113), Vector3(.18, .13, .02), "#1d2b32")
+	_pt(t, Vector3(-x, 2.2, z + .06), Vector3(.04, 1.3, .04), ALAMBRE)
+	# La galería ocupa sólo la entrada, con una lámpara bajo el alero.
+	var eje := -ancho * .3
+	_pt(t, Vector3(eje, 2.32, z + .55), Vector3(2, .09, 1.22), "#655343", Basis(Vector3.RIGHT, .13))
+	for d in [-.79, .79]:
+		_t3(t * Vector3(eje + d, 1.91, z), t * Vector3(eje + d, 2.23, z + .85), .052, "#3e3229")
+	_pt(t, Vector3(eje, 2.23, z + .62), Vector3(.31, .055, .26), "#3b3832")
+	if variante != 1:
+		_luz(t * Vector3(eje, 2.178, z + .62), Vector3(.15, .08, .15), "#f2cf88", t.basis)
+		_manchon(t * Vector3(eje, 0, z + 1.0), Vector2(4.3, 4.3), Color(.48, .3, .14))
+	# Lateral con una abertura enrejada, friso, cimiento y ladrillos de revoque caído.
+	for d in [-1, 1]:
+		var lat := t * Transform3D(Basis(Vector3.UP, d * PI * .5), Vector3(d * ancho * .5, 0, 0))
+		_pt(lat, Vector3(0, .26, .015), Vector3(fondo, .52, .03), "#514a42")
+		_abertura(lat, Vector3(.2, 1.45, .025), false, "", false)
+		for k in range(-2, 3):
+			_pt(lat, Vector3(.2 + k * .2, 1.46, .105), Vector3(.026, 1.05, .026), "#2b302d")
+		for k in 8:
+			_pt(
+				lat,
+				Vector3(-1.7 + k % 3 * .28 + .125 * (k % 2), .58 + floorf(k / 3.0) * .12, .012),
+				Vector3(.255, .105, .02),
+				"#8d5035" if k % 2 else "#79472e"
+			)
+	_pt(t, Vector3(0, .26, -z - .01), Vector3(ancho, .52, .02), "#514a42")
+	var atras := t * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -z))
+	_abertura(atras, Vector3(-ancho * .2, 1.45, .03), false, "", false)
+	_pt(atras, Vector3(ancho * .27, 1.15, .05), Vector3(.85, 1.8, .1), "#514635")
+	_pt(atras, Vector3(ancho * .27, .12, .26), Vector3(1.11, .24, .52), "#756b59")
+
+
+## Corredor de la estancia. Las ventanitas luminosas ya existen en playa.gd.
+func _galeria(c: Vector3, ancho: float, ventanas: Array) -> void:
+	var t := Transform3D(Basis.IDENTITY, c)
+	_puerta(t, Vector3(-ancho * .32, 1.0, 2.92), "#443724")
+	_azotea(t, ancho, 2.69, 1 if c.x > 0 else 2)
+	_pt(t, Vector3(0, 2.52, 3.77), Vector3(ancho + .62, .095, 2.15), "#715542", Basis(Vector3.RIGHT, .12))
+	_pt(t, Vector3(0, 2.31, 4.69), Vector3(ancho + .52, .14, .14), "#503822")
+	_pt(t, Vector3(0, -.026, 3.86), Vector3(ancho + .2, .052, 2.0), "#796957")
+	for x in [-ancho * .48, 0, ancho * .48]:
+		_pt(t, Vector3(x, 1.16, 4.64), Vector3(.13, 2.32, .13), QUEBRACHO)
+		_pt(t, Vector3(x, .19, 4.64), Vector3(.27, .38, .27), "#8a7e68")
+		_solido(t * Vector3(x, 1, 4.64), Vector3(.17, 2, .17))
+		for d in [-1, 1]:
+			_t3(t * Vector3(x, 1.82, 4.64), t * Vector3(x + d * .47, 2.34, 4.64), .066, QUEBRACHO)
+	for x in ventanas:
+		var p := Vector3(x, 1.79, -40.885)
+		for d in [-1, 1]:
+			_p(p + Vector3(.214 * d, 0, -.021), Vector3(.048, .397, .041), "#3e3226")
+			_p(p + Vector3(0, .17 * d, -.021), Vector3(.477, .057, .041), "#3e3226")
+		_p(p, Vector3(.027, .29, .03), "#322a20")
+		for d in [-.34, .34]:
+			_p(p + Vector3(d, 0, -.025), Vector3(.15, .4, .028), "#486055")
+		_p(p + Vector3(0, -.22, .03), Vector3(.61, .055, .23), "#ab967e")
+	_manchon(c + Vector3(0, 0, 3.68), Vector2(6, 4), Color(.38, .23, .11))
+
+
 func _estancia() -> void:
 	for datos in [[-16.35, 6.6], [21.64, 5.4]]:
 		var x: float = datos[0]
@@ -582,7 +858,7 @@ func _estancia() -> void:
 		_p(c + Vector3(0, 1.25, 0), Vector3(ancho, 2.5, 5.8), "#867862")
 		_p(c + Vector3(0, .25, 2.91), Vector3(ancho, .5, .02), "#5d5243")
 		_p(c + Vector3(0, 2.64, .1), Vector3(ancho + .6, .08, 6.6), CHAPA, Basis(Vector3.RIGHT, .06))
-		_p(c + Vector3(-ancho * .32, .95, 2.92), Vector3(.9, 1.9, .04), "#2b241d")
+		_galeria(c, ancho, [-17.3, -15.4] if x < 0 else [21.0, 22.28])
 		_solido(c + Vector3(0, 1.25, 0), Vector3(ancho, 2.5, 5.8))
 	# Un tanque de agua sobre caballete y un sulky viejo al costado del rancho grande.
 	_p(Vector3(-11.5, 2.8, -46), Vector3(1.2, 1.0, 1.2), "#8e918a")
@@ -853,8 +1129,12 @@ func _casa(
 ) -> Transform3D:
 	var t := Transform3D(Basis(Vector3.UP, yaw), c)
 	var alto := 2.7
-	_pt(t, Vector3(0, alto * .5, 0), Vector3(ancho, alto, fondo), color)
-	_pt(t, Vector3(0, .3, fondo * .5 + .01), Vector3(ancho + .02, .6, .02), "#4f4a42")
+	if con_ventana:
+		_pt(t, Vector3(0, alto * .5, 0), Vector3(ancho, alto, fondo), color)
+		_pt(t, Vector3(0, .3, fondo * .5 + .01), Vector3(ancho + .02, .6, .02), "#4f4a42")
+		_solido(t * Vector3(0, 1.4, 0), Vector3(ancho, 2.8, fondo), yaw)
+	else:
+		_kiosco(t)
 	if tejas:
 		for d in [-1, 1]:
 			_pt(
@@ -864,28 +1144,28 @@ func _casa(
 				"#6a3426",
 				Basis(Vector3.RIGHT, .4 * d)
 			)
-		_pt(t, Vector3(0, alto + .3, 0), Vector3(ancho - .1, .6, fondo * .6), color)
+			# Corte oblicuo hasta la cumbrera. La mitad inferior queda dentro de la casa.
+			var corte := Basis.IDENTITY
+			corte.z.y = -tan(.4) * d
+			_pt(t, Vector3(0, alto - .08, d * 1.4), Vector3(ancho - .025, 1.35, 2.8), color, corte)
+		_pt(t, Vector3(0, alto + 1.17, 0), Vector3(ancho + .58, .115, .19), "#894531")
 	else:
 		_pt(t, Vector3(0, alto + .08, .1), Vector3(ancho + .5, .08, fondo + .5), CHAPA, Basis(Vector3.RIGHT, .05))
 	# Puerta, ventana con postigos y un umbral.
 	var puerta := -ancho * .3
-	_pt(t, Vector3(puerta, 1.0, fondo * .5 + .02), Vector3(.9, 2.0, .04), "#3a2b20")
-	_pt(t, Vector3(puerta, .04, fondo * .5 + .3), Vector3(1.2, .08, .6), "#8a857b")
+	_puerta(t, Vector3(puerta, 1.0, fondo * .5 + .02), "#3a2b20")
+	var variante := int(c.x + c.z * 2) % 3
+	_azotea(t, ancho, alto + (1.05 if tejas else .1), variante)
+	if con_ventana and ancho < 10:
+		_fachada(t, ancho, fondo, alto, variante)
+		_manchon(t * Vector3(0, 0, fondo * .5 + 1), Vector2(8, 8), Color(.11, .15, .18))
 	# La puerta no se abre, pero se golpea (utileria.gd).
 	_golpear(
 		t, Vector3(puerta, 1.0, fondo * .5 + .15), Vector3(1.0, 2.0, .3), "ut_casa", Copy.t("utileria.casa.prompt")
 	)
 	var ventana := Vector3(ancho * .18, 1.45, fondo * .5 + .025)
-	if not con_ventana:
-		pass
-	elif luces:
-		_luz(t * ventana, Vector3(1.0, .8, .02), LUZ, t.basis)
-		_pt(t, ventana + Vector3(0, 0, .015), Vector3(.04, .8, .02), "#3a2b20")
-	else:
-		_pt(t, ventana, Vector3(1.0, .8, .02), VIDRIO)
-	for d in [-.75, .75] if con_ventana else []:
-		_pt(t, ventana + Vector3(d, 0, .03), Vector3(.5, .86, .03), "#4d5a4a")
-	_solido(t * Vector3(0, 1.4, 0), Vector3(ancho, 2.8, fondo), yaw)
+	if con_ventana:
+		_abertura(t, ventana, luces, LUZ)
 	return t
 
 
@@ -938,8 +1218,23 @@ func _pueblo() -> void:
 	papel.visibility_range_end = RANGO_LETRAS
 	papel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(papel)
-	# Ladridos lejanos de los perros del pueblo: suenan desde estos patios.
-	_evitar.append(Rect2(36, 41, 62, 73))
+	# Frentes y patios que quedan libres de yuyos.
+	for r in [
+		Rect2(37.5, 57, 8.5, 10),
+		Rect2(38.3, 70.6, 7.3, 8.4),
+		Rect2(38.3, 85, 7.3, 8.0),
+		Rect2(54.75, 82, 7.5, 8.5),
+		Rect2(55.4, 102.5, 9, 8),
+		Rect2(98.3, 67, 7, 9),
+		Rect2(84, 86.5, 8, 7),
+		Rect2(65, 43, 10, 8),
+		Rect2(71, 103, 14, 10),
+		Rect2(81, 66, 9, 8),
+		Rect2(46, 58, 1.2, 8.6),
+		Rect2(45.2, 86, 1.4, 6.6),
+		Rect2(53, 81, 2, 5)
+	]:
+		_evitar.append(r)
 
 
 func _farol(pie: Vector3, prendido: bool, lado := -1.0) -> void:
@@ -957,21 +1252,262 @@ func _farol(pie: Vector3, prendido: bool, lado := -1.0) -> void:
 		_p(pie + Vector3(1.45 * lado, 5.72, 0), Vector3(.4, .04, .2), "#4b4a44")
 
 
+## Despensa nocturna. El mismo atlas del shop en una sola llamada para todos los paquetes.
+func _estantes(t: Transform3D) -> void:
+	var filas := [
+		["taragua", "playerito", "reunion", "la_merce", "mate_cocido", "termidol"],
+		["traviatta", "criolladas", "oreco", "sonrisitas", "pepitas", "rumbita"],
+		["leis", "chitos", "pejuamar", "mani", "palitroques", "cuatro_d"]
+	]
+	var etiquetas := MultiMesh.new()
+	etiquetas.transform_format = MultiMesh.TRANSFORM_3D
+	etiquetas.use_custom_data = true
+	etiquetas.mesh = QuadMesh.new()
+	etiquetas.instance_count = 36
+	for k in 3:
+		var y := 1.04 + k * .38
+		_pt(t, Vector3(1.2, y, 2.63), Vector3(2.29, .045, .29), "#805634")
+		for i in 12:
+			var id: String = filas[k][i >> 1]
+			var x := .16 + .19 * i
+			var alto := .19 + .036 * ((i + k) % 3)
+			var p := Vector3(x, y + .0225 + alto * .5, 2.63)
+			_pt(t, p, Vector3(.16, alto, .15), g.marca(id).color)
+			var r: Rect2 = g.celda(id)
+			etiquetas.set_instance_transform(
+				k * 12 + i, t * Transform3D(Basis.from_scale(Vector3(.16, alto, 1)), p + Vector3.BACK * .078)
+			)
+			etiquetas.set_instance_custom_data(k * 12 + i, Color(r.position.x, r.position.y, r.size.x, r.size.y))
+	var lote := MultiMeshInstance3D.new()
+	lote.multimesh = etiquetas
+	lote.material_override = g.material_atlas()
+	lote.visibility_range_end = 19
+	lote.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(lote)
+
+
+## Veredas, dos maceteros de cubierta y una pequeña gruta a los pies del campanario.
+func _frente_capilla(t: Transform3D) -> void:
+	_pt(t, Vector3(0, .23, 3.53), Vector3(5, .46, .06), "#8a785c")
+	_pt(t, Vector3(0, .038, 4.2), Vector3(3, .076, 1.48), "#978f81")
+	_pt(t, Vector3(0, .132, 3.91), Vector3(2.5, .12, .82), "#b3a79b")
+	for d in [-1, 1]:
+		_pt(t, Vector3(.75 * d, 1.32, 3.57), Vector3(.17, 2.49, .17), "#d2c2ac")
+		_pt(t, Vector3(2.33 * d, 1.81, 3.59), Vector3(.28, 3.62, .21), "#c8b798")
+		_pt(t, Vector3(.324 * d, 1.3, 3.58), Vector3(.63, 2.22, .052), "#463527")
+		for y in [.79, 1.81]:
+			_pt(t, Vector3(.324 * d, y, 3.61), Vector3(.5, .88, .035), "#644833")
+			_pt(t, Vector3(.324 * d, y, 3.65), Vector3(.42, .79, .055), "#4e3626")
+		_pt(t, Vector3(.082 * d, 1.27, 3.71), Vector3(.06, .16, .08), "#b79852")
+		for z in [-2, 0, 2]:
+			var p := Vector3(2.51 * d, 1.92, z)
+			_pt(t, p, Vector3(.06, 1.7, .82), "#534638")
+			_luz(t * (p + Vector3(d * .04, 0, 0)), Vector3(.026, 1.49, .66), "#986339", t.basis)
+			for i in [-.44, 0, .44]:
+				_pt(t, p + Vector3(.08 * d, i, 0), Vector3(.038, .045, .72), "#462c1d")
+			_pt(t, p + Vector3(.09 * d, 0, 0), Vector3(.036, 1.52, .06), "#462c1d")
+	_pt(t, Vector3(0, 2.43, 3.6), Vector3(1.95, .15, .24), "#d1c2a3")
+	_pt(t, Vector3(0, 3.48, 3.57), Vector3(5.07, .16, .23), "#c3ad8c")
+	_pt(t, Vector3(0, 5.11, 3.76), Vector3(.62, 1.0, .037), "#231f1d")
+	_pt(t, Vector3(0, 5.15, 3.8), Vector3(.28, .33, .15), "#90724a")
+	_pt(t, Vector3(0, 4.95, 3.82), Vector3(.45, .092, .18), "#aa824f")
+	_pt(t, Vector3(0, 5.88, 3.52), Vector3(1.18, .16, .74), "#884730")
+	_manchon(t * Vector3(0, 0, 4.4), Vector2(6, 5), Color(.6, .43, .26))
+	# Velas sobre el nicho de azulejo celeste.
+	_pt(t, Vector3(-1.54, 1.4, 3.58), Vector3(.65, .97, .076), "#7a9894")
+	_pt(t, Vector3(-1.54, .92, 3.71), Vector3(.89, .08, .35), "#b5afa7")
+	for k in 4:
+		var h := .07 + ((3 * k) % 4) * .028
+		var x := -1.8 + .15 * k
+		_pt(t, Vector3(x, .96 + h * .5, 3.73), Vector3(.066, h, .068), "#f3e9cf")
+		if k != 2:
+			_luz(t * Vector3(x, .987 + h, 3.73), Vector3(.026, .059, .03), "#ffb548")
+
+
+func _veredas() -> void:
+	# Pasarelas de hormigón que cruzan la cuneta. Los portones dejan libres los accesos.
+	for p in [Vector3(46, 0, 77.1), Vector3(46, 0, 91.1), Vector3(54.26, 0, 83.9), Vector3(62.1, 0, 103.0)]:
+		var t := Transform3D(Basis(Vector3.UP, PI * .5 if p.z > 100 else 0.0), p)
+		_evitar.append(Rect2(p.x - 1.7, p.z - 1.7, 3.4, 3.4))
+		_pt(t, Vector3.DOWN * .04, Vector3(2.64, .075, 1.48), "#938574")
+		for z in [-.69, .69]:
+			_pt(t, Vector3(0, .04, z), Vector3(2.35, .095, .1), "#7a7368")
+	for p in [
+		Vector3(42.6, 0, 70),
+		Vector3(43.5, 0, 94.3),
+		Vector3(58.7, 0, 81.2),
+		Vector3(83, 0, 102.3),
+		Vector3(73, 0, 102.3)
+	]:
+		for k in 11:
+			var x := k * .31 - 1.55
+			var alto := .9 + sin(k * .9) * .07
+			_p(
+				p + Vector3(x, alto * .5 - .06, 0),
+				Vector3(.23, alto, .069),
+				"#755744" if k % 3 else "#54412e",
+				Basis(Vector3.BACK, .07 * sin(k * 2.1))
+			)
+		for h in [.18, .62]:
+			_p(p + Vector3(0, h, .06), Vector3(3.38, .075, .075), QUEBRACHO)
+		_solido(p + Vector3.UP * .43, Vector3(3.38, .98, .12))
+	# En los laterales se conserva la sombra del árbol y el cantero bajo de ladrillo visto.
+	for p in [Vector3(59, 0, 76), Vector3(74.8, 0, 64), Vector3(78, 0, 77), Vector3(37, 0, 67), Vector3(61, 0, 91)]:
+		_evitar.append(Rect2(p.x - 1.1, p.z - 1.1, 2.2, 2.2))
+		_p(p + Vector3.UP * 1.61, Vector3(.28, 3.35, .31), QUEBRACHO)
+		_solido(p + Vector3.UP, Vector3(.34, 2.0, .34))
+		for k in 5:
+			var giro := k * TAU / 5
+			var rama := Vector3(cos(giro), .7 + k * .16, sin(giro))
+			_t3(p + Vector3.UP * 2.25, p + Vector3.UP * 2.25 + rama, .15, QUEBRACHO)
+			_p(
+				p + Vector3.UP * 2.82 + rama,
+				Vector3(1.68, 1.77, 2.2),
+				"#203627" if k % 2 else "#354333",
+				Basis.from_euler(Vector3(.35, giro, .26 * k))
+			)
+		_p(p + Vector3.UP * .044, Vector3(1.6, .22, 1.6), "#48311f")
+		for d in [-.8, .8]:
+			_p(p + Vector3(d, .1, 0), Vector3(.13, .38, 1.68), "#7a4c3a")
+			_p(p + Vector3(0, .1, d), Vector3(1.53, .38, .13), "#895742")
+	for p in [Vector3(63, 0, 71.9), Vector3(71, 0, 68.1)]:
+		_p(p + Vector3.UP * 1.53, Vector3(.092, 3.06, .092), "#39443c")
+		_p(p + Vector3.UP * 3.03, Vector3(.52, .09, .52), "#26352c")
+		_luz(p + Vector3.UP * 2.87, Vector3(.28, .23, .28), "#d9edeb")
+		_manchon(p, Vector2(7, 7), Color(.22, .34, .32))
+		_solido(p + Vector3.UP, Vector3(.17, 2, .17))
+	# Tendido de ropa olvidado bajo la lluvia, en el patio de la casa de la radio.
+	for x in [35.2, 38.1]:
+		_p(Vector3(x, 1.04, 89), Vector3(.07, 2.18, .08), ALAMBRE)
+		_solido(Vector3(x, 1, 89), Vector3(.14, 2, .14))
+	_t3(Vector3(35.2, 2, 89), Vector3(38.1, 2, 89), .02, "#797568")
+	for k in 4:
+		var p := Vector3(35.67 + .64 * k, 2, 89)
+		var largo := .61 + .24 * sin(k * 1.4)
+		_p(
+			p - Vector3.UP * largo * .5,
+			Vector3(.56, largo, .038),
+			"#7d6158" if k % 2 else "#8a8780",
+			Basis(Vector3.RIGHT, .076)
+		)
+		for d in [-.23, .23]:
+			_p(p + Vector3(d, 0, 0), Vector3(.029, .11, .051), "#c29a64")
+
+
+## La persiana del almacén se baja de noche. Atienden por la ventanilla contigua.
+func _kiosco(t: Transform3D) -> void:
+	var chapa := "#80877e"
+	# Vano real con estantes al fondo. La dependienta queda entre las dos paredes.
+	_pt(t, Vector3(0, 1.35, -.53), Vector3(8, 2.7, 5.94), "#a39a82")
+	for tramo in [[-2.01, 3.98], [3.21, 1.58]]:
+		_pt(t, Vector3(tramo[0], 1.35, 2.97), Vector3(tramo[1], 2.7, 1.06), "#a39a82")
+		_pt(t, Vector3(tramo[0], .31, 3.52), Vector3(tramo[1], .62, .04), "#635344")
+	_pt(t, Vector3(1.2, 2.5, 2.97), Vector3(2.44, .4, 1.06), "#665a4d")
+	_pt(t, Vector3(0, -.05, 3.89), Vector3(8.2, .1, 3.24), "#867e6c")
+	_solido(t * Vector3(0, 1.35, -.52), Vector3(8, 2.7, 5.96), PI / 2)
+	_solido(t * Vector3(-2.01, 1.35, 2.98), Vector3(3.98, 2.7, 1.04), PI / 2)
+	_solido(t * Vector3(3.21, 1.35, 2.98), Vector3(1.58, 2.7, 1.04), PI / 2)
+	_pt(t, Vector3(1.2, 1.36, 2.47), Vector3(2.4, 1.91, .05), "#31271a")
+	var envoltorios := ["#af3822", "#d89521", "#327267", "#e3ce90", "#2e4469"]
+	_estantes(t)
+	# Mostrador de fórmica con listones, un frasco de caramelos y el pulsador de la casa.
+	_pt(t, Vector3(1.2, .46, 3.84), Vector3(2.48, .92, .32), "#752b23")
+	for i in 15:
+		_pt(t, Vector3(.05 + .163 * i, .47, 4.01), Vector3(.13, .86, .025), "#953528")
+	_pt(t, Vector3(1.2, .96, 3.88), Vector3(2.58, .08, .57), "#d3c297")
+	_solido(t * Vector3(1.2, .5, 3.89), Vector3(2.58, 1, .56), PI / 2)
+	for d in [-.02, 2.42]:
+		_pt(t, Vector3(d, 1.63, 3.83), Vector3(.08, 1.33, .08), "#563627")
+		_pt(t, Vector3(d, 1.62, 3.55), Vector3(.055, 1.3, .5), "#653827")
+	# Rejilla parcial sobre los frascos. A la altura de los ojos queda libre.
+	for k in [0, 1, 2, 8, 9, 10]:
+		_pt(t, Vector3(.135 + k * .212, 1.66, 3.83), Vector3(.026, 1.32, .03), "#514237")
+	for y in [1.16, 1.71, 2.18]:
+		for x in [.32, 2.08]:
+			_pt(t, Vector3(x, y, 3.83), Vector3(.63, .032, .035), "#514237")
+	for i in 3:
+		var p := t * Vector3(.17 + i * .21, 1.12, 3.62)
+		g.cyl(self, p, .085, .24, envoltorios[i], 8).visibility_range_end = 17
+		g.cyl(self, p + Vector3.UP * .13, .092, .027, "#e7ccb2", 8).visibility_range_end = 17
+	var timbre := t * Vector3(2.09, 1.38, 4.02)
+	_pt(t, Vector3(2.09, 1.38, 3.97), Vector3(.135, .17, .09), "#443935")
+	_p(timbre, Vector3(.039, .085, .08), "#e0d5b5")
+	_golpear(t, Vector3(2.09, 1.38, 4.06), Vector3(.29, .35, .19), "pueblo_timbre", Copy.t("pueblo.timbre"))
+	_pt(t, Vector3(2.09, 1.58, 3.94), Vector3(.56, .15, .04), "#f0d99a")
+	g.label(self, Copy.t("pueblo.cartel"), t * Vector3(2.09, 1.58, 3.967), .49, "#381c14", PI / 2).visibility_range_end = 14
+	# Rayas de lona del toldo y faldón con el borde vencido.
+	for i in 20:
+		var x := -.32 + i * .16
+		var tela := "#b33625" if i % 2 == 0 else "#e2cf9f"
+		_pt(t, Vector3(x, 2.47, 4.23), Vector3(.16, .044, 1.53), tela, Basis(Vector3.RIGHT, .19))
+		_pt(t, Vector3(x, 2.25, 4.97), Vector3(.16, .17, .04), tela)
+	_pt(t, Vector3(1.2, 2.42, 4.18), Vector3(1.65, .066, .19), "#71746b")
+	_luz(t * Vector3(1.2, 2.375, 4.18), Vector3(1.45, .043, .1), "#fff0c6", t.basis)
+	_foco(t * Vector3(1.2, 2.34, 4.45), t * Vector3(1.2, 1.22, 3.32), "#ffe7c5", 2.25)
+	for k in 14:
+		_pt(t, Vector3(-.96, .12 + k * .16, 3.53), Vector3(1.66, .135, .04), chapa if k % 2 else "#6b706d")
+	_pt(t, Vector3(-.96, 2.38, 3.55), Vector3(1.77, .22, .12), "#53575a")
+	_golpear(t, Vector3(-.96, 1.42, 3.67), Vector3(1.6, 1.65, .28), "ut_almacen", Copy.t("utileria.almacen.prompt"))
+
+
+func _motor(a: Transform3D) -> void:
+	var chapa := "#424f54"
+	# La bisagra está debajo del parabrisas. El extremo libre sube hacia la calle.
+	var giro := Basis(Vector3.RIGHT, 1.13)
+	var bisagra := Vector3(0, .945, -.96)
+	_pt(a, bisagra + giro * Vector3(0, 0, -.61), Vector3(1.61, .058, 1.22), chapa, giro)
+	for x in [-.61, .61]:
+		_pt(a, bisagra + giro * Vector3(x, -.055, -.58), Vector3(.068, .056, 1.01), "#283034", giro)
+		_pt(a, Vector3(x, .82, -1.57), Vector3(.28, .25, 1.24), chapa)
+	_t3(a * Vector3(.61, .96, -2.01), a * (bisagra + giro * Vector3(.61, -.074, -.97)), .022, ALAMBRE)
+	_pt(a, Vector3(0, .711, -1.58), Vector3(1.12, .06, 1.19), "#121519")
+	_pt(a, Vector3(.07, .84, -1.63), Vector3(.66, .21, .56), "#5a5855")
+	for i in 5:
+		_pt(a, Vector3(-.17 + i * .11, .968, -1.57), Vector3(.047, .05, .39), "#8a8a80")
+	_pt(a, Vector3(-.39, .835, -1.96), Vector3(.29, .19, .25), "#252626")
+	_pt(a, Vector3(-.45, .97, -1.96), Vector3(.064, .07, .06), "#c84a2e")
+	_pt(a, Vector3(0, .59, -2.208), Vector3(.62, .21, .019), "#11171a")
+	_pt(a, Vector3(0, .357, -2.218), Vector3(1.76, .14, .085), "#222328")
+	for y in [.53, .59, .65]:
+		_pt(a, Vector3(0, y, -2.222), Vector3(.59, .015, .017), ALAMBRE)
+	# Lámpara de taller enganchada al capot. Cable hasta la batería.
+	var p := a * (bisagra + giro * Vector3(-.41, -.13, -.94))
+	_t3(p, a * Vector3(-.45, .97, -1.96), .014, "#291e1c")
+	_luz(p, Vector3(.14, .19, .13), "#fff2c3")
+	_foco(p, a * Vector3(.02, .92, -2.42), "#ffdc9f", 1.5)
+	_pt(a, Vector3(0, 1.17, -.857), Vector3(1.42, .405, .03), VIDRIO)
+	_pt(a, Vector3(0, 1.17, 1.26), Vector3(1.42, .405, .03), VIDRIO)
+	for d in [-1, 1]:
+		_pt(a, Vector3(d * .8, 1.16, -.79), Vector3(.28, .135, .16), chapa)
+		_pt(a, Vector3(d * .761, 1.18, .17), Vector3(.038, .39, .09), chapa)
+		_pt(a, Vector3(d * .55, .72, 2.211), Vector3(.36, .18, .035), "#88251c")
+		for z in [-1.35, 1.35]:
+			var llanta: MeshInstance3D = g.cyl(self, a * Vector3(d * .91, .3, z), .155, .023, "#8b857b", 8)
+			llanta.rotation.z = PI / 2
+			llanta.visibility_range_end = 50
+
+
 func _almacen() -> void:
 	var t := _casa(Vector3(41.5, 0, 62), PI / 2, 8, 7, "#a39a82", false, false, false)
-	# Persiana metálica cerrada, el nombre pintado y una chapa de Cola-Coca oxidada.
-	for k in 14:
-		_pt(t, Vector3(1.2, .12 + k * .16, 3.53), Vector3(2.6, .13, .04), "#7b807c" if k % 2 else "#6b706d")
-	_pt(t, Vector3(1.2, 2.38, 3.55), Vector3(2.8, .22, .12), "#53575a")
-	_golpear(t, Vector3(1.2, 1.2, 3.7), Vector3(2.7, 2.3, .3), "ut_almacen", Copy.t("utileria.almacen.prompt"))
 	_pt(t, Vector3(0, 2.95, 3.56), Vector3(7.6, .55, .04), "#c8bd9e")
 	_letrero("almacen_primos", t * Vector3(0, 2.95, 3.582), PI / 2)
+	for d in [-1.0, 1.0]:
+		var lado := t * Transform3D(Basis(Vector3.UP, d * PI / 2), Vector3(d * 4, 0, 0))
+		_pt(lado, Vector3(0, .305, .02), Vector3(7, .61, .04), "#635344")
+		for z in [-1.4, 1.37]:
+			_abertura(lado, Vector3(z, 1.67, .035), false, "", false)
+			for i in 6:
+				_pt(lado, Vector3(z - .46 + i * .184, 1.67, .133), Vector3(.024, 1, .024), "#484139")
 	# La chapa enlozada cuelga de una ménsula clavada en la pared, al lado de la puerta.
 	_montaje(func(n: Node3D): g.mensula(n, t * Vector3(-3.35, 2.5, 3.6), .7, .13, PI / 2))
 	_letrero("chapa_cola_coca", t * Vector3(-3.35, 2.1, 3.6), PI / 2)
 	# El afiche electoral, pegado sobre la pared al lado de la persiana.
 	_letrero("afiche_ramirez", t * Vector3(3.1, 1.5, 3.53), PI / 2)
 	g.action(self, t * Vector3(3.1, 1.5, 3.7), Vector3(1.1, 1.3, .4), "af_afiche", TEXTOS.af_afiche[0])
+	# Aplique sobre el banco de los cajones.
+	_pt(t, Vector3(-1.64, 2.54, 3.72), Vector3(.38, .09, .51), "#59432d")
+	_luz(t * Vector3(-1.64, 2.43, 3.85), Vector3(.15, .15, .15), "#e5bf87")
+	_foco(t * Vector3(-1.64, 2.34, 3.9), t * Vector3(-1.37, 0, 4.95), "#ffdca8", .96)
 	# Un banco de madera en la vereda y cajones de envases.
 	_pt(t, Vector3(-1.5, .45, 4.1), Vector3(1.6, .06, .35), "#6b5038")
 	for d in [-.7, .7]:
@@ -994,7 +1530,9 @@ func _radio(t: Transform3D) -> void:
 func _remis(t: Transform3D) -> void:
 	# El auto del remís estacionado en la calle, de punta hacia la ruta.
 	var a := Transform3D(Basis.IDENTITY, Vector3(52.1, 0, 86))
-	_pt(a, Vector3(0, .62, 0), Vector3(1.7, .62, 4.4), "#2d3438")
+	_motor(a)
+	_pt(a, Vector3(0, .50, 0), Vector3(1.7, .4, 4.4), "#424f54")
+	_pt(a, Vector3(0, .816, .6), Vector3(1.7, .232, 3.2), "#424f54")
 	_pt(a, Vector3(0, 1.18, .2), Vector3(1.5, .5, 2.1), "#2d3438")
 	for d in [-1, 1]:
 		_pt(a, Vector3(.76 * d, 1.18, .2), Vector3(.02, .36, 1.8), VIDRIO)
@@ -1008,10 +1546,10 @@ func _remis(t: Transform3D) -> void:
 	_pt(a, Vector3(-.5, .7, -2.21), Vector3(.32, .14, .02), "#cfc9b0")
 	_pt(a, Vector3(.5, .7, -2.21), Vector3(.32, .14, .02), "#cfc9b0")
 	_solido(Vector3(52.1, .8, 86), Vector3(1.8, 1.6, 4.4))
-	# Chapa del frente de la casa.
-	_pt(t, Vector3(-1.5, 1.75, 3.03), Vector3(1.52, .62, .03), "#4a4d4c")
-	_letrero("remises_tala", t * Vector3(-1.5, 1.75, 3.047), -PI / 2)
-	g.action(self, t * Vector3(-1.5, 1.6, 3.2), Vector3(.5, 1.0, 1.8), "af_remis", TEXTOS.af_remis[0])
+	# Chapa del frente de la casa, junto a la puerta.
+	_pt(t, Vector3(-.866, 1.75, 3.056), Vector3(1.52, .62, .03), "#4a4d4c")
+	_letrero("remises_tala", t * Vector3(-.866, 1.75, 3.08), -PI / 2)
+	g.action(self, t * Vector3(-.866, 1.6, 3.19), Vector3(.5, 1.0, 1.8), "af_remis", TEXTOS.af_remis[0])
 
 
 func _tele_armar(pos: Vector3) -> void:
@@ -1082,11 +1620,14 @@ func _plaza() -> void:
 	_pt(t, Vector3(0, 1.8, 0), Vector3(5, 3.6, 7), "#a8a291")
 	for d in [-1, 1]:
 		_pt(t, Vector3(d * 1.3, 4.25, 0), Vector3(3.0, .12, 7.4), "#5f3226", Basis(Vector3.BACK, -.6 * d))
-	_pt(t, Vector3(0, 4.0, 3.5), Vector3(3.4, 1.0, .04), "#a8a291")
+		var corte := Basis.IDENTITY
+		corte.x.y = -tan(.6) * d
+		_pt(t, Vector3(1.19 * d, 3.45, 0), Vector3(2.38, 1.75, 6.95), "#a8a291", corte)
 	_pt(t, Vector3(0, 5.2, 3.5), Vector3(.9, 1.4, .5), "#a8a291")
 	_pt(t, Vector3(0, 6.2, 3.5), Vector3(.08, .7, .08), "#2c2c2c")
 	_pt(t, Vector3(0, 6.35, 3.5), Vector3(.4, .08, .08), "#2c2c2c")
 	_pt(t, Vector3(0, 1.2, 3.52), Vector3(1.3, 2.4, .04), "#4a3424")
+	_frente_capilla(t)
 	_golpear(t, Vector3(0, 1.2, 3.65), Vector3(1.4, 2.4, .3), "ut_capilla", Copy.t("utileria.capilla.prompt"))
 	_luz(t * Vector3(0, 2.7, 3.55), Vector3(.3, .3, .03), "#ffe6b0", t.basis)
 	_solido(t * Vector3(0, 1.8, 0), Vector3(5, 3.6, 7), -PI / 2)
@@ -1159,7 +1700,31 @@ func _camion_armar() -> void:
 	_camion.visible = false
 	_padres["camion"] = _camion
 	_padres["luz_camion"] = _camion
-	# El frente mira a +X (va hacia el este por la mano de la derecha).
+	# El frente mira a +X. Los ojos de gato y los reflectivos viajan con la misma raíz.
+	for lado in [-1.0, 1.0]:
+		_p(Vector3(-2.2, 1.29, lado * 1.262), Vector3(10.9, .13, .018), "#762a23", Basis.IDENTITY, "camion")
+		for i in 7:
+			_p(
+				Vector3(-7.52 + 1.77 * i, 2.42, lado * 1.268),
+				Vector3(.09, 2.12, .044),
+				"#656664",
+				Basis.IDENTITY,
+				"camion"
+			)
+			_p(
+				Vector3(-7.51 + 1.77 * i, .65, lado * 1.268),
+				Vector3(.55, .05, .028),
+				"#987f64",
+				Basis.IDENTITY,
+				"luz_camion"
+			)
+		_p(Vector3(4.7, 2.08, lado * 1.235), Vector3(1.54, .86, .024), VIDRIO, Basis.IDENTITY, "camion")
+		_p(Vector3(4.51, 1.5, lado * 1.236), Vector3(1.78, .19, .02), "#bdb28c", Basis.IDENTITY, "camion")
+		_p(Vector3(4.48, 2.9, lado * .94), Vector3(1.66, .2, .16), "#625c51", Basis.IDENTITY, "camion")
+	_p(Vector3(4.4, 3.13, 0), Vector3(1.8, .69, 2.34), "#46423e", Basis.IDENTITY, "camion")
+	_p(Vector3(5.62, 1.29, 0), Vector3(.05, .48, 1.26), "#12181a", Basis.IDENTITY, "camion")
+	for y in [1.12, 1.28, 1.44]:
+		_p(Vector3(5.65, y, 0), Vector3(.025, .047, 1.19), "#959489", Basis.IDENTITY, "camion")
 	_p(Vector3(4.6, 1.6, 0), Vector3(2.0, 2.4, 2.45), "#2a2f33", Basis.IDENTITY, "camion")
 	_p(Vector3(-2.2, 2.0, 0), Vector3(11, 3.0, 2.5), "#3b3f42", Basis.IDENTITY, "camion")
 	_p(Vector3(5.62, 2.15, 0), Vector3(.02, .8, 2.1), VIDRIO, Basis.IDENTITY, "camion")
@@ -1173,7 +1738,7 @@ func _camion_armar() -> void:
 			_p(Vector3(x, .9, d), Vector3(.1, .08, .02), "#ffa43a", Basis.IDENTITY, "luz_camion")
 	for d in [-.95, .95]:
 		_p(Vector3(-7.72, .9, d), Vector3(.04, .18, .25), "#ff2a1a", Basis.IDENTITY, "luz_camion")
-	_p(Vector3(5.6, 3.55, 0), Vector3(.1, .08, 1.6), "#ffb34a", Basis.IDENTITY, "luz_camion")
+	_p(Vector3(5.32, 3.41, 0), Vector3(.1, .08, 1.6), "#ffb34a", Basis.IDENTITY, "luz_camion")
 	# Cuerpo cinemático en la capa del escenario: frena a Nico y a lo que se revolea contra la caja.
 	_camion_cuerpo.name = "camion_cuerpo"
 	_camion_cuerpo.sync_to_physics = false
@@ -1369,13 +1934,15 @@ func _pasto_armar() -> void:
 render_mode cull_disabled, world_vertex_coords, specular_disabled;
 uniform sampler2D hojas : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec2 viento = vec2(0.0);
+uniform sampler2D alumbrado : filter_linear, repeat_disable;
+uniform vec4 zona;
 uniform vec3 pie : source_color = vec3(0.13, 0.15, 0.08);
 uniform vec3 punta : source_color = vec3(0.46, 0.43, 0.26);
 varying float alto;
 varying vec3 tinte;
 void vertex() {
 	alto = 1.0 - UV.y;
-	tinte = COLOR.rgb;
+	tinte = COLOR.rgb * (vec3(1.0) + textureLod(alumbrado, (VERTEX.xz - zona.xy) * zona.zw, 0.0).rgb * 2.2);
 	float fase = dot(VERTEX.xz, vec2(0.37, 0.21));
 	float vaiven = sin(TIME * 1.7 + fase) * 0.6 + sin(TIME * 3.9 + fase * 1.7) * 0.25;
 	vec2 empuje = viento * (0.75 + 0.35 * vaiven) + vec2(0.035 * vaiven);
@@ -1393,6 +1960,8 @@ void fragment() {
 	_pasto = ShaderMaterial.new()
 	_pasto.shader = sh
 	_pasto.set_shader_parameter("hojas", ImageTexture.create_from_image(img))
+	_pasto.set_shader_parameter("alumbrado", _alumbrado)
+	_pasto.set_shader_parameter("zona", Vector4(ORIGEN_LUZ.x, ORIGEN_LUZ.y, 1.0 / TAM_LUZ.x, 1.0 / TAM_LUZ.y))
 	# Dos planos cruzados de un metro, con la base en el suelo.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1419,6 +1988,14 @@ void fragment() {
 		[Rect2(56, 113, 70, 21), .3, 1.0],
 		[Rect2(-94, -74, 34, 42), .12, 1.0],
 		[Rect2(110, -74, 39, 42), .12, 1.0],
+		[Rect2(43.1, -15, 2.8, 57), 1.35, .67],
+		[Rect2(54.25, -10, 2.9, 57), 1.25, .84],
+		[Rect2(32, 50, 3.6, 54), 1.0, .72],
+		[Rect2(104, 53, 5, 44), .78, .8],
+		[Rect2(36, 56, 10, 47), .82, .57],
+		[Rect2(54, 60, 26, 20), .64, .47],
+		[Rect2(54, 80, 44, 18), .76, .88],
+		[Rect2(76, 58, 16, 9), .55, .57],
 	]
 	var por_celda := {}
 	for z in zonas:
@@ -1504,6 +2081,12 @@ func _topes() -> void:
 ## Saca la pared invisible del lado de la ruta: el playón se abre hacia afuera.
 func _abrir_playon() -> void:
 	for t in j.playa.get("topes"):
+		# Los laterales terminan en el alambrado. Antes obligaban a salir al asfalto
+		# para doblar hacia El Tala, incluso con la banquina completamente libre.
+		if absf(absf(t.position.x) - 18.1) < .05:
+			var lateral: CollisionShape3D = t.get_child(0)
+			lateral.shape.size.z = 27.1
+			lateral.position.z = .95
 		if absf(t.position.z + 18.1) < .05 and absf(t.position.x) < .05:
 			_tope_playon = t
 	if _tope_playon:
@@ -1637,6 +2220,12 @@ func _process(dt: float) -> void:
 
 
 func accion(id: String) -> bool:
+	if id == "pueblo_timbre":
+		if _t - _ultimo_timbre >= 1.0:
+			j.sonido.play_fx("inq_timbre_uno", Vector3(45.52, 1.38, 59.91))
+			j.hud.aviso(Copy.t("pueblo.timbre_otra") if _t - _ultimo_timbre < 8 else Copy.t("pueblo.timbre_aviso"), 3.0)
+			_ultimo_timbre = _t
+		return true
 	if not TEXTOS.has(id) or not id.begins_with("af_"):
 		return false
 	var datos: Array = TEXTOS[id]

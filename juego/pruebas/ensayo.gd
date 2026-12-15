@@ -55,7 +55,9 @@ func ejecutar(turno) -> bool:
 		var id := str(a.get_meta("id"))
 		if not id.begins_with("af_") and not id.begins_with("ut_"):
 			areas[a.get_meta("id")] = a
-	verificar(areas.size() == 47, "cantidad de interacciones: %d" % areas.size())
+	for id in ["silla_caja","silla_afuera","bici","sobre_fotos","pueblo_timbre"]:
+		verificar(areas.has(id), "falta la interacción " + id)
+	verificar(areas.size() == 52, "cantidad de interacciones: %d" % areas.size())
 	nico.position.y = .002
 	nico.caminar(1.0 / 60.0)
 	nico.position.y = .002

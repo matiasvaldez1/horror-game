@@ -307,8 +307,16 @@ func paso(dt: float):
 		if f100_estado != "" and not _a_la_vista(f100.global_position + Vector3.UP, 70.0):
 			_guardar_f100()
 		return
+	# El reloj de la historia también espera afuera del playón. Las señales que ya
+	# empezaron siguen su curso, pero no gastamos otra mientras Nico está en El Tala.
+	if _etapa in ["turno", "tareas"] and not h.ensayo and (j.paseo.fuera() or j.paseo.bici.montado):
+		quietud = 0.0
+		return
 	if _final_hora_muerta() and falta_remate():
-		_remate_espera += dt
+		# El cierre exige que haya sonado el fijo. La calma anterior puede durar 40 s
+		# y el timbre vuelve a cero la quietud, así que esa calma no consume el tope.
+		if not h.llamadas.is_empty():
+			_remate_espera += dt
 		# El remate no espera la tanda entera: apenas pasó el último un rato.
 		if _t - _disparo_t > ENTRE.x * .6:
 			espera = minf(espera, 4.0)

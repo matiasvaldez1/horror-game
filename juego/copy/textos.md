@@ -172,15 +172,15 @@ Lo que Nico cuenta a máquina antes de empezar.
 MARTES 14 DE NOVIEMBRE DE 2006   ·   RUTA 3, KM 412
 
 `intro.relato`
-Llovía desde la tarde. Esa lluvia finita del sur de la provincia, que nunca termina de caer y que el viento te mete adentro de la campera.
+Esa noche me llevé dos pares de medias al trabajo. Llovía desde la tarde y en el playón, por más que te pararas abajo del techo, te entraba agua por todos lados.
 
-Yo tenía diecinueve años y hacía tres semanas que trabajaba en la YPN del kilómetro 412. Siempre de día, siempre con Sergio al lado, que me miraba cobrar como si le fuera a romper la caja.
+Tenía diecinueve. Hacía tres semanas que había entrado en la YPN del kilómetro 412. Hasta ese martes había hecho el turno de día, con Sergio atrás mío mirando cuánto daba de vuelto.
 
-Esa noche era distinta. Sergio se iba a dormir a la casa de atrás y la estación quedaba para mí. Me había dicho que a la madrugada no pasa nada: algún camión, un micro que para a mear, alguno que se perdió buscando Tres Arroyos. Que con la lista y el mate la noche se iba sola.
+Esa vez se iba a dormir a la casa de atrás. Me dijo que de madrugada, en una de esas, paraba un micro y se me llenaba el baño de gente. Fuera de eso, con la lista y unos mates se me iban a hacer las seis enseguida.
 
-A las doce y cuarenta y ocho me llamó a la caja.
+Me acuerdo de la hora porque la anotó en la planilla. Eran las doce y cuarenta y ocho.
 
-Ya tenía puesta la campera.
+Cuando me llamó a la caja ya tenía puesta la campera.
 
 `intro.continuar`
 [{tecla_usar}]  Continuar
@@ -194,65 +194,65 @@ Sergio espera del otro lado del mostrador y se va.
 {movimiento}   Caminar      Mouse   Mirar
 
 `relevo.nico_veni_cachito`
-—Nico. Vení un cachito, que me voy.
+—Nico, vení un segundo antes de que me vaya.
 
 `relevo.rel_caja`
 > Sergio
-Bueno, pibe, me voy. La caja ya la sabés: vale, patente y la copia de la izquierda para el cliente. Lo del taller va a cuenta.
+A ver, la caja ya la tenés. Si cae alguno del taller, va a cuenta. Le hacés el vale con la patente y le das la copia de la izquierda.
 
 `relevo.rel_caja.r1`
 > responde Nico
-Vale, patente, copia.
+La de la izquierda. Sí.
 
 `relevo.rel_lista`
 > Sergio
-Te dejé la lista ahí, pegada al lado de la caja. Primero la basura y el piso. Antes de cerrar, reponé y medí los tanques.
+Te pegué la lista ahí al lado. Sacame la basura y pasale un trapo al piso. La reposición y los tanques, antes de cerrar.
 
 `relevo.rel_lista.r1`
 > responde Nico
-Dale. La voy tachando.
+Dale, voy tachando.
 
 `relevo.rel_chapa`
 > Sergio
-El depósito da afuera por la puerta de chapa. Si golpean ahí, fijate bien quién es. Rubén golpea dos veces, cortito.
+La de chapa del depósito da afuera. Si te golpean, fijate quién es antes de abrir. Rubén te hace dos así, cortitos.
 
 `relevo.rel_chapa.r1`
 > responde Nico
-Dos golpes, Rubén.
+Ah, ¿el de los envases?
 
 `relevo.rel_ventanilla`
 > Sergio
-A las dos cerrás el frente y la chapa, y atendés por la ventanilla. Después de las dos no entra nadie. Ni conocidos.
+Ese. A las dos cerrame el frente y la de chapa. De ahí en más, todo por la ventanilla. Aunque sea un conocido, ¿estamos?
 
 `relevo.rel_ventanilla.r1`
 > responde Nico
-Ni conocidos.
+Sí, no dejo pasar a nadie.
 
 `relevo.rel_mate`
 > Sergio
-La pava está en el anafe, atrás tuyo. Yerba hay. Y a las seis firmás la planilla de relevo, abajo de la mía.
+La pava está en el anafe, atrás tuyo. Si no trajiste yerba, agarrá de la mía. A las seis firmame la planilla ahí abajo de mi firma.
 
 `relevo.rel_mate.r1`
 > responde Nico
-Gracias, Sergio.
+Dale, andá a dormir.
 
 `relevo.rel_mate.r2`
 > responde Nico
-¿Y si pasa algo?
+Che, ¿y si pasa algo?
 
 `relevo.rel_fijo`
 > Sergio
-El fijo. Te pegué al lado el número de casa y el de la comisaría. Pero no va a pasar nada, pibe. Es martes.
+Me llamás a casa. Ahí al lado del fijo te dejé mi número y el de la comisaría. ¿Qué va a pasar un martes, Nico?
 
 `relevo.rel_fijo.r1`
 > responde Nico
-Es martes.
+Qué sé yo. Por las dudas.
 
 `relevo.sergio_iba`
 Sergio ya se iba.
 
 `relevo.cualquier_cosa_fijo`
-—Cualquier cosa, el fijo. Chau, pibe.
+—Cualquier cosa llamame del fijo, ¿eh? Nos vemos.
 
 `relevo.sergio_saliendo`
 Sergio todavía estaba saliendo.
@@ -269,8 +269,7 @@ Sergio todavía estaba saliendo.
 ## Solo en la estación
 
 `turno.solo`
-Me quedé solo. La lista estaba al lado de la caja.      [{tecla_ronda}]  Ronda
-
+Me quedé solo. Ahí al lado de la caja estaba la lista.      [{tecla_ronda}]  Ronda
 
 ## La lista de Sergio
 
@@ -1173,7 +1172,7 @@ Cerrada con candado. Del otro lado, ni un ruido.
 Golpear la persiana
 
 `utileria.almacen`
-La chapa retumbó en toda la cuadra. Cerrado hasta la mañana, si abre.
+Del otro lado golpearon dos veces. «¡Por la ventanita, querido!»
 
 
 ## Objetos que se agarran
@@ -1433,10 +1432,10 @@ Giró un rato largo. Tito la tenía bien aceitada.
 Carga, patente, vale, ticket y el favor de la alarma.
 
 `mariana.llega`
-Se escucharon ruedas en la piedra. Alguien entraba a la estación.
+Por el ruido de las piedras me di cuenta de que había entrado un auto.
 
 `mariana.mujer_bajo_renault`
-Una mujer bajó del Renault. Salí a atenderla.
+Del Renault se bajó una mujer. Me tocaba salir a atenderla.
 
 `mariana.no_interrumpir`
 No quise interrumpirla.
@@ -1451,25 +1450,25 @@ No quise interrumpirla.
 
 `mariana.pedido`
 > Mariana
-Buenas. ¿Me ponés treinta de súper? Disculpá, ¿siguen tomando la cuenta del taller?
+Buenas. ¿Me cargás treinta de súper? Ah, pará. ¿Le siguen anotando al del taller?
 
 `mariana.pedido.r1`
 > responde Nico
-Sí. ¿Te hago un vale?
+Sí, ¿te hago el vale?
 
 `mariana.taller`
 > Mariana
-Sí, a nombre de Taller El Vasco. Si podés, dame una copia con la patente. Después se me arma un lío.
+Sí, Taller El Vasco. ¿Me ponés la patente en mi copia también? Si no, después me lo mandan de vuelta.
 
 `mariana.taller.r1`
 > responde Nico
-Dale. Son treinta de súper.
+Dale, treinta de súper.
 
 `mariana.taller.despues`
 Tenía que cargarle treinta de súper en el dos.
 
 `mariana.necesitaba_patente_para`
-Necesitaba la patente para la cuenta del taller.
+Sin la patente no podía hacerle el vale.
 
 `mariana.todavia_estaba_cargando`
 Todavía estaba cargando.
@@ -1478,7 +1477,7 @@ Todavía estaba cargando.
 Primero tenía que hablar con la clienta.
 
 `mariana.para_pidio_treinta`
-Pará. Me pidió treinta de súper. Mejor reviso el importe.
+Pará, me dijo treinta de súper. A ver de nuevo.
 
 `mariana.importe`
 > Surtidor 2   /   Súper
@@ -1500,7 +1499,7 @@ Lleno
 [ Corta el surtidor ]   [{tecla_usar}]  Devolver el pico
 
 `mariana.bxr_406_anote`
-BXR 406. Me anoté la patente en la mano y volví a la caja.
+BXR 406. Me la anoté en la palma para no olvidármela de acá a la caja.
 
 `mariana.bxr_406_renault`
 BXR 406. Un Renault 9 blanco.
@@ -1509,7 +1508,7 @@ BXR 406. Un Renault 9 blanco.
 Tenía que pasar detrás del mostrador.
 
 `mariana.esa_no_era`
-Esa no era. Me la había anotado en la mano. [{tecla_ronda}]
+No, esa no. Me la había anotado en la mano. [{tecla_ronda}]
 
 `mariana.imprimi_vale_faltaba`
 Imprimí el vale. Faltaba darle la copia de la izquierda.
@@ -1538,27 +1537,27 @@ Todavía no había impreso el vale.
 
 `mariana.favor`
 > Mariana
-¿Te molesta si paro un rato acá al costado, donde dice descanso? Hace un rato cabeceé al volante.
+Te hago una consulta. ¿Puedo dejar el auto ahí donde dice descanso y dormir un rato? Recién pegué una cabeceada.
 
 `mariana.favor.r1`
 > responde Nico
-Para nada. Abajo del cartel hay lugar.
+Sí, abajo del cartel tenés lugar.
 
 `mariana.promesa`
 > Mariana
-¿Si a las tres y media sigo ahí me despertás? Me da miedo quedarme dormida hasta que aclare.
+Si a las tres y media sigo ahí, ¿me golpeás el vidrio? Mirá que soy capaz de dormir hasta que salga el sol.
 
 `mariana.promesa.r1`
 > responde Nico
-Te pongo una alarma en mi celular.
+Dale, pongo la alarma en el celular.
 
 `mariana.promesa.r2`
 > responde Nico
-¿Tenés que llegar a algún lado temprano?
+¿A dónde tenés que llegar tan temprano?
 
 `mariana.viaje`
 > Mariana
-Mi vieja abre la panadería a las cinco. Quiero estar cuando saque los primeros libritos. Los de las seis ya son de ayer, dice ella.
+A lo de mi vieja. Tiene panadería, abre a las cinco. Si llego justo cuando saca los libritos me da la bolsita toda empañada.
 
 `mariana.viaje.r1`
 > responde Nico
@@ -1566,15 +1565,15 @@ Mi vieja abre la panadería a las cinco. Quiero estar cuando saque los primeros 
 
 `mariana.viaje.r2`
 > responde Nico
-¿Y por qué no viajaste de día?
+¿Y no te convenía salir de día?
 
 `mariana.madre`
 > Mariana
-No sabe que voy. Si le aviso, se queda toda la noche en la cocina con la radio bajita, a ver si escucha el auto.
+No, no le dije nada. Si sabe que ando en la ruta, baja la radio y se queda en la cocina escuchando los autos que pasan.
 
 `mariana.desvio`
 > Mariana
-De día me ve salir todo el taller, y alguno le va con el cuento a mi ex antes del mediodía. De noche no pregunta nadie. Mejor así.
+De día me ven salir los del taller. Para cuando agarro la ruta ya hay alguno que le avisó a mi ex.
 
 `mariana.descanso`
 Estacionó al costado, abajo del cartel de descanso, y apagó las luces.
@@ -1594,7 +1593,7 @@ Cualquier duda, llamame. A la hora que sea.     S.
 
 `mariana.consulta`
 > Fijo, si Nico levanta el tubo mientras Mariana duerme, en la hora muerta o antes del café
-Había tono. Pegado al lado del teléfono, el papelito de Sergio con los números de siempre.
+Había tono. Sergio me había dejado los números pegados al lado del fijo.
 
 `mariana.consulta.r1`
 > responde Nico
@@ -1606,11 +1605,11 @@ Colgar
 
 `mariana.ser_vale`
 > Sergio  /  Por teléfono
-¿Nico? Sí, el del Vasco va a la carpeta azul. ¿Qué pasó? ¿No te firmó la chica?
+¿Nico? Sí, guardalo con los del Vasco, en la carpeta azul. ¿Por? ¿La chica no te firmó?
 
 `mariana.ser_vale.r1`
 > responde Nico
-¿Cómo sabés que era una chica?
+Pará, ¿cómo sabés que era una chica?
 
 `mariana.ser_vale.r2`
 > responde Nico
@@ -1618,32 +1617,32 @@ Colgar
 
 `mariana.ser_viaje`
 > Sergio  /  Por teléfono
-Llamó un tipo a casa preguntando. Que se le había quedado la mujer en la ruta, con el Renault del Vasco. Le dije que hasta que me fui no había parado nadie.
+Me llamó un tipo a casa. Dice que la mujer se le quedó en la ruta con el Renault del Vasco. Le dije que hasta que me fui yo no había parado nadie.
 
 `mariana.ser_vuelto`
 > Sergio  /  Por teléfono
-Una para ella y una para nosotros. Dásela en mano. Ya me vinieron a pedir duplicados y después andan revisando quién cargó y a qué hora.
+No, una se la das a ella. A ella en la mano, ¿eh? Ya me pasó que me vienen a pedir la copia para ver a qué hora cargó fulano.
 
 `mariana.ser_vale_fin.r1`
 > responde Nico
 Ah, bueno. Gracias, Sergio.
 
 `mariana.renault`
-Se había hecho un ovillo en el asiento de atrás. Apenas se le veía el borde de la campera.
+Estaba hecha un ovillo en el asiento de atrás. Si no era por la campera ni la veía.
 
 `mariana.renault_madre`
-Dormía hecha un ovillo en el asiento de atrás. A las cinco salían los libritos.
+Dormía hecha un ovillo atrás. Pensé en los libritos de las cinco.
 
 `mariana.promesa.despues`
 [{tecla_celular}]  Abrir el celular y programar las 03:30.
 
 `mariana.despedida`
 > Mariana
-Gracias, Nico. Si me ves dormida, golpeá fuerte. Tengo el sueño pesadísimo.
+Gracias, Nico. Vos golpeá sin miedo, ¿eh? En casa a veces me tienen que llamar dos o tres veces.
 
 `mariana.despedida.r1`
 > responde Nico
-Quedate tranquila. A las tres y media.
+A las tres y media te golpeo.
 
 `mariana.vida.golpea`
 > Hora muerta: Mariana baja del Renault y golpea la ventanilla
@@ -1651,27 +1650,27 @@ Quedate tranquila. A las tres y media.
 
 `mariana.vida.sola`
 > Si Nico no la atiende y está cerca del frente
-La chica del Renault se cansó de esperar y se fue para el costado, abrazada a la campera.
+Se ve que se cansó de esperar. Se volvió al Renault con la campera apretada contra el pecho.
 
 `mariana.vida.auto_vacio`
 > Si Nico mira el Renault mientras ella anda afuera
-Atrás no había nadie. Había dejado el Renault sin traba.
+El asiento de atrás estaba vacío. Había dejado el auto sin traba.
 
 `mariana.noche`
 > Mariana, por la ventanilla
-Perdoná, Nico. ¿El baño de afuera está abierto? Me desperté muerta de frío y ya no me duermo más.
+Nico, perdoná que te moleste de vuelta. ¿Está abierto el baño de afuera? Me desperté del frío y ahora no me puedo dormir.
 
 `mariana.noche.r1`
 > responde Nico
-Sí, por el costado. Se traba de adentro.
+Sí, acá a la vuelta. Tiene traba de adentro.
 
 `mariana.senal`
 > Mariana
-Gracias. ¿Y acá agarra el celular? Le quiero avisar a mi hermana que llego a la mañana y me salta el contestador.
+Gracias. ¿A vos te agarra el celular acá? Estoy tratando de avisarle a mi hermana que llego a la mañana y no me sale la llamada.
 
 `mariana.senal.r1`
 > responde Nico
-Adentro agarra una rayita. ¿Tu hermana te espera?
+Acá adentro, una rayita. ¿Te está esperando?
 
 `mariana.senal.r2`
 > responde Nico
@@ -1682,27 +1681,27 @@ Ni idea. Probá más cerca de la ruta.
 
 `mariana.hermana`
 > Mariana
-La Vero. Vive enfrente de lo de mi vieja. Es la única que sabe que voy. Si a las cinco no le mando un mensajito, es capaz de salir a buscarme por la ruta.
+Sí, la Vero. Vive enfrente de mi vieja. Es la única que sabe. A las cinco le tengo que mandar un mensajito sí o sí, si no me sale a buscar.
 
 `mariana.hermana.r1`
 > responde Nico
-¿Y el trabajo? ¿Te dieron franco?
+¿Y en el taller? ¿Te dieron franco?
 
 `mariana.hermana.r2`
 > responde Nico
-Si querés, después la llamás del fijo.
+Si no te agarra, llamala de acá, del fijo.
 
 `mariana.trabajo`
 > Mariana
-Renuncié. Llevaba los papeles del taller del Vasco: vales, facturas, el teléfono. El Vasco me dejó cargar a cuenta hasta allá. Es lo último que me firma.
+No, renuncié. Yo le hacía los papeles al Vasco, le atendía el teléfono. Me dejó cargar a cuenta hasta lo de mi vieja. Ya con esto estamos.
 
 `mariana.trabajo.r1`
 > responde Nico
-Bien por vos.
+Ah, con razón. Bueno, que te vaya bien.
 
 `mariana.fijo_gracias`
 > Mariana
-¿En serio? Gracias. Me queda una rayita de batería y la estoy cuidando como oro.
+¿Sí? Me hacés un favor. Me queda una rayita de batería y lo vengo prendiendo y apagando.
 
 `mariana.fijo_gracias.r1`
 > responde Nico
@@ -1733,7 +1732,7 @@ Rubén se fue. Quedaba lo de la lista.
 
 `ruben.envases`
 > Rubén
-Te traje los envases, pibe. Dos golpes cortitos y sabés que soy yo. Ah, y dejale prendida la luz del playón a la chica del Renault.
+Ahí te dejé los envases. Dos golpecitos y ya sabés que soy yo. Che, a la del Renault dejale la luz del playón prendida.
 
 `ruben.envases.r1`
 > responde Nico
@@ -1745,22 +1744,22 @@ Dale, Rubén. Buen viaje.
 Sergio llama si la lista no avanza y recuerda lo que falta para que siga la noche; un número equivocado si la lista está y ya pasó el camionero.
 
 `telefono.ser_lista.trabado`
-No pasa nada, pibe. La primera noche es así.
+Y, estás solo por primera vez. Andá de a una.
 
 `telefono.ser_lista.bien`
 Bien, bien.
 
 `telefono.ser_hola`
 > Sergio  /  Por teléfono
-¿Nico? Soy Sergio. No me puedo dormir, che. ¿Cómo viene la lista?
+¿Nico? Sergio habla. Estaba dando vueltas en la cama y digo, lo llamo a ver cómo anda. ¿Cómo venís con la lista?
 
 `telefono.ser_hola.r1`
 > responde Nico
-Bien. Voy de a poco.
+Voy haciendo. Me falta un poco.
 
 `telefono.ser_hola.r2`
 > responde Nico
-Medio trabado.
+Y… medio trabado.
 
 `telefono.ser_lista.r1`
 > responde Nico
@@ -1768,7 +1767,7 @@ Dale. Ahora lo hago.
 
 `telefono.ser_chau`
 > Sergio  /  Por teléfono
-Y a las dos cerrás todo, ¿eh? Ni conocidos. Andá, que se te lava el mate.
+Acordate, a las dos todo cerrado. Ni a los conocidos. Bueno, te dejo, se te va a lavar el mate.
 
 `telefono.ser_chau.r1`
 > responde Nico
@@ -1776,19 +1775,19 @@ Chau, Sergio.
 
 `telefono.eq_chau`
 > Un muchacho  /  Por teléfono
-Uh, perdoná, flaco. Me pasaron cualquier número. ¿No sabés de alguno que ande a esta hora?
+Uh, disculpame. Me anotaron mal el número. ¿No sabés de algún remís que ande a esta hora?
 
 `telefono.eq_chau.r1`
 > responde Nico
-A esta hora, ninguno. Suerte.
+A esta hora te la debo. Suerte.
 
 `telefono.eq_hola`
 > Un muchacho  /  Por teléfono
-¿Remises La Estrella? Necesito un auto para Tres Arroyos. Ahora, si puede ser.
+¿La Estrella? ¿Me mandás un remís para ir a Tres Arroyos? Lo antes que puedas.
 
 `telefono.eq_hola.r1`
 > responde Nico
-No, acá es la YPN del 412.
+No, te comunicaste con la YPN del 412.
 
 `telefono.suena`
 [ Suena el teléfono de la caja ]
@@ -1797,16 +1796,16 @@ No, acá es la YPN del 412.
 El teléfono dejó de sonar.
 
 `telefono.recordatorio.donde.basura`
-La basura va al contenedor, atrás del depósito. Y bolsa nueva en los tres tachos.
+El contenedor está atrás del depósito. Dejá los tres tachos con bolsa nueva.
 
 `telefono.recordatorio.donde.trapear`
-El balde y el trapeador están en el depósito. Con este barro, el shop se marca enseguida.
+En el depósito tenés balde y trapeador. Con el barro que hay, entrás dos veces y te queda todo marcado.
 
 `telefono.recordatorio.donde.reponer`
-Las cajas para la góndola y la heladera están en el depósito, rotuladas.
+Fijate en el depósito. En cada caja dice si es para la góndola o para la heladera.
 
 `telefono.recordatorio.donde.tanques`
-La varilla está en el playón, junto a las bocas. Lo que marca, anotalo en la planilla.
+La varilla quedó al lado de las bocas, en el playón. Anotame en la planilla lo que te dé.
 
 `telefono.recordatorio.nombre.basura`
 la basura
@@ -1821,16 +1820,16 @@ la reposición
 los tanques
 
 `telefono.recordatorio.antes_gente`
-Que no caiga nadie sin la basura y el piso hechos, ¿eh?
+Que no caiga nadie y te encuentre con la basura y el piso sin hacer.
 
 `telefono.recordatorio.antes_gente.basura`
-Que no caiga nadie sin la basura sacada, ¿eh?
+Que no caiga nadie y te encuentre con la basura todavía adentro.
 
 `telefono.recordatorio.antes_gente.trapear`
-Que no caiga nadie con el piso sucio, ¿eh?
+Que no caiga nadie y te encuentre con el piso así.
 
 `telefono.recordatorio.antes_cerrar`
-No me cerrés sin reponer y sin los tanques, ¿eh?
+No me cerrés sin reponer y medir los tanques.
 
 `telefono.recordatorio.antes_cerrar.reponer`
 No me cerrés sin reponer, ¿eh?
@@ -1839,7 +1838,7 @@ No me cerrés sin reponer, ¿eh?
 No me cerrés sin medir los tanques, ¿eh?
 
 `telefono.recordatorio.listo`
-Ya está todo, ¿no? Bien, pibe. Entonces cerrá tranquilo.
+¿Ya hiciste todo? Mirá vos. Entonces cerrá tranquilo.
 
 `telefono.recordatorio.falta`
 {antes} {donde}
@@ -1853,39 +1852,39 @@ Y después {tarea}.
 Pide por la ventanilla, paga y comenta la camioneta.
 
 `camionero.hay_alguien_pibe`
-—¿Hay alguien? Pibe…
+—¿Hola? ¿Atienden?
 
 `camionero.vuelto_pibe`
 —¿Y el vuelto, pibe?
 
 `camionero.pibe_veni_cachito`
-—¡Pibe! Vení un cachito.
+—¡Flaco! Acá, en la ventanilla.
 
 `camionero.deja_pibe_paro`
-—Dejá, pibe. Paro en Tres Arroyos.
+—Está bien, sigo hasta Tres Arroyos.
 
 `camionero.deja_vuelto_pibe`
-—Dejá el vuelto, pibe. Me voy.
+—Dejalo, no importa. Me tengo que ir.
 
 `camionero.reaccion.cerca`
 > el camionero, si Nico se le viene encima
-—Despacio, pibe. Hay lugar.
+—Pará, que no te corro.
 
 `camionero.reaccion.mirada`
 > el camionero, si Nico se le queda mirando
 —¿Me conocés de algún lado?
 
 `camionero.bueno_buen_turno`
-—Bueno, buen turno, pibe.
+—Bueno, que te sea leve.
 
 `camionero.derbi_cola_coca`
-—Un Derbi y una Cola-Coca grande, pibe. En la bandeja.
+—El Derbi y la Cola-Coca grande. Pasámelos por la bandeja.
 
 `camionero.te_deje_diez`
-—Te dejé diez pesos en la bandeja, pibe.
+—Ahí en la bandeja te dejé diez.
 
 `camionero.son_tres_con_treinta`
-—Son tres con treinta de vuelto, pibe.
+—Me tenés que dar tres con treinta.
 
 `camionero.golpean_ventanilla_izquierda`
 [ Golpean la ventanilla, a la izquierda de la entrada ]
@@ -1894,25 +1893,25 @@ Pide por la ventanilla, paga y comenta la camioneta.
 Lo saludé con la mano.
 
 `camionero.pedido_pensado`
-Un Derbi y una Cola-Coca grande. Los cigarrillos, atrás de la caja; la cola, en la heladera.
+Un Derbi y una Cola-Coca grande. Los puchos atrás de la caja, la gaseosa en la heladera.
 
 `camionero.cli_pedido`
 > El camionero
-Buenas, pibe. ¿Atendés? Dame un atado de Derbi y una cola, de la grande. Ponelo en la bandeja, que dejé el camión en la entrada.
+Buenas, ¿me vendés un atado de Derbi y una Cola-Coca grande? Pasámelos por la bandeja, que dejé el camión ahí en la entrada.
 
 `camionero.cli_pedido.r1`
 > responde Nico
-Ya te lo alcanzo.
+Sí, bancame un segundo.
 
 `camionero.cli_chau.ni_idea`
-Hace un rato largo que está ahí, para el lado de la gomería. Cuando pasé no había nadie adentro.
+¿Durmiendo? Recién pasé despacito por al lado, para el lado de la gomería. No había nadie.
 
 `camionero.cli_chau.que_camioneta`
-Una camioneta clarita, para el lado de la gomería. Cuando pasé no había nadie adentro.
+Una clarita, allá por la gomería. Pasé despacito por al lado y no vi a nadie adentro.
 
 `camionero.cli_paga`
 > El camionero
-Gracias, pibe. —Se guardó el vuelto sin contarlo—. Che, ¿esa camioneta parada en la banquina, sin luces, es de alguien de acá?
+Gracias, pibe. Che, esa camioneta que está ahí en la banquina, toda apagada, ¿es de ustedes?
 
 `camionero.cli_paga.r1`
 > responde Nico
@@ -1924,14 +1923,14 @@ Ni idea. Capaz que es alguno durmiendo.
 
 `camionero.cli_chau`
 > El camionero
-—Se encogió de hombros—. Bueno, buen turno, pibe. Cerrá bien.
+Bueno, que te sea leve. Cerrá bien.
 
 `camionero.cli_chau.r1`
 > responde Nico
 Buen viaje.
 
 `camionero.sobre_entrada_escucho`
-Sobre la entrada se escuchó la puerta de un camión.
+Sentí el portazo de un camión en la entrada.
 
 `camionero.eso_cola_grande`
 —Eso. Y la cola grande.
@@ -1940,26 +1939,25 @@ Sobre la entrada se escuchó la puerta de un camión.
 —Esa. Y el Derbi.
 
 `camionero.joya_toma_cobrate`
-—Joya. Tomá, cobrate de diez.
+—Ahí está. Cobrate de diez.
 
 `camionero.esa_no_grande`
-—Esa no, la grande, pibe.
+—Esa no. Dame la grande, si tenés.
 
 `camionero.alcanza_pibe`
-—Con una alcanza, pibe.
+—Una sola, gracias.
 
 `camionero.atado_nomas_pibe`
-—Un atado nomás, pibe.
+—Un atado nomás.
 
 `camionero.esos_no_pibe`
-—Esos no, pibe. Derbi.
+—No, de esos no. Derbi.
 
 `camionero.esa_no_cola`
-—Esa no. Cola-Coca, la grande, pibe.
+—Cola-Coca, la grande.
 
 `camionero.eso_no_pibe`
-—¿Y eso? No, pibe. Un Derbi y una cola grande.
-
+—¿Eso? No, un Derbi y una cola grande.
 
 ## Hora muerta · Inquietud
 
@@ -1975,25 +1973,25 @@ UGR 471
 «…y en Radio Ruta son las tres y doce minutos.»
 
 `inquietud.radio_hora.nico`
-¿Las tres y doce? El reloj decía {hora}.
+¿Tres y doce? Miré la hora. Eran las {hora}.
 
 `inquietud.radio_otra.nico`
-La radio cortó y volvió en {estacion}. No la toqué. ¿La toqué?
+Cuando volvió el sonido estaba en {estacion}. Yo ni había tocado el dial.
 
 `inquietud.fijo`
-El fijo sonó una vez y cortó.
+Llegó a sonar una sola vez el fijo.
 
 `inquietud.perro`
-Chiquito se quedó mirando el campo. Yo no veía nada.
+Chiquito tenía la vista clavada en el campo. Me quedé un rato mirando con él.
 
 `inquietud.f100_vuelta`
-Una camioneta gris, para el otro lado. Igual de despacio.
+Una camioneta gris, igual de despacio. Esta vez para el otro lado.
 
 `inquietud.luz_bano`
 ¿La luz del baño no estaba prendida?
 
 `inquietud.agua`
-Se oía correr agua en el baño.
+Se sentía correr el agua del baño.
 
 `inquietud.agua.cerrada`
 La canilla estaba cerrada. Goteaba, nada más.
@@ -2003,23 +2001,23 @@ La canilla estaba cerrada. Goteaba, nada más.
 La canilla estaba cerrada. Ni una gota.
 
 `inquietud.cuaderno`
-El cuaderno no estaba ahí. ¿O sí?
+¿Quién me había dejado el cuaderno ahí?
 
 `inquietud.puerta`
 ¿No estaba cerrada la puerta del baño?
 
 `inquietud.ripio`
-Pasos en el ripio, atrás del local. Chiquito no ladró.
+Sentí que pisaban las piedras atrás del local. Chiquito ni ladró.
 
 `inquietud.motor_ida`
 > Solo si Nico estaba cerca de la ruta o mirando para ese lado y no llegó a verla.
-Un motor regulando despacito.
+Se sentía un motor regulando.
 
 `inquietud.motor_vuelta`
-Ese motor otra vez. Del otro lado.
+Otra vez el motor. Ahora se escuchaba del otro lado.
 
 `inquietud.motor_solo`
-El motor bajó de vueltas en el frente.
+Al pasar por el frente bajó de vueltas.
 
 `inquietud.apaga`
 > Solo si el portazo se oyó desde donde estaba Nico o miraba para ese lado.
@@ -2029,15 +2027,15 @@ El motor bajó de vueltas en el frente.
 Prendió las luces y se fue, despacio.
 
 `inquietud.reflejo`
-Era mi reflejo. Tenía que ser mi reflejo.
+Me corrí un poco para ver si era yo en el vidrio.
 
 `inquietud.eco.libro`
 > Al cerrar el libro de la gomería, si vio pasar la F-100 las dos veces.
-Una F-100 gris. Me quedé mirando el renglón.
+Una F-100 gris. Volví a leer el renglón.
 
 `inquietud.eco.manos`
 > Desde las 03:12, mirando las manos en el vidrio, si vio el reflejo. Si no lo vio, las manos quedan sin comentario.
-Ahí. Ahí era donde vi mi reflejo.
+Justo ahí había visto el reflejo. Donde estaban las manos.
 
 `inquietud.eco.puerta`
 > Desde las 03:12, mirando la puerta del baño, si antes la encontró entreabierta.
@@ -2050,83 +2048,82 @@ La misma puerta.
 Antes del café, Sergio me había pedido que cerrara las dos puertas.
 
 `cierre.cafe_0312`
-El tiempo pasó despacio. Me quedé tomando café atrás del mostrador.
-
+Me fui a tomar el café atrás del mostrador. No me acuerdo de haberlo terminado.
 
 ## 03:12 · La madrugada
 
 El Renault vuelve, el hombre en la ventanilla, el fijo, los golpes y la ayuda.
 
 `madrugada.protegida`
-Gracias. ¿Puedo usar el teléfono? No me queda batería.
+¿Me dejás hacer una llamada? Se me apagó el celular.
 
 `madrugada.protegida.r1`
 Sí. Está al lado de la caja.
 
 `madrugada.protegida.conto`
-¿Por qué le dijiste que me ibas a despertar? Por eso sabía dónde estaba.
+¿Por qué le contaste que me ibas a despertar? Ahora entiendo cómo sabía que yo estaba acá.
 
 `madrugada.protegida.conto.r1`
 No sabía quién era. Perdoname.
 
 `madrugada.protegida.fijo`
 > Si a las dos Nico le ofreció el fijo
-Gracias. ¿Me prestás el fijo, como me dijiste? No me queda nada de batería.
+¿Te acordás que me ofreciste el fijo? Se me murió el celular.
 
 `madrugada.protegida.pidio`
-Gracias. ¿Llamaste a alguien?
+Gracias, Nico. ¿Ya llamaste a alguien?
 
 `madrugada.protegida.pidio.r1`
 Sí. Están viniendo.
 
 `madrugada.ayuda.el_fijo`
-—El fijo, Nico.
+—Nico, el teléfono. Llamá.
 
 `madrugada.entrada.cerra`
 —Cerrá, por favor.
 
 `madrugada.entrada.cerro_ella`
-Mariana cerró la chapa ella misma.
+Antes de que me diera vuelta, Mariana ya había cerrado la de chapa.
 
 `madrugada.suena_despertador`
 [ Suena el despertador ]
 
 `madrugada.heladera_apagada`
-Se había apagado el motor de la heladera. Escuché pasos al costado.
+Recién cuando cortó la heladera escuché los pasos al costado del local.
 
 `madrugada.vidrio.espera`
-Tenía la cara casi pegada al vidrio. El aliento lo empañaba y se borraba.
+Se empañaba un redondel en el vidrio cada vez que largaba el aire.
 
 `madrugada.termo_lleno`
 Llené el termo. El hombre seguía en la ventanilla.
 
 `madrugada.renault_no_estaba`
-El Renault ya no estaba. Capaz que había decidido seguir viaje.
+El Renault no estaba. Pensé que se había ido sin avisar.
 
 `madrugada.monitor_caja_imagen`
-En el monitor de la caja, la imagen del playón saltó. Algo había cruzado.
+La imagen del playón pegó un salto en el monitor de la caja. Algo cruzó por delante de la cámara.
 
 `camara.insiste_pasos`
-Afuera, del lado de los surtidores, alguien pisó el ripio. Después, nada.
+Volví a sentir las piedritas, del lado de los surtidores.
 
 `camara.playon_vacio`
-Miré el playón por el vidrio. No había nadie. Solo la lluvia y la luz de la marquesina.
+Desde adentro veía todo el playón iluminado. No había nadie.
 
 `camara.ripio`
-[ Piedras, del lado del depósito. Alguien que se va rápido ]
+[ Pasos rápidos en el ripio, alejándose del depósito ]
 
 `camara.picaporte`
-[ El picaporte de la chapa. Una vez, despacio ]
+[ Baja despacio el picaporte de la puerta de chapa ]
 
 `camara.barro`
 Barro fresco en el umbral de la chapa. Dos pisadas para adentro y una para afuera.
 
 `camara.hombre_chapa_abierta`
 > El hombre
-—Tenés la de chapa abierta, maestro. Pasé por el costado. Se te va a llenar de agua.
+—Te quedó abierta la de chapa, maestro. Recién pasé por ahí. Con el viento que hay te va a entrar toda el agua.
 
 `madrugada.otra_vez_mismo`
-Otra vez el mismo ruido de motor.
+Conocía el ruido de ese motor.
 
 `madrugada.alguien_golpea_ventanilla`
 [ Alguien golpea la ventanilla a la izquierda de la entrada ]
@@ -2138,37 +2135,37 @@ Otra vez el mismo ruido de motor.
 Seguía del otro lado del vidrio, mirándome.
 
 `madrugada.vidrio_devolvia_propio`
-El vidrio me devolvía mi propio reflejo.
+Tenía tanta luz atrás que en el vidrio veía mi reflejo y nada más.
 
 `madrugada.agua_maestro`
 —¿Y el agua, maestro?
 
 `madrugada.buscar`
-Mi señora. Viene atrás, tapada con la campera. La pobre no da más.
+¿Mi señora? Se pasó atrás. Va durmiendo tapada con la campera.
 
 `madrugada.buscar.conto`
-¿A las tres y media te dijo? Mirá vos. Ahora duerme atrás. No hace falta que la llames.
+¿A las tres y media te dijo? Bueno, ahora estoy yo. Está durmiendo atrás, dejala nomás.
 
 `madrugada.buscar.callado`
-Gracias, maestro. Bien caliente, ¿eh? Que el viaje es largo.
+Gracias, maestro. Bien caliente, que me falta un buen trecho.
 
 `madrugada.agua.revela`
-—La señora duerme atrás, ¿viste? No le hagas ruido con la cafetera.
+—Bajá un poco el ruido de esa cafetera, ¿querés? Mi señora va durmiendo atrás.
 
 `madrugada.vidrio.agua`
-Me miraba sin parpadear. Esperaba el termo.
+No me sacaba la vista de encima. Esperaba el termo.
 
 `madrugada.agua`
 > El hombre
-Buenas, maestro. ¿Me llenás el termo? Estoy haciendo ruta desde anoche.
+¿Qué hacés, maestro? ¿Me completás el termo? Vengo manejando desde anoche.
 
 `madrugada.agua.r1`
 > responde Nico
-¿Y la mujer que manejaba el Renault?
+¿Y la chica que venía manejando el Renault?
 
 `madrugada.agua.r2`
 > responde Nico
-¿Viene con la chica que me pidió que la despertara a las tres y media?
+¿Vos venís con la chica que me pidió que la despierte a las tres y media?
 
 `madrugada.agua.r3`
 > responde Nico
@@ -2180,23 +2177,23 @@ Ya vuelvo.
 
 `madrugada.buscar.r1`
 > responde Nico
-Te lleno el termo. Esperame acá.
+Esperame acá que te lo lleno.
 
 `madrugada.buscar.despues`
 El agua caliente estaba en la cafetera.
 
 `madrugada.buscar.despues_campera`
 > Si Nico se asomó al Renault a la una y media
-El agua caliente estaba en la cafetera. Atrás del Renault se veía la campera con el sol, hecha un ovillo, igual que a la una y media. No se movía.
+Fui a la cafetera por el agua. Atrás del Renault se veía la campera con el sol, hecha un bollo igual que a la una y media. Ni se movía.
 
 `madrugada.maestro_termo`
 —Maestro. El termo.
 
 `madrugada.termo`
-Gracias. Che… ¿No tendrás otra llave del baño? Está ocupado hace rato.
+Gracias. Escuchame, ¿tenés otra llave del baño? Hace rato que hay alguien adentro.
 
 `madrugada.termo.callado`
-Gracias. La señora duerme atrás, ¿viste? Che… ¿No tendrás otra llave del baño? Está ocupado hace rato.
+Gracias. Mi señora va durmiendo atrás. Che, ¿tenés otra llave del baño? Hace rato que hay alguien adentro.
 
 `madrugada.observar`
 Mirar al hombre
@@ -2208,11 +2205,11 @@ Hablar con el hombre
 [ Dos golpecitos, más a la derecha ]
 
 `madrugada.vidrio.ronda`
-Miraba por encima de mi hombro, para el lado del depósito.
+Me hablaba a mí pero miraba para el depósito, por arriba de mi hombro.
 
 `madrugada.ronda`
 > El hombre
-¿Siempre estás vos solo a esta hora?
+Che, ¿a esta hora te dejan solo siempre?
 
 `madrugada.ronda.r1`
 > responde Nico
@@ -2220,11 +2217,11 @@ Miraba por encima de mi hombro, para el lado del depósito.
 
 `madrugada.ronda.r2`
 > responde Nico
-El encargado anda por ahí.
+No, anda el encargado por acá.
 
 `madrugada.ronda_auto`
 > El hombre
-No, nada. Me pareció que había alguien más. Recién, cuando pasé por atrás.
+No, por nada. Recién pasé por atrás y me pareció que andaba alguien.
 
 `madrugada.ronda_auto.r1`
 > responde Nico
@@ -2232,7 +2229,7 @@ Debe haber sido el perro.
 
 `madrugada.ronda_encargado`
 > El hombre
-¿Ah, sí? —Miró por encima de mi hombro, para el lado del depósito—. No lo vi entrar.
+¿Ah, sí? Mirá que de acá se ve bien la puerta. No lo vi entrar.
 
 `madrugada.ronda_encargado.r1`
 > responde Nico
@@ -2240,25 +2237,25 @@ Está atrás.
 
 `madrugada.termo.r1`
 > responde Nico
-Se traba de adentro. No tengo otra.
+Tiene traba de adentro. No hay otra llave.
 
 `madrugada.telefono_dejo_sonar`
-El teléfono dejó de sonar. Escuché una voz en la puerta de servicio.
+Apenas cortó el teléfono escuché que me llamaban por la puerta de servicio.
 
 `madrugada.vidrio.llamada`
 No le saqué los ojos de encima mientras sonaba el teléfono.
 
 `madrugada.fijo`
 > Mariana  /  Por teléfono
-Soy la chica del Renault. Estoy en el baño del costado. El hombre que está ahí no vino conmigo.
+Nico, soy la del Renault. Estoy en el baño de afuera. El tipo que tenés ahí en la ventanilla no vino conmigo.
 
 `madrugada.fijo.bateria`
 > Mariana  /  Por teléfono, si a las dos Nico le ofreció el fijo
-Soy Mariana, la del Renault. Me queda una rayita, escuchame. Estoy en el baño del costado. El hombre que está ahí no vino conmigo.
+Nico, Mariana, la del Renault. Escuchame que me queda una rayita. Estoy en el baño de afuera. El que tenés ahí no vino conmigo.
 
 `madrugada.fijo.r1`
 > responde Nico
-¿Cómo hizo para llevarse el auto?
+Pará, ¿y cómo se llevó el auto?
 
 `madrugada.habia_llamado_quedaba`
 Ya había llamado. Quedaba esperar.
@@ -2268,22 +2265,22 @@ Había tono.
 
 `madrugada.llave`
 > Mariana  /  Por teléfono
-Es mi ex. Todavía tiene una copia de la llave. Me encerré cuando lo vi bajar de una camioneta. ¿Sigue en la ventanilla?
+Es mi ex. Se quedó con una llave. Lo vi bajarse de una camioneta y me encerré acá. ¿Sigue ahí en la ventanilla?
 
 `madrugada.llave.hermana`
 > Mariana  /  Por teléfono, si a las dos le contó de la hermana
-Es mi ex. Todavía tiene una copia de la llave. Me encerré cuando lo vi bajar de una camioneta. A la Vero no la pude ubicar. ¿Sigue en la ventana?
+Es mi ex. Se quedó con una llave. Lo vi bajarse de una camioneta y me encerré acá. No la pude ubicar a la Vero. ¿Sigue en la ventanilla?
 
 `madrugada.llave.r1`
 > responde Nico
-Sí. Del otro lado del baño hay una puerta de chapa.
+Sí. Pasando el baño hay una puerta de chapa.
 
 `madrugada.vidrio.perdida`
 Seguía ahí, con las manos en los bolsillos. Miraba para adentro.
 
 `madrugada.pasos`
 > Mariana  /  Por teléfono
-Saqué el número del ticket. Voy a salir cuando él mire para adentro. Te golpeo dos veces, ¿sí?
+Menos mal que en el ticket estaba el número. Hacelo mirar para adentro que salgo. Te golpeo dos veces, ¿sí?
 
 `madrugada.pasos.r1`
 > responde Nico
@@ -2294,14 +2291,14 @@ Dos veces. Te espero.
 
 `madrugada.perdida`
 > Una voz  /  Desde el costado
-¡Nico! Soy la del Renault. Me escondí en el baño. Distraelo. Cuando vuelva a golpear dos veces, abrime.
+¡Nico, la del Renault! Estaba escondida en el baño. Tenémelo en la ventanilla. Cuando te golpee dos veces de vuelta, abrime.
 
 `madrugada.perdida.r1`
 > responde Nico
 Voy a la ventanilla. Quedate ahí.
 
 `madrugada.duda.r1`
-Mi vieja. Siempre llama a esta hora.
+Mi vieja. Llama para ver si estoy despierto.
 
 `madrugada.duda.r2`
 El encargado. Está por llegar.
@@ -2311,63 +2308,63 @@ El encargado. Está por llegar.
 
 `madrugada.duda`
 > El hombre
-¿Quién era? Me pareció escuchar la voz de mi mujer.
+¿Quién era? Me pareció que escuché a mi señora.
 
 `madrugada.duda.insiste`
 > El hombre, del otro lado del vidrio
 —Maestro… ¿Quién era?
 
 `madrugada.duda.se_cansa`
-Dejó de golpear. Se quedó parado contra el vidrio, mirando para adentro.
+Cuando paró de golpear se quedó ahí nomás, pegado al vidrio.
 
 `madrugada.f100`
 > El hombre
-No. —Se quedó mirándome sin parpadear—. ¿Quién te habló de una F-100?
+No. ¿De dónde sacaste vos lo de la F-100?
 
 `madrugada.f100.r1`
 > responde Nico
 Nadie. Pregunto.
 
 `madrugada.rejilla`
-Estaba parado abajo de la rejilla del baño, con el oído contra la pared.
+Tenía la oreja pegada a la pared, justo abajo de la rejilla del baño.
 
 `madrugada.chofer`
-Del auto se había bajado un tipo solo. No llegaba a ver quién iba atrás.
+Del auto lo vi bajar a él solo. Atrás no se veía bien.
 
 `madrugada.costado`
 [ Golpes del lado del baño ]
 
 `madrugada.duplicado`
 > El hombre
-Bueno, maestro. Antes de que me olvide, me falta la copia del vale. El del Renault. ¿Me lo pasás por abajo?
+Ah, maestro, antes que me olvide. Me debés la copia del vale del Renault. ¿Me la pasás por abajo?
 
 `madrugada.duplicado_f100`
 > El hombre
-Preguntás mucho vos. Buscame el vale del Renault, dale. En la copia que te quedaste figura la hora, ¿no?
+Qué preguntón que sos. Haceme una cosa, buscá el vale del Renault. En la copia tuya se lee bien la hora, ¿no?
 
 `madrugada.duplicado_relevo`
 > El hombre
-Mejor, así lo espero. Mientras tanto pasame un duplicado del vale del Renault, que en la copia de ella no se lee la hora.
+Ah, bueno, lo espero. Mientras tanto pasame un duplicado del vale del Renault. En el que le diste a ella no se lee la hora.
 
 `madrugada.duplicado.r1`
 > responde Nico
-Lo guardé con los del taller. Tendría que buscarlo.
+Lo guardé con los del taller. Dejame ver si lo encuentro.
 
 `madrugada.duplicado.r2`
 > responde Nico
-Los duplicados los da el encargado.
+Eso te lo tiene que dar el encargado.
 
 `madrugada.insiste_encargado`
 > El hombre
-Sergio me dijo que te lo pidiera a vos. Llamalo a la casa si querés. Decile que soy el que lo llamó por la chica.
+Pero si Sergio me dijo que te lo pida a vos. Llamalo a la casa. Decile que soy el que llamó antes por la chica.
 
 `madrugada.insiste_carpeta`
 > El hombre
-En la carpeta azul. Ahí los guardan ustedes. Mirá que yo cargaba acá cuando vos todavía ibas a la escuela.
+En la carpeta azul, fijate. Yo cargaba acá cuando vos todavía ibas a la escuela.
 
 `madrugada.insiste.r1`
 > responde Nico
-Primero necesito la firma de ella. ¿La llamás?
+Me tiene que firmar ella. ¿La llamás?
 
 `madrugada.insiste.r2`
 > responde Nico
@@ -2375,15 +2372,15 @@ Esperá ahí. Ahora te averiguo.
 
 `madrugada.firma`
 > El hombre
-Te dije que está durmiendo. ¿Para qué la vamos a despertar? Si querés te firmo yo, que tengo la misma letra.
+¿Para qué la vas a despertar por una firma? Dame la birome que te hago yo la de ella.
 
 `madrugada.espera_afuera`
 > El hombre
-Acá te espero. No voy a ir a ningún lado. Total, desde acá veo las dos puertas.
+Andá tranquilo. De acá veo las dos puertas.
 
 `madrugada.soltar_vale.r1`
 > responde Nico
-Dame un minuto, entonces.
+Bueno, dame un minuto.
 
 `madrugada.no_ibas_despertar`
 —¿No la ibas a despertar a las tres y media?
@@ -2395,20 +2392,20 @@ Dame un minuto, entonces.
 [ Dos golpes en la puerta de chapa ]
 
 `madrugada.vidrio.alarma`
-No se movía. La lluvia le chorreaba por la cara y no se la secaba.
+Le corría agua por la cara. Ni se la secaba.
 
 `madrugada.dos_golpes_puerta_2`
 [ Dos golpes en la puerta de servicio ]
 
 `madrugada.vidrio.golpes`
-Él también había escuchado los golpes. Giró la cabeza hacia el costado.
+Por cómo dio vuelta la cabeza me di cuenta de que los había escuchado él también.
 
 `madrugada.soy_yo_nico`
 —Soy yo, Nico. Por favor.
 
 `madrugada.puerta`
 > Una voz  /  Al otro lado de la chapa
-Nico, soy Mariana. Abrime. Está mirando para el otro lado.
+Nico, soy Mariana. Ahora, abrime ahora que no mira.
 
 `madrugada.puerta.r1`
 > responde Nico
@@ -2420,7 +2417,7 @@ Pedirle que espere
 
 `madrugada.negativa`
 > Nico
-La mano me temblaba. Del otro lado de la chapa se escuchaba cómo le castañeteaban los dientes.
+Apoyé la mano en el picaporte. A través de la chapa escuchaba cómo le castañeteaban los dientes.
 
 `madrugada.negativa.r1`
 > responde Nico
@@ -2431,11 +2428,11 @@ Abrirle
 Dejar la puerta cerrada
 
 `madrugada.quede_quieto_escuche`
-Me quedé quieto. Escuché cómo se alejaba. Del lado de la ruta venía una luz.
+No abrí. La escuché alejarse. Por la ruta venía una luz.
 
 `madrugada.quieto`
 > Nico
-Me quedé quieto. Escuché cómo se alejaba y después, otra vez, los dos golpes. Esta vez en el vidrio de adelante.
+No abrí. La escuché alejarse y al rato sentí dos golpes más. Los mismos, pero en el vidrio de adelante.
 
 `madrugada.quieto.r1`
 > responde Nico
@@ -2449,7 +2446,7 @@ Mariana se quedó al lado de los cajones.
 
 `madrugada.dos_golpes`
 > Mariana
-Dos golpes en el vidrio. Otros dos. —No le abras. Así golpeaba él cuando volvía de trabajar.
+Dos golpes en el vidrio. Y dos más. —No le abras, Nico. Así me tocaba el vidrio de casa cuando volvía del trabajo.
 
 `madrugada.dos_golpes.r1_pidio`
 > responde Nico
@@ -2469,14 +2466,14 @@ Mariana miraba el teléfono de la caja.
 —Nico. El fijo. Por favor.
 
 `madrugada.mariana_paso_lado`
-Mariana pasó al lado mío y fue hasta el fijo.
+Me pasó rozando para llegar al teléfono.
 
 `madrugada.mariana_colgo_vienen`
 Mariana colgó. —Ya vienen.
 
 `madrugada.marcar`
 > Fijo
-Al lado del teléfono estaban los dos números que había pegado Sergio con cinta.
+Sergio había pegado los dos números al lado del teléfono con un pedazo de cinta.
 
 `madrugada.marcar.r1`
 > responde Nico
@@ -2496,7 +2493,7 @@ Comisaría, buenas noches.
 
 `madrugada.comisaria.r1`
 > responde Nico
-Llamo de la YPN de la ruta, kilómetro 412. Hay un hombre afuera y una chica que necesita ayuda.
+Soy el playero de la YPN, ruta 3, kilómetro 412. Necesito que manden a alguien. Hay un tipo afuera buscando a una chica que me pidió ayuda.
 
 `madrugada.casa`
 > Sergio  /  Por teléfono
@@ -2504,11 +2501,11 @@ Llamo de la YPN de la ruta, kilómetro 412. Hay un hombre afuera y una chica que
 
 `madrugada.casa.r1`
 > responde Nico
-Hay un tipo afuera. Hay una chica que necesita ayuda.
+Sergio, vení. Hay un tipo acá afuera. Una chica me pidió ayuda.
 
 `madrugada.ayuda_viene.comisaria`
 > Comisaría  /  Por teléfono
-Ya sale un móvil. No le abra a nadie y quédese adentro.
+Ya le mandamos un móvil. Quédese adentro y no le abra a nadie.
 
 `madrugada.ayuda_viene.comisaria.r1`
 > responde Nico
@@ -2516,14 +2513,14 @@ Gracias.
 
 `madrugada.ayuda_viene.sergio`
 > Sergio  /  Por teléfono
-Voy para allá. Llamo yo a la comisaría. No abras el frente, ¿me escuchaste?
+Ya voy. De la comisaría me encargo yo. No me abras el frente, Nico. ¿Me escuchaste?
 
 `madrugada.ayuda_viene.sergio.r1`
 > responde Nico
 Sí.
 
 `madrugada.colgue_ahora_habia`
-Colgué. Ahora había que esperar.
+Colgué y me quedé a esperar al lado del teléfono.
 
 `madrugada.sobre_ruta_lejos`
 Sobre la ruta, lejos, se prendió una luz.
@@ -2537,11 +2534,11 @@ En la casa de atrás se prendió una luz.
 
 `madrugada.retirada.carpeta`
 > Retirada: si Nico le dijo que el vale estaba con los del taller
-Golpeó el vidrio con un dedo y señaló atrás mío, para el lado de la carpeta azul.
+Dio un golpecito en el vidrio y señaló la carpeta azul, atrás mío.
 
 `madrugada.retirada.relevo`
 > Retirada: si Nico le dijo que el encargado estaba por llegar
-Miró el reloj dos veces. Le había dicho que el encargado estaba por llegar.
+Miró el reloj dos veces. Yo le había dicho que el encargado ya llegaba.
 
 `madrugada.retirada.ronda`
 > Retirada: si Nico le habló en la ronda
@@ -2555,19 +2552,19 @@ Miró otra vez por encima de mi hombro, como cuando me preguntó si estaba solo.
 [ Dos golpes en la chapa. Los mismos dos golpes. ]
 
 `madrugada.retirada.voz`
-—Mariana. Ya sé que estás ahí adentro. Dale, que se hace tarde.
+—Mariana. Ya sé que estás ahí adentro. Vamos, dale, que se hace tarde.
 
 `madrugada.renault_doblo_hacia`
 El Renault dobló hacia la ruta sin prender las luces.
 
 `madrugada.vidrio.arqueo`
-Seguía parado contra el vidrio. No había parpadeado.
+Todavía estaba ahí. De cerca no le había visto pestañear ni una vez.
 
 `madrugada.escucho_portazo_lado`
 Se escuchó un portazo del lado del estacionamiento.
 
 `madrugada.habia_quedado_dormido`
-Me había quedado dormido con el anafe prendido. Lo apagué; la pava estaba tibia, por la mitad.
+Me había dormido con el anafe prendido. Lo apagué. A la pava le quedaba la mitad del agua, apenas tibia.
 
 `madrugada.corri_para_dejarla`
 Me corrí para dejarla pasar.
@@ -2578,10 +2575,10 @@ Me corrí para dejarla pasar.
 Carteles de cada final, el diario y la pantalla de cierre.
 
 `final.radio_0341`
-[ Radio Ruta ]  —…tres y cuarenta y uno en la ruta tres. Sigue la llovizna.
+[ Radio Ruta ]  —…tres y cuarenta y uno de la mañana. Sigue la llovizna en la tres.
 
 `final.planilla_relevo_seguia`
-La planilla de relevo seguía en el mostrador, con el renglón de novedades en blanco.
+En la planilla del mostrador me quedaba un renglón en blanco para las novedades.
 
 `final.planilla.titulo`
 YPN    /    Planilla de relevo
@@ -2598,7 +2595,7 @@ Firma de quien recibe   ____________
 
 `final.firma`
 > Planilla de relevo
-Entrega: Sergio, 00:48. Recibe: Nico. Novedades del turno: dejé un renglón para cada cosa y no me alcanzó.
+Entrega: Sergio, 00:48. Recibe: Nico. En «Novedades» empecé a escribir con letra chica. Igual tuve que dar vuelta la hoja.
 
 `final.firma.r1`
 > responde Nico
@@ -2606,11 +2603,11 @@ Anotar lo que pasó y firmar
 
 `final.arqueo`
 > Caja  /  Arqueo
-Treinta pesos de súper en la cuenta del taller. Afuera, alguien seguía parado contra el vidrio.
+Al taller le anoté treinta pesos de súper. Cuando levanté la vista, el tipo seguía contra el vidrio.
 
 `final.arqueo.efectivo`
 > Caja  /  Arqueo, si el camionero pagó
-Treinta pesos de súper en la cuenta del taller y $ {efectivo} en el cajón. Afuera, alguien seguía parado contra el vidrio.
+Treinta pesos de súper a la cuenta del taller. En el cajón, $ {efectivo}. Levanté la vista y el tipo seguía contra el vidrio.
 
 `final.arqueo.r1`
 > responde Nico
@@ -2621,7 +2618,7 @@ Cerrar la caja y terminar el turno
 Todavía no
 
 `final.arqueo.solo`
-No me moví de la caja. Afuera empezaba a clarear.
+Para cuando me animé a salir de atrás de la caja ya estaba aclarando.
 
 `final.diario.fecha_texto`
 VIERNES 17 DE NOVIEMBRE DE 2006
@@ -2639,123 +2636,123 @@ Salir
 Leer la planilla de relevo
 
 `final.amanecer.0341`
-El Renault salió sin prender las luces. El móvil llegó once minutos después y se quedó hasta que aclaró.
+Vi al Renault salir a la ruta sin luces. El patrullero tardó once minutos en llegar. Se quedó hasta que aclaró.
 
 `final.amanecer.0341_sergio`
-Sergio cruzó el playón con una linterna y el handy. El Renault ya doblaba hacia la ruta.
+Vi a Sergio cruzar el playón con la linterna y el handy. Para entonces el Renault ya estaba doblando hacia la ruta.
 
 `final.amanecer.0341_mariana`
-Llamó ella. Yo no me había movido de al lado de la caja. El Renault se fue antes de que llegara el móvil.
+Llamó ella. Yo seguía parado al lado de la caja. Para cuando llegó el patrullero, el Renault ya se había ido.
 
 `final.amanecer.0352_no_abrio`
-La encontraron sentada contra la chapa del baño, del lado de afuera. No me miró cuando pasó por la ventanilla.
+La encontraron sentada afuera, contra la puerta del baño. Cuando pasó por la ventanilla no me miró.
 
 `final.amanecer.oficial.ronda`
 > 04:10, primera mitad: si Nico le habló en la ronda
-Al oficial le conté que él había querido saber si yo estaba solo a esa hora.
+Lo primero que le conté al oficial fue que el tipo me había preguntado si yo estaba solo.
 
 `final.amanecer.oficial.sin_ronda`
 > 04:10, primera mitad: si Nico no le habló en la ronda
-El oficial me preguntó si él había dicho algo raro. Le dije que casi nada, que miraba para el depósito.
+El oficial quiso saber qué me había dicho el tipo. «Poco, casi nada. Miraba mucho para el depósito».
 
 `final.amanecer.oficial.carpeta`
 > 04:10, segunda mitad: si Nico le dijo dónde estaba el vale
-Le di el duplicado del vale. Estaba en la carpeta azul, donde le había dicho a él que estaba.
+Saqué de la carpeta azul el duplicado del vale y se lo di al oficial. El tipo sabía hasta el color de la carpeta.
 
 `final.amanecer.oficial.encargado`
 > 04:10, segunda mitad: si Nico le dijo que los duplicados los da el encargado
-Le di el duplicado del vale. A él le había dicho que eso lo daba el encargado, y nunca lo tuvo en la mano.
+Al oficial sí le di el duplicado del vale. Al tipo le había dicho que eso lo daba el encargado.
 
 `final.amanecer.0430_encaro`
-Al oficial le conté lo de la F-100 gris. Tito la tenía anotada en el libro de la gomería, con fecha del lunes.
+Le conté lo de la F-100 gris. Tito la tenía anotada en el libro de la gomería desde el lunes.
 
 `final.amanecer.0430_revelo`
-Nadie le había hablado de ninguna señora esa noche. La nombró él solo, del otro lado del vidrio.
+Recién ahí caí en que yo ni le había preguntado por ella. Fue él el que me dijo que la señora dormía atrás.
 
 `final.amanecer.0430_conto`
-Mariana no volvió a preguntarme por la alarma. Yo tampoco supe qué decirle.
+Tuve un rato para explicarle a Mariana por qué le había contado lo de la alarma. No me salió.
 
 `final.amanecer.0430_sergio`
 > Si Nico llamó a Sergio por el vale
-Sergio le contó al oficial que antes de la una lo había llamado un tipo a la casa, preguntando por una mujer en un Renault. Yo lo había llamado por el vale.
+Sergio contó que antes de la una un tipo lo había llamado a la casa preguntando por una mujer en un Renault. Ahí entendí por qué ya sabía de ella cuando lo llamé por el vale.
 
 `final.amanecer.hermana`
 > Si a las dos Mariana le contó de la hermana y no del viaje
-Mariana llamó a la Vero desde el fijo. No le contó nada de la noche. «Llego para el almuerzo», le dijo, y se tapó la cara con la mano.
+Mariana llamó a la Vero desde el fijo. «Llego para el almuerzo», le dijo. Se tapó la cara con una mano. De lo que había pasado no le dijo nada.
 
 `final.amanecer.panaderia_hermana`
-Mariana llamó a la panadería desde el fijo. «Má, soy yo. Avisale a la Vero». Se quedó escuchando un rato. «Sí, ya sé que siguen calientes».
+Desde el fijo llamó a la panadería. «Ma, soy yo. Avisale a la Vero». Escuchó un rato. «Sí, guardame dos. Ponémelos en la bolsita».
 
 `final.amanecer.panaderia`
-Mariana llamó a la panadería desde el fijo. «Má, soy yo». Se quedó escuchando un rato. «Sí, ya sé que siguen calientes».
+Desde el fijo llamó a la panadería. «Ma, soy yo». Se quedó escuchando un rato. «Sí, guardame dos. Ponémelos en la bolsita».
 
 `final.amanecer.0600`
-Sergio llegó con el termo lleno. Leyó la planilla dos veces, firmó abajo de la mía y me cebó un mate.
+Sergio vino con el termo lleno. Leyó dos veces lo que había escrito, firmó abajo y me pasó el primer mate.
 
 `final.amanecer.0600_relevo`
 > Si Nico le dijo al hombre que el encargado estaba por llegar
-Sergio llegó con el termo lleno. «¿Así que me estabas esperando?», dijo. Leyó la planilla dos veces, firmó abajo de la mía y me cebó un mate.
+«¿Así que me estabas esperando?», me dijo Sergio. Leyó dos veces lo que había escrito, firmó abajo y me pasó el primer mate.
 
 `final.amanecer.nombre`
 AMANECER
 
 `final.amanecer.frase_abrio`
-Mariana se fue a las siete, en un remís, con el ticket del taller en el bolsillo.
+A las siete le pedimos un remís a Mariana. Antes de subir se guardó el ticket del taller en el bolsillo.
 
 `final.amanecer.frase`
-A Mariana se la llevó el móvil. Nunca supe a dónde.
+A Mariana se la llevaron en el patrullero. Nunca supe adónde.
 
 `cierre.arqueo`
 > 05:40: la venta en efectivo del camionero, $ 6,70
-Terminé el arqueo. Treinta pesos de súper en la cuenta del taller y $ {efectivo} en efectivo: el Derbi y la Cola-Coca del camionero. Cerraba justo, al centavo.
+Treinta pesos de súper a la cuenta del taller. En efectivo, $ {efectivo} por el Derbi y la Cola-Coca del camionero. Me daba justo, al centavo.
 
 `cierre.arqueo.vuelto`
 > 05:40: si el camionero se fue sin esperar el vuelto
-Terminé el arqueo. Treinta pesos de súper en la cuenta del taller y $ {efectivo} en el cajón. Sobraban $ {sobra}: el vuelto que el camionero no esperó.
+Treinta pesos de súper a la cuenta del taller y $ {efectivo} en el cajón. Me sobraban $ {sobra}. Era el vuelto que no esperó el camionero.
 
 `cierre.arqueo.sin_efectivo`
 > 05:40: si el camionero se fue sin llevar nada
-Terminé el arqueo. Treinta pesos de súper en la cuenta del taller. En efectivo, nada: el cajón cerraba en cero.
+Anoté los treinta pesos de súper del taller. Volví a contar por las dudas. En efectivo, la caja cerraba en cero.
 
 `final.seguir.0546_carpeta`
 > Si Nico le dijo dónde estaba el vale
-Volví a pinchar el duplicado del Renault en la carpeta azul. Él sabía que estaba ahí. Se lo había dicho yo.
+Volví a guardar el duplicado en la carpeta azul. Me acordé de que el tipo sabía hasta el color de la carpeta.
 
 `final.seguir.0546_encargado`
 > Si Nico le dijo que los duplicados los da el encargado
-Guardé el duplicado del Renault abajo de la bandeja de la caja. A él le había dicho que eso lo daba el encargado.
+Metí el duplicado del Renault abajo de la bandeja de la caja. Al tipo le había dicho que eso lo daba el encargado.
 
 `final.seguir.0552_encaro`
-No le conté a nadie lo de la F-100. Al libro de la gomería no lo volví a abrir.
+Lo de la F-100 me lo guardé. Nunca más abrí el libro de la gomería.
 
 `final.seguir.0552_conto`
-Por la ventanilla le había contado lo de las tres y media. Traté de no pensarlo más.
+Traté de acordarme de las palabras que había usado. De la hora estaba seguro. Le había dicho tres y media.
 
 `final.seguir.0552_sergio`
 > Si Nico llamó a Sergio por el vale
-A las dos lo había llamado a Sergio por el vale. No le conté que esa noche me lo habían venido a pedir.
+Cuando lo llamé a Sergio por el vale, me explicó dónde guardarlo. Nunca le conté que después me lo vinieron a pedir.
 
 `final.seguir.0600_ronda`
 > Si Nico le habló en la ronda
-Sergio llegó con el termo. Me preguntó si había venido alguien. «Uno, que quería saber si yo estaba solo», le dije. Sergio se quedó mirando la ventanilla.
+«¿Y, vino alguien?», me preguntó Sergio mientras cebaba. «Uno que quería saber si yo estaba solo». Se quedó mirando la ventanilla.
 
 `final.seguir.0600_relevo`
 > Si Nico le dijo al hombre que el encargado estaba por llegar
-Sergio llegó con el termo. Le dije que lo había estado esperando toda la noche. Se rió. Le dije que había sido una noche tranquila.
+Le dije a Sergio que lo había estado esperando toda la noche. Se rió. Cuando me preguntó cómo me había ido le dije que lo más bien.
 
 `final.seguir.0600`
-Sergio llegó con el termo. Me preguntó cómo había ido. Le dije que había sido una noche tranquila.
+Sergio llegó con el termo y me preguntó cómo había ido la primera noche. «Bien», le dije. «Tranquilo».
 
 `final.seguir.nombre`
 SEGUÍ TRABAJANDO
 
 `final.seguir.frase`
-Todavía cobro de noche. Cuando golpean dos veces, tardo en abrir.
+Sigo haciendo noches. Cuando me golpean dos veces dejo pasar un rato antes de abrir.
 
 `final.diario.cuerpo`
-Su familia pidió colaboración para dar con el paradero de Mariana E., de 34 años. Fue vista por última vez en la madrugada del martes 14 en una estación de servicio del kilómetro 412. Viajaba en un Renault 9 blanco, patente BXR 406.
+La familia de Mariana E., de 34 años, solicita la colaboración de la comunidad para dar con su paradero. Fue vista por última vez en la madrugada del martes 14, en una estación de servicio del kilómetro 412 de la ruta 3. Viajaba en un Renault 9 blanco, dominio BXR 406.
 
-Su expareja declaró que esa noche ella siguió viaje sola. La causa fue caratulada como averiguación de paradero.
+Su ex pareja declaró que la mujer continuó viaje sola. Se iniciaron actuaciones por averiguación de paradero.
 
 `final.diario.regional`
 EL REGIONAL
@@ -3636,10 +3633,10 @@ mantené {tecla_usar} para seguir
 [{tecla_dejar}]  Dejar
 
 `ayuda.inspeccionar`
-[{tecla_inspeccionar}]  Inspeccionar
+[{tecla_inspeccionar}]  Acercar / alejar
 
 `ayuda.tirar`
-[Clic]  Tirar
+[Clic sostenido]  Tirar
 
 `ayuda.fuerza`
 Fuerza  {barra}
@@ -3890,8 +3887,8 @@ CAMINAR
 
 `pausa.controles.mano`
 CON ALGO EN LA MANO
-[Clic]  Tirar (sostenido, más fuerte)
-[{tecla_inspeccionar}]  Inspeccionar
+[Clic sostenido]  Tirar
+[{tecla_inspeccionar}]  Acercar / alejar
 [Mouse o {tecla_girar}]  Girar
 [Rueda]  Acercar
 [{tecla_enderezar}]  Enderezar
@@ -3907,6 +3904,7 @@ Mantené el clic para usarlos: no se tiran.
 ATAJOS
 [{tecla_celular}]  Celular
 [{tecla_ronda}]  Ronda
+[I / 0]  Bolsillos
 [F11]  Pantalla completa
 [Esc]  Pausa
 
@@ -4235,3 +4233,237 @@ Volver  [Esc]
 
 `ui.dialogo.seguir`
 {tecla_usar}
+
+
+## El Tala · kiosco
+
+`pueblo.timbre`
+Tocar el timbre
+
+`pueblo.timbre_aviso`
+Se oyó hasta el fondo de la casa.
+
+`pueblo.timbre_otra`
+Ya me había escuchado. Mejor no insistir.
+
+`pueblo.cartel`
+TOQUE TIMBRE
+
+
+## Vecinos de El Tala
+
+`vecinos.elvira`
+Elvira
+
+`vecinos.remisero`
+Remisero
+
+`vecinos.pasajero`
+Pasajero
+
+`vecinos.elvira_turno`
+¿Vos sos el que quedó en la estación? A Sergio le había dicho que me tocara el timbre. Mirá la hora que es y yo con la persiana a medio subir.
+
+`vecinos.elvira_turno.r1`
+Sí, hoy arranqué yo.
+
+`vecinos.elvira_gato`
+Al colorado no le des más mortadela, ¿eh? Te hace ese verso a vos y en diez minutos se lo hace al del remís.
+
+`vecinos.elvira_gato.r1`
+Mirá vos. Y yo que le creí.
+
+`vecinos.elvira_foto`
+¿Sabés qué me llama la atención? La cámara esa no salió del patio. Si hasta le saqué yo el rollo.
+
+`vecinos.elvira_foto.r1`
+¿Y la de la estación, entonces?
+
+`vecinos.remisero_motor`
+Correte un cachito que me tapás la luz. Ahí está. Mirá dónde se me vino a cortar el cable.
+
+`vecinos.remisero_motor.r1`
+Uh, perdón.
+
+`vecinos.remisero_viaje`
+Si volvés a la estación, andá por la banquina. Me crucé una camioneta de frente, sin una luz. De pedo la vi.
+
+`vecinos.remisero_viaje.r1`
+Gracias por avisar.
+
+`vecinos.remisero_gato`
+El gato es de la señora del almacén. Se viene a dormir acá arriba cuando paro el motor. Por eso le pego dos golpes antes de arrancar.
+
+`vecinos.remisero_gato.r1`
+Ah, con razón.
+
+`vecinos.pasajero_micro`
+Disculpá, ¿ya pasó el de la una? En la garita dice menos cuarto. La del almacén me dijo que a veces ni para.
+
+`vecinos.pasajero_micro.r1`
+Desde que estoy yo no pasó ninguno.
+
+`vecinos.pasajero_susto`
+Ah, ¿estás solo? Recién te iba a pedir que le avisaras al otro que ya me voy.
+
+`vecinos.pasajero_susto.r1`
+¿A qué otro?
+
+`vecinos.pasajero_vidrio`
+Al que estaba ahí, atrás tuyo. Bah, debe ser el reflejo mío. Disculpá.
+
+`vecinos.pasajero_vidrio.r1`
+Que te vaya bien.
+
+`vecinos.gato_prompt`
+Acariciar al gato
+
+`vecinos.gato_llegada`
+Con esa cara de hambre me había convencido hasta a mí.
+
+`vecinos.gato_mimos`
+Me dejó todos los pelos en el pantalón.
+
+
+## Un rato en la silla
+
+`descanso.adentro`
+Sentarme atrás del mostrador
+
+`descanso.afuera`
+Sentarme a mirar la lluvia
+
+`descanso.levantar`
+[Espacio]  Levantarme
+
+`descanso.fumar`
+[{tecla_tomar}]  Prender un pucho
+
+`descanso.pitada`
+[{tecla_tomar}]  Dar una pitada
+
+`descanso.apagar`
+[{tecla_dejar}]  Apagarlo
+
+`descanso.apagado`
+Lo apagué en el cenicero.
+
+`descanso.acercate`
+Me tenía que arrimar un poco más.
+
+`descanso.manos`
+Primero tenía que dejar lo que llevaba.
+
+`descanso.ahora_no`
+No me iba a sentar justo ahora.
+
+## El sobre de las fotos
+
+`paseo.subir`
+Subirme a la bici de Sergio
+
+`paseo.bajar`
+[{tecla_usar}]  Bajar   ·   [Espacio]  Luz   ·   [{bolso}]  Bolsillos
+
+`paseo.bici`
+La luz andaba. Había que darle un poco al pedal.
+
+`paseo.manos`
+Para subir tenía que dejar eso primero.
+
+`paseo.cerca`
+Me tenía que arrimar a la bici.
+
+`paseo.ahora_no`
+Justo ahora no podía dejar la estación.
+
+`paseo.llama`
+Sonaba el fijo. Sergio recién se había ido.
+
+`paseo.atender`
+Atender a la mujer que llamó
+
+`paseo.laura`
+Laura
+
+`paseo.telefono`
+¿Sergio ya se fue? Soy Laura, la de El Tala. Le dejé las fotos del cumple para mi vieja y se las olvidó ahí. ¿Te fijás si hay un sobre amarillo al lado del teléfono?
+
+`paseo.si`
+Sí, acá está. ¿Se lo alcanzo?
+
+`paseo.no`
+Estoy solo. Mejor que pase Sergio mañana.
+
+`paseo.direccion`
+Si salís, sí. Mi vieja es Elvira, la del kiosco. Agarrá por la banquina hasta el cartel de El Tala y doblá para el pueblo. Es la primera ventanita con luz, a mano derecha.
+
+`paseo.voy`
+Bueno, en un rato me doy una vuelta.
+
+`paseo.sobre`
+Guardar el sobre de Elvira
+
+`paseo.rotulo`
+ELVIRA
+
+`paseo.agenda`
+Guardé el sobre. La bici de Sergio estaba afuera, contra el vidrio.  [{bolso}]  Bolsillos
+
+`paseo.entregar`
+Darle las fotos a Elvira
+
+`paseo.entrega`
+Ay, ¿con esta lluvia te mandó? Dame, que se van a mojar. A ver… Mirá qué grande está el nene. Pará. ¿Y ésta?
+
+`paseo.ver`
+A ver, ¿me la deja?
+
+`paseo.revelado`
+Quedátela. Es la de ustedes, ¿no? Mirá, se ve hasta el cartel de la nafta. ¿Quién se habrá parado ahí enfrente a sacarles una foto?
+
+`paseo.volver`
+No sé. Gracias, Elvira. Me vuelvo.
+
+`paseo.guardada`
+Me guardé la foto en el bolsillo.  [{bolso}]  Ver la foto
+
+`paseo.regreso`
+De vuelta miré para la otra banquina. Desde ahí se veía clarito quién estaba en la caja.
+
+`paseo.titulo`
+BOLSILLOS
+
+`paseo.disponible`
+Sobre amarillo al lado del fijo, para Elvira. Es de la hija.
+
+`paseo.encargo`
+Sobre de fotos · Elvira, kiosco Los Primos
+
+Al salir del shop, a la derecha por la banquina. Doblar en el cartel de El Tala y seguir el tendido de luz. La ventanita del kiosco queda a la derecha.
+
+`paseo.foto`
+Foto suelta · Al dorso hay un número de revelado. Es el mismo que en las del cumpleaños.
+
+[3]  Mirar la foto
+
+`paseo.dorso`
+EL TALA    /    13 NOV 06    ·    24 DE 24
+
+`paseo.vacio`
+Vacío
+
+`paseo.usar`
+[1] y [2]  Guardar lo que tenés en la mano o sacarlo del bolsillo.
+
+`paseo.grande`
+Ahí no entraba. Podía guardar el atado, un encendedor, una golosina o una lata.
+
+`paseo.ocupado`
+Para sacar eso tenía que tener la mano libre.
+
+`paseo.sitio`
+Necesitaba un poco de lugar adelante.
+
+`paseo.atajo`
+[{bolso}]  Bolsillos
