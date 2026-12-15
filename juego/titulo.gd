@@ -1,6 +1,8 @@
 extends Node3D
 ## Planos de la portada. Cámara propia, cortes a negro y un auto que pasa por la ruta.
-## Sin ventana no arma nada: las pruebas no ven ni la cámara ni el auto.
+## También el plano de entrada a la noche: después del relato, Nico cruza el playón bajo la lluvia hacia
+## el vidrio donde lo espera Sergio, y la imagen se funde en sus ojos detrás del mostrador.
+## Sin ventana no arma nada: las pruebas no ven ni la cámara ni el auto (la entrada queda en un fundido).
 
 const PLANOS := [
 	# Arranca a la derecha del poste de luz de x = -16: a dos metros de la lente partía el cuadro en dos.
@@ -57,6 +59,23 @@ const PLANOS := [
 	},
 ]
 const CORTE := 1.25
+## Desde la banquina, detrás de Nico: la estación prendida en el medio de la lluvia.
+const ENTRADA := {
+	"id": "entrada",
+	"dur": 9.5,
+	"fov": 40.0,
+	"adentro": false,
+	"desde": [Vector3(-4.5, 1.6, -19.8), Vector3(-.7, 1.5, -6.2)],
+	"hasta": [Vector3(-3.7, 1.6, -18.5), Vector3(-.5, 1.45, -6.0)]
+}
+const LLEGADA := [Vector3(-3.0, 0, -16.2), Vector3(-1.5, 0, -9.6), Vector3(-.3, 0, -5.5)]
+## Apertura desde el negro del relato y fundido final hacia los ojos de Nico.
+const ABRE := 1.8
+const CIERRA := 1.0
+var entrando := false
+var _fin := 0.0
+var _saltar := false
+var _ocultos: Array[CanvasItem] = []
 var j
 var cam: Camera3D
 var activo := false
@@ -88,6 +107,7 @@ func montar(juego):
 	_lluvia()
 	# Refuerzo del foco del contenedor, que titila solo en su plano.
 	foco = j.g.light(self, Vector3(11.7, 2.5, 8.7), "#e9c98a", 0.0, 6.0)
+	j.ui.saltar_plano.connect(func(): _saltar = entrando)
 	hide()
 	set_process(false)
 
@@ -210,6 +230,9 @@ func parar():
 	cam.current = false
 	j.nico.cam.current = true
 	j.sonido.set_inside(j.interior(j.nico.position))
+	# Del menú a la estación (o al relato, que tapa esto) sin corte seco.
+	j.direccion.oscurecer(1.0)
+	j.direccion.fundir(0.0, .8)
 
 
 func _limpiar():
@@ -217,6 +240,74 @@ func _limpiar():
 	motor.stop()
 	if j.gente._actores.has("nico"):
 		j.gente.ocultar("nico")
+
+
+## Del relato a la noche. Con ventana, un plano de Nico llegando; sin ventana, solo el fundido.
+func entrada():
+	if j.ui.instantaneo:
+		return
+	var d = j.direccion
+	d.parar_fundidos()
+	if not listo or not j.gente._actores.has("nico"):
+		# El relato se apaga sobre la caja y la estación sube desde abajo.
+		d.oscurecer(1.0)
+		d.volumen(-18.0)
+		d.fundir(0.0, 1.4, .5)
+		d.sonar(0.0, 1.8, .3)
+		return
+	entrando = true
+	_saltar = false
+	t = 0.0
+	_fin = ENTRADA.dur
+	j.ui.plano()
+	# Sin reloj ni atajos sobre el plano; el aviso del relevo espera a que Nico esté adentro.
+	_ocultos.clear()
+	for c in [j.hud.reloj, j.hud.atajo]:
+		if c.visible:
+			c.hide()
+			_ocultos.append(c)
+	j.hud.set_process(false)
+	show()
+	set_process(true)
+	negro.albedo_color.a = 0.0
+	cam.fov = ENTRADA.fov
+	cam.current = true
+	j.sonido.set_inside(false)
+	gotas.visible = true
+	foco.light_energy = 0.0
+	var camino: Array = LLEGADA
+	var hacia: Vector3 = camino[1] - camino[0]
+	j.gente.ubicar("nico", camino[0], atan2(-hacia.x, -hacia.z))
+	j.gente.andar("nico", camino.slice(1), 1.3, PI)
+	d.oscurecer(1.0)
+	d.volumen(-20.0)
+	_encuadrar_plano(ENTRADA, 0.0)
+
+
+func _entrar(dt: float):
+	t += dt
+	if _saltar and _fin > t + CIERRA:
+		_fin = t + CIERRA
+	_encuadrar_plano(ENTRADA, minf(t / ENTRADA.dur, 1.0))
+	var cierre := smoothstep(_fin - CIERRA, _fin, t)
+	j.direccion.oscurecer(maxf(1.0 - smoothstep(.2, ABRE, t), cierre))
+	j.direccion.volumen(lerpf(-20.0, 0.0, smoothstep(0.0, ABRE + .6, t)) - 9.0 * cierre)
+	if t < _fin:
+		return
+	entrando = false
+	set_process(false)
+	j.gente.ocultar("nico")
+	hide()
+	cam.current = false
+	j.nico.cam.current = true
+	j.sonido.set_inside(j.interior(j.nico.position))
+	for c in _ocultos:
+		c.show()
+	_ocultos.clear()
+	j.hud.set_process(true)
+	j.ui.limpiar()
+	j.direccion.fundir(0.0, 1.3, .15)
+	j.direccion.sonar(0.0, 1.2)
 
 
 func _siguiente():
@@ -241,7 +332,10 @@ func _siguiente():
 
 
 func _encuadrar(u: float):
-	var p: Dictionary = PLANOS[indice]
+	_encuadrar_plano(PLANOS[indice], u)
+
+
+func _encuadrar_plano(p: Dictionary, u: float):
 	var e := lerpf(u, smoothstep(0.0, 1.0, u), .6)
 	var desde: Array = p.desde
 	var hasta: Array = p.hasta
@@ -255,6 +349,9 @@ func _encuadrar(u: float):
 
 
 func _process(dt: float):
+	if entrando:
+		_entrar(dt)
+		return
 	if not activo:
 		return
 	var p: Dictionary = PLANOS[indice]

@@ -7,6 +7,8 @@ signal atras
 signal pip(voz: String)
 signal saltar_corte
 signal relato_fin
+## E, Enter, Espacio o un clic durante un plano con cámara propia (la entrada a la noche, el cierre del final).
+signal saltar_plano
 ## Relato de entrada: un texto largo que se escribe a máquina, letra por letra.
 var relato_listo := false
 var _relato: Label
@@ -45,6 +47,11 @@ var _voz := ""
 ## quien venía pasando carteles con la E no se saltea el cierre ni arranca otra partida.
 var gracia := 0.0
 const GRACIA := 1.5
+## Los carteles negros entran y salen con un fundido: sobre la estación, sobre otro cartel o hacia la caja.
+const APARECE := .6
+const DESAPARECE := .9
+## El cartel en pantalla ya se leyó entero (o es un cartel de hora): al irse se funde en vez de cortar.
+var _fundir_salida := false
 const COBRE := Color("#f2ac6c")
 const MARFIL := Color("#f0e6d1")
 const TINTA := Color("#181e1a")
@@ -68,8 +75,18 @@ func montar(h):
 func limpiar():
 	escribiendo = false
 	if is_instance_valid(base):
-		base.visible = false
-		base.queue_free()
+		if modo == "corte" and _fundir_salida and not instantaneo:
+			# El cartel que se va queda encima un momento y se apaga solo; no se puede volver a tocar.
+			var viejo := base
+			_relato = null
+			var t := viejo.create_tween()
+			t.tween_property(viejo, "modulate:a", 0.0, DESAPARECE).set_trans(Tween.TRANS_SINE)
+			t.tween_callback(viejo.queue_free)
+		else:
+			base.visible = false
+			base.queue_free()
+	base = null
+	_fundir_salida = false
 	modo = ""
 	ficha = ""
 	muestras.clear()
@@ -86,10 +103,25 @@ func iniciar(tipo: String):
 	base.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	modo = tipo
+	_fundir_salida = false
 	hud.centro.visible = false
 	hud.prompt.visible = false
 	hud.texto.visible = false
 	seleccion = 0
+
+
+## Un cartel nuevo entra desde transparente sobre lo que haya debajo.
+func _aparecer():
+	_fundir_salida = true
+	if instantaneo:
+		return
+	base.modulate.a = 0.0
+	base.create_tween().tween_property(base, "modulate:a", 1.0, APARECE).set_trans(Tween.TRANS_SINE)
+
+
+## Un plano en el mundo con cámara propia: la interfaz queda vacía y el juego, quieto, hasta que termina.
+func plano():
+	iniciar("plano")
 
 
 func rotulo(
@@ -571,6 +603,7 @@ func relato(cabeza: String, cuerpo: String):
 	_relato_aviso.hide()
 	relato_listo = false
 	_relato_letras = -12.0
+	_fundir_salida = false
 	_relato.visible_characters = 0
 	if instantaneo:
 		_cerrar_relato()
@@ -599,6 +632,7 @@ func _escribir_relato(dt: float):
 
 func _cerrar_relato():
 	relato_listo = true
+	_fundir_salida = true
 	_relato.visible_characters = -1
 	_relato_aviso.show()
 	# El parpadeo vive en el rótulo: muere con él cuando cambia la pantalla.
@@ -612,6 +646,7 @@ func corte(hora: String, frase: String):
 	fondo(0, 0, 1152, 648, Color("#050708"))
 	hud.a_maquina(rotulo(hora, 0, 232, 1152, 80, 40, MARFIL, true))
 	hud.a_maquina(rotulo(frase, 35, 318, 1082, 64, 16, COBRE, true))
+	_aparecer()
 
 
 ## Diario de días después: una hoja sobre negro. Se pasa como un cartel.
@@ -634,6 +669,7 @@ func diario(fecha: String, titular: String, cuerpo: String):
 	fondo(316, 494, 520, 1, Color("#9d957f"))
 	rotulo(Copy.t("final.diario.cualquier_dato_comisaria"), 316, 500, 520, 22, 11, Color("#5b554a"))
 	rotulo(Copy.t("final.diario.seguir"), 0, 606, 1152, 24, 12, Color("#adb4a7"), true)
+	_aparecer()
 
 
 ## Pantalla de cierre del episodio: nombre del final, una frase de Nico y la vuelta al título.
@@ -662,6 +698,15 @@ func final(nombre: String, frase: String, lista: Array):
 
 
 func entrada(e: InputEvent):
+	if modo == "plano" and e.is_pressed() and not e.is_echo():
+		if e is InputEventKey and e.keycode == KEY_ESCAPE:
+			atras.emit()
+		elif (
+			(e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT)
+			or (e is InputEventKey and e.keycode in [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER])
+		):
+			saltar_plano.emit()
+		return
 	if modo == "corte" and is_instance_valid(_relato) and e.is_pressed() and not e.is_echo():
 		var seguir: bool = (
 			(e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT)

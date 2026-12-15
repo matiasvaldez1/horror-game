@@ -37,6 +37,10 @@ var tareas = preload("res://tareas.gd").new()
 var mostrador = preload("res://mostrador.gd").new()
 var conversacion = preload("res://conversacion.gd").new()
 var titulo = preload("res://titulo.gd").new()
+## Fundidos entre tramos y la cámara de los últimos cinco minutos (direccion.gd); el plano antes de los
+## carteles de cada final (plano_final.gd).
+var direccion = preload("res://direccion.gd").new()
+var plano_final = preload("res://plano_final.gd").new()
 var gomeria = preload("res://gomeria.gd").new()
 var clima = preload("res://clima.gd").new()
 var perro = preload("res://perro.gd").new()
@@ -125,6 +129,10 @@ func _ready():
 	mundo.add_child(gente)
 	mundo.add_child(titulo)
 	titulo.montar(self)
+	mundo.add_child(direccion)
+	direccion.montar(self)
+	mundo.add_child(plano_final)
+	plano_final.montar(self)
 	clima.montar(self)
 	if not "--sin-luces" in OS.get_cmdline_user_args():
 		luces = preload("res://luces.gd").new()
