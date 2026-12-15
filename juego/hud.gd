@@ -1,12 +1,15 @@
 extends Control
 const Copy = preload("res://copy.gd")
 
+var j
 var atajo: Label
 var prompt: Label
 var texto: Label
 var tiempo := 0.0
 var menu: ColorRect
 var controles_pausa: Label
+## La segunda columna de controles de la pausa: herramientas y atajos.
+var controles_atajos: Label
 var seguir: Button
 var boton_ajustes: Button
 var confirma: ColorRect
@@ -21,6 +24,7 @@ var panel: ColorRect
 var titulo: Label
 var parrafo: Label
 var video: TextureRect
+var volver: Label
 var cruz: ColorRect
 var reloj: Label
 var centro: ColorRect
@@ -30,7 +34,67 @@ var letra: FontFile = preload("res://fuentes/BarlowSemiCondensed-Medium.ttf")
 var maquina: FontFile = preload("res://fuentes/SpecialElite-Regular.ttf")
 var mono := SystemFont.new()
 var escala := 1.0
-const ESCALAS := {"Chico": .88, "Normal": 1.0, "Grande": 1.14}
+const ESCALAS := {"Chico": .88, "Normal": 1.0, "Grande": 1.14, "Muy grande": 1.35}
+## La ayuda, los avisos y el atajo no bajan de esto (en píxeles de 1152x648) en ningún tamaño.
+const MINIMO := 13
+## Usos de una acción después de los cuales la ayuda deja de nombrarla (el atajo de arriba, con uno).
+const APRENDIDO := 3
+## Dónde se centra la ayuda: con algo en la mano baja para no tapar el objeto. El aviso empieza en AVISO.
+const AYUDA_Y := 385.0
+const AYUDA_MANO_Y := 494.0
+const AVISO := 535.0
+## Avisos: el que está en pantalla, los que esperan y el texto que puso el HUD (si otro lo pisa a mano,
+## la cola se descarta).
+var actual := {}
+var cola: Array[Dictionary] = []
+var _puesto := ""
+var _previo := 0.0
+var _hueco := 0.0
+var fondo_aviso: ColorRect
+## Preferencias de Ajustes.
+var subtitulos := true
+var opacidad := 0.0
+var velocidad_texto := 1.0
+var rotulos_sonido := false
+var atajo_historia := false
+## Rótulos de sonido: arriba a la izquierda, debajo del reloj. [texto, segundos que le quedan].
+var sonidos: Label
+var _rotulos: Array = []
+var _fuentes := {}
+var _ids := {}
+var _dichos := {}
+var _radio := false
+## Prefijo del sonido → clave de ayuda.sonido.*: lo que se oye y pesa en la historia.
+const ROTULOS := [
+	["clima_trueno_cerca", "trueno_cerca"],
+	["clima_trueno_lejos", "trueno_lejos"],
+	["clima_chapa", "chapa"],
+	["perro_ladrido", "ladrido"],
+	["perro_lejos", "perro_lejos"],
+	["perro_grunido", "grunido"],
+	["perro_gemido", "gemido"],
+	["inq_f100", "f100"],
+	["inq_radio_hora", "radio_voz"],
+	["inq_agua", "agua"],
+	["canilla_chorro", "agua"],
+	["inq_timbre_uno", "timbre_uno"],
+	["inq_ripio", "ripio"],
+	["inq_bisagra", "bisagra"],
+	["pasos_afuera", "pasos"],
+	["nudillos", "nudillos"],
+	["golpes", "golpes"],
+	["golpe_tension", "golpe"],
+	["puerta_tension", "puerta"],
+	["portazo", "portazo"],
+	["rotura_vidrio", "vidrio"],
+	["motor", "motor"],
+	["bocina", "bocina"],
+	["alarma", "alarma"],
+	["timbre", "telefono"],
+	["sms", "sms"],
+	["persiana", "persiana"],
+	["gato", "gato"],
+]
 
 
 func rect(p, pos: Vector2, tam: Vector2, c: Color):
@@ -73,9 +137,10 @@ func boton(p, txt: String, y: float, fn: Callable) -> Button:
 
 
 # El tamaño base queda guardado para poder cambiar la escala desde Ajustes.
-func medida(c: Control, px: int):
+func medida(c: Control, px: int, minimo := 8):
 	c.set_meta(&"px", px)
-	c.add_theme_font_size_override("font_size", maxi(8, roundi(px * escala)))
+	c.set_meta(&"minimo", minimo)
+	c.add_theme_font_size_override("font_size", maxi(minimo, roundi(px * escala)))
 
 
 func a_maquina(l: Control) -> Control:
@@ -86,12 +151,13 @@ func a_maquina(l: Control) -> Control:
 func reescalar(raiz: Node, nueva: float):
 	escala = nueva
 	if raiz.has_meta(&"px") and raiz is Control:
-		medida(raiz, raiz.get_meta(&"px"))
+		medida(raiz, raiz.get_meta(&"px"), raiz.get_meta(&"minimo", 8))
 	for n in raiz.get_children():
 		reescalar(n, nueva)
 
 
 func montar(juego):
+	j = juego
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	# Los símbolos del celular y las flechas salen de una letra del sistema.
 	mono.font_names = PackedStringArray(["Menlo", "Consolas", "DejaVu Sans Mono", "monospace"])
@@ -99,16 +165,32 @@ func montar(juego):
 		if f.fallbacks.is_empty():
 			f.fallbacks = [mono]
 	reloj = a_maquina(rotulo(self, "03:17", Vector2(36, 20), Vector2(148, 35), 14))
-	atajo = rotulo(self, Copy.t("ayuda.tab_ronda"), Vector2(826, 20), Vector2(292, 35), 11)
+	atajo = rotulo(self, "", Vector2(676, 20), Vector2(442, 35), MINIMO)
 	atajo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	medida(atajo, MINIMO, MINIMO)
+	refrescar_atajo()
+	sonidos = rotulo(self, "", Vector2(36, 58), Vector2(460, 80), 14)
+	medida(sonidos, 14, MINIMO)
+	sonidos.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	sonidos.add_theme_constant_override("outline_size", 5)
+	sonidos.modulate = Color("#e6dcc4")
 	centro = rect(self, Vector2(573, 321), Vector2(6, 6), Color("#1b1610aa"))
 	cruz = rect(centro, Vector2.ONE, Vector2(4, 4), crema)
-	prompt = rotulo(self, "", Vector2(90, 366), Vector2(972, 32), 12, true)
-	texto = rotulo(self, "", Vector2(126, 535), Vector2(900, 70), 13, true)
+	fondo_aviso = rect(self, Vector2.ZERO, Vector2.ZERO, Color(0, 0, 0, 0))
+	prompt = rotulo(self, "", Vector2(90, 366), Vector2(972, 32), 14, true)
+	medida(prompt, 14, MINIMO)
+	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texto = rotulo(self, "", Vector2(126, AVISO), Vector2(900, 70), 15, true)
+	medida(texto, 15, MINIMO)
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Sobre la escena 3D el borde negro tiene que sostener la letra chica.
 	for l in [prompt, texto]:
 		l.add_theme_constant_override("outline_size", 5)
+	for n in juego.find_children("*", "AudioStreamPlayer3D", true, false):
+		_fuente(n)
+	for n in juego.find_children("*", "AudioStreamPlayer", true, false):
+		_fuente(n)
+	get_tree().node_added.connect(_fuente)
 	panel = rect(self, Vector2.ZERO, Vector2(1152, 648), Color("#06080bd8"))
 	titulo = a_maquina(rotulo(panel, "", Vector2(84, 60), Vector2(984, 46), 22, true))
 	titulo.modulate = naranja
@@ -119,7 +201,7 @@ func montar(juego):
 	video.size = Vector2(560, 420)
 	video.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	panel.add_child(video)
-	rotulo(panel, Copy.t("ayuda.volver"), Vector2(0, 560), Vector2(1152, 32), 13, true)
+	volver = rotulo(panel, Copy.t("ayuda.volver"), Vector2(0, 560), Vector2(1152, 32), 14, true)
 	cerrar()
 	menu = rect(self, Vector2.ZERO, Vector2(1152, 648), Color("#06090ceb"))
 	# Sobre la pantalla final el menú tapa sus botones: un clic que no cae en el menú no los toca.
@@ -151,7 +233,14 @@ func montar(juego):
 				if juego.dev:
 					juego.dev.abrir()
 		)
-	controles_pausa = rotulo(menu, "", Vector2(0, 448), Vector2(1152, 112), 13, true)
+	# Los controles van a los costados de los botones, agrupados por lo que Nico está haciendo.
+	controles_pausa = rotulo(menu, "", Vector2(44, 158), Vector2(350, 400), 13)
+	controles_atajos = rotulo(menu, "", Vector2(772, 158), Vector2(336, 400), 13)
+	for l in [controles_pausa, controles_atajos]:
+		l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_constant_override("line_spacing", 3)
+		l.modulate = Color("#e9dfca")
 	actualizar_controles(juego.nico.movimiento)
 	# «¿Seguro?» antes de volver al título o salir. Va en la raíz porque en la portada el HUD está oculto.
 	confirma = rect(juego, Vector2.ZERO, Vector2(1152, 648), Color("#06090cf2"))
@@ -167,7 +256,44 @@ func montar(juego):
 
 func actualizar_controles(movimiento: String):
 	if controles_pausa:
-		controles_pausa.text = Copy.t("pausa.controles", {"movimiento": movimiento})
+		controles_pausa.text = (
+			Copy.t("pausa.controles.caminar", {"movimiento": movimiento}) + "\n\n" + Copy.t("pausa.controles.mano")
+		)
+		controles_atajos.text = Copy.t("pausa.controles.herramientas") + "\n\n" + Copy.t("pausa.controles.atajos")
+	if volver:
+		volver.text = Copy.t("ayuda.volver")
+	refrescar_atajo()
+
+
+## Cuántas veces se usó una acción (persistente en ajustes.cfg). La ayuda que nombra una tecla se calla
+## cuando quien juega ya la conoce.
+func conoce(accion: String, veces := APRENDIDO) -> bool:
+	return j != null and j.ajustes.uso.get(accion, 0) >= veces
+
+
+func usado(accion: String):
+	if j:
+		j.ajustes.contar(accion)
+	if accion in ["celular", "ronda"]:
+		refrescar_atajo()
+
+
+## El atajo de arriba a la derecha: tenue, y cada tecla se va después de usarla una vez.
+func atajos(historia: bool):
+	atajo_historia = historia
+	refrescar_atajo()
+
+
+func refrescar_atajo():
+	if not atajo:
+		return
+	var partes: Array[String] = []
+	if atajo_historia and not conoce("celular", 1):
+		partes.append(Copy.t("ayuda.atajo.celular"))
+	if not conoce("ronda", 1):
+		partes.append(Copy.t("ayuda.atajo.ronda"))
+	atajo.text = "    ".join(partes)
+	atajo.modulate.a = .62
 
 
 func confirmar(fn: Callable):
@@ -192,63 +318,371 @@ func responder_confirma(si: bool):
 func tecla_confirma(k: int):
 	if k == KEY_ESCAPE:
 		responder_confirma(false)
-	elif k in [KEY_UP, KEY_W, KEY_DOWN, KEY_S, KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D, KEY_TAB]:
+	elif k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_TAB]:
 		(confirma_no if confirma_si.has_focus() else confirma_si).grab_focus()
 	elif k in [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
 		responder_confirma(confirma_si.has_focus())
 
 
-## W, S y E en la pausa, como en la portada y en «¿Seguro?». Las flechas, Enter y Espacio los maneja la GUI.
+## Caminar y usar en la pausa, como en la portada y en «¿Seguro?». turno.gd ya tradujo las teclas de
+## quien juega (nico.traducir): avanzar y retroceder llegan como flechas y usar como E. Enter y Espacio
+## los maneja la GUI.
 func tecla_menu(k: int) -> bool:
-	var actual := get_viewport().gui_get_focus_owner()
-	if not actual or not menu.is_ancestor_of(actual):
-		actual = null
-	if k in [KEY_W, KEY_S]:
-		if not actual:
+	var enfocado := get_viewport().gui_get_focus_owner()
+	if not enfocado or not menu.is_ancestor_of(enfocado):
+		enfocado = null
+	if k in [KEY_UP, KEY_DOWN]:
+		if not enfocado:
 			seguir.grab_focus()
 			return true
 		# El orden de foco recorre todo el árbol: se saltea lo que no es del menú.
-		var otro: Control = actual
+		var otro: Control = enfocado
 		for i in 64:
-			otro = otro.find_prev_valid_focus() if k == KEY_W else otro.find_next_valid_focus()
-			if not otro or otro == actual or menu.is_ancestor_of(otro):
+			otro = otro.find_prev_valid_focus() if k == KEY_UP else otro.find_next_valid_focus()
+			if not otro or otro == enfocado or menu.is_ancestor_of(otro):
 				break
-		if otro and otro != actual and menu.is_ancestor_of(otro):
+		if otro and otro != enfocado and menu.is_ancestor_of(otro):
 			otro.grab_focus()
 		return true
-	if k == KEY_E and actual is Button and not actual.disabled:
-		actual.pressed.emit()
+	if k == KEY_E and enfocado is Button and not enfocado.disabled:
+		enfocado.pressed.emit()
 		return true
 	return false
 
 
 func foco(a):
 	var r = a.get_meta("prompt") if is_instance_valid(a) and a.has_meta("prompt") else null
-	prompt.text = "[E]  " + str(r) if r != null and str(r) != "" else ""
-	cruz.color = naranja if prompt.text else crema
+	ayuda(tecla("usar") + str(r) if r != null and str(r) != "" else "", false)
 
 
-func aviso(txt: String, segundos: float = 3.0):
-	tiempo = segundos
-	texto.text = txt
+## «[E]  » con la tecla que eligió quien juega para la acción.
+func tecla(accion: String) -> String:
+	return "[%s]  " % (j.nico.rotulo(accion) if j else Copy.TECLAS["tecla_" + accion])
+
+
+## La ayuda de pantalla. Con algo en la mano baja; si no entra en un renglón crece hacia arriba y nunca
+## llega al aviso.
+func ayuda(txt: String, con_mano: bool):
+	prompt.text = txt
+	var alto := alto_ayuda()
+	prompt.size = Vector2(972, alto)
+	prompt.position.y = roundf((AYUDA_MANO_Y if con_mano else AYUDA_Y) - alto * .5)
+	cruz.color = naranja if txt != "" else crema
+
+
+## Alto del texto de la ayuda en su ancho y tamaño actuales.
+func alto_ayuda() -> float:
+	var fuente: Font = prompt.get_theme_font("font")
+	var px := prompt.get_theme_font_size("font_size")
+	if prompt.text == "":
+		return fuente.get_height(px)
+	var medida_texto := fuente.get_multiline_string_size(
+		prompt.text,
+		HORIZONTAL_ALIGNMENT_CENTER,
+		prompt.size.x,
+		px,
+		-1,
+		TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+	)
+	return maxf(medida_texto.y, fuente.get_height(px))
+
+
+## Lo que tarda en leerse un aviso: un poco más de un segundo más el texto a quince letras por segundo.
+static func lectura(txt: String) -> float:
+	return clampf(1.2 + txt.length() / 15.0, 2.2, 8.0)
+
+
+## Un aviso abajo. No pisa al que se está leyendo: si el nuevo es menos importante espera su turno, y si
+## pasa adelante, el cortado vuelve después. Dura según su largo (nunca menos que `segundos`).
+## Prioridad: 0 espera siempre, 1 lo normal, 2 urgente (el cortado no vuelve). Vacío, borra todo.
+func aviso(txt: String, segundos: float = 3.0, prioridad := 1):
+	# Un aviso vacío borra lo que hay y lo que esperaba.
+	if txt == "":
+		cola.clear()
+		_mostrar({"texto": "", "dura": 0.0, "prioridad": 1})
+		return
+	var nuevo := {"texto": txt, "dura": maxf(segundos, lectura(txt)), "prioridad": prioridad, "desde": _ahora()}
+	var leyendo := tiempo > .25 and _puesto != "" and texto.text == _puesto
+	if leyendo and txt == _puesto:
+		tiempo = maxf(tiempo, nuevo.dura)
+		return
+	if leyendo and prioridad < actual.get("prioridad", 1):
+		_encolar(nuevo)
+		return
+	if leyendo and prioridad < 2 and actual.get("prioridad", 1) >= 1:
+		var dura: float = actual.get("dura", 3.0)
+		if dura - tiempo < dura * .6:
+			var resto := actual.duplicate()
+			resto.dura = maxf(1.8, tiempo)
+			resto.desde = _ahora()
+			_encolar(resto, true)
+	_mostrar(nuevo)
+
+
+func _encolar(item: Dictionary, adelante := false):
+	for otro in cola:
+		if otro.texto == item.texto:
+			return
+	if adelante:
+		cola.push_front(item)
+	else:
+		cola.append(item)
+	while cola.size() > 3:
+		cola.pop_back()
+
+
+func _mostrar(item: Dictionary):
+	actual = item
+	tiempo = item.dura
+	_previo = tiempo
+	texto.text = item.texto
+	_puesto = texto.text
 	texto.modulate.a = 1.0
+	_hueco = 0.0
+
+
+func _ahora() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## ¿Se puede decir algo ya? Sin aviso en pantalla ni otros esperando.
+func libre() -> bool:
+	return tiempo <= .25 and cola.is_empty()
 
 
 func _process(dt):
 	if not menu.visible and not panel.visible:
+		# Alguien escribió el aviso a mano o lo cortó (una etapa nueva): lo que esperaba ya no corresponde.
+		if texto.text != _puesto or tiempo < _previo - dt - .05:
+			cola.clear()
+			_puesto = texto.text
+			actual = {"texto": texto.text, "dura": tiempo, "prioridad": 1}
 		tiempo = maxf(0, tiempo - dt)
+		_previo = tiempo
+		if tiempo <= 0.0 and not cola.is_empty():
+			_hueco += dt
+			if _hueco > .3:
+				var item: Dictionary = cola.pop_front()
+				if _ahora() - item.desde < 12.0:
+					_mostrar(item)
 		texto.modulate.a = minf(1.0, tiempo * 4)
+	texto.self_modulate.a = 1.0 if subtitulos else 0.0
+	_pintar_fondo()
+	_escuchar(dt)
+
+
+## El fondo del aviso: una franja a la medida del texto, con la opacidad de Ajustes.
+func _pintar_fondo():
+	var ver := opacidad > 0.0 and subtitulos and texto.visible and texto.text != "" and texto.modulate.a > .01
+	fondo_aviso.visible = ver
+	if not ver:
+		return
+	var fuente: Font = texto.get_theme_font("font")
+	var px := texto.get_theme_font_size("font_size")
+	var caja := fuente.get_multiline_string_size(
+		texto.text,
+		HORIZONTAL_ALIGNMENT_CENTER,
+		texto.size.x,
+		px,
+		-1,
+		TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+	)
+	var tam := Vector2(minf(caja.x, texto.size.x) + 28, caja.y + 10)
+	fondo_aviso.size = tam
+	fondo_aviso.position = texto.position + texto.size * .5 - tam * .5
+	fondo_aviso.color = Color(0, 0, 0, opacidad * .85 * texto.modulate.a)
+
+
+# --- Rótulos de sonido -----------------------------------------------------
+
+
+## Lo que suena con peso en la historia, escrito entre corchetes. El director puede pedir uno a mano.
+func rotular(clave: String, desde := Vector3.INF):
+	if not rotulos_sonido or not visible or (j and (j.pausa or j.ui.modo == "inicio")):
+		return
+	if _dichos.get(clave, -100.0) > _ahora() - 6.0:
+		return
+	_dichos[clave] = _ahora()
+	var lado := ""
+	if desde != Vector3.INF and j:
+		var cam: Camera3D = j.nico.cam
+		var hacia := cam.global_transform.affine_inverse() * desde
+		if hacia.z > 0 and absf(hacia.x) < hacia.z:
+			lado = "  ↓"
+		elif hacia.x < -.5:
+			lado = "  ←"
+		elif hacia.x > .5:
+			lado = "  →"
+	_rotulos.append([texto_sonido(clave) + lado, 4.0])
+	while _rotulos.size() > 3:
+		_rotulos.pop_front()
+	_pintar_rotulos()
+
+
+var _textos_sonido := {}
+
+
+func texto_sonido(clave: String) -> String:
+	if _textos_sonido.is_empty():
+		_textos_sonido = {
+			"trueno_cerca": Copy.t("ayuda.sonido.trueno_cerca"),
+			"trueno_lejos": Copy.t("ayuda.sonido.trueno_lejos"),
+			"chapa": Copy.t("ayuda.sonido.chapa"),
+			"ladrido": Copy.t("ayuda.sonido.ladrido"),
+			"perro_lejos": Copy.t("ayuda.sonido.perro_lejos"),
+			"grunido": Copy.t("ayuda.sonido.grunido"),
+			"gemido": Copy.t("ayuda.sonido.gemido"),
+			"f100": Copy.t("ayuda.sonido.f100"),
+			"radio_voz": Copy.t("ayuda.sonido.radio_voz"),
+			"radio_corta": Copy.t("ayuda.sonido.radio_corta"),
+			"agua": Copy.t("ayuda.sonido.agua"),
+			"timbre_uno": Copy.t("ayuda.sonido.timbre_uno"),
+			"ripio": Copy.t("ayuda.sonido.ripio"),
+			"bisagra": Copy.t("ayuda.sonido.bisagra"),
+			"pasos": Copy.t("ayuda.sonido.pasos"),
+			"nudillos": Copy.t("ayuda.sonido.nudillos"),
+			"golpes": Copy.t("ayuda.sonido.golpes"),
+			"golpe": Copy.t("ayuda.sonido.golpe"),
+			"puerta": Copy.t("ayuda.sonido.puerta"),
+			"portazo": Copy.t("ayuda.sonido.portazo"),
+			"vidrio": Copy.t("ayuda.sonido.vidrio"),
+			"motor": Copy.t("ayuda.sonido.motor"),
+			"bocina": Copy.t("ayuda.sonido.bocina"),
+			"alarma": Copy.t("ayuda.sonido.alarma"),
+			"telefono": Copy.t("ayuda.sonido.telefono"),
+			"sms": Copy.t("ayuda.sonido.sms"),
+			"persiana": Copy.t("ayuda.sonido.persiana"),
+			"gato": Copy.t("ayuda.sonido.gato"),
+		}
+	return _textos_sonido.get(clave, "")
+
+
+## Lo que la ayuda dice de una acción que es siempre igual (se calla cuando ya se aprendió).
+func ayuda_general(accion: String) -> String:
+	match accion:
+		"dejar":
+			return Copy.t("ayuda.dejar")
+		"inspeccionar":
+			return Copy.t("ayuda.inspeccionar")
+		"tirar":
+			return Copy.t("ayuda.tirar")
+		"girar":
+			return Copy.t("ayuda.girar")
+		"acercar":
+			return Copy.t("ayuda.acercar")
+		"enderezar":
+			return Copy.t("ayuda.enderezar")
+	return ""
+
+
+func _pintar_rotulos():
+	var lineas: Array[String] = []
+	for r in _rotulos:
+		lineas.append(r[0])
+	sonidos.text = "\n".join(lineas)
+
+
+## Anota las fuentes de sonido que se van creando (también las que cuelgan de otros nodos).
+func _fuente(n: Node):
+	if n is AudioStreamPlayer3D or n is AudioStreamPlayer:
+		_fuentes[n] = [false, null, 0.0]
+		# Las voces del perro se liberan al terminar: no quedan anotadas.
+		n.tree_exiting.connect(_olvidar.bind(n), CONNECT_ONE_SHOT)
+
+
+func _olvidar(n: Node):
+	_fuentes.erase(n)
+
+
+func _escuchar(dt: float):
+	if not _rotulos.is_empty():
+		for r in _rotulos:
+			r[1] -= dt
+		var antes := _rotulos.size()
+		_rotulos = _rotulos.filter(func(r): return r[1] > 0.0)
+		if _rotulos.size() != antes:
+			_pintar_rotulos()
+		sonidos.modulate.a = minf(1.0, _rotulos[-1][1] * 2.0) if not _rotulos.is_empty() else 0.0
+	sonidos.visible = rotulos_sonido and not menu.visible and not panel.visible
+	if not rotulos_sonido or not j or j.pausa or not j.sonido:
+		return
+	if _ids.is_empty() or _ids.size() < j.sonido._samples.size():
+		for clave in j.sonido._samples:
+			_ids[j.sonido._samples[clave]] = clave.trim_suffix("_loop")
+	var oido: Vector3 = j.nico.cam.global_position
+	for f in _fuentes.keys():
+		if not is_instance_valid(f):
+			_fuentes.erase(f)
+			continue
+		var antes: Array = _fuentes[f]
+		var suena: bool = f.playing and f.stream != null
+		var pos: float = f.get_playback_position() if suena else 0.0
+		# Un bucle que da la vuelta no vuelve a empezar.
+		var vuelta: bool = f.stream is AudioStreamWAV and f.stream.loop_mode != AudioStreamWAV.LOOP_DISABLED
+		var empieza: bool = suena and (not antes[0] or antes[1] != f.stream or (not vuelta and pos + .05 < antes[2]))
+		_fuentes[f] = [suena, f.stream, pos]
+		if not empieza:
+			continue
+		var id: String = _ids.get(f.stream, "")
+		var clave := _clave_sonido(id)
+		if clave == "":
+			continue
+		var donde := Vector3.INF
+		if f is AudioStreamPlayer3D:
+			donde = f.global_position
+			if f.volume_db < -50.0 or oido.distance_to(donde) > maxf(8.0, f.max_distance * .7):
+				continue
+		rotular(clave, donde)
+	# La radio que se corta sola (no la apagó Nico mirándola).
+	var radio = j.sonido.radio
+	if radio:
+		var mirando: bool = is_instance_valid(j.blanco) and str(j.blanco.get_meta("id", "")).begins_with("radio")
+		if _radio and not radio.encendida and not mirando:
+			rotular("radio_corta", radio.global_position)
+		_radio = radio.encendida
+
+
+static func _clave_sonido(id: String) -> String:
+	for r in ROTULOS:
+		if id.begins_with(r[0]):
+			return r[1]
+	return ""
 
 
 func leer(t: String, txt: String, imagen = null):
 	titulo.text = t
 	parrafo.text = txt
+	_acomodar_papel()
 	panel.visible = true
 	centro.visible = false
 	texto.visible = false
 	prompt.visible = false
 	video.visible = imagen != null
 	video.texture = imagen
+
+
+## Los papeles siguen el tamaño de letra; con «Muy grande» la hoja se agranda y, si aun así no entra,
+## la letra baja hasta caber.
+func _acomodar_papel():
+	var grande := escala > 1.2
+	parrafo.position = Vector2(136, 118) if grande else Vector2(196, 125)
+	parrafo.size = Vector2(880, 430) if grande else Vector2(760, 390)
+	var base := roundi(16 * escala)
+	var fuente: Font = parrafo.get_theme_font("font")
+	var px := base
+	while px > 13:
+		var caja := fuente.get_multiline_string_size(
+			parrafo.text,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			parrafo.size.x,
+			px,
+			-1,
+			TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+		)
+		if caja.y <= parrafo.size.y:
+			break
+		px -= 1
+	parrafo.add_theme_font_size_override("font_size", px)
 
 
 func cerrar():

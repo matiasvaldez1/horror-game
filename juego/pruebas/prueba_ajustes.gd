@@ -1,5 +1,7 @@
 extends SceneTree
 ## Prueba con entradas reales y preferencias aisladas de las del jugador.
+const Copy = preload("res://copy.gd")
+const Nico = preload("res://nico.gd")
 var fallos := 0
 var j
 var archivo := "user://prueba_ajustes_%s.cfg" % OS.get_process_id()
@@ -45,6 +47,69 @@ func tecla(k: Key):
 	root.push_input(evento, true)
 	evento.pressed = false
 	root.push_input(evento, true)
+
+
+func boton_mouse(indice: MouseButton):
+	var evento := InputEventMouseButton.new()
+	evento.button_index = indice
+	evento.pressed = true
+	root.push_input(evento, true)
+	evento.pressed = false
+	root.push_input(evento, true)
+
+
+func ficha(a, nombre: String):
+	clic(a.pestanas[nombre])
+	await process_frame
+
+
+func evento_tecla(k: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = k
+	e.physical_keycode = k
+	e.pressed = true
+	return e
+
+
+## Un ajustes.cfg de la 1.0 (sin teclas) y uno del trabajo en curso (con teclas, sin acciones) se leen
+## sin perder nada; lo nuevo queda de fábrica.
+func migracion(a):
+	a.valores = a.INICIAL.duplicate()
+	a.leer("res://pruebas/datos/ajustes_1_0.cfg")
+	var v: Dictionary = a.valores
+	verificar(
+		(
+			v.Master == 33
+			and v.Radio == 41
+			and v.campo == 72
+			and v.lineas
+			and v.movimiento == "WASD + IJKL"
+			and v.letra == "Grande"
+			and v.calidad == "Media"
+			and not v.balanceo
+		),
+		"migración 1.0: conserva lo guardado"
+	)
+	verificar(
+		v.teclas == a.INICIAL.teclas and v.acciones == Nico.ACCIONES and v.subtitulos and v.estetica == "PS2",
+		"migración 1.0: lo nuevo de fábrica"
+	)
+	a.valores = a.INICIAL.duplicate()
+	a.leer("res://pruebas/datos/ajustes_1_0_1_wip.cfg")
+	v = a.valores
+	verificar(
+		(
+			v.Master == 48
+			and v.movimiento == "personal"
+			and v.teclas == [KEY_UP, KEY_J, KEY_K, KEY_L]
+			and v.letra == "Chico"
+			and v.calidad == "Baja"
+			and v.acciones == Nico.ACCIONES
+		),
+		"migración del trabajo en curso"
+	)
+	a.valores = a.iniciales()
+	a.aplicar()
 
 
 func boton_menu(texto: String) -> Button:
@@ -124,6 +189,8 @@ func ejecutar():
 	clic(j.ui.botones[j.ui.opciones.find("Ajustes")])
 	await process_frame
 	verificar(a.visible and not j.ui.visible, "abrir desde portada")
+	verificar(a.ficha == "sonido" and a.controles.Master.is_visible_in_tree(), "abre en la ficha de sonido")
+	verificar(not a.controles.calidad.is_visible_in_tree(), "lo de otra ficha no se ve")
 	await foto("ajustes")
 	clic(a.controles.Master, .19)
 	var nivel: int = a.valores.Master
@@ -135,6 +202,13 @@ func ejecutar():
 	verificar(a.muestra.playing and a.muestra.bus == "Ambiente", "probar mezcla")
 	clic(a.controles.silencio)
 	verificar(AudioServer.is_bus_mute(0) and a.probar.disabled, "silenciar")
+	clic(a.controles.salida)
+	verificar(a.valores.salida == "auriculares", "salida de audio en auriculares")
+	await ficha(a, "controles")
+	verificar(
+		a.controles.movimiento.is_visible_in_tree() and not a.controles.Master.is_visible_in_tree(), "ficha controles"
+	)
+	await foto("ajustes_controles")
 	clic(a.controles.movimiento)
 	await process_frame
 	verificar(a.panel_teclas.visible, "abrir editor de teclas")
@@ -154,7 +228,7 @@ func ejecutar():
 		verificar(j.nico.teclas[i] == asignar[i] and a.capturando == -1, "tecla individual %d" % i)
 	verificar("↑ J K L" in j.hud.controles_pausa.text, "ayuda de pausa personalizada")
 	verificar(not a.teclas_validas([KEY_B, KEY_B, KEY_K, KEY_DOWN]), "repetida en disco")
-	verificar(not a.teclas_validas([KEY_W, KEY_E, KEY_S, KEY_D]), "reservada en disco")
+	verificar(not a.teclas_validas([KEY_W, KEY_E, KEY_S, KEY_D]), "una tecla de acción no camina")
 	verificar(not a.teclas_validas([KEY_A]), "lista incompleta")
 	var direcciones := [Vector3.FORWARD, Vector3.LEFT, Vector3.BACK, Vector3.RIGHT, Vector3.ZERO]
 	var codigos := asignar + [KEY_W]
@@ -171,17 +245,94 @@ func ejecutar():
 		soltar.pressed = false
 		Input.parse_input_event(soltar)
 		Input.flush_buffered_events()
+	# Las acciones también se reasignan: dejar pasa a la G, inspeccionar al clic del medio.
+	clic(a.acciones_botones.dejar)
+	verificar(a.capturando_accion == "dejar", "esperar la tecla de dejar")
+	tecla(KEY_G)
+	verificar(j.nico.acciones.dejar == KEY_G and a.capturando_accion == "", "dejar con la G")
+	verificar(Copy.t("ayuda.dejar") == "[G]  Dejar", "la ayuda lee la tecla nueva: " + Copy.t("ayuda.dejar"))
+	verificar(j.hud.tecla("dejar") == "[G]  ", "el formato de la ayuda con la tecla nueva")
+	clic(a.acciones_botones.inspeccionar)
+	boton_mouse(MOUSE_BUTTON_MIDDLE)
+	verificar(j.nico.acciones.inspeccionar == -MOUSE_BUTTON_MIDDLE, "inspeccionar con el clic del medio")
+	verificar("Clic medio" in Copy.t("ayuda.inspeccionar"), "el botón del mouse con nombre")
+	clic(a.acciones_botones.usar)
+	tecla(KEY_G)
+	verificar(j.nico.acciones.usar == KEY_E and a.capturando_accion == "usar", "usar no le saca la G a dejar")
+	tecla(KEY_J)
+	verificar(j.nico.acciones.usar == KEY_E, "usar no toma una tecla de caminar")
+	tecla(KEY_ENTER)
+	verificar(j.nico.acciones.usar == KEY_E, "Enter no se asigna")
+	esc()
+	verificar(a.capturando_accion == "" and a.panel_teclas.visible, "Esc cancela la acción")
+	clic(a.acciones_botones.correr)
+	tecla(KEY_CTRL)
+	verificar(j.nico.acciones.correr == KEY_CTRL, "apurar con Ctrl")
+	# Lo que se aprieta llega al juego con la tecla de fábrica; lo que quedó libre no hace nada.
+	var traducida = j.nico.traducir(evento_tecla(KEY_G))
+	verificar(traducida is InputEventKey and traducida.keycode == KEY_Q, "la G deja")
+	traducida = j.nico.traducir(evento_tecla(KEY_Q))
+	verificar(traducida is InputEventKey and traducida.keycode == KEY_NONE, "la Q ya no deja")
+	traducida = j.nico.traducir(evento_tecla(KEY_K))
+	verificar(traducida is InputEventKey and traducida.keycode == KEY_DOWN, "retroceder llega como flecha")
+	var medio := InputEventMouseButton.new()
+	medio.button_index = MOUSE_BUTTON_MIDDLE
+	medio.pressed = true
+	traducida = j.nico.traducir(medio)
+	verificar(
+		traducida is InputEventMouseButton and traducida.button_index == MOUSE_BUTTON_RIGHT, "el medio inspecciona"
+	)
+	var derecho := medio.duplicate() as InputEventMouseButton
+	derecho.button_index = MOUSE_BUTTON_RIGHT
+	traducida = j.nico.traducir(derecho)
+	verificar(
+		not (traducida is InputEventMouseButton and traducida.button_index == MOUSE_BUTTON_RIGHT), "el derecho ya no"
+	)
+	# Rótulos de teclas: la posición física se lee con la letra del teclado de quien juega.
+	verificar(Nico.nombre(KEY_SHIFT) == "Shift" and Nico.nombre(-MOUSE_BUTTON_RIGHT) == "Clic der.", "nombres fijos")
+	var esperado := "WASD"
+	if DisplayServer.get_name() != "headless":
+		esperado = ""
+		for k in [KEY_W, KEY_A, KEY_S, KEY_D]:
+			var leida := DisplayServer.keyboard_get_label_from_physical(k)
+			esperado += OS.get_keycode_string(leida if leida != KEY_NONE else k)
+	verificar(j.nico.rotular_esquema("WASD") == esperado, "WASD con las letras del teclado: " + esperado)
+	verificar(a.esquemas[0].text.ends_with(esperado), "el esquema rápido con las letras del teclado")
 	await foto("teclas")
 	esc()
 	verificar(a.visible and not a.panel_teclas.visible and a.controles.movimiento.has_focus(), "volver a Ajustes")
+	verificar("Ctrl" in a.resumen_teclas.text and "↑ J K L" in a.resumen_teclas.text, "resumen de teclas")
+	# Mouse: eje invertido y suavizado.
+	clic(a.controles.invertir_y)
+	var pitch: float = j.nico.cam.rotation.x
+	j.nico.mirar(Vector2(0, 10))
+	verificar(j.nico.cam.rotation.x > pitch, "eje vertical invertido")
+	j.nico.mirar(Vector2(0, -10))
+	clic(a.controles.invertir_y)
+	clic(a.controles.suavizado, .6)
+	verificar(j.nico.suavizado > .3, "suavizado del mouse")
+	var yaw: float = j.nico.rotation.y
+	j.nico.mirar(Vector2(100, 0))
+	verificar(is_equal_approx(j.nico.rotation.y, yaw), "con suavizado la mirada no salta")
+	j.nico._process(.05)
+	verificar(j.nico.rotation.y < yaw and j.nico.rotation.y > yaw - 100 * j.nico.sensibilidad, "llega de a poco")
+	for i in 60:
+		j.nico._process(.05)
+	verificar(is_equal_approx(j.nico.rotation.y, yaw - 100 * j.nico.sensibilidad), "y llega entera")
+	clic(a.controles.suavizado, 0)
+	verificar(j.nico.suavizado == 0.0, "sin suavizado")
+	clic(a.controles.sensibilidad, .8)
+	verificar(j.nico.sensibilidad > .004, "sensibilidad")
+	await ficha(a, "imagen")
+	verificar(a.controles.calidad.is_visible_in_tree(), "ficha imagen")
+	await foto("ajustes_imagen")
 	clic(a.controles.intensidad, .4)
 	verificar(j.nico.intensidad_balanceo > .25 and j.nico.intensidad_balanceo < .55, "balanceo graduable")
 	clic(a.controles.lineas)
 	verificar(j.pantalla.material != null and j.pantalla.material.get_shader_parameter("trama") > 0, "efecto de TV")
 	clic(a.controles.balanceo)
 	clic(a.controles.campo, .85)
-	clic(a.controles.sensibilidad, .8)
-	verificar(not j.nico.balanceo and j.nico.cam.fov > 75 and j.nico.sensibilidad > .004, "cámara")
+	verificar(not j.nico.balanceo and j.nico.cam.fov > 75 and j.nico.cabeceo < 1.0, "cámara")
 	# Alta, Media, Baja: sin multimuestreo ni sombras y la vista al 75 %.
 	clic(a.controles.calidad)
 	verificar(a.valores.calidad == "Media" and j.vista.msaa_3d == Viewport.MSAA_2X, "calidad media")
@@ -199,6 +350,50 @@ func ejecutar():
 		"calidad baja"
 	)
 	verificar(j.luces.nivel == "bajo" and not j.luces.env.glow_enabled and not j.luces.reflejo_activo, "luces en baja")
+	# Efectos retro: sin la estética del paquete de arte, la vista y su filtro.
+	clic(a.controles.estetica)
+	verificar(a.valores.estetica == "Suave", "estética suave")
+	if not (j.luces and j.luces.has_method("estetica")):
+		verificar(j.pantalla.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR, "suave filtra la vista")
+		clic(a.controles.estetica)
+		verificar(j.vista.size == Vector2i(864, 486), "nítida dibuja al doble: " + str(j.vista.size))
+		clic(a.controles.estetica)
+		verificar(
+			j.pantalla.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and j.vista.size == Vector2i(432, 243),
+			"vuelve a PS2"
+		)
+	else:
+		a.cambiar("estetica", "PS2")
+	# Menos destellos: relámpagos tenues, alertas sin picos, menos cabeceo.
+	clic(a.controles.destellos)
+	var alertas := AudioServer.get_bus_index("Alertas")
+	verificar(
+		j.clima.tenue < .5 and j.nico.cabeceo < .5 and AudioServer.get_bus_effect_count(alertas) > 0, "menos destellos"
+	)
+	j.clima.relampago(true)
+	for i in 6:
+		j.clima._process(.016)
+	verificar(j.clima.destello * j.clima.tenue < .35, "el fogonazo llega tenue")
+	clic(a.controles.destellos)
+	verificar(j.clima.tenue == 1.0 and AudioServer.get_bus_effect_count(alertas) == 0, "destellos de vuelta")
+	# Texto: subtítulos, fondo, velocidad, rótulos y Muy grande.
+	await ficha(a, "texto")
+	await foto("ajustes_texto")
+	clic(a.controles.subtitulos)
+	verificar(not j.hud.subtitulos and not a.controles.fondo.editable, "subtítulos apagados")
+	clic(a.controles.subtitulos)
+	clic(a.controles.fondo, .5)
+	verificar(j.hud.opacidad > .3 and j.hud.opacidad < .7, "fondo de los subtítulos")
+	clic(a.controles.velocidad)
+	clic(a.controles.velocidad)
+	verificar(a.valores.velocidad == "instante" and j.hud.velocidad_texto == 0.0, "texto al instante")
+	clic(a.controles.rotulos)
+	verificar(j.hud.rotulos_sonido, "rótulos de sonido")
+	for i in 2:
+		clic(a.controles.letra)
+	verificar(a.valores.letra == "Muy grande" and is_equal_approx(j.hud.escala, 1.35), "Muy grande")
+	verificar(j.hud.prompt.get_theme_font_size("font_size") >= 18 and j.nico.lupa < 37.0, "la ayuda y la lupa crecen")
+	await foto("ajustes_muy_grande")
 	esc()
 	verificar(not a.visible and j.ui.visible and j.ui.modo == "inicio" and not a.muestra.playing, "volver a portada")
 	await j.apagar_audio_de_prueba()
@@ -217,6 +412,29 @@ func ejecutar():
 		"persistencia de controles y filtro"
 	)
 	verificar(j.luces.nivel == "bajo" and not j.luces.env.glow_enabled, "las luces arrancan con la calidad guardada")
+	verificar(
+		(
+			j.nico.acciones.dejar == KEY_G
+			and j.nico.acciones.inspeccionar == -MOUSE_BUTTON_MIDDLE
+			and j.nico.acciones.correr == KEY_CTRL
+			and Copy.t("ayuda.dejar") == "[G]  Dejar"
+		),
+		"persistencia de las acciones"
+	)
+	verificar(
+		(
+			a.valores.letra == "Muy grande"
+			and is_equal_approx(j.hud.escala, 1.35)
+			and a.valores.rotulos
+			and a.valores.velocidad == "instante"
+			and a.valores.salida == "auriculares"
+		),
+		"persistencia de lectura y sonido"
+	)
+	# Las ayudas aprendidas se recuerdan entre partidas.
+	for i in 3:
+		j.hud.usado("dejar")
+	verificar(j.hud.conoce("dejar") and not j.hud.conoce("tirar"), "la ayuda aprende")
 	verificar(AudioServer.bus_count == j.sonido.buses(), "sin duplicar canales")
 	j.historia.ritmo = ""
 	clic(j.ui.botones[0])
@@ -230,6 +448,16 @@ func ejecutar():
 	esc()
 	await process_frame
 	verificar(j.pausa, "pausa durante la intro")
+	# Con el esquema propio la pausa se recorre con las teclas de caminar: ↑ y K. La S ya no hace nada.
+	j.hud.seguir.grab_focus()
+	tecla(KEY_K)
+	verificar(j.hud.boton_ajustes.has_focus(), "retroceder (K) baja en la pausa")
+	tecla(KEY_S)
+	verificar(j.hud.boton_ajustes.has_focus(), "la S libre no mueve la pausa")
+	tecla(KEY_UP)
+	verificar(j.hud.seguir.has_focus(), "avanzar (↑) sube en la pausa")
+	verificar("[G]  Dejar" in j.hud.controles_pausa.text, "la pausa muestra la tecla de dejar")
+	verificar("[Esc]  Pausa" in j.hud.controles_atajos.text, "los atajos van en otra columna")
 	# Sobre un cartel el fondo sigue negro y no hay «Volver a la caja».
 	verificar(j.ui.visible and j.ui.modo == "corte", "la pausa sobre el cartel destapa el mundo")
 	verificar(j.hud.boton_caja.disabled, "«Volver a la caja» sobre un cartel")
@@ -245,6 +473,7 @@ func ejecutar():
 	clic(j.hud.boton_ajustes)
 	await process_frame
 	verificar(a.visible and j.pausa, "abrir desde pausa")
+	await ficha(a, "imagen")
 	verificar(
 		not a.valores.pantalla and a.controles.pantalla.text == "No", "salir de pantalla completa desde el sistema"
 	)
@@ -266,6 +495,8 @@ func ejecutar():
 		j.nico.teclas == [KEY_W, KEY_A, KEY_S, KEY_D] and "WASD" in j.hud.controles_pausa.text, "restablecer movimiento"
 	)
 	verificar(a.valores == a.iniciales() and not AudioServer.is_bus_mute(0), "restablecer")
+	verificar(j.nico.acciones == Nico.ACCIONES and Copy.t("ayuda.dejar") == "[Q]  Dejar", "restablecer las acciones")
+	verificar(not j.hud.conoce("dejar") and is_equal_approx(j.hud.escala, 1.0), "restablecer las ayudas y la letra")
 	verificar(j.vista.size == Vector2i(576, 324) and j.clima._rayo.shadow_enabled, "restablecer la calidad")
 	verificar(j.luces.nivel == "alto" or a.valores.calidad != "Alta", "restablecer las luces")
 	for b in a.get_children():
@@ -297,6 +528,7 @@ func ejecutar():
 	j.poner_pausa(true)
 	verificar(not j.hud.boton_caja.disabled, "«Volver a la caja» en el turno")
 	j.poner_pausa(false)
+	migracion(a)
 	await j.apagar_audio_de_prueba()
 	await create_timer(.15).timeout
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(archivo))

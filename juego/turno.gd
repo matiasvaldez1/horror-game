@@ -60,6 +60,7 @@ var lectura := ""
 var espera := .0
 var pausa := false
 var prueba := false
+var _giro_contado := false
 
 
 func _ready():
@@ -353,14 +354,16 @@ func rotulo(b) -> String:
 	return "" if r == null else str(r).strip_edges()
 
 
-# Arma la línea de ayuda con lo que se mira y lo que hay en la mano.
+# Arma la línea de ayuda con lo que se mira y lo que hay en la mano. Lo que es siempre igual (dejar,
+# tirar, inspeccionar, girar) se deja de nombrar cuando ya se usó unas veces: queda lo de este momento.
 func pista():
 	var mano = objetos.mano
 	var texto := ""
+	var usar: String = hud.tecla("usar")
 	if historia.activo and blanco and not mano:
 		var guion: String = historia.texto_accion(str(blanco.get_meta("id", "")))
 		if guion != "":
-			texto = "[E]  " + guion
+			texto = usar + guion
 	var junto: String = tareas.accion(mano, blanco)
 	if junto == "":
 		junto = mate.accion(mano, blanco)
@@ -369,8 +372,8 @@ func pista():
 	if junto == "":
 		junto = utileria.accion(mano, blanco)
 	if junto != "" and blanco and (not mano or not objetos.es_objeto(blanco) or blanco != mano):
-		texto = "[E]  " + junto
-		if junto == Copy.t("tareas.prompt.reponer"):
+		texto = usar + junto
+		if junto == Copy.t("tareas.prompt.reponer") and not hud.conoce("reponer"):
 			texto += "  ·  " + Copy.t("ayuda.mantene_para_seguir")
 	# Lo que la lista muestra sin [E]: blancos de herramientas o cosas que esperan otro objeto.
 	var indicio: String = tareas.indicio(mano, blanco) if texto == "" else ""
@@ -385,36 +388,37 @@ func pista():
 		elif indicio != "":
 			partes.append(indicio)
 		elif blanco is Area3D and not muda and rotulo(blanco) != "":
-			partes.append("[E]  " + rotulo(blanco))
+			partes.append(usar + rotulo(blanco))
 		var r: String = mate.uso(mano) if mate.uso(mano) != "" else utileria.uso(mano)
 		if r != "":
-			partes.append("[R]  " + r)
+			partes.append(hud.tecla("tomar") + r)
 		elif texto == "" and mate.indicio(mano) != "":
 			partes.append(mate.indicio(mano))
+		var generales: Array[String] = []
 		if tareas.clic(mano) != "":
 			# Con herramienta, una sola instrucción: el clic sostenido o el paso que falta.
 			var herramienta: String = tareas.instruccion(mano, blanco)
 			if herramienta != "":
 				partes.append(herramienta)
 			if not (muda and indicio == ""):
-				partes.append(Copy.t("ayuda.q_dejar"))
+				generales.append("dejar")
 		elif objetos.carga >= 0.0:
 			var n := clampi(roundi(objetos.carga / .8 * 8), 0, 8)
 			partes.append(Copy.t("ayuda.fuerza", {"barra": "▮".repeat(n) + "▯".repeat(8 - n)}))
 		elif objetos.mirando:
-			partes.append(Copy.t("ayuda.mouse_girar_rueda"))
+			generales.append_array(["girar", "acercar", "enderezar"])
 		else:
-			partes.append(Copy.t("ayuda.clic_tirar_clic"))
+			generales.append_array(["dejar", "inspeccionar", "tirar"])
+		for accion in generales:
+			if not hud.conoce(accion):
+				partes.append(hud.ayuda_general(accion))
 		texto = "    ".join(partes)
 	elif texto == "" and blanco:
 		if indicio != "":
 			texto = indicio
 		elif rotulo(blanco) != "":
-			texto = "[E]  " + rotulo(blanco)
-	hud.prompt.text = texto
-	# Con algo en la mano la ayuda baja para no tapar el objeto.
-	hud.prompt.position.y = 476 if mano else 369
-	hud.cruz.color = hud.naranja if texto != "" else hud.crema
+			texto = usar + rotulo(blanco)
+	hud.ayuda(texto, mano != null)
 
 
 func _notification(what):
@@ -474,6 +478,9 @@ func temporizador(segundos: float) -> Signal:
 func _input(event):
 	if not is_node_ready():
 		return
+	# Las teclas que eligió quien juega vuelven a las de fábrica: de acá para abajo E es usar, Q dejar,
+	# Tab la ronda y caminar llega como flechas (los menús las siguen).
+	event = nico.traducir(event)
 	# Soltar la E corta la reposición sostenida, pase lo que pase en pantalla.
 	if event is InputEventKey and event.keycode == KEY_E and not event.pressed:
 		tareas.soltar_e()
@@ -545,11 +552,18 @@ func _input(event):
 	if event is InputEventMouseMotion:
 		if mano and objetos.mirando:
 			objetos.rotar(event.screen_relative)
+			# Girar con el mouse cuenta una vez por inspección para la ayuda.
+			if not _giro_contado:
+				_giro_contado = true
+				hud.usado("girar")
 		else:
 			nico.mirar(event.screen_relative)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		if mano:
 			objetos.inspeccionar(event.pressed)
+			if event.pressed:
+				hud.usado("inspeccionar")
+				_giro_contado = false
 		else:
 			nico.enfocar = event.pressed
 	# Con las manos libres, la rueda y Z X sobre la radio giran sus perillas.
@@ -587,6 +601,7 @@ func _input(event):
 					tareas.soltar_e()
 				else:
 					objetos.tirar()
+					hud.usado("tirar")
 			return
 		if (
 			event is InputEventMouseButton
@@ -596,17 +611,22 @@ func _input(event):
 			# Con Shift la rueda gira de a quince grados. Sola, acerca o aleja.
 			if event.shift_pressed:
 				objetos.girar(PI / 12 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -PI / 12)
+				hud.usado("girar")
 			else:
 				objetos.acercar(-.04 if event.button_index == MOUSE_BUTTON_WHEEL_UP else .04)
+				hud.usado("acercar")
 			return
 		if tecla and event.keycode in [KEY_Z, KEY_X]:
 			objetos.girando = 1.0 if event.keycode == KEY_Z else -1.0
+			hud.usado("girar")
 			return
 		if tecla and event.keycode == KEY_T:
 			objetos.enderezar()
+			hud.usado("enderezar")
 			return
 		if tecla and event.keycode == KEY_Q:
 			objetos.soltar()
+			hud.usado("dejar")
 			return
 		if tecla and event.keycode == KEY_R:
 			if not utileria.tomar(mano):
@@ -614,7 +634,9 @@ func _input(event):
 			return
 	if tecla and event.keycode == KEY_C and historia.activo:
 		historia.celular()
+		hud.usado("celular")
 	elif tecla and event.keycode == KEY_TAB:
+		hud.usado("ronda")
 		if historia.activo:
 			historia.ronda()
 		else:
@@ -623,12 +645,15 @@ func _input(event):
 		# Con el mate en la boca la E no hace nada: ni ceba ni lo suelta. Para soltarlo está la Q.
 		if objetos.sorbiendo():
 			return
+		if tareas.accion(mano, blanco) == Copy.t("tareas.prompt.reponer"):
+			hud.usado("reponer")
 		if not _usar_con_mano(mano):
 			# Telemetría: con algo en la mano, E sobre un blanco que no lo acepta.
 			if is_instance_valid(blanco) and blanco != mano and blanco.has_meta("id"):
 				registro.fallida(historia, str(mano.get_meta("id", "")), str(blanco.get_meta("id")))
 			if not tareas.bloquea(mano, blanco):
 				objetos.soltar()
+				hud.usado("dejar")
 	elif click or (tecla and event.keycode == KEY_E):
 		registro.intentos += 1
 		if is_instance_valid(blanco):

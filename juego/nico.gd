@@ -1,4 +1,5 @@
 extends CharacterBody3D
+const Copy = preload("res://copy.gd")
 signal pisada
 var cam := Camera3D.new()
 var altura := 1.7
@@ -8,9 +9,41 @@ var fase := 0.0
 var enfocar := false
 var balanceo := true
 var intensidad_balanceo := 1.0
+## Esquema de Ajustes («WASD», «WASD + IJKL», «WASD + ↑↓←→» o «personal») y cómo se lee en este teclado.
+var esquema := "WASD"
 var movimiento := "WASD"
 const GIROS := {KEY_RIGHT: Vector2.RIGHT, KEY_LEFT: Vector2.LEFT, KEY_DOWN: Vector2.DOWN, KEY_UP: Vector2.UP}
+const FLECHAS := {KEY_UP: "↑", KEY_LEFT: "←", KEY_DOWN: "↓", KEY_RIGHT: "→"}
 var teclas: Array = [KEY_W, KEY_A, KEY_S, KEY_D]
+## Lo que se reasigna en Ajustes además de caminar. Un número positivo es una tecla física (la posición,
+## no la letra: en AZERTY la Q de fábrica es la A); uno negativo, un botón del mouse (-2, el clic derecho).
+## El valor de fábrica es también la tecla con que el resto del juego reconoce la acción: traducir()
+## convierte lo que se apretó en esa tecla, y turno.gd, hud.gd y pantallas.gd no se enteran del cambio.
+const ACCIONES := {
+	"usar": KEY_E,
+	"tomar": KEY_R,
+	"dejar": KEY_Q,
+	"inspeccionar": -MOUSE_BUTTON_RIGHT,
+	"girar": KEY_Z,
+	"girar_otro": KEY_X,
+	"enderezar": KEY_T,
+	"correr": KEY_SHIFT,
+	"celular": KEY_C,
+	"ronda": KEY_TAB,
+}
+## Lo que se puede asignar a una acción además de las letras: no se pisan Esc, Enter ni Espacio, que mandan
+## en los menús, ni el clic izquierdo, que agarra y revolea.
+const SUELTAS := [KEY_TAB, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_CAPSLOCK]
+const BOTONES := [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]
+var acciones := ACCIONES.duplicate()
+var invertir_y := false
+## De 0 a 1: cuánto tarda la mirada en alcanzar al mouse. En cero, nada.
+var suavizado := 0.0
+var _pendiente := Vector2.ZERO
+## Cuánto del cabeceo del sorbo llega a la cámara (Menos destellos y el balanceo apagado lo achican).
+var cabeceo := 1.0
+## El cierre del lente al mirar de cerca. Con «Muy grande» se acerca más para leer carteles chicos.
+var lupa := 37.0
 var campo_visual := 65.0
 ## Lo que un gesto (el sorbo del mate) suma a la mirada: cabeceo y giro en radianes, cierre del lente
 ## en grados. Se aplica como diferencia: el mouse sigue mandando y al volver a cero queda como estaba.
@@ -49,35 +82,171 @@ func inicio():
 
 
 func aplicar_gesto():
-	var d := gesto - _gesto_puesto
+	var puesto := Vector3(gesto.x * cabeceo, gesto.y, gesto.z)
+	var d := puesto - _gesto_puesto
 	if d == Vector3.ZERO:
 		return
 	cam.rotation.x += d.x
 	cam.rotation.y += d.y
 	cam.fov -= d.z
-	_gesto_puesto = gesto
+	_gesto_puesto = puesto
 
 
+## La mirada con el mouse: respeta el eje invertido y el suavizado de Ajustes.
 func mirar(delta: Vector2):
+	if invertir_y:
+		delta.y = -delta.y
+	if suavizado <= 0.0:
+		girar_vista(delta)
+	else:
+		_pendiente += delta
+
+
+func girar_vista(delta: Vector2):
 	rotate_y(-delta.x * sensibilidad)
 	cam.rotation.x = clampf(cam.rotation.x - delta.y * sensibilidad, -1.45, 1.45)
 
 
+func _process(dt: float):
+	if _pendiente == Vector2.ZERO:
+		return
+	# Con 1 tarda un cuarto de segundo en llegar; el resto queda para el cuadro que sigue.
+	var parte := 1.0 - pow(.001, dt / lerpf(.02, .25, suavizado))
+	var paso := _pendiente * minf(1.0, parte)
+	if _pendiente.length() < .05:
+		paso = _pendiente
+	_pendiente -= paso
+	girar_vista(paso)
+
+
+## La tecla física (positiva) o el botón del mouse (negativo) de un evento; cero si no es ninguno.
+static func codigo(e: InputEvent) -> int:
+	if e is InputEventKey:
+		return e.physical_keycode if e.physical_keycode != KEY_NONE else e.keycode
+	if e is InputEventMouseButton and e.button_index in BOTONES:
+		return -e.button_index
+	return 0
+
+
+## El mismo evento con la tecla de fábrica de su acción: caminar se vuelve flechas (para los menús), una
+## acción reasignada vuelve a su tecla y lo asignable que quedó libre no hace nada. Lo demás pasa igual.
+func traducir(e: InputEvent) -> InputEvent:
+	var k := codigo(e)
+	if k == 0:
+		return e
+	var i := teclas.find(k)
+	if i >= 0:
+		return _como(e, [KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT][i])
+	for accion in acciones:
+		if acciones[accion] == k:
+			return _como(e, ACCIONES[accion])
+	if asignable(k):
+		return _como(e, KEY_NONE)
+	return e
+
+
+func _como(e: InputEvent, destino: int) -> InputEvent:
+	var eco: bool = e is InputEventKey and e.echo
+	if destino < 0 and not eco:
+		var b := InputEventMouseButton.new()
+		b.button_index = -destino as MouseButton
+		b.pressed = e.is_pressed()
+		if e is InputEventMouseButton:
+			b.position = e.position
+			b.global_position = e.global_position
+		return b
+	var t := InputEventKey.new()
+	t.keycode = maxi(destino, 0) as Key
+	t.physical_keycode = t.keycode
+	t.pressed = e.is_pressed()
+	t.echo = eco
+	return t
+
+
+## Una tecla o botón que se puede asignar a una acción (sin mirar si ya lo usa otra).
+static func asignable(k: int) -> bool:
+	if k < 0:
+		return -k in BOTONES
+	return (k >= KEY_A and k <= KEY_Z) or k in SUELTAS
+
+
+func apretada(accion: String) -> bool:
+	var k: int = acciones[accion]
+	return Input.is_physical_key_pressed(k) if k > 0 else Input.is_mouse_button_pressed(-k)
+
+
+## Cómo se llama en pantalla una tecla física en el teclado de quien juega: en AZERTY la Q física es «A».
+static func nombre(k: int) -> String:
+	if k < 0:
+		match -k:
+			MOUSE_BUTTON_RIGHT:
+				return Copy.t("ajustes.boton.der")
+			MOUSE_BUTTON_MIDDLE:
+				return Copy.t("ajustes.boton.medio")
+			MOUSE_BUTTON_XBUTTON1:
+				return Copy.t("ajustes.boton.4")
+			MOUSE_BUTTON_XBUTTON2:
+				return Copy.t("ajustes.boton.5")
+		return "?"
+	if k in FLECHAS:
+		return FLECHAS[k]
+	var letra := k
+	if k >= KEY_A and k <= KEY_Z and DisplayServer.get_name() != "headless":
+		var leida := DisplayServer.keyboard_get_label_from_physical(k as Key)
+		if leida != KEY_NONE:
+			letra = leida
+	if letra == KEY_SHIFT:
+		return Copy.t("ajustes.tecla.shift")
+	if letra == KEY_CTRL:
+		return Copy.t("ajustes.tecla.ctrl")
+	if letra == KEY_CAPSLOCK:
+		return Copy.t("ajustes.tecla.mayusculas")
+	return OS.get_keycode_string(letra as Key)
+
+
+func rotulo(accion: String) -> String:
+	return nombre(acciones[accion])
+
+
+## El esquema con las letras de este teclado: en AZERTY, «WASD» se lee «ZQSD».
+func rotular_esquema(id: String) -> String:
+	var fisicas := {"WASD": [KEY_W, KEY_A, KEY_S, KEY_D], "IJKL": [KEY_I, KEY_J, KEY_K, KEY_L]}
+	var partes := []
+	for parte in id.split(" + "):
+		partes.append("".join(fisicas[parte].map(nombre)) if parte in fisicas else parte)
+	return " + ".join(partes)
+
+
+## Las teclas de cada acción quedan a mano de los textos: «[{tecla_usar}]  Abrir».
+func publicar():
+	var datos := {}
+	for accion in acciones:
+		datos["tecla_" + accion] = rotulo(accion)
+	datos.tecla_girar = rotulo("girar") + " " + rotulo("girar_otro")
+	datos.erase("tecla_girar_otro")
+	datos.tecla_caminar = movimiento
+	Copy.globales = datos
+
+
+## Una tecla que también es de una acción (la J del esquema IJKL asignada a dejar) no camina.
 func eje(pos, neg) -> float:
-	return float(Input.is_physical_key_pressed(pos)) - float(Input.is_physical_key_pressed(neg))
+	var libres := acciones.values()
+	var a := float(Input.is_physical_key_pressed(pos) and (pos in teclas or pos not in libres))
+	var b := float(Input.is_physical_key_pressed(neg) and (neg in teclas or neg not in libres))
+	return a - b
 
 
 func direccion_marcha() -> Vector3:
 	var marcha := Vector3(eje(teclas[3], teclas[1]), 0, eje(teclas[2], teclas[0])).normalized()
-	if movimiento == "WASD + IJKL":
+	if esquema == "WASD + IJKL":
 		marcha = (marcha + Vector3(eje(KEY_L, KEY_J), 0, eje(KEY_K, KEY_I))).normalized()
-	elif movimiento == "WASD + ↑↓←→":
+	elif esquema == "WASD + ↑↓←→":
 		marcha = (marcha + Vector3(eje(KEY_RIGHT, KEY_LEFT), 0, eje(KEY_DOWN, KEY_UP))).normalized()
 	return marcha
 
 
 func direccion_mirada() -> Vector2:
-	if movimiento == "WASD + ↑↓←→":
+	if esquema == "WASD + ↑↓←→":
 		return Vector2.ZERO
 	var giro := Vector2.ZERO
 	for k in GIROS:
@@ -88,7 +257,7 @@ func direccion_mirada() -> Vector2:
 
 func caminar(dt: float):
 	var marcha := direccion_marcha()
-	var velocidad := 3.65 if Input.is_key_pressed(KEY_SHIFT) else 2.04
+	var velocidad := 3.65 if apretada("correr") else 2.04
 	if enfocar:
 		velocidad = 1.23
 	var objetivo := transform.basis * marcha * velocidad
@@ -108,8 +277,11 @@ func caminar(dt: float):
 		inicio()
 	var mov := sin(fase * 2.0) * .014 * intensidad_balanceo if paso > .001 and balanceo and not enfocar else 0.0
 	cam.position.y = lerpf(cam.position.y, altura + mov, minf(dt * 15, 1.0))
-	cam.fov = move_toward(cam.fov, (37.0 if enfocar else campo_visual) - _gesto_puesto.z, dt * 145)
-	mirar(direccion_mirada() * dt * 1.97 / sensibilidad)
+	cam.fov = move_toward(cam.fov, (lupa if enfocar else campo_visual) - _gesto_puesto.z, dt * 145)
+	var giro := direccion_mirada()
+	if invertir_y:
+		giro.y = -giro.y
+	girar_vista(giro * dt * 1.97 / sensibilidad)
 
 
 func apuntar(excluir: RigidBody3D = null) -> CollisionObject3D:

@@ -414,7 +414,7 @@ func elegir_modo(opcion: String):
 		hud.aviso(Copy.t("guia.explorar.teclas", {"movimiento": j.nico.movimiento}), 6)
 	else:
 		activo = true
-		hud.atajo.text = Copy.t("guia.historia.atajos")
+		hud.atajos(true)
 		playa.estacionar("ruta")
 		j.local.venta(false, false)
 		playa.campera(false)

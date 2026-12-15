@@ -35,7 +35,7 @@ VARIABLE = re.compile(r"\{(\w+)\}")
 VISIBLES = re.compile(r"(aviso|hablar|ver|label|_text|rotulo|boton|texto|interruptor|barra|relato|corte|diario|final|dialogo|celular)\($")
 # Textos que quedan en el código a propósito (formato, ids que también se muestran, datos generados).
 PERMITIDOS = {
-    "[E]  ", "[R]  ", "[ x ]  ", "[    ]  ", "[ x ]    ", "[    ]    ", "x  ", "□  ", "  >  ", "     ",
+    "[%s]  ", "[ x ]  ", "[    ]  ", "[ x ]    ", "[    ]    ", "x  ", "□  ", "  >  ", "     ",
     "--:--", "88888888", "LMMJVSD",
 }
 # Noviembre de 2006: la nafta a $ 1,89, una gaseosa grande a $ 3,80. Un monto en miles casi siempre es
@@ -163,7 +163,8 @@ def main():
                 continue
             llamada = src[m.start():cierre(src, m.start() + len("Copy.t"), marcas)]
             dadas = set(re.findall(r'"(\w+)"\s*:', llamada[m.end() - m.start():]))
-            pedidas = set(VARIABLE.findall(textos[clave][0]))
+            # Las teclas ({tecla_usar}…) las completa Copy.t solo: ninguna llamada las pasa.
+            pedidas = {v for v in VARIABLE.findall(textos[clave][0]) if not v.startswith("tecla_")}
             if pedidas != dadas and not ("%" in llamada and not dadas):
                 problemas.append(f"{rel}:{linea}  {clave}: el texto pide {sorted(pedidas)} y el código da {sorted(dadas)}")
         for a, b, pre, v in todos:

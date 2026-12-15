@@ -28,6 +28,8 @@ var meta := .5
 var viento := Vector3.ZERO
 var rafaga := 0.0
 var destello := 0.0
+## «Menos destellos» de Ajustes: cuánto del fogonazo llega a la imagen (el trueno suena igual).
+var tenue := 1.0
 var relampagos := 0
 var truenos := 0
 ## Segundos entre el último fogonazo y su trueno. Lo leen las pruebas.
@@ -226,7 +228,9 @@ func _process(dt: float):
 			var u: float = _t_pulso - p[0]
 			if u < 0.0:
 				continue
-			var forma := minf(1.0, u / .012) if u <= p[1] else exp(-(u - p[1]) / .09)
+			# Con menos destellos la luz sube despacio, sin el golpe blanco de un cuadro.
+			var subida := .012 if tenue >= 1.0 else .14
+			var forma := minf(1.0, u / subida) if u <= p[1] + subida else exp(-(u - p[1] - subida) / .09)
 			destello = maxf(destello, p[2] * forma)
 		var ultimo: Array = _pulsos[-1]
 		if _t_pulso > ultimo[0] + ultimo[1] + .6:
@@ -256,7 +260,7 @@ func _soplar(dt: float):
 
 
 func _pintar():
-	var f := destello
+	var f := destello * tenue
 	_env.background_color = _base.fondo.lerp(Color("#8ea2c6"), f * .8)
 	_env.fog_light_color = _base.niebla.lerp(Color("#7d93b8"), f * .75)
 	_env.ambient_light_energy = _base.ambiente + f * .25

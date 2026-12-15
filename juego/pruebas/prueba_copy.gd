@@ -66,6 +66,9 @@ func variables_dadas(src: String, desde: int) -> Array:
 func pedidas(texto: String) -> Array:
 	var lista := []
 	for m in RegEx.create_from_string("\\{(\\w+)\\}").search_all(texto):
+		# Las teclas ({tecla_usar}…) las completa Copy.t solo.
+		if m.get_string(1).begins_with(Copy.GLOBAL):
+			continue
 		if m.get_string(1) not in lista:
 			lista.append(m.get_string(1))
 	lista.sort()
@@ -142,7 +145,8 @@ func ejecutar():
 	j.ui.aceptada.emit(j.ui.opciones.find(Copy.t("portada.explorar_estacion")))
 	await create_timer(1.0).timeout
 	verificar(
-		j.hud.texto.text.begins_with(j.nico.movimiento), "el aviso de explorar sale del archivo: " + j.hud.texto.text
+		j.hud.texto.text.begins_with("[%s]" % j.nico.movimiento),
+		"el aviso de explorar sale del archivo: " + j.hud.texto.text
 	)
 	verificar(Copy.faltantes.is_empty(), "ninguna clave faltante en juego: %s" % [Copy.faltantes.keys()])
 	print("COPY | textos ", textos.size(), " | usadas ", usadas.size(), " | fallos ", fallos)
