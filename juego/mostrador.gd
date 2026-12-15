@@ -103,6 +103,17 @@ func _bandeja():
 		"bandeja",
 		Copy.t("mostrador.prompt.bandeja_ventanilla")
 	)
+	# Con un producto, apuntar al borde o a lo que ya está apoyado también es entregar.
+	# La cara trasera queda dentro del local y la superior debajo de la cara del cliente.
+	var entrega := Area3D.new()
+	entrega.name = "EntregaBandeja"
+	entrega.position = b + Vector3(0, .14, .055)
+	entrega.collision_layer = j.nico.CAPA_ENTREGA
+	entrega.collision_mask = 0
+	entrega.monitoring = false
+	entrega.set_meta("id", "bandeja")
+	add_child(entrega)
+	g.shape(entrega, Vector3(BANDEJA_TAM.x + .16, .44, BANDEJA_TAM.y + .16))
 
 
 func _cajon():

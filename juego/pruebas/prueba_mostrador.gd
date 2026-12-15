@@ -104,11 +104,19 @@ func sacar(zona: String, marca: String) -> int:
 	return i
 
 
-func a_la_bandeja():
-	var texto := await mirar(BANDEJA_DESDE, m.BANDEJA)
+func a_la_bandeja(offset := Vector3.ZERO):
+	var producto: RigidBody3D = o.mano
+	var texto := await mirar(BANDEJA_DESDE, m.BANDEJA + offset)
 	verificar(texto == "Dejar en la bandeja", "prompt de la bandeja: " + texto)
+	# La tecla real llega entre pasos de física. Comprobar el cuerpo, no solo la mano vacía.
+	await process_frame
 	tecla(KEY_E)
-	verificar(o.mano == null, "queda en la bandeja")
+	verificar(o.mano == null and producto in m.en_bandeja(), "queda en la bandeja")
+	await cuadros(26)
+	verificar(
+		m._en_bandeja(producto.global_position),
+		"cayó fuera de la bandeja: %s en %s" % [producto.name, producto.global_position]
+	)
 
 
 ## Corre el director un rato, como si pasara el tiempo de juego.
@@ -204,7 +212,7 @@ func ejecutar():
 	# --- El equivocado: la lata. El camionero la devuelve y lo dice.
 	var lata := await sacar("heladera1", "lata_cola")
 	verificar(o.mano.get_meta("nombre") == "lata de Cola-Coca", "la lata dice qué es")
-	await a_la_bandeja()
+	await a_la_bandeja(Vector3(.26, .08, .19))
 	await foto("bandeja_lata")
 	await correr(1.5)
 	verificar("la grande" in j.hud.texto.text, "«Esa no, la grande, pibe»: " + j.hud.texto.text)
@@ -234,7 +242,7 @@ func ejecutar():
 		h.cliente == "busca" and m.cuerpos[atado].get_meta("aceptado", false), "el atado le sirve y espera la cola"
 	)
 	cola = await sacar("heladera1", "cola_coca")
-	await a_la_bandeja()
+	await a_la_bandeja(m.cuerpos[atado].global_position - m.BANDEJA)
 	await correr(1.5)
 	verificar(h.cliente == "cobrar", "entregado: pasa al cobro")
 	verificar(not m.cuerpos[atado].visible and not m.cuerpos[cola].visible, "se llevó el atado y la cola")

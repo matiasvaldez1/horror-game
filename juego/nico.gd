@@ -1,6 +1,8 @@
 extends CharacterBody3D
 const Copy = preload("res://copy.gd")
 signal pisada
+## Destinos de entrega que no deben tapar objetos al recogerlos.
+const CAPA_ENTREGA := 8
 var cam := Camera3D.new()
 var altura := 1.7
 var sentado := false
@@ -325,7 +327,10 @@ func apuntar(excluir: RigidBody3D = null) -> CollisionObject3D:
 	var desde := cam.global_position
 	var hasta := desde - cam.global_basis.z * 2.55
 	var mundo := get_world_3d().direct_space_state
-	var consulta := PhysicsRayQueryParameters3D.create(desde, hasta, 2 | 4)
+	var capas := 2 | 4
+	if excluir and not excluir.has_meta("pose"):
+		capas |= CAPA_ENTREGA
+	var consulta := PhysicsRayQueryParameters3D.create(desde, hasta, capas)
 	consulta.collide_with_areas = true
 	consulta.collide_with_bodies = true
 	if excluir:
