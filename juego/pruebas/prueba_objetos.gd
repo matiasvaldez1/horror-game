@@ -66,6 +66,119 @@ func area(id: String) -> Area3D:
 	return null
 
 
+## Cuánto se mete una forma en el escenario (capa 1), en metros.
+func hundido(b: CollisionObject3D, c: CollisionShape3D) -> float:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = c.shape
+	q.transform = c.global_transform
+	q.collision_mask = 1
+	q.exclude = [b.get_rid()]
+	q.margin = 0.0
+	var peor := 0.0
+	var puntos: Array = b.get_world_3d().direct_space_state.collide_shape(q, 16)
+	for i in range(0, puntos.size(), 2):
+		peor = maxf(peor, (puntos[i] as Vector3).distance_to(puntos[i + 1]))
+	return peor
+
+
+## Barrido de colisiones: latas que caen sobre cada mueble y Nico caminando contra paredes, muebles y esquinas.
+func colisiones():
+	# Una lluvia de latas sobre el shop, el depósito, el baño y la gomería: ninguna se hunde, atraviesa el piso
+	# ni queda temblando parada.
+	var latas: Array[RigidBody3D] = []
+	for zona in [
+		Rect2(-4.9, -3.9, 9.8, 8.8), Rect2(5.1, .1, 3.4, 4.8), Rect2(9.1, -3.9, 2.8, 2.8), Rect2(-15.7, 3.7, 6.4, 4.8)
+	]:
+		var x: float = zona.position.x + .1
+		while x < zona.end.x:
+			var z: float = zona.position.y + .1
+			while z < zona.end.y:
+				var b := RigidBody3D.new()
+				b.collision_layer = 0
+				b.collision_mask = 1
+				b.continuous_cd = true
+				b.mass = .35
+				var c := CollisionShape3D.new()
+				var forma := CylinderShape3D.new()
+				forma.radius = .033
+				forma.height = .12
+				c.shape = forma
+				b.add_child(c)
+				j.mundo.add_child(b)
+				b.global_position = Vector3(x, 2.5 if zona.position.x > -10 else 2.1, z)
+				latas.append(b)
+				z += .3
+			x += .3
+	await segundos(4.0)
+	var malas: Array[String] = []
+	for b in latas:
+		var p := b.global_position
+		# Una lata acostada rueda (por el piso o por la fórmica): eso no es temblar.
+		var rueda := absf(b.global_basis.y.normalized().y) < .5 and b.linear_velocity.length() < 1.5
+		if p.y < -.1 or hundido(b, b.get_child(0)) > .02 or (not rueda and b.linear_velocity.length() > .05):
+			malas.append("%.2f,%.2f,%.2f" % [p.x, p.y, p.z])
+		b.queue_free()
+	verificar(
+		malas.is_empty(),
+		"latas hundidas, caídas o temblando (%d de %d): %s" % [malas.size(), latas.size(), str(malas.slice(0, 8))]
+	)
+
+	# Nico contra todo: desde cada punto libre del shop, el depósito, el baño y la vereda camina en ocho
+	# direcciones. Donde no hay nada adelante avanza; nunca trepa a un mueble ni se cae.
+	j.prueba = true
+	var n = j.nico
+	var capsula: Shape3D
+	for c in n.get_children():
+		if c is CollisionShape3D:
+			capsula = c.shape
+	var mundo: PhysicsDirectSpaceState3D = n.get_world_3d().direct_space_state
+	var problemas: Array[String] = []
+	var puntos := 0
+	for zona in [
+		Rect2(-4.7, -3.7, 9.4, 8.4), Rect2(5.3, .3, 3.0, 4.4), Rect2(9.3, -3.7, 2.4, 2.4), Rect2(-6, -9, 12, 4.5)
+	]:
+		var x: float = zona.position.x
+		while x < zona.end.x:
+			var z: float = zona.position.y
+			while z < zona.end.y:
+				var p := Vector3(x, .02, z)
+				var q := PhysicsShapeQueryParameters3D.new()
+				q.shape = capsula
+				q.transform = Transform3D(Basis.IDENTITY, p + Vector3.UP * .92)
+				q.collision_mask = 1
+				if mundo.intersect_shape(q, 1).is_empty():
+					puntos += 1
+					for k in 8:
+						var dir := Vector3(cos(k * TAU / 8), 0, sin(k * TAU / 8))
+						n.position = p
+						n.velocity = Vector3.ZERO
+						for f in 12:
+							n.velocity = Vector3(
+								dir.x * 2.04, -1.4 if n.is_on_floor() else n.velocity.y - .27, dir.z * 2.04
+							)
+							n.move_and_slide()
+						var mov := PhysicsShapeQueryParameters3D.new()
+						mov.shape = capsula
+						mov.transform = Transform3D(Basis.IDENTITY, p + Vector3.UP * .93)
+						mov.motion = dir * .4
+						mov.collision_mask = 1
+						mov.exclude = [n.get_rid()]
+						var libre: bool = mundo.cast_motion(mov)[0] > .95
+						var avance := Vector2(n.position.x - p.x, n.position.z - p.z).length()
+						if n.position.y > .3:
+							problemas.append("trepa en %.1f,%.1f" % [x, z])
+						elif n.position.y < -.3:
+							problemas.append("se cae en %.1f,%.1f" % [x, z])
+						elif libre and avance < .07:
+							problemas.append("trabado en %.1f,%.1f hacia %d" % [x, z, k])
+				z += .5
+			x += .5
+	j.prueba = false
+	n.inicio()
+	verificar(puntos > 150, "puntos libres para caminar: %d" % puntos)
+	verificar(problemas.is_empty(), "Nico contra paredes y muebles: " + str(problemas.slice(0, 10)))
+
+
 func ejecutar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
@@ -462,6 +575,8 @@ func ejecutar():
 	await segundos(4.0)
 	verificar(hombre.mira == null, "el hombre se queda mirando a Nico después del golpe: %s" % str(hombre.mira))
 	j.gente.ocultar("hombre")
+
+	await colisiones()
 
 	print("Objetos · fallos ", fallos)
 	j.sonido.apagar()

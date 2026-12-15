@@ -1502,3 +1502,22 @@ sweep(.03,1.0,.4,u=>800+1600*Math.sin(Math.PI*u),1.1,.08,.2)
 for(let i=0;i<60;i++) tone(.1+1.05*rng(),.03,.03+.05*rng(),2000+3500*rng(),1500+3000*rng(),90,.001,.01)
 for(let t=.08;t<.95;t+=.062) {const s=.95+.1*rng(); for(const [f,d,g] of [[3150,30,.12],[4720,40,.08],[6380,55,.05]]) tone(t,.12,g,f*s,f*s,d,.0005,.03)}
 save('perro_sacudida1',.55)
+// Utilería (0.9): la cadena del inodoro del baño. Va al final con semilla propia: no mueve nada de arriba.
+seed=9041412
+start(4.4)
+// Palanca de la mochila: clac de plástico y la cadenita que golpea la loza.
+noise(.02,.05,.9,1700,1.2,60,.0008,.01)
+tone(.02,.06,.25,620,380,45,.001,.01)
+for(let i=0;i<4;i++) tone(.08+.028*i,.03,.07,3000+500*rng(),2700,80,.0005,.01)
+// Descarga: el agua cae de golpe, gira en la taza y se va por el sifón.
+sweep(.16,2.3,.95,u=>420+950*Math.sin(Math.PI*Math.min(1,u*1.35)),.7,.06,.6)
+noise(.16,2.4,.5,1300,.6,0,.05,.7)
+{
+  const garganta=resonator(240,2.6)
+  add(1.35,1.3,.55,(t,u)=>garganta(rng()*2-1)*Math.max(0,Math.sin(tau*5.2*t))**3*(1-u),.1,.3)
+}
+for(let i=0;i<7;i++) tone(1.5+.16*i+.04*rng(),.07,.06,300+160*rng(),180,30,.002,.03)
+// La mochila vuelve a cargar: un siseo fino por el flotante que queda sonando.
+noise(2.3,2.0,.16,3300,2.2,0,.4,.7)
+noise(2.3,2.0,.1,900,1.4,0,.4,.7)
+save('int_cadena',.6)

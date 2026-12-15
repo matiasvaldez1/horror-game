@@ -117,12 +117,15 @@ const GAIN := {
 	"mate_sorbo2": -13.0,
 	"mate_sorbo3": -13.0,
 	"mate_vacio": -11.0,
+	# Utilería (utileria.gd): la cadena del inodoro.
+	"int_cadena": -11.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
 const MATERIALES := ["lata", "vidrio", "carton", "plastico", "madera"]
 const RADIOS := {
 	"motor": 11.0,
+	"int_cadena": 3.0,
 	"portazo": 9.0,
 	"timbre": 6.5,
 	"golpes": 7.5,

@@ -122,7 +122,7 @@ a:hover .ln, a:focus .ln { text-decoration:underline; fill:var(--texto); }
 <text x="636" y="266" class="num" text-anchor="start">3</text>
 <a href="../../juego/mate.gd"><text x="656" y="266" class="ln" text-anchor="start">mate.accion()</text></a>
 <text x="636" y="290" class="num" text-anchor="start">4</text>
-<a href="../../juego/mostrador.gd"><text x="656" y="290" class="ln" text-anchor="start">mostrador.accion()</text></a>
+<a href="../../juego/mostrador.gd"><text x="656" y="290" class="ln" text-anchor="start">mostrador.accion() · utileria.accion()</text></a>
 <text x="636" y="314" class="num" text-anchor="start">5</text>
 <a href="../../juego/tareas.gd"><text x="656" y="314" class="ln" text-anchor="start">tareas.indicio() · mostrador.indicio()</text></a>
 <text x="976" y="314" class="mu" text-anchor="end">sin [E]</text>
@@ -130,7 +130,7 @@ a:hover .ln, a:focus .ln { text-decoration:underline; fill:var(--texto); }
 <a href="../../juego/turno.gd"><text x="656" y="338" class="ln" text-anchor="start">rotulo(blanco)</text></a>
 <text x="976" y="338" class="mu" text-anchor="end">meta prompt</text>
 <text x="636" y="366" class="mu" text-anchor="start">Con algo en la mano también:</text>
-<a href="../../juego/mate.gd"><text x="636" y="384" class="ln" text-anchor="start">[R] mate.uso() · tareas.instruccion()</text></a>
+<a href="../../juego/mate.gd"><text x="636" y="384" class="ln" text-anchor="start">[R] mate.uso() · utileria.uso() · tareas.instruccion()</text></a>
 <text x="636" y="402" class="mu" text-anchor="start">o la barra de fuerza (objetos.carga)</text>
 <text x="10" y="160" class="sec" text-anchor="start">[E] O CLIC · GANA EL PRIMERO QUE RESPONDE</text>
 <rect x="140" y="172" width="320" height="52" rx="6" class="bx o"/>
@@ -153,7 +153,7 @@ a:hover .ln, a:focus .ln { text-decoration:underline; fill:var(--texto); }
 <rect x="10" y="362" width="280" height="38" rx="5" class="bx"/>
 <text x="22" y="380" class="num" text-anchor="start">3</text>
 <a href="../../juego/mostrador.gd"><text x="42" y="380" class="ln" text-anchor="start">mostrador.accion() → ejecutar()</text></a>
-<text x="42" y="395" class="mu" text-anchor="start">bandeja, cajón, heladera</text>
+<text x="42" y="395" class="mu" text-anchor="start">bandeja, cajón, heladera · utileria: vasito al tacho</text>
 <path d="M274 400 L274 412" class="ar " marker-end="url(#fl)"/>
 <rect x="10" y="412" width="280" height="38" rx="5" class="bx"/>
 <text x="22" y="430" class="num" text-anchor="start">4</text>
@@ -201,8 +201,8 @@ a:hover .ln, a:focus .ln { text-decoration:underline; fill:var(--texto); }
 <path d="M574 600 L574 612" class="ar " marker-end="url(#fl)"/>
 <rect x="310" y="612" width="280" height="38" rx="5" class="bx"/>
 <text x="322" y="630" class="num" text-anchor="start">8</text>
-<a href="../../juego/afueras.gd"><text x="342" y="630" class="ln" text-anchor="start">afueras.accion(id)</text></a>
-<text x="342" y="645" class="mu" text-anchor="start">ids af_* · hallazgos</text>
+<a href="../../juego/afueras.gd"><text x="342" y="630" class="ln" text-anchor="start">afueras.accion(id) · utileria.usar(a)</text></a>
+<text x="342" y="645" class="mu" text-anchor="start">af_* hallazgos · ut_* teclas, cajones, cadena…</text>
 <path d="M574 650 L574 662" class="ar " marker-end="url(#fl)"/>
 <rect x="310" y="662" width="280" height="38" rx="5" class="bx"/>
 <text x="322" y="680" class="num" text-anchor="start">9</text>
@@ -220,7 +220,7 @@ a:hover .ln, a:focus .ln { text-decoration:underline; fill:var(--texto); }
 <text x="636" y="516" class="num" text-anchor="start">clic izq.</text>
 <a href="../../juego/objetos.gd"><text x="716" y="516" class="ln" text-anchor="start">otro → carga → objetos.tirar()</text></a>
 <text x="636" y="540" class="num" text-anchor="start">R</text>
-<a href="../../juego/mate.gd"><text x="716" y="540" class="ln" text-anchor="start">mate.usar()</text></a>
+<a href="../../juego/utileria.gd"><text x="716" y="540" class="ln" text-anchor="start">utileria.tomar() · mate.usar()</text></a>
 <text x="636" y="564" class="num" text-anchor="start">Q</text>
 <a href="../../juego/objetos.gd"><text x="716" y="564" class="ln" text-anchor="start">objetos.soltar()</text></a>
 <text x="636" y="588" class="num" text-anchor="start">T · Z X</text>

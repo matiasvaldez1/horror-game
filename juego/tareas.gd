@@ -818,6 +818,13 @@ func accion(mano: RigidBody3D, blanco) -> String:
 				for b in medidas:
 					if not anotadas.has(b):
 						return Copy.t("tareas.prompt.anotar_planilla")
+			# El espejo no es de la lista, pero con las manos libres Nico se mira.
+			"espejo":
+				return (
+					Copy.t("tareas.prompt.mirar_espejo_empanado")
+					if _espejo.visible
+					else Copy.t("tareas.prompt.mirarse_espejo")
+				)
 		return ""
 	var tengo := _id(mano)
 	if tengo.begins_with("bolsa_") and id == "contenedor":
@@ -862,7 +869,7 @@ func indicio(mano: RigidBody3D, blanco) -> String:
 	match id:
 		"mancha":
 			return "" if herramienta == "trapear" else prompt + "  ·  " + Copy.t("tareas.ayuda.trapeador_deposito")
-		# El espejo se mira, no se usa: a las 03:12 dice que está empañado.
+		# Con algo en la mano el espejo solo se nombra: a las 03:12 dice que está empañado.
 		"espejo":
 			return prompt
 		# Sin nada medido para anotar, la planilla se mira y no ofrece [E].
@@ -970,6 +977,10 @@ func ejecutar(mano: RigidBody3D, blanco):
 				_abrir(not _tapa_abierta)
 			"planilla":
 				_anotar()
+			"espejo":
+				j.hud.aviso(
+					Copy.t("tareas.espejo.empanado") if _espejo.visible else Copy.t("tareas.espejo.limpio"), 4.0
+				)
 		return
 	var tengo := _id(mano)
 	if tengo.begins_with("bolsa_") and id == "contenedor":
