@@ -73,6 +73,7 @@ var _etapa := ""
 var _forzados: Array[String] = []
 var _cola: Array = []
 var _desde_ida := -1.0
+var _disparo_t := -100.0
 # F-100
 var f100 := Node3D.new()
 var f100_estado := ""
@@ -268,7 +269,8 @@ func paso(dt: float):
 		return
 	quietud += dt
 	espera -= dt
-	if espera > 0.0:
+	# Con un aviso en pantalla (una queja de alguien, un pensamiento) espera a que se vaya: no se pisan.
+	if espera > 0.0 or j.hud.tiempo > .3:
 		return
 	var id := elegir()
 	if id != "":
@@ -278,6 +280,21 @@ func paso(dt: float):
 ## Nada en pantalla que no sea el mundo: sin diálogo, papel, pausa, celular ni cartel.
 func libre() -> bool:
 	return not j.pausa and j.lectura == "" and j.ui.modo == "" and not j.conversacion.activo
+
+
+## Algo que acaba de pasar, sigue pasando o Nico todavía tiene que decir: la gente no le habla encima.
+func en_curso() -> bool:
+	return (
+		activo
+		and (
+			not _cola.is_empty()
+			or f100_estado in ["ida", "vuelta", "se_va"]
+			or _sombra.visible
+			or _agua_t > 0.0
+			or _perro_t > 0.0
+			or _t - _disparo_t < 8.0
+		)
+	)
 
 
 ## Algo de la historia que ocupa a Nico: vuelve a cero la quietud.
@@ -446,6 +463,7 @@ func forzar(id: String):
 func disparar(id: String, forzado := false):
 	hechos[id] = true
 	ultimo = id
+	_disparo_t = _t
 	quietud = 0.0
 	espera = azar.randf_range(ENTRE.x, ENTRE.y)
 	h.medir("inquietud:" + id)

@@ -448,7 +448,27 @@ func capas(mundo: Node3D):
 	pasar(6.0, ["mariana"])
 	validar(dichos.size() == 3 and dichos[-1][0] == "mariana", "mariana reacciona a la mirada " + str(dichos))
 	validar(gente.posicion("mariana") == Vector3(-6, 0, -1), "por una mirada no se mueve")
+	# La frase de la reacción mueve la boca, sílaba por sílaba.
+	gente.murmurar("mariana", dichos[-1][1])
+	validar(mar.silabas.size() > 3, "la queja mueve la boca " + str(mar.silabas.size()))
+	pasar(1.5, ["mariana"])
+	validar(mar.silabas.is_empty(), "y termina")
 	gente.ocultar("mariana")
+	# Si el juego no lo permite (clímax, Nico trabajando, la inquietud), ni el paso atrás ni la frase.
+	var permitido := [false]
+	gente.atento(cam, func(): return mano, func(_id): return permitido[0])
+	s.enfriar = 0.0
+	gente.ubicar("sergio", Vector3(-6, 0, 6), 0.0)
+	await cuadros(5)
+	cam.rotation = Vector3.ZERO
+	cam.position = Vector3(-6, 1.6, 6.5)
+	pasar(1.5, ["sergio"])
+	validar(dichos.size() == 3, "sin permiso no dice nada " + str(dichos.size()))
+	validar(gente.posicion("sergio") == Vector3(-6, 0, 6), "sin permiso no retrocede")
+	permitido[0] = true
+	pasar(.6, ["sergio"])
+	validar(dichos.size() == 4 and dichos[-1][0] == "sergio", "con permiso vuelve a reaccionar")
+	gente.ocultar("sergio")
 	gente.atento(null)
 	cam.queue_free()
 	mano.queue_free()
