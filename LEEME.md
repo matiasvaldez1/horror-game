@@ -1,6 +1,6 @@
 # MADRUGADA · Historias de terror argentinas
 
-## Episodio 01 — Turno Noche · Demo 1.0.2
+## Episodio 01 — Turno Noche · Demo 1.0.3
 
 Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006. El primer turno de Nico, solo en la estación.
 
@@ -8,6 +8,10 @@ Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006. El primer turno de Nico,
 - Nuevo descanso de Mariana, doble golpe de Rubén, cámara con tres segundos de demora, ronda del hombre y silencios antes de la alarma. La apertura de las puertas modifica el sonido de la lluvia.
 - Se usa el peso de 2006. La referencia para súper ($1,889) y gasoil ($1,439) es de [mayo de 2006](https://cdi.mecon.gob.ar/bases/docelec/lg1153.pdf#page=36). Los importes del comercio y la gomería son estimaciones. El cobro del shop usa centavos enteros.
 - La primera partida permite calibrar el brillo. Ajustes incluye esquemas de movimiento, balanceo y líneas de pantalla. Se conserva el directorio de datos de Turno Noche para poder retomar la 0.9.
+
+## Versión 1.0.3
+
+Se corrigieron los destellos rojos y blancos en el asfalto junto al cartel del km 412. El monitor deja de actualizarse cuando se ve desde atrás y sigue grabando durante la visita de las 03:12.
 
 ## Versión 1.0.2
 

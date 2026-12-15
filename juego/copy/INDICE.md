@@ -555,15 +555,15 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Cerrar la canilla
 - `mundo.prompt.escuchar_rejilla` — juego/copy/textos.md:858 — juego/edificio.gd:439<br>
   Escuchar por la rejilla
-- `mundo.prompt.revisar_caja` — juego/copy/textos.md:861 — juego/interior.gd:381<br>
+- `mundo.prompt.revisar_caja` — juego/copy/textos.md:861 — juego/interior.gd:383<br>
   Revisar la caja
-- `mundo.prompt.leer_ticket` — juego/copy/textos.md:864 — juego/interior.gd:384<br>
+- `mundo.prompt.leer_ticket` — juego/copy/textos.md:864 — juego/interior.gd:386<br>
   Leer el ticket
-- `mundo.prompt.mirar_monitor` — juego/copy/textos.md:867 — juego/interior.gd:401<br>
+- `mundo.prompt.mirar_monitor` — juego/copy/textos.md:867 — juego/interior.gd:403<br>
   Mirar el monitor
-- `mundo.prompt.levantar_tubo` — juego/copy/textos.md:870 — juego/interior.gd:415<br>
+- `mundo.prompt.levantar_tubo` — juego/copy/textos.md:870 — juego/interior.gd:417<br>
   Levantar el tubo
-- `mundo.prompt.preparar_cafe` — juego/copy/textos.md:873 — juego/interior.gd:428<br>
+- `mundo.prompt.preparar_cafe` — juego/copy/textos.md:873 — juego/interior.gd:430<br>
   Preparar café
 - `mundo.prompt.revisar_surtidor` — juego/copy/textos.md:876 — juego/playa.gd:395<br>
   Revisar surtidor {n}
@@ -1984,25 +1984,25 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   INDUSTRIA ARGENTINA
 - `cartel.pizarra_gomeria` — juego/copy/textos.md:3252 — juego/carteles.gd:434<br>
   PARCHE ....... $ 8 CÁMARA ...... $ 25 BALANCEO .... $ 6 N…
-- `cartel.caja_efectivo` — juego/copy/textos.md:3258 — juego/interior.gd:329<br>
+- `cartel.caja_efectivo` — juego/copy/textos.md:3258 — juego/interior.gd:331<br>
   CAJA   •   EFECTIVO
-- `cartel.texvision` — juego/copy/textos.md:3261 — juego/interior.gd:395<br>
+- `cartel.texvision` — juego/copy/textos.md:3261 — juego/interior.gd:397<br>
   TEXVISIÓN
-- `cartel.cafe_paso` — juego/copy/textos.md:3264 — juego/interior.gd:421<br>
+- `cartel.cafe_paso` — juego/copy/textos.md:3264 — juego/interior.gd:423<br>
   CAFÉ AL PASO
-- `cartel.bien_fria` — juego/copy/textos.md:3267 — juego/interior.gd:467<br>
+- `cartel.bien_fria` — juego/copy/textos.md:3267 — juego/interior.gd:469<br>
   BIEN FRÍA
-- `cartel.papas_2_x` — juego/copy/textos.md:3270 — juego/interior.gd:555<br>
+- `cartel.papas_2_x` — juego/copy/textos.md:3270 — juego/interior.gd:557<br>
   PAPAS 2 x 1
-- `cartel.galletitas_3_x` — juego/copy/textos.md:3274 — juego/interior.gd:557<br>
+- `cartel.galletitas_3_x` — juego/copy/textos.md:3274 — juego/interior.gd:559<br>
   GALLETITAS 3 x 2
-- `cartel.alfajores_2_x` — juego/copy/textos.md:3278 — juego/interior.gd:562<br>
+- `cartel.alfajores_2_x` — juego/copy/textos.md:3278 — juego/interior.gd:564<br>
   ALFAJORES   2 x 1
-- `cartel.cigarrillos` — juego/copy/textos.md:3281 — juego/interior.gd:589<br>
+- `cartel.cigarrillos` — juego/copy/textos.md:3281 — juego/interior.gd:591<br>
   CIGARRILLOS
-- `cartel.fumar_perjudicial_para` — juego/copy/textos.md:3284 — juego/interior.gd:608<br>
+- `cartel.fumar_perjudicial_para` — juego/copy/textos.md:3284 — juego/interior.gd:610<br>
   FUMAR ES PERJUDICIAL PARA LA SALUD
-- `cartel.cam_02` — juego/copy/textos.md:3287 — juego/interior.gd:759<br>
+- `cartel.cam_02` — juego/copy/textos.md:3287 — juego/interior.gd:762<br>
   CAM 02
 - `cartel.oferta` — juego/copy/textos.md:3290 — juego/objetos.gd:118<br>
   OFERTA

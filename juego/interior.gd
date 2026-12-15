@@ -7,6 +7,8 @@ var _rng := RandomNumberGenerator.new()
 var _batches := {}
 var _crt: SubViewport
 var _senal: ShaderMaterial
+var _grabando := false
+var _pos_monitor: Vector3
 var visor: Label3D
 var papel: Node3D
 var ticket: Area3D
@@ -728,6 +730,7 @@ func _connect_feed(screen: MeshInstance3D) -> void:
 	if DisplayServer.get_name() == "headless":
 		set_process(false)
 		return
+	_pos_monitor = screen.global_position
 	_crt = SubViewport.new()
 	_crt.name = "CamaraPlaya"
 	_crt.size = Vector2i(160, 120)
@@ -760,12 +763,19 @@ void fragment() {
 
 
 func senal(textura: Texture2D):
+	_grabando = textura != _crt.get_texture()
 	_senal.set_shader_parameter("cam", textura)
 
 
 func _process(delta: float) -> void:
 	_elapsed += delta
 	if _elapsed >= 1.0 / 6.0 and _crt:
+		# En Compatibility, cada refresco del CRT puede proyectar las luces de su cámara
+		# sobre el asfalto cuando la vista principal mira hacia el campo. La pantalla
+		# apunta a +Z. Desde atrás sólo hace falta dibujar si estamos grabando la visita.
+		var cam := get_viewport().get_camera_3d()
+		if not _grabando and cam and cam.global_position.z < _pos_monitor.z - 1.0:
+			return
 		_elapsed = 0.0
 		_crt.render_target_update_mode = SubViewport.UPDATE_ONCE
 
