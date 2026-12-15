@@ -1,0 +1,704 @@
+[   0.0 s | 00:00] RECORRIDO explorador  escala=2.0  ventana=true  versión=0.8.4
+[   0.0 s | 00:00] == ETAPA inicio  (hora 03:17)
+[   2.0 s | 00:02]    [captura exp_01_portada.png]
+[   2.0 s | 00:02] portada: ["Empezar la historia", "Explorar la estación", "Ajustes", "Salir"]
+[  11.1 s | 00:11] == ETAPA intro  (hora 00:48)
+[  35.4 s | 00:35]    [captura exp_02_relato.png]
+[  39.5 s | 00:39] == ETAPA relevo  (hora 00:48)
+[  39.5 s | 00:39]    ayuda: [E]  Revisar la caja
+[  39.5 s | 00:39]    aviso: WASD   Caminar      Mouse   Mirar
+[  41.0 s | 00:41]    [captura exp_03_relevo.png]
+[  41.1 s | 00:41]    ayuda: [E]  Mirar el monitor
+[  41.5 s | 00:41]    ayuda: [E]  Revisar la caja
+[  42.0 s | 00:41]    usa caja  (ayuda: [E]  Revisar la caja)
+[  42.0 s | 00:42]    aviso: La caja estaba en cero. Todavía no había vendido nada.
+[  42.4 s | 00:42]    ayuda: [E]  Mirar el monitor
+[  42.9 s | 00:42]    ayuda: [E]  Prender la radio
+[  43.7 s | 00:43]    usa radio  (ayuda: [E]  Prender la radio)
+[  43.7 s | 00:43]    ayuda: [E]  Apagar la radio
+[  43.7 s | 00:43]    aviso: AM 740  ·  Radio Ruta
+[  44.1 s | 00:44]    ayuda: [E]  Preparar café
+[  47.6 s | 00:47]    ayuda: [E]  Preparar café
+[  48.5 s | 00:48]    aviso: —Nico. Vení un cachito, que me voy.
+[  49.2 s | 00:49]    ayuda: [E]  Preparar café
+[  52.8 s | 00:52]    ayuda: [E]  Hablar con Sergio
+[  54.0 s | 00:53]    usa sergio  (ayuda: [E]  Hablar con Sergio)
+[  57.1 s | 00:57]    Sergio: «Bueno, pibe, me voy. La caja ya la sabés: vale, patente y la copia de la izquierda para el cliente. Lo del taller va a cuenta.»  ["Vale, patente, copia."]
+[  57.1 s | 00:57]    [captura exp_04_dialogo_rel_caja.png]
+[  67.4 s | 01:07]    Sergio: «Te dejé la lista ahí, pegada al lado de la caja. Lo de arriba no puede faltar. Lo demás, si te da el tiempo.»  ["Dale. La voy tachando."]
+[  77.0 s | 01:16]    Sergio: «El depósito da afuera por la puerta de chapa. Si golpean la chapa, fijate bien quién es. Rubén golpea dos veces, cortito.»  ["Dos golpes, Rubén."]
+[  87.1 s | 01:27]    Sergio: «A las dos cerrás el frente y la chapa, y atendés por la ventanilla. Después de las dos no entra nadie. Ni conocidos.»  ["Ni conocidos."]
+[  96.8 s | 01:36]    Sergio: «La pava está en el anafe, atrás tuyo. Yerba hay. Y a las seis firmás la planilla de relevo, abajo de la mía.»  ["Gracias, Sergio.", "¿Y si pasa algo?"]
+[ 103.6 s | 01:43]    > elige 1: Gracias, Sergio.
+[ 103.6 s | 01:43]    aviso: —Cualquier cosa, el fijo. Chau, pibe.
+[ 129.1 s | 02:09]    aviso: Sergio me esperaba del otro lado del mostrador para hacer el relevo.
+[ 129.2 s | 02:09] == ETAPA turno  (hora 00:49)
+[ 129.2 s | 02:09]    aviso: Me quedé solo. La lista estaba al lado de la caja.      Tab   Lista del turno
+[ 130.2 s | 02:10]    [captura exp_05_solo.png]
+[ 130.3 s | 02:10]    papel [lista]: Lista de Sergio   /   00:49 / Antes de que venga gente: basura y trapear. Después: reponer y tanques. /  / [    ]  Basura de shop, baño y playón al contenedor. Bolsa nueva.   (bolsas 0/3, nuevas 0/3) / [    ]  Trapear el shop. Balde y trapeador en el depósito.   (0/3 manchas) / [    ]  Reponer los dos estantes vacíos y la heladera. Cajas en el depósito.   (0/33) / [    ]  Medir los tanques con la varilla. Anotar en la planilla.   (medidos 0/2, anotados 0/2) / Ojo: el contenedor está atrás del depósito. La pileta, atrás del mostrador. / A las dos cerrá todo y atendé por ventanilla.  —S.
+[ 144.4 s | 02:24]    -- intenta el mate
+[ 144.9 s | 02:24]    ayuda: [E]  Mirar las golosinas
+[ 145.0 s | 02:24]    ayuda: [E]  Agarrar  mate
+[ 145.5 s | 02:25]    usa mate  (ayuda: [E]  Agarrar  mate)
+[ 145.5 s | 02:25]    ayuda: Sin agua  ·  cebalo con el termo o la pava    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 146.2 s | 02:26]    mate: la ayuda dice «Sin agua  ·  cebalo con el termo o la pava    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar» → termo
+[ 146.2 s | 02:26]    ayuda: [E]  Leer la planilla de relevo    Sin agua  ·  cebalo con el termo o la pava    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 146.3 s | 02:26]    ayuda: [E]  Cebar    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 146.9 s | 02:26]    usa termo  (ayuda: [E]  Cebar    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 146.9 s | 02:26]    ayuda: [E]  Cebar    [R]  Tomar    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 147.6 s | 02:27]    ayuda: [R]  Tomar    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 147.9 s | 02:27]    ayuda: [E]  Mirar las golosinas    [R]  Tomar    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 148.9 s | 02:28]    ayuda: [R]  Tomar    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 149.1 s | 02:29]    ayuda: [E]  Cebar    [R]  Tomar    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 150.5 s | 02:30]    ayuda: [R]  Tomar    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 150.8 s | 02:30]    ayuda: [E]  Mirar las golosinas    [R]  Tomar    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 151.8 s | 02:31]    ayuda: [R]  Tomar    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 152.0 s | 02:32]    ayuda: [E]  Cebar    [R]  Tomar    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 153.1 s | 02:33]    [captura exp_06_mate.png]
+[ 153.1 s | 02:33]    ayuda: [E]  Agarrar  termo
+[ 153.5 s | 02:33]    mate: 2 sorbos en 9 s
+[ 153.8 s | 02:33]    aviso: Volcó la yerba por todos lados. Había que enjuagarlo.
+[ 154.8 s | 02:34]    ayuda: [E]  Apagar la radio
+[ 155.3 s | 02:35]    ayuda: [E]  Preparar café
+[ 159.4 s | 02:39]    ayuda: [E]  Leer la planilla de relevo
+[ 159.5 s | 02:39]    ayuda: [E]  Revisar la caja
+[ 159.7 s | 02:39]    ayuda: [E]  Mirar el monitor
+[ 159.8 s | 02:39]    ayuda: [E]  Apagar la radio
+[ 160.0 s | 02:40]    ayuda: [E]  Preparar café
+[ 160.6 s | 02:40]    ayuda: [E]  Preparar café
+[ 160.6 s | 02:40]    ayuda: [E]  Apagar la radio
+[ 160.7 s | 02:40]    ayuda: [E]  Cambiar de estación    Rueda o Z X  Sintonizar    AM 740  ·  Radio Ruta
+[ 161.2 s | 02:41]    usa radio_dial  (ayuda: [E]  Cambiar de estación    Rueda o Z X  Sintonizar    AM 740  ·  Radio Ruta)
+[ 161.2 s | 02:41]    aviso: FM 94.1  ·  Sin Frenos
+[ 161.3 s | 02:41]    ayuda: [E]  Cambiar de estación    Rueda o Z X  Sintonizar    Nada, puro ruido entre dos estaciones
+[ 161.3 s | 02:41]    ayuda: [E]  Cambiar de estación    Rueda o Z X  Sintonizar    FM 94.1  ·  Sin Frenos
+[ 161.6 s | 02:41]    ayuda: [E]  Apagar la radio
+[ 161.7 s | 02:41]    ayuda: [E]  Mirar el monitor
+[ 164.8 s | 02:44]    ayuda: [E]  Sacar la bolsa
+[ 165.4 s | 02:45]    usa tacho  (ayuda: [E]  Sacar la bolsa)
+[ 165.5 s | 02:45]    ayuda: [E]  Poner una bolsa nueva    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 166.3 s | 02:46]    usa tacho  (ayuda: [E]  Poner una bolsa nueva    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 166.4 s | 02:46]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 168.9 s | 02:48]    ayuda: [E]  Abrir · Servicio    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 169.8 s | 02:49]    abre servicio (ayuda: [E]  Abrir · Servicio    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 169.8 s | 02:49]    ayuda: [E]  Cerrar · Servicio    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 170.1 s | 02:50]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 173.3 s | 02:53]    ayuda: [E]  Tirar la bolsa    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 174.2 s | 02:54]    usa contenedor  (ayuda: [E]  Tirar la bolsa    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 174.3 s | 02:54]    ayuda: [E]  Cerrar la tapa
+[ 174.6 s | 02:54]    [captura exp_07_contenedor.png]
+[ 175.6 s | 02:55]    aviso: Un gato. Casi me muero del susto.
+[ 177.0 s | 02:56]    ayuda: [E]  Abrir · Baño
+[ 180.6 s | 03:00]    (trabado en (11.0, 0.0, -0.5), vuelvo a planear)
+[ 181.1 s | 03:01]    ~ inquietud: ["fijo"]  vistos: []
+[ 181.3 s | 03:01]    abre bano (ayuda: [E]  Abrir · Baño)
+[ 181.3 s | 03:01]    ayuda: [E]  Cerrar · Baño
+[ 183.2 s | 03:03]    aviso: Sergio quería la basura y el piso hechos antes de que caiga alguien. La lista está al lado de la caja.
+[ 183.8 s | 03:03]    ayuda: [E]  Sacar la bolsa
+[ 184.5 s | 03:04]    usa tacho_bano  (ayuda: [E]  Sacar la bolsa)
+[ 184.6 s | 03:04]    ayuda: [E]  Poner una bolsa nueva    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 185.3 s | 03:05]    usa tacho_bano  (ayuda: [E]  Poner una bolsa nueva    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 185.3 s | 03:05]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 188.0 s | 03:07]    aviso: El fijo sonó una vez y cortó.
+[ 188.9 s | 03:08]    ayuda: [E]  Tirar la bolsa    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 189.5 s | 03:09]    usa contenedor  (ayuda: [E]  Tirar la bolsa    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 189.5 s | 03:09]    ayuda: [E]  Cerrar la tapa
+[ 197.8 s | 03:17]    ayuda: [E]  Sacar la bolsa
+[ 198.5 s | 03:18]    usa tacho_playon  (ayuda: [E]  Sacar la bolsa)
+[ 198.5 s | 03:18]    ayuda: [E]  Poner una bolsa nueva    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 199.5 s | 03:19]    usa tacho_playon  (ayuda: [E]  Poner una bolsa nueva    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 199.6 s | 03:19]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 207.4 s | 03:27]    ayuda: [E]  Tirar la bolsa    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 208.2 s | 03:28]    usa contenedor  (ayuda: [E]  Tirar la bolsa    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 208.2 s | 03:28]    ayuda: [E]  Cerrar la tapa
+[ 208.2 s | 03:28]    aviso: Basura lista. Me quedó olor a contenedor en las manos.
+[ 209.1 s | 03:29]    basura: hecha=true  en contenedor=3
+[ 210.8 s | 03:30]    ayuda: [E]  Cerrar · Servicio
+[ 211.5 s | 03:31]    ayuda: [E]  Revisar las cajas
+[ 213.1 s | 03:33]    ayuda: [E]  Agarrar  balde
+[ 213.8 s | 03:33]    usa balde  (ayuda: [E]  Agarrar  balde)
+[ 213.8 s | 03:33]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 216.1 s | 03:36]    ayuda: [E]  Llenar el balde    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 216.7 s | 03:36]    usa pileta  (ayuda: [E]  Llenar el balde    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 216.7 s | 03:36]    ayuda: [E]  Abrir la canilla    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 217.1 s | 03:37]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 220.2 s | 03:40]    ayuda: [E]  Abrir · Entrada    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 220.6 s | 03:40]    ayuda: [E]  Agarrar  balde
+[ 220.7 s | 03:40]    ayuda: [E]  Abrir · Entrada
+[ 221.2 s | 03:41]    ayuda: [E]  Mirar por la vidriera
+[ 224.7 s | 03:44]    ayuda: [E]  Revisar las cajas
+[ 225.4 s | 03:45]    ayuda: [E]  Agarrar  cajón de envases
+[ 225.5 s | 03:45]    ayuda: [E]  Agarrar  trapeador
+[ 225.9 s | 03:45]    usa trapeador  (ayuda: [E]  Agarrar  trapeador)
+[ 225.9 s | 03:45]    ayuda: Seco: mojalo en el balde    Q  Dejar
+[ 226.5 s | 03:46]    ayuda: Planilla de tanques  ·  la varilla está en el playón, junto a las bocas    Seco: mojalo en el balde    Q  Dejar
+[ 226.5 s | 03:46]    ayuda: Seco: mojalo en el balde    Q  Dejar
+[ 230.0 s | 03:49]    ayuda: [E]  Abrir · Entrada    Seco: mojalo en el balde    Q  Dejar
+[ 230.0 s | 03:50]    ayuda: Seco: mojalo en el balde    Q  Dejar
+[ 230.1 s | 03:50]    ayuda: [E]  Mojar el trapeador    Q  Dejar
+[ 230.7 s | 03:50]    usa balde  (ayuda: [E]  Mojar el trapeador    Q  Dejar)
+[ 230.7 s | 03:50]    ayuda: [E]  Mojar el trapeador    Trapeador mojado  ·  quedan 3 manchas    Q  Dejar
+[ 231.1 s | 03:51]    ayuda: Trapeador mojado  ·  quedan 3 manchas    Q  Dejar
+[ 231.7 s | 03:51]    ayuda: Mantené clic para trapear  ·  quedan 3 manchas
+[ 232.3 s | 03:52]    usa mancha  (ayuda: Mantené clic para trapear  ·  quedan 3 manchas)
+[ 232.4 s | 03:52]    ayuda: Trapeando  ▯▯▯▯▯▯▯▯  ·  quedan 3 manchas
+[ 232.4 s | 03:52]    ayuda: Trapeando  ▮▯▯▯▯▯▯▯  ·  quedan 3 manchas
+[ 232.6 s | 03:52]    ayuda: Trapeando  ▮▮▯▯▯▯▯▯  ·  quedan 3 manchas
+[ 232.9 s | 03:52]    ayuda: Trapeando  ▮▮▮▯▯▯▯▯  ·  quedan 3 manchas
+[ 233.1 s | 03:53]    ayuda: Trapeando  ▮▮▮▮▯▯▯▯  ·  quedan 3 manchas
+[ 233.3 s | 03:53]    ayuda: Trapeando  ▮▮▮▮▮▯▯▯  ·  quedan 3 manchas
+[ 233.4 s | 03:53]    ayuda: Trapeando  ▮▮▮▮▮▮▯▯  ·  quedan 3 manchas
+[ 233.6 s | 03:53]    ayuda: Trapeando  ▮▮▮▮▮▮▮▯  ·  quedan 3 manchas
+[ 233.8 s | 03:53]    ayuda: Trapeando  ▮▮▮▮▮▮▮▮  ·  quedan 3 manchas
+[ 233.9 s | 03:53]    ayuda: Trapeador mojado  ·  quedan 2 manchas    Q  Dejar
+[ 234.0 s | 03:53]    ayuda: Mantené clic para trapear  ·  quedan 2 manchas
+[ 234.8 s | 03:54]    usa mancha  (ayuda: Mantené clic para trapear  ·  quedan 2 manchas)
+[ 234.8 s | 03:54]    ayuda: Trapeando  ▯▯▯▯▯▯▯▯  ·  quedan 2 manchas
+[ 234.9 s | 03:54]    ayuda: Trapeando  ▮▯▯▯▯▯▯▯  ·  quedan 2 manchas
+[ 235.1 s | 03:55]    ayuda: Trapeando  ▮▮▯▯▯▯▯▯  ·  quedan 2 manchas
+[ 235.3 s | 03:55]    ayuda: Trapeando  ▮▮▮▯▯▯▯▯  ·  quedan 2 manchas
+[ 235.5 s | 03:55]    ayuda: Trapeando  ▮▮▮▮▯▯▯▯  ·  quedan 2 manchas
+[ 235.7 s | 03:55]    ayuda: Trapeando  ▮▮▮▮▮▯▯▯  ·  quedan 2 manchas
+[ 235.9 s | 03:55]    ayuda: Trapeando  ▮▮▮▮▮▮▯▯  ·  quedan 2 manchas
+[ 236.1 s | 03:56]    ayuda: Trapeando  ▮▮▮▮▮▮▮▯  ·  quedan 2 manchas
+[ 236.3 s | 03:56]    ayuda: Trapeando  ▮▮▮▮▮▮▮▮  ·  quedan 2 manchas
+[ 236.4 s | 03:56]    ayuda: Trapeador mojado  ·  queda 1 mancha    Q  Dejar
+[ 236.5 s | 03:56]    ayuda: Mantené clic para trapear  ·  queda 1 mancha
+[ 237.0 s | 03:56]    usa mancha  (ayuda: Mantené clic para trapear  ·  queda 1 mancha)
+[ 237.0 s | 03:57]    ayuda: Trapeando  ▯▯▯▯▯▯▯▯  ·  queda 1 mancha
+[ 237.1 s | 03:57]    ayuda: Trapeando  ▮▯▯▯▯▯▯▯  ·  queda 1 mancha
+[ 237.3 s | 03:57]    ayuda: Trapeando  ▮▮▯▯▯▯▯▯  ·  queda 1 mancha
+[ 237.5 s | 03:57]    ayuda: Trapeando  ▮▮▮▯▯▯▯▯  ·  queda 1 mancha
+[ 237.7 s | 03:57]    ayuda: Trapeando  ▮▮▮▮▯▯▯▯  ·  queda 1 mancha
+[ 237.9 s | 03:57]    ayuda: Trapeando  ▮▮▮▮▮▯▯▯  ·  queda 1 mancha
+[ 238.1 s | 03:58]    ayuda: Trapeando  ▮▮▮▮▮▮▯▯  ·  queda 1 mancha
+[ 238.3 s | 03:58]    ayuda: Trapeando  ▮▮▮▮▮▮▮▯  ·  queda 1 mancha
+[ 238.5 s | 03:58]    ayuda: Trapeando  ▮▮▮▮▮▮▮▮  ·  queda 1 mancha
+[ 238.6 s | 03:58]    aviso: El piso quedó brillando. Por un rato, por lo menos.
+[ 238.6 s | 03:58]    [captura exp_08_trapear.png]
+[ 238.6 s | 03:58]    ayuda: Piso limpio    Q  Dejar
+[ 239.0 s | 03:59]    trapear: hecha=true
+[ 239.0 s | 03:59]    -- sale al playón y al perro
+[ 239.2 s | 03:59]    ayuda: [E]  Mirar por la ventanilla
+[ 239.2 s | 03:59]    ayuda: [E]  Abrir · Entrada
+[ 239.7 s | 03:59]    abre frente (ayuda: [E]  Abrir · Entrada)
+[ 239.7 s | 03:59]    ayuda: [E]  Cerrar · Entrada
+[ 241.3 s | 04:01]    ayuda: [E]  Cerrar · Entrada
+[ 245.9 s | 04:05]    ayuda: [E]  Cerrar · Baño
+[ 246.5 s | 04:06]    ayuda: [E]  Cerrar · Baño
+[ 246.8 s | 04:06]    ayuda: [E]  Cerrar · Baño
+[ 247.6 s | 04:07]    ayuda: [E]  Cerrar · Servicio
+[ 248.1 s | 04:08]    ayuda: [E]  Cerrar · Servicio
+[ 248.5 s | 04:08]    ayuda: [E]  Acariciar al perro
+[ 248.7 s | 04:08] !! sin camino a (9.81491, 0.0, -1.464988) desde (9.400001, 0.0, 0.4)
+[ 248.8 s | 04:08]    ayuda: [E]  Cerrar · Baño
+[ 249.2 s | 04:09]    ayuda: [E]  Cerrar · Baño
+[ 249.6 s | 04:09]    ayuda: [E]  Cerrar · Baño
+[ 251.1 s | 04:11]    ayuda: [E]  Cerrar · Servicio
+[ 251.6 s | 04:11]    ayuda: [E]  Cerrar · Servicio
+[ 252.0 s | 04:12]    ayuda: [E]  Cerrar · Baño
+[ 253.1 s | 04:13]    ayuda: [E]  Leer el cartel
+[ 255.7 s | 04:15]    ayuda: [E]  Leer el cartel
+[ 267.5 s | 04:27]    ayuda: [E]  Cerrar · Baño
+[ 268.8 s | 04:28]    ayuda: [E]  Cerrar · Baño
+[ 268.9 s | 04:28]    ayuda: [E]  Agarrar  pelota de tenis
+[ 269.7 s | 04:29]    usa pelota  (ayuda: [E]  Agarrar  pelota de tenis)
+[ 269.7 s | 04:29]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 270.1 s | 04:30]    ayuda: [E]  Cerrar · Baño    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 270.1 s | 04:30]    ayuda: [E]  Apagar la luz    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 270.2 s | 04:30]    ayuda: [E]  Cerrar · Baño    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 270.6 s | 04:30]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 271.6 s | 04:31]    ayuda: [E]  Darle la pelota    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 272.2 s | 04:32]    usa perro  (ayuda: [E]  Darle la pelota    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 272.3 s | 04:32]    ayuda: [E]  Darle la pelota
+[ 272.3 s | 04:32]    aviso: Le di la pelota. Se echó a morderla.
+[ 272.3 s | 04:32]    ayuda: [E]  Acariciar al perro
+[ 274.1 s | 04:34]    [captura exp_09_perro.png]
+[ 274.8 s | 04:34]    usa perro  (ayuda: [E]  Acariciar al perro)
+[ 274.8 s | 04:34]    ayuda: [E]  Acariciar a Chiquito
+[ 274.8 s | 04:34]    aviso: Estaba empapado. Tenía un collar de cuero gastado con una chapita: CHIQUITO.
+[ 281.2 s | 04:41]    ayuda: [E]  Cerrar · Servicio
+[ 290.2 s | 04:50]    ayuda: [E]  Leer cartel de la ruta
+[ 290.9 s | 04:50]    usa ruta  (ayuda: [E]  Leer cartel de la ruta)
+[ 290.9 s | 04:50]    aviso: Ruta 3, kilómetro 412. A esta hora pasaban más camiones que autos.
+[ 296.4 s | 04:56] == ETAPA llega  (hora 01:17)
+[ 296.4 s | 04:56]    aviso: Se escucharon ruedas en la piedra. Alguien entraba a la estación.
+[ 298.5 s | 04:58]    ayuda: [E]  Leer cartel de la ruta
+[ 301.3 s | 05:01] == ETAPA saludo  (hora 01:17)
+[ 301.3 s | 05:01]    aviso: Una mujer bajó del Renault. Salí a atenderla.
+[ 304.8 s | 05:04]    [captura exp_10_mariana_llega.png]
+[ 309.0 s | 05:09]    ayuda: [E]  Hablar con Mariana
+[ 310.3 s | 05:10]    usa mariana  (ayuda: [E]  Hablar con Mariana)
+[ 312.3 s | 05:12]    Mariana: «Buenas. ¿Me ponés treinta de súper? Disculpá, ¿siguen tomando la cuenta del taller?»  ["Sí. ¿Te hago un vale?"]
+[ 312.3 s | 05:12]    [captura exp_11_dialogo_pedido.png]
+[ 319.8 s | 05:19]    Mariana: «Sí, a nombre de Taller El Vasco. Si podés, dame una copia con la patente. Después se me arma un lío.»  ["Dale. Son treinta de súper."]
+[ 326.1 s | 05:26] == ETAPA importe  (hora 01:17)
+[ 326.1 s | 05:26]    aviso: Tenía que cargarle treinta de súper en el dos.
+[ 326.5 s | 05:26]    ayuda: [E]  Elegir importe
+[ 327.1 s | 05:27]    usa surtidor2  (ayuda: [E]  Elegir importe)
+[ 328.1 s | 05:28]    Surtidor 2   /   Súper: «Levanté el pico. ¿Cuánto me había pedido?»  ["$ 20.000", "$ 30.000", "Lleno"]
+[ 330.7 s | 05:30]    > elige 2: $ 30.000
+[ 330.7 s | 05:30] == ETAPA cargando  (hora 01:17)
+[ 330.7 s | 05:30]    ayuda: [E]  Revisar surtidor 2
+[ 334.7 s | 05:34] == ETAPA pico  (hora 01:17)
+[ 334.7 s | 05:34]    ayuda: [E]  Devolver el pico
+[ 334.7 s | 05:34]    aviso: [ Corta el surtidor ]   E para devolver el pico.
+[ 335.3 s | 05:35]    usa surtidor2  (ayuda: [E]  Devolver el pico)
+[ 335.3 s | 05:35] == ETAPA patente  (hora 01:17)
+[ 335.3 s | 05:35]    ayuda: [E]  Revisar surtidor 2
+[ 335.3 s | 05:35]    aviso: Necesitaba la patente para la cuenta del taller.
+[ 337.5 s | 05:37]    ayuda: [E]  Anotar la patente
+[ 338.2 s | 05:38]    usa auto  (ayuda: [E]  Anotar la patente)
+[ 338.2 s | 05:38] == ETAPA caja  (hora 01:17)
+[ 338.2 s | 05:38]    ayuda: [E]  Mirar el Renault
+[ 338.2 s | 05:38]    aviso: BXR 406. Me anoté la patente en la mano y volví a la caja.
+[ 340.3 s | 05:40]    ayuda: [E]  Mirar por la ventanilla
+[ 343.2 s | 05:43]    ayuda: [E]  Oler los arbolitos
+[ 346.1 s | 05:46]    ayuda: [E]  Mirar el monitor
+[ 346.1 s | 05:46]    ayuda: [E]  Registrar la venta
+[ 346.7 s | 05:46]    usa caja  (ayuda: [E]  Registrar la venta)
+[ 348.4 s | 05:48]    Caja  /  Cuenta del taller: «Súper · 14,29 litros · $ 30.000,00. ¿Qué patente va en el vale?»  ["BRX 406", "BXR 460", "BXR 406"]
+[ 352.3 s | 05:52]    > elige 3: BXR 406
+[ 352.4 s | 05:52] == ETAPA ticket  (hora 01:21)
+[ 352.4 s | 05:52]    ayuda: [E]  Revisar la caja
+[ 352.4 s | 05:52]    aviso: Imprimí el vale. Faltaba darle la copia de la izquierda.
+[ 354.5 s | 05:54]    ayuda: [E]  Entregar el ticket
+[ 355.0 s | 05:55]    usa ticket  (ayuda: [E]  Entregar el ticket)
+[ 357.0 s | 05:56]    Mariana: «¿Te molesta si paro un rato donde están los camiones? Hace un rato cabeceé al volante.»  ["Para nada. Al costado del cartel hay lugar."]
+[ 357.0 s | 05:56]    [captura exp_12_dialogo_favor.png]
+[ 364.3 s | 06:04]    Mariana: «¿Si a las tres y media sigo ahí me despertás? Me da miedo quedarme dormida hasta que aclare.»  ["Te pongo una alarma en mi celular."]
+[ 370.1 s | 06:10] == ETAPA favor  (hora 01:21)
+[ 370.1 s | 06:10]    ayuda: [E]  Hablar con Mariana
+[ 370.1 s | 06:10]    aviso: [C]  Abrir el celular y programar las 03:30.
+[ 370.5 s | 06:10]    [captura exp_13_favor.png]
+[ 371.7 s | 06:11]    [captura exp_14_celular.png]
+[ 375.1 s | 06:15]    Mariana: «Gracias, Nico. Si me ves dormida, golpeá fuerte. Tengo el sueño pesadísimo.»  ["Quedate tranquila. A las tres y media."]
+[ 379.9 s | 06:19] == ETAPA descanso  (hora 01:21)
+[ 379.9 s | 06:19]    aviso: Alarma guardada para las 03:30.
+[ 379.9 s | 06:19]    alarma programada=true  modo=
+[ 420.7 s | 07:00] == ETAPA envases  (hora 01:50)
+[ 420.7 s | 07:00]    aviso: [ Dos golpes en la puerta de chapa del depósito ]
+[ 423.8 s | 07:03]    ayuda: [E]  Oler los arbolitos
+[ 428.0 s | 07:07]    ayuda: [E]  Hablar con Rubén
+[ 428.7 s | 07:08]    usa ruben  (ayuda: [E]  Hablar con Rubén)
+[ 431.2 s | 07:11]    Rubén: «Te traje los envases, pibe. Dos golpes cortitos y sabés que soy yo. Ah, dejale luz a la chica del Renault.»  ["Dale, Rubén. Buen viaje."]
+[ 431.2 s | 07:11]    [captura exp_15_dialogo_envases.png]
+[ 437.9 s | 07:17] == ETAPA tareas  (hora 01:52)
+[ 437.9 s | 07:17]    aviso: Rubén se fue. Sergio me había dejado una lista pegada al lado de la caja.
+[ 439.2 s | 07:19]    papel [lista]: Lista de Sergio   /   01:52 / Antes de que venga gente: basura y trapear. Después: reponer y tanques. /  / [ x ]  Basura de shop, baño y playón al contenedor. Bolsa nueva. / [ x ]  Trapear el shop. Balde y trapeador en el depósito. / [    ]  Reponer los dos estantes vacíos y la heladera. Cajas en el depósito.   (0/33) / [    ]  Medir los tanques con la varilla. Anotar en la planilla.   (medidos 0/2, anotados 0/2) / Ojo: el contenedor está atrás del depósito. La pileta, atrás del mostrador. / A las dos cerrá todo y atendé por ventanilla.  —S.
+[ 453.5 s | 07:33]    ayuda: [E]  Abrir el botiquín
+[ 453.5 s | 07:33]    ayuda: [E]  Revisar las cajas
+[ 454.1 s | 07:34]    ayuda: [E]  Agarrar  caja de alfajores
+[ 454.6 s | 07:34]    usa caja_alfajores  (ayuda: [E]  Agarrar  caja de alfajores)
+[ 454.6 s | 07:34]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 454.9 s | 07:34]    ayuda: [E]  Revisar las cajas    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 455.0 s | 07:34]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 462.5 s | 07:42]    ayuda: [E]  Reponer  ·  mantené E para seguir    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 462.5 s | 07:42]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 462.6 s | 07:42]    ayuda: [E]  Reponer  ·  mantené E para seguir    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 463.0 s | 07:43]    usa hueco_alfajores  (ayuda: [E]  Reponer  ·  mantené E para seguir    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 468.2 s | 07:48]    ayuda: [E]  Agarrar  caja vacía
+[ 473.1 s | 07:53]    ayuda: [E]  Revisar las cajas
+[ 473.5 s | 07:53]    ayuda: [E]  Agarrar  caja de galletitas
+[ 473.9 s | 07:53]    usa caja_galletitas  (ayuda: [E]  Agarrar  caja de galletitas)
+[ 474.0 s | 07:53]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 474.6 s | 07:54]    ayuda: [E]  Revisar las cajas    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 474.6 s | 07:54]    ayuda: [E]  Revisar el tablero    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 474.7 s | 07:54]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 477.7 s | 07:57]    ~ inquietud: ["fijo", "f100_ida"]  vistos: []
+[ 478.9 s | 07:58]    (trabado en (3.8, 0.0, 0.9), vuelvo a planear)
+[ 482.7 s | 08:02]    ayuda: [E]  Reponer  ·  mantené E para seguir    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 483.4 s | 08:03]    usa hueco_galletitas  (ayuda: [E]  Reponer  ·  mantené E para seguir    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 488.6 s | 08:08]    ayuda: [E]  Agarrar  caja vacía
+[ 489.1 s | 08:09]    ayuda: [E]  Abrir la heladera
+[ 491.9 s | 08:11]    aviso: Faltaba reponer y medir los tanques. Sin eso, Sergio no quería que cerrara.
+[ 494.0 s | 08:14]    ayuda: [E]  Abrir el botiquín
+[ 494.2 s | 08:14]    ayuda: [E]  Revisar las cajas
+[ 494.3 s | 08:14]    ayuda: [E]  Agarrar  caja de gaseosas
+[ 495.0 s | 08:15]    usa caja_gaseosas  (ayuda: [E]  Agarrar  caja de gaseosas)
+[ 495.1 s | 08:15]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 495.4 s | 08:15]    ayuda: [E]  Revisar las cajas    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 495.7 s | 08:15]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 495.7 s | 08:15]    ayuda: Planilla de tanques  ·  la varilla está en el playón, junto a las bocas    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 495.8 s | 08:15]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 501.0 s | 08:20]    ayuda: [E]  Abrir la heladera    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 501.0 s | 08:21]    ayuda: [E]  Reponer  ·  mantené E para seguir    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 501.5 s | 08:21]    usa hueco_gaseosas  (ayuda: [E]  Reponer  ·  mantené E para seguir    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 502.2 s | 08:22]    aviso: Góndola y heladera completas. Sergio iba a estar contento.
+[ 502.2 s | 08:22]    ayuda: [E]  Agarrar  caja vacía
+[ 502.6 s | 08:22]    [captura exp_16_reponer.png]
+[ 502.6 s | 08:22]    reponer: hecha=true
+[ 502.8 s | 08:22]    ayuda: [E]  Mirar por la ventanilla
+[ 503.1 s | 08:23]    ayuda: [E]  Cerrar · Entrada
+[ 507.4 s | 08:27]    ayuda: [E]  Agarrar  varilla de medición
+[ 508.0 s | 08:27]    usa varilla  (ayuda: [E]  Agarrar  varilla de medición)
+[ 508.0 s | 08:28]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 508.4 s | 08:28]    ayuda: [E]  Medir el tanque    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 508.9 s | 08:28]    usa boca_super  (ayuda: [E]  Medir el tanque    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 509.0 s | 08:28]    ayuda: Midiendo…
+[ 510.7 s | 08:30]    aviso: La varilla salió mojada hasta 1,38 m. Tanque de súper.
+[ 510.7 s | 08:30]    ayuda: [E]  Medir el tanque    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 511.8 s | 08:31]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 512.2 s | 08:32]    ayuda: [E]  Medir el tanque    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 513.0 s | 08:33]    usa boca_gasoil  (ayuda: [E]  Medir el tanque    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 513.0 s | 08:33]    ayuda: Midiendo…
+[ 514.6 s | 08:34]    ayuda: [E]  Acariciar a Chiquito
+[ 514.7 s | 08:34]    aviso: La varilla salió mojada hasta 0,92 m. Tanque de gasoil.
+[ 514.8 s | 08:34]    ayuda: [E]  Acariciar a Chiquito    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 515.1 s | 08:35]    ayuda: [E]  Medir el tanque    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 515.9 s | 08:35]    [captura exp_17_tanques.png]
+[ 516.0 s | 08:35]    ayuda: Boca del tanque de gasoil  ·  la varilla está en el playón, junto a las bocas
+[ 519.7 s | 08:39]    ayuda: [E]  Cerrar · Servicio
+[ 522.5 s | 08:42]    ayuda: [E]  Anotar en la planilla
+[ 523.2 s | 08:43]    usa planilla  (ayuda: [E]  Anotar en la planilla)
+[ 524.3 s | 08:44]    Planilla de tanques  /  Súper: «¿Cuánto marcaba la varilla en el tanque de súper?»  ["1,83 m", "1,38 m", "0,92 m"]
+[ 527.4 s | 08:47]    > elige 2: 1,38 m
+[ 528.5 s | 08:48]    Planilla de tanques  /  Gasoil: «¿Cuánto marcaba la varilla en el tanque de gasoil?»  ["1,83 m", "1,38 m", "0,92 m"]
+[ 531.6 s | 08:51]    > elige 3: 0,92 m
+[ 531.6 s | 08:51]    ayuda: Planilla de tanques
+[ 531.6 s | 08:51]    aviso: Planilla de tanques completa.
+[ 531.7 s | 08:51]    tanques: hecha=true
+[ 531.7 s | 08:51]    -- la gomería de Tito
+[ 535.3 s | 08:55]    ayuda: [E]  Mirar por la ventanilla
+[ 543.5 s | 09:03]    (trabado en (-9.6, 0.0, 0.8), vuelvo a planear)
+[ 548.4 s | 09:08]    (trabado en (-11.8, 0.0, 0.7), vuelvo a planear)
+[ 549.3 s | 09:09]    ayuda: [E]  Levantar la persiana
+[ 550.9 s | 09:10]    usa gom_persiana  (ayuda: [E]  Levantar la persiana)
+[ 550.9 s | 09:10]    ayuda: [E]  Bajar la persiana
+[ 554.2 s | 09:14]    ayuda: [E]  Mirar el almanaque
+[ 554.6 s | 09:14]    ayuda: [E]  Apagar el velador
+[ 554.6 s | 09:14]    ayuda: [E]  Leer el libro de trabajos
+[ 555.0 s | 09:15]    usa gom_libro  (ayuda: [E]  Leer el libro de trabajos)
+[ 555.0 s | 09:15]    papel [gom_libro]: Gomería El Cruce    /    Libro de trabajos / Sábado 11  —  Méndez, acoplado. Dos recapadas. Debe $ 40.000. /  / Domingo 12  —  Cerrado. /  / Lunes 13  —  Camioneta F-100 gris, parche goma trasera. $ 8.000. / Pagó un tipo de campera de cuero. Preguntó si por acá paraba un Renault 9 blanco. Dijo que era de la señora. / No le dije nada. Se quedó un rato mirando la ruta. /  / Martes 14  —
+[ 569.1 s | 09:29]    ayuda: [E]  Volver a leer el libro de trabajos
+[ 569.1 s | 09:29]    [captura exp_18_gomeria.png]
+[ 569.5 s | 09:29]    ayuda: [E]  Mirar el almanaque
+[ 570.0 s | 09:29]    usa gom_calendario  (ayuda: [E]  Mirar el almanaque)
+[ 570.0 s | 09:30]    aviso: El 13 estaba marcado en birome. Al lado decía «F-100».
+[ 570.4 s | 09:30]    ayuda: [E]  Prender la radio de Tito
+[ 571.1 s | 09:31]    usa ut_gom_radio  (ayuda: [E]  Prender la radio de Tito)
+[ 571.2 s | 09:31]    aviso: Ni un ruido. Tito le saca las pilas para que no se las lleven.
+[ 571.6 s | 09:31]    ayuda: [E]  Mirar el almanaque
+[ 576.6 s | 09:36]    -- utilería
+[ 582.8 s | 09:42]    (trabado en (-11.2, 0.0, 1.4), vuelvo a planear)
+[ 585.7 s | 09:45]    aviso: Sobre la entrada se escuchó la puerta de un camión.
+[ 589.0 s | 09:48]    ayuda: [E]  Cerrar · Entrada
+[ 591.2 s | 09:51]    ayuda: [E]  Abrir el freezer
+[ 591.8 s | 09:51]    usa ut_freezer  (ayuda: [E]  Abrir el freezer)
+[ 591.8 s | 09:51]    aviso: Palitos de agua y dos potes con escarcha de otra temporada. Lo cerré antes de que se escape el frío.
+[ 595.1 s | 09:55]    ayuda: [E]  Oler los arbolitos
+[ 595.8 s | 09:55]    usa ut_arbolitos  (ayuda: [E]  Oler los arbolitos)
+[ 595.8 s | 09:55]    aviso: Pino, vainilla y uno que dice «auto nuevo». Los tres olían igual.
+[ 598.4 s | 09:58]    ayuda: [E]  Revisar la caja
+[ 598.5 s | 09:58]    ayuda: [E]  Mirar las golosinas
+[ 598.6 s | 09:58]    ayuda: [E]  Levantar el tubo
+[ 599.7 s | 09:59]    aviso: [ Golpean la ventanilla, a la izquierda de la entrada ]
+[ 600.4 s | 10:00]    ayuda: [E]  Levantar el tubo
+[ 601.5 s | 10:01]    ayuda: [E]  Abrir el cajón
+[ 601.9 s | 10:01]    usa ut_cajon  (ayuda: [E]  Abrir el cajón)
+[ 601.9 s | 10:01]    aviso: Cerrado con llave. La llave la tiene Sergio.
+[ 603.8 s | 10:03]    ayuda: [E]  Levantar el tubo
+[ 603.9 s | 10:03]    ayuda: [E]  Mirar las golosinas
+[ 606.1 s | 10:06]    ayuda: [E]  Mirar por la vidriera
+[ 607.6 s | 10:07]    usa ut_vidriera  (ayuda: [E]  Mirar por la vidriera)
+[ 607.6 s | 10:07]    aviso: Del otro lado del vidrio, la lluvia y el playón vacío. Y mi reflejo, encima de todo.
+[ 615.5 s | 10:15]    ayuda: [E]  Oler los arbolitos
+[ 617.8 s | 10:17]    (trabado en (3.9, 0.0, 1.6), vuelvo a planear)
+[ 621.1 s | 10:21]    ayuda: [E]  Oler los arbolitos
+[ 626.2 s | 10:26]    (camino por (9.8, 0.0, -0.4))
+[ 628.5 s | 10:28]    ayuda: [E]  Cerrar · Servicio
+[ 628.8 s | 10:28]    ayuda: [E]  Cerrar · Baño
+[ 636.0 s | 10:35]    ayuda: [E]  Revisar las cajas
+[ 636.0 s | 10:36]    ayuda: Planilla de tanques
+[ 636.1 s | 10:36]    ayuda: [E]  Revisar las cajas
+[ 636.5 s | 10:36]    ayuda: [E]  Revisar las cajas
+[ 636.5 s | 10:36]    ayuda: [E]  Apagar la luz
+[ 637.2 s | 10:37]    usa ut_luz_deposito  (ayuda: [E]  Apagar la luz)
+[ 637.2 s | 10:37]    ayuda: [E]  Prender la luz
+[ 637.2 s | 10:37]    aviso: Quedó la luz del shop entrando por el vano. Las cajas parecían más altas.
+[ 639.1 s | 10:39]    ayuda: [E]  Revisar las cajas
+[ 639.7 s | 10:39]    aviso: —¿Hay alguien? Pibe…
+[ 640.5 s | 10:40]    ayuda: [E]  Revisar el matafuego
+[ 641.0 s | 10:41]    usa ut_extintor  (ayuda: [E]  Revisar el matafuego)
+[ 641.1 s | 10:41]    aviso: Cargado hasta marzo de 2007, con la aguja en verde. Ojalá no tener que leer las instrucciones.
+[ 643.0 s | 10:43]    ayuda: [E]  Abrir el botiquín
+[ 643.7 s | 10:43]    usa ut_botiquin  (ayuda: [E]  Abrir el botiquín)
+[ 643.7 s | 10:43]    aviso: Curitas, gasa, una venda y una tira de aspirinas vencida en el 2004.
+[ 645.6 s | 10:45]    [captura exp_19_utileria.png]
+[ 645.8 s | 10:45]    ayuda: [E]  Cerrar · Servicio
+[ 647.3 s | 10:47]    ayuda: [E]  Cerrar · Baño
+[ 648.6 s | 10:48]    ayuda: [E]  Leer el cartel
+[ 648.7 s | 10:48]    ayuda: [E]  Cerrar · Baño
+[ 651.1 s | 10:51]    (trabado en (10.8, 0.0, -0.5), vuelvo a planear)
+[ 653.5 s | 10:53] !! sin camino a (9.94, 0.0, -1.75) desde (11.0, 0.0, -2.7)
+[ 653.5 s | 10:53]    (camino por (0.0, 0.0, 1.0))
+[ 653.7 s | 10:53]    ayuda: [E]  Mirarse al espejo
+[ 653.7 s | 10:53]    ayuda: [E]  Cerrar · Baño
+[ 667.4 s | 11:07]    ayuda: [E]  Leer el cartel
+[ 669.4 s | 11:09]    ayuda: [E]  Tirar la cadena
+[ 669.6 s | 11:09]    (camino por (9.8, 0.0, -0.4))
+[ 671.3 s | 11:11]    ayuda: [E]  Cerrar · Servicio
+[ 671.9 s | 11:11]    ayuda: [E]  Cerrar · Baño
+[ 672.8 s | 11:12]    ayuda: [E]  Cerrar · Baño
+[ 674.4 s | 11:14]    ayuda: [E]  Tirar la cadena
+[ 675.1 s | 11:15]    usa ut_inodoro  (ayuda: [E]  Tirar la cadena)
+[ 675.2 s | 11:15]    aviso: Funcionaba. Tardaba en cargar, como todo acá.
+[ 676.5 s | 11:16]    (camino por (7.0, 0.0, 2.4))
+[ 676.8 s | 11:16]    ayuda: [E]  Mirarse al espejo
+[ 676.8 s | 11:16]    ayuda: [E]  Cerrar · Baño
+[ 678.1 s | 11:18]    ayuda: [E]  Cerrar · Servicio
+[ 680.6 s | 11:20]    ayuda: [E]  Revisar el tablero
+[ 680.6 s | 11:20]    ayuda: [E]  Revisar las cajas
+[ 680.9 s | 11:20]    ayuda: [E]  Cerrar · Servicio
+[ 683.4 s | 11:23]    ayuda: [E]  Leer el cartel
+[ 685.1 s | 11:25]    ayuda: [E]  Mirarse al espejo
+[ 685.9 s | 11:25]    usa espejo  (ayuda: [E]  Mirarse al espejo)
+[ 685.9 s | 11:25]    aviso: Ojeras de primer turno y el pelo aplastado. Iba a tener esta cara hasta las seis.
+[ 686.3 s | 11:26]    ayuda: [E]  Cerrar · Baño
+[ 687.1 s | 11:27]    ayuda: [E]  Leer el cartel
+[ 687.7 s | 11:27]    usa ut_cartel_bano  (ayuda: [E]  Leer el cartel)
+[ 687.7 s | 11:27]    aviso: «No tirar papeles en el inodoro». Alguien había tirado igual.
+[ 688.0 s | 11:28]    -- el camionero en la ventanilla
+[ 688.0 s | 11:28]    [captura exp_20_camionero.png]
+[ 689.2 s | 11:29]    ayuda: [E]  Cerrar · Servicio
+[ 693.9 s | 11:33]    ayuda: [E]  Atender por ventanilla
+[ 694.2 s | 11:34]    ayuda: [E]  Cerrar · Entrada
+[ 695.8 s | 11:35]    ayuda: [E]  Abrir la heladera
+[ 696.0 s | 11:36]    ayuda: [E]  Atender por ventanilla
+[ 696.9 s | 11:36]    usa ventana  (ayuda: [E]  Atender por ventanilla)
+[ 700.0 s | 11:40]    El camionero: «Buenas, pibe. ¿Atendés? Dame un atado de Derbi y una cola, de la grande. Ponelo en la bandeja, que dejé el camión en la entrada.»  ["Ya te lo alcanzo."]
+[ 700.0 s | 11:40]    [captura exp_21_dialogo_cli_pedido.png]
+[ 708.1 s | 11:48]    ayuda: [E]  Hablarle por la ventanilla
+[ 708.1 s | 11:48]    aviso: Un Derbi y una Cola-Coca grande. Los cigarrillos, atrás de la caja; la cola, en la heladera.
+[ 714.1 s | 11:54]    ayuda: [E]  Agarrar  atado de Yoqui Clú
+[ 714.1 s | 11:54]    ayuda: [E]  Agarrar  atado de Derbi
+[ 714.5 s | 11:54]    busca derbi (ayuda: [E]  Agarrar  atado de Derbi)
+[ 714.5 s | 11:54]    ayuda: [E]  Devolver a la cigarrera    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 715.1 s | 11:55]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 720.5 s | 12:00]    ayuda: [E]  Mirar por la ventanilla    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 720.6 s | 12:00]    ayuda: [E]  Dejar en la bandeja    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 721.1 s | 12:01]    usa bandeja  (ayuda: [E]  Dejar en la bandeja    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 721.1 s | 12:01]    ayuda: Bandeja de la ventanilla
+[ 721.5 s | 12:01]    ayuda: [E]  Hablarle por la ventanilla
+[ 721.7 s | 12:01]    ayuda: [E]  Abrir la heladera
+[ 722.1 s | 12:02]    aviso: —Eso. Y la cola grande.
+[ 722.8 s | 12:02]    ayuda: [E]  Abrir la heladera
+[ 723.3 s | 12:03]    ayuda: [E]  Agarrar  Cola-Coca 1,5 l
+[ 724.0 s | 12:03]    ayuda: [E]  Cerrar la heladera
+[ 724.0 s | 12:04]    ayuda: [E]  Hablarle por la ventanilla
+[ 724.3 s | 12:04]    ayuda: [E]  Agarrar  Manáus cola 1,5 l
+[ 724.4 s | 12:04]    ayuda: [E]  Agarrar  Cola-Coca 1,5 l
+[ 724.7 s | 12:04]    busca cola_coca (ayuda: [E]  Agarrar  Cola-Coca 1,5 l)
+[ 724.8 s | 12:04]    ayuda: [E]  Devolver a la heladera    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 725.3 s | 12:05]    ayuda: [E]  Mirar por la ventanilla    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 725.4 s | 12:05]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 726.0 s | 12:06]    ayuda: [E]  Cerrar · Entrada    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 726.1 s | 12:06]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 726.2 s | 12:06]    ayuda: [E]  Mirar por la ventanilla    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 726.2 s | 12:06]    ayuda: [E]  Dejar en la bandeja    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 726.7 s | 12:06]    usa bandeja  (ayuda: [E]  Dejar en la bandeja    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 726.7 s | 12:06]    ayuda: [E]  Agarrar  Cola-Coca 1,5 l
+[ 726.8 s | 12:06]    ayuda: Bandeja de la ventanilla
+[ 727.7 s | 12:07]    aviso: —Joya. Tomá, cobrate de diez.
+[ 729.1 s | 12:09]    ayuda: [E]  Agarrar  billete de $ 10.000
+[ 729.6 s | 12:09]    usa billete  (ayuda: [E]  Agarrar  billete de $ 10.000)
+[ 729.7 s | 12:09]    ayuda: [E]  Dejar en la bandeja    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 730.0 s | 12:10]    ayuda: [E]  Mirar por la ventanilla    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 730.1 s | 12:10]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 730.2 s | 12:10]    ayuda: [E]  Cerrar · Entrada    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 730.2 s | 12:10]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 735.0 s | 12:14]    ayuda: [E]  Leer el ticket    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 735.1 s | 12:15]    ayuda: [E]  Marcar $ 6.700 y abrir el cajón    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 735.7 s | 12:15]    usa caja  (ayuda: [E]  Marcar $ 6.700 y abrir el cajón    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 735.7 s | 12:15]    ayuda: [E]  Revisar la caja    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 736.2 s | 12:16]    ayuda: [E]  Guardar la plata en el cajón    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 737.8 s | 12:17]    usa cajon  (ayuda: [E]  Guardar la plata en el cajón    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 737.8 s | 12:17]    ayuda: [E]  Sacar el vuelto  ·  $ 3.300
+[ 739.2 s | 12:19]    usa cajon  (ayuda: [E]  Sacar el vuelto  ·  $ 3.300)
+[ 739.2 s | 12:19]    ayuda: [E]  Cerrar el cajón    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 739.6 s | 12:19]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 739.7 s | 12:19]    ayuda: [E]  Oler los arbolitos    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 739.8 s | 12:19]    ayuda: Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 744.3 s | 12:24]    ayuda: [E]  Mirar por la ventanilla    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 744.4 s | 12:24]    ayuda: [E]  Dejar en la bandeja    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar
+[ 745.1 s | 12:25]    usa bandeja  (ayuda: [E]  Dejar en la bandeja    Clic  Tirar    Clic der.  Mirar    Z X  Girar    T  Enderezar    Q  Dejar)
+[ 745.2 s | 12:25]    ayuda: Bandeja de la ventanilla
+[ 745.8 s | 12:25]    camionero: cobrar
+[ 745.8 s | 12:25]    -- las afueras
+[ 745.9 s | 12:25]    ayuda: [E]  Hablarle por la ventanilla
+[ 749.2 s | 12:29]    El camionero: «Gracias, pibe. —Se guardó el vuelto sin contarlo—. Che, ¿esa camioneta parada en la banquina, sin luces, es de alguien de acá?»  ["Ni idea. Capaz que alguno durmiendo.", "¿Qué camioneta?"]
+[ 757.1 s | 12:37]    > elige 1: Ni idea. Capaz que alguno durmiendo.
+[ 760.8 s | 12:40]    El camionero: «Hace un rato largo que está ahí, para el lado de la gomería. Cuando pasé no había nadie adentro. —Se encogió de hombros—. Bueno, buen turno, pibe. Cerrá bien.»  ["Buen viaje."]
+[ 769.9 s | 12:49]    ayuda: [E]  Mirar por la ventanilla
+[ 770.2 s | 12:50]    ayuda: [E]  Cerrar · Entrada
+[ 780.9 s | 13:00]    ayuda: [E]  Leer el cartel
+[ 782.3 s | 13:02]    usa af_campo  (ayuda: [E]  Leer el cartel)
+[ 782.3 s | 13:02]    aviso: «Se vende campo. 50 hectáreas. Dueño directo». El teléfono estaba borrado por el sol.
+[ 782.6 s | 13:02]    [captura exp_22_afueras.png]
+[ 783.7 s | 13:03]    aviso: [ Suena el teléfono de la caja ]
+[ 803.3 s | 13:23]    aviso: Me tocaron bocina. Estaba parado en el medio de la ruta.
+[ 805.7 s | 13:25] == ETAPA cierre  (hora 02:05)
+[ 805.7 s | 13:25]    aviso: Con eso alcanzaba. Sergio había dicho que a las dos cerrara todo.
+[ 817.3 s | 13:37]    ayuda: [E]  Mirar el pasto aplastado
+[ 818.1 s | 13:38]    usa af_colillas  (ayuda: [E]  Mirar el pasto aplastado)
+[ 818.2 s | 13:38]    aviso: Abajo de la chapa el pasto estaba aplastado en redondo. Colillas de Derbi, secas, una al lado de la otra. Alguien había estado parado acá mucho rato. Desde acá se veía el mostrador entero.
+[ 844.1 s | 14:04]    (trabado en (-2.4, 0.0, -11.8), vuelvo a planear)
+[ 845.7 s | 14:05]    aviso: Cerrá servicio y la entrada de vidrio desde adentro. Después prepará un café en el extremo izquierdo del mostrador.
+[ 847.2 s | 14:07]    ayuda: [E]  Cerrar · Entrada
+[ 847.7 s | 14:07]    papel [lista]: Lista de Sergio   /   02:05 / Antes de que venga gente: basura y trapear. Después: reponer y tanques. /  / [ x ]  Basura de shop, baño y playón al contenedor. Bolsa nueva. / [ x ]  Trapear el shop. Balde y trapeador en el depósito. / [ x ]  Reponer los dos estantes vacíos y la heladera. Cajas en el depósito. / [ x ]  Medir los tanques con la varilla. Anotar en la planilla. / Ojo: el contenedor está atrás del depósito. La pileta, atrás del mostrador. / A las dos cerrá todo y atendé por ventanilla.  —S. / Anotado en la mano:  súper 1,38 m   ·   gasoil 0,92 m
+[ 866.5 s | 14:26]    ayuda: [E]  Revisar las cajas
+[ 868.1 s | 14:28]    ayuda: [E]  Cerrar · Servicio
+[ 868.7 s | 14:28]    usa servicio  (ayuda: [E]  Cerrar · Servicio)
+[ 868.7 s | 14:28]    ayuda: [E]  Abrir · Servicio
+[ 869.1 s | 14:29]    ayuda: [E]  Revisar las cajas
+[ 869.4 s | 14:29]    ayuda: [E]  Revisar el tablero
+[ 874.0 s | 14:33]    ayuda: [E]  Mirar por la ventanilla
+[ 874.5 s | 14:34]    ayuda: [E]  Cerrar · Entrada
+[ 875.1 s | 14:35]    usa frente  (ayuda: [E]  Cerrar · Entrada)
+[ 875.2 s | 14:35]    ayuda: [E]  Abrir · Entrada
+[ 877.9 s | 14:37]    ayuda: [E]  Preparar café
+[ 880.8 s | 14:40]    ayuda: Cigarrera
+[ 880.9 s | 14:40]    ayuda: [E]  Agarrar  atado de Philip Norris
+[ 881.2 s | 14:41]    ayuda: [E]  Mirar el monitor
+[ 881.3 s | 14:41]    ayuda: [E]  Apagar la radio
+[ 881.4 s | 14:41]    ayuda: [E]  Preparar café
+[ 882.2 s | 14:42]    usa cafe  (ayuda: [E]  Preparar café)
+[ 882.2 s | 14:42] == ETAPA salto  (hora 02:05)
+[ 883.6 s | 14:43]    [captura exp_23_0312.png]
+[ 888.7 s | 14:48] == ETAPA partida  (hora 03:12)
+[ 888.7 s | 14:48]    ayuda: [E]  Revisar la caja
+[ 888.7 s | 14:48]    aviso: Se escuchó un portazo del lado del estacionamiento.
+[ 890.7 s | 14:50]    [captura exp_24_partida.png]
+[ 896.7 s | 14:56] == ETAPA monitor  (hora 03:12)
+[ 896.7 s | 14:56]    aviso: El Renault ya no estaba. Capaz que había decidido seguir viaje.
+[ 904.5 s | 15:04]    ayuda: [E]  Mirar el monitor
+[ 905.0 s | 15:05]    ayuda: [E]  Apagar la radio
+[ 905.1 s | 15:05]    ayuda: [E]  Mirar el monitor
+[ 905.7 s | 15:05]    usa monitor  (ayuda: [E]  Mirar el monitor)
+[ 905.7 s | 15:05] == ETAPA regresa  (hora 03:17)
+[ 905.7 s | 15:05]    papel [monitor]: Cámara 01    /    Playón / 
+[ 916.6 s | 15:16] == ETAPA visita  (hora 03:17)
+[ 916.6 s | 15:16]    aviso: [ Alguien golpea la ventanilla a la izquierda de la entrada ]
+[ 916.6 s | 15:16]    [captura exp_25_visita.png]
+[ 918.0 s | 15:17]    ayuda: [E]  Mirar el monitor
+[ 919.6 s | 15:19]    ayuda: [E]  Revisar la caja
+[ 921.1 s | 15:21]    ayuda: [E]  Mirar el monitor
+[ 923.0 s | 15:22]    ayuda: [E]  Mirar el monitor
+[ 928.3 s | 15:28]    ayuda: [E]  Atender por ventanilla
+[ 929.1 s | 15:29]    usa ventana  (ayuda: [E]  Atender por ventanilla)
+[ 930.8 s | 15:30]    El hombre: «Buenas, maestro. ¿Me llenás el termo? Estoy haciendo ruta desde anoche.»  ["¿Y la mujer que manejaba el Renault?", "¿Viene con la chica que me pidió que la despierte a las tres y media?", "Dale, dejame el termo ahí."]
+[ 930.8 s | 15:30]    [captura exp_26_dialogo_agua.png]
+[ 935.3 s | 15:35]    > elige 3: Dale, dejame el termo ahí.
+[ 936.7 s | 15:36]    El hombre: «Gracias, maestro. Bien caliente, ¿eh? Que el viaje es largo.»  ["Ya vuelvo."]
+[ 940.5 s | 15:40] == ETAPA agua  (hora 03:17)
+[ 940.5 s | 15:40]    ayuda: [E]  Mirar por la ventanilla
+[ 940.5 s | 15:40]    aviso: El agua caliente estaba en la cafetera.
+[ 941.0 s | 15:40]    ayuda: [E]  Abrir · Entrada
+[ 944.5 s | 15:44]    aviso: —La señora duerme atrás, ¿viste? No le hagas ruido con la cafetera.
+[ 947.5 s | 15:47]    ayuda: [E]  Llenar el termo
+[ 948.1 s | 15:48]    usa cafe  (ayuda: [E]  Llenar el termo)
+[ 948.2 s | 15:48] == ETAPA termo  (hora 03:17)
+[ 948.2 s | 15:48]    ayuda: [E]  Preparar café
+[ 948.2 s | 15:48]    aviso: Llené el termo. El hombre seguía en la ventanilla.
+[ 948.7 s | 15:48]    ayuda: [E]  Mirar el monitor
+[ 954.6 s | 15:54]    ayuda: [E]  Pasar el termo
+[ 955.1 s | 15:55]    usa ventana  (ayuda: [E]  Pasar el termo)
+[ 956.8 s | 15:56]    El hombre: «Gracias. Che… ¿No tendrás otra llave del baño? Está ocupado hace rato.»  ["Se traba de adentro. Ahí me están llamando."]
+[ 961.2 s | 16:01] == ETAPA llamada  (hora 03:23)
+[ 961.2 s | 16:01]    ayuda: [E]  Mirar por la ventanilla
+[ 961.2 s | 16:01]    aviso: [ Suena el teléfono de la caja ]
+[ 985.2 s | 16:25] == ETAPA perdida  (hora 03:27)
+[ 985.2 s | 16:25]    aviso: El teléfono dejó de sonar. Escuché una voz en la puerta de servicio.
+[ 985.3 s | 16:25]    ayuda: [E]  Abrir · Entrada
+[ 990.8 s | 16:30]    ayuda: [E]  Escuchar detrás de la puerta
+[ 992.0 s | 16:32]    usa servicio  (ayuda: [E]  Escuchar detrás de la puerta)
+[ 994.5 s | 16:34]    Una voz  /  Desde el costado: «¡Nico! Soy la del Renault. Me escondí en el baño. Distraelo. Cuando vuelva a golpear dos veces, abrime.»  ["Voy a la ventana. Quedate ahí."]
+[1001.0 s | 16:41] == ETAPA duda  (hora 03:27)
+[1001.0 s | 16:41]    ayuda: [E]  Abrir · Servicio
+[1001.0 s | 16:41]    aviso: [ Golpes en el vidrio del frente ]
+[1015.4 s | 16:55]    [captura exp_27_vidrio.png]
+[1015.6 s | 16:55]    ayuda: [E]  Revisar las cajas
+[1015.9 s | 16:55]    ayuda: [E]  Revisar el tablero
+[1021.0 s | 17:00]    ayuda: [E]  Responderle
+[1021.6 s | 17:01]    usa ventana  (ayuda: [E]  Responderle)
+[1022.7 s | 17:02]    El hombre: «¿Quién era? Me pareció escuchar la voz de mi mujer.»  ["Mi vieja. Siempre llama a esta hora.", "El encargado. Está por llegar.", "¿Usted tiene una F-100 gris?"]
+[1022.7 s | 17:02]    [captura exp_28_dialogo_duda.png]
+[1025.9 s | 17:05]    > elige 3: ¿Usted tiene una F-100 gris?
+[1027.6 s | 17:07]    El hombre: «No. —Se quedó mirándome sin parpadear—. ¿Quién te habló de una F-100?»  ["Nadie. Pregunto."]
+[1031.9 s | 17:11] == ETAPA espera  (hora 03:29)
+[1032.0 s | 17:11]    [captura exp_29_espera.png]
+[1040.9 s | 17:20] == ETAPA alarma  (hora 03:30)
+[1040.9 s | 17:20]    aviso: [ Suena el despertador ]
+[1044.0 s | 17:24] == ETAPA golpes  (hora 03:30)
+[1044.0 s | 17:24]    aviso: —¿Vas a atender eso?
+[1044.1 s | 17:24]    aviso: Silencié la alarma.
+[1047.1 s | 17:27]    aviso: [ Dos golpes en la puerta de servicio ]
+[1049.5 s | 17:29]    ayuda: [E]  Escuchar detrás de la chapa
+[1050.6 s | 17:30]    usa servicio  (ayuda: [E]  Escuchar detrás de la chapa)
+[1052.1 s | 17:32]    Una voz  /  Al otro lado de la chapa: «Nico, soy Mariana. Abrime. Está mirando para el otro lado.»  ["Abrirle y dejarla pasar", "Pedirle que espere"]
+[1052.1 s | 17:32]    [captura exp_30_dialogo_puerta.png]
+[1055.7 s | 17:35]    > elige 2: Pedirle que espere
+[1055.7 s | 17:35]    aviso: —Soy yo, Nico. Por favor.
+[1056.6 s | 17:36]    usa servicio  (ayuda: [E]  Escuchar detrás de la chapa)
+[1061.7 s | 17:41]    > elige 2: Pedirle que espere
+[1063.7 s | 17:43]    Nico: «La mano me temblaba. Del otro lado de la chapa se escuchaba cómo le castañeteaban los dientes.»  ["Abrirle", "Dejar la puerta cerrada"]
+[1069.6 s | 17:49]    > elige 2: Dejar la puerta cerrada
+[1072.2 s | 17:52]    Nico: «Me quedé quieto. Escuché cómo se alejaba y después, otra vez, los dos golpes. Esta vez en el vidrio de adelante.»  ["Volver a la caja"]
+[1079.2 s | 17:59] == ETAPA arqueo  (hora 03:30)
+[1079.2 s | 17:59]    ayuda: [E]  Abrir · Servicio
+[1079.4 s | 17:59]    ayuda: [E]  Revisar las cajas
+[1079.7 s | 17:59]    ayuda: [E]  Revisar el tablero
+[1083.7 s | 18:03]    ayuda: [E]  Mirar el monitor
+[1083.7 s | 18:03]    ayuda: [E]  Leer el ticket
+[1083.7 s | 18:03]    ayuda: [E]  Terminar el arqueo
+[1084.3 s | 18:04]    usa caja  (ayuda: [E]  Terminar el arqueo)
+[1087.0 s | 18:06]    Caja  /  Arqueo: «Treinta mil de súper en la cuenta del taller. El resto, en cero. Afuera, alguien seguía parado contra el vidrio.»  ["Cerrar la caja y terminar el turno", "Todavía no"]
+[1094.0 s | 18:13]    > elige 2: Todavía no
+[1094.8 s | 18:14]    usa caja  (ayuda: [E]  Terminar el arqueo)
+[1104.5 s | 18:24]    > elige 1: Cerrar la caja y terminar el turno
+[1104.6 s | 18:24] == ETAPA fin  (hora 06:00)
+[1119.5 s | 18:39]    cartel 2: ["06:00", "Sergio llegó con el termo. Me preguntó cómo había ido. Le dije que había sido una noche tranquila."]
+[1119.5 s | 18:39]    [captura exp_31_final_cartel2.png]
+[1124.0 s | 18:44]    cartel 3: ["diario"]
+[1124.0 s | 18:44]    [captura exp_32_final_cartel3.png]
+[1136.5 s | 18:56] FINAL: SEGUÍ TRABAJANDO — Todavía cobro de noche. Cuando golpean dos veces, tardo en abrir.
+[1136.5 s | 18:56]    [captura exp_33_final.png]
+[1136.5 s | 18:56] 
+[1136.5 s | 18:56] === TRAMOS (segundos de juego) ===
+[1136.5 s | 18:56] inicio     desde      0  dura     11  (00:48)
+[1136.5 s | 18:56] intro      desde     11  dura     28  (00:48)
+[1136.5 s | 18:56] relevo     desde     40  dura     90  (00:49)
+[1136.5 s | 18:56] turno      desde    129  dura    167  (01:17)
+[1136.5 s | 18:56] llega      desde    296  dura      5  (01:17)
+[1136.5 s | 18:56] saludo     desde    301  dura     25  (01:17)
+[1136.5 s | 18:56] importe    desde    326  dura      5  (01:17)
+[1136.5 s | 18:56] cargando   desde    331  dura      4  (01:17)
+[1136.5 s | 18:56] pico       desde    335  dura      1  (01:17)
+[1136.5 s | 18:56] patente    desde    335  dura      3  (01:17)
+[1136.5 s | 18:56] caja       desde    338  dura     14  (01:21)
+[1136.5 s | 18:56] ticket     desde    352  dura     18  (01:21)
+[1136.5 s | 18:56] favor      desde    370  dura     10  (01:21)
+[1136.5 s | 18:56] descanso   desde    380  dura     41  (01:50)
+[1136.5 s | 18:56] envases    desde    421  dura     17  (01:52)
+[1136.5 s | 18:56] tareas     desde    438  dura    368  (02:05)
+[1136.5 s | 18:56] cierre     desde    806  dura     77  (02:05)
+[1136.5 s | 18:56] salto      desde    882  dura      6  (03:12)
+[1136.5 s | 18:56] partida    desde    889  dura      8  (03:12)
+[1136.5 s | 18:56] monitor    desde    897  dura      9  (03:17)
+[1136.5 s | 18:56] regresa    desde    906  dura     11  (03:17)
+[1136.5 s | 18:56] visita     desde    917  dura     24  (03:17)
+[1136.5 s | 18:56] agua       desde    941  dura      8  (03:17)
+[1136.5 s | 18:56] termo      desde    948  dura     13  (03:23)
+[1136.5 s | 18:56] llamada    desde    961  dura     24  (03:27)
+[1136.5 s | 18:56] perdida    desde    985  dura     16  (03:27)
+[1136.5 s | 18:56] duda       desde   1001  dura     31  (03:29)
+[1136.5 s | 18:56] espera     desde   1032  dura      9  (03:30)
+[1136.5 s | 18:56] alarma     desde   1041  dura      3  (03:30)
+[1136.5 s | 18:56] golpes     desde   1044  dura     35  (03:30)
+[1136.5 s | 18:56] arqueo     desde   1079  dura     25  (06:00)
+[1136.5 s | 18:56] fin        desde   1105  dura     32  (06:00)
+[1136.5 s | 18:56] TOTAL 1137 s = 18.9 min  (jugado según el episodio: 18.8 min)
+[1136.5 s | 18:56] inquietud: ["fijo", "f100_ida"]  vistos: ["f100_ida"]
+[1136.5 s | 18:56] === PROBLEMAS (2) ===
+[1136.5 s | 18:56] 249 s (turno): sin camino a (9.81491, 0.0, -1.464988) desde (9.400001, 0.0, 0.4)
+[1136.5 s | 18:56] 653 s (tareas): sin camino a (9.94, 0.0, -1.75) desde (11.0, 0.0, -2.7)
