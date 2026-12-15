@@ -4723,13 +4723,13 @@ Cierro la ventanilla.
 Volvé al shop. Cerrá el frente desde adentro.
 
 `ruta2.presion`
-Se fue de la ventana. No abras el frente.
+Se apartó del vidrio. ¿Dónde se metió?
 
 `ruta2.puerta`
-Está en la puerta. Usá el fijo para pedir ayuda o mantené la puerta cerrada hasta que se vaya.
+Va para el fondo. Trabá la puerta del depósito o llamá al destacamento.
 
 `ruta2.puerta_avisado`
-Ya avisaste. Quedate adentro y esperá a que se aleje de la puerta.
+Rodeó el shop. Trabá la puerta del depósito o dejá el fijo abierto con el destacamento.
 
 `ruta2.cerrado`
 La llave estaba puesta de mi lado. La dejé ahí.
@@ -4771,16 +4771,13 @@ Cuando fui a declarar me hicieron repetir las palabras que usé. A cada uno qué
 Del primero me acordaba hasta cuánto había cargado.
 
 `ruta2.siesta`
-A las cuatro volví con la chomba húmeda. La había lavado al mediodía y no se terminó de secar.
+Mi vieja me dejó la chomba en el respaldo de la silla. Todavía estaba húmeda. Me la puse igual, que ya eran las cuatro.
 
 `ruta2.solo`
 Sergio se fue a buscar al nene. Me dejó la llave de la caja en el platito del vuelto.
 
 `ruta2.luz`
 A eso de las seis paró la lluvia. Salió el primer micro de El Tala.
-
-`ruta2.se_va`
-Anoté la hora y la patente en la planilla.
 
 `ruta2.libre`
 Hasta que pare otro, tengo un rato.
@@ -5097,9 +5094,7 @@ BXR 406   /   Luces de emergencia
 `ruta2.asiento`
 El asiento del acompañante estaba corrido del todo para adelante. En el piso, entre el riel y la alfombra, estaba el ticket doblado en cuatro.
 
-Lo abrí. Al lado del teléfono que le anoté había escrito otro número.
-
-VDL 731.
+Lo abrí. La tinta se había corrido. Apenas se leía el teléfono que le anoté.
 
 `ruta2.uno`
 El uno estaba fuera de servicio.
@@ -5133,7 +5128,7 @@ Llevátela. Está contra el vidrio. A la vuelta, ¿me levantás el tubo de la ca
 ¿La que está atrás del nene? Me tapó la entrada toda la tarde. El chofer del micro me tocaba bocina a mí, como si yo tuviera las llaves.
 
 `ruta2.beto_sergio`
-Dejalo, si es una pavada. En el cruce dejé un cartel en el piso. ¿Me ponés la flecha para el lado de la escuela? Yo tengo que volver a la curva.
+No, dejalo que está ocupado. ¿Me hacés la gauchada? En el cruce dejé un cartel en el piso. Poneme la flecha para la escuela, que tengo al otro muchacho solo en la curva.
 
 `ruta2.chau_bici`
 Sí, dejámela bajo techo. La última vez me tuve que volver parado de lo mojado que estaba el asiento. Si llueve, cerrá el frente y atendé por la ventanilla.
@@ -5147,7 +5142,7 @@ Bueno. ¿Te quedás un segundo más? Hasta que pase de largo.
 Está poniendo la marcha atrás.
 
 `ruta2.exige_hoja`
-La hoja esa donde anotás los autos. La que tiene la carbónica abajo. Con la de arriba me alcanza.
+La hoja esa donde anotás los autos. Dámela, que tengo la camioneta en marcha.
 
 `ruta2.inicio1`
 Nico, antes de que te vayas a comer. ¿Le arrimás esto a la mamá de Laura? Se lo prometí para ayer. Ahí, al lado del teléfono.
@@ -5201,7 +5196,7 @@ Dejarla así para que la vea la policía.
 Derecho al kiosco. La escuela queda pasando las casas.
 
 `ruta2.vial1`
-Buenas tardes. ¿Está Sergio? Se hundió una alcantarilla pasando la curva. Tengo a un muchacho solo allá, parando el tránsito.
+Buenas tardes. ¿Anda Sergio? No te apures, terminá tranquilo. Vengo de la curva, se nos hundió una alcantarilla ahí atrás.
 
 `ruta2.v1`
 Sí, ahí lo llamo.
@@ -5276,7 +5271,7 @@ Sigan la flecha naranja en el cruce.
 Todo derecho por el kiosco. No doblen a la cantera.
 
 `ruta2.turno_noche`
-¿Me anotás el teléfono de la estación atrás del ticket? Por las dudas. Mi hermana me espera en la escuela de El Tala. ¿Voy bien por acá?
+¿Escuchaste los dos bocinazos? Pensé que era mi hermana. Me está esperando en la escuela de El Tala. ¿Por dónde me conviene ir?
 
 `ruta2.dar_clio`
 Sí, en el cruce seguí la flecha naranja.
@@ -5312,7 +5307,7 @@ Un segundo. La tengo que buscar.
 ¿Nico? Mariana, la del Clio. Me mandaste por la flecha y terminé en un portón con cadena. Estoy en un teléfono amarillo. ¿Me escuchás?
 
 `ruta2.clio_vuelve2`
-¿Nico? Soy Mariana. Antes del kiosco me paró un hombre. Me dijo que mi hermana había chocado. Me hizo seguirlo hasta la cantera y acá no hay nadie.
+Nico, soy Mariana. Iba bien, por el kiosco. Me paró uno de chaleco. Me dijo que mi hermana había chocado y que lo siguiera. Acá no hay ningún accidente.
 
 `ruta2.kilometro`
 ¿El portón tiene un dos pintado?
@@ -5408,7 +5403,7 @@ Gracias, era para avisarle a mi hermana que ya llego. Si llama acá y pregunta p
 Sí. Me lo trajo mi hermana de Mar del Plata. Cada vez que la veo lo cuelgo y a las dos cuadras lo saco. Soy Mariana, por si llama preguntando por mí.
 
 `ruta2.mariana3`
-Nico. Te cargo y te llevo el ticket.
+Nico. Te anoto el fijo atrás del ticket, por las dudas.
 
 `ruta2.curva`
 Uno de chaleco. Tenía la chata de culata, con las luces apagadas. Cuando le hice altas se tapó la cara con el brazo. ¿No estuvo acá hace un rato?
@@ -5438,7 +5433,7 @@ Me engancho toda con esto. Pará, voy a dejar el tubo acá. Si escuchás que ati
 ¿Y usted cómo sabe que anoto los autos?
 
 `ruta2.prueba`
-Te vi. Cada vez que se va uno, te das vuelta y anotás. Desde acá afuera se ve hasta cuando te mordés la birome.
+Te veo desde acá. Agarrás la birome, te sacás la tapita con los dientes y después anotás. Con la del Clio hiciste lo mismo.
 
 `ruta2.prueba1`
 Espere acá.
@@ -5510,3 +5505,80 @@ Sacá el secador del balde junto al auto. Pasalo por el vidrio o usá {tecla_usa
 
 `visita.correrse`
 Me tuve que correr para dejarlo pasar.
+
+## El desvío · Partes y avisos
+
+`ruta2.ruben_sale`
+En cuanto se fuera Rubén, me iba al cruce.
+
+`ruta2.ruben_planilla`
+Rubén · avisar
+
+`ruta2.ruta_tres`
+Seguir por la 3
+
+`ruta2.por_kiosco`
+Derecho al kiosco
+
+`ruta2.ver_playon`
+Consultar tarea del playón
+
+`ruta2.ya_viene`
+Ya les di el número del portón. ¿Cuánto pueden tardar desde El Tala?
+
+`ruta2.trabar`
+Trabar la puerta de servicio
+
+`ruta2.asegurada`
+Pasador puesto
+
+`ruta2.trabada`
+El pasador entró hasta el fondo. Me quedé escuchando.
+
+`ruta2.linea`
+Llamar al destacamento
+
+`ruta2.escucha`
+Dejé el tubo sobre la caja. Del otro lado se oía la radio del móvil.
+
+`ruta2.rellamada`
+¿Nicolás? No cortes. ¿Sigue ahí?
+
+`ruta2.desde_donde`
+Destacamento. ¿Hola? Lo escucho muy bajito.
+
+`ruta2.dejar_linea`
+YPN, kilómetro 412. Es el de la chata. Me quiere entrar. Le dejo el tubo acá.
+
+`ruta2.anotar_familia`
+Anotá la patente en la planilla junto al fijo.
+
+`ruta2.anotar_clio`
+En la planilla junto al fijo, anotá el Clio y escribí el teléfono en el ticket.
+
+`ruta2.escribir_venta`
+Anotar la venta
+
+`ruta2.tinta_clio`
+BXR 406   ·   $30. Al dorso del ticket, el teléfono de acá.
+
+`ruta2.tinta_familia`
+CTP 219   ·   $30. Le llevo el ticket al padre.
+
+`ruta2.reverso`
+En el asiento estaba el ticket. Abajo de mi número, con otra letra, decía «VDL 731». Mariana le había tomado la patente antes de seguirlo.
+
+`ruta2.ubicacion_pista`
+Cantera La Unión, acceso dos. Encontré el Clio. Anote una patente, VDL 731. Es el que la trajo hasta acá.
+
+`ruta2.queda_pista`
+En el ticket de Mariana y en mi planilla figuraba la misma patente. Beto había declarado que no salía del galpón desde el mediodía.
+
+`ruta2.abierta`
+Línea abierta
+
+`ruta2.escuchar`
+Escuchar
+
+`ruta2.con_llave`
+Cerrada con llave

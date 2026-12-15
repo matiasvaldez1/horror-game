@@ -1,5 +1,5 @@
 extends Node3D
-## Detalles opcionales del segundo episodio. No abren un objetivo, no toman el control
+## Señales del segundo episodio. No abren un objetivo, no toman el control
 ## de Nico y no usan el motor ni las luces de los clientes del surtidor.
 const Autos = preload("res://desvio_auto.gd")
 # Entre dos mojones, en el borde exterior del carril oeste.
@@ -8,6 +8,10 @@ const FONDO := Vector3(1.9, .14, 5.94)
 const CRUCE := Vector3(32, .7, -17)
 const MANANA := ["manana", "pueblo", "regreso"]
 const SILENCIO := 36.0
+const SERVICIO := Vector3(8.56, 1.25, 2.0)
+# Tras la tranquera cerrada, a contramano del Clio. La trompa mira a la huella.
+const MANGA := Vector3(133.6, -.09, 29.6)
+const CABINA := Vector3(114, 1.44, 35.48)
 
 var j
 var etapa := ""
@@ -21,6 +25,15 @@ var _espera := 0.0
 var _saliendo := false
 var _velocidad := 0.0
 var _mirar_en := 0.0
+var _bocina := AudioStreamPlayer3D.new()
+var _azar := RandomNumberGenerator.new()
+var _umbral := 0.0
+var _hora_portazo := -1.0
+var _salida := -1.0
+var _recular := false
+var _espia := ""
+var _quieto := 0.0
+var _visto := 0.0
 
 
 func montar(juego):
@@ -31,10 +44,31 @@ func montar(juego):
 	_chata.get_node("Casco").collision_layer = 0
 	_chata.get_node("Conductor").show()
 	add_child(_chata)
+	# El campo jugable termina en x=130.0 La chata queda del otro lado
+	# incluso si alguien toma el atajo campo traviesa en vez de la huella.
+	for luz in _chata.get_node("Faros").find_children("*", "SpotLight3D", false, false):
+		luz.spot_range = 35.0
+		luz.spot_angle = 18.0
+		luz.rotation.x = -.055
+		luz.spot_attenuation = .68
+		luz.light_energy = 4.8
 	_motor = j.sonido.bucle("inq_f100", _chata, -10, 13)
+	_bocina.stream = _dos_toques()
+	_bocina.bus = j.sonido.canal_de("bocina")
+	_bocina.position = CRUCE
+	_bocina.unit_size = 31.0
+	_bocina.volume_db = -13.0
+	_bocina.max_db = -13.0
+	_bocina.max_distance = 125.0
+	add_child(_bocina)
 
 
 func fase(id: String, retoma := false):
+	if _espia != "":
+		# El director monta al siguiente cliente antes de cambiar el ambiente.
+		if id not in ["vial", "cartel", "amenaza", "decision", "salida"]:
+			j.gente.ocultar("hombre")
+		_espia = ""
 	if is_instance_valid(testigo) and id not in ["decision", "salida"]:
 		_motor_azul.stop()
 		testigo.hide()
@@ -42,12 +76,15 @@ func fase(id: String, retoma := false):
 		testigo = null
 	etapa = id
 	_tiempo = 0.0
+	_bocina.stop()
 	if id == "":
 		_guardar_chata()
 		_silencio = 0.0
 		return
 	if not j.desvio.datos.has("ambiente"):
 		j.desvio.datos.ambiente = {}
+	if id in ["familia", "clio"] and not j.desvio.datos.has("observado_en"):
+		j.desvio.datos.observado_en = "familia" if id == "familia" and _azar.randf() < .45 else "clio"
 	if id == "manana":
 		_guardar_chata()
 		_silencio = 0.0
@@ -62,6 +99,20 @@ func fase(id: String, retoma := false):
 			_mirar_en = 0.0
 	elif id not in MANANA or retoma:
 		_guardar_chata()
+	if id == "buscar":
+		# La chata ya está ahí cuando Nico dobla. Si la descubre antes, puede
+		# verla a oscuras y alcanzar a ver cerrarse la puerta con el relámpago.
+		_hora_portazo = -1.0
+		_salida = -1.0
+		_recular = false
+		_umbral = _azar.randf_range(85.0, 91.0)
+		if not _hecho("faros"):
+			_chata.position = MANGA
+			_chata.rotation.y = PI / 2.0
+			_chata.get_node("Puerta").rotation.y = 0.0 if j.desvio.datos.has("ruido") else -.94
+			_chata.show()
+	elif id in ["familia", "matrimonio"]:
+		_umbral = _azar.randf_range(9.0, 19.0)
 
 
 func _hecho(id: String) -> bool:
@@ -76,8 +127,12 @@ func _marcar(id: String):
 
 func _guardar_chata():
 	_chata.hide()
+	_chata.get_node("Puerta").rotation.y = 0.0
+	_chata.get_node("Faros").hide()
+	_chata.get_node("Balizas").hide()
 	_saliendo = false
 	_velocidad = 0.0
+	_motor.unit_size = 13.0
 	_motor.stop()
 
 
@@ -111,6 +166,50 @@ func _banquina(dt: float):
 		_marcar("chata")
 
 
+# La pared opaca de la izquierda tapa la entrada y la salida del observador.
+# El actor no es un segundo cliente ni debe capturar el rayo de interacción.
+func al_cobrar():
+	if etapa != j.desvio.datos.get("observado_en", "") or _hecho("espia"):
+		return
+	if absf(j.nico.position.x) >= 5. or j.nico.position.z < .5:
+		return
+	_marcar("espia")
+	_espia = "llega"
+	_quieto = 0.
+	_visto = 0.
+	j.gente.ubicar("hombre", Vector3(-3.65, 0, -4.67), PI / 2)
+	j.gente.andar("hombre", [Vector3(-1.82, 0, -4.54)], 1.25, .25)
+	j.gente._actores.hombre.area.collision_layer = 0
+
+
+func _observar(dt: float):
+	if j.gente.en_camino("hombre"):
+		return
+	if _espia == "sale":
+		j.gente.ocultar("hombre")
+		_espia = ""
+		return
+	if _espia == "llega":
+		_espia = "mira"
+		j.gente.mirar("hombre", j.nico.cam)
+		j.gente.gesto("hombre", "ver_detras")
+	_quieto += dt
+	var ojos := Vector3(-1.82, 1.58, -4.54)
+	# En la caja el volumen de colisión del monitor puede tapar el rayo
+	# aunque el jugador vea la cara por encima del tubo.
+	var cam: Camera3D = j.nico.cam
+	var en_caja := cam.global_position.distance_to(Vector3(.3, 1.6, 3.6)) < 1.8
+	var de_frente := -cam.global_basis.z.dot(cam.global_position.direction_to(ojos)) > .93
+	if de_frente and (en_caja or j.inquietud._a_la_vista(ojos, 13.)):
+		_visto += dt
+	if _visto < .62 and _quieto < 13. and j.nico.position.distance_to(ojos) > 3.4:
+		return
+	_espia = "sale"
+	j.gente.mirar("hombre", null)
+	j.gente.andar("hombre", [Vector3(-5.55, 0, -4.8), Vector3(-5.75, 0, -3.2)], 2.2, 0.)
+	j.gente._actores.hombre.area.collision_layer = 0
+
+
 func avanzar(dt: float):
 	if etapa == "" or j.pausa:
 		return
@@ -118,8 +217,22 @@ func avanzar(dt: float):
 		_vuelta(dt)
 	if j.lectura != "" or j.ui.modo != "":
 		return
+	if _espia != "":
+		_observar(dt)
 	_tiempo += dt
 	_silencio = maxf(0, _silencio - dt)
+	if etapa == "buscar":
+		_cantera(dt)
+		return
+	if etapa == "clio" and j.desvio.paso == "cargando":
+		# El reloj de la carga sobrevive al guardado. Reservar el primer plano
+		# sonoro para el aviso de la curva, incluso si veníamos de otro indicio.
+		if not _hecho("bocina") and j.desvio.demora <= 4.0:
+			j.clima.silencio(1.5)
+			_bocina.play()
+			j.hud.rotular("bocina", CRUCE)
+			_marcar("bocina")
+		return
 	if _chata.visible:
 		_banquina(dt)
 		return
@@ -145,13 +258,120 @@ func avanzar(dt: float):
 			if pie.distance_to(p.raiz.position) < 16.0 and not j.interior(pie):
 				p.ladrar_hacia(CRUCE, 1)
 				_marcar("perro")
+		"familia", "matrimonio":
+			# Una sola vez, en el depósito o al pasar junto a la caja. El ruido
+			# viene de la puerta de servicio a espaldas de quien atiende.
+			if _tiempo < _umbral or _hecho("servicio") or j.desvio.elenco.estado != "espera":
+				return
+			if j.interior(pie) and pie.distance_to(SERVICIO) < 8.0 and not j.nico.cam.is_position_in_frustum(SERVICIO):
+				var abierta: bool = j.edificio.puertas.servicio.abierta
+				j.sonido.play_fx("inq_ripio" if abierta else "golpes", SERVICIO)
+				_marcar("servicio")
 		"clio", "ruben":
 			# Los pasos vienen de atrás del shop mientras el cliente espera adelante.
+			if etapa == "clio" and not _hecho("bocina"):
+				return
 			if _tiempo < 14 or _hecho("ripio") or j.desvio.elenco.estado != "espera":
 				return
 			if j.interior(pie) and pie.distance_to(FONDO) < 5.3:
 				j.sonido.play_fx("inq_ripio", FONDO)
 				_marcar("ripio")
+
+
+# La bocina de paso es larga y tiene Doppler. Ésta es una señal entre
+# vehículos parados: dos notas de la misma bocina, con la segunda más corta.
+func _dos_toques() -> AudioStreamWAV:
+	var tono := AudioStreamWAV.new()
+	tono.mix_rate = 16000
+	tono.format = AudioStreamWAV.FORMAT_16_BITS
+	var pcm := PackedByteArray()
+	pcm.resize(2 * int(tono.mix_rate * .72))
+	for i in pcm.size() / 2:
+		var t := float(i) / tono.mix_rate
+		var largo := .2 if t < .39 else .154
+		if t >= .39:
+			t -= .39
+		var volumen := smoothstep(0.0, .015, t) * (1.0 - smoothstep(largo, largo + .13, t))
+		var onda := sin(TAU * 396 * t) + .78 * sin(TAU * 498 * t) + .28 * sin(TAU * 792 * t)
+		pcm.encode_s16(2 * i, int(12500 * onda * volumen))
+	tono.data = pcm
+	return tono
+
+
+func _cantera(dt: float):
+	if not _chata.visible:
+		return
+	var pie: Vector3 = j.nico.position
+	if j.desvio.paso == "regresar":
+		_retirada(dt, pie)
+		return
+	if absf(pie.z - 33.0) > 8.0 or pie.x < _umbral:
+		return
+	# Los dos nombres siguen en la raíz por compatibilidad con la 2.1.0
+	if not j.desvio.datos.has("ruido"):
+		j.desvio.datos.ruido = true
+		_hora_portazo = _tiempo
+		var golpe = j.sonido.play_fx("portazo", MANGA + Vector3.UP)
+		golpe.unit_size = 24.0
+		golpe.max_distance = 105.0
+		j.clima.relampago(true)
+	if _hora_portazo >= 0.0:
+		var t := _tiempo - _hora_portazo
+		_chata.get_node("Puerta").rotation.y = -.94 * (1.0 - smoothstep(0.0, .16, t))
+		if t < 2.8:
+			return
+		_hora_portazo = -1.0
+	if pie.x >= 98.0 and not j.desvio.datos.has("pasos"):
+		j.desvio.datos.pasos = true
+		var lado := -1.0 if _azar.randf() < .5 else 1.0
+		j.sonido.play_fx("pasos_afuera", Vector3(pie.x - 7.0, .17, 33.0 + 3.95 * lado))
+		j.sonido.tension("tension_pulso", .9)
+
+
+func _retirada(dt: float, pie: Vector3):
+	# También se sale por acá cuando Nico ya llamó desde el shop. Soltar
+	# el teléfono sólo arma la escena. El movimiento de Nico la dispara.
+	if _salida < 0.0:
+		if pie.distance_to(CABINA) < 5.5:
+			return
+		_salida = 0.0
+		_chata.get_node("Puerta").rotation.y = 0.0
+		_chata.get_node("Faros").show()
+		# Encima de la tranquera se distingue la barra ámbar del techo.
+		_chata.get_node("Balizas").show()
+		_motor.pitch_scale = .84
+		_motor.unit_size = 21.0
+		_motor.play()
+		_marcar("faros")
+		return
+	_salida += dt
+	# Si vuelve la cabeza, el conductor lo ve y recula en seguida. Quien no
+	# se dé vuelta igual escucha cómo se aleja el motor detrás del alambrado.
+	if not _recular:
+		if _salida < .72:
+			return
+		if _salida < 3.6 and not j.nico.cam.is_position_in_frustum(MANGA + Vector3.UP):
+			return
+		_recular = true
+		_salida = 0.0
+	var falta := 154.0 - _chata.position.x
+	if falta <= .01:
+		if _motor.playing:
+			_motor.stop()
+		# No desvanecer la carrocería frente al jugador que se quedó mirando.
+		if not j.nico.cam.is_position_in_frustum(_chata.position + Vector3.UP):
+			_guardar_chata()
+		return
+	var meta := minf(6.0, sqrt(2.0 * 4.8 * falta))
+	_velocidad = move_toward(_velocidad, meta, 4.8 * dt)
+	var avance := minf(falta, _velocidad * dt)
+	_chata.position.x += avance
+	for rueda in _chata.get_node("Ruedas").get_children():
+		rueda.rotate_x(avance / .313)
+	_motor.pitch_scale = .84 + _velocidad * .044
+	if _salida >= 1.5:
+		_chata.get_node("Balizas").hide()
+		_chata.get_node("Faros").hide()
 
 
 # El testigo que dimos por perdido dobla desde el carril de vuelta. Frena en
@@ -184,7 +404,7 @@ func _vuelta(dt: float):
 	var antes := _regreso
 	_regreso += dt
 	if antes < 6.0:
-		var t := minf(1.0, _regreso / 6.)
+		var t := minf(1.0, _regreso / 6.0)
 		var metros := _trayecto.get_baked_length() * (1.0 - pow(1.0 - t, 1.6))
 		var pos := testigo.position
 		testigo.transform = _trayecto.sample_baked_with_rotation(metros, true)

@@ -7,6 +7,13 @@ const SERGIO := Vector3(.3, 0, 1.15)
 const PLAYA := Vector3(4.4, 0, -7.05)
 const VIDRIO := Vector3(-1.46, 0, -4.61)
 const PUERTA := Vector3(-.12, 0, -4.55)
+const LATERAL := Vector3(9.18, 0, 2.)
+# El hueco entre el baño y el depósito tiene sólo un metro de ancho.
+const RODEO := [
+	Vector3(1.4, 0, -5.02), Vector3(5.55, 0, -5.05), Vector3(7.38, 0, -4.44),
+	Vector3(8.19, 0, -1.23), Vector3(8.36, 0, -.49), Vector3(9.42, 0, -.49),
+	Vector3(9.45, 0, .61), LATERAL
+]
 # Las visitas no pisan la misma baldosa. Los extremos evitan el parante y la bandeja.
 const SITIOS := {
 	"familia": Vector3(4.46, 0, -7.39),
@@ -57,6 +64,10 @@ var _oyo_delfin := false
 var _bocina := 0.0
 var _aviso := false
 var en_puerta := false
+var en_lateral := false
+var _mirar_en := 0.
+var _volver_en := 0.
+var _asomado := false
 var _doblar := false
 var _sergio_sale := false
 var _chapa: Area3D
@@ -157,7 +168,7 @@ func fase(id: String, instantaneo := false):
 		return
 	if id == "salida":
 		# Al retomar, la decisión ya fue tomada. El amanecer espera que el playón esté vacío.
-		if instantaneo or estado != "espera" or not auto_actual:
+		if instantaneo or estado not in ["espera", "rodea"] or not auto_actual:
 			_limpiar()
 		else:
 			despedir(false)
@@ -208,6 +219,7 @@ func _salir_sergio():
 
 func _limpiar():
 	en_puerta = false
+	en_lateral = false
 	if _id != "":
 		_gente.ocultar(_id)
 	_chaleco.hide()
@@ -245,6 +257,8 @@ func _estacionar():
 
 
 func _destino() -> Vector3:
+	if en_lateral:
+		return LATERAL
 	if en_puerta:
 		return PUERTA
 	return SITIOS.get(_visita, PLAYA if _visita in A_CARGAR else VIDRIO)
@@ -267,11 +281,14 @@ func _camino() -> Array:
 func _esperar(avisar: bool):
 	estado = "espera"
 	_reloj = 0
+	_mirar_en = 5.4
+	_volver_en = 0.
+	_asomado = false
 	_gente.mirar(_id, j.nico.cam)
 	if _visita in ["amenaza", "decision"]:
 		_gente.expresion(_id, .00083, .00017, true)
 		# No dejar que el seguimiento libre lo arrastre a otro paño de vidrio.
-		_gente.reposo(_id, "vidrio", 60.)
+		_gente.reposo(_id, "vidrio")
 	elif _visita == "familia":
 		_gente.mirar(_id, auto_actual.to_global(Vector3(.32, 1.1, .77)))
 		_gente.gesto(_id, "retrovisor")
@@ -280,14 +297,55 @@ func _esperar(avisar: bool):
 	elif _visita == "ruben":
 		_gente.gesto(_id, "buscar_adentro")
 	elif _visita == "matrimonio":
-		_gente.gesto(_id, "reloj")
+		_gente.gesto(_id, "anteojos")
 	elif _visita == "vial":
-		_gente.gesto(_id, "senalar", Vector3(49, 1.45, -17))
+		_gente.gesto(_id, "visera")
+	elif _visita == "aviso":
+		_gente.gesto(_id, "sacar_lluvia" if j.clima.intensidad > .1 else "buscar_adentro")
 	if avisar:
 		var fx := "chiflado" if _visita in ["familia", "vial", "ruben"] else "aplausos"
 		if _visita in ["amenaza", "decision"]:
 			fx = "nudillos"
 		j.sonido.play_fx(fx, _destino() + Vector3.UP * 1.36)
+
+
+## Cada visita se ocupa de lo suyo. Si Nico le habla, la conversación manda.
+func _espera_viva():
+	var a = _gente._actores[_id]
+	if a.habla:
+		_volver_en = 0.
+		_mirar_en = _reloj + 3.6
+		return
+	if _visita in ["amenaza", "decision"]:
+		# Después de pedir la hoja busca ver qué está haciendo Nico junto a la caja.
+		# Sólo una vez, al perder de vista a Nico tras el mostrador.
+		if etapa == "decision" and not _asomado and j.nico.position.z > .8 and j.ui.modo == "":
+			_asomado = true
+			_gente.mirar(_id, Vector3(.86, 1.05, 2.6))
+			_gente.gesto(_id, "ver_detras")
+		elif a.gesto == "" and not is_same(a.mira, j.nico.cam):
+			_gente.mirar(_id, j.nico.cam)
+		return
+	if _volver_en > 0. and _reloj >= _volver_en:
+		_volver_en = 0.
+		_gente.mirar(_id, j.nico.cam)
+	if _reloj < _mirar_en or a.gesto != "" or a.voz > .05:
+		return
+	_mirar_en = _reloj + a.azar.randf_range(8., 15.)
+	_volver_en = _reloj + a.azar.randf_range(1.65, 2.6)
+	match _visita:
+		"familia":
+			_gente.mirar(_id, auto_actual.to_global(Vector3(.32, 1.18, .77)))
+			_gente.gesto(_id, "saludo_corto")
+		"matrimonio":
+			_gente.mirar(_id, auto_actual.to_global(Vector3(.39, 1.2, -.21)))
+		"clio":
+			_gente.mirar(_id, Vector3(7.35, 1.45, -4.85))
+			_gente.gesto(_id, "sacar_lluvia" if j.clima.intensidad > .1 else "abrigarse")
+		"vial":
+			_gente.mirar(_id, SERGIO + Vector3.UP * 1.57)
+		"ruben", "aviso":
+			_gente.mirar(_id, Vector3(18., 1.5, -21.5))
 
 
 ## Cruza delante del vidrio. En puerta queda esperando la resolución del director.
@@ -302,15 +360,47 @@ func presionar():
 	_gente._actores[_id].area.collision_layer = 0
 
 
+## Deja de seguir al jugador a través de las paredes. Espera la resolución junto a la chapa.
+func rodear():
+	if estado != "espera" or not en_puerta or en_lateral:
+		return
+	estado = "rodea"
+	_gente.mirar(_id, null)
+	_gente.andar(_id, RODEO, 2.15, -PI / 2.)
+	_gente._actores[_id].area.collision_layer = 0
+
+
+## Si se pide ayuda a mitad de camino, desanda sólo los tramos ya recorridos.
+func _desde_lateral() -> Array:
+	var pie: Vector3 = _gente.posicion(_id)
+	var camino := []
+	var distancia := INF
+	var tramo := 0
+	for k in range(1, RODEO.size()):
+		var punto := Geometry3D.get_closest_point_to_segment(pie, RODEO[k-1], RODEO[k])
+		var d := punto.distance_squared_to(pie)
+		if d < distancia:
+			distancia = d
+			tramo = k
+	for k in range(tramo - 1, 0, -1):
+		camino.append(RODEO[k])
+	camino.append_array([Vector3(3.86, 0, -5.84), Vector3(3.96, 0, -7.49)])
+	return camino
+
+
 func despedir(desvio: bool):
-	if estado != "espera":
+	if estado not in ["espera", "rodea"]:
 		return
 	_doblar = desvio
 	_gente.vigilar(_id, null, false)
 	_gente.mirar(_id, null)
-	var camino := _camino()
-	camino.reverse()
-	camino.pop_front()
+	var camino: Array
+	if en_lateral or estado == "rodea":
+		camino = _desde_lateral()
+	else:
+		camino = _camino()
+		camino.reverse()
+		camino.pop_front()
 	camino.append(_chofer())
 	_gente.andar(_id, camino, 1.82, PI / 2, j.clima.intensidad if _id != "hombre" else 0.0)
 	_gente._actores[_id].area.collision_layer = 0
@@ -450,6 +540,24 @@ func _golpear(dt: float):
 	_gente._alcanzar(a, 1, peso, a.cuerpo.to_local(palma), Vector3(.82, -1., 0.))
 
 
+func _tantear(dt: float):
+	var puerta: Dictionary = j.edificio.puertas.servicio
+	if puerta.abierta or puerta.moviendo:
+		_gente.mirar(_id, Vector3(6.6, 1.56, 2.4))
+		return
+	var t := _reloj - .75
+	if t > 1.1:
+		return
+	# Mano sobre el tirador exterior, dos tirones. Del otro lado se oye antes de verlo.
+	var a = _gente._actores[_id]
+	var palma: Vector3 = puerta.hoja.to_global(Vector3(.16, 1.1, .086))
+	if t >= 0. and t - dt < 0.:
+		j.sonido.play_fx("puerta_tension", palma)
+	palma.x += .047 * pow(sin(PI * clampf(t, 0., .54) / .27), 2)
+	var peso := smoothstep(-.66, -.03, t) * (1. - smoothstep(.58, 1.1, t))
+	_gente._alcanzar(a, 1, peso, a.cuerpo.to_local(palma), Vector3(1., -1., .1))
+
+
 func _process(dt: float):
 	if j.pausa:
 		return
@@ -478,13 +586,13 @@ func _process(dt: float):
 		_delfin.rotation.x = angulo
 		if antes < .215 and _delfin.rotation.x >= .215:
 			j.sonido.golpe("vidrio", _delfin.global_position, clampf(_impulso * 1.45, .65, 2.3))
-	if (
-		_visita == "familia"
-		and estado == "espera"
-		and _reloj < 1.25
-		and (_reloj + dt >= 1.25 or _gente._actores[_id].habla)
-	):
-		_gente.mirar(_id, j.nico.cam)
+	if _visita == "familia":
+		# El de atrás se da vuelta al ver que el padre le hace señas.
+		var nene: Node3D = auto_actual.get_node("Pasajeros/Nene")
+		var saludo: bool = estado == "espera" and _gente._actores[_id].gesto == "saludo_corto"
+		nene.rotation.y = lerp_angle(nene.rotation.y, 1.6 if saludo else 0., 1. - exp(-dt * 3.))
+		if estado == "espera" and _reloj < 1.25 and (_reloj + dt >= 1.25 or _gente._actores[_id].habla):
+			_gente.mirar(_id, j.nico.cam)
 	if _chapa and _visita in ["vial", "cartel"]:
 		auto_actual.get_node("Balizas").visible = fmod(_reloj, 1.3) < .46
 	if estado in ["llega", "sale"]:
@@ -514,8 +622,19 @@ func _process(dt: float):
 				_gente.andar(_id, _camino(), paso, -.65 if _visita in A_CARGAR else 0.0, apuro)
 				_gente._actores[_id].area.collision_layer = 0
 		"espera":
-			if en_puerta:
+			if en_lateral:
+				_tantear(dt)
+			elif en_puerta:
 				_golpear(dt)
+			else:
+				_espera_viva()
+		"rodea":
+			if not _gente.en_camino(_id):
+				en_lateral = true
+				estado = "espera"
+				_reloj = 0.
+				_gente.mirar(_id, Vector3(8.7, 1.13, 2.54))
+				_gente.reposo(_id, "escuchar")
 		"presiona":
 			if not _gente.en_camino(_id):
 				en_puerta = true

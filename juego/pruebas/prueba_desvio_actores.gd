@@ -33,6 +33,52 @@ func apuntar(pie: Vector3, punto: Vector3) -> String:
 	return a.get_meta("id", "") if a else ""
 
 
+func comprobar_rodeo(corte: float):
+	puesta.fase("decision", true)
+	j.nico.position = Vector3(.8, 0, 3.5)
+	for k in 28:
+		pasar()
+	revisar(j.gente._actores.hombre.gesto == "ver_detras", "espía cuando Nico busca la planilla")
+	for k in 98:
+		pasar()
+	revisar(is_same(j.gente._actores.hombre.mira, j.nico.cam), "vuelve a mirar a Nico")
+	j.nico.position = Vector3(-1.44, 0, -2.92)
+	puesta.presionar()
+	for k in 125:
+		pasar()
+	puesta.rodear()
+	var anterior: Vector3 = j.gente.posicion("hombre")
+	var libre := true
+	var llegada := 0.
+	for k in 1250:
+		if k == roundi(corte / DT):
+			if corte > 10.:
+				revisar(
+					puesta.en_lateral and j.gente.posicion("hombre").distance_to(Actores.LATERAL) < .05,
+					"espera junto a servicio"
+				)
+				revisar(not j.gente.ve(j.nico.cam.global_position, j.gente.cabeza_global("hombre")), "fuera de vista")
+			puesta.fase("salida")
+			revisar(puesta.estado == "vuelve", "vuelve sin desaparecer")
+		if puesta.estado == "sube":
+			break
+		pasar()
+		if puesta.en_lateral and llegada == 0.:
+			llegada = k * DT
+		var pie: Vector3 = j.gente.posicion("hombre")
+		if anterior.distance_to(pie) < .16:
+			continue
+		if libre and not j.gente._pisable(anterior, pie):
+			print("Obstáculo ", anterior, " -> ", pie)
+			libre = false
+		anterior = pie
+	revisar(libre and puesta.estado == "sube", "llega al vehículo sin atravesar paredes")
+	print("Rodeo ", corte, " llegada ", llegada)
+	for k in 700:
+		pasar()
+	revisar(not puesta.auto_actual and not puesta.en_lateral, "termina el rodeo")
+
+
 func ejecutar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
@@ -114,6 +160,11 @@ func ejecutar():
 		if id in ["familia", "matrimonio"]:
 			var grupo = puesta.auto_actual.get_node("Pasajeros")
 			revisar(grupo.visible and grupo.get_child_count() >= 4, "acompañante en el asiento")
+			for k in 186:
+				pasar()
+			if id == "familia":
+				revisar(grupo.get_node("Nene").rotation.y > 1., "el nene ve que el padre lo saluda")
+			revisar(j.gente._actores[nombre].mira is Vector3, "se fija en el acompañante")
 		var anterior: Node3D = puesta.auto_actual
 		puesta.fase(id)
 		revisar(puesta.auto_actual == anterior, "la fase repetida no duplica")
@@ -196,6 +247,8 @@ func ejecutar():
 	for k in 650:
 		pasar()
 	revisar(not puesta.auto_actual and not puesta.en_puerta, "se retira desde el frente")
+	for corte in [1.4, 5.8, 12.]:
+		comprobar_rodeo(corte)
 	puesta.fase("salida", true)
 	revisar(
 		puesta.estado == "" and not puesta.auto_actual and not j.gente._actores.hombre.raiz.visible, "salida al retomar"

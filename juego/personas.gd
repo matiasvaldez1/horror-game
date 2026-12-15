@@ -995,6 +995,11 @@ const QUIETOS := {
 	"cliente": [["peso", "reloj", "nada", "peso"], Vector2(2.2, 4.0), Vector2(2.0, 4.5)],
 }
 const GESTOS := {
+	"visera": 1.65,
+	"anteojos": 1.48,
+	"sacar_lluvia": 1.74,
+	"saludo_corto": 1.9,
+	"ver_detras": 3.25,
 	"leer_foto": 2.65,
 	"retrovisor": 1.85,
 	"buscar_adentro": 2.15,
@@ -1900,6 +1905,18 @@ func _elegir(a: Actor, dt: float, libre: bool):
 # Cabeza, torso y corrimiento de cadera para cada gesto o reposo.
 func _postura(a: Actor, nombre: String, s: float, lado: float, objetivo = null) -> Array:
 	match nombre:
+		"visera":
+			return [Vector3(.18 * sin(PI * clampf(s / 1.2, 0., 1.)), -.07, -.055), Vector3(.045, 0., 0.), .015]
+		"anteojos":
+			return [Vector3(.13, .03, .055), Vector3(.025, .05, .015), 0.]
+		"sacar_lluvia":
+			return [Vector3(.21, .16 - .26 * smoothstep(.35, 1.2, s), -.09), Vector3(.08, -.08, 0.), -.015]
+		"saludo_corto":
+			return [Vector3(-.04, .08, .08), Vector3(-.03, .1, .035), .035]
+		"ver_detras":
+			# Busca un ángulo a través del reflejo sin apartar los pies del paño.
+			var carga := smoothstep(.03, .7, s) * (1. - smoothstep(2.38, 3.1, s))
+			return [Vector3(-.19, -.08, .12) * carga, Vector3(.21, -.12, .13) * carga, -.047 * carga]
 		"leer_foto":
 			var lee := 1.0 - smoothstep(1.35, 2.2, s)
 			return [Vector3(.41 * lee, .08 * sin(s * 3) * lee, -.07), Vector3(.055, 0, 0), 0.0]
@@ -2077,6 +2094,23 @@ func _brazo(a: Actor, nombre: String, i: int, s: float, objetivo = null, cual: i
 
 func _manos_charla(a: Actor, i: int, lado: float, gesto: String, t: float, gw: float):
 	match gesto:
+		"visera", "anteojos", "sacar_lluvia":
+			if i != 1:
+				return
+			# Referencia local a la cabeza: los dedos acompañan el gesto incluso al girar.
+			var punto := Vector3(.072, .21, .191)
+			if gesto == "anteojos":
+				punto = Vector3(.082, .103 + .02 * smoothstep(.4, .68, t), .158)
+			elif gesto == "sacar_lluvia":
+				punto = Vector3(lerpf(-.075, .126, smoothstep(.35, 1.16, t)), .151, .17)
+			_alcanzar(a, i, gw, a.cuerpo.to_local(a.cabeza.to_global(punto)), Vector3(1., -.72, .28))
+		"saludo_corto":
+			if i == 1:
+				var mano := Vector3(.41 + .065 * sin(8.1 * t), .702, .25)
+				_alcanzar(a, i, gw, mano, Vector3(1., -1., .1))
+		"ver_detras":
+			if i == 0:
+				_alcanzar(a, i, gw, a.cuerpo.to_local(a.cabeza.to_global(Vector3(-.15, .149, .142))), Vector3(-1., -.8, 0.))
 		"leer_foto":
 			# Ambas manos siguen los bordes de la foto mientras se inclina para verla.
 			var inclina := .02 * sin(3.0 * t)

@@ -1,12 +1,19 @@
 # MADRUGADA · Historias de terror argentinas
 
-## Episodio 02 — El desvío · 2.1.0
+## Episodio 02 — El desvío · 2.2.0
 
 A las 10:37 Sergio te manda a llevar un sobre a El Tala. Más tarde, un hombre de chaleco te pide que señales un desvío en la Ruta 3. De noche te toca explicarles a los que paren cómo seguir.
 
 - **Empezar** abre El desvío. **01 / Turno Noche** conserva el episodio original. Cada historia guarda su progreso por separado.
 - **Tab** abre las anotaciones. **M** o **F6** muestra el croquis. La bici está disponible desde la mañana.
 - [Recorrido visual](capturas/2.0/recorrido.jpg) · [Guion editable](juego/copy/textos.md) · [Guía de pruebas con spoilers](docs/auditorias/DESVIO-2.0.md)
+
+### 2.2.0 · Alguien estuvo acá
+
+- Cada venta deja una marca en la planilla junto al teléfono. La familia y Mariana piden favores distintos.
+- Hay visitas que se pueden perder según adónde mires. El camino de vuelta de la cantera cambia cuando te das vuelta.
+- El registro conserva las indicaciones que diste, incluso si alguien cambió la flecha. El fijo recuerda las llamadas y el pueblo tiene nuevos puntos de reanudación.
+- Los guardados de 2.1 siguen funcionando. Algunos solo conservaban el destino de los autos, así que la planilla anterior puede ser aproximada.
 
 ### 2.1.0 · La planilla
 

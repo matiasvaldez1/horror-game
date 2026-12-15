@@ -38,7 +38,7 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 	var piso := 1.27 if camion else .93
 	var frente := -1.93 if camion else -1.05
 	var base := -.6 if not camion else -1.72
-	var fin := cola - (.37 if tipo in ["matrimonio", "aviso"] else .12)
+	var fin := cola - (.37 if tipo in ["matrimonio", "aviso", "clio"] else .12)
 	var alto := techo - piso
 	var radio := .434 if camion else .313
 	var carro := Node3D.new()
@@ -132,8 +132,11 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 		if tipo in ["familia", "clio", "matrimonio", "aviso"]:
 			g.box(caja, Vector3(.37 * lado, .978, 1.017), Vector3(.57, .29, .151), SOMBRA)
 			if lado > 0 and tipo == "familia":
-				g.cyl(pasajeros, Vector3(.32, 1.177, .768), .093, .148, "#b68a67", 9)
-				g.cyl(pasajeros, Vector3(.32, 1.239, .78), .102, .084, "#513d2c", 9)
+				var nene := _nodo(pasajeros, "Nene", Vector3(.32, 1.177, .768))
+				g.cyl(nene, Vector3.ZERO, .093, .148, "#b68a67", 9)
+				g.cyl(nene, Vector3(0, .062, .012), .102, .084, "#513d2c", 9)
+				for ojo in [-.035, .035]:
+					g.box(nene, Vector3(ojo, .007, -.086), Vector3(.016, .013, .013), GOMA)
 				g.box(pasajeros, Vector3(.32, .991, .79), Vector3(.316, .231, .19), "#d7ac55")
 		# Ruedas con una cruceta de metal que deja ver la velocidad de giro.
 		for eje_z in [-largo + .63, largo - .64]:
@@ -208,6 +211,14 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 			g.box(caja, Vector3(.878 * d, 1.05, 1.19), Vector3(.015, .08, 1.53), "#ee7529")
 		g.box(caja, Vector3(0, 1.061, 1.986), Vector3(1.55, .264, .105), chapa)
 		g.box(caja, Vector3(0, .947, 1.19), Vector3(1.49, .038, 1.5), "#464747")
+		# Los pelones en la caja se reconocen desde el surtidor.
+		for lado in [-1, 1]:
+			for i in 3:
+				var marca: MeshInstance3D = g.box(
+					caja, Vector3(.874 * lado, 1.032 + .019 * i, 1.5 + .062 * i),
+					Vector3(.012, .016, .43 - .068 * i), "#79462e"
+				)
+				marca.rotation.x = -.18
 		for x in [-.4, .35]:
 			g.box(caja, Vector3(x, .993, 1.28), Vector3(.425, .065, .425), GOMA)
 			for k in 8:
@@ -224,9 +235,31 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 	elif tipo == "familia":
 		for x in [-.56, .56]:
 			g.box(caja, Vector3(x, 1.59, .33), Vector3(.044, .1, 1.83), GOMA)
-		g.box(caja, Vector3(0, 1.758, .367), Vector3(1.01, .421, 1.23), "#856644")
-		for z in [-.031, .804]:
-			g.box(caja, Vector3(0, 1.762, z), Vector3(1.022, .424, .058), "#3a3a31")
+		# Atado de playa con dos reposeras plegadas, encima del portaequipajes.
+		for z in [-.24, .91]:
+			g.box(caja, Vector3(0, 1.624, z), Vector3(1.24, .04, .042), CROMO)
+		for n in 2:
+			var y := 1.684 + .082 * n
+			g.box(caja, Vector3(0, y, .32), Vector3(1.252, .045, .63), "#397aab" if n else "#ccb975")
+			for z in [.01, .63]:
+				g.box(caja, Vector3(0, y, z), Vector3(1.307, .063, .056), CROMO)
+			for x in [-.62, .62]:
+				g.box(caja, Vector3(x, y, .32), Vector3(.058, .062, .61), CROMO)
+		g.box(caja, Vector3(0, 1.93, .367), Vector3(1.01, .28, 1.23), "#856644")
+		for z in [.066, .589]:
+			g.box(caja, Vector3(0, 1.853, z), Vector3(1.022, .444, .058), "#3a3a31")
+	elif tipo == "clio":
+		# Portón inclinado y limpia luneta, también cuando se lo encuentra vacío en el camino.
+		g.box(caja, Vector3(0, techo, fin + .064), Vector3(1.46, .051, .135), SOMBRA)
+		g.box(caja, Vector3(0, techo - .023, fin + .131), Vector3(.42, .034, .014), "#92261b")
+		g.box(caja, Vector3(-.168, .995, cola - .022), Vector3(.51, .028, .032), GOMA).rotation.z = -.052
+		g.box(caja, Vector3(0, .964, cola + .015), Vector3(.072, .051, .073), SOMBRA)
+		for lado in [-1, 1]:
+			g.box(caja, Vector3(lado * .798, .671, .937), Vector3(.024, .068, 1.614), SOMBRA)
+			var moldura := Vector3(lado * .798, .671, -.481)
+			if lado < 0:
+				moldura -= puerta.position
+			g.box(puerta if lado < 0 else caja, moldura, Vector3(.024, .068, 1.119), SOMBRA)
 	elif camion:
 		g.box(caja, Vector3(0, 1.776, 1.495), Vector3(2.124, 2.061, 2.364), "#b49b79")
 		for i in 9:

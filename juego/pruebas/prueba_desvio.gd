@@ -84,15 +84,21 @@ func venta(id: String, opcion: int):
 	usar("surtidor2")
 	j.nico.position = Vector3(4.0, 0, -7.1)
 	tiempo(6.2)
-	ver(d.paso == "lavar", "lavado")
-	usar("desvio_secador")
-	for i in 3:
+	if id == "cliente":
+		ver(d.paso == "lavar", "lavado")
 		usar("desvio_secador")
-		tiempo(.9)
+		for i in 3:
+			usar("desvio_secador")
+			tiempo(.9)
+	else:
+		ver(not d.vidrio.activo and d.ambiente._hecho("bocina"), "dos bocinazos en lugar del lavado")
 	ver(d.paso == "pico", "colgar pico")
 	usar("surtidor2")
 	usar("caja")
 	usar("ticket")
+	ver(d.paso == "anotar_venta" and d.leer().paso == "anotar_venta", "ticket antes de anotar")
+	usar("planilla_relevo")
+	ver(d.paso == "indicar", "patente anotada")
 	usar(id)
 	resp(opcion)
 
@@ -246,6 +252,7 @@ func probar():
 		j.nico.position = Vector3(111, 0, 33)
 		tiempo(.2)
 		usar("desvio_auto")
+		ver(d.datos.pista_ticket == (partida == 1), "Mariana anota la patente si desconfía")
 		usar("desvio_auxilio")
 		resp(int(partida != 0))
 		if partida == 0:
@@ -305,14 +312,21 @@ func probar():
 			resp(1)
 			tiempo(5)
 			ver(d.paso == "presion" and d.elenco.en_puerta, "el hombre prueba la puerta")
-			tiempo(11)
+			tiempo(16)
+			ver(d.paso == "presion" and d.elenco.en_lateral, "esperar a oscuras no resuelve el peligro")
+			j.nico.position = Vector3(7.32, 0, 2.0)
+			usar("servicio")
+			ver(d.cerrojo, "cerrar el pasador por dentro")
+			await create_timer(.8).timeout
+			ver(d.pasador.position.x < -.105, "se desliza el pasador")
+			tiempo(3)
 		else:
 			usar("ventana")
 			resp()
 			resp()
 		ver(d.fase == "salida", "salida tras reacción")
 		ver(is_instance_valid(d.ambiente.testigo) == (partida != 2), "vuelve solo el viajero advertido")
-		tiempo(29)
+		tiempo(38)
 		ver(d.fase == "amanecer", "amanecer")
 		d.seguir()
 		usar("planilla_relevo")
