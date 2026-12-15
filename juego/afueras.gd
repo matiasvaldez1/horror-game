@@ -209,6 +209,7 @@ func build(juego) -> void:
 	_alumbrado = ImageTexture.create_from_image(_mapa)
 	_mapa = null
 	_evitar.append(Rect2(92.7, 22.6, 6.6, 7.7))
+	preload("res://sembrados.gd").new().montar(self)
 	_pasto_armar()
 	_cerrar_lotes()
 	_lluvia_armar()
@@ -2044,7 +2045,7 @@ uniform vec2 viento = vec2(0.0);
 uniform sampler2D alumbrado : filter_linear, repeat_disable;
 uniform vec4 zona;
 uniform vec3 pie : source_color = vec3(0.13, 0.15, 0.08);
-uniform vec3 punta : source_color = vec3(0.46, 0.43, 0.26);
+uniform vec3 punta : source_color = vec3(0.37, 0.45, 0.24);
 varying float alto;
 varying vec3 tinte;
 void vertex() {

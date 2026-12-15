@@ -304,6 +304,23 @@ func _pitada() -> AudioStreamWAV:
 	return clip
 
 
+## En el primer plano de Nico el cigarrillo ya estaba encendido.
+func ultima_pitada(t: float, dt: float):
+	if t >= 6.65:
+		_apagar()
+		return
+	if pitadas == 0:
+		pitadas = 2
+		_vida = 12.
+		_reposo = 0.
+		if _humo:
+			_humo.emitting = true
+	if pitadas == 2 and t >= 1.35:
+		_pitar()
+	_animar_pucho(dt)
+	_pucho.position.y -= .17 * smoothstep(5.7, 6.6, t)
+
+
 func _pitar():
 	if pitadas == 0:
 		j.sonido.play_fx("clic", j.nico.cam.global_position)

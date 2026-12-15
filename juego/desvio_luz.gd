@@ -6,12 +6,12 @@ extends Node
 # Cénit, horizonte, ambiente, sol, energía ambiente, energía solar, altura, azimut,
 # nubosidad, lluvia, suelo mojado y luces del pueblo. El sol cruza por el norte (-Z).
 const HORAS := {
-	"manana": ["2865a6", "aecbdc", "bed2ea", "fff2d4", .75, 1.42, 49, 61, .25, 0., 0., 0.],
-	"pueblo": ["2865ad", "bfd5dd", "c3d7ef", "fff5db", .78, 1.52, 54, 50, .23, 0., 0., 0.],
-	"regreso": ["2b62a3", "c1d5e2", "c1d4e8", "fff6e3", .81, 1.61, 62, 36, .28, 0., 0., 0.],
-	"turno": ["577ca9", "e6d7b5", "bcc9e0", "ffe1a7", .72, 1.36, 45, -58, .36, 0., 0., 0.],
-	"vial": ["637798", "f5c890", "c2c5d8", "ffd193", .69, 1.22, 34, -64, .43, 0., 0., 0.],
-	"cartel": ["616f90", "f5ae75", "beb9ce", "ffb162", .61, 1.16, 21, -73, .51, 0., 0., 0.],
+	"manana": ["446788", "e1b9a2", "bed2ea", "ffbe98", .75, 1.42, 49, 61, .25, 0., 0., 0.],
+	"pueblo": ["436888", "dfbaa8", "c3d7ef", "ffc4a0", .78, 1.52, 54, 50, .23, 0., 0., 0.],
+	"regreso": ["416989", "dac2b3", "c1d4e8", "ffcdaf", .81, 1.61, 62, 36, .28, 0., 0., 0.],
+	"turno": ["577ca9", "dfa98f", "bcc9e0", "ffa37c", .72, 1.36, 45, -58, .36, 0., 0., 0.],
+	"vial": ["637798", "e89278", "c2c5d8", "ff9069", .69, 1.22, 34, -64, .43, 0., 0., 0.],
+	"cartel": ["616f90", "e78969", "beb9ce", "ff8456", .61, 1.16, 21, -73, .51, 0., 0., 0.],
 	"relevo": ["48446b", "f47d4e", "aba8c7", "ff8c45", .54, .97, 7, -83, .63, 0., 0., .64],
 	"familia": ["293557", "9c6469", "a2a0bf", "ff8755", .43, .06, -2, -87, .71, .09, .1, 1.],
 	"matrimonio": ["111d33", "324357", "90a0c8", "bbcbff", .35, 0., -8, -94, .78, .44, .69, 1.],
@@ -43,15 +43,15 @@ void sky() {
 	float cerca = clamp(dot(EYEDIR, direccion), 0.0, 1.0);
 	float halo = pow(cerca, 16.0) * .14 + pow(cerca, 100.0) * .30;
 	float disco = smoothstep(.99978, .9999, cerca);
-	fondo += tinte * claridad * (halo + disco * 1.8);
+	fondo += tinte * claridad * (halo + disco * 1.28);
 	// Dos mantos de nubes con distinta altura y deriva. El horizonte queda velado.
 	vec2 p = EYEDIR.xz / (altura + .065) * vec2(.14,.23);
 	vec2 viento = vec2(.0021,-.0007) * TIME;
 	float ruido_nube = texture(ruido, p + viento).r * .73 + texture(ruido, p*2.3 + viento*1.25).r * .27;
 	float bruma = smoothstep(.018, .2, altura);
 	float cubierto = smoothstep(.68 - nubes*.47, .82 - nubes*.47, ruido_nube) * bruma;
-	vec3 nube = mix(horizonte, cenit, .4) * mix(1.24,.64, nubes);
-	nube += tinte * claridad * (.27 + halo) * (1.0 - smoothstep(.4, .85, ruido_nube));
+	vec3 nube = mix(horizonte, cenit, .4) * mix(1.08,.64, nubes);
+	nube += tinte * claridad * (.16 + halo) * (1.0 - smoothstep(.4, .85, ruido_nube));
 	nube *= mix(1.15, .61, ruido_nube);
 	COLOR = mix(fondo, nube, cubierto) + vec3(.38,.49,.74)*rayo*(1.0 - ruido_nube*.4);
 }"""
@@ -262,7 +262,7 @@ func _pintar():
 	# Mantener la exposición ligada a la hora. Si depende de la potencia
 	# corregida, el tonemapper vuelve a aclarar el cielo y el interior.
 	var dia := smoothstep(.0, 1.5, _actual[5])
-	sol.light_energy = _actual[5] * lerpf(1., .69, dia)
+	sol.light_energy = _actual[5] * lerpf(1., .57, dia)
 	sol.light_specular = lerpf(.28, .14, dia)
 	sol.visible = sol.light_energy > .01
 	_mat.set_shader_parameter("cenit", fondo)
@@ -273,8 +273,8 @@ func _pintar():
 	_mat.set_shader_parameter("nubes", _actual[8])
 	_mat.set_shader_parameter("rayo", _clima.destello * _clima.tenue)
 	_env.ambient_light_color = _actual[2]
-	_env.tonemap_exposure = _original.exposicion * lerpf(1., .66, dia)
-	_env.fog_light_energy = _original.bruma * lerpf(1., .51, dia)
+	_env.tonemap_exposure = _original.exposicion * lerpf(1., .59, dia)
+	_env.fog_light_energy = _original.bruma * lerpf(1., .40, dia)
 	_clima._base.fondo = fondo
 	_clima._base.niebla = horizonte
 	_clima._base.ambiente = _actual[4]

@@ -12,6 +12,9 @@ var archivo := "user://prueba_marca_%s.cfg" % OS.get_process_id()
 
 func _initialize():
 	set_meta(&"tn_archivo_ajustes", archivo)
+	# Esta portada comprueba Empezar como primera opción, sin una partida previa.
+	set_meta(&"tn_partida", archivo + ".partida")
+	set_meta(&"tn_ritmo", "")
 	call_deferred("ejecutar")
 
 

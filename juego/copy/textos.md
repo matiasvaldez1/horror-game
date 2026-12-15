@@ -4762,6 +4762,9 @@ No pude guardar el turno. Revisá el espacio disponible.
 `ruta2.titulo`
 EL DESVÍO     /     Martes 14 de noviembre de 2006
 
+`ruta2.llamado`
+¡Nico! ¿Venís un segundo?
+
 `ruta2.intro`
 Mi vieja todavía tiene el diario. En la foto de tapa estoy de espaldas, con la chomba de la estación.
 
@@ -4784,7 +4787,7 @@ A eso de las seis aflojó la lluvia. Salió el primer micro de El Tala.
 Hasta que pare otro, tengo un rato.
 
 `ruta2.s1`
-Hablá con Sergio, del otro lado del mostrador.
+Entrá al shop y hablá con Sergio en la caja.
 
 `ruta2.s2`
 Agarrá el sobre amarillo junto al fijo. Hay una bici afuera.

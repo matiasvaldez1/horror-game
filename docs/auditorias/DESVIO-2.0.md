@@ -2,6 +2,10 @@
 
 El director de la historia vive en [desvio.gd](../../juego/desvio.gd). Las horas son de ficción y hay elipsis. Los recorridos acelerados sirven para verificar decisiones y objetivos. La duración real se mide desde **Empezar** hasta la firma del parte, descontando las pausas.
 
+## Antes del turno
+
+En una partida nueva, probar Esc y Espacio durante el plano del maizal y después de la pitada. Revisar que la pausa sea visible y que se recupere la cámara de Nico en la vereda. Seguir derecho, abrir la puerta y entrar a la estación. Al retomar la partida se omite la cinemática. Las pruebas automáticas son `prueba_desvio_entrada`, `prueba_afueras` y `prueba_desvio_luz`.
+
 ## Recorrido
 
 | Tramo | Qué hacer | Qué observar |

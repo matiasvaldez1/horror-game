@@ -32,6 +32,8 @@ var vidrio
 var auxilio
 var luz
 var elenco
+const Entrada = preload("res://desvio_entrada.gd")
+var entrada: Entrada
 var activo := false
 var fase := ""
 var paso := ""
@@ -201,10 +203,13 @@ func empezar(continuar := false, ensayo := false):
 			j.accion_puerta("servicio")
 		if anterior.frente != j.edificio.puertas.frente.abierta:
 			j.accion_puerta("frente")
+		if anterior.fase == "manana" and anterior.paso == "sergio" and datos.get("afuera", false):
+			Entrada.ubicar(j)
 		ir(anterior.fase, anterior.paso, true, anterior)
 		return
 	j.paseo.estado = "pedido"
 	j.paseo._actualizar()
+	datos.afuera = not ensayo
 	ir("manana", "sergio", true)
 	j.ui.relato(Copy.t("ruta2.titulo"), Copy.t("ruta2.intro"))
 	cartel = -1.0
@@ -217,6 +222,8 @@ func _hecha(_id: String):
 
 
 func detener():
+	if entrada:
+		_cerrar_entrada(false)
 	if not activo:
 		return
 	activo = false
@@ -386,8 +393,24 @@ func seguir():
 			j.plano_final.rodar("colectivo")
 		return
 	cartel = 0.0
+	if fase == "manana" and paso == "sergio" and not h.ensayo:
+		if not j.ui.instantaneo:
+			entrada = Entrada.new()
+			entrada.empezar(j)
+			j.ui.saltar_plano.connect(_cerrar_entrada)
+			return
+		Entrada.ubicar(j)
 	h.jugar()
 	j.hud.aviso(meta(), 6)
+
+
+func _cerrar_entrada(jugar := true):
+	j.ui.saltar_plano.disconnect(_cerrar_entrada)
+	entrada.cerrar()
+	entrada = null
+	if jugar:
+		h.jugar()
+		j.hud.aviso(meta(), 6)
 
 
 func _mostrar_final(_id: String):
@@ -418,6 +441,10 @@ func _en_shop() -> bool:
 
 
 func avanzar(dt: float):
+	if entrada:
+		if entrada.avanzar(dt):
+			_cerrar_entrada()
+		return
 	h.jugado += dt
 	if j.ui.modo == "corte":
 		if cartel < 0:

@@ -211,6 +211,20 @@ func ejecutar():
 	verificar(areas.size() == 15, "quince usos afuera (diez hallazgos y cinco carteles), hay " + str(areas.size()))
 	for id in af.HALLAZGOS:
 		verificar(areas.has(id), "falta el hallazgo " + id)
+	var sembrados = preload("res://sembrados.gd")
+	var plantas := 0
+	for lote in sembrados.MAIZ + sembrados.ARADO:
+		var verde: bool = lote in sembrados.MAIZ
+		var nombre := ("maiz_" if verde else "arado_") + str(int(lote.position.x)) + "_" + str(int(lote.position.y))
+		var surcos = af.get_node_or_null(nombre)
+		verificar(surcos != null and lote in af._evitar, "sin pasto sobre " + nombre)
+		if surcos == null:
+			continue
+		verificar(surcos.get_child_count() == int(verde), "un lote agrupado por cultivo")
+		if verde and surcos.get_child_count():
+			plantas += surcos.get_child(0).multimesh.instance_count
+	verificar(plantas > 3000 and plantas < 12000, "cantidad de plantas " + str(plantas))
+	print("  plantas de maíz ", plantas)
 	print("  matas de pasto ", af.matas())
 	verificar(af.matas() > 2500 and af.matas() < 9000, "densidad de pasto fuera de rango: " + str(af.matas()))
 	verificar(af._tope_playon != null and af._tope_playon.collision_layer == 0, "la ruta sigue cerrada desde el playón")

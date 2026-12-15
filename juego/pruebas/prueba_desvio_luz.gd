@@ -34,7 +34,8 @@ func probar():
 	c._process(.1)
 	verificar(env.background_mode == Environment.BG_SKY and env.sky != null, "cielo de la mañana")
 	verificar(luz.sol.visible and luz.sol.basis.z.y > .6, "sol alto")
-	verificar(luz.sol.light_energy < 1.05 and luz.sol.light_specular < .16, "mañana sin brillo excesivo")
+	verificar(luz.sol.light_energy < .9 and luz.sol.light_specular < .16, "mañana sin brillo excesivo")
+	verificar(luz.sol.light_color.r > luz.sol.light_color.g + .15, "luz cálida de la mañana")
 	verificar(c.intensidad == 0 and c.humedad_piso == 0 and j.sonido.lluvia_db < -65, "mañana seca")
 	verificar(j.playa.luces_marquesina.all(func(l): return not l.visible), "marquesina apagada")
 	if j.afueras:
