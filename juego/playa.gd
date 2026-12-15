@@ -311,7 +311,8 @@ func _surtidor(x: float, num: int) -> void:
 	g.label(n, Copy.t("cartel.ypn"), Vector3(0, 1.83, -0.315), 0.22, "#ffffff", PI)
 	_pieza(n, Vector3(0, 1.05, 0.282), Vector3(0.006, 0.62, 0.02), "#9da29e")
 	_pieza(n, Vector3(0, 1.47, 0.31), Vector3(0.76, 0.4, 0.02), "#2b2f31")
-	g.box(n, Vector3(0, 1.47, 0.322), Vector3(0.7, 0.34, 0.01), "#a7bf86", false, 0.55)
+	# El visor queda 2,5 mm detrás de los segmentos apagados: a esa distancia ya no titilan.
+	g.box(n, Vector3(0, 1.47, 0.3205), Vector3(0.7, 0.34, 0.01), "#a7bf86", false, 0.55)
 	for fila in [[1.555, Copy.t("cartel.importe")], [1.4, Copy.t("cartel.litros")]]:
 		g.label(
 			n, fila[1], Vector3(-0.27, fila[0], 0.329), 0.11 if fila[1] == Copy.t("cartel.litros") else 0.15, "#2c3a24"
@@ -448,7 +449,7 @@ func _auto() -> void:
 		g.box(
 			_pilotos,
 			Vector3(0.57 * lado, 0.74, 2.021),
-			Vector3(0.402, 0.16, 0.04),
+			Vector3(0.396, 0.152, 0.04),
 			"#ff2619",
 			false,
 			1.55 if lado < 0 else 0.53
@@ -548,10 +549,11 @@ func _ruta() -> void:
 	g.box(self, Vector3(-7, 0.65, -17.07), Vector3(0.09, 1.34, 0.09), "#8d8b82", true)
 	_pieza(self, Vector3(-7, 0.04, -17.07), Vector3(0.3, 0.1, 0.3), "#7e7a70")
 	for y in [1.1, 1.7]:
-		_pieza(self, Vector3(-7, y, -17.05), Vector3(0.14, 0.045, 0.1), "#5d5f5a")
+		_pieza(self, Vector3(-7, y, -17.056), Vector3(0.14, 0.045, 0.1), "#5d5f5a")
 	g.box(self, Vector3(-7, 1.39, -17.008), Vector3(0.87, 0.97, 0.016), "#9a9d97", true)
 	g.letrero(self, "ruta_km", Vector3(-7, 1.39, -16.998))
 	g.action(self, Vector3(-7, 1.38, -17), Vector3(1.06, 1.14, 0.25), "ruta", Copy.t("mundo.prompt.leer_cartel_ruta"))
+	_columna_sodio(Vector3(-9.6, 0, -17.55))
 	# Postes y cables de baja tensión.
 	for x in range(-48, 66, 16):
 		_pieza(self, Vector3(x, 3.5, -30), Vector3(0.18, 7.35, 0.18), "#594939")
@@ -563,6 +565,19 @@ func _ruta() -> void:
 				var b := Vector3(x + 16 * f, 6.88 - 1.56 * f * (1.0 - f), z)
 				_tramo(self, a, b, 0.025, "#181d23")
 				a = b
+
+
+## La columna de la vialidad en el acceso: el único charco de sodio sobre la ruta. Contra los tubos
+## fríos del shop y del playón, marca dónde termina la estación y empieza la noche.
+func _columna_sodio(pie: Vector3) -> void:
+	g.box(self, pie + Vector3(0, 3.6, 0), Vector3(.15, 7.2, .15), METAL, true)
+	_tramo(self, pie + Vector3(0, 6.9, 0), pie + Vector3(0, 7.25, -1.5), .05, METAL)
+	_pieza(self, pie + Vector3(0, 7.22, -1.62), Vector3(.3, .13, .58), "#3d4042")
+	g.box(self, pie + Vector3(0, 7.14, -1.62), Vector3(.22, .04, .42), "#ffc982", false, 2.0)
+	var l: OmniLight3D = g.light(self, pie + Vector3(0, 6.7, -1.7), "#ffb766", 2.8, 13.5)
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 45.0
+	l.distance_fade_length = 15.0
 
 
 func _campo() -> void:

@@ -463,7 +463,7 @@ func _drinks() -> void:
 	for x in [-4.24, -3.07]:
 		_b(x, 1.125, -3.396, 1.16, 2.25, 0.728, "#242b2b", true)
 		_b(x, 1.074, -3.023, 1.077, 1.757, 0.024, "#142735")
-		_b(x, 2.069, -2.929, 1.093, 0.264, 0.241, "#b0211c", false, 0.34)
+		_b(x, 2.069, -2.931, 1.093, 0.264, 0.241, "#b0211c", false, 0.34)
 		_text(Copy.t("cartel.bien_fria"), x, 2.071, -2.797, 0.876)
 		for side in [-1, 1]:
 			_b(x + 0.549 * side, 1.067, -2.94, 0.044, 1.76, 0.266, "#465356")
@@ -603,7 +603,7 @@ func _cigarrera() -> void:
 					["etiqueta", Vector3(px, y + 0.05, z - 0.0325), Vector2(0.054, 0.087), marca, PI]
 				]
 			)
-		_b(x0, y + 0.012, z - 0.078, 0.84, 0.022, 0.006, "#d8cfa8")
+		_b(x0, y + 0.012, z - 0.0795, 0.84, 0.022, 0.006, "#d8cfa8")
 	_b(x0, 1.215, 4.77, 0.84, 0.07, 0.006, "#f2ecd8")
 	_text(Copy.t("cartel.fumar_perjudicial_para"), x0, 1.215, 4.765, 0.78, "#2a2018", PI)
 	# El fernet va arriba, lejos del alcance del cliente.

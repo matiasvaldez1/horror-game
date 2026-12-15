@@ -98,7 +98,8 @@ func _galpon():
 		g.box(self, Vector3(x, 1.79, FRENTE), Vector3(.055, 1.23, .17), HIERRO)
 	for y in [1.18, 1.81, 2.39]:
 		g.box(self, Vector3(1.86, y, FRENTE), Vector3(1.69, .05, .17), HIERRO)
-	g.box(self, Vector3(1.86, 1.15, -2.59), Vector3(1.76, .06, .2), "#8c8062")
+	# El alféizar sobresale 3 mm del paño de abajo: con la tapa en el mismo plano titilaban.
+	g.box(self, Vector3(1.86, 1.153, -2.59), Vector3(1.76, .06, .2), "#8c8062")
 	# Chapa pintada a mano bajo el alero, en su bastidor de hierro ángulo, y el costado que se ve desde el
 	# shop pintado directo sobre el revoque (herramientas/carteles.py).
 	g.bastidor(self, Vector3(0, 2.78, -2.64), g.tam_cartel("gomeria_frente"), PI, HIERRO, .03, .06)
