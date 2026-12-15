@@ -391,9 +391,23 @@ func dejar(b: RigidBody3D):
 	j.sonido.play_fx("papel" if b.has_meta("plata") else "soltar", b.global_position)
 
 
-## El cliente lo empuja de vuelta para el lado de Nico.
+## El cliente lo empuja de vuelta para el lado de Nico, a un lugar libre del borde.
 func empujar(b: RigidBody3D):
-	apoyar(b, Vector3(b.global_position.x, 0, BANDEJA.z + BANDEJA_TAM.y * .5 - .04))
+	var z := BANDEJA.z + BANDEJA_TAM.y * .5 - .04
+	var x := b.global_position.x
+	var libres: Array[float] = []
+	for k in 5:
+		var cx: float = BANDEJA.x + (k - 2) * .1
+		var ocupado := false
+		for otro in _sobre:
+			if otro != b and Vector2(otro.global_position.x - cx, otro.global_position.z - z).length() < .09:
+				ocupado = true
+		if not ocupado:
+			libres.append(cx)
+	if not libres.is_empty():
+		libres.sort_custom(func(a, c): return absf(a - x) < absf(c - x))
+		x = libres[0]
+	apoyar(b, Vector3(x, 0, z))
 	j.sonido.play_fx("soltar", b.global_position)
 
 
@@ -424,6 +438,9 @@ func abrir_venta(pesos: int):
 func cerrar_venta():
 	importe = 0
 	marcado = false
+	# Si se fue sin esperar el vuelto, el cajón ya no lo ofrece. Su billete igual va al cajón.
+	vuelto = 0
+	vuelto_sacado = false
 
 
 func cobrado() -> bool:
@@ -543,7 +560,7 @@ func accion(mano: RigidBody3D, blanco) -> String:
 		if not abierta(n):
 			return Copy.t("mostrador.prompt.abrir_heladera")
 		if mano:
-			return Copy.t("mostrador.prompt.devolver_heladera") if en_mano_de("heladera") else ""
+			return Copy.t("mostrador.prompt.devolver_heladera") if en_mano_de(id) else ""
 		var i := apuntado(id)
 		return (
 			Copy.t("objeto.agarrar", {"cosa": nombre_marca(local.lugares[i].marca)})
@@ -561,12 +578,19 @@ func accion(mano: RigidBody3D, blanco) -> String:
 			return Copy.t("mostrador.prompt.cerrar_cajon")
 		if importe > 0 and not marcado:
 			return marcar_texto()
-		if importe > 0:
+		if importe > 0 or _plata_suelta(mano):
 			return Copy.t("mostrador.prompt.abrir_cajon")
 		return ""
 	if id == "caja" and importe > 0 and not marcado:
 		return marcar_texto()
+	if id == "caja" and importe <= 0 and _plata_suelta(mano):
+		return Copy.t("mostrador.prompt.abrir_cajon")
 	return ""
+
+
+## El billete de una venta ya cerrada que quedó sin guardar, en la mano.
+func _plata_suelta(mano: RigidBody3D) -> bool:
+	return mano != null and mano == billete and not guardado
 
 
 func marcar_texto() -> String:
@@ -603,7 +627,8 @@ func ejecutar(mano: RigidBody3D, blanco):
 		if es_heladera(id) and not abierta(heladera_de(id)):
 			alternar(heladera_de(id))
 		elif mano:
-			devolver(mano)
+			if en_mano_de(id):
+				devolver(mano)
 		else:
 			var i := apuntado(id)
 			if i >= 0:
@@ -620,13 +645,22 @@ func ejecutar(mano: RigidBody3D, blanco):
 				sacar_vuelto()
 			else:
 				cerrar_cajon()
+		elif importe <= 0:
+			if _plata_suelta(mano):
+				abrir_cajon()
+				j.sonido.play_fx("caja", CAJON)
 		elif not marcado:
 			marcar()
 		else:
 			abrir_cajon()
 			j.sonido.play_fx("caja", CAJON)
 	elif id == "caja":
-		marcar()
+		if importe <= 0:
+			if _plata_suelta(mano):
+				abrir_cajon()
+				j.sonido.play_fx("caja", CAJON)
+		else:
+			marcar()
 
 
 ## --- Cada cuadro -----------------------------------------------------------
@@ -635,9 +669,13 @@ func ejecutar(mano: RigidBody3D, blanco):
 func _physics_process(dt: float):
 	# La plata del pago que cae adentro del cajón abierto queda guardada, aunque no se haya usado [E].
 	if cajon_abierto and not guardado and billete and billete.visible and billete != o.mano:
-		var adentro := cajon.to_local(billete.global_position)
-		if absf(adentro.x) < .26 and adentro.z > -.36 and adentro.z < .04 and absf(adentro.y) < .12:
+		if _adentro_del_cajon(billete):
 			guardar_plata(billete)
+	# El vuelto soltado adentro del cajón abierto vuelve al cajón: no tiene piso donde apoyarse.
+	if cajon_abierto and cambio and cambio.visible and cambio != o.mano and _adentro_del_cajon(cambio):
+		_guardar(cambio)
+		vuelto_sacado = false
+		j.sonido.play_fx("papel", cajon.global_position)
 	# Cajón: sale y entra con un tirón corto.
 	var z := cajon.position.z - CAJON.z
 	if absf(z - _cajon_meta) > .001:
@@ -685,6 +723,11 @@ func _physics_process(dt: float):
 		if not _sobre.has(b):
 			for clave in ["visto", "aceptado", "devuelto"]:
 				b.remove_meta(clave)
+
+
+func _adentro_del_cajon(b: RigidBody3D) -> bool:
+	var adentro := cajon.to_local(b.global_position)
+	return absf(adentro.x) < .26 and adentro.z > -.36 and adentro.z < .04 and absf(adentro.y) < .12
 
 
 ## Lo que se cayó del mapa vuelve a su lugar, y la plata, a la bandeja.

@@ -340,6 +340,9 @@ la varilla está en el playón, junto a las bocas
 `tareas.ayuda.tacho_basura_primero`
 Tacho de basura  ·  primero tirá esta bolsa
 
+`tareas.ayuda.tacho_sin_bolsa`
+Tacho de basura  ·  primero poné una bolsa nueva
+
 `tareas.prompt.trapear`
 Trapear
 

@@ -579,6 +579,8 @@ func tomar_y_lavar():
 	verificar(m.cebado and m.cebadas == 1 and not m.lavado(), "el mate nuevo se ceba: " + m.resumen())
 	verificar(m._mat_seca.albedo_color.s > lavada.s + .2, "la yerba nueva vuelve a ser verde")
 	tecla(KEY_R)
+	# Con el mate en la boca no se ceba: el sorbo termina antes de guardar y de volver a cebar.
+	await fin_del_sorbo()
 	# Guardado: el estado vuelve igual y el salto de hora seca el mate cebado.
 	var guardado: Dictionary = m.estado()
 	m.reiniciar()
@@ -596,6 +598,20 @@ func tomar_y_lavar():
 	verificar(m._yerba_vis.mesh.get_surface_count() == 1, "seca, la yerba ya no brilla")
 	m.ejecutar(m.mate, m.termo)
 	verificar(m.cebado and not m.seco and m.cebadas == 2, "se vuelve a cebar después del salto")
+	# Bug: el anafe no se guardaba: al retomar la pava aparecía llena y fría, y Nico no lo recordaba.
+	var cebado_antes: Dictionary = m.estado()
+	m.pava_agua = 1.0
+	m.pava_temp = 90.0
+	m.anafe = true
+	guardado = m.estado()
+	m.reiniciar()
+	m.restaurar(guardado)
+	var prendido: bool = m.envejecer()
+	verificar(
+		prendido and absf(m.pava_agua - .5) < .01 and absf(m.pava_temp - 41.0) < .1 and not m.anafe,
+		"retomar con el anafe prendido deja la pava tibia y por la mitad: " + m.resumen()
+	)
+	m.restaurar(cebado_antes)
 	# Un mate tirado sin bombilla se retoma con la bombilla en la mesada.
 	m.reiniciar()
 	m._vaciar(Vector3.INF)
@@ -1012,6 +1028,20 @@ func sorbo_animado():
 	verificar(j.hud.texto.text.contains("amargo"), "el primero es amargo: " + j.hud.texto.text)
 	await cuadros(3)
 	camara_igual(pitch, yaw, 0.0, fov, "último sorbo")
+	# Bug: con el mate en la boca se podía cebar con el termo. En el último sorbo ya no está cebado,
+	# así que sin el arreglo la E cebaba. Ahora no ceba ni lo suelta.
+	cebado_en_la_mano()
+	m.sorbos = 1
+	tecla(KEY_R)
+	await hasta_fase("sostener")
+	verificar(not m.cebado, "en el último sorbo el mate ya no está cebado")
+	verificar(m.accion(o.mano, m.termo) == "", "con el mate en la boca no se ofrece cebar")
+	j.blanco = m.termo
+	tecla(KEY_E)
+	verificar(o.mano == m.mate and not m.cebado, "con el mate en la boca la E no ceba ni lo suelta")
+	await fin_del_sorbo()
+	await cuadros(3)
+	camara_igual(pitch, yaw, 0.0, fov, "sorbo con la E apretada")
 	# Con el mouse moviéndose durante el sorbo, los gestos se suman a la mirada y no la pisan.
 	cebado_en_la_mano()
 	tecla(KEY_R)

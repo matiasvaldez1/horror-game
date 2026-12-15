@@ -124,6 +124,8 @@ func correr(segundos: float):
 func con_camionero():
 	Escenas.iniciar(j, escena("tareas"), true, false)
 	await cuadros(2)
+	# Si el equivocado sonó entre tramos (pasa con --fixed-fps), el salto lo tiene que haber cortado.
+	verificar(h.llama == "" and not j.sonido._timbre.playing, "el tramo arranca sin el fijo sonando")
 	for t in ["basura", "trapear", "reponer", "tanques"]:
 		j.tareas.resolver(t)
 	h.calma = 0.0
@@ -161,6 +163,13 @@ func ejecutar():
 	h.ritmo = ""
 	h.partida = "user://prueba_mostrador_" + str(OS.get_process_id()) + ".cfg"
 
+	# --- Bug: saltar de tramo con el fijo sonando lo dejaba sonando y el camionero no llegaba.
+	Escenas.iniciar(j, escena("tareas"), true, false)
+	h.llamar("equivocado")
+	verificar(h.llama == "equivocado" and j.sonido._timbre.playing, "suena el fijo")
+	Escenas.iniciar(j, escena("cierre"), true, false)
+	verificar(h.llama == "" and not j.sonido._timbre.playing, "saltar de tramo corta el fijo")
+
 	# --- Productos: se sacan, dejan el hueco y vuelven al estante.
 	await con_camionero()
 	await pedir()
@@ -172,6 +181,20 @@ func ejecutar():
 	var cola := lugar("heladera1", "cola_coca")
 	await sacar("heladera1", "cola_coca")
 	await foto("heladera")
+	# Bug: mirando la otra heladera se ofrecía devolver y la botella aparecía en la cerrada.
+	var otra: Area3D
+	for a in get_nodes_in_group("interactivos"):
+		if a.get_meta("id") == "heladera0":
+			otra = a
+	var cerrada: bool = not m.abierta(0)
+	if cerrada:
+		m.alternar(0)
+	verificar(m.accion(o.mano, otra) == "", "la otra heladera no ofrece devolver lo de esta")
+	var en_mano: RigidBody3D = o.mano
+	m.ejecutar(o.mano, otra)
+	verificar(o.mano == en_mano and not j.local.lugares[cola].lleno, "la botella no vuelve a la otra heladera")
+	if cerrada:
+		m.alternar(0)
 	verificar(
 		await mirar(desde_lugar(cola), j.local.lugares[cola].pos) == "Devolver a la heladera", "devolver a la heladera"
 	)
@@ -248,6 +271,15 @@ func ejecutar():
 	verificar(texto == "Sacar el vuelto  ·  $ 3.300", "prompt del vuelto: " + texto)
 	tecla(KEY_E)
 	verificar(o.mano == m.cambio, "el vuelto en la mano")
+	# Bug: el vuelto soltado en el cajón abierto lo atravesaba y quedaba debajo de la máquina.
+	o.soltar(false)
+	m.cambio.global_position = m.cajon.to_global(Vector3(0, .05, -.2))
+	await cuadros(30)
+	verificar(not m.cambio.visible and not m.vuelto_sacado, "el vuelto soltado en el cajón vuelve adentro")
+	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
+	verificar(texto == "Sacar el vuelto  ·  $ 3.300", "se puede volver a sacar: " + texto)
+	tecla(KEY_E)
+	verificar(o.mano == m.cambio, "el vuelto otra vez en la mano")
 	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
 	verificar(texto == "Cerrar el cajón", "con el vuelto en la mano se cierra el cajón")
 	tecla(KEY_E)
@@ -335,6 +367,37 @@ func ejecutar():
 	for fila in h.marcas_ritmo:
 		marcas.append(fila[3])
 	verificar(marcas.has("cliente:sin_vuelto"), "telemetría sin vuelto")
+	# Bug: la venta quedaba colgada: el cajón no abría para guardar su billete y después ofrecía el vuelto.
+	await mirar(BANDEJA_DESDE, m.billete.global_position)
+	tecla(KEY_E)
+	verificar(o.mano == m.billete, "el billete que dejó se agarra")
+	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
+	verificar(texto == "Abrir el cajón", "con su billete el cajón se abre: " + texto)
+	tecla(KEY_E)
+	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
+	verificar(m.cajon_abierto and texto == "Guardar la plata en el cajón", "y se guarda: " + texto)
+	tecla(KEY_E)
+	texto = await mirar(CAJA_DESDE, m.cajon_area.global_position)
+	verificar(m.guardado and texto == "Cerrar el cajón", "ya no ofrece el vuelto: " + texto)
+
+	# --- Bug: lo que devolvía se apilaba en el mismo hueco. Cada cosa empujada va a un lugar libre.
+	m.reiniciar()
+	var rechazos: Array[RigidBody3D] = []
+	for marca in ["esprait", "fanti", "manaus"]:
+		var k := lugar("heladera1", marca)
+		if k < 0:
+			k = lugar("heladera0", marca)
+		m.sacar(k)
+		var b: RigidBody3D = o.mano
+		m.dejar(b)
+		m.empujar(b)
+		rechazos.append(b)
+	for a in rechazos.size():
+		for c in range(a + 1, rechazos.size()):
+			var d: Vector3 = rechazos[a].global_position - rechazos[c].global_position
+			verificar(
+				Vector2(d.x, d.z).length() > .08, "los rechazos no se encastran (%.2f m)" % Vector2(d.x, d.z).length()
+			)
 
 	# --- Fuera de la venta el cajón no abre y en el clímax la bandeja no ofrece nada.
 	m.reiniciar()

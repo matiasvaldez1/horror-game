@@ -89,6 +89,8 @@ var termo_agua := .5
 var termo_temp := 71.0
 var anafe := false
 var en_anafe := true
+## Al retomar la pava arranca en el anafe: si se guardó en otro lado, el anafe no la calentó.
+var _pava_afuera := false
 var _vacia_avisada := false
 var derramado := 0.0
 var secada := false
@@ -524,6 +526,7 @@ func reiniciar():
 	termo_agua = .5
 	termo_temp = 71.0
 	anafe = false
+	_pava_afuera = false
 	_vacia_avisada = false
 	diego = false
 	mate.show()
@@ -656,6 +659,12 @@ func _id(n) -> String:
 	return str(n.get_meta("id")) if is_instance_valid(n) and n.has_meta("id") else ""
 
 
+## La bolsa del tacho del shop según la lista de Sergio: «lleno», «vacio» (sin bolsa) o «nuevo».
+func _tacho() -> String:
+	var t: Dictionary = j.tareas.tachos.get("tacho", {})
+	return str(t.get("estado", "lleno"))
+
+
 ## Texto para [E] según lo que hay en la mano y lo que se mira.
 func accion(mano: RigidBody3D, blanco) -> String:
 	var id := _id(blanco)
@@ -666,7 +675,10 @@ func accion(mano: RigidBody3D, blanco) -> String:
 			"pileta":
 				return Copy.t("mate.prompt.abrir_canilla")
 			"tacho":
-				return Copy.t("mate.prompt.tacho")
+				return Copy.t("mate.prompt.tacho") if _tacho() == "lleno" else ""
+		return ""
+	# Con el mate en la boca no se ceba ni se vacía: primero baja.
+	if mano == mate and o.sorbiendo():
 		return ""
 	var tengo := _id(mano)
 	if id == "pava" and en_anafe and tengo == "mate":
@@ -685,7 +697,7 @@ func accion(mano: RigidBody3D, blanco) -> String:
 		"bombilla>mate", "mate>bombilla":
 			return Copy.t("mate.prompt.poner_bombilla")
 		"mate>tacho":
-			return Copy.t("mate.prompt.vaciar_yerba")
+			return Copy.t("mate.prompt.vaciar_yerba") if _tacho() != "vacio" else ""
 		"mate>pileta":
 			return Copy.t("mate.prompt.enjuagar_mate")
 		"mate>ruben", "mate>hombre":
@@ -734,7 +746,10 @@ func ejecutar(mano: RigidBody3D, blanco):
 				_correr_agua(1.6)
 				j.hud.aviso(Copy.t("mate.agua_salia_helada"))
 			"tacho":
-				j.hud.aviso(Copy.t("mate.puchos_tickets_yerba"))
+				if _tacho() == "lleno":
+					j.hud.aviso(Copy.t("mate.puchos_tickets_yerba"))
+		return
+	if mano == mate and o.sorbiendo():
 		return
 	if id == "pava" and en_anafe and tengo == "mate":
 		_cebar("pava")
@@ -775,6 +790,8 @@ func ejecutar(mano: RigidBody3D, blanco):
 		"bombilla>mate", "mate>bombilla":
 			_poner_bombilla(tengo == "bombilla")
 		"mate>tacho":
+			if _tacho() == "vacio":
+				return
 			if not cargado:
 				j.hud.aviso(Copy.t("mate.estaba_vacio"))
 				return
@@ -1249,11 +1266,12 @@ func calentar():
 func envejecer() -> bool:
 	var prendido := anafe
 	anafe = false
-	if prendido and en_anafe:
+	if prendido and en_anafe and not _pava_afuera:
 		pava_agua = minf(pava_agua, .5)
 		pava_temp = 41.0
 	else:
 		pava_temp = 18.0
+	_pava_afuera = false
 	_vacia_avisada = false
 	secada = secada and pava_agua <= 0.0
 	_burbujeo = 0.0
@@ -1284,6 +1302,9 @@ func estado() -> Dictionary:
 		"seco": seco,
 		"cebado_temp": cebado_temp,
 		"pava_agua": pava_agua,
+		"pava_temp": pava_temp,
+		"anafe": anafe,
+		"en_anafe": en_anafe,
 		"termo_agua": termo_agua,
 		"termo_temp": termo_temp
 	}
@@ -1304,6 +1325,10 @@ func restaurar(d: Dictionary):
 	seco = bool(d.get("seco", false))
 	cebado_temp = float(d.get("cebado_temp", 0.0))
 	pava_agua = float(d.get("pava_agua", pava_agua))
+	pava_temp = float(d.get("pava_temp", pava_temp))
+	# Los guardados de antes de la 0.8.4 no tienen el anafe: queda apagado.
+	anafe = bool(d.get("anafe", false))
+	_pava_afuera = not bool(d.get("en_anafe", true))
 	termo_agua = float(d.get("termo_agua", termo_agua))
 	termo_temp = float(d.get("termo_temp", termo_temp))
 	tapada = false
