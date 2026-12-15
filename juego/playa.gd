@@ -664,7 +664,7 @@ func _cabina() -> void:
 	_pieza(cuerpo, Vector3(-.12, 1.104, .47) - o, Vector3(.56, .28, .34), "#41638d", Basis(Vector3.BACK, -.13))
 	_pieza(_dormida, Vector3(.29, 1.076, .43), Vector3(.35, .22, .35), "#303442")
 	_tramo(_dormida, Vector3(.17, 1.1, .48), Vector3(.48, 1.15, .21), .195, "#333949")
-	_tramo(_dormida, Vector3(.48, 1.15, .21), Vector3(.47, .94, -.01), .15, "#303442")
+	_tramo(_dormida, Vector3(.48, 1.15, .21), Vector3(.47, .99, -.01), .15, "#303442")
 	_tramo(cuerpo, Vector3(-.24, 1.19, .46) - o, Vector3(-.55, 1.04, .35) - o, .135, "#53759a")
 	_pieza(cuerpo, Vector3(-.48, 1.154, .36) - o, Vector3(.162, .154, .18), "#b47e64")
 	var pelo: MeshInstance3D = g.cyl(cuerpo, Vector3(-.47, 1.173, .446) - o, .136, .204, "#30201d", 10)

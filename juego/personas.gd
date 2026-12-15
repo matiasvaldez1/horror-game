@@ -51,6 +51,7 @@ signal paso(actor: String, pos: Vector3)
 ## Mariana dormida en el Renault (la figura de playa.gd): respira y se acomoda una sola vez si la miran.
 var _dormida: Node3D
 var _dormida_cuerpo: Node3D
+var _dormida_base := Vector3.ZERO
 var _dormida_t := 0.0
 var _dormida_mirada := 0.0
 var dormida_acomodo := -1.0
@@ -227,6 +228,11 @@ class Actor:
 	var ajeno_t := 0.0
 	var suelto_t := 0.0
 	var capa_sola := 0
+	# Pie apoyado clavado al piso: dónde quedó (en el espacio del actor) y el giro del cuerpo al apoyarlo.
+	# Al levantarlo, lo que se había corrido vuelve de a poco en el aire, no de golpe.
+	var ancla: Array = [null, null]
+	var ancla_yaw := [0.0, 0.0]
+	var suelta: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 
 
 class Pieza:
@@ -1020,6 +1026,8 @@ func ubicar(id: String, pos: Vector3, yaw: float):
 	a.echado = 0.0
 	a.transicion = ""
 	a.agache = 0.0
+	a.ancla = [null, null]
+	a.suelta = [Vector3.ZERO, Vector3.ZERO]
 	a.expresion = Vector3.ZERO
 	a.ajeno = ""
 	a.suelto_t = 0.0
@@ -1122,6 +1130,8 @@ func ve(desde: Vector3, hasta: Vector3) -> bool:
 func acostar(nodo: Node3D):
 	_dormida = nodo
 	_dormida_cuerpo = nodo.get_node_or_null("Cuerpo")
+	if _dormida_cuerpo:
+		_dormida_base = _dormida_cuerpo.position
 	_dormida_t = 0.0
 	_dormida_mirada = 0.0
 	dormida_acomodo = -1.0
@@ -1405,11 +1415,12 @@ func _distraido(a: Actor, dt: float):
 
 
 func _ajeno_punto(a: Actor):
+	# Las llaves, en la mano, a la altura del cinto; la mancha del vidrio, abajo y al costado de la cara.
 	match a.ajeno:
 		"llaves":
-			return a.munecas[0].global_position
+			return a.raiz.global_transform * Vector3(-.12, .9, .32)
 		"manga":
-			return a.munecas[1].global_position + a.raiz.global_basis.z * .3
+			return a.raiz.global_transform * Vector3(.42, 1.12, .5)
 	return _punto(a.distracciones.get(a.ajeno))
 
 
@@ -1440,7 +1451,7 @@ func _dormir(dt: float):
 		if _dormida_mirada > 1.8:
 			dormida_acomodo = 0.0
 	# Un vaivén de milímetros en el pecho y, una sola vez, el hombro que se da vuelta contra el asiento.
-	_dormida_cuerpo.position.y = .0035 * aire
+	_dormida_cuerpo.position = _dormida_base + Vector3(0, .0035 * aire, 0)
 	_dormida_cuerpo.rotation = Vector3(.012 * aire, .05 * acomodo, -.09 * acomodo)
 
 
@@ -1703,11 +1714,14 @@ func _mover(a: Actor, dt: float):
 		a.rapidez = move_toward(a.rapidez, meta, acel * dt)
 	# El largo del paso crece con la velocidad y la cadencia la completa: un paso lento es largo y pausado.
 	# La planta y el avance usan el mismo largo, así el pie apoyado no patina.
+	# Caminando, el largo nuevo entra recién al apoyar el otro pie: cambiarlo a mitad de la pisada
+	# arrastraría la planta. Al frenar se achica de a poco, con los pies quietos.
 	var largo_meta := pow(clampf(a.rapidez / 1.3, 0.0, 1.24), .6)
-	if largo_meta >= a.zancada or a.rapidez > .05:
+	if a.rapidez <= .05 and largo_meta < a.zancada:
+		# Girando en el lugar los pasitos son cortos: no arrastra el largo de la caminata.
+		a.zancada = move_toward(a.zancada, largo_meta, dt * (4.0 if a.pisar > .05 else 1.2))
+	elif a.zancada < .05:
 		a.zancada = largo_meta
-	else:
-		a.zancada = move_toward(a.zancada, largo_meta, dt * 1.2)
 	var distancia := a.rapidez * dt
 	var paso_antes := a.paso
 	# Para atrás el ciclo corre al revés: el pie apoyado tampoco patina.
@@ -1736,7 +1750,9 @@ func _mover(a: Actor, dt: float):
 	var pisa := clampf((absf(a.giro) - .45) / 1.1, 0.0, 1.0) * (1.0 - clampf(a.rapidez / .5, 0.0, 1.0))
 	a.pisar = move_toward(a.pisar, pisa, dt * 4.0)
 	a.paso = fposmod(a.paso + a.pisar * dt * 1.7, 1.0)
-	# Cada medio ciclo apoya un pie: talón al piso.
+	# Cada medio ciclo apoya un pie: talón al piso, y ahí cambia el largo del paso.
+	if floori(paso_antes * 2.0) != floori(a.paso * 2.0) and a.rapidez > .05:
+		a.zancada = largo_meta
 	if (a.rapidez > .1 or a.pisar > .3) and floori(paso_antes * 2.0) != floori(a.paso * 2.0) and is_inside_tree():
 		var pie: Node3D = a.pies[0 if fposmod(a.paso, 1.0) < .5 else 1]
 		paso.emit(a.id, Vector3(pie.global_position.x, a.raiz.global_position.y, pie.global_position.z))
@@ -1895,7 +1911,7 @@ func _brazo(a: Actor, nombre: String, i: int, s: float, objetivo = null, cual: i
 			]
 		"frotar":
 			return [
-				Vector3(-.42, -lado * .5, 0),
+				Vector3(-.55, -lado * .5, 0),
 				Vector3(-1.55 + .12 * sin(s * 7.0 + i * PI), 0, -lado * .35),
 				Vector3.ZERO,
 				.025
@@ -1930,8 +1946,8 @@ func _brazo(a: Actor, nombre: String, i: int, s: float, objetivo = null, cual: i
 			if i != 1:
 				return []
 			return [
-				Vector3(-1.32 + .06 * cos(s * 6.0), -lado * .32 + .18 * sin(s * 6.0), 0),
-				Vector3(-1.45, 0, -lado * .2),
+				Vector3(-.95 + .06 * cos(s * 6.0), -lado * .45 + .14 * sin(s * 6.0), 0),
+				Vector3(-1.5, 0, -lado * .3),
 				Vector3(.3, 0, 0),
 				.035
 			]
@@ -2219,14 +2235,17 @@ func _animar(a: Actor, dt: float):
 		if i == suelto:
 			z += .03 * flojo
 			y -= .022 * flojo
+		var corrido := _clavar(a, i, ciclo, z, lev, dt)
+		z += corrido.z
 		var radio := clampf(Vector2(z, y).length(), .02, .82999)
 		var flex := acos(clampf((radio * radio - .42 * .42 - .41 * .41) / (2 * .42 * .41), -1, 1))
 		var cadera := -atan2(z, y) - atan2(.41 * sin(flex), .42 + .41 * cos(flex))
 		# La pierna se abre lo justo para que el vaivén de la cadera no arrastre el pie apoyado.
 		var rodar := asin(clampf(-a.pelvis.position.x / radio, -.5, .5)) - corre
+		rodar += asin(clampf(corrido.x / radio, -.35, .35))
 		a.muslos[i].rotation = Vector3(cadera, 0, rodar)
 		a.rodillas[i].rotation.x = flex
-		a.pies[i].rotation = Vector3(-cadera - flex + altura * lev * 2.5, 0, -rodar)
+		a.pies[i].rotation = Vector3(-cadera - flex + altura * lev * 2.5, corrido.y, -rodar)
 		var lado := float(2 * i - 1)
 		# El brazo pendula con la pierna contraria, en seno, y el codo se dobla más al ir adelante.
 		var carga := i == 0 and a.termo != null
@@ -2284,6 +2303,45 @@ func _animar(a: Actor, dt: float):
 
 		if a.mopa and reposo == "trapear" and qw > 0:
 			_agarre(a, i, qw)
+
+
+# El pie que pisa no se mueve del piso: en curvas, al arrancar o frenar, girando en el lugar, reculando o
+# agachándose, la pierna corrige lo que el ciclo de paso no alcanza. Devuelve el corrimiento lateral (x),
+# el giro de la planta (y) y el corrimiento hacia adelante (z), en el espacio de la pierna.
+func _clavar(a: Actor, i: int, ciclo: float, z: float, lev: float, dt: float) -> Vector3:
+	var hx := float(2 * i - 1) * .092
+	# Caminando, apoya recién al empezar la pisada (con el largo de paso nuevo); parado, apoyan los dos.
+	if ciclo >= .5 and lev > .08:
+		# En el aire: lo corrido vuelve a la pisada del ciclo antes de la mitad del vuelo.
+		if a.ancla[i] != null:
+			a.ancla[i] = null
+		var f := 1.0 - smoothstep(.5, .75, ciclo)
+		return a.suelta[i] * f
+	var aqui: Vector3 = a.raiz.transform * (Vector3(hx, 0, a.pelvis.position.z + z) * a.escala)
+	if a.ancla[i] == null:
+		a.ancla[i] = aqui
+		a.ancla_yaw[i] = a.raiz.rotation.y
+	else:
+		# Los pies se reacomodan muy despacio hacia la pisada del ciclo: después de un giro largo, de
+		# un cambio de ritmo o de frenar no quedan cruzados ni estirados, y nunca se nota el arrastre.
+		a.ancla[i] = a.ancla[i].move_toward(aqui, dt * .04)
+		a.ancla_yaw[i] = move_toward(
+			a.ancla_yaw[i], a.ancla_yaw[i] + wrapf(a.raiz.rotation.y - a.ancla_yaw[i], -PI, PI), dt * .3
+		)
+	var local: Vector3 = a.raiz.transform.affine_inverse() * a.ancla[i] / a.escala
+	var corrido := Vector3(
+		local.x - hx, wrapf(a.ancla_yaw[i] - a.raiz.rotation.y, -PI, PI), local.z - a.pelvis.position.z - z
+	)
+	# Más allá de lo que da la pierna, el pie cede lo justo (nunca salta a la pisada del ciclo).
+	var plano := Vector2(corrido.x, corrido.z)
+	if plano.length() > .26:
+		var sobra := plano.length() - .26
+		a.ancla[i] = a.ancla[i].move_toward(aqui, sobra * a.escala)
+		plano = plano.limit_length(.26)
+		corrido = Vector3(plano.x, corrido.y, plano.y)
+	corrido.y = clampf(corrido.y, -.7, .7)
+	a.suelta[i] = corrido
+	return corrido
 
 
 # Dos segmentos rígidos, del hombro al codo y del codo a la palma.
@@ -2501,7 +2559,7 @@ func _charla(a: Actor, i: int, t: float, estilo: String, frio: float) -> Array:
 			var frota := .1 * sin(t * 6.2 + i * PI) * frio
 			var suelta := g * a.voz if i == 1 else 0.0
 			return [
-				Vector3(-.36 - .1 * suelta, -lado * .5 * (1.0 - suelta * .5), lado * .04),
+				Vector3(-.52 - .1 * suelta, -lado * .5 * (1.0 - suelta * .5), lado * .04),
 				Vector3(-1.78 + frota + .55 * suelta, 0, -lado * .38 * (1.0 - suelta)),
 				Vector3(.08 + .2 * suelta, 0, 0),
 				.02

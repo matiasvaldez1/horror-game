@@ -509,7 +509,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   Abrir · {puerta}
 - `mundo.puerta.paso_atras` — juego/copy/textos.md:795 — juego/edificio.gd:276, juego/edificio.gd:278<br>
   Dá un paso atrás para cerrar.
-- `mundo.puerta.cerrar` — juego/copy/textos.md:798 — juego/edificio.gd:284, juego/inquietud.gd:599<br>
+- `mundo.puerta.cerrar` — juego/copy/textos.md:798 — juego/edificio.gd:284, juego/inquietud.gd:605<br>
   Cerrar · {puerta}
 - `mundo.prompt.revisar_tablero` — juego/copy/textos.md:801 — juego/edificio.gd:388<br>
   Revisar el tablero
@@ -1147,47 +1147,47 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 - `inquietud.patente` — juego/copy/textos.md:1833 — juego/inquietud.gd:182<br>
   UGR 471
-- `inquietud.radio_hora` — juego/copy/textos.md:1837 — juego/inquietud.gd:641<br>
+- `inquietud.radio_hora` — juego/copy/textos.md:1837 — juego/inquietud.gd:647<br>
   «…y en Radio Ruta son las tres y doce minutos.»
-- `inquietud.radio_hora.nico` — juego/copy/textos.md:1841 — juego/inquietud.gd:645<br>
+- `inquietud.radio_hora.nico` — juego/copy/textos.md:1841 — juego/inquietud.gd:651<br>
   ¿Las tres y doce? El reloj decía {hora}.
-- `inquietud.radio_otra.nico` — juego/copy/textos.md:1844 — juego/inquietud.gd:662<br>
+- `inquietud.radio_otra.nico` — juego/copy/textos.md:1844 — juego/inquietud.gd:668<br>
   La radio cortó y volvió en {estacion}. No la toqué. ¿La t…
 - `inquietud.fijo` — juego/copy/textos.md:1847 — juego/inquietud.gd:565<br>
   El fijo sonó una vez y cortó.
 - `inquietud.perro` — juego/copy/textos.md:1850 — juego/inquietud.gd:554<br>
   Chiquito se quedó mirando el campo. Yo no veía nada.
-- `inquietud.f100_vuelta` — juego/copy/textos.md:1853 — juego/inquietud.gd:773<br>
+- `inquietud.f100_vuelta` — juego/copy/textos.md:1853 — juego/inquietud.gd:791<br>
   La misma camioneta gris. Ahora para el otro lado, igual d…
-- `inquietud.luz_bano` — juego/copy/textos.md:1856 — juego/inquietud.gd:872<br>
+- `inquietud.luz_bano` — juego/copy/textos.md:1856 — juego/inquietud.gd:890<br>
   ¿La luz del baño no estaba prendida?
-- `inquietud.agua` — juego/copy/textos.md:1859 — juego/inquietud.gd:592<br>
+- `inquietud.agua` — juego/copy/textos.md:1859 — juego/inquietud.gd:598<br>
   Se oía correr agua en el baño.
-- `inquietud.agua.cerrada` — juego/copy/textos.md:1862 — juego/inquietud.gd:894<br>
+- `inquietud.agua.cerrada` — juego/copy/textos.md:1862 — juego/inquietud.gd:912<br>
   La canilla estaba cerrada. Goteaba, nada más.
-- `inquietud.agua.cerrada_bien` — juego/copy/textos.md:1865 — juego/inquietud.gd:896<br>
+- `inquietud.agua.cerrada_bien` — juego/copy/textos.md:1865 — juego/inquietud.gd:914<br>
   La canilla estaba cerrada. Ni una gota.
-- `inquietud.cuaderno` — juego/copy/textos.md:1869 — juego/inquietud.gd:888<br>
+- `inquietud.cuaderno` — juego/copy/textos.md:1869 — juego/inquietud.gd:906<br>
   El cuaderno no estaba ahí. ¿O sí?
-- `inquietud.puerta` — juego/copy/textos.md:1872 — juego/inquietud.gd:880<br>
+- `inquietud.puerta` — juego/copy/textos.md:1872 — juego/inquietud.gd:898<br>
   ¿No estaba cerrada la puerta del baño?
-- `inquietud.ripio` — juego/copy/textos.md:1875 — juego/inquietud.gd:608<br>
+- `inquietud.ripio` — juego/copy/textos.md:1875 — juego/inquietud.gd:614<br>
   Pasos en el ripio, atrás del local. Chiquito no ladró.
-- `inquietud.motor_ida` — juego/copy/textos.md:1878 — juego/inquietud.gd:762<br>
+- `inquietud.motor_ida` — juego/copy/textos.md:1878 — juego/inquietud.gd:774<br>
   Un motor regulando despacito, como si buscara la entrada.
-- `inquietud.motor_vuelta` — juego/copy/textos.md:1881 — juego/inquietud.gd:764<br>
+- `inquietud.motor_vuelta` — juego/copy/textos.md:1881 — juego/inquietud.gd:776<br>
   Otra vez ese motor. Esta vez venía del otro lado.
-- `inquietud.motor_solo` — juego/copy/textos.md:1884 — juego/inquietud.gd:764<br>
+- `inquietud.motor_solo` — juego/copy/textos.md:1884 — juego/inquietud.gd:776<br>
   El motor bajó de vueltas justo al pasar por el frente.
-- `inquietud.apaga` — juego/copy/textos.md:1887 — juego/inquietud.gd:577<br>
+- `inquietud.apaga` — juego/copy/textos.md:1887 — juego/inquietud.gd:579<br>
   [ Se cerró una puerta del lado de la banquina ]
-- `inquietud.banquina.se_va` — juego/copy/textos.md:1890 — juego/inquietud.gd:751<br>
+- `inquietud.banquina.se_va` — juego/copy/textos.md:1890 — juego/inquietud.gd:757<br>
   Prendió las luces y se fue, despacio.
-- `inquietud.reflejo` — juego/copy/textos.md:1893 — juego/inquietud.gd:860<br>
+- `inquietud.reflejo` — juego/copy/textos.md:1893 — juego/inquietud.gd:878<br>
   Era mi reflejo. Tenía que ser mi reflejo.
-- `inquietud.eco.libro` — juego/copy/textos.md:1896 — juego/inquietud.gd:937<br>
+- `inquietud.eco.libro` — juego/copy/textos.md:1896 — juego/inquietud.gd:955<br>
   Una F-100 gris. La que pasó dos veces por la ruta.
-- `inquietud.eco.manos` — juego/copy/textos.md:1900 — juego/inquietud.gd:945<br>
+- `inquietud.eco.manos` — juego/copy/textos.md:1900 — juego/inquietud.gd:963<br>
   Ahí. Ahí era donde vi mi reflejo.
 
 ## cierre
@@ -1596,19 +1596,19 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## personas
 
-- `personas.nombre.mariana` — juego/copy/textos.md:2579 — juego/personas.gd:307<br>
+- `personas.nombre.mariana` — juego/copy/textos.md:2579 — juego/personas.gd:313<br>
   Mariana
-- `personas.nombre.hombre` — juego/copy/textos.md:2582 — juego/personas.gd:309<br>
+- `personas.nombre.hombre` — juego/copy/textos.md:2582 — juego/personas.gd:315<br>
   el hombre
-- `personas.nombre.ruben` — juego/copy/textos.md:2585 — juego/personas.gd:318<br>
+- `personas.nombre.ruben` — juego/copy/textos.md:2585 — juego/personas.gd:324<br>
   Rubén
-- `personas.nombre.sergio` — juego/copy/textos.md:2588 — juego/personas.gd:327<br>
+- `personas.nombre.sergio` — juego/copy/textos.md:2588 — juego/personas.gd:333<br>
   Sergio
-- `personas.nombre.camionero` — juego/copy/textos.md:2591 — juego/personas.gd:338<br>
+- `personas.nombre.camionero` — juego/copy/textos.md:2591 — juego/personas.gd:344<br>
   el camionero
-- `personas.nombre.nico` — juego/copy/textos.md:2594 — juego/personas.gd:348<br>
+- `personas.nombre.nico` — juego/copy/textos.md:2594 — juego/personas.gd:354<br>
   Nico
-- `personas.prompt.hablar` — juego/copy/textos.md:2597 — juego/personas.gd:391<br>
+- `personas.prompt.hablar` — juego/copy/textos.md:2597 — juego/personas.gd:397<br>
   Hablar con {nombre}
 
 ## afueras

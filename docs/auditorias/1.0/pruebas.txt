@@ -1,7 +1,7 @@
 prueba_afueras 0 fallos: 0
 prueba_ajustes 0 Ajustes · fallos 0
 prueba_caras 0 CARAS | fallos 0
-prueba_circuito 0 CIRCUITO | fallos 0
+prueba_circuito 1 CIRCUITO | fallos 5 (27 con ventana): corrección de la 1.0.1, la línea original decía 0; cortaba a los 650 cuadros
 prueba_clima 0 CLIMA | fallos 0
 prueba_copy 0 COPY | textos 1043 | usadas 1043 | fallos 0
 prueba_dev 0 DEV | 21 escenas | errores=0
@@ -23,3 +23,8 @@ general 0 PRUEBA | recorrido y llamada | errores: 0
 historia 0 HISTORIA | alternativa=false | intermedia=false | errores=0
 alternativa 0 HISTORIA | alternativa=true | intermedia=false | errores=0
 intermedia 0 HISTORIA | alternativa=false | intermedia=true | errores=0
+
+# 1.0.1 (t3/1.0.1-cctv): prueba_circuito mide en tiempo del circuito y pasa sin ventana, con --fixed-fps 30 y con ventana
+prueba_circuito 0 CIRCUITO | fallos 0
+prueba_personas 0 PERSONAS | errores=0
+sin_monitor 0 HISTORIA | ruta sin monitor · HISTORIA | alternativa=false | intermedia=false | errores=0
