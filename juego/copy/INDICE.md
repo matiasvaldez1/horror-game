@@ -570,11 +570,11 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   botella de agua Villa del Norte
 - `objeto.jabon` — juego/copy/textos.md:891 — juego/objetos.gd:269  
   jabón
-- `objeto.romper.sergio_1` — juego/copy/textos.md:894 — juego/objetos.gd:1114  
+- `objeto.romper.sergio_1` — juego/copy/textos.md:894 — juego/objetos.gd:1123  
   —¿Qué hacés, nene? Eso lo pago yo.
-- `objeto.romper.sergio_2` — juego/copy/textos.md:897 — juego/objetos.gd:1114  
+- `objeto.romper.sergio_2` — juego/copy/textos.md:897 — juego/objetos.gd:1123  
   —Pibe, dejá de romper las cosas.
-- `objeto.romper.sergio_3` — juego/copy/textos.md:900 — juego/objetos.gd:1114  
+- `objeto.romper.sergio_3` — juego/copy/textos.md:900 — juego/objetos.gd:1123  
   —Tranqui con la mercadería.
 - `objeto.pelota_tenis` — juego/copy/textos.md:903 — juego/perro.gd:275  
   pelota de tenis

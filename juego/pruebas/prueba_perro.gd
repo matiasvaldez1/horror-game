@@ -283,6 +283,31 @@ func ejecutar():
 		p.pelota.global_position.distance_to(sobre) < .3,
 		"la pelota del mostrador se fue sola a la cucha: " + str(p.pelota.global_position)
 	)
+	# Dormida arriba del surtidor 1 o del techo del shop: el rescate por altura de objetos no la manda
+	# a la cucha delante de Nico. La repone el perro cuando nadie mira.
+	for arriba in [Vector3(-3, 4.2, -10.95), Vector3(-4.5, 3.8, -3.5)]:
+		pararse(Vector3(-3.5, 0, -6), Vector3(-6.3, .3, -12.3))
+		await cuadros(2)
+		verificar(p._a_la_vista(p.CUCHA), "la cucha no queda a la vista para la prueba del techo")
+		p._reponer = -1.0
+		p.pelota.global_position = arriba
+		p.pelota.linear_velocity = Vector3.ZERO
+		p.pelota.angular_velocity = Vector3.ZERO
+		p.pelota.sleeping = false
+		verificar(await hasta(func(): return p.pelota.sleeping, 6.0), "la pelota no se duerme arriba en " + str(arriba))
+		await cuadros(90)
+		verificar(
+			p.pelota.global_position.y > 3.0,
+			"la pelota de arriba apareció en la cucha a la vista de Nico: " + str(p.pelota.global_position)
+		)
+		pararse(Vector3(8, 0, 6), Vector3(8, 1.6, 12))
+		await cuadros(2)
+		p._reponer = .1
+		await cuadros(10)
+		verificar(
+			p.pelota.global_position.distance_to(p.CUCHA) < 1.2,
+			"la pelota de arriba no volvió a la cucha sin nadie mirando: " + str(p.pelota.global_position)
+		)
 	p._ganas = ganas
 	# En el techo no se alcanza; adentro del shop lo espera en la puerta.
 	verificar(p._alcanzable(Vector3(0, 3.6, 0)) == "no", "el techo cuenta como alcanzable")

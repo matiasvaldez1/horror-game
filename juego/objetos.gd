@@ -759,8 +759,17 @@ func _physics_process(dt: float):
 		carga += dt
 	for b in lista:
 		# Dormido arriba del techo del shop o de la marquesina no lo alcanza ninguna mira: vuelve a su
-		# lugar, como lo que cae del mapa. Lo del mate lo rescata mate.gd con la misma altura.
-		if b.sleeping and b != mano and not b.freeze and b.visible and b.global_position.y > 3.3 and not _del_mate(b):
+		# lugar, como lo que cae del mapa. Lo del mate lo rescata mate.gd con la misma altura, y la pelota
+		# del perro, perro.gd: su lugar es la cucha y la repone solo cuando Nico no la mira.
+		if (
+			b.sleeping
+			and b != mano
+			and not b.freeze
+			and b.visible
+			and b.global_position.y > 3.3
+			and not _del_mate(b)
+			and b != j.perro.pelota
+		):
 			reponer(b)
 			continue
 		if b.sleeping or b.freeze or not b.visible:
