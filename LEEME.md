@@ -25,6 +25,11 @@
 └── exportar/                   builds (fuera del repo)
 ```
 
+## Versión 0.8.4
+
+- **QA.** Arreglos de los 38 bugs confirmados en `docs/auditorias/QA-0.8.3.md` y de ocho más del menú y la cobertura: lo revoleado al techo vuelve, el final no se saltea con E, el clímax ya no se congela y la comisaría llega, el Renault y el camión esquivan a Nico, el perro no pierde el miedo por una pelota, la pausa congela los temporizadores, W/S/E andan en la pausa, «Volver al título» confirma siempre, la venta del camionero no queda colgada, el vuelto no atraviesa el cajón y la persiana de la gomería no aplasta lo que hay abajo. Cada arreglo tiene su verificación en `juego/pruebas/`.
+- **Pendiente conocido.** Si Nico se le tira encima al camión a menos de un cuerpo, el camión todavía lo atraviesa.
+
 ## Versión 0.8.3
 
 - **Tomar mate.** El sorbo se anima: el mate sube a la boca con la bombilla hacia Nico, se sostiene mientras suena y baja, con un leve cabeceo de cámara. Si lo soltás, pausás o entra un diálogo, baja suave; un sorbo cortado antes de llegar a la boca no cuenta. La bombilla se ve de metal.
