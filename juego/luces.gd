@@ -14,6 +14,35 @@ const Copy = preload("res://copy.gd")
 ##   bajo  = sin glow, sin reflejo plano, sin gotas y sin las luces de color que suma este archivo.
 
 const NIVELES := ["alto", "medio", "bajo"]
+## Línea de arte (estética PS2). Lo fijo de todas las variantes:
+##   - la vista 3D se dibuja a RESOLUCION (turno.gd, por la escala de la calidad) y se agranda sin filtrar;
+##   - toda textura del mundo va con FILTRO, bilineal con mipmaps como en la consola; la única excepción son
+##     los carteles y etiquetas de taller.gd, anisotrópicos para que se lean de costado a esta resolución;
+##   - temperaturas por ambiente (LUZ): tubo frío en el shop, el depósito y el baño, ámbar en los apliques de
+##     afuera y el contenedor, sodio en la ruta y en las columnas del playón, neón rojo y azul en la vidriera.
+## Lo que cambia por estética (`estetica(nivel)`, que Ajustes expone): niebla y paleta. La paleta es una
+## curva por canal en el ajuste de color del Environment: cuantiza a `niveles` por canal (el banding suave de
+## un framebuffer de 16 bits) y enfría las sombras. En la calidad Baja no hay ajuste de color: queda la niebla.
+const RESOLUCION := Vector2i(576, 324)
+const FILTRO := BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+const LUZ := {
+	"tubo": "#bde3e2",
+	"tubo_viejo": "#cfe0d4",
+	"aplique": "#ffaf60",
+	"contenedor": "#ffb873",
+	"sodio": "#ffb766",
+	"playon": "#c8f2ff",
+	"gomeria": "#c4ded9",
+}
+const ESTETICAS := {
+	"ps2":
+	{"niebla": .017, "color_niebla": "#1c3140", "saturacion": 1.16, "contraste": 1.07, "niveles": 40, "frio": .07},
+	"suave":
+	{"niebla": .015, "color_niebla": "#1c3140", "saturacion": 1.14, "contraste": 1.05, "niveles": 0, "frio": .04},
+	"limpia":
+	{"niebla": .011, "color_niebla": "#1a2b38", "saturacion": 1.08, "contraste": 1.03, "niveles": 0, "frio": 0.0},
+}
+const ESTETICA_INICIAL := "ps2"
 ## Capa de render de lo que se ve en el reflejo plano. La cámara principal ve todas las capas.
 const CAPA_ESPEJO := 1 << 10
 ## Luces de color que puede sumar este archivo, entre todas. Cada cartel lleva una como máximo.
@@ -36,6 +65,9 @@ const APAGADO := Color(.2, .07, .08)
 var j
 var g
 var nivel := "alto"
+## Estética vigente: una clave de ESTETICAS.
+var estilo := ESTETICA_INICIAL
+var _paletas := {}
 var env: Environment
 var neon := Node3D.new()
 ## Tramos del neón: [Label3D o MeshInstance3D, color encendido]. El último parpadea a veces.
@@ -69,6 +101,7 @@ func build(juego) -> void:
 		if n is WorldEnvironment:
 			env = n.environment
 	_tono()
+	estetica(estilo)
 	_carteles()
 	_neon()
 	_charcos()
@@ -94,6 +127,44 @@ func _tono() -> void:
 	env.adjustment_saturation = 1.16
 	env.adjustment_contrast = 1.07
 	_env_base = {"glow": env.glow_intensity}
+
+
+## Cambia la estética en caliente (niebla y paleta) sin compilar nada nuevo: las dos variantes del ajuste
+## de color (con curva y sin ella) se precalientan en la carga. Acepta «PS2», «Suave» y «Limpia».
+func estetica(n: String) -> void:
+	n = n.to_lower()
+	if not ESTETICAS.has(n):
+		push_warning("luces.gd: estética desconocida " + n)
+		return
+	estilo = n
+	var e: Dictionary = ESTETICAS[n]
+	env.fog_density = e.niebla
+	env.fog_light_color = Color(e.color_niebla)
+	env.adjustment_saturation = e.saturacion
+	env.adjustment_contrast = e.contraste
+	env.adjustment_color_correction = _paleta(e) if e.niveles > 0 or e.frio > 0.0 else null
+	# clima.gd recalcula la niebla en cada cuadro desde su base (lluvia y relámpagos): la base es la nueva.
+	var base = j.clima.get("_base") if j and j.get("clima") else null
+	if base is Dictionary and base.has("densidad"):
+		base.densidad = e.niebla
+		base.niebla = env.fog_light_color
+
+
+## Curva por canal de 256 x 1: cuantiza a `niveles` y corre las sombras al azul verdoso de la niebla.
+func _paleta(e: Dictionary) -> ImageTexture:
+	var clave := "%d/%.2f" % [e.niveles, e.frio]
+	if _paletas.has(clave):
+		return _paletas[clave]
+	var img := Image.create(256, 1, false, Image.FORMAT_RGB8)
+	var q := func(v: float) -> float:
+		v = clampf(v, 0.0, 1.0)
+		return v if e.niveles <= 0 else roundf(v * (e.niveles - 1)) / (e.niveles - 1)
+	for x in 256:
+		var c := x / 255.0
+		var sombra: float = e.frio * c * (1.0 - c) * (1.0 - c) * 2.0
+		img.set_pixel(x, 0, Color(q.call(c - sombra * .6), q.call(c + sombra * .2), q.call(c + sombra)))
+	_paletas[clave] = ImageTexture.create_from_image(img)
+	return _paletas[clave]
 
 
 ## Los carteles retroiluminados y los visores: más luz propia para que el glow les dé halo.
@@ -400,6 +471,20 @@ func _calentar() -> void:
 	_calentador.add_child(c)
 	add_child(_calentador)
 	c.current = true
+	# Un segundo calentador con la otra variante del ajuste de color (con curva o sin ella): cambiar la
+	# estética desde Ajustes tampoco compila.
+	var otra := SubViewport.new()
+	otra.size = Vector2i(32, 18)
+	otra.world_3d = _calentador.world_3d
+	otra.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var c2 := Camera3D.new()
+	var e2 := e.duplicate() as Environment
+	e2.adjustment_color_correction = null if env.adjustment_color_correction else _paleta(ESTETICAS.ps2)
+	c2.environment = e2
+	otra.add_child(c2)
+	_calentador.add_child(otra)
+	c2.current = true
+	c2.position = Vector3(-.2, 1.7, 4.2)
 	_cuadros_calentar = 8
 	espejo.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
@@ -414,6 +499,7 @@ func _paso_calentar() -> void:
 	var v: Array = vistas[_cuadros_calentar % vistas.size()]
 	var c: Camera3D = _calentador.get_child(0)
 	c.look_at_from_position(v[0], v[1])
+	(_calentador.get_child(1).get_child(0) as Camera3D).look_at_from_position(v[0], v[1])
 	_reflejar(c)
 	_cuadros_calentar -= 1
 	if _cuadros_calentar <= 0:

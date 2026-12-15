@@ -173,7 +173,7 @@ func _lista():
 	g.action(self, LISTA + Vector3.UP * .03, Vector3(.3, .08, .36), "lista", Copy.t("tareas.prompt.lista_sergio"))
 	# Tablita de fibrofácil con la planilla impresa y el broche.
 	g.box(self, PLANILLA, Vector3(.02, .32, .23), "#7a5a3a")
-	g.letrero(self, "planilla_tanques", PLANILLA + Vector3(.0115, -.01, 0), PI / 2)
+	g.letrero(self, "planilla_tanques", PLANILLA + Vector3(.0125, -.01, 0), PI / 2)
 	g.box(self, PLANILLA + Vector3(.014, .15, 0), Vector3(.012, .04, .08), "#6b6b66")
 	g.action(
 		self, PLANILLA + Vector3(.05, 0, 0), Vector3(.1, .36, .3), "planilla", Copy.t("tareas.prompt.planilla_tanques")
@@ -230,13 +230,15 @@ func _basura():
 	g.box(self, c + Vector3(0, .58, 0), Vector3(1.7, 1.04, 1.05), "#2f5a3a", true)
 	g.box(self, c + Vector3(0, .09, 0), Vector3(1.74, .12, 1.09), "#203826")
 	g.letrero(self, "contenedor", c + Vector3(0, .64, -.529), PI)
+	_cinta_contenedor(c)
 	for x in [-.7, .7]:
 		for z in [-.4, .4]:
 			g.cyl(self, c + Vector3(x, .06, z), .06, .05, "#151515", 8)
 	_tapa = Node3D.new()
 	add_child(_tapa)
 	_tapa.position = c + Vector3(0, 1.11, .52)
-	g.box(_tapa, Vector3(0, .02, -.52), Vector3(1.74, .04, 1.07), "#264b31")
+	# La tapa es de otro contenedor: verde lavado por el sol, se recorta contra el cuerpo aun en la oscuridad.
+	g.box(_tapa, Vector3(0, .02, -.52), Vector3(1.74, .04, 1.07), "#557f58")
 	# La tapa frena lo que se le revolea encima y gira con ella. Solo a los objetos: abierta no empuja a Nico.
 	var cierre := StaticBody3D.new()
 	_tapa.add_child(cierre)
@@ -249,6 +251,19 @@ func _basura():
 	g.box(self, c + Vector3(1.2, 2.72, .7), Vector3(.4, .06, .06), "#424849")
 	g.box(self, c + Vector3(1.03, 2.66, .7), Vector3(.12, .07, .12), "#ffd29a", false, 1.2)
 	_foco_contenedor = g.light(self, c + Vector3(1.03, 2.55, .7), "#ffb873", .88, 5.1)
+
+
+## Cinta reflectiva roja y blanca en las esquinas que miran a la chapa del depósito: con el foco de
+## espaldas, es lo primero que se lee del contenedor al salir. 3 mm afuera de la chapa, por fuera del cartel.
+func _cinta_contenedor(c: Vector3):
+	var tramos := 5
+	for i in tramos:
+		var y := .27 + i * .15
+		var color := "#e9e6da" if i % 2 == 0 else "#c2271d"
+		for x in [-.8, .8]:
+			g.box(self, c + Vector3(x, y, -.5285), Vector3(.06, .15, .002), color, false, .3)
+		for z in [-.45, .45]:
+			g.box(self, c + Vector3(-.8535, y, z), Vector3(.002, .15, .06), color, false, .3)
 
 
 func _piso():

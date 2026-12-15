@@ -10,6 +10,11 @@ const HUESO = "#dad1b4"
 const AZUL_YPN = "#17377f"
 const BLANCO_YPN = "#e3e6e3"
 const AMARILLO_YPN = "#f0b21e"
+## Temperaturas de luz (luces.gd, LINEA): el tubo que se ve y la luz que echa son del mismo color.
+const TUBO = "#e0fff2"
+const LUZ_TUBO = "#bde3e2"
+const TUBO_VIEJO = "#eef6e2"
+const LUZ_VIEJA = "#cfe0d4"
 var g
 var luces_shop: Array[OmniLight3D] = []
 ## Tubos del baño y del depósito, que tienen su tecla (utileria.gd): {"foco", "tubos", "material"}. El
@@ -25,6 +30,11 @@ var techo: StandardMaterial3D
 var piso: StandardMaterial3D
 var pared: StandardMaterial3D
 var vidrio := StandardMaterial3D.new()
+## La pintura de la chapa se pinta una sola vez por proceso: la imagen y el material los comparten todas
+## las hojas de chapa y los turnos que se rearman (volver a la portada, la medición).
+static var _pintura_chapa: StandardMaterial3D
+static var _azulejo: StandardMaterial3D
+static var _luna: StandardMaterial3D
 
 
 func textura(tipo: int) -> StandardMaterial3D:
@@ -67,7 +77,9 @@ func build(helper):
 	vidrio.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	# La envolvente se divide en el vano de cada puerta, las colisiones no cruzan los accesos.
 	sala(Vector3(0, 0, .5), 10.12, 9.12)
-	sala(Vector3(6.8, 0, 2.5), 3.6, 5.12)
+	# El depósito va 2 mm arriba: su losa pisa 6 cm la del shop y en el vano las dos caras titilaban (abajo
+	# quedaba a 1 mm del pavimento del playón, que corre debajo de todo).
+	sala(Vector3(6.8, .002, 2.5), 3.6, 5.12)
 	sala(Vector3(10.5, 0, -2.5), 3.14, 3.14)
 	muro(0, 5, 10.1, false)
 	muro(-5, .5, 9.12, true)
@@ -102,7 +114,8 @@ func build(helper):
 	luces_cuarto["bano"] = fluorescente(Vector3(10.55, 3.2, -2.41))
 	servicio()
 	sanitario()
-	var aplique: MeshInstance3D = g.box(self, Vector3(9.74, 2.52, -.81), Vector3(.5, .11, .19), "#ffffdf", false, 1.6)
+	# El aplique del baño es un tubo como los de adentro: el vidrio y la luz verdosa coinciden.
+	var aplique: MeshInstance3D = g.box(self, Vector3(9.74, 2.52, -.81), Vector3(.5, .11, .19), "#e8fff4", false, 1.6)
 	var luz_aplique: OmniLight3D = g.light(self, Vector3(9.74, 2.36, -.44), "#a9daca", 1.4, 4.4)
 	luces_cuarto["bano"]["afuera"] = {
 		"foco": luz_aplique, "tubo": aplique, "energia": luz_aplique.light_energy, "material": aplique.material_override
@@ -112,6 +125,9 @@ func build(helper):
 	g.box(self, Vector3(8.663, 2.83, 2.1), Vector3(.084, .21, .29), "#454740")
 	g.box(self, Vector3(8.762, 2.922, 2.1), Vector3(.24, .038, .32), "#384039")
 	g.box(self, Vector3(8.76, 2.83, 2.1), Vector3(.18, .15, .23), "#ffd281", false, 1.6)
+	_bano_gastado()
+	_deposito_gastado()
+	_vidriera_gastada()
 	g.fundir(self)
 
 
@@ -144,7 +160,7 @@ func marquesina_shop():
 	var caja := Vector3(-3.95, 3.45, -4.64)
 	g.box(self, caja, Vector3(1.24, .5, .06), BLANCO_YPN, false, .6)
 	g.box(self, caja + Vector3(0, 0, -.01), Vector3(1.18, .44, .06), AZUL_YPN, false, .45)
-	g.box(self, caja + Vector3(0, -.16, -.012), Vector3(1.18, .03, .06), AMARILLO_YPN, false, .7)
+	g.box(self, caja + Vector3(0, -.16, -.012), Vector3(1.176, .03, .06), AMARILLO_YPN, false, .7)
 	g.label(self, Copy.t("cartel.ypn"), caja + Vector3(0, .02, -.045), .92, "#ffffff", PI)
 	g.label(self, Copy.t("cartel.lleno"), Vector3(.4, 3.45, -4.628), 2.1, AZUL_YPN, PI)
 	g.label(self, Copy.t("cartel.tienda_cafe_24"), Vector3(3.55, 3.42, -4.628), 2.4, "#2a3f73", PI)
@@ -158,9 +174,9 @@ func frente():
 	for tramo in [[-2.24, -.73], [.73, 2.94], [2.94, 5.06]]:
 		var ancho: float = tramo[1] - tramo[0]
 		var x: float = (tramo[0] + tramo[1]) * .5
-		# Medio centímetro más gruesos que la pared de al lado y que los travesaños: sin caras en el mismo plano.
-		g.box(self, Vector3(x, .22, -4), Vector3(ancho, .44, .15), AZUL_YPN, true)
-		g.box(self, Vector3(x, 2.88, -4), Vector3(ancho, .84, .15), BLANCO_YPN, true)
+		# Más gruesos que la pared de al lado, su zócalo y los travesaños: sin caras en el mismo plano.
+		g.box(self, Vector3(x, .22, -4), Vector3(ancho, .44, .18), AZUL_YPN, true)
+		g.box(self, Vector3(x, 2.88, -4), Vector3(ancho, .84, .18), BLANCO_YPN, true)
 		var paño = g.box(self, Vector3(x, 1.44, -4), Vector3(ancho, 2.04, .035), AZUL, true)
 		paño.material_override = vidrio
 		paño.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -181,6 +197,8 @@ func frente():
 
 # Esmalte saltado al pie y óxido que baja de las nervaduras. La textura viaja con la hoja.
 func _chapa() -> StandardMaterial3D:
+	if _pintura_chapa:
+		return _pintura_chapa
 	var desgaste := RandomNumberGenerator.new()
 	desgaste.seed = 412
 	var img := Image.create(90, 150, false, Image.FORMAT_RGB8)
@@ -202,6 +220,7 @@ func _chapa() -> StandardMaterial3D:
 	pintura.albedo_texture = ImageTexture.create_from_image(img)
 	pintura.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	pintura.roughness = .8
+	_pintura_chapa = pintura
 	return pintura
 
 
@@ -338,20 +357,20 @@ func _despejar(d: Dictionary, lado_jugador: float, objetos) -> bool:
 
 
 ## Devuelve el foco y los dos tubos, para la tecla de los cuartos que la tienen.
+## Tubos fríos en todo el edificio: el shop, el depósito y el baño son luz de tubo, verdosa y pareja. El de
+## la caja es un tubo viejo, apenas amarillento; el ámbar queda para los apliques de afuera y el contenedor.
 func fluorescente(p: Vector3) -> Dictionary:
 	g.box(self, p, Vector3(1.56, .094, .33), MARCO)
-	var fria: bool = p.z < -1.5 or p.x > 4
+	var viejo: bool = p.z > 2 and p.x < 4
 	var tubos: Array[MeshInstance3D] = []
 	for j in [-.088, .088]:
 		tubos.append(
-			g.box(
-				self, p + Vector3(0, -.073, j), Vector3(1.48, .051, .053), "#e0fff2" if fria else "#ffdeb1", false, 1.5
-			)
+			g.box(self, p + Vector3(0, -.073, j), Vector3(1.48, .051, .053), TUBO_VIEJO if viejo else TUBO, false, 1.5)
 		)
 	var foco = g.light(
 		self,
 		p + Vector3(0, -.4, 0),
-		"#bde3e2" if fria else "#ffd191",
+		LUZ_VIEJA if viejo else LUZ_TUBO,
 		(1.85 if p.z > 2 else 2.36) if p.x < 5 else 1.36,
 		5.6 if p.x < 5 else 3.65
 	)
@@ -398,11 +417,10 @@ func sanitario():
 	g.cyl(self, Vector3(9.55, .5, -1.42), .022, .27, MARCO)
 	# La loza de arriba también es sólida: el jabón no se hunde en el lavabo.
 	g.box(self, Vector3(9.54, .843, -1.4), Vector3(.56, .013, .36), "#766e5e", true)
-	g.cyl(self, Vector3(9.54, .845, -1.37), .06, .018, MARCO)
+	g.cyl(self, Vector3(9.54, .849, -1.37), .06, .018, MARCO)
 	g.cyl(self, Vector3(9.54, .947, -1.14), .031, .245, MARCO)
 	g.box(self, Vector3(9.54, 1.054, -1.22), Vector3(.067, .061, .22), "#a0a299")
 	g.box(self, Vector3(9.55, 1.54, -1.111), Vector3(.7, .76, .06), MARCO)
-	g.box(self, Vector3(9.55, 1.54, -1.16), Vector3(.63, .69, .04), "#687c76")
 	chorro = g.cyl(self, Vector3(9.54, .936, -1.305), .009, .19, "#94ccde", 5)
 	g.action(self, Vector3(9.55, .96, -1.43), Vector3(.94, .52, .76), "lavabo", Copy.t("mundo.prompt.cerrar_canilla"))
 	g.box(self, Vector3(9.94, .85, -3.59), Vector3(.49, .53, .26), HUESO, true)
@@ -427,3 +445,152 @@ func noche():
 		foco.light_energy = 1.28 if foco.position.z > 1 else .72
 		if foco.position.x < -1:
 			foco.light_color = Color("#afc6cb")
+
+
+## El baño huele a lavandina vieja: azulejo blanco con la junta negra y sarro de abajo, el espejo picado
+## en los bordes y el piso que nunca termina de secarse debajo del lavabo y al pie del inodoro.
+func _bano_gastado():
+	# Azulejo sobre el guardapolvo y hasta 1,62 m, 11,5 mm afuera del revoque: tapa el zócalo azul y el
+	# filete (a 6,5 y 7,5 mm) sin quedar en su plano, y la tecla de luz (12 mm) sigue asomando.
+	var alto := Vector2(.14, 1.62)
+	var y := (alto.x + alto.y) * .5
+	var h := alto.y - alto.x
+	var e := .0115
+	for pared in [
+		[Vector3(9.07 + e * .5, y, -2.5), Vector3(e, h, 2.86)],
+		[Vector3(11.93 - e * .5, y, -2.5), Vector3(e, h, 2.86)],
+		[Vector3(10.5, y, -3.93 + e * .5), Vector3(2.86, h, e)],
+		[Vector3(9.85, y, -1.07 - e * .5), Vector3(1.56, h, e)],
+		[Vector3(11.88, y, -1.07 - e * .5), Vector3(.1, h, e)],
+	]:
+		var panel: MeshInstance3D = g.box(self, pared[0], pared[1], HUESO)
+		panel.material_override = _azulejos()
+	# El vidrio del espejo es una lámina sobre el marco, con la plata comida desde los bordes.
+	var luna := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(.63, .69)
+	luna.mesh = q
+	luna.material_override = _espejo_picado()
+	luna.position = Vector3(9.55, 1.54, -1.145)
+	luna.rotation.y = PI
+	add_child(luna)
+	# Agua que no se seca: debajo del lavabo y al pie del inodoro. Brilla con el tubo, no se trapea.
+	g.ensuciar(Vector3(9.6, 0, -1.78), Vector2(.9, .62), "#3a3a30a0", "barro", 1, .3)
+	g.ensuciar(Vector3(9.95, 0, -2.78), Vector2(.7, .5), "#37352a90", "barro", 2, 1.1)
+
+
+## Azulejo de 15 cm: junta negra de moho y el sarro que sube desde el piso. Se pinta
+## una vez y va proyectado en coordenadas de mundo, así los paños siguen la misma grilla.
+func _azulejos() -> StandardMaterial3D:
+	if _azulejo:
+		return _azulejo
+	var r := RandomNumberGenerator.new()
+	r.seed = 1411
+	var ruido := FastNoiseLite.new()
+	ruido.seed = 3
+	ruido.frequency = .05
+	var img := Image.create(64, 384, false, Image.FORMAT_RGB8)
+	var tonos := []
+	for i in 2 * 12:
+		tonos.append(r.randf_range(-.04, .03))
+	for y in 384:
+		# La fila de arriba de la imagen es 1,80 m; la de abajo, el piso.
+		var altura := (1.0 - (y + .5) / 384.0) * 1.8
+		var sarro := clampf((.75 - altura) / .6, 0.0, 1.0)
+		for x in 64:
+			var tx := x % 32
+			var ty := y % 32
+			var celda: int = (y / 32) * 2 + x / 32
+			var n := ruido.get_noise_2d(x * 2.0, y)
+			var c := Color("#c9c6b4").lightened(tonos[celda]) * (1.0 + r.randf_range(-.025, .025))
+			if tx == 0 or ty == 0:
+				c = Color("#3a3a30").lerp(Color("#15160f"), .4 + .6 * sarro)
+			elif tx == 1 or ty == 1 or tx == 31 or ty == 31:
+				# El canto del azulejo: un poco más oscuro, así la junta no queda como una raya dibujada.
+				c = c.darkened(.12 + .2 * sarro)
+			else:
+				# Chorreos de sarro amarillento, más cargados abajo y en vetas verticales.
+				var veta := clampf(n * 1.6 + .3, 0.0, 1.0)
+				c = c.lerp(Color("#8f7a4c"), sarro * (.3 + .5 * veta))
+				c = c.darkened(.08 * clampf(-n * 2.0, 0.0, 1.0))
+			img.set_pixel(x, y, c)
+	img.generate_mipmaps()
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(1.0 / .3, 1.0 / 1.8, 1.0 / .3)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	m.roughness = .38
+	_azulejo = m
+	return m
+
+
+## La luna del espejo: gris verdoso, con la plata picada en manchas que entran desde los bordes.
+func _espejo_picado() -> StandardMaterial3D:
+	if _luna:
+		return _luna
+	var r := RandomNumberGenerator.new()
+	r.seed = 2006
+	var ruido := FastNoiseLite.new()
+	ruido.seed = 9
+	ruido.frequency = .09
+	var img := Image.create(63, 69, false, Image.FORMAT_RGB8)
+	for y in 69:
+		for x in 63:
+			var borde := minf(minf(x, 62 - x), minf(y, 68 - y)) / 10.0
+			var picado := clampf(ruido.get_noise_2d(x, y) * 1.4 + .55 - borde, 0.0, 1.0)
+			var c := Color("#73888300").lerp(Color("#8a9e98"), y / 69.0)
+			c = c.lerp(Color("#2d302b"), picado * .85)
+			if r.randf() < .004:
+				c = Color("#1c1d1a")
+			img.set_pixel(x, y, Color(c, 1.0))
+	img.generate_mipmaps()
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	m.roughness = .18
+	m.metallic_specular = .9
+	_luna = m
+	return m
+
+
+## El depósito huele a aceite y a cartón mojado: una mancha de aceite donde apoyan los bidones, la
+## humedad que sube por el zócalo y cajas desarmadas contra la pared, al lado de la estantería.
+func _deposito_gastado():
+	g.ensuciar(Vector3(6.35, 0, 2.55), Vector2(.95, .62), "#17130ee0", "barro", 3, .4)
+	g.ensuciar(Vector3(6.9, 0, 2.95), Vector2(.28, .2), "#17130ec0", "barro", 1, 1.9)
+	# Humedad del zócalo: el salitre que sube desde el piso y blanquea la pintura, 2,5 mm afuera del guardapolvo.
+	for z in [1.0, 4.35]:
+		var aureola: MeshInstance3D = g.mancha(self, Vector3(5.087, .06, z), Vector2(.95, 1.1), "#c4c0a2", "barro", 2)
+		aureola.material_override.albedo_color.a = .42
+		aureola.rotation = Vector3(0, 0, -PI / 2)
+	# Cajas desarmadas apoyadas contra la pared de la chapa, en el rincón que deja la estantería.
+	var pila := Node3D.new()
+	add_child(pila)
+	pila.position = Vector3(8.47, 0, 4.58)
+	for i in 3:
+		var hoja: MeshInstance3D = g.box(
+			pila,
+			Vector3(-.035 - i * .018, .42, .03 * i - .03),
+			Vector3(.012, .84, .56 - i * .05),
+			["#a97b4b", "#8f6a42", "#b58a56"][i]
+		)
+		hoja.rotation.z = -.1 - i * .015
+	g.box(pila, Vector3(-.19, .012, 0), Vector3(.16, .024, .5), "#6d5235")
+
+
+## La vidriera del shop: palmas engrasadas donde la gente empuja o se apoya a mirar, y la cinta vieja
+## de un afiche que ya no está, amarillenta en las cuatro esquinas.
+func _vidriera_gastada():
+	# Afuera, 3 mm delante del vidrio (cara a -4,0175) y mirando al playón.
+	for p in [Vector3(1.05, 1.28, 0), Vector3(2.35, 1.2, 0), Vector3(-1.95, 1.22, 0), Vector3(-1.05, 1.3, 0)]:
+		var palma: MeshInstance3D = g.mancha(
+			self, Vector3(p.x, p.y, -4.0205), Vector2(.13, .17), "#d8d2c2", "mano", int(p.x * 10)
+		)
+		palma.material_override.albedo_color.a = .2
+		palma.rotation = Vector3(-PI / 2, 0, 0)
+	# Adentro, 2 mm detrás del vidrio (cara a -3,9825): el rectángulo de un afiche de 42 x 60.
+	for x in [3.35, 3.77]:
+		for y in [.86 + .62, .86]:
+			g.box(self, Vector3(x, y, -3.979), Vector3(.05, .022, .002), "#cdb67a")

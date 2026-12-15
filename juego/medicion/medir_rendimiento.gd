@@ -6,6 +6,13 @@ extends SceneTree
 ##   --msaa 0|2|4|8  --escala 0.5..1  --sin-etapas  --desglose
 ##   --sin-presentar  dibuja cada cuadro en GPU aunque macOS tape la ventana, sin presentarlo al escritorio
 ##   --sin-luces (el mundo sin luces.gd, para comparar; la calidad también llega a luces.gd)
+##   --larga [--minutos 45] [--velocidad 4]  sesión larga en la hora muerta (ver larga()); sirve también sin
+##     ventana: --headless --fixed-fps 30 corre más rápido que el reloj y mide lo mismo de memoria y nodos.
+## GPU: en Compatibility viewport_get_measured_render_time_gpu da 0 y Performance no tiene tiempo de GPU. Con
+## vsync apagado y presentación real (sin --sin-presentar) el cuadro espera a la placa: la columna `espera`
+## (cuadro menos proceso, física y render de CPU) es la cota de lo que tarda la GPU más la presentación.
+## Memoria: `memoria_mb` (estática de Godot), `objetos`, `huerfanos` (nodos fuera del árbol), `reproductores`
+## (fuentes de audio) y `rigidos` (RigidBody3D) por vista.
 ## Con --presupuesto sale con código 1 si alguna vista pasa los topes de PRESUPUESTO, si un tirón pasa
 ## TIRON_MAX o si el peor cuadro de un cambio de etapa pasa ETAPA_MAX.
 ## Orden: carga y portada; barrido de las 21 etapas desde la carga limpia (como las salta el panel F1, con
@@ -29,6 +36,7 @@ const PRESUPUESTO := {
 	"pueblo": [10.0, 600, 40.0],
 	# La caja mirando el CRT con la señal diferida grabando: lectura del cuadro y cinta de 3 s.
 	"monitor_diferido": [10.0, 900, 40.0],
+	"climax_espera": [10.0, 900, 40.0],
 }
 ## Peor cuadro admitido en el segundo que sigue a la entrada a una etapa, con la historia andando. La
 ## llamada del salto (rearmar el turno como el panel F1, ~30 ms a las 03:12) se anota aparte: en el juego
@@ -39,6 +47,13 @@ const ETAPA_SEGUNDOS := 1.2
 ## Ningún cambio de etapa puede congelar más que esto, sumando la llamada y los dos cuadros que siguen
 ## (el salto de las 03:12 llegaba a ~185 ms: 70 de armado y 115 de compilar un sombreador).
 const TIRON_MAX := 60.0
+## Sesión larga: la memoria estática puede crecer a lo sumo esto entre la primera muestra (después de
+## LARGA_CALENTAR minutos de juego) y la última; los nodos, LARGA_NODOS; los huérfanos no pueden crecer.
+const LARGA_MEMORIA := .10
+const LARGA_NODOS := 40
+const LARGA_CALENTAR := 3.0
+## Por dónde anda Nico en la sesión larga: un lugar cada 20 segundos de juego, mirando alrededor.
+const LARGA_SITIOS := ["Caja", "Depósito", "Baño", "Surtidor 2", "Servicio", "Ventanilla", "Gomería", "Cafetera"]
 
 var j
 var segundos := 4.0
@@ -175,13 +190,15 @@ func medir(nombre: String):
 		"tex_mb": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
 		"sonando": _sonando(),
 		"cuerpos": Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS),
+		"espera": maxf(0.0, suma / n - (proceso + fisica + cpu) / n),
 	}
+	fila.merge(_memoria())
 	filas.append(fila)
 	if j.get("luces") != null:
 		nombre += " (espejo)" if j.luces.reflejo_activo else ""
 	print(
 		(
-			"  %-14s %6.2f ms  p95 %6.2f  peor %6.2f  (%4.0f fps)  llamadas %5.0f (vista %4.0f)  objetos %5.0f  prim %7.0f  proc %5.2f  fís %5.2f  rcpu %5.2f  rgpu %5.2f  nodos %5d  vram %5.1f MB  tex %5.1f MB  sonando %2d  activos %3d"
+			"  %-14s %6.2f ms  p95 %6.2f  peor %6.2f  (%4.0f fps)  llamadas %5.0f (vista %4.0f)  objetos %5.0f  prim %7.0f  proc %5.2f  fís %5.2f  rcpu %5.2f  espera %5.2f  nodos %5d  vram %5.1f MB  tex %5.1f MB  ram %5.1f MB  huérfanos %3d  sonando %2d  activos %3d"
 			% [
 				nombre,
 				fila.ms,
@@ -195,10 +212,12 @@ func medir(nombre: String):
 				fila.proceso,
 				fila.fisica,
 				fila.render_cpu,
-				fila.render_gpu,
+				fila.espera,
 				fila.nodos,
 				fila.vram_mb,
 				fila.tex_mb,
+				fila.memoria_mb,
+				fila.huerfanos,
 				fila.sonando,
 				fila.cuerpos
 			]
@@ -249,7 +268,9 @@ func ejecutar():
 	await scene_changed
 	var armado := (Time.get_ticks_usec() - t0) / 1000.0
 	await process_frame
-	await RenderingServer.frame_post_draw
+	# Sin ventana no se dibuja: frame_post_draw no llega nunca (la sesión larga corre así).
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
 	var primero := (Time.get_ticks_usec() - t0) / 1000.0
 	j = current_scene
 	print(
@@ -261,6 +282,9 @@ func ejecutar():
 	filas.append({"vista": "carga", "ms": armado, "peor": primero})
 	_preparar_vista()
 	_luces()
+	if "--larga" in OS.get_cmdline_user_args():
+		await larga()
+		return
 	# Los primeros cuadros compilan sombreadores: se miden aparte como tirón de arranque.
 	var peor := 0.0
 	var antes := Time.get_ticks_usec()
@@ -325,6 +349,13 @@ func ejecutar():
 	j.circuito.empezar()
 	await medir("monitor_diferido")
 	j.circuito.terminar()
+	# La espera de la alarma (03:29): la escucha recorta los fondos y suena el celular. Contra climax_caja da
+	# el costo de esa etapa; climax_playon en Alta contra Media, el del reflejo plano de los charcos.
+	Escenas.iniciar(j, _escena("espera"), true, false)
+	j.prueba = true
+	j.hud.hide()
+	camara(Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4))
+	await medir("climax_espera")
 	print("  audio: %d reproductores, %d sonando al final" % [_reproductores(), _sonando()])
 	if csv != "":
 		_guardar()
@@ -492,7 +523,14 @@ func _guardar():
 		"vram_mb",
 		"tex_mb",
 		"sonando",
-		"cuerpos"
+		"cuerpos",
+		"espera",
+		"memoria_mb",
+		"objetos_total",
+		"huerfanos",
+		"reproductores",
+		"rigidos",
+		"minuto",
 	]
 	f.store_line(",".join(claves))
 	for fila in filas:
@@ -500,3 +538,124 @@ func _guardar():
 		for k in claves:
 			valores.append(str(fila.get(k, "")))
 		f.store_line(",".join(valores))
+
+
+## Lo que pesa en memoria y lo que puede quedar suelto: memoria estática, objetos, nodos fuera del árbol,
+## fuentes de audio y cuerpos rígidos.
+func _memoria() -> Dictionary:
+	return {
+		"memoria_mb": Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+		"objetos_total": Performance.get_monitor(Performance.OBJECT_COUNT),
+		"huerfanos": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
+		"nodos": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		"reproductores": _reproductores(),
+		"rigidos": root.find_children("*", "RigidBody3D", true, false).size(),
+		"sonando": _sonando(),
+	}
+
+
+## Sesión larga: la hora muerta con la lista entera hecha, la inquietud prendida y Nico que da vueltas por
+## LARGA_SITIOS, a --velocidad (4 por defecto) durante --minutos de juego (45). Cada minuto de juego anota
+## memoria, nodos, huérfanos, audio y cuerpos. Si la historia sale de la hora muerta (el camionero, el
+## cierre), se la vuelve a poner. Falla si la memoria estática crece más de LARGA_MEMORIA, si los nodos
+## crecen más de LARGA_NODOS o si los huérfanos crecen, entre el minuto LARGA_CALENTAR y el último.
+func larga():
+	var minutos := float(_arg("--minutos", "45"))
+	var velocidad := float(_arg("--velocidad", "4"))
+	var h = j.historia
+	j.ui.aceptada.emit(j.ui.opciones.find("Empezar la historia"))
+	await cuadros(10)
+	var despausar := func():
+		if j.pausa:
+			j.poner_pausa(false)
+	process_frame.connect(despausar)
+	var entrar := func():
+		Escenas.iniciar(j, _escena("tareas"), true, false)
+		h.cliente = "listo"
+		h.llamadas = {"sergio": 2, "equivocado": 1}
+		j.inquietud.activo = true
+	entrar.call()
+	Engine.time_scale = velocidad
+	var t := 0.0
+	var proximo_sitio := 0.0
+	var proximo_minuto := 0.0
+	var sitio := 0
+	var reentradas := 0
+	var muestras := []
+	var t_real := Time.get_ticks_msec()
+	print("  sesión larga: %.0f min de juego a x%.0f" % [minutos, velocidad])
+	while t < minutos * 60.0:
+		await process_frame
+		var dt := root.get_process_delta_time()
+		t += dt
+		j.nico.rotation.y += dt * .4
+		if t >= proximo_sitio:
+			Escenas.mover(j, LARGA_SITIOS[sitio % LARGA_SITIOS.size()])
+			sitio += 1
+			proximo_sitio += 20.0
+		if h.etapa != "tareas":
+			reentradas += 1
+			entrar.call()
+		if t >= proximo_minuto:
+			var m := _memoria()
+			m["vista"] = "larga"
+			m["minuto"] = int(round(t / 60.0))
+			m["ms"] = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+			muestras.append(m)
+			filas.append(m)
+			print(
+				(
+					"  min %3d  ram %6.1f MB  objetos %6d  nodos %5d  huérfanos %3d  reproductores %3d  sonando %2d  rígidos %3d  eventos %d"
+					% [
+						m.minuto,
+						m.memoria_mb,
+						m.objetos_total,
+						m.nodos,
+						m.huerfanos,
+						m.reproductores,
+						m.sonando,
+						m.rigidos,
+						j.inquietud.hechos.size()
+					]
+				)
+			)
+			proximo_minuto += 60.0
+	Engine.time_scale = 1.0
+	process_frame.disconnect(despausar)
+	var base: Dictionary = muestras[0]
+	for m in muestras:
+		if m.minuto >= LARGA_CALENTAR:
+			base = m
+			break
+	var fin: Dictionary = muestras[-1]
+	var crece: float = fin.memoria_mb / base.memoria_mb - 1.0
+	print(
+		(
+			"  larga: %.0f s reales · reentradas a la hora muerta %d · ram %+.1f %% · nodos %+d · huérfanos %+d · objetos %+d"
+			% [
+				(Time.get_ticks_msec() - t_real) / 1000.0,
+				reentradas,
+				crece * 100.0,
+				fin.nodos - base.nodos,
+				fin.huerfanos - base.huerfanos,
+				fin.objetos_total - base.objetos_total
+			]
+		)
+	)
+	if crece > LARGA_MEMORIA:
+		excedidos.append("larga: memoria estática %+.1f %% > %.0f %%" % [crece * 100.0, LARGA_MEMORIA * 100.0])
+	if fin.nodos - base.nodos > LARGA_NODOS:
+		excedidos.append("larga: nodos %+d > %d" % [fin.nodos - base.nodos, LARGA_NODOS])
+	if fin.huerfanos > base.huerfanos:
+		excedidos.append("larga: huérfanos %d → %d" % [base.huerfanos, fin.huerfanos])
+	if csv != "":
+		_guardar()
+	await j.apagar_audio_de_prueba()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_ajustes))
+	for e in excedidos:
+		printerr("PRESUPUESTO EXCEDIDO ", e)
+	if excedidos.size() > 0:
+		quit(1)
+		return
+	print("MEDICION OK · 0 excedidos · sin fuga")
+	quit(0)
