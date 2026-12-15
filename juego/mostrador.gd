@@ -5,36 +5,42 @@ const Copy = preload("res://copy.gd")
 ## Acá está lo físico. Qué quiere el cliente y qué dice lo decide episodio.gd.
 
 ## Bandeja pasaplatos de la ventanilla: centro de la chapa y alto de su piso.
-const BANDEJA := Vector3(-1.48,.962,-3.82)
-const BANDEJA_TAM := Vector2(.56,.3)
+const BANDEJA := Vector3(-1.48, .962, -3.82)
+const BANDEJA_TAM := Vector2(.56, .3)
 ## Dónde se apoya lo que Nico deja y dónde queda lo que el cliente devuelve.
-const LUGARES_BANDEJA := [Vector3(-1.66,0,-3.85),Vector3(-1.48,0,-3.85),Vector3(-1.30,0,-3.85),Vector3(-1.57,0,-3.75),Vector3(-1.39,0,-3.75)]
+const LUGARES_BANDEJA := [
+	Vector3(-1.66, 0, -3.85),
+	Vector3(-1.48, 0, -3.85),
+	Vector3(-1.30, 0, -3.85),
+	Vector3(-1.57, 0, -3.75),
+	Vector3(-1.39, 0, -3.75)
+]
 ## Cajón de la caja registradora: cerrado y cuánto sale.
-const CAJON := Vector3(-.42,1.095,2.5)
+const CAJON := Vector3(-.42, 1.095, 2.5)
 const CAJON_SALE := .24
 ## Heladeras: centro, bisagra y para qué lado abre la hoja.
-const HELADERAS := [{"x":-4.24,"bisagra":-4.8,"lado":1.0},{"x":-3.07,"bisagra":-2.51,"lado":-1.0}]
+const HELADERAS := [{"x": -4.24, "bisagra": -4.8, "lado": 1.0}, {"x": -3.07, "bisagra": -2.51, "lado": -1.0}]
 const PUERTA_Z := -2.77
 const PUERTA_GIRO := 1.1
 ## Plano de los envases para saber cuál se mira.
-const FRENTE := {"cigarrera":4.81,"heladera":-2.87}
+const FRENTE := {"cigarrera": 4.81, "heladera": -2.87}
 ## Las gaseosas grandes de la heladera son de litro y medio.
-const GRANDES := ["cola_coca","esprait","fanti","siete_op","toritos","manaus"]
+const GRANDES := ["cola_coca", "esprait", "fanti", "siete_op", "toritos", "manaus"]
 var j
 var g
 var o
 var local
 ## Cuerpo suelto de cada lugar que alguna vez se sacó, por índice de interior.lugares.
 var cuerpos := {}
-var vendidos:Array[int] = []
-var puertas:Array = []
-var cajon:Node3D
-var cajon_area:Area3D
+var vendidos: Array[int] = []
+var puertas: Array = []
+var cajon: Node3D
+var cajon_area: Area3D
 var cajon_abierto := false
 var _cajon_meta := 0.0
-var _plata_guardada:Node3D
-var bandeja_area:Area3D
-var cigarrera_area:Area3D
+var _plata_guardada: Node3D
+var bandeja_area: Area3D
+var cigarrera_area: Area3D
 ## La venta en curso: importe a marcar, plata del cliente y vuelto. Cero es que no hay venta.
 var importe := 0
 var marcado := false
@@ -43,14 +49,15 @@ var guardado := false
 var vuelto := 0
 var vuelto_sacado := false
 var vuelto_dado := false
-var billete:RigidBody3D
-var cambio:RigidBody3D
+var billete: RigidBody3D
+var cambio: RigidBody3D
 ## Visor: lo que falta escribir tecla por tecla.
 var _teclas := ""
 var _tecla_t := 0.0
-var _sobre:Array[RigidBody3D] = []
+var _sobre: Array[RigidBody3D] = []
 var _revisar := 0.0
-var _lejos := [0.0,0.0]
+var _lejos := [0.0, 0.0]
+
 
 func build(juego):
 	j = juego
@@ -59,153 +66,238 @@ func build(juego):
 	local = juego.local
 	_bandeja()
 	_cajon()
-	for n in HELADERAS.size(): _puerta(n)
-	cigarrera_area = g.action(self,Vector3(-1.33,1.66,4.76),Vector3(.86,.8,.1),"cigarrera",Copy.t("mostrador.prompt.cigarrera"))
+	for n in HELADERAS.size():
+		_puerta(n)
+	cigarrera_area = g.action(
+		self, Vector3(-1.33, 1.66, 4.76), Vector3(.86, .8, .1), "cigarrera", Copy.t("mostrador.prompt.cigarrera")
+	)
 	g.fundir(self)
+
 
 func _bandeja():
 	# Chapa de acero sobre el antepecho, que pasa por debajo del vidrio de la ventanilla.
 	var b := BANDEJA
-	g.box(self,b+Vector3(0,-.004,.02),Vector3(BANDEJA_TAM.x,.008,BANDEJA_TAM.y+.04),"#8d979b",true)
-	for lado in [-1,1]:
-		g.box(self,b+Vector3(lado*BANDEJA_TAM.x*.5,.012,.02),Vector3(.012,.03,BANDEJA_TAM.y+.04),"#a5aeb1",true)
-	g.box(self,b+Vector3(0,.012,BANDEJA_TAM.y*.5+.035),Vector3(BANDEJA_TAM.x,.03,.012),"#a5aeb1",true)
-	g.box(self,Vector3(b.x,b.y-.035,-3.69),Vector3(.5,.055,.1),"#3b4245")
+	g.box(self, b + Vector3(0, -.004, .02), Vector3(BANDEJA_TAM.x, .008, BANDEJA_TAM.y + .04), "#8d979b", true)
+	for lado in [-1, 1]:
+		g.box(
+			self,
+			b + Vector3(lado * BANDEJA_TAM.x * .5, .012, .02),
+			Vector3(.012, .03, BANDEJA_TAM.y + .04),
+			"#a5aeb1",
+			true
+		)
+	g.box(self, b + Vector3(0, .012, BANDEJA_TAM.y * .5 + .035), Vector3(BANDEJA_TAM.x, .03, .012), "#a5aeb1", true)
+	g.box(self, Vector3(b.x, b.y - .035, -3.69), Vector3(.5, .055, .1), "#3b4245")
 	# Del lado de afuera asoma la otra mitad, con la boca recortada en el vidrio.
-	g.box(self,Vector3(b.x,b.y-.004,-4.12),Vector3(BANDEJA_TAM.x,.008,.18),"#7f888c")
-	g.box(self,Vector3(b.x,b.y+.075,-4.0),Vector3(BANDEJA_TAM.x+.04,.02,.05),"#3b4245")
-	for lado in [-1,1]:
-		g.box(self,Vector3(b.x+lado*(BANDEJA_TAM.x*.5+.01),b.y+.035,-4.0),Vector3(.02,.08,.05),"#3b4245")
+	g.box(self, Vector3(b.x, b.y - .004, -4.12), Vector3(BANDEJA_TAM.x, .008, .18), "#7f888c")
+	g.box(self, Vector3(b.x, b.y + .075, -4.0), Vector3(BANDEJA_TAM.x + .04, .02, .05), "#3b4245")
+	for lado in [-1, 1]:
+		g.box(
+			self, Vector3(b.x + lado * (BANDEJA_TAM.x * .5 + .01), b.y + .035, -4.0), Vector3(.02, .08, .05), "#3b4245"
+		)
 	# El área es la chapa misma: lo que está apoyado encima se mira (y se agarra) antes.
-	bandeja_area = g.action(self,b+Vector3(0,-.004,.02),Vector3(BANDEJA_TAM.x,.009,BANDEJA_TAM.y+.04),"bandeja",Copy.t("mostrador.prompt.bandeja_ventanilla"))
+	bandeja_area = g.action(
+		self,
+		b + Vector3(0, -.004, .02),
+		Vector3(BANDEJA_TAM.x, .009, BANDEJA_TAM.y + .04),
+		"bandeja",
+		Copy.t("mostrador.prompt.bandeja_ventanilla")
+	)
+
 
 func _cajon():
 	cajon = Node3D.new()
 	add_child(cajon)
 	cajon.position = CAJON
-	g.box(cajon,Vector3(0,0,.012),Vector3(.5,.084,.016),"#3f392e")
-	g.box(cajon,Vector3(0,.018,.024),Vector3(.12,.012,.01),"#8c8270")
-	g.box(cajon,Vector3(0,-.03,-.17),Vector3(.48,.012,.34),"#24211d")
-	for x in [-.235,.235]:
-		g.box(cajon,Vector3(x,0,-.17),Vector3.ONE*.01+Vector3(0,.05,.33),"#2f2b26")
+	g.box(cajon, Vector3(0, 0, .012), Vector3(.5, .084, .016), "#3f392e")
+	g.box(cajon, Vector3(0, .018, .024), Vector3(.12, .012, .01), "#8c8270")
+	g.box(cajon, Vector3(0, -.03, -.17), Vector3(.48, .012, .34), "#24211d")
+	for x in [-.235, .235]:
+		g.box(cajon, Vector3(x, 0, -.17), Vector3.ONE * .01 + Vector3(0, .05, .33), "#2f2b26")
 	# Compartimentos: billetes atrás, monedas adelante.
 	for i in 4:
-		g.box(cajon,Vector3(-.18+i*.12,-.005,-.24),Vector3(.006,.04,.2),"#4a443a")
-	g.box(cajon,Vector3(0,-.005,-.13),Vector3(.48,.04,.006),"#4a443a")
+		g.box(cajon, Vector3(-.18 + i * .12, -.005, -.24), Vector3(.006, .04, .2), "#4a443a")
+	g.box(cajon, Vector3(0, -.005, -.13), Vector3(.48, .04, .006), "#4a443a")
 	for i in 4:
-		g.box(cajon,Vector3(-.21+i*.12,-.018,-.24),Vector3(.1,.006,.14),["#b98a5a","#8b6fa8","#6d7fa6","#c58f5b"][i])
+		g.box(
+			cajon,
+			Vector3(-.21 + i * .12, -.018, -.24),
+			Vector3(.1, .006, .14),
+			["#b98a5a", "#8b6fa8", "#6d7fa6", "#c58f5b"][i]
+		)
 	for i in 5:
-		g.cyl(cajon,Vector3(-.2+i*.1,-.016,-.07),.012,.008,"#c9b26a",8)
+		g.cyl(cajon, Vector3(-.2 + i * .1, -.016, -.07), .012, .008, "#c9b26a", 8)
 	_plata_guardada = Node3D.new()
 	cajon.add_child(_plata_guardada)
-	g.box(_plata_guardada,Vector3(.03,-.01,-.24),Vector3(.1,.008,.14),"#6d7fa6")
-	g.box(_plata_guardada,Vector3(.03,-.005,-.24),Vector3(.04,.002,.1),"#c9d3e6")
+	g.box(_plata_guardada, Vector3(.03, -.01, -.24), Vector3(.1, .008, .14), "#6d7fa6")
+	g.box(_plata_guardada, Vector3(.03, -.005, -.24), Vector3(.04, .002, .1), "#c9d3e6")
 	_plata_guardada.hide()
 	# El área cubre el frente y la bandeja del cajón: abierto, se apunta adentro, donde va la plata.
-	cajon_area = g.action(cajon,Vector3(0,.01,-.14),Vector3(.5,.12,.4),"cajon",Copy.t("mostrador.prompt.cajon_caja"))
+	cajon_area = g.action(
+		cajon, Vector3(0, .01, -.14), Vector3(.5, .12, .4), "cajon", Copy.t("mostrador.prompt.cajon_caja")
+	)
 
-func _puerta(n:int):
-	var h:Dictionary = HELADERAS[n]
+
+func _puerta(n: int):
+	var h: Dictionary = HELADERAS[n]
 	var ancho := 1.08
-	var lado:float = h.lado
+	var lado: float = h.lado
 	var pivote := Node3D.new()
 	add_child(pivote)
-	pivote.position = Vector3(h.bisagra,0,PUERTA_Z)
+	pivote.position = Vector3(h.bisagra, 0, PUERTA_Z)
 	var vidrio := StandardMaterial3D.new()
-	vidrio.albedo_color = Color(.72,.86,.95,.13)
+	vidrio.albedo_color = Color(.72, .86, .95, .13)
 	vidrio.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	vidrio.roughness = .08
 	vidrio.metallic = .3
-	var v:MeshInstance3D = g.box(pivote,Vector3(lado*ancho*.5,1.07,0),Vector3(ancho-.06,1.7,.008),"#c8e4f0")
+	var v: MeshInstance3D = g.box(
+		pivote, Vector3(lado * ancho * .5, 1.07, 0), Vector3(ancho - .06, 1.7, .008), "#c8e4f0"
+	)
 	v.material_override = vidrio
 	v.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for y in [.2,1.94]:
-		g.box(pivote,Vector3(lado*ancho*.5,y,0),Vector3(ancho,.04,.03),"#2c3436")
-	for x in [.02,ancho-.02]:
-		g.box(pivote,Vector3(lado*x,1.07,0),Vector3(.04,1.78,.03),"#2c3436")
+	for y in [.2, 1.94]:
+		g.box(pivote, Vector3(lado * ancho * .5, y, 0), Vector3(ancho, .04, .03), "#2c3436")
+	for x in [.02, ancho - .02]:
+		g.box(pivote, Vector3(lado * x, 1.07, 0), Vector3(.04, 1.78, .03), "#2c3436")
 	# Manija vertical del lado que abre, y el burlete gris.
-	g.box(pivote,Vector3(lado*(ancho-.07),1.1,.035),Vector3(.022,.42,.022),"#b9c2c4")
-	g.box(pivote,Vector3(lado*ancho*.5,1.07,-.017),Vector3(ancho-.02,1.74,.004),"#5d6668")
-	puertas.append({"pivote":pivote,"abierta":false,"giro":0.0})
+	g.box(pivote, Vector3(lado * (ancho - .07), 1.1, .035), Vector3(.022, .42, .022), "#b9c2c4")
+	g.box(pivote, Vector3(lado * ancho * .5, 1.07, -.017), Vector3(ancho - .02, 1.74, .004), "#5d6668")
+	puertas.append({"pivote": pivote, "abierta": false, "giro": 0.0})
 	# Los estantes, detrás del vidrio: con la puerta cerrada se abre, con la puerta abierta se saca.
-	g.action(self,Vector3(h.x,1.11,-2.84),Vector3(1.1,1.92,.08),"heladera"+str(n),Copy.t("mostrador.prompt.heladera"))
+	g.action(
+		self,
+		Vector3(h.x, 1.11, -2.84),
+		Vector3(1.1, 1.92, .08),
+		"heladera" + str(n),
+		Copy.t("mostrador.prompt.heladera")
+	)
 
-func es_heladera(id:String) -> bool:
+
+func es_heladera(id: String) -> bool:
 	return id.begins_with("heladera")
 
+
 ## Índice de heladera de un área, o -1.
-func heladera_de(id:String) -> int:
+func heladera_de(id: String) -> int:
 	return int(id.trim_prefix("heladera")) if es_heladera(id) else -1
 
-func abierta(n:int) -> bool:
+
+func abierta(n: int) -> bool:
 	return puertas[n].abierta
 
-func alternar(n:int):
-	var p:Dictionary = puertas[n]
+
+func alternar(n: int):
+	var p: Dictionary = puertas[n]
 	p.abierta = not p.abierta
-	j.sonido.play_fx("mostrador_heladera_abre" if p.abierta else "mostrador_heladera_cierra",Vector3(HELADERAS[n].x,1.1,PUERTA_Z))
+	j.sonido.play_fx(
+		"mostrador_heladera_abre" if p.abierta else "mostrador_heladera_cierra", Vector3(HELADERAS[n].x, 1.1, PUERTA_Z)
+	)
 	_lejos[n] = 0.0
 
+
 ## Lugar lleno que se mira en la cigarrera o la heladera, o -1.
-func apuntado(id:String) -> int:
-	var zona := "cigarrera" if id=="cigarrera" else id
-	var cam:Camera3D = j.nico.cam
+func apuntado(id: String) -> int:
+	var zona := "cigarrera" if id == "cigarrera" else id
+	var cam: Camera3D = j.nico.cam
 	var dir := -cam.global_basis.z
-	var z:float = FRENTE["cigarrera" if id=="cigarrera" else "heladera"]
-	if absf(dir.z)<.05: return -1
-	var t := (z-cam.global_position.z)/dir.z
-	if t<0.0 or t>2.6: return -1
-	var punto := cam.global_position+dir*t
+	var z: float = FRENTE["cigarrera" if id == "cigarrera" else "heladera"]
+	if absf(dir.z) < .05:
+		return -1
+	var t := (z - cam.global_position.z) / dir.z
+	if t < 0.0 or t > 2.6:
+		return -1
+	var punto := cam.global_position + dir * t
 	var mejor := -1
 	var cerca := 1e9
 	for i in local.lugares.size():
-		var l:Dictionary = local.lugares[i]
-		if l.zona!=zona or not l.lleno: continue
-		var ancho := .036 if zona=="cigarrera" else (.032 if str(l.marca).begins_with("lata_") else .062)
-		var alto := .07 if zona=="cigarrera" else (.068 if str(l.marca).begins_with("lata_") else .19)
-		var d:Vector3 = punto-l.pos
-		if absf(d.x)>ancho or absf(d.y)>alto: continue
-		var q := d.x*d.x+d.y*d.y
-		if q<cerca:
+		var l: Dictionary = local.lugares[i]
+		if l.zona != zona or not l.lleno:
+			continue
+		var ancho := .036 if zona == "cigarrera" else (.032 if str(l.marca).begins_with("lata_") else .062)
+		var alto := .07 if zona == "cigarrera" else (.068 if str(l.marca).begins_with("lata_") else .19)
+		var d: Vector3 = punto - l.pos
+		if absf(d.x) > ancho or absf(d.y) > alto:
+			continue
+		var q := d.x * d.x + d.y * d.y
+		if q < cerca:
 			cerca = q
 			mejor = i
-	if mejor>=0 and str(local.lugares[mejor].marca).begins_with("lata_"):
+	if mejor >= 0 and str(local.lugares[mejor].marca).begins_with("lata_"):
 		# De una pila de latas sale la de arriba.
-		var base:Vector3 = local.lugares[mejor].pos
+		var base: Vector3 = local.lugares[mejor].pos
 		for i in local.lugares.size():
-			var l:Dictionary = local.lugares[i]
-			if l.zona==zona and l.lleno and absf(l.pos.x-base.x)<.01 and absf(l.pos.z-base.z)<.01 and l.pos.y>local.lugares[mejor].pos.y+.05:
+			var l: Dictionary = local.lugares[i]
+			if (
+				l.zona == zona
+				and l.lleno
+				and absf(l.pos.x - base.x) < .01
+				and absf(l.pos.z - base.z) < .01
+				and l.pos.y > local.lugares[mejor].pos.y + .05
+			):
 				mejor = i
 	return mejor
 
-func nombre_marca(m:String) -> String:
-	var n:String = g.marca(m).nombre
-	return Copy.t("mostrador.marca_grande",{"marca":n}) if m in GRANDES else n
+
+func nombre_marca(m: String) -> String:
+	var n: String = g.marca(m).nombre
+	return Copy.t("mostrador.marca_grande", {"marca": n}) if m in GRANDES else n
+
 
 ## El cuerpo suelto de un lugar. Se arma la primera vez que se saca.
-func cuerpo(i:int) -> RigidBody3D:
-	if cuerpos.has(i): return cuerpos[i]
-	var l:Dictionary = local.lugares[i]
-	var m:String = l.marca
-	var color:String = g.marca(m).color
-	var b:RigidBody3D
-	if l.zona=="cigarrera":
-		b = o.nuevo("lugar"+str(i),nombre_marca(m),l.pos-Vector3(0,.044,0),"caja",Vector3(.056,.088,.023),color,.03,"carton")
+func cuerpo(i: int) -> RigidBody3D:
+	if cuerpos.has(i):
+		return cuerpos[i]
+	var l: Dictionary = local.lugares[i]
+	var m: String = l.marca
+	var color: String = g.marca(m).color
+	var b: RigidBody3D
+	if l.zona == "cigarrera":
+		b = o.nuevo(
+			"lugar" + str(i),
+			nombre_marca(m),
+			l.pos - Vector3(0, .044, 0),
+			"caja",
+			Vector3(.056, .088, .023),
+			color,
+			.03,
+			"carton"
+		)
 	elif m.begins_with("lata_"):
-		b = o.nuevo("lugar"+str(i),nombre_marca(m),l.pos-Vector3(0,.061,0),"lata",Vector3(.033,.122,.033),color,.36,"lata")
+		b = o.nuevo(
+			"lugar" + str(i),
+			nombre_marca(m),
+			l.pos - Vector3(0, .061, 0),
+			"lata",
+			Vector3(.033, .122, .033),
+			color,
+			.36,
+			"lata"
+		)
 	else:
-		var vidrio:bool = m in ["kilmes","brama"]
-		b = o.nuevo("lugar"+str(i),nombre_marca(m),l.pos-Vector3(0,.149,0),"botella",Vector3(.051,.34,.051),color,1.6,"vidrio" if vidrio else "plastico",vidrio)
-		b.set_meta("parado",true)
-	o._impreso(b,m)
-	b.set_meta("lugar",i)
-	b.set_meta("marca",m)
-	b.set_meta("mostrador",true)
+		var vidrio: bool = m in ["kilmes", "brama"]
+		b = o.nuevo(
+			"lugar" + str(i),
+			nombre_marca(m),
+			l.pos - Vector3(0, .149, 0),
+			"botella",
+			Vector3(.051, .34, .051),
+			color,
+			1.6,
+			"vidrio" if vidrio else "plastico",
+			vidrio
+		)
+		b.set_meta("parado", true)
+	o._impreso(b, m)
+	b.set_meta("lugar", i)
+	b.set_meta("marca", m)
+	b.set_meta("mostrador", true)
 	cuerpos[i] = b
 	return b
 
-func _guardar(b:RigidBody3D):
-	if o.mano==b: o.soltar(false)
+
+func _guardar(b: RigidBody3D):
+	if o.mano == b:
+		o.soltar(false)
 	b.hide()
 	b.freeze = true
 	b.collision_layer = 0
@@ -213,85 +305,113 @@ func _guardar(b:RigidBody3D):
 	b.linear_velocity = Vector3.ZERO
 	b.angular_velocity = Vector3.ZERO
 
-func _mostrar(b:RigidBody3D):
+
+func _mostrar(b: RigidBody3D):
 	b.show()
 	b.freeze = false
 	b.collision_layer = o.CAPA
-	b.collision_mask = 1|o.CAPA
+	b.collision_mask = 1 | o.CAPA
 	b.linear_velocity = Vector3.ZERO
 	b.angular_velocity = Vector3.ZERO
 	b.sleeping = false
 
+
 ## Saca el envase del lugar a la mano: el hueco queda vacío.
-func sacar(i:int):
-	if i<0: return
+func sacar(i: int):
+	if i < 0:
+		return
 	var b := cuerpo(i)
-	local.ver_lugar(i,false)
+	local.ver_lugar(i, false)
 	b.transform = o._inicio[b]
 	_mostrar(b)
 	o.agarrar(b)
 
-## Lo vuelve a su lugar en el estante o la heladera.
-func devolver(b:RigidBody3D):
-	var i:int = b.get_meta("lugar",-1)
-	if i<0: return
-	_guardar(b)
-	local.ver_lugar(i,true)
-	j.sonido.play_fx("soltar",local.lugares[i].pos)
 
-func en_mano_de(zona:String) -> bool:
-	var b:RigidBody3D = o.mano
-	if b==null or not b.has_meta("lugar"): return false
+## Lo vuelve a su lugar en el estante o la heladera.
+func devolver(b: RigidBody3D):
+	var i: int = b.get_meta("lugar", -1)
+	if i < 0:
+		return
+	_guardar(b)
+	local.ver_lugar(i, true)
+	j.sonido.play_fx("soltar", local.lugares[i].pos)
+
+
+func en_mano_de(zona: String) -> bool:
+	var b: RigidBody3D = o.mano
+	if b == null or not b.has_meta("lugar"):
+		return false
 	return str(local.lugares[b.get_meta("lugar")].zona).begins_with(zona)
+
 
 ## --- Bandeja ---------------------------------------------------------------
 
-func _en_bandeja(p:Vector3) -> bool:
-	return absf(p.x-BANDEJA.x)<BANDEJA_TAM.x*.5+.02 and absf(p.z-BANDEJA.z)<BANDEJA_TAM.y*.5+.04 and p.y>BANDEJA.y-.03 and p.y<BANDEJA.y+.3
+
+func _en_bandeja(p: Vector3) -> bool:
+	return (
+		absf(p.x - BANDEJA.x) < BANDEJA_TAM.x * .5 + .02
+		and absf(p.z - BANDEJA.z) < BANDEJA_TAM.y * .5 + .04
+		and p.y > BANDEJA.y - .03
+		and p.y < BANDEJA.y + .3
+	)
+
 
 ## Lo que está apoyado en la bandeja, quieto y fuera de la mano.
 func en_bandeja() -> Array[RigidBody3D]:
 	return _sobre.duplicate()
 
+
 func _libre_en_bandeja() -> Vector3:
 	for p in LUGARES_BANDEJA:
 		var ocupado := false
 		for b in _sobre:
-			if Vector2(b.global_position.x-p.x,b.global_position.z-p.z).length()<.1: ocupado = true
-		if not ocupado: return p
+			if Vector2(b.global_position.x - p.x, b.global_position.z - p.z).length() < .1:
+				ocupado = true
+		if not ocupado:
+			return p
 	return LUGARES_BANDEJA[1]
 
-func apoyar(b:RigidBody3D, p:Vector3):
-	var yaw:float = o._yaw(b.global_basis)
-	b.global_transform = Transform3D(Basis(Vector3.UP,yaw),Vector3(p.x,BANDEJA.y+o._alto(b)*.5+.004,p.z))
+
+func apoyar(b: RigidBody3D, p: Vector3):
+	var yaw: float = o._yaw(b.global_basis)
+	b.global_transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, BANDEJA.y + o._alto(b) * .5 + .004, p.z))
 	b.linear_velocity = Vector3.ZERO
 	b.angular_velocity = Vector3.ZERO
 	b.sleeping = false
-	if not _sobre.has(b): _sobre.append(b)
+	if not _sobre.has(b):
+		_sobre.append(b)
+
 
 ## Nico deja lo que tiene en la mano en la bandeja, derecho y en un lugar libre.
-func dejar(b:RigidBody3D):
-	if b==null: return
+func dejar(b: RigidBody3D):
+	if b == null:
+		return
 	o.soltar(false)
-	apoyar(b,_libre_en_bandeja())
-	j.sonido.play_fx("papel" if b.has_meta("plata") else "soltar",b.global_position)
+	apoyar(b, _libre_en_bandeja())
+	j.sonido.play_fx("papel" if b.has_meta("plata") else "soltar", b.global_position)
+
 
 ## El cliente lo empuja de vuelta para el lado de Nico.
-func empujar(b:RigidBody3D):
-	apoyar(b,Vector3(b.global_position.x,0,BANDEJA.z+BANDEJA_TAM.y*.5-.04))
-	j.sonido.play_fx("soltar",b.global_position)
+func empujar(b: RigidBody3D):
+	apoyar(b, Vector3(b.global_position.x, 0, BANDEJA.z + BANDEJA_TAM.y * .5 - .04))
+	j.sonido.play_fx("soltar", b.global_position)
+
 
 ## El cliente se lleva lo que está en la bandeja.
-func llevar(b:RigidBody3D):
+func llevar(b: RigidBody3D):
 	_sobre.erase(b)
 	_guardar(b)
-	if b.has_meta("lugar") and not vendidos.has(b.get_meta("lugar")): vendidos.append(b.get_meta("lugar"))
-	if b==cambio: vuelto_dado = true
+	if b.has_meta("lugar") and not vendidos.has(b.get_meta("lugar")):
+		vendidos.append(b.get_meta("lugar"))
+	if b == cambio:
+		vuelto_dado = true
+
 
 ## --- Caja y cajón -----------------------------------------------------------
 
+
 ## Abre una venta: a partir de ahora la caja ofrece marcar el importe.
-func abrir_venta(pesos:int):
+func abrir_venta(pesos: int):
 	importe = pesos
 	marcado = false
 	pago = 0
@@ -300,26 +420,39 @@ func abrir_venta(pesos:int):
 	vuelto_sacado = false
 	vuelto_dado = false
 
+
 func cerrar_venta():
 	importe = 0
 	marcado = false
 
+
 func cobrado() -> bool:
-	return importe>0 and guardado and (vuelto<=0 or vuelto_dado)
+	return importe > 0 and guardado and (vuelto <= 0 or vuelto_dado)
+
 
 ## El cliente deja la plata en la bandeja.
-func pagar(pesos:int):
+func pagar(pesos: int):
 	pago = pesos
-	vuelto = maxi(0,pesos-importe)
-	if billete==null:
-		billete = o.nuevo("billete",Copy.t("objeto.billete",{"pesos":pesos_texto(pesos).trim_suffix(",00")}),LUGARES_BANDEJA[1],"caja",Vector3(.15,.004,.066),"#6d7fa6",.01,"carton")
-		g.box(billete,Vector3(-.035,.0025,0),Vector3(.05,.001,.05),"#c9d3e6")
-		g.box(billete,Vector3(.05,.0025,.018),Vector3(.03,.001,.012),"#28324a")
-		billete.set_meta("plata","pago")
-		billete.set_meta("mostrador",true)
+	vuelto = maxi(0, pesos - importe)
+	if billete == null:
+		billete = o.nuevo(
+			"billete",
+			Copy.t("objeto.billete", {"pesos": pesos_texto(pesos).trim_suffix(",00")}),
+			LUGARES_BANDEJA[1],
+			"caja",
+			Vector3(.15, .004, .066),
+			"#6d7fa6",
+			.01,
+			"carton"
+		)
+		g.box(billete, Vector3(-.035, .0025, 0), Vector3(.05, .001, .05), "#c9d3e6")
+		g.box(billete, Vector3(.05, .0025, .018), Vector3(.03, .001, .012), "#28324a")
+		billete.set_meta("plata", "pago")
+		billete.set_meta("mostrador", true)
 	_mostrar(billete)
-	apoyar(billete,LUGARES_BANDEJA[1])
-	j.sonido.play_fx("papel",billete.global_position)
+	apoyar(billete, LUGARES_BANDEJA[1])
+	j.sonido.play_fx("papel", billete.global_position)
+
 
 func marcar():
 	marcado = true
@@ -327,189 +460,257 @@ func marcar():
 	_tecla_t = 0.0
 	local.visor.text = ""
 
+
 func abrir_cajon():
 	cajon_abierto = true
 	_cajon_meta = CAJON_SALE
 
+
 func cerrar_cajon():
 	cajon_abierto = false
 	_cajon_meta = 0.0
-	j.sonido.play_fx("mostrador_cajon",CAJON)
+	j.sonido.play_fx("mostrador_cajon", CAJON)
 
-func guardar_plata(b:RigidBody3D):
+
+func guardar_plata(b: RigidBody3D):
 	_sobre.erase(b)
 	_guardar(b)
 	guardado = true
 	_plata_guardada.show()
-	j.sonido.play_fx("papel",cajon.global_position)
+	j.sonido.play_fx("papel", cajon.global_position)
+
 
 func sacar_vuelto():
-	if cambio==null:
-		cambio = o.nuevo("vuelto",Copy.t("objeto.vuelto",{"pesos":pesos_texto(vuelto).trim_suffix(",00")}),cajon.global_position,"caja",Vector3(.14,.01,.064),"#b98a5a",.02,"carton")
-		g.box(cambio,Vector3(.01,.006,.004),Vector3(.14,.002,.062),"#8b6fa8")
-		g.cyl(cambio,Vector3(.045,.01,-.015),.012,.008,"#c9b26a",8)
-		cambio.set_meta("plata","vuelto")
-		cambio.set_meta("mostrador",true)
-	cambio.global_position = cajon.global_position+Vector3(0,.05,-.1)
+	if cambio == null:
+		cambio = o.nuevo(
+			"vuelto",
+			Copy.t("objeto.vuelto", {"pesos": pesos_texto(vuelto).trim_suffix(",00")}),
+			cajon.global_position,
+			"caja",
+			Vector3(.14, .01, .064),
+			"#b98a5a",
+			.02,
+			"carton"
+		)
+		g.box(cambio, Vector3(.01, .006, .004), Vector3(.14, .002, .062), "#8b6fa8")
+		g.cyl(cambio, Vector3(.045, .01, -.015), .012, .008, "#c9b26a", 8)
+		cambio.set_meta("plata", "vuelto")
+		cambio.set_meta("mostrador", true)
+	cambio.global_position = cajon.global_position + Vector3(0, .05, -.1)
 	_mostrar(cambio)
 	vuelto_sacado = true
 	o.agarrar(cambio)
-	j.sonido.play_fx("papel",cajon.global_position)
+	j.sonido.play_fx("papel", cajon.global_position)
 
-static func pesos_texto(n:int) -> String:
+
+static func pesos_texto(n: int) -> String:
 	var s := str(n)
 	var r := ""
-	while s.length()>3:
-		r = "."+s.substr(s.length()-3)+r
-		s = s.substr(0,s.length()-3)
-	return s+r+",00"
+	while s.length() > 3:
+		r = "." + s.substr(s.length() - 3) + r
+		s = s.substr(0, s.length() - 3)
+	return s + r + ",00"
+
 
 ## --- Lo que ofrece cada cosa del mostrador ---------------------------------
+
 
 func _clima() -> bool:
 	var h = j.historia
 	return h.activo and h.etapa in h.SIN_AVISO
 
+
 func _id(blanco) -> String:
-	if blanco==null or not (blanco is Area3D): return ""
-	var id := str(blanco.get_meta("id",""))
+	if blanco == null or not (blanco is Area3D):
+		return ""
+	var id := str(blanco.get_meta("id", ""))
 	# Con el cajón afuera, mirar la caja es mirar el cajón: si no, [E] soltaba la plata sobre la máquina.
-	if id=="caja" and cajon_abierto: return "cajon"
+	if id == "caja" and cajon_abierto:
+		return "cajon"
 	return id
 
+
 ## Texto de [E] para lo que se mira con lo que hay en la mano. Vacío si no le toca al mostrador.
-func accion(mano:RigidBody3D, blanco) -> String:
+func accion(mano: RigidBody3D, blanco) -> String:
 	var id := _id(blanco)
-	if id=="cigarrera":
-		if mano: return Copy.t("mostrador.prompt.devolver_cigarrera") if en_mano_de("cigarrera") else ""
+	if id == "cigarrera":
+		if mano:
+			return Copy.t("mostrador.prompt.devolver_cigarrera") if en_mano_de("cigarrera") else ""
 		var i := apuntado(id)
-		return Copy.t("objeto.agarrar",{"cosa":nombre_marca(local.lugares[i].marca)}) if i>=0 else ""
+		return Copy.t("objeto.agarrar", {"cosa": nombre_marca(local.lugares[i].marca)}) if i >= 0 else ""
 	if es_heladera(id):
 		var n := heladera_de(id)
-		if not abierta(n): return Copy.t("mostrador.prompt.abrir_heladera")
-		if mano: return Copy.t("mostrador.prompt.devolver_heladera") if en_mano_de("heladera") else ""
+		if not abierta(n):
+			return Copy.t("mostrador.prompt.abrir_heladera")
+		if mano:
+			return Copy.t("mostrador.prompt.devolver_heladera") if en_mano_de("heladera") else ""
 		var i := apuntado(id)
-		return Copy.t("objeto.agarrar",{"cosa":nombre_marca(local.lugares[i].marca)}) if i>=0 else Copy.t("mostrador.prompt.cerrar_heladera")
-	if id=="bandeja":
+		return (
+			Copy.t("objeto.agarrar", {"cosa": nombre_marca(local.lugares[i].marca)})
+			if i >= 0
+			else Copy.t("mostrador.prompt.cerrar_heladera")
+		)
+	if id == "bandeja":
 		return Copy.t("mostrador.prompt.dejar_bandeja") if mano and not mano.has_meta("pose") and not _clima() else ""
-	if id=="cajon":
+	if id == "cajon":
 		if cajon_abierto:
-			if mano and mano.get_meta("plata","")=="pago": return Copy.t("mostrador.prompt.guardar_plata_cajon")
-			if mano==null and vuelto>0 and not vuelto_sacado and pago>0: return Copy.t("mostrador.prompt.sacar_vuelto",{"pesos":pesos_texto(vuelto).trim_suffix(",00")})
+			if mano and mano.get_meta("plata", "") == "pago":
+				return Copy.t("mostrador.prompt.guardar_plata_cajon")
+			if mano == null and vuelto > 0 and not vuelto_sacado and pago > 0:
+				return Copy.t("mostrador.prompt.sacar_vuelto", {"pesos": pesos_texto(vuelto).trim_suffix(",00")})
 			return Copy.t("mostrador.prompt.cerrar_cajon")
-		if importe>0 and not marcado: return marcar_texto()
-		if importe>0: return Copy.t("mostrador.prompt.abrir_cajon")
+		if importe > 0 and not marcado:
+			return marcar_texto()
+		if importe > 0:
+			return Copy.t("mostrador.prompt.abrir_cajon")
 		return ""
-	if id=="caja" and importe>0 and not marcado: return marcar_texto()
+	if id == "caja" and importe > 0 and not marcado:
+		return marcar_texto()
 	return ""
+
 
 func marcar_texto() -> String:
-	return Copy.t("mostrador.prompt.marcar",{"pesos":pesos_texto(importe).trim_suffix(",00")})
+	return Copy.t("mostrador.prompt.marcar", {"pesos": pesos_texto(importe).trim_suffix(",00")})
+
 
 ## Con algo en la mano, lo del mostrador que no hace nada con [E] no lo ofrece.
-func bloquea(mano:RigidBody3D, blanco) -> bool:
+func bloquea(mano: RigidBody3D, blanco) -> bool:
 	var id := _id(blanco)
-	if mano==null or accion(mano,blanco)!="": return false
-	return id in ["cigarrera","bandeja","cajon"] or es_heladera(id)
+	if mano == null or accion(mano, blanco) != "":
+		return false
+	return id in ["cigarrera", "bandeja", "cajon"] or es_heladera(id)
+
 
 ## Ayuda sin [E]: qué es lo que se mira cuando no hay nada para hacer.
-func indicio(mano:RigidBody3D, blanco) -> String:
+func indicio(mano: RigidBody3D, blanco) -> String:
 	var id := _id(blanco)
-	if id=="" or accion(mano,blanco)!="": return ""
-	if id=="cigarrera": return "" if mano else Copy.t("mostrador.prompt.cigarrera")
-	if es_heladera(id): return "" if mano else Copy.t("mostrador.prompt.heladera")
-	if id=="bandeja": return "" if mano else Copy.t("mostrador.prompt.bandeja_ventanilla")
-	if id=="cajon": return "" if mano else Copy.t("mostrador.ayuda.cajon")
+	if id == "" or accion(mano, blanco) != "":
+		return ""
+	if id == "cigarrera":
+		return "" if mano else Copy.t("mostrador.prompt.cigarrera")
+	if es_heladera(id):
+		return "" if mano else Copy.t("mostrador.prompt.heladera")
+	if id == "bandeja":
+		return "" if mano else Copy.t("mostrador.prompt.bandeja_ventanilla")
+	if id == "cajon":
+		return "" if mano else Copy.t("mostrador.ayuda.cajon")
 	return ""
 
-func ejecutar(mano:RigidBody3D, blanco):
+
+func ejecutar(mano: RigidBody3D, blanco):
 	var id := _id(blanco)
-	if id=="cigarrera" or es_heladera(id):
+	if id == "cigarrera" or es_heladera(id):
 		if es_heladera(id) and not abierta(heladera_de(id)):
 			alternar(heladera_de(id))
-		elif mano: devolver(mano)
+		elif mano:
+			devolver(mano)
 		else:
 			var i := apuntado(id)
-			if i>=0: sacar(i)
-			elif es_heladera(id): alternar(heladera_de(id))
-	elif id=="bandeja":
+			if i >= 0:
+				sacar(i)
+			elif es_heladera(id):
+				alternar(heladera_de(id))
+	elif id == "bandeja":
 		dejar(mano)
-	elif id=="cajon":
+	elif id == "cajon":
 		if cajon_abierto:
-			if mano and mano.get_meta("plata","")=="pago": guardar_plata(mano)
-			elif mano==null and vuelto>0 and not vuelto_sacado and pago>0: sacar_vuelto()
-			else: cerrar_cajon()
-		elif not marcado: marcar()
+			if mano and mano.get_meta("plata", "") == "pago":
+				guardar_plata(mano)
+			elif mano == null and vuelto > 0 and not vuelto_sacado and pago > 0:
+				sacar_vuelto()
+			else:
+				cerrar_cajon()
+		elif not marcado:
+			marcar()
 		else:
 			abrir_cajon()
-			j.sonido.play_fx("caja",CAJON)
-	elif id=="caja":
+			j.sonido.play_fx("caja", CAJON)
+	elif id == "caja":
 		marcar()
+
 
 ## --- Cada cuadro -----------------------------------------------------------
 
-func _physics_process(dt:float):
+
+func _physics_process(dt: float):
 	# La plata del pago que cae adentro del cajón abierto queda guardada, aunque no se haya usado [E].
-	if cajon_abierto and not guardado and billete and billete.visible and billete!=o.mano:
+	if cajon_abierto and not guardado and billete and billete.visible and billete != o.mano:
 		var adentro := cajon.to_local(billete.global_position)
-		if absf(adentro.x)<.26 and adentro.z>-.36 and adentro.z<.04 and absf(adentro.y)<.12: guardar_plata(billete)
+		if absf(adentro.x) < .26 and adentro.z > -.36 and adentro.z < .04 and absf(adentro.y) < .12:
+			guardar_plata(billete)
 	# Cajón: sale y entra con un tirón corto.
-	var z := cajon.position.z-CAJON.z
-	if absf(z-_cajon_meta)>.001: cajon.position.z = CAJON.z+move_toward(z,_cajon_meta,dt*(1.6 if cajon_abierto else 2.2))
+	var z := cajon.position.z - CAJON.z
+	if absf(z - _cajon_meta) > .001:
+		cajon.position.z = CAJON.z + move_toward(z, _cajon_meta, dt * (1.6 if cajon_abierto else 2.2))
 	# Visor: el importe aparece tecla por tecla y al final abre el cajón.
-	if _teclas!="":
+	if _teclas != "":
 		_tecla_t -= dt
-		if _tecla_t<=0.0:
+		if _tecla_t <= 0.0:
 			_tecla_t = .13
 			local.visor.text += _teclas[0]
 			_teclas = _teclas.substr(1)
-			j.sonido.play_fx("tecla",Vector3(-.48,1.27,2.25))
-			if _teclas=="":
+			j.sonido.play_fx("tecla", Vector3(-.48, 1.27, 2.25))
+			if _teclas == "":
 				local.visor.text = pesos_texto(importe)
 				abrir_cajon()
-				j.sonido.play_fx("caja",CAJON)
+				j.sonido.play_fx("caja", CAJON)
 	# Puertas de las heladeras: abren suave y cierran con el peso del burlete.
 	for n in puertas.size():
-		var p:Dictionary = puertas[n]
-		var meta:float = -HELADERAS[n].lado*PUERTA_GIRO if p.abierta else 0.0
-		p.giro = move_toward(p.giro,meta,dt*(2.4 if p.abierta else 3.2))
+		var p: Dictionary = puertas[n]
+		var meta: float = -HELADERAS[n].lado * PUERTA_GIRO if p.abierta else 0.0
+		p.giro = move_toward(p.giro, meta, dt * (2.4 if p.abierta else 3.2))
 		p.pivote.rotation.y = p.giro
 		# Si Nico se aleja y la deja abierta, al rato se cierra sola.
 		if p.abierta:
-			var lejos:bool = j.nico.position.distance_to(Vector3(HELADERAS[n].x,0,PUERTA_Z))>3.6
-			_lejos[n] = _lejos[n]+dt if lejos else 0.0
-			if _lejos[n]>8.0: alternar(n)
+			var lejos: bool = j.nico.position.distance_to(Vector3(HELADERAS[n].x, 0, PUERTA_Z)) > 3.6
+			_lejos[n] = _lejos[n] + dt if lejos else 0.0
+			if _lejos[n] > 8.0:
+				alternar(n)
 	# Reponer la heladera abre la puerta: el hueco está adentro.
-	if j.tareas._reponiendo=="hueco_gaseosas" and not puertas[1].abierta: alternar(1)
+	if j.tareas._reponiendo == "hueco_gaseosas" and not puertas[1].abierta:
+		alternar(1)
 	_revisar -= dt
-	if _revisar>0.0: return
+	if _revisar > 0.0:
+		return
 	_revisar = .15
 	var antes := _sobre.duplicate()
 	_sobre.clear()
 	for b in o.lista:
-		if b==o.mano or not b.visible or b.freeze: continue
-		if _en_bandeja(b.global_position) and b.linear_velocity.length()<.25: _sobre.append(b)
+		if b == o.mano or not b.visible or b.freeze:
+			continue
+		if _en_bandeja(b.global_position) and b.linear_velocity.length() < .25:
+			_sobre.append(b)
 	# Lo que salió de la bandeja vuelve a ser nuevo para el cliente.
 	for b in antes:
 		if not _sobre.has(b):
-			for clave in ["visto","aceptado","devuelto"]: b.remove_meta(clave)
+			for clave in ["visto", "aceptado", "devuelto"]:
+				b.remove_meta(clave)
+
 
 ## Lo que se cayó del mapa vuelve a su lugar, y la plata, a la bandeja.
-func rescatar(b:RigidBody3D):
-	if b.has_meta("lugar"): devolver(b)
-	else: apoyar(b,_libre_en_bandeja())
+func rescatar(b: RigidBody3D):
+	if b.has_meta("lugar"):
+		devolver(b)
+	else:
+		apoyar(b, _libre_en_bandeja())
+
 
 ## Al empezar una escena del panel o reiniciar objetos: todo lleno, cerrado y sin venta.
-func reiniciar(vender:Array = []):
-	if o.mano and o.mano.has_meta("mostrador"): o.soltar(false)
+func reiniciar(vender: Array = []):
+	if o.mano and o.mano.has_meta("mostrador"):
+		o.soltar(false)
 	vendidos.clear()
-	for i in cuerpos: _guardar(cuerpos[i])
+	for i in cuerpos:
+		_guardar(cuerpos[i])
 	for i in local.lugares.size():
-		var vendido:bool = vender.has(i)
-		if vendido: vendidos.append(i)
-		if local.lugares[i].lleno==vendido: local.ver_lugar(i,not vendido)
-	for b in [billete,cambio]:
-		if b: _guardar(b)
+		var vendido: bool = vender.has(i)
+		if vendido:
+			vendidos.append(i)
+		if local.lugares[i].lleno == vendido:
+			local.ver_lugar(i, not vendido)
+	for b in [billete, cambio]:
+		if b:
+			_guardar(b)
 	_sobre.clear()
 	importe = 0
 	marcado = false
@@ -528,12 +729,15 @@ func reiniciar(vender:Array = []):
 		p.giro = 0.0
 		p.pivote.rotation.y = 0.0
 
+
 ## Lo que guarda el punto de reanudación: qué se vendió.
 func estado() -> Dictionary:
-	return {"vendidos":vendidos.duplicate()}
+	return {"vendidos": vendidos.duplicate()}
 
-func restaurar(d:Dictionary):
-	var vender:Array = []
-	for i in d.get("vendidos",[]):
-		if int(i)>=0 and int(i)<local.lugares.size(): vender.append(int(i))
+
+func restaurar(d: Dictionary):
+	var vender: Array = []
+	for i in d.get("vendidos", []):
+		if int(i) >= 0 and int(i) < local.lugares.size():
+			vender.append(int(i))
 	reiniciar(vender)

@@ -4,44 +4,78 @@ extends Node3D
 
 const PLANOS := [
 	# Arranca a la derecha del poste de luz de x = -16: a dos metros de la lente partía el cuadro en dos.
-	{"id":"exterior","dur":17.0,"fov":34.0,"adentro":false,
-		"desde":[Vector3(-15.4,1.6,-32.0),Vector3(-4.6,2.4,-12.0)],
-		"hasta":[Vector3(-13.0,1.65,-32.0),Vector3(-2.8,2.4,-12.0)]},
-	{"id":"surtidores","dur":15.0,"fov":30.0,"adentro":false,
-		"desde":[Vector3(-11.8,.55,-15.2),Vector3(-4.6,1.3,-9.6)],
-		"hasta":[Vector3(-11.8,.75,-14.0),Vector3(-4.0,1.5,-9.8)]},
-	{"id":"nico","dur":17.0,"fov":36.0,"adentro":false,"nico":true,
-		"desde":[Vector3(1.2,1.55,-8.8),Vector3(3.3,1.1,-1.4)],
-		"hasta":[Vector3(1.5,1.5,-7.8),Vector3(3.4,1.05,-1.4)]},
-	{"id":"auto","dur":15.0,"fov":40.0,"adentro":false,"auto":true,
-		"desde":[Vector3(-19.0,1.3,-18.4),Vector3(-2.0,1.3,-25.8)],
-		"hasta":[Vector3(-19.0,1.35,-18.4),Vector3(-2.6,1.3,-25.5)]},
-	{"id":"mostrador","dur":15.0,"fov":36.0,"adentro":true,
-		"desde":[Vector3(-3.1,1.55,4.35),Vector3(-2.3,1.2,1.0)],
-		"hasta":[Vector3(-2.8,1.5,4.1),Vector3(-2.2,1.2,1.0)]},
-	{"id":"contenedor","dur":15.0,"fov":40.0,"adentro":false,
-		"desde":[Vector3(5.6,1.2,9.7),Vector3(9.0,1.35,6.9)],
-		"hasta":[Vector3(6.1,1.15,9.7),Vector3(9.3,1.35,6.9)]},
+	{
+		"id": "exterior",
+		"dur": 17.0,
+		"fov": 34.0,
+		"adentro": false,
+		"desde": [Vector3(-15.4, 1.6, -32.0), Vector3(-4.6, 2.4, -12.0)],
+		"hasta": [Vector3(-13.0, 1.65, -32.0), Vector3(-2.8, 2.4, -12.0)]
+	},
+	{
+		"id": "surtidores",
+		"dur": 15.0,
+		"fov": 30.0,
+		"adentro": false,
+		"desde": [Vector3(-11.8, .55, -15.2), Vector3(-4.6, 1.3, -9.6)],
+		"hasta": [Vector3(-11.8, .75, -14.0), Vector3(-4.0, 1.5, -9.8)]
+	},
+	{
+		"id": "nico",
+		"dur": 17.0,
+		"fov": 36.0,
+		"adentro": false,
+		"nico": true,
+		"desde": [Vector3(1.2, 1.55, -8.8), Vector3(3.3, 1.1, -1.4)],
+		"hasta": [Vector3(1.5, 1.5, -7.8), Vector3(3.4, 1.05, -1.4)]
+	},
+	{
+		"id": "auto",
+		"dur": 15.0,
+		"fov": 40.0,
+		"adentro": false,
+		"auto": true,
+		"desde": [Vector3(-19.0, 1.3, -18.4), Vector3(-2.0, 1.3, -25.8)],
+		"hasta": [Vector3(-19.0, 1.35, -18.4), Vector3(-2.6, 1.3, -25.5)]
+	},
+	{
+		"id": "mostrador",
+		"dur": 15.0,
+		"fov": 36.0,
+		"adentro": true,
+		"desde": [Vector3(-3.1, 1.55, 4.35), Vector3(-2.3, 1.2, 1.0)],
+		"hasta": [Vector3(-2.8, 1.5, 4.1), Vector3(-2.2, 1.2, 1.0)]
+	},
+	{
+		"id": "contenedor",
+		"dur": 15.0,
+		"fov": 40.0,
+		"adentro": false,
+		"desde": [Vector3(5.6, 1.2, 9.7), Vector3(9.0, 1.35, 6.9)],
+		"hasta": [Vector3(6.1, 1.15, 9.7), Vector3(9.3, 1.35, 6.9)]
+	},
 ]
 const CORTE := 1.25
 var j
-var cam:Camera3D
+var cam: Camera3D
 var activo := false
 var listo := false
 var indice := -1
 var t := 0.0
-var negro:StandardMaterial3D
-var coche:Node3D
-var motor:AudioStreamPlayer3D
-var gotas:CPUParticles3D
-var foco:OmniLight3D
+var negro: StandardMaterial3D
+var coche: Node3D
+var motor: AudioStreamPlayer3D
+var gotas: CPUParticles3D
+var foco: OmniLight3D
 ## Objetos sueltos que la portada congeló. Tiemblan apenas sobre el mostrador y cada temblor
 ## obliga a redibujar la sombra del fluorescente: en la portada nadie los toca.
-var quietos:Array[RigidBody3D] = []
+var quietos: Array[RigidBody3D] = []
+
 
 func montar(juego):
 	j = juego
-	if DisplayServer.get_name()=="headless": return
+	if DisplayServer.get_name() == "headless":
+		return
 	listo = true
 	cam = Camera3D.new()
 	cam.near = .04
@@ -51,43 +85,45 @@ func montar(juego):
 	_auto(j.g)
 	_lluvia()
 	# Refuerzo del foco del contenedor, que titila solo en su plano.
-	foco = j.g.light(self,Vector3(11.7,2.5,8.7),"#e9c98a",0.0,6.0)
+	foco = j.g.light(self, Vector3(11.7, 2.5, 8.7), "#e9c98a", 0.0, 6.0)
 	hide()
 	set_process(false)
+
 
 # Un plano negro pegado a la lente hace los fundidos sin tocar la interfaz.
 func _cortina():
 	var q := QuadMesh.new()
-	q.size = Vector2(4,4)
+	q.size = Vector2(4, 4)
 	negro = StandardMaterial3D.new()
 	negro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	negro.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	negro.no_depth_test = true
 	negro.render_priority = 100
-	negro.albedo_color = Color(0,0,0,1)
+	negro.albedo_color = Color(0, 0, 0, 1)
 	var tapa := MeshInstance3D.new()
 	tapa.mesh = q
 	tapa.material_override = negro
-	tapa.position = Vector3(0,0,-.1)
+	tapa.position = Vector3(0, 0, -.1)
 	tapa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cam.add_child(tapa)
+
 
 # Un sedán oscuro cualquiera. Viaja por el carril cercano hacia -X.
 func _auto(g):
 	coche = Node3D.new()
 	add_child(coche)
-	coche.rotation.y = -PI/2
-	g.box(coche,Vector3(0,.62,0),Vector3(1.7,.56,4.3),"#3b3f44")
-	g.box(coche,Vector3(0,1.08,-.15),Vector3(1.5,.44,2.1),"#2c3034")
-	g.box(coche,Vector3(0,1.08,-.15),Vector3(1.52,.32,1.9),"#0b0f12")
-	for x in [-.78,.78]:
-		for z in [-1.35,1.35]:
-			var r:MeshInstance3D = g.cyl(coche,Vector3(x,.3,z),.3,.2,"#0e0f10",10)
-			r.rotation.z = PI/2
-		g.box(coche,Vector3(x*.75,.68,2.16),Vector3(.42,.18,.04),"#fff6d8",false,5.0)
-		g.box(coche,Vector3(x*.75,.7,-2.16),Vector3(.34,.12,.03),"#ff2a1a",false,2.0)
+	coche.rotation.y = -PI / 2
+	g.box(coche, Vector3(0, .62, 0), Vector3(1.7, .56, 4.3), "#3b3f44")
+	g.box(coche, Vector3(0, 1.08, -.15), Vector3(1.5, .44, 2.1), "#2c3034")
+	g.box(coche, Vector3(0, 1.08, -.15), Vector3(1.52, .32, 1.9), "#0b0f12")
+	for x in [-.78, .78]:
+		for z in [-1.35, 1.35]:
+			var r: MeshInstance3D = g.cyl(coche, Vector3(x, .3, z), .3, .2, "#0e0f10", 10)
+			r.rotation.z = PI / 2
+		g.box(coche, Vector3(x * .75, .68, 2.16), Vector3(.42, .18, .04), "#fff6d8", false, 5.0)
+		g.box(coche, Vector3(x * .75, .7, -2.16), Vector3(.34, .12, .03), "#ff2a1a", false, 2.0)
 		var haz := SpotLight3D.new()
-		haz.position = Vector3(x*.75,.7,2.3)
+		haz.position = Vector3(x * .75, .7, 2.3)
 		haz.rotation.y = PI
 		haz.rotation.x = -.06
 		haz.light_color = Color("#ffe6b0")
@@ -95,7 +131,7 @@ func _auto(g):
 		haz.spot_range = 26.0
 		haz.spot_angle = 28.0
 		coche.add_child(haz)
-	g.light(coche,Vector3(0,.7,-2.6),"#ff3a24",.8,3.0)
+	g.light(coche, Vector3(0, .7, -2.6), "#ff3a24", .8, 3.0)
 	motor = AudioStreamPlayer3D.new()
 	motor.stream = load("res://sonidos/camion.wav")
 	motor.bus = "Efectos"
@@ -106,6 +142,7 @@ func _auto(g):
 	coche.add_child(motor)
 	coche.hide()
 
+
 func _lluvia():
 	gotas = CPUParticles3D.new()
 	gotas.local_coords = true
@@ -113,99 +150,112 @@ func _lluvia():
 	gotas.lifetime = .61
 	gotas.preprocess = .62
 	gotas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	gotas.emission_box_extents = Vector3(7,.05,7)
-	gotas.direction = Vector3(-.08,-1,.03)
+	gotas.emission_box_extents = Vector3(7, .05, 7)
+	gotas.direction = Vector3(-.08, -1, .03)
 	gotas.spread = 1.1
 	gotas.initial_velocity_min = 9
 	gotas.initial_velocity_max = 11
-	gotas.gravity = Vector3.DOWN*2.0
+	gotas.gravity = Vector3.DOWN * 2.0
 	var m := BoxMesh.new()
-	m.size = Vector3(.008,.165,.008)
+	m.size = Vector3(.008, .165, .008)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(.56,.69,.74,.21)
+	mat.albedo_color = Color(.56, .69, .74, .21)
 	m.material = mat
 	gotas.mesh = m
 	gotas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(gotas)
 
+
 func empezar():
-	if not listo: return
+	if not listo:
+		return
 	activo = true
 	show()
 	set_process(true)
 	cam.current = true
 	for b in j.objetos.lista:
-		if b.freeze or b==j.objetos.mano: continue
+		if b.freeze or b == j.objetos.mano:
+			continue
 		b.freeze = true
 		quietos.append(b)
 	indice = -1
 	_siguiente()
 
+
 func parar():
-	if not listo or not activo: return
+	if not listo or not activo:
+		return
 	activo = false
 	set_process(false)
 	_limpiar()
-	for b in quietos: b.freeze = false
+	for b in quietos:
+		b.freeze = false
 	quietos.clear()
 	hide()
 	cam.current = false
 	j.nico.cam.current = true
 	j.sonido.set_inside(j.interior(j.nico.position))
 
+
 func _limpiar():
 	coche.hide()
 	motor.stop()
-	if j.gente._actores.has("nico"): j.gente.ocultar("nico")
+	if j.gente._actores.has("nico"):
+		j.gente.ocultar("nico")
+
 
 func _siguiente():
 	_limpiar()
-	indice = (indice+1)%PLANOS.size()
+	indice = (indice + 1) % PLANOS.size()
 	t = 0.0
-	var p:Dictionary = PLANOS[indice]
+	var p: Dictionary = PLANOS[indice]
 	cam.fov = p.fov
 	j.sonido.set_inside(p.adentro)
 	gotas.visible = not p.adentro
 	foco.light_energy = 0.0
-	if p.get("nico",false) and j.gente._actores.has("nico"):
-		j.gente.ubicar("nico",Vector3(2.35,0,-1.8),-2.3)
-		j.gente.reposo("nico","trapear")
-	if p.get("auto",false):
-		coche.position = Vector3(51,0,-21.2)
+	if p.get("nico", false) and j.gente._actores.has("nico"):
+		j.gente.ubicar("nico", Vector3(2.35, 0, -1.8), -2.3)
+		j.gente.reposo("nico", "trapear")
+	if p.get("auto", false):
+		coche.position = Vector3(51, 0, -21.2)
 		# El auto cruza a velocidad de ruta en el centro del plano.
 		coche.hide()
 	_encuadrar(0.0)
 
-func _encuadrar(u:float):
-	var p:Dictionary = PLANOS[indice]
-	var e := lerpf(u,smoothstep(0.0,1.0,u),.6)
-	var desde:Array = p.desde
-	var hasta:Array = p.hasta
-	var pos:Vector3 = desde[0].lerp(hasta[0],e)
-	var mira:Vector3 = desde[1].lerp(hasta[1],e)
+
+func _encuadrar(u: float):
+	var p: Dictionary = PLANOS[indice]
+	var e := lerpf(u, smoothstep(0.0, 1.0, u), .6)
+	var desde: Array = p.desde
+	var hasta: Array = p.hasta
+	var pos: Vector3 = desde[0].lerp(hasta[0], e)
+	var mira: Vector3 = desde[1].lerp(hasta[1], e)
 	cam.global_position = pos
 	cam.look_at(mira)
 	# La lluvia cae siempre delante de la lente.
-	gotas.global_position = pos-cam.global_basis.z*6.0+Vector3.UP*4.0
+	gotas.global_position = pos - cam.global_basis.z * 6.0 + Vector3.UP * 4.0
 	gotas.global_rotation = Vector3.ZERO
 
-func _process(dt:float):
-	if not activo: return
-	var p:Dictionary = PLANOS[indice]
+
+func _process(dt: float):
+	if not activo:
+		return
+	var p: Dictionary = PLANOS[indice]
 	t += dt
-	if t>=p.dur:
+	if t >= p.dur:
 		_siguiente()
 		return
-	_encuadrar(t/p.dur)
-	if p.id=="auto" and not coche.visible and t>=p.dur*.5-4.0:
+	_encuadrar(t / p.dur)
+	if p.id == "auto" and not coche.visible and t >= p.dur * .5 - 4.0:
 		coche.show()
 		motor.play()
 	if coche.visible:
-		coche.position.x -= 14.0*dt
-	if p.id=="contenedor":
-		var zumba := 2.2+.3*sin(t*31.0)
-		if fmod(t,2.9)<.09 or fmod(t+.7,4.3)<.05: zumba = .3
+		coche.position.x -= 14.0 * dt
+	if p.id == "contenedor":
+		var zumba := 2.2 + .3 * sin(t * 31.0)
+		if fmod(t, 2.9) < .09 or fmod(t + .7, 4.3) < .05:
+			zumba = .3
 		foco.light_energy = zumba
-	negro.albedo_color.a = maxf(1.0-t/CORTE,smoothstep(p.dur-CORTE,p.dur,t))
+	negro.albedo_color.a = maxf(1.0 - t / CORTE, smoothstep(p.dur - CORTE, p.dur, t))

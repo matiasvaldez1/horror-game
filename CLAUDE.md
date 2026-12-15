@@ -28,6 +28,7 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | `hud.gd` | Avisos, ayuda, pausa y lectura de papeles. |
 | `audio.gd` | Buses, sonidos con posición, capas de tensión y voces. |
 | `edificio.gd`, `interior.gd`, `playa.gd` | Shop, depósito, baño, playón y ruta. |
+| `pruebas/`, `medicion/` | Pruebas que se lanzan con `--script` (más `ensayo.gd` y `prueba_historia.gd`, que carga `turno.gd`) y scripts de medición y capturas de revisión. |
 | `dev.gd`, `escenas_dev.gd` | Panel de desarrollo (F1) con saltos a los 21 tramos y pestañas Mundo, Registro, Mate y Tareas. |
 | `copy.gd`, `copy/textos.md` | Todo el texto que ve el jugador (ver **Copy**). |
 
@@ -36,21 +37,24 @@ Capas de colisión: 1 escenario, 2 áreas de uso, 4 objetos sueltos, 16 Nico, 32
 ## Pruebas (desde la raíz, en macOS)
 
 ```
-perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --headless --script res://prueba_tareas.gd
-"./Jugar Turno Noche.command" --headless --script res://prueba_copy.gd
-"./Jugar Turno Noche.command" --headless --script res://prueba_objetos.gd
-"./Jugar Turno Noche.command" --headless --script res://prueba_personas.gd
-"./Jugar Turno Noche.command" --headless --script res://prueba_dev.gd
-"./Jugar Turno Noche.command" --headless --script res://prueba_ajustes.gd
-"./Jugar Turno Noche.command" --headless --script res://prueba_caras.gd
+perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_tareas.gd
+"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_copy.gd
+"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_objetos.gd
+"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_personas.gd
+"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_dev.gd
+"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_ajustes.gd
+"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_caras.gd
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --prueba
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --alternativa
 "./Jugar Turno Noche.command" --headless --fixed-fps 30 -- --historia --intermedia
-for caso in gomeria clima mate perro radio salto dialogos; do
-    perl -e 'alarm shift; exec @ARGV' 450 "./Jugar Turno Noche.command" --headless --script "res://prueba_${caso}.gd"
+for caso in gomeria clima perro radio salto dialogos afueras mostrador; do
+    perl -e 'alarm shift; exec @ARGV' 450 "./Jugar Turno Noche.command" --headless --script "res://pruebas/prueba_${caso}.gd"
 done
+perl -e 'alarm shift; exec @ARGV' 450 "./Jugar Turno Noche.command" --headless --script res://prueba_mate.gd
 ```
+
+`prueba_mate.gd` sigue en `juego/` hasta que se mergee `t3/083-mate-sorbo`; después va a `juego/pruebas/` como las demás.
 
 Rutas de `--historia`: la principal termina en *Amanecer* llamando a la comisaría; `--alternativa` retoma desde el archivo, calla con el hombre, le pregunta por la F-100 y termina en *Seguí trabajando*; `--intermedia` abre sin llamar y Mariana llama ella.
 
@@ -58,7 +62,7 @@ Todas tienen que terminar con 0 fallos o 0 errores. En esta Mac no existe `timeo
 
 En la 0.6, `prueba_salto.gd` cubre el reloj atrasado, la espera con las manos ocupadas el salto de las 03:12 y 48 combinaciones de carteles de final. Las rutas de historia pasan por la ventanilla del camionero y comprueban el CSV en un archivo temporal. El de partidas reales está en `~/Library/Application Support/Godot/app_userdata/Turno Noche/ritmo.csv` en macOS. Revisar también los mensajes de Godot en el registro, incluso si el script devuelve cero.
 
-Para revisar la cámara de Sergio y Mariana y los dos atajos de captura con imagen, corré `"./Jugar Turno Noche.command" --windowed --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 --script res://prueba_dialogos.gd`. El registro indica las rutas de las capturas temporales. La versión que usan el HUD y el panel sale de `config/version` en `project.godot`. Mantenela sincronizada con el preset de macOS.
+Para revisar la cámara de Sergio y Mariana y los dos atajos de captura con imagen, corré `"./Jugar Turno Noche.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 --script res://pruebas/prueba_dialogos.gd`. El registro indica las rutas de las capturas temporales. La versión que usan el HUD y el panel sale de `config/version` en `project.godot`. Mantenela sincronizada con el preset de macOS.
 
 ## Copy
 
@@ -83,13 +87,27 @@ Las plantillas de Godot 4.6.3 van en `~/Library/Application Support/Godot/export
 
 `exportar/` y los `.zip` no van al repo (`.gitignore`), porque el `.exe` pesa más de 100 MB.
 
+## Formato
+
+`.gdformatrc` (gdtoolkit 4.5, tabs, 120 columnas) y `.editorconfig` en la raíz. Para reformatear y verificar:
+
+```
+python3 -m venv .venv_gd && .venv_gd/bin/pip install "gdtoolkit==4.5.0"
+.venv_gd/bin/gdformat juego/
+.venv_gd/bin/gdformat --check juego/
+python3 herramientas/copy.py
+```
+
+`copy.py` regenera `juego/copy/INDICE.md`, que guarda números de línea. Una lambda de una línea con `if`/`for` adentro (`func(): if x: y`) no la parsea gdtoolkit: escribirla en varias líneas. Una lambda con `;` dentro de una llamada, sacarla a una `var` antes.
+
 ## Diseño
 
-- `produccion/PLAN.md`: el plan general del episodio, con los finales pendientes.
-- `produccion/RECURSOS.md`: guion de mezcla de sonido y recursos.
-- `produccion/PLAN-0.3.md`: el plan de objetos, mate, charlas y movimiento.
-- `produccion/REVISION-TEORIA.md`: teoría de diseño aplicada al juego y pendientes por prioridad.
-- `capturas/auditoria/` contiene vistas de la portada y del recorrido de la 0.4.
+- `docs/diseno/PLAN.md`: el plan general del episodio, con los finales pendientes.
+- `docs/diseno/RECURSOS.md`: guion de mezcla de sonido y recursos.
+- `docs/historico/PLAN-0.3.md`: el plan de objetos, mate, charlas y movimiento.
+- `docs/diseno/REVISION-TEORIA.md`: teoría de diseño aplicada al juego y pendientes por prioridad.
+- `docs/auditorias/`: auditorías 0.4, 0.5 y 0.8 y el plan de rendimiento; sus capturas están en `capturas/auditoria-0.4/`, `auditoria-0.5/` y `auditoria-0.8/`.
+- `docs/guia/index.html`: guía visual del código.
 - `LEEME.md`: novedades por versión, controles y panel de desarrollo.
 
 Principios del juego: horror de lo cotidiano y sin nada sobrenatural, pistas que se pueden perder y nada de marcadores de objetivo en el clímax. La lista de Sergio es un papel dentro del mundo, no un HUD.

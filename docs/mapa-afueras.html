@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turno Noche · Ruta 3 y El Tala</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:950px;font:15px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,#182a2c)}
+main{display:grid;gap:14px}section{background:#142729;color:#f7f1dc;padding:16px;border-radius:var(--radius,12px)}
+header,footer,.controls{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+b,button,code{font:600 12px var(--font-mono,monospace)}b{color:#f8c07d;letter-spacing:1px}
+button{padding:8px 11px;cursor:pointer;border:1px solid #587070;color:#e0ece7;background:transparent;border-radius:6px}
+button[aria-pressed=true]{background:#f5c27d;color:#19292b;border-color:#f5c27d}button:focus-visible,a:focus-visible{outline:3px solid #539cf3}
+svg{width:100%;display:block;font:bold 5px system-ui;letter-spacing:.24px;fill:#d0ded4}
+.point{cursor:pointer;outline:none}.point .pin{fill:#203336;stroke:#f1c383;stroke-width:.7}.point text{font:700 4.8px monospace;text-anchor:middle;fill:#ffe2ad}
+.point[aria-pressed=true] .pin,.point:hover .pin,.point:focus-visible .pin{fill:#f9c078;stroke:#ffedca;stroke-width:1}
+.point[aria-pressed=true] text,.point:hover text,.point:focus-visible text{fill:#162424}.point line{stroke:#f4c27d;stroke-width:.6}
+.late #pins,.late .road{opacity:.22;pointer-events:none}.late #station{stroke:#f9bd72;stroke-width:1.5}
+footer{font-size:12px;color:#b4c9c3}.detail{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding-top:16px;border-top:1px solid #426161}
+.detail strong{font-size:18px;display:block}.detail code{font-size:12px;color:#bed5cf}.detail button{font-size:21px;line-height:1;padding:9px 12px}
+a{color:inherit;text-underline-offset:3px}nav{font-size:13px;display:flex;flex-wrap:wrap;gap:7px 16px}
+@media(max-width:540px){section{padding:12px}header .controls{width:100%}.controls button{flex:1}.detail{gap:7px}.detail strong{font-size:15px}.detail code{font-size:11px}footer{font-size:11px}}
+@media print{section{print-color-adjust:exact}button{border:none}}
+</style>
+<main>
+<section>
+<header><b>RN 3 &nbsp; / &nbsp; KM 412</b><div class="controls"><button id="early" aria-pressed="true">Exploración</button><button id="late" aria-pressed="false">Desde 03:12</button></div></header>
+<svg viewBox="-103 -84 262 228" role="group" aria-label="Plano del territorio. Elegí un número para ver la posición desde la que Nico puede interactuar.">
+<defs>
+ <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" stroke="#335052" stroke-width=".32" fill="none"/></pattern>
+ <pattern id="pasture" width="6" height="7" patternUnits="userSpaceOnUse"><path d="M1 4l1-1m2 3 1-1" stroke="#4b6556" stroke-width=".4"/></pattern>
+ <path id="land" d="M-95-75H150V-16.6H130V135H18.4V-16.6H-95Z"/>
+</defs>
+<rect x="-102" y="-83" width="260" height="226" fill="url(#grid)"/>
+<g class="road">
+<use href="#land" fill="#2a463f" stroke="#80a096" stroke-width=".6" stroke-dasharray="2 1"/>
+<use href="#land" fill="url(#pasture)"/>
+<path d="M-95-23H150" stroke="#82918b" stroke-width="8.8"/>
+<path d="M-95-23H150" stroke="#203436" stroke-width="7.3"/>
+<path d="M-95-23H150" stroke="#c4b590" stroke-dasharray="3 3" stroke-width=".45"/>
+<path d="M-95-31.5H-24M-20-31.5H60M72-31.5H150" stroke="#8c9a80" stroke-width="1" stroke-dasharray="3 1"/>
+<path d="M50-18.6V135M22 55H118M22 100H118M95 55V125" stroke="#907a5e" stroke-width="6" fill="none"/>
+<path d="M50 40V110" stroke="#425051" stroke-width="4.6"/>
+<path d="M0-11V-21H49.5V95L60 99H80" fill="none" stroke="#8fe4ce" stroke-width="1.3" stroke-dasharray="2 1"/>
+<g fill="#9caa9f" stroke="#233d3e" stroke-width=".4">
+<path d="M-19.65-46.9h6.6v5.8h-6.6zM18.94-46.9h5.4v5.8h-5.4zM56-16h6v3h-6zM39 58h6v9h-6zM39 72h6v7h-6zM39 86h6v7h-6zM55 83h7v6h-7zM56 104h7v6h-7zM99 69h6v7h-6zM85 87h6v6h-6zM67 44h7v6h-7z"/>
+<rect x="58" y="61" width="18" height="18" rx="2" fill="#486c51"/>
+<path d="M58 61l18 18m-18 0 18-18" stroke="#b2b998"/>
+<circle cx="108.5" cy="-61" r="4" fill="#528693"/>
+<circle cx="100" cy="-56" r="3.5" fill="none" stroke="#cad8c2"/><path d="M95-56h10m-5-5v10m-3-8 6 6m0-6-6 6" stroke="#cad8c2"/>
+</g>
+<text x="-84" y="-61">CAMPO</text><text x="-27" y="-53" font-size="4.3">ESTANCIA</text><text x="-48" y="-35">Tranquera</text>
+<text x="75" y="-63">Molino</text><text x="89" y="-5">Garita</text>
+<text x="56" y="15" font-weight="400">Los Talas</text><text x="78" y="41">EL TALA</text><text x="78" y="66" font-size="4.3">Plaza</text>
+<text x="76" y="126" font-size="4.5">Baldío</text>
+<path d="M-93-27v8m241-8v8" stroke="#ef947e" stroke-width="1.8"/>
+<rect x="-78" y="-28" width="21" height="10" fill="#e6ddc8" rx="2"/><text x="-74" y="-21.2" fill="#1f3536">RN 3</text>
+</g>
+<g id="station"><rect x="-18" y="-18.1" width="36" height="28.2" fill="#314e54" stroke="#82dece" stroke-width=".75"/><path d="M-5-4h14v9H-5zM-16 1h6v7h-6zM-6-13h12v5H-6z" fill="#90d7c6"/></g>
+<path d="M-17 0H-29" stroke="#a3e3d6" stroke-width=".6"/><text x="-82" y="2" fill="#a6ead9">ESTACIÓN YPN</text>
+<g id="pins"></g>
+<g transform="translate(-84 45)">
+<path d="M0 0l-3 10 3-2 3 2z" fill="#f7e4c6"/><text x="-2" y="-3">N</text>
+<path d="M0 24h25m-25-2v4m25-4v4" stroke="#c0dad5" stroke-width=".8"/><text x="29" y="26">25 m</text>
+<path d="M0 41h10" stroke="#8fe4ce" stroke-dasharray="2 1" stroke-width="1.2"/><text x="14" y="43">Recorrido de prueba</text>
+<path d="M0 53h10" stroke="#ef947e" stroke-width="1.6"/><text x="14" y="55">Corte de ruta</text>
+<rect y="62" width="10" height="5" fill="#314e54" stroke="#82dece" stroke-width=".7"/><text x="14" y="66">Playón y edificios</text>
+</g>
+</svg>
+<div class="detail"><button id="prev" aria-label="Anterior">‹</button><div aria-live="polite"><strong id="title"></strong><code id="coord"></code></div><button id="next" aria-label="Siguiente">›</button></div>
+<footer><span id="hint"></span><span>+X al este · +Z al sur</span></footer>
+</section>
+<nav><a href="guia/index.html">Guía visual</a><a href="../juego/afueras.gd">Escenario</a><a href="../juego/pruebas/prueba_afueras.gd">Paradas de prueba</a><a href="../juego/copy/textos.md">Textos</a></nav>
+</main>
+<script>
+const points=[
+['Colillas en el campo','colillas',-3,-32.4,3,-47],
+['Walkman en el banco','walkman',58.3,-15.6,50,-4],
+['Diario de la garita','diario',59.6,-15.6,65,-4],
+['Firma de Sergio','pintadas',59,-15.7,80,-9],
+['Huellas de la camioneta','huellas',50.8,25.8,38,26],
+['Afiche del almacén','afiche',46.8,58.9,31,63],
+['Radio en la ventana','radio',46.6,87.7,32,89],
+['Cartel del remís','remis',53.9,84.5,67,87],
+['Lechuza en el auto','lechuza',111.5,113.45,119,120],
+['Pelota en el tanque','pelota',102.8,-59.9,119,-62]
+];
+const el=id=>document.getElementById(id);
+let index=0;
+const ns='http://www.w3.org/2000/svg';
+const pins=points.map(([name,id,x,z,u,v],n)=>{
+ const g=document.createElementNS(ns,'g');
+ g.setAttribute('class','point');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',name);
+ g.innerHTML='<line x1="'+x+'" y1="'+z+'" x2="'+u+'" y2="'+v+'"/><circle cx="'+x+'" cy="'+z+'" r="1" fill="#ffcd89"/><circle class="pin" cx="'+u+'" cy="'+v+'" r="5.1"/><text x="'+u+'" y="'+(v+1.65)+'">'+(n+1)+'</text>';
+ g.onclick=()=>select(n);
+ g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n)}};
+ el('pins').append(g);return g;
+});
+function select(n){
+ index=(n+points.length)%points.length;
+ const [name,id,x,z]=points[index];
+ pins.forEach((p,i)=>p.setAttribute('aria-pressed',String(i===index)));
+ el('title').textContent=(index+1)+'/10 · '+name;
+ el('coord').textContent='X '+x+'   Z '+z+'   /   af_'+id;
+ el('hint').textContent='Posición de Nico al mirar el objeto y usar E.';
+}
+function mode(late){
+ document.querySelector('section').classList.toggle('late',late);
+ el('early').setAttribute('aria-pressed',String(!late));el('late').setAttribute('aria-pressed',String(late));
+ for(const p of pins)p.setAttribute('tabindex',late?'-1':'0');
+ el('pins').setAttribute('aria-hidden',String(late));
+ el('prev').style.visibility=el('next').style.visibility=late?'hidden':'visible';
+ if(!late)return select(index);
+ el('title').textContent='03:12 · Vuelta a la estación';
+ el('coord').textContent='X −18 a 18   /   Z −18,1 a 10,1';
+ el('hint').textContent='Durante el clímax, Nico se queda dentro del playón.';
+}
+el('prev').onclick=()=>select(index-1);el('next').onclick=()=>select(index+1);
+el('early').onclick=()=>mode(false);el('late').onclick=()=>mode(true);select(0);
+</script></html>

@@ -1,0 +1,7 @@
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  exportar: null
+line_length: 120
+safety_checks: true
+use_spaces: null

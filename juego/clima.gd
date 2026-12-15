@@ -11,16 +11,16 @@ extends Node
 ##   j.clima.intensidad, j.clima.viento, j.clima.rafaga   # para leer desde otros sistemas
 
 ## Intensidad de referencia de cada estado. 0.5 es la lluvia de siempre.
-const ESTADOS := {"calma":.06,"llovizna":.22,"lluvia":.5,"tormenta":.95}
+const ESTADOS := {"calma": .06, "llovizna": .22, "lluvia": .5, "tormenta": .95}
 ## Hacia dónde sopla: casi paralelo al frente del shop, como venía cayendo la lluvia.
-const RUMBO := Vector3(-.94,0,.34)
+const RUMBO := Vector3(-.94, 0, .34)
 ## Capas de gotas por zona: [densidad relativa a la de antes, intensidad donde aparece, donde está entera].
-const CAPAS := [[.45,0.0,.12],[.55,.12,.45],[1.6,.5,1.0]]
+const CAPAS := [[.45, 0.0, .12], [.55, .12, .45], [1.6, .5, 1.0]]
 const ALFA := .21
 ## Metros a la cámara donde una gota es invisible y donde ya se ve entera.
-const CERCA := Vector2(1.0,4.0)
+const CERCA := Vector2(1.0, 4.0)
 ## Puntos donde una chapa floja golpetea con las ráfagas fuertes.
-const CHAPAS := [Vector3(-14.34,1.6,3.6),Vector3(9.6,2.8,5.4),Vector3(-4.8,3.2,-4.3)]
+const CHAPAS := [Vector3(-14.34, 1.6, 3.6), Vector3(9.6, 2.8, 5.4), Vector3(-4.8, 3.2, -4.3)]
 
 var j
 var intensidad := .5
@@ -44,41 +44,43 @@ var _pulsos := []
 var _t_pulso := 0.0
 var _pendientes := []
 var _chapa := 10.0
-var _env:Environment
+var _env: Environment
 var _base := {}
-var _rayo:DirectionalLight3D
+var _rayo: DirectionalLight3D
 var _capas := []
 var _copas := []
-var _charcos:ShaderMaterial
+var _charcos: ShaderMaterial
 ## Cuadros con el rayo prendido a cero al arrancar: compila sus sombreadores antes del primer fogonazo.
 var _calentar := 4
 
+
 ## Arma las capas de gotas de una zona rectangular (x, z, ancho, largo). Lo llama turno.lluvia().
-func zona(mundo:Node3D, z:Vector4):
-	if DisplayServer.get_name() == "headless": return
+func zona(mundo: Node3D, z: Vector4):
+	if DisplayServer.get_name() == "headless":
+		return
 	for i in CAPAS.size():
-		var capa:Array = CAPAS[i]
+		var capa: Array = CAPAS[i]
 		# El chaparrón trae gotas más largas: se leen como cortina aun a baja resolución.
 		var m := BoxMesh.new()
-		m.size = Vector3(.009,.24,.009) if i==2 else Vector3(.008,.165,.008)
+		m.size = Vector3(.009, .24, .009) if i == 2 else Vector3(.008, .165, .008)
 		var gotas := CPUParticles3D.new()
-		gotas.position = Vector3(z.x,5,z.y)
-		gotas.amount = maxi(12,int(z.z*z.w*1.35*capa[0]))
+		gotas.position = Vector3(z.x, 5, z.y)
+		gotas.amount = maxi(12, int(z.z * z.w * 1.35 * capa[0]))
 		gotas.lifetime = .61
 		gotas.preprocess = .62
 		gotas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		gotas.emission_box_extents = Vector3(z.z*.5,.05,z.w*.5)
-		gotas.direction = Vector3(-.08,-1,.03)
+		gotas.emission_box_extents = Vector3(z.z * .5, .05, z.w * .5)
+		gotas.direction = Vector3(-.08, -1, .03)
 		gotas.spread = 1.1
 		gotas.initial_velocity_min = 9
 		gotas.initial_velocity_max = 11
-		gotas.gravity = Vector3.DOWN*2.0
+		gotas.gravity = Vector3.DOWN * 2.0
 		gotas.particle_flag_align_y = true
 		gotas.mesh = m
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.albedo_color = Color(.56,.69,.74,ALFA)
+		mat.albedo_color = Color(.56, .69, .74, ALFA)
 		# Pegadas a la cámara se veían como palos blancos: se apagan hasta CERCA y a media distancia quedan enteras.
 		mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
 		mat.distance_fade_min_distance = CERCA.x
@@ -86,7 +88,8 @@ func zona(mundo:Node3D, z:Vector4):
 		gotas.material_override = mat
 		gotas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mundo.add_child(gotas)
-		_capas.append({"nodo":gotas,"mat":mat,"desde":capa[1],"hasta":capa[2]})
+		_capas.append({"nodo": gotas, "mat": mat, "desde": capa[1], "hasta": capa[2]})
+
 
 func montar(juego):
 	j = juego
@@ -95,10 +98,17 @@ func montar(juego):
 	_ruido.frequency = .09
 	_ruido.fractal_octaves = 3
 	for n in j.mundo.get_children():
-		if n is WorldEnvironment: _env = n.environment
-	_base = {"fondo":_env.background_color,"niebla":_env.fog_light_color,"densidad":_env.fog_density,"ambiente":_env.ambient_light_energy}
+		if n is WorldEnvironment:
+			_env = n.environment
+	_base = {
+		"fondo": _env.background_color,
+		"niebla": _env.fog_light_color,
+		"densidad": _env.fog_density,
+		"ambiente": _env.ambient_light_energy
+	}
 	# Las zonas ya quedaron recortadas por la gomería: la posición de ahora es la de reposo.
-	for c in _capas: c["pos"] = c.nodo.position
+	for c in _capas:
+		c["pos"] = c.nodo.position
 	_rayo = DirectionalLight3D.new()
 	_rayo.light_color = Color("#c9d6ff")
 	_rayo.shadow_enabled = true
@@ -106,139 +116,156 @@ func montar(juego):
 	_rayo.visible = false
 	j.mundo.add_child(_rayo)
 	for n in get_tree().get_nodes_in_group("copas"):
-		_copas.append([n,n.rotation,azar.randf()*TAU])
+		_copas.append([n, n.rotation, azar.randf() * TAU])
 	var charcos := get_tree().get_nodes_in_group("charcos")
-	if charcos.size()>0: _charcos = charcos[0].material_override
-	_cambio = azar.randf_range(25,70)
-	_proximo = azar.randf_range(25,60)
+	if charcos.size() > 0:
+		_charcos = charcos[0].material_override
+	_cambio = azar.randf_range(25, 70)
+	_proximo = azar.randf_range(25, 60)
+
 
 ## Lleva el clima a un estado y lo sostiene unos segundos. Después vuelve a cambiar solo.
-func forzar(estado:String, segundos:float):
+func forzar(estado: String, segundos: float):
 	if not ESTADOS.has(estado):
-		push_warning("Clima desconocido "+estado)
+		push_warning("Clima desconocido " + estado)
 		return
 	meta = ESTADOS[estado]
 	_forzado = segundos
 
+
 ## Un relámpago ya mismo. Cerca: fogonazo fuerte y trueno seco enseguida. Lejos: luz pálida y rumor tarde.
-func relampago(cerca:bool):
+func relampago(cerca: bool):
 	relampagos += 1
-	var km := azar.randf_range(.25,1.1) if cerca else azar.randf_range(3.0,8.0)
-	ultima_demora = km/.343
-	var id := "clima_trueno_cerca%d" % azar.randi_range(0,1) if cerca else "clima_trueno_lejos%d" % azar.randi_range(0,2)
-	_pendientes.append({"t":t+ultima_demora,"id":id,"cerca":cerca,"pedido":_mudo>0.0})
+	var km := azar.randf_range(.25, 1.1) if cerca else azar.randf_range(3.0, 8.0)
+	ultima_demora = km / .343
+	var id := (
+		"clima_trueno_cerca%d" % azar.randi_range(0, 1) if cerca else "clima_trueno_lejos%d" % azar.randi_range(0, 2)
+	)
+	_pendientes.append({"t": t + ultima_demora, "id": id, "cerca": cerca, "pedido": _mudo > 0.0})
 	# De uno a tres parpadeos, el primero casi siempre el más fuerte.
 	_pulsos.clear()
 	_t_pulso = 0.0
-	var pico := azar.randf_range(.85,1.0) if cerca else azar.randf_range(.2,.38)
+	var pico := azar.randf_range(.85, 1.0) if cerca else azar.randf_range(.2, .38)
 	var desde := 0.0
-	for i in azar.randi_range(1,3):
-		var dura := azar.randf_range(.06,.16)
-		_pulsos.append([desde,dura,pico*(1.0 if i==0 else azar.randf_range(.45,.95))])
-		desde += dura+azar.randf_range(.08,.22)
+	for i in azar.randi_range(1, 3):
+		var dura := azar.randf_range(.06, .16)
+		_pulsos.append([desde, dura, pico * (1.0 if i == 0 else azar.randf_range(.45, .95))])
+		desde += dura + azar.randf_range(.08, .22)
 	if _rayo:
-		_rayo.rotation = Vector3(-azar.randf_range(.5,1.1),azar.randf()*TAU,0)
+		_rayo.rotation = Vector3(-azar.randf_range(.5, 1.1), azar.randf() * TAU, 0)
 	_proximo = _espera()
 
+
 ## Un pozo de tensión: el viento cae casi a cero y no truena por un rato. La lluvia sigue.
-func silencio(segundos:float):
-	_mudo = maxf(_mudo,segundos)
+func silencio(segundos: float):
+	_mudo = maxf(_mudo, segundos)
 	_pendientes = _pendientes.filter(func(p): return p.pedido)
 
+
 func _espera() -> float:
-	return clampf(lerpf(150.0,40.0,intensidad)*azar.randf_range(.8,1.15),40.0,150.0)
+	return clampf(lerpf(150.0, 40.0, intensidad) * azar.randf_range(.8, 1.15), 40.0, 150.0)
+
 
 func _elegir():
 	var r := azar.randf()
-	var estado := "llovizna" if r<.3 else ("lluvia" if r<.75 else "tormenta")
-	meta = clampf(ESTADOS[estado]+azar.randf_range(-.06,.06),.05,1.0)
-	_cambio = azar.randf_range(25,150)
+	var estado := "llovizna" if r < .3 else ("lluvia" if r < .75 else "tormenta")
+	meta = clampf(ESTADOS[estado] + azar.randf_range(-.06, .06), .05, 1.0)
+	_cambio = azar.randf_range(25, 150)
 
-func _process(dt:float):
-	if not j: return
+
+func _process(dt: float):
+	if not j:
+		return
 	t += dt
-	if _forzado>0.0: _forzado -= dt
+	if _forzado > 0.0:
+		_forzado -= dt
 	else:
 		_cambio -= dt
-		if _cambio<=0.0: _elegir()
-	intensidad = clampf(move_toward(intensidad,meta,dt*(.06 if _forzado>0.0 else .03)),0.0,1.0)
-	_mudo = maxf(0.0,_mudo-dt)
+		if _cambio <= 0.0:
+			_elegir()
+	intensidad = clampf(move_toward(intensidad, meta, dt * (.06 if _forzado > 0.0 else .03)), 0.0, 1.0)
+	_mudo = maxf(0.0, _mudo - dt)
 	_soplar(dt)
 	# Relámpagos solos, más seguidos cuanto más llueve. Callan durante el silencio.
-	if _mudo<=0.0:
+	if _mudo <= 0.0:
 		_proximo -= dt
-		if _proximo<=0.0: relampago(azar.randf()<lerpf(.15,.55,intensidad))
+		if _proximo <= 0.0:
+			relampago(azar.randf() < lerpf(.15, .55, intensidad))
 	for p in _pendientes.duplicate():
-		if t>=p.t:
+		if t >= p.t:
 			_pendientes.erase(p)
-			if _mudo<=0.0 or p.pedido:
+			if _mudo <= 0.0 or p.pedido:
 				truenos += 1
-				j.sonido.trueno(p.id,p.cerca)
+				j.sonido.trueno(p.id, p.cerca)
 	if not _pulsos.is_empty():
 		_t_pulso += dt
 		destello = 0.0
 		# Cada pulso sube en un instante, se sostiene lo que dura y se apaga en un cuarto de segundo.
 		for p in _pulsos:
-			var u:float = _t_pulso-p[0]
-			if u<0.0: continue
-			var forma := minf(1.0,u/.012) if u<=p[1] else exp(-(u-p[1])/.09)
-			destello = maxf(destello,p[2]*forma)
-		var ultimo:Array = _pulsos[-1]
-		if _t_pulso>ultimo[0]+ultimo[1]+.6:
+			var u: float = _t_pulso - p[0]
+			if u < 0.0:
+				continue
+			var forma := minf(1.0, u / .012) if u <= p[1] else exp(-(u - p[1]) / .09)
+			destello = maxf(destello, p[2] * forma)
+		var ultimo: Array = _pulsos[-1]
+		if _t_pulso > ultimo[0] + ultimo[1] + .6:
 			_pulsos.clear()
 			destello = 0.0
-	else: destello = 0.0
+	else:
+		destello = 0.0
 	_pintar()
 
-func _soplar(dt:float):
+
+func _soplar(dt: float):
 	# Viento de base que crece con la lluvia y ráfagas que vienen del ruido.
 	var n := _ruido.get_noise_1d(t)
-	rafaga = clampf(.35+n*1.4,0.0,1.0)
-	_calma = move_toward(_calma,.1 if _mudo>0.0 else 1.0,dt*(.6 if _mudo>0.0 else .25))
-	var fuerza := (lerpf(4.5,8.0,intensidad)+8.0*rafaga)*_calma
-	var giro := _ruido.get_noise_1d(t*.31+400.0)*.45
-	viento = RUMBO.rotated(Vector3.UP,giro)*fuerza
+	rafaga = clampf(.35 + n * 1.4, 0.0, 1.0)
+	_calma = move_toward(_calma, .1 if _mudo > 0.0 else 1.0, dt * (.6 if _mudo > 0.0 else .25))
+	var fuerza := (lerpf(4.5, 8.0, intensidad) + 8.0 * rafaga) * _calma
+	var giro := _ruido.get_noise_1d(t * .31 + 400.0) * .45
+	viento = RUMBO.rotated(Vector3.UP, giro) * fuerza
 	var s = j.sonido
-	s.lluvia_db = clampf(linear_to_db(maxf(intensidad,.01)/.5)*1.1,-16.0,5.0)
-	s.viento = clampf(fuerza/16.0,0.0,1.0)
-	s.silbido = clampf((fuerza-8.0)/7.0,0.0,1.0)
+	s.lluvia_db = clampf(linear_to_db(maxf(intensidad, .01) / .5) * 1.1, -16.0, 5.0)
+	s.viento = clampf(fuerza / 16.0, 0.0, 1.0)
+	s.silbido = clampf((fuerza - 8.0) / 7.0, 0.0, 1.0)
 	_chapa -= dt
-	if fuerza>13.0 and _chapa<=0.0:
-		s.play_fx("clima_chapa",CHAPAS[azar.randi_range(0,CHAPAS.size()-1)])
-		_chapa = azar.randf_range(7,20)
+	if fuerza > 13.0 and _chapa <= 0.0:
+		s.play_fx("clima_chapa", CHAPAS[azar.randi_range(0, CHAPAS.size() - 1)])
+		_chapa = azar.randf_range(7, 20)
+
 
 func _pintar():
 	var f := destello
-	_env.background_color = _base.fondo.lerp(Color("#8ea2c6"),f*.8)
-	_env.fog_light_color = _base.niebla.lerp(Color("#7d93b8"),f*.75)
-	_env.ambient_light_energy = _base.ambiente+f*.25
-	_env.fog_density = _base.densidad*(.7+.6*intensidad)
+	_env.background_color = _base.fondo.lerp(Color("#8ea2c6"), f * .8)
+	_env.fog_light_color = _base.niebla.lerp(Color("#7d93b8"), f * .75)
+	_env.ambient_light_energy = _base.ambiente + f * .25
+	_env.fog_density = _base.densidad * (.7 + .6 * intensidad)
 	if _rayo:
-		_rayo.visible = f>.01 or _calentar>0
-		_rayo.light_energy = f*1.2
+		_rayo.visible = f > .01 or _calentar > 0
+		_rayo.light_energy = f * 1.2
 		_calentar -= 1
 	if _charcos:
-		var brillo := lerpf(.7,1.2,intensidad)+f*1.4
-		_charcos.set_shader_parameter("brillo_reflejos",brillo)
+		var brillo := lerpf(.7, 1.2, intensidad) + f * 1.4
+		_charcos.set_shader_parameter("brillo_reflejos", brillo)
 	# Las gotas se inclinan con el viento. El emisor se corre contra el viento para que caigan en su zona.
-	var tumbe := Vector3(viento.x,0,viento.z)/11.0
+	var tumbe := Vector3(viento.x, 0, viento.z) / 11.0
 	tumbe = tumbe.limit_length(.24)
-	var dir := Vector3(tumbe.x,-1,tumbe.z)
-	var rapidez := lerpf(8.6,12.0,intensidad)
+	var dir := Vector3(tumbe.x, -1, tumbe.z)
+	var rapidez := lerpf(8.6, 12.0, intensidad)
 	for c in _capas:
-		var a := ALFA*smoothstep(c.desde,c.hasta,intensidad)*lerpf(.8,1.6,intensidad)
-		var nodo:CPUParticles3D = c.nodo
+		var a := ALFA * smoothstep(c.desde, c.hasta, intensidad) * lerpf(.8, 1.6, intensidad)
+		var nodo: CPUParticles3D = c.nodo
 		c.mat.albedo_color.a = a
-		nodo.emitting = a>.004
+		nodo.emitting = a > .004
 		nodo.direction = dir
-		nodo.initial_velocity_min = rapidez-1.0
-		nodo.initial_velocity_max = rapidez+1.0
-		nodo.position = c.pos-tumbe*2.5
+		nodo.initial_velocity_min = rapidez - 1.0
+		nodo.initial_velocity_max = rapidez + 1.0
+		nodo.position = c.pos - tumbe * 2.5
 	if j.titulo.listo and j.titulo.gotas:
 		j.titulo.gotas.direction = dir
-		j.titulo.gotas.mesh.material.albedo_color.a = ALFA*lerpf(.45,1.35,intensidad)
+		j.titulo.gotas.mesh.material.albedo_color.a = ALFA * lerpf(.45, 1.35, intensidad)
 	for c in _copas:
-		var copa:Node3D = c[0]
-		var base:Vector3 = c[1]
-		var vaiven := sin(t*1.7+c[2])*.025*(.4+rafaga)+sin(t*3.9+c[2]*2.0)*.008
-		copa.rotation = base+Vector3(viento.z*.006+vaiven,0,-viento.x*.006+vaiven*.6)
+		var copa: Node3D = c[0]
+		var base: Vector3 = c[1]
+		var vaiven := sin(t * 1.7 + c[2]) * .025 * (.4 + rafaga) + sin(t * 3.9 + c[2] * 2.0) * .008
+		copa.rotation = base + Vector3(viento.z * .006 + vaiven, 0, -viento.x * .006 + vaiven * .6)

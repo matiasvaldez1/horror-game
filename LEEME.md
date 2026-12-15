@@ -1,5 +1,30 @@
 # Turno noche · Despertame a las tres y media
 
+## Estructura
+
+```
+.
+├── Jugar Turno Noche.command   abre juego/ con Godot 4.6 y le pasa los argumentos
+├── Turno Noche.app             lanzador de doble clic (fuente: herramientas/abrir.applescript)
+├── juego/                      proyecto Godot, todo armado por código
+│   ├── turno.tscn, turno.gd    escena raíz
+│   ├── *.gd                    sistemas: episodio, tareas, objetos, mate, personas, audio…
+│   ├── copy/                   textos.md (todo el texto visible) e INDICE.md
+│   ├── sonidos/ afiches/ caras/ fuentes/ texturas/
+│   ├── pruebas/                prueba_*.gd (--script), ensayo.gd (--prueba), prueba_historia.gd (--historia)
+│   └── medicion/               medir_*.gd y capturas_*.gd para revisar rendimiento e imagen
+├── herramientas/               sonidos.mjs, copy.py, etiquetas/carteles/afiches.py, caras
+│   └── caras-fuente/           retratos intermedios de pintar_caras.py
+├── docs/
+│   ├── guia/                   guía visual del código (index.html)
+│   ├── mapa-afueras.html       plano de las afueras
+│   ├── diseno/                 plan del episodio, sonido, teoría y referencias de marcas
+│   ├── auditorias/             auditorías 0.4, 0.5 y 0.8, rendimiento 0.7
+│   └── historico/              planes cumplidos
+├── capturas/                   imágenes que citan los documentos y las pruebas
+└── exportar/                   builds (fuera del repo)
+```
+
 ## Versión 0.8.2
 
 - **Menos limpieza.** La lista de Sergio tiene cuatro renglones: basura, trapear, reponer y tanques (medir con la varilla y anotar en la planilla). El playón y el baño ya no son tareas: los papeles siguen volando, los toalleros y el portarrollo están cargados y el espejo está limpio hasta las 03:12, cuando aparece empañado. Trapear son tres manchas de barro, las del frente del shop entre la entrada y la caja.
@@ -25,8 +50,8 @@
 - **Carteles.** Los carteles de la gomería, baños, depósito, contenedor, tanques, ruta y afueras salen de un atlas generado por `herramientas/carteles.py`, con chapa pintada, esmalte, esténcil, vinilo, placa vial y desgaste.
 - **Chiquito.** Ladridos de alerta, juego y amenaza, gruñidos, gemidos, olfateo, lamidas, cola, agua, suspiro y ronquido; la caricia tiene gesto. La cucha, la manta y el plato tienen nombre (ya no dicen «null»).
 - **Caras.** Un poco más raras: ojos desparejos, pupilas chicas, piel fría, boca que llega tarde a la voz. El hombre es el más extraño; Sergio y Mariana apenas.
-- **Rendimiento.** `produccion/RENDIMIENTO.md` con el plan y `juego/medir_rendimiento.gd -- --presupuesto`. El tirón de las 03:12 bajó de 187 a 36 ms.
-- **Documentación.** Guía visual del código en `produccion/guia/index.html` y auditoría de la demo en `produccion/AUDITORIA-0.8.md`.
+- **Rendimiento.** `docs/auditorias/RENDIMIENTO-0.7.md` con el plan y `juego/medicion/medir_rendimiento.gd -- --presupuesto`. El tirón de las 03:12 bajó de 187 a 36 ms.
+- **Documentación.** Guía visual del código en `docs/guia/index.html` y auditoría de la demo en `docs/auditorias/AUDITORIA-0.8.md`.
 - **Las afueras.** Desde el playón se puede salir a la ruta. Enfrente hay un campo con pasto alto que se mueve con el viento, alambrados de quebracho torcidos y caídos, una tranquera abierta hacia los ranchos de la estancia (las ventanas que se veían prendidas ahora tienen casa), postes de luz de madera con sus cables colgando a lo largo de la ruta, un árbol seco, un molino que gira con el viento y su tanque australiano, una camioneta oxidada y carteles: vialidad, velocidad máxima, distancias, «Se vende campo», un loteo, «Prohibido arrojar basura» con el basural al pie y dos publicidades viejas. Sobre la banquina está la garita del colectivo.
 - **Paraje El Tala.** Por el camino de tierra que sale de la ruta se llega a un caserío de pocas cuadras: calles de tierra con cunetas, un tramo de asfalto roto hasta el cartel de «Fin del asfalto», siete casas bajas (algunas con luz, una con el televisor prendido), el almacén Los Primos con la persiana baja, una plaza con hamaca y subibaja, la capilla, el Club Social y Deportivo Km 412 y un baldío. Casi todo está a oscuras: hay dos faroles y el foco del club. De lejos, la estación es lo único que brilla.
 - **Bordes.** Lo caminable mide unos 250 por 210 m. Lo cierran los alambrados, los caballetes de Vialidad en las puntas de la ruta y la tranquera del fondo del pueblo, y Nico lo dice cuando llega («Más allá no hay nada. Mejor no alejarme de la estación.»). Desde las 03:12 la ruta se vuelve a cerrar: Nico no deja la estación sola.
@@ -76,7 +101,7 @@
 - **Ritmo.** La hora de pantalla corre sola y nunca salta. Mariana llega después de dos minutos y medio de juego como mínimo, cuando la hora ya marca 01:16 y Nico tiene las manos libres. Las tareas acercan la visita sin sumar minutos de golpe. El cierre de las 02:05 sigue la misma regla, con minuto y medio de piso. En el clímax no hay mínimos: si Nico no vuelve a la ventanilla, el hombre se pega al vidrio y vuelve a golpear.
 - **El hombre.** Vigila a Nico desde la ventanilla y se reacomoda si lo pierde de vista. Hay una tercera respuesta, «Dale, dejame el termo ahí», que no menciona a nadie; aun así, al rato el hombre nombra a «la señora». Si Nico leyó el libro de la gomería puede preguntarle por la F-100 gris, y el hombre se pega al vidrio. En la chapa, la acción y la cabecera dicen «Escuchar detrás de la chapa» y «Una voz» hasta que ella dice quién es.
 - **Dos finales.** *Amanecer*: Mariana entra y alguien pide ayuda desde el fijo (comisaría o la casa de Sergio). El hombre se va en el Renault, Nico anota la novedad en la planilla de relevo y los carteles llegan hasta las seis. Si le había contado lo de la alarma, Mariana le pregunta por qué; si le preguntó por la F-100, aparece en el relato. *Seguí trabajando*: Nico no le abre, termina el arqueo en la caja y días después sale un diario con una averiguación de paradero. Casos intermedios: si le abre y no llama, Mariana pide el fijo y termina llamando ella; si pidió ayuda y no le abrió, llega igual el móvil; desde el arqueo todavía se puede llamar. Al final se vuelve al título.
-- **La estación ahora es YPN.** Una parodia de la YPF de la época Repsol: Yacimientos Petrolíferos Nacionales, con la tienda **LLENO**. La marquesina tiene un frente de casi un metro, blanco y retroiluminado, con filete amarillo, banda azul y el isologo YPN en cada cara; el cielorraso lleva plafones cuadrados. Las columnas van revestidas en blanco con zócalo azul y caja de luz con el número de isla. Los surtidores son de gabinete blanco con cabezal azul, faja de producto y visor de cristal líquido con dígitos de siete segmentos que corren durante la carga. El tótem tiene cabezal blanco con el isologo y precios en led rojo (súper $ 2.099, gasoil $ 2.179). El frente del shop tiene cenefa blanca con LLENO en azul y zócalo azul bajo los vidrios. Referencias en `produccion/REFERENCIAS-YPN.md`.
+- **La estación ahora es YPN.** Una parodia de la YPF de la época Repsol: Yacimientos Petrolíferos Nacionales, con la tienda **LLENO**. La marquesina tiene un frente de casi un metro, blanco y retroiluminado, con filete amarillo, banda azul y el isologo YPN en cada cara; el cielorraso lleva plafones cuadrados. Las columnas van revestidas en blanco con zócalo azul y caja de luz con el número de isla. Los surtidores son de gabinete blanco con cabezal azul, faja de producto y visor de cristal líquido con dígitos de siete segmentos que corren durante la carga. El tótem tiene cabezal blanco con el isologo y precios en led rojo (súper $ 2.099, gasoil $ 2.179). El frente del shop tiene cenefa blanca con LLENO en azul y zócalo azul bajo los vidrios. Referencias en `docs/diseno/REFERENCIAS-YPN.md`.
 - **Letras del mundo.** Los carteles usan Oswald (condensada y gruesa, parecida a la cartelería de bandera), los visores DSEG7 y lo escrito a mano Caveat. Las tres son OFL y están en `juego/fuentes/` con sus licencias. `g.label` recibe la fuente como último parámetro opcional (`g.cartel`, `g.visor` o `g.mano`).
 - **Clima de la pampa.** La lluvia cambia sola: por momentos llovizna, por momentos la de siempre y por momentos un chaparrón con gotas más largas, más niebla y charcos más brillantes, en tramos de medio minuto a dos minutos y medio. Sopla viento constante con ráfagas: la lluvia se inclina, los álamos se mecen, los papeles del playón se corren, afuera se oye entero y adentro llega tapado; con las ráfagas fuertes silban la rejilla del baño y la puerta del depósito, y golpetea alguna chapa. Cada 40 a 150 segundos (más seguido con tormenta) cae un relámpago: el cielo y el playón se iluminan de uno a tres parpadeos, se ve por las vidrieras desde el shop y el trueno llega después, seco si fue cerca y como un rumor largo si fue lejos. La historia puede forzar el clima, pedir un relámpago o hacer silencio (`juego/clima.gd`).
 - **Chiquito.** Un perro negro grande anda suelto por el playón. Pasea, olfatea el piso, se rasca, se sacude la lluvia y se echa bajo la marquesina, en un cartón con una manta vieja y un plato abollado. Cuando Nico sale, a veces lo sigue un rato y lo mira. Si tiene ganas, trae una pelota de tenis, la deja a los pies de Nico y espera con la cola a mil: la pelota se agarra con **E** y se tira con el clic sostenido; él la busca, la trae y así hasta que Nico la deje en el piso con **Q** o se canse de esperar, y entonces se echa al lado. Si la pelota queda contra el alambrado o en el techo, gime y se rinde (más tarde aparece en la cucha); si queda adentro del shop, espera sentado en la puerta; con la pelota en la mano de Nico, se sienta y le ladra cortito. Con **E** se lo acaricia, y la primera vez se lee la chapita del collar. Las patas pisan sin patinar al paso, al trote y al galope. La historia puede hacerlo ladrar hacia algo, ponerlo inquieto, esconderlo y callarlo de golpe.
@@ -189,10 +214,21 @@ Pruebas automáticas desde la carpeta principal en macOS
 
 Las pruebas de historia ubican al jugador en puntos de interacción, apuntan con el rayo de la cámara y simulan entradas. Usan un guardado de prueba separado. No miden la duración de una partida humana.
 
-Para verificar el panel desde la carpeta principal ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_dev.gd`. Esta prueba simula atajos y clics, carga los 21 tramos y revisa que el panel respete la pausa, las conversaciones y el guardado.
+Para verificar el panel desde la carpeta principal ejecutá `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_dev.gd`. Esta prueba simula atajos y clics, carga los 21 tramos y revisa que el panel respete la pausa, las conversaciones y el guardado.
 
-Para probar los controles y el guardado de preferencias ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_ajustes.gd`. Usa un archivo temporal independiente.
+Para probar los controles y el guardado de preferencias ejecutá `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_ajustes.gd`. Usa un archivo temporal independiente.
 
-Para probar objetos, mate y charlas ejecutá `"./Jugar Turno Noche.command" --headless --script res://prueba_objetos.gd`. Para los movimientos de los personajes, `"./Jugar Turno Noche.command" --headless --script res://prueba_personas.gd`. Para la lista del turno completa, `"./Jugar Turno Noche.command" --headless --script res://prueba_tareas.gd`. Para la gomería (persiana, tubo, libro de trabajos y cambios de las 03:12), `"./Jugar Turno Noche.command" --headless --script res://prueba_gomeria.gd`. Para el mate, el giro en la mano y la pava que hierve, `"./Jugar Turno Noche.command" --headless --script res://prueba_mate.gd`. Para la radio (perillas, estaciones, interferencia y volumen), `"./Jugar Turno Noche.command" --headless --script res://prueba_radio.gd`. Para el mostrador (cigarrera, heladeras, bandeja, caja y cajón con el camionero), `"./Jugar Turno Noche.command" --headless --script res://prueba_mostrador.gd`.
+Para probar objetos, mate y charlas ejecutá `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_objetos.gd`. Para los movimientos de los personajes, `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_personas.gd`. Para la lista del turno completa, `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_tareas.gd`. Para la gomería (persiana, tubo, libro de trabajos y cambios de las 03:12), `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_gomeria.gd`. Para el mate, el giro en la mano y la pava que hierve, `"./Jugar Turno Noche.command" --headless --script res://prueba_mate.gd`. Para la radio (perillas, estaciones, interferencia y volumen), `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_radio.gd`. Para el mostrador (cigarrera, heladeras, bandeja, caja y cajón con el camionero), `"./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_mostrador.gd`.
 
-Las caras salen de `python3 herramientas/pintar_caras.py`, que deja un retrato alineado en `caras-fuente/` y la textura final en `juego/caras/`. Para usar otra imagen de frente, `python3 herramientas/caras.py <id> foto.png ojoIzqX,Y ojoDerX,Y bocaX,Y` con las coordenadas en píxeles de la foto. Sin `juego/caras/<id>.png`, el personaje vuelve a la cara modelada. `"./Jugar Turno Noche.command" --script res://prueba_caras.gd` guarda primeros planos en `/tmp/turno_cara_<id>.png`.
+Las caras salen de `python3 herramientas/pintar_caras.py`, que deja un retrato alineado en `herramientas/caras-fuente/` y la textura final en `juego/caras/`. Para usar otra imagen de frente, `python3 herramientas/caras.py <id> foto.png ojoIzqX,Y ojoDerX,Y bocaX,Y` con las coordenadas en píxeles de la foto. Sin `juego/caras/<id>.png`, el personaje vuelve a la cara modelada. `"./Jugar Turno Noche.command" --script res://pruebas/prueba_caras.gd` guarda primeros planos en `/tmp/turno_cara_<id>.png`.
+
+El código de `juego/` se formatea con gdtoolkit 4.5 según `.gdformatrc` (tabs, 120 columnas). `.editorconfig` fija tabs para GDScript y el estilo de cada herramienta.
+
+```
+python3 -m venv .venv_gd && .venv_gd/bin/pip install "gdtoolkit==4.5.0"
+.venv_gd/bin/gdformat juego/
+.venv_gd/bin/gdformat --check juego/
+python3 herramientas/copy.py
+```
+
+`copy.py` regenera `juego/copy/INDICE.md`, que guarda números de línea. gdtoolkit no parsea una lambda de una línea con `if` o `for` adentro (`func(): if x: y`): hay que escribirla en varias líneas.

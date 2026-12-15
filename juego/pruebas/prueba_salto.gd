@@ -1,0 +1,267 @@
+extends SceneTree
+## El salto de las 02:05 a las 03:12 y el clímax sin ayudas: la pava y la mano envejecen una hora,
+## no hay objetivos en pantalla ni en Tab, la radio sigue a la historia, el vidrio no miente y
+## el reloj no se clava en 02:04 cuando falta la lista.
+var fallos := 0
+var j
+var h
+const Escenas = preload("res://escenas_dev.gd")
+
+
+func _initialize():
+	call_deferred("ejecutar")
+
+
+func verificar(ok: bool, detalle: String):
+	if not ok:
+		fallos += 1
+		printerr("FALLÓ ", detalle, "  etapa=", h.etapa if h else "")
+
+
+func cuadros(n: int):
+	for i in n:
+		await physics_frame
+
+
+func escena(id: String) -> int:
+	for i in Escenas.ESCENAS.size():
+		if Escenas.ESCENAS[i][0] == id:
+			return i
+	return -1
+
+
+func aviso() -> String:
+	return j.hud.texto.text
+
+
+## Corre el director `segundos` de juego y junta todo lo que salió en pantalla.
+func correr(segundos: float) -> Array:
+	var vistos := []
+	var t := 0.0
+	while t < segundos:
+		h.avanzar(.5)
+		t += .5
+		if j.hud.texto.text != "" and not vistos.has(j.hud.texto.text):
+			vistos.append(j.hud.texto.text)
+	return vistos
+
+
+func ejecutar():
+	change_scene_to_file("res://turno.tscn")
+	await scene_changed
+	await process_frame
+	await physics_frame
+	j = current_scene
+	h = j.historia
+	var m = j.mate
+	var o = j.objetos
+	var radio = j.sonido.radio
+
+	# --- La hora se atrasa sin las obligatorias, pero no se clava ni llega a las 03:12.
+	Escenas.iniciar(j, escena("tareas"), true, false)
+	await cuadros(2)
+	verificar(h.etapa == "tareas" and not j.tareas.obligatorias(), "arranca la lista sin hacer")
+	var avisos := correr(900.0)
+	verificar(h.etapa == "tareas", "sin la lista no hay cierre")
+	verificar(
+		j.hud.reloj.text > "02:20" and j.hud.reloj.text < "03:00", "el reloj sigue corriendo lento: " + j.hud.reloj.text
+	)
+	verificar(
+		avisos.any(func(a): return "Dos y cuarto" in a or "dos y cuarto" in a), "Nico nota el atraso: " + str(avisos)
+	)
+	for t in ["basura", "trapear", "reponer"]:
+		j.tareas.resolver(t)
+	# En 900 s sin tocar nada vinieron el camionero y la llamada de Sergio: se despachan.
+	print("  pendiente: cliente=%s llama=%s" % [h.cliente, h.llama])
+	j.gente.ocultar("cliente")
+	h.cliente = "listo"
+	if h.llama != "":
+		j.sonido.descolgar()
+	h.llama = ""
+	correr(600.0)
+	if h.llama != "":
+		j.sonido.descolgar()
+	h.llama = ""
+	verificar(h.etapa == "tareas", "sin los tanques no hay cierre, aunque pase mucho tiempo")
+	verificar(h.llamadas.get("sergio", 0) >= 1, "Sergio llama si la lista no avanza")
+	j.tareas.resolver("tanques")
+	var antes: String = j.hud.reloj.text
+	correr(160.0)
+	verificar(h.etapa == "cierre", "con la lista hecha llega el cierre")
+	verificar(j.hud.reloj.text >= antes, "el cierre no atrasa la hora: %s → %s" % [antes, j.hud.reloj.text])
+	h.ronda()
+	verificar(j.lectura == "lista", "Tab en el cierre es la lista de Sergio")
+	j.cerrar()
+
+	# --- El salto: anafe prendido, pava hirviendo y el trapeador en la mano.
+	Escenas.iniciar(j, escena("cierre"), true, false)
+	await cuadros(2)
+	radio.prendida(true)
+	radio.estacion(0)
+	m.pava_agua = 1.0
+	m.pava_temp = 100.0
+	m.anafe = true
+	# El mate cebado a medio tomar cruza la hora con sus cebadas, pero seco.
+	m.termo_temp = 80.0
+	m.cebadas = 6
+	m._cebar("termo")
+	m.usar(m.mate)
+	var trapeador: RigidBody3D
+	for b in o.lista:
+		if b.get_meta("id") == "trapeador":
+			trapeador = b
+	o.agarrar(trapeador)
+	await cuadros(3)
+	verificar(o.mano == trapeador, "Nico agarra el trapeador")
+	h.guardar()
+	h.tarde()
+	await cuadros(2)
+	verificar(h.etapa == "partida", "salta a las 03:12")
+	verificar(not m.anafe, "el anafe quedó apagado")
+	verificar(
+		m.pava_agua <= .5 and m.pava_agua > 0.0 and m.pava_temp < 50.0,
+		"la pava tibia y por la mitad: %.2f %.0f °C" % [m.pava_agua, m.pava_temp]
+	)
+	verificar(o.mano == null, "Nico no cruza la hora con nada en la mano")
+	verificar(
+		m.cargado and m.cebadas == 7 and not m.cebado and m.sorbos == 0 and m.seco,
+		"el mate se secó en la hora: " + m.resumen()
+	)
+	verificar(trapeador.position.distance_to(o._inicio[trapeador].origin) < .05, "el trapeador volvió a su lugar")
+	verificar(radio._ruido_meta > 0.0 and not radio.corte, "la radio empieza a ensuciarse a las 03:12")
+
+	# --- Clímax sin objetivos: ni avisos por reloj, ni la alarma soplada, ni Tab con instrucciones.
+	avisos = correr(5.0)
+	await create_timer(6.5).timeout
+	verificar("anafe" in aviso(), "Nico recuerda el anafe: " + aviso())
+	await cuadros(10)
+	verificar(not m.secada and m._vacia_avisada == false, "la pava no se seca en el clímax")
+	for id in ["monitor", "visita", "agua", "termo", "llamada", "duda"]:
+		h.cambio(id)
+		h.tramo = 5
+		var vistos := correr(100.0)
+		for a in vistos:
+			verificar(not a.begins_with(h.OBJETIVOS.get(id, "·")), "%s sin objetivo en pantalla: %s" % [id, a])
+			verificar(not ("Con C" in a or "Podés" in a), "%s sin pistas: %s" % [id, a])
+		h.ronda()
+		verificar(j.lectura == "lista", "Tab en %s es la lista" % id)
+		j.cerrar()
+		if id in ["visita", "agua", "termo", "duda"]:
+			verificar(radio._ruido_meta >= 1.0, "la radio se pierde con el hombre")
+	h.cambio("golpes")
+	h.ronda()
+	verificar(j.lectura == "lista" and not ("atender" in j.hud.parrafo.text), "Tab no revela quién golpea")
+	j.cerrar()
+	verificar(radio.corte, "a las 03:29 la radio se corta")
+	h.cambio("planilla")
+	verificar(
+		not radio.corte and radio._ruido_meta == 0.0 and radio._meta == radio.ESTACIONES[0].pos,
+		"con la retirada vuelve Radio Ruta"
+	)
+	h.cambio("arqueo")
+	verificar(radio.corte, "si él sigue en el vidrio la radio queda muda")
+
+	# --- El vidrio: el reflejo sólo cuando no hay nadie del otro lado.
+	j.gente.ubicar("hombre", h.VIDRIO, 0.0)
+	for id in ["agua", "llamada", "espera", "golpes"]:
+		h.cambio(id)
+		h.accion("ventana")
+		verificar(not ("reflejo" in aviso()), "con el hombre en el vidrio (%s): %s" % [id, aviso()])
+	j.gente.ocultar("hombre")
+	h.cambio("llamada")
+	h.accion("ventana")
+	verificar("reflejo" in aviso(), "sin nadie afuera, el reflejo")
+
+	# --- Sin basura y piso Mariana no llega: ni por tiempo, ni con el resto de la lista hecha.
+	j.tareas.reiniciar()
+	h.cambio("turno", "00:51")
+	for t in ["reponer", "tanques"]:
+		j.tareas.resolver(t)
+	h.calma = 0.0
+	correr(1500.0)
+	if h.llama != "":
+		j.sonido.descolgar()
+	h.llama = ""
+	verificar(
+		h.etapa == "turno" and j.hud.reloj.text == "01:12",
+		"sin basura ni piso, Mariana no llega y la hora espera en 01:12: " + j.hud.reloj.text
+	)
+	j.tareas.resolver("trapear")
+	correr(600.0)
+	if h.llama != "":
+		j.sonido.descolgar()
+	h.llama = ""
+	verificar(h.etapa == "turno" and j.hud.reloj.text == "01:12", "sin la basura tampoco: " + j.hud.reloj.text)
+	j.tareas.resolver("basura")
+	correr(39.0)
+	verificar(h.etapa == "turno", "la calma después de la última tarea")
+	correr(3.0)
+	verificar(h.etapa == "llega", "con basura y piso llega Mariana")
+
+	# --- Ni una herramienta ni el mate frenan la historia para siempre.
+	for t in ["basura", "trapear"]:
+		j.tareas.resolver(t)
+	h.cambio("turno", "01:16")
+	h.reloj = 540.0
+	h.calma = 0.0
+	h.sin_avance = 0.0
+	o.agarrar(trapeador)
+	correr(89.0)
+	verificar(h.etapa == "turno" and o.mano == trapeador, "Mariana espera si Nico está ocupado")
+	correr(1.5)
+	verificar(h.etapa == "llega" and o.mano == trapeador, "Mariana llega sin quitarle la herramienta")
+	for t in ["basura", "trapear", "reponer", "tanques"]:
+		j.tareas.resolver(t)
+	h.cambio("tareas", "02:09")
+	h.cliente = "listo"
+	h.llamadas["sergio"] = 1
+	h.reloj = 600.0
+	h.calma = 5.0
+	correr(63.0)
+	verificar(h.etapa == "tareas", "el margen del cierre empieza después de la calma")
+	correr(2.0)
+	verificar(h.etapa == "cierre" and o.mano == trapeador, "el cierre no se traba con la herramienta")
+	verificar(j.hud.reloj.text == "02:09", "el reloj no vuelve a las 02:05")
+
+	probar_cartas()
+	await j.apagar_audio_de_prueba()
+	print("SALTO | fallos=", fallos)
+	quit(fallos)
+
+
+## Todos los desenlaces posibles según la llamada, la puerta y la charla del vidrio.
+func probar_cartas():
+	var casos := 0
+	for llamada in ["", "mariana", "comisaria", "sergio"]:
+		for abierta in [false, true]:
+			if llamada == "mariana" and not abierta:
+				continue
+			if llamada == "" and abierta:
+				continue
+			for respuesta in ["nada", "alarma", "silencio", "señora"]:
+				for f100 in [false, true]:
+					h.pidio = llamada
+					h.abrio = abierta
+					h.encaro = f100
+					h.conto = respuesta == "alarma"
+					h.callado = respuesta in ["silencio", "señora"]
+					h.revelo_el = respuesta == "señora"
+					var ayuda: bool = llamada != ""
+					h.armar_cartas("amanecer" if ayuda else "seguir")
+					var detalle := "%s / puerta %s / %s / F-100 %s" % [llamada, abierta, respuesta, f100]
+					var texto := str(h.cartas)
+					verificar(h.cartas.has(["diario"]) == (not ayuda), "diario: " + detalle)
+					verificar(("F-100" in texto) == f100, "libro: " + detalle)
+					verificar(("señora" in texto) == (ayuda and h.revelo_el and not f100), "señora: " + detalle)
+					verificar(("03:52" in texto) == (ayuda and not abierta), "puerta: " + detalle)
+					verificar(("Llamó ella" in texto) == (llamada == "mariana"), "llamada de Mariana: " + detalle)
+					verificar(("linterna" in texto) == (llamada == "sergio"), "llamada a Sergio: " + detalle)
+					var hora := ""
+					for carta in h.cartas:
+						if carta[0] == "diario":
+							continue
+						verificar(carta[0] > hora, "orden de las horas: " + detalle)
+						hora = carta[0]
+					verificar(hora == "06:00", "última hora: " + detalle)
+					casos += 1
+	print("  carteles de final: ", casos, " combinaciones")

@@ -5,7 +5,7 @@ Uso:
   python3 herramientas/pintar_caras.py            # todas
   python3 herramientas/pintar_caras.py ruben
 
-Cada retrato sale a caras-fuente/<id>.png ya alineado con la cabeza y después
+Cada retrato sale a herramientas/caras-fuente/<id>.png ya alineado con la cabeza y después
 pasa por caras.py, igual que una foto, para quedar en juego/caras/<id>.png.
 """
 import math
@@ -373,7 +373,7 @@ def pintar(nombre):
 	ruido = Image.effect_noise((ANCHO, ALTO), 10).convert("RGBA")
 	ruido.putalpha(22)
 	base.alpha_composite(ruido)
-	salida = RAIZ / "caras-fuente" / (nombre + ".png")
+	salida = RAIZ / "herramientas" / "caras-fuente" / (nombre + ".png")
 	salida.parent.mkdir(exist_ok=True)
 	base.convert("RGB").save(salida)
 	ojos = [px(-OJO_X, OJO_Y), px(OJO_X, OJO_Y), px(0, BOCA_Y)]

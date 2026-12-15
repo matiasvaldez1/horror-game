@@ -3,89 +3,227 @@ extends Node
 ## Keep this node in the same viewport as Nico's camera for positional audio.
 
 const GAIN := {
-	"vidrio": -10.0, "chapa": -9.0, "madera": -9.0, "caja": -7.0,
-	"mate": -12.0, "fijo": -12.0, "cafe": -11.0, "surtidor": -9.0,
-	"papel": -12.0, "alarma": -18.0, "clic": -10.0,
-	"motor": -8.0, "portazo": -6.0, "guardar": -17.0, "tecla": -16.0,
-	"sms": -16.0, "timbre": -12.0, "nudillos": -7.0, "golpes": -8.0,
+	"vidrio": -10.0,
+	"chapa": -9.0,
+	"madera": -9.0,
+	"caja": -7.0,
+	"mate": -12.0,
+	"fijo": -12.0,
+	"cafe": -11.0,
+	"surtidor": -9.0,
+	"papel": -12.0,
+	"alarma": -18.0,
+	"clic": -10.0,
+	"motor": -8.0,
+	"portazo": -6.0,
+	"guardar": -17.0,
+	"tecla": -16.0,
+	"sms": -16.0,
+	"timbre": -12.0,
+	"nudillos": -7.0,
+	"golpes": -8.0,
 	"llenar": -7.5,
-	"rotura_vidrio": -6.0, "agarrar": -16.0, "soltar": -13.0, "tirar": -14.0,
-	"cebar": -11.0, "sorbo": -12.0, "sorbo_fin": -11.0, "yerba": -12.0, "sacudir": -12.0,
-	"bombilla": -13.0, "enjuagar": -10.0, "vaciar": -9.0,
-	"golpe_tension": -9.0, "revelacion": -10.0, "latido_rapido": -10.0, "respiracion": -8.0,
-	"silencio_corte": -11.0, "puerta_tension": -4.0, "pasos_afuera": -6.0,
-	"bolsa": -11.0, "tapa": -6.0, "gato": -9.0, "trapear": -13.0, "barrer": -13.0, "estante": -10.0,
-	"frotar": -15.0, "varilla": -11.0, "rafaga": -9.0, "perro": -10.0, "bocina": -9.0,
-	"persiana": -8.0, "compresor": -13.0,
+	"rotura_vidrio": -6.0,
+	"agarrar": -16.0,
+	"soltar": -13.0,
+	"tirar": -14.0,
+	"cebar": -11.0,
+	"sorbo": -12.0,
+	"sorbo_fin": -11.0,
+	"yerba": -12.0,
+	"sacudir": -12.0,
+	"bombilla": -13.0,
+	"enjuagar": -10.0,
+	"vaciar": -9.0,
+	"golpe_tension": -9.0,
+	"revelacion": -10.0,
+	"latido_rapido": -10.0,
+	"respiracion": -8.0,
+	"silencio_corte": -11.0,
+	"puerta_tension": -4.0,
+	"pasos_afuera": -6.0,
+	"bolsa": -11.0,
+	"tapa": -6.0,
+	"gato": -9.0,
+	"trapear": -13.0,
+	"barrer": -13.0,
+	"estante": -10.0,
+	"frotar": -15.0,
+	"varilla": -11.0,
+	"rafaga": -9.0,
+	"perro": -10.0,
+	"bocina": -9.0,
+	"persiana": -8.0,
+	"compresor": -13.0,
 	# Clima (clima.gd): truenos, viento, silbidos y chapa floja.
-	"clima_trueno_cerca0": -2.0, "clima_trueno_cerca1": -2.0,
-	"clima_trueno_lejos0": -7.0, "clima_trueno_lejos1": -7.0, "clima_trueno_lejos2": -7.0,
-	"clima_viento": -16.0, "clima_viento_adentro": -22.0, "clima_silbido": -15.0, "clima_chapa": -9.0,
-	"perro_ladrido0": -5.0, "perro_ladrido1": -5.0, "perro_ladrido_corto": -9.0, "perro_lejos": -13.0,
-	"perro_gemido": -13.0, "perro_grunido": -9.0, "perro_jadeo": -19.0, "perro_collar": -21.0,
-	"perro_pata0": -22.0, "perro_pata1": -22.0, "perro_pata2": -22.0, "perro_pata3": -22.0,
-	"perro_pique": -12.0, "perro_sacudida": -13.0,
+	"clima_trueno_cerca0": -2.0,
+	"clima_trueno_cerca1": -2.0,
+	"clima_trueno_lejos0": -7.0,
+	"clima_trueno_lejos1": -7.0,
+	"clima_trueno_lejos2": -7.0,
+	"clima_viento": -16.0,
+	"clima_viento_adentro": -22.0,
+	"clima_silbido": -15.0,
+	"clima_chapa": -9.0,
+	"perro_ladrido0": -5.0,
+	"perro_ladrido1": -5.0,
+	"perro_ladrido_corto": -9.0,
+	"perro_lejos": -13.0,
+	"perro_gemido": -13.0,
+	"perro_grunido": -9.0,
+	"perro_jadeo": -19.0,
+	"perro_collar": -21.0,
+	"perro_pata0": -22.0,
+	"perro_pata1": -22.0,
+	"perro_pata2": -22.0,
+	"perro_pata3": -22.0,
+	"perro_pique": -12.0,
+	"perro_sacudida": -13.0,
 	# Chiquito (0.7): variantes de ladrido, voces chicas y ruidos de cerca. Igualados por RMS con los de arriba.
-	"perro_ladrido2": -5.0, "perro_ladrido3": -5.5, "perro_ladrido_grave0": -4.0, "perro_ladrido_grave1": -4.5,
-	"perro_ladrido_juego0": -9.5, "perro_ladrido_juego1": -9.5, "perro_ladrido_juego2": -10.0, "perro_lejos1": -13.0,
-	"perro_grunido1": -10.5, "perro_gemido1": -14.5, "perro_gemido2": -14.5, "perro_sacudida1": -13.0,
-	"perro_contento0": -16.0, "perro_contento1": -16.0, "perro_cola0": -12.0, "perro_cola1": -12.0,
-	"perro_olfateo0": -15.0, "perro_olfateo1": -15.0, "perro_lamida0": -17.0, "perro_lamida1": -17.0,
-	"perro_agua": -14.0, "perro_suspiro": -15.0, "perro_ronquido": -18.0,
+	"perro_ladrido2": -5.0,
+	"perro_ladrido3": -5.5,
+	"perro_ladrido_grave0": -4.0,
+	"perro_ladrido_grave1": -4.5,
+	"perro_ladrido_juego0": -9.5,
+	"perro_ladrido_juego1": -9.5,
+	"perro_ladrido_juego2": -10.0,
+	"perro_lejos1": -13.0,
+	"perro_grunido1": -10.5,
+	"perro_gemido1": -14.5,
+	"perro_gemido2": -14.5,
+	"perro_sacudida1": -13.0,
+	"perro_contento0": -16.0,
+	"perro_contento1": -16.0,
+	"perro_cola0": -12.0,
+	"perro_cola1": -12.0,
+	"perro_olfateo0": -15.0,
+	"perro_olfateo1": -15.0,
+	"perro_lamida0": -17.0,
+	"perro_lamida1": -17.0,
+	"perro_agua": -14.0,
+	"perro_suspiro": -15.0,
+	"perro_ronquido": -18.0,
 	# Pava: hervor a borbotones, chirrido en el anafe y pava seca.
-	"pava_borbotones": -12.0, "pava_chirrido": -13.0, "pava_seca": -15.0,
+	"pava_borbotones": -12.0,
+	"pava_chirrido": -13.0,
+	"pava_seca": -15.0,
 	# Mostrador: puerta de la heladera y cajón de la caja.
-	"mostrador_heladera_abre": -12.0, "mostrador_heladera_cierra": -10.0, "mostrador_cajon": -9.0,
+	"mostrador_heladera_abre": -12.0,
+	"mostrador_heladera_cierra": -10.0,
+	"mostrador_cajon": -9.0,
 	# Mate: sorbos por la bombilla y el chupido del mate vacío.
-	"mate_sorbo0": -13.0, "mate_sorbo1": -13.0, "mate_sorbo2": -13.0, "mate_sorbo3": -13.0, "mate_vacio": -11.0,
+	"mate_sorbo0": -13.0,
+	"mate_sorbo1": -13.0,
+	"mate_sorbo2": -13.0,
+	"mate_sorbo3": -13.0,
+	"mate_vacio": -11.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
 const MATERIALES := ["lata", "vidrio", "carton", "plastico", "madera"]
 const RADIOS := {
-	"motor": 11.0, "portazo": 9.0, "timbre": 6.5,
-	"golpes": 7.5, "nudillos": 7.5, "llenar": 3.1,
-	"pasos_afuera": 10.0, "puerta_tension": 10.0, "rotura_vidrio": 4.0,
-	"tapa": 8.0, "gato": 6.0, "rafaga": 14.0, "perro": 30.0, "bocina": 40.0,
-	"persiana": 8.0, "compresor": 5.0,
-	"clima_chapa": 7.0, "clima_silbido": 2.2,
-	"perro_ladrido0": 14.0, "perro_ladrido1": 14.0, "perro_ladrido_corto": 8.0, "perro_lejos": 45.0,
-	"perro_gemido": 4.5, "perro_grunido": 3.5, "perro_jadeo": 1.6, "perro_collar": 1.6,
-	"perro_pata0": 1.4, "perro_pata1": 1.4, "perro_pata2": 1.4, "perro_pata3": 1.4,
-	"perro_pique": 3.0, "perro_sacudida": 3.0,
-	"perro_ladrido2": 14.0, "perro_ladrido3": 14.0, "perro_ladrido_grave0": 16.0, "perro_ladrido_grave1": 16.0,
-	"perro_ladrido_juego0": 8.0, "perro_ladrido_juego1": 8.0, "perro_ladrido_juego2": 8.0, "perro_lejos1": 45.0,
-	"perro_grunido1": 3.5, "perro_gemido1": 4.5, "perro_gemido2": 4.5, "perro_sacudida1": 3.0,
-	"perro_contento0": 2.2, "perro_contento1": 2.2, "perro_cola0": 2.0, "perro_cola1": 2.0,
-	"perro_olfateo0": 1.5, "perro_olfateo1": 1.5, "perro_lamida0": 1.2, "perro_lamida1": 1.2,
-	"perro_agua": 1.6, "perro_suspiro": 1.8, "perro_ronquido": 1.6,
+	"motor": 11.0,
+	"portazo": 9.0,
+	"timbre": 6.5,
+	"golpes": 7.5,
+	"nudillos": 7.5,
+	"llenar": 3.1,
+	"pasos_afuera": 10.0,
+	"puerta_tension": 10.0,
+	"rotura_vidrio": 4.0,
+	"tapa": 8.0,
+	"gato": 6.0,
+	"rafaga": 14.0,
+	"perro": 30.0,
+	"bocina": 40.0,
+	"persiana": 8.0,
+	"compresor": 5.0,
+	"clima_chapa": 7.0,
+	"clima_silbido": 2.2,
+	"perro_ladrido0": 14.0,
+	"perro_ladrido1": 14.0,
+	"perro_ladrido_corto": 8.0,
+	"perro_lejos": 45.0,
+	"perro_gemido": 4.5,
+	"perro_grunido": 3.5,
+	"perro_jadeo": 1.6,
+	"perro_collar": 1.6,
+	"perro_pata0": 1.4,
+	"perro_pata1": 1.4,
+	"perro_pata2": 1.4,
+	"perro_pata3": 1.4,
+	"perro_pique": 3.0,
+	"perro_sacudida": 3.0,
+	"perro_ladrido2": 14.0,
+	"perro_ladrido3": 14.0,
+	"perro_ladrido_grave0": 16.0,
+	"perro_ladrido_grave1": 16.0,
+	"perro_ladrido_juego0": 8.0,
+	"perro_ladrido_juego1": 8.0,
+	"perro_ladrido_juego2": 8.0,
+	"perro_lejos1": 45.0,
+	"perro_grunido1": 3.5,
+	"perro_gemido1": 4.5,
+	"perro_gemido2": 4.5,
+	"perro_sacudida1": 3.0,
+	"perro_contento0": 2.2,
+	"perro_contento1": 2.2,
+	"perro_cola0": 2.0,
+	"perro_cola1": 2.0,
+	"perro_olfateo0": 1.5,
+	"perro_olfateo1": 1.5,
+	"perro_lamida0": 1.2,
+	"perro_lamida1": 1.2,
+	"perro_agua": 1.6,
+	"perro_suspiro": 1.8,
+	"perro_ronquido": 1.6,
 	# Pava.
-	"pava_borbotones": 2.4, "pava_chirrido": 2.2, "pava_seca": 2.0,
-	"mostrador_heladera_abre": 3.0, "mostrador_heladera_cierra": 3.5, "mostrador_cajon": 2.5,
-	"mate_sorbo0": 1.2, "mate_sorbo1": 1.2, "mate_sorbo2": 1.2, "mate_sorbo3": 1.2, "mate_vacio": 1.4,
+	"pava_borbotones": 2.4,
+	"pava_chirrido": 2.2,
+	"pava_seca": 2.0,
+	"mostrador_heladera_abre": 3.0,
+	"mostrador_heladera_cierra": 3.5,
+	"mostrador_cajon": 2.5,
+	"mate_sorbo0": 1.2,
+	"mate_sorbo1": 1.2,
+	"mate_sorbo2": 1.2,
+	"mate_sorbo3": 1.2,
+	"mate_vacio": 1.4,
 }
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
+
 
 func preparar_canales():
 	for canal in CANALES:
 		if AudioServer.get_bus_index(canal) == -1:
 			AudioServer.add_bus()
 			var indice := AudioServer.bus_count - 1
-			AudioServer.set_bus_name(indice,canal)
-			AudioServer.set_bus_send(indice,"Master")
+			AudioServer.set_bus_name(indice, canal)
+			AudioServer.set_bus_send(indice, "Master")
 
-func canal_de(id:String) -> String:
-	if id.begins_with("baldosa") or id.begins_with("piedra"): return "Pasos"
-	if id.begins_with("clima_"): return "Ambiente"
-	if id.begins_with("radio"): return "Radio"
+
+func canal_de(id: String) -> String:
+	if id.begins_with("baldosa") or id.begins_with("piedra"):
+		return "Pasos"
+	if id.begins_with("clima_"):
+		return "Ambiente"
+	if id.begins_with("radio"):
+		return "Radio"
 	# Los sorbos van con los efectos: son de Nico, no del ambiente.
-	if id.begins_with("mate_"): return "Efectos"
+	if id.begins_with("mate_"):
+		return "Efectos"
 	match id:
-		"ventana","lluvia","heladera","tubos","gotera","camion": return "Ambiente"
-		"pava_hervor", "tension_drone", "tension_pulso", "tension_cuerdas", "zumbido_tenso": return "Ambiente"
-		"pava_silbido": return "Alertas"
-		"fijo","alarma","sms","timbre": return "Alertas"
-		_: return "Efectos"
+		"ventana", "lluvia", "heladera", "tubos", "gotera", "camion":
+			return "Ambiente"
+		"pava_hervor", "tension_drone", "tension_pulso", "tension_cuerdas", "zumbido_tenso":
+			return "Ambiente"
+		"pava_silbido":
+			return "Alertas"
+		"fijo", "alarma", "sms", "timbre":
+			return "Alertas"
+		_:
+			return "Efectos"
+
 
 var _player: Node3D
 var _motor: AudioStreamPlayer3D
@@ -94,7 +232,7 @@ var _timbre: AudioStreamPlayer3D
 var _bolsillo := Vector3.ZERO
 var _samples: Dictionary = {}
 var _inside := true
-var compresor:AudioStreamPlayer3D
+var compresor: AudioStreamPlayer3D
 var canilla: AudioStreamPlayer3D
 var _rain: AudioStreamPlayer
 var _window: AudioStreamPlayer
@@ -123,6 +261,7 @@ var _viento: AudioStreamPlayer
 var _viento_adentro: AudioStreamPlayer
 var _silbidos: Array[AudioStreamPlayer3D] = []
 
+
 func _clip(id: String, repeat := false) -> AudioStreamWAV:
 	var key := id + "_loop" if repeat else id
 	if _samples.has(key):
@@ -145,6 +284,7 @@ func _clip(id: String, repeat := false) -> AudioStreamWAV:
 	_samples[key] = clip
 	return clip
 
+
 func _bed(id: String, db: float) -> AudioStreamPlayer:
 	var speaker := AudioStreamPlayer.new()
 	speaker.bus = canal_de(id)
@@ -154,7 +294,10 @@ func _bed(id: String, db: float) -> AudioStreamPlayer:
 	speaker.play()
 	return speaker
 
-func _place(id: String, pos: Vector3, db: float, radius: float, repeat := false, autoplay := true) -> AudioStreamPlayer3D:
+
+func _place(
+	id: String, pos: Vector3, db: float, radius: float, repeat := false, autoplay := true
+) -> AudioStreamPlayer3D:
 	var speaker := AudioStreamPlayer3D.new()
 	speaker.bus = canal_de(id)
 	speaker.stream = _clip(id, repeat)
@@ -169,6 +312,7 @@ func _place(id: String, pos: Vector3, db: float, radius: float, repeat := false,
 	if repeat and autoplay:
 		speaker.play()
 	return speaker
+
 
 func build(player: Node3D) -> void:
 	_player = player
@@ -192,7 +336,8 @@ func build(player: Node3D) -> void:
 		_capa_meta[id] = 0.0
 	canilla = _place("gotera", Vector3(9.54, 0.94, -1.7), -12.0, 1.6, true)
 	radio = get_tree().get_first_node_in_group("radio")
-	if radio: radio.conectar(self)
+	if radio:
+		radio.conectar(self)
 	# Motor en bucle: la distancia la pone el 3D, que se apaga de a poco lejos de la ruta.
 	_truck = _place("camion", Vector3(CAMION_DESDE, 1.3, -23), -14.0, 20.0, true, false)
 	_truck.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_SQUARE_DISTANCE
@@ -212,6 +357,7 @@ func build(player: Node3D) -> void:
 	_timbre = _place("timbre", Vector3.ZERO, GAIN.timbre, RADIOS.timbre, true, false)
 	_alarma = _place("alarma", Vector3.ZERO, GAIN.alarma, 2.5, true, false)
 
+
 func _process(delta: float) -> void:
 	if not _rain:
 		return
@@ -223,15 +369,19 @@ func _process(delta: float) -> void:
 		var actual := db_to_linear(capa.volume_db) if capa.playing else 0.0
 		var nuevo := move_toward(actual, meta, delta * 0.35)
 		if nuevo <= 0.001:
-			if capa.playing: capa.stop()
+			if capa.playing:
+				capa.stop()
 		else:
-			if not capa.playing: capa.play()
+			if not capa.playing:
+				capa.play()
 			capa.volume_db = linear_to_db(nuevo)
 	if _zumbido:
 		var z := move_toward(db_to_linear(_zumbido.volume_db), db_to_linear(-16.0) if _tubo_tenso else 0.0, delta * 0.2)
 		_zumbido.volume_db = linear_to_db(maxf(z, 0.00001))
-		if z > 0.001 and not _zumbido.playing: _zumbido.play()
-		elif z <= 0.001 and _zumbido.playing: _zumbido.stop()
+		if z > 0.001 and not _zumbido.playing:
+			_zumbido.play()
+		elif z <= 0.001 and _zumbido.playing:
+			_zumbido.stop()
 		_tubos.volume_db = -26.0 - 30.0 * z / db_to_linear(-16.0)
 	var target := 0.0 if _inside else 1.0
 	_wet_mix = move_toward(_wet_mix, target, delta * 1.45)
@@ -251,7 +401,8 @@ func _process(delta: float) -> void:
 		# Un Doppler simple: más agudo mientras se acerca, más grave cuando se aleja.
 		var hacia := (_player.global_position - _truck.global_position).normalized()
 		_truck.pitch_scale = 343.0 / (343.0 - CAMION_VEL * hacia.x)
-		if _truck.global_position.x >= CAMION_HASTA: _truck.stop()
+		if _truck.global_position.x >= CAMION_HASTA:
+			_truck.stop()
 	else:
 		_traffic_wait -= delta
 		if _traffic_wait <= 0.0:
@@ -259,9 +410,11 @@ func _process(delta: float) -> void:
 			_truck.play()
 			_traffic_wait = _rng.randf_range(34.0, 75.0)
 
+
 ## Trueno sin posición: rodea todo. Adentro llega más bajo.
 func trueno(id: String, cerca: bool) -> void:
-	if not GAIN.has(id): return
+	if not GAIN.has(id):
+		return
 	var voice := AudioStreamPlayer.new()
 	voice.bus = "Ambiente"
 	voice.stream = _clip(id)
@@ -270,6 +423,7 @@ func trueno(id: String, cerca: bool) -> void:
 	add_child(voice)
 	voice.finished.connect(voice.queue_free)
 	voice.play()
+
 
 ## Devuelve la fuente, por si hay que cortarla antes de tiempo (el perro que se calla de golpe).
 func play_fx(id: String, pos: Vector3) -> AudioStreamPlayer3D:
@@ -284,6 +438,7 @@ func play_fx(id: String, pos: Vector3) -> AudioStreamPlayer3D:
 	voice.play()
 	return voice
 
+
 # Golpes de objetos sueltos. La fuerza es el cambio de velocidad en m/s.
 func golpe(material: String, pos: Vector3, fuerza: float) -> void:
 	# La pelota del perro pica con su propio sonido.
@@ -293,6 +448,7 @@ func golpe(material: String, pos: Vector3, fuerza: float) -> void:
 	voice.pitch_scale = _rng.randf_range(0.9, 1.1)
 	voice.finished.connect(voice.queue_free)
 	voice.play()
+
 
 # Bucle que acompaña a un objeto que se mueve, como la pava o la canilla.
 func bucle(id: String, nodo: Node3D, db: float, radio := 2.0) -> AudioStreamPlayer3D:
@@ -305,11 +461,14 @@ func bucle(id: String, nodo: Node3D, db: float, radio := 2.0) -> AudioStreamPlay
 	nodo.add_child(speaker)
 	return speaker
 
+
 # Pip de voz para el texto letra por letra.
 func voz(quien: String) -> void:
-	if not _player: return
+	if not _player:
+		return
 	var clip := _clip("voz_" + quien + str(_rng.randi_range(0, 2)))
-	if clip == null: return
+	if clip == null:
+		return
 	var voice := AudioStreamPlayer.new()
 	voice.bus = "Efectos"
 	voice.stream = clip
@@ -319,17 +478,21 @@ func voz(quien: String) -> void:
 	voice.finished.connect(voice.queue_free)
 	voice.play()
 
+
 ## Deja sonando una sola capa de tensión (o ninguna con ""). El cruce dura unos segundos.
 func tension(id: String, cuanto := 1.0) -> void:
 	for capa in _capa_meta:
 		_capa_meta[capa] = db_to_linear(TENSION[capa]) * cuanto if capa == id else 0.0
 
+
 func tubos_tensos(valor: bool) -> void:
 	_tubo_tenso = valor
 
+
 ## Sonidos del cuerpo de Nico o golpes de música, sin posición.
 func cuerpo(id: String) -> void:
-	if not GAIN.has(id): return
+	if not GAIN.has(id):
+		return
 	var voice := AudioStreamPlayer.new()
 	voice.bus = "Efectos"
 	voice.stream = _clip(id)
@@ -338,8 +501,10 @@ func cuerpo(id: String) -> void:
 	voice.finished.connect(voice.queue_free)
 	voice.play()
 
+
 func seguir_motor(pos: Vector3) -> void:
 	_motor.global_position = pos
+
 
 func sonar_alarma(pos: Vector3) -> void:
 	_bolsillo = pos - _player.global_position
@@ -347,19 +512,24 @@ func sonar_alarma(pos: Vector3) -> void:
 	if not _alarma.playing:
 		_alarma.play()
 
+
 func silenciar_alarma() -> void:
 	_alarma.stop()
+
 
 func llamada(pos: Vector3) -> void:
 	_timbre.global_position = pos
 	if not _timbre.playing:
 		_timbre.play()
 
+
 func descolgar() -> void:
 	_timbre.stop()
 
+
 func set_inside(inside: bool) -> void:
 	_inside = inside
+
 
 func step(pos: Vector3, inside: bool) -> void:
 	_last_step = (_last_step + _rng.randi_range(1, 3)) % 4
@@ -368,6 +538,7 @@ func step(pos: Vector3, inside: bool) -> void:
 	voice.finished.connect(voice.queue_free)
 	voice.pitch_scale = _rng.randf_range(0.94, 1.06)
 	voice.play()
+
 
 func apagar() -> void:
 	for fuente in get_children():
