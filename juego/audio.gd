@@ -497,6 +497,7 @@ var _jadeo: AudioStreamPlayer
 var _hueco_t := 75.0
 var huecos: Array[String] = []
 var _tubos_mudos := 0.0
+var sin_corriente := false
 var _tubos_corte := 0.0
 ## Los sonidos del cuerpo y golpes sin posición que sonaron, en orden (para las pruebas de la música).
 var cuerpos: Array[String] = []
@@ -1373,7 +1374,7 @@ func _respirar(delta: float):
 ## inquietud.gd: esperan a que no pase nada, a que el próximo microevento esté lejos y a que nadie hable.
 func _huecos(delta: float):
 	_tubos_corte = maxf(0.0, _tubos_corte - delta)
-	_tubos_mudos = move_toward(_tubos_mudos, 1.0 if _tubos_corte > 0.0 else 0.0, delta * 6.0)
+	_tubos_mudos = move_toward(_tubos_mudos, 1.0 if sin_corriente or _tubos_corte > 0.0 else 0.0, delta * 6.0)
 	if huecos.size() >= HUECOS.size() or _etapa() not in HUECO_ETAPAS:
 		return
 	_hueco_t -= delta

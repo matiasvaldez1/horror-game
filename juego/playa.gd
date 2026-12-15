@@ -29,6 +29,7 @@ const POS_DOS := Vector3(5.6, 0, -9)
 const POS_DESCANSO := Vector3(-10.8, 0, -1.62)
 const POS_RUTA := Vector3(39, 0, -21)
 const ANG_DOS := -0.29
+var luces_marquesina: Array[Node3D] = []
 var coche: Node3D
 var moviendo := false
 var _estado := "dos"
@@ -190,6 +191,11 @@ func _reflejos() -> void:
 	_pavimento.reflejos(ImageTexture.create_from_image(img), Rect2(-8, -14, 16, 10))
 
 
+func corriente(encendida: bool):
+	for luz in luces_marquesina:
+		luz.visible = encendida
+
+
 func _marquesina() -> void:
 	# Losa de la marquesina con el cielorraso de chapa blanca. Es sólida: lo que se revolea choca con ella.
 	g.box(self, Vector3(0, 3.91, -10), Vector3(15.8, 0.43, 6.4), BLANCO, true)
@@ -246,9 +252,11 @@ func _marquesina() -> void:
 	for x in [-5.3, -1.75, 1.75, 5.3]:
 		for z in [-11.6, -8.4]:
 			_pieza(self, Vector3(x, 3.645, z), Vector3(0.78, 0.04, 0.78), "#8e9696")
-			g.box(self, Vector3(x, 3.62, z), Vector3(0.62, 0.03, 0.62), "#e6fbff", false, 1.9)
+			luces_marquesina.append(
+				g.box(self, Vector3(x, 3.62, z), Vector3(0.62, 0.03, 0.62), "#e6fbff", false, 1.9)
+			)
 	for x in [-4.1, 3.8]:
-		g.light(self, Vector3(x, 3.08, -9.35), "#c8f2ff", 2.25, 6.4)
+		luces_marquesina.append(g.light(self, Vector3(x, 3.08, -9.35), "#c8f2ff", 2.25, 6.4))
 
 
 ## Isologo YPN: rectángulo azul con borde blanco y la sigla calada, iluminado desde adentro.

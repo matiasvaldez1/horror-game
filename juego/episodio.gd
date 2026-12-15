@@ -228,6 +228,7 @@ var encaro := false
 ## Mariana despierta en la hora muerta: baja, golpea la ventanilla, va al baño y vuelve al Renault.
 ## Lo que se habló ahí vuelve por el fijo a las 03:23 y en las cartas del final.
 var vida := ""
+var demora_trueno := 0.0
 var vida_t := 0.0
 var charla_hermana := false
 var ofreci_fijo := false
@@ -438,6 +439,8 @@ func elegir_modo(opcion: String):
 
 
 func cambio(nueva: String, hora: String = "", nota: String = ""):
+	if j.edificio.sin_luz:
+		corte_shop(false)
 	var etapa_antes := etapa
 	if etapa_antes == "turno" and nueva != "turno":
 		pulso_turno = pulso("turno")
@@ -1936,6 +1939,12 @@ func responder(i: int):
 ## Lo que pasa mientras Nico hace la lista. Nada de esto asusta: llena el lugar vacío
 ## y deja una camioneta sin luces en la cabeza del jugador.
 func hora_muerta(dt: float):
+	# Una nota aislada durante la primera rutina. El resto del turno queda para la lluvia.
+	if etapa == "turno":
+		if reloj - dt < 35.0 and reloj >= 35.0:
+			audio.tension("tension_drone", .67)
+		if reloj - dt < 48.0 and reloj >= 48.0:
+			audio.tension("")
 	sin_avance += dt
 	vida_mariana(dt)
 	if llama != "":
@@ -2054,6 +2063,8 @@ func vida_mariana(dt: float):
 		)
 		if not quieta:
 			return
+		j.clima.forzar("tormenta", 28.0)
+		j.clima.silencio(12.0)
 		vida = "despierta"
 		vida_t = 0.0
 	vida_t += dt
@@ -2062,18 +2073,29 @@ func vida_mariana(dt: float):
 	match vida:
 		"despierta":
 			if vida_t >= VIDA_BAJA:
+				j.clima.relampago(true)
+				demora_trueno = j.clima.ultima_demora
 				playa._dormida.hide()
 				audio.play_fx("portazo", PUERTA_RENAULT + Vector3.UP)
 				gente.ubicar("mariana", PUERTA_RENAULT, PI * .8)
-				gente.andar("mariana", AL_VIDRIO, 1.05, 0.0)
+				gente.andar("mariana", AL_VIDRIO, 1.05, 0.0, j.clima.intensidad)
 				medir("mariana:vida")
 				vida = "camina"
 				vida_t = 0.0
 		"camina":
+			if vida_t >= demora_trueno and not j.edificio.sin_luz:
+				corte_shop(true)
+				audio.hueco("heladera")
+				audio.tension("tension_cuerdas", .95)
 			if not gente.en_camino("mariana") or vida_t > demora(PUERTA_RENAULT, AL_VIDRIO, 1.05):
 				if gente.en_camino("mariana"):
 					gente.ubicar("mariana", VIDRIO, 0.0)
 				gente.mirar("mariana", j.nico.cam)
+				corte_shop(false)
+				audio.tension("")
+				audio.play_fx("luz_chispa", Vector3(0, 3, 0))
+				if j.nico.position.distance_to(VIDRIO) < 10.0:
+					audio.cuerpo("golpe_tension")
 				audio.play_fx("nudillos", VIDRIO + Vector3.UP)
 				hud.aviso(Copy.t("mariana.vida.golpea"), 4.0)
 				vida = "ventanilla"
@@ -2093,7 +2115,7 @@ func vida_mariana(dt: float):
 			if vida_t > VIDA_ADENTRO:
 				audio.play_fx("madera", PUERTA_BANO + Vector3.UP)
 				gente.ubicar("mariana", PUERTA_BANO, PI)
-				gente.andar("mariana", AL_RENAULT, 1.15, PI)
+				gente.andar("mariana", AL_RENAULT, 1.15, PI, j.clima.intensidad)
 				vida = "vuelve"
 				vida_t = 0.0
 		"vuelve":
@@ -2104,6 +2126,16 @@ func vida_mariana(dt: float):
 				medir("mariana:vuelve")
 				vida = "listo"
 				calma = 8.0
+
+
+func corte_shop(cortar: bool):
+	j.edificio.corte_shop(cortar)
+	playa.corriente(not cortar)
+	audio.sin_corriente = cortar
+	# El ojo tarda en adaptarse al corte. Sólo oscurecer la vista 3D desde el local.
+	var p: Vector3 = j.nico.position
+	var dentro := absf(p.x) < 5 and p.z > -4 and p.z < 5
+	j.pantalla.modulate = Color(.22, .25, .32) if cortar and dentro else Color.WHITE
 
 
 ## Lo que tarda en hacer el camino, con margen. Si el director corre sin cuadros (pruebas), no la espera para siempre.
@@ -2121,7 +2153,7 @@ func vida_irse(nota: String):
 	vida = "bano"
 	vida_t = 0.0
 	gente.mirar("mariana", null)
-	gente.andar("mariana", AL_BANO, 1.05, 0.0)
+	gente.andar("mariana", AL_BANO, 1.05, 0.0, j.clima.intensidad)
 	if nota != "":
 		hud.aviso(nota, 4.0)
 
@@ -2667,8 +2699,12 @@ func ronda_hombre(dt: float):
 func avanzar(dt: float):
 	if not activo or j.pausa:
 		return
-	# Una salida al paraje no consume las escenas del turno mientras la caja queda sola.
-	if j.paseo.libre() and (j.paseo.fuera() or j.paseo.bici.montado) and not ensayo:
+	# Mariana sigue corriendo aunque Nico abra la libreta. La luz vuelve con ella.
+	var de_paseo: bool = j.paseo.libre() and (j.paseo.fuera() or j.paseo.bici.montado) and not ensayo
+	var leyendo: bool = ui.modo not in ["", "corte"] or j.lectura != ""
+	if vida == "camina" and (leyendo or de_paseo):
+		vida_mariana(dt)
+	if de_paseo:
 		return
 	# El viento devuelve la hoja al tope al llegar el hombre. Si Nico obstruye el
 	# vano se espera a que se aparte, sin cerrarle encima ni repetir el aviso.
@@ -2681,7 +2717,7 @@ func avanzar(dt: float):
 	if playa.moviendo:
 		audio.seguir_motor(playa.coche.global_position)
 	jugado += dt
-	if ui.modo not in ["", "corte"] or j.lectura != "":
+	if leyendo:
 		return
 	reloj += dt
 	calma = maxf(0.0, calma - dt)

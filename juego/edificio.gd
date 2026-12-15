@@ -16,6 +16,8 @@ const LUZ_TUBO = "#bde3e2"
 const TUBO_VIEJO = "#eef6e2"
 const LUZ_VIEJA = "#cfe0d4"
 var g
+var sin_luz := false
+var tubos_shop: Array[Dictionary] = []
 var luces_shop: Array[OmniLight3D] = []
 ## Tubos del baño y del depósito, que tienen su tecla (utileria.gd): {"foco", "tubos", "material"}. El
 ## baño lleva además el aplique de afuera, sobre la puerta, en la misma tecla: {"afuera": {"foco", "tubo"…}}.
@@ -109,7 +111,7 @@ func build(helper):
 	marquesina_shop()
 	g.letrero(self, "servicio", Vector3(8.629, 2.58, 2), PI / 2)
 	for p in [Vector3(.0, 3.2, 2.1), Vector3(-2.65, 3.2, -1.15), Vector3(2.33, 3.2, -2.1)]:
-		fluorescente(p)
+		tubos_shop.append(fluorescente(p))
 	luces_cuarto["deposito"] = fluorescente(Vector3(6.77, 3.2, 2.65))
 	luces_cuarto["bano"] = fluorescente(Vector3(10.55, 3.2, -2.41))
 	servicio()
@@ -438,6 +440,18 @@ func sanitario():
 	g.action(
 		self, Vector3(11.13, 2.23, -3.75), Vector3(1.38, .5, .3), "rejilla", Copy.t("mundo.prompt.escuchar_rejilla")
 	)
+
+
+func corte_shop(cortar: bool):
+	if sin_luz == cortar:
+		return
+	sin_luz = cortar
+	for par in tubos_shop:
+		if cortar:
+			par.energia = par.foco.light_energy
+		par.foco.light_energy = 0.0 if cortar else par.energia
+		for tubo in par.tubos:
+			tubo.material_override = g.material("#555956") if cortar else par.material
 
 
 func noche():

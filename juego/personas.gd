@@ -123,6 +123,8 @@ class Actor:
 	var mopa: Node3D
 	var camino: Array[Vector3] = []
 	var velocidad := 1.4
+	var lluvia := 0.0
+	var cubierta := 0.0
 	var rapidez := 0.0
 	var escala := 1.0
 	var rumbo := 0.0
@@ -1009,6 +1011,8 @@ const AJENOS := ["bano", "llaves", "renault", "manga"]
 func ubicar(id: String, pos: Vector3, yaw: float):
 	var a: Actor = _actores[id]
 	a.camino.clear()
+	a.lluvia = 0.0
+	a.cubierta = 0.0
 	a.raiz.position = pos
 	a.raiz.rotation.y = yaw
 	a.rumbo = yaw
@@ -1088,11 +1092,12 @@ func ocultar(id: String):
 	a.ajeno = ""
 
 
-func andar(id: String, puntos: Array, velocidad: float = 1.4, yaw_final: float = 0.0):
+func andar(id: String, puntos: Array, velocidad: float = 1.4, yaw_final: float = 0.0, lluvia := 0.0):
 	var a: Actor = _actores[id]
 	a.camino.assign(_suavizar(a.raiz.position, puntos))
 	a.rumbo = yaw_final
 	a.velocidad = maxf(.05, velocidad)
+	a.lluvia = smoothstep(.09, .43, lluvia)
 	a.reculando = false
 	a.pegado = false
 	a.al_llegar = ""
@@ -1719,6 +1724,11 @@ func _reaccionar(a: Actor, motivo: String, plano: Vector2):
 
 
 func _mover(a: Actor, dt: float):
+	# Solo los recorridos descubiertos reciben lluvia. Afloja el paso al entrar bajo el alero.
+	var apuro := 0.0
+	if a.lluvia > 0.0 and not a.camino.is_empty():
+		apuro = a.lluvia * smoothstep(.12, 1.15, _restante(a))
+	a.cubierta = move_toward(a.cubierta, apuro, dt * 2.6)
 	var deseado := a.rumbo
 	# Reculando sigue de frente: el paso atrás no gira el cuerpo.
 	if not a.camino.is_empty() and not a.reculando:
@@ -1743,11 +1753,12 @@ func _mover(a: Actor, dt: float):
 	else:
 		# Frena antes de llegar y no arranca hasta encarar: más de 60° se gira en el lugar.
 		# Agachado no camina: primero se endereza (del auto, de la pared, del piso).
-		var acel := a.velocidad / .4
+		var velocidad := lerpf(a.velocidad, 2.75, apuro)
+		var acel := velocidad / .4
 		var encare := clampf((1.05 - absf(a.desvio)) / .45, 0.0, 1.0)
 		if a.agache > .2:
 			encare = 0.0
-		var meta := minf(a.velocidad * encare, sqrt(2.0 * acel * _restante(a)) + .08)
+		var meta := minf(velocidad * encare, sqrt(2.0 * acel * _restante(a)) + .08)
 		a.rapidez = move_toward(a.rapidez, meta, acel * dt)
 	# El largo del paso crece con la velocidad y la cadencia la completa: un paso lento es largo y pausado.
 	# La planta y el avance usan el mismo largo, así el pie apoyado no patina.
@@ -2125,6 +2136,7 @@ func _animar(a: Actor, dt: float):
 	var ancho := maxf(a.zancada, a.pisar * .13)
 	var lev := maxf(a.marcha, a.pisar * .55)
 	var ritmo := cos(a.paso * TAU) * ancho
+	var lluvia := smoothstep(.0, 1.0, a.cubierta)
 	# El ciclo se acorta apenas al caminar y tarda en recuperar la calma al frenar.
 	a.aliento = lerpf(a.aliento, a.marcha, 1.0 - exp(-dt * (1.25 if a.marcha > a.aliento else .42)))
 	var pulso := (1.6 if a.id == "hombre" else 2.08) + .68 * a.aliento + .12 * sin(t * .53)
@@ -2159,7 +2171,7 @@ func _animar(a: Actor, dt: float):
 		.019 * sin(t * 1.27) * c + .019 * (1 - a.marcha) - peso * .6
 	)
 	var extra: Vector3 = pq[1] * qw + pp[1] * pw + pg[1] * gw
-	cuerpo += extra + Vector3(.03 * a.ladeo + baja.z, 0, 0)
+	cuerpo += extra + Vector3(.03 * a.ladeo + baja.z + .16 * lluvia, 0, 0)
 	cuerpo = Vector3(clampf(cuerpo.x, -.3, .45 + baja.z), clampf(cuerpo.y, -.58, .58), clampf(cuerpo.z, -.2, .2))
 	a.cuerpo.rotation = _resorte(a, "cuerpo", cuerpo, dt, 3.0, .75)
 	# Al hablar: cabeceos chicos e irregulares, no un metrónomo, y un acento en los golpes de la frase.
@@ -2177,6 +2189,7 @@ func _animar(a: Actor, dt: float):
 	cabeza += pq[0] * qw + pp[0] * pw + pg[0] * gw
 	cabeza += Vector3(.05, 0, .2 * a.quieto_lado) * a.ladeo
 	# Doblado, la cabeza compensa a medias: mira el piso al recoger y adelante al salir del auto.
+	cabeza.x += .11 * lluvia
 	cabeza.x -= baja.z * (.2 if reposo == "recoger" else .6)
 	# Límites del cuello, por más que se sumen mirada y gesto.
 	cabeza = Vector3(clampf(cabeza.x, -.72, .75), clampf(cabeza.y, -1.24, 1.24), clampf(cabeza.z, -.34, .34))
@@ -2276,6 +2289,7 @@ func _animar(a: Actor, dt: float):
 		var ciclo := fposmod(a.paso + .5 * i, 1.0)
 		var avance := .32 - 1.28 * ciclo if ciclo < .5 else -.32 * cos(TAU * (ciclo - .5))
 		var altura := 0.0 if ciclo < .5 else .098 * pow(sin(TAU * (ciclo - .5)), 2)
+		altura *= 1.0 + .55 * lluvia
 		var junto := clampf(1.0 - ancho * 3.0, 0.0, 1.0)
 		var z := avance * ancho + .041 * (2 * i - 1) * junto + baja.y
 		var y := a.pelvis.position.y - .092 - altura * lev
@@ -2348,8 +2362,14 @@ func _animar(a: Actor, dt: float):
 		a.munecas[i].rotation = _resorte(a, "muneca%d" % i, muneca, dt, 4.5, .55)
 		a.brazos[i].position.y = .492 + _resorte(a, "hombro%d" % i, Vector3(sube, 0, 0), dt, 4.0, .7).x
 
-		if a.mopa and reposo == "trapear" and qw > 0:
-			_agarre(a, i, qw)
+		if lluvia > 0.0:
+			# Sigue la cabeza con ambas palmas. Los codos se abren hacia adelante y afuera.
+			var sitio := Vector3(lado * .065, .324 + .01 * lado, .077 + lado * .036)
+			var palma: Vector3 = a.cabeza.transform * sitio
+			_alcanzar(a, i, lluvia, palma, Vector3(lado * .88, 0, 1))
+		elif a.mopa and reposo == "trapear" and qw > 0:
+			var punto_mopa := MANGO_ARRIBA.lerp(MANGO_ABAJO, .14 if i == 0 else .32)
+			_alcanzar(a, i, qw, a.cuerpo.to_local(a.mopa.to_global(punto_mopa)), Vector3(lado * .5, -1, -.2))
 
 
 # El pie que pisa no se mueve del piso: en curvas, al arrancar o frenar, girando en el lugar, reculando o
@@ -2392,20 +2412,18 @@ func _clavar(a: Actor, i: int, ciclo: float, z: float, lev: float, dt: float) ->
 
 
 # Dos segmentos rígidos, del hombro al codo y del codo a la palma.
-# El codo cae por su peso, apenas abierto hacia afuera para no atravesar el torso.
-func _agarre(a: Actor, i: int, peso: float):
+# El polo guía el codo según el gesto. El destino se expresa en coordenadas del torso.
+func _alcanzar(a: Actor, i: int, peso: float, destino: Vector3, polo: Vector3):
 	var hombro := a.brazos[i]
 	var codo := a.codos[i]
 	var mano := a.munecas[i]
-	var punto := MANGO_ARRIBA.lerp(MANGO_ABAJO, .14 if i == 0 else .32)
-	var hasta := a.cuerpo.to_local(a.mopa.to_global(punto)) - hombro.position
+	var hasta := destino - hombro.position
 	var palma := Vector3.DOWN * .08
 	var largo := codo.position.length()
 	var antebrazo := mano.position.length() + palma.length()
 	var coseno := (hasta.length_squared() - largo * largo - antebrazo * antebrazo) / (2 * largo * antebrazo)
 	var flexion := Basis(Vector3.RIGHT, -acos(clampf(coseno, -1.0, 1.0)))
 	var direccion := hasta.normalized()
-	var polo := Vector3(.5 if i else -.5, -1, -.2)
 	var normal := direccion.cross(polo).normalized()
 	var desde := (codo.position + flexion * (mano.position + palma)).normalized()
 	var alinear := Basis(Quaternion(desde, direccion))
