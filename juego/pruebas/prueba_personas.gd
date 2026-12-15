@@ -87,13 +87,20 @@ func ejecutar():
 	var mopa: Node3D = gente._actores.nico.mopa
 	var minimo := 1.0
 	var maximo := -1.0
+	var agarre := 0.0
 	for i in 100:
 		gente._process(1.0 / 30.0)
+		if i > 20:
+			for mano: Node3D in gente._actores.nico.munecas:
+				var palma := mopa.to_local(mano.to_global(Vector3.DOWN * .08))
+				var punto := Geometry3D.get_closest_point_to_segment(palma, gente.MANGO_ARRIBA, gente.MANGO_ABAJO)
+				agarre = maxf(agarre, palma.distance_to(punto))
 		for lado in [-.22, .22]:
 			var y := mopa.to_global(Vector3(lado, -.87, .92)).y
 			minimo = minf(minimo, y)
 			maximo = maxf(maximo, y)
 	validar(minimo >= 0.0 and maximo < .003, "secador a ras del piso")
+	validar(agarre < .005, "ambas manos en el mango, error máximo %.4f m" % agarre)
 	gente.ocultar("nico")
 	# Ubicar es instantáneo.
 	gente.ubicar("mariana", Vector3(1, 0, 2), .7)

@@ -114,6 +114,8 @@ var charla_viaje := false
 var mirado_renault := false
 var consulte_vale := false
 var le_pregunte := false
+var anuncie_relevo := false
+var protegi_vale := false
 var callado := false
 var revelo_el := false
 var encaro := false
@@ -264,7 +266,7 @@ func elegir_modo(opcion: String):
 		return
 	jugar()
 	if opcion == Copy.t("portada.explorar_estacion"):
-		hud.aviso(Copy.t("guia.explorar.teclas"), 6)
+		hud.aviso(Copy.t("guia.explorar.teclas", {"movimiento": j.nico.movimiento}), 6)
 	else:
 		activo = true
 		hud.atajo.text = Copy.t("guia.historia.atajos")
@@ -381,16 +383,16 @@ func puede_avanzar(listo: bool, margen: float) -> bool:
 const CLIMA := {
 	"partida": ["tension_drone", "golpe_tension", true],
 	"monitor": ["tension_drone", "", true],
-	"regresa": ["tension_pulso", "revelacion", true],
+	"regresa": ["", "", false],
 	"visita": ["tension_cuerdas", "", true],
 	"agua": ["tension_cuerdas", "", true],
 	"termo": ["tension_cuerdas", "", true],
 	"llamada": ["tension_pulso", "", true],
 	"perdida": ["tension_pulso", "respiracion", true],
 	"duda": ["tension_pulso", "", true],
-	"espera": ["tension_drone", "", true],
+	"espera": ["", "", false],
 	"alarma": ["tension_pulso", "latido_rapido", true],
-	"golpes": ["tension_pulso", "golpe_tension", true],
+	"golpes": ["", "", false],
 	"entrada": ["tension_pulso", "respiracion", true],
 	"refugio": ["tension_drone", "", true],
 	"ayuda": ["tension_drone", "", true],
@@ -404,6 +406,7 @@ func ambientar(nueva: String):
 	var clima: Array = CLIMA.get(nueva, ["", "", false])
 	audio.tension(clima[0])
 	audio.tubos_tensos(clima[2])
+	audio.escucha(nueva)
 	if clima[1] != "":
 		audio.cuerpo(clima[1])
 	if nueva == "espera":
@@ -627,7 +630,7 @@ func caminar(id: String, camino: Array, angulo: float = 0.0):
 func relevo():
 	gente.ubicar("sergio", SERGIO, -.15)
 	gente.vigilar("sergio", j.nico.cam, true)
-	cambio("relevo", "", Copy.t("relevo.teclas"))
+	cambio("relevo", "", Copy.t("relevo.teclas", {"movimiento": j.nico.movimiento}))
 
 
 func despedir_sergio():
@@ -1194,11 +1197,22 @@ func responder(i: int):
 					"f100", Copy.t("quien.hombre"), Copy.t("madrugada.f100"), [Copy.t("madrugada.f100.r1")], "hombre"
 				)
 			else:
-				seguir_duda(i == 1)
+				pedir_duplicado(i == 1)
 		"f100":
-			# Le tocó un dato que no debía tener: se pega al vidrio y no lo suelta.
-			seguir_duda(false)
-			gente.acercarse_vidrio("hombre", PANO)
+			pedir_duplicado(false)
+		"duplicado":
+			protegi_vale = i == 1
+			medir("vale:encargado" if protegi_vale else "vale:carpeta")
+			var linea := Copy.t("madrugada.insiste_encargado") if protegi_vale else Copy.t("madrugada.insiste_carpeta")
+			hablar("insiste", Copy.t("quien.hombre"), linea,
+				[Copy.t("madrugada.insiste.r1"), Copy.t("madrugada.insiste.r2")], "hombre")
+		"insiste":
+			var linea := Copy.t("madrugada.firma") if i == 0 else Copy.t("madrugada.espera_afuera")
+			hablar("soltar_vale", Copy.t("quien.hombre"), linea, [Copy.t("madrugada.soltar_vale.r1")], "hombre")
+		"soltar_vale":
+			seguir_duda(anuncie_relevo)
+			if encaro:
+				gente.acercarse_vidrio("hombre", PANO)
 		"puerta":
 			if i == 0:
 				responder_puerta()
@@ -1623,9 +1637,21 @@ func resumen_ritmo() -> String:
 	return "\n".join(lineas)
 
 
+## Hay que entretenerlo para que ella salga. El hombre quiere una prueba de la hora:
+## el duplicado del mismo vale que aprendimos a hacer con Mariana en el primer turno.
+func pedir_duplicado(relevo: bool):
+	anuncie_relevo = relevo
+	var linea := Copy.t("madrugada.duplicado")
+	if encaro:
+		linea = Copy.t("madrugada.duplicado_f100")
+	elif relevo:
+		linea = Copy.t("madrugada.duplicado_relevo")
+	hablar("duplicado", Copy.t("quien.hombre"), linea,
+		[Copy.t("madrugada.duplicado.r1"), Copy.t("madrugada.duplicado.r2")], "hombre")
+
+
 func seguir_duda(paso: bool):
 	cambio("espera", "03:29")
-	audio.compresor.stop()
 	if paso:
 		caminar("hombre", [Vector3(-.92, 0, -4.79)], -.81)
 	gente.ubicar("mariana", Vector3(11.31, 0, -.54), 0.0)
@@ -1865,9 +1891,22 @@ func avanzar(dt: float):
 			elif not playa.moviendo and tramo == 1:
 				gente.ubicar("hombre", CONDUCTOR, 0.0)
 				audio.play_fx("portazo", CONDUCTOR)
-				caminar("hombre", [PLAYA, Vector3(-1.46, 0, -5.08), VIDRIO])
+				# Rodea el Renault por delante de la vidriera, en dirección al baño.
+				# En la cámara se ve el desvío aunque Nico siga en la caja.
+				gente.andar("hombre", [PLAYA, Vector3(4.8, 0, -5.4), Vector3(10.9, 0, -5.4),
+					Vector3(11.13, 0, -4.5)], .73, 0.0)
 				tramo = 2
 			elif tramo == 2 and not gente.en_camino("hombre"):
+				gente.gesto("hombre", "senalar", Vector3(11.13, 2.23, -4.0))
+				audio.play_fx("nudillos", Vector3(11.13, 2.15, -4.05))
+				if hud.tiempo <= .3:
+					hud.aviso(Copy.t("madrugada.costado"), 4.0)
+				marca = reloj
+				tramo = 3
+			elif tramo == 3 and reloj > marca + 6.5:
+				gente.andar("hombre", [Vector3(10.9, 0, -5.4), Vector3(-1.46, 0, -5.08), VIDRIO], .98, 0.0)
+				tramo = 4
+			elif tramo == 4 and not gente.en_camino("hombre"):
 				audio.play_fx("nudillos", VIDRIO + Vector3.UP)
 				gente.vigilar("hombre", j.nico.cam, true)
 				cambio("visita", "", Copy.t("madrugada.alguien_golpea_ventanilla"))
@@ -2316,6 +2355,13 @@ func accion(id: String) -> bool:
 			return false
 		"hombre", "ventana":
 			match etapa:
+				"regresa":
+					if tramo == 3:
+						hud.aviso(Copy.t("madrugada.rejilla"))
+					elif tramo >= 2:
+						hud.aviso(Copy.t("madrugada.chofer"))
+					else:
+						hud.aviso(Copy.t("madrugada.vidrio_devolvia_propio"))
 				"visita":
 					hablar(
 						"agua",

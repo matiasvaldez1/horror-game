@@ -136,7 +136,44 @@ func ejecutar():
 	clic(a.controles.silencio)
 	verificar(AudioServer.is_bus_mute(0) and a.probar.disabled, "silenciar")
 	clic(a.controles.movimiento)
+	await process_frame
+	verificar(a.panel_teclas.visible, "abrir editor de teclas")
+	clic(a.esquemas[1])
 	verificar(j.nico.movimiento == "WASD + IJKL" and "IJKL" in j.hud.controles_pausa.text, "controles alternativos")
+	clic(a.teclas_botones[0])
+	tecla(KEY_E)
+	verificar(a.capturando == 0 and j.nico.teclas[0] == KEY_W, "E reservada para usar")
+	tecla(KEY_A)
+	verificar(a.capturando == 0 and j.nico.teclas[0] == KEY_W, "izquierda ya usa A")
+	esc()
+	verificar(a.capturando == -1 and a.panel_teclas.visible, "Esc cancela la captura")
+	var asignar := [KEY_UP, KEY_J, KEY_K, KEY_L]
+	for i in 4:
+		clic(a.teclas_botones[i])
+		tecla(asignar[i])
+		verificar(j.nico.teclas[i] == asignar[i] and a.capturando == -1, "tecla individual %d" % i)
+	verificar("↑ J K L" in j.hud.controles_pausa.text, "ayuda de pausa personalizada")
+	verificar(not a.teclas_validas([KEY_B, KEY_B, KEY_K, KEY_DOWN]), "repetida en disco")
+	verificar(not a.teclas_validas([KEY_W, KEY_E, KEY_S, KEY_D]), "reservada en disco")
+	verificar(not a.teclas_validas([KEY_A]), "lista incompleta")
+	var direcciones := [Vector3.FORWARD, Vector3.LEFT, Vector3.BACK, Vector3.RIGHT, Vector3.ZERO]
+	var codigos := asignar + [KEY_W]
+	for i in codigos.size():
+		var evento := InputEventKey.new()
+		evento.keycode = codigos[i]
+		evento.physical_keycode = codigos[i]
+		evento.pressed = true
+		Input.parse_input_event(evento)
+		Input.flush_buffered_events()
+		verificar(j.nico.direccion_marcha() == direcciones[i], "marcha con %d" % codigos[i])
+		verificar(j.nico.direccion_mirada() == Vector2.ZERO, "la tecla no mueve la cámara")
+		var soltar := evento.duplicate() as InputEventKey
+		soltar.pressed = false
+		Input.parse_input_event(soltar)
+		Input.flush_buffered_events()
+	await foto("teclas")
+	esc()
+	verificar(a.visible and not a.panel_teclas.visible and a.controles.movimiento.has_focus(), "volver a Ajustes")
 	clic(a.controles.intensidad, .4)
 	verificar(j.nico.intensidad_balanceo > .25 and j.nico.intensidad_balanceo < .55, "balanceo graduable")
 	clic(a.controles.lineas)
@@ -171,7 +208,12 @@ func ejecutar():
 	verificar(a.valores.Master == nivel and AudioServer.is_bus_mute(0) and not j.nico.balanceo, "persistencia")
 	verificar(a.valores.calidad == "Baja" and j.vista.size == Vector2i(432, 243), "persistencia de la calidad")
 	verificar(
-		j.nico.movimiento == "WASD + IJKL" and a.valores.lineas and j.pantalla.material != null,
+		(
+			j.nico.teclas == asignar
+			and j.nico.movimiento == "↑ J K L"
+			and a.valores.lineas
+			and j.pantalla.material != null
+		),
 		"persistencia de controles y filtro"
 	)
 	verificar(j.luces.nivel == "bajo" and not j.luces.env.glow_enabled, "las luces arrancan con la calidad guardada")
@@ -220,6 +262,9 @@ func ejecutar():
 	for b in a.get_children():
 		if b is Button and b.text == "Restablecer":
 			clic(b)
+	verificar(
+		j.nico.teclas == [KEY_W, KEY_A, KEY_S, KEY_D] and "WASD" in j.hud.controles_pausa.text, "restablecer movimiento"
+	)
 	verificar(a.valores == a.iniciales() and not AudioServer.is_bus_mute(0), "restablecer")
 	verificar(j.vista.size == Vector2i(576, 324) and j.clima._rayo.shadow_enabled, "restablecer la calidad")
 	verificar(j.luces.nivel == "alto" or a.valores.calidad != "Alta", "restablecer las luces")

@@ -262,6 +262,8 @@ var _inside := true
 var puertas: Dictionary = {}
 var _abertura := 0.0
 var _aislado := 0.0
+var _espera := false
+var _recorte := 0.0
 var compresor: AudioStreamPlayer3D
 var canilla: AudioStreamPlayer3D
 var _rain: AudioStreamPlayer
@@ -504,21 +506,24 @@ func _process(delta: float) -> void:
 	if _inside:
 		for id in puertas:
 			var d: Dictionary = puertas[id]
-			if d.abierta:
+			# Una puerta del baño abierta no deja entrar lluvia por la chapa del depósito.
+			if d.abierta and id == _salida(p):
 				var distancia := p.distance_to((d.area as Node3D).global_position)
 				paso = maxf(paso, 1.0 - smoothstep(1.0, 5.0, distancia))
-	var al_fondo := _inside and p.x >= 5.0
+	var al_fondo := _inside and (p.x >= 5.0 or p.x < -5.0)
 	_abertura = move_toward(_abertura, paso, delta * 1.9)
 	_aislado = move_toward(_aislado, 1.0 if al_fondo else 0.0, delta * 1.4)
 	var target := .42 * _abertura if _inside else 1.0
 	var pared := _aislado * (1.0 - _abertura)
+	_recorte = move_toward(_recorte, 1.0 if _espera else 0.0, delta * (.32 if _espera else .8))
+	_tubos.volume_db -= 12.0 * _recorte
 	compresor.volume_db = -18.0 - 9.0 * _aislado
 	_motor.attenuation_filter_cutoff_hz = lerpf(6800, 1600, pared)
 	_truck.attenuation_filter_cutoff_hz = lerpf(6100, 1200, pared)
 	_wet_mix = move_toward(_wet_mix, target, delta * 1.45)
 	# Medido en la caja: con -14/-18 la lluvia tapaba la radio (8 dB arriba) y las voces (6 dB); con 4 dB menos queda a la par.
-	_rain.volume_db = -18.0 + lluvia_db + linear_to_db(maxf(0.001, _wet_mix))
-	_window.volume_db = -22.0 - 5.0 * pared + lluvia_db * 0.8 + linear_to_db(maxf(0.001, 1.0 - _wet_mix))
+	_rain.volume_db = -18.0 - 6.0 * _recorte + lluvia_db + linear_to_db(maxf(0.001, _wet_mix))
+	_window.volume_db = -22.0 - 9.0 * _recorte - 5.0 * pared + lluvia_db * 0.8 + linear_to_db(maxf(0.001, 1.0 - _wet_mix))
 	# Afuera el viento suena entero; adentro llega grave y tapado por los vidrios.
 	_viento.volume_db = GAIN.clima_viento + linear_to_db(maxf(0.0005, viento * _wet_mix))
 	_viento_adentro.volume_db = GAIN.clima_viento_adentro + linear_to_db(maxf(0.0005, viento * (1.0 - _wet_mix)))
@@ -535,7 +540,7 @@ func _physics_process(delta: float):
 	var pared := _aislado * (1.0 - _abertura)
 	if _truck.playing:
 		_truck.global_position.x += CAMION_VEL * delta
-		_truck.volume_db = lerpf(-17.0, -11.0, _wet_mix) - 4.0 * pared
+		_truck.volume_db = lerpf(-17.0, -11.0, _wet_mix) - 4.0 * pared - 9.0 * _recorte
 		# Un Doppler simple: más agudo mientras se acerca, más grave cuando se aleja.
 		var hacia := (_player.global_position - _truck.global_position).normalized()
 		_truck.pitch_scale = 343.0 / (343.0 - CAMION_VEL * hacia.x)
@@ -609,6 +614,23 @@ func voz(quien: String) -> void:
 	if _letra.stream != _letras[quien]:
 		_letra.stream = _letras[quien]
 	_letra.play()
+
+
+func _salida(p: Vector3) -> String:
+	if p.x < -5.0:
+		return ""
+	if p.x < 5.0:
+		return "frente"
+	return "bano" if p.x > 9.0 else "servicio"
+
+
+## Antes de la alarma se alejan los fondos. Ni el teléfono ni los pasos pasan por este recorte.
+func escucha(etapa: String):
+	_espera = etapa == "espera"
+	if _espera:
+		compresor.stop()
+	elif etapa in ["turno", "planilla"] and not compresor.playing:
+		compresor.play()
 
 
 ## Deja sonando una sola capa de tensión (o ninguna con ""). El cruce dura unos segundos.

@@ -500,6 +500,10 @@ func _mano(codo: Node3D, lado: int, piel: String) -> Node3D:
 	return muneca
 
 
+const MANGO_ARRIBA := Vector3(0, .55, .22)
+const MANGO_ABAJO := Vector3(0, -.84, .92)
+
+
 # Chomba de la estación con la franja naranja y el secador de piso.
 func _uniforme(a: Actor):
 	var p := Pieza.new()
@@ -508,8 +512,8 @@ func _uniforme(a: Actor):
 	p.terminar(a.cuerpo, _material, true)
 	# El secador apoya en el piso y gira con los brazos, sin heredar el ladeo de la pelvis.
 	a.mopa = _articulacion(a.pelvis.get_parent(), Vector3(0, .871, 0))
-	var arriba := Vector3(0, .55, .22)
-	var abajo := Vector3(0, -.84, .92)
+	var arriba := MANGO_ARRIBA
+	var abajo := MANGO_ABAJO
 	var eje := (arriba - abajo).normalized()
 	var frente := Vector3.RIGHT.cross(eje).normalized()
 	var palo := _articulacion(a.mopa, (arriba + abajo) * .5)
@@ -1921,7 +1925,14 @@ func _animar(a: Actor, dt: float):
 		a.llavero.rotation = _resorte(a, "llavero", hamaca, dt, 1.7, .3)
 	if a.rebote:
 		var charla := maxf(v, 1.0 if a.mira != null else 0.0)
-		a.rebote.light_energy = move_toward(a.rebote.light_energy, RELLENO[a.id] * (.3 + .7 * charla), dt * .8)
+		var energia: float = RELLENO[a.id] * (.3 + .7 * charla)
+		# Bajo los tubos de la caja ya le llega luz a la cara. El relleno de la
+		# marquesina le borraba la nariz a Mariana mientras pedía el despertador.
+		if a.id == "mariana":
+			var p := a.raiz.global_position
+			var borde := maxf(absf(p.x) - 4.8, absf(p.z - .5) - 4.3)
+			energia *= lerpf(.12, 1.0, smoothstep(-.5, .5, borde))
+		a.rebote.light_energy = move_toward(a.rebote.light_energy, energia, dt * .8)
 		a.rebote.visible = a.rebote.light_energy > .01
 	# Cada uno gesticula a su modo; Mariana, además, escucha de brazos cruzados.
 	var estilo: String = _animo(a, "manos")
@@ -2004,6 +2015,33 @@ func _animar(a: Actor, dt: float):
 		a.codos[i].rotation = _resorte(a, "codo%d" % i, codo, dt, 3.8, .6)
 		a.munecas[i].rotation = _resorte(a, "muneca%d" % i, muneca, dt, 4.5, .55)
 		a.brazos[i].position.y = .492 + _resorte(a, "hombro%d" % i, Vector3(sube, 0, 0), dt, 4.0, .7).x
+
+		if a.mopa and reposo == "trapear" and qw > 0:
+			_agarre(a, i, qw)
+
+
+# Dos segmentos rígidos, del hombro al codo y del codo a la palma.
+# El codo cae por su peso, apenas abierto hacia afuera para no atravesar el torso.
+func _agarre(a: Actor, i: int, peso: float):
+	var hombro := a.brazos[i]
+	var codo := a.codos[i]
+	var mano := a.munecas[i]
+	var punto := MANGO_ARRIBA.lerp(MANGO_ABAJO, .14 if i == 0 else .32)
+	var hasta := a.cuerpo.to_local(a.mopa.to_global(punto)) - hombro.position
+	var palma := Vector3.DOWN * .08
+	var largo := codo.position.length()
+	var antebrazo := mano.position.length() + palma.length()
+	var coseno := (hasta.length_squared() - largo * largo - antebrazo * antebrazo) / (2 * largo * antebrazo)
+	var flexion := Basis(Vector3.RIGHT, -acos(clampf(coseno, -1.0, 1.0)))
+	var direccion := hasta.normalized()
+	var polo := Vector3(.5 if i else -.5, -1, -.2)
+	var normal := direccion.cross(polo).normalized()
+	var desde := (codo.position + flexion * (mano.position + palma)).normalized()
+	var alinear := Basis(Quaternion(desde, direccion))
+	var giro := (alinear * Vector3.RIGHT).signed_angle_to(normal, direccion)
+	hombro.basis = hombro.basis.slerp(Basis(direccion, giro) * alinear, peso)
+	codo.basis = codo.basis.slerp(flexion, peso)
+	mano.basis = mano.basis.slerp(Basis.IDENTITY, peso)
 
 
 # Las sílabas que ya llegaron abren la boca, cada una con su vocal; algunas marcan un golpe de la frase.

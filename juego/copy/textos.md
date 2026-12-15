@@ -127,9 +127,9 @@ Yo tenía diecinueve años y hacía tres semanas que trabajaba en la YPN del kil
 
 Esa noche era distinta. Sergio se iba a dormir a la casa de atrás y la estación quedaba para mí. Me había dicho que a la madrugada no pasa nada: algún camión, un micro que para a mear, alguno que se perdió buscando Tres Arroyos. Que con la lista y el mate la noche se iba sola.
 
-Le creí. A esa hora ya sabía cobrar.
+A las doce y cuarenta y ocho me llamó a la caja.
 
-Eso creía.
+Ya tenía puesta la campera.
 
 `intro.continuar`
 E   Continuar
@@ -140,7 +140,7 @@ E   Continuar
 Sergio espera del otro lado del mostrador y se va.
 
 `relevo.teclas`
-WASD   Caminar      Mouse   Mirar
+{movimiento}   Caminar      Mouse   Mirar
 
 `relevo.nico_veni_cachito`
 —Nico. Vení un cachito, que me voy.
@@ -155,7 +155,7 @@ Vale, patente, copia.
 
 `relevo.rel_lista`
 > Sergio
-Te dejé la lista ahí, pegada al lado de la caja. Lo de arriba no puede faltar. Lo demás, si te da el tiempo.
+Te dejé la lista ahí, pegada al lado de la caja. Primero la basura y el piso. Antes de cerrar, reponé y medí los tanques.
 
 `relevo.rel_lista.r1`
 > responde Nico
@@ -1875,6 +1875,18 @@ El cuaderno no estaba ahí. ¿O sí?
 `inquietud.ripio`
 Pasos en el ripio, atrás del local. Chiquito no ladró.
 
+`inquietud.motor_ida`
+Un motor regulando despacito, como si buscara la entrada.
+
+`inquietud.motor_vuelta`
+Otra vez ese motor. Esta vez venía del otro lado.
+
+`inquietud.motor_solo`
+El motor bajó de vueltas justo al pasar por el frente.
+
+`inquietud.apaga`
+[ Se cerró una puerta del lado de la banquina ]
+
 `inquietud.banquina.se_va`
 Prendió las luces y se fue, despacio.
 
@@ -2120,6 +2132,63 @@ No. —Se quedó mirándome sin parpadear—. ¿Quién te habló de una F-100?
 `madrugada.f100.r1`
 > responde Nico
 Nadie. Pregunto.
+
+`madrugada.rejilla`
+Estaba parado abajo de la rejilla del baño, con el oído contra la pared.
+
+`madrugada.chofer`
+Del auto se había bajado un tipo solo. No llegaba a ver quién iba atrás.
+
+`madrugada.costado`
+[ Golpes del lado del baño ]
+
+`madrugada.duplicado`
+> El hombre
+Bueno, maestro. Antes de que me olvide, me falta la copia del vale. El del Renault. ¿Me lo pasás por abajo?
+
+`madrugada.duplicado_f100`
+> El hombre
+Ni idea de qué me hablás. Buscame el vale del Renault, dale. En la copia que te quedaste figura la hora, ¿no?
+
+`madrugada.duplicado_relevo`
+> El hombre
+Mejor. Así le preguntamos a los dos. ¿Me das un duplicado del vale del Renault? En la copia de ella no se lee la hora.
+
+`madrugada.duplicado.r1`
+> responde Nico
+Lo guardé con los del taller. Tendría que buscarlo.
+
+`madrugada.duplicado.r2`
+> responde Nico
+Los duplicados los da el encargado.
+
+`madrugada.insiste_encargado`
+> El hombre
+Sergio me dijo que te lo pidiera a vos. Llamalo a la casa si querés. Decile que soy el que lo llamó por la chica.
+
+`madrugada.insiste_carpeta`
+> El hombre
+En la carpeta azul. Ahí los guardan ustedes. Mirá que yo cargaba acá cuando vos todavía ibas a la escuela.
+
+`madrugada.insiste.r1`
+> responde Nico
+Primero necesito la firma de ella. ¿La llamás?
+
+`madrugada.insiste.r2`
+> responde Nico
+Esperá afuera. Ahora te averiguo.
+
+`madrugada.firma`
+> El hombre
+Te dije que está durmiendo. ¿Para qué la vamos a despertar? Si querés te firmo yo, que tengo la misma letra.
+
+`madrugada.espera_afuera`
+> El hombre
+Acá te espero. No voy a ir a ningún lado. Total, desde acá veo las dos puertas.
+
+`madrugada.soltar_vale.r1`
+> responde Nico
+Dame un minuto, entonces.
 
 `madrugada.no_ibas_despertar`
 —¿No la ibas a despertar a las tres y media?
@@ -2396,9 +2465,9 @@ SEGUÍ TRABAJANDO
 Todavía cobro de noche. Cuando golpean dos veces, tardo en abrir.
 
 `final.diario.cuerpo`
-Su familia pidió colaboración para dar con el paradero de Mariana E., de 34 años. Fue vista por última vez el martes a la noche en una estación de servicio del kilómetro 412. Viajaba en un Renault 9 blanco, patente BXR 406.
+Su familia pidió colaboración para dar con el paradero de Mariana E., de 34 años. Fue vista por última vez en la madrugada del martes 14 en una estación de servicio del kilómetro 412. Viajaba en un Renault 9 blanco, patente BXR 406.
 
-Su ex pareja declaró que esa noche ella siguió viaje sola. La causa fue caratulada como averiguación de paradero.
+Su expareja declaró que esa noche ella siguió viaje sola. La causa fue caratulada como averiguación de paradero.
 
 `final.diario.regional`
 EL REGIONAL
@@ -3001,7 +3070,7 @@ FALTA
 Lo que muestra Tab antes de las 02:05 y los textos de [E] que pone la historia.
 
 `guia.explorar.teclas`
-WASD   Caminar       E   Usar       Tab   Ronda       Esc   Pausa
+{movimiento}   Caminar       E   Usar       Tab   Ronda       Esc   Pausa
 
 `guia.historia.atajos`
 C  Celular   ·   Tab  Turno
@@ -3421,6 +3490,33 @@ Brillo
 
 `ajustes.movimiento`
 Teclas para caminar
+
+`ajustes.avanzar`
+Avanzar
+
+`ajustes.izquierda`
+Ir a la izquierda
+
+`ajustes.retroceder`
+Retroceder
+
+`ajustes.derecha`
+Ir a la derecha
+
+`ajustes.teclas_ayuda`
+Elegí una dirección para asignarle una letra o una flecha.
+
+`ajustes.teclas_pedir`
+Pulsá la tecla que querés usar. Esc cancela el cambio.
+
+`ajustes.teclas_reservada`
+Tecla no disponible. Probá con otra letra o flecha, o cancelá con Esc.
+
+`ajustes.teclas_repetida`
+Otra dirección usa esa tecla. Probá con una distinta o cancelá con Esc.
+
+`ajustes.teclas_esquemas`
+ESQUEMAS RÁPIDOS
 
 `ajustes.retro`
 Líneas de TV

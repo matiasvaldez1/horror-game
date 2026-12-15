@@ -46,6 +46,21 @@ func ejecutar():
 	j.edificio.puertas.servicio.abierta = false
 	s._process(1.0)
 	verificar(is_equal_approx(s._wet_mix, cerrada), "se atenúa al cerrar")
+	j.edificio.puertas.bano.abierta = true
+	s._process(1.0)
+	verificar(is_equal_approx(s._wet_mix, cerrada), "el baño no abre el depósito a la lluvia")
+	s.lluvia_db = 4.0
+	s._process(1.0)
+	var lluvia: float = s._window.volume_db
+	s.escucha("espera")
+	s._process(4.0)
+	verificar(not s.compresor.playing, "la heladera corta antes de los pasos")
+	verificar(s._window.volume_db < lluvia - 8, "cede la lluvia incluso en tormenta")
+	for etapa in ["espera", "golpes"]:
+		verificar(h.CLIMA[etapa][0] == "" and h.CLIMA[etapa][1] == "", "sin música ni acento en " + etapa)
+	s.escucha("planilla")
+	s._process(2.0)
+	verificar(s.compresor.playing and is_equal_approx(s._window.volume_db, lluvia), "se recupera el ambiente")
 	await j.apagar_audio_de_prueba()
 	print("REGISTRO | fallos ", fallos)
 	quit(int(fallos > 0))

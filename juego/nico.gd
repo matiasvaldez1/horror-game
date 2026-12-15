@@ -9,6 +9,8 @@ var enfocar := false
 var balanceo := true
 var intensidad_balanceo := 1.0
 var movimiento := "WASD"
+const GIROS := {KEY_RIGHT: Vector2.RIGHT, KEY_LEFT: Vector2.LEFT, KEY_DOWN: Vector2.DOWN, KEY_UP: Vector2.UP}
+var teclas: Array = [KEY_W, KEY_A, KEY_S, KEY_D]
 var campo_visual := 65.0
 ## Lo que un gesto (el sorbo del mate) suma a la mirada: cabeceo y giro en radianes, cierre del lente
 ## en grados. Se aplica como diferencia: el mouse sigue mandando y al volver a cero queda como estaba.
@@ -65,12 +67,27 @@ func eje(pos, neg) -> float:
 	return float(Input.is_physical_key_pressed(pos)) - float(Input.is_physical_key_pressed(neg))
 
 
-func caminar(dt: float):
-	var marcha := Vector3(eje(KEY_D, KEY_A), 0, eje(KEY_S, KEY_W)).normalized()
+func direccion_marcha() -> Vector3:
+	var marcha := Vector3(eje(teclas[3], teclas[1]), 0, eje(teclas[2], teclas[0])).normalized()
 	if movimiento == "WASD + IJKL":
 		marcha = (marcha + Vector3(eje(KEY_L, KEY_J), 0, eje(KEY_K, KEY_I))).normalized()
 	elif movimiento == "WASD + ↑↓←→":
 		marcha = (marcha + Vector3(eje(KEY_RIGHT, KEY_LEFT), 0, eje(KEY_DOWN, KEY_UP))).normalized()
+	return marcha
+
+
+func direccion_mirada() -> Vector2:
+	if movimiento == "WASD + ↑↓←→":
+		return Vector2.ZERO
+	var giro := Vector2.ZERO
+	for k in GIROS:
+		if k not in teclas and Input.is_physical_key_pressed(k):
+			giro += GIROS[k]
+	return giro
+
+
+func caminar(dt: float):
+	var marcha := direccion_marcha()
 	var velocidad := 3.65 if Input.is_key_pressed(KEY_SHIFT) else 2.04
 	if enfocar:
 		velocidad = 1.23
@@ -92,8 +109,7 @@ func caminar(dt: float):
 	var mov := sin(fase * 2.0) * .014 * intensidad_balanceo if paso > .001 and balanceo and not enfocar else 0.0
 	cam.position.y = lerpf(cam.position.y, altura + mov, minf(dt * 15, 1.0))
 	cam.fov = move_toward(cam.fov, (37.0 if enfocar else campo_visual) - _gesto_puesto.z, dt * 145)
-	if movimiento != "WASD + ↑↓←→":
-		mirar(Vector2(eje(KEY_RIGHT, KEY_LEFT), eje(KEY_DOWN, KEY_UP)) * dt * 1.97 / sensibilidad)
+	mirar(direccion_mirada() * dt * 1.97 / sensibilidad)
 
 
 func apuntar(excluir: RigidBody3D = null) -> CollisionObject3D:

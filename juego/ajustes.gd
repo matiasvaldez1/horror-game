@@ -15,6 +15,7 @@ const INICIAL := {
 	"calibrado": false,
 	"lineas": false,
 	"movimiento": "WASD",
+	"teclas": [KEY_W, KEY_A, KEY_S, KEY_D],
 	"intensidad": 100,
 	"balanceo": true,
 	"pantalla": false,
@@ -39,6 +40,14 @@ var NOMBRES := [
 	Copy.t("ajustes.alertas")
 ]
 const MOVIMIENTOS := ["WASD", "WASD + IJKL", "WASD + ↑↓←→"]
+const PERSONAL := "personal"
+const FLECHAS := {KEY_UP: "↑", KEY_LEFT: "←", KEY_DOWN: "↓", KEY_RIGHT: "→"}
+const RESERVADAS := [KEY_E, KEY_C, KEY_Q, KEY_R, KEY_T, KEY_Z, KEY_X]
+var panel_teclas: ColorRect
+var teclas_botones: Array[Button] = []
+var esquemas: Array[Button] = []
+var ayuda_teclas: Label
+var capturando := -1
 var filtro: ShaderMaterial
 const COBRE := Color("#f2ac6c")
 const CREMA := Color("#f0e6d1")
@@ -76,7 +85,9 @@ func cargar(juego):
 				valor = clampi(valor, rango.x, rango.y)
 			if clave == "letra" and valor not in j.hud.ESCALAS:
 				continue
-			if clave == "movimiento" and valor not in MOVIMIENTOS:
+			if clave == "teclas" and not teclas_validas(valor):
+				continue
+			if clave == "movimiento" and valor != PERSONAL and valor not in MOVIMIENTOS:
 				continue
 			if clave == "calidad" and valor not in CALIDADES:
 				continue
@@ -135,8 +146,9 @@ func aplicar():
 	j.nico.sensibilidad = valores.sensibilidad / 10000.0
 	j.nico.balanceo = valores.balanceo
 	j.nico.intensidad_balanceo = valores.intensidad / 100.0
-	j.nico.movimiento = valores.movimiento
-	j.hud.actualizar_controles(valores.movimiento)
+	j.nico.teclas = valores.teclas if valores.movimiento == PERSONAL else INICIAL.teclas
+	j.nico.movimiento = nombre_movimiento()
+	j.hud.actualizar_controles(j.nico.movimiento)
 	aplicar_pantalla()
 	j.nico.campo_visual = valores.campo
 	j.nico.cam.fov = j.nico.campo_visual
@@ -237,8 +249,109 @@ func cambiar_letra():
 	cambiar("letra", nombres[(nombres.find(valores.letra) + 1) % nombres.size()])
 
 
-func cambiar_movimiento():
-	cambiar("movimiento", MOVIMIENTOS[(MOVIMIENTOS.find(valores.movimiento) + 1) % MOVIMIENTOS.size()])
+## Los atajos de uso, celular, objetos y radio tienen acciones propias mientras Nico camina.
+func permitida(k: int) -> bool:
+	return k in FLECHAS or (k >= KEY_A and k <= KEY_Z and k not in RESERVADAS)
+
+
+func teclas_validas(teclas: Array) -> bool:
+	if teclas.size() != 4:
+		return false
+	for k in teclas:
+		if not k is int or not permitida(k) or teclas.count(k) != 1:
+			return false
+	return true
+
+
+func nombre_tecla(k: int) -> String:
+	return FLECHAS[k] if k in FLECHAS else OS.get_keycode_string(k)
+
+
+func nombre_movimiento() -> String:
+	if valores.movimiento != PERSONAL:
+		return valores.movimiento
+	return " ".join(valores.teclas.map(nombre_tecla))
+
+
+func abrir_teclas():
+	for control in get_children():
+		if control is Control:
+			control.visible = control == panel_teclas
+	mostrar_teclas()
+	teclas_botones[0].grab_focus()
+
+
+func cerrar_teclas():
+	capturando = -1
+	for control in get_children():
+		if control is Control:
+			control.visible = control != panel_teclas
+	controles.movimiento.grab_focus()
+
+
+func mostrar_teclas():
+	capturando = -1
+	for i in teclas_botones.size():
+		teclas_botones[i].text = nombre_tecla(j.nico.teclas[i])
+	for i in esquemas.size():
+		esquemas[i].text = ("✓  " if valores.movimiento == MOVIMIENTOS[i] else "") + MOVIMIENTOS[i]
+	ayuda_teclas.text = Copy.t("ajustes.teclas_ayuda")
+
+
+func escuchar_tecla(i: int):
+	mostrar_teclas()
+	capturando = i
+	teclas_botones[i].text = "…"
+	ayuda_teclas.text = Copy.t("ajustes.teclas_pedir")
+
+
+func _input(e: InputEvent):
+	if capturando < 0 or not is_visible_in_tree() or not e is InputEventKey or not e.pressed:
+		return
+	get_viewport().set_input_as_handled()
+	if e.echo:
+		return
+	if e.keycode == KEY_ESCAPE:
+		mostrar_teclas()
+		return
+	var k: int = e.physical_keycode if e.physical_keycode != KEY_NONE else e.keycode
+	if e.get_modifiers_mask() != 0 or not permitida(k) or e.keycode in RESERVADAS:
+		ayuda_teclas.text = Copy.t("ajustes.teclas_reservada")
+		return
+	var nuevas: Array = j.nico.teclas.duplicate()
+	nuevas[capturando] = k
+	if not teclas_validas(nuevas):
+		ayuda_teclas.text = Copy.t("ajustes.teclas_repetida")
+		return
+	valores.teclas = nuevas
+	cambiar("movimiento", PERSONAL)
+	mostrar_teclas()
+
+
+func montar_teclas():
+	panel_teclas = j.hud.rect(self, Vector2.ZERO, Vector2(1152, 648), Color("#060a0ef5"))
+	panel_teclas.mouse_filter = MOUSE_FILTER_STOP
+	panel_teclas.hide()
+	var marca := get_child_count()
+	j.hud.a_maquina(texto(Copy.t("ajustes.movimiento"), 330, 92, 530, 26))
+	var acciones := [
+		Copy.t("ajustes.avanzar"), Copy.t("ajustes.izquierda"), Copy.t("ajustes.retroceder"), Copy.t("ajustes.derecha")
+	]
+	for i in acciones.size():
+		texto(acciones[i], 330, 156 + i * 48, 290, 16)
+		teclas_botones.append(boton("", 650, 156 + i * 48, 172, escuchar_tecla.bind(i)))
+	ayuda_teclas = texto("", 330, 353, 492, 14, COBRE)
+	ayuda_teclas.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texto(Copy.t("ajustes.teclas_esquemas"), 330, 402, 492, 13, GRIS)
+	for i in MOVIMIENTOS.size():
+		var activar := func():
+			cambiar("movimiento", MOVIMIENTOS[i])
+			mostrar_teclas()
+		esquemas.append(boton("", 330 + i * 168, 440, 156, activar))
+	boton(Copy.t("ajustes.volver_esc"), 650, 519, 172, cerrar_teclas, true)
+	# Reusar tema y escala de Ajustes. El panel vive en la misma capa y el foco queda dentro.
+	for control in get_children().slice(marca):
+		control.reparent(panel_teclas, false)
 
 
 func cambiar_calidad():
@@ -270,6 +383,9 @@ func abrir():
 
 
 func cerrar():
+	if panel_teclas and panel_teclas.visible:
+		cerrar_teclas()
+		return
 	if j.dev:
 		j.dev.show()
 	muestra.stop()
@@ -312,6 +428,7 @@ func refrescar():
 		else:
 			controles[clave].set_value_no_signal(valor)
 			cifras[clave].text = str(valor) + ("°" if clave == "campo" else "" if clave == "sensibilidad" else "%")
+	controles.movimiento.text = nombre_movimiento()
 	controles.intensidad.editable = valores.balanceo
 	controles.intensidad.modulate.a = 1.0 if valores.balanceo else .4
 	var nombre: String = NOMBRES[j.sonido.CANALES.find(canal_prueba)]
@@ -442,7 +559,8 @@ func montar():
 	texto(Copy.t("ajustes.ajusta_volumen_probalo"), 116, 148, 425, 12, GRIS).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	probar = boton("", 309, 542, 178, escuchar)
 	texto(Copy.t("ajustes.movimiento"), 514, 542, 154)
-	controles["movimiento"] = boton("", 664, 542, 138, cambiar_movimiento)
+	controles["movimiento"] = boton("", 664, 542, 138, abrir_teclas)
 	boton(Copy.t("ajustes.restablecer"), 116, 542, 176, restablecer)
 	boton(Copy.t("ajustes.volver_esc"), 822, 542, 210, cerrar, true)
+	montar_teclas()
 	refrescar()

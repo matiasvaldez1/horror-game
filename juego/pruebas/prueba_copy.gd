@@ -114,7 +114,9 @@ func ejecutar():
 	var j = current_scene
 	j.ui.aceptada.emit(j.ui.opciones.find(Copy.t("portada.explorar_estacion")))
 	await create_timer(1.0).timeout
-	verificar(j.hud.texto.text.begins_with("WASD"), "el aviso de explorar sale del archivo: " + j.hud.texto.text)
+	verificar(
+		j.hud.texto.text.begins_with(j.nico.movimiento), "el aviso de explorar sale del archivo: " + j.hud.texto.text
+	)
 	verificar(Copy.faltantes.is_empty(), "ninguna clave faltante en juego: %s" % [Copy.faltantes.keys()])
 	print("COPY | textos ", textos.size(), " | usadas ", usadas.size(), " | fallos ", fallos)
 	await j.apagar_audio_de_prueba()

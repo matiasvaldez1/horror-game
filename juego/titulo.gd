@@ -26,8 +26,9 @@ const PLANOS := [
 		"fov": 36.0,
 		"adentro": false,
 		"nico": true,
-		"desde": [Vector3(1.2, 1.55, -8.8), Vector3(3.3, 1.1, -1.4)],
-		"hasta": [Vector3(1.5, 1.5, -7.8), Vector3(3.4, 1.05, -1.4)]
+		# Desde el segundo paño, el neón no tapa la cara de Nico cuando se agacha.
+		"desde": [Vector3(5.3, 1.78, -6.7), Vector3(3.75, .95, -1.8)],
+		"hasta": [Vector3(4.6, 1.74, -6.7), Vector3(3.72, .95, -1.8)]
 	},
 	{
 		"id": "auto",
@@ -230,7 +231,7 @@ func _siguiente():
 	gotas.visible = not p.adentro
 	foco.light_energy = 0.0
 	if p.get("nico", false) and j.gente._actores.has("nico"):
-		j.gente.ubicar("nico", Vector3(2.35, 0, -1.8), -2.3)
+		j.gente.ubicar("nico", Vector3(2.9, 0, -1.8), -2.3)
 		j.gente.reposo("nico", "trapear")
 	if p.get("auto", false):
 		coche.position = Vector3(51, 0, -21.2)

@@ -31,7 +31,7 @@ const EVENTOS := {
 ## Tope acumulado. El que explora mucho no agota el repertorio antes de conocer a Mariana.
 const ETAPAS := {"turno": 3, "descanso": 5, "tareas": 8}
 ## Segundos entre un evento y el siguiente (al azar en el rango) y antes del primero de la noche.
-const ENTRE := Vector2(54.0, 74.0)
+const ENTRE := Vector2(48.0, 65.0)
 const PRIMERO := 35.0
 ## Segundos sin estímulos que pide cada nivel, y la quietud larga que sube un punto la intensidad.
 const QUIETUD := [0.0, 14.0, 21.0, 29.0]
@@ -88,6 +88,8 @@ var _cuerpo := AnimatableBody3D.new()
 var _escondida := false
 var _brasa: MeshInstance3D
 var _motor: AudioStreamPlayer3D
+## Una cosa es escuchar el motor, otra poder reconocer la camioneta en la gomería.
+var identificadas := {}
 var _visto_t := 0.0
 var _sin_ver := 0.0
 var _quieta := 0.0
@@ -568,6 +570,12 @@ func disparar(id: String, forzado := false):
 			_arrancar("vuelta")
 		"banquina":
 			_estacionar()
+			if _nico().distance_to(BANQUINA) <= 35.0:
+				var portazo: AudioStreamPlayer3D = s.play_fx("portazo", BANQUINA + Vector3.UP)
+				if portazo:
+					portazo.unit_size = 17.0
+					decir("inquietud.apaga", Copy.t("inquietud.apaga"), 3.2, .3,
+						func(): return f100_estado == "banquina" and not vistos.has("banquina"), "banquina")
 		"luz_bano":
 			_prender(false)
 		"agua":
@@ -730,6 +738,7 @@ func _seguir_f100(dt: float):
 			_visto_t += dt
 			_sin_ver = 0.0
 			if _visto_t > 1.0:
+				identificadas["banquina"] = true
 				perceptible("banquina")
 		else:
 			_sin_ver += dt
@@ -740,14 +749,27 @@ func _seguir_f100(dt: float):
 			_faros_f100(true)
 			_motor_f100(true)
 			decir("inquietud.banquina.se_va", Copy.t("inquietud.banquina.se_va"), 3.5, 1.5)
-		elif (vistos.has("banquina") and _sin_ver > 20.0) or _sin_ver > 300.0:
+		elif (identificadas.has("banquina") and _sin_ver > 20.0) or _sin_ver > 300.0:
 			_guardar_f100()
 		return
+	# El motor baja de vueltas al pasar por el frente. Si Nico escucha el cambio
+	# de espaldas a la ruta, puede darse vuelta y alcanzar a verla.
+	if f100_estado in ["ida", "vuelta"]:
+		var id := "f100_" + f100_estado
+		_motor.pitch_scale = lerpf(.69, 1.04, smoothstep(11.0, 35.0, absf(centro.x)))
+		if (not visto and not vistos.has(id) and _motor.playing and absf(centro.x) < 18.0
+				and centro.distance_to(_nico()) < 32.0 and not estimulo()):
+			var frase := Copy.t("inquietud.motor_ida")
+			if f100_estado == "vuelta":
+				frase = Copy.t("inquietud.motor_vuelta") if vistos.has("f100_ida") else Copy.t("inquietud.motor_solo")
+			decir("motor_" + id, frase, 3.4, .1,
+				func(): return not vistos.has(id) and _motor.playing and not estimulo(), id)
 	if visto:
 		_visto_t += dt
-		if _visto_t > 1.2 and f100_estado in ["ida", "vuelta"] and not vistos.has("f100_" + f100_estado):
+		if _visto_t > 1.2 and f100_estado in ["ida", "vuelta"] and not identificadas.has("f100_" + f100_estado):
+			identificadas["f100_" + f100_estado] = true
 			perceptible("f100_" + f100_estado)
-			if f100_estado == "vuelta" and vistos.has("f100_ida"):
+			if f100_estado == "vuelta" and identificadas.has("f100_ida"):
 				decir("inquietud.f100_vuelta", Copy.t("inquietud.f100_vuelta"), 4.0, .6)
 	var rumbo := -f100.global_transform.basis.z
 	rumbo.y = 0
@@ -911,7 +933,7 @@ func _ecos(dt: float):
 		_leyendo_libro = true
 	elif _leyendo_libro:
 		_leyendo_libro = false
-		if vistos.has("f100_ida") and vistos.has("f100_vuelta"):
+		if identificadas.has("f100_ida") and identificadas.has("f100_vuelta"):
 			decir("inquietud.eco.libro", Copy.t("inquietud.eco.libro"), 4.5, .8)
 	if not vistos.has("reflejo") or h.etapa not in ECO_MANOS or not libre():
 		return
@@ -930,11 +952,11 @@ func _ecos(dt: float):
 
 ## Un comentario de Nico, una sola vez por clave. Sale cuando no hay otro aviso en pantalla y se pierde
 ## si en seis segundos no encontró lugar (o si `cuando` deja de cumplirse).
-func decir(clave: String, texto: String, segundos: float, demora: float, cuando := Callable()):
+func decir(clave: String, texto: String, segundos: float, demora: float, cuando := Callable(), senal := ""):
 	if dichos.has(clave):
 		return
 	dichos[clave] = true
-	_cola.append({"texto": texto, "dura": segundos, "desde": _t + demora, "cuando": cuando})
+	_cola.append({"texto": texto, "dura": segundos, "desde": _t + demora, "cuando": cuando, "senal": senal})
 
 
 func _hablar():
@@ -952,6 +974,8 @@ func _hablar():
 		if cuando.is_valid() and not cuando.call():
 			continue
 		j.hud.aviso(c.texto, c.dura)
+		if c.senal != "":
+			perceptible(c.senal)
 		return
 
 
@@ -959,7 +983,8 @@ func _hablar():
 
 
 func estado() -> Dictionary:
-	return {"hechos": hechos.keys(), "vistos": vistos.keys(), "dichos": dichos.keys()}
+	return {"hechos": hechos.keys(), "vistos": vistos.keys(), "dichos": dichos.keys(),
+		"identificadas": identificadas.keys()}
 
 
 ## Al retomar a las 03:12: lo que pasó y lo que se vio sigue contando; lo que estaba en marcha se apaga.
@@ -967,8 +992,10 @@ func restaurar(d: Dictionary):
 	hechos.clear()
 	vistos.clear()
 	dichos.clear()
-	for clave in ["hechos", "vistos", "dichos"]:
-		var lista = d.get(clave, [])
+	identificadas.clear()
+	for clave in ["hechos", "vistos", "dichos", "identificadas"]:
+		# Antes de la señal sonora sólo se anotaban las F-100 vistas.
+		var lista = d.get(clave, d.get("vistos", []) if clave == "identificadas" else [])
 		if lista is Array:
 			for id in lista:
 				get(clave)[str(id)] = true
