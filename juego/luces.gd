@@ -1,0 +1,538 @@
+extends Node3D
+const Copy = preload("res://copy.gd")
+## Luz y reflejos con los trucos que admite Compatibility: glow y curva de tono en el Environment,
+## carteles emisivos con halo, un neón en la vidriera, el pavimento mojado con gotas en los charcos,
+## y un reflejo plano de baja resolución en los dos charcos grandes. Lo arma turno.gd después del
+## mundo; con `-- --sin-luces` no se construye.
+## Sin ReflectionProbe: Compatibility las admite (dos por malla), pero medidas en el shop sumaban
+## 1 ms, un tirón de ~450 ms al cargar (cada material compila su variante con sonda) y 260 MB de
+## atlas con el tamaño por defecto, para un brillo que casi no se ve en materiales tan rugosos.
+##
+## Calidad: el selector de Ajustes llama `j.luces.calidad("alto" | "medio" | "bajo")`.
+##   alto  = todo.
+##   medio = glow y charcos con gotas, sin reflejo plano (quedan los reflejos horneados).
+##   bajo  = sin glow, sin reflejo plano, sin gotas y sin las luces de color que suma este archivo.
+
+const NIVELES := ["alto", "medio", "bajo"]
+## Capa de render de lo que se ve en el reflejo plano. La cámara principal ve todas las capas.
+const CAPA_ESPEJO := 1 << 10
+## Luces de color que puede sumar este archivo, entre todas. Cada cartel lleva una como máximo.
+const TOPE_LUCES := 3
+## Omni en todo el mundo, contando las de los demás archivos: pasado esto no se suma ninguna.
+const TOPE_GLOBAL := 32
+## Metros desde la cámara a un charco grande para que valga la pena dibujar su reflejo.
+const DIST_ESPEJO := 10.0
+## Pavimento del playón: el mismo plano de playa.gd.
+const PISO := -0.003
+## Charcos: el rectángulo XZ que cubre la máscara y los dos grandes, que llevan reflejo plano.
+const ZONA_CHARCOS := Rect2(-8, -14, 16, 10)
+const CHARCOS_GRANDES := [Rect2(.1, -7.2, 3.0, 1.9), Rect2(-1.5, -12.7, 2.3, 3.3)]
+## Neón de la vidriera: dentro del paño grande del frente, colgado del travesaño.
+const NEON := Vector3(1.84, 1.86, -3.93)
+const ROJO_NEON := Color(3.4, .42, .5)
+const AZUL_NEON := Color(.42, 1.5, 3.4)
+const APAGADO := Color(.2, .07, .08)
+
+var j
+var g
+var nivel := "alto"
+var env: Environment
+var neon := Node3D.new()
+## Tramos del neón: [Label3D o MeshInstance3D, color encendido]. El último parpadea a veces.
+var tramos := []
+var luces_extra: Array[OmniLight3D] = []
+var espejo := SubViewport.new()
+var cam_espejo := Camera3D.new()
+var reflejo_activo := false
+var piso_mat: ShaderMaterial
+var mascara: ImageTexture
+var vidrio_mat: StandardMaterial3D
+var azar := RandomNumberGenerator.new()
+var _luz_neon: OmniLight3D
+var _zumbido: AudioStreamPlayer3D
+var _prox_parpadeo := 40.0
+var _parpadeo := 0.0
+var _t_tramo := 0.0
+var _tramo_prendido := true
+var _neon_prendido := true
+var _env_base := {}
+var _calentador: SubViewport
+var _cuadros_calentar := 0
+
+
+func build(juego) -> void:
+	j = juego
+	g = juego.g
+	azar.seed = 241106
+	name = "Luces"
+	for n in j.mundo.get_children():
+		if n is WorldEnvironment:
+			env = n.environment
+	_tono()
+	_carteles()
+	_neon()
+	_charcos()
+	_espejo()
+	_vidrios()
+	_calentar()
+	calidad(nivel)
+
+
+## Curva de tono y glow. Compatibility tiene glow de un solo modo (pantalla): niveles, mezcla y
+## mapa no aplican; sí umbral, intensidad, bloom y escala HDR.
+func _tono() -> void:
+	# AgX y no ACES: el pie de ACES aplastaba la noche del campo y el neón viraba al rosa. AgX
+	# lava un poco, así que va con algo más de exposición, saturación y contraste.
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.45
+	env.glow_enabled = true
+	env.glow_intensity = .55
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.0
+	env.glow_hdr_scale = 2.0
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.16
+	env.adjustment_contrast = 1.07
+	_env_base = {"glow": env.glow_intensity}
+
+
+## Los carteles retroiluminados y los visores: más luz propia para que el glow les dé halo.
+## Comparten material con g.material(color, brillo) y g.material_cartel, así que se ajustan acá.
+func _carteles() -> void:
+	# Cajas de luz de la marquesina, el tótem y el frente del shop: blanco, filete y banda azul.
+	for par in [
+		["#e3e6e3", .42, .62],
+		["#f0b21e", .55, .9],
+		["#17377f", .32, .55],
+		["#e3e6e3", .6, .85],
+		["#17377f", .45, .7],
+		["#f0b21e", .7, 1.0],
+		["#e3e6e3", .38, .55],
+		["#f0b21e", .5, .8],
+		["#17377f", .25, .42],
+		["#f0b21e", .6, .9],
+		["#1e7a46", .25, .5],
+		["#1d1f22", .25, .25],
+	]:
+		_brillo(par[0], par[1], par[2])
+	# Visor de cristal líquido de los surtidores.
+	_brillo("#a7bf86", .55, 1.05)
+	# Caja de luz de los baños y cartel de salida.
+	g.material_cartel(false, .35).emission_energy_multiplier = .5
+	g.material_cartel(false, .45).emission_energy_multiplier = .62
+	# El visor de la caja registradora es un Label3D: más que blanco para que irradie.
+	if j.local.get("visor"):
+		j.local.visor.modulate = Color("#adfc58") * Color(1.5, 1.5, 1.5)
+	var salida := j.edificio.find_child("Cartel_salida", false, false) as Node3D
+	if salida:
+		_luz(salida.global_position + Vector3(-.25, -.15, 0), "#5cff8a", .5, 1.8)
+
+
+func _brillo(color: String, antes: float, ahora: float) -> void:
+	var clave := color + "/" + str(antes)
+	if g._materials.has(clave):
+		g._materials[clave].emission_energy_multiplier = ahora
+
+
+func _luz(pos: Vector3, color: String, energia: float, radio: float) -> OmniLight3D:
+	if luces_extra.size() >= TOPE_LUCES or j.mundo.find_children("*", "OmniLight3D", true, false).size() >= TOPE_GLOBAL:
+		push_warning("luces.gd: tope de luces alcanzado")
+		return null
+	var l: OmniLight3D = g.light(self, pos, color, energia, radio)
+	l.set_meta("energia", energia)
+	luces_extra.append(l)
+	return l
+
+
+## Neón clásico «ABIERTO 24 HS» colgado detrás del vidrio: tubos rojos, el horario en azul y un
+## marco de tubo. Mira al playón; desde la caja se lee al revés, como en cualquier vidriera.
+func _neon() -> void:
+	neon.name = "Neon"
+	add_child(neon)
+	neon.position = NEON
+	neon.rotation.y = PI
+	var abierto := _tubo_texto(Copy.t("cartel.neon_abierto"), Vector3(0, .1, 0), 1.18, ROJO_NEON)
+	var horas := _tubo_texto(Copy.t("cartel.neon_24_hs"), Vector3(0, -.2, 0), .5, AZUL_NEON)
+	tramos.append([abierto, ROJO_NEON])
+	# Marco: cuatro tubos finos, en el mismo azul.
+	var marco := Node3D.new()
+	neon.add_child(marco)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = AZUL_NEON * .55
+	for lado in [
+		[Vector3(0, .34, 0), Vector3(1.5, .016, .016)],
+		[Vector3(0, -.38, 0), Vector3(1.5, .016, .016)],
+		[Vector3(-.75, -.02, 0), Vector3(.016, .736, .016)],
+		[Vector3(.75, -.02, 0), Vector3(.016, .736, .016)],
+	]:
+		var t := MeshInstance3D.new()
+		t.mesh = g._cube
+		t.material_override = mat
+		t.position = lado[0]
+		t.scale = lado[1]
+		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		marco.add_child(t)
+	tramos.append([marco, AZUL_NEON * .55])
+	tramos.append([horas, AZUL_NEON])
+	# Dos tensores hasta el travesaño del vidrio y la caja del transformador.
+	for x in [-.6, .6]:
+		var cable: MeshInstance3D = g.box(neon, Vector3(x, .38 + .06, 0), Vector3(.006, .12, .006), "#1a1c1d")
+		cable.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_luz_neon = _luz(NEON + Vector3(0, -.15, -.2), "#ff4a5e", .85, 3.4)
+	# El chisporroteo se carga ahora: la primera vez que sonaba frenaba un cuadro.
+	j.sonido._clip("luz_chispa")
+	# El zumbido cuelga de audio.gd: así apagar() lo corta con todo lo demás.
+	_zumbido = j.sonido._place("luz_neon", NEON, j.sonido.GAIN.luz_neon, j.sonido.RADIOS.luz_neon, true)
+	_prox_parpadeo = azar.randf_range(25, 60)
+
+
+func _tubo_texto(txt: String, pos: Vector3, ancho: float, color: Color) -> Label3D:
+	var l: Label3D = g.label(neon, txt, pos, ancho, "#ffffff")
+	l.font = g.mano
+	g.ancho(l, ancho)
+	l.modulate = color
+	l.double_sided = true
+	# El vidrio del tubo: un contorno tenue del mismo color, que con el glow hace el halo.
+	l.outline_size = 10
+	l.outline_modulate = Color(color.r, color.g, color.b, .16) * Color(.35, .35, .35, 1)
+	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return l
+
+
+## Pavimento mojado del playón: el sombreador del piso (taller.gd) con agua encima. Se le agregan
+## máscara de charcos, rugosidad que baja con la lluvia, anillos de gotas y el reflejo plano.
+func _charcos() -> void:
+	var nodos := get_tree().get_nodes_in_group("charcos")
+	if nodos.is_empty():
+		return
+	piso_mat = nodos[0].material_override
+	var sh := Shader.new()
+	sh.code = _codigo_mojado(piso_mat.shader.code)
+	piso_mat.shader = sh
+	mascara = ImageTexture.create_from_image(_mascara())
+	piso_mat.set_shader_parameter("charcos_mascara", mascara)
+	piso_mat.set_shader_parameter(
+		"zona_charcos",
+		Vector4(ZONA_CHARCOS.position.x, ZONA_CHARCOS.position.y, 1.0 / ZONA_CHARCOS.size.x, 1.0 / ZONA_CHARCOS.size.y)
+	)
+	piso_mat.set_shader_parameter("lluvia", .5)
+	piso_mat.set_shader_parameter("cielo", env.fog_light_color.lerp(env.background_color, .5))
+
+
+## Inyecta el agua en el sombreador del piso. Si cambian las anclas de taller.gd, la prueba lo marca.
+func _codigo_mojado(base: String) -> String:
+	var uniformes := """uniform float brillo_reflejos = 1.0;
+uniform sampler2D charcos_mascara : filter_linear, repeat_disable;
+uniform vec4 zona_charcos;
+uniform float lluvia = 0.5;
+uniform float ondas = 1.0;
+uniform sampler2D espejo : source_color, filter_linear, repeat_disable, hint_default_black;
+uniform float espejo_activo = 0.0;
+uniform vec3 cielo : source_color = vec3(0.1, 0.16, 0.22);
+// Anillos de gotas en celdas: cada una tiene su centro y su fase. Devuelve la pendiente en XZ.
+vec2 onda(vec2 p, float t) {
+	vec2 celda = floor(p);
+	float h = fract(sin(dot(celda, vec2(127.1, 311.7))) * 43758.5453);
+	vec2 d = fract(p) - 0.5 - (vec2(fract(h * 7.13), fract(h * 3.71)) - 0.5) * 0.5;
+	float fase = fract(t + h);
+	float r = length(d);
+	float frente = fase * 0.42;
+	float anillo = sin((r - frente) * 46.0) * (1.0 - fase) * smoothstep(0.07, 0.0, abs(r - frente));
+	return d / max(r, 0.001) * anillo;
+}"""
+	var agua := """EMISSION = r.rgb * r.a * brillo_reflejos;
+		// Agua: con lluvia el pavimento brilla más; en los charcos queda oscuro y casi espejo.
+		vec2 cq = (pos_mundo.xz - zona_charcos.xy) * zona_charcos.zw;
+		vec4 mc = texture(charcos_mascara, cq) * dentro(cq);
+		float charco = smoothstep(0.45, 0.6, mc.r + lluvia * 0.12) * (1.0 - s.a);
+		rug = mix(rug, rug * mix(0.85, 0.55, lluvia), 1.0 - s.a);
+		rug = mix(rug, 0.1, charco);
+		color *= mix(1.0, 0.82, charco);
+		vec2 pendiente = vec2(0.0);
+		if (ondas > 0.0 && charco > 0.01) {
+			float ritmo = TIME * mix(0.6, 1.4, lluvia);
+			pendiente = onda(pos_mundo.xz * 2.3, ritmo) + onda(pos_mundo.xz * 3.1 + 17.0, ritmo * 1.27) * 0.7;
+			pendiente *= charco * ondas * smoothstep(0.05, 0.35, lluvia);
+			NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(pendiente.x, 0.0, pendiente.y, 0.0)).xyz * 0.35);
+		}
+		// El agua siempre devuelve algo del cielo nublado, más cuanto más rasante se la mira.
+		float rasante = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+		EMISSION += cielo * charco * mix(0.25, 1.0, rasante);
+		// Reflejo plano: la vista espejada se lee en coordenadas de pantalla, corrida por las ondas.
+		float k = charco * mc.g * espejo_activo;
+		if (k > 0.001) {
+			vec3 refl = texture(espejo, vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + pendiente * 0.025).rgb;
+			float fres = mix(0.5, 1.0, pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0));
+			EMISSION = mix(EMISSION, refl * fres * 1.25 + cielo * charco * 0.45 * fres, k);
+			color *= 1.0 - 0.6 * k;
+		}"""
+	var anclas := ["uniform float brillo_reflejos = 1.0;", "EMISSION = r.rgb * r.a * brillo_reflejos;"]
+	for a in anclas:
+		if base.count(a) != 1:
+			push_error("luces.gd: el sombreador del piso cambió, falta el ancla " + a)
+			return base
+	return base.replace(anclas[0], uniformes).replace(anclas[1], agua)
+
+
+## Máscara de charcos en ZONA_CHARCOS, a 8 píxeles por metro. R: agua (ruido con las juntas más
+## bajas y los dos charcos grandes). G: dónde hay reflejo plano (solo los grandes).
+func _mascara() -> Image:
+	var px := 8.0
+	var tam := Vector2i(int(ZONA_CHARCOS.size.x * px), int(ZONA_CHARCOS.size.y * px))
+	var img := Image.create(tam.x, tam.y, false, Image.FORMAT_RGBA8)
+	var ruido := FastNoiseLite.new()
+	ruido.seed = 3112006
+	ruido.frequency = .09
+	for y in tam.y:
+		for x in tam.x:
+			var p := ZONA_CHARCOS.position + Vector2(x + .5, y + .5) / px
+			var agua := .22 + ruido.get_noise_2d(x, y) * .5
+			var grande := 0.0
+			for c in CHARCOS_GRANDES:
+				var r: Rect2 = c
+				var d := (p - r.get_center()) / (r.size * .5)
+				grande = maxf(
+					grande, clampf((1.0 - d.length()) * 3.0 + ruido.get_noise_2d(x * 2.0, y * 2.0) * .6, 0, 1)
+				)
+			# Las islas de los surtidores están más altas: ahí no se junta agua.
+			if absf(absf(p.x) - 3.0) < 1.0 and p.y > -11.9 and p.y < -8.4:
+				agua = 0.0
+			img.set_pixel(x, y, Color(maxf(agua, grande), grande, 0, 1))
+	return img
+
+
+## Reflejo plano: una cámara espejada por el plano del piso que dibuja, a baja resolución, solo lo
+## que vale reflejar (capa CAPA_ESPEJO: marquesina, surtidores, el frente del shop y el neón).
+func _espejo() -> void:
+	espejo.name = "Espejo"
+	espejo.size = Vector2i(288, 162)
+	espejo.world_3d = j.vista.find_world_3d()
+	espejo.msaa_3d = Viewport.MSAA_DISABLED
+	espejo.positional_shadow_atlas_size = 0
+	espejo.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(espejo)
+	cam_espejo.cull_mask = CAPA_ESPEJO
+	cam_espejo.far = 60.0
+	# Sin curva ni glow: el reflejo entra como emisión del piso y el tono se aplica una sola vez.
+	var e := env.duplicate() as Environment
+	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	e.tonemap_exposure = 1.0
+	e.glow_enabled = false
+	e.adjustment_enabled = false
+	cam_espejo.environment = e
+	espejo.add_child(cam_espejo)
+	cam_espejo.current = true
+	if piso_mat:
+		piso_mat.set_shader_parameter("espejo", espejo.get_texture())
+	_marcar_reflejables()
+
+
+func _marcar_reflejables() -> void:
+	var zona := AABB(Vector3(-11, .02, -18), Vector3(22, 9, 17))
+	var tienda := AABB(Vector3(-5.2, .02, -4.6), Vector3(10.4, 3.4, 9))
+	var piso_charcos := get_tree().get_nodes_in_group("charcos")
+	for n in j.mundo.find_children("*", "GeometryInstance3D", true, false):
+		if n is CPUParticles3D or n in piso_charcos or not n.is_inside_tree():
+			continue
+		var gi := n as GeometryInstance3D
+		var caja := gi.global_transform * gi.get_aabb()
+		# Lo grande (el terreno) y lo que queda a ras del piso taparía la cámara de abajo.
+		if caja.size.length() > 20.0 or caja.end.y < .08:
+			continue
+		var emite := false
+		var m = gi.material_override
+		if m is BaseMaterial3D:
+			emite = m.emission_enabled or m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED
+		if zona.intersects(caja) or (emite and tienda.intersects(caja)) or neon.is_ancestor_of(gi):
+			gi.layers |= CAPA_ESPEJO
+
+
+## Vidrios del shop: dejan de ser planos sin luz y toman el brillo especular de los tubos,
+## con alfa premultiplicado para que el reflejo no se apague con la transparencia.
+func _vidrios() -> void:
+	vidrio_mat = j.edificio.vidrio
+	vidrio_mat.set_meta("original", [vidrio_mat.shading_mode, vidrio_mat.roughness, vidrio_mat.blend_mode])
+
+
+func _vidrio_brillante(si: bool) -> void:
+	if not vidrio_mat:
+		return
+	if si:
+		vidrio_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+		vidrio_mat.blend_mode = BaseMaterial3D.BLEND_MODE_PREMULT_ALPHA
+		vidrio_mat.roughness = .06
+		vidrio_mat.metallic_specular = .9
+	else:
+		var o: Array = vidrio_mat.get_meta("original")
+		vidrio_mat.shading_mode = o[0]
+		vidrio_mat.roughness = o[1]
+		vidrio_mat.blend_mode = o[2]
+
+
+## Precalentar: Compatibility compila cada variante la primera vez que la dibuja. Una vista oculta
+## mira el playón, el frente y el shop un par de cuadros al cargar, con el reflejo puesto.
+func _calentar() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_calentador = SubViewport.new()
+	_calentador.size = Vector2i(160, 90)
+	_calentador.world_3d = j.vista.find_world_3d()
+	_calentador.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var c := Camera3D.new()
+	_calentador.add_child(c)
+	add_child(_calentador)
+	c.current = true
+	_cuadros_calentar = 8
+	espejo.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+
+
+func _paso_calentar() -> void:
+	var vistas := [
+		[Vector3(1.0, 1.6, -7.5), Vector3(1.8, 1.4, -4)],
+		[Vector3(.3, 1.7, -5.6), Vector3(0, .2, -11)],
+		[Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4)],
+		[Vector3(1.5, 1.6, -16.5), Vector3(0, 1.0, -8)],
+	]
+	var v: Array = vistas[_cuadros_calentar % vistas.size()]
+	var c: Camera3D = _calentador.get_child(0)
+	c.look_at_from_position(v[0], v[1])
+	_reflejar(c)
+	_cuadros_calentar -= 1
+	if _cuadros_calentar <= 0:
+		_calentador.queue_free()
+		_calentador = null
+		calidad(nivel)
+		# El espejo quedó dibujando para calentar: vuelve a lo que pide la cámara.
+		_activar_espejo(reflejo_activo)
+
+
+## Aplica un nivel de calidad. Acepta también «alta», «media» y «baja».
+func calidad(n: String) -> void:
+	n = {"alta": "alto", "media": "medio", "baja": "bajo"}.get(n.to_lower(), n.to_lower())
+	if not n in NIVELES:
+		push_warning("luces.gd: calidad desconocida " + n)
+		return
+	nivel = n
+	env.glow_enabled = nivel != "bajo"
+	# Los ajustes de color piden una pasada más de posproceso: en bajo queda solo la curva.
+	env.adjustment_enabled = nivel != "bajo"
+	env.glow_intensity = _env_base.glow
+	for l in luces_extra:
+		l.visible = nivel != "bajo"
+	_vidrio_brillante(nivel != "bajo")
+	if piso_mat:
+		piso_mat.set_shader_parameter("ondas", 0.0 if nivel == "bajo" else 1.0)
+	if not espejo_permitido():
+		_activar_espejo(false)
+
+
+func espejo_permitido() -> bool:
+	return nivel == "alto" and piso_mat != null
+
+
+func _activar_espejo(si: bool) -> void:
+	reflejo_activo = si
+	if _calentador == null:
+		espejo.render_target_update_mode = (SubViewport.UPDATE_ALWAYS if si else SubViewport.UPDATE_DISABLED)
+	if piso_mat:
+		piso_mat.set_shader_parameter("espejo_activo", 1.0 if si else 0.0)
+
+
+## Un charco grande está en pantalla y cerca de la cámara.
+func charco_a_la_vista(cam: Camera3D) -> bool:
+	# Desde adentro el charco se ve chico a través del vidrio: no paga una vista entera.
+	if cam == null or j.interior(cam.global_position):
+		return false
+	for c in CHARCOS_GRANDES:
+		var r: Rect2 = c
+		var centro := Vector3(r.get_center().x, PISO, r.get_center().y)
+		if cam.global_position.distance_to(centro) > DIST_ESPEJO:
+			continue
+		for p in [
+			centro,
+			Vector3(r.position.x, PISO, r.position.y),
+			Vector3(r.end.x, PISO, r.end.y),
+			Vector3(r.position.x, PISO, r.end.y),
+			Vector3(r.end.x, PISO, r.position.y)
+		]:
+			if cam.is_position_in_frustum(p):
+				return true
+	return false
+
+
+## Copia la cámara reflejada por el plano del piso. La base se invierte en Y del mundo y en Y local:
+## así es una rotación válida y la imagen sale dada vuelta en vertical (el sombreador la lee al revés).
+func _reflejar(cam: Camera3D) -> void:
+	var t := cam.global_transform
+	var b := t.basis
+	var x := Vector3(b.x.x, -b.x.y, b.x.z)
+	var y := Vector3(-b.y.x, b.y.y, -b.y.z)
+	var z := Vector3(b.z.x, -b.z.y, b.z.z)
+	cam_espejo.global_transform = Transform3D(Basis(x, y, z), Vector3(t.origin.x, 2.0 * PISO - t.origin.y, t.origin.z))
+	cam_espejo.fov = cam.fov
+	cam_espejo.near = cam.near
+
+
+func _process(dt: float) -> void:
+	if not j:
+		return
+	if _calentador:
+		_paso_calentar()
+	if piso_mat:
+		piso_mat.set_shader_parameter("lluvia", j.clima.intensidad)
+	var cam: Camera3D = j.vista.get_camera_3d()
+	var ver := espejo_permitido() and charco_a_la_vista(cam)
+	if ver != reflejo_activo:
+		_activar_espejo(ver)
+	if reflejo_activo and _calentador == null:
+		_reflejar(cam)
+	_neon_paso(dt)
+
+
+## El neón sigue a los tubos del shop (si parpadean o se cortan, él también) y cada tanto el
+## tramo del horario chisporrotea solo.
+func _neon_paso(dt: float) -> void:
+	var prendido := true
+	var focos: Array = j.edificio.luces_shop
+	if focos.size() > 0:
+		prendido = focos[0].light_energy > .2
+	_prox_parpadeo -= dt
+	if _prox_parpadeo <= 0.0 and prendido:
+		_parpadeo = azar.randf_range(.5, 1.4)
+		_prox_parpadeo = azar.randf_range(30, 80)
+		j.sonido.play_fx("luz_chispa", neon.global_position)
+	var tramo := true
+	if _parpadeo > 0.0:
+		_parpadeo -= dt
+		_t_tramo -= dt
+		if _t_tramo <= 0.0:
+			_tramo_prendido = azar.randf() < .45
+			_t_tramo = azar.randf_range(.03, .14)
+		tramo = _tramo_prendido or _parpadeo <= 0.0
+	if prendido == _neon_prendido and tramo == _tramo_actual():
+		return
+	_neon_prendido = prendido
+	_pintar_neon(prendido, tramo)
+
+
+func _tramo_actual() -> bool:
+	var ultimo: Array = tramos[-1]
+	return ultimo[0].get_meta("prendido", true)
+
+
+func _pintar_neon(prendido: bool, tramo: bool) -> void:
+	for i in tramos.size():
+		var t: Array = tramos[i]
+		var on := prendido and (tramo or i < tramos.size() - 1)
+		t[0].set_meta("prendido", on)
+		var color: Color = t[1] if on else APAGADO
+		if t[0] is Label3D:
+			t[0].modulate = color
+		else:
+			for m in t[0].get_children():
+				m.material_override.albedo_color = color
+	if _luz_neon:
+		_luz_neon.light_energy = _luz_neon.get_meta("energia") * (1.0 if prendido else 0.0) * (1.0 if tramo else .8)
+	if _zumbido:
+		_zumbido.volume_db = j.sonido.GAIN.luz_neon if prendido else -80.0

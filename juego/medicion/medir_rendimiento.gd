@@ -3,6 +3,7 @@ extends SceneTree
 ## Con ventana y sin vsync (la lluvia no se arma en headless):
 ##   "./Jugar Turno Noche.command" --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd
 ## Opciones (después de --): --segundos 4  --vsync  --csv <ruta>  --presupuesto  --msaa 0|2|4|8  --escala 0.5..1
+##   --calidad alto|medio|bajo (luces.gd)  --sin-luces (el mundo sin luces.gd, para comparar)
 ## Con --presupuesto sale con código 1 si alguna vista pasa los topes de PRESUPUESTO.
 const Escenas = preload("res://escenas_dev.gd")
 
@@ -144,6 +145,8 @@ func medir(nombre: String):
 		"cuerpos": Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS),
 	}
 	filas.append(fila)
+	if j.get("luces") != null:
+		nombre += " (espejo)" if j.luces.reflejo_activo else ""
 	print(
 		(
 			"  %-14s %6.2f ms  p95 %6.2f  peor %6.2f  (%4.0f fps)  llamadas %5.0f  objetos %5.0f  prim %7.0f  proc %5.2f  fís %5.2f  rcpu %5.2f  rgpu %5.2f  nodos %5d  vram %5.1f MB  tex %5.1f MB  sonando %2d  activos %3d"
@@ -225,10 +228,22 @@ func ejecutar():
 		j.vista.msaa_3d = {
 			"0": Viewport.MSAA_DISABLED, "2": Viewport.MSAA_2X, "4": Viewport.MSAA_4X, "8": Viewport.MSAA_8X
 		}[msaa]
+	if j.get("luces") != null:
+		j.luces.calidad(_arg("--calidad", "alto"))
 	var escala := float(_arg("--escala", "1"))
 	if escala < 1.0:
 		j.vista.size = Vector2i(Vector2(576, 324) * escala)
-	print("  vista %s · msaa %d · %s" % [j.vista.size, j.vista.msaa_3d, RenderingServer.get_video_adapter_name()])
+	print(
+		(
+			"  vista %s · msaa %d · %s · luces %s"
+			% [
+				j.vista.size,
+				j.vista.msaa_3d,
+				RenderingServer.get_video_adapter_name(),
+				j.luces.nivel if j.get("luces") != null else "no"
+			]
+		)
+	)
 	# Los primeros cuadros compilan sombreadores: se miden aparte como tirón de arranque.
 	var peor := 0.0
 	var antes := Time.get_ticks_usec()

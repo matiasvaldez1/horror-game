@@ -2477,6 +2477,13 @@ PRECIO POR LITRO  ·  $
 `cartel.abierto_24_hs`
 ABIERTO 24 HS
 
+> Neón de la vidriera del shop (luces.gd), en dos tramos.
+`cartel.neon_abierto`
+Abierto
+
+`cartel.neon_24_hs`
+24 hs
+
 `cartel.rn_3`
 RN 3
 

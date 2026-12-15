@@ -117,6 +117,9 @@ const GAIN := {
 	"mate_sorbo2": -13.0,
 	"mate_sorbo3": -13.0,
 	"mate_vacio": -11.0,
+	# Neón de la vidriera (luces.gd): zumbido en bucle y el chisporroteo del tramo que falla.
+	"luz_neon": -30.0,
+	"luz_chispa": -21.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
@@ -189,6 +192,9 @@ const RADIOS := {
 	"mate_sorbo2": 1.2,
 	"mate_sorbo3": 1.2,
 	"mate_vacio": 1.4,
+	# Neón de la vidriera (luces.gd).
+	"luz_neon": 1.1,
+	"luz_chispa": 2.5,
 }
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
 
@@ -213,7 +219,7 @@ func canal_de(id: String) -> String:
 	if id.begins_with("mate_"):
 		return "Efectos"
 	match id:
-		"ventana", "lluvia", "heladera", "tubos", "gotera", "camion":
+		"ventana", "lluvia", "heladera", "tubos", "gotera", "camion", "luz_neon":
 			return "Ambiente"
 		"pava_hervor", "tension_drone", "tension_pulso", "tension_cuerdas", "zumbido_tenso":
 			return "Ambiente"

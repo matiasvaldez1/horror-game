@@ -27,6 +27,8 @@ var gomeria = preload("res://gomeria.gd").new()
 var clima = preload("res://clima.gd").new()
 var perro = preload("res://perro.gd").new()
 var afueras
+## Glow, tono, neón, charcos y reflejos (luces.gd). Null con --sin-luces.
+var luces
 var dev
 var blanco: CollisionObject3D
 var radio := false
@@ -101,6 +103,10 @@ func _ready():
 	mundo.add_child(titulo)
 	titulo.montar(self)
 	clima.montar(self)
+	if not "--sin-luces" in OS.get_cmdline_user_args():
+		luces = preload("res://luces.gd").new()
+		mundo.add_child(luces)
+		luces.build(self)
 	if not prueba or "--historia" in OS.get_cmdline_user_args():
 		gente.build(g)
 		historia.preparar(self, gente, ui)

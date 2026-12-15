@@ -1502,3 +1502,18 @@ sweep(.03,1.0,.4,u=>800+1600*Math.sin(Math.PI*u),1.1,.08,.2)
 for(let i=0;i<60;i++) tone(.1+1.05*rng(),.03,.03+.05*rng(),2000+3500*rng(),1500+3000*rng(),90,.001,.01)
 for(let t=.08;t<.95;t+=.062) {const s=.95+.1*rng(); for(const [f,d,g] of [[3150,30,.12],[4720,40,.08],[6380,55,.05]]) tone(t,.12,g,f*s,f*s,d,.0005,.03)}
 save('perro_sacudida1',.55)
+// Neón de la vidriera (luces.gd): zumbido del transformador a 100 Hz con su chicharra, y el
+// chisporroteo del tramo que falla. Semilla propia: no mueve ningún sonido de arriba.
+seed=24061412
+start(5.2)
+for(let [f,a] of [[100,.06],[200,.1],[300,.035],[400,.02],[1000,.006]])
+  add(0,5.2,a,t=>Math.sin(tau*f*t)*(1+.07*Math.sin(tau*1.3*t)))
+add(0,5.2,.022,t=>Math.sign(Math.sin(tau*100*t))*(.6+.4*Math.sin(tau*.7*t)))
+noise(0,5.2,.05,2600,.9)
+save('luz_neon',.36,.4)
+start(1.3)
+for(let t=.01;t<1.15;t+=.015+rng()*.09){
+  noise(t,.02+rng()*.03,.25+rng()*.5,2400+rng()*3800,1.2,90,.0005,.008)
+  if(rng()<.4) tone(t,.06,.05,100,100,30,.002,.02)
+}
+save('luz_chispa',.5)
