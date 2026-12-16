@@ -5,3 +5,6 @@ exportar/
 __pycache__/
 .venv_gd/
 juego/.godot/
+
+# Única demo de Windows publicada para descarga directa desde el README.
+!distribucion/MADRUGADA-El-Desvio-2.6.1-Windows.zip
