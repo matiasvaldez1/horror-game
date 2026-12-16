@@ -247,7 +247,7 @@ func fase(id: String, instantaneo := false):
 	if tipo == "vial":
 		# Ambos dominios se leen con E. Comparten id, área y prompt.
 		_chapa = j.g.action(
-			auto_actual, Vector3(0, .59, 2.125), Vector3(1.32, .63, .28), "desvio_chapa", Copy.t("ruta2.chapa")
+			auto_actual, Vector3(0, .59, 2.125), Vector3(1.32, .63, .28), "desvio_chapa", Copy.t("registro_camioneta.accion_leer_patente")
 		)
 		var frente := CollisionShape3D.new()
 		frente.shape = _chapa.get_child(0).shape

@@ -37,31 +37,31 @@ func montar(juego):
 	process_priority = 2
 	# Nombre, primer encuentro, reencuentro, dos preguntas y sus respuestas.
 	charlas = {
-		"vec_banco": [Copy.t("plaza.nombre"), Copy.t("plaza.hola"), Copy.t("plaza.otra"),
-			Copy.t("plaza.a"), Copy.t("plaza.b"), Copy.t("plaza.ra"), Copy.t("plaza.rb")],
-		"vec_ciclista": [Copy.t("pedal.nombre"), Copy.t("pedal.hola"), Copy.t("pedal.otra"),
-			Copy.t("pedal.a"), Copy.t("pedal.b"), Copy.t("pedal.ra"), Copy.t("pedal.rb")],
-		"vec_peaton": [Copy.t("vereda.nombre"), Copy.t("vereda.hola"), Copy.t("vereda.otra"),
-			Copy.t("vereda.a"), Copy.t("vereda.b"), Copy.t("vereda.ra"), Copy.t("vereda.rb")],
-		"vec_pibe": [Copy.t("lito.pibe"), Copy.t("gol.hola"), Copy.t("gol.otra"),
-			Copy.t("gol.a"), Copy.t("gol.b"), Copy.t("gol.ra"), Copy.t("gol.rb")]
+		"vec_banco": [Copy.t("abuelo.nombre"), Copy.t("abuelo.saludo"), Copy.t("abuelo.reencuentro"),
+			Copy.t("abuelo.pregunta_nieto"), Copy.t("abuelo.pregunta_horario"), Copy.t("abuelo.respuesta_nieto"), Copy.t("abuelo.respuesta_horario")],
+		"vec_ciclista": [Copy.t("ciclista.nombre"), Copy.t("ciclista.saludo"), Copy.t("ciclista.reencuentro"),
+			Copy.t("ciclista.pregunta_llave"), Copy.t("ciclista.pregunta_cantera"), Copy.t("ciclista.respuesta_llave"), Copy.t("ciclista.respuesta_cantera")],
+		"vec_peaton": [Copy.t("vecina.nombre"), Copy.t("vecina.saludo"), Copy.t("vecina.reencuentro"),
+			Copy.t("vecina.pregunta_horario"), Copy.t("vecina.pregunta_cierre"), Copy.t("vecina.respuesta_horario"), Copy.t("vecina.respuesta_cierre")],
+		"vec_pibe": [Copy.t("nieto.nombre"), Copy.t("nieto.saludo"), Copy.t("nieto.reencuentro"),
+			Copy.t("nieto.pregunta_rival"), Copy.t("nieto.pregunta_cancha"), Copy.t("nieto.respuesta_rival"), Copy.t("nieto.respuesta_cancha")]
 	}
 	# Cada tema vuelve con un comentario y una repregunta. Las partidas
 	# 2.5 sólo guardaban el saludo, de modo que ambos temas quedan disponibles.
 	repreguntas = {
-		"vec_banco": [Copy.t("banco26.otra_a"), Copy.t("banco26.otra_b"), Copy.t("banco26.a"),
-			Copy.t("banco26.b"), Copy.t("banco26.ra"), Copy.t("banco26.rb")],
-		"vec_peaton": [Copy.t("vereda26.otra_a"), Copy.t("vereda26.otra_b"), Copy.t("vereda26.a"),
-			Copy.t("vereda26.b"), Copy.t("vereda26.ra"), Copy.t("vereda26.rb")],
-		"vec_ciclista": [Copy.t("pedal26.otra_a"), Copy.t("pedal26.otra_b"), Copy.t("pedal26.a"),
-			Copy.t("pedal26.b"), Copy.t("pedal26.ra"), Copy.t("pedal26.rb")],
-		"vec_pibe": [Copy.t("gol26.otra_a"), Copy.t("gol26.otra_b"), Copy.t("gol26.a"),
-			Copy.t("gol26.b"), Copy.t("gol26.ra"), Copy.t("gol26.rb")]
+		"vec_banco": [Copy.t("abuelo.retoma_nieto"), Copy.t("abuelo.retoma_horario"), Copy.t("abuelo.pregunta_alquiler"),
+			Copy.t("abuelo.pregunta_luz"), Copy.t("abuelo.respuesta_alquiler"), Copy.t("abuelo.respuesta_luz")],
+		"vec_peaton": [Copy.t("vecina.retoma_horario"), Copy.t("vecina.retoma_cierre"), Copy.t("vecina.pregunta_marido"),
+			Copy.t("vecina.pregunta_procedencia"), Copy.t("vecina.respuesta_marido"), Copy.t("vecina.respuesta_procedencia")],
+		"vec_ciclista": [Copy.t("ciclista.retoma_llave"), Copy.t("ciclista.retoma_cantera"), Copy.t("ciclista.pregunta_eje"),
+			Copy.t("ciclista.pregunta_camioneta"), Copy.t("ciclista.respuesta_eje"), Copy.t("ciclista.respuesta_camioneta")],
+		"vec_pibe": [Copy.t("nieto.retoma_rival"), Copy.t("nieto.retoma_cancha"), Copy.t("nieto.pregunta_marcador"),
+			Copy.t("nieto.pregunta_pelota"), Copy.t("nieto.respuesta_marcador"), Copy.t("nieto.respuesta_pelota")]
 	}
-	charlas.vec_tito = [Copy.t("club.nombre"), Copy.t("club.hola"), Copy.t("club.otra"),
-		Copy.t("club.a"), Copy.t("club.b"), Copy.t("club.ra"), Copy.t("club.rb")]
-	repreguntas.vec_tito = [Copy.t("club.otra_a"), Copy.t("club.otra_b"), Copy.t("club.a2"),
-		Copy.t("club.b2"), Copy.t("club.ra2"), Copy.t("club.rb2")]
+	charlas.vec_tito = [Copy.t("tito.nombre"), Copy.t("tito.saludo"), Copy.t("tito.reencuentro"),
+		Copy.t("tito.pregunta_llamada"), Copy.t("tito.pregunta_espera"), Copy.t("tito.respuesta_llamada"), Copy.t("tito.respuesta_espera")]
+	repreguntas.vec_tito = [Copy.t("tito.retoma_llamada"), Copy.t("tito.retoma_espera"), Copy.t("tito.pregunta_auto"),
+		Copy.t("tito.pregunta_camioneta"), Copy.t("tito.respuesta_auto"), Copy.t("tito.respuesta_camioneta")]
 	tito = j.gente.vecino(j.g, "vec_tito", charlas.vec_tito[0], 1.02, "#ad7350", "#54504a", "#454e68", "#584939")
 	j.gente.ocultar("vec_tito")
 	banco = j.gente.vecino(j.g, "vec_banco", charlas.vec_banco[0], .98, "#ba8563", "#aaa49a", "#837448", "#474341")
@@ -127,9 +127,9 @@ func hablar(id: String):
 	if temas != 0:
 		saludo = otra[int(j.desvio.datos.get("ultimo_" + id, 0))]
 	elif id == ciclista.id and _parada > 0.:
-		saludo = Copy.t("pedal26.kiosco")
+		saludo = Copy.t("ciclista.indica_kiosco")
 	j.historia.hablar("d/barrio_" + id, ficha[0], saludo,
-		[otra[2] if temas & 1 else ficha[3], otra[3] if temas & 2 else ficha[4], Copy.t("calle.chau")], id)
+		[otra[2] if temas & 1 else ficha[3], otra[3] if temas & 2 else ficha[4], Copy.t("conversacion.chau")], id)
 
 
 func responder(id: String, i: int):
@@ -142,7 +142,7 @@ func responder(id: String, i: int):
 	j.desvio.datos["temas_" + id] = temas | (1 << i)
 	j.desvio.datos[id] = true
 	j.desvio.guardar()
-	j.historia.hablar("d/barrio_fin", ficha[0], respuesta, [Copy.t("calle.seguir")], id)
+	j.historia.hablar("d/barrio_fin", ficha[0], respuesta, [Copy.t("conversacion.seguir")], id)
 
 
 func _process(dt: float):

@@ -62,12 +62,12 @@ func _input(e):
 func _draw():
 	draw_rect(Rect2(Vector2(4, 5), size), Color(0, 0, 0, .45))
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#f1e4ce"))
-	var ayuda := Copy.t("foto26.frente")
+	var ayuda := Copy.t("foto_cumple.ver_frente")
 	if dorso:
-		draw_string(MANO, Vector2(19, 104), Copy.t("foto26.dorso"), HORIZONTAL_ALIGNMENT_CENTER, 298, 22, Color("#334067"))
+		draw_string(MANO, Vector2(19, 104), Copy.t("foto_cumple.dedicatoria"), HORIZONTAL_ALIGNMENT_CENTER, 298, 22, Color("#334067"))
 		draw_string(MANO, Vector2(189, 153), "12 / 11 / 06", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#334067"))
 	else:
 		var zona := Rect2(Vector2.ZERO.lerp(DETALLE.position, detalle), imagen.get_size().lerp(DETALLE.size, detalle))
 		draw_texture_rect_region(imagen, FOTO, zona)
-		ayuda = Copy.t("foto26.alejar") if cerca else Copy.t("foto26.mirar")
+		ayuda = Copy.t("foto_cumple.controles_zoom") if cerca else Copy.t("foto_cumple.controles")
 	draw_string(d.j.hud.maquina, Vector2(9, 241), ayuda, HORIZONTAL_ALIGNMENT_CENTER, 318, 14, Color("#3e3025"))

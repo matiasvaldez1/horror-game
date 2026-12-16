@@ -76,8 +76,8 @@ func ejecutar():
 
 	var marca := buscar(j.ui.base, "LogoMadrugada") as Label
 	verificar(j.ui.modo == "inicio" and marca and marca.text == Copy.t("portada.marca"), "marca en la portada")
-	verificar(Copy.t("crt.episodio") in textos(j.ui.base), "episodio en portada")
-	verificar(j.ui.botones[0].text == Copy.t("crt.empezar").to_upper(), "acción principal")
+	verificar(Copy.t("menu.episodio") in textos(j.ui.base), "episodio en portada")
+	verificar(j.ui.botones[0].text == Copy.t("menu.empezar").to_upper(), "acción principal")
 	verificar(j.ui.botones[0].get_meta(&"seleccionado", false), "cursor inicial")
 	tecla(KEY_DOWN)
 	verificar(
@@ -166,7 +166,7 @@ func ejecutar():
 	await process_frame
 	t = textos(j.ui.base)
 	verificar(buscar(j.ui.base, "LogoMadrugada") != null, "logo en el final")
-	verificar(Copy.t("crt.episodio") in t, "título de la historia en el final")
+	verificar(Copy.t("menu.episodio") in t, "título de la historia en el final")
 	verificar(buscar(j.ui.base, "AbrirOpinion") != null, "opinión en el final")
 	var carpeta := buscar(j.ui.base, "CarpetaDatos") as Button
 	verificar(

@@ -194,7 +194,7 @@ func frente():
 			g.box(self, Vector3(borde, 1.44, -4), Vector3(.065, 2.14, .13), MARCO)
 	g.label(self, Copy.t("cartel.ventanilla"), Vector3(-1.48, 1.03, -3.945), .84, "#f2d4af")
 	g.box(self, Vector3(-1.48, .92, -4), Vector3(1.34, .06, .45), MARCO)
-	g.action(self, Vector3(-1.48, 1.34, -4), Vector3(1.21, .8, .24), "ventana", Copy.t("mundo.prompt.mirar_ventanilla"))
+	g.action(self, Vector3(-1.48, 1.34, -4), Vector3(1.21, .8, .24), "ventana", Copy.t("mundo.accion.mirar_ventanilla"))
 
 
 # Esmalte saltado al pie y óxido que baja de las nervaduras. La textura viaja con la hoja.
@@ -406,7 +406,7 @@ func servicio():
 	g.box(self, Vector3(5.16, 1.4, 1.25), Vector3(.19, .48, .39), "#465656")
 	g.letrero(self, "luz", Vector3(5.258, 1.53, 1.25), PI / 2)
 	g.box(self, Vector3(5.27, 1.34, 1.25), Vector3(.08, .11, .09), HUESO)
-	g.action(self, Vector3(5.28, 1.4, 1.25), Vector3(.29, .58, .5), "tablero", Copy.t("mundo.prompt.revisar_tablero"))
+	g.action(self, Vector3(5.28, 1.4, 1.25), Vector3(.29, .58, .5), "tablero", Copy.t("mundo.accion.revisar_tablero"))
 	g.letrero(self, "envases", Vector3(6.87, 2.19, .076))
 	g.box(self, Vector3(8.457, 2.59, 2), Vector3(.045, .32, .9), "#dfe2dc")
 	g.letrero(self, "salida", Vector3(8.432, 2.59, 2), -PI / 2)
@@ -424,7 +424,7 @@ func sanitario():
 	g.box(self, Vector3(9.54, 1.054, -1.22), Vector3(.067, .061, .22), "#a0a299")
 	g.box(self, Vector3(9.55, 1.54, -1.111), Vector3(.7, .76, .06), MARCO)
 	chorro = g.cyl(self, Vector3(9.54, .936, -1.305), .009, .19, "#94ccde", 5)
-	g.action(self, Vector3(9.55, .96, -1.43), Vector3(.94, .52, .76), "lavabo", Copy.t("mundo.prompt.cerrar_canilla"))
+	g.action(self, Vector3(9.55, .96, -1.43), Vector3(.94, .52, .76), "lavabo", Copy.t("mundo.accion.cerrar_canilla"))
 	g.box(self, Vector3(9.94, .85, -3.59), Vector3(.49, .53, .26), HUESO, true)
 	g.cyl(self, Vector3(9.94, .245, -3.18), .29, .45, HUESO, 10)
 	g.cyl(self, Vector3(9.94, .493, -3.18), .31, .055, "#b6ae9a", 10)
@@ -438,7 +438,7 @@ func sanitario():
 	for i in 5:
 		g.box(self, Vector3(11.12, 2.045 + i * .085, -3.8), Vector3(1.39, .026, .076), "#575853")
 	g.action(
-		self, Vector3(11.13, 2.23, -3.75), Vector3(1.38, .5, .3), "rejilla", Copy.t("mundo.prompt.escuchar_rejilla")
+		self, Vector3(11.13, 2.23, -3.75), Vector3(1.38, .5, .3), "rejilla", Copy.t("mundo.accion.escuchar_rejilla")
 	)
 
 

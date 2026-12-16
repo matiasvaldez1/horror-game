@@ -12,6 +12,8 @@ Importá [juego/project.godot](../juego/project.godot) en Godot 4.6.3 Standard. 
 
 ## Editar un diálogo
 
+El guion empieza con `prologo.relato_nico` y sigue el reloj del juego. Buscá la hora o el nombre del personaje. Después de los finales están las charlas opcionales del pueblo, las interacciones de la estación, el entorno y la interfaz.
+
 1. Buscá la frase con **Ctrl + F** en [textos.md](../juego/copy/textos.md). El [índice de textos](../juego/copy/INDICE.md) indica en qué archivos se usa.
 2. Cambiá el texto debajo de la clave, sin tocar la clave ni las variables entre llaves. Guardá en UTF-8.
 3. Desde la carpeta que contiene `juego`, `docs` y `herramientas`, ejecutá `py -3 herramientas/copy.py` en Windows o `python3 herramientas/copy.py` en macOS y Linux.

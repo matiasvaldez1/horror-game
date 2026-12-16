@@ -46,27 +46,27 @@ const CAMIONETA_CAJA := Vector3(4.9, 1.7, 1.8)
 ## Prompt y lo que dice Nico (copy/textos.md, sección Utilería). Lo que tiene varias respuestas las lleva
 ## en orden: la vidriera desde adentro y desde afuera, cada cajón, las veces que golpea una casa.
 var TEXTOS := {
-	"ut_gondola": [Copy.t("utileria.gondola.prompt"), Copy.t("utileria.gondola")],
-	"ut_freezer": [Copy.t("utileria.freezer.prompt"), Copy.t("utileria.freezer")],
-	"ut_arbolitos": [Copy.t("utileria.arbolitos.prompt"), Copy.t("utileria.arbolitos")],
-	"ut_golosinas": [Copy.t("utileria.golosinas.prompt"), Copy.t("utileria.golosinas")],
+	"ut_gondola": [Copy.t("utileria.gondola.accion"), Copy.t("utileria.gondola")],
+	"ut_freezer": [Copy.t("utileria.freezer.accion"), Copy.t("utileria.freezer")],
+	"ut_arbolitos": [Copy.t("utileria.arbolitos.accion"), Copy.t("utileria.arbolitos")],
+	"ut_golosinas": [Copy.t("utileria.golosinas.accion"), Copy.t("utileria.golosinas")],
 	"ut_vidriera":
-	[Copy.t("utileria.vidriera.prompt"), Copy.t("utileria.vidriera.adentro"), Copy.t("utileria.vidriera.afuera")],
-	"ut_cajas": [Copy.t("utileria.cajas.prompt"), Copy.t("utileria.cajas")],
-	"ut_extintor": [Copy.t("utileria.extintor.prompt"), Copy.t("utileria.extintor")],
-	"ut_botiquin": [Copy.t("utileria.botiquin.prompt"), Copy.t("utileria.botiquin")],
-	"ut_inodoro": [Copy.t("utileria.inodoro.prompt"), Copy.t("utileria.inodoro"), Copy.t("utileria.inodoro.cargando")],
-	"ut_portarrollo": [Copy.t("utileria.portarrollo.prompt"), Copy.t("utileria.portarrollo")],
-	"ut_cartel_bano": [Copy.t("utileria.cartel_bano.prompt"), Copy.t("utileria.cartel_bano")],
-	"ut_gom_radio": [Copy.t("utileria.gom_radio.prompt"), Copy.t("utileria.gom_radio")],
-	"ut_gom_mate": [Copy.t("utileria.gom_mate.prompt"), Copy.t("utileria.gom_mate")],
-	"ut_gom_velador": [Copy.t("utileria.gom_velador.prompt"), Copy.t("utileria.gom_velador")],
-	"ut_gom_batea": [Copy.t("utileria.gom_batea.prompt"), Copy.t("utileria.gom_batea")],
-	"ut_gom_herramientas": [Copy.t("utileria.gom_herramientas.prompt"), Copy.t("utileria.gom_herramientas")],
-	"ut_gom_pizarra": [Copy.t("utileria.gom_pizarra.prompt"), Copy.t("utileria.gom_pizarra")],
+	[Copy.t("utileria.vidriera.accion"), Copy.t("utileria.vidriera.adentro"), Copy.t("utileria.vidriera.afuera")],
+	"ut_cajas": [Copy.t("utileria.cajas.accion"), Copy.t("utileria.cajas")],
+	"ut_extintor": [Copy.t("utileria.extintor.accion"), Copy.t("utileria.extintor")],
+	"ut_botiquin": [Copy.t("utileria.botiquin.accion"), Copy.t("utileria.botiquin")],
+	"ut_inodoro": [Copy.t("utileria.inodoro.accion"), Copy.t("utileria.inodoro"), Copy.t("utileria.inodoro.cargando")],
+	"ut_portarrollo": [Copy.t("utileria.portarrollo.accion"), Copy.t("utileria.portarrollo")],
+	"ut_cartel_bano": [Copy.t("utileria.cartel_bano.accion"), Copy.t("utileria.cartel_bano")],
+	"ut_gom_radio": [Copy.t("utileria.gom_radio.accion"), Copy.t("utileria.gom_radio")],
+	"ut_gom_mate": [Copy.t("utileria.gom_mate.accion"), Copy.t("utileria.gom_mate")],
+	"ut_gom_velador": [Copy.t("utileria.gom_velador.accion"), Copy.t("utileria.gom_velador")],
+	"ut_gom_batea": [Copy.t("utileria.gom_batea.accion"), Copy.t("utileria.gom_batea")],
+	"ut_gom_herramientas": [Copy.t("utileria.gom_herramientas.accion"), Copy.t("utileria.gom_herramientas")],
+	"ut_gom_pizarra": [Copy.t("utileria.gom_pizarra.accion"), Copy.t("utileria.gom_pizarra")],
 	"ut_cajon":
 	[
-		Copy.t("utileria.cajon.prompt"),
+		Copy.t("utileria.cajon.accion"),
 		Copy.t("utileria.cajon.vales"),
 		Copy.t("utileria.cajon.facturas"),
 		Copy.t("utileria.cajon.pilas"),
@@ -76,16 +76,16 @@ var TEXTOS := {
 	],
 	"ut_luz_bano": [Copy.t("utileria.luz.apagar"), Copy.t("utileria.luz_bano.apagada")],
 	"ut_luz_deposito": [Copy.t("utileria.luz.apagar"), Copy.t("utileria.luz_deposito.apagada")],
-	"ut_camioneta": [Copy.t("utileria.camioneta.prompt"), Copy.t("utileria.camioneta")],
+	"ut_camioneta": [Copy.t("utileria.camioneta.accion"), Copy.t("utileria.camioneta")],
 	"ut_casa":
 	[
-		Copy.t("utileria.casa.prompt"),
+		Copy.t("utileria.casa.accion"),
 		Copy.t("utileria.casa.primera"),
 		Copy.t("utileria.casa.segunda"),
 		Copy.t("utileria.casa.otra"),
 	],
-	"ut_capilla": [Copy.t("utileria.capilla.prompt"), Copy.t("utileria.capilla")],
-	"ut_almacen": [Copy.t("utileria.almacen.prompt"), Copy.t("utileria.almacen")],
+	"ut_capilla": [Copy.t("utileria.capilla.accion"), Copy.t("utileria.capilla")],
+	"ut_almacen": [Copy.t("utileria.almacen.accion"), Copy.t("utileria.almacen")],
 }
 var j
 var g
@@ -231,7 +231,7 @@ func reiniciar(estado_canilla := "gotea"):
 		if a.get_meta("id", "") == "lavabo":
 			a.set_meta(
 				"prompt",
-				Copy.t("mundo.prompt.cerrar_canilla") if canilla == "gotea" else Copy.t("utileria.lavabo.prompt.abrir")
+				Copy.t("mundo.accion.cerrar_canilla") if canilla == "gotea" else Copy.t("utileria.lavabo.accion.abrir")
 			)
 	_cadena_t = -INF
 	_usos.clear()
@@ -303,14 +303,14 @@ func lavabo(a: Area3D) -> String:
 			canilla = "cerrada"
 			j.edificio.chorro.visible = false
 			j.sonido.canilla.stop()
-			a.set_meta("prompt", Copy.t("utileria.lavabo.prompt.abrir"))
+			a.set_meta("prompt", Copy.t("utileria.lavabo.accion.abrir"))
 			return Copy.t("mundo.lavabo.cerre_bien_fin")
 		"cerrada":
 			canilla = "abierta"
 			j.edificio.chorro.visible = true
 			j.edificio.chorro.scale = j.edificio.CHORRO_ABIERTO
 			_chorro.play()
-			a.set_meta("prompt", Copy.t("mundo.prompt.cerrar_canilla"))
+			a.set_meta("prompt", Copy.t("mundo.accion.cerrar_canilla"))
 			_usos["lavabo"] = veces("lavabo") + 1
 			return Copy.t("utileria.lavabo.agua") if veces("lavabo") == 1 else ""
 	_cerrar_canilla()
@@ -324,7 +324,7 @@ func _cerrar_canilla():
 	_chorro.stop()
 	for a in get_tree().get_nodes_in_group("interactivos"):
 		if a.get_meta("id", "") == "lavabo":
-			a.set_meta("prompt", Copy.t("utileria.lavabo.prompt.abrir"))
+			a.set_meta("prompt", Copy.t("utileria.lavabo.accion.abrir"))
 
 
 # --- La cadena del inodoro ---
@@ -389,7 +389,7 @@ func _sacar_vaso():
 func uso(mano: RigidBody3D) -> String:
 	if mano == null or mano != vaso or not vaso_lleno:
 		return ""
-	return Copy.t("utileria.cafe.prompt.tomar")
+	return Copy.t("utileria.cafe.accion.tomar")
 
 
 func tomar(mano: RigidBody3D) -> bool:
@@ -412,7 +412,7 @@ func accion(mano: RigidBody3D, blanco) -> String:
 	var id := str(blanco.get_meta("id", ""))
 	var tachos: Dictionary = j.tareas.tachos
 	if tachos.has(id) and tachos[id].estado != "vacio":
-		return Copy.t("utileria.cafe.prompt.tirar")
+		return Copy.t("utileria.cafe.accion.tirar")
 	return ""
 
 

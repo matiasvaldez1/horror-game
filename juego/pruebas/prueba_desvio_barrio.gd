@@ -101,7 +101,7 @@ func probar():
 	d.ir("vial", "vial")
 	ver(not calle.bici.visible and not calle.banco.raiz.visible and not calle.peaton.raiz.visible, "se vacía el pueblo")
 	d.atender()
-	ver(j.ui.opciones.has(Copy.t("lito.beto")), "la pista habilita la pregunta a Beto")
+	ver(j.ui.opciones.has(Copy.t("visita_beto.nico_pregunta_por_remis")), "la pista habilita la pregunta a Beto")
 	resp(2)
 	ver(d.datos.get("desconfio", false), "Beto responde sin perder la conversación")
 	d.vida.fase("amenaza")

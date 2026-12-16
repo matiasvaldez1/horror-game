@@ -199,17 +199,22 @@ def escribir_indice(textos, usos):
     out = ["# Índice de textos", "",
         "Generado por `python3 herramientas/copy.py`. No se edita a mano.", "",
         "Cada clave lleva a su texto en `textos.md` y a los lugares del código que la usan.", ""]
-    seccion = ""
-    for clave, (texto, linea) in textos.items():
-        base = clave.split(".")[0]
-        if base != seccion:
-            seccion = base
-            out += ["", f"## {base}", ""]
-        resumen = texto.replace("\n", " ")
-        if len(resumen) > 60:
-            resumen = resumen[:57] + "…"
-        donde = ", ".join(usos.get(clave, ["sin uso"]))
-        out.append(f"- `{clave}` — juego/copy/textos.md:{linea} — {donde}<br>\n  {resumen}")
+    for linea, contenido in enumerate(TEXTOS.read_text(encoding="utf-8").splitlines(), 1):
+        if contenido.startswith("##"):
+            out.extend(["", contenido, ""])
+            continue
+        m = CLAVE.fullmatch(contenido.rstrip())
+        if not m:
+            continue
+        clave = m.group(1)
+        if clave not in textos:
+            continue
+        donde = []
+        for referencia in usos.get(clave, []):
+            archivo, numero = referencia.rsplit(":", 1)
+            donde.append(f"[{Path(archivo).name} L{numero}](../../{archivo}#L{numero})")
+        destino = ", ".join(donde) or "sin uso"
+        out.append(f"- [`{clave}`](textos.md#L{linea}) · {destino}")
     INDICE.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 

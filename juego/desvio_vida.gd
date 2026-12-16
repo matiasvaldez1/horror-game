@@ -95,7 +95,7 @@ func atiende(id: String) -> bool:
 
 
 func prompt() -> String:
-	return Copy.t("vida24.ventana") if v._estado == "esperando" else v._pasajero.area.get_meta("prompt")
+	return Copy.t("pasajero.accion_atender") if v._estado == "esperando" else v._pasajero.area.get_meta("prompt")
 
 
 func accion() -> bool:
@@ -108,13 +108,13 @@ func accion() -> bool:
 	a.rumbo = atan2(rumbo.x, rumbo.z)
 	if v._estado == "esperando" and not j.desvio.datos.has("monedas"):
 		_pregunta = true
-		j.historia.hablar(ID, Copy.t("vecinos.pasajero"), Copy.t("lito.monedas") if j.desvio.datos.get("garita", false) else Copy.t("vida24.cambio"), [Copy.t("vida24.si"), Copy.t("vida24.no")], ID)
+		j.historia.hablar(ID, Copy.t("vecinos.pasajero"), Copy.t("parada.pide_cambio") if j.desvio.datos.get("garita", false) else Copy.t("pasajero.pide_monedas"), [Copy.t("pasajero.nico_acepta"), Copy.t("pasajero.nico_rechaza")], ID)
 		j.gente.gesto(ID, "pedir")
 	elif v._estado == "viene":
-		v._decir(a, Copy.t("vecinos.pasajero"), Copy.t("vida24.ida"), Copy.t("vida24.ida_r"))
+		v._decir(a, Copy.t("vecinos.pasajero"), Copy.t("pasajero.saludo"), Copy.t("pasajero.nico_invita_ventanilla"))
 		j.gente.gesto(ID, "saludo_corto")
 	else:
-		v._decir(a, Copy.t("vecinos.pasajero"), Copy.t("vida24.vuelta"), Copy.t("vida24.vuelta_r"))
+		v._decir(a, Copy.t("vecinos.pasajero"), Copy.t("pasajero.espera_micro"), Copy.t("pasajero.nico_tranquiliza"))
 		j.gente.gesto(ID, "visera")
 	return true
 
@@ -134,7 +134,7 @@ func _elegir(i: int):
 func _agradecer(cambio: bool):
 	if not turno or j.ui.modo != "":
 		return
-	v._decir(v._pasajero, Copy.t("vecinos.pasajero"), Copy.t("vida24.gracias") if cambio else Copy.t("vida24.sin"), Copy.t("vida24.chau"))
+	v._decir(v._pasajero, Copy.t("vecinos.pasajero"), Copy.t("pasajero.agradece") if cambio else Copy.t("pasajero.sin_cambio"), Copy.t("pasajero.despedida"))
 	j.gente.gesto(ID, "asentir" if cambio else "hombros")
 
 
@@ -216,7 +216,7 @@ func _casilla():
 	# El almanaque clavadito en la chapa a la derecha del equipo.
 	g.box(c, Vector3(2.426, 1.65, -.46), Vector3(.016, .69, .56), "#d6c99f")
 	g.box(c, Vector3(2.414, 1.906, -.46), Vector3(.01, .16, .56), "#802b22")
-	g.label(c, Copy.t("vida24.mes"), Vector3(2.406, 1.906, -.46), .492, "#efe5bc", -PI / 2).visibility_range_end = 12.
+	g.label(c, Copy.t("carteles.calendario"), Vector3(2.406, 1.906, -.46), .492, "#efe5bc", -PI / 2).visibility_range_end = 12.
 	for i in 30:
 		var col := (i + 2) % 7
 		var fila := floori((i + 2) / 7.)
@@ -243,7 +243,7 @@ func _casilla():
 	# Diario doblado sobre el banco, con la foto de la tapa y dos columnas.
 	g.box(c, Vector3(-2.1, .546, .69), Vector3(.315, .024, .42), "#a39b82")
 	g.box(c, Vector3(-2.1, .56, .69), Vector3(.315, .008, .42), "#c6bc9d")
-	g.label(c, Copy.t("vida24.diario"), Vector3(-2.1, .568, .529), .263, "#682f28").rotation.x = -PI / 2
+	g.label(c, Copy.t("carteles.diario"), Vector3(-2.1, .568, .529), .263, "#682f28").rotation.x = -PI / 2
 	g.box(c, Vector3(-2.16, .565, .66), Vector3(.151, .003, .164), "#494e49")
 	for k in 11:
 		g.box(c, Vector3(-2., .565, .587 + k * .016), Vector3(.081, .003, .008), "#5c5148")
@@ -265,7 +265,7 @@ func _retirar():
 func _barrer():
 	if not _luis:
 		var g = j.g
-		_luis = j.gente.vecino(g, LUIS, Copy.t("alba25.vecino"), .96, "#c59173", "#938678", "#246a62", "#514537")
+		_luis = j.gente.vecino(g, LUIS, Copy.t("don_luis.nombre"), .96, "#c59173", "#938678", "#246a62", "#514537")
 		_luis.mopa = Node3D.new()
 		_luis.pelvis.get_parent().add_child(_luis.mopa)
 		_luis.mopa.position.y = .871
@@ -291,9 +291,9 @@ func _barrer():
 func saludar() -> bool:
 	if not _luis or not _luis.raiz.visible:
 		return false
-	var frase := Copy.t("alba25.bondi") if _charla else Copy.t("alba25.hojas")
-	var respuesta := Copy.t("alba25.paso") if _charla else Copy.t("alba25.escoba")
-	v._decir(_luis, Copy.t("alba25.vecino"), frase, respuesta)
+	var frase := Copy.t("don_luis.pasa_colectivo") if _charla else Copy.t("don_luis.barre_vereda")
+	var respuesta := Copy.t("don_luis.nico_pide_permiso") if _charla else Copy.t("don_luis.ruido_de_ruta")
+	v._decir(_luis, Copy.t("don_luis.nombre"), frase, respuesta)
 	_charla = true
 	return true
 
@@ -335,15 +335,15 @@ func barrio(id: String) -> bool:
 		d.guardar()
 	if id == ID and garita:
 		var temas := int(d.datos.get("temas_garita", 0))
-		d.hablar("barrio_micro", ID, Copy.t("lito.otra") if d.datos.get("garita", false) else Copy.t("lito.micro"),
-			[Copy.t("foto26.oferta") if temas & 1 else Copy.t("lito.espera"),
-			Copy.t("foto26.pasajero") if temas & 2 else Copy.t("lito.remis"), Copy.t("lito.chau")])
+		d.hablar("barrio_micro", ID, Copy.t("parada.pasajero_sigue_esperando") if d.datos.get("garita", false) else Copy.t("parada.pasajero_pregunta"),
+			[Copy.t("parada.nico_pregunta_por_viaje") if temas & 1 else Copy.t("parada.nico_pregunta_espera"),
+			Copy.t("parada.nico_sugiere_llamar") if temas & 2 else Copy.t("parada.nico_sugiere_remis"), Copy.t("parada.despedida")])
 		return true
 	if id == "vec_lito":
 		var temas := int(d.datos.get("temas_lito", 0))
-		d.hablar("barrio_casa", id, Copy.t("lito.otra_casa") if d.datos.get("charla_lito", false) else Copy.t("lito.casa"),
-			[Copy.t("foto26.viaje") if temas & 1 else Copy.t("lito.noche"),
-			Copy.t("foto26.tos") if temas & 2 else Copy.t("lito.fijo"), Copy.t("lito.chau")])
+		d.hablar("barrio_casa", id, Copy.t("lito.reencuentro") if d.datos.get("charla_lito", false) else Copy.t("lito.saludo"),
+			[Copy.t("lito.pregunta_pasajeros") if temas & 1 else Copy.t("lito.pregunta_viajes_nocturnos"),
+			Copy.t("lito.pregunta_voz") if temas & 2 else Copy.t("lito.pregunta_telefono"), Copy.t("parada.despedida")])
 		return true
 	return false
 
@@ -361,7 +361,7 @@ func responder_barrio(nodo: String, i: int):
 	d.datos[clave] = temas | (1 << i)
 	d.datos["garita" if micro else "charla_lito"] = true
 	d.guardar()
-	var respuestas := [Copy.t("lito.espera_r"), Copy.t("lito.remis_r")] if micro else [Copy.t("lito.noche_r"), Copy.t("lito.fijo_r")]
+	var respuestas := [Copy.t("parada.pasajero_cuenta_espera"), Copy.t("parada.pasajero_menciona_lito")] if micro else [Copy.t("lito.respuesta_cantera"), Copy.t("lito.respuesta_telefono")]
 	if temas & (1 << i):
-		respuestas = [Copy.t("foto26.oferta_r"), Copy.t("foto26.pasajero_r")] if micro else [Copy.t("foto26.viaje_r"), Copy.t("foto26.tos_r")]
-	d.hablar("barrio_fin", ID if micro else "vec_lito", respuestas[i], [Copy.t("lito.chau")])
+		respuestas = [Copy.t("parada.pasajero_vio_camioneta"), Copy.t("parada.pasajero_sin_respuesta")] if micro else [Copy.t("lito.respuesta_pasajeros"), Copy.t("lito.respuesta_partido")]
+	d.hablar("barrio_fin", ID if micro else "vec_lito", respuestas[i], [Copy.t("parada.despedida")])

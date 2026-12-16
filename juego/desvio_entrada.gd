@@ -43,7 +43,7 @@ func empezar(juego):
 	campo.current = true
 	j.gente.ubicar("nico", PIE, -2.85)
 	j.gente.reposo("nico", "peso")
-	llamado = j.ui.rotulo(Copy.t("ruta2.llamado"), 160, 542, 832, 48, 17, Color("#fff4e4"), true)
+	llamado = j.ui.rotulo(Copy.t("encargo.sergio_llama"), 160, 542, 832, 48, 17, Color("#fff4e4"), true)
 	llamado.add_theme_constant_override("outline_size", 4)
 	llamado.add_theme_color_override("font_outline_color", Color("#141212de"))
 	llamado.hide()
@@ -69,7 +69,7 @@ func avanzar(dt: float) -> bool:
 		j.sonido.play_fx("nudillos", Vector3(-1.4, 1.53, -4.))
 	if antes < 11.23 and t >= 11.23:
 		j.sonido.voz("diego")
-		j.gente.murmurar("sergio", Copy.t("ruta2.llamado"))
+		j.gente.murmurar("sergio", Copy.t("encargo.sergio_llama"))
 	llamado.visible = t > 11.23 and t < 14.5
 	llamado.modulate.a = smoothstep(11.23, 11.42, t) * (1. - smoothstep(14., 14.5, t))
 	var giro := smoothstep(11.8, FIN, t)

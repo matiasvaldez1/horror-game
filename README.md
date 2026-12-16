@@ -33,11 +33,13 @@ El editor y la demo usan la misma carpeta de guardado. [Respaldá tus partidas](
 
 ## Editar el copy y probarlo
 
+El guion empieza con `prologo.relato_nico` y sigue el reloj del juego. Buscá la hora o el nombre del personaje. Después de los finales están las charlas opcionales del pueblo, las interacciones de la estación, el entorno y la interfaz.
+
 1. Abrí [juego/copy/textos.md](juego/copy/textos.md) en un editor de texto como VS Code. Usá **Ctrl + F** para buscar una frase del juego o su clave. El [índice](juego/copy/INDICE.md) muestra dónde se usa cada una.
-2. Modificá sólo el texto debajo de la clave. Por ejemplo, para cambiar lo que dice Elvira al recibir las fotos, buscá `ruta2.cumple`. Podés dejar el bloque así.
+2. Modificá sólo el texto debajo de la clave. Por ejemplo, para cambiar lo que dice Elvira al recibir las fotos, buscá `kiosco.elvira_recibe_fotos`. Podés dejar el bloque así.
 
    ```text
-   `ruta2.cumple`
+   `kiosco.elvira_recibe_fotos`
    ¡Mirá la boca que le quedó al nene! Se comió todas las cerezas antes de que cortáramos la torta.
    ```
 

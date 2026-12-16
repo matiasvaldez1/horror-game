@@ -130,7 +130,7 @@ func avisar_cobertura():
 	var pie: Vector3 = n.position
 	if pie.x > -4.9 and pie.x < -1.65 and pie.z > -2.85 and pie.z < 1.6:
 		_aviso = true
-		_j.hud.aviso(Copy.t("asedio24.cubrirse", {"tecla": n.nombre(n.tecla_agacharse())}), 3.1)
+		_j.hud.aviso(Copy.t("intruso.cubrirse", {"tecla": n.nombre(n.tecla_agacharse())}), 3.1)
 
 
 func _resolver(guarda: bool) -> String:
@@ -153,7 +153,7 @@ func avanzar(dt: float, cerrojo: bool, linea: bool, patrulla: bool, testigo: boo
 		if escondida:
 			if _tiempo - dt < .51:
 				_j.sonido.play_fx("papel", HOJA)
-				_j.hud.aviso(Copy.t("terror26.busca"), 2.)
+				_j.hud.aviso(Copy.t("asedio.ruido_de_papeles"), 2.)
 			if _tiempo - dt < 1.1 and _tiempo >= 1.1:
 				_gente.mirar(ID, Vector3(-.48, 1.24, 2.22))
 				_gente.reposo(ID, "motor", 1.25)
@@ -219,7 +219,7 @@ func _golpe(pos: Vector3):
 	actor.rumbo = atan2(pos.x - pie.x, pos.z - pie.z)
 	_gente.mirar(ID, pos)
 	_gente.gesto(ID, "escuchar")
-	_j.historia.comentar(ID, Copy.t("asedio24.ruido"))
+	_j.historia.comentar(ID, Copy.t("intruso.ruido"))
 
 
 func _percibir():
@@ -232,7 +232,7 @@ func _percibir():
 		_sonido = nico
 		_gente.mirar(ID, nico)
 		_gente.gesto(ID, "escuchar")
-		_j.historia.comentar(ID, Copy.t("sigilo25.pasos"))
+		_j.historia.comentar(ID, Copy.t("escondite.pasos"))
 	# Oye pasos a través del estante, pero no ve detrás de la chapa ni tiene
 	# ojos en la nuca. Mientras busca una lata puede pasar Nico a su espalda.
 	var frente: Vector3 = _gente._actores.hombre.raiz.global_basis.z
@@ -246,7 +246,7 @@ func _percibir():
 		if not distraido and _total < 19.:
 			_encarar()
 		else:
-			_j.historia.comentar(ID, Copy.t("asedio24.visto"))
+			_j.historia.comentar(ID, Copy.t("intruso.visto"))
 
 
 ## Ve por encima de la góndola, pero los pies respetan los muebles. Sólo
@@ -264,7 +264,7 @@ func _encarar():
 	var rumbo := atan2(hacia.x, hacia.z)
 	actor.rumbo = rumbo
 	_cambiar("acerca")
-	_j.historia.comentar(ID, Copy.t("sigilo25.quieto"))
+	_j.historia.comentar(ID, Copy.t("escondite.quieto"))
 	# Si hay un estante en el medio, frena antes. No sigue viendo a Nico
 	# a través de la esquina ni pisa el espacio ocupado por su cuerpo.
 	while cerca > .26:
@@ -369,7 +369,7 @@ func _avanzar_adentro(dt: float):
 			_cambiar("escucha")
 			_gente.reposo(ID, "escuchar")
 			if not detectado and not distraido:
-				_j.historia.comentar(ID, Copy.t("asedio24.llama"))
+				_j.historia.comentar(ID, Copy.t("intruso.llama"))
 				_gente.gesto(ID, "buscar_adentro")
 		"escucha":
 			if detectado and not distraido and _tiempo >= .9:
@@ -381,7 +381,7 @@ func _avanzar_adentro(dt: float):
 			_gente.reposo(ID, "motor")
 			_gente.gesto(ID, "buscar_adentro")
 			if not detectado:
-				_j.historia.comentar(ID, Copy.t("sigilo25.oculto"))
+				_j.historia.comentar(ID, Copy.t("escondite.oculto"))
 		"mira":
 			if not detectado and _tiempo >= 1.8 and _tiempo - dt < 1.8:
 				_gente.reposo(ID, "escuchar")

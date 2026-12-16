@@ -400,7 +400,7 @@ func _surtidor(x: float, num: int) -> void:
 		Vector3(0, 1.04, 0),
 		Vector3(1.33, 1.82, 0.84),
 		"surtidor%d" % num,
-		Copy.t("mundo.prompt.revisar_surtidor", {"n": num})
+		Copy.t("mundo.accion.revisar_surtidor", {"n": num})
 	)
 
 
@@ -494,7 +494,7 @@ func _auto() -> void:
 			.54 if lado < 0 else .32
 		)
 	_accion_auto = g.action(
-		n, Vector3(0, 0.755, 0), Vector3(1.805, 1.385, 4.25), "auto", Copy.t("mundo.prompt.mirar_renault")
+		n, Vector3(0, 0.755, 0), Vector3(1.805, 1.385, 4.25), "auto", Copy.t("mundo.accion.mirar_renault")
 	)
 
 
@@ -570,7 +570,7 @@ func _ruta() -> void:
 		_pieza(self, Vector3(-7, y, -17.056), Vector3(0.14, 0.045, 0.1), "#5d5f5a")
 	g.box(self, Vector3(-7, 1.39, -17.008), Vector3(0.87, 0.97, 0.016), "#9a9d97", true)
 	g.letrero(self, "ruta_km", Vector3(-7, 1.39, -16.998))
-	g.action(self, Vector3(-7, 1.38, -17), Vector3(1.06, 1.14, 0.25), "ruta", Copy.t("mundo.prompt.leer_cartel_ruta"))
+	g.action(self, Vector3(-7, 1.38, -17), Vector3(1.06, 1.14, 0.25), "ruta", Copy.t("mundo.accion.leer_cartel_ruta"))
 	#_columna_sodio(Vector3(-9.6, 0, -17.55))
 	# Postes y cables de baja tensión.
 	for x in range(-48, 66, 16):

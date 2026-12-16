@@ -55,8 +55,8 @@ func fase(id: String):
 	if id == "":
 		af.TEXTOS.af_remis[1] = Copy.t("afueras.remis")
 	else:
-		af.TEXTOS.af_remis[1] = Copy.t("pueblo23.remis") if remis else Copy.t("pueblo23.viaje")
-	af.TEXTOS.af_radio[1] = Copy.t("pueblo23.radio") if dia else Copy.t("afueras.radio")
+		af.TEXTOS.af_remis[1] = Copy.t("pueblo.remis_detenido") if remis else Copy.t("pueblo.remis_ausente")
+	af.TEXTOS.af_radio[1] = Copy.t("pueblo.radio_antigua") if dia else Copy.t("afueras.radio")
 	var radio: AudioStreamPlayer3D = af.radio_pilas
 	var clip = j.sonido._clip("radio_tango" if dia else "radio_muerta", true)
 	if radio.stream != clip:
@@ -124,24 +124,24 @@ func _bici():
 	j.g.box(b, Vector3(.263, .398, 0), Vector3(.033, .51, .034), "#a8a395").rotation.z = .19
 	j.g.box(b, Vector3(.216, .644, 0), Vector3(.027, .028, .34), "#b8391b")
 	j.g.fundir(b)
-	rodado = j.g.action(b, Vector3(0, .34, 0), Vector3(.97, .72, .45), "vec_rodado", Copy.t("pueblo23.rodado.prompt"))
+	rodado = j.g.action(b, Vector3(0, .34, 0), Vector3(.97, .72, .45), "vec_rodado", Copy.t("pueblo.accion_mirar_bici"))
 
 
 func accion(id: String) -> bool:
 	if not noche:
 		return false
 	if id == "vec_rodado":
-		j.hud.aviso(Copy.t("pueblo23.rodado"), 3.5)
+		j.hud.aviso(Copy.t("pueblo.bici_infantil"), 3.5)
 		return true
 	if id != "ut_capilla":
 		return false
 	if respuesta <= 0.0:
 		j.sonido.play_fx("nudillos", PUERTA)
 		if rendija.visible:
-			j.hud.aviso(Copy.t("pueblo23.capilla"), 2.0)
+			j.hud.aviso(Copy.t("pueblo.capilla_cerrada"), 2.0)
 			respuesta = azar.randf_range(2.3, 3.7)
 		else:
-			j.hud.aviso(Copy.t("pueblo23.capilla_apagada"), 3.5)
+			j.hud.aviso(Copy.t("pueblo.capilla_a_oscuras"), 3.5)
 	return true
 
 

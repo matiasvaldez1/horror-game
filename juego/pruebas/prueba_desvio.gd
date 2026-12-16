@@ -121,11 +121,11 @@ func escena():
 
 
 func empezar(continuar: bool):
-	var opciones := [Copy.t("desvio.inicio"), Copy.t("portada.explorar_estacion"), Copy.t("portada.ajustes"), Copy.t("portada.creditos"), Copy.t("portada.salir")]
+	var opciones := [Copy.t("menu.inicio"), Copy.t("portada.explorar_estacion"), Copy.t("portada.ajustes"), Copy.t("portada.creditos"), Copy.t("portada.salir")]
 	if d.guardada():
-		opciones.push_front(Copy.t("desvio.continuar"))
+		opciones.push_front(Copy.t("menu.continuar"))
 	ver(j.ui.opciones == opciones, "la portada solo ofrece El Desvío y las herramientas de desarrollo")
-	var idx: int = j.ui.opciones.find(Copy.t("desvio.continuar") if continuar else Copy.t("desvio.inicio"))
+	var idx: int = j.ui.opciones.find(Copy.t("menu.continuar") if continuar else Copy.t("menu.inicio"))
 	ver(idx >= 0, "opción de portada")
 	if idx < 0:
 		return
@@ -170,7 +170,7 @@ func probar():
 		ver(j.vecinos._papel.visible, "Elvira sostiene la foto")
 		resp(partida % 2)
 		ver(
-			j.ui.texto.text == (Copy.t("ruta2.elvira") if partida % 2 == 0 else Copy.t("ruta2.elvira_chata")),
+			j.ui.texto.text == (Copy.t("kiosco.elvira_guarda_revista") if partida % 2 == 0 else Copy.t("kiosco.elvira_reconoce_camioneta")),
 			"respuesta de Elvira"
 		)
 		resp()
@@ -194,7 +194,7 @@ func probar():
 		usar("hombre")
 		resp(partida % 2)
 		ver(
-			j.ui.texto.text == (Copy.t("ruta2.beto_sergio") if partida % 2 == 0 else Copy.t("ruta2.beto")),
+			j.ui.texto.text == (Copy.t("visita_beto.beto_explica_corte") if partida % 2 == 0 else Copy.t("visita_beto.beto_explica_auxilios")),
 			"respuesta del vial"
 		)
 		resp()
@@ -282,9 +282,9 @@ func probar():
 		usar("fijo")
 		if partida == 1:
 			resp(1)
-			ver(j.ui.opciones[0] == Copy.t("turno24.oscar"), "no preguntar por la radio antes de oírla")
+			ver(j.ui.opciones[0] == Copy.t("mariana_a_salvo.nico_pide_hablar_con_oscar"), "no preguntar por la radio antes de oírla")
 			resp()
-			ver(j.ui.texto.text == Copy.t("turno24.radio"), "Elvira sube la radio")
+			ver(j.ui.texto.text == Copy.t("mariana_a_salvo.elvira_sube_volumen"), "Elvira sube la radio")
 			resp()
 			resp()
 			ver(d.paso == "casilla" and d.datos.advertida, "Mariana llegó al kiosco")
@@ -298,7 +298,7 @@ func probar():
 		else:
 			resp(partida % 2)
 			ver(
-				j.ui.texto.text == (Copy.t("ruta2.detalle") if partida % 2 == 0 else Copy.t("ruta2.detalle_sola")),
+				j.ui.texto.text == (Copy.t("llamada_mariana.mariana_confirma_porton") if partida % 2 == 0 else Copy.t("llamada_mariana.mariana_ve_camioneta")),
 				"respuesta del teléfono"
 			)
 			resp(int(partida == 2))
@@ -350,7 +350,7 @@ func probar():
 			ver(not j.edificio.puertas.frente.abierta, "cerrar el shop")
 		usar("ventana")
 		if partida == 0:
-			ver(j.ui.opciones[0] == Copy.t("ruta2.conoce"), "sabe dónde está Mariana")
+			ver(j.ui.opciones[0] == Copy.t("regreso_beto.nico_cuestiona_mentira"), "sabe dónde está Mariana")
 		resp()
 		resp()
 		resp()
@@ -421,9 +421,14 @@ func probar():
 		resp()
 		ver(d.paso == "firmar" and d.datos.declaro == (caso % 2 == 0), "qué se declara")
 		usar("planilla_relevo")
-		ver(d.final == Copy.t("ruta2.fin" + str(partida + 1)), "final " + str(partida))
+		var finales := [
+			Copy.t("final_copia.titulo"),
+			Copy.t("final_auto.titulo"),
+			Copy.t("final_cartel.titulo")
+		]
+		ver(d.final == finales[partida], "final " + str(partida))
 		if partida == 1:
-			ver(["08:20", Copy.t("r23.pareja")] in d.tarjetas, "el matrimonio consiguió el remís")
+			ver(["08:20", Copy.t("epilogo.matrimonio")] in d.tarjetas, "el matrimonio consiguió el remís")
 		print("Final ", d.final)
 		for i in 5:
 			d.seguir()

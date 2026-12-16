@@ -116,17 +116,17 @@ func _regreso(dt: float):
 
 func texto(id: String) -> String:
 	if id == "bici" and _lado != 0.:
-		return Copy.t("terror26.levantar")
+		return Copy.t("busqueda.accion_levantar_bici")
 	var d = j.desvio
 	if d.paso != "presion":
 		return ""
 	if id == "monitor":
-		return Copy.t("terror26.mirar")
+		return Copy.t("asedio.accion_ver_lateral")
 	if id == "planilla_relevo":
 		if d.elenco.asedio.escondida:
-			return Copy.t("terror26.guardada")
+			return Copy.t("asedio.planilla_a_salvo")
 		if not d.elenco.asedio.dentro:
-			return Copy.t("terror26.esconder")
+			return Copy.t("asedio.accion_esconder_planilla")
 	return ""
 
 
@@ -149,13 +149,13 @@ func accion(id: String) -> bool:
 		asedio.esconder(true)
 		d.datos.oculta = true
 		d.guardar()
-	d.aviso(Copy.t("terror26.guardada"))
+	d.aviso(Copy.t("asedio.planilla_a_salvo"))
 	return true
 
 
 func aviso():
 	if not j.desvio.elenco.asedio.escondida and not j.desvio.cerrojo and not j.desvio.linea_abierta:
-		j.desvio.aviso(Copy.t("terror26.aviso"))
+		j.desvio.aviso(Copy.t("asedio.riesgo_de_robo"))
 
 
 func _monitor():
@@ -169,4 +169,4 @@ func _monitor():
 		lente.look_at(Vector3(9., .9, .58))
 		lente.fov = 65.
 	_cuadro = 0.
-	j.ver("monitor", Copy.t("terror26.camara"), "", _camara.get_texture())
+	j.ver("monitor", Copy.t("asedio.titulo_camara_lateral"), "", _camara.get_texture())

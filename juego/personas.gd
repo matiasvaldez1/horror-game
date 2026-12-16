@@ -425,7 +425,7 @@ func _armar(g, a: Actor, nombre: String):
 		Vector3(0, 1.327 * a.escala, 0),
 		Vector3(.55, .86 * a.escala, .385),
 		id,
-		Copy.t("personas.prompt.hablar", {"nombre": nombre})
+		Copy.t("personas.accion.hablar", {"nombre": nombre})
 	)
 	if id == "nico":
 		a.area.remove_from_group("interactivos")

@@ -94,7 +94,7 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 			g.box(hoja, placa + Vector3(.009 * lado, .084, 0), Vector3(.006, .081, .79), "#de551b").rotation.x = (
 				.039 * lado
 			)
-			g.label(hoja, Copy.t("ruta2.union"), placa + Vector3(.014 * lado, -.038, 0), .67, "#372c20", lado * PI / 2)
+			g.label(hoja, Copy.t("carteles.cantera"), placa + Vector3(.014 * lado, -.038, 0), .67, "#372c20", lado * PI / 2)
 		# Tapizado, apoyabrazos, pestillo y manivela del levantavidrios.
 		var cara := Vector3((ancho - .103) * lado, piso - .25, frente + .55) - eje
 		g.box(hoja, cara, Vector3(.026, .448, 1.034), "#373837")

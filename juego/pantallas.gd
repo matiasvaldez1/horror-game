@@ -200,10 +200,10 @@ func elegir(lista: Array, x: int, y: int, w: int, paso: int):
 	for i in lista.size():
 		var b: Button = boton("", x, y + i * paso, w, paso - 3, func(): elegir_opcion(i))
 		var etiqueta: String = lista[i]
-		if etiqueta == Copy.t("desvio.inicio"):
-			etiqueta = Copy.t("crt.empezar")
+		if etiqueta == Copy.t("menu.inicio"):
+			etiqueta = Copy.t("menu.empezar")
 		elif etiqueta == Copy.t("portada.explorar_estacion"):
-			etiqueta = Copy.t("crt.explorar")
+			etiqueta = Copy.t("menu.explorar")
 		b.text = etiqueta.to_upper()
 		b.add_theme_font_override("font", CRT.fuente())
 		hud.medida(b, 23 if paso == 42 else 17)
@@ -235,7 +235,7 @@ func elegir_opcion(i: int):
 		_opcion_previa = i
 		creditos()
 	elif (
-		opciones[i] in [Copy.t("desvio.inicio"), Copy.t("desvio.continuar")]
+		opciones[i] in [Copy.t("menu.inicio"), Copy.t("menu.continuar")]
 		and not ajustes.valores.calibrado
 	):
 		_opcion_previa = i
@@ -349,13 +349,13 @@ func portada():
 	fuente.base_font = CRT.fuente()
 	fuente.spacing_glyph = -3
 	marca.add_theme_font_override("font", fuente)
-	CRT.texto(base, Copy.t("crt.episodio"), 81, 208, 19)
+	CRT.texto(base, Copy.t("menu.episodio"), 81, 208, 19)
 	var lista: Array = []
 	var juego = hud.get_parent()
 	if juego.afueras:
 		if juego.desvio.guardada():
-			lista.append(Copy.t("desvio.continuar"))
-		lista.append(Copy.t("desvio.inicio"))
+			lista.append(Copy.t("menu.continuar"))
+		lista.append(Copy.t("menu.inicio"))
 	# El paseo de la 0.1 y el panel F1 quedan para el editor y las pruebas: el release no los muestra.
 	if OS.is_debug_build():
 		lista.append(Copy.t("portada.explorar_estacion"))
@@ -401,7 +401,7 @@ func dialogo(quien: String, linea: String, respuestas: Array, voz := "", seguido
 		n.add_theme_font_override("font", hud.mono)
 		n.reparent(b, false)
 		numeros.append(n)
-	var ayuda := Copy.t("ui.dialogo.teclas") if respuestas.size() > 1 else Copy.t("ui.dialogo.seguir")
+	var ayuda := Copy.t("interfaz.dialogo.teclas") if respuestas.size() > 1 else Copy.t("interfaz.dialogo.seguir")
 	teclas = rotulo(ayuda, 0, 0, 10, 10, 12)
 	teclas.add_theme_color_override("font_color", Color(MARFIL, .7))
 	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -561,7 +561,7 @@ func relato(cabeza: String, cuerpo: String):
 	_relato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_relato.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_relato.add_theme_constant_override("line_spacing", 5)
-	_relato_aviso = rotulo(Copy.t("intro.continuar"), 236, 588, 680, 22, 12, Color("#ccc3ad"))
+	_relato_aviso = rotulo(Copy.t("prologo.continuar"), 236, 588, 680, 22, 12, Color("#ccc3ad"))
 	_relato_aviso.hide()
 	relato_listo = false
 	_relato_letras = -12.0
@@ -647,7 +647,7 @@ func final(nombre: String, frase: String, lista: Array):
 	var marca := CRT.texto(base, Copy.t("portada.marca"), 0, 40, 32)
 	marca.name = "LogoMadrugada"
 	marca.position.x = (1152 - marca.get_minimum_size().x) * .5
-	var ep := Copy.t("crt.episodio")
+	var ep := Copy.t("menu.episodio")
 	rotulo(ep, 0, 104, 1152, 24, 13, COBRE, true)
 	hud.a_maquina(rotulo(nombre, 0, 140, 1152, 70, 44, MARFIL, true))
 	var l := rotulo(frase, 176, 212, 800, 52, 16, COBRE, true)

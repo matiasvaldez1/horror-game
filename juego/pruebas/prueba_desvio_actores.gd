@@ -172,7 +172,7 @@ func ejecutar():
 			var auto: Node3D = puesta.auto_actual
 			var sello := false
 			for rotulo in auto.get_node("Puerta").find_children("*", "Label3D", true, false):
-				if rotulo.text == Actores.Copy.t("ruta2.union"):
+				if rotulo.text == Actores.Copy.t("carteles.cantera"):
 					sello = true
 			revisar(sello, "La Unión sobre la hoja de la puerta")
 			for lado in [-1, 1]:

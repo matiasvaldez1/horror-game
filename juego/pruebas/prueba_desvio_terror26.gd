@@ -33,7 +33,7 @@ func probar():
 	for i in 20:
 		a.avanzar(DT)
 	ver(absf(bici.rotation.z) > 1. and not bici.montado, "se cae la bici estacionada")
-	ver(d.texto("bici") == Copy.t("terror26.levantar"), "ofrece levantarla")
+	ver(d.texto("bici") == Copy.t("busqueda.accion_levantar_bici"), "ofrece levantarla")
 	ver(not d.accion("bici") and is_zero_approx(bici.rotation.z), "se endereza y delega el montaje")
 	a.avanzar(DT)
 	ver(is_zero_approx(bici.rotation.z), "no vuelve a caer")

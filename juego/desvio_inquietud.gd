@@ -262,10 +262,10 @@ func atender_eco() -> bool:
 		var fuente: AudioStreamPlayer3D = radio.fuentes[i]
 		_eco.stream = fuente.stream
 		_eco.play(fposmod(fuente.get_playback_position() - .37, _eco.stream.get_length()))
-		j.hud.aviso(Copy.t("terror24.eco"), 4.)
+		j.hud.aviso(Copy.t("llamada_extrana.radio_repetida"), 4.)
 	else:
 		j.sonido.play_fx("respiracion", _eco.position)
-		j.hud.aviso(Copy.t("terror24.aire"), 4.)
+		j.hud.aviso(Copy.t("llamada_extrana.respiracion"), 4.)
 	set_process(true)
 	_cuelga = 3.6
 	return true

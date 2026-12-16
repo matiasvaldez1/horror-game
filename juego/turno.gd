@@ -745,7 +745,7 @@ func _input(event):
 		# Con el mate en la boca la E no hace nada: ni ceba ni lo suelta. Para soltarlo está la Q.
 		if objetos.sorbiendo():
 			return
-		if tareas.accion(mano, blanco) == Copy.t("tareas.prompt.reponer"):
+		if tareas.accion(mano, blanco) == Copy.t("tareas.accion.reponer"):
 			hud.usado("reponer")
 		if not _usar_con_mano(mano):
 			# Telemetría: con algo en la mano, E sobre un blanco que no lo acepta.

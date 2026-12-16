@@ -179,7 +179,7 @@ func _anotar():
 			if con_atajo:
 				draw_dashed_line(casa, punto(Vector3(56, 0, 14)), AZUL, 1.6, 6.)
 			draw_rect(Rect2(casa - Vector2(5, 5), Vector2(10, 10)), AZUL)
-			_texto(casa + Vector2(-46, -11), Copy.t("r23.mapa"), 22, 76, BIROME, AZUL, -.05)
+			_texto(casa + Vector2(-46, -11), Copy.t("mapa.casilla"), 22, 76, BIROME, AZUL, -.05)
 		var porton := punto(Vector3(118, 0, 33))
 		draw_dashed_line(cruce, porton, AZUL, 2.6, 9.)
 		_texto(cruce + Vector2(65, -8), Copy.t("mapa.huella"), 24, 85, BIROME, AZUL, -.03)

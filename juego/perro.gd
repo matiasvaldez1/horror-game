@@ -470,7 +470,7 @@ func _modelo():
 		p.local = p.neutro
 		p.cana = .08 if p.delantera else .5
 		patas.append(p)
-	area = g.action(cuerpo, Vector3(0, .02, 0), Vector3(.34, .46, .92), "perro", Copy.t("perro.prompt.acariciar_perro"))
+	area = g.action(cuerpo, Vector3(0, .02, 0), Vector3(.34, .46, .92), "perro", Copy.t("perro.accion.acariciar_perro"))
 	_gotas = CPUParticles3D.new()
 	_gotas.emitting = false
 	_gotas.one_shot = true
@@ -516,7 +516,7 @@ func _cucha():
 	refugio.add_child(tope)
 	tope.position.y = .42
 	g.shape(tope, Vector3(1.08, .84, .96))
-	_cosas["casita"] = g.action(refugio, Vector3(0, .41, .49), Vector3(1., .76, .08), "cucha", Copy.t("perro.prompt.cucha_perro"))
+	_cosas["casita"] = g.action(refugio, Vector3(0, .41, .49), Vector3(1., .76, .08), "cucha", Copy.t("perro.accion.cucha_perro"))
 	g.fundir(refugio)
 	g.box(n, Vector3(0, .006, 0), Vector3(.95, .012, .7), "#7a6345")
 	g.box(n, Vector3(.05, .022, -.03), Vector3(.78, .022, .56), "#4c3b45")
@@ -544,10 +544,10 @@ func _cucha():
 ## Los prompts de la cucha y sus cosas: sin nombre hasta que Nico lee la chapita.
 func _nombrar():
 	var s := _sabe_nombre
-	_cosas.cucha.set_meta("prompt", Copy.t("perro.prompt.cucha_chiquito") if s else Copy.t("perro.prompt.cucha_perro"))
+	_cosas.cucha.set_meta("prompt", Copy.t("perro.accion.cucha_chiquito") if s else Copy.t("perro.accion.cucha_perro"))
 	_cosas.casita.set_meta("prompt", _cosas.cucha.get_meta("prompt"))
-	_cosas.manta.set_meta("prompt", Copy.t("perro.prompt.manta_chiquito") if s else Copy.t("perro.prompt.manta_perro"))
-	_cosas.plato.set_meta("prompt", Copy.t("perro.prompt.plato_chiquito") if s else Copy.t("perro.prompt.plato_perro"))
+	_cosas.manta.set_meta("prompt", Copy.t("perro.accion.manta_chiquito") if s else Copy.t("perro.accion.manta_perro"))
+	_cosas.plato.set_meta("prompt", Copy.t("perro.accion.plato_chiquito") if s else Copy.t("perro.accion.plato_perro"))
 
 
 # --- Grilla de navegación ---
@@ -2331,7 +2331,7 @@ func accion(id: String) -> bool:
 		)
 	if not _sabe_nombre:
 		_sabe_nombre = true
-		area.set_meta("prompt", Copy.t("perro.prompt.acariciar_chiquito"))
+		area.set_meta("prompt", Copy.t("perro.accion.acariciar_chiquito"))
 		_nombrar()
 		j.hud.aviso(Copy.t("perro.collar"), 4.4)
 		_frase_t = _tiempo
@@ -2392,7 +2392,7 @@ func simular(dt: float):
 		area.set_meta(
 			"prompt",
 			(
-				Copy.t("perro.prompt.darle_pelota")
+				Copy.t("perro.accion.darle_pelota")
 				if j.objetos.mano == pelota and _modo not in ["inquieto", "oculto"]
 				else (Copy.t("perro.acariciar_chiquito") if _sabe_nombre else Copy.t("perro.acariciar_perro"))
 			)

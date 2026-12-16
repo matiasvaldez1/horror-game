@@ -221,22 +221,22 @@ func texto(id: String) -> String:
 	match id:
 		"desvio_cartel":
 			if not colocado:
-				return Copy.t("huella.instalar")
+				return Copy.t("cartel.accion_acomodar")
 			if not corregido and ETAPAS.find(_etapa) >= ETAPAS.find("familia"):
-				return Copy.t("huella.torcida")
-			return Copy.t("huella.senal")
+				return Copy.t("cruce.accion_revisar")
+			return Copy.t("cruce.accion_ver_flecha")
 		"desvio_tranquera":
-			return Copy.t("huella.tranquera")
+			return Copy.t("cantera.tranquera")
 		"desvio_huellas":
-			return Copy.t("huella.rastro")
+			return Copy.t("cruce.accion_mirar_barro")
 		"desvio_objeto":
-			return Copy.t("huella.llavero")
+			return Copy.t("busqueda.accion_recoger_llavero")
 		"desvio_auto":
-			return Copy.t("huella.auto")
+			return Copy.t("busqueda.accion_mirar_clio")
 		"desvio_familia":
-			return Copy.t("huella.familia")
+			return Copy.t("cantera.familia")
 		"desvio_matrimonio":
-			return Copy.t("huella.matrimonio")
+			return Copy.t("cantera.matrimonio")
 	return casilla.texto(id)
 
 
@@ -248,14 +248,14 @@ func accion(id: String) -> bool:
 	match id:
 		"desvio_tranquera":
 			j.sonido.play_fx("chapa", TRANQUERA + Vector3.UP)
-			j.hud.aviso(Copy.t("huella.cerrada"), 4.0)
+			j.hud.aviso(Copy.t("cantera.cerrada"), 4.0)
 		"desvio_familia":
-			j.hud.aviso(Copy.t("huella.verde") if j.desvio.datos.get("evidencia", false) else Copy.t("casilla.familia_auto"), 5.0)
+			j.hud.aviso(Copy.t("cantera.verde") if j.desvio.datos.get("evidencia", false) else Copy.t("casilla.familia_auto"), 5.0)
 		"desvio_matrimonio":
-			j.hud.aviso(Copy.t("huella.pareja") if j.desvio.datos.get("evidencia", false) else Copy.t("casilla.pareja_auto"), 5.0)
+			j.hud.aviso(Copy.t("cantera.pareja") if j.desvio.datos.get("evidencia", false) else Copy.t("casilla.pareja_auto"), 5.0)
 		"desvio_objeto":
 			recoger()
-			j.hud.aviso(Copy.t("huella.mano"), 3.5)
+			j.hud.aviso(Copy.t("busqueda.aro_abierto"), 3.5)
 		_:
 			return false
 	return true
@@ -408,8 +408,8 @@ func _tranquera(n: Node3D):
 	_obstaculo(t, Vector3(0, .82, 0), Vector3(20.5, 1.66, .22))
 	g.box(t, Vector3(-.46, 1.22, .173), Vector3(1.53, .55, .034), "#ded2b5")
 	g.box(t, Vector3(-.46, 1.34, .2), Vector3(1.49, .256, .021), "#802e20")
-	g.label(t, Copy.t("huella.privado"), Vector3(-.46, 1.34, .217), 1.32, "#f2e2cb")
-	g.label(t, Copy.t("huella.paso"), Vector3(-.46, 1.086, .2), 1.23, NEGRO)
+	g.label(t, Copy.t("cantera.privado"), Vector3(-.46, 1.34, .217), 1.32, "#f2e2cb")
+	g.label(t, Copy.t("cantera.paso"), Vector3(-.46, 1.086, .2), 1.23, NEGRO)
 	for i in 12:
 		var c := Vector3(2.18 + .039 * i, 1.195 - .11 * sin(i * PI / 11), .16)
 		g.box(t, c, Vector3(.055, .026 if i % 2 == 1 else .057, .03), "#73716a")
@@ -435,7 +435,7 @@ func _senal():
 		g.box(c, Vector3(0, 1.16 + s * .57, .269), Vector3(1.4, .02, .006), NEGRO)
 		for h in [.64, 1.67]:
 			g.box(c, Vector3(.646 * s, h, .276), Vector3(.031, .031, .019), HIERRO)
-	g.label(c, Copy.t("huella.vial"), Vector3(0, 1.54, .282), 1.08, NEGRO)
+	g.label(c, Copy.t("cantera.vial"), Vector3(0, 1.54, .282), 1.08, NEGRO)
 	# La flecha está sujeta por un bulón central. Desde la ruta, izquierda lleva al campo.
 	c.add_child(_flecha)
 	_flecha.position = Vector3(0, .977, .3)
@@ -537,6 +537,6 @@ func _llavero(n: Node3D):
 	g.box(n, Vector3(.004, .007, -.011), Vector3(.01, .003, .011), color, false, 0, -.56)
 	g.box(n, Vector3(.02, .007, 0), Vector3(.015, .003, .008), color, false, 0, -.63)
 	g.box(n, Vector3(.029, .007, .002), Vector3(.01, .003, .014), color, false, 0, .47)
-	var letra: Label3D = g.label(n, Copy.t("huella.mdp"), Vector3(0, .01, .014), .056, NEGRO)
+	var letra: Label3D = g.label(n, Copy.t("cantera.mdp"), Vector3(0, .01, .014), .056, NEGRO)
 	letra.rotation.x = -PI / 2
 	g.fundir(n)

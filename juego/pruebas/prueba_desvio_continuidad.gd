@@ -105,14 +105,14 @@ func ejecutar():
 	verificar(d.paso == "anotar_venta", "retomar con el ticket en mano")
 	d.accion("planilla_relevo")
 	verificar(d.paso == "indicar", "anotar y seguir con la misma venta")
-	verificar(d.texto("ventana") != Copy.t("ruta2.dar"), "el ticket no se entrega por la ventana")
-	verificar(d.texto("cliente") == Copy.t("ruta2.dar"), "el ticket se entrega al cliente")
+	verificar(d.texto("ventana") != Copy.t("venta.accion_entregar_ticket"), "el ticket no se entrega por la ventana")
+	verificar(d.texto("cliente") == Copy.t("venta.accion_entregar_ticket"), "el ticket se entrega al cliente")
 	d.ruta.orientar(true)
 	d.despedir("matrimonio", true)
 	await iniciar()
-	verificar(not d.datos.familia and Copy.t("ruta2.por_ahi") in d.registro(), "flecha corregida, indicación original")
+	verificar(not d.datos.familia and Copy.t("libreta.indicar_flecha") in d.registro(), "flecha corregida, indicación original")
 	d.accion("fijo")
-	verificar(j.ui.texto.text == Copy.t("ruta2.kiosco_2"), "una llamada de Elvira")
+	verificar(j.ui.texto.text == Copy.t("telefono.elvira_ultimo_micro"), "una llamada de Elvira")
 	j.ui.aceptada.emit(0)
 	await iniciar()
 	d.accion("fijo")
@@ -143,7 +143,7 @@ func ejecutar():
 	d.datos.solo = false
 	d.ir("aviso", "cliente", true)
 	d.responder("ultimo", 1)
-	verificar(not d.datos.testigo and Copy.t("ruta2.por_aca") not in d.registro(), "no avisamos al último")
+	verificar(not d.datos.testigo and Copy.t("libreta.viajero_avisado") not in d.registro(), "no avisamos al último")
 	d.elenco.estado = ""
 	for pie in [Vector3(10.5, 0, -2.5), Vector3(6, 0, 2), j.gomeria.to_global(Vector3.ZERO)]:
 		j.nico.position = pie

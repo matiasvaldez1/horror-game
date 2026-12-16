@@ -167,13 +167,13 @@ func _lista():
 	_papel_lista = g.label(self, "", LISTA + Vector3(0, .004, 0), .19, "#2a2620")
 	_papel_lista.rotation = Vector3(-PI / 2, PI, 0)
 	_papel_lista.font_size = 10
-	g.action(self, LISTA + Vector3.UP * .03, Vector3(.3, .08, .36), "lista", Copy.t("tareas.prompt.lista_sergio"))
+	g.action(self, LISTA + Vector3.UP * .03, Vector3(.3, .08, .36), "lista", Copy.t("tareas.accion.lista_sergio"))
 	# Tablita de fibrofácil con la planilla impresa y el broche.
 	g.box(self, PLANILLA, Vector3(.02, .32, .23), "#7a5a3a")
 	g.letrero(self, "planilla_tanques", PLANILLA + Vector3(.0125, -.01, 0), PI / 2)
 	g.box(self, PLANILLA + Vector3(.014, .15, 0), Vector3(.012, .04, .08), "#6b6b66")
 	g.action(
-		self, PLANILLA + Vector3(.05, 0, 0), Vector3(.1, .36, .3), "planilla", Copy.t("tareas.prompt.planilla_tanques")
+		self, PLANILLA + Vector3(.05, 0, 0), Vector3(.1, .36, .3), "planilla", Copy.t("tareas.accion.planilla_tanques")
 	)
 
 
@@ -187,11 +187,11 @@ func _tacho(id: String, pos: Vector3, propio: bool):
 		cuerpo.collision_layer = o.CAPA
 		cuerpo.collision_mask = 0
 		cuerpo.set_meta("id", id)
-		cuerpo.set_meta("prompt", Copy.t("tareas.prompt.tacho_basura"))
+		cuerpo.set_meta("prompt", Copy.t("tareas.accion.tacho_basura"))
 		g.shape(cuerpo, Vector3(.34, .46, .34))
 		g.cyl(self, pos + Vector3.UP * .23, .17, .46, "#3d4a3f", 10)
 		g.cyl(self, pos + Vector3.UP * .455, .15, .01, "#151715", 10)
-		g.action(self, pos + Vector3.UP * .5, Vector3(.36, .14, .36), id, Copy.t("tareas.prompt.tacho_basura"))
+		g.action(self, pos + Vector3.UP * .5, Vector3(.36, .14, .36), id, Copy.t("tareas.accion.tacho_basura"))
 	var lleno: MeshInstance3D = g.cyl(self, pos + Vector3.UP * .49, .16, .08, "#18191b", 10)
 	var nueva: MeshInstance3D = g.cyl(self, pos + Vector3.UP * .462, .172, .02, "#2c2f33", 10)
 	# La bolsa llena asoma sobre el tacho: lo que cae encima se apoya en la bolsa y no queda escondido adentro.
@@ -243,7 +243,7 @@ func _basura():
 	cierre.collision_layer = o.CAPA
 	cierre.collision_mask = 0
 	g.shape(cierre, Vector3(1.74, .04, 1.07))
-	g.action(self, c + Vector3(0, 1.22, 0), Vector3(1.7, .3, 1.05), "contenedor", Copy.t("tareas.prompt.contenedor"))
+	g.action(self, c + Vector3(0, 1.22, 0), Vector3(1.7, .3, 1.05), "contenedor", Copy.t("tareas.accion.contenedor"))
 	g.box(self, c + Vector3(1.4, 1.4, .7), Vector3(.09, 2.8, .09), "#424849", true)
 	g.box(self, c + Vector3(1.2, 2.72, .7), Vector3(.4, .06, .06), "#424849")
 	g.box(self, c + Vector3(1.03, 2.66, .7), Vector3(.12, .07, .12), "#ffd29a", false, 1.2)
@@ -271,7 +271,7 @@ func _piso():
 			p, Vector2(radio * 2.3, radio * 2.3 * (.7 + .2 * (i % 2))), "#4a3a26", "barro", i, i * 1.3, self
 		)
 		var a: Area3D = g.action(
-			self, p + Vector3.UP * .03, Vector3(.6, .06, .5), "mancha", Copy.t("tareas.prompt.mancha_barro")
+			self, p + Vector3.UP * .03, Vector3(.6, .06, .5), "mancha", Copy.t("tareas.accion.mancha_barro")
 		)
 		a.set_meta("p", 0.0)
 		a.set_meta("vis", m)
@@ -293,7 +293,7 @@ func _reposicion():
 			h.area,
 			Vector3(3.4, .37, .14) if h.get("estante", false) else Vector3(.53, .43, .12),
 			id,
-			Copy.t("tareas.prompt.estante_vacio") if h.get("estante", false) else Copy.t("tareas.prompt.hueco_vacio")
+			Copy.t("tareas.accion.estante_vacio") if h.get("estante", false) else Copy.t("tareas.accion.hueco_vacio")
 		)
 		var cartel := Node3D.new()
 		add_child(cartel)
@@ -317,14 +317,14 @@ func _reposicion():
 	# Cinta de embalar y rótulo también arriba, visible desde la entrada al depósito.
 	g.box(caja, Vector3(0, .126, 0), Vector3(.435, .003, .049), "#8b653c")
 	g.box(caja, Vector3(0, .129, .066), Vector3(.31, .003, .112), "#efe2bd")
-	g.label(caja, Copy.t("tareas.prompt.reponer").to_upper(), Vector3(0, .133, .066), .25, "#3b2d20", PI, g.mano).rotation.x = (
+	g.label(caja, Copy.t("tareas.accion.reponer").to_upper(), Vector3(0, .133, .066), .25, "#3b2d20", PI, g.mano).rotation.x = (
 		-PI / 2
 	)
 	for lado in [-1, 1]:
 		var angulo := 0.0 if lado > 0 else PI
 		g.box(caja, Vector3(0, 0, lado * .159), Vector3(.314, .127, .004), "#ede0bb")
 		g.label(
-			caja, Copy.t("tareas.prompt.reponer").to_upper(), Vector3(0, 0, lado * .164), .25, "#3b2d20", angulo, g.mano
+			caja, Copy.t("tareas.accion.reponer").to_upper(), Vector3(0, 0, lado * .164), .25, "#3b2d20", angulo, g.mano
 		)
 		g.box(caja, Vector3(lado * .221, 0, 0), Vector3(.004, .25, .049), "#8b653c")
 
@@ -386,7 +386,7 @@ func _bano():
 	_espejo.hide()
 	add_child(_espejo)
 	_espejo_area = g.action(
-		self, Vector3(9.55, 1.56, -1.22), Vector3(.66, .6, .06), "espejo", Copy.t("tareas.prompt.espejo")
+		self, Vector3(9.55, 1.56, -1.22), Vector3(.66, .6, .06), "espejo", Copy.t("tareas.accion.espejo")
 	)
 	var rollo: MeshInstance3D = g.cyl(self, Vector3(10.31, 1.13, -3.74), .055, .11, "#efece2", 8)
 	rollo.rotation.z = PI / 2
@@ -417,7 +417,7 @@ func _tanques():
 			p + Vector3.UP * .06,
 			Vector3(.5, .1, .5),
 			id,
-			Copy.t("tareas.prompt.boca_tanque", {"tanque": NOMBRE_BOCA[id]})
+			Copy.t("tareas.accion.boca_tanque", {"tanque": NOMBRE_BOCA[id]})
 		)
 		var vara: MeshInstance3D = g.cyl(self, p + Vector3.UP * .55, .009, 1.1, "#9b6b3b", 6)
 		vara.hide()
@@ -513,7 +513,7 @@ func reiniciar():
 		h.cartel.show()
 		h.area.collision_layer = 2
 	_rotular(caja, Copy.t("objeto.caja"))
-	_espejo_area.set_meta("prompt", Copy.t("tareas.prompt.espejo"))
+	_espejo_area.set_meta("prompt", Copy.t("tareas.accion.espejo"))
 	_espejo.material_override.albedo_texture = null
 	_espejo.hide()
 	medidas.clear()
@@ -586,7 +586,7 @@ func _corto(id: String) -> String:
 	return {
 		"basura": Copy.t("lista.corto.basura"),
 		"trapear": Copy.t("lista.corto.trapear"),
-		"reponer": Copy.t("tareas.prompt.reponer"),
+		"reponer": Copy.t("tareas.accion.reponer"),
 		"tanques": Copy.t("lista.corto.tanques")
 	}[id]
 
@@ -823,41 +823,41 @@ func accion(mano: RigidBody3D, blanco) -> String:
 		if tachos.has(id):
 			match tachos[id].estado:
 				"lleno":
-					return Copy.t("tareas.prompt.sacar_bolsa")
+					return Copy.t("tareas.accion.sacar_bolsa")
 				"vacio":
-					return Copy.t("tareas.prompt.poner_bolsa_nueva")
+					return Copy.t("tareas.accion.poner_bolsa_nueva")
 			return ""
 		match id:
 			"lista":
-				return Copy.t("tareas.prompt.leer_lista_sergio")
+				return Copy.t("tareas.accion.leer_lista_sergio")
 			"contenedor":
-				return Copy.t("tareas.prompt.cerrar_tapa") if _tapa_abierta else Copy.t("tareas.prompt.abrir_tapa")
+				return Copy.t("tareas.accion.cerrar_tapa") if _tapa_abierta else Copy.t("tareas.accion.abrir_tapa")
 			"planilla":
 				for b in medidas:
 					if not anotadas.has(b):
-						return Copy.t("tareas.prompt.anotar_planilla")
+						return Copy.t("tareas.accion.anotar_planilla")
 			# El espejo no es de la lista, pero con las manos libres Nico se mira.
 			"espejo":
 				return (
-					Copy.t("tareas.prompt.mirar_espejo_empanado")
+					Copy.t("tareas.accion.mirar_espejo_empanado")
 					if _espejo.visible
-					else Copy.t("tareas.prompt.mirarse_espejo")
+					else Copy.t("tareas.accion.mirarse_espejo")
 				)
 		return ""
 	var tengo := _id(mano)
 	if tengo.begins_with("bolsa_") and id == "contenedor":
-		return Copy.t("tareas.prompt.tirar_bolsa")
+		return Copy.t("tareas.accion.tirar_bolsa")
 	# Con la bolsa vieja en la mano igual se puede poner la nueva.
 	if tengo.begins_with("bolsa_") and tachos.has(id) and tachos[id].estado == "vacio":
-		return Copy.t("tareas.prompt.poner_bolsa_nueva")
+		return Copy.t("tareas.accion.poner_bolsa_nueva")
 	if tengo == "balde" and id == "pileta" and not balde_agua:
-		return Copy.t("tareas.prompt.llenar_balde")
+		return Copy.t("tareas.accion.llenar_balde")
 	if tengo == "trapeador" and id == "balde":
-		return Copy.t("tareas.prompt.mojar_trapeador") if balde_agua else ""
+		return Copy.t("tareas.accion.mojar_trapeador") if balde_agua else ""
 	if mano == caja and huecos.has(id) and huecos[id].filas < cupos(id):
-		return Copy.t("tareas.prompt.reponer")
+		return Copy.t("tareas.accion.reponer")
 	if tengo == "varilla" and BOCAS.has(id) and _medicion == null:
-		return Copy.t("tareas.prompt.medir_tanque")
+		return Copy.t("tareas.accion.medir_tanque")
 	return ""
 
 
@@ -915,7 +915,7 @@ func clic(mano: RigidBody3D) -> String:
 		return ""
 	match str(mano.get_meta("herramienta", "")):
 		"trapear":
-			return Copy.t("tareas.prompt.trapear")
+			return Copy.t("tareas.accion.trapear")
 	return ""
 
 
@@ -1429,7 +1429,7 @@ func de_madrugada():
 	_espejo.show()
 	_espejo.material_override.albedo_texture = _vaho
 	_espejo.material_override.albedo_color = Color("#dde4e2", .94)
-	_espejo_area.set_meta("prompt", Copy.t("tareas.prompt.espejo_empanado"))
+	_espejo_area.set_meta("prompt", Copy.t("tareas.accion.espejo_empanado"))
 
 
 func _pisadas(camino: Array):

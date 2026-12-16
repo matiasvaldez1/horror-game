@@ -106,7 +106,7 @@ func build(g) -> void:
 	perilla_dial = _perilla(g, .195)
 	g.label(self, Copy.t("cartel.volumen"), Vector3(.1, -.113, .0125), .042, "#a9a08f")
 	g.label(self, Copy.t("cartel.dial"), Vector3(.195, -.113, .0125), .022, "#a9a08f")
-	area = g.action(self, Vector3.ZERO, Vector3(.54, .319, .23), "radio", Copy.t("radio.prompt.prender_radio"))
+	area = g.action(self, Vector3.ZERO, Vector3(.54, .319, .23), "radio", Copy.t("radio.accion.prender_radio"))
 	# Las perillas sobresalen del área del gabinete: la mira las toma primero.
 	area_volumen = g.action(self, Vector3(.1, -.068, .09), Vector3(.085, .085, .07), "radio_volumen", "")
 	area_dial = g.action(self, Vector3(.195, -.068, .09), Vector3(.085, .085, .07), "radio_dial", "")
@@ -237,10 +237,10 @@ func _mostrar() -> void:
 	aguja.position.x = _x(dial)
 	_luz.visible = encendida
 	_apagada.visible = not encendida
-	var prender := Copy.t("radio.prompt.apagar_radio") if encendida else Copy.t("radio.prender_radio")
+	var prender := Copy.t("radio.accion.apagar_radio") if encendida else Copy.t("radio.prender_radio")
 	area.set_meta("prompt", prender)
-	area_volumen.set_meta("prompt", Copy.t("radio.prompt.volumen", {"accion": prender, "volumen": roundi(nivel * 100)}))
-	area_dial.set_meta("prompt", Copy.t("radio.prompt.dial", {"estacion": rotulo(actual()).trim_suffix(".")}))
+	area_volumen.set_meta("prompt", Copy.t("radio.accion.volumen", {"accion": prender, "volumen": roundi(nivel * 100)}))
+	area_dial.set_meta("prompt", Copy.t("radio.accion.dial", {"estacion": rotulo(actual()).trim_suffix(".")}))
 
 
 func _process(delta: float) -> void:

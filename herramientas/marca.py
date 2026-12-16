@@ -7,7 +7,7 @@ Escribe:
 
 El texto sale como trazos de las fuentes de juego/fuentes (igual que afiches.py) y lo rasteriza el
 mismo ThorVG de Godot con herramientas/rasterizar.gd, así el logo del arranque coincide con el que
-arma pantallas.gd. Las palabras salen de juego/copy/textos.md (portada.marca y crt.episodio).
+arma pantallas.gd. Las palabras salen de juego/copy/textos.md (portada.marca y menu.episodio).
 
 Uso:  python3 -m herramientas.marca      (necesita fonttools y Godot 4.6)
 """
@@ -81,7 +81,7 @@ def arranque():
 		f'<circle cx="{_n(x + 7)}" cy="119" r="6" fill="#eb594f"/>',
 		linea("CAM 01    PLAY", 126, 20, 26),
 		renglon(mono, titulo, w / 2, 215, 72, TINTA, -3.75),
-		linea(texto("crt.episodio"), 268, 23, 2),
+		linea(texto("menu.episodio"), 268, 23, 2),
 	]
 	partes.extend(f'<rect x="0" y="{y}" width="{w}" height="1" fill="#030806" opacity=".12"/>' for y in range(100, 275, 3))
 	return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{"".join(partes)}</svg>'

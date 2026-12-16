@@ -237,13 +237,13 @@ func ejecutar():
 	u.reiniciar()
 	j.edificio.chorro.show()
 	j.sonido.canilla.play()
-	verificar(j.rotulo(lavabo) == Copy.t("mundo.prompt.cerrar_canilla"), "la canilla gotea al empezar")
+	verificar(j.rotulo(lavabo) == Copy.t("mundo.accion.cerrar_canilla"), "la canilla gotea al empezar")
 	j.usar(lavabo)
 	verificar(
 		u.canilla == "cerrada" and not j.edificio.chorro.visible and not j.sonido.canilla.playing, "cerrar la gotera"
 	)
 	verificar(aviso() == Copy.t("mundo.lavabo.cerre_bien_fin"), "la gotera se cierra con su frase")
-	verificar(j.rotulo(lavabo) == Copy.t("utileria.lavabo.prompt.abrir"), "después ofrece abrir")
+	verificar(j.rotulo(lavabo) == Copy.t("utileria.lavabo.accion.abrir"), "después ofrece abrir")
 	j.usar(lavabo)
 	verificar(u.canilla == "abierta" and j.edificio.chorro.visible and u._chorro.playing, "abrir la canilla")
 	# El chorro es un cilindro con el radio en la escala: abierto es un hilo, no un tanque.
@@ -251,7 +251,7 @@ func ejecutar():
 		j.edificio.chorro.scale.is_equal_approx(j.edificio.CHORRO_ABIERTO),
 		"el chorro abierto mide un hilo de agua: %s" % j.edificio.chorro.scale
 	)
-	verificar(j.rotulo(lavabo) == Copy.t("mundo.prompt.cerrar_canilla"), "abierta ofrece cerrar")
+	verificar(j.rotulo(lavabo) == Copy.t("mundo.accion.cerrar_canilla"), "abierta ofrece cerrar")
 	j.usar(lavabo)
 	verificar(u.canilla == "cerrada" and not j.edificio.chorro.visible and not u._chorro.playing, "cerrar el chorro")
 	j.usar(lavabo)
@@ -299,7 +299,7 @@ func ejecutar():
 	verificar(o.mano == v, "agarrar el vasito")
 	await cuadros(2)
 	verificar(
-		Copy.t("utileria.cafe.prompt.tomar") in j.hud.prompt.text, "la ayuda ofrece [R] tomar: " + j.hud.prompt.text
+		Copy.t("utileria.cafe.accion.tomar") in j.hud.prompt.text, "la ayuda ofrece [R] tomar: " + j.hud.prompt.text
 	)
 	for i in 3:
 		tecla(KEY_R)
@@ -318,7 +318,7 @@ func ejecutar():
 	# El recorrido de arriba ya sacó la bolsa: se pone una nueva.
 	j.tareas.tachos.tacho.estado = "nuevo"
 	j.blanco = tacho
-	verificar(u.accion(v, tacho) == Copy.t("utileria.cafe.prompt.tirar"), "ofrecer tirar el vasito")
+	verificar(u.accion(v, tacho) == Copy.t("utileria.cafe.accion.tirar"), "ofrecer tirar el vasito")
 	var antes: int = o.lista.size()
 	j._usar_con_mano(v)
 	await cuadros(2)
@@ -332,11 +332,11 @@ func ejecutar():
 
 	# 9. El espejo: con las manos libres Nico se mira; a las 03:12, empañado.
 	var espejo: Area3D = j.tareas._espejo_area
-	verificar(j.tareas.accion(null, espejo) == Copy.t("tareas.prompt.mirarse_espejo"), "mirarse al espejo")
+	verificar(j.tareas.accion(null, espejo) == Copy.t("tareas.accion.mirarse_espejo"), "mirarse al espejo")
 	j.usar(espejo)
 	verificar(aviso() == Copy.t("tareas.espejo.limpio"), "lo que dice el espejo limpio")
 	j.tareas._espejo.show()
-	verificar(j.tareas.accion(null, espejo) == Copy.t("tareas.prompt.mirar_espejo_empanado"), "espejo empañado")
+	verificar(j.tareas.accion(null, espejo) == Copy.t("tareas.accion.mirar_espejo_empanado"), "espejo empañado")
 	j.usar(espejo)
 	verificar(aviso() == Copy.t("tareas.espejo.empanado"), "lo que dice el espejo empañado")
 	j.tareas._espejo.hide()

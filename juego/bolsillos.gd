@@ -161,7 +161,7 @@ func _draw():
 	var centro := Vector2(792, 304)
 	_texto(Copy.t("paseo.titulo"), 205, 149, 395, 31, BLANCO)
 	_texto(
-		Copy.t("bolso.mano", {"objeto": p.nombre(mano)}) if mano else Copy.t("bolso.libre"),
+		Copy.t("bolsillos.mano", {"objeto": p.nombre(mano)}) if mano else Copy.t("bolsillos.libre"),
 		600,
 		149,
 		352,
@@ -186,9 +186,9 @@ func _draw():
 		if foto:
 			ayuda = Copy.t("paseo.foto")
 		elif b:
-			ayuda = Copy.t("bolso.cambiar") if guardar else Copy.t("bolso.sacar")
+			ayuda = Copy.t("bolsillos.cambiar") if guardar else Copy.t("bolsillos.sacar")
 		elif guardar:
-			ayuda = Copy.t("bolso.guardar")
+			ayuda = Copy.t("bolsillos.guardar")
 		else:
 			ayuda = Copy.t("paseo.usar")
 	if foto and p.foto:
@@ -205,5 +205,5 @@ func _draw():
 			_texto(
 				nota[i], 205, 419 + 25 * i, 390, 17, BLANCO if i == 0 else HILO, HORIZONTAL_ALIGNMENT_LEFT, j.hud.letra
 			)
-	_texto(Copy.t("bolso.atajos"), 205, 519, 560, 17, HILO, HORIZONTAL_ALIGNMENT_LEFT, j.hud.letra)
-	_texto(Copy.t("bolso.cerrar"), 783, 519, 170, 15, ORO if sobre_salir else HILO, HORIZONTAL_ALIGNMENT_RIGHT)
+	_texto(Copy.t("bolsillos.atajos"), 205, 519, 560, 17, HILO, HORIZONTAL_ALIGNMENT_LEFT, j.hud.letra)
+	_texto(Copy.t("bolsillos.cerrar"), 783, 519, 170, 15, ORO if sobre_salir else HILO, HORIZONTAL_ALIGNMENT_RIGHT)

@@ -44,7 +44,7 @@ func ejecutar():
 	j.sonido.radio.estacion(0)
 	j.sonido.radio._process(.5)
 	pasar(19.)
-	ver(a.eco_disponible() and d.texto("fijo") == Copy.t("terror24.descolgar"), "línea cruzada")
+	ver(a.eco_disponible() and d.texto("fijo") == Copy.t("llamada_extrana.accion_atender"), "línea cruzada")
 	d.accion("fijo")
 	ver(a._eco.playing and not a.eco_disponible() and d.paso == "limpiar", "la radio suena también en el tubo")
 	pasar(4.)

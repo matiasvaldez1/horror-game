@@ -175,9 +175,9 @@ func chico(b) -> bool:
 func nombre(b) -> String:
 	match str(b.get_meta("id")):
 		"encendedor":
-			return Copy.t("bolso.rojo")
+			return Copy.t("bolsillos.rojo")
 		"encendedor2":
-			return Copy.t("bolso.azul")
+			return Copy.t("bolsillos.azul")
 	return j.objetos.nombre(b)
 
 
@@ -198,9 +198,9 @@ func bloqueo(i: int) -> String:
 	if i == 2:
 		return ""
 	if bici.montado:
-		return Copy.t("bolso.bici")
+		return Copy.t("bolsillos.bici")
 	if j.descanso.pitadas > 0:
-		return Copy.t("bolso.pucho")
+		return Copy.t("bolsillos.pucho")
 	if j.objetos.mano and not chico(j.objetos.mano):
 		return Copy.t("paseo.grande")
 	return ""
@@ -221,7 +221,7 @@ func intercambiar(i: int):
 	var b = bolsillos[i]
 	var mano = o.mano
 	if not b and not mano:
-		inventario_ui.error(Copy.t("bolso.vacio"))
+		inventario_ui.error(Copy.t("bolsillos.vacio"))
 		return
 	# Validar antes de guardar para que un intercambio fallido conserve ambos objetos.
 	var pos: Vector3 = j.nico.cam.global_position - j.nico.cam.global_basis.z * .49

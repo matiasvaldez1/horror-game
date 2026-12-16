@@ -110,7 +110,7 @@ static func bloque_opinion(
 ## La página de créditos sin los botones de abajo: la usan la portada y la pausa.
 static func creditos(hud, padre: Control, foco := false):
 	CRT.texto(padre, Copy.t("portada.creditos").to_upper(), 80, 84, 40)
-	var marca := CRT.texto(padre, Copy.t("portada.marca") + "   /   " + Copy.t("crt.episodio"), 80, 142, 16)
+	var marca := CRT.texto(padre, Copy.t("portada.marca") + "   /   " + Copy.t("menu.episodio"), 80, 142, 16)
 	marca.name = "LogoMadrugada"
 	CRT.texto(
 		padre,

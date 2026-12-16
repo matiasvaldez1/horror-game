@@ -23,7 +23,7 @@ var _origen := Vector3.ZERO
 func montar(juego):
 	j = juego
 	process_priority = 1
-	chico = j.gente.vecino(j.g, ID, Copy.t("lito.pibe"), .71, "#bf8865", "#38291e", "#60a5c8", "#1e2744")
+	chico = j.gente.vecino(j.g, ID, Copy.t("nieto.nombre"), .71, "#bf8865", "#38291e", "#60a5c8", "#1e2744")
 	chico.cabeza.scale *= 1.14
 	var esfera := SphereMesh.new()
 	esfera.radius = RADIO

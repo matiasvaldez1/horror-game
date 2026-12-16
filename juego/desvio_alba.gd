@@ -50,7 +50,7 @@ func _armar():
 	movil.rotation.y = -1.15
 	for lado in [-1, 1]:
 		j.g.box(movil, Vector3(.842 * lado, .715, .03), Vector3(.024, .32, 2.85), "#d3d7cf")
-		j.g.label(movil, Copy.t("alba.policia"), Vector3(.86 * lado, .71, .03), 1.13, "#182c4c", lado * PI / 2.)
+		j.g.label(movil, Copy.t("personaje.policia"), Vector3(.86 * lado, .71, .03), 1.13, "#182c4c", lado * PI / 2.)
 	j.g.box(movil, Vector3(0, 1.493, -.09), Vector3(1.16, .065, .265), "#252938")
 	for lado in [-1, 1]:
 		j.g.box(movil, Vector3(.36 * lado, 1.58, -.09), Vector3(.41, .118, .24), "#2662ae", false, .86)
@@ -84,54 +84,54 @@ func _sergio(caminar: bool):
 
 func texto(id: String) -> String:
 	if id == "servicio" and not d.datos.get("marco", false):
-		return Copy.t("alba.mirar")
+		return Copy.t("amanecer.accion_revisar")
 	if d.paso in ["umbral", "noticias"] and id == "fijo":
-		return Copy.t("ruta2.atender")
+		return Copy.t("accion.atender_fijo")
 	if d.paso == "reencuentro" and id in ["ventana", "sergio"]:
-		return Copy.t("alba.llega") if entrando else Copy.t("alba.hablar")
+		return Copy.t("parte_manana.sergio_se_acerca") if entrando else Copy.t("parte_manana.accion_hablar")
 	if id == "planilla_relevo" and d.paso != "firmar":
-		return Copy.t("ruta2.parte")
+		return Copy.t("accion.consultar_planilla")
 	return ""
 
 
 func accion(id: String) -> bool:
 	if id == "servicio" and not d.datos.get("marco", false):
-		var marca := Copy.t("alba.quieta")
+		var marca := Copy.t("amanecer.telarana_intacta")
 		if d.datos.get("robo", false):
-			marca = Copy.t("alba.carbon")
+			marca = Copy.t("amanecer.resto_carbonico")
 		elif d.datos.get("cerrojo", false):
-			marca = Copy.t("alba.rayada")
+			marca = Copy.t("amanecer.pasador_rayado")
 		elif d.datos.get("entro", false):
-			marca = Copy.t("alba.barro")
+			marca = Copy.t("amanecer.pisada")
 		j.sonido.play_fx("chapa", j.edificio.puertas.servicio.area.global_position)
-		d.hablar("alba_puerta", "nico", marca, [Copy.t("alba.volver")])
+		d.hablar("alba_puerta", "nico", marca, [Copy.t("amanecer.nico_se_limpia")])
 	elif d.paso in ["umbral", "noticias"] and id == "fijo":
 		j.sonido.descolgar()
 		if d.datos.get("casas", false):
-			var voz := Copy.t("alba.delfin") if d.datos.get("entrego", false) else Copy.t("alba.hermana")
-			d.hablar("alba_fijo", "telefono", voz, [Copy.t("alba.contesta")])
+			var voz := Copy.t("amanecer.mariana_con_delfin") if d.datos.get("entrego", false) else Copy.t("amanecer.mariana_con_hermana")
+			d.hablar("alba_fijo", "telefono", voz, [Copy.t("amanecer.nico_responde_mariana")])
 		elif d.datos.get("patrulla", false):
-			d.hablar("alba_fijo", "movil", Copy.t("alba.hallada"), [Copy.t("alba.datos")])
+			d.hablar("alba_fijo", "movil", Copy.t("amanecer.policia_confirma_hallazgo"), [Copy.t("amanecer.nico_informa_a_policia")])
 		else:
-			d.hablar("alba_fijo", "hermana", Copy.t("alba.busca"), [Copy.t("alba.clio")])
+			d.hablar("alba_fijo", "hermana", Copy.t("amanecer.hermana_busca_mariana"), [Copy.t("amanecer.nico_indica_cantera")])
 	elif d.paso == "reencuentro" and id in ["ventana", "sergio"]:
 		if entrando and j.gente.en_camino("sergio"):
-			d.aviso(Copy.t("alba.llega"))
+			d.aviso(Copy.t("parte_manana.sergio_se_acerca"))
 			return true
-		var frase := Copy.t("alba.duplicado") if d.datos.get("prueba", false) else Copy.t("alba.falta")
-		var admitir := Copy.t("alba.admitir")
-		var callar := Copy.t("alba.callar")
+		var frase := Copy.t("parte_manana.sergio_ve_copia") if d.datos.get("prueba", false) else Copy.t("parte_manana.sergio_busca_planilla")
+		var admitir := Copy.t("parte_manana.nico_admite")
+		var callar := Copy.t("parte_manana.nico_calla")
 		if d.datos.get("firmo_beto", false):
-			frase = Copy.t("alba25.firmado")
-			admitir = Copy.t("alba25.rectifico")
-			callar = Copy.t("alba25.escondo")
+			frase = Copy.t("parte_manana.sergio_pregunta_firma")
+			admitir = Copy.t("parte_manana.nico_rectifica")
+			callar = Copy.t("parte_manana.nico_posterga")
 		elif d.datos.get("robo", false):
-			frase = Copy.t("alba25.robo")
+			frase = Copy.t("parte_manana.sergio_pregunta_por_robo")
 		elif d.datos.get("denuncia", false):
-			frase = Copy.t("alba25.denuncia")
+			frase = Copy.t("parte_manana.sergio_menciona_denuncia")
 		elif d.datos.get("consulto", false):
-			frase = Copy.t("alba25.consulta")
-			admitir = Copy.t("alba25.admito")
+			frase = Copy.t("parte_manana.sergio_recuerda_consulta")
+			admitir = Copy.t("parte_manana.nico_admite_flecha")
 		d.hablar("alba_parte", "sergio", frase, [admitir, callar])
 		j.gente.expresion("sergio", .74, .18, true)
 	else:
@@ -152,20 +152,20 @@ func responder(nodo: String, i: int):
 			d.objetivo("reencuentro")
 		"alba_parte":
 			d.datos.declaro = i == 0
-			var frase := Copy.t("alba.firma")
+			var frase := Copy.t("parte_manana.sergio_pide_escribir")
 			if i != 0:
-				frase = Copy.t("alba25.calla") if d.datos.get("consulto", false) else Copy.t("alba.omitir")
+				frase = Copy.t("parte_manana.sergio_insiste") if d.datos.get("consulto", false) else Copy.t("parte_manana.sergio_se_desliga")
 			elif d.datos.get("firmo_beto", false):
-				frase = Copy.t("alba25.aclarar")
+				frase = Copy.t("parte_manana.sergio_pide_otra_hoja")
 			elif d.datos.get("consulto", false):
-				frase = Copy.t("alba.juntos")
+				frase = Copy.t("parte_manana.sergio_asume_responsabilidad")
 			elif d.datos.get("robo", false):
-				frase = Copy.t("alba25.robo_cierre")
+				frase = Copy.t("parte_manana.sergio_busca_candado")
 			elif d.datos.get("denuncia", false):
-				frase = Copy.t("alba25.aviso")
+				frase = Copy.t("parte_manana.sergio_pide_hora")
 			elif d.datos.get("verifico", false):
-				frase = Copy.t("foto26.firma")
-			d.hablar("alba_cierre", "sergio", frase, [Copy.t("alba.dale")])
+				frase = Copy.t("parte_manana.sergio_pide_anotar_llamada")
+			d.hablar("alba_cierre", "sergio", frase, [Copy.t("parte_manana.nico_pide_tiempo")])
 			j.gente.gesto("sergio", "asentir" if i == 0 else "negar")
 		"alba_cierre":
 			d.objetivo("firmar")

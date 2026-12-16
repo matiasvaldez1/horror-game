@@ -459,7 +459,7 @@ func ejecutar():
 		await cuadros(10)
 		j.blanco = j.nico.apuntar(o.mano)
 		verificar(id_blanco() == h, "mirar " + h + ", vi " + id_blanco())
-		verificar(t.accion(o.mano, j.blanco) == Copy.t("tareas.prompt.reponer"), "ofrecer reponer " + h)
+		verificar(t.accion(o.mano, j.blanco) == Copy.t("tareas.accion.reponer"), "ofrecer reponer " + h)
 		if h == "hueco_galletitas":
 			tecla(KEY_E)
 			soltar_tecla(KEY_E)
@@ -515,7 +515,7 @@ func ejecutar():
 	await mirar(Vector3(9.55, .02, -2.35), Vector3(9.55, 1.55, -1.2))
 	# Con las manos libres el espejo se usa: Nico se mira (utilería de la 0.9).
 	verificar(
-		ayuda() == "[E]  " + Copy.t("tareas.prompt.mirarse_espejo"), "sin nada en la mano Nico se mira: " + ayuda()
+		ayuda() == "[E]  " + Copy.t("tareas.accion.mirarse_espejo"), "sin nada en la mano Nico se mira: " + ayuda()
 	)
 
 	# Bug: sin nada medido la planilla ofrecía [E] y la E no hacía nada.
@@ -744,7 +744,7 @@ func ejecutar():
 	verificar(
 		(
 			t._espejo_area.get_meta("prompt") == "Espejo empañado"
-			and t.accion(null, t._espejo_area) == Copy.t("tareas.prompt.mirar_espejo_empanado")
+			and t.accion(null, t._espejo_area) == Copy.t("tareas.accion.mirar_espejo_empanado")
 		),
 		"el espejo empañado se mira a las 03:12"
 	)

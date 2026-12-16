@@ -16,11 +16,11 @@ func intervenir(d) -> bool:
 	if d.fase == "familia":
 		d.j.local.visor.text = "50,00"
 		d.j.sonido.play_fx("caja", CAJA)
-		d.hablar("vuelto", "nico", Copy.t("caja26.cincuenta"), [Copy.t("caja26.dos"), Copy.t("caja26.diez")])
+		d.hablar("vuelto", "nico", Copy.t("venta.billete_cincuenta"), [Copy.t("venta.dar_dos_billetes"), Copy.t("venta.dar_un_billete")])
 	else:
 		d.j.local.visor.text = "E-02"
 		d.j.sonido.play_fx("clic", CAJA)
-		d.hablar("rollo", "nico", Copy.t("caja26.papel"), [Copy.t("caja26.tapa"), Copy.t("caja26.boton")])
+		d.hablar("rollo", "nico", Copy.t("venta.impresora_atascada"), [Copy.t("venta.abrir_tapa"), Copy.t("venta.apretar_avance")])
 	return true
 
 
@@ -30,9 +30,9 @@ func responder(d, nodo: String, i: int):
 	if i == 1:
 		d.j.sonido.play_fx("clic", CAJA)
 		if nodo == "rollo":
-			d.hablar("rollo", "nico", Copy.t("caja26.traba"), [Copy.t("caja26.tapa")])
+			d.hablar("rollo", "nico", Copy.t("venta.rollo_trabado"), [Copy.t("venta.abrir_tapa")])
 		else:
-			d.hablar("vuelto", "nico", Copy.t("caja26.falta"), [Copy.t("caja26.otro")])
+			d.hablar("vuelto", "nico", Copy.t("venta.falta_vuelto"), [Copy.t("venta.completar_vuelto")])
 		return
 	d.datos.cobro_resuelto = nodo
 	if nodo == "rollo":

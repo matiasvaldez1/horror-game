@@ -65,7 +65,7 @@ func _aparato():
 	g.box(self, Vector3(0, 2, .105), Vector3(.75, .129, .7), AMARILLO)
 	g.box(self, Vector3(0, 1.94, .36), Vector3(.49, .024, .075), "#f4e3ae", false, .83)
 	g.box(self, Vector3(0, 1.816, .07), Vector3(.61, .158, .058), OSCURO)
-	g.label(self, Copy.t("auxilio.cabina"), Vector3(0, 1.816, .104), .39, "#fff4c9")
+	g.label(self, Copy.t("cabina.cabina"), Vector3(0, 1.816, .104), .39, "#fff4c9")
 	g.box(self, Vector3(0, 1.436, .108), Vector3(.48, .544, .081), "#5b6262")
 	g.box(self, Vector3(.094, 1.456, .158), Vector3(.208, .236, .027), "#22232a")
 	for k in 12:
@@ -76,7 +76,7 @@ func _aparato():
 			"#b54026" if k == 10 else "#a2a398"
 		)
 	g.box(self, Vector3(.094, 1.639, .154), Vector3(.21, .071, .02), "#b6ba90")
-	g.label(self, Copy.t("auxilio.cartel"), Vector3(.094, 1.64, .168), .198, OSCURO)
+	g.label(self, Copy.t("cabina.cartel"), Vector3(.094, 1.64, .168), .198, OSCURO)
 	for h in [1.291, 1.582]:
 		g.box(self, Vector3(-.14, h, .16), Vector3(.13, .094, .056), "#1a1f23")
 	g.box(self, Vector3(0, 1.046, .153), Vector3(.63, .038, .364), "#966221")
@@ -85,8 +85,8 @@ func _aparato():
 	g.box(self, Vector3(0, 2.277, 0), Vector3(.098, .496, .098), "#454842")
 	g.box(self, Vector3(0, 2.551, .077), Vector3(1.925, .68, .077), "#d8d2ab")
 	g.box(self, Vector3(0, 2.551, .121), Vector3(1.88, .635, .018), "#294241")
-	g.label(self, Copy.t("auxilio.rotulo"), Vector3(0, 2.676, .137), 1.61, "#f0e6c2")
-	g.label(self, Copy.t("auxilio.acceso"), Vector3(0, 2.39, .137), .925, "#efca75")
+	g.label(self, Copy.t("cabina.rotulo"), Vector3(0, 2.676, .137), 1.61, "#f0e6c2")
+	g.label(self, Copy.t("cabina.acceso"), Vector3(0, 2.39, .137), .925, "#efca75")
 	for lado in [-1, 1]:
 		g.box(self, Vector3(lado * .864, 2.561, .141), Vector3(.028, .028, .012), "#a6a28c")
 
@@ -190,7 +190,7 @@ func _process(dt: float):
 func texto(id: String) -> String:
 	if id != "desvio_auxilio":
 		return ""
-	return Copy.t("auxilio.tubo") if descolgado else Copy.t("auxilio.probar")
+	return Copy.t("cabina.tubo") if descolgado else Copy.t("cabina.probar")
 
 
 func accion(id: String) -> bool:
@@ -204,7 +204,7 @@ func accion(id: String) -> bool:
 	_prueba.tween_interval(.36)
 	_prueba.tween_callback(grabacion.play)
 	_prueba.tween_interval(.73)
-	_prueba.tween_callback(func(): j.hud.aviso(Copy.t("auxilio.grabacion"), 4.0))
+	_prueba.tween_callback(func(): j.hud.aviso(Copy.t("cabina.grabacion"), 4.0))
 	_prueba.tween_interval(LOCUCION.get_length() - .73)
 	# Si lo levantamos del cable antes de ver el Clio, al soltarlo debe seguir colgando.
 	# Levantarlo para pedir auxilio interrumpe esta prueba mediante _detener().

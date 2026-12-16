@@ -349,7 +349,7 @@ func _aclarar():
 			_pasajero,
 			Copy.t("vecinos.pasajero"),
 			Copy.t("vecinos.pasajero_vidrio"),
-			Copy.t("vecinos.pasajero_vidrio.r1")
+			Copy.t("vecinos.pasajero_vidrio.respuesta")
 		)
 		_gente.gesto(_pasajero.id, "negar")
 		_vuelta = 1.0
@@ -366,13 +366,13 @@ func accion(id: String) -> bool:
 			# En El desvío ya conoce a Nico y el rollo pertenece al cumpleaños.
 			if _foto and not j.desvio.activo:
 				_foto = false
-				_decir(_elvira, nombre, Copy.t("vecinos.elvira_foto"), Copy.t("vecinos.elvira_foto.r1"))
+				_decir(_elvira, nombre, Copy.t("vecinos.elvira_foto"), Copy.t("vecinos.elvira_foto.respuesta"))
 			elif pueblo.noche:
-				_decir(_elvira, nombre, Copy.t("pueblo23.elvira"), Copy.t("pueblo23.elvira.r1"))
+				_decir(_elvira, nombre, Copy.t("elvira.persiana"), Copy.t("elvira.nico_ofrece_ayuda"))
 			elif j.desvio.activo or _avisada:
-				_decir(_elvira, nombre, Copy.t("vecinos.elvira_gato"), Copy.t("vecinos.elvira_gato.r1"))
+				_decir(_elvira, nombre, Copy.t("vecinos.elvira_gato"), Copy.t("vecinos.elvira_gato.respuesta"))
 			else:
-				_decir(_elvira, nombre, Copy.t("vecinos.elvira_turno"), Copy.t("vecinos.elvira_turno.r1"))
+				_decir(_elvira, nombre, Copy.t("vecinos.elvira_turno"), Copy.t("vecinos.elvira_turno.respuesta"))
 			_avisada = true
 			_gente.gesto(id, "asentir")
 		"vec_mecanico":
@@ -382,11 +382,11 @@ func accion(id: String) -> bool:
 			_remisero.rumbo = atan2(v.x, v.z)
 			var nombre := Copy.t("vecinos.remisero")
 			if _remis_charlas == 0:
-				_decir(_remisero, nombre, Copy.t("vecinos.remisero_motor"), Copy.t("vecinos.remisero_motor.r1"))
+				_decir(_remisero, nombre, Copy.t("vecinos.remisero_motor"), Copy.t("vecinos.remisero_motor.respuesta"))
 			elif _ronroneo and _remis_charlas > 1:
-				_decir(_remisero, nombre, Copy.t("vecinos.remisero_gato"), Copy.t("vecinos.remisero_gato.r1"))
+				_decir(_remisero, nombre, Copy.t("vecinos.remisero_gato"), Copy.t("vecinos.remisero_gato.respuesta"))
 			else:
-				_decir(_remisero, nombre, Copy.t("vecinos.remisero_viaje"), Copy.t("vecinos.remisero_viaje.r1"))
+				_decir(_remisero, nombre, Copy.t("vecinos.remisero_viaje"), Copy.t("vecinos.remisero_viaje.respuesta"))
 			_remis_charlas += 1
 		"vec_cliente":
 			if not _pasajero.camino.is_empty():
@@ -400,7 +400,7 @@ func accion(id: String) -> bool:
 					_pasajero,
 					Copy.t("vecinos.pasajero"),
 					Copy.t("vecinos.pasajero_micro"),
-					Copy.t("vecinos.pasajero_micro.r1")
+					Copy.t("vecinos.pasajero_micro.respuesta")
 				)
 			else:
 				_seguir = true
@@ -409,7 +409,7 @@ func accion(id: String) -> bool:
 					_pasajero,
 					Copy.t("vecinos.pasajero"),
 					Copy.t("vecinos.pasajero_susto"),
-					Copy.t("vecinos.pasajero_susto.r1")
+					Copy.t("vecinos.pasajero_susto.respuesta")
 				)
 			_charlas += 1
 		"vec_gato":

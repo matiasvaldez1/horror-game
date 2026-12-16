@@ -18,24 +18,24 @@ var TEXTOS := {
 	"af_picada": [Copy.t("campo.leer_picada"), Copy.t("campo.picada"), Copy.t("campo.menu")],
 	"af_fm": [Copy.t("campo.leer_fm"), Copy.t("campo.fm"), Copy.t("campo.avisos")],
 	# Hallazgos (cuentan para el contador).
-	"af_walkman": [Copy.t("afueras.walkman.prompt"), Copy.t("afueras.walkman")],
-	"af_diario": [Copy.t("afueras.diario.prompt"), Copy.t("afueras.diario.titulo"), Copy.t("afueras.diario")],
-	"af_afiche": [Copy.t("afueras.afiche.prompt"), Copy.t("afueras.afiche")],
-	"af_viajes": [Copy.t("lito.leer"), Copy.t("lito.titulo"), Copy.t("lito.pagina")],
-	"af_tubo": [Copy.t("lito.probar"), Copy.t("lito.sin")],
-	"af_radio": [Copy.t("afueras.radio.prompt"), Copy.t("afueras.radio")],
-	"af_pintadas": [Copy.t("afueras.pintadas.prompt"), Copy.t("afueras.pintadas")],
-	"af_colillas": [Copy.t("afueras.colillas.prompt"), Copy.t("afueras.colillas")],
-	"af_huellas": [Copy.t("afueras.huellas.prompt"), Copy.t("afueras.huellas")],
-	"af_lechuza": [Copy.t("afueras.lechuza.prompt"), Copy.t("afueras.lechuza")],
-	"af_pelota": [Copy.t("afueras.pelota.prompt"), Copy.t("afueras.pelota")],
-	"af_remis": [Copy.t("afueras.remis.prompt"), Copy.t("afueras.remis")],
+	"af_walkman": [Copy.t("afueras.walkman.accion"), Copy.t("afueras.walkman")],
+	"af_diario": [Copy.t("afueras.diario.accion"), Copy.t("afueras.diario.titulo"), Copy.t("afueras.diario")],
+	"af_afiche": [Copy.t("afueras.afiche.accion"), Copy.t("afueras.afiche")],
+	"af_viajes": [Copy.t("lito.accion_leer_cuaderno"), Copy.t("lito.titulo_cuaderno"), Copy.t("lito.viajes")],
+	"af_tubo": [Copy.t("lito.accion_levantar_tubo"), Copy.t("lito.telefono_desconectado")],
+	"af_radio": [Copy.t("afueras.radio.accion"), Copy.t("afueras.radio")],
+	"af_pintadas": [Copy.t("afueras.pintadas.accion"), Copy.t("afueras.pintadas")],
+	"af_colillas": [Copy.t("afueras.colillas.accion"), Copy.t("afueras.colillas")],
+	"af_huellas": [Copy.t("afueras.huellas.accion"), Copy.t("afueras.huellas")],
+	"af_lechuza": [Copy.t("afueras.lechuza.accion"), Copy.t("afueras.lechuza")],
+	"af_pelota": [Copy.t("afueras.pelota.accion"), Copy.t("afueras.pelota")],
+	"af_remis": [Copy.t("afueras.remis.accion"), Copy.t("afueras.remis")],
 	# Carteles que se leen pero no cuentan.
-	"af_pueblo": [Copy.t("afueras.pueblo.prompt"), Copy.t("afueras.pueblo")],
-	"af_asfalto": [Copy.t("afueras.asfalto.prompt"), Copy.t("afueras.asfalto")],
-	"af_basura": [Copy.t("afueras.basura.prompt"), Copy.t("afueras.basura")],
-	"af_campo": [Copy.t("afueras.campo.prompt"), Copy.t("afueras.campo")],
-	"af_lotes": [Copy.t("afueras.lotes.prompt"), Copy.t("afueras.lotes")],
+	"af_pueblo": [Copy.t("afueras.pueblo.accion"), Copy.t("afueras.pueblo")],
+	"af_asfalto": [Copy.t("afueras.asfalto.accion"), Copy.t("afueras.asfalto")],
+	"af_basura": [Copy.t("afueras.basura.accion"), Copy.t("afueras.basura")],
+	"af_campo": [Copy.t("afueras.campo.accion"), Copy.t("afueras.campo")],
+	"af_lotes": [Copy.t("afueras.lotes.accion"), Copy.t("afueras.lotes")],
 	# Lo que dice Nico en los bordes.
 	"borde": Copy.t("afueras.borde"),
 	"borde_ruta": Copy.t("afueras.borde_ruta"),
@@ -1262,7 +1262,7 @@ func _casa(
 	# La puerta no se abre, pero se golpea (utileria.gd).
 	if not abierta:
 		_golpear(
-			t, Vector3(puerta, 1.0, fondo * .5 + .15), Vector3(1.0, 2.0, .3), "ut_casa", Copy.t("utileria.casa.prompt")
+			t, Vector3(puerta, 1.0, fondo * .5 + .15), Vector3(1.0, 2.0, .3), "ut_casa", Copy.t("utileria.casa.accion")
 		)
 	var ventana := Vector3(ancho * .18, 1.45, fondo * .5 + .025)
 	if con_ventana:
@@ -1563,9 +1563,9 @@ func _kiosco(t: Transform3D) -> void:
 	var timbre := t * Vector3(2.09, 1.38, 4.02)
 	_pt(t, Vector3(2.09, 1.38, 3.97), Vector3(.135, .17, .09), "#443935")
 	_p(timbre, Vector3(.039, .085, .08), "#e0d5b5")
-	_golpear(t, Vector3(2.09, 1.38, 4.06), Vector3(.29, .35, .19), "pueblo_timbre", Copy.t("pueblo.timbre"))
+	_golpear(t, Vector3(2.09, 1.38, 4.06), Vector3(.29, .35, .19), "pueblo_timbre", Copy.t("kiosco_timbre.timbre"))
 	_pt(t, Vector3(2.09, 1.58, 3.94), Vector3(.56, .15, .04), "#f0d99a")
-	g.label(self, Copy.t("pueblo.cartel"), t * Vector3(2.09, 1.58, 3.967), .49, "#381c14", PI / 2).visibility_range_end = 14
+	g.label(self, Copy.t("kiosco_timbre.cartel"), t * Vector3(2.09, 1.58, 3.967), .49, "#381c14", PI / 2).visibility_range_end = 14
 	# Rayas de lona del toldo y faldón con el borde vencido.
 	for i in 20:
 		var x := -.32 + i * .16
@@ -1578,7 +1578,7 @@ func _kiosco(t: Transform3D) -> void:
 	for k in 14:
 		_pt(t, Vector3(-.96, .12 + k * .16, 3.53), Vector3(1.66, .135, .04), chapa if k % 2 else "#6b706d")
 	_pt(t, Vector3(-.96, 2.38, 3.55), Vector3(1.77, .22, .12), "#53575a")
-	_golpear(t, Vector3(-.96, 1.42, 3.67), Vector3(1.6, 1.65, .28), "ut_almacen", Copy.t("utileria.almacen.prompt"))
+	_golpear(t, Vector3(-.96, 1.42, 3.67), Vector3(1.6, 1.65, .28), "ut_almacen", Copy.t("utileria.almacen.accion"))
 
 
 func _motor(a: Transform3D) -> void:
@@ -1779,7 +1779,7 @@ func _plaza() -> void:
 	_pt(t, Vector3(0, 6.35, 3.5), Vector3(.4, .08, .08), "#2c2c2c")
 	_pt(t, Vector3(0, 1.2, 3.52), Vector3(1.3, 2.4, .04), "#4a3424")
 	_frente_capilla(t)
-	_golpear(t, Vector3(0, 1.2, 3.65), Vector3(1.4, 2.4, .3), "ut_capilla", Copy.t("utileria.capilla.prompt"))
+	_golpear(t, Vector3(0, 1.2, 3.65), Vector3(1.4, 2.4, .3), "ut_capilla", Copy.t("utileria.capilla.accion"))
 	_luz(t * Vector3(0, 2.7, 3.55), Vector3(.3, .3, .03), "#ffe6b0", t.basis)
 	_solido(t * Vector3(0, 1.8, 0), Vector3(5, 3.6, 7), -PI / 2)
 	_letrero("capilla_misa", t * Vector3(1.6, 1.6, 3.525), -PI / 2)
@@ -2385,7 +2385,7 @@ func accion(id: String) -> bool:
 	if id == "pueblo_timbre":
 		if _t - _ultimo_timbre >= 1.0:
 			j.sonido.play_fx("inq_timbre_uno", Vector3(45.52, 1.38, 59.91))
-			j.hud.aviso(Copy.t("pueblo.timbre_otra") if _t - _ultimo_timbre < 8 else Copy.t("pueblo.timbre_aviso"), 3.0)
+			j.hud.aviso(Copy.t("kiosco_timbre.timbre_otra") if _t - _ultimo_timbre < 8 else Copy.t("kiosco_timbre.timbre_aviso"), 3.0)
 			_ultimo_timbre = _t
 		return true
 	if not TEXTOS.has(id) or not id.begins_with("af_"):

@@ -69,7 +69,7 @@ func build(juego):
 	for n in HELADERAS.size():
 		_puerta(n)
 	cigarrera_area = g.action(
-		self, Vector3(-1.33, 1.66, 4.76), Vector3(.86, .8, .1), "cigarrera", Copy.t("mostrador.prompt.cigarrera")
+		self, Vector3(-1.33, 1.66, 4.76), Vector3(.86, .8, .1), "cigarrera", Copy.t("mostrador.accion.cigarrera")
 	)
 	g.fundir(self)
 
@@ -101,7 +101,7 @@ func _bandeja():
 		b + Vector3(0, -.004, .02),
 		Vector3(BANDEJA_TAM.x, .009, BANDEJA_TAM.y + .04),
 		"bandeja",
-		Copy.t("mostrador.prompt.bandeja_ventanilla")
+		Copy.t("mostrador.accion.bandeja_ventanilla")
 	)
 	# Con un producto, apuntar al borde o a lo que ya está apoyado también es entregar.
 	# La cara trasera queda dentro del local y la superior debajo de la cara del cliente.
@@ -145,7 +145,7 @@ func _cajon():
 	_plata_guardada.hide()
 	# El área cubre el frente y la bandeja del cajón: abierto, se apunta adentro, donde va la plata.
 	cajon_area = g.action(
-		cajon, Vector3(0, .01, -.14), Vector3(.5, .12, .4), "cajon", Copy.t("mostrador.prompt.cajon_caja")
+		cajon, Vector3(0, .01, -.14), Vector3(.5, .12, .4), "cajon", Copy.t("mostrador.accion.cajon_caja")
 	)
 
 
@@ -180,7 +180,7 @@ func _puerta(n: int):
 		Vector3(h.x, 1.11, -2.84),
 		Vector3(1.1, 1.92, .08),
 		"heladera" + str(n),
-		Copy.t("mostrador.prompt.heladera")
+		Copy.t("mostrador.accion.heladera")
 	)
 
 
@@ -563,39 +563,39 @@ func accion(mano: RigidBody3D, blanco) -> String:
 	var id := _id(blanco)
 	if id == "cigarrera":
 		if mano:
-			return Copy.t("mostrador.prompt.devolver_cigarrera") if en_mano_de("cigarrera") else ""
+			return Copy.t("mostrador.accion.devolver_cigarrera") if en_mano_de("cigarrera") else ""
 		var i := apuntado(id)
 		return Copy.t("objeto.agarrar", {"cosa": nombre_marca(local.lugares[i].marca)}) if i >= 0 else ""
 	if es_heladera(id):
 		var n := heladera_de(id)
 		if not abierta(n):
-			return Copy.t("mostrador.prompt.abrir_heladera")
+			return Copy.t("mostrador.accion.abrir_heladera")
 		if mano:
-			return Copy.t("mostrador.prompt.devolver_heladera") if en_mano_de(id) else ""
+			return Copy.t("mostrador.accion.devolver_heladera") if en_mano_de(id) else ""
 		var i := apuntado(id)
 		return (
 			Copy.t("objeto.agarrar", {"cosa": nombre_marca(local.lugares[i].marca)})
 			if i >= 0
-			else Copy.t("mostrador.prompt.cerrar_heladera")
+			else Copy.t("mostrador.accion.cerrar_heladera")
 		)
 	if id == "bandeja":
-		return Copy.t("mostrador.prompt.dejar_bandeja") if mano and not mano.has_meta("pose") and not _clima() else ""
+		return Copy.t("mostrador.accion.dejar_bandeja") if mano and not mano.has_meta("pose") and not _clima() else ""
 	if id == "cajon":
 		if cajon_abierto:
 			if mano and mano.get_meta("plata", "") == "pago":
-				return Copy.t("mostrador.prompt.guardar_plata_cajon")
+				return Copy.t("mostrador.accion.guardar_plata_cajon")
 			if mano == null and vuelto > 0 and not vuelto_sacado and pago > 0:
-				return Copy.t("mostrador.prompt.sacar_vuelto", {"pesos": pesos_texto(vuelto).trim_suffix(",00")})
-			return Copy.t("mostrador.prompt.cerrar_cajon")
+				return Copy.t("mostrador.accion.sacar_vuelto", {"pesos": pesos_texto(vuelto).trim_suffix(",00")})
+			return Copy.t("mostrador.accion.cerrar_cajon")
 		if importe > 0 and not marcado:
 			return marcar_texto()
 		if importe > 0 or _plata_suelta(mano):
-			return Copy.t("mostrador.prompt.abrir_cajon")
+			return Copy.t("mostrador.accion.abrir_cajon")
 		return ""
 	if id == "caja" and importe > 0 and not marcado:
 		return marcar_texto()
 	if id == "caja" and importe <= 0 and _plata_suelta(mano):
-		return Copy.t("mostrador.prompt.abrir_cajon")
+		return Copy.t("mostrador.accion.abrir_cajon")
 	return ""
 
 
@@ -605,7 +605,7 @@ func _plata_suelta(mano: RigidBody3D) -> bool:
 
 
 func marcar_texto() -> String:
-	return Copy.t("mostrador.prompt.marcar", {"pesos": pesos_texto(importe).trim_suffix(",00")})
+	return Copy.t("mostrador.accion.marcar", {"pesos": pesos_texto(importe).trim_suffix(",00")})
 
 
 ## Con algo en la mano, lo del mostrador que no hace nada con [E] no lo ofrece.
@@ -622,11 +622,11 @@ func indicio(mano: RigidBody3D, blanco) -> String:
 	if id == "" or accion(mano, blanco) != "":
 		return ""
 	if id == "cigarrera":
-		return "" if mano else Copy.t("mostrador.prompt.cigarrera")
+		return "" if mano else Copy.t("mostrador.accion.cigarrera")
 	if es_heladera(id):
-		return "" if mano else Copy.t("mostrador.prompt.heladera")
+		return "" if mano else Copy.t("mostrador.accion.heladera")
 	if id == "bandeja":
-		return "" if mano else Copy.t("mostrador.prompt.bandeja_ventanilla")
+		return "" if mano else Copy.t("mostrador.accion.bandeja_ventanilla")
 	if id == "cajon":
 		return "" if mano else Copy.t("mostrador.ayuda.cajon")
 	return ""

@@ -386,10 +386,10 @@ func _register() -> void:
 		g.box(papel, Vector3(-0.83, 1.173 - i * 0.02, 2.526), Vector3(0.1 if i % 3 else 0.063, 0.006, 0.003), "#776756")
 	g.box(papel, Vector3(-0.83, 0.96, 2.526), Vector3(0.126, 0.018, 0.004), "#96351b")
 	g.action(
-		self, Vector3(-0.482, 1.266, 2.222), Vector3(0.467, 0.396, 0.56), "caja", Copy.t("mundo.prompt.revisar_caja")
+		self, Vector3(-0.482, 1.266, 2.222), Vector3(0.467, 0.396, 0.56), "caja", Copy.t("mundo.accion.revisar_caja")
 	)
 	ticket = g.action(
-		self, Vector3(-0.84, 1.21, 2.42), Vector3(0.258, 0.455, 0.362), "ticket", Copy.t("mundo.prompt.leer_ticket")
+		self, Vector3(-0.84, 1.21, 2.42), Vector3(0.258, 0.455, 0.362), "ticket", Copy.t("mundo.accion.leer_ticket")
 	)
 
 
@@ -406,7 +406,7 @@ func _monitor() -> void:
 	var screen := _b(-1.51, 1.358, 2.268, 0.562, 0.412, 0.013, "#678482")
 	_connect_feed(screen)
 	g.action(
-		self, Vector3(-1.51, 1.36, 2.24), Vector3(0.725, 0.583, 0.147), "monitor", Copy.t("mundo.prompt.mirar_monitor")
+		self, Vector3(-1.51, 1.36, 2.24), Vector3(0.725, 0.583, 0.147), "monitor", Copy.t("mundo.accion.mirar_monitor")
 	)
 
 
@@ -420,7 +420,7 @@ func _phone() -> void:
 			_item(Vector3(1.182 + i * 0.045, 1.112, 2.214 + j * 0.042), Vector3(0.037, 0.017, 0.029), "#474641")
 	for i in 25:
 		_item(Vector3(0.985 + 0.023 * sin(i * 2.4), 1.03, 2.107 + i * 0.009), Vector3(0.031, 0.014, 0.009), "#393633")
-	g.action(self, Vector3(1.18, 1.15, 2.24), Vector3(0.41, 0.274, 0.357), "fijo", Copy.t("mundo.prompt.levantar_tubo"))
+	g.action(self, Vector3(1.18, 1.15, 2.24), Vector3(0.41, 0.274, 0.357), "fijo", Copy.t("mundo.accion.levantar_tubo"))
 
 
 func _coffee() -> void:
@@ -433,7 +433,7 @@ func _coffee() -> void:
 		_c(x, 1.459, 2.315, 0.036, 0.09, "#b8b6aa")
 		_c(x, 1.193, 2.315, 0.068, 0.157, "#e7d8b4")
 		_c(x, 1.272, 2.315, 0.064, 0.003, "#523325")
-	g.action(self, Vector3(-3.53, 1.36, 2.24), Vector3(0.7, 0.689, 0.326), "cafe", Copy.t("mundo.prompt.preparar_cafe"))
+	g.action(self, Vector3(-3.53, 1.36, 2.24), Vector3(0.7, 0.689, 0.326), "cafe", Copy.t("mundo.accion.preparar_cafe"))
 
 
 func _radio() -> void:

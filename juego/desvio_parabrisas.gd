@@ -37,7 +37,7 @@ func montar(juego):
 	g.cyl(_soporte, Vector3(0, .39, 0), .189, .045, "#e0d9be", 12)
 	g.cyl(_soporte, Vector3(0, .416, 0), .166, .012, "#586152", 12)
 	g.cyl(_soporte, Vector3(0, .211, 0), .179, .046, "#e38823", 12)
-	_balde = g.action(_soporte, Vector3(0, .57, 0), Vector3(.63, 1.14, .63), BALDE, Copy.t("lavado.sacar"))
+	_balde = g.action(_soporte, Vector3(0, .57, 0), Vector3(.63, 1.14, .63), BALDE, Copy.t("parabrisas.sacar"))
 	for palo in [_secador, _escobilla]:
 		g.cyl(palo, Vector3(0, -.404, 0), .013, .79, "#c2b994")
 		g.cyl(palo, Vector3(0, -.753, 0), .019, .16, "#23383f")
@@ -55,7 +55,7 @@ func montar(juego):
 	azar.seed = 412
 	for i in 3:
 		var pos := Vector3((i - 1) * DISTANCIA, 0, 0)
-		var zona: Area3D = g.action(_vidrio, pos, Vector3(DISTANCIA, .83, .156), ZONAS[i], Copy.t("lavado.buscar"))
+		var zona: Area3D = g.action(_vidrio, pos, Vector3(DISTANCIA, .83, .156), ZONAS[i], Copy.t("parabrisas.buscar"))
 		_zonas.append(zona)
 		var polvo := Node3D.new()
 		_vidrio.add_child(polvo)
@@ -158,18 +158,18 @@ func texto(id: String) -> String:
 	if not activo or listo or (id != BALDE and not id in ZONAS):
 		return ""
 	if not en_mano:
-		return Copy.t("lavado.sacar") if id == BALDE else Copy.t("lavado.buscar")
+		return Copy.t("parabrisas.sacar") if id == BALDE else Copy.t("parabrisas.buscar")
 	var cant := _progreso.count(1.)
 	if id == BALDE or _progreso[ZONAS.find(id)] == 1.:
-		return Copy.t("lavado.siguiente", {"cuantos": cant})
-	return Copy.t("lavado.vidrio", {"cuantos": cant})
+		return Copy.t("parabrisas.siguiente", {"cuantos": cant})
+	return Copy.t("parabrisas.vidrio", {"cuantos": cant})
 
 
 func accion(id: String) -> bool:
 	if texto(id) == "":
 		return false
 	if j.objetos.mano:
-		j.hud.aviso(Copy.t("lavado.mano"))
+		j.hud.aviso(Copy.t("parabrisas.mano"))
 		return true
 	if not en_mano:
 		if id == BALDE:
@@ -177,9 +177,9 @@ func accion(id: String) -> bool:
 			_secador.hide()
 			cambio.emit()
 			j.sonido.play_fx("frotar", _balde.global_position)
-			j.hud.aviso(Copy.t("lavado.uso"), 4.)
+			j.hud.aviso(Copy.t("parabrisas.uso"), 4.)
 		else:
-			j.hud.aviso(Copy.t("lavado.agarre"), 3.)
+			j.hud.aviso(Copy.t("parabrisas.agarre"), 3.)
 		return true
 	# La E completa una pasada. El balde también sirve para alcanzar el extremo opuesto del vidrio.
 	if id == BALDE or not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
@@ -230,7 +230,7 @@ func _frotar(dt: float, id: String, clic: bool):
 	_automatica = -1
 	if _progreso.count(1.) == ZONAS.size():
 		_terminar()
-		j.hud.aviso(Copy.t("lavado.delfin") if _auto.has_node("Delfin") else Copy.t("lavado.fin"), 3.5)
+		j.hud.aviso(Copy.t("parabrisas.delfin") if _auto.has_node("Delfin") else Copy.t("parabrisas.fin"), 3.5)
 	cambio.emit()
 
 

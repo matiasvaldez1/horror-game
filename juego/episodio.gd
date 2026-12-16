@@ -89,7 +89,7 @@ func preparar(juego, actores, pantallas):
 	birome.rotation.x = PI / 2
 	reposo_birome = birome.transform
 	planilla = j.g.action(
-		j.mundo, Vector3(.86, 1.05, 2.6), Vector3(.34, .12, .26), "planilla_relevo", Copy.t("final.prompt.planilla")
+		j.mundo, Vector3(.86, 1.05, 2.6), Vector3(.34, .12, .26), "planilla_relevo", Copy.t("final.accion.planilla")
 	)
 
 
@@ -136,8 +136,8 @@ func elegir_modo(opcion: String):
 
 
 func _entrar_modo(opcion: String):
-	if opcion in [Copy.t("desvio.inicio"), Copy.t("desvio.continuar")]:
-		j.desvio.empezar(opcion == Copy.t("desvio.continuar"))
+	if opcion in [Copy.t("menu.inicio"), Copy.t("menu.continuar")]:
+		j.desvio.empezar(opcion == Copy.t("menu.continuar"))
 		return
 	if opcion == Copy.t("portada.ajustes"):
 		j.ajustes.abrir()

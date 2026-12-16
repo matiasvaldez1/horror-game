@@ -38,8 +38,8 @@ func peor() -> String:
 		"    "
 		. join(
 			[
-				h.tecla("usar") + Copy.t("tareas.prompt.reponer") + "  ·  " + j.tareas.guia_caja(),
-				h.tecla("tomar") + Copy.t("mate.prompt.acomodar_bombilla"),
+				h.tecla("usar") + Copy.t("tareas.accion.reponer") + "  ·  " + j.tareas.guia_caja(),
+				h.tecla("tomar") + Copy.t("mate.accion.acomodar_bombilla"),
 				Copy.t("ayuda.dejar"),
 			]
 		)

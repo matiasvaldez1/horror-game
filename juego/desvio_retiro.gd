@@ -65,7 +65,7 @@ func armar(juego):
 			g.box(remolque, Vector3(lado * 1.043, 1.94, z), Vector3(.12, .88, .1), "#cc9c49")
 		g.box(remolque, Vector3(lado * .86, 1.01, -4.44), Vector3(.32, .25, .04), "#ffe4a5", false, .8)
 		g.box(remolque, Vector3(lado * 1.17, 1.86, -4.22), Vector3(.19, .39, .14), "#292a29")
-		g.label(remolque, Copy.t("retiro26.auxilio"), Vector3(lado * 1.12, 1.22, -3.53), 1.16, "#292625", lado * PI / 2.)
+		g.label(remolque, Copy.t("retirada.rotulo_auxilio"), Vector3(lado * 1.12, 1.22, -3.53), 1.16, "#292625", lado * PI / 2.)
 		g.box(remolque, Vector3(lado * 1.075, .95, 0), Vector3(.085, .1, 5.3), "#9b7941")
 		for k in 8:
 			g.box(remolque, Vector3(lado * 1.14, .82, -2.3 + k * .65), Vector3(.025, .084, .41), "#e6dfbd" if k % 2 else "#bc3d22")

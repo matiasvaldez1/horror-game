@@ -212,7 +212,7 @@ func al_pausar():
 			elif j.desvio.paso in ["cargando", "lavar"]:
 				# Conservar la pasada o el importe exactos si se sale desde la pausa.
 				j.desvio.guardar()
-			subtitulo_pausa.text = Copy.t("ruta2.pausa", {"hora": reloj.text})
+			subtitulo_pausa.text = Copy.t("pausa.titulo_desvio", {"hora": reloj.text})
 		fondo_de_pausa()
 
 
@@ -715,7 +715,7 @@ func texto_sonido(clave: String) -> String:
 			"radio_voz": Copy.t("ayuda.sonido.radio_voz"),
 			"radio_corta": Copy.t("ayuda.sonido.radio_corta"),
 			"agua": Copy.t("ayuda.sonido.agua"),
-			"campanita": Copy.t("terror24.timbre"),
+			"campanita": Copy.t("llamada_extrana.campanita"),
 			"timbre_uno": Copy.t("ayuda.sonido.timbre_uno"),
 			"ripio": Copy.t("ayuda.sonido.ripio"),
 			"bisagra": Copy.t("ayuda.sonido.bisagra"),

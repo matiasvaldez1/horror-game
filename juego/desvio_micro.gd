@@ -42,7 +42,7 @@ func armar(juego, numero: int):
 		coche = Autos.armar(g, "movil")
 		g.box(coche, Vector3(0, 1.52, 0), Vector3(1.12, .132, .21), "#3468aa", false, .57)
 		for lado in [-1, 1]:
-			g.label(coche, Copy.t("alba.policia"), Vector3(.86 * lado, .7, 0), 1.25, "#ebe8de", lado * PI / 2.)
+			g.label(coche, Copy.t("personaje.policia"), Vector3(.86 * lado, .7, 0), 1.25, "#ebe8de", lado * PI / 2.)
 		actor = "inspector"
 		_trabajador(actor, "#233755", Vector3(54.12, 0, 31.25))
 		j.gente.reposo(actor, "motor")

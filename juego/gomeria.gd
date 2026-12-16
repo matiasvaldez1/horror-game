@@ -137,7 +137,7 @@ func _persiana():
 	g.box(self, Vector3(-3.07, 2.4, -2.3), Vector3(.06, .04, .06), HIERRO)
 	_cadena = g.box(self, Vector3(-3.07, 1.82, -2.3), Vector3(.022, 1.1, .022), "#b3ac8b")
 	g.box(self, Vector3(EJE, ALTO + .01, FRENTE), Vector3(ANCHO + .1, .02, .16), HIERRO)
-	_accion = _uso("gom_persiana", Copy.t("gomeria.prompt.levantar_persiana"), Vector3.ZERO, Vector3.ONE)
+	_accion = _uso("gom_persiana", Copy.t("gomeria.accion.levantar_persiana"), Vector3.ZERO, Vector3.ONE)
 	_mover(0.0)
 	_ajustar_uso()
 
@@ -152,7 +152,7 @@ func _ajustar_uso():
 		_accion.position = Vector3(EJE, 1.2, FRENTE)
 		forma.size = Vector3(ANCHO + .2, ALTO, .36)
 	_accion.set_meta(
-		"prompt", Copy.t("gomeria.prompt.bajar_persiana") if abierta else Copy.t("gomeria.prompt.levantar_persiana")
+		"prompt", Copy.t("gomeria.accion.bajar_persiana") if abierta else Copy.t("gomeria.accion.levantar_persiana")
 	)
 
 
@@ -273,7 +273,7 @@ func _escritorio():
 		for i in 6:
 			g.box(self, libro + Vector3(.09 - i * .035, .0137, dz), Vector3(.004, .001, .15 - .03 * (i % 2)), "#4a4f6b")
 	g.box(self, libro + Vector3(-.05, .018, .24), Vector3(.13, .008, .008), "#1b3d79").rotation.y = .3
-	_uso("gom_libro", Copy.t("gomeria.prompt.leer_libro_trabajos"), libro + Vector3(0, .07, 0), Vector3(.42, .2, .52))
+	_uso("gom_libro", Copy.t("gomeria.accion.leer_libro_trabajos"), libro + Vector3(0, .07, 0), Vector3(.42, .2, .52))
 	g.cyl(self, c + Vector3(.1, .81, .36), .04, .09, "#6c4a2a", 10)
 	g.cyl(self, c + Vector3(.1, .858, .36), .031, .006, "#4d6b2a", 10)
 	g.box(self, c + Vector3(.11, .9, .35), Vector3(.006, .14, .006), "#c9c9c0").rotation.z = .25
@@ -301,7 +301,7 @@ func _escritorio():
 	aro.position = Vector3(3.212, 1.62 + marcado.y, .3 + marcado.x)
 	aro.rotation.z = PI / 2
 	add_child(aro)
-	_uso("gom_calendario", Copy.t("gomeria.prompt.mirar_almanaque"), Vector3(3.17, 1.62, .3), Vector3(.12, .7, .5))
+	_uso("gom_calendario", Copy.t("gomeria.accion.mirar_almanaque"), Vector3(3.17, 1.62, .3), Vector3(.12, .7, .5))
 	# Afiche del Mundial pegado con cinta, ya amarillento.
 	g.letrero(self, "gomeria_mundial", Vector3(-3.224, 1.85, 1.45), PI / 2).rotation.z = .018
 
@@ -327,7 +327,7 @@ func _balanceadora():
 		var a := i * TAU / 6.0
 		g.cyl(_rueda, Vector3(.13 * cos(a), .13 * sin(a), -.08), .03, .01, HIERRO, 8).rotation.x = PI / 2
 	g.box(_rueda, Vector3(0, .37, -.11), Vector3(.03, .05, .008), "#d9b547")
-	_uso("gom_rueda", Copy.t("gomeria.prompt.hacer_girar_rueda"), _rueda.position, Vector3(.8, .8, .3))
+	_uso("gom_rueda", Copy.t("gomeria.accion.hacer_girar_rueda"), _rueda.position, Vector3(.8, .8, .3))
 
 
 func _aro() -> TorusMesh:
@@ -363,7 +363,7 @@ func _compresor():
 	add_child(cuerpo)
 	cuerpo.position = c + Vector3(0, .48, 0)
 	g.shape(cuerpo, Vector3(.6, .96, 1.1))
-	_uso("gom_compresor", Copy.t("gomeria.prompt.probar_compresor"), c + Vector3(0, .6, 0), Vector3(.66, .6, 1.12))
+	_uso("gom_compresor", Copy.t("gomeria.accion.probar_compresor"), c + Vector3(0, .6, 0), Vector3(.66, .6, 1.12))
 
 
 func _cubiertas():
@@ -418,7 +418,7 @@ func _piso():
 func _luces():
 	g.box(self, Vector3(-3.205, 1.42, -1.9), Vector3(.03, .13, .09), HUESO)
 	_llave = g.box(self, Vector3(-3.18, 1.42, -1.9), Vector3(.025, .05, .03), HIERRO)
-	_uso("gom_luz", Copy.t("gomeria.prompt.prender_tubo"), Vector3(-3.15, 1.42, -1.9), Vector3(.2, .4, .35))
+	_uso("gom_luz", Copy.t("gomeria.accion.prender_tubo"), Vector3(-3.15, 1.42, -1.9), Vector3(.2, .4, .35))
 	g.box(self, Vector3(0, 2.88, 0), Vector3(1.56, .06, .2), HIERRO)
 	_tubo = g.box(self, Vector3(0, 2.83, 0), Vector3(1.46, .045, .07), HUESO)
 	_luz = g.light(self, Vector3(0, 2.6, 0), "#c4ded9", 0.0, 4.3)
@@ -430,7 +430,7 @@ func _interruptor(valor: bool, parpadear: bool = true):
 	encendida = valor
 	_llave.rotation.z = .4 if valor else -.4
 	_usos.gom_luz.set_meta(
-		"prompt", Copy.t("gomeria.prompt.apagar_tubo") if valor else Copy.t("gomeria.prompt.prender_tubo")
+		"prompt", Copy.t("gomeria.accion.apagar_tubo") if valor else Copy.t("gomeria.accion.prender_tubo")
 	)
 	if _parpadeo and _parpadeo.is_valid():
 		_parpadeo.kill()
@@ -506,7 +506,7 @@ func madrugada():
 		_mover(MEDIA)
 		_ajustar_uso()
 	_usos.gom_libro.set_meta(
-		"prompt", Copy.t("gomeria.prompt.volver_leer_libro") if pista else Copy.t("gomeria.prompt.leer_libro_trabajos")
+		"prompt", Copy.t("gomeria.accion.volver_leer_libro") if pista else Copy.t("gomeria.accion.leer_libro_trabajos")
 	)
 
 
@@ -522,7 +522,7 @@ func reiniciar():
 	_mover(0.0)
 	_ajustar_uso()
 	_interruptor(false, false)
-	_usos.gom_libro.set_meta("prompt", Copy.t("gomeria.prompt.leer_libro_trabajos"))
+	_usos.gom_libro.set_meta("prompt", Copy.t("gomeria.accion.leer_libro_trabajos"))
 
 
 func accion(id: String) -> bool:
@@ -541,7 +541,7 @@ func accion(id: String) -> bool:
 			j.sonido.play_fx("clic", _llave.global_position)
 		"gom_libro":
 			pista = true
-			_usos.gom_libro.set_meta("prompt", Copy.t("gomeria.prompt.volver_leer_libro"))
+			_usos.gom_libro.set_meta("prompt", Copy.t("gomeria.accion.volver_leer_libro"))
 			j.sonido.play_fx("papel", _usos.gom_libro.global_position)
 			j.ver(id, Copy.t("gomeria.libro.titulo"), Copy.t("gomeria.sabado_11_mendez"))
 		"gom_compresor":
