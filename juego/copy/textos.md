@@ -6119,3 +6119,95 @@ Al dueño le llegó la factura por los auxilios. Abajo de todo estaba mi firma.
 
 `ep25.marca`
 Cuando sacaron el pasador para cambiarlo, la chapa del otro lado estaba doblada. Desde adentro no se veía.
+
+## El Tala · La parada y la casa de la radio
+
+`lito.nombre`
+Lito
+
+`lito.leer`
+Leer el cuaderno de viajes
+
+`lito.titulo`
+Remís Lito · Noviembre
+
+`lito.pagina`
+12/11   21.40   Estela al club. Debe la vuelta.
+13/11   02.10   Llaman de la YPN. Buscar una pareja en la cantera.
+          02.35   No hay nadie.
+          03.05   Pasé por la YPN. El de la noche dice que él no llamó.
+
+`lito.probar`
+Levantar el tubo
+
+`lito.sin`
+Ni tono. El cable terminaba atrás de la mesa.
+
+`lito.micro`
+Disculpá, ¿lo viste pasar al de las once?
+
+`lito.otra`
+Todavía nada. Me tendría que haber quedado tomando mate.
+
+`lito.espera`
+No lo vi. ¿Hace mucho que espera?
+
+`lito.espera_r`
+Desde las diez. Me paró uno de la cantera, me dijo «subí que te dejo en lo de tu hija». Yo a ese tipo no lo vi en mi vida.
+
+`lito.remis`
+¿Y un remís?
+
+`lito.remis_r`
+Lito me dejó acá. Le pedí que me busque a la vuelta y me dijo que de noche no sale más. Antes dormía en el auto, ése.
+
+`lito.chau`
+Bueno, lo dejo.
+
+`lito.monedas`
+Al final me quedé a comer acá. ¿Me cambiás dos pesos por monedas para el de las cinco?
+
+`lito.casa`
+Pasá, está abierto. Si es por un viaje, hasta las seis te llevo.
+
+`lito.otra_casa`
+¿Te acordaste de algo?
+
+`lito.noche`
+¿Y de noche ya no sale?
+
+`lito.noche_r`
+Anteanoche me hicieron ir a la cantera a las dos. De parte de ustedes, dijeron. ¿Sabés lo que es dar la vuelta ahí arriba en plena oscuridad?
+
+`lito.fijo`
+¿Le anda el teléfono?
+
+`lito.fijo_r`
+Lo desenchufé yo. Anoche otra vez, a las dos y diez. Hasta la misma tos antes de pedirme el coche.
+
+`lito.preguntar`
+¿Por acá vive Lito?
+
+`lito.donde`
+Ahí, donde se escucha la radio, entrá por el costado. Si vas a la cantera seguí por la de tierra. Ojo que está el portón con cadena.
+
+`lito.ser`
+¿Y si no la encuentro?
+
+`lito.ser_r`
+A esta hora está en el kiosco. Llevate la bici. A la vuelta fijate si da tono el teléfono de la cantera, que le siguen cobrando a Cacho.
+
+`lito.elv`
+¿Quién es el que quedó cortado en la foto?
+
+`lito.elv_r`
+¿El de la campera? Vino en la chata a traer los tablones. Fijate, ahí atrás del nene se ve la trompa.
+
+`lito.beto`
+¿Vos le pediste un coche a Lito de parte nuestra?
+
+`lito.beto_r`
+¿Otra vez con eso Lito? Después te cuento. Se cayó la alcantarilla de la curva. ¿Me girás la flecha del cruce para la escuela?
+
+`lito.pibe`
+Pibe

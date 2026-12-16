@@ -332,9 +332,10 @@ func _desplazar(dt: float, marcha: Vector3, velocidad: float):
 	if is_on_floor() and velocidad_bici <= 0.0 and not marcha.is_zero_approx():
 		paso = minf(Vector2(position.x - antes.x, position.z - antes.z).length(), velocidad * dt)
 		distancia += paso
-		fase += paso * 4.2
-		if distancia >= .75:
-			distancia = 0
+		var zancada := lerpf(.75, 1.07, smoothstep(2., 3.65, velocidad))
+		fase += PI * paso / zancada
+		if distancia >= zancada:
+			distancia -= zancada
 			pisada.emit()
 	else:
 		distancia = 0.

@@ -770,6 +770,8 @@ func texto(id: String) -> String:
 		var especial: String = alba.texto(id)
 		if especial != "":
 			return especial
+	if vida and (id == "vec_lito" or (id == "vec_cliente" and vida.garita)):
+		return Copy.t("ruta2.hablar")
 	if vida and vida.atiende(id):
 		return vida.prompt()
 	if fase == "turno" and id == "fijo" and ambiente.eco_disponible():
@@ -851,6 +853,8 @@ func aviso(linea: String):
 func hablar(nodo: String, actor: String, linea: String, opciones: Array):
 	var nombre: String = (
 		{
+			"vec_lito": Copy.t("lito.nombre"),
+			"vec_cliente": Copy.t("vecinos.pasajero"),
 			"hermana": Copy.t("alba.nombre"),
 			"sergio": "Sergio",
 			"vec_kiosquera": "Elvira",
@@ -903,6 +907,8 @@ func accion(id: String) -> bool:
 		return true
 	if vida and vida.atiende(id):
 		return vida.accion()
+	if vida and vida.barrio(id):
+		return true
 	if fase in ["decision", "salida"] and id == "servicio" and elenco.asedio.dentro:
 		aviso(Copy.t("r23.ocupada"))
 		return true
@@ -961,9 +967,9 @@ func accion(id: String) -> bool:
 		else:
 			hablar("visita", id, Copy.t("ruta2.espera"), [Copy.t("ruta2.irme")])
 	elif id == "vec_kiosquera" and paso == "elvira":
-		hablar("fotos", id, Copy.t("ruta2.cumple"), [Copy.t("ruta2.revista"), Copy.t("ruta2.encargo")])
+		hablar("fotos", id, Copy.t("ruta2.cumple"), [Copy.t("ruta2.revista"), Copy.t("ruta2.encargo"), Copy.t("lito.elv")])
 	elif id == "vec_mecanico" and paso == "mecanico":
-		hablar("remis", id, Copy.t("ruta2.remis") if datos.get("pregunto_chata", true) else Copy.t("turno24.auto"), [Copy.t("ruta2.remis1")])
+		hablar("remis", id, Copy.t("ruta2.remis") if datos.get("pregunto_chata", true) else Copy.t("turno24.auto"), [Copy.t("ruta2.remis1"), Copy.t("lito.preguntar")])
 	elif id == "desvio_auxilio":
 		if paso == "cantera":
 			datos.cabina = true
@@ -1093,7 +1099,7 @@ func accion(id: String) -> bool:
 func sergio():
 	match paso:
 		"sergio":
-			hablar("inicio", "sergio", Copy.t("ruta2.inicio1"), [Copy.t("ruta2.ser1"), Copy.t("ruta2.ser2")])
+			hablar("inicio", "sergio", Copy.t("ruta2.inicio1"), [Copy.t("ruta2.ser1"), Copy.t("ruta2.ser2"), Copy.t("lito.ser")])
 		"devolver":
 			hablar("cubiertas", "sergio", Copy.t("ruta2.cubiertas"), [Copy.t("ruta2.venis")])
 		"terminado":
@@ -1120,7 +1126,10 @@ func cartel_ruta():
 
 func atender():
 	if paso == "vial":
-		hablar("vial", "hombre", Copy.t("ruta2.vial1"), [Copy.t("ruta2.v1"), Copy.t("ruta2.v2")])
+		var opciones := [Copy.t("ruta2.v1"), Copy.t("ruta2.v2")]
+		if datos.get("cuaderno_lito", false) or datos.get("charla_lito", false):
+			opciones.append(Copy.t("lito.beto"))
+		hablar("vial", "hombre", Copy.t("ruta2.vial1"), opciones)
 	elif paso == "confirmar":
 		hablar("confirmar", "hombre", Copy.t("ruta2.conf"), [Copy.t("ruta2.conf1"), Copy.t("ruta2.conf2")])
 	elif paso == "cliente":
@@ -1240,6 +1249,9 @@ func telefono():
 
 
 func responder(nodo: String, i: int):
+	if nodo.begins_with("barrio_"):
+		vida.responder_barrio(nodo, i)
+		return
 	if nodo.begins_with("alba_"):
 		alba.responder(nodo, i)
 		return
@@ -1248,27 +1260,27 @@ func responder(nodo: String, i: int):
 			hablar(
 				"mandado",
 				"sergio",
-				Copy.t("ruta2.bici") if i == 0 else Copy.t("ruta2.bici_prestada"),
+				Copy.t("lito.ser_r") if i == 2 else Copy.t("ruta2.bici") if i == 0 else Copy.t("ruta2.bici_prestada"),
 				[Copy.t("ruta2.bici1")]
 			)
 		"mandado":
 			objetivo("sobre")
 		"fotos":
-			datos.pregunto_chata = i == 1
+			datos.pregunto_chata = i != 0
 			j.paseo.estado = "dado"
 			j.paseo._actualizar()
 			hablar(
 				"elvira1",
 				"vec_kiosquera",
-				Copy.t("ruta2.elvira") if i == 0 else Copy.t("ruta2.elvira_chata"),
-				[Copy.t("ruta2.elvira1") if i == 1 else Copy.t("turno24.foto")]
+				Copy.t("lito.elv_r") if i == 2 else Copy.t("ruta2.elvira") if i == 0 else Copy.t("ruta2.elvira_chata"),
+				[Copy.t("ruta2.elvira1") if i != 0 else Copy.t("turno24.foto")]
 			)
 		"elvira1":
 			hablar("vecino", "vec_kiosquera", Copy.t("ruta2.remisero1") if datos.get("pregunto_chata", true) else Copy.t("turno24.club"), [Copy.t("ruta2.gracias") if datos.get("pregunto_chata", true) else Copy.t("turno24.piso")])
 		"vecino":
 			objetivo("mecanico")
 		"remis":
-			hablar("huella", "vec_mecanico", Copy.t("ruta2.remis2"), [Copy.t("ruta2.remis3")])
+			hablar("huella", "vec_mecanico", Copy.t("ruta2.remis2") if i == 0 else Copy.t("lito.donde"), [Copy.t("ruta2.remis3")])
 		"huella":
 			objetivo("cantera")
 		"cubiertas":
@@ -1276,11 +1288,11 @@ func responder(nodo: String, i: int):
 		"llega":
 			ir("vial", "vial")
 		"vial":
-			datos.desconfio = i == 1
+			datos.desconfio = i != 0
 			hablar(
 				"vial2",
 				"hombre",
-				Copy.t("ruta2.beto") if i == 1 else Copy.t("ruta2.beto_sergio"),
+				Copy.t("lito.beto_r") if i == 2 else Copy.t("ruta2.beto") if i == 1 else Copy.t("ruta2.beto_sergio"),
 				[Copy.t("ruta2.beto1")]
 			)
 		"vial2":

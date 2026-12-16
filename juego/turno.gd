@@ -362,6 +362,7 @@ func interior(p: Vector3) -> bool:
 		(absf(p.x) < 5 and p.z > -4 and p.z < 5)
 		or (p.x >= 5 and p.x < 8.55 and p.z > 0 and p.z < 5)
 		or (p.x > 9 and p.x < 12 and p.z > -4 and p.z < -1)
+		or preload("res://casa_lito.gd").PLANTA.has_point(Vector2(p.x, p.z))
 		or gomeria.interior(p)
 	)
 

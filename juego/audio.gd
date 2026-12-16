@@ -156,7 +156,7 @@ const GAIN := {
 	"heladera_corte": -16.0,
 	"sub_ralenti": -24.0,
 	"aliento": -31.0,
-	"aliento_agitado": -21.0,
+	"aliento_agitado": -26.0,
 	"grillos": -27.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
@@ -973,7 +973,7 @@ func bucle(id: String, nodo: Node3D, db: float, radio := 2.0) -> AudioStreamPlay
 
 
 ## Quién pone el cuerpo a cada voz de los diálogos (la de Rubén también es la del camionero).
-const CUERPOS := {"mariana": ["mariana"], "hombre": ["hombre"], "ruben": ["ruben", "cliente", "vec_barrendero"], "diego": ["sergio"]}
+const CUERPOS := {"mariana": ["mariana"], "hombre": ["hombre"], "ruben": ["ruben", "cliente", "vec_barrendero", "vec_lito", "vec_cliente"], "diego": ["sergio"]}
 
 
 # Pip de voz para el texto letra por letra. Si quien habla está detrás de un vidrio o de una pared, llega
@@ -1049,7 +1049,7 @@ func habitacion(p: Vector3) -> String:
 		return "deposito"
 	if absf(p.x) < 5.0 and p.z > -4.0 and p.z < 5.0:
 		return "shop"
-	if _gomeria.has_point(q):
+	if _gomeria.has_point(q) or preload("res://casa_lito.gd").PLANTA.has_point(q):
 		return "gomeria"
 	return "afuera"
 
@@ -1165,6 +1165,10 @@ func superficie(p: Vector3, adentro: bool) -> String:
 		return "charco"
 	if PLAYON.has_point(q):
 		return "piedra"
+	if (absf(p.x - 50.) < 3. and p.z > -16.) or (
+		p.x > 22. and p.x < 118. and (absf(p.z - 55.) < 3. or absf(p.z - 100.) < 3.)
+	) or (absf(p.x - 95.) < 3. and p.z > 52. and p.z < 125.):
+		return "ripio"
 	if p.z > BANQUINAS.x and p.z < BANQUINAS.y:
 		return "ripio"
 	return "pasto"
@@ -1366,6 +1370,9 @@ func _respirar(delta: float):
 	var j = _juego()
 	var activo: bool = j != null and j.historia.activo
 	var v := Vector2(_player.velocity.x, _player.velocity.z).length()
+	# El diálogo y la lectura suspenden caminar(), pero velocity conserva la última carrera.
+	if j and (j.ui.modo != "" or j.lectura != "" or _player.velocidad_bici > 0.):
+		v = 0.
 	var etapa := _etapa()
 	var meta := 0.0
 	if etapa == "refugio":
@@ -1379,7 +1386,7 @@ func _respirar(delta: float):
 	elif agitacion < meta:
 		agitacion = move_toward(agitacion, meta, delta * .1)
 	else:
-		agitacion = move_toward(agitacion, meta, delta * (.05 if v < .25 else .03))
+		agitacion = move_toward(agitacion, meta, delta * (.26 if v < .25 else .16))
 	var calma := (1.0 - .75 * smoothstep(.3, .8, agitacion)) if activo else 0.0
 	_aliento.volume_db = GAIN.aliento + linear_to_db(maxf(.0005, calma))
 	_jadeo.volume_db = (

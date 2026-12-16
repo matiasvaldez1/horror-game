@@ -18,6 +18,8 @@ var TEXTOS := {
 	"af_walkman": [Copy.t("afueras.walkman.prompt"), Copy.t("afueras.walkman")],
 	"af_diario": [Copy.t("afueras.diario.prompt"), Copy.t("afueras.diario.titulo"), Copy.t("afueras.diario")],
 	"af_afiche": [Copy.t("afueras.afiche.prompt"), Copy.t("afueras.afiche")],
+	"af_viajes": [Copy.t("lito.leer"), Copy.t("lito.titulo"), Copy.t("lito.pagina")],
+	"af_tubo": [Copy.t("lito.probar"), Copy.t("lito.sin")],
 	"af_radio": [Copy.t("afueras.radio.prompt"), Copy.t("afueras.radio")],
 	"af_pintadas": [Copy.t("afueras.pintadas.prompt"), Copy.t("afueras.pintadas")],
 	"af_colillas": [Copy.t("afueras.colillas.prompt"), Copy.t("afueras.colillas")],
@@ -210,6 +212,7 @@ func build(juego) -> void:
 	_mapa = null
 	_evitar.append(Rect2(92.7, 22.6, 6.6, 7.7))
 	preload("res://sembrados.gd").new().montar(self)
+	_evitar.append(Rect2(39., 85.5, 7.7, 7.))
 	_pasto_armar()
 	_cerrar_lotes()
 	_lluvia_armar()
@@ -463,6 +466,7 @@ func _acceso() -> void:
 		_alambrado(Vector2(56, tramo[0]), Vector2(56, tramo[1]), .58)
 	# Caños de alcantarilla, balizas y pasos de la cuneta a los campos.
 	for z in [1.0, 16.0, 33.0]:
+		_evitar.append(Rect2(42.5, z - 1.7, 5., 3.4))
 		_p(Vector3(45.3, -.06, z), Vector3(4.1, .06, 3.2), "#726b5b")
 		for lado in [-1, 1]:
 			var p := Vector3(46.3, 0, z + 1.56 * lado)
@@ -1203,11 +1207,13 @@ func _garita() -> void:
 
 ## Casita baja de material. El frente mira a +Z local. `luces` prende la ventana del frente.
 func _casa(
-	c: Vector3, yaw: float, ancho: float, fondo: float, color: String, luces: bool, tejas := false, con_ventana := true
+	c: Vector3, yaw: float, ancho: float, fondo: float, color: String, luces: bool, tejas := false, con_ventana := true, abierta := false
 ) -> Transform3D:
 	var t := Transform3D(Basis(Vector3.UP, yaw), c)
 	var alto := 2.7
-	if con_ventana:
+	if abierta:
+		preload("res://casa_lito.gd").new().armar(self)
+	elif con_ventana:
 		_pt(t, Vector3(0, alto * .5, 0), Vector3(ancho, alto, fondo), color)
 		_pt(t, Vector3(0, .3, fondo * .5 + .01), Vector3(ancho + .02, .6, .02), "#4f4a42")
 		_solido(t * Vector3(0, 1.4, 0), Vector3(ancho, 2.8, fondo), yaw)
@@ -1231,16 +1237,18 @@ func _casa(
 		_pt(t, Vector3(0, alto + .08, .1), Vector3(ancho + .5, .08, fondo + .5), CHAPA, Basis(Vector3.RIGHT, .05))
 	# Puerta, ventana con postigos y un umbral.
 	var puerta := -ancho * .3
-	_puerta(t, Vector3(puerta, 1.0, fondo * .5 + .02), "#3a2b20")
+	if not abierta:
+		_puerta(t, Vector3(puerta, 1.0, fondo * .5 + .02), "#3a2b20")
 	var variante := int(c.x + c.z * 2) % 3
 	_azotea(t, ancho, alto + (1.05 if tejas else .1), variante)
 	if con_ventana and ancho < 10:
 		_fachada(t, ancho, fondo, alto, variante)
 		_manchon(t * Vector3(0, 0, fondo * .5 + 1), Vector2(8, 8), Color(.11, .15, .18))
 	# La puerta no se abre, pero se golpea (utileria.gd).
-	_golpear(
-		t, Vector3(puerta, 1.0, fondo * .5 + .15), Vector3(1.0, 2.0, .3), "ut_casa", Copy.t("utileria.casa.prompt")
-	)
+	if not abierta:
+		_golpear(
+			t, Vector3(puerta, 1.0, fondo * .5 + .15), Vector3(1.0, 2.0, .3), "ut_casa", Copy.t("utileria.casa.prompt")
+		)
 	var ventana := Vector3(ancho * .18, 1.45, fondo * .5 + .025)
 	if con_ventana:
 		_abertura(t, ventana, luces, LUZ)
@@ -1257,7 +1265,7 @@ func _pueblo() -> void:
 	# Al oeste de la calle principal: el almacén, una casa con luz y la de la radio.
 	_almacen()
 	_casa(Vector3(42, 0, 75), PI / 2, 7, 6, "#857b67", true)
-	var radio := _casa(Vector3(42, 0, 89), PI / 2, 7, 6, "#6f776c", false, true)
+	var radio := _casa(Vector3(42, 0, 89), PI / 2, 7, 6, "#6f776c", false, true, true, true)
 	_radio(radio)
 	# Al este: la del remís y, sobre la otra calle, más casas sueltas.
 	var remis := _casa(Vector3(58.5, 0, 86), -PI / 2, 7, 6, "#8a7f6a", false)
@@ -1692,6 +1700,7 @@ func _plaza() -> void:
 	var c := Vector3(67, 0, 70)
 	_p(c + Vector3(0, -.07, 0), Vector3(24, .04, 2), "#5b5141", Basis.IDENTITY, "suelo")
 	_p(c + Vector3(0, -.07, 0), Vector3(2, .04, 18), "#5b5141", Basis.IDENTITY, "suelo")
+	_evitar.append(Rect2(56.8, 73., 9., 3.4))
 	_evitar.append(Rect2(c.x - 12, c.z - 1.2, 24, 2.4))
 	_evitar.append(Rect2(c.x - 1.2, c.z - 9, 2.4, 18))
 	_p(c + Vector3(0, .5, 0), Vector3(1.2, 1.0, 1.2), "#a9a395")
@@ -2003,7 +2012,7 @@ func _lluvia_seguir() -> void:
 	if not _lluvia:
 		return
 	var n: Vector3 = j.nico.global_position
-	var afuera := not PLAYON.grow(-1.0).has_point(Vector2(n.x, n.z))
+	var afuera := not PLAYON.grow(-1.0).has_point(Vector2(n.x, n.z)) and not preload("res://casa_lito.gd").PLANTA.has_point(Vector2(n.x, n.z))
 	var c = j.clima
 	var a: float = c.ALFA * smoothstep(0.0, .45, c.intensidad) * lerpf(.8, 1.6, c.intensidad)
 	_lluvia.emitting = afuera and a > .004
@@ -2103,6 +2112,10 @@ void fragment() {
 		[Rect2(36, 56, 10, 47), .82, .57],
 		[Rect2(54, 60, 26, 20), .64, .47],
 		[Rect2(54, 80, 44, 18), .76, .88],
+		[Rect2(-95, -16, 74, 53), .32, .85],
+		[Rect2(-96, -87, 242, 12), .17, 1.1],
+		[Rect2(129, -15, 20, 136), .21, .94],
+		[Rect2(20, 135, 110, 12), .27, 1.05],
 		[Rect2(76, 58, 16, 9), .55, .57],
 	]
 	var por_celda := {}

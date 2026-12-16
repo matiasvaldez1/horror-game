@@ -33,7 +33,7 @@ func probar():
 	for i in 7200:
 		n._desplazar(1./60., Vector3.FORWARD, 3.65)
 	print("Tras 2 minutos de carrera: ", pasos, " pisadas, posición ", n.position)
-	verificar(pasos > 500 and pasos < 600, "cadencia en carrera")
+	verificar(pasos > 380 and pasos < 430, "cadencia en carrera")
 	var al_frenar := pasos
 	for i in 120:
 		n._desplazar(1./60., Vector3.ZERO, 2.04)

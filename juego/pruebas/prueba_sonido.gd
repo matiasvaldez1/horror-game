@@ -203,6 +203,8 @@ func madrugada():
 	h.activo = true
 	h.etapa = "turno"
 	# Nico corre: le falta el aire. Se queda quieto: se calma solo.
+	var pantalla: String = j.ui.modo
+	j.ui.modo = ""
 	s.agitacion = 0.0
 	j.nico.velocity = Vector3(3.6, 0, 0)
 	var jadeo0: float = s._jadeo.volume_db
@@ -210,10 +212,17 @@ func madrugada():
 		s._respirar(.1)
 	verificar(s.agitacion > .6, "correr agita (%.2f)" % s.agitacion)
 	verificar(s._jadeo.volume_db > jadeo0 + 10.0, "se oye el jadeo")
+	j.lectura = "af_viajes"
+	for i in 40:
+		s._respirar(.1)
+	verificar(s.agitacion < .1 and s._jadeo.volume_db < -70., "leer al correr corta el jadeo")
+	j.lectura = ""
+	s.agitacion = 1.
 	j.nico.velocity = Vector3.ZERO
-	for i in 250:
+	for i in 40:
 		s._respirar(.1)
 	verificar(s.agitacion < .1, "se calma solo (%.2f)" % s.agitacion)
+	j.ui.modo = pantalla
 	# En el refugio contiene la respiración.
 	h.etapa = "refugio"
 	for i in 100:

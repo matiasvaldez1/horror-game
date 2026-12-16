@@ -29,6 +29,10 @@ func montar(juego):
 	v.vida = self
 	j.historia.cambio_etapa.connect(_etapa)
 	j.ui.aceptada.connect(_elegir)
+	_lito = j.gente.vecino(j.g, "vec_lito", Copy.t("lito.nombre"), .97, "#b88a61", "#a19b89", "#7a4936", "#393833")
+	j.gente.ocultar("vec_lito")
+	add_child(picadito)
+	picadito.montar(j)
 	_casilla()
 	_patio()
 	add_child(_hojas)
@@ -58,6 +62,14 @@ func fase(id: String):
 		v._charlas = 0
 		v._espera = 36.
 	turno = id == "turno"
+	if garita:
+		j.gente.ocultar(ID)
+	garita = id in ["manana", "pueblo", "regreso"]
+	if garita:
+		j.gente.ubicar(ID, v.GARITA, PI)
+	if not _tender.visible:
+		j.gente.ocultar("vec_lito")
+	picadito.dia(_tender.visible)
 	_pregunta = false
 	_saludo = false
 	if turno:
@@ -86,7 +98,7 @@ func accion() -> bool:
 	a.rumbo = atan2(rumbo.x, rumbo.z)
 	if v._estado == "esperando" and not j.desvio.datos.has("monedas"):
 		_pregunta = true
-		j.historia.hablar(ID, Copy.t("vecinos.pasajero"), Copy.t("vida24.cambio"), [Copy.t("vida24.si"), Copy.t("vida24.no")], ID)
+		j.historia.hablar(ID, Copy.t("vecinos.pasajero"), Copy.t("lito.monedas") if j.desvio.datos.get("garita", false) else Copy.t("vida24.cambio"), [Copy.t("vida24.si"), Copy.t("vida24.no")], ID)
 		j.gente.gesto(ID, "pedir")
 	elif v._estado == "viene":
 		v._decir(a, Copy.t("vecinos.pasajero"), Copy.t("vida24.ida"), Copy.t("vida24.ida_r"))
@@ -117,6 +129,9 @@ func _agradecer(cambio: bool):
 
 
 func _process(dt: float):
+	if j.pausa:
+		return
+	_vecindario(dt)
 	if turno and not _saludo and v._estado == "esperando" and v._vuelta < 47.:
 		_saludo = true
 		if not j.desvio.datos.has("monedas"):
@@ -258,3 +273,55 @@ func saludar() -> bool:
 	v._decir(_luis, Copy.t("alba25.vecino"), frase, respuesta)
 	_charla = true
 	return true
+
+
+const CASA = preload("res://casa_lito.gd")
+var garita := false
+var _lito: Personas.Actor
+var picadito := preload("res://picadito.gd").new()
+var _reloj := 4.
+
+
+func _vecindario(dt: float):
+	var p: Vector3 = j.nico.position
+	if garita:
+		var dir: Vector3 = p - v.GARITA
+		v._pasajero.rumbo = atan2(dir.x, dir.z) if dir.length_squared() < 12. else PI
+		_reloj -= dt
+		if _reloj <= 0. and dir.length_squared() > 12.:
+			j.gente.gesto(ID, "reloj")
+			_reloj = _azar.randf_range(14., 24.)
+	var delta := p - CASA.LITO
+	if _tender.visible and delta.length_squared() < 400.:
+		if not _lito.raiz.visible:
+			j.gente.ubicar("vec_lito", CASA.LITO, 1.1)
+		_lito.rumbo = atan2(delta.x, delta.z) if delta.length_squared() < 17. else 1.1
+	elif _lito.raiz.visible:
+		j.gente.ocultar("vec_lito")
+
+
+func barrio(id: String) -> bool:
+	var d = j.desvio
+	if id == "af_viajes" and not d.datos.get("cuaderno_lito", false):
+		d.datos.cuaderno_lito = true
+		d.guardar()
+	if id == ID and garita:
+		d.hablar("barrio_micro", ID, Copy.t("lito.otra") if d.datos.get("garita", false) else Copy.t("lito.micro"),
+			[Copy.t("lito.espera"), Copy.t("lito.remis"), Copy.t("lito.chau")])
+		return true
+	if id == "vec_lito":
+		d.hablar("barrio_casa", id, Copy.t("lito.otra_casa") if d.datos.get("charla_lito", false) else Copy.t("lito.casa"),
+			[Copy.t("lito.noche"), Copy.t("lito.fijo"), Copy.t("lito.chau")])
+		return true
+	return false
+
+
+func responder_barrio(nodo: String, i: int):
+	if nodo == "barrio_fin" or i == 2:
+		return
+	var d = j.desvio
+	var micro := nodo == "barrio_micro"
+	d.datos["garita" if micro else "charla_lito"] = true
+	d.guardar()
+	var respuestas := [Copy.t("lito.espera_r"), Copy.t("lito.remis_r")] if micro else [Copy.t("lito.noche_r"), Copy.t("lito.fijo_r")]
+	d.hablar("barrio_fin", ID if micro else "vec_lito", respuestas[i], [Copy.t("lito.chau")])

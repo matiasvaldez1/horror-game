@@ -1044,7 +1044,7 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 		var cara: Array = expresion_de(accion, linea)
 		gente.expresion(actor, cara[0], cara[1], cara[2])
 	var seguido: bool = j.conversacion.empezar(actor)
-	var voz: String = {"vec_kiosquera": "mariana", "vec_mecanico": "diego", "vec_cliente": "ruben", "vec_barrendero": "ruben"}.get(actor, actor)
+	var voz: String = {"vec_kiosquera": "mariana", "vec_mecanico": "diego", "vec_cliente": "ruben", "vec_barrendero": "ruben", "vec_lito": "ruben"}.get(actor, actor)
 	if accion in ["paseo_llamada", "paseo_direccion"]:
 		voz = "mariana"
 	if voz == "don_oscar": voz = "diego"
@@ -1106,7 +1106,7 @@ func trabajando() -> bool:
 ## Gesto que acompaña cada paso del guion. Un paso sin entrada no gesticula: el cuerpo sigue con su reposo.
 ## El hombre casi no se mueve: apenas se inclina al pedir el duplicado.
 const GESTOS := {
-	"d/inicio": "senalar",
+	"d/inicio": "saludo_corto",
 	"d/mandado": "asentir",
 	"d/fotos": "leer_foto",
 	"d/elvira1": "leer_foto",
@@ -1166,7 +1166,6 @@ const GESTOS := {
 	"cli_chau": "hombros"
 }
 const GESTOS_LUGAR := {
-	"d/inicio": Vector3(1.18, 1.15, 2.24),
 	"d/vecino": Vector3(52.1, 1.1, 83.35),
 	"envases": Vector3(7.5, .4, 3.6),
 	"termo": Vector3(10.5, 1.0, -2.5),
