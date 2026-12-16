@@ -1,6 +1,6 @@
-# Turno Noche — contexto para agentes
+# MADRUGADA — contexto para agentes
 
-Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. Pasa en una estación de servicio de la Ruta 3, km 412, la noche del 14 de noviembre de 2006. Nico hace su primer turno solo. Hecho en **Godot 4.6.3** (renderer Compatibility). El flujo de trabajo parte de indicaciones en lenguaje natural. El agente implementa y verifica los cambios.
+Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. Pasa en una estación de servicio de la Ruta 3, km 412, en noviembre de 2006. Incluye El Desvío (`juego/desvio.gd`) y Turno Noche (`juego/episodio.gd`). Hecho en **Godot 4.6.3** (renderer Compatibility). El flujo de trabajo parte de indicaciones en lenguaje natural. El agente implementa y verifica los cambios.
 
 ## Cómo trabajar
 
@@ -61,13 +61,13 @@ for caso in circuito registro gomeria clima mate perro radio salto dialogos afue
 done
 ```
 
-`prueba_sonido.gd` cubre la oclusión (la chapa cerrada tapa, la abierta no), el cruce de reverb del shop al depósito, la pisada por superficie, el tráfico que se vacía de madrugada, la respiración de Nico y que la música no se adelante a las 03:12 ni a la alarma. La mezcla con audio real (RMS del Master por zona en «duda» y «espera») se mide con ventana y sin `--audio-driver Dummy`: `"./Jugar Turno Noche.command" --windowed --always-on-top --resolution 1152x648 --script res://medicion/medir_mezcla.gd`; los niveles están en `docs/auditorias/SONIDO-1.0.1.md`.
+`prueba_sonido.gd` cubre la oclusión (la chapa cerrada tapa, la abierta no), el cruce de reverb del shop al depósito, la pisada por superficie, el tráfico que se vacía de madrugada, la respiración de Nico y que la música no se adelante a las 03:12 ni a la alarma. La mezcla con audio real (RMS del Master por zona en «duda» y «espera») se mide con ventana y sin `--audio-driver Dummy`: `"./Jugar Turno Noche.command" --windowed --always-on-top --resolution 1152x648 --script res://medicion/medir_mezcla.gd`.
 
 Rutas de `--historia`: la principal termina en *Amanecer* llamando a la comisaría; `--alternativa` retoma desde el archivo, calla con el hombre, le pregunta por la F-100 y termina en *Seguí trabajando*; `--intermedia` abre sin llamar y Mariana llama ella.
 
 Todas tienen que terminar con 0 fallos o 0 errores. En esta Mac no existe `timeout`: hay que usar el envoltorio de `perl` que está arriba. Corridas con ventana (sin `--headless`) guardan capturas en `/tmp`.
 
-En la 0.6, `prueba_salto.gd` cubre el reloj atrasado, la espera con las manos ocupadas el salto de las 03:12 y 48 combinaciones de carteles de final. Las rutas de historia pasan por la ventanilla del camionero y comprueban el CSV en un archivo temporal. El de partidas reales está en `~/Library/Application Support/Godot/app_userdata/Turno Noche/ritmo.csv` en macOS. Revisar también los mensajes de Godot en el registro, incluso si el script devuelve cero.
+`prueba_salto.gd` cubre el reloj atrasado, la espera con las manos ocupadas el salto de las 03:12 y 48 combinaciones de carteles de final. Las rutas de historia pasan por la ventanilla del camionero y comprueban el CSV en un archivo temporal. El de partidas reales está en `~/Library/Application Support/Godot/app_userdata/Turno Noche/ritmo.csv` en macOS. Revisar también los mensajes de Godot en el registro, incluso si el script devuelve cero.
 
 **Rendimiento (presupuesto vigilado, en cada versión).** Con ventana, sin vsync y sin tapar la ventana:
 
@@ -75,7 +75,7 @@ En la 0.6, `prueba_salto.gd` cubre el reloj atrasado, la espera con las manos oc
 perl -e 'alarm shift; exec @ARGV' 400 "./Jugar Turno Noche.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd -- --presupuesto --csv /tmp/rendimiento.csv
 ```
 
-Sale con código 1 si una vista pasa sus topes (`PRESUPUESTO`: p95, llamadas de dibujo y peor cuadro), si un tirón pasa `TIRON_MAX` o si el peor cuadro del segundo que sigue a una de las 21 etapas pasa `ETAPA_MAX`. Barre las etapas desde una carga limpia (lo que compila un sombreador en pleno juego aparece ahí) y después mide las vistas sobre un turno recargado. `--calidad Baja` (o `--msaa 0 --escala .75`) simula un equipo modesto. Usa un `ajustes.cfg` propio. Las tablas y el detalle están en `docs/auditorias/RENDIMIENTO-0.9.md`; guardá el CSV de cada versión para comparar.
+Sale con código 1 si una vista pasa sus topes (`PRESUPUESTO`: p95, llamadas de dibujo y peor cuadro), si un tirón pasa `TIRON_MAX` o si el peor cuadro del segundo que sigue a una de las 21 etapas pasa `ETAPA_MAX`. Barre las etapas desde una carga limpia (lo que compila un sombreador en pleno juego aparece ahí) y después mide las vistas sobre un turno recargado. `--calidad Baja` (o `--msaa 0 --escala .75`) simula un equipo modesto. Usa un `ajustes.cfg` propio. Guardá el CSV de cada versión para comparar.
 
 Un material que aparece recién en pleno juego (no está en el árbol al cargar, ni siquiera oculto) se anota al crearlo con `g.precalentar(material)` (y la malla si es una MultiMesh): `turno.precalentar()` lo dibuja durante la carga junto con todo lo demás.
 
@@ -120,12 +120,6 @@ python3 herramientas/copy.py
 
 ## Diseño
 
-- `docs/diseno/PLAN.md`: el plan general del episodio, con los finales pendientes.
-- `docs/diseno/RECURSOS.md`: guion de mezcla de sonido y recursos.
-- `docs/historico/PLAN-0.3.md`: el plan de objetos, mate, charlas y movimiento.
-- `docs/diseno/REVISION-TEORIA.md`: teoría de diseño aplicada al juego y pendientes por prioridad.
-- `docs/auditorias/`: auditorías 0.4, 0.5 y 0.8, el plan de rendimiento (0.7) y su aplicación con mediciones (0.9); sus capturas están en `capturas/auditoria-0.4/`, `auditoria-0.5/` y `auditoria-0.8/`.
-- `docs/guia/index.html`: guía visual del código.
-- `LEEME.md`: novedades por versión, controles y panel de desarrollo.
+Consultá el [índice de documentación](docs/README.md) para las referencias de ambientación y las [pruebas de El Desvío](docs/Pruebas.md) para los recorridos con spoilers.
 
 Principios del juego: horror de lo cotidiano y sin nada sobrenatural, pistas que se pueden perder y nada de marcadores de objetivo en el clímax. La lista de Sergio es un papel dentro del mundo, no un HUD.

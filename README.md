@@ -4,7 +4,7 @@ Terror narrativo en primera persona. Ruta 3, provincia de Buenos Aires, noviembr
 
 ## Jugar en Windows
 
-1. [Descargá la demo 2.6.1 para Windows x64 (47 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-El-Desvio-2.6.1-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
+1. [Descargá la demo 2.7.0 para Windows x64 (47 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-El-Desvio-2.7.0-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
 2. Hacé clic derecho en el ZIP y elegí **Extraer todo**. Abrí la carpeta extraída y ejecutá **El Desvío.exe**.
 3. Elegí **Empezar** para una partida nueva o **Continuar El desvío** para retomar. Empezar de nuevo reemplaza el progreso del episodio.
 
@@ -56,11 +56,16 @@ El editor y la demo usan la misma carpeta de guardado. [Respaldá tus partidas](
    ```
 
 4. Detené la partida en el editor y volvé a ejecutar con **F5** para leer el archivo actualizado. Para este ejemplo, elegí **F1 → Escenas → 02 El desvío → Elvira → Ir a** y hablá con Elvira en el kiosco. El ensayo reemplaza el turno en curso sin guardar.
-5. Si vas a compartir los cambios, incluí `textos.md` y el índice regenerado en el commit. Para actualizar el EXE tenés que [volver a exportar](docs/windows/Desarrollo.md) y sustituir el ZIP de `distribucion/` por la nueva versión. Si cambia el nombre, actualizá también el enlace de descarga y la excepción en `.gitignore`.
+5. Si vas a compartir los cambios, incluí `textos.md` y el índice regenerado en el commit.
+
+## Regenerar el EXE y el ZIP de Windows
+
+Guardá los cambios y seguí la [guía paso a paso para Windows y macOS](docs/windows/Desarrollo.md#regenerar-el-exe-y-el-zip-de-windows). Con Godot y las plantillas configuradas, ejecutá `py -3 herramientas/windows.py --exportar` en PowerShell desde la raíz del repositorio.
+
+El EXE queda dentro del ZIP en `exportar/<versión>/`. Extraelo y probalo en Windows antes de reemplazar el ZIP de [distribucion/](distribucion/).
 
 ## Más documentación
 
 - [Desarrollo, pruebas y exportación en Windows](docs/windows/Desarrollo.md)
 - [Índice de documentación](docs/README.md)
 - [Textos y diálogos](juego/copy/textos.md) · [Índice de textos](juego/copy/INDICE.md)
-- [Historial de versiones y notas técnicas](LEEME.md) · contiene spoilers

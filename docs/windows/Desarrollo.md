@@ -11,22 +11,55 @@ Si sólo querés jugar, usá el [paquete de Windows](../../README.md). Estas ins
 
 El editor y la demo usan el mismo directorio de guardado. [Respaldá tu partida](Ayuda.txt) antes de probar otra rama o iniciar una historia nueva.
 
-## Generar un EXE desde el editor
+## Usar el panel de desarrollo
 
-1. En Godot abrí **Editor → Administrar plantillas de exportación** e instalá las de la misma versión del motor.
-2. En **Proyecto → Exportar** elegí el preset existente **Windows**. Mantené la arquitectura x86_64 y el PCK integrado.
-3. Elegí **Exportar proyecto**, desmarcá la exportación con depuración y guardalo como `El Desvío.exe` en una carpeta vacía. No uses la opción de exportar sólo PCK o ZIP.
+Con el juego en primer plano, cerrá Ajustes y presioná **F1** o **Ctrl + D**. En **Escenas**, elegí **02 El desvío → Elvira → Ir a** para probar el diálogo del kiosco. El salto reemplaza el turno en curso sin guardar. **F2** muestra las zonas de interacción y **F3** muestra la etapa, la posición y los FPS.
 
-## Generar el ZIP para compartir
+[Cómo editar un diálogo y probarlo](../README.md#editar-un-diálogo) · [Todos los atajos de desarrollo](../../README.md#correr-en-modo-desarrollo)
 
-Con Python 3.9 o superior y las plantillas instaladas, abrí PowerShell en la raíz del proyecto. Ajustá la ruta al ejecutable de consola de Godot.
+## Regenerar el EXE y el ZIP de Windows
+
+Usá este procedimiento después de cambiar diálogos, código o recursos. **Para probar en Godot alcanza con reiniciar la partida con F5.** Para que otra persona vea los cambios en el EXE, necesitás exportar de nuevo.
+
+### Preparación inicial
+
+1. Abrí el proyecto con Godot 4.6.3 Standard. En **Editor → Administrar plantillas de exportación**, instalá las plantillas de la misma versión.
+2. Instalá Python 3.9 o superior. En Windows comprobá que `py -3 --version` muestre la versión instalada.
+3. Abrí la terminal en la raíz del repositorio, donde ves `juego`, `docs` y `herramientas`. Guardá los cambios antes de exportar.
+
+### Desde Windows con PowerShell
+
+Reemplazá la ruta de ejemplo por la del ejecutable de consola de Godot en tu PC. Conservá las comillas si la ruta tiene espacios.
 
 ```powershell
 $env:GODOT = "C:\Godot\Godot_v4.6.3-stable_win64_console.exe"
-py -3 herramientas\windows.py --exportar
+& $env:GODOT --version
+py -3 herramientas\copy.py
+if ($LASTEXITCODE -eq 0) { py -3 herramientas\windows.py --exportar }
 ```
 
-El resultado queda en `exportar\2.6.1\MADRUGADA-El-Desvio-2.6.1-Windows.zip`. Compartí ese ZIP. El script usa la versión de `project.godot`, importa los recursos, exporta en modo release y agrega la documentación del jugador.
+Si abrís otra ventana de PowerShell, volvé a definir `$env:GODOT`.
+
+### Desde macOS para Windows
+
+Si instalaste Godot en Aplicaciones, usá estos comandos en Terminal.
+
+```sh
+export GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
+python3 herramientas/copy.py && python3 herramientas/windows.py --exportar
+```
+
+### Dónde queda el resultado
+
+`copy.py` valida los textos y regenera el índice. Si marca un error, corregí la clave o variable indicada y repetí los comandos. `windows.py` importa los recursos, genera el EXE, verifica su contenido y comprueba la integridad del ZIP. La última línea muestra la ruta del paquete.
+
+- Para la versión 2.7.0 queda en `exportar/2.7.0/MADRUGADA-El-Desvio-2.7.0-Windows.zip`. La versión sale de `config/version` en [project.godot](../../juego/project.godot).
+- **El EXE está dentro del ZIP.** Extraé todo en una carpeta nueva y abrí **El Desvío.exe** en Windows. Comprobá el cambio en la escena correspondiente.
+- Repetir la exportación reemplaza el ZIP de esa versión en `exportar/`. Para compartirlo por GitHub, copiá el ZIP probado a [distribucion/](../../distribucion/). Si cambió el nombre, actualizá el enlace del [README](../../README.md) y la excepción en [.gitignore](../../.gitignore) antes del commit.
+
+### Generar solo el EXE desde el editor
+
+En **Proyecto → Exportar**, elegí el preset **Windows** con arquitectura x86_64 y PCK integrado. Elegí **Exportar proyecto**, desmarcá la depuración y guardá `El Desvío.exe` en una carpeta vacía. Si faltan plantillas, revisá que coincidan con la versión que muestra Godot.
 
 ## Probar antes de distribuir
 

@@ -500,6 +500,24 @@ func _cucha():
 	add_child(n)
 	n.position = CUCHA
 	n.rotation.y = .35
+	# La manta queda afuera, libre para acostarse y devolver la pelota.
+	var refugio := Node3D.new()
+	n.add_child(refugio)
+	refugio.position = Vector3(-1.45, 0, -.62)
+	g.box(refugio, Vector3(0, .34, -.46), Vector3(1.08, .68, .06), "#694731")
+	g.box(refugio, Vector3(0, .04, 0), Vector3(1.08, .08, .96), "#473226")
+	for lado in [-1., 1.]:
+		g.box(refugio, Vector3(.51 * lado, .35, 0), Vector3(.06, .7, .96), "#885335")
+		g.box(refugio, Vector3(.414 * lado, .35, .45), Vector3(.238, .7, .06), "#975f3d")
+		g.box(refugio, Vector3(.3 * lado, .81, 0), Vector3(.68, .066, 1.18), "#525750").rotation.z = -.38 * lado
+	for i in 4:
+		g.box(refugio, Vector3(0, .695 + .067*i, .45), Vector3(1.06 - i*.26, .067, .06), "#895133")
+	var tope := StaticBody3D.new()
+	refugio.add_child(tope)
+	tope.position.y = .42
+	g.shape(tope, Vector3(1.08, .84, .96))
+	_cosas["casita"] = g.action(refugio, Vector3(0, .41, .49), Vector3(1., .76, .08), "cucha", Copy.t("perro.prompt.cucha_perro"))
+	g.fundir(refugio)
 	g.box(n, Vector3(0, .006, 0), Vector3(.95, .012, .7), "#7a6345")
 	g.box(n, Vector3(.05, .022, -.03), Vector3(.78, .022, .56), "#4c3b45")
 	# El cartón y la manta frenan la pelota. Son de la capa de los objetos: Nico y el perro pasan por arriba.
@@ -527,6 +545,7 @@ func _cucha():
 func _nombrar():
 	var s := _sabe_nombre
 	_cosas.cucha.set_meta("prompt", Copy.t("perro.prompt.cucha_chiquito") if s else Copy.t("perro.prompt.cucha_perro"))
+	_cosas.casita.set_meta("prompt", _cosas.cucha.get_meta("prompt"))
 	_cosas.manta.set_meta("prompt", Copy.t("perro.prompt.manta_chiquito") if s else Copy.t("perro.prompt.manta_perro"))
 	_cosas.plato.set_meta("prompt", Copy.t("perro.prompt.plato_chiquito") if s else Copy.t("perro.prompt.plato_perro"))
 

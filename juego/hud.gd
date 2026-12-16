@@ -35,6 +35,7 @@ var al_confirmar: Callable
 var foco_previo: Control
 var panel: ColorRect
 var titulo: Label
+var hoja: Control
 var parrafo: Label
 var video: TextureRect
 var volver: Label
@@ -278,6 +279,10 @@ func montar(juego):
 		_fuente(n)
 	get_tree().node_added.connect(_fuente)
 	panel = rect(capa_juego, Vector2.ZERO, Vector2(1152, 648), Color("#06080bd8"))
+	hoja = Control.new()
+	hoja.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(hoja)
+	hoja.draw.connect(_dibujar_hoja)
 	titulo = a_maquina(rotulo(panel, "", Vector2(84, 60), Vector2(984, 46), 22, true))
 	titulo.modulate = naranja
 	parrafo = a_maquina(rotulo(panel, "", Vector2(196, 125), Vector2(760, 390), 16))
@@ -826,7 +831,32 @@ static func _clave_sonido(id: String) -> String:
 	return ""
 
 
+# El papel sólo aparece al abrir la libreta de Nico. El video y los demás
+# documentos comparten el panel y recuperan sus colores al cambiar de vista.
+func _dibujar_hoja():
+	var ancho := 980. if escala > 1.2 else 860.
+	var x := (1152. - ancho) * .5
+	hoja.draw_rect(Rect2(x + 7, 48, ancho, 504), Color("#110f0abc"))
+	hoja.draw_rect(Rect2(x, 42, ancho, 504), Color("#e8dfbf"))
+	hoja.draw_rect(Rect2(x, 42, 14, 504), Color("#6a5141"))
+	for y in range(62, 540, 28):
+		hoja.draw_circle(Vector2(x + 25, y), 4., Color("#655645"))
+		hoja.draw_line(Vector2(x - 4, y), Vector2(x + 25, y), Color("#918d7c"), 3.)
+	for y in range(112, 544, 25):
+		hoja.draw_line(Vector2(x + 14, y), Vector2(x + ancho, y), Color("#55758538"))
+	hoja.draw_line(Vector2(x + 41, 42), Vector2(x + 41, 546), Color("#a2524c88"), 1.5)
+
+
 func leer(t: String, txt: String, imagen = null):
+	hoja.visible = j.desvio.activo and j.lectura in ["ronda", "diario"]
+	if hoja.visible:
+		hoja.queue_redraw()
+	titulo.modulate = Color("#833c27") if hoja.visible else naranja
+	parrafo.modulate = Color("#193558") if hoja.visible else Color.WHITE
+	parrafo.vertical_alignment = VERTICAL_ALIGNMENT_TOP if hoja.visible else VERTICAL_ALIGNMENT_CENTER
+	for l in [titulo, parrafo]:
+		l.add_theme_constant_override("outline_size", 0 if hoja.visible else 3)
+	volver.text = Copy.t("ayuda.volver")
 	titulo.text = t
 	parrafo.text = txt
 	_acomodar_papel()
@@ -844,6 +874,16 @@ func _acomodar_papel():
 	var grande := escala > 1.2
 	parrafo.position = Vector2(136, 118) if grande else Vector2(196, 125)
 	parrafo.size = Vector2(880, 430) if grande else Vector2(760, 390)
+	# Label suma separación entre renglones y puede agrandarse solo. Medir
+	# su altura real contra la hoja, incluso al volver de una página larga.
+	if hoja.visible:
+		var letra_px := roundi(18 * escala)
+		while letra_px >= 13:
+			parrafo.add_theme_font_size_override("font_size", letra_px)
+			if parrafo.get_minimum_size().y <= 532. - parrafo.position.y:
+				break
+			letra_px -= 1
+		return
 	var base := roundi(16 * escala)
 	var fuente: Font = parrafo.get_theme_font("font")
 	var px := base

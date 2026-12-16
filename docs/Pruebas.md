@@ -1,10 +1,17 @@
-# El desvío 2.6 · Pruebas con spoilers
+# El Desvío · Pruebas con spoilers
 
 Desde la raíz, `python3 herramientas/verificar_demo.py` corre la regresión completa con Godot en modo headless. Para repetir sólo las incorporaciones de esta versión usá
 
 ```sh
-python3 herramientas/verificar_demo.py --solo prueba_desvio_conocimiento prueba_desvio_agendas prueba_desvio_cobro prueba_desvio_terror26 prueba_desvio_retiro
+python3 herramientas/verificar_demo.py --solo prueba_desvio prueba_desvio_alcance prueba_desvio_barrio prueba_desvio_terror26 prueba_perro prueba_afueras prueba_coplanares
 ```
+
+## Libreta, barrio y cámara
+
+- Abrí la libreta con **Tab**. Cambiá entre pendientes y notas personales con **←** y **→**. Abrí el mapa con **M**. Con letra muy grande, comprobá que la última línea siga dentro del papel.
+- Camino al kiosco, leé los pedidos de miel, el menú de picadas y los avisos de FM Pampa Adentro. El objetivo tiene que seguir siendo llevar las fotos. Volvé de noche a la puerta del club para hablar con Tito.
+- Después de hablar con Rubén, abrí la planilla y el monitor junto a la caja. Repetí en orden inverso. Usá **R** para alternar entre el vivo y el cuadro de las 17:15. Cerrá el monitor y volvé a abrirlo. El siguiente paso es volver a la ventanilla una vez revisadas las dos pistas.
+- Guardá después de la visita al surtidor 2 y retomá. La grabación debe conservar la camioneta y la patente VDL 731. Si el archivo es anterior a la 2.7 y no tiene imagen, la pista se puede leer igual.
 
 ## Dos vueltas para contrastar decisiones
 
@@ -22,5 +29,5 @@ python3 herramientas/verificar_demo.py --solo prueba_desvio_conocimiento prueba_
 
 - Revisar la foto en una exportación. El archivo `afiches/cumple.svg` se lee como texto y requiere que el importador quede en `keep`.
 - Probar el salto durante la grúa y durante el colectivo. Revisar que se apague el motor y que aparezcan las tarjetas del final.
-- Guardar en la 2.5.4 durante la carga del Clio. Retomar en la 2.6, terminar la carga, cobrar y comprobar que el registro siga teniendo las dos indicaciones anteriores.
+- Guardar en la 2.5.4 durante la carga del Clio. Retomar en la versión actual, terminar la carga, cobrar y comprobar que el registro siga teniendo las dos indicaciones anteriores.
 - Jugar en Windows real para evaluar audio, movimiento y rendimiento. Leer el paquete incrustado desde macOS sólo verifica su contenido y la lógica.

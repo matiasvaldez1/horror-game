@@ -3,6 +3,9 @@ extends Node
 ## Keep this node in the same viewport as Nico's camera for positional audio.
 
 const GAIN := {
+	"campo_llamado": -14.,
+	"campo_trino": -13.,
+	"sintonia_inicio": -13.,
 	"vidrio": -10.0,
 	"chapa": -9.0,
 	"madera": -9.0,
@@ -163,6 +166,8 @@ const GAIN := {
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
 const MATERIALES := ["lata", "vidrio", "carton", "plastico", "madera"]
 const RADIOS := {
+	"campo_llamado": 9.,
+	"campo_trino": 7.,
 	"motor": 11.0,
 	"int_cadena": 3.0,
 	"portazo": 9.0,
@@ -380,7 +385,7 @@ func buses() -> int:
 func canal_de(id: String) -> String:
 	if id.begins_with("baldosa") or id.begins_with("piedra") or id.begins_with("paso_"):
 		return "Pasos"
-	if id.begins_with("clima_"):
+	if id.begins_with("clima_") or id.begins_with("campo_") or id == "sintonia_inicio":
 		return "Ambiente"
 	if id.begins_with("radio"):
 		return "Radio"
@@ -976,7 +981,7 @@ func bucle(id: String, nodo: Node3D, db: float, radio := 2.0) -> AudioStreamPlay
 const CUERPOS := {
 	"mariana": ["mariana", "vec_peaton", "vec_kiosquera"],
 	"hombre": ["hombre"],
-	"ruben": ["ruben", "cliente", "vec_barrendero", "vec_lito", "vec_cliente", "vec_banco"],
+	"ruben": ["ruben", "cliente", "vec_barrendero", "vec_lito", "vec_cliente", "vec_banco", "vec_tito"],
 	"diego": ["sergio", "vec_ciclista", "vec_mecanico"],
 	"nico": ["vec_pibe"]
 }

@@ -106,6 +106,10 @@ func probar():
 	await create_timer(1.1).timeout
 	var golpe = n.move_and_collide(Vector3(0, 0, -2.62))
 	ver(not golpe and n.position.z < -5.1, "salir por el frente")
+	for sitio in [["af_miel", Vector3(46.9, 0, 12)], ["af_picada", Vector3(46.9, 0, 19)], ["af_fm", Vector3(72.87, 0, 51.6)]]:
+		await usar(sitio[0], sitio[1])
+		ver(j.lectura == sitio[0] and d.paso == "elvira", "lectura opcional " + sitio[0])
+		j.cerrar()
 	await usar("vec_kiosquera", Vector3(46.5, 0, 60.8))
 	ver(j.conversacion.actor == "vec_kiosquera", "atención del kiosco")
 	await salir_dialogo()
@@ -140,6 +144,9 @@ func probar():
 	ver(j.lectura == "radio" and d.paso == "dar_parte", "parte de radio")
 	j.cerrar()
 	d.ir("ruben", "registro", true)
+	await usar("vec_tito", Vector3(79.5, 0, 101.8))
+	ver(j.conversacion.actor == "vec_tito" and d.paso == "registro", "charla opcional en el club")
+	await salir_dialogo()
 	await usar("planilla_relevo", Vector3(.8, 0, 3.5))
 	ver(j.lectura == "parte" and d.paso == "camara", "registro de ventas")
 	j.cerrar()

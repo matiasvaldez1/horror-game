@@ -4,7 +4,7 @@ const Copy = preload("res://copy.gd")
 ## Identidad de la antología, créditos compartidos y enlace de opinión.
 
 ## El link de opinión vive en project.godot. Vacío, no se muestra nada. Se puede cambiar sin exportar de
-## nuevo con un override.cfg al lado del ejecutable (ver docs/auditorias/DISTRIBUCION-1.0.1.md).
+## nuevo con un override.cfg al lado del ejecutable.
 const CLAVE_OPINION := "madrugada/feedback_url"
 const COBRE := Color("#f2ac6c")
 const MARFIL := Color("#f0e6d1")

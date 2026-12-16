@@ -56,7 +56,8 @@ var despedida := ""
 var demora := 0.0
 var aviso_pendiente := false
 var imagenes := {}
-var foto_pendiente := false
+var cuadro_guardado := ""
+var cinta_en_pantalla := false
 var final := ""
 var tarjetas := []
 var ultimo := ""
@@ -102,6 +103,7 @@ func guardar():
 	var cfg := ConfigFile.new()
 	var d := {
 		"version": 2,
+		"cuadro": cuadro_guardado,
 		"lavado": vidrio.estado(),
 		"demora_carga": demora if paso == "cargando" else 0.0,
 		"impaciencia": impaciencia,
@@ -175,11 +177,19 @@ func empezar(continuar := false, ensayo := false):
 		vidrio.cambio.connect(guardar)
 	datos = {}
 	imagenes.clear()
+	cuadro_guardado = ""
+	cinta_en_pantalla = false
 	final = ""
 	despedida = ""
 	ultimo = ""
 	if anterior:
 		datos = anterior.datos
+		var cuadro = anterior.get("cuadro", "")
+		if cuadro is String and not cuadro.is_empty() and cuadro.length() <= 150000:
+			var imagen := Image.new()
+			if imagen.load_png_from_buffer(Marshalls.base64_to_raw(cuadro)) == OK and imagen.get_size() == Vector2i(160, 120):
+				cuadro_guardado = cuadro
+				imagenes.vial = ImageTexture.create_from_image(imagen)
 		j.tareas.restaurar(anterior.tareas)
 		j.paseo.restaurar(anterior.paseo)
 		# Nico y la bici vuelven juntos. No dejar la bici en la otra punta del mapa.
@@ -523,13 +533,8 @@ func avanzar(dt: float):
 		if fase == "amenaza":
 			_corriente(false)
 			j.sonido.cuerpo("golpe_tension")
-		if fase in VISITAS or fase == "vial":
-			foto_pendiente = true
-	if foto_pendiente and j.local._crt and DisplayServer.get_name() != "headless":
-		var img = j.local._crt.get_texture().get_image()
-		if img and not img.is_empty():
-			imagenes[fase] = ImageTexture.create_from_image(img)
-			foto_pendiente = false
+		if fase == "vial" and j.local._crt:
+			_grabar_playon()
 	if fase == "amenaza" and aviso_pendiente:
 		if segundos >= 13.5 and segundos - dt < 13.5:
 			if j.lectura != "":
@@ -737,9 +742,11 @@ func ronda():
 	if _puede_verificar():
 		filas.append(Copy.t("foto26.pista"))
 	if paso == "limpiar":
+		filas.clear()
 		for t in j.tareas.TAREAS:
-			if t[2] == "turno" and not j.tareas.hecho[t[0]]:
-				filas.append("□  " + t[1] + "  " + j.tareas.avance(t[0]))
+			if t[2] == "turno":
+				var marca := "[x]  " if j.tareas.hecho[t[0]] else "[ ]  "
+				filas.append(marca + t[1] + "  " + j.tareas.avance(t[0]))
 	elif paso == "tanques":
 		filas.append(Copy.t("ruta2.varilla"))
 		for boca in j.tareas.medidas:
@@ -750,8 +757,30 @@ func ronda():
 			filas.append(Copy.t("ruta2.delfin"))
 	elif datos.has("libro"):
 		filas.append(Copy.t("ruta2.pista"))
-	filas.append(_atajo_mapa(Copy.t("ruta2.mapa")))
+	if paso == "limpiar":
+		if not j.tareas.hecho.basura:
+			filas.append(Copy.t("libreta.bolsas"))
+		if not j.tareas.hecho.trapear:
+			filas.append(Copy.t("libreta.limpieza"))
+		if not j.tareas.hecho.reponer:
+			filas.append(Copy.t("libreta.reponer"))
 	j.ver("ronda", Copy.t("ruta2.anotaciones") + "   /   " + j.hud.reloj.text, "\n\n".join(filas))
+
+	j.hud.volver.text = _atajo_mapa(Copy.t("libreta.ir_diario"))
+
+
+func diario():
+	var notas := PackedStringArray([Copy.t("libreta.casa")])
+	if fase != "manana":
+		notas.append(Copy.t("libreta.familia"))
+	if datos.has("libro"):
+		notas.append(Copy.t("libreta.libro"))
+	if HORAS.keys().find(fase) >= HORAS.keys().find("turno"):
+		notas.append(Copy.t("libreta.turno"))
+	if datos.get("cinta", false):
+		notas.append(Copy.t("libreta.cinta"))
+	j.ver("diario", Copy.t("libreta.titulo"), "\n\n".join(notas))
+	j.hud.volver.text = _atajo_mapa(Copy.t("libreta.ir_tareas"))
 
 
 func registro() -> String:
@@ -844,7 +873,7 @@ func texto(id: String) -> String:
 	if id == "gom_libro":
 		return Copy.t("ruta2.gomero")
 	if id == "monitor":
-		return Copy.t("ruta2.cinta")
+		return Copy.t("ruta2.grabada") if paso in ["registro", "camara", "volver_parte", "volver_ruben"] else Copy.t("ruta2.cinta")
 	if id == "fijo":
 		if _puede_verificar():
 			return Copy.t("foto26.comprobar")
@@ -919,20 +948,53 @@ func hablar(nodo: String, actor: String, linea: String, opciones: Array):
 		preload("res://desvio_foto.gd").new().mostrar(self)
 
 
+## El CRT deja de refrescarse si Nico está lejos. Pedir un cuadro nuevo
+## con la camioneta estacionada y leerlo recién cuando terminó el dibujo.
+func _grabar_playon():
+	var camara: SubViewport = j.local._crt
+	camara.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	if not activo or fase != "vial" or not is_instance_valid(camara):
+		return
+	var imagen := camara.get_texture().get_image()
+	if imagen and not imagen.is_empty():
+		_guardar_cuadro(imagen)
+
+
+func _guardar_cuadro(imagen: Image):
+	imagenes.vial = ImageTexture.create_from_image(imagen)
+	cuadro_guardado = Marshalls.raw_to_base64(imagen.save_png_to_buffer())
+	guardar()
+
+
+func hay_cinta() -> bool:
+	return paso in ["registro", "camara", "volver_parte", "volver_ruben"] or datos.get("cinta", false)
+
+
 func revisar_cinta():
-	if paso in ["registro", "camara"]:
-		datos.cinta = true
-		objetivo("volver_parte" if paso == "registro" else "volver_ruben", false)
-		j.sonido.play_fx("clic", h.MONITOR)
+	# Al volver a la caja durante la investigación, conservar la evidencia.
+	mostrar_monitor(paso in ["registro", "camara", "volver_parte", "volver_ruben"])
+
+
+func mostrar_monitor(grabacion: bool):
+	cinta_en_pantalla = grabacion and hay_cinta()
+	if cinta_en_pantalla:
+		if paso in ["registro", "camara"]:
+			datos.cinta = true
+			objetivo("volver_parte" if paso == "registro" else "volver_ruben", false)
 		if imagenes.has("vial"):
 			j.ver("monitor", Copy.t("ruta2.still"), "", imagenes.vial)
 		else:
+			# Los guardados anteriores a 2.7 no incluyen el cuadro del playón.
 			j.ver("monitor", Copy.t("ruta2.cinta_h"), Copy.t("ruta2.cinta_vial"))
-		return
-	if j.local._crt:
-		j.ver("monitor", Copy.t("mundo.monitor.camara_01_playon"), "", j.local._crt.get_texture())
 	else:
-		aviso(Copy.t("ruta2.monitor"))
+		var video = j.local._crt.get_texture() if j.local._crt else null
+		j.ver("monitor", Copy.t("ruta2.vivo"), "" if video else Copy.t("ruta2.monitor"), video)
+	if hay_cinta():
+		j.sonido.play_fx("clic", h.MONITOR)
+		j.hud.volver.text = Copy.t("ruta2.directo") if cinta_en_pantalla else Copy.t("ruta2.rebobinar")
+	elif fase == "ruben":
+		j.hud.volver.text = Copy.t("ruta2.consultar")
 
 
 func _refugio():

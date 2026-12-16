@@ -1,5 +1,5 @@
 extends SceneTree
-## Capturas por zona para la revisión de arte y QA visual (docs/auditorias/QA-VISUAL-1.0.1.md). Una
+## Capturas por zona para la revisión de arte y QA visual. Una
 ## corrida por calidad, con ventana corta:
 ##   "./Jugar Turno Noche.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy
 ##     --fixed-fps 30 --script res://medicion/capturas_zonas.gd -- --calidad Alta|Media|Baja

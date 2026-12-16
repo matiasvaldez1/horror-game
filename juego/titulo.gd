@@ -201,9 +201,19 @@ func _lluvia():
 	add_child(gotas)
 
 
+var sintonia: AudioStreamPlayer
+
+
 func empezar():
 	if not listo:
 		return
+	if not sintonia:
+		sintonia = AudioStreamPlayer.new()
+		sintonia.stream = load("res://sonidos/sintonia_inicio.wav")
+		sintonia.bus = j.sonido.canal_de("sintonia_inicio")
+		sintonia.volume_db = j.sonido.GAIN.sintonia_inicio
+		add_child(sintonia)
+	sintonia.play()
 	activo = true
 	show()
 	set_process(true)
@@ -221,6 +231,7 @@ func parar():
 	if not listo or not activo:
 		return
 	activo = false
+	sintonia.stop()
 	set_process(false)
 	_limpiar()
 	for b in quietos:

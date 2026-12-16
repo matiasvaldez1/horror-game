@@ -1773,3 +1773,31 @@ for (const [t, dur, f, pico, fin, nivel] of [[.04,.146,1150,1730,1610,.73],[.234
 }
 for(let i=out.length-1;i>=len(.048);i--) out[i]+=out[i-len(.048)]*.13
 save('chiflado', .46)
+
+// El Tala. Dos cantos breves, con respuestas desparejas entre los árboles.
+for (const [nombre, notas] of [
+  ['campo_trino', [[0,.16,3100,1740],[.23,.1,2190,2950],[.4,.09,2950,2410],
+    ...Array.from({length:7},(_,i)=>[.74+i*.071,.054,3600-i*90,2130-i*50])]],
+  ['campo_llamado', [[0,.13,1940,2360],[.19,.15,2160,1810],[.39,.3,1640,2530],
+    [.97,.12,1850,2310],[1.15,.22,2130,1400]]]
+]) {
+  start(1.55)
+  for (const [t,d,f,h] of notas) {
+    let p=0
+    add(t,d,.82,(s,u)=>{
+      p+=tau*(mix(f,h,u)+160*Math.sin(u*Math.PI)+33*Math.sin(s*112))/rate
+      return (Math.sin(p)+.13*Math.sin(2*p))*Math.sin(u*Math.PI)**.7
+    },.009,.022)
+    noise(t,d,.07,f,4,0,.02,.03)
+  }
+  save(nombre,.42)
+}
+// Relé del televisor y dos notas de la cortina de la FM, apenas desafinadas.
+start(3.4)
+impulse(.014,142,.18,.53)
+noise(.075,.66,.37,2250,.6,4,.03,.19)
+for (const [t,f] of [[.23,146.83],[.84,220],[1.46,207.65]]) {
+  tone(t,1.86,.36,f,f*.996,1.9,.045,.45)
+  tone(t,1.78,.14,f*2.006,f*2,2.7,.026,.5)
+}
+save('sintonia_inicio',.56)

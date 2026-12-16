@@ -7,6 +7,7 @@ const CICLO := 62.
 const RADIO := 1.52
 var j
 var banco
+var tito
 var ciclista
 var peaton
 var bici := preload("res://bicicleta.gd").new()
@@ -57,6 +58,12 @@ func montar(juego):
 		"vec_pibe": [Copy.t("gol26.otra_a"), Copy.t("gol26.otra_b"), Copy.t("gol26.a"),
 			Copy.t("gol26.b"), Copy.t("gol26.ra"), Copy.t("gol26.rb")]
 	}
+	charlas.vec_tito = [Copy.t("club.nombre"), Copy.t("club.hola"), Copy.t("club.otra"),
+		Copy.t("club.a"), Copy.t("club.b"), Copy.t("club.ra"), Copy.t("club.rb")]
+	repreguntas.vec_tito = [Copy.t("club.otra_a"), Copy.t("club.otra_b"), Copy.t("club.a2"),
+		Copy.t("club.b2"), Copy.t("club.ra2"), Copy.t("club.rb2")]
+	tito = j.gente.vecino(j.g, "vec_tito", charlas.vec_tito[0], 1.02, "#ad7350", "#54504a", "#454e68", "#584939")
+	j.gente.ocultar("vec_tito")
 	banco = j.gente.vecino(j.g, "vec_banco", charlas.vec_banco[0], .98, "#ba8563", "#aaa49a", "#837448", "#474341")
 	peaton = j.gente.vecino(j.g, "vec_peaton", charlas.vec_peaton[0], .94, "#d29a76", "#573a2d", "#925647", "#343a55")
 	ciclista = j.gente.vecino(j.g, "vec_ciclista", charlas.vec_ciclista[0], 1., "#bd8465", "#372819", "#547569", "#303444")
@@ -92,7 +99,17 @@ func dia(visible_de_dia: bool):
 		bici.hide()
 
 
+func club(abierto: bool):
+	if abierto:
+		j.gente.ubicar("vec_tito", Vector3(79.5, -.07, 103.2), PI - .32)
+		j.gente.gesto("vec_tito", "peso")
+	else:
+		j.gente.ocultar("vec_tito")
+
+
 func hablar(id: String):
+	if id == "vec_tito":
+		j.gente.gesto(id, "negar" if j.desvio.datos.has(id) else "buscar_adentro")
 	var ficha: Array = charlas[id]
 	var visto: bool = j.desvio.datos.get(id, false)
 	if id == peaton.id or id == "vec_pibe" or (id == banco.id and _salida > 0.):

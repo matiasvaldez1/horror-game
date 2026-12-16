@@ -21,6 +21,9 @@ CONTROLES
   Con la caja del depósito . un clic en cada góndola y otro en la heladera
   C ....................... sacar o guardar el celular
   Tab ..................... consultar el turno y las anotaciones
+  En la libreta ........... flechas izquierda y derecha para cambiar de página
+  En el monitor ........... R para alternar la grabación de las 17:15 y el vivo
+                            cuando Rubén te pide comprobar la patente
   M o F6 .................. abrir y cerrar el croquis de El Tala en El desvío
   Esc ..................... pausa (créditos en Más opciones)
   F11 ..................... pantalla completa

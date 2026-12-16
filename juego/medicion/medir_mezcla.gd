@@ -4,7 +4,7 @@ extends SceneTree
 ## quieta en cada etapa (prueba = true) y Nico se para en la caja, el depósito, el baño y el playón.
 ## Sin --audio-driver Dummy y con ventana (headless no mezcla audio). Corta: unos 50 segundos.
 ##   "./Jugar Turno Noche.command" --windowed --always-on-top --resolution 1152x648 --script res://medicion/medir_mezcla.gd
-## Los resultados están en docs/auditorias/SONIDO-1.0.1.md.
+## Compará los niveles por zona con el mismo volumen general.
 const Escenas = preload("res://escenas_dev.gd")
 const AJUSTES := "user://ajustes_mezcla.cfg"
 const ZONAS := ["Caja", "Depósito", "Baño", "Surtidor 2"]

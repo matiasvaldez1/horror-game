@@ -1,24 +1,34 @@
-# Guía de documentación
+# MADRUGADA · Documentación
 
-## Empezar sin spoilers
+## Jugar en Windows
 
-| Quiero… | Abrir |
-| --- | --- |
-| Jugar la demo en otra PC | [Inicio rápido](../README.md) |
-| Cambiar de PC sin perder mi partida o resolver un problema | [Ayuda para Windows](windows/Ayuda.txt) |
-| Importar, probar o compilar el juego | [Desarrollo en Windows](windows/Desarrollo.md) |
-| Consultar los controles predeterminados | [Controles del jugador](windows/Controles.txt) |
+Abrí [distribucion/](../distribucion/), descargá el ZIP para Windows x64 y elegí **Extraer todo**. Ejecutá **El Desvío.exe** desde la carpeta extraída. Para jugar alcanza con el ZIP.
 
-## Trabajar en el juego
+[Controles](windows/Controles.txt) · [Problemas de arranque y respaldo de partidas](windows/Ayuda.txt)
 
-- [Guía visual](guia/index.html) · Abrí el HTML en un navegador. Describe la base compartida y el primer episodio. Para el segundo, empezá por [desvio.gd](../juego/desvio.gd).
-- [Mapa de El Tala](mapa-afueras.html) · referencia de ubicación del pueblo.
-- [Arquitectura](guia/arquitectura.html) · [Sistemas](guia/sistemas.html) · [Mundo](guia/mundo.html).
-- [Diseño](diseno/) · referencias, decisiones de ambientación y precios de 2006.
-- [Menús](menus/) · propuestas visuales anteriores. La interfaz actual está en [hud.gd](../juego/hud.gd) y [pantallas.gd](../juego/pantallas.gd).
+## Probar una escena en modo desarrollo
 
-## Historia y QA · spoilers
+Importá [juego/project.godot](../juego/project.godot) en Godot 4.6.3 Standard. Presioná **F5** en el editor y **F1** en la ventana del juego. En **Escenas**, elegí el episodio y el tramo que querés probar. El EXE de jugador no incluye el panel.
 
-- [Pruebas de El Desvío 2.6](auditorias/DESVIO-2.6.md) · dos recorridos para comparar decisiones.
-- [Campaña original de El Desvío](auditorias/DESVIO-2.0.md) · referencia de la versión 2.0.
-- [Auditorías](auditorias/) y [planes anteriores](historico/) · documentación de cada versión. Para distribuir la actual usá la guía de Windows de arriba.
+## Editar un diálogo
+
+1. Buscá la frase con **Ctrl + F** en [textos.md](../juego/copy/textos.md). El [índice de textos](../juego/copy/INDICE.md) indica en qué archivos se usa.
+2. Cambiá el texto debajo de la clave, sin tocar la clave ni las variables entre llaves. Guardá en UTF-8.
+3. Desde la carpeta que contiene `juego`, `docs` y `herramientas`, ejecutá `py -3 herramientas/copy.py` en Windows o `python3 herramientas/copy.py` en macOS y Linux.
+4. Detené la partida y volvé a iniciar con **F5**.
+
+## Regenerar el EXE y el ZIP
+
+Seguí la [guía de exportación desde Windows o macOS](windows/Desarrollo.md#regenerar-el-exe-y-el-zip-de-windows). El EXE queda dentro del ZIP en `exportar/<versión>/`. Para actualizar la descarga del repositorio, copiá el ZIP probado a [distribucion/](../distribucion/).
+
+## Código y pruebas
+
+- [Configurar Godot, probar y exportar en Windows](windows/Desarrollo.md)
+- [Inicio del juego](../juego/turno.gd) · [El Desvío](../juego/desvio.gd) · [Turno Noche](../juego/episodio.gd)
+- [Pruebas de El Desvío](Pruebas.md) **(spoilers)**
+
+## Ambientación
+
+[Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)
+
+[Volver al README principal](../README.md)

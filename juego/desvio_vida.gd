@@ -5,6 +5,9 @@ const Copy = preload("res://copy.gd")
 const Personas = preload("res://personas.gd")
 const LUIS := "vec_barrendero"
 const VEREDA := Vector3(45.75, 0., 77.1)
+var _canto := 3.5
+var _trino := false
+var _fm: AudioStreamPlayer3D
 var _luis: Personas.Actor
 var _hojas := Node3D.new()
 var _charla := false
@@ -35,6 +38,8 @@ func montar(juego):
 	picadito.montar(j)
 	add_child(calle)
 	calle.montar(j)
+	_fm = j.sonido.bucle("radio_chamame", self, -18., 1.8)
+	_fm.position = Vector3(70., 1.6, 50.22)
 	_casilla()
 	_patio()
 	add_child(_hojas)
@@ -48,6 +53,8 @@ func _etapa(etapa: String):
 
 func fase(id: String):
 	visible = id != ""
+	_fm.stop()
+	calle.club(id in ["familia", "matrimonio", "clio", "ruben"])
 	_tender.visible = id in ["manana", "pueblo", "regreso", "turno", "vial", "cartel"]
 	if not _tender.visible:
 		_retirar()
@@ -135,6 +142,19 @@ func _process(dt: float):
 	if j.pausa:
 		return
 	_vecindario(dt)
+	var cerca_fm: bool = _tender.visible and j.nico.position.distance_squared_to(_fm.position) < 144.
+	if cerca_fm != _fm.playing:
+		if cerca_fm:
+			_fm.play()
+		else:
+			_fm.stop()
+	if _tender.visible or j.desvio.fase == "amanecer":
+		_canto -= dt
+		if _canto <= 0. and j.ui.modo == "" and not j.interior(j.nico.position):
+			_canto = _azar.randf_range(8., 21.)
+			_trino = not _trino
+			var p: Vector3 = j.nico.position + Vector3(_azar.randf_range(7., 15.) * (1 if _trino else -1), 4., _azar.randf_range(-9., 9.))
+			j.sonido.play_fx("campo_trino" if _trino else "campo_llamado", p)
 	if turno and not _saludo and v._estado == "esperando" and v._vuelta < 47.:
 		_saludo = true
 		if not j.desvio.datos.has("monedas"):

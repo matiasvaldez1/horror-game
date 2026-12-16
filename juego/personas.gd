@@ -991,6 +991,7 @@ const QUIETOS := {
 	"viajero": [["peso", "ruta", "reloj"], Vector2(1.8, 2.8), Vector2(1.2, 2.5)],
 	"vec_lito": [["menton", "peso", "bolsillo", "frotar"], Vector2(2., 3.5), Vector2(1.2, 2.4)],
 	"vec_ciclista": [["nada"], Vector2(2., 3.), Vector2(1., 2.)],
+	"vec_tito": [["peso", "menton", "bolsillo"], Vector2(2.2, 4.), Vector2(1.5, 2.7)],
 	"vec_banco": [["peso", "nada"], Vector2(2., 3.), Vector2(1., 2.)],
 	"vec_peaton": [["peso", "bolsillo"], Vector2(2., 3.), Vector2(1., 2.)],
 	"vec_pibe": [["peso"], Vector2(.6, .9), Vector2(2., 3.)],

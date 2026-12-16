@@ -1,6 +1,6 @@
-# Turno Noche — textos del juego
+# MADRUGADA — textos del juego
 
-Todo lo que ve el jugador sale de este archivo. Está ordenado como se juega: relevo, turno, Mariana, tareas, la hora muerta, el cierre, las 03:12 y los finales; al final van los carteles y la interfaz.
+Buscá por frase o por clave. El Desvío usa principalmente las claves ruta2. Al final están la cámara del playón, la libreta de Nico y las charlas de El Tala.
 
 Cómo editar:
 
@@ -1315,7 +1315,7 @@ Plato del perro
 Plato de Chiquito
 
 `perro.mirar.cucha`
-Un cartón con una manta encima, contra la pared seca. Alguien le había armado un lugar.
+Sergio la hizo con los cajones de la verdulería. Cuando llueve, el perro saca la manta y se acuesta afuera.
 
 `perro.mirar.manta`
 Una manta de cuadros llena de pelos negros. Estaba tibia todavía.
@@ -4868,10 +4868,10 @@ Contale a Oscar qué dijeron en la radio. Volvé a la ventanilla.
 Buscá la hora de la camioneta en la planilla junto al fijo.
 
 `ruta2.s27`
-Buscá la camioneta en la grabación del monitor.
+Abrí el monitor junto a la caja. Buscá la patente de las 17:15.
 
 `ruta2.s28`
-Contale a Rubén qué patente leíste.
+VDL 731. Volvé a la ventanilla y contáselo a Rubén.
 
 `ruta2.s29`
 Volvé al cruce. Fijate si la flecha sigue como la dejaste. [M] Mapa
@@ -4930,11 +4930,8 @@ En el bolsillo · delfín de Mar del Plata
 `ruta2.pista`
 Gomería · VDL 731. Dos cubiertas usadas, a cuenta de la cantera.
 
-`ruta2.mapa`
-[M]  Croquis de El Tala
-
 `ruta2.anotaciones`
-Anotaciones de Nico
+Nico   /   Pendientes
 
 `ruta2.patente`
 17:15   VDL 731   Sin carga
@@ -5031,13 +5028,15 @@ Destacamento
 La del Clio
 
 `ruta2.still`
-17:16   /   VDL 731 · La misma patente del libro
+17:15   /   Surtidor 2   ·   VDL 731
 
 `ruta2.cinta_h`
-Cámara 01    /    17:16:05
+Cámara 02    /    Registro de las 17:15
 
 `ruta2.cinta_vial`
-17:15   Surtidor 2. La camioneta entró marcha atrás. VDL 731.
+17:15   Surtidor 2. La camioneta entró marcha atrás.
+
+Patente: VDL 731. La anoté en el margen, por las dudas.
 
 `ruta2.monitor`
 Desde ahí se veía el playón.
@@ -5588,7 +5587,7 @@ Bueno, ya voy.
 ¿A qué hora había parado la chata?
 
 `r23.hora`
-17:15. A esa hora la cámara apuntaba al dos.
+17:15. En el monitor de la caja tendría que verse el surtidor dos.
 
 `r23.falta_parte`
 VDL 731. Me faltaba ver si la había anotado.
@@ -6244,7 +6243,7 @@ Dale, nos vemos.
 Hombre del banco
 
 `plaza.hola`
-Corréte un poquito que ese zurdo le pega con cualquier cosa.
+¡Otra vez al banco! Pibe, corréte un poquito. Después te ensucia la ropa y el que escucha a la madre soy yo.
 
 `plaza.otra`
 ¿Viste? Ahora dice que la que pegó en el banco vale doble.
@@ -6591,3 +6590,136 @@ El secador está en el balde junto al auto.
 
 `guia26.anotar`
 Anotá los niveles en la planilla del depósito, entrando a la izquierda.
+
+## El Desvío · Monitor del playón
+
+`ruta2.vivo`
+CÁMARA 02    /    PLAYÓN    ·    EN VIVO
+
+`ruta2.grabada`
+Ver la grabación del surtidor 2 · 17:15
+
+`ruta2.directo`
+[{tecla_tomar}]  Volver al vivo      [{tecla_usar}]  Cerrar
+
+`ruta2.rebobinar`
+[{tecla_tomar}]  Rebobinar a las 17:15      [{tecla_usar}]  Cerrar
+
+`ruta2.consultar`
+[{tecla_usar}]  Cerrar y hablar con Rubén en la ventanilla
+
+## Libreta de Nico
+
+`libreta.casa`
+Marzo. Me traje la cama de Azul en la chata de Sergio. Mamá me había dejado el cuarto igual, hasta la calcomanía de Racing en la ventana.
+
+`libreta.familia`
+Llamar a mi hermana a la tarde. Si viene de Azul el domingo, que traiga el ventilador. Acá en lo de mamá, con la chapa, a las ocho ya te cocinás.
+
+`libreta.libro`
+El gomero anota hasta los parches de bici. A mí me tiene todavía por dos cámaras del invierno pasado.
+
+`libreta.turno`
+Cuando cerró el taller de Azul, hice la cuenta de lo que me quedaba después del alquiler y los dos micros. Once pesos. Esa tarde lo llamé a Sergio por el aviso de la estación.
+
+`libreta.cinta`
+Las cinco y cuarto. Tenía al tipo a medio metro. Me acuerdo de la mugre que tenía abajo de las uñas y no me acuerdo de la cara.
+
+`libreta.titulo`
+Nico   /   Cosas mías
+
+`libreta.ir_diario`
+[← →]  Cosas mías       [M]  Mapa       [{tecla_usar}]  Cerrar
+
+`libreta.ir_tareas`
+[← →]  Pendientes       [M]  Mapa       [{tecla_usar}]  Cerrar
+
+`libreta.limpieza`
+Balde y trapeador en el depósito. Llenar el balde en la pileta de la caja, mojar el trapo y mantener el clic sobre cada mancha.
+
+## Camino a El Tala
+
+`campo.miel`
+MIEL   ·   LOS TALAS
+
+`campo.picada`
+PICADAS DON ROQUE
+
+`campo.fm`
+97.3   FM   PAMPA ADENTRO
+
+`campo.leer_miel`
+Leer la hoja de pedidos
+
+`campo.leer_picada`
+Mirar los precios
+
+`campo.leer_fm`
+Leer los avisos de la radio
+
+`campo.pedidos`
+Elvira — dos de medio. Pagó.
+Sergio, YPN — uno grande. Debe el frasco.
+
+Al que pasa con la camioneta de la cantera no le den más a cuenta. Me dejó un teléfono que es de una escuela.
+
+`campo.menu`
+Salame de la colonia, queso, aceitunas y pan casero.
+Para dos, $ 8. Para cuatro, $ 14.
+
+Las tablas se devuelven. Me faltan tres del baile del sábado.
+
+`campo.avisos`
+Pampa Adentro · FM 97.3
+
+El domingo se juega en cancha del club. Llevar documento.
+Se perdió un manojo de llaves con un destapador de Quilmes.
+
+Para salir en los avisos de las seis, dejar nombre y teléfono. No se leen más mensajes sin firma.
+
+## A la salida del club
+
+`club.nombre`
+Tito
+
+`club.hola`
+¿Para qué lado queda mi casa, maestro? No, pará. Ya sé. Me doy vuelta y te digo.
+
+`club.otra`
+No me mires así. La primera fue con la cena.
+
+`club.a`
+¿Quiere que llame a alguien?
+
+`club.b`
+¿Hace mucho que está acá afuera?
+
+`club.ra`
+A mi señora no. A mi cuñado. Bah, viven al lado. Dejame que se me pase un poco.
+
+`club.rb`
+Desde el entretiempo. Pasó uno dos veces, despacito. Me preguntó si en la estación quedaba alguien.
+
+`club.otra_a`
+La llave la tenía acá. Mirá dónde la vine a guardar.
+
+`club.otra_b`
+¿Qué te decía? Ah, el de la chata.
+
+`club.a2`
+¿Y el auto?
+
+`club.b2`
+¿Qué le contestó?
+
+`club.ra2`
+Se lo llevó mi cuñado. Le di la del auto y me quedé con la del candado del club.
+
+`club.rb2`
+Que sí. Yo pensé que quería cargar. ¿Qué sé yo? Acá a esta hora ni el kiosco te abre.
+
+`libreta.bolsas`
+Llevar las bolsas al contenedor de atrás. Volver a cada tacho vacío y ponerle una nueva.
+
+`libreta.reponer`
+Traer la caja del depósito. Un clic en cada góndola y otro en la heladera.

@@ -51,7 +51,7 @@ const EQUIVOCADO := 90.0
 const TIMBRE := 22.0
 const SILENCIO_0329 := 11.0
 const DEMORA_GOLPES := 5.0
-## 03:12: pasos, una camioneta que para en el acceso, una puerta y recién ahí el Renault (ver CLIMAX-1.0.1.md).
+## 03:12: pasos, una camioneta que para en el acceso, una puerta y recién ahí el Renault.
 const PASOS_0312 := 3.0
 const CAMIONETA_0312 := 7.0
 const PUERTA_0312 := 11.0

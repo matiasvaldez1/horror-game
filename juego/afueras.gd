@@ -14,6 +14,9 @@ const Copy = preload("res://copy.gd")
 ## Lo que se lee afuera (textos en copy/textos.md, sección Afueras): [prompt, lo que dice Nico] o,
 ## para leer en pantalla, [prompt, título, texto]. Los bordes y avisos son un texto solo.
 var TEXTOS := {
+	"af_miel": [Copy.t("campo.leer_miel"), Copy.t("campo.miel"), Copy.t("campo.pedidos")],
+	"af_picada": [Copy.t("campo.leer_picada"), Copy.t("campo.picada"), Copy.t("campo.menu")],
+	"af_fm": [Copy.t("campo.leer_fm"), Copy.t("campo.fm"), Copy.t("campo.avisos")],
 	# Hallazgos (cuentan para el contador).
 	"af_walkman": [Copy.t("afueras.walkman.prompt"), Copy.t("afueras.walkman")],
 	"af_diario": [Copy.t("afueras.diario.prompt"), Copy.t("afueras.diario.titulo"), Copy.t("afueras.diario")],
@@ -213,6 +216,9 @@ func build(juego) -> void:
 	_evitar.append(Rect2(92.7, 22.6, 6.6, 7.7))
 	preload("res://sembrados.gd").new().montar(self)
 	_evitar.append(Rect2(39., 85.5, 7.7, 7.))
+	var chacra := preload("res://chacra.gd").new()
+	add_child(chacra)
+	chacra.montar(self)
 	_pasto_armar()
 	_cerrar_lotes()
 	_lluvia_armar()
@@ -1751,7 +1757,7 @@ func _plaza() -> void:
 	_hamaca.position = h + Vector3(-.7, 2.6, 0)
 	_padres["hamaca"] = _hamaca
 	for d in [-.25, .25]:
-		_p(Vector3(d, -1.0, 0), Vector3(.02, 2.0, .02), "#6b6f6c", Basis.IDENTITY, "hamaca")
+		_p(Vector3(d, -1.018, 0), Vector3(.02, 1.964, .02), "#6b6f6c", Basis.IDENTITY, "hamaca")
 	_p(Vector3(0, -2.0, 0), Vector3(.6, .04, .24), "#4f3a2a", Basis.IDENTITY, "hamaca")
 	_t3(h + Vector3(.45, 2.6, 0), h + Vector3(.48, .6, 0), .02, "#6b6f6c")
 	_p(h + Vector3(.75, .38, .05), Vector3(.6, .04, .24), "#4f3a2a", Basis(Vector3.BACK, -.6))

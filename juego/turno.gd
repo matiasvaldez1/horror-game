@@ -629,7 +629,18 @@ func _input(event):
 		if tecla and hud.tecla_menu(event.keycode):
 			get_viewport().set_input_as_handled()
 		return
-	if desvio.activo and tecla and event.keycode in [KEY_M, KEY_F6] and lectura in ["", "desvio_mapa"]:
+	if desvio.activo and tecla and lectura == "monitor" and desvio.paso != "presion" and desvio.hay_cinta() and event.keycode in [KEY_R, KEY_LEFT, KEY_RIGHT]:
+		desvio.mostrar_monitor(not desvio.cinta_en_pantalla)
+		get_viewport().set_input_as_handled()
+		return
+	if desvio.activo and tecla and lectura in ["ronda", "diario"] and event.keycode in [KEY_LEFT, KEY_RIGHT]:
+		if lectura == "ronda":
+			desvio.diario()
+		else:
+			desvio.ronda()
+		get_viewport().set_input_as_handled()
+		return
+	if desvio.activo and tecla and event.keycode in [KEY_M, KEY_F6] and lectura in ["", "ronda", "diario", "desvio_mapa"]:
 		if lectura == "desvio_mapa":
 			cerrar()
 		else:

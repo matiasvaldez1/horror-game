@@ -1,5 +1,5 @@
 extends SceneTree
-## Medición de rendimiento por vista y presupuesto vigilado. Ver docs/auditorias/RENDIMIENTO-0.7.md.
+## Medición de rendimiento por vista y presupuesto vigilado.
 ## Con ventana y sin vsync (la lluvia no se arma en headless):
 ##   "./Jugar Turno Noche.command" --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd
 ## Opciones (después de --): --segundos 4  --vsync  --csv <ruta>  --presupuesto  --calidad Alta|Media|Baja
