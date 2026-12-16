@@ -6,6 +6,18 @@ func probar():
 	await escena()
 	empezar(false)
 	var calle = d.vida.calle
+	for id in calle.ORILLAS:
+		j.nico.position = calle.ORILLAS[id][0] + Vector3.BACK
+		calle._process(.25)
+		ver(j.gente._actores[id].raiz.visible, "vecino presente en " + id)
+		usar(id)
+		ver(j.ui.modo == "dialogo" and j.ui.opciones.size() == 3, "dos temas en " + id)
+		resp()
+		resp()
+		ver(d.datos.get("temas_" + id, 0) == 1, "recuerda la charla en " + id)
+		usar(id)
+		ver(j.ui.opciones[0] == calle.repreguntas[id][2], "repregunta local")
+		resp(2)
 	j.nico.position = Vector3(59., 0., 71.)
 	calle._process(.25)
 	d.vida.picadito._process(.25)
@@ -46,6 +58,8 @@ func probar():
 	ver(j.ui.opciones.size() == 1, "no vuelve a preguntar quién ganó")
 	resp()
 	d.ir("ruben", "registro", true)
+	for id in calle.ORILLAS:
+		ver(not j.gente._actores[id].raiz.visible, "sin vecinos en la noche")
 	calle.hablar("vec_tito")
 	ver(j.ui.texto.text == Copy.t("tito.ya_tarde"), "a la noche ya llueve")
 	resp(1)

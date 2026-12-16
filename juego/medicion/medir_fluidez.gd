@@ -107,6 +107,12 @@ func ejecutar():
 		if not bici.montado:
 			printerr("No se pudo subir a la bici")
 			fallos += 1
+		await medir("faro_dia_%d" % i, bici.alternar_faro, .45)
+		if not bici.luz.visible:
+			fallos += 1
+		await medir("apagar_dia_%d" % i, bici.alternar_faro, .35)
+		if bici.luz.visible:
+			fallos += 1
 		await medir("bajar_%d" % i, bici.bajar, .4)
 	j.nico.position = Vector3(-.16, .02, 3.72)
 	j.nico.rotation.y = 0.

@@ -255,6 +255,11 @@ func preparar_entrada(nueva: bool):
 	for i in pasos.size():
 		previa.far = pasos[i]
 		await j.carga.tramo(Copy.t("carga.luces"), .82 + .09 * i / pasos.size())
+	# El faro con sol y sombras usa otra variante que el faro de noche.
+	if luz.sol.visible:
+		previa.far = original.far
+		await j.preparar_faro(previa)
+		previa.global_transform = original.global_transform
 	if nueva:
 		Entrada.encuadrar(previa, 0.)
 		await j.carga.tramo(Copy.t("carga.luces"), .92)
@@ -857,7 +862,7 @@ func ronda():
 				var marca := "[x]  " if j.tareas.hecho[t[0]] else "[ ]  "
 				filas.append(marca + t[1] + "  " + j.tareas.avance(t[0]))
 	elif paso == "tanques":
-		filas.append(Copy.t("relevo.ubicacion_varilla"))
+		filas.append(Copy.t("relevo.ubicacion_medidores"))
 		for boca in j.tareas.medidas:
 			filas.append(j.tareas.NOMBRE_BOCA[boca] + "   " + j.tareas.NIVELES[boca])
 	elif fase in NOCHE or fase in ["ruben", "amanecer"]:

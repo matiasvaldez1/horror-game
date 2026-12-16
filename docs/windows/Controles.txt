@@ -25,7 +25,7 @@ CONTROLES
   Tab ..................... consultar el turno y las anotaciones
   En la libreta ........... izquierda y derecha para elegir sección
                             arriba y abajo o rueda para pasar de página
-  Medir tanques ........... usá la varilla en las dos bocas y E en la planilla
+  Medir tanques ........... E en cada tapa del playón con las manos libres y E en la planilla
                             azul del depósito. Las ventas van al libro rojo
   En el monitor ........... R para alternar la grabación de las 17:15 y el vivo
                             cuando Rubén te pide comprobar la patente
@@ -35,3 +35,16 @@ CONTROLES
 
 En Ajustes hay brillo, sensibilidad, campo visual, balanceo de la cámara,
 líneas de TV, tamaño de letra, guías del turno, volumen por canal y calidad (Alta, Media, Baja).
+
+PARA UBICARTE EN EL DESVÍO
+
+  En la historia, cuando termina la introducción, C abre el celular.
+  Si se abre otro mensaje, usá ← para volver a la bandeja. Buscá el de
+  Mamá de las 10:37. Con E podés leerlo y elegir qué responder.
+
+  Tab abre Pendientes. Pasá a Personal con → para leer lo que escribe Nico.
+  El mapa (M) marca los puestos y la granja antes del cruce. La FM está
+  frente a la plaza. Hay gente que sólo pasa en ciertos momentos del día.
+
+  En bici, doblá con A y D. Soltá W para dejarla rodar. Con S frenás y,
+  si la mantenés después de parar, retrocedés despacio.

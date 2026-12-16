@@ -159,7 +159,7 @@ func ejecutar():
 	verificar(j.lectura == "lista", "leer la lista")
 	await foto("lista")
 	verificar(
-		"atrás del depósito" in j.hud.parrafo.text and "atrás del mostrador" in j.hud.parrafo.text,
+		"al frente, junto al baño" in j.hud.parrafo.text and "atrás del mostrador" in j.hud.parrafo.text,
 		"la lista dice dónde están el contenedor y la pileta"
 	)
 	verificar(
@@ -231,13 +231,13 @@ func ejecutar():
 	verificar(j.lectura == "ticket" and "01:17" in j.hud.parrafo.text and "03:30" not in j.hud.parrafo.text, "vale sin alarma en exploración")
 	j.cerrar()
 
-	# Basura: sacar la bolsa del shop con E y tirarla al contenedor de atrás.
+	# Basura: sacar la bolsa del shop con E y tirarla al contenedor del frente.
 	await mirar(Vector3(2.62, .02, 3.75), j.mate.TACHO + Vector3.UP * .5)
 	verificar(t.accion(null, j.blanco) == "Sacar la bolsa", "ofrecer sacar la bolsa, vi " + id_blanco())
 	tecla(KEY_E)
 	verificar(o.mano != null and str(o.mano.get_meta("id")).begins_with("bolsa_"), "bolsa en la mano")
 	verificar(t.accion(null, j.blanco) == "Poner una bolsa nueva", "ofrecer bolsa nueva")
-	await mirar(Vector3(10.9, .02, 5.75), t.CONTENEDOR + Vector3.UP * 1.22)
+	await mirar(t.CONTENEDOR + Vector3(0, .02, -1.55), t.CONTENEDOR + Vector3.UP * 1.22)
 	verificar(t.accion(o.mano, j.blanco) == "Tirar la bolsa", "ofrecer tirar la bolsa, vi " + id_blanco())
 	await foto("contenedor")
 	tecla(KEY_E)
@@ -268,7 +268,7 @@ func ejecutar():
 		t.en_contenedor == 1 and bolsa.visible and bolsa.global_position.y > 1.0,
 		"con la tapa cerrada la bolsa queda arriba (%d)" % t.en_contenedor
 	)
-	await mirar(Vector3(10.9, .02, 5.75), t.CONTENEDOR + Vector3.UP * 1.22)
+	await mirar(t.CONTENEDOR + Vector3(0, .02, -1.55), t.CONTENEDOR + Vector3.UP * 1.22)
 	verificar(
 		ayuda().begins_with("[E]  Abrir la tapa") or j.blanco == bolsa, "la tapa cerrada se ofrece abrir: " + ayuda()
 	)
@@ -536,25 +536,22 @@ func ejecutar():
 	# Bug: sin nada medido la planilla ofrecía [E] y la E no hacía nada.
 	await mirar(Vector3(6.2, .02, 3.0), t.PLANILLA)
 	verificar(
-		id_blanco() == "planilla" and not ayuda().begins_with("[E]") and "varilla" in ayuda(),
-		"sin medir, la planilla manda a la varilla sin [E]: " + ayuda()
+		id_blanco() == "planilla" and not ayuda().begins_with("[E]") and "medidores" in ayuda(),
+		"sin medir, la planilla manda a los medidores sin [E]: " + ayuda()
 	)
-	# Tanques: medir con la varilla y anotarlo en la planilla del depósito.
-	var varilla := objeto("varilla")
-	o.agarrar(varilla)
+	# Tanques: leer ambos medidores y anotarlos en el depósito.
 	await mirar(Vector3(6.3, .02, -5.2), t.BOCAS.boca_super)
 	verificar(t.accion(o.mano, j.blanco) == "Medir el tanque", "ofrecer medir, vi " + id_blanco())
 	tecla(KEY_E)
 	await segundos(.2)
-	verificar(t.medidas.has("boca_super") and o.mano == varilla, "medir súper y recuperar la varilla")
-	# Midiendo de verdad (sin acelerar): la varilla no se puede agarrar y, si en el medio
-	# se agarró otra cosa, queda al lado de la boca.
+	verificar(t.medidas.has("boca_super") and o.mano == null, "medir súper con las manos libres")
+	# Midiendo de verdad (sin acelerar): no se puede iniciar una segunda lectura.
 	j.ui.instantaneo = false
 	await mirar(Vector3(7.25, .02, -5.2), t.BOCAS.boca_gasoil)
 	tecla(KEY_E)
 	verificar(
-		t._medicion != null and varilla.collision_layer == 0 and o.mano == null,
-		"midiendo, la varilla no está al alcance"
+		t._medicion != null and o.mano == null,
+		"medición sin ocupar la mano"
 	)
 	verificar(
 		t.accion(null, j.blanco) == "" and t.indicio(null, j.blanco) == "Midiendo…", "la boca avisa que está midiendo"
@@ -563,8 +560,8 @@ func ejecutar():
 	o.agarrar(cono)
 	await segundos(2.0)
 	verificar(
-		t.medidas.size() == 2 and o.mano == cono and varilla.visible and varilla.collision_layer == o.CAPA,
-		"la varilla vuelve sin quitar lo que tengo en la mano"
+		t.medidas.size() == 2 and o.mano == cono and is_zero_approx(t._bocas_vis.boca_gasoil.tapa.rotation.x),
+		"se cierra la tapa sin quitar lo que tengo en la mano"
 	)
 	o.soltar()
 	j.ui.instantaneo = true
@@ -657,7 +654,7 @@ func ejecutar():
 		),
 		"piso y balde restaurados"
 	)
-	verificar(t.medidas.has("boca_super"), "varilla restaurada")
+	verificar(t.medidas.has("boca_super"), "lectura restaurada")
 	await cuadros(30)
 	verificar(t._asustado.is_empty() and t.en_contenedor == 1, "después de restaurar no pasa nada solo")
 	# Un guardado viejo, sin tareas, deja la lista como al empezar.

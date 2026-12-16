@@ -7,6 +7,13 @@ const CICLO := 62.
 const RADIO := 1.52
 var j
 var banco
+# Vereda de la FM y lado exterior del alambrado. Dejar libre la calle.
+const ORILLAS := {
+	"vec_corral": [Vector3(55.3, -.09, 4.1), Vector3(55.3, -.09, 9.7)],
+	"vec_fm": [Vector3(71.3, -.08, 51.3), Vector3(66.5, -.08, 51.3)]
+}
+var _destino := {"vec_corral": 1, "vec_fm": 1}
+var _demora := {"vec_corral": 4., "vec_fm": 7.}
 var tito
 var ciclista
 var peaton
@@ -63,6 +70,24 @@ func montar(juego):
 		Copy.t("tito.pregunta_llamada"), Copy.t("tito.pregunta_espera"), Copy.t("tito.respuesta_llamada"), Copy.t("tito.respuesta_espera")]
 	repreguntas.vec_tito = [Copy.t("tito.retoma_llamada"), Copy.t("tito.retoma_espera"), Copy.t("tito.pregunta_auto"),
 		Copy.t("tito.pregunta_camioneta"), Copy.t("tito.respuesta_auto"), Copy.t("tito.respuesta_camioneta")]
+	charlas.vec_corral = [Copy.t("corral.nombre"), Copy.t("corral.saludo"),
+		Copy.t("corral.reencuentro"), Copy.t("corral.pregunta_a"),
+		Copy.t("corral.pregunta_b"), Copy.t("corral.respuesta_a"),
+		Copy.t("corral.respuesta_b")]
+	repreguntas.vec_corral = [Copy.t("corral.retoma_a"), Copy.t("corral.retoma_b"),
+		Copy.t("corral.repregunta_a"), Copy.t("corral.repregunta_b"),
+		Copy.t("corral.detalle_a"), Copy.t("corral.detalle_b")]
+	charlas.vec_fm = [Copy.t("fm.nombre"), Copy.t("fm.saludo"),
+		Copy.t("fm.reencuentro"), Copy.t("fm.pregunta_a"),
+		Copy.t("fm.pregunta_b"), Copy.t("fm.respuesta_a"),
+		Copy.t("fm.respuesta_b")]
+	repreguntas.vec_fm = [Copy.t("fm.retoma_a"), Copy.t("fm.retoma_b"),
+		Copy.t("fm.repregunta_a"), Copy.t("fm.repregunta_b"),
+		Copy.t("fm.detalle_a"), Copy.t("fm.detalle_b")]
+	j.gente.vecino(j.g, "vec_corral", charlas.vec_corral[0], 1.01, "#ae7955", "#675544", "#7b6746", "#3b493f")
+	j.gente.vecino(j.g, "vec_fm", charlas.vec_fm[0], .96, "#c68e72", "#413338", "#567372", "#3b3e54")
+	for id in ORILLAS:
+		j.gente.ocultar(id)
 	tito = j.gente.vecino(j.g, "vec_tito", charlas.vec_tito[0], 1.02, "#ad7350", "#54504a", "#454e68", "#584939")
 	j.gente.ocultar("vec_tito")
 	banco = j.gente.vecino(j.g, "vec_banco", charlas.vec_banco[0], .98, "#ba8563", "#aaa49a", "#837448", "#474341")
@@ -95,6 +120,8 @@ func dia(visible_de_dia: bool):
 		_sentarse = 1.
 		_parada = 0.
 		_al_kiosco = false
+		for id in ORILLAS:
+			j.gente.ocultar(id)
 		for a in [banco, peaton, ciclista]:
 			j.gente.ocultar(a.id)
 		bici.hide()
@@ -113,7 +140,7 @@ func hablar(id: String):
 		j.gente.gesto(id, "negar" if j.desvio.datos.has(id) else "buscar_adentro")
 	var ficha: Array = charlas[id]
 	var visto: bool = j.desvio.datos.get(id, false)
-	if id == peaton.id or id == "vec_pibe" or (id == banco.id and _salida > 0.):
+	if id in ORILLAS or id == peaton.id or id == "vec_pibe" or (id == banco.id and _salida > 0.):
 		var a = j.gente._actores[id]
 		a.camino.clear()
 		var dir: Vector3 = j.nico.position - a.raiz.position
@@ -232,10 +259,42 @@ func _process(dt: float):
 	if j.pausa:
 		return
 	var p: Vector3 = j.nico.position
+	_orillas(dt, p)
 	_casa(dt, p)
 	_plaza(dt, p)
 	_mandado(dt, p)
 	_pedalear(p, dt)
+
+
+func _orillas(dt: float, p: Vector3):
+	for id in ORILLAS:
+		var a = j.gente._actores[id]
+		var puntos: Array = ORILLAS[id]
+		var lejos := p.distance_squared_to(puntos[0])
+		if lejos > 48. * 48.:
+			if a.raiz.visible:
+				j.gente.ocultar(id)
+			continue
+		var rumbo := PI / 2. if id == "vec_corral" else PI
+		if not a.raiz.visible:
+			if lejos > 42. * 42.:
+				continue
+			j.gente.ubicar(id, puntos[1 - _destino[id]], rumbo)
+		if j.ui.modo != "" or p.distance_squared_to(a.raiz.position) < 3.24:
+			a.camino.clear()
+			continue
+		if not a.camino.is_empty():
+			continue
+		_demora[id] -= dt
+		if _demora[id] > 0.:
+			continue
+		var destino: Vector3 = puntos[_destino[id]]
+		if a.raiz.position.distance_to(destino) > .25:
+			j.gente.andar(id, [destino], .92 if id == "vec_corral" else 1.12, rumbo)
+		else:
+			_destino[id] = 1 - _destino[id]
+			_demora[id] = 12. if id == "vec_corral" else 17.
+			j.gente.gesto(id, "menton" if id == "vec_corral" else "reloj")
 
 
 func _casa(dt: float, p: Vector3):

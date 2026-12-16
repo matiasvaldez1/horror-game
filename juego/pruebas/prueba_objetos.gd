@@ -474,8 +474,8 @@ func ejecutar():
 
 	# La losa de la marquesina es sólida, y lo que queda arriba de ella o del techo del shop vuelve a su lugar.
 	var arriba_lata: RigidBody3D = o.lista.filter(func(b): return b.get_meta("id") == "lata_vacia")[0]
-	var varilla: RigidBody3D = o.lista.filter(func(b): return b.get_meta("id") == "varilla")[0]
-	for b in [arriba_lata, varilla]:
+	var escoba: RigidBody3D = o.lista.filter(func(b): return b.get_meta("id") == "escoba")[0]
+	for b in [arriba_lata, escoba]:
 		b.global_position = Vector3(0, 6, -10) if b == arriba_lata else Vector3(2.8, 3.8, .75)
 		b.linear_velocity = Vector3.ZERO
 		b.sleeping = false
@@ -486,7 +486,7 @@ func ejecutar():
 	verificar(mas_bajo > 4.0, "la lata atraviesa la losa de la marquesina (%.2f)" % mas_bajo)
 	await segundos(2.5)
 	verificar(arriba_lata.global_position.y < 3.3, "la lata vuelve de arriba de la marquesina")
-	verificar(varilla.global_position.y < 3.3, "la varilla vuelve del techo del shop")
+	verificar(escoba.global_position.y < 3.3, "la escoba vuelve del techo del shop")
 
 	# Las corredizas no cierran a través de lo suelto: lo corren fuera del vano. Con algo en la mano en el vano, no cierran.
 	var frente: Dictionary = j.edificio.puertas["frente"]

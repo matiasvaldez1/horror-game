@@ -50,7 +50,7 @@ const PLANOS := [
 		"hasta": [Vector3(-2.8, 1.5, 4.1), Vector3(-2.2, 1.2, 1.0)]
 	},
 	{
-		"id": "contenedor",
+		"id": "retornables",
 		"dur": 15.0,
 		"fov": 40.0,
 		"adentro": false,
@@ -105,7 +105,7 @@ func montar(juego):
 	_cortina()
 	_auto(j.g)
 	_lluvia()
-	# Refuerzo del foco del contenedor, que titila solo en su plano.
+	# Luz del patio de los retornables, que titila solo en su plano.
 	foco = j.g.light(self, Vector3(11.7, 2.5, 8.7), "#e9c98a", 0.0, 6.0)
 	j.ui.aceptada.connect(_aceptar)
 	j.ui.saltar_plano.connect(func(): _saltar = entrando)
@@ -427,7 +427,7 @@ func _process(dt: float):
 			eje.rotation.x = fposmod(recorrido / .3, TAU)
 		# La nota del motor cae al pasar delante de la cámara.
 		motor.pitch_scale = lerpf(.96, 1.04, smoothstep(-5.0, 5.0, coche.position.x - cam.position.x))
-	if p.id == "contenedor":
+	if p.id == "retornables":
 		var zumba := 2.2 + .3 * sin(t * 31.0)
 		if fmod(t, 2.9) < .09 or fmod(t + .7, 4.3) < .05:
 			zumba = .3

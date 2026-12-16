@@ -9,7 +9,7 @@ signal hecha(id: String)
 ## Cada tarea deja una pista que se puede pasar por alto y un sobresalto elegido al azar entre dos.
 ## estado() y restaurar() guardan y reconstruyen la lista sin sustos, avisos ni minutos de más.
 
-const CONTENEDOR = Vector3(10.9, 0, 7.3)
+const CONTENEDOR = Vector3(14.6, 0, -5.25)
 const LISTA = Vector3(-1.0, 1.016, 1.86)
 const PLANILLA = Vector3(5.09, 1.5, 3.75)
 const TACHO_BANO = Vector3(11.6, 0, -1.38)
@@ -234,11 +234,48 @@ func _tacho(id: String, pos: Vector3, propio: bool):
 	tachos[id] = {"pos": pos, "estado": "lleno", "lleno": lleno, "nueva": nueva, "bolsa": b, "bulto": bulto}
 
 
+## Los cajones de vidrio que levanta el reparto a la mañana.
+func _retornables():
+	var base := Node3D.new()
+	add_child(base)
+	base.position = Vector3(10.9, 0, 7.3)
+	for x in [-.65, 0., .65]:
+		g.box(base, Vector3(x, .055, 0), Vector3(.11, .11, .98), "#63452e")
+	for i in 7:
+		g.box(base, Vector3(0, .128, -.426 + .142 * i), Vector3(1.57, .036, .128), "#99734c" if i % 2 else "#836040")
+	for k in 6:
+		var alto: int = [2, 3, 2, 1, 2, 1][k]
+		var centro := Vector3((k % 3 - 1) * .5, .146, -.228 if k < 3 else .228)
+		var cuerpo := StaticBody3D.new()
+		base.add_child(cuerpo)
+		cuerpo.position = centro + Vector3.UP * alto * .153
+		g.shape(cuerpo, Vector3(.47, alto * .306, .42))
+		for fila in alto:
+			var p := centro + Vector3.UP * fila * .306
+			var color: String = ["#924033", "#204d48", "#af7530"][(k + fila) % 3]
+			g.box(base, p + Vector3.UP * .133, Vector3(.45, .266, .4), color)
+			for y in [.026, .241, .29]:
+				g.box(base, p + Vector3.UP * y, Vector3(.47, .032, .42), color)
+			for lado in [-1., 1.]:
+				g.box(base, p + Vector3(0, .21, .202 * lado), Vector3(.145, .04, .006), "#261f1c")
+				for x in [-.205, -.14, .14, .205]:
+					g.box(base, p + Vector3(x, .134, .202 * lado), Vector3(.019, .185, .013), color)
+			if fila == alto - 1:
+				g.box(base, p + Vector3.UP * .307, Vector3(.424, .006, .374), "#201f19")
+				for i in (5 if k % 2 else 3):
+					var b := p + Vector3((i % 3 - 1) * .13, .31, -.09 if i < 3 else .09)
+					var vidrio := "#334538" if i % 2 else "#4d3520"
+					g.box(base, b + Vector3.UP * .012, Vector3(.079, .024, .079), vidrio)
+					g.box(base, b + Vector3.UP * .051, Vector3(.033, .06, .033), vidrio)
+					g.box(base, b + Vector3.UP * .086, Vector3(.042, .011, .042), "#716249")
+	g.fundir(base)
+
+
 func _basura():
 	_tacho("tacho", j.mate.TACHO, false)
 	_tacho("tacho_bano", TACHO_BANO, true)
 	_tacho("tacho_playon", TACHO_PLAYON, true)
-	# Contenedor verde atrás del depósito, con un foco que apenas alcanza.
+	_retornables()
 	var c := CONTENEDOR
 	g.box(self, c + Vector3(0, .58, 0), Vector3(1.7, 1.04, 1.05), "#2f5a3a", true)
 	g.box(self, c + Vector3(0, .09, 0), Vector3(1.74, .12, 1.09), "#203826")
@@ -470,39 +507,45 @@ func _bano():
 func _tanques():
 	for id in BOCAS:
 		var p: Vector3 = BOCAS[id]
-		g.cyl(self, p + Vector3.UP * .002, .27, .006, "#2f3335", 12)
-		g.cyl(self, p + Vector3.UP * .006, .2, .004, "#1b8a3a" if id == "boca_super" else "#d6a52a", 12)
-		# Esténcil en el piso con la flecha hacia la boca, gastado por las ruedas.
-		g.letrero(self, id, p + Vector3(0, .004, .43), 0.0, -PI / 2)
-		var a: Area3D = g.action(
-			self,
-			p + Vector3.UP * .06,
-			Vector3(.5, .1, .5),
-			id,
-			Copy.t("tareas.accion.boca_tanque", {"tanque": NOMBRE_BOCA[id]})
-		)
-		var vara: MeshInstance3D = g.cyl(self, p + Vector3.UP * .55, .009, 1.1, "#9b6b3b", 6)
-		var marca := Node3D.new()
-		add_child(marca)
-		marca.reparent(vara, true)
-		marca.position = Vector3.ZERO
-		for i in 12:
-			g.cyl(marca, Vector3(0,-.51+i*.065,0), .010, .006 if i%2 else .012, "#dbc079", 8)
-		g.cyl(marca, Vector3(0,-.48,0), .0105, .14, "#442f20", 8)
-		vara.hide()
-		_bocas_vis[id] = vara
-		a.set_meta("x", 0)
-	var v: RigidBody3D = o.nuevo(
-		"varilla",
-		Copy.t("objeto.varilla_medicion"),
-		Vector3(6.8, .02, -5.75),
-		"varilla",
-		Vector3(.02, 1.6, .02),
-		"#9b6b3b",
-		.7,
-		"madera"
-	)
-	_herramienta(v)
+		var color := "#287353" if id == "boca_super" else "#ce8b2d"
+		# Aro de fundición, junta, cuadrante de esmalte y escala de 0 a 2 metros.
+		g.cyl(self, p + Vector3.UP * .004, .30, .012, "#313738", 24)
+		g.cyl(self, p + Vector3.UP * .012, .259, .012, "#161c1d", 24)
+		g.cyl(self, p + Vector3.UP * .019, .203, .01, "#b7a984", 24)
+		g.cyl(self, p + Vector3.UP * .025, .186, .008, "#e5dabb", 24)
+		var dial := Node3D.new()
+		add_child(dial)
+		dial.position = p
+		for i in 21:
+			var giro := lerpf(2.1, -2.1, i / 20.)
+			var largo := .036 if i % 5 == 0 else .019
+			var centro := Vector3(0, .031, -.168 + largo / 2).rotated(Vector3.UP, giro)
+			g.box(dial, centro, Vector3(.009, .002, largo), "#922f21" if i < 3 else "#2e3430", false, 0., giro)
+		g.fundir(dial)
+		for i in 8:
+			var perno := Vector3(0, .014, .279).rotated(Vector3.UP, i * TAU / 8)
+			g.cyl(self, p + perno, .013, .011, "#797365", 6)
+		g.label(self, "m", p + Vector3(0, .032, .092), .038, "#362f2b").rotation.x = -PI / 2
+		var aguja := Node3D.new()
+		add_child(aguja)
+		aguja.position = p + Vector3.UP * .039
+		g.box(aguja, Vector3(0, 0, -.06), Vector3(.012, .006, .184), "#ac3020")
+		g.cyl(aguja, Vector3.ZERO, .022, .014, "#332d26", 10)
+		var bisagra := Node3D.new()
+		add_child(bisagra)
+		bisagra.position = p + Vector3(0, .059, -.234)
+		g.cyl(bisagra, Vector3(0, 0, .234), .244, .021, color, 24)
+		g.cyl(bisagra, Vector3(0, .011, .234), .197, .005, "#414542", 24)
+		for x in [-.076, .076]:
+			g.box(bisagra, Vector3(x, .03, .34), Vector3(.019, .041, .026), "#242728")
+		g.box(bisagra, Vector3(0, .055, .34), Vector3(.17, .015, .026), "#969280")
+		g.cyl(bisagra, Vector3.ZERO, .024, .16, "#6f7069", 10).rotation.z = PI / 2
+		for i in 3:
+			g.box(bisagra, Vector3(0, .017, .13 + i * .048), Vector3(.23, .009, .014), color)
+		_bocas_vis[id] = {"tapa": bisagra, "aguja": aguja}
+		g.letrero(self, id, p + Vector3(0, .004, .48), 0., -PI / 2)
+		g.action(self, p + Vector3.UP * .08, Vector3(.61, .16, .61), id,
+			Copy.t("tareas.accion.boca_tanque", {"tanque": NOMBRE_BOCA[id]}))
 
 
 func _camioneta():
@@ -593,13 +636,9 @@ func reiniciar():
 	_lapiz.hide()
 	for tinta in _renglones.values():
 		tinta.hide()
-	for id in _bocas_vis:
-		_bocas_vis[id].hide()
-	# La varilla que estaba midiendo vuelve a su lugar.
-	var varilla := _objeto("varilla")
-	if varilla and not varilla.visible:
-		_sacar(varilla)
-		o.reponer(varilla)
+	for medidor in _bocas_vis.values():
+		medidor.tapa.rotation.x = 0.
+		medidor.aguja.rotation.y = 2.1
 	if _huellas:
 		_huellas.queue_free()
 	_huellas = null
@@ -897,6 +936,8 @@ func _id(n) -> String:
 func accion(mano: RigidBody3D, blanco) -> String:
 	var id := _id(blanco)
 	if mano == null:
+		if BOCAS.has(id) and not _medicion:
+			return Copy.t("tareas.accion.medir_tanque")
 		if tachos.has(id):
 			match tachos[id].estado:
 				"lleno":
@@ -933,8 +974,6 @@ func accion(mano: RigidBody3D, blanco) -> String:
 		return Copy.t("tareas.accion.mojar_trapeador") if balde_agua else Copy.t("tutorial.balde_vacio")
 	if mano == caja and huecos.has(id) and huecos[id].filas < cupos(id):
 		return Copy.t("tareas.accion.reponer")
-	if tengo == "varilla" and BOCAS.has(id) and _medicion == null:
-		return Copy.t("tareas.accion.medir_tanque")
 	return ""
 
 
@@ -975,15 +1014,15 @@ func indicio(mano: RigidBody3D, blanco) -> String:
 		"planilla":
 			if accion(null, blanco) != "":
 				return ""
-			if medidas.size() < BOCAS.size() and _id(mano) != "varilla":
-				return prompt + "  ·  " + Copy.t("tareas.ayuda.varilla_esta_playon")
+			if medidas.size() < BOCAS.size():
+				return prompt + "  ·  " + Copy.t("tareas.ayuda.medidores_playon")
 			return prompt
 	if huecos.has(id):
 		return prompt + "  ·  " + Copy.t("tareas.ayuda.caja_en_deposito") if not hecho.reponer else ""
 	if BOCAS.has(id):
 		if _medicion:
 			return Copy.t("tareas.ayuda.midiendo")
-		return prompt + "  ·  " + Copy.t("tareas.ayuda.varilla_esta_playon")
+		return prompt + "  ·  " + Copy.t("tareas.ayuda.manos_libres")
 	if tachos.has(id):
 		var estado: String = tachos[id].estado
 		# Con la bolsa nueva puesta no queda nada que hacer: se mira, sin [E].
@@ -1051,6 +1090,9 @@ func _barra(verbo: String) -> String:
 
 func ejecutar(mano: RigidBody3D, blanco):
 	var id := _id(blanco)
+	if mano == null and BOCAS.has(id):
+		_medir(id)
+		return
 	if mano == null or (_id(mano).begins_with("bolsa_") and tachos.has(id)):
 		if tachos.has(id):
 			var t: Dictionary = tachos[id]
@@ -1102,9 +1144,6 @@ func ejecutar(mano: RigidBody3D, blanco):
 		o.sacudir(.4)
 	elif mano == caja and huecos.has(id) and huecos[id].filas < cupos(id):
 		_llenar_sector(id)
-	elif tengo == "varilla" and BOCAS.has(id):
-		if _medicion == null:
-			_medir(id)
 
 
 func guia_caja() -> String:
@@ -1215,37 +1254,31 @@ func _reponer(id: String):
 
 
 func _medir(id: String):
-	var v: RigidBody3D = o.mano
-	# Mientras mide, la varilla no existe para la mira: antes se podía agarrar invisible.
-	_guardar(v)
-	var vara: MeshInstance3D = _bocas_vis[id]
-	vara.show()
-	vara.position.y = .9
+	if _medicion:
+		return
+	var tapa: Node3D = _bocas_vis[id].tapa
+	var aguja: Node3D = _bocas_vis[id].aguja
+	var nivel := float(str(NIVELES[id]).replace(",", "."))
+	var angulo := lerpf(2.1, -2.1, nivel / 2.)
 	j.sonido.play_fx("varilla", BOCAS[id])
 	var t := create_tween()
 	_medicion = t
-	t.tween_property(vara, "position:y", .1, .7).set_trans(Tween.TRANS_SINE)
-	t.tween_interval(.4)
-	t.tween_property(vara, "position:y", .9, .6).set_trans(Tween.TRANS_SINE)
-	t.tween_interval(.24)
-	t.tween_callback(
-		func():
-			_medicion = null
-			vara.hide()
-			_sacar(v)
-			# Si mientras tanto agarró otra cosa o está leyendo, la varilla queda al lado de la boca.
-			if o.mano == null and j.ui.modo == "" and j.lectura == "":
-				v.global_position = j.nico.cam.global_position - j.nico.cam.global_basis.z * .8
-				o.agarrar(v)
-			else:
-				v.global_transform = Transform3D(Basis.IDENTITY, BOCAS[id] + Vector3(0, .06, .45))
-			var primera := medidas.is_empty()
-			medidas[id] = true
-			if j.desvio.activo:
-				j.desvio.guardar()
-			j.hud.aviso(Copy.t("tareas.varilla_salio_mojada", {"nivel": NIVELES[id], "tanque": NOMBRE_BOCA[id]}), 4.5)
-			if primera:
-				_susto("tanques")
+	t.set_trans(Tween.TRANS_SINE)
+	t.tween_property(tapa, "rotation:x", -1.84, .35)
+	t.tween_property(aguja, "rotation:y", angulo - .09, .36)
+	t.tween_property(aguja, "rotation:y", angulo, .13)
+	t.tween_interval(.56)
+	t.tween_property(tapa, "rotation:x", 0., .32)
+	t.tween_callback(func():
+		_medicion = null
+		aguja.rotation.y = 2.1
+		var primera := medidas.is_empty()
+		medidas[id] = true
+		if j.desvio.activo:
+			j.desvio.guardar()
+		j.hud.aviso(Copy.t("tareas.lectura_medidor", {"nivel": NIVELES[id], "tanque": NOMBRE_BOCA[id]}), 4.5)
+		if primera:
+			_susto("tanques")
 	)
 	if j.prueba or j.ui.instantaneo:
 		t.custom_step(3.0)

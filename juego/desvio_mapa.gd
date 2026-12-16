@@ -195,6 +195,18 @@ func _anotar():
 		draw_line(casa, Vector2(412, 352), AZUL, 2., true)
 		draw_arc(casa, 9., -.42, TAU, 18, AZUL, 1.9, true)
 		_texto(Vector2(243, 366), Copy.t("mapa.casa_nico"), 25, 165, BIROME, AZUL, -.05)
+	# Referencias del camino, sin anticipar la cantera ni la casilla.
+	for sitio in [
+		[Vector3(44.8, 0, 15.5), Vector2(278, 203), Copy.t("mapa.puestos")],
+		[Vector3(62, 0, 7), Vector2(547, 165), Copy.t("mapa.granja")],
+		[Vector3(70, 0, 50), Vector2(587, 270), Copy.t("mapa.fm")],
+		[Vector3(79.5, 0, 103), Vector2(634, 436), Copy.t("mapa.club")]
+	]:
+		var marca := punto(sitio[0])
+		var texto: Vector2 = sitio[1]
+		draw_line(marca, texto + Vector2(122 if texto.x < marca.x else -6, -5), TINTA, 1.3, true)
+		draw_circle(marca, 3.5, TINTA)
+		_texto(texto, sitio[2], 18, 118, LETRA)
 	var kiosco := punto(Vecinos.KIOSCO)
 	var taller := punto(Vecinos.REMIS)
 	draw_line(kiosco, Vector2(409, 318), AZUL, 2., true)

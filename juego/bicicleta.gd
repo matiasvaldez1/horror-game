@@ -14,6 +14,9 @@ var pedales := Node3D.new()
 var optica: MeshInstance3D
 var montado := false
 var _cadena := 0.0
+var _direccion := Node3D.new()
+var _balance := 0.
+var _cadencia := 0.
 var _antes := Vector3.ZERO
 var _timbre := AudioStreamPlayer3D.new()
 var _palanca := Node3D.new()
@@ -114,13 +117,23 @@ func montar(juego, de_vecino := false):
 	_optica_apagada = optica.material_override
 	_optica_encendida = g.material("#ffedc6", 1.8)
 	g.precalentar(_optica_encendida, optica.mesh)
+	# La rueda delantera, horquilla, luz y puños giran sobre la misma columna.
+	add_child(_direccion)
+	_direccion.position = frente
+	ruedas[0].reparent(_direccion, false)
+	ruedas[0].position -= frente
+	for pieza in get_children():
+		if pieza == _palanca or pieza == _timbre or (pieza is MeshInstance3D and pieza.position.z < -.29):
+			pieza.reparent(_direccion, false)
+			pieza.position -= frente
 	if not "--sin-fundir" in OS.get_cmdline_user_args():
 		_fundir(self, "cuadro")
+		_fundir(_direccion, "manubrio")
 		for rueda in ruedas:
 			_fundir(rueda, "rueda")
 		_fundir(pedales, "pedales")
-	add_child(luz)
-	luz.position = Vector3(0, .91, -.57)
+	_direccion.add_child(luz)
+	luz.position = Vector3(0, .91, -.57) - frente
 	luz.rotation.x = -.155
 	luz.spot_range = 15.0
 	luz.spot_angle = 27.0
@@ -284,6 +297,7 @@ func subir() -> bool:
 	j.descanso.reiniciar()
 	montado = true
 	n.velocity = Vector3.ZERO
+	j.nico.centrar_bici()
 	j.nico.velocidad_bici = 6.5
 	j.nico.subiendo_bici = true
 	j.nico.enfocar = false
@@ -297,12 +311,19 @@ func subir() -> bool:
 	return true
 
 
-func _seguir():
+func _seguir(dt: float):
 	var pose: Transform3D = j.nico.global_transform
 	pose.origin -= pose.basis.z * .2
 	pose.origin.y += .009
-	var giro := clampf(-j.nico.direccion_marcha().x * j.nico.velocity.length() * .014, -.08, .08)
-	pose.basis = pose.basis.rotated(pose.basis.z, giro)
+	var avance: float = -j.nico.velocity.dot(pose.basis.z)
+	var direccion: float = j.nico.manubrio
+	var peso := smoothstep(.4, 6.5, absf(avance))
+	_direccion.rotation.y = -direccion * lerpf(.45, .17, peso)
+	_balance = lerpf(_balance, -direccion * .105 * peso, 1. - exp(-8. * dt))
+	pose.basis = pose.basis.rotated(pose.basis.z, _balance)
+	var intensidad: float = j.nico.intensidad_balanceo if j.nico.balanceo and not j.nico.enfocar else 0.
+	var vaiven := .011 * sin(_cadencia) if j.nico.direccion_marcha().z < 0. else 0.
+	j.nico.cam.position.x = lerpf(j.nico.cam.position.x, (vaiven - _balance * .52) * intensidad, 1. - exp(-10. * dt))
 	if global_transform != pose:
 		global_transform = pose
 
@@ -322,10 +343,10 @@ func _montar(dt: float):
 	n.global_rotation.y = lerp_angle(_rumbo, _inicio.basis.get_euler().y, fase)
 	rotation.z = .14 * _lado * arco
 	var cam: Camera3D = j.nico.cam
-	cam.rotation.x = lerpf(_mirada.x, -.24, fase)
+	cam.rotation.x = lerpf(_mirada.x, -.18, fase) - .105 * arco * (j.nico.intensidad_balanceo if j.nico.balanceo else 0.)
 	var balanceo: float = j.nico.intensidad_balanceo if j.nico.balanceo else 0.0
 	cam.position.x = _lado * .069 * arco * balanceo
-	cam.position.y = lerpf(_mirada.y, j.nico.altura - .14, fase) - .1 * arco * balanceo
+	cam.position.y = lerpf(_mirada.y, j.nico.altura - .14, fase) - .085 * arco * balanceo
 	if _subida >= 1.0:
 		j.nico.subiendo_bici = false
 		global_transform = _inicio
@@ -335,6 +356,9 @@ func bajar():
 	if not montado:
 		return
 	montado = false
+	j.nico.centrar_bici()
+	_direccion.rotation.y = 0.
+	_balance = 0.
 	j.nico.cam.position.x = 0.0
 	_golpe = 0.0
 	_palanca.rotation.y = 0.0
@@ -393,12 +417,15 @@ func paso(dt: float):
 		return
 	var avance: float = (p - _antes).dot(-j.nico.basis.z)
 	_antes = p
-	_seguir()
+	_seguir(dt)
 	if is_zero_approx(avance):
 		return
 	for rueda in ruedas:
 		rueda.rotate_x(-avance / .33)
-	pedales.rotate_x(-avance / .78)
+	if avance <= 0. or j.nico.direccion_marcha().z >= 0.:
+		return
+	_cadencia = fposmod(_cadencia + avance / .78, TAU)
+	pedales.rotation.x = -_cadencia
 	_cadena -= absf(avance)
 	if _cadena < 0 and absf(avance) > dt * .4:
 		_cadena = 3.4

@@ -31,8 +31,9 @@ const ZONAS := [
 	["ruta", Vector3(-6, 1.7, -21.5), Vector3(20, 1.4, -23.5)],
 	["ruta_acceso", Vector3(-2.5, 1.7, -13.5), Vector3(-10, 2.5, -20)],
 	["contenedor_salida", Vector3(9.15, 1.7, 2.0), Vector3(14.0, 1.2, 3.4)],
-	["contenedor", Vector3(9.5, 1.7, 2.6), Vector3(10.9, .8, 7.3)],
-	["contenedor_cerca", Vector3(10.2, 1.7, 4.8), Vector3(10.9, .8, 7.3)],
+	["retornables", Vector3(9.5, 1.7, 2.6), Vector3(10.9, .8, 7.3)],
+	["contenedor", Vector3(10., 1.7, -9.95), Vector3(14.6, .8, -5.25)],
+	["contenedor_cerca", Vector3(13.9, 1.7, -7.75), Vector3(14.6, .8, -5.25)],
 ]
 ## En el clímax: tormenta, la caja, el playón, el baño y la luz del contenedor desde la chapa.
 const CLIMAX := [
@@ -41,7 +42,7 @@ const CLIMAX := [
 	["climax_playon", Vector3(.3, 1.7, -5.6), Vector3(2.0, 1.0, -12)],
 	["climax_bano", Vector3(10.0, 1.7, -1.6), Vector3(11.5, 1.0, -3.5)],
 	["climax_deposito", Vector3(6.0, 1.7, 4.0), Vector3(8.4, 1.2, 2.0)],
-	["climax_contenedor", Vector3(9.5, 1.7, 2.6), Vector3(10.9, .8, 7.3)],
+	["climax_contenedor", Vector3(10., 1.7, -9.95), Vector3(14.6, .8, -5.25)],
 ]
 
 var j

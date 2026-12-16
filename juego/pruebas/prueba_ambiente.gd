@@ -117,7 +117,7 @@ func ejecutar():
 				b._subida > .3 and b._subida < .6 and absf(b.rotation.z) > .02, "cuadro inclinado a mitad de subida"
 			)
 	verificar(
-		b._subida == 1.0 and absf(j.nico.cam.rotation.x + .24) < .002 and absf(j.nico.cam.position.x) < .001,
+		b._subida == 1.0 and absf(j.nico.cam.rotation.x + .18) < .002 and absf(j.nico.cam.position.x) < .001,
 		"encuadre estable"
 	)
 	comprobar_asiento(b, inicio)

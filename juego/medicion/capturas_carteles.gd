@@ -23,7 +23,7 @@ const VISTAS := [
 	["descanso", Vector3(-10.4, 1.7, -3.2), Vector3(-10.7, 1.8, 1.3), 42.0],
 	["descanso_atras", Vector3(-10.6, 1.7, 4.6), Vector3(-10.7, 1.9, 1.3), 42.0],
 	["ruta_km", Vector3(-6.6, 1.6, -13.6), Vector3(-7, 1.4, -17), 36.0],
-	["contenedor", Vector3(10.4, 1.6, 4.4), Vector3(10.9, .7, 7.3), 44.0],
+	["contenedor", Vector3(14.1, 1.6, -8.15), Vector3(14.6, .7, -5.25), 44.0],
 	["bocas_tanques", Vector3(6.8, 1.7, -4.4), Vector3(6.8, 0, -6.5), 44.0],
 ]
 

@@ -364,7 +364,7 @@ func preparar_faro(previa: Camera3D):
 	faro.position = Vector3(4.85, .91, -6.57)
 	faro.show()
 	previa.look_at_from_position(Vector3(4.85, 1.48, -6.), Vector3(4.85, 1.24, -7.))
-	for alcance in [4., 12., previa.far]:
+	for alcance in [1., 2., 3., 4., 6., 9., 12., previa.far]:
 		previa.far = alcance
 		await RenderingServer.frame_post_draw
 	if luces and luces.espejo and luces.nivel == "alto":

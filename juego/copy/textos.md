@@ -31,7 +31,7 @@ Del primero me acordaba hasta cuánto había cargado.
 ¡Nico! ¿Venís un segundo?
 
 `encargo.objetivo_hablar_con_sergio`
-Entrá al shop y hablá con Sergio en la caja.
+Entrá al shop y hablá con Sergio en la caja.  [{tecla_celular}] Celular
 
 `encargo.sergio_pide_favor`
 Nico, llamó tu vieja. Dice que no le caigas a las tres a comer, como ayer. ¿Le arrimás esto a la mamá de Laura? Ahí, al lado del teléfono.
@@ -695,7 +695,7 @@ bolsas {bolsas}/3, nuevas {nuevas}/3
 medidos {medidos}/2, anotados {anotados}/2
 
 `lista.nota_ojo`
-Contenedor atrás del depósito. Pileta atrás del mostrador.
+Contenedor al frente, junto al baño. Pileta atrás del mostrador.
 
 `lista.nota_cierre`
 A las dos, atendé por ventanilla.  —S.
@@ -790,8 +790,8 @@ Buscá la caja de reposición en el depósito
 `tareas.ayuda.midiendo`
 Midiendo…
 
-`tareas.ayuda.varilla_esta_playon`
-la varilla está en el playón, junto a las bocas
+`tareas.ayuda.medidores_playon`
+los medidores están en el playón, entre la bici y el baño
 
 `tareas.ayuda.tacho_basura_primero`
 Tacho de basura  ·  primero tirá esta bolsa
@@ -826,7 +826,7 @@ Mantené clic para trapear
 `tareas.ayuda.trapeador_mojado`
 Trapeador mojado
 
-`tareas.varilla_salio_mojada`
+`tareas.lectura_medidor`
 {tanque} · {nivel} m. Lo anoté en la libreta. [{tecla_ronda}]
 
 `tareas.trapeador_estaba_seco`
@@ -1048,14 +1048,14 @@ LIBRO DE GUARDIA
 `relevo.objetivo_medir_tanques`
 Medí los dos tanques del playón. Anotá los niveles en el depósito. {tecla_ronda} Detalles
 
-`relevo.ubicacion_varilla`
-La varilla está en el piso junto a las dos tapas de color, a la derecha del shop. La planilla azul cuelga de la pared del depósito, entrando a la izquierda.
+`relevo.ubicacion_medidores`
+Entre la bici y el baño hay dos tapas en el piso, una verde y una amarilla. Abrí cada una con las manos libres para leer el nivel. La planilla azul cuelga de la pared del depósito, entrando a la izquierda.
 
 `relevo.pista_medicion`
 Medir los dos tanques y anotar los niveles. {tecla_ronda} Detalles
 
 `relevo.pista_planilla`
-Buscá la varilla junto a las tapas de color del playón. {tecla_ronda} Detalles
+Revisá las dos tapas de color en el piso del playón. {tecla_ronda} Detalles
 
 `registro_camioneta.accion_leer_patente`
 Anotar la patente de la camioneta
@@ -2771,6 +2771,88 @@ Me quedé pensando en lo que me preguntaste. Al tipo ése ya lo había visto.
 `vecina.respuesta_procedencia`
 Del lado de la escuela. Llevaba uno de esos chalecos que brillan. Yo pensé que estaba esperando el colectivo.
 
+### En el alambrado de la granja
+
+`corral.nombre`
+Raúl
+
+`corral.saludo`
+¿Me hacés un favor? Quedate de este lado. Si me ven con alguien, se vienen todas al alambre.
+
+`corral.reencuentro`
+Ahí está. ¿Ves la de la oreja blanca? Esa es la que arranca.
+
+`corral.pregunta_a`
+¿Les toca comer?
+
+`corral.pregunta_b`
+¿Se puede cortar por acá a la cantera?
+
+`corral.respuesta_a`
+Recién comieron. Pero el del reparto les tira las hojas de la verdura y ya le conocen la bocina.
+
+`corral.respuesta_b`
+Con la bici, ni loco. Hay un bajo atrás del molino. Parece pasto y es todo agua.
+
+`corral.retoma_a`
+Ahí vienen de nuevo. Escucharon el motor.
+
+`corral.retoma_b`
+Si vas para el cruce, mirá bien por dónde te metés.
+
+`corral.repregunta_a`
+¿Y el verdulero pasa todos los días?
+
+`corral.repregunta_b`
+¿Y los camiones por dónde entran?
+
+`corral.detalle_a`
+Martes y viernes. El viernes trae sandía y me deja un enchastre bárbaro.
+
+`corral.detalle_b`
+Por la huella grande. Cuando sale uno cargado, me tiemblan los vidrios de la cocina.
+
+### En la puerta de la FM
+
+`fm.nombre`
+Marta
+
+`fm.saludo`
+Disculpá, ¿vos sos el de la estación? Me quedaron dos avisos para Sergio.
+
+`fm.reencuentro`
+¿Pudiste avisarle a Sergio?
+
+`fm.pregunta_a`
+¿Qué le digo?
+
+`fm.pregunta_b`
+¿Se escucha bien la radio hasta la ruta?
+
+`fm.respuesta_a`
+Que pase por los recibos. Y que el sábado el partido va a las cuatro, cambiamos el horario.
+
+`fm.respuesta_b`
+Hasta la curva, sí. Después se mete una de Azul. A veces terminás escuchando dos partidos juntos.
+
+`fm.retoma_a`
+Si pasa a la tarde, los recibos se los dejo en el buzón.
+
+`fm.retoma_b`
+El otro día me llamó uno por la interferencia.
+
+`fm.repregunta_a`
+¿Hasta qué hora estás?
+
+`fm.repregunta_b`
+¿Desde dónde llamó?
+
+`fm.detalle_a`
+A las cinco me voy a buscar al nene. Después queda la música grabada.
+
+`fm.detalle_b`
+Desde el teléfono de la cantera. Me gastó todas las monedas en contarme que allá se escucha bárbaro.
+
 ### Tito a la salida del club
 
 `tito.nombre`
@@ -3704,8 +3786,8 @@ vasito de café
 `objeto.jabon_liquido`
 jabón líquido
 
-`objeto.varilla_medicion`
-varilla de medición
+`tareas.ayuda.manos_libres`
+primero soltá lo que tenés en la mano
 
 `objeto.caja_vacia`
 caja vacía
@@ -4876,7 +4958,7 @@ Seguir por la 3
 Derecho al kiosco
 
 `libreta.casa`
-Marzo. Me traje la cama de Azul en la chata de Sergio. Mamá me había dejado el cuarto igual, hasta la calcomanía de Racing en la ventana.
+En marzo cerró el taller de Azul. Sergio me trajo la cama en la chata y al otro día me enseñó a usar el surtidor. Mamá me había dejado el cuarto igual, hasta la calcomanía de Racing en la ventana.
 
 `libreta.familia`
 Llamar a mi hermana a la tarde. Si viene de Azul el domingo, que traiga el ventilador. Acá en lo de mamá, con la chapa, a las ocho ya te cocinás.
@@ -4885,7 +4967,7 @@ Llamar a mi hermana a la tarde. Si viene de Azul el domingo, que traiga el venti
 El gomero anota hasta los parches de bici. A mí me tiene todavía por dos cámaras del invierno pasado.
 
 `libreta.turno`
-Cuando cerró el taller de Azul, hice la cuenta de lo que me quedaba después del alquiler y los dos micros. Once pesos. Esa tarde lo llamé a Sergio por el aviso de la estación.
+Encontré la cuenta que hice en Azul. Después del alquiler y los dos micros me quedaban once pesos. Del otro lado del papel, el número de Sergio y el horario del turno.
 
 `libreta.cinta`
 Las cinco y cuarto. Tenía al tipo a medio metro. Me acuerdo de la mugre que tenía abajo de las uñas y no me acuerdo de la cara.
@@ -4903,7 +4985,7 @@ Nico   /   Cosas mías
 Balde y trapeador en el depósito. Llenar el balde en la pileta de la caja, mojar el trapo y mantener el clic sobre cada mancha.
 
 `libreta.bolsas`
-Llevar las bolsas al contenedor de atrás. Volver a cada tacho vacío y ponerle una nueva.
+Llevar las bolsas al contenedor del frente, junto al baño. Volver a cada tacho vacío y ponerle una nueva.
 
 `libreta.reponer`
 Traer la caja del depósito. Un clic en cada góndola y otro en la heladera.
@@ -4911,6 +4993,18 @@ Traer la caja del depósito. Un clic en cada góndola y otro en la heladera.
 `mapa.titulo`
 > Rótulos impresos y anotaciones a mano sobre el plano. Conviene mantenerlos cortos.
 EL TALA
+
+`mapa.puestos`
+Miel y picadas
+
+`mapa.granja`
+Granja
+
+`mapa.fm`
+FM 97.3
+
+`mapa.club`
+Club
 
 `mapa.ruta`
 RUTA NACIONAL

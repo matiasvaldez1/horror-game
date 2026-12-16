@@ -213,6 +213,24 @@ func pedalear():
 	j.historia.avanzar(200.0)
 	verificar(j.historia.reloj == reloj, "Rubén no espera al ciclista")
 	await captura("faro")
+	# Soltar W deja rodar las ruedas sin mover los pedales. Una frenada corta
+	# detiene la bici sin que arranque marcha atrás.
+	var angulo: float = bici.pedales.rotation.x
+	await physics_frame
+	j.nico.caminar(1. / 60.)
+	p.paso(1. / 60.)
+	verificar(is_equal_approx(angulo, bici.pedales.rotation.x) and j.nico.velocity.z < 0., "rueda libre")
+	for i in 36:
+		await physics_frame
+		j.nico._desplazar(1. / 60., Vector3.BACK, 0.)
+		p.paso(1. / 60.)
+	verificar(absf(j.nico.velocity.z) < .01, "frenar sin retroceder")
+	for i in 12:
+		await physics_frame
+		j.nico._desplazar(1. / 60., Vector3.RIGHT, 0.)
+		p.paso(1. / 60.)
+	verificar(bici._direccion.rotation.y < -.2 and absf(j.nico.rotation.y) < .01, "doblar el manubrio en parado")
+	j.nico.centrar_bici()
 	if DisplayServer.get_name() == "headless":
 		# Pedalear por la banquina sin saltos. El viejo tope lateral cortaba el camino
 		# en x=18 y obligaba a invadir el carril de los camiones.

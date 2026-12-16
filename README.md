@@ -4,7 +4,7 @@ Terror narrativo en primera persona. Ruta 3, provincia de Buenos Aires, noviembr
 
 ## Jugar en Windows
 
-1. [Descargá la demo 2.8.1 para Windows x64 (47 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-El-Desvio-2.8.1-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
+1. [Descargá la demo 2.8.2 para Windows x64 (47 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-El-Desvio-2.8.2-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
 2. Hacé clic derecho en el ZIP y elegí **Extraer todo**. Abrí la carpeta extraída y ejecutá **El Desvío.exe**.
 3. Elegí **Empezar** para una partida nueva o **Continuar El desvío** para retomar. Empezar de nuevo reemplaza la partida anterior.
 

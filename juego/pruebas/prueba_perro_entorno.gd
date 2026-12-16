@@ -65,6 +65,42 @@ func probar():
 	ver(p.oidas.count("vecino") == 1, "no vuelve a ladrar si sigo ahí")
 	j.paseo.bici.montado = false
 	j.desvio.activo = false
+	await pelota_al_inicio(j)
 	print("Perro y entorno · %d fallos" % fallos)
 	await j.apagar_audio_de_prueba()
 	quit(fallos)
+
+
+## En la mañana de la historia, antes de hablar con Sergio. La exploración libre
+## no activa el director del episodio y por sí sola no detecta este bloqueo.
+func pelota_al_inicio(j):
+	j.ui.instantaneo = true
+	await j.desvio.empezar()
+	j.desvio.seguir()
+	var p = j.perro
+	var o = j.objetos
+	ver(j.desvio.fase == "manana" and not p._hay_visita(), "playón libre al empezar")
+	j.nico.position = p.CUCHA + Vector3(.4, .02, 1.4)
+	j.nico.rotation.y = PI
+	j.nico.cam.rotation.x = -.1
+	for i in 10:
+		await physics_frame
+	o.agarrar(p.pelota)
+	for i in 30:
+		await physics_frame
+	ver(p.estado == "espera_tiro", "espera la pelota al inicio, estado " + p.estado)
+	var antes: int = p.ciclos
+	o.carga = .30
+	o.tirar()
+	for i in 6:
+		await physics_frame
+	ver(p.estado == "perseguir", "sale a buscarla al inicio, estado " + p.estado)
+	if p.estado == "perseguir":
+		for i in 1200:
+			if p.ciclos > antes:
+				break
+			await physics_frame
+		ver(p.ciclos > antes and p.pelota.global_position.distance_to(j.nico.position) < 1.8,
+			"devuelve la pelota antes de hablar con Sergio, estado " + p.estado)
+	j.desvio.ir("clio", "cliente", true)
+	ver(p._hay_visita(), "Mariana tiene prioridad sobre la pelota")

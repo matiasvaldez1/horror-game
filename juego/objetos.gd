@@ -440,18 +440,18 @@ func nuevo(
 			b.add_child(m)
 			g.box(b, Vector3(0, -tam.y * .48, 0), Vector3(tam.x * 2.1, .03, tam.x * 2.1), "#2b2b2b")
 			g.cyl(b, Vector3(0, tam.y * .05, 0), tam.x * .55, .06, "#f2f2ea", 10)
-		"escoba", "trapeador", "varilla":
+		"escoba", "trapeador":
 			# Acostada en el piso, el palo sobre X y la cabeza hacia -X.
 			var largo := tam.y
 			var s := BoxShape3D.new()
-			s.size = Vector3(largo, .07, .26 if forma != "varilla" else .04)
+			s.size = Vector3(largo, .07, .26)
 			col.shape = s
-			alto = .07 if forma != "varilla" else .03
+			alto = .07
 			var palo: MeshInstance3D = g.cyl(
 				b,
-				Vector3(.1 if forma != "varilla" else 0.0, 0, 0),
-				.013 if forma != "varilla" else .009,
-				largo * .875 if forma != "varilla" else largo,
+				Vector3(.1, 0, 0),
+				.013,
+				largo * .875,
 				color,
 				6
 			)
@@ -463,10 +463,6 @@ func nuevo(
 				g.box(b, Vector3(-.52, 0, 0), Vector3(.05, .04, .22), "#3c3c3c")
 				for k in 7:
 					g.box(b, Vector3(-.58, 0, -.09 + k * .03), Vector3(.1, .025, .022), "#b9b3a2")
-			else:
-				# Marcas de medida cada diez centímetros.
-				for k in int(largo * 10):
-					g.box(b, Vector3(-largo * .5 + k * .1, 0, 0), Vector3(.006, .02, .02), "#202020")
 		"pelota":
 			var s := SphereShape3D.new()
 			s.radius = tam.x

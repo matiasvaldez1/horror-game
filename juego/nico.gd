@@ -12,6 +12,8 @@ var sentado := false
 ## En metros por segundo. Cero devuelve la marcha a pie.
 var velocidad_bici := 0.0
 var subiendo_bici := false
+var manubrio := 0.
+var _frenado := 0.
 var limite_camino: Callable
 var sensibilidad := .0023
 var distancia := 0.0
@@ -307,14 +309,32 @@ func caminar(dt: float):
 	girar_vista(giro * dt * 1.97 / sensibilidad)
 
 
+func centrar_bici():
+	manubrio = 0.
+	_frenado = 0.
+	_pendiente = Vector2.ZERO
+
+
 func _desplazar(dt: float, marcha: Vector3, velocidad: float):
 	if velocidad_bici > 0.0:
-		# A/D giran el manubrio. La rueda sigue apuntando al frente al doblar.
+		# Primero frena. Sólo recula si se sigue apretando S una vez detenido.
 		var avance := -velocity.dot(transform.basis.z)
-		var meta := velocidad_bici if marcha.z < 0.0 else (-1.1 if marcha.z > 0.0 else 0.0)
-		var freno := 7.4 if avance * meta < 0.0 else (3.9 if meta == 0.0 else 2.35)
-		avance = move_toward(avance, meta, dt * freno)
-		rotate_y(-signf(marcha.x) * dt * 1.55 * clampf(avance, -1.0, 1.0))
+		var rapidez := absf(avance)
+		if marcha.z > 0. and avance <= .01:
+			_frenado += dt
+		else:
+			_frenado = 0.
+		if marcha.z > 0.:
+			avance = move_toward(avance, -1.1 if _frenado > .24 else 0., dt * (8.8 if avance > 0. else 2.6))
+		elif marcha.z < 0.:
+			avance = move_toward(avance, velocidad_bici, dt * lerpf(4., 2.25, smoothstep(1., 5., rapidez)))
+		else:
+			avance = move_toward(avance, 0., dt * (1.15 + .26 * rapidez))
+		# A poca velocidad se puede maniobrar cerrado. En ruta, una corrección
+		# breve no debe desviar a Nico una cuadra entera.
+		manubrio = move_toward(manubrio, signf(marcha.x), dt * (10. if is_zero_approx(marcha.x) else 7.))
+		var giro := lerpf(1.95, 1.12, smoothstep(1.4, velocidad_bici, rapidez))
+		rotate_y(-manubrio * dt * giro * clampf(avance / .8, -1., 1.))
 		velocity.x = -transform.basis.z.x * avance
 		velocity.z = -transform.basis.z.z * avance
 	else:

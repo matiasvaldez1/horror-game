@@ -6,7 +6,17 @@ Desde la raíz, `python3 herramientas/verificar_demo.py` corre la regresión com
 python3 herramientas/verificar_demo.py --solo prueba_desvio prueba_desvio_alcance prueba_desvio_barrio prueba_desvio_casa prueba_celular prueba_libreta prueba_memoria_barrio prueba_feria prueba_perro_entorno prueba_paisaje prueba_tareas prueba_ventanilla prueba_desvio_luz
 ```
 
-## Recorrido de la 2.8
+## Recorrido de la 2.8.2
+
+Elegí **Empezar** para ver el episodio. La exploración libre deja afuera las visitas y los mensajes de la historia. Usá un perfil de prueba si querés conservar una partida previa.
+
+- **10:37, antes de entrar al shop.** Agarrá la pelota de la cucha, mantené el clic y soltalo hacia el playón. Chiquito tiene que traerla. Repetí sentado y durante una visita para comprobar que deja libre el paso.
+- **En la bici.** Alterná el faro con Espacio de día y de noche, dos veces en cada caso. Probá girar parado, soltar W y frenar con S. La bici debe rodar sin mover los pedales. Para retroceder hay que mantener S después de frenar.
+- **Camino al kiosco.** Abrí el mapa con M. Antes del cruce, mirá los puestos a un lado del camino y el corral al otro. Buscá a Raúl junto al alambrado y a Marta frente a la FM durante el día. Hacé una pregunta, despedite y volvé a hablarles. De noche esos dos lugares quedan vacíos.
+- **16:20.** Llevá las bolsas al contenedor municipal frente al baño. Por detrás de la estación quedan los retornables. La salida de servicio debe seguir libre.
+- **19:46.** Mirá las tapas verde y amarilla entre la bici y el baño. Con las manos libres pulsá E en cada una. La tapa se abre, la aguja se estabiliza y la lectura queda en Pendientes. Anotá las dos juntas en la planilla azul del depósito.
+
+### Otros controles del episodio
 
 - Abrí el celular con **C**, contestá el mensaje de mamá, salí y continuá. Entrá a Enviados. Después de las doce de la noche, el historial se puede consultar aun sin señal.
 - En Los Talas, escuchá la chata y hablá con Aníbal al detenerse. Revisá el frasco de miel, probá la picada, dales maíz a las gallinas y volvé a hablar con el abuelo después de jugar con el nieto.
