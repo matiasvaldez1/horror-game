@@ -6211,3 +6211,112 @@ A esta hora está en el kiosco. Llevate la bici. A la vuelta fijate si da tono e
 
 `lito.pibe`
 Pibe
+
+## Carga
+
+`carga.estacion`
+CARGANDO ESTACIÓN
+
+`carga.pueblo`
+CARGANDO EL TALA
+
+`carga.luces`
+PREPARANDO LUCES
+
+`carga.titulo`
+VOLVIENDO AL TÍTULO
+
+`carga.turno`
+CARGANDO PARTIDA
+
+`carga.lista`
+SEÑAL LISTA
+
+## El Tala · Cruces en la calle
+
+`calle.chau`
+Te dejo, nos vemos.
+
+`calle.seguir`
+Dale, nos vemos.
+
+`plaza.nombre`
+Hombre del banco
+
+`plaza.hola`
+Corréte un poquito que ese zurdo le pega con cualquier cosa.
+
+`plaza.otra`
+¿Viste? Ahora dice que la que pegó en el banco vale doble.
+
+`plaza.a`
+¿Es su nieto?
+
+`plaza.ra`
+Sí. Le dije «cinco más y nos vamos». Ya van dos veces que pasan a buscarme a mí.
+
+`plaza.b`
+¿Hasta qué hora se quedan?
+
+`plaza.rb`
+Hasta que prendan las luces. Antes miraba el farol de esa esquina, pero hace como un mes que no anda.
+
+`pedal.nombre`
+Ciclista
+
+`pedal.hola`
+¿Qué hacés? Pará que si freno del todo se me sale la cadena.
+
+`pedal.otra`
+Ahí va de nuevo. ¿Escuchás cómo raspa?
+
+`pedal.a`
+¿Querés que te preste una llave?
+
+`pedal.ra`
+Gracias, tengo. Me falta la tuerca. La perdí por el puente y volví tres veces a buscarla.
+
+`pedal.b`
+¿Cómo está para ir por la cantera?
+
+`pedal.rb`
+Hoy a la mañana pasé bien. A la vuelta había una camioneta cruzada. Tuve que bajar con la bici al hombro.
+
+`vereda.nombre`
+Vecina
+
+`vereda.hola`
+Vos sos el chico de la estación, ¿no? ¿Hoy cierran temprano?
+
+`vereda.otra`
+Decile a Sergio que mañana le llevo el frasco. Él sabe.
+
+`vereda.a`
+Quedo yo a la noche. ¿Necesitaba algo?
+
+`vereda.ra`
+No, era por mi marido. Sale tarde del club y si los ve abiertos se te instala a escuchar el partido.
+
+`vereda.b`
+¿Quién le dijo que cerrábamos?
+
+`vereda.rb`
+El que vino a preguntar a qué hora salía el último micro. Me dijo que después de las diez no iba a quedar nadie en la estación.
+
+`gol.hola`
+¡No vale mano, eh! De acá hasta el árbol es el arco.
+
+`gol.otra`
+Ahora voy nueve a ocho.
+
+`gol.a`
+¿Y contra quién jugás?
+
+`gol.ra`
+Contra mí. Cuando pateo para allá soy Boca. Para acá soy el Rojo, por mi abuelo.
+
+`gol.b`
+¿Siempre venís acá?
+
+`gol.rb`
+Antes jugábamos en la esquina. Pero el otro día uno dobló por la vereda y me hizo pelota la otra. Mirá, ésta es nueva.

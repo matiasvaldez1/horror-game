@@ -142,6 +142,7 @@ class Actor:
 	var mira = null
 	var resortes := {}
 	var parpadeo := 3.0
+	var ultimo_reposo := ""
 	var quieto := ""
 	var quieto_t := 0.0
 	var quieto_dur := 0.0
@@ -601,7 +602,7 @@ func _manojo(padre: Node3D):
 
 func _cara(a: Actor, id: String):
 	var p := Pieza.new()
-	var mujer := id in ["mariana", "vec_kiosquera"]
+	var mujer := id in ["mariana", "vec_kiosquera", "vec_peaton"]
 	var ruben := id == "ruben"
 	var menton := .045 if mujer else .06
 	p.forma(
@@ -691,7 +692,7 @@ func _cara(a: Actor, id: String):
 			Vector3(.009, .178, .119),
 			a.pelo
 		)
-	elif id == "nico":
+	elif id in ["nico", "vec_pibe"]:
 		# Pelo corto con flequillo, patillas y nada de barba: tiene diecinueve.
 		p.forma([[.205, .07, .04, .088], [.232, .055, .03, .08]], a.pelo, 8)
 		for l in [-1, 1]:
@@ -984,15 +985,18 @@ func quitar_campera():
 const QUIETOS := {
 	"don_oscar": [["reloj", "frotar", "manos", "ruta"], Vector2(2.0, 3.4), Vector2(1.0, 3.0)],
 	"viajero": [["peso", "ruta", "reloj"], Vector2(1.8, 2.8), Vector2(1.2, 2.5)],
-	"vec_lito": [["peso", "frotar"], Vector2(2., 3.5), Vector2(2., 4.)],
+	"vec_lito": [["menton", "peso", "bolsillo", "frotar"], Vector2(2., 3.5), Vector2(1.2, 2.4)],
+	"vec_ciclista": [["nada"], Vector2(2., 3.), Vector2(1., 2.)],
+	"vec_banco": [["peso", "nada"], Vector2(2., 3.), Vector2(1., 2.)],
+	"vec_peaton": [["peso", "bolsillo"], Vector2(2., 3.), Vector2(1., 2.)],
 	"vec_pibe": [["peso"], Vector2(.6, .9), Vector2(2., 3.)],
-	"vec_cliente": [["peso", "reloj", "ruta", "frotar"], Vector2(1.7, 3.8), Vector2(1.6, 3.4)],
-	"vec_kiosquera": [["peso", "manos", "apoyar"], Vector2(2.5, 4.6), Vector2(2.2, 4.1)],
+	"vec_cliente": [["correa", "reloj", "ruta", "frotar"], Vector2(1.7, 3.8), Vector2(1.6, 3.4)],
+	"vec_kiosquera": [["anteojos", "manos", "apoyar", "peso"], Vector2(2.5, 4.6), Vector2(2.2, 4.1)],
 	"vec_mecanico": [["peso"], Vector2(2.0, 3.0), Vector2(2.0, 3.0)],
 	"mariana": [["peso", "campera", "ruta", "frotar", "peso", "ruta"], Vector2(1.8, 3.4), Vector2(1.2, 3.0)],
 	"hombre": [["nada", "inclinar", "nada", "fijo"], Vector2(4.5, 7.5), Vector2(4.0, 8.0)],
-	"ruben": [["apoyar", "llaves", "reloj", "peso"], Vector2(2.6, 4.6), Vector2(2.0, 4.5)],
-	"sergio": [["peso", "reloj", "ojos", "peso", "nada"], Vector2(2.4, 4.2), Vector2(2.2, 5.0)],
+	"ruben": [["apoyar", "llaves", "reloj", "peso", "cuello"], Vector2(2.6, 4.6), Vector2(2.0, 4.5)],
+	"sergio": [["cuello", "reloj", "ojos", "peso", "bolsillo"], Vector2(2.1, 3.3), Vector2(1.4, 3.1)],
 	"nico": [["trapear"], Vector2(600, 600), Vector2(.2, .4)],
 	"cliente": [["peso", "reloj", "nada", "peso"], Vector2(2.2, 4.0), Vector2(2.0, 4.5)],
 }
@@ -1898,7 +1902,11 @@ func _elegir(a: Actor, dt: float, libre: bool):
 	var datos: Array = QUIETOS[a.id]
 	var nombres: Array = datos[0]
 	var dur: Vector2 = datos[1]
-	a.quieto = nombres[a.azar.randi() % nombres.size()]
+	var indice := a.azar.randi() % nombres.size()
+	if nombres[indice] == a.ultimo_reposo and a.id != "hombre":
+		indice = (indice + 1) % nombres.size()
+	a.quieto = nombres[indice]
+	a.ultimo_reposo = a.quieto
 	a.quieto_t = 0.0
 	a.quieto_dur = a.azar.randf_range(dur.x, dur.y)
 	a.quieto_lado = -1.0 if a.azar.randf() < .5 else 1.0
@@ -1951,6 +1959,14 @@ func _postura(a: Actor, nombre: String, s: float, lado: float, objetivo = null) 
 			# El torso acompaña un poco hacia donde apunta.
 			var ang := _angulos(a, _apunta(a, objetivo))
 			return [Vector3.ZERO, Vector3(0, clampf(ang.x * .22, -.32, .32), 0), 0.0]
+		"menton":
+			return [Vector3(.16, -.09, .05), Vector3(.046, -.08, 0), -.023]
+		"cuello":
+			return [Vector3(.06, -.16, .14), Vector3(0, -.09, -.05), .03]
+		"correa":
+			return [Vector3(.23, .13, 0), Vector3(.05, .09, -.04), -.022]
+		"bolsillo":
+			return [Vector3(.18, -.17, -.08), Vector3(.064, -.12, .04), -.028]
 		"peso":
 			return [Vector3(0, 0, -.05 * lado), Vector3(0, 0, .035 * lado), .03 * lado]
 		"apoyar":
@@ -2096,6 +2112,20 @@ func _brazo(a: Actor, nombre: String, i: int, s: float, objetivo = null, cual: i
 
 func _manos_charla(a: Actor, i: int, lado: float, gesto: String, t: float, gw: float):
 	match gesto:
+		"cuello", "menton", "correa", "bolsillo":
+			if i != 1:
+				return
+			var punto: Vector3
+			match gesto:
+				"menton":
+					punto = a.cabeza.transform * Vector3(.035 * cos(4. * t), .028, .147)
+				"cuello":
+					punto = a.cabeza.transform * Vector3(.119, -.027 + .022 * sin(9. * t), -.022)
+				"correa":
+					punto = Vector3(.12, .414 + .06 * sin(PI * smoothstep(.45, 1.35, t)), .2)
+				"bolsillo":
+					punto = Vector3(.216, -.015 + .034 * sin(8. * t), .117)
+			_alcanzar(a, i, gw, punto, Vector3(1., -.86, .22))
 		"visera", "anteojos", "sacar_lluvia":
 			if i != 1:
 				return
@@ -2469,6 +2499,8 @@ func _animar(a: Actor, dt: float):
 			var punto_mopa := MANGO_ARRIBA.lerp(MANGO_ABAJO, .14 if i == 0 else .32)
 			_alcanzar(a, i, qw, a.cuerpo.to_local(a.mopa.to_global(punto_mopa)), Vector3(lado * .5, -1, -.2))
 		else:
+			if qw > 0.:
+				_manos_charla(a, i, lado, reposo, a.quieto_t, qw * (1. - gw) * (1. - a.voz))
 			# El jugador puede avanzar antes de que termine el gesto. Soltar primero la pose anterior.
 			if pw > 0:
 				_manos_charla(a, i, lado, a.previo, a.previo_t, pw)

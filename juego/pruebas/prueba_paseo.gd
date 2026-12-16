@@ -179,7 +179,7 @@ func pedalear():
 	var bici = p.bici
 	await vista(Vector3(3.43, 0, -6.1), bici.area.global_position)
 	usar("bici")
-	verificar(bici.montado and j.nico.velocidad_bici > 0 and bici.luz.visible, "subir con luz")
+	verificar(bici.montado and is_equal_approx(j.nico.velocidad_bici, 6.5) and bici.luz.visible, "subir con luz")
 	tecla(KEY_SPACE)
 	verificar(not bici.luz.visible, "apagar faro")
 	tecla(KEY_SPACE)

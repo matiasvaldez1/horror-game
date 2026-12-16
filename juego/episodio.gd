@@ -415,6 +415,19 @@ func jugar():
 
 
 func elegir_modo(opcion: String):
+	if j.carga:
+		return
+	if ui.instantaneo or DisplayServer.get_name() == "headless" or opcion in [Copy.t("portada.ajustes"), Copy.t("portada.salir")]:
+		_entrar_modo(opcion)
+		return
+	j.abrir_carga()
+	await j.carga.tramo(Copy.t("carga.turno"), .2)
+	_entrar_modo(opcion)
+	await j.carga.tramo(Copy.t("carga.lista"), 1.)
+	j.cerrar_carga()
+
+
+func _entrar_modo(opcion: String):
 	if opcion in [Copy.t("desvio.inicio"), Copy.t("desvio.continuar")]:
 		j.desvio.empezar(opcion == Copy.t("desvio.continuar"))
 		return
@@ -1045,6 +1058,8 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 		gente.expresion(actor, cara[0], cara[1], cara[2])
 	var seguido: bool = j.conversacion.empezar(actor)
 	var voz: String = {"vec_kiosquera": "mariana", "vec_mecanico": "diego", "vec_cliente": "ruben", "vec_barrendero": "ruben", "vec_lito": "ruben"}.get(actor, actor)
+	if actor.begins_with("vec_"):
+		voz = {"vec_banco": "ruben", "vec_peaton": "mariana", "vec_ciclista": "diego", "vec_pibe": "nico"}.get(actor, voz)
 	if accion in ["paseo_llamada", "paseo_direccion"]:
 		voz = "mariana"
 	if voz == "don_oscar": voz = "diego"

@@ -66,12 +66,28 @@ var espera := .0
 var pausa := false
 var prueba := false
 var _giro_contado := false
+var carga: CanvasLayer
+
+
+func abrir_carga():
+	process_mode = Node.PROCESS_MODE_DISABLED
+	carga = preload("res://carga.gd").new()
+	add_child(carga)
+
+
+func cerrar_carga():
+	carga.cerrar()
+	carga = null
+	process_mode = Node.PROCESS_MODE_INHERIT
 
 
 func _ready():
 	get_tree().auto_accept_quit = false
 	Marca.titular_ventana(get_window())
 	prueba = depurar("--prueba") or depurar("--historia")
+	if not prueba and DisplayServer.get_name() != "headless" and not get_tree().has_meta(&"tn_ensayo"):
+		abrir_carga()
+		await carga.tramo(Copy.t("carga.estacion"), .08)
 	vista.size = Vector2i(576, 324)
 	vista.own_world_3d = true
 	vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -106,6 +122,8 @@ func _ready():
 	# Chiquito, el perro del playón. Necesita los objetos (la pelota) y el auto ya armados.
 	mundo.add_child(perro)
 	perro.build(self)
+	if carga:
+		await carga.tramo(Copy.t("carga.pueblo"), .43)
 	# El campo de enfrente, la ruta y el Paraje El Tala. Con --sin-afueras queda el mundo de antes (para medir).
 	if not "--sin-afueras" in OS.get_cmdline_user_args():
 		afueras = preload("res://afueras.gd").new()
@@ -178,9 +196,15 @@ func _ready():
 			dev.montar(self)
 	else:
 		call_deferred("probar")
-	precalentar()
 	_separar_habitaciones()
 	_acortar_letras()
+	if carga:
+		await carga.tramo(Copy.t("carga.luces"), .81)
+		await precalentar()
+		await carga.tramo(Copy.t("carga.lista"), 1.)
+		cerrar_carga()
+	else:
+		precalentar()
 
 
 ## Los argumentos de prueba (--prueba, --historia) solo cuentan en el editor y en los builds de depuración:
@@ -471,6 +495,10 @@ func pista():
 
 
 func _notification(what):
+	if carga:
+		if what == NOTIFICATION_WM_CLOSE_REQUEST:
+			get_tree().quit()
+		return
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
 		# Telemetría: cerró la ventana con la historia en curso (abandono, no fin).
 		if historia.activo and not historia.ensayo and historia.sesion != "":
@@ -991,7 +1019,11 @@ func salir(reiniciar := false):
 	sonido.apagar()
 	# La portada que sigue no toma la E de quien venía pasando carteles.
 	get_tree().set_meta(&"tn_gracia_portada", reiniciar)
-	await get_tree().create_timer(.12).timeout
+	if reiniciar and DisplayServer.get_name() != "headless":
+		abrir_carga()
+		await carga.tramo(Copy.t("carga.titulo"), .04)
+	else:
+		await get_tree().create_timer(.12).timeout
 	if reiniciar:
 		get_tree().reload_current_scene()
 	else:

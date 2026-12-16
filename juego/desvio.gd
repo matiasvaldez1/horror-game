@@ -770,7 +770,7 @@ func texto(id: String) -> String:
 		var especial: String = alba.texto(id)
 		if especial != "":
 			return especial
-	if vida and (id == "vec_lito" or (id == "vec_cliente" and vida.garita)):
+	if vida and (vida.calle.charlas.has(id) or id == "vec_lito" or (id == "vec_cliente" and vida.garita)):
 		return Copy.t("ruta2.hablar")
 	if vida and vida.atiende(id):
 		return vida.prompt()

@@ -65,7 +65,41 @@ func probar():
 		if derecha and juego.pelota.position.x < 59.:
 			vuelta = true
 	ver(vuelta and juego.chico.raiz.visible, "dos pases completos")
+	# Cuatro encuentros, dos ramas y una segunda visita. El reloj de la
+	# historia y el objetivo no dependen del orden en que se hagan.
+	var calle = d.vida.calle
+	var saludos := []
+	for id in ["vec_pibe", "vec_banco", "vec_ciclista", "vec_peaton"]:
+		var actor = j.gente._actores[id]
+		if id == "vec_ciclista":
+			calle.recorrido = 21.
+			n.position = Vector3(50, 0, 63)
+		elif id == "vec_peaton":
+			n.position = Vector3(54.6, 0, 55)
+		calle._process(DT)
+		n.position = actor.raiz.position + Vector3(1.35, 0, .34)
+		await apuntar(id)
+		usar(id)
+		ver(h.quien == id and j.ui.opciones.size() == 3, "charla " + id)
+		var pregunta: String = j.ui.opciones[0]
+		ver(not saludos.has(pregunta), "preguntas propias")
+		saludos.append(pregunta)
+		resp()
+		resp()
+		ver(d.leer().datos.get(id, false), "recuerda " + id)
+		usar(id)
+		resp(1)
+		resp()
+		ver(d.paso == "sobre" and j.ui.modo == "", "se puede seguir después de " + id)
+	n.position = Vector3(51, 0, 64)
+	var inicio: Vector3 = calle.bici.position
+	for i in 45:
+		j.gente._process(DT)
+		calle._process(DT)
+	ver(calle.bici.position.distance_to(inicio) > 1., "retoma el pedaleo")
+	ver(not calle.peaton.camino.is_empty(), "la vecina sigue caminando")
 	d.ir("vial", "vial")
+	ver(not calle.bici.visible and not calle.banco.raiz.visible and not calle.peaton.raiz.visible, "se vacía el pueblo")
 	d.atender()
 	ver(j.ui.opciones.has(Copy.t("lito.beto")), "la pista habilita la pregunta a Beto")
 	resp(2)

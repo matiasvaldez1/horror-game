@@ -33,6 +33,8 @@ func montar(juego):
 	j.gente.ocultar("vec_lito")
 	add_child(picadito)
 	picadito.montar(j)
+	add_child(calle)
+	calle.montar(j)
 	_casilla()
 	_patio()
 	add_child(_hojas)
@@ -70,6 +72,7 @@ func fase(id: String):
 	if not _tender.visible:
 		j.gente.ocultar("vec_lito")
 	picadito.dia(_tender.visible)
+	calle.dia(id in ["manana", "pueblo", "regreso", "turno"])
 	_pregunta = false
 	_saludo = false
 	if turno:
@@ -276,6 +279,7 @@ func saludar() -> bool:
 
 
 const CASA = preload("res://casa_lito.gd")
+var calle := preload("res://calle.gd").new()
 var garita := false
 var _lito: Personas.Actor
 var picadito := preload("res://picadito.gd").new()
@@ -302,6 +306,9 @@ func _vecindario(dt: float):
 
 func barrio(id: String) -> bool:
 	var d = j.desvio
+	if calle.charlas.has(id):
+		calle.hablar(id)
+		return true
 	if id == "af_viajes" and not d.datos.get("cuaderno_lito", false):
 		d.datos.cuaderno_lito = true
 		d.guardar()
@@ -317,6 +324,9 @@ func barrio(id: String) -> bool:
 
 
 func responder_barrio(nodo: String, i: int):
+	if nodo.begins_with("barrio_vec_"):
+		calle.responder(nodo.trim_prefix("barrio_"), i)
+		return
 	if nodo == "barrio_fin" or i == 2:
 		return
 	var d = j.desvio

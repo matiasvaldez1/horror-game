@@ -973,7 +973,13 @@ func bucle(id: String, nodo: Node3D, db: float, radio := 2.0) -> AudioStreamPlay
 
 
 ## Quién pone el cuerpo a cada voz de los diálogos (la de Rubén también es la del camionero).
-const CUERPOS := {"mariana": ["mariana"], "hombre": ["hombre"], "ruben": ["ruben", "cliente", "vec_barrendero", "vec_lito", "vec_cliente"], "diego": ["sergio"]}
+const CUERPOS := {
+	"mariana": ["mariana", "vec_peaton", "vec_kiosquera"],
+	"hombre": ["hombre"],
+	"ruben": ["ruben", "cliente", "vec_barrendero", "vec_lito", "vec_cliente", "vec_banco"],
+	"diego": ["sergio", "vec_ciclista", "vec_mecanico"],
+	"nico": ["vec_pibe"]
+}
 
 
 # Pip de voz para el texto letra por letra. Si quien habla está detrás de un vidrio o de una pared, llega
@@ -1003,7 +1009,11 @@ func voz_tapada(quien: String) -> float:
 	var j = _juego()
 	if j:
 		var actores: Dictionary = j.gente.get("_actores")
-		for id in CUERPOS.get(quien, []):
+		# Hay varias personas a la vista con el mismo timbre de voz.
+		var cuerpos: Array = CUERPOS.get(quien, [])
+		if j.historia.quien in cuerpos:
+			cuerpos = [j.historia.quien]
+		for id in cuerpos:
 			if actores.has(id) and actores[id].raiz.visible:
 				oc = oclusion(j.gente.cabeza_global(id), _oyente())
 				break

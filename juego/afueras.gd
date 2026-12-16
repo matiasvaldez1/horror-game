@@ -1223,16 +1223,25 @@ func _casa(
 		for d in [-1, 1]:
 			_pt(
 				t,
-				Vector3(0, alto + .55, d * fondo * .26),
+				Vector3(0, alto + .615, d * fondo * .26),
 				Vector3(ancho + .5, .1, fondo * .6),
 				"#6a3426",
 				Basis(Vector3.RIGHT, .4 * d)
 			)
-			# Corte oblicuo hasta la cumbrera. La mitad inferior queda dentro de la casa.
+			# El hastial continúa la pared de cada extremo. Su borde inferior
+			# queda dentro del muro de 16 cm, nunca del lado del comedor.
 			var corte := Basis.IDENTITY
 			corte.z.y = -tan(.4) * d
-			_pt(t, Vector3(0, alto - .08, d * 1.4), Vector3(ancho - .025, 1.35, 2.8), color, corte)
-		_pt(t, Vector3(0, alto + 1.17, 0), Vector3(ancho + .58, .115, .19), "#894531")
+			var medio := fondo * .5
+			var altura := tan(.4) * medio
+			for lado in [-1, 1]:
+				_pt(
+					t,
+					Vector3(lado * (ancho * .5 - .075), alto - .01, d * medio * .5),
+					Vector3(.13, altura + .06, medio),
+					color, corte
+				)
+		_pt(t, Vector3(0, alto + 1.29, 0), Vector3(ancho + .58, .115, .19), "#894531")
 	else:
 		_pt(t, Vector3(0, alto + .08, .1), Vector3(ancho + .5, .08, fondo + .5), CHAPA, Basis(Vector3.RIGHT, .05))
 	# Puerta, ventana con postigos y un umbral.

@@ -60,7 +60,7 @@ func _retirar():
 
 
 func _process(dt: float):
-	if j.pausa:
+	if j.pausa or (j.historia.quien == ID and j.ui.modo == "dialogo"):
 		return
 	if j.nico.position.distance_squared_to(CENTRO) > 32. * 32.:
 		if visible:
@@ -72,8 +72,9 @@ func _process(dt: float):
 		t = 0.
 		tiro = false
 		j.gente.ubicar(ID, CENTRO + Vector3.LEFT * 3.25, PI / 2.)
-		chico.area.collision_layer = 0
 		pelota.position = CENTRO + Vector3(-2.93, RADIO, -.07)
+	if not tiro:
+		chico.rumbo = sentido * PI / 2.
 	t += dt
 	if not tiro and t > .95:
 		var golpe := minf((t - .95) / .48, 1.)
@@ -98,10 +99,9 @@ func _process(dt: float):
 			vertical = -vertical * .48 if vertical < -.5 else 0.
 		pelota.position = CENTRO + Vector3(sentido * (x - 2.93), RADIO + altura, sentido * .07 * (2. * u - 1.))
 		if t >= .34 and chico.camino.is_empty():
-			if u >= 1.:
+			if chico.raiz.position.distance_to(CENTRO + Vector3(sentido * 3.25, 0, 0)) < .1:
 				sentido *= -1.
 				tiro = false
 				t = 0.
 			else:
 				j.gente.andar(ID, [CENTRO + Vector3(sentido * 3.25, 0, 0)], 2.35, -sentido * PI / 2.)
-				chico.area.collision_layer = 0

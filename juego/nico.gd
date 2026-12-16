@@ -312,7 +312,7 @@ func _desplazar(dt: float, marcha: Vector3, velocidad: float):
 		# A/D giran el manubrio. La rueda sigue apuntando al frente al doblar.
 		var avance := -velocity.dot(transform.basis.z)
 		var meta := velocidad_bici if marcha.z < 0.0 else (-1.1 if marcha.z > 0.0 else 0.0)
-		var freno := 5.5 if avance * meta < 0.0 else (2.9 if meta == 0.0 else 2.0)
+		var freno := 7.4 if avance * meta < 0.0 else (3.9 if meta == 0.0 else 2.35)
 		avance = move_toward(avance, meta, dt * freno)
 		rotate_y(-signf(marcha.x) * dt * 1.55 * clampf(avance, -1.0, 1.0))
 		velocity.x = -transform.basis.z.x * avance

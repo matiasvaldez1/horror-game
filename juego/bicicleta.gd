@@ -36,7 +36,7 @@ func tubo(a: Vector3, b: Vector3, r: float, color: String, padre: Node3D = self)
 	t.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
 
 
-func montar(juego):
+func montar(juego, de_vecino := false):
 	j = juego
 	g = j.g
 	position = ORIGEN
@@ -115,6 +115,8 @@ func montar(juego):
 	luz.light_energy = 4.2
 	luz.light_specular = .06
 	luz.hide()
+	if de_vecino:
+		return
 	area = g.action(self, Vector3(0, .63, 0), Vector3(.58, 1.15, 1.61), "bici", Copy.t("paseo.subir"))
 
 
@@ -196,7 +198,7 @@ func subir() -> bool:
 	j.descanso.reiniciar()
 	montado = true
 	n.velocity = Vector3.ZERO
-	j.nico.velocidad_bici = 5.6
+	j.nico.velocidad_bici = 6.5
 	j.nico.subiendo_bici = true
 	j.nico.enfocar = false
 	_subida = 0.0
