@@ -5432,7 +5432,7 @@ Me engancho toda con esto. Pará, voy a dejar el tubo acá. Si escuchás que ati
 ¿Y usted cómo sabe que anoto los autos?
 
 `ruta2.prueba`
-Te veo desde acá. Agarrás la birome, te sacás la tapita con los dientes y después anotás. Con la del Clio hiciste lo mismo.
+Te vas a tragar la tapita de la birome, Nico. Hoy, cuando anotaste a la del Clio, casi te la tragás.
 
 `ruta2.prueba1`
 Espere acá.

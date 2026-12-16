@@ -65,6 +65,7 @@ var _permite := Callable()
 const MASCARA := """
 shader_type spatial;
 uniform sampler2D foto : source_color, filter_nearest;
+uniform float capucha = 0.0;
 uniform float cejas = 0.0;
 uniform float ceno = 0.0;
 uniform float mandibula = 0.0;
@@ -87,7 +88,9 @@ void fragment() {
 		uv -= vec2(mirada.x / .17, -mirada.y / .22) * clamp(1.0 - dot(d, d), 0.0, 1.0);
 	}
 	vec4 color = texture(foto, uv);
-	ALBEDO = color.rgb;
+	// La capucha corta la luz de la marquesina sobre los ojos.
+	float sombra = smoothstep(.042, .107, lugar.y + abs(lugar.x) * .19);
+	ALBEDO = color.rgb * mix(1.0, mix(.052, .003, sombra), capucha);
 	ALPHA = color.a;
 	ALPHA_SCISSOR_THRESHOLD = .5;
 	ROUGHNESS = .95;
@@ -198,6 +201,7 @@ class Actor:
 	var cejas := 0.0
 	var ceno := 0.0
 	var cejas_nodo: Node3D
+	var encapuchado := false
 	var cara: ShaderMaterial
 	var cara_antes := Vector4(INF, 0, 0, 0)
 	var mirada_antes := Vector2(INF, 0)
@@ -2319,6 +2323,9 @@ func _animar(a: Actor, dt: float):
 	# Doblado, la cabeza compensa a medias: mira el piso al recoger y adelante al salir del auto.
 	cabeza.x += .11 * lluvia
 	cabeza.x -= baja.z * (.2 if reposo == "recoger" else .6)
+	if a.encapuchado:
+		cabeza.x += .14 * (1.0 - a.marcha)
+		cabeza.z *= .22
 	# Límites del cuello, por más que se sumen mirada y gesto.
 	cabeza = Vector3(clampf(cabeza.x, -.72, .75), clampf(cabeza.y, -1.24, 1.24), clampf(cabeza.z, -.34, .34))
 	a.cabeza.rotation = _resorte(a, "cabeza", cabeza, dt, 2.4, .8)
@@ -2394,7 +2401,7 @@ func _animar(a: Actor, dt: float):
 		a.llavero.rotation = _resorte(a, "llavero", hamaca, dt, 1.7, .3)
 	if a.rebote:
 		var charla := maxf(v, 1.0 if a.mira != null else 0.0)
-		var energia: float = RELLENO[a.id] * (.3 + .7 * charla)
+		var energia: float = 0.0 if a.encapuchado else RELLENO[a.id] * (.3 + .7 * charla)
 		# Bajo los tubos de la caja ya le llega luz a la cara. El relleno de la
 		# marquesina le borraba la nariz a Mariana mientras pedía el despertador.
 		if a.id == "mariana":

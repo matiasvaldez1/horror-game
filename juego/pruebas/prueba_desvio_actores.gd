@@ -231,6 +231,15 @@ func ejecutar():
 		revisar(paso_cantera == fila[1] and paso_kiosco != fila[1], "toma el camino correcto")
 	for id in Actores.VISITAS:
 		puesta.fase(id, true)
+		var noche: bool = id in ["amenaza", "decision"]
+		revisar(puesta._capucha.visible == noche and puesta._piloto.visible == noche, "piloto bajo la lluvia")
+		revisar(j.gente._actores.hombre.encapuchado == noche, "sombra sólo durante el asedio")
+		if id == "amenaza":
+			revisar(not puesta._piel.is_empty() and not puesta._gorra.visible, "sin piel iluminada ni gorra")
+			revisar(not is_same(j.gente._actores.hombre.mira, j.nico.cam), "primero mira la planilla")
+			for k in 82:
+				pasar()
+			revisar(is_same(j.gente._actores.hombre.mira, j.nico.cam), "levanta la vista")
 		revisar(puesta.listo() and j.gente._actores[puesta.interlocutor()].raiz.visible, "retoma sin repetir llegada")
 		revisar(not puesta.auto_actual.get_node("Faros").visible, "los faros no quedan encendidos")
 	puesta.fase("decision", true)
@@ -257,6 +266,9 @@ func ejecutar():
 	revisar(puesta.estado == "" and not puesta.auto_actual, "amanecer con el playón libre")
 	puesta.fase("")
 	revisar(not puesta.auto_actual and not puesta._chaleco.visible and not puesta._gorra.visible, "restaura vestuario")
+	revisar(not j.gente._actores.hombre.encapuchado and not puesta._capucha.visible, "sin sombra al salir")
+	for m in puesta._piel:
+		revisar(m.material_override == j.gente._material, "recupera el material de día")
 	print("ACTORES DESVÍO | fallos ", fallos)
 	await j.apagar_audio_de_prueba()
 	quit(int(fallos > 0))

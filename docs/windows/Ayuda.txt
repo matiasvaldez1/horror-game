@@ -1,0 +1,44 @@
+MADRUGADA | Ayuda para Windows
+=============================
+
+EL JUEGO NO ABRE
+1. Extraé el ZIP completo en una carpeta local y abrí El Desvío.exe desde ahí.
+   Si ves project.godot en lugar del ejecutable, tenés el código fuente.
+2. Usá Windows 10 u 11 de 64 bits (x64). El juego usa OpenGL. Si aparece un
+   error gráfico, actualizá el controlador de video y reiniciá la PC.
+3. El ejecutable no está firmado por un editor. Si Windows te advierte sobre
+   el archivo, comprobá su origen. Si tenés dudas, pedí otra copia.
+4. Los recursos van dentro del EXE. Si te pide un PCK, volvé a extraer el ZIP.
+   Si sigue fallando, descargá una copia nueva.
+
+PANTALLA NEGRA O JUEGO LENTO
+Probá F11 para alternar ventana y pantalla completa. En Ajustes elegí calidad
+Baja. Si no llegás al menú, cerrá el juego
+y renombrá ajustes.cfg a ajustes-anteriores.cfg en la carpeta indicada abajo.
+Así se regeneran los ajustes sin borrar las partidas.
+
+GUARDADO Y CAMBIO DE PC
+Cerrá el juego. Presioná Win + R, pegá esta ruta y apretá Enter.
+
+%APPDATA%\Godot\app_userdata\Turno Noche
+
+El nombre de la carpeta es el mismo para los dos episodios.
+  turno02.cfg.desvio   El Desvío
+  turno02.cfg          Turno Noche
+  ajustes.cfg          preferencias de esta PC
+  ritmo.csv            registro local de tiempos y eventos de la partida
+
+Para retomar en otra PC, abrí y cerrá el juego allí una vez. Hacé una copia
+de respaldo de sus partidas si ya existían. Con el juego cerrado, copiá los
+archivos de los episodios desde la PC anterior a la misma carpeta de destino.
+Desde macOS, el origen es ~/Library/Application Support/Godot/app_userdata/Turno Noche/
+Los ajustes de pantalla conviene configurarlos de nuevo en la otra PC.
+
+El juego guarda puntos de reanudación. Al terminar El Desvío se elimina el
+punto de ese episodio. Empezar una partida nueva reemplaza la anterior.
+
+SI ENCONTRÁS UN PROBLEMA
+Anotá la versión, el episodio, la hora del reloj del juego y qué estabas
+haciendo. Podés adjuntar una captura de pantalla de Windows.
+Si el juego se cierra, revisá si hay un archivo logs\godot.log dentro de la
+carpeta de guardado. Revisá su contenido antes de compartirlo.

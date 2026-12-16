@@ -1770,19 +1770,19 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## personas
 
-- `personas.nombre.mariana` — juego/copy/textos.md:2866 — juego/personas.gd:316<br>
+- `personas.nombre.mariana` — juego/copy/textos.md:2866 — juego/personas.gd:320<br>
   Mariana
-- `personas.nombre.hombre` — juego/copy/textos.md:2869 — juego/desvio_actores.gd:115, juego/desvio_actores.gd:127, juego/desvio_micro.gd:71, juego/personas.gd:318<br>
+- `personas.nombre.hombre` — juego/copy/textos.md:2869 — juego/desvio_actores.gd:165, juego/desvio_actores.gd:177, juego/desvio_micro.gd:71, juego/personas.gd:322<br>
   el hombre
-- `personas.nombre.ruben` — juego/copy/textos.md:2872 — juego/personas.gd:327<br>
+- `personas.nombre.ruben` — juego/copy/textos.md:2872 — juego/personas.gd:331<br>
   Rubén
-- `personas.nombre.sergio` — juego/copy/textos.md:2875 — juego/personas.gd:336<br>
+- `personas.nombre.sergio` — juego/copy/textos.md:2875 — juego/personas.gd:340<br>
   Sergio
-- `personas.nombre.camionero` — juego/copy/textos.md:2878 — juego/personas.gd:347<br>
+- `personas.nombre.camionero` — juego/copy/textos.md:2878 — juego/personas.gd:351<br>
   el camionero
-- `personas.nombre.nico` — juego/copy/textos.md:2881 — juego/personas.gd:357<br>
+- `personas.nombre.nico` — juego/copy/textos.md:2881 — juego/personas.gd:361<br>
   Nico
-- `personas.prompt.hablar` — juego/copy/textos.md:2884 — juego/personas.gd:424<br>
+- `personas.prompt.hablar` — juego/copy/textos.md:2884 — juego/personas.gd:428<br>
   Hablar con {nombre}
 
 ## afueras
@@ -3146,7 +3146,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
   1 mensaje  /  Mamá
 - `ruta2.madre` — juego/copy/textos.md:4954 — juego/desvio.gd:795<br>
   Pasá por lo de Elvira. Preguntale si me guardó la revista…
-- `ruta2.chapa` — juego/copy/textos.md:4961 — juego/desvio.gd:831, juego/desvio_actores.gd:199<br>
+- `ruta2.chapa` — juego/copy/textos.md:4961 — juego/desvio.gd:831, juego/desvio_actores.gd:250<br>
   Anotar la patente de la camioneta
 - `ruta2.hablar` — juego/copy/textos.md:4964 — juego/desvio.gd:808, juego/desvio.gd:837<br>
   Hablar
@@ -3453,7 +3453,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - `ruta2.exige1` — juego/copy/textos.md:5431 — juego/desvio.gd:1521, juego/desvio.gd:1531<br>
   ¿Y usted cómo sabe que anoto los autos?
 - `ruta2.prueba` — juego/copy/textos.md:5434 — juego/desvio.gd:1534<br>
-  Te veo desde acá. Agarrás la birome, te sacás la tapita c…
+  Te vas a tragar la tapita de la birome, Nico. Hoy, cuando…
 - `ruta2.prueba1` — juego/copy/textos.md:5437 — juego/desvio.gd:1534<br>
   Espere acá.
 - `ruta2.fin1` — juego/copy/textos.md:5440 — juego/desvio.gd:1767<br>
@@ -3493,7 +3493,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## visita
 
-- `visita.correrse` — juego/copy/textos.md:5493 — juego/desvio_actores.gd:517<br>
+- `visita.correrse` — juego/copy/textos.md:5493 — juego/desvio_actores.gd:587<br>
   Me tuve que correr para dejarlo pasar.
 
 ## ruta2

@@ -48,6 +48,10 @@ var etapa := ""
 var _gente
 var _chaleco: MeshInstance3D
 var _gorra: MeshInstance3D
+var _sombra := StandardMaterial3D.new()
+var _piel: Array[MeshInstance3D] = []
+var _piloto: MeshInstance3D
+var _capucha: MeshInstance3D
 var _vidrio: Material
 var _visita := ""
 var _id := ""
@@ -85,6 +89,11 @@ func montar(juego):
 
 func _reparto():
 	var a = _gente._actores.hombre
+	_sombra.albedo_color = Color("#100f0f")
+	_sombra.roughness = 1.
+	for m in a.cabeza.find_children("*", "MeshInstance3D", true, false):
+		if m.material_override == _gente._material:
+			_piel.append(m)
 	var p := Personas.Pieza.new()
 	p.forma(
 		[[.042, .249, .18], [.22, .232, .18], [.338, .244, .193], [.488, .249, .145], [.55, .132, .125]], "#dc5c20", 10
@@ -107,6 +116,47 @@ func _reparto():
 	p.forma([[.182, .108, .093, .121], [.194, .109, .094, .121]], "#474937", 10)
 	p.frente(0, .224, .134, .043, .027, "#f29d43")
 	_gorra = p.terminar(a.cabeza, _gente._material)
+	# La abertura del piloto deja ver sólo una tira del chaleco.
+	p = Personas.Pieza.new()
+	p.forma([[-.045, .266, .209], [.19, .257, .207], [.37, .264, .211],
+		[.492, .254, .167], [.56, .131, .136]], "#202b2c", 12)
+	p.forma([[.47, .182, .167], [.64, .157, .16]], "#192224", 12)
+	p.panel(Vector3(-.014, .15, .208), Vector3(-.061, .45, .208),
+		Vector3(.061, .45, .208), Vector3(.014, .15, .208), "#874427")
+	p.frente(0, .335, .21, .081, .025, "#898972")
+	p.frente(0, .296, .213, .008, .302, "#171c1b")
+	for lado in [-1, 1]:
+		p.frente(lado * .148, .325, .18, .115, .019, "#7b8278")
+	_piloto = p.terminar(a.cuerpo, _gente._material)
+	# Tres costuras longitudinales. La tela avanza sobre la frente y se
+	# recoge contra el cuello. La cara interior se ve al mirar desde abajo.
+	var tela: StandardMaterial3D = _gente._material.duplicate()
+	tela.cull_mode = BaseMaterial3D.CULL_DISABLED
+	p = Personas.Pieza.new()
+	var perfil := [
+		# altura, abertura, profundidad, ancho, nuca
+		[-.074, .041, .153, .165, -.151], [.038, .072, .147, .145, -.154],
+		[.122, .083, .168, .139, -.145], [.173, .064, .19, .134, -.139],
+		[.201, .0, .205, .125, -.128]
+	]
+	for lado in [-1, 1]:
+		var anterior := []
+		for f in perfil:
+			var borde := Vector3(lado * f[1], f[0], f[2])
+			var fila := [borde - Vector3(lado * .012, 0, .036), borde,
+				Vector3(lado * f[3], f[0], .038), Vector3(lado * f[3] * .8, f[0], f[4] * .7),
+				Vector3(0, f[0], f[4])]
+			if not anterior.is_empty():
+				for i in 4:
+					p.panel(anterior[i], fila[i], fila[i+1], anterior[i+1],
+						["#11181a", "#263033", "#1d2628", "#182125"][i])
+			anterior = fila
+		var alto := Vector3(0, .292, .012)
+		for i in range(1, 4):
+			p.tri(anterior[i], alto, anterior[i+1], "#293335")
+	_capucha = p.terminar(a.cabeza, tela)
+	_piloto.hide()
+	_capucha.hide()
 	_gente._capas(a)
 	_chaleco.hide()
 	_gorra.hide()
@@ -183,8 +233,9 @@ func fase(id: String, instantaneo := false):
 		return
 	_visita = id
 	_id = interlocutor()
-	_chaleco.visible = id in VIALES
-	_gorra.visible = id in VIALES
+	_abrigo(id in ["amenaza", "decision"])
+	_chaleco.visible = id in VIALES and not _piloto.visible
+	_gorra.visible = _chaleco.visible
 	var tipo := "vial" if id in VIALES else id
 	auto_actual = Autos.armar(j.g, tipo, _vidrio)
 	add_child(auto_actual)
@@ -219,7 +270,19 @@ func _salir_sergio():
 	_sergio_sale = true
 
 
+func _abrigo(lluvia: bool):
+	var a = _gente._actores.hombre
+	_piloto.visible = lluvia
+	_capucha.visible = lluvia
+	for m in _piel:
+		m.material_override = _sombra if lluvia else _gente._material
+	a.encapuchado = lluvia
+	if a.cara:
+		a.cara.set_shader_parameter("capucha", 1. if lluvia else 0.)
+
+
 func _limpiar():
+	_abrigo(false)
 	asedio.limpiar()
 	en_puerta = false
 	en_lateral = false
@@ -292,6 +355,8 @@ func _esperar(avisar: bool):
 		_gente.expresion(_id, .00083, .00017, true)
 		# No dejar que el seguimiento libre lo arrastre a otro paño de vidrio.
 		_gente.reposo(_id, "vidrio")
+		if _visita == "amenaza":
+			_gente.mirar(_id, Vector3(.86, 1.05, 2.6))
 	elif _visita == "familia":
 		_gente.mirar(_id, auto_actual.to_global(Vector3(.32, 1.1, .77)))
 		_gente.gesto(_id, "retrovisor")
@@ -316,10 +381,15 @@ func _esperar(avisar: bool):
 func _espera_viva():
 	var a = _gente._actores[_id]
 	if a.habla:
+		if _visita == "amenaza" and not is_same(a.mira, j.nico.cam):
+			_gente.mirar(_id, j.nico.cam)
 		_volver_en = 0.
 		_mirar_en = _reloj + 3.6
 		return
 	if _visita in ["amenaza", "decision"]:
+		# Primero sigue la mano que escribe. Al oír a Nico alza la vista.
+		if _visita == "amenaza" and etapa == "amenaza" and _reloj < 2.1:
+			return
 		# Después de pedir la hoja busca ver qué está haciendo Nico junto a la caja.
 		# Sólo una vez, al perder de vista a Nico tras el mostrador.
 		if etapa == "decision" and not _asomado and j.nico.position.z > .8 and j.ui.modo == "":

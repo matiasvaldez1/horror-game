@@ -1,0 +1,29 @@
+CONTROLES
+---------
+
+  WASD y mouse ............ caminar y mirar (Ajustes permite cambiar las teclas)
+  Ctrl .................... agacharte (mantené la tecla)
+  Shift ................... apurar el paso
+  E o clic ................ usar o agarrar lo que está en el centro
+  Clic sostenido .......... cargar el tiro y soltar, o limpiar con la herramienta
+  Clic derecho ............ acercar un objeto o volver a llevarlo al costado
+  R ....................... usar lo que tenés en la mano (tomar mate, sacudir…)
+  Q ....................... dejarlo con cuidado
+  Z / X, Shift + rueda .... girarlo
+  En la foto de Elvira .... F para acercar o alejar, X para darla vuelta
+  T ....................... enderezarlo
+  I o 0 ................... abrir los bolsillos. Elegí con clic, 1 o 2
+  Con el bolsillo lleno ... sacá el objeto o cambialo por el que tenés en la mano
+  En una silla ............ R para tomar mate o fumar con las manos libres
+  Espacio ................. levantarte de la silla o cambiar la luz de la bici
+  En bici ................. W para pedalear, S para frenar, E para bajar
+  R o clic derecho en bici . tocar el timbre
+  Con la caja del depósito . un clic en cada góndola y otro en la heladera
+  C ....................... sacar o guardar el celular
+  Tab ..................... consultar el turno y las anotaciones
+  M o F6 .................. abrir y cerrar el croquis de El Tala en El desvío
+  Esc ..................... pausa (créditos en Más opciones)
+  F11 ..................... pantalla completa
+
+En Ajustes hay brillo, sensibilidad, campo visual, balanceo de la cámara,
+líneas de TV, tamaño de letra, volumen por canal y calidad (Alta, Media, Baja).

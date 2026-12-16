@@ -79,9 +79,11 @@ leeme="$destino/LEEME.txt"
 python3 - "$raiz/herramientas/LEEME-jugador.txt" "$leeme" "$version" "$linea_opinion" \
 	"$(texto portada.autor)" "$(texto portada.desarrollo)" <<'PY'
 import sys
+from pathlib import Path
 plantilla, salida, version, opinion, autor, desarrollo = sys.argv[1:]
 t = open(plantilla, encoding="utf-8").read()
-t = t.format(version=version, opinion=opinion, autor=autor, desarrollo=desarrollo)
+controles = (Path(plantilla).resolve().parents[1] / "docs/windows/Controles.txt").read_text(encoding="utf-8").strip()
+t = t.format(controles=controles, version=version, opinion=opinion, autor=autor, desarrollo=desarrollo)
 # Windows abre el LEEME con el Bloc de notas: fin de línea CRLF y BOM para los acentos.
 open(salida, "w", encoding="utf-8-sig", newline="\r\n").write(t)
 PY
@@ -90,16 +92,12 @@ nombre="MADRUGADA-El-Desvio-$version"
 carpeta="MADRUGADA - El Desvío $version"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-for so in macOS Windows; do
-	mkdir -p "$tmp/$so/$carpeta"
-	cp "$leeme" "$tmp/$so/$carpeta/LEEME.txt"
-done
+mkdir -p "$tmp/macOS/$carpeta"
+cp "$leeme" "$tmp/macOS/$carpeta/LEEME.txt"
 ditto "$app" "$tmp/macOS/$carpeta/El Desvío.app"
-cp "$exe" "$tmp/Windows/$carpeta/El Desvío.exe"
-rm -f "$destino/$nombre-macOS.zip" "$destino/$nombre-Windows.zip"
-# ditto conserva la firma y los permisos del .app; el de Windows es un zip común.
+rm -f "$destino/$nombre-macOS.zip"
 ditto -c -k --sequesterRsrc --keepParent "$tmp/macOS/$carpeta" "$destino/$nombre-macOS.zip"
-(cd "$tmp/Windows" && zip -qr -X "$destino/$nombre-Windows.zip" "$carpeta")
+python3 "$raiz/herramientas/windows.py" --exe "$exe" --destino "$destino"
 
 echo
 echo "Paquetes de la $version en $destino"
