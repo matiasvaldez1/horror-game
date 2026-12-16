@@ -3,6 +3,7 @@ extends RefCounted
 ## El largo, el techo y la carga hacen reconocible cada silueta aun sin ver la patente.
 const Copy = preload("res://copy.gd")
 const DATOS := {
+	"feria": ["SDT 562", "#377675", .87, 2.04, 1.67, .34],
 	"movil": ["FBD 264", "#233853", .83, 2.05, 1.42, 1.31],
 	# Dominio, chapa, semiancho, semilargo, techo, final del habitáculo.
 	"vial": ["VDL 731", "#e26922", .87, 2.04, 1.67, .34],

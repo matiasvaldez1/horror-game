@@ -39,6 +39,14 @@ func ejecutar():
 	a = d.ambiente
 	a.contexto._azar.seed = 24
 	d.ir("turno", "limpiar", true)
+	var b = j.paseo.bici
+	j.nico.position = b.position + Vector3.RIGHT * .62
+	ver(b.subir() and not b.luz.visible, "de día el faro no se prende al subir")
+	b.alternar_faro()
+	b.paso(.7)
+	ver(b.luz.visible, "el interruptor manual prevalece de día")
+	b.bajar()
+	ver(not b.luz.visible, "el faro se apaga al bajar")
 	j.nico.position = Vector3(-2.9, 0, 1)
 	j.sonido.radio.prendida(true)
 	j.sonido.radio.estacion(0)
@@ -94,7 +102,6 @@ func ejecutar():
 	d.datos.advertida = true
 	d.ir("buscar", "casilla", true)
 	var c = d.ruta.casilla
-	var b = j.paseo.bici
 	b.position = Vector3(96., 0., 30.)
 	j.nico.position = b.position + Vector3.RIGHT * .62
 	ver(b.subir(), "subir a la bici afuera de la casilla")

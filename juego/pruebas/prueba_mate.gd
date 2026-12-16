@@ -496,7 +496,7 @@ func tomar_y_lavar():
 	for v in m._yerba_vis.mesh.get_faces():
 		cima = maxf(cima, v.y)
 	verificar(cima < .039 and cima > .03, "la montañita no tapa la boca (%.3f)" % cima)
-	for c in m.mate.get_children():
+	for c in m.mate.get_meta(&"vista_mano").get_children():
 		if c is MeshInstance3D and c.mesh is CylinderMesh and c.position.y > .03 and c != m._agua_vis:
 			verificar(false, "sigue habiendo una tapa sobre la boca")
 	# Sin cebar, R explica y la ayuda dice qué falta.

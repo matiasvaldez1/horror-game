@@ -6,6 +6,7 @@ var g
 var _rng := RandomNumberGenerator.new()
 var _batches := {}
 var _crt: SubViewport
+var cinta_crt
 var _senal: ShaderMaterial
 var _grabando := false
 var _pos_monitor: Vector3
@@ -24,24 +25,36 @@ var lugares: Array = []
 var _mallas := {}
 
 
-func build(geometry) -> void:
+func build(geometry, carga = null) -> void:
 	g = geometry
 	_rng.seed = 412
 	_counter()
 	_register()
 	_monitor()
+	if carga:
+		_crt.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_phone()
 	_coffee()
 	_radio()
+	if carga:
+		await carga.paso(0.14)
 	_drinks()
+	if carga:
+		await carga.paso(0.15)
 	_gondolas()
+	if carga:
+		await carga.paso(0.16)
 	_freezer()
 	_cigarrera()
 	_posters()
-	_afiches()
+	if carga:
+		await carga.paso(0.17)
+	await _afiches(carga)
 	_reloj_redondo()
 	_banderines()
 	_finish_batches()
+	if carga:
+		await carga.paso(0.175)
 	g.fundir(self)
 
 
@@ -769,7 +782,7 @@ func _cinta(n: Node3D, x, y, giro) -> void:
 	c.rotation.z = giro
 
 
-func _afiches() -> void:
+func _afiches(carga) -> void:
 	var n: Node3D
 	# Pared este, al lado de la heladera de helados.
 	_afiche("kilmes", 4.926, 1.86, 0.45, ESTE, 0.74, 1.0, 0.012)
@@ -777,11 +790,15 @@ func _afiches() -> void:
 	n = _afiche("fernet", 4.926, 1.82, 4.25, ESTE, 0.56, 0.78, -0.02)
 	_cinta(n, -0.25, 0.37, 0.5)
 	_cinta(n, 0.25, 0.37, -0.4)
+	if carga:
+		await carga.paso(.171)
 	# Pared oeste, sobre las góndolas.
 	_afiche("manaus", -4.926, 1.95, -1.25, OESTE, 0.84, 0.58, 0.015)
 	_afiche("playadita", -4.926, 1.9, 0.35, OESTE, 0.52, 0.72, -0.018)
 	# Pared oeste, detrás del mostrador: donde se venden los cigarrillos.
 	_afiche("marlburro", -4.926, 1.86, 3.4, OESTE, 0.58, 0.82)
+	if carga:
+		await carga.paso(.172)
 	# Pared del fondo, sobre la caja.
 	n = _afiche("no_se_fia", -0.55, 1.7, 4.926, FONDO, 0.5, 0.3, -0.03)
 	_cinta(n, 0, 0.15, 0.0)
@@ -789,6 +806,8 @@ func _afiches() -> void:
 	n = _afiche("camionero", 1.95, 2.62, 4.926, FONDO, 2.6, 0.34, 0.006)
 	_cinta(n, -1.27, 0.15, 0.6)
 	_cinta(n, 1.27, -0.15, 0.6)
+	if carga:
+		await carga.paso(.173)
 	# Depósito: el afiche que alguien se trajo de un recital.
 	_afiche("pulgas", 8.476, 1.65, 3.5, ESTE, 0.52, 0.74, 0.02)
 	# Pared de afuera, al lado de la vidriera: la cartelera del pueblo.
@@ -801,6 +820,8 @@ func _afiches() -> void:
 	_hoja(tira, "suspendido", 0.48, 0.09, 0.0)
 	n = _afiche("chiquito", -2.75, 1.5, -4.074, FONDO, 0.32, 0.42, 0.03)
 	_cinta(n, 0, 0.2, 0.1)
+	if carga:
+		await carga.paso(.174)
 	# Un volante de búsqueda que quedó tapado a medias por otro.
 	_afiche("se_busca", -3.0, 2.1, -4.074, FONDO, 0.36, 0.48, -0.015)
 	n = _afiche("falcon", -2.85, 1.96, -4.082, FONDO, 0.34, 0.42, 0.035)
@@ -826,6 +847,9 @@ func _connect_feed(screen: MeshInstance3D) -> void:
 	_crt.add_child(lens)
 	lens.look_at(Vector3(2.53, 0.86, -7.07))
 	lens.current = true
+	# También se graba al rebobinar. La placa y los controles se dibujan aparte.
+	cinta_crt = preload("res://cinta.gd").new()
+	cinta_crt.montar(_crt, true)
 	var shader := Shader.new()
 	shader.code = """
 shader_type spatial;
@@ -857,6 +881,7 @@ func _process(delta: float) -> void:
 		return
 	_elapsed += delta
 	if _elapsed >= 1.0 / 6.0:
+		_elapsed = 0.0
 		# En Compatibility, cada refresco del CRT puede proyectar las luces de su cámara
 		# sobre el asfalto cuando la vista principal mira hacia el campo. La pantalla
 		# apunta a +Z. Desde atrás sólo hace falta dibujar si estamos grabando la visita.
@@ -870,7 +895,6 @@ func _process(delta: float) -> void:
 			)
 		):
 			return
-		_elapsed = 0.0
 		_crt.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 

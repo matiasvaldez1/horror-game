@@ -268,8 +268,7 @@ func entrada(e: InputEvent, inventario: bool) -> bool:
 	elif k == KEY_R or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT):
 		bici.tocar_timbre()
 	elif k == KEY_SPACE:
-		bici.luz.visible = not bici.luz.visible
-		bici.optica.material_override = j.g.material("#ffedc6", 1.8 if bici.luz.visible else 0.0)
+		bici.alternar_faro()
 	elif e is InputEventMouseMotion:
 		j.nico.mirar(e.screen_relative)
 	return true

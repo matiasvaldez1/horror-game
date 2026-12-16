@@ -34,7 +34,7 @@ Del primero me acordaba hasta cuánto había cargado.
 Entrá al shop y hablá con Sergio en la caja.
 
 `encargo.sergio_pide_favor`
-Nico, antes de que te vayas a comer. ¿Le arrimás esto a la mamá de Laura? Se lo prometí para ayer. Ahí, al lado del teléfono.
+Nico, llamó tu vieja. Dice que no le caigas a las tres a comer, como ayer. ¿Le arrimás esto a la mamá de Laura? Ahí, al lado del teléfono.
 
 > Elegís una de las tres preguntas. Después de cada una figura lo que contesta Sergio.
 
@@ -77,15 +77,170 @@ Llevar las fotos al kiosco de Elvira. [M] Mapa
 `encargo.pista_camino`
 El kiosco está en El Tala. Salí a la ruta y seguí a la derecha. [M] Mapa
 
-`mensaje_mama.titulo`
-1 mensaje  /  Mamá
-
 `mensaje_mama.revista`
 Pasá por lo de Elvira. Preguntale si me guardó la revista.
 
 Y llamame cuando salgas. No vuelvas en la bici si llueve.
 
 Mamá
+
+### El celular de Nico · 14 y 15 de noviembre
+
+`movi.avisar`
+{nombre}   ·   Mensaje nuevo   [{tecla_celular}]
+
+`movi.perdida`
+Mamá   ·   Llamada perdida   [{tecla_celular}]
+
+`movi.hermana`
+Vero
+
+`movi.rocio`
+Rocío
+
+`movi.mama`
+Mamá
+
+`movi.sergio`
+Sergio
+
+`movi.taller`
+Nico, quedó tu caja de tubos en el taller. El viernes le damos la llave al dueño. ¿Te la mando con Vero?
+
+`movi.hermana_azul`
+El domingo voy en el de las 9. No me hagas llevar el ventilador en el micro, te lo pido por favor.
+
+`movi.lluvia`
+Se voló la chapa del lavadero. Ya la ató Raúl. Avisame cuando salgas y le digo que te busque.
+
+`movi.promesa`
+Me dijiste que me ibas a llamar. Estoy despierta. No salgas solo.
+
+`movi.amanecer`
+Ya llamé a tu hermana. Te espero en la cocina, venite como estés.
+
+`movi.revista`
+Le pregunto a Elvira. Guardame un plato.
+
+`movi.bici`
+Voy en la bici de Sergio. Antes de salir te llamo.
+
+`movi.herramientas`
+Dásela a Vero. Fijate abajo, tiene un doble fondo.
+
+`movi.buscar`
+Dejala en lo de mi hermana. El sábado voy a Azul.
+
+`movi.ventilador`
+Entonces traeme hielo.
+
+`movi.micro`
+Te espero en la parada. Avisame al pasar la cantera.
+
+`movi.espero`
+Que me espere. Me falta cerrar.
+
+`movi.quedo`
+Me quedo acá hasta que afloje.
+
+`movi.bien`
+Estoy bien, ma. Ya voy.
+
+`movi.llamar_mama`
+—¿Nico? Pará que bajo la tele. ¿Comiste algo? Cuando salgas haceme una perdida, ¿sí?
+
+`movi.llamar_vero`
+—¿Te llegó lo que te mandé? Pará, me quedé sin monedas para el micro. Te llamo de casa.
+
+`movi.llamar_rocio`
+—¿Hola? Ah, Nico. Por un segundo pensé que era el teléfono del taller. Qué costumbre, ¿no?
+
+`movi.llamar_sergio`
+Después del tono, deje su mensaje.
+
+`movi.inicio`
+Mensajes
+
+`movi.salida`
+Enviados
+
+`movi.agenda`
+Contactos
+
+`movi.historial`
+Perdidas
+
+`movi.responder`
+Responder
+
+`movi.leer`
+Leer
+
+`movi.abrir`
+Abrir
+
+`movi.enviar`
+Enviar
+
+`movi.llamar`
+Llamar
+
+`movi.atras`
+Atrás
+
+`movi.cerrar`
+Salir
+
+`movi.vacio`
+Sin registros
+
+`movi.red`
+Sin servicio
+
+`movi.enviado`
+Mensaje enviado
+
+`movi.fallo`
+Sin señal. No se pudo comunicar. Los mensajes guardados siguen disponibles.
+
+`movi.ayuda`
+↑ ↓  Elegir     [{tecla_usar}]  Aceptar     ←  Atrás     [{tecla_celular}]  Guardar
+
+`movi.marcar_casa`
+Llamar a casa
+
+`movi.despierta`
+Nico, ¿por qué me llamás de la estación? Tengo el teléfono acá al lado desde las once.
+
+`movi.dormida`
+¿Hola? ¿Nico? No, no dormía. Pará que prendo la luz.
+
+`movi.contar`
+Ma, ya viene la policía. Cerrá con llave. Después te explico.
+
+`movi.callar`
+Me voy a demorar con la caja. Era para avisarte.
+
+`movi.luz`
+¿Y vos estás adentro? Haceme el favor de poner el pasador, Nicolás. Te espero levantada.
+
+`movi.desconfiar`
+Vos la caja la hacés en diez minutos. Bueno. Dejo la luz de afuera prendida.
+
+`movi.cuelgo`
+Te tengo que cortar, ma.
+
+`movi.copia`
+Mamá cayó a la comisaría con la otra chomba en una bolsa. La que tenía puesta se la habían quedado para la causa.
+
+`movi.auto`
+Mi vieja se quedó en la parada hasta que me vio bajar. Cuando me abrazó me di cuenta de que había salido en pantuflas.
+
+`movi.cartel`
+A mamá le dije que se había hecho tarde. A la mañana siguiente compró el diario antes que yo.
+
+
+### Las fotos del cumpleaños
 
 `foto_cumple.controles`
 [F] Acercar   [X] Dar vuelta
@@ -102,7 +257,7 @@ Los seis de Julián. Club El Tala.
 ### 11:05 · Elvira recibe el sobre en el kiosco
 
 `kiosco.elvira_recibe_fotos`
-¡Al fin las fotos! Mirá cómo salió mi nieto. ¿Le ves la boca toda roja? Cuando trajeron la torta ya se había comido las cerezas.
+¡Nico! ¿Así que te tenemos de vuelta por acá? A ver las fotos. Mirá cómo salió mi nieto. ¿Le ves la boca toda roja? Cuando trajeron la torta ya se había comido las cerezas.
 
 > Elegís un tema. Si preguntás por la revista, la charla sigue por el club. Si preguntás por la camioneta o por el hombre, sigue por la cantera.
 
@@ -238,6 +393,15 @@ Acordate de darle el vuelto.
 
                    — Cacho
 
+`regreso.almuerzo`
+Mamá me espera a comer frente a la plaza. Puedo pasar antes de volver. [M] Mapa
+
+`regreso.sergio_almuerzo`
+Con Cacho dimos vuelta la oficina buscando esa llave. ¿Comiste? Te guardé media milanesa.
+
+`regreso.nico_almuerzo`
+Pasé por casa. Guardámela para la noche, que a las cuatro vuelvo.
+
 `regreso.nota_patente`
 Gomería · VDL 731. Dos cubiertas usadas, a cuenta de la cantera.
 
@@ -250,12 +414,235 @@ Ah, mirá dónde la puso. Con Cacho dimos vuelta la oficina buscando esa llave. 
 `regreso.nico_se_despide`
 Me voy a casa. A las cuatro estoy de vuelta.
 
+
+### 12:00 · La casa frente a la plaza
+
+> Almuerzo opcional de Nico. Si pasa antes de hacer el llamado todavía no están los fideos.
+
+`casa.mama`
+Mamá
+
+`casa.numero`
+128
+
+`casa.accion_puerta`
+Golpear la puerta de casa
+
+`casa.cerrada`
+Tenía la llave en el otro pantalón.
+
+`casa.temprano`
+¡Ahí vas a pisar! Recién pasé el trapo. ¿Te quedás? Todavía no puse el agua.
+
+`casa.antes_de_comer`
+Me falta un mandado. A la vuelta paso.
+
+`casa.saludo`
+¿Te lavaste las manos? Mirá el cuello que tenés. ¿Qué hiciste, te metiste abajo de un auto?
+
+`casa.reencuentro`
+Te tapé el plato con otro plato. Cuidado que está caliente.
+
+`casa.acepto`
+Es grasa de la cadena. ¿Me servís?
+
+`casa.cambiarse`
+¿Dónde me dejaste la otra chomba?
+
+`casa.chomba`
+En tu cama. Puse el bolso encima porque con la ventana abierta se me vuela todo.
+
+`casa.ya_vuelvo`
+Bancame que voy a ver.
+
+`casa.apurado`
+Tengo que volver a la estación, ma.
+
+`casa.vianda`
+Bueno, comé algo allá. Y traeme el táper que quedó en la heladera de Sergio. El cuadrado, el de la tapa celeste.
+
+`casa.plato`
+Mirar el plato
+
+`casa.accion_almorzar`
+Almorzar con mamá
+
+`casa.accion_sobremesa`
+Quedarse a charlar
+
+`casa.comida`
+Pasame el queso. Ah, te llamó una chica de Azul. Rocío, me dijo. Yo le dije que a esta hora ya estabas.
+
+`casa.taller`
+¿Te dijo si volvieron a abrir el taller?
+
+`casa.hambre`
+¿Me dejás comer un segundo?
+
+`casa.turno`
+¿Y vos le dijiste dónde trabajo?
+
+`casa.vuelve_taller`
+No, hijo. Quedaron tus llaves en un cajón. Me preguntó si te las arrimaba el domingo. Yo le dije que sí.
+
+`casa.hambre_mama`
+Comé, comé. Te iba a decir que el domingo te trae las herramientas. Y que hoy dejé el reloj en la mesita, por si vas a dormir la siesta.
+
+`casa.horario`
+Le dije que estabas con Sergio. ¿Qué querías que le dijera? Si hasta con la chomba puesta te cruzó en el colectivo.
+
+`casa.noche`
+No pongas el despertador. Hoy me toca la noche.
+
+`casa.preocupa`
+¿Otra vez me dejaste la luz del pasillo prendida?
+
+`casa.bici`
+¿Con lo que se viene? Anoche junté la ropa a las corridas. Cuando salgas llamame al fijo. Si llueve, ni se te ocurra volver pedaleando.
+
+`casa.acordate`
+La dejé para que no te lleves el aparador por delante. ¿Me hacés un favor? Llamame cuando salgas. Con lluvia la bici queda allá.
+
+`casa.prometo`
+Te llamo. Si llueve le pido a Sergio que me alcance.
+
+`casa.no_prometo`
+No me esperes despierta. Voy viendo.
+
+`casa.levanto`
+Al primer ring corto y te llamo yo. Así no te gastás el crédito.
+
+`casa.vecina`
+Después te quejás de que pregunto. La de enfrente sabe a qué hora llegás antes que yo.
+
+`casa.un_rato`
+¿Quedó algo para el postre?
+
+`casa.adios`
+Me voy, ma. Dejame la luz.
+
+`casa.pan`
+Duraznos en lata. Abrila vos que al abrelatas le falta una patita. El plato chico es para mí.
+
+`casa.otra`
+Dejá el almíbar en la lata que después lo uso para el bizcochuelo.
+
+`casa.pregunta_azul`
+¿Rocío te preguntó si me quedaba acá?
+
+`casa.pregunta_sabado`
+¿Qué es esa bolsa de ropa del pasillo?
+
+`casa.telefono`
+Me preguntó si todavía dormías en la piecita. Qué sé yo qué le contaste vos. ¿Te da cosa que sepa?
+
+`casa.verguenza`
+Tengo veinticuatro años y vos me estás lavando la ropa.
+
+`casa.azul`
+Le había dicho que conseguí algo en Azul.
+
+`casa.sueldo`
+Y vos me pagaste la garrafa el jueves. La chomba lavátela, si querés. Hay jabón blanco atrás de la canilla.
+
+`casa.rotiseria`
+Entonces llamala antes del domingo. No me hagas andar acordándome de qué le dije a quién.
+
+`casa.feria`
+Es para la feria de la escuela. Dejé afuera el buzo de Racing. Tenía una entrada cosida adentro del bolsillo, ¿puede ser?
+
+`casa.hermana`
+Es de mi hermana. ¿Viene el domingo?
+
+`casa.helado`
+La cosí yo. Papá me la iba a tirar.
+
+`casa.visita`
+Tu hermana dice que sí. Va a venir en el de las diez y cuarto. Anotátelo porque después me la dejás sola en la parada.
+
+`casa.chocolate`
+Y mirá si te lo tiraba yo. Guardalo donde no tenga que andar revisando cada cosa que doy.
+
+`casa.despedida`
+Andá que después te ponés a correr con la bicicleta y llegás todo transpirado. Ah, y el táper, Nico. El celeste.
+
+`casa.foto`
+Mirar la foto de la heladera
+
+`casa.foto_nota`
+Necochea, enero del 96.
+
+Papá sacó la foto con el dedo arriba del lente. Mi hermana se había cortado sola el flequillo y mamá la obligó a quedarse con la gorra hasta para entrar al agua.
+
+`casa.tele`
+Tocar la perilla del televisor
+
+`casa.tele_nota`
+El tres se veía mejor dejando la perilla a mitad de camino entre el dos y el tres.
+
+El control seguía en la bolsa de plástico en la que había venido.
+
+`casa.ventilador`
+Prender el ventilador
+
+`casa.apagar`
+Apagar el ventilador
+
+`casa.ventilador_nota`
+En el dos hacía caminar la base. En el uno zafaba, si le doblabas un cartón y se lo ponías abajo de la pata.
+
+`casa.herramientas`
+Abrir la caja de tubos
+
+`casa.taller_nota`
+Del ocho al veintidós. Faltaba el trece.
+
+Siempre lo llevaba en el bolsillo del mameluco. El último día lo dejé en el taller, en la mesa donde Rocío hacía las facturas.
+
+`casa.bolso`
+Revisar el bolso de Azul
+
+`casa.bolso_nota`
+Hacía ocho meses que había vuelto de Azul y tenía el bolso a medio desarmar.
+
+Entre la chomba y un jean encontré dos boletos y la llave del departamento que alquilaba. Había devuelto una sola copia.
+
+`casa.carta`
+Leer las cuentas de marzo
+
+`casa.carta_nota`
+Última quincena .......... $ 305
+Pieza .................... $ 230
+Micros ................... $  64
+
+Quedan once.
+
+Sergio me pasa a buscar el viernes con la chata. Sacarle las patas a la cama antes.
+
+`casa.racing`
+Mirar la calcomanía
+
+`casa.racing_nota`
+A los trece la pegué por adentro. Desde la calle se leía al revés.
+
+Cuando quise llevármela a Azul le traté de despegar la R y me quedó la marca de la uña en el vidrio.
+
+`casa.cuaderno`
+Abrir el cuaderno de la escuela
+
+`casa.cuaderno_nota`
+Viaje de egresados, 1999. Comisión de rifas.
+
+Le vendí seis números al de la gomería. Se ganó la bicicleta roja y me la vendió en dos cuotas. Todavía tenía el mismo timbre.
+
+
+
 ## Tarde
 
 ### 16:20 · Preparar el shop
 
 `turno.relato_nico`
-Mi vieja me dejó la chomba en el respaldo de la silla. Todavía estaba húmeda. Me la puse igual, que ya eran las cuatro.
+A los veinticuatro volví a dormir en la cama de una plaza. Ese día mi vieja me dejó la chomba en el respaldo de la silla. Me la puse húmeda. Sergio ya me había llamado dos veces.
 
 `turno.objetivo_preparar_shop`
 Dejá listo el shop. En {tecla_ronda} tenés la lista de Sergio.
@@ -440,22 +827,7 @@ Mantené clic para trapear
 Trapeador mojado
 
 `tareas.varilla_salio_mojada`
-La varilla salió mojada hasta {nivel} m. Tanque de {tanque}.
-
-`tareas.planilla_tanques.r1`
-1,83 m
-
-`tareas.planilla_tanques.r2`
-1,38 m
-
-`tareas.planilla_tanques.r3`
-0,92 m
-
-`tareas.planilla_tanques`
-¿Cuánto marcaba la varilla en el tanque de {tanque}?
-
-`tareas.tache_numero_no`
-Taché el número. No era eso. Lo tenía anotado en la mano. [{tecla_ronda}]
+{tanque} · {nivel} m. Lo anoté en la libreta. [{tecla_ronda}]
 
 `tareas.trapeador_estaba_seco`
 El trapeador estaba seco. Tenía que mojarlo en el balde.
@@ -667,11 +1039,17 @@ Hoy hacemos la noche los dos.
 
 ### 19:46 · Los tanques y el relevo
 
+`relevo.cartel`
+MEDICIONES
+
+`registro_camioneta.titulo`
+LIBRO DE GUARDIA
+
 `relevo.objetivo_medir_tanques`
 Medí los dos tanques del playón. Anotá los niveles en el depósito. {tecla_ronda} Detalles
 
 `relevo.ubicacion_varilla`
-La varilla está en el piso junto a las dos tapas de color, a la derecha del shop. La planilla cuelga de la pared del depósito, entrando a la izquierda.
+La varilla está en el piso junto a las dos tapas de color, a la derecha del shop. La planilla azul cuelga de la pared del depósito, entrando a la izquierda.
 
 `relevo.pista_medicion`
 Medir los dos tanques y anotar los niveles. {tecla_ronda} Detalles
@@ -686,7 +1064,7 @@ Anotar la patente de la camioneta
 VDL 731. Abajo de la pintura nueva todavía se leía «La Unión».
 
 `registro_camioneta.objetivo_registrar`
-Anotá la camioneta en la planilla junto al fijo, detrás de la caja.
+Anotá la camioneta en el libro rojo junto al fijo, detrás de la caja.
 
 `registro_camioneta.accion_anotar`
 Anotar VDL 731
@@ -849,7 +1227,7 @@ Retirar ticket
 Anotar la venta
 
 `venta.pista_planilla`
-Anotá los niveles en la planilla del depósito, entrando a la izquierda.
+Pasá las dos medidas a la planilla azul. En el depósito, entrando a la izquierda.
 
 `venta.objetivo_entregar_ticket`
 Llevale el ticket a quien espera en el surtidor 2.
@@ -860,7 +1238,7 @@ Entregar ticket y dar indicaciones
 ### Indicaciones para la familia
 
 `familia.objetivo_anotar`
-Anotá la patente en la planilla junto al fijo.
+Anotá la patente en el libro rojo junto al fijo.
 
 `familia.registro`
 CTP 219   ·   $30. Le llevo el ticket al padre.
@@ -942,7 +1320,7 @@ Sí. Me lo trajo mi hermana de Mar del Plata. Cada vez que la veo lo cuelgo y a 
 Nico. Te anoto el fijo atrás del ticket, por las dudas.
 
 `mariana.objetivo_anotar`
-En la planilla junto al fijo, anotá el Clio y escribí el teléfono en el ticket.
+En el libro rojo junto al fijo, anotá el Clio y escribí el teléfono en el ticket.
 
 `mariana.registro`
 BXR 406   ·   $30. Al dorso del ticket, el teléfono de acá.
@@ -983,7 +1361,7 @@ Uno de chaleco. Le hice altas y se tapó la cara con el brazo. La chata la tení
 Pará, tengo anotada la patente. Ahí te digo.
 
 `ruben.objetivo_revisar_planilla`
-Buscá la hora de la camioneta en la planilla junto al fijo.
+Buscá la hora de la camioneta en el libro rojo junto al fijo.
 
 `ruben.pregunta_hora`
 ¿A qué hora había parado la chata?
@@ -1489,7 +1867,7 @@ Cierro la ventanilla.
 ### 03:16 · Qué hacer con la planilla
 
 `decision.objetivo_decidir`
-La planilla estaba junto al fijo. Todavía podía llamar o darle todo por la ventanilla.
+El libro rojo estaba junto al fijo. Todavía podía llamar o darle todo por la ventanilla.
 
 `decision.objetivo_con_patrulla`
 Ya venían. Tenía que decidir qué hacer con la planilla.
@@ -1829,7 +2207,7 @@ Poné que llamaste al kiosco. El de la soda viene a las seis, lo espero yo.
 Dame un minuto.
 
 `parte_manana.objetivo_firmar`
-Firmá el parte de la mañana en la planilla junto al fijo.
+Firmá el parte de la mañana en el libro rojo junto al fijo.
 
 `parte_manana.accion_firmar`
 Firmar el parte
@@ -1941,7 +2319,7 @@ Volver al título
 Salir
 
 `final.accion.planilla`
-Leer la planilla de relevo
+Consultar el libro de guardia
 
 `final.diario.regional`
 EL REGIONAL
@@ -1977,6 +2355,74 @@ Abrir carpeta de datos
 Ahí quedan tu guardado y ritmo.csv, con los tiempos de cada tramo, lo que viste y dónde te trabaste. No tiene datos personales ni se envía solo. Si querés, mandalo con tu opinión.
 
 ## Pueblo
+
+### Los Talas · el verdulero
+
+`feria.saludar`
+Saludar al verdulero
+
+`feria.nombre`
+Aníbal
+
+`feria.cartel`
+QUINTA DON ANÍBAL
+
+`feria.saludo`
+¡Nicolás! ¿Ahora andás en la estación vos? Pará, te iba a dar una cosa.
+
+`feria.pedido`
+¿Te encargó algo mi vieja?
+
+`feria.ruta`
+¿Venís por la cantera, Aníbal?
+
+`feria.encargo`
+No, le debo el vuelto del martes. Decile que me haga acordar, que ya van dos veces que le cobro el cajón.
+
+`feria.camino`
+Por ahí rompí un elástico una vez yendo vacío. Ahora doy toda la vuelta por el club.
+
+`feria.otra`
+Dale, andá, que me vas a hacer llegar a la escuela justo a la salida.
+
+`feria.chau`
+Dale, Aníbal. Nos vemos.
+
+
+### Camino de El Tala · Los puestos y el gallinero
+
+`campo.frasco`
+Dar vuelta el frasco de Sergio
+
+`campo.etiqueta`
+Abajo tenía pegado un papelito con cinta.
+
+«Sergio, los frascos. Y decile al pibe que se lleve el que está arriba de la heladera de la madre. Es de los míos.»
+
+`campo.mama_frasco`
+Ah, ¿y sabés qué me acordé? El frasco de la miel, el de arriba de la heladera. No se lo devuelvas todavía que puse los porotos en remojo.
+
+`campo.respuesta_frasco`
+Entre vos y Sergio lo van a fundir a ese hombre.
+
+`campo.probar`
+Probar un pedacito de queso
+
+`campo.queso`
+Picaba. Al segundo bocado me di cuenta de por qué había dejado el pan al lado.
+
+`campo.alcanza`
+Con eso ya estaba. Si seguía comiendo le iba a tener que pagar la tabla.
+
+`campo.maiz`
+Tirarles un puñado de maíz
+
+`campo.gallinas`
+La colorada siempre llegaba primera.
+
+`campo.sin_hambre`
+Todavía les quedaba en el piso.
+
 
 Estas conversaciones son opcionales. Cada vecino tiene sus preguntas, respuestas y variantes de reencuentro en el mismo bloque.
 
@@ -2374,6 +2820,85 @@ Te dejo, nos vemos.
 
 `conversacion.seguir`
 Dale, nos vemos.
+
+### En la plaza, cuando uno ya habló con el otro
+
+`abuelo.arquero`
+¿Te dijo que atajo yo? Mirá cómo tengo esta rodilla. Si quiere penales, que me los patee al cuerpo.
+
+`abuelo.otra_pelota`
+¿Te contó lo de la pelota? A mí me dijo que la había enganchado en un alambre.
+
+`abuelo.vuelta`
+Se acabó. La madre me dijo a las doce y a las doce lo quiere comiendo.
+
+`abuelo.vuelta_tarde`
+Como vuelva con barro en las zapatillas, mi hija me hace lavarlas a mí.
+
+`abuelo.vuelta_pregunta`
+¿Ya se van?
+
+`abuelo.vuelta_respuesta`
+Sí. Él se lleva la pelota y yo las dos camperas. Mirá qué negocio hice.
+
+`abuelo.despedida`
+A ver si me dejás mirar un rato. Después me pregunta quién ganó.
+
+`nieto.cinco`
+¿Mi abuelo te dijo cinco más? Son cinco goles. Él dice que eran minutos.
+
+`nieto.vuelta`
+Ya sé, ya sé. No la estoy picando. La llevo así, mirá.
+
+`nieto.vuelta_pregunta`
+¿Y quién ganó al final?
+
+`nieto.vuelta_respuesta`
+Boca. Igual en casa mi abuelo va a decir que empatamos.
+
+`nieto.despedida`
+Pará, que ahora viene el tiro libre.
+
+### Mandados y vuelta del club
+
+`vecina.bolsas`
+Me traje de todo menos la sal. Che, vos que estás en la estación, ¿hoy cierran temprano?
+
+`vecina.tarde`
+Dejé las sábanas afuera y mirá cómo se puso. Una cosa, ¿hoy cierran temprano?
+
+`vecina.despedida`
+Si lo ves a Sergio mandale saludos de parte de Norma.
+
+`tito.lluvia`
+¿Tenés un diario, maestro? Uno viejo. Para sentarme un rato, que está todo mojado.
+
+`tito.otra_vuelta`
+Ah, sos vos. De acá veo la puerta, ¿sabés? Si sale mi cuñado, lo agarro.
+
+`tito.ya_tarde`
+Me quedé acá abajo por el agua. Ahora resulta que llueve más de este lado del alero que afuera.
+
+`tito.otra_camioneta`
+¿Le preguntó también por el último micro, como a una vecina?
+
+`tito.otra_respuesta`
+No, a mí por la estación nomás. Le dije que sí, que quedaba gente. ¿Qué sé yo? Pensé que quería cargar.
+
+`tito.despedida`
+¿Me hacés un favor? Si ves salir al de la gorra, chiflame. Ése es mi cuñado.
+
+`vecina.al_paso`
+Perdoná, te dejé con la palabra en la boca. ¿Qué me ibas a decir?
+
+`tito.demora`
+Si ves que miro para allá es por la puerta. Mi cuñado sale y no me ve.
+
+`abuelo.al_paso`
+Esperá que me corra un poco. Ahí va. ¿Qué me decías?
+
+`nieto.al_paso`
+¡Pará que la piso! Ahora sí.
 
 ### Objetos y lugares de El Tala
 
@@ -3398,6 +3923,27 @@ La misma puerta.
 
 ## Entorno
 
+### Pampa Adentro · avisos al aire
+
+`radio.pampa.manana`
+FM 97.3 · «El domingo, en cancha del club. Y los chicos de quinta lleven el documento, por favor.»
+
+`radio.pampa.mediodia`
+FM 97.3 · «Va otro chamamé. Lo pidió Elvira, que nos escucha desde el kiosco.»
+
+`radio.pampa.tarde`
+FM 97.3 · «Hasta las seis recibimos avisos. Déjenme un teléfono, si no, ¿cómo les van a contestar?»
+
+`radio.pampa.avisos`
+FM 97.3 · «Se perdió un manojo de llaves. Tiene un destapador de Quilmes. Si aparece, arrímenlo a la radio.»
+
+`radio.pampa.noche`
+FM 97.3 · «Un saludo a los que siguen en la ruta. Nosotros dejamos la música hasta el primer micro.»
+
+`radio.pampa.alba`
+FM 97.3 · «Buen día, El Tala. Enseguida, la entrada de hacienda en Liniers.»
+
+
 ### La ruta
 
 > Después de editar carteles pintados, regenerá el atlas con `python3 herramientas/carteles.py`.
@@ -4058,6 +4604,36 @@ Mariana se va a estacionar a un costado. Dejá libre la entrada.
 
 ## Interfaz
 
+### Guías · aprender el turno
+
+`tutorial.sergio_limpieza`
+¿Ves el barro que me dejaron? En el depósito tenés el balde y el trapo. Cargá agua en la pileta de acá atrás.
+
+`ajustes.guias`
+Guías del turno
+
+`ajustes.guias_ayuda`
+Consejos de Sergio, atajos y ayuda para limpiar. Las acciones siguen a la vista.
+
+`tutorial.llevar_balde`
+Llevar a la pileta de atrás del mostrador
+
+`tutorial.apoyar_balde`
+Apoyá el balde y mojá el trapeador
+
+`tutorial.balde_vacio`
+Probar el trapeador
+
+`tutorial.sin_agua`
+Qué voy a mojar si ni le puse agua.
+
+`tutorial.lleno`
+Ya está lleno.
+
+`tutorial.primera_pasada`
+Con un poco de agua sale. Me faltan las otras dos.
+
+
 ### Portada y carga
 
 `portada.explorar_estacion`
@@ -4149,6 +4725,12 @@ Continuar El desvío
 `carga.estacion`
 CARGANDO ESTACIÓN
 
+`carga.audio`
+CARGANDO SONIDO
+
+`carga.error`
+ERROR AL ABRIR LA ESTACIÓN
+
 `carga.pueblo`
 CARGANDO EL TALA
 
@@ -4168,6 +4750,109 @@ SEÑAL LISTA
 No pude guardar el turno. Revisá el espacio disponible.
 
 ### Libreta, mapa e inventario
+
+### Libreta de Nico · hojas, índice y mapa
+
+`libreta.pendientes`
+Pendientes
+
+`libreta.personal`
+Personal
+
+`libreta.mapa`
+Mapa
+
+`libreta.turno_fecha`
+TURNO  /  {fecha}
+
+`libreta.cerrar`
+Cerrar  [Esc]
+
+`libreta.cambiar`
+← →  Pestañas
+
+`libreta.paginar`
+↑ ↓  Pasar hoja
+
+`libreta.apunte`
+Nicolás
+
+`libreta.margen`
+Antes
+
+`mapa.casa_nico`
+Almuerzo en casa
+
+### Apuntes personales · mañana y mediodía
+
+`libreta.sobre`
+A Sergio le cuesta más decirle que no a Laura que hacerme pedalear hasta El Tala.
+
+`libreta.fotos_club`
+Cómo le voy a preguntar si era el salón del club. Si en ese mismo salón me festejaron los seis a mí.
+
+`libreta.fotos_chata`
+En la foto del cumple de Julián se ve un pedacito de la chata. La miré tanto que ya ni me acuerdo de qué color era la torta.
+
+`libreta.cabina`
+De chico, con mi hermana, levantábamos el tubo de la cantera a ver si del otro lado había alguien. Hoy hice lo mismo, por encargo.
+
+`libreta.almuerzo`
+En casa sigo comiendo en la punta, con la pata de la mesa entre las rodillas. Ahora que sobran sillas también.
+
+`libreta.promesa`
+Le dije a mamá que si llovía dejaba la bici. Más me vale acordarme de llamarla cuando salga.
+
+### Apuntes personales · tarde y relevo
+
+`libreta.trapo`
+Cada vez que termino de pasar el trapo me doy cuenta de que dejé el balde del otro lado.
+
+`libreta.mariposa`
+Me quedó la marca de la mariposa en la palma. Tanto apretarla para que no se me pierda.
+
+`libreta.consulta`
+Elvira dice que el sodero acaba de pasar por la curva. A ése lo espero los martes. Viene siempre por el mismo lado.
+
+`libreta.solo`
+Me preguntó a qué hora se iba Sergio y yo le dije hasta quién se quedaba. ¿Para qué?
+
+`libreta.dos`
+Le dije que nos quedábamos los dos. Sergio ni enterado de que hoy hace doble turno.
+
+`libreta.chata`
+VDL 731. La anoté en la hoja de las cargas y en la columna de los litros le hice una raya.
+
+### Apuntes personales · noche y madrugada
+
+`libreta.familia_auto`
+Monte Hermoso. Mi hermana y yo llegábamos al mar con la malla puesta desde Azul.
+
+`libreta.oscar`
+La radio dijo la 51. Oscar me preguntó por la 3. Me hubiera gustado que escuchara el parte él.
+
+`libreta.mariana`
+Mariana. Lo anoto acá porque si llama la hermana voy a terminar diciendo «la del Clio».
+
+`libreta.ruben`
+Rubén le hizo luces a uno en el cruce. Me dijo que se tapó la cara. Ahora cada vez que cierro los ojos lo veo haciendo el gesto.
+
+`libreta.corregido`
+La dejé para el lado de la escuela. Esta vez me paré en la ruta para verla como la ve el que viene manejando.
+
+`libreta.delfin`
+Era chiquito el delfín. Desde el surtidor me había parecido más grande.
+
+`libreta.patrulla`
+Ya avisé. Ahora cada vez que oigo un motor espero ver el azul en el techo del shop.
+
+`libreta.testigo`
+Al del auto azul le pedí que avisara en el destacamento. Le tendría que haber pedido que se quedara.
+
+`libreta.amanecer`
+Me quedó la tinta en el canto de la mano. Me la saqué con jabón y me volví a manchar al abrir el libro.
+
+### Anotaciones de turno
 
 `libreta.titulo_pendientes`
 Nico   /   Pendientes
@@ -4355,9 +5040,6 @@ Una voz  /  Desde el costado
 `quien.voz_otro_lado_chapa`
 Una voz  /  Al otro lado de la chapa
 
-`quien.planilla_tanques`
-Planilla de tanques  /  {tanque}
-
 `interfaz.dialogo.teclas`
 ↑ ↓  ·  {tecla_usar}
 
@@ -4379,14 +5061,26 @@ Atender el teléfono
 `accion.marcar_fijo`
 Usar el fijo
 
-`accion.celular_sin_senal`
-Se iba la señal apenas marcaba. Tenía el fijo y el puesto amarillo.
-
 `accion.ver_partida`
 Ver cómo se aleja
 
 `accion.responder_al_hombre`
 Responder al hombre
+
+`ventanilla.llegando`
+Ver quién viene
+
+`ventanilla.cerrar`
+Revisar la puerta del shop
+
+`ventanilla.pendiente`
+Repasar el pedido
+
+`ventanilla.parte`
+Pasarle el parte a Oscar
+
+`ventanilla.ruben`
+Contarle a Rubén
 
 `accion.atender_persona`
 Atender
@@ -4395,7 +5089,7 @@ Atender
 El uno estaba fuera de servicio.
 
 `accion.consultar_tarea`
-Consultar tarea del playón
+Ver qué falta en el playón
 
 `accion.escuchar`
 Escuchar

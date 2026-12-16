@@ -5,15 +5,27 @@ const Copy = preload("res://copy.gd")
 const MADERA := "#664333"
 const CENTRO := Vector3(62, -.09, 7)
 var cabezas: Array[Node3D] = []
+var colas: Array[Node3D] = []
 var reloj := 0.
+var gallinero
+var queso: Node3D
+var frasco: Node3D
+var _acumulado := 0.
+var _probe := false
+var _revisando := false
 
 
 func montar(af):
 	var g = af.g
+	gallinero = preload("res://gallinero.gd").new()
+	add_child(gallinero)
+	gallinero.montar(af)
 	_puesto(af, 12., true)
 	_puesto(af, 19., false)
 	_emisora(af)
 	for pieza in find_children("*", "GeometryInstance3D", true, false):
+		if gallinero.is_ancestor_of(pieza):
+			continue
 		pieza.visibility_range_end = 32. if pieza is Label3D else 65.
 	af._evitar.append(Rect2(55, 2, 14, 10))
 	var corral := Node3D.new()
@@ -71,7 +83,17 @@ func _animal(g, corral, tipo: String, pos: Vector3, giro: float, tam: float):
 		for z in [-.54, .5]:
 			g.box(n, Vector3(.245 * lado, y / 2., z), Vector3(.15, y, .16), piel)
 			g.box(n, Vector3(.245 * lado, .085, z), Vector3(.19, .17, .2), cara)
-	g.box(n, Vector3(0, y, -.766), Vector3(.06, .72, .07), piel)
+	var cola := Node3D.new()
+	n.add_child(cola)
+	cola.position = Vector3(0, y + .28, -.762)
+	colas.append(cola)
+	if cerdo:
+		g.box(cola, Vector3(0, -.064, -.068), Vector3(.048, .181, .109), piel).rotation.x = .55
+		g.box(cola, Vector3(0, -.036, -.17), Vector3(.032, .121, .067), cara).rotation.x = -.61
+	else:
+		g.box(cola, Vector3(0, -.36, 0), Vector3(.06, .72, .07), piel)
+		g.box(cola, Vector3(0, -.7, 0), Vector3(.12, .19, .12), cara)
+	g.fundir(cola)
 	var cabeza := Node3D.new()
 	n.add_child(cabeza)
 	cabeza.position = Vector3(0, y + .2, .63)
@@ -94,10 +116,21 @@ func _process(dt: float):
 	var j = get_parent().j
 	if j.pausa or j.nico.position.distance_squared_to(CENTRO) > 45. * 45.:
 		return
-	reloj += dt
+	if j.desvio and j.desvio.activo and queso.visible == bool(j.desvio.datos.get("campo_tabla", false)):
+		queso.visible = not queso.visible
+	# A media distancia la silueta alcanza con doce actualizaciones por segundo.
+	_acumulado += dt
+	if _acumulado < 1. / 12. and j.nico.position.distance_squared_to(CENTRO) > 225.:
+		return
+	reloj += _acumulado
+	gallinero.mover(_acumulado)
+	_acumulado = 0.
 	for i in cabezas.size():
 		var t := reloj * (.58 + i * .053) + i * 2.3
-		cabezas[i].rotation.x = .15 + .96 * smoothstep(-.7, .6, sin(t))
+		var ramonea := smoothstep(-.7, .6, sin(t))
+		cabezas[i].position.y = (.92 if i >= 4 else 1.22) - (.18 if i >= 4 else .47) * ramonea
+		cabezas[i].rotation.x = .15 + (.96 + .056 * cos(t * 14.)) * ramonea
+		colas[i].rotation.z = .64 * sin(t * 7.2) * smoothstep(.3, .78, cos(t * 1.17))
 		cabezas[i].rotation.y = .26 * sin(t * 1.46)
 
 
@@ -109,25 +142,42 @@ func _puesto(af, z: float, miel: bool):
 	n.rotation.y = PI / 2
 	af._evitar.append(Rect2(43.6, z - 1.9, 3.2, 3.8))
 	af._solido(n.position + Vector3.UP, Vector3(1.62, 2., 3.06))
+	# La luz de mostrador separa los frascos del fondo aun cuando el sol queda detrás del toldo.
+	g.box(n, Vector3(0, 2.14, .65), Vector3(1.1, .07, .15), MADERA)
+	g.box(n, Vector3(0, 2.09, .65), Vector3(1., .045, .072), "#ffe4bb")
+	var foco = g.light(n, Vector3(0, 1.81, .86), "#ffe3b2", .83, 2.26)
+	foco.distance_fade_enabled = true
+	foco.distance_fade_begin = 10.
+	foco.distance_fade_length = 6.
 	var color := "#a25826" if miel else "#762f29"
 	for x in [-1.44, 1.44]:
 		for fondo in [-.72, .72]:
 			g.box(n, Vector3(x, 1.15, fondo), Vector3(.12, 2.3, .12), MADERA)
 	for i in 12:
-		g.box(n, Vector3(-1.375 + .25 * i, 1.05, -.75), Vector3(.243, 2.1, .07), MADERA if i%2 else "#825a42")
+		g.box(n, Vector3(-1.375 + .25 * i, 1.05, -.75), Vector3(.243, 2.1, .07), MADERA if i % 2 else "#825a42")
 		g.box(n, Vector3(-1.375 + .25 * i, .46, .71), Vector3(.24, .92, .06), "#82603f")
 	for i in 11:
 		var x := (i - 5) * .31
-		var tono := color if i%2 else "#dfc796"
+		var tono := color if i % 2 else "#dfc796"
 		g.box(n, Vector3(x, 2.36, 0), Vector3(.31, .09, 2.42), tono).rotation.x = .15
 		g.box(n, Vector3(x, 2.07, 1.19), Vector3(.31, .25, .05), tono)
 	g.box(n, Vector3(0, .94, .41), Vector3(3.2, .09, .92), "#b28b5a")
-	g.box(n, Vector3(0, 1.65, -.68) if miel else Vector3(-.58, 1.65, -.68), Vector3(2.46 if miel else 1.48, .54, .055), color)
-	g.label(n, Copy.t("campo.miel") if miel else Copy.t("campo.picada"), Vector3(0 if miel else -.58, 1.65, -.645), 2.11 if miel else 1.34)
+	g.box(
+		n,
+		Vector3(0, 1.65, -.68) if miel else Vector3(-.58, 1.65, -.68),
+		Vector3(2.46 if miel else 1.48, .54, .055),
+		color
+	)
+	g.label(
+		n,
+		Copy.t("campo.miel") if miel else Copy.t("campo.picada"),
+		Vector3(0 if miel else -.58, 1.65, -.645),
+		2.11 if miel else 1.34
+	)
 	if miel:
 		for i in 8:
-			var p := Vector3((i%4)*.235 - .97, .99, .29 + .28 * int(i/4))
-			g.cyl(n, p + Vector3.UP * .12, .089, .24, "#b26214" if i%3 else "#834112", 9)
+			var p := Vector3((i % 4) * .235 - .97, .99, .29 + .28 * int(i / 4))
+			g.cyl(n, p + Vector3.UP * .12, .089, .24, "#b26214" if i % 3 else "#834112", 9)
 			g.cyl(n, p + Vector3.UP * .25, .103, .03, "#d9b14e", 9)
 			g.box(n, p + Vector3(0, .12, .088), Vector3(.116, .09, .006), "#e4d6ae")
 	else:
@@ -141,7 +191,39 @@ func _puesto(af, z: float, miel: bool):
 			g.cyl(n, Vector3(x, 1.53, .19), .08, .06, "#c4b38d", 8)
 	g.box(n, Vector3(.83, 1., .58), Vector3(.44, .018, .28), "#e1d2ad")
 	var id := "af_miel" if miel else "af_picada"
-	g.action(n, Vector3(0, 1.25, .71), Vector3(2.88, 1.14, .34), id, af.TEXTOS[id][0])
+	g.action(n, Vector3(.747, 1.17, .72), Vector3(1.436, .87, .34), id, af.TEXTOS[id][0])
+	for i in 5:
+		g.box(n, Vector3(.81, 1.011, .489 + i * .041), Vector3(.287 - .032 * (i % 3), .004, .008), "#645649")
+	if miel:
+		frasco = Node3D.new()
+		n.add_child(frasco)
+		frasco.position = Vector3(-.107, .985, .716)
+		g.cyl(frasco, Vector3(0, .159, 0), .116, .318, "#c68523", 10)
+		g.cyl(frasco, Vector3(0, .332, 0), .122, .032, "#924220", 10)
+		g.box(frasco, Vector3(0, .153, .114), Vector3(.143, .112, .006), "#ffe5b8")
+		for i in 3:
+			g.box(frasco, Vector3(0, .136 + i * .021, .119), Vector3(.095 - .019 * i, .009, .005), MADERA)
+		g.action(n, Vector3(-.537, 1.159, .669), Vector3(1.118, .491, .441), "campo_frasco", Copy.t("campo.frasco"))
+	else:
+		queso = Node3D.new()
+		n.add_child(queso)
+		for i in 5:
+			var p := Vector3(-1.054 + i * .071, 1.133, .475)
+			g.cyl(n, p, .076, .024, "#924331", 9)
+			g.box(n, p + Vector3(.017, .015, .032), Vector3(.021, .006, .017), "#edbc91")
+			g.box(n, p + Vector3(-.015, .015, -.018), Vector3(.012, .006, .018), "#efbf9a")
+			g.box(n, p + Vector3(.026, .038, -.151), Vector3(.06, .094, .134), "#d8a55d", false, 0., .12 * i)
+			g.box(
+				queso if i == 4 else n,
+				p + Vector3(.068, .019, .119),
+				Vector3(.058, .056, .067),
+				"#f2c975",
+				false,
+				0.,
+				-.14 * i
+			)
+		g.box(queso, Vector3(-.702, 1.236, .594), Vector3(.006, .111, .006), "#debc7b")
+		g.action(n, Vector3(-.789, 1.158, .512), Vector3(.968, .396, .575), "campo_tabla", Copy.t("campo.probar"))
 	g.fundir(n)
 
 
@@ -158,5 +240,40 @@ func _emisora(af):
 		var pie := base + Vector3(x, 3.7, -2.6)
 		af._t3(pie, pie + Vector3.UP * 7, .06, "#534a42")
 		for i in 7:
-			af._t3(pie + Vector3.UP * i, pie + Vector3(-2*x, i+1, 0), .03, "#794d3c")
+			af._t3(pie + Vector3.UP * i, pie + Vector3(-2 * x, i + 1, 0), .03, "#794d3c")
 	af._p(base + Vector3(0, 10.8, -2.6), Vector3(1.86, .07, .07), "#969088")
+
+
+func accion(id: String) -> bool:
+	var j = get_parent().j
+	var d = j.desvio
+	match id:
+		"campo_maiz":
+			gallinero.alimentar(j)
+		"campo_frasco":
+			if _revisando:
+				return true
+			_revisando = true
+			var tween = create_tween()
+			tween.tween_property(frasco, "rotation:y", PI, .27)
+			tween.tween_property(frasco, "rotation:y", TAU, .31)
+			tween.tween_callback(
+				func():
+					_revisando = false
+					frasco.rotation.y = 0.
+			)
+			j.sonido.play_fx("papel", frasco.global_position)
+			j.ver(id, Copy.t("campo.frasco"), Copy.t("campo.etiqueta"))
+		"campo_tabla":
+			var probado: bool = d.datos.get(id, false) if d and d.activo else _probe
+			j.hud.aviso(Copy.t("campo.alcanza") if probado else Copy.t("campo.queso"), 5.)
+			queso.hide()
+			if not probado:
+				j.sonido.play_fx("campo_vajilla", queso.global_position)
+			_probe = true
+		_:
+			return false
+	if d and d.activo and not d.datos.has(id):
+		d.datos[id] = true
+		d.guardar()
+	return true

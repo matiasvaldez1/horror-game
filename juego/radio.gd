@@ -261,12 +261,14 @@ func _process(delta: float) -> void:
 	# Del otro lado de una pared, o del vidrio, la radio llega más baja y sin agudos.
 	var tapada: float = sonido.tapado_radio
 	base -= sonido.TAPADO_DB * tapada
+	_programacion(delta, base, tapada)
 	for i in ESTACIONES.size():
 		var s := senal(i) if encendida and not moviendo and not corte and _hueco <= 0.0 else 0.0
 		mejor = maxf(mejor, s)
 		_ganancia[i] = move_toward(_ganancia[i], s * (1.0 - ruido), delta * (12.0 if _hueco > 0.0 else 5.0))
 		var noche: float = trasnoche if _noches.has(i) else 0.0
-		_mezclar(fuentes[i], _ganancia[i] * (1.0 - noche), base + ESTACIONES[i].db, i * 11.0, tapada)
+		var recorte := _atenuacion if i == PAMPA and not _parlante else 0.
+		_mezclar(fuentes[i], _ganancia[i] * (1.0 - noche), base + ESTACIONES[i].db - recorte, i * 11.0, tapada)
 		if _noches.has(i):
 			_mezclar(_noches[i], _ganancia[i] * noche, base + ESTACIONES[i].db + 3.0, i * 11.0, tapada)
 	if _hueco > 0.0:
@@ -289,3 +291,75 @@ func _mezclar(f: AudioStreamPlayer3D, g: float, db: float, desfase: float, tapad
 	f.volume_db = db + linear_to_db(g)
 	f.attenuation_filter_cutoff_hz = lerpf(6100.0, sonido.TAPADO_HZ, tapada)
 	f.attenuation_filter_db = lerpf(-12.0, -40.0, tapada)
+
+
+## Los avisos salen una sola vez por franja, tanto en la radio del mostrador
+## como en el parlante de la FM. De medianoche al alba se deja solo la música.
+const PAMPA := 3
+var _parte: AudioStreamPlayer3D
+var _parlante := false
+var _emitido := ""
+var _rotulo := ""
+var _demora := 1.25
+var _atenuacion := 0.
+
+
+func _programa(minutos: float) -> String:
+	if minutos < 360.:
+		return ""
+	if minutos < 540.:
+		return Copy.t("radio.pampa.alba")
+	if minutos < 720.:
+		return Copy.t("radio.pampa.manana")
+	if minutos < 900.:
+		return Copy.t("radio.pampa.mediodia")
+	if minutos < 1080.:
+		return Copy.t("radio.pampa.tarde")
+	if minutos < 1200.:
+		return Copy.t("radio.pampa.avisos")
+	return Copy.t("radio.pampa.noche")
+
+
+func _programacion(dt: float, base: float, tapada: float):
+	var j = sonido._juego()
+	if not j or not j.desvio.activo or not j.desvio.vida:
+		if _parte and _parte.playing:
+			_parte.stop()
+		_atenuacion = 0.
+		return
+	var fm = j.desvio.vida._fm
+	var cerca: bool = fm and fm.playing and j.nico.position.distance_squared_to(fm.global_position) < 25.
+	var dial_fm: bool = encendida and not corte and _hueco <= 0. and nivel > .04 and ruido < .25 \
+		and senal(PAMPA) > .7 and absf(_meta - dial) < .001 and tapada < .5 \
+		and j.nico.position.distance_squared_to(global_position) < 36.
+	var escucha: bool = (cerca or dial_fm) and not j.carga and j.ui.modo == "" and j.lectura == "" \
+		and not sonido._espera and not sonido._alarma.playing and not sonido._timbre.playing \
+		and j.historia.minutos >= 360. and not AudioServer.is_bus_mute(AudioServer.get_bus_index("Radio"))
+	if _parte and _parte.playing:
+		if not escucha or cerca != _parlante:
+			_parte.stop()
+			if j.hud.texto.text == _rotulo:
+				j.hud.tiempo = 0.
+	elif escucha and j.hud.tiempo <= 0. and j.hud.cola.is_empty():
+		_demora -= dt
+		if _demora <= 0.:
+			_demora = 1.25
+			var aviso := _programa(j.historia.minutos)
+			if aviso != "" and aviso != _emitido:
+				_emitido = aviso
+				_parlante = cerca
+				if not _parte:
+					_parte = sonido._place("radio_pampa_parte", global_position, sonido.GAIN.radio_pampa_parte, 3.5)
+				_parte.global_position = fm.global_position if cerca else global_position
+				_parte.play()
+				_rotulo = aviso
+				if j.hud.subtitulos:
+					j.hud.aviso(aviso, 5.2, 0)
+	else:
+		_demora = 1.25
+	var aire: bool = _parte != null and _parte.playing
+	if aire:
+		_parte.volume_db = -15. if _parlante else base + linear_to_db(senal(PAMPA)*(1.-ruido))
+	_atenuacion = move_toward(_atenuacion, 9. if aire else 0., dt*31.)
+	if fm and _parlante:
+		fm.volume_db = -18. - _atenuacion

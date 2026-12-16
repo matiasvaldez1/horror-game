@@ -385,14 +385,35 @@ func nuevo(
 			s.radius = tam.x
 			s.height = tam.y
 			col.shape = s
-			g.cyl(b, Vector3.ZERO, tam.x, tam.y, color, 10)
+			if forma == "balde":
+				# El agua tiene que verse hasta el fondo. El collider es macizo,
+				# pero la chapa tiene pared exterior, interior y labio enrollado.
+				for adentro in [false, true]:
+					var pared: MeshInstance3D = g.cyl(b, Vector3.ZERO, tam.x, tam.y, "#214d85" if adentro else color, 12)
+					var chapa: CylinderMesh = pared.mesh.duplicate()
+					chapa.cap_top = false
+					chapa.flip_faces = adentro
+					chapa.bottom_radius = .8
+					pared.mesh = chapa
+					if adentro:
+						pared.scale *= .97
+				var borde := MeshInstance3D.new()
+				var aro := TorusMesh.new()
+				aro.rings = 12
+				aro.ring_segments = 6
+				aro.inner_radius = tam.x - .011
+				aro.outer_radius = tam.x + .008
+				borde.mesh = aro
+				borde.material_override = g.material("#5186c3")
+				borde.position.y = tam.y * .49
+				b.add_child(borde)
+			else:
+				g.cyl(b, Vector3.ZERO, tam.x, tam.y, color, 10)
 			if forma == "lata":
 				g.cyl(b, Vector3(0, tam.y * .5, 0), tam.x * .92, .004, "#c9cbc8", 10)
 				g.cyl(b, Vector3(0, -tam.y * .1, 0), tam.x * 1.01, tam.y * .3, "#f0e8d2", 10)
 			elif forma == "rollo":
 				g.cyl(b, Vector3.ZERO, tam.x * .4, tam.y * 1.01, "#8d7a5e", 8)
-			elif forma == "balde":
-				g.cyl(b, Vector3(0, tam.y * .47, 0), tam.x * 1.05, .02, color, 10)
 		"botella":
 			var s := CylinderShape3D.new()
 			s.radius = tam.x
@@ -911,7 +932,11 @@ func _pose_mano() -> Transform3D:
 	var meta := cam.global_position - base.z * d - base.y * bajo + base.x * lado
 	if mano.has_meta("pose"):
 		meta += (base.x * COSTADO_HERRAMIENTA.x - base.y * COSTADO_HERRAMIENTA.y) * (1.0 - _acercamiento)
-	if _sacudir > 0.0:
+	if mano.get_meta("herramienta", "") == "trapear" and j.tareas.avance_frote >= 0.0:
+		# Tres pasadas completas. La cabeza recorre un arco y vuelve a la pose de descanso.
+		var fase: float = TAU * 3.0 * j.tareas.avance_frote
+		meta += base.x * sin(fase) * .135 - (base.z + base.y) * (1.0 - cos(fase)) * .056
+	elif _sacudir > 0.0:
 		meta += base.y * sin(_sacudir * 48.0) * .035
 	var giro := _derecho(base) if _nivel else base * _relativa
 	var pose := Transform3D(giro.orthonormalized(), meta)
@@ -1046,11 +1071,33 @@ func _gesto():
 
 ## Lo que se ve del objeto en la mano. El cuerpo se mueve con la física, a sesenta pasos por
 ## segundo, y la cámara gira con cada cuadro: dibujado donde está el cuerpo, el objeto temblaba
-## delante de la cara. Mientras lo tengo, sus mallas cuelgan de este nodo y se dibujan en la pose
+## delante de la cara. Las mallas cuelgan de una raíz fija por objeto y se dibujan en la pose
 ## exacta de cada cuadro. Si el cuerpo quedó trabado contra algo, se ven donde está el cuerpo.
 var _vista: Node3D
 var _vista_de: RigidBody3D
 var _trabado := 0.0
+
+
+## Agrupar una vez, antes de jugar. Cambiar de padre cada malla al levantar y soltar
+## desregistraba y volvía a registrar todas las piezas en el escenario 3D.
+func preparar_vistas():
+	for b in get_children():
+		if b is RigidBody3D and b.has_meta("id"):
+			_vista_para(b)
+
+
+func _vista_para(b: RigidBody3D) -> Node3D:
+	# Los productos del mostrador se crean recién cuando se sacan de la heladera.
+	if b.has_meta(&"vista_mano"):
+		return b.get_meta(&"vista_mano")
+	var raiz := Node3D.new()
+	raiz.name = "Vista"
+	b.add_child(raiz)
+	for n in b.get_children():
+		if n is Node3D and n != raiz and not (n is CollisionShape3D or n is AudioStreamPlayer3D) and not n.is_queued_for_deletion():
+			n.reparent(raiz, false)
+	b.set_meta(&"vista_mano", raiz)
+	return raiz
 
 
 func _process(_dt: float):
@@ -1063,15 +1110,8 @@ func _process(_dt: float):
 		return
 	if not _vista:
 		_vista_de = mano
-		_vista = Node3D.new()
-		_vista.name = "Vista"
-		var piezas := mano.get_children().filter(func(n): return n is Node3D and not (n is CollisionShape3D))
-		mano.add_child(_vista)
-		# Cada pieza recuerda su lugar entre los hijos: al devolverla, la malla vuelve a quedar antes de
-		# la colisión (romper() saca el color del vidrio del primer hijo).
-		for n in piezas:
-			n.set_meta("orden", n.get_index())
-			n.reparent(_vista, false)
+		_vista = _vista_para(mano)
+		_trabado = 0.0
 	var pose := _pose_mano()
 	# Apoyado contra algo, la vista va volviendo al cuerpo: si no, se metería en la pared.
 	var meta := 0.0 if mano.get_contact_count() == 0 else 1.0
@@ -1080,12 +1120,8 @@ func _process(_dt: float):
 
 
 func _devolver_vista():
-	if _vista and is_instance_valid(_vista):
-		var duenio := _vista.get_parent()
-		for n in _vista.get_children():
-			n.reparent(duenio, false)
-			duenio.move_child(n, n.get_meta("orden", n.get_index()))
-		_vista.queue_free()
+	if is_instance_valid(_vista):
+		_vista.transform = Transform3D.IDENTITY
 	_vista = null
 	_vista_de = null
 
@@ -1138,7 +1174,7 @@ func romper(b: RigidBody3D):
 	b.collision_mask = 0
 	var r := .34 + _azar.randf() * .16
 	_charcos.append(g.ensuciar(Vector3(pos.x, 0, pos.z), Vector2(r, r), "#2d2a1f", "barro", _azar.randi(), 0.0, self))
-	var color: Color = b.get_child(0).material_override.albedo_color
+	var color: Color = _vista_para(b).get_child(0).material_override.albedo_color
 	for i in 8:
 		var a := RigidBody3D.new()
 		a.collision_layer = 32

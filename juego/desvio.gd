@@ -30,6 +30,8 @@ var h
 var ruta
 var vidrio
 var auxilio
+var casa
+var feria
 var luz
 var elenco
 const Entrada = preload("res://desvio_entrada.gd")
@@ -103,6 +105,7 @@ func guardar():
 	var cfg := ConfigFile.new()
 	var d := {
 		"version": 2,
+		"en_casa": casa != null and casa.adentro(),
 		"cuadro": cuadro_guardado,
 		"lavado": vidrio.estado(),
 		"demora_carga": demora if paso == "cargando" else 0.0,
@@ -160,9 +163,15 @@ func empezar(continuar := false, ensayo := false):
 		ambiente = preload("res://desvio_inquietud.gd").new()
 		vida = preload("res://desvio_vida.gd").new()
 		alba = preload("res://desvio_alba.gd").new()
-		for sistema in [ruta, elenco, luz, auxilio, vidrio, ambiente, vida, alba]:
+		casa = preload("res://casa_nico.gd").new()
+		feria = preload("res://verdulero.gd").new()
+		var avance := .2
+		for sistema in [ruta, elenco, luz, auxilio, vidrio, ambiente, vida, alba, casa, feria]:
 			j.mundo.add_child(sistema)
 			sistema.montar(j)
+			if j.carga:
+				avance += .062
+				await j.carga.paso(avance)
 		_montar_pasador()
 		mariposa = Node3D.new()
 		j.gente._actores.hombre.munecas[1].add_child(mariposa)
@@ -219,6 +228,7 @@ func empezar(continuar := false, ensayo := false):
 		if anterior.fase == "manana" and anterior.paso == "sergio" and datos.get("afuera", false):
 			Entrada.ubicar(j)
 		ir(anterior.fase, anterior.paso, true, anterior)
+		casa.retomar(anterior.get("en_casa", false))
 		return
 	j.paseo.estado = "pedido"
 	j.paseo._actualizar()
@@ -226,6 +236,99 @@ func empezar(continuar := false, ensayo := false):
 	ir("manana", "sergio", true)
 	j.ui.relato(Copy.t("prologo.titulo"), Copy.t("prologo.relato_nico"))
 	cartel = -1.0
+
+
+## Preparar los materiales del primer plano con el sol ya activo. El relato
+## y el reloj permanecen detenidos, sin cambiar la ubicación del jugador.
+func preparar_entrada(nueva: bool):
+	var original: Camera3D = j.vista.get_camera_3d()
+	if not original:
+		return
+	var previa := Camera3D.new()
+	j.mundo.add_child(previa)
+	previa.global_transform = original.global_transform
+	previa.fov = original.fov
+	previa.make_current()
+	# Separar el cielo, los objetos cercanos y los edificios. La primera
+	# compilación del día no tiene que bloquear la ventana en un solo cuadro.
+	var pasos := [.5, 1., 2., 3., 4., 5., 7., 10., 14., 22., 32., original.far]
+	for i in pasos.size():
+		previa.far = pasos[i]
+		await j.carga.tramo(Copy.t("carga.luces"), .82 + .09 * i / pasos.size())
+	if nueva:
+		Entrada.encuadrar(previa, 0.)
+		await j.carga.tramo(Copy.t("carga.luces"), .92)
+		previa.fov = original.fov
+		previa.look_at_from_position(Entrada.PIE + Vector3.UP * j.nico.altura, Vector3(0., 1.5, -4.))
+		await j.carga.tramo(Copy.t("carga.luces"), .93)
+		previa.look_at_from_position(Vector3(4., 1.48, -6.), Vector3(4., 1.25, -7.))
+		await j.carga.tramo(Copy.t("carga.luces"), .94)
+		await _preparar_tormenta(previa, original.far)
+		previa.look_at_from_position(Vector3(46.5, 1.6, 60.8), Vector3(44.85, 1.44, 60.8))
+		for distancia in [3., 9., 36., original.far]:
+			previa.far = distancia
+			await j.carga.tramo(Copy.t("carga.luces"), .97 + .02 * minf(distancia / 45., 1.))
+	original.make_current()
+	previa.queue_free()
+
+
+## Sólo durante la carga de una partida nueva, con el mundo detenido.
+## El primer rayo sobre una cara con luz focal necesita su propia variante.
+## Restaurar la pose, el clima y las luces antes de devolver el control.
+func _preparar_tormenta(previa: Camera3D, lejos: float):
+	# El cielo del episodio tiene otras variantes que el fondo del menú.
+	# El sol se oculta sólo en esta vista de carga. No adelantar hora o clima.
+	var con_sol: bool = luz.sol.visible
+	luz.sol.hide()
+	var alumbrado: float = luz._alumbrado
+	luz._luces(1.)
+	var lluvia: float = j.clima.intensidad
+	j.clima.intensidad = 1.
+	j.clima._pintar()
+	var actriz: Node3D = j.gente._actores.mariana.raiz
+	var pose: Transform3D = actriz.transform
+	var visible_antes_actriz: bool = actriz.visible
+	actriz.position = elenco.SITIOS.clio
+	actriz.show()
+	var relleno: SpotLight3D = j.gente._actores.mariana.rebote
+	var visible_antes := relleno.visible
+	var energia_antes := relleno.light_energy
+	relleno.visible = true
+	relleno.light_energy = .2
+	var muestra := Autos.armar(j.g, "clio", elenco._vidrio)
+	muestra.position = j.playa.POS_DOS
+	muestra.rotation.y = j.playa.ANG_DOS
+	muestra.get_node("Casco").collision_layer = 0
+	j.mundo.add_child(muestra)
+	previa.look_at_from_position(Vector3(-.16, 1.64, 3.72), Vector3(-.16, 1.27, 2.72))
+	for alcance in [1., 3., 5., 8., 10., 16., lejos]:
+		previa.far = alcance
+		j.carga.avance(.94 + .02 * alcance / lejos)
+		await RenderingServer.frame_post_draw
+	j.local._crt.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	var giro: Vector3 = j.clima._rayo.rotation
+	j.clima._rayo.rotation = Vector3(-.85, .55, 0.)
+	j.carga.avance(.965)
+	j.clima.calentar_rayo(true)
+	await RenderingServer.frame_post_draw
+	j.local._crt.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	previa.look_at_from_position(Vector3(3.6, 1.6, -5.6), Vector3(4.4, 1.25, -7.))
+	await RenderingServer.frame_post_draw
+	j.clima.calentar_rayo(false)
+	j.clima._rayo.rotation = giro
+	muestra.free()
+	actriz.transform = pose
+	actriz.visible = visible_antes_actriz
+	relleno.visible = visible_antes
+	relleno.light_energy = energia_antes
+	j.clima.intensidad = lluvia
+	j.clima._pintar()
+	await j.preparar_faro(previa)
+	luz._luces(alumbrado)
+	j.local._crt.render_target_update_mode = SubViewport.UPDATE_ONCE
+	luz.sol.visible = con_sol
 
 
 func _hecha(_id: String):
@@ -240,13 +343,15 @@ func detener():
 	if not activo:
 		return
 	activo = false
+	if casa:
+		casa._etapa("")
 	if fase == "buscar":
 		j.gente.ocultar("mariana")
 	vidrio.limpiar()
 	_soltar_birome()
 	alba.fase("", "")
 	mariposa.hide()
-	for sistema in [luz, elenco, ruta, auxilio, ambiente, vida]:
+	for sistema in [luz, elenco, ruta, auxilio, ambiente, vida, feria]:
 		sistema.fase("")
 	j.sonido.descolgar()
 	j.sonido.tension("")
@@ -370,7 +475,7 @@ func ir(id: String, siguiente: String, retoma := false, guardado: Dictionary = {
 	if not retoma:
 		match id:
 			"turno":
-				placa(Copy.t("turno.relato_nico"))
+				placa(Copy.t("turno.relato_nico") + ("\n\nSergio · " + Copy.t("tutorial.sergio_limpieza") if j.ajustes.valores.get("guias", true) else ""))
 			"familia":
 				placa(Copy.t("familia.relato_nico"))
 			"amanecer":
@@ -484,6 +589,8 @@ func avanzar(dt: float):
 			aviso(Copy.t("regreso_beto.objetivo_entrar"))
 			recordar = 18.0
 		return
+	if libre:
+		j.celular.aviso_pendiente(dt)
 	tiempo_paso += dt
 	if fase == "amanecer":
 		alba.avanzar(dt)
@@ -739,6 +846,8 @@ func _indicacion() -> String:
 
 func ronda():
 	var filas := PackedStringArray([_atajo_mapa(_indicacion())])
+	if fase == "regreso" and not datos.get("almorzo", false):
+		filas.append(_atajo_mapa(Copy.t("regreso.almuerzo")))
 	if _puede_verificar():
 		filas.append(Copy.t("verificar_corte.pista_llamar"))
 	if paso == "limpiar":
@@ -818,13 +927,22 @@ func croquis():
 
 
 func celular():
-	if fase in NOCHE:
-		j.hud.aviso(Copy.t("accion.celular_sin_senal"), 4)
-	else:
-		j.ver("sms", Copy.t("mensaje_mama.titulo"), Copy.t("mensaje_mama.revista"))
+	j.celular.abrir()
+
+
+## El vidrio y la chapa son dos blancos físicos de la misma conversación.
+func atiende_ventanilla() -> bool:
+	return (
+		fase in VISITAS or fase in ["amenaza", "decision", "vial", "cartel", "salida"]
+		or (fase == "amanecer" and paso == "reencuentro")
+	)
 
 
 func texto(id: String) -> String:
+	if id == "bandeja" and atiende_ventanilla():
+		id = "ventana"
+	if casa and id.begins_with("casa_"):
+		return casa.texto(id)
 	if ambiente:
 		var opcion: String = ambiente.texto26(id)
 		if opcion != "":
@@ -875,6 +993,8 @@ func texto(id: String) -> String:
 	if id == "monitor":
 		return Copy.t("camara.accion_ver_grabacion") if paso in ["registro", "camara", "volver_parte", "volver_ruben"] else Copy.t("camara.accion_revisar")
 	if id == "fijo":
+		if _llamar_a_casa():
+			return Copy.t("movi.marcar_casa")
 		if _puede_verificar():
 			return Copy.t("verificar_corte.accion_llamar")
 		if fase == "llamada" or (paso == "respiro" and segundos >= 12. and not datos.get("voz_atras", false)):
@@ -894,8 +1014,18 @@ func texto(id: String) -> String:
 	if id == "ventana" or (id != "" and id == elenco.interlocutor()):
 		if despedida != "":
 			return Copy.t("accion.ver_partida")
+		if id == "ventana" and (not atiende_ventanilla() or fase == "salida"):
+			return Copy.t("mundo.accion.mirar_ventanilla")
 		if id == "ventana" and fase in ["vial", "cartel", "clio", "familia"]:
 			return Copy.t("accion.consultar_tarea")
+		if fase == "amenaza" and j.edificio.puertas.frente.abierta:
+			return Copy.t("ventanilla.cerrar")
+		if not elenco.listo() or (fase == "amenaza" and aviso_pendiente):
+			return Copy.t("ventanilla.llegando")
+		if paso == "dar_parte":
+			return Copy.t("ventanilla.parte")
+		if paso == "volver_ruben":
+			return Copy.t("ventanilla.ruben")
 		if paso == "indicar":
 			return Copy.t("venta.accion_entregar_ticket")
 		if paso == "entrega_copia":
@@ -903,7 +1033,7 @@ func texto(id: String) -> String:
 		if fase == "decision":
 			return Copy.t("accion.responder_al_hombre")
 		if fase in VISITAS or fase in ["vial", "cartel", "amenaza"]:
-			return Copy.t("accion.atender_persona")
+			return Copy.t("accion.atender_persona") if paso in ["cliente","confirmar","vial"] else Copy.t("ventanilla.pendiente")
 	return ""
 
 
@@ -918,6 +1048,8 @@ func aviso(linea: String):
 func hablar(nodo: String, actor: String, linea: String, opciones: Array):
 	var nombre: String = (
 		{
+			"madre_fijo": Copy.t("movi.mama"),
+			"feriante": Copy.t("feria.nombre"),
 			"vec_lito": Copy.t("lito.nombre"),
 			"vec_cliente": Copy.t("vecinos.pasajero"),
 			"hermana": Copy.t("amanecer.nombre_mujer"),
@@ -943,7 +1075,7 @@ func hablar(nodo: String, actor: String, linea: String, opciones: Array):
 		nombre = "Elvira"
 	elif actor == "telefono" and datos.has("nombre"):
 		nombre = "Mariana"
-	h.hablar("d/" + nodo, nombre, linea, opciones, "" if actor in ["voz", "telefono", "movil", "nico", "hermana"] else actor)
+	h.hablar("d/" + nodo, nombre, linea, opciones, "" if actor in ["voz", "telefono", "movil", "nico", "hermana", "feriante", "madre_fijo"] else actor)
 	if nodo in ["fotos", "elvira1"]:
 		preload("res://desvio_foto.gd").new().mostrar(self)
 
@@ -1003,6 +1135,13 @@ func _refugio():
 
 
 func accion(id: String) -> bool:
+	if id == "feriante":
+		feria.saludar()
+		return true
+	if id == "bandeja" and atiende_ventanilla():
+		id = "ventana"
+	if casa and id.begins_with("casa_"):
+		return casa.accion(id)
 	if ambiente and ambiente.accion26(id):
 		return true
 	if fase == "amanecer" and alba.accion(id):
@@ -1076,6 +1215,7 @@ func accion(id: String) -> bool:
 		if paso == "cantera":
 			datos.cabina = true
 			ir("regreso", "libro")
+			aviso(_atajo_mapa(Copy.t("regreso.almuerzo")))
 			auxilio.accion(id)
 		elif paso == "auxilio":
 			auxilio.descolgar(true)
@@ -1205,7 +1345,10 @@ func sergio():
 		"sergio":
 			hablar("inicio", "sergio", Copy.t("encargo.sergio_pide_favor"), [Copy.t("encargo.nico_pregunta_por_elvira"), Copy.t("encargo.nico_pide_bici"), Copy.t("encargo.nico_pregunta_si_no_esta")])
 		"devolver":
-			hablar("cubiertas", "sergio", Copy.t("regreso.sergio_reconoce_cubiertas"), [Copy.t("regreso.nico_se_despide")])
+			if datos.get("almorzo", false):
+				hablar("cubiertas", "sergio", Copy.t("regreso.sergio_almuerzo"), [Copy.t("regreso.nico_almuerzo")])
+			else:
+				hablar("cubiertas", "sergio", Copy.t("regreso.sergio_reconoce_cubiertas"), [Copy.t("regreso.nico_se_despide")])
 		"terminado":
 			hablar("llega", "sergio", Copy.t("visita_beto.sergio_anuncia_beto"), [Copy.t("visita_beto.nico_responde")])
 		"buscar_flecha", "confirmar":
@@ -1341,7 +1484,16 @@ func casilla_resuelta():
 		objetivo("auxilio")
 
 
+# Sólo una vez que ya salió el móvil. La llamada nunca reemplaza la denuncia.
+func _llamar_a_casa() -> bool:
+	return fase in ["buscar", "aviso", "comprobar"] and datos.get("patrulla", false) and not datos.has("llamada_fijo_casa")
+
+
 func telefono():
+	if _llamar_a_casa():
+		j.sonido.descolgar()
+		hablar("casa_por_fijo", "madre_fijo", Copy.t("movi.despierta") if datos.get("promesa_mama",false) else Copy.t("movi.dormida"), [Copy.t("movi.contar"),Copy.t("movi.callar")])
+		return
 	if _puede_verificar():
 		j.sonido.descolgar()
 		hablar("verifica", "telefono", Copy.t("verificar_corte.elvira_confirma_sodas"), [Copy.t("verificar_corte.nico_agradece")])
@@ -1391,6 +1543,21 @@ func telefono():
 
 
 func responder(nodo: String, i: int):
+	if nodo == "casa_por_fijo":
+		datos.llamada_fijo_casa = i
+		datos.llamo_mama = true
+		guardar()
+		hablar("colgar_mama", "madre_fijo", Copy.t("movi.luz") if i == 0 else Copy.t("movi.desconfiar"), [Copy.t("movi.cuelgo")])
+		return
+	if nodo == "colgar_mama":
+		aviso(meta())
+		return
+	if nodo.begins_with("feria_"):
+		feria.responder(nodo,i)
+		return
+	if nodo.begins_with("casa_"):
+		casa.responder(nodo, i)
+		return
 	if nodo in ["vuelto", "rollo"]:
 		cobro.responder(self, nodo, i)
 		return
@@ -1855,6 +2022,9 @@ func terminar():
 			remate = Copy.t("epilogo.factura_auxilios")
 	elif datos.get("voz_atras", false) and datos.get("trabo_a_tiempo", false):
 		ultimo = Copy.t("epilogo.marca_pasador")
+	if datos.get("llamo_mama", false) or datos.get("aviso_mama", false) or datos.get("almorzo", false):
+		var casa_final := [Copy.t("movi.copia"),Copy.t("movi.auto"),Copy.t("movi.cartel")]
+		tarjetas.append(["09:10", casa_final[j.plano_final.variante - 1]])
 	tarjetas.append(["15 / 11", remate])
 	if not h.ensayo:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(archivo()))

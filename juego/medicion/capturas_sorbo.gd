@@ -49,11 +49,15 @@ func tira(prefijo: String, total: float):
 func ejecutar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
+	while current_scene.carga:
+		await process_frame
 	await process_frame
 	j = current_scene
 	o = j.objetos
 	m = j.mate
 	j.ui.aceptada.emit(j.ui.opciones.find("Explorar la estación"))
+	while j.carga:
+		await process_frame
 	await create_timer(2.2).timeout
 	# Sin el paso de Nico la ventana sin foco no pausa; el resto anda igual.
 	j.prueba = true

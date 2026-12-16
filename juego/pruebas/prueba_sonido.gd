@@ -7,6 +7,7 @@ var fallos := 0
 var j
 var s
 var h
+var progreso := .18
 
 
 func _initialize():
@@ -37,6 +38,7 @@ func correr(segundos: float, paso := .1):
 
 
 func ejecutar():
+	await precarga()
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
 	await process_frame
@@ -45,6 +47,12 @@ func ejecutar():
 	h = j.historia
 	h.ritmo = ""
 	h.sesion = "aislada"
+	var voces: int = s.get_child_count()
+	s.trueno("clima_trueno_cerca0", true)
+	s.play_fx("agarrar", Vector3.ZERO)
+	s.play_fx("soltar", Vector3.ZERO)
+	s.step(Vector3.ZERO, true)
+	verificar(voces == s.get_child_count(), "primer trueno, paso y objeto con voces ya creadas")
 	for id in ["aplausos", "chiflado"]:
 		var origen := Vector3(-1.2, 1.4, -4.65)
 		var llamada: AudioStreamPlayer3D = s.play_fx(id, origen)
@@ -64,6 +72,25 @@ func ejecutar():
 	await j.apagar_audio_de_prueba()
 	print("SONIDO | fallos ", fallos)
 	quit(int(fallos > 0))
+
+
+func paso(fraccion: float):
+	verificar(fraccion >= progreso and fraccion <= .29, "avance de la precarga de sonido")
+	progreso = fraccion
+
+
+func precarga():
+	var audio = preload("res://audio.gd").new()
+	root.add_child(audio)
+	await audio.precargar(self)
+	verificar(is_equal_approx(progreso, .29), "precarga completa")
+	for id in audio.GAIN:
+		verificar(audio._samples.has(id), "sonido listo al empezar: " + id)
+	var golpe = audio._clip("timbre")
+	var bucle = audio._clip("timbre", true)
+	verificar(golpe.loop_mode == AudioStreamWAV.LOOP_DISABLED, "timbre simple sin bucle")
+	verificar(bucle.loop_mode == AudioStreamWAV.LOOP_FORWARD, "bucle separado del sonido simple")
+	audio.queue_free()
 
 
 ## Una fuente afuera, detrás de la chapa: cerrada llega más baja y más oscura que abierta.

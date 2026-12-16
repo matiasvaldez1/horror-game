@@ -37,8 +37,6 @@ func empezar(juego):
 			elemento.hide()
 			ocultos.append(elemento)
 	campo = Camera3D.new()
-	campo.fov = 35.
-	campo.far = 145.
 	j.mundo.add_child(campo)
 	campo.current = true
 	j.gente.ubicar("nico", PIE, -2.85)
@@ -50,14 +48,20 @@ func empezar(juego):
 	avanzar(0.)
 
 
+static func encuadrar(cam: Camera3D, u: float):
+	cam.fov = 35.
+	cam.far = 145.
+	cam.position = Vector3(-10.2 + u * 2., 1.04 + u * .94, -39.2 + u * 1.6)
+	cam.look_at(Vector3(.8, 2.35, -5.))
+
+
 func avanzar(dt: float) -> bool:
 	var antes := t
 	t += dt
 	var n = j.nico
 	if t < CORTE:
 		var u := t / CORTE
-		campo.position = Vector3(-10.2 + u * 2., 1.04 + u * .94, -39.2 + u * 1.6)
-		campo.look_at(Vector3(.8, 2.35, -5.))
+		encuadrar(campo, u)
 		j.direccion.oscurecer(1. - smoothstep(0., 1.65, t))
 		return false
 	if antes < CORTE:

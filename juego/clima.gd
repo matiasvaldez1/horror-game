@@ -118,7 +118,10 @@ func montar(juego):
 	_rayo = DirectionalLight3D.new()
 	_rayo.light_color = Color("#c9d6ff")
 	_rayo.shadow_enabled = true
-	_rayo.directional_shadow_max_distance = 45.0
+	# Una sola pasada cubre el shop, el playón y la banquina. Las cuatro
+	# cascadas predeterminadas repetían el dibujo de la estación en cada pulso.
+	_rayo.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_rayo.directional_shadow_max_distance = 26.0
 	_rayo.visible = false
 	j.mundo.add_child(_rayo)
 	for n in get_tree().get_nodes_in_group("copas"):
@@ -149,6 +152,11 @@ func densidad(f: float):
 ## Prende (a cero) o apaga el rayo para el precalentado de turno.gd: compila la sombra direccional.
 func calentar_rayo(valor: bool):
 	_calentar = 3 if valor else 0
+	if _rayo:
+		# Durante la pantalla de carga el mundo puede estar pausado. La primera
+		# compilación con sombra tiene que ocurrir aunque no se ejecute _process.
+		_rayo.light_energy = 0.0 if valor else destello * tenue * 1.2
+		_rayo.visible = valor or destello * tenue > .01
 
 
 ## Lleva el clima a un estado y lo sostiene unos segundos. Después vuelve a cambiar solo.
@@ -218,12 +226,16 @@ func _process(dt: float):
 		_proximo -= dt
 		if _proximo <= 0.0:
 			relampago(azar.randf() < lerpf(.15, .55, intensidad))
-	for p in _pendientes.duplicate():
-		if t >= p.t:
-			_pendientes.erase(p)
-			if _mudo <= 0.0 or p.pedido:
-				truenos += 1
-				j.sonido.trueno(p.id, p.cerca)
+	var indice := 0
+	while indice < _pendientes.size():
+		var pendiente: Dictionary = _pendientes[indice]
+		if t < pendiente.t:
+			indice += 1
+			continue
+		_pendientes.remove_at(indice)
+		if _mudo <= 0.0 or pendiente.pedido:
+			truenos += 1
+			j.sonido.trueno(pendiente.id, pendiente.cerca)
 	if not _pulsos.is_empty():
 		_t_pulso += dt
 		destello = 0.0
@@ -274,7 +286,8 @@ func _pintar():
 	if _rayo:
 		_rayo.visible = f > .01 or _calentar > 0
 		_rayo.light_energy = f * 1.2
-		_calentar -= 1
+		if _calentar > 0:
+			_calentar -= 1
 	if _charcos:
 		var brillo := lerpf(.7, 1.2, intensidad) + f * 1.4
 		_charcos.set_shader_parameter("brillo_reflejos", brillo * humedad_piso)
@@ -286,8 +299,12 @@ func _pintar():
 	for c in _capas:
 		var a := ALFA * smoothstep(c.desde, c.hasta, intensidad) * lerpf(.8, 1.6, intensidad)
 		var nodo: CPUParticles3D = c.nodo
-		c.mat.albedo_color.a = a
-		nodo.emitting = a > .004
+		if not is_equal_approx(c.mat.albedo_color.a, a):
+			c.mat.albedo_color.a = a
+		if nodo.emitting != (a > .004):
+			nodo.emitting = a > .004
+		if not nodo.emitting:
+			continue
 		nodo.direction = dir
 		nodo.initial_velocity_min = rapidez - 1.0
 		nodo.initial_velocity_max = rapidez + 1.0

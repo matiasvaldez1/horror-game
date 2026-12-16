@@ -14,7 +14,8 @@ La demo no tiene firma de editor. Verificá su procedencia antes de abrirla.
 
 PRIMEROS PASOS
 Después de la introducción, entrá al local y hablá con Sergio en la caja.
-Si te perdés, Tab muestra el objetivo y M abre el mapa de El Tala.
+C abre el celular. En Tab tenés pendientes, diario y mapa. M va al mapa.
+Si querés aprender a limpiar, dejá activadas las guías del turno en Ajustes.
 
 WASD     Caminar             Mouse    Mirar
 E / clic Interactuar         Esc      Pausa y ajustes

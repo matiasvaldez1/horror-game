@@ -19,6 +19,7 @@ const INICIAL := {
 	"teclas": [KEY_W, KEY_A, KEY_S, KEY_D],
 	"acciones": Nico.ACCIONES,
 	"invertir_y": false,
+	"guias": true,
 	"suavizado": 0,
 	"intensidad": 100,
 	"balanceo": true,
@@ -179,6 +180,11 @@ func sugerida() -> String:
 	var placa := (
 		(RenderingServer.get_video_adapter_name() + " " + RenderingServer.get_video_adapter_vendor()).to_lower()
 	)
+	# Los nombres de las integradas nuevas varían entre controladores.
+	if OS.get_name() == "Windows" and RenderingServer.get_video_adapter_type() in [
+		RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU, RenderingDevice.DEVICE_TYPE_CPU
+	]:
+		return "Baja"
 	if "intel" in placa and not "arc" in placa:
 		return "Baja"
 	for marca in ["radeon(tm) graphics", "radeon graphics", "vega", "llvmpipe", "swiftshader", "software"]:
@@ -239,6 +245,7 @@ func aplicar():
 		j.clima.tenue = .3 if valores.destellos else 1.0
 	var hud = j.hud
 	hud.subtitulos = valores.subtitulos
+	hud.refrescar_atajo()
 	hud.opacidad = valores.fondo / 100.0
 	hud.velocidad_texto = VELOCIDADES[valores.velocidad]
 	hud.rotulos_sonido = valores.rotulos
@@ -905,6 +912,8 @@ func montar():
 	barra("sensibilidad", Copy.t("ajustes.sensibilidad"), 80, 206, 460, 195)
 	interruptor("invertir_y", Copy.t("ajustes.invertir_y"), 80, 248, 460)
 	barra("suavizado", Copy.t("ajustes.suavizado"), 80, 290, 460, 195)
+	interruptor("guias", Copy.t("ajustes.guias"), 80, 365, 460)
+	nota(Copy.t("ajustes.guias_ayuda"), 80, 407, 460)
 	texto(Copy.t("ajustes.teclado"), 619, 172, 410, 12, GRIS)
 	resumen_teclas = texto("", 619, 206, 449, 13)
 	resumen_teclas.size.y = 155

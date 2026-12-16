@@ -52,6 +52,8 @@ func foto(nombre: String, desde: Vector3, hacia: Vector3, campo := 24.0):
 func ejecutar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
+	while current_scene.carga:
+		await process_frame
 	await process_frame
 	j = current_scene
 	m = j.mate
@@ -60,6 +62,8 @@ func ejecutar():
 			j.objetos.get_world_3d().space, PhysicsServer3D.SPACE_PARAM_CONTACT_MAX_ALLOWED_PENETRATION, .01
 		)
 	j.ui.aceptada.emit(j.ui.opciones.find("Explorar la estación"))
+	while j.carga:
+		await process_frame
 	await create_timer(1.0).timeout
 	j.hud.prompt.hide()
 	j.prueba = true

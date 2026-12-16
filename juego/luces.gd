@@ -89,7 +89,10 @@ var _tramo_prendido := true
 var _neon_prendido := true
 var _env_base := {}
 var _calentador: SubViewport
-var _cuadros_calentar := 0
+var _cinta
+var _noche := -1.
+var _tension := 0.
+var _factor_neon := 1.
 
 
 func build(juego) -> void:
@@ -107,7 +110,9 @@ func build(juego) -> void:
 	_charcos()
 	_espejo()
 	_vidrios()
-	_calentar()
+	if DisplayServer.get_name() != "headless":
+		_cinta = preload("res://cinta.gd").new()
+		_cinta.montar(j.vista, false)
 	calidad(nivel)
 
 
@@ -133,6 +138,8 @@ func _tono() -> void:
 ## de color (con curva y sin ella) se precalientan en la carga. Acepta «PS2», «Suave» y «Limpia».
 func estetica(n: String) -> void:
 	n = n.to_lower()
+	if n == "nítida":
+		n = "limpia"
 	if not ESTETICAS.has(n):
 		push_warning("luces.gd: estética desconocida " + n)
 		return
@@ -148,6 +155,59 @@ func estetica(n: String) -> void:
 	if base is Dictionary and base.has("densidad"):
 		base.densidad = e.niebla
 		base.niebla = env.fog_light_color
+	_aplicar_jornada()
+
+
+## A (Ruta 3) y B (Tubo gastado) comparten la misma pasada de ajuste.
+## Los extremos del color ocupan sólo 17 curvas RGB de 256 píxeles en memoria.
+func jornada(noche: float, tension: float):
+	if is_equal_approx(noche, _noche) and is_equal_approx(tension, _tension):
+		return
+	_noche = noche
+	_tension = tension
+	_aplicar_jornada()
+
+
+func _aplicar_jornada():
+	var completa := nivel != "bajo" and estilo != "limpia"
+	if j.local.cinta_crt:
+		j.local.cinta_crt.graduar(.8 if completa else 0.)
+	if _cinta:
+		_cinta.graduar(_tension * (.34 if estilo == "ps2" else .15) if completa else 0.)
+	if _noche < 0.:
+		env.glow_intensity = _env_base.glow
+		env.glow_hdr_threshold = 1.
+		_factor_neon = 1.
+	else:
+		var arte: Dictionary = ESTETICAS[estilo]
+		# Con Nítida se conserva la luz física pero se retira la curva de color.
+		var fuerza := 1. if estilo == "ps2" else (.66 if estilo == "suave" else .3)
+		env.glow_intensity = lerpf(_env_base.glow, lerpf(.78,.68,_noche), fuerza)
+		env.glow_hdr_threshold = lerpf(1., lerpf(.89,.8,_noche), fuerza)
+		env.adjustment_contrast = lerpf(arte.contraste, lerpf(1.14,1.135,_noche), fuerza)
+		env.adjustment_saturation = lerpf(arte.saturacion, lerpf(1.22,.83,_noche), fuerza)
+		if completa:
+			env.adjustment_color_correction = _curva_jornada(roundi(_noche * 16.))
+		elif estilo == "limpia":
+			env.adjustment_color_correction = null
+		_factor_neon = lerpf(1.9, 2.3, _noche)
+	if _luz_neon:
+		_energia_neon(_neon_prendido, _tramo_actual())
+
+
+func _curva_jornada(indice: int) -> ImageTexture:
+	if _paletas.has(indice):
+		return _paletas[indice]
+	var t := indice / 16.
+	var negro := Color("071429").lerp(Color("071b1c"), t)
+	var blanco := Color("fff0d3").lerp(Color("eaffeb"), t)
+	var img := Image.create(256, 1, false, Image.FORMAT_RGB8)
+	for i in 256:
+		var x := i / 255.
+		var c := Color(x,x,x).lerp(negro, pow(1. - x, 3.) * lerpf(.58,.48,t))
+		img.set_pixel(i, 0, c.lerp(blanco, x * x * x * .6))
+	_paletas[indice] = ImageTexture.create_from_image(img)
+	return _paletas[indice]
 
 
 ## Curva por canal de 256 x 1: cuantiza a `niveles` y corre las sombras al azul verdoso de la niebla.
@@ -317,6 +377,8 @@ vec2 onda(vec2 p, float t) {
 		// Agua: con lluvia el pavimento brilla más; en los charcos queda oscuro y casi espejo.
 		vec2 cq = (pos_mundo.xz - zona_charcos.xy) * zona_charcos.zw;
 		vec4 mc = texture(charcos_mascara, cq) * dentro(cq);
+		// El cordón corta luz ambiente y deja una junta oscura hasta en seco.
+		color *= 1.0 - mc.b * 0.42;
 		// Borde ancho: el agua se come el pavimento de a poco, sin la línea de un recorte.
 		float charco = smoothstep(0.3, 0.7, mc.r + lluvia * 0.12) * (1.0 - s.a) * humedad_piso;
 		rug = mix(rug, rug * mix(0.85, 0.55, lluvia), (1.0 - s.a) * humedad_piso);
@@ -352,7 +414,7 @@ vec2 onda(vec2 p, float t) {
 
 
 ## Máscara de charcos en ZONA_CHARCOS, a 8 píxeles por metro. R: agua (ruido con las juntas más
-## bajas y los dos charcos grandes). G: dónde hay reflejo plano (solo los grandes).
+## bajas y los dos charcos grandes). G: reflejo plano. B: sombra de contacto de las islas.
 func _mascara() -> Image:
 	var px := 8.0
 	var tam := Vector2i(int(ZONA_CHARCOS.size.x * px), int(ZONA_CHARCOS.size.y * px))
@@ -374,7 +436,10 @@ func _mascara() -> Image:
 			# Las islas de los surtidores están más altas: ahí no se junta agua.
 			if absf(absf(p.x) - 3.0) < 1.0 and p.y > -11.9 and p.y < -8.4:
 				agua = 0.0
-			img.set_pixel(x, y, Color(maxf(agua, grande), grande, 0, 1))
+			# Mismo cordón que playa._surtidor, de 1,47 × 2,54 metros.
+			var borde := Vector2(absf(p.x) - 3., p.y + 10.28).abs() - Vector2(.735, 1.27)
+			var contacto := 1. - smoothstep(0., .38, borde.max(Vector2.ZERO).length())
+			img.set_pixel(x, y, Color(maxf(agua, grande), grande, contacto, 1))
 	return img
 
 
@@ -420,6 +485,9 @@ func _marcar_reflejables() -> void:
 		var m = gi.material_override
 		if m is BaseMaterial3D:
 			emite = m.emission_enabled or m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED
+		# Los detalles opacos diminutos no se distinguen en el espejo de baja resolución.
+		if not emite and caja.size.length_squared() < .15 * .15:
+			continue
 		if zona.intersects(caja) or (emite and tienda.intersects(caja)) or neon.is_ancestor_of(gi):
 			gi.layers |= CAPA_ESPEJO
 
@@ -455,9 +523,11 @@ func _vidrio_brillante(si: bool) -> void:
 
 ## Precalentar: Compatibility compila cada variante la primera vez que la dibuja. Una vista oculta
 ## mira el playón, el frente y el shop un par de cuadros al cargar, con el reflejo puesto.
-func _calentar() -> void:
+func preparar_vistas(carga) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	# Compilar la pasada de cinta detrás de la carga y apagarla hasta el clímax.
+	_cinta.graduar(.01)
 	_calentador = SubViewport.new()
 	_calentador.size = Vector2i(160, 90)
 	_calentador.world_3d = j.vista.find_world_3d()
@@ -477,7 +547,7 @@ func _calentar() -> void:
 	var otra := SubViewport.new()
 	otra.size = Vector2i(32, 18)
 	otra.world_3d = _calentador.world_3d
-	otra.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	otra.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	var c2 := Camera3D.new()
 	var e2 := e.duplicate() as Environment
 	e2.adjustment_color_correction = null if env.adjustment_color_correction else _paleta(ESTETICAS.ps2)
@@ -485,30 +555,43 @@ func _calentar() -> void:
 	otra.add_child(c2)
 	_calentador.add_child(otra)
 	c2.current = true
-	c2.position = Vector3(-.2, 1.7, 4.2)
-	_cuadros_calentar = 8
-	espejo.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-
-
-func _paso_calentar() -> void:
 	var vistas := [
 		[Vector3(1.0, 1.6, -7.5), Vector3(1.8, 1.4, -4)],
 		[Vector3(.3, 1.7, -5.6), Vector3(0, .2, -11)],
 		[Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4)],
 		[Vector3(1.5, 1.6, -16.5), Vector3(0, 1.0, -8)],
 	]
-	var v: Array = vistas[_cuadros_calentar % vistas.size()]
-	var c: Camera3D = _calentador.get_child(0)
-	c.look_at_from_position(v[0], v[1])
-	(_calentador.get_child(1).get_child(0) as Camera3D).look_at_from_position(v[0], v[1])
-	_reflejar(c)
-	_cuadros_calentar -= 1
-	if _cuadros_calentar <= 0:
-		_calentador.queue_free()
-		_calentador = null
-		calidad(nivel)
-		# El espejo quedó dibujando para calentar: vuelve a lo que pide la cámara.
-		_activar_espejo(reflejo_activo)
+	# La segunda vista sólo se necesita para la curva de color. Separarla
+	# del espejo evita compilar las tres variantes en el mismo cuadro.
+	for i in vistas.size():
+		var v: Array = vistas[i]
+		c.look_at_from_position(v[0], v[1])
+		if i == 0:
+			carga.avance(.92)
+			var lejos := c.far
+			for alcance in [1., 3., 4.5, 7., 12., lejos]:
+				c.far = alcance
+				await RenderingServer.frame_post_draw
+			_cinta.graduar(0.)
+			c2.far = 1.
+			c2.look_at_from_position(v[0], v[1])
+			otra.render_target_update_mode = SubViewport.UPDATE_ONCE
+			carga.avance(.93)
+			await RenderingServer.frame_post_draw
+		_reflejar(c)
+		espejo.render_target_update_mode = SubViewport.UPDATE_ONCE
+		carga.avance(.94 + .01 * i)
+		await RenderingServer.frame_post_draw
+		# El espejo y el mostrador reciben el destello a la vez en la partida.
+		if i in [1, 2]:
+			j.clima.calentar_rayo(true)
+			espejo.render_target_update_mode = SubViewport.UPDATE_ONCE
+			await RenderingServer.frame_post_draw
+			j.clima.calentar_rayo(false)
+	_calentador.queue_free()
+	_calentador = null
+	calidad(nivel)
+	_activar_espejo(reflejo_activo)
 
 
 ## Aplica un nivel de calidad. Acepta también «alta», «media» y «baja».
@@ -521,7 +604,7 @@ func calidad(n: String) -> void:
 	env.glow_enabled = nivel != "bajo"
 	# Los ajustes de color piden una pasada más de posproceso: en bajo queda solo la curva.
 	env.adjustment_enabled = nivel != "bajo"
-	env.glow_intensity = _env_base.glow
+	_aplicar_jornada()
 	for l in luces_extra:
 		l.visible = nivel != "bajo"
 	_vidrio_brillante(nivel != "bajo")
@@ -581,8 +664,6 @@ func _reflejar(cam: Camera3D) -> void:
 func _process(dt: float) -> void:
 	if not j:
 		return
-	if _calentador:
-		_paso_calentar()
 	if piso_mat:
 		piso_mat.set_shader_parameter("lluvia", j.clima.intensidad)
 		piso_mat.set_shader_parameter("humedad_piso", j.clima.humedad_piso)
@@ -637,7 +718,11 @@ func _pintar_neon(prendido: bool, tramo: bool) -> void:
 		else:
 			for m in t[0].get_children():
 				m.material_override.albedo_color = color
-	if _luz_neon:
-		_luz_neon.light_energy = _luz_neon.get_meta("energia") * (1.0 if prendido else 0.0) * (1.0 if tramo else .8)
+	_energia_neon(prendido, tramo)
 	if _zumbido:
 		_zumbido.volume_db = j.sonido.GAIN.luz_neon if prendido else -80.0
+
+
+func _energia_neon(prendido: bool, tramo: bool):
+	if _luz_neon:
+		_luz_neon.light_energy = _luz_neon.get_meta("energia") * _factor_neon * (1. if tramo else .8) if prendido else 0.

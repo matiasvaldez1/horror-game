@@ -15,6 +15,7 @@ var recorrido := 21.
 var velocidad := 3.2
 var descanso := 0.
 var charlas := {}
+var _ramas: Array[int] = []
 var repreguntas := {}
 var compra := Node3D.new()
 var _parada := 0.
@@ -121,26 +122,108 @@ func hablar(id: String):
 		velocidad = 0.
 		if _parada > 0.:
 			ciclista.camino.clear()
-	var temas := int(j.desvio.datos.get("temas_" + id, 0))
+	# Cada opción apunta a su tema original aun cuando el otro ya se agotó.
+	# Así una pregunta omitida no mueve la pista que usa Beto más adelante.
+	var datos: Dictionary = j.desvio.datos
+	var temas := int(datos.get("temas_" + id, 0))
+	var agotados := int(datos.get("agotados_" + id, 0))
 	var otra: Array = repreguntas[id]
-	var saludo: String = ficha[2 if visto else 1]
+	var saludo := _saludo(id, ficha[2 if visto else 1], temas, agotados)
+	var opciones := []
+	_ramas.clear()
+	if id in ["vec_banco", "vec_pibe"] and j.desvio.vida.picadito.vuelta:
+		# Ahora caminan juntos. Ya no tiene sentido preguntar cuánto se quedan.
+		var abuelo := id == "vec_banco"
+		if (agotados & 4) == 0:
+			_ramas.append(2)
+			opciones.append(Copy.t("abuelo.vuelta_pregunta") if abuelo else Copy.t("nieto.vuelta_pregunta"))
+	elif (agotados & 3) != 3:
+		for tema in 2:
+			if agotados & (1 << tema):
+				continue
+			_ramas.append(tema)
+			if temas & (1 << tema):
+				opciones.append(Copy.t("tito.otra_camioneta") if _cruce(id, tema) else otra[2 + tema])
+			else:
+				opciones.append(ficha[3 + tema])
+	opciones.append(Copy.t("conversacion.chau"))
+	j.historia.hablar("d/barrio_" + id, ficha[0], saludo, opciones, id)
+
+
+func _cruce(id: String, tema: int) -> bool:
+	return id == "vec_tito" and tema == 1 and (int(j.desvio.datos.get("temas_vec_peaton", 0)) & 2) != 0
+
+
+func _saludo(id: String, normal: String, temas: int, agotados: int) -> String:
+	var datos: Dictionary = j.desvio.datos
+	var vuelta: bool = j.desvio.vida.picadito.vuelta
+	if id == "vec_banco" and vuelta:
+		return Copy.t("abuelo.vuelta_tarde") if j.desvio.fase == "turno" else Copy.t("abuelo.vuelta")
+	if id == "vec_pibe" and vuelta:
+		return Copy.t("nieto.vuelta")
+	if (agotados & 3) == 3:
+		match id:
+			"vec_banco": return Copy.t("abuelo.despedida")
+			"vec_pibe": return Copy.t("nieto.despedida")
+			"vec_peaton": return Copy.t("vecina.despedida")
+			"vec_tito": return Copy.t("tito.despedida")
+		return normal
 	if temas != 0:
-		saludo = otra[int(j.desvio.datos.get("ultimo_" + id, 0))]
-	elif id == ciclista.id and _parada > 0.:
-		saludo = Copy.t("ciclista.indica_kiosco")
-	j.historia.hablar("d/barrio_" + id, ficha[0], saludo,
-		[otra[2] if temas & 1 else ficha[3], otra[3] if temas & 2 else ficha[4], Copy.t("conversacion.chau")], id)
+		var ultimo := int(datos.get("ultimo_" + id, 0))
+		if temas & ~agotados:
+			# Una repregunta en el otro tema puede seguir pendiente.
+			return repreguntas[id][1 - ultimo if agotados & (1 << ultimo) else ultimo]
+		match id:
+			"vec_banco": return Copy.t("abuelo.al_paso")
+			"vec_pibe": return Copy.t("nieto.al_paso")
+			"vec_peaton": return Copy.t("vecina.al_paso")
+			"vec_tito":
+				return Copy.t("tito.otra_vuelta") if j.desvio.fase in ["clio", "ruben"] else Copy.t("tito.demora")
+		return normal
+	match id:
+		"vec_banco":
+			if int(datos.get("agotados_vec_pibe", 0)) & 1:
+				return Copy.t("abuelo.arquero")
+			if int(datos.get("temas_vec_pibe", 0)) & 2:
+				return Copy.t("abuelo.otra_pelota")
+		"vec_pibe":
+			if int(datos.get("temas_vec_banco", 0)) & 1:
+				return Copy.t("nieto.cinco")
+		"vec_peaton":
+			if j.desvio.fase == "turno":
+				return Copy.t("vecina.tarde")
+			if compra.visible:
+				return Copy.t("vecina.bolsas")
+		"vec_tito":
+			if j.desvio.fase in ["clio", "ruben"]:
+				return Copy.t("tito.ya_tarde")
+			if j.desvio.fase == "matrimonio":
+				return Copy.t("tito.lluvia")
+		"vec_ciclista":
+			if _parada > 0.:
+				return Copy.t("ciclista.indica_kiosco")
+	return normal
 
 
 func responder(id: String, i: int):
-	if i >= 2:
+	if i >= _ramas.size():
 		return
+	var tema := _ramas[i]
 	var ficha: Array = charlas[id]
-	var temas := int(j.desvio.datos.get("temas_" + id, 0))
-	var respuesta: String = repreguntas[id][4 + i] if temas & (1 << i) else ficha[5 + i]
-	j.desvio.datos["ultimo_" + id] = i
-	j.desvio.datos["temas_" + id] = temas | (1 << i)
-	j.desvio.datos[id] = true
+	var datos: Dictionary = j.desvio.datos
+	var temas := int(datos.get("temas_" + id, 0))
+	var respuesta: String
+	if tema == 2 or temas & (1 << tema):
+		datos["agotados_" + id] = int(datos.get("agotados_" + id, 0)) | (1 << tema)
+		if tema == 2:
+			respuesta = Copy.t("abuelo.vuelta_respuesta") if id == "vec_banco" else Copy.t("nieto.vuelta_respuesta")
+		else:
+			respuesta = Copy.t("tito.otra_respuesta") if _cruce(id, tema) else repreguntas[id][4 + tema]
+	else:
+		respuesta = ficha[5 + tema]
+		datos["ultimo_" + id] = tema
+		datos["temas_" + id] = temas | (1 << tema)
+	datos[id] = true
 	j.desvio.guardar()
 	j.historia.hablar("d/barrio_fin", ficha[0], respuesta, [Copy.t("conversacion.seguir")], id)
 
@@ -267,6 +350,10 @@ func _pedalear(p: Vector3, dt: float):
 	var frenar: bool = j.historia.quien == ciclista.id and j.ui.modo == "dialogo"
 	if cerca and p.distance_squared_to(origen + rumbo * 1.55) < 1.38 * 1.38:
 		frenar = true
+	if j.desvio.activo and j.desvio.feria and j.desvio.feria.andando and rumbo.z < -.5:
+		var chata: Vector3 = j.desvio.feria.chata.position
+		if absf(origen.x-chata.x)<1.7 and origen.z>chata.z and origen.z-chata.z < 5.:
+			frenar = true
 	var curva := fposmod(recorrido, CICLO + PI * RADIO) > CICLO - 1.6
 	var meta := 1.65 if curva else 3.45
 	if _al_kiosco and recorrido < PARADA:

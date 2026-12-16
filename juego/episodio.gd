@@ -77,11 +77,17 @@ func preparar(juego, actores, pantallas):
 	j.mundo.add_child(hoja)
 	hoja.position = Vector3(.86, 1.015, 2.6)
 	hoja.rotation.y = 1.48
-	j.g.box(hoja, Vector3.ZERO, Vector3(.21, .002, .29), "#efe6cc")
+	# Tapa de cuerina, lomo gastado y carbónico debajo de la hoja desprendible.
+	j.g.box(hoja, Vector3(0, -.004, 0), Vector3(.263,.009,.339), "#8e2523")
+	j.g.box(hoja, Vector3(0, .003, .155), Vector3(.267,.013,.018), "#601615")
+	j.g.box(hoja, Vector3(.004,.002,0), Vector3(.222,.003,.30), "#355080")
+	j.g.box(hoja, Vector3(0,.005,0), Vector3(.21, .003, .29), "#efe6cc")
+	var titulo_libro = j.g.label(hoja, Copy.t("registro_camioneta.titulo"), Vector3(-.087,.0095,0), .18, "#832d1a")
+	titulo_libro.rotation = Vector3(-PI/2,-PI/2,0)
 	for i in 5:
 		j.g.box(
 			hoja,
-			Vector3(-.075 + i * .035, .0012, -.02 if i % 2 else -.04),
+			Vector3(-.057 + i * .035, .007, -.02 if i % 2 else -.04),
 			Vector3(.006, .0005, .19 if i % 2 else .15),
 			"#6f6252"
 		)
@@ -130,14 +136,20 @@ func elegir_modo(opcion: String):
 		return
 	j.abrir_carga()
 	await j.carga.tramo(Copy.t("carga.turno"), .2)
-	_entrar_modo(opcion)
+	# Evitar renderizar el mundo a medio montar en cada corte de la carga.
+	var modo = j.vista.render_target_update_mode
+	j.vista.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	await _entrar_modo(opcion)
+	j.vista.render_target_update_mode = modo
+	if opcion in [Copy.t("menu.inicio"), Copy.t("menu.continuar")] and j.desvio.activo:
+		await j.desvio.preparar_entrada(opcion == Copy.t("menu.inicio"))
 	await j.carga.tramo(Copy.t("carga.lista"), 1.)
 	j.cerrar_carga()
 
 
 func _entrar_modo(opcion: String):
 	if opcion in [Copy.t("menu.inicio"), Copy.t("menu.continuar")]:
-		j.desvio.empezar(opcion == Copy.t("menu.continuar"))
+		await j.desvio.empezar(opcion == Copy.t("menu.continuar"))
 		return
 	if opcion == Copy.t("portada.ajustes"):
 		j.ajustes.abrir()
@@ -170,7 +182,7 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 		var cara: Array = expresion_de(accion, linea)
 		gente.expresion(actor, cara[0], cara[1], cara[2])
 	var seguido: bool = j.conversacion.empezar(actor)
-	var voz: String = {"vec_kiosquera": "mariana", "vec_mecanico": "diego", "vec_cliente": "ruben", "vec_barrendero": "ruben", "vec_lito": "ruben"}.get(actor, actor)
+	var voz: String = {"casa_mama": "mariana", "vec_kiosquera": "mariana", "vec_mecanico": "diego", "vec_cliente": "ruben", "vec_barrendero": "ruben", "vec_lito": "ruben"}.get(actor, actor)
 	if actor.begins_with("vec_"):
 		voz = {"vec_banco": "ruben", "vec_peaton": "mariana", "vec_ciclista": "diego", "vec_pibe": "nico"}.get(actor, voz)
 	if accion in ["paseo_llamada", "paseo_direccion"]:
@@ -359,8 +371,6 @@ func responder(i: int):
 		j.desvio.responder(turno.trim_prefix("d/"), i)
 		return
 	if j.paseo.responder(turno, i):
-		return
-	if j.tareas.responder(turno, i):
 		return
 
 

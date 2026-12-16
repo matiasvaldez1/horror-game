@@ -107,6 +107,7 @@ func montar(juego):
 	_lluvia()
 	# Refuerzo del foco del contenedor, que titila solo en su plano.
 	foco = j.g.light(self, Vector3(11.7, 2.5, 8.7), "#e9c98a", 0.0, 6.0)
+	j.ui.aceptada.connect(_aceptar)
 	j.ui.saltar_plano.connect(func(): _saltar = entrando)
 	hide()
 	set_process(false)
@@ -202,18 +203,59 @@ func _lluvia():
 
 
 var sintonia: AudioStreamPlayer
+var _tubo: AudioStreamPlayer
+var _perilla: AudioStreamPlayer
+var _aceptar_fx: AudioStreamPlayer
+var _inicio_pendiente := false
+var _opcion := -1
+var _ficha := ""
+var _rebote := 0.
+
+
+func _sonido(id: String) -> AudioStreamPlayer:
+	var voz := AudioStreamPlayer.new()
+	voz.stream = j.sonido._clip(id)
+	voz.bus = j.sonido.canal_de(id)
+	voz.volume_db = j.sonido.GAIN[id]
+	add_child(voz)
+	return voz
+
+
+func _aceptar(_i: int):
+	if activo and j.ui.modo == "inicio" and not j.carga:
+		_aceptar_fx.play()
+		_rebote = .09
+
+
+func _mando(dt: float):
+	# No se gasta la cortina durante la precarga. El mando responde desde el primer cuadro.
+	if j.carga or j.ui.modo != "inicio":
+		return
+	_rebote = maxf(0., _rebote - dt)
+	if _inicio_pendiente:
+		_inicio_pendiente = false
+		_tubo.play()
+		sintonia.play()
+	elif _rebote <= 0.:
+		if j.ui.ficha != _ficha:
+			_aceptar(0)
+		elif j.ui.seleccion != _opcion:
+			_perilla.play()
+			_rebote = .055
+	_opcion = j.ui.seleccion
+	_ficha = j.ui.ficha
 
 
 func empezar():
 	if not listo:
 		return
 	if not sintonia:
-		sintonia = AudioStreamPlayer.new()
-		sintonia.stream = load("res://sonidos/sintonia_inicio.wav")
-		sintonia.bus = j.sonido.canal_de("sintonia_inicio")
-		sintonia.volume_db = j.sonido.GAIN.sintonia_inicio
-		add_child(sintonia)
-	sintonia.play()
+		sintonia = _sonido("sintonia_inicio")
+		_tubo = _sonido("inicio_tubo")
+		_perilla = _sonido("inicio_perilla")
+		_aceptar_fx = _sonido("inicio_aceptar")
+		_aceptar_fx.process_mode = PROCESS_MODE_ALWAYS
+	_inicio_pendiente = true
 	activo = true
 	show()
 	set_process(true)
@@ -232,6 +274,8 @@ func parar():
 		return
 	activo = false
 	sintonia.stop()
+	_tubo.stop()
+	_perilla.stop()
 	set_process(false)
 	_limpiar()
 	for b in quietos:
@@ -365,6 +409,7 @@ func _process(dt: float):
 		return
 	if not activo:
 		return
+	_mando(dt)
 	var p: Dictionary = PLANOS[indice]
 	t += dt
 	if t >= p.dur:

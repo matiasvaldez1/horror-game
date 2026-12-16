@@ -53,7 +53,7 @@ python3 herramientas/copy.py && python3 herramientas/windows.py --exportar
 
 `copy.py` valida los textos y regenera el índice. Si marca un error, corregí la clave o variable indicada y repetí los comandos. `windows.py` importa los recursos, genera el EXE, verifica su contenido y comprueba la integridad del ZIP. La última línea muestra la ruta del paquete.
 
-- Para la versión 2.7.0 queda en `exportar/2.7.0/MADRUGADA-El-Desvio-2.7.0-Windows.zip`. La versión sale de `config/version` en [project.godot](../../juego/project.godot).
+- Para la versión 2.8.1 queda en `exportar/2.8.1/MADRUGADA-El-Desvio-2.8.1-Windows.zip`. La versión sale de `config/version` en [project.godot](../../juego/project.godot).
 - **El EXE está dentro del ZIP.** Extraé todo en una carpeta nueva y abrí **El Desvío.exe** en Windows. Comprobá el cambio en la escena correspondiente.
 - Repetir la exportación reemplaza el ZIP de esa versión en `exportar/`. Para compartirlo por GitHub, copiá el ZIP probado a [distribucion/](../../distribucion/). Si cambió el nombre, actualizá el enlace del [README](../../README.md) y la excepción en [.gitignore](../../.gitignore) antes del commit.
 
@@ -79,7 +79,12 @@ Probá también el ZIP extraído en otra carpeta. Verificá el arranque, la mús
 | Diálogos y carteles | `copy/textos.md`. Conservá las claves y variables. Regenerá el índice con `py -3 herramientas\copy.py` desde la raíz. |
 | Historia y decisiones | `desvio.gd` y módulos `desvio_*.gd` |
 | Estación y alrededores | `edificio.gd`, `interior.gd`, `afueras.gd` |
+| Casa de Nico y almuerzo | `hogar.gd` arma la casa. `casa_nico.gd` maneja el diálogo, la mesa y la salida. |
+| Libreta, croquis y celular | `libreta.gd`, `desvio_mapa.gd`, `celular.gd`. La partida persiste los mensajes y decisiones en `desvio.gd`. |
+| Vecinos, verdulero y granja | `calle.gd`, `verdulero.gd`, `gallinero.gd`, `afueras.gd` |
+| Iluminación por hora y monitor | `desvio_luz.gd`, `luces.gd`, `cinta.gd`, `interior.gd` |
+| Limpieza, tanques y bandeja | `tareas.gd`, `mostrador.gd` |
 | Movimiento y personajes | `nico.gd`, `personas.gd`, `desvio_actores.gd` |
-| Sonido, interfaz y opciones | `audio.gd`, `hud.gd`, `pantallas.gd`, `ajustes.gd` |
+| Sonido, interfaz y opciones | `audio.gd`, `paisaje.gd`, `radio.gd`, `hud.gd`, `pantallas.gd`, `ajustes.gd` |
 
 [Volver al índice de documentación](../README.md)

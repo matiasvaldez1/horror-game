@@ -1,0 +1,113 @@
+# Rendimiento y diagnóstico de MADRUGADA
+
+## Cómo medir la PC donde se trabó
+
+Extraé el ZIP. En el Explorador, abrí la carpeta donde se ve el EXE, escribí `powershell` en la barra de direcciones y apretá Enter. Ejecutá lo siguiente.
+
+```powershell
+& ".\El Desvío.exe" -- --rendimiento
+```
+
+1. Medí cuánto pasa desde el doble clic hasta ver la barra y cuánto falta después para el menú. Durante la carga, mové la ventana y comprobá que Windows la repinte. Registrá si aparece «No responde» y en qué porcentaje.
+2. Iniciá el turno, subí y bajá de la bici dos veces, prendé y apagá el faro, levantá y soltá el mate y la pava. De noche, repetí la bici y mirá el playón desde la caja durante un relámpago. Probá también Continuar y volver al título.
+3. Cerrá el juego y abrí con Win + R la carpeta `%APPDATA%\Godot\app_userdata\Turno Noche`. Conservá una copia de `rendimiento.csv` con el nombre de la PC y la calidad. Repetí con el mismo ajuste y después en Baja. Cada inicio con el parámetro reemplaza el registro anterior.
+
+El CSV es local y optativo. Cada fila agrupa unos dos segundos o termina antes si hay una pausa de 250 ms. `peor_ms` es el mayor intervalo entre cuadros, `desde_50ms` cuenta los que duraron al menos 50 ms y `situacion_del_pico` describe el estado al terminar el intervalo. Incluye versión, sistema y GPU. Cambiar de ventana o suspender el equipo también afecta esos tiempos. El registro empieza cuando entra la primera escena. Si la demora ocurre antes, hace falta medir por separado el inicio del proceso en Windows.
+
+## Qué encontramos
+
+El síntoma informado en Windows es compatible con un bloqueo del hilo principal. [Microsoft explica cómo detecta una ventana sin respuesta](https://learn.microsoft.com/en-us/windows/win32/win7appqual/preventing-hangs-in-windows-applications) cuando deja de atender mensajes durante varios segundos. Falta la captura de esa PC para confirmar la causa. El perfil de CPU local mostró compilación en `ShaderGLES3::_compile_specialization` durante los tirones. Las interacciones repetidas solían costar mucho menos que la primera.
+
+- **Inicio.** [inicio.gd](../juego/inicio.gd) muestra la barra y pide la escena en segundo plano. [turno.gd](../juego/turno.gd) monta por partes la estación, el pueblo y los objetos en el hilo principal. El presupuesto de 12 ms decide cuándo ceder entre bloques. Un bloque o una compilación individual pueden tardar más. El progreso refleja el trabajo completado y su porcentaje no indica segundos restantes. [Carga en segundo plano en Godot](https://docs.godotengine.org/en/4.6/tutorials/io/background_loading.html).
+- **Luces y cámaras.** Se pospone el render del monitor y los reflejos hasta tener el mundo completo. Se dibujan grupos de materiales y vistas representativas detrás de la carga. [El renderizador Compatibility no usa Shader Baker](https://docs.godotengine.org/en/4.6/tutorials/performance/pipeline_compilations.html). Empezar y Continuar también preparan su cámara antes de soltar el control.
+- **Tormenta.** Una pasada de sombra cubre 26 m para el rayo y 32 m para el sol. Antes eran cuatro cascadas a 45 m y dos a 42 m respectivamente. Se pierde detalle lejano. En la comparación del relámpago desde caja, con 90 cuadros por configuración, las llamadas de dibujo bajaron de 1.956 a 1.152 y el p95 de 6,45 a 6,08 ms. [Costos de render 3D en Godot](https://docs.godotengine.org/en/4.6/tutorials/performance/optimizing_3d_performance.html).
+- **Sonido.** [audio.gd](../juego/audio.gd) lee los WAV en lotes de hasta 24, con un máximo de tres trabajos simultáneos. Se reservan reproductores de pasos, efectos y trueno. El ensayo gráfico usa audio Dummy y deja pendiente comprobar la salida física con el dispositivo de la PC.
+- **Bici y objetos.** La bicicleta conserva 2.600 triángulos y pasó de 53 a 10 mallas. El faro automático sigue el alumbrado durante la historia. Espacio mantiene la elección manual hasta bajarse. Las piezas de cada objeto se agrupan una vez. En 200 ciclos sin render, la mediana del cambio de vista del mate pasó de 242 a 3 µs, la pava de 367 a 3 µs y la caja de 334 a 3 µs. Eso mide únicamente el costo de mover las piezas.
+- **Calidad.** Windows sugiere Baja en el primer inicio si Godot identifica una GPU integrada o render por CPU. Se respetan los ajustes guardados. Baja reduce resolución, sombras, lluvia y vegetación.
+
+## Repetir las mediciones desde el proyecto
+
+Con Godot 4.6.3 Standard en el PATH, desde la raíz del repositorio. Usá la versión de consola del motor en Windows para ver los resultados.
+
+```sh
+godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_fluidez.gd -- --sin-presentar
+godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_tormenta.gd -- --comparar
+godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd -- --sin-presentar --segundos 1 --presupuesto
+godot --path juego --headless --fixed-fps 30 --script res://medicion/medir_rendimiento.gd -- --larga --minutos 45 --velocidad 4
+python3 herramientas/verificar_demo.py
+```
+
+El primer recorrido admite `--media` o `--baja`. Quitá `--sin-presentar` para probar la presentación en pantalla. Conservá la primera corrida y las siguientes por separado. La caché del controlador, el uso simultáneo de la GPU y el límite de refresco pueden cambiar el resultado. La prueba larga mide memoria del motor y nodos con tiempo simulado. No mide VRAM ni la velocidad de la GPU.
+
+## Resultados locales de la 2.8.1
+
+Pasaron las 60 pruebas funcionales y los recorridos gráficos en Alta y Baja. La carga agrupa materiales equivalentes y prepara detrás de la pantalla de carga las combinaciones de iluminación del playón, el auto, la cara de Mariana y la cámara de seguridad. El recorrido comprueba que el sol vuelva y que Mariana y el relámpago queden ocultos al empezar.
+
+Una corrida por configuración con Godot 4.6.3 en Mac M4 Pro, OpenGL Compatibility, 1152 × 648, audio simulado y render sin presentar. Se leyeron los recursos empaquetados en el EXE. La referencia 2.8.0 se repitió en el mismo equipo con registro de rendimiento activo. La caché y el registro pueden afectar los tiempos. Falta medir el ejecutable en Windows.
+
+| Medición | 2.8.0 Alta | 2.8.1 Alta | 2.8.1 Baja |
+| --- | ---: | ---: | ---: |
+| Hasta el título | 9,42 s | 7,85 s | 8,67 s |
+| Peor cuadro hasta el título | 409 ms | 271 ms | 438 ms |
+| Empezar | 2,87 s | 3,23 s | 2,91 s |
+| Peor cuadro de Empezar | 396 ms | 336 ms | 237 ms |
+| Peor cuadro al saltar al Clio | 185 ms | 45 ms | 34 ms |
+| Peor cuadro del primer relámpago | 61 ms | 12 ms | 32 ms |
+| Peor cuadro al subir a la bici de noche | 54 ms | 28 ms | 31 ms |
+
+**Estrés por atajos de desarrollo.** Las 13 vistas estables quedaron dentro del presupuesto. El ensayo completo devolvió código 1. Al omitir la preparación de Empezar, 14 de 21 saltos superaron 50 ms, con picos de 787 ms en la mañana y 524 ms en el pueblo. El salto a las 03:12 llegó a 552 ms y el relámpago cercano a 281 ms. Hay que medir también las partidas retomadas, que omiten la preparación específica de tormenta.
+
+## Resultados locales de la 2.8
+
+Las 60 pruebas funcionales pasaron, con cuatro recorridos y tres finales. Se detectaron y corrigieron superficies superpuestas, luces fuera de presupuesto y piezas diminutas en los reflejos. La prueba larga de 45 minutos simulados terminó sin huérfanos. Entre los minutos 3 y 45, la memoria estática pasó de 208,5 a 208,7 MB.
+
+Para evaluar el paquete, Godot 4.6.3 de macOS leyó los recursos del EXE de Windows en una Mac M4 Pro. Se usó OpenGL Compatibility a 1152 × 648, con GPU y sin presentar al escritorio. Es una corrida por calidad. La caché y la carga del equipo pueden variar. Falta repetir en Windows nativo.
+
+| Momento | Alta | Baja |
+| --- | ---: | ---: |
+| Tiempo total al título | 9,34 s | 10,29 s |
+| Peor cuadro durante esa carga | 415 ms | 671 ms |
+| Tiempo total de Empezar | 3,09 s | 2,88 s |
+| Peor cuadro de la cinemática inicial | 123 ms | 116 ms |
+| Primera subida a la bici de día | 27 ms | 30 ms |
+| Agarrar y soltar el mate dos veces | 24 ms | 13 ms |
+| Salto directo al Clio | 256 ms | 125 ms |
+| Primer relámpago desde la caja | 145 ms | 30 ms |
+| Segundo relámpago desde la caja | 15 ms | 10 ms |
+| Primera subida nocturna con el faro | 57 ms | 57 ms |
+
+Los tiempos de arranque y del primer rayo en Alta crecieron frente a la última medición de la 2.7. La siguiente prueba en la PC afectada debe separar el primer uso de cada efecto de los siguientes y conservar el CSV de ambos. La prueba funcional pasa aunque un cuadro demore más del presupuesto.
+
+**Ensayo de estrés en el proyecto.** Las 13 vistas estables pasaron. El comando con `--presupuesto` devolvió código 1. En 13 de los 21 saltos directos de desarrollo se superaron los 50 ms en al menos un cuadro. Los máximos fueron 742 ms al iniciar y 520 ms al entrar al pueblo. También se excedieron los 60 ms en la prueba de pasar de la tarde a las 03:12 de golpe (694 ms) y en el primer rayo cercano de ese ensayo (288 ms). Estos saltos omiten la carga normal de Empezar.
+
+## Resultados locales de la 2.7
+
+Mac M4 Pro con Godot 4.6.3, OpenGL Compatibility, ventana de 1152 × 648, calidad Alta y render sin presentación. Una corrida de la revisión `287f098` y otra con los recursos finales del EXE leídos por Godot para macOS. Los números describen esas corridas. El estado de la caché de shaders no se controló y los resultados pueden cambiar entre equipos o ejecuciones.
+
+| Momento | Peor intervalo anterior | Peor intervalo con los cambios |
+|---|---:|---:|
+| Carga hasta el título | 1.549 ms | 272 ms |
+| Primer segundo del menú | 632 ms | 15 ms |
+| Carga al elegir Empezar | 798 ms | 292 ms |
+| Primer segundo de la cinemática | 135 ms | 22 ms |
+| Primera subida a la bici de día | 106 ms | 19 ms |
+| Segunda subida de día | 5,5 ms | 4,6 ms |
+| Agarrar y soltar el mate dos veces | 11,2 ms | 12,6 ms |
+| Salto directo de la mañana a la visita del Clio | 363 ms | 113 ms |
+| Primer relámpago desde la caja | 335 ms | 22 ms |
+| Segundo relámpago | 11 ms | 9 ms |
+| Primera subida de noche con faro | Sin medición inicial | 51 ms |
+
+**Costo de la preparación.** La espera total hasta el menú pasó de 5,36 a 6,35 s. Empezar pasó de 1,07 a 2,11 s. La ventana recibió más oportunidades de procesar eventos durante la construcción. La lectura del paquete y la presentación real de Windows todavía requieren una prueba nativa. El mate no mostró una mejora medible de tiempo de cuadro pese a la reducción del trabajo de CPU.
+
+**Calidad Baja.** Con el mismo paquete, el primer montaje de día alcanzó 18 ms, el nocturno 52 ms y el primer rayo 20 ms. El pico durante el arranque fue de 424 ms. Bajar la calidad alivió el dibujo sostenido, pero el primer encendido nocturno del faro sigue justo por encima del umbral de 50 ms en ambas calidades.
+
+**Regresión y memoria.** Pasaron los 52 casos de `verificar_demo.py`. En 45 minutos simulados, entre el minuto 3 y el 45 la memoria estática marcó 203,1 MB en ambos puntos, con cero nodos huérfanos. Hubo 16 nodos más y el número de reproductores pasó de 63 a 79. Conviene volver a medir al ampliar el repertorio de sonidos.
+
+**Límites pendientes.** Las 13 vistas estables quedaron dentro del presupuesto local. El ensayo de estrés que entra por el atajo de desarrollo, sin la preparación normal de Empezar, devolvió código 1. Nueve de los 21 saltos superaron 50 ms, con máximos de 493 ms al iniciar y 464 ms en el pueblo. También se pasaron de 60 ms el salto directo a las 03:12 (457 ms) y un rayo desde el playón (209 ms). El ensayo de rendimiento coincidió parcialmente con otras pruebas, por lo que conviene repetirlo en una PC desocupada. El atajo de desarrollo omite desplazamientos, fundidos y tiempo de preparación. El recorrido normal medido tampoco cubre una partida completa.
+
+### Prioridades de la próxima validación
+
+1. **Windows real.** Comparar primer arranque y reapertura, con y sin guardado. Registrar el hardware, el porcentaje donde se frena y si la ventana acepta moverla o cerrarla. Si el tiempo se acumula antes de la primera fila del CSV, perfilar el inicio del proceso y la creación del contexto gráfico.
+2. **Noche y pueblo.** Repetir el recorrido normal por el kiosco, la llegada de la tormenta, el faro y los charcos. Perfilar cualquier cuadro por encima de 50 ms antes de sumar más trabajo a la carga. El objetivo de 60 FPS permite 16,7 ms por cuadro.
+3. **Imagen y sonido.** Revisar los límites de las sombras en el campo, la legibilidad de los reflejos y la primera reproducción de los truenos con el dispositivo real. Comparar Alta y Baja en la misma PC.

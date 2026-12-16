@@ -20,8 +20,13 @@ CONTROLES
   R o clic derecho en bici . tocar el timbre
   Con la caja del depósito . un clic en cada góndola y otro en la heladera
   C ....................... sacar o guardar el celular
+  En el celular ........... arriba y abajo para elegir, E para abrir o enviar
+                            izquierda para volver. Sin señal podés leer mensajes
   Tab ..................... consultar el turno y las anotaciones
-  En la libreta ........... flechas izquierda y derecha para cambiar de página
+  En la libreta ........... izquierda y derecha para elegir sección
+                            arriba y abajo o rueda para pasar de página
+  Medir tanques ........... usá la varilla en las dos bocas y E en la planilla
+                            azul del depósito. Las ventas van al libro rojo
   En el monitor ........... R para alternar la grabación de las 17:15 y el vivo
                             cuando Rubén te pide comprobar la patente
   M o F6 .................. abrir y cerrar el croquis de El Tala en El desvío
@@ -29,4 +34,4 @@ CONTROLES
   F11 ..................... pantalla completa
 
 En Ajustes hay brillo, sensibilidad, campo visual, balanceo de la cámara,
-líneas de TV, tamaño de letra, volumen por canal y calidad (Alta, Media, Baja).
+líneas de TV, tamaño de letra, guías del turno, volumen por canal y calidad (Alta, Media, Baja).

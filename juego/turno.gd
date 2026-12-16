@@ -30,6 +30,8 @@ var vista := SubViewport.new()
 var pantalla: TextureRect
 var mundo := Node3D.new()
 var hud = preload("res://hud.gd").new()
+var celular
+var libreta
 var desvio = preload("res://desvio.gd").new()
 var historia = preload("res://episodio.gd").new()
 var ui = preload("res://pantallas.gd").new()
@@ -81,39 +83,54 @@ func _ready():
 	get_tree().auto_accept_quit = false
 	Marca.titular_ventana(get_window())
 	prueba = depurar("--prueba")
-	if not prueba and DisplayServer.get_name() != "headless" and not get_tree().has_meta(&"tn_ensayo"):
+	if not prueba and DisplayServer.get_name() != "headless":
 		abrir_carga()
 		await carga.tramo(Copy.t("carga.estacion"), .08)
 	vista.size = Vector2i(576, 324)
 	vista.own_world_3d = true
-	vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vista.render_target_update_mode = SubViewport.UPDATE_DISABLED if carga else SubViewport.UPDATE_ALWAYS
 	# La vista es chica y se agranda sin filtrar: sin multimuestreo, los cantos finos (zócalos, marcos,
 	# filetes) saltan de un píxel a otro con el balanceo de la cámara. A 576x324 el 4x casi no cuesta.
 	vista.msaa_3d = Viewport.MSAA_4X
 	add_child(vista)
 	vista.add_child(mundo)
 	ambiente()
-	for bloque in [edificio, playa, local]:
+	for bloque in [edificio, playa]:
 		mundo.add_child(bloque)
 		bloque.build(g)
+		if carga:
+			await carga.paso(.11 if bloque == edificio else .13)
+	mundo.add_child(local)
+	await local.build(g, carga)
 	mundo.add_child(nico)
 	mundo.add_child(sonido)
 	sonido.preparar_canales()
 	ajustes.cargar(self)
+	if carga:
+		await carga.tramo(Copy.t("carga.audio"), .18)
+		await sonido.precargar(carga)
 	sonido.build(nico)
 	sonido.puertas = edificio.puertas
 	nico.pisada.connect(func(): sonido.step(nico.position, adentro))
+	if carga:
+		await carga.tramo(Copy.t("carga.estacion"), .31)
 	mundo.add_child(objetos)
 	objetos.build(self)
 	mundo.add_child(mate)
 	mate.build(self, objetos)
+	if carga:
+		await carga.paso(0.34)
 	mundo.add_child(tareas)
 	tareas.build(self, objetos)
+	if carga:
+		await carga.paso(0.38)
 	# Cigarrera, heladeras, bandeja de la ventanilla y cajón de la caja.
 	mundo.add_child(mostrador)
 	mostrador.build(self)
 	mundo.add_child(gomeria)
 	gomeria.build(self)
+	if carga:
+		await carga.paso(0.41)
 	mundo.add_child(clima)
 	# Chiquito, el perro del playón. Necesita los objetos (la pelota) y el auto ya armados.
 	mundo.add_child(perro)
@@ -126,7 +143,9 @@ func _ready():
 		mundo.add_child(afueras)
 		afueras._evitar.append(Rect2(52, 30.4, 71, 5.2))
 		afueras._evitar.append(Rect2(100.7, 22.1, 16.6, 8.3))
-		afueras.build(self)
+		await afueras.build(self)
+	if carga:
+		await carga.paso(0.63)
 	# Lo que parece que se usa y no es de ningún sistema: teclas de luz, cajones, inodoro, café servido.
 	mundo.add_child(utileria)
 	utileria.build(self)
@@ -136,6 +155,8 @@ func _ready():
 	# Los microeventos de la hora muerta: necesitan el edificio, los objetos, la radio y el perro.
 	mundo.add_child(inquietud)
 	inquietud.build(self)
+	if carga:
+		await carga.paso(0.65)
 	pantalla.texture = vista.get_texture()
 	pantalla.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	pantalla.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -143,12 +164,19 @@ func _ready():
 	add_child(pantalla)
 	add_child(hud)
 	hud.montar(self)
+	celular = preload("res://celular.gd").new()
+	celular.montar(self)
+	libreta = preload("res://libreta.gd").new()
+	hud.panel.add_child(libreta)
+	libreta.hide()
 	local.reloj_hud = hud.reloj
 	add_child(conversacion)
 	conversacion.montar(self)
 	add_child(ui)
 	ui.montar(hud)
 	ui.instantaneo = prueba
+	if carga:
+		await carga.paso(0.67)
 	add_child(ajustes)
 	hud.menu.z_index = 10
 	add_child(desvio)
@@ -162,34 +190,42 @@ func _ready():
 	mundo.add_child(plano_final)
 	plano_final.montar(self)
 	clima.montar(self)
+	if carga:
+		await carga.paso(0.68)
 	if not "--sin-luces" in OS.get_cmdline_user_args():
 		luces = preload("res://luces.gd").new()
 		mundo.add_child(luces)
 		luces.build(self)
 	# Ajustes ya cargó la calidad, pero el rayo, las afueras y las gotas de la portada se arman después.
 	aplicar_calidad(ajustes.CALIDADES[ajustes.valores.calidad])
+	if carga:
+		await carga.paso(0.71)
 	if not prueba:
 		gente.build(g)
 		historia.preparar(self, gente, ui)
+	if carga:
+		await carga.paso(0.73)
 	mundo.add_child(paseo)
 	paseo.montar(self)
+	if carga:
+		await carga.paso(0.75)
 	if afueras and not prueba:
 		mundo.add_child(vecinos)
 		vecinos.montar(self)
 	else:
 		vecinos.free()
 		vecinos = null
+	if carga:
+		await carga.paso(0.77)
 	if not prueba:
 		ajustes.montar()
 		if not get_tree().has_meta(&"tn_ensayo"):
 			historia.portada()
-		if OS.is_debug_build() and ResourceLoader.exists("res://dev.gd"):
-			# Con load: el export deja afuera dev.gd, escenas_dev.gd y areas_dev.gd.
-			dev = load("res://dev.gd").new()
-			add_child(dev)
-			dev.montar(self)
 	else:
 		call_deferred("probar")
+	objetos.preparar_vistas()
+	if carga:
+		await carga.paso(.79)
 	_separar_habitaciones()
 	_acortar_letras()
 	if carga:
@@ -197,8 +233,12 @@ func _ready():
 		await precalentar()
 		await carga.tramo(Copy.t("carga.lista"), 1.)
 		cerrar_carga()
-	else:
-		precalentar()
+	# Los ensayos arrancan en forma sincrónica con el mundo listo.
+	if not prueba and OS.is_debug_build() and ResourceLoader.exists("res://dev.gd"):
+		# Con load: el export deja afuera dev.gd, escenas_dev.gd y areas_dev.gd.
+		dev = load("res://dev.gd").new()
+		add_child(dev)
+		dev.montar(self)
 
 
 ## Los argumentos de prueba (--prueba) solo cuentan en el editor y en los builds de depuración:
@@ -261,56 +301,77 @@ func _process(dt):
 	registro.cuadro(self, dt)
 
 
-## Dibuja durante la carga una copia diminuta de cada material del mundo (también de lo oculto y de lo
-## anotado con g.precalentar): así nada compila su sombreador en pleno juego. Compatibility arma una
-## variante por situación de luz, así que hay tres juegos de copias (sin luces, con una omni y con una omni
-## con sombra) y dos cuadros más, con los tres, con el rayo (la sombra direccional del relámpago). La vista queda tapada
-## esos cuadros: la compilación es parte de la carga y no congela la portada.
+## Una sola colección de muestras, fuera del pueblo. Cada combinación de luz se
+## dibuja en un cuadro distinto para atender la ventana entre compilaciones.
 func precalentar():
 	if DisplayServer.get_name() == "headless":
 		return
-	await get_tree().process_frame
 	var cam := vista.get_camera_3d()
-	if cam == null or not is_inside_tree():
+	vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	if cam == null:
+		local._crt.render_target_update_mode = SubViewport.UPDATE_ONCE
 		return
 	pantalla.visible = false
-	var juegos: Array[Node3D] = []
-	for k in 3:
-		var lado := (k - 1) * .08
-		var juego: Node3D = g.calentar(mundo, cam, lado)
-		juegos.append(juego)
-		if k > 0:
-			var luz := OmniLight3D.new()
-			luz.omni_range = .03
-			luz.light_energy = 0.0
-			luz.shadow_enabled = k == 2
-			luz.position = juego.position
-			juego.add_sibling(luz)
-			juegos.append(luz)
+	var previa := Camera3D.new()
+	mundo.add_child(previa)
+	previa.position = Vector3(0, 500, 0)
+	previa.far = 1.
+	previa.make_current()
+	var muestras: Node3D = g.calentar(mundo, previa)
+	var luz := OmniLight3D.new()
+	luz.omni_range = .03
+	luz.light_energy = 0.
+	previa.add_child(luz)
+	luz.position = muestras.position
+	# Dos pasadas con luz local. La sombra puntual y el espejo se preparan
+	# en los encuadres reales, sin multiplicar todos los materiales por seis.
+	var lista := muestras.get_children()
+	for m in lista:
+		m.hide()
+	for pasada in 2:
+		clima.calentar_rayo(pasada == 1)
+		var lote := 2 if pasada == 0 else 5
+		for a in range(0, lista.size(), lote):
+			carga.avance(.82 + .05 * (pasada + float(a) / lista.size()))
+			var fin := mini(a + lote, lista.size())
+			for i in range(a, fin):
+				lista[i].show()
+			await RenderingServer.frame_post_draw
+			for i in range(a, fin):
+				lista[i].hide()
 	clima.calentar_rayo(false)
+	muestras.free()
+	luz.free()
+	if luces:
+		await luces.preparar_vistas(carga)
+	# Variantes concretas de la calle y de la cámara de seguridad.
+	previa.far = cam.far
+	previa.look_at_from_position(Vector3(3.63, 1.7, -5.66), Vector3(4.01, 1.34, -7.08))
+	carga.avance(.98)
 	await RenderingServer.frame_post_draw
-	# El rayo con los tres juegos: el relámpago de la visita (03:17) cae sobre el shop con la omni con
-	# sombra de la caja prendida, y esa variante (sombra direccional más omni con sombra) costaba ~35 ms
-	# la primera vez. El cuadro de carga tarda el doble, detrás de la portada.
-	clima.calentar_rayo(true)
+	await preparar_faro(previa)
+	local._crt.render_target_update_mode = SubViewport.UPDATE_ONCE
+	cam.make_current()
+	previa.queue_free()
 	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
-	for n in juegos:
-		n.queue_free()
-	# El cruce de luces del surtidor se compila en la primera vista a nivel de calle.
-	# Prepararlo bajo el fundido, sin mover al jugador ni a los actores.
-	if cam.is_current():
-		var previa := Camera3D.new()
-		mundo.add_child(previa)
-		previa.global_position = Vector3(3.63, 1.7, -5.66)
-		previa.look_at(Vector3(4.01, 1.34, -7.08))
-		previa.make_current()
-		await RenderingServer.frame_post_draw
-		if previa.is_current():
-			cam.make_current()
-		previa.queue_free()
-		await RenderingServer.frame_post_draw
 	pantalla.visible = true
+
+
+func preparar_faro(previa: Camera3D):
+	# Alumbrar el asfalto una vez con la óptica real, sin subirse ni tocar su interruptor.
+	var faro: SpotLight3D = paseo.bici.luz.duplicate()
+	mundo.add_child(faro)
+	faro.position = Vector3(4.85, .91, -6.57)
+	faro.show()
+	previa.look_at_from_position(Vector3(4.85, 1.48, -6.), Vector3(4.85, 1.24, -7.))
+	for alcance in [4., 12., previa.far]:
+		previa.far = alcance
+		await RenderingServer.frame_post_draw
+	if luces and luces.espejo and luces.nivel == "alto":
+		luces._reflejar(previa)
+		luces.espejo.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+	faro.free()
 
 
 ## Aplica una fila de ajustes.CALIDADES: [multimuestreo, escala de la vista, sombras, lluvia, pasto,
@@ -341,6 +402,7 @@ func aplicar_calidad(c: Array):
 func ambiente():
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.background_color = Color("#101925")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#8799bd")
@@ -380,6 +442,7 @@ func interior(p: Vector3) -> bool:
 		(absf(p.x) < 5 and p.z > -4 and p.z < 5)
 		or (p.x >= 5 and p.x < 8.55 and p.z > 0 and p.z < 5)
 		or (p.x > 9 and p.x < 12 and p.z > -4 and p.z < -1)
+		or preload("res://casa_nico.gd").PLANTA.has_point(Vector2(p.x, p.z))
 		or preload("res://casa_lito.gd").PLANTA.has_point(Vector2(p.x, p.z))
 		or gomeria.interior(p)
 	)
@@ -515,7 +578,7 @@ func poner_pausa(valor: bool):
 	hud.menu.visible = valor
 	mundo.process_mode = Node.PROCESS_MODE_DISABLED if valor else Node.PROCESS_MODE_INHERIT
 	Input.mouse_mode = (
-		Input.MOUSE_MODE_VISIBLE if valor or ui.modo != "" or lectura == "bolsillos" else Input.MOUSE_MODE_CAPTURED
+		Input.MOUSE_MODE_VISIBLE if valor or ui.modo != "" or lectura in ["bolsillos","sms","ronda","diario","desvio_mapa"] else Input.MOUSE_MODE_CAPTURED
 	)
 	# También se detienen la máquina de escribir y la entrada de los subtítulos.
 	ui.process_mode = mundo.process_mode
@@ -552,7 +615,7 @@ func _input(event):
 		and not event.echo
 		and (event.keycode == KEY_0 or (event.keycode == KEY_I and paseo.tecla() == "I"))
 	)
-	if lectura != "bolsillos" or not event is InputEventMouse:
+	if lectura not in ["bolsillos", "sms", "ronda", "diario", "desvio_mapa"] or not event is InputEventMouse:
 		event = nico.traducir(event)
 	# Soltar Z o X corta el giro aunque la tecla se suelte en pausa o en una charla.
 	if event is InputEventKey and event.keycode in [KEY_Z, KEY_X] and not event.pressed:
@@ -616,8 +679,15 @@ func _input(event):
 		if tecla and hud.tecla_menu(event.keycode):
 			get_viewport().set_input_as_handled()
 		return
+	if lectura == "sms":
+		celular.entrada(event)
+		get_viewport().set_input_as_handled()
+		return
 	if desvio.activo and tecla and lectura == "monitor" and desvio.paso != "presion" and desvio.hay_cinta() and event.keycode in [KEY_R, KEY_LEFT, KEY_RIGHT]:
 		desvio.mostrar_monitor(not desvio.cinta_en_pantalla)
+		get_viewport().set_input_as_handled()
+		return
+	if libreta.entrada(event):
 		get_viewport().set_input_as_handled()
 		return
 	if desvio.activo and tecla and lectura in ["ronda", "diario"] and event.keycode in [KEY_LEFT, KEY_RIGHT]:
@@ -806,6 +876,9 @@ func dejar_asiento():
 
 
 func cerrar():
+	libreta.cerrar()
+	if lectura == "sms":
+		celular.cerrar()
 	if lectura == "desvio_mapa":
 		desvio.mapa.cerrar()
 	if lectura == "bolsillos":
@@ -815,10 +888,13 @@ func cerrar():
 
 
 func ver(id: String, titulo: String, contenido: String, textura = null):
+	if lectura == "sms" and id != "sms":
+		celular.cerrar()
 	lectura = id
 	tareas.frotando = false
 	nico.enfocar = false
 	hud.leer(titulo, contenido, textura)
+	libreta.mostrar(self, id, contenido)
 
 
 func ronda_completa() -> bool:

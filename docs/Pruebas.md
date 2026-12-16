@@ -3,8 +3,16 @@
 Desde la raíz, `python3 herramientas/verificar_demo.py` corre la regresión completa con Godot en modo headless. Para repetir sólo las incorporaciones de esta versión usá
 
 ```sh
-python3 herramientas/verificar_demo.py --solo prueba_desvio prueba_desvio_alcance prueba_desvio_barrio prueba_desvio_terror26 prueba_perro prueba_afueras prueba_coplanares
+python3 herramientas/verificar_demo.py --solo prueba_desvio prueba_desvio_alcance prueba_desvio_barrio prueba_desvio_casa prueba_celular prueba_libreta prueba_memoria_barrio prueba_feria prueba_perro_entorno prueba_paisaje prueba_tareas prueba_ventanilla prueba_desvio_luz
 ```
+
+## Recorrido de la 2.8
+
+- Abrí el celular con **C**, contestá el mensaje de mamá, salí y continuá. Entrá a Enviados. Después de las doce de la noche, el historial se puede consultar aun sin señal.
+- En Los Talas, escuchá la chata y hablá con Aníbal al detenerse. Revisá el frasco de miel, probá la picada, dales maíz a las gallinas y volvé a hablar con el abuelo después de jugar con el nieto.
+- Después de la cabina, entrá a la casa frente a la plaza antes de volver a la estación. Probá otra vuelta sin almorzar. Compará las anotaciones personales, el mensaje de las 21:35 y el epílogo.
+- Probá las guías encendidas y apagadas. Mojá el trapeador, limpiá, medí ambos tanques en distinto orden y retomá a mitad del trabajo. Usá la planilla azul para pasar las medidas.
+- Desde el mismo lugar compará la tarde, la tormenta y el asedio. El efecto de cinta debe dejar legibles los textos. Controlá que el perro no tape diálogos ni repita el quejido en cada relámpago.
 
 ## Libreta, barrio y cámara
 

@@ -68,7 +68,9 @@ const ESPERA_TIRO := 25.0
 const PLATO := CUCHA + Vector3(.472, 0, -.513)
 ## Voces de Chiquito: variantes, prioridad y espera mínima entre dos del mismo tipo.
 ## Prioridad 2 (ladridos) suena siempre; 1 se calla lejos de Nico; 0 (lo chico) solo de cerca y si no hay mucho sonando.
+const PERRO_VECINO := Vector3(57.5, .62, 23.)
 const VOCES := {
+	"vecino": [["perro_ladrido_grave0", "perro_ladrido_grave1"], 1, 100.],
 	"alerta": [["perro_ladrido0", "perro_ladrido1", "perro_ladrido2", "perro_ladrido3"], 2, .3],
 	"amenaza": [["perro_ladrido_grave0", "perro_ladrido_grave1"], 2, .5],
 	"juego": [["perro_ladrido_corto", "perro_ladrido_juego0", "perro_ladrido_juego1", "perro_ladrido_juego2"], 2, .9],
@@ -242,6 +244,11 @@ var _sostenida := false
 var _quieta := 0.0
 var _reponer := -1.0
 var _lejano := 90.0
+var _en_cerca := false
+var _proximo_vecino := 0.0
+var _proximo_trueno := 0.0
+var _truenos := 0
+var _sobresalto := 0.0
 var _caricias := 0
 var _sabe_nombre := false
 var _voces: Array[AudioStreamPlayer3D] = []
@@ -1124,6 +1131,10 @@ func _cabeza(dt: float):
 		var golpe := sin(clampf(1.0 - _ladra / .32, 0.0, 1.0) * PI)
 		cuello_x -= golpe * .18
 		cabeza_total -= golpe * .22
+	if _sobresalto > 0.:
+		var susto := smoothstep(.0, 1.25, _sobresalto)
+		cuello_x += susto * .38
+		cabeza_total += susto * .26
 	# La caricia: levanta el hocico hacia la mano y entorna los ojos.
 	var mimo := 0.0
 	if _caricia > 0.0:
@@ -1186,6 +1197,8 @@ func _orejas(dt: float):
 		meta.y -= .15
 	if _caricia > 0.0:
 		meta = meta.lerp(Vector3(-.6, 2.2, .2), minf(1.0, _caricia * 2.0))
+	if _sobresalto > 0.:
+		meta = meta.lerp(Vector3(-1.12, 2.55, .15), minf(1., _sobresalto * 1.5))
 	# La cabeza que se mueve y el galope las sacuden.
 	var giro: Vector3 = _resortes.get("cabeza", [Vector3.ZERO, Vector3.ZERO])[1]
 	meta.y += giro.z * .3
@@ -1228,6 +1241,9 @@ func _cola(dt: float):
 	if _vel_med > 2.5 and animo != "miedo":
 		alto = lerpf(alto, -1.45, .7)
 		amp *= .35
+	if _sobresalto > 0.:
+		alto = -2.95
+		amp = .02
 	_cola_alto = move_toward(_cola_alto, alto, dt * 3.0)
 	_cola_amp = move_toward(_cola_amp, amp, dt * 1.6)
 	_cola_frec = move_toward(_cola_frec, frec, dt * 5.0)
@@ -2251,6 +2267,46 @@ func _voz(tipo: String, pos: Vector3) -> AudioStreamPlayer3D:
 	return voz
 
 
+## No se encolan reacciones: un trueno durante una charla no se reproduce al cerrarla.
+## Estos gestos no cambian el destino, el modo, ni lo que Chiquito lleva en la boca.
+func _entorno(dt: float):
+	_sobresalto = maxf(0., _sobresalto - dt)
+	var sono: bool = j.clima.truenos > _truenos
+	_truenos = j.clima.truenos
+	var en_bici: bool = j.paseo.bici.montado
+	if not en_bici and not sono:
+		_en_cerca = false
+		return
+	var libre: bool = _modo == "libre" and not j.pausa and j.ui.modo == "" and j.lectura == ""
+	var fase: String = j.desvio.fase if j.desvio.activo else ""
+	if en_bici:
+		# Detrás del alambre de la derecha, en la recta al pueblo. Histéresis para no
+		# dispararlo dos veces si Nico frena o gira justo en el borde de la zona.
+		var distancia: float = j.nico.global_position.distance_squared_to(PERRO_VECINO)
+		if distancia > 256.:
+			_en_cerca = false
+		elif not _en_cerca and distancia <= 100. and j.nico.velocity.length_squared() > 2.25:
+			_en_cerca = true
+			if libre and fase in ["", "pueblo", "regreso"] and _tiempo >= _proximo_vecino:
+				_proximo_vecino = _tiempo + 100.
+				_lejano = maxf(_lejano, 24.)
+				var voz := _voz("vecino", PERRO_VECINO)
+				if voz:
+					voz.pitch_scale *= .83
+					voz.volume_db -= 4.
+					voz.max_db = voz.volume_db
+		return
+	_en_cerca = false
+	if not libre or fase not in ["", "clio", "ruben"] or _tiempo < _proximo_trueno:
+		return
+	if _dist_nico() > 14. or _caricia > 0. or _en_boca or estado not in ["pasear", "seguir", "quieto", "descansar"]:
+		return
+	_proximo_trueno = _tiempo + 52.
+	_sobresalto = 1.25
+	_lejano = maxf(_lejano, 12.)
+	_voz("gemido", cabeza.global_position)
+
+
 func _ambiente(dt: float):
 	_cansancio = maxf(0.0, _cansancio - dt * (.03 if _vel_med > 2.0 else .06))
 	if _vel_med > 3.0:
@@ -2377,7 +2433,9 @@ func simular(dt: float):
 		if estado == "ladrar":
 			_acercarse_al_foco()
 	if not visible_en_historia:
+		_truenos = j.clima.truenos
 		return
+	_entorno(dt)
 	_pensar(dt)
 	_andar(dt)
 	_cuerpo(dt)

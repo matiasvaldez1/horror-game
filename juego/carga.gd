@@ -5,6 +5,13 @@ const Copy = preload("res://copy.gd")
 var base := ColorRect.new()
 var linea := ColorRect.new()
 var rotulo: Label
+var porcentaje: Label
+var piloto := ColorRect.new()
+var etapa := ""
+var fraccion := 0.
+var _desde := 0
+## Cuánto trabajo de CPU acumular antes de devolver el control a la ventana.
+const PRESUPUESTO_US := 12000
 
 
 func _ready():
@@ -28,13 +35,46 @@ func _ready():
 	centro.add_child(linea)
 	rotulo = CRT.texto(centro, "", 2, 96, 15)
 	rotulo.modulate = Color("#b4c8bd")
+	porcentaje = CRT.texto(centro, "", 243, 96, 15)
+	porcentaje.custom_minimum_size.x = 59
+	porcentaje.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	piloto.color = Color("#eb594f")
+	piloto.size = Vector2(5, 5)
+	piloto.position = Vector2(297, 7)
+	centro.add_child(piloto)
+	_desde = Time.get_ticks_usec()
 
 
-func tramo(texto: String, fraccion: float):
-	rotulo.text = texto
+func _process(_delta):
+	piloto.modulate.a = .65 + .35 * sin(Time.get_ticks_msec() * .005)
+
+
+func avance(valor: float):
+	fraccion = clampf(valor, fraccion, 1.)
 	linea.size = Vector2(300 * fraccion, 2)
+	porcentaje.text = "%d%%" % floori(fraccion * 100.)
+
+
+func paso(valor: float):
+	avance(valor)
+	if Time.get_ticks_usec() - _desde >= PRESUPUESTO_US:
+		await get_tree().process_frame
+		_desde = Time.get_ticks_usec()
+
+
+func fallo():
+	set_process(false)
+	porcentaje.hide()
+	rotulo.text = Copy.t("carga.error")
+
+
+func tramo(texto: String, valor: float):
+	etapa = texto
+	rotulo.text = texto
+	avance(valor)
 	await RenderingServer.frame_post_draw
 	await get_tree().process_frame
+	_desde = Time.get_ticks_usec()
 
 
 func cerrar():

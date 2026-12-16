@@ -664,7 +664,13 @@ func _huella(padre: Node3D, pos: Vector3, ancho: Vector2, tinte: Color, opacidad
 
 ## El vidrio refleja la marquesina y los tubos del shop por proyección sobre sus
 ## planos reales. No necesita otra cámara. La luna de atrás deja ver la campera.
+var _vidrio_autos: ShaderMaterial
+
+
 func _cristal() -> ShaderMaterial:
+	# Mismos uniformes para todas las visitas. Los reflejos usan la posición mundial.
+	if _vidrio_autos:
+		return _vidrio_autos
 	var shader := Shader.new()
 	shader.code = """
 shader_type spatial;
@@ -708,6 +714,7 @@ void fragment() {
 """
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
+	_vidrio_autos = mat
 	return mat
 
 

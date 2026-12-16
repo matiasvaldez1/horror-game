@@ -26,8 +26,13 @@ Seguí la [guía de exportación desde Windows o macOS](windows/Desarrollo.md#re
 ## Código y pruebas
 
 - [Configurar Godot, probar y exportar en Windows](windows/Desarrollo.md)
-- [Inicio del juego](../juego/turno.gd) · [El Desvío](../juego/desvio.gd) · [Menú, diálogos y reloj](../juego/episodio.gd)
+- [Arranque](../juego/inicio.gd) · [Montaje de la estación](../juego/turno.gd) · [El Desvío](../juego/desvio.gd) · [Menú, diálogos y reloj](../juego/episodio.gd)
+- [Rendimiento, carga y diagnóstico en Windows](Rendimiento.md)
 - [Pruebas de El Desvío](Pruebas.md) **(spoilers)**
+
+## Sonidos de la 2.8
+
+Los WAV están incluidos. Para rehacer el paisaje y el menú, ejecutá `python3 herramientas/sonidos28.py` desde la raíz. El pregón y la bocina se regeneran con `python3 herramientas/pregon.py` y requieren FFmpeg en el PATH y el paquete de Python `espeakng-loader`. La frase del parlante está en ese generador. Después de regenerar, volvé a importar el proyecto antes de exportarlo.
 
 ## Ambientación
 

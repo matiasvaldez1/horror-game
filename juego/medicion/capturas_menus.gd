@@ -55,6 +55,8 @@ func ejecutar():
 	create_timer(45.0).timeout.connect(func(): terminar(1))
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
+	while current_scene.carga:
+		await process_frame
 	await create_timer(3.0).timeout
 	j = current_scene
 	var ui = j.ui

@@ -17,6 +17,18 @@ Baja. Si no llegás al menú, cerrá el juego
 y renombrá ajustes.cfg a ajustes-anteriores.cfg en la carpeta indicada abajo.
 Así se regeneran los ajustes sin borrar las partidas.
 
+MEDIR UN TIRÓN EN ESTA PC
+1. Desde la carpeta extraída donde ves el EXE, escribí powershell en la barra
+   de direcciones del Explorador y apretá Enter.
+2. En la ventana que se abre pegá este comando y apretá Enter.
+
+   & ".\El Desvío.exe" -- --rendimiento
+
+3. Jugá hasta que aparezca el problema y cerrá el juego. Con Win + R abrí
+   la carpeta del guardado indicada abajo. El archivo rendimiento.csv muestra
+   la placa de video, la versión y los peores tiempos por tramo.
+   Es local. El próximo inicio con --rendimiento reemplaza ese archivo.
+
 GUARDADO Y CAMBIO DE PC
 Cerrá el juego. Presioná Win + R, pegá esta ruta y apretá Enter.
 

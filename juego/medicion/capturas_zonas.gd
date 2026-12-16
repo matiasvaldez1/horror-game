@@ -101,6 +101,8 @@ func foto(z: Array, espera := 10):
 func ejecutar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
+	while current_scene.carga:
+		await process_frame
 	await process_frame
 	j = current_scene
 	j.ajustes.calidad(calidad)
@@ -109,6 +111,8 @@ func ejecutar():
 		j.luces.estetica(estetica)
 	await create_timer(2.5).timeout
 	j.ui.aceptada.emit(j.ui.opciones.find("Explorar la estación"))
+	while j.carga:
+		await process_frame
 	await create_timer(1.0).timeout
 	j.prueba = true
 	j.poner_pausa(false)

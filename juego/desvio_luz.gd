@@ -73,6 +73,12 @@ var _actual: Array
 var _tiempo := 0.0
 var _siguiente: Array
 var _alumbrado := -1.
+# x: mezcla de sodio y tubo verde. y: textura de cinta durante el asedio.
+var _aspecto := Vector2.ZERO
+var _desde := Vector2.ZERO
+var _destino := Vector2.ZERO
+var _focos := {}
+var _mezcla_focos := -1.
 
 
 func montar(juego):
@@ -85,8 +91,9 @@ func montar(juego):
 func _armar():
 	sol = DirectionalLight3D.new()
 	sol.name = "Sol"
-	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sol.directional_shadow_max_distance = 42.
+	# Compartir con la tormenta la variante de sombra que se prepara al iniciar.
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sol.directional_shadow_max_distance = 32.
 	sol.light_specular = .28
 	sol.shadow_bias = .05
 	sol.shadow_normal_bias = 1.3
@@ -133,6 +140,13 @@ func _armar():
 func _activar():
 	if not sol:
 		_armar()
+	_focos.clear()
+	for par in j.edificio.tubos_shop:
+		var foco: OmniLight3D = par.foco
+		_focos[foco] = [par.energia if j.edificio.sin_luz else foco.light_energy, foco.light_color]
+	for foco in j.playa.luces_marquesina:
+		if foco is OmniLight3D:
+			_focos[foco] = [foco.light_energy, foco.light_color]
 	_original = {
 		"base": _clima._base.duplicate(),
 		"color": _env.ambient_light_color,
@@ -179,12 +193,23 @@ func _apagar():
 	_clima.rayos_automaticos = true
 	_clima.humedad_piso = 1.
 	_luces(1.0)
+	for par in j.edificio.tubos_shop:
+		par.energia = _focos[par.foco][0]
+		if not j.edificio.sin_luz:
+			par.foco.light_energy = par.energia
+		par.foco.light_color = _focos[par.foco][1]
+	for foco in j.playa.luces_marquesina:
+		if foco is OmniLight3D:
+			foco.light_color = _focos[foco][1]
+			foco.light_energy = _focos[foco][0]
+	_mezcla_focos = -1.
 	etapa = ""
 	set_process(false)
 	if _original.has("espejo"):
 		j.luces.cam_espejo.environment = _original.espejo
 		j.luces.piso_mat.set_shader_parameter("cielo", _original.charco)
 	if j.luces:
+		j.luces.jornada(-1., 0.)
 		j.luces.estetica(j.luces.estilo)
 	_clima._pintar()
 
@@ -203,6 +228,16 @@ func fase(id: String, instantaneo := false):
 	if id == etapa and not instantaneo:
 		return
 	etapa = id
+	_desde = _aspecto
+	var noche := smoothstep(.0, .72, HORAS[id][9])
+	if id == "familia":
+		noche = .2
+	elif id == "matrimonio":
+		noche = .64
+	elif id == "amanecer":
+		noche = 0.
+	var cinta := 1. if id in ["amenaza", "decision"] else (.42 if id == "salida" else 0.)
+	_destino = Vector2(noche, cinta)
 	var ids := HORAS.keys()
 	_siguiente = HORAS[ids[mini(ids.find(id) + 1, ids.size() - 1)]]
 	_inicio = _actual.duplicate()
@@ -227,6 +262,7 @@ func _process(dt: float):
 	var antes := _tiempo
 	_tiempo += dt
 	var valores: Array = HORAS[etapa]
+	_aspecto = _desde.lerp(_destino, smoothstep(0., FUNDIDO, _tiempo))
 	if _tiempo < FUNDIDO:
 		_actual = _mezcla(_inicio, valores, smoothstep(0., FUNDIDO, _tiempo))
 	elif antes < 240.:
@@ -237,7 +273,7 @@ func _process(dt: float):
 		for i in [8, 9, 10, 11]:
 			_actual[i] = valores[i]
 	else:
-		_clima._base.niebla = _actual[1]
+		_bruma(_actual[1])
 		_mat.set_shader_parameter("rayo", _clima.destello * _clima.tenue)
 		return
 	_pintar()
@@ -253,16 +289,30 @@ func _mezcla(a: Array, b: Array, peso: float) -> Array:
 	return r
 
 
+## La niebla y el agua comparten horizonte. Clima suma cada relámpago encima.
+func _bruma(horizonte: Color):
+	var noche := _aspecto.x
+	var tinte := Color("355074").lerp(Color("285055"), noche)
+	_clima._base.niebla = horizonte.lerp(tinte, lerpf(.23,.48,noche))
+	var densidad: float = j.luces.ESTETICAS[j.luces.estilo].niebla if j.luces else _original.base.densidad
+	_clima._base.densidad = densidad * lerpf(.9,1.45,noche)
+
+
 func _pintar():
 	var fondo: Color = _actual[0]
 	var horizonte: Color = _actual[1]
-	var eje := Vector3(deg_to_rad(-_actual[6]), deg_to_rad(180. - _actual[7]), 0.)
+	var noche := _aspecto.x
+	var tarde := 1. - smoothstep(22., 47., _actual[6])
+	var altura := -float(_actual[6]) * lerpf(.97,.83,tarde)
+	var eje := Vector3(deg_to_rad(altura), deg_to_rad(180. - _actual[7]), 0.)
+	if j.luces:
+		j.luces.jornada(noche, _aspecto.y)
 	sol.rotation = eje
-	sol.light_color = _actual[3]
+	sol.light_color = Color(_actual[3]).lerp(Color("ffb577"), lerpf(.46,1.,tarde))
 	# Mantener la exposición ligada a la hora. Si depende de la potencia
 	# corregida, el tonemapper vuelve a aclarar el cielo y el interior.
 	var dia := smoothstep(.0, 1.5, _actual[5])
-	sol.light_energy = _actual[5] * lerpf(1., .57, dia)
+	sol.light_energy = _actual[5] * lerpf(1., .57, dia) * lerpf(1.09,1.3,tarde)
 	sol.light_specular = lerpf(.28, .14, dia)
 	sol.visible = sol.light_energy > .01
 	_mat.set_shader_parameter("cenit", fondo)
@@ -272,12 +322,12 @@ func _pintar():
 	_mat.set_shader_parameter("claridad", minf(1., sol.light_energy))
 	_mat.set_shader_parameter("nubes", _actual[8])
 	_mat.set_shader_parameter("rayo", _clima.destello * _clima.tenue)
-	_env.ambient_light_color = _actual[2]
-	_env.tonemap_exposure = _original.exposicion * lerpf(1., .59, dia)
+	_env.ambient_light_color = Color("8aa9ce").lerp(Color("86a4a5"), noche)
+	_env.tonemap_exposure = _original.exposicion * lerpf(1., .59, dia) * lerpf(1.08,1.05,noche)
 	_env.fog_light_energy = _original.bruma * lerpf(1., .40, dia)
 	_clima._base.fondo = fondo
-	_clima._base.niebla = horizonte
-	_clima._base.ambiente = _actual[4]
+	_bruma(horizonte)
+	_clima._base.ambiente = _actual[4] * lerpf(.60,.56,noche)
 	_clima.intensidad = _actual[9]
 	_clima.meta = _actual[9]
 	_clima._forzado = INF
@@ -286,16 +336,31 @@ func _pintar():
 	if _original.has("espejo") and _clima.humedad_piso > .0:
 		# El reflejo del piso usa su propia cámara. Se tiñe sin dibujar otro cielo.
 		var reflejo: Environment = j.luces.cam_espejo.environment
-		reflejo.background_color = horizonte
+		reflejo.background_color = _clima._base.niebla
 		reflejo.ambient_light_color = _env.ambient_light_color
 		reflejo.ambient_light_energy = _clima._base.ambiente
-		reflejo.fog_light_color = horizonte
+		reflejo.fog_light_color = _clima._base.niebla
 		j.luces.piso_mat.set_shader_parameter("cielo", horizonte.lerp(fondo, .5))
 
 
 func _luces(factor: float):
-	if is_equal_approx(_alumbrado, factor):
+	var noche := _aspecto.x
+	if is_equal_approx(_alumbrado, factor) and is_equal_approx(_mezcla_focos, noche):
 		return
+	_mezcla_focos = noche
+	# No reencender los tubos a mitad de un corte. La caja permanece cálida
+	# más tiempo que la góndola y los fluorescentes del frente.
+	for par in j.edificio.tubos_shop:
+		var l: OmniLight3D = par.foco
+		var caja := l.position.z > 2.
+		l.light_color = (
+			Color("ffdaab").lerp(Color("c0ffdf"), noche)
+			if caja else Color("b5e3ed").lerp(Color("94dece"), noche)
+		)
+		var potencia := lerpf(1.26,1.33,noche) if caja else lerpf(.80,.52,noche)
+		par.energia = _focos[l][0] * potencia
+		if not j.edificio.sin_luz and l.light_energy > .06:
+			l.light_energy = par.energia
 	var de_dia := factor < .5
 	if de_dia != (_alumbrado < .5) or _alumbrado < 0.:
 		for lote in _lotes:
@@ -308,7 +373,11 @@ func _luces(factor: float):
 			halo.visible = not de_dia
 		j.playa.corriente(not de_dia)
 	for l in _faroles:
-		l.light_energy = _faroles[l] * factor
+		if _focos.has(l):
+			l.light_color = Color("ffdea6").lerp(Color("97f1e3"), noche)
+			l.light_energy = _faroles[l] * factor * lerpf(1.23,1.08,noche)
+		else:
+			l.light_energy = _faroles[l] * factor
 	if _ventanas:
 		_ventanas.albedo_color = Color("39434b").lerp(Color.WHITE, factor)
 	_alumbrado = factor

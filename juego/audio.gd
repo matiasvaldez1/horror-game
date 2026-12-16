@@ -1,8 +1,21 @@
 extends Node
-## Each WAV is generated from herramientas/sonidos.mjs.
+## Generadores de WAV en herramientas/sonidos.mjs y herramientas/sonidos28.py.
 ## Keep this node in the same viewport as Nico's camera for positional audio.
 
+var paisaje := preload("res://paisaje.gd").new()
+
 const GAIN := {
+	"campo_vaca": -14.,
+	"campo_oveja": -16.,
+	"campo_chancho": -15.,
+	"campo_chicharras": -22.,
+	"campo_ventilador": -24.,
+	"campo_partido": -22.,
+	"campo_vajilla": -15.,
+	"radio_pampa_parte": -12.,
+	"inicio_tubo": -15.,
+	"inicio_perilla": -21.,
+	"inicio_aceptar": -16.,
 	"campo_llamado": -14.,
 	"campo_trino": -13.,
 	"sintonia_inicio": -13.,
@@ -166,6 +179,10 @@ const GAIN := {
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
 const MATERIALES := ["lata", "vidrio", "carton", "plastico", "madera"]
 const RADIOS := {
+	"campo_vaca": 10.,
+	"campo_oveja": 7.,
+	"campo_chancho": 6.,
+	"campo_chicharras": 9.,
 	"campo_llamado": 9.,
 	"campo_trino": 7.,
 	"motor": 11.0,
@@ -507,6 +524,55 @@ var sin_corriente := false
 var _tubos_corte := 0.0
 ## Los sonidos del cuerpo y golpes sin posición que sonaron, en orden (para las pruebas de la música).
 var cuerpos: Array[String] = []
+var _lotes := {}
+
+
+## Cada lote escribe en un diccionario privado. El hilo del juego solo lo lee
+## cuando el trabajo ya terminó y se ocupa de conectar las fuentes a la escena.
+static func _leer_lote(rutas: Array[String], clips: Dictionary):
+	for ruta in rutas:
+		var clip := ResourceLoader.load(ruta, "AudioStreamWAV") as AudioStreamWAV
+		if clip:
+			clips[ruta.get_file().get_basename()] = clip
+
+
+func precargar(carga):
+	var pendientes: Array[String] = []
+	for archivo in ResourceLoader.list_directory("res://sonidos"):
+		if archivo.ends_with(".wav") and not _samples.has(archivo.get_basename()):
+			pendientes.append("res://sonidos/" + archivo)
+	var total := pendientes.size()
+	var cargados := 0
+	# Lotes en vez de un trabajo por WAV. Limitar el paralelismo también evita
+	# saturar la cola del disco en equipos lentos.
+	while not pendientes.is_empty() or not _lotes.is_empty():
+		while _lotes.size() < 3 and not pendientes.is_empty():
+			var lote := pendientes.slice(0, 24)
+			pendientes = pendientes.slice(lote.size())
+			var clips := {}
+			var tarea := WorkerThreadPool.add_task(_leer_lote.bind(lote, clips))
+			_lotes[tarea] = clips
+		var antes := cargados
+		for tarea in _lotes.keys():
+			if WorkerThreadPool.is_task_completed(tarea):
+				WorkerThreadPool.wait_for_task_completion(tarea)
+				var clips: Dictionary = _lotes[tarea]
+				_samples.merge(clips)
+				cargados += clips.size()
+				_lotes.erase(tarea)
+		if not _lotes.is_empty() and antes == cargados:
+			await get_tree().process_frame
+		else:
+			await carga.paso(lerpf(.18, .29, float(cargados) / total))
+
+
+func _exit_tree():
+	# Si se cierra la ventana durante la carga, recoger también los trabajos
+	# pendientes antes de descargar los recursos del motor.
+	for tarea in _lotes:
+		WorkerThreadPool.wait_for_task_completion(tarea)
+		_lotes[tarea].clear()
+	_lotes.clear()
 
 
 func _clip(id: String, repeat := false) -> AudioStreamWAV:
@@ -515,7 +581,9 @@ func _clip(id: String, repeat := false) -> AudioStreamWAV:
 		return _samples[key]
 	var path := "res://sonidos/" + id + ".wav"
 	var clip: AudioStreamWAV
-	if ResourceLoader.exists(path):
+	if repeat and _samples.has(id):
+		clip = _samples[id]
+	elif ResourceLoader.exists(path):
 		clip = load(path) as AudioStreamWAV
 	else:
 		clip = AudioStreamWAV.load_from_file(path)
@@ -708,6 +776,17 @@ func build(player: Node3D) -> void:
 	_armar_luces_auto()
 	_letra.bus = "Voz"
 	_heladera_t = _rng.randf_range(25.0, 45.0)
+	# Los primeros golpes de la tormenta, pisadas y objetos no necesitan crear
+	# nodos durante la interacción. Las voces extra crecen con el uso hasta su tope.
+	for canal in ["Pasos", "Efectos"]:
+		_pool[canal] = []
+		for i in 2:
+			var fuente := AudioStreamPlayer3D.new()
+			_pool[canal].append(fuente)
+			add_child(fuente)
+	var trueno_inicial := AudioStreamPlayer.new()
+	_pool_2d["Ambiente"] = [trueno_inicial]
+	add_child(trueno_inicial)
 
 
 ## Luces, carrocerías y motor de cada vehículo comparten posición y visibilidad.
@@ -752,6 +831,8 @@ func _process(delta: float) -> void:
 			capa.volume_db = linear_to_db(nuevo)
 	var p := _player.global_position
 	var minutos := _minutos()
+	if _j:
+		paisaje.avanzar(self, _j, p, delta)
 	_huecos(delta)
 	if _zumbido:
 		var z := move_toward(db_to_linear(_zumbido.volume_db), db_to_linear(-16.0) if _tubo_tenso else 0.0, delta * 0.2)
@@ -788,7 +869,7 @@ func _process(delta: float) -> void:
 		-22.0 - 9.0 * _recorte - 5.0 * pared + lluvia_db * 0.8 + linear_to_db(maxf(0.001, 1.0 - _wet_mix))
 	)
 	# Afuera el viento suena entero; adentro llega grave y tapado por los vidrios. Pasadas las dos amaina.
-	var amaina := lerpf(1.0, .6, smoothstep(110.0, 190.0, minutos))
+	var amaina := lerpf(1.0, .6, _madrugada(minutos, 110., 190.))
 	_viento.volume_db = GAIN.clima_viento + linear_to_db(maxf(0.0005, viento * amaina * _wet_mix))
 	_viento_adentro.volume_db = (
 		GAIN.clima_viento_adentro + linear_to_db(maxf(0.0005, viento * amaina * (1.0 - _wet_mix)))
@@ -869,14 +950,19 @@ func _doppler(pos: Vector3, vel: Vector3) -> float:
 
 ## Segundos promedio entre un vehículo y el siguiente. A la medianoche la ruta todavía tiene gente; pasadas
 ## las dos se vacía, y a las tres casi no pasa nadie: un motor a lo lejos se vuelve un acontecimiento.
+## La hora muerta termina al amanecer. A las 10:37 ya pasó, aunque 637 > 190.
+func _madrugada(minutos: float, inicio: float, fin: float) -> float:
+	return smoothstep(inicio, fin, minutos) * (1. - smoothstep(310., 373., minutos))
+
+
 func espera_trafico(minutos: float) -> float:
-	if minutos < 120.0:
+	if minutos < 120.0 or minutos >= 373.:
 		return 45.0
 	return lerpf(110.0, 200.0, smoothstep(120.0, 180.0, minutos))
 
 
 func _elegir_vehiculo() -> String:
-	var tarde := _minutos() >= 120.0
+	var tarde := _madrugada(_minutos(), 119., 120.) > .5
 	var total := 0.0
 	for tipo in TRAFICO:
 		total += TRAFICO[tipo][1 if tarde else 0]
@@ -1064,7 +1150,7 @@ func habitacion(p: Vector3) -> String:
 		return "deposito"
 	if absf(p.x) < 5.0 and p.z > -4.0 and p.z < 5.0:
 		return "shop"
-	if _gomeria.has_point(q) or preload("res://casa_lito.gd").PLANTA.has_point(q):
+	if _gomeria.has_point(q) or preload("res://casa_nico.gd").PLANTA.has_point(q) or preload("res://casa_lito.gd").PLANTA.has_point(q):
 		return "gomeria"
 	return "afuera"
 
@@ -1301,11 +1387,12 @@ func _paso_senal(args: Array):
 ## Lo que cambia con la hora: los grillos se callan (y con la lluvia fuerte casi no se oyen), la radio pasa
 ## a la trasnoche y el Renault en ralentí crece mientras Mariana descansa y en la hora muerta.
 func _noche(delta: float, minutos: float):
-	var grillos := (1.0 - smoothstep(70.0, 150.0, minutos)) * clampf(1.0 - (lluvia_db + 2.0) / 7.0, .15, 1.0)
+	var grillos := 1. - smoothstep(70., 150., minutos) + smoothstep(1130., 1220., minutos)
+	grillos *= clampf(1.0 - (lluvia_db + 2.0) / 7.0, .15, 1.0)
 	grillos *= (1.0 - _recorte) * lerpf(.18, 1.0, _wet_mix)
 	_grillos.volume_db = GAIN.grillos + linear_to_db(maxf(.0005, grillos))
 	if radio:
-		radio.trasnoche = smoothstep(110.0, 125.0, minutos)
+		radio.trasnoche = _madrugada(minutos, 110., 125.)
 	_sub_nivel = move_toward(_sub_nivel, _sub_meta(minutos), delta * .06)
 	if _sub_nivel > .001:
 		var coche: Node3D = _juego().playa.coche
@@ -1362,7 +1449,7 @@ func _heladera(delta: float, minutos: float):
 
 
 func _arrancar_heladera():
-	var noche := smoothstep(48.0, 190.0, _minutos())
+	var noche := _madrugada(_minutos(), 48., 190.)
 	_heladera_t = lerpf(40.0, 90.0, noche) * _rng.randf_range(.8, 1.2)
 	if compresor.playing:
 		return
@@ -1371,7 +1458,7 @@ func _arrancar_heladera():
 
 
 func _cortar_heladera():
-	var noche := smoothstep(48.0, 190.0, _minutos())
+	var noche := _madrugada(_minutos(), 48., 190.)
 	_heladera_t = lerpf(25.0, 55.0, noche) * _rng.randf_range(.8, 1.2)
 	if not compresor.playing:
 		return

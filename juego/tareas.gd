@@ -100,6 +100,7 @@ var manchas: Array[Area3D] = []
 var balde_agua := false
 var humedo := 0
 var _agua_balde: MeshInstance3D
+var _oleaje: Tween
 var huecos := {}
 var caja: RigidBody3D
 ## Papeles del playón: decorado que arrastra el viento.
@@ -109,6 +110,9 @@ var _espejo_area: Area3D
 var medidas := {}
 var anotadas := {}
 var _bocas_vis := {}
+var _renglones := {}
+var _escritura: Tween
+var _lapiz: Node3D
 var camioneta: Node3D
 var _faros: Array[MeshInstance3D] = []
 var _huellas: Node3D
@@ -168,12 +172,24 @@ func _lista():
 	_papel_lista.rotation = Vector3(-PI / 2, PI, 0)
 	_papel_lista.font_size = 10
 	g.action(self, LISTA + Vector3.UP * .03, Vector3(.3, .08, .36), "lista", Copy.t("tareas.accion.lista_sergio"))
-	# Tablita de fibrofácil con la planilla impresa y el broche.
-	g.box(self, PLANILLA, Vector3(.02, .32, .23), "#7a5a3a")
+	# Portapapeles de plástico azul. La hoja queda a la altura de los ojos.
+	g.box(self, PLANILLA, Vector3(.02, .39, .285), "#1448aa")
+	g.label(self, Copy.t("relevo.cartel"), PLANILLA + Vector3(.014, .222, 0), .39, "#ede6bd", PI / 2)
+	for id in BOCAS:
+		var y := .012 if id == "boca_super" else -.062
+		var tinta: Label3D = g.label(self, NIVELES[id], PLANILLA + Vector3(.016, y, -.052), .069, "#102e63", PI / 2, preload("res://fuentes/Caveat-Variable.ttf"))
+		tinta.hide()
+		_renglones[id] = tinta
+	_lapiz = Node3D.new()
+	add_child(_lapiz)
+	g.cyl(_lapiz, Vector3.ZERO, .005, .15, "#254abd", 8)
+	g.cyl(_lapiz, Vector3(0,-.078,0), .003, .009, "#dadde3", 8)
+	_lapiz.rotation.z = -1.3
+	_lapiz.hide()
 	g.letrero(self, "planilla_tanques", PLANILLA + Vector3(.0125, -.01, 0), PI / 2)
 	g.box(self, PLANILLA + Vector3(.014, .15, 0), Vector3(.012, .04, .08), "#6b6b66")
 	g.action(
-		self, PLANILLA + Vector3(.05, 0, 0), Vector3(.1, .36, .3), "planilla", Copy.t("tareas.accion.planilla_tanques")
+		self, PLANILLA + Vector3(.05, 0, 0), Vector3(.14, .48, .39), "planilla", Copy.t("tareas.accion.planilla_tanques")
 	)
 
 
@@ -282,7 +298,53 @@ func _piso():
 	tr.set_meta("herramienta", "trapear")
 	_herramienta(tr)
 	var balde: RigidBody3D = _objeto("balde")
-	_agua_balde = g.cyl(balde, Vector3(0, .1, 0), .125, .012, "#6f8484", 10)
+	_agua_balde = g.cyl(balde, Vector3(0, .085, 0), .132, .009, "#78a9ae", 12)
+	# Espuma que se junta contra un borde y se mueve con el agua.
+	for i in 7:
+		var angulo := -.8 + i * .24
+		var radio := .064 + (i % 3) * .024
+		var pos := Vector3(cos(angulo) * radio, .005, sin(angulo) * radio)
+		var burbuja: MeshInstance3D = g.cyl(_agua_balde, Vector3.ZERO, .007 + (i % 3) * .002, .002, "#c4d9d1", 6)
+		burbuja.transform = Transform3D(_agua_balde.basis.inverse(), Vector3.ZERO) * Transform3D(burbuja.basis, pos)
+
+
+func _reposar_agua():
+	if _oleaje:
+		_oleaje.kill()
+		_oleaje = null
+	_agua_balde.position.y = .085
+	_agua_balde.scale = Vector3(.132, .009, .132)
+	_agua_balde.rotation = Vector3.ZERO
+
+
+func _animar_agua(llenar: bool):
+	_reposar_agua()
+	_oleaje = create_tween()
+	if llenar:
+		_agua_balde.position.y = -.11
+		_agua_balde.scale = Vector3(.107, .009, .107)
+		_oleaje.tween_property(_agua_balde, "position:y", .085, 1.05)
+		_oleaje.parallel().tween_property(_agua_balde, "scale", Vector3(.132, .009, .132), 1.05)
+	_oleaje.set_trans(Tween.TRANS_SINE)
+	for angulo in [.14, -.085, .048, 0.0]:
+		_oleaje.tween_property(_agua_balde, "rotation:z", angulo, .12)
+
+
+func _seco(pos: Vector3, balde := false):
+	var ahora := Time.get_ticks_msec() / 1000.0
+	if ahora < _seco_avisado:
+		return
+	_seco_avisado = ahora + 3.0
+	o.sacudir(.18)
+	j.sonido.golpe("plastico" if balde else "madera", pos, 2.5)
+	if not j.ajustes.valores.guias:
+		return
+	if balde:
+		j.hud.aviso(Copy.t("tutorial.sin_agua"), 2.5)
+	else:
+		j.hud.aviso(
+			Copy.t("tareas.trapeador_estaba_seco") if balde_agua else Copy.t("tareas.primero_tenia_llenar"), 3.5
+		)
 
 
 func _reposicion():
@@ -420,6 +482,13 @@ func _tanques():
 			Copy.t("tareas.accion.boca_tanque", {"tanque": NOMBRE_BOCA[id]})
 		)
 		var vara: MeshInstance3D = g.cyl(self, p + Vector3.UP * .55, .009, 1.1, "#9b6b3b", 6)
+		var marca := Node3D.new()
+		add_child(marca)
+		marca.reparent(vara, true)
+		marca.position = Vector3.ZERO
+		for i in 12:
+			g.cyl(marca, Vector3(0,-.51+i*.065,0), .010, .006 if i%2 else .012, "#dbc079", 8)
+		g.cyl(marca, Vector3(0,-.48,0), .0105, .14, "#442f20", 8)
 		vara.hide()
 		_bocas_vis[id] = vara
 		a.set_meta("x", 0)
@@ -486,6 +555,7 @@ func reiniciar():
 	avance_frote = -1.0
 	en_contenedor = 0
 	balde_agua = false
+	_reposar_agua()
 	humedo = 0
 	_seco_avisado = 0.0
 	_asustado.clear()
@@ -518,6 +588,11 @@ func reiniciar():
 	_espejo.hide()
 	medidas.clear()
 	anotadas.clear()
+	if _escritura:
+		_escritura.kill()
+	_lapiz.hide()
+	for tinta in _renglones.values():
+		tinta.hide()
 	for id in _bocas_vis:
 		_bocas_vis[id].hide()
 	# La varilla que estaba midiendo vuelve a su lugar.
@@ -695,6 +770,7 @@ func resolver(id: String):
 			for b in BOCAS:
 				medidas[b] = true
 				anotadas[b] = true
+				_renglones[b].show()
 	_revisar()
 
 
@@ -797,6 +873,7 @@ func restaurar(d: Dictionary):
 	for id in d.get("anotadas", []):
 		if BOCAS.has(id):
 			anotadas[str(id)] = true
+			_renglones[id].show()
 	# Los tildes guardados mandan, aunque el avance diga otra cosa.
 	var tildes: Dictionary = d.get("hecho", {})
 	for id in hecho:
@@ -853,7 +930,7 @@ func accion(mano: RigidBody3D, blanco) -> String:
 	if tengo == "balde" and id == "pileta" and not balde_agua:
 		return Copy.t("tareas.accion.llenar_balde")
 	if tengo == "trapeador" and id == "balde":
-		return Copy.t("tareas.accion.mojar_trapeador") if balde_agua else ""
+		return Copy.t("tareas.accion.mojar_trapeador") if balde_agua else Copy.t("tutorial.balde_vacio")
 	if mano == caja and huecos.has(id) and huecos[id].filas < cupos(id):
 		return Copy.t("tareas.accion.reponer")
 	if tengo == "varilla" and BOCAS.has(id) and _medicion == null:
@@ -867,6 +944,8 @@ func bloquea(mano: RigidBody3D, blanco) -> bool:
 	if mano == null or accion(mano, blanco) != "":
 		return false
 	var id := _id(blanco)
+	if id == "pileta" and _id(mano) == "balde":
+		return balde_agua
 	if id == "planilla":
 		return accion(null, blanco) == ""
 	return tachos.has(id) or id in ["mancha", "espejo"] or huecos.has(id) or BOCAS.has(id)
@@ -875,13 +954,20 @@ func bloquea(mano: RigidBody3D, blanco) -> bool:
 ## Ayuda sin [E] para lo que se mira y todavía no se puede usar. Vacío si no corresponde.
 func indicio(mano: RigidBody3D, blanco) -> String:
 	var id := _id(blanco)
+	if _id(mano) == "balde":
+		if id == "pileta" and balde_agua:
+			return Copy.t("tutorial.lleno")
+		if id == "" and j.ajustes.valores.guias and not hecho.trapear:
+			return Copy.t("tutorial.apoyar_balde") if balde_agua else Copy.t("tutorial.llevar_balde")
 	if id == "" or accion(mano, blanco) != "":
 		return ""
 	var herramienta := str(mano.get_meta("herramienta", "")) if mano else ""
 	var prompt := str(blanco.get_meta("prompt", ""))
 	match id:
 		"mancha":
-			return "" if herramienta == "trapear" else prompt + "  ·  " + Copy.t("tareas.ayuda.trapeador_deposito")
+			if herramienta == "trapear":
+				return ""
+			return prompt + "  ·  " + Copy.t("tareas.ayuda.trapeador_deposito") if j.ajustes.valores.guias else prompt
 		# Con algo en la mano el espejo solo se nombra: a las 03:12 dice que está empañado.
 		"espejo":
 			return prompt
@@ -926,11 +1012,13 @@ func instruccion(mano: RigidBody3D, blanco) -> String:
 	var id := _id(blanco)
 	match str(mano.get_meta("herramienta", "")):
 		"trapear":
+			if not j.ajustes.valores.guias:
+				return _barra(Copy.t("tareas.ayuda.trapeando")) if avance_frote >= 0.0 else ""
 			var quedan := _sucias()
 			if quedan == 0:
 				return Copy.t("tareas.ayuda.piso_limpio")
 			if humedo <= 0:
-				if id == "balde" and balde_agua:
+				if id == "balde":
 					return ""
 				return (
 					Copy.t("tareas.ayuda.seco_mojalo_balde")
@@ -999,12 +1087,15 @@ func ejecutar(mano: RigidBody3D, blanco):
 		if balde_agua:
 			return
 		balde_agua = true
+		_animar_agua(true)
 		j.sonido.play_fx("enjuagar", j.mate.PILETA)
 		j.mate._correr_agua(1.4)
 		_mostrar()
 	elif tengo == "trapeador" and id == "balde":
 		if not balde_agua:
+			_seco(blanco.global_position, true)
 			return
+		_animar_agua(false)
 		humedo = 3
 		_seco_avisado = 0.0
 		j.sonido.play_fx("enjuagar", blanco.global_position)
@@ -1136,6 +1227,7 @@ func _medir(id: String):
 	t.tween_property(vara, "position:y", .1, .7).set_trans(Tween.TRANS_SINE)
 	t.tween_interval(.4)
 	t.tween_property(vara, "position:y", .9, .6).set_trans(Tween.TRANS_SINE)
+	t.tween_interval(.24)
 	t.tween_callback(
 		func():
 			_medicion = null
@@ -1149,6 +1241,8 @@ func _medir(id: String):
 				v.global_transform = Transform3D(Basis.IDENTITY, BOCAS[id] + Vector3(0, .06, .45))
 			var primera := medidas.is_empty()
 			medidas[id] = true
+			if j.desvio.activo:
+				j.desvio.guardar()
 			j.hud.aviso(Copy.t("tareas.varilla_salio_mojada", {"nivel": NIVELES[id], "tanque": NOMBRE_BOCA[id]}), 4.5)
 			if primera:
 				_susto("tanques")
@@ -1158,37 +1252,36 @@ func _medir(id: String):
 
 
 func _anotar():
-	for b in BOCAS:
-		if medidas.has(b) and not anotadas.has(b):
-			var opciones := [
-				Copy.t("tareas.planilla_tanques.r1"),
-				Copy.t("tareas.planilla_tanques.r2"),
-				Copy.t("tareas.planilla_tanques.r3")
-			]
-			j.historia.hablar(
-				"planilla/" + b,
-				Copy.t("quien.planilla_tanques", {"tanque": NOMBRE_BOCA[b].capitalize()}),
-				Copy.t("tareas.planilla_tanques", {"tanque": NOMBRE_BOCA[b]}),
-				opciones
-			)
-			return
-
-
-## Respuestas de diálogos propios. Devuelve true si eran de la lista.
-func responder(turno: String, i: int) -> bool:
-	if not turno.begins_with("planilla/"):
-		return false
-	var b := turno.trim_prefix("planilla/")
-	var opciones := ["1,83", "1,38", "0,92"]
-	if opciones[i] != NIVELES[b]:
-		j.hud.aviso(Copy.t("tareas.tache_numero_no"), 4.0)
-		return true
-	anotadas[b] = true
-	j.sonido.play_fx("papel", PLANILLA)
+	var nuevas := []
+	for id in medidas:
+		if not anotadas.has(id):
+			nuevas.append(id)
+			anotadas[id] = true
+	if nuevas.is_empty():
+		return
+	# Guardar los datos al usar la hoja. El movimiento de la birome es sólo visual.
+	if _escritura:
+		_escritura.kill()
+	for id in anotadas:
+		if id not in nuevas:
+			_renglones[id].show()
+	_escritura = create_tween()
+	for id in nuevas:
+		var tinta: Label3D = _renglones[id]
+		var origen := tinta.position + Vector3(.081,.025,.034)
+		_escritura.tween_callback(_lapiz.show)
+		_escritura.tween_callback(j.sonido.play_fx.bind("papel", PLANILLA))
+		_escritura.tween_property(_lapiz,"position",origen,0.)
+		for i in 8:
+			_escritura.tween_property(_lapiz,"position",origen + Vector3(0.,.009*(i%2),-.009*i),.047)
+			if i == 4:
+				_escritura.tween_callback(tinta.show)
+	_escritura.tween_callback(_lapiz.hide)
 	_revisar()
-	if anotadas.size() < medidas.size():
-		_anotar()
-	return true
+	if j.desvio.activo:
+		j.desvio.guardar()
+	if j.prueba or j.ui.instantaneo:
+		_escritura.custom_step(3.)
 
 
 # --- Herramientas ---------------------------------------------------------
@@ -1252,12 +1345,7 @@ func frotar(blanco, dt: float) -> bool:
 	match tipo + ">" + id:
 		"trapear>mancha":
 			if humedo <= 0:
-				if Time.get_ticks_msec() / 1000.0 > _seco_avisado:
-					_seco_avisado = Time.get_ticks_msec() / 1000.0 + 3.0
-					j.hud.aviso(
-						Copy.t("tareas.trapeador_estaba_seco") if balde_agua else Copy.t("tareas.primero_tenia_llenar"),
-						3.5
-					)
+				_seco(blanco.global_position)
 				return false
 			dura = 1.6
 			fx = "trapear"
@@ -1295,6 +1383,8 @@ func _limpiar(a: Area3D):
 	a.hide()
 	a.collision_layer = 0
 	humedo = maxi(0, humedo - 1)
+	if _sucias() == 2 and j.ajustes.valores.guias and not _silencioso:
+		j.hud.aviso(Copy.t("tutorial.primera_pasada"), 2.6)
 	if manchas.size() - _sucias() == 2:
 		_susto("trapear")
 	_revisar()

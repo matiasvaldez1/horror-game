@@ -57,7 +57,11 @@ func ejecutar(turno) -> bool:
 			areas[a.get_meta("id")] = a
 	for id in ["silla_caja","silla_afuera","bici","sobre_fotos","pueblo_timbre","cucha"]:
 		verificar(areas.has(id), "falta la interacción " + id)
-	verificar(areas.size() == 53, "cantidad de interacciones: %d" % areas.size())
+	var nuevas := ["casa_puerta","casa_foto","casa_tele","casa_ventilador","casa_plato","casa_bolso",
+		"casa_racing","casa_carta","casa_cuaderno","casa_taller","campo_maiz","campo_frasco","campo_tabla"]
+	for id in nuevas:
+		verificar(areas.has(id), "falta la interacción " + id)
+	verificar(areas.size() == 53 + nuevas.size(), "cantidad de interacciones: %d" % areas.size())
 	nico.position.y = .002
 	nico.caminar(1.0 / 60.0)
 	nico.position.y = .002

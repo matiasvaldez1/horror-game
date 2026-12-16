@@ -450,13 +450,17 @@ func ejecutar():
 	m.reiniciar()
 	await cuadros(2)
 
-	# Una botella que estuvo en la mano se rompe igual: la malla vuelve antes de la colisión y saltan los vidrios.
+	# Una botella que estuvo en la mano se rompe igual: la vista vuelve al cuerpo y saltan los vidrios.
 	var otra: RigidBody3D = o.lista.filter(func(b): return b.get_meta("id") == "botella1")[0]
-	o.agarrar(otra)
-	await cuadros(5)
-	o.soltar(false)
-	await cuadros(5)
-	verificar(otra.get_child(0) is MeshInstance3D, "la botella soltada recupera el orden de sus piezas")
+	var vista_botella: Node3D = otra.get_meta(&"vista_mano")
+	for i in 2:
+		o.agarrar(otra)
+		await cuadros(5)
+		verificar(o._vista == vista_botella, "la botella reutiliza la vista preparada al cargar")
+		o.soltar(false)
+		await cuadros(5)
+		verificar(vista_botella.transform.is_equal_approx(Transform3D.IDENTITY), "vista alineada al soltar")
+		verificar(vista_botella.get_child(0) is MeshInstance3D, "la botella conserva las piezas")
 	var vidrios: int = o._restos.size()
 	# Después de reiniciar los golpes callan un rato.
 	o._silencio = 0.0

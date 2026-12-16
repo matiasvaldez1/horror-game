@@ -71,6 +71,8 @@ var _ajustes := "user://medir_rendimiento_%d.cfg" % OS.get_process_id()
 func _initialize():
 	# Las preferencias del jugador (calidad, pantalla completa) no se mezclan con la medición.
 	set_meta(&"tn_archivo_ajustes", _ajustes)
+	set_meta(&"tn_partida", _ajustes + ".partida")
+	set_meta(&"tn_ritmo", _ajustes + ".ritmo")
 	var args := OS.get_cmdline_user_args()
 	for i in args.size():
 		if args[i] == "--segundos" and i + 1 < args.size():
@@ -267,6 +269,8 @@ func ejecutar():
 	var t0 := Time.get_ticks_usec()
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
+	while current_scene.carga:
+		await process_frame
 	var armado := (Time.get_ticks_usec() - t0) / 1000.0
 	await process_frame
 	# Sin ventana no se dibuja: frame_post_draw no llega nunca (la sesión larga corre así).
@@ -276,7 +280,7 @@ func ejecutar():
 	j = current_scene
 	print(
 		(
-			"  carga: escena armada %.0f ms · primer cuadro dibujado %.0f ms · %d nodos · %d reproductores de audio"
+			"  carga: escena armada %.0f ms · cuadro tras la carga %.0f ms · %d nodos · %d reproductores de audio"
 			% [armado, primero, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), _reproductores()]
 		)
 	)
@@ -303,11 +307,13 @@ func ejecutar():
 		await j.apagar_audio_de_prueba()
 		change_scene_to_file("res://turno.tscn")
 		await scene_changed
+		while current_scene.carga:
+			await process_frame
 		await process_frame
 		j = current_scene
 		_preparar_vista()
 		await cuadros(60)
-	j.ui.aceptada.emit(j.ui.opciones.find("Explorar la estación"))
+	await j.historia.elegir_modo(preload("res://copy.gd").t("portada.explorar_estacion"))
 	await create_timer(1.0).timeout
 	j.prueba = true
 	j.poner_pausa(false)
@@ -357,7 +363,7 @@ func ejecutar():
 		_guardar()
 	# Con quit() en el mismo cuadro que apagar() quedaban vivos los playbacks del trueno.
 	await j.apagar_audio_de_prueba()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(_ajustes))
+	_limpiar_archivos()
 	for e in excedidos:
 		printerr("PRESUPUESTO EXCEDIDO ", e)
 	for e in sin_dibujar:
@@ -643,7 +649,7 @@ func larga():
 	if csv != "":
 		_guardar()
 	await j.apagar_audio_de_prueba()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(_ajustes))
+	_limpiar_archivos()
 	for e in excedidos:
 		printerr("PRESUPUESTO EXCEDIDO ", e)
 	if excedidos.size() > 0:
@@ -651,3 +657,10 @@ func larga():
 		return
 	print("MEDICION OK · 0 excedidos · sin fuga")
 	quit(0)
+
+
+func _limpiar_archivos():
+	for sufijo in ["", ".partida", ".partida.desvio", ".partida.desvio.tmp", ".ritmo"]:
+		var ruta: String = _ajustes + sufijo
+		if FileAccess.file_exists(ruta):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta))

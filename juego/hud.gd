@@ -437,7 +437,7 @@ func actualizar_controles(movimiento: String):
 ## Cuántas veces se usó una acción (persistente en ajustes.cfg). La ayuda que nombra una tecla se calla
 ## cuando quien juega ya la conoce.
 func conoce(accion: String, veces := APRENDIDO) -> bool:
-	return j != null and j.ajustes.uso.get(accion, 0) >= veces
+	return j != null and (not j.ajustes.valores.guias or j.ajustes.uso.get(accion, 0) >= veces)
 
 
 func usado(accion: String):

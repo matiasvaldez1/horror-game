@@ -358,6 +358,17 @@ func ejecutar():
 	await cuadros(12)
 	var en_camara: Vector3 = j.nico.cam.global_transform.affine_inverse() * trapo.global_position
 	verificar(en_camara.x > .08, "el trapeador va corrido a la derecha (%.2f)" % en_camara.x)
+	var balde := objeto("balde")
+	verificar(t.accion(trapo, balde) != "", "probar el balde vacío no deja caer la herramienta")
+	t.ejecutar(trapo, balde)
+	verificar(t.humedo == 0 and t._seco_avisado > 0.0 and not t._agua_balde.visible, "error de balde vacío")
+	var anterior: float = t._seco_avisado
+	t.ejecutar(trapo, balde)
+	verificar(t._seco_avisado == anterior, "la reacción en seco no se repite por cuadro")
+	j.ajustes.valores.guias = false
+	verificar(t.instruccion(trapo, j.blanco).is_empty() and t.indicio(balde, null).is_empty(), "sin consejos")
+	verificar(t.accion(balde, area("pileta")) == "Llenar el balde", "sin guías sigue la interacción")
+	j.ajustes.valores.guias = true
 	o.soltar()
 	# Sin nada en la mano, la mancha explica con qué se limpia.
 	await mirar(t.manchas[0].global_position + Vector3(0, 0, 1.3), t.manchas[0].global_position)
@@ -365,13 +376,17 @@ func ejecutar():
 		not ayuda().begins_with("[E]") and "trapeador" in ayuda(), "la mancha sin herramienta no ofrece [E]: " + ayuda()
 	)
 	# Piso: llenar el balde, mojar el trapeador y trapear con el clic sostenido.
-	var balde := objeto("balde")
+	verificar(not t.indicio(balde, null).is_empty(), "el balde indica adónde llevarlo")
 	o.agarrar(balde)
 	await cuadros(2)
 	var trapeador := objeto("trapeador")
 	verificar(t.accion(balde, area("pileta")) == "Llenar el balde", "ofrecer llenar el balde")
 	t.ejecutar(balde, area("pileta"))
-	verificar(t.balde_agua, "balde lleno")
+	verificar(t.balde_agua and t._agua_balde.visible, "balde lleno")
+	verificar(t.bloquea(balde, area("pileta")), "un segundo toque no tira el balde lleno")
+	var inicio: float = t._agua_balde.position.y
+	await cuadros(6)
+	verificar(inicio < t._agua_balde.position.y and inicio < 0, "el agua sube desde el fondo")
 	o.soltar()
 	balde.global_position = Vector3(-.5, .2, -1.6)
 	o.agarrar(trapeador)
@@ -556,14 +571,10 @@ func ejecutar():
 	await mirar(Vector3(6.2, .02, 3.0), t.PLANILLA)
 	verificar(t.accion(null, j.blanco) == "Anotar en la planilla", "ofrecer anotar, vi " + id_blanco())
 	tecla(KEY_E)
-	verificar(j.ui.modo == "dialogo", "abrir la planilla")
-	j.ui.aceptada.emit(0)
-	verificar(t.anotadas.is_empty(), "un número equivocado no se anota")
+	verificar(j.ui.modo == "" and t.anotadas.size() == 2, "una acción transcribe ambas lecturas")
+	verificar(t._renglones.boca_super.visible and t._renglones.boca_gasoil.visible, "quedan escritas en el portapapeles")
 	t._anotar()
-	j.ui.aceptada.emit(1)
-	await process_frame
-	verificar(t.anotadas.has("boca_super") and j.ui.modo == "dialogo", "anotar súper y seguir con gasoil")
-	j.ui.aceptada.emit(2)
+	verificar(t.anotadas.size() == 2, "no duplica lecturas")
 	await segundos(.5)
 	verificar(t.hecho.tanques, "tanques completos: " + t.avance("tanques"))
 	await mirar(Vector3(6.2, .02, 3.0), t.PLANILLA)

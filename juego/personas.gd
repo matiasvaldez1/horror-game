@@ -173,7 +173,7 @@ class Actor:
 	var al_llegar := ""
 	var termo: Node3D
 	var llavero: Node3D
-	var rebote: OmniLight3D
+	var rebote: SpotLight3D
 	var azar := RandomNumberGenerator.new()
 	var piel := "#bd8665"
 	var pelo := "#32251e"
@@ -402,14 +402,14 @@ func _armar(g, a: Actor, nombre: String):
 	a.cabeza = _articulacion(a.cuerpo, Vector3(0, .616, .009))
 	a.boca = _articulacion(a.cabeza, Vector3(0, .056, .109))
 	a.ojos = _articulacion(a.cabeza, Vector3(0, .111, .107))
-	var hombros := .188 if id == "mariana" else .218
+	var hombros := .188 if id in ["mariana", "casa_mama"] else .218
 	for lado in [-1, 1]:
 		var brazo := _articulacion(a.cuerpo, Vector3(lado * hombros, .492, 0))
 		var codo := _articulacion(brazo, Vector3(0, -.306, 0))
 		a.brazos.append(brazo)
 		a.codos.append(codo)
 		a.munecas.append(_mano(codo, lado, a.piel))
-		_pierna(a, lado, id == "mariana")
+		_pierna(a, lado, id in ["mariana", "casa_mama"])
 	_cara(a, id)
 	_ropa(a, id)
 	if id in ["ruben", "hombre"]:
@@ -435,12 +435,16 @@ func _armar(g, a: Actor, nombre: String):
 # Un relleno tenue y cálido delante de la cara, como el rebote de la marquesina en la piel.
 # Vive en la cabeza y solo alumbra la capa del propio actor.
 func _luz_rostro(a: Actor, indice: int):
-	a.rebote = OmniLight3D.new()
+	a.rebote = SpotLight3D.new()
 	a.rebote.name = "Relleno"
 	a.rebote.position = Vector3(.16, .2, .48)
 	a.rebote.light_color = Color("#f4e2cc")
-	a.rebote.omni_range = 1.05
-	a.rebote.omni_attenuation = 1.2
+	# Haz acotado a la cabeza, dirigido al centro de la cara en coordenadas locales.
+	a.rebote.basis = Basis.looking_at(-a.rebote.position.normalized())
+	a.rebote.spot_angle = 62.
+	a.rebote.spot_angle_attenuation = 2.
+	a.rebote.spot_range = 1.05
+	a.rebote.spot_attenuation = 1.2
 	a.rebote.light_specular = 0.0
 	a.rebote.light_energy = 0.0
 	a.rebote.shadow_enabled = false
@@ -606,7 +610,7 @@ func _manojo(padre: Node3D):
 
 func _cara(a: Actor, id: String):
 	var p := Pieza.new()
-	var mujer := id in ["mariana", "vec_kiosquera", "vec_peaton"]
+	var mujer := id in ["mariana", "vec_kiosquera", "vec_peaton", "casa_mama"]
 	var ruben := id == "ruben"
 	var menton := .045 if mujer else .06
 	p.forma(
@@ -889,11 +893,11 @@ func _mascara(a: Actor):
 
 func _ropa(a: Actor, id: String):
 	var p := Pieza.new()
-	var mujer := id == "mariana"
-	var jean := mujer and not _sin_campera
+	var mujer := id in ["mariana", "casa_mama"]
+	var jean := id == "mariana" and not _sin_campera
 	var ancho := .199 if mujer else .231
 	var radio := .13 if mujer else .153
-	var color := "#722f34" if mujer and not jean else a.ropa
+	var color := "#722f34" if id == "mariana" and not jean else a.ropa
 	var borde := "#66839b" if jean else Color(color).darkened(.25).to_html(false)
 	var base := .127 if mujer else .149
 	if id == "ruben":
@@ -930,6 +934,15 @@ func _ropa(a: Actor, id: String):
 		p.frente(0, .186, radio + .016, .015, .343, borde)
 		for i in 4:
 			p.frente(0, .059 + i * .085, radio + .018, .012, .012, "#aaa087")
+	if id == "casa_mama":
+		# Pechera de algodón a rayas, bolsillo de la delantera y cordones.
+		p.frente(0., .226, .15, .225, .41, "#e0c59a")
+		for i in 7:
+			p.frente((i - 3) * .032, .226, .151, .007, .41, "#66918a")
+		for lado in [-1, 1]:
+			p.frente(lado * .082, .478, .137, .032, .132, "#ddc398")
+		p.frente(.043, .154, .154, .11, .093, "#507871")
+		p.frente(.043, .19, .155, .11, .012, "#e3cea2")
 	if jean:
 		# Bordado con ocho rayos sobre el bolsillo y otro grande en la espalda.
 		for frente in [true, false]:
@@ -996,6 +1009,7 @@ const QUIETOS := {
 	"vec_peaton": [["peso", "bolsillo"], Vector2(2., 3.), Vector2(1., 2.)],
 	"vec_pibe": [["peso"], Vector2(.6, .9), Vector2(2., 3.)],
 	"vec_cliente": [["correa", "reloj", "ruta", "frotar"], Vector2(1.7, 3.8), Vector2(1.6, 3.4)],
+	"casa_mama": [["manos", "peso", "apoyar"], Vector2(2.7, 4.3), Vector2(2., 4.)],
 	"vec_kiosquera": [["anteojos", "manos", "apoyar", "peso"], Vector2(2.5, 4.6), Vector2(2.2, 4.1)],
 	"vec_mecanico": [["peso"], Vector2(2.0, 3.0), Vector2(2.0, 3.0)],
 	"mariana": [["peso", "campera", "ruta", "frotar", "peso", "ruta"], Vector2(1.8, 3.4), Vector2(1.2, 3.0)],

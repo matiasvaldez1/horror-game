@@ -45,6 +45,12 @@ func ejecutar():
 	verificar(c._copas.size() >= 30, "álamos en el grupo copas: " + str(c._copas.size()))
 	verificar(c._charcos != null, "charcos del playón")
 	c.set_process(false)
+	# La portada precalienta sin activar la simulación del clima.
+	c.calentar_rayo(true)
+	verificar(c._rayo.visible and c._rayo.light_energy == 0., "compila la sombra sin destello")
+	verificar(c._rayo.directional_shadow_mode == DirectionalLight3D.SHADOW_ORTHOGONAL, "una pasada de sombra")
+	c.calentar_rayo(false)
+	verificar(not c._rayo.visible, "sin rayo al terminar la carga")
 	# montar() ya sorteó con randomize() y el primer cuadro real avanzó el reloj: todo lo que
 	# depende del azar vuelve a un punto fijo para que la corrida sea siempre la misma.
 	c.azar.seed = 412

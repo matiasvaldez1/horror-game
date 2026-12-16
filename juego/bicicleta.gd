@@ -29,6 +29,11 @@ var _asiento := Vector3.ZERO
 var _rumbo := 0.0
 var _mirada := Vector2.ZERO
 var _rodeo := Vector3.ZERO
+var _optica_encendida: StandardMaterial3D
+var _optica_apagada: StandardMaterial3D
+var _faro_manual := false
+static var _campana: AudioStreamWAV
+static var _mallas := {}
 
 
 func tubo(a: Vector3, b: Vector3, r: float, color: String, padre: Node3D = self):
@@ -106,6 +111,14 @@ func montar(juego, de_vecino := false):
 	g.cyl(self, Vector3(0, .91, -.46), .071, .14, NEGRO).rotation.x = PI / 2
 	optica = g.cyl(self, Vector3(0, .91, -.533), .064, .012, "#efe6ba")
 	optica.rotation.x = PI / 2
+	_optica_apagada = optica.material_override
+	_optica_encendida = g.material("#ffedc6", 1.8)
+	g.precalentar(_optica_encendida, optica.mesh)
+	if not "--sin-fundir" in OS.get_cmdline_user_args():
+		_fundir(self, "cuadro")
+		for rueda in ruedas:
+			_fundir(rueda, "rueda")
+		_fundir(pedales, "pedales")
 	add_child(luz)
 	luz.position = Vector3(0, .91, -.57)
 	luz.rotation.x = -.155
@@ -120,9 +133,65 @@ func montar(juego, de_vecino := false):
 	area = g.action(self, Vector3(0, .63, 0), Vector3(.58, 1.15, 1.61), "bici", Copy.t("paseo.subir"))
 
 
+## El cuadro, cada rueda y los pedales se mueven por separado. Compartir las
+## mallas con el ciclista del pueblo y conservar aparte el faro y el reflector.
+func _fundir(padre: Node3D, pieza: String):
+	var grupos := {}
+	for m in padre.get_children():
+		if not m is MeshInstance3D or m == optica or m.material_override.emission_enabled:
+			continue
+		if not grupos.has(m.cast_shadow):
+			grupos[m.cast_shadow] = []
+		grupos[m.cast_shadow].append(m)
+	for sombra in grupos:
+		var clave := pieza + str(sombra)
+		if not _mallas.has(clave):
+			_mallas[clave] = _armar_malla(grupos[sombra])
+		var junta := MeshInstance3D.new()
+		junta.mesh = _mallas[clave]
+		junta.cast_shadow = sombra
+		padre.add_child(junta)
+		for n in grupos[sombra]:
+			n.free()
+
+
+func _armar_malla(piezas: Array) -> ArrayMesh:
+	var vertices := PackedVector3Array()
+	var normales := PackedVector3Array()
+	var colores := PackedColorArray()
+	var indices := PackedInt32Array()
+	for m: MeshInstance3D in piezas:
+		var arrays: Array = m.mesh.get_mesh_arrays()
+		var desplazamiento := vertices.size()
+		vertices.append_array(m.transform * arrays[Mesh.ARRAY_VERTEX])
+		var giro := m.basis.inverse().transposed()
+		var color: Color = m.material_override.albedo_color
+		for normal: Vector3 in arrays[Mesh.ARRAY_NORMAL]:
+			normales.append((giro * normal).normalized())
+			colores.append(color)
+		for i in arrays[Mesh.ARRAY_INDEX]:
+			indices.append(i + desplazamiento)
+	var datos := []
+	datos.resize(Mesh.ARRAY_MAX)
+	datos[Mesh.ARRAY_VERTEX] = vertices
+	datos[Mesh.ARRAY_NORMAL] = normales
+	datos[Mesh.ARRAY_COLOR] = colores
+	datos[Mesh.ARRAY_INDEX] = indices
+	var unida := ArrayMesh.new()
+	unida.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, datos)
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.roughness = .92
+	unida.surface_set_material(0, material)
+	return unida
+
+
 ## Dos golpes de un timbre de acero. Los parciales inarmónicos y el batido se
 ## apagan a distintas velocidades. El golpe del resorte es más débil al volver.
 func _clip_timbre() -> AudioStreamWAV:
+	if _campana:
+		return _campana
 	const HZ := 22050
 	var datos := PackedByteArray()
 	datos.resize(HZ * 2)
@@ -143,6 +212,7 @@ func _clip_timbre() -> AudioStreamWAV:
 	clip.mix_rate = HZ
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	clip.data = datos
+	_campana = clip
 	return clip
 
 
@@ -165,13 +235,29 @@ func campanita_sola():
 	j.hud.rotular("campanita", _timbre.global_position)
 
 
+func alternar_faro():
+	_faro_manual = true
+	_faro(not luz.visible)
+
+
+func _faro(encender: bool):
+	if luz.visible != encender:
+		luz.visible = encender
+		optica.material_override = _optica_encendida if encender else _optica_apagada
+
+
+## Igual que el alumbrado del pueblo. Espacio toma el control hasta que Nico se baja.
+func _faro_automatico():
+	if not _faro_manual:
+		_faro(not j.desvio.activo or j.desvio.luz._alumbrado >= .5)
+
+
 func apagar_reserva():
 	if reserva <= 0.:
 		return
 	reserva = 0.
 	if not montado:
-		luz.hide()
-		optica.material_override = g.material("#efe6ba")
+		_faro(false)
 
 
 func subir() -> bool:
@@ -205,17 +291,20 @@ func subir() -> bool:
 	_rumbo = n.global_rotation.y
 	_mirada = Vector2(j.nico.cam.rotation.x, j.nico.cam.position.y)
 	area.collision_layer = 0
-	optica.material_override = g.material("#ffedc6", 1.8)
-	luz.show()
+	_faro_manual = false
+	_faro_automatico()
 	_antes = _pie
 	return true
 
 
 func _seguir():
-	global_transform = j.nico.global_transform
-	global_position -= global_basis.z * .2
-	global_position.y += .009
-	rotation.z = clampf(-j.nico.direccion_marcha().x * j.nico.velocity.length() * .014, -.08, .08)
+	var pose: Transform3D = j.nico.global_transform
+	pose.origin -= pose.basis.z * .2
+	pose.origin.y += .009
+	var giro := clampf(-j.nico.direccion_marcha().x * j.nico.velocity.length() * .014, -.08, .08)
+	pose.basis = pose.basis.rotated(pose.basis.z, giro)
+	if global_transform != pose:
+		global_transform = pose
 
 
 ## La rueda delantera marca la dirección. Nico se acerca, pasa la pierna y
@@ -258,8 +347,7 @@ func bajar():
 	if conservar:
 		reserva = 90.
 	else:
-		luz.hide()
-		optica.material_override = g.material("#efe6ba")
+		_faro(false)
 	area.collision_layer = 2
 	if j.nico.subiendo_bici:
 		global_transform = _inicio
@@ -293,6 +381,7 @@ func paso(dt: float):
 			else:
 				reserva -= dt
 		return
+	_faro_automatico()
 	var p: Vector3 = j.nico.position
 	if j.interior(p) or p.distance_to(_antes) > 3.5 or (j.afueras and j.afueras.climax()):
 		if j.interior(p) and p.distance_to(_antes) < 3.5:
@@ -305,6 +394,8 @@ func paso(dt: float):
 	var avance: float = (p - _antes).dot(-j.nico.basis.z)
 	_antes = p
 	_seguir()
+	if is_zero_approx(avance):
+		return
 	for rueda in ruedas:
 		rueda.rotate_x(-avance / .33)
 	pedales.rotate_x(-avance / .78)

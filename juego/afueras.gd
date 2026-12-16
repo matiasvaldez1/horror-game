@@ -118,6 +118,8 @@ var j
 var g
 var azar := RandomNumberGenerator.new()
 var hallados := {}
+var hogar
+var chacra
 var activo := true
 ## Para la prueba: fuerza el clímax sin tocar la historia.
 var forzar_climax := false
@@ -190,6 +192,8 @@ func build(juego) -> void:
 	_postes()
 	_alambrados()
 	_estancia()
+	if j.carga:
+		await j.carga.paso(0.46)
 	for r in [
 		Rect2(-20, -47.5, 7.5, 8.7),
 		Rect2(18.5, -47.5, 6.5, 8.7),
@@ -204,23 +208,37 @@ func build(juego) -> void:
 	_campo()
 	_carteles()
 	_garita()
+	if j.carga:
+		await j.carga.paso(0.48)
 	_pueblo()
+	if j.carga:
+		await j.carga.paso(0.5)
 	_plaza()
 	_baldio()
 	_camion_armar()
 	_topes()
 	_veredas()
 	_acceso()
+	if j.carga:
+		await j.carga.paso(0.52)
 	_alumbrado = ImageTexture.create_from_image(_mapa)
 	_mapa = null
 	_evitar.append(Rect2(92.7, 22.6, 6.6, 7.7))
 	preload("res://sembrados.gd").new().montar(self)
+	if j.carga:
+		await j.carga.paso(0.55)
 	_evitar.append(Rect2(39., 85.5, 7.7, 7.))
-	var chacra := preload("res://chacra.gd").new()
+	chacra = preload("res://chacra.gd").new()
 	add_child(chacra)
 	chacra.montar(self)
+	if j.carga:
+		await j.carga.paso(0.57)
 	_pasto_armar()
+	if j.carga:
+		await j.carga.paso(0.59)
 	_cerrar_lotes()
+	if j.carga:
+		await j.carga.paso(0.61)
 	_lluvia_armar()
 	_faro()
 	_abrir_playon()
@@ -466,9 +484,9 @@ func _acceso() -> void:
 		_manchon(p + Vector3(1.9, 0, 0), Vector2(9.6, 11.0), Color(.25, .37, .45))
 		_tranquera(p, PI / 2, 0.0)
 		_muro(Vector2(p.x, z - 4), Vector2(p.x, z))
-	for tramo in [[-15.8, -1.0], [3.0, 14.0], [18.0, 31.0], [35.0, 48.0]]:
+	for tramo in [[-15.8, -1.0], [3.0, 10.5], [20.5, 31.0], [35.0, 48.0]]:
 		_alambrado(Vector2(44.5, tramo[0]), Vector2(44.5, tramo[1]), .47)
-	for tramo in [[-11, 12], [16, 29], [36, 49]]:
+	for tramo in [[-11, 2.5], [20.76, 29], [36, 49]]:
 		_alambrado(Vector2(56, tramo[0]), Vector2(56, tramo[1]), .58)
 	# Caños de alcantarilla, balizas y pasos de la cuneta a los campos.
 	for z in [1.0, 16.0, 33.0]:
@@ -1279,7 +1297,9 @@ func _golpear(t: Transform3D, pos: Vector3, tam: Vector3, id: String, prompt: St
 func _pueblo() -> void:
 	# Al oeste de la calle principal: el almacén, una casa con luz y la de la radio.
 	_almacen()
-	_casa(Vector3(42, 0, 75), PI / 2, 7, 6, "#857b67", true)
+	_evitar.append(Rect2(35, 70, 10, 10))
+	hogar = preload("res://hogar.gd").new()
+	hogar.montar(self)
 	var radio := _casa(Vector3(42, 0, 89), PI / 2, 7, 6, "#6f776c", false, true, true, true)
 	_radio(radio)
 	# Malvones en latas de pintura. Se funden con la fachada.
@@ -2046,7 +2066,7 @@ func _lluvia_seguir() -> void:
 	if not _lluvia:
 		return
 	var n: Vector3 = j.nico.global_position
-	var afuera := not PLAYON.grow(-1.0).has_point(Vector2(n.x, n.z)) and not preload("res://casa_lito.gd").PLANTA.has_point(Vector2(n.x, n.z))
+	var afuera := not PLAYON.grow(-1.0).has_point(Vector2(n.x, n.z)) and not preload("res://casa_lito.gd").PLANTA.has_point(Vector2(n.x, n.z)) and not preload("res://casa_nico.gd").PLANTA.has_point(Vector2(n.x,n.z))
 	var c = j.clima
 	var a: float = c.ALFA * smoothstep(0.0, .45, c.intensidad) * lerpf(.8, 1.6, c.intensidad)
 	_lluvia.emitting = afuera and a > .004
@@ -2382,6 +2402,11 @@ func _process(dt: float) -> void:
 
 
 func accion(id: String) -> bool:
+	if chacra and id.begins_with("campo_"):
+		return chacra.accion(id)
+	if id == "casa_puerta":
+		j.hud.aviso(Copy.t("casa.cerrada"))
+		return true
 	if id == "pueblo_timbre":
 		if _t - _ultimo_timbre >= 1.0:
 			j.sonido.play_fx("inq_timbre_uno", Vector3(45.52, 1.38, 59.91))

@@ -27,7 +27,7 @@ def verificar(exe):
             raise SystemExit("Se esperaba un ejecutable Windows x86_64.")
     subprocess.run([sys.executable, str(ROOT / "herramientas/listar_pck.py"),
                     str(exe), "--prohibidos"], check=True)
-    necesarios = {"project.binary", "turno.tscn.remap", "desvio.gdc",
+    necesarios = {"project.binary", "inicio.tscn.remap", "inicio.gdc", "carga.gdc", "diagnostico.gdc", "turno.tscn.remap", "desvio.gdc",
                   "copy/textos.md", "afiches/cumple.svg"}
     faltan = necesarios.difference(listar(exe))
     if faltan:
