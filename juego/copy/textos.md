@@ -6320,3 +6320,274 @@ Contra mí. Cuando pateo para allá soy Boca. Para acá soy el Rojo, por mi abue
 
 `gol.rb`
 Antes jugábamos en la esquina. Pero el otro día uno dobló por la vereda y me hizo pelota la otra. Mirá, ésta es nueva.
+
+## El desvío · Caja
+
+`caja26.cincuenta`
+Me había dado cincuenta por los treinta de súper. En el cajón no quedaban billetes de veinte.
+
+`caja26.dos`
+Separar dos de diez.
+
+`caja26.diez`
+Sacar uno de diez.
+
+`caja26.falta`
+Treinta y diez, cuarenta. Me faltaban diez.
+
+`caja26.otro`
+Agregar otro de diez.
+
+`caja26.papel`
+La impresora hizo un ruido seco. Por la ranura asomaba una punta del papel, toda arrugada.
+
+`caja26.tapa`
+Abrir la tapa y enderezar el rollo.
+
+`caja26.boton`
+Apretar de nuevo «Avance».
+
+`caja26.traba`
+Peor. Ahora ni se veía la punta.
+
+`retiro26.auxilio`
+AUXILIO
+
+## El Tala · Las segundas preguntas
+
+`banco26.otra_a`
+Cinco más, me dijo. Llevo la cuenta desde que te fuiste.
+
+`banco26.otra_b`
+¿Ubicás el farol que te decía? Justo al lado del cartel.
+
+`banco26.a`
+¿Y si le cobra el alquiler de la cancha?
+
+`banco26.ra`
+Me funde. Con la jubilación le compré la pelota y todavía me debe el vuelto.
+
+`banco26.b`
+¿Hicieron el reclamo por la luz?
+
+`banco26.rb`
+Vinieron dos de la cooperativa. Le pusieron un foco nuevo. Al otro día miré para arriba y no estaba más.
+
+`pedal26.otra_a`
+Lo que daría por una ferretería abierta.
+
+`pedal26.otra_b`
+Si vas por la huella, agarrá por donde está seco. Me enterré hasta las medias.
+
+`pedal26.a`
+¿Le va la del eje de mi bici?
+
+`pedal26.ra`
+Si te saco la tuya, ¿después cómo volvés vos? Dejá, en casa tengo una lata llena.
+
+`pedal26.b`
+¿Te dieron una mano los de la camioneta?
+
+`pedal26.rb`
+El que manejaba se quedó adentro. Me dio una bronca. La tenía arrancada y no me la corrió ni medio metro.
+
+`vereda26.otra_a`
+Si cae mi marido, decile que venga a comer, ¿querés?
+
+`vereda26.otra_b`
+Me quedé pensando en lo que me preguntaste. Al tipo ése ya lo había visto.
+
+`vereda26.a`
+¿Y cómo lo reconozco?
+
+`vereda26.ra`
+Tiene una campera del club con el ocho atrás. No se la saca ni en enero.
+
+`vereda26.b`
+¿Se acuerda de dónde venía?
+
+`vereda26.rb`
+Del lado de la escuela. Llevaba uno de esos chalecos que brillan. Yo pensé que estaba esperando el colectivo.
+
+`gol26.otra_a`
+Che, mi abuelo me anotó dos goles de más para el Rojo.
+
+`gol26.otra_b`
+Mirá, ni la saqué del pasto y ya le hice un raspón.
+
+`gol26.a`
+¿Y ahora cómo van?
+
+`gol26.ra`
+Empatados. Si vamos a penales mi abuelo tiene que atajar.
+
+`gol26.b`
+¿La otra la pudiste arreglar?
+
+`gol26.rb`
+Mi papá le puso un parche de bici. Pica toda torcida, mirá si la voy a usar.
+
+`pedal26.kiosco`
+Paré a comprar una soda. Si salgo de vuelta sin tomar nada me va a dar algo.
+
+## El desvío · La vuelta por la cantera
+
+`terror26.levantar`
+Enderezar la bici y subir
+
+`terror26.esconder`
+Meter la planilla abajo de la caja
+
+`terror26.guardada`
+La planilla está abajo de la caja.
+
+`terror26.aviso`
+Se fue para el costado. Si entra, lo primero que va a ver es la planilla.
+
+`terror26.mirar`
+Ver la puerta de servicio
+
+`terror26.camara`
+CAM 03   ·   LATERAL
+
+`terror26.busca`
+Lo oí manotear los papeles. Paró un segundo y empezó de vuelta.
+
+## El desvío · La foto del cumpleaños y lo que sabe Nico
+
+`foto26.mirar`
+[F] Acercar   [X] Dar vuelta
+
+`foto26.alejar`
+[F] Alejar   [X] Dar vuelta
+
+`foto26.frente`
+[X] Ver la foto
+
+`foto26.dorso`
+Los seis de Julián. Club El Tala.
+
+`foto26.pregunta`
+¿La 731 es suya? Está en las fotos del cumple.
+
+`foto26.respuesta`
+Mirá vos. Le dije que me avisara y corría la chata. Escuchame, cedió una alcantarilla en la curva. ¿Me ponés la flecha del cruce para la escuela?
+
+`foto26.ciclista`
+¿Es la suya la que estaba cruzada en la huella?
+
+`foto26.bici`
+Sí, le hice señas al de la bici y se mandó igual. Se hundió la alcantarilla de la curva. ¿Me acomodás la flecha del cruce para la escuela?
+
+`foto26.vecina`
+¿Usted anduvo diciendo que cerrábamos a las diez?
+
+`foto26.hora`
+¿Yo? Si a las once vengo a cargar acá. Se cayó una alcantarilla en la curva. ¿Me apuntás la flecha del cruce para la escuela?
+
+`foto26.radio`
+¿De quién es la casa esa con la radio a todo lo que da?
+
+`foto26.remisero`
+De Lito, el del remís. Del costado tiene la puerta abierta. Para la cantera seguí por la de tierra, hasta el portón.
+
+`foto26.comprobar`
+Llamar a Elvira por el corte
+
+`foto26.pista`
+Podés llamar al kiosco desde el fijo y preguntar por el corte.
+
+`foto26.elvira`
+¿La curva? Recién me trajeron las sodas por ahí. Esperá, le pregunto al muchacho… Dice que pasó lo más bien, Nico.
+
+`foto26.gracias`
+Gracias, Elvira. Si llega a saber algo, ¿me avisa?
+
+`foto26.reproche`
+¿Y qué te dijo el sodero, Nico? ¿Que se podía pasar?
+
+`foto26.firma`
+Poné que llamaste al kiosco. El de la soda viene a las seis, lo espero yo.
+
+`foto26.familia`
+Yo seguiría derecho hasta el kiosco. Es todo asfalto.
+
+`foto26.clio`
+Seguí derecho hasta el kiosco. Ahí preguntale a Elvira.
+
+`foto26.sodas`
+Derecho por el kiosco. Recién me confirmaron que se puede pasar.
+
+`foto26.sodas_tarde`
+A la tarde el de la soda pasó por el kiosco. Yo iría por ahí.
+
+`foto26.pasajero`
+¿Y si lo llama a Lito de nuevo?
+
+`foto26.pasajero_r`
+Me dejó el número de la casa, pero no atiende. Me gasté las últimas monedas probando.
+
+`foto26.oferta`
+¿Y al que le ofreció llevarlo lo volvió a ver?
+
+`foto26.oferta_r`
+Pasó para allá. Ahora venía con uno más. Me hice el que estaba buscando algo en el bolso.
+
+`foto26.viaje`
+¿A quién tenía que buscar en la cantera?
+
+`foto26.viaje_r`
+A una mujer con dos chicos. Me quedé tocando bocina hasta que se prendió una luz en la casilla. Ahí pegué la vuelta.
+
+`foto26.tos`
+¿Le reconoció la voz al que llamó?
+
+`foto26.tos_r`
+La voz no. De fondo se escuchaba el partido. Acá en la radio ya había terminado hacía rato.
+
+## El desvío · Pistas graduales
+
+`guia26.sobre`
+Buscar el sobre de Elvira.
+
+`guia26.sobre2`
+Sergio lo dejó junto al teléfono del shop.
+
+`guia26.elvira`
+Llevar las fotos al kiosco de Elvira. [M] Mapa
+
+`guia26.elvira2`
+El kiosco está en El Tala. Salí a la ruta y seguí a la derecha. [M] Mapa
+
+`guia26.mecanico`
+Hablar con el cuñado de Elvira.
+
+`guia26.mecanico2`
+Buscá el auto con el capot levantado cerca del kiosco.
+
+`guia26.cantera`
+Probar el teléfono de la cantera. [M] Mapa
+
+`guia26.cantera2`
+Seguí el camino de tierra hasta el portón. [M] Mapa
+
+`guia26.libro`
+Volver a la estación y revisar el libro de la gomería.
+
+`guia26.libro2`
+La gomería queda a la izquierda del shop.
+
+`guia26.tanques`
+Medir los dos tanques y anotar los niveles. {tecla_ronda} Detalles
+
+`guia26.tanques2`
+Buscá la varilla junto a las tapas de color del playón. {tecla_ronda} Detalles
+
+`guia26.lavar`
+Limpiar el parabrisas.
+
+`guia26.lavar2`
+El secador está en el balde junto al auto.
+
+`guia26.anotar`
+Anotá los niveles en la planilla del depósito, entrando a la izquierda.

@@ -98,6 +98,8 @@ func ejecutar():
 	d.accion("surtidor2")
 	verificar(d.paso == "caja" and j.playa._en_soporte.visible, "colgar sólo una vez")
 	d.accion("caja")
+	if j.historia.pendiente == "d/vuelto":
+		j.ui.aceptada.emit(0)
 	d.accion("ticket")
 	await iniciar()
 	verificar(d.paso == "anotar_venta", "retomar con el ticket en mano")

@@ -86,6 +86,7 @@ func armar(barrio):
 	caja(39.56, .82, 90.01, .8, .08, 2.23, "#bab4a2")
 	for z in [89.42, 89.86]:
 		af.g.cyl(af, Vector3(39.59, .874, z), .16, .022, "#282c2e")
+	_detalles()
 	# Tulipa de vidrio lechoso sobre la mesa.
 	caja(42.55, 2.42, 88, .018, .51, .018, "#493d34")
 	af.g.cyl(af, Vector3(42.55, 2.14, 88), .245, .125, "#e5ca9b", 12)
@@ -93,3 +94,39 @@ func armar(barrio):
 	luz.distance_fade_enabled = true
 	luz.distance_fade_begin = 13.
 	luz.distance_fade_length = 5.
+
+
+func _detalles():
+	# Persiana baja y cortinas de cocina del lado de adentro de la radio.
+	caja(44.81, 1.51, 87.74, .075, 1.21, 1.62, "#523626")
+	for i in 12:
+		caja(44.76, 1.04 + .085 * i, 87.74, .025, .079, 1.5, "#857461")
+	caja(44.65, 2.16, 87.74, .034, .034, 1.96, "#40352e")
+	for lado in [-1., 1.]:
+		for i in 6:
+			var z: float = 87.74 + lado * (.47 + i * .078)
+			caja(44.65 - .025 * (i % 2), 1.54, z, .037, 1.23, .082, "#bbaf8c" if i % 2 else "#dbd1ad")
+			caja(44.61 - .025 * (i % 2), 1.07, z, .045, .043, .082, "#9c5949")
+	# Almanaque con el martes 14 marcado a fibra.
+	caja(41.68, 1.52, 85.68, .5, .68, .025, "#d6cda9")
+	caja(41.68, 1.78, 85.7, .5, .16, .02, "#773629")
+	af.g.label(af, "NOV  2006", Vector3(41.68, 1.78, 85.72), .42).visibility_range_end = 8.
+	for dia in range(1, 31):
+		var x := 41.49 + ((dia + 1) % 7) * .063
+		var y := 1.63 - floorf((dia + 1) / 7.) * .092
+		caja(x, y, 85.704, .034, .045, .01, "#a23722" if dia % 7 == 5 else "#5d5746")
+		if dia == 14:
+			af._t3(Vector3(x - .037, y - .041, 85.72), Vector3(x + .038, y + .043, 85.72), .018, "#bc271b")
+	# Tele de tubo con perillas, antena de conejo y dos VHS.
+	caja(41.88, .29, 91.99, 1.52, .74, .67, "#684631", true)
+	for x in [41.51, 42.25]:
+		caja(x, .29, 91.64, .71, .65, .052, "#855a40")
+		caja(x, .49, 91.59, .11, .033, .055, "#b29a69")
+	caja(41.95, .953, 92., .84, .59, .52, "#372e2a")
+	caja(42.025, .96, 91.72, .606, .469, .065, "#191d20")
+	caja(42.025, .96, 91.68, .554, .411, .026, "#3b4646")
+	for i in 2:
+		caja(41.62, 1.10 - .106 * i, 91.72, .074, .074, .078, "#a9a089")
+		caja(41.347, .69 + .055 * i, 91.89, .26, .054, .165, "#191d20")
+		caja(41.347, .69 + .055 * i, 91.8, .178, .029, .018, "#e3d7bc")
+		af._t3(Vector3(41.95, 1.24, 92.), Vector3(41.52 + i * .86, 1.66, 92.03), .016, "#aca794")

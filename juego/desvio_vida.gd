@@ -299,7 +299,8 @@ func _vecindario(dt: float):
 	if _tender.visible and delta.length_squared() < 400.:
 		if not _lito.raiz.visible:
 			j.gente.ubicar("vec_lito", CASA.LITO, 1.1)
-		_lito.rumbo = atan2(delta.x, delta.z) if delta.length_squared() < 17. else 1.1
+		var hacia: Vector3 = p - _lito.raiz.position
+		_lito.rumbo = atan2(hacia.x, hacia.z) if hacia.length_squared() < 17. else 1.1
 	elif _lito.raiz.visible:
 		j.gente.ocultar("vec_lito")
 
@@ -313,12 +314,16 @@ func barrio(id: String) -> bool:
 		d.datos.cuaderno_lito = true
 		d.guardar()
 	if id == ID and garita:
+		var temas := int(d.datos.get("temas_garita", 0))
 		d.hablar("barrio_micro", ID, Copy.t("lito.otra") if d.datos.get("garita", false) else Copy.t("lito.micro"),
-			[Copy.t("lito.espera"), Copy.t("lito.remis"), Copy.t("lito.chau")])
+			[Copy.t("foto26.oferta") if temas & 1 else Copy.t("lito.espera"),
+			Copy.t("foto26.pasajero") if temas & 2 else Copy.t("lito.remis"), Copy.t("lito.chau")])
 		return true
 	if id == "vec_lito":
+		var temas := int(d.datos.get("temas_lito", 0))
 		d.hablar("barrio_casa", id, Copy.t("lito.otra_casa") if d.datos.get("charla_lito", false) else Copy.t("lito.casa"),
-			[Copy.t("lito.noche"), Copy.t("lito.fijo"), Copy.t("lito.chau")])
+			[Copy.t("foto26.viaje") if temas & 1 else Copy.t("lito.noche"),
+			Copy.t("foto26.tos") if temas & 2 else Copy.t("lito.fijo"), Copy.t("lito.chau")])
 		return true
 	return false
 
@@ -331,7 +336,12 @@ func responder_barrio(nodo: String, i: int):
 		return
 	var d = j.desvio
 	var micro := nodo == "barrio_micro"
+	var clave := "temas_garita" if micro else "temas_lito"
+	var temas := int(d.datos.get(clave, 0))
+	d.datos[clave] = temas | (1 << i)
 	d.datos["garita" if micro else "charla_lito"] = true
 	d.guardar()
 	var respuestas := [Copy.t("lito.espera_r"), Copy.t("lito.remis_r")] if micro else [Copy.t("lito.noche_r"), Copy.t("lito.fijo_r")]
+	if temas & (1 << i):
+		respuestas = [Copy.t("foto26.oferta_r"), Copy.t("foto26.pasajero_r")] if micro else [Copy.t("foto26.viaje_r"), Copy.t("foto26.tos_r")]
 	d.hablar("barrio_fin", ID if micro else "vec_lito", respuestas[i], [Copy.t("lito.chau")])

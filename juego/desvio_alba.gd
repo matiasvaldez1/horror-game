@@ -163,6 +163,8 @@ func responder(nodo: String, i: int):
 				frase = Copy.t("alba25.robo_cierre")
 			elif d.datos.get("denuncia", false):
 				frase = Copy.t("alba25.aviso")
+			elif d.datos.get("verifico", false):
+				frase = Copy.t("foto26.firma")
 			d.hablar("alba_cierre", "sergio", frase, [Copy.t("alba.dale")])
 			j.gente.gesto("sergio", "asentir" if i == 0 else "negar")
 		"alba_cierre":

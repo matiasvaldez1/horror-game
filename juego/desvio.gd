@@ -49,6 +49,8 @@ var penumbra := false
 var tiempo_paso := 0.0
 var segundos := 0.0
 var recordar := 0.0
+const CON_PISTAS := ["sobre", "elvira", "mecanico", "cantera", "libro", "tanques", "lavar"]
+var _respuestas_vial: Array[String] = []
 var cartel := 0.0
 var despedida := ""
 var demora := 0.0
@@ -60,6 +62,7 @@ var tarjetas := []
 var ultimo := ""
 var apagado := false
 var ambiente
+var cobro = preload("res://desvio_cobro.gd").new()
 var vida
 var alba
 var mariposa: Node3D
@@ -367,7 +370,7 @@ func ir(id: String, siguiente: String, retoma := false, guardado: Dictionary = {
 func objetivo(id: String, mostrar := true):
 	paso = id
 	tiempo_paso = 0.0
-	recordar = 32.0 if id in ["registro", "camara", "buscar_flecha", "revisar"] else 55.0
+	recordar = 32.0 if id in CON_PISTAS or id in ["registro", "camara", "buscar_flecha", "revisar"] else 55.0
 	h.medir("paso:" + id)
 	if mostrar and j.ui.modo == "" and j.lectura == "":
 		j.hud.aviso("")
@@ -558,7 +561,7 @@ func avanzar(dt: float):
 		j.sonido.tension("")
 	recordar -= dt
 	if recordar <= 0 and not aviso_pendiente:
-		recordar = 75.0
+		recordar = 32.0 if paso in CON_PISTAS and tiempo_paso < 64. else 75.0
 		if not j.hud.tiempo > 0:
 			j.hud.aviso(meta(), 4.0)
 
@@ -570,7 +573,32 @@ func _atajo_mapa(linea: String) -> String:
 
 
 func meta() -> String:
+	if paso in CON_PISTAS and tiempo_paso < 64. and despedida == "":
+		return _atajo_mapa(_pista_breve(tiempo_paso >= 32.))
 	return _atajo_mapa(_indicacion())
+
+
+# El objetivo, la referencia visual y al final la instrucción completa.
+# En las anotaciones se puede pedir todo desde el primer segundo.
+func _pista_breve(detalle: bool) -> String:
+	match paso:
+		"sobre":
+			return Copy.t("guia26.sobre2") if detalle else Copy.t("guia26.sobre")
+		"elvira":
+			return Copy.t("guia26.elvira2") if detalle else Copy.t("guia26.elvira")
+		"mecanico":
+			return Copy.t("guia26.mecanico2") if detalle else Copy.t("guia26.mecanico")
+		"cantera":
+			return Copy.t("guia26.cantera2") if detalle else Copy.t("guia26.cantera")
+		"libro":
+			return Copy.t("guia26.libro2") if detalle else Copy.t("guia26.libro")
+		"tanques":
+			if j.tareas.medidas.size() == 2:
+				return Copy.t("guia26.anotar")
+			return Copy.t("guia26.tanques2") if detalle else Copy.t("guia26.tanques")
+		"lavar":
+			return Copy.t("guia26.lavar2") if detalle else Copy.t("guia26.lavar")
+	return _indicacion()
 
 
 func _indicacion() -> String:
@@ -705,7 +733,9 @@ func _indicacion() -> String:
 
 
 func ronda():
-	var filas := PackedStringArray([meta()])
+	var filas := PackedStringArray([_atajo_mapa(_indicacion())])
+	if _puede_verificar():
+		filas.append(Copy.t("foto26.pista"))
 	if paso == "limpiar":
 		for t in j.tareas.TAREAS:
 			if t[2] == "turno" and not j.tareas.hecho[t[0]]:
@@ -726,7 +756,7 @@ func ronda():
 
 func registro() -> String:
 	var filas := PackedStringArray()
-	if datos.get("anotada", false) or datos.has("chapa") or datos.has("libro"):
+	if datos.get("anotada", false) or datos.has("chapa"):
 		filas.append(Copy.t("ruta2.patente"))
 	for id in VISITAS:
 		if not datos.has(id):
@@ -766,6 +796,10 @@ func celular():
 
 
 func texto(id: String) -> String:
+	if ambiente:
+		var opcion: String = ambiente.texto26(id)
+		if opcion != "":
+			return opcion
 	if fase == "amanecer":
 		var especial: String = alba.texto(id)
 		if especial != "":
@@ -812,6 +846,8 @@ func texto(id: String) -> String:
 	if id == "monitor":
 		return Copy.t("ruta2.cinta")
 	if id == "fijo":
+		if _puede_verificar():
+			return Copy.t("foto26.comprobar")
 		if fase == "llamada" or (paso == "respiro" and segundos >= 12. and not datos.get("voz_atras", false)):
 			return Copy.t("ruta2.atender")
 		return Copy.t("ruta2.marcar")
@@ -859,7 +895,7 @@ func hablar(nodo: String, actor: String, linea: String, opciones: Array):
 			"sergio": "Sergio",
 			"vec_kiosquera": "Elvira",
 			"vec_mecanico": Copy.t("ruta2.remisero"),
-			"hombre": Copy.t("ruta2.chaleco"),
+			"hombre": "Beto" if datos.get("conoce_beto", false) else Copy.t("ruta2.chaleco"),
 			"cliente": Copy.t("ruta2.flia"),
 			"don_oscar": "Oscar",
 			"mariana": "Mariana",
@@ -874,11 +910,13 @@ func hablar(nodo: String, actor: String, linea: String, opciones: Array):
 	)
 	if actor == "mariana" and not datos.has("nombre"):
 		nombre = Copy.t("ruta2.chica")
-	if actor == "telefono" and nodo == "elvira":
+	if actor == "telefono" and nodo in ["elvira", "verifica"]:
 		nombre = "Elvira"
 	elif actor == "telefono" and datos.has("nombre"):
 		nombre = "Mariana"
 	h.hablar("d/" + nodo, nombre, linea, opciones, "" if actor in ["voz", "telefono", "movil", "nico", "hermana"] else actor)
+	if nodo in ["fotos", "elvira1"]:
+		preload("res://desvio_foto.gd").new().mostrar(self)
 
 
 func revisar_cinta():
@@ -903,6 +941,8 @@ func _refugio():
 
 
 func accion(id: String) -> bool:
+	if ambiente and ambiente.accion26(id):
+		return true
 	if fase == "amanecer" and alba.accion(id):
 		return true
 	if vida and vida.atiende(id):
@@ -969,7 +1009,7 @@ func accion(id: String) -> bool:
 	elif id == "vec_kiosquera" and paso == "elvira":
 		hablar("fotos", id, Copy.t("ruta2.cumple"), [Copy.t("ruta2.revista"), Copy.t("ruta2.encargo"), Copy.t("lito.elv")])
 	elif id == "vec_mecanico" and paso == "mecanico":
-		hablar("remis", id, Copy.t("ruta2.remis") if datos.get("pregunto_chata", true) else Copy.t("turno24.auto"), [Copy.t("ruta2.remis1"), Copy.t("lito.preguntar")])
+		hablar("remis", id, Copy.t("ruta2.remis") if datos.get("pregunto_chata", true) else Copy.t("turno24.auto"), [Copy.t("ruta2.remis1"), Copy.t("lito.preguntar") if _conoce_lito() else Copy.t("foto26.radio")])
 	elif id == "desvio_auxilio":
 		if paso == "cantera":
 			datos.cabina = true
@@ -1034,6 +1074,8 @@ func accion(id: String) -> bool:
 	elif id == "surtidor1":
 		aviso(Copy.t("ruta2.uno"))
 	elif id == "caja" and paso == "caja":
+		if cobro.intervenir(self):
+			return true
 		j.local.venta(true, false)
 		j.sonido.play_fx("caja", j.nico.position)
 		ambiente.al_cobrar()
@@ -1124,12 +1166,44 @@ func cartel_ruta():
 		aviso(Copy.t("ruta2.derecho"))
 
 
+func _conoce_lito() -> bool:
+	return datos.get("cuaderno_lito", false) or datos.get("charla_lito", false) or (int(datos.get("temas_garita", 0)) & 2) != 0
+
+
+func _puede_verificar() -> bool:
+	return fase in ["cartel", "relevo", "familia"] and datos.get("desconfio", false) and not datos.get("verifico", false)
+
+
+func _opciones_vial() -> Array:
+	var opciones := [Copy.t("ruta2.v1"), Copy.t("ruta2.v2")]
+	_respuestas_vial.assign([Copy.t("ruta2.beto_sergio"), Copy.t("ruta2.beto")])
+	# A Lito se le puede preguntar sólo por la tos. Eso no da el dato del viaje.
+	if datos.get("cuaderno_lito", false) or int(datos.get("temas_lito", 0)) & 1:
+		opciones.append(Copy.t("lito.beto"))
+		_respuestas_vial.append(Copy.t("lito.beto_r"))
+	if datos.get("foto_chata", false):
+		opciones.append(Copy.t("foto26.pregunta"))
+		_respuestas_vial.append(Copy.t("foto26.respuesta"))
+	if int(datos.get("temas_vec_peaton", 0)) & 2:
+		opciones.append(Copy.t("foto26.vecina"))
+		_respuestas_vial.append(Copy.t("foto26.hora"))
+	if opciones.size() < 5 and int(datos.get("temas_vec_ciclista", 0)) & 2:
+		opciones.append(Copy.t("foto26.ciclista"))
+		_respuestas_vial.append(Copy.t("foto26.bici"))
+	return opciones
+
+
+func _por_kiosco() -> String:
+	if datos.get("vio_flecha", false) and not ruta.corregido:
+		return Copy.t("ruta2.kiosco") if fase == "familia" else Copy.t("ruta2.dar_clio2")
+	if datos.get("verifico", false):
+		return Copy.t("foto26.sodas") if fase == "familia" else Copy.t("foto26.sodas_tarde")
+	return Copy.t("foto26.familia") if fase == "familia" else Copy.t("foto26.clio")
+
+
 func atender():
 	if paso == "vial":
-		var opciones := [Copy.t("ruta2.v1"), Copy.t("ruta2.v2")]
-		if datos.get("cuaderno_lito", false) or datos.get("charla_lito", false):
-			opciones.append(Copy.t("lito.beto"))
-		hablar("vial", "hombre", Copy.t("ruta2.vial1"), opciones)
+		hablar("vial", "hombre", Copy.t("ruta2.vial1"), _opciones_vial())
 	elif paso == "confirmar":
 		hablar("confirmar", "hombre", Copy.t("ruta2.conf"), [Copy.t("ruta2.conf1"), Copy.t("ruta2.conf2")])
 	elif paso == "cliente":
@@ -1151,6 +1225,8 @@ func atender():
 				hablar("ultimo", "viajero", Copy.t("ruta2.ultimo"), [Copy.t("ruta2.ultimo1"), Copy.t("ruta2.ultimo2")])
 			"amenaza":
 				var pregunta := Copy.t("ruta2.solo1") if datos.solo else Copy.t("ruta2.solo2")
+				if datos.get("verifico", false):
+					pregunta += " " + Copy.t("foto26.reproche")
 				var reclamo := Copy.t("ruta2.conoce") if datos.get("visita", false) else Copy.t("ruta2.amenaza1")
 				if datos.get("advertida", false):
 					reclamo = Copy.t("r23.reclamo")
@@ -1165,13 +1241,13 @@ func atender():
 				)
 	elif paso == "indicar":
 		if fase == "familia":
-			hablar("ruta_familia", "cliente", Copy.t("ruta2.gente"), [Copy.t("ruta2.flecha"), Copy.t("ruta2.kiosco")])
+			hablar("ruta_familia", "cliente", Copy.t("ruta2.gente"), [Copy.t("ruta2.flecha"), _por_kiosco()])
 		else:
 			hablar(
 				"ruta_clio",
 				"mariana",
 				Copy.t("ruta2.turno_noche"),
-				[Copy.t("turno24.ruta") if ruta.corregido else Copy.t("ruta2.dar_clio"), Copy.t("ruta2.dar_clio2")]
+				[Copy.t("turno24.ruta") if ruta.corregido else Copy.t("ruta2.dar_clio"), _por_kiosco()]
 			)
 	elif paso == "dar_parte":
 		hablar("ruta_oscar", "don_oscar", Copy.t("ruta2.oscar2"), [Copy.t("ruta2.por51"), Copy.t("ruta2.por3")])
@@ -1204,6 +1280,10 @@ func casilla_resuelta():
 
 
 func telefono():
+	if _puede_verificar():
+		j.sonido.descolgar()
+		hablar("verifica", "telefono", Copy.t("foto26.elvira"), [Copy.t("foto26.gracias")])
+		return
 	if paso == "respiro":
 		if segundos < 12. or datos.get("voz_atras", false):
 			aviso(meta())
@@ -1249,6 +1329,9 @@ func telefono():
 
 
 func responder(nodo: String, i: int):
+	if nodo in ["vuelto", "rollo"]:
+		cobro.responder(self, nodo, i)
+		return
 	if nodo.begins_with("barrio_"):
 		vida.responder_barrio(nodo, i)
 		return
@@ -1280,19 +1363,24 @@ func responder(nodo: String, i: int):
 		"vecino":
 			objetivo("mecanico")
 		"remis":
-			hablar("huella", "vec_mecanico", Copy.t("ruta2.remis2") if i == 0 else Copy.t("lito.donde"), [Copy.t("ruta2.remis3")])
+			hablar("huella", "vec_mecanico", Copy.t("ruta2.remis2") if i == 0 else Copy.t("lito.donde") if _conoce_lito() else Copy.t("foto26.remisero"), [Copy.t("ruta2.remis3")])
 		"huella":
 			objetivo("cantera")
 		"cubiertas":
 			ir("turno", "limpiar")
 		"llega":
+			datos.conoce_beto = true
 			ir("vial", "vial")
+		"verifica":
+			datos.verifico = true
+			guardar()
+			aviso(meta())
 		"vial":
 			datos.desconfio = i != 0
 			hablar(
 				"vial2",
 				"hombre",
-				Copy.t("lito.beto_r") if i == 2 else Copy.t("ruta2.beto") if i == 1 else Copy.t("ruta2.beto_sergio"),
+				_respuestas_vial[i],
 				[Copy.t("ruta2.beto1")]
 			)
 		"vial2":
@@ -1307,6 +1395,8 @@ func responder(nodo: String, i: int):
 			datos.repuesto = true
 			j.sonido.cuerpo("clic")
 			ir("cartel", "buscar_flecha")
+			if _puede_verificar():
+				aviso(Copy.t("foto26.pista"))
 		"instalar":
 			if i == 1:
 				datos.tuerca = true
@@ -1352,6 +1442,7 @@ func responder(nodo: String, i: int):
 		"mentira":
 			objetivo("registro")
 		"duda":
+			datos.conoce_beto = true
 			despedir("comprobar", false)
 		"torcida":
 			if i == 0:
@@ -1561,6 +1652,7 @@ func _forcejeo(dt: float):
 		elenco.rodear()
 		if not cerrojo and not linea_abierta:
 			aviso(meta())
+		ambiente.aviso26()
 	if not elenco.en_lateral:
 		return
 	espera_lateral += dt

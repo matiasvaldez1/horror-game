@@ -35,6 +35,7 @@ var _recular := false
 var _espia := ""
 var _quieto := 0.0
 var _visto := 0.0
+var extra = preload("res://desvio_terror26.gd").new()
 var contexto = preload("res://desvio_sobresaltos.gd").new()
 var contragolpe = preload("res://desvio_contragolpe.gd").new()
 var _linea := 0.
@@ -76,6 +77,7 @@ func montar(juego):
 	_bocina.max_db = -13.0
 	_bocina.max_distance = 125.0
 	add_child(_bocina)
+	extra.montar(self)
 
 
 func falsa_calma(dt: float, segundos: float):
@@ -101,6 +103,7 @@ func fase(id: String, retoma := false):
 	_eco.stop()
 	set_process(false)
 	etapa = id
+	extra.fase(id)
 	_tiempo = 0.0
 	_bocina.stop()
 	if id == "":
@@ -280,6 +283,7 @@ func _process(_dt: float):
 func avanzar(dt: float):
 	if etapa == "" or j.pausa:
 		return
+	extra.avanzar(dt)
 	contexto.animar(j, dt)
 	if _cuelga > 0.:
 		_cuelga -= dt
@@ -502,3 +506,15 @@ func _vuelta(dt: float):
 		if antes < instante and _regreso >= instante:
 			j.sonido.play_fx("bocina", testigo.position + Vector3.UP)
 	testigo.get_node("Balizas").visible = _regreso > 6.0 and fmod(_regreso, .94) < .46
+
+
+func texto26(id: String) -> String:
+	return extra.texto(id)
+
+
+func accion26(id: String) -> bool:
+	return extra.accion(id)
+
+
+func aviso26():
+	extra.aviso()

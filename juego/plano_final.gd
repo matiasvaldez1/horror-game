@@ -1,10 +1,11 @@
 extends Node3D
 ## El último plano de cada final, en el mundo y con cámara propia (como la portada), antes de los carteles:
 ## el playón cuando aclara, el Renault que dobla hacia la ruta sin luces o la planilla sobre el mostrador.
-## Dura entre 6 y 10 segundos y se salta con el mismo gesto que el relato. Con la pausa se detiene.
+## Se salta con el mismo gesto que el relato. Con la pausa se detiene.
 
+const Retiro = preload("res://desvio_retiro.gd")
 const PLANOS := {
-	"colectivo": {"dur": 10., "fov": 46., "adentro": true},
+	"colectivo": {"dur": Retiro.DURACION + 10., "fov": 46., "adentro": false},
 	# Desde la banquina de enfrente, como el primer plano de la portada: la misma estación, otra luz.
 	"amanecer":
 	{
@@ -56,6 +57,7 @@ var t := 0.0
 var fin := 0.0
 var rodando := false
 var micro
+var retiro
 var variante := 0
 var _saltar := false
 var _mira := Vector3.ZERO
@@ -110,6 +112,8 @@ func rodar(nuevo: String):
 func saltar():
 	if activo:
 		_saltar = true
+		if rodando:
+			fin = minf(fin, t + CIERRA)
 
 
 func _empezar():
@@ -125,10 +129,9 @@ func _empezar():
 		j.playa.estacionar("descanso")
 		j.playa._dormida.hide()
 	if id == "colectivo":
-		micro = preload("res://desvio_micro.gd").new()
-		add_child(micro)
-		micro.armar(j, variante)
-		micro.encuadrar(cam, 0.)
+		retiro = Retiro.new()
+		add_child(retiro)
+		retiro.armar(j)
 		return
 	var desde: Array = plano.desde
 	_mira = desde[1]
@@ -136,8 +139,19 @@ func _empezar():
 
 
 func _encuadrar(u: float, dt: float):
+	if retiro:
+		if t < Retiro.DURACION:
+			retiro.encuadrar(cam, t / Retiro.DURACION)
+			return
+		retiro.cerrar()
+		retiro = null
+		j.sonido.set_inside(true)
+		cam.fov = plano.fov
+		micro = preload("res://desvio_micro.gd").new()
+		add_child(micro)
+		micro.armar(j, variante)
 	if micro:
-		micro.encuadrar(cam, u)
+		micro.encuadrar(cam, clampf((t - Retiro.DURACION) / 10., 0., 1.))
 		return
 	var e := lerpf(u, smoothstep(0.0, 1.0, u), .6)
 	var desde: Array = plano.desde
@@ -168,11 +182,11 @@ func _process(dt: float):
 			return
 		_empezar()
 	if rodando:
-		if _saltar and fin > t + CIERRA:
-			fin = t + CIERRA
 		var u := clampf(t / plano.dur, 0.0, 1.0)
 		_encuadrar(u, dt)
 		velo = maxf(1.0 - smoothstep(0.0, ABRE, t), smoothstep(fin - CIERRA, fin, t))
+		if id == "colectivo":
+			velo = maxf(velo, 1. - smoothstep(.05, .49, absf(t - Retiro.DURACION)))
 		var db := lerpf(-16.0, 0.0, smoothstep(0.0, ABRE + .4, t))
 		j.direccion.volumen(minf(db, lerpf(0.0, -20.0, smoothstep(fin - CIERRA, fin, t))))
 		if plano.get("alba", false) and _entorno:
@@ -196,6 +210,9 @@ func _mezclar(a, b, u: float):
 
 
 func _cerrar():
+	if retiro:
+		retiro.cerrar()
+		retiro = null
 	if micro:
 		micro.cerrar()
 		micro = null

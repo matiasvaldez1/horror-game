@@ -1,0 +1,45 @@
+extends RefCounted
+## Una sola incidencia por turno. Se sortea al cobrar la primera venta y se
+## guarda antes de preguntar para que recargar no cambie lo que pasó.
+const Copy = preload("res://copy.gd")
+const CAJA := Vector3(-.53, 1.25, 2.14)
+
+
+func intervenir(d) -> bool:
+	if d.fase not in ["familia", "clio"] or d.datos.has("cobro_resuelto"):
+		return false
+	if not d.datos.has("incidencia"):
+		d.datos.incidencia = "familia" if d.fase == "familia" and randi() % 2 == 0 else "clio"
+		d.guardar()
+	if d.datos.incidencia != d.fase:
+		return false
+	if d.fase == "familia":
+		d.j.local.visor.text = "50,00"
+		d.j.sonido.play_fx("caja", CAJA)
+		d.hablar("vuelto", "nico", Copy.t("caja26.cincuenta"), [Copy.t("caja26.dos"), Copy.t("caja26.diez")])
+	else:
+		d.j.local.visor.text = "E-02"
+		d.j.sonido.play_fx("clic", CAJA)
+		d.hablar("rollo", "nico", Copy.t("caja26.papel"), [Copy.t("caja26.tapa"), Copy.t("caja26.boton")])
+	return true
+
+
+func responder(d, nodo: String, i: int):
+	if d.paso != "caja" or d.datos.get("incidencia", "") != d.fase:
+		return
+	if i == 1:
+		d.j.sonido.play_fx("clic", CAJA)
+		if nodo == "rollo":
+			d.hablar("rollo", "nico", Copy.t("caja26.traba"), [Copy.t("caja26.tapa")])
+		else:
+			d.hablar("vuelto", "nico", Copy.t("caja26.falta"), [Copy.t("caja26.otro")])
+		return
+	d.datos.cobro_resuelto = nodo
+	if nodo == "rollo":
+		d.j.sonido.play_fx("papel", CAJA)
+	d.accion("caja")
+	# El papel sube por la ranura y cae hacia el mostrador. El área conserva
+	# su sitio para que se pueda retirar incluso antes de que termine de salir.
+	var tira: Node3D = d.j.local.papel
+	tira.position.y = .085
+	tira.create_tween().tween_property(tira, "position:y", 0., .32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

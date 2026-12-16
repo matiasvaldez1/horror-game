@@ -68,8 +68,7 @@ func montar(juego):
 	j.g.box(_papel, Vector3.ZERO, Vector3(.16, .108, .002), "#f6deb0")
 	# Sello de fecha en el dorso, para distinguir la copia del delantal blanco.
 	j.g.box(_papel, Vector3(.018, .025, .0016), Vector3(.053, .007, .001), "#947961")
-	j.g.box(_papel, Vector3(0, 0, -.0014), Vector3(.149, .098, .001), "#6d836d")
-	j.g.box(_papel, Vector3(.04, .012, -.002), Vector3(.055, .025, .001), "#c16a34")
+	j.local._hoja(_papel, "cumple", .149, .098, -.0015).rotation.y = PI
 	_papel.hide()
 	_mameluco()
 	_piloto()

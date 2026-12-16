@@ -39,6 +39,7 @@ CONTROLES
   R ....................... usar lo que tenés en la mano (tomar mate, sacudir…)
   Q ....................... dejarlo con cuidado
   Z / X, Shift + rueda .... girarlo
+  En la foto de Elvira .... F para acercar o alejar, X para darla vuelta
   T ....................... enderezarlo
   I o 0 ................... abrir los bolsillos. Elegí con clic, 1 o 2
   Con el bolsillo lleno ... sacá el objeto o cambialo por el que tenés en la mano

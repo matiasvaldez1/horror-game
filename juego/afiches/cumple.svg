@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 480 320">
+<defs>
+ <linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#83aaa9"/><stop offset="1" stop-color="#f3e4bf"/></linearGradient>
+ <radialGradient id="flash" cx=".46" cy=".54" r=".65"><stop stop-color="#ffcc80" stop-opacity=".04"/><stop offset=".68" stop-color="#823122" stop-opacity=".09"/><stop offset="1" stop-color="#220d21" stop-opacity=".62"/></radialGradient>
+</defs>
+<path fill="#c99a76" d="M0 0h480v320H0z"/>
+<path fill="url(#cielo)" d="M125 0h355v129H125z"/>
+<path fill="#586047" d="M120 91l17-42 28 5 6 13 36-20 13 14 18-3 17-23 37 8 15 14 29-11 10-23 17 13 9-6 24 22 36-14 41 24v69H120z"/>
+<path fill="#364537" d="M143 80l64-8 16 14 61-15 25 28 59-42 26 23 69-9 17 45H152z"/>
+<path fill="#655449" d="M294 0h6l2 108h-7z"/>
+<path fill="none" stroke="#514036" d="M150 0q54 35 147 10 73 25 155-10"/>
+<path fill="#887565" d="M135 121l345-17v98H135z"/>
+<path fill="#d1b994" d="M238 163l242-23v86l-270 14z"/>
+<!-- Pared de ladrillo revocado, puerta del club y guirnalda. -->
+<path fill="#966448" d="M0 0h144l-4 183L0 216z"/>
+<path fill="#e4b883" d="M0 0h136l-3 152-133 20z"/>
+<path fill="#4a443e" d="M0 20l95 4v145H0z"/>
+<path fill="#342933" d="M0 30l85 2v124H0z"/>
+<path fill="#ca8350" d="M2 35l37 1v53H2zm45 1h32v53H47z"/>
+<path d="M49 0q117 72 249 0" fill="none" stroke="#e9cca1" stroke-width="2"/>
+<path fill="#b94139" d="M65 10l22 11-18 15zm106 26h23l-11 25zm94-23 22-8-4 25z"/>
+<path fill="#397b93" d="M91 21l21 6-18 20zm111 13 24-6-7 24z"/>
+<path fill="#f8ce7e" d="M116 27l21 6-15 20zm25 6 24 3-17 20zm89-5 27-10-5 29z"/>
+<ellipse fill="#bc3b36" cx="112" cy="52" rx="22" ry="28"/>
+<ellipse fill="#ffe292" cx="86" cy="38" rx="20" ry="27"/>
+<ellipse fill="#3e7e92" cx="79" cy="72" rx="22" ry="29"/>
+<path fill="none" stroke="#fff5ce" stroke-width="3" d="M73 31q3-11 11-12M65 69l6-10m28-4 4-12"/>
+<!-- La misma camioneta del cruce, de frente. -->
+<path fill="#544438" d="M253 187l69-21 129-4 14 12-104 23z"/>
+<path fill="#292429" d="M277 142h22v36h-22zm36 10h23v36h-23zm98-4h20v35h-20z"/>
+<path fill="#a64125" d="M267 106l40-4 14-31 34-10 58 1 14 39 11 19-2 47-117 7-52-17z"/>
+<path fill="#ee702a" d="M303 105l24-37 28-7 54-1 14 40 15 20-120 4-52-13z"/>
+<path fill="#38393c" d="M307 102l19-31 10-1-9 31zm24-1 9-33 65-1 12 32z"/>
+<path fill="#7f9695" d="M334 96l9-25 54-1-36 18-3 9zm39-8 28-16 4 8z"/>
+<path fill="#eaab65" d="M314 118l18-13 89-2 12 13z"/>
+<path fill="#262328" d="M321 123l115-3 1 25-115 4zm-17-38h12v7h-12zm120 1h11v7h-11z"/>
+<path fill="#e3dcc0" d="M325 126h20v13h-20zm88-2h20v13h-20z"/>
+<path fill="none" stroke="#82786c" stroke-width="2" d="M348 126h61m-61 5h61m-61 5h61"/>
+<path fill="#d06a29" d="M322 144l115-3v13l-115 4z"/>
+<path fill="#484043" d="M313 154l127-4v14l-127 4z"/>
+<path fill="#1f1d23" stroke="#dfd0b7" stroke-width=".8" d="M348 149h60v16h-60z"/>
+<path fill="none" stroke="#fffbe2" stroke-width="1.8" d="M352 152l3 10 3-10m3 0v10h4l2-2v-6l-2-2zm10 0v10h5m6-10h6l-5 11m8-11h6l-4 5 4 1v3l-2 1h-4m9-8 3-2v11"/>
+<!-- El hombre quedó fuera de cuadro. -->
+<path fill="#403632" d="M462 0h18v271l-57 5 11-137-5-42 12-30 26-9z"/>
+<path fill="#b27956" d="M450 0h30v53l-24-11-8-17-5-1z"/>
+<path fill="#d0a440" d="M440 64l16-10 18 71 6 40v57l-50-8 10-40 7-61z"/>
+<path fill="#d7cfaf" d="M435 174l45 4v13l-48-6z"/>
+<path fill="#49383a" d="M438 72l16 31-2 59-16 37-17-7 10-40-4-56z"/>
+<path fill="#c8835f" d="M419 192l15 6-6 20-13 2-4-11z"/>
+<!-- Chicos en primer plano, iluminados por el flash. -->
+<path fill="#382a2c" d="M4 172l4-68 21-36 40-8 37 16 17 23 6 58 20 38-112 31z"/>
+<path fill="#f8e9cd" d="M0 188l34-25 59-7 40 19 28 53-34 26-2 40H0z"/>
+<path fill="#bb7455" d="M41 131l5 37 26 24 24-30-9-42z"/>
+<path fill="#ecac85" d="M25 108l31-31 50 23-5 36-19 22-15 2-37-23z"/>
+<path fill="#2e242b" d="M23 116l2-34 44-13 38 17 6 27-22-13-20-17-18 18z"/>
+<path fill="#57312b" d="M46 116l11-1 1 5H48zm35-3 12-3v6l-11 1z"/>
+<path fill="#c96756" d="M58 136l29-4-12 10-11 1z"/>
+<path fill="#d29d7c" d="M49 210l12-9 4-12 15 6 3 15 7 13-11 36-19-28z"/>
+<path fill="#c05f5a" d="M26 182h9v9h-9zm77-5h9v9h-9zm-6 47h8v9h-8zm-82 9h9v10h-9z"/>
+<path fill="#2b4961" d="M98 263l20-60 54-29 70-12 52 30 24 73z"/>
+<path fill="#3d7793" d="M139 250l-4-50 34-20 27 24 48-25 34 18-9 61z"/>
+<path fill="#e7deca" d="M127 213l7-10 34-15-4 11zm123-23 34 9 3 12-37-12z"/>
+<path fill="#ab694e" d="M169 129l3 55 33 23 33-26-7-59z"/>
+<path fill="#e7a17a" d="M147 119l12-32 67-13 29 41 10 6-5 18-8 3-13 28-24 16-28-2-25-24-6-13-10-5-7-18z"/>
+<path fill="#fac49b" d="M163 110l57-23 25 35-9 35-28 17-30-16z"/>
+<path fill="#30242a" d="M146 122l-7-26 9-23 15-7-4-9 24 4 19-11 35 12 15 13 7 22-7 34-13-23-9-21-20 15-3-9-22 12-21 2-7 22z"/>
+<path fill="#543332" d="M169 123l6-6 16 2 2 5-12-3zm43-3 15-6 10 6-11-2z"/>
+<path fill="#33242a" d="M175 129l12-1-1 6-8 1zm42-3 12-1-2 7-8-1z"/>
+<path fill="#d78265" d="M201 127l-5 18 14 1-3-5-5 1z"/>
+<path fill="#be433c" d="M177 152l24 2 23-5 9 6-13 12-20 4-18-9z"/>
+<path fill="#742633" d="M182 154l22 4 22-6-12 11-17 1z"/>
+<path fill="#ffeac9" d="M185 154l19 2 19-3-10 6-18 1z"/>
+<!-- Mesa y torta. -->
+<path fill="#b6453e" d="M0 266l480-38v92H0z"/>
+<path fill="#e5bd8e" d="M337 264l79-4-7 44-64 7z"/>
+<path fill="#7f4733" d="M344 273l64-4-3 30-56 6z"/>
+<ellipse cx="214" cy="297" rx="129" ry="25" fill="#f5dec0"/>
+<path fill="#bd8b6e" d="M99 257h226v34q-90 38-226 2z"/>
+<ellipse cx="212" cy="256" rx="113" ry="25" fill="#fff1d6"/>
+<path fill="#f9dbb0" d="M100 259q12 38 25 10 18 40 32 7 21 39 38 4 21 42 45 0 23 35 39-6 21 29 25-5 17 21 22-13z"/>
+<path fill="none" stroke="#cd524d" stroke-width="5" d="M141 249v-24m30 27v-31m29 28v-29m30 29v-33m29 29v-25m25 24v-26"/>
+<path fill="#fff2b2" d="M136 223l4-19 6 19zm29-5 7-21 4 21zm30-1 5-19 5 19zm30-4 7-21 4 21zm28 6 6-18 6 18zm25-4 6-20 6 20z"/>
+<path fill="url(#flash)" d="M0 0h480v320H0z"/>
+</svg>

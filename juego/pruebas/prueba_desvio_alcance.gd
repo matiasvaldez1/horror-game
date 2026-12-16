@@ -125,6 +125,8 @@ func probar():
 	ver(d.paso == "cargando", "enganchar el pico")
 	d.ir("familia", "caja", true)
 	await usar("caja", Vector3(-.16, 0, 3.45))
+	if j.historia.pendiente == "d/vuelto":
+		await salir_dialogo()
 	ver(d.paso == "ticket", "cobro")
 	await usar("ticket", Vector3(-.16, 0, 3.45))
 	ver(d.paso == "anotar_venta", "sacar el ticket")

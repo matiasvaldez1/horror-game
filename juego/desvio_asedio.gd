@@ -37,6 +37,10 @@ var _rumbo := 0.
 var _aviso := false
 var _objeto: Node3D
 var _hoja: Node3D
+var escondida := false
+var _capa := 0
+var _origen: Vector3
+var _papel: Tween
 var _robo := false
 var _trayecto := []
 var _vuelta := []
@@ -46,6 +50,8 @@ func montar(juego):
 	_j = juego
 	_gente = _j.gente
 	_hoja = _j.historia.birome.get_parent()
+	_origen = _hoja.position
+	_capa = _j.historia.planilla.collision_layer
 	var mano: Node3D = _gente._actores.hombre.munecas[1]
 	_objeto = Node3D.new()
 	mano.add_child(_objeto)
@@ -54,6 +60,21 @@ func montar(juego):
 	_j.g.box(_objeto, Vector3.ZERO, Vector3(.008, .233, .17), "#efe6cc")
 	_j.g.box(_objeto, Vector3(.005, 0, -.012), Vector3(.005, .227, .165), "#355275")
 	_objeto.hide()
+
+
+func esconder(animar: bool):
+	if escondida:
+		return
+	escondida = true
+	_j.historia.planilla.collision_layer = 0
+	if not animar:
+		_hoja.hide()
+		return
+	_j.sonido.play_fx("papel", HOJA)
+	_papel = _hoja.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	_papel.tween_property(_hoja, "position", _origen + Vector3(-.67, .014, -.13), .16)
+	_papel.tween_property(_hoja, "position", _origen + Vector3(-1.31, .004, -.33), .16)
+	_papel.tween_callback(_hoja.hide)
 
 
 func limpiar():
@@ -82,6 +103,12 @@ func limpiar():
 	_trayecto.clear()
 	_vuelta.clear()
 	_objeto.hide()
+	if _papel:
+		_papel.kill()
+		_papel = null
+	escondida = false
+	_j.historia.planilla.collision_layer = _capa
+	_hoja.position = _origen
 	_hoja.show()
 
 
@@ -123,10 +150,20 @@ func avanzar(dt: float, cerrojo: bool, linea: bool, patrulla: bool, testigo: boo
 	_tiempo += dt
 	# Desde que levanta el papel, la ayuda ya llega tarde.
 	if estado == "toma" and _tiempo >= .51:
+		if escondida:
+			if _tiempo - dt < .51:
+				_j.sonido.play_fx("papel", HOJA)
+				_j.hud.aviso(Copy.t("terror26.busca"), 2.)
+			if _tiempo - dt < 1.1 and _tiempo >= 1.1:
+				_gente.mirar(ID, Vector3(-.48, 1.24, 2.22))
+				_gente.reposo(ID, "motor", 1.25)
+				_j.sonido.play_fx("papel", HOJA)
+			return _resolver(true) if _tiempo >= 2.6 else ""
 		if not _robo:
 			_robo = true
 			_objeto.show()
 			_hoja.hide()
+			_j.historia.planilla.collision_layer = 0
 			_j.sonido.play_fx("papel", HOJA)
 		return _resolver(false) if _tiempo >= 1.05 else ""
 	if (patrulla and _total >= 9.) or (testigo and _total >= 18.):
@@ -365,7 +402,11 @@ func animar():
 		return
 	var a = _gente._actores.hombre
 	var peso := smoothstep(.03, .46, _tiempo) * (1. - smoothstep(.62, .99, _tiempo))
-	_gente._alcanzar(a, 1, peso, a.cuerpo.to_local(HOJA), Vector3(.86, -1., .12))
+	var punto := HOJA
+	if escondida and _tiempo > 1.:
+		peso = smoothstep(1., 1.34, _tiempo) * (1. - smoothstep(1.94, 2.38, _tiempo))
+		punto.x -= .18 + .19 * sin((_tiempo - 1.) * 6.)
+	_gente._alcanzar(a, 1, peso, a.cuerpo.to_local(punto), Vector3(.86, -1., .12))
 
 
 ## No ir directamente desde la caja hasta el auto. Recorre los dos vanos

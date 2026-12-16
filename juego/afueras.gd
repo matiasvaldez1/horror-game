@@ -1276,6 +1276,17 @@ func _pueblo() -> void:
 	_casa(Vector3(42, 0, 75), PI / 2, 7, 6, "#857b67", true)
 	var radio := _casa(Vector3(42, 0, 89), PI / 2, 7, 6, "#6f776c", false, true, true, true)
 	_radio(radio)
+	# Malvones en latas de pintura. Se funden con la fachada.
+	for maceta in [Vector3(45.27, 0, 73.17), Vector3(45.26, 0, 73.64),
+			Vector3(45.28, 0, 86.3), Vector3(45.31, 0, 89.56), Vector3(98.68, 0, 74.54)]:
+		_p(maceta + Vector3.UP * .121, Vector3(.277, .28, .277), "#9b684b")
+		_p(maceta + Vector3.UP * .23, Vector3(.303, .051, .303), "#c0b39a")
+		_p(maceta + Vector3.UP * .267, Vector3(.241, .024, .241), "#473627")
+		for i in 5:
+			var flor: Vector3 = maceta + Vector3(.158 * sin(i * 2.4), .61 - i * .031, .162 * cos(i * 2.4))
+			_t3(maceta + Vector3.UP * .242, flor, .025, "#495533")
+			_p(flor - Vector3.UP * .095, Vector3(.14, .042, .115), "#60703e", Basis(Vector3.RIGHT, .26 * i))
+			_p(flor, Vector3(.079, .064, .071), "#b34b46" if i % 2 else "#b86460")
 	# Al este: la del remís y, sobre la otra calle, más casas sueltas.
 	var remis := _casa(Vector3(58.5, 0, 86), -PI / 2, 7, 6, "#8a7f6a", false)
 	_remis(remis)
@@ -1709,7 +1720,15 @@ func _plaza() -> void:
 	var c := Vector3(67, 0, 70)
 	_p(c + Vector3(0, -.07, 0), Vector3(24, .04, 2), "#5b5141", Basis.IDENTITY, "suelo")
 	_p(c + Vector3(0, -.07, 0), Vector3(2, .04, 18), "#5b5141", Basis.IDENTITY, "suelo")
-	_evitar.append(Rect2(56.8, 73., 9., 3.4))
+	_evitar.append(Rect2(56.8, 71.8, 9., 4.6))
+	# El arco se arma con una mochila y un buzo doblado.
+	var bolso := Vector3(64.38, -.07, 73.66)
+	_p(bolso + Vector3.UP * .166, Vector3(.216, .345, .278), "#31374a")
+	_p(bolso + Vector3(.123, .118, 0), Vector3(.066, .182, .231), "#91362a")
+	_p(bolso + Vector3(0, .351, 0), Vector3(.04, .055, .122), "#3a3741")
+	for i in 3:
+		_p(Vector3(64.38, -.04 + i * .048, 75.54), Vector3(.264, .054, .353),
+			"#c3c0aa" if i == 1 else "#4b7292", Basis(Vector3.UP, .15 * i))
 	_evitar.append(Rect2(c.x - 12, c.z - 1.2, 24, 2.4))
 	_evitar.append(Rect2(c.x - 1.2, c.z - 9, 2.4, 18))
 	_p(c + Vector3(0, .5, 0), Vector3(1.2, 1.0, 1.2), "#a9a395")

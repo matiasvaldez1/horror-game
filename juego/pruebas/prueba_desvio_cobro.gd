@@ -1,0 +1,29 @@
+extends "res://pruebas/prueba_desvio.gd"
+
+
+func probar():
+	for fase in ["familia", "clio"]:
+		await escena()
+		empezar(false)
+		d.datos.incidencia = fase
+		d.ir(fase, "caja", true)
+		usar("caja")
+		ver(h.pendiente == ("d/vuelto" if fase == "familia" else "d/rollo"), "incidencia correcta")
+		resp(1)
+		ver(d.paso == "caja" and j.ui.opciones.size() == 1, "se puede corregir")
+		await j.apagar_audio_de_prueba()
+		await escena()
+		empezar(true)
+		ver(d.datos.incidencia == fase and d.paso == "caja", "persiste al retomar")
+		usar("caja")
+		resp()
+		ver(d.paso == "ticket" and j.local.ticket.collision_layer == 2, "ticket disponible")
+		usar("ticket")
+		usar("planilla_relevo")
+		ver(d.paso == "indicar", "la planilla registra la venta")
+		d.ir("clio", "caja", true)
+		usar("caja")
+		ver(d.paso == "ticket" and j.ui.modo == "", "una sola incidencia por turno")
+		await j.apagar_audio_de_prueba()
+	print("COBRO | fallos ", fallos)
+	quit(int(fallos > 0))

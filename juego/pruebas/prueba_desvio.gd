@@ -95,6 +95,8 @@ func venta(id: String, opcion: int):
 	ver(d.paso == "pico", "colgar pico")
 	usar("surtidor2")
 	usar("caja")
+	if h.pendiente in ["d/vuelto", "d/rollo"]:
+		resp()
 	usar("ticket")
 	ver(d.paso == "anotar_venta" and d.leer().paso == "anotar_venta", "ticket antes de anotar")
 	usar("planilla_relevo")

@@ -12,9 +12,23 @@ var peaton
 var bici := preload("res://bicicleta.gd").new()
 var recorrido := 21.
 var velocidad := 3.2
-var destino := 1
 var descanso := 0.
 var charlas := {}
+var repreguntas := {}
+var compra := Node3D.new()
+var _parada := 0.
+var _vuelta := 0
+var _al_kiosco := false
+var _tiempo_lito := 0.
+var _paso_lito := 0
+var _sentarse := 1.
+var _salida := 0.
+var _vecina := 0
+# Cuadra, almacén y vuelta a la esquina. La mano del que sale queda libre.
+const RECADO := [ESQUINAS[1], Vector3(53., -.07, 56.8), Vector3(46.23, 0., 59.93), ESQUINAS[0]]
+const RADIO_LITO := Vector3(44.25, -.055, 87.87)
+const KIOSCO := Vector3(46.26, 0., 61.78)
+const PARADA := 21.8
 
 
 func montar(juego):
@@ -31,9 +45,30 @@ func montar(juego):
 		"vec_pibe": [Copy.t("lito.pibe"), Copy.t("gol.hola"), Copy.t("gol.otra"),
 			Copy.t("gol.a"), Copy.t("gol.b"), Copy.t("gol.ra"), Copy.t("gol.rb")]
 	}
+	# Cada tema vuelve con un comentario y una repregunta. Las partidas
+	# 2.5 sólo guardaban el saludo, de modo que ambos temas quedan disponibles.
+	repreguntas = {
+		"vec_banco": [Copy.t("banco26.otra_a"), Copy.t("banco26.otra_b"), Copy.t("banco26.a"),
+			Copy.t("banco26.b"), Copy.t("banco26.ra"), Copy.t("banco26.rb")],
+		"vec_peaton": [Copy.t("vereda26.otra_a"), Copy.t("vereda26.otra_b"), Copy.t("vereda26.a"),
+			Copy.t("vereda26.b"), Copy.t("vereda26.ra"), Copy.t("vereda26.rb")],
+		"vec_ciclista": [Copy.t("pedal26.otra_a"), Copy.t("pedal26.otra_b"), Copy.t("pedal26.a"),
+			Copy.t("pedal26.b"), Copy.t("pedal26.ra"), Copy.t("pedal26.rb")],
+		"vec_pibe": [Copy.t("gol26.otra_a"), Copy.t("gol26.otra_b"), Copy.t("gol26.a"),
+			Copy.t("gol26.b"), Copy.t("gol26.ra"), Copy.t("gol26.rb")]
+	}
 	banco = j.gente.vecino(j.g, "vec_banco", charlas.vec_banco[0], .98, "#ba8563", "#aaa49a", "#837448", "#474341")
 	peaton = j.gente.vecino(j.g, "vec_peaton", charlas.vec_peaton[0], .94, "#d29a76", "#573a2d", "#925647", "#343a55")
 	ciclista = j.gente.vecino(j.g, "vec_ciclista", charlas.vec_ciclista[0], 1., "#bd8465", "#372819", "#547569", "#303444")
+	peaton.munecas[0].add_child(compra)
+	j.g.box(compra, Vector3(0, -.34, .02), Vector3(.21, .28, .23), "#b3b7a3")
+	for z in [-.06, .09]:
+		for lado in [-1., 1.]:
+			var asa = j.g.box(compra, Vector3(.033 * lado, -.143, z), Vector3(.023, .155, .025), "#cacbb8")
+			asa.rotation.z = .45 * lado
+	j.g.box(compra, Vector3(-.107, -.32, .02), Vector3(.005, .063, .18), "#577659")
+	j.g.fundir(compra)
+	compra.hide()
 	banco.area.position.y -= .32
 	ciclista.area.position.y += .15
 	add_child(bici)
@@ -44,6 +79,14 @@ func montar(juego):
 func dia(visible_de_dia: bool):
 	set_process(visible_de_dia)
 	if not visible_de_dia:
+		j.desvio.vida.picadito.dia(false)
+		bici.rotation.z = 0.
+		_tiempo_lito = 0.
+		_paso_lito = 0
+		_salida = 0.
+		_sentarse = 1.
+		_parada = 0.
+		_al_kiosco = false
 		for a in [banco, peaton, ciclista]:
 			j.gente.ocultar(a.id)
 		bici.hide()
@@ -52,51 +95,133 @@ func dia(visible_de_dia: bool):
 func hablar(id: String):
 	var ficha: Array = charlas[id]
 	var visto: bool = j.desvio.datos.get(id, false)
-	if id == peaton.id or id == "vec_pibe":
+	if id == peaton.id or id == "vec_pibe" or (id == banco.id and _salida > 0.):
 		var a = j.gente._actores[id]
 		a.camino.clear()
 		var dir: Vector3 = j.nico.position - a.raiz.position
 		a.rumbo = atan2(dir.x, dir.z)
 	if id == ciclista.id:
 		velocidad = 0.
-	j.historia.hablar("d/barrio_" + id, ficha[0], ficha[2 if visto else 1],
-		[ficha[3], ficha[4], Copy.t("calle.chau")], id)
+		if _parada > 0.:
+			ciclista.camino.clear()
+	var temas := int(j.desvio.datos.get("temas_" + id, 0))
+	var otra: Array = repreguntas[id]
+	var saludo: String = ficha[2 if visto else 1]
+	if temas != 0:
+		saludo = otra[int(j.desvio.datos.get("ultimo_" + id, 0))]
+	elif id == ciclista.id and _parada > 0.:
+		saludo = Copy.t("pedal26.kiosco")
+	j.historia.hablar("d/barrio_" + id, ficha[0], saludo,
+		[otra[2] if temas & 1 else ficha[3], otra[3] if temas & 2 else ficha[4], Copy.t("calle.chau")], id)
 
 
 func responder(id: String, i: int):
 	if i >= 2:
 		return
 	var ficha: Array = charlas[id]
+	var temas := int(j.desvio.datos.get("temas_" + id, 0))
+	var respuesta: String = repreguntas[id][4 + i] if temas & (1 << i) else ficha[5 + i]
+	j.desvio.datos["ultimo_" + id] = i
+	j.desvio.datos["temas_" + id] = temas | (1 << i)
 	j.desvio.datos[id] = true
 	j.desvio.guardar()
-	j.historia.hablar("d/barrio_fin", ficha[0], ficha[5 + i], [Copy.t("calle.seguir")], id)
+	j.historia.hablar("d/barrio_fin", ficha[0], respuesta, [Copy.t("calle.seguir")], id)
 
 
 func _process(dt: float):
 	if j.pausa:
 		return
 	var p: Vector3 = j.nico.position
-	if p.distance_squared_to(BANCO) < 36. * 36.:
-		if not banco.raiz.visible:
-			j.gente.ubicar(banco.id, BANCO, -.35)
-		_sentado()
-	elif banco.raiz.visible:
-		j.gente.ocultar(banco.id)
-	if p.distance_squared_to(Vector3(73, 0, 56.8)) < 53. * 53.:
-		if not peaton.raiz.visible:
-			j.gente.ubicar(peaton.id, ESQUINAS[1 - destino], PI / 2. if destino else -PI / 2.)
-		if peaton.camino.is_empty() and j.ui.modo == "":
-			descanso -= dt
-			if descanso <= 0.:
-				if peaton.raiz.position.distance_to(ESQUINAS[destino]) < .3:
-					destino = 1 - destino
-					descanso = 5.6
-					j.gente.gesto(peaton.id, "reloj")
-				else:
-					j.gente.andar(peaton.id, [ESQUINAS[destino]], 1.28, PI if destino else 0.)
-	elif peaton.raiz.visible:
-		j.gente.ocultar(peaton.id)
+	_casa(dt, p)
+	_plaza(dt, p)
+	_mandado(dt, p)
 	_pedalear(p, dt)
+
+
+func _casa(dt: float, p: Vector3):
+	var lito = j.gente._actores.vec_lito
+	if not lito.raiz.visible:
+		_tiempo_lito = 0.
+		_paso_lito = 0
+		return
+	if j.historia.quien == lito.id or p.distance_squared_to(lito.raiz.position) < 3.6:
+		lito.camino.clear()
+		return
+	if not lito.camino.is_empty():
+		return
+	_tiempo_lito += dt
+	if _tiempo_lito < 5.:
+		return
+	_tiempo_lito = 0.
+	_paso_lito = (_paso_lito + 1) % 4
+	match _paso_lito:
+		1:
+			j.gente.andar(lito.id, [Vector3(44.21, -.055, 89.16), RADIO_LITO], .88, PI / 2.)
+		2:
+			j.gente.gesto(lito.id, "reloj")
+		3:
+			j.gente.andar(lito.id, [Vector3(44.21, -.055, 89.16), j.desvio.vida.CASA.LITO], .93, 2.65)
+		0:
+			j.gente.reposo(lito.id, "menton", 2.2)
+
+
+func _mandado(dt: float, p: Vector3):
+	if p.distance_squared_to(Vector3(69, 0, 56.8)) > 54. * 54.:
+		if peaton.raiz.visible:
+			j.gente.ocultar(peaton.id)
+		return
+	if not peaton.raiz.visible:
+		j.gente.ubicar(peaton.id, RECADO[(_vecina + 3) % 4], PI / 2. if _vecina == 0 else -PI / 2.)
+	if not peaton.camino.is_empty() or j.ui.modo != "":
+		return
+	descanso -= dt
+	if descanso > 0.:
+		if _vecina == 3 and descanso < 3.:
+			compra.show()
+		return
+	if peaton.raiz.position.distance_to(RECADO[_vecina]) < .3:
+		if _vecina == 0:
+			compra.hide()
+			j.gente.gesto(peaton.id, "reloj")
+			descanso = 6.1
+		elif _vecina == 2:
+			j.gente.gesto(peaton.id, "pedir")
+			descanso = 8.2
+		_vecina = (_vecina + 1) % 4
+	else:
+		j.gente.andar(peaton.id, [RECADO[_vecina]], 1.16 if compra.visible else 1.34,
+			-PI / 2. if _vecina == 2 else 0.)
+
+
+func _plaza(dt: float, p: Vector3):
+	if p.distance_squared_to(BANCO) > 38. * 38.:
+		if banco.raiz.visible:
+			j.gente.ocultar(banco.id)
+		return
+	var juego = j.desvio.vida.picadito
+	if not banco.raiz.visible:
+		if juego.vuelta:
+			_sentarse = 0.
+			j.gente.ubicar(banco.id, juego.DESTINO + Vector3(-.68, 0, 0), PI / 2.)
+		else:
+			j.gente.ubicar(banco.id, BANCO, -.35)
+	if j.ui.modo == "" and j.desvio.fase in ["regreso", "turno"]:
+		_salida += dt
+		if _salida >= 12. and juego.visible and not juego.vuelta and not juego.tiro and juego.atencion <= 0.:
+			juego.regresar()
+	if not juego.vuelta:
+		_sentado()
+		return
+	_sentarse = move_toward(_sentarse, 0., dt * 1.45)
+	if _sentarse > 0.:
+		_sentado()
+		return
+	banco.area.position.y = 1.327 * banco.escala
+	if j.ui.modo == "" and banco.camino.is_empty() and banco.raiz.position.distance_to(juego.DESTINO) > 1.:
+		var camino := [juego.DESTINO + Vector3(-.68, 0, 0)]
+		if banco.raiz.position.z < 72.6:
+			camino.push_front(BANCO + Vector3(0., 0., .68))
+		j.gente.andar(banco.id, camino, 1.08, PI / 2.)
 
 
 # Rectas por ambas manos de Los Talas, unidas con dos medias vueltas tangentes.
@@ -105,11 +230,20 @@ func _circuito(metros: float) -> Vector3:
 	var lado := 1. if metros < tramo else -1.
 	var s := fposmod(metros, tramo)
 	var ang := maxf(s - CICLO, 0.) / RADIO
-	return Vector3(50. - lado * RADIO * cos(ang), -.074,
-		73. + lado * (minf(s, CICLO) - CICLO * .5 + RADIO * sin(ang)))
+	var z := 73. + lado * (minf(s, CICLO) - CICLO * .5 + RADIO * sin(ang))
+	var x := 50. - lado * RADIO * cos(ang)
+	# En la vuelta hay que abrirse para no atravesar el remís ni al mecánico.
+	if lado < 0.:
+		x -= 1.63 * (smoothstep(76., 82., z) - smoothstep(90., 96., z))
+	elif _al_kiosco:
+		x -= 1.50 * (smoothstep(57., 63., z) - smoothstep(65., 70., z))
+	return Vector3(x, -.074, z)
 
 
 func _pedalear(p: Vector3, dt: float):
+	if _parada > 0.:
+		_comprar(dt)
+		return
 	var origen := _circuito(recorrido)
 	var rumbo := (_circuito(recorrido + .04) - origen).normalized()
 	var cerca := p.distance_squared_to(origen) < 40. * 40.
@@ -117,8 +251,17 @@ func _pedalear(p: Vector3, dt: float):
 	if cerca and p.distance_squared_to(origen + rumbo * 1.55) < 1.38 * 1.38:
 		frenar = true
 	var curva := fposmod(recorrido, CICLO + PI * RADIO) > CICLO - 1.6
-	velocidad = move_toward(velocidad, 0. if frenar else (1.65 if curva else 3.45), dt * (7. if frenar else 2.1))
+	var meta := 1.65 if curva else 3.45
+	if _al_kiosco and recorrido < PARADA:
+		meta = minf(meta, maxf(.44, sqrt((PARADA - recorrido) * 4.)))
+	velocidad = move_toward(velocidad, 0. if frenar else meta, dt * (7. if frenar else 2.1))
 	var paso := velocidad * dt
+	if recorrido + paso >= 2. * (CICLO + PI * RADIO):
+		_vuelta += 1
+		_al_kiosco = _vuelta % 3 == 1
+	elif _al_kiosco and recorrido < PARADA and recorrido + paso >= PARADA and cerca:
+		_parada = .001
+		paso = PARADA - recorrido
 	recorrido = fposmod(recorrido + paso, 2. * (CICLO + PI * RADIO))
 	if not cerca:
 		if bici.visible:
@@ -148,15 +291,51 @@ func _pedalear(p: Vector3, dt: float):
 		_pierna(ciclista, i, local.z - .06, -local.y - .092)
 
 
+func _comprar(dt: float):
+	if j.ui.modo != "":
+		return
+	_parada += dt
+	if _parada < .85:
+		var bajar := smoothstep(0., .85, _parada)
+		_apoyar(bajar)
+	elif _parada < 10.:
+		if ciclista.camino.is_empty() and ciclista.raiz.position.distance_to(KIOSCO) > .15:
+			j.gente.andar(ciclista.id, [KIOSCO], 1.15, -PI / 2.)
+		if _parada - dt < 4. and _parada >= 4.:
+			j.gente.gesto(ciclista.id, "pedir")
+	elif _parada < 11.:
+		if ciclista.camino.is_empty() and ciclista.raiz.position.distance_to(bici.position + Vector3(-.48, 0, -.21)) > .12:
+			j.gente.andar(ciclista.id, [bici.position + Vector3(-.48, 0, -.21)], 1.17, 0.)
+		if not ciclista.camino.is_empty():
+			_parada = 10.3
+	else:
+		_apoyar(1. - smoothstep(11., 11.85, _parada))
+		if _parada >= 11.85:
+			_parada = 0.
+			velocidad = 0.
+
+
+func _apoyar(bajar: float):
+	bici.rotation.z = -.18 * bajar
+	ciclista.raiz.position = bici.position + Vector3(-.48 * bajar, 0., -.21)
+	ciclista.raiz.rotation.y = 0.
+	ciclista.pelvis.position.y = lerpf(1.048, .887, bajar)
+	ciclista.muslos[1].rotation.z = 1.42 * sin(PI * bajar)
+
+
 func _sentado():
-	banco.pelvis.position = Vector3(0, .625, 0)
+	banco.pelvis.position = banco.pelvis.position.lerp(Vector3(0, .625, 0), _sentarse)
+	banco.area.position.y = 1.327 * banco.escala - .32 * _sentarse
 	banco.cuerpo.rotation.x = .14
 	if j.historia.quien != banco.id:
-		banco.cabeza.rotation.y = .53 * sin(banco.tiempo * .83)
+		var pelota = j.desvio.vida.picadito.pelota
+		var dir: Vector3 = banco.raiz.to_local(pelota.global_position)
+		var mirar := clampf(atan2(dir.x, dir.z), -.75, .75)
+		banco.cabeza.rotation.y = mirar * _sentarse
 	for i in 2:
 		var lado := float(i * 2 - 1)
-		_pierna(banco, i, .42, .52)
-		j.gente._alcanzar(banco, i, 1., Vector3(lado * .122, .106, .35), Vector3(lado, -.75, -.25))
+		_pierna(banco, i, .42 * _sentarse, lerpf(.795, .52, _sentarse))
+		j.gente._alcanzar(banco, i, _sentarse, Vector3(lado * .122, .106, .35), Vector3(lado, -.75, -.25))
 
 
 func _pierna(a, i: int, z: float, y: float):
