@@ -6,9 +6,9 @@ extends Node
 # Cénit, horizonte, ambiente, sol, energía ambiente, energía solar, altura, azimut,
 # nubosidad, lluvia, suelo mojado y luces del pueblo. El sol cruza por el norte (-Z).
 const HORAS := {
-	"manana": ["446788", "e1b9a2", "bed2ea", "ffbe98", .75, 1.42, 49, 61, .25, 0., 0., 0.],
-	"pueblo": ["436888", "dfbaa8", "c3d7ef", "ffc4a0", .78, 1.52, 54, 50, .23, 0., 0., 0.],
-	"regreso": ["416989", "dac2b3", "c1d4e8", "ffcdaf", .81, 1.61, 62, 36, .28, 0., 0., 0.],
+	"manana": ["3b6e99", "acc7d4", "bed2ea", "ffd3ac", .75, 1.42, 49, 61, .25, 0., 0., 0.],
+	"pueblo": ["406e9b", "bacfda", "c3d7ef", "ffd6b7", .78, 1.52, 54, 50, .23, 0., 0., 0.],
+	"regreso": ["426f96", "c9cfd0", "c1d4e8", "ffd9bb", .81, 1.61, 62, 36, .28, 0., 0., 0.],
 	"turno": ["577ca9", "dfa98f", "bcc9e0", "ffa37c", .72, 1.36, 45, -58, .36, 0., 0., 0.],
 	"vial": ["637798", "e89278", "c2c5d8", "ff9069", .69, 1.22, 34, -64, .43, 0., 0., 0.],
 	"cartel": ["616f90", "e78969", "beb9ce", "ff8456", .61, 1.16, 21, -73, .51, 0., 0., 0.],

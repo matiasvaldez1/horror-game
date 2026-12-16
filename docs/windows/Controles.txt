@@ -27,8 +27,8 @@ CONTROLES
                             arriba y abajo o rueda para pasar de página
   Medir tanques ........... E en cada tapa del playón con las manos libres y E en la planilla
                             azul del depósito. Las ventas van al libro rojo
-  En el monitor ........... R para alternar la grabación de las 17:15 y el vivo
-                            cuando Rubén te pide comprobar la patente
+  En el monitor ........... flechas o rueda para cambiar de toma
+                            R alterna entre la cinta y el vivo. E cierra
   M o F6 .................. abrir y cerrar el croquis de El Tala en El desvío
   Esc ..................... pausa (créditos en Más opciones)
   F11 ..................... pantalla completa

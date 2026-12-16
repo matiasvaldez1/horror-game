@@ -13,6 +13,8 @@ var miro := false
 var gesto := false
 var actor := ""
 var cartel_previo: Transform3D
+var chapa_previa: Transform3D
+var chapa_visible: bool
 
 
 func armar(juego, numero: int):
@@ -22,6 +24,9 @@ func armar(juego, numero: int):
 	var g = j.g
 	var ruta = j.desvio.ruta
 	cartel_previo = ruta._cartel.transform
+	chapa_previa = ruta._chapa.transform
+	chapa_visible = ruta._chapa.visible
+	ruta._chapa.visible = numero != 1
 	ruta._girar(0. if numero != 2 else PI / 2, false)
 	# Dos paños, burlete, pasamanos, respaldo de cuerina y costura del asiento.
 	for y in [-.36, .47]:
@@ -47,6 +52,8 @@ func armar(juego, numero: int):
 		_trabajador(actor, "#233755", Vector3(54.12, 0, 31.25))
 		j.gente.reposo(actor, "motor")
 	elif numero == 2:
+		if not j.desvio.datos.get("testigo", false):
+			return
 		coche = Autos.armar(g, "aviso")
 		coche.get_node("Conductor").show()
 		coche.get_node("Balizas").show()
@@ -79,13 +86,22 @@ func encuadrar(cam: Camera3D, u: float):
 	var z := 20.8 + 1.65 * t + .135 * pow(maxf(t - 6., 0.), 2.)
 	viaje.position = Vector3(49.22, 2.04 + .016 * sin(t * 4.) + .003 * sin(t * 37.), z)
 	cam.position = viaje.position
-	cam.look_at(CENTRO + Vector3(.15, .02, .12 * sin(t * .72)))
+	# Primero la letra de mamá, después el caballete. En el final
+	# intermedio la tira queda colgando de un tornillo y oscila con el viento.
+	var ruta = j.desvio.ruta
+	if variante == 2:
+		var pivote := Vector3(-.465, 0, 0)
+		ruta._chapa.rotation.z = -1.38 + .18 * sin(t * 3.6)
+		ruta._chapa.position = chapa_previa * pivote - ruta._chapa.basis * pivote
+	var aviso: Vector3 = ruta._poste.global_position + Vector3.UP * 1.35
+	var cruce := CENTRO + Vector3(.15, .02, .12 * sin(t * .72))
+	cam.look_at(aviso.lerp(cruce, smoothstep(2.1, 3.8, t)))
 	motor.pitch_scale = .73 + .23 * smoothstep(6., 9., t)
 	if not gesto and t > 3.2:
 		gesto = true
 		if variante == 3:
 			j.gente.gesto("hombre", "senalar", CENTRO)
-		elif variante == 2:
+		elif variante == 2 and coche:
 			j.sonido.play_fx("bocina", coche.position)
 	if variante == 1:
 		var u_baja := smoothstep(4., 6.4, t)
@@ -103,6 +119,8 @@ func encuadrar(cam: Camera3D, u: float):
 func cerrar():
 	motor.stop()
 	j.desvio.ruta._cartel.transform = cartel_previo
+	j.desvio.ruta._chapa.transform = chapa_previa
+	j.desvio.ruta._chapa.visible = chapa_visible
 	j.desvio.ruta._girar(0. if j.desvio.ruta.corregido else PI / 2, false)
 	if actor != "":
 		j.gente.ocultar(actor)

@@ -39,6 +39,23 @@ python3 herramientas/verificar_demo.py
 
 El primer recorrido admite `--media` o `--baja`. Quitá `--sin-presentar` para probar la presentación en pantalla. Conservá la primera corrida y las siguientes por separado. La caché del controlador, el uso simultáneo de la GPU y el límite de refresco pueden cambiar el resultado. La prueba larga mide memoria del motor y nodos con tiempo simulado. No mide VRAM ni la velocidad de la GPU.
 
+## Resultados locales de la 2.9.0
+
+Pasaron las 62 pruebas funcionales. En los 45 minutos simulados, la memoria estática marcó 210,9 MB tanto al minuto 3 como al 45. El árbol sumó nueve nodos y terminó sin huérfanos.
+
+Godot 4.6.3 en Mac M4 Pro, 1152 × 648, OpenGL Compatibility, audio simulado, GPU sin presentar al escritorio. Una corrida en Alta desde el proyecto y otra en Baja leyendo los recursos del EXE con Godot de macOS. Falta probar Windows nativo. Las corridas tienen distinta caché y origen de recursos, por lo que no permiten atribuir diferencias sólo a la calidad.
+
+| Medición | Alta | Baja |
+| --- | ---: | ---: |
+| Hasta el título | 8,09 s | 8,55 s |
+| Empezar | 3,23 s | 3,11 s |
+| Peor cuadro hasta el título | 259 ms | 445 ms |
+| Peor cuadro de Empezar | 321 ms | 210 ms |
+| Peor cuadro durante el primer relámpago | 12 ms | 33 ms |
+| Peor cuadro al subir a la bici de noche | 27 ms | 33 ms |
+
+En el recorrido de fluidez desde Empezar, todos los cuadros de más de 50 ms se concentraron en la carga hasta el título y la preparación de la partida. El ensayo de estrés devolvió código 1. Pasaron las 13 vistas estables, pero 13 de 21 saltos de desarrollo sin preparación superaron los 50 ms. El peor cuadro al saltar a la mañana fue de 799 ms. La transición directa a las 03:12 tardó 573 ms y el rayo cercano de ese ensayo, 286 ms.
+
 ## Resultados locales de la 2.8.1
 
 Pasaron las 60 pruebas funcionales y los recorridos gráficos en Alta y Baja. La carga agrupa materiales equivalentes y prepara detrás de la pantalla de carga las combinaciones de iluminación del playón, el auto, la cara de Mariana y la cámara de seguridad. El recorrido comprueba que el sol vuelva y que Mariana y el relámpago queden ocultos al empezar.

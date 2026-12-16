@@ -60,6 +60,9 @@ var aviso_pendiente := false
 var imagenes := {}
 var cuadro_guardado := ""
 var cinta_en_pantalla := false
+# Cámara 01, antes de que Nico llegue. Se filmó con herramientas/cinta_bici.gd.
+const TIMBRE := preload("res://texturas/cinta_timbre.png")
+const MIRADA := preload("res://texturas/cinta_mirada.png")
 var final := ""
 var tarjetas := []
 var ultimo := ""
@@ -510,7 +513,7 @@ func seguir():
 		if not tarjetas.is_empty():
 			var carta = tarjetas.pop_front()
 			j.ui.corte(carta[0], carta[1])
-			cartel = 7.0
+			cartel = clampf(carta[1].length() / 17. + .6, 4.0, 8.0)
 		else:
 			j.plano_final.terminado.connect(_mostrar_final, CONNECT_ONE_SHOT)
 			j.plano_final.rodar("colectivo")
@@ -581,7 +584,7 @@ func avanzar(dt: float):
 	# El reloj de la visita sigue al actor, aun leyendo. El trueno hace bajar la libreta.
 	var llega := fase == "amenaza" and aviso_pendiente
 	var libre: bool = j.ui.modo == "" and j.lectura == ""
-	if fase == "decision" and paso in ["resolver", "resguardar", "entrega_copia"] and j.ui.modo == "":
+	if fase == "decision" and paso in ["resolver", "resguardar", "entrega_copia"] and libre:
 		_impacientar(dt)
 	if not libre and not llega and paso != "presion":
 		return
@@ -624,7 +627,7 @@ func avanzar(dt: float):
 				return
 			ir(proxima, "cliente" if proxima != "comprobar" else "revisar")
 		return
-	if fase == "turno" and paso == "limpiar" and j.tareas.obligatorias("turno") and not j.objetos.mano:
+	if fase == "turno" and paso == "limpiar" and j.tareas.obligatorias("turno"):
 		objetivo("terminado")
 	if fase == "relevo" and paso == "tanques" and j.tareas.hecho.tanques:
 		objetivo("anotar_chata")
@@ -741,6 +744,8 @@ func _indicacion() -> String:
 		"limpiar":
 			return Copy.t("turno.objetivo_preparar_shop")
 		"terminado":
+			if j.objetos.mano:
+				return Copy.t("turno.soltar_antes_de_hablar")
 			return Copy.t("turno.objetivo_avisar_a_sergio")
 		"vial":
 			return Copy.t("visita_beto.objetivo_salir")
@@ -751,6 +756,8 @@ func _indicacion() -> String:
 		"confirmar":
 			return Copy.t("cartel.objetivo_volver_a_beto")
 		"tanques":
+			if j.tareas.medidas.size() == 2:
+				return Copy.t("venta.pista_planilla")
 			return Copy.t("relevo.objetivo_medir_tanques")
 		"anotar_chata":
 			return Copy.t("registro_camioneta.objetivo_registrar")
@@ -780,6 +787,8 @@ func _indicacion() -> String:
 			if fase == "amenaza":
 				if j.edificio.puertas.frente.abierta:
 					return Copy.t("regreso_beto.objetivo_cerrar_frente")
+				if aviso_pendiente or not elenco.listo():
+					return Copy.t("regreso_beto.esperar_adentro")
 				return Copy.t("regreso_beto.objetivo_atender")
 			return Copy.t("matrimonio.objetivo_atender_ventanilla")
 		"surtidor":
@@ -807,9 +816,9 @@ func _indicacion() -> String:
 				return Copy.t("ruben.pregunta_hora")
 			return Copy.t("ruben.objetivo_revisar_planilla")
 		"camara":
-			return Copy.t("ruben.hora_registrada") if tiempo_paso < 32. else Copy.t("camara.objetivo_buscar_patente")
+			return Copy.t("ruben.hora_registrada") if tiempo_paso < 32. else Copy.t("camara.objetivo_revisar_tomas")
 		"volver_parte":
-			return Copy.t("ruben.falta_revisar_planilla")
+			return Copy.t("ruben.falta_revisar_planilla") if vio_bici() else Copy.t("ruben.objetivo_revisar_planilla")
 		"volver_ruben":
 			return Copy.t("ruben.objetivo_contar_patente")
 		"revisar":
@@ -849,6 +858,27 @@ func _indicacion() -> String:
 	return ""
 
 
+# Una sola pista. Si Nico ya tomó una herramienta, seguir esa tarea aunque
+# haya empezado por el final de la lista.
+func _ayuda_turno() -> String:
+	var t = j.tareas
+	var mano = j.objetos.mano
+	if mano and mano == t.caja and not t.hecho.reponer:
+		return Copy.t("libreta.reponer")
+	var lavando: bool = mano and mano.get_meta("id", "") in ["balde", "trapeador"]
+	if not t.hecho.basura and not (lavando and not t.hecho.trapear):
+		return Copy.t("libreta.bolsas")
+	if not t.hecho.trapear:
+		if t.humedo > 0:
+			return Copy.t("libreta.trapear")
+		if t.balde_agua:
+			return Copy.t("libreta.mojar")
+		return Copy.t("libreta.limpieza")
+	if not t.hecho.reponer:
+		return Copy.t("libreta.reponer")
+	return _indicacion()
+
+
 func ronda():
 	var filas := PackedStringArray([_atajo_mapa(_indicacion())])
 	if fase == "regreso" and not datos.get("almorzo", false):
@@ -862,7 +892,8 @@ func ronda():
 				var marca := "[x]  " if j.tareas.hecho[t[0]] else "[ ]  "
 				filas.append(marca + t[1] + "  " + j.tareas.avance(t[0]))
 	elif paso == "tanques":
-		filas.append(Copy.t("relevo.ubicacion_medidores"))
+		if j.tareas.medidas.size() < 2:
+			filas.append(Copy.t("relevo.ubicacion_medidores"))
 		for boca in j.tareas.medidas:
 			filas.append(j.tareas.NOMBRE_BOCA[boca] + "   " + j.tareas.NIVELES[boca])
 	elif fase in NOCHE or fase in ["ruben", "amanecer"]:
@@ -872,12 +903,9 @@ func ronda():
 	elif datos.has("libro"):
 		filas.append(Copy.t("regreso.nota_patente"))
 	if paso == "limpiar":
-		if not j.tareas.hecho.basura:
-			filas.append(Copy.t("libreta.bolsas"))
-		if not j.tareas.hecho.trapear:
-			filas.append(Copy.t("libreta.limpieza"))
-		if not j.tareas.hecho.reponer:
-			filas.append(Copy.t("libreta.reponer"))
+		var pista := _ayuda_turno()
+		if pista != "":
+			filas.append(pista)
 	j.ver("ronda", Copy.t("libreta.titulo_pendientes") + "   /   " + j.hud.reloj.text, "\n\n".join(filas))
 
 	j.hud.volver.text = _atajo_mapa(Copy.t("libreta.ir_diario"))
@@ -892,7 +920,7 @@ func diario():
 	if HORAS.keys().find(fase) >= HORAS.keys().find("turno"):
 		notas.append(Copy.t("libreta.turno"))
 	if datos.get("cinta", false):
-		notas.append(Copy.t("libreta.cinta"))
+		notas.append(Copy.t("libreta.cinta") if vio_bici() else Copy.t("libreta.cinta_anterior"))
 	j.ver("diario", Copy.t("libreta.titulo"), "\n\n".join(notas))
 	j.hud.volver.text = _atajo_mapa(Copy.t("libreta.ir_tareas"))
 
@@ -1104,6 +1132,11 @@ func _guardar_cuadro(imagen: Image):
 	guardar()
 
 
+# En partidas anteriores el cuadro de la tarde era toda la cinta.
+func vio_bici() -> bool:
+	return datos.get("vio_mirada", false) and datos.get("vio_timbre", false)
+
+
 func hay_cinta() -> bool:
 	return paso in ["registro", "camara", "volver_parte", "volver_ruben"] or datos.get("cinta", false)
 
@@ -1113,17 +1146,42 @@ func revisar_cinta():
 	mostrar_monitor(paso in ["registro", "camara", "volver_parte", "volver_ruben"])
 
 
+func mover_cinta(sentido: int):
+	if not cinta_en_pantalla:
+		mostrar_monitor(true)
+		return
+	datos.toma = posmod(int(datos.get("toma", 0)) + sentido, 3)
+	mostrar_monitor(true)
+
+
 func mostrar_monitor(grabacion: bool):
 	cinta_en_pantalla = grabacion and hay_cinta()
 	if cinta_en_pantalla:
-		if paso in ["registro", "camara"]:
-			datos.cinta = true
-			objetivo("volver_parte" if paso == "registro" else "volver_ruben", false)
-		if imagenes.has("vial"):
-			j.ver("monitor", Copy.t("camara.placa_patente"), "", imagenes.vial)
+		var toma := clampi(int(datos.get("toma", 0)), 0, 2)
+		if toma == 0:
+			if imagenes.has("vial"):
+				j.ver("monitor", Copy.t("camara.hora_surtidor"), "", imagenes.vial)
+			else:
+				# Las partidas anteriores a 2.7 no incluyen el cuadro del playón.
+				j.ver("monitor", Copy.t("camara.titulo_grabacion"), Copy.t("camara.descripcion_camioneta"))
+			j.hud.nota_cinta.text = Copy.t("camara.nota_playon")
+		elif toma == 1:
+			j.ver("monitor", Copy.t("camara.hora_timbre"), "", TIMBRE)
+			j.hud.nota_cinta.text = Copy.t("camara.nota_timbre")
 		else:
-			# Los guardados anteriores a 2.7 no incluyen el cuadro del playón.
-			j.ver("monitor", Copy.t("camara.titulo_grabacion"), Copy.t("camara.descripcion_camioneta"))
+			j.ver("monitor", Copy.t("camara.hora_mirada"), "", MIRADA)
+			j.hud.nota_cinta.text = Copy.t("camara.nota_mirada")
+		if toma != 0:
+			# Hay que comparar los dos instantes. Recordar el primero incluso
+			# si Nico sale a consultar el libro o guarda y vuelve otro día.
+			var marca := "vio_timbre" if toma == 1 else "vio_mirada"
+			if not datos.get(marca, false):
+				datos[marca] = true
+				if paso in ["registro", "camara"] and vio_bici():
+					datos.cinta = true
+					objetivo("volver_parte" if paso == "registro" else "volver_ruben", false)
+				else:
+					guardar()
 	else:
 		var video = j.local._crt.get_texture() if j.local._crt else null
 		j.ver("monitor", Copy.t("camara.titulo_en_vivo"), "" if video else Copy.t("camara.descripcion"), video)
@@ -1463,7 +1521,10 @@ func atender():
 		hablar("ruta_oscar", "don_oscar", Copy.t("matrimonio.oscar_pregunta_demoras"), [Copy.t("matrimonio.nico_indica_ruta_tres"), Copy.t("matrimonio.nico_indica_desvio")])
 	elif paso == "volver_ruben":
 		var reconocimiento := Copy.t("ruben.pregunta_por_alambre") if datos.get("tuerca", false) else Copy.t("ruben.reconoce_a_beto")
-		hablar("duda", "ruben", reconocimiento, [Copy.t("ruben.nico_avisa_al_pueblo")])
+		var opciones := [Copy.t("ruben.nico_avisa_al_pueblo")]
+		if vio_bici():
+			opciones.append(Copy.t("ruben.nico_pregunta_por_bici"))
+		hablar("duda", "ruben", reconocimiento, opciones)
 	elif paso == "entrega_copia":
 		j.sonido.play_fx("papel", h.VIDRIO)
 		if datos.get("firmo_beto", false):
@@ -1675,9 +1736,12 @@ func responder(nodo: String, i: int):
 			hablar("mentira", "ruben", Copy.t("ruben.describe_chaleco"), [Copy.t("ruben.nico_busca_patente")])
 		"mentira":
 			objetivo("registro")
-		"duda":
+		"duda", "bici_beto":
 			datos.conoce_beto = true
-			despedir("comprobar", false)
+			if i == 1 and nodo == "duda":
+				hablar("bici_beto", "ruben", Copy.t("ruben.beto_pregunto"), [Copy.t("ruben.nico_avisa_al_pueblo")])
+			else:
+				despedir("comprobar", false)
 		"torcida":
 			if i == 0:
 				ruta.orientar(true)
@@ -1841,7 +1905,7 @@ func _montar_pasador():
 
 
 func _impacientar(dt: float):
-	# Leer la libreta no frena a Beto. Las opciones de diálogo sí dan tiempo para leer.
+	# Hasta que arranca el forcejeo, leer y elegir respuesta dan el mismo respiro.
 	var antes := impaciencia
 	impaciencia += dt
 	if antes < 12. and impaciencia >= 12.:

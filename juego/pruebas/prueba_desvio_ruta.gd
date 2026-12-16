@@ -61,6 +61,8 @@ func ejecutar():
 	revisar(not a_pie(Vector3(119, 0, 33)), "la tranquera está cerrada")
 	apuntar("desvio_tranquera", Vector3(116.5, 0, 33))
 	revisar(r.accion("desvio_tranquera"), "probar el candado")
+	apuntar("desvio_feria", Vector3(52.25, 0, 27.85))
+	revisar(not r._chapa.visible, "se lee la dirección de día")
 	r.fase("cartel")
 	await physics_frame
 	apuntar("desvio_cartel", Vector3(52.6, 0, 29.7))
@@ -72,6 +74,7 @@ func ejecutar():
 	revisar(a_pie(Vector3(50, 0, 62)), "el cartel deja paso al pueblo")
 	r.fase("ruben")
 	r.fase("comprobar")
+	revisar(r._chapa.visible, "de noche taparon la dirección")
 	await physics_frame
 	revisar((r._flecha.global_basis * Vector3.UP).dot(Vector3.RIGHT) > .99, "la flecha apunta a la huella")
 	apuntar("desvio_huellas", Vector3(58, 0, 31.6))

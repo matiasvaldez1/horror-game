@@ -683,10 +683,17 @@ func _input(event):
 		celular.entrada(event)
 		get_viewport().set_input_as_handled()
 		return
-	if desvio.activo and tecla and lectura == "monitor" and desvio.paso != "presion" and desvio.hay_cinta() and event.keycode in [KEY_R, KEY_LEFT, KEY_RIGHT]:
-		desvio.mostrar_monitor(not desvio.cinta_en_pantalla)
-		get_viewport().set_input_as_handled()
-		return
+	if desvio.activo and lectura == "monitor" and desvio.paso != "presion" and desvio.hay_cinta():
+		var rueda: bool = event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
+		if rueda or (tecla and event.keycode in [KEY_R, KEY_LEFT, KEY_RIGHT]):
+			if rueda:
+				desvio.mover_cinta(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+			elif event.keycode == KEY_R:
+				desvio.mostrar_monitor(not desvio.cinta_en_pantalla)
+			else:
+				desvio.mover_cinta(-1 if event.keycode == KEY_LEFT else 1)
+			get_viewport().set_input_as_handled()
+			return
 	if libreta.entrada(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -876,6 +883,11 @@ func dejar_asiento():
 
 
 func cerrar():
+	# La última pista puede ser el libro o el monitor. Mostrar el siguiente
+	# paso recién al bajar el papel, cuando ya se puede leer el aviso.
+	if lectura in ["monitor", "parte"] and desvio.activo and desvio.fase == "ruben" and desvio.paso in ["volver_parte", "volver_ruben", "camara", "registro"]:
+		hud.aviso("")
+		desvio.aviso(desvio.meta())
 	libreta.cerrar()
 	if lectura == "sms":
 		celular.cerrar()

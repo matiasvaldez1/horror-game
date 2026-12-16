@@ -27,6 +27,9 @@ Del primero me acordaba hasta cuánto había cargado.
 
 ### 10:37 · Sergio encarga las fotos
 
+`encargo.grasa_timbre`
+Qué pegote. Me quedó el pulgar negro.
+
 `encargo.sergio_llama`
 ¡Nico! ¿Venís un segundo?
 
@@ -649,6 +652,9 @@ Dejá listo el shop. En {tecla_ronda} tenés la lista de Sergio.
 
 > Al terminar la limpieza y la reposición.
 
+`turno.soltar_antes_de_hablar`
+Listo. Dejá lo que tenés en la mano y avisale a Sergio en la caja.
+
 `turno.objetivo_avisar_a_sergio`
 Avisale a Sergio que terminaste. Está en el mostrador.
 
@@ -791,7 +797,7 @@ Buscá la caja de reposición en el depósito
 Midiendo…
 
 `tareas.ayuda.medidores_playon`
-los medidores están en el playón, entre la bici y el baño
+los medidores están en el playón, junto al baño
 
 `tareas.ayuda.tacho_basura_primero`
 Tacho de basura  ·  primero tirá esta bolsa
@@ -986,6 +992,27 @@ Gracias. Voy hasta el cruce y le aviso.
 
 ### 18:00 · La flecha en el cruce
 
+`cruce.feria`
+Feria escolar
+
+`cruce.domingo`
+DOMINGO 19   ·   11 HS
+
+`cruce.derecho`
+Seguí derecho
+
+`cruce.ver_aviso`
+Leer el aviso de la escuela
+
+`cruce.aviso_dia`
+«Seguí derecho». La erre de mi vieja. La hace igual en las listas del súper.
+
+`cruce.aviso_cambiado`
+Le atornillaron una chapa al cartel de mi vieja. Justo arriba de «Seguí derecho».
+
+`cruce.aviso_chapa`
+Los dos tornillos de la chapa están nuevos. El resto del cartel se cae a pedazos.
+
 `cartel.objetivo_apuntar_escuela`
 En el cruce de El Tala, apuntá la flecha hacia la escuela. [M] Mapa
 
@@ -1046,10 +1073,10 @@ MEDICIONES
 LIBRO DE GUARDIA
 
 `relevo.objetivo_medir_tanques`
-Medí los dos tanques del playón. Anotá los niveles en el depósito. {tecla_ronda} Detalles
+Medí los dos tanques del playón.
 
 `relevo.ubicacion_medidores`
-Entre la bici y el baño hay dos tapas en el piso, una verde y una amarilla. Abrí cada una con las manos libres para leer el nivel. La planilla azul cuelga de la pared del depósito, entrando a la izquierda.
+Junto al baño, en el piso. Abrí la tapa verde y la amarilla con las manos libres.
 
 `relevo.pista_medicion`
 Medir los dos tanques y anotar los niveles. {tecla_ronda} Detalles
@@ -1358,27 +1385,27 @@ La puse yo, Rubén. Después me la cambiaron de lado.
 Uno de chaleco. Le hice altas y se tapó la cara con el brazo. La chata la tenía de culata, sin luces. ¿No habrá parado acá?
 
 `ruben.nico_busca_patente`
-Pará, tengo anotada la patente. Ahí te digo.
+A la tarde paró uno así. Bancame que busco la patente y me fijo en la cámara.
 
 `ruben.objetivo_revisar_planilla`
 Buscá la hora de la camioneta en el libro rojo junto al fijo.
 
 `ruben.pregunta_hora`
-¿A qué hora había parado la chata?
+Anoté la chata en el libro rojo, al lado del fijo.
 
 `ruben.hora_registrada`
-17:15. En el monitor de la caja tendría que verse el surtidor dos.
+17:15. Voy a mirar las grabaciones en el monitor de la caja.
 
 `ruben.falta_revisar_planilla`
-VDL 731. Me faltaba ver si la había anotado.
+Así que ya había venido a la mañana. Me falta pasarle a Rubén la patente del libro rojo.
 
 `ruben.registro_sin_carga`
-La camioneta no había cargado. Igual anoté la hora.
+Una sola entrada de la chata en todo el día.
 
-### Monitor del playón · Revisar las 17:15
+### Monitor de la caja · El surtidor y la entrada
 
-`camara.objetivo_buscar_patente`
-Abrí el monitor junto a la caja. Buscá la patente de las 17:15.
+`camara.objetivo_revisar_tomas`
+Revisá las tres tomas con las flechas en el monitor de la caja.
 
 `camara.accion_revisar`
 Revisar la cámara del playón
@@ -1390,30 +1417,43 @@ Desde ahí se veía el playón.
 CÁMARA 02    /    PLAYÓN    ·    EN VIVO
 
 `camara.accion_ver_grabacion`
-Ver la grabación del surtidor 2 · 17:15
+Revisar las grabaciones del día
 
 `camara.controles_rebobinar`
-[{tecla_tomar}]  Rebobinar a las 17:15      [{tecla_usar}]  Cerrar
+[{tecla_tomar}]  Volver a la cinta      [{tecla_usar}]  Cerrar
 
 `camara.titulo_grabacion`
-Cámara 02    /    Registro de las 17:15
+01/03    ·    PLAYÓN     17:15
 
-`camara.placa_patente`
-17:15   /   Surtidor 2   ·   VDL 731
+`camara.hora_surtidor`
+01/03    ·    SURTIDOR 2     17:15
 
 `camara.descripcion_camioneta`
-17:15   Surtidor 2. La camioneta entró marcha atrás.
-
-Patente: VDL 731. La anoté en el margen, por las dudas.
+El de chaleco bajó de la camioneta. La dejó al lado del surtidor dos.
 
 `camara.controles_volver_al_vivo`
-[{tecla_tomar}]  Volver al vivo      [{tecla_usar}]  Cerrar
+[← →] o rueda   Cambiar toma      [{tecla_tomar}]  En vivo      [{tecla_usar}]  Cerrar
+
+`camara.hora_timbre`
+02/03    ·    ENTRADA     10:32:17
+
+`camara.hora_mirada`
+03/03    ·    ENTRADA     10:32:22
+
+`camara.nota_playon`
+Ésa es la chata. A ver si al tipo se le ve la cara en la otra cámara.
+
+`camara.nota_timbre`
+Me dijo que me había ajustado la cadena. Ahí está con la mano en el timbre.
+
+`camara.nota_mirada`
+Ahí levantó la vista. Miraba fijo a la cámara. Yo todavía no había llegado.
 
 `camara.controles_hablar_con_ruben`
 [{tecla_usar}]  Cerrar y hablar con Rubén en la ventanilla
 
 `ruben.objetivo_contar_patente`
-VDL 731. Volvé a la ventanilla y contáselo a Rubén.
+VDL 731. Volvé a la ventanilla y contale a Rubén lo que viste.
 
 `ruben.reconoce_a_beto`
 ¿Siete tres uno, me dijiste? Es Beto. En julio me cobró ochenta mangos por sacarme de ese barro. El que me hizo entrar por ahí también fue él.
@@ -1423,6 +1463,12 @@ VDL 731. Volvé a la ventanilla y contáselo a Rubén.
 
 `ruben.nico_avisa_al_pueblo`
 Andá avisando en el pueblo. Yo me voy hasta el cruce.
+
+`ruben.nico_pregunta_por_bici`
+A las diez y media ya estaba acá, tocando la bici de Sergio. ¿Qué hacía a esa hora?
+
+`ruben.beto_pregunto`
+¿A las diez y media? A las diez me lo crucé en la gomería. Me preguntó a qué hora entrabas vos.
 
 `ruben.esperar_salida`
 En cuanto se fuera Rubén, me iba al cruce.
@@ -1805,10 +1851,13 @@ Yo no vi nada. Fíjese en el cartel.
 Volvé al shop. Cerrá el frente desde adentro.
 
 `regreso_beto.objetivo_cerrar_frente`
-Cerrá la puerta de vidrio desde adentro antes de atender por la ventanilla.
+Cerrá la puerta de vidrio desde adentro.
+
+`regreso_beto.esperar_adentro`
+Se escuchó un motor. Mejor me quedo adentro.
 
 `regreso_beto.objetivo_atender`
-El del chaleco está en la ventanilla. Dejá la puerta cerrada.
+Hay alguien en la ventanilla. Dejá la puerta cerrada.
 
 `regreso_beto.saludo_si_nico_solo`
 ¿Cómo andás, Nico? Al final te dejaron solo a las ocho en punto. Ni un minuto más se quedó Sergio.
@@ -4969,8 +5018,11 @@ El gomero anota hasta los parches de bici. A mí me tiene todavía por dos cáma
 `libreta.turno`
 Encontré la cuenta que hice en Azul. Después del alquiler y los dos micros me quedaban once pesos. Del otro lado del papel, el número de Sergio y el horario del turno.
 
+`libreta.cinta_anterior`
+En la cinta figura la chata en el dos. A las cinco y cuarto, igual que en el libro.
+
 `libreta.cinta`
-Las cinco y cuarto. Tenía al tipo a medio metro. Me acuerdo de la mugre que tenía abajo de las uñas y no me acuerdo de la cara.
+10:32. El del chaleco tenía la mano en el timbre de la bici de Sergio. Cuando levantó la cabeza miró justo donde está la cámara.
 
 `libreta.titulo`
 Nico   /   Cosas mías
@@ -4982,7 +5034,13 @@ Nico   /   Cosas mías
 [← →]  Pendientes       [M]  Mapa       [{tecla_usar}]  Cerrar
 
 `libreta.limpieza`
-Balde y trapeador en el depósito. Llenar el balde en la pileta de la caja, mojar el trapo y mantener el clic sobre cada mancha.
+Traer el balde del depósito. Llenarlo en la pileta de la caja.
+
+`libreta.mojar`
+Mojar el trapeador en el balde lleno.
+
+`libreta.trapear`
+Mantener el clic sobre cada mancha hasta que salga.
 
 `libreta.bolsas`
 Llevar las bolsas al contenedor del frente, junto al baño. Volver a cada tacho vacío y ponerle una nueva.

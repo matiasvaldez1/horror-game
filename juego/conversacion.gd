@@ -4,6 +4,8 @@ extends Node
 const ALTO := 52.0
 const ENTRADA := .6
 const SALIDA := .4
+# Dejar aire hacia el auto o la ruta. Al volver Beto, el centro queda para la capucha.
+const AIRE := {"cliente": .13, "don_oscar": -.10, "mariana": .17, "ruben": -.14, "viajero": .15}
 var j
 var activo := false
 var saliendo := false
@@ -177,6 +179,8 @@ func _process(dt: float):
 		var margen := Vector2(signf(m.x) * smoothstep(.68, 1.0, absf(m.x)), minf(m.y, 0.0))
 		_mira = _mira.lerp(-margen * Vector2(.09, .05), 1.0 - exp(-dt * 4.0))
 	var yaw := atan2(-hacia.x, -hacia.z) + _mira.x
+	var aire: float = AIRE.get(actor, 0.)
+	yaw -= atan(tan(deg_to_rad(lente * .5)) * aire) * (1. - cerca)
 	var pitch := atan2(hacia.y, Vector2(hacia.x, hacia.z).length()) + _mira.y
 	nico.rotation.y = lerp_angle(_yaw0, yaw, e)
 	nico.cam.rotation.x = lerpf(_pitch0, pitch, e)

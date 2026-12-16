@@ -19,9 +19,9 @@ func ver(ok: bool, motivo: String):
 		printerr("FALLÓ ", motivo, " en ", d.fase, " / ", d.paso)
 
 
-func tecla():
+func tecla(k := KEY_E):
 	var e := InputEventKey.new()
-	e.keycode = KEY_E
+	e.keycode = k
 	e.pressed = true
 	j._input(e)
 
@@ -151,7 +151,11 @@ func probar():
 	ver(j.lectura == "parte" and d.paso == "camara", "registro de ventas")
 	j.cerrar()
 	await usar("monitor", Vector3(-1.1, 0, 3.72))
-	ver(j.lectura == "monitor" and d.paso == "volver_ruben", "revisar cámara")
+	ver(j.lectura == "monitor" and d.paso == "camara", "abrir cámara")
+	tecla(KEY_A)
+	ver(j.hud.video.texture == d.MIRADA and d.paso == "camara", "recorrer cinta hacia atrás")
+	tecla(KEY_A)
+	ver(j.hud.video.texture == d.TIMBRE and d.paso == "volver_ruben", "revisar cámara")
 	j.cerrar()
 	d.datos.clio = true
 	d.ir("llamada", "atender", true)

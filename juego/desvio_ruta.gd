@@ -45,6 +45,8 @@ var _barreras := {}
 var _familia := false
 var _matrimonio := false
 var _autos := {}
+var _poste := Node3D.new()
+var _chapa := Node3D.new()
 var _cartel := Node3D.new()
 var _flecha := Node3D.new()
 var _rastros := Node3D.new()
@@ -71,6 +73,7 @@ func montar(juego) -> void:
 	_zonas.merge(casilla.zonas)
 	_tranquera(lote)
 	g.fundir(lote, [], 20)
+	_feria()
 	_senal()
 	_marcas()
 	_objeto.position = LLAVERO
@@ -127,6 +130,7 @@ func fase(id: String):
 	_ripio.set_shader_parameter("mojado", smoothstep(7., 10., float(i)) if id != "amanecer" else .55)
 	var cambiado := i >= ETAPAS.find("familia") and not corregido
 	_girar(0.0 if colocado and not cambiado else (PI / 2 if colocado else PI), false)
+	_chapa.visible = i >= ETAPAS.find("familia")
 	_activar(_rastros, i >= ETAPAS.find("familia"))
 	var clio := i >= ETAPAS.find("buscar") and not bool(j.desvio.datos.get("advertida", false))
 	_activar(_objeto, clio and not recogido)
@@ -219,6 +223,8 @@ func _actualizar_prompt():
 
 func texto(id: String) -> String:
 	match id:
+		"desvio_feria":
+			return Copy.t("cruce.ver_aviso")
 		"desvio_cartel":
 			if not colocado:
 				return Copy.t("cartel.accion_acomodar")
@@ -246,6 +252,16 @@ func accion(id: String) -> bool:
 	if casilla.zonas.has(id):
 		return casilla.accion(id)
 	match id:
+		"desvio_feria":
+			var d = j.desvio
+			var nota := Copy.t("cruce.aviso_dia")
+			if _chapa.visible:
+				nota = Copy.t("cruce.aviso_cambiado") if d.datos.has("feria_dia") else Copy.t("cruce.aviso_chapa")
+			var clave := "feria_noche" if _chapa.visible else "feria_dia"
+			if not d.datos.has(clave):
+				d.datos[clave] = j.hud.reloj.text
+				d.guardar()
+			j.hud.aviso(nota, 5.)
 		"desvio_tranquera":
 			j.sonido.play_fx("chapa", TRANQUERA + Vector3.UP)
 			j.hud.aviso(Copy.t("cantera.cerrada"), 4.0)
@@ -416,6 +432,49 @@ func _tranquera(n: Node3D):
 	g.box(t, Vector3(2.34, 1.011, .17), Vector3(.117, .125, .05), "#d4aa53")
 	_zona(t, "desvio_tranquera", Vector3(0, .91, .09), Vector3(5.28, 1.81, .43))
 	g.fundir(t, [], 20)
+
+
+## La cooperadora clavó el aviso antes de que llegara el caballete.
+## La chapa que tapa la dirección se reconoce por las franjas del desvío.
+func _feria():
+	add_child(_poste)
+	_poste.position = Vector3(53.65, -.073, 28.55)
+	_poste.rotation.y = -2.02
+	g.box(_poste, Vector3(0, .88, 0), Vector3(.117, 2.02, .112), PALO)
+	_obstaculo(_poste, Vector3(0, .88, 0), Vector3(.13, 1.91, .13))
+	var aviso := Node3D.new()
+	_poste.add_child(aviso)
+	aviso.position = Vector3(0, 1.39, .087)
+	aviso.rotation.z = -.048
+	g.box(aviso, Vector3.ZERO, Vector3(1.08, .84, .052), "#826044")
+	g.box(aviso, Vector3(0, .008, .028), Vector3(1.044, .792, .009), "#e5d3a5")
+	for lado in [-1, 1]:
+		g.box(aviso, Vector3(lado * .49, 0, .034), Vector3(.009, .742, .003), "#a34035")
+		g.box(aviso, Vector3(0, lado * .367, .034), Vector3(.99, .009, .003), "#a34035")
+		for y in [.339, -.34]:
+			g.box(aviso, Vector3(lado * .46, y, .038), Vector3(.023, .021, .012), OXIDO)
+	# Banderines recortados y la tira de papel escrita a mano.
+	for i in 9:
+		var x := (i - 4) * .096
+		var y := .284 + x * x * .27
+		var tinta: String = ["#a94032", "#427b90", "#bf862c"][i % 3]
+		for k in 3:
+			g.box(aviso, Vector3(x, y - k * .02, .036), Vector3(.071 - k * .022, .021, .004), tinta)
+	g.label(aviso, Copy.t("cruce.feria"), Vector3(0, .129, .04), .88, "#933827", 0, g.mano)
+	g.label(aviso, Copy.t("cruce.domingo"), Vector3(0, -.012, .04), .71, "#3b3a32")
+	g.box(aviso, Vector3(0, -.21, .038), Vector3(.929, .21, .008), "#ebdfbf")
+	g.label(aviso, Copy.t("cruce.derecho"), Vector3(0, -.207, .045), .825, "#1c4962", 0, g.mano)
+	aviso.add_child(_chapa)
+	_chapa.position = Vector3(.028, -.202, .057)
+	_chapa.rotation.z = .073
+	g.box(_chapa, Vector3.ZERO, Vector3(1.02, .256, .018), "#d4c7ac")
+	for i in 5:
+		g.box(_chapa, Vector3((i - 2) * .194, 0, .011), Vector3(.089, .228, .006), "#a53828").rotation.z = -.44
+	for x in [-.465, .465]:
+		g.box(_chapa, Vector3(x, 0, .017), Vector3(.025, .025, .02), HIERRO)
+	_zona(aviso, "desvio_feria", Vector3(0, 0, .05), Vector3(1.10, .87, .19))
+	g.fundir(aviso, [_chapa])
+	g.fundir(_chapa)
 
 
 func _senal():

@@ -111,6 +111,8 @@ func escena():
 	await process_frame
 	await physics_frame
 	j = current_scene
+	while j.carga:
+		await process_frame
 	d = j.desvio
 	h = j.historia
 	j.prueba = true
@@ -245,21 +247,39 @@ func probar():
 		usar("ventana")
 		resp()
 		resp()
-		usar("monitor" if partida == 1 else "planilla_relevo")
-		if partida == 1:
-			d.accion("monitor")
-			ver(d.cinta_en_pantalla and d.paso == "volver_parte", "volver a mirar sin saltar planilla")
-			j.cerrar()
-		usar("planilla_relevo" if partida == 1 else "monitor")
+		if partida != 1:
+			usar("planilla_relevo")
+		var paso_inicial := "registro" if partida == 1 else "camara"
+		usar("monitor")
+		ver(d.paso == paso_inicial and not d.datos.has("cinta"), "abrir el monitor no resuelve la investigación")
 		d.accion("monitor")
-		ver(d.cinta_en_pantalla and d.paso == "volver_ruben", "reabrir cinta")
 		if partida == 0:
 			ver(j.hud.video.visible, "el guardado conserva la imagen")
+		tecla(KEY_RIGHT)
+		ver(d.paso == paso_inicial and j.hud.video.texture == d.TIMBRE, "toma de la bici")
+		if partida == 0:
+			j.cerrar()
+			await j.apagar_audio_de_prueba()
+			await escena()
+			empezar(true)
+			d.accion("monitor")
+			ver(d.paso == paso_inicial and j.hud.video.texture == d.TIMBRE, "retomar a mitad de la cinta")
 		tecla(KEY_R)
-		ver(not d.cinta_en_pantalla and j.lectura == "monitor", "volver al vivo")
+		ver(not d.cinta_en_pantalla and j.lectura == "monitor" and j.hud.nota_cinta.text == "", "volver al vivo")
 		tecla(KEY_R)
-		ver(d.cinta_en_pantalla and d.paso == "volver_ruben" and (j.hud.video.visible or j.hud.parrafo.text.contains("VDL 731")), "rebobinar")
+		ver(d.cinta_en_pantalla and j.hud.video.texture == d.TIMBRE and d.paso == paso_inicial, "R conserva la toma")
+		var rueda := InputEventMouseButton.new()
+		rueda.button_index = MOUSE_BUTTON_WHEEL_DOWN
+		rueda.pressed = true
+		j._input(rueda)
+		ver(j.hud.video.texture == d.MIRADA and d.datos.get("cinta", false), "ver al hombre mirando la cámara")
+		tecla(KEY_LEFT)
+		ver(j.hud.video.texture == d.TIMBRE, "retroceder sin perder evidencia")
 		j.cerrar()
+		if partida == 1:
+			ver(d.paso == "volver_parte", "ver la cinta no salta el libro")
+			usar("planilla_relevo")
+		ver(d.paso == "volver_ruben", "volver después de comparar el libro y las dos tomas")
 		var escala_anterior: float = j.hud.escala
 		for escala in [.9, 1., 1.2, 1.35]:
 			j.hud.escala = escala
@@ -270,6 +290,9 @@ func probar():
 		j.hud.escala = escala_anterior
 		j.cerrar()
 		usar("ventana")
+		if partida == 1:
+			resp(1)
+			ver(j.ui.modo == "dialogo", "Rubén aclara por quién preguntó Beto")
 		resp()
 		tiempo(20)
 		if partida == 1:

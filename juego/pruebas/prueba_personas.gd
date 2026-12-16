@@ -339,12 +339,41 @@ func ejecutar():
 	await capas(mundo)
 	print("Personas · reposos ", vistos.keys())
 	await pisadas()
+	gestos_del_playon()
 	await actuacion(mundo)
 	mundo.queue_free()
 	await process_frame
 	await mundo_real()
 	print("PERSONAS | errores=", fallos)
 	quit(1 if fallos else 0)
+
+
+func gestos_del_playon():
+	var h = gente._actores.hombre
+	var marca := Vector3(.21, 1.47, .52)
+	gente.ubicar("hombre", Vector3.ZERO, 0.)
+	gente.gesto("hombre", "doble_toque", marca)
+	for cuadro in range(1, 97):
+		gente._process(1. / 60.)
+		var dedos: Vector3 = h.munecas[1].to_global(Vector3.DOWN * .158)
+		if cuadro in [33, 53]:
+			validar(dedos.distance_to(marca) < .003, "contacto con el vidrio a los %.2f s" % (cuadro / 60.))
+		if cuadro == 43:
+			validar(dedos.z < marca.z - .1, "retira la mano entre los dos toques")
+	validar(h.gesto == "", "el golpe termina antes de ir a la ventanilla")
+	gente.ocultar("hombre")
+	gente.ubicar("mariana", Vector3.ZERO, 0.)
+	var m = gente._actores.mariana
+	gente.gesto("mariana", "sin_senal")
+	pasar(1.)
+	var baja: float = m.celular.global_position.y
+	validar(m.celular.visible and baja > 1.2, "saca el teléfono para ver la señal")
+	pasar(1.3)
+	validar(m.celular.global_position.y > baja + .17, "levanta el teléfono")
+	gente.gesto("mariana", "retrovisor")
+	pasar(.5)
+	validar(not m.celular.visible, "guarda el teléfono aunque se adelante el diálogo")
+	gente.ocultar("mariana")
 
 
 func pasar(segundos: float, ids: Array = []):

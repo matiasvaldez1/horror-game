@@ -38,6 +38,7 @@ var _visto := 0.0
 var extra = preload("res://desvio_terror26.gd").new()
 var contexto = preload("res://desvio_sobresaltos.gd").new()
 var contragolpe = preload("res://desvio_contragolpe.gd").new()
+var _grasa: MeshInstance3D
 var _linea := 0.
 var _cuelga := 0.
 var _eco := AudioStreamPlayer3D.new()
@@ -78,6 +79,54 @@ func montar(juego):
 	_bocina.max_distance = 125.0
 	add_child(_bocina)
 	extra.montar(self)
+	_marcar_manubrio()
+
+
+# Una sola malla en la dirección de la bici de Nico. Dos dedos en la campana
+# y un arrastre de grasa sobre el cromado, sin modificar el rodado de los vecinos.
+func _marcar_manubrio():
+	var bici = j.paseo.bici
+	var p = preload("res://personas.gd").Pieza.new()
+	var oscuro := "#231e19"
+	for huella in [
+		[.112, 1.187, -.355, .007, .013, oscuro],
+		[.116, 1.1874, -.348, .005, .012, "#413224"],
+		[.141, 1.187, -.35, .008, .014, oscuro],
+		[.149, 1.1874, -.344, .005, .007, "#513f2e"],
+		[.145, 1.1775, -.325, .005, .004, oscuro],
+		[.081, 1.1373, -.36, .024, .005, oscuro],
+		[.062, 1.1375, -.358, .013, .003, "#413224"],
+		[.042, 1.1373, -.36, .005, .003, oscuro],
+	]:
+		var x: float = huella[0]
+		var y: float = huella[1]
+		var z: float = huella[2]
+		p.forma([[y, huella[3], huella[4], z, x]], huella[5])
+	_grasa = p.terminar(bici._direccion, j.gente._material)
+	_grasa.position = -bici._direccion.position
+	_grasa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_grasa.hide()
+
+
+func _primera_vuelta():
+	var bici = j.paseo.bici
+	if bici.montado and bici._subida >= 1. and not _hecho("grasa"):
+		j.desvio.datos.ambiente.grasa = true
+		j.hud.aviso(Copy.t("encargo.grasa_timbre"), 3., 0)
+	# Cuando sale con el sobre, las dos notas que después va a reconocer en
+	# la plaza vienen de la chata real. Si ya se fue nunca suenan en el vacío.
+	var pie: Vector3 = j.nico.position
+	if etapa == "pueblo" and _chata.visible and not _saliendo and pie.z <= -4.15 and pie.distance_squared_to(bici.ORIGEN) <= 100.:
+		_llamar_desde_la_chata()
+
+
+func _llamar_desde_la_chata():
+	if _hecho("llamado"):
+		return
+	_bocina.position = _chata.position + Vector3.UP
+	_bocina.play()
+	j.hud.rotular("bocina", _bocina.position)
+	j.desvio.datos.ambiente.llamado = true
 
 
 func falsa_calma(dt: float, segundos: float):
@@ -106,6 +155,8 @@ func fase(id: String, retoma := false):
 	extra.fase(id)
 	_tiempo = 0.0
 	_bocina.stop()
+	_bocina.position = CRUCE
+	_grasa.visible = id != ""
 	if id == "":
 		_guardar_chata()
 		_silencio = 0.0
@@ -114,10 +165,12 @@ func fase(id: String, retoma := false):
 		j.desvio.datos.ambiente = {}
 	if id in ["familia", "clio"] and not j.desvio.datos.has("observado_en"):
 		j.desvio.datos.observado_en = "familia" if id == "familia" and _azar.randf() < .45 else "clio"
-	if id == "manana":
+	# Puede volver al menú con el sobre recién levantado, antes de salir.
+	# Al restaurar, el paseo ya se cargó pero el objetivo aún no se asignó.
+	if id == "manana" or (id == "pueblo" and retoma and j.paseo.estado == "llevando"):
 		_guardar_chata()
 		_silencio = 0.0
-		if not _hecho("chata"):
+		if not _hecho("chata") and not _hecho("llamado"):
 			# Se arma bajo el relato de la mañana, antes de que se vea el mundo.
 			_chata.position = BANQUINA
 			_chata.rotation.y = PI / 2.0
@@ -190,6 +243,10 @@ func _banquina(dt: float):
 	# al volvernos. También sale si Nico se acerca en bici o se aleja hacia el pueblo.
 	var distancia: float = j.nico.position.distance_to(BANQUINA)
 	if distancia < 18.0 or distancia > 51.0 or (_espera > 4.0 and _sin_mirar >= .75):
+		# Si Nico la descubrió antes de hablar con Sergio, la bocina
+		# lo alcanza al darse vuelta, no después de que se fue.
+		if j.desvio.activo and distancia < 39.:
+			_llamar_desde_la_chata()
 		_saliendo = true
 		_motor.pitch_scale = .74
 		_motor.play()
@@ -312,6 +369,8 @@ func avanzar(dt: float):
 			j.hud.rotular("bocina", CRUCE)
 			_marcar("bocina")
 		return
+	if etapa in MANANA and j.desvio.activo:
+		_primera_vuelta()
 	if _chata.visible:
 		_banquina(dt)
 		return

@@ -177,10 +177,10 @@ static func apuntes(d) -> Array:
 		a.append([h.matrimonio, Copy.t("libreta.oscar")])
 	if x.get("nombre", false):
 		a.append([h.clio, Copy.t("libreta.mariana")])
-	if d.paso == "registro" or x.has("ruben") or (d.fase == "ruben" and x.get("chapa", false)):
+	if x.has("ruben") or d.paso in ["registro", "camara", "volver_parte", "volver_ruben"]:
 		a.append([h.ruben, Copy.t("libreta.ruben")])
 	if x.get("cinta", false):
-		a.append([h.ruben, Copy.t("libreta.cinta")])
+		a.append([h.ruben, Copy.t("libreta.cinta") if d.vio_bici() else Copy.t("libreta.cinta_anterior")])
 	if d.ruta and d.ruta.corregido:
 		a.append(["*", Copy.t("libreta.corregido")])
 	if d.ruta and d.ruta.recogido:
@@ -191,8 +191,28 @@ static func apuntes(d) -> Array:
 		a.append([h.aviso, Copy.t("libreta.testigo")])
 	if d.fase == "amanecer":
 		a.append([h.amanecer, Copy.t("libreta.amanecer")])
+	# El aviso se puede leer en cualquier visita, incluso pasada la medianoche.
+	if x.has("feria_dia"):
+		_intercalar(a, x.feria_dia, Copy.t("cruce.aviso_dia"))
+	if x.has("feria_noche"):
+		_intercalar(a, x.feria_noche, Copy.t("cruce.aviso_cambiado") if x.has("feria_dia") else Copy.t("cruce.aviso_chapa"))
 	a.reverse()
 	return a
+
+
+static func _minutos_turno(hora: String) -> int:
+	# El turno empieza a las diez y termina a la mañana siguiente.
+	return posmod(int(hora.left(2)) - 10, 24) * 60 + int(hora.right(2))
+
+
+static func _intercalar(notas: Array, hora: String, texto: String):
+	var instante := _minutos_turno(hora)
+	for i in range(1, notas.size()):
+		var marca: String = notas[i][0]
+		if marca != "*" and _minutos_turno(marca) > instante:
+			notas.insert(i, [hora, texto])
+			return
+	notas.append([hora, texto])
 
 
 func _pendientes(contenido: String) -> Array:

@@ -38,6 +38,7 @@ var titulo: Label
 var hoja: Control
 var parrafo: Label
 var video: TextureRect
+var nota_cinta: Label
 var volver: Label
 var cruz: ColorRect
 var reloj: Label
@@ -292,6 +293,8 @@ func montar(juego):
 	video.size = Vector2(560, 420)
 	video.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	panel.add_child(video)
+	nota_cinta = rotulo(panel, "", Vector2(56, 535), Vector2(1040, 29), 16, true)
+	medida(nota_cinta, 16, MINIMO)
 	volver = rotulo(panel, Copy.t("ayuda.volver"), Vector2(0, 560), Vector2(1152, 32), 14, true)
 	cerrar()
 	menu = rect(self, Vector2.ZERO, Vector2(1152, 648), Color.TRANSPARENT)
@@ -866,6 +869,7 @@ func leer(t: String, txt: String, imagen = null):
 	prompt.visible = false
 	video.visible = imagen != null
 	video.texture = imagen
+	nota_cinta.text = ""
 
 
 ## Los papeles siguen el tamaño de letra; con «Muy grande» la hoja se agranda y, si aun así no entra,

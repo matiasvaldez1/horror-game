@@ -7,7 +7,7 @@ Si sólo querés jugar, usá el [paquete de Windows](../../README.md). Estas ins
 1. Extraé el código en una carpeta local, por ejemplo `C:\Juegos\Madrugada`. La raíz contiene `juego`, `docs` y `herramientas`.
 2. Descargá [Godot 4.6.3 Standard para Windows x86_64](https://godotengine.org/download/archive/4.6.3-stable/). El juego usa GDScript. La edición Standard alcanza.
 3. En el administrador de proyectos elegí **Importar** y seleccioná `juego\project.godot`. Esperá la primera importación de sonidos, texturas y fuentes.
-4. Presioná **F5**. La escena principal es `turno.tscn`. El mundo se construye al arrancar desde `turno.gd`, por eso el editor muestra una escena casi vacía.
+4. Presioná **F5**. La escena inicial es `inicio.tscn` y desde ahí se carga `turno.tscn`. El mundo se construye al arrancar desde `turno.gd`, por eso el editor muestra una escena casi vacía.
 
 El editor y la demo usan el mismo directorio de guardado. [Respaldá tu partida](Ayuda.txt) antes de probar otra rama o iniciar una historia nueva.
 
@@ -53,7 +53,7 @@ python3 herramientas/copy.py && python3 herramientas/windows.py --exportar
 
 `copy.py` valida los textos y regenera el índice. Si marca un error, corregí la clave o variable indicada y repetí los comandos. `windows.py` importa los recursos, genera el EXE, verifica su contenido y comprueba la integridad del ZIP. La última línea muestra la ruta del paquete.
 
-- Para la versión 2.8.2 queda en `exportar/2.8.2/MADRUGADA-El-Desvio-2.8.2-Windows.zip`. La versión sale de `config/version` en [project.godot](../../juego/project.godot).
+- Para la versión 2.9.0 queda en `exportar/2.9.0/MADRUGADA-El-Desvio-2.9.0-Windows.zip`. La versión sale de `config/version` en [project.godot](../../juego/project.godot).
 - **El EXE está dentro del ZIP.** Extraé todo en una carpeta nueva y abrí **El Desvío.exe** en Windows. Comprobá el cambio en la escena correspondiente.
 - Repetir la exportación reemplaza el ZIP de esa versión en `exportar/`. Para compartirlo por GitHub, copiá el ZIP probado a [distribucion/](../../distribucion/). Si cambió el nombre, actualizá el enlace del [README](../../README.md) y la excepción en [.gitignore](../../.gitignore) antes del commit.
 
@@ -86,5 +86,16 @@ Probá también el ZIP extraído en otra carpeta. Verificá el arranque, la mús
 | Limpieza, tanques y bandeja | `tareas.gd`, `mostrador.gd` |
 | Movimiento y personajes | `nico.gd`, `personas.gd`, `desvio_actores.gd` |
 | Sonido, interfaz y opciones | `audio.gd`, `paisaje.gd`, `radio.gd`, `hud.gd`, `pantallas.gd`, `ajustes.gd` |
+
+## Regenerar las imágenes del monitor
+
+Las dos tomas de la mañana ya están en `juego/texturas/`. Si cambiás la bicicleta o el modelo de Beto, podés volver a filmarlas desde la raíz. Usá la misma variable `$env:GODOT` de la exportación para Windows. El primer comando requiere una ventana con renderizado y reemplaza los dos PNG. El segundo actualiza la importación antes de exportar.
+
+```powershell
+& $env:GODOT --path juego --fixed-fps 30 --audio-driver Dummy --script ../herramientas/cinta_bici.gd
+& $env:GODOT --headless --path juego --import
+```
+
+La toma de la tarde se registra durante la partida y se conserva en el guardado.
 
 [Volver al índice de documentación](../README.md)

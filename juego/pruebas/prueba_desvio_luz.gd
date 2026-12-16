@@ -41,6 +41,8 @@ func probar():
 	verificar(luz.sol.visible and luz.sol.basis.z.y > .6, "sol alto")
 	verificar(luz.sol.light_energy < .9 and luz.sol.light_specular < .16, "mañana sin brillo excesivo")
 	verificar(luz.sol.light_color.r > luz.sol.light_color.g + .15, "luz cálida de la mañana")
+	var horizonte: Color = luz._actual[1]
+	verificar(horizonte.b > horizonte.r + .1, "bruma celeste con sol cálido por la mañana")
 	verificar(c.intensidad == 0 and c.humedad_piso == 0 and j.sonido.lluvia_db < -65, "mañana seca")
 	verificar(j.playa.luces_marquesina.all(func(l): return not l.visible), "marquesina apagada")
 	if j.afueras:
@@ -56,6 +58,8 @@ func probar():
 	verificar(not luz.sol.basis.is_equal_approx(antes_sol), "avance en la misma etapa")
 	verificar(c.relampagos == rayos and c.intensidad == 0, "sin tormenta al quedarse tomando mate")
 	luz.fase("cartel", true)
+	horizonte = luz._actual[1]
+	verificar(horizonte.r > horizonte.b + .3, "recién al atardecer el horizonte vira al naranja")
 	var energia: float = luz.sol.light_energy
 	luz.fase("relevo")
 	luz._process(6.)

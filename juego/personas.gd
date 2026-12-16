@@ -10,7 +10,10 @@ var _vidrios := {}
 # Cada actor tiene su capa visual propia desde la 13: la luz de su cara solo toca sus mallas,
 # así no ilumina el vidrio ni a nadie que esté del otro lado de una puerta.
 const CAPA_CARA := 12
-const RELLENO := {"mariana": .75, "hombre": .4, "ruben": .6, "sergio": .16, "cliente": .55}
+const RELLENO := {
+	"mariana": .24, "hombre": .4, "ruben": .30, "sergio": .16,
+	"cliente": .45, "vec_kiosquera": .32, "don_oscar": .29, "viajero": .26
+}
 # Lo que no termina de cerrar en cada cara, muy de a poco (las rarezas del retrato están en pintar_caras.py).
 # demora: segundos que siguen mirando después de que se les suelta la mirada.
 # desfase: el párpado derecho baja un instante después que el izquierdo.
@@ -36,6 +39,9 @@ const ANIMO := {
 	"hombre": {"manos": "quieto", "vistazo": 0.0, "cejas": .12, "inquieto": .04, "cerca": .7},
 	"ruben": {"manos": "nervioso", "vistazo": 1.5, "cejas": 1.15, "inquieto": 1.0, "cerca": .8},
 	"cliente": {"manos": "suelto", "vistazo": 4.2, "cejas": .6, "inquieto": .3, "cerca": .65},
+	"vec_kiosquera": {"manos": "mostrador", "vistazo": 3.1, "cejas": .77, "inquieto": .42, "cerca": 0.},
+	"don_oscar": {"manos": "mesura", "vistazo": 4.5, "cejas": .43, "inquieto": .19, "cerca": 0.},
+	"viajero": {"manos": "nervioso", "vistazo": 1.82, "cejas": .94, "inquieto": .92, "cerca": 0.},
 	"nico": {"manos": "", "vistazo": 3.0, "cejas": .6, "inquieto": .3, "cerca": 0.0},
 }
 ## Se queja si Nico se le viene encima o se le queda mirando. El texto ya sale del guion.
@@ -172,6 +178,7 @@ class Actor:
 	var pegado := false
 	var al_llegar := ""
 	var termo: Node3D
+	var celular: MeshInstance3D
 	var llavero: Node3D
 	var rebote: SpotLight3D
 	var azar := RandomNumberGenerator.new()
@@ -416,6 +423,8 @@ func _armar(g, a: Actor, nombre: String):
 		_llaves(a)
 	if id == "sergio":
 		_encargado(a)
+	if id == "mariana":
+		_celular(a)
 	if id == "nico":
 		_uniforme(a)
 	if RELLENO.has(id):
@@ -438,6 +447,8 @@ func _luz_rostro(a: Actor, indice: int):
 	a.rebote = SpotLight3D.new()
 	a.rebote.name = "Relleno"
 	a.rebote.position = Vector3(.16, .2, .48)
+	if a.id in ["mariana", "ruben", "don_oscar", "viajero"]:
+		a.rebote.position = Vector3(.34, .17, .41)
 	a.rebote.light_color = Color("#f4e2cc")
 	# Haz acotado a la cabeza, dirigido al centro de la cara en coordenadas locales.
 	a.rebote.basis = Basis.looking_at(-a.rebote.position.normalized())
@@ -534,6 +545,19 @@ func _pierna(a: Actor, lado: int, entallada: bool):
 		"#503a2d" if entallada else "#282421"
 	)
 	p.terminar(pie, _material)
+
+
+# Teléfono de teclas. La tapa de la batería y el ojal de la correa dan hacia Nico.
+func _celular(a: Actor):
+	var p := Pieza.new()
+	p.forma([[-.052, .019, .008], [-.045, .024, .011], [.044, .024, .011], [.055, .018, .01]], "#273141")
+	p.forma([[.038, .0245, .0115], [.041, .0245, .0115]], "#9b9d9d")
+	p.frente(0., -.009, .011, .034, .069, "#485467")
+	p.frente(0., .018, .0115, .019, .004, "#a6afb5")
+	p.forma([[.05, .005, .005, 0., .012], [.076, .004, .004, 0., .012]], "#222831")
+	a.celular = p.terminar(a.munecas[1], _material)
+	a.celular.position = Vector3(-.026, -.089, .018)
+	a.celular.hide()
 
 
 # La mano cuelga de una muñeca propia para que pueda girar sola.
@@ -1022,6 +1046,8 @@ const QUIETOS := {
 	"cliente": [["peso", "reloj", "nada", "peso"], Vector2(2.2, 4.0), Vector2(2.0, 4.5)],
 }
 const GESTOS := {
+	"doble_toque": 1.55,
+	"sin_senal": 3.8,
 	"visera": 1.65,
 	"anteojos": 1.48,
 	"sacar_lluvia": 1.74,
@@ -1936,6 +1962,17 @@ func _elegir(a: Actor, dt: float, libre: bool):
 # Cabeza, torso y corrimiento de cadera para cada gesto o reposo.
 func _postura(a: Actor, nombre: String, s: float, lado: float, objetivo = null) -> Array:
 	match nombre:
+		"doble_toque":
+			var mira := 1. - smoothstep(.79, 1.22, s)
+			return [Vector3(.18 if objetivo == null else -.02, .07, -.115) * mira, Vector3(.058, -.075, 0.), .016]
+		"sin_senal":
+			var baja := smoothstep(.42, 1., s) * (1. - smoothstep(1.42, 2.12, s))
+			var arriba := smoothstep(1.48, 2.1, s) * (1. - smoothstep(2.53, 2.97, s))
+			return [
+				Vector3(.4 * baja - .12 * arriba, .2 * baja + .49 * arriba, -.11),
+				Vector3(.06 * baja, .14 * arriba, -.046),
+				.024 * arriba
+			]
 		"visera":
 			return [Vector3(.18 * sin(PI * clampf(s / 1.2, 0., 1.)), -.07, -.055), Vector3(.045, 0., 0.), .015]
 		"anteojos":
@@ -2133,6 +2170,31 @@ func _brazo(a: Actor, nombre: String, i: int, s: float, objetivo = null, cual: i
 
 func _manos_charla(a: Actor, i: int, lado: float, gesto: String, t: float, gw: float):
 	match gesto:
+		"doble_toque":
+			# La misma cadencia sobre la palma en el surtidor y contra el vidrio a la madrugada.
+			var vidrio = a.gesto_obj if a.gesto == gesto else a.previo_obj
+			var palma := Vector3(-.04, .42, .35)
+			if i == 0:
+				if vidrio == null:
+					_alcanzar(a, i, gw, palma, Vector3(-1., -1., 0.))
+				return
+			var retiro := smoothstep(.0, .135, minf(absf(t - .55), absf(t - .88)))
+			var destino := palma + Vector3(.022, .042 + .106 * retiro, .0)
+			if vidrio is Vector3:
+				destino = a.cuerpo.to_local(vidrio) - Vector3(0., 0., .115 * retiro)
+			_alcanzar(a, i, gw, destino, Vector3(.8, -1., .08), .158)
+		"sin_senal":
+			if i == 0:
+				_alcanzar(a, i, gw, Vector3(.077, .236, .207), Vector3(-1., -1., 0.))
+				return
+			# Saca el celu de la campera, lo alza buscando una rayita y vuelve a guardarlo.
+			var alza := smoothstep(1.43, 2.13, t) * (1. - smoothstep(2.58, 3.06, t))
+			var fuera := smoothstep(.35, .91, t) * (1. - smoothstep(2.98, 3.47, t))
+			var mano := Vector3(.192, .114, .16).lerp(Vector3(.126, .52, .373), fuera)
+			mano += Vector3(.195, .248, -.045) * alza
+			_alcanzar(a, i, gw, mano, Vector3(.56, -1., 0.))
+			if a.celular and a.celular.visible:
+				a.celular.global_basis = a.cuerpo.global_basis * Basis.from_euler(Vector3(.22, -.34 - .21 * alza, -.1))
 		"cuello", "menton", "correa", "bolsillo":
 			if i != 1:
 				return
@@ -2433,6 +2495,12 @@ func _animar(a: Actor, dt: float):
 	if estilo == "frio":
 		gesticula = maxf(gesticula, a.escucha * .85 * (1.0 - a.marcha))
 	var frio := 1.0 if _sin_campera else .35
+	if a.celular:
+		# Al adelantar la frase, el teléfono acompaña la mano hasta que baja.
+		a.celular.visible = lluvia <= 0. and (
+			(a.gesto == "sin_senal" and a.gesto_t > .36 and a.gesto_t < 3.43)
+			or (a.previo == "sin_senal" and a.previo_t > .36 and a.previo_t < 3.43 and pw > .45)
+		)
 	# Pie de apoyo y pie suelto cuando se corre el peso.
 	var suelto := 0 if corre > 0.0 else 1
 	var flojo := clampf(absf(corre) / .03, 0.0, 1.0)
@@ -2573,12 +2641,12 @@ func _clavar(a: Actor, i: int, ciclo: float, z: float, lev: float, dt: float) ->
 
 # Dos segmentos rígidos, del hombro al codo y del codo a la palma.
 # El polo guía el codo según el gesto. El destino se expresa en coordenadas del torso.
-func _alcanzar(a: Actor, i: int, peso: float, destino: Vector3, polo: Vector3):
+func _alcanzar(a: Actor, i: int, peso: float, destino: Vector3, polo: Vector3, alcance := .08):
 	var hombro := a.brazos[i]
 	var codo := a.codos[i]
 	var mano := a.munecas[i]
 	var hasta := destino - hombro.position
-	var palma := Vector3.DOWN * .08
+	var palma := Vector3.DOWN * alcance
 	var largo := codo.position.length()
 	var antebrazo := mano.position.length() + palma.length()
 	var coseno := (hasta.length_squared() - largo * largo - antebrazo * antebrazo) / (2 * largo * antebrazo)
@@ -2676,6 +2744,9 @@ func _sacada(a: Actor, dt: float):
 # Adónde se van los ojos cuando miran a alguien: casi siempre a la cara, a veces a la boca,
 # a lo que tiene en la mano o a un costado (más al hablar, como quien busca la palabra).
 func _vistazo(a: Actor, dt: float, punto: Vector3) -> Vector3:
+	if a.gesto == "sin_senal" and a.celular and a.celular.visible:
+		var sigue := smoothstep(.47, .89, a.gesto_t) * (1. - smoothstep(2.5, 2.87, a.gesto_t))
+		return punto.lerp(a.celular.global_position, sigue)
 	var cada: float = _animo(a, "vistazo")
 	if cada <= 0.0 or a.vigila != null or a.reojo > 0.0:
 		a.vistazo = ""
@@ -2765,6 +2836,23 @@ func _charla(a: Actor, i: int, t: float, estilo: String, frio: float) -> Array:
 	var lado := float(2 * i - 1)
 	var g := a.golpe
 	match estilo:
+		"mostrador":
+			# Elvira acompaña los acentos con la muñeca, sin sacar el codo del cuerpo.
+			var comenta := g if i == 0 else 0.
+			return [
+				Vector3(-.41 - .06 * comenta, -.18 * lado, .08 * lado),
+				Vector3(-1.06 - .34 * comenta, -.31 * lado, .06 * lado),
+				Vector3(.14, .17 * sin(t * 2.2) + .36 * comenta, .09 * lado),
+				.008 * comenta
+			]
+		"mesura":
+			# Oscar apoya la izquierda en la cintura y marca lo importante con la otra.
+			if i == 0:
+				return [Vector3(.18, 0., -.45), Vector3(-1.18, 1.06, .14), Vector3(.1, .2, 0.), 0.]
+			return [
+				Vector3(-.24, -.21, .19), Vector3(-1.28 - .14 * g, -.32, 0.),
+				Vector3(.22 + .23 * g, .12 * sin(t * 1.4), .13), .009 * g
+			]
 		"abierta":
 			var ola := sin(t * .75)
 			if i == 0:

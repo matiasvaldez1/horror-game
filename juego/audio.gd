@@ -1019,12 +1019,12 @@ func trueno(id: String, cerca: bool) -> void:
 ## Devuelve la fuente, por si hay que cortarla antes de tiempo (el perro que se calla de golpe). Salvo las
 ## del perro, sale del pool: sirve para retocarla enseguida, no para guardarla. Lo que suena detrás de una
 ## pared o de una puerta cerrada llega más bajo y sin agudos (oclusion()).
-func play_fx(id: String, pos: Vector3) -> AudioStreamPlayer3D:
+func play_fx(id: String, pos: Vector3, desde := 0.) -> AudioStreamPlayer3D:
 	if not GAIN.has(id):
 		return null
 	if id == "motor":
 		seguir_motor(pos)
-		_motor.play()
+		_motor.play(desde)
 		_tapar(_motor, GAIN.motor, oclusion(pos, _oyente()))
 		return null
 	# El perro guarda sus voces para contarlas, cortarlas y liberarlas (perro.gd): las suyas no se reusan.
@@ -1032,11 +1032,11 @@ func play_fx(id: String, pos: Vector3) -> AudioStreamPlayer3D:
 		var propia := _place(id, pos, GAIN[id], RADIOS.get(id, 2.0))
 		propia.finished.connect(propia.queue_free)
 		_tapar(propia, GAIN[id], oclusion(pos, _oyente()))
-		propia.play()
+		propia.play(desde)
 		return propia
 	var voice := _uno(id, pos, GAIN[id], RADIOS.get(id, 2.0))
 	_tapar(voice, GAIN[id], oclusion(pos, _oyente(), id in GOLPEADOS))
-	voice.play()
+	voice.play(desde)
 	return voice
 
 
