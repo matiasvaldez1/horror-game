@@ -5,6 +5,13 @@ func probar():
 	for fase in ["familia", "clio"]:
 		await escena()
 		empezar(false)
+		var paso: String = d.paso
+		for id in ["ticket", "surtidor2", "caja"]:
+			ver(d.accion(id), "acción de la campaña antes de cobrar")
+			ver(d.paso == paso, "sin adelantar la venta al usar " + id)
+			ver(j.lectura == ("" if id == "surtidor2" else "ronda"), "consulta previa al cobro " + id)
+			if j.lectura != "":
+				j.cerrar()
 		d.datos.incidencia = fase
 		d.ir(fase, "caja", true)
 		usar("caja")

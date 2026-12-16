@@ -1,7 +1,7 @@
 extends SceneTree
 ## Medición de rendimiento por vista y presupuesto vigilado.
 ## Con ventana y sin vsync (la lluvia no se arma en headless):
-##   "./Jugar Turno Noche.command" --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd
+##   "./Jugar El Desvío.command" --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd
 ## Opciones (después de --): --segundos 4  --vsync  --csv <ruta>  --presupuesto  --calidad Alta|Media|Baja
 ##   --msaa 0|2|4|8  --escala 0.5..1  --sin-etapas  --desglose
 ##   --sin-presentar  dibuja cada cuadro en GPU aunque macOS tape la ventana, sin presentarlo al escritorio
@@ -18,6 +18,7 @@ extends SceneTree
 ## Orden: carga y portada; barrido de las 21 etapas desde la carga limpia (como las salta el panel F1, con
 ## la historia corriendo: lo que compila en pleno juego aparece acá); se recarga la escena y se miden las
 ## vistas en modo Explorar, el salto de las 03:12 y el relámpago.
+const Ruta = preload("res://medicion/desvio_dev.gd")
 const Escenas = preload("res://escenas_dev.gd")
 
 ## Topes por vista medidos en la Mac de desarrollo sin vsync. Holgados a propósito: atrapan regresiones
@@ -35,7 +36,7 @@ const PRESUPUESTO := {
 	"campo": [10.0, 600, 40.0],
 	"pueblo": [10.0, 600, 40.0],
 	# La caja mirando el CRT con la señal diferida grabando: lectura del cuadro y cinta de 3 s.
-	"monitor_diferido": [10.0, 900, 40.0],
+	"monitor": [10.0, 900, 40.0],
 	"climax_espera": [10.0, 900, 40.0],
 }
 ## Peor cuadro admitido en el segundo que sigue a la entrada a una etapa, con la historia andando. La
@@ -334,7 +335,7 @@ func ejecutar():
 	# El salto a las 03:12: lo que cambia de golpe, primero por partes y después todo junto.
 	await cronometrar("de_madrugada", func(): j.tareas.de_madrugada())
 	j.tareas.reiniciar()
-	await cronometrar("salto 03:12 (tarde)", func(): Escenas.iniciar(j, _escena("partida"), true, false))
+	await cronometrar("salto 03:12 (tarde)", func(): Ruta.iniciar(j, _escena("amenaza"), true, false))
 	j.prueba = true
 	j.hud.hide()
 	j.clima.forzar("tormenta", 600.0)
@@ -344,14 +345,9 @@ func ejecutar():
 	camara(Vector3(.3, 1.7, -5.6), Vector3(2.0, 1.0, -12))
 	await cronometrar("relámpago cerca", func(): j.clima.relampago(true))
 	await medir("climax_playon")
-	# El circuito de las 03:12 con la cinta grabando y el monitor mostrando el atraso.
 	camara(Vector3(-1.1, 1.7, 3.72), Vector3(-1.51, 1.36, 2.24))
-	j.circuito.empezar()
-	await medir("monitor_diferido")
-	j.circuito.terminar()
-	# La espera de la alarma (03:29): la escucha recorta los fondos y suena el celular. Contra climax_caja da
-	# el costo de esa etapa; climax_playon en Alta contra Media, el del reflejo plano de los charcos.
-	Escenas.iniciar(j, _escena("espera"), true, false)
+	await medir("monitor")
+	Ruta.iniciar(j, _escena("decision"), true, false)
 	j.prueba = true
 	j.hud.hide()
 	camara(Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4))
@@ -404,7 +400,7 @@ func _preparar_vista():
 ## Entra a cada etapa como el panel F1, con la historia corriendo, y anota el peor cuadro del segundo
 ## siguiente. Va antes que las vistas: lo que compila un sombreador nuevo en pleno juego se ve acá.
 func etapas():
-	j.ui.aceptada.emit(j.ui.opciones.find("Empezar la historia"))
+	j.historia.jugar()
 	await cuadros(10)
 	# Sin foco la ventana pausa el juego: acá no.
 	var despausar := func():
@@ -412,11 +408,11 @@ func etapas():
 			j.poner_pausa(false)
 	process_frame.connect(despausar)
 	var peor_total := 0.0
-	for i in Escenas.ESCENAS.size():
-		var id: String = Escenas.ESCENAS[i][0]
+	for i in Ruta.ESCENAS.size():
+		var id: String = Ruta.ESCENAS[i][0]
 		await process_frame
 		var t0 := Time.get_ticks_usec()
-		Escenas.iniciar(j, i, true, false)
+		Ruta.iniciar(j, i, true, false)
 		var antes := Time.get_ticks_usec()
 		var llamada := (antes - t0) / 1000.0
 		var peor := 0.0
@@ -497,8 +493,8 @@ func _media(seg: float) -> float:
 
 
 func _escena(id: String) -> int:
-	for i in Escenas.ESCENAS.size():
-		if Escenas.ESCENAS[i][0] == id:
+	for i in Ruta.ESCENAS.size():
+		if Ruta.ESCENAS[i][0] == id:
 			return i
 	return -1
 
@@ -562,18 +558,14 @@ func _memoria() -> Dictionary:
 func larga():
 	var minutos := float(_arg("--minutos", "45"))
 	var velocidad := float(_arg("--velocidad", "4"))
-	var h = j.historia
-	j.ui.aceptada.emit(j.ui.opciones.find("Empezar la historia"))
+	j.historia.jugar()
 	await cuadros(10)
 	var despausar := func():
 		if j.pausa:
 			j.poner_pausa(false)
 	process_frame.connect(despausar)
 	var entrar := func():
-		Escenas.iniciar(j, _escena("tareas"), true, false)
-		h.cliente = "listo"
-		h.llamadas = {"sergio": 2, "equivocado": 1}
-		j.inquietud.activo = true
+		Ruta.iniciar(j, _escena("turno"), true, false)
 	entrar.call()
 	Engine.time_scale = velocidad
 	var t := 0.0
@@ -593,7 +585,7 @@ func larga():
 			Escenas.mover(j, LARGA_SITIOS[sitio % LARGA_SITIOS.size()])
 			sitio += 1
 			proximo_sitio += 20.0
-		if h.etapa != "tareas":
+		if j.desvio.fase != "turno":
 			reentradas += 1
 			entrar.call()
 		if t >= proximo_minuto:

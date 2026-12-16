@@ -2,8 +2,8 @@
 """Lista los archivos de un paquete de Godot 4 (.pck suelto, .exe con el paquete adentro o .app).
 
 Uso:
-  python3 herramientas/listar_pck.py "exportar/Turno Noche.exe"
-  python3 herramientas/listar_pck.py "exportar/Turno Noche.app" --prohibidos
+  python3 herramientas/listar_pck.py "exportar/El Desvío.exe"
+  python3 herramientas/listar_pck.py "exportar/El Desvío.app" --prohibidos
 
 --prohibidos sale con código 1 si el paquete trae pruebas/, medicion/ o el panel de desarrollo
 (dev.gd, escenas_dev.gd, areas_dev.gd), que el release no tiene que llevar.

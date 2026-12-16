@@ -136,8 +136,6 @@ func ejecutar():
 	s._process(4.0)
 	verificar(not s.compresor.playing, "la heladera corta antes de los pasos")
 	verificar(s._window.volume_db < lluvia - 8, "cede la lluvia incluso en tormenta")
-	for etapa in ["espera", "golpes"]:
-		verificar(h.CLIMA[etapa][0] == "" and h.CLIMA[etapa][1] == "", "sin música ni acento en " + etapa)
 	s.escucha("planilla")
 	s._process(2.0)
 	verificar(s.compresor.playing and is_equal_approx(s._window.volume_db, lluvia), "se recupera el ambiente")

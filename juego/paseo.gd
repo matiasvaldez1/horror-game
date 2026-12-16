@@ -57,7 +57,7 @@ func paso(dt: float):
 	if estado == "entregado" and not regreso and not fuera():
 		regreso = true
 		j.hud.aviso(Copy.t("paseo.regreso"), 5)
-	if not libre() or fuera() or j.historia.llama != "" or j.llamada or j.historia.ensayo:
+	if not libre() or fuera() or j.historia.llama != "" or j.historia.ensayo:
 		return
 	if estado not in ["pendiente", "llama"] or (j.historia.activo and j.historia.etapa != "turno"):
 		return
@@ -96,7 +96,6 @@ func atiende() -> bool:
 		estado == "llama"
 		and (not j.historia.activo or j.historia.etapa == "turno")
 		and j.historia.llama == ""
-		and not j.llamada
 	)
 
 

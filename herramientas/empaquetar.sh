@@ -19,8 +19,8 @@ fi
 destino="${1:-$raiz/exportar}"
 destino="${destino:A}"
 engine="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
-app="$destino/Turno Noche.app"
-exe="$destino/Turno Noche.exe"
+app="$destino/El Desvío.app"
+exe="$destino/El Desvío.exe"
 
 ajuste() {
 	# Lee una clave de project.godot sin las comillas: ajuste <sección> <clave>

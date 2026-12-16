@@ -8,6 +8,6 @@ on run
         do shell script "cd " & quoted form of juego & " && if [ ! -d .godot/imported ]; then /Applications/Godot.app/Contents/MacOS/Godot --headless --import --path . ; fi"
         do shell script "/usr/bin/open -n -a /Applications/Godot.app --args --path " & quoted form of juego
     on error mensaje
-        display alert "No se pudo abrir Turno Noche" message mensaje as critical
+        display alert "No se pudo abrir El Desvío" message mensaje as critical
     end try
 end run

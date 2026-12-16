@@ -8,7 +8,7 @@ Abrí [distribucion/](../distribucion/), descargá el ZIP para Windows x64 y ele
 
 ## Probar una escena en modo desarrollo
 
-Importá [juego/project.godot](../juego/project.godot) en Godot 4.6.3 Standard. Presioná **F5** en el editor y **F1** en la ventana del juego. En **Escenas**, elegí el episodio y el tramo que querés probar. El EXE de jugador no incluye el panel.
+Importá [juego/project.godot](../juego/project.godot) en Godot 4.6.3 Standard. Presioná **F5** en el editor y **F1** en la ventana del juego. En **Escenas**, elegí el tramo que querés probar. El EXE de jugador no incluye el panel.
 
 ## Editar un diálogo
 
@@ -24,7 +24,7 @@ Seguí la [guía de exportación desde Windows o macOS](windows/Desarrollo.md#re
 ## Código y pruebas
 
 - [Configurar Godot, probar y exportar en Windows](windows/Desarrollo.md)
-- [Inicio del juego](../juego/turno.gd) · [El Desvío](../juego/desvio.gd) · [Turno Noche](../juego/episodio.gd)
+- [Inicio del juego](../juego/turno.gd) · [El Desvío](../juego/desvio.gd) · [Menú, diálogos y reloj](../juego/episodio.gd)
 - [Pruebas de El Desvío](Pruebas.md) **(spoilers)**
 
 ## Ambientación

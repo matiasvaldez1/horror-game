@@ -3,7 +3,7 @@ extends RefCounted
 ## Cada texto empieza con su clave entre comillas invertidas, sola en una línea, y sigue abajo
 ## hasta la próxima clave o el próximo título (#). Las líneas que empiezan con > son notas para
 ## quien escribe y no se muestran. Las variables van entre llaves: {hora}, {nombre}.
-## Uso: Copy.t("relevo.rel_caja") o Copy.t("lista.titulo",{"hora":"01:52"}).
+## Uso: Copy.t("ruta2.intro") o Copy.t("lista.titulo",{"hora":"01:52"}).
 const ARCHIVO := "res://copy/textos.md"
 static var textos := {}
 static var faltantes := {}

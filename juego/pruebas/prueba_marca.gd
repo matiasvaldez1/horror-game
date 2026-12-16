@@ -166,7 +166,7 @@ func ejecutar():
 	await process_frame
 	t = textos(j.ui.base)
 	verificar(buscar(j.ui.base, "LogoMadrugada") != null, "logo en el final")
-	verificar(Copy.t("final.antologia") in t, "antología y próximo episodio en el final")
+	verificar(Copy.t("crt.episodio") in t, "título de la historia en el final")
 	verificar(buscar(j.ui.base, "AbrirOpinion") != null, "opinión en el final")
 	var carpeta := buscar(j.ui.base, "CarpetaDatos") as Button
 	verificar(

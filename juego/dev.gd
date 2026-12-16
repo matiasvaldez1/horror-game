@@ -18,15 +18,12 @@ var estado: Label
 var paginas: Array[Control] = []
 var pestanas: Array[Button] = []
 var destinos: Array[Button] = []
-var episodios: Array[Button] = []
-var es_desvio := false
 var corregida := true
 var patrulla := true
 var velocidades: Array[Button] = []
 var saltar: Button
-var alarma: Button
-var revelar: Button
-var activar: Button
+var boton_flecha: Button
+var boton_patrulla: Button
 var aviso: Label
 var informe_mate: Label
 var informe_tareas: Label
@@ -37,8 +34,6 @@ var ver: Button
 var eventos: Array = []
 var elegida := 0
 var pagina := 0
-var con_alarma := true
-var con_dato := false
 var abrimos_con := Input.MOUSE_MODE_VISIBLE
 var ultimo := 0
 var bloqueado := false
@@ -48,7 +43,7 @@ var boton_marcas: Button
 var objetivo: Label
 var restaurar_hud := false
 var ultima_mira := "—"
-var carpeta_capturas := OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS).path_join("Turno Noche - Capturas")
+var carpeta_capturas := OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS).path_join("MADRUGADA - Capturas")
 var guardando := false
 var aviso_foto: Label
 var aviso_hasta_foto := 0
@@ -74,20 +69,14 @@ func montar(juego):
 		var salto: Dictionary = get_tree().get_meta(META)
 		get_tree().remove_meta(META)
 		elegida = salto.indice
-		con_alarma = salto.alarma
-		con_dato = salto.dato
 		eventos = salto.log
 		visor.visible = salto.visor
 		marcas.visible = salto.marcas
 		Engine.time_scale = salto.ritmo
 		var anteriores := eventos.duplicate()
-		es_desvio = salto.get("desvio", false)
 		corregida = salto.get("corregida", true)
 		patrulla = salto.get("patrulla", true)
-		if es_desvio:
-			DesvioDev.iniciar(j, elegida, corregida, patrulla)
-		else:
-			Escenas.iniciar(j, elegida, con_alarma, con_dato)
+		DesvioDev.iniciar(j, elegida, corregida, patrulla)
 		eventos = anteriores
 		anotar("Salto  /  " + lista()[elegida][2])
 		actualizar()
@@ -151,7 +140,7 @@ func capturar(con_interfaz: bool):
 		error = imagen.save_png(ruta)
 	if error == OK:
 		anotar("Captura  /  " + ruta.get_file())
-		aviso_foto.text = "Captura guardada en Descargas / Turno Noche - Capturas"
+		aviso_foto.text = "Captura guardada en Descargas / MADRUGADA - Capturas"
 	else:
 		aviso_foto.text = "No se pudo guardar la captura · " + error_string(error)
 	aviso_foto.show()
@@ -171,46 +160,10 @@ func abrir():
 		j.hud.hide()
 	objetivo.visible = restaurar_hud
 	if restaurar_hud:
-		objetivo.text = (
-			h.OBJETIVOS.get(h.etapa, "Recorré la estación libremente.")
-			if h.activo
-			else "Exploración libre   /   Tab muestra la ronda."
-		)
-		if j.desvio.activo:
-			objetivo.text = j.desvio.meta()
+		objetivo.text = j.desvio.meta() if j.desvio.activo else "Exploración libre"
 	panel.show()
 	get_tree().paused = true
-	if j.desvio.activo:
-		es_desvio = true
-		elegida = DesvioDev.indice(j.desvio)
-	elif h.activo:
-		es_desvio = false
-		for i in Escenas.ESCENAS.size():
-			if Escenas.ESCENAS[i][0] == h.etapa:
-				elegida = i
-		if (
-			h.etapa
-			in [
-				"descanso",
-				"ruben",
-				"envases",
-				"tareas",
-				"cierre",
-				"salto",
-				"partida",
-				"monitor",
-				"regresa",
-				"visita",
-				"agua",
-				"termo",
-				"llamada",
-				"perdida",
-				"duda",
-				"espera"
-			]
-		):
-			con_alarma = h.programada
-		con_dato = h.conto
+	elegida = DesvioDev.indice(j.desvio) if j.desvio.activo else 0
 	cambiar_pagina(pagina)
 	actualizar()
 
@@ -282,14 +235,13 @@ func resumen_estado() -> String:
 		vista = "juego"
 	if j.pausa:
 		vista = "pausa"
-	var a: String = "sonando" if h.tocando else ("activa" if h.programada else ("silenciada" if h.sono else "apagada"))
 	var puertas := PackedStringArray()
 	for id in j.edificio.puertas:
 		if h.abierta(id):
 			puertas.append(id)
 	var auto: String = "en marcha" if j.playa.moviendo else j.playa._estado
 	return (
-		"%s   ·   %s   ·   %.1f s\n%s   ·   %s   ·   %s FPS\nXYZ    %.2f   %.2f   %.2f\nMira   %s\n%s  ·  Afueras %s\nAuto   %s   /   Tramo %d   /   Ayuda %s\nPuertas abiertas   %s"
+		"%s   ·   %s   ·   %.1f s\n%s   ·   %s   ·   %s FPS\nXYZ    %.2f   %.2f   %.2f\nMira   %s\n%s  ·  Afueras %s\nAuto   %s\nPuertas abiertas   %s"
 		% [
 			j.hud.reloj.text,
 			etapa(),
@@ -301,11 +253,9 @@ func resumen_estado() -> String:
 			p.y,
 			p.z,
 			ultima_mira,
-			estado_ruta() if j.desvio.activo else "Alarma %s  ·  Lo sabe %s" % [a, "sí" if h.conto else "no"],
+			estado_ruta() if j.desvio.activo else "Exploración libre",
 			j.afueras.cuenta() if j.afueras else "—",
 			auto,
-			h.tramo,
-			h.pidio if h.pidio != "" else "no",
 			", ".join(puertas) if puertas.size() else "ninguna"
 		]
 	)
@@ -326,14 +276,7 @@ func actualizar():
 				j.nico.position.y,
 				j.nico.position.z,
 				ultima_mira,
-				(
-					estado_ruta()
-					if j.desvio.activo
-					else (
-						"Alarma %s   ·   Dato %s"
-						% ["sonando" if h.tocando else ("sí" if h.programada else "no"), "sí" if h.conto else "no"]
-					)
-				),
+				estado_ruta() if j.desvio.activo else "Exploración libre",
 				"   / PRUEBA" if h.ensayo else ""
 			]
 		)
@@ -348,56 +291,20 @@ func actualizar():
 	for i in velocidades.size():
 		marcar(velocidades[i], is_equal_approx(Engine.time_scale, float([.25, 1, 2, 4][i])))
 	if pagina == 0:
-		marcar(episodios[0], not es_desvio)
-		marcar(episodios[1], es_desvio)
 		var filas := lista()
 		for i in destinos.size():
-			var hora: String = j.desvio.HORAS[filas[i][0]] if es_desvio else filas[i][1]
+			var hora: String = j.desvio.HORAS[filas[i][0]]
 			destinos[i].text = hora + "   " + filas[i][2]
 			marcar(destinos[i], i == elegida)
-		if es_desvio:
-			alarma.text = "Flecha corregida   " + ("Sí" if corregida else "No")
-			revelar.text = "Patrulla   " + ("Sí" if patrulla else "No")
-			alarma.disabled = elegida < 13
-			revelar.disabled = elegida < 16
-			revelar.tooltip_text = "Nico ya pidió ayuda desde la cabina."
-		else:
-			alarma.text = "Alarma   " + ("Sí" if con_alarma else "No")
-			revelar.text = "Él lo sabe   " + ("Sí" if con_dato else "No")
-			alarma.disabled = elegida < 5
-			revelar.disabled = elegida < 10
-			revelar.tooltip_text = "El hombre sabe que Nico prometió despertar a Mariana."
+		boton_flecha.text = "Flecha corregida   " + ("Sí" if corregida else "No")
+		boton_patrulla.text = "Patrulla   " + ("Sí" if patrulla else "No")
+		boton_flecha.disabled = elegida < 13
+		boton_patrulla.disabled = elegida < 16
+		boton_patrulla.tooltip_text = "Nico ya pidió ayuda desde la cabina."
+		saltar.disabled = not j.afueras
 		saltar.text = "Ir a  " + destinos[elegida].text
 	elif pagina == 1:
 		informe.text = resumen_estado()
-		activar.text = "Silenciar" if h.tocando else ("Cancelar alarma" if h.programada else "Activar alarma")
-		activar.disabled = (
-			not h.activo
-			or j.ui.modo != ""
-			or (
-				(
-					h.etapa
-					not in [
-						"descanso",
-						"ruben",
-						"envases",
-						"tareas",
-						"cierre",
-						"partida",
-						"monitor",
-						"regresa",
-						"visita",
-						"agua",
-						"termo",
-						"llamada",
-						"perdida",
-						"duda",
-						"espera"
-					]
-				)
-				and not h.tocando
-			)
-		)
 	elif pagina == 2:
 		registro.text = "\n".join(eventos.slice(maxi(0, eventos.size() - 14)))
 	elif pagina == 5:
@@ -413,11 +320,10 @@ func actualizar():
 				+ j.tareas.avance(t[0])
 				+ "\n"
 			)
-		# Lo que traba la historia: Mariana espera basura y piso; el cierre, la lista entera.
-		var mariana: Array[String] = j.tareas.faltan("turno")
+		var interior: Array[String] = j.tareas.faltan("turno")
 		var cierre: Array[String] = j.tareas.faltan()
-		lineas += "Para Mariana  " + (", ".join(mariana) if mariana else "listo") + "\n"
-		lineas += "Para el cierre  " + (", ".join(cierre) if cierre else "listo") + "\n"
+		lineas += "Interior  " + (", ".join(interior) if interior else "listo") + "\n"
+		lineas += "Turno completo  " + (", ".join(cierre) if cierre else "listo") + "\n"
 		informe_tareas.text = lineas + "Sobresaltos  " + str(j.tareas.sustos)
 	if Time.get_ticks_msec() > aviso_hasta:
 		aviso.text = ""
@@ -452,12 +358,7 @@ func cambiar_pagina(i: int):
 
 
 func lista() -> Array:
-	return DesvioDev.ESCENAS if es_desvio else Escenas.ESCENAS
-
-
-func episodio(nuevo: bool):
-	es_desvio = nuevo
-	elegir(DesvioDev.indice(j.desvio) if nuevo and j.desvio.activo else 0)
+	return DesvioDev.ESCENAS
 
 
 func elegir(i: int):
@@ -466,18 +367,15 @@ func elegir(i: int):
 
 
 func salto():
-	if bloqueado:
+	if bloqueado or not j.afueras:
 		return
 	bloqueado = true
 	get_tree().set_meta(
 		META,
 		{
 			"indice": elegida,
-			"desvio": es_desvio,
 			"corregida": corregida,
 			"patrulla": patrulla,
-			"alarma": con_alarma,
-			"dato": con_dato,
 			"log": eventos,
 			"visor": visor.visible,
 			"marcas": marcas.visible,
@@ -494,7 +392,6 @@ func viaje(sitio: String):
 		return
 	if not h.ensayo and h.activo:
 		h.ensayo = true
-		h.alarma_ensayo = h.programada
 	if j.desvio.activo:
 		DesvioDev.mover(j, sitio)
 	else:
@@ -503,30 +400,16 @@ func viaje(sitio: String):
 	cerrar()
 
 
-func cambiar_alarma():
-	if activar.disabled:
-		return
-	h.ensayo = true
-	if h.tocando:
-		h.apagar()
-	else:
-		h.programada = not h.programada
-	h.alarma_ensayo = h.programada
-	anotar("Despertador  /  " + ("activado" if h.programada else "desactivado"))
-	mensaje("Cambio de prueba. Guardado protegido.")
-	actualizar()
-
-
 func copiar():
 	var datos := (
-		"Turno Noche %s · Godot " % ProjectSettings.get_setting("application/config/version")
+		"MADRUGADA %s · Godot " % ProjectSettings.get_setting("application/config/version")
 		+ str(Engine.get_version_info().string)
 		+ "\n"
 		+ resumen_estado()
 	)
 	datos += (
 		"\nObjetivo  "
-		+ (j.desvio.meta() if j.desvio.activo else h.OBJETIVOS.get(h.etapa, "—"))
+		+ (j.desvio.meta() if j.desvio.activo else "—")
 		+ "\nDiálogo  "
 		+ h.pendiente
 		+ "\nEventos\n"
@@ -625,13 +508,11 @@ func construir():
 		)
 		paginas.append(fondo(p, 20, 123, 428, 381, Color.TRANSPARENT))
 	var s := paginas[0]
-	episodios.append(boton(s, "01   Turno Noche", 0, 0, 210, 26, episodio.bind(false)))
-	episodios.append(boton(s, "02   El desvío", 218, 0, 210, 26, episodio.bind(true)))
-	episodios[1].disabled = not j.afueras
-	for i in Escenas.ESCENAS.size():
-		var info: Array = Escenas.ESCENAS[i]
+	texto(s, "El Desvío", 0, 0, 428, 26, 14)
+	for i in DesvioDev.ESCENAS.size():
+		var info: Array = DesvioDev.ESCENAS[i]
 		destinos.append(boton(s, info[1] + "   " + info[2], i % 2 * 218, 30 + (i / 2) * 22, 210, 21, elegir.bind(i)))
-	alarma = boton(
+	boton_flecha = boton(
 		s,
 		"",
 		0,
@@ -639,13 +520,10 @@ func construir():
 		210,
 		31,
 		func():
-			if es_desvio:
-				corregida = not corregida
-			else:
-				con_alarma = not con_alarma
+			corregida = not corregida
 			actualizar()
 	)
-	revelar = boton(
+	boton_patrulla = boton(
 		s,
 		"",
 		218,
@@ -653,10 +531,7 @@ func construir():
 		210,
 		31,
 		func():
-			if es_desvio:
-				patrulla = not patrulla
-			else:
-				con_dato = not con_dato
+			patrulla = not patrulla
 			actualizar()
 	)
 	saltar = boton(s, "", 0, 312, 428, 36, salto)
@@ -670,7 +545,6 @@ func construir():
 	for sitio in Escenas.SITIOS:
 		boton(m, sitio, d % 2 * 218, 184 + (d / 2) * 31, 210, 28, viaje.bind(sitio))
 		d += 1
-	activar = boton(m, "", 0, 344, 210, 33, cambiar_alarma)
 	boton(m, "Copiar estado", 218, 344, 210, 33, copiar)
 	var l := paginas[2]
 	texto(l, "Últimos eventos del recorrido", 0, 0, 428, 27, 14, SUAVE)

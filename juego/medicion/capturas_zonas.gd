@@ -1,11 +1,12 @@
 extends SceneTree
 ## Capturas por zona para la revisión de arte y QA visual. Una
 ## corrida por calidad, con ventana corta:
-##   "./Jugar Turno Noche.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy
+##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy
 ##     --fixed-fps 30 --script res://medicion/capturas_zonas.gd -- --calidad Alta|Media|Baja
 ##     [--salida ../capturas/1.0.1/zonas] [--estetica ps2|suave|limpia] [--solo contenedor]
 ## Guarda <salida>/<calidad>/<zona>.png con la vista 3D agrandada al doble (1152x648), sin el HUD.
 ## El contenedor se mira desde el camino real: saliendo por la chapa del depósito.
+const Ruta = preload("res://medicion/desvio_dev.gd")
 const Escenas = preload("res://escenas_dev.gd")
 
 ## [nombre, desde, hacia]. Antes de las 03:12, con lluvia media.
@@ -117,7 +118,7 @@ func ejecutar():
 	Escenas.abrir(j, "servicio")
 	for z in ZONAS:
 		await foto(z)
-	Escenas.iniciar(j, _escena("partida"), true, false)
+	Ruta.iniciar(j, _escena("amenaza"), true, false)
 	await create_timer(1.0).timeout
 	j.prueba = true
 	j.hud.hide()
@@ -140,7 +141,7 @@ func _arg(nombre: String, defecto: String) -> String:
 
 
 func _escena(id: String) -> int:
-	for i in Escenas.ESCENAS.size():
-		if Escenas.ESCENAS[i][0] == id:
+	for i in Ruta.ESCENAS.size():
+		if Ruta.ESCENAS[i][0] == id:
 			return i
 	return -1

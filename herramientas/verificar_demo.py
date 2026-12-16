@@ -1,4 +1,4 @@
-"""Regresión local. Desde la raíz, python3 herramientas/verificar_demo.py [--solo prueba_mate historia]."""
+"""Regresión local. Desde la raíz, python3 herramientas/verificar_demo.py [--solo prueba_mate prueba_desvio]."""
 import argparse
 import os
 from pathlib import Path
@@ -12,16 +12,11 @@ RAIZ = Path(__file__).resolve().parents[1]
 
 def casos():
     for archivo in sorted((RAIZ / "juego/pruebas").glob("prueba_*.gd")):
-        if archivo.stem == "prueba_historia":
-            continue
         args = ["--script", "res://pruebas/" + archivo.name]
         if archivo.stem == "prueba_coplanares":
             args.extend(["--", "--sin-fundir"])
         yield archivo.stem, args
     yield "general", ["--", "--prueba"]
-    yield "historia", ["--", "--historia"]
-    for ruta in ("alternativa", "intermedia", "sin_monitor", "sin_atender", "quedarse", "desorden"):
-        yield ruta, ["--", "--historia", "--" + ruta]
 
 
 def main():

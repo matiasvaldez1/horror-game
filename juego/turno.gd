@@ -18,7 +18,6 @@ const CLIC_CORTO := .15
 var g := Taller.new()
 var edificio = preload("res://edificio.gd").new()
 var registro = preload("res://registro.gd").new()
-var circuito = preload("res://circuito.gd").new()
 var vecinos = preload("res://vecinos.gd").new()
 var paseo = preload("res://paseo.gd").new()
 var descanso = preload("res://descanso.gd").new()
@@ -59,10 +58,7 @@ var blanco: CollisionObject3D
 var radio := false
 var adentro := true
 var leidas := {}
-var llamada := false
-var final := false
 var lectura := ""
-var espera := .0
 var pausa := false
 var prueba := false
 var _giro_contado := false
@@ -84,7 +80,7 @@ func cerrar_carga():
 func _ready():
 	get_tree().auto_accept_quit = false
 	Marca.titular_ventana(get_window())
-	prueba = depurar("--prueba") or depurar("--historia")
+	prueba = depurar("--prueba")
 	if not prueba and DisplayServer.get_name() != "headless" and not get_tree().has_meta(&"tn_ensayo"):
 		abrir_carga()
 		await carga.tramo(Copy.t("carga.estacion"), .08)
@@ -172,19 +168,17 @@ func _ready():
 		luces.build(self)
 	# Ajustes ya cargó la calidad, pero el rayo, las afueras y las gotas de la portada se arman después.
 	aplicar_calidad(ajustes.CALIDADES[ajustes.valores.calidad])
-	if not prueba or depurar("--historia"):
+	if not prueba:
 		gente.build(g)
 		historia.preparar(self, gente, ui)
 	mundo.add_child(paseo)
 	paseo.montar(self)
-	if afueras and (not prueba or depurar("--historia")):
+	if afueras and not prueba:
 		mundo.add_child(vecinos)
 		vecinos.montar(self)
 	else:
 		vecinos.free()
 		vecinos = null
-	mundo.add_child(circuito)
-	circuito.montar(self)
 	if not prueba:
 		ajustes.montar()
 		if not get_tree().has_meta(&"tn_ensayo"):
@@ -207,7 +201,7 @@ func _ready():
 		precalentar()
 
 
-## Los argumentos de prueba (--prueba, --historia) solo cuentan en el editor y en los builds de depuración:
+## Los argumentos de prueba (--prueba) solo cuentan en el editor y en los builds de depuración:
 ## el release no trae pruebas/ ni medicion/ y arranca siempre por la portada.
 func depurar(argumento: String) -> bool:
 	return OS.is_debug_build() and argumento in OS.get_cmdline_user_args()
@@ -394,7 +388,6 @@ func interior(p: Vector3) -> bool:
 func _physics_process(dt):
 	if pausa or prueba:
 		return
-	espera = maxf(0, espera - dt)
 	historia.avanzar(dt)
 	if lectura != "" or ui.modo != "":
 		return
@@ -405,12 +398,6 @@ func _physics_process(dt):
 	blanco = nico.apuntar(objetos.mano)
 	hud.foco(blanco)
 	pista()
-	if historia.activo:
-		return
-	if llamada and not final and nico.position.distance_to(Vector3(1, 1, 2)) < 3.75 and espera <= 0:
-		sonido.play_fx("fijo", Vector3(1.18, 1.15, 2.24))
-		hud.aviso(Copy.t("exploracion.suena_fijo"), 2.8)
-		espera = 7
 
 
 ## El prompt de lo que se mira. Un cuerpo sin meta (o con null) no ofrece nada: nunca «null» en pantalla.
@@ -834,6 +821,10 @@ func ver(id: String, titulo: String, contenido: String, textura = null):
 	hud.leer(titulo, contenido, textura)
 
 
+func ronda_completa() -> bool:
+	return leidas.has_all(["auto", "lavabo", "ticket"])
+
+
 func ver_ronda():
 	var texto := Copy.t("exploracion.sergio_dejo_anotado") + "\n\n"
 	for i in [
@@ -842,9 +833,7 @@ func ver_ronda():
 		["lavabo", Copy.t("exploracion.cerrar_canilla_bano")]
 	]:
 		texto += ("[ x ]    " if leidas.has(i[0]) else "[    ]    ") + i[1] + "\n"
-	if llamada:
-		texto += ("[ x ]    " if final else "[    ]    ") + Copy.t("exploracion.atender_fijo_mostrador") + "\n"
-	texto += "\n" + (Copy.t("exploracion.fin_ronda_podes") if final else Copy.t("exploracion.bano_llega_deposito"))
+	texto += "\n" + (Copy.t("exploracion.fin_ronda_podes") if ronda_completa() else Copy.t("exploracion.bano_llega_deposito"))
 	ver("ronda", Copy.t("exploracion.ypn_ronda_madrugada"), texto)
 
 
@@ -885,8 +874,6 @@ func usar(a: CollisionObject3D):
 	if mostrador.accion(objetos.mano, a) != "":
 		mostrador.ejecutar(objetos.mano, a)
 		return
-	if historia.accion(id):
-		return
 	if gomeria.accion(id):
 		return
 	if afueras and afueras.accion(id):
@@ -897,60 +884,25 @@ func usar(a: CollisionObject3D):
 		accion_puerta(id)
 		return
 	leidas[id] = true
-	# Con la historia en curso, las respuestas de la ronda libre no pueden adelantar
-	# la venta, el ticket ni el regreso del Renault: cada objeto dice lo que hay a esa hora.
-	var etapa: String = historia.etapa if historia.activo else "fin"
-	var cargado: bool = etapa not in ["inicio", "intro", "relevo", "turno", "llega", "saludo", "importe", "cargando"]
-	var vendido: bool = cargado and etapa not in ["pico", "patente", "caja"]
-	var pidio: bool = vendido and etapa != "ticket"
-	var volvio: bool = (
-		etapa
-		in [
-			"regresa",
-			"visita",
-			"agua",
-			"termo",
-			"llamada",
-			"perdida",
-			"duda",
-			"espera",
-			"alarma",
-			"golpes",
-			"entrada",
-			"refugio",
-			"fin"
-		]
-	)
 	match id:
 		"caja":
 			sonido.play_fx("caja", pos)
-			hud.aviso(Copy.t("mundo.caja.treinta_super") if vendido else Copy.t("mundo.caja.caja_estaba_cero"))
+			hud.aviso(Copy.t("mundo.caja.treinta_super"))
 		"ticket":
-			if not vendido:
-				hud.aviso(Copy.t("mundo.ticket.todavia_no_habia"))
-				return
 			sonido.play_fx("papel", pos)
-			# En la historia el vale sale a las 01:21; la hora de Mariana aparece recién cuando la pide.
-			var hora := "01:21" if historia.activo else "01:17"
-			var pie := Copy.t("mundo.ticket.pie_alarma") if pidio else Copy.t("mundo.ticket.pie")
-			ver(id, Copy.t("mundo.ticket.titulo"), Copy.t("mundo.ticket.cuerpo", {"hora": hora, "pie": pie}))
+			ver(id, Copy.t("mundo.ticket.titulo"), Copy.t("mundo.ticket.cuerpo", {"hora": "01:17", "pie": Copy.t("mundo.ticket.pie")}))
 		"monitor":
 			if local._crt:
 				ver(
 					id,
 					Copy.t("mundo.monitor.camara_01_playon"),
 					"",
-					circuito.salida if circuito.salida else local._crt.get_texture()
+					local._crt.get_texture()
 				)
 			else:
 				hud.aviso(Copy.t("mundo.monitor.desde_aca_veia"))
 		"auto":
-			if volvio:
-				hud.aviso(Copy.t("mundo.auto.bxr_406_era"), 4.3)
-			elif etapa == "llega":
-				hud.aviso(Copy.t("mundo.auto.recien_entraba_espere"))
-			else:
-				hud.aviso(Copy.t("mundo.auto.renault_9_blanco"))
+			hud.aviso(Copy.t("mundo.auto.renault_9_blanco"))
 		"radio", "radio_volumen":
 			sonido.radio.prendida(not sonido.radio.encendida)
 			radio = sonido.radio.encendida
@@ -981,11 +933,7 @@ func usar(a: CollisionObject3D):
 			hud.aviso(Copy.t("mundo.cafe.doble", {"resto": resto}))
 		"fijo":
 			sonido.play_fx("clic", pos)
-			if llamada:
-				final = true
-				ver(id, Copy.t("exploracion.llamada_entrante"), Copy.t("exploracion.hola_estacion_soy"))
-			else:
-				hud.aviso(Copy.t("exploracion.habia_tono_deje"))
+			hud.aviso(Copy.t("exploracion.habia_tono_deje"))
 		"lavabo":
 			# La primera vez cierra la gotera de la ronda; después la canilla abre y cierra de verdad.
 			var dice: String = utileria.lavabo(a)
@@ -1003,18 +951,11 @@ func usar(a: CollisionObject3D):
 			sonido.play_fx("surtidor", pos)
 			if id == "surtidor1":
 				hud.aviso(Copy.t("mundo.surtidor1.este_no_habia"))
-			elif cargado:
-				hud.aviso(Copy.t("mundo.surtidor1.carga_super"))
 			else:
-				hud.aviso(Copy.t("mundo.surtidor1.visor_dos_estaba"))
+				hud.aviso(Copy.t("mundo.surtidor1.carga_super"))
 		_:
 			# Telemetría: nada respondió a la E sobre este blanco.
 			registro.rechazo(historia, id)
-	if not historia.activo and not llamada and leidas.has("auto") and leidas.has("lavabo") and leidas.has("ticket"):
-		llamada = true
-		espera = 4.4
-		hud.reloj.text = "03:18"
-		hud.aviso(Copy.t("mundo.termine_ronda_tocaba"), 4.1)
 
 
 func salir(reiniciar := false):
@@ -1055,12 +996,6 @@ func apagar_audio_de_prueba():
 func probar():
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	if depurar("--historia"):
-		var prueba_historia = load("res://pruebas/prueba_historia.gd").new()
-		var resultado: bool = await prueba_historia.ejecutar(self)
-		await apagar_audio_de_prueba()
-		get_tree().quit(0 if resultado else 1)
-		return
 	print("INTERACCIONES ", get_tree().get_nodes_in_group("interactivos").size())
 	if DisplayServer.get_name() == "headless":
 		var ensayo = load("res://pruebas/ensayo.gd").new()

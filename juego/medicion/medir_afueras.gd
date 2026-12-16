@@ -2,7 +2,7 @@ extends SceneTree
 ## Mide cuánto cuestan las afueras: ms por cuadro (CPU de la ventana y GPU de la vista) y llamadas de
 ## dibujo de la vista de 576x324, sin vsync, desde el playón y desde afuera.
 ## Con ventana:
-##   "./Jugar Turno Noche.command" --windowed --always-on-top --audio-driver Dummy --script res://medicion/medir_afueras.gd
+##   "./Jugar El Desvío.command" --windowed --always-on-top --audio-driver Dummy --script res://medicion/medir_afueras.gd
 ##   ... -- --sin-afueras     (el mundo de antes, para comparar)
 const PUNTOS := [
 	["playón → campo", Vector3(2, 0, -15), Vector3(10, 1.2, -50)],

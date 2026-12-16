@@ -200,22 +200,12 @@ func ejecutar():
 	tecla(KEY_E)
 	verificar(j.lectura == "", "cerrar la lista")
 
-	# Con la historia en curso a las 00:48, nada adelanta la venta ni el ticket de Mariana.
-	var hist = j.historia
+	# En exploración el ticket sigue la visibilidad física del papel.
 	var leidas_antes: Dictionary = j.leidas.duplicate()
-	hist.activo = true
-	hist.etapa = "turno"
-	hist.calma = 999.0
 	j.local.venta(false, false)
-	j.usar(area("caja"))
-	verificar("en cero" in aviso() and not "cuenta del taller" in aviso(), "la caja no anticipa la venta: " + aviso())
 	verificar(j.local.ticket.collision_layer == 0, "sin vale impreso no hay área de ticket")
 	await mirar(Vector3(-.16, .02, 3.45), j.local.ticket.global_position)
 	verificar(j.blanco != j.local.ticket, "la mira no toma el ticket oculto")
-	j.usar(j.local.ticket)
-	verificar(j.lectura == "" and "Todavía no" in aviso(), "el ticket no se lee antes de imprimirlo")
-	j.usar(area("surtidor2"))
-	verificar(not "15,88" in aviso(), "el surtidor 2 no anticipa la carga: " + aviso())
 	j.playa.carga(1.0)
 	verificar(j.playa._importe.text.ends_with("30.00"), "importe de Mariana en pesos")
 	verificar(j.playa._litros.text.ends_with("15.88"), "litros a $ 1,889")
@@ -230,29 +220,15 @@ func ejecutar():
 		if "740" in n.text:
 			dial = true
 	verificar(dial, "el dial impreso también dice 740")
-	# Después de cobrar: vale con la hora de la impresión y la hora pedida recién desde el favor.
-	hist.etapa = "favor"
 	j.local.venta(true, false)
 	verificar(j.local.ticket.collision_layer == 2, "el vale impreso se puede leer")
-	j.usar(j.local.ticket)
-	verificar(
-		j.lectura == "ticket" and "01:21" in j.hud.parrafo.text and "03:30" in j.hud.parrafo.text,
-		"vale de la historia: " + j.hud.parrafo.text
-	)
-	j.cerrar()
 	j.usar(area("caja"))
 	verificar("cuenta del taller" in aviso(), "la caja recuerda la venta ya hecha")
-	hist.etapa = "tareas"
 	j.usar(area("auto"))
-	verificar(not Copy.t("mundo.auto.bxr_406_era") in aviso(), "el Renault no está de vuelta todavía: " + aviso())
-	hist.etapa = "visita"
-	j.usar(area("auto"))
-	verificar(Copy.t("mundo.auto.bxr_406_era") in aviso(), "a las 03:17 el Renault sí volvió")
-	hist.activo = false
-	hist.etapa = "inicio"
+	verificar(Copy.t("mundo.auto.renault_9_blanco") in aviso(), "descripción del Renault")
 	j.leidas = leidas_antes
 	j.usar(j.local.ticket)
-	verificar("01:17" in j.hud.parrafo.text and "03:30" in j.hud.parrafo.text, "la ronda libre conserva su ticket")
+	verificar(j.lectura == "ticket" and "01:17" in j.hud.parrafo.text and "03:30" not in j.hud.parrafo.text, "vale sin alarma en exploración")
 	j.cerrar()
 
 	# Basura: sacar la bolsa del shop con E y tirarla al contenedor de atrás.
@@ -370,22 +346,6 @@ func ejecutar():
 		not t.obligatorias("turno") and not t.obligatorias() and t.faltan("turno") == ["trapear", "reponer"],
 		"sin trapear falta lo de antes de que venga gente"
 	)
-	# Los avisos de la lista nombran solo lo que falta.
-	var hl = j.historia
-	verificar(
-		hl.objetivo("turno") == Copy.t("objetivo.turno"),
-		"el aviso del turno pide completar la lista de adentro: " + hl.objetivo("turno")
-	)
-	var etapa_antes: String = hl.etapa
-	hl.etapa = "turno"
-	verificar(
-		(
-			hl.recordatorio().begins_with(Copy.t("telefono.recordatorio.antes_gente"))
-			and Copy.t("telefono.recordatorio.nombre.reposicion") in hl.recordatorio()
-		),
-		"Sergio recuerda el piso y la reposición: " + hl.recordatorio()
-	)
-	hl.etapa = etapa_antes
 
 	# Piso: con el trapeador seco y el balde vacío, la ayuda dice el próximo paso y no ofrece [E].
 	var trapo := objeto("trapeador")
@@ -474,7 +434,6 @@ func ejecutar():
 			frotar_hasta(m, 1.7)
 	verificar(t.hecho.trapear, "piso completo: " + t.avance("trapear"))
 	verificar(not t.obligatorias("turno") and t.faltan("turno") == ["reponer"], "Mariana espera la reposición")
-	verificar(j.historia.objetivo("turno") == Copy.t("objetivo.tareas.reponer"), "el turno pide reponer")
 	o.soltar()
 
 	# Reposición: levantar una sola caja y llenar cada sector de un clic o con E.
@@ -527,28 +486,6 @@ func ejecutar():
 	verificar(t.caja.get_meta("nombre") == Copy.t("objeto.caja_vacia"), "caja vacía al final")
 	o.soltar()
 	verificar(t.hecho.reponer, "reposición completa")
-	verificar(
-		j.historia.objetivo("tareas") == Copy.t("objetivo.tareas.tanques"),
-		"con la reposición hecha el aviso pide solo los tanques"
-	)
-	var etapa_r: String = j.historia.etapa
-	j.historia.etapa = "tareas"
-	verificar(
-		j.historia.recordatorio().begins_with(Copy.t("telefono.recordatorio.antes_cerrar.tanques")),
-		"Sergio recuerda solo los tanques: " + j.historia.recordatorio()
-	)
-	verificar(
-		(
-			not Copy.t("objetivo.tareas.reponer") in j.historia.recordatorio()
-			and not "reponer" in j.historia.recordatorio()
-		),
-		"Sergio ya no nombra la reposición: " + j.historia.recordatorio()
-	)
-	j.historia.etapa = etapa_r
-	verificar(
-		j.historia.aviso_atraso(165) == Copy.t("tareas.atraso.0245.aviso.tanques"),
-		"a las tres menos cuarto Nico nombra solo los tanques: " + j.historia.aviso_atraso(165)
-	)
 
 	# Playón y baño: decorado. Ni papeles, ni toalleros, ni portarrollo, ni jabonera ofrecen nada.
 	for id in ["papel_suelo", "toallero1", "toallero2", "portarrollo", "jabonera"]:
@@ -632,24 +569,6 @@ func ejecutar():
 	await mirar(Vector3(6.2, .02, 3.0), t.PLANILLA)
 	verificar(ayuda() == "Planilla de tanques", "con todo anotado la planilla no ofrece [E]: " + ayuda())
 	verificar(t.obligatorias() and t.cuantas() == 4, "obligatorias hechas")
-	verificar(
-		j.historia.objetivo("tareas") == Copy.t("objetivo.tareas.listo"),
-		"con la lista entera el aviso no manda a revisar nada: " + j.historia.objetivo("tareas")
-	)
-	var hc = j.historia
-	var et_c: String = hc.etapa
-	var cli_c: String = hc.cliente
-	hc.etapa = "tareas"
-	for falta in ["Faltaba", "reponer", "tanques"]:
-		verificar(not falta in hc.objetivo("tareas"), "con la lista entera el aviso no dice que falta " + falta)
-	verificar(
-		hc.recordatorio() == Copy.t("telefono.recordatorio.listo"),
-		"con la lista entera Sergio no pide nada: " + hc.recordatorio()
-	)
-	hc.cliente = "cobrar"
-	verificar(hc.objetivo("tareas") == "", "con la lista entera y el camionero en la ventanilla el aviso calla")
-	hc.cliente = cli_c
-	hc.etapa = et_c
 	verificar("x  Tanques" in t._papel_lista.text, "la lista se tacha")
 
 	# Guardar y retomar: avance parcial, sin sustos, avisos, tildes nuevos ni reloj.

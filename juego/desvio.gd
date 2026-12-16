@@ -1,5 +1,5 @@
 extends Node
-## Episodio 02. Conserva la interfaz del director original para el HUD, los sistemas físicos y el archivo.
+## Director de El Desvío. Comparte el HUD y los sistemas físicos con la exploración libre.
 const Copy = preload("res://copy.gd")
 const Autos = preload("res://desvio_auto.gd")
 const HORAS := {
@@ -125,7 +125,7 @@ func guardar():
 	if despedida != "":
 		d.fase = despedida
 		d.paso = "revisar" if despedida == "comprobar" else "cliente"
-	# El autoguardado de este episodio nunca pisa el original.
+	# Conservamos el sufijo histórico para cargar las partidas anteriores.
 	cfg.set_value("ruta", "partida", d)
 	var nombre := ProjectSettings.globalize_path(archivo())
 	if cfg.save(nombre + ".tmp") != OK or DirAccess.rename_absolute(nombre + ".tmp", nombre) != OK:
@@ -1308,7 +1308,7 @@ func atender():
 			hablar(
 				"ruta_clio",
 				"mariana",
-				Copy.t("ruta2.turno_noche"),
+				Copy.t("ruta2.bocinazos"),
 				[Copy.t("turno24.ruta") if ruta.corregido else Copy.t("ruta2.dar_clio"), _por_kiosco()]
 			)
 	elif paso == "dar_parte":

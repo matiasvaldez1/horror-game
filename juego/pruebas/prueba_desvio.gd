@@ -121,6 +121,10 @@ func escena():
 
 
 func empezar(continuar: bool):
+	var opciones := [Copy.t("desvio.inicio"), Copy.t("portada.explorar_estacion"), Copy.t("portada.ajustes"), Copy.t("portada.creditos"), Copy.t("portada.salir")]
+	if d.guardada():
+		opciones.push_front(Copy.t("desvio.continuar"))
+	ver(j.ui.opciones == opciones, "la portada solo ofrece El Desvío y las herramientas de desarrollo")
 	var idx: int = j.ui.opciones.find(Copy.t("desvio.continuar") if continuar else Copy.t("desvio.inicio"))
 	ver(idx >= 0, "opción de portada")
 	if idx < 0:
@@ -423,7 +427,7 @@ func probar():
 		print("Final ", d.final)
 		for i in 5:
 			d.seguir()
-		ver(j.ui.modo == "final" and not d.guardada(), "fin sin pisar el archivo de Turno Noche")
+		ver(j.ui.modo == "final" and not d.guardada(), "fin sin punto de reanudación")
 		await j.apagar_audio_de_prueba()
 		if fallos:
 			break

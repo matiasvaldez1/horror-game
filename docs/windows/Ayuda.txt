@@ -22,23 +22,22 @@ Cerrá el juego. Presioná Win + R, pegá esta ruta y apretá Enter.
 
 %APPDATA%\Godot\app_userdata\Turno Noche
 
-El nombre de la carpeta es el mismo para los dos episodios.
+La carpeta conserva su nombre histórico para reconocer partidas anteriores.
   turno02.cfg.desvio   El Desvío
-  turno02.cfg          Turno Noche
   ajustes.cfg          preferencias de esta PC
   ritmo.csv            registro local de tiempos y eventos de la partida
 
 Para retomar en otra PC, abrí y cerrá el juego allí una vez. Hacé una copia
-de respaldo de sus partidas si ya existían. Con el juego cerrado, copiá los
-archivos de los episodios desde la PC anterior a la misma carpeta de destino.
+de respaldo de sus partidas si ya existían. Con el juego cerrado, copiá el archivo
+turno02.cfg.desvio desde la PC anterior a la misma carpeta de destino.
 Desde macOS, el origen es ~/Library/Application Support/Godot/app_userdata/Turno Noche/
 Los ajustes de pantalla conviene configurarlos de nuevo en la otra PC.
 
 El juego guarda puntos de reanudación. Al terminar El Desvío se elimina el
-punto de ese episodio. Empezar una partida nueva reemplaza la anterior.
+punto de reanudación. Empezar una partida nueva reemplaza la anterior.
 
 SI ENCONTRÁS UN PROBLEMA
-Anotá la versión, el episodio, la hora del reloj del juego y qué estabas
+Anotá la versión, la hora del reloj del juego y qué estabas
 haciendo. Podés adjuntar una captura de pantalla de Windows.
 Si el juego se cierra, revisá si hay un archivo logs\godot.log dentro de la
 carpeta de guardado. Revisá su contenido antes de compartirlo.

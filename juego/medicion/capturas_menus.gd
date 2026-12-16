@@ -1,6 +1,6 @@
 extends SceneTree
 ## Revisión visual de menús. Desde la raíz, con Godot y sin usar la partida real:
-## "./Jugar Turno Noche.command" --windowed --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 --script res://medicion/capturas_menus.gd
+## "./Jugar El Desvío.command" --windowed --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 --script res://medicion/capturas_menus.gd
 ## Cambiar el destino con -- --salida /tmp/menus-ancho
 const Copy = preload("res://copy.gd")
 var salida := "/tmp/bmenus"
@@ -60,13 +60,8 @@ func ejecutar():
 	var ui = j.ui
 	var h = j.hud
 	var a = j.ajustes
-	verificar(ui.modo == "inicio" and not ui.reanudable, "portada sin partida")
+	verificar(ui.modo == "inicio", "portada sin partida")
 	await foto("01_portada")
-	ui.retomar = Copy.t("portada.retomar", {"hora": "03:12"})
-	ui.portada(true)
-	verificar(ui.opciones.has(ui.retomar), "opción de retomar")
-	ui.apuntar(ui.opciones.find(ui.retomar))
-	await foto("02_retomar")
 	ui.creditos()
 	verificar(ui.ficha == "creditos", "créditos")
 	await foto("03_creditos")

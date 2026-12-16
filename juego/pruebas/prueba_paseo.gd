@@ -152,9 +152,9 @@ func llamada():
 	verificar(not p.atiende(), "llamada anticipada")
 	p.paso(1.1)
 	verificar(p.atiende() and p.timbres == 1, "no sonó el fijo")
-	j.llamada = true
+	j.historia.llama = "ocupado"
 	verificar(not p.atiende(), "pisa una llamada de la historia")
-	j.llamada = false
+	j.historia.llama = ""
 	usar("fijo")
 	await contestar("paseo_llamada", 1)
 	verificar(p.estado == "manana" and j.ui.modo == "" and p.sobre.visible, "rechazar bloqueó la partida")
@@ -290,7 +290,6 @@ func probar():
 	j.historia.jugar()
 	j.poner_pausa(false)
 	p = j.paseo
-	var h = j.historia
 	await inventario()
 	if DisplayServer.get_name() != "headless":
 		var prev: Array = p.bolsillos.duplicate()
@@ -312,22 +311,10 @@ func probar():
 	tecla(KEY_I)
 	for tarea in ["basura", "reponer", "trapear"]:
 		j.tareas.resolver(tarea)
-	h.activo = true
-	h.fijar_hora("01:24")
-	h.etapa = "descanso"
-	h.tramo = 1
-	verificar(not p.libre(), "salida antes de estacionar")
-	h.tramo = 2
-	verificar(p.libre(), "no se puede salir durante el descanso")
-	h.ronda()
-	verificar("Elvira" in j.hud.parrafo.text and "Tanques" in j.hud.parrafo.text, "faltan tareas o encargo")
-	await captura("ronda")
-	j.cerrar()
 	await pedalear()
 	await entregar()
 	j.objetos.reiniciar()
 	verificar(p.bolsillos == [null, null], "el reinicio deja copias en los bolsillos")
-	verificar(h.etapa == "descanso" and j.ui.modo == "", "el encargo adelantó la historia")
 	await j.apagar_audio_de_prueba()
 	for k in [&"tn_partida", &"tn_ritmo", &"tn_archivo_ajustes"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(get_meta(k)))

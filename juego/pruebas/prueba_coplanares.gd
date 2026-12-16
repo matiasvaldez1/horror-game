@@ -2,7 +2,7 @@ extends SceneTree
 ## Caras coplanares (titileo de z-fighting): dos mallas distintas con caras paralelas, mirando para el
 ## mismo lado, a menos de TOLERANCIA y que se pisan en más de AREA_MIN. Mira cada caja suelta (arranca
 ## con --sin-fundir) y los carteles de texto como el rectángulo que ocupan.
-##   "./Jugar Turno Noche.command" --headless --script res://pruebas/prueba_coplanares.gd -- --sin-fundir
+##   "./Jugar El Desvío.command" --headless --script res://pruebas/prueba_coplanares.gd -- --sin-fundir
 ## Opciones: --ocultos (también lo que está oculto al cargar: lo de las 03:12, la gente, los carteles
 ## que se prenden), --todo (lista cada par, no solo los primeros 40).
 const TOLERANCIA := .002

@@ -60,7 +60,6 @@ func ejecutar():
 	await pisadas()
 	trafico()
 	await madrugada()
-	await musica()
 	salida()
 	await j.apagar_audio_de_prueba()
 	print("SONIDO | fallos ", fallos)
@@ -267,26 +266,6 @@ func madrugada():
 	h.etapa = "turno"
 	h.activo = false
 
-
-## A las 03:12 no hay capa ni golpe antes de ver que el Renault no está; la alarma no trae el latido antes.
-func musica():
-	s.cuerpos.clear()
-	h.etapa = "partida"
-	h.ambientar("partida")
-	verificar(s.capa_activa() == "", "partida sin capa de tensión")
-	verificar("golpe_tension" not in s.cuerpos, "partida sin golpe")
-	h.etapa = "monitor"
-	h.ambientar("monitor")
-	verificar(s.capa_activa() == "tension_drone", "la capa entra con el monitor")
-	h.tocando = true
-	h.etapa = "alarma"
-	h.ambientar("alarma")
-	verificar("latido_rapido" not in s.cuerpos, "el latido no se adelanta a la alarma")
-	await create_timer(2.0).timeout
-	verificar("latido_rapido" in s.cuerpos, "el latido llega después de la alarma")
-	h.tocando = false
-	h.etapa = "inicio"
-	s.tension("")
 
 
 func salida():

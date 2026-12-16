@@ -1,5 +1,5 @@
 MADRUGADA — Historias de terror argentinas
-Episodio 02 — El desvío · Demo {version}
+El Desvío · Demo {version}
 ====================================================
 
 Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006.
@@ -7,8 +7,8 @@ Arrancás por la mañana. Sergio tiene un sobre para llevar a El Tala.
 A la tarde pasa por la estación un hombre de chaleco. Te pide un favor.
 
 Elegí Empezar para jugar El desvío. Si ya empezaste, elegí Continuar El desvío.
-Empezar reemplaza el progreso de ese episodio. El original sigue en 01 / Turno Noche.
-Los episodios incluyen amenazas, desapariciones, acoso y violencia de pareja.
+Empezar reemplaza la partida anterior.
+La historia incluye amenazas y desapariciones.
 Hay destellos de luz y sonidos repentinos.
 
 
@@ -45,14 +45,13 @@ macOS:    ~/Library/Application Support/Godot/app_userdata/Turno Noche/
 Windows:  %APPDATA%\Godot\app_userdata\Turno Noche\
 
   turno02.cfg.desvio   último paso de El desvío
-  turno02.cfg          partida de Turno Noche
   ajustes.cfg   tus ajustes
   ritmo.csv     cuánto tardaste en cada tramo, qué viste y dónde te trabaste.
                 No tiene datos personales y no se envía solo. Si querés
                 ayudarnos, adjuntalo con tu opinión.
 
 Al retomar El desvío podés volver a la estación con la bici. Las decisiones
-quedan guardadas. Cuando terminás el episodio, se borra su punto de reanudación.
+quedan guardadas. Cuando terminás la historia, se borra su punto de reanudación.
 
 
 CRÉDITOS

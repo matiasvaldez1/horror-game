@@ -1520,8 +1520,7 @@ func cuerpo(id: String) -> void:
 	cuerpos.append(id)
 
 
-## El episodio 01 conserva su arranque de una sola pasada. La visita del 02
-## lleva el bucle del tránsito bajo el capot hasta frenar, incluso si espera a Nico.
+## La visita lleva el bucle del tránsito bajo el capot hasta frenar, incluso si espera a Nico.
 func motor_visita(coche: Node3D, pesado: bool) -> AudioStreamPlayer3D:
 	var motor := bucle("camion" if pesado else "auto", coche, -13., RADIOS.motor)
 	motor.bus = canal_de("motor")

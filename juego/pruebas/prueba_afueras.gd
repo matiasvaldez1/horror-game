@@ -539,32 +539,18 @@ func ejecutar():
 		await foto("lechuza", Vector3(111.9, 0, 113.3), Vector3(110.1, 1.2, 114.4))
 		await foto("tanque", Vector3(102.6, 0, -59.4), Vector3(104.2, 1.1, -60.8))
 	print("  %.1f s  9. Retomar a las 03:12" % (Time.get_ticks_msec() / 1000.0))
-	# 9. Los hallazgos cruzan el guardado de las 03:12: retomar no vuelve la cuenta a cero.
-	var h = j.historia
-	h.ensayo = false
-	h.partida = "user://prueba_afueras_%d_partida.cfg" % OS.get_process_id()
-	h.guardar()
-	var datos := ConfigFile.new()
-	verificar(
-		datos.load(h.partida) == OK and (datos.get_value("noche", "hallazgos", []) as Array).size() == 10,
-		"el guardado no tiene los hallazgos"
-	)
+	var hallazgos: Array = af.estado()
 	af.hallados.clear()
-	h.tarde()
+	af.restaurar(hallazgos)
 	await process_frame
 	verificar(af.cuenta() == "10/10", "al retomar la cuenta quedó en " + af.cuenta())
 	verificar(af._avisos.get("todos", 0.0) == INF, "al retomar, el aviso de los diez podría repetirse")
-	datos.set_value("noche", "hallazgos", ["af_walkman", "af_lechuza", "no_existe"])
-	datos.save(h.partida)
-	h.tarde()
+	af.restaurar(["af_walkman", "af_lechuza", "no_existe"])
 	await process_frame
 	verificar(af.cuenta() == "2/10", "al retomar con dos hallazgos la cuenta quedó en " + af.cuenta())
-	datos.erase_section_key("noche", "hallazgos")
-	datos.save(h.partida)
-	h.tarde()
+	af.restaurar([])
 	await process_frame
 	verificar(af.cuenta() == "0/10", "un guardado viejo sin hallazgos dejó " + af.cuenta())
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(h.partida))
 	print("PRUEBA AFUERAS ", "OK" if fallos == 0 else "FALLÓ")
 	print("fallos: ", fallos)
 	await j.apagar_audio_de_prueba()

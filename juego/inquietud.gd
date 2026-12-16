@@ -361,7 +361,6 @@ func estimulo() -> bool:
 		or h.cliente not in ["", "listo"]
 		or h.calma > 32.0
 		or j.tareas.frotando
-		or (h.etapa == "descanso" and (h.tramo != 2 or h.reloj - h.marca > h.piso("descanso") - 18.0))
 		or j.playa.moviendo
 		or j.objetos.sorbiendo()
 	)

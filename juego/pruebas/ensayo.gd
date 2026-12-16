@@ -127,8 +127,8 @@ func ejecutar(turno) -> bool:
 	ir(3.4, 2.61)
 	ir(2.28, 3.62)
 	ir(1.21, 3.62)
-	verificar(juego.llamada, "fijo disponible")
+	verificar(juego.ronda_completa(), "ronda completa")
 	usar("fijo")
-	verificar(juego.final, "fin de ronda")
-	print("PRUEBA | recorrido y llamada | errores: ", errores)
+	verificar(juego.lectura == "", "fijo libre al terminar la ronda")
+	print("PRUEBA | recorrido y ronda | errores: ", errores)
 	return errores == 0

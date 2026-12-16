@@ -17,7 +17,6 @@ Las cifras de referencia vienen de la memoria de la época y de la cobertura per
 |---|---|---|---|
 | Súper $ 1,889/L, gasoil $ 1,439/L | `playa.gd` (`PRECIO_SUPER`, `PRECIO_GASOIL`), `cartel.surtidor_precio` | Dentro del rango de pizarra de 2006 | Estimación verosímil. Se mantiene. |
 | Treinta de súper: 15,88 L, $ 30,00 | `mundo.ticket.cuerpo`, `mariana.chapa`, `mundo.surtidor1.carga_super` | 30 / 1,889 = 15,88 | Cierra. |
-| Derbi y Cola-Coca 1,5 L: $ 6,70; paga con $ 10 y recibe $ 3,30 | `episodio.gd` (`PRECIO`), `camionero.*` | Atado barato alrededor de $ 2,70 a $ 3,00 más gaseosa de 1,5 L en shop de ruta alrededor de $ 3,70 a $ 4,00 | Estimación verosímil, con el recargo de estación. Se mantiene. |
 | Gomería: parche $ 8, cámara $ 25, balanceo $ 6 | `cartel.pizarra_gomeria`, `carteles.py` | Gomería rural de 2006: parche de auto entre $ 5 y $ 10, balanceo por rueda entre $ 5 y $ 8, cámara entre $ 20 y $ 35 | Estimación verosímil. Se mantiene. |
 | Pizarra vieja: cubierta 13 a $ 45 | `carteles.py` (lo borrado) | Cubierta usada de rodado 13. Una nueva costaba alrededor de $ 90 a $ 120 | Verosímil como usada. Se mantiene. |
 | Libro de Tito: «Debe $ 40», «parche … $ 8» | `gomeria.sabado_11_mendez` | Saldo adeudado de dos recapadas y el mismo precio de parche que la pizarra | Cierra con la pizarra. |

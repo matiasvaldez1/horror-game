@@ -6,7 +6,7 @@ PARA JUGAR
 1. Clic derecho sobre el ZIP y elegí "Extraer todo".
 2. Abrí la carpeta extraída y hacé doble clic en "El Desvío.exe".
 3. Elegí "Empezar". Si ya tenés una partida, usá "Continuar El desvío".
-   Empezar de nuevo reemplaza el progreso de ese episodio.
+   Empezar de nuevo reemplaza la partida anterior.
 
 No hace falta instalar Godot ni tener Internet. Usá teclado y mouse.
 El ejecutable incluye los recursos. No hace falta un archivo .pck aparte.
@@ -20,8 +20,7 @@ WASD     Caminar             Mouse    Mirar
 E / clic Interactuar         Esc      Pausa y ajustes
 Shift    Apurar el paso      F11      Pantalla completa
 
-El episodio original está en "01 / Turno Noche". Cada episodio guarda
-su propio progreso. Hay destellos, sonidos repentinos y escenas de amenaza.
+Hay destellos, sonidos repentinos y escenas de amenaza.
 
 MÁS INFORMACIÓN EN LA CARPETA docs
   Controles.txt  Teclas, objetos, bicicleta y ajustes.
