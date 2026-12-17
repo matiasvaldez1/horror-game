@@ -149,7 +149,7 @@ func ejecutar():
 		j.nico.position = pie
 		d.avanzar(18.0)
 		verificar(d.fase == "aviso", "esperar a que esté en el shop")
-	j.nico.position = Vector3(-1.44, 0, -2.9)
+	j.nico.position = Vector3(1.44, 0, -2.9)
 	d.avanzar(.1)
 	verificar(d.fase == "amenaza", "la amenaza arranca al entrar al shop")
 	await iniciar()

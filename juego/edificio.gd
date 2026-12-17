@@ -15,6 +15,8 @@ const TUBO = "#e0fff2"
 const LUZ_TUBO = "#bde3e2"
 const TUBO_VIEJO = "#eef6e2"
 const LUZ_VIEJA = "#cfe0d4"
+## Centro de la ventanilla de atención nocturna (bandeja en mostrador.gd, actores en desvio_actores.gd).
+const VENTANILLA_X := 1.48
 var g
 var sin_luz := false
 var tubos_shop: Array[Dictionary] = []
@@ -98,7 +100,8 @@ func build(helper):
 	muro(11.94, -1, .2, false)
 	muro(-3.62, -4, 2.83, false)
 	frente()
-	puerta("frente", Vector3(-.73, 0, -4), 1.46, 0, "vidrio", Copy.t("mundo.puerta.entrada"))
+	# La hoja del frente corre hacia la izquierda: el paño de la derecha tiene la ventanilla y su bandeja.
+	puerta("frente", Vector3(-.73, 0, -4), 1.46, 0, "vidrio", Copy.t("mundo.puerta.entrada"), -1)
 	puerta("servicio", Vector3(8.55, 0, 2.7), 1.4, PI / 2, "chapa", Copy.t("mundo.puerta.servicio"))
 	puerta("bano", Vector3(10.63, 0, -1), 1.2, 0, "madera", Copy.t("mundo.puerta.bano"), -1)
 	g.box(self, Vector3(5, 2.84, 2.6), Vector3(.19, .94, 1.6), REVOQUE, true)
@@ -192,9 +195,16 @@ func frente():
 				continue
 			bordes[borde] = true
 			g.box(self, Vector3(borde, 1.44, -4), Vector3(.065, 2.14, .13), MARCO)
-	g.label(self, Copy.t("cartel.ventanilla"), Vector3(-1.48, 1.03, -3.945), .84, "#f2d4af")
-	g.box(self, Vector3(-1.48, .92, -4), Vector3(1.34, .06, .45), MARCO)
-	g.action(self, Vector3(-1.48, 1.34, -4), Vector3(1.21, .8, .24), "ventana", Copy.t("mundo.accion.mirar_ventanilla"))
+	# La ventanilla de la noche va en el paño de la derecha de la puerta, del lado del freezer.
+	g.label(self, Copy.t("cartel.ventanilla"), Vector3(VENTANILLA_X, 1.03, -3.945), .84, "#f2d4af")
+	g.box(self, Vector3(VENTANILLA_X, .92, -4), Vector3(1.34, .06, .45), MARCO)
+	g.action(
+		self,
+		Vector3(VENTANILLA_X, 1.34, -4),
+		Vector3(1.21, .8, .24),
+		"ventana",
+		Copy.t("mundo.accion.mirar_ventanilla")
+	)
 
 
 # Esmalte saltado al pie y óxido que baja de las nervaduras. La textura viaja con la hoja.
@@ -268,6 +278,17 @@ func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String,
 		g.box(hoja, Vector3(tirador, 1.09, lado * .086), Vector3(.041, .37, .065), "#d9b982")
 	# Chapa y herrajes viajan juntos. Las colisiones, el vidrio y el área quedan aparte.
 	g.fundir(hoja)
+	# Burletes en las dos jambas y umbral de aluminio: la hoja corre por fuera del muro y por la rendija
+	# que quedaba entre su canto y el marco se veía la noche de costado (y el piso de afuera por abajo).
+	# El burlete va del marco hasta medio milímetro adentro del canto de la hoja: con una luz de dos
+	# milímetros, de costado se veía una raya de noche a todo lo alto de la jamba.
+	var mitad := .0425 if tipo == "vidrio" else .0575
+	var hasta := absf(hoja.position.z) - mitad + .0005
+	var burlete := signf(hoja.position.z) * (hasta + .03) * .5
+	for x in [0.0, ancho]:
+		g.box(base, Vector3(x, 1.18, burlete), Vector3(.05, 2.3, hasta - .03), MARCO)
+	if tipo == "vidrio":
+		g.box(base, Vector3(centro, .011, hoja.position.z), Vector3(ancho + .04, .022, .2), "#8f948f")
 	var a = g.action(
 		hoja,
 		Vector3(centro, 1.17, 0),

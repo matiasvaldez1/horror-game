@@ -57,7 +57,7 @@ const PISO := -0.003
 const ZONA_CHARCOS := Rect2(-8, -14, 16, 10)
 const CHARCOS_GRANDES := [Rect2(.1, -7.2, 3.0, 1.9), Rect2(-1.5, -12.7, 2.3, 3.3)]
 ## Neón de la vidriera: dentro del paño grande del frente, colgado del travesaño.
-const NEON := Vector3(1.84, 1.86, -3.93)
+const NEON := Vector3(-1.84, 1.86, -3.93)
 const ROJO_NEON := Color(3.4, .42, .5)
 const AZUL_NEON := Color(.42, 1.5, 3.4)
 const APAGADO := Color(.2, .07, .08)

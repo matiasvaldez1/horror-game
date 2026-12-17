@@ -80,7 +80,7 @@ func ejecutar():
 	await foto("shop")
 	vista(Vector3(-.2, 1.7, 3.1), Vector3(-.56, 1.76, -4))
 	await foto("vidrio")
-	vista(Vector3(-1.46, 1.7, -1.95), Vector3(-1.51, 2.08, -4))
+	vista(Vector3(1.46, 1.7, -1.95), Vector3(1.51, 2.08, -4))
 	await foto("banderas")
 	var a: Node3D = j.playa.coche
 	j.playa.estacionar("dos")

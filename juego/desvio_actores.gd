@@ -5,10 +5,10 @@ const Personas = preload("res://personas.gd")
 const Copy = preload("res://copy.gd")
 const SERGIO := Vector3(.3, 0, 1.15)
 const PLAYA := Vector3(4.4, 0, -7.05)
-const VIDRIO := Vector3(-1.46, 0, -4.61)
-# Paño a la derecha de la entrada, lejos de la ventanilla y del lugar de la bici.
-const PANO := Vector3(.97, 0, -4.59)
-const NUDILLOS := Vector3(1.18, 1.47, -4.07)
+const VIDRIO := Vector3(1.46, 0, -4.61)
+# Paño a la izquierda de la entrada, lejos de la ventanilla y del lugar de la bici.
+const PANO := Vector3(-.97, 0, -4.59)
+const NUDILLOS := Vector3(-1.18, 1.47, -4.07)
 const PUERTA := Vector3(-.12, 0, -4.55)
 const LATERAL := Vector3(9.18, 0, 2.)
 # El hueco entre el baño y el depósito tiene sólo un metro de ancho.
@@ -21,11 +21,11 @@ const RODEO := [
 const SITIOS := {
 	"familia": Vector3(4.46, 0, -7.39),
 	"clio": Vector3(3.92, 0, -6.32),
-	"matrimonio": Vector3(-1.28, 0, -4.72),
-	"ruben": Vector3(-1.57, 0, -4.55),
-	"aviso": Vector3(-1.22, 0, -4.9),
-	"amenaza": Vector3(-1.96, 0, -4.57),
-	"decision": Vector3(-1.96, 0, -4.57),
+	"matrimonio": Vector3(1.28, 0, -4.72),
+	"ruben": Vector3(1.57, 0, -4.55),
+	"aviso": Vector3(1.22, 0, -4.9),
+	"amenaza": Vector3(1.96, 0, -4.57),
+	"decision": Vector3(1.96, 0, -4.57),
 }
 const CAJA := ["manana", "pueblo", "regreso", "turno", "relevo"]
 const VISITAS := {
@@ -370,7 +370,7 @@ func _en_el_pano(dt: float):
 	if _reloj < 1.95:
 		return
 	_gente.mirar(_id, null)
-	_gente.andar(_id, [Vector3(.58, 0, -4.88), Vector3(-1.31, 0, -4.93), _destino()], 1.66, 0.)
+	_gente.andar(_id, [Vector3(-.58, 0, -4.88), Vector3(1.31, 0, -4.93), _destino()], 1.66, 0.)
 	_gente._actores[_id].area.collision_layer = 0
 	estado = "camina"
 
@@ -465,7 +465,7 @@ func presionar():
 	_gente.vigilar(_id, null, false)
 	_gente.mirar(_id, null)
 	_gente.reposo(_id, "", 0.)
-	_gente.andar(_id, [Vector3(-1.46, 0, -4.84), Vector3(-.47, 0, -4.76), PUERTA], 1.16, 0.)
+	_gente.andar(_id, [Vector3(1.46, 0, -4.84), Vector3(.47, 0, -4.76), PUERTA], 1.16, 0.)
 	_gente._actores[_id].area.collision_layer = 0
 
 
@@ -746,7 +746,7 @@ func _process(dt: float):
 				estado = "al_vidrio" if _visita == "amenaza" else "camina"
 				_reloj = 0
 				var apuro: float = j.clima.intensidad if _id != "hombre" else 0.
-				var paso: float = {"ruben": 2.25, "clio": 1.88, "matrimonio": 1.28, "amenaza": 1.26}.get(_visita, 1.52)
+				var paso: float = {"ruben": 2.25, "clio": 1.88, "matrimonio": 1.28, "amenaza": 1.4}.get(_visita, 1.52)
 				_gente.andar(_id, _camino(true), paso, -.65 if _visita in A_CARGAR else 0.0, apuro)
 				_gente._actores[_id].area.collision_layer = 0
 		"espera":

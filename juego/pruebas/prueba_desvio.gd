@@ -66,7 +66,7 @@ func tiempo(s: float):
 
 
 func visita(f: String):
-	j.nico.position = Vector3(-1.44, 0, -2.9)
+	j.nico.position = Vector3(1.44, 0, -2.9)
 	for n in 65:
 		if d.fase == f and d.elenco.listo():
 			break
@@ -437,7 +437,8 @@ func probar():
 		tiempo(3)
 		usar("fijo")
 		resp()
-		tiempo(6)
+		# Desde el auto hasta la ventanilla, que está del otro lado de la puerta.
+		tiempo(8)
 		ver(d.paso == "reencuentro" and not d.alba.entrando, "llegó Sergio")
 		usar("ventana")
 		resp(caso % 2)

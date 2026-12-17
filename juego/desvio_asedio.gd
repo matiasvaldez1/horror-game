@@ -3,10 +3,12 @@ extends RefCounted
 ## Nico mire otra cosa. El director decide cuándo mostrar las consecuencias.
 const Copy = preload("res://copy.gd")
 const ID := "hombre"
-const HOJA := Vector3(.86, 1.04, 2.6)
+## La planilla colgada en la pared de atrás de la caja (episodio.gd PLANILLA).
+const HOJA := Vector3(1.25, 1.5, 4.9)
 const UMBRAL := Vector3(9.18, 0., 2.)
 const ENTRADA := [UMBRAL, Vector3(7.3, 0, 2.1), Vector3(5.6, 0, 2.55), Vector3(4.35, 0, 2.56)]
-const CAJA := [Vector3(2.6, 0, 3.28), Vector3(1.04, 0, 3.14)]
+# Se para frente a la mesada del mate, de cara a la planilla: más cerca, la mesada le traba los pies.
+const CAJA := [Vector3(2.6, 0, 3.28), Vector3(1.25, 0, 3.85)]
 # Del lado de la punta del mostrador se abren dos corredores. Los giros se
 # hacen acá para que no atraviese la góndola al seguir un ruido.
 const ESQUINA := Vector3(2.72, 0, 2.55)
@@ -72,8 +74,9 @@ func esconder(animar: bool):
 		return
 	_j.sonido.play_fx("papel", HOJA)
 	_papel = _hoja.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
-	_papel.tween_property(_hoja, "position", _origen + Vector3(-.67, .014, -.13), .16)
-	_papel.tween_property(_hoja, "position", _origen + Vector3(-1.31, .004, -.33), .16)
+	# Nico la descuelga del clavo y la baja hasta abajo de la caja.
+	_papel.tween_property(_hoja, "position", _origen + Vector3(0, -.06, -.22), .16)
+	_papel.tween_property(_hoja, "position", _origen + Vector3(0, -.62, -.4), .16)
 	_papel.tween_callback(_hoja.hide)
 
 
@@ -323,7 +326,7 @@ func _ir_a_caja():
 	_avance = 0.
 	_cambiar("busca")
 	_gente.mirar(ID, HOJA)
-	_andar(puntos, 2.15 if detectado else 1.53, -2.85)
+	_andar(puntos, 2.15 if detectado else 1.53, 0.)
 
 
 func _avanzar_adentro(dt: float):

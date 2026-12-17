@@ -152,7 +152,7 @@ func build(juego, objetos):
 		mate, Vector3(-.008, .04, 0), 6, .9, Color(.93, .95, .96, .1), .011, Vector3.UP * .05, Vector3.UP, 18, .03, .08
 	)
 	termo = o.nuevo(
-		"termo", "termo", Vector3(.66, 1.014, 2.05), "simple", Vector3(.045, .3, .045), "#a19d8d", .8, "plastico"
+		"termo", "termo", Vector3(.1, 1.014, 2.14), "simple", Vector3(.045, .3, .045), "#a19d8d", .8, "plastico"
 	)
 	g.cyl(termo, Vector3(0, -.13, 0), .048, .05, "#292320", 12)
 	g.cyl(termo, Vector3(0, .12, 0), .047, .04, "#c4bda5", 12)
@@ -161,7 +161,7 @@ func build(juego, objetos):
 	yerba = o.nuevo(
 		"yerba",
 		Copy.t("objeto.paquete_yerba"),
-		Vector3(.62, 1.014, 2.42),
+		Vector3(-.04, 1.014, 2.42),
 		"caja",
 		Vector3(.11, .2, .07),
 		"#d8c85a",
