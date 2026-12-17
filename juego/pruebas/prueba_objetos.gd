@@ -587,7 +587,7 @@ func ejecutar():
 	verificar(absf(j.nico.cam.fov - j.nico.campo_visual) < 1.5, "volver al campo visual")
 
 	# Un golpe cerca del hombre lo da vuelta a mirar a Nico, pero después lo suelta: la historia manda.
-	j.gente.ubicar("hombre", Vector3(-1.46, 0, -4.61), 0.0)
+	j.gente.ubicar("hombre", Vector3(1.46, 0, -4.61), 0.0)
 	var hombre = j.gente._actores["hombre"]
 	o._reaccion(Vector3(-1.4, 1.5, -4.0), 1.0)
 	await segundos(3.2)

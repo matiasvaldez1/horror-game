@@ -282,7 +282,7 @@ func ejecutar():
 	await segundos(2.0)
 	var v: RigidBody3D = u.vaso
 	verificar(
-		v.global_position.distance_to(u.VASO) < .12 and v.global_position.y > 1.1,
+		v.global_position.distance_to(u.VASO) < .12 and v.global_position.y > u.VASO.y,
 		"el vasito queda en la bandeja: " + str(v.global_position)
 	)
 	verificar(v.sleeping or v.linear_velocity.length() < .02, "el vasito no tiembla en la bandeja")
@@ -290,7 +290,8 @@ func ejecutar():
 	j.usar(cafe)
 	verificar(aviso() == Copy.t("utileria.cafe.ya_servido") and u.vaso == v, "con uno servido no hace otro")
 	limpiar()
-	var blanco = await mirar(Vector3(-3.53, .002, 3.15), v.global_position)
+	# Parado delante de la estación de café (interior.gd ESTACION), del lado del salón.
+	var blanco = await mirar(Vector3(3.75, .002, .72), v.global_position)
 	verificar(
 		blanco == v,
 		"apuntar el vasito dentro de la máquina, vi " + str(blanco.get_meta("id", "") if blanco else "nada")

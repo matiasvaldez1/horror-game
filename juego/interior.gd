@@ -10,6 +10,8 @@ var cinta_crt
 var _senal: ShaderMaterial
 var _grabando := false
 var _pos_monitor: Vector3
+## Hacia dónde da la pantalla: de espaldas no hace falta refrescar la cámara.
+var _cara_monitor := Vector3.BACK
 var visor: Label3D
 var papel: Node3D
 var ticket: Area3D
@@ -34,8 +36,8 @@ func build(geometry, carga = null) -> void:
 	if carga:
 		_crt.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_phone()
-	_coffee()
 	_radio()
+	_cafe()
 	if carga:
 		await carga.paso(0.14)
 	_drinks()
@@ -148,10 +150,10 @@ func _finish_batches() -> void:
 
 ## Formato de cada producto en el estante: tamaño de un envase, cuántos se apilan y cuántos van de costado.
 const FORMATO := {
-	"exhibidor": {"tam": Vector3(0.2, 0.104, 0.11), "pila": 2, "lado": 1},
-	"paquete": {"tam": Vector3(0.2, 0.066, 0.11), "pila": 3, "lado": 1},
-	"bolsa": {"tam": Vector3(0.19, 0.25, 0.08), "pila": 1, "lado": 1},
-	"yerba": {"tam": Vector3(0.095, 0.2, 0.06), "pila": 1, "lado": 2},
+	"exhibidor": {"tam": Vector3(0.176, 0.096, 0.1), "pila": 2, "lado": 1},
+	"paquete": {"tam": Vector3(0.176, 0.062, 0.1), "pila": 3, "lado": 1},
+	"bolsa": {"tam": Vector3(0.17, 0.235, 0.075), "pila": 1, "lado": 1},
+	"yerba": {"tam": Vector3(0.084, 0.19, 0.056), "pila": 1, "lado": 2},
 	"botella": {"tam": Vector3(0.102, 0.266, 0.102), "pila": 1, "lado": 1},
 	"lata": {"tam": Vector3(0.066, 0.122, 0.066), "pila": 2, "lado": 2},
 }
@@ -334,22 +336,38 @@ func _laminate() -> StandardMaterial3D:
 	return material
 
 
+## Mostrador: de punta a punta en X. Más corto que antes del lado de las góndolas: la cafetera pasó a su
+## estación y el monitor a la pared, y entre la punta y la pared oeste queda un paso de casi dos metros.
+const MOSTRADOR_X := Vector2(-2.98, 1.535)
+## Puertas de los cajones del lado de Nico (utileria.gd les pone un área a cada una).
+const CAJONES := 6
+
+
+## Centro en X de la puerta de cajón n, del lado de Nico.
+func cajon_x(n: int) -> float:
+	return MOSTRADOR_X.x + (MOSTRADOR_X.y - MOSTRADOR_X.x) / CAJONES * (n + .5)
+
+
 func _counter() -> void:
-	_b(-1.28, 0.49, 2.13, 5.63, 0.98, 0.96, "#70412b", true)
+	var cx := (MOSTRADOR_X.x + MOSTRADOR_X.y) * .5
+	var largo := MOSTRADOR_X.y - MOSTRADOR_X.x
+	_b(cx, 0.49, 2.13, largo, 0.98, 0.96, "#70412b", true)
 	# La tapa laminada también es sólida: sin ella lo apoyado se hundía cuatro centímetros en la fórmica.
-	_b(-1.28, 0.98, 2.13, 5.77, 0.068, 1.0, "#9e8465", true).material_override = _laminate()
-	_b(-1.28, 0.939, 2.13, 5.73, 0.036, 0.985, "#432c22")
-	_b(-1.28, 0.078, 2.13, 5.68, 0.145, 0.984, "#392925")
-	for j in 6:
-		var x := -3.65 + j * 0.95
-		_b(x, 0.55, 2.619, 0.91, 0.72, 0.016, "#84523b")
+	_b(cx, 0.98, 2.13, largo + .14, 0.068, 1.0, "#9e8465", true).material_override = _laminate()
+	_b(cx, 0.939, 2.13, largo + .1, 0.036, 0.985, "#432c22")
+	_b(cx, 0.078, 2.13, largo + .05, 0.145, 0.984, "#392925")
+	var paso := largo / CAJONES
+	for k in CAJONES:
+		var x := cajon_x(k)
+		_b(x, 0.55, 2.619, paso - .04, 0.72, 0.016, "#84523b")
 		_b(x, 0.82, 2.645, 0.22, 0.026, 0.042, "#ac9d84")
-		_b(x, 0.52, 1.639, 0.91, 0.72, 0.018, "#905536")
+		_b(x, 0.52, 1.639, paso - .04, 0.72, 0.018, "#905536")
 	# Frente visto por el cliente.
 	_b(-0.45, 0.62, 1.618, 1.62, 0.32, 0.014, "#224858")
 	_text(Copy.t("cartel.caja_efectivo"), -0.45, 0.62, 1.605, 1.42, "#ffe9a5", PI)
-	_b(0.83, 1.07, 1.774, 1.25, 0.115, 0.252, "#782e20")
-	# Exhibidor de golosinas: tiras de pastillas y obleas, con la marca impresa arriba.
+	# Exhibidor de golosinas, más corto: tiras de pastillas y obleas, con la marca impresa arriba. Deja libre
+	# el tramo del fijo, donde queda el sobre de las fotos.
+	_b(0.6, 1.07, 1.774, 0.72, 0.115, 0.252, "#782e20")
 	var tiras := [
 		"tira_bueldent",
 		"tira_toplain",
@@ -360,8 +378,8 @@ func _counter() -> void:
 		"tira_rodesio",
 		"tira_mogol"
 	]
-	for j in 19:
-		var x := 0.258 + j * 0.063
+	for j in 11:
+		var x := 0.285 + j * 0.063
 		var tira: String = tiras[(j * 3) % tiras.size()]
 		_item(Vector3(x, 1.149, 1.77), Vector3(0.051, 0.057, 0.205), g.marca(tira).color)
 		_etiqueta(Vector3(x, 1.1785, 1.77), Vector2(0.049, 0.2), tira, 0.0, -PI / 2)
@@ -370,18 +388,33 @@ func _counter() -> void:
 		_c(0.014 + 0.044 * i, 1.017, 2.357 + _rng.randf_range(-0.075, 0.08), 0.023, 0.009, "#b99455", 10)
 
 
+## La registradora, más chica que la de antes. Se achica desde el canto de atrás, donde sale el cajón
+## (mostrador.gd CAJON): el cajón y su ranura quedan donde estaban.
+const CAJA_PIVOTE := Vector3(-0.42, 1.0125, 2.49)
+const CAJA_ESCALA := .86
+
+
+func _rp(x: float, y: float, z: float) -> Vector3:
+	return CAJA_PIVOTE + (Vector3(x, y, z) - CAJA_PIVOTE) * CAJA_ESCALA
+
+
+func _rb(x, y, z, w, h, d, color, solid = false) -> MeshInstance3D:
+	return g.box(self, _rp(x, y, z), Vector3(w, h, d) * CAJA_ESCALA, color, solid)
+
+
 # Los aparatos del mostrador son sólidos: lo que se revolea rebota y no queda escondido adentro
 # (la bombilla se perdía metida en la base del teléfono).
 func _register() -> void:
-	_b(-0.53, 1.09, 2.14, 0.82, 0.155, 0.695, "#bfaf8f", true)
-	_b(-0.53, 1.095, 2.49, 0.777, 0.104, 0.018, "#453f33")
-	_b(-0.53, 1.095, 2.502, 0.753, 0.081, 0.016, "#928770")
-	_b(-0.53, 1.226, 2.01, 0.78, 0.182, 0.37, "#d7c8a4", true)
-	_b(-0.53, 1.359, 1.938, 0.72, 0.223, 0.26, "#ccb88e", true)
-	_b(-0.47, 1.371, 2.073, 0.484, 0.142, 0.023, "#172119")
+	_rb(-0.53, 1.09, 2.14, 0.82, 0.155, 0.695, "#bfaf8f", true)
+	# Ranura del cajón: va a la medida del cajón, sin achicar.
+	_b(-0.42, 1.095, 2.49, 0.515, 0.104, 0.018, "#453f33")
+	_b(-0.42, 1.095, 2.502, 0.505, 0.081, 0.016, "#928770")
+	_rb(-0.53, 1.226, 2.01, 0.78, 0.182, 0.37, "#d7c8a4", true)
+	_rb(-0.53, 1.359, 1.938, 0.72, 0.223, 0.26, "#ccb88e", true)
+	_rb(-0.47, 1.371, 2.073, 0.484, 0.142, 0.023, "#172119")
 	# El ancho sale del importe más largo; el ticket y el surtidor lo dicen en pesos de 2006.
-	visor = _text("30,00", -0.43, 1.374, 2.089, 0.36, "#adfc58")
-	_b(-0.441, 1.208, 2.3, 0.535, 0.04, 0.327, "#544c39").rotation.x = 0.31
+	visor = g.label(self, "30,00", _rp(-0.43, 1.374, 2.089), 0.36 * CAJA_ESCALA, "#adfc58")
+	_rb(-0.441, 1.208, 2.3, 0.535, 0.04, 0.327, "#544c39").rotation.x = 0.31
 	for j in 5:
 		for i in 8:
 			var col := "#d4c098"
@@ -389,37 +422,60 @@ func _register() -> void:
 				col = "#3b3731"
 			if i == 7:
 				col = "#b73720"
-			_item(Vector3(-0.656 + i * 0.062, 1.278 - j * 0.0177, 2.194 + j * 0.055), Vector3(0.053, 0.035, 0.047), col)
-	_b(-0.83, 1.304, 2.176, 0.163, 0.042, 0.052, "#483e2b")
+			_item(
+				_rp(-0.656 + i * 0.062, 1.278 - j * 0.0177, 2.194 + j * 0.055),
+				Vector3(0.053, 0.035, 0.047) * CAJA_ESCALA,
+				col
+			)
+	_rb(-0.83, 1.304, 2.176, 0.163, 0.042, 0.052, "#483e2b")
 	papel = Node3D.new()
 	add_child(papel)
-	g.box(papel, Vector3(-0.83, 1.252, 2.352), Vector3(0.168, 0.008, 0.359), "#fff1d2").rotation.x = 0.36
-	g.box(papel, Vector3(-0.83, 1.064, 2.521), Vector3(0.168, 0.258, 0.005), "#f2e7c5")
+	var s := CAJA_ESCALA
+	g.box(papel, _rp(-0.83, 1.252, 2.352), Vector3(0.168, 0.008, 0.359) * s, "#fff1d2").rotation.x = 0.36
+	g.box(papel, _rp(-0.83, 1.075, 2.521), Vector3(0.168, 0.258, 0.005) * s, "#f2e7c5")
 	for i in 6:
-		g.box(papel, Vector3(-0.83, 1.173 - i * 0.02, 2.526), Vector3(0.1 if i % 3 else 0.063, 0.006, 0.003), "#776756")
-	g.box(papel, Vector3(-0.83, 0.96, 2.526), Vector3(0.126, 0.018, 0.004), "#96351b")
+		g.box(papel, _rp(-0.83, 1.173 - i * 0.02, 2.526), Vector3(0.1 if i % 3 else 0.063, 0.006, 0.003) * s, "#776756")
+	g.box(papel, _rp(-0.83, 0.96, 2.526), Vector3(0.126, 0.018, 0.004) * s, "#96351b")
 	g.action(
-		self, Vector3(-0.482, 1.266, 2.222), Vector3(0.467, 0.396, 0.56), "caja", Copy.t("mundo.accion.revisar_caja")
+		self, _rp(-0.482, 1.266, 2.222), Vector3(0.467, 0.396, 0.56) * s, "caja", Copy.t("mundo.accion.revisar_caja")
 	)
 	ticket = g.action(
-		self, Vector3(-0.84, 1.21, 2.42), Vector3(0.258, 0.455, 0.362), "ticket", Copy.t("mundo.accion.leer_ticket")
+		self, _rp(-0.84, 1.21, 2.42), Vector3(0.258, 0.455, 0.362) * s, "ticket", Copy.t("mundo.accion.leer_ticket")
 	)
+
+
+## Monitor de la cámara del playón, en una ménsula de la pared de atrás, detrás de la caja: mira a quien
+## atiende y deja libre el mostrador. Las piezas se arman como si la pantalla diera a +Z local; el estante
+## gira la base para que dé al salón.
+const MONITOR := Vector3(-0.35, 1.4, 4.655)
 
 
 func _monitor() -> void:
-	_b(-1.51, 1.331, 1.981, 0.724, 0.58, 0.516, "#302f30", true)
-	_b(-1.51, 1.039, 1.981, 0.611, 0.047, 0.471, "#19191a", true)
-	_b(-1.51, 1.358, 2.246, 0.632, 0.45, 0.033, "#171b1b")
-	_b(-1.21, 1.089, 2.249, 0.031, 0.019, 0.013, "#81de47", false, 0.7)
+	# Estante de chapa y dos escuadras atornilladas a la pared.
+	_b(MONITOR.x, MONITOR.y - .02, MONITOR.z, 0.82, 0.04, 0.54, "#3b3d3c", true)
+	for lado in [-1, 1]:
+		var x: float = MONITOR.x + lado * .33
+		_b(x, MONITOR.y - .2, 4.905, 0.035, 0.34, 0.026, "#2f3130")
+		var tirante := _b(x, MONITOR.y - .17, 4.74, 0.028, 0.026, 0.34, "#2f3130")
+		tirante.rotation.x = -.72
+	var base := Node3D.new()
+	base.name = "Monitor"
+	add_child(base)
+	base.position = MONITOR
+	base.rotation.y = PI
+	g.box(base, Vector3(0, .3155, 0), Vector3(0.724, 0.58, 0.516), "#302f30", true)
+	g.box(base, Vector3(0, .0235, 0), Vector3(0.611, 0.047, 0.471), "#19191a", true)
+	g.box(base, Vector3(0, .3425, .265), Vector3(0.632, 0.45, 0.033), "#171b1b")
+	g.box(base, Vector3(.3, .0735, .268), Vector3(0.031, 0.019, 0.013), "#81de47", false, 0.7)
 	for i in 5:
-		_b(-1.444 + i * 0.041, 1.087, 2.245, 0.027, 0.028, 0.024, "#57554e")
-	_text(Copy.t("cartel.texvision"), -1.722, 1.088, 2.248, 0.172)
+		g.box(base, Vector3(.066 + i * 0.041, .0715, .264), Vector3(0.027, 0.028, 0.024), "#57554e")
+	g.label(base, Copy.t("cartel.texvision"), Vector3(-.212, .0725, .267), 0.172)
 	for i in 8:
-		_b(-1.143, 1.372, 1.876 + i * 0.029, 0.011, 0.21, 0.014, "#191b1b")
-	var screen := _b(-1.51, 1.358, 2.268, 0.562, 0.412, 0.013, "#678482")
+		g.box(base, Vector3(.367, .3565, -.105 + i * 0.029), Vector3(0.011, 0.21, 0.014), "#191b1b")
+	var screen: MeshInstance3D = g.box(base, Vector3(0, .3425, .287), Vector3(0.562, 0.412, 0.013), "#678482")
 	_connect_feed(screen)
 	g.action(
-		self, Vector3(-1.51, 1.36, 2.24), Vector3(0.725, 0.583, 0.147), "monitor", Copy.t("mundo.accion.mirar_monitor")
+		base, Vector3(0, .3445, .259), Vector3(0.725, 0.583, 0.147), "monitor", Copy.t("mundo.accion.mirar_monitor")
 	)
 
 
@@ -436,17 +492,51 @@ func _phone() -> void:
 	g.action(self, Vector3(1.18, 1.15, 2.24), Vector3(0.41, 0.274, 0.357), "fijo", Copy.t("mundo.accion.levantar_tubo"))
 
 
-func _coffee() -> void:
-	_b(-3.53, 1.36, 2.003, 0.67, 0.695, 0.338, "#753628", true)
-	_b(-3.53, 1.607, 2.201, 0.686, 0.219, 0.209, "#9d291b")
-	_text(Copy.t("cartel.cafe_paso"), -3.53, 1.61, 2.312, 0.573)
-	_b(-3.53, 1.063, 2.291, 0.636, 0.1, 0.332, "#34322e", true)
-	_b(-3.53, 1.311, 2.186, 0.564, 0.356, 0.044, "#383535")
-	for x in [-3.68, -3.39]:
-		_c(x, 1.459, 2.315, 0.036, 0.09, "#b8b6aa")
-		_c(x, 1.193, 2.315, 0.068, 0.157, "#e7d8b4")
-		_c(x, 1.272, 2.315, 0.064, 0.003, "#523325")
-	g.action(self, Vector3(-3.53, 1.36, 2.24), Vector3(0.7, 0.689, 0.326), "cafe", Copy.t("mundo.accion.preparar_cafe"))
+## Estación de café donde estaba la mesa de ofertas, contra la pared este y debajo del afiche de la promo.
+## Mueble con la máquina de café al paso, los vasitos y el azúcar; en la otra mitad quedan las golosinas
+## sueltas de la oferta (objetos.gd OFERTA). La máquina se arma como si mirara a +Z local.
+const ESTACION := Vector3(4.61, 0, .35)
+const CAFETERA := Vector3(4.745, .93, .72)
+
+
+## De coordenadas de la máquina (la boca a +Z) al mundo: la base gira para dar al salón.
+func en_cafetera(p: Vector3) -> Vector3:
+	return CAFETERA + Basis(Vector3.UP, -PI / 2) * p
+
+
+func _cafe() -> void:
+	var e := ESTACION
+	_b(e.x + .015, 0.43, e.z, 0.5, 0.86, 1.6, "#5b4636", true)
+	_b(e.x, 0.895, e.z, 0.58, 0.07, 1.66, "#c9bc9c", true).material_override = _laminate()
+	_b(e.x + .015, 0.07, e.z, 0.54, 0.14, 1.64, "#2b211b")
+	for k in 3:
+		var z: float = e.z - .54 + k * .54
+		_b(e.x - .2365, 0.47, z, 0.012, 0.6, 0.5, "#6b5240")
+		_b(e.x - .247, 0.66, z + .2, 0.012, 0.1, 0.022, "#b8ad94")
+	# La tira de la oferta, del lado de las golosinas.
+	_b(e.x - .276, 0.775, e.z - .4, 0.026, 0.147, 0.72, "#a2331a")
+	_text(Copy.t("cartel.oferta"), e.x - .293, 0.78, e.z - .4, 0.47, "#ffe9a5", -PI / 2)
+	var base := Node3D.new()
+	base.name = "Cafetera"
+	add_child(base)
+	base.position = CAFETERA
+	base.rotation.y = -PI / 2
+	g.box(base, Vector3(0, .3475, 0), Vector3(0.67, 0.695, 0.338), "#753628", true)
+	g.box(base, Vector3(0, .5945, .198), Vector3(0.686, 0.219, 0.209), "#9d291b")
+	g.label(base, Copy.t("cartel.cafe_paso"), Vector3(0, .5975, .309), 0.573)
+	g.box(base, Vector3(0, .0505, .288), Vector3(0.636, 0.1, 0.332), "#34322e", true)
+	g.box(base, Vector3(0, .2985, .183), Vector3(0.564, 0.356, 0.044), "#383535")
+	for x in [-.15, .14]:
+		g.cyl(base, Vector3(x, .4465, .312), 0.036, 0.09, "#b8b6aa")
+		g.cyl(base, Vector3(x, .1805, .312), 0.068, 0.157, "#e7d8b4")
+		g.cyl(base, Vector3(x, .2595, .312), 0.064, 0.003, "#523325")
+	g.action(base, Vector3(0, .3475, .237), Vector3(0.7, 0.689, 0.326), "cafe", Copy.t("mundo.accion.preparar_cafe"))
+	# Vasitos apilados boca abajo y la azucarera de lata, entre la máquina y las golosinas.
+	for i in 6:
+		_c(e.x + .12, 0.93 + .012 + i * .016, e.z - .05, 0.038 - i * .0005, 0.014, "#efe9dc", 10)
+	_c(e.x + .12, 1.035, e.z - .05, 0.04, 0.004, "#d9d2c2", 10)
+	_c(e.x + .12, 0.93 + .055, e.z - .2, 0.045, 0.11, "#a7aaa6", 10)
+	_c(e.x + .12, 1.045, e.z - .2, 0.047, 0.01, "#5e605d", 10)
 
 
 func _radio() -> void:
@@ -548,37 +638,72 @@ const GONDOLAS := {
 	],
 }
 
+## Góndolas bajas y angostas: panel del medio, cuatro estantes por cara y la mercadería adentro del
+## estante, no colgando del borde. GONDOLA_X es el centro del largo; la cabecera da al pasillo de la puerta.
+const GONDOLA_X := -2.825
+const GONDOLA_LARGO := 2.93
+const GONDOLA_ALTO := 1.25
+## Fondo total (las dos caras y el panel) y alto del eje de cada estante (de abajo hacia arriba).
+const GONDOLA_FONDO := .54
+const GONDOLA_ESTANTES := [.1, .4, .7, 1.0]
+const GONDOLA_ESPESOR := .03
+## Paso entre los quince lugares de un estante y distancia del centro del envase al eje de la góndola.
+const GONDOLA_PASO := .19
+const GONDOLA_ADENTRO := .165
+
+
+## Base de un lugar de góndola (centro del envase apoyado en el estante): lugar i (0 a 14), estante j,
+## eje z de la góndola y cara (+1 o -1). Lo usan los lotes de acá y la reposición de tareas.gd.
+static func lugar_gondola(i: int, j: int, z: float, cara: float) -> Vector3:
+	var x := GONDOLA_X - GONDOLA_PASO * 7.0 + i * GONDOLA_PASO
+	return Vector3(x, GONDOLA_ESTANTES[j] + GONDOLA_ESPESOR * .5, z + cara * GONDOLA_ADENTRO)
+
 
 func _gondolas() -> void:
+	var largo := GONDOLA_LARGO
+	var fondo := GONDOLA_FONDO
+	var punta := GONDOLA_X + largo * .5
 	for z in [-1.401, 0.392]:
-		_b(-3.045, 0.677, z, 3.38, 1.354, 0.754, "#473d31", true)
+		# Una sola caja de colisión para todo el mueble: lo que se revolea rebota en el frente.
+		var cuerpo := StaticBody3D.new()
+		add_child(cuerpo)
+		cuerpo.position = Vector3(GONDOLA_X, GONDOLA_ALTO * .5, z)
+		g.shape(cuerpo, Vector3(largo, GONDOLA_ALTO, fondo))
+		# Zócalo, panel perforado del medio y los dos laterales.
+		_b(GONDOLA_X, 0.045, z, largo - .02, 0.09, fondo - .04, "#2f2822")
+		_b(GONDOLA_X, GONDOLA_ALTO * .5 + .01, z, largo - .04, GONDOLA_ALTO - .04, 0.04, "#5d5246")
+		for lado in [-1, 1]:
+			_b(GONDOLA_X + lado * (largo * .5 - .0125), GONDOLA_ALTO * .5, z, 0.025, GONDOLA_ALTO, fondo, "#473d31")
+		_b(GONDOLA_X, GONDOLA_ALTO - .012, z, largo - .035, 0.024, 0.12, "#473d31")
 		for j in 4:
-			var y := 0.154 + j * 0.342
-			# Los estantes terminan adentro del lateral, no en su misma cara.
-			_b(-3.045, y, z, 3.43, 0.064, 0.823, "#af9666")
+			var y: float = GONDOLA_ESTANTES[j]
+			# Los estantes terminan adentro de los laterales, no en su misma cara.
+			_b(GONDOLA_X, y, z, largo - .045, GONDOLA_ESPESOR, fondo - .012, "#af9666")
 			for face in [-1, 1]:
-				var pz: float = z + 0.408 * face
+				var borde: float = z + face * (fondo * .5 - .001)
+				# Cenefa de precios en el canto del estante.
+				_b(GONDOLA_X, y - .004, borde, largo - .042, 0.042, 0.008, "#d8cfa8")
 				var fila: Array = GONDOLAS["%s/%d" % [str(z), face]][j]
 				for i in 15:
-					var x := -4.61 + i * 0.224
+					var base := lugar_gondola(i, j, z, face)
 					if i % 3 == 1:
-						_item(Vector3(x, y, pz + face * 0.034), Vector3(0.121, 0.051, 0.018), "#ffcc55")
-						_item(Vector3(x, y, pz + face * 0.045), Vector3(0.076, 0.015, 0.007), "#362612")
+						_item(Vector3(base.x, y - .004, borde + face * .007), Vector3(0.1, 0.032, 0.006), "#ffcc55")
+						_item(Vector3(base.x, y - .004, borde + face * .0125), Vector3(0.062, 0.01, 0.003), "#362612")
 					if i == 4 and j == 3:
 						continue
 					# Los dos estantes que la lista del turno manda a reponer (tareas.gd) arrancan vacíos.
 					if (z > 0 and face == -1 and j == 1) or (z < 0 and face == 1 and j == 2):
 						continue
-					_poner(piezas(fila[floori(i / 3.0)], Vector3(x, y + 0.032, pz), face, _rng))
-		_b(-1.34, 0.71, z, 0.041, 1.265, 0.817, "#966637")
+					_poner(piezas(fila[floori(i / 3.0)], base, face, _rng))
+		_b(punta + .015, 0.64, z, 0.041, 1.2, fondo + .01, "#966637")
 		# Cada cabecera con su oferta: la misma promo dos veces delata el decorado.
 		var cartel: Array = (
 			[Copy.t("cartel.papas_2_x"), "#b3391a", "#ffecae"]
 			if z > 0
 			else [Copy.t("cartel.galletitas_3_x"), "#1f5a96", "#fff4d6"]
 		)
-		_b(-1.31, 0.82, z, 0.021, 0.611, 0.637, cartel[1])
-		_text(cartel[0], -1.29, 0.835, z, 0.495, cartel[2], PI / 2)
+		_b(punta + .045, 0.74, z, 0.021, 0.56, 0.46, cartel[1])
+		_text(cartel[0], punta + .065, 0.755, z, 0.42, cartel[2], PI / 2)
 	_b(-3.63, 2.565, -3.69, 2.365, 0.423, 0.05, "#efb94c")
 	_text(Copy.t("cartel.alfajores_2_x"), -3.63, 2.57, -3.656, 2.115, "#9d2414")
 
@@ -696,7 +821,7 @@ func _sincronizar_reloj():
 ## Banderines de tela colgados de una piola en la ventanilla. Las dos caras
 ## quedan visibles desde el playón y desde la caja.
 func _banderines():
-	var desde := Vector3(-2.21, 2.45, -3.887)
+	var desde := Vector3(.76, 2.45, -3.887)
 	var anterior := desde
 	for i in 8:
 		var parte := (i + 1) / 8.0
@@ -722,7 +847,8 @@ func _banderines():
 
 
 func _posters() -> void:
-	_afiche("promo_cafe", 4.924, 1.917, -1.833, ESTE, 0.978, 1.383)
+	# La promo del café va arriba de la estación de café.
+	_afiche("promo_cafe", 4.924, 2.25, 0.45, ESTE, 0.978, 1.383)
 	# Calendario de la gomería, con el 1 de noviembre de 2006 en miércoles.
 	_afiche("calendario", -2.32, 1.717, 4.924, FONDO, 0.821, 1.132)
 	_b(2.41, 1.818, 4.9, 1.661, 0.483, 0.038, "#0d4a5a")
@@ -784,8 +910,8 @@ func _cinta(n: Node3D, x, y, giro) -> void:
 
 func _afiches(carga) -> void:
 	var n: Node3D
-	# Pared este, al lado de la heladera de helados.
-	_afiche("kilmes", 4.926, 1.86, 0.45, ESTE, 0.74, 1.0, 0.012)
+	# Pared este, arriba de la heladera de helados.
+	_afiche("kilmes", 4.926, 1.86, -1.833, ESTE, 0.74, 1.0, 0.012)
 	# Pared este, detrás del mostrador.
 	n = _afiche("fernet", 4.926, 1.82, 4.25, ESTE, 0.56, 0.78, -0.02)
 	_cinta(n, -0.25, 0.37, 0.5)
@@ -836,6 +962,7 @@ func _connect_feed(screen: MeshInstance3D) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	_pos_monitor = screen.global_position
+	_cara_monitor = screen.get_parent().global_basis.z.normalized()
 	_crt = SubViewport.new()
 	_crt.name = "CamaraPlaya"
 	_crt.size = Vector2i(160, 120)
@@ -867,7 +994,7 @@ void fragment() {
 	_senal = mat
 	senal(_crt.get_texture())
 	screen.material_override = mat
-	_text(Copy.t("cartel.cam_02"), -1.726, 1.522, 2.281, 0.102, "#bcddd4")
+	g.label(screen.get_parent(), Copy.t("cartel.cam_02"), Vector3(-.216, .5065, .3), 0.102, "#bcddd4")
 
 
 func senal(textura: Texture2D):

@@ -74,7 +74,7 @@ func build(juego):
 	j = juego
 	g = juego.g
 	_azar.seed = 2006
-	# Mostrador: caja en -0,53, monitor en -1,51, radio en -2,47 y café en -3,53.
+	# Mostrador: caja en -0,51 y radio en -2,47. El monitor está en la pared y el café en su estación.
 	var m := 1.014
 	nuevo("birome", "birome", Vector3(-2.02, m, 2.42), "birome", Vector3(.012, .012, .145), "#1d3b9a", .012, "plastico")
 	nuevo(
@@ -90,7 +90,7 @@ func build(juego):
 	nuevo(
 		"calculadora",
 		"calculadora",
-		Vector3(-2.93, m, 2.38),
+		Vector3(-1.58, m, 2.38),
 		"caja",
 		Vector3(.09, .02, .145),
 		"#2a2a2c",
@@ -116,19 +116,9 @@ func build(juego):
 		),
 		"marlbro"
 	)
-	# Exhibidor al lado del freezer, sobre la pared este. Deja libre la diagonal
-	# entre la caja y el depósito. Una bandeja a la cintura, debajo del afiche.
-	var centro := Vector3(4.61, 0, .36)
-	g.box(self, centro + Vector3.UP * .43, Vector3(.49, .86, 1.04), "#445360", true)
-	g.box(self, centro + Vector3.UP * .09, Vector3(.53, .16, 1.08), "#293844")
-	g.box(self, centro + Vector3.UP * .895, Vector3(.58, .07, 1.14), "#beaf8f", true)
-	g.box(self, centro + Vector3(-.276, .775, 0), Vector3(.026, .147, 1.12), "#a2331a")
-	g.label(self, Copy.t("cartel.oferta"), centro + Vector3(-.293, .78, 0), .47, "#ffe9a5", -PI / 2)
-	for lado in [-1, 1]:
-		g.box(self, centro + Vector3(-.291, .775, lado * .4), Vector3(.004, .024, .15), "#f6c95a")
-		g.box(self, centro + Vector3(0, .97, lado * .556), Vector3(.57, .08, .026), "#756250")
-		g.box(self, centro + Vector3(-.252, .408, lado * .435), Vector3(.011, .546, .028), "#596b77")
-	g.box(self, centro + Vector3(.275, .99, 0), Vector3(.026, .12, 1.08), "#8f7757")
+	# Golosinas de la oferta, en la mitad libre de la estación de café (interior.gd ESTACION), al lado del
+	# freezer. La tapa está a .93 del piso, como la de la mesa de ofertas que había antes.
+	var centro: Vector3 = j.local.ESTACION + Vector3(0, 0, -.45)
 	# Cada golosina lleva la marca (parodia) que imprime su etiqueta y le da el nombre.
 	var golosinas := [
 		["alfajor", "unidad_jorgelin", "caja", Vector3(.092, .027, .072), .05, "carton"],
@@ -142,21 +132,20 @@ func build(juego):
 	for i in golosinas.size():
 		var o: Array = golosinas[i]
 		var marca: Dictionary = g.marca(o[1])
-		# Dos filas apoyadas en la madera, con las marcas orientadas al pasillo.
-		var lugar := centro + Vector3(.115 if i >= 4 else -.119, .93, -.397 + (i % 4) * .258)
+		# Dos filas apoyadas en la fórmica, con las marcas orientadas al pasillo.
+		var lugar := centro + Vector3(.115 if i >= 4 else -.119, .93, -.285 + (i % 4) * .19)
 		var producto := nuevo(o[0] + str(i), marca.nombre, lugar, o[2], o[3], marca.color, o[4], o[5])
 		producto.rotation.y -= PI / 2
 		_inicio[producto] = producto.transform
 		_impreso(producto, o[1])
-	# Huecos de las góndolas y frente de la heladera.
+	# Huecos de las góndolas (el quinto lugar del estante de arriba, interior.gd) y frente de la heladera.
 	for z in [-1.401, .392]:
 		for cara in [-1, 1]:
-			var pz: float = z + .408 * cara
 			var lata: String = ["lata_esprait", "lata_fanti"][(cara + 1) / 2]
 			var b := nuevo(
 				"lata_g" + str(z) + str(cara),
 				g.marca(lata).nombre,
-				Vector3(-3.714, 1.212, pz),
+				j.local.lugar_gondola(4, 3, z, cara),
 				"lata",
 				Vector3(.033, .122, .033),
 				g.marca(lata).color,

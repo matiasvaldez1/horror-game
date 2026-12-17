@@ -20,18 +20,18 @@ const NIVELES := {"boca_super": "1,38", "boca_gasoil": "0,92"}
 var NOMBRE_BOCA := {"boca_super": Copy.t("tareas.tanque.super"), "boca_gasoil": "gasoil"}
 ## El barro que entró por la puerta del frente, en el camino a la caja. Ninguna en el pasillo de góndolas.
 const MANCHAS := [Vector3(-.35, 0, -3.35), Vector3(.3, 0, -2.75), Vector3(-.15, 0, -2.15)]
-## Dos estantes enteros de la góndola (quince lugares, las marcas de interior.gd GONDOLAS)
-## y tres botellas en la heladera. La misma caja trae todo el pedido.
+## Dos estantes enteros de la góndola (quince lugares, las marcas de interior.gd GONDOLAS; "z" es el eje
+## de la góndola y "fila" el estante, interior.gd lugar_gondola) y tres botellas en la heladera. La misma
+## caja trae todo el pedido.
 const HUECOS := {
 	"hueco_alfajores":
 	{
 		"estante": true,
 		"gondola": "0.392/-1",
 		"fila": 1,
-		"y": .496,
-		"z": -.016,
+		"z": .392,
 		"cara": -1.0,
-		"area": Vector3(-3.045, .66, -.1),
+		"area": Vector3(-2.825, .565, .17),
 		"marca": "jorgelin"
 	},
 	"hueco_galletitas":
@@ -39,10 +39,9 @@ const HUECOS := {
 		"estante": true,
 		"gondola": "-1.401/1",
 		"fila": 2,
-		"y": .838,
-		"z": -.993,
+		"z": -1.401,
 		"cara": 1.0,
-		"area": Vector3(-3.045, 1.0, -.91),
+		"area": Vector3(-2.825, .865, -1.179),
 		"marca": "criolladas"
 	},
 	"hueco_gaseosas":
@@ -390,7 +389,7 @@ func _reposicion():
 		var a: Area3D = g.action(
 			self,
 			h.area,
-			Vector3(3.4, .37, .14) if h.get("estante", false) else Vector3(.53, .43, .12),
+			Vector3(2.9, .3, .14) if h.get("estante", false) else Vector3(.53, .43, .12),
 			id,
 			Copy.t("tareas.accion.estante_vacio") if h.get("estante", false) else Copy.t("tareas.accion.hueco_vacio")
 		)
@@ -1235,7 +1234,7 @@ func _reponer(id: String):
 		var marca: String = j.local.GONDOLAS[d.gondola][d.fila][floori(i / 3.0)]
 		var azar := RandomNumberGenerator.new()
 		azar.seed = i + 7
-		j.local.armar(nodo, j.local.piezas(marca, Vector3(-4.61 + i * .224, d.y + .032, d.z), d.cara, azar))
+		j.local.armar(nodo, j.local.piezas(marca, j.local.lugar_gondola(i, d.fila, d.z, d.cara), d.cara, azar))
 	elif id == "hueco_gaseosas":
 		var x: float = d.x[i]
 		j.local.armar(nodo, j.local.piezas_botella(d.marca, Vector3(x, d.y, d.z)))

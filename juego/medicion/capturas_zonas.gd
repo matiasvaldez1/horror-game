@@ -38,7 +38,7 @@ const ZONAS := [
 ## En el clímax: tormenta, la caja, el playón, el baño y la luz del contenedor desde la chapa.
 const CLIMAX := [
 	["climax_caja", Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4)],
-	["climax_vidrio", Vector3(-.4, 1.7, -1.2), Vector3(-1.3, 1.3, -4.5)],
+	["climax_vidrio", Vector3(.4, 1.7, -1.2), Vector3(1.3, 1.3, -4.5)],
 	["climax_playon", Vector3(.3, 1.7, -5.6), Vector3(2.0, 1.0, -12)],
 	["climax_bano", Vector3(10.0, 1.7, -1.6), Vector3(11.5, 1.0, -3.5)],
 	["climax_deposito", Vector3(6.0, 1.7, 4.0), Vector3(8.4, 1.2, 2.0)],

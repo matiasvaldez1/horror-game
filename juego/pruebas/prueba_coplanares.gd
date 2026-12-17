@@ -14,7 +14,7 @@ const AFUERA := ["Gente", "Perro", "Objetos", "Clima", "Espejo"]
 ## contra una pared o quedan ocultas en el escondite de lo que todavía no aparece. [zona, motivo]
 var CONOCIDOS := [
 	[AABB(Vector3(-1.3, .85, 1.9), Vector3(1.6, .45, .9)), "cajón de la caja (mostrador.gd), se abre y se cierra"],
-	[AABB(Vector3(-1.7, .9, -3.75), Vector3(.3, .15, .3)), "bandeja de la ventanilla (mostrador.gd)"],
+	[AABB(Vector3(1.18, .9, -3.75), Vector3(.6, .15, .3)), "bandeja de la ventanilla (mostrador.gd)"],
 	[AABB(Vector3(-2.5, 1.1, 2.1), Vector3(.4, .3, .3)), "dial de la radio (radio.gd)"],
 	[AABB(Vector3(11.4, .2, -1.7), Vector3(.5, .4, .5)), "tapa y bolsa del tacho del baño (tareas.gd)"],
 	[AABB(Vector3(-2.2, .2, -8.9), Vector3(.5, .4, .6)), "tapa y bolsa del tacho del playón (tareas.gd)"],

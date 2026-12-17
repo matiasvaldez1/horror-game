@@ -7,7 +7,7 @@ const KIOSCO := Vector3(44.85, 0, 60.8)
 const REMIS := Vector3(52.1, 0, 83.35)
 const GATO := Vector3(46.2, 0, 63.4)
 const GARITA := Vector3(59, 0, -15.46)
-const VENTANA := Vector3(1.94, 0, -4.67)
+const VENTANA := Vector3(-1.94, 0, -4.67)
 const CAMINO := [
 	Vector3(59, 0, -18.97),
 	Vector3(26, 0, -18.97),
@@ -293,7 +293,7 @@ func _paso_pasajero(dt: float, pos: Vector3):
 			_gente.ubicar(_pasajero.id, GARITA, PI)
 			var ida := CAMINO.duplicate()
 			if tarde:
-				ida.append(Vector3(-1.52, 0, -5.68))
+				ida.append(Vector3(1.52, 0, -5.68))
 			ida.append(vida.VIDRIO if tarde else VENTANA)
 			_gente.andar(_pasajero.id, ida, 1.46, .0 if tarde else -.35)
 			_estado = "viene"
@@ -310,7 +310,7 @@ func _paso_pasajero(dt: float, pos: Vector3):
 				var vuelta := CAMINO.duplicate()
 				vuelta.reverse()
 				if tarde:
-					vuelta.push_front(Vector3(-1.52, 0, -5.68))
+					vuelta.push_front(Vector3(1.52, 0, -5.68))
 				_gente.mirar(_pasajero.id, null)
 				_gente.andar(_pasajero.id, vuelta + [GARITA], 1.46, PI)
 				_estado = "vuelve"

@@ -12,7 +12,7 @@ var _luis: Personas.Actor
 var _hojas := Node3D.new()
 var _charla := false
 const ID := "vec_cliente"
-const VIDRIO := Vector3(-1.51, 0., -4.62)
+const VIDRIO := Vector3(1.51, 0., -4.62)
 var j
 var v
 var turno := false

@@ -1,6 +1,6 @@
 extends Node3D
 ## El último plano de cada final, en el mundo y con cámara propia (como la portada), antes de los carteles:
-## el playón cuando aclara, el Renault que dobla hacia la ruta sin luces o la planilla sobre el mostrador.
+## el playón cuando aclara, el Renault que dobla hacia la ruta sin luces o la planilla colgada detrás de la caja.
 ## Se salta con el mismo gesto que el relato. Con la pausa se detiene.
 
 const Retiro = preload("res://desvio_retiro.gd")
@@ -26,14 +26,14 @@ const PLANOS := {
 		"desde": [Vector3(-3.4, 1.5, -7.6), Vector3(-10.8, .9, -1.8)],
 		"hasta": [Vector3(-3.6, 1.5, -7.9), Vector3(-15.0, .9, -20.0)]
 	},
-	# La planilla sobre el mostrador, con la firma de Sergio arriba y la de Nico abajo.
+	# La planilla colgada detrás de la caja, con la firma de Sergio arriba y la de Nico abajo.
 	"planilla":
 	{
 		"dur": 8.0,
 		"fov": 34.0,
 		"adentro": true,
-		"desde": [Vector3(1.08, 1.78, 3.4), Vector3(.86, 1.02, 2.6)],
-		"hasta": [Vector3(1.0, 1.52, 3.06), Vector3(.86, 1.02, 2.58)]
+		"desde": [Vector3(.95, 1.66, 3.75), Vector3(1.25, 1.5, 4.91)],
+		"hasta": [Vector3(1.12, 1.56, 4.22), Vector3(1.25, 1.49, 4.91)]
 	},
 }
 ## Fundido a negro desde la vista de Nico, apertura del plano y cierre antes de los carteles.

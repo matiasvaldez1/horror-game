@@ -1070,7 +1070,7 @@ Hoy hacemos la noche los dos.
 MEDICIONES
 
 `registro_camioneta.titulo`
-LIBRO DE GUARDIA
+PLANILLA DE GUARDIA
 
 `relevo.objetivo_medir_tanques`
 Medí los dos tanques del playón.
@@ -1091,7 +1091,7 @@ Anotar la patente de la camioneta
 VDL 731. Abajo de la pintura nueva todavía se leía «La Unión».
 
 `registro_camioneta.objetivo_registrar`
-Anotá la camioneta en el libro rojo junto al fijo, detrás de la caja.
+Anotá la camioneta en la planilla roja colgada detrás de la caja.
 
 `registro_camioneta.accion_anotar`
 Anotar VDL 731
@@ -1265,7 +1265,7 @@ Entregar ticket y dar indicaciones
 ### Indicaciones para la familia
 
 `familia.objetivo_anotar`
-Anotá la patente en el libro rojo junto al fijo.
+Anotá la patente en la planilla roja colgada detrás de la caja.
 
 `familia.registro`
 CTP 219   ·   $30. Le llevo el ticket al padre.
@@ -1347,7 +1347,7 @@ Sí. Me lo trajo mi hermana de Mar del Plata. Cada vez que la veo lo cuelgo y a 
 Nico. Te anoto el fijo atrás del ticket, por las dudas.
 
 `mariana.objetivo_anotar`
-En el libro rojo junto al fijo, anotá el Clio y escribí el teléfono en el ticket.
+En la planilla roja de detrás de la caja, anotá el Clio y escribí el teléfono en el ticket.
 
 `mariana.registro`
 BXR 406   ·   $30. Al dorso del ticket, el teléfono de acá.
@@ -1388,16 +1388,16 @@ Uno de chaleco. Le hice altas y se tapó la cara con el brazo. La chata la tení
 A la tarde paró uno así. Bancame que busco la patente y me fijo en la cámara.
 
 `ruben.objetivo_revisar_planilla`
-Buscá la hora de la camioneta en el libro rojo junto al fijo.
+Buscá la hora de la camioneta en la planilla roja, detrás de la caja.
 
 `ruben.pregunta_hora`
-Anoté la chata en el libro rojo, al lado del fijo.
+Anoté la chata en la planilla roja, la que cuelga detrás de la caja.
 
 `ruben.hora_registrada`
 17:15. Voy a mirar las grabaciones en el monitor de la caja.
 
 `ruben.falta_revisar_planilla`
-Así que ya había venido a la mañana. Me falta pasarle a Rubén la patente del libro rojo.
+Así que ya había venido a la mañana. Me falta pasarle a Rubén la patente de la planilla roja.
 
 `ruben.registro_sin_carga`
 Una sola entrada de la chata en todo el día.
@@ -1916,7 +1916,7 @@ Cierro la ventanilla.
 ### 03:16 · Qué hacer con la planilla
 
 `decision.objetivo_decidir`
-El libro rojo estaba junto al fijo. Todavía podía llamar o darle todo por la ventanilla.
+La planilla roja seguía colgada detrás de la caja. Todavía podía llamar o darle todo por la ventanilla.
 
 `decision.objetivo_con_patrulla`
 Ya venían. Tenía que decidir qué hacer con la planilla.
@@ -2256,7 +2256,7 @@ Poné que llamaste al kiosco. El de la soda viene a las seis, lo espero yo.
 Dame un minuto.
 
 `parte_manana.objetivo_firmar`
-Firmá el parte de la mañana en el libro rojo junto al fijo.
+Firmá el parte de la mañana en la planilla roja, detrás de la caja.
 
 `parte_manana.accion_firmar`
 Firmar el parte
@@ -2368,7 +2368,7 @@ Volver al título
 Salir
 
 `final.accion.planilla`
-Consultar el libro de guardia
+Consultar la planilla de guardia
 
 `final.diario.regional`
 EL REGIONAL
@@ -3618,6 +3618,17 @@ Abrir el botiquín
 `utileria.botiquin`
 Curitas, gasa, una venda y una tira de aspirinas vencida en el 2004.
 
+`utileria.telefono.accion`
+Levantar el tubo
+
+`utileria.telefono`
+> El teléfono público de la estación, afuera, en la pared del costado.
+Tenía tono. Monedas no tenía, y a esa hora tampoco a quién llamar.
+
+`utileria.telefono.otra`
+> Las veces siguientes.
+El tono seguía ahí, esperando una moneda. Colgué despacio.
+
 `utileria.luz.prender`
 Prender la luz
 
@@ -4520,6 +4531,9 @@ CAM 02
 `cartel.oferta`
 OFERTA
 
+`cartel.telefono_publico`
+TELÉFONO PÚBLICO
+
 `cartel.yacimientos_petroliferos_nacionales`
 YACIMIENTOS PETROLÍFEROS NACIONALES
 
@@ -5019,7 +5033,7 @@ El gomero anota hasta los parches de bici. A mí me tiene todavía por dos cáma
 Encontré la cuenta que hice en Azul. Después del alquiler y los dos micros me quedaban once pesos. Del otro lado del papel, el número de Sergio y el horario del turno.
 
 `libreta.cinta_anterior`
-En la cinta figura la chata en el dos. A las cinco y cuarto, igual que en el libro.
+En la cinta figura la chata en el dos. A las cinco y cuarto, igual que en la planilla.
 
 `libreta.cinta`
 10:32. El del chaleco tenía la mano en el timbre de la bici de Sergio. Cuando levantó la cabeza miró justo donde está la cámara.

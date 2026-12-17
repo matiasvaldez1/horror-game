@@ -7,13 +7,16 @@ signal eleccion(detalle: String)
 signal medida(fila: String)
 var ensayo := false
 var partida := "user://turno02.cfg"
-const VIDRIO = Vector3(-1.46, 0, -4.61)
+const VIDRIO = Vector3(1.46, 0, -4.61)
 const CHAPA = Vector3(9.32, 0, 2.05)
 const FIJO = Vector3(1.18, 1.15, 2.24)
-const MONITOR = Vector3(-1.51, 1.36, 2.24)
+const MONITOR = Vector3(-.35, 1.74, 4.4)
 const MOSTRADOR = Vector3(.08, 0, 1.13)
-## Paño de vidrio del frente, a la derecha de la entrada: ahí se pega el hombre.
-const PANO = Vector3(1.8, 0, -4.35)
+## La planilla de relevo, colgada en la pared de atrás de la caja (centro de la tabla).
+const PLANILLA = Vector3(1.25, 1.5, 4.915)
+## Paño de vidrio del frente, a la izquierda de la entrada (la ventanilla está a la derecha): ahí se pega
+## el hombre.
+const PANO = Vector3(-1.8, 0, -4.35)
 const CAMIONETA := Vector3(-26, 1.0, -17.9)
 var j
 var ui
@@ -72,30 +75,35 @@ func preparar(juego, actores, pantallas):
 			else:
 				j.poner_pausa(true)
 	)
-	# La planilla de relevo: Sergio firmó arriba, Nico firma abajo a la mañana.
+	# La planilla de relevo: Sergio firmó arriba, Nico firma abajo a la mañana. Cuelga de un clavo en la
+	# pared de atrás, arriba de la mesada, en una tabla roja con broche. En la hoja, Y sale de la pared hacia
+	# el salón y Z baja por el papel.
 	var hoja := Node3D.new()
 	j.mundo.add_child(hoja)
-	hoja.position = Vector3(.86, 1.015, 2.6)
-	hoja.rotation.y = 1.48
-	# Tapa de cuerina, lomo gastado y carbónico debajo de la hoja desprendible.
-	j.g.box(hoja, Vector3(0, -.004, 0), Vector3(.263,.009,.339), "#8e2523")
-	j.g.box(hoja, Vector3(0, .003, .155), Vector3(.267,.013,.018), "#601615")
-	j.g.box(hoja, Vector3(.004,.002,0), Vector3(.222,.003,.30), "#355080")
-	j.g.box(hoja, Vector3(0,.005,0), Vector3(.21, .003, .29), "#efe6cc")
-	var titulo_libro = j.g.label(hoja, Copy.t("registro_camioneta.titulo"), Vector3(-.087,.0095,0), .18, "#832d1a")
-	titulo_libro.rotation = Vector3(-PI/2,-PI/2,0)
-	for i in 5:
+	hoja.position = PLANILLA
+	hoja.basis = Basis(Vector3.LEFT, Vector3.FORWARD, Vector3.DOWN)
+	# Tabla de cuerina, carbónico y la hoja desprendible, apretados por el broche.
+	j.g.box(hoja, Vector3(0, -.004, 0), Vector3(.25, .008, .36), "#8e2523")
+	j.g.box(hoja, Vector3(.004, .0015, .02), Vector3(.214, .003, .3), "#355080")
+	j.g.box(hoja, Vector3(0, .0045, .022), Vector3(.206, .003, .292), "#efe6cc")
+	j.g.box(hoja, Vector3(0, .009, -.158), Vector3(.13, .014, .046), "#b9bcb8")
+	j.g.box(hoja, Vector3(0, .017, -.146), Vector3(.1, .004, .016), "#8e918d")
+	j.g.cyl(hoja, Vector3(0, -.002, -.205), .007, .016, "#6d6a62", 6)
+	var titulo_libro = j.g.label(hoja, Copy.t("registro_camioneta.titulo"), Vector3(0, .0085, -.105), .18, "#832d1a")
+	titulo_libro.rotation.x = -PI / 2
+	for i in 6:
 		j.g.box(
 			hoja,
-			Vector3(-.057 + i * .035, .007, -.02 if i % 2 else -.04),
-			Vector3(.006, .0005, .19 if i % 2 else .15),
+			Vector3(-.01 if i % 2 else 0, .0085, -.07 + i * .034),
+			Vector3(.15 if i % 2 else .17, .0005, .004),
 			"#6f6252"
 		)
-	birome = j.g.cyl(hoja, Vector3(.12, .007, .02), .006, .13, "#1f3f8a")
+	# La birome cuelga del broche con un hilo, del costado de la tabla.
+	birome = j.g.cyl(hoja, Vector3(-.105, .012, .03), .006, .13, "#1f3f8a")
 	birome.rotation.x = PI / 2
 	reposo_birome = birome.transform
 	planilla = j.g.action(
-		j.mundo, Vector3(.86, 1.05, 2.6), Vector3(.34, .12, .26), "planilla_relevo", Copy.t("final.accion.planilla")
+		j.mundo, PLANILLA + Vector3(0, 0, -.04), Vector3(.3, .4, .1), "planilla_relevo", Copy.t("final.accion.planilla")
 	)
 
 

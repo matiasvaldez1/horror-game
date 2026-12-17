@@ -73,10 +73,15 @@ func _espera() -> Vector3:
 
 
 func _sergio(caminar: bool):
-	var fin := Vector3(-1.48, 0, -4.68)
+	var fin := Vector3(1.48, 0, -4.68)
 	entrando = caminar
 	if caminar:
-		j.gente.andar("sergio", [Vector3(-2.6, 0, -5.45), fin], 1.64 if d.datos.get("robo", false) else 1.39, 0.)
+		j.gente.andar(
+			"sergio",
+			[Vector3(-2.6, 0, -5.45), Vector3(.1, 0, -5.3), fin],
+			1.64 if d.datos.get("robo", false) else 1.39,
+			0.
+		)
 	else:
 		j.gente.ubicar("sergio", fin, 0.)
 		j.gente.mirar("sergio", j.nico.cam)
