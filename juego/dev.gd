@@ -299,7 +299,7 @@ func actualizar():
 		boton_flecha.text = "Flecha corregida   " + ("Sí" if corregida else "No")
 		boton_patrulla.text = "Patrulla   " + ("Sí" if patrulla else "No")
 		boton_flecha.disabled = elegida < 13
-		boton_patrulla.disabled = elegida < 16
+		boton_patrulla.disabled = elegida < 17
 		boton_patrulla.tooltip_text = "Nico ya pidió ayuda desde la cabina."
 		saltar.disabled = not j.afueras
 		saltar.text = "Ir a  " + destinos[elegida].text

@@ -62,7 +62,43 @@ func tiempo(s: float):
 		d.elenco._process(DT)
 		if d.vidrio.activo:
 			d.vidrio._process(DT)
+		d.vigilia._process(DT)
 		h.avanzar(DT)
+
+
+# 00:13. El auto del surtidor, el libro, el playón vacío, la cámara y la calma.
+func madrugada(partida: int):
+	ver(d.fase == "comprobar" and d.paso == "luces", "la flecha no espera las huellas")
+	j.nico.position = Vector3(3.2, 0, -3.6)
+	for n in 60:
+		if d.paso != "luces":
+			break
+		tiempo(1)
+	ver(d.paso == "planilla_noche" and d.vigilia.auto.visible, "auto en el surtidor")
+	j.nico.position = Vector3(.77, 0, 3.74)
+	usar("planilla_relevo")
+	ver(d.paso == "afuera", "planilla roja en la mano")
+	j.nico.rotation.y = 0.0
+	j.nico.cam.rotation.x = 0.0
+	tiempo(.5)
+	if d.vigilia.estado != "fuera":
+		j.nico.rotation.y = PI
+		tiempo(.5)
+	ver(d.vigilia.estado == "fuera" and not d.vigilia.auto.visible, "el auto se fue sin que nadie lo viera")
+	j.nico.position = Vector3(3.2, 0, -6.2)
+	tiempo(.5)
+	ver(d.paso == "monitor_noche", "playón vacío")
+	usar("monitor")
+	ver(d.paso == "calma" and d.datos.get("camara_noche", false), "algo en la cámara")
+	if partida == 1:
+		d.accion("cafe")
+		j.objetos.agarrar(j.utileria.vaso)
+		tiempo(9)
+		ver(d.datos.get("calma", "") == "cafe", "café para calmarse")
+	else:
+		tiempo(80)
+	ver(d.fase == "llamada" and d.paso == "atender", "suena el fijo igual")
+	ver(d.registro().contains(Copy.t("vigilia.registro")), "el auto queda en el libro")
 
 
 func visita(f: String):
@@ -299,9 +335,12 @@ func probar():
 			usar("desvio_huellas")
 		usar("desvio_cartel")
 		resp(int(partida == 2))
-		if partida != 1:
+		if partida == 0:
 			usar("desvio_huellas")
-		ver(d.fase == "llamada" and d.ruta.corregido == (partida != 2), "giro del cartel")
+		ver(d.ruta.corregido == (partida != 2) and d.datos.get("huella", false) == (partida != 2), "giro del cartel")
+		madrugada(partida)
+		if j.objetos.mano:
+			j.objetos.soltar(false)
 		usar("fijo")
 		if partida == 1:
 			resp(1)
