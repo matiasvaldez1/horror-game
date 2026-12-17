@@ -150,7 +150,7 @@ func _process(dt: float):
 			_fm.stop()
 	if _tender.visible or j.desvio.fase == "amanecer":
 		_canto -= dt
-		if _canto <= 0. and j.ui.modo == "" and not j.interior(j.nico.position):
+		if _canto <= 0. and j.ui.modo == "" and not j.interior(j.nico.position) and not j.sonido.campo.callado():
 			_canto = _azar.randf_range(8., 21.)
 			_trino = not _trino
 			var p: Vector3 = j.nico.position + Vector3(_azar.randf_range(7., 15.) * (1 if _trino else -1), 4., _azar.randf_range(-9., 9.))

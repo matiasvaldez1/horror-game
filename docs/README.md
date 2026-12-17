@@ -34,6 +34,10 @@ Seguí la [guía de exportación desde Windows o macOS](windows/Desarrollo.md#re
 
 Los WAV están incluidos. Para rehacer el paisaje y el menú, ejecutá `python3 herramientas/sonidos28.py` desde la raíz. El pregón y la bocina se regeneran con `python3 herramientas/pregon.py` y requieren FFmpeg en el PATH y el paquete de Python `espeakng-loader`. La frase del parlante está en ese generador. Después de regenerar, volvé a importar el proyecto antes de exportarlo.
 
+## Paisaje sonoro de la 3.0
+
+Pájaros, cotorras, campana, chicos, radio del vecino, camión lejano, hojas, ramas, lechuzas, zorro, silbido, aullido, respiración y murmullo salen de `python3 herramientas/sonidos30.py` (todo sintetizado, sin grabaciones). [campo_sonoro.gd](../juego/campo_sonoro.gd) decide qué suena según la hora, el lugar, la lluvia y el tramo. Para un silencio de golpe, desde cualquier sistema con el turno a mano: `j.sonido.campo.silencio(8.0, "ripio")`. El encabezado del archivo documenta el resto (`callado()`, `sonar()`, `forzar()`, `silencio_termino`). La mezcla se prueba con `prueba_paisaje_sonoro`.
+
 ## Ambientación
 
 [Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)

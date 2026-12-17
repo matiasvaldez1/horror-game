@@ -5369,6 +5369,38 @@ Palmas
 `ayuda.sonido.chiflado`
 Silbido
 
+`ayuda.sonido.campana`
+> Paisaje sonoro (campo_sonoro.gd). Los pájaros, las cotorras y los chicos no se rotulan.
+[ La campana de la capilla ]
+
+`ayuda.sonido.silbido_lejos`
+[ Alguien silba, lejos ]
+
+`ayuda.sonido.aullido`
+[ Un perro aúlla lejos ]
+
+`ayuda.sonido.zorro`
+[ Un zorro ]
+
+`ayuda.sonido.lechuza`
+[ Chista una lechuza ]
+
+`ayuda.sonido.rama`
+[ Se quiebra una rama ]
+
+`ayuda.sonido.respiracion`
+[ ¿Una respiración? ]
+
+`ayuda.sonido.murmullo`
+[ ¿Un murmullo? ]
+
+`ayuda.sonido.silencio`
+> Un silencio de golpe (campo_sonoro.silencio): los grillos y el campo se callan a la vez.
+[ De golpe, todo se calla ]
+
+`ayuda.sonido.pisada`
+[ Una pisada en el ripio ]
+
 ### Pausa y controles
 
 `pausa.titulo_desvio`
