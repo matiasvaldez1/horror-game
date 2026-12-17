@@ -1,0 +1,143 @@
+# El Desvío 3.0 · mapa del guion por hora
+
+Mapa de toda la campaña para la 3.0 «El pasado de Nico». Sirve para que cada agente sepa en qué hora cae su sistema, qué tiene que estar resuelto antes y cuánto tiempo de juego le toca. Quién es Nico y qué se puede decir de su pasado está en [NICO.md](NICO.md). Spoilers completos.
+
+## Reglas que valen para todas las horas
+
+- **Las horas de `desvio.gd` (`HORAS`) son el esqueleto.** Un tramo nuevo se agrega como una hora nueva en `HORAS`, con su salto en el panel F1 (`medicion/desvio_dev.gd`) y su prueba. Un opcional se cuelga de una hora existente sin cambiar el objetivo principal.
+- **Ningún tramo espera indefinidamente a que el jugador encuentre algo.** Si el objetivo depende de mirar un punto concreto (huellas, un cartel, una tapa), después de un tiempo razonable el mundo empuja: un auto que pasa, un ruido, una línea de Nico, una pista más precisa. Las pruebas de cada tramo tienen que incluir un jugador que **no** hace lo correcto y comprobar que el tramo avanza igual (ver «Pruebas» al final).
+- **Sin señal de 00:10 a 03:25** en la estación y en la cantera. El Nokio funciona como agenda, linterna y reloj. Las llamadas entran por el fijo o por el teléfono amarillo.
+- **Silencios.** Cada hora de la noche tiene al menos un momento en que el ambiente se calla con una causa posible (corte de luz, viento que gira, la radio que pierde la onda). Nunca dos seguidos.
+- **Pasado de Nico.** Como mucho una pieza del pasado por hora, y nunca durante una visita o una decisión. Las piezas viven en `juego/pasado.gd` (ver «API para otros agentes»).
+- **Libreta · Conversaciones.** Nico anota **lo importante** de cada charla en una o dos líneas, en su voz. No se transcribe el diálogo. La tabla de abajo dice qué anota en cada hora.
+
+## Duración objetivo
+
+| Recorrido | Minutos |
+|---|---|
+| Directo (sólo lo obligatorio, sin perderse) | 88 a 95 |
+| Normal (algunos opcionales, alguna pérdida) | 105 a 120 |
+| Completo (todos los opcionales, pueblo, laguna, pesca, charlas) | 125 a 135 |
+
+Las cifras por tramo de la tabla siguiente son **directo / completo**. La 2.9 medida en `ritmo.csv` daba 37 minutos en un recorrido apurado. El crecimiento viene de los tramos nuevos de día (Mariana, Chiquito, laguna), del 00:13 rehecho y de los opcionales del pueblo.
+
+## Mapa
+
+### Mañana
+
+| Hora · clave | Qué pasa | Nuevo en la 3.0 | Dueño | Min |
+|---|---|---|---|---|
+| Prólogo | Relato corto de Nico, ya después de todo: el diario, ocho meses en lo de la madre, la policía que pregunta primero por Buenos Aires. | Texto reescrito (`prologo.relato_nico`). | Agente 1 | 1 / 1 |
+| 10:37 `manana` | Sergio encarga las fotos para Elvira. Bici. El sobre junto al fijo. | SMS de Rocío (caja de tubos) y de la madre (revista), ya existentes y ajustados a la biografía. Arreglos del interior (góndolas, mostrador, sobre visible, heladeras). | Agentes 1, 3 | 4 / 7 |
+| 11:05 `pueblo` | Kiosco de Elvira, foto del cumple con la chata, remisero, tubo de la cantera. | Vecinos nuevos (viejo cascarrabias, nieto, borracho, doña del kiosco, vecina, verdulero con bocina), puestos de miel y picadas, carteles del pueblo, animales (caballos, cotorras, conejos). | Agentes 7, 8, 9 | 9 / 22 |
+| 12:00 `regreso` | Libro de la gomería, charla con Sergio, almuerzo opcional con la madre. | **Mariana de día**: está en la gomería inflando una goma del Clio; charla corta, Nico la ayuda (ver abajo). **Número privado** llama al Nokio y nadie habla. Casa: bolso sin desarmar y carta documento del Ruso. | Agentes 11, 1 | 7 / 16 |
+| 14:30 `siesta` (nueva) | Sergio llama: Chiquito no volvió del pueblo. Nico sale a buscarlo. | **Chiquito perdido**: pistas por el pueblo (cartel «CHIQUITO VOLVÉ», vecinos que lo vieron, ladridos lejanos). Lo encuentra enredado en un alambrado cerca de la laguna; corta la soga con el facón del padre. **Laguna y pesca** opcional en el mismo viaje. | Agentes 11, 10, 5 | 10 / 25 |
+
+### Tarde
+
+| Hora · clave | Qué pasa | Nuevo en la 3.0 | Dueño | Min |
+|---|---|---|---|---|
+| 16:20 `turno` | Lista de Sergio: bolsas, trapear, reponer. | **SMS de la madre**: «vino un señor a preguntar por vos». **Llama Rocío** (opcional, con decisiones). **Charla con Sergio** sobre el taller y Osvaldo (opcional). Interacciones con animación (Agente 4). | Agentes 1, 4, 5 | 9 / 16 |
+| 17:15 `vial` | Beto en el surtidor 2. La flecha. | Beto lo llama por su nombre: primera rima con las llamadas. Sin cambios de guion. | — | 3 / 5 |
+| 18:00 `cartel` | La flecha en el cruce. | Carteles del pueblo frente a la estación (Agente 8). | Agente 8 | 4 / 8 |
+| 19:46 `relevo` | Tanques, patente en la pared, relevo con Sergio. | **Medir arreglado** (Agente 5). Papel de la patente colgado en la pared (Agente 3). **Un 011 pregunta por Nicolás** y corta. Sergio se despide con una línea que depende de la charla de las 16:20. | Agentes 5, 3, 1 | 6 / 10 |
+
+### Noche
+
+| Hora · clave | Qué pasa | Nuevo en la 3.0 | Dueño | Min |
+|---|---|---|---|---|
+| 20:15 `familia` | La familia a Monte Hermoso, carga y cobro. | Máquina de café en lugar de la mesa de ofertas (Agente 3). | Agente 3 | 5 / 8 |
+| 21:35 `matrimonio` | Oscar y el parte de tránsito. | Sonido de noche: lechuza, perros lejos, primer silencio (Agente 6). | Agente 6 | 4 / 6 |
+| 22:13 `clio` | Mariana carga nafta. | Ahora **ya la conocemos**: saluda a Nico por el nombre, se acuerda de la goma de la mañana. El delfín ya lo vimos de día. Las pausas de diálogo arregladas (Agente 4/2). | Agentes 11, 2 | 5 / 8 |
+| 23:35 `ruben` | Rubén, el libro rojo, el monitor. | Tele de cámaras en el depósito o detrás del escritorio (Agente 3). | Agente 3 | 6 / 10 |
+
+### Madrugada
+
+| Hora · clave | Qué pasa | Nuevo en la 3.0 | Dueño | Min |
+|---|---|---|---|---|
+| 00:10 `comprobar` | El cruce: la flecha movida, la mariposa en el pasto, trabarla o dejarla. | — | — | 3 / 5 |
+| 00:13 (dentro de `comprobar`) | **Rehecho.** Hoy, si el jugador no mira las huellas, `desvio.gd` `_seguir_rastro()` espera sin fin. 3.0: (1) a los 40 s sin mirar el barro, Nico piensa en voz alta dónde mirar; (2) a los 75 s **viene un auto** por la ruta, despacio; sus faros barren las huellas (las deja a la vista). Si Nico va a anotarle la patente, el auto apaga las luces y **se pierde** por la huella de la cantera (explicable: dobló sin luces). (3) De vuelta en el shop, **espera**: la libreta pide «Hacete algo»; mate, birra, café, agua o un pucho. Al terminar el ritual, o a los 90 s, suena el fijo (00:30). | Agentes 5, 13, 4 | 4 / 9 |
+| 00:30 `llamada` | Mariana llama desde la cantera o desde el kiosco. | La desaparición duele porque la conocimos de día. «Buscar a la chica desaparecida» como objetivo explícito. | Agente 11 | 3 / 5 |
+| 01:00 `buscar` | La cantera: el Clio, el ticket, el delfín, la casilla del sereno. | El teléfono amarillo se queda en la cantera para el pueblo; la estación usa su fijo (Agente 3/8). El facón abre la caja de vales (opcional). | Agentes 11, 8 | 10 / 18 |
+| 02:00 `aviso` | El último viajero. | — | — | 2 / 4 |
+| 03:12 `amenaza` | Beto en la ventanilla. | Silencio central: se calla todo antes del golpe (Agente 13). Sin cambios de texto del pasado. | Agente 13 | 3 / 5 |
+| 03:16 `decision` | La planilla. | — | — | 2 / 4 |
+| 03:25 `salida` | La retirada y la última llamada. | — | — | 2 / 3 |
+
+### Amanecer y finales
+
+| Hora · clave | Qué pasa | Nuevo en la 3.0 | Dueño | Min |
+|---|---|---|---|---|
+| 06:14 `amanecer` | Depósito, teléfono, Sergio, declaración. | Vuelve la señal: **«Te buscaron: Número privado, 03:14»**. El jugador sabe que a esa hora Beto estaba en la ventanilla. Nadie lo explica. | Agente 1 | 5 / 8 |
+| Final | Uno de los tres finales. | — | — | 1 / 2 |
+
+Suma directa ≈ 88 a 95 min (incluye caminatas). Suma completa ≈ 130 a 135 min.
+
+## Mariana de día (12:00)
+
+Para el Agente 11. Lo que tiene que quedar:
+
+- Mariana tiene 26 años, es de Bahía Blanca y va a ayudar a su hermana, maestra de la escuela de El Tala, con la feria del domingo. A la tarde se va a Azul a buscar cosas para la feria; vuelve de noche (eso explica el 22:13 y «quedé en llamarla desde Azul»).
+- A las 12:00 está en la gomería con una goma baja del Clio. Nico la ayuda con el inflador. Ella cuelga el delfín del espejo delante de él («a las dos cuadras lo saco»). Le pregunta si es de acá; Nico dice «más o menos». Es la única persona del día que no sabe nada de él.
+- Nada de romance explícito. Simpatía, una broma, un nombre. A la noche saluda «¡Nico! El de la goma».
+
+## Chiquito perdido (14:30, nueva hora `siesta`)
+
+Para los Agentes 11, 10 y 5. Lo que tiene que quedar:
+
+- Chiquito es el perro de la estación. A la siesta Sergio llama a lo de la madre (o al Nokio, con señal): «Chiquito no volvió. Si lo ves, traelo». Es el objetivo de la hora.
+- Pistas que se pueden perder: la pintada «CHIQUITO VOLVÉ» (ya existe), el nieto que lo vio ir para la laguna, ladridos lejanos que se callan de golpe (silencio con causa: el perro se queda quieto enredado).
+- Lo encuentra enredado en un alambrado o una soga de pesca cerca de la laguna. **Usa el facón del padre** para cortar la soga. Primera vez que el jugador lo tiene en la mano; Nico piensa algo del padre (una línea).
+- La pesca es opcional en la misma salida. Con el facón corta la carnada.
+- Prueba obligatoria: un jugador que no encuentra a Chiquito en 6 minutos de juego tiene que recibir una pista más precisa, y a los 10 Chiquito vuelve solo a la estación (el tramo nunca se traba).
+
+## Conversaciones en la libreta (qué anota Nico)
+
+Para el Agente 12. Una entrada por charla importante, una o dos líneas, en la voz de Nico, con la hora:
+
+| Hora | Charla | Qué anota (idea, no copy final) |
+|---|---|---|
+| 10:37 | Sergio, el encargo | Fotos a Elvira. Probar el tubo de la cantera. |
+| 11:05 | Elvira | La chata en la foto: VDL 731. (Si la vio.) |
+| 12:00 | Mariana en la gomería | Mariana, la del Clio blanco. Va a la escuela. |
+| 12:00 | Mamá (opcional) | Rocío llamó a casa. Sabe lo de la piecita. |
+| 14:30 | Vecinos sobre Chiquito | Dónde lo vieron. |
+| 16:20 | Rocío (opcional) | Lo que le dijo de dónde está. La caja de tubos. |
+| 16:20 | Sergio, el historial (opcional) | Lo de Osvaldo y el gasoil. Lo que Sergio espera. |
+| 17:15 | Beto | Que sabía su nombre. La flecha para la escuela. |
+| 19:46 | Sergio, relevo | A las seis lo releva. Cerrar el frente si llueve. |
+| 20:15 a 22:13 | Visitas | Patente, monto y qué camino le indicó. |
+| 23:35 | Rubén | VDL 731 es de Beto. Beto preguntó a qué hora entraba. |
+| 00:30 | Mariana por teléfono | Dónde está, qué dijo del de chaleco. |
+| 03:12 | Beto | Lo que pidió que firme. |
+| 06:14 | Sergio | Lo que va a declarar. |
+
+Las anotaciones de las llamadas del pasado ya están en `juego/copy/textos.md` bajo «Pasado de Nico» (`pasado.nota_*`): `pasado.gd` las expone en `notas()`.
+
+## Sonido por hora (resumen para el Agente 6)
+
+- 10:37 a 14:30: pájaros, cotorras, camiones en la ruta, viento suave, radio FM del pueblo, perros, campana de la iglesia a las 12, chicos jugando.
+- 16:20 a 19:46: chicharras, viento que crece, primeros truenos lejos, la radio de la estación.
+- 20:15 a 23:35: lechuza, perros lejos, hojas, viento con lluvia, camiones espaciados.
+- 00:10 a 03:25: **silencios**. Sobre el silencio: pasos en el ripio, un silbido que podría ser el viento en la chapa, respiración en la línea, murmullo de radio de la casilla. Nunca música de suspenso tapando un diálogo.
+- 06:14: pájaros que vuelven de a uno, el primer micro.
+
+## API para otros agentes (`juego/pasado.gd`)
+
+Nodo del director (`desvio.pasado`). Lo que exporta:
+
+| Miembro | Qué hace | Quién lo usa |
+|---|---|---|
+| `mensajes(lista: Array) -> Array` | Suma a la bandeja los SMS del pasado (madre a las 16:20, aviso «Te buscaron» a las 06:14) con el mismo formato que `celular.mensajes()`: `[contacto, hora, texto, respuestas]`. | `celular.gd` (Agente 12 si lo rehace) |
+| `perdidas() -> Array` | Líneas para «Perdidas» (`"Número privado  12:00"`…). | `celular.gd` |
+| `sonando: String` | Id de la llamada que está sonando o `""`. | `celular.gd`, HUD |
+| `atender()` | Atiende la llamada que suena (abre el diálogo). `desvio.celular()` lo llama antes de abrir el teléfono. | `desvio.gd` |
+| `avanzar(dt)` | Programa y hace sonar las llamadas. Se llama desde `desvio.avanzar()` con el jugador libre. | `desvio.gd` |
+| `notas() -> Array` | Anotaciones personales ganadas (`[hora, texto]`). | Libreta (Agente 12) |
+| `billetera()` | Muestra la foto de la billetera. Hoy se abre sentado con {tecla_inspeccionar}. | `descanso.gd`, inventario |
+| `datos` usados | `pasado_<id>` (`atendida`, `perdida`), `sergio_historial`, `rocio_dijo`, `rocio_caja`. | Todos |
+
+## Pruebas
+
+- `prueba_pasado.gd` recorre las tres llamadas atendidas y perdidas, la bandeja, la billetera y la charla con Sergio, y comprueba que ninguna llamada suene durante una visita, una decisión ni sin señal.
+- Cada tramo nuevo de esta tabla trae su prueba con un **jugador perdido**: no hace lo que pide el objetivo, camina hacia otro lado, abre la libreta, y el tramo tiene que avanzar o empujar igual dentro de un tiempo acotado.
