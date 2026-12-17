@@ -24,6 +24,7 @@ El síntoma informado en Windows es compatible con un bloqueo del hilo principal
 - **Sonido.** [audio.gd](../juego/audio.gd) lee los WAV en lotes de hasta 24, con un máximo de tres trabajos simultáneos. Se reservan reproductores de pasos, efectos y trueno. El ensayo gráfico usa audio Dummy y deja pendiente comprobar la salida física con el dispositivo de la PC.
 - **Bici y objetos.** La bicicleta conserva 2.600 triángulos y pasó de 53 a 10 mallas. El faro automático sigue el alumbrado durante la historia. Espacio mantiene la elección manual hasta bajarse. Las piezas de cada objeto se agrupan una vez. En 200 ciclos sin render, la mediana del cambio de vista del mate pasó de 242 a 3 µs, la pava de 367 a 3 µs y la caja de 334 a 3 µs. Eso mide únicamente el costo de mover las piezas.
 - **Calidad.** Windows sugiere Baja en el primer inicio si Godot identifica una GPU integrada o render por CPU. Se respetan los ajustes guardados. Baja reduce resolución, sombras, lluvia y vegetación.
+- **Lluvia y bici de noche (3.0).** El informe de Sofía coincide con lo que mide `medir_tirones.gd`: después de Empezar, la primera vez que el faro alumbra la cabina, el cruce o la plaza, y el primer relámpago lejos de la estación, el cuadro se iba a 50-93 ms en la Mac, siempre en el dibujo (compilación de variantes de luz), nunca en los scripts. Las muestras sueltas del precalentado no alcanzan: con ocho combinaciones de luces sobre las muestras la carga pasó de 5,3 a 9,7 s y los tirones quedaron iguales. Lo que funciona es dibujar los lugares reales: [cercania.gd](../juego/cercania.gd) recorre 18 miradores con cuatro ánimos de luz (sol; alumbrado y faro; alumbrado solo; alumbrado, faro y rayo) detrás de la carga de Empezar y Continuar. El primer mirador (playón y tienda) compila casi todo junto con cada ánimo y se abre por distancias (`ESCALONES`, 4, 12 y 30 m): su peor cuadro bajó de 478 a 242 ms en la Mac, para que en una placa lenta la ventana no llegue a «No responde» durante la carga.
 
 ## Repetir las mediciones desde el proyecto
 
@@ -33,11 +34,48 @@ Con Godot 4.6.3 Standard en el PATH, desde la raíz del repositorio. Usá la ver
 godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_fluidez.gd -- --sin-presentar
 godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_tormenta.gd -- --comparar
 godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd -- --sin-presentar --segundos 1 --presupuesto
+godot --path juego --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_tirones.gd -- --calidad Baja --csv /tmp/tirones.csv
 godot --path juego --headless --fixed-fps 30 --script res://medicion/medir_rendimiento.gd -- --larga --minutos 45 --velocidad 4
 python3 herramientas/verificar_demo.py
 ```
 
 El primer recorrido admite `--media` o `--baja`. Quitá `--sin-presentar` para probar la presentación en pantalla. Conservá la primera corrida y las siguientes por separado. La caché del controlador, el uso simultáneo de la GPU y el límite de refresco pueden cambiar el resultado. La prueba larga mide memoria del motor y nodos con tiempo simulado. No mide VRAM ni la velocidad de la GPU.
+
+`medir_tirones.gd` entra como el jugador (Empezar con su carga), salta las 21 etapas (`--pasadas 2` repite la vuelta: lo que en la segunda ya no tira era compilación), arma la tormenta, tira relámpagos y recorre de noche en bici con el faro desde el playón hasta la cabina y el remís. Para cada momento parte el peor cuadro con las señales del servidor: `juego` (scripts, animación, partículas de CPU), `dibujo` (ahí compila Compatibility y se suben mallas) y `resto` (física y presentación). `--sin-empezar` mide como las versiones anteriores, saltando desde la portada. Los monitores de Performance llegan con un segundo de atraso y Compatibility no informa compilaciones: no sirven para partir un tirón.
+
+Desde la 3.0, `medir_rendimiento.gd` también pasa por Empezar antes de las etapas y antes del salto de las 03:12. Hasta la 2.9.0 saltaba desde la portada o desde Explorar y medía el armado del desvío y su precalentado, que en el juego quedan detrás de la pantalla de carga. La carga de Empezar se anota aparte (`empezar`), fuera del presupuesto.
+
+## Reglas para sumar contenido sin romper el presupuesto
+
+El pueblo crece en cada tanda. Estas reglas mantienen el presupuesto (ningún cuadro de más de 50 ms al entrar a una etapa ni de más de 60 ms en un tirón medido) en una PC modesta con Windows, donde compilar un sombreador cuesta varias veces lo que en la Mac. Todo pasa por `j.cercania` ([cercania.gd](../juego/cercania.gd)), que mira la cámara que dibuja cinco veces por segundo. La prueba es [prueba_cercania.gd](../juego/pruebas/prueba_cercania.gd).
+
+1. **Un lugar nuevo tiene mirador.** `j.cercania.mirador("granja", desde, hacia)` con `desde` en lo caminable, a la altura de los ojos (1,6 m), mirando lo nuevo. El recorrido de Empezar y Continuar lo dibuja de día, de noche a pie, de noche con el faro y con el relámpago, y con el giro opuesto. Si lo nuevo ya entra en un mirador de `MIRADORES`, alcanza. Cada mirador suma ocho cuadros a la carga de Empezar (unos 120 ms en la Mac).
+2. **Lo que se arma en una zona va en un sector.** `var raiz: Node3D = j.cercania.sector("granja", Rect2(x, z, ancho, largo), margen)` y se arma adentro de `raiz`, en coordenadas del mundo. Lejos de la zona (más que `margen`, 40 m por defecto, más 10 de histéresis) el sector queda oculto, sin proceso y sin cuerpos en el espacio físico. El margen tiene que cubrir la distancia desde la que se ve lo que tiene: si una casa se ve a 60 m, margen 60. La cercanía nunca toca la visibilidad de lo que va adentro, sólo la de la raíz. Ojo: `desvio_luz.gd` busca los faroles, las ventanas y los lotes que siguen al alumbrado entre los hijos directos de `afueras`; un farol que vive en un sector hay que sumarlo a `_faroles` a mano.
+3. **Lo que no hace falta al llegar al título se difiere.** `j.cercania.diferir("granja", zona, func(raiz): ...)` arma recién cuando la cámara se acerca a `margen + 30 m` o en el recorrido de Empezar y Continuar, lo que pase primero. La función no puede depender del orden de `afueras.build` (por ejemplo, los rectángulos de `_evitar` del pasto se registran antes, aparte). Un material que nace ahí lleva `g.precalentar(material)` si no aparece en ningún mirador.
+4. **NPC y animales: proceso por cercanía.** `j.cercania.actor(nodo, radio, al_cambiar)` deja `nodo` sin proceso (y sus cuerpos fuera de la física) a más de `radio` metros; vuelve con su `process_mode` de antes. No oculta nada: si el script quiere desaparecerlo lejos, lo hace en `al_cambiar(cerca)`. Lo que tiene horario o la historia lo necesita lejos (Chiquito, las visitas del playón, los paseos de calle.gd) no se registra o se suelta con `j.cercania.soltar(nodo)`; su rutina calcula dónde está con el reloj al volver. Los actores de personas.gd no se registran: ya caminan en cada cuadro y se animan a 10 Hz a más de 45 m de la cámara (`ANIMAR_LEJOS`).
+5. **Niveles de detalle por distancia.** `Cercania.detalle(raiz, metros)` corta el dibujo de lo que no traiga rango (no pisa el de afueras ni el de los carteles). `Cercania.niveles(cerca, lejos, metros)` alterna una versión completa y un bulto de una malla. Sin fundido: el fundido pasa la malla al dibujo transparente. Orientativo: letras y papeles 25-30 m, utilería y muebles de vereda 40 m, animales 60 m con bulto, fachadas con el `RANGO` de afueras.
+6. **Sombras.** Sólo el sol, el rayo y el foco de la caja proyectan. Una luz nueva va con `shadow_enabled = false` y alcance corto; cada luz que toca una malla es otra pasada de esa malla. Lo chico (menos de 30 cm) va con `cast_shadow` apagado. Las casas del pueblo proyectan sólo de día (`desvio_luz._luces`).
+7. **Física.** Lo que se agarra pasa por `objetos.nuevo` (RigidBody3D en la capa 4, se duerme solo a los 0,8 s quieto). Nada queda con `can_sleep = false` fuera de la mano. Las colisiones fijas de un lugar van en su sector, así salen del espacio cuando Nico está lejos.
+8. **Partículas.** `CPUParticles3D` se simula en el hilo principal: va adentro de un sector (como la lluvia del playón, `lluvia_estacion`) y su `amount` sigue la densidad de la calidad (`clima.densidad` guarda la cantidad de Alta en la meta `gotas`).
+9. **Sierras y fondos lejanos.** Las sierras del horizonte cordobés (y cualquier fondo a más de 150 m) van en una sola malla de franja por tramo de horizonte, con material sin sombra (`shading_mode` sin luz o con `disable_receive_shadows`), `cast_shadow` apagado, sin rango de visibilidad y dentro del `far` de la cámara de Nico. Un único material para todas: así el recorrido las compila una vez en el mirador `campo`. Nada de colisiones ni de `Label3D` a esa distancia.
+10. **Medir antes y después.** `medir_tirones.gd` en Alta y en Baja, y `medir_rendimiento.gd --presupuesto`. Un tirón nuevo que sólo aparece la primera vez es una variante sin precalentar: falta un mirador o un `g.precalentar`.
+
+## Resultados locales de la 3.0 (rendimiento)
+
+Mac M4 Pro, Godot 4.6.3, OpenGL Compatibility, 1152 × 648, sin vsync, audio simulado, con otros procesos de Godot en paralelo. Los CSV están en [auditorias/3.0](auditorias/3.0/): `antes_*` y `tirones_antes_*` son la 2.9.0; `antes_con_empezar_alta` es la 2.9.0 medida ya con Empezar; `despues_*` y `tirones_despues_*`, esta rama. Falta Windows nativo.
+
+| Momento (peor cuadro) | 2.9.0 Alta | 3.0 Alta | 2.9.0 Baja | 3.0 Baja |
+| --- | ---: | ---: | ---: | ---: |
+| Saltos de etapa sobre 50 ms (con Empezar) | 1 de 21 | 0 de 21 | — | 0 de 21 |
+| Saltos de etapa sobre 50 ms (desde la portada, como la 2.9.0) | 8 de 21 | — | 11 de 21 | — |
+| Subir a la bici de noche | 21 ms | 9 ms | 151 ms | 6 ms |
+| Peor tramo en bici de noche (playón → cabina → remís) | 93 ms | 22 ms | 288 ms | 35 ms |
+| Primer relámpago en la estación | 22 ms | 21 ms | 18 ms | 16 ms |
+| Primer relámpago en el pueblo | 54 ms | 7 ms | 167 ms | 20 ms |
+| Salto a las 03:12 | 270 ms (57 con Empezar) | 43 ms | 301 ms | 44 ms |
+| Empezar (total · peor cuadro de la carga) | 2,19 s · 219 ms | 4,27 s · 245 ms | — | 3,85 s · 166 ms |
+
+Lo que cambió: el recorrido de miradores de `cercania.gd` detrás de la carga (el arreglo de la lluvia y la bici), la lluvia del playón como sector (no se simula ni se dibuja desde el pueblo), los actores de `personas.gd` animados a 10 Hz a más de 45 m y `medir_rendimiento.gd` midiendo como juega el jugador. El precio es la carga de Empezar y Continuar: unos dos segundos más.
 
 ## Resultados locales de la 2.9.0
 

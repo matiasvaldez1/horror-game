@@ -281,7 +281,10 @@ func preparar_entrada(nueva: bool):
 		for distancia in [3., 9., 36., original.far]:
 			previa.far = distancia
 			await j.carga.tramo(Copy.t("carga.luces"), .97 + .02 * minf(distancia / 45., 1.))
+	# La ruta, el campo y el pueblo de día, de noche a pie, en bici con el faro y con el relámpago.
+	await j.cercania.recorrer(previa, j.carga, j.carga.fraccion, .995)
 	original.make_current()
+	j.cercania.barrer()
 	previa.queue_free()
 
 

@@ -52,6 +52,8 @@ var clima = preload("res://clima.gd").new()
 var perro = preload("res://perro.gd").new()
 var utileria = preload("res://utileria.gd").new()
 var inquietud = preload("res://inquietud.gd").new()
+## Sectores, actores y miradores por cercanía a la cámara (cercania.gd, reglas en docs/Rendimiento.md).
+var cercania = preload("res://cercania.gd").new()
 var afueras
 ## Glow, tono, neón, charcos y reflejos (luces.gd). Null con --sin-luces.
 var luces
@@ -94,6 +96,8 @@ func _ready():
 	vista.msaa_3d = Viewport.MSAA_4X
 	add_child(vista)
 	vista.add_child(mundo)
+	add_child(cercania)
+	cercania.montar(self)
 	ambiente()
 	for bloque in [edificio, playa]:
 		mundo.add_child(bloque)
@@ -432,9 +436,10 @@ func ambiente():
 		lluvia(zona)
 
 
-# Las gotas las arma clima.gd en capas, para que la lluvia pueda subir y bajar.
+# Las gotas las arma clima.gd en capas, para que la lluvia pueda subir y bajar. Las del playón son un
+# sector: en el pueblo no se simulan (son partículas de CPU) ni se dibujan.
 func lluvia(zona: Vector4):
-	clima.zona(mundo, zona)
+	clima.zona(cercania.sector("lluvia_estacion", Rect2(-36, -32, 72, 60), 45.0), zona)
 
 
 func interior(p: Vector3) -> bool:
