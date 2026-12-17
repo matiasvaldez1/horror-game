@@ -16,9 +16,11 @@ EL DESVÍO     /     Martes 14 de noviembre de 2006
 `prologo.relato_nico`
 Mi vieja todavía tiene el diario. En la foto de tapa estoy de espaldas, con la chomba de la estación.
 
+Hacía ocho meses que vivía con ella en El Tala. Tenía treinta años, un bolso sin desarmar y un trabajo que me había conseguido ella.
+
 Abajo dice que yo les indiqué el camino.
 
-Cuando fui a declarar me hicieron repetir las palabras que usé. A cada uno qué le dije.
+Cuando fui a declarar, lo primero que me preguntaron fue por qué me había ido de Buenos Aires. Después, a cada uno qué le dije.
 
 Del primero me acordaba hasta cuánto había cargado.
 
@@ -108,7 +110,7 @@ Mamá
 Sergio
 
 `movi.taller`
-Nico, quedó tu caja de tubos en el taller. El viernes le damos la llave al dueño. ¿Te la mando con Vero?
+Nico, quedó tu caja de tubos en el taller. El viernes le damos la llave al dueño. ¿Te la despacho a lo de Vero, en Azul?
 
 `movi.hermana_azul`
 El domingo voy en el de las 9. No me hagas llevar el ventilador en el micro, te lo pido por favor.
@@ -129,10 +131,10 @@ Le pregunto a Elvira. Guardame un plato.
 Voy en la bici de Sergio. Antes de salir te llamo.
 
 `movi.herramientas`
-Dásela a Vero. Fijate abajo, tiene un doble fondo.
+Sí, a lo de Vero. Cerrala con cinta, que tiene doble fondo.
 
 `movi.buscar`
-Dejala en lo de mi hermana. El sábado voy a Azul.
+Mandala en el micro del viernes. No le digas a nadie que es para mí.
 
 `movi.ventilador`
 Entonces traeme hielo.
@@ -241,6 +243,30 @@ Mi vieja se quedó en la parada hasta que me vio bajar. Cuando me abrazó me di 
 
 `movi.cartel`
 A mamá le dije que se había hecho tarde. A la mañana siguiente compró el diario antes que yo.
+
+
+> Piezas del pasado de Nico en el celular (juego/pasado.gd). Ver docs/diseno/NICO.md.
+
+`pasado.sonando`
+{quien}   ·   Llamada entrante   [{tecla_celular}] Atender
+
+`pasado.privado`
+Número privado
+
+`pasado.capital_numero`
+011 4204-1187
+
+`pasado.remitente_avisos`
+Avisos
+
+`pasado.devolver_privado`
+Número privado. No se puede devolver la llamada.
+
+`pasado.devolver_capital`
+Suena y suena. No atiende nadie.
+
+`pasado.colgar`
+Colgar.
 
 
 ### Las fotos del cumpleaños
@@ -474,7 +500,7 @@ Almorzar con mamá
 Quedarse a charlar
 
 `casa.comida`
-Pasame el queso. Ah, te llamó una chica de Azul. Rocío, me dijo. Yo le dije que a esta hora ya estabas.
+Pasame el queso. Ah, te llamó Rocío. Dos veces. Yo le dije que a esta hora ya estabas.
 
 `casa.taller`
 ¿Te dijo si volvieron a abrir el taller?
@@ -486,13 +512,13 @@ Pasame el queso. Ah, te llamó una chica de Azul. Rocío, me dijo. Yo le dije qu
 ¿Y vos le dijiste dónde trabajo?
 
 `casa.vuelve_taller`
-No, hijo. Quedaron tus llaves en un cajón. Me preguntó si te las arrimaba el domingo. Yo le dije que sí.
+No, hijo. Le devolvió la llave al dueño. Te manda la caja con tu hermana. Yo le dije que sí.
 
 `casa.hambre_mama`
 Comé, comé. Te iba a decir que el domingo te trae las herramientas. Y que hoy dejé el reloj en la mesita, por si vas a dormir la siesta.
 
 `casa.horario`
-Le dije que estabas con Sergio. ¿Qué querías que le dijera? Si hasta con la chomba puesta te cruzó en el colectivo.
+Le dije que estabas con Sergio. ¿Qué querías que le dijera? Lo de la estación ya lo sabía. Me lo preguntó antes de que yo abriera la boca.
 
 `casa.noche`
 No pongas el despertador. Hoy me toca la noche.
@@ -540,7 +566,7 @@ Dejá el almíbar en la lata que después lo uso para el bizcochuelo.
 Me preguntó si todavía dormías en la piecita. Qué sé yo qué le contaste vos. ¿Te da cosa que sepa?
 
 `casa.verguenza`
-Tengo veinticuatro años y vos me estás lavando la ropa.
+Tengo treinta años y vos me estás lavando la ropa.
 
 `casa.azul`
 Le había dicho que conseguí algo en Azul.
@@ -603,12 +629,23 @@ Del ocho al veintidós. Faltaba el trece.
 Siempre lo llevaba en el bolsillo del mameluco. El último día lo dejé en el taller, en la mesa donde Rocío hacía las facturas.
 
 `casa.bolso`
-Revisar el bolso de Azul
+Revisar el bolso de Buenos Aires
 
 `casa.bolso_nota`
-Hacía ocho meses que había vuelto de Azul y tenía el bolso a medio desarmar.
+Hacía ocho meses que había llegado de Buenos Aires y tenía el bolso a medio desarmar.
 
-Entre la chomba y un jean encontré dos boletos y la llave del departamento que alquilaba. Había devuelto una sola copia.
+Entre la chomba y un jean encontré el boleto de Constitución y la llave del departamento de Sarandí. Había devuelto una sola copia.
+
+`casa.intimacion`
+Leer el papel del bolsillo del bolso
+
+`casa.intimacion_nota`
+CARTA DOCUMENTO   ·   Sarandí, 2 de marzo de 2006
+
+Intimo a usted a que en el plazo de 48 horas abone el saldo del pagaré firmado a mi favor, bajo apercibimiento de iniciar las acciones legales que correspondan.
+
+Abajo, en birome y con otra letra: «No hace falta abogado, Nico. Vos sabés dónde estoy».
+
 
 `casa.carta`
 Leer las cuentas de marzo
@@ -617,10 +654,11 @@ Leer las cuentas de marzo
 Última quincena .......... $ 305
 Pieza .................... $ 230
 Micros ................... $  64
+Al Ruso .................. lo que se pueda
 
 Quedan once.
 
-Sergio me pasa a buscar el viernes con la chata. Sacarle las patas a la cama antes.
+Sergio me espera el viernes en la parada con la chata. Sacarle las patas a la cama antes.
 
 `casa.racing`
 Mirar la calcomanía
@@ -628,16 +666,33 @@ Mirar la calcomanía
 `casa.racing_nota`
 A los trece la pegué por adentro. Desde la calle se leía al revés.
 
-Cuando quise llevármela a Azul le traté de despegar la R y me quedó la marca de la uña en el vidrio.
+Un verano le traté de despegar la R para llevármela a Sarandí y me quedó la marca de la uña en el vidrio.
 
 `casa.cuaderno`
-Abrir el cuaderno de la escuela
+Abrir el cuaderno de las vacaciones
 
 `casa.cuaderno_nota`
-Viaje de egresados, 1999. Comisión de rifas.
+Vacaciones de invierno, 1988. Rifa del club El Tala.
 
-Le vendí seis números al de la gomería. Se ganó la bicicleta roja y me la vendió en dos cuotas. Todavía tenía el mismo timbre.
+Le vendí seis números a Sergio. Se ganó la bicicleta roja y la dejó en la estación. Todavía tenía el mismo timbre.
 
+
+
+### 12:00 · Número privado
+
+> Suena el celular de Nico camino a la estación o en la casa. Si no atiende, queda en Perdidas.
+
+`pasado.privado_silencio`
+…
+
+`pasado.nico_hola`
+¿Hola?
+
+`pasado.nico_quien`
+¿Hola? ¿Quién habla?
+
+`pasado.privado_ruta`
+Del otro lado no hablaba nadie. Se oía tránsito, como de ruta. Dije «hola» dos veces más y cortaron.
 
 
 ## Tarde
@@ -645,7 +700,7 @@ Le vendí seis números al de la gomería. Se ganó la bicicleta roja y me la ve
 ### 16:20 · Preparar el shop
 
 `turno.relato_nico`
-A los veinticuatro volví a dormir en la cama de una plaza. Ese día mi vieja me dejó la chomba en el respaldo de la silla. Me la puse húmeda. Sergio ya me había llamado dos veces.
+A los treinta volví a dormir en la cama de una plaza. Ese día mi vieja me dejó la chomba en el respaldo de la silla. Me la puse húmeda. Sergio ya me había llamado dos veces.
 
 `turno.objetivo_preparar_shop`
 Dejá listo el shop. En {tecla_ronda} tenés la lista de Sergio.
@@ -876,6 +931,105 @@ Fijate entre las dos góndolas.
 
 `tareas.ayuda.ultimo`
 Falta un estante en el pasillo del medio.
+
+### 16:20 · Mamá escribe por un señor
+
+`pasado.sms_madre_senor`
+Vino un señor a preguntar por vos. Dijo que era amigo de Buenos Aires. No le abrí. ¿Quién es?
+
+Mamá
+
+`pasado.sms_madre_como`
+¿Cómo era?
+
+`pasado.sms_madre_no_abras`
+No le abras a nadie, ma. Esta noche te explico.
+
+### 16:20 · Rocío llama al celular
+
+> Opcional. Suena mientras Nico tiene la lista de Sergio.
+
+`pasado.rocio_hola`
+¿Nico? Soy yo. No cortes. ¿Te agarro trabajando?
+
+`pasado.nico_rocio_apurado`
+Estoy en el trabajo, Ro. Rápido.
+
+`pasado.nico_rocio_paso`
+¿Pasó algo?
+
+`pasado.rocio_caja`
+Le mandé la caja de tubos a tu hermana. La cerré con cinta, no la abrí. Y llamaron otra vez al departamento. Preguntaban por vos.
+
+`pasado.nico_rocio_quien`
+¿Quién llamó?
+
+`pasado.nico_rocio_nadie`
+No le digas a nadie dónde estoy.
+
+> Rocío contesta según la pregunta anterior.
+
+`pasado.rocio_hombre`
+Un hombre. No dejó nombre. Preguntó si seguías en la estación. Yo no le dije nada, Nico. ¿No me habías dicho que estabas en Azul?
+
+`pasado.rocio_donde`
+¿A quién le voy a decir? Si ni yo sé. Tu mamá me dijo que en una estación. ¿No era que estabas en Azul?
+
+`pasado.nico_rocio_azul`
+Te dije Azul para que no me busques.
+
+`pasado.nico_rocio_corta`
+Te tengo que cortar. Estoy atendiendo.
+
+`pasado.rocio_numero`
+Ya sé. Cambiá el número, Nico. Es lo único que no cambiaste.
+
+`pasado.rocio_chau`
+Siempre estás atendiendo. Chau, Nico.
+
+### 16:20 · Sergio pregunta por el taller
+
+> Opcional. Al hablar con Sergio mientras queda algo de la lista. Se juega una sola vez.
+
+`pasado.sergio_pregunta`
+Nico, vení un segundo, que estamos solos. Tu vieja me dijo que allá tenías un taller. ¿Por qué lo cerraste?
+
+`pasado.nico_verdad`
+No me daban los números. Le pedí plata a quien no tenía que pedirle.
+
+`pasado.nico_excusa`
+La crisis, Sergio. Cerraron todos.
+
+`pasado.nico_corto`
+¿Me lo preguntás vos o mi vieja?
+
+`pasado.sergio_valora`
+Por lo menos lo decís. ¿Y hay alguien allá que te recomiende? Un cliente, alguien a quien yo pueda llamar.
+
+`pasado.sergio_duda`
+La crisis fue hace cinco años, pibe. ¿Hay alguien allá que te recomiende? Alguien a quien yo pueda llamar.
+
+`pasado.sergio_corta`
+Te lo pregunto yo, que te pago. Seguí con lo tuyo.
+
+`pasado.nico_cliente`
+Atilio, uno de una moto roja. Le hice el motor tres veces.
+
+`pasado.nico_nadie`
+No. Allá no me queda nadie.
+
+`pasado.sergio_osvaldo`
+Tu viejo me fió tres meses de gasoil en el ochenta y nueve, sin firmar un papel. Por eso estás acá. Anotá todo, aunque no carguen, y que no falte un peso.
+
+`pasado.nico_promete`
+No te va a faltar nada.
+
+`pasado.nico_sabe`
+Ya sé por qué estoy acá.
+
+`pasado.nico_sigo`
+Bueno. Sigo.
+
 
 ### El pasajero pide cambio en la ventanilla
 
@@ -1119,6 +1273,46 @@ Sí, dejámela bajo techo. La última vez me tuve que volver parado de lo mojado
 
 `relevo.nico_se_despide`
 Hasta mañana, Sergio.
+
+### 19:46 · Un número de Buenos Aires
+
+> Suena el celular antes del relevo. Si no atiende, queda en Perdidas.
+
+`pasado.capital_pregunta`
+¿Nicolás?
+
+`pasado.nico_capital_si`
+Sí. ¿Quién habla?
+
+`pasado.nico_capital_no`
+Está equivocado.
+
+`pasado.capital_bueno`
+Ah, bueno. Bueno.
+
+`pasado.capital_silencio`
+…
+
+`pasado.capital_corto`
+Cortaron. Era un 011. La característica era de Sarandí.
+
+`pasado.capital_escucha`
+No cortó enseguida. Se quedó escuchando hasta que corté yo.
+
+> Sergio se despide con una línea según la charla de las 16:20.
+
+`pasado.sergio_cierre_verdad`
+Nico. Lo que me contaste a la tarde queda entre nosotros. Pero la caja la cuento igual.
+
+`pasado.sergio_cierre_excusa`
+Nico. A la mañana cuento la caja. No lo tomes a mal.
+
+`pasado.sergio_cierre_corto`
+Nico. La llave de la caja queda en el platito. A las seis la cuento delante tuyo.
+
+`pasado.nico_cierre`
+Está bien, Sergio.
+
 
 ### Consulta opcional a Elvira sobre el corte
 
@@ -2180,6 +2374,17 @@ Del otro lado de la ruta le deben estar dando las gracias.
 
 `don_luis.nico_pide_permiso`
 Permiso, don.
+
+### 06:14 · Te buscaron
+
+> Al volver la señal entra el aviso de la compañía. A las 03:14 Beto estaba en la ventanilla.
+
+`pasado.sms_buscaron`
+Te buscaron:
+Número privado   03:14
+
+Para devolver la llamada marcá el número.
+
 
 ### Sergio vuelve · Declaración y firma
 
@@ -3317,6 +3522,16 @@ Primero tenía que dejar lo que llevaba.
 
 `descanso.ahora_no`
 No me iba a sentar justo ahora.
+
+`pasado.billetera_ayuda`
+[{tecla_inspeccionar}]  Mirar la billetera
+
+`pasado.billetera_titulo`
+SARANDÍ   /   MAYO DE 2003
+
+`pasado.billetera_nota`
+El día que abrimos el taller. Rocío tenía la sidra. La doblé justo donde empezaba el Ruso, pero su mano me quedó en el hombro igual.
+
 
 ### Chiquito y la pelota
 
@@ -4957,7 +5172,7 @@ VDL 731. La anoté en la hoja de las cargas y en la columna de los litros le hic
 ### Apuntes personales · noche y madrugada
 
 `libreta.familia_auto`
-Monte Hermoso. Mi hermana y yo llegábamos al mar con la malla puesta desde Azul.
+Monte Hermoso. Mi hermana y yo llegábamos al mar con la malla puesta desde Sarandí.
 
 `libreta.oscar`
 La radio dijo la 51. Oscar me preguntó por la 3. Me hubiera gustado que escuchara el parte él.
@@ -4983,6 +5198,50 @@ Al del auto azul le pedí que avisara en el destacamento. Le tendría que haber 
 `libreta.amanecer`
 Me quedó la tinta en el canto de la mano. Me la saqué con jabón y me volví a manchar al abrir el libro.
 
+### Apuntes personales · el pasado de Nico
+
+> Las suma juego/pasado.gd según lo que pasó con cada llamada, mensaje o charla.
+
+`pasado.nota_privado`
+A las doce me llamaron de un privado. No habló nadie. Se oía una ruta.
+
+`pasado.nota_privado_perdida`
+Una perdida de un privado al mediodía. Desde marzo me llega una por semana.
+
+`pasado.nota_madre`
+Un señor fue a casa a preguntar por mí. Mamá no le abrió.
+
+`pasado.nota_rocio`
+Rocío le mandó la caja a Vero. Llamaron al departamento preguntando por mí. Sabían lo de la estación.
+
+`pasado.nota_rocio_perdida`
+Rocío me llamó a la tarde y no la atendí. Para qué.
+
+`pasado.nota_sergio_verdad`
+Le conté a Sergio lo del Ruso. Me dijo que papá le fió el gasoil sin firmar nada. Por eso estoy acá.
+
+`pasado.nota_sergio_excusa`
+A Sergio le dije que fue la crisis. No me creyó. Me habló de papá y del gasoil.
+
+`pasado.nota_sergio_corto`
+Sergio me preguntó por el taller y le contesté mal. Ahora va a contar la caja dos veces.
+
+`pasado.nota_capital_si`
+Un 011 de Sarandí. Preguntó por Nicolás. Le dije que sí, como un boludo.
+
+`pasado.nota_capital_no`
+Un 011 de Sarandí. Le dije que estaba equivocado. Se quedó escuchando hasta que corté yo.
+
+`pasado.nota_capital_perdida`
+Una perdida de un 011 a la tardecita. No la devolví.
+
+`pasado.nota_billetera`
+Llevo la foto doblada desde marzo. No sé por qué no la tiro.
+
+`pasado.nota_buscaron`
+Me buscaron a las 03:14 desde un privado. A esa hora a Beto lo tenía delante, del otro lado del vidrio.
+
+
 ### Anotaciones de turno
 
 `libreta.titulo_pendientes`
@@ -5007,7 +5266,7 @@ Seguir por la 3
 Derecho al kiosco
 
 `libreta.casa`
-En marzo cerró el taller de Azul. Sergio me trajo la cama en la chata y al otro día me enseñó a usar el surtidor. Mamá me había dejado el cuarto igual, hasta la calcomanía de Racing en la ventana.
+En marzo cerré el taller de Sarandí. Llegué en micro, con el bolso y la cama desarmada en la bodega. Sergio me esperó en la parada con la chata y al otro día me enseñó a usar el surtidor. Mamá me había dejado la piecita de las vacaciones igual, hasta la calcomanía de Racing en la ventana.
 
 `libreta.familia`
 Llamar a mi hermana a la tarde. Si viene de Azul el domingo, que traiga el ventilador. Acá en lo de mamá, con la chapa, a las ocho ya te cocinás.
@@ -5016,7 +5275,7 @@ Llamar a mi hermana a la tarde. Si viene de Azul el domingo, que traiga el venti
 El gomero anota hasta los parches de bici. A mí me tiene todavía por dos cámaras del invierno pasado.
 
 `libreta.turno`
-Encontré la cuenta que hice en Azul. Después del alquiler y los dos micros me quedaban once pesos. Del otro lado del papel, el número de Sergio y el horario del turno.
+Encontré la cuenta que hice en Sarandí. Después de la pieza y los micros me quedaban once pesos. Del otro lado del papel, el número de Sergio y el horario del turno.
 
 `libreta.cinta_anterior`
 En la cinta figura la chata en el dos. A las cinco y cuarto, igual que en el libro.

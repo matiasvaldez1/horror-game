@@ -31,6 +31,12 @@ func contactos() -> Array:
 	return [Copy.t("movi.mama"), Copy.t("movi.rocio"), Copy.t("movi.hermana"), Copy.t("movi.sergio")]
 
 
+## Quien firma un mensaje. Los que no están en la agenda los nombra el pasado de Nico (pasado.gd).
+func remitente(i: int) -> String:
+	var gente := contactos()
+	return gente[i] if i < gente.size() or not d.pasado else d.pasado.remitente(i)
+
+
 func mensajes() -> Array:
 	var etapa: int = d.HORAS.keys().find(d.fase)
 	var tarde: int = d.HORAS.keys().find("turno")
@@ -42,6 +48,8 @@ func mensajes() -> Array:
 		lista.append([0, "21:35", Copy.t("movi.promesa") if d.datos.get("promesa_mama", false) else Copy.t("movi.lluvia"), [Copy.t("movi.espero"), Copy.t("movi.quedo")]])
 	if d.fase == "amanecer":
 		lista.append([0, "06:14", Copy.t("movi.amanecer"), [Copy.t("movi.bien")]])
+	if d.pasado:
+		lista = d.pasado.mensajes(lista)
 	return lista
 
 
@@ -61,7 +69,7 @@ func aviso_pendiente(dt):
 		return
 	d.datos[id] = true
 	j.sonido.play_fx("sms", j.nico.cam.global_position)
-	j.hud.aviso(Copy.t("movi.perdida") if perdida else Copy.t("movi.avisar", {"nombre": contactos()[mensajes()[n][0]]}), 6.)
+	j.hud.aviso(Copy.t("movi.perdida") if perdida else Copy.t("movi.avisar", {"nombre": remitente(mensajes()[n][0])}), 6.)
 	d.guardar()
 
 
@@ -100,20 +108,24 @@ func _cambiar(pagina: String):
 				var m: Array = lista[i]
 				if modo == "salida":
 					if d.datos.has("envio_" + str(i)):
-						lineas.append([gente[m[0]] + "  " + d.datos["envio_" + str(i)][1], i])
+						lineas.append([remitente(m[0]) + "  " + d.datos["envio_" + str(i)][1], i])
 				else:
-					lineas.append([("  " if d.datos.has("leido_"+str(i)) else "* ") + gente[m[0]] + "  " + m[1], i])
+					lineas.append([("  " if d.datos.has("leido_"+str(i)) else "* ") + remitente(m[0]) + "  " + m[1], i])
 			tecla = Copy.t("movi.leer")
 		"agenda","historial":
 			if modo == "agenda":
 				lineas = gente
-			elif d.HORAS.keys().find(d.fase) >= d.HORAS.keys().find("clio"):
-				lineas = [gente[0] + "  22:13"]
+			else:
+				if d.HORAS.keys().find(d.fase) >= d.HORAS.keys().find("clio"):
+					lineas.append([gente[0] + "  22:13", "mama"])
+				if d.pasado:
+					lineas.append_array(d.pasado.perdidas())
 			tecla = Copy.t("movi.llamar")
 		"leer":
 			d.datos["leido_"+str(actual)] = true
 			d.guardar()
-			tecla = Copy.t("movi.responder") if not d.datos.has("envio_"+str(actual)) else ""
+			var sin_respuesta: bool = lista[actual][3].is_empty() or d.datos.has("envio_"+str(actual))
+			tecla = "" if sin_respuesta else Copy.t("movi.responder")
 		"responder":
 			lineas = lista[actual][3].duplicate()
 			tecla = Copy.t("movi.enviar")
@@ -160,7 +172,12 @@ func _aceptar():
 				aviso = Copy.t("movi.enviado")
 				j.sonido.cuerpo("clic")
 				d.guardar()
+			elif modo == "historial" and lineas[seleccion][1] != "mama":
+				aviso = d.pasado.devolver(lineas[seleccion][1])
+				j.sonido.cuerpo("clic")
 			else:
+				if modo == "historial":
+					seleccion = 0
 				aviso = [Copy.t("movi.llamar_mama"),Copy.t("movi.llamar_rocio"),Copy.t("movi.llamar_vero"),Copy.t("movi.llamar_sergio")][seleccion]
 				if seleccion == 0:
 					d.datos.llamo_mama = true
@@ -247,7 +264,7 @@ func _draw():
 	draw_line(Vector2(451,121),Vector2(701,121),TINTA)
 	if modo == "leer":
 		var m: Array = mensajes()[actual]
-		_texto(455,144,242,contactos()[m[0]]+"  "+m[1],17)
+		_texto(455,144,242,remitente(m[0])+"  "+m[1],17)
 		_bloque(172,m[2],15)
 	elif modo == "aviso": _bloque(160,aviso)
 	elif lineas.is_empty(): _texto(454,228,244,Copy.t("movi.vacio"))

@@ -190,6 +190,7 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 	if voz == "don_oscar": voz = "diego"
 	if voz == "viajero": voz = "ruben"
 	if accion.begins_with("d/llamada"): voz = "mariana"
+	if accion.begins_with("d/pasado_"): voz = preload("res://pasado.gd").VOCES.get(accion, voz)
 	if voz == "sergio" or accion.begins_with("ser_"):
 		voz = "diego"
 	if voz == "cliente" or accion.begins_with("eq_"):
