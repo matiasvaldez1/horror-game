@@ -33,6 +33,7 @@ var auxilio
 var casa
 var feria
 var luz
+var vigilia
 var elenco
 const Entrada = preload("res://desvio_entrada.gd")
 var entrada: Entrada
@@ -51,6 +52,7 @@ var penumbra := false
 var tiempo_paso := 0.0
 var segundos := 0.0
 var recordar := 0.0
+var vueltas := 0
 const CON_PISTAS := ["sobre", "elvira", "mecanico", "cantera", "libro", "tanques", "lavar"]
 var _respuestas_vial: Array[String] = []
 var cartel := 0.0
@@ -168,8 +170,9 @@ func empezar(continuar := false, ensayo := false):
 		alba = preload("res://desvio_alba.gd").new()
 		casa = preload("res://casa_nico.gd").new()
 		feria = preload("res://verdulero.gd").new()
+		vigilia = preload("res://desvio_vigilia.gd").new()
 		var avance := .2
-		for sistema in [ruta, elenco, luz, auxilio, vidrio, ambiente, vida, alba, casa, feria]:
+		for sistema in [ruta, elenco, luz, auxilio, vidrio, ambiente, vida, alba, casa, feria, vigilia]:
 			j.mundo.add_child(sistema)
 			sistema.montar(j)
 			if j.carga:
@@ -414,6 +417,7 @@ func ir(id: String, siguiente: String, retoma := false, guardado: Dictionary = {
 	ruta.victimas(datos.get("familia", false), datos.get("matrimonio", false))
 	vidrio.limpiar()
 	ruta.fase(id)
+	vigilia.fase(id)
 	auxilio.fase(id)
 	if id == "buscar" and (datos.get("advertida", false) or (siguiente == "regresar" and not datos.get("llamo_shop", false))):
 		auxilio.descolgar(false)
@@ -491,9 +495,15 @@ func ir(id: String, siguiente: String, retoma := false, guardado: Dictionary = {
 
 
 func objetivo(id: String, mostrar := true):
+	# Las partidas que quedaron esperando las huellas siguen con el auto de las 00:13.
+	if fase == "comprobar" and id == "rastro":
+		id = "luces"
 	paso = id
 	tiempo_paso = 0.0
+	vueltas = 0
 	recordar = 32.0 if id in CON_PISTAS or id in ["registro", "camara", "buscar_flecha", "revisar"] else 55.0
+	if fase == "comprobar":
+		vigilia.preparar(id)
 	h.medir("paso:" + id)
 	if mostrar and j.ui.modo == "" and j.lectura == "":
 		j.hud.aviso("")
@@ -627,6 +637,8 @@ func avanzar(dt: float):
 				return
 			ir(proxima, "cliente" if proxima != "comprobar" else "revisar")
 		return
+	if fase == "comprobar" and vigilia.avanzar(dt):
+		return
 	if fase == "turno" and paso == "limpiar" and j.tareas.obligatorias("turno"):
 		objetivo("terminado")
 	if fase == "relevo" and paso == "tanques" and j.tareas.hecho.tanques:
@@ -682,8 +694,10 @@ func avanzar(dt: float):
 	recordar -= dt
 	if recordar <= 0 and not aviso_pendiente:
 		recordar = 32.0 if paso in CON_PISTAS and tiempo_paso < 64. else 75.0
+		vueltas += 1
 		if not j.hud.tiempo > 0:
-			j.hud.aviso(meta(), 4.0)
+			var empujon := _empujon()
+			j.hud.aviso(meta() if empujon == "" else empujon, 4.0 if empujon == "" else 6.0)
 
 
 func _atajo_mapa(linea: String) -> String:
@@ -715,6 +729,8 @@ func _pista_breve(detalle: bool) -> String:
 		"tanques":
 			if j.tareas.medidas.size() == 2:
 				return Copy.t("venta.pista_planilla")
+			if j.tareas.medidas.size() == 1:
+				return _falta_tanque()
 			return Copy.t("relevo.pista_planilla") if detalle else Copy.t("relevo.pista_medicion")
 		"lavar":
 			return Copy.t("venta.pista_vidrio") if detalle else Copy.t("venta.pista_secador")
@@ -726,6 +742,8 @@ func _indicacion() -> String:
 		if despedida == "amenaza":
 			return Copy.t("regreso_beto.objetivo_entrar")
 		return Copy.t("libreta.tiempo_libre")
+	if vigilia and vigilia.activo():
+		return vigilia.indicacion()
 	match paso:
 		"sergio":
 			return Copy.t("encargo.objetivo_hablar_con_sergio")
@@ -758,6 +776,8 @@ func _indicacion() -> String:
 		"tanques":
 			if j.tareas.medidas.size() == 2:
 				return Copy.t("venta.pista_planilla")
+			if j.tareas.medidas.size() == 1:
+				return _falta_tanque()
 			return Copy.t("relevo.objetivo_medir_tanques")
 		"anotar_chata":
 			return Copy.t("registro_camioneta.objetivo_registrar")
@@ -858,6 +878,27 @@ func _indicacion() -> String:
 	return ""
 
 
+func _falta_tanque() -> String:
+	for boca in j.tareas.BOCAS:
+		if not j.tareas.medidas.has(boca):
+			return Copy.t("relevo.falta_tanque", {"tanque": j.tareas.NOMBRE_BOCA[boca]})
+	return Copy.t("venta.pista_planilla")
+
+
+## La tercera vuelta de una pista: quien está en la caja lo dice en voz alta y, si
+## nadie puede ayudar, se recuerda dónde mirar. En el clímax no hay empujones.
+func _empujon() -> String:
+	if tiempo_paso < 96. or despedida != "" or fase in ["amenaza", "decision", "salida"]:
+		return ""
+	if paso == "sobre":
+		return Copy.t("encargo.sergio_sobre")
+	if paso == "tanques":
+		return Copy.t("relevo.sergio_tapas") if j.tareas.medidas.size() < 2 else Copy.t("relevo.sergio_planilla")
+	if paso != "limpiar" and tiempo_paso >= 120. and vueltas % 2 == 0:
+		return _atajo_mapa(Copy.t("libreta.pista_perdido"))
+	return ""
+
+
 # Una sola pista. Si Nico ya tomó una herramienta, seguir esa tarea aunque
 # haya empezado por el final de la lista.
 func _ayuda_turno() -> String:
@@ -898,6 +939,8 @@ func ronda():
 			filas.append(j.tareas.NOMBRE_BOCA[boca] + "   " + j.tareas.NIVELES[boca])
 	elif fase in NOCHE or fase in ["ruben", "amanecer"]:
 		filas.append(registro())
+		if fase == "comprobar" and not datos.get("huella", false):
+			filas.append(Copy.t("cruce.objetivo_buscar_huellas"))
 		if ruta.recogido and not datos.get("entrego", false):
 			filas.append(Copy.t("busqueda.delfin_en_bolsillo"))
 	elif datos.has("libro"):
@@ -921,6 +964,10 @@ func diario():
 		notas.append(Copy.t("libreta.turno"))
 	if datos.get("cinta", false):
 		notas.append(Copy.t("libreta.cinta") if vio_bici() else Copy.t("libreta.cinta_anterior"))
+	if datos.get("huella", false):
+		notas.append(Copy.t("libreta.huellas"))
+	if datos.get("auto_noche", false):
+		notas.append(Copy.t("vigilia.diario_camara") if datos.get("camara_noche", false) else Copy.t("vigilia.diario"))
 	j.ver("diario", Copy.t("libreta.titulo"), "\n\n".join(notas))
 	j.hud.volver.text = _atajo_mapa(Copy.t("libreta.ir_tareas"))
 
@@ -945,6 +992,8 @@ func registro() -> String:
 		else:
 			indicacion = Copy.t("libreta.indicar_kiosco")
 		filas.append(HORAS[id] + "   " + Autos.DATOS[id][0] + "   " + indicacion)
+	if datos.get("auto_noche", false):
+		filas.append(Copy.t("vigilia.registro"))
 	return "\n".join(filas)
 
 
@@ -984,6 +1033,8 @@ func texto(id: String) -> String:
 		var especial: String = alba.texto(id)
 		if especial != "":
 			return especial
+	if vigilia and vigilia.activo() and vigilia.texto(id) != "":
+		return vigilia.texto(id)
 	if vida and (vida.calle.charlas.has(id) or id == "vec_lito" or (id == "vec_cliente" and vida.garita)):
 		return Copy.t("accion.hablar")
 	if vida and vida.atiende(id):
@@ -1209,6 +1260,8 @@ func accion(id: String) -> bool:
 		return true
 	if fase == "amanecer" and alba.accion(id):
 		return true
+	if vigilia and vigilia.activo() and vigilia.accion(id):
+		return true
 	if vida and vida.atiende(id):
 		return vida.accion()
 	if vida and vida.barrio(id):
@@ -1298,11 +1351,9 @@ func accion(id: String) -> bool:
 	elif id == "desvio_cartel":
 		cartel_ruta()
 	elif id == "desvio_huellas":
+		# Mirarlas es opcional. Quien se agacha se lleva el dato y la nota en la libreta.
 		datos.huella = true
-		if paso == "rastro":
-			ir("llamada", "atender")
-		else:
-			guardar()
+		guardar()
 		aviso(Copy.t("cruce.huella_ancha") if not _desviados() else Copy.t("cruce.marcas_finas"))
 	elif id == "desvio_objeto":
 		ruta.recoger()
@@ -1426,8 +1477,7 @@ func cartel_ruta():
 	if paso == "buscar_flecha":
 		hablar("instalar", "nico", Copy.t("cartel.flecha_caida"), [Copy.t("cartel.opcion_enderezar"), Copy.t("cartel.opcion_revisar_tornillos")])
 	elif paso == "revisar" and ruta.corregido:
-		aviso(Copy.t("cruce.flecha_corregida"))
-		_seguir_rastro()
+		_seguir_rastro(Copy.t("cruce.flecha_corregida"))
 	elif paso == "revisar" or (fase in NOCHE + ["familia", "matrimonio", "clio", "ruben"] and not ruta.corregido):
 		hablar("torcida", "nico", Copy.t("cruce.con_mariposa_extra") if datos.get("repuesto", false) else Copy.t("cruce.flecha_movida"), [Copy.t("cruce.opcion_trabar"), Copy.t("cruce.opcion_conservar_prueba")])
 	else:
@@ -1884,11 +1934,14 @@ func responder(nodo: String, i: int):
 			resolver(true)
 
 
-func _seguir_rastro():
-	if datos.get("huella", false):
-		ir("llamada", "atender")
-	else:
-		objetivo("rastro")
+# Las huellas ya no frenan la noche. Nico las ve de reojo y la historia sigue.
+func _seguir_rastro(previo := ""):
+	var linea := previo
+	if not datos.get("huella", false):
+		linea = (linea + "  " if linea != "" else "") + Copy.t("cruce.huellas_de_reojo")
+	if linea != "":
+		aviso(linea)
+	objetivo("luces", false)
 
 
 func _montar_pasador():

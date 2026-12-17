@@ -71,6 +71,10 @@ Buscar el sobre de Elvira.
 `encargo.pista_junto_al_fijo`
 Sergio lo dejó junto al teléfono del shop.
 
+> Tercera vuelta de la pista, si pasó más de minuto y medio sin encontrar el sobre.
+`encargo.sergio_sobre`
+Sergio · El sobre, Nico. Está atrás de la caja, al lado del teléfono. Marrón, grandote.
+
 `encargo.objetivo_ir_al_kiosco`
 Llevá las fotos a Elvira. Seguí la banquina a la derecha y doblá en El Tala. [M] Mapa
 
@@ -833,7 +837,7 @@ Mantené clic para trapear
 Trapeador mojado
 
 `tareas.lectura_medidor`
-{tanque} · {nivel} m. Lo anoté en la libreta. [{tecla_ronda}]
+{tanque} · {nivel} m. Me lo anoté en la mano. Falta pasarlo a la planilla azul del depósito.
 
 `tareas.trapeador_estaba_seco`
 El trapeador estaba seco. Tenía que mojarlo en el balde.
@@ -1073,16 +1077,27 @@ MEDICIONES
 LIBRO DE GUARDIA
 
 `relevo.objetivo_medir_tanques`
-Medí los dos tanques del playón.
+Medí los dos tanques del playón y pasá los niveles a la planilla azul del depósito.
 
 `relevo.ubicacion_medidores`
 Junto al baño, en el piso. Abrí la tapa verde y la amarilla con las manos libres.
 
 `relevo.pista_medicion`
-Medir los dos tanques y anotar los niveles. {tecla_ronda} Detalles
+Las tapas verde y amarilla, en el piso del playón junto al baño. {tecla_ronda} Detalles
 
 `relevo.pista_planilla`
-Revisá las dos tapas de color en el piso del playón. {tecla_ronda} Detalles
+Parate sobre cada tapa con las manos libres y usala. Después, la planilla azul del depósito. {tecla_ronda} Detalles
+
+> Con un tanque medido. Nombra el que falta.
+`relevo.falta_tanque`
+Falta el tanque de {tanque}. La otra tapa está al lado.
+
+> Tercera vuelta de la pista. Sergio sigue en la caja hasta el relevo.
+`relevo.sergio_tapas`
+Sergio · Las tapas, Nico. La verde y la amarilla, en el piso al lado del baño. Se levantan con la mano.
+
+`relevo.sergio_planilla`
+Sergio · La planilla azul está colgada en el depósito, entrando a la izquierda. Pasá los dos números.
 
 `registro_camioneta.accion_leer_patente`
 Anotar la patente de la camioneta
@@ -1536,8 +1551,9 @@ Dejarla así para que la vea la policía.
 `cruce.flecha_corregida`
 La flecha seguía como la había dejado la segunda vez. El alambre aguantó.
 
+> En Pendientes, mientras no se miraron. Es opcional: la noche sigue igual.
 `cruce.objetivo_buscar_huellas`
-Revisá las marcas en el barro a la entrada de la huella.
+Si vuelvo al cruce: las marcas en el barro, a la entrada de la huella.
 
 `cruce.accion_mirar_barro`
 Mirar las marcas en el barro
@@ -1547,6 +1563,101 @@ Dos marcas finitas doblaban hacia la cantera. Una huella ancha les pasaba por en
 
 `cruce.huella_ancha`
 Una sola huella ancha. Venía de la cantera, frenaba junto al cartel y volvía por el mismo lugar.
+
+> Al revisar la flecha sin haber mirado el barro.
+`cruce.huellas_de_reojo`
+En el barro, a la entrada de la huella, había marcas de cubiertas. Las vi de reojo. No me quedé a mirarlas.
+
+### 00:13 · Un auto en el surtidor
+
+> Unos segundos después de la flecha, o solo si Nico no fue al cruce en más de tres minutos.
+`vigilia.luces`
+Unas luces dejaron la ruta y doblaron hacia la estación. A esta hora no entra nadie.
+
+`vigilia.objetivo_volver`
+Un auto entró a la estación. Volvé al playón. [M] Mapa
+
+`vigilia.objetivo_volver_detalle`
+El auto paró en el surtidor dos. Volvé a la estación por el camino del pueblo. [M] Mapa
+
+> Al llegar al playón con el auto estacionado.
+`vigilia.nadie_baja`
+Un auto oscuro en el surtidor dos. Luces prendidas, motor apagado. Nadie se bajaba. La patente estaba tapada de barro.
+
+`vigilia.objetivo_libro`
+Buscá el libro rojo junto al fijo para anotar el auto.
+
+`vigilia.objetivo_libro_detalle`
+El libro rojo está atrás de la caja, al lado del teléfono. Sergio quiere todo anotado, aunque no carguen.
+
+`vigilia.accion_libro`
+Agarrar el libro rojo
+
+`vigilia.agarra_libro`
+Agarré el libro rojo y la birome. Afuera no se oía nada.
+
+`vigilia.objetivo_salir`
+Salí al playón a anotar el auto.
+
+> Si Nico no le saca los ojos de encima, el auto se va igual, sin motor.
+`vigilia.auto_rueda`
+Las luces del auto se apagaron. Empezó a irse para atrás, despacio, sin motor.
+
+`vigilia.auto_no_esta`
+El surtidor estaba vacío. No había escuchado el motor. Ni una puerta.
+
+`vigilia.desde_adentro`
+Por el vidrio vi el surtidor vacío. No había escuchado el motor.
+
+`vigilia.objetivo_camara`
+Revisá la cámara del playón en el monitor de la caja.
+
+`vigilia.objetivo_camara_detalle`
+El monitor está sobre la caja. Tiene que haber quedado grabado para dónde se fue.
+
+`vigilia.titulo_camara`
+CAM 02 · EN VIVO · {hora}
+
+> Con la silueta todavía en su lugar. Si Nico ya miró hacia ahí, se ve el salto de la cinta.
+`vigilia.camara_figura`
+Al fondo de la toma, pasando el surtidor, hay alguien parado. No se mueve. Puede ser el poste. Puede ser la sombra del cartel.
+
+`vigilia.camara_salto`
+La cinta salta. En un cuadro está el auto, en el siguiente el surtidor vacío. Entre los dos falta un minuto entero.
+
+`vigilia.levanto_vista`
+Levanté la vista del monitor. Afuera no había nadie. Seguro era el poste.
+
+> Opcional. Cualquiera de las cinco cosas sirve. El fijo suena igual, con o sin calma.
+`vigilia.calma`
+Me temblaban las manos. Necesitaba algo: un mate, un café, una birra, agua... o un pucho afuera.
+
+`vigilia.objetivo_calma`
+Calmate un poco: mate, café, birra, agua o un pucho. Si querés.
+
+`vigilia.calma_mate`
+El mate estaba lavado. Igual me hizo bien tener algo caliente en las manos.
+
+`vigilia.calma_cafe`
+El café de la máquina era agua sucia. Me lo tomé igual.
+
+`vigilia.calma_birra`
+Una Kilmes en pleno turno. Si Sergio se enteraba, me echaba. Un trago nomás.
+
+`vigilia.calma_agua`
+El agua fría me bajó un poco el pulso.
+
+`vigilia.calma_pucho`
+Fumé mirando la ruta. No pasaba nadie. Eso tampoco me tranquilizó.
+
+`vigilia.registro`
+00:14   sin patente   Auto oscuro. No cargó. No lo vi irse.
+
+`vigilia.diario`
+Pasada la medianoche paró un auto oscuro en el dos. Nadie se bajó. Fui a buscar el libro y cuando salí ya no estaba. No escuché el motor.
+
+`vigilia.diario_camara`
+Pasada la medianoche paró un auto oscuro en el dos. Nadie se bajó. Cuando salí con el libro ya no estaba, y no escuché el motor. En la cámara había algo al fondo. Debe haber sido el poste.
 
 ### 00:30 · Mariana llama desde la cantera
 
@@ -5020,6 +5131,14 @@ Encontré la cuenta que hice en Azul. Después del alquiler y los dos micros me 
 
 `libreta.cinta_anterior`
 En la cinta figura la chata en el dos. A las cinco y cuarto, igual que en el libro.
+
+> Recompensa de quien se agachó a mirar el barro del cruce.
+`libreta.huellas`
+En el cruce, una huella ancha iba y volvía de la cantera. Las cubiertas de una chata como la de Beto. O de cualquier chata.
+
+> Tercera vuelta de cualquier pista, alternada con el objetivo.
+`libreta.pista_perdido`
+Si no sé qué sigue: {tecla_ronda} Pendientes  ·  [M] Mapa
 
 `libreta.cinta`
 10:32. El del chaleco tenía la mano en el timbre de la bici de Sergio. Cuando levantó la cabeza miró justo donde está la cámara.

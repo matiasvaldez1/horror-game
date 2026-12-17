@@ -25,7 +25,7 @@ func ejecutar():
 		boton(d.destinos[i])
 		if i in [13, 14]:
 			boton(d.boton_flecha)
-		if i in [16, 17]:
+		if i in [17, 18]:
 			boton(d.boton_patrulla)
 		boton(d.saltar)
 		if paused:
@@ -42,7 +42,7 @@ func ejecutar():
 		validar(j.tareas.obligatorias("turno") == (i >= 5), "tareas " + fila[2])
 		validar(j.tareas.hecho.tanques == (i >= 8), "tanques " + fila[2])
 		validar(ep.ruta.corregido == (i >= 14), "flecha " + fila[2])
-		validar(ep.datos.get("patrulla", false) == (i >= 17), "patrulla " + fila[2])
+		validar(ep.datos.get("patrulla", false) == (i >= 18), "patrulla " + fila[2])
 		ep.guardar()
 		validar(FileAccess.get_file_as_string(archivo) == anterior, "guardado " + fila[2])
 		tecla(KEY_F1)
@@ -57,9 +57,9 @@ func ejecutar():
 			8: "cliente",
 			10: "mariana",
 			12: "desvio_cartel",
-			13: "fijo",
-			15: "desvio_auxilio",
-			20: "planilla_relevo"
+			14: "fijo",
+			16: "desvio_auxilio",
+			21: "planilla_relevo"
 		}
 		if focos.has(i):
 			validar(d.ultima_mira == focos[i], "mira de " + fila[2])

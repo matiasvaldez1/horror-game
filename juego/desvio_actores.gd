@@ -70,6 +70,7 @@ var _impulso := 0.0
 var _oyo_delfin := false
 var _bocina := 0.0
 var _aviso := false
+var _veces := 0
 var en_puerta := false
 var en_lateral := false
 var asedio := preload("res://desvio_asedio.gd").new()
@@ -614,7 +615,9 @@ func _mover(dt: float):
 		if _bocina <= 0:
 			j.sonido.play_fx("bocina", auto_actual.position)
 			_bocina = 8.0
-			if not _aviso:
+			# Al despistado que sigue en el medio se le repite cada tres bocinazos.
+			_veces += 1
+			if not _aviso or _veces % 3 == 0:
 				j.hud.aviso(Copy.t("visita.correrse"), 3.5)
 				_aviso = true
 		return

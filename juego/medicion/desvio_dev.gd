@@ -15,6 +15,7 @@ const ESCENAS = [
 	["clio", "cliente", "Mariana", "Playa"],
 	["ruben", "cliente", "Rubén", "Ventanilla"],
 	["comprobar", "revisar", "Desvío", "Cruce"],
+	["comprobar", "luces", "Luces", "Cruce"],
 	["llamada", "atender", "Llamada", "Teléfono"],
 	["buscar", "salir", "La huella", "Entrada"],
 	["buscar", "auxilio", "Auxilio", "Cabina"],
