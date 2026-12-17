@@ -10,6 +10,10 @@ var _vidrios := {}
 # Cada actor tiene su capa visual propia desde la 13: la luz de su cara solo toca sus mallas,
 # así no ilumina el vidrio ni a nadie que esté del otro lado de una puerta.
 const CAPA_CARA := 12
+## Más allá de esto (metros a la cámara) un actor visible se anima diez veces por segundo: a 45 m mide unos
+## ocho píxeles de alto. Caminar, mirar y vigilar siguen en cada cuadro.
+const ANIMAR_LEJOS := 45.0
+const RITMO_LEJOS := .1
 const RELLENO := {
 	"mariana": .24, "hombre": .4, "ruben": .30, "sergio": .16,
 	"cliente": .45, "vec_kiosquera": .32, "don_oscar": .29, "viajero": .26
@@ -144,6 +148,8 @@ class Actor:
 	var zancada := 0.0
 	var pisar := 0.0
 	var tiempo := 0.0
+	## Tiempo sin animar acumulado lejos de la cámara (ANIMAR_LEJOS).
+	var atraso := 0.0
 	var voz := 0.0
 	var habla := false
 	var id := ""
@@ -1468,6 +1474,7 @@ func _adelante(a: Actor, distancia: float) -> Vector3:
 
 
 func _process(dt: float):
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	for a: Actor in _actores.values():
 		if not a.raiz.visible:
 			continue
@@ -1477,7 +1484,12 @@ func _process(dt: float):
 			_cercania(a, dt)
 		_distraido(a, dt)
 		_mover(a, dt)
-		_animar(a, dt)
+		a.atraso += dt
+		var lejos := cam != null and a.raiz.global_position.distance_squared_to(cam.global_position) > ANIMAR_LEJOS ** 2
+		if lejos and a.atraso < RITMO_LEJOS:
+			continue
+		_animar(a, a.atraso)
+		a.atraso = 0.0
 	_dormir(dt)
 
 

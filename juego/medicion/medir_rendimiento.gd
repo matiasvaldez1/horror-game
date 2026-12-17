@@ -15,9 +15,12 @@ extends SceneTree
 ## (fuentes de audio) y `rigidos` (RigidBody3D) por vista.
 ## Con --presupuesto sale con código 1 si alguna vista pasa los topes de PRESUPUESTO, si un tirón pasa
 ## TIRON_MAX o si el peor cuadro de un cambio de etapa pasa ETAPA_MAX.
-## Orden: carga y portada; barrido de las 21 etapas desde la carga limpia (como las salta el panel F1, con
-## la historia corriendo: lo que compila en pleno juego aparece acá); se recarga la escena y se miden las
-## vistas en modo Explorar, el salto de las 03:12 y el relámpago.
+## Orden: carga y portada; Empezar como lo elige el jugador (con su pantalla de carga y el precalentado de
+## preparar_entrada); barrido de las 21 etapas (como las salta el panel F1, con la historia corriendo: lo
+## que compila en pleno juego aparece acá); se recarga la escena y se miden las vistas en modo Explorar;
+## Empezar otra vez, el salto de las 03:12 y el relámpago. Hasta la 2.9.0 las etapas y el salto de las
+## 03:12 arrancaban sin Empezar (desde la portada o desde Explorar): medían el armado del desvío y la
+## compilación que en el juego pasan detrás de la carga, no los tirones que ve el jugador.
 const Ruta = preload("res://medicion/desvio_dev.gd")
 const Escenas = preload("res://escenas_dev.gd")
 
@@ -302,6 +305,7 @@ func ejecutar():
 	filas.append({"vista": "arranque", "ms": 0.0, "peor": peor})
 	await medir("portada")
 	if not "--sin-etapas" in OS.get_cmdline_user_args():
+		await empezar()
 		await etapas()
 		# Las vistas se miden en modo Explorar, sobre un turno recién cargado.
 		await j.apagar_audio_de_prueba()
@@ -341,6 +345,9 @@ func ejecutar():
 	# El salto a las 03:12: lo que cambia de golpe, primero por partes y después todo junto.
 	await cronometrar("de_madrugada", func(): j.tareas.de_madrugada())
 	j.tareas.reiniciar()
+	await empezar()
+	j.prueba = true
+	j.hud.hide()
 	await cronometrar("salto 03:12 (tarde)", func(): Ruta.iniciar(j, _escena("amenaza"), true, false))
 	j.prueba = true
 	j.hud.hide()
@@ -401,6 +408,26 @@ func _preparar_vista():
 			]
 		)
 	)
+
+
+## Empezar desde el menú, como el jugador: la pantalla de carga arma el desvío y precalienta. Se anota el
+## total y el peor cuadro (fuera del presupuesto: es la carga).
+func empezar():
+	var t0 := Time.get_ticks_usec()
+	j.historia.elegir_modo(preload("res://copy.gd").t("menu.inicio"))
+	var peor := 0.0
+	var antes := Time.get_ticks_usec()
+	while j.carga:
+		await process_frame
+		var ahora := Time.get_ticks_usec()
+		peor = maxf(peor, (ahora - antes) / 1000.0)
+		antes = ahora
+		if j.pausa:
+			j.poner_pausa(false)
+	var total := (Time.get_ticks_usec() - t0) / 1000.0
+	print("  empezar: %.0f ms · peor cuadro de la carga %.1f ms" % [total, peor])
+	filas.append({"vista": "empezar", "ms": total, "peor": peor})
+	await cuadros(10)
 
 
 ## Entra a cada etapa como el panel F1, con la historia corriendo, y anota el peor cuadro del segundo
