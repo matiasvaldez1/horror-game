@@ -940,11 +940,28 @@ func _copia(
 	# El color, la textura concreta y los uniformes no cambian el programa.
 	var firma: Variant = m.get_instance_id()
 	if m is StandardMaterial3D:
-		firma = [m.shading_mode, m.transparency, m.cull_mode, m.vertex_color_use_as_albedo,
-			m.vertex_color_is_srgb, m.emission_enabled, m.normal_enabled, m.billboard_mode,
-			m.distance_fade_mode, m.texture_filter, m.albedo_texture != null,
-			m.blend_mode, m.depth_draw_mode, m.no_depth_test, m.disable_receive_shadows, m.disable_fog, m.specular_mode,
-			m.diffuse_mode, m.roughness_texture != null, m.metallic_texture != null]
+		firma = [
+			m.shading_mode,
+			m.transparency,
+			m.cull_mode,
+			m.vertex_color_use_as_albedo,
+			m.vertex_color_is_srgb,
+			m.emission_enabled,
+			m.normal_enabled,
+			m.billboard_mode,
+			m.distance_fade_mode,
+			m.texture_filter,
+			m.albedo_texture != null,
+			m.blend_mode,
+			m.depth_draw_mode,
+			m.no_depth_test,
+			m.disable_receive_shadows,
+			m.disable_fog,
+			m.specular_mode,
+			m.diffuse_mode,
+			m.roughness_texture != null,
+			m.metallic_texture != null
+		]
 	elif m is ShaderMaterial and m.shader:
 		firma = m.shader.get_instance_id()
 	var clave := [firma, multi, colores, datos, sombra]

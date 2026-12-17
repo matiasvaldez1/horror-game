@@ -59,10 +59,14 @@ func _tipo(j, pie: Vector3) -> String:
 
 func _esperar(tipo: String) -> float:
 	match tipo:
-		"tirador": return _azar.randf_range(2.1, 4.3)
-		"alambrado": return _azar.randf_range(1.2, 3.)
-		"vidrio": return _azar.randf_range(.16, .39)
-		"costado": return _azar.randf_range(2.7, 5.4)
+		"tirador":
+			return _azar.randf_range(2.1, 4.3)
+		"alambrado":
+			return _azar.randf_range(1.2, 3.)
+		"vidrio":
+			return _azar.randf_range(.16, .39)
+		"costado":
+			return _azar.randf_range(2.7, 5.4)
 	return _azar.randf_range(9., 17.)
 
 
@@ -109,13 +113,21 @@ func avanzar(a, dt: float):
 			aire.unit_size = 4.
 		"silla":
 			var perro = j.perro
-			if perro.visible_en_historia and perro._modo == "libre" and not perro._en_boca and perro._caricia <= 0. and perro.raiz.position.distance_squared_to(pie) < 150.:
+			if (
+				perro.visible_en_historia
+				and perro._modo == "libre"
+				and not perro._en_boca
+				and perro._caricia <= 0.
+				and perro.raiz.position.distance_squared_to(pie) < 150.
+			):
 				perro.ladrar_hacia(Vector3(-6.5, .1, -10.), 1)
 			else:
 				j.sonido.play_fx("pasos_afuera", Vector3(-5.5, .08, pie.z))
 		"alambrado":
 			var lado := -1. if _azar.randf() < .5 else 1.
-			var ruido = j.sonido.play_fx("inq_ripio", Vector3(50. + lado * 5., .1, pie.z - signf(j.nico.velocity.z) * 2.))
+			var ruido = j.sonido.play_fx(
+				"inq_ripio", Vector3(50. + lado * 5., .1, pie.z - signf(j.nico.velocity.z) * 2.)
+			)
 			ruido.pitch_scale = 1.19
 			ruido.unit_size = 8.
 	j.clima.silencio(2.)
@@ -169,7 +181,11 @@ func compensar(a, dt: float):
 	# pasos a espaldas de Nico, a distancia fija y sin seguir a la cámara.
 	if absf(pie.x) < 5. and pie.z >= -4. and pie.z < 5.:
 		pos = Vector3(clampf(pie.x, -2.1, 3.8), 1.47, -4.06)
-		sonido = "nudillos" if h.get("ultimo_sonido", "") != "nudillos" and not h.get("llamo_vidrio", false) else "pasos_afuera"
+		sonido = (
+			"nudillos"
+			if h.get("ultimo_sonido", "") != "nudillos" and not h.get("llamo_vidrio", false)
+			else "pasos_afuera"
+		)
 		if sonido == "pasos_afuera":
 			pos = Vector3(clampf(pie.x, -4., 4.), .1, 5.4)
 	elif pie.distance_squared_to(a.SERVICIO) < 24.:

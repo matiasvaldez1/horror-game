@@ -95,11 +95,7 @@ func pista(texto: String) -> String:
 
 
 func atiende() -> bool:
-	return (
-		estado == "llama"
-		and (not j.historia.activo or j.historia.etapa == "turno")
-		and j.historia.llama == ""
-	)
+	return estado == "llama" and (not j.historia.activo or j.historia.etapa == "turno") and j.historia.llama == ""
 
 
 func accion(id: String) -> bool:

@@ -293,9 +293,9 @@ func _mezcla(a: Array, b: Array, peso: float) -> Array:
 func _bruma(horizonte: Color):
 	var noche := _aspecto.x
 	var tinte := Color("355074").lerp(Color("285055"), noche)
-	_clima._base.niebla = horizonte.lerp(tinte, lerpf(.23,.48,noche))
+	_clima._base.niebla = horizonte.lerp(tinte, lerpf(.23, .48, noche))
 	var densidad: float = j.luces.ESTETICAS[j.luces.estilo].niebla if j.luces else _original.base.densidad
-	_clima._base.densidad = densidad * lerpf(.9,1.45,noche)
+	_clima._base.densidad = densidad * lerpf(.9, 1.45, noche)
 
 
 func _pintar():
@@ -303,16 +303,16 @@ func _pintar():
 	var horizonte: Color = _actual[1]
 	var noche := _aspecto.x
 	var tarde := 1. - smoothstep(22., 47., _actual[6])
-	var altura := -float(_actual[6]) * lerpf(.97,.83,tarde)
+	var altura := -float(_actual[6]) * lerpf(.97, .83, tarde)
 	var eje := Vector3(deg_to_rad(altura), deg_to_rad(180. - _actual[7]), 0.)
 	if j.luces:
 		j.luces.jornada(noche, _aspecto.y)
 	sol.rotation = eje
-	sol.light_color = Color(_actual[3]).lerp(Color("ffb577"), lerpf(.46,1.,tarde))
+	sol.light_color = Color(_actual[3]).lerp(Color("ffb577"), lerpf(.46, 1., tarde))
 	# Mantener la exposición ligada a la hora. Si depende de la potencia
 	# corregida, el tonemapper vuelve a aclarar el cielo y el interior.
 	var dia := smoothstep(.0, 1.5, _actual[5])
-	sol.light_energy = _actual[5] * lerpf(1., .57, dia) * lerpf(1.09,1.3,tarde)
+	sol.light_energy = _actual[5] * lerpf(1., .57, dia) * lerpf(1.09, 1.3, tarde)
 	sol.light_specular = lerpf(.28, .14, dia)
 	sol.visible = sol.light_energy > .01
 	_mat.set_shader_parameter("cenit", fondo)
@@ -323,11 +323,11 @@ func _pintar():
 	_mat.set_shader_parameter("nubes", _actual[8])
 	_mat.set_shader_parameter("rayo", _clima.destello * _clima.tenue)
 	_env.ambient_light_color = Color("8aa9ce").lerp(Color("86a4a5"), noche)
-	_env.tonemap_exposure = _original.exposicion * lerpf(1., .59, dia) * lerpf(1.08,1.05,noche)
+	_env.tonemap_exposure = _original.exposicion * lerpf(1., .59, dia) * lerpf(1.08, 1.05, noche)
 	_env.fog_light_energy = _original.bruma * lerpf(1., .40, dia)
 	_clima._base.fondo = fondo
 	_bruma(horizonte)
-	_clima._base.ambiente = _actual[4] * lerpf(.60,.56,noche)
+	_clima._base.ambiente = _actual[4] * lerpf(.60, .56, noche)
 	_clima.intensidad = _actual[9]
 	_clima.meta = _actual[9]
 	_clima._forzado = INF
@@ -354,10 +354,9 @@ func _luces(factor: float):
 		var l: OmniLight3D = par.foco
 		var caja := l.position.z > 2.
 		l.light_color = (
-			Color("ffdaab").lerp(Color("c0ffdf"), noche)
-			if caja else Color("b5e3ed").lerp(Color("94dece"), noche)
+			Color("ffdaab").lerp(Color("c0ffdf"), noche) if caja else Color("b5e3ed").lerp(Color("94dece"), noche)
 		)
-		var potencia := lerpf(1.26,1.33,noche) if caja else lerpf(.80,.52,noche)
+		var potencia := lerpf(1.26, 1.33, noche) if caja else lerpf(.80, .52, noche)
 		par.energia = _focos[l][0] * potencia
 		if not j.edificio.sin_luz and l.light_energy > .06:
 			l.light_energy = par.energia
@@ -375,7 +374,7 @@ func _luces(factor: float):
 	for l in _faroles:
 		if _focos.has(l):
 			l.light_color = Color("ffdea6").lerp(Color("97f1e3"), noche)
-			l.light_energy = _faroles[l] * factor * lerpf(1.23,1.08,noche)
+			l.light_energy = _faroles[l] * factor * lerpf(1.23, 1.08, noche)
 		else:
 			l.light_energy = _faroles[l] * factor
 	if _ventanas:

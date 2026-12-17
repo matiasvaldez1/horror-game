@@ -518,12 +518,14 @@ func _cucha():
 		g.box(refugio, Vector3(.414 * lado, .35, .45), Vector3(.238, .7, .06), "#975f3d")
 		g.box(refugio, Vector3(.3 * lado, .81, 0), Vector3(.68, .066, 1.18), "#525750").rotation.z = -.38 * lado
 	for i in 4:
-		g.box(refugio, Vector3(0, .695 + .067*i, .45), Vector3(1.06 - i*.26, .067, .06), "#895133")
+		g.box(refugio, Vector3(0, .695 + .067 * i, .45), Vector3(1.06 - i * .26, .067, .06), "#895133")
 	var tope := StaticBody3D.new()
 	refugio.add_child(tope)
 	tope.position.y = .42
 	g.shape(tope, Vector3(1.08, .84, .96))
-	_cosas["casita"] = g.action(refugio, Vector3(0, .41, .49), Vector3(1., .76, .08), "cucha", Copy.t("perro.accion.cucha_perro"))
+	_cosas["casita"] = g.action(
+		refugio, Vector3(0, .41, .49), Vector3(1., .76, .08), "cucha", Copy.t("perro.accion.cucha_perro")
+	)
 	g.fundir(refugio)
 	g.box(n, Vector3(0, .006, 0), Vector3(.95, .012, .7), "#7a6345")
 	g.box(n, Vector3(.05, .022, -.03), Vector3(.78, .022, .56), "#4c3b45")

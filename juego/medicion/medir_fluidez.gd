@@ -45,9 +45,19 @@ func cuadro():
 func informar(etapa: String):
 	tiempos.sort()
 	var lentos := tiempos.size() - tiempos.bsearch(50.)
-	print("FLUIDEZ %s total=%.1f ms cuadros=%d p95=%.2f max=%.2f desde_50ms=%d" % [
-		etapa, (anterior - inicio) / 1000., tiempos.size(),
-		tiempos[ceili(.95 * tiempos.size()) - 1], tiempos[-1], lentos])
+	print(
+		(
+			"FLUIDEZ %s total=%.1f ms cuadros=%d p95=%.2f max=%.2f desde_50ms=%d"
+			% [
+				etapa,
+				(anterior - inicio) / 1000.,
+				tiempos.size(),
+				tiempos[ceili(.95 * tiempos.size()) - 1],
+				tiempos[-1],
+				lentos
+			]
+		)
+	)
 
 
 func medir(etapa: String, accion: Callable, duracion: float):

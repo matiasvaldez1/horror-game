@@ -88,7 +88,12 @@ func _guardar(dt: float):
 	var recoger := smoothstep(.45, 1.28, levantar)
 	pelota.position = _origen.lerp(to_local(chico.cuerpo.to_global(mano)), recoger)
 	j.gente._alcanzar(chico, 0, smoothstep(.05, .65, levantar), mano + Vector3(0, -.09, .015), Vector3(-1., -.65, 0.))
-	if levantar > 1.45 and j.ui.modo == "" and chico.camino.is_empty() and chico.raiz.position.distance_to(DESTINO) > .14:
+	if (
+		levantar > 1.45
+		and j.ui.modo == ""
+		and chico.camino.is_empty()
+		and chico.raiz.position.distance_to(DESTINO) > .14
+	):
 		j.gente.andar(ID, [DESTINO], 1.82, PI / 2.)
 
 

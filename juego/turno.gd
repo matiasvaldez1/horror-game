@@ -583,7 +583,9 @@ func poner_pausa(valor: bool):
 	hud.menu.visible = valor
 	mundo.process_mode = Node.PROCESS_MODE_DISABLED if valor else Node.PROCESS_MODE_INHERIT
 	Input.mouse_mode = (
-		Input.MOUSE_MODE_VISIBLE if valor or ui.modo != "" or lectura in ["bolsillos","sms","ronda","diario","desvio_mapa"] else Input.MOUSE_MODE_CAPTURED
+		Input.MOUSE_MODE_VISIBLE
+		if valor or ui.modo != "" or lectura in ["bolsillos", "sms", "ronda", "diario", "desvio_mapa"]
+		else Input.MOUSE_MODE_CAPTURED
 	)
 	# También se detienen la máquina de escribir y la entrada de los subtítulos.
 	ui.process_mode = mundo.process_mode
@@ -689,7 +691,11 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if desvio.activo and lectura == "monitor" and desvio.paso != "presion" and desvio.hay_cinta():
-		var rueda: bool = event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
+		var rueda: bool = (
+			event is InputEventMouseButton
+			and event.pressed
+			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
+		)
 		if rueda or (tecla and event.keycode in [KEY_R, KEY_LEFT, KEY_RIGHT]):
 			if rueda:
 				desvio.mover_cinta(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
@@ -709,7 +715,12 @@ func _input(event):
 			desvio.ronda()
 		get_viewport().set_input_as_handled()
 		return
-	if desvio.activo and tecla and event.keycode in [KEY_M, KEY_F6] and lectura in ["", "ronda", "diario", "desvio_mapa"]:
+	if (
+		desvio.activo
+		and tecla
+		and event.keycode in [KEY_M, KEY_F6]
+		and lectura in ["", "ronda", "diario", "desvio_mapa"]
+	):
 		if lectura == "desvio_mapa":
 			cerrar()
 		else:
@@ -720,7 +731,11 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if lectura != "":
-		if click or (tecla and event.keycode in [KEY_E, KEY_TAB, KEY_SPACE, KEY_ENTER]) or (lectura == "sms" and tecla and event.keycode == KEY_C):
+		if (
+			click
+			or (tecla and event.keycode in [KEY_E, KEY_TAB, KEY_SPACE, KEY_ENTER])
+			or (lectura == "sms" and tecla and event.keycode == KEY_C)
+		):
 			cerrar()
 		return
 	if descanso.entrada(event):
@@ -890,7 +905,12 @@ func dejar_asiento():
 func cerrar():
 	# La última pista puede ser el libro o el monitor. Mostrar el siguiente
 	# paso recién al bajar el papel, cuando ya se puede leer el aviso.
-	if lectura in ["monitor", "parte"] and desvio.activo and desvio.fase == "ruben" and desvio.paso in ["volver_parte", "volver_ruben", "camara", "registro"]:
+	if (
+		lectura in ["monitor", "parte"]
+		and desvio.activo
+		and desvio.fase == "ruben"
+		and desvio.paso in ["volver_parte", "volver_ruben", "camara", "registro"]
+	):
 		hud.aviso("")
 		desvio.aviso(desvio.meta())
 	libreta.cerrar()
@@ -926,7 +946,10 @@ func ver_ronda():
 		["lavabo", Copy.t("exploracion.cerrar_canilla_bano")]
 	]:
 		texto += ("[ x ]    " if leidas.has(i[0]) else "[    ]    ") + i[1] + "\n"
-	texto += "\n" + (Copy.t("exploracion.fin_ronda_podes") if ronda_completa() else Copy.t("exploracion.bano_llega_deposito"))
+	texto += (
+		"\n"
+		+ (Copy.t("exploracion.fin_ronda_podes") if ronda_completa() else Copy.t("exploracion.bano_llega_deposito"))
+	)
 	ver("ronda", Copy.t("exploracion.ypn_ronda_madrugada"), texto)
 
 
@@ -983,15 +1006,14 @@ func usar(a: CollisionObject3D):
 			hud.aviso(Copy.t("mundo.caja.treinta_super"))
 		"ticket":
 			sonido.play_fx("papel", pos)
-			ver(id, Copy.t("mundo.ticket.titulo"), Copy.t("mundo.ticket.cuerpo", {"hora": "01:17", "pie": Copy.t("mundo.ticket.pie")}))
+			ver(
+				id,
+				Copy.t("mundo.ticket.titulo"),
+				Copy.t("mundo.ticket.cuerpo", {"hora": "01:17", "pie": Copy.t("mundo.ticket.pie")})
+			)
 		"monitor":
 			if local._crt:
-				ver(
-					id,
-					Copy.t("mundo.monitor.camara_01_playon"),
-					"",
-					local._crt.get_texture()
-				)
+				ver(id, Copy.t("mundo.monitor.camara_01_playon"), "", local._crt.get_texture())
 			else:
 				hud.aviso(Copy.t("mundo.monitor.desde_aca_veia"))
 		"auto":

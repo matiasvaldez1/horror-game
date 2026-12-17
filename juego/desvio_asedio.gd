@@ -428,7 +428,7 @@ func volver() -> Array:
 	var mas_cerca := INF
 	var tramo := 0
 	for i in range(1, ruta.size()):
-		var p := Geometry3D.get_closest_point_to_segment(pie, ruta[i-1], ruta[i])
+		var p := Geometry3D.get_closest_point_to_segment(pie, ruta[i - 1], ruta[i])
 		var d := pie.distance_squared_to(p)
 		if d < mas_cerca:
 			mas_cerca = d

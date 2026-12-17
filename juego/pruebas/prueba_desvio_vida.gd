@@ -69,7 +69,10 @@ func probar():
 	d.ir("turno", "limpiar", true)
 	j.nico.position = Vector3(j.edificio.VENTANILLA_X, 0, -3.25)
 	caminar("viene")
-	ver(not luis.raiz.visible and not luis.area.collision_layer and not vida._hojas.visible, "sin actividad en la otra cuadra")
+	ver(
+		not luis.raiz.visible and not luis.area.collision_layer and not vida._hojas.visible,
+		"sin actividad en la otra cuadra"
+	)
 	ver(not vida.atiende("ventana"), "no se atiende de lejos")
 	ver(d.accion("vec_cliente"), "se puede saludar por la calle")
 	ver(v._pasajero.camino.is_empty(), "frena al conversar")

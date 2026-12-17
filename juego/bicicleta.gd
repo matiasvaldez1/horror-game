@@ -343,7 +343,9 @@ func _montar(dt: float):
 	n.global_rotation.y = lerp_angle(_rumbo, _inicio.basis.get_euler().y, fase)
 	rotation.z = .14 * _lado * arco
 	var cam: Camera3D = j.nico.cam
-	cam.rotation.x = lerpf(_mirada.x, -.18, fase) - .105 * arco * (j.nico.intensidad_balanceo if j.nico.balanceo else 0.)
+	cam.rotation.x = (
+		lerpf(_mirada.x, -.18, fase) - .105 * arco * (j.nico.intensidad_balanceo if j.nico.balanceo else 0.)
+	)
 	var balanceo: float = j.nico.intensidad_balanceo if j.nico.balanceo else 0.0
 	cam.position.x = _lado * .069 * arco * balanceo
 	cam.position.y = lerpf(_mirada.y, j.nico.altura - .14, fase) - .085 * arco * balanceo
@@ -365,7 +367,10 @@ func bajar():
 	j.nico.velocidad_bici = 0.0
 	j.nico.velocity = Vector3.ZERO
 	var conservar: bool = (
-		not j.nico.subiendo_bici and luz.visible and j.desvio.activo and j.desvio.fase == "buscar"
+		not j.nico.subiendo_bici
+		and luz.visible
+		and j.desvio.activo
+		and j.desvio.fase == "buscar"
 		and j.desvio.ruta.casilla.admite_bici(global_position)
 	)
 	if conservar:

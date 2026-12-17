@@ -1202,7 +1202,11 @@ func habitacion(p: Vector3) -> String:
 		return "deposito"
 	if absf(p.x) < 5.0 and p.z > -4.0 and p.z < 5.0:
 		return "shop"
-	if _gomeria.has_point(q) or preload("res://casa_nico.gd").PLANTA.has_point(q) or preload("res://casa_lito.gd").PLANTA.has_point(q):
+	if (
+		_gomeria.has_point(q)
+		or preload("res://casa_nico.gd").PLANTA.has_point(q)
+		or preload("res://casa_lito.gd").PLANTA.has_point(q)
+	):
 		return "gomeria"
 	return "afuera"
 
@@ -1318,9 +1322,11 @@ func superficie(p: Vector3, adentro: bool) -> String:
 		return "charco"
 	if PLAYON.has_point(q):
 		return "piedra"
-	if (absf(p.x - 50.) < 3. and p.z > -16.) or (
-		p.x > 22. and p.x < 118. and (absf(p.z - 55.) < 3. or absf(p.z - 100.) < 3.)
-	) or (absf(p.x - 95.) < 3. and p.z > 52. and p.z < 125.):
+	if (
+		(absf(p.x - 50.) < 3. and p.z > -16.)
+		or (p.x > 22. and p.x < 118. and (absf(p.z - 55.) < 3. or absf(p.z - 100.) < 3.))
+		or (absf(p.x - 95.) < 3. and p.z > 52. and p.z < 125.)
+	):
 		return "ripio"
 	if p.z > BANQUINAS.x and p.z < BANQUINAS.y:
 		return "ripio"
@@ -1663,15 +1669,15 @@ func cuerpo(id: String) -> void:
 func motor_visita(coche: Node3D, pesado: bool) -> AudioStreamPlayer3D:
 	var motor := bucle("camion" if pesado else "auto", coche, -13., RADIOS.motor)
 	motor.bus = canal_de("motor")
-	motor.position = Vector3(0,.73,-1.24)
+	motor.position = Vector3(0, .73, -1.24)
 	motor.max_db = -11.
 	return motor
 
 
 func acelerar_visita(motor: AudioStreamPlayer3D, velocidad: float, grave: bool):
-	var carga := smoothstep(0.,14.,velocidad)
-	motor.pitch_scale = lerpf(.72,1.23,carga) * (.86 if grave else 1.0)
-	_tapar(motor,lerpf(-16.,-11.,carga),oclusion(motor.global_position,_oyente()))
+	var carga := smoothstep(0., 14., velocidad)
+	motor.pitch_scale = lerpf(.72, 1.23, carga) * (.86 if grave else 1.0)
+	_tapar(motor, lerpf(-16., -11., carga), oclusion(motor.global_position, _oyente()))
 
 
 func seguir_motor(pos: Vector3) -> void:

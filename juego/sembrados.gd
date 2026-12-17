@@ -1,13 +1,28 @@
 extends RefCounted
 ## Lotes de noviembre. Cada rectángulo deja libre la cabecera, la cuneta y el acceso.
 ## Se comparte una mata de maíz entre todos los surcos. No hay nodos por planta.
-const ARADO := [Rect2(-94, -73, 31, 38), Rect2(32, -47, 58, 13),
-	Rect2(21, -13, 21, 27), Rect2(70, 1, 20, 26), Rect2(61, 12, 9, 15), Rect2(102, -13, 26, 30),
-	Rect2(-93, -13, 33, 33), Rect2(-48, -73, 23, 38), Rect2(42, -73, 46, 24),
-	Rect2(104, 54, 23, 10), Rect2(132, 1, 19, 49), Rect2(58, 117, 31, 16)]
-const MAIZ := [Rect2(-16, -72, 39, 36), Rect2(112, -72, 35, 37),
-	Rect2(21, 16, 21, 30), Rect2(58, -12, 41, 11), Rect2(99, 36, 28, 14),
-	Rect2(-56, -12, 25, 31)]
+const ARADO := [
+	Rect2(-94, -73, 31, 38),
+	Rect2(32, -47, 58, 13),
+	Rect2(21, -13, 21, 27),
+	Rect2(70, 1, 20, 26),
+	Rect2(61, 12, 9, 15),
+	Rect2(102, -13, 26, 30),
+	Rect2(-93, -13, 33, 33),
+	Rect2(-48, -73, 23, 38),
+	Rect2(42, -73, 46, 24),
+	Rect2(104, 54, 23, 10),
+	Rect2(132, 1, 19, 49),
+	Rect2(58, 117, 31, 16)
+]
+const MAIZ := [
+	Rect2(-16, -72, 39, 36),
+	Rect2(112, -72, 35, 37),
+	Rect2(21, 16, 21, 30),
+	Rect2(58, -12, 41, 11),
+	Rect2(99, 36, 28, 14),
+	Rect2(-56, -12, 25, 31)
+]
 var azar := RandomNumberGenerator.new()
 var planta: ArrayMesh
 var tierra: StandardMaterial3D
@@ -64,7 +79,7 @@ func _sembrar(af, lote: Rect2, verde: bool):
 			var b := Vector3(x + paso * .5 * lado, 0., -largo * .5)
 			var fin := Vector3.BACK * largo
 			var puntos := [a, b, b + fin, a + fin]
-			for k in ([0, 1, 2, 0, 2, 3] if lado > 0 else [0, 2, 1, 0, 3, 2]):
+			for k in [0, 1, 2, 0, 2, 3] if lado > 0 else [0, 2, 1, 0, 3, 2]:
 				var p: Vector3 = puntos[k]
 				var c := tono * (1. if p.y > 0 else .57)
 				st.set_color(Color(c, c, c))

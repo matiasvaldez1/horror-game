@@ -182,10 +182,10 @@ func _aplicar_jornada():
 		var arte: Dictionary = ESTETICAS[estilo]
 		# Con Nítida se conserva la luz física pero se retira la curva de color.
 		var fuerza := 1. if estilo == "ps2" else (.66 if estilo == "suave" else .3)
-		env.glow_intensity = lerpf(_env_base.glow, lerpf(.78,.68,_noche), fuerza)
-		env.glow_hdr_threshold = lerpf(1., lerpf(.89,.8,_noche), fuerza)
-		env.adjustment_contrast = lerpf(arte.contraste, lerpf(1.14,1.135,_noche), fuerza)
-		env.adjustment_saturation = lerpf(arte.saturacion, lerpf(1.22,.83,_noche), fuerza)
+		env.glow_intensity = lerpf(_env_base.glow, lerpf(.78, .68, _noche), fuerza)
+		env.glow_hdr_threshold = lerpf(1., lerpf(.89, .8, _noche), fuerza)
+		env.adjustment_contrast = lerpf(arte.contraste, lerpf(1.14, 1.135, _noche), fuerza)
+		env.adjustment_saturation = lerpf(arte.saturacion, lerpf(1.22, .83, _noche), fuerza)
 		if completa:
 			env.adjustment_color_correction = _curva_jornada(roundi(_noche * 16.))
 		elif estilo == "limpia":
@@ -204,7 +204,7 @@ func _curva_jornada(indice: int) -> ImageTexture:
 	var img := Image.create(256, 1, false, Image.FORMAT_RGB8)
 	for i in 256:
 		var x := i / 255.
-		var c := Color(x,x,x).lerp(negro, pow(1. - x, 3.) * lerpf(.58,.48,t))
+		var c := Color(x, x, x).lerp(negro, pow(1. - x, 3.) * lerpf(.58, .48, t))
 		img.set_pixel(i, 0, c.lerp(blanco, x * x * x * .6))
 	_paletas[indice] = ImageTexture.create_from_image(img)
 	return _paletas[indice]
@@ -725,4 +725,6 @@ func _pintar_neon(prendido: bool, tramo: bool) -> void:
 
 func _energia_neon(prendido: bool, tramo: bool):
 	if _luz_neon:
-		_luz_neon.light_energy = _luz_neon.get_meta("energia") * _factor_neon * (1. if tramo else .8) if prendido else 0.
+		_luz_neon.light_energy = (
+			_luz_neon.get_meta("energia") * _factor_neon * (1. if tramo else .8) if prendido else 0.
+		)

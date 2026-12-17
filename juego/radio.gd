@@ -329,12 +329,28 @@ func _programacion(dt: float, base: float, tapada: float):
 		return
 	var fm = j.desvio.vida._fm
 	var cerca: bool = fm and fm.playing and j.nico.position.distance_squared_to(fm.global_position) < 25.
-	var dial_fm: bool = encendida and not corte and _hueco <= 0. and nivel > .04 and ruido < .25 \
-		and senal(PAMPA) > .7 and absf(_meta - dial) < .001 and tapada < .5 \
+	var dial_fm: bool = (
+		encendida
+		and not corte
+		and _hueco <= 0.
+		and nivel > .04
+		and ruido < .25
+		and senal(PAMPA) > .7
+		and absf(_meta - dial) < .001
+		and tapada < .5
 		and j.nico.position.distance_squared_to(global_position) < 36.
-	var escucha: bool = (cerca or dial_fm) and not j.carga and j.ui.modo == "" and j.lectura == "" \
-		and not sonido._espera and not sonido._alarma.playing and not sonido._timbre.playing \
-		and j.historia.minutos >= 360. and not AudioServer.is_bus_mute(AudioServer.get_bus_index("Radio"))
+	)
+	var escucha: bool = (
+		(cerca or dial_fm)
+		and not j.carga
+		and j.ui.modo == ""
+		and j.lectura == ""
+		and not sonido._espera
+		and not sonido._alarma.playing
+		and not sonido._timbre.playing
+		and j.historia.minutos >= 360.
+		and not AudioServer.is_bus_mute(AudioServer.get_bus_index("Radio"))
+	)
 	if _parte and _parte.playing:
 		if not escucha or cerca != _parlante:
 			_parte.stop()
@@ -359,7 +375,7 @@ func _programacion(dt: float, base: float, tapada: float):
 		_demora = 1.25
 	var aire: bool = _parte != null and _parte.playing
 	if aire:
-		_parte.volume_db = -15. if _parlante else base + linear_to_db(senal(PAMPA)*(1.-ruido))
-	_atenuacion = move_toward(_atenuacion, 9. if aire else 0., dt*31.)
+		_parte.volume_db = -15. if _parlante else base + linear_to_db(senal(PAMPA) * (1. - ruido))
+	_atenuacion = move_toward(_atenuacion, 9. if aire else 0., dt * 31.)
 	if fm and _parlante:
 		fm.volume_db = -18. - _atenuacion

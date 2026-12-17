@@ -104,7 +104,9 @@ func ejecutar():
 	d.accion(c.LIBRO)
 	j.cerrar()
 	revisar(c._susto < 0., "no repetir el susto")
-	for p in [Vector3(96, 0, 26), Vector3(96, 0, 22.2), Vector3(93.75, 0, 22.2), Vector3(56, 0, 14), Vector3(50, 0, 14)]:
+	for p in [
+		Vector3(96, 0, 26), Vector3(96, 0, 22.2), Vector3(93.75, 0, 22.2), Vector3(56, 0, 14), Vector3(50, 0, 14)
+	]:
 		revisar(a_pie(p), "senda de regreso hasta %s, detenido en %s" % [p, j.nico.position])
 	c._process(.01)
 	revisar(j.afueras._lluvia.visible, "llueve al salir")

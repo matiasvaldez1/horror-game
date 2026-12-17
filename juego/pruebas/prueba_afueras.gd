@@ -208,7 +208,17 @@ func ejecutar():
 		if id.begins_with("af_"):
 			verificar(not areas.has(id), "id repetido " + id)
 			areas[id] = a
-	verificar(areas.size() == 20 and areas.has("af_viajes") and areas.has("af_tubo") and areas.has("af_miel") and areas.has("af_picada") and areas.has("af_fm"), "veinte usos afuera, hay " + str(areas.size()))
+	verificar(
+		(
+			areas.size() == 20
+			and areas.has("af_viajes")
+			and areas.has("af_tubo")
+			and areas.has("af_miel")
+			and areas.has("af_picada")
+			and areas.has("af_fm")
+		),
+		"veinte usos afuera, hay " + str(areas.size())
+	)
 	for id in af.HALLAZGOS:
 		verificar(areas.has(id), "falta el hallazgo " + id)
 	var sembrados = preload("res://sembrados.gd")

@@ -15,8 +15,14 @@ const CAPA_CARA := 12
 const ANIMAR_LEJOS := 45.0
 const RITMO_LEJOS := .1
 const RELLENO := {
-	"mariana": .24, "hombre": .4, "ruben": .30, "sergio": .16,
-	"cliente": .45, "vec_kiosquera": .32, "don_oscar": .29, "viajero": .26
+	"mariana": .24,
+	"hombre": .4,
+	"ruben": .30,
+	"sergio": .16,
+	"cliente": .45,
+	"vec_kiosquera": .32,
+	"don_oscar": .29,
+	"viajero": .26
 }
 # Lo que no termina de cerrar en cada cara, muy de a poco (las rarezas del retrato están en pintar_caras.py).
 # demora: segundos que siguen mirando después de que se les suelta la mirada.
@@ -2237,7 +2243,9 @@ func _manos_charla(a: Actor, i: int, lado: float, gesto: String, t: float, gw: f
 				_alcanzar(a, i, gw, mano, Vector3(1., -1., .1))
 		"ver_detras":
 			if i == 0:
-				_alcanzar(a, i, gw, a.cuerpo.to_local(a.cabeza.to_global(Vector3(-.15, .149, .142))), Vector3(-1., -.8, 0.))
+				_alcanzar(
+					a, i, gw, a.cuerpo.to_local(a.cabeza.to_global(Vector3(-.15, .149, .142))), Vector3(-1., -.8, 0.)
+				)
 		"leer_foto":
 			# Ambas manos siguen los bordes de la foto mientras se inclina para verla.
 			var inclina := .02 * sin(3.0 * t)
@@ -2509,9 +2517,12 @@ func _animar(a: Actor, dt: float):
 	var frio := 1.0 if _sin_campera else .35
 	if a.celular:
 		# Al adelantar la frase, el teléfono acompaña la mano hasta que baja.
-		a.celular.visible = lluvia <= 0. and (
-			(a.gesto == "sin_senal" and a.gesto_t > .36 and a.gesto_t < 3.43)
-			or (a.previo == "sin_senal" and a.previo_t > .36 and a.previo_t < 3.43 and pw > .45)
+		a.celular.visible = (
+			lluvia <= 0.
+			and (
+				(a.gesto == "sin_senal" and a.gesto_t > .36 and a.gesto_t < 3.43)
+				or (a.previo == "sin_senal" and a.previo_t > .36 and a.previo_t < 3.43 and pw > .45)
+			)
 		)
 	# Pie de apoyo y pie suelto cuando se corre el peso.
 	var suelto := 0 if corre > 0.0 else 1
@@ -2862,8 +2873,10 @@ func _charla(a: Actor, i: int, t: float, estilo: String, frio: float) -> Array:
 			if i == 0:
 				return [Vector3(.18, 0., -.45), Vector3(-1.18, 1.06, .14), Vector3(.1, .2, 0.), 0.]
 			return [
-				Vector3(-.24, -.21, .19), Vector3(-1.28 - .14 * g, -.32, 0.),
-				Vector3(.22 + .23 * g, .12 * sin(t * 1.4), .13), .009 * g
+				Vector3(-.24, -.21, .19),
+				Vector3(-1.28 - .14 * g, -.32, 0.),
+				Vector3(.22 + .23 * g, .12 * sin(t * 1.4), .13),
+				.009 * g
 			]
 		"abierta":
 			var ola := sin(t * .75)

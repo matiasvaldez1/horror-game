@@ -55,7 +55,10 @@ func ejecutar():
 	ver(not h.has("refuerzos"), "no pisar una venta")
 	d.paso = "limpiar"
 	pasar(1.)
-	ver(a._hecho("refuerzo_cartel") and h.get("ultimo_sonido", "") == "nudillos", "recorrido directo sin actividades opcionales")
+	ver(
+		a._hecho("refuerzo_cartel") and h.get("ultimo_sonido", "") == "nudillos",
+		"recorrido directo sin actividades opcionales"
+	)
 	pasar(150.)
 	ver(h.get("refuerzos", 0) == 1, "sin repetir en un mismo tramo")
 	a.fase("relevo")
@@ -93,12 +96,18 @@ func ejecutar():
 		ver((puerta.hoja.position == origen) == abierta, "sólo sacude la chapa cerrada")
 		for i in range(238, 481):
 			a.falsa_calma(1. / 30., i / 30.)
-		ver(puerta.abierta == abierta and puerta.hoja.position == origen and not is_instance_valid(a.contragolpe._haz), "sin alterar la puerta ni dejar luz")
+		ver(
+			puerta.abierta == abierta and puerta.hoja.position == origen and not is_instance_valid(a.contragolpe._haz),
+			"sin alterar la puerta ni dejar luz"
+		)
 	a.fase("salida")
 	puerta.abierta = false
 	a.falsa_calma(.06, 7.84)
 	a.fase("")
-	ver(puerta.hoja.position == origen and not is_instance_valid(a.contragolpe._haz), "limpieza al salir durante el golpe")
+	ver(
+		puerta.hoja.position == origen and not is_instance_valid(a.contragolpe._haz),
+		"limpieza al salir durante el golpe"
+	)
 	await j.apagar_audio_de_prueba()
 	print("TENSIÓN | fallos ", fallos)
 	quit(int(fallos > 0))

@@ -92,9 +92,12 @@ func _seccion(i: int):
 	if solapa == i:
 		return
 	match i:
-		0: j.desvio.ronda()
-		1: j.desvio.diario()
-		2: j.desvio.croquis()
+		0:
+			j.desvio.ronda()
+		1:
+			j.desvio.diario()
+		2:
+			j.desvio.croquis()
 
 
 func _pasar(delta: int):
@@ -113,9 +116,12 @@ func entrada(event: InputEvent) -> bool:
 			KEY_LEFT, KEY_RIGHT:
 				if not event.echo:
 					_seccion(posmod(solapa + (1 if event.keycode == KEY_RIGHT else -1), 3))
-			KEY_UP, KEY_PAGEUP: _pasar(-1)
-			KEY_DOWN, KEY_PAGEDOWN: _pasar(1)
-			_: return false
+			KEY_UP, KEY_PAGEUP:
+				_pasar(-1)
+			KEY_DOWN, KEY_PAGEDOWN:
+				_pasar(1)
+			_:
+				return false
 		return true
 	if event is InputEventMouse:
 		var boton := _boton(get_global_transform_with_canvas().affine_inverse() * event.position)
@@ -124,14 +130,20 @@ func entrada(event: InputEvent) -> bool:
 			queue_redraw()
 		if event is InputEventMouseButton and event.pressed:
 			match event.button_index:
-				MOUSE_BUTTON_WHEEL_UP: _pasar(-1)
-				MOUSE_BUTTON_WHEEL_DOWN: _pasar(1)
+				MOUSE_BUTTON_WHEEL_UP:
+					_pasar(-1)
+				MOUSE_BUTTON_WHEEL_DOWN:
+					_pasar(1)
 				MOUSE_BUTTON_LEFT:
 					match boton:
-						0, 1, 2: _seccion(boton)
-						3: _pasar(-1)
-						4: _pasar(1)
-						5: j.cerrar()
+						0, 1, 2:
+							_seccion(boton)
+						3:
+							_pasar(-1)
+						4:
+							_pasar(1)
+						5:
+							j.cerrar()
 						_:
 							if not RECT.has_point(event.position):
 								j.cerrar()
@@ -195,7 +207,9 @@ static func apuntes(d) -> Array:
 	if x.has("feria_dia"):
 		_intercalar(a, x.feria_dia, Copy.t("cruce.aviso_dia"))
 	if x.has("feria_noche"):
-		_intercalar(a, x.feria_noche, Copy.t("cruce.aviso_cambiado") if x.has("feria_dia") else Copy.t("cruce.aviso_chapa"))
+		_intercalar(
+			a, x.feria_noche, Copy.t("cruce.aviso_cambiado") if x.has("feria_dia") else Copy.t("cruce.aviso_chapa")
+		)
 	if d.pasado:
 		for nota in d.pasado.notas():
 			if nota[0] == "*":
@@ -320,13 +334,24 @@ func _papel():
 	# Marca del mate, con la interrupción que deja el aro del pie.
 	draw_set_transform(Vector2(886, 427), .1, Vector2(1., .94))
 	for i in 9:
-		draw_arc(Vector2.ZERO, 54. + i * .9, .67 + azar.randf() * .2, 5.7 - azar.randf(), 66, Color("#8e551711"), 1.2, true)
+		draw_arc(
+			Vector2.ZERO, 54. + i * .9, .67 + azar.randf() * .2, 5.7 - azar.randf(), 66, Color("#8e551711"), 1.2, true
+		)
 	for i in 16:
-		draw_circle(Vector2.from_angle(azar.randf_range(2., 3.6)) * azar.randf_range(57., 74.), azar.randf_range(.5, 2.5), Color("#8654141e"))
+		draw_circle(
+			Vector2.from_angle(azar.randf_range(2., 3.6)) * azar.randf_range(57., 74.),
+			azar.randf_range(.5, 2.5),
+			Color("#8654141e")
+		)
 	draw_set_transform(Vector2.ZERO)
 	var esquina := Vector2(984, 575)
-	draw_colored_polygon(PackedVector2Array([esquina, esquina - Vector2(0, 29), esquina - Vector2(31, 0)]), Color("#a58d6d"))
-	draw_colored_polygon(PackedVector2Array([esquina - Vector2(26, 26), esquina - Vector2(0, 29), esquina - Vector2(31, 0)]), Color("#d8c6a5"))
+	draw_colored_polygon(
+		PackedVector2Array([esquina, esquina - Vector2(0, 29), esquina - Vector2(31, 0)]), Color("#a58d6d")
+	)
+	draw_colored_polygon(
+		PackedVector2Array([esquina - Vector2(26, 26), esquina - Vector2(0, 29), esquina - Vector2(31, 0)]),
+		Color("#d8c6a5")
+	)
 
 
 func _surtidor():
@@ -334,7 +359,8 @@ func _surtidor():
 	draw_set_transform(Vector2(741, 446), -.095)
 	var tinta := Color("#244479cc")
 	for linea in [
-		[Vector2(-67, 28), Vector2(54, 29)], [Vector2(-47, 32), Vector2(19, 32)],
+		[Vector2(-67, 28), Vector2(54, 29)],
+		[Vector2(-47, 32), Vector2(19, 32)],
 		[Vector2(-24, 24), Vector2(-25, -29), Vector2(-19, -37), Vector2(7, -36), Vector2(11, -29), Vector2(13, 25)],
 		[Vector2(-20, -27), Vector2(6, -27), Vector2(7, -13), Vector2(-20, -14), Vector2(-20, -26)],
 		[Vector2(-32, 27), Vector2(-31, 22), Vector2(18, 22), Vector2(19, 28)],
@@ -368,7 +394,9 @@ func _contenido():
 			var m := Vector2(225, y + alto * .5 - 7.)
 			draw_rect(Rect2(m, Vector2(14, 14)), LAPIZ, false, 1.4)
 			if marca == "[x]":
-				draw_polyline(PackedVector2Array([m + Vector2(1, 6), m + Vector2(6, 12), m + Vector2(19, -4)]), TINTA, 2.7, true)
+				draw_polyline(
+					PackedVector2Array([m + Vector2(1, 6), m + Vector2(6, 12), m + Vector2(19, -4)]), TINTA, 2.7, true
+				)
 		elif marca:
 			_centrar(Rect2(216, y, 78, alto), marca, MONO, 15, SELLO)
 		var x := 311. if personal else 266.
@@ -391,7 +419,12 @@ func _contenido():
 			var c := r.get_center()
 			var d := -11 if i == 0 else 11
 			draw_line(c - Vector2(d, 0), c + Vector2(d, 0), TINTA if puede else Color("#c4b999"), 2., true)
-			draw_polyline(PackedVector2Array([c + Vector2(0, -7), c + Vector2(d, 0), c + Vector2(0, 7)]), TINTA if puede else Color("#c4b999"), 2., true)
+			draw_polyline(
+				PackedVector2Array([c + Vector2(0, -7), c + Vector2(d, 0), c + Vector2(0, 7)]),
+				TINTA if puede else Color("#c4b999"),
+				2.,
+				true
+			)
 
 
 func _draw():

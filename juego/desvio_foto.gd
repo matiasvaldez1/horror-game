@@ -64,7 +64,15 @@ func _draw():
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#f1e4ce"))
 	var ayuda := Copy.t("foto_cumple.ver_frente")
 	if dorso:
-		draw_string(MANO, Vector2(19, 104), Copy.t("foto_cumple.dedicatoria"), HORIZONTAL_ALIGNMENT_CENTER, 298, 22, Color("#334067"))
+		draw_string(
+			MANO,
+			Vector2(19, 104),
+			Copy.t("foto_cumple.dedicatoria"),
+			HORIZONTAL_ALIGNMENT_CENTER,
+			298,
+			22,
+			Color("#334067")
+		)
 		draw_string(MANO, Vector2(189, 153), "12 / 11 / 06", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#334067"))
 	else:
 		var zona := Rect2(Vector2.ZERO.lerp(DETALLE.position, detalle), imagen.get_size().lerp(DETALLE.size, detalle))

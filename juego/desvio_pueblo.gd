@@ -83,7 +83,9 @@ func _armar():
 	rendija = Node3D.new()
 	add_child(rendija)
 	# Dial ámbar a la derecha del parlante de la radio a pilas.
-	var dial: MeshInstance3D = j.g.box(self, af.radio_pilas.position + Vector3(.05, .032, -.072), Vector3(.012, .025, .122), "#e6a456", false, .88)
+	var dial: MeshInstance3D = j.g.box(
+		self, af.radio_pilas.position + Vector3(.05, .032, -.072), Vector3(.012, .025, .122), "#e6a456", false, .88
+	)
 	dial.visibility_range_end = 12
 	j.g.box(rendija, Vector3(82.39, 1.28, 70), Vector3(.012, 2.15, .014), "#ffbf6b", false, 2.1)
 	j.g.box(rendija, Vector3(82.38, .212, 70), Vector3(.025, .033, 1.26), "#ffe1a8", false, 1.8)

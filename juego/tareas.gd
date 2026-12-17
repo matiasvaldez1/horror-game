@@ -176,19 +176,31 @@ func _lista():
 	g.label(self, Copy.t("relevo.cartel"), PLANILLA + Vector3(.014, .222, 0), .39, "#ede6bd", PI / 2)
 	for id in BOCAS:
 		var y := .012 if id == "boca_super" else -.062
-		var tinta: Label3D = g.label(self, NIVELES[id], PLANILLA + Vector3(.016, y, -.052), .069, "#102e63", PI / 2, preload("res://fuentes/Caveat-Variable.ttf"))
+		var tinta: Label3D = g.label(
+			self,
+			NIVELES[id],
+			PLANILLA + Vector3(.016, y, -.052),
+			.069,
+			"#102e63",
+			PI / 2,
+			preload("res://fuentes/Caveat-Variable.ttf")
+		)
 		tinta.hide()
 		_renglones[id] = tinta
 	_lapiz = Node3D.new()
 	add_child(_lapiz)
 	g.cyl(_lapiz, Vector3.ZERO, .005, .15, "#254abd", 8)
-	g.cyl(_lapiz, Vector3(0,-.078,0), .003, .009, "#dadde3", 8)
+	g.cyl(_lapiz, Vector3(0, -.078, 0), .003, .009, "#dadde3", 8)
 	_lapiz.rotation.z = -1.3
 	_lapiz.hide()
 	g.letrero(self, "planilla_tanques", PLANILLA + Vector3(.0125, -.01, 0), PI / 2)
 	g.box(self, PLANILLA + Vector3(.014, .15, 0), Vector3(.012, .04, .08), "#6b6b66")
 	g.action(
-		self, PLANILLA + Vector3(.05, 0, 0), Vector3(.14, .48, .39), "planilla", Copy.t("tareas.accion.planilla_tanques")
+		self,
+		PLANILLA + Vector3(.05, 0, 0),
+		Vector3(.14, .48, .39),
+		"planilla",
+		Copy.t("tareas.accion.planilla_tanques")
 	)
 
 
@@ -261,7 +273,7 @@ func _retornables():
 					g.box(base, p + Vector3(x, .134, .202 * lado), Vector3(.019, .185, .013), color)
 			if fila == alto - 1:
 				g.box(base, p + Vector3.UP * .307, Vector3(.424, .006, .374), "#201f19")
-				for i in (5 if k % 2 else 3):
+				for i in 5 if k % 2 else 3:
 					var b := p + Vector3((i % 3 - 1) * .13, .31, -.09 if i < 3 else .09)
 					var vidrio := "#334538" if i % 2 else "#4d3520"
 					g.box(base, b + Vector3.UP * .012, Vector3(.079, .024, .079), vidrio)
@@ -543,8 +555,13 @@ func _tanques():
 			g.box(bisagra, Vector3(0, .017, .13 + i * .048), Vector3(.23, .009, .014), color)
 		_bocas_vis[id] = {"tapa": bisagra, "aguja": aguja}
 		g.letrero(self, id, p + Vector3(0, .004, .48), 0., -PI / 2)
-		g.action(self, p + Vector3.UP * .08, Vector3(.61, .16, .61), id,
-			Copy.t("tareas.accion.boca_tanque", {"tanque": NOMBRE_BOCA[id]}))
+		g.action(
+			self,
+			p + Vector3.UP * .08,
+			Vector3(.61, .16, .61),
+			id,
+			Copy.t("tareas.accion.boca_tanque", {"tanque": NOMBRE_BOCA[id]})
+		)
 
 
 func _camioneta():
@@ -1268,16 +1285,17 @@ func _medir(id: String):
 	t.tween_property(aguja, "rotation:y", angulo, .13)
 	t.tween_interval(.56)
 	t.tween_property(tapa, "rotation:x", 0., .32)
-	t.tween_callback(func():
-		_medicion = null
-		aguja.rotation.y = 2.1
-		var primera := medidas.is_empty()
-		medidas[id] = true
-		if j.desvio.activo:
-			j.desvio.guardar()
-		j.hud.aviso(Copy.t("tareas.lectura_medidor", {"nivel": NIVELES[id], "tanque": NOMBRE_BOCA[id]}), 4.5)
-		if primera:
-			_susto("tanques")
+	t.tween_callback(
+		func():
+			_medicion = null
+			aguja.rotation.y = 2.1
+			var primera := medidas.is_empty()
+			medidas[id] = true
+			if j.desvio.activo:
+				j.desvio.guardar()
+			j.hud.aviso(Copy.t("tareas.lectura_medidor", {"nivel": NIVELES[id], "tanque": NOMBRE_BOCA[id]}), 4.5)
+			if primera:
+				_susto("tanques")
 	)
 	if j.prueba or j.ui.instantaneo:
 		t.custom_step(3.0)
@@ -1300,12 +1318,12 @@ func _anotar():
 	_escritura = create_tween()
 	for id in nuevas:
 		var tinta: Label3D = _renglones[id]
-		var origen := tinta.position + Vector3(.081,.025,.034)
+		var origen := tinta.position + Vector3(.081, .025, .034)
 		_escritura.tween_callback(_lapiz.show)
 		_escritura.tween_callback(j.sonido.play_fx.bind("papel", PLANILLA))
-		_escritura.tween_property(_lapiz,"position",origen,0.)
+		_escritura.tween_property(_lapiz, "position", origen, 0.)
 		for i in 8:
-			_escritura.tween_property(_lapiz,"position",origen + Vector3(0.,.009*(i%2),-.009*i),.047)
+			_escritura.tween_property(_lapiz, "position", origen + Vector3(0., .009 * (i % 2), -.009 * i), .047)
 			if i == 4:
 				_escritura.tween_callback(tinta.show)
 	_escritura.tween_callback(_lapiz.hide)

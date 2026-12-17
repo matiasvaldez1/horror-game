@@ -171,7 +171,7 @@ func ejecutar():
 		await cuadros(12)
 		validar(revisar("mariana"), "gesto " + g)
 		await foto("gesto_" + g)
-		await cuadros(ceili(gente.GESTOS[g]*30))
+		await cuadros(ceili(gente.GESTOS[g] * 30))
 		validar(a.gesto == "", "gesto " + g + " termina")
 	gente.gesto("ruben", "senalar", gente.find_child("Mariana", false, false))
 	gente.gesto("ruben", "inexistente")

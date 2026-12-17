@@ -234,10 +234,7 @@ func elegir_opcion(i: int):
 	elif opciones[i] == Copy.t("portada.creditos"):
 		_opcion_previa = i
 		creditos()
-	elif (
-		opciones[i] in [Copy.t("menu.inicio"), Copy.t("menu.continuar")]
-		and not ajustes.valores.calibrado
-	):
+	elif opciones[i] in [Copy.t("menu.inicio"), Copy.t("menu.continuar")] and not ajustes.valores.calibrado:
 		_opcion_previa = i
 		calibrar()
 	else:

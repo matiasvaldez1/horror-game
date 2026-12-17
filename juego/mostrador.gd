@@ -575,10 +575,14 @@ func _id(blanco) -> String:
 ## En el asedio, la entrega del original es narrativa. Si Nico venía tomando
 ## mate o llevaba algo, los dos blancos deben contestar igual y conservar la mano.
 func _prioridad_ventanilla(mano: RigidBody3D) -> bool:
-	return mano != null and j.desvio.activo and (
-		j.desvio.fase in ["amenaza", "decision", "salida"]
-		or (j.desvio.fase == "amanecer" and j.desvio.paso == "reencuentro")
-		or (mano.has_meta("pose") and j.desvio.atiende_ventanilla())
+	return (
+		mano != null
+		and j.desvio.activo
+		and (
+			j.desvio.fase in ["amenaza", "decision", "salida"]
+			or (j.desvio.fase == "amanecer" and j.desvio.paso == "reencuentro")
+			or (mano.has_meta("pose") and j.desvio.atiende_ventanilla())
+		)
 	)
 
 

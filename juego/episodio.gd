@@ -120,6 +120,7 @@ func cursor(visible: bool):
 	j.nico.enfocar = false
 	j.blanco = null
 
+
 func portada():
 	ui.portada()
 	hud.visible = false
@@ -139,7 +140,11 @@ func jugar():
 func elegir_modo(opcion: String):
 	if j.carga:
 		return
-	if ui.instantaneo or DisplayServer.get_name() == "headless" or opcion in [Copy.t("portada.ajustes"), Copy.t("portada.salir")]:
+	if (
+		ui.instantaneo
+		or DisplayServer.get_name() == "headless"
+		or opcion in [Copy.t("portada.ajustes"), Copy.t("portada.salir")]
+	):
 		_entrar_modo(opcion)
 		return
 	j.abrir_carga()
@@ -176,8 +181,10 @@ func fijar_hora(hora: String):
 	if partes.size() == 2:
 		minutos = int(partes[0]) * 60 + int(partes[1])
 
+
 func abierta(id: String) -> bool:
 	return j.edificio.puertas[id].abierta
+
 
 func hablar(accion: String, nombre: String, linea: String, opciones: Array, actor: String = ""):
 	pendiente = accion
@@ -190,15 +197,31 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 		var cara: Array = expresion_de(accion, linea)
 		gente.expresion(actor, cara[0], cara[1], cara[2])
 	var seguido: bool = j.conversacion.empezar(actor)
-	var voz: String = {"casa_mama": "mariana", "vec_kiosquera": "mariana", "vec_mecanico": "diego", "vec_cliente": "ruben", "vec_barrendero": "ruben", "vec_lito": "ruben"}.get(actor, actor)
+	var voz: String = (
+		{
+			"casa_mama": "mariana",
+			"vec_kiosquera": "mariana",
+			"vec_mecanico": "diego",
+			"vec_cliente": "ruben",
+			"vec_barrendero": "ruben",
+			"vec_lito": "ruben"
+		}
+		. get(actor, actor)
+	)
 	if actor.begins_with("vec_"):
-		voz = {"vec_banco": "ruben", "vec_peaton": "mariana", "vec_ciclista": "diego", "vec_pibe": "nico"}.get(actor, voz)
+		voz = {"vec_banco": "ruben", "vec_peaton": "mariana", "vec_ciclista": "diego", "vec_pibe": "nico"}.get(
+			actor, voz
+		)
 	if accion in ["paseo_llamada", "paseo_direccion"]:
 		voz = "mariana"
-	if voz == "don_oscar": voz = "diego"
-	if voz == "viajero": voz = "ruben"
-	if accion.begins_with("d/llamada"): voz = "mariana"
-	if accion.begins_with("d/pasado_"): voz = preload("res://pasado.gd").VOCES.get(accion, voz)
+	if voz == "don_oscar":
+		voz = "diego"
+	if voz == "viajero":
+		voz = "ruben"
+	if accion.begins_with("d/llamada"):
+		voz = "mariana"
+	if accion.begins_with("d/pasado_"):
+		voz = preload("res://pasado.gd").VOCES.get(accion, voz)
 	if voz == "sergio" or accion.begins_with("ser_"):
 		voz = "diego"
 	if voz == "cliente" or accion.begins_with("eq_"):
@@ -217,6 +240,7 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 	ui.dialogo(nombre, linea, opciones, voz, seguido)
 	cursor(true)
 
+
 func comentar(id: String, texto: String):
 	if ui.modo != "" or j.pausa or hud.tiempo > .3:
 		return
@@ -224,12 +248,14 @@ func comentar(id: String, texto: String):
 	audio.voz({"sergio": "diego", "cliente": "ruben"}.get(id, id))
 	gente.murmurar(id, texto)
 
+
 func reacciona(id: String) -> bool:
 	if id == "hombre":
 		return true
 	if etapa in SIN_AVISO or trabajando():
 		return false
 	return not j.inquietud.en_curso()
+
 
 func trabajando() -> bool:
 	var t = j.tareas
@@ -241,6 +267,7 @@ func trabajando() -> bool:
 		or j.objetos.mirando
 		or j.playa.moviendo
 	)
+
 
 const GESTOS := {
 	"d/inicio": "saludo_corto",
@@ -293,8 +320,10 @@ const EXPRESIONES := {
 	"d/entregar": [.001, -.0003, true],
 }
 
+
 func gesto_de(accion: String, _linea: String) -> String:
 	return GESTOS.get(accion, "")
+
 
 func expresion_de(accion: String, _linea: String) -> Array:
 	return EXPRESIONES.get(accion, [0.0, 0.0, false])
@@ -315,6 +344,7 @@ func manos_libres():
 	else:
 		j.objetos.soltar()
 
+
 func corte_shop(cortar: bool):
 	j.edificio.corte_shop(cortar)
 	playa.corriente(not cortar)
@@ -323,6 +353,7 @@ func corte_shop(cortar: bool):
 	var p: Vector3 = j.nico.position
 	var dentro := absf(p.x) < 5 and p.z > -4 and p.z < 5
 	j.pantalla.modulate = Color(.22, .25, .32) if cortar and dentro else Color.WHITE
+
 
 func medir(evento: String):
 	var marca := [snappedf(jugado, .1), hud.reloj.text, etapa, evento]
@@ -342,6 +373,7 @@ func medir(evento: String):
 	f.seek_end()
 	f.store_line(sesion + "," + fila)
 
+
 func resumen_ritmo() -> String:
 	var lineas: Array[String] = []
 	var previa := ""
@@ -357,6 +389,7 @@ func resumen_ritmo() -> String:
 		lineas.append("%s  %.0f s" % [previa, jugado - desde])
 	lineas.append("Total  %.0f s  (%.1f min)" % [jugado, jugado / 60.0])
 	return "\n".join(lineas)
+
 
 func responder(i: int):
 	if ui.modo == "dialogo" and ui.opciones.size() > 1:

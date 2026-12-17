@@ -110,7 +110,10 @@ func ejecutar():
 	d.ruta.orientar(true)
 	d.despedir("matrimonio", true)
 	await iniciar()
-	verificar(not d.datos.familia and Copy.t("libreta.indicar_flecha") in d.registro(), "flecha corregida, indicación original")
+	verificar(
+		not d.datos.familia and Copy.t("libreta.indicar_flecha") in d.registro(),
+		"flecha corregida, indicación original"
+	)
 	d.accion("fijo")
 	verificar(j.ui.texto.text == Copy.t("telefono.elvira_ultimo_micro"), "una llamada de Elvira")
 	j.ui.aceptada.emit(0)

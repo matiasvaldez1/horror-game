@@ -48,7 +48,10 @@ func probar():
 		resp(0 if declara else 1)
 		resp()
 		usar("planilla_relevo")
-		ver(d.final == Copy.t("final_copia.titulo" if declara else "final_auto.titulo"), "la declaración cambia el desenlace")
+		ver(
+			d.final == Copy.t("final_copia.titulo" if declara else "final_auto.titulo"),
+			"la declaración cambia el desenlace"
+		)
 		j.ui.instantaneo = false
 		for i in 6:
 			if j.plano_final.activo:

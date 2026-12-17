@@ -76,7 +76,7 @@ func probar():
 	j.hud.aviso("")
 	r.prendida(true)
 	r.estacion(r.PAMPA)
-	s.tapado_radio = 0. # Acabamos de teletransportar al oyente al mostrador.
+	s.tapado_radio = 0.  # Acabamos de teletransportar al oyente al mostrador.
 	r._process(1.6)
 	ver(r._parte != null and r._parte.playing and not r._parlante, "programa de la tarde")
 	r.cortar(true)

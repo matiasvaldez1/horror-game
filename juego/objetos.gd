@@ -378,7 +378,9 @@ func nuevo(
 				# El agua tiene que verse hasta el fondo. El collider es macizo,
 				# pero la chapa tiene pared exterior, interior y labio enrollado.
 				for adentro in [false, true]:
-					var pared: MeshInstance3D = g.cyl(b, Vector3.ZERO, tam.x, tam.y, "#214d85" if adentro else color, 12)
+					var pared: MeshInstance3D = g.cyl(
+						b, Vector3.ZERO, tam.x, tam.y, "#214d85" if adentro else color, 12
+					)
 					var chapa: CylinderMesh = pared.mesh.duplicate()
 					chapa.cap_top = false
 					chapa.flip_faces = adentro
@@ -436,14 +438,7 @@ func nuevo(
 			s.size = Vector3(largo, .07, .26)
 			col.shape = s
 			alto = .07
-			var palo: MeshInstance3D = g.cyl(
-				b,
-				Vector3(.1, 0, 0),
-				.013,
-				largo * .875,
-				color,
-				6
-			)
+			var palo: MeshInstance3D = g.cyl(b, Vector3(.1, 0, 0), .013, largo * .875, color, 6)
 			palo.rotation.z = PI / 2
 			if forma == "escoba":
 				g.box(b, Vector3(-.53, 0, 0), Vector3(.07, .07, .26), "#c0392b")
@@ -1079,7 +1074,12 @@ func _vista_para(b: RigidBody3D) -> Node3D:
 	raiz.name = "Vista"
 	b.add_child(raiz)
 	for n in b.get_children():
-		if n is Node3D and n != raiz and not (n is CollisionShape3D or n is AudioStreamPlayer3D) and not n.is_queued_for_deletion():
+		if (
+			n is Node3D
+			and n != raiz
+			and not (n is CollisionShape3D or n is AudioStreamPlayer3D)
+			and not n.is_queued_for_deletion()
+		):
 			n.reparent(raiz, false)
 	b.set_meta(&"vista_mano", raiz)
 	return raiz

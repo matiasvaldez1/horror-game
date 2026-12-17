@@ -116,7 +116,13 @@ func _primera_vuelta():
 	# Cuando sale con el sobre, las dos notas que después va a reconocer en
 	# la plaza vienen de la chata real. Si ya se fue nunca suenan en el vacío.
 	var pie: Vector3 = j.nico.position
-	if etapa == "pueblo" and _chata.visible and not _saliendo and pie.z <= -4.15 and pie.distance_squared_to(bici.ORIGEN) <= 100.:
+	if (
+		etapa == "pueblo"
+		and _chata.visible
+		and not _saliendo
+		and pie.z <= -4.15
+		and pie.distance_squared_to(bici.ORIGEN) <= 100.
+	):
 		_llamar_desde_la_chata()
 
 

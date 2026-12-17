@@ -186,7 +186,9 @@ func empezar(continuar := false, ensayo := false):
 		mariposa.position = Vector3(0, -.095, .038)
 		j.g.cyl(mariposa, Vector3.ZERO, .016, .029, "#aba38e", 8)
 		for lado in [-1, 1]:
-			j.g.box(mariposa, Vector3(.021 * lado, .008, 0), Vector3(.026, .021, .01), "#d1b992").rotation.z = lado * .52
+			j.g.box(mariposa, Vector3(.021 * lado, .008, 0), Vector3(.026, .021, .01), "#d1b992").rotation.z = (
+				lado * .52
+			)
 		mariposa.hide()
 		emergencia = j.g.light(j.mundo, Vector3(.78, 2.38, 2.42), "#ffe3b8", .92, 4.45)
 		emergencia.hide()
@@ -204,7 +206,10 @@ func empezar(continuar := false, ensayo := false):
 		var cuadro = anterior.get("cuadro", "")
 		if cuadro is String and not cuadro.is_empty() and cuadro.length() <= 150000:
 			var imagen := Image.new()
-			if imagen.load_png_from_buffer(Marshalls.base64_to_raw(cuadro)) == OK and imagen.get_size() == Vector2i(160, 120):
+			if (
+				imagen.load_png_from_buffer(Marshalls.base64_to_raw(cuadro)) == OK
+				and imagen.get_size() == Vector2i(160, 120)
+			):
 				cuadro_guardado = cuadro
 				imagenes.vial = ImageTexture.create_from_image(imagen)
 		j.tareas.restaurar(anterior.tareas)
@@ -229,7 +234,11 @@ func empezar(continuar := false, ensayo := false):
 			j.nico.position = Vector3(96, 0, 30.4)
 			j.nico.rotation.y = 0.
 			j.paseo.bici.position = Vector3(94.9, 0, 31.3)
-		if anterior.get("servicio", false) and not datos.get("cerrojo", false) and not j.edificio.puertas.servicio.abierta:
+		if (
+			anterior.get("servicio", false)
+			and not datos.get("cerrojo", false)
+			and not j.edificio.puertas.servicio.abierta
+		):
 			j.accion_puerta("servicio")
 		if anterior.frente != j.edificio.puertas.frente.abierta:
 			j.accion_puerta("frente")
@@ -425,7 +434,10 @@ func ir(id: String, siguiente: String, retoma := false, guardado: Dictionary = {
 	ruta.fase(id)
 	vigilia.fase(id)
 	auxilio.fase(id)
-	if id == "buscar" and (datos.get("advertida", false) or (siguiente == "regresar" and not datos.get("llamo_shop", false))):
+	if (
+		id == "buscar"
+		and (datos.get("advertida", false) or (siguiente == "regresar" and not datos.get("llamo_shop", false)))
+	):
 		auxilio.descolgar(false)
 	# Reanudar antes del golpe reproduce la entrada, incluso si la partida se cerró durante el corte.
 	elenco.fase(id, retoma and not (id == "amenaza" and not guardado.is_empty()))
@@ -493,7 +505,16 @@ func ir(id: String, siguiente: String, retoma := false, guardado: Dictionary = {
 	if not retoma:
 		match id:
 			"turno":
-				placa(Copy.t("turno.relato_nico") + ("\n\nSergio · " + Copy.t("tutorial.sergio_limpieza") if j.ajustes.valores.get("guias", true) else ""))
+				placa(
+					(
+						Copy.t("turno.relato_nico")
+						+ (
+							"\n\nSergio · " + Copy.t("tutorial.sergio_limpieza")
+							if j.ajustes.valores.get("guias", true)
+							else ""
+						)
+					)
+				)
 			"familia":
 				placa(Copy.t("familia.relato_nico"))
 			"amanecer":
@@ -793,9 +814,17 @@ func _indicacion() -> String:
 				return Copy.t("retirada.cortan_llamada")
 			if segundos >= 12.:
 				return Copy.t("retirada.suena_telefono")
-			return Copy.t("retirada.ruido_deposito") if segundos > 3. and not cerrojo else Copy.t("retirada.motor_encendido")
+			return (
+				Copy.t("retirada.ruido_deposito")
+				if segundos > 3. and not cerrojo
+				else Copy.t("retirada.motor_encendido")
+			)
 		"entrega_copia":
-			return Copy.t("decision.objetivo_tras_denuncia") if datos.get("denuncia", false) else Copy.t("decision.objetivo_pasar_original")
+			return (
+				Copy.t("decision.objetivo_tras_denuncia")
+				if datos.get("denuncia", false)
+				else Copy.t("decision.objetivo_pasar_original")
+			)
 		"presion":
 			if elenco.asedio.dentro:
 				return Copy.t("asedio.beto_adentro_con_llamada") if linea_abierta else Copy.t("asedio.beto_adentro")
@@ -805,7 +834,11 @@ func _indicacion() -> String:
 				return Copy.t("asedio.sonido_del_tubo")
 			if presion < 3.:
 				return Copy.t("asedio.beto_se_aparta")
-			return Copy.t("asedio.tiempo_para_trabar") if datos.get("denuncia", false) else Copy.t("asedio.pasador_abierto")
+			return (
+				Copy.t("asedio.tiempo_para_trabar")
+				if datos.get("denuncia", false)
+				else Copy.t("asedio.pasador_abierto")
+			)
 		"despedir":
 			return Copy.t("relevo.objetivo_volver_al_mostrador")
 		"cliente":
@@ -861,7 +894,11 @@ func _indicacion() -> String:
 		"salir":
 			return Copy.t("busqueda.objetivo_buscar_balizas")
 		"auxilio":
-			return Copy.t("auxilio.objetivo_denunciar_vales") if datos.get("advertida", false) else Copy.t("auxilio.objetivo_pedir_ayuda")
+			return (
+				Copy.t("auxilio.objetivo_denunciar_vales")
+				if datos.get("advertida", false)
+				else Copy.t("auxilio.objetivo_pedir_ayuda")
+			)
 		"regresar":
 			if datos.get("advertida", false):
 				return Copy.t("auxilio.objetivo_volver_con_pruebas")
@@ -873,7 +910,9 @@ func _indicacion() -> String:
 		"resguardar":
 			return Copy.t("decision.objetivo_con_patrulla")
 		"amanece":
-			return Copy.t("retirada.puerta_camioneta") if datos.get("entro", false) else Copy.t("retirada.motor_encendido")
+			return (
+				Copy.t("retirada.puerta_camioneta") if datos.get("entro", false) else Copy.t("retirada.motor_encendido")
+			)
 		"umbral":
 			return Copy.t("amanecer.objetivo_revisar_marco")
 		"noticias":
@@ -1026,7 +1065,8 @@ func celular():
 ## El vidrio y la chapa son dos blancos físicos de la misma conversación.
 func atiende_ventanilla() -> bool:
 	return (
-		fase in VISITAS or fase in ["amenaza", "decision", "vial", "cartel", "salida"]
+		fase in VISITAS
+		or fase in ["amenaza", "decision", "vial", "cartel", "salida"]
 		or (fase == "amanecer" and paso == "reencuentro")
 	)
 
@@ -1086,7 +1126,11 @@ func texto(id: String) -> String:
 	if id == "gom_libro":
 		return Copy.t("regreso.accion_leer_libro")
 	if id == "monitor":
-		return Copy.t("camara.accion_ver_grabacion") if paso in ["registro", "camara", "volver_parte", "volver_ruben"] else Copy.t("camara.accion_revisar")
+		return (
+			Copy.t("camara.accion_ver_grabacion")
+			if paso in ["registro", "camara", "volver_parte", "volver_ruben"]
+			else Copy.t("camara.accion_revisar")
+		)
 	if id == "fijo":
 		if _llamar_a_casa():
 			return Copy.t("movi.marcar_casa")
@@ -1128,7 +1172,11 @@ func texto(id: String) -> String:
 		if fase == "decision":
 			return Copy.t("accion.responder_al_hombre")
 		if fase in VISITAS or fase in ["vial", "cartel", "amenaza"]:
-			return Copy.t("accion.atender_persona") if paso in ["cliente","confirmar","vial"] else Copy.t("ventanilla.pendiente")
+			return (
+				Copy.t("accion.atender_persona")
+				if paso in ["cliente", "confirmar", "vial"]
+				else Copy.t("ventanilla.pendiente")
+			)
 	return ""
 
 
@@ -1170,7 +1218,13 @@ func hablar(nodo: String, actor: String, linea: String, opciones: Array):
 		nombre = "Elvira"
 	elif actor == "telefono" and datos.has("nombre"):
 		nombre = "Mariana"
-	h.hablar("d/" + nodo, nombre, linea, opciones, "" if actor in ["voz", "telefono", "movil", "nico", "hermana", "feriante", "madre_fijo"] else actor)
+	h.hablar(
+		"d/" + nodo,
+		nombre,
+		linea,
+		opciones,
+		"" if actor in ["voz", "telefono", "movil", "nico", "hermana", "feriante", "madre_fijo"] else actor
+	)
 	if nodo in ["fotos", "elvira1"]:
 		preload("res://desvio_foto.gd").new().mostrar(self)
 
@@ -1249,7 +1303,9 @@ func mostrar_monitor(grabacion: bool):
 		j.ver("monitor", Copy.t("camara.titulo_en_vivo"), "" if video else Copy.t("camara.descripcion"), video)
 	if hay_cinta():
 		j.sonido.play_fx("clic", h.MONITOR)
-		j.hud.volver.text = Copy.t("camara.controles_volver_al_vivo") if cinta_en_pantalla else Copy.t("camara.controles_rebobinar")
+		j.hud.volver.text = (
+			Copy.t("camara.controles_volver_al_vivo") if cinta_en_pantalla else Copy.t("camara.controles_rebobinar")
+		)
 	elif fase == "ruben":
 		j.hud.volver.text = Copy.t("camara.controles_hablar_con_ruben")
 
@@ -1331,13 +1387,41 @@ func accion(id: String) -> bool:
 		if id == "vec_kiosquera":
 			hablar("patio", id, Copy.t("reencuentro.elvira_indica_patio"), [Copy.t("kiosco.nico_agradece")])
 		elif ruta.recogido and not datos.get("entrego", false):
-			hablar("delfin", id, Copy.t("reencuentro.mariana_cruza_zanjon"), [Copy.t("reencuentro.nico_ofrece_delfin"), Copy.t("reencuentro.nico_vuelve_al_shop")])
+			hablar(
+				"delfin",
+				id,
+				Copy.t("reencuentro.mariana_cruza_zanjon"),
+				[Copy.t("reencuentro.nico_ofrece_delfin"), Copy.t("reencuentro.nico_vuelve_al_shop")]
+			)
 		else:
-			hablar("visita", id, Copy.t("reencuentro.mariana_cruza_zanjon"), [Copy.t("reencuentro.nico_vuelve_al_shop")])
+			hablar(
+				"visita", id, Copy.t("reencuentro.mariana_cruza_zanjon"), [Copy.t("reencuentro.nico_vuelve_al_shop")]
+			)
 	elif id == "vec_kiosquera" and paso == "elvira":
-		hablar("fotos", id, Copy.t("kiosco.elvira_recibe_fotos"), [Copy.t("kiosco.nico_pide_revista"), Copy.t("kiosco.nico_pregunta_por_camioneta"), Copy.t("kiosco.nico_pregunta_por_hombre")])
+		hablar(
+			"fotos",
+			id,
+			Copy.t("kiosco.elvira_recibe_fotos"),
+			[
+				Copy.t("kiosco.nico_pide_revista"),
+				Copy.t("kiosco.nico_pregunta_por_camioneta"),
+				Copy.t("kiosco.nico_pregunta_por_hombre")
+			]
+		)
 	elif id == "vec_mecanico" and paso == "mecanico":
-		hablar("remis", id, Copy.t("remis.remisero_reconoce_a_beto") if datos.get("pregunto_chata", true) else Copy.t("remis.remisero_vuelve_del_telefono"), [Copy.t("remis.nico_pregunta_por_bici"), Copy.t("lito.preguntar_domicilio") if _conoce_lito() else Copy.t("remis.nico_pregunta_por_radio")])
+		hablar(
+			"remis",
+			id,
+			(
+				Copy.t("remis.remisero_reconoce_a_beto")
+				if datos.get("pregunto_chata", true)
+				else Copy.t("remis.remisero_vuelve_del_telefono")
+			),
+			[
+				Copy.t("remis.nico_pregunta_por_bici"),
+				Copy.t("lito.preguntar_domicilio") if _conoce_lito() else Copy.t("remis.nico_pregunta_por_radio")
+			]
+		)
 	elif id == "desvio_auxilio":
 		if paso == "cantera":
 			datos.cabina = true
@@ -1346,7 +1430,11 @@ func accion(id: String) -> bool:
 			auxilio.accion(id)
 		elif paso == "auxilio":
 			auxilio.descolgar(true)
-			var parte := Copy.t("auxilio.nico_informa_ticket") if datos.get("pista_ticket", false) else Copy.t("auxilio.nico_informa_clio")
+			var parte := (
+				Copy.t("auxilio.nico_informa_ticket")
+				if datos.get("pista_ticket", false)
+				else Copy.t("auxilio.nico_informa_clio")
+			)
 			if datos.get("advertida", false):
 				parte = Copy.t("auxilio.nico_informa_vales")
 			hablar("sos", "movil", Copy.t("auxilio.respuesta_destacamento"), [parte, Copy.t("auxilio.opcion_cortar")])
@@ -1379,7 +1467,11 @@ func accion(id: String) -> bool:
 				objetivo("regresar", false)
 			else:
 				objetivo("auxilio", false)
-		var asiento := Copy.t("busqueda.ticket_con_pista") if datos.get("pista_ticket", false) else Copy.t("busqueda.asiento_corrido")
+		var asiento := (
+			Copy.t("busqueda.ticket_con_pista")
+			if datos.get("pista_ticket", false)
+			else Copy.t("busqueda.asiento_corrido")
+		)
 		if datos.get("patrulla", false):
 			asiento += "\n\n" + Copy.t("telefono.movil_en_camino")
 		j.ver("clio", Copy.t("busqueda.titulo_clio"), asiento)
@@ -1429,7 +1521,12 @@ func accion(id: String) -> bool:
 				"guardar",
 				"nico",
 				Copy.t("decision.nico_lee_parte"),
-				[Copy.t("decision.opcion_esconder_copia"), Copy.t("decision.opcion_retener_hojas"), Copy.t("decision.opcion_postergar"), Copy.t("decision.opcion_firmar")]
+				[
+					Copy.t("decision.opcion_esconder_copia"),
+					Copy.t("decision.opcion_retener_hojas"),
+					Copy.t("decision.opcion_postergar"),
+					Copy.t("decision.opcion_firmar")
+				]
 			)
 		else:
 			ronda()
@@ -1468,18 +1565,46 @@ func accion(id: String) -> bool:
 func sergio():
 	match paso:
 		"sergio":
-			hablar("inicio", "sergio", Copy.t("encargo.sergio_pide_favor"), [Copy.t("encargo.nico_pregunta_por_elvira"), Copy.t("encargo.nico_pide_bici"), Copy.t("encargo.nico_pregunta_si_no_esta")])
+			hablar(
+				"inicio",
+				"sergio",
+				Copy.t("encargo.sergio_pide_favor"),
+				[
+					Copy.t("encargo.nico_pregunta_por_elvira"),
+					Copy.t("encargo.nico_pide_bici"),
+					Copy.t("encargo.nico_pregunta_si_no_esta")
+				]
+			)
 		"devolver":
 			if datos.get("almorzo", false):
 				hablar("cubiertas", "sergio", Copy.t("regreso.sergio_almuerzo"), [Copy.t("regreso.nico_almuerzo")])
 			else:
-				hablar("cubiertas", "sergio", Copy.t("regreso.sergio_reconoce_cubiertas"), [Copy.t("regreso.nico_se_despide")])
+				hablar(
+					"cubiertas",
+					"sergio",
+					Copy.t("regreso.sergio_reconoce_cubiertas"),
+					[Copy.t("regreso.nico_se_despide")]
+				)
 		"terminado":
 			hablar("llega", "sergio", Copy.t("visita_beto.sergio_anuncia_beto"), [Copy.t("visita_beto.nico_responde")])
 		"buscar_flecha", "confirmar":
-			hablar("confianza", "sergio", Copy.t("cartel.sergio_indica_escuela") if not datos.get("consulto", false) else Copy.t("cartel.sergio_repite_camino"), [Copy.t("cartel.nico_confirma")])
+			hablar(
+				"confianza",
+				"sergio",
+				(
+					Copy.t("cartel.sergio_indica_escuela")
+					if not datos.get("consulto", false)
+					else Copy.t("cartel.sergio_repite_camino")
+				),
+				[Copy.t("cartel.nico_confirma")]
+			)
 		"despedir":
-			hablar("relevo", "sergio", Copy.t("relevo.sergio_pide_anotar"), [Copy.t("relevo.nico_pregunta_por_corte"), Copy.t("relevo.nico_pide_bici")])
+			hablar(
+				"relevo",
+				"sergio",
+				Copy.t("relevo.sergio_pide_anotar"),
+				[Copy.t("relevo.nico_pregunta_por_corte"), Copy.t("relevo.nico_pide_bici")]
+			)
 		_:
 			if not pasado.charla_sergio():
 				aviso(meta())
@@ -1487,21 +1612,37 @@ func sergio():
 
 func cartel_ruta():
 	if paso == "buscar_flecha":
-		hablar("instalar", "nico", Copy.t("cartel.flecha_caida"), [Copy.t("cartel.opcion_enderezar"), Copy.t("cartel.opcion_revisar_tornillos")])
+		hablar(
+			"instalar",
+			"nico",
+			Copy.t("cartel.flecha_caida"),
+			[Copy.t("cartel.opcion_enderezar"), Copy.t("cartel.opcion_revisar_tornillos")]
+		)
 	elif paso == "revisar" and ruta.corregido:
 		_seguir_rastro(Copy.t("cruce.flecha_corregida"))
 	elif paso == "revisar" or (fase in NOCHE + ["familia", "matrimonio", "clio", "ruben"] and not ruta.corregido):
-		hablar("torcida", "nico", Copy.t("cruce.con_mariposa_extra") if datos.get("repuesto", false) else Copy.t("cruce.flecha_movida"), [Copy.t("cruce.opcion_trabar"), Copy.t("cruce.opcion_conservar_prueba")])
+		hablar(
+			"torcida",
+			"nico",
+			Copy.t("cruce.con_mariposa_extra") if datos.get("repuesto", false) else Copy.t("cruce.flecha_movida"),
+			[Copy.t("cruce.opcion_trabar"), Copy.t("cruce.opcion_conservar_prueba")]
+		)
 	else:
 		aviso(Copy.t("cartel.camino_escuela"))
 
 
 func _conoce_lito() -> bool:
-	return datos.get("cuaderno_lito", false) or datos.get("charla_lito", false) or (int(datos.get("temas_garita", 0)) & 2) != 0
+	return (
+		datos.get("cuaderno_lito", false)
+		or datos.get("charla_lito", false)
+		or (int(datos.get("temas_garita", 0)) & 2) != 0
+	)
 
 
 func _puede_verificar() -> bool:
-	return fase in ["cartel", "relevo", "familia"] and datos.get("desconfio", false) and not datos.get("verifico", false)
+	return (
+		fase in ["cartel", "relevo", "familia"] and datos.get("desconfio", false) and not datos.get("verifico", false)
+	)
 
 
 func _opciones_vial() -> Array:
@@ -1527,7 +1668,9 @@ func _por_kiosco() -> String:
 	if datos.get("vio_flecha", false) and not ruta.corregido:
 		return Copy.t("familia.nico_indica_kiosco") if fase == "familia" else Copy.t("mariana.nico_indica_kiosco")
 	if datos.get("verifico", false):
-		return Copy.t("familia.nico_confirma_con_sodero") if fase == "familia" else Copy.t("mariana.nico_menciona_sodero")
+		return (
+			Copy.t("familia.nico_confirma_con_sodero") if fase == "familia" else Copy.t("mariana.nico_menciona_sodero")
+		)
 	return Copy.t("familia.nico_sugiere_kiosco") if fase == "familia" else Copy.t("mariana.nico_sugiere_kiosco")
 
 
@@ -1535,54 +1678,97 @@ func atender():
 	if paso == "vial":
 		hablar("vial", "hombre", Copy.t("visita_beto.beto_saluda"), _opciones_vial())
 	elif paso == "confirmar":
-		hablar("confirmar", "hombre", Copy.t("despedida_beto.beto_pregunta_horario"), [Copy.t("despedida_beto.nico_queda_solo"), Copy.t("despedida_beto.nico_dice_que_son_dos")])
+		hablar(
+			"confirmar",
+			"hombre",
+			Copy.t("despedida_beto.beto_pregunta_horario"),
+			[Copy.t("despedida_beto.nico_queda_solo"), Copy.t("despedida_beto.nico_dice_que_son_dos")]
+		)
 	elif paso == "cliente":
 		match fase:
 			"familia":
-				hablar("familia", "cliente", Copy.t("familia.padre_pide_nafta"), [Copy.t("familia.nico_pregunta_destino")])
+				hablar(
+					"familia", "cliente", Copy.t("familia.padre_pide_nafta"), [Copy.t("familia.nico_pregunta_destino")]
+				)
 			"matrimonio":
-				hablar("oscar", "don_oscar", Copy.t("matrimonio.oscar_pide_radio"), [Copy.t("matrimonio.nico_enciende_radio")])
+				hablar(
+					"oscar",
+					"don_oscar",
+					Copy.t("matrimonio.oscar_pide_radio"),
+					[Copy.t("matrimonio.nico_enciende_radio")]
+				)
 			"clio":
-				hablar("clio", "mariana", Copy.t("mariana.pide_nafta"), [Copy.t("mariana.nico_ofrece_telefono"), Copy.t("mariana.nico_pregunta_por_delfin")])
+				hablar(
+					"clio",
+					"mariana",
+					Copy.t("mariana.pide_nafta"),
+					[Copy.t("mariana.nico_ofrece_telefono"), Copy.t("mariana.nico_pregunta_por_delfin")]
+				)
 			"ruben":
 				hablar(
 					"ruben",
 					"ruben",
 					Copy.t("ruben.pregunta_por_flecha"),
-					[Copy.t("ruben.nico_avisa_cambio") if datos.get("vio_flecha", false) else Copy.t("ruben.nico_admite_colocacion")]
-				)
-			"aviso":
-				hablar("ultimo", "viajero", Copy.t("viajero.encuentro_con_camioneta"), [Copy.t("viajero.nico_pide_avisar"), Copy.t("viajero.nico_remite_al_cartel")])
-			"amenaza":
-				var pregunta := Copy.t("regreso_beto.saludo_si_nico_solo") if datos.solo else Copy.t("regreso_beto.saludo_si_espera_sergio")
-				if datos.get("verifico", false):
-					pregunta += " " + Copy.t("parte_manana.sergio_pregunta_por_sodero")
-				var reclamo := Copy.t("regreso_beto.nico_cuestiona_mentira") if datos.get("visita", false) else Copy.t("regreso_beto.nico_pregunta_por_mariana")
-				if datos.get("advertida", false):
-					reclamo = Copy.t("regreso_beto.nico_reclama_por_senas")
-				hablar(
-					"amenaza",
-					"hombre",
-					pregunta,
 					[
-						reclamo,
-						Copy.t("regreso_beto.nico_pregunta_que_quiere")
+						(
+							Copy.t("ruben.nico_avisa_cambio")
+							if datos.get("vio_flecha", false)
+							else Copy.t("ruben.nico_admite_colocacion")
+						)
 					]
 				)
+			"aviso":
+				hablar(
+					"ultimo",
+					"viajero",
+					Copy.t("viajero.encuentro_con_camioneta"),
+					[Copy.t("viajero.nico_pide_avisar"), Copy.t("viajero.nico_remite_al_cartel")]
+				)
+			"amenaza":
+				var pregunta := (
+					Copy.t("regreso_beto.saludo_si_nico_solo")
+					if datos.solo
+					else Copy.t("regreso_beto.saludo_si_espera_sergio")
+				)
+				if datos.get("verifico", false):
+					pregunta += " " + Copy.t("parte_manana.sergio_pregunta_por_sodero")
+				var reclamo := (
+					Copy.t("regreso_beto.nico_cuestiona_mentira")
+					if datos.get("visita", false)
+					else Copy.t("regreso_beto.nico_pregunta_por_mariana")
+				)
+				if datos.get("advertida", false):
+					reclamo = Copy.t("regreso_beto.nico_reclama_por_senas")
+				hablar("amenaza", "hombre", pregunta, [reclamo, Copy.t("regreso_beto.nico_pregunta_que_quiere")])
 	elif paso == "indicar":
 		if fase == "familia":
-			hablar("ruta_familia", "cliente", Copy.t("familia.padre_pregunta_camino"), [Copy.t("familia.nico_indica_flecha"), _por_kiosco()])
+			hablar(
+				"ruta_familia",
+				"cliente",
+				Copy.t("familia.padre_pregunta_camino"),
+				[Copy.t("familia.nico_indica_flecha"), _por_kiosco()]
+			)
 		else:
 			hablar(
 				"ruta_clio",
 				"mariana",
 				Copy.t("mariana.pregunta_camino"),
-				[Copy.t("mariana.nico_confirma_flecha") if ruta.corregido else Copy.t("mariana.nico_indica_flecha"), _por_kiosco()]
+				[
+					Copy.t("mariana.nico_confirma_flecha") if ruta.corregido else Copy.t("mariana.nico_indica_flecha"),
+					_por_kiosco()
+				]
 			)
 	elif paso == "dar_parte":
-		hablar("ruta_oscar", "don_oscar", Copy.t("matrimonio.oscar_pregunta_demoras"), [Copy.t("matrimonio.nico_indica_ruta"), Copy.t("matrimonio.nico_indica_desvio")])
+		hablar(
+			"ruta_oscar",
+			"don_oscar",
+			Copy.t("matrimonio.oscar_pregunta_demoras"),
+			[Copy.t("matrimonio.nico_indica_ruta"), Copy.t("matrimonio.nico_indica_desvio")]
+		)
 	elif paso == "volver_ruben":
-		var reconocimiento := Copy.t("ruben.pregunta_por_alambre") if datos.get("tuerca", false) else Copy.t("ruben.reconoce_a_beto")
+		var reconocimiento := (
+			Copy.t("ruben.pregunta_por_alambre") if datos.get("tuerca", false) else Copy.t("ruben.reconoce_a_beto")
+		)
 		var opciones := [Copy.t("ruben.nico_avisa_al_pueblo")]
 		if vio_bici():
 			opciones.append(Copy.t("ruben.nico_pregunta_por_bici"))
@@ -1594,7 +1780,12 @@ func atender():
 		else:
 			hablar("original", "hombre", Copy.t("decision.beto_pregunta_por_copia"), [Copy.t("decision.nico_disimula")])
 	elif fase == "decision":
-		hablar("entregar", "hombre", Copy.t("regreso_beto.beto_pide_planilla"), [Copy.t("regreso_beto.nico_entrega_todo"), Copy.t("regreso_beto.nico_gana_tiempo")])
+		hablar(
+			"entregar",
+			"hombre",
+			Copy.t("regreso_beto.beto_pide_planilla"),
+			[Copy.t("regreso_beto.nico_entrega_todo"), Copy.t("regreso_beto.nico_gana_tiempo")]
+		)
 	else:
 		aviso(meta())
 
@@ -1614,17 +1805,29 @@ func casilla_resuelta():
 
 # Sólo una vez que ya salió el móvil. La llamada nunca reemplaza la denuncia.
 func _llamar_a_casa() -> bool:
-	return fase in ["buscar", "aviso", "comprobar"] and datos.get("patrulla", false) and not datos.has("llamada_fijo_casa")
+	return (
+		fase in ["buscar", "aviso", "comprobar"] and datos.get("patrulla", false) and not datos.has("llamada_fijo_casa")
+	)
 
 
 func telefono():
 	if _llamar_a_casa():
 		j.sonido.descolgar()
-		hablar("casa_por_fijo", "madre_fijo", Copy.t("movi.despierta") if datos.get("promesa_mama",false) else Copy.t("movi.dormida"), [Copy.t("movi.contar"),Copy.t("movi.callar")])
+		hablar(
+			"casa_por_fijo",
+			"madre_fijo",
+			Copy.t("movi.despierta") if datos.get("promesa_mama", false) else Copy.t("movi.dormida"),
+			[Copy.t("movi.contar"), Copy.t("movi.callar")]
+		)
 		return
 	if _puede_verificar():
 		j.sonido.descolgar()
-		hablar("verifica", "telefono", Copy.t("verificar_corte.elvira_confirma_sodas"), [Copy.t("verificar_corte.nico_agradece")])
+		hablar(
+			"verifica",
+			"telefono",
+			Copy.t("verificar_corte.elvira_confirma_sodas"),
+			[Copy.t("verificar_corte.nico_agradece")]
+		)
 		return
 	if paso == "respiro":
 		if segundos < 12. or datos.get("voz_atras", false):
@@ -1639,15 +1842,42 @@ func telefono():
 		if linea_abierta:
 			aviso(meta())
 			return
-		hablar("linea", "movil", Copy.t("asedio.destacamento_vuelve_a_llamar") if datos.get("patrulla", false) else Copy.t("asedio.destacamento_oye_bajo"), [Copy.t("asedio.nico_pide_ayuda"), Copy.t("denuncia.colgar_en_silencio")])
+		hablar(
+			"linea",
+			"movil",
+			(
+				Copy.t("asedio.destacamento_vuelve_a_llamar")
+				if datos.get("patrulla", false)
+				else Copy.t("asedio.destacamento_oye_bajo")
+			),
+			[Copy.t("asedio.nico_pide_ayuda"), Copy.t("denuncia.colgar_en_silencio")]
+		)
 	elif paso == "atender":
 		j.sonido.descolgar()
 		if datos.get("advertida", false):
-			var pedido := Copy.t("mariana_a_salvo.nico_ya_aviso") if datos.get("patrulla", false) else Copy.t("mariana_a_salvo.nico_pide_avisar")
-			hablar("a_salvo", "telefono", Copy.t("mariana_a_salvo.siguio_flecha_corregida") if datos.get("flecha_clio", false) else Copy.t("mariana_a_salvo.llego_al_kiosco"), [pedido, Copy.t("mariana_a_salvo.nico_pregunta_destino")])
+			var pedido := (
+				Copy.t("mariana_a_salvo.nico_ya_aviso")
+				if datos.get("patrulla", false)
+				else Copy.t("mariana_a_salvo.nico_pide_avisar")
+			)
+			hablar(
+				"a_salvo",
+				"telefono",
+				(
+					Copy.t("mariana_a_salvo.siguio_flecha_corregida")
+					if datos.get("flecha_clio", false)
+					else Copy.t("mariana_a_salvo.llego_al_kiosco")
+				),
+				[pedido, Copy.t("mariana_a_salvo.nico_pregunta_destino")]
+			)
 			return
 		var linea := Copy.t("llamada_mariana.siguio_flecha") if datos.clio else Copy.t("llamada_mariana.fue_por_kiosco")
-		hablar("llamada", "telefono", linea, [Copy.t("llamada_mariana.nico_pregunta_porton"), Copy.t("llamada_mariana.nico_pregunta_si_esta_sola")])
+		hablar(
+			"llamada",
+			"telefono",
+			linea,
+			[Copy.t("llamada_mariana.nico_pregunta_porton"), Copy.t("llamada_mariana.nico_pregunta_si_esta_sola")]
+		)
 	elif fase == "decision":
 		if datos.get("denuncia", false):
 			aviso(meta())
@@ -1655,7 +1885,11 @@ func telefono():
 		hablar(
 			"llamar",
 			"movil",
-			Copy.t("denuncia.patrulla_en_camino") if datos.get("patrulla", false) else Copy.t("denuncia.destacamento_responde"),
+			(
+				Copy.t("denuncia.patrulla_en_camino")
+				if datos.get("patrulla", false)
+				else Copy.t("denuncia.destacamento_responde")
+			),
 			[Copy.t("denuncia.nico_da_patente"), Copy.t("denuncia.colgar_en_silencio")]
 		)
 	elif fase in ["buscar", "aviso", "amenaza", "comprobar"] or paso == "volver_ruben":
@@ -1663,7 +1897,15 @@ func telefono():
 			aviso(Copy.t("telefono.movil_en_camino"))
 			return
 		var antes := fase == "comprobar" or paso == "volver_ruben"
-		hablar("temprano", "movil", Copy.t("telefono.saludo_preventivo") if antes else Copy.t("telefono.responde_destacamento"), [Copy.t("telefono.nico_denuncia_desvio") if antes else Copy.t("telefono.nico_pide_movil"), Copy.t("telefono.colgar")])
+		hablar(
+			"temprano",
+			"movil",
+			Copy.t("telefono.saludo_preventivo") if antes else Copy.t("telefono.responde_destacamento"),
+			[
+				Copy.t("telefono.nico_denuncia_desvio") if antes else Copy.t("telefono.nico_pide_movil"),
+				Copy.t("telefono.colgar")
+			]
+		)
 	elif fase in ["matrimonio", "clio", "ruben", "comprobar"] and not datos.get("elvira", false):
 		hablar("elvira", "telefono", Copy.t("telefono.elvira_ultimo_micro"), [Copy.t("telefono.nico_pide_aviso")])
 	else:
@@ -1675,13 +1917,18 @@ func responder(nodo: String, i: int):
 		datos.llamada_fijo_casa = i
 		datos.llamo_mama = true
 		guardar()
-		hablar("colgar_mama", "madre_fijo", Copy.t("movi.luz") if i == 0 else Copy.t("movi.desconfiar"), [Copy.t("movi.cuelgo")])
+		hablar(
+			"colgar_mama",
+			"madre_fijo",
+			Copy.t("movi.luz") if i == 0 else Copy.t("movi.desconfiar"),
+			[Copy.t("movi.cuelgo")]
+		)
 		return
 	if nodo == "colgar_mama":
 		aviso(meta())
 		return
 	if nodo.begins_with("feria_"):
-		feria.responder(nodo,i)
+		feria.responder(nodo, i)
 		return
 	if nodo.begins_with("casa_"):
 		casa.responder(nodo, i)
@@ -1703,7 +1950,11 @@ func responder(nodo: String, i: int):
 			hablar(
 				"mandado",
 				"sergio",
-				Copy.t("encargo.sergio_confirma_kiosco") if i == 2 else Copy.t("encargo.sergio_da_indicaciones") if i == 0 else Copy.t("encargo.sergio_presta_bici"),
+				(
+					Copy.t("encargo.sergio_confirma_kiosco")
+					if i == 2
+					else Copy.t("encargo.sergio_da_indicaciones") if i == 0 else Copy.t("encargo.sergio_presta_bici")
+				),
 				[Copy.t("encargo.nico_promete_devolverla")]
 			)
 		"mandado":
@@ -1715,15 +1966,45 @@ func responder(nodo: String, i: int):
 			hablar(
 				"elvira1",
 				"vec_kiosquera",
-				Copy.t("kiosco.elvira_reconoce_hombre") if i == 2 else Copy.t("kiosco.elvira_guarda_revista") if i == 0 else Copy.t("kiosco.elvira_reconoce_camioneta"),
+				(
+					Copy.t("kiosco.elvira_reconoce_hombre")
+					if i == 2
+					else (
+						Copy.t("kiosco.elvira_guarda_revista") if i == 0 else Copy.t("kiosco.elvira_reconoce_camioneta")
+					)
+				),
 				[Copy.t("kiosco.nico_pregunta_por_cantera") if i != 0 else Copy.t("kiosco.nico_pregunta_por_club")]
 			)
 		"elvira1":
-			hablar("vecino", "vec_kiosquera", Copy.t("kiosco.elvira_indica_remis") if datos.get("pregunto_chata", true) else Copy.t("kiosco.elvira_confirma_club"), [Copy.t("kiosco.nico_agradece") if datos.get("pregunto_chata", true) else Copy.t("kiosco.nico_confirma_remis")])
+			hablar(
+				"vecino",
+				"vec_kiosquera",
+				(
+					Copy.t("kiosco.elvira_indica_remis")
+					if datos.get("pregunto_chata", true)
+					else Copy.t("kiosco.elvira_confirma_club")
+				),
+				[
+					(
+						Copy.t("kiosco.nico_agradece")
+						if datos.get("pregunto_chata", true)
+						else Copy.t("kiosco.nico_confirma_remis")
+					)
+				]
+			)
 		"vecino":
 			objetivo("mecanico")
 		"remis":
-			hablar("huella", "vec_mecanico", Copy.t("remis.remisero_indica_camino") if i == 0 else Copy.t("lito.indicar_casa") if _conoce_lito() else Copy.t("remis.vecino_indica_casa"), [Copy.t("remis.nico_agradece")])
+			hablar(
+				"huella",
+				"vec_mecanico",
+				(
+					Copy.t("remis.remisero_indica_camino")
+					if i == 0
+					else Copy.t("lito.indicar_casa") if _conoce_lito() else Copy.t("remis.vecino_indica_casa")
+				),
+				[Copy.t("remis.nico_agradece")]
+			)
 		"huella":
 			objetivo("cantera")
 		"cubiertas":
@@ -1737,14 +2018,14 @@ func responder(nodo: String, i: int):
 			aviso(meta())
 		"vial":
 			datos.desconfio = i != 0
-			hablar(
-				"vial2",
-				"hombre",
-				_respuestas_vial[i],
-				[Copy.t("visita_beto.nico_pregunta_por_salida")]
-			)
+			hablar("vial2", "hombre", _respuestas_vial[i], [Copy.t("visita_beto.nico_pregunta_por_salida")])
 		"vial2":
-			hablar("favor", "hombre", Copy.t("visita_beto.beto_indica_silos") + " " + Copy.t("visita_beto.beto_entrega_mariposa"), [Copy.t("visita_beto.nico_acepta")])
+			hablar(
+				"favor",
+				"hombre",
+				Copy.t("visita_beto.beto_indica_silos") + " " + Copy.t("visita_beto.beto_entrega_mariposa"),
+				[Copy.t("visita_beto.nico_acepta")]
+			)
 			mariposa.show()
 			j.gente.gesto("hombre", "pedir")
 		"confianza":
@@ -1760,7 +2041,12 @@ func responder(nodo: String, i: int):
 		"instalar":
 			if i == 1:
 				datos.tuerca = true
-				hablar("ajustar", "nico", Copy.t("cartel.con_repuesto") if datos.get("repuesto", false) else Copy.t("cartel.una_mariposa"), [Copy.t("cartel.accion_ajustar")])
+				hablar(
+					"ajustar",
+					"nico",
+					Copy.t("cartel.con_repuesto") if datos.get("repuesto", false) else Copy.t("cartel.una_mariposa"),
+					[Copy.t("cartel.accion_ajustar")]
+				)
 			else:
 				instalar()
 		"ajustar":
@@ -1770,7 +2056,10 @@ func responder(nodo: String, i: int):
 			ir("relevo", "tanques")
 		"relevo":
 			hablar(
-				"chau", "sergio", Copy.t("relevo.sergio_explica_corte") if i == 0 else Copy.t("relevo.sergio_pide_dejarla_bajo_techo"), [Copy.t("relevo.nico_se_despide")]
+				"chau",
+				"sergio",
+				Copy.t("relevo.sergio_explica_corte") if i == 0 else Copy.t("relevo.sergio_pide_dejarla_bajo_techo"),
+				[Copy.t("relevo.nico_se_despide")]
 			)
 		"chau":
 			if not pasado.cierre_sergio():
@@ -1827,20 +2116,45 @@ func responder(nodo: String, i: int):
 			elif datos.get("matrimonio", false):
 				noticia = Copy.t("mariana_a_salvo.matrimonio_en_kiosco")
 			if datos.get("familia", false) or datos.get("matrimonio", false):
-				hablar("interrumpe", "telefono", noticia, [Copy.t("mariana_a_salvo.nico_pide_hablar_con_padre") if datos.get("familia", false) else Copy.t("mariana_a_salvo.nico_pide_hablar_con_oscar")])
+				hablar(
+					"interrumpe",
+					"telefono",
+					noticia,
+					[
+						(
+							Copy.t("mariana_a_salvo.nico_pide_hablar_con_padre")
+							if datos.get("familia", false)
+							else Copy.t("mariana_a_salvo.nico_pide_hablar_con_oscar")
+						)
+					]
+				)
 			else:
 				hablar("rastro_radio", "telefono", noticia, [Copy.t("mariana_a_salvo.nico_pregunta_por_radio")])
 		"interrumpe":
-			hablar("rastro_radio", "telefono", Copy.t("mariana_a_salvo.elvira_sube_volumen"), [Copy.t("mariana_a_salvo.nico_pregunta_por_radio")])
+			hablar(
+				"rastro_radio",
+				"telefono",
+				Copy.t("mariana_a_salvo.elvira_sube_volumen"),
+				[Copy.t("mariana_a_salvo.nico_pregunta_por_radio")]
+			)
 		"rastro_radio":
-			hablar("ir_casilla", "telefono", Copy.t("mariana_a_salvo.mensaje_sobre_vales"), [Copy.t("mariana_a_salvo.nico_va_a_investigar")])
+			hablar(
+				"ir_casilla",
+				"telefono",
+				Copy.t("mariana_a_salvo.mensaje_sobre_vales"),
+				[Copy.t("mariana_a_salvo.nico_va_a_investigar")]
+			)
 		"ir_casilla":
 			ir("buscar", "casilla")
 		"llamada":
 			hablar(
 				"llamada2",
 				"telefono",
-				Copy.t("llamada_mariana.mariana_confirma_porton") if i == 0 else Copy.t("llamada_mariana.mariana_ve_camioneta"),
+				(
+					Copy.t("llamada_mariana.mariana_confirma_porton")
+					if i == 0
+					else Copy.t("llamada_mariana.mariana_ve_camioneta")
+				),
 				[Copy.t("llamada_mariana.nico_indica_alambrado"), Copy.t("llamada_mariana.nico_pide_esperar")]
 			)
 		"llamada2":
@@ -1872,7 +2186,12 @@ func responder(nodo: String, i: int):
 			datos.visita = true
 			if nodo == "delfin" and i == 0:
 				datos.entrego = true
-				hablar("patio", "mariana", Copy.t("reencuentro.mariana_recuerda_regalo"), [Copy.t("reencuentro.nico_vuelve_al_shop")])
+				hablar(
+					"patio",
+					"mariana",
+					Copy.t("reencuentro.mariana_recuerda_regalo"),
+					[Copy.t("reencuentro.nico_vuelve_al_shop")]
+				)
 			guardar()
 		"elvira":
 			datos.elvira = true
@@ -1882,20 +2201,34 @@ func responder(nodo: String, i: int):
 			despedir("amenaza", i == 1)
 		"amenaza":
 			if i == 0 and datos.get("advertida", false):
-				hablar("exige", "hombre", Copy.t("regreso_beto.beto_menciona_kiosco"), [Copy.t("regreso_beto.nico_pregunta_por_registro")])
+				hablar(
+					"exige",
+					"hombre",
+					Copy.t("regreso_beto.beto_menciona_kiosco"),
+					[Copy.t("regreso_beto.nico_pregunta_por_registro")]
+				)
 				return
 			hablar(
 				"exige",
 				"hombre",
 				(
-					(Copy.t("regreso_beto.beto_niega_aviso") if datos.get("visita", false) else Copy.t("regreso_beto.beto_exige_anotar"))
+					(
+						Copy.t("regreso_beto.beto_niega_aviso")
+						if datos.get("visita", false)
+						else Copy.t("regreso_beto.beto_exige_anotar")
+					)
 					if i == 0
 					else Copy.t("regreso_beto.beto_dicta_parte")
 				),
 				[Copy.t("regreso_beto.nico_pregunta_por_registro")]
 			)
 		"exige":
-			hablar("prueba", "hombre", Copy.t("regreso_beto.beto_describe_birome"), [Copy.t("regreso_beto.nico_pide_esperar")])
+			hablar(
+				"prueba",
+				"hombre",
+				Copy.t("regreso_beto.beto_describe_birome"),
+				[Copy.t("regreso_beto.nico_pide_esperar")]
+			)
 		"prueba":
 			ir("decision", "resolver")
 		"linea":
@@ -1927,7 +2260,12 @@ func responder(nodo: String, i: int):
 			aviso(meta())
 		"entregar":
 			if i == 0:
-				hablar("completa", "hombre", Copy.t("regreso_beto.beto_recibe_hojas"), [Copy.t("regreso_beto.nico_cierra_ventanilla")])
+				hablar(
+					"completa",
+					"hombre",
+					Copy.t("regreso_beto.beto_recibe_hojas"),
+					[Copy.t("regreso_beto.nico_cierra_ventanilla")]
+				)
 			else:
 				aviso(meta())
 		"completa":
@@ -2029,7 +2367,9 @@ func _forcejeo(dt: float):
 		j.perro.ladrar_hacia(Vector3(8.55, 1, 2), 2)
 		aviso(meta())
 	var asedio = elenco.asedio
-	var resultado: String = asedio.avanzar(dt, cerrojo, linea_abierta, datos.get("patrulla", false), datos.get("testigo", false))
+	var resultado: String = asedio.avanzar(
+		dt, cerrojo, linea_abierta, datos.get("patrulla", false), datos.get("testigo", false)
+	)
 	if asedio.dentro:
 		datos.entro = true
 	if asedio.estado != estado_asedio:
@@ -2112,7 +2452,9 @@ func resolver(conservar: bool):
 
 func _noticias_del_cruce() -> String:
 	if datos.familia and datos.matrimonio:
-		return Copy.t("epilogo.regresa_familia") if datos.get("advertida", false) else Copy.t("epilogo.dos_autos_vacios")
+		return (
+			Copy.t("epilogo.regresa_familia") if datos.get("advertida", false) else Copy.t("epilogo.dos_autos_vacios")
+		)
 	if not datos.familia and not datos.matrimonio:
 		return Copy.t("epilogo.viajeros_a_salvo")
 	if datos.get("advertida", false):
@@ -2149,7 +2491,11 @@ func terminar():
 	tarjetas.append(["08:20", _noticias_del_cruce()])
 	var remate := Copy.t("epilogo.resto_carbonico") if datos.get("robo", false) else Copy.t("epilogo.declaracion")
 	if pruebas and ayuda:
-		remate = Copy.t("epilogo.ticket_y_planilla") if datos.get("pista_ticket", false) else Copy.t("epilogo.patente_registrada")
+		remate = (
+			Copy.t("epilogo.ticket_y_planilla")
+			if datos.get("pista_ticket", false)
+			else Copy.t("epilogo.patente_registrada")
+		)
 		if datos.get("evidencia", false):
 			remate = Copy.t("epilogo.copias_de_beto")
 	elif pruebas:
@@ -2161,7 +2507,7 @@ func terminar():
 	elif datos.get("voz_atras", false) and datos.get("trabo_a_tiempo", false):
 		ultimo = Copy.t("epilogo.marca_pasador")
 	if datos.get("llamo_mama", false) or datos.get("aviso_mama", false) or datos.get("almorzo", false):
-		var casa_final := [Copy.t("movi.copia"),Copy.t("movi.auto"),Copy.t("movi.cartel")]
+		var casa_final := [Copy.t("movi.copia"), Copy.t("movi.auto"), Copy.t("movi.cartel")]
 		tarjetas.append(["09:10", casa_final[j.plano_final.variante - 1]])
 	tarjetas.append(["15 / 11", remate])
 	if not h.ensayo:
@@ -2172,6 +2518,8 @@ func terminar():
 	if datos.has("declaro"):
 		firma = Copy.t("parte_manana.sin_observaciones")
 		if datos.declaro:
-			firma = Copy.t("parte_manana.dos_firmas") if datos.get("consulto", false) else Copy.t("parte_manana.firma_nico")
+			firma = (
+				Copy.t("parte_manana.dos_firmas") if datos.get("consulto", false) else Copy.t("parte_manana.firma_nico")
+			)
 	j.ui.corte(j.hud.reloj.text, firma)
 	cartel = 4.0

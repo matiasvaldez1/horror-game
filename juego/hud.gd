@@ -440,8 +440,12 @@ func cerrar_creditos():
 func actualizar_controles(movimiento: String):
 	if controles_pausa:
 		controles_pausa.text = (
-			Copy.t("pausa.controles.caminar", {"movimiento": movimiento, "agacharse": j.nico.nombre(j.nico.tecla_agacharse())})
-			+ "\n\n" + Copy.t("pausa.controles.mano")
+			Copy.t(
+				"pausa.controles.caminar",
+				{"movimiento": movimiento, "agacharse": j.nico.nombre(j.nico.tecla_agacharse())}
+			)
+			+ "\n\n"
+			+ Copy.t("pausa.controles.mano")
 		)
 		controles_atajos.text = Copy.t("pausa.controles.herramientas") + "\n\n" + Copy.t("pausa.controles.atajos")
 	if volver:

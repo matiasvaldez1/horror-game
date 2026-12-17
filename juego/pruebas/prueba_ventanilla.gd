@@ -71,7 +71,10 @@ func probar():
 	usar()
 	ver(j.ui.modo == "" and d.paso == "cliente", "no salta la caminata")
 	d.ir("matrimonio", "cliente", true)
-	ver(d.texto("bandeja") == d.texto("ventana") and d.texto("ventana") == Copy.t("accion.atender_persona"), "Oscar espera")
+	ver(
+		d.texto("bandeja") == d.texto("ventana") and d.texto("ventana") == Copy.t("accion.atender_persona"),
+		"Oscar espera"
+	)
 	apuntar("bandeja")
 	usar()
 	ver(j.ui.modo == "dialogo" and j.historia.pendiente == "d/oscar", "Oscar responde por la bandeja")

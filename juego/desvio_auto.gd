@@ -97,7 +97,9 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 			g.box(hoja, placa + Vector3(.009 * lado, .084, 0), Vector3(.006, .081, .79), "#de551b").rotation.x = (
 				.039 * lado
 			)
-			g.label(hoja, Copy.t("carteles.cantera"), placa + Vector3(.014 * lado, -.038, 0), .67, "#372c20", lado * PI / 2)
+			g.label(
+				hoja, Copy.t("carteles.cantera"), placa + Vector3(.014 * lado, -.038, 0), .67, "#372c20", lado * PI / 2
+			)
 		# Tapizado, apoyabrazos, pestillo y manivela del levantavidrios.
 		var cara := Vector3((ancho - .103) * lado, piso - .25, frente + .55) - eje
 		g.box(hoja, cara, Vector3(.026, .448, 1.034), "#373837")
@@ -219,8 +221,10 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 		for lado in [-1, 1]:
 			for i in 3:
 				var marca: MeshInstance3D = g.box(
-					caja, Vector3(.874 * lado, 1.032 + .019 * i, 1.5 + .062 * i),
-					Vector3(.012, .016, .43 - .068 * i), "#79462e"
+					caja,
+					Vector3(.874 * lado, 1.032 + .019 * i, 1.5 + .062 * i),
+					Vector3(.012, .016, .43 - .068 * i),
+					"#79462e"
 				)
 				marca.rotation.x = -.18
 		for x in [-.4, .35]:

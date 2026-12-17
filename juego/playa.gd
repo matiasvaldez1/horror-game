@@ -252,9 +252,7 @@ func _marquesina() -> void:
 	for x in [-5.3, -1.75, 1.75, 5.3]:
 		for z in [-11.6, -8.4]:
 			_pieza(self, Vector3(x, 3.645, z), Vector3(0.78, 0.04, 0.78), "#8e9696")
-			luces_marquesina.append(
-				g.box(self, Vector3(x, 3.62, z), Vector3(0.62, 0.03, 0.62), "#e6fbff", false, 1.9)
-			)
+			luces_marquesina.append(g.box(self, Vector3(x, 3.62, z), Vector3(0.62, 0.03, 0.62), "#e6fbff", false, 1.9))
 	for x in [-4.1, 3.8]:
 		luces_marquesina.append(g.light(self, Vector3(x, 3.08, -9.35), "#c8f2ff", 2.25, 6.4))
 

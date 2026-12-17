@@ -19,8 +19,13 @@ func caja(x: float, y: float, z: float, a: float, h: float, p: float, color: Str
 func armar(barrio):
 	af = barrio
 	# Abertura de 1, 24 m hacia la vereda. La hoja está abierta contra la pared.
-	for muro in [[39.08, 89., .16, 7.], [42., 85.58, 6., .16], [42., 92.42, 6., .16],
-			[44.92, 87.99, .16, 4.98], [44.92, 92.11, .16, .78]]:
+	for muro in [
+		[39.08, 89., .16, 7.],
+		[42., 85.58, 6., .16],
+		[42., 92.42, 6., .16],
+		[44.92, 87.99, .16, 4.98],
+		[44.92, 92.11, .16, .78]
+	]:
 		caja(muro[0], 1.31, muro[1], muro[2], 2.78, muro[3], "#97977e", true)
 		caja(muro[0], .26, muro[1], muro[2] + .018, .68, muro[3] + .018, "#4d6459")
 	caja(44.92, 2.4, 91.1, .16, .60, 1.25, "#969781", true)
@@ -35,8 +40,7 @@ func armar(barrio):
 	# Mosaicos, alfombra y zócalo. Todo al ras del piso caminable.
 	for x in 10:
 		for z in 12:
-			caja(39.435 + x * .57, -.088, 85.94 + z * .557, .569, .035, .556,
-				"#887359" if (x + z) % 2 else "#665848")
+			caja(39.435 + x * .57, -.088, 85.94 + z * .557, .569, .035, .556, "#887359" if (x + z) % 2 else "#665848")
 	caja(44.15, -.061, 91.06, 1.24, .016, 1.13, "#593127")
 	for x in [43.63, 43.7, 44.58, 44.65]:
 		caja(x, -.05, 91.06, .034, .008, 1.11, "#ba945b")
@@ -76,7 +80,7 @@ func armar(barrio):
 		caja(39.81, y, 87.22, .32, .052, 2.52, "#8c5c40")
 		if y < 1.6:
 			for i in 7:
-				af.g.cyl(af, Vector3(39.84, y+.092, 86.24 + i*.32), .065, .13, "#b2b9b5" if i % 3 else "#708469")
+				af.g.cyl(af, Vector3(39.84, y + .092, 86.24 + i * .32), .065, .13, "#b2b9b5" if i % 3 else "#708469")
 	caja(39.62, .8, 91.6, .79, 1.74, .78, "#d0c8a8", true)
 	caja(40.02, 1.23, 91.6, .023, .035, .78, "#594f47")
 	caja(40.05, .94, 91.28, .06, .35, .045, "#888a81")

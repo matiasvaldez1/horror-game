@@ -181,9 +181,13 @@ func sugerida() -> String:
 		(RenderingServer.get_video_adapter_name() + " " + RenderingServer.get_video_adapter_vendor()).to_lower()
 	)
 	# Los nombres de las integradas nuevas varían entre controladores.
-	if OS.get_name() == "Windows" and RenderingServer.get_video_adapter_type() in [
-		RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU, RenderingDevice.DEVICE_TYPE_CPU
-	]:
+	if (
+		OS.get_name() == "Windows"
+		and (
+			RenderingServer.get_video_adapter_type()
+			in [RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU, RenderingDevice.DEVICE_TYPE_CPU]
+		)
+	):
 		return "Baja"
 	if "intel" in placa and not "arc" in placa:
 		return "Baja"

@@ -29,9 +29,11 @@ func abrir(juego, con_huella: bool):
 	rotation = -.012
 	mouse_filter = MOUSE_FILTER_IGNORE
 	con_ramal = con_huella
-	con_casilla = juego.desvio.fase in ["llamada","buscar","aviso","amenaza","decision","salida","amanecer"]
+	con_casilla = juego.desvio.fase in ["llamada", "buscar", "aviso", "amenaza", "decision", "salida", "amanecer"]
 	con_atajo = juego.desvio.datos.get("evidencia", false)
-	almuerzo = juego.desvio.fase == "regreso" and juego.desvio.paso == "libro" and not juego.desvio.datos.get("almorzo", false)
+	almuerzo = (
+		juego.desvio.fase == "regreso" and juego.desvio.paso == "libro" and not juego.desvio.datos.get("almorzo", false)
+	)
 	var nico = juego.nico
 	var frente: Vector3 = -nico.cam.global_basis.z
 	frente.y = 0

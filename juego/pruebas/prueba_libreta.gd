@@ -71,14 +71,34 @@ func probar():
 	tecla(KEY_ESCAPE)
 	ver(not j.pausa and not l.visible, "escape cierra sin pausar")
 	d.ir("amanecer", "firmar", true)
-	d.datos.merge({"pregunto_chata": true, "cabina": true, "promesa_mama": true, "libro": true, "repuesto": true,
-		"verifico": true, "solo": false, "anotada": true, "familia": true, "matrimonio": false, "nombre": true,
-		"ruben": false, "cinta": true, "patrulla": true, "testigo": true}, true)
+	d.datos.merge(
+		{
+			"pregunto_chata": true,
+			"cabina": true,
+			"promesa_mama": true,
+			"libro": true,
+			"repuesto": true,
+			"verifico": true,
+			"solo": false,
+			"anotada": true,
+			"familia": true,
+			"matrimonio": false,
+			"nombre": true,
+			"ruben": false,
+			"cinta": true,
+			"patrulla": true,
+			"testigo": true
+		},
+		true
+	)
 	d.ruta.corregido = true
 	d.ruta.recogido = true
 	j.tareas.dar_por_hechas(["trapear"])
 	ver(l.apuntes(d).size() == 24, "hasta 24 notas")
-	ver(Copy.t("libreta.dos") in str(l.apuntes(d)) and not Copy.t("libreta.solo") in str(l.apuntes(d)), "sólo una respuesta")
+	ver(
+		Copy.t("libreta.dos") in str(l.apuntes(d)) and not Copy.t("libreta.solo") in str(l.apuntes(d)),
+		"sólo una respuesta"
+	)
 	for escala in [.9, 1., 1.2, 1.35]:
 		j.hud.escala = escala
 		d.diario()
@@ -86,7 +106,9 @@ func probar():
 		for hoja in l.paginas:
 			ver(hoja.size() * l.alto <= 357, "alto máximo")
 			for renglon in hoja:
-				ver(l.fuente.get_string_size(renglon[1], HORIZONTAL_ALIGNMENT_LEFT, -1, l.tam).x <= 638., "ancho máximo")
+				ver(
+					l.fuente.get_string_size(renglon[1], HORIZONTAL_ALIGNMENT_LEFT, -1, l.tam).x <= 638., "ancho máximo"
+				)
 		tecla(KEY_DOWN)
 		ver(l.pagina == 1, "bajar una página")
 		clic(l.PREV.get_center())
