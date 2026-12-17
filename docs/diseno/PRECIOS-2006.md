@@ -6,7 +6,7 @@ Toda la plata del juego está en pesos de noviembre de 2006. Este documento regi
 
 - **Dólar:** alrededor de $ 3,07 a $ 3,10 durante todo 2006. El tipo de cambio estuvo administrado.
 - **Salario mínimo:** $ 760 desde agosto de 2006 y $ 800 desde noviembre de 2006.
-- **Nafta súper:** precio de pizarra en provincia de Buenos Aires alrededor de $ 1,85 a $ 1,99 por litro, con valores contenidos por acuerdos de precios. **Gasoil:** alrededor de $ 1,40 a $ 1,55.
+- **Nafta súper:** precio de pizarra en el interior (Córdoba, unos centavos arriba de Buenos Aires) alrededor de $ 1,85 a $ 1,99 por litro, con valores contenidos por acuerdos de precios. **Gasoil:** alrededor de $ 1,40 a $ 1,55.
 - Con un sueldo de playero cercano al mínimo, **cualquier monto de cuatro cifras es mucha plata**: un auto usado, una deuda grande. Por eso `herramientas/copy.py` y `pruebas/prueba_copy.gd` rechazan montos en miles («$ 1.200», «20 mil», «mil pesos», «lucas») salvo la lista blanca `MILES_PERMITIDOS`.
 
 Las cifras de referencia vienen de la memoria de la época y de la cobertura periodística que se recuerda. En esta revisión **no se pudo confirmar con una fuente en línea** el precio exacto de la nafta ni el de las entradas de noviembre de 2006: las búsquedas devolvieron solo precios actuales. Cada fila indica si es dato o estimación. Si aparece una fuente concreta, como un diario de la época o el histórico de la Secretaría de Energía, conviene anotarla acá.

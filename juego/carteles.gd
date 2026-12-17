@@ -460,9 +460,9 @@ static func leyenda(id: String) -> String:
 			return (
 				Copy.t("cartel.ruta_nacional")
 				+ "\n"
-				+ Copy.t("cartel.rn_3")
+				+ Copy.t("cartel.rn")
 				+ "\n"
-				+ Copy.t("cartel.km_412")
+				+ Copy.t("cartel.km")
 				+ "\n"
 				+ Copy.t("cartel.vialidad")
 			)

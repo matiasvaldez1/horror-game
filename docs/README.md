@@ -36,6 +36,6 @@ Los WAV están incluidos. Para rehacer el paisaje y el menú, ejecutá `python3 
 
 ## Ambientación
 
-[Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)
+[Nico](diseno/NICO.md) · [Guion de la 3.0](diseno/GUION-3.0.md) **(spoilers)** · [Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)
 
 [Volver al README principal](../README.md)

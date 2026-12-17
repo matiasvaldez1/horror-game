@@ -32,6 +32,7 @@ var vidrio
 var auxilio
 var casa
 var feria
+var pasado
 var luz
 var elenco
 const Entrada = preload("res://desvio_entrada.gd")
@@ -168,8 +169,9 @@ func empezar(continuar := false, ensayo := false):
 		alba = preload("res://desvio_alba.gd").new()
 		casa = preload("res://casa_nico.gd").new()
 		feria = preload("res://verdulero.gd").new()
+		pasado = preload("res://pasado.gd").new()
 		var avance := .2
-		for sistema in [ruta, elenco, luz, auxilio, vidrio, ambiente, vida, alba, casa, feria]:
+		for sistema in [ruta, elenco, luz, auxilio, vidrio, ambiente, vida, alba, casa, feria, pasado]:
 			j.mundo.add_child(sistema)
 			sistema.montar(j)
 			if j.carga:
@@ -361,6 +363,7 @@ func detener():
 	mariposa.hide()
 	for sistema in [luz, elenco, ruta, auxilio, ambiente, vida, feria]:
 		sistema.fase("")
+	pasado.detener()
 	j.sonido.descolgar()
 	j.sonido.tension("")
 	_corriente(false)
@@ -598,6 +601,7 @@ func avanzar(dt: float):
 			recordar = 18.0
 		return
 	if libre:
+		pasado.avanzar(dt)
 		j.celular.aviso_pendiente(dt)
 	tiempo_paso += dt
 	if fase == "amanecer":
@@ -939,7 +943,7 @@ func registro() -> String:
 		elif datos.get("flecha_" + id, not datos.get("testigo", true) if id == "aviso" else datos[id]):
 			indicacion = Copy.t("libreta.indicar_flecha")
 		elif id == "matrimonio":
-			indicacion = Copy.t("libreta.indicar_ruta_tres")
+			indicacion = Copy.t("libreta.indicar_ruta")
 		elif id == "aviso":
 			indicacion = Copy.t("libreta.viajero_avisado")
 		else:
@@ -960,7 +964,8 @@ func croquis():
 
 
 func celular():
-	j.celular.abrir()
+	if not pasado.atender():
+		j.celular.abrir()
 
 
 ## El vidrio y la chapa son dos blancos físicos de la misma conversación.
@@ -1419,7 +1424,8 @@ func sergio():
 		"despedir":
 			hablar("relevo", "sergio", Copy.t("relevo.sergio_pide_anotar"), [Copy.t("relevo.nico_pregunta_por_corte"), Copy.t("relevo.nico_pide_bici")])
 		_:
-			aviso(meta())
+			if not pasado.charla_sergio():
+				aviso(meta())
 
 
 func cartel_ruta():
@@ -1518,7 +1524,7 @@ func atender():
 				[Copy.t("mariana.nico_confirma_flecha") if ruta.corregido else Copy.t("mariana.nico_indica_flecha"), _por_kiosco()]
 			)
 	elif paso == "dar_parte":
-		hablar("ruta_oscar", "don_oscar", Copy.t("matrimonio.oscar_pregunta_demoras"), [Copy.t("matrimonio.nico_indica_ruta_tres"), Copy.t("matrimonio.nico_indica_desvio")])
+		hablar("ruta_oscar", "don_oscar", Copy.t("matrimonio.oscar_pregunta_demoras"), [Copy.t("matrimonio.nico_indica_ruta"), Copy.t("matrimonio.nico_indica_desvio")])
 	elif paso == "volver_ruben":
 		var reconocimiento := Copy.t("ruben.pregunta_por_alambre") if datos.get("tuerca", false) else Copy.t("ruben.reconoce_a_beto")
 		var opciones := [Copy.t("ruben.nico_avisa_al_pueblo")]
@@ -1624,6 +1630,9 @@ func responder(nodo: String, i: int):
 	if nodo.begins_with("casa_"):
 		casa.responder(nodo, i)
 		return
+	if nodo.begins_with("pasado_"):
+		pasado.responder(nodo, i)
+		return
 	if nodo in ["vuelto", "rollo"]:
 		cobro.responder(self, nodo, i)
 		return
@@ -1708,7 +1717,8 @@ func responder(nodo: String, i: int):
 				"chau", "sergio", Copy.t("relevo.sergio_explica_corte") if i == 0 else Copy.t("relevo.sergio_pide_dejarla_bajo_techo"), [Copy.t("relevo.nico_se_despide")]
 			)
 		"chau":
-			ir("familia", "cliente")
+			if not pasado.cierre_sergio():
+				ir("familia", "cliente")
 		"familia":
 			hablar("cargar", "cliente", Copy.t("familia.padre_cuenta_viaje"), [Copy.t("familia.nico_ofrece_cargar")])
 		"cargar", "nombre":

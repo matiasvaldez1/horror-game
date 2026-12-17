@@ -1034,7 +1034,7 @@ func usar(a: CollisionObject3D):
 		"ventana":
 			hud.aviso(Copy.t("mundo.ventana.despues_dos_atendiamos"))
 		"ruta":
-			hud.aviso(Copy.t("mundo.ruta.ruta_3_kilometro"))
+			hud.aviso(Copy.t("mundo.ruta.kilometro"))
 		"surtidor1", "surtidor2":
 			sonido.play_fx("surtidor", pos)
 			if id == "surtidor1":

@@ -196,6 +196,12 @@ static func apuntes(d) -> Array:
 		_intercalar(a, x.feria_dia, Copy.t("cruce.aviso_dia"))
 	if x.has("feria_noche"):
 		_intercalar(a, x.feria_noche, Copy.t("cruce.aviso_cambiado") if x.has("feria_dia") else Copy.t("cruce.aviso_chapa"))
+	if d.pasado:
+		for nota in d.pasado.notas():
+			if nota[0] == "*":
+				a.append(nota)
+			else:
+				_intercalar(a, nota[0], nota[1])
 	a.reverse()
 	return a
 

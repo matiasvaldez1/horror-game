@@ -1,6 +1,6 @@
 # Referencias de góndola — shop de ruta, 2006
 
-Qué vendía un shop de estación de servicio de la Ruta 3 en noviembre de 2006 y cómo se veían los envases. En el juego cada marca es una **parodia**: mismos colores, forma y disposición del envase, con el nombre cambiado y sin logos reales. Las etiquetas se pintan con `herramientas/etiquetas.py` (atlas `juego/texturas/etiquetas.png` y tabla `juego/marcas.gd`).
+Qué vendía un shop de estación de servicio de la Ruta 8, en el sur de Córdoba, en noviembre de 2006 y cómo se veían los envases. En el juego cada marca es una **parodia**: mismos colores, forma y disposición del envase, con el nombre cambiado y sin logos reales. Las etiquetas se pintan con `herramientas/etiquetas.py` (atlas `juego/texturas/etiquetas.png` y tabla `juego/marcas.gd`).
 
 Los colores salen de la memoria del envase de época y de las fotos de producto de las fuentes que figuran abajo. Ninguna fuente describe el packaging en detalle, así que son aproximados.
 

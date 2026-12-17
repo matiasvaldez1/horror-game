@@ -240,7 +240,7 @@ func _marquesina() -> void:
 			)
 			g.label(
 				self,
-				Copy.t("cartel.ruta_3_km"),
+				Copy.t("cartel.ruta_km"),
 				c + Vector3(4.6 * cos(yaw), 3.78, 0) + normal * 0.03,
 				1.9,
 				"#e8eef7",

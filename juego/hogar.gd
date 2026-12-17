@@ -273,6 +273,16 @@ func _cuarto():
 		Copy.t("casa.bolso"),
 		Copy.t("casa.bolso_nota")
 	)
+	# La carta documento del Ruso, doblada en cuatro, se salió del bolsillo del costado.
+	_c(-2.62, .553, -2.11, .2, .006, .13, "#ece3cc").rotation.y = .3
+	_c(-2.62, .557, -2.11, .19, .002, .006, "#b9ae95").rotation.y = .3
+	_nota(
+		"casa_intimacion",
+		Vector3(-2.62, .6, -2.11),
+		Vector3(.3, .12, .2),
+		Copy.t("casa.intimacion"),
+		Copy.t("casa.intimacion_nota")
+	)
 	# Ventana del patio. Persianas de madera y escudo albiceleste despegándose.
 	_c(-1.39, 1.661, -3.776, 1.73, 1.39, .07, MADERA)
 	_c(-1.39, 1.685, -3.715, 1.58, 1.19, .06, "#546569")
@@ -373,7 +383,7 @@ func examinar(id: String) -> bool:
 		j.sonido.play_fx("clic", aspas.global_position)
 		if not gira:
 			return true
-	if id in ["casa_foto", "casa_taller", "casa_carta", "casa_bolso"]:
+	if id in ["casa_foto", "casa_taller", "casa_carta", "casa_bolso", "casa_intimacion"]:
 		j.sonido.play_fx("papel", j.nico.position + Vector3.UP)
 	j.ver(id, notas[id][0], notas[id][1])
 	return true

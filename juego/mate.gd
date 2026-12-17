@@ -16,7 +16,7 @@ const GASTO_HERVOR := .005
 var RICO := [
 	Copy.t("mate.sorbo.gusto"),
 	Copy.t("mate.sorbo.punto_justo"),
-	Copy.t("mate.sorbo.ruta_tres"),
+	Copy.t("mate.sorbo.ruta"),
 	Copy.t("mate.sorbo.frio"),
 	Copy.t("mate.sorbo.volver_a_caja")
 ]

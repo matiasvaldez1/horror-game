@@ -100,12 +100,12 @@ func ejecutar():
 	await cuadros(3)
 	verificar(not l.reflejo_activo, "desde la caja se dibuja el espejo")
 
-	# El refresco a 6 Hz del monitor proyectaba manchas de luz sobre el km 412.
+	# El refresco a 6 Hz del monitor proyectaba manchas de luz sobre el km 662.
 	# Cubrir varios refrescos mirando la ruta y comprobar que vuelve al acercarse a la caja.
 	if j.local._crt:
 		camara(Vector3(-7.91, 1.69, -15.55), Vector3(-7, 1.39, -17))
 		await create_timer(.5).timeout
-		verificar(j.local._elapsed >= .4, "el monitor sigue dibujando de espaldas desde el km 412")
+		verificar(j.local._elapsed >= .4, "el monitor sigue dibujando de espaldas desde el km 662")
 		camara(Vector3(-1.5, 1.7, 3.5), Vector3(-1.51, 1.36, 2.24))
 		await cuadros(2)
 		verificar(j.local._elapsed < .2, "el monitor no volvió al regresar a la caja")

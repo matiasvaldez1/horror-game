@@ -145,6 +145,14 @@ func reiniciar():
 func entrada(event: InputEvent) -> bool:
 	if silla == "" or _saliendo:
 		return false
+	if (
+		event is InputEventMouseButton
+		and event.pressed
+		and event.button_index == MOUSE_BUTTON_RIGHT
+		and _billetera_a_mano()
+	):
+		j.desvio.pasado.billetera()
+		return true
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_SPACE:
@@ -172,6 +180,11 @@ func entrada(event: InputEvent) -> bool:
 	return false
 
 
+## La foto de la billetera sólo se saca sentado, con las manos libres y en El Desvío.
+func _billetera_a_mano() -> bool:
+	return _t >= 1.0 and not j.objetos.mano and j.desvio.activo and j.desvio.pasado != null
+
+
 func pista(texto: String) -> String:
 	if silla == "" or _saliendo:
 		return texto
@@ -185,6 +198,8 @@ func pista(texto: String) -> String:
 			partes.append(Copy.t("descanso.apagar"))
 		else:
 			partes.append(Copy.t("descanso.fumar"))
+	if _billetera_a_mano():
+		partes.append(Copy.t("pasado.billetera_ayuda"))
 	partes.append(Copy.t("descanso.levantar"))
 	return "    ".join(partes)
 

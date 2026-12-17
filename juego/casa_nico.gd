@@ -202,11 +202,11 @@ func responder(nodo: String, i: int):
 			var temas := int(d.datos.get("sobremesa", 0))
 			if i == 0 and (temas & 1) == 0:
 				d.datos.sobremesa = temas | 1
-				_decir("azul", Copy.t("casa.telefono"), [Copy.t("casa.verguenza"), Copy.t("casa.azul")])
+				_decir("mentira", Copy.t("casa.telefono"), [Copy.t("casa.verguenza"), Copy.t("casa.mentira")])
 			elif i == (0 if temas & 1 else 1) and (temas & 2) == 0:
 				d.datos.sobremesa = temas | 2
 				_decir("sabado", Copy.t("casa.feria"), [Copy.t("casa.hermana"), Copy.t("casa.helado")])
-		"casa_azul":
+		"casa_mentira":
 			_decir(
 				"quedarse",
 				Copy.t("casa.sueldo") if i == 0 else Copy.t("casa.rotiseria"),
