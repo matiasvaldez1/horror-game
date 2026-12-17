@@ -24,7 +24,7 @@ El síntoma informado en Windows es compatible con un bloqueo del hilo principal
 - **Sonido.** [audio.gd](../juego/audio.gd) lee los WAV en lotes de hasta 24, con un máximo de tres trabajos simultáneos. Se reservan reproductores de pasos, efectos y trueno. El ensayo gráfico usa audio Dummy y deja pendiente comprobar la salida física con el dispositivo de la PC.
 - **Bici y objetos.** La bicicleta conserva 2.600 triángulos y pasó de 53 a 10 mallas. El faro automático sigue el alumbrado durante la historia. Espacio mantiene la elección manual hasta bajarse. Las piezas de cada objeto se agrupan una vez. En 200 ciclos sin render, la mediana del cambio de vista del mate pasó de 242 a 3 µs, la pava de 367 a 3 µs y la caja de 334 a 3 µs. Eso mide únicamente el costo de mover las piezas.
 - **Calidad.** Windows sugiere Baja en el primer inicio si Godot identifica una GPU integrada o render por CPU. Se respetan los ajustes guardados. Baja reduce resolución, sombras, lluvia y vegetación.
-- **Lluvia y bici de noche (3.0).** El informe de Sofía coincide con lo que mide `medir_tirones.gd`: después de Empezar, la primera vez que el faro alumbra la cabina, el cruce o la plaza, y el primer relámpago lejos de la estación, el cuadro se iba a 50-93 ms en la Mac, siempre en el dibujo (compilación de variantes de luz), nunca en los scripts. Las muestras sueltas del precalentado no alcanzan: con ocho combinaciones de luces sobre las muestras la carga pasó de 5,3 a 9,7 s y los tirones quedaron iguales. Lo que funciona es dibujar los lugares reales: [cercania.gd](../juego/cercania.gd) recorre 18 miradores con cuatro ánimos de luz (sol; alumbrado y faro; alumbrado solo; alumbrado, faro y rayo) detrás de la carga de Empezar y Continuar.
+- **Lluvia y bici de noche (3.0).** El informe de Sofía coincide con lo que mide `medir_tirones.gd`: después de Empezar, la primera vez que el faro alumbra la cabina, el cruce o la plaza, y el primer relámpago lejos de la estación, el cuadro se iba a 50-93 ms en la Mac, siempre en el dibujo (compilación de variantes de luz), nunca en los scripts. Las muestras sueltas del precalentado no alcanzan: con ocho combinaciones de luces sobre las muestras la carga pasó de 5,3 a 9,7 s y los tirones quedaron iguales. Lo que funciona es dibujar los lugares reales: [cercania.gd](../juego/cercania.gd) recorre 18 miradores con cuatro ánimos de luz (sol; alumbrado y faro; alumbrado solo; alumbrado, faro y rayo) detrás de la carga de Empezar y Continuar. El primer mirador (playón y tienda) compila casi todo junto con cada ánimo y se abre por distancias (`ESCALONES`, 4, 12 y 30 m): su peor cuadro bajó de 478 a 242 ms en la Mac, para que en una placa lenta la ventana no llegue a «No responde» durante la carga.
 
 ## Repetir las mediciones desde el proyecto
 
@@ -57,7 +57,25 @@ El pueblo crece en cada tanda. Estas reglas mantienen el presupuesto (ningún cu
 6. **Sombras.** Sólo el sol, el rayo y el foco de la caja proyectan. Una luz nueva va con `shadow_enabled = false` y alcance corto; cada luz que toca una malla es otra pasada de esa malla. Lo chico (menos de 30 cm) va con `cast_shadow` apagado. Las casas del pueblo proyectan sólo de día (`desvio_luz._luces`).
 7. **Física.** Lo que se agarra pasa por `objetos.nuevo` (RigidBody3D en la capa 4, se duerme solo a los 0,8 s quieto). Nada queda con `can_sleep = false` fuera de la mano. Las colisiones fijas de un lugar van en su sector, así salen del espacio cuando Nico está lejos.
 8. **Partículas.** `CPUParticles3D` se simula en el hilo principal: va adentro de un sector (como la lluvia del playón, `lluvia_estacion`) y su `amount` sigue la densidad de la calidad (`clima.densidad` guarda la cantidad de Alta en la meta `gotas`).
-9. **Medir antes y después.** `medir_tirones.gd` en Alta y en Baja, y `medir_rendimiento.gd --presupuesto`. Un tirón nuevo que sólo aparece la primera vez es una variante sin precalentar: falta un mirador o un `g.precalentar`.
+9. **Sierras y fondos lejanos.** Las sierras del horizonte cordobés (y cualquier fondo a más de 150 m) van en una sola malla de franja por tramo de horizonte, con material sin sombra (`shading_mode` sin luz o con `disable_receive_shadows`), `cast_shadow` apagado, sin rango de visibilidad y dentro del `far` de la cámara de Nico. Un único material para todas: así el recorrido las compila una vez en el mirador `campo`. Nada de colisiones ni de `Label3D` a esa distancia.
+10. **Medir antes y después.** `medir_tirones.gd` en Alta y en Baja, y `medir_rendimiento.gd --presupuesto`. Un tirón nuevo que sólo aparece la primera vez es una variante sin precalentar: falta un mirador o un `g.precalentar`.
+
+## Resultados locales de la 3.0 (rendimiento)
+
+Mac M4 Pro, Godot 4.6.3, OpenGL Compatibility, 1152 × 648, sin vsync, audio simulado, con otros procesos de Godot en paralelo. Los CSV están en [auditorias/3.0](auditorias/3.0/): `antes_*` y `tirones_antes_*` son la 2.9.0; `antes_con_empezar_alta` es la 2.9.0 medida ya con Empezar; `despues_*` y `tirones_despues_*`, esta rama. Falta Windows nativo.
+
+| Momento (peor cuadro) | 2.9.0 Alta | 3.0 Alta | 2.9.0 Baja | 3.0 Baja |
+| --- | ---: | ---: | ---: | ---: |
+| Saltos de etapa sobre 50 ms (con Empezar) | 1 de 21 | 0 de 21 | — | 0 de 21 |
+| Saltos de etapa sobre 50 ms (desde la portada, como la 2.9.0) | 8 de 21 | — | 11 de 21 | — |
+| Subir a la bici de noche | 21 ms | 9 ms | 151 ms | 6 ms |
+| Peor tramo en bici de noche (playón → cabina → remís) | 93 ms | 22 ms | 288 ms | 35 ms |
+| Primer relámpago en la estación | 22 ms | 21 ms | 18 ms | 16 ms |
+| Primer relámpago en el pueblo | 54 ms | 7 ms | 167 ms | 20 ms |
+| Salto a las 03:12 | 270 ms (57 con Empezar) | 43 ms | 301 ms | 44 ms |
+| Empezar (total · peor cuadro de la carga) | 2,19 s · 219 ms | 4,27 s · 245 ms | — | 3,85 s · 166 ms |
+
+Lo que cambió: el recorrido de miradores de `cercania.gd` detrás de la carga (el arreglo de la lluvia y la bici), la lluvia del playón como sector (no se simula ni se dibuja desde el pueblo), los actores de `personas.gd` animados a 10 Hz a más de 45 m y `medir_rendimiento.gd` midiendo como juega el jugador. El precio es la carga de Empezar y Continuar: unos dos segundos más.
 
 ## Resultados locales de la 2.9.0
 

@@ -54,6 +54,8 @@ const ANIMOS := [
 ]
 ## Giros de la cámara en cada mirador (radianes sobre el rumbo), con 90° de campo.
 const GIROS := [0.0, PI]
+## Distancias (metros) con las que se abre la primera vista de cada ánimo, antes de la completa.
+const ESCALONES := [4.0, 12.0, 30.0]
 
 
 ## Una zona con lo que se arma adentro de `raiz`.
@@ -333,6 +335,15 @@ func recorrer(previa: Camera3D, carga, desde: float, hasta: float) -> void:
 			for giro: float in GIROS:
 				var rumbo: Vector3 = (m[1] - m[0]).rotated(Vector3.UP, giro)
 				previa.look_at_from_position(m[0], m[0] + rumbo)
+				# El primer mirador (el playón y la tienda) compila casi todo junto con cada ánimo: se abre por
+				# distancias (ESCALONES) para que ningún cuadro de la carga deje la ventana sin responder.
+				if m == lista[0]:
+					for distancia: float in ESCALONES:
+						previa.far = minf(distancia, antes.far)
+						var t2 := Time.get_ticks_msec()
+						await _cuadro()
+						peor_recorrido = maxi(peor_recorrido, Time.get_ticks_msec() - t2)
+					previa.far = antes.far
 				hecho += 1
 				if carga:
 					carga.avance(lerpf(desde, hasta, float(hecho) / total))

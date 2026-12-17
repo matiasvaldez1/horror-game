@@ -597,8 +597,7 @@ func larga():
 		if j.pausa:
 			j.poner_pausa(false)
 	process_frame.connect(despausar)
-	var entrar := func():
-		Ruta.iniciar(j, _escena("turno"), true, false)
+	var entrar := func(): Ruta.iniciar(j, _escena("turno"), true, false)
 	entrar.call()
 	Engine.time_scale = velocidad
 	var t := 0.0
