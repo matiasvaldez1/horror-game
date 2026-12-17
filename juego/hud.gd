@@ -111,6 +111,18 @@ const ROTULOS := [
 	["sms", "sms"],
 	["persiana", "persiana"],
 	["gato", "gato"],
+	# Paisaje sonoro (campo_sonoro.gd): solo lo que puede pesar de noche. Los pájaros no se rotulan.
+	["amb_campana", "campana"],
+	["amb_silbido", "silbido_lejos"],
+	["amb_aullido", "aullido"],
+	["amb_cimarrones", "cimarrones"],
+	["amb_pasos_ripio", "pasos_lejos"],
+	["amb_jadeo", "jadeo"],
+	["amb_zorro", "zorro"],
+	["amb_lechuza", "lechuza"],
+	["amb_rama", "rama"],
+	["amb_respiracion", "respiracion"],
+	["amb_murmullo", "murmullo"],
 ]
 
 
@@ -738,6 +750,19 @@ func texto_sonido(clave: String) -> String:
 			"sms": Copy.t("ayuda.sonido.sms"),
 			"persiana": Copy.t("ayuda.sonido.persiana"),
 			"gato": Copy.t("ayuda.sonido.gato"),
+			"campana": Copy.t("ayuda.sonido.campana"),
+			"silbido_lejos": Copy.t("ayuda.sonido.silbido_lejos"),
+			"aullido": Copy.t("ayuda.sonido.aullido"),
+			"cimarrones": Copy.t("ayuda.sonido.cimarrones"),
+			"pasos_lejos": Copy.t("ayuda.sonido.pasos_lejos"),
+			"jadeo": Copy.t("ayuda.sonido.jadeo"),
+			"zorro": Copy.t("ayuda.sonido.zorro"),
+			"lechuza": Copy.t("ayuda.sonido.lechuza"),
+			"rama": Copy.t("ayuda.sonido.rama"),
+			"respiracion": Copy.t("ayuda.sonido.respiracion"),
+			"murmullo": Copy.t("ayuda.sonido.murmullo"),
+			"silencio": Copy.t("ayuda.sonido.silencio"),
+			"pisada": Copy.t("ayuda.sonido.pisada"),
 		}
 	return _textos_sonido.get(clave, "")
 

@@ -3,6 +3,8 @@ extends Node
 ## Keep this node in the same viewport as Nico's camera for positional audio.
 
 var paisaje := preload("res://paisaje.gd").new()
+## Pájaros, perros, lechuzas y silencios según la hora, el lugar y el tramo (API en campo_sonoro.gd).
+var campo := preload("res://campo_sonoro.gd").new()
 
 const GAIN := {
 	"campo_vaca": -14.,
@@ -174,6 +176,31 @@ const GAIN := {
 	"aliento": -31.0,
 	"aliento_agitado": -26.0,
 	"grillos": -27.0,
+	# Paisaje sonoro (campo_sonoro.gd, herramientas/sonidos30.py), igualados por RMS: los pájaros a la par del trino,
+	# lo lejano más abajo y la respiración y el murmullo casi en el piso.
+	"amb_pajaro0": -22.5,
+	"amb_pajaro1": -18.0,
+	"amb_pajaro2": -21.5,
+	"amb_cotorras": -15.5,
+	"amb_camion_lejos": -21.0,
+	"amb_campana": -12.0,
+	"amb_campana_suelta": -15.5,
+	"amb_chicos": -18.5,
+	"amb_radio_vecino": -20.0,
+	"amb_hojas": -15.0,
+	"amb_rama": -10.0,
+	"amb_lechuza": -17.5,
+	"amb_nacurutu": -22.5,
+	"amb_zorro": -16.5,
+	"amb_silbido": -28.5,
+	"amb_aullido": -24.0,
+	"amb_aullido1": -23.0,
+	"amb_radio_vecino1": -16.0,
+	"amb_cimarrones": -16.0,
+	"amb_pasos_ripio": -12.0,
+	"amb_jadeo": -24.0,
+	"amb_respiracion": -27.0,
+	"amb_murmullo": -28.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
@@ -286,6 +313,29 @@ const RADIOS := {
 	"heladera_arranque": 3.6,
 	"heladera_corte": 3.6,
 	"sub_ralenti": 9.0,
+	"amb_pajaro0": 6.0,
+	"amb_pajaro1": 6.0,
+	"amb_pajaro2": 6.0,
+	"amb_cotorras": 10.0,
+	"amb_camion_lejos": 40.0,
+	"amb_campana": 30.0,
+	"amb_campana_suelta": 22.0,
+	"amb_chicos": 12.0,
+	"amb_radio_vecino": 8.0,
+	"amb_hojas": 4.0,
+	"amb_rama": 4.0,
+	"amb_lechuza": 8.0,
+	"amb_nacurutu": 12.0,
+	"amb_zorro": 14.0,
+	"amb_silbido": 18.0,
+	"amb_aullido": 25.0,
+	"amb_aullido1": 25.0,
+	"amb_radio_vecino1": 8.0,
+	"amb_cimarrones": 20.0,
+	"amb_pasos_ripio": 5.0,
+	"amb_jadeo": 2.0,
+	"amb_respiracion": 1.5,
+	"amb_murmullo": 2.5,
 }
 ## Lo que suena según dónde está quien escucha. Las cuatro reverbs viven en serie en el bus Sala, cada una
 ## con su paso en seco: la de la habitación de Nico se abre y las demás se cierran (y se apagan) en un segundo.
@@ -402,7 +452,7 @@ func buses() -> int:
 func canal_de(id: String) -> String:
 	if id.begins_with("baldosa") or id.begins_with("piedra") or id.begins_with("paso_"):
 		return "Pasos"
-	if id.begins_with("clima_") or id.begins_with("campo_") or id == "sintonia_inicio":
+	if id.begins_with("clima_") or id.begins_with("campo_") or id.begins_with("amb_") or id == "sintonia_inicio":
 		return "Ambiente"
 	if id.begins_with("radio"):
 		return "Radio"
@@ -784,6 +834,7 @@ func build(player: Node3D) -> void:
 			var fuente := AudioStreamPlayer3D.new()
 			_pool[canal].append(fuente)
 			add_child(fuente)
+	campo.montar(self)
 	var trueno_inicial := AudioStreamPlayer.new()
 	_pool_2d["Ambiente"] = [trueno_inicial]
 	add_child(trueno_inicial)
@@ -833,6 +884,7 @@ func _process(delta: float) -> void:
 	var minutos := _minutos()
 	if _j:
 		paisaje.avanzar(self, _j, p, delta)
+		campo.avanzar(self, _j, delta)
 	_huecos(delta)
 	if _zumbido:
 		var z := move_toward(db_to_linear(_zumbido.volume_db), db_to_linear(-16.0) if _tubo_tenso else 0.0, delta * 0.2)
@@ -934,7 +986,7 @@ func _physics_process(delta: float):
 		if (_auto_sentido > 0 and x >= CAMION_HASTA) or (_auto_sentido < 0 and x <= CAMION_DESDE):
 			_auto.stop()
 			_luces_auto.visible = false
-	if _truck.playing or _auto.playing or _espera:
+	if _truck.playing or _auto.playing or _espera or campo.callado():
 		return
 	_traffic_wait -= delta
 	if _traffic_wait <= 0.0:
@@ -1389,7 +1441,7 @@ func _paso_senal(args: Array):
 func _noche(delta: float, minutos: float):
 	var grillos := 1. - smoothstep(70., 150., minutos) + smoothstep(1130., 1220., minutos)
 	grillos *= clampf(1.0 - (lluvia_db + 2.0) / 7.0, .15, 1.0)
-	grillos *= (1.0 - _recorte) * lerpf(.18, 1.0, _wet_mix)
+	grillos *= (1.0 - _recorte) * lerpf(.18, 1.0, _wet_mix) * campo.calma
 	_grillos.volume_db = GAIN.grillos + linear_to_db(maxf(.0005, grillos))
 	if radio:
 		radio.trasnoche = _madrugada(minutos, 110., 125.)

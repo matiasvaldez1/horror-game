@@ -44,7 +44,7 @@ func avanzar(s, j, p: Vector3, dt: float):
 		abierta and casa.gira and p.distance_squared_to(fan) < 100.)
 	_partido = _aparato(s, _partido, "campo_partido", tv,
 		abierta and casa.tv.visible and p.distance_squared_to(tv) < 100.)
-	if not activo or j.ui.modo != "" or j.lectura != "" or s._espera or s._inside:
+	if not activo or j.ui.modo != "" or j.lectura != "" or s._espera or s._inside or s.campo.callado():
 		return
 	if j.desvio.fase not in ["manana", "pueblo", "regreso", "turno", "vial", "cartel", "relevo", "amanecer"]:
 		return
