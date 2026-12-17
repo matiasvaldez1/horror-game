@@ -1,5 +1,6 @@
-"""Paisaje sonoro de la 3.0 (campo_sonoro.gd): pájaros, cotorras, campana, chicos, radio del vecino,
-camión lejano, hojas, ramas, lechuza, ñacurutú, zorro, silbido, aullido, respiración y murmullo.
+"""Paisaje sonoro de la 3.0 (campo_sonoro.gd): pájaros, cotorras, campana, chicos, radio del vecino (cuarteto y
+folclore), camión lejano, hojas, ramas, lechuza, ñacurutú, zorro, perros cimarrones, silbido, aullido, pasos en el
+ripio, jadeo, respiración y murmullo.
 Todo sintetizado. Desde la raíz: python3 herramientas/sonidos30.py"""
 import random
 import sys
@@ -119,24 +120,45 @@ def chicos():
 
 
 def radio_vecino():
-    # Una cumbia en una radio chica, del otro lado de una medianera.
-    bombo = 60/96
+    # Un cuarteto en una radio chica, del otro lado de una medianera: el piano marca el tunga-tunga a contratiempo
+    # y el acordeón sostiene arriba.
+    negra = 60/112
     parlante = banda(320, 3200)
-    caja = banda(900, 3600)
     guiro = banda(2500, 6500)
-    acordes = [(220., 277.18, 329.63), (196., 246.94, 293.66), (174.61, 220., 261.63), (196., 246.94, 293.66)]
+    acordes = [(220., 277.18, 329.63), (293.66, 369.99, 440.), (196., 246.94, 293.66), (220., 277.18, 329.63)]
+    bajos = [110., 146.83, 98., 110.]
     lejos = paso_bajo(2300)
 
-    def tema(t):
-        tiempo = t/bombo
+    def cuarteto(t):
+        tiempo = t/negra
         compas = int(tiempo/4) % 4
         b = tiempo % 1
-        x = .9*seno(55*(1+(compas % 2)*.12), t)*exp(-9*b*bombo)
-        x += .5*caja()*exp(-28*((tiempo+.5) % 1)*bombo)
-        x += .25*guiro()*exp(-40*((tiempo*2) % 1)*bombo)
-        x += .22*sum(seno(f*(1+.004*sin(tau*5.5*t)), t)+.3*seno(2*f, t) for f in acordes[compas])
+        x = .8*seno(bajos[compas]*(1.5 if int(tiempo) % 2 else 1.), t)*exp(-7*b*negra)
+        # Tun-ga: el piano en la segunda corchea de cada tiempo, seco.
+        c = (tiempo+.5) % 1
+        x += .55*sum(seno(f, t)+.4*seno(2*f, t)+.2*seno(3*f, t) for f in acordes[compas])*exp(-16*c*negra)
+        x += .2*guiro()*exp(-40*((tiempo*2) % 1)*negra)
+        x += .14*sum(seno(2*f*(1+.006*sin(tau*6*t)), t)+.5*seno(4*f, t) for f in acordes[compas][1:])
         return lejos(x*(1+.6*parlante()))
-    grabar('amb_radio_vecino', 7.5, tema)
+    grabar('amb_radio_vecino', 7.5, cuarteto)
+    # Una chacarera en la AM de otro vecino: la guitarra rasguea en seis y el bombo legüero golpea el parche.
+    corchea = 60/150
+    rasgueo = banda(600, 3000)
+    parche = banda(60, 300)
+    arpegio = [(196., 246.94, 293.66, 392.), (220., 261.63, 329.63, 440.)]
+    am = paso_bajo(1900)
+
+    def chacarera(t):
+        tiempo = t/corchea
+        golpe = int(tiempo) % 6
+        u = (tiempo % 1)*corchea
+        notas = arpegio[int(tiempo/12) % 2]
+        fuerza = (1., .45, .7, 1., .45, .7)[golpe]
+        x = fuerza*(sum(seno(f*(1+.002*i), t) for i, f in enumerate(notas))*.3+.6*rasgueo())*exp(-11*u)
+        if golpe in (0, 3):
+            x += 1.3*(seno(70, t)+.8*parche())*exp(-14*u)
+        return am(x*(1+.7*parlante()))
+    grabar('amb_radio_vecino1', 7.2, chacarera)
 
 
 def camion_lejos():
@@ -200,10 +222,66 @@ def silbido():
 
 
 def aullido():
-    garganta = voz(lambda t: 440+170*pulso(t, 1.1, 3.1, 1.8)-90*max(0, t-2.6),
-                   [(600, 160, 1.8), (1100, 220, .6)], .03)
+    # Largo, grave, que sube despacio, se sostiene y cae: el del pueblo que jura que es un lobo. Puede ser un perro.
+    garganta = voz(lambda t: 300+210*pulso(t, 1.4, 4.4, 1.9)+6*sin(tau*5.2*t)*pulso(t-1.2, .8, 3., .8)-
+                   70*max(0, t-4.2), [(520, 140, 1.9), (980, 200, .5)], .018)
+    lejos = paso_bajo(1300)
+    grabar('amb_aullido', 5.6, lambda t: lejos(garganta(t)*pulso(t, .7, 5.5, 1.6)))
+    # Otro le contesta, más lejos y más corto, encima del final del primero.
+    primero = voz(lambda t: 320+170*pulso(t, 1., 3., 1.4)-60*max(0, t-2.8), [(520, 140, 1.9), (980, 200, .5)], .02)
+    segundo = voz(lambda t: 360+150*pulso(t, .8, 2.4, 1.2), [(560, 160, 1.6), (1050, 220, .4)], .025)
+    mas_lejos = paso_bajo(800)
+    grabar('amb_aullido1', 5.2, lambda t: lejos(primero(t)*pulso(t, .6, 3.7, 1.2)) +
+           .55*mas_lejos(segundo(t-2.2)*pulso(t-2.2, .5, 2.9, 1.)))
+
+
+def cimarrones():
+    # Perros cimarrones: ladridos y gañidos que se pisan, de una jauría que corre lejos.
+    perros = []
+    for _ in range(4):
+        base = rng.uniform(380, 620)
+        perros.append((base, voz(lambda t, b=base: b+120*sin(tau*3*t), [(700, 220, 1.6), (1500, 300, .9)], .12)))
+    golpes = sorted((rng.uniform(0, 3.4), i, rng.uniform(.07, .16)) for i in range(4) for _ in range(5))
     lejos = paso_bajo(1500)
-    grabar('amb_aullido', 3.8, lambda t: lejos(garganta(t)*pulso(t, .5, 3.7, 1.1)))
+
+    def jauria(t):
+        x = 0.
+        for inicio, i, dura in golpes:
+            u = t-inicio
+            if 0 < u < dura+.05:
+                x += perros[i][1](u)*pulso(u, .01, dura, .05)
+        return lejos(x)
+    grabar('amb_cimarrones', 3.8, jauria)
+
+
+def pisadas():
+    # Cuatro pasos sin apuro en el ripio y después nada: alguien que se frena.
+    piedra = banda(700, 5200)
+    grave = banda(90, 600)
+
+    def ripio(t):
+        x = 0.
+        for i, d in enumerate((.1, .78, 1.42, 2.12)):
+            u = t-d
+            if 0 < u < .32:
+                crujido = piedra()*(.6+.8*(rng.random() < .3))
+                x += (.9-.1*i)*(crujido*exp(-14*u)+.7*grave()*exp(-30*u))
+        return x
+    grabar('amb_pasos_ripio', 2.8, ripio)
+
+
+def jadeo():
+    # Un jadeo corto y rápido, entre los árboles. Puede ser un perro que corrió o alguien que se agachó.
+    boca = banda(350, 2400)
+    pecho = banda(120, 500)
+
+    def aire(t):
+        ciclo = (t*3.1) % 1
+        fuerza = .7+.3*sin(tau*.4*t)
+        entra = pulso(ciclo, .05, .42, .2)
+        sale = pulso(ciclo-.5, .04, .44, .26)
+        return fuerza*(boca()*(.55*entra+sale)+.4*pecho()*sale)*pulso(t, .4, 3.1, .9)
+    grabar('amb_jadeo', 3.2, aire)
 
 
 def presencia():
@@ -229,4 +307,7 @@ if __name__ == '__main__':
     zorro()
     silbido()
     aullido()
+    cimarrones()
+    pisadas()
+    jadeo()
     presencia()

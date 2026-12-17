@@ -36,7 +36,21 @@ Los WAV están incluidos. Para rehacer el paisaje y el menú, ejecutá `python3 
 
 ## Paisaje sonoro de la 3.0
 
-Pájaros, cotorras, campana, chicos, radio del vecino, camión lejano, hojas, ramas, lechuzas, zorro, silbido, aullido, respiración y murmullo salen de `python3 herramientas/sonidos30.py` (todo sintetizado, sin grabaciones). [campo_sonoro.gd](../juego/campo_sonoro.gd) decide qué suena según la hora, el lugar, la lluvia y el tramo. Para un silencio de golpe, desde cualquier sistema con el turno a mano: `j.sonido.campo.silencio(8.0, "ripio")`. El encabezado del archivo documenta el resto (`callado()`, `sonar()`, `forzar()`, `silencio_termino`). La mezcla se prueba con `prueba_paisaje_sonoro`.
+Pájaros (chingolo, hornero, benteveo), cotorras, campana de la capilla, chicos en la plaza, la radio de los vecinos (un cuarteto y una chacarera), camión lejano, hojas, ramas, lechuza, ñacurutú, zorro, perros cimarrones, silbido, aullido, pasos en el ripio, jadeo, respiración y murmullo salen de `python3 herramientas/sonidos30.py` (todo sintetizado, sin grabaciones). [campo_sonoro.gd](../juego/campo_sonoro.gd) decide qué suena según la franja (mañana, tarde, noche, madrugada), el lugar (pueblo, estación, campo), la lluvia, el viento, si Nico está adentro y el tramo de El Desvío (calmo, inquieto, tenso). No arranca nada durante un diálogo o un papel, y lo que suena baja 12 dB.
+
+El aullido suena desde la primera noche y pesa más cuando la noche se carga. En Córdoba no hay lobos: el rótulo no dice qué es y nunca se ve.
+
+API para el terror y los acontecimientos, desde cualquier sistema con el turno a mano (`j.sonido.campo`):
+
+| Llamada | Qué hace |
+|---|---|
+| `silencio(segundos := 8.0, remate := "ripio", donde := Vector3.INF) -> bool` | Todo se calla de golpe (grillos, pájaros, perros, chicharras, autos de la ruta). A los 2,6 s suena una sola cosa: una pisada en el ripio (`"ripio"`), una rama (`"rama"`) o nada (`""`), en `donde` o a unos 10 m a espaldas de Nico. Después el campo vuelve en 7 s. Si ya había un silencio, lo estira y devuelve `false`. |
+| `callado() -> bool` | Mientras dura el silencio y la vuelta. Conviene no disparar otro sobresalto encima. |
+| `sonar(tipo, donde := Vector3.INF)` | Un sonido del campo a mano: un tipo de `TIPOS` (`"aullido"`, `"pasos"`, `"lechuza"`, `"campana_suelta"`…) o un id de `GAIN`. |
+| `forzar(estado)` | `"calmo"`, `"inquieto"` o `"tenso"`; `""` vuelve al que marca el tramo. |
+| señal `silencio_termino` | El campo terminó de volver. |
+
+La mezcla (que nada tape los diálogos ni sature, que la respiración quede casi inaudible y el aullido se oiga lejos) se prueba con `prueba_paisaje_sonoro`. `prueba_ambiente` es otra: el reloj y la bici.
 
 ## Ambientación
 

@@ -5377,7 +5377,17 @@ Silbido
 [ Alguien silba, lejos ]
 
 `ayuda.sonido.aullido`
-[ Un perro aúlla lejos ]
+> Lobos no hay en Córdoba; el rótulo no dice qué es.
+[ Algo aúlla, lejos ]
+
+`ayuda.sonido.cimarrones`
+[ Perros, lejos, en el campo ]
+
+`ayuda.sonido.pasos_lejos`
+[ Pasos en el ripio ]
+
+`ayuda.sonido.jadeo`
+[ ¿Algo jadea? ]
 
 `ayuda.sonido.zorro`
 [ Un zorro ]

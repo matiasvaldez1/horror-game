@@ -37,7 +37,7 @@ const ESPERA := {
 ## Lo que puede sonar. `franjas`: peso en cada franja. `lejos`: metros desde quien escucha. `alto`: sobre el
 ## piso. `lugares`: dónde se oye (si falta, en todos). `en`: puntos fijos en vez de una distancia. `estado`:
 ## el tramo mínimo ("inquieto" o "tenso"). `detras`: nace a espaldas de quien escucha. `afuera`: solo si Nico
-## está afuera. `animal`: la lluvia lo calla.
+## está afuera. `animal`: la lluvia lo calla. `inquieta`: cuánto más pesa con el tramo inquieto o tenso.
 const TIPOS := {
 	"pajaros":
 	{
@@ -72,7 +72,7 @@ const TIPOS := {
 	},
 	"radio":
 	{
-		"clips": ["amb_radio_vecino"],
+		"clips": ["amb_radio_vecino", "amb_radio_vecino1"],
 		"franjas": {"manana": 1., "tarde": 1.4},
 		"lugares": ["pueblo"],
 		"en": RADIOS_VECINOS
@@ -133,13 +133,35 @@ const TIPOS := {
 		"alto": 1.6,
 		"estado": "inquieto"
 	},
+	## En Córdoba no hay lobos: los del pueblo dicen que es un perro cimarrón o un zorro, alguno jura que es un
+	## lobo. Nunca se ve. Suena desde la primera noche, y más cuando la noche pesa.
 	"aullido":
 	{
-		"clips": ["amb_aullido"],
-		"franjas": {"noche": .2, "madrugada": .45},
-		"lejos": Vector2(60., 90.),
+		"clips": ["amb_aullido", "amb_aullido1"],
+		"franjas": {"noche": .25, "madrugada": .5},
+		"lejos": Vector2(60., 100.),
 		"alto": .6,
-		"estado": "inquieto"
+		"inquieta": 1.8
+	},
+	"cimarrones":
+	{
+		"clips": ["amb_cimarrones"],
+		"franjas": {"noche": .45, "madrugada": .55},
+		"lejos": Vector2(70., 120.),
+		"alto": .4,
+		"lugares": ["campo", "estacion"],
+		"animal": true
+	},
+	## Cuatro pasos en el ripio y se frenan. Puede ser cualquiera que vuelve tarde.
+	"pasos":
+	{
+		"clips": ["amb_pasos_ripio"],
+		"franjas": {"madrugada": .3, "noche": .1},
+		"lejos": Vector2(13., 20.),
+		"alto": .05,
+		"lugares": ["campo", "estacion"],
+		"estado": "inquieto",
+		"afuera": true
 	},
 	"respiracion":
 	{
@@ -157,6 +179,17 @@ const TIPOS := {
 		"franjas": {"madrugada": .18},
 		"lejos": Vector2(6., 10.),
 		"alto": 1.5,
+		"estado": "tenso",
+		"detras": true,
+		"afuera": true
+	},
+	## Un perro que corrió o alguien agachado entre los árboles: no se sabe.
+	"jadeo":
+	{
+		"clips": ["amb_jadeo"],
+		"franjas": {"madrugada": .15},
+		"lejos": Vector2(7., 11.),
+		"alto": .9,
 		"estado": "tenso",
 		"detras": true,
 		"afuera": true
@@ -383,6 +416,8 @@ func pesar(tipo: String, fr: String, donde: String, est: String, lluvia: float, 
 		peso *= 1.0 - smoothstep(.15, .7, lluvia)
 	if tipo == "hojas":
 		peso *= 1.0 + 2.0 * viento
+	if est != "calmo":
+		peso *= t.get("inquieta", 1.0)
 	# Con la noche cargada, los pájaros y los chicos ya no están; lo raro gana lugar.
 	if est == "tenso" and not t.has("estado"):
 		peso *= .5

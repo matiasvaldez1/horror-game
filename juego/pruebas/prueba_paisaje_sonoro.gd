@@ -74,8 +74,14 @@ func mezcla():
 				nivel - Campo.DUCK_DB <= voz_db - 6.0,
 				"%s bajo el diálogo: %.1f contra %.1f" % [id, nivel - Campo.DUCK_DB, voz_db]
 			)
-	for id in ["amb_respiracion", "amb_murmullo"]:
+	for id in ["amb_respiracion", "amb_murmullo", "amb_jadeo"]:
 		ver(niveles[id] <= -40.0 and niveles[id] >= -62.0, "%s casi inaudible: %.1f" % [id, niveles[id]])
+	# El aullido se tiene que oír, pero lejos: nunca más fuerte que un perro del pueblo.
+	for id in ["amb_aullido", "amb_aullido1"]:
+		ver(niveles[id] >= -52.0 and niveles[id] <= -36.0, "%s se oye, lejos: %.1f" % [id, niveles[id]])
+	# El rótulo no decide por el jugador si es un lobo o un perro.
+	var rotulo: String = j.hud.texto_sonido("aullido").to_lower()
+	ver(rotulo != "" and not "lobo" in rotulo and not "perro" in rotulo, "el aullido queda en duda: " + rotulo)
 	# Lo peor que puede juntarse: las tres voces más fuertes del campo, los grillos, las chicharras y la lluvia.
 	var fuertes: Array = niveles.values()
 	fuertes.sort()
@@ -134,7 +140,9 @@ func franjas():
 	var dia := tipos_desde(desde)
 	ver(dia.size() >= 30, "la mañana suena seguido: %d" % dia.size())
 	ver("pajaros" in dia and ("chicos" in dia or "radio" in dia), "pájaros y pueblo de día")
-	for noche in ["lechuza", "nacurutu", "zorro", "respiracion", "murmullo", "silbido", "aullido", "rama"]:
+	for noche in Campo.TIPOS:
+		if Campo.TIPOS[noche].franjas.has("manana") or noche in ["campana", "campana_suelta"]:
+			continue
 		ver(not noche in dia, "de día no suena " + noche)
 	ver(maximo <= Campo.VOCES, "tope de voces: %d" % maximo)
 	var seguidos := 0
@@ -159,7 +167,8 @@ func franjas():
 	ver(noche.size() >= 20, "la noche también suena: %d" % noche.size())
 	ver(not "pajaros" in noche and not "chicos" in noche and not "radio" in noche, "de noche no hay pájaros ni chicos")
 	ver("lechuza" in noche or "nacurutu" in noche, "lechuzas de noche")
-	ver(not "respiracion" in noche and not "murmullo" in noche and not "silbido" in noche, "la noche calma no inquieta")
+	for raro in ["respiracion", "murmullo", "silbido", "pasos", "jadeo"]:
+		ver(not raro in noche, "la noche calma no inquieta: " + raro)
 	# Madrugada tensa afuera: más vacía, y a veces algo que respira o murmura detrás.
 	c.forzar("tenso")
 	await plantar(Vector3(4, 0, -10), "03:05")
@@ -167,13 +176,15 @@ func franjas():
 	correr(1800.)
 	var tensa := tipos_desde(desde)
 	ver(tensa.size() < noche.size() * 3 * .8, "la madrugada tensa es más vacía: %d" % tensa.size())
-	ver("respiracion" in tensa or "murmullo" in tensa, "algo respira o murmura en la madrugada")
+	ver("respiracion" in tensa or "murmullo" in tensa or "jadeo" in tensa, "algo respira o murmura en la madrugada")
+	ver("aullido" in noche + tensa, "de noche aúlla algo, lejos")
+	ver(tensa.count("aullido") <= tensa.size() / 4, "el aullido no se vuelve costumbre: %d" % tensa.count("aullido"))
 	var cam: Camera3D = j.nico.cam
 	var atras := 0
 	var frente := 0
 	for f in c._voces:
 		var id := str(f.stream.resource_path) if f.stream else ""
-		if id.contains("amb_respiracion") or id.contains("amb_murmullo"):
+		if id.contains("amb_respiracion") or id.contains("amb_murmullo") or id.contains("amb_jadeo"):
 			var hacia: Vector3 = f.global_position - cam.global_position
 			if hacia.dot(-cam.global_basis.z) < 0.0:
 				atras += 1
@@ -185,7 +196,7 @@ func franjas():
 	desde = c.cuenta
 	correr(1200.)
 	var adentro := tipos_desde(desde)
-	for t in ["respiracion", "murmullo", "rama", "hojas"]:
+	for t in ["respiracion", "murmullo", "rama", "hojas", "pasos", "jadeo"]:
 		ver(not t in adentro, "adentro no suena " + t)
 	c.forzar("")
 
@@ -271,6 +282,15 @@ func silencio():
 	var rama: Array = desde_cuenta(desde)
 	ver(rama.size() == 1 and rama[0][1] == "amb_rama", "remate con una rama")
 	correr(10.)
+	# Quien llama silencios sin medida (otro sistema, en loop) no deja el campo mudo para siempre ni apila remates.
+	desde = c.cuenta
+	for i in 30:
+		c.silencio(3.0, "ripio")
+		correr(2.0)
+	var apilados: int = tipos_desde(desde).count("remate")
+	ver(apilados <= 1, "los silencios seguidos no apilan pisadas: %d" % apilados)
+	correr(3.5 + Campo.VUELTA + 1.0)
+	ver(not c.callado() and c.calma == 1.0, "después del loop el campo vuelve")
 	c.forzar("")
 
 
