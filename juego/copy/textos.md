@@ -110,9 +110,9 @@ Mamá
 Sergio
 
 `movi.taller`
-Nico, quedó tu caja de tubos en el taller. El viernes le damos la llave al dueño. ¿Te la despacho a lo de Vero, en Azul?
+Nico, quedó tu caja de tubos en el taller. El viernes le damos la llave al dueño. ¿Te la despacho a lo de Vero, a Río Cuarto?
 
-`movi.hermana_azul`
+`movi.hermana_micro`
 El domingo voy en el de las 9. No me hagas llevar el ventilador en el micro, te lo pido por favor.
 
 `movi.lluvia`
@@ -568,8 +568,8 @@ Me preguntó si todavía dormías en la piecita. Qué sé yo qué le contaste vo
 `casa.verguenza`
 Tengo treinta años y vos me estás lavando la ropa.
 
-`casa.azul`
-Le había dicho que conseguí algo en Azul.
+`casa.mentira`
+Le había dicho que conseguí algo en Río Cuarto.
 
 `casa.sueldo`
 Y vos me pagaste la garrafa el jueves. La chomba lavátela, si querés. Hay jabón blanco atrás de la canilla.
@@ -634,7 +634,7 @@ Revisar el bolso de Buenos Aires
 `casa.bolso_nota`
 Hacía ocho meses que había llegado de Buenos Aires y tenía el bolso a medio desarmar.
 
-Entre la chomba y un jean encontré el boleto de Constitución y la llave del departamento de Sarandí. Había devuelto una sola copia.
+Entre la chomba y un jean encontré el boleto de Retiro y la llave del departamento de Sarandí. Había devuelto una sola copia.
 
 `casa.intimacion`
 Leer el papel del bolsillo del bolso
@@ -970,13 +970,13 @@ No le digas a nadie dónde estoy.
 > Rocío contesta según la pregunta anterior.
 
 `pasado.rocio_hombre`
-Un hombre. No dejó nombre. Preguntó si seguías en la estación. Yo no le dije nada, Nico. ¿No me habías dicho que estabas en Azul?
+Un hombre. No dejó nombre. Preguntó si seguías en la estación. Yo no le dije nada, Nico. ¿No me habías dicho que estabas en Río Cuarto?
 
 `pasado.rocio_donde`
-¿A quién le voy a decir? Si ni yo sé. Tu mamá me dijo que en una estación. ¿No era que estabas en Azul?
+¿A quién le voy a decir? Si ni yo sé. Tu mamá me dijo que en una estación. ¿No era que estabas en Río Cuarto, en una agencia?
 
-`pasado.nico_rocio_azul`
-Te dije Azul para que no me busques.
+`pasado.nico_rocio_mentira`
+Te dije Río Cuarto para que no me busques.
 
 `pasado.nico_rocio_corta`
 Te tengo que cortar. Estoy atendiendo.
@@ -1136,7 +1136,7 @@ Sí, le hice señas al de la bici y se mandó igual. Se hundió la alcantarilla 
 ¿Y los autos por dónde salen después?
 
 `visita_beto.beto_indica_silos`
-Por los silos salen a la tres.
+Por los silos salen a la ocho.
 
 `visita_beto.beto_entrega_mariposa`
 Tomá, llevate otra mariposa. Ponela del lado de atrás, que con el viento se afloja.
@@ -1177,7 +1177,7 @@ Antes de ir al cruce podía preguntarle a Sergio.
 Por la escuela salís bien. A mi viejo lo sacó Beto el día de la inundación. Si te dice que pases por ahí, hacele caso.
 
 `cartel.sergio_repite_camino`
-Sí, Nico, por la escuela. Ojo al cruzar la tres.
+Sí, Nico, por la escuela. Ojo al cruzar la ocho.
 
 `cartel.nico_confirma`
 Bueno, ya voy.
@@ -1274,7 +1274,7 @@ Sí, dejámela bajo techo. La última vez me tuve que volver parado de lo mojado
 `relevo.nico_se_despide`
 Hasta mañana, Sergio.
 
-### 19:46 · Un número de Buenos Aires
+### 19:46 · Un 011 pregunta por Nicolás
 
 > Suena el celular antes del relevo. Si no atiende, queda en Perdidas.
 
@@ -1500,9 +1500,9 @@ Escuchar el parte de tránsito
 AM 740   /   Boletín de las nueve y media
 
 `matrimonio.boletin`
-Lluvias aisladas al sur de la provincia. Demoras por obras en la ruta 51.
+Lluvias aisladas al sur de la provincia. Demoras por obras en la ruta 35.
 
-«En la tres, entre Azul y Bahía Blanca, se circula con normalidad…»
+«En la ocho, entre Río Cuarto y Villa Mercedes, se circula con normalidad…»
 
 La última palabra se perdió con la estática.
 
@@ -1512,8 +1512,8 @@ Contale a Oscar qué dijeron en la radio. Volvé a la ventanilla.
 `matrimonio.oscar_pregunta_demoras`
 ¿Qué dijeron al final? Tengo a mi señora recién operada. Si me meto en el ripio me va a hacer bajar a mí.
 
-`matrimonio.nico_indica_ruta_tres`
-Las demoras son en la 51. Por la tres puede ir tranquilo.
+`matrimonio.nico_indica_ruta`
+Las demoras son en la 35. Por la ocho puede ir tranquilo.
 
 `matrimonio.nico_indica_desvio`
 Acá me avisaron otra cosa. Siga la flecha de El Tala.
@@ -1529,7 +1529,7 @@ Hola. ¿Me ponés treinta de súper? Perdón, te vi venir y justo me apareció u
 Si querés llamar, te presto el de acá.
 
 `mariana.explica_llamada`
-Gracias, era para avisarle a mi hermana que ya llego. Si llama acá y pregunta por Mariana, soy yo. Quedé en llamarla desde Azul y me colgué.
+Gracias, era para avisarle a mi hermana que ya llego. Si llama acá y pregunta por Mariana, soy yo. Quedé en llamarla desde Río Cuarto y me colgué.
 
 `mariana.nico_pregunta_por_delfin`
 ¿Ese golpecito es el delfín del espejo?
@@ -1673,7 +1673,7 @@ Rubén · avisar
 ### Llamadas opcionales desde la estación
 
 `telefono.elvira_ultimo_micro`
-¿Nico? Elvira. Pasó el último micro. El chofer me dijo que vino por la tres, que de corte nada. ¿Quién te dijo a vos que estaba cortada?
+¿Nico? Elvira. Pasó el último micro. El chofer me dijo que vino por la ocho, que de corte nada. ¿Quién te dijo a vos que estaba cortada?
 
 `telefono.nico_pide_aviso`
 Un hombre de chaleco. ¿Me avisa si lo ve?
@@ -2581,8 +2581,8 @@ EL REGIONAL
 `final.diario.fecha`
 {fecha}   ·   Edición del sur
 
-`final.diario.policiales_ruta_3`
-POLICIALES   /   RUTA 3
+`final.diario.policiales_ruta`
+POLICIALES   /   RUTA 8
 
 `final.diario.cualquier_dato_comisaria`
 Cualquier dato, a la comisaría más cercana o al 911.
@@ -3087,7 +3087,7 @@ Disculpá, ¿vos sos el de la estación? Me quedaron dos avisos para Sergio.
 Que pase por los recibos. Y que el sábado el partido va a las cuatro, cambiamos el horario.
 
 `fm.respuesta_b`
-Hasta la curva, sí. Después se mete una de Azul. A veces terminás escuchando dos partidos juntos.
+Hasta la curva, sí. Después se mete una de Río Cuarto. A veces terminás escuchando dos partidos juntos.
 
 `fm.retoma_a`
 Si pasa a la tarde, los recibos se los dejo en el buzón.
@@ -3269,8 +3269,8 @@ Rico.
 `mate.sorbo.punto_justo`
 Justo como me gusta.
 
-`mate.sorbo.ruta_tres`
-Mate y ruta 3. No pedía mucho más.
+`mate.sorbo.ruta`
+Mate y ruta 8. No pedía mucho más.
 
 `mate.sorbo.frio`
 Con este frío era lo único que andaba bien.
@@ -3720,7 +3720,7 @@ Tel. del shop   42-1148
 YPN    /    Duplicado  000842
 
 `mundo.ticket.cuerpo`
-RUTA NACIONAL 3     ·     KM 412
+RUTA NACIONAL 8     ·     KM 662
 14 NOV 2006                       {hora}
 
 Surtidor 2    /    Súper          15,88 L
@@ -3769,8 +3769,8 @@ Sergio había marcado la llave del playón con cinta roja.
 `mundo.ventana.despues_dos_atendiamos`
 Después de las dos atendíamos por la ventanilla.
 
-`mundo.ruta.ruta_3_kilometro`
-Ruta 3, kilómetro 412. A esta hora pasaban más camiones que autos.
+`mundo.ruta.kilometro`
+Ruta 8, kilómetro 662. A esta hora pasaban más camiones que autos.
 
 `mundo.surtidor1.este_no_habia`
 Este no se había usado en toda la noche.
@@ -4400,7 +4400,7 @@ CHIQUITO VOLVÉ
 EL VELOZ DEL SUD
 
 `afueras.cartel.veloz_horario`
-Línea 412
+Línea 8
 Último 23:40
 
 ### El campo
@@ -4497,7 +4497,7 @@ REMISES EL TALA
 24 HS · 42-0570
 
 `afueras.cartel.club`
-CLUB SOCIAL Y DEPORTIVO KM 412
+CLUB SOCIAL Y DEPORTIVO KM 662
 
 `afueras.cartel.capilla`
 > Cartón en la puerta de la capilla, escrito con fibrón.
@@ -4547,7 +4547,7 @@ EL REGIONAL    /    Lunes 13 de noviembre de 2006
 ANUNCIAN CALOR PARA EL FIN DE SEMANA
 Después de las lluvias, el Servicio Meteorológico prevé 34 grados.
 
-RUTA 3: PIDEN BANQUINAS EN EL KM 412
+RUTA 8: PIDEN BANQUINAS EN EL KM 662
 Los vecinos del Paraje El Tala juntan firmas desde marzo.
 
 CLASIFICADOS
@@ -4738,8 +4738,8 @@ OFERTA
 `cartel.yacimientos_petroliferos_nacionales`
 YACIMIENTOS PETROLÍFEROS NACIONALES
 
-`cartel.ruta_3_km`
-RUTA 3   ·   KM 412
+`cartel.ruta_km`
+RUTA 8   ·   KM 662
 
 `cartel.importe`
 IMPORTE  $
@@ -4778,11 +4778,11 @@ Abierto
 `cartel.neon_24_hs`
 24 hs
 
-`cartel.rn_3`
-RN 3
+`cartel.rn`
+RN 8
 
-`cartel.km_412`
-km 412
+`cartel.km`
+km 662
 
 `cartel.ruta_nacional`
 RUTA NACIONAL
@@ -5175,7 +5175,7 @@ VDL 731. La anoté en la hoja de las cargas y en la columna de los litros le hic
 Monte Hermoso. Mi hermana y yo llegábamos al mar con la malla puesta desde Sarandí.
 
 `libreta.oscar`
-La radio dijo la 51. Oscar me preguntó por la 3. Me hubiera gustado que escuchara el parte él.
+La radio dijo la 35. Oscar me preguntó por la 8. Me hubiera gustado que escuchara el parte él.
 
 `libreta.mariana`
 Mariana. Lo anoto acá porque si llama la hermana voy a terminar diciendo «la del Clio».
@@ -5259,8 +5259,8 @@ Seguir la flecha
 `libreta.viajero_avisado`
 Avisado
 
-`libreta.indicar_ruta_tres`
-Seguir por la 3
+`libreta.indicar_ruta`
+Seguir por la 8
 
 `libreta.indicar_kiosco`
 Derecho al kiosco
@@ -5269,7 +5269,7 @@ Derecho al kiosco
 En marzo cerré el taller de Sarandí. Llegué en micro, con el bolso y la cama desarmada en la bodega. Sergio me esperó en la parada con la chata y al otro día me enseñó a usar el surtidor. Mamá me había dejado la piecita de las vacaciones igual, hasta la calcomanía de Racing en la ventana.
 
 `libreta.familia`
-Llamar a mi hermana a la tarde. Si viene de Azul el domingo, que traiga el ventilador. Acá en lo de mamá, con la chapa, a las ocho ya te cocinás.
+Llamar a mi hermana a la tarde. Si viene de Río Cuarto el domingo, que traiga el ventilador. Acá en lo de mamá, con la chapa, a las ocho ya te cocinás.
 
 `libreta.libro`
 El gomero anota hasta los parches de bici. A mí me tiene todavía por dos cámaras del invierno pasado.
@@ -5330,7 +5330,7 @@ RUTA NACIONAL
 Estación YPN
 
 `mapa.km`
-km 412
+km 662
 
 `mapa.acceso`
 Acceso

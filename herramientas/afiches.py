@@ -659,7 +659,7 @@ def pampa():
 	a.rect(110, 300, 380, 22, "#f2c230")
 	a.texto("YPN", 300, 255, 170, "#f5f3ea", peso=6, esp=10)
 	a.texto("LLENO", 1060, 240, 200, "#f5f3ea", peso=6, esp=24)
-	a.texto("YACIMIENTOS PETROLÍFEROS NACIONALES  ·  RUTA 3  ·  KM 412", 1060, 360, 44, "#f2c230", esp=3, ancho_max=1000)
+	a.texto("YACIMIENTOS PETROLÍFEROS NACIONALES  ·  RUTA 8  ·  KM 662", 1060, 360, 44, "#f2c230", esp=3, ancho_max=1000)
 	a.gastar(granos=300, pliegue=False)
 	a.guardar()
 
@@ -689,7 +689,7 @@ def calendario():
 	cubierta(a, 150, 165, 120)
 	a.texto("GOMERÍA", 520, 135, 96, "#fff1bd", peso=3, esp=4)
 	a.texto("EL CRUCE", 520, 230, 96, "#fff1bd", peso=3, esp=4)
-	a.texto("Ruta 3 km 411  ·  Tito", 520, 290, 32, "#c7d3d6")
+	a.texto("Ruta 8 km 661  ·  Tito", 520, 290, 32, "#c7d3d6")
 	a.texto("NOVIEMBRE  2006", 410, 410, 64, "#7b231b", peso=2, esp=4)
 	cols = 7
 	cw, x0, y0, rh = 104, 46, 470, 108
@@ -732,7 +732,7 @@ def patricios():
 	a.rect(0, 500, 640, 400, "#7a4038")
 	a.texto("LOS PATRICIOS", 320, 590, 82, crema, peso=3, ancho_max=590)
 	a.texto("REDONDITOS DE RICOTA", 320, 650, 50, crema, peso=1.5, ancho_max=590)
-	a.texto("en La Plata", 320, 700, 38, "#e6b65a", fuente=MAQUINA)
+	a.texto("en Córdoba", 320, 700, 38, "#e6b65a", fuente=MAQUINA)
 	a.rect(40, 725, 560, 64, "#5b302a")
 	a.texto("Estadio Único  ·  sábado 25/11", 320, 770, 36, crema, ancho_max=540)
 	a.texto("Campo $ 58  ·  Platea $ 85", 320, 830, 28, crema, ancho_max=540)
@@ -744,7 +744,7 @@ def patricios():
 def callejeritos():
 	a = Afiche("callejeritos", 460, 640, "#c9c3ae", sol=0.18)
 	a.texto("CALLEJERITOS", 230, 92, 78, "#2d2d33", peso=3, ancho_max=420)
-	a.texto("Club Social y Deportivo Km 412", 230, 140, 28, "#202026", ancho_max=420)
+	a.texto("Club Social y Deportivo Km 662", 230, 140, 28, "#202026", ancho_max=420)
 	a.texto("viernes 10  ·  23 hs", 230, 180, 30, "#a2281e", peso=0.8)
 	a.trama(30, 205, 400, 280, foto_callejeritos, "#26262c", "#c9c3ae", paso=5.6, angulo=45, contraste=1.1)
 	a.texto("Entrada $ 8  ·  menores con DNI", 230, 535, 26, "#202026", ancho_max=420)
@@ -778,7 +778,7 @@ def se_busca():
 	a.texto("SE BUSCA", 180, 66, 60, "#151515", fuente=MAQUINA, peso=1.5)
 	a.trama(110, 88, 140, 170, foto_chica, "#141414", "#a9a69c", paso=3.6, angulo=30, contraste=1.2, ruido=0.3)
 	a.texto(
-		"Romina Soledad A., 19 años.\nVista por última vez el 3/8\nen la parada de la Ruta 3,\nkm 405. Pelo largo oscuro,\ncampera de jean.",
+		"Romina Soledad A., 19 años.\nVista por última vez el 3/8\nen la parada de la Ruta 8,\nkm 655. Pelo largo oscuro,\ncampera de jean.",
 		24, 290, 19, "#262626", fuente=MAQUINA, ancla="i", interlinea=1.28)
 	a.texto("Cualquier dato: 15-405-1188", 180, 440, 20, "#151515", fuente=MAQUINA, peso=0.5)
 	a.texto("o en la Comisaría", 180, 465, 17, "#262626", fuente=MAQUINA)
@@ -815,7 +815,7 @@ def damas():
 	a.texto("GRAN BAILE", 250, 70, 56, violeta, peso=2, esp=4)
 	a.texto("DAMAS", 250, 395, 92, "#f6e9a0", peso=3, sesgo=-8)
 	a.texto("GRATAROLA", 250, 470, 80, "#f6e9a0", peso=3, sesgo=-8, ancho_max=460)
-	a.texto("Club Social y Deportivo Km 412", 250, 525, 28, violeta, ancho_max=440)
+	a.texto("Club Social y Deportivo Km 662", 250, 525, 28, violeta, ancho_max=440)
 	a.texto("sábado 18  ·  23 hs", 250, 565, 30, violeta, peso=0.8)
 	a.rect(40, 590, 420, 80, violeta, rx=8)
 	a.texto("Damas gratis hasta la 1", 250, 625, 28, "#f6e9a0", ancho_max=400)

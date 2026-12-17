@@ -206,10 +206,10 @@ func responder(nodo: String, i: int):
 				"rocio3",
 				quien("rocio"),
 				Copy.t("pasado.rocio_hombre") if i == 0 else Copy.t("pasado.rocio_donde"),
-				[Copy.t("pasado.nico_rocio_azul"), Copy.t("pasado.nico_rocio_corta")]
+				[Copy.t("pasado.nico_rocio_mentira"), Copy.t("pasado.nico_rocio_corta")]
 			)
 		"pasado_rocio3":
-			d.datos.rocio_dijo = "azul" if i == 0 else "corto"
+			d.datos.rocio_dijo = "mentira" if i == 0 else "corto"
 			_decir(
 				"rocio4",
 				quien("rocio"),

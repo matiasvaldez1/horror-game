@@ -326,7 +326,7 @@ const ANDAN := ["mariana", "hombre", "ruben", "sergio", "cliente"]
 const ZANCADA := .72
 ## Tráfico: [peso antes de las 02:00, peso después, velocidad m/s, dB sobre la mezcla de la ruta].
 const TRAFICO := {"camion": [3.0, 5.0, 20.0, 0.0], "auto": [5.0, 3.0, 26.0, -1.0], "moto": [2.0, 0.0, 23.0, -2.0]}
-## Carriles de la ruta 3: hacia el este (+x) el de la estación, hacia el oeste el de enfrente.
+## Carriles de la ruta 8: hacia el este (+x) el de la estación, hacia el oeste el de enfrente.
 const CARRIL_ESTE := -21.2
 const CARRIL_OESTE := -24.8
 ## Superficies de afuera. Las bocas de los tanques son chapa; la ruta, asfalto con agua; las banquinas, ripio.

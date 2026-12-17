@@ -36,7 +36,10 @@ func probar():
 	esperar(12)
 	ver(atendiendo("privado"), "suena el privado al mediodía")
 	tecla(KEY_C)
-	ver(j.ui.modo == "dialogo" and j.ui.cabecera.text == Copy.t("pasado.privado"), "atender abre la llamada, no la bandeja")
+	ver(
+		j.ui.modo == "dialogo" and j.ui.cabecera.text == Copy.t("pasado.privado"),
+		"atender abre la llamada, no la bandeja"
+	)
 	ver(p._callado, "el ambiente se aleja al atender")
 	resp(1)
 	ver(j.ui.modo == "" and d.datos.get("pasado_privado", "") == "atendida", "cortan y vuelve el control")
@@ -66,7 +69,7 @@ func probar():
 	for i in lista.size():
 		if lista[i][2] == Copy.t("pasado.sms_madre_senor"):
 			madre = i
-		if lista[i][2] == Copy.t("movi.hermana_azul"):
+		if lista[i][2] == Copy.t("movi.hermana_micro"):
 			hermana = i
 	ver(madre > hermana and hermana >= 0 and madre == lista.size() - 1, "el mensaje de mamá llega después del de Vero")
 	esperar(60)
@@ -79,14 +82,40 @@ func probar():
 	resp(0)
 	ver(j.ui.texto.text == Copy.t("pasado.rocio_numero"), "Rocío le pide que cambie el número")
 	resp(0)
-	ver(j.ui.modo == "" and d.datos.get("rocio_dijo", "") == "azul", "fin de la llamada de Rocío")
+	ver(j.ui.modo == "" and d.datos.get("rocio_dijo", "") == "mentira", "fin de la llamada de Rocío")
 	ver(textos_libreta().contains(Copy.t("pasado.nota_rocio")), "anota lo de Rocío")
 	ver(textos_libreta().contains(Copy.t("pasado.nota_sergio_verdad")), "anota la charla con Sergio")
+
+	# Sentado: la billetera.
+	# La cámara de la charla tarda en soltar a Nico: un jugador espera ese segundo antes de sentarse.
+	for n in 60:
+		if not j.conversacion.activo:
+			break
+		j.conversacion._process(.1)
+	j.nico.position = j.descanso.ASIENTOS.silla_caja + Vector3(0, 0, -1.)
+	j.descanso.accion("silla_caja")
+	ver(j.descanso.silla == "silla_caja", "Nico se sienta en la silla de la caja")
+	j.descanso._t = 1.
+	ver(j.descanso.pista("").contains(Copy.t("pasado.billetera_ayuda")), "la ayuda ofrece la billetera")
+	var clic := InputEventMouseButton.new()
+	clic.button_index = MOUSE_BUTTON_RIGHT
+	clic.pressed = true
+	j._input(clic)
+	ver(j.lectura == "billetera" and j.hud.video.visible and j.hud.video.texture != null, "la foto se ve")
+	ver(
+		j.hud.video.texture != null and j.hud.video.texture.get_size() == Vector2(560, 420),
+		"la foto ocupa el cuadro del papel"
+	)
+	j.cerrar()
+	esperar(.1)
+	ver(j.hud.texto.text == Copy.t("pasado.billetera_nota"), "Nico piensa al guardarla")
+	ver(textos_libreta().contains(Copy.t("pasado.nota_billetera")), "anota la foto")
+	j.descanso.reiniciar()
 
 	# 19:46 · Un 011 pregunta por Nicolás. Sergio se despide según la charla.
 	d.ir("relevo", "tanques", true)
 	esperar(52)
-	ver(atendiendo("capital"), "llama un número de Buenos Aires")
+	ver(atendiendo("capital"), "llama un 011 de Buenos Aires")
 	tecla(KEY_C)
 	ver(j.ui.texto.text == Copy.t("pasado.capital_pregunta"), "pregunta por Nicolás")
 	resp(1)
@@ -103,26 +132,13 @@ func probar():
 	ver(d.fase == "familia", "el relevo sigue a la familia")
 	ver(p.perdidas().is_empty(), "atendió todo: no hay perdidas")
 
-	# Sentado: la billetera.
-	j.nico.position = j.descanso.ASIENTOS.silla_caja + Vector3(0, 0, -1.)
-	j.descanso.accion("silla_caja")
-	j.descanso._t = 1.
-	ver(j.descanso.pista("").contains(Copy.t("pasado.billetera_ayuda")), "la ayuda ofrece la billetera")
-	var clic := InputEventMouseButton.new()
-	clic.button_index = MOUSE_BUTTON_RIGHT
-	clic.pressed = true
-	j._input(clic)
-	ver(j.lectura == "billetera" and j.hud.video.visible and j.hud.video.texture != null, "la foto se ve")
-	ver(j.hud.video.texture.get_size() == Vector2(560, 420), "la foto ocupa el cuadro del papel")
-	j.cerrar()
-	esperar(.1)
-	ver(j.hud.texto.text == Copy.t("pasado.billetera_nota"), "Nico piensa al guardarla")
-	ver(textos_libreta().contains(Copy.t("pasado.nota_billetera")), "anota la foto")
-	j.descanso.reiniciar()
-
 	# 06:14 · Vuelve la señal: te buscaron a las 03:14.
 	d.ir("amanecer", "umbral", true)
-	esperar(22)
+	# El reloj del tramo arranca después de la entrada al amanecer: hasta medio minuto de juego.
+	for n in 40:
+		if d.datos.has("pasado_sms_avisos"):
+			break
+		esperar(1)
 	ver(d.datos.has("pasado_sms_avisos"), "llega el aviso de la compañía")
 	lista = c.mensajes()
 	ver(lista.back()[2] == Copy.t("movi.amanecer"), "el último sigue siendo el de mamá")

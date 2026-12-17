@@ -1076,7 +1076,7 @@ def _mundial(L, s):
     # Alguien anotó a birome los resultados de la Argentina.
     m = L.letras("6-0", (0.4, 0.62 - 0.155 + 0.07, 0.5, 0.62 - 0.155 + 0.087), nombre="mano")
     L.pintar("#2a3fa0", m)
-    m = L.letras("GENTILEZA LUBRICENTRO RUTA 3", (0.1, 0.93, 0.9, 0.965), nombre="cartel_fino")
+    m = L.letras("GENTILEZA LUBRICENTRO RUTA 8", (0.1, 0.93, 0.9, 0.965), nombre="cartel_fino")
     L.pintar("#1d2c55", m)
 
 
@@ -1275,7 +1275,7 @@ cartel("planilla_tanques", 0.21, 0.29, "papel", textos=["cartel.tanques"], fondo
 # Playón, ruta y basura.
 cartel("descanso", 2.06, 0.54, "caja_luz", textos=["cartel.descanso"], cajas=[(0.42, 0.16, 0.95, 0.72)], dibujo=_descanso,
        rota=True, desgaste=0.7)
-cartel("ruta_km", 0.86, 0.96, "vial", textos=["cartel.ruta_nacional", "cartel.rn_3", "cartel.km_412", "cartel.vialidad"],
+cartel("ruta_km", 0.86, 0.96, "vial", textos=["cartel.ruta_nacional", "cartel.rn", "cartel.km", "cartel.vialidad"],
        fondo="#0f5a3c", desgaste=0.6, px=600)
 cartel("contenedor", 1.5, 0.56, "estencil", textos=["cartel.municipalidad", "cartel.no_arrojar_escombros"], tinta="#ddd4ae",
        cajas=[(0.2, 0.1, 0.97, 0.56), (0.2, 0.66, 0.97, 0.88)], dibujo=_contenedor, desgaste=0.75, gotas=6, px=420)

@@ -625,7 +625,7 @@ func diario(fecha: String, titular: String, cuerpo: String):
 	rotulo(Copy.t("final.diario.fecha", {"fecha": fecha}), 306, 146, 540, 22, 11, Color("#5b554a"), true)
 	fondo(306, 172, 540, 2, tinta)
 	fondo(306, 177, 540, 1, tinta)
-	rotulo(Copy.t("final.diario.policiales_ruta_3"), 316, 192, 520, 20, 11, Color("#8a2f1c"))
+	rotulo(Copy.t("final.diario.policiales_ruta"), 316, 192, 520, 20, 11, Color("#8a2f1c"))
 	var t := rotulo(titular.to_upper(), 316, 214, 520, 64, 22, tinta)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var c := rotulo(cuerpo, 316, 290, 520, 190, 14, tinta)

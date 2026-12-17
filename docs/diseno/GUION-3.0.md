@@ -153,7 +153,7 @@ Nodo del director (`desvio.pasado`). Lo que exporta:
 | `avanzar(dt)` | Programa y hace sonar las llamadas. Se llama desde `desvio.avanzar()` con el jugador libre. | `desvio.gd` |
 | `notas() -> Array` | Anotaciones personales ganadas (`[hora, texto]`). | Libreta (Agente 12) |
 | `billetera()` | Muestra la foto de la billetera. Hoy se abre sentado con {tecla_inspeccionar}. | `descanso.gd`, inventario |
-| `datos` usados | `pasado_<id>` (`atendida`, `perdida`), `sergio_historial`, `rocio_dijo`, `rocio_caja`. | Todos |
+| `datos` usados | `pasado_<id>` (`atendida`, `perdida`) y `pasado_hora_<id>`; `pasado_sms_madre`, `pasado_sms_avisos`; `sergio_historial` (`verdad`, `excusa`, `corto`), `sergio_recomienda`, `sergio_cierre`; `rocio_pregunto` (`quien`, `nadie`), `rocio_dijo` (`mentira`, `corto`); `capital_dijo` (`si`, `no`); `billetera`. | Todos |
 
 ## Pruebas
 

@@ -43,7 +43,7 @@ func mensajes() -> Array:
 	var lista := [[1, "09:18", Copy.t("movi.taller"), [Copy.t("movi.herramientas"), Copy.t("movi.buscar")]],
 		[0, "10:37", Copy.t("mensaje_mama.revista"), [Copy.t("movi.revista"), Copy.t("movi.bici")]]]
 	if etapa >= tarde:
-		lista.append([2, "16:20", Copy.t("movi.hermana_azul"), [Copy.t("movi.ventilador"), Copy.t("movi.micro")]])
+		lista.append([2, "16:20", Copy.t("movi.hermana_micro"), [Copy.t("movi.ventilador"), Copy.t("movi.micro")]])
 	if etapa >= d.HORAS.keys().find("matrimonio"):
 		lista.append([0, "21:35", Copy.t("movi.promesa") if d.datos.get("promesa_mama", false) else Copy.t("movi.lluvia"), [Copy.t("movi.espero"), Copy.t("movi.quedo")]])
 	if d.fase == "amanecer":

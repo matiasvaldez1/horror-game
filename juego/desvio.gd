@@ -943,7 +943,7 @@ func registro() -> String:
 		elif datos.get("flecha_" + id, not datos.get("testigo", true) if id == "aviso" else datos[id]):
 			indicacion = Copy.t("libreta.indicar_flecha")
 		elif id == "matrimonio":
-			indicacion = Copy.t("libreta.indicar_ruta_tres")
+			indicacion = Copy.t("libreta.indicar_ruta")
 		elif id == "aviso":
 			indicacion = Copy.t("libreta.viajero_avisado")
 		else:
@@ -1524,7 +1524,7 @@ func atender():
 				[Copy.t("mariana.nico_confirma_flecha") if ruta.corregido else Copy.t("mariana.nico_indica_flecha"), _por_kiosco()]
 			)
 	elif paso == "dar_parte":
-		hablar("ruta_oscar", "don_oscar", Copy.t("matrimonio.oscar_pregunta_demoras"), [Copy.t("matrimonio.nico_indica_ruta_tres"), Copy.t("matrimonio.nico_indica_desvio")])
+		hablar("ruta_oscar", "don_oscar", Copy.t("matrimonio.oscar_pregunta_demoras"), [Copy.t("matrimonio.nico_indica_ruta"), Copy.t("matrimonio.nico_indica_desvio")])
 	elif paso == "volver_ruben":
 		var reconocimiento := Copy.t("ruben.pregunta_por_alambre") if datos.get("tuerca", false) else Copy.t("ruben.reconoce_a_beto")
 		var opciones := [Copy.t("ruben.nico_avisa_al_pueblo")]

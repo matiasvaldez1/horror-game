@@ -87,7 +87,7 @@ Referencias que ya no existen en el juego y no se vuelven a usar: Ruta 3, km 412
 ## Sergio y el favor a la familia
 
 - Sergio es del pueblo, cordobés, con la tonada justa. Abrió la YPN del km 662 en 1987. En 1989, con la hiperinflación, estuvo a punto de perderla. Osvaldo le salió de garante en el banco de Sampacho y le fió fletes de combustible tres meses sin cobrar. La pintada «SERGIO 89» de la garita es de ese año (otra historia, pero la fecha rima).
-- En el verano de 1988 Nico, de doce años, le vendió seis números de la rifa del club a Sergio. Sergio se ganó la bicicleta roja. Es la misma bici que Nico usa hoy, con el mismo timbre.
+- En las vacaciones de invierno de 1988 Nico, de doce años, le vendió seis números de la rifa del club a Sergio. Sergio se ganó la bicicleta roja. Es la misma bici que Nico usa hoy, con el mismo timbre.
 - En marzo de 2006 Delia le pidió a Sergio el trabajo para Nico. Sergio dijo que sí **por Osvaldo, no por Nico**. Lo esperó en la parada con la chata y al otro día le enseñó a usar el surtidor.
 - Sergio **desconfía**. Sabe por Delia que hubo deudas y una separación. Cuenta la caja dos veces cuando Nico cierra, le pide que anote todo «aunque no carguen», le deja la llave de la caja en el platito pero mira el cajón al volver. No es malo: es un hombre que tiene una sola estación y le debe un favor a un muerto.
 - La charla de la tarde (16:20, opcional) es donde Sergio pregunta por el historial laboral. Ver «La charla con Sergio» más abajo.

@@ -158,7 +158,7 @@ func estetica(n: String) -> void:
 	_aplicar_jornada()
 
 
-## A (Ruta 3) y B (Tubo gastado) comparten la misma pasada de ajuste.
+## A (Ruta 8) y B (Tubo gastado) comparten la misma pasada de ajuste.
 ## Los extremos del color ocupan sólo 17 curvas RGB de 256 píxeles en memoria.
 func jornada(noche: float, tension: float):
 	if is_equal_approx(noche, _noche) and is_equal_approx(tension, _tension):
