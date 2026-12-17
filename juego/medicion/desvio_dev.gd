@@ -31,7 +31,7 @@ const PUNTOS = {
 	"Cabina": [Vector3(112.7, .02, 34.1), Vector3(113.9, 1.25, 35.4), Vector3(112, 0, 31)],
 	"Cruce": [Vector3(52, .02, 29.9), Vector3(53, 1.06, 31.4), Vector3(49, 0, 31)],
 	"Entrada": [Vector3(56, .02, 33), Vector3(111, 1, 33), Vector3(54, 0, 33)],
-	"Planilla": [Vector3(.77, .02, 3.74), Vector3(.86, 1.05, 2.6)]
+	"Planilla": [Vector3(1.2, .02, 3.8), Vector3(1.25, 1.5, 4.91)]
 }
 
 

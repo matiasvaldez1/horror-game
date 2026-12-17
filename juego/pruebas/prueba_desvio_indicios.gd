@@ -38,7 +38,7 @@ func probar():
 	ver(a._hecho("grasa") and not a._chata.visible, "no repite los indicios guardados")
 	d.ir("amenaza", "cliente")
 	ver(a._bocina.position == a.CRUCE, "se conserva la posición de la bocina del cruce")
-	j.nico.position = Vector3(-1.4, 0, -2.86)
+	j.nico.position = Vector3(1.4, 0, -2.86)
 	tiempo(17.85)
 	var e = d.elenco
 	var actor = j.gente._actores.hombre

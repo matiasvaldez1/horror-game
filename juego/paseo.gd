@@ -32,7 +32,8 @@ func montar(juego):
 	j.g.box(sobre, Vector3(-.02, .008, 0), Vector3(.17, .004, .075), "#f7f0dc")
 	j.g.label(sobre, Copy.t("paseo.rotulo"), Vector3(-.02, .014, 0), .142, "#26324c").rotation.x = -PI / 2
 	j.g.box(sobre, Vector3(.12, .007, 0), Vector3(.026, .002, .178), "#c8321e")
-	zona = j.g.action(sobre, Vector3(0, .031, 0), Vector3(.3, .092, .19), "sobre_fotos", Copy.t("paseo.sobre"))
+	# El área es más grande que el sobre: chato sobre la fórmica, se apuntaba de casualidad.
+	zona = j.g.action(sobre, Vector3(0, .05, 0), Vector3(.38, .13, .27), "sobre_fotos", Copy.t("paseo.sobre"))
 	_actualizar()
 
 

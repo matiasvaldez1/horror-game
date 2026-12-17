@@ -3,7 +3,7 @@
 Desde la raíz, `python3 herramientas/verificar_demo.py` corre la regresión completa con Godot en modo headless. Para repetir sólo las incorporaciones de esta versión usá
 
 ```sh
-python3 herramientas/verificar_demo.py --solo prueba_desvio prueba_desvio_indicios prueba_desvio_lectura prueba_desvio_retiro prueba_desvio_alcance prueba_desvio_barrio prueba_desvio_casa prueba_celular prueba_libreta prueba_memoria_barrio prueba_feria prueba_perro_entorno prueba_paisaje prueba_tareas prueba_ventanilla prueba_desvio_luz
+python3 herramientas/verificar_demo.py --solo prueba_desvio prueba_desvio_indicios prueba_desvio_lectura prueba_desvio_retiro prueba_desvio_alcance prueba_desvio_barrio prueba_desvio_casa prueba_celular prueba_libreta prueba_memoria_barrio prueba_feria prueba_perro_entorno prueba_paisaje prueba_tareas prueba_ventanilla prueba_interior prueba_desvio_luz
 ```
 
 ## Recorrido de la 2.9.0
@@ -36,7 +36,7 @@ Elegí **Empezar** para ver el episodio. La exploración libre deja afuera las v
 
 - Abrí la libreta con **Tab**. Cambiá entre pendientes y notas personales con **←** y **→**. Abrí el mapa con **M**. Con letra muy grande, comprobá que la última línea siga dentro del papel.
 - Camino al kiosco, leé los pedidos de miel, el menú de picadas y los avisos de FM Pampa Adentro. El objetivo tiene que seguir siendo llevar las fotos. Volvé de noche a la puerta del club para hablar con Tito.
-- Después de hablar con Rubén, consultá el libro rojo y el monitor de la caja. Repetí en orden inverso. Al abrir la cinta tiene que aparecer el surtidor a las 17:15. Cambiá de toma con las flechas o la rueda. Usá **R** para pasar al vivo y regresar a la misma toma. Cerrá y reabrí el monitor. La ventanilla debe habilitarse recién después de revisar el libro y las dos imágenes de la mañana.
+- Después de hablar con Rubén, consultá la planilla roja colgada detrás de la caja y el monitor de la pared. Repetí en orden inverso. Al abrir la cinta tiene que aparecer el surtidor a las 17:15. Cambiá de toma con las flechas o la rueda. Usá **R** para pasar al vivo y regresar a la misma toma. Cerrá y reabrí el monitor. La ventanilla debe habilitarse recién después de revisar la planilla y las dos imágenes de la mañana.
 - Guardá después de la visita al surtidor 2 y retomá. La grabación debe conservar la camioneta y la patente VDL 731. Si el archivo es anterior a la 2.7 y no tiene imagen, la pista se puede leer igual.
 
 ## Dos vueltas para contrastar decisiones

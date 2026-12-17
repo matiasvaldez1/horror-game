@@ -14,10 +14,10 @@ const TELEFONO := Vector3(-5.085, 0, -2.85)
 ## Lo que solo se mira o se prueba: id → [posición, tamaño]. Los que se repiten llevan varias áreas.
 const COSAS := {
 	"ut_gondola":
-	[[Vector3(-1.285, .7, .392), Vector3(.08, 1.2, .56)], [Vector3(-1.285, .7, -1.401), Vector3(.08, 1.2, .56)]],
+	[[Vector3(-1.24, .75, .392), Vector3(.06, 1.3, .7)], [Vector3(-1.24, .75, -1.401), Vector3(.06, 1.3, .7)]],
 	"ut_freezer": [[Vector3(4.286, 1.13, -1.997), Vector3(1.2, .06, 2.45)]],
 	"ut_arbolitos": [[Vector3(1.48, 1.47, 1.75), Vector3(.1, .22, .42)]],
-	"ut_golosinas": [[Vector3(.6, 1.155, 1.77), Vector3(.76, .08, .27)]],
+	"ut_golosinas": [[Vector3(.16, 1.155, 1.77), Vector3(.64, .08, .27)]],
 	# Solo el último paño: la hoja del frente se guarda detrás del de la izquierda y el primero de la derecha
 	# tiene la ventanilla.
 	"ut_vidriera": [[Vector3(3.575, 1.44, -4), Vector3(2.85, 1.9, .3)]],

@@ -161,7 +161,7 @@ func build(juego, objetos):
 	yerba = o.nuevo(
 		"yerba",
 		Copy.t("objeto.paquete_yerba"),
-		Vector3(.62, 1.014, 2.42),
+		Vector3(-.04, 1.014, 2.42),
 		"caja",
 		Vector3(.11, .2, .07),
 		"#d8c85a",

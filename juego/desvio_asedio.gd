@@ -7,7 +7,8 @@ const ID := "hombre"
 const HOJA := Vector3(1.25, 1.5, 4.9)
 const UMBRAL := Vector3(9.18, 0., 2.)
 const ENTRADA := [UMBRAL, Vector3(7.3, 0, 2.1), Vector3(5.6, 0, 2.55), Vector3(4.35, 0, 2.56)]
-const CAJA := [Vector3(2.6, 0, 3.28), Vector3(1.25, 0, 4.12)]
+# Se para frente a la mesada del mate, de cara a la planilla: más cerca, la mesada le traba los pies.
+const CAJA := [Vector3(2.6, 0, 3.28), Vector3(1.25, 0, 3.85)]
 # Del lado de la punta del mostrador se abren dos corredores. Los giros se
 # hacen acá para que no atraviese la góndola al seguir un ruido.
 const ESQUINA := Vector3(2.72, 0, 2.55)

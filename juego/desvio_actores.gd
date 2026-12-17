@@ -339,7 +339,7 @@ func _chofer() -> Vector3:
 
 func _camino(llegada := false) -> Array:
 	if llegada and _visita == "amenaza":
-		return [Vector3(3.96, 0, -7.49), Vector3(2.62, 0, -5.91), Vector3(.1, 0, -5.3), PANO]
+		return [Vector3(3.96, 0, -7.49), Vector3(2.62, 0, -5.91), PANO]
 	if _visita in A_CARGAR:
 		if _visita == "clio":
 			return [Vector3(3.81, 0, -7.44), Vector3(3.65, 0, -6.75), _destino()]
@@ -746,7 +746,7 @@ func _process(dt: float):
 				estado = "al_vidrio" if _visita == "amenaza" else "camina"
 				_reloj = 0
 				var apuro: float = j.clima.intensidad if _id != "hombre" else 0.
-				var paso: float = {"ruben": 2.25, "clio": 1.88, "matrimonio": 1.28, "amenaza": 1.26}.get(_visita, 1.52)
+				var paso: float = {"ruben": 2.25, "clio": 1.88, "matrimonio": 1.28, "amenaza": 1.4}.get(_visita, 1.52)
 				_gente.andar(_id, _camino(true), paso, -.65 if _visita in A_CARGAR else 0.0, apuro)
 				_gente._actores[_id].area.collision_layer = 0
 		"espera":

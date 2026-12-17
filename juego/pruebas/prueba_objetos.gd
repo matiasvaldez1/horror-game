@@ -416,7 +416,8 @@ func ejecutar():
 					% [id, h.global_position.x, h.global_position.y, h.global_position.z]
 				)
 			)
-			await mirar(Vector3(x, .02, 1.75), h.global_position)
+			# Si cayó para atrás, a los pies, Nico da un paso atrás para verla (como cualquiera).
+			await mirar(Vector3(x, .02, maxf(1.75, h.global_position.z + .6)), h.global_position)
 			verificar(j.blanco == h, "%s se vuelve a apuntar desde el frente, vi %s" % [id, str(j.blanco)])
 			tecla(KEY_E)
 			verificar(o.mano == h, "volver a agarrar %s" % id)

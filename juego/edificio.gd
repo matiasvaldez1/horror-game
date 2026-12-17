@@ -280,10 +280,13 @@ func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String,
 	g.fundir(hoja)
 	# Burletes en las dos jambas y umbral de aluminio: la hoja corre por fuera del muro y por la rendija
 	# que quedaba entre su canto y el marco se veía la noche de costado (y el piso de afuera por abajo).
+	# El burlete va del marco hasta medio milímetro adentro del canto de la hoja: con una luz de dos
+	# milímetros, de costado se veía una raya de noche a todo lo alto de la jamba.
 	var mitad := .0425 if tipo == "vidrio" else .0575
-	var burlete := signf(hoja.position.z) * (absf(hoja.position.z) - mitad - .0175)
+	var hasta := absf(hoja.position.z) - mitad + .0005
+	var burlete := signf(hoja.position.z) * (hasta + .03) * .5
 	for x in [0.0, ancho]:
-		g.box(base, Vector3(x, 1.18, burlete), Vector3(.05, 2.3, .03), MARCO)
+		g.box(base, Vector3(x, 1.18, burlete), Vector3(.05, 2.3, hasta - .03), MARCO)
 	if tipo == "vidrio":
 		g.box(base, Vector3(centro, .011, hoja.position.z), Vector3(ancho + .04, .022, .2), "#8f948f")
 	var a = g.action(

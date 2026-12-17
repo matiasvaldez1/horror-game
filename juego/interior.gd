@@ -348,6 +348,10 @@ func cajon_x(n: int) -> float:
 	return MOSTRADOR_X.x + (MOSTRADOR_X.y - MOSTRADOR_X.x) / CAJONES * (n + .5)
 
 
+## Centro del exhibidor de golosinas sobre la tapa del mostrador (utileria.gd ut_golosinas).
+const GOLOSINAS := Vector3(.16, 1.07, 1.774)
+
+
 func _counter() -> void:
 	var cx := (MOSTRADOR_X.x + MOSTRADOR_X.y) * .5
 	var largo := MOSTRADOR_X.y - MOSTRADOR_X.x
@@ -365,9 +369,10 @@ func _counter() -> void:
 	# Frente visto por el cliente.
 	_b(-0.45, 0.62, 1.618, 1.62, 0.32, 0.014, "#224858")
 	_text(Copy.t("cartel.caja_efectivo"), -0.45, 0.62, 1.605, 1.42, "#ffe9a5", PI)
-	# Exhibidor de golosinas, más corto: tiras de pastillas y obleas, con la marca impresa arriba. Deja libre
-	# el tramo del fijo, donde queda el sobre de las fotos.
-	_b(0.6, 1.07, 1.774, 0.72, 0.115, 0.252, "#782e20")
+	# Exhibidor de golosinas, más corto y corrido hacia la caja: tiras de pastillas y obleas, con la marca
+	# impresa arriba. Deja libre el tramo del fijo, donde queda el sobre de las fotos, y no lo tapa desde la
+	# puerta.
+	_b(GOLOSINAS.x, 1.07, GOLOSINAS.z, 0.6, 0.115, 0.252, "#782e20")
 	var tiras := [
 		"tira_bueldent",
 		"tira_toplain",
@@ -378,8 +383,8 @@ func _counter() -> void:
 		"tira_rodesio",
 		"tira_mogol"
 	]
-	for j in 11:
-		var x := 0.285 + j * 0.063
+	for j in 9:
+		var x := GOLOSINAS.x - 0.252 + j * 0.063
 		var tira: String = tiras[(j * 3) % tiras.size()]
 		_item(Vector3(x, 1.149, 1.77), Vector3(0.051, 0.057, 0.205), g.marca(tira).color)
 		_etiqueta(Vector3(x, 1.1785, 1.77), Vector2(0.049, 0.2), tira, 0.0, -PI / 2)
@@ -650,6 +655,10 @@ const GONDOLA_ESPESOR := .03
 ## Paso entre los quince lugares de un estante y distancia del centro del envase al eje de la góndola.
 const GONDOLA_PASO := .19
 const GONDOLA_ADENTRO := .165
+## Punta de góndola (cabecera) que da al pasillo de la puerta: espesor, alto y fondo.
+const CABECERA := .1
+const CABECERA_ALTO := 1.42
+const CABECERA_FONDO := .74
 
 
 ## Base de un lugar de góndola (centro del envase apoyado en el estante): lugar i (0 a 14), estante j,
@@ -695,15 +704,19 @@ func _gondolas() -> void:
 					if (z > 0 and face == -1 and j == 1) or (z < 0 and face == 1 and j == 2):
 						continue
 					_poner(piezas(fila[floori(i / 3.0)], base, face, _rng))
-		_b(punta + .015, 0.64, z, 0.041, 1.2, fondo + .01, "#966637")
+		# Punta de góndola: más ancha que los estantes y con el copete de la oferta arriba. Tapa la vista a lo
+		# largo del pasillo desde la punta del mostrador (desvio_asedio.gd: agachado entre las góndolas, el
+		# hombre no lo ve).
+		var cara := punta + CABECERA - .005
+		_b(cara - CABECERA * .5, CABECERA_ALTO * .5, z, CABECERA, CABECERA_ALTO, CABECERA_FONDO, "#966637", true)
 		# Cada cabecera con su oferta: la misma promo dos veces delata el decorado.
 		var cartel: Array = (
 			[Copy.t("cartel.papas_2_x"), "#b3391a", "#ffecae"]
 			if z > 0
 			else [Copy.t("cartel.galletitas_3_x"), "#1f5a96", "#fff4d6"]
 		)
-		_b(punta + .045, 0.74, z, 0.021, 0.56, 0.46, cartel[1])
-		_text(cartel[0], punta + .065, 0.755, z, 0.42, cartel[2], PI / 2)
+		_b(cara + .0105, 0.8, z, 0.021, 0.56, 0.5, cartel[1])
+		_text(cartel[0], cara + .0305, 0.815, z, 0.44, cartel[2], PI / 2)
 	_b(-3.63, 2.565, -3.69, 2.365, 0.423, 0.05, "#efb94c")
 	_text(Copy.t("cartel.alfajores_2_x"), -3.63, 2.57, -3.656, 2.115, "#9d2414")
 
