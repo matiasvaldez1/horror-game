@@ -15,7 +15,7 @@ extends SceneTree
 ## (fuentes de audio) y `rigidos` (RigidBody3D) por vista.
 ## Con --presupuesto sale con código 1 si alguna vista pasa los topes de PRESUPUESTO, si un tirón pasa
 ## TIRON_MAX o si el peor cuadro de un cambio de etapa pasa ETAPA_MAX.
-## Orden: carga y portada; barrido de las 21 etapas desde la carga limpia (como las salta el panel F1, con
+## Orden: carga y portada; barrido de las 22 etapas desde la carga limpia (como las salta el panel F1, con
 ## la historia corriendo: lo que compila en pleno juego aparece acá); se recarga la escena y se miden las
 ## vistas en modo Explorar, el salto de las 03:12 y el relámpago.
 const Ruta = preload("res://medicion/desvio_dev.gd")

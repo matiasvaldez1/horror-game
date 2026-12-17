@@ -888,6 +888,9 @@ func _falta_tanque() -> String:
 ## La tercera vuelta de una pista: quien está en la caja lo dice en voz alta y, si
 ## nadie puede ayudar, se recuerda dónde mirar. En el clímax no hay empujones.
 func _empujon() -> String:
+	# En el turno la vuelta repite la próxima tarea concreta de la lista, no el título.
+	if paso == "limpiar" and tiempo_paso >= 50.:
+		return _ayuda_turno()
 	if tiempo_paso < 96. or despedida != "" or fase in ["amenaza", "decision", "salida"]:
 		return ""
 	if paso == "sobre":

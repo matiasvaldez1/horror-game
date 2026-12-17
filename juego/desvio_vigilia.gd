@@ -176,8 +176,9 @@ func _mover(dt: float):
 	j.sonido.acelerar_visita(_motor, _velocidad, false)
 	if _avance >= _largo:
 		_estacionar()
-		# El silencio de golpe: el motor se corta y las luces quedan prendidas.
+		# El silencio de golpe: el motor se corta, las luces quedan prendidas y hasta el viento para.
 		j.sonido.play_fx("freno", auto.position)
+		j.clima.silencio(9.)
 
 
 # Sin que nadie lo vea, el auto ya no está. Si Nico no le saca los ojos de encima,
@@ -186,6 +187,7 @@ func _partir(dt: float):
 	var mira: bool = j.nico.cam.is_position_in_frustum(auto.global_position + Vector3.UP * .8)
 	if not mira or not auto.is_visible_in_tree():
 		_desaparecer()
+		j.clima.silencio(7.)
 		return
 	_visto += dt
 	if _visto >= 20. and not (_rodar and _rodar.is_valid()):

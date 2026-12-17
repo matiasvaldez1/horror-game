@@ -73,7 +73,7 @@ Sergio lo dejó junto al teléfono del shop.
 
 > Tercera vuelta de la pista, si pasó más de minuto y medio sin encontrar el sobre.
 `encargo.sergio_sobre`
-Sergio · El sobre, Nico. Está atrás de la caja, al lado del teléfono. Marrón, grandote.
+Sergio · El sobre, Nico. Atrás de la caja, al ladito del teléfono, ¿viste? Marrón, grandote.
 
 `encargo.objetivo_ir_al_kiosco`
 Llevá las fotos a Elvira. Seguí la banquina a la derecha y doblá en El Tala. [M] Mapa
@@ -837,7 +837,7 @@ Mantené clic para trapear
 Trapeador mojado
 
 `tareas.lectura_medidor`
-{tanque} · {nivel} m. Me lo anoté en la mano. Falta pasarlo a la planilla azul del depósito.
+{tanque} · {nivel} m. Falta pasarlo a la planilla azul del depósito.
 
 `tareas.trapeador_estaba_seco`
 El trapeador estaba seco. Tenía que mojarlo en el balde.
@@ -1094,10 +1094,10 @@ Falta el tanque de {tanque}. La otra tapa está al lado.
 
 > Tercera vuelta de la pista. Sergio sigue en la caja hasta el relevo.
 `relevo.sergio_tapas`
-Sergio · Las tapas, Nico. La verde y la amarilla, en el piso al lado del baño. Se levantan con la mano.
+Sergio · Las tapas, Nico. La verde y la amarilla, en el piso al ladito del baño. Se levantan con la mano, nomás.
 
 `relevo.sergio_planilla`
-Sergio · La planilla azul está colgada en el depósito, entrando a la izquierda. Pasá los dos números.
+Sergio · La planilla azul está colgada en el depósito, entrando a la izquierda. Pasá los dos números, ¿viste?
 
 `registro_camioneta.accion_leer_patente`
 Anotar la patente de la camioneta

@@ -29,7 +29,9 @@ Elegí **Empezar** para ver el episodio. La exploración libre deja afuera las v
 - Abrí el celular con **C**, contestá el mensaje de mamá, salí y continuá. Entrá a Enviados. Después de las doce de la noche, el historial se puede consultar aun sin señal.
 - En Los Talas, escuchá la chata y hablá con Aníbal al detenerse. Revisá el frasco de miel, probá la picada, dales maíz a las gallinas y volvé a hablar con el abuelo después de jugar con el nieto.
 - Después de la cabina, entrá a la casa frente a la plaza antes de volver a la estación. Probá otra vuelta sin almorzar. Compará las anotaciones personales, el mensaje de las 21:35 y el epílogo.
-- Probá las guías encendidas y apagadas. Mojá el trapeador, limpiá, medí ambos tanques en distinto orden y retomá a mitad del trabajo. Usá la planilla azul para pasar las medidas.
+- Probá las guías encendidas y apagadas. Mojá el trapeador, limpiá, medí ambos tanques en distinto orden y retomá a mitad del trabajo. Usá la planilla azul para pasar las medidas. Con un solo tanque medido, el objetivo tiene que nombrar el que falta; quieto un minuto y medio, Sergio dice dónde están las tapas.
+- **00:13.** Enderezá la flecha sin mirar el barro: la noche sigue igual y las huellas quedan como opcionales en Pendientes. Volvé al playón con el auto parado en el dos, buscá el libro rojo y salí: el auto ya no está y no se oyó el motor. Revisá la cámara, después tomá un mate, un café, una birra, agua o un pucho afuera. Repetí sin tocar nada: quedate mirando el auto (se va rodando sin luces) y, en otra vuelta, no vuelvas del cruce. En todos los casos el fijo suena antes de los siete minutos.
+- Corré `python3 herramientas/verificar_demo.py --solo prueba_trabas`: recorre cada tramo con alguien que no hace nada, se va lejos o toca todo lo que tiene cerca, y falla si un objetivo queda vacío o pasan más de 100 segundos sin pista.
 - Desde el mismo lugar compará la tarde, la tormenta y el asedio. El efecto de cinta debe dejar legibles los textos. Controlá que el perro no tape diálogos ni repita el quejido en cada relámpago.
 
 ## Libreta, barrio y cámara

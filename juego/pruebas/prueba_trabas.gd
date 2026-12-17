@@ -134,6 +134,37 @@ func despistado(fila: Array) -> bool:
 	return cambio
 
 
+## El que toca todo lo que tiene cerca, en cualquier orden, sin leer nada. Después
+## se queda quieto: el objetivo no puede quedar vacío y la pista tiene que volver.
+func manoseo(i: int):
+	saltar(i)
+	var fila: Array = DesvioDev.ESCENAS[i]
+	var zonas := []
+	for a in get_nodes_in_group("interactivos"):
+		if a.is_inside_tree() and a.collision_layer != 0 and a.global_position.distance_to(j.nico.position) < 9.:
+			zonas.append(a)
+	zonas.sort_custom(func(x, y): return str(x.get_meta("id", "")) < str(y.get_meta("id", "")))
+	var tocadas := 0
+	for a in zonas:
+		if not is_instance_valid(a) or not a.is_inside_tree() or a.collision_layer == 0:
+			continue
+		soltar_pantallas()
+		j.blanco = a
+		j.pista()
+		j.usar(a)
+		tocadas += 1
+		tiempo(.5)
+	if j.objetos.mano:
+		j.objetos.soltar(false)
+	soltar_pantallas()
+	olvidar()
+	tiempo(90)
+	soltar_pantallas()
+	ver(d.final != "" or d.meta() != "", "objetivo vacío después de tocar todo en " + fila[2])
+	ver(d.final != "" or vistos.size() >= 1, "sin pista después de tocar todo en " + fila[2])
+	print("%-12s tocó %d  ->  %s/%s" % [fila[2], tocadas, d.fase, d.paso])
+
+
 func probar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
@@ -155,6 +186,9 @@ func probar():
 		saltar(i)
 		ver(d.fase == fila[0] and d.paso == fila[1], "salto a " + fila[2])
 		despistado(fila)
+		# En el turno la pista baja a la tarea concreta, no repite el título de la lista.
+		if fila[1] == "limpiar":
+			ver(vistos.has(Copy.t("libreta.bolsas")), "el turno nombra la próxima tarea")
 	# 2. El tramo del bug: la flecha enderezada sin mirar las huellas, y Nico lejos de todo.
 	saltar(DesvioDev.ESCENAS.find(["comprobar", "revisar", "Desvío", "Cruce"]))
 	usar("desvio_cartel")
@@ -231,6 +265,15 @@ func probar():
 			break
 		tiempo(1)
 	ver(d.elenco.listo(), "la familia estaciona cuando Nico se corre")
+	# 8. Toca todo lo que tiene a mano en los tramos con más cosas cerca.
+	for fila in [
+		["manana", "sergio", "Sergio", "Sergio"],
+		["turno", "limpiar", "Tareas", "Caja"],
+		["relevo", "tanques", "Tanques", "Depósito"],
+		["comprobar", "luces", "Luces", "Cruce"],
+		["llamada", "atender", "Llamada", "Teléfono"],
+	]:
+		manoseo(DesvioDev.ESCENAS.find(fila))
 	print("Peor silencio sin pista: %.0f s" % peor_total)
 	await j.apagar_audio_de_prueba()
 	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
