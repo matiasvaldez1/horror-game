@@ -2,7 +2,7 @@ extends Node
 ## El almuerzo queda de paso entre la llamada y el regreso al trabajo.
 ## La casa no cambia la misión principal, tampoco al cargar o salir a mitad de la charla.
 const Copy = preload("res://copy.gd")
-const PLANTA := Rect2(37., 71.5, 8., 7.)
+const PLANTA := preload("res://hogar.gd").PLANTA
 const MAMA := "casa_mama"
 var j
 var d

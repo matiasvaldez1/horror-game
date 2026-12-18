@@ -1,6 +1,8 @@
 extends Node3D
 ## Casa baja de chapa frente a la plaza. El frente (+Z local) mira al este.
 const Copy = preload("res://copy.gd")
+## La planta de la casa en el mundo: lo que queda adentro cuenta como interior (turno, afueras y audio).
+const PLANTA := Rect2(37., 71.5, 8., 7.)
 const AZUL := "#416964"
 const CREMA := "#dfce9d"
 const MADERA := "#68422f"
