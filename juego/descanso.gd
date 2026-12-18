@@ -196,7 +196,7 @@ func entrada(event: InputEvent) -> bool:
 
 ## La foto de la billetera sólo se saca sentado, con las manos libres y en El Desvío.
 func _billetera_a_mano() -> bool:
-	return _t >= 1.0 and not j.objetos.mano and j.desvio.activo and j.desvio.pasado != null
+	return j.heredada and _t >= 1.0 and not j.objetos.mano and j.desvio.activo and j.desvio.pasado != null
 
 
 func pista(texto: String) -> String:
