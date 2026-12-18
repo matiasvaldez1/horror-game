@@ -1,5 +1,9 @@
 """Regresión local. Desde la raíz, python3 herramientas/verificar_demo.py [--solo prueba_mate prueba_desvio].
 
+Mientras conviven los dos directores (turno.gd), --campana desvio o --campana dias elige con cuál corren las
+pruebas de mundo; sin la opción corre la de turno.CAMPANA. Las pruebas de una trama fijan la suya (la marca
+tn_campana del árbol) y no dependen de la opción. Hay que correrla con los dos valores.
+
 Imprime cuánto tardó cada prueba y avisa desde los 300 s (el tope es 600): la que se acerca se parte, no
 se recorta. Una prueba que todavía espera a su dueño se declara pendiente con una línea
 «PENDIENTE <paquete>: <qué falta>» (con print o con push_warning) y sale con 0: no cuenta como fallo y
