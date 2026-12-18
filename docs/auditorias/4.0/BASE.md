@@ -23,7 +23,7 @@ Mac M4 Pro, Godot 4.6.3, Compatibility (OpenGL 4.1 sobre Metal), ventana de 1152
 | `combos_*.csv` | enchufada | 1,7 a 4,6 de media |
 | `*_bateria.csv` | batería y bajo consumo | 0 a 3 |
 
-- **La máquina no estuvo sola.** Los otros paquetes de la 4.0 corrían sus pruebas al mismo tiempo. Las llamadas de dibujo no dependen de eso; los tiempos sí. Una primera corrida de `base_alta` enchufada, con siete Godot ajenos arrancando, dio `regreso` 148 ms, `ruben` 70 y `decision` 69 (su carga de Empezar tardó 8,4 s en vez de 4,6): se descartó y se repitió. La que quedó guardada es la segunda.
+- **La máquina no estuvo sola.** Los otros paquetes de la 4.0 corrían sus pruebas al mismo tiempo. Las llamadas de dibujo no dependen de eso; los tiempos sí. Una primera corrida de `base_alta` enchufada dio `regreso` 148 ms, `ruben` 70 y `decision` 69 con la máquina cargada por pruebas ajenas (su Empezar tardó 8,4 s en vez de 4,6, con un cuadro de 723 ms): se repitió, y la que quedó guardada es la segunda. Son dos corridas y elegí la limpia; la otra no está en el repositorio.
 - Media sesión se midió a batería y en bajo consumo, antes de que enchufaran la Mac. Esos CSV quedan con el sufijo `_bateria`: sirven para comparar con lo que se mida en esas condiciones, no con los enchufados. Ahí todo tarda alrededor de 1,4 veces más.
 - Tres corridas se perdieron y se repitieron: una se colgó sin dibujar hasta el `alarm`, otra salió marcada inválida (la ventana dejó de dibujar a mitad) y a otra la cerraron desde afuera al arrancar. Para las dos primeras lo más probable es otra ventana encima: varios paquetes abren ventanas del mismo tamaño en el centro de la pantalla. Correr con `--position 60,120` ayuda, pero una de las dos pasó igual.
 - Nada de esto se midió en Windows.
@@ -183,7 +183,7 @@ En el formato de seis columnas que propone el plan técnico, `[sol, alumbrado, f
 | Apagón y dos focos | `[no, no, no, no, sí, sí]` | Sólo los miradores de afuera, si Julián proyecta afuera. |
 
 - **Dos** si la linterna de Julián no proyecta en ningún lado, que es además todo lo que necesita la calidad Baja. **Cuatro** con la sombra afuera. La hipótesis del plan («alcanzan dos») acertó el número por otro camino: no contaba el apagón solo y contaba el foco con sombra como uno.
-- **Ninguno para la noche normal.** «Alumbrado y foco» y «alumbrado, foco y rayo» ya están. Lo que falta ahí es un mirador desde la caja hacia el salón, que hoy no existe: cuesta ocho cuadros de carga y se lleva el resto de 15 ms y los 40 del primer relámpago.
+- **Ninguno para la noche normal.** «Alumbrado y foco» y «alumbrado, foco y rayo» ya están. Lo que falta ahí es un mirador desde la caja hacia el salón, que hoy no existe: cuesta ocho cuadros de carga y debería llevarse el resto de 15 ms y los 40 del primer relámpago (no lo probé).
 - **Ninguno para el corte si la luz de emergencia no proyecta sombra.** Sin sombra, lo que alumbra es «alumbrado», que ya está, y lo que queda a oscuras es «apagón». Con sombra son dos ánimos más (emergencia, y emergencia con un foco).
 - **Ninguno con alumbrado y el foco con sombra, si se evita por diseño**: la sombra de la linterna de Julián se prende sólo con la red caída. Si alguna vez convive con los tubos son dos ánimos más y, encima, 209 llamadas.
 - **El elenco tiene que estar en el dibujo de cada ánimo.** Julián, Camila y el perro son materiales que el recorrido de hoy no ve con un foco encima.
@@ -201,7 +201,7 @@ La regla estaba escrita: si el salón pasa de 800 llamadas con el foco barriendo
 | A las 03:12, con la trama de hoy | 845 | 850 | **896** |
 | Pelado (modo Explorar) | 717 | 720 | 767 |
 
-- **896 contra 800** (903 a batería), con picos de 942 en la vista. Pasa también el tope de 900 que tienen hoy todas las vistas del shop.
+- **896 contra 800**, con picos de 942 en la vista. Queda a 4 del tope de 900 que tienen hoy las vistas del shop, y a batería lo pasó (903).
 - El salón pelado daría 767 y entraría por 33. No alcanza para decidir que sí: el sábado el salón no va a estar pelado (Julián, la tele, las cosas de Nico, la utilería del acecho), y el pico de la vista ya toca 831.
 - La sombra adentro obliga a compilar dos combinaciones más en todos los materiales del salón (187 ms cada una la primera vez) y en Baja no existe: el sigilo tiene que leerse sin ella de todos modos.
 - No se pierde nada de juego: la góndola de 1,25 m tapa por geometría con el foco a la altura de la mano, y la detección va por rayo.
