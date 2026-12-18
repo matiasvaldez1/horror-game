@@ -249,6 +249,10 @@ var _proximo_vecino := 0.0
 var _proximo_trueno := 0.0
 var _truenos := 0
 var _sobresalto := 0.0
+## Lo que notó (perro.notar): hacia dónde mira y cuánto le queda.
+var _notado := Vector3.ZERO
+var _notar_t := 0.0
+var _proximo_grunido := 0.0
 var _caricias := 0
 var _sabe_nombre := false
 var _voces: Array[AudioStreamPlayer3D] = []
@@ -2133,6 +2137,23 @@ func ladrar_hacia(pos: Vector3, veces: int):
 		_acercarse_al_foco()
 
 
+## Algo que Chiquito nota antes que Nico (animales.gd): mira hacia `pos` con las orejas paradas un rato.
+## Con `presencia` (alguien que no se ve) además gruñe bajito. No ladra, no camina, no cambia el modo ni suelta
+## lo que lleva: los ladridos son de la historia (ladrar_hacia). Devuelve si lo notó.
+func notar(pos: Vector3, presencia := false) -> bool:
+	if not visible_en_historia or _modo == "oculto" or _en_boca or _caricia > 0.0 or estado == "ladrar":
+		return false
+	if raiz.position.distance_to(_plano(pos)) > 40.0:
+		return false
+	_notado = pos
+	_notar_t = 5.0 if presencia else 3.0
+	_alerta = maxf(_alerta, _notar_t)
+	if presencia and _tiempo >= _proximo_grunido:
+		_proximo_grunido = _tiempo + 20.0
+		_voz("grunido", cabeza.global_position)
+	return true
+
+
 func _acercarse_al_foco():
 	var destino := _plano(_foco)
 	if destino.distance_to(raiz.position) > 9.0:
@@ -2443,6 +2464,9 @@ func simular(dt: float):
 		return
 	_entorno(dt)
 	_pensar(dt)
+	if _notar_t > 0.0:
+		_notar_t -= dt
+		_mirar = _notado if _notar_t > 0.0 else null
 	_andar(dt)
 	_cuerpo(dt)
 	_patas(dt)
