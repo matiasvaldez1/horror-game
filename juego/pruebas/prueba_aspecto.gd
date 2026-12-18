@@ -76,6 +76,21 @@ func ejecutar():
 	verificar(a.look == Aspecto.POR_DEFECTO, "un look desconocido no volvió al de fábrica")
 	j.ajustes.cambiar("aspecto", Aspecto.POR_DEFECTO)
 
+	# La barra de intensidad escala el filtro final: de fábrica un escalón abajo del diseño, en cero nada.
+	var grano: float = Aspecto.LOOKS[Aspecto.POR_DEFECTO].grano
+	verificar(j.ajustes.valores.filtro == Aspecto.INTENSIDAD, "Ajustes sin la intensidad de fábrica")
+	var puesto: float = a.filtro.mat.get_shader_parameter("grano")
+	verificar(is_equal_approx(puesto, grano * Aspecto.INTENSIDAD / 100.), "grano de fábrica: %.4f" % puesto)
+	j.ajustes.cambiar("filtro", 0)
+	a.elegir("Cinta")
+	for clave in ["grano", "vineta", "fuerza", "sangrado", "renglones", "tramado"]:
+		verificar(is_zero_approx(a.filtro.mat.get_shader_parameter(clave)), "intensidad 0 deja " + clave)
+	a.elegir("")
+	j.ajustes.cambiar("filtro", 100)
+	verificar(is_equal_approx(a.filtro.mat.get_shader_parameter("grano"), grano), "intensidad 100 no es el diseño entero")
+	j.ajustes.cambiar("filtro", Aspecto.INTENSIDAD)
+	verificar(j.ajustes.cifras.filtro.text == "%d%%" % Aspecto.INTENSIDAD, "la barra no muestra su valor")
+
 	# La calidad: Baja apaga el aire y achica la vista sobre la del look.
 	j.ajustes.calidad("Baja")
 	await cuadros(2)

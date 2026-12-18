@@ -22,7 +22,7 @@ uniform float radio = 0.5;
 uniform int pares = 16;
 uniform float bruma = 0.0;
 uniform vec3 color_bruma : source_color = vec3(0.1, 0.14, 0.17);
-uniform float espesor = 0.8;
+uniform float espesor = 0.5;
 uniform vec2 deriva = vec2(0.0);
 uniform vec4 claro = vec4(0.0, -8.0, 16.0, 44.0);
 uniform float foco = 0.0;
@@ -46,18 +46,22 @@ void fragment() {
 	vec3 p = punto(uv, INV_PROJECTION_MATRIX);
 	float lejos = -p.z;
 	float sombra = 0.0;
-	if (oclusion > 0.0 && lejos < 26.0) {
+	if (oclusion > 0.0 && lejos < 30.0) {
 		// Pares de muestras opuestas. Sobre un plano, visto con el ángulo que sea, las dos mitades de
 		// un par se cancelan: no hace falta la normal y una pared lisa nunca se ensucia sola. Lo que
 		// queda es lo que se cierra sobre el punto: un rincón, un zócalo, el pie de una cosa.
+		// Dos escalas intercaladas: la corta marca el contacto y la larga, el rincón del cuarto, el
+		// alero y lo que queda debajo de un mueble (la luz de relleno que ahí no llega).
 		vec3 v = -normalize(p);
-		float r = min(radio * PROJECTION_MATRIX[1][1] * 0.5 / lejos, 0.11);
-		float tope = radio * radio;
-		float suma = 0.0;
+		float escala = PROJECTION_MATRIX[1][1] * 0.5 / lejos;
+		float corta = 0.0;
+		float larga = 0.0;
 		for (int i = 0; i < pares; i++) {
-			// Dos anillos de ocho rumbos, el segundo corrido medio paso y más corto.
-			float a = (float(i) + 0.25 + 0.5 * float(i / 8)) * 0.3926991;
-			vec2 o = vec2(cos(a) * VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, sin(a)) * r * (i < 8 ? 1.0 : 0.45);
+			bool ancho = (i & 1) == 1;
+			float metros = ancho ? radio * 3.4 : radio;
+			float r = min(metros * escala, ancho ? 0.2 : 0.11);
+			float a = (float(i / 2) + (ancho ? 0.75 : 0.25)) * 6.2831853 / float(pares);
+			vec2 o = vec2(cos(a) * VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, sin(a)) * r;
 			vec3 qa = punto(uv + o, INV_PROJECTION_MATRIX) - p;
 			vec3 qb = punto(uv - o, INV_PROJECTION_MATRIX) - p;
 			float la = dot(qa, qa);
@@ -65,30 +69,35 @@ void fragment() {
 			float ca = dot(qa, v) * inversesqrt(la + 0.000001);
 			float cb = dot(qb, v) * inversesqrt(lb + 0.000001);
 			// Una muestra que cae lejos (otro objeto, el fondo) anula el par.
-			float va = 1.0 - smoothstep(tope * 0.7, tope * 2.4, la);
-			float vb = 1.0 - smoothstep(tope * 0.7, tope * 2.4, lb);
-			suma += max(ca + cb - 0.05, 0.0) * va * vb;
+			float tope = metros * metros;
+			float vale = (1.0 - smoothstep(tope * 0.7, tope * 2.4, la)) * (1.0 - smoothstep(tope * 0.7, tope * 2.4, lb));
+			// De lejos el radio no llega a dos píxeles y las muestras caerían sobre el mismo.
+			vale *= smoothstep(1.5, 4.0, r * VIEWPORT_SIZE.y);
+			float cierra = max(ca + cb - 0.05, 0.0) * vale;
+			corta += ancho ? 0.0 : cierra;
+			larga += ancho ? cierra : 0.0;
 		}
-		// De lejos el radio no llega a dos píxeles y las muestras caerían sobre el mismo: se apaga.
-		float alcance = smoothstep(1.5, 4.0, r * VIEWPORT_SIZE.y) * (1.0 - smoothstep(12.0, 26.0, lejos));
-		sombra = clamp(suma / float(pares) * 1.25 * oclusion, 0.0, 0.6) * alcance;
+		float medio = float(pares) * 0.5;
+		sombra = clamp((corta * 1.2 + larga * 0.95) / medio * oclusion, 0.0, 0.66) * (1.0 - smoothstep(14.0, 30.0, lejos));
 	}
 	float velo = 0.0;
 	if (bruma > 0.0) {
-		// Niebla que se apoya en el suelo: la densidad cae con la altura y se integra a lo largo del rayo.
+		// Niebla que se apoya en el suelo: la densidad cae con la altura y se integra a lo largo del
+		// rayo. Queda en bancos, a la altura de la rodilla: de pie se mira por encima y se la ve
+		// juntarse al fondo, contra el pie de los árboles y de las casas.
 		vec3 ojo = INV_VIEW_MATRIX[3].xyz;
 		vec3 mundo = (INV_VIEW_MATRIX * vec4(p, 1.0)).xyz;
-		float tramo = min(length(p), 110.0);
+		float tramo = min(length(p), 120.0);
 		vec3 rumbo = normalize(mundo - ojo);
 		float y0 = max(ojo.y, 0.0) / espesor;
 		float y1 = max(ojo.y + rumbo.y * tramo, 0.0) / espesor;
 		float dy = y1 - y0;
 		float medio = abs(dy) > 0.02 ? (exp(-y0) - exp(-y1)) / dy : exp(-y0);
-		vec2 donde = (ojo + rumbo * min(tramo, 45.0)).xz;
-		float banco = texture(manto, donde * 0.011 + deriva).r;
+		vec2 donde = (ojo + rumbo * min(tramo, 60.0)).xz;
+		float banco = smoothstep(0.3, 0.75, texture(manto, donde * 0.009 + deriva).r);
 		// Bajo las luces de la estación el piso está tibio y no junta niebla: empieza en la banquina.
 		float campo = smoothstep(claro.z, claro.w, length(donde - claro.xy));
-		velo = min(1.0 - exp(-bruma * campo * tramo * medio * (0.3 + 1.5 * banco * banco)), 0.7);
+		velo = min(1.0 - exp(-bruma * campo * tramo * medio * (0.12 + 1.7 * banco)), 0.5);
 	}
 	// Mirando lo que se tiene en la mano: lo que queda a más de un brazo se apaga.
 	float fondo = foco * smoothstep(0.8, 1.7, lejos) * 0.46;
@@ -114,10 +123,10 @@ void fragment() {
 	float espesor = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 1.5);
 	float cerca = smoothstep(0.5, 3.0, length(VERTEX));
 	float lejos = exp(-length(VERTEX) * 0.022);
-	// El agua que cae cruza la luz: vetas finas que bajan rápido.
+	// El agua que cae cruza la luz: vetas que bajan rápido, sobre un vaho que apenas se mueve.
 	float veta = texture(manto, vec2(mundo.x * 0.83 + mundo.z * 0.61, mundo.y * 0.07 + TIME * 0.9)).r;
 	float vaho = texture(manto, mundo.xz * 0.09 + vec2(TIME * 0.011, mundo.y * 0.05)).r;
-	float aire = carga * (0.55 + 0.9 * vaho) + lluvia * smoothstep(0.52, 0.8, veta) * 0.9;
+	float aire = carga * (0.7 + 0.6 * vaho) + lluvia * smoothstep(0.45, 0.85, veta) * 0.45;
 	ALBEDO = COLOR.rgb * caida * espesor * cerca * lejos * aire;
 }"""
 
@@ -135,8 +144,8 @@ void vertex() {
 	vec4 en_vista = VIEW_MATRIX * vec4(centro, 1.0);
 	en_vista.xy += VERTEX.xy * lado;
 	POSITION = PROJECTION_MATRIX * en_vista;
-	// Más cerca de la lámpara, más luz; titila con el aleteo.
-	brillo = (1.0 - 0.6 * length(orbita) / max(r, 0.001) * 0.5) * (0.6 + 0.4 * sin(t * 23.0));
+	// Titila con el aleteo y se pierde al alejarse de la lámpara.
+	brillo = (1.15 - 0.5 * length(orbita) / max(r, 0.001)) * (0.6 + 0.4 * sin(t * 23.0));
 	brillo *= smoothstep(34.0, 20.0, -en_vista.z) * vuelo;
 }
 void fragment() {
@@ -145,7 +154,7 @@ void fragment() {
 }"""
 
 ## Faroles de afuera con cono: más altos que esto.
-const ALTO_FAROL := 2.8
+const ALTO_FAROL := 1.9
 ## Cada cuánto se copian la energía y el color de las luces a los conos.
 const SEGUIR := .2
 const BICHOS_POR_FAROL := 9
@@ -159,8 +168,8 @@ var mat_cono := ShaderMaterial.new()
 var bichos := MultiMeshInstance3D.new()
 var mat_bicho := ShaderMaterial.new()
 var recorte := OmniLight3D.new()
-## [luz, índice del cono, primer bicho, cuántos bichos, es de adentro].
-var _faroles: Array = []
+## Cada fuente de aire iluminado: su nodo, su luz, su cono y sus motas.
+var _faroles: Array[Dictionary] = []
 var _t := 0.
 var _deriva := Vector2.ZERO
 var _foco := 0.
@@ -203,25 +212,45 @@ func _armar_velo(manto: Texture2D) -> void:
 	add_child(velo)
 
 
-## Un cono por cada luz fija de afuera que cuelga alta, y motas alrededor. Los tubos del shop llevan polvo.
+## Un cono por cada luz fija de afuera (y por cada plafón de la marquesina, que toma la luz de los dos
+## focos que la alumbran) y motas alrededor. Los tubos del shop llevan polvo.
 func _armar_faroles(manto: Texture2D) -> void:
+	# Cada fuente: [nodo que se apaga, luz que da color y energía, boca, alto, ancho, eje, fuerza].
 	var afuera: Array = []
+	var focos: Array = j.playa.luces_marquesina.filter(func(n): return n is OmniLight3D)
+	for n in j.playa.luces_marquesina:
+		if n is MeshInstance3D and not focos.is_empty():
+			var boca: Vector3 = n.global_position
+			var foco: OmniLight3D = focos[0]
+			for f in focos:
+				if f.global_position.distance_to(boca) < foco.global_position.distance_to(boca):
+					foco = f
+			afuera.append([n, foco, boca, boca.y, boca.y * .46, Vector3.DOWN, .55])
 	for raiz in [j.playa, j.afueras]:
 		if raiz == null:
 			continue
 		for n in raiz.get_children():
-			if (n is OmniLight3D or n is SpotLight3D) and not n.shadow_enabled:
-				var p: Vector3 = n.global_position
-				if p.y >= ALTO_FAROL and not j.interior(p):
-					afuera.append(n)
+			if not (n is OmniLight3D or n is SpotLight3D) or n.shadow_enabled or n in focos:
+				continue
+			var p: Vector3 = n.global_position
+			if p.y < ALTO_FAROL or j.interior(p):
+				continue
+			var alto := p.y + .02
+			var ancho := alto * .6
+			var eje := Vector3.DOWN
+			if n is SpotLight3D:
+				# El cono sigue al haz: su eje es hacia donde apunta el foco.
+				eje = -n.global_basis.z
+				alto = minf(n.spot_range, alto / maxf(-eje.y, .25))
+				ancho = alto * tan(deg_to_rad(minf(n.spot_angle, 50.))) * .8
+			afuera.append([n, n, p, alto, ancho, eje, 1. if p.y > 3.5 else .6])
 	var adentro: Array = []
 	for par in j.edificio.tubos_shop:
 		adentro.append(par.foco)
 	var azar := RandomNumberGenerator.new()
 	azar.seed = 61106
-	# Conos.
 	var cono := CylinderMesh.new()
-	cono.top_radius = .07
+	cono.top_radius = .09
 	cono.bottom_radius = 1.
 	cono.height = 1.
 	cono.radial_segments = 14
@@ -236,46 +265,39 @@ func _armar_faroles(manto: Texture2D) -> void:
 	mat_cono.shader = Shader.new()
 	mat_cono.shader.code = CONO
 	mat_cono.set_shader_parameter("manto", manto)
-	# Motas.
-	var total: int = afuera.size() * BICHOS_POR_FAROL + adentro.size() * POLVO_POR_TUBO
 	var mb := MultiMesh.new()
 	mb.transform_format = MultiMesh.TRANSFORM_3D
 	mb.use_colors = true
 	mb.use_custom_data = true
 	mb.mesh = QuadMesh.new()
-	mb.instance_count = total
+	mb.instance_count = afuera.size() * BICHOS_POR_FAROL + adentro.size() * POLVO_POR_TUBO
 	mat_bicho.shader = Shader.new()
 	mat_bicho.shader.code = BICHO
 	var k := 0
 	for i in afuera.size():
-		var l: Light3D = afuera[i]
-		var p: Vector3 = l.global_position
-		var alto := p.y + .02
-		var ancho := alto * .62
-		var base := Basis.IDENTITY
-		if l is SpotLight3D:
-			# El cono sigue al haz: su eje es hacia donde apunta el foco.
-			var eje: Vector3 = -l.global_basis.z
-			alto = minf(l.spot_range, alto / maxf(-eje.y, .25))
-			ancho = alto * tan(deg_to_rad(minf(l.spot_angle, 50.))) * .8
-			base = Basis(Quaternion(Vector3.DOWN, eje))
-		mm.set_instance_transform(i, Transform3D(base * Basis.from_scale(Vector3(ancho, alto, ancho)), p + base * Vector3.DOWN * alto * .5))
+		var f: Array = afuera[i]
+		var p: Vector3 = f[2]
+		var base := Basis.IDENTITY if f[5].is_equal_approx(Vector3.DOWN) else Basis(Quaternion(Vector3.DOWN, f[5]))
+		mm.set_instance_transform(
+			i, Transform3D(base * Basis.from_scale(Vector3(f[4], f[3], f[4])), p + base * Vector3.DOWN * f[3] * .5)
+		)
 		mm.set_instance_color(i, Color.BLACK)
-		_faroles.append([l, i, k, BICHOS_POR_FAROL, false])
+		_faroles.append({"nodo": f[0], "luz": f[1], "cono": i, "mota": k, "motas": BICHOS_POR_FAROL, "fuerza": f[6]})
 		for b in BICHOS_POR_FAROL:
-			mb.set_instance_transform(k, Transform3D(Basis.IDENTITY, p + Vector3.DOWN * .15))
+			mb.set_instance_transform(k, Transform3D(Basis.IDENTITY, p + Vector3.DOWN * .2))
+			# Fase, radio de la vuelta, rapidez y tamaño.
 			mb.set_instance_custom_data(
-				k, Color(azar.randf(), azar.randf_range(.18, .75), azar.randf_range(1.1, 2.6), azar.randf_range(.022, .04))
+				k, Color(azar.randf(), azar.randf_range(.18, .7), azar.randf_range(1.1, 2.6), azar.randf_range(.02, .034))
 			)
 			mb.set_instance_color(k, Color.BLACK)
 			k += 1
 	for l in adentro:
-		_faroles.append([l, -1, k, POLVO_POR_TUBO, true])
+		_faroles.append({"nodo": l, "luz": l, "cono": -1, "mota": k, "motas": POLVO_POR_TUBO, "fuerza": 0.})
 		for b in POLVO_POR_TUBO:
-			var p: Vector3 = l.global_position + Vector3(azar.randf_range(-.5, .5), -.35, azar.randf_range(-.3, .3))
+			var p: Vector3 = l.global_position + Vector3(azar.randf_range(-.5, .5), -.4, azar.randf_range(-.3, .3))
 			mb.set_instance_transform(k, Transform3D(Basis.IDENTITY, p))
 			mb.set_instance_custom_data(
-				k, Color(azar.randf(), azar.randf_range(.35, .8), azar.randf_range(.035, .09), azar.randf_range(.012, .018))
+				k, Color(azar.randf(), azar.randf_range(.35, .8), azar.randf_range(.035, .09), azar.randf_range(.01, .015))
 			)
 			mb.set_instance_color(k, Color.BLACK)
 			k += 1
@@ -315,9 +337,10 @@ func paso(dt: float, m: Dictionary) -> void:
 	mat_velo.set_shader_parameter("vista_px", Vector2(tam))
 	mat_velo.set_shader_parameter("oclusion", fuerza_oclusion * lerpf(.8, 1., m.noche))
 	mat_velo.set_shader_parameter("radio", .55)
-	# La bruma es de la noche y del alba, de afuera, y se carga con la humedad.
-	var bruma: float = m.noche * (1. - m.adentro) * lerpf(.012, .03, m.humedad) * fuerza_bruma
-	mat_velo.set_shader_parameter("bruma", bruma)
+	# La bruma es de la noche, de afuera, y se carga con la humedad. Con sol bajo y calle seca es polvo.
+	var afuera: float = 1. - m.adentro
+	var bruma: float = afuera * (m.noche * lerpf(.035, .07, m.humedad) + m.tarde * (1. - m.noche) * (1. - m.humedad) * .03)
+	mat_velo.set_shader_parameter("bruma", bruma * fuerza_bruma)
 	mat_velo.set_shader_parameter("color_bruma", m.color_bruma)
 	_deriva += Vector2(j.clima.viento.x, j.clima.viento.z) * dt * .0006
 	mat_velo.set_shader_parameter("deriva", _deriva)
@@ -338,23 +361,24 @@ func _seguir(m: Dictionary) -> void:
 	var mm := conos.multimesh
 	var mb := bichos.multimesh
 	# De día el cono no se ve; con lluvia fuerte los bichos se guardan.
-	var cono: float = m.noche * .11
+	var cono: float = m.noche * .1
 	var bicho: float = m.noche * (1. - smoothstep(.25, .7, m.lluvia)) * .9
 	for f in _faroles:
-		var l: Light3D = f[0]
+		var l: Light3D = f.luz
 		var e := 0.
-		if is_instance_valid(l) and l.is_visible_in_tree():
+		if is_instance_valid(l) and is_instance_valid(f.nodo) and f.nodo.is_visible_in_tree() and l.is_visible_in_tree():
 			e = minf(l.light_energy, 3.)
 		var c: Color = l.light_color if e > 0. else Color.BLACK
-		if f[1] >= 0:
-			var tinte := Color(c.r * e * cono, c.g * e * cono, c.b * e * cono)
-			if not mm.get_instance_color(f[1]).is_equal_approx(tinte):
-				mm.set_instance_color(f[1], tinte)
-		var k: float = e * (.5 if f[4] else bicho)
-		var mota := Color(c.r * k, c.g * k, c.b * k)
-		if not mb.get_instance_color(f[2]).is_equal_approx(mota):
-			for b in f[3]:
-				mb.set_instance_color(f[2] + b, mota)
+		if f.cono >= 0:
+			var k: float = e * cono * f.fuerza
+			var tinte := Color(c.r * k, c.g * k, c.b * k)
+			if not mm.get_instance_color(f.cono).is_equal_approx(tinte):
+				mm.set_instance_color(f.cono, tinte)
+		var b: float = e * (bicho if f.cono >= 0 else .45)
+		var mota := Color(c.r * b, c.g * b, c.b * b)
+		if not mb.get_instance_color(f.mota).is_equal_approx(mota):
+			for i in f.motas:
+				mb.set_instance_color(f.mota + i, mota)
 
 
 ## Luz de recorte: detrás y arriba de lo que se mira, del color contrario al del lugar.

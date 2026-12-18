@@ -27,6 +27,7 @@ const INICIAL := {
 	"destellos": false,
 	"estetica": "PS2",
 	"aspecto": Aspecto.POR_DEFECTO,  # gancho de aspecto.gd: el look elegido
+	"filtro": Aspecto.INTENSIDAD,  # gancho de aspecto.gd: intensidad del filtro final
 	"pantalla": false,
 	"silencio": false,
 	"salida": "parlantes",
@@ -896,6 +897,7 @@ func montar():
 	interruptor("lineas", Copy.t("ajustes.lineas"), 80, 374, 460)
 	interruptor("pantalla", Copy.t("ajustes.pantalla_completa"), 80, 416, 460)
 	selector("aspecto", Copy.t("ajustes.aspecto"), 80, 458, 460, Aspecto.LOOKS.keys())  # gancho de aspecto.gd
+	barra("filtro", Copy.t("ajustes.aspecto_intensidad"), 80, 500, 460, 195)  # gancho de aspecto.gd
 	texto(Copy.t("ajustes.movimiento_camara"), 619, 172, 410, 12, GRIS)
 	interruptor("balanceo", Copy.t("ajustes.balanceo_caminar"), 619, 206, 449)
 	barra("intensidad", Copy.t("ajustes.pasos_camara"), 619, 248, 449, 267)

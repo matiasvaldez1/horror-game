@@ -11,12 +11,12 @@ const Escenas = preload("res://escenas_dev.gd")
 
 ## Hora de El desvío, lluvia y vistas [nombre, desde, hacia] de cada tanda.
 const NOCHE := [
-	["1_shop_noche", Vector3(-.55, 1.62, 4.05), Vector3(.4, 1.05, -4)],
+	["1_shop_noche", Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4)],
 	["2_playon_lluvia", Vector3(-3.4, 1.65, -5.4), Vector3(2.6, 1.5, -11.5)],
 	["5_campo_noche", Vector3(-9, 1.65, -27), Vector3(-30, 2.4, -60)],
 ]
 const ATARDECER := [["3_playon_atardecer", Vector3(-6.2, 1.65, -15.5), Vector3(1.5, 2.2, -7)]]
-const TARDE := [["4_calle_tarde", Vector3(52, 1.65, 58), Vector3(38, 1.9, 61)]]
+const TARDE := [["4_calle_tarde", Vector3(50, 1.65, 95), Vector3(51, 1.8, 60)]]
 ## Mariana parada bajo la marquesina y Nico a dos metros.
 const PERSONA := Vector3(-1.6, 0, -8.2)
 
@@ -87,6 +87,9 @@ func hora(id: String, lluvia: float):
 	j.poner_pausa(false)
 	j.hud.hide()
 	j.ui.limpiar()
+	# El mouse de quien esté usando la máquina no mueve la cámara de las capturas.
+	j.set_process_input(false)
+	j.set_process_unhandled_input(false)
 	j.clima.rayos_automaticos = false
 	j.clima._pulsos.clear()
 	j.clima._pendientes.clear()

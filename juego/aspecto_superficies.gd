@@ -29,17 +29,17 @@ void fragment() {
 	float pared = step(cara.y, 0.7);
 	vec2 p = cara.y > 0.7 ? lugar.xz : (cara.x > cara.z ? lugar.zy : lugar.xy);
 	// R: manchones. G: grano. B: chorreaduras, estiradas a lo alto de la pared.
-	float mancha = texture(mugre, p * 0.083 + 0.31).r;
-	float grano = texture(mugre, p * 0.71).g;
+	float mancha = smoothstep(0.28, 0.72, texture(mugre, p * 0.115 + 0.31).r);
+	float grano = texture(mugre, p * 0.83).g;
 	float chorreo = texture(mugre, vec2(p.x * 0.9, p.y * 0.045 + 0.5)).b;
-	float sucio = (0.5 - mancha) * 0.34 + (0.5 - grano) * 0.13;
-	sucio += pared * smoothstep(0.52, 0.86, chorreo) * 0.2;
+	float sucio = (0.5 - mancha) * 0.5 + (0.5 - grano) * 0.2;
+	sucio += pared * smoothstep(0.5, 0.82, chorreo) * 0.3;
 	// Zócalo: la base de las paredes junta tierra; más alto donde el manchón es oscuro.
-	float zocalo = pared * exp(-max(altura, 0.0) / mix(0.16, 0.42, mancha)) * step(altura, 2.0);
-	sucio += zocalo * 0.42;
+	float zocalo = pared * exp(-max(altura, 0.0) / mix(0.5, 0.18, mancha)) * step(altura, 2.5);
+	sucio += zocalo * 0.6;
 	// Lo que mira hacia abajo (cielorrasos, aleros) recibe menos luz de rebote.
 	sucio += abajo * 0.1;
-	sucio = clamp(sucio * fuerza, -0.2, 0.6);
+	sucio = clamp(sucio * fuerza, -0.25, 0.7);
 	// La mugre no es gris: oscurece hacia un pardo, y lo limpio aclara parejo.
 	vec3 tono = sucio > 0.0 ? mix(vec3(1.0), vec3(0.50, 0.44, 0.36), sucio) : vec3(1.0 - sucio * 0.8);
 	ALBEDO = COLOR.rgb * tono;
@@ -54,12 +54,12 @@ const MUGRE_PUEBLO := """ALBEDO = COLOR.rgb * (.75 + .35 * v);
 		// Capa de aspecto: manchones grandes, chorreaduras y zócalo sobre el revoque del pueblo.
 		vec3 cara_a = abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		float pared_a = step(cara_a.y, 0.7);
-		float mancha_a = texture(grano, pared * 0.021 + 0.37).r;
+		float mancha_a = smoothstep(0.45, 0.95, texture(grano, pared * 0.019 + 0.37).r);
 		float chorreo_a = texture(grano, vec2(pared.x * 0.23, pared.y * 0.012 + 0.5)).r;
-		float sucio_a = (0.62 - mancha_a) * mix(0.5, 0.36, pared_a);
-		sucio_a += pared_a * smoothstep(0.66, 0.95, chorreo_a) * 0.22;
-		sucio_a += pared_a * exp(-max(pos.y, 0.0) / mix(0.2, 0.5, mancha_a)) * 0.42;
-		sucio_a = clamp(sucio_a * aspecto_fuerza, -0.16, 0.6);
+		float sucio_a = (0.5 - mancha_a) * mix(0.42, 0.5, pared_a);
+		sucio_a += pared_a * smoothstep(0.7, 0.95, chorreo_a) * 0.3;
+		sucio_a += pared_a * exp(-max(pos.y, 0.0) / mix(0.55, 0.2, mancha_a)) * 0.6;
+		sucio_a = clamp(sucio_a * aspecto_fuerza, -0.25, 0.7);
 		ALBEDO *= sucio_a > 0.0 ? mix(vec3(1.0), vec3(0.52, 0.45, 0.37), sucio_a) : vec3(1.0 - sucio_a * 0.8);
 	}"""
 
@@ -134,7 +134,7 @@ func fuerza(valor: float) -> void:
 func _ruido() -> ImageTexture:
 	var lado := 128
 	var canales: Array[Image] = []
-	for c in [[41106, .012, 4], [41107, .09, 2], [41108, .05, 3]]:
+	for c in [[41106, .022, 4], [41107, .09, 2], [41108, .05, 3]]:
 		var r := FastNoiseLite.new()
 		r.seed = c[0]
 		r.frequency = c[1]
