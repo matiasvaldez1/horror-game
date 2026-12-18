@@ -12,6 +12,8 @@ const DATOS := {
 	"clio": ["BXR 406", "#e4e2d3", .795, 1.84, 1.405, 1.65],
 	"ruben": ["BFA 745", "#8b4938", .98, 2.66, 2.52, .31],
 	"aviso": ["DQB 318", "#254979", .84, 1.96, 1.48, 1.46],
+	# El auto de Nico: un sedán blanco viejo, con chapa de Buenos Aires.
+	"nico": ["CQM 482", "#dcdacb", .83, 2.0, 1.45, 1.38],
 	# 00:13. Un sedán oscuro con la chapa tapada de barro.
 	"noche": ["", "#2c3034", .83, 2.0, 1.45, 1.38],
 }
