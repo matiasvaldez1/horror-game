@@ -3707,19 +3707,22 @@ Shh. Escuchá. Para el lado de las sierras. ¿No oíste nada?
 ¿Qué es eso del lobo?
 
 `cacho.respuesta_lobo`
-En el 98 volcó el camión del circo en la curva de la cantera. Juntaron los monos, el león, todo. Faltó uno. Yo lo vi cruzar el campo. Por eso nadie me cree: porque lo vi yo.
+En el 98 volcó el camión del circo en la curva de la cantera. Juntaron los monos, el león, todo. Faltó uno.
+Yo lo vi cruzar el campo. Por eso nadie me cree: porque lo vi yo.
 
 `cacho.pregunta_chata`
 ¿Usted anda de noche por la ruta?
 
 `cacho.respuesta_chata`
-Yo duermo donde me agarra la noche. Hay una chata naranja que pasa sin luces para la cantera, a eso de las tres. Desde el lunes. Contáselo a Gómez, a ver si a vos te cree.
+Yo duermo donde me agarra la noche. Hay una chata naranja que pasa sin luces para la cantera, a eso de las tres. Desde el lunes.
+Contáselo a Gómez, a ver si a vos te cree.
 
 `cacho.pregunta_forastero`
 ¿Alguien le preguntó por mí?
 
 `cacho.respuesta_forastero`
-El domingo, en el club. Un señor de campera de cuero. Preguntó por el hijo de la Delia, el porteño. Le dije que yo no conozco a nadie. Pagó una vuelta y se fue para Sampacho. O para Achiras. No me acuerdo.
+El domingo, en el club. Un señor de campera de cuero. Preguntó por el hijo de la Delia, el porteño.
+Le dije que yo no conozco a nadie. Pagó una vuelta y se fue para Sampacho. O para Achiras. No me acuerdo.
 
 `cacho.despedida`
 Andá, andá. Después no digas que Cacho no te avisó.
@@ -3822,7 +3825,8 @@ Decime, Nico, que tengo la pava en el fuego.
 ¿Qué decían de mí con la señora?
 
 `elvira.respuesta_vecina`
-Nada que valga la pena. La Norma habla porque tiene boca. Lo que yo sé es que le arreglaste la cadena de la bici al nene de los Ferreyra y no le cobraste. Eso no lo cuenta nadie.
+Nada que valga la pena. La Norma habla porque tiene boca.
+Lo que yo sé es que le arreglaste la cadena de la bici al nene de los Ferreyra y no le cobraste. Eso no lo cuenta nadie.
 
 `elvira.pregunta_anibal`
 ¿Siempre discuten así con Aníbal?
@@ -3862,13 +3866,15 @@ De los que te sacan del barro. Y después se acuerdan de que te sacaron.
 ¿Conocés una chata naranja, vieja?
 
 `feria.respuesta_chata`
-Una Ford del setenta y pico, con el paragolpes atado con alambre. Tiene el escape roto: la escucho pasar de noche por la huella de la cantera, desde la quinta. Suena como un tractor.
+Una Ford del setenta y pico, con el paragolpes atado con alambre.
+Tiene el escape roto: la escucho pasar de noche por la huella de la cantera, desde la quinta. Suena como un tractor.
 
 `feria.pregunta_auto`
 ¿Viste algún auto de afuera estos días?
 
 `feria.respuesta_auto`
-Un Corsa gris con la calco de una concesionaria de Rosario. Dos veces esta semana, despacito por la cuadra de tu vieja. Capaz que buscaban una dirección. Capaz que no.
+Un Corsa gris con la calco de una concesionaria de Rosario. Dos veces esta semana, despacito por la cuadra de tu vieja.
+Capaz que buscaban una dirección. Capaz que no.
 
 > El hombre del banco es cascarrabias. El nieto pregunta lo que oye en la casa.
 
@@ -3888,7 +3894,8 @@ Porque es un vago. Y porque la mitad de las veces tiene razón, que es peor. Igu
 ¿Qué tanto me mirás?
 
 `nieto.respuesta_curioso`
-Mi abuelo dice que te conoció meando en la fuente. ¿Es verdad que en Buenos Aires te roban las zapatillas puestas? ¿Y que hay trenes abajo de las casas?
+Mi abuelo dice que te conoció meando en la fuente.
+¿Es verdad que en Buenos Aires te roban las zapatillas puestas? ¿Y que hay trenes abajo de las casas?
 
 `nieto.pregunta_lobo`
 ¿Vos creés lo del lobo?

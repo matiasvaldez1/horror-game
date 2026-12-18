@@ -98,7 +98,7 @@ Para todos los agentes que sumen algo al pueblo. Coordenadas del mundo en metros
 ```
          Z -98 ┌──────────────────── monte (talas y caldenes) ─────────────────────┐   sierras de Comechingones
                │  casa del oeste    rancho   estancia   rancho      casa del molino │   (pintadas en el cielo,
-         Z -75 │  (-54,-40)        (-16,-44)          (22,-44)     (97,-40) molino │    al norte y noroeste)
+         Z -75 │  (-54,-40)        (-16,-44)          (22,-44)     (77,-40)  molino │    al norte y noroeste)
          Z -31 │ ─ alambrado ─ tranquera ─────── poste de tablas (8,-30) ──────────  │
          Z -23 │═══════════════════════ RUTA NACIONAL 8 · km 662 ════════════════════│
          Z -17 │  gomería  [ YPN · playón ]   alambrado caído → atajo   garita (59)   │
@@ -117,9 +117,9 @@ Para todos los agentes que sumen algo al pueblo. Coordenadas del mundo en metros
 
 | Lugar | Dónde | Qué hay | Dónde está el código |
 |---|---|---|---|
-| Casas de enfrente | Ranchos de la estancia (-16,-44) y (22,-44); casa del oeste (-54,-40); casa del molino (97,-40.5) | Ventanas con cortinas: alguien cruza, alguien corre la cortina para mirar. Golpear: de día contesta una voz sin abrir; de noche se apaga la luz. La del oeste tiene la tele prendida toda la noche; la del molino se acuesta a las 23:35 y cada tanto se desvela a la madrugada. | `caserio.gd` (`Ventana`, `_vivir`, `golpear`) |
+| Casas de enfrente | Ranchos de la estancia (-16,-44) y (22,-44); casa del oeste (-54,-40); casa del molino (77,-40.5), al lado del potrero de las vacas | Ventanas con cortinas: alguien cruza, alguien corre la cortina para mirar. Golpear: de día contesta una voz sin abrir; de noche se apaga la luz. La del oeste tiene la tele prendida toda la noche; la del molino se acuesta a las 23:35 y cada tanto se desvela a la madrugada. | `caserio.gd` (`Ventana`, `_vivir`, `golpear`) |
 | Poste de tablas | Banquina norte, frente al playón (8,-29.7) | EL TALA, Kiosco Elvira, Miel pura de monte, Picadas Don Roque. Se lee (`af_frente`). | `caserio._poste_frente`, `herramientas/carteles.py` (estilo `tabla`) |
-| Granja | Entre el corral y el gallinero (54.7, 14.4) | Cartel de tablas y la lata de los huevos (`af_granja`). | `caserio._granja` |
+| Granja | En la esquina del corral, al costado de la senda de la casilla (53.8, 12.2) | Cartel de tablas y la lata de los huevos (`af_granja`). | `caserio._granja` |
 | Tablas de algarrobo | Al lado del puesto de picadas (45.2, 21.1) | Caballete con cinco tablas y el cartón de precios (`af_tablas`). | `caserio._tablas` |
 | Capilla y campanario | Plaza, costado sur de la capilla (83.4, 74.6) | Torre de 10 m con la campana que se hamaca cuando toca la capilla (`campo_sonoro` llama a `caserio.campana()`). | `caserio._campanario` |
 | FM Pampa Adentro | (70, 50) | Baliza roja en la antena (titila de noche, sin niebla) y lamparita «al aire» que se apaga de 23:35 a la mañana. `caserio.baliza_apagada` la calla. | `caserio._antena`, `chacra._emisora` |

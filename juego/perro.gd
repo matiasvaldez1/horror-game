@@ -2401,11 +2401,12 @@ func accion(id: String) -> bool:
 	if _pose == "dormido":
 		_poner("echado", .6)
 	var boca_pos := cabeza.global_position
-	_voz("contento", boca_pos)
-	_voz("collar", boca_pos)
-	# Echado o sentado, la cola golpea el piso; parado, la lengua le alcanza la mano.
+	# Echado o sentado, la cola golpea el piso; parado, la lengua le alcanza la mano. La cola va
+	# primero: con otras voces sonando (un gruñido de recién) el golpe es lo que no se puede perder.
 	if _pose != "parado":
 		_voz("cola", grupa.global_position + Vector3.DOWN * .3)
+	_voz("contento", boca_pos)
+	_voz("collar", boca_pos)
 	if _pose == "parado" or _azar_voz.randf() < .4:
 		j.temporizador(.45).connect(
 			func():

@@ -18,7 +18,7 @@ const MUELLE := Vector3(80, 0, 147)
 ## El frente mira a la ruta (+Z). La del oeste tiene la tele prendida hasta tarde; la del molino se acuesta.
 const CASAS := [
 	[Vector3(-54, 0, -40), 7.0, 5.6, "#8e8670", false],
-	[Vector3(97, 0, -40.5), 6.4, 5.6, "#7c8478", true],
+	[Vector3(77, 0, -40.5), 6.4, 5.6, "#7c8478", true],
 ]
 ## Ventanas de los ranchos de la estancia (la luz ámbar la pone playa.gd), con el vidrio en Z = -40.9.
 const RANCHOS := [-17.3, -15.4, 21.0, 22.28]
@@ -26,7 +26,7 @@ const RANCHOS := [-17.3, -15.4, 21.0, 22.28]
 const PUERTAS_RANCHO := [Vector3(-18.46, 1.0, -41.0), Vector3(19.91, 1.0, -41.0)]
 ## Poste de tablas frente a la estación, sobre la banquina norte, mirando al playón.
 const POSTE := Vector3(8, 0, -29.7)
-const GRANJA := Vector3(54.7, 0, 14.4)
+const GRANJA := Vector3(53.8, 0, 12.2)
 ## Caballete con las tablas de algarrobo, al costado del puesto de picadas (chacra.gd, z = 19).
 const TABLAS := Vector3(45.25, 0, 21.15)
 ## Campanario pegado al costado sur de la capilla (afueras._plaza, centro 86, 70).
@@ -321,7 +321,7 @@ func _caminos() -> void:
 	# El atajo de los que vienen a pie: del alambrado caído frente al playón a la espalda de los puestos.
 	_huella([Vector2(31, -16), Vector2(35.5, -6.5), Vector2(40.5, 3.5), Vector2(43.2, 9.6)], .9)
 	# Enfrente, por el tramo de alambrado volteado, hasta la casa del molino.
-	_huella([Vector2(66, -32.6), Vector2(80, -34.2), Vector2(95.6, -37.4)], 1.0)
+	_huella([Vector2(66, -32.6), Vector2(71, -34.6), Vector2(75.6, -37.4)], 1.0)
 	# De la senda de la estancia a la casa del oeste, bordeando el arado.
 	_huella([Vector2(-21.6, -38), Vector2(-36, -34.6), Vector2(-56.1, -37.6)], 1.0)
 	# Huella de los tambos: de la calle del fondo hacia el este, hasta el monte.

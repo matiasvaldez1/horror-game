@@ -18,7 +18,7 @@ var carpeta := ""
 ## Cómo llega un jugador a cada cosa que se usa: [id, desde dónde sale, por dónde pasa..., parada, adónde mira].
 const LLEGADAS := [
 	["af_frente", [Vector3(8, 0, -21), Vector3(8, 0, -27.6)], Vector3(8, 2.3, -29.5)],
-	["af_granja", [Vector3(50, 0, 14.4), Vector3(52.7, 0, 14.4)], Vector3(54.6, 1.35, 14.4)],
+	["af_granja", [Vector3(50, 0, 14), Vector3(51.8, 0, 12.2)], Vector3(53.7, 1.35, 12.2)],
 	["af_tablas", [Vector3(50, 0, 21.15), Vector3(47.3, 0, 21.15)], Vector3(45.5, .85, 21.15)],
 	["af_campanario", [Vector3(72, 0, 76.5), Vector3(81.0, 0, 76.4), Vector3(81.0, 0, 74.6)], Vector3(82.2, 1.3, 74.6)],
 	[
@@ -28,8 +28,8 @@ const LLEGADAS := [
 	],
 	[
 		"enfrente_puerta",
-		[Vector3(66, 0, -25), Vector3(66, 0, -33), Vector3(95.08, 0, -36.2)],
-		Vector3(95.08, 1.1, -37.55)
+		[Vector3(66, 0, -25), Vector3(66, 0, -33), Vector3(75.08, 0, -36.2)],
+		Vector3(75.08, 1.1, -37.55)
 	],
 	[
 		"enfrente_puerta",
@@ -273,7 +273,7 @@ func ejecutar():
 		Caserio.TABLAS + Vector3(2, 0, 0),
 		Caserio.CAMPANARIO + Vector3(-2.5, 0, 0),
 		Vector3(-54, 0, -35.5),
-		Vector3(97, 0, -36),
+		Vector3(77, 0, -36),
 		Vector3(-17, 0, -38.5),
 		Vector3(0, 0, -72),
 		Vector3(120, 0, 130),
@@ -313,8 +313,8 @@ const FOTOS := [
 	["enfrente_de_dia", "pueblo", Vector3(1, 1.65, -9), Vector3(10, 2.2, -42)],
 	["enfrente_de_noche", "familia", Vector3(1, 1.65, -9), Vector3(4, 2.0, -42)],
 	["casa_oeste_noche", "clio", Vector3(-46, 1.65, -26), Vector3(-53, 1.6, -38)],
-	["casa_molino", "turno", Vector3(84, 1.65, -27), Vector3(97, 2.0, -40)],
-	["granja", "pueblo", Vector3(49.5, 1.65, 9.5), Vector3(55, 1.4, 14.4)],
+	["casa_molino", "turno", Vector3(86, 1.65, -27), Vector3(77, 2.0, -40)],
+	["granja", "pueblo", Vector3(48.5, 1.65, 8.5), Vector3(53.8, 1.4, 12.2)],
 	["tablas", "pueblo", Vector3(49, 1.65, 23.5), Vector3(45.2, .8, 21.1)],
 	["campanario", "turno", Vector3(68, 1.65, 82), Vector3(83.4, 6.0, 74.6)],
 	["sierras_manana", "manana", Vector3(-5, 1.65, -27), Vector3(-60, 3.0, -120)],

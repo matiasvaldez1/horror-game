@@ -6,6 +6,7 @@ extends Node3D
 ## no mueve el objetivo. Vive en desvio_vida.gd como `vida.rutinas`.
 const Copy = preload("res://copy.gd")
 const Personas = preload("res://personas.gd")
+const Charlas = preload("res://charlas.gd")
 const CACHO := "vec_borracho"
 ## Dónde está Cacho en cada tramo. Fuera de la tabla duerme la mona y no se lo ve.
 const AGENDA := {
@@ -569,6 +570,8 @@ func elegir(id: String, i: int):
 	d.datos["rutina_" + id] = int(d.datos.get("rutina_" + id, 0)) | (1 << n)
 	if tema[4] != "":
 		d.datos["nota_" + tema[4]] = d.HORAS.get(d.fase, "*")
+		# Lo importante también queda en Conversaciones, con el nombre de quien lo dijo.
+		Charlas.agregar(d, "rumor." + tema[4], nombre(id))
 	d.guardar()
 	_ofrecidos.erase(id)
 	j.historia.hablar(
