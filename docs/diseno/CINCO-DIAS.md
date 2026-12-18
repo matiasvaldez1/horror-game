@@ -6,6 +6,32 @@ Los textos del juego están escritos como quedarían, en el formato de `juego/co
 
 Todo lo que acá figura como «decisión del dueño» viene dado y no se discute en este documento. Lo demás lo decidí yo y está marcado **(guion)** cuando conviene que alguien lo confirme.
 
+Este guion y `CINCO-DIAS-TECNICO.md` describen **el mismo juego**. Donde los dos documentos se contradecían vale la tabla de la sección 0, que está firmada: ningún paquete de trabajo la reabre. Los ids de tramo, las claves de `datos` y las firmas de funciones son los del técnico; los textos, las horas y el orden de lo que pasa son los de acá.
+
+## 0. Conciliación con el técnico
+
+| # | Tema | Decía el guion | Decía el técnico | **Vale** |
+|---|---|---|---|---|
+| 1 | Tramos | 41 ids (`mie_llegada`, `mie_mate`, `mie_auto`…) | 23 ids | **Los 24 del técnico (§1.2).** Lo que acá era un tramo baja a `paso` del tramo que lo contiene. Cada título de escena de este guion dice su tramo y su paso. |
+| 2 | Horas | Cierres entre 00:30 y 01:30 | Ningún día cruza la medianoche (D5) | **D5.** El turno va de 18:00 a un cierre entre 23:30 y 23:50. Ningún texto cita una hora posterior a las 23:59 del mismo día. |
+| 3 | Tajamar | La laguna rebautizada (84, 162) | Un lugar nuevo y chico detrás del monte (D8) | **D8.** Tajamar nuevo al final del sendero, a 70 m de la tranquerita. La laguna de la 3.0 queda como laguna, cerrada con tranquera, fuera de la campaña. |
+| 4 | Sendero | 150 m, claro a 95 m | 65 a 80 m | **70 m**, con el croquis único de la sección 2. |
+| 5 | Dónde duerme Nico | La casa de los abuelos, jugable | Un catre en el depósito | **La casa, sin jugarla.** Es un plano fijo en la apertura del martes. Cada día cierra cuando Nico sube al auto (el viernes, cuando sale caminando del playón). No hay catre. |
+| 6 | Doña Irma | Vive cruzando la ruta | Casa nueva al borde del fondo (S3) | **Cruzando la ruta**, en la casa que ya existe (`caserio.gd`). No se construye nada. |
+| 7 | Clima del sábado | Relámpagos que suben la detección | Sin tormenta eléctrica (S4) | **Destellos de cielo, muy lejos, sin luz ni sombra** (los pinta el sombreador del cielo, no una `Light3D`). Sirven para orientarse. No tocan la detección. |
+| 8 | La revelación | En el depósito, tercer armario, con la mochila | Al entrar a `sab_sendero` | **El depósito.** Es la única versión con objeto y con cara. La arena B deja de ser sistémica: es una escena guionada con un solo verbo. |
+| 9 | Puntos | `enfrenta()` de 0 a 6, omisión en todo | Saldo de -6 a 6, tres decisiones que bloquean el cierre | **`enfrenta()` de 0 a 6**, las seis con valor por omisión. Y un cambio respecto de los dos (sección 13): **HUIR y ENTREGARSE no se tachan nunca**; los puntos tachan lo que Nico puede decir al entregarse. |
+| 10 | Cómo mata en HUIR | La linterna de Julián, tres pulsaciones, sin fundido | El facón, fundido en el impacto | **La linterna, tres pulsaciones.** No depende de `manos.gd`. |
+| 11 | Dónde se lee el hilo | Hoja completa (`hud.leer`) | En el LCD, modos `hilo` y `buzon` | **Hoja completa.** El Nokio suma dos modos (`opciones`, `confirmar`), no cuatro. |
+| 12 | Claves de copy | `movi.*`, `cami.*`, literales en `Copy.t` | `sms.*`, `hilo.*`, `buzon.*`, guardadas como datos | **`sms.*`** (mensajes), **`hilo.*`** (el hilo de Cami, la casilla y el borrador) y **`movi.*`** sólo para la interfaz del aparato, que ya usa ese prefijo. La clave completa va escrita como literal, en `Copy.t("…")` o en `bandeja_datos.gd`. |
+| 13 | Linterna de Nico | Con sombra, desde el miércoles | Sin sombra, se entrega el jueves | **Sin sombra, se la presta Sergio el miércoles.** El jueves no prende hasta cambiarle las pilas. |
+| 14 | Agarres | Tres o más por arena | Dos por arena | **Dos por arena como mucho.** |
+| 15 | Libreta en la persecución | Abierta, con el tiempo corriendo | No se abre | **No se abre.** El Nokio sí, con el tiempo corriendo, y su pantalla es luz. |
+| 16 | La clienta del baño | 23:20, Nico solo | En `mie_turno`, con Sergio en la caja | **Con Nico solo**, en `mie_noche` (caja `nico`), a las 22:40. |
+| 17 | Julián en la persecución | Rompe la puerta, voltea góndolas | Rondas fijas por listas de puntos | **Un grafo chico por arena** (técnico §3.11). Entra por el vidrio bajo; no rompe ni voltea nada más. |
+
+Lo que este guion pedía de más y **se tacha** (no lo pidió el dueño y no tiene quién lo construya): la casa jugable; arrastrar ramas en el claro; el tablero con palanca de transferencia y el bidón con precinto; Sergio llegando en la chata; las góndolas volteadas y la puerta interior rota; la barranca y la zanja (el mundo es plano); los epílogos caminables (son planos de `plano_final.rodar`); el interior del auto de Julián con seis objetos (queda un plano con dos); las fotos sacadas de la partida (son arte fijo); la vela de doña Irma. Cada beat que queda tiene dueño en la matriz del técnico (§5.1).
+
 ## 1. Título y aviso
 
 ### Título de la campaña
@@ -16,22 +42,32 @@ Todo lo que acá figura como «decisión del dueño» viene dado y no se discute
 | «El tajamar» | El lugar donde termina todo y donde se sacó la foto. Sobrio, de género, fácil de recordar. | Promete un lugar y no un conflicto. |
 | «Sin leer» | Los mensajes de Cami sin abrir; lo que el jugador tampoco quiso leer. | Más frío, y se confunde con un estado de interfaz. |
 
+**Uso de la frase.** «Ahora no.» (`nico.ahora_no`) contesta sólo dos cosas en todo el juego: la fila de Cami y «Llamar *555». Ninguna otra negativa de interfaz la usa: si Nico no quiere llamar a Julián o borrar el borrador, cierra el teléfono sin texto. Si la frase se gasta en «no podés hacer eso», deja de ser de ella.
+
 Claves: `menu.episodio` = «Ahora no»; `portada.lugar` y `prologo.lugar` = «Ruta Nacional 8, km 662  ·  El Tala, Córdoba» (no cambian); `final.gracias` se borra (ver finales: no se agradece nada después de esta historia; la pantalla final termina en los créditos sin frase).
 
 ### Aviso de contenido
 
-Va antes del menú, **siempre que se empieza una partida nueva** (no depende de `ajustes.valores.calibrado`: quien jugó la 3.0 tiene que verlo igual). No revela quién hace qué.
+Va antes del menú, **siempre que se empieza una partida nueva** (no depende de `ajustes.valores.calibrado`: quien jugó la 3.0 tiene que verlo igual; técnico §1.6). Tiene **dos niveles**, para avisar sin regalar el giro en la primera pantalla: el general se muestra siempre; el detalle se despliega sólo si el jugador lo pide, y avisa que adelanta la trama.
 
 ```text
 `portada.aviso`
-Esta historia trata sobre violencia de género y sobre un femicidio.
-
-Hay acoso, amenazas escritas, una persona desaparecida y violencia física.
-El crimen no se muestra. Tampoco se suaviza.
+Esta historia tiene violencia contra una mujer, acoso, amenazas y una muerte violenta.
+Nada de eso se suaviza.
 
 Hay oscuridad, destellos de luz y sonidos repentinos.
 
 Si hoy no es el día, cerrá el juego. Va a seguir acá.
+
+`portada.aviso_detalle`
+Ver detalle (adelanta la trama)
+
+`portada.aviso_detalle_texto`
+> Sólo si lo pide. Es el texto completo, con la palabra.
+Esta historia trata sobre violencia de género y sobre un femicidio.
+
+Hay acoso, amenazas escritas, una persona desaparecida y violencia física.
+El crimen no se muestra.
 
 `portada.aviso_seguir`
 Empezar
@@ -44,7 +80,7 @@ Fuera de la ficción, en Pausa y en Créditos (texto actual, no de 2006; se loca
 
 ```text
 `ayuda.linea`
-Si vos o alguien cercano vive violencia de género: en Argentina, la Línea 144 atiende gratis las 24 horas. Ante una emergencia, 911.
+Si vos o alguien cercano vive violencia de género: en Argentina, la Línea 144 atiende gratis las 24 horas. Ante una emergencia, llamá al número de la policía de tu provincia (911 o 101).
 ```
 
 ## 2. Dónde y cuándo
@@ -63,13 +99,38 @@ Qué se toma de la referencia (Alta Gracia, Calamuchita) y cómo entra con el me
 
 | De la referencia | En El Tala | Trabajo |
 |---|---|---|
-| Tajamar | **La laguna pasa a ser el tajamar.** Mismo espejo de agua (`laguna.gd`, centro 84,162), con el borde norte rehecho como **paredón de piedra con compuerta** y el muelle convertido en la pasarela de la compuerta. Lo levantó la estancia vieja para regar; el pueblo lo usa de balneario en verano. En noviembre está bajo: se ve el barro al pie del paredón. | Rebautizar, paredón, sacar la pesca de la trama (queda como actividad suelta o se va). |
-| Sendero | **Nuevo.** Sale de la tranquerita detrás del depósito (junto a la casilla del generador), cruza en diagonal el monte del oeste y baja a la punta oeste del paredón. Unos 150 m. A los 95 m, veinte pasos a la izquierda del sendero, pasando un tala caído, está **el claro**. | La pieza de mundo más grande de la 4.0. Es la misma arena para el miércoles (perro), el jueves (tajamar), y el sábado (clímax): se construye una vez y el jugador la aprende dos veces antes de correrla a oscuras. |
-| Reloj | **Reloj de la plaza**: una columna con reloj de cuatro caras frente a la capilla, parado desde hace años. Se ve desde la casa de los abuelos. | Un hito chico en un lote de `afueras`. Marca las 8 y pico y nadie lo comenta: no significa nada, y si el jugador le encuentra sentido es cosa suya. |
+| Tajamar | **Nuevo y chico, detrás del monte de la estación** (conciliación 3). Un dique viejo: **paredón de piedra** de unos 14 m con una compuerta y una **pasarela** con cadena, un espejo de agua de 30 × 18 m, orilla de barro y un pajonal. Lo levantó la estancia vieja para regar; el pueblo lo usa de balneario en verano. En noviembre está bajo: se ve el barro al pie del paredón. La laguna de la 3.0 es otra cosa, queda del otro lado del pueblo y está cerrada con tranquera. | `tajamar.gd` (técnico §3.10). Reusa el agua y la neblina de `laguna.gd`. Sin pesca. |
+| Sendero | **Nuevo.** Sale de la tranquerita detrás del depósito (junto a la casilla del generador) y cruza el monte hasta el paredón. **70 m** (croquis abajo). A los 22 m se abre a la izquierda **la huella vieja de la leña**; por ella, pasando un tala caído, está **el claro**. | La pieza de mundo más grande de la 4.0 (`fondo.gd`, técnico §3.9). Es la misma arena para el miércoles (perro), el jueves (el teléfono) y el sábado (clímax): se construye una vez y **todos** los jugadores la caminan entera antes de correrla a oscuras. |
+| Reloj | **Reloj de la plaza**: una columna con reloj de cuatro caras frente a la capilla, parado desde hace años. Se ve por la ventana en el plano de apertura del martes. | Un hito chico en un lote de `afueras`. Marca las 8 y pico y nadie lo comenta: no significa nada, y si el jugador le encuentra sentido es cosa suya. |
 | Estancia jesuítica | Los dos ranchos «de estancia» de enfrente (`afueras._estancia`) pasan a ser lo que queda del **Puesto del Tala**: un casco de piedra y adobe que en el pueblo dicen que fue puesto de los jesuitas. Un cartel de Turismo despintado lo afirma; la escritura dice otra cosa. Es ficticio: no se presenta como dato histórico de la zona real. El tajamar es obra de ese puesto. | Un cartel y dos líneas de vecinos. |
 | Autovía | **No.** En 2006 la 8 ahí es de una mano por carril y el juego ya la tiene así (`playa._ruta`, `afueras._ruta`). Lo que la autovía aportaba (un lugar por donde se pasa sin parar) ya lo dan los camiones. | Ninguno. |
 | Sierras con niebla | Niebla baja jueves y sábado por la densidad de niebla del entorno (`desvio_luz._bruma`). Subir un poco el telón de sierras al oeste. | Chico. |
 | Nieve | **No** (ver fecha). | — |
+
+#### Croquis del fondo (único; lo citan las misiones, la persecución y los finales)
+
+Cotas en metros caminados desde la tranquerita. «Izquierda» y «derecha», siempre **bajando** hacia el tajamar. El mundo es plano: «bajar» y «el bajo» son el nombre que le da el pueblo, no un desnivel.
+
+```text
+ ESTACIÓN (depósito · casilla del generador · leña)
+     │
+   0 ┼ tranquerita (alambre, pasador)
+     │
+  22 ┼ BIFURCACIÓN ───── huella vieja de la leña (a la izquierda)
+     │                        │
+     │                     +8 ┼ tala caído (se pasa agachado)
+     │                        │
+  35 ┤ troncos gruesos    +18 ┼ EL CLARO
+     │
+  50 ┤ el bajo (matas, niebla)
+     │
+  70 ┴ PAREDÓN · compuerta · pasarela · pajonal · agua
+```
+
+- De la tranquerita al paredón: 19 s corriendo, 34 caminando, 74 agachado.
+- De la bifurcación al claro: 18 m. Del claro al paredón, por el sendero: 66 m; en línea recta, unos cuarenta.
+- Desde el sendero principal **el claro no se ve**: lo tapan el tala caído y el monte. Desde el claro se ven, entre los troncos, las luces de la estación.
+- Viniendo del tajamar hacia la estación, la huella vieja queda a la derecha. Por eso ningún personaje dice «izquierda» ni «derecha» para ir al claro: dicen **«por la huella vieja, pasando el tronco»**.
 
 Sin señal por lugar, no por hora: **en el sendero y en el tajamar el Nokio no tiene señal** (es un bajo). En la estación y en el pueblo hay señal de día y de noche. Los mensajes que se mandaron mientras tanto entran juntos al volver al playón. Esto reemplaza la regla vieja de «de noche no hay señal».
 
@@ -79,13 +140,13 @@ Sin señal por lugar, no por hora: **en el sendero y en el tajamar el Nokio no t
 
 | Día | Fecha | Clima | Sol |
 |---|---|---|---|
-| Martes | 14/11/06 | Calor pesado, tormenta fuerte de 19:45 a 22:00 con un parpadeo de luz | Se pone 19:50 |
+| Martes | 14/11/06 | Calor pesado, tormenta fuerte de 19:45 a 21:15 con un parpadeo de luz | Se pone 19:50 |
 | Miércoles | 15/11/06 | Despejado, barro y charcos; noche clara | |
-| Jueves | 16/11/06 | Húmedo; niebla baja desde las 21:00 | |
+| Jueves | 16/11/06 | Húmedo; niebla baja desde las 20:40 | |
 | Viernes | 17/11/06 | Nublado, sin viento, sin grillos | |
-| Sábado | 18/11/06 | Viento norte toda la tarde, tormenta seca con relámpagos lejos, niebla en el bajo | |
+| Sábado | 18/11/06 | Viento norte toda la tarde, destellos sin trueno muy lejos sobre la sierra (cielo, no luz), niebla en el bajo | |
 
-El turno de Nico es de **18:00 al cierre** (puerta cerrada y ventanilla desde las 22:00; cierra entre 00:30 y 01:30). Las dos primeras horas de cada día tienen luz; después, tubos, linterna y la tele. Un día que empieza el 14 y cierra a las 00:30 sigue siendo «martes» para el director, la libreta y el celular (la fecha de pantalla sí cambia a 15/11 después de medianoche).
+El turno de Nico es de **18:00 al cierre** (puerta cerrada y ventanilla desde las 22:00; cierra entre las 23:30 y las 23:50). **Ningún día cruza la medianoche** (conciliación 2): la fecha de pantalla, la libreta y el Nokio no cambian de día a mitad de un turno. Las dos primeras horas de cada día tienen luz; después, tubos, linterna y la tele.
 
 **Nieve:** en noviembre no nieva en las sierras de Córdoba y menos al pie de Comechingones. Para tener nieve habría que pasar a invierno (por ejemplo martes 11 a sábado 15 de julio de 2006). Qué implica, para que el dueño decida con los números a la vista:
 
@@ -100,14 +161,15 @@ Recomendación: **no cambiar de mes**. La niebla da el mismo servicio (poca visi
 
 ### Nico
 
-- Nicolás, 30 años (nació el 9 de enero de 1976), de Sarandí, Avellaneda. De Racing. Mecánico de motos con taller propio en la planta baja de la casa donde alquila. **El apellido no se dice nunca en pantalla**; en el noticiero es «la ex pareja, un hombre de treinta años» y, al final, «Nicolás».
+- Nicolás, 30 años (nació el 9 de enero de 1976), de Sarandí, Avellaneda. De Racing. Mecánico de motos. Alquila **un PH: el taller en la planta baja y el departamento en el primer piso**, con entrada por un pasillo y portero eléctrico. No hay portera ni encargado. **El apellido no se dice nunca en pantalla**; en el noticiero es «la ex pareja, un hombre de treinta años» y, al final, «Nicolás».
 - De chico pasaba los veranos en El Tala, en la casa de los abuelos maternos frente a la plaza (la casa 128). Jugaba en el monte de atrás de la estación y se bañaba en el tajamar. Por eso conoce el sendero. En enero de 2006 llevó a Camila un fin de semana: le sacó una foto sentada en el paredón.
 - No tiene deudas que importen. **Lo de la plata es la mentira que le dijo a la madre** para explicar por qué se fue de golpe y por qué no tiene que decirle a nadie dónde está. El Ruso, el pagaré y la carta documento de la 3.0 no existen más.
 - Cómo era con Camila: atento, gracioso, celoso desde el principio. Le revisaba el teléfono. En agosto de 2006 le rompió una puerta al lado de la cabeza y juró que no pasaba más. El viernes 27 de octubre la agarró del cuello contra la heladera y la soltó. Ella se fue a la mañana siguiente. Nada de esto se cuenta en pantalla salvo por los mensajes del viernes («lo de anoche», «ya me lo juraste en agosto»).
 - Cómo lo ve el jugador de martes a jueves: un tipo callado, prolijo con el trabajo, bueno con el perro, que no quiere hablar de su ex y al que alguien sigue. Todo eso es verdad.
 - **Voz.** Porteño, seco, humor de costado, frases cortas. No dice «tengo miedo»: dice qué hacen sus manos. **Nunca le miente al jugador**: en pensamientos, libreta y cierres de día Nico **omite, corta o tacha**, pero no afirma nada falso sobre Camila. No dice «no sé dónde está», no dice «ojalá aparezca», no dice «yo no hice nada». Dice «Ahora no». Las mentiras a otros personajes existen, pero son **opciones que elige el jugador**, nunca texto automático.
+- **Tres reglas de redacción que salen de ahí** (se revisan clave por clave, sección 12): (1) **No finge ignorancia.** Desde el miércoles a las 18:12 sabe que Julián lo busca: de ahí en más, para lo que hace Julián no escribe «un tipo» ni «alguien»; omite el sujeto («Preguntaron…», «La llave estaba baja»). (2) **No niega lo que el jugador vio.** Si la foto estuvo en pantalla, el cierre no dice «no la miré»: dice qué hizo él («Cambié de canal»). (3) **Lo que ve de Camila lo cuenta con verbos de percepción y sin un sustantivo que la vuelva una desconocida**: no «una mujer pidió el baño» sino «Pidió el baño». No afirma sonidos ni presencias que no existieron como hechos del mundo.
 - Lleva encima: el Nokio (apagado desde el jueves 9), las llaves del auto, la libreta, el facón del padre (herramienta; ver «Facón»).
-- Tiene auto: un sedán blanco viejo, con el baúl que no cierra bien **(guion: sumar `"nico"` a `desvio_auto.DATOS`; la bici roja queda en la estación como bici de Sergio)**. Lo necesita la historia: en ese baúl vino Camila.
+- Tiene auto: un sedán blanco viejo, con el baúl que no cierra bien **(guion: sumar `"nico"` a `desvio_auto.DATOS`; la bici roja queda en la estación como bici de Sergio)**. Lo necesita la historia: en ese baúl vino Camila. **El baúl no se nombra ni se muestra hasta el cierre del miércoles**, cuando se abre con la pala adentro.
 
 ### Camila
 
@@ -120,18 +182,21 @@ Recomendación: **no cambiar de mes**. La niebla da el mismo servicio (poca visi
 ### Julián
 
 - Julián Iriarte, 28 años, hermano mayor de Camila. Electricista de mantenimiento en una fábrica de Avellaneda. Vive con la madre. Nunca le pegó a nadie.
-- Vio los mensajes de Nico el 7 de noviembre. El 9 se ofreció a acompañarla y ella le dijo que no hacía falta, que era un minuto. Eso es lo que no se perdona.
-- Hizo la denuncia con la madre el viernes 10. En la comisaría les dijeron que era mayor de edad, que esperaran, que a lo mejor se había ido con el novio. **Julián se agarró de eso**: hasta el viernes 17 quiere creer que Camila está con Nico, viva, en Córdoba. Por eso mira y no entra: busca verla a ella. Por eso pregunta en el pueblo si el chico nuevo anda «solo o con una chica».
-- Auto: un sedán gris oscuro, viejo, con la chapa tapada de barro (el modelo `"noche"` de `desvio_auto.gd`, sin cambios). Duerme adentro. Lleva una cámara de rollo, un mapa de rutas con las estaciones de la 8 tachadas y los volantes que fotocopió la madre.
+- Vio los mensajes de Nico el 7 de noviembre: se los mostró ella, en la cocina. El 9 se ofreció a acompañarla y ella le dijo que no hacía falta, que era un minuto. Eso es lo que no se perdona.
+- **La noche del 9.** A las 21:00 empezó a llamarla; a las 21:10 el teléfono de ella dio apagado. A las 22:40 fue al PH de Nico, a diez minutos de Wilde, y tocó el portero: nadie contestó, no había luz arriba y **el auto blanco ya no estaba** en la puerta del taller. Llamó a Nico hasta las 03:40 (las cinco perdidas del aviso). Se quedó con eso: se fueron juntos.
+- Hizo la denuncia con la madre el viernes 10. En la comisaría les dijeron que era mayor de edad, que esperaran, que a lo mejor se había ido con el novio. Era lo mismo que él había visto: el auto no estaba. **Julián se agarró de eso**: hasta el viernes 17 a la mañana quiere creer que Camila está con Nico, viva, en Córdoba. Por eso mira y no entra: busca verla a ella. Por eso pregunta en el pueblo si el chico nuevo anda «solo o con una chica». Por eso el jueves baja la llave del pilar de luz: para ver quién sale.
+- **El viernes 17 deja de esperar** (la sangre en el departamento). No vuelve a la policía porque la policía ya le dijo dos veces que esperara y porque no tiene qué llevarle: una foto de un tipo con una pala no es un lugar. Lo que hace desde ahí (las fotos, las gomas, el volante) es para que Nico **camine**: quiere que lo lleve. El sábado ya no pide la verdad: pide que le mientan.
+- Auto: un sedán gris oscuro, viejo, con la chapa tapada de barro (el modelo `"noche"` de `desvio_auto.gd`, sin cambios). Duerme adentro. Lleva **la réflex vieja del padre** (lente luminoso, rollo de 800: fotos granuladas y movidas, sin flash salvo una vez), un mapa de rutas con las estaciones de la 8 tachadas y los volantes que fotocopió la madre.
 - En el Nokio de Nico está agendado como «Julián». La madre de Nico lo conoce de dos cumpleaños y cree que son amigos.
+- **Su teléfono.** Tiene el celular apagado toda la semana para que la madre no lo ubique ni lo haga volver. A su casa llama desde el teléfono público del kiosco de Elvira. El viernes le compra a Elvira una tarjeta; el sábado prende el celular para una sola llamada.
 - Habla porteño. El sábado no amenaza: ruega, se quiebra y grita. Es más torpe que Nico y le tiene miedo.
 
 ### La madre
 
 - Delia, 61 años, viuda, costurera. Vive en Sarandí, en la casa de siempre. **Nunca volvió a El Tala** (cambia respecto de la 3.0): la casa de sus padres está cerrada desde 2002. En el juego nunca se la ve ni se la oye salvo por teléfono; para el jugador es «Mamá».
 - Escribe SMS cortos, sin tildes y sin signos de apertura cuando está apurada, y firma «Mamá» cuando el mensaje es grave.
-- Sabe que Nico está en El Tala y le pidió a Sergio el trabajo. Cree lo de la deuda. Por eso, cuando Julián llamó, dijo «en Córdoba» y no dijo el pueblo.
-- Le cree hasta el viernes a la tarde. El sábado saca pasaje.
+- Sabe que Nico está en El Tala y le pidió a Sergio el trabajo. Cree lo de la deuda. Por eso, cuando Julián llamó, dijo «en Córdoba» y no dijo el pueblo. **Y por eso el jueves, cuando va la policía, hace lo mismo: Córdoba sí, el pueblo no, «como me pediste».** Lo cubre sin saber qué cubre. Es lo que deja a la policía sin dirección hasta el sábado.
+- Le cree hasta el viernes a la tarde. El sábado a la tarde le da el pueblo a la policía y saca pasaje: va porque ya no puede seguir callando.
 
 ### Sergio
 
@@ -143,7 +208,7 @@ Recomendación: **no cambiar de mes**. La niebla da el mismo servicio (poca visi
 ### Doña Irma y Chiquito
 
 - Doña Irma, 70 y pico, viuda, vive en la casa del oeste, cruzando la ruta (la que tiene la tele prendida toda la noche, `caserio.gd`). Usa el actor `vec_peaton`. Conoció a la abuela de Nico («la Chola»). No duerme: mira tele y mira por la ventana. Es la testigo del pueblo: ve el auto gris, habla con el forastero, reconoce a la chica del noticiero. Trata a Nico de vos; él a ella de usted.
-- Chiquito es **de ella**, aunque come y duerme en la estación (la cucha del playón queda donde está). No le hace caso a nadie. El martes le huele el baúl al auto de Nico y no se quiere ir. El miércoles se mete al monte y escarba. El viernes se vuelve a escapar para el mismo lado y ella lo ata. El sábado, atado, ladra hacia donde está Julián.
+- Chiquito es **de ella**, aunque come y duerme en la estación (la cucha del playón queda donde está). No le hace caso a nadie. El martes le huele **la mochila bordó** a Nico y no se le despega (es el olor de ella, y a ella la conocía: «Le caía bien al Chiquito»). El miércoles se mete al monte y escarba. El viernes se vuelve a escapar para el mismo lado; **doña Irma lo ataja en la tranquerita**, antes de que entre, y lo ata. El sábado, atado, ladra hacia donde está Julián.
 
 ### Qué pasó en Buenos Aires
 
@@ -152,27 +217,31 @@ Recomendación: **no cambiar de mes**. La niebla da el mismo servicio (poca visi
 | Vie 27/10, noche | Nico agarra a Camila del cuello contra la heladera. La suelta. | Ellos dos. Ella se lo cuenta a Julián el 7/11. |
 | Sáb 28/10, 11:00 | Camila se va a lo de su madre con lo que puede cargar. Deja una caja. | Norma, Julián. |
 | 28/10 al 8/11 | Mensajes de él: ruega, vigila, insulta, pide perdón, amenaza. Ella contesta poco. La espera a la salida del trabajo y en la esquina de la casa. | Camila guarda todo. Julián los lee el martes 7. |
-| Mié 8/11, 21:14 | Nico le escribe que tiene razón, que vaya a buscar la caja el jueves a las 8, **sola**. Ella acepta: «Es un minuto». | Ella le avisa a Julián. Él se ofrece a ir. Ella dice que no. |
+| Mié 8/11, 21:14 | Nico le escribe que tiene razón, que vaya a buscar la caja el jueves a las 8, **sola**. Ella acepta: «Es un minuto». | Ella le avisa a Julián. Él se ofrece a ir. Ella le dice que no, que es un minuto. |
 | Jue 9/11, 19:31 | Camila sale de su casa. Llueve. | Norma la ve salir. Es lo último. |
 | 19:52 a 19:58 | Tres SMS desde la vereda («Estoy abajo»). Nico no contesta ni baja. | Quedan **sin abrir** en el Nokio. |
 | 20:01 | Ella lo llama; salta la casilla. Deja un mensaje de 38 segundos mientras él le habla por el portero. Sube. | Queda en la casilla de voz. |
 | 20:05 a 20:30 | Discuten. Ella quiere irse. Él cierra la puerta. La mata con las manos. | Nico. |
 | 21:10 | Él apaga el celular de ella, que no paraba de sonar (Julián). | — |
 | 21:52 | Empieza a escribirle un mensaje al teléfono de ella y no lo termina. Queda en Borradores. Apaga el suyo. | — |
-| Vie 10/11, 02:00 | Carga el auto: ella, la mochila, un bolso. Maneja la 8 toda la noche. | — |
-| Vie 10/11, 06:10 | Llega a El Tala. Entra a la casa de los abuelos con la llave de la maceta. | Doña Irma ve un auto blanco. |
+| 22:10 | Carga el auto **adentro del taller**, con el portón cerrado: ella, la mochila, un bolso. Sale por la 8. | Nadie. |
+| 22:40 | Julián toca el portero de Nico. Nadie contesta. El auto blanco ya no está. | Julián. Explica las cinco perdidas y el «se habrá ido con el novio». |
+| 22:50 | Suena la alarma del teléfono de ella (la de los jueves: «El último 17»), apagado, dentro de la mochila, en la ruta. | Nico. |
+| Vie 10/11, 06:10 | Llega a El Tala amaneciendo, después de ocho horas de ruta. Entra a la casa de los abuelos con la llave de la maceta. | Doña Irma ve un auto blanco. |
 | Vie 10/11, mañana | Norma y Julián hacen la denuncia en Wilde. «Esperen.» | — |
-| Vie 10/11, 23:30 | Con la pala del galpón, la entierra en el claro del monte, donde jugaba de chico. A ciento y pico de metros del paredón donde le sacó la foto. | Nico. |
+| Vie 10/11, 23:30 | Con la pala del galpón, la entierra en el claro del monte, donde jugaba de chico. A unos cuarenta metros en línea recta del paredón donde le sacó la foto. | Nico. |
 | Sáb 11/11 | Llama a la madre desde el teléfono público del kiosco: que debe plata, que no le diga a nadie dónde está, que le pida trabajo a Sergio. | Delia, Elvira (lo vio llamar). |
-| Dom 12/11 | Delia llama a Sergio. | — |
+| Dom 12/11, mediodía | Delia llama a Sergio. | — |
+| Dom 12/11, tarde | Nico vuelve a llamar a la madre desde el kiosco: Sergio lo espera el lunes. A las 18:15 ella le manda un SMS que él no ve (teléfono apagado). | Delia. |
 | Lun 13/11, tarde | Nico pasa por la estación. «Empezás mañana.» | Sergio. |
-| Lun 13/11, 21:00 | Julián llama a Delia: que no lo ubica a Nico. Ella: «Está en Córdoba, trabajando en una estación de servicio. Más no te puedo decir, querido». Julián se acuerda del pueblo del tajamar, «pasando Río Cuarto, por la 8», pero no del nombre. | Julián. Delia se lo cuenta a Nico el miércoles. |
+| Lun 13/11, 22:15 | Julián llama a Delia: que no lo ubica a Nico. Ella: «Está en Córdoba, trabajando en una estación de servicio. Más no te puedo decir, querido». Julián se acuerda del pueblo del tajamar, «pasando Río Cuarto, por la 8», pero no del nombre. | Julián. A Delia le queda dando vueltas: por eso el martes pregunta «¿por la plata o por lo de Cami?» y recién el miércoles lo cuenta. |
 | Mar 14/11, desde las 20:00 | Julián llama desde un locutorio de Wilde a todas las estaciones de la 8 al oeste de Río Cuarto y escucha quién atiende. | — |
-| Mar 14/11, 23:40 | Atiende Nico: «YPN, buenas noches… ¿Hola?». Julián corta. | **Primer susto real.** |
+| Mar 14/11, 22:50 | Atiende Nico: «YPN, buenas noches… ¿Hola?». Julián corta. | **Primer susto real.** |
 | Mié 15/11, 05:00 | Julián sale para Córdoba. Llega a las 15:30. | — |
-| Jue 16/11 | La policía de Buenos Aires va a lo de Delia. La familia sale en el noticiero. | Todo el país, salvo Nico si cambia de canal. |
-| Vie 17/11, mañana | Allanan el departamento de Nico. Hay sangre en el baño y en el marco de la puerta. Julián llama a su madre desde el teléfono público del kiosco y se entera. | Julián deja de esperar. |
-| Sáb 18/11 | Sergio declara en Sampacho. Delia saca pasaje. Se corta la luz. | — |
+| Jue 16/11 | La policía de Buenos Aires va a lo de Delia. Ella dice que Nico está en Córdoba, **no dice el pueblo**. La familia sale en el noticiero. Julián camina el monte y, a la noche, baja la llave del pilar de luz de la estación para ver quién sale. | Todo el país, salvo Nico si cambia de canal. |
+| Vie 17/11, mañana | Allanan el departamento de Nico. Hay sangre en el baño y en el marco de la puerta. Julián llama a su madre desde el teléfono público del kiosco y se entera. Le compra una tarjeta a Elvira. | **Julián deja de esperar.** Elvira lo vio. |
+| Sáb 18/11, tarde | **Delia le da el pueblo a la policía.** Sergio declara en Sampacho. Delia saca pasaje. | De ahí sale el patrullero que llega a las 22:10. |
+| Sáb 18/11, 21:15 | Se corta la luz en todo el pueblo (el viento norte: una línea caída; no lo hizo nadie). | — |
 
 ### Quién se queda, quién cambia, quién se va
 
@@ -185,46 +254,50 @@ Recomendación: **no cambiar de mes**. La niebla da el mismo servicio (poca visi
 | Mariana | **Se va.** Su actor pasa a ser la base de Camila: la clienta del baño, la figura y la foto son **la misma cara**. |
 | Rubén | **Se va del elenco.** Queda su nombre: es el playero que se fue a Río Cuarto. El armario de Nico tiene una cinta que dice RUBÉN, tachada. |
 | Cacho | **Se queda.** Dice cosas ciertas que nadie le cree: el auto gris sin luces, el muchacho que duerme en el auto. Capa real. |
-| Elvira | **Se queda.** Su kiosco tiene el teléfono público: desde ahí llamó Nico el sábado 11 y desde ahí llama Julián a su madre. Sabe más de lo que dice. |
+| Elvira | **Se queda.** Su kiosco tiene el teléfono público: desde ahí llamó Nico el sábado 11 y el domingo 12, y desde ahí llama Julián a su madre. El viernes le vende a Julián una tarjeta de celular. Sabe más de lo que dice. |
 | Tito (gomero) | **Se queda.** El viernes mira las cubiertas: «Esto no es un clavo». No tiene cuatro gomas hasta el lunes. |
 | Aníbal (verdulero) | **Se queda** como primer cliente del martes (gasoil para la chata). |
 | Don Oscar, la familia, el viajero, el camionero | **Se quedan** como clientes sin trama, uno o dos por día. |
 | Gómez (destacamento) | **Se queda.** Aparece en ENTREGARSE. |
 | Chiquito | **Cambia de dueña** (doña Irma) y de función (encuentra el lugar). |
 | El aullido, la flecha, la cantera, la cinta, la planilla, las fotos de Elvira | **Se van.** |
-| El facón del padre | **Se queda como herramienta** y nada más (cortar el precinto del bidón, la soga del perro). No amenaza ni hiere a nadie. No es el arma del final HUIR: matar con el cuchillo del padre le daría una épica que esta historia no tiene. `facon.gd` pierde `amenazar`, `trabar`, `asedio` y `epilogo`. |
-| Casa 128 | **Cambia**: es la casa cerrada de los abuelos. Muebles con sábanas, un colchón en el piso. Sin madre (`casa_nico.gd` se vacía). Se juega sólo en la apertura del martes. |
+| El facón del padre | **Se queda como herramienta** y nada más (un precinto, una soga). No amenaza ni hiere a nadie. No es el arma del final HUIR: matar con el cuchillo del padre le daría una épica que esta historia no tiene. `facon.gd` pierde `amenazar`, `trabar`, `asedio` y `epilogo`. |
+| Casa 128 | **Cambia**: es la casa cerrada de los abuelos. Muebles con sábanas, un colchón en el piso. Sin madre (`casa_nico.gd` se borra). **No se juega**: es el plano fijo de apertura del martes y una foto del sobre del viernes. La puerta no abre. |
+| La laguna, el muelle y la pesca | **Quedan fuera de la campaña**, cerrados con la tranquera. La laguna no es el tajamar. |
 
 ## 4. Las dos capas de sustos
 
-Regla general: **nada sobrenatural**. Hay dos clases de sustos y nunca se mezclan en el mismo minuto de juego.
+Regla general: **nada sobrenatural**. Hay dos clases de sustos y nunca se mezclan en el mismo minuto de juego. **Única excepción, la misión del perro:** dentro de una misión las dos capas pueden compartir tramo, pero nunca el mismo plano ni los mismos 60 segundos, para que el jugador aprenda que son dos cosas.
+
+En la 4.0 **todos los sustos son de guion**: los dispara el día en su paso. No hay planificador de sustos sueltos (técnico §3.8).
 
 ### Capa real · Julián
 
 1. **Deja rastro que otro puede confirmar.** Huellas de cubiertas, una colilla, pisadas de zapatilla, un vecino que lo vio, un objeto que queda (fotos, volante, cubiertas tajeadas).
-2. **Las cámaras lo registran.** El auto gris sale en el monitor CRT.
+2. **Las cámaras lo registran cuando entra en cuadro.** El viernes, la Cámara 2 del monitor (el costado del depósito) lo muestra agachado junto al auto de Nico. La banquina de enfrente no la toma ninguna cámara: ahí el rastro son las huellas, una colilla y lo que vio Cacho.
 3. **Se acerca un escalón por día**: martes, la voz por teléfono; miércoles, el auto del otro lado de la ruta y pasos a treinta metros; jueves, pregunta en el pueblo y baja la llave del pilar de luz; viernes, toca las cosas de Nico a diez metros de él; sábado, entra.
 4. **No le habla a Nico hasta el sábado.** Su primera palabra es por el fijo.
-5. Nunca hace nada que un electricista de 28 años desesperado no haría. No es un asesino ni un fantasma: se le cae la linterna, se tropieza, llora.
+5. Nunca hace nada que un electricista de 28 años desesperado no haría, **y todo lo que hace tiene un motivo que él mismo dice el sábado** (la luz del jueves, las gomas, por qué no fue a la policía). No es un asesino ni un fantasma: se le cae la linterna, se tropieza, llora.
 
 ### Capa culpa · Camila
 
 Lo que ve Nico **no es ella**. Es lo que Nico no puede dejar de ver.
 
-1. **Sólo cuando Nico está solo.** Ningún personaje a la vista ni a menos de veinte metros, ningún cliente en el playón.
-2. **No deja rastro que dure ni que otro confirme.** Lo que deja (pisadas mojadas, una canilla abierta) desaparece cuando Nico deja de mirarlo o tiene dueño mundano. La llave del baño que ella «pidió» estuvo siempre en el gancho.
-3. **Ninguna cámara la registra.** No se dibuja en el SubViewport del monitor (capa de render propia, como `CAPA_CARA`). El que mire el monitor mientras ella está junto al surtidor ve el playón vacío. Tampoco sale en las fotos de Julián.
-4. **No dice nada nuevo.** Sólo frases que Nico ya le leyó o le oyó («Es un minuto», «Estoy abajo», «Dejá la puerta abierta»). El jugador puede verificarlo el viernes en el hilo.
-5. **No toca, no corre, no persigue, no grita.** Está quieta y está donde no tendría que estar. Sin golpe de música. El recurso es el silencio (`campo_sonoro.silencio`) y que se vaya cuando la vista se mueve (`inquietud._a_la_vista`).
+1. **De martes a viernes, sólo cuando Nico está solo**: ningún personaje a la vista ni a menos de veinte metros, ningún cliente en el playón. **El sábado aparece con Julián presente**: el haz de Julián la atraviesa y él no reacciona (regla 6). Es la demostración más clara de que nadie más la ve. El perro no cuenta como testigo: no la mira nunca.
+2. **No deja rastro que dure ni que otro confirme.** Lo único que deja son pisadas mojadas, que desaparecen cuando Nico deja de mirarlas. No abre una puerta, no prende una luz, no deja una canilla goteando. El baño que «pidió» estaba con llave, y la llave nunca dejó el gancho o la mano de Nico.
+3. **Ninguna cámara del mundo la registra.** No se dibuja en el monitor (ninguna de las dos cámaras) ni sale en las fotos de Julián. El que mire el monitor mientras ella está junto al surtidor ve el playón vacío. Las vistas de Nico (su cámara y los reflejos que él ve) sí la dibujan: empapada, con un charco a los pies, se refleja.
+4. **No dice nada nuevo.** Sólo frases que Nico ya le leyó o le oyó: «Es un minuto.» (miércoles) y «Dejá la puerta abierta.» (viernes). Nada más en toda la campaña. El jugador puede verificarlo el viernes en el hilo y en la casilla.
+5. **No toca, no corre, no persigue, no grita.** Está quieta y está donde no tendría que estar. Sin golpe de música. El recurso es el silencio (`campo_sonoro.silencio`) y que se vaya cuando la vista se mueve.
 6. **Julián no la ve y ella no reacciona a Julián.**
 7. **Está como estaba el jueves 9**: campera de jean, pañuelo al cuello. El miércoles, seca y con el pañuelo puesto. El viernes, empapada, sin pañuelo, con las marcas. El sábado, de espaldas.
 8. **Después del final HUIR no aparece más.** En ENTREGARSE, sí: una vez.
+9. **Si algo del mundo cambia cerca de ella, tiene dueño mundano y no lo hace ella.** El tubo del surtidor que parpadea el viernes es un tubo viejo: lo dispara el día por la corriente, queda anotado como hecho real y cualquiera lo vería.
 
-El caso límite son las pisadas mojadas del miércoles: entran al baño y no salen. Se dibujan (`g.ensuciar`, forma `pisada`) mientras Nico está en el pasillo; cuando vuelve con el trapo, o diez segundos después de darles la espalda, **el piso está seco**. No se pueden trapear porque no están.
+El caso límite son las pisadas mojadas del miércoles: doblan la esquina del edificio y llegan hasta la puerta del baño, que está cerrada. No vuelven. Se dibujan en la capa de culpa (no con `g.ensuciar`: no son suciedad) mientras Nico está en el pasillo; cuando vuelve con el trapo, o diez segundos después de darles la espalda, **el piso está seco**. No se pueden trapear porque no están.
 
 ### El mensaje que se escribe solo
 
-La adaptación a 2006 de «escribiendo…» (ver sección 14) junta las dos capas a propósito: el borrador existe (real, lo escribió Nico el 9/11 a las 21:52) y lo que hace el cursor el jueves no (culpa).
+La adaptación a 2006 de «escribiendo…» (ver sección 14) junta las dos capas a propósito: el borrador existe (real, lo escribió Nico el 9/11 a las 21:52) y que el jueves aparezca en pantalla también tiene dueño (el aparato viajó sin bloqueo en el bolsillo). Lo que hace el cursor, no: eso es culpa.
 
 ## 5. Cómo se juega un día
 
@@ -235,23 +308,42 @@ Cada día dura entre 14 y 20 minutos y tiene la misma forma, para que el jugador
 3. **La misión del día**: una sola, de 4 a 6 minutos, con pasos concretos.
 4. **Solo**: Sergio se va. Un susto real y uno de culpa, nunca en el mismo minuto, siempre en ese orden salvo el jueves.
 5. **La decisión del día**.
-6. **Cierre**: caja, luces, candado. Funde a negro, placa del día siguiente y **lo que Nico piensa** (texto a máquina, `ui.relato`), armado con lo que el jugador hizo.
+6. **Cierre**: la lista de cierre (caja, luces, candado) y el auto. Al subir, funde a negro, **lo que Nico piensa** (texto a máquina, `ui.relato`), armado con lo que el jugador hizo, y la placa del día siguiente.
 
 Duración objetivo: martes 18 a 20 min, miércoles 18 a 20, jueves 16 a 18, viernes 14 a 16, sábado 14 (unos 10 de persecución). Total, entre 80 y 90 minutos.
 
-**Contra las trabas** (regla del repo: ningún tramo queda mudo más de 100 s): cada paso de misión tiene tres escalones. A los 100 s sin avanzar, un pensamiento de Nico que nombra el lugar. A los 240 s, el mundo empuja (alguien llama, algo suena, un personaje lo hace por él). A los 420 s el paso se resuelve solo con una pérdida chica (se pierde una línea, un susto o una decisión cae en su valor por omisión). Cada misión dice abajo cuál es su empujón.
+**Contra las trabas** (regla del repo: ningún tramo queda mudo más de 100 s): **todo paso termina solo**, también las seis decisiones (cada una tiene su valor por omisión, sección 13) y cada arena del sábado. La única espera sin tope de toda la campaña es la elección del final. Cada paso de misión tiene tres escalones. A los 100 s sin avanzar, un pensamiento de Nico que nombra el lugar. A los 240 s, el mundo empuja (alguien llama, algo suena, un personaje lo hace por él). A los 420 s el paso se resuelve solo con una pérdida chica (se pierde una línea, un susto o una decisión cae en su valor por omisión). Cada misión dice abajo cuál es su empujón.
 
-### Tramos propuestos
+### Tramos y pasos
 
-Claves planas y ordenadas, para que el reloj siga topando en el tramo siguiente. El último tramo de cada día topa en su propia hora más 30 minutos, no en el día siguiente.
+Los tramos son los 24 del técnico (§1.2): son el contrato. Lo que este guion cuenta dentro de cada uno son **pasos**. Las horas son las de entrada. Ningún tramo pasa de las 23:50.
 
-| Día | Tramos (clave · hora) |
-|---|---|
-| Martes | `mar_casa` 17:35 · `mar_surtidor` 18:00 · `mar_caja` 18:40 · `mar_tormenta` 19:45 · `mar_ventanilla` 21:30 · `mar_fijo` 23:40 · `mar_cierre` 00:30 |
-| Miércoles | `mie_llegada` 18:00 · `mie_mate` 18:45 · `mie_perro` 19:55 · `mie_vuelta` 20:40 · `mie_auto` 22:15 · `mie_clienta` 23:20 · `mie_cierre` 01:00 · `mie_tapar` 01:20 (sólo si agarra la pala) |
-| Jueves | `jue_llegada` 18:00 · `jue_vecina` 18:45 · `jue_corte` 22:10 · `jue_generador` 22:15 · `jue_noticia` 22:45 · `jue_mochila` 23:30 · `jue_tajamar` 23:50 (sólo si lo va a tirar) · `jue_cierre` 01:00 |
-| Viernes | `vie_llegada` 18:00 · `vie_vecina` 19:00 · `vie_solo` 20:15 · `vie_sobre` 22:05 · `vie_cubiertas` 22:40 · `vie_volante` 23:15 · `vie_surtidor` 23:40 · `vie_mensajes` 00:30 · `vie_cierre` 01:10 |
-| Sábado | `sab_llegada` 19:30 · `sab_apagon` 21:40 · `sab_fijo` 21:55 · `sab_estacion` 22:00 · `sab_deposito` 22:04 · `sab_sendero` 22:07 · `sab_tajamar` 22:12 · `sab_captura` 22:15 · `sab_final` |
+| Día | Tramo · hora | Pasos, en orden (hora de guion) |
+|---|---|---|
+| Mar | `mar_surtidor` 18:00 | Plano de la casa → `llegada` (Chiquito y la mochila, doña Irma) → `armario` → `cargar` (Aníbal) |
+| | `mar_caja` 18:40 | `cobrar`, `vuelto` → `parabrisas` (opcional) → `numero` (19:10, Sergio pide el número) |
+| | `mar_tormenta` 19:45 | `lista` (cartel, balde, lona) → `parpadeo` → `mate` |
+| | `mar_ventanilla` 21:15 | `bandeja` (el camionero) → `sergio_se_va` (21:40) → `madre` (22:00, decisión 1) |
+| | `mar_fijo` 22:50 | `suena` → `cerrar` (23:30) |
+| Mié | `mie_turno` 18:00 | `sms` (18:12) → `tareas` → `mate` (18:45, decisión 2) |
+| | `mie_perro` 19:40 | `irma` → `tranquera` → `huellas` → `paredon` → `huella_vieja` → `tala` → `claro` → `figura` → `pasos` → `luces` |
+| | `mie_vuelta` 20:30 | `irma` («nunca se mete ahí») → `sergio` → `sergio_se_va` (21:15) |
+| | `mie_noche` 21:30 | `auto` (21:40, real) → `clienta` (22:40, culpa) → `cerrar` (23:15) → `baul` (decisión 3) → `tapar` (sólo con la pala) |
+| Jue | `jue_turno` 18:00 | `sms` (18:05) → `irma` (18:45, real) → `sergio_se_va` (20:40) |
+| | `jue_corte` 20:50 | `corte` (21:00) → `borrador` (culpa) → `pilas` → `casilla` → `arrancar` |
+| | `jue_noticia` 21:50 | `tele` (decisión 4) → `sms_foto` (22:20) |
+| | `jue_mochila` 22:50 | `alarma` → `mochila` → `paredon` (decisión 5) → `cerrar` (23:30, el pilar) |
+| Vie | `vie_turno` 18:00 | `sergio` → `sms` (18:20) → `irma` (19:00) |
+| | `vie_sola` 20:15 | `sergio_se_va` → `camionero` |
+| | `vie_fotos` 21:40 | `sobre` (real) → `cubiertas` (22:05, real) → `volante` (22:30, real) → `surtidor` (22:45, culpa) |
+| | `vie_mensajes` 23:00 | `lista` → `nokio` (decisión 6) → `hilo` → `casilla` → `cerrar` (23:40) |
+| Sáb | `sab_turno` 19:30 | `tito` → `nota` → `sms` (19:45) → `familia` → `calla` (21:10, Chiquito) |
+| | `sab_apagon` 21:15 | `apagon` → `irma` → `generador` (opcional) → `fijo` (21:25) → `cruza` |
+| | `sab_estacion` 21:30 | `arena` (A) |
+| | `sab_deposito` 21:33 | `puerta` → `revelacion` → `salida` (B, guionada) |
+| | `sab_sendero` 21:35 | `arena` (C) |
+| | `sab_tajamar` 21:39 | `arena` (D) → `captura` |
+| | `sab_final` 21:42 | `eleccion` → `entrega` o `huida` → `epilogo` |
 
 ### Prólogo
 
@@ -262,7 +354,7 @@ Texto a máquina antes del martes. Nico habla desde después, y no miente.
 Martes 14 de noviembre de 2006
 
 `prologo.relato_nico`
-Llegué a El Tala un viernes, antes de que amaneciera, con el auto cargado.
+Llegué a El Tala un viernes, cuando amanecía. Había manejado toda la noche.
 
 De chico venía los veranos. Mis abuelos tenían la casa frente a la plaza. Atrás de la estación había un monte y, pasando el monte, el tajamar.
 
@@ -287,10 +379,10 @@ Prender
 Apagado.
 
 `sms.red_buscaron`
-> Remitente: «Aviso». Es el servicio de llamadas perdidas de la compañía.
+> Remitente: «Aviso». Es el servicio de llamadas perdidas de la compañía. La red no conoce la agenda: manda números. El Nokio los resuelve en la línea de abajo («Usar número → Mamá», «Usar número → Julián»).
 Te buscaron mientras tu linea estaba apagada:
-Mama   7 llamadas   ult. 13/11 21:35
-Julian   5 llamadas   ult. 10/11 03:40
+011 4555-0162   7 llamadas   ult. 13/11 21:35
+011 15 5555-0139   5 llamadas   ult. 10/11 03:40
 
 `sms.red_casilla`
 > Remitente: «Casilla». 09/11 20:02. Hasta el viernes, la opción «Llamar *555» contesta `nico.ahora_no`.
@@ -300,9 +392,9 @@ Tenes 1 mensaje de voz nuevo. Para escucharlo llama al *555.
 > 10/11 09:40
 Nico atendeme. Te llamo y da apagado. Estas bien?
 
-`sms.mama_sabado11`
-> 11/11 18:15. Después de que él la llamó desde el kiosco.
-Ya hable con Sergio. Te espera el lunes. No le dije nada de la plata. Prende el telefono hijo.
+`sms.mama_domingo12`
+> 12/11 18:15. Después del segundo llamado de él desde el kiosco. No lo leyó: tenía el teléfono apagado.
+Ya hable con Sergio. Te espera mañana a la tarde. No le dije nada de la plata. Prende el telefono hijo.
 
 `sms.mama_lunes13`
 > 13/11 21:35
@@ -316,14 +408,14 @@ Cami (3)
 Ahora no.
 ```
 
-Agenda: Mamá, Cami, Julián, y Sergio desde las 19:10 del martes. Llamar a **Cami** desde la agenda da el mensaje de la operadora (es una pista justa: el teléfono de ella está apagado). Llamar a **Julián**: «Ahora no.» de martes a jueves; el viernes y el sábado da apagado (está sin crédito, llama desde locutorios).
+Agenda: Mamá, Cami, Julián, y Sergio desde las 19:10 del martes. Llamar a **Cami** desde la agenda da el mensaje de la operadora (es una pista justa: el teléfono de ella está apagado). Llamar a **Julián**: de martes a jueves Nico cierra el teléfono sin marcar y sin decir nada; el viernes da apagado (lo tiene apagado a propósito: lo prende sólo para llamar él). **Si Nico lo llama el sábado después de las 21:25, suena**: un tono polifónico en lo oscuro, del otro lado de la ruta o donde esté Julián. Es un susto real más y un riesgo para Julián (en la persecución cuenta como ruido que lo delata a él).
 
 ```text
 `movi.llamar_cami`
 El celular al que usted llama se encuentra apagado o fuera del area de cobertura.
 
 `movi.llamar_julian`
-> Viernes y sábado.
+> Viernes, y sábado antes de las 21:25.
 El celular al que usted llama se encuentra apagado o fuera del area de cobertura.
 
 `movi.llamar_sergio`
@@ -332,43 +424,29 @@ Después del tono, deje su mensaje.
 
 ## 6. Martes 14 · nada raro
 
-Lo que tiene que quedar: la estación es un buen lugar, Sergio es un buen tipo, el trabajo se entiende, la madre lo quiere y él la esquiva. Lo único raro es chico: un perro que no se va del baúl y un teléfono que corta.
+Lo que tiene que quedar: la estación es un buen lugar, Sergio es un buen tipo, el trabajo se entiende, la madre lo quiere y él la esquiva. Lo único raro es chico: un perro que no se le despega de la mochila y un teléfono que corta. **Nada del martes apunta a un cuerpo**: no hay baúl, no hay pala, no hay preguntas sobre qué trajo.
 
-### 17:35 · La casa de los abuelos (`mar_casa`)
+### 17:50 · La casa de los abuelos (plano de apertura de `mar_surtidor`)
 
-Apertura de dos minutos **(guion: se puede recortar a un plano fijo si el alcance aprieta; lo que no se puede perder es el celular apagado y la mochila)**. Muebles tapados con sábanas, un colchón en el piso, persianas bajas. Por la ventana, la plaza y el reloj parado.
-
-Pasos: agarrar las llaves del auto (mesa) → el Nokio está al lado, apagado (se guarda solo; mirarlo da `movi.apagado`) → en la silla, la mochila bordó → salir → el auto.
+**Plano fijo, no jugable** (conciliación 5), de unos veinte segundos, después del prólogo. Muebles tapados con sábanas, un colchón en el piso, persianas bajas; por la ventana, la plaza y el reloj parado. En la mesa, las llaves del auto y el Nokio, con la pantalla negra. En la silla, la mochila bordó. Dos textos sobre el plano; en el segundo, la mano de Nico levanta la mochila. Corte al playón.
 
 ```text
-`martes.casa_mochila_mirar`
-> Al apuntar a la mochila. No dice de quién es.
-La mochila.
-
-`martes.casa_mochila`
-> Al intentar salir sin ella. La agarra solo.
-Acá no la dejo.
-
 `martes.casa_cama`
 No desarmé el bolso. Tampoco armé la cama.
 
-`martes.casa_hora`
-Sergio dijo a las seis.
-
-`martes.casa_auto`
-Subir
+`martes.casa_mochila`
+> No dice de quién es.
+Acá no la dejo.
 ```
-
-Empujón: no hay forma de trabarse; a los 100 s, `martes.casa_hora` («Sergio dijo a las seis.»).
 
 ### 18:00 · Surtidor y caja (`mar_surtidor`, `mar_caja`)
 
-Nico estaciona al costado del depósito. Chiquito se acerca, le huele el baúl, gime y rasca el paragolpes. Doña Irma cruza la ruta a buscarlo.
+Nico estaciona al costado del depósito y baja con la mochila al hombro. Chiquito se acerca, le huele la mochila, gime bajito, mueve la cola y **no se le despega**: lo sigue pegado a la pierna hasta la puerta del shop. Doña Irma cruza la ruta a buscarlo.
 
 ```text
 `martes.irma_perro`
 > Doña Irma. Tonada apenas. Primer encuentro.
-¡Chiquito! Dejá ese auto, che.
+¡Chiquito! Dejalo tranquilo al muchacho, che.
 
 `martes.irma_reconoce`
 Vos sos el nieto de la Chola. El Nicolás.
@@ -389,23 +467,19 @@ Le caía bien al Chiquito, y mirá que a este no le cae bien nadie.
 Mío, mío… Come acá y duerme acá. Es de él mismo.
 Y no le hace caso a nadie, te aviso.
 
-`martes.sergio_baul`
-> Sergio, desde la puerta del shop, mirando al perro.
-¿Qué traés en ese baúl, pibe? Te lo va a abollar.
-
-`martes.nico_baul`
-Herramientas.
-
-`martes.sergio_baul_cierra`
-Entonces le gustan los fierros. Es el único.
+`martes.sergio_perro`
+> Sergio, desde la puerta del shop, mirando al perro pegado a la mochila.
+Mirá vos. Le gustó la mochila.
 Vení, que te muestro.
 ```
+
+Primera vez se lee: al perro le gusta la mochila. Al rejugar: es el olor de ella.
 
 **Misión: aprender la estación.** Cuatro pasos, cada uno con un cliente real. Sergio está al lado y habla poco.
 
 | Paso | Qué hace el jugador | Cliente | Empujón |
 |---|---|---|---|
-| 1. Chomba y armario | Sergio le da la chomba y el armario del depósito (cinta RUBÉN, tachada). Nico deja la mochila adentro. | — | Sergio señala el armario y espera. |
+| 1. Chomba y armario | Sergio le da la chomba y el armario del depósito (cinta RUBÉN, tachada). Nico deja la mochila adentro; Chiquito se echa del lado de afuera de la puerta de servicio y no se mueve en toda la tarde. | — | Sergio señala el armario y espera. |
 | 2. Surtidor | Descolgar el pico, cargar $ 20 de gasoil, colgar. | Aníbal, con la chata de la verdura. | A los 100 s Sergio descuelga el pico y se lo da. |
 | 3. Caja | Marcar, cobrar, dar el vuelto del cajón. | Aníbal paga con uno de cincuenta. | Sergio dicta el vuelto. |
 | 4. Parabrisas (opcional) | Balde y secador. | Don Oscar, súper. | Si no lo hace, Sergio: «El vidrio otro día». |
@@ -451,14 +525,13 @@ Epa. Te extrañan.
 
 ### 19:45 · La tormenta (`mar_tormenta`)
 
-Se oscurece antes de hora. Viento, tierra, primeras gotas gordas. Misión corta con lista de Sergio en un papel (objeto del mundo, no HUD):
+Se oscurece antes de hora. Viento, tierra, primeras gotas gordas. Misión corta con lista de Sergio en un papel (objeto del mundo, no HUD). Tres renglones:
 
-1. Entrar el cartel caballete y el exhibidor de aceites.
-2. Cerrar la ventana del depósito.
-3. Poner el balde bajo la gotera del pasillo del baño.
-4. Atar la lona de la leña (detrás del depósito: **primera vista de la tranquerita y de la casilla del generador**).
+1. Entrar el cartel caballete.
+2. Poner el balde bajo la gotera del pasillo del baño.
+3. Atar la lona de la leña (detrás del depósito: **primera vista de la tranquerita y de la casilla del generador**).
 
-En el paso 4 cae un rayo cerca y **parpadea la luz dos segundos** (`tareas._parpadeo`). Sergio aprovecha para enseñar lo que hará falta el jueves y el sábado:
+En el paso 3 cae un rayo cerca y **parpadea la luz dos segundos** (`tareas._parpadeo`). Sergio aprovecha para enseñar lo que hará falta el jueves y el sábado:
 
 ```text
 `martes.sergio_luz`
@@ -478,7 +551,7 @@ Mate con Sergio (el ritual de `mate.gd` sirve tal cual). Charla opcional mientra
 
 Empujón: cada paso de la lista se tacha solo a los 240 s (lo hace Sergio, rezongando).
 
-### 21:30 · Ventanilla nocturna (`mar_ventanilla`)
+### 21:15 · Ventanilla nocturna (`mar_ventanilla`)
 
 Afloja. Sergio cierra la puerta del frente, baja la mitad de los tubos y le enseña la ventanilla con un camionero.
 
@@ -496,7 +569,7 @@ Me voy, que me mata. Mañana a las seis.
 Dos atados de Derbi y una Cola-Coca. ¿Fría tenés?
 ```
 
-**22:30 · Llama la madre** al Nokio. Suena veinte segundos. Atender o dejar sonar.
+**22:00 · Llama la madre** al Nokio (paso `madre`). Suena veinte segundos. Atender o dejar sonar. La pregunta de ella nace del llamado de Julián de anoche, que no nombra.
 
 ```text
 `martes.mama_atiende`
@@ -540,11 +613,11 @@ Tengo que cortar, ma. Hay gente.
 Siempre tenés gente. Llamame. No me hagas llamar a mí.
 ```
 
-Si no atiende, queda la perdida y a las 22:34 entra el SMS con las mismas dos respuestas. Si al cierre no contestó, vale **ignorar**.
+Si no atiende, queda la perdida y a las 22:04 entra el SMS con las mismas dos respuestas. Si al cierre no contestó, vale **ignorar**.
 
 ```text
 `sms.mama_martes`
-> 14/11 22:34. Sólo si no atendió.
+> 14/11 22:04. Sólo si no atendió.
 No me atendes. Decime al menos si te fuiste por la plata o por lo de Cami. Mamá
 
 `sms.mama_martes_r_medias`
@@ -554,15 +627,15 @@ Por lo de Cami. No quiero hablar.
 Por la plata. Con Cami quedamos bien.
 
 `sms.mama_martes_medias`
-> Respuesta de ella, 22:41.
+> Respuesta de ella, 22:11.
 Bueno hijo. Dejala tranquila. Abrigate.
 
 `sms.mama_martes_mentira`
-> Respuesta de ella, 22:41.
+> Respuesta de ella, 22:11.
 Mejor asi. Mandale un beso. Abrigate.
 ```
 
-### 23:40 · El fijo (`mar_fijo`) · susto real
+### 22:50 · El fijo (`mar_fijo`, paso `suena`) · susto real
 
 Nico está solo. El playón gotea. Suena el fijo.
 
@@ -571,7 +644,7 @@ Nico está solo. El playón gotea. Suena el fijo.
 YPN, buenas noches.
 
 `martes.fijo_silencio`
-> Rótulo de sonido. Se oye un lugar cerrado, un televisor lejos, alguien que respira por la nariz. El ambiente baja (`pasado._callar`).
+> Rótulo de sonido. Se oye un lugar cerrado, un televisor lejos, alguien que respira por la nariz. El ambiente baja (`llamadas.callar`).
 (una respiración)
 
 `martes.fijo_hola`
@@ -588,9 +661,9 @@ Empujón: si no atiende, suena ocho veces y para. A los 90 s vuelve a sonar. Si 
 
 Susto de culpa: **ninguno**. Es martes.
 
-### 00:30 · Cierre (`mar_cierre`)
+### 23:30 · Cierre (`mar_fijo`, paso `cerrar`)
 
-Lista de cierre (papel junto a la caja, la misma los cinco días): contar la caja, apagar los tubos del salón, cerrar el baño con llave, candado de la puerta de servicio, llave en el gancho. Sale por el frente. El auto.
+**La lista de cierre** (un papel junto a la caja, el mismo los cinco días; es la lista de `tareas.gd` con otros renglones): contar la caja, apagar los tubos del salón, cerrar el baño con llave, candado de la puerta de servicio, llave en el gancho. Nico saca la mochila del armario, sale por el frente y sube al auto. Chiquito lo sigue hasta la puerta del auto.
 
 ```text
 `cierre.martes`
@@ -622,20 +695,20 @@ Tengo tres mensajes sin abrir. Ahí se quedan.
 Llamaron al fijo y cortaron. No dijeron nada. Yo tampoco.
 
 `cierre.martes_perro`
-El perro no se quería ir del auto.
+El perro no se despegó de la mochila en toda la tarde.
 ```
 
 ## 7. Miércoles 15 · algo no cierra
 
-Lo que tiene que quedar: alguien lo busca y la madre cree que es un amigo; el monte tiene un lugar al que el perro va y Nico no quiere ir; esa noche pasa algo que nadie más vio.
+Lo que tiene que quedar: alguien lo busca y la madre cree que es un amigo; el monte tiene un lugar al que el perro va y Nico no quiere ir; esa noche pasa algo que nadie más vio. Y, para todos los jugadores: **el sendero entero y el tajamar, caminados una vez con luz de linterna.**
 
-### 18:00 · Llegada y el mensaje (`mie_llegada`)
+### 18:00 · Llegada y el mensaje (`mie_turno`, pasos `sms` y `tareas`)
 
-Sol bajo, barro, charcos que reflejan la marquesina. Tareas cortas: trapear el barro del salón, reponer la heladera. A las 18:12 vibra el Nokio.
+Sol bajo, barro, charcos que reflejan la marquesina. Nico llega con la mochila y la guarda en el armario (lo hace todos los días: no la deja en la casa). Tareas cortas: trapear el barro del salón, reponer la heladera. A las 18:12 vibra el Nokio.
 
 ```text
 `sms.mama_miercoles`
-> 15/11 18:12
+> 15/11 18:12. Texto del dueño. Es lo que le quedó dando vueltas desde el lunes a la noche.
 Julian anduvo preguntando por vos, que bueno que tengas amigos asi. Le dije que estabas en Cordoba.
 
 `sms.mama_miercoles_r_que`
@@ -657,7 +730,7 @@ A nadie mas. Perdoname, pense que era amigo tuyo. El pueblo no se lo dije.
 El pueblo no se lo dije. Contestame cuando puedas.
 
 `miercoles.nico_julian`
-> Pensamiento al cerrar el teléfono. Es verdad.
+> Pensamiento al cerrar el teléfono. Es verdad. Desde acá Nico sabe quién lo busca: ninguna nota suya vuelve a decir «un tipo» ni «alguien».
 Julián no es amigo mío.
 
 `miercoles.sergio_llamaron`
@@ -668,14 +741,14 @@ Che, a la mañana llamó uno preguntando si acá trabajaba un Nicolás. Le dije 
 
 No da puntos. Se guarda en `datos.mie_madre`.
 
-### 18:45 · El mate y la pregunta (`mie_mate`)
+### 18:45 · El mate y la pregunta (`mie_turno`, paso `mate`) · decisión 2
 
 Sergio ceba en el mostrador. Es el momento más cálido de la campaña y va justo antes del monte.
 
 ```text
 `miercoles.sergio_pregunta`
-A El Tala no se viene, pibe. A El Tala se llega porque se rompió algo.
-Treinta años, porteño, un taller andando… y te venís a cargar nafta acá.
+> Chiste de mostrador, no sentencia. Un solo «pibe».
+Un taller andando en Buenos Aires y te venís a cargar nafta acá.
 ¿Y vos de qué te escapás, pibe?
 
 `miercoles.sergio_op_mujer`
@@ -707,7 +780,7 @@ Ja. Tomá, tomá. Lavado está, lo que no sé es desde cuándo.
 Era un chiste, che. Qué cara.
 ```
 
-### 19:55 · El perro (`mie_perro`) · la misión
+### 19:40 · El perro (`mie_perro`) · la misión
 
 Doña Irma entra agitada. Sergio está en la caja.
 
@@ -737,26 +810,33 @@ Vos lo conocés, ¿no? Si te criaste ahí adentro.
 De chico.
 ```
 
-Pasos (4 a 6 minutos). Atardece afuera; adentro del monte ya es de noche.
+Pasos (5 a 7 minutos). Atardece afuera; adentro del monte ya es de noche. La linterna grande es de Sergio, **no proyecta sombra** (conciliación 13) y gasta pilas: mañana no va a prender. El recorrido es el croquis de la sección 2, **entero**: primero hasta el tajamar, después de vuelta hasta la huella vieja y el claro.
 
 | Paso | Qué pasa | Cómo se avanza | Empujón |
 |---|---|---|---|
-| 1. La tranquerita | Detrás del depósito. Linterna grande en la mano (cono con sombra). | Abrir. | A los 100 s, `miercoles.nico_tranquera`. |
-| 2. Las huellas | Patas de perro en el barro de la tormenta, visibles sólo con el haz. Un ladrido lejos, uno solo. | Seguirlas. | A los 100 s sin avanzar, un gemido con posición. |
-| 3. La bifurcación (40 m) | El sendero sigue al tajamar; las huellas doblan a la izquierda. | Doblar. | Nico piensa la indicación exacta: **conoce el sendero demasiado bien.** |
-| 4. El tala caído (75 m) | Hay que pasar por abajo (agacharse: se enseña acá lo que hace falta el sábado). | Agacharse y pasar. | Prompt de agacharse a los 20 s. |
-| 5. El claro | Chiquito escarba la tierra, gime. Tierra removida, más oscura que el resto. | Llamarlo: ladra una vez y sigue. Agarrarlo del collar: Nico se agacha. | A los 60 s, `miercoles.nico_sali`. |
-| 6. La figura | Agachado, con el haz en el piso: entre dos talas, a doce metros, **alguien parado**. Campera clara, pañuelo. Mira el pozo, no a Nico. Si el haz sube, hay un tronco y una bolsa de nailon enganchada. Chiquito no la mira en ningún momento. | Mirar o no mirar. Dura 6 s. | Ninguno: se puede perder. |
-| 7. Los pasos | Silencio total (`campo_sonoro.silencio`, remate `rama`, a espaldas). Después, dos pasos en la hojarasca. **Chiquito gruñe hacia ahí** (`perro.notar`). | Darse vuelta o no. Si alumbra: una silueta a treinta metros se mete detrás de un tronco. | — |
-| 8. Las luces | Objetivo nuevo, único del día que aparece en pantalla. Correr con el perro al lado hasta la marquesina. Los pasos siguen un trecho y se quedan. | Llegar al playón. | El perro tironea hacia la estación. |
+| 1. `tranquera` | Detrás del depósito. Linterna grande en la mano. | Abrir. | A los 100 s, `miercoles.nico_tranquera`. |
+| 2. `huellas` | Patas de perro en el barro de la tormenta, visibles sólo con el haz. Bajan derecho por el sendero y **pasan de largo la bifurcación**. Un ladrido lejos, uno solo. | Seguirlas. | A los 100 s sin avanzar, un gemido con posición. |
+| 3. `paredon` (cota 70) | El monte se abre: el tajamar, con la última luz del día sobre el agua baja. El paredón de piedra, la compuerta, la pasarela con su cadena, el pajonal. Las huellas llegan al barro de la orilla y vuelven. **Sin señal** (el Nokio lo muestra). Es la primera vez que el jugador ve este lugar; mañana lo va a reconocer en la tele sin que nadie se lo diga. | Llegar a la orilla. | — |
+| 4. `huella_vieja` (cota 22) | De vuelta, las huellas doblan por la huella vieja de la leña. Nico se queda parado. | Entrar. | A los 15 s parado, `miercoles.nico_huella`: **conoce el lugar demasiado bien y tarda en querer ir.** |
+| 5. `tala` (+8) | Hay que pasar por abajo del tala caído (agacharse: se enseña acá lo que hace falta el sábado). | Agacharse y pasar. | Prompt de agacharse a los 20 s. |
+| 6. `claro` (+18) | Chiquito escarba la tierra, gime. Tierra removida, más oscura que el resto. | Llamarlo: ladra una vez y sigue. Agarrarlo del collar: Nico se agacha. | A los 60 s, `miercoles.nico_sali`. |
+| 7. `figura` · **culpa** | Agachado, con el haz en el piso y **Chiquito de espaldas, escarbando sin parar**: entre dos talas, a doce metros, alguien parado. Campera clara, pañuelo. Mira la tierra, no a Nico. Si el haz sube, hay un tronco y una bolsa de nailon enganchada. Chiquito no la mira en ningún momento. | Mirar o no mirar. Dura 6 s. | Ninguno: se puede perder. |
+| 8. `pasos` · **real** | **Entre 60 y 90 s después y en otro lugar** (regla de la sección 4): a la vuelta, con el perro del collar, cuando Nico está agachado debajo del tala caído y no puede girar. Silencio total (`campo_sonoro.silencio`). Dos pasos en la hojarasca, atrás, del lado del sendero. **Chiquito se planta, orejas arriba, y gruñe hacia ahí** (`perro.notar`). | Salir de abajo del tronco. Si alumbra: una silueta a treinta metros se mete detrás de un tronco. | — |
+| 9. `luces` | Objetivo nuevo, único del día que aparece en pantalla. Correr con el perro al lado hasta la marquesina. Los pasos siguen un trecho y se quedan. | Llegar al playón. | El perro tironea hacia la estación. |
+
+La diferencia entre las dos capas tiene que poder aprenderse con miedo: la figura es quietud, sin sonido, y el perro no se entera; los pasos son sonido, atrás, y el perro es el primero en oírlos. Van separados por un minuto largo y por veinte metros.
 
 ```text
 `miercoles.nico_tranquera`
 La tranquerita está atrás del depósito, al lado de la leña.
 
-`miercoles.nico_izquierda`
+`miercoles.nico_tajamar`
+> En la orilla. Es verdad.
+Tomó agua y se volvió.
+
+`miercoles.nico_huella`
 > En la bifurcación, a los 15 s parado.
-A la izquierda. Derecho se va al tajamar.
+Por la huella vieja. Por ahí sacábamos la leña.
 
 `miercoles.nico_tala`
 > Antes del tronco. Es verdad: sabe por dónde se pasa.
@@ -786,15 +866,18 @@ Preguntar quién anda
 Volver a las luces.
 ```
 
-Vuelta. Sergio y doña Irma bajo la marquesina.
+### 20:30 · La vuelta (`mie_vuelta`)
+
+Sergio y doña Irma bajo la marquesina.
 
 ```text
 `miercoles.irma_vuelve`
 ¡Ahí está! Vení para acá, bandido. Mirá cómo estás, embarrado hasta el codo.
 
 `miercoles.irma_nunca`
+> La frase del dueño, sin contradecirse: nunca entra; desde hace una semana, llora en la puerta.
 Qué raro. Si este nunca se mete ahí.
-Le tiene idea a ese monte, vistes. Desde la semana pasada, más.
+Desde la semana pasada se me para en la tranquera y llora.
 
 `miercoles.sergio_blanco`
 Estás blanco, pibe. ¿Qué viste?
@@ -813,11 +896,13 @@ Igual, de noche ahí no te metás.
 Dejá el pucho, entonces.
 ```
 
-**Contra las trabas, la misión entera:** a los 360 s sin llegar al claro, Chiquito aparece en el sendero, ladra, vuelve hacia el claro y espera (lo guía). A los 600 s vuelve solo a la estación con las patas embarradas; se pierden la figura y los pasos, **no** la línea de doña Irma («nunca se mete ahí») ni el cierre del día.
+Sergio se va a las 21:15 (`miercoles.sergio_se_va`: «Mañana a las seis. La linterna dejala en el cajón.»).
 
-### 22:15 · El auto de enfrente (`mie_auto`) · susto real
+**Contra las trabas, la misión entera:** a los 360 s sin llegar al claro, Chiquito aparece en el sendero, ladra, vuelve hacia el claro y espera (lo guía). A los 600 s vuelve solo a la estación con las patas embarradas; se pierden la figura y los pasos, **no** la línea de doña Irma («nunca se mete ahí») ni el cierre del día. El que no llegó al paredón lo ve igual el jueves a la noche o el sábado.
 
-Sergio se fue a las 21:30. En la banquina del otro lado de la ruta, un sedán gris con las luces apagadas y alguien adentro: se ve la brasa de un cigarrillo. Sale en el monitor de cámaras.
+### 21:40 · El auto de enfrente (`mie_noche`, paso `auto`) · susto real
+
+Nico está solo desde las 21:15. En la banquina del otro lado de la ruta, un sedán gris con las luces apagadas y alguien adentro: se ve la brasa de un cigarrillo. **No sale en el monitor**: la cámara del playón no toma la banquina de enfrente. El rastro es otro: lo que queda en el piso y lo que vio Cacho.
 
 - Si Nico lo mira más de 20 s: `miercoles.nico_auto` («Hace un rato que está ahí.»).
 - Si cruza el playón hacia la ruta: a 25 m arranca y se va hacia Achiras **sin prender las luces**; las prende a doscientos metros. En la banquina quedan las huellas y una colilla.
@@ -834,81 +919,84 @@ No es de acá. Yo los conozco a todos los que duermen en auto.
 Una colilla. Todavía tibia.
 ```
 
-### 23:20 · La clienta del baño (`mie_clienta`) · susto de culpa
+### 22:40 · La clienta del baño (`mie_noche`, paso `clienta`) · susto de culpa
 
-Condición: nadie en el playón, ningún auto. Llega **caminando** desde lo oscuro de la ruta. Campera de jean, pañuelo al cuello, el pelo sobre la cara. Es la cara que mañana va a estar en la tele.
+Condición: nadie en el playón, ningún auto, el sedán gris ya se fue (una hora después del susto real). El baño está **cerrado con llave**: lo cerró Sergio antes de irse, y la llave, con su tabla de madera, cuelga del gancho de atrás de la caja. Llega **caminando** desde lo oscuro de la ruta. Campera de jean, pañuelo al cuello, el pelo sobre la cara. Es la cara que mañana va a estar en la tele.
+
+No pide nada con palabras: se para del otro lado de la ventanilla, señala con la cabeza el fondo del edificio y dice una sola frase. El pedido lo completa Nico.
 
 ```text
 `miercoles.clienta_pide`
-> Por la ventanilla. Voz baja. Segunda frase: es de un SMS que el jugador puede leer el viernes.
-Hola. ¿Me prestás el baño?
+> Por la ventanilla. Voz baja. Es lo único que dice. Es de un SMS que el jugador puede leer el viernes.
 Es un minuto.
 
-`miercoles.clienta_op_llave`
-Tomá la llave. Está a la vuelta.
+`miercoles.nico_bano`
+> Nico completa el pedido.
+¿El baño? A la vuelta.
 
-`miercoles.clienta_op_abierto`
-A la vuelta. Está abierto.
+`miercoles.clienta_op_llave`
+Esperá, que te doy la llave.
+
+`miercoles.clienta_op_abro`
+Está con llave. Ahora te abro.
 
 `miercoles.nico_llave`
-> Si eligió la llave: Nico la descuelga, y al darse vuelta ella ya va para el fondo.
+> Las dos opciones terminan igual: Nico se da vuelta hacia el gancho y, cuando vuelve a mirar, ella ya dobló la esquina. Con la primera, se queda con la llave en la mano; con la segunda, la llave sigue colgada.
 Ni la llave esperó.
 
 `miercoles.nico_minuto`
-> A los 60 s.
-Un minuto, dijo.
+> A los 60 s. El empujón es de él.
+Le di un minuto.
 
-`miercoles.nico_no_salio`
-> Frente al baño vacío.
-No la vi salir.
+`miercoles.nico_no_entro`
+> Frente a la puerta del baño, cerrada con llave. Adentro, al abrir: luz apagada, piso seco, nadie.
+No pudo entrar.
 
 `miercoles.nico_nada_trapear`
 > Si vuelve con el trapo.
 No hay nada que trapear.
 ```
 
-Secuencia: ella dobla la esquina del edificio. Pisadas mojadas en el piso del pasillo (no llovió hoy). A los 60 s, `miercoles.nico_minuto`. En el baño: puerta entornada, luz prendida, la canilla goteando, nadie. Las pisadas entran y no salen. Afuera, la ruta vacía hasta donde da la vista. La llave del baño, con su tabla de madera, **está en el gancho**. Si vuelve, el piso está seco.
+Secuencia: ella dobla la esquina del edificio. Pisadas mojadas en el piso del pasillo (no llovió hoy), que llegan hasta la puerta del baño. A los 60 s, `miercoles.nico_minuto`. La puerta del baño está **con llave**; la llave está en la mano de Nico o en el gancho, donde estuvo toda la noche. Abre: la luz apagada, el piso seco, nadie. Afuera, la ruta vacía hasta donde da la vista. Si vuelve a mirar el pasillo, no hay pisadas.
 
-Empujón: a los 150 s sin ir a mirar, la luz del baño se ve apagarse desde el salón. Si tampoco va, la lista de cierre lo obliga («cerrar el baño con llave»).
+Nada del mundo cambió: ni una luz, ni una canilla, ni una puerta (regla 2 de la capa). Empujón: `miercoles.nico_minuto` a los 60 s; si tampoco va, la lista de cierre lo lleva («cerrar el baño con llave»: ya está cerrado).
 
-### 01:00 · Cierre y la pala (`mie_cierre`, `mie_tapar`)
+### 23:15 · Cierre y la pala (`mie_noche`, pasos `cerrar`, `baul` y `tapar`) · decisión 3
 
-Al acercarse al auto aparece un pensamiento y **dos prompts sobre el auto**. No hay objetivo en pantalla ni en la libreta.
+Lista de cierre. Nico saca la mochila del armario y va al auto. **El baúl está entreabierto** (no cierra bien) y por la rendija se ve un mango de madera. Para subir al auto hay que pasar por al lado. No hay objetivo en pantalla ni en la libreta. Es la primera vez que el juego muestra el baúl.
 
 ```text
 `miercoles.nico_escarbo`
+> Al acercarse.
 El perro escarbó.
 
-`miercoles.prompt_baul`
-Abrir el baúl
-
-`miercoles.prompt_irse`
-Irse
-
 `miercoles.baul_pala`
-> Al abrir. En el baúl: una pala con barro seco, una frazada, soga, un bidón vacío.
+> Al apuntar al baúl. Adentro: una pala con barro seco, una frazada, una soga.
 La pala del galpón del abuelo.
 
 `miercoles.prompt_pala`
 Agarrar la pala
 
 `miercoles.prompt_cerrar_baul`
-Cerrar
+Cerrar el baúl
 
 `miercoles.nico_diez`
-> Con la pala en la mano.
-Diez minutos.
+> Con la pala en la mano. La intención se dice antes de comprometerse.
+Taparlo mejor. Diez minutos.
+
+`miercoles.prompt_dejar_pala`
+> En la tranquerita, mientras tenga la pala. Arrepentirse cuenta como mirar y cerrar.
+Dejar la pala
 ```
 
-- **Irse** (o cerrar el baúl): **no vuelve. ENFRENTA.** Es el valor por omisión.
-- **Agarrar la pala**: **EVADE.** Sendero de noche, solo, con la linterna. En el claro: tres paladas (mantener la tecla), arrastrar dos ramas encima. No aparece nadie: no hace falta. Al volver, en la tranquerita, **un flash de cámara** desde lo oscuro del otro lado del alambrado, pasos que corren por el ripio, una puerta de auto, un motor. Susto real: el viernes esa foto está en el sobre.
+- **Cerrar el baúl**: la mira, lo cierra, sube al auto. **No vuelve. ENFRENTA** (`tapar` = `"miro"`). Es un acto, no una omisión.
+- **Agarrar la pala**: **EVADE** (`"volvio"`). Sendero de noche, solo, con la linterna del Nokio (la grande quedó en el cajón, sin pilas). Por la huella vieja hasta el claro: tres paladas (mantener la tecla). No aparece nadie: no hace falta. Al volver, en la tranquerita, **un flash de cámara** desde lo oscuro del otro lado del alambrado (el único flash de toda la campaña), pasos que corren por el ripio, una puerta de auto, un motor. Susto real: el viernes esa foto está en el sobre.
+- **Dejar la pala** en la tranquerita (se arrepiente): vuelve al auto, la guarda, cierra. Vale `"miro"`.
+- **No hacer nada** (subir al auto sin tocar el baúl, o esperar): a los 240 s, o al subir, el día cierra con el baúl entreabierto. `"no_miro"`. **EVADE por omisión**: no hacer nada es no mirar.
 
 ```text
 `miercoles.prompt_tapar`
 Tapar
-
-`miercoles.prompt_ramas`
-Arrastrar las ramas
 
 `miercoles.nico_flash`
 Eso fue un flash.
@@ -921,17 +1009,21 @@ Chiquito se metió en el monte y lo fui a buscar. Ese sendero lo conozco de chic
 Escarbaba. No lo podía sacar.
 
 `cierre.miercoles_pasos`
-> Si llegó al claro.
-Atrás mío había alguien. Eso lo oí. El perro también.
+> Si llegó al claro. No dice «alguien»: ya sabe quién lo busca.
+Atrás mío había pasos. El perro los oyó antes que yo.
 
 `cierre.miercoles_tapo`
-Volví con la pala. Diez minutos. Alguien me sacó una foto.
+Volví con la pala. Diez minutos. Me sacaron una foto.
 
-`cierre.miercoles_no_tapo`
-No volví. La pala quedó en el baúl. No sé si eso es mejor.
+`cierre.miercoles_miro`
+No volví. La pala quedó en el baúl.
+
+`cierre.miercoles_no_miro`
+El baúl quedó entreabierto. No miré.
 
 `cierre.miercoles_clienta`
-Una mujer pidió el baño. No la vi salir. La llave estaba en el gancho.
+> Verbos de percepción, sin sustantivo: no es «una mujer».
+Pidió el baño. Dijo que era un minuto. El baño estaba con llave.
 
 `cierre.miercoles_julian`
 Mi vieja le dijo a Julián que estoy en Córdoba.
@@ -941,9 +1033,9 @@ Julián no es amigo mío.
 
 ## 8. Jueves 16 · siluetas
 
-Lo que tiene que quedar: Camila tiene cara y está desaparecida; alguien pregunta por Nico en el pueblo; Nico tiene el teléfono de ella.
+Lo que tiene que quedar: Camila tiene cara y está desaparecida; alguien pregunta por Nico en el pueblo; Nico tiene el teléfono de ella. **El jugador atento sabe desde esta noche** (sección 12): de acá en adelante el juego no esconde, acompaña.
 
-### 18:00 · Llegada y el mensaje (`jue_llegada`)
+### 18:00 · Llegada y el mensaje (`jue_turno`, paso `sms`)
 
 Húmedo, cielo blanco. Sergio apurado: quiere irse antes de la niebla.
 
@@ -957,8 +1049,8 @@ Vino la policia a preguntar por Camila. Hace una semana que no aparece. Ustedes 
 Vos me dijiste que habian quedado bien. Cuando hablaste con ella?
 
 `sms.mama_jueves_dos`
-> 18:06. En los otros casos.
-Les dije que estas en Cordoba desde el viernes. Hice bien?
+> 18:06. Para todos (después del anterior, si lo hubo). Lo cubre sin saber qué cubre: por esto la policía no tiene el pueblo hasta el sábado.
+Les dije que estas en Cordoba. El pueblo no se lo dije, como me pediste. Hice bien?
 
 `sms.mama_jueves_r_cortamos`
 > Verdad.
@@ -983,7 +1075,7 @@ Nico contestame. Me dejaron un telefono para que llames.
 
 No da puntos. `datos.jue_madre`.
 
-### 18:45 · Lo que cuenta doña Irma (`jue_vecina`) · susto real
+### 18:45 · Lo que cuenta doña Irma (`jue_turno`, paso `irma`) · susto real
 
 Doña Irma viene a comprar pan lactal. Sergio está en la caja y oye.
 
@@ -999,15 +1091,15 @@ Yo le dije que solo. ¿Hice mal?
 `jueves.sergio_quien`
 ¿Quién te anda buscando, Nico?
 
-`jueves.sergio_op_hermano`
-> Verdad.
-El hermano de mi ex.
+`jueves.sergio_op_uno`
+> Verdad que esquiva, en su voz. La etiqueta de la opción no le cuenta al jugador quién es: que es el hermano lo gana el que sube el volumen de la tele o el que abre el hilo.
+Uno de Buenos Aires.
 
 `jueves.sergio_op_ni_idea`
 > Mentira.
 Ni idea.
 
-`jueves.sergio_resp_hermano`
+`jueves.sergio_resp_uno`
 Ah.
 …¿Y se viene de Buenos Aires a buscarte a vos? Hay que tener ganas.
 
@@ -1015,32 +1107,36 @@ Ah.
 Mm. Si es por plata, acá no quiero quilombo. ¿Estamos?
 
 `jueves.sergio_se_va`
-> 21:00
+> 20:40
 Se viene la niebla. Me voy antes de que no se vea la ruta.
-Cualquier cosa, el fijo.
+Cualquier cosa me llamás al celular, que el fijo de casa anda cuando quiere.
 ```
 
 No da puntos. `datos.jue_sergio` cambia una línea de Sergio el viernes.
 
-### 22:10 · El corte y el borrador (`jue_corte`) · susto de culpa
+### 21:00 · El corte y el borrador (`jue_corte`, pasos `corte` y `borrador`) · susto de culpa
 
-Se apaga todo a la vez: tubos, marquesina, heladeras, la tele. Queda la luz de emergencia de la caja, que dura lo que dura. Afuera, niebla y la ruta.
+Se apaga todo a la vez: tubos, marquesina, heladeras, la tele. Queda la luz de emergencia de la caja, que dura lo que dura. Afuera, niebla y la ruta. Del otro lado, las ventanas del pueblo siguen prendidas.
 
-La linterna grande está en el cajón. **No prende**: las pilas se gastaron ayer en el monte (`martes.sergio_luz`: «Las pilas, a veces»). Lo único con luz es el Nokio. Al sacarlo, **el teléfono no está en el menú**: está en Borradores, con un mensaje abierto.
+La linterna grande está en el cajón. **No prende**: las pilas se gastaron ayer en el monte (`martes.sergio_luz`: «Las pilas, a veces»). Lo único con luz es el Nokio. Al sacarlo, **el teléfono no está en el menú**: está en Borradores, con un mensaje abierto. Tiene dueño mundano: Nico nunca le pone el bloqueo, y las teclas se apretaron solas en el bolsillo.
 
 ```text
+`jueves.nico_bolsillo`
+> Al ver la pantalla. Es verdad y es lo que pasaba con esos teléfonos.
+Se desbloqueó en el bolsillo.
+
 `movi.borradores`
 Borradores (1)
 
-`cami.borrador_cabeza`
+`hilo.borrador_cabeza`
 Para: Cami
 Guardado 09/11/06  21:52
 
-`cami.borrador`
+`hilo.borrador`
 Cami perdoname. Yo no q
 
-`cami.borrador_sigue`
-> Lo que el cursor escribe solo, letra por letra, con el clic de las teclas: «Yo no quise». Un segundo quieto. Después se borra letra por letra hasta volver a «Yo no q». Al tocar cualquier tecla, vuelve a `cami.borrador` de golpe.
+`hilo.borrador_sigue`
+> Lo que el cursor escribe solo, letra por letra, con el clic de las teclas: «Yo no quise». Un segundo quieto. Después se borra letra por letra hasta volver a «Yo no q». Al tocar cualquier tecla, vuelve a `hilo.borrador` de golpe. Es lo único irreal de la escena.
 Cami perdoname. Yo no quise
 
 `jueves.nico_borrador`
@@ -1048,45 +1144,63 @@ Cami perdoname. Yo no quise
 Eso lo escribí yo. No lo terminé.
 ```
 
-Regla: el borrador **existe** (queda en Borradores toda la campaña, con su fecha y su hora: después de las 20:30 del jueves 9). Lo que hizo el cursor, no: si el jugador vuelve a abrirlo, dice «Yo no q» y nada se mueve. «Borrar borrador» contesta `nico.ahora_no`.
+Regla: el borrador **existe** (queda en Borradores toda la campaña, con su fecha y su hora). Lo que hizo el cursor, no: si el jugador vuelve a abrirlo, dice «Yo no q» y nada se mueve. «Borrar borrador» no hace nada: Nico vuelve al menú sin decir una palabra.
 
-Suena el fijo (anda sin luz). Sergio, desde su casa:
+A los veinte segundos suena el Nokio (Sergio tiene el número desde el martes y en la estación hay señal). Sergio, desde su casa:
 
 ```text
-`jueves.sergio_fijo`
+`jueves.sergio_llama`
+> Por el Nokio. Un patrón de veinte años mira primero lo obvio y lo descarta en voz alta.
 ¿Se cortó ahí? Desde acá se ve el cartel apagado, y en el pueblo hay luz.
-Arrancá el generador, no me dejés las heladeras sin frío.
-Bidón, llave de paso, cebador y tirás. Después bajás la palanca del tablero. Dale.
+Será el fusible de la línea: eso es de la cooperativa. Mañana los llamo.
+Arrancá el generador, no me dejés las heladeras sin frío. Canilla, cebador y tirás. Dale.
 ```
 
-### 22:15 · El generador (`jue_generador`) · la misión
+### 21:10 · El generador (`jue_corte`, pasos `pilas`, `casilla` y `arrancar`) · la misión
 
-| Paso | Qué hace el jugador | Empujón (Sergio vuelve a llamar) |
+Tres pasos (conciliación: sin bidón, sin precinto y sin tablero; al arrancar, la luz vuelve sola).
+
+| Paso | Qué hace el jugador | Empujón |
 |---|---|---|
-| 1. Pilas | Con la luz del Nokio, ir a la góndola de pilas. Cargar la linterna grande. | «Pilas hay en la góndola del fondo, al lado de los encendedores.» |
-| 2. La casilla | Detrás del depósito, en la niebla. La llave del candado está en el llavero del gancho. **El candado está abierto**, colgando. | «La casilla está pasando la leña.» |
-| 3. El bidón | Cortar el precinto con el facón. Cargar el tanque. | «El bidón rojo. El precinto cortalo con lo que tengas.» |
-| 4. Arrancar | Llave de paso, cebador, tres tirones: falla, falla, arranca. | «Cebador afuera y tirá con ganas, no con miedo.» |
-| 5. El tablero | En el depósito, bajar la palanca de transferencia. Vuelve la luz. | «La palanca grande, la de abajo.» |
+| 1. `pilas` | Con la luz del Nokio, ir a la góndola de pilas. Cargar la linterna grande. | A los 100 s, pensamiento: `jueves.nico_pilas`. A los 240 s Sergio vuelve a llamar al Nokio: «Pilas hay en la góndola del fondo, al lado de los encendedores.» |
+| 2. `casilla` | Detrás del depósito, en la niebla. **El candado está abierto**, colgando. | A los 100 s, `jueves.nico_casilla`. A los 240 s, Sergio: «La casilla está pasando la leña.» |
+| 3. `arrancar` | Canilla de la nafta, cebador, tres tirones de la piola: falla, falla, arranca. Vuelve la luz. | A los 100 s, `jueves.nico_cebador`. A los 240 s, Sergio: «Cebador afuera y tirá con ganas, no con miedo.» |
 
-Último recurso, a los diez minutos: Sergio llega en la chata, lo arranca él, rezonga y se va. La noticia de la tele pasa igual.
+Los empujones son pensamientos de Nico o llamadas al Nokio: **nunca el fijo**, que está en el salón y no se oye desde la casilla con el motor. Último recurso, a los 420 s de cualquier paso: un fundido corto y Nico ya está en la casilla con el motor andando (`jueves.nico_arranca_tarde`). Se pierde la niebla; la noticia pasa igual.
 
 ```text
+`jueves.nico_pilas`
+Pilas. En la góndola del fondo.
+
+`jueves.nico_casilla`
+La casilla del generador. Atrás, pasando la leña.
+
 `jueves.nico_candado`
 El candado está abierto. Sergio lo deja puesto.
+
+`jueves.nico_cebador`
+Canilla. Cebador. Tirar.
 
 `jueves.nico_arranca`
 > Al tercer tirón.
 Ahí está.
+
+`jueves.nico_arranca_tarde`
+> Sólo en el último recurso.
+Arrancó al sexto tirón.
 ```
 
 Mientras el motor arranca no se oye nada más. Es a propósito: el jugador mira la niebla.
 
-### 22:45 · La noticia (`jue_noticia`) · la pista
+### 21:50 · La noticia (`jue_noticia`, paso `tele`) · decisión 4
 
-Al volver la luz, **la tele se prende sola** donde estaba, con el volumen bajo. Canal de Río Cuarto que retransmite el noticiero de Buenos Aires. Una placa roja y una foto: una chica sentada en un paredón de piedra, con agua atrás, entrecerrando los ojos por el sol. **Es la clienta del baño.**
+Al volver la luz, **la tele se prende sola** donde estaba, con el volumen bajo, en la tanda. Canal de Río Cuarto que retransmite el noticiero de Buenos Aires.
 
-Dos prompts sobre la tele durante cuarenta segundos. No hacer nada también es elegir.
+**La decisión no corre sin el jugador adelante.** La placa roja entra recién cuando la tele está en la vista de Nico (el rayo `blanco`) o él pisa el salón. Hasta entonces el canal sigue en la tanda. Si a los 240 s de vuelta la luz no entró al salón, el volumen bajo se oye desde el depósito y desde el playón («…de veinticuatro años…») como empujón, y la placa entra igual. Recién ahí vale no hacer nada.
+
+Una placa roja y una foto: una chica sentada en un paredón de piedra, con agua atrás, entrecerrando los ojos por el sol. **Es la clienta del baño. Y es el paredón de ayer.** Nadie lo dice.
+
+Dos prompts sobre la tele durante cuarenta segundos, contados desde que entra la placa.
 
 ```text
 `jueves.tele_placa`
@@ -1099,14 +1213,15 @@ Subir el volumen
 Cambiar de canal
 
 `jueves.tele_locutor`
-> Sólo si subió el volumen. ENFRENTA.
+> Sólo si subió el volumen. ENFRENTA. El noticiero no calla el dato central para cuidar el giro: lo dice sin acusar.
 Camila Iriarte, de veinticuatro años, falta de su casa de Wilde desde el jueves de la semana pasada.
-Salió a las siete y media de la tarde. Vestía campera de jean y llevaba una mochila bordó.
-La familia hizo la denuncia al día siguiente.
+Salió a las siete y media de la tarde. Fue a buscar unas cosas que le habían quedado y no volvió.
+Vestía campera de jean y llevaba una mochila bordó.
 
 `jueves.tele_madre`
-> Norma, la madre, en la puerta de su casa. Atrás, un muchacho de campera azul que no mira a la cámara: Julián (la nota se grabó el martes, antes de que saliera para Córdoba).
+> Norma, la madre, en la puerta de su casa, grabada hoy. Detrás de ella, en el pasillo, un portarretrato: dos hermanos, ella y un muchacho de campera azul. Julián no está en la nota: está en la foto.
 Mi hija no se va sin avisar. Mi hija avisa hasta cuando llega tarde del trabajo.
+Mi hijo la salió a buscar.
 Alguien sabe dónde está.
 
 `jueves.tele_cierre`
@@ -1125,65 +1240,13 @@ Esa foto se la saqué yo.
 No subí el volumen.
 ```
 
-Lo que gana el que enfrenta: sabe **antes** que la mochila bordó es de ella, y ve a Julián en pantalla (campera azul) dos días antes de verlo en persona.
+Lo que gana el que enfrenta: sabe **antes** adónde iba ella esa tarde, que la mochila bordó es de ella y que el que pregunta en el pueblo es el hermano. El que cambia de canal sigue en la niebla hasta el viernes. Es exactamente lo que los puntos prometen medir.
 
-### 23:30 · La mochila (`jue_mochila`) · la decisión fuerte
-
-Desde el depósito suena un teléfono. No es el Nokio ni el fijo: es una melodía polifónica, de las de celular con tapa. Viene del armario.
-
-- Al abrir el cierre de la mochila, **el sonido se corta en seco**. Adentro: un pañuelo, una billetera, un llavero con un delfín, un celular rojo con tapa. Apagado.
-- Si no abre el armario, suena cuatro veces y calla. `celular_cami` = `"sin_mirar"`. **EVADE.**
-
-```text
-`jueves.rotulo_tono`
-> Rótulo de sonido.
-(un teléfono, en el depósito)
-
-`jueves.celular_cami_mirar`
-Un Nokio con tapa, rojo. Un colgante de mostacillas. Una calcomanía de una huella de perro.
-
-`jueves.nico_apagado`
-Está apagado. Desde el jueves.
-
-`jueves.prompt_guardar`
-Guardarlo
-
-`jueves.prompt_llevar`
-Llevarlo al tajamar
-
-`jueves.nico_guarda`
-> ENFRENTA.
-Lo dejo donde estaba.
-
-`jueves.nico_lleva`
-> EVADE.
-Diez minutos.
-```
-
-**Si lo lleva** (`jue_tajamar`, 3 minutos): la tranquerita, el sendero en la niebla, derecho en la bifurcación. En el barro del sendero hay pisadas que no son suyas. El claro queda a veinte pasos a la izquierda y no hace falta entrar; si entra, está como lo dejó anoche y no pasa nada. El sendero baja y se abre: el agua, negra y baja, el paredón de piedra, la pasarela de la compuerta con una cadena. **Es el paredón de la foto.** Sin señal.
-
-```text
-`jueves.nico_pisadas`
-Zapatillas. No son mías. De doña Irma tampoco.
-
-`jueves.nico_paredon`
-> Sólo si escuchó la noticia.
-Acá se sentó.
-
-`jueves.prompt_tirar`
-Tirarlo
-
-`jueves.nico_tiro`
-Hizo menos ruido del que pensaba.
-```
-
-El celular cae al pie del paredón, en dos palmos de agua y barro. **Queda ahí** (objeto persistente: el sábado está). Al volver al playón recupera la señal y entra lo que esperaba.
-
-A las 23:58, para todos:
+A las 22:20, para todos:
 
 ```text
 `sms.mama_jueves_foto`
-> 16/11 23:58. La madre es de El Tala: reconoce el paredón.
+> 16/11 22:20. La madre es de El Tala: reconoce el paredón.
 No puedo dormir. En la tele pasaron la foto de Camila. Esa foto es en el tajamar, no? Se la sacaste vos.
 
 `sms.mama_jueves_foto_r_si`
@@ -1192,9 +1255,76 @@ Si. En enero.
 
 Si no contesta, no pasa nada. No da puntos.
 
-### 01:00 · Cierre (`jue_cierre`) · susto real
+### 22:50 · La mochila (`jue_mochila`, pasos `alarma`, `mochila` y `paredon`) · decisión 5
 
-La lista de cierre suma un renglón escrito por Sergio: «apagar el generador». Para eso hay que volver a la corriente de la calle: el pilar de luz está en el borde del playón, del lado de la ruta. La tapa está abierta.
+Desde el depósito suena una alarma. No es el Nokio ni el fijo: es una melodía polifónica, de las de celular con tapa. Viene del armario. **Es real**: en esos teléfonos la alarma suena aunque el aparato esté apagado, y la oiría cualquiera que estuviera ahí. Camila tenía una alarma los jueves a las 22:50, para no perder el último colectivo a la salida del terciario. Sonó también el jueves pasado, a esta hora, en la ruta.
+
+- Al abrir el cierre de la mochila la alarma sigue; al abrir la tapa del teléfono, **se corta**. Adentro de la mochila se ve sólo eso: **un celular rojo con tapa, arriba de un pañuelo doblado.** (La billetera y el llavero están más abajo; los saca Julián el sábado.)
+- Si no abre el armario, suena cuatro veces, cada minuto, y calla. `celular_cami` = `"sin_mirar"`. **EVADE.**
+
+```text
+`jueves.rotulo_alarma`
+> Rótulo de sonido. Es un sonido del mundo, con posición.
+(una alarma de celular, en el depósito)
+
+`jueves.celular_cami_pantalla`
+> La pantalla externa del teléfono, con la tapa cerrada.
+Alarma  22:50
+El ultimo 17
+¿Encender el telefono?
+
+`jueves.celular_cami_mirar`
+Un Nokio con tapa, rojo. Un colgante de mostacillas. Una calcomanía de una huella de perro.
+
+`jueves.nico_apagado`
+> Es verdad.
+Está apagado. La alarma suena igual. Los jueves salía tarde.
+
+`jueves.prompt_agarrar`
+Agarrarlo
+
+`jueves.nico_lleva`
+> Con el teléfono en la mano. La intención es de él; lo que hace con él lo decide el jugador en el paredón.
+Acá no puede quedar. Diez minutos.
+```
+
+**Todos los que abren el armario bajan al paredón** (3 minutos): la tranquerita, el sendero en la niebla, derecho en la bifurcación. En el barro del sendero hay pisadas que no son suyas. La huella vieja queda a un costado y no hace falta entrar; si entra, el claro está como lo dejó anoche y no pasa nada. El monte se abre: el agua, negra y baja, el paredón de piedra, la pasarela de la compuerta con su cadena. Sin señal.
+
+En el borde del paredón, con el teléfono en la mano, dos prompts:
+
+```text
+`jueves.nico_pisadas`
+> No dice de quién son: no finge no saber.
+Zapatillas. No son mías.
+
+`jueves.nico_paredon`
+> Sólo si escuchó la noticia.
+Acá se sentó.
+
+`jueves.prompt_tirar`
+Tirarlo
+
+`jueves.prompt_guardar`
+Guardármelo
+
+`jueves.nico_tiro`
+> EVADE.
+Hizo menos ruido del que pensaba.
+
+`jueves.nico_guarda`
+> ENFRENTA.
+No.
+```
+
+- **Tirarlo. EVADE** (`"tiro"`). Cae al pie del paredón, en dos palmos de agua y barro. **Queda ahí** (objeto persistente: el sábado está).
+- **Guardármelo. ENFRENTA** (`"guardo"`). Vuelve a la mochila, arriba del pañuelo.
+- **Si se da vuelta sin elegir** (sale de la orilla con el teléfono, o pasan 240 s): vuelve a la mochila. Vale `"guardo"`: lo tuvo en la mano y no lo tiró.
+
+Al volver al playón recupera la señal y entra lo que esperaba.
+
+### 23:30 · Cierre (`jue_mochila`, paso `cerrar`) · susto real
+
+La lista de cierre suma un renglón escrito por Sergio: «apagar el generador». Con el generador apagado tiene que volver la luz de la calle, y no vuelve. El pilar de luz está en el borde del playón, del lado de la ruta. La tapa está abierta y la llave, baja. No era el fusible de la cooperativa.
 
 ```text
 `jueves.nico_pilar`
@@ -1206,28 +1336,34 @@ Subir la llave
 `cierre.jueves`
 Se cortó la luz. Arranqué el generador al tercer tirón.
 
-Alguien había bajado la llave del pilar.
+La llave del pilar estaba baja. Sola no se baja.
 
 `cierre.jueves_policia`
-La policía fue a lo de mi vieja a preguntar por Cami.
+La policía fue a lo de mi vieja a preguntar por Cami. Les dijo Córdoba. El pueblo no.
 
 `cierre.jueves_noticia_oyo`
 En la tele pasaron la foto del paredón. Se la saqué yo, en enero. Dijeron lo de la mochila.
 
-`cierre.jueves_noticia_no`
-En la tele había una foto. No la miré.
+`cierre.jueves_noticia_cambio`
+> Dice lo que hizo él, no niega lo que se vio.
+En la tele había una foto. Cambié de canal.
+
+`cierre.jueves_noticia_mudo`
+En la tele había una foto. No subí el volumen.
 
 `cierre.jueves_guardo`
-El teléfono de ella sigue en la mochila. Lo tuve en la mano. No lo prendí.
+El teléfono de ella sigue en la mochila. Lo tuve en la mano, en el paredón. No lo tiré.
 
 `cierre.jueves_tiro`
 Tiré el teléfono de ella al tajamar. Hizo menos ruido del que pensaba.
 
 `cierre.jueves_sin_mirar`
-Sonó algo en el armario. No abrí.
+> La alarma es real: lo puede afirmar.
+Sonó una alarma en el armario. No abrí.
 
 `cierre.jueves_pregunta`
-Un tipo preguntó en el pueblo si yo andaba solo o con una chica.
+> Sin sujeto. No es «un tipo»: sabe quién es.
+Preguntaron en el pueblo si yo andaba solo o con una chica.
 
 `cierre.jueves_fin`
 No dormí.
@@ -1235,9 +1371,9 @@ No dormí.
 
 ## 9. Viernes 17 · escalada
 
-Lo que tiene que quedar: el pueblo empieza a saber; el que lo sigue ya no espera nada; Nico puede leer lo que hizo o borrarlo.
+Lo que tiene que quedar: el pueblo empieza a saber; el que lo sigue ya no espera nada; Nico puede leer lo que hizo o borrarlo. El motor del día ya no es «¿qué pasó?» sino **la complicidad**: el jugador sigue cobrando, cerrando y contestando mensajes sabiendo lo que sabe.
 
-### 18:00 · Sergio (`vie_llegada`)
+### 18:00 · Sergio (`vie_turno`, paso `sergio`)
 
 Cuando Nico entra, la tele está prendida. Se llega a leer la placa dos segundos. Sergio la apaga sin darse vuelta.
 
@@ -1265,10 +1401,10 @@ El viernes.
 `viernes.sergio_resp_por`
 Por nada. Por saber.
 
-`viernes.sergio_hermano`
-> Sólo si el jueves Nico dijo «El hermano de mi ex».
-El hermano de tu ex, me dijiste. El que te anda buscando.
-…¿Y ella?
+`viernes.sergio_buscan`
+> Sólo si el jueves Nico dijo «Uno de Buenos Aires».
+Uno de Buenos Aires, me dijiste. El que te anda buscando.
+…¿Y la chica del verano?
 
 `viernes.nico_calla`
 > Nico no contesta. El silencio dura cuatro segundos.
@@ -1282,7 +1418,7 @@ Tu viejo me sacó de una muy jodida. Yo eso no me lo olvido.
 Pero tu viejo era tu viejo.
 ```
 
-### 18:20 · Los tres mensajes
+### 18:20 · Los tres mensajes (`vie_turno`, paso `sms`)
 
 Tres timbres seguidos. Texto del dueño, partido como lo mandaría ella.
 
@@ -1307,6 +1443,10 @@ No fui yo, ma.
 > Contesta sólo la última.
 Soy tu hijo.
 
+`sms.mama_viernes_r_fui`
+> SIEMPRE TACHADA. Es la primera opción tachada que ve **todo** jugador: le enseña la regla un día antes del final. A esta hora ya no adelanta nada (hay sangre en el departamento) y prepara que el último mensaje de la madre no tenga respuesta posible.
+Fui yo.
+
 `sms.mama_viernes_no_fui`
 > 18:31
 Gracias a Dios. Entonces volve y decilo vos. Yo te acompaño.
@@ -1322,12 +1462,13 @@ Nicolas.
 
 No da puntos. `datos.vie_madre` (`"mintio"`, `"hijo"`, `"callo"`) elige el último mensaje de la madre en los finales.
 
-### 19:00 · Doña Irma (`vie_vecina`)
+### 19:00 · Doña Irma (`vie_turno`, paso `irma`)
 
 ```text
 `viernes.irma_perro`
+> El perro no llega al claro: lo ataja ella. Julián tampoco: estaba del lado de afuera, mirando.
 El Chiquito se me volvió a ir para el monte. Para el mismo lado.
-Me lo trajo el muchacho ese, el porteño que preguntaba por vos. De lo más amable. Andaba caminando por ahí adentro. Dice que busca un campito para comprar.
+Lo atajé en la tranquerita de ustedes, a los gritos. Ahí andaba el muchacho ese, el porteño que preguntaba por vos, mirando para adentro. De lo más amable. Dice que busca un campito para comprar.
 Lo até. No me gusta, pero lo até.
 
 `viernes.irma_tele`
@@ -1335,7 +1476,7 @@ Che, y en el noticiero había una chica igualita a la que trajiste en el verano.
 Hasta el paredón de atrás parecía el del tajamar.
 
 `viernes.irma_op_es_ella`
-> TACHADA si el jueves no escuchó la noticia. Es la primera vez que el jugador ve una opción tachada: le enseña la regla antes del final.
+> TACHADA si el jueves no escuchó la noticia. La regla de las tachadas ya la enseñó «Fui yo.», a las 18:20, a todos.
 Es ella.
 
 `viernes.irma_op_soga`
@@ -1362,7 +1503,7 @@ Será otra. Hay tantas chicas.
 
 No da puntos. `datos.vie_irma`.
 
-### 20:15 · Solo (`vie_solo`)
+### 20:15 · Solo (`vie_sola`)
 
 ```text
 `viernes.sergio_se_va`
@@ -1372,7 +1513,7 @@ La llave, en el gancho.
 
 Un cliente (el camionero del martes, de vuelta). Carga, paga, se va. Es el último rato normal del juego y dura dos minutos. Afuera no hay viento ni grillos (`campo_sonoro.forzar("tenso")`).
 
-### 22:05 · El sobre (`vie_sobre`) · susto real
+### 21:40 · El sobre (`vie_fotos`, paso `sobre`) · susto real
 
 Un golpe en el vidrio de la ventanilla. Uno solo. No hay nadie. En la bandeja, del lado de adentro, un sobre de laboratorio.
 
@@ -1382,38 +1523,39 @@ FOTO COLOR · Río Cuarto
 Revelado en 1 hora
 ```
 
-Cinco copias 10×15 (visor de `desvio_foto.gd`: acercar y dar vuelta). Atrás, birome azul, mayúsculas. **Camila no está en ninguna.**
+Cinco copias 10×15 (visor de `desvio_foto.gd`: acercar y dar vuelta). Atrás, birome azul, mayúsculas. **Camila no está en ninguna.** Son de una réflex vieja con rollo de 800: granuladas, movidas, sin flash salvo la tercera. **Arte fijo** (conciliación): no se sacan de la partida.
 
 | Foto | Qué se ve | Reverso | Nico |
 |---|---|---|---|
-| 1 | Nico saliendo del monte al trote con Chiquito, movida. | MIÉRCOLES | — |
-| 2 | Nico en la ventanilla, de noche, tomada desde la ruta. Tiene una llave en la mano y **le habla a nadie**. | ¿CON QUIÉN HABLÁS? | `viernes.foto_ventanilla` |
-| 3 (sólo si tapó) | Nico en la tranquerita con la pala, quemado por el flash, los ojos rojos. | 2 DE LA MAÑANA | `viernes.foto_pala` |
-| 4 | Nico en la casilla del generador, con la linterna alumbrándole la cara desde abajo. | — | — |
+| 1 | Nico **de espaldas**, corriendo hacia la marquesina con Chiquito al lado, movida. Tomada desde adentro del monte. | MIÉRCOLES | — |
+| 2 | Nico en la ventanilla iluminada por los tubos, de noche, tomada desde la ruta. **Le habla a nadie.** | ¿CON QUIÉN HABLÁS? | `viernes.foto_ventanilla` |
+| 3 (sólo si tapó) | Nico en la tranquerita con la pala, quemado por el flash, los ojos rojos. | MIÉRCOLES · CASI LAS 12 | `viernes.foto_pala` |
+| 4 | Nico en el surtidor, de tarde, cargándole a un auto, tomada desde adentro del auto gris (se ve el borde del parabrisas). | JUEVES | — |
 | 5 | La casa de los abuelos, de día. El auto blanco en la puerta, con el baúl hacia la cámara. | ¿DÓNDE ESTÁ? | — |
 
 ```text
 `viernes.foto_ventanilla`
-Ahí estaba ella. En la foto no está.
+> No explica: no dice «ella», no dice «una mujer». El reverso hace el trabajo.
+El miércoles. Cuando pidió el baño.
 
 `viernes.foto_pala`
 Me vio.
 ```
 
-Arte: copias fijas por defecto. Si se quiere, las fotos 1, 2 y 4 pueden ser cuadros reales de la partida (`_guardar_cuadro`), con una cámara en la banquina; la 2 demuestra sola la regla 3 de la capa de culpa.
+La foto 2 demuestra sola la regla 3 de la capa de culpa.
 
 Empujón: si no levanta el sobre en 100 s, segundo golpe. A los 240 s, el sobre se abre al pasar por la caja para el cierre.
 
-### 22:40 · Las cubiertas (`vie_cubiertas`) · susto real
+### 22:05 · Las cubiertas (`vie_fotos`, paso `cubiertas`) · susto real
 
-Un siseo largo afuera. En el monitor de cámaras, **un hombre agachado junto al auto de Nico** (las cámaras lo registran: es real). Cuando Nico sale, no hay nadie.
+Un siseo largo afuera. En el monitor, **Cámara 2 (el costado del depósito)**: un hombre agachado junto al auto de Nico (las cámaras lo registran: es real). Cuando Nico sale, no hay nadie. El motivo lo dice Julián el sábado: que vaya a pie.
 
 ```text
 `viernes.nico_cubiertas`
 Las cuatro. Un tajo en el costado de cada una.
 ```
 
-### 23:15 · El volante (`vie_volante`) · susto real
+### 22:30 · El volante (`vie_fotos`, paso `volante`) · susto real
 
 Pegado con cinta en la columna del surtidor 2 (el lugar del afiche de `interior._afiche`). Una fotocopia.
 
@@ -1436,14 +1578,14 @@ Arrancarlo
 
 Arrancarlo o dejarlo no da puntos (`datos.volante`). Si lo deja, Sergio lo ve el sábado a la mañana y la nota cambia una línea.
 
-### 23:40 · Junto al surtidor (`vie_surtidor`) · susto de culpa
+### 22:45 · Junto al surtidor (`vie_fotos`, paso `surtidor`) · susto de culpa
 
 Cuando Nico se aleja del volante y vuelve a mirar: **ella está parada ahí**, de frente al papel, bajo el tubo. Empapada. Sin pañuelo. Las marcas en el cuello se ven. Gotea; a sus pies hay un charco y el playón está seco. No lo mira.
 
 - A diferencia del miércoles, **no se va cuando la mira**. Se queda mientras Nico se quede.
-- En el monitor de adentro, el playón está vacío.
+- En el monitor de adentro, en las dos cámaras, el playón está vacío.
 - Si Nico la mira ocho segundos seguidos, dice una sola frase, sin darse vuelta.
-- Si se acerca a menos de seis metros, el tubo parpadea (es viejo) y no hay nadie. El piso está seco.
+- Si se acerca a menos de seis metros, el tubo de esa isla parpadea (es viejo: lo dispara el día por la corriente, no ella; regla 9) y no hay nadie. El piso está seco.
 
 ```text
 `viernes.camila_puerta`
@@ -1451,11 +1593,19 @@ Cuando Nico se aleja del volante y vuelve a mirar: **ella está parada ahí**, d
 Dejá la puerta abierta.
 ```
 
-Chiquito, atado enfrente, **no ladra**. Ningún pensamiento de Nico. A partir de acá la fila «Cami (3)» del Nokio se abre.
+Chiquito, atado enfrente, **no ladra**. Ningún pensamiento de Nico.
 
-### 00:30 · Los mensajes (`vie_mensajes`) · la decisión
+### 23:00 · Los mensajes (`vie_mensajes`, pasos `lista`, `nokio`, `hilo` y `casilla`) · decisión 6
 
-Nico se sienta detrás de la caja con los tubos apagados. Al elegir la fila de Cami aparece un submenú.
+**El juego pone la decisión adelante; el jugador la ejecuta.** Tres días le enseñó que la fila de Cami contesta «Ahora no»: no puede esperar que vuelva a probar por su cuenta. El último renglón de la lista de cierre de hoy lo escribió Nico, no Sergio:
+
+```text
+`viernes.lista_ultimo`
+> Renglón agregado a mano al final de la lista de cierre. Al tildar los anteriores, Nico se sienta detrás de la caja con los tubos apagados.
+Los mensajes.
+```
+
+Al sentarse, **el Nokio sube solo a la mano**, con la fila de Cami marcada y el submenú ya abierto. No hay que encontrarlo.
 
 ```text
 `movi.cami_abrir`
@@ -1468,28 +1618,31 @@ Borrar todos
 Atrás
 
 `movi.cami_confirmar`
-¿Borrar 27 mensajes de Cami?
+> Cuenta los de los dos.
+¿Borrar 10 recibidos y 17 enviados?
 
 `movi.cami_borrados`
 Mensajes borrados.
 ```
 
-- **Abrir. ENFRENTA.** Se lee todo, en orden, sin filtro. No se puede salir a la mitad con una tecla sola (hay que mantener «Atrás»). Al final, la casilla de voz.
-- **Borrar todos. EVADE.** El teléfono pregunta si está seguro. El mensaje de voz queda en la casilla: nadie lo va a escuchar.
-- **Atrás** o no tocarlo. **EVADE.** Siguen sin abrir.
+- **Abrir. ENFRENTA** (`"abrio"`), pero **recién cuenta al pasar el SMS del 6/11 («Si no es conmigo no es con nadie»)**. Salir antes (hay que mantener «Atrás») deja `"cerrados"`: asomarse no es leer. Después de ese mensaje se puede salir y vale igual.
+- **Borrar todos. EVADE** (`"borro"`). El teléfono pregunta si está seguro. El mensaje de voz queda en la casilla: nadie lo va a escuchar.
+- **Atrás**, o 120 s sin tocar nada. **EVADE** (`"cerrados"`), y a conciencia: el menú estaba abierto delante de él.
 
-**Dónde se lee (guion):** no en el LCD de 242 px. Al abrir, la vista pasa a una hoja de lectura a pantalla completa con la letra de Ajustes (`hud.leer`), con el marco del Nokio arriba y cada mensaje con su fecha. Es el texto más importante del juego y no puede depender de una letra fija de 15 px.
+**La casilla** se ofrece una sola vez, al terminar el hilo (`hilo.casilla_prompt`). Escucharla o no **no puntúa**; queda en `datos.vie_casilla` y cambia una línea del epílogo. Si no llama, «Llamar *555» vuelve a contestar «Ahora no.» para siempre.
+
+**Dónde se lee (conciliación 11):** no en el LCD de 242 px. Al abrir, la vista pasa a una hoja de lectura a pantalla completa con la letra de Ajustes (`hud.leer`), con el marco del Nokio arriba y cada mensaje con su fecha. Es el texto más importante del juego y no puede depender de una letra fija de 15 px. **La hoja es un recurso del juego, no del aparato**: en el Nokio de 2006 no hay hilos; hay «Recibidos: Cami (10)» y «Enviados», y la hoja los ordena por fecha para que se puedan leer.
 
 Ella escribe con cuidado. Él, sin tildes.
 
 ```text
-`cami.hilo`
-> Hilo completo. «Cami» recibidos, «Yo» enviados. Cada bloque es un SMS (ninguno pasa de 160 caracteres).
+`hilo.cami`
+> Hilo completo. «Cami» recibidos, «Yo» enviados. Cada bloque es un SMS. Los de él, sin tildes, entran en 160 caracteres. Los de ella llevan tildes: con tildes el SMS se parte a los 70, así que los suyos largos llegan en dos o tres partes y la hoja les pone la marca «1/2», «2/2» al costado de la hora. Es textura de época y es el «mensaje partido» de la premisa.
 
 Sábado 28/10
 
 Cami  11:02
-Me llevé lo que pude. Quedó una caja con libros y la ropa de invierno. La llave te la dejo con la portera. No me llames hoy, por favor.
+Me llevé lo que pude. Quedó una caja con libros y la ropa de invierno. La llave te la dejo en el taller, arriba del banco. No me llames hoy, por favor.
 
 Yo  11:05
 Cami no hagas esto. Hablemos. Voy para alla ahora
@@ -1585,18 +1738,18 @@ Nico, estoy abajo. Bajame la caja.
 Cami  19:58
 No me hagas subir.
 
-`cami.hilo_fin`
+`hilo.fin`
 Fin de los mensajes.
 
-`cami.casilla_prompt`
+`hilo.casilla_prompt`
 Llamar *555
 
-`cami.casilla_cabeza`
+`hilo.casilla_cabeza`
 Casilla de mensajes.
 Tiene un mensaje nuevo.
 Recibido el nueve de noviembre a las veinte y un minutos.
 
-`cami.casilla`
+`hilo.casilla`
 > Texto letra por letra en la hoja, siempre visible (no depende de los subtítulos). Pips de voz baja, filtro de teléfono, lluvia de fondo. Entre corchetes, lo que se oye. Él le habla por el portero y no se entiende.
 Nico. Estoy abajo, me estoy mojando. Bajame la caja y me voy.
 
@@ -1616,7 +1769,7 @@ Me dijiste que ibas a estar bien.
 
 Dejá la puerta abier
 
-`cami.casilla_fin`
+`hilo.casilla_fin`
 Fin del mensaje. Para borrarlo, marque siete. Para guardarlo, marque nueve.
 
 `viernes.nico_leyo`
@@ -1624,11 +1777,11 @@ Fin del mensaje. Para borrarlo, marque siete. Para guardarlo, marque nueve.
 Lo escribí yo.
 ```
 
-Ninguna opción después de la casilla: el teléfono se cierra solo a los diez segundos.
+Ninguna opción después de la casilla: el teléfono se cierra solo a los diez segundos. El texto de la casilla termina cortado a mitad de palabra («abier»): es uno de los **dos únicos cortes a mitad de palabra de toda la campaña** (el otro es el borrador, «Yo no q»). Nadie más habla así.
 
-### 01:10 · Cierre (`vie_cierre`)
+### 23:40 · Cierre (`vie_mensajes`, paso `cerrar`)
 
-El auto no sirve. Nico vuelve caminando: no se juega.
+El auto no sirve. Nico saca la mochila del armario y sale caminando del playón: ahí funde.
 
 ```text
 `cierre.viernes`
@@ -1639,7 +1792,7 @@ Me dejaron un sobre con fotos mías. Me tajearon las cuatro gomas. Pegaron un pa
 `cierre.viernes_abrio`
 Leí todo. Lo que me escribió ella y lo que le escribí yo.
 
-Lo escribí yo. No hay otra forma de decirlo.
+Lo escribí yo.
 
 `cierre.viernes_borro`
 Borré los mensajes. Veintisiete. El teléfono me preguntó si estaba seguro.
@@ -1664,9 +1817,9 @@ Mañana es sábado.
 
 ## 10. Sábado 18 · el clímax
 
-### 19:30 · Llegada (`sab_llegada`)
+### 19:30 · Llegada (`sab_turno`)
 
-Viento norte, tierra en el aire, relámpagos sin trueno del lado de la sierra. Nico llega caminando. Tito está agachado al lado del auto blanco.
+Viento norte, tierra en el aire, destellos sin trueno muy lejos, del lado de la sierra. Nico llega caminando con la mochila y la guarda en el armario. Tito está agachado al lado del auto blanco.
 
 ```text
 `sabado.tito_gomas`
@@ -1701,7 +1854,7 @@ S.
 Vi el papel del surtidor.
 
 `sms.mama_sabado`
-> 18/11 19:45
+> 18/11 19:45. No cuenta lo que acaba de hacer: a la tarde le dio el pueblo a la policía.
 Saque pasaje. Salgo esta noche de Retiro y llego a Rio Cuarto a las 7. No me digas que no vaya. Mamá
 
 `sms.mama_sabado_r_no`
@@ -1709,32 +1862,32 @@ No vengas, ma.
 
 `sms.mama_sabado_no`
 > 19:52
-Ya estoy en la terminal.
+Ya estoy en la terminal. Perdoname, hijo.
 ```
 
 Un cliente (la familia, de paso; el nene saluda a Chiquito, que está atado enfrente y no para de ladrar hacia la banquina). Dos minutos de trabajo. A las 21:10, Chiquito se calla de golpe.
 
-### 21:40 · El apagón (`sab_apagon`)
+### 21:15 · El apagón (`sab_apagon`)
 
-Se va todo: la estación, los faroles, las ventanas de enfrente, la baliza de la FM, el resplandor del pueblo. Quedan los relámpagos. Hace falta el estado de apagón propio (no `_luces(0.0)`).
+Se va todo: la estación, los faroles, las ventanas de enfrente, la baliza de la FM, el resplandor del pueblo. No lo hizo nadie: es el viento. Queda el cielo, que cada tanto se aclara un instante del lado de la sierra (un destello pintado en el cielo: no ilumina ni proyecta nada). Hace falta el estado de apagón propio (técnico §3.5).
 
 ```text
 `sabado.irma_apagon`
-> Doña Irma, a los gritos desde su puerta, con una vela.
+> Doña Irma, a los gritos desde su puerta, a oscuras.
 ¡Nico! ¡Se cortó en todo el pueblo! ¡Hasta el destacamento!
 ¡Cerrá y andate a tu casa, m'hijo!
 ```
 
-Si el jugador va al generador (tiene pilas: las cambió el jueves): el bidón tiene nafta y el motor no arranca.
+Si el jugador va al generador (tiene pilas: las cambió el jueves): el motor no arranca.
 
 ```text
 `sabado.nico_bujia`
 Falta el capuchón de la bujía. Lo arrancaron.
 ```
 
-### 21:55 · El fijo (`sab_fijo`)
+### 21:25 · El fijo (`sab_apagon`, pasos `fijo` y `cruza`)
 
-Suena el fijo en el shop a oscuras. Es la primera vez que Julián habla.
+Suena el fijo en el shop a oscuras. Es la primera vez que Julián habla. Llama desde su celular: lo prendió para esto.
 
 ```text
 `sabado.fijo_julian`
@@ -1764,36 +1917,44 @@ No me mientas. Por favor. No me mientas.
 No me voy a ir.
 ```
 
-No da puntos. Cualquiera sea la respuesta (o si no atiende en tres timbres): del otro lado de la ruta **se prenden los faros del auto gris**, apuntando al salón. Una silueta cruza por delante de la luz y viene.
+No da puntos. Cualquiera sea la respuesta (o si no atiende en tres timbres): del otro lado de la ruta, el auto gris **hace dos guiñadas de luces** (las ópticas se encienden como material emisivo: no suman una luz a la escena) y queda a oscuras. Se prende una linterna. Cruza la ruta y viene.
 
 **Sin objetivo en pantalla y sin marcadores**, como manda el diseño. Sólo pensamientos de Nico cuando el jugador se traba.
 
 ### La persecución · reglas
 
 - **No se puede perder.** Que Julián lo vea nunca termina la partida: empuja a la arena siguiente y cuesta algo.
-- **Detección** como medidor de 0 a 1 (no se muestra): sube dentro del cono de la linterna de Julián sin nada sólido en el medio; sube más si Nico corre a menos de ocho metros, si tiene una luz prendida o si un relámpago lo agarra en descubierto; baja agachado y dentro de un escondite declarado.
-- **Regla que el jugador puede leer:** si el haz te toca, te está viendo. La linterna de Julián es una luz con sombra (la que libera el foco de la caja en el apagón) más un cono visible.
-- **Agarres** (al llenarse el medidor y alcanzarlo a 1,5 m): forcejeo corto, Nico zafa siempre. **Primero:** pierde la linterna grande (rueda y se apaga). **Segundo:** se tuerce el tobillo; no corre más. **Tercero en adelante:** Julián ya no lo sostiene, pero la arena se da por cumplida.
-- **El celular.** Si el jugador abre el Nokio o la libreta, el tiempo **no** se detiene (excepción como `presion`); la pantalla del Nokio cuenta como luz prendida.
-- **Tiempo mínimo y máximo por arena**, para que dure unos diez minutos corra o se esconda.
+- **Julián camina sobre un grafo chico por arena** (técnico §3.11): no atraviesa góndolas, no queda trabado contra un balde, no necesita navegación libre. Durante la persecución las puertas no cambian de estado salvo las tres que abre el guion.
+- **Detección** como medidor de 0 a 1 (no se muestra): sube dentro del cono de la linterna de Julián sin nada sólido en el medio, medido con dos rayos (cabeza y pecho) a la altura real de Nico: agachado detrás de una góndola de 1,25 m no lo ve. Sube más si Nico corre a menos de ocho metros o si tiene una luz prendida. Baja con el tiempo. **Los destellos del cielo no cuentan.**
+- **Regla que el jugador puede leer:** si el haz te toca, te está viendo. La linterna de Julián tiene un cono visible. Afuera proyecta sombra, y las coberturas del monte (el tala caído, los troncos gruesos, las matas) son mallas de verdad que la cortan: lo que tapa en pantalla tapa en la detección.
+- **Agarres** (medidor lleno y Julián a menos de tres metros por el grafo): una embestida guionada, cámara anclada, forcejeo de dos o tres segundos. Antes de la revelación, Nico zafa siempre. **Como mucho dos por arena.** **El primero de la noche:** pierde la linterna grande (rueda y se apaga). **El segundo:** se tuerce el tobillo; no corre más. **Los demás:** unos segundos sin aire.
+- **Luz mínima garantizada.** El Nokio no se pierde nunca: su pantalla alcanza para ver el piso a dos metros, y cuenta como luz prendida.
+- **El paso de una arena a otra** es un fundido de medio segundo y Nico ya está del otro lado. No hay carreras automáticas.
+- **Después de la revelación, quedarse quieto significa algo.** Si Nico se queda parado a la vista de Julián cuatro segundos (sin caminar ni agacharse), no zafa: Julián lo agarra de la campera y lo baja él al paredón (`julian.d_quieto`). Se llega a la misma captura, sin que Nico se escape solo contra la voluntad de quien juega. No da puntos; queda en `datos.sab_quieto` y cambia la primera línea de Julián en el paredón.
+- **El celular.** Si el jugador abre el Nokio, el tiempo **no** se detiene. La libreta no se abre (un aviso lo dice). Si llama a Julián, el teléfono de Julián suena donde esté: lo delata a él.
+- **Tiempo mínimo y máximo por arena**, para que dure unos diez minutos corra o se esconda. El mínimo lo dan trancas **visibles y lentas** (una cerradura dura, un pasador, un alambre): nunca una salida que no responde. El máximo lo da Julián, que acorta el recorrido.
 - **Guardado:** un punto de control al entrar a cada arena. Retomar reproduce la entrada de esa arena; no se guarda adentro.
 - **Chiquito**, atado enfrente, vuelve a ladrar cuando se rompe el vidrio y no para hasta la captura. Es lo único que se oye del pueblo.
-- **Camila** aparece dos veces (sendero y tajamar), de espaldas, quieta. No cambia nada del sigilo salvo lo que el jugador quiera esquivar.
+- **Camila** aparece dos veces (el claro y la pasarela), de espaldas, quieta, **con Julián a metros** (regla 1 de su capa: el sábado es la excepción, y el haz de él la atraviesa). No cambia nada del sigilo salvo lo que el jugador quiera esquivar.
 
 | Arena | Dura | Qué hace Julián | Qué puede hacer Nico | Tranca (mínimo) | Si se queda quieto (máximo) |
 |---|---|---|---|---|---|
-| **A. Estación** `sab_estacion` | 2:30 | 0:00 golpea el vidrio de la puerta. 0:25 alumbra por la ventanilla. 0:50 rompe el vidrio bajo de la puerta y entra. Ronda fija: pasillo 1, caja, pasillo 2, heladeras. Habla bajo. | Agacharse entre góndolas, tirar un objeto para distraerlo (`_golpe`, una vez), sacar la llave del gancho, abrir el depósito. | La llave del depósito está en el gancho de atrás de la caja (se enseñó el martes) y abrir tarda 2,5 s. | 2:30 se planta en la caja. 3:00 empieza a voltear góndolas, una por una. 3:30 lo encuentra: agarre, y Nico zafa hacia el depósito. |
-| **B. Depósito** `sab_deposito` | 2:00 | Golpea la puerta de adentro. Sale y da la vuelta: se le ve la luz por abajo de la puerta de servicio. Vuelve. A 1:30, o apenas oye el candado, rompe la puerta de adentro y entra. Abre los armarios uno por uno, buscándolo. En el tercero está la mochila. **La revelación.** | Correr el pasador y abrir el candado de la puerta de servicio (8 s en total, con ruido) cuando la luz no está abajo de la puerta. Esconderse detrás de los tambores. | Pasador y candado. Afuera, la tranquerita está atada con alambre (3 s): mientras la desata, se oye todo por la ventana del depósito. | 2:00 termina los armarios y revisa los tambores. Agarre; Nico zafa por la puerta de servicio. |
-| **C. Sendero** `sab_sendero` | 3:30 | Ya no habla bajo. Corre, se frena, barre con la linterna, escucha. Grita lo que sabe. Se tropieza. En la bifurcación duda y elige el tajamar. | A oscuras (conoce el camino: lo hizo dos veces). Escondites: la zanja de la tranquerita, abajo del tala caído, las matas de la bifurcación, el claro, la barranca. | El tala caído se pasa agachado. La niebla. El tobillo, si lo agarraron dos veces. | 3:30 a Nico se le escapa el aire que venía conteniendo (un sollozo, involuntario): Julián lo ubica y lo corre barranca abajo. |
-| **D. Tajamar** `sab_tajamar` | 2:00 | Baja despacio. Sabe que no hay salida. Alumbra el paredón, el agua, la pasarela. | La pasarela tiene cadena y candado (6 s, con ruido de hierro). El agua: barro hasta la rodilla, no se avanza. El pajonal de la orilla. Volver por el sendero: viene él. | — | 2:00 va derecho al pajonal. **Captura.** |
+| **A. Estación** `sab_estacion` | 2:30 | 0:00 golpea el vidrio de la puerta. 0:25 alumbra por la ventanilla. 0:50 rompe el vidrio bajo de la puerta y entra agachado. Recorre: pasillo 1, caja, pasillo 2, heladeras. Habla bajo. | Agacharse entre góndolas, tirar un objeto para distraerlo (una vez), sacar la llave del gancho, abrir el depósito. | La llave del depósito está en el gancho de atrás de la caja (se enseñó el martes) y la cerradura está dura: 6 s a la vista, con ruido. | 2:30 se planta en la caja. 3:00 revisa pasillo por pasillo, alumbrando por abajo de las góndolas. 3:30 lo encuentra: agarre, y Nico queda del lado del depósito. |
+| **B. Depósito** `sab_deposito` | 1:30 | **Escena guionada, un solo verbo.** Golpea la puerta de adentro. Sale y da la vuelta: se le ve la luz por abajo de la puerta de servicio. Vuelve; la puerta de adentro cede con un golpe (sonido y medio segundo de negro: no se anima). Entra y abre los armarios uno por uno, de espaldas a los tambores. En el tercero está la mochila. **La revelación.** | Correr el pasador y abrir el candado de la puerta de servicio (8 s, con ruido). **Sólo se puede cuando Julián ya está adentro, en los armarios**: antes, su luz está bajo esa puerta o él está en la otra, y el prompt no aparece (`sabado.nico_luz_puerta`). | Pasador y candado. Afuera, la tranquerita está atada con alambre (3 s). | El que no trabajó la puerta es desalojado por el grito: Julián se da vuelta con la mochila en la mano y alumbra los tambores. Nico corre el pasador de un tirón y sale. |
+| **C. Sendero** `sab_sendero` | 3:30 | Ya no habla bajo. Corre, se frena, barre con la linterna, escucha. Grita lo que sabe. Se tropieza. En la bifurcación duda y elige el tajamar. | A oscuras (conoce el camino: lo caminó entero el miércoles). Escondites: debajo del tala caído, los troncos gruesos, las matas de la bifurcación, el claro, las matas del bajo. | La tranquerita. El tala caído se pasa agachado. La niebla. El tobillo, si lo agarraron dos veces. | 3:30 a Nico se le escapa el aire que venía conteniendo (un sollozo, involuntario): Julián lo ubica y lo corre hacia el bajo. |
+| **D. Tajamar** `sab_tajamar` | 2:00 | Baja despacio. Sabe que no hay salida. Alumbra el paredón, el agua, la pasarela. | La pasarela tiene cadena y candado (6 s, con ruido de hierro; no abre). El agua: barro hasta la rodilla, no se avanza. El pajonal de la orilla. Volver por el sendero: viene él. | — | 2:00 va derecho al pajonal. **Captura.** |
 
-Suma: unos diez minutos. El que corre llega antes a cada tranca y espera ahí, con él cerca. El que se esconde es desalojado por el reloj.
+Suma: unos diez minutos con la llamada y la captura. El que corre llega antes a cada tranca y la trabaja ahí, con él cerca. El que se esconde es desalojado por Julián.
+
+**La línea del dueño se oye siempre de cerca.** La salida del depósito está atada a la revelación: los ocho segundos de pasador y candado se superponen con «…No. / Esta es la mochila de Cami. / Se la regalé yo.», dichos a tres metros; el jugador sale en «¿Qué hace acá?» y el grito lo alcanza con las manos en el alambre de la tranquerita. Nadie llega al sendero antes de oírlo.
 
 **En el claro:** ella está parada en el borde, de espaldas, mirando la tierra. Es el escondite más seguro de la arena C (queda fuera del sendero y el haz no llega), y para usarlo hay que agacharse al lado. No se da vuelta.
 
-**En la pasarela:** ella está del otro lado de la cadena. De espaldas.
+**En la pasarela:** ella está del otro lado de la cadena. De espaldas. El haz de Julián pasa por ahí y sigue.
 
 ### Lo que dice Julián
+
+Cada cosa que hizo en la semana tiene acá su motivo, dicho por él.
 
 ```text
 `julian.a_abrime`
@@ -1810,9 +1971,14 @@ Manejé setecientos kilómetros. Hablemos.
 Mi vieja no duerme desde el jueves.
 
 `julian.a_conmigo`
-> La esperanza. Es lo que hace insoportable todo lo demás.
+> Ya no espera: desde ayer sabe lo de la sangre. Pide la mentira. Es lo que hace insoportable todo lo demás.
 Decime que está con vos.
-Decime eso y me voy.
+Mentime. Decime eso y me voy.
+
+`julian.a_luz`
+> El motivo del jueves.
+El jueves te corté la luz para ver si salía ella.
+Saliste vos solo.
 
 `julian.a_solo`
 Te vi hablar solo en la ventanilla, Nico.
@@ -1826,12 +1992,16 @@ Te vi hablar solo en la ventanilla, Nico.
 ¡Abrí! ¡Abrí la puerta!
 
 `julian.b_mochila_uno`
-> LA REVELACIÓN. Tercer armario. Primero, casi sin voz. El campo se calla (`campo_sonoro.silencio`).
+> LA REVELACIÓN. Tercer armario. Primero, casi sin voz. El campo se calla (`campo_sonoro.silencio`). Nico está a tres metros, con las manos en el pasador.
 …No.
 
 `julian.b_mochila_dos`
 Esta es la mochila de Cami.
 Se la regalé yo.
+
+`julian.b_billetera`
+> Saca las cosas una por una: lo que el jueves el jugador no vio.
+La billetera. Las llaves de casa.
 
 `julian.b_telefono`
 > Sólo si el celular está adentro (guardado o sin mirar).
@@ -1841,7 +2011,7 @@ Y el teléfono. Tenés el teléfono.
 ¿Qué hace acá? ¡¿Qué hace acá, Nico?!
 
 `julian.b_donde`
-> Texto del dueño. Gritado. Se oye desde la tranquerita.
+> Texto del dueño. Gritado. Lo alcanza en la tranquerita.
 ¡DECIME DÓNDE LA DEJASTE!
 
 `julian.c_monte`
@@ -1855,7 +2025,16 @@ Y el teléfono. Tenés el teléfono.
 ¡Yo le dije que la acompañaba!
 
 `julian.c_minuto`
-¡«Es un minuto», me puso! ¡Un minuto!
+> «Me dijo»: se lo dijo en la cocina, no por mensaje.
+¡«Es un minuto», me dijo! ¡Un minuto!
+
+`julian.c_comisaria`
+> Por qué no fue a la policía.
+¡En la comisaría me dijeron que esperara! ¡Esperé una semana!
+
+`julian.c_gomas`
+> Por qué las gomas y las fotos.
+¡Te corté las gomas para que fueras a pie! ¡Pensé que me ibas a llevar!
 
 `julian.c_pala`
 > Sólo si el miércoles tapó.
@@ -1871,6 +2050,10 @@ Tiene veinticuatro años, Nico.
 `julian.d_no_hay`
 > Arena D.
 No hay por dónde, Nico. Ya está.
+
+`julian.d_quieto`
+> Si Nico se queda parado delante de él después de la revelación. Lo lleva de la campera.
+Caminá. Al tajamar. Caminá.
 ```
 
 Pensamientos de Nico, sólo como empujón (a los 60 s sin avanzar dentro de una arena):
@@ -1890,9 +2073,9 @@ La tranquerita.
 Sabía que iba a venir.
 ```
 
-### La captura (`sab_captura`)
+### La captura (`sab_tajamar`, paso `captura`; la elección, en `sab_final`)
 
-Es **el lugar**, no un fallo. Lo atrapen en el pajonal, en la pasarela o en el barro, el forcejeo los lleva tres pasos hasta el pie del paredón (movimiento de cámara guiado). Julián lo tiene de la campera contra las piedras. La linterna se le cae y queda prendida, a dos palmos de la mano derecha de Nico. Por primera vez se le ve la cara: veintiocho años, llorando, con mocos. Chiquito, lejos, deja de ladrar.
+Es **el lugar**, no un fallo. Lo atrapen en el pajonal, en la pasarela o en el barro, el forcejeo los lleva tres pasos hasta el pie del paredón (cámara anclada). Julián lo tiene de la campera contra las piedras. La linterna se le cae y queda prendida, a dos palmos de la mano derecha de Nico. Por primera vez se le ve la cara: veintiocho años, llorando, con mocos. Chiquito, lejos, deja de ladrar.
 
 ```text
 `sabado.julian_foto`
@@ -1900,10 +2083,10 @@ Acá.
 Acá le sacaste la foto.
 Mi vieja la tiene en la heladera.
 
-`sabado.julian_telefono_agua`
-> Sólo si el jueves lo tiró. El haz de la linterna caída lo alumbra al pie del paredón, en dos palmos de agua. Julián lo levanta, chorreando.
-…Ese es el teléfono de Cami.
-Lo tiraste al agua.
+`sabado.julian_quieto`
+> En lugar de la anterior, si `sab_quieto`.
+No corriste.
+¿Por qué no corriste?
 
 `sabado.julian_pregunta`
 > «Te lo juro por mi vieja» es lo que Nico le escribió a ella el 28/10.
@@ -1911,24 +2094,39 @@ Lo tiraste al agua.
 Decime dónde está y te suelto. Te lo juro por mi vieja.
 
 `sabado.op_entregarse`
-> TACHADA si enfrenta es 0 o 1.
+> NUNCA TACHADA. Lo mínimo que cualquier Nico puede decir es el lugar.
 En el monte. Yo te llevo.
 
 `sabado.op_negar`
-> Disponible una sola vez. TACHADA de entrada si Julián tiene el teléfono mojado en la mano.
+> Disponible una sola vez.
 No sé de qué me hablás.
 
 `sabado.op_huir`
-> Es una acción, no una frase. TACHADA si enfrenta es 5 o 6.
+> Es una acción, no una frase. NUNCA TACHADA: esa mano siempre está.
 Estirar la mano hasta la linterna.
 
 `sabado.julian_negar`
 Mirame.
 Mirame a la cara y decímelo de nuevo.
 Tenías la mochila en tu armario.
+
+`sabado.julian_telefono_agua`
+> Después de negar, sólo si el jueves lo tiró. Al sacudirlo, el haz de la linterna caída barre el pie del paredón y lo alumbra, en dos palmos de agua. Julián lo levanta, chorreando.
+…Ese es el teléfono de Cami.
+Lo tiraste al agua.
+
+`sabado.julian_espera`
+> Si el jugador no elige: una cada 40 s, en orden, y vuelve a empezar. No hay final hasta que elija.
+Decímelo.
+
+`sabado.julian_espera_dos`
+No me voy a ir, Nico.
+
+`sabado.julian_espera_tres`
+Tengo toda la noche.
 ```
 
-Después de negar, la pregunta vuelve con esa opción tachada. Siempre queda al menos una opción (ver tabla de puntos). **Gracia de dos segundos** antes de aceptar entrada y **ninguna opción apuntada de entrada**: hay que elegir con número o con clic, para que quien venía apretando la tecla de usar no elija sin leer.
+Después de negar, la pregunta vuelve con esa opción tachada. **Siempre hay dos caminos reales**, con cualquier puntaje (sección 13). **Gracia de dos segundos** antes de aceptar entrada y **ninguna opción apuntada de entrada**: hay que elegir con número o con clic, para que quien venía apretando la tecla de usar no elija sin leer. **Es la única espera sin tope de la campaña**: el juego no elige por nadie, pero tampoco queda mudo (Julián habla cada 40 s).
 
 ## 11. Los dos finales
 
@@ -1936,8 +2134,7 @@ Después de negar, la pregunta vuelve con esa opción tachada. Siempre queda al 
 
 ```text
 `final.e_viva`
-> Julián. No termina la primera.
-¿Está…?
+> Julián. Sabe la respuesta. La pregunta igual.
 ¿Está viva?
 
 `final.e_no`
@@ -1948,65 +2145,86 @@ No.
 ¿Qué le hiciste?
 
 `final.e_op_mate`
+> TACHADA si `enfrenta()` es menor que 4. Nombrarlo entero es lo que cuesta.
 La maté yo. El jueves. En mi casa.
 
 `final.e_op_irse`
+> TACHADA si `enfrenta()` es menor que 2.
 No la dejé irse.
 
 `final.e_op_perdon`
 > SIEMPRE TACHADA. Ningún puntaje la habilita. No hay redención y la interfaz lo dice.
 Perdoname.
 
+`final.e_op_callar`
+> Siempre disponible. Con 0 o 1 es la única: sólo le salió el lugar.
+…
+
 `final.e_julian_minuto`
+> Si dijo algo.
 Ella me dijo que era un minuto.
 Yo le dije que la acompañaba.
 
+`final.e_julian_callar`
+> Si calló.
+Ni eso.
+
 `final.e_telefono`
-> Sólo si el celular de ella estaba en la mochila. Nico lo usa como prueba.
-El teléfono es el de ella. Está todo ahí. Lo que le escribí.
+> Opción extra, sólo si el celular de ella está en la mochila y Nico lo miró (`guardo`). Lo usa como prueba.
+El teléfono de ella está en la mochila. Está todo ahí. Lo que le escribí.
+
+`final.e_telefono_agua`
+> Opción extra, sólo si lo tiró y Julián todavía no lo encontró (no hubo «negar»). Decir dónde está es entregar la prueba.
+El teléfono está ahí abajo. Lo tiré yo.
 
 `final.e_julian_telefono`
-Ya sé lo que le escribiste. Los leí antes que la policía.
+Ya sé lo que le escribiste. Me los mostró ella.
 
 `final.e_caminar`
 Levantate.
 Caminá adelante.
 ```
 
-El jugador camina sendero arriba, rengueando, con el haz de Julián en la espalda. Nadie habla. En el tala caído:
+No se camina: son **tres planos** de `plano_final.rodar`, con la cámara de Nico. Nadie habla más que esto.
+
+1. **El sendero, de espaldas a Julián.** El haz de él en la espalda, la sombra de Nico larga adelante. En el plano, la bifurcación.
+2. **El tala caído.**
+3. **El claro.** Un solo prompt.
 
 ```text
 `final.e_tronco`
-Pasando el tronco. A la izquierda.
+> Plano 1. Sin «izquierda» ni «derecha»: vale viniendo de cualquier lado (croquis, sección 2).
+En la bifurcación, por la huella vieja. Pasando el tronco.
 
 `final.e_aca`
+> Plano 3.
 Acá.
 
 `final.e_prompt_ayudar`
 Ayudar
 
 `final.e_no_toques`
-> Si el jugador aprieta. Julián ya está de rodillas, corriendo las ramas con las manos.
+> Si el jugador aprieta. Julián ya está de rodillas, cavando con las manos.
 No la toques.
 ```
 
 En el claro, ella está parada en el borde, de espaldas. El haz de Julián le pasa por encima y no hay nadie. **Es la última vez, y no es un alivio.**
 
-Entre los troncos, del lado de la estación, luces azules. La voz de Gómez («¡Policía! ¿Quién anda?»). La voz de Sergio, una sola palabra: «¡Nico!». Funde a negro **antes** de que se vea nada en la tierra.
+Entre los troncos, del lado de la estación, un resplandor azul que gira (material emisivo, sin luz nueva). La voz de Gómez («¡Policía! ¿Quién anda?»). La voz de Sergio, una sola palabra: «¡Nico!». Funde a negro **antes** de que se vea nada en la tierra.
 
 Tarjetas (cola `tarjetas`, hora y texto):
 
 ```text
 `final.e_tarjeta_sergio`
-> 22:41
-Sergio había ido a Sampacho a decir lo que sabía. Volvió con ellos.
+> 22:10
+Sergio había ido a Sampacho a decir lo que sabía. La madre de Nicolás había dicho el nombre del pueblo esa tarde. Llegaron juntos.
 
 `final.e_tarjeta_domingo`
 > Domingo 19/11 · 07:40
 La sacaron a las siete y cuarenta de la mañana. La reconoció el hermano.
 ```
 
-**Plano final** (`plano_final`, plano nuevo `patrullero`): amanece. Desde el asiento de atrás del móvil, estacionado en el playón. Volvió la luz: los tubos de la marquesina prendidos de día. Doña Irma en su puerta, con Chiquito de la soga. Sergio de espaldas, hablando con Gómez. Nadie mira al auto. En el bolsillo de la campera vibra el Nokio. Nico tiene las manos esposadas atrás: el teléfono aparece en pantalla, abierto en el mensaje, **con la tecla de responder vacía**.
+**Plano final** (`plano_final`, plano nuevo `entrega`): amanece. Desde el asiento de atrás del móvil, estacionado en el playón. Volvió la luz: los tubos de la marquesina prendidos de día. Doña Irma en su puerta, con Chiquito de la soga. Sergio de espaldas, hablando con Gómez. Nadie mira al auto. En el bolsillo de la campera vibra el Nokio. Nico tiene las manos esposadas atrás: el teléfono aparece en pantalla, abierto en el mensaje, **con la tecla de responder vacía**.
 
 ```text
 `final.e_sms_mintio`
@@ -2026,22 +2244,29 @@ Estoy en la terminal de Rio Cuarto. En el bar esta la tele prendida. Dicen tu no
 Rezo por esa chica. Por vos no me sale.
 ```
 
-Epílogo y pantalla final:
+Epílogo y pantalla final. **Una sola condena**: lo que cambia no es cuánto le dieron sino quién tuvo que cargar con la prueba.
 
 ```text
 `final.e_epilogo_edad`
 Camila Iriarte tenía 24 años.
 
-`final.e_epilogo_con_pruebas`
-> Si el celular de ella estaba en la mochila, o si Nico no borró el hilo de su Nokio.
-En 2008 a Nicolás lo condenaron a veintiún años por homicidio simple. Los mensajes fueron la prueba principal.
+`final.e_epilogo_condena`
+En 2008 a Nicolás lo condenaron por homicidio simple.
 
-`final.e_epilogo_sin_pruebas`
-> Si tiró el celular y borró el hilo. Evadir rinde, y el juego lo dice sin comentario.
-En 2008 a Nicolás lo condenaron a trece años por homicidio simple. Los mensajes no aparecieron nunca.
+`final.e_epilogo_mensajes_juicio`
+> Si los mensajes llegaron a la causa: el teléfono de ella apareció (estaba en la mochila, o Nico dijo dónde, o lo levantó Julián), o Nico no borró el hilo de su Nokio.
+Los mensajes se leyeron en el juicio.
+
+`final.e_epilogo_mensajes_memoria`
+> Si borró el hilo y el teléfono de ella quedó en el agua sin que nadie lo señalara.
+Los mensajes los contó Julián de memoria. La defensa dijo que no había constancia.
+
+`final.e_epilogo_voz`
+> Si el viernes no llamó a la casilla.
+El mensaje de voz lo escuchó primero un perito. Nicolás no lo había escuchado nunca.
 
 `final.e_epilogo_ley`
-La palabra femicidio entró al Código Penal argentino en 2012.
+En 2012 la ley argentina incorporó como agravante matar a una mujer por violencia de género. En 2006 no tenía nombre.
 
 `final.e_nombre`
 Dijo dónde estaba.
@@ -2050,7 +2275,7 @@ Dijo dónde estaba.
 No arregla nada.
 ```
 
-**(Guion: los montos de pena y la figura legal hay que revisarlos con alguien que sepa de derecho penal antes de publicar. En 2006 el agravante por vínculo no alcanzaba a una ex pareja sin matrimonio; por eso «homicidio simple».)**
+**(Guion: la figura legal, el año de la condena y la tarjeta de 2012 hay que revisarlos con alguien que sepa de derecho penal antes de publicar. No se pone monto de pena. En 2006 el agravante por vínculo no alcanzaba a una ex pareja sin matrimonio; por eso «homicidio simple».)**
 
 ### HUIR
 
@@ -2061,32 +2286,26 @@ Al elegir, la mano de Nico se cierra sobre la linterna. No hay cinemática que l
 Pegar
 
 `final.h_julian_no`
-> Al primer golpe.
-No, Nic
+> Al primer golpe. Entero: no se corta.
+No.
 ```
 
-- **Hay que apretar tres veces.** Entre una y otra el juego espera lo que haga falta.
+- **Hay que apretar tres veces.** Entre una y otra el juego espera lo que haga falta: es la misma espera sin tope de la elección, y tampoco queda muda (el agua, la respiración de Julián, y a los 40 s su mano en el tobillo de Nico).
 - No se ve el golpe: la cámara es la de Nico y lo que se mueve es **el haz de la linterna**, que barre el paredón, el agua, el cielo. Se oye.
-- Después del primero no hay vuelta a la pregunta. Si el jugador no aprieta más, Julián, aturdido, le agarra el tobillo y no lo suelta. El prompt sigue ahí.
+- Después del primero no hay vuelta a la pregunta.
 - Después del tercero: la linterna queda alumbrando el agua. Silencio completo, diez segundos. **Ella no está en la pasarela. No vuelve a aparecer.** «Camila no aparece nunca» vale también para Nico.
 
+No se camina de vuelta: son **dos planos** de `plano_final.rodar` y un prompt.
+
+1. **El claro, vacío**, desde la huella vieja. Tres segundos.
+2. **El auto gris**, del otro lado de la ruta, con la puerta abierta y la luz de cortesía apagada. Adentro se ven dos cosas: en el asiento del acompañante, una pila de volantes con la cara de ella; en el parasol, la foto del paredón.
+
 ```text
-`final.h_prompt_bolsillos`
-Revisarle los bolsillos
-
-`final.h_prompt_agua`
-Empujarlo al agua
-
-`final.h_prompt_subir`
-Subir
-
 `final.h_prompt_arrancar`
 Arrancar
 ```
 
-El jugador vuelve solo por el sendero. El claro está vacío. La estación, a oscuras. Del otro lado de la ruta, el auto gris con los faros todavía prendidos y la puerta abierta. Adentro, sin que Nico diga nada: el mapa de rutas con las estaciones de la 8 tachadas una por una, la cámara, una frazada, un termo, y en el asiento del acompañante una pila de volantes con la cara de ella. En el parasol, la foto del paredón.
-
-**Plano final** (plano nuevo `ruta`; sirve de base el `renault`): la ruta de noche desde adentro del auto. Empieza a llover. Sobre los volantes, el Nokio vibra y se le prende la pantalla.
+**Plano final** (plano nuevo `huida`; sirve de base el `renault`): la ruta de noche desde adentro del auto. Empieza a llover. Sobre los volantes, el Nokio vibra y se le prende la pantalla.
 
 ```text
 `final.h_llamando`
@@ -2096,23 +2315,23 @@ llamando…
 
 Tres veces. Funde a negro y **la vibración sigue** sobre el negro. Después, nada.
 
+Las tarjetas dicen víctimas y ausencia. **Ninguna cuenta un plan que salió bien**: tirar el teléfono no despistó a nadie, y a ella no la encuentran por desidia, no por astucia de Nico.
+
 ```text
 `final.h_tarjeta_julian`
 A Julián Iriarte lo encontraron el lunes 20 de noviembre en el tajamar de El Tala. Tenía 28 años.
-
-`final.h_tarjeta_telefono`
-> Sólo si el jueves tiró el celular: Julián lo tenía en la mano.
-Tenía en la mano un teléfono que no era suyo. Por ese teléfono dragaron el tajamar nueve días. Al monte no entró nadie.
-
-`final.h_tarjeta_mochila`
-> Si el celular estaba en la mochila: quedó tirada en el depósito.
-La mochila de Camila estaba en el depósito de la estación. La buscaron en la casa, en el tajamar y en el monte. Llovió hasta el lunes.
 
 `final.h_tarjeta_madre`
 La madre de Nicolás llegó a Río Cuarto el domingo a las siete. No la fue a buscar nadie.
 
 `final.h_tarjeta_auto`
 El auto apareció en Villa Mercedes, sin nafta.
+
+`final.h_tarjeta_monte`
+Rastrillaron el monte una tarde, con lluvia.
+
+`final.h_tarjeta_perro`
+Doña Irma no volvió a soltar al perro.
 
 `final.h_tarjeta_camila`
 A Camila Iriarte la siguen buscando.
@@ -2128,45 +2347,63 @@ Camila no apareció.
 
 | El jueves | En la revelación (B) | En la captura (D) | ENTREGARSE | HUIR |
 |---|---|---|---|---|
-| **Lo guardó** (lo miró) | Julián lo encuentra en la mochila: `julian.b_telefono`. | Lo tiene en el bolsillo. «No sé de qué me hablás» sigue disponible una vez. | Nico lo ofrece como prueba (`final.e_telefono`). Epílogo con pruebas. | La mochila queda en el depósito. `final.h_tarjeta_mochila`. |
-| **No abrió el armario** | Igual que arriba. | Igual. | Igual, pero sin `final.e_telefono`: Nico no sabe decir qué hay ahí. Epílogo con pruebas. | Igual. |
-| **Lo tiró** | La mochila sola. | El haz lo alumbra en el agua: `sabado.julian_telefono_agua`. «No sé de qué me hablás» sale tachada. | Sin teléfono como prueba. Epílogo con pruebas sólo si no borró el hilo de su Nokio. | Se va al agua con Julián. `final.h_tarjeta_telefono`: buscan en el lugar equivocado. |
+| **Lo guardó** (`guardo`) | Julián lo encuentra en la mochila: `julian.b_telefono`. | — | Nico puede ofrecerlo como prueba (`final.e_telefono`). Los mensajes se leen en el juicio. | Sin variante. |
+| **No abrió el armario** (`sin_mirar`) | Igual que arriba. | — | Sin `final.e_telefono`: Nico no sabe decir qué hay ahí. Los mensajes se leen igual. | Sin variante. |
+| **Lo tiró** (`tiro`) | La mochila sin teléfono. | Si niega, el haz lo alumbra en el agua y Julián lo levanta: `sabado.julian_telefono_agua`. | Si Julián no lo encontró, Nico puede decir dónde está (`final.e_telefono_agua`): lo usa como prueba. Si calla y además borró el hilo, los mensajes los cuenta Julián de memoria. | Sin variante: el teléfono queda donde estaba. |
 
 Ningún final tiene frase de agradecimiento. Después de la pantalla final van los créditos y `ayuda.linea`.
 
 ## 12. Cómo se siembra el giro sin trampa
 
-Regla: todo lo que el jugador necesita para saberlo **estuvo en pantalla antes** y dicho con verdad. Lo que cambia al rejugar es cómo se lee.
+Regla: todo lo que el jugador necesita para saberlo **estuvo en pantalla antes** y dicho con verdad.
+
+**Hasta cuándo se sostiene el secreto.** El giro tiene tres escalones, y el juego está escrito para cada uno:
+
+1. **Martes y miércoles: no hay forma honesta de saberlo.** Nada apunta a un cuerpo. Un tipo callado, una ex que no contesta, un perro que escarba, alguien que lo sigue. La lectura ingenua es la natural.
+2. **Desde el jueves a la noche, el jugador atento sabe.** La madre dice que Camila falta hace una semana, la foto de la tele es la clienta del baño, y Nico tiene el teléfono de ella. No se pretende que a esa altura alguien lea «se lo habrá olvidado». **De ahí en más el motor no es la sorpresa: es la complicidad.** El jugador sigue cargando nafta, cerrando la caja y contestándole a la madre sabiendo lo que sabe, con las manos de Nico. El viernes es eso.
+3. **Lo que el sábado revela de verdad no es qué hizo Nico.** La revelación del depósito («Esta es la mochila de Cami») le revela algo a Julián, no al jugador. Lo que el jugador descubre esa noche es **quién era el que acechaba**: no un cobrador ni un celoso, sino el hermano, que hasta ayer esperaba encontrarla viva y que ahora pide que le mientan. El que da miedo durante cuatro días es la víctima.
+
+Para el que jugó sin atender (cambió de canal, no abrió el armario, no abrió el hilo), el sábado sí es sorpresa, y la tabla de abajo le muestra al rejugar que todo estuvo.
 
 | Día | Señal | Primera vez se lee | Al rejugar |
 |---|---|---|---|
-| Prólogo | «Con el auto cargado». «De lo otro, ahora no.» | Una mudanza. Un duelo. | Lo que cargaba. |
+| Prólogo | «Había manejado toda la noche.» «De lo otro, ahora no.» | Una mudanza apurada. Un duelo. | Qué llevaba. |
 | Mar | El Nokio apagado «desde el jueves». | No quiere hablar con la ex. | El jueves 9. |
 | Mar | La mochila: «Acá no la dejo». «Es… sí. Eso.» | Es lo único que trajo. | No es de él. |
-| Mar | Chiquito no se va del baúl. «Herramientas.» | Un perro pesado. Un chiste de Sergio. | Qué viajó en ese baúl. La pala es una herramienta. |
+| Mar | Chiquito no se le despega de la mochila. «Le gustó la mochila.» | Un perro cariñoso. | Es el olor de ella: «Le caía bien al Chiquito». |
 | Mar | «¿Y no vino?» / «Cortamos.» | Charla de vecina. | Vino. |
 | Mar | Tres mensajes de Cami sin abrir y un mensaje de voz. «Ahora no.» | No quiere remover. | Son de la vereda. |
 | Mar | La madre: «Dejala tranquila». | Consejo de madre. | — |
 | Mar | El fijo: dice dos frases y cortan. | Equivocado. | Alguien necesitaba oírle la voz. |
 | Mié | «Julián no es amigo mío.» | Un cobrador, un ex amigo. | El hermano. |
-| Mié | Conoce el sendero sin mirar: «Por abajo del tala caído». Tarda en querer ir. | Se crió ahí. | Lo hizo el viernes, de noche, cargado. |
-| Mié | «Desde la semana pasada» el perro le tiene idea al monte. | Cosas de perros. | Desde el viernes 10. |
-| Mié | Chiquito gruñe a los pasos y no mira la figura. | Un susto doble. | Uno era real. |
+| Mié | Conoce la huella vieja sin mirar: «Por abajo del tala caído». Tarda en querer ir. | Se crió ahí. | Lo hizo el viernes, de noche, cargado. |
+| Mié | «Desde la semana pasada se me para en la tranquera y llora.» | Cosas de perros. | Desde el viernes 10. |
+| Mié | Chiquito no mira la figura; un minuto después, les gruñe a los pasos. | Dos sustos. | Uno solo era real. |
 | Mié | La pala con barro seco en el baúl. | Rara, nada más. | El barro es del viernes. |
-| Mié | La clienta se tapa el cuello. «Es un minuto.» La llave nunca salió del gancho. | Una mujer rara. | Su cara, su pañuelo, su frase. |
-| Jue | La foto de la tele es la clienta. «Esa foto se la saqué yo.» | Era la novia. Qué horror. | — |
-| Jue | El borrador: «Cami perdoname. Yo no q», guardado el 09/11 a las 21:52. «Eso lo escribí yo.» | No pudo pedirle perdón por la pelea. | La hora. |
-| Jue | Tiene el teléfono de ella. «Está apagado. Desde el jueves.» | Se lo habrá olvidado al irse. | Lo apagó él. |
-| Jue | «Si andabas solo o con una chica.» | Un celoso. | Un hermano que todavía espera. |
-| Jue | El candado de la casilla abierto. Las pisadas en el sendero. | Alguien ronda. | Julián la busca a ella. |
-| Vie | La foto 2: Nico le habla a nadie. «Ahí estaba ella. En la foto no está.» | Mala foto. | — |
+| Mié | La clienta tiene el pañuelo al cuello. «Es un minuto.» El baño estaba con llave. | Una mujer rara. | Su cara, su pañuelo, su frase. |
+| Jue | La foto de la tele es la clienta, y el paredón es el de ayer. «Esa foto se la saqué yo.» | **El atento ya sabe.** El resto: era la novia. | — |
+| Jue | «Fue a buscar unas cosas que le habían quedado y no volvió.» (sólo con volumen) | Adónde fue. | — |
+| Jue | El borrador: «Cami perdoname. Yo no q», guardado el 09/11 a las 21:52. «Eso lo escribí yo.» | No pudo pedirle perdón. | La hora. |
+| Jue | Tiene el teléfono de ella. «Está apagado. La alarma suena igual.» | **El atento ya sabe.** | La alarma sonó también el jueves 9, en la ruta. |
+| Jue | «Si andabas solo o con una chica.» | El que lo busca cree que están juntos. | Un hermano que todavía espera. |
+| Jue | El candado de la casilla abierto. Las pisadas en el sendero. La llave del pilar baja. | Ronda. | La busca a ella: cortó la luz para ver si salía. |
+| Vie | «Fui yo.», tachada. | No puede decirlo. | — |
+| Vie | La foto 2: Nico le habla a nadie. «Cuando pidió el baño.» | Lo que vio el miércoles no estaba. | — |
 | Vie | «¿Dónde está?» atrás de la foto del baúl. | Una amenaza. | Una pregunta. |
-| Vie | Sergio: «¿Vos qué día llegaste?». | Frío porque sí. | Hizo la cuenta. |
+| Vie | Sergio: «¿Vos qué día llegaste?». | Hizo la cuenta. | — |
 | Vie | Chiquito no le ladra a la figura del surtidor; el monitor muestra el playón vacío. | — | — |
 | Sáb | La nota: «a Sampacho». «El lunes no hace falta que vengas.» | Lo echaron. | La comisaría. |
-| Sáb | Julián: «Decime que está con vos». | El que acecha miente. | El que acecha es la víctima. |
+| Sáb | Julián: «Decime que está con vos. Mentime.» | **Lo que revela el sábado:** el que acecha es la víctima. | — |
 
-**Lo que Nico nunca dice** (para revisar clave por clave, a mano, todo `nico.*`, `cierre.*` y la libreta): que no sabe dónde está, que espera que aparezca, que no hizo nada, que la extraña. Tampoco se asusta «de Julián» en voz alta: lo evita.
+**Lo que Nico nunca dice** (para revisar clave por clave, a mano, todo `nico.*`, `cierre.*`, `martes.*` a `sabado.*` en su voz y la libreta):
+
+- Que no sabe dónde está, que espera que aparezca, que no hizo nada, que la extraña. Tampoco se asusta «de Julián» en voz alta: lo evita.
+- **«Un tipo» o «alguien» para lo que hace Julián, desde el miércoles a las 18:12.** Sabe quién es: omite el sujeto, no inventa uno.
+- **Cualquier cierre que niegue algo que el jugador vio en pantalla** («No la miré», con la foto cuarenta segundos adelante).
+- **Un sustantivo que vuelva a Camila una desconocida** («una mujer», «una clienta») en su voz, y cualquier afirmación de un hecho del mundo que no existió. Para la capa de culpa: verbos de percepción o el verbo de ella sin sujeto («Pidió el baño»).
+- **«Ahora no»** fuera de la fila de Cami y de la casilla.
+
+Y dos reglas de oído, para todo el elenco: **sólo dos cortes a mitad de palabra** en toda la campaña (el borrador y la casilla); **«Es un minuto»** aparece en cuatro lugares y en ninguno más: el SMS del 8/11, la clienta, Julián en el sendero y Julián en ENTREGARSE. No es muletilla de nadie.
 
 **La libreta** sigue la misma regla. Nico anota el trabajo con cuidado (precios, la llave en el gancho, los pasos del generador) y lo otro lo empieza y lo tacha. Hace falta una marca de renglón tachado en la hoja Personal (propuesta: `~~texto~~`).
 
@@ -2180,7 +2417,7 @@ Chiquito se mete al monte.
 ~~Cami~~
 
 `libreta.jueves`
-Generador: bidón, llave de paso, cebador, tirar. Palanca de abajo.
+Generador: canilla, cebador, tirar.
 ~~El teléfono~~
 
 `libreta.viernes`
@@ -2193,70 +2430,80 @@ Gomas: lunes.
 
 ## 13. Puntos: enfrentar o evadir
 
-Invisibles. No miden ser bueno: miden si Nico mira lo que hizo o lo tapa. Se derivan de banderas en `datos` (no hay contador acumulado): `enfrenta()` cuenta las seis. Nunca van al HUD ni a la libreta; a `ritmo.csv`, con ids neutros (`d1` a `d6`).
+Invisibles. No miden ser bueno: miden si Nico mira lo que hizo o lo tapa. Se derivan de `datos.decisiones` (no hay contador acumulado): `enfrenta()` cuenta las seis, de 0 a 6. Nunca van al HUD ni a la libreta; a `ritmo.csv`, con ids neutros (`d1` a `d6`).
 
-| # | Día | Decisión | Bandera | ENFRENTA (+1) | EVADE (0) | Si no hace nada |
+**No hacer nada es evadir, en las seis.** Ningún punto se gana por omisión: cada ENFRENTA exige un acto.
+
+| # | Día | Decisión | Clave | ENFRENTA (+1) | EVADE (0) | Si no hace nada |
 |---|---|---|---|---|---|---|
-| 1 | Mar | La madre pregunta si fue por la plata o por Cami | `madre` | «Por lo de Cami. No quiero hablar.» | Mentir («quedamos bien») o cortar | Evade |
-| 2 | Mié | Sergio: «¿de qué te escapás?» | `sergio` | «De una mujer.» | «Debo plata» o el chiste | Evade (12 s) |
-| 3 | Mié | La pala, de noche | `tapar` | No volver | Volver a tapar | **Enfrenta** |
-| 4 | Jue | La noticia en la tele | `noticia` | Subir el volumen | Cambiar de canal | Evade |
-| 5 | Jue | El celular de ella | `celular_cami` | Mirarlo y guardarlo | Tirarlo al tajamar | Evade (`sin_mirar`) |
-| 6 | Vie | Los mensajes de Cami | `mensajes_cami` | Abrirlos | Borrarlos | Evade (`cerrados`) |
+| 1 | Mar | La madre pregunta si fue por la plata o por Cami | `madre` | `medias`: «Por lo de Cami. No quiero hablar.» | `mentira` («quedamos bien») o `ignoro` (cortar) | `ignoro` |
+| 2 | Mié | Sergio: «¿de qué te escapás?» | `sergio` | `mujer`: «De una mujer.» | `plata`, `chiste` | `nada` (12 s) |
+| 3 | Mié | La pala, de noche | `tapar` | `miro`: mirar la pala y cerrar el baúl (o agarrarla y dejarla) | `volvio`: volver a tapar | `no_miro` (240 s o subir al auto) |
+| 4 | Jue | La noticia en la tele | `noticia` | `escucho`: subir el volumen | `cambio`: cambiar de canal | `mudo` (40 s con la placa adelante) |
+| 5 | Jue | El celular de ella | `celular_cami` | `guardo`: tenerlo en la mano en el paredón y no tirarlo | `tiro`: tirarlo al tajamar | `sin_mirar` (no abrió el armario) |
+| 6 | Vie | Los mensajes de Cami | `mensajes_cami` | `abrio`: leer hasta el 6/11 | `borro`: borrarlos | `cerrados` (Atrás, o 120 s) |
 
-No puntúan, pero quedan guardadas y cambian texto: las respuestas a la madre del miércoles, jueves, viernes y sábado; «¿Quién te anda buscando?»; «Es ella»; el volante; atender o no el fijo; quién prendió el Nokio.
+No puntúan, pero quedan guardadas y cambian texto: las respuestas a la madre del miércoles, jueves, viernes y sábado; «¿Quién te anda buscando?»; «Es ella»; el volante; atender o no el fijo; quién prendió el Nokio; la casilla; quedarse quieto el sábado.
 
 ### Qué habilita y qué tacha
 
-| `enfrenta()` | En el tajamar | Sentido |
-|---|---|---|
-| 0 o 1 | **ENTREGARSE tachada.** Queda HUIR (y negar, una vez). | El que no miró nada en cinco días no puede decirlo en voz alta. |
-| 2, 3 o 4 | Las dos abiertas. | Elige el jugador. |
-| 5 o 6 | **HUIR tachada.** Queda ENTREGARSE (y negar, una vez). | El que miró todo no puede hacerlo de nuevo. |
+**HUIR y ENTREGARSE están siempre las dos.** Los puntos no eligen el final ni lo regalan: gradúan **qué puede decir Nico cuando se entrega**. Así miden lo que dicen medir (poder nombrarlo) y no bondad.
 
-- **Siempre queda una opción**: cada rango deja abierta ENTREGARSE o HUIR, y negar no cierra ninguna de las dos.
-- **La decisión la ejecuta el jugador** aun con una sola abierta: la tachada se ve, y hay que apretar la otra (tres veces, en HUIR).
-- El jugador que no toca nada opcional llega con 1 (la pala, por omisión) o 2: cae en HUIR obligado o en el borde. Es a propósito: no hacer nada es evadir.
-- De las 64 combinaciones, 7 dejan sólo HUIR, 7 sólo ENTREGARSE y 50 las dos. La prueba las recorre todas.
-- Otras tachadas: «Es ella» (viernes) si no escuchó la noticia; «No sé de qué me hablás» si tiró el celular; «Perdoname», siempre.
+| `enfrenta()` | En el tajamar | Al entregarse, «¿Qué le hiciste?» | Sentido |
+|---|---|---|---|
+| 0 o 1 | Las dos abiertas. | Sólo «…». Dijo el lugar y camina sin una palabra. | El que no miró nada en cinco días puede señalar, no puede nombrar. |
+| 2 o 3 | Las dos abiertas. | Se abre «No la dejé irse.» | Lo dice de costado. |
+| 4, 5 o 6 | Las dos abiertas. | Se abre «La maté yo.» | Lo dice entero. |
+| cualquiera | — | «Perdoname.», siempre tachada. | No hay redención. |
+
+- **Por qué HUIR no se tacha nunca:** tacharla al que miró todo sería una redención por puntaje. El jugador aplicado recibiría un Nico incapaz de violencia una semana después de estrangularla, y ENTREGARSE pasaría a ser «el final bueno que se gana». Esa mano siempre está.
+- **Por qué ENTREGARSE no se tacha nunca:** con una sola salida no hay decisión, hay un pasillo. El dueño pidió que la decisión la ejecute el jugador: tiene que existir en las 64 combinaciones.
+- **La decisión la ejecuta el jugador**: una frase para entregarse; tres pulsaciones para huir.
+- **El quieto:** sin entrada, Julián repite cada 40 s y no hay final hasta que el jugador elija. Es la única espera sin tope de la campaña.
+- De las 64 combinaciones de enfrentar o evadir, 7 dejan sólo «…», 35 abren «No la dejé irse.» y 22 abren además «La maté yo.». La prueba las recorre todas (`prueba_conciencia`).
+- Otras tachadas: «Fui yo.» (viernes, siempre: enseña la regla a todos); «Es ella» (viernes) si no escuchó la noticia; «No sé de qué me hablás» después de usarla una vez.
+
+**(Para el dueño: su decisión decía «los puntos habilitan o tachan opciones del final». Se cumple, pero las opciones que se tachan son las de la confesión, no los dos finales. Está en la lista de la sección 15.)**
 
 ## 14. Adaptación a 2006
 
 | Lo de hoy | En el juego |
 |---|---|
-| Chat con historial | La **bandeja de SMS** del Nokio y, el viernes, el **hilo** de Cami: recibidos y enviados intercalados con fecha y hora, cada uno de hasta 160 caracteres, él sin tildes. |
+| Chat con historial | La **bandeja de SMS** del Nokio. En el aparato no hay hilos: hay Recibidos y Enviados. El viernes, **la hoja de lectura** (recurso del juego) ordena por fecha los 10 de ella y los 17 de él; él, sin tildes. |
 | Mensajes sin leer con vista previa | La fila **«Cami (3)»** que no se abre: «Ahora no.» El jugador ve que están y que él no los toca. |
-| «Escribiendo…» | **Borradores.** Un mensaje de Nico a Cami, sin terminar, guardado el 09/11 a las 21:52. El jueves, en el corte de luz, el cursor lo sigue escribiendo solo y lo borra. El borrador es real; el cursor, no. |
+| «Escribiendo…» | **Borradores.** Un mensaje de Nico a Cami, sin terminar, guardado el 09/11 a las 21:52. El jueves, en el corte de luz, el aparato aparece ahí (se desbloqueó en el bolsillo) y el cursor lo sigue escribiendo solo y lo borra. El borrador es real; el cursor, no. |
+| Mensaje que llega cortado | Los SMS de ella con tildes, que la red parte a los 70 caracteres: «1/2», «2/2». |
 | Notas de voz | La **casilla de mensajes** (*555), con el aviso de la compañía por SMS. Se lee letra por letra, con pips y filtro de teléfono; el texto se muestra siempre, con o sin subtítulos. |
-| Llamadas perdidas | El SMS **«Te buscaron»** de la compañía, que lista quién llamó con el teléfono apagado. |
+| Llamadas perdidas | El SMS **«Te buscaron»** de la compañía, que lista los números que llamaron con el teléfono apagado; la agenda del Nokio les pone nombre. |
 | «Visto», «en línea», última conexión | «El celular al que usted llama se encuentra apagado» al marcar a Cami desde la agenda. |
+| Recordatorios | La **alarma** del teléfono de ella, que suena aunque esté apagado: los jueves a las 22:50. |
 | Fotos por mensaje | **Copias reveladas** 10×15 en un sobre de laboratorio de Río Cuarto, dejadas en la bandeja de la ventanilla, con birome atrás. Nada de MMS: el LCD del Nokio es de dos tintas. |
 | Publicación de búsqueda en redes | El **volante fotocopiado** con cinta en el surtidor, y el **noticiero** en la tele del shop. |
 | Ubicación, rastreo | Un **mapa de rutas** con las estaciones tachadas y un locutorio: Julián llamó a todas y escuchó quién atendía. |
 | Videollamada, la voz de alguien lejos | El **fijo**, que anda sin luz. El martes corta; el sábado habla. |
-| Cámara del teléfono | Una **cámara de rollo con flash**. El flash en el monte es el susto; la foto llega dos días después. |
+| Cámara del teléfono | Una **réflex de rollo**, la del padre, con rollo de 800 y sin flash salvo una vez. El flash en el monte es el susto; la foto llega dos días después. |
 | Grupo de vecinos | Doña Irma, la tele prendida toda la noche y el teléfono público del kiosco de Elvira. |
 
-Cosas que no existen y no se escriben: WhatsApp, MSN en el celular, mail, redes, 911 en el pueblo (es el 101), Línea 144 dentro de la ficción.
+Cosas que no existen y no se escriben: WhatsApp, MSN en el celular, mail, redes, hilos de conversación en el aparato, 911 en el pueblo (es el 101), Línea 144 dentro de la ficción.
 
-## 15. Lo que queda para confirmar
+## 15. Lo que tiene que decidir el dueño
 
-1. **Título:** «Ahora no».
-2. **Nombres:** Camila y Julián Iriarte, Norma, doña Irma. Verificar que «Camila Iriarte» no sea el nombre de una víctima real y que el teléfono del volante no exista.
-3. **La casa de los abuelos** como apertura jugable o como plano fijo.
-4. **El auto de Nico** (sedán blanco) y que el final HUIR sea en el auto de Julián.
-5. **El arma de HUIR es la linterna de Julián**, no el facón, y hay que apretar tres veces.
-6. **«Perdoname» siempre tachada** en ENTREGARSE.
-7. **Las penas del epílogo** y la tarjeta de 2012, con revisión legal.
-8. **El hilo se lee en hoja completa**, no en el LCD.
-9. **Umbrales de puntos** (0-1 / 2-4 / 5-6) y que la pala cuente como enfrentar por omisión.
-10. **La laguna pasa a ser el tajamar** y el sendero cruza el monte del oeste; la pesca sale de la campaña.
+Lo demás está decidido en este documento y en la conciliación de la sección 0. Esto es lo que cambia algo que el dueño dijo, o que sólo él puede resolver:
+
+1. **Los puntos no tachan un final: tachan lo que Nico puede decir al entregarse** (sección 13). Recomendación: sí. La alternativa (tachar HUIR o ENTREGARSE por puntaje) convierte a ENTREGARSE en premio y deja al jugador pasivo con un solo botón.
+2. **Geografía y clima:** El Tala se queda en la RN 8, km 662, con tajamar, reloj y puesto jesuítico arrimados; **sin autovía y sin nieve** (es noviembre). Recomendación: sí; la niebla da el mismo servicio.
+3. **Título: «Ahora no».**
+4. **El aviso de contenido en dos niveles** (el general no dice «femicidio»; el detalle, sí, a pedido). Recomendación: sí. No suaviza el juego: cuida el giro.
+5. **Nombres:** Camila y Julián Iriarte, Norma, Delia, doña Irma. Antes de publicar, verificar que «Camila Iriarte» no sea el nombre de una víctima real y que los teléfonos del volante y del aviso no existan.
+6. **La voz del mensaje de voz:** texto letra por letra con pips y respiración (lo que el juego sabe hacer), o una voz grabada para esa sola pieza. Recomendación: texto; grabar sólo si aparece la persona indicada.
+7. **Revisión legal** del epílogo (figura, año, la tarjeta de 2012) y de `ayuda.linea`, con alguien del oficio.
 
 ## 16. Para pasar a `textos.md`
 
-- Secciones nuevas en este orden: Prólogo, Martes, Miércoles, Jueves, Viernes, Sábado, Finales, y dentro de Interfaz «El celular de Nico» (`movi.*`, `sms.*`, `cami.*`) y «Cierres de día» (`cierre.*`). Reemplazan a Mañana, Tarde, Noche, Madrugada, Amanecer y Finales de El Desvío, en el mismo commit que borra el código que las usaba.
-- Las claves van **literales** en el código (`Copy.t("sms.mama_jueves")`), no armadas por concatenación: si no, ni `herramientas/copy.py` ni `prueba_copy.gd` las ven.
-- `cami.hilo` y `cami.casilla` son textos largos de una sola clave. Hay que sumar los prefijos `sms.`, `cami.`, `cierre.`, `final.` y `viernes.volante` a `PAPELES` de `prueba_estilo.gd`, y reemplazar ahí la regla sobre `pasado.rocio`.
-- La guía de estilo de la cabecera de `textos.md` se reescribe con: la voz de Nico (omite, no miente), las dos capas (sección 4), que la madre no tiene tonada y escribe sin tildes, y que Julián y Camila son porteños. Se va el párrafo AMBIGÜEDAD sobre Beto.
+- **Los textos de este guion no se vuelcan a `textos.md` de una vez.** Cada paquete agrega la clave y su uso en el mismo commit (técnico §2.2): si no, `copy.py` queda en rojo por claves sin uso durante toda la obra, o con una lista blanca que tapa las huérfanas de verdad.
+- Secciones nuevas en este orden: Prólogo, Martes, Miércoles, Jueves, Viernes, Sábado, La persecución (`julian.*`), Finales, y dentro de Interfaz «El celular de Nico» (`movi.*` para el aparato, `sms.*` para los mensajes, `hilo.*` para el hilo, la casilla y el borrador) y «Cierres de día» (`cierre.*`). Reemplazan a Mañana, Tarde, Noche, Madrugada, Amanecer y Finales de El Desvío.
+- Las claves van **literales**: `Copy.t("sms.mama_jueves")` en el código, o la clave completa entre comillas en `bandeja_datos.gd` (`copy.py` cuenta como uso un literal que coincide con una clave definida dentro de un archivo `*_datos.gd`). Nunca armadas por concatenación.
+- `hilo.cami` y `hilo.casilla` son textos largos de una sola clave. Hay que sumar los prefijos `sms.`, `hilo.`, `cierre.`, `final.`, `julian.` y `viernes.volante` a `PAPELES` de `prueba_estilo.gd`, y reemplazar ahí la regla sobre `pasado.rocio`.
+- La guía de estilo de la cabecera de `textos.md` se reescribe con: la voz de Nico (omite, no miente, y las tres reglas de redacción de la sección 3), las dos capas (sección 4), que la madre no tiene tonada y escribe sin tildes, y que Julián y Camila son porteños. Se va el párrafo AMBIGÜEDAD sobre Beto.
 - Los SMS de la madre y los de Nico van sin tildes ni signos de apertura **a propósito**: no corregirlos. Los de Camila llevan todo.
 - Ningún texto de estas secciones nombra una tecla ni un monto en miles.
