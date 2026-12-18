@@ -34,16 +34,11 @@ func ver(ok: bool, texto: String):
 		printerr("FALLÓ ", texto, "  ", d.fase, " / ", d.paso, "  ", j.ui.modo, " ", j.lectura)
 
 
-## El reloj del juego sin dibujar: personas, autos, avisos y el director.
+## El reloj del juego sin dibujar: lo que esté registrado en turno.tick (personas, autos, el director,
+## los avisos). Un sistema que no se registró no corre acá ni en el juego.
 func tiempo(s: float):
 	for n in ceili(s / DT):
-		j.gente._process(DT)
-		d.elenco._process(DT)
-		d.vigilia._process(DT)
-		if d.vidrio.activo:
-			d.vidrio._process(DT)
-		h.avanzar(DT)
-		j.hud._process(DT)
+		j.tick(DT)
 		mirar_aviso()
 
 

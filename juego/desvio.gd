@@ -183,6 +183,10 @@ func empezar(continuar := false, ensayo := false):
 			if j.carga:
 				avance += .057
 				await j.carga.paso(avance)
+		# Lo que el arnés de las pruebas avanzaba a mano entra al reloj único, antes que el director.
+		j.registrar(elenco, -30)
+		j.registrar(vigilia._process, -20)
+		j.registrar(vidrio, -10)
 		_montar_pasador()
 		mariposa = Node3D.new()
 		j.gente._actores.hombre.munecas[1].add_child(mariposa)

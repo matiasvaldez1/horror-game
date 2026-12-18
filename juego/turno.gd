@@ -72,6 +72,10 @@ var pausa := false
 var prueba := false
 var _giro_contado := false
 var carga: CanvasLayer
+## El reloj único (registrar y tick): filas [orden, sistema], de menor a mayor.
+var _reloj: Array = []
+## Con true, una interfaz abierta (el Nokio) no frena a Nico: tick() sigue hasta el final.
+var sin_congelar := false
 
 
 func abrir_carga():
@@ -199,6 +203,10 @@ func _ready():
 	desvio.j = self
 	add_child(historia)
 	mundo.add_child(gente)
+	# El reloj único, en el orden de siempre: la gente, el director y los avisos.
+	registrar(gente, -40)
+	registrar(historia)
+	registrar(hud, 10)
 	mundo.add_child(titulo)
 	titulo.montar(self)
 	mundo.add_child(direccion)
@@ -465,11 +473,53 @@ func interior(p: Vector3) -> bool:
 	)
 
 
-func _physics_process(dt):
-	if pausa or prueba:
-		return
-	historia.avanzar(dt)
-	if lectura != "" or ui.modo != "":
+## Suma un sistema al reloj único: algo con avanzar(dt) o, si no lo tiene, un nodo con su _process(dt).
+## Un nodo que tiene los dos (su avanzar lo llama otro, con otra firma) registra su _process a mano:
+## j.registrar(nodo._process). Entre los de igual orden corre primero el que se registró antes;
+## registrarlo de nuevo lo cambia de lugar.
+func registrar(sistema, orden := 0):
+	quitar(sistema)
+	var i := _reloj.size()
+	while i > 0 and _reloj[i - 1][0] > orden:
+		i -= 1
+	_reloj.insert(i, [orden, sistema])
+
+
+func quitar(sistema):
+	for i in _reloj.size():
+		if is_same(_reloj[i][1], sistema):
+			_reloj.remove_at(i)
+			return
+
+
+func registrado(sistema) -> bool:
+	for fila in _reloj:
+		if is_same(fila[1], sistema):
+			return true
+	return false
+
+
+## Un paso del reloj del juego. Lo llaman _physics_process y el arnés de las pruebas (j.tick(DT)): así una
+## prueba ve correr lo mismo que el juego. Primero lo registrado, en orden; después, si no hay nada abierto
+## en pantalla (o con sin_congelar), Nico y lo que cuelga de su mirada.
+## Un sistema con avanzar(dt) no tiene otro reloj: si no está registrado, no corre. Un nodo que entra por
+## su _process (la gente, el elenco, el HUD) lo mueve el motor cuadro a cuadro mientras no lo apague con
+## set_process(false); acá sólo avanza cuando el motor no lo está haciendo (motor en false: los arneses).
+func tick(dt: float, motor := false):
+	for fila in _reloj.duplicate():
+		var sistema = fila[1]
+		if sistema is Callable:
+			if not sistema.is_valid():
+				quitar(sistema)
+			elif not motor and sistema.get_object().is_processing():
+				sistema.call(dt)
+		elif not is_instance_valid(sistema):
+			quitar(sistema)
+		elif sistema.has_method("avanzar"):
+			sistema.avanzar(dt)
+		elif not motor and sistema.is_processing():
+			sistema._process(dt)
+	if (lectura != "" or ui.modo != "") and not sin_congelar:
 		return
 	nico.caminar(dt)
 	paseo.paso(dt)
@@ -478,6 +528,12 @@ func _physics_process(dt):
 	blanco = nico.apuntar(objetos.mano)
 	hud.foco(blanco)
 	pista()
+
+
+func _physics_process(dt):
+	if pausa or prueba:
+		return
+	tick(dt, true)
 
 
 ## El prompt de lo que se mira. Un cuerpo sin meta (o con null) no ofrece nada: nunca «null» en pantalla.
