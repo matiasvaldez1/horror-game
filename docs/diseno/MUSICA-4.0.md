@@ -12,11 +12,11 @@ Música para los momentos tensos de los días y para la persecución del sábado
 
 ```
 node herramientas/musica.mjs              # rehace los 13 WAV (determinista: mismas semillas, mismos bytes)
-node herramientas/musica.mjs --analizar   # no escribe: mide duración, RMS, pico, bandas, costura y grilla
+node herramientas/musica.mjs --analizar   # no escribe: mide duración, RMS, nivel con peso A, pico, bandas, costura y grilla
 python3 herramientas/verificar_demo.py --solo prueba_musica
 ```
 
-Después de regenerar hay que volver a importar el proyecto. Si cambia el RMS de una capa, se corrige su renglón en `GAIN` de `musica.gd`: la prueba avisa si una capa se sale de su rango.
+Después de regenerar hay que volver a importar el proyecto (`Godot --headless --path juego --import`): si no, la prueba falla en «da la vuelta por su primera muestra», porque compara el archivo con lo importado. Si cambia el nivel de una capa, se corrige su renglón en `GAIN` de `musica.gd`: la prueba avisa si una capa se sale de su rango.
 
 ## Cómo está pensada
 
@@ -24,7 +24,7 @@ Fría, áspera y sin melodía. Sintetizadores simples (senos, una onda de pulso 
 
 Toda la música sale de tres materiales, para que se reconozca sin que se pueda tararear:
 
-- **Un pulso sordo** alrededor de 47 Hz (la capa `tension_pulso`, el golpe por compás de la persecución, el final de entregarse).
+- **Un pulso sordo** alrededor de 47 Hz, con el zumbido de sus armónicos hasta 380 Hz (la capa `tension_pulso`, el golpe por compás de la persecución, el final de entregarse).
 - **Una célula de dos notas a un semitono**, mi y fa, con un si bemol que la tuerce (el ostinato, el final de huir, los dos graves de la captura).
 - **Un hilo agudo que parpadea** como un tubo que falla, entre 4 y 7 kHz (`tension_aguda`, el pitido del corte de luz, el hilo de la captura).
 
@@ -43,10 +43,10 @@ Entran de a una con `tension(nivel)`. Lo que sigue es lo que hace la síntesis y
 
 | Nivel | Capa | Qué es | Cómo debería sonar |
 |---|---|---|---|
-| hasta .25 | `tension_grave` | Dos senos a 36,7 y 37,0 Hz que baten ocho veces por vuelta, su quinta (55 Hz) y parciales flojos hasta 147 Hz, sobre ruido por debajo de 95 Hz. | Una presión grave que casi no se oye: se nota más cuando se va. En auriculares se siente; en parlantes de notebook queda apenas el parcial de 110 a 147 Hz. |
-| hasta .5 | `tension_pulso` | Cada dos pulsos (1,67 s), un zumbido de 49 Hz que baja a 47, con armónicos que se apagan rápido y un soplo de ruido en 180 Hz. Dieciséis por vuelta, con el acento que cambia. | Una máquina lejos que respira despacio. No es un corazón: es más lento y no tiene doble golpe. |
+| hasta .25 | `tension_grave` | Dos senos a 36,7 y 37,0 Hz que baten ocho veces por vuelta, su quinta (55 Hz) y los armónicos de 73 a 220 Hz, que son los que llevan la capa: se hinchan y se van cada uno por su cuenta. Abajo, ruido por debajo de 95 Hz. | Un zumbido de transformador, lejos, que casi no se oye: se nota más cuando se va. Queda apenas debajo del aliento de Nico. En parlantes de notebook quedan los armónicos de 110 a 220 Hz. |
+| hasta .5 | `tension_pulso` | Cada dos pulsos (1,67 s), un zumbido de 49 Hz que baja a 47, con el segundo armónico por encima de la fundamental, los demás hasta 380 Hz, y un soplo de ruido en 180 Hz. Dieciséis por vuelta, con el acento que cambia. | Una máquina lejos que respira despacio. No es un corazón: es más lento y no tiene doble golpe. |
 | hasta .75 | `tension_aguda` | Siete senos finos sin relación armónica entre 4,3 y 7,4 kHz. Cada uno se hincha y se va por su cuenta, tiembla un poco de afinación y se corta de a ratos (apagones de unos 35 ms). Dos están pegados (5527 y 5563 Hz) y raspan. Arriba, un siseo. | Un zumbido de tubo fluorescente o de televisor viejo que no termina de quedarse quieto. Es la capa que más se nota aunque sea la más baja. No tiene vibrato ni armónicos apilados: no debería parecer una cuerda. |
-| hasta 1 | `tension_latido` | Dos golpes sordos por pulso (62→40 Hz y, a 0,3 s, 54→36 Hz), con un nudillo en 150 Hz para que exista en parlantes chicos. | Un latido a 72 por minuto. Es la última capa: cuando entra, Nico tiene miedo. |
+| hasta 1 | `tension_latido` | Dos golpes sordos por pulso (62→40 Hz y, a 0,3 s, 54→36 Hz), con su segundo armónico y un nudillo en 150 Hz, que son lo que se oye. | Un latido a 72 por minuto. Es la última capa: cuando entra, Nico tiene miedo. |
 
 El nivel es continuo: `tension(.6)` deja el grave y el pulso enteros y la aguda al 40 %.
 
@@ -56,12 +56,12 @@ Por lo que hace Julián. Está pensada para **empujar desde abajo**: casi todo v
 
 | Estado | Suma | Qué es | Cómo debería sonar |
 |---|---|---|---|
-| `recorre` | `persecucion_pulso` | Un golpe grave por compás (48→41 Hz, cada 1,78 s), con un eco flojo cada cuatro compases. | Casi nada: un golpe lejano y lento que marca que la noche cambió. |
+| `recorre` | `persecucion_pulso` | Un golpe grave por compás (48→41 Hz y sus armónicos hasta 205 Hz, cada 1,78 s), con un eco flojo cada cuatro compases. | Casi nada: un golpe lejano y lento que marca que la noche cambió. |
 | | `persecucion_aire` | Ruido en dos bandas: un caño hueco (170 y 262 Hz) y un siseo por encima de 6 kHz, que van y vienen despacio. Entre 500 Hz y 4 kHz no hay nada. | Aire. Un lugar grande y vacío. |
-| `sospecha` | `persecucion_tic` | Un tic seco (un chasquido y dos notas cortas, 2390 o 1760 Hz, 11 ms) que cae en la grilla de semicorcheas pero a distancias que no se repiten (4 a 13 semicorcheas). A veces tartamudea. | Un reloj que no se deja contar. Es lo único de la persecución que entra en la banda de la respiración, y suena menos del 5 % del tiempo. |
-| `persigue` | `persecucion_percusion` | Bombo corto (100→46 Hz), tom, un chasquido de ruido arriba de 5 kHz y una lata. En 3+3+2, tres compases distintos; el octavo y el decimosexto son un redoble de tom seco. | Percusión de caja de ritmos barata, sin cola. Empuja. |
+| `sospecha` | `persecucion_tic` | Un tic seco (un chasquido y una nota de 11 ms alrededor de 2 kHz, que se corre un pelo de un tic a otro) que cae en la grilla de semicorcheas pero a distancias que no se repiten (4 a 13 semicorcheas). A veces tartamudea. Tiene una sola altura: con dos notas a una cuarta se armaba una melodía. | Un reloj que no se deja contar. Es lo único de la persecución que entra en la banda de la respiración, y suena menos del 5 % del tiempo. |
+| `persigue` | `persecucion_percusion` | Bombo corto (100→46 Hz, con su octava), tom, un chasquido de ruido arriba de 5 kHz (muy bajo: ahí están los pasos en el ripio) y una lata. En 3+3+2, tres compases distintos; el octavo y el decimosexto son un redoble de tom seco. | Percusión de caja de ritmos barata, sin cola. Empuja. |
 | | `persecucion_ostinato` | Semicorcheas (nueve por segundo) de una onda de pulso cortada en 520 Hz. Una nota pedal (mi, 82 Hz) y un color al empezar cada grupo: fa, si bemol o sol. Cada cuatro compases se queda sin aire medio compás. | Un bajo apurado y oscuro que no canta. El medio compás vacío es el momento de oír los pasos. |
-| `agarra` | todo, 3 dB arriba | A los 2,2 s se corta en seco, en el hueco entre dos notas (los últimos 35 ms de cada semicorchea están vacíos). | El forcejeo. Después, silencio: no vuelve hasta que Julián cambie de estado. |
+| `agarra` | todo, 3 dB arriba | A los 2,2 s se corta en seco, sobre el final de una semicorchea: la rampa del corte sale en la cola de esa nota y no parte el ataque de la siguiente. | El forcejeo. Después, silencio: no vuelve hasta que Julián cambie de estado. |
 
 En `persigue` el aire y el tic bajan 3 dB para dejarle lugar a lo demás.
 
@@ -69,8 +69,8 @@ En `persigue` el aire y el tic bajan 3 dB para dejarle lugar a lo demás.
 
 | Id | Dura | Qué es | Cómo debería sonar |
 |---|---|---|---|
-| `corte_luz` | 12 s | Un grave que se descarga de 78 a 34 Hz en un segundo y se apaga en seis; cuando ya casi no queda, un pitido doble en 6,3 kHz que parpadea y tarda en irse. Entra en 0,12 s: no tiene golpe. | Algo que se queda sin corriente, y el oído que tarda en acostumbrarse. |
-| `captura` | 21 s | Dos graves a un semitono (55 y 58,3 Hz) que baten tres veces por segundo. Entran en tres segundos y medio, se quedan quietos y se van sin cerrar. Arriba, tarde, el hilo agudo. | Llegó al lugar. No es un golpe ni un castigo: es un peso. |
+| `corte_luz` | 12 s | Un grave con cuatro armónicos que se descarga de 78 a 34 Hz en un segundo y se apaga en seis; cuando ya casi no queda, un pitido doble en 6,3 kHz que parpadea y tarda en irse. Entra en 0,12 s: no tiene golpe. | Algo que se queda sin corriente, y el oído que tarda en acostumbrarse. |
+| `captura` | 21 s | Dos graves a un semitono (55 y 58,3 Hz) que baten tres veces por segundo, con sus octavas y sus quintas, que baten más rápido y son lo que se oye. Entran en tres segundos y medio, se quedan quietos y se van sin cerrar. Arriba, tarde, el hilo agudo. | Llegó al lugar. No es un golpe ni un castigo: es un peso. |
 | `final_entregarse` | 17 s | El pulso de la tensión cinco veces, cada vez más espaciado (a 0,3, 2,5, 5,1, 8,2 y 12 s) y más bajo, sobre un zumbido de tubo en 196 Hz que se apaga. | Casi nada. Se apaga. |
 | `final_huir` | 23 s | La célula del ostinato a un tercio del tempo, que va perdiendo notas, y al final el mi y el fa juntos (baten a cinco por segundo) con el si bemol que entra tarde. Se funde colgada de eso. | Algo que no resuelve: nunca vuelve a la nota de la que salió. |
 
@@ -78,43 +78,60 @@ Ninguna tiene fanfarria. Esta historia no premia.
 
 ## Niveles
 
-Medidos sobre los WAV (`node herramientas/musica.mjs --analizar`), en dBFS, antes del bus. «En juego» es el RMS del archivo más su renglón de `GAIN`.
+**Se miden con peso A, no en dBFS.** El peso A es lo que pesa cada banda para el oído a volumen bajo: a 40 Hz, 35 dB menos que a 1 kHz. Un grave puede medir mucho en dBFS y no oírse. La primera mezcla estaba puesta en dBFS y quedaba «debajo de los pasos» en los números, pero con el grave y el pulso de la tensión 15 dB(A) por debajo del aliento de Nico, que es lo más bajo que se oye del juego: los dos primeros escalones de la tensión no se oían, y el tercero y el cuarto sonaban igual (sólo la capa aguda). Se corrigió de dos maneras: las capas graves llevan ahora su energía en los armónicos de 80 a 400 Hz (lo que reproduce cualquier parlante) en vez de en la fundamental, y `GAIN` se puso por nivel con peso A.
 
-| Capa | RMS | Pico | `GAIN` | En juego | Dónde está la energía |
+`node herramientas/musica.mjs --analizar` da las dos medidas. «En juego» es el archivo más su renglón de `GAIN`, antes del canal.
+
+| Capa | RMS | `GAIN` | En juego, dBFS | En juego, dB(A) | Dónde está la energía |
 |---|---|---|---|---|---|
-| `tension_grave` | −11,0 | −3,1 | −31,0 | −42,0 | 20 a 120 Hz |
-| `tension_pulso` | −15,0 | −3,1 | −27,5 | −42,5 | 20 a 250 Hz |
-| `tension_aguda` | −15,3 | −3,1 | −39,5 | −54,8 | 4 a 8 kHz |
-| `tension_latido` | −17,9 | −3,1 | −22,5 | −40,4 | 20 a 250 Hz |
-| `persecucion_pulso` | −14,7 | −3,1 | −30,5 | −45,2 | 20 a 120 Hz |
-| `persecucion_aire` | −19,8 | −3,1 | −31,0 | −50,8 | 120 a 500 Hz y más de 4 kHz |
-| `persecucion_tic` | −32,6 | −3,1 | −21,5 | −54,1 | 1 a 4 kHz (ráfagas de 20 ms) |
-| `persecucion_percusion` | −18,6 | −3,1 | −23,0 | −41,6 | 20 a 250 Hz |
-| `persecucion_ostinato` | −18,3 | −3,1 | −22,0 | −40,3 | 60 a 500 Hz |
-| `pieza_corte_luz` | −16,7 | −3,1 | −19,5 | −36,2 | 20 a 250 Hz y un hilo en 6,3 kHz |
-| `pieza_captura` | −13,0 | −3,1 | −25,0 | −38,0 | 20 a 500 Hz |
-| `pieza_final_entregarse` | −18,6 | −3,1 | −23,5 | −42,1 | 20 a 500 Hz |
-| `pieza_final_huir` | −18,4 | −3,1 | −21,5 | −39,9 | 60 a 1000 Hz |
+| `tension_grave` | −14,0 | −26,0 | −40,0 | −59,5 | 20 a 250 Hz |
+| `tension_pulso` | −18,0 | −22,0 | −40,0 | −56,4 | 20 a 500 Hz |
+| `tension_aguda` | −15,3 | −43,0 | −58,3 | −56,8 | 4 a 8 kHz |
+| `tension_latido` | −19,1 | −16,5 | −35,6 | −55,2 | 20 a 250 Hz |
+| `persecucion_pulso` | −18,0 | −24,5 | −42,5 | −62,2 | 20 a 250 Hz |
+| `persecucion_aire` | −19,8 | −31,5 | −51,3 | −59,7 | 120 a 500 Hz y más de 4 kHz |
+| `persecucion_tic` | −32,9 | −21,5 | −54,4 | −53,5 | 1 a 4 kHz (ráfagas de 20 ms) |
+| `persecucion_percusion` | −19,2 | −18,0 | −37,2 | −52,5 | 20 a 250 Hz |
+| `persecucion_ostinato` | −18,3 | −20,0 | −38,3 | −51,6 | 60 a 500 Hz |
+| `pieza_corte_luz` | −19,6 | −17,5 | −37,1 | −53,4 | 20 a 500 Hz y un hilo en 6,3 kHz |
+| `pieza_captura` | −14,8 | −20,5 | −35,3 | −53,6 | 20 a 250 Hz |
+| `pieza_final_entregarse` | −20,9 | −19,0 | −39,9 | −56,6 | 20 a 500 Hz |
+| `pieza_final_huir` | −18,4 | −20,0 | −38,4 | −51,5 | 60 a 1000 Hz |
 
-Cada estado entero, contra lo que no tiene que tapar:
+Todos los archivos tienen el pico en −3,1 dBFS.
 
-| Estado | Total | 500 Hz a 1 kHz | 1 a 2 kHz | 2 a 4 kHz |
-|---|---|---|---|---|
-| Tensión 1 (las cuatro) | −36,7 | −91 | −105 | −96 |
-| `recorre` | −44,1 | −80 | −106 | −105 |
-| `sospecha` | −43,7 | −78 | −61 | −57 |
-| `persigue` | −37,0 | −63 | −64 | −60 |
-| `agarra` | −34,0 | −60 | −61 | −57 |
-| *Jadeo de Nico corriendo* (`aliento_agitado`, −26 dB) | *−48,9* | *−58* | *−54* | *−53* |
-| *Una pisada* (promedio de baldosa, ripio y pasto) | *−35,1* | | | |
-| *Una letra de diálogo* (`voz_*`, −19 dB) | *−36,3* | | | |
+Cada estado entero contra lo que no tiene que tapar, en dB(A) y **con los volúmenes de fábrica de cada canal** (Música 70 %, Pasos 65 %, Efectos 80 %). Es lo que imprime `prueba_musica`:
+
+| Qué | dB(A) |
+|---|---|
+| Tensión .25 (el grave) | −62,6 |
+| Tensión .5 (más el pulso) | −57,8 |
+| Tensión .75 (más la aguda) | −55,7 |
+| Tensión 1 (más el latido) | −53,8 |
+| `recorre` | −60,9 |
+| `sospecha` | −55,2 |
+| `persigue` | −51,1 |
+| `agarra` | −48,1 |
+| *El aliento de Nico de siempre* (`aliento`, «casi sin oírse») | *−58,1* |
+| *El jadeo de Nico corriendo* (`aliento_agitado`) | *−50,0* |
+| *Una letra de diálogo* (`voz_*`, promedio; la más floja, −49,6) | *−44,3* |
+| *Una pisada* (baldosa, ripio y pasto, promedio; la más floja, −45,5) | *−39,7* |
+
+De referencia, las capas viejas de `audio.gd` medidas igual: `tension_drone` −59, `tension_pulso` −61, `tension_cuerdas` −44, y la parte que suena de `latido_rapido` −53 y de `golpe_tension` −48. La música nueva queda en esa zona, menos las cuerdas, que eran bastante más fuertes.
+
+Por banda, `persigue` contra el jadeo (dBFS, con los canales de fábrica): de 500 Hz a 1 kHz, −63 contra −60; de 1 a 2 kHz, −67 contra −56; de 2 a 4 kHz, −63 (es el tic) contra −55; de 4 a 8 kHz, −68 contra −60. Las pisadas en ripio y en pasto están entre −39 y −44 de 1 a 8 kHz. Donde `persigue` sí pisa es abajo: de 60 a 250 Hz está en −40, lo mismo que el golpe grave de una pisada en baldosa (−40 a −43), que se sigue distinguiendo por lo que tiene de 250 Hz para arriba (10 dB o más sobre la música).
 
 Lo que comprueba `prueba_musica` sobre esto:
 
-- Cada capa suena entre −56 y −37 dBFS, al menos 3 dB debajo de la voz y de la pisada más floja, y con 18 dB de margen de pico.
-- Cada estado entero queda 1 dB debajo de una pisada (menos el agarre: dura dos segundos y no se camina) y, con alguien hablando, 6 dB debajo de la voz.
+- **Cada capa se oye**: no queda más de 9 dB(A) debajo del aliento de Nico.
+- Cada capa queda 3 dB(A) debajo de la voz más floja y 8 debajo de la pisada más floja; no pasa de −34 dBFS antes del canal y deja 18 dB de margen de pico.
+- Cada estado entero queda 10 dB(A) debajo de una pisada y 5 debajo de la más floja (el agarre, la mitad: dura dos segundos y no se camina) y, con alguien hablando, 10 debajo de la voz más floja.
+- **Cada escalón de la tensión se nota**: suma por lo menos 1 dB(A) sobre el anterior. La tensión entera no pasa del jadeo.
+- `recorre` es casi nada (8 dB(A) debajo del jadeo), el tic de `sospecha` suma 3, `persigue` suma otros 3 y queda a la par del jadeo (a menos de 4 dB), y el agarre va 3 arriba.
 - De 1,2 kHz para arriba, lo continuo de la persecución (todo menos el tic) queda 10 dB debajo del jadeo de Nico.
-- `recorre` es casi nada (−42 o menos), cada estado suma, y el agarre va 3 dB arriba de `persigue`.
+- Las piezas quedan entre el aliento de Nico (4 dB(A) menos) y 6 debajo de la voz.
+
+La cuenta del peso A está en `dba()` de `herramientas/musica.mjs` y, igual, en la prueba: los cuatro pasa altos de la curva (dos en 20,6 Hz, uno en 107,7 y uno en 737,9); los dos polos de 12,2 kHz no entran a 22050 Hz, así que de 5 kHz para arriba mide hasta 2 dB de más. Los archivos de referencia se miden enteros, con su cola: la parte que suena de una pisada está unos 4 dB más arriba.
 
 El bus se llama **Musica**, va derecho al general (sin la reverberación de las salas) y arranca en 70 % en Ajustes.
 
@@ -126,12 +143,12 @@ El nodo es `j.musica`. Si no existe, no se llama.
 j.musica.tension(nivel: float, segundos := 2.0)  # 0 apaga; de 0 a 1 entran las capas de a una
 j.musica.persecucion(estado: String)             # "" apaga; "recorre", "sospecha", "persigue", "agarra"
 j.musica.pieza(id: String)                       # "corte_luz", "captura", "final_entregarse", "final_huir"
-j.musica.callar(segundos := 0.0)                 # corta (0) o funde, y olvida lo pedido
+j.musica.callar(segundos := 0.0)                 # corta (0) o funde, y olvida lo pedido; el corte aguanta mientras se hable
 j.musica.vedar(valor := true)                    # la capa de culpa: con veda no suena nada
 j.musica.sonando() -> Dictionary                 # para las pruebas y el panel F1
 ```
 
-`sonando()` devuelve `grupo` (`""`, `"tension"`, `"persecucion"` o `"pieza"`), `capas` (id → nivel de las que suenan; 1 es su nivel de mezcla y el agarre llega a 1,41), `pieza`, `pieza_pedida`, `tension` y `estado` (lo pedido), `vedada`, `silencio`, `habla` (de 0 a 1), `espera` y `respiro` (segundos que faltan) y `cortada` (después de un agarre).
+`sonando()` devuelve `grupo` (`""`, `"tension"`, `"persecucion"` o `"pieza"`), `capas` (id → nivel de las que suenan; 1 es su nivel de mezcla y el agarre llega a 1,41), `pieza`, `pieza_pedida`, `tension` y `estado` (lo pedido), `vedada`, `silencio`, `habla` (de 0 a 1), `espera`, `respiro` y `linea` (segundos que faltan de la espera, del respiro y del silencio de un corte en seco) y `cortada` (después de un agarre).
 
 Se llama **cuando pasa algo**, no en cada cuadro. Pedir otra vez el mismo estado de persecución no reinicia nada; subir la tensión de a poquito en cada cuadro sí la demora (cada subida vuelve a esperar).
 
@@ -141,13 +158,13 @@ No dependen de quien llame. Los números son constantes de `musica.gd`.
 
 1. **La veda gana sobre todo.** `vedar(true)` corta en seco y mata lo que se había pedido antes. Con veda no suena nada, pida quien pida. Lo que se pida durante la veda espera a que termine.
 2. **Respeta el silencio del campo.** Cuando empieza un `campo_sonoro.silencio()`, la música hace lo mismo que con una veda, sin que nadie se lo pida. Así no puede sonar en una aparición de Camila ni en el silencio que la rodea, aunque la capa de culpa se olvide de vedar.
-3. **Respiro.** Cuando terminan la veda y el silencio, pasan 4 s (`RESPIRO`) antes de que pueda entrar algo.
+3. **Respiro.** Cuando terminan la veda y el silencio, pasan 4 s (`RESPIRO`) antes de que pueda entrar algo. También después de una veda que entra y sale entre dos cuadros.
 4. **No vuelve sola.** Lo pedido antes de una veda, de un silencio o de un `callar()` se olvida. Después de Camila la música no reaparece por su cuenta: vuelve cuando pasa otra cosa y alguien la pide.
 5. **No anticipa.** Todo lo que sube espera 0,7 s (`RETARDO`) desde que se lo piden: primero se oye lo que pasó y después llega la música. El agarre espera 0,15 s (es el golpe mismo) y una pieza, 0,35 s. Lo que baja, baja en el acto. Un cambio de estado de la persecución antes de cumplir la espera la reinicia: si Julián duda entre dos estados, la música no parpadea.
-6. **Corte en seco para la revelación.** `callar()` corta con una rampa de un cuadro de audio (sin esa rampa, cortar un grave en la cresta hace clic) y olvida todo. La revelación del depósito además llama al silencio del campo, así que se corta igual por la regla 2.
-7. **Baja sola bajo los diálogos.** Con `ui.modo == "dialogo"`, o con cualquier voz que suene letra por letra fuera de un diálogo (lo que grita Julián), todo baja 12 dB en 0,15 s y vuelve 0,6 s después de la última letra, en 1,2 s. Leer un papel o mirar el celular no la baja.
+6. **Corte en seco para la revelación, y aguanta mientras se hable.** `callar()` olvida todo y corta: baja la fuente a nada, el servidor de audio hace la rampa en el próximo bloque que mezcla (unos 12 ms; sin esa rampa, cortar un grave en la cresta hace clic) y la fuente se para un cuarto de segundo después (`CORTE`), nunca antes de tres pasos. Después del corte no entra nada mientras alguien habla ni hasta 1,5 s después de la última letra (`LINEA`): el sigilo puede seguir pidiendo estados en cada cambio de Julián y la línea se oye sola igual; lo que pidió entra cuando la línea termina. Sin nadie hablando, esos 1,5 s son el silencio mínimo que deja un corte. Un fundido (`callar(segundos)`) no aguanta nada. La revelación del depósito además llama al silencio del campo, así que se corta igual por la regla 2.
+7. **Baja sola bajo los diálogos.** Con `ui.modo == "dialogo"`, o con cualquier voz que suene letra por letra fuera de un diálogo, todo baja 12 dB en 0,15 s y vuelve 0,6 s después de la última letra, en 1,2 s. Baja la fuente entera (el servidor de audio hace la rampa muestra por muestra), no cada capa. Leer un papel o mirar el celular no la baja. **Depende de que la voz salga por `sonido.voz(quien)`**: lo que grita Julián en la persecución tiene que sonar por ahí (o dentro de un diálogo); una voz que salga por otro reproductor no la baja, y `persigue` sin bajar está al nivel de una voz grave de 60 a 250 Hz.
 8. **Un grupo por vez.** Tensión, persecución y pieza no se pisan: lo que suena de otro grupo se va (0,6 s) antes de que entre nada. La persecución manda sobre la tensión; empezar una persecución olvida la tensión de antes, y la que se pida mientras tanto espera a que termine. Pedir una pieza corta lo que suene.
-9. **El agarre se corta solo** a los 2,2 s (`AGARRE`), o hasta 0,25 s después si con eso alcanza el hueco entre dos notas, y deja `cortada` en `sonando()`: no vuelve hasta el próximo `persecucion()`.
+9. **El agarre se corta solo** a los 2,2 s (`AGARRE`), o hasta 0,25 s después si con eso alcanza el final de una semicorchea (corta cuando faltan menos de 45 ms, `HUECO`, para la siguiente), y deja `cortada` en `sonando()`: no vuelve hasta el próximo `persecucion()`. Mientras tanto la persecución sigue pedida: una `tension()` espera hasta que alguien llame a `persecucion("")`.
 10. **Una pieza que llega tarde no suena.** Si la veda o el silencio la demoran más de 12 s (`PIEZA_VENCE`), se pierde.
 11. **Con el mundo en pausa** (el menú, el panel F1) la música queda donde estaba y sigue al volver. La botonera del F1 la deja sonar en pausa mientras se la prueba.
 
@@ -244,7 +261,7 @@ La persecución, por tramo. Dentro de cada arena, quien llama es el sigilo, **en
 | **A** `sab_estacion` | Entra a la arena (golpea el vidrio) | `persecucion("recorre")` | sábado |
 | | Todo lo demás | por estado de Julián | sigilo |
 | **B** `sab_deposito` · `puerta` | Golpea la puerta de adentro («¡Abrí!») | `persecucion("sospecha")` | sábado |
-| `revelacion` | `julian.b_mochila_uno` («…No.») | `callar()` (y el guion llama al silencio del campo) | sábado |
+| `revelacion` | `julian.b_mochila_uno` («…No.») | `callar()` (y el guion llama al silencio del campo). Aguanta sola mientras Julián habla, aunque el sigilo siga pidiendo estados | sábado |
 | | Hasta «¡DECIME DÓNDE LA DEJASTE!» | nada: la línea del dueño se oye sola | — |
 | **C** `sab_sendero` | Entra a la arena, con Julián corriendo atrás | `persecucion("persigue")` (entra cuando termina el silencio) | sábado |
 | | Todo lo demás | por estado de Julián | sigilo |
@@ -320,8 +337,10 @@ Comprobado con números (el análisis de `musica.mjs` y `prueba_musica`):
 - La costura de cada bucle: el salto entre la última muestra y la primera es menor que el percentil 99,9 de los saltos de adentro, y el quiebre de pendiente es menor que el peor de adentro.
 - Los golpes caen en la grilla (lo que suena después de cada punto contra lo de antes: 5,9 veces en la capa que menos).
 - **Con el motor**: cada bucle da la vuelta por su primera muestra, y el grupo entero mezclado por el `AudioStreamSynchronized` es igual a la suma de sus capas también después de la vuelta (resto de 0,00000 sobre una señal de 1,3 a 1,7).
-- Los niveles de la tabla de arriba y las comparaciones con la voz, los pasos y el jadeo.
-- Las reglas del director, una por una, y que la prueba las detecta si se rompen (se probó sacando la muestra de guarda y el olvido de la veda: falla en los dos casos).
+- Los niveles de la tabla de arriba, con peso A, y las comparaciones con la voz, los pasos, el aliento y el jadeo.
+- **Capturando el bus con el servidor de audio andando** (un `AudioEffectCapture` en el bus, a 60 y a 30 cuadros por segundo; la sonda no quedó en el repo): la vuelta del bucle, la bajada bajo la voz y la vuelta no dejan nada por encima de 2,5 kHz que no estuviera antes (−94 dB contra −95); el corte en seco y el corte del agarre, tampoco (−96 dB). Antes de esta corrección el corte en seco **sí hacía clic**: la fuente se paraba 30 ms de juego después de bajarla, que a 60 cuadros por segundo es un cuadro, antes de que el servidor mezclara la rampa, y la onda saltaba a cero de una muestra a la otra (−65 dB por encima de 2,5 kHz, treinta más que el fondo). A 30 cuadros se paraba en el mismo cuadro.
+- Dos vueltas y media de cada grupo mezcladas por el motor contra el archivo repetido: la diferencia máxima es de 0,00005 sobre una señal de 1,5, también en las dos costuras.
+- Las reglas del director, una por una, y que la prueba las detecta si se rompen (se probó sacando la muestra de guarda, el olvido de la veda, el aguante del corte, la espera de la rampa, el corte en pausa, el respiro de una veda corta y la bajada bajo la voz: falla en todos los casos).
 - El volumen de Ajustes se aplica al bus, se guarda, se vuelve a leer, y un `ajustes.cfg` de la 1.0 deja la música de fábrica.
 - La pantalla de Ajustes y la botonera del F1 se miraron en capturas.
 - La batería entera (`python3 herramientas/verificar_demo.py`, 79 pruebas) pasa con los ganchos puestos, y una fusión de ensayo con `t3/4.0` pasa `prueba_musica`, `prueba_ajustes`, `prueba_sonido`, `prueba_dev`, `prueba_tick` y `prueba_tramos`.
@@ -329,13 +348,14 @@ Comprobado con números (el análisis de `musica.mjs` y `prueba_musica`):
 
 **No se pudo comprobar, y hay que hacerlo con auriculares antes de darla por buena:**
 
-- **Cómo suena.** Nadie la escuchó. Las descripciones de arriba son lo que la síntesis debería dar, no una opinión de oído. Lo más dudoso es el timbre de `tension_aguda` (puede resultar más molesto que inquietante) y el del ostinato (puede sonar a videojuego más viejo de lo que se busca).
-- **Si los niveles alcanzan.** Están puestos por medición contra los sonidos del juego, no por escucha. Suponiendo que 0 dBFS son unos 100 dB en el oído, el grave y el pulso de la tensión quedan entre 5 y 15 dB por encima del umbral de audición: es «casi no se oye» por diseño, pero con el volumen bajo pueden no oírse. Si falta, se sube `GAIN` o la barra de Música.
-- **Parlantes de notebook.** Casi todo está por debajo de 250 Hz. En parlantes chicos la tensión queda en la capa aguda y poco más, y la persecución en el ostinato, el tic y la percusión. Hay que escucharlo ahí.
+- **Cómo suena.** Nadie la escuchó. Las descripciones de arriba son lo que la síntesis debería dar, no una opinión de oído. Lo más dudoso es el timbre de `tension_aguda` (puede resultar más molesto que inquietante) y el del ostinato y el redoble de tom del octavo compás (pueden sonar a videojuego más viejo de lo que se busca).
+- **Si los niveles están bien.** Están puestos por medición con peso A contra los sonidos del juego, no por escucha. El peso A es la curva del oído a volumen bajo; con el volumen alto los graves pesan más de lo que dice, así que en auriculares con mucho grave la tensión y `persigue` pueden resultar más presentes que en la tabla. Si sobra o falta, se corrige `GAIN` o la barra de Música.
+- **Parlantes de notebook.** Las capas graves ya no dependen de lo que pasa debajo de 80 Hz, pero la mitad de su energía sigue entre 80 y 250 Hz, donde un parlante chico rinde poco. Hay que escucharlo ahí.
 - **Si el tic se confunde con un ruido del mundo.** Está centrado, sin posición, y es tonal; un paso de Julián tiene posición. Pero es justo lo que el jugador está escuchando en ese momento.
-- **El corte en seco.** Se comprobó que la rampa y la detención pasan; no se oyó que no haga clic.
-- **El corte del agarre.** Los tiempos sí se midieron, con ventana y el reloj de audio corriendo: en tres agarres cortó entre 24 y 32 ms antes de la semicorchea siguiente, a unos 2,4 s del pedido, y las dos ramas (encuentra el hueco, no lo encuentra) tienen prueba con un reloj puesto a mano. Lo que no se oyó es si ese corte suena limpio.
-- **Los fundidos rápidos.** El volumen de cada capa se actualiza una vez por cuadro. En fundidos de menos de 0,2 s (el agarre) puede haber un escalón audible; lo tapa la percusión, en teoría.
+- **Si `persigue` deja oír las pisadas adentro.** De 60 a 250 Hz está al nivel del golpe grave de una pisada en baldosa. La pisada se distingue por lo que tiene más arriba, en los números; en el oído hay que probarlo en la arena A.
+- **El corte en seco.** Se midió que no deja clic (ver arriba), con el controlador de audio de las pruebas, que mezcla de a 23 ms. Con el de verdad los bloques son más cortos y la rampa llega antes; no se oyó.
+- **El corte del agarre.** Capturando el bus, calla entre 2,15 y 2,25 s de audio después del pedido y sin clic, y las dos ramas (llega al final de una nota, no llega) tienen prueba con un reloj puesto a mano. Lo que no se midió con el controlador de audio de verdad es cuántos milisegundos antes de la semicorchea siguiente termina la rampa: la cuenta da entre 5 y 33 a 60 cuadros por segundo.
+- **Los fundidos rápidos.** El volumen de cada capa se actualiza una vez por cuadro, sin rampa. En los fundidos de segundos el escalón es de menos del 1 % y en la captura no aparece; en la subida del agarre (0,08 s) son escalones del 20 %, sobre percusión. La bajada bajo la voz ya no pasa por ahí: baja la fuente, con rampa.
 - **La persecución entera.** No existe todavía: la tabla de arriba es una propuesta. Los tiempos (0,7 s de retardo, 4 s de bajada) hay que ajustarlos jugando.
 - **El presupuesto de rendimiento** con ventana no se corrió para esta rama. El nodo no dibuja nada y carga 11 MB de bucles al armar el mundo.
 
