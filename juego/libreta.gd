@@ -216,6 +216,12 @@ static func apuntes(d) -> Array:
 				a.append(nota)
 			else:
 				_intercalar(a, nota[0], nota[1])
+	if d.vida:
+		for nota in d.vida.rutinas.notas():
+			if nota[0] == "*":
+				a.append(nota)
+			else:
+				_intercalar(a, nota[0], nota[1])
 	a.reverse()
 	return a
 

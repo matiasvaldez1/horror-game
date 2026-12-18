@@ -1119,7 +1119,7 @@ func bucle(id: String, nodo: Node3D, db: float, radio := 2.0) -> AudioStreamPlay
 const CUERPOS := {
 	"mariana": ["mariana", "vec_peaton", "vec_kiosquera"],
 	"hombre": ["hombre"],
-	"ruben": ["ruben", "cliente", "vec_barrendero", "vec_lito", "vec_cliente", "vec_banco", "vec_tito"],
+	"ruben": ["ruben", "cliente", "vec_barrendero", "vec_lito", "vec_cliente", "vec_banco", "vec_tito", "vec_borracho"],
 	"diego": ["sergio", "vec_ciclista", "vec_mecanico"],
 	"nico": ["vec_pibe"]
 }

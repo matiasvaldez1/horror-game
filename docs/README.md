@@ -52,6 +52,14 @@ API para el terror y los acontecimientos, desde cualquier sistema con el turno a
 
 La mezcla (que nada tape los diálogos ni sature, que la respiración quede casi inaudible y el aullido se oiga lejos) se prueba con `prueba_paisaje_sonoro`. `prueba_ambiente` es otra: el reloj y la bici.
 
+## Gente de El Tala en la 3.0
+
+[rutinas.gd](../juego/rutinas.gd) suma la agenda, los corrillos y lo que sabe cada vecino. Cacho, el borracho, está a la mañana en la plaza junto al banco del abuelo, a la tarde en la garita y a la noche en la puerta del club con Tito. De madrugada no anda. Dice cosas ciertas que nadie le cree (la chata sin luces, el señor que preguntó por Nico) y jura que el aullido es un lobo.
+
+Cuando dos vecinos coinciden, charlan entre ellos y Nico los oye abajo con el nombre de quien habla: Elvira discute el precio con Aníbal cuando la chata para en el kiosco, la vecina le cuenta a Elvira lo que se dice de Nico, el abuelo reta a Cacho en la plaza y Tito discute con Cacho si es un zorro. Si Nico se arrima a menos de cinco metros, cambian de tema y lo saludan. Cada corrillo se oye una vez por partida.
+
+Lo que Nico oye o pregunta habilita temas en otros: Elvira, el cuñado de Elvira (reservado, sólo después de la cantera) y Aníbal tienen una charla propia cuando tienen algo nuevo; el abuelo, el pibe y la vecina suman una pregunta al final de la suya. Las respuestas importantes quedan en la libreta. El controlador se registra en `j.cercania` y se apaga lejos del pueblo; Cacho se arma la primera vez que Nico se acerca a menos de 46 m de su lugar y se oculta al alejarse. La prueba es `prueba_rutinas.gd`, con un jugador que no sabe qué hacer y le habla a cualquiera.
+
 ## Ambientación
 
 [Nico](diseno/NICO.md) · [Guion de la 3.0](diseno/GUION-3.0.md) **(spoilers)** · [Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)

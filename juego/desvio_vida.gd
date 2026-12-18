@@ -38,6 +38,8 @@ func montar(juego):
 	picadito.montar(j)
 	add_child(calle)
 	calle.montar(j)
+	add_child(rutinas)
+	rutinas.montar(j)
 	_fm = j.sonido.bucle("radio_chamame", self, -18., 1.8)
 	_fm.position = Vector3(70., 1.6, 50.22)
 	_casilla()
@@ -80,6 +82,7 @@ func fase(id: String):
 		j.gente.ocultar("vec_lito")
 	picadito.dia(_tender.visible)
 	calle.dia(id in ["manana", "pueblo", "regreso", "turno"])
+	rutinas.fase(id)
 	_pregunta = false
 	_saludo = false
 	if turno:
@@ -338,6 +341,8 @@ var calle := preload("res://calle.gd").new()
 var garita := false
 var _lito: Personas.Actor
 var picadito := preload("res://picadito.gd").new()
+## Agenda de Cacho, corrillos y lo que sabe cada vecino.
+var rutinas := preload("res://rutinas.gd").new()
 var _reloj := 4.
 
 
@@ -362,6 +367,8 @@ func _vecindario(dt: float):
 
 func barrio(id: String) -> bool:
 	var d = j.desvio
+	if id == rutinas.CACHO:
+		return rutinas.hablar(id)
 	if calle.charlas.has(id):
 		calle.hablar(id)
 		return true

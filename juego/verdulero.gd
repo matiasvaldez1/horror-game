@@ -171,6 +171,9 @@ func saludar():
 		return
 	voz.stop()
 	pregon = -1.
+	# Desde la segunda vez, Aníbal cuenta los vehículos que reconoce (rutinas.gd).
+	if d.datos.has("feriante") and d.vida.rutinas.hablar("feriante"):
+		return
 	if d.datos.has("feriante"):
 		d.hablar("feria_fin", "feriante", Copy.t("feria.otra"), [Copy.t("feria.chau")])
 	else:

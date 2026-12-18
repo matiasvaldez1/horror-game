@@ -209,8 +209,15 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 		. get(actor, actor)
 	)
 	if actor.begins_with("vec_"):
-		voz = {"vec_banco": "ruben", "vec_peaton": "mariana", "vec_ciclista": "diego", "vec_pibe": "nico"}.get(
-			actor, voz
+		voz = (
+			{
+				"vec_banco": "ruben",
+				"vec_peaton": "mariana",
+				"vec_ciclista": "diego",
+				"vec_pibe": "nico",
+				"vec_borracho": "ruben"
+			}
+			. get(actor, voz)
 		)
 	if accion in ["paseo_llamada", "paseo_direccion"]:
 		voz = "mariana"
