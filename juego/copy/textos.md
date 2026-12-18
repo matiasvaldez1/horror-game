@@ -969,6 +969,10 @@ Cortar la tanza
 `chiquito.empuje_cortar`
 Con la mano no salía. Tenía el facón en el cinto.
 
+`chiquito.del_otro_lado`
+> Lo ve desde la orilla de la laguna, con el alambrado en el medio.
+Desde ese lado no llegaba: el alambrado estaba en el medio. Había que dar la vuelta por la tranquera.
+
 `chiquito.bajar_de_la_bici`
 Arriba de la bici no llegaba. Tenía que bajarme.
 

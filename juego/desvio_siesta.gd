@@ -28,6 +28,8 @@ const PISTA := 360.0
 const SOLO := 600.0
 ## Encontrado y sin cortar: Nico insiste y, al final, la tanza cede sola.
 const CEDE := 120.0
+## El alambrado del fondo (afueras.gd, BORDES): pasando esta Z está la orilla de la laguna.
+const ALAMBRADO := 135.0
 const TESTIGOS := ["vec_corral", "vec_pibe", "vec_banco", "vec_kiosquera"]
 const TANZA := "#c9c6b4"
 const QUEBRACHO := "#4b3428"
@@ -42,6 +44,7 @@ var _callado := false
 var _visto_t := 0.0
 var _corre := 0.0
 var _dijo_tosca := false
+var _dijo_vuelta := false
 var _tanza: MeshInstance3D
 var _soga: Area3D
 var _acoplado: Node3D
@@ -204,6 +207,10 @@ func avanzar(dt: float) -> bool:
 						_encontrado()
 			elif estado == "visto":
 				_visto_t += dt
+				# Lo encontró desde la orilla de la laguna: el alambrado no deja usar nada del otro lado.
+				if not _dijo_vuelta and _visto_t >= 5.0 and pie.z > ALAMBRADO:
+					_dijo_vuelta = true
+					d.aviso(Copy.t("chiquito.del_otro_lado"))
 				if _visto_t >= CEDE:
 					d.aviso(Copy.t("chiquito.tanza_cede"))
 					_soltar()
@@ -273,6 +280,7 @@ func _ladridos(dt: float, lejos: float, t: float):
 func _encontrado():
 	estado = "visto"
 	_visto_t = 0.0
+	_dijo_vuelta = false
 	var escondido: bool = datos().chiquito_visto == "escondido"
 	d.aviso(Copy.t("chiquito.escondido") if escondido else Copy.t("chiquito.enganchado"))
 	d.recordar = 30.0
