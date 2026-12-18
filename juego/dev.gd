@@ -512,7 +512,7 @@ func construir():
 	texto(s, "El Desvío", 0, 0, 428, 26, 14)
 	for i in DesvioDev.ESCENAS.size():
 		var info: Array = DesvioDev.ESCENAS[i]
-		destinos.append(boton(s, info[1] + "   " + info[2], i % 2 * 218, 30 + (i / 2) * 22, 210, 21, elegir.bind(i)))
+		destinos.append(boton(s, info[1] + "   " + info[2], i % 2 * 218, 30 + (i / 2) * 20, 210, 19, elegir.bind(i)))
 	boton_flecha = boton(
 		s,
 		"",

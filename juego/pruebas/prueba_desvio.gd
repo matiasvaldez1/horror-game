@@ -235,8 +235,11 @@ func probar():
 		resp()
 		ver(d.fase == "siesta" and d.paso == "chiquito", "siesta")
 		d.seguir()
-		# Quien no sale a buscarlo: a los diez minutos Chiquito vuelve solo y empieza el turno.
+		# Quien no lo encuentra: a los diez minutos Chiquito vuelve solo y el turno empieza cuando llega Nico.
 		d.tiempo_paso = d.siesta.SOLO
+		tiempo(.2)
+		ver(d.fase == "siesta" and d.paso == "traer", "desde el pueblo, el turno espera")
+		j.nico.position = Vector3(.3, .02, -.47)
 		tiempo(.2)
 		ver(d.fase == "turno" and d.datos.get("chiquito", "") == "solo", "turno")
 		d.seguir()
