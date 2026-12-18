@@ -11,13 +11,15 @@ extends SceneTree
 ## `barrido`: un SpotLight3D de 11 m y 16° con sombra (meta `sombra`, la que respeta turno.aplicar_calidad)
 ## colgado de un nodo que recorre el lugar. Casos: el salón iluminado, el salón con las luces de red ocultas
 ## (el apagón simulado), el salón con las luces de red en energía cero, el salón iluminado sin la sombra
-## del foco de la caja, y el playón con niebla espesa con y sin luces. Variantes de cada caso: sin foco, foco sin sombra, foco con sombra y los dos focos (el de
-## Nico en la cámara, sin sombra, más el que barre). Cada variante da primero una vuelta rápida (lo que
-## tira ahí es compilación: el haz toca materiales con una combinación de luces nueva) y después mide la
-## vuelta entera: llamadas de dibujo (media y máximo, del cuadro y de la vista) y p95. Compatibility no
-## informa aparte las llamadas de los mapas de sombra: van sumadas a las de la vista.
-## `combos`: los dos focos ocultos se hacen visibles en el playón, el shop y el depósito, con y sin
-## alumbrado. Cada combinación se muestra dos veces: lo que tarda de más la primera es compilación.
+## del foco de la caja, el playón con niebla espesa con y sin luces, y el depósito a oscuras. Variantes de
+## cada caso: sin foco, foco sin sombra, foco con sombra y los dos focos (el de Nico en la cámara, sin
+## sombra, más el que barre). Cada variante da primero una vuelta rápida (lo que tira ahí es compilación:
+## el haz toca materiales con una combinación de luces nueva) y después mide la vuelta entera: llamadas de
+## dibujo (media y máximo, del cuadro y de la vista) y p95. Compatibility no informa aparte las llamadas
+## de los mapas de sombra: van sumadas a las de la vista.
+## `combos`: los dos focos ocultos se hacen visibles en el playón, el shop y el depósito, con alumbrado,
+## con la emergencia del corte (sólo el salón) y en el apagón. Cada combinación se muestra dos veces: lo
+## que tarda de más la primera es compilación. --orden apagon empieza por el apagón.
 const Ruta = preload("res://medicion/desvio_dev.gd")
 ## El foco de la mano de Julián y el de Nico (§3.6 del plan técnico): alcance, medio ángulo, energía.
 const FOCO_JULIAN := [11.0, 16.0, 4.2]
@@ -61,6 +63,7 @@ const CASOS := [
 	["salon_planas", "salon", "planas", false],
 	["playon_niebla", "playon", "red", true],
 	["playon_apagon", "playon", "ocultas", true],
+	["deposito_apagon", "deposito", "ocultas", false],
 ]
 ## [variante, foco de Julián, con sombra, foco de Nico, parte de `segundos` que se mide]
 const VARIANTES := [
