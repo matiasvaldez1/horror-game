@@ -535,7 +535,13 @@ func ejecutar():
 	tecla(KEY_W)
 	tecla(KEY_E)
 	verificar(
-		not j.pausa and j.ui.visible and j.desvio.activo and Arnes.en_momento(j, Arnes.PRIMERO) and j.ui.modo == "corte",
+		(
+			not j.pausa
+			and j.ui.visible
+			and j.desvio.activo
+			and Arnes.en_momento(j, Arnes.PRIMERO)
+			and j.ui.modo == "corte"
+		),
 		"seguir"
 	)
 	# En una charla, «Volver a la caja» no saca a Nico de la escena.
