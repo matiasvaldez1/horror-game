@@ -6,8 +6,23 @@ extends SceneTree
 ## funciones estáticas: const Arnes = preload("res://pruebas/arnes.gd").
 const Copy = preload("res://copy.gd")
 const DT := 1.0 / 30.0
-## Los momentos del día que piden las pruebas de mundo, como [tramo, paso] del director de hoy.
+## Los momentos del día que piden las pruebas de mundo, como [tramo, paso] de cada director. Mientras
+## conviven los dos, MOMENTOS es de El Desvío y MOMENTOS_DIAS, de «Ahora no» (momentos()).
 ## «visita» es de noche con un auto entrando al playón; «climax», lo más tenso de la campaña.
+## La campaña nueva no tiene mañana ni mediodía (cada día empieza a las 18:00): esos momentos caen en
+## su tramo con más sol, y «visita» no trae auto mientras los días sean esqueleto.
+const MOMENTOS_DIAS := {
+	"manana": ["mar_surtidor", "llegada"],
+	"dia": ["mar_surtidor", "llegada"],
+	"mediodia": ["mar_surtidor", "llegada"],
+	"tarde": ["mar_surtidor", "cargar"],
+	"atardecer": ["mar_caja", "cobrar"],
+	"noche": ["mar_ventanilla", "bandeja"],
+	"noche_cerrada": ["mar_fijo", "suena"],
+	"madrugada": ["mie_noche", "auto"],
+	"visita": ["vie_sola", "camionero"],
+	"climax": ["sab_final", "eleccion"],
+}
 const MOMENTOS := {
 	"manana": ["manana", "caja"],
 	"dia": ["pueblo", "mecanico"],
@@ -147,20 +162,30 @@ static func aquietar(juego, cuales := ["elenco", "vidrio"]):
 			sistema.set_process(false)
 
 
-## Lleva el mundo a un momento del día (MOMENTOS): la hora, la luz, el pueblo y quién anda por el playón.
+## La tabla de momentos de la campaña que corre.
+static func momentos(juego) -> Dictionary:
+	return MOMENTOS if juego.heredada else MOMENTOS_DIAS
+
+
+## Lleva el mundo a un momento del día: la hora, la luz, el pueblo y quién anda por el playón.
 static func momento(juego, nombre: String):
-	var m: Array = MOMENTOS[nombre]
-	juego.desvio.ir(m[0], m[1], true)
+	var m: Array = momentos(juego)[nombre]
+	if juego.heredada:
+		juego.desvio.ir(m[0], m[1], true)
+	else:
+		juego.desvio.ir(m[0], true, {"paso": m[1]})
 
 
 ## El id de tramo de un momento, para lo que todavía se llama por tramo (sistema.fase(id)).
-static func tramo(nombre: String) -> String:
-	return MOMENTOS[nombre][0]
+static func tramo(nombre: String, juego = null) -> String:
+	if juego == null:
+		juego = Engine.get_main_loop().current_scene
+	return momentos(juego)[nombre][0]
 
 
 ## El director está en ese momento del día.
 static func en_momento(juego, nombre: String) -> bool:
-	return juego.desvio.fase == tramo(nombre)
+	return juego.desvio.fase == tramo(nombre, juego)
 
 
 ## Borra los archivos propios de la prueba (ajustes, partida y ritmo) al terminar.
