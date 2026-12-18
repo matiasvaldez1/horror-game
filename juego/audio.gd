@@ -1,5 +1,5 @@
 extends Node
-## Generadores de WAV en herramientas/sonidos.mjs y herramientas/sonidos28.py.
+## Generadores de WAV en herramientas/sonidos.mjs, herramientas/sonidos28.py y los sonidos_*.py.
 ## Keep this node in the same viewport as Nico's camera for positional audio.
 
 var paisaje := preload("res://paisaje.gd").new()
@@ -15,12 +15,12 @@ const GAIN := {
 	"campo_partido": -22.,
 	"campo_vajilla": -15.,
 	"radio_pampa_parte": -12.,
-	"inicio_tubo": -15.,
-	"inicio_perilla": -21.,
-	"inicio_aceptar": -16.,
+	# Portada y menús de la 3.0 (herramientas/sonidos_menu.py).
+	"portada_entrada": -15.,
+	"menu_mover": -25.,
+	"menu_elegir": -19.,
 	"campo_llamado": -14.,
 	"campo_trino": -13.,
-	"sintonia_inicio": -13.,
 	"vidrio": -10.0,
 	"chapa": -9.0,
 	"madera": -9.0,
@@ -475,7 +475,8 @@ func buses() -> int:
 func canal_de(id: String) -> String:
 	if id.begins_with("baldosa") or id.begins_with("piedra") or id.begins_with("paso_"):
 		return "Pasos"
-	if id.begins_with("clima_") or id.begins_with("campo_") or id.begins_with("amb_") or id == "sintonia_inicio":
+	# La entrada de la portada baja con la barra de Ambiente, como la lluvia que tiene debajo.
+	if id.begins_with("clima_") or id.begins_with("campo_") or id.begins_with("amb_") or id == "portada_entrada":
 		return "Ambiente"
 	if id.begins_with("radio"):
 		return "Radio"

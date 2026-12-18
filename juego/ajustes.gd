@@ -75,11 +75,12 @@ var capturando := -1
 ## La acción que espera tecla, o "".
 var capturando_accion := ""
 var filtro: ShaderMaterial
-const CRT = preload("res://menu_crt.gd")
-const MENTA := Color("#dcf2e3")
-const BLANCO := Color("#f2fff6")
-const GRIS := Color("#a4bbaf")
-var fondo_crt: Control
+const Estilo = preload("res://menu_estilo.gd")
+## Lo que se puede tocar, lo elegido y las notas: el hueso de la portada en tres intensidades.
+const MEDIO := Color(0.902, 0.875, 0.824, .74)
+const BLANCO := Estilo.HUESO
+const GRIS := Estilo.TENUE
+var fondo_velo: Control
 var j
 var valores := INICIAL.duplicate()
 ## Veces que se usó cada acción: la ayuda deja de nombrar lo que ya se aprendió (hud.conoce).
@@ -443,7 +444,7 @@ func nombre_movimiento() -> String:
 func abrir_teclas():
 	for control in get_children():
 		if control is Control:
-			control.visible = control == panel_teclas or control == fondo_crt
+			control.visible = control == panel_teclas or control == fondo_velo
 	mostrar_teclas()
 	teclas_botones[0].grab_focus()
 
@@ -589,8 +590,8 @@ func montar_teclas():
 	panel_teclas.mouse_filter = MOUSE_FILTER_STOP
 	panel_teclas.hide()
 	var marca := get_child_count()
-	texto(Copy.t("ajustes.teclas_titulo"), 80, 80, 600, 30).uppercase = true
-	texto(Copy.t("ajustes.caminar"), 80, 121, 400, 13, MENTA)
+	texto(Copy.t("ajustes.teclas_titulo"), 80, 72, 600, 32, BLANCO, Estilo.serif(480, 2))
+	texto(Copy.t("ajustes.caminar"), 80, 121, 400, 13, MEDIO)
 	var direcciones := [
 		Copy.t("ajustes.avanzar"), Copy.t("ajustes.izquierda"), Copy.t("ajustes.retroceder"), Copy.t("ajustes.derecha")
 	]
@@ -605,14 +606,14 @@ func montar_teclas():
 		var esquema := boton("", 80 + i * 160, 377, 150, activar)
 		j.hud.medida(esquema, 12)
 		esquemas.append(esquema)
-	texto(Copy.t("ajustes.acciones"), 555, 121, 490, 13, MENTA)
+	texto(Copy.t("ajustes.acciones"), 555, 121, 490, 13, MEDIO)
 	var orden := Nico.ACCIONES.keys()
 	for i in orden.size():
 		var accion: String = orden[i]
 		texto(nombre_de(accion), 555, 160 + i * 37, 338, 14)
 		acciones_botones[accion] = boton("", 922, 160 + i * 37, 155, escuchar_accion.bind(accion))
 		acciones_botones[accion].size.y = 34
-	ayuda_teclas = texto("", 80, 436, 465, 14, MENTA)
+	ayuda_teclas = texto("", 80, 436, 465, 14, MEDIO)
 	ayuda_teclas.size.y = 100
 	ayuda_teclas.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ayuda_teclas.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -644,9 +645,9 @@ func abrir():
 		guardar_luego.start()
 	refrescar()
 	# La misma cámara cubre las fichas y el editor. Tomar la hora al entrar en pausa.
-	for anterior in fondo_crt.get_children():
+	for anterior in fondo_velo.get_children():
 		anterior.queue_free()
-	CRT.fondo(fondo_crt, 3, j.hud.reloj.text if j.pausa else "03:12:08", true)
+	Estilo.fondo(fondo_velo, true)
 	show()
 	mostrar_ficha(ficha)
 
@@ -746,9 +747,9 @@ func escuchar():
 	muestra.play()
 
 
-func texto(t: String, x: int, y: int, w: int, tam := 14, color := BLANCO) -> Label:
+func texto(t: String, x: int, y: int, w: int, tam := 15, color := BLANCO, letra: Font = Estilo.LETRA) -> Label:
 	var l: Label = j.hud.rotulo(self, t, Vector2(x, y), Vector2(w, 38), tam)
-	l.add_theme_font_override("font", CRT.fuente())
+	l.add_theme_font_override("font", letra)
 	l.add_theme_constant_override("outline_size", 0)
 	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = MOUSE_FILTER_IGNORE
@@ -760,26 +761,21 @@ func boton(t: String, x: int, y: int, w: int, accion: Callable, principal := fal
 	b.text = t
 	b.position = Vector2(x, y)
 	b.size = Vector2(w, 38)
-	b.add_theme_font_override("font", CRT.fuente())
-	j.hud.medida(b, 15 if principal else 14)
 	b.clip_text = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var vacio := StyleBoxEmpty.new()
-	for tipo in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		b.add_theme_stylebox_override(tipo, vacio)
-	b.add_theme_color_override("font_color", MENTA)
-	b.add_theme_color_override("font_disabled_color", GRIS.darkened(.3))
-	for tipo in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		b.add_theme_color_override(tipo, BLANCO)
+	Estilo.plano(b, Estilo.serif(500) if principal else Estilo.LETRA)
+	j.hud.medida(b, 18 if principal else 15)
+	b.add_theme_color_override("font_color", MEDIO)
 	add_child(b)
-	CRT.cursor(b)
+	b.focus_entered.connect(func(): j.hud.sonar_menu("menu_mover"))
+	b.pressed.connect(func(): j.hud.sonar_menu("menu_elegir"))
 	b.pressed.connect(accion)
 	return b
 
 
 func barra(clave: String, t: String, x: int, y: int, ancho: int, margen: int):
 	texto(t, x, y, margen)
-	var numero := texto("", x + ancho - 52, y, 52, 14, MENTA)
+	var numero := texto("", x + ancho - 52, y, 52, 14, GRIS)
 	numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cifras[clave] = numero
 	var b := HSlider.new()
@@ -790,18 +786,8 @@ func barra(clave: String, t: String, x: int, y: int, ancho: int, margen: int):
 	b.max_value = rango.y
 	b.step = 1
 	b.scrollable = false
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	for tipo in ["slider", "grabber_area", "grabber_area_highlight"]:
-		var estilo := StyleBoxFlat.new()
-		estilo.bg_color = Color("#47574e") if tipo == "slider" else MENTA
-		estilo.content_margin_top = 1
-		estilo.content_margin_bottom = 1
-		b.add_theme_stylebox_override(tipo, estilo)
-	for tipo in ["grabber", "grabber_highlight", "grabber_disabled"]:
-		var activo: bool = tipo == "grabber_highlight"
-		var marca := Image.create(6, 22 if activo else 12, false, Image.FORMAT_RGBA8)
-		marca.fill(BLANCO if activo else MENTA)
-		b.add_theme_icon_override(tipo, ImageTexture.create_from_image(marca))
+	Estilo.barra(b)
+	b.focus_entered.connect(func(): j.hud.sonar_menu("menu_mover"))
 	add_child(b)
 	controles[clave] = b
 	b.value_changed.connect(func(v): cambiar(clave, roundi(v)))
@@ -859,11 +845,11 @@ func montar():
 	add_child(muestra)
 	muestra.stream = j.sonido._clip("caja")
 	muestra.volume_db = -12
-	fondo_crt = Control.new()
-	add_child(fondo_crt)
-	fondo_crt.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	fondo_crt.mouse_filter = MOUSE_FILTER_IGNORE
-	texto(Copy.t("ajustes.ajustes"), 80, 80, 480, 30).uppercase = true
+	fondo_velo = Control.new()
+	add_child(fondo_velo)
+	fondo_velo.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	fondo_velo.mouse_filter = MOUSE_FILTER_IGNORE
+	texto(Copy.t("ajustes.ajustes"), 80, 72, 480, 32, BLANCO, Estilo.serif(480, 2))
 	estado = texto(Copy.t("ajustes.guardado_automatico"), 655, 80, 413, 12, GRIS)
 	estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	# Pestañas: una ficha por tema, para que cada pantalla tenga pocas cosas.
@@ -875,13 +861,14 @@ func montar():
 			Copy.t("ajustes.ficha.controles"),
 			Copy.t("ajustes.ficha.texto")
 		]
-		var p := boton(rotulos[i].to_upper(), 80 + i * 176, 127, 155, mostrar_ficha.bind(nombre))
+		var p := boton(rotulos[i], 80 + i * 150, 124, 132, mostrar_ficha.bind(nombre))
 		p.toggle_mode = true
-		j.hud.medida(p, 16)
+		p.add_theme_font_override("font", Estilo.serif(500))
+		j.hud.medida(p, 19)
 		var marca_activa := StyleBoxFlat.new()
 		marca_activa.draw_center = false
-		marca_activa.border_width_bottom = 2
-		marca_activa.border_color = MENTA
+		marca_activa.border_width_bottom = 1
+		marca_activa.border_color = Color(BLANCO, .7)
 		p.add_theme_stylebox_override("pressed", marca_activa)
 		p.add_theme_stylebox_override("hover_pressed", marca_activa)
 		pestanas[nombre] = p

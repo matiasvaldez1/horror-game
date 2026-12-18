@@ -1,5 +1,5 @@
 extends Control
-const CRT = preload("res://menu_crt.gd")
+const Estilo = preload("res://menu_estilo.gd")
 const Copy = preload("res://copy.gd")
 const Marca = preload("res://marca.gd")
 ## Presentación del episodio. El director conserva la lógica de la noche.
@@ -15,6 +15,15 @@ var relato_listo := false
 var _relato: Label
 var _relato_aviso: Label
 var _relato_letras := 0.0
+## La placa del episodio antes del relato y cuánto lleva en pantalla.
+var _placa: Control
+var _placa_t := 0.0
+const PLACA := 4.6
+## Segundos sin tocar nada en la portada. Pasado QUIETO el texto se apaga y queda la imagen.
+var _quieto := 0.0
+const QUIETO := 24.0
+## Recién despierta: por un momento no elige nada, para que el clic o la tecla que la trajo no arranque.
+var _despertar := 0.0
 var hud
 var modo := ""
 ## Créditos y calibración comparten las reglas de entrada de la portada.
@@ -173,8 +182,9 @@ func apuntar(i: int):
 			continue
 		var b: Button = botones[j]
 		b.set_meta(&"seleccionado", activo)
+		# La elegida se enciende; el mouse por encima de otra no la prende sola.
 		for estado in ["", "hover_", "pressed_"]:
-			b.add_theme_color_override("font_" + estado + "color", Color(CRT.TINTA, 1.0 if activo else .73))
+			b.add_theme_color_override("font_" + estado + "color", Estilo.HUESO if activo else Estilo.TENUE)
 		b.queue_redraw()
 
 
@@ -198,16 +208,15 @@ func _marcar(j: int, activo: bool):
 func elegir(lista: Array, x: int, y: int, w: int, paso: int):
 	opciones = lista
 	for i in lista.size():
-		var b: Button = boton("", x, y + i * paso, w, paso - 3, func(): elegir_opcion(i))
+		var b: Button = boton("", x, y + i * paso, w, paso - 2, func(): elegir_opcion(i))
 		var etiqueta: String = lista[i]
 		if etiqueta == Copy.t("menu.inicio"):
 			etiqueta = Copy.t("menu.empezar")
 		elif etiqueta == Copy.t("portada.explorar_estacion"):
 			etiqueta = Copy.t("menu.explorar")
-		b.text = etiqueta.to_upper()
-		b.add_theme_font_override("font", CRT.fuente())
-		hud.medida(b, 23 if paso == 42 else 17)
-		CRT.cursor(b)
+		b.text = etiqueta
+		Estilo.plano(b)
+		hud.medida(b, 21 if paso >= Estilo.PASO else 18)
 		b.mouse_entered.connect(func(): apuntar(i))
 		botones.append(b)
 	apuntar(0)
@@ -216,6 +225,10 @@ func elegir(lista: Array, x: int, y: int, w: int, paso: int):
 func elegir_opcion(i: int):
 	if modo != "inicio" or instantaneo:
 		aceptada.emit(i)
+		return
+	# Con el menú apagado, un clic a ciegas sólo lo trae de vuelta.
+	if dormida() or _despertar > 0.0:
+		_despabilar()
 		return
 	var ajustes = hud.get_parent().ajustes
 	if ficha == "creditos" and i == 1:
@@ -251,18 +264,19 @@ func volver_portada():
 func creditos():
 	iniciar("inicio")
 	ficha = "creditos"
-	CRT.fondo(base, 4, "03:12:08", true)
+	Estilo.fondo(base, true)
 	Marca.creditos(hud, base)
-	elegir([Copy.t("portada.volver"), Copy.t("portada.ver_licencias")], 80, 498, 360, 38)
+	elegir([Copy.t("portada.volver"), Copy.t("portada.ver_licencias")], 98, 528, 360, 32)
 
 
 func licencias():
 	iniciar("inicio")
 	ficha = "licencias"
-	CRT.fondo(base, 6, "03:12:08", true)
-	CRT.texto(base, Copy.t("portada.ver_licencias").to_upper(), 80, 72, 25)
+	Estilo.fondo(base, true)
+	Estilo.texto(base, Copy.t("portada.ver_licencias"), 96, 50, 30)
 	var textos := PackedStringArray([Copy.t("creditos.hecho_aca")])
 	for archivo in [
+		"OFL-EBGaramond.txt",
 		"OFL-Cousine.txt",
 		"OFL-Barlow.txt",
 		"OFL-Caveat.txt",
@@ -280,50 +294,53 @@ func licencias():
 	for nombre in licencias_motor:
 		textos.append(nombre + "\n\n" + licencias_motor[nombre])
 	avisos_legales = RichTextLabel.new()
-	avisos_legales.position = Vector2(80, 118)
-	avisos_legales.size = Vector2(992, 401)
-	avisos_legales.add_theme_font_override("normal_font", hud.letra)
-	avisos_legales.add_theme_font_size_override("normal_font_size", roundi(17 * hud.escala))
-	avisos_legales.add_theme_color_override("default_color", MARFIL)
+	avisos_legales.position = Vector2(98, 112)
+	avisos_legales.size = Vector2(958, 400)
+	avisos_legales.add_theme_font_override("normal_font", Estilo.LETRA)
+	avisos_legales.add_theme_font_size_override("normal_font_size", roundi(15 * hud.escala))
+	avisos_legales.add_theme_color_override("default_color", Color(Estilo.HUESO, .84))
+	avisos_legales.add_theme_constant_override("line_separation", 3)
 	avisos_legales.selection_enabled = true
 	avisos_legales.text = "\n\n".join(textos)
 	base.add_child(avisos_legales)
-	elegir([Copy.t("portada.volver_creditos")], 80, 541, 300, 40)
-	rotulo(Copy.t("portada.desplazar"), 736, 540, 296, 40, 14, CRT.TINTA, true)
+	elegir([Copy.t("portada.volver_creditos")], 98, 546, 300, 32)
+	var desplazar := rotulo(Copy.t("portada.desplazar"), 656, 546, 400, 32, 13, Estilo.TENUE)
+	desplazar.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
+## Antes del primer turno: el aviso de contenido y el brillo, sobre negro, en una sola columna centrada.
 func calibrar():
 	var ajustes = hud.get_parent().ajustes
 	iniciar("inicio")
 	ficha = "brillo"
 	_brillo_previo = ajustes.valores.brillo
-	fondo(0, 0, 1152, 648, NOCHE)
-	CRT.fondo(base, 3, "03:12:08", true)
-	rotulo(Copy.t("portada.preparar").to_upper(), 0, 55, 1152, 62, 30, CRT.TINTA, true).add_theme_font_override(
-		"font", CRT.fuente()
-	)
-	rotulo(Copy.t("portada.aviso"), 0, 125, 1152, 58, 17, MARFIL, true)
-	rotulo(Copy.t("portada.auriculares"), 0, 193, 1152, 28, 16, CRT.TINTA, true)
-	fondo(369, 245, 414, 86, Color.BLACK)
+	fondo(0, 0, 1152, 648, Estilo.NEGRO)
+	var titulo := rotulo(Copy.t("portada.preparar"), 0, 58, 1152, 48, 30, Estilo.HUESO, true)
+	titulo.add_theme_font_override("font", Estilo.serif(480, 2))
+	var aviso := rotulo(Copy.t("portada.aviso"), 0, 122, 1152, 58, 16, Color(Estilo.HUESO, .86), true)
+	aviso.add_theme_constant_override("line_spacing", 4)
+	rotulo(Copy.t("portada.auriculares"), 0, 188, 1152, 26, 15, Estilo.TENUE, true)
+	fondo(369, 248, 414, 84, Color.BLACK)
 	for x in [387, 515, 643]:
-		muestras.append(fondo(x, 259, 122, 58, Color.BLACK))
-	rotulo(Copy.t("portada.calibrar"), 0, 343, 1152, 34, 17, MARFIL, true)
+		muestras.append(fondo(x, 261, 122, 58, Color.BLACK))
+	rotulo(Copy.t("portada.calibrar"), 0, 344, 1152, 32, 16, Color(Estilo.HUESO, .86), true)
 	brillo = HSlider.new()
-	brillo.position = Vector2(372, 385)
-	brillo.size = Vector2(365, 32)
+	brillo.position = Vector2(398, 388)
+	brillo.size = Vector2(320, 26)
 	brillo.focus_mode = FOCUS_NONE
 	brillo.scrollable = false
 	brillo.value = _brillo_previo
+	Estilo.barra(brillo)
 	base.add_child(brillo)
-	nivel = rotulo("", 750, 385, 60, 32, 16, CRT.TINTA)
+	nivel = rotulo("", 728, 385, 60, 32, 14, Estilo.TENUE)
 	actualizar_muestras()
 	brillo.value_changed.connect(
 		func(v):
 			ajustes.cambiar("brillo", roundi(v))
 			actualizar_muestras()
 	)
-	rotulo(Copy.t("portada.flechas"), 0, 425, 1152, 27, 14, Color("#cebda6"), true)
-	elegir([Copy.t("portada.continuar"), Copy.t("portada.volver")], 476, 491, 260, 40)
+	rotulo(Copy.t("portada.flechas"), 0, 424, 1152, 26, 13, Estilo.TENUE, true)
+	elegir([Copy.t("portada.continuar"), Copy.t("portada.volver")], 520, 488, 220, Estilo.PASO)
 
 
 func actualizar_muestras():
@@ -334,19 +351,14 @@ func actualizar_muestras():
 	nivel.text = str(roundi(brillo.value)) + "%"
 
 
+## La portada: el nombre, el episodio y pocas opciones abajo a la izquierda, sobre los planos de la
+## estación. Quieta un rato, el texto se apaga y queda sólo la imagen; cualquier tecla o el mouse lo traen.
 func portada():
 	iniciar("inicio")
 	if get_tree().get_meta(&"tn_gracia_portada", false):
 		get_tree().remove_meta(&"tn_gracia_portada")
 		gracia = 0.0 if instantaneo else GRACIA
-	CRT.fondo(base, 1, "03:12:08")
-	var marca := CRT.texto(base, Copy.t("portada.marca"), 78, 130, 58)
-	marca.name = "LogoMadrugada"
-	var fuente := FontVariation.new()
-	fuente.base_font = CRT.fuente()
-	fuente.spacing_glyph = -3
-	marca.add_theme_font_override("font", fuente)
-	CRT.texto(base, Copy.t("menu.episodio"), 81, 208, 19)
+	Estilo.fondo(base)
 	var lista: Array = []
 	var juego = hud.get_parent()
 	if juego.afueras:
@@ -357,7 +369,33 @@ func portada():
 	if OS.is_debug_build():
 		lista.append(Copy.t("portada.explorar_estacion"))
 	lista.append_array([Copy.t("portada.ajustes"), Copy.t("portada.creditos"), Copy.t("portada.salir")])
-	elegir(lista, 81, 262, 470, 42)
+	var y := 648 - 54 - lista.size() * Estilo.PASO
+	var marca := Estilo.texto(base, Copy.t("portada.marca"), 95, y - 116, 46, Estilo.HUESO, Estilo.serif(500, 9))
+	marca.name = "LogoMadrugada"
+	Estilo.texto(base, Copy.t("menu.episodio"), 98, y - 60, 23, Color(Estilo.HUESO, .8), Estilo.serif(420, 1, true))
+	elegir(lista, 98, y, 320, Estilo.PASO)
+	var lugar := rotulo(Copy.t("portada.lugar"), 656, 596, 400, 24, 12, Estilo.TENUE)
+	lugar.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_quieto = 0.0
+	_despertar = 0.0
+
+
+## La portada lleva un rato quieta y el texto ya se apagó (o casi).
+func dormida() -> bool:
+	return modo == "inicio" and ficha == "" and is_instance_valid(base) and base.modulate.a < .5
+
+
+func _despabilar():
+	if dormida():
+		_despertar = .45
+	_quieto = 0.0
+
+
+func _respirar(dt: float):
+	_quieto += dt
+	_despertar = maxf(0.0, _despertar - dt)
+	var meta := 0.0 if _quieto > QUIETO else 1.0
+	base.modulate.a = move_toward(base.modulate.a, meta, dt / (2.8 if meta == 0.0 else .3))
 
 
 func dialogo(quien: String, linea: String, respuestas: Array, voz := "", seguido := false):
@@ -523,8 +561,10 @@ func _process(dt: float):
 	# Cambiar el tamaño de letra en Ajustes con una charla abierta rearma la caja.
 	if modo == "dialogo" and _escala != hud.escala:
 		acomodar()
-	if modo == "corte" and is_instance_valid(_relato) and not relato_listo:
+	if modo == "corte" and is_instance_valid(_relato) and not relato_listo and not _pasar_placa(dt):
 		_escribir_relato(dt)
+	if modo == "inicio" and ficha == "" and is_instance_valid(base) and not instantaneo:
+		_respirar(dt)
 	if not escribiendo:
 		return
 	if modo != "dialogo" or not is_instance_valid(texto):
@@ -571,15 +611,30 @@ static func _pausa(t: String, i: int) -> float:
 	return 0.0
 
 
+## La presentación del episodio: primero una placa con el nombre, la fecha y el lugar, sola sobre negro;
+## después el relato de Nico, que se escribe letra por letra en una columna angosta. E o un clic adelantan
+## cada parte.
 func relato(cabeza: String, cuerpo: String):
 	iniciar("corte")
 	fondo(0, 0, 1152, 648, Color("#050708"))
-	hud.a_maquina(rotulo(cabeza, 236, 58, 680, 28, 13, COBRE))
-	_relato = hud.a_maquina(rotulo(cuerpo, 236, 104, 680, 460, 16, MARFIL))
+	_placa = Control.new()
+	_placa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	base.add_child(_placa)
+	var episodio := rotulo(Copy.t("menu.episodio"), 0, 250, 1152, 56, 40, Estilo.HUESO, true)
+	episodio.add_theme_font_override("font", Estilo.serif(480, 4))
+	var fecha := rotulo(cabeza, 0, 310, 1152, 30, 19, Color(Estilo.HUESO, .78), true)
+	fecha.add_theme_font_override("font", Estilo.serif(420, 0, true))
+	var lugar := rotulo(Copy.t("prologo.lugar"), 0, 346, 1152, 24, 13, Estilo.TENUE, true)
+	for l in [episodio, fecha, lugar]:
+		l.reparent(_placa)
+	_placa.modulate.a = 0.0
+	_placa_t = 0.0
+	_relato = rotulo(cuerpo, 276, 112, 600, 450, 19, Color(Estilo.HUESO, .92))
+	_relato.add_theme_font_override("font", Estilo.serif(440))
 	_relato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_relato.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_relato.add_theme_constant_override("line_spacing", 5)
-	_relato_aviso = rotulo(Copy.t("prologo.continuar"), 236, 588, 680, 22, 12, Color("#ccc3ad"))
+	_relato_aviso = rotulo(Copy.t("prologo.continuar"), 276, 592, 600, 22, 12, Estilo.TENUE)
 	_relato_aviso.hide()
 	relato_listo = false
 	_relato_letras = -12.0
@@ -587,6 +642,24 @@ func relato(cabeza: String, cuerpo: String):
 	_relato.visible_characters = 0
 	if instantaneo:
 		_cerrar_relato()
+
+
+## La placa entra, se queda y se apaga; recién después empieza la máquina.
+func _pasar_placa(dt: float) -> bool:
+	if _placa_t >= PLACA or not is_instance_valid(_placa):
+		return false
+	_placa_t += dt
+	var a := minf(smoothstep(.3, 1.5, _placa_t), 1.0 - smoothstep(PLACA - 1.1, PLACA - .1, _placa_t))
+	_placa.modulate.a = a
+	if _placa_t >= PLACA:
+		_saltar_placa()
+	return true
+
+
+func _saltar_placa():
+	_placa_t = PLACA
+	if is_instance_valid(_placa):
+		_placa.hide()
 
 
 func _escribir_relato(dt: float):
@@ -614,6 +687,7 @@ func _escribir_relato(dt: float):
 
 
 func _cerrar_relato():
+	_saltar_placa()
 	relato_listo = true
 	_fundir_salida = true
 	_relato.visible_characters = -1
@@ -627,8 +701,10 @@ func _cerrar_relato():
 func corte(hora: String, frase: String):
 	iniciar("corte")
 	fondo(0, 0, 1152, 648, Color("#050708"))
-	hud.a_maquina(rotulo(hora, 0, 232, 1152, 80, 40, MARFIL, true))
-	hud.a_maquina(rotulo(frase, 35, 318, 1082, 64, 16, COBRE, true))
+	var cuando := rotulo(hora, 0, 236, 1152, 72, 44, Estilo.HUESO, true)
+	cuando.add_theme_font_override("font", Estilo.serif(460, 3))
+	var donde := rotulo(frase, 35, 314, 1082, 64, 19, Color(Estilo.HUESO, .76), true)
+	donde.add_theme_font_override("font", Estilo.serif(420, 0, true))
 	_aparecer()
 
 
@@ -662,22 +738,24 @@ func final(nombre: String, frase: String, lista: Array):
 	iniciar("final")
 	gracia = 0.0 if instantaneo else GRACIA
 	fondo(0, 0, 1152, 648, Color("#050708"))
-	var marca := CRT.texto(base, Copy.t("portada.marca"), 0, 40, 32)
+	var marca := Estilo.texto(base, Copy.t("portada.marca"), 0, 40, 22, Estilo.TENUE, Estilo.serif(500, 7))
 	marca.name = "LogoMadrugada"
-	marca.position.x = (1152 - marca.get_minimum_size().x) * .5
-	var ep := Copy.t("menu.episodio")
-	rotulo(ep, 0, 104, 1152, 24, 13, COBRE, true)
-	hud.a_maquina(rotulo(nombre, 0, 140, 1152, 70, 44, MARFIL, true))
-	var l := rotulo(frase, 176, 212, 800, 52, 16, COBRE, true)
+	marca.position.x = (1152 - marca.get_minimum_size().x) * .5 + 4
+	var ep := Estilo.texto(base, Copy.t("menu.episodio"), 0, 72, 17, Estilo.TENUE, Estilo.serif(420, 1, true))
+	ep.position.x = (1152 - ep.get_minimum_size().x) * .5
+	var titulo := rotulo(nombre, 0, 136, 1152, 70, 44, Estilo.HUESO, true)
+	titulo.add_theme_font_override("font", Estilo.serif(480, 2))
+	var l := rotulo(frase, 176, 212, 800, 52, 16, Color(Estilo.HUESO, .82), true)
+	l.add_theme_font_override("font", Estilo.serif(420, 0, true))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	fondo(536, 276, 80, 1, Color("#5c5245"))
-	rotulo(Copy.t("final.gracias"), 0, 286, 1152, 26, 16, MARFIL, true)
-	elegir(lista, 436, 350, 280, 34)
+	fondo(556, 276, 40, 1, Estilo.TENUE)
+	rotulo(Copy.t("final.gracias"), 0, 286, 1152, 26, 15, Estilo.TENUE, true)
+	elegir(lista, 486, 344, 280, Estilo.PASO)
 	var opinion := Marca.bloque_opinion(
 		hud, base, Vector2(176, 438), 800, Copy.t("final.opinion_titulo"), Copy.t("final.opinion")
 	)
 	var y := 526 if opinion else 452
-	var datos := rotulo(Copy.t("final.carpeta_texto"), 176, y, 560, 56, 12, Color("#cebda6"))
+	var datos := rotulo(Copy.t("final.carpeta_texto"), 176, y, 560, 56, 12, Estilo.TENUE)
 	datos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	datos.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	var carpeta := Marca.boton(
@@ -697,7 +775,7 @@ func final(nombre: String, frase: String, lista: Array):
 		1152,
 		24,
 		12,
-		Color("#cebda6"),
+		Estilo.TENUE,
 		true
 	)
 
@@ -712,13 +790,21 @@ func entrada(e: InputEvent):
 		):
 			saltar_plano.emit()
 		return
+	if modo == "inicio" and ficha == "" and (e is InputEventMouseMotion or e.is_pressed()):
+		var apagada := dormida()
+		_despabilar()
+		# La primera tecla con el menú apagado sólo lo trae: no elige nada a ciegas.
+		if apagada and e is InputEventKey:
+			return
 	if modo == "corte" and is_instance_valid(_relato) and e.is_pressed() and not e.is_echo():
 		var seguir: bool = (
 			(e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT)
 			or (e is InputEventKey and e.keycode in [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER])
 		)
 		if seguir:
-			if relato_listo:
+			if _placa_t < PLACA:
+				_saltar_placa()
+			elif relato_listo:
 				relato_fin.emit()
 			else:
 				_cerrar_relato()

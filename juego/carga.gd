@@ -1,57 +1,53 @@
 extends CanvasLayer
-## El mundo avanza por etapas. La cinta sólo avanza cuando termina cada una.
-const CRT = preload("res://menu_crt.gd")
+## El mundo avanza por etapas. La línea sólo avanza cuando termina cada una.
+## Negro, el nombre en chico al centro, una raya fina que se llena y qué se está preparando.
+const Estilo = preload("res://menu_estilo.gd")
 const Copy = preload("res://copy.gd")
 var base := ColorRect.new()
 var linea := ColorRect.new()
 var rotulo: Label
 var porcentaje: Label
-var piloto := ColorRect.new()
 var etapa := ""
 var fraccion := 0.
 var _desde := 0
 ## Cuánto trabajo de CPU acumular antes de devolver el control a la ventana.
 const PRESUPUESTO_US := 12000
+const ANCHO := 240.0
 
 
 func _ready():
 	layer = 120
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	base.color = Color("#030806")
+	base.color = Estilo.NEGRO
 	add_child(base)
 	base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var centro := Control.new()
 	base.add_child(centro)
-	centro.size = Vector2(304, 116)
+	centro.size = Vector2(ANCHO, 96)
 	centro.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
-	CRT.texto(centro, Copy.t("portada.marca"), 0, 0, 56)
+	var marca := Estilo.texto(centro, Copy.t("portada.marca"), 0, 0, 24, Estilo.HUESO, Estilo.serif(500, 7))
+	# El aire entre letras también queda después de la última: se corre la mitad para centrar lo que se ve.
+	marca.position.x = 4
+	marca.size.x = ANCHO
+	marca.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var guia := ColorRect.new()
-	guia.position = Vector2(2, 78)
-	guia.size = Vector2(300, 2)
-	guia.color = Color("#24352e")
+	guia.position = Vector2(0, 52)
+	guia.size = Vector2(ANCHO, 1)
+	guia.color = Color(Estilo.TENUE, .25)
 	centro.add_child(guia)
 	linea.position = guia.position
-	linea.color = CRT.TINTA
+	linea.color = Color(Estilo.HUESO, .8)
 	centro.add_child(linea)
-	rotulo = CRT.texto(centro, "", 2, 96, 15)
-	rotulo.modulate = Color("#b4c8bd")
-	porcentaje = CRT.texto(centro, "", 243, 96, 15)
-	porcentaje.custom_minimum_size.x = 59
+	rotulo = Estilo.texto(centro, "", 0, 62, 13, Estilo.TENUE, Estilo.LETRA)
+	porcentaje = Estilo.texto(centro, "", ANCHO - 60, 62, 13, Estilo.TENUE, Estilo.LETRA)
+	porcentaje.custom_minimum_size.x = 60
 	porcentaje.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	piloto.color = Color("#eb594f")
-	piloto.size = Vector2(5, 5)
-	piloto.position = Vector2(297, 7)
-	centro.add_child(piloto)
 	_desde = Time.get_ticks_usec()
-
-
-func _process(_delta):
-	piloto.modulate.a = .65 + .35 * sin(Time.get_ticks_msec() * .005)
 
 
 func avance(valor: float):
 	fraccion = clampf(valor, fraccion, 1.)
-	linea.size = Vector2(300 * fraccion, 2)
+	linea.size = Vector2(ANCHO * fraccion, 1)
 	porcentaje.text = "%d%%" % floori(fraccion * 100.)
 
 

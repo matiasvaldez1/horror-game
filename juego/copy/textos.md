@@ -30,7 +30,7 @@ Editá las líneas debajo de cada clave. Conservá la clave, los saltos de párr
 ### Prólogo · El diario de Nico
 
 `prologo.titulo`
-EL DESVÍO     /     Martes 14 de noviembre de 2006
+Martes 14 de noviembre de 2006
 
 `prologo.relato_nico`
 Mi vieja todavía tiene el diario. En la foto de tapa estoy de espaldas, con la chomba de la estación.
@@ -42,6 +42,9 @@ Abajo dice que yo les indiqué el camino.
 Cuando fui a declarar, lo primero que me preguntaron fue por qué me había ido de Buenos Aires. Después, a cada uno qué le dije.
 
 Del primero me acordaba hasta cuánto había cargado.
+
+`prologo.lugar`
+Ruta Nacional 8, km 662  ·  El Tala, Córdoba
 
 `prologo.continuar`
 [{tecla_usar}]  Continuar
@@ -5847,8 +5850,8 @@ Godot Engine  ·  godotengine.org/license
 Tipografías
 
 `portada.licencias`
-Barlow, Oswald, Caveat, Cousine y DSEG7   /   SIL OFL 1.1
-Special Elite   /   Apache License 2.0
+EB Garamond, Barlow, Oswald, Caveat, Cousine y DSEG7  ·  SIL OFL 1.1
+Special Elite  ·  Apache License 2.0
 
 `portada.ver_licencias`
 Licencias y atribuciones
@@ -5878,6 +5881,9 @@ Ajustá el brillo hasta que apenas puedas distinguir el primer rectángulo.
 `portada.flechas`
 Usá las flechas o arrastrá la barra. Podés cambiarlo después en Ajustes.
 
+`portada.lugar`
+Ruta 8, km 662  ·  El Tala, Córdoba
+
 `portada.continuar`
 Continuar
 
@@ -5885,7 +5891,7 @@ Continuar
 MADRUGADA — Historias de ruta
 
 `menu.episodio`
-EL DESVÍO
+El Desvío
 
 `menu.empezar`
 Empezar
@@ -5900,28 +5906,28 @@ El desvío
 Continuar El desvío
 
 `carga.estacion`
-CARGANDO ESTACIÓN
+Cargando la estación
 
 `carga.audio`
-CARGANDO SONIDO
+Cargando el sonido
 
 `carga.error`
-ERROR AL ABRIR LA ESTACIÓN
+No se pudo abrir la estación.
 
 `carga.pueblo`
-CARGANDO EL TALA
+Cargando El Tala
 
 `carga.luces`
-PREPARANDO LUCES
+Preparando las luces
 
 `carga.titulo`
-VOLVIENDO AL TÍTULO
+Volviendo al título
 
 `carga.turno`
-CARGANDO PARTIDA
+Cargando la partida
 
 `carga.lista`
-SEÑAL LISTA
+Listo
 
 `guardado.sin_espacio`
 No pude guardar el turno. Revisá el espacio disponible.
@@ -6640,13 +6646,13 @@ Silbido
 ### Pausa y controles
 
 `pausa.titulo_desvio`
-EL DESVÍO · {hora}
+El Desvío  ·  {hora}
 
 `pausa.titulo`
-PAUSA
+Pausa
 
 `pausa.turno_hora`
-MADRUGADA · {hora}
+Madrugada  ·  {hora}
 
 `pausa.ayuda`
 Controles
@@ -6725,10 +6731,10 @@ Brillo
 Teclas
 
 `ajustes.caminar`
-CAMINAR
+Caminar
 
 `ajustes.acciones`
-ACCIONES
+Acciones
 
 `ajustes.editar_teclas`
 Cambiar teclas
@@ -6826,7 +6832,7 @@ Tecla no disponible. Probá con otra letra o flecha, o cancelá con Esc.
 Otra dirección usa esa tecla. Probá con una distinta o cancelá con Esc.
 
 `ajustes.teclas_esquemas`
-ESQUEMAS RÁPIDOS
+Esquemas rápidos
 
 `ajustes.retro`
 Efectos retro
@@ -6901,7 +6907,7 @@ Ajustes
 Guardado automático
 
 `ajustes.sonido`
-SONIDO
+Sonido
 
 `ajustes.silenciar_todo`
 Silenciar todo
@@ -6919,7 +6925,7 @@ Controles
 Texto
 
 `ajustes.escucha`
-CÓMO ESCUCHÁS
+Cómo escuchás
 
 `ajustes.salida`
 Salida de audio
@@ -6934,10 +6940,10 @@ Auriculares
 Con auriculares los lados se separan más y lo lejano se oye más lejos.
 
 `ajustes.pantalla`
-PANTALLA
+Pantalla
 
 `ajustes.movimiento_camara`
-MOVIMIENTO
+Movimiento
 
 `ajustes.menos_destellos`
 Menos destellos
@@ -6946,7 +6952,7 @@ Menos destellos
 Relámpagos más suaves, sin picos fuertes en las alarmas y menos cabeceo al tomar mate.
 
 `ajustes.mouse`
-MOUSE
+Mouse
 
 `ajustes.invertir_y`
 Invertir el eje vertical
@@ -6955,10 +6961,10 @@ Invertir el eje vertical
 Suavizado
 
 `ajustes.teclado`
-TECLADO
+Teclado
 
 `ajustes.lectura`
-LECTURA
+Lectura
 
 `ajustes.velocidad`
 Velocidad del texto
@@ -6985,7 +6991,7 @@ Fondo
 Lo que piensa Nico y lo que se oye, abajo. Las charlas se leen siempre.
 
 `ajustes.oido`
-LO QUE SE OYE
+Lo que se oye
 
 `ajustes.rotulos`
 Rótulos de sonido
@@ -7033,6 +7039,9 @@ Restablecer
 Volver  [Esc]
 
 ### Créditos y opinión
+
+`creditos.motor_titulo`
+Motor
 
 `creditos.sonido_titulo`
 Sonido

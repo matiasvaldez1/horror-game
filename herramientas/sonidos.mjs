@@ -1792,15 +1792,6 @@ for (const [nombre, notas] of [
   }
   save(nombre,.42)
 }
-// Relé del televisor y dos notas de la cortina de la FM, apenas desafinadas.
-start(3.4)
-impulse(.014,142,.18,.53)
-noise(.075,.66,.37,2250,.6,4,.03,.19)
-for (const [t,f] of [[.23,146.83],[.84,220],[1.46,207.65]]) {
-  tone(t,1.86,.36,f,f*.996,1.9,.045,.45)
-  tone(t,1.78,.14,f*2.006,f*2,2.7,.026,.5)
-}
-save('sintonia_inicio',.56)
 // El facón del padre: cuero de la funda y acero que roza al salir, un tajo seco (cinta, soga, tela) y la
 // hoja que entra de golpe entre la chapa y el marco.
 start(.42)
