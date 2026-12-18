@@ -9,6 +9,7 @@ extends SceneTree
 ##     --fixed-fps 30 --script res://medicion/persecucion_gris.gd -- --bot corredor
 ## Con --headless corre igual y deja sólo el resumen. `--banco` mide coberturas y oscuridad y sale.
 ## `--depurar` (o F2 jugando) muestra el estado de Julián y el medidor, que en el juego no se ven.
+## `--cenital` mira la partida desde arriba (con --banco guarda la planta de cada arena con su grafo).
 ## No toca ningún sistema del juego: mueve a Nico con su propio bucle (`turno.prueba` frena el del turno).
 
 ## La tabla del técnico (§3.11), para afinar sin tocar el código. Lo que suma `alerta` va por segundo.
@@ -35,7 +36,7 @@ const PERCEPCION := {
 ## Capa de las tapas de vista (técnico §3.9): sólo la consultan el haz y la detección.
 const CAPA_TAPA := 64
 ## Lo que queda de cielo en el apagón (energía de la luz de ambiente): adentro y a cielo abierto.
-const AMBIENTE := .08
+const AMBIENTE := .2
 const AMBIENTE_AFUERA := .35
 const GRIS := "#6f7274"
 const GRIS_PISO := "#77797a"
@@ -368,6 +369,7 @@ var salida := "../capturas/4.0/gris"
 var depurar := false
 var banco := false
 var cenital := false
+var regla_tecnico := false
 var camara_cenital: Camera3D
 var con_ventana := true
 var azar := RandomNumberGenerator.new()
@@ -459,6 +461,8 @@ func _initialize():
 			banco = true
 		if args[i] == "--cenital":
 			cenital = true
+		if args[i] == "--regla-tecnico":
+			regla_tecnico = true
 	if perfil not in ["", "corredor", "escondido", "quieto"]:
 		push_error("Perfil desconocido: " + perfil)
 		quit(1)
@@ -510,6 +514,7 @@ func ejecutar():
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if perfil == "" else Input.MOUSE_MODE_VISIBLE
 	_entrar(0)
+	_foto("entra")
 	physics_frame.connect(_fisica)
 	process_frame.connect(_cuadro)
 
@@ -1209,7 +1214,11 @@ func _perseguir(dt: float):
 
 
 ## Como mucho dos por arena: del primero zafa (si es antes del mínimo) y el segundo lo saca de la arena.
+## Con --regla-tecnico vale la letra del técnico (§3.11): antes del mínimo sólo hay un agarre, y Julián
+## queda encima de Nico sin poder hacer nada hasta que el mínimo pasa.
 func _puede_agarrar() -> bool:
+	if regla_tecnico and not arena.get("final", false) and not desalojo and t_arena < arena.minimo:
+		return agarres_arena == 0
 	return agarres_arena < 2
 
 
@@ -1580,7 +1589,7 @@ func _tranca(dt: float, usar: bool):
 				j.sonido.play_fx("puerta_tension", manos)
 				if _plano(manos - _pie()) < PERCEPCION.tranca_oido_m or estado == "afuera":
 					_ruido(manos)
-				if tranca < 1.1:
+				if tranca < .1:
 					_foto("tranca")
 			if tranca >= arena.tranca[2]:
 				_pasar("tranca")
@@ -1971,7 +1980,47 @@ func _salir(codigo: int):
 
 func _banco():
 	physics_frame.connect(_asentar)
-	var lineas: Array = ["BANCO · el haz centrado en Nico desde cada nodo a menos de 11 m: ¿lo ve?"]
+	if camara_cenital:
+		# Las plantas de cada arena con su grafo, para quien arme el fondo de verdad.
+		for id in ["estacion", "patio", "sendero", "tajamar"]:
+			var c: Array = CENITALES[id]
+			camara_cenital.global_position = c[0] + Vector3.UP * 30.0
+			camara_cenital.size = c[1]
+			for i in 12:
+				await process_frame
+			await RenderingServer.frame_post_draw
+			var img: Image = j.vista.get_texture().get_image()
+			img.resize(1152, 648, Image.INTERPOLATE_NEAREST)
+			img.save_png(salida.path_join("planta_%s.png" % id))
+		physics_frame.disconnect(_asentar)
+		return
+	var lineas: Array = []
+	# 0. Cada arista del grafo, pisable de ida y de vuelta con las puertas como quedan en la persecución.
+	puerta_gris.hide()
+	puerta_gris.get_child(1).process_mode = Node.PROCESS_MODE_DISABLED
+	await physics_frame
+	await physics_frame
+	for a in ARENAS:
+		var malas: Array = []
+		for e in a.aristas:
+			var p: Vector3 = a.nodos[e[0]]
+			var q: Vector3 = a.nodos[e[1]]
+			var piso: float = .03 if a.id in ["sendero", "tajamar"] else 0.0
+			p.y = piso
+			q.y = piso
+			if "afuera_p" in e and "puerta" in e:
+				continue
+			if not gente._pisable(p, q) or not gente._pisable(q, p):
+				malas.append("%s–%s" % e)
+		lineas.append(
+			(
+				"GRAFO %-9s %2d nodos · %2d aristas · no pisables: %s"
+				% [a.id, a.nodos.size(), a.aristas.size(), ", ".join(malas) if not malas.is_empty() else "ninguna"]
+			)
+		)
+	puerta_gris.get_child(1).process_mode = Node.PROCESS_MODE_INHERIT
+	puerta_gris.show()
+	lineas.append("BANCO · el haz centrado en Nico desde cada nodo a menos de 11 m: ¿lo ve?")
 	# 1. La estación: Nico en los pasillos, de pie y agachado.
 	arena = ARENAS[0]
 	_preparar_grafo()

@@ -1,0 +1,38 @@
+PARTIDA corredor · total 1:49 (110 s) · agarres 2
+  estacion  dura    10 s · sale por tranca   · agarres 1 · visto    8 s · alerta máx 1.00 · tranca  6.0 s · corre   1 s · agachado   0 s (tapado por agacharse   0 s) · con luz   8 s · julián: recorre 0, sospecha 0, persigue 2
+  deposito  dura    58 s · sale por tranca   · agarres 0 · visto    0 s · alerta máx 0.00 · tranca  6.0 s · corre   0 s · agachado   0 s (tapado por agacharse   0 s) · con luz   0 s · julián: recorre 0, sospecha 0, persigue 0
+  patio     dura     6 s · sale por tranca   · agarres 0 · visto    1 s · alerta máx 1.00 · tranca  3.0 s · corre   3 s · agachado   0 s (tapado por agacharse   0 s) · con luz   0 s · julián: recorre 0, sospecha 2, persigue 0
+  sendero   dura    21 s · sale por tranca   · agarres 0 · visto    0 s · alerta máx 0.00 · tranca  6.0 s · corre  15 s · agachado   0 s (tapado por agacharse   0 s) · con luz   0 s · julián: recorre 17, sospecha 0, persigue 0
+  tajamar   dura    12 s · sale por captura  · agarres 1 · visto    4 s · alerta máx 1.00 · tranca  0.0 s · corre   3 s · agachado   0 s (tapado por agacharse   0 s) · con luz   0 s · julián: recorre 1, sospecha 1, persigue 2
+
+GRIS 0:00 estacion[0:00] julian:afuera
+GRIS 0:00 estacion[0:00] arena estacion
+GRIS 0:03 estacion[0:03] entra
+GRIS 0:05 estacion[0:05] julian:persigue
+GRIS 0:07 estacion[0:07] julian:agarra
+GRIS 0:07 estacion[0:07] agarre 1
+GRIS 0:07 estacion[0:07] pierde la linterna
+GRIS 0:09 estacion[0:09] julian:pierde
+GRIS 0:10 estacion[0:10] sale por tranca
+GRIS 0:10 deposito[0:00] arena deposito
+GRIS 0:10 deposito[0:00] golpea adentro
+GRIS 0:22 deposito[0:12] da la vuelta
+GRIS 0:32 deposito[0:22] luz bajo la puerta de servicio
+GRIS 0:48 deposito[0:38] vuelve
+GRIS 1:00 deposito[0:50] julian:guion
+GRIS 1:00 deposito[0:50] entra al depósito
+GRIS 1:08 deposito[0:58] sale por tranca
+GRIS 1:09 patio[0:00] arena patio
+GRIS 1:13 patio[0:03] julian:sospecha
+GRIS 1:14 patio[0:05] julian:persigue
+GRIS 1:15 patio[0:05] sale por tranca
+GRIS 1:15 sendero[0:00] arena sendero
+GRIS 1:20 sendero[0:04] julian:recorre
+GRIS 1:37 sendero[0:20] sale por tranca
+GRIS 1:37 tajamar[0:00] arena tajamar
+GRIS 1:43 tajamar[0:06] julian:recorre
+GRIS 1:44 tajamar[0:06] julian:sospecha
+GRIS 1:45 tajamar[0:07] julian:persigue
+GRIS 1:47 tajamar[0:09] julian:agarra
+GRIS 1:47 tajamar[0:09] agarre 2
+GRIS 1:49 tajamar[0:11] captura

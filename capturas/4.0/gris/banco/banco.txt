@@ -1,0 +1,47 @@
+GRAFO estacion  17 nodos · 20 aristas · no pisables: ninguna
+GRAFO deposito   3 nodos ·  2 aristas · no pisables: ninguna
+GRAFO patio      4 nodos ·  3 aristas · no pisables: ninguna
+GRAFO sendero   14 nodos · 13 aristas · no pisables: ninguna
+GRAFO tajamar   10 nodos · 13 aristas · no pisables: ninguna
+BANCO · el haz centrado en Nico desde cada nodo a menos de 11 m: ¿lo ve?
+  estación, entre góndolas y detrás del mostrador  pares 210 · de pie lo ve 115 · agachado lo ve  56
+  sendero, mata_boca                               pares   4 · de pie lo ve   4 · agachado lo ve   0
+  sendero, mata_bif_a                              pares   4 · de pie lo ve   4 · agachado lo ve   0
+  sendero, mata_bif_b                              pares   6 · de pie lo ve   6 · agachado lo ve   0
+  sendero, tala_caido                              pares   5 · de pie lo ve   5 · agachado lo ve   5
+  sendero, tala_ramas                              pares   7 · de pie lo ve   6 · agachado lo ve   0
+  sendero, tronco_a                                pares   5 · de pie lo ve   2 · agachado lo ve   2
+  sendero, tronco_b                                pares   3 · de pie lo ve   2 · agachado lo ve   2
+  sendero, tronco_c                                pares   3 · de pie lo ve   3 · agachado lo ve   3
+  sendero, mata_bajo_a                             pares   3 · de pie lo ve   3 · agachado lo ve   0
+  sendero, mata_bajo_b                             pares   3 · de pie lo ve   3 · agachado lo ve   0
+  sendero, a la vista (control)                    pares   6 · de pie lo ve   6 · agachado lo ve   5
+  tajamar, pajonal_a                               pares   7 · de pie lo ve   7 · agachado lo ve   0
+  tajamar, pajonal_b                               pares   8 · de pie lo ve   8 · agachado lo ve   0
+OSCURIDAD · brillo medio y % de la imagen que se distingue del negro (> 0,06)
+  sendero_cota30         nada      brillo 0.046 · se distingue  39 %
+  sendero_cota30         nokio     brillo 0.054 · se distingue  39 %
+  sendero_cota30         linterna  brillo 0.071 · se distingue  39 %
+  sendero_cota30         julian    brillo 0.117 · se distingue  60 %
+  sendero_cota30         ambiente_10 brillo 0.001 · se distingue   0 %
+  sendero_cota30         ambiente_20 brillo 0.021 · se distingue   2 %
+  sendero_cota30         ambiente_60 brillo 0.074 · se distingue  39 %
+  bajo_cota48            nada      brillo 0.040 · se distingue  32 %
+  bajo_cota48            nokio     brillo 0.046 · se distingue  32 %
+  bajo_cota48            linterna  brillo 0.061 · se distingue  32 %
+  bajo_cota48            julian    brillo 0.109 · se distingue  61 %
+  bajo_cota48            ambiente_10 brillo 0.001 · se distingue   0 %
+  bajo_cota48            ambiente_20 brillo 0.017 · se distingue   1 %
+  bajo_cota48            ambiente_60 brillo 0.066 · se distingue  33 %
+  salon_desde_caja       nada      brillo 0.067 · se distingue  61 %
+  salon_desde_caja       nokio     brillo 0.133 · se distingue  84 %
+  salon_desde_caja       linterna  brillo 0.127 · se distingue  68 %
+  salon_desde_caja       julian    brillo 0.132 · se distingue  79 %
+  salon_entre_gondolas   nada      brillo 0.067 · se distingue  51 %
+  salon_entre_gondolas   nokio     brillo 0.155 · se distingue  78 %
+  salon_entre_gondolas   linterna  brillo 0.117 · se distingue  61 %
+  salon_entre_gondolas   julian    brillo 0.064 · se distingue  45 %
+  salon_cono_de_costado  nada      brillo 0.056 · se distingue  55 %
+  salon_cono_de_costado  nokio     brillo 0.088 · se distingue  65 %
+  salon_cono_de_costado  linterna  brillo 0.099 · se distingue  65 %
+  salon_cono_de_costado  julian    brillo 0.060 · se distingue  55 %
