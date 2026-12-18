@@ -6,6 +6,12 @@ var g
 var _rng := RandomNumberGenerator.new()
 var _batches := {}
 var _crt: SubViewport
+## Las cámaras de seguridad por nombre de nodo, con su vista chica. CAMARAS dice cuál es cuál.
+const CAMARAS := {"playon": "CamaraPlaya", "costado": "CamaraCostado"}
+var vistas_camara := {}
+## La pantalla del monitor y si los aparatos están sin corriente (lo avisa la corriente).
+var _pantalla: MeshInstance3D
+var sin_red := false
 var cinta_crt
 var _senal: ShaderMaterial
 var _grabando := false
@@ -861,11 +867,11 @@ func _banderines():
 
 func _posters() -> void:
 	# La promo del café va arriba de la estación de café.
-	_afiche("promo_cafe", 4.924, 2.25, 0.45, ESTE, 0.978, 1.383)
+	afiche("promo_cafe", 4.924, 2.25, 0.45, ESTE, 0.978, 1.383)
 	# Calendario de la gomería, con el 1 de noviembre de 2006 en miércoles.
-	_afiche("calendario", -2.32, 1.717, 4.924, FONDO, 0.821, 1.132)
+	afiche("calendario", -2.32, 1.717, 4.924, FONDO, 0.821, 1.132)
 	_b(2.41, 1.818, 4.9, 1.661, 0.483, 0.038, "#0d4a5a")
-	_afiche("pampa", 2.41, 1.818, 4.877, FONDO, 1.661, 0.483)
+	afiche("pampa", 2.41, 1.818, 4.877, FONDO, 1.661, 0.483)
 
 
 # Afiches, calcos y volantes de 2006, gastados por el sol. Cada uno es un papel plano pegado
@@ -894,7 +900,7 @@ func _papel(nombre: String) -> StandardMaterial3D:
 	return m
 
 
-func _afiche(nombre, x, y, z, yaw, w, h, giro = 0.0) -> Node3D:
+func afiche(nombre, x, y, z, yaw, w, h, giro = 0.0) -> Node3D:
 	var n := Node3D.new()
 	n.position = Vector3(x, y, z)
 	n.rotation = Vector3(0, yaw, giro)
@@ -924,69 +930,113 @@ func _cinta(n: Node3D, x, y, giro) -> void:
 func _afiches(carga) -> void:
 	var n: Node3D
 	# Pared este, arriba de la heladera de helados.
-	_afiche("kilmes", 4.926, 1.86, -1.833, ESTE, 0.74, 1.0, 0.012)
+	afiche("kilmes", 4.926, 1.86, -1.833, ESTE, 0.74, 1.0, 0.012)
 	# Pared este, detrás del mostrador.
-	n = _afiche("fernet", 4.926, 1.82, 4.25, ESTE, 0.56, 0.78, -0.02)
+	n = afiche("fernet", 4.926, 1.82, 4.25, ESTE, 0.56, 0.78, -0.02)
 	_cinta(n, -0.25, 0.37, 0.5)
 	_cinta(n, 0.25, 0.37, -0.4)
 	if carga:
 		await carga.paso(.171)
 	# Pared oeste, sobre las góndolas.
-	_afiche("manaus", -4.926, 1.95, -1.25, OESTE, 0.84, 0.58, 0.015)
-	_afiche("playadita", -4.926, 1.9, 0.35, OESTE, 0.52, 0.72, -0.018)
+	afiche("manaus", -4.926, 1.95, -1.25, OESTE, 0.84, 0.58, 0.015)
+	afiche("playadita", -4.926, 1.9, 0.35, OESTE, 0.52, 0.72, -0.018)
 	# Pared oeste, detrás del mostrador: donde se venden los cigarrillos.
-	_afiche("marlburro", -4.926, 1.86, 3.4, OESTE, 0.58, 0.82)
+	afiche("marlburro", -4.926, 1.86, 3.4, OESTE, 0.58, 0.82)
 	if carga:
 		await carga.paso(.172)
 	# Pared del fondo, sobre la caja.
-	n = _afiche("no_se_fia", -0.55, 1.7, 4.926, FONDO, 0.5, 0.3, -0.03)
+	n = afiche("no_se_fia", -0.55, 1.7, 4.926, FONDO, 0.5, 0.3, -0.03)
 	_cinta(n, 0, 0.15, 0.0)
-	_afiche("bustamante", 0.32, 1.42, 4.926, FONDO, 0.3, 0.13, 0.08)
-	n = _afiche("camionero", 1.95, 2.62, 4.926, FONDO, 2.6, 0.34, 0.006)
+	afiche("bustamante", 0.32, 1.42, 4.926, FONDO, 0.3, 0.13, 0.08)
+	n = afiche("camionero", 1.95, 2.62, 4.926, FONDO, 2.6, 0.34, 0.006)
 	_cinta(n, -1.27, 0.15, 0.6)
 	_cinta(n, 1.27, -0.15, 0.6)
 	if carga:
 		await carga.paso(.173)
 	# Depósito: el afiche que alguien se trajo de un recital.
-	_afiche("pulgas", 8.476, 1.65, 3.5, ESTE, 0.52, 0.74, 0.02)
+	afiche("pulgas", 8.476, 1.65, 3.5, ESTE, 0.52, 0.74, 0.02)
 	# Pared de afuera, al lado de la vidriera: la cartelera del pueblo.
-	_afiche("patricios", -4.4, 1.86, -4.074, FONDO, 0.64, 0.9, -0.01)
-	n = _afiche("callejeritos", -3.55, 1.95, -4.074, FONDO, 0.46, 0.64, 0.025)
+	afiche("patricios", -4.4, 1.86, -4.074, FONDO, 0.64, 0.9, -0.01)
+	n = afiche("callejeritos", -3.55, 1.95, -4.074, FONDO, 0.46, 0.64, 0.025)
 	var tira := Node3D.new()
 	tira.position = Vector3(0, -0.02, 0.002)
 	tira.rotation.z = 0.42
 	n.add_child(tira)
 	_hoja(tira, "suspendido", 0.48, 0.09, 0.0)
-	n = _afiche("chiquito", -2.75, 1.5, -4.074, FONDO, 0.32, 0.42, 0.03)
+	n = afiche("chiquito", -2.75, 1.5, -4.074, FONDO, 0.32, 0.42, 0.03)
 	_cinta(n, 0, 0.2, 0.1)
 	if carga:
 		await carga.paso(.174)
 	# Un volante de búsqueda que quedó tapado a medias por otro.
-	_afiche("se_busca", -3.0, 2.1, -4.074, FONDO, 0.36, 0.48, -0.015)
-	n = _afiche("falcon", -2.85, 1.96, -4.082, FONDO, 0.34, 0.42, 0.035)
+	afiche("se_busca", -3.0, 2.1, -4.074, FONDO, 0.36, 0.48, -0.015)
+	n = afiche("falcon", -2.85, 1.96, -4.082, FONDO, 0.34, 0.42, 0.035)
 	_cinta(n, -0.13, 0.2, -0.5)
 	# Pared de afuera del baño, bajo el farol.
-	_afiche("damas", 9.55, 1.62, -0.926, AFUERA, 0.5, 0.7, -0.02)
+	afiche("damas", 9.55, 1.62, -0.926, AFUERA, 0.5, 0.7, -0.02)
 	# El mismo candidato, pegado en la columna del surtidor 2.
-	_afiche("bustamante", 3.0, 1.98, -10.736, AFUERA, 0.3, 0.13, -0.05)
+	afiche("bustamante", 3.0, 1.98, -10.736, AFUERA, 0.3, 0.13, -0.05)
+
+
+## Una cámara de seguridad: su vista chica y su lente. Se crea siempre, también sin ventana; sin ventana
+## sólo no dibuja. Queda en vistas_camara con su nombre.
+func _camara(nombre: String, tam: Vector2i, desde: Vector3, hacia: Vector3, campo: float) -> SubViewport:
+	var vista := SubViewport.new()
+	vista.name = nombre
+	vista.size = tam
+	vista.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(vista)
+	var lente := Camera3D.new()
+	lente.fov = campo
+	lente.position = desde
+	vista.add_child(lente)
+	lente.look_at(hacia)
+	lente.current = true
+	vistas_camara[nombre] = vista
+	return vista
+
+
+## Las cámaras de seguridad de la estación (ninguna es de Nico): la del playón y la del costado.
+func camaras() -> Array:
+	var lista := []
+	for vista in vistas_camara.values():
+		lista.append_array(vista.find_children("*", "Camera3D", false, false))
+	return lista
+
+
+## La imagen de una cámara de seguridad para mostrarla en el monitor ("playon" o "costado"). Pide un
+## cuadro nuevo. Null sin ventana: ahí las cámaras existen y no dibujan.
+func vista_camara(cual: String) -> Texture2D:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var vista: SubViewport = vistas_camara[CAMARAS[cual]]
+	vista.render_target_update_mode = SubViewport.UPDATE_ONCE
+	return vista.get_texture()
+
+
+## El monitor y sus cámaras van enchufados: sin corriente en los aparatos la pantalla queda negra.
+func enchufar(red) -> void:
+	red.registrar("aparatos", _corriente_monitor)
+
+
+func _corriente_monitor(hay: bool) -> void:
+	sin_red = not hay
+	if _pantalla and _senal:
+		_pantalla.material_override = _senal if hay else g.material("#0b0d0c")
 
 
 func _connect_feed(screen: MeshInstance3D) -> void:
+	_pantalla = screen
+	var playon := _camara(
+		"CamaraPlaya", Vector2i(160, 120), Vector3(-3.77, 2.94, -6.2), Vector3(2.53, 0.86, -7.07), 59.0
+	)
+	# Cámara 2 · costado: mira el costado del depósito, donde queda el auto de Nico.
+	_camara("CamaraCostado", Vector2i(240, 180), Vector3(11.2, 3.3, 3.6), Vector3(9., .9, .58), 65.0)
 	if DisplayServer.get_name() == "headless":
 		return
 	_pos_monitor = screen.global_position
 	_cara_monitor = screen.get_parent().global_basis.z.normalized()
-	_crt = SubViewport.new()
-	_crt.name = "CamaraPlaya"
-	_crt.size = Vector2i(160, 120)
+	_crt = playon
 	_crt.render_target_update_mode = SubViewport.UPDATE_ONCE
-	add_child(_crt)
-	var lens := Camera3D.new()
-	lens.fov = 59.0
-	lens.position = Vector3(-3.77, 2.94, -6.2)
-	_crt.add_child(lens)
-	lens.look_at(Vector3(2.53, 0.86, -7.07))
-	lens.current = true
 	# También se graba al rebobinar. La placa y los controles se dibujan aparte.
 	cinta_crt = preload("res://cinta.gd").new()
 	cinta_crt.montar(_crt, true)
@@ -1017,7 +1067,7 @@ func senal(textura: Texture2D):
 
 func _process(delta: float) -> void:
 	_sincronizar_reloj()
-	if not _crt:
+	if not _crt or sin_red:
 		return
 	_elapsed += delta
 	if _elapsed >= 1.0 / 6.0:

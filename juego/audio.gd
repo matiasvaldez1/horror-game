@@ -595,6 +595,10 @@ var _hueco_t := 75.0
 var huecos: Array[String] = []
 var _tubos_mudos := 0.0
 var sin_corriente := false
+## Sin corriente en los aparatos (la heladera): lo avisa la corriente.
+var sin_aparatos := false
+## Cuánto contiene Nico la respiración por pedido de otro sistema (contener()), de 0 a 1.
+var contenido := 0.0
 var _tubos_corte := 0.0
 ## Los sonidos del cuerpo y golpes sin posición que sonaron, en orden (para las pruebas de la música).
 var cuerpos: Array[String] = []
@@ -1191,6 +1195,29 @@ func voz_tapada(quien: String) -> float:
 ## --- Dónde suena: habitaciones, paredes y puertas ---
 
 
+## Nico contiene la respiración y se le nota: de 0 (respira normal) a 1. Queda así hasta que se lo cambie
+## quien lo pidió (la persecución, escondido cerca de quien lo busca).
+func contener(valor: float):
+	contenido = clampf(valor, 0.0, 1.0)
+
+
+## Lo que suena por la red se anota en la corriente: los tubos del salón, la heladera y la radio.
+func enchufar(red):
+	red.registrar("shop", func(hay: bool): sin_corriente = not hay)
+	red.registrar("aparatos", _corriente_aparatos)
+	radio.enchufar(red)
+
+
+func _corriente_aparatos(hay: bool):
+	if sin_aparatos == (not hay):
+		return
+	sin_aparatos = not hay
+	if hay:
+		_arrancar_heladera()
+	else:
+		_cortar_heladera()
+
+
 func _juego():
 	if _j == null:
 		var n := get_parent()
@@ -1228,7 +1255,7 @@ func habitacion(p: Vector3) -> String:
 		return "shop"
 	if (
 		_gomeria.has_point(q)
-		or preload("res://casa_nico.gd").PLANTA.has_point(q)
+		or preload("res://hogar.gd").PLANTA.has_point(q)
 		or preload("res://casa_lito.gd").PLANTA.has_point(q)
 	):
 		return "gomeria"
@@ -1519,7 +1546,7 @@ func _heladera(delta: float, minutos: float):
 		if _heladera_vuelve <= 0.0:
 			_heladera_quieta = false
 			_arrancar_heladera()
-	if _heladera_quieta:
+	if _heladera_quieta or sin_aparatos:
 		return
 	_heladera_t -= delta
 	if _heladera_t > 0.0:
@@ -1558,7 +1585,7 @@ func _respirar(delta: float):
 	if j and (j.ui.modo != "" or j.lectura != "" or _player.velocidad_bici > 0.):
 		v = 0.
 	var etapa := _etapa()
-	var meta := 0.0
+	var meta := contenido
 	if etapa == "refugio":
 		meta = .5
 	elif etapa in CONTIENE and v < .25 and habitacion(_player.global_position) == "deposito":
