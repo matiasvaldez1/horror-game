@@ -12,7 +12,7 @@ Importá [juego/project.godot](../juego/project.godot) en Godot 4.6.3 Standard. 
 
 ## Editar un diálogo
 
-El guion empieza con `prologo.relato_nico` y sigue el reloj del juego. Buscá la hora o el nombre del personaje. Después de los finales están las charlas opcionales del pueblo, las interacciones de la estación, el entorno y la interfaz.
+Al principio de [textos.md](../juego/copy/textos.md) está la guía de estilo: voz de Nico, tonada del pueblo, tratamientos y pausas. `prueba_estilo` vigila lo que se puede medir y el [informe editorial de la 3.0](auditorias/3.0/EDITORIAL.md) explica los criterios. El guion empieza con `prologo.relato_nico` y sigue el reloj del juego. Buscá la hora o el nombre del personaje. Después de los finales están las charlas opcionales del pueblo, las interacciones de la estación, el entorno y la interfaz.
 
 1. Buscá la frase con **Ctrl + F** en [textos.md](../juego/copy/textos.md). El [índice de textos](../juego/copy/INDICE.md) indica en qué archivos se usa.
 2. Cambiá el texto debajo de la clave, sin tocar la clave ni las variables entre llaves. Guardá en UTF-8.
