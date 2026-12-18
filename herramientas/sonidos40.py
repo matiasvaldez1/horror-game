@@ -100,6 +100,12 @@ class Pista:
         for f in filtros:
             self.m = [f(x) for x in self.m]
 
+    def apagar(self, cola):
+        """Lo que queda sonando se va en `cola` segundos, para que al repetirse no se corte en seco."""
+        n = round(cola*HZ)
+        for i in range(n):
+            self.m[-i-1] *= i/n
+
     def grabar(self, nombre, costura=False):
         m = self.m
         grabar(nombre, self.segundos, lambda t: m[min(len(m)-1, round(t*HZ))], costura)
@@ -459,6 +465,7 @@ def alarma_cami():
     for t, m, d in bajo:
         p.poner(t*paso, d*paso+.1, campanita(nota(m), d*paso+.08), .5)
     _parlantito(p)
+    p.apagar(.3)
     p.grabar('alarma_cami')
 
 
