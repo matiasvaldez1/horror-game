@@ -177,8 +177,8 @@ func franjas():
 	var tensa := tipos_desde(desde)
 	ver(tensa.size() < noche.size() * 3 * .8, "la madrugada tensa es más vacía: %d" % tensa.size())
 	ver("respiracion" in tensa or "murmullo" in tensa or "jadeo" in tensa, "algo respira o murmura en la madrugada")
-	ver("aullido" in noche + tensa, "de noche aúlla algo, lejos")
-	ver(tensa.count("aullido") <= tensa.size() / 4, "el aullido no se vuelve costumbre: %d" % tensa.count("aullido"))
+	# El aullido no sale solo: lo decide desvio_espontaneos.gd, dos por noche como mucho (prueba_espontaneos).
+	ver(not "aullido" in noche + tensa, "el aullido no se vuelve costumbre: %d" % (noche + tensa).count("aullido"))
 	var cam: Camera3D = j.nico.cam
 	var atras := 0
 	var frente := 0

@@ -134,15 +134,9 @@ const TIPOS := {
 		"estado": "inquieto"
 	},
 	## En Córdoba no hay lobos: los del pueblo dicen que es un perro cimarrón o un zorro, alguno jura que es un
-	## lobo. Nunca se ve. Suena desde la primera noche, y más cuando la noche pesa.
+	## lobo. Nunca se ve. No sale solo: como mucho dos por noche, cuando lo pide desvio_espontaneos.gd con sonar().
 	"aullido":
-	{
-		"clips": ["amb_aullido", "amb_aullido1"],
-		"franjas": {"noche": .25, "madrugada": .5},
-		"lejos": Vector2(60., 100.),
-		"alto": .6,
-		"inquieta": 1.8
-	},
+	{"clips": ["amb_aullido", "amb_aullido1"], "franjas": {}, "lejos": Vector2(60., 100.), "alto": .6, "inquieta": 1.8},
 	"cimarrones":
 	{
 		"clips": ["amb_cimarrones"],

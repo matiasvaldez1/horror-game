@@ -7,6 +7,8 @@ const LLAMADAS := {
 	"privado": ["regreso", 30.0, "privado"],
 	"rocio": ["turno", 120.0, "rocio"],
 	"capital": ["relevo", 50.0, "capital"],
+	## La de la noche no tiene hora: la pide desvio_espontaneos.gd con llamar().
+	"muda": ["", -1.0, "privado"],
 }
 const SMS_MADRE := 60.0
 const SMS_AVISOS := 20.0
@@ -28,6 +30,8 @@ const SILENCIO_DB := -10.0
 var j
 var d
 var sonando := ""
+## El tramo en que empezó a sonar: si cambia, se pierde.
+var _fase_sonando := ""
 var _timbre := 0.0
 var _toque := 0.0
 var _ambiente := 0.0
@@ -76,7 +80,7 @@ func avanzar(dt: float):
 		return
 	for id in LLAMADAS:
 		var l: Array = LLAMADAS[id]
-		if d.fase == l[0] and d.segundos >= l[1] and _llamada(id) == "":
+		if l[1] >= 0.0 and d.fase == l[0] and d.segundos >= l[1] and _llamada(id) == "":
 			if id == "rocio" and d.paso not in ["limpiar", "terminado"]:
 				continue
 			_empezar(id)
@@ -90,8 +94,19 @@ func _avisar_sms(clave: String, nombre: String):
 	d.guardar()
 
 
+## Para otros sistemas: hace sonar `id` ahora, si hay señal y nada más en curso. Una sola vez por partida.
+func llamar(id: String) -> bool:
+	if sonando != "" or _llamada(id) != "" or not LLAMADAS.has(id):
+		return false
+	if d.aviso_pendiente or d.despedida != "" or j.celular.senal() == 0:
+		return false
+	_empezar(id)
+	return true
+
+
 func _empezar(id: String):
 	sonando = id
+	_fase_sonando = d.fase
 	_timbre = TIMBRE
 	_toque = 0.0
 	j.hud.aviso("")
@@ -100,7 +115,7 @@ func _empezar(id: String):
 
 func _sonar(dt: float):
 	# Cambió el tramo, o empezó otra cosa: la llamada se pierde sin sonar más.
-	if d.fase != LLAMADAS[sonando][0] or d.aviso_pendiente:
+	if d.fase != _fase_sonando or d.aviso_pendiente:
 		_perder()
 		return
 	_toque -= dt
@@ -133,6 +148,10 @@ func atender() -> bool:
 	j.sonido.cuerpo("clic")
 	_callar(true)
 	match id:
+		"muda":
+			_decir(
+				"muda", quien(id), Copy.t("noche.muda_linea"), [Copy.t("pasado.nico_hola"), Copy.t("pasado.nico_quien")]
+			)
 		"privado":
 			_decir(
 				"privado",
@@ -192,6 +211,8 @@ func responder(nodo: String, i: int):
 	match nodo:
 		"pasado_privado":
 			_colgar(Copy.t("pasado.privado_ruta"))
+		"pasado_muda":
+			_colgar(Copy.t("noche.muda_corta"))
 		"pasado_rocio4":
 			_colgar()
 		"pasado_rocio":
@@ -323,7 +344,7 @@ func remitente(i: int) -> String:
 ## Llamadas que no atendió. [texto, id], de la más nueva a la más vieja.
 func perdidas() -> Array:
 	var r := []
-	for id in ["capital", "rocio", "privado"]:
+	for id in ["muda", "capital", "rocio", "privado"]:
 		if _llamada(id) == "perdida":
 			r.append([quien(id) + "  " + str(d.datos.get("pasado_hora_" + id, LLAMADAS[id][0])), id])
 	return r
@@ -379,6 +400,11 @@ func notas() -> Array:
 			)
 		"perdida":
 			r.append([h.relevo, Copy.t("pasado.nota_capital_perdida")])
+	match _llamada("muda"):
+		"atendida":
+			r.append([str(x.get("pasado_hora_muda", h.ruben)), Copy.t("noche.nota_muda")])
+		"perdida":
+			r.append([str(x.get("pasado_hora_muda", h.ruben)), Copy.t("noche.nota_muda_perdida")])
 	if x.get("billetera", false):
 		r.append(["*", Copy.t("pasado.nota_billetera")])
 	if x.has("pasado_sms_avisos"):

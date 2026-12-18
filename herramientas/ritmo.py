@@ -32,7 +32,7 @@ def resumir(filas):
     print("Tramos más largos")
     for nombre, t in etapas.most_common(6):
         print(f"  {reloj(t)}  {nombre}")
-    for clave in ("zona", "inquietud", "perceptible", "opcion", "repite", "fallida", "rechazo", "final", "salida"):
+    for clave in ("zona", "inquietud", "perceptible", "espontaneo", "percibe", "opcion", "repite", "fallida", "rechazo", "final", "salida"):
         valores = [e.split(":", 1)[1] for e in eventos if e.startswith(clave + ":")]
         if valores:
             print(f"{clave} ({len(valores)})", ", ".join(valores))
