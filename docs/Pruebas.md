@@ -41,6 +41,12 @@ Elegí **Empezar** para ver el episodio. La exploración libre deja afuera las v
 - Después de hablar con Rubén, consultá la planilla roja colgada detrás de la caja y el monitor de la pared. Repetí en orden inverso. Al abrir la cinta tiene que aparecer el surtidor a las 17:15. Cambiá de toma con las flechas o la rueda. Usá **R** para pasar al vivo y regresar a la misma toma. Cerrá y reabrí el monitor. La ventanilla debe habilitarse recién después de revisar la planilla y las dos imágenes de la mañana.
 - Guardá después de la visita al surtidor 2 y retomá. La grabación debe conservar la camioneta y la patente VDL 731. Si el archivo es anterior a la 2.7 y no tiene imagen, la pista se puede leer igual.
 
+## Vecinos de la 3.0
+
+- A la mañana, entrá al pueblo por la calle del kiosco y quedate en la vereda de enfrente: cuando la chata de Aníbal para en el kiosco, Elvira le discute el precio. En la segunda vuelta acercate a la ventanilla en medio de la discusión: tienen que cambiar de tema y saludarte.
+- Hablá con Cacho en la plaza, a la tarde en la garita y a la noche en el club. Preguntale por el lobo y después hablá con el pibe y con Elvira: los dos tienen algo que decir de Cacho.
+- Después de la cantera, hablale dos veces al cuñado de Elvira. Recién ahí habla de la chata de Beto, y poco.
+
 ## Dos vueltas para contrastar decisiones
 
 | Momento | Primera vuelta | Segunda vuelta |

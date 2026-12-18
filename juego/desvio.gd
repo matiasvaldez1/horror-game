@@ -1087,7 +1087,14 @@ func texto(id: String) -> String:
 			return especial
 	if vigilia and vigilia.activo() and vigilia.texto(id) != "":
 		return vigilia.texto(id)
-	if vida and (vida.calle.charlas.has(id) or id == "vec_lito" or (id == "vec_cliente" and vida.garita)):
+	if (
+		vida
+		and (
+			vida.calle.charlas.has(id)
+			or id in ["vec_lito", vida.rutinas.CACHO]
+			or (id == "vec_cliente" and vida.garita)
+		)
+	):
 		return Copy.t("accion.hablar")
 	if vida and vida.atiende(id):
 		return vida.prompt()
@@ -1946,6 +1953,9 @@ func responder(nodo: String, i: int):
 		return
 	if nodo.begins_with("barrio_"):
 		vida.responder_barrio(nodo, i)
+		return
+	if nodo.begins_with("rutina_"):
+		vida.rutinas.responder(nodo, i)
 		return
 	if nodo.begins_with("alba_"):
 		alba.responder(nodo, i)

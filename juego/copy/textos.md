@@ -3617,6 +3617,249 @@ Esperá que me corra un poco. Ahí va. ¿Qué me decías?
 `nieto.al_paso`
 ¡Pará que la piso! Ahora sí.
 
+### Cacho, el de la plaza
+
+> Toma desde que enviudó. De mañana está en la plaza, a la tarde en la garita y a la noche en la puerta del club. Dice cosas que son verdad y nadie le cree. Habla con tonada.
+
+`cacho.nombre`
+Cacho
+
+`cacho.saludo_plaza`
+¡El porteño! El de la Delia, ¿no? Vení, arrimate, que a vos todavía no te conté nada.
+
+`cacho.saludo_garita`
+Acá espero el de las once. Hace como diez años que lo espero, vistes.
+
+`cacho.saludo_club`
+Shh. Escuchá. Para el lado de las sierras. ¿No oíste nada?
+
+`cacho.reencuentro`
+¿Volviste? Sos el único que vuelve.
+
+`cacho.pregunta_lobo`
+¿Qué es eso del lobo?
+
+`cacho.respuesta_lobo`
+En el 98 volcó el camión del circo en la curva de la cantera. Juntaron los monos, el león, todo. Faltó uno. Yo lo vi cruzar el campo. Por eso nadie me cree: porque lo vi yo.
+
+`cacho.pregunta_chata`
+¿Usted anda de noche por la ruta?
+
+`cacho.respuesta_chata`
+Yo duermo donde me agarra la noche. Hay una chata naranja que pasa sin luces para la cantera, a eso de las tres. Desde el lunes. Contáselo a Gómez, a ver si a vos te cree.
+
+`cacho.pregunta_forastero`
+¿Alguien le preguntó por mí?
+
+`cacho.respuesta_forastero`
+El domingo, en el club. Un señor de campera de cuero. Preguntó por el hijo de la Delia, el porteño. Le dije que yo no conozco a nadie. Pagó una vuelta y se fue para Sampacho. O para Achiras. No me acuerdo.
+
+`cacho.despedida`
+Andá, andá. Después no digas que Cacho no te avisó.
+
+### Corrillos del pueblo
+
+> Charlas entre vecinos que se oyen al pasar, abajo, con el nombre de quien habla. Si Nico se arrima, cambian de tema y lo saludan. Cada corrillo se oye una sola vez.
+
+`corrillo.dicho`
+{quien}: {linea}
+
+> Elvira y Aníbal, con la chata parada frente al kiosco.
+
+`corrillo.anibal_trae_zapallo`
+¡Elvira! Le traje el zapallo que me pidió. El grande.
+
+`corrillo.elvira_reclama_precio`
+¿Doce pesos el cajón de tomate, Aníbal? ¿Con qué los regás, con vino?
+
+`corrillo.anibal_culpa_a_la_nafta`
+Con lo que llueve, doña. Y la nafta no me la fía nadie.
+
+`corrillo.elvira_no_le_cree`
+Hace veinte años me decís lo mismo. Y la nafta te la carga Sergio.
+
+`corrillo.anibal_rebaja`
+Bueno, diez. Pero no le cuente a la Norma, que después me lo pide a ocho.
+
+`corrillo.anibal_cambia_de_tema`
+…y eso, que para el sábado anuncian calor. ¡Buen día, Nicolás!
+
+> Elvira y Norma, la vecina, en la ventanilla del kiosco. Hablan de Nico.
+
+`corrillo.vecina_taller`
+¿Vos lo viste al de la Delia? Dicen que en Buenos Aires dejó un taller fundido.
+
+`corrillo.elvira_dicen`
+Dicen, dicen. Vos decís, Norma.
+
+`corrillo.vecina_rocio`
+Y la chica, Rocío. Que se quedó con todo menos con las deudas. Me lo contó la de la mercería.
+
+`corrillo.elvira_defiende`
+La Delia no duerme, eso sí te lo puedo decir. Dejalo trabajar al chico.
+
+`corrillo.vecina_buena_fuente`
+Yo no digo nada. Pero a Sergio le preguntaron por él. Lo sé de buena fuente.
+
+`corrillo.vecina_cambia_de_tema`
+…así que la sal la tenés a uno con veinte, ¿no? Hola, querido.
+
+> El hombre del banco y Cacho, en la plaza.
+
+`corrillo.cacho_lobo`
+Anoche lo escuché de nuevo, Ramón. Para el lado de las sierras. Un lobo.
+
+`corrillo.abuelo_perro`
+Un perro, Cacho. Un perro cimarrón. Lobos no hay en Córdoba desde que Cristo era cabo.
+
+`corrillo.cacho_circo`
+Del circo. El del 98, el que volcó en la curva. Uno se escapó.
+
+`corrillo.abuelo_hospital`
+Lo único que se escapó en el 98 fuiste vos, del hospital de Sampacho.
+
+`corrillo.cacho_chata`
+¿Y la chata que pasa sin luces? ¿También me la invento?
+
+`corrillo.abuelo_dormila`
+También. Andá a dormirla, Cacho.
+
+`corrillo.abuelo_cambia_de_tema`
+…y la cooperativa, ¿eh? Un mes sin farol. ¡Pibe, ojo con la pelota, que pasa el muchacho!
+
+> Tito y Cacho, a la noche, en la puerta del club.
+
+`corrillo.cacho_escucha`
+¿Escuchaste, Tito? Ahí. Ése no es un zorro.
+
+`corrillo.tito_zorro`
+Es un zorro, Cacho. Vos no sabés cómo gritan los zorros.
+
+`corrillo.cacho_de_cerca`
+Sé cómo grita un lobo. Lo tuve así de cerca, en el 98.
+
+`corrillo.tito_damajuana`
+En el 98 tenías así de cerca la damajuana.
+
+`corrillo.tito_cambia_de_tema`
+…bueno, la cosa es que Talleres no levanta más. Eh, el de la estación.
+
+### Lo que el pueblo sabe
+
+> Preguntas que aparecen en las charlas de siempre cuando Nico ya oyó o ya preguntó algo. Elvira, el cuñado y Aníbal las ofrecen en una charla propia; los de la plaza, al final de la suya.
+
+`elvira.saludo_charla`
+Decime, Nico, que tengo la pava en el fuego.
+
+`elvira.pregunta_vecina`
+¿Qué decían de mí con la señora?
+
+`elvira.respuesta_vecina`
+Nada que valga la pena. La Norma habla porque tiene boca. Lo que yo sé es que le arreglaste la cadena de la bici al nene de los Ferreyra y no le cobraste. Eso no lo cuenta nadie.
+
+`elvira.pregunta_anibal`
+¿Siempre discuten así con Aníbal?
+
+`elvira.respuesta_anibal`
+Desde el 84. El día que no le discuta el precio va a venir a ver si me morí.
+
+`elvira.pregunta_cacho`
+¿Y el señor que anda por la plaza?
+
+`elvira.respuesta_cacho`
+Cacho. Era el mejor tornero de acá a Río Cuarto hasta que enviudó. Ahora ve lobos. Le fío el pan y la leche. El vino no.
+
+> El cuñado de Elvira contesta poco. Sólo después de la cantera.
+
+`mecanico.saludo_charla`
+Mm. Decí.
+
+`mecanico.pregunta_chata`
+¿Le arregló alguna vez la chata a Beto?
+
+`mecanico.respuesta_chata`
+Una vez. El burro de arranque. Pagó en efectivo. Yo no pregunto.
+
+`mecanico.pregunta_beto`
+¿Y qué clase de tipo es?
+
+`mecanico.respuesta_beto`
+De los que te sacan del barro. Y después se acuerdan de que te sacaron.
+
+> Aníbal reconoce cualquier vehículo por el ruido. Desde la segunda vez que Nico lo saluda.
+
+`feria.saludo_charla`
+¡Nicolás! Dale, rápido, que se me pasa la salida de la escuela.
+
+`feria.pregunta_chata`
+¿Conocés una chata naranja, vieja?
+
+`feria.respuesta_chata`
+Una Ford del setenta y pico, con el paragolpes atado con alambre. Tiene el escape roto: la escucho pasar de noche por la huella de la cantera, desde la quinta. Suena como un tractor.
+
+`feria.pregunta_auto`
+¿Viste algún auto de afuera estos días?
+
+`feria.respuesta_auto`
+Un Corsa gris con la calco de una concesionaria de Rosario. Dos veces esta semana, despacito por la cuadra de tu vieja. Capaz que buscaban una dirección. Capaz que no.
+
+> El hombre del banco es cascarrabias. El nieto pregunta lo que oye en la casa.
+
+`abuelo.pregunta_chico`
+¿Usted me conoce de chico?
+
+`abuelo.respuesta_chico`
+Te conocí meando en la fuente de la plaza, en el 85. Tu abuelo te sacó de una oreja. Los porteños vuelven todos, eh. Cuando se les acaba la plata.
+
+`abuelo.pregunta_cacho`
+¿Por qué lo reta tanto a Cacho?
+
+`abuelo.respuesta_cacho`
+Porque es un vago. Y porque la mitad de las veces tiene razón, que es peor. Igual nadie le cree.
+
+`nieto.pregunta_curioso`
+¿Qué tanto me mirás?
+
+`nieto.respuesta_curioso`
+Mi abuelo dice que te conoció meando en la fuente. ¿Es verdad que en Buenos Aires te roban las zapatillas puestas? ¿Y que hay trenes abajo de las casas?
+
+`nieto.pregunta_lobo`
+¿Vos creés lo del lobo?
+
+`nieto.respuesta_lobo`
+Cacho dice que se escapó del circo. Mi abuelo dice que el que se escapó del circo es Cacho. Yo de noche no salgo, por las dudas.
+
+> Norma, la vecina, sabe del pasado de Nico por la madre.
+
+`vecina.pregunta_delia`
+¿Usted la conoce a mi vieja?
+
+`vecina.respuesta_delia`
+¿A la Delia? Desde la primaria, querido. Me contó lo del taller en Buenos Aires. Bah, contar… se le escapó. Y lo de la chica, Rocío. ¿Ya no te llama?
+
+`vecina.pregunta_llamadas`
+¿Quién le dijo que me llaman?
+
+`vecina.respuesta_llamadas`
+Nadie. Pero tu mamá anda con el teléfono en la mano todo el día, y vos saltás cada vez que suena el tuyo. Uno ata cabos, querido.
+
+> Lo que Nico anota en la libreta.
+
+`rumor.cacho_chata`
+Cacho: una chata naranja pasa sin luces para la cantera a las tres. Nadie le cree.
+
+`rumor.cacho_forastero`
+Según Cacho, el domingo uno preguntó en el club por «el hijo de la Delia». Cacho también ve lobos.
+
+`rumor.anibal_auto`
+Aníbal: un Corsa gris con calco de Rosario pasó dos veces por la cuadra de mamá.
+
+`rumor.vecina_delia`
+Norma sabe lo del taller y lo de Rocío. Si lo sabe Norma, lo sabe el pueblo.
+
+`rumor.mecanico_chata`
+El cuñado de Elvira le cambió el burro de arranque a la chata de Beto. «Yo no pregunto».
+
 ### Objetos y lugares de El Tala
 
 `pueblo.radio_antigua`

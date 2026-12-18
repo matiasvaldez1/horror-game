@@ -268,6 +268,8 @@ func hablar(id: String):
 				opciones.append(Copy.t("tito.otra_camioneta") if _cruce(id, tema) else otra[2 + tema])
 			else:
 				opciones.append(ficha[3 + tema])
+	# Lo que sabe por otros (rutinas.gd) va al final, antes de despedirse.
+	opciones.append_array(j.desvio.vida.rutinas.extras(id))
 	opciones.append(Copy.t("conversacion.chau"))
 	j.historia.hablar("d/barrio_" + id, ficha[0], saludo, opciones, id)
 
@@ -336,6 +338,7 @@ func _saludo(id: String, normal: String, temas: int, agotados: int) -> String:
 
 func responder(id: String, i: int):
 	if i >= _ramas.size():
+		j.desvio.vida.rutinas.elegir(id, i - _ramas.size())
 		return
 	var tema := _ramas[i]
 	var ficha: Array = charlas[id]

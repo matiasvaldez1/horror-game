@@ -33,7 +33,7 @@ func probar():
 	resp()
 	calle.hablar("vec_banco")
 	ver(j.ui.texto.text == Copy.t("abuelo.retoma_nieto"), "no interrumpe una repregunta en curso")
-	resp(2)
+	resp(j.ui.opciones.find(Copy.t("conversacion.chau")))
 	calle.hablar("vec_pibe")
 	ver(j.ui.opciones == [Copy.t("nieto.pregunta_cancha"), Copy.t("conversacion.chau")], "queda el otro tema")
 	resp()

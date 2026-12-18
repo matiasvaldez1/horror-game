@@ -362,6 +362,9 @@ func accion(id: String) -> bool:
 		return true
 	match id:
 		"vec_kiosquera":
+			# Si ya saludó y oyó algo en el pueblo, Elvira tiene de qué hablar (rutinas.gd).
+			if j.desvio.activo and not pueblo.noche and _avisada and vida and vida.rutinas.hablar(id):
+				return true
 			var nombre := Copy.t("vecinos.elvira")
 			# En El desvío ya conoce a Nico y el rollo pertenece al cumpleaños.
 			if _foto and not j.desvio.activo:
@@ -380,6 +383,8 @@ func accion(id: String) -> bool:
 			_remisero.quieto_dur = minf(_remisero.quieto_dur, _remisero.quieto_t + .55)
 			var v: Vector3 = j.nico.position - REMIS
 			_remisero.rumbo = atan2(v.x, v.z)
+			if j.desvio.activo and _remis_charlas > 0 and vida and vida.rutinas.hablar(id):
+				return true
 			var nombre := Copy.t("vecinos.remisero")
 			if _remis_charlas == 0:
 				_decir(_remisero, nombre, Copy.t("vecinos.remisero_motor"), Copy.t("vecinos.remisero_motor.respuesta"))
