@@ -75,7 +75,7 @@ func avanzar(a, dt: float):
 	if not j.desvio.activo or a.etapa not in CALMA or a._espia != "" or j.tareas.frotando:
 		_situacion = ""
 		return
-	if j.desvio.elenco.estado not in ["", "espera"] or j.desvio.despedida != "":
+	if j.desvio.elenco.estado not in ["", "espera"] or (j.heredada and j.desvio.despedida != ""):
 		_situacion = ""
 		return
 	var hechos: Dictionary = j.desvio.datos.ambiente
@@ -163,7 +163,11 @@ func compensar(a, dt: float):
 	h.sin_senal = h.get("sin_senal", 0.) + dt
 	if a._silencio > 0. or a._tiempo < 7. or a._espia != "" or a._linea > 0. or a._cuelga > 0.:
 		return
-	if h.get("ultimo_tramo", "") == a.etapa or j.desvio.despedida != "" or j.desvio.elenco.estado not in ["", "espera"]:
+	if (
+		h.get("ultimo_tramo", "") == a.etapa
+		or (j.heredada and j.desvio.despedida != "")
+		or j.desvio.elenco.estado not in ["", "espera"]
+	):
 		return
 	if j.tareas.frotando or j.nico.velocidad_bici > 0. or j.nico.sentado or j.objetos.sorbo > 0.:
 		return
