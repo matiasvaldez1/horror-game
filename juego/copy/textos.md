@@ -7507,3 +7507,53 @@ Volver a la pausa
 MADRUGADA
 
 Los sonidos, los retratos, los afiches, los carteles, las texturas y el logo se hicieron para este juego con herramientas propias, sin material de terceros. Las marcas que aparecen en la estación son parodias inventadas.
+
+## Días
+
+> Claves de trabajo del esqueleto de «Ahora no». Los nombres de los días quedan. Lo demás es texto provisorio que no sale del guion: cada paquete de día lo reemplaza por sus claves cuando escribe sus pasos.
+
+`dia.martes`
+Martes
+
+`dia.miercoles`
+Miércoles
+
+`dia.jueves`
+Jueves
+
+`dia.viernes`
+Viernes
+
+`dia.sabado`
+Sábado
+
+`dia.objetivo`
+> El objetivo de trabajo de un paso, breve.
+{tramo} · {paso}
+
+`dia.objetivo_solo`
+> El objetivo detallado de un paso que todavía no tiene acción.
+{tramo} · {paso}. Este paso sigue solo.
+
+`dia.objetivo_accion`
+> El objetivo detallado de un paso con acción: nombra la zona que lo hace avanzar.
+{tramo} · {paso}. Avanza al usar «{accion}», o sigue solo.
+
+`dia.accion`
+> El prompt de la zona que hace avanzar el paso.
+Seguir con «{paso}»
+
+`dia.decision`
+> La pregunta de trabajo de una decisión: las respuestas son sus valores.
+Decisión «{decision}»
+
+`dia.opcion`
+{valor}
+
+`dia.cierre`
+> Debajo de la hora, al terminar la partida.
+Fin del {dia}.
+
+`dia.final`
+> El título de trabajo de la pantalla de cierre.
+Final «{cual}»
