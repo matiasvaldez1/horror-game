@@ -7,6 +7,7 @@ extends SceneTree
 ## Con ventana guarda capturas en capturas/3.0/laguna/.
 const Copy = preload("res://copy.gd")
 const Libreta = preload("res://libreta.gd")
+const Arnes = preload("res://pruebas/arnes.gd")
 var fallos := 0
 var j
 var d
@@ -135,9 +136,7 @@ func ejecutar():
 	j.poner_pausa(false)
 	j.ui.instantaneo = true
 	d = j.desvio
-	d.empezar(false)
-	d.seguir()
-	d.vidrio.set_process(false)
+	await Arnes.campana(j)
 	process_frame.connect(
 		func():
 			if j.pausa:
@@ -166,7 +165,7 @@ func ejecutar():
 		verificar(str(lag.TEXTOS[clave]).strip_edges() != "", "texto " + clave)
 
 	# --- De noche y de día ---
-	d.ir("familia", "surtidor", true)
+	Arnes.momento(j, "noche")
 	await pararse(Vector3(76, 0, 140.5))
 	await cuadros(6)
 	verificar(c.activo("laguna"), "desde la orilla la laguna está prendida")
@@ -189,7 +188,7 @@ func ejecutar():
 	if rep:
 		j.usar(rep)
 		verificar(lag.ultimo_aviso == "laguna.reposera.noche", "de noche la reposera está vacía y el farol tibio")
-	d.ir("pueblo", "mecanico", true)
+	Arnes.momento(j, "dia")
 	await pararse(Vector3(76, 0, 140.5))
 	await cuadros(6)
 	verificar(lag._noche() < .5, "de día")
@@ -369,7 +368,7 @@ func ejecutar():
 	verificar(lag.ultimo_aviso == "laguna.cana.se_queda", "Nico avisa que la colgó")
 
 	# --- De noche, con la línea afuera: el enganche calla el campo y apaga el farol ---
-	d.ir("familia", "surtidor", true)
+	Arnes.momento(j, "noche")
 	d.datos.facon_tiene = true
 	await pararse(Vector3(52.7, 0, 151.6))
 	clavos = await apuntar(lag.CASILLA + Vector3(-1.0, 1.5, 0))
@@ -392,7 +391,7 @@ func ejecutar():
 	await levantarse()
 
 	# --- Un jugador perdido camina al azar por la orilla ---
-	d.ir("pueblo", "mecanico", true)
+	Arnes.momento(j, "dia")
 	var azar := RandomNumberGenerator.new()
 	azar.seed = 2006
 	var trabado := 0

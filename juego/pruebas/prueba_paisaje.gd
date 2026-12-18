@@ -1,5 +1,6 @@
 extends SceneTree
 ## Con ventana también prueba los mandos del título y que el CRT espere la carga.
+const Arnes = preload("res://pruebas/arnes.gd")
 var fallos := 0
 
 
@@ -37,10 +38,9 @@ func probar():
 	j.poner_pausa(false)
 	j.ui.instantaneo = true
 	var d = j.desvio
-	d.empezar()
-	d.seguir()
+	await Arnes.campana(j)
 	ver(not t.listo or not t.sintonia.playing, "silencio al entrar")
-	d.ir("pueblo", "kiosco", true)
+	Arnes.momento(j, "dia")
 	j.ui.limpiar()
 	j.hud.aviso("")
 	var s = j.sonido

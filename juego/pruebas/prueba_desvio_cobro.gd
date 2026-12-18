@@ -1,9 +1,10 @@
-extends "res://pruebas/prueba_desvio.gd"
+extends "res://pruebas/arnes.gd"
 
 
 func probar():
 	for fase in ["familia", "clio"]:
 		await escena()
+		j.gente.set_process(false)
 		empezar(false)
 		var paso: String = d.paso
 		for id in ["ticket", "surtidor2", "caja"]:
@@ -20,6 +21,7 @@ func probar():
 		ver(d.paso == "caja" and j.ui.opciones.size() == 1, "se puede corregir")
 		await j.apagar_audio_de_prueba()
 		await escena()
+		j.gente.set_process(false)
 		empezar(true)
 		ver(d.datos.incidencia == fase and d.paso == "caja", "persiste al retomar")
 		usar("caja")

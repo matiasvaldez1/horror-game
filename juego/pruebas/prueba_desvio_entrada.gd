@@ -1,4 +1,4 @@
-extends "res://pruebas/prueba_desvio.gd"
+extends "res://pruebas/arnes.gd"
 ## La pausa y el salto tienen que funcionar antes y después de pasar a primera persona.
 
 

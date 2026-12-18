@@ -1,4 +1,4 @@
-extends "res://pruebas/prueba_desvio.gd"
+extends "res://pruebas/arnes.gd"
 ## Agenda de Cacho, corrillos que cambian de tema, temas que se pasan de un vecino a otro y un jugador
 ## que no sabe qué hacer y le habla a cualquiera sin que nada se trabe ni se mueva el objetivo.
 
@@ -39,6 +39,7 @@ func caminable(p: Vector3) -> bool:
 
 func probar():
 	await escena()
+	j.gente.set_process(false)
 	empezar(false)
 	r = d.vida.rutinas
 	azar.seed = 662

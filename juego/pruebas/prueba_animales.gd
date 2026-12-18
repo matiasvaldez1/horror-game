@@ -1,4 +1,4 @@
-extends "res://pruebas/prueba_desvio.gd"
+extends "res://pruebas/arnes.gd"
 ## Animales (animales.gd): caballos a soga, vacas del potrero, gallinas sueltas, gatos, cotorras y conejos, la
 ## mirada de las vacas para la tormenta, el silencio y lo que nota Chiquito. Al final, alguien que no sabe qué
 ## hacer camina al azar entre los animales, los palmea y los asusta: ninguno se escapa de su lugar ni queda
@@ -43,6 +43,7 @@ func finito(p: Vector3) -> bool:
 
 func probar():
 	await escena()
+	j.gente.set_process(false)
 	empezar(false)
 	a = j.animales
 	ver(a != null and a.get_parent() == j.mundo, "turno arma los animales")

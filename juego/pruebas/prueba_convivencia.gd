@@ -1,4 +1,4 @@
-extends "res://pruebas/prueba_desvio.gd"
+extends "res://pruebas/arnes.gd"
 ## La siesta de Chiquito, la laguna, lo que pasa de noche sin dueño y los menús nuevos, en la misma partida.
 ## Nico no busca al perro y se va a pescar: lo encuentra enganchado desde el lado de la laguna, lo suelta por
 ## entre los alambres y se queda en el muelle sin que empiece el turno. El que ni se mueve del cajón ve volver
@@ -292,6 +292,7 @@ func pausa_en_la_siesta():
 
 func probar():
 	await escena()
+	j.gente.set_process(false)
 	empezar(false)
 	lag = j.afueras.laguna
 	e = d.ambiente.espontaneos

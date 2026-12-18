@@ -4,6 +4,7 @@ extends SceneTree
 ## También deja a Nico quieto y sin saber qué hacer durante minutos: el campo no se traba ni se repite.
 ## (prueba_ambiente.gd ya existía para el reloj y la bici; esta es la de la mezcla del ambiente.)
 const Campo = preload("res://campo_sonoro.gd")
+const Arnes = preload("res://pruebas/arnes.gd")
 var fallos := 0
 var j
 var s
@@ -335,9 +336,8 @@ func probar():
 	j.poner_pausa(false)
 	j.ui.instantaneo = true
 	var d = j.desvio
-	d.empezar()
-	d.seguir()
-	d.ir("pueblo", "kiosco", true)
+	await Arnes.campana(j)
+	Arnes.momento(j, "dia")
 	j.ui.limpiar()
 	j.hud.aviso("")
 	j.ui.modo = ""

@@ -7,6 +7,7 @@ extends SceneTree
 ## Con ventana guarda capturas en capturas/3.0/pueblo/.
 const Copy = preload("res://copy.gd")
 const Caserio = preload("res://caserio.gd")
+const Arnes = preload("res://pruebas/arnes.gd")
 var fallos := 0
 var j
 var d
@@ -106,9 +107,7 @@ func ejecutar():
 	j.poner_pausa(false)
 	j.ui.instantaneo = true
 	d = j.desvio
-	d.empezar(false)
-	d.seguir()
-	d.vidrio.set_process(false)
+	await Arnes.campana(j)
 	process_frame.connect(
 		func():
 			if j.pausa:
@@ -184,7 +183,7 @@ func ejecutar():
 
 	# --- Las casas de enfrente de noche ---
 	cas._golpes.clear()
-	d.ir("familia", "surtidor", true)
+	Arnes.momento(j, "noche")
 	await pararse(Vector3(0, 0, -6))
 	verificar(
 		c.activo("ranchos") and c.activo("enfrente_0") and c.activo("enfrente_1"), "desde el playón se ve enfrente"
@@ -225,7 +224,7 @@ func ejecutar():
 	verificar(cambios >= 2, "la luz roja de la antena titila")
 
 	# Ya acostados: la del molino se apaga, la de la tele sigue.
-	d.ir("comprobar", "cruce", true)
+	Arnes.momento(j, "madrugada")
 	await pararse(Vector3(0, 0, -6))
 	var desvelos := 0
 	for i in 2400:
@@ -237,7 +236,7 @@ func ejecutar():
 	verificar(not cas.al_aire.visible, "la FM no está al aire de madrugada")
 
 	# --- De día ---
-	d.ir("pueblo", "mecanico", true)
+	Arnes.momento(j, "dia")
 	await pararse(Vector3(0, 0, -6))
 	for i in 10:
 		cas._process(.25)
@@ -307,26 +306,26 @@ func ejecutar():
 	quit(1 if fallos else 0)
 
 
-## [nombre, etapa, desde, hacia]
+## [nombre, momento del día (Arnes.MOMENTOS), desde, hacia]
 const FOTOS := [
-	["poste_de_dia", "pueblo", Vector3(6.5, 1.65, -12), Vector3(8, 2.6, -29.7)],
-	["enfrente_de_dia", "pueblo", Vector3(1, 1.65, -9), Vector3(10, 2.2, -42)],
-	["enfrente_de_noche", "familia", Vector3(1, 1.65, -9), Vector3(4, 2.0, -42)],
-	["casa_oeste_noche", "clio", Vector3(-46, 1.65, -26), Vector3(-53, 1.6, -38)],
-	["casa_molino", "turno", Vector3(86, 1.65, -27), Vector3(77, 2.0, -40)],
-	["granja", "pueblo", Vector3(48.5, 1.65, 8.5), Vector3(53.8, 1.4, 12.2)],
-	["tablas", "pueblo", Vector3(49, 1.65, 23.5), Vector3(45.2, .8, 21.1)],
-	["campanario", "turno", Vector3(68, 1.65, 82), Vector3(83.4, 6.0, 74.6)],
+	["poste_de_dia", "dia", Vector3(6.5, 1.65, -12), Vector3(8, 2.6, -29.7)],
+	["enfrente_de_dia", "dia", Vector3(1, 1.65, -9), Vector3(10, 2.2, -42)],
+	["enfrente_de_noche", "noche", Vector3(1, 1.65, -9), Vector3(4, 2.0, -42)],
+	["casa_oeste_noche", "noche_cerrada", Vector3(-46, 1.65, -26), Vector3(-53, 1.6, -38)],
+	["casa_molino", "tarde", Vector3(86, 1.65, -27), Vector3(77, 2.0, -40)],
+	["granja", "dia", Vector3(48.5, 1.65, 8.5), Vector3(53.8, 1.4, 12.2)],
+	["tablas", "dia", Vector3(49, 1.65, 23.5), Vector3(45.2, .8, 21.1)],
+	["campanario", "tarde", Vector3(68, 1.65, 82), Vector3(83.4, 6.0, 74.6)],
 	["sierras_manana", "manana", Vector3(-5, 1.65, -27), Vector3(-60, 3.0, -120)],
-	["sierras_atardecer", "relevo", Vector3(-5, 1.65, -27), Vector3(-80, 3.0, -100)],
-	["monte_sur", "regreso", Vector3(50, 1.65, 128), Vector3(60, 2.0, 190)],
-	["antena_noche", "clio", Vector3(51, 1.65, 18), Vector3(70, 8.5, 47.5)],
+	["sierras_atardecer", "atardecer", Vector3(-5, 1.65, -27), Vector3(-80, 3.0, -100)],
+	["monte_sur", "mediodia", Vector3(50, 1.65, 128), Vector3(60, 2.0, 190)],
+	["antena_noche", "noche_cerrada", Vector3(51, 1.65, 18), Vector3(70, 8.5, 47.5)],
 ]
 
 
 func capturas(cas):
 	for f in FOTOS:
-		d.ir(f[1], "surtidor" if f[1] in ["familia", "clio"] else "caja", true)
+		Arnes.momento(j, f[1])
 		await pararse(f[2])
 		j.nico.cam.position.y = f[2].y
 		mirar_a(f[3])

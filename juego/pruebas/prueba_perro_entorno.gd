@@ -1,5 +1,6 @@
 extends SceneTree
 ## Reacciones ambientales sin cambiar el comportamiento narrativo de Chiquito.
+const Arnes = preload("res://pruebas/arnes.gd")
 var fallos := 0
 
 
@@ -43,16 +44,16 @@ func probar():
 	ver(p._sobresalto == 0. and p.oidas.count("gemido") == 1, "sin coro en truenos consecutivos")
 	p._tiempo += 120.
 	j.desvio.activo = true
-	j.desvio.fase = "amenaza"
+	j.desvio.fase = Arnes.tramo("climax")
 	j.clima.truenos += 1
 	p._entorno(.1)
-	ver(p._sobresalto == 0., "no interrumpir al hombre")
+	ver(p._sobresalto == 0., "no interrumpir el momento más tenso")
 	j.nico.position = Vector3(50., 0., 23.)
 	j.nico.velocity = Vector3.BACK * 5.
 	j.paseo.bici.montado = true
 	p._entorno(.1)
 	ver(p.oidas.count("vecino") == 0, "sin otro ladrido en el clímax")
-	j.desvio.fase = "pueblo"
+	j.desvio.fase = Arnes.tramo("dia")
 	for i in 2:
 		j.nico.position.z = 1.
 		p._entorno(.1)
@@ -75,11 +76,10 @@ func probar():
 ## no activa el director del episodio y por sí sola no detecta este bloqueo.
 func pelota_al_inicio(j):
 	j.ui.instantaneo = true
-	await j.desvio.empezar()
-	j.desvio.seguir()
+	await Arnes.campana(j)
 	var p = j.perro
 	var o = j.objetos
-	ver(j.desvio.fase == "manana" and not p._hay_visita(), "playón libre al empezar")
+	ver(Arnes.en_momento(j, Arnes.PRIMERO) and not p._hay_visita(), "playón libre al empezar")
 	j.nico.position = p.CUCHA + Vector3(.4, .02, 1.4)
 	j.nico.rotation.y = PI
 	j.nico.cam.rotation.x = -.1
@@ -104,5 +104,5 @@ func pelota_al_inicio(j):
 			p.ciclos > antes and p.pelota.global_position.distance_to(j.nico.position) < 1.8,
 			"devuelve la pelota antes de hablar con Sergio, estado " + p.estado
 		)
-	j.desvio.ir("clio", "cliente", true)
-	ver(p._hay_visita(), "Mariana tiene prioridad sobre la pelota")
+	Arnes.momento(j, "visita")
+	ver(p._hay_visita(), "una visita tiene prioridad sobre la pelota")
