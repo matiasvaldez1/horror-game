@@ -47,6 +47,10 @@ const GAIN := {
 	"agarrar": -16.0,
 	"soltar": -13.0,
 	"tirar": -14.0,
+	# El facón del padre (manos.gd, facon.gd): sale de la funda, corta y queda clavado en el marco.
+	"facon_sacar": -15.0,
+	"facon_corte": -12.0,
+	"facon_clavar": -8.0,
 	"cebar": -11.0,
 	"sorbo": -12.0,
 	"sorbo_fin": -11.0,
@@ -225,6 +229,7 @@ const RADIOS := {
 	"puerta_tension": 10.0,
 	"rotura_vidrio": 4.0,
 	"tapa": 8.0,
+	"facon_clavar": 6.0,
 	"gato": 6.0,
 	"rafaga": 14.0,
 	"perro": 30.0,

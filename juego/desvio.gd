@@ -434,6 +434,7 @@ func ir(id: String, siguiente: String, retoma := false, guardado: Dictionary = {
 	ruta.fase(id)
 	vigilia.fase(id)
 	auxilio.fase(id)
+	j.facon.fase(id)
 	if (
 		id == "buscar"
 		and (datos.get("advertida", false) or (siguiente == "regresar" and not datos.get("llamo_shop", false)))
@@ -1739,7 +1740,11 @@ func atender():
 				)
 				if datos.get("advertida", false):
 					reclamo = Copy.t("regreso_beto.nico_reclama_por_senas")
-				hablar("amenaza", "hombre", pregunta, [reclamo, Copy.t("regreso_beto.nico_pregunta_que_quiere")])
+				var respuestas := [reclamo, Copy.t("regreso_beto.nico_pregunta_que_quiere")]
+				# Con el facón en el cinto, mostrarlo por el vidrio (facon.gd).
+				if j.facon.opcion_amenaza() != "":
+					respuestas.append(j.facon.opcion_amenaza())
+				hablar("amenaza", "hombre", pregunta, respuestas)
 	elif paso == "indicar":
 		if fase == "familia":
 			hablar(
@@ -1944,6 +1949,9 @@ func responder(nodo: String, i: int):
 		return
 	if nodo.begins_with("alba_"):
 		alba.responder(nodo, i)
+		return
+	if nodo.begins_with("facon_"):
+		j.facon.responder(nodo, i)
 		return
 	match nodo:
 		"inicio":
@@ -2200,6 +2208,9 @@ func responder(nodo: String, i: int):
 			datos.testigo = i == 0
 			despedir("amenaza", i == 1)
 		"amenaza":
+			if i == 2:
+				j.facon.amenazar()
+				return
 			if i == 0 and datos.get("advertida", false):
 				hablar(
 					"exige",
@@ -2370,6 +2381,7 @@ func _forcejeo(dt: float):
 	var resultado: String = asedio.avanzar(
 		dt, cerrojo, linea_abierta, datos.get("patrulla", false), datos.get("testigo", false)
 	)
+	j.facon.asedio(asedio, dt)
 	if asedio.dentro:
 		datos.entro = true
 	if asedio.estado != estado_asedio:
@@ -2508,7 +2520,14 @@ func terminar():
 		ultimo = Copy.t("epilogo.marca_pasador")
 	if datos.get("llamo_mama", false) or datos.get("aviso_mama", false) or datos.get("almorzo", false):
 		var casa_final := [Copy.t("movi.copia"), Copy.t("movi.auto"), Copy.t("movi.cartel")]
-		tarjetas.append(["09:10", casa_final[j.plano_final.variante - 1]])
+		var en_casa: String = casa_final[j.plano_final.variante - 1]
+		# El facón que volvió sin usarse lo guarda la madre.
+		if j.facon.ropero() != "":
+			en_casa += "\n\n" + j.facon.ropero()
+		tarjetas.append(["09:10", en_casa])
+	# Si el facón salió de la funda, la policía y el pueblo se enteran (facon.gd).
+	if j.facon.epilogo() != "":
+		tarjetas.append(["11:40", j.facon.epilogo()])
 	tarjetas.append(["15 / 11", remate])
 	if not h.ensayo:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(archivo()))

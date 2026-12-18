@@ -2176,6 +2176,17 @@ Hay alguien en la ventanilla. Dejá la puerta cerrada.
 `regreso_beto.nico_pregunta_que_quiere`
 ¿Qué quiere a esta hora?
 
+`regreso_beto.nico_saca_facon`
+> Sólo con el facón en el cinto. Lo apoya contra el vidrio, de canto (facon.gd).
+Sacar el facón de mi viejo y que lo vea.
+
+`regreso_beto.beto_ve_facon`
+> Beto mira la hoja, sonríe y da un paso atrás. No se va.
+Mirá vos. El porteño. Guardá eso, Nico, que te vas a cortar. Yo vine a hablar de una hoja, nada más.
+
+`regreso_beto.nico_guarda_facon`
+Guardarlo despacio, sin soltar el cabo.
+
 `regreso_beto.nico_cuestiona_mentira`
 ¿Por qué le dijo a Mariana que yo le había avisado?
 
@@ -2293,6 +2304,32 @@ Trabar la puerta de servicio
 
 `asedio.pasador_puesto`
 Pasador puesto
+
+`asedio.facon_accion_trabar`
+> Segunda tecla sobre la puerta del depósito, con el facón en el cinto. Aguanta como el pasador, pero el facón queda ahí.
+Clavar el facón en el marco
+
+`asedio.facon_trabado`
+Le metí la hoja entre la chapa y el marco, hasta el gavilán. La puerta corcoveó una vez y se quedó.
+
+`asedio.agarre`
+> Beto encara a Nico adentro y lo agarra de la manga.
+Me agarró de la manga de la campera. No me podía mover.
+
+`asedio.agarre_cortar`
+Cortar la manga con el facón
+
+`asedio.agarre_tirar`
+Tirar para zafar
+
+`asedio.facon_corta`
+Le corté la manga, no la mano. Me saqué la campera de un tirón y se la dejé.
+
+`asedio.agarre_tiron`
+Tiré con todo. Se me descosió el hombro, pero me soltó.
+
+`asedio.agarre_suelta`
+Me soltó solo. No me buscaba a mí: buscaba la planilla.
 
 `asedio.nico_escucha`
 El pasador entró hasta el fondo. Me quedé escuchando.
@@ -2440,6 +2477,14 @@ El pasador había aguantado. Lo que se movía ahora era el marco entero.
 
 `amanecer.pisada`
 Había pisado donde trapeé ayer. Se leía hasta el número de la suela.
+
+`amanecer.facon_en_el_marco`
+> Si Nico trabó la puerta con el facón.
+El facón de mi viejo seguía clavado en el marco. No lo toqué: lo tenía que ver la policía.
+
+`amanecer.mancha_en_la_chapa`
+> Si Nico cortó para zafar del agarre.
+En la chapa había una mancha oscura, a la altura de la mano. Podía ser de él o mía.
 
 `amanecer.nico_se_limpia`
 Me limpié las manos en el pantalón.
@@ -2628,6 +2673,22 @@ En la cantera había otros dos autos vacíos. En el verde encontraron el ticket 
 
 `epilogo.un_auto_vacio`
 Uno de los autos que mandé por la flecha apareció sin las cuatro ruedas. A los pasajeros los encontraron en los silos.
+
+`epilogo.facon_mostro`
+> Si Nico le mostró el facón a Beto por el vidrio. Tarjeta propia, después de la casa.
+En Sampacho me pidieron el facón «para la causa». Sergio me miró distinto cuando lo puse en la bolsa.
+
+`epilogo.facon_corto`
+> Si Nico cortó para zafar. La mancha de la chapa es prueba contra los dos.
+El Regional puso «el playero, que portaba un arma blanca». La mancha de la chapa la mandaron a Río Cuarto. Contra él y contra mí.
+
+`epilogo.facon_trabo`
+> Si Nico trabó la puerta del depósito con el facón.
+El facón lo sacó del marco un policía con guantes. Quedó en una bolsa con número. Mamá preguntó dos veces si me lo iban a devolver.
+
+`epilogo.facon_ropero`
+> Se suma a la tarjeta de la casa si el facón volvió sin usarse.
+El facón de mi viejo lo guardó mamá en el ropero, envuelto en un repasador. No me preguntó nada.
 
 `epilogo.viajeros_a_salvo`
 Llamaron de la caminera. La familia y el matrimonio habían seguido viaje sin problemas.
@@ -4177,6 +4238,32 @@ primero soltá lo que tenés en la mano
 
 `objeto.caja_vacia`
 caja vacía
+
+### Manos, tragos y el facón del padre
+
+`manos.accion.trago`
+> [{tecla_tomar}] con una botella o una lata en la mano (manos.gd).
+Tomar un trago
+
+`manos.trago.birra`
+Tibia. Después la pago.
+
+`manos.trago.agua`
+Agua de góndola. Después la anoto.
+
+`manos.trago.gaseosa`
+Dulce de más para esta hora. Después la anoto.
+
+`facon.accion.abrir_caja`
+> La caja de reposición con la cinta entera y el facón en el cinto.
+Abrir la caja con el facón
+
+`facon.caja_abierta`
+Un tajo y la cinta se abrió. Mi viejo abría así las cajas de repuestos, sin mirar.
+
+`facon.sergio_guarda_eso`
+> Sergio, si Nico saca el facón en el shop con él cerca.
+Guardá eso, ¿querés?
 
 ### Radio y sintonías
 

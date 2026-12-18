@@ -437,6 +437,9 @@ func tomar(mano: RigidBody3D) -> bool:
 		return false
 	_sorbos += 1
 	j.sonido.play_fx("sorbo", mano.global_position)
+	# El vasito sube a la boca (objetos.gd). Si ya estaba subiendo, el sorbo cuenta igual.
+	if not j.objetos.sorbiendo():
+		j.objetos.tomar_sorbo(mano, .45, false, Callable(), Callable())
 	if _sorbos >= 3:
 		_llenar(false)
 		_decir(Copy.t("utileria.cafe.vacio"))

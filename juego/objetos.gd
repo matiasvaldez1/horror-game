@@ -39,6 +39,18 @@ const BOCA_INCLINA := .85
 ## Lo que cabecea y cierra el lente la cámara con el mate en la boca (grados).
 const CABECEO := 4.5
 const CIERRE := 2.0
+## Un vaso, una lata o una botella se toman de otra manera: el pico a los labios y el fondo levantado hacia
+## adelante, y la cabeza un poco para atrás (cabeceo negativo).
+const BOCA_TRAGO := Vector3(0, -.06, -.1)
+const TRAGO_INCLINA := 2.0
+const TRAGO_CABECEO := -3.5
+var _cabeceo := CABECEO
+## Lo recién agarrado viaja desde donde estaba hasta la mano (0 a 1), y lo pesado sube con esfuerzo:
+## `levante` arranca en 1 al agarrar y baja; la pose cae más cuanto más pesa (manos.peso).
+var _toma := 1.0
+var levante := 0.0
+## La mirada que sigue lo pesado: gira un poco detrás de la cámara (solo el giro, no el paso).
+var _giro_suave := Basis.IDENTITY
 var fase := ""
 var _fase_t := 0.0
 var _sostiene := 0.0
@@ -516,6 +528,11 @@ func agarrar(b: RigidBody3D):
 		b.collision_mask = 0
 	carga = -1.0
 	_soltar_lejos = 0.0
+	_toma = 0.0
+	levante = 1.0
+	_giro_suave = j.nico.cam.global_basis.orthonormalized()
+	if j.manos:
+		j.manos.al_agarrar(b)
 	j.sonido.play_fx("agarrar", b.global_position)
 
 
@@ -554,10 +571,32 @@ func soltar(con_cuidado := true):
 			get_tree().physics_frame.connect(_derecho_y_apoyado.bind(b), CONNECT_ONE_SHOT)
 		else:
 			# Lo demás baja hasta lo que tiene abajo con el giro que traía: el atado parado que caía
-			# quince centímetros se volcaba de canto y quedaba mirando para otro lado.
+			# quince centímetros se volcaba de canto y quedaba mirando para otro lado. Casi derecho (menos de
+			# 25°), se escuadra sobre la cara que tiene abajo: no queda de canto, temblando.
+			_escuadrar(b)
 			_apoyar(b, false)
 			get_tree().physics_frame.connect(_apoyado.bind(b), CONNECT_ONE_SHOT)
 		j.sonido.play_fx("soltar", b.global_position)
+	if j.manos:
+		j.manos.al_soltar(b, con_cuidado)
+
+
+## Escuadra lo que se deja casi apoyado sobre una cara: el eje que mira más hacia arriba queda vertical y
+## se conserva el rumbo. Torcido de más, se respeta el giro (lo acostado a propósito queda acostado).
+func _escuadrar(b: RigidBody3D):
+	var base := b.global_basis.orthonormalized()
+	var mejor := Vector3.UP
+	var cerca := -1.0
+	for eje: Vector3 in [base.x, base.y, base.z, -base.x, -base.y, -base.z]:
+		if eje.y > cerca:
+			cerca = eje.y
+			mejor = eje
+	if cerca < cos(deg_to_rad(25.0)) or cerca > .9999:
+		return
+	var nueva := Basis(Quaternion(mejor.normalized(), Vector3.UP)) * base
+	if _libre(b, b.global_position + Vector3.UP * .01):
+		b.global_basis = nueva.orthonormalized()
+		b.angular_velocity = Vector3.ZERO
 
 
 ## Las herramientas largas se llevan sin chocar y al soltarlas pueden quedar adentro de un mueble: la física
@@ -790,11 +829,14 @@ func _physics_process(dt: float):
 				_despiertos[b] = true
 	if mano:
 		_despiertos[mano] = true
-	for b: RigidBody3D in _despiertos.keys():
+	# Sin tipo en el recorrido: lo que se liberó mientras estaba despierto (el vasito que va al tacho) no se
+	# puede asignar a una variable tipada y cortaba el paso de física.
+	for n in _despiertos.keys():
 		# Lo que salió de la lista (las bolsas de basura las maneja tareas.gd) no se recorre.
-		if not is_instance_valid(b) or not _inicio.has(b):
-			_despiertos.erase(b)
+		if not is_instance_valid(n) or not _inicio.has(n):
+			_despiertos.erase(n)
 			continue
+		var b: RigidBody3D = n
 		if b.sleeping or b.freeze or not b.visible:
 			_despiertos.erase(b)
 			b.set_meta("v", Vector3.ZERO)
@@ -902,6 +944,10 @@ func _pose_mano() -> Transform3D:
 		var alto := d * tan(deg_to_rad(cam.fov * .5))
 		lado = -alto * .88
 		bajo = alto * .91
+	# Lo pesado cuelga más bajo y al agarrarlo cuesta levantarlo: arranca abajo y sube.
+	if j.manos and not es_mate:
+		var kilos: float = j.manos.peso(mano)
+		bajo += kilos * (.03 + .09 * smoothstep(0.0, 1.0, levante))
 	if _acercamiento > 0.0:
 		var t := smoothstep(0.0, 1.0, _acercamiento)
 		lado *= 1.0 - t
@@ -932,6 +978,10 @@ func _hacia_la_boca(cam: Camera3D, pose: Transform3D) -> Transform3D:
 	var desde := ojo.affine_inverse() * pose
 	var inclina := Basis(Vector3.RIGHT, BOCA_INCLINA) * Basis(Vector3.UP, -PI / 2)
 	var hasta := Transform3D(inclina, BOCA_PUNTA - inclina * PUNTA_BOMBILLA)
+	if is_instance_valid(_sorbo_de) and not _del_mate(_sorbo_de):
+		# El borde de arriba a los labios, el fondo inclinado hacia afuera.
+		inclina = Basis(Vector3.RIGHT, TRAGO_INCLINA)
+		hasta = Transform3D(inclina, BOCA_TRAGO - inclina * Vector3(0, _alto(_sorbo_de) * .5, 0))
 	var q := desde.basis.get_rotation_quaternion().slerp(hasta.basis.get_rotation_quaternion(), sorbo)
 	var lugar := desde.origin.lerp(hasta.origin, sorbo) + Vector3.UP * sin(PI * sorbo) * .03
 	lugar += Vector3(0, sin(_pulso * TAU * .55) * .0018, 0) * sorbo + Vector3(0, .004, .009) * _tiron
@@ -946,6 +996,7 @@ func tomar_sorbo(b: RigidBody3D, sostiene: float, ultimo: bool, al_tocar: Callab
 	fase = "subir"
 	_fase_t = 0.0
 	_sostiene = maxf(sostiene, .2)
+	_cabeceo = CABECEO if _del_mate(b) else TRAGO_CABECEO
 	_ultimo = ultimo
 	_sorbo_de = b
 	_al_tocar = al_tocar
@@ -1044,7 +1095,7 @@ func _animar_sorbo(dt: float):
 func _gesto():
 	var respira := (sin(_pulso * TAU * .55) * .0026 + sin(_pulso * 11.0) * .0007) * sorbo
 	j.nico.gesto = Vector3(
-		-deg_to_rad(CABECEO) * sorbo + respira - .012 * _tiron, sin(_pulso * TAU * .31) * .0015 * sorbo, CIERRE * sorbo
+		-deg_to_rad(_cabeceo) * sorbo + respira - .012 * _tiron, sin(_pulso * TAU * .31) * .0015 * sorbo, CIERRE * sorbo
 	)
 	j.nico.aplicar_gesto()
 
@@ -1087,6 +1138,9 @@ func _vista_para(b: RigidBody3D) -> Node3D:
 
 func _process(_dt: float):
 	_acercamiento = move_toward(_acercamiento, 1.0 if mirando else 0.0, _dt * 5.0)
+	_toma = move_toward(_toma, 1.0, _dt / .26)
+	if mano and j.manos:
+		levante = move_toward(levante, 0.0, _dt / lerpf(.3, .95, j.manos.peso(mano)))
 	_animar_sorbo(_dt)
 	_gesto()
 	if _vista_de != mano:
@@ -1098,10 +1152,22 @@ func _process(_dt: float):
 		_vista = _vista_para(mano)
 		_trabado = 0.0
 	var pose := _pose_mano()
+	# Lo pesado se queda un poco atrás cuando se gira la mirada: el giro de la cámara llega con demora.
+	var cam: Camera3D = j.nico.cam
+	var kilos: float = j.manos.peso(mano) if j.manos else 0.0
+	var giro := cam.global_basis.orthonormalized()
+	_giro_suave = _giro_suave.slerp(giro, 1.0 - exp(-_dt * lerpf(40.0, 9.0, kilos))).orthonormalized()
+	if kilos > 0.0 and sorbo == 0.0 and j.ui.modo == "":
+		pose = Transform3D(_giro_suave, cam.global_position) * (cam.global_transform.affine_inverse() * pose)
 	# Apoyado contra algo, la vista va volviendo al cuerpo: si no, se metería en la pared.
 	var meta := 0.0 if mano.get_contact_count() == 0 else 1.0
 	_trabado = move_toward(_trabado, meta, _dt * 8.0)
-	_vista.global_transform = pose.interpolate_with(mano.global_transform, _trabado)
+	pose = pose.interpolate_with(mano.global_transform, _trabado)
+	# Recién agarrado viene desde donde estaba: la mano lo trae, no aparece pegado a la cara.
+	if _toma < 1.0:
+		var sigue := lerpf(1.0 - exp(-_dt * 13.0), 1.0, smoothstep(.65, 1.0, _toma))
+		pose = _vista.global_transform.interpolate_with(pose, sigue)
+	_vista.global_transform = pose
 
 
 func _devolver_vista():
