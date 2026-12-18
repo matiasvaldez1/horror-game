@@ -3,6 +3,7 @@ extends Node3D
 ## sin ser atendido. La visita no ocupa el turno de un cliente de la trama.
 const Copy = preload("res://copy.gd")
 const Personas = preload("res://personas.gd")
+const Tramos = preload("res://tramos.gd")
 const LUIS := "vec_barrendero"
 const VEREDA := Vector3(45.75, 0., 77.1)
 var _canto := 3.5
@@ -42,7 +43,9 @@ func montar(juego):
 	rutinas.montar(j)
 	_fm = j.sonido.bucle("radio_chamame", self, -18., 1.8)
 	_fm.position = Vector3(70., 1.6, 50.22)
-	_casilla()
+	# El almanaque de la casilla de la báscula es de El Desvío: la casilla se va con su director.
+	if j.heredada:
+		_casilla()
 	_patio()
 	add_child(_hojas)
 	_hojas.hide()
@@ -50,14 +53,21 @@ func montar(juego):
 
 
 func _etapa(etapa: String):
+	if Tramos.existe(etapa):
+		fase(etapa if j.desvio.activo else "")
+		return
 	fase(etapa.trim_prefix("desvio_") if etapa.begins_with("desvio_") and j.desvio.activo else "")
 
 
 func fase(id: String):
 	visible = id != ""
 	_fm.stop()
-	calle.club(id in ["familia", "matrimonio", "clio", "ruben"])
-	_tender.visible = id in ["manana", "pueblo", "regreso", "siesta", "turno", "vial", "cartel"]
+	# «Ahora no» pregunta por tramo: si es de día lo dice el aspecto de luz de la tabla. La garita con el
+	# pasajero y la visita del micro son de El Desvío: en la campaña nueva los trae cada día.
+	var por_tramo := Tramos.existe(id)
+	var de_dia: bool = por_tramo and Tramos.rasgo(id, "luz") in ["tarde", "atardecer"]
+	calle.club(not de_dia if por_tramo else id in ["familia", "matrimonio", "clio", "ruben"])
+	_tender.visible = de_dia or id in ["manana", "pueblo", "regreso", "siesta", "turno", "vial", "cartel"]
 	if not _tender.visible:
 		_retirar()
 	_silueta.hide()
@@ -81,7 +91,7 @@ func fase(id: String):
 	if not _tender.visible:
 		j.gente.ocultar("vec_lito")
 	picadito.dia(_tender.visible)
-	calle.dia(id in ["manana", "pueblo", "regreso", "siesta", "turno"])
+	calle.dia(de_dia or id in ["manana", "pueblo", "regreso", "siesta", "turno"])
 	rutinas.fase(id)
 	_pregunta = false
 	_saludo = false

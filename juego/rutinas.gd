@@ -7,6 +7,7 @@ extends Node3D
 const Copy = preload("res://copy.gd")
 const Personas = preload("res://personas.gd")
 const Charlas = preload("res://charlas.gd")
+const Tramos = preload("res://tramos.gd")
 const CACHO := "vec_borracho"
 ## Dónde está Cacho en cada tramo. Fuera de la tabla duerme la mona y no se lo ve.
 const AGENDA := {
@@ -23,6 +24,9 @@ const AGENDA := {
 	"clio": "club",
 	"ruben": "club",
 }
+## En «Ahora no» la agenda es la misma los cinco días y va por el aspecto de luz del tramo (Tramos): a la
+## tarde en la plaza, al caer el sol en la garita y de noche en el club. Tarde, con niebla o sin luz, no está.
+const AGENDA_LUZ := {"tarde": "plaza", "atardecer": "garita", "tormenta": "garita", "noche": "club"}
 ## [dónde se para, hacia dónde mira]. La plaza, al lado del banco del abuelo; la garita, al reparo del
 ## lado de la estación; el club, junto a Tito.
 const LUGARES := {
@@ -241,7 +245,7 @@ func montar(juego):
 ## La vida del pueblo cambia de tramo (lo llama desvio_vida.fase).
 func fase(id: String):
 	fase_actual = id
-	lugar = AGENDA.get(id, "")
+	lugar = AGENDA_LUZ.get(Tramos.rasgo(id, "luz"), "") if Tramos.existe(id) else AGENDA.get(id, "")
 	activo = {}
 	linea = 0
 	if cacho:
@@ -570,7 +574,7 @@ func elegir(id: String, i: int):
 	var tema: Array = temas[id][n]
 	d.datos["rutina_" + id] = int(d.datos.get("rutina_" + id, 0)) | (1 << n)
 	if tema[4] != "":
-		d.datos["nota_" + tema[4]] = d.HORAS.get(d.fase, "*")
+		d.datos["nota_" + tema[4]] = d.HORAS.get(d.fase, "*") if j.heredada else j.hud.reloj.text
 		# Lo importante también queda en Conversaciones, con el nombre de quien lo dijo.
 		Charlas.agregar(d, "rumor." + tema[4], nombre(id))
 	d.guardar()
