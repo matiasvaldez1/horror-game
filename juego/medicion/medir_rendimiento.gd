@@ -14,7 +14,8 @@ extends SceneTree
 ## Memoria: `memoria_mb` (estática de Godot), `objetos`, `huerfanos` (nodos fuera del árbol), `reproductores`
 ## (fuentes de audio) y `rigidos` (RigidBody3D) por vista.
 ## Con --presupuesto sale con código 1 si alguna vista pasa los topes de PRESUPUESTO, si un tirón pasa
-## TIRON_MAX o si el peor cuadro de un cambio de etapa pasa ETAPA_MAX.
+## TIRON_MAX, si el peor cuadro de un cambio de etapa pasa ETAPA_MAX o si una carga de día pasa
+## CARGA_DIA_MAX (ver _carga_dia()).
 ## Orden: carga y portada; Empezar como lo elige el jugador (con su pantalla de carga y el precalentado de
 ## preparar_entrada); barrido de las 23 etapas (como las salta el panel F1, con la historia corriendo: lo
 ## que compila en pleno juego aparece acá); se recarga la escena y se miden las vistas en modo Explorar;
@@ -48,6 +49,12 @@ const PRESUPUESTO := {
 const ETAPA_MAX := 50.0
 ## Segundos que se mira cada etapa después de entrar.
 const ETAPA_SEGUNDOS := 1.2
+## Segundos que el juego puede quedar congelado en una carga de día, detrás de la placa del día (rearmar
+## la estación y recorrer miradores y ánimos): la llamada que la arranca más cada cuadro de más de
+## ETAPA_MAX. No es una entrada de etapa: ETAPA_MAX rige desde que la placa se va.
+const CARGA_DIA_MAX := 1.5
+## Una marca de carga de día que sigue puesta pasado este tiempo se da por colgada.
+const PLACA_MAX := 8.0
 ## Ningún cambio de etapa puede congelar más que esto, sumando la llamada y los dos cuadros que siguen
 ## (el salto de las 03:12 llegaba a ~185 ms: 70 de armado y 115 de compilar un sombreador).
 const TIRON_MAX := 60.0
@@ -444,24 +451,70 @@ func etapas():
 	for i in Ruta.ESCENAS.size():
 		var id: String = Ruta.ESCENAS[i][0]
 		await process_frame
+		# Una marca de carga de día que quedó de antes no es de esta entrada.
+		_carga_dia()
 		var t0 := Time.get_ticks_usec()
 		Ruta.iniciar(j, i, true, false)
 		var antes := Time.get_ticks_usec()
 		var llamada := (antes - t0) / 1000.0
 		var peor := 0.0
 		var fin := t0 + int(ETAPA_SEGUNDOS * 1e6)
+		# Lo que pasa detrás de la placa del día se mide aparte: la llamada, si la carga arrancó ahí, y
+		# cada cuadro hasta que la placa se va. El segundo de la etapa se cuenta desde ese momento.
+		var hubo_carga := _carga_dia()
+		var carga := llamada if hubo_carga else 0.0
+		var placa := carga
+		var peor_carga := 0.0
 		while Time.get_ticks_usec() < fin:
 			await process_frame
 			var ahora := Time.get_ticks_usec()
-			peor = maxf(peor, (ahora - antes) / 1000.0)
+			var ms := (ahora - antes) / 1000.0
 			antes = ahora
+			if _carga_dia() and placa < PLACA_MAX * 1000.0:
+				hubo_carga = true
+				placa += ms
+				if ms > ETAPA_MAX:
+					carga += ms
+				peor_carga = maxf(peor_carga, ms)
+				fin = ahora + int(ETAPA_SEGUNDOS * 1e6)
+			else:
+				peor = maxf(peor, ms)
 		peor_total = maxf(peor_total, peor)
 		print("  etapa %-12s llamada %6.1f ms   peor cuadro %6.1f ms" % [id, llamada, peor])
 		filas.append({"vista": "etapa " + id, "ms": llamada, "peor": peor})
 		if peor > ETAPA_MAX:
 			excedidos.append("etapa %s: peor cuadro %.1f ms > %.0f" % [id, peor, ETAPA_MAX])
+		if hubo_carga:
+			print(
+				(
+					"  carga de día %-12s congelado %6.0f ms   peor cuadro %6.1f ms   placa %6.0f ms"
+					% [id, carga, peor_carga, placa]
+				)
+			)
+			filas.append({"vista": "carga_dia " + id, "ms": carga, "peor": peor_carga})
+			if carga > CARGA_DIA_MAX * 1000.0:
+				excedidos.append("carga de día %s: %.0f ms > %.0f" % [id, carga, CARGA_DIA_MAX * 1000.0])
+			if placa >= PLACA_MAX * 1000.0:
+				excedidos.append("carga de día %s: la marca sigue puesta a los %.0f s" % [id, PLACA_MAX])
 	process_frame.disconnect(despausar)
 	print("  etapas: peor cuadro de todas %.1f ms" % peor_total)
+
+
+## Carga de día: detrás de la placa del día el director rearma la estación y puede recorrer miradores y
+## ánimos. El director la marca en el árbol, como las rutas de guardado de las pruebas:
+##   get_tree().set_meta(&"carga_dia", true)    al empezar a rearmar, con la placa ya puesta
+##   get_tree().set_meta(&"carga_dia", false)   cuando la placa se va
+## Devuelve si el cuadro que termina pasó detrás de la placa: la carga sigue, o empezó y terminó desde la
+## última consulta (una carga que entra entera en una llamada también cuenta). etapas() no compara esos
+## cuadros con ETAPA_MAX: anota `carga_dia <etapa>` con lo que el juego estuvo congelado (la llamada más
+## los cuadros de más de ETAPA_MAX; el rato que la placa queda quieta para leerla no es carga) y lo
+## compara con CARGA_DIA_MAX. Sin marca, etapas() mide como siempre.
+func _carga_dia() -> bool:
+	if not has_meta(&"carga_dia"):
+		return false
+	if not get_meta(&"carga_dia"):
+		remove_meta(&"carga_dia")
+	return true
 
 
 ## Cuántas luces hay prendidas y cuántas proyectan sombra: en Compatibility cada luz que toca una malla
