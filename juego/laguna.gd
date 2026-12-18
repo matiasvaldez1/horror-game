@@ -42,6 +42,9 @@ const RECOGE := 1.5
 const MUESTRA := 2.2
 const AGUA_DIA := Color("#2f3d37")
 const AGUA_NOCHE := Color("#0b0f10")
+## Lo que el agua devuelve del cielo a ras de la superficie.
+const CIELO_DIA := Color("#8ea4b3")
+const CIELO_NOCHE := Color("#23222e")
 const MADERA := "#6d5a45"
 const TABLA := "#7d6a52"
 const CHAPA := "#6f7066"
@@ -228,7 +231,9 @@ func _armar_agua() -> void:
 			st.add_vertex(Vector3(q.x, NIVEL, q.y))
 	var sh := Shader.new()
 	sh.code = """shader_type spatial;
+render_mode cull_disabled;
 uniform vec3 color : source_color = vec3(0.18, 0.24, 0.21);
+uniform vec3 cielo : source_color = vec3(0.5, 0.6, 0.68);
 uniform float quieta = 0.0;
 varying vec3 mundo;
 void vertex() {
@@ -243,7 +248,9 @@ void fragment() {
 		1.0,
 		(cos(p.y * 1.6 + t * 0.7) * 0.05 + sin(p.x * 3.3 + t * 1.6) * 0.025) * fuerza);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(n), 0.0)).xyz);
-	ALBEDO = color;
+	// Sin reflejos de verdad: a ras del agua se ve el cielo, y las ondas lo cortan en franjas.
+	float rasante = pow(1.0 - clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0), 3.0);
+	ALBEDO = mix(color, cielo, rasante * 0.75);
 	ROUGHNESS = 0.07;
 	METALLIC = 0.15;
 	SPECULAR = 0.6;
@@ -1103,6 +1110,7 @@ func _ambiente(dt: float, n: Vector3, cerca: bool) -> void:
 	if activo:
 		_agua_mat.set_shader_parameter("color", AGUA_DIA.lerp(AGUA_NOCHE, noche))
 		_agua_mat.set_shader_parameter("quieta", noche)
+		_agua_mat.set_shader_parameter("cielo", CIELO_DIA.lerp(CIELO_NOCHE, noche))
 		_niebla_mat.albedo_color.a = .13 * noche
 		for k in _niebla.size():
 			var m := _niebla[k]

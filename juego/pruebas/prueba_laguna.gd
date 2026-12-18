@@ -337,9 +337,6 @@ func ejecutar():
 	verificar(sacadas.size() <= 4, "la llave sale en menos de cinco lances (%d)" % sacadas.size())
 	verificar(j.lectura == "laguna_llave", "la llave se mira de cerca")
 	verificar(lag.hallados().size() == 1 and lag.hallados()[0][0] == "llave", "la llave queda en la partida")
-	if grafica:
-		await cuadros(10)
-		await foto("llave_lectura", Vector3.INF, Vector3.INF)
 	j.cerrar()
 	await cuadros(4)
 	verificar(j.lectura == "" and lag.fase == "", "al bajar la llave, Nico sigue sentado con la caña")
@@ -446,17 +443,19 @@ func ejecutar():
 	quit(1 if fallos else 0)
 
 
-## Guarda una captura. Con `desde` en INF no mueve a Nico; con `hacia` en INF no cambia la mirada.
+## Guarda una captura. Con `desde` en INF no mueve a Nico; con `hacia` en INF mira el agua desde el cajón.
 func foto(nombre: String, desde: Vector3, hacia: Vector3):
 	if desde != Vector3.INF:
 		await pararse(Vector3(desde.x, 0, desde.z))
 		j.nico.cam.position.y = desde.y
-	if hacia != Vector3.INF:
-		mirar_a(hacia)
+	# Con ventana, el mouse de verdad mueve la mirada: se la vuelve a poner en cada cuadro.
+	var mira := hacia if hacia != Vector3.INF else Vector3(lag.MUELLE_X, lag.PISO + .6, lag.fin + 3.0)
 	for i in 20:
+		mirar_a(mira)
 		if lag.fase == "espera":
 			lag._espera = maxf(lag._espera, 5.0)
 		await process_frame
+	mirar_a(mira)
 	await RenderingServer.frame_post_draw
 	var img: Image = j.vista.get_texture().get_image()
 	img.resize(1152, 648, Image.INTERPOLATE_BILINEAR)
