@@ -43,7 +43,7 @@ func comprobar_pausa(fecha: String, rescate: String):
 		if l is Label and l.text.begins_with(fecha):
 			marca = true
 	verificar(marca, "fecha de la cámara " + fecha)
-	verificar(j.hud.boton_caja.text == rescate.to_upper(), "destino de rescate")
+	verificar(j.hud.boton_caja.text == rescate, "destino de rescate")
 
 
 func ejecutar():

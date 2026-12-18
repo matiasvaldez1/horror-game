@@ -77,7 +77,7 @@ func ejecutar():
 	var marca := buscar(j.ui.base, "LogoMadrugada") as Label
 	verificar(j.ui.modo == "inicio" and marca and marca.text == Copy.t("portada.marca"), "marca en la portada")
 	verificar(Copy.t("menu.episodio") in textos(j.ui.base), "episodio en portada")
-	verificar(j.ui.botones[0].text == Copy.t("menu.empezar").to_upper(), "acción principal")
+	verificar(j.ui.botones[0].text == Copy.t("menu.empezar"), "acción principal")
 	verificar(j.ui.botones[0].get_meta(&"seleccionado", false), "cursor inicial")
 	tecla(KEY_DOWN)
 	verificar(
@@ -140,10 +140,7 @@ func ejecutar():
 	var menu: Control = j.hud.menu
 	verificar(buscar(menu, "TituloPausa") != null, "título en la pausa")
 	verificar(buscar(menu, "SubtituloPausa") != null, "turno y hora")
-	verificar(
-		j.hud.boton_creditos and j.hud.boton_creditos.text == Copy.t("creditos.pausa").to_upper(),
-		"créditos en la pausa"
-	)
+	verificar(j.hud.boton_creditos and j.hud.boton_creditos.text == Copy.t("creditos.pausa"), "créditos en la pausa")
 	j.hud.boton_creditos.pressed.emit()
 	await process_frame
 	verificar(is_instance_valid(j.hud.creditos_pausa), "abrir créditos desde la pausa")

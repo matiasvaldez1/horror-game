@@ -1,4 +1,4 @@
-"""Generar únicamente el paisaje rural, la cortina de la FM y los controles del título."""
+"""Generar únicamente el paisaje rural y la cortina de la FM. Los sonidos del título están en sonidos_menu.py."""
 import array
 import random
 import sys
@@ -123,19 +123,7 @@ def emisora():
     grabar('radio_pampa_parte', 5.2, cortina)
 
 
-def mando():
-    def tecla(t):
-        return (ruido()*.54+seno(804,t)+.6*seno(1810,t))*exp(-120*t) if t>=0 else 0.
-    grabar('inicio_perilla', .065, lambda t: tecla(t)+.26*tecla(t-.014))
-    grabar('inicio_aceptar', .165, lambda t: tecla(t*.65)+.63*tecla((t-.054)*.86))
-    nieve = banda(700,4200)
-    grabar('inicio_tubo', .88, lambda t:
-           .8*tecla(t*.4)+.35*tecla(t-.032)+.32*seno(100,t)*exp(-6*t)+
-           .26*nieve()*pulso(t-.036,.04,.8,.53)+.014*seno(5010,t)*pulso(t,.23,.8,.34))
-
-
 if __name__ == '__main__':
     corral()
     placa()
     emisora()
-    mando()

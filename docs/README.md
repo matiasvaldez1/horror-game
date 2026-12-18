@@ -32,7 +32,11 @@ Seguí la [guía de exportación desde Windows o macOS](windows/Desarrollo.md#re
 
 ## Sonidos de la 2.8
 
-Los WAV están incluidos. Para rehacer el paisaje y el menú, ejecutá `python3 herramientas/sonidos28.py` desde la raíz. El pregón y la bocina se regeneran con `python3 herramientas/pregon.py` y requieren FFmpeg en el PATH y el paquete de Python `espeakng-loader`. La frase del parlante está en ese generador. Después de regenerar, volvé a importar el proyecto antes de exportarlo.
+Los WAV están incluidos. Para rehacer el paisaje, ejecutá `python3 herramientas/sonidos28.py` desde la raíz (los sonidos de la portada y de los menús se rehacen con `python3 herramientas/sonidos_menu.py`). El pregón y la bocina se regeneran con `python3 herramientas/pregon.py` y requieren FFmpeg en el PATH y el paquete de Python `espeakng-loader`. La frase del parlante está en ese generador. Después de regenerar, volvé a importar el proyecto antes de exportarlo.
+
+## Menús de la 3.0
+
+La portada, la pausa, Ajustes, los créditos, la carga y la presentación del episodio comparten un estilo: texto sobre el fondo, una serif (EB Garamond) y un solo color, sin cajas. Las reglas, las referencias miradas y los sonidos nuevos están en [Menús, presentación e identidad sonora](diseno/UI-3.0.md); el código, en [menu_estilo.gd](../juego/menu_estilo.gd). Pruebas: `python3 herramientas/verificar_demo.py --solo prueba_menu prueba_marca prueba_ajustes`. Capturas de antes y después en [capturas/3.0/menu/](../capturas/3.0/menu/).
 
 ## Paisaje sonoro de la 3.0
 
@@ -79,6 +83,6 @@ Prueba: `python3 herramientas/verificar_demo.py --solo prueba_caserio` (con vent
 
 ## Ambientación
 
-[Nico](diseno/NICO.md) · [Guion de la 3.0](diseno/GUION-3.0.md) **(spoilers)** · [Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)
+[Nico](diseno/NICO.md) · [Guion de la 3.0](diseno/GUION-3.0.md) **(spoilers)** · [Menús](diseno/UI-3.0.md) · [Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)
 
 [Volver al README principal](../README.md)
