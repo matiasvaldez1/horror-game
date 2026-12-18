@@ -27,6 +27,31 @@ const HORAS := {
 	"salida": ["0c172a", "223448", "8a9ec0", "ccddff", .31, 0., -19, -220, .95, .91, 1., 1.],
 	"amanecer": ["52678a", "f2ac82", "bcb8d4", "ffb971", .63, .68, 6, -269, .52, .06, .68, .13],
 }
+const Tramos = preload("res://tramos.gd")
+## Los ocho aspectos de «Ahora no», con las columnas de HORAS. La campaña nueva no nombra horas: cada
+## tramo pide su aspecto por la tabla (Tramos, columna «luz»). Valores de partida, sacados de la hora más
+## parecida: los ajusta el paquete de la luz.
+const ASPECTOS := {
+	"tarde": ["577ca9", "dfa98f", "bcc9e0", "ffa37c", .72, 1.36, 45, -58, .36, 0., 0., 0.],
+	"atardecer": ["48446b", "f47d4e", "aba8c7", "ff8c45", .54, .97, 7, -83, .63, 0., 0., .64],
+	"tormenta": ["111d33", "324357", "90a0c8", "bbcbff", .35, 0., -8, -94, .9, .8, 1., 1.],
+	"noche": ["0d162b", "22354b", "8799bd", "ccddff", .32, 0., -14, -95, .6, 0., .3, 1.],
+	"noche_cerrada": ["0c1424", "20354a", "90a6c8", "ccddff", .32, 0., -24, -100, .7, 0., .3, 1.],
+	"niebla": ["0a1325", "24394e", "96abd4", "ccddff", .34, 0., -26, -180, .96, 0., .5, 1.],
+	"corte": ["0d162b", "22354b", "8799bd", "ccddff", .32, 0., -14, -95, .6, 0., .3, 1.],
+	"apagon": ["091123", "1c2d42", "889abf", "ccddff", .29, 0., -20, -215, .98, 0., .3, 0.],
+}
+## Cuánto de noche tiene la imagen en cada aspecto, de 0 a 1.
+const NOCHE := {
+	"tarde": 0.,
+	"atardecer": 0.,
+	"tormenta": .64,
+	"noche": 1.,
+	"noche_cerrada": 1.,
+	"niebla": 1.,
+	"corte": 1.,
+	"apagon": 1.
+}
 const FUNDIDO := 12.0
 const CIELO := """shader_type sky;
 uniform sampler2D ruido : repeat_enable, filter_linear_mipmap;
@@ -90,6 +115,8 @@ var _inicio: Array
 var _actual: Array
 var _tiempo := 0.0
 var _siguiente: Array
+## La fila en curso: de HORAS (El Desvío) o de ASPECTOS («Ahora no»).
+var _valores: Array
 var _alumbrado := -1.
 # x: mezcla de sodio y tubo verde. y: textura de cinta durante el asedio.
 var _aspecto := Vector2.ZERO
@@ -237,8 +264,9 @@ func fase(id: String, instantaneo := false):
 		if etapa != "":
 			_apagar()
 		return
-	if not HORAS.has(id):
-		push_warning("Hora desconocida de El desvío: " + id)
+	var por_tramo := Tramos.existe(id)
+	if not por_tramo and not HORAS.has(id):
+		push_error("Luz: no hay hora ni tramo " + id)
 		return
 	if etapa == "":
 		_activar()
@@ -247,20 +275,29 @@ func fase(id: String, instantaneo := false):
 		return
 	etapa = id
 	_desde = _aspecto
-	var noche := smoothstep(.0, .72, HORAS[id][9])
-	if id == "familia":
-		noche = .2
-	elif id == "matrimonio":
-		noche = .64
-	elif id == "amanecer":
-		noche = 0.
-	var cinta := 1. if id in ["amenaza", "decision"] else (.42 if id == "salida" else 0.)
-	_destino = Vector2(noche, cinta)
-	var ids := HORAS.keys()
-	_siguiente = HORAS[ids[mini(ids.find(id) + 1, ids.size() - 1)]]
+	if por_tramo:
+		# «Ahora no»: el aspecto del tramo. El cielo deriva hacia el del tramo que sigue en el día.
+		var aspecto: String = Tramos.rasgo(id, "luz")
+		_valores = ASPECTOS[aspecto]
+		var proximo: String = Tramos.siguiente(id)
+		_siguiente = ASPECTOS[Tramos.rasgo(proximo, "luz")] if proximo != "" else _valores
+		_destino = Vector2(NOCHE[aspecto], 0.)
+	else:
+		_valores = HORAS[id]
+		var noche := smoothstep(.0, .72, HORAS[id][9])
+		if id == "familia":
+			noche = .2
+		elif id == "matrimonio":
+			noche = .64
+		elif id == "amanecer":
+			noche = 0.
+		var cinta := 1. if id in ["amenaza", "decision"] else (.42 if id == "salida" else 0.)
+		_destino = Vector2(noche, cinta)
+		var ids := HORAS.keys()
+		_siguiente = HORAS[ids[mini(ids.find(id) + 1, ids.size() - 1)]]
 	_inicio = _actual.duplicate()
 	_tiempo = FUNDIDO if instantaneo else 0.
-	_clima.rayos_automaticos = HORAS[id][9] >= .7
+	_clima.rayos_automaticos = _valores[9] >= .7
 	if not _clima.rayos_automaticos:
 		_clima._pendientes.clear()
 		_clima._pulsos.clear()
@@ -279,7 +316,7 @@ func _process(dt: float):
 		return
 	var antes := _tiempo
 	_tiempo += dt
-	var valores: Array = HORAS[etapa]
+	var valores: Array = _valores
 	_aspecto = _desde.lerp(_destino, smoothstep(0., FUNDIDO, _tiempo))
 	if _tiempo < FUNDIDO:
 		_actual = _mezcla(_inicio, valores, smoothstep(0., FUNDIDO, _tiempo))
