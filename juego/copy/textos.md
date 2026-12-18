@@ -1875,6 +1875,54 @@ Colgar.
 `telefono.movil_en_camino`
 Ya les di el número del portón. ¿Cuánto pueden tardar desde El Tala?
 
+### De noche, sin dueño
+
+> Acontecimientos espontáneos (desvio_espontaneos.gd), de las 19:46 a las 02:00. Cada partida trae algunos, en distinto orden. Ninguno se explica: cada uno se puede leer como Beto, como el pasado de Nico o como paranoia, y todos tienen una causa posible en el mundo.
+
+> La llamada muda: suena el Nokio con «Número privado», entre las 21:35 y las 23:35, si hay señal.
+`noche.muda_linea`
+…
+
+`noche.muda_corta`
+Nadie. Del otro lado, viento, igual al de acá afuera. Algo que podía ser una respiración o la línea.
+Dije «hola» una vez más y cortaron.
+
+> El aullido. Lejos, del lado de las sierras. Después se calla el campo. Si Nico oyó a Cacho o a los de la plaza, piensa en ellos.
+`noche.aullido_piensa`
+Eso no fue un perro. O sí. Qué sé yo cómo aúlla un perro en el campo.
+
+`noche.aullido_cacho`
+Cacho dice lobo. El de la plaza dice perro. Yo soy de Sarandí: para mí todo lo que aúlla es un perro.
+
+`noche.aullido_otra_vez`
+Otra vez, para el lado de las sierras. Después, nada. Ni los grillos.
+
+> Nico se frena en el playón y suena un paso más, atrás. El alero hace eco.
+`noche.pisada_piensa`
+Me paré y sonó un paso más. El eco del techo del playón. Tiene que ser el eco.
+
+> Fumando en la silla de afuera: se calla todo y, al rato, una pisada en el ripio.
+`noche.pucho_silencio`
+Se calló todo. Los grillos, la ruta, los perros. Todo junto, como cuando alguien entra a una pieza.
+
+`noche.pucho_vuelve`
+Una pisada en el ripio, atrás. Una sola. Cambió el viento, nada más. Terminé el pucho igual.
+
+> Con un relámpago, las vacas del molino miran todas a un punto a espaldas de Nico.
+`noche.vacas_piensa`
+Con el relámpago las vi: las vacas del molino, todas paradas, mirando para acá. Para atrás mío.
+
+> Un camión frena frente a la estación y alguien grita desde la cabina. Osvaldo hacía la 8: puede ser un compañero del padre.
+`noche.conocido_grito`
+Un camión baja un cambio frente a la estación. Desde la cabina, a los gritos: «¡Eh, Nicolás! ¡Saludos al Osvaldo!»
+
+`noche.conocido_piensa`
+Mi viejo hizo la 8 veinte años. Cualquiera de esos lo conocía. Lo que no sé es cómo me reconoció a mí, de noche y de espaldas.
+
+> El viento en la chapa del alero, o alguien atrás del local.
+`noche.silbido_piensa`
+Alguien silba atrás del local. Lo que silbaba mi viejo cuando cargaba gasoil. Es el viento en la chapa del alero. Es el viento.
+
 ## Madrugada
 
 ### 00:10 · Volver al cruce
@@ -6043,6 +6091,34 @@ Al del auto azul le pedí que avisara en el destacamento. Le tendría que haber 
 
 `libreta.amanecer`
 Me quedó la tinta en el canto de la mano. Me la saqué con jabón y me volví a manchar al abrir el libro.
+
+> Lo que pasó de noche sin dueño (desvio_espontaneos.gd). Solo lo que le pasó en esta partida.
+`noche.nota_conocido`
+Un camionero me gritó «saludos al Osvaldo». El viejo murió hace casi cinco años. Por ahí no se enteró.
+
+`noche.nota_aullido`
+Algo aulló para el lado de las sierras. Escribí «lobo» y lo taché. Perro. Zorro. Qué sé yo.
+
+`noche.nota_aullido_dos`
+Lo volví a oír a la madrugada. Después no se oyó nada, ni un grillo.
+
+`noche.nota_pisada`
+En el playón, un paso después del mío. Caminé y me paré dos veces más. No lo hizo más.
+
+`noche.nota_pucho`
+Fumando afuera se calló el campo de golpe. Una pisada atrás. Tardé en darme vuelta y no sé por qué.
+
+`noche.nota_vacas`
+Las vacas del molino miraban para atrás mío. Me di vuelta y nada. Un zorro, diría cualquiera de acá.
+
+`noche.nota_silbido`
+Silbaban la que silbaba el viejo. El alero de chapa silba con el viento. Lo anoto para acordarme de que es el alero.
+
+`noche.nota_muda`
+Otro privado, de noche. No habló nadie. Se oía viento, como el de acá. Esta vez no era una ruta.
+
+`noche.nota_muda_perdida`
+Una perdida de un privado a la noche. Por ahí Rocío. Por ahí no.
 
 ### Conversaciones · lo que anota Nico de cada charla
 

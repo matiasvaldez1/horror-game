@@ -38,6 +38,8 @@ var _visto := 0.0
 var extra = preload("res://desvio_terror26.gd").new()
 var contexto = preload("res://desvio_sobresaltos.gd").new()
 var contragolpe = preload("res://desvio_contragolpe.gd").new()
+## Lo que pasa de noche sin que nadie lo mande (aullido, silencios, la llamada muda…).
+var espontaneos = preload("res://desvio_espontaneos.gd").new()
 var _grasa: MeshInstance3D
 var _linea := 0.
 var _cuelga := 0.
@@ -79,6 +81,7 @@ func montar(juego):
 	_bocina.max_distance = 125.0
 	add_child(_bocina)
 	extra.montar(self)
+	espontaneos.montar(self)
 	_marcar_manubrio()
 
 
@@ -159,6 +162,7 @@ func fase(id: String, retoma := false):
 	set_process(false)
 	etapa = id
 	extra.fase(id)
+	espontaneos.fase(id)
 	_tiempo = 0.0
 	_bocina.stop()
 	_bocina.position = CRUCE
@@ -348,6 +352,7 @@ func avanzar(dt: float):
 		return
 	extra.avanzar(dt)
 	contexto.animar(j, dt)
+	espontaneos.avanzar(dt)
 	if _cuelga > 0.:
 		_cuelga -= dt
 		if _cuelga <= 0.:
