@@ -493,22 +493,50 @@ function medir(id, bucle) {
   return { fila, x }
 }
 
+// Los dB de cada capa y lo que suena en cada estado, leídos de juego/musica.gd: una sola tabla de niveles.
+function mezcla() {
+  const gd = readFileSync(new URL('../juego/musica.gd', import.meta.url), 'utf8')
+  const tabla = nombre => gd.slice(gd.indexOf('const ' + nombre + ' := {'), gd.indexOf('\n}', gd.indexOf('const ' + nombre + ' := {')))
+  const gain = {}, estados = {}
+  for (const [, id, db] of tabla('GAIN').matchAll(/"(\w+)": (-?[\d.]+)/g)) gain[id] = +db
+  for (const [, id, lista] of tabla('ESTADOS').matchAll(/"(\w+)": \[([^\]]+)\]/g)) estados[id] = lista.split(',').map(Number)
+  return { gain, estados }
+}
+
 function analizar() {
   const col = (v, n = 7, d = 1) => (typeof v === 'number' ? v.toFixed(d) : String(v)).padStart(n)
-  const cabecera = 'capa'.padEnd(26) + ' muestras   seg    RMS   pico |' + BANDAS.map(b => col(b[0], 6, 0)).join('') + ' | costura'
+  const cabecera = 'capa'.padEnd(26) + ' muestras   seg    RMS   pico  juego |' + BANDAS.map(b => col(b[0], 6, 0)).join('') + ' | costura'
+  const { gain, estados } = mezcla()
+  const filas = {}
   let mal = 0
   for (const [grupo, g] of Object.entries(GRUPOS)) {
     console.log('\n' + grupo.toUpperCase() + '  ·  ' + g.muestras + ' muestras, pulso de ' + g.pulso)
     console.log(cabecera)
-    const suma = new Float64Array(g.muestras)
     for (const id of g.capas) {
       const { fila, x } = medir(id, true)
       const ok = fila.muestras === g.muestras && fila.hz === HZ && fila.canales === 1 && fila.costura[0] <= 1 && fila.costura[1] <= 1
       mal += ok ? 0 : 1
-      console.log(id.padEnd(26) + col(fila.muestras, 9, 0) + col(fila.segundos, 6, 2) + col(fila.rms) + col(fila.pico) + ' |'
-        + fila.bandas.map(v => col(v, 6, 0)).join('') + ' | ' + fila.costura.map(v => v.toFixed(2)).join(' ') + (ok ? '' : '  MAL'))
-      for (let i = 0; i < x.length && i < suma.length; i++) suma[i] += x[i]
+      filas[id] = fila
+      console.log(id.padEnd(26) + col(fila.muestras, 9, 0) + col(fila.segundos, 6, 2) + col(fila.rms) + col(fila.pico)
+        + col(fila.rms + gain[id]) + ' |' + fila.bandas.map(v => col(v, 6, 0)).join('') + ' | '
+        + fila.costura.map(v => v.toFixed(2)).join(' ') + (ok ? '' : '  MAL'))
     }
+  }
+  // Cada estado entero, en dBFS antes del bus: el total y por banda (la respiración vive de 500 Hz a 4 kHz).
+  console.log('\nESTADOS  ·  dBFS en juego, antes del bus')
+  console.log('estado'.padEnd(26) + '  total |' + BANDAS.map(b => col(b[0], 6, 0)).join(''))
+  const todos = { 'tensión 1': [GRUPOS.tension.capas, [1, 1, 1, 1]] }
+  for (const e in estados) todos[e] = [GRUPOS.persecucion.capas, estados[e]]
+  for (const [nombre, [capas, niveles]] of Object.entries(todos)) {
+    let total = 0
+    const porBanda = new Float64Array(BANDAS.length)
+    capas.forEach((id, i) => {
+      if (!niveles[i]) return
+      const db = gain[id] + 20 * Math.log10(niveles[i])
+      total += 10 ** ((filas[id].rms + db) / 10)
+      filas[id].bandas.forEach((v, b) => { porBanda[b] += 10 ** ((v + db) / 10) })
+    })
+    console.log(nombre.padEnd(26) + col(10 * Math.log10(total)) + ' |' + Array.from(porBanda, v => col(10 * Math.log10(v), 6, 0)).join(''))
   }
   const P = GRUPOS.persecucion, T = GRUPOS.tension
   console.log('\nGRILLA  ·  lo que suena después de cada punto contra lo de antes (más de 2 es que cae en el pulso)')
@@ -517,7 +545,7 @@ function analizar() {
     ['persecucion_ostinato', P.pulso / 4, P.muestras]]) {
     const c = contraste(leer(id).x, paso, total)
     mal += c > 2 ? 0 : 1
-    console.log(id.padEnd(26) + col(c, 8, 1) + (c > 2 ? '' : '  MAL'))
+    console.log(id.padEnd(26) + col(Math.min(c, 999), 8, 1) + (c > 2 ? '' : '  MAL'))
   }
   console.log('\nPIEZAS')
   console.log(cabecera.replace(' | costura', ' | arranque y cola'))
@@ -529,8 +557,8 @@ function analizar() {
     for (let i = 0; i < v; i++) { entra = Math.max(entra, Math.abs(x[i])); sale = Math.max(sale, Math.abs(x[x.length - 1 - i])) }
     const ok = sale < .01
     mal += ok ? 0 : 1
-    console.log(id.padEnd(26) + col(fila.muestras, 9, 0) + col(fila.segundos, 6, 2) + col(fila.rms) + col(fila.pico) + ' |'
-      + fila.bandas.map(v => col(v, 6, 0)).join('') + ' | ' + (20 * Math.log10(entra + 1e-9)).toFixed(0) + ' dB, '
+    console.log(id.padEnd(26) + col(fila.muestras, 9, 0) + col(fila.segundos, 6, 2) + col(fila.rms) + col(fila.pico)
+      + col(fila.rms + gain[id]) + ' |' + fila.bandas.map(v => col(v, 6, 0)).join('') + ' | ' + (20 * Math.log10(entra + 1e-9)).toFixed(0) + ' dB, '
       + (20 * Math.log10(sale + 1e-9)).toFixed(0) + ' dB' + (ok ? '' : '  MAL'))
   }
   console.log(mal ? '\n' + mal + ' fuera de lo esperado' : '\nTodo en regla')

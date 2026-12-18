@@ -114,13 +114,13 @@ func _ready():
 	await local.build(g, carga)
 	mundo.add_child(nico)
 	mundo.add_child(sonido)
+	mundo.add_child(musica)
 	sonido.preparar_canales()
 	ajustes.cargar(self)
 	if carga:
 		await carga.tramo(Copy.t("carga.audio"), .18)
 		await sonido.precargar(carga)
 	sonido.build(nico)
-	mundo.add_child(musica)
 	sonido.puertas = edificio.puertas
 	nico.pisada.connect(func(): sonido.step(nico.position, adentro))
 	if carga:
