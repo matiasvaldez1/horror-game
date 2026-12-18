@@ -16,7 +16,7 @@ extends SceneTree
 ## Con --presupuesto sale con código 1 si alguna vista pasa los topes de PRESUPUESTO, si un tirón pasa
 ## TIRON_MAX o si el peor cuadro de un cambio de etapa pasa ETAPA_MAX.
 ## Orden: carga y portada; Empezar como lo elige el jugador (con su pantalla de carga y el precalentado de
-## preparar_entrada); barrido de las 22 etapas (como las salta el panel F1, con la historia corriendo: lo
+## preparar_entrada); barrido de las 23 etapas (como las salta el panel F1, con la historia corriendo: lo
 ## que compila en pleno juego aparece acá); se recarga la escena y se miden las vistas en modo Explorar;
 ## Empezar otra vez, el salto de las 03:12 y el relámpago. Hasta la 2.9.0 las etapas y el salto de las
 ## 03:12 arrancaban sin Empezar (desde la portada o desde Explorar): medían el armado del desvío y la

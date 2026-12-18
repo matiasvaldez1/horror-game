@@ -56,6 +56,18 @@ Elegí **Empezar** para ver el episodio. La exploración libre deja afuera las v
 - Hablá con Cacho en la plaza, a la tarde en la garita y a la noche en el club. Preguntale por el lobo y después hablá con el pibe y con Elvira: los dos tienen algo que decir de Cacho.
 - Después de la cantera, hablale dos veces al cuñado de Elvira. Recién ahí habla de la chata de Beto, y poco.
 
+## La siesta, la laguna y la noche de la 3.0
+
+- **12:00, Mariana en la gomería.** Al volver del pueblo con lo del libro, Mariana está frente a la gomería con la rueda de auxilio. Hablale: tiene que quedar una línea en Conversaciones y, a la noche, saludar a Nico por el nombre. En la segunda vuelta no le hables: a la noche es una clienta más.
+- **14:30, Chiquito.** Después de contarle a Sergio lo de la gomería sale la placa de la siesta. Seguí las pistas (la pelota en el atajo, Raúl, el nieto, el abuelo y Elvira) hasta el alambrado del fondo, pasando el club: los ladridos se callan de golpe al acercarse. Cortá la tanza con el facón, mirando al perro o al poste. Chiquito sale disparando y el turno empieza recién cuando Nico pisa el playón.
+- **El que no sabe.** Repetí sin salir de la estación: a los seis minutos el objetivo se precisa, a los diez Chiquito vuelve solo. Repetí encontrándolo y sin cortar: a los dos minutos la tanza cede. En ningún caso queda trabado.
+- **La laguna.** Por la huella del sur, pasando la tranquera de Los Talas. La caña está en la casilla; la carnada se corta con el facón, en el tarro de al lado. Sentate en el cajón de la punta del muelle, tirá, esperá a que la boya se hunda y recogé. A los pocos lances la línea se engancha en una llave con llavero verde: se lee de cerca y queda en la hoja Personal.
+- **Chiquito desde la laguna.** En la siesta, caminá la orilla norte hasta ver a Chiquito del otro lado del alambrado. Desde ahí no se corta: Nico dice que hay que dar la vuelta por la tranquera. Quedate pescando con Chiquito ya suelto: el turno no empieza hasta que vuelvas.
+- **De noche en el muelle.** Agua quieta, neblina, luz química en la boya y un farol enfrente que se apaga si te acercás. Si suena el Nokio con un privado, atendé sentado: Nico no se levanta ni pierde la línea.
+- **De noche, sin dueño.** Entre el relevo y las 02:00 pasa uno por tramo, distinto en cada partida: el aullido (siempre), una pisada de más en el playón, la llamada muda, el camionero que saluda a «Nicolás», las vacas mirando a espaldas de Nico, el silbido atrás del local, el silencio fumando afuera. Ninguno pisa un diálogo ni llega en el minuto después de ver a Beto. A las 03:12 el campo se calla antes del golpe en el vidrio. En la hoja Personal queda sólo lo que pasó en esa partida.
+- **Menús.** Portada, pausa, Ajustes, créditos y carga: texto sobre el fondo, sin cajas, y la opción elegida con una raya a la izquierda. Dejá la portada quieta 24 segundos: el texto se apaga y queda la estación. Pausá en la siesta: el subtítulo dice las 14:30.
+- `python3 herramientas/verificar_demo.py --solo prueba_siesta prueba_laguna prueba_espontaneos prueba_menu prueba_convivencia` recorre todo esto, con los jugadores que no saben qué hacer incluidos.
+
 ## Dos vueltas para contrastar decisiones
 
 | Momento | Primera vuelta | Segunda vuelta |
