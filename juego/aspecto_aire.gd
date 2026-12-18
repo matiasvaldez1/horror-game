@@ -377,7 +377,7 @@ func paso(dt: float, m: Dictionary) -> void:
 	_contraluz(dt, m)
 	# El fondo baja mucho detrás de lo que se mira en la mano y apenas detrás de una persona.
 	if _foco > .01:
-		mat_velo.set_shader_parameter("foco", _foco * .46)
+		mat_velo.set_shader_parameter("foco", _foco * .4)
 		mat_velo.set_shader_parameter("foco_desde", Vector2(.8, 1.7))
 	else:
 		var lejos: float = _fondo_persona / maxf(_fuerza_persona, .01)

@@ -3,7 +3,7 @@
     python3 herramientas/laminas_aspecto.py [capturas/4.0/aspecto]
 
 Lee <carpeta>/antes, sobrio, cinta y consola (las saca juego/medicion/capturas_aspecto.gd) y guarda
-<carpeta>/laminas/<vista>.png. Necesita Pillow.
+<carpeta>/laminas/<vista>.jpg (las capturas sueltas quedan en PNG, sin pérdida). Necesita Pillow.
 """
 from pathlib import Path
 import sys
@@ -58,8 +58,9 @@ def main():
         hoja = lamina(carpeta, vista)
         if hoja is None:
             continue
-        hoja.save(salida / vista)
-        print("lámina", salida / vista)
+        destino = salida / (vista.removesuffix(".png") + ".jpg")
+        hoja.save(destino, quality=92)
+        print("lámina", destino)
     return 0
 
 
