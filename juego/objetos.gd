@@ -4,6 +4,9 @@ const Copy = preload("res://copy.gd")
 ## Capas: 1 escenario, 2 áreas de uso, 4 objetos, 16 Nico, 32 vidrios rotos.
 
 ## Durante la búsqueda el hombre escucha el impacto, no dónde Nico soltó el objeto.
+## Un golpe de algo que cayó o se revoleó, en cualquier lugar: dónde y con cuánta fuerza. Lo escucha quien
+## persigue (un ruido lo distrae). impacto_en_el_shop queda como alias de los golpes fuertes.
+signal impacto(pos: Vector3, fuerza: float)
 signal impacto_en_el_shop(pos: Vector3)
 
 const CAPA := 4
@@ -1249,6 +1252,7 @@ func romper(b: RigidBody3D):
 
 
 func _reaccion(pos: Vector3, fuerza: float):
+	impacto.emit(pos, fuerza)
 	if not j.gente or not j.gente.is_inside_tree():
 		return
 	if fuerza > 3.0:
@@ -1322,7 +1326,8 @@ func reiniciar():
 		g.limpiar(c)
 	_charcos.clear()
 	for b in lista:
-		if b.has_meta("mostrador"):
+		# Lo que cuenta la historia (meta «trama») no vuelve a su lugar: lo repone su dueño desde los datos.
+		if b.has_meta("mostrador") or b.get_meta("trama", false):
 			continue
 		b.show()
 		b.freeze = false
