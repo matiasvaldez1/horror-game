@@ -3,6 +3,7 @@ extends Node3D
 const Autos = preload("res://desvio_auto.gd")
 const Personas = preload("res://personas.gd")
 const Copy = preload("res://copy.gd")
+const Tramos = preload("res://tramos.gd")
 const SERGIO := Vector3(.3, 0, 1.15)
 const PLAYA := Vector3(4.4, 0, -7.05)
 const VIDRIO := Vector3(1.46, 0, -4.61)
@@ -220,6 +221,13 @@ func listo() -> bool:
 	return etapa in CAJA or estado == "espera"
 
 
+## Sergio atiende la caja en ese tramo. En «Ahora no» lo dice la tabla de tramos; CAJA es de El Desvío.
+func _sergio_en_caja(id: String) -> bool:
+	if Tramos.existe(id):
+		return Tramos.rasgo(id, "caja") == "sergio"
+	return id in CAJA
+
+
 func fase(id: String, instantaneo := false):
 	if etapa == id and not instantaneo:
 		return
@@ -234,12 +242,12 @@ func fase(id: String, instantaneo := false):
 	set_process(true)
 	if antes == "":
 		j.playa.estacionar("ruta")
-	if id in CAJA or id in ["vial", "cartel"]:
+	if _sergio_en_caja(id) or id in ["vial", "cartel"]:
 		if not _gente._actores.sergio.raiz.visible or instantaneo:
 			_gente.ubicar("sergio", SERGIO, PI if id == "manana" and j.nico.position.z < SERGIO.z else -.15)
 			_gente.mirar("sergio", j.nico.cam)
 		_sergio_sale = false
-	elif antes == "relevo" and not instantaneo:
+	elif (antes == "relevo" or (Tramos.existe(antes) and _sergio_en_caja(antes))) and not instantaneo:
 		_salir_sergio()
 	elif not _sergio_sale or instantaneo:
 		_gente.ocultar("sergio")
@@ -713,7 +721,7 @@ func _process(dt: float):
 	if j.pausa:
 		return
 	# Nico ahora llega desde la playa y puede acercarse por ambos lados de la caja.
-	if etapa in CAJA and not _sergio_sale:
+	if _sergio_en_caja(etapa) and not _sergio_sale:
 		var hacia: Vector3 = j.nico.position - SERGIO
 		var metros := Vector2(hacia.x, hacia.z).length()
 		if metros > .38 and metros < 5.5:
