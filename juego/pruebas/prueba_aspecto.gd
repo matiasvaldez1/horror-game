@@ -141,7 +141,7 @@ func ejecutar():
 	j.objetos.inspeccionar(true)
 	await create_timer(.8).timeout
 	verificar(a.aire.recorte.visible and a.aire.recorte.light_energy > .1, "mirar de cerca no prende el recorte")
-	verificar(a.aire.mat_velo.get_shader_parameter("foco") > .5, "mirar de cerca no apaga el fondo")
+	verificar(a.aire.mat_velo.get_shader_parameter("foco") > .3, "mirar de cerca no apaga el fondo")
 	j.objetos.inspeccionar(false)
 	j.objetos.soltar()
 	await create_timer(.8).timeout

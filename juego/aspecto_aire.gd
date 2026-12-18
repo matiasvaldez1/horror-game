@@ -431,9 +431,9 @@ func _recortar(m: Dictionary) -> void:
 	if j.objetos.mano:
 		lejos = cam.global_position.distance_to(j.objetos.mano.global_position) + .3
 	var objeto: Vector3 = cam.global_position - cam.global_basis.z * (lejos - .3)
-	recorte.look_at_from_position(cam.global_position + cam.global_basis * Vector3(-.3, .3, -lejos), objeto)
+	recorte.look_at_from_position(cam.global_position + cam.global_basis * Vector3(-.34, .36, -lejos - .1), objeto)
 	recorte.light_color = m.color_recorte
-	recorte.light_energy = _foco * 1.1
+	recorte.light_energy = _foco * .5
 
 
 ## Contraluz: busca a quien Nico tiene enfrente y cerca, y le pone un foco atrás, alto y al costado.
