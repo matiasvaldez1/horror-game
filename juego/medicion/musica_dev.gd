@@ -70,6 +70,8 @@ static func resumen(m) -> String:
 		frenos.append("silencio del campo")
 	if s.respiro > 0.0:
 		frenos.append("respiro %.1f s" % s.respiro)
+	if s.linea > 0.0:
+		frenos.append("corte %.1f s" % s.linea)
 	if s.espera > 0.0:
 		frenos.append("sube en %.1f s" % s.espera)
 	if s.cortada:

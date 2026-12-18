@@ -2,7 +2,8 @@ extends SceneTree
 ## Música de «Ahora no» (musica.gd, herramientas/musica.mjs).
 ## Los archivos: las capas de un grupo miden lo mismo en muestras, caen en la grilla y cierran sin salto.
 ## El motor: el bucle da la vuelta por la primera muestra y el grupo entero se mezcla como la suma de sus capas.
-## Los niveles: cada capa en su rango, por debajo de la voz y de los pasos, y sin ocupar la banda de la respiración.
+## Los niveles, con peso A (lo que se oye): cada capa se oye, queda lejos de la voz y de los pasos, y no ocupa la
+## banda de la respiración.
 ## El director: qué deja sonando cada pedido, el corte, la veda, el silencio del campo, los diálogos y Ajustes.
 const Musica = preload("res://musica.gd")
 const HZ := 22050
@@ -16,6 +17,8 @@ const GRILLA := {
 	"persecucion_percusion": 9800 * 4,
 	"persecucion_ostinato": 9800 * 4,
 }
+## Los cuatro pasa altos del peso A (los dos polos de 12,2 kHz no entran a 22050 Hz).
+const POLOS_A := [20.6, 20.6, 107.7, 737.9]
 var fallos := 0
 var j
 var m
@@ -68,6 +71,42 @@ func sumar_db(niveles: Array) -> float:
 	for n in niveles:
 		p += db_to_linear(n) ** 2
 	return linear_to_db(sqrt(p))
+
+
+## Nivel con peso A en dB, con `db` de ganancia: lo que pesa cada banda para el oído a volumen bajo. Un grave de
+## 40 Hz mide 35 dB menos que lo mismo a 1 kHz. Es la misma cuenta que dba() de herramientas/musica.mjs.
+func dba(x: PackedFloat32Array, db := 0.0) -> float:
+	var k := PackedFloat64Array()
+	var norma := 1.0
+	var w := TAU * 1000.0 / HZ
+	for f in POLOS_A:
+		var a: float = 1.0 / (1.0 + TAU * f / HZ)
+		k.append(a)
+		norma *= a * Vector2(1.0 - cos(w), sin(w)).length() / Vector2(1.0 - a * cos(w), a * sin(w)).length()
+	var k0 := k[0]
+	var k1 := k[1]
+	var k2 := k[2]
+	var k3 := k[3]
+	var x0 := 0.0
+	var x1 := 0.0
+	var x2 := 0.0
+	var x3 := 0.0
+	var y0 := 0.0
+	var y1 := 0.0
+	var y2 := 0.0
+	var y3 := 0.0
+	var suma := 0.0
+	for v in x:
+		y0 = k0 * (y0 + v - x0)
+		x0 = v
+		y1 = k1 * (y1 + y0 - x1)
+		x1 = y0
+		y2 = k2 * (y2 + y1 - x2)
+		x2 = y1
+		y3 = k3 * (y3 + y2 - x3)
+		x3 = y2
+		suma += y3 * y3
+	return 10.0 * log(suma / maxi(x.size(), 1) / (norma * norma) + 1e-15) / log(10.0) + db
 
 
 ## RMS en dBFS de lo que queda por encima de 1,2 kHz (dos pasa altos en cascada), con `db` de ganancia.
@@ -225,73 +264,102 @@ func motor():
 
 func niveles():
 	var s = j.sonido
-	var voces := []
+	# Cada cosa con el volumen de fábrica de su canal: la música no sale por el mismo que los pasos.
+	var canal := func(nombre: String) -> float: return linear_to_db(j.ajustes.INICIAL[nombre] / 100.0)
+	var bus: float = canal.call(Musica.BUS)
+	# Contra qué se mide, con peso A: las letras de los diálogos, las pisadas de la persecución (baldosa adentro,
+	# ripio y pasto afuera) y el aliento de Nico: el de siempre, que «casi no se oye», y el agitado de correr.
+	var voz := 0.0
+	var voz_floja := 0.0
 	for quien in ["nico", "mariana", "hombre", "ruben", "diego"]:
 		for i in 3:
-			voces.append(medir(pcm("res://sonidos/voz_%s%d.wav" % [quien, i]))[0] - 19.0)
-	var voz := 0.0
-	for v in voces:
-		voz += v / voces.size()
-	# Las pisadas de la persecución (baldosa adentro, ripio y pasto afuera): la más floja y el promedio.
+			var v := dba(pcm("res://sonidos/voz_%s%d.wav" % [quien, i]), -19.0 + canal.call("Efectos"))
+			voz += v / 15.0
+			voz_floja = minf(voz_floja, v)
+	var paso := 0.0
 	var paso_flojo := 0.0
-	var pasos := []
 	for familia in ["baldosa", "paso_ripio", "paso_pasto"]:
 		for i in 4:
 			var id: String = familia + str(i)
-			pasos.append(medir(pcm("res://sonidos/" + id + ".wav"))[0] + s.GAIN.get(id, -13.0))
-			paso_flojo = minf(paso_flojo, pasos[-1])
-	var paso := 0.0
-	for p in pasos:
-		paso += p / pasos.size()
+			var v := dba(pcm("res://sonidos/" + id + ".wav"), s.GAIN.get(id, -13.0) + canal.call("Pasos"))
+			paso += v / 12.0
+			paso_flojo = minf(paso_flojo, v)
+	var aliento := dba(pcm("res://sonidos/aliento.wav"), s.GAIN.aliento + canal.call("Efectos"))
+	var jadeo := dba(pcm("res://sonidos/aliento_agitado.wav"), s.GAIN.aliento_agitado + canal.call("Efectos"))
 	var en_juego := {}
 	for grupo in Musica.GRUPOS:
 		for id in Musica.GRUPOS[grupo]:
 			var medida := medir(capa(id))
-			var nivel: float = medida[0] + Musica.GAIN[id]
+			var nivel: float = dba(capa(id), Musica.GAIN[id] + bus)
 			en_juego[id] = nivel
-			ver(nivel >= -56.0 and nivel <= -37.0, "%s en su rango: %.1f dB" % [id, nivel])
+			# Se oye: ninguna capa queda perdida debajo del aliento de Nico, que es lo más bajo que se oye del juego.
+			ver(nivel >= aliento - 9.0, "%s se oye: %.1f dBA contra el aliento en %.1f" % [id, nivel, aliento])
 			ver(
-				nivel <= voz - 3.0 and nivel <= paso_flojo - 3.0,
-				"%s bajo la voz (%.1f) y la pisada más floja (%.1f): %.1f" % [id, voz, paso_flojo, nivel]
+				nivel <= voz_floja - 3.0 and nivel <= paso_flojo - 8.0,
+				"%s bajo la voz (%.1f) y la pisada más floja (%.1f): %.1f dBA" % [id, voz_floja, paso_flojo, nivel]
+			)
+			ver(
+				medida[0] + Musica.GAIN[id] <= -34.0,
+				"%s no carga el canal: %.1f dBFS" % [id, medida[0] + Musica.GAIN[id]]
 			)
 			ver(medida[1] + Musica.GAIN[id] <= -18.0, "%s deja margen de pico" % id)
 	for id in Musica.PIEZAS:
 		var archivo: String = Musica.PIEZAS[id]
-		var nivel: float = medir(pcm(Musica.CARPETA + archivo + ".wav"))[0] + Musica.GAIN[archivo]
-		ver(nivel >= -46.0 and nivel <= -34.0, "pieza %s en su rango: %.1f dB" % [id, nivel])
-	# Cada estado entero. Sin nadie hablando queda un dB debajo de una pisada (el agarre no: dura dos segundos
-	# y no se camina); con alguien hablando, seis dB debajo de la voz.
-	var estados := {"tension": [1.0, 1.0, 1.0, 1.0]}
+		var nivel: float = dba(pcm(Musica.CARPETA + archivo + ".wav"), Musica.GAIN[archivo] + bus)
+		ver(nivel >= aliento - 4.0 and nivel <= voz - 6.0, "pieza %s en su rango: %.1f dBA" % [id, nivel])
+	# Cada estado entero.
+	var estados := {}
+	for k in range(1, 5):
+		var niveles := [0.0, 0.0, 0.0, 0.0]
+		for i in k:
+			niveles[i] = 1.0
+		estados["tension %d" % k] = niveles
 	estados.merge(Musica.ESTADOS)
 	var totales := {}
 	for estado in estados:
-		var capas: Array = Musica.GRUPOS["tension" if estado == "tension" else "persecucion"]
+		var capas: Array = Musica.GRUPOS["tension" if estado.begins_with("tension") else "persecucion"]
 		var suma := []
 		for i in capas.size():
 			if estados[estado][i] > 0.0:
 				suma.append(en_juego[capas[i]] + linear_to_db(estados[estado][i]))
 		totales[estado] = sumar_db(suma)
+		# Con alguien hablando queda diez dB debajo de la voz más floja; sin nadie, diez debajo de una pisada y
+		# cinco debajo de la más floja (el agarre, la mitad: dura dos segundos y no se camina).
 		ver(
-			totales[estado] - Musica.DUCK_DB <= voz - 6.0,
-			"%s bajo un diálogo: %.1f contra %.1f" % [estado, totales[estado] - Musica.DUCK_DB, voz]
+			totales[estado] - Musica.DUCK_DB <= voz_floja - 10.0,
+			"%s bajo un diálogo: %.1f contra %.1f" % [estado, totales[estado] - Musica.DUCK_DB, voz_floja]
 		)
-		if estado != "agarra":
-			ver(
-				totales[estado] <= paso - 1.0,
-				"%s no pasa de una pisada: %.1f contra %.1f" % [estado, totales[estado], paso]
+		var margen := .5 if estado == "agarra" else 1.0
+		ver(
+			totales[estado] <= paso - 10.0 * margen and totales[estado] <= paso_flojo - 5.0 * margen,
+			"%s no tapa una pisada: %.1f contra %.1f (la más floja, %.1f)" % [estado, totales[estado], paso, paso_flojo]
+		)
+	# La tensión sube de a una capa y cada una se nota.
+	for k in range(2, 5):
+		ver(
+			totales["tension %d" % k] >= totales["tension %d" % (k - 1)] + 1.0,
+			(
+				"la capa %d de la tensión se nota: %.1f sobre %.1f"
+				% [k, totales["tension %d" % k], totales["tension %d" % (k - 1)]]
 			)
-	ver(totales.recorre <= totales.sospecha and totales.sospecha < totales.persigue, "cada estado suma")
-	ver(totales.recorre <= -42.0, "recorre es casi nada: %.1f dB" % totales.recorre)
-	ver(totales.persigue >= totales.recorre + 5.0, "persigue empuja: %.1f dB" % totales.persigue)
+		)
+	ver(totales["tension 4"] <= jadeo, "la tensión entera no pasa del jadeo de Nico: %.1f" % totales["tension 4"])
+	ver(totales.recorre <= jadeo - 8.0, "recorre es casi nada: %.1f contra el jadeo en %.1f" % [totales.recorre, jadeo])
+	ver(totales.sospecha >= totales.recorre + 3.0, "el tic de la sospecha se nota: %.1f" % totales.sospecha)
+	ver(totales.persigue >= totales.sospecha + 3.0, "persigue empuja: %.1f" % totales.persigue)
+	ver(absf(totales.persigue - jadeo) <= 4.0, "y queda a la par del jadeo, no encima: %.1f" % totales.persigue)
 	ver(absf(totales.agarra - totales.persigue - 3.0) < 1.0, "el agarre va tres dB arriba")
 	# La banda de la respiración y de los pasos (de 1 kHz para arriba): lo continuo de la persecución queda
 	# diez dB debajo del jadeo de Nico corriendo. El tic es lo único que entra ahí, y casi nunca suena.
-	var jadeo := agudos_db(pcm("res://sonidos/aliento_agitado.wav"), s.GAIN.aliento_agitado)
+	var jadeo_agudo := agudos_db(
+		pcm("res://sonidos/aliento_agitado.wav"), s.GAIN.aliento_agitado + canal.call("Efectos")
+	)
 	var continuo := []
 	for id in ["persecucion_pulso", "persecucion_aire", "persecucion_percusion", "persecucion_ostinato"]:
-		continuo.append(agudos_db(capa(id), Musica.GAIN[id]))
+		continuo.append(agudos_db(capa(id), Musica.GAIN[id] + bus))
 	ver(
-		sumar_db(continuo) <= jadeo - 10.0, "la respiración queda libre: %.1f contra %.1f" % [sumar_db(continuo), jadeo]
+		sumar_db(continuo) <= jadeo_agudo - 10.0,
+		"la respiración queda libre: %.1f contra %.1f" % [sumar_db(continuo), jadeo_agudo]
 	)
 	var tic := capa("persecucion_tic")
 	var ocupadas := 0
@@ -305,8 +373,23 @@ func niveles():
 	ver(ocupa < .05, "el tic casi nunca suena: %.1f %% del tiempo" % (ocupa * 100.0))
 	print(
 		(
-			"MUSICA | voz %.1f · paso %.1f · tensión %.1f · recorre %.1f · sospecha %.1f · persigue %.1f · agarra %.1f"
-			% [voz, paso, totales.tension, totales.recorre, totales.sospecha, totales.persigue, totales.agarra]
+			"MUSICA | dBA con los canales de fábrica: voz %.1f (la más floja %.1f) · paso %.1f (%.1f) · aliento %.1f · jadeo %.1f"
+			% [voz, voz_floja, paso, paso_flojo, aliento, jadeo]
+		)
+	)
+	print(
+		(
+			"MUSICA | tensión %.1f, %.1f, %.1f, %.1f · recorre %.1f · sospecha %.1f · persigue %.1f · agarra %.1f"
+			% [
+				totales["tension 1"],
+				totales["tension 2"],
+				totales["tension 3"],
+				totales["tension 4"],
+				totales.recorre,
+				totales.sospecha,
+				totales.persigue,
+				totales.agarra
+			]
 		)
 	)
 
@@ -314,6 +397,12 @@ func niveles():
 func correr(segundos: float, paso := .05):
 	for i in ceili(segundos / paso):
 		m.avanzar(paso)
+
+
+## Corta y deja pasar el silencio mínimo del corte: lo que sigue arranca de cero.
+func limpiar():
+	m.callar()
+	correr(Musica.LINEA + .2)
 
 
 ## Las capas que suenan, sin el prefijo del grupo y en orden.
@@ -458,8 +547,7 @@ func un_grupo():
 			grupos[str(id).get_slice("_", 0)] = true
 		mezcla += int(grupos.size() > 1)
 	ver(mezcla == 0 and suenan() == ["grave", "pulso"], "y entra cuando la persecución se fue " + str(suenan()))
-	m.callar()
-	correr(.2)
+	limpiar()
 
 
 func callar():
@@ -468,9 +556,14 @@ func callar():
 	ver(suenan().size() == 4, "suena antes de callar")
 	m.callar()
 	ver(suenan().is_empty() and m.sonando().grupo == "", "callar corta en el acto")
-	ver(fuente("tension").volume_db <= -79.0, "con una rampa de un cuadro")
+	ver(fuente("tension").volume_db <= -79.0 and fuente("tension").playing, "bajando la fuente, que sigue andando")
+	# La rampa la hace el servidor de audio en el próximo bloque que mezcla: la fuente no se para antes de
+	# tres pasos, por largo que sea el cuadro (parada antes, el corte sale de golpe y hace clic).
+	m.avanzar(1.0)
+	m.avanzar(1.0)
+	ver(fuente("tension").playing, "la fuente espera a que salga la rampa aunque el cuadro sea largo")
 	correr(Musica.CORTE + .06)
-	ver(not fuente("tension").playing, "y la fuente se detiene")
+	ver(not fuente("tension").playing, "y después se detiene")
 	correr(15.0)
 	ver(suenan().is_empty() and m.sonando().tension == 0.0, "no vuelve hasta que se la pidan")
 	m.persecucion("persigue")
@@ -483,6 +576,41 @@ func callar():
 	ver(suenan().is_empty() and m.sonando().estado == "", "y también olvida lo pedido")
 	correr(8.0)
 	ver(suenan().is_empty(), "tampoco vuelve después del fundido")
+	# El corte en seco aguanta mientras alguien habla: el sigilo puede seguir pidiendo estados en cada cuadro y
+	# la línea de la revelación se oye sola.
+	m.persecucion("persigue")
+	correr(Musica.RETARDO + Musica.SUBE.persigue + .1)
+	ver(suenan().size() == 5, "suena antes de la línea")
+	m.callar()
+	j.ui.modo = "dialogo"
+	var sonaron := 0
+	for i in 160:
+		m.persecucion("persigue" if i % 40 < 20 else "sospecha")
+		m.avanzar(.05)
+		sonaron += int(not suenan().is_empty())
+	ver(sonaron == 0 and m.sonando().linea > 0.0, "durante la línea no entra nada, pida lo que pida el sigilo")
+	j.ui.modo = ""
+	for i in int((Musica.HABLA_COLA + Musica.LINEA - .2) / .05):
+		m.persecucion("persigue")
+		m.avanzar(.05)
+		sonaron += int(not suenan().is_empty())
+	ver(sonaron == 0, "ni en el segundo y medio que sigue a la última letra")
+	correr(.3 + Musica.RETARDO + Musica.SUBE.persigue + .1)
+	ver(suenan().size() == 5 and m.sonando().linea == 0.0, "después vuelve, porque la siguen pidiendo")
+	# Sin nadie hablando, el corte deja igual su silencio mínimo.
+	m.callar()
+	m.tension(1.0, .1)
+	correr(Musica.LINEA - .1)
+	ver(suenan().is_empty(), "un corte en seco no se deshace en el acto")
+	correr(.2 + Musica.RETARDO + .3)
+	ver(suenan().size() == 4, "pasado el silencio del corte, lo pedido entra")
+	# Un fundido no es un corte: no aguanta nada.
+	m.callar(.5)
+	correr(.6)
+	m.tension(.25, .1)
+	correr(Musica.RETARDO + .3)
+	ver(suenan() == ["grave"], "después de un fundido se puede pedir enseguida")
+	limpiar()
 
 
 func veda():
@@ -502,7 +630,7 @@ func veda():
 	m.vedar(false)
 	correr(Musica.RESPIRO - .2)
 	ver(suenan().is_empty() and not m._pieza.playing, "al levantarla queda un respiro en silencio")
-	m.callar()
+	limpiar()
 	# La veda mata lo que se había pedido antes: Camila se va y la música no vuelve por su cuenta.
 	m.tension(1.0, 1.0)
 	correr(Musica.RETARDO + 1.2)
@@ -520,8 +648,20 @@ func veda():
 	ver(suenan().is_empty(), "lo pedido durante la veda espera el respiro")
 	correr(Musica.SUBE.recorre + .4)
 	ver(suenan() == ["aire", "pulso"], "y después entra " + str(suenan()))
-	m.callar()
-	correr(.2)
+	limpiar()
+	# Una veda que entra y sale entre dos cuadros también corta y deja su respiro.
+	m.tension(1.0, .5)
+	correr(Musica.RETARDO + .7)
+	ver(suenan().size() == 4, "suena antes de la veda corta")
+	m.vedar(true)
+	m.vedar(false)
+	m.tension(.5, .5)
+	ver(suenan().is_empty(), "una veda de un cuadro también corta")
+	correr(Musica.RESPIRO - .2)
+	ver(suenan().is_empty(), "y deja su respiro")
+	correr(.3 + Musica.RETARDO + .7)
+	ver(suenan() == ["grave", "pulso"], "después entra lo que se pidió")
+	limpiar()
 
 
 func silencio():
@@ -561,30 +701,46 @@ func silencio():
 	pasar.call(Musica.RESPIRO + Musica.RETARDO + Musica.SUBE.recorre + .6)
 	ver(suenan() == ["aire", "pulso"], "y lo pedido durante el silencio entra después " + str(suenan()))
 	m.callar()
-	pasar.call(.2)
+	pasar.call(Musica.LINEA + .2)
 
 
 func dialogos():
 	m.tension(1.0, 1.0)
 	correr(Musica.RETARDO + 1.2)
+	# Baja la fuente entera (el servidor de audio hace la rampa); las capas siguen cada una en su nivel.
 	var flujo: AudioStreamSynchronized = m._flujos.tension
-	var entero: float = flujo.get_sync_stream_volume(3)
-	ver(absf(entero - Musica.GAIN.tension_latido) < .05, "sin nadie hablando, cada capa a su nivel: %.1f" % entero)
+	var f := fuente("tension")
+	var capa_db: float = flujo.get_sync_stream_volume(3)
+	ver(
+		absf(capa_db - Musica.GAIN.tension_latido) < .05 and absf(f.volume_db) < .05,
+		"sin nadie hablando, cada capa a su nivel: %.1f y %.1f" % [capa_db, f.volume_db]
+	)
 	j.ui.modo = "dialogo"
 	correr(Musica.HABLA_ENTRA + .1)
-	var bajo: float = flujo.get_sync_stream_volume(3)
-	ver(absf(bajo - (entero - Musica.DUCK_DB)) < .1, "baja sola bajo el diálogo: %.1f" % bajo)
-	ver(suenan().size() == 4, "sin apagarse")
+	ver(absf(f.volume_db + Musica.DUCK_DB) < .1, "baja sola bajo el diálogo: %.1f" % f.volume_db)
+	ver(suenan().size() == 4 and absf(flujo.get_sync_stream_volume(3) - capa_db) < .05, "sin apagarse")
 	j.ui.modo = ""
 	correr(Musica.HABLA_COLA + Musica.HABLA_SALE + .1)
-	ver(absf(flujo.get_sync_stream_volume(3) - entero) < .1, "y vuelve cuando terminan de hablar")
+	ver(absf(f.volume_db) < .1, "y vuelve cuando terminan de hablar")
+	# Una pieza baja igual.
+	m.pieza("captura")
+	correr(Musica.RETARDO_PIEZA + .1)
+	j.ui.modo = "dialogo"
+	correr(Musica.HABLA_ENTRA + .1)
+	ver(
+		absf(m._pieza.volume_db - (Musica.GAIN.pieza_captura - Musica.DUCK_DB)) < .1 and m._pieza.playing,
+		"la pieza también baja bajo lo que se dice: %.1f" % m._pieza.volume_db
+	)
+	j.ui.modo = ""
+	limpiar()
 	# Leer un papel o mirar el celular no la baja: nadie habla.
+	m.tension(1.0, 1.0)
+	correr(Musica.RETARDO + 1.2)
 	j.lectura = "diario"
 	correr(1.0)
-	ver(absf(flujo.get_sync_stream_volume(3) - entero) < .1, "leer no la baja")
+	ver(absf(f.volume_db) < .1 and suenan().size() == 4, "leer no la baja")
 	j.lectura = ""
-	m.callar()
-	correr(.2)
+	limpiar()
 
 
 func piezas():
@@ -612,8 +768,13 @@ func piezas():
 		juntos += int(m._pieza.playing and not suenan().is_empty())
 	ver(juntos == 0 and suenan() == ["grave", "pulso"], "la pieza se va antes de que entre la tensión")
 	ver(m.sonando().pieza == "", "y ya no figura")
+	# Una pieza detrás de otra con cuadros largos: el corte de la primera no para la segunda.
+	m.pieza("captura")
+	correr(Musica.RETARDO_PIEZA + .1)
 	m.pieza("corte_luz")
-	correr(Musica.RETARDO_PIEZA + .5)
+	for i in 6:
+		m.avanzar(.2)
+	ver(m.sonando().pieza == "corte_luz" and m._pieza.playing, "la segunda pieza sigue sonando: " + m.sonando().pieza)
 	m.callar()
 	ver(m.sonando().grupo == "" and m.sonando().pieza == "", "callar también corta una pieza en el acto")
 	correr(Musica.CORTE + .06)
@@ -664,8 +825,29 @@ func pausa():
 	await process_frame
 	await process_frame
 	ver(not fuente("tension").stream_paused and fuente("tension").playing, "sale de la pausa del árbol")
+	# Cortar con el mundo en pausa (volver a empezar desde el menú): al salir no suena ni un cuadro.
+	j.poner_pausa(true)
+	await process_frame
+	await process_frame
 	m.callar()
+	j.poner_pausa(false)
+	await process_frame
+	await process_frame
+	ver(not fuente("tension").playing and suenan().is_empty(), "cortada en pausa, no vuelve al salir de la pausa")
+	correr(Musica.LINEA + .2)
+	# Una pieza también queda donde estaba y sigue.
+	m.pieza("captura")
+	correr(Musica.RETARDO_PIEZA + .1)
+	j.poner_pausa(true)
+	await process_frame
+	await process_frame
+	ver(m._pieza.stream_paused, "la pieza se detiene con la pausa")
+	j.poner_pausa(false)
+	await process_frame
+	await process_frame
 	correr(.2)
+	ver(m.sonando().pieza == "captura" and m._pieza.playing, "y sigue al volver")
+	limpiar()
 
 
 func ajustes():

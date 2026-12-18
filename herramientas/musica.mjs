@@ -1,5 +1,6 @@
 // Música de «Ahora no» (4.0). Todo sintetizado acá, sin muestras ni paquetes: node herramientas/musica.mjs
-// Con --analizar no escribe nada: mide lo que hay en juego/musica (duración, RMS, pico, bandas y el punto de bucle).
+// Con --analizar no escribe nada: mide lo que hay en juego/musica (duración, RMS, nivel con peso A, pico, bandas y
+// el punto de bucle).
 // PCM de 16 bits, mono, 22050 Hz, como el resto de los sonidos. La dirige juego/musica.gd.
 //
 // Capas verticales: las de un mismo grupo miden lo mismo en muestras, comparten tempo y son circulares (lo que
@@ -87,12 +88,14 @@ function onda_pulso(f, t, tope, ancho = .25) {
 
 // ---------------------------------------------------------------- Tensión
 
-// Un grave que casi no se oye: dos senos que baten despacio, su quinta, y aire muy bajo. Los parciales de
-// 73 a 147 Hz son los que lo dejan existir en parlantes chicos.
+// Un grave que casi no se oye: dos senos que baten despacio, su quinta, y aire muy bajo. Por debajo de 60 Hz el
+// oído casi no escucha y un parlante chico no suena: lo que lo deja existir son los armónicos de 110 a 220 Hz,
+// que se hinchan y se van cada uno por su cuenta (un zumbido de transformador, lejos).
 function tension_grave() {
   semilla = 4001
   const p = pista(T_N, true), v = f => vueltas(f, T_N)
-  const parciales = [[36.7, .5, 0], [37.0, .42, 1.1], [55.1, .34, 2.3], [55.4, .27, .4], [73.4, .15, .9], [110.3, .1, 1.7], [147.1, .05, 2.9]]
+  const parciales = [[36.7, .16, 0], [37.0, .14, 1.1], [55.1, .22, 2.3], [55.4, .18, .4], [73.4, .22, .9],
+    [110.3, .3, 1.7], [147.1, .22, 2.9], [183.8, .14, .6], [220.4, .09, 2.1]]
   const fondo = filtrar(blanco(T_N), [bicuad('bajos', 70, .8), bicuad('bajos', 95, .7)], true)
   for (let i = 0; i < T_N; i++) {
     const u = i / T_N
@@ -117,8 +120,9 @@ function tension_pulso() {
       const env = (1 - Math.exp(-t / .05)) * Math.exp(-t / .5)
       // Baja un pelo mientras suena: 49 → 47 Hz.
       const fase = TAU * (47 * t + 2 * .35 * (1 - Math.exp(-t / .35)))
-      let s = Math.sin(fase) + .3 * Math.sin(2 * fase + .5 * Math.sin(fase))
-      for (let h = 3; h <= 8; h++) s += .22 / h * Math.exp(-h / 3.2) * Math.sin(h * fase)
+      // Los armónicos de 140 a 380 Hz son el zumbido: sin ellos el pulso queda debajo de lo que se oye.
+      let s = .4 * Math.sin(fase) + .5 * Math.sin(2 * fase + .5 * Math.sin(fase))
+      for (let h = 3; h <= 8; h++) s += 1.1 / h * Math.exp(-h / 4.5) * Math.sin(h * fase)
       return amp * (env * s + (i < soplo.length ? .5 * soplo[i] * Math.exp(-t / .12) : 0))
     })
   }
@@ -163,8 +167,8 @@ function golpe_pecho(p, en, amp, f0, f1, sordo) {
   sumar(p, en, seg(.42), (t, i) => {
     const env = (1 - Math.exp(-t / .006)) * Math.exp(-t / .085)
     const fase = TAU * (f1 * t + (f0 - f1) * .04 * (1 - Math.exp(-t / .04)))
-    // Un nudillo a 150 Hz para que exista en parlantes chicos.
-    return amp * (env * (Math.sin(fase) + .25 * Math.sin(TAU * 150 * t) * Math.exp(-t / .03))
+    // El segundo armónico y un nudillo a 150 Hz, para que exista en parlantes chicos.
+    return amp * (env * (.5 * Math.sin(fase) + .6 * Math.sin(2 * fase + .6) + .5 * Math.sin(TAU * 150 * t) * Math.exp(-t / .04))
       + (i < sordo.length ? .6 * sordo[i] * Math.exp(-t / .05) : 0))
   })
 }
@@ -191,7 +195,7 @@ function persecucion_pulso() {
   const golpe = (en, amp) => sumar(p, en, seg(1.9), t => {
     const env = (1 - Math.exp(-t / .012)) * Math.exp(-t / .42)
     const fase = TAU * (41 * t + 7 * .09 * (1 - Math.exp(-t / .09)))
-    return amp * env * (Math.sin(fase) + .22 * Math.sin(2 * fase) + .06 * Math.sin(4 * fase))
+    return amp * env * (.5 * Math.sin(fase) + .5 * Math.sin(2 * fase) + .3 * Math.sin(3 * fase) + .14 * Math.sin(4 * fase) + .07 * Math.sin(5 * fase))
   })
   for (let c = 0; c < 16; c++) {
     golpe(c * P_COMPAS, entre(.92, 1.04))
@@ -219,6 +223,7 @@ function persecucion_aire() {
 }
 
 // Sospecha: un tic seco que no se deja contar. Cae en la grilla de semicorcheas, pero a distancias que no se repiten.
+// Una sola altura, que se corre un pelo de un tic a otro: con dos notas a un intervalo limpio se armaba una melodía.
 function persecucion_tic() {
   semilla = 5003
   const p = pista(P_N, true)
@@ -229,9 +234,9 @@ function persecucion_tic() {
   const DISTANCIAS = [5, 7, 9, 6, 11, 4, 8, 13]
   let paso = 0, anterior = -1
   while (paso < 252) {
-    tic(paso * P_SEMI, entre(.75, 1), azar() < .6 ? 2390 : 1760)
+    tic(paso * P_SEMI, entre(.75, 1), azar() < .6 ? 2132 : 1988)
     // A veces tartamudea: un segundo tic, más flojo, media semicorchea después.
-    if (azar() < .22) tic(paso * P_SEMI + P_SEMI / 2, .45, 1760)
+    if (azar() < .22) tic(paso * P_SEMI + P_SEMI / 2, .45, 1988)
     let d
     do d = DISTANCIAS[Math.floor(azar() * DISTANCIAS.length)]; while (d === anterior)
     anterior = d
@@ -241,6 +246,7 @@ function persecucion_tic() {
 }
 
 // Persigue: percusión seca. Bombo corto, tom, un chasquido de ruido y una lata. En 3+3+2, sin redobles de orquesta.
+// El chasquido va muy bajo: arriba de 5 kHz están los pasos en el ripio.
 function persecucion_percusion() {
   semilla = 5004
   const p = pista(P_N, true)
@@ -248,13 +254,15 @@ function persecucion_percusion() {
   const cuerpo = rafaga(.12, [bicuad('banda', 240, 2), bicuad('bajos', 500, .7)])
   const aire = rafaga(.06, [bicuad('altos', 6000, .7), bicuad('altos', 5200, .7)])
   const chapa = rafaga(.05, [bicuad('banda', 620, 1.5)])
-  const bombo = (en, amp) => sumar(p, en, seg(.3), (t, i) => amp * (
-    (1 - Math.exp(-t / .002)) * Math.exp(-t / .07) * Math.sin(TAU * (46 * t + 54 * .03 * (1 - Math.exp(-t / .03))))
-    + (i < clic.length ? .35 * clic[i] * Math.exp(-t / .004) : 0)))
+  const bombo = (en, amp) => sumar(p, en, seg(.3), (t, i) => {
+    const fase = TAU * (46 * t + 54 * .03 * (1 - Math.exp(-t / .03)))
+    return amp * ((1 - Math.exp(-t / .002)) * Math.exp(-t / .07) * (.7 * Math.sin(fase) + .6 * Math.sin(2 * fase))
+      + (i < clic.length ? .35 * clic[i] * Math.exp(-t / .004) : 0))
+  })
   const tom = (en, amp, f = 118) => sumar(p, en, seg(.26), (t, i) => .8 * amp * (
     Math.exp(-t / .06) * Math.sin(TAU * (f * t + .25 * f * .02 * (1 - Math.exp(-t / .02))))
     + (i < cuerpo.length ? .3 * cuerpo[i] * Math.exp(-t / .03) : 0)))
-  const chk = (en, amp) => sumar(p, en, aire.length, (t, i) => .3 * amp * aire[i] * Math.exp(-t / .012))
+  const chk = (en, amp) => sumar(p, en, aire.length, (t, i) => .17 * amp * aire[i] * Math.exp(-t / .012))
   const lata = (en, amp) => sumar(p, en, seg(.2), (t, i) => .35 * amp * (
     [397, 583, 847, 1130].reduce((s, f, k) => s + Math.sin(TAU * f * t) * Math.exp(-t / (.04 - .007 * k)) / (k + 1), 0)
     + (i < chapa.length ? .5 * chapa[i] * Math.exp(-t / .01) : 0)))
@@ -314,7 +322,8 @@ function pieza_corte_luz() {
   sumar(p, 0, seg(d), (t, i) => {
     // 78 → 34 Hz: la fase es la integral de la frecuencia.
     const fase = TAU * (34 * t + 44 * .9 * (1 - Math.exp(-t / .9)))
-    const grave = sube(t, .12) * Math.exp(-t / 2.2) * (Math.sin(fase) + .25 * Math.sin(2 * fase) + .08 * Math.sin(3 * fase))
+    const grave = sube(t, .12) * Math.exp(-t / 2.2)
+      * (.6 * Math.sin(fase) + .6 * Math.sin(2 * fase) + .35 * Math.sin(3 * fase) + .18 * Math.sin(4 * fase))
     // El pitido parpadea el primer segundo y medio y después queda fijo, apagándose.
     if (i % 620 === 0 && azar() < (t < 1.6 ? .3 : 0)) prendido = !prendido
     if (t >= 1.6) prendido = true
@@ -334,8 +343,11 @@ function pieza_captura() {
   const aire = filtrar(blanco(seg(d)), [bicuad('banda', 210, 1.2), bicuad('bajos', 380, .7), bicuad('bajos', 420, .7)])
   sumar(p, 0, seg(d), (t, i) => {
     const env = sube(t, 3.5) * baja(t, 11, d) * (1 + .18 * Math.sin(TAU * .31 * t))
-    const graves = Math.sin(TAU * 55 * t) + .9 * Math.sin(TAU * 58.27 * t + .8)
-      + .16 * Math.sin(TAU * 110 * t + 2) + .13 * Math.sin(TAU * 116.54 * t) + .05 * Math.sin(TAU * 174.8 * t + 1)
+    // Las octavas y las quintas de los dos también baten (a 6,5, 10 y 13 por segundo): es lo que se oye de la pieza.
+    const graves = .6 * Math.sin(TAU * 55 * t) + .55 * Math.sin(TAU * 58.27 * t + .8)
+      + .5 * Math.sin(TAU * 110 * t + 2) + .45 * Math.sin(TAU * 116.54 * t)
+      + .22 * Math.sin(TAU * 165 * t + .4) + .2 * Math.sin(TAU * 174.81 * t + 1)
+      + .1 * Math.sin(TAU * 220 * t + 2.6) + .09 * Math.sin(TAU * 233.08 * t + 1.3)
     const hilo = sube(Math.max(0, t - 6), 4) * baja(t, 12, 18) * (.5 + .5 * Math.sin(TAU * 7.3 * t) * Math.sin(TAU * .9 * t))
       * (Math.sin(TAU * 5527 * t) + .7 * Math.sin(TAU * 6143 * t + 2))
     return env * (graves + .35 * aire[i]) + .012 * hilo
@@ -348,14 +360,14 @@ function pieza_captura() {
 function pieza_final_entregarse() {
   semilla = 6003
   const d = 17, p = pista(seg(d), false)
-  sumar(p, 0, seg(d), t => .05 * sube(t, 2) * baja(t, 3, 14)
+  sumar(p, 0, seg(d), t => .08 * sube(t, 2) * baja(t, 3, 14)
     * (Math.sin(TAU * 196 * t) + .3 * Math.sin(TAU * 392.4 * t + 1) + .5 * Math.sin(TAU * 98 * t)))
   const CUANDO = [.3, 2.5, 5.1, 8.2, 12.0], CUANTO = [1, .7, .48, .31, .18]
   for (let k = 0; k < CUANDO.length; k++)
     sumar(p, seg(CUANDO[k]), seg(4.5), t => {
       const env = (1 - Math.exp(-t / .06)) * Math.exp(-t / .8)
       const fase = TAU * (47 * t + 2 * .35 * (1 - Math.exp(-t / .35)))
-      let s = Math.sin(fase) + .3 * Math.sin(2 * fase) + .12 * Math.sin(3 * fase) + .05 * Math.sin(4 * fase)
+      let s = .6 * Math.sin(fase) + .5 * Math.sin(2 * fase) + .3 * Math.sin(3 * fase) + .15 * Math.sin(4 * fase) + .08 * Math.sin(5 * fase)
       return CUANTO[k] * env * s
     })
   for (let i = 0; i < p.x.length; i++) p.x[i] *= baja(i / HZ, d - 2, d)
@@ -454,6 +466,27 @@ function bandas(x, hz) {
   return Array.from(e, v => 10 * Math.log10(v / cuadros + 1e-12))
 }
 
+// Nivel con peso A en dB: lo que pesa cada banda para el oído a volumen bajo (a 40 Hz, 35 dB menos que a 1 kHz).
+// Un grave puede medir mucho en dBFS y no oírse; con esto se compara la música con los pasos, la voz y el aliento.
+// Son los cuatro pasa altos de la curva (dos en 20,6 Hz, uno en 107,7 y uno en 737,9), de un polo cada uno y
+// normalizados a 1 kHz; los dos polos de 12,2 kHz quedan arriba de la mitad de la tasa y no entran (de 5 kHz para
+// arriba mide hasta 2 dB de más). prueba_musica.gd hace la misma cuenta.
+const POLOS_A = [20.6, 20.6, 107.7, 737.9]
+export function dba(x, hz = HZ) {
+  let y = x, norma = 1
+  for (const f of POLOS_A) {
+    const a = 1 / (1 + TAU * f / hz), z = new Float64Array(y.length), w = TAU * 1000 / hz
+    let x1 = 0, y1 = 0
+    for (let i = 0; i < y.length; i++) { y1 = a * (y1 + y[i] - x1); x1 = y[i]; z[i] = y1 }
+    // |a (1 - e^-jw) / (1 - a e^-jw)| en 1 kHz
+    norma *= a * Math.hypot(1 - Math.cos(w), Math.sin(w)) / Math.hypot(1 - a * Math.cos(w), a * Math.sin(w))
+    y = z
+  }
+  let suma = 0
+  for (const v of y) suma += v * v
+  return 10 * Math.log10(suma / y.length / (norma * norma) + 1e-15)
+}
+
 // El punto de bucle. El salto de valor entre la última muestra y la primera, contra el percentil 99,9 de los
 // saltos de adentro; y el quiebre de pendiente, contra el peor de adentro (un ataque que cae justo en el cero
 // del bucle es un quiebre a propósito). Menos de 1 es que la costura no se distingue del resto.
@@ -487,7 +520,7 @@ function medir(id, bucle) {
   for (const v of x) { suma += v * v; pico = Math.max(pico, Math.abs(v)) }
   const fila = {
     id, muestras: x.length, hz, canales, segundos: x.length / hz,
-    rms: 10 * Math.log10(suma / x.length), pico: 20 * Math.log10(pico), bandas: bandas(x, hz)
+    rms: 10 * Math.log10(suma / x.length), dba: dba(x, hz), pico: 20 * Math.log10(pico), bandas: bandas(x, hz)
   }
   if (bucle) fila.costura = costura(x)
   return { fila, x }
@@ -505,7 +538,7 @@ function mezcla() {
 
 function analizar() {
   const col = (v, n = 7, d = 1) => (typeof v === 'number' ? v.toFixed(d) : String(v)).padStart(n)
-  const cabecera = 'capa'.padEnd(26) + ' muestras   seg    RMS   pico  juego |' + BANDAS.map(b => col(b[0], 6, 0)).join('') + ' | costura'
+  const cabecera = 'capa'.padEnd(26) + ' muestras   seg    RMS   pico  juego    dBA |' + BANDAS.map(b => col(b[0], 6, 0)).join('') + ' | costura'
   const { gain, estados } = mezcla()
   const filas = {}
   let mal = 0
@@ -518,25 +551,28 @@ function analizar() {
       mal += ok ? 0 : 1
       filas[id] = fila
       console.log(id.padEnd(26) + col(fila.muestras, 9, 0) + col(fila.segundos, 6, 2) + col(fila.rms) + col(fila.pico)
-        + col(fila.rms + gain[id]) + ' |' + fila.bandas.map(v => col(v, 6, 0)).join('') + ' | '
+        + col(fila.rms + gain[id]) + col(fila.dba + gain[id]) + ' |' + fila.bandas.map(v => col(v, 6, 0)).join('') + ' | '
         + fila.costura.map(v => v.toFixed(2)).join(' ') + (ok ? '' : '  MAL'))
     }
   }
-  // Cada estado entero, en dBFS antes del bus: el total y por banda (la respiración vive de 500 Hz a 4 kHz).
-  console.log('\nESTADOS  ·  dBFS en juego, antes del bus')
-  console.log('estado'.padEnd(26) + '  total |' + BANDAS.map(b => col(b[0], 6, 0)).join(''))
-  const todos = { 'tensión 1': [GRUPOS.tension.capas, [1, 1, 1, 1]] }
+  // Cada estado entero, en juego y antes del bus: el total en dBFS, con peso A, y por banda (la respiración vive
+  // de 500 Hz a 4 kHz).
+  console.log('\nESTADOS  ·  en juego, antes del bus')
+  console.log('estado'.padEnd(26) + '   dBFS    dBA |' + BANDAS.map(b => col(b[0], 6, 0)).join(''))
+  const todos = {}
+  for (let k = 1; k <= 4; k++) todos['tensión ' + k / 4] = [GRUPOS.tension.capas, [1, 1, 1, 1].map((v, i) => i < k ? 1 : 0)]
   for (const e in estados) todos[e] = [GRUPOS.persecucion.capas, estados[e]]
   for (const [nombre, [capas, niveles]] of Object.entries(todos)) {
-    let total = 0
+    let total = 0, pesado = 0
     const porBanda = new Float64Array(BANDAS.length)
     capas.forEach((id, i) => {
       if (!niveles[i]) return
       const db = gain[id] + 20 * Math.log10(niveles[i])
       total += 10 ** ((filas[id].rms + db) / 10)
+      pesado += 10 ** ((filas[id].dba + db) / 10)
       filas[id].bandas.forEach((v, b) => { porBanda[b] += 10 ** ((v + db) / 10) })
     })
-    console.log(nombre.padEnd(26) + col(10 * Math.log10(total)) + ' |' + Array.from(porBanda, v => col(10 * Math.log10(v), 6, 0)).join(''))
+    console.log(nombre.padEnd(26) + col(10 * Math.log10(total)) + col(10 * Math.log10(pesado)) + ' |' + Array.from(porBanda, v => col(10 * Math.log10(v), 6, 0)).join(''))
   }
   const P = GRUPOS.persecucion, T = GRUPOS.tension
   console.log('\nGRILLA  ·  lo que suena después de cada punto contra lo de antes (más de 2 es que cae en el pulso)')
@@ -558,7 +594,7 @@ function analizar() {
     const ok = sale < .01
     mal += ok ? 0 : 1
     console.log(id.padEnd(26) + col(fila.muestras, 9, 0) + col(fila.segundos, 6, 2) + col(fila.rms) + col(fila.pico)
-      + col(fila.rms + gain[id]) + ' |' + fila.bandas.map(v => col(v, 6, 0)).join('') + ' | ' + (20 * Math.log10(entra + 1e-9)).toFixed(0) + ' dB, '
+      + col(fila.rms + gain[id]) + col(fila.dba + gain[id]) + ' |' + fila.bandas.map(v => col(v, 6, 0)).join('') + ' | ' + (20 * Math.log10(entra + 1e-9)).toFixed(0) + ' dB, '
       + (20 * Math.log10(sale + 1e-9)).toFixed(0) + ' dB' + (ok ? '' : '  MAL'))
   }
   console.log(mal ? '\n' + mal + ' fuera de lo esperado' : '\nTodo en regla')

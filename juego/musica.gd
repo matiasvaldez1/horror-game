@@ -6,13 +6,14 @@ extends Node
 ##   tension(nivel, segundos)   0 apaga; de 0 a 1 entran las capas de a una (grave, pulso, aguda, latido).
 ##   persecucion(estado)        "" apaga; "recorre", "sospecha", "persigue", "agarra".
 ##   pieza(id)                  "corte_luz", "captura", "final_entregarse", "final_huir". Suena una vez.
-##   callar(segundos)           Corta (0) o funde todo, y olvida lo pedido.
+##   callar(segundos)           Corta (0) o funde todo, y olvida lo pedido. El corte aguanta mientras se hable.
 ##   vedar(valor)               La capa de culpa: con veda no suena nada, pida quien pida.
 ##   sonando()                  Qué suena, para las pruebas y el panel F1.
 ##
 ## Las reglas viven acá y no dependen de quien llame: una veda o un silencio del campo (campo_sonoro.silencio)
 ## cortan en seco y matan lo que se había pedido antes; lo que sube espera RETARDO (la música llega después de
-## lo que pasa, nunca antes); baja sola bajo los diálogos; y suena un solo grupo por vez.
+## lo que pasa, nunca antes); un corte en seco aguanta mientras alguien habla (la línea de la revelación), pida
+## lo que pida el sigilo en el medio; baja sola bajo los diálogos; y suena un solo grupo por vez.
 
 const BUS := "Musica"
 const CARPETA := "res://musica/"
@@ -24,20 +25,21 @@ const GRUPOS := {
 	["persecucion_pulso", "persecucion_aire", "persecucion_tic", "persecucion_percusion", "persecucion_ostinato"],
 }
 ## dB de cada WAV. Con esto cada capa queda donde dice la tabla de niveles del documento (prueba_musica lo mide).
+## Están puestos por el nivel con peso A (lo que se oye), no por dBFS: un grave de 40 Hz mide mucho y casi no suena.
 const GAIN := {
-	"tension_grave": -31.0,
-	"tension_pulso": -27.5,
-	"tension_aguda": -39.5,
-	"tension_latido": -22.5,
-	"persecucion_pulso": -30.5,
-	"persecucion_aire": -31.0,
+	"tension_grave": -26.0,
+	"tension_pulso": -22.0,
+	"tension_aguda": -43.0,
+	"tension_latido": -16.5,
+	"persecucion_pulso": -24.5,
+	"persecucion_aire": -31.5,
 	"persecucion_tic": -21.5,
-	"persecucion_percusion": -23.0,
-	"persecucion_ostinato": -22.0,
-	"pieza_corte_luz": -19.5,
-	"pieza_captura": -25.0,
-	"pieza_final_entregarse": -23.5,
-	"pieza_final_huir": -21.5,
+	"persecucion_percusion": -18.0,
+	"persecucion_ostinato": -20.0,
+	"pieza_corte_luz": -17.5,
+	"pieza_captura": -20.5,
+	"pieza_final_entregarse": -19.0,
+	"pieza_final_huir": -20.0,
 }
 ## Persecución: cuánto suena cada capa (en el orden de GRUPOS) según lo que hace Julián. En el agarre va todo
 ## tres dB arriba, y a los AGARRE segundos se corta en seco.
@@ -61,22 +63,29 @@ const PIEZAS := {
 const RETARDO := .7
 const RETARDO_AGARRE := .15
 const RETARDO_PIEZA := .35
-## Cuánto dura el agarre antes del corte, y cuánto más espera el hueco entre dos notas para cortar ahí.
+## Cuánto dura el agarre antes del corte, y cuánto más espera el final de una nota para cortar ahí: corta
+## cuando faltan menos de HUECO segundos para la semicorchea siguiente, que es lo que tarda la rampa en salir.
 const AGARRE := 2.2
 const AGARRE_MARGEN := .25
+const HUECO := .045
 ## Después de una veda o de un silencio del campo, lo que se pidió mientras tanto espera esto antes de subir.
 const RESPIRO := 4.0
 ## Una pieza pedida durante una veda o un silencio espera a que terminen (y el respiro); si tarda más que
 ## esto, se pierde: una pieza que llega tarde ya no dice nada.
 const PIEZA_VENCE := 12.0
+## Después de un corte en seco (callar() sin segundos) no entra nada mientras alguien habla, ni hasta LINEA
+## segundos después de la última letra; sin nadie hablando, LINEA es el silencio mínimo que deja el corte.
+const LINEA := 1.5
 ## Bajo los diálogos y los pips de voz: cuánto baja, en cuánto, y cuánto aguanta después de la última letra.
 const DUCK_DB := 12.0
 const HABLA_ENTRA := .15
 const HABLA_SALE := 1.2
 const HABLA_COLA := .6
-## El corte en seco es una rampa de un cuadro de audio y recién después el stop: sin esto, cortar un grave
-## en la cresta hace clic.
-const CORTE := .03
+## El corte en seco: el volumen de la fuente baja a nada y el servidor de audio hace la rampa en el próximo
+## bloque que mezcla (unos 12 ms). La fuente se para recién CORTE después, y nunca antes de tres pasos: parada
+## antes de que el servidor mezcle ese bloque, la rampa no llega a sonar, y cortar un grave en la cresta hace
+## clic (capturando el bus: con 30 ms de espera y 60 cuadros por segundo, el corte salía de golpe).
+const CORTE := .25
 const UMBRAL := .0005
 ## Semicorchea de la persecución, en segundos (2450 muestras a 22050 Hz).
 const SEMICORCHEA := 2450.0 / 22050.0
@@ -105,6 +114,7 @@ var _seg_baja := 2.0
 var _subiendo := false
 var _espera := 0.0
 var _respiro := 0.0
+var _linea := 0.0
 ## Segundos desde que subió el agarre; -1 si no hay ninguno.
 var _agarre := -1.0
 var _reloj := Callable()
@@ -215,11 +225,13 @@ func persecucion(estado: String) -> void:
 
 
 ## Corta todo y olvida lo pedido: nada vuelve hasta que alguien lo pida. Con 0 es un corte en seco (la línea
-## de la revelación); con más, un fundido de esos segundos.
+## de la revelación); con más, un fundido de esos segundos. El corte en seco aguanta mientras se habla: lo que
+## se pida durante la línea espera a que termine, y LINEA más.
 func callar(segundos := 0.0) -> void:
 	_olvidar()
 	if segundos <= 0.0:
 		_cortar()
+		_linea = LINEA
 		return
 	for capa in _meta:
 		_meta[capa] = 0.0
@@ -247,6 +259,9 @@ func vedar(valor := true) -> void:
 	if valor and not vedada:
 		_olvidar()
 		_cortar()
+	elif vedada and not valor:
+		# Acá y no al avanzar: una veda que entra y sale entre dos cuadros también deja su respiro.
+		_respiro = RESPIRO
 	vedada = valor
 
 
@@ -274,6 +289,7 @@ func sonando() -> Dictionary:
 		"habla": _habla,
 		"espera": maxf(_espera, 0.0) if _subiendo else 0.0,
 		"respiro": _respiro,
+		"linea": _linea,
 		"cortada": _cortada,
 	}
 
@@ -299,10 +315,12 @@ func avanzar(dt: float) -> void:
 	var mudo := vedada or _campo_callado
 	if _mudo and not mudo:
 		_respiro = RESPIRO
-	_mudo = mudo
-	if not mudo:
+	elif not mudo:
 		_respiro = maxf(0.0, _respiro - dt)
-	var callado := mudo or _respiro > 0.0
+	_mudo = mudo
+	if _linea > 0.0:
+		_linea = LINEA if _habla_cola > 0.0 else maxf(0.0, _linea - dt)
+	var callado := mudo or _respiro > 0.0 or _linea > 0.0
 	var objetivo := _objetivo(callado)
 	var grupo := ""
 	for g in GRUPOS:
@@ -361,15 +379,15 @@ func _objetivo(callado: bool) -> Dictionary:
 	return objetivo
 
 
-## El agarre: todo arriba AGARRE segundos y corte en seco. Si el hueco entre dos notas llega dentro de
-## AGARRE_MARGEN, corta ahí: los últimos 35 ms de cada semicorchea están vacíos y el corte no parte ninguna nota.
+## El agarre: todo arriba AGARRE segundos y corte en seco. Si el final de una semicorchea llega dentro de
+## AGARRE_MARGEN, corta ahí: la rampa sale sobre la cola de esa nota y no parte el ataque de la siguiente.
 func _agarrar(dt: float) -> void:
 	if _agarre < 0.0:
 		return
 	_agarre += dt
 	if _agarre < AGARRE:
 		return
-	if _agarre < AGARRE + AGARRE_MARGEN and SEMICORCHEA - fmod(_posicion(), SEMICORCHEA) > .035:
+	if _agarre < AGARRE + AGARRE_MARGEN and SEMICORCHEA - fmod(_posicion(), SEMICORCHEA) > HUECO:
 		return
 	_agarre = -1.0
 	_cortada = true
@@ -385,7 +403,9 @@ func _posicion() -> float:
 
 
 func _mover(dt: float) -> void:
-	var baja := db_to_linear(-DUCK_DB * _habla)
+	# Bajo la voz baja la fuente entera y no cada capa: el volumen de una fuente lo lleva el servidor de audio
+	# con una rampa muestra por muestra; el de una capa cambia de golpe, una vez por cuadro.
+	var baja := -DUCK_DB * _habla
 	for grupo in GRUPOS:
 		var fuente: AudioStreamPlayer = _fuentes[grupo]
 		var flujo: AudioStreamSynchronized = _flujos[grupo]
@@ -395,10 +415,9 @@ func _mover(dt: float) -> void:
 			fuente.stream_paused = false
 		if _parar[grupo] >= 0.0:
 			# Terminando un corte en seco: la rampa ya salió, ahora se para de verdad.
-			_parar[grupo] -= dt
+			_parar[grupo] -= minf(dt, CORTE / 3.0)
 			if _parar[grupo] < 0.0:
 				fuente.stop()
-				fuente.volume_db = 0.0
 			else:
 				continue
 		var algo := false
@@ -406,9 +425,9 @@ func _mover(dt: float) -> void:
 			var capa: String = capas[i]
 			_nivel[capa] = move_toward(_nivel[capa], _meta[capa], _vel[capa] * dt)
 			algo = algo or _nivel[capa] > UMBRAL
-			flujo.set_sync_stream_volume(i, maxf(-80.0, GAIN[capa] + linear_to_db(maxf(_nivel[capa] * baja, .00001))))
+			flujo.set_sync_stream_volume(i, maxf(-80.0, GAIN[capa] + linear_to_db(maxf(_nivel[capa], .00001))))
+		fuente.volume_db = baja
 		if algo and not fuente.playing:
-			fuente.volume_db = 0.0
 			fuente.play()
 		elif not algo and fuente.playing:
 			fuente.stop()
@@ -416,7 +435,7 @@ func _mover(dt: float) -> void:
 
 func _tocar_pieza(dt: float, callado: bool) -> void:
 	if _parar.pieza >= 0.0:
-		_parar.pieza -= dt
+		_parar.pieza -= minf(dt, CORTE / 3.0)
 		if _parar.pieza < 0.0:
 			_pieza.stop()
 	if _pieza_pedida != "":
@@ -430,6 +449,8 @@ func _tocar_pieza(dt: float, callado: bool) -> void:
 				_pieza_pedida = ""
 				_pieza_nivel = 1.0
 				_pieza_vel = 0.0
+				# Si todavía estaba terminando el corte de la anterior, play() ya la reemplaza.
+				_parar.pieza = -1.0
 				_pieza.stream = _piezas[_pieza_id]
 				_pieza.stream_paused = false
 				_pieza.volume_db = GAIN[PIEZAS[_pieza_id]]
@@ -456,20 +477,26 @@ func _olvidar() -> void:
 	_pieza_pedida = ""
 
 
-## Corte en seco de lo que suena: una rampa de CORTE segundos y stop.
+## Corte en seco de lo que suena: la fuente a nada (la rampa la hace el servidor de audio) y, CORTE después, stop.
 func _cortar() -> void:
 	for capa in _meta:
 		_meta[capa] = 0.0
 		_nivel[capa] = 0.0
 	for grupo in GRUPOS:
 		var fuente: AudioStreamPlayer = _fuentes[grupo]
-		if fuente.playing and _parar[grupo] < 0.0:
+		if fuente.stream_paused:
+			# Cortada con el mundo en pausa: no hay rampa que valga, y al volver no tiene que sonar ni un cuadro.
+			fuente.stop()
+		elif fuente.playing and _parar[grupo] < 0.0:
 			fuente.volume_db = -80.0
 			_parar[grupo] = CORTE
 	if _pieza_id != "":
 		_pieza_id = ""
-		_pieza.volume_db = -80.0
-		_parar.pieza = CORTE
+		if _pieza.stream_paused:
+			_pieza.stop()
+		else:
+			_pieza.volume_db = -80.0
+			_parar.pieza = CORTE
 
 
 ## El silencio del campo y quién habla. Un silencio que empieza corta como una veda.
