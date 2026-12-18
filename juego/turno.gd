@@ -52,6 +52,9 @@ var clima = preload("res://clima.gd").new()
 var perro = preload("res://perro.gd").new()
 var utileria = preload("res://utileria.gd").new()
 var inquietud = preload("res://inquietud.gd").new()
+## Las manos de Nico en primera persona (manos.gd) y el facón del padre (facon.gd).
+var manos = preload("res://manos.gd").new()
+var facon = preload("res://facon.gd").new()
 ## Sectores, actores y miradores por cercanía a la cámara (cercania.gd, reglas en docs/Rendimiento.md).
 var cercania = preload("res://cercania.gd").new()
 var afueras
@@ -154,6 +157,9 @@ func _ready():
 	mundo.add_child(utileria)
 	utileria.build(self)
 	mundo.add_child(descanso)
+	manos.montar(self)
+	mundo.add_child(facon)
+	facon.montar(self)
 	descanso.montar(self)
 	pantalla = TextureRect.new()
 	# Los microeventos de la hora muerta: necesitan el edificio, los objetos, la radio y el perro.
@@ -470,6 +476,9 @@ func _physics_process(dt):
 
 ## El prompt de lo que se mira. Un cuerpo sin meta (o con null) no ofrece nada: nunca «null» en pantalla.
 func rotulo(b) -> String:
+	var con_facon: String = facon.rotulo(b)
+	if con_facon != "":
+		return con_facon
 	if not is_instance_valid(b) or not b.has_meta("prompt"):
 		return ""
 	var r = b.get_meta("prompt")
@@ -510,6 +519,8 @@ func pista():
 		elif blanco is Area3D and not muda and rotulo(blanco) != "":
 			partes.append(usar + rotulo(blanco))
 		var r: String = mate.uso(mano) if mate.uso(mano) != "" else utileria.uso(mano)
+		if r == "":
+			r = manos.trago(mano)
 		if r != "":
 			partes.append(hud.tecla("tomar") + r)
 		elif texto == "" and mate.indicio(mano) != "":
@@ -545,7 +556,7 @@ func pista():
 		var especial: String = desvio.texto(str(blanco.get_meta("id", "")))
 		if especial != "":
 			texto = usar + especial
-	texto = paseo.pista(descanso.pista(texto))
+	texto = facon.pista(paseo.pista(descanso.pista(texto)), blanco)
 	hud.ayuda(texto, mano != null)
 
 
@@ -740,6 +751,9 @@ func _input(event):
 		return
 	if descanso.entrada(event):
 		return
+	if facon.entrada(event):
+		get_viewport().set_input_as_handled()
+		return
 	var mano = objetos.mano
 	if event is InputEventMouseMotion:
 		if mano and objetos.mirando:
@@ -826,7 +840,7 @@ func _input(event):
 			hud.usado("dejar")
 			return
 		if tecla and event.keycode == KEY_R:
-			if not utileria.tomar(mano):
+			if not utileria.tomar(mano) and not manos.tomar(mano):
 				mate.usar(mano)
 			return
 	if tecla and event.keycode == KEY_C and historia.activo:
@@ -969,6 +983,9 @@ func usar(a: CollisionObject3D):
 	registro.usar(historia, id)
 	if dev:
 		dev.anotar("Usar  /  " + id)
+	if facon.usar(a):
+		return
+	manos.al_usar(a)
 	if desvio.activo and desvio.accion(id):
 		return
 	if paseo.accion(id) or (vecinos and vecinos.accion(id)):

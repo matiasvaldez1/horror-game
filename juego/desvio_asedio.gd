@@ -19,6 +19,8 @@ var dentro := false
 var resultado := ""
 var detectado := false
 var encaro := false
+## Agarró a Nico de la manga (facon.gd): mientras lo tiene, no sigue de largo.
+var sujeta := false
 var _ultima_vista := Vector3.ZERO
 var _ancla := Vector3.ZERO
 var _interrupcion := ""
@@ -84,6 +86,7 @@ func limpiar():
 	_aviso = false
 	estado = ""
 	resultado = ""
+	sujeta = false
 	dentro = false
 	detectado = false
 	encaro = false
@@ -360,7 +363,7 @@ func _avanzar_adentro(dt: float):
 					_gente.mirar(ID, cabeza)
 				else:
 					_gente.gesto(ID, "buscar_adentro")
-			if _tiempo >= 1.64:
+			if _tiempo >= 1.64 and not sujeta:
 				_cambiar("retoma")
 				if _ancla.distance_to(_gente.posicion(ID)) > .12:
 					_andar([_ancla], 2.22, _rumbo)

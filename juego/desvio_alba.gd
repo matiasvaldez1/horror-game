@@ -110,6 +110,8 @@ func accion(id: String) -> bool:
 			marca = Copy.t("amanecer.pasador_rayado")
 		elif d.datos.get("entro", false):
 			marca = Copy.t("amanecer.pisada")
+		if j.facon.marca_alba() != "":
+			marca = j.facon.marca_alba()
 		j.sonido.play_fx("chapa", j.edificio.puertas.servicio.area.global_position)
 		d.hablar("alba_puerta", "nico", marca, [Copy.t("amanecer.nico_se_limpia")])
 	elif d.paso in ["umbral", "noticias"] and id == "fijo":
