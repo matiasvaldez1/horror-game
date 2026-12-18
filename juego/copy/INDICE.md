@@ -380,13 +380,13 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`tareas.ayuda.trapeando`](textos.md#L1189) · [tareas.gd L1071](../../juego/tareas.gd#L1071), [tareas.gd L1091](../../juego/tareas.gd#L1091)
 - [`tareas.ayuda.mantene_trapear`](textos.md#L1192) · [tareas.gd L1093](../../juego/tareas.gd#L1093)
 - [`tareas.ayuda.trapeador_mojado`](textos.md#L1195) · [tareas.gd L1098](../../juego/tareas.gd#L1098)
-- [`tareas.lectura_medidor`](textos.md#L1198) · [tareas.gd L1296](../../juego/tareas.gd#L1296)
+- [`tareas.lectura_medidor`](textos.md#L1198) · [tareas.gd L1299](../../juego/tareas.gd#L1299)
 - [`tareas.trapeador_estaba_seco`](textos.md#L1201) · [tareas.gd L394](../../juego/tareas.gd#L394)
 - [`tareas.primero_tenia_llenar`](textos.md#L1204) · [tareas.gd L394](../../juego/tareas.gd#L394)
 - [`tareas.accion.espejo`](textos.md#L1207) · [tareas.gd L499](../../juego/tareas.gd#L499), [tareas.gd L645](../../juego/tareas.gd#L645)
-- [`tareas.susto.gato`](textos.md#L1210) · [tareas.gd L1468](../../juego/tareas.gd#L1468)
-- [`tareas.susto.tapa`](textos.md#L1213) · [tareas.gd L1471](../../juego/tareas.gd#L1471)
-- [`tareas.accion.espejo_empanado`](textos.md#L1216) · [tareas.gd L1572](../../juego/tareas.gd#L1572)
+- [`tareas.susto.gato`](textos.md#L1210) · [tareas.gd L1471](../../juego/tareas.gd#L1471)
+- [`tareas.susto.tapa`](textos.md#L1213) · [tareas.gd L1474](../../juego/tareas.gd#L1474)
+- [`tareas.accion.espejo_empanado`](textos.md#L1216) · [tareas.gd L1575](../../juego/tareas.gd#L1575)
 - [`tareas.accion.mirarse_espejo`](textos.md#L1219) · [tareas.gd L978](../../juego/tareas.gd#L978)
 - [`tareas.accion.mirar_espejo_empanado`](textos.md#L1222) · [tareas.gd L976](../../juego/tareas.gd#L976)
 - [`tareas.espejo.limpio`](textos.md#L1225) · [tareas.gd L1137](../../juego/tareas.gd#L1137)
@@ -1723,7 +1723,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`objeto.vaso_cafe`](textos.md#L5011) · [utileria.gd L402](../../juego/utileria.gd#L402)
 - [`objeto.jabon_liquido`](textos.md#L5014) · [tareas.gd L507](../../juego/tareas.gd#L507)
 - [`tareas.ayuda.manos_libres`](textos.md#L5017) · [tareas.gd L1041](../../juego/tareas.gd#L1041)
-- [`objeto.caja_vacia`](textos.md#L5020) · [tareas.gd L1264](../../juego/tareas.gd#L1264)
+- [`objeto.caja_vacia`](textos.md#L5020) · [tareas.gd L1267](../../juego/tareas.gd#L1267)
 
 ### Manos, tragos y el facón del padre
 
@@ -2116,7 +2116,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`tutorial.balde_vacio`](textos.md#L6197) · [tareas.gd L990](../../juego/tareas.gd#L990)
 - [`tutorial.sin_agua`](textos.md#L6200) · [tareas.gd L391](../../juego/tareas.gd#L391)
 - [`tutorial.lleno`](textos.md#L6203) · [tareas.gd L1014](../../juego/tareas.gd#L1014)
-- [`tutorial.primera_pasada`](textos.md#L6206) · [tareas.gd L1437](../../juego/tareas.gd#L1437)
+- [`tutorial.primera_pasada`](textos.md#L6206) · [tareas.gd L1440](../../juego/tareas.gd#L1440)
 
 ### Portada y carga
 

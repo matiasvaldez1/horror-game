@@ -1252,6 +1252,9 @@ func _reponer(id: String):
 		var azar := RandomNumberGenerator.new()
 		azar.seed = i + 7
 		j.local.armar(nodo, j.local.piezas(marca, j.local.lugar_gondola(i, d.fila, d.z, d.cara), d.cara, azar))
+		# Las cajitas de cada lugar en una malla, como el resto de la góndola: con los dos estantes
+		# llenos eran 45 llamadas de dibujo de más mirando el salón desde la caja.
+		g.fundir(nodo, [], 64.0)
 	elif id == "hueco_gaseosas":
 		var x: float = d.x[i]
 		j.local.armar(nodo, j.local.piezas_botella(d.marca, Vector3(x, d.y, d.z)))

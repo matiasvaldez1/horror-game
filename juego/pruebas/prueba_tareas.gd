@@ -504,6 +504,12 @@ func ejecutar():
 	verificar(t.caja.get_meta("nombre") == Copy.t("objeto.caja_vacia"), "caja vacía al final")
 	o.soltar()
 	verificar(t.hecho.reponer, "reposición completa")
+	# Cada lugar repuesto lleva sus cajitas en una malla: sueltas pasaban el tope de llamadas del clímax.
+	var sueltas := 0
+	for h in ["hueco_alfajores", "hueco_galletitas"]:
+		for n in t.huecos[h].nodos:
+			sueltas += n.get_children().filter(func(m): return m is MeshInstance3D and m.mesh == j.g._cube).size()
+	verificar(sueltas == 0, "la mercadería repuesta va fundida: %d cajas sueltas" % sueltas)
 
 	# Playón y baño: decorado. Ni papeles, ni toalleros, ni portarrollo, ni jabonera ofrecen nada.
 	for id in ["papel_suelo", "toallero1", "toallero2", "portarrollo", "jabonera"]:
