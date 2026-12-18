@@ -290,7 +290,7 @@ Todo lo demás son archivos nuevos. Contra `t3/4.0` el único conflicto es `jueg
 | Archivo | Gancho |
 |---|---|
 | `juego/audio.gd` | `"Musica"` al final de `CANALES` (un renglón). El bus, su envío y la cuenta de `buses()` salen solos de esa lista. |
-| `juego/ajustes.gd` | `"Musica": 70` en `INICIAL`, `Copy.t("ajustes.musica")` en `NOMBRES`, y las filas de volumen pasan de 42 a 36 px de paso para que entren siete (tres renglones). Un `ajustes.cfg` viejo no trae la clave y queda en 70. |
+| `juego/ajustes.gd` | `"Musica": 70` en `INICIAL`, `Copy.t("ajustes.musica")` en `NOMBRES`, y las filas de volumen pasan de 42 a 36 px de paso para que entren siete (cuatro renglones tocados). Un `ajustes.cfg` viejo no trae la clave y queda en 70. |
 | `juego/copy/textos.md` | La clave `ajustes.musica` («Música»). |
 | `juego/turno.gd` | `var musica = preload("res://musica.gd").new()` y `mundo.add_child(musica)` (dos renglones). El nodo se arma solo en `_ready()`. |
 | `juego/dev.gd` | `preload("res://medicion/musica_dev.gd").montar(self)` al final de `construir()` (un renglón). |
