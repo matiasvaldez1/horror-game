@@ -45,13 +45,13 @@ func ejecutar():
 	verificar(a.look == Aspecto.POR_DEFECTO, "look de arranque: " + a.look)
 	verificar(j.ajustes.valores.aspecto == Aspecto.POR_DEFECTO, "Ajustes sin el look de fábrica")
 	verificar(Aspecto.etiquetas().keys() == Aspecto.LOOKS.keys(), "looks sin etiqueta")
-	verificar(a.superficies.cambiadas > 40, "mallas fundidas con mugre: %d" % a.superficies.cambiadas)
 	verificar(a.superficies.pueblo != null or j.afueras == null, "el pueblo quedó sin mugre: cambió su sombreador")
-	var sin_cambiar := 0
-	for n in j.gente.find_children("*", "MeshInstance3D", true, false):
-		if n.material_override == a.superficies.material:
-			sin_cambiar += 1
-	verificar(sin_cambiar == 0, "la mugre llegó a la gente")
+	if a.superficies.pueblo:
+		verificar("aspecto_fuerza" in a.superficies.pueblo.shader.code, "la mugre no entró en el sombreador del pueblo")
+		verificar(
+			j.afueras.find_child("lote_suelo", false, false).material_override == a.superficies.pueblo,
+			"otro material en el suelo"
+		)
 	verificar(a.filtro.get_parent() == j.pantalla, "el revelado no cuelga de la pantalla")
 	verificar(a.filtro.mat.get_shader_parameter("imagen") == j.vista.get_texture(), "el revelado no lee la vista")
 	verificar(a.aire.conos.multimesh.instance_count >= 6, "conos de luz: %d" % a.aire.conos.multimesh.instance_count)
@@ -169,10 +169,7 @@ func ejecutar():
 	verificar(not a.aire.contraluz.visible, "el contraluz quedó prendido sin nadie")
 
 	print(
-		(
-			"aspecto: %d mallas con mugre, %d conos, %d motas"
-			% [a.superficies.cambiadas, a.aire.conos.multimesh.instance_count, a.aire.bichos.multimesh.instance_count]
-		)
+		"aspecto: %d conos, %d motas" % [a.aire.conos.multimesh.instance_count, a.aire.bichos.multimesh.instance_count]
 	)
 	await j.apagar_audio_de_prueba()
 	print("PRUEBA ASPECTO OK" if fallos == 0 else "PRUEBA ASPECTO: %d fallos" % fallos)

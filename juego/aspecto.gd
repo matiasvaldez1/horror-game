@@ -5,7 +5,7 @@ const Aire = preload("res://aspecto_aire.gd")
 const Filtro = preload("res://aspecto_filtro.gd")
 ## Capa de aspecto: lo que le da aire, mugre y revelado a un mundo de cajas de color plano, sin tocar
 ## cómo se arma. Tres partes, cada una en su archivo:
-##   aspecto_superficies.gd  mugre, chorreaduras y zócalo sobre las mallas fundidas y el pueblo;
+##   aspecto_superficies.gd  mugre, chorreaduras y zócalo sobre el revoque del pueblo;
 ##   aspecto_aire.gd         oclusión, bruma baja, conos de luz, bichos y la luz de recorte al mirar algo;
 ##   aspecto_filtro.gd       el revelado final, uno por look, a la resolución de la ventana.
 ## Las dos primeras son comunes a los tres looks. El look se elige en Ajustes → Imagen → Aspecto
@@ -90,7 +90,7 @@ func montar(juego) -> void:
 		if n is WorldEnvironment:
 			_env = n.environment
 	superficies = Superficies.new()
-	superficies.montar(j.mundo, j.g)
+	superficies.montar(j.afueras)
 	aire = Aire.new()
 	j.mundo.add_child(aire)
 	aire.montar(j)
