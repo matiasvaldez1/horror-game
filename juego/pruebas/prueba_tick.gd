@@ -171,14 +171,48 @@ func probar():
 	j.tick(DT, true)
 	ver(doble.pasos == 1, "en el juego también es del motor")
 	ver(j.registrado(d.vigilia._process) and not j.registrado(d.vigilia), "la vigilia entra por su _process")
-	# 7. Lo que se libera sale solo del registro, sin errores.
+	# 7. Con el motor andando de verdad: un paso por cuadro de física para lo que tiene avanzar, y el
+	# nodo con _process propio corre una vez por cuadro dibujado, no dos.
 	j.registrar(p)
+	j.registrar(a)
+	p.pasos = 0
+	a.pasos = 0
+	antes = h.jugado
+	var cuadros := [0, 0]
+	var contar_fisica := func(): cuadros[0] += 1
+	var contar_dibujo := func(): cuadros[1] += 1
+	j.prueba = false
+	await physics_frame
+	physics_frame.connect(contar_fisica)
+	process_frame.connect(contar_dibujo)
+	a.pasos = 0
+	p.pasos = 0
+	antes = h.jugado
+	for i in 40:
+		await physics_frame
+	physics_frame.disconnect(contar_fisica)
+	process_frame.disconnect(contar_dibujo)
+	j.prueba = true
+	var fisica: int = cuadros[0]
+	var dibujo: int = cuadros[1]
+	ver(fisica >= 39, "corrieron los cuadros de física (%d)" % fisica)
+	ver(absi(a.pasos - fisica) <= 1, "en el juego, un paso por cuadro de física: %d de %d" % [a.pasos, fisica])
+	ver(
+		absf((h.jugado - antes) - fisica / 60.0) < 2.5 / 60.0,
+		"el director avanza el tiempo real, no el doble: %.3f s en %d cuadros" % [h.jugado - antes, fisica]
+	)
+	ver(
+		dibujo > 0 and absi(p.pasos - dibujo) <= 1,
+		"el nodo propio corre una vez por cuadro: %d de %d" % [p.pasos, dibujo]
+	)
+	j.quitar(a)
+	# 8. Lo que se libera sale solo del registro, sin errores.
 	p.free()
 	doble.free()
 	var filas: int = j._reloj.size()
 	j.tick(DT)
 	ver(j._reloj.size() == filas - 2, "un sistema liberado sale del registro")
-	# 8. Una interfaz abierta frena a Nico y lo que cuelga de su mirada, no al reloj. Con sin_congelar, no.
+	# 9. Una interfaz abierta frena a Nico y lo que cuelga de su mirada, no al reloj. Con sin_congelar, no.
 	j.nico.position = Vector3(0, 0, -12)
 	j.adentro = true
 	j.lectura = "papel"
