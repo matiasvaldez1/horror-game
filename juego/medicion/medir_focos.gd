@@ -3,15 +3,15 @@ extends SceneTree
 ## luz compilan la primera vez. Con ventana y sin vsync:
 ##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy \
 ##     --script res://medicion/medir_focos.gd -- [--parte barrido|combos] [--calidad Baja] [--csv <ruta>]
-##     [--segundos 20] [--orden red|apagon] [--explorar]
+##     [--segundos 20] [--orden red|apagon] [--explorar] [--casos salon,salon_apagon] [--capturas <carpeta>]
 ## Entra como el jugador (Empezar con su carga y el recorrido de miradores), salta a las 03:12 y congela la
 ## historia. Con --explorar mide la estación de noche sin la trama (el modo Explorar): el salón pelado.
 ## Las dos partes van en procesos separados: `combos` necesita los sombreadores como los deja la carga,
 ## sin que el barrido haya compilado nada antes.
 ## `barrido`: un SpotLight3D de 11 m y 16° con sombra (meta `sombra`, la que respeta turno.aplicar_calidad)
 ## colgado de un nodo que recorre el lugar. Casos: el salón iluminado, el salón con las luces de red ocultas
-## (el apagón simulado), el salón con las luces de red en energía cero, y el playón con niebla espesa con y
-## sin luces. Variantes de cada caso: sin foco, foco sin sombra, foco con sombra y los dos focos (el de
+## (el apagón simulado), el salón con las luces de red en energía cero, el salón iluminado sin la sombra
+## del foco de la caja, y el playón con niebla espesa con y sin luces. Variantes de cada caso: sin foco, foco sin sombra, foco con sombra y los dos focos (el de
 ## Nico en la cámara, sin sombra, más el que barre). Cada variante da primero una vuelta rápida (lo que
 ## tira ahí es compilación: el haz toca materiales con una combinación de luces nueva) y después mide la
 ## vuelta entera: llamadas de dibujo (media y máximo, del cuadro y de la vista) y p95. Compatibility no
@@ -53,11 +53,12 @@ const LUGARES := {
 		"ronda": [Vector3(5.6, 1.15, 1.6), Vector3(7.6, 1.15, 1.6), Vector3(7.6, 1.15, 3.6), Vector3(5.6, 1.15, 3.6)],
 	},
 }
-## [caso, lugar, luces de red ("red", "ocultas" o "cero"), niebla espesa]
+## [caso, lugar, luces de red ("red", "ocultas", "cero" o "planas"), niebla espesa]
 const CASOS := [
 	["salon", "salon", "red", false],
 	["salon_apagon", "salon", "ocultas", false],
 	["salon_cero", "salon", "cero", false],
+	["salon_planas", "salon", "planas", false],
 	["playon_niebla", "playon", "red", true],
 	["playon_apagon", "playon", "ocultas", true],
 ]
@@ -89,11 +90,13 @@ var filas := []
 var mano: Node3D
 var julian: SpotLight3D
 var nico: SpotLight3D
-## Todos los focos fijos del mundo (omni y spot), anotados una vez: nadie crea luces en pleno juego.
+## Todos los focos fijos del mundo (omni y spot). Se anotan en cada red(): la trama vieja crea luces al
+## entrar a una etapa (la de emergencia de la caja, las de los autos).
 var _fijas: Array[Light3D] = []
 ## "red", "ocultas" o "cero": lo que el caso en curso hizo con las luces de red.
 var _modo := "red"
-## Las luces de red que apagó el caso en curso: [luz, energía de antes].
+## Las luces de red que tocó el caso en curso: [luz, energía de antes]; -1 si se ocultó y -2 si sólo
+## perdió la sombra.
 var _red := []
 ## Las que volvieron a prenderse solas durante la medición (alguien que no pasa por un dueño único).
 var _rebeldes := {}
@@ -221,9 +224,6 @@ func _colgar():
 	nico.set_meta("sombra", false)
 	# La calidad decide si la sombra pedida se dibuja: en Baja no hay sombras.
 	j.aplicar_calidad(j.ajustes.CALIDADES[j.ajustes.valores.calidad])
-	for l in root.find_children("*", "Light3D", true, false):
-		if not (l is DirectionalLight3D or l == julian or l == nico):
-			_fijas.append(l)
 
 
 func _foco(padre: Node3D, datos: Array, color: String) -> SpotLight3D:
@@ -266,17 +266,24 @@ func _sostener():
 
 
 ## Las luces de red: todo foco fijo prendido. Quedan afuera el sol y el rayo (direccionales) y los dos
-## focos de mano. `modo`: "red" las deja, "ocultas" es el apagón simulado, "cero" les baja la energía y
-## "emergencia" oculta todas menos la que proyecta sombra (el foco de la caja).
+## focos de mano. `modo`: "red" las deja, "ocultas" es el apagón simulado, "cero" les baja la energía,
+## "emergencia" oculta todas menos la que proyecta sombra (el foco de la caja) y "planas" las deja
+## prendidas pero sin sombra.
 func red(modo: String):
 	for par in _red:
 		if is_instance_valid(par[0]):
-			if par[1] < 0.0:
+			if par[1] < -1.5:
+				par[0].shadow_enabled = true
+			elif par[1] < 0.0:
 				par[0].visible = true
 			else:
 				par[0].light_energy = par[1]
 	_red.clear()
 	_modo = modo
+	_fijas.clear()
+	for l in root.find_children("*", "Light3D", true, false):
+		if not (l is DirectionalLight3D or l == julian or l == nico):
+			_fijas.append(l)
 	if modo == "red":
 		return
 	for l in _fijas:
@@ -284,7 +291,11 @@ func red(modo: String):
 			continue
 		if modo == "emergencia" and l.get_meta("sombra", false):
 			continue
-		if modo in ["ocultas", "emergencia"]:
+		if modo == "planas":
+			if l.shadow_enabled:
+				_red.append([l, -2.0])
+				l.shadow_enabled = false
+		elif modo in ["ocultas", "emergencia"]:
 			_red.append([l, -1.0])
 			l.visible = false
 		elif l.light_energy > 0.0:
@@ -345,7 +356,11 @@ func _luces() -> Dictionary:
 
 func barrido():
 	print("  barrido · %.0f s con sombra · niebla %.3f" % [segundos, NIEBLA])
+	var elegidos := _arg("--casos", "")
+	var capturas := _arg("--capturas", "")
 	for caso: Array in CASOS:
+		if elegidos != "" and not caso[0] in elegidos.split(","):
+			continue
 		var lugar: Dictionary = LUGARES[caso[1]]
 		var base := 0.0
 		for v: Array in VARIANTES:
@@ -364,6 +379,11 @@ func barrido():
 					base = fila.llamadas_vista
 				# La vista casi vacía o la historia en otra fase: algo de la trama se llevó la escena.
 				if not _corrida() and fila.llamadas_vista > base * .7:
+					if capturas != "":
+						# Con el haz cruzando lo que mira Nico, para ver que alumbra y que proyecta.
+						_al_costado(lugar)
+						await cuadros(4)
+						j.vista.get_texture().get_image().save_png("%s/%s_%s.png" % [capturas, caso[0], v[0]])
 					break
 				print("    la escena cambió durante la medición: se repite")
 				filas.erase(fila)
@@ -426,6 +446,10 @@ func medir(caso: String, variante: String, ronda: Array, dura: float) -> Diction
 	for t in tiempos:
 		suma += t
 	var luces := _luces()
+	if _modo == "ocultas":
+		for l in root.find_children("*", "Light3D", true, false):
+			if l.is_visible_in_tree() and not (l is DirectionalLight3D or l == julian or l == nico):
+				_rebeldes[str(l.name) + " de " + str(l.get_parent().name)] = true
 	var fila := {
 		"caso": caso,
 		"variante": variante,
@@ -508,6 +532,14 @@ func momento(accion: Callable, dura := .5) -> Dictionary:
 	return peor
 
 
+## La mano a un costado de Nico, con el haz cruzando lo que él mira.
+func _al_costado(lugar: Dictionary):
+	var mira: Vector3 = lugar.camara[0].lerp(lugar.camara[1], .6)
+	var lado: Vector3 = (lugar.camara[1] - lugar.camara[0]).normalized().rotated(Vector3.UP, PI * .5)
+	mano.position = lugar.camara[0] + lado * 1.6 + Vector3.DOWN * .55
+	mano.look_at(mira)
+
+
 ## Los dos focos ocultos que aparecen. El de Julián queda a un costado, alumbrando lo que mira Nico.
 func combos():
 	var orden := ["red", "emergencia", "ocultas"]
@@ -521,10 +553,7 @@ func combos():
 			var l: Dictionary = LUGARES[lugar]
 			await entrar()
 			camara(l.camara[0], l.camara[1])
-			var mira: Vector3 = l.camara[0].lerp(l.camara[1], .6)
-			var lado: Vector3 = (l.camara[1] - l.camara[0]).normalized().rotated(Vector3.UP, PI * .5)
-			mano.position = l.camara[0] + lado * 1.6 + Vector3.DOWN * .55
-			mano.look_at(mira)
+			_al_costado(l)
 			julian.visible = false
 			nico.visible = false
 			var llegar := await momento(red.bind(estado), .8)

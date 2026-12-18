@@ -11,8 +11,8 @@ extends SceneTree
 ## Momentos: los 23 saltos del panel F1 (dos pasadas: la segunda muestra lo que ya quedó compilado), la
 ## noche en bici con el faro desde el playón hasta la cabina, la tormenta que se arma y el relámpago.
 ## Los cuadros que pasan detrás de la placa de un día (la marca `carga_dia` del árbol, ver
-## medir_rendimiento.gd) no son tirones: se suman en la columna `carga` y el momento se mira desde que
-## la placa se va. Hoy nadie la marca y la columna queda en cero.
+## medir_rendimiento.gd) no son tirones: los de más de 50 ms se suman en la columna `carga` y el momento
+## se mira desde que la placa se va. Sin marca la columna queda en cero.
 const Ruta = preload("res://medicion/desvio_dev.gd")
 ## Recorrido nocturno en bici: [punto donde está Nico, hacia dónde mira].
 const PASEO := [
@@ -69,6 +69,7 @@ func momento(nombre: String, accion: Callable, segundos := 1.2) -> Dictionary:
 	var peor := {"ms": 0.0}
 	var lentos := 0
 	var carga := 0.0
+	var placa := 0.0
 	var fin := t0 + int(segundos * 1e6)
 	while Time.get_ticks_usec() < fin:
 		await process_frame
@@ -77,8 +78,10 @@ func momento(nombre: String, accion: Callable, segundos := 1.2) -> Dictionary:
 			j.poner_pausa(false)
 		var ms := (ahora - antes) / 1000.0
 		antes = ahora
-		if _carga_dia() and carga < 6000.0:
-			carga += ms
+		if _carga_dia() and placa < 8000.0:
+			placa += ms
+			if ms >= 50.0:
+				carga += ms
 			fin = ahora + int(segundos * 1e6)
 			_proceso = ahora
 			continue
