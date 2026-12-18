@@ -57,8 +57,22 @@ El pueblo crece en cada tanda. Estas reglas mantienen el presupuesto (ningún cu
 6. **Sombras.** Sólo el sol, el rayo y el foco de la caja proyectan. Una luz nueva va con `shadow_enabled = false` y alcance corto; cada luz que toca una malla es otra pasada de esa malla. Lo chico (menos de 30 cm) va con `cast_shadow` apagado. Las casas del pueblo proyectan sólo de día (`desvio_luz._luces`).
 7. **Física.** Lo que se agarra pasa por `objetos.nuevo` (RigidBody3D en la capa 4, se duerme solo a los 0,8 s quieto). Nada queda con `can_sleep = false` fuera de la mano. Las colisiones fijas de un lugar van en su sector, así salen del espacio cuando Nico está lejos.
 8. **Partículas.** `CPUParticles3D` se simula en el hilo principal: va adentro de un sector (como la lluvia del playón, `lluvia_estacion`) y su `amount` sigue la densidad de la calidad (`clima.densidad` guarda la cantidad de Alta en la meta `gotas`).
-9. **Sierras y fondos lejanos.** Las sierras del horizonte cordobés (y cualquier fondo a más de 150 m) van en una sola malla de franja por tramo de horizonte, con material sin sombra (`shading_mode` sin luz o con `disable_receive_shadows`), `cast_shadow` apagado, sin rango de visibilidad y dentro del `far` de la cámara de Nico. Un único material para todas: así el recorrido las compila una vez en el mirador `campo`. Nada de colisiones ni de `Label3D` a esa distancia.
-10. **Medir antes y después.** `medir_tirones.gd` en Alta y en Baja, y `medir_rendimiento.gd --presupuesto`. Un tirón nuevo que sólo aparece la primera vez es una variante sin precalentar: falta un mirador o un `g.precalentar`.
+9. **Sierras y fondos lejanos.** Las sierras de Comechingones están pintadas en el cielo (`CIELO` de `desvio_luz.gd`): cero llamadas de dibujo, nada que compilar aparte del cielo y nunca tapan lo cercano ni se cortan con el `far` de la cámara (135 m en el playón). Debajo del horizonte el mismo cielo pinta campo lejano. Cualquier otro fondo a más de 150 m va así o en una sola malla de franja con material sin luz, `cast_shadow` apagado y dentro del `far`. Nada de colisiones ni de `Label3D` a esa distancia.
+10. **El monte del perímetro** ([caserio.gd](../juego/caserio.gd)) son dos MultiMesh por franja (copas con color por instancia y troncos), sin sombra ni cuerpos: más de mil árboles y matas en 20 llamadas de dibujo. Si se agrega monte, que sea otra franja de `MONTE`, no nodos por árbol.
+11. **Medir antes y después.** `medir_tirones.gd` en Alta y en Baja, y `medir_rendimiento.gd --presupuesto`. Un tirón nuevo que sólo aparece la primera vez es una variante sin precalentar: falta un mirador o un `g.precalentar`.
+
+## Resultados locales de la 3.0 (pueblo)
+
+Con el caserío (casas de enfrente, carteles, campanario, caminos, monte y sierras en el cielo), Mac M4 Pro, mismas condiciones que abajo, `medir_rendimiento.gd --presupuesto`. CSV en [auditorias/3.0](auditorias/3.0/) (`pueblo_alta`, `pueblo_baja`).
+
+| | Integración Alta | Pueblo Alta | Pueblo Baja |
+| --- | ---: | ---: | ---: |
+| Vista `campo` (p95 · peor) | — | 3,28 · 6,6 ms | 2,54 · 5,4 ms |
+| Vista `pueblo` (p95 · peor) | 6,65 · 10,4 ms | 3,91 · 8,0 ms | 3,02 · 6,3 ms |
+| Peor cuadro al entrar a una etapa | — | 37,2 ms | 21,5 ms |
+| Empezar (total · peor cuadro de la carga) | — | 4,09 s · 227 ms | 4,04 s · 181 ms |
+
+Una primera corrida en Alta, con otros Godot en paralelo, dio un cuadro de 167 ms en la vista `pueblo` (proceso, no dibujo) y no se repitió en la segunda ni en Baja. Conviene mirarlo en la PC de Windows.
 
 ## Resultados locales de la 3.0 (rendimiento)
 

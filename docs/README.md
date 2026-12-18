@@ -52,6 +52,19 @@ API para el terror y los acontecimientos, desde cualquier sistema con el turno a
 
 La mezcla (que nada tape los diálogos ni sature, que la respiración quede casi inaudible y el aullido se oiga lejos) se prueba con `prueba_paisaje_sonoro`. `prueba_ambiente` es otra: el reloj y la bici.
 
+## El pueblo de la 3.0
+
+`juego/caserio.gd` arma lo que rodea a la estación: las casas de enfrente con gente detrás de las cortinas, el poste de tablas frente al playón, la granja, las tablas de algarrobo, el campanario, la baliza de la FM, los caminos de tierra y el monte del perímetro. Las sierras están pintadas en el cielo de `desvio_luz.gd`. El mapa, con el lugar reservado para la laguna, está en el [guion de la 3.0](diseno/GUION-3.0.md#mapa-de-el-tala-30). Los carteles nuevos usan el estilo `tabla` de `herramientas/carteles.py`.
+
+| Llamada | Qué hace |
+|---|---|
+| `j.afueras.caserio.campana()` | La campana del campanario se hamaca unos segundos (la llama `campo_sonoro` cuando toca la capilla). |
+| `j.afueras.caserio.golpear(casa)` | Golpea una puerta de enfrente (0 y 1 las casas nuevas, 2 y 3 los ranchos). |
+| `j.afueras.caserio.baliza_apagada` | En `true` apaga la luz roja de la antena de la FM (para un silencio en el pueblo). |
+| `caserio.LAGUNA`, `caserio.MUELLE` | Lugar reservado para la laguna y el muelle de la tanda C. |
+
+Prueba: `python3 herramientas/verificar_demo.py --solo prueba_caserio` (con ventana guarda capturas en `capturas/3.0/pueblo/`).
+
 ## Ambientación
 
 [Nico](diseno/NICO.md) · [Guion de la 3.0](diseno/GUION-3.0.md) **(spoilers)** · [Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)

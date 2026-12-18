@@ -53,7 +53,24 @@ void sky() {
 	vec3 nube = mix(horizonte, cenit, .4) * mix(1.08,.64, nubes);
 	nube += tinte * claridad * (.16 + halo) * (1.0 - smoothstep(.4, .85, ruido_nube));
 	nube *= mix(1.15, .61, ruido_nube);
-	COLOR = mix(fondo, nube, cubierto) + vec3(.38,.49,.74)*rayo*(1.0 - ruido_nube*.4);
+	vec3 cielo = mix(fondo, nube, cubierto);
+	// Debajo del horizonte, donde ya no llega el suelo: campo lejano y no cielo (de lejos parecía mar).
+	cielo = mix(cielo, horizonte * vec3(.5, .56, .46), smoothstep(.0, -.012, EYEDIR.y));
+	// Las sierras de Comechingones: telón al norte y al noroeste, más altas del lado de Achiras (oeste).
+	// Van en el cielo para no gastar geometría ni pelearse con la niebla y el plano lejano de la cámara.
+	float rumbo = atan(EYEDIR.x, -EYEDIR.z);
+	float tramo = smoothstep(-1.85, -1.45, rumbo) * (1.0 - smoothstep(.1, .55, rumbo));
+	float alto_oeste = mix(1.35, .75, smoothstep(-1.5, .3, rumbo));
+	float cresta = tramo * alto_oeste * (.03 + .05 * smoothstep(.3, .78, texture(ruido, vec2(rumbo * .42, .31)).r)
+		+ .012 * texture(ruido, vec2(rumbo * 3.1, .67)).r);
+	float lejana = tramo * (.042 + .04 * smoothstep(.35, .8, texture(ruido, vec2(rumbo * .7 + .43, .83)).r));
+	vec3 roca = mix(horizonte, cenit, .55) * vec3(.6, .68, .84) * (1.0 - .5 * pow(cerca, 3.0));
+	float atras = 1.0 - smoothstep(lejana - .002, lejana + .0006, EYEDIR.y);
+	float frente = 1.0 - smoothstep(cresta - .0016, cresta + .0006, EYEDIR.y);
+	float arriba = step(-.004, EYEDIR.y);
+	cielo = mix(cielo, mix(roca, horizonte, .45), atras * arriba);
+	cielo = mix(cielo, roca, frente * arriba);
+	COLOR = cielo + vec3(.38,.49,.74)*rayo*(1.0 - ruido_nube*.4)*(1.0 - .75*max(atras, frente)*arriba);
 }"""
 
 var j

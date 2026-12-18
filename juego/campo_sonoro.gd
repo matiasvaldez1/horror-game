@@ -524,5 +524,7 @@ func _campanadas(s, j, minutos: float, hablando: bool):
 	for hora in CAMPANADAS:
 		if antes < hora and minutos >= hora and j.historia.activo:
 			var f := _tocar(s, "amb_campana", CAMPANARIO, "campana")
+			if f and j.afueras and j.afueras.caserio:
+				j.afueras.caserio.campana()
 			if f and hablando:
 				f.volume_db = f.get_meta("db") - DUCK_DB

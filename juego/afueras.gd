@@ -120,6 +120,8 @@ var azar := RandomNumberGenerator.new()
 var hallados := {}
 var hogar
 var chacra
+## Casas de enfrente, carteles del frente, campanario, caminos y monte (caserio.gd).
+var caserio
 var activo := true
 ## Para la prueba: fuerza el clímax sin tocar la historia.
 var forzar_climax := false
@@ -221,6 +223,8 @@ func build(juego) -> void:
 	_acceso()
 	if j.carga:
 		await j.carga.paso(0.52)
+	caserio = preload("res://caserio.gd").new()
+	caserio.reservar(self)
 	_alumbrado = ImageTexture.create_from_image(_mapa)
 	_mapa = null
 	_evitar.append(Rect2(92.7, 22.6, 6.6, 7.7))
@@ -231,6 +235,8 @@ func build(juego) -> void:
 	chacra = preload("res://chacra.gd").new()
 	add_child(chacra)
 	chacra.montar(self)
+	add_child(caserio)
+	caserio.montar(self)
 	if j.carga:
 		await j.carga.paso(0.57)
 	_pasto_armar()
@@ -2441,6 +2447,8 @@ func _process(dt: float) -> void:
 func accion(id: String) -> bool:
 	if chacra and id.begins_with("campo_"):
 		return chacra.accion(id)
+	if caserio and caserio.accion(id):
+		return true
 	if id == "casa_puerta":
 		j.hud.aviso(Copy.t("casa.cerrada"))
 		return true

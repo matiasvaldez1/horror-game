@@ -4528,7 +4528,7 @@ Línea 8
 ### El campo
 
 `afueras.borde_campo`
-El alambrado del fondo. Del otro lado, campo y más campo.
+El alambrado del fondo. Del otro lado, campo y después el monte, cerrado como una pared.
 
 `afueras.borde`
 Más allá no había nada. Mejor no alejarme de la estación.
@@ -4642,8 +4642,95 @@ Fin del asfalto. Lo habían prometido hasta la plaza; llegó hasta el cartel.
 `afueras.cartel.propiedad_privada`
 PROPIEDAD PRIVADA
 
+`afueras.cartel.frente_tala`
+> Poste de tablas frente a la estación, del otro lado de la ruta. Cada uno pintó la suya.
+EL TALA
+
+`afueras.cartel.frente_tala_pie`
+Pueblo a 200 m
+
+`afueras.cartel.frente_kiosco`
+KIOSCO ELVIRA
+
+`afueras.cartel.frente_kiosco_pie`
+Cigarrillos · Golosinas · Carga virtual
+
+`afueras.cartel.frente_miel`
+MIEL PURA DE MONTE
+
+`afueras.cartel.frente_miel_pie`
+Los Talas · Polen · Propóleo
+
+`afueras.cartel.frente_picadas`
+PICADAS · SALAME · QUESO
+
+`afueras.cartel.frente_picadas_pie`
+Don Roque · Tablas de algarrobo
+
+`afueras.frente.accion`
+Leer los carteles
+
+`afueras.frente`
+El Tala, el kiosco de Elvira, la miel, las picadas de Don Roque. Cada uno pintó su tabla y la clavó en el mismo poste. La flecha del kiosco apuntaba un poco para el campo.
+
+`afueras.cartel.granja`
+> Tablas pintadas en el alambrado de la granja, sobre el camino de tierra.
+GRANJA
+
+`afueras.cartel.granja_pie`
+Huevos de campo · Pollos
+Lechones a pedido
+
+`afueras.granja.accion`
+Leer el cartel
+
+`afueras.granja`
+«Granja. Huevos de campo, pollos, lechones a pedido». Abajo, una lata con la tapa atada con alambre y la plata adentro. Nadie la cuidaba.
+
+`afueras.cartel.tablas`
+> Cartón en el caballete de las tablas, al lado del puesto de picadas.
+TABLAS DE ALGARROBO
+
+`afueras.cartel.tablas_precio`
+Chica $ 12 · Grande $ 20
+
+`afueras.tablas.accion`
+Mirar las tablas
+
+`afueras.tablas`
+Tablas de algarrobo para la picada, con el agujero para colgarlas. Una tenía quemado a fuego «Recuerdo de El Tala». No sé quién se lleva un recuerdo de acá.
+
+`afueras.campanario.accion`
+Mirar el campanario
+
+`afueras.campanario`
+La puertita del campanario tenía candado. La soga de la campana bajaba por adentro; alguien le había hecho un nudo alto para que no la tocaran los chicos.
+
 `afueras.borde_pueblo`
 Hasta acá llegué. Tengo que volver a la estación.
+
+### Las casas de enfrente
+
+`enfrente.puerta.accion`
+Golpear la puerta
+
+`enfrente.puerta_dia`
+> Casas del otro lado de la ruta, de día. Contesta una mujer de adentro, con tonada, sin abrir.
+Desde adentro, una mujer: «Si es por la luz, ya pagamo', eh». No abrió.
+
+`enfrente.puerta_noche`
+> De noche: nadie contesta y la luz de la ventana se apaga.
+Golpeé. Adentro se apagó la luz. Nadie preguntó quién era.
+
+`enfrente.rancho_dia`
+> Los ranchos de la estancia, de día.
+«¡Está abierto, pero no entrés que se escapan los gatos!». No entré.
+
+`enfrente.rancho_noche`
+Golpeé. La cortina de la ventana se quedó quieta, demasiado quieta.
+
+`enfrente.puerta_otra`
+Ya golpeé. No me van a abrir.
 
 ### Hallazgos
 

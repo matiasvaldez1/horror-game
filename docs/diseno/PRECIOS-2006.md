@@ -30,6 +30,7 @@ Las cifras de referencia vienen de la memoria de la época y de la cobertura per
 | Yerba Playadita 1 kg $ 5,20 | `afiches.py` (playadita) | Alrededor de $ 5 a $ 6 | Verosímil. |
 | Promo café y 2 medialunas $ 2,50 | `afiches.py` (promo_cafe) | Café chico de estación: alrededor de $ 2 a $ 2,50. Con medialunas, en bar: $ 3,50 a $ 5 | Barato pero aceptable para una promo. Se mantiene. |
 | Helados $ 1,50 | `etiquetas.py` | Palito de agua | Verosímil. |
+| Tablas de algarrobo: chica $ 12, grande $ 20 | `afueras.cartel.tablas_precio` (puesto de picadas) | Artesanía de madera de ruta: una tabla de picada chica entre $ 10 y $ 15, una grande con manija entre $ 18 y $ 25 | Estimación verosímil. |
 | Vuelto y billetes del cajón | `objeto.billete`, `mostrador.*` | Montos chicos que calcula el código | Sin montos en miles. |
 
 No hubo que corregir ningún monto, así que no se regeneraron los SVG.

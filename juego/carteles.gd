@@ -7,7 +7,7 @@ const CARTELES := {
 	"gomeria_frente":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.003906, 0.774414, 0.749023, 0.071289),
+		"uv": Rect2(0.003906, 0.366211, 0.749023, 0.071289),
 		"tam": Vector2(6.5, 0.62),
 		"luz": 0.0,
 		"recorte": false,
@@ -16,7 +16,7 @@ const CARTELES := {
 	"gomeria_costado":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.003906, 0.593750, 0.578613, 0.090820),
+		"uv": Rect2(0.003906, 0.445312, 0.578613, 0.090820),
 		"tam": Vector2(3.95, 0.62),
 		"luz": 0.0,
 		"recorte": true,
@@ -25,7 +25,7 @@ const CARTELES := {
 	"gomeria_cerrado":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.761719, 0.366211, 0.229492, 0.102539),
+		"uv": Rect2(0.485352, 0.624023, 0.229492, 0.102539),
 		"tam": Vector2(1.12, 0.5),
 		"luz": 0.0,
 		"recorte": true,
@@ -34,7 +34,7 @@ const CARTELES := {
 	"gomeria_pizarra":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.169922, 0.366211, 0.268555, 0.170898),
+		"uv": Rect2(0.590332, 0.445312, 0.268555, 0.170898),
 		"tam": Vector2(1.1, 0.7),
 		"luz": 0.0,
 		"recorte": false,
@@ -43,7 +43,7 @@ const CARTELES := {
 	"gomeria_balansur":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.590332, 0.593750, 0.246094, 0.082031),
+		"uv": Rect2(0.722656, 0.624023, 0.246094, 0.082031),
 		"tam": Vector2(0.72, 0.24),
 		"luz": 0.0,
 		"recorte": true,
@@ -52,7 +52,7 @@ const CARTELES := {
 	"gomeria_almanaque":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.003906, 0.003906, 0.247070, 0.354492),
+		"uv": Rect2(0.265625, 0.003906, 0.247070, 0.354492),
 		"tam": Vector2(0.46, 0.66),
 		"luz": 0.0,
 		"recorte": false,
@@ -61,7 +61,7 @@ const CARTELES := {
 	"gomeria_mundial":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.258789, 0.003906, 0.253906, 0.351562),
+		"uv": Rect2(0.003906, 0.003906, 0.253906, 0.351562),
 		"tam": Vector2(0.52, 0.72),
 		"luz": 0.0,
 		"recorte": false,
@@ -70,7 +70,7 @@ const CARTELES := {
 	"banos":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.003906, 0.929688, 0.279297, 0.055664),
+		"uv": Rect2(0.003906, 0.742676, 0.279297, 0.055664),
 		"tam": Vector2(2.2, 0.44),
 		"luz": 0.35,
 		"recorte": false,
@@ -79,7 +79,7 @@ const CARTELES := {
 	"deposito":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.689453, 0.853516, 0.229492, 0.061523),
+		"uv": Rect2(0.485352, 0.734375, 0.229492, 0.061523),
 		"tam": Vector2(1.12, 0.3),
 		"luz": 0.0,
 		"recorte": false,
@@ -88,7 +88,7 @@ const CARTELES := {
 	"servicio":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.486328, 0.853516, 0.195312, 0.066406),
+		"uv": Rect2(0.291016, 0.803711, 0.195312, 0.066406),
 		"tam": Vector2(1.0, 0.34),
 		"luz": 0.0,
 		"recorte": true,
@@ -97,7 +97,7 @@ const CARTELES := {
 	"envases":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.003906, 0.692383, 0.222656, 0.074219),
+		"uv": Rect2(0.722656, 0.713867, 0.222656, 0.074219),
 		"tam": Vector2(1.2, 0.4),
 		"luz": 0.0,
 		"recorte": true,
@@ -106,7 +106,7 @@ const CARTELES := {
 	"salida":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.003906, 0.853516, 0.205078, 0.068359),
+		"uv": Rect2(0.722656, 0.795898, 0.205078, 0.068359),
 		"tam": Vector2(0.84, 0.28),
 		"luz": 0.45,
 		"recorte": false,
@@ -115,7 +115,7 @@ const CARTELES := {
 	"luz":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.760742, 0.774414, 0.117188, 0.070312),
+		"uv": Rect2(0.845703, 0.872070, 0.117188, 0.070312),
 		"tam": Vector2(0.2, 0.12),
 		"luz": 0.0,
 		"recorte": true,
@@ -124,7 +124,7 @@ const CARTELES := {
 	"no_tirar_papeles":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.003906, 0.366211, 0.158203, 0.219727),
+		"uv": Rect2(0.319336, 0.543945, 0.158203, 0.219727),
 		"tam": Vector2(0.36, 0.5),
 		"luz": 0.0,
 		"recorte": false,
@@ -142,7 +142,7 @@ const CARTELES := {
 	"descanso":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.216797, 0.853516, 0.261719, 0.068359),
+		"uv": Rect2(0.003906, 0.666504, 0.261719, 0.068359),
 		"tam": Vector2(2.06, 0.54),
 		"luz": 0.0,
 		"recorte": false,
@@ -160,7 +160,7 @@ const CARTELES := {
 	"contenedor":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.446289, 0.366211, 0.307617, 0.114746),
+		"uv": Rect2(0.003906, 0.543945, 0.307617, 0.114746),
 		"tam": Vector2(1.5, 0.56),
 		"luz": 0.0,
 		"recorte": true,
@@ -169,7 +169,7 @@ const CARTELES := {
 	"boca_super":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.234375, 0.692383, 0.151367, 0.073242),
+		"uv": Rect2(0.686523, 0.872070, 0.151367, 0.073242),
 		"tam": Vector2(0.62, 0.3),
 		"luz": 0.0,
 		"recorte": true,
@@ -178,7 +178,7 @@ const CARTELES := {
 	"boca_gasoil":
 	{
 		"pagina": 0,
-		"uv": Rect2(0.393555, 0.692383, 0.151367, 0.073242),
+		"uv": Rect2(0.494141, 0.874512, 0.151367, 0.073242),
 		"tam": Vector2(0.62, 0.3),
 		"luz": 0.0,
 		"recorte": true,
@@ -418,6 +418,60 @@ const CARTELES := {
 		"recorte": true,
 		"puntos": {}
 	},
+	"frente_tala":
+	{
+		"pagina": 0,
+		"uv": Rect2(0.494141, 0.803711, 0.184570, 0.062988),
+		"tam": Vector2(2.7, 0.92),
+		"luz": 0.22,
+		"recorte": true,
+		"puntos": {}
+	},
+	"frente_kiosco":
+	{
+		"pagina": 0,
+		"uv": Rect2(0.003906, 0.860840, 0.245117, 0.046875),
+		"tam": Vector2(2.3, 0.44),
+		"luz": 0.22,
+		"recorte": true,
+		"puntos": {}
+	},
+	"frente_miel":
+	{
+		"pagina": 0,
+		"uv": Rect2(0.003906, 0.915527, 0.234375, 0.046875),
+		"tam": Vector2(2.1, 0.42),
+		"luz": 0.22,
+		"recorte": true,
+		"puntos": {}
+	},
+	"frente_picadas":
+	{
+		"pagina": 0,
+		"uv": Rect2(0.003906, 0.806152, 0.255859, 0.046875),
+		"tam": Vector2(2.4, 0.44),
+		"luz": 0.22,
+		"recorte": true,
+		"puntos": {}
+	},
+	"granja_tala":
+	{
+		"pagina": 0,
+		"uv": Rect2(0.256836, 0.877930, 0.124512, 0.054199),
+		"tam": Vector2(1.7, 0.74),
+		"luz": 0.22,
+		"recorte": true,
+		"puntos": {}
+	},
+	"tablas_precio":
+	{
+		"pagina": 0,
+		"uv": Rect2(0.389160, 0.877930, 0.090820, 0.052734),
+		"tam": Vector2(0.62, 0.36),
+		"luz": 0.22,
+		"recorte": true,
+		"puntos": {}
+	},
 }
 
 
@@ -530,4 +584,16 @@ static func leyenda(id: String) -> String:
 			return Copy.t("afueras.cartel.fin_asfalto")
 		"propiedad_privada":
 			return Copy.t("afueras.cartel.propiedad_privada")
+		"frente_tala":
+			return Copy.t("afueras.cartel.frente_tala") + "\n" + Copy.t("afueras.cartel.frente_tala_pie")
+		"frente_kiosco":
+			return Copy.t("afueras.cartel.frente_kiosco") + "\n" + Copy.t("afueras.cartel.frente_kiosco_pie")
+		"frente_miel":
+			return Copy.t("afueras.cartel.frente_miel") + "\n" + Copy.t("afueras.cartel.frente_miel_pie")
+		"frente_picadas":
+			return Copy.t("afueras.cartel.frente_picadas") + "\n" + Copy.t("afueras.cartel.frente_picadas_pie")
+		"granja_tala":
+			return Copy.t("afueras.cartel.granja") + "\n" + Copy.t("afueras.cartel.granja_pie")
+		"tablas_precio":
+			return Copy.t("afueras.cartel.tablas") + "\n" + Copy.t("afueras.cartel.tablas_precio")
 	return ""
