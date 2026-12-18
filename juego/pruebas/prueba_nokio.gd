@@ -6,6 +6,14 @@ extends "res://pruebas/prueba_desvio.gd"
 const Charlas = preload("res://charlas.gd")
 
 
+# Pendiente con dueño: el paquete la entrega rehecha. Mientras tanto corre contra El Desvío.
+func _initialize():
+	print(
+		"PENDIENTE nokio: rehacer sobre la bandeja con ids, el hilo y las llamadas; por ahora prueba el aparato con El Desvío"
+	)
+	super()
+
+
 func esperar(s: float):
 	for n in ceili(s / DT):
 		j.hud.tiempo = 0.

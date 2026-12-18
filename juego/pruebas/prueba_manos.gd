@@ -22,6 +22,11 @@ var capturas := ""
 
 
 func _initialize():
+	# Pendiente con dueño: el paquete la entrega rehecha. Mientras tanto corre contra El Desvío.
+	print(
+		"PENDIENTE sigilo: rehacer sin la defensa con el facón, con la linterna y el agarre de la persecución; por ahora prueba las manos con El Desvío"
+	)
+	set_meta(&"tn_campana", "desvio")
 	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(k, "user://manos_%d_%s.tmp" % [OS.get_process_id(), k])
 	var args := OS.get_cmdline_user_args()

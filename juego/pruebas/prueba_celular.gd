@@ -1,6 +1,14 @@
 extends "res://pruebas/prueba_desvio.gd"
 
 
+# Pendiente con dueño: el paquete la entrega rehecha. Mientras tanto corre contra El Desvío.
+func _initialize():
+	print(
+		"PENDIENTE nokio: rehacer sobre el Nokio de la campaña nueva (apagado al empezar, señal por lugar); por ahora prueba el aparato con El Desvío"
+	)
+	super()
+
+
 func probar():
 	await escena()
 	empezar(false)

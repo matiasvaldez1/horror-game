@@ -6,6 +6,11 @@ var j
 
 
 func _initialize():
+	# Pendiente con dueño: el paquete la entrega rehecha. Mientras tanto corre contra El Desvío.
+	print(
+		"PENDIENTE nokio: rehacer sobre la libreta de la campaña nueva (renglón tachado, Conversaciones por día y hora); por ahora prueba la de El Desvío"
+	)
+	set_meta(&"tn_campana", "desvio")
 	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(k, "user://libreta_%d_%s.tmp" % [OS.get_process_id(), k])
 	call_deferred("probar")
