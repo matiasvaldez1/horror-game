@@ -34,7 +34,7 @@ func _etapa(etapa: String):
 
 
 func fase(id: String):
-	var dia := id in ["manana", "pueblo", "regreso", "turno", "vial", "cartel", "relevo", "amanecer"]
+	var dia := id in ["manana", "pueblo", "regreso", "siesta", "turno", "vial", "cartel", "relevo", "amanecer"]
 	remis = id in ["", "manana", "pueblo", "regreso"]
 	noche = id != "" and not dia
 	set_process(id != "")

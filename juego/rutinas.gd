@@ -13,6 +13,7 @@ const AGENDA := {
 	"manana": "plaza",
 	"pueblo": "plaza",
 	"regreso": "plaza",
+	"siesta": "plaza",
 	"turno": "garita",
 	"vial": "garita",
 	"cartel": "garita",

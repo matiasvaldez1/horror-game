@@ -11,6 +11,7 @@ const ETAPAS := [
 	"manana",
 	"pueblo",
 	"regreso",
+	"siesta",
 	"turno",
 	"vial",
 	"cartel",

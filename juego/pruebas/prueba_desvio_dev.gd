@@ -23,9 +23,9 @@ func ejecutar():
 		var hora: String = j.desvio.HORAS[fila[0]]
 		validar(d.destinos[i].text.begins_with(hora), "hora del botón " + fila[2])
 		boton(d.destinos[i])
-		if i in [13, 14]:
+		if i in [14, 15]:
 			boton(d.boton_flecha)
-		if i in [17, 18]:
+		if i in [18, 19]:
 			boton(d.boton_patrulla)
 		boton(d.saltar)
 		if paused:
@@ -39,10 +39,10 @@ func ejecutar():
 		validar(ep.activo and j.historia.ensayo and d.visor.visible, "ensayo " + fila[2])
 		validar(ep.fase == fila[0] and ep.paso == fila[1], "fase y paso " + fila[2])
 		validar(j.hud.reloj.text == hora and j.ui.modo == "", "inicio " + fila[2])
-		validar(j.tareas.obligatorias("turno") == (i >= 5), "tareas " + fila[2])
-		validar(j.tareas.hecho.tanques == (i >= 8), "tanques " + fila[2])
-		validar(ep.ruta.corregido == (i >= 14), "flecha " + fila[2])
-		validar(ep.datos.get("patrulla", false) == (i >= 18), "patrulla " + fila[2])
+		validar(j.tareas.obligatorias("turno") == (i >= 6), "tareas " + fila[2])
+		validar(j.tareas.hecho.tanques == (i >= 9), "tanques " + fila[2])
+		validar(ep.ruta.corregido == (i >= 15), "flecha " + fila[2])
+		validar(ep.datos.get("patrulla", false) == (i >= 19), "patrulla " + fila[2])
 		ep.guardar()
 		validar(FileAccess.get_file_as_string(archivo) == anterior, "guardado " + fila[2])
 		tecla(KEY_F1)
@@ -52,18 +52,18 @@ func ejecutar():
 			0: "sergio",
 			1: "vec_kiosquera",
 			2: "desvio_auxilio",
-			5: "hombre",
-			6: "desvio_cartel",
-			8: "cliente",
-			10: "mariana",
-			12: "desvio_cartel",
-			14: "fijo",
-			16: "desvio_auxilio",
-			21: "planilla_relevo"
+			6: "hombre",
+			7: "desvio_cartel",
+			9: "cliente",
+			11: "mariana",
+			13: "desvio_cartel",
+			15: "fijo",
+			17: "desvio_auxilio",
+			22: "planilla_relevo"
 		}
 		if focos.has(i):
 			validar(d.ultima_mira == focos[i], "mira de " + fila[2])
-		if i == 7:
+		if i == 8:
 			d.viaje("Caja")
 			validar(not paused and ep.activo and ep.fase == fila[0], "viaje conserva episodio")
 			tecla(KEY_F1)

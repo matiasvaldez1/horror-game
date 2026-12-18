@@ -19,6 +19,9 @@ const Copy = preload("res://copy.gd")
 ##                            Después vuelve a su modo, y en "libre" se queda alerta un rato.
 ##   esconderse()             Corre a esconderse y se calla. Corta en seco cualquier ladrido que esté sonando.
 ##   visible_en_historia      false lo saca de escena: sin cuerpo, sin sonido y sin uso. true lo devuelve.
+##   atar(pos,rumbo,pose)     Lejos del playón (la siesta): queda quieto en pos, sin rutina ni grilla, mirando a Nico.
+##   disparar(hacia)          Atado o no, sale corriendo en línea recta hasta `hacia` (afuera no hay grilla).
+##   devolver(pos)            Lo planta en el playón (por defecto la cucha) y vuelve a "libre".
 ##
 ## Ejemplos para el director:
 ##   · Llega el hombre: ladrar_hacia(posición del hombre,3) y después modo("inquieto"). Mientras está en la
@@ -269,6 +272,8 @@ var _techo_antes := true
 var _sacudir_pend := false
 var _cosas := {}
 var ciclos := 0
+## Fuera de la grilla del playón (desvio_siesta.gd): no piensa ni busca camino, sólo anda lo que se le pide.
+var afuera := false
 var visible_en_historia := true:
 	set(valor):
 		visible_en_historia = valor
@@ -783,7 +788,7 @@ func _andar(dt: float):
 		if not choque.is_empty():
 			_v = 0.0
 			_choques += 1
-			if _choques > 3 or not _ir(_destino, _rapidez):
+			if afuera or _choques > 3 or not _ir(_destino, _rapidez):
 				_camino.clear()
 	raiz.position += adelante * _v * dt
 	# Nico no lo atraviesa: el perro le hace lugar.
@@ -2126,6 +2131,57 @@ func ir_a(pos: Vector3):
 	_sub = 1
 
 
+## Lejos del playón, quieto donde lo encontraron (enganchado o escondido). Mira a Nico.
+func atar(pos: Vector3, rumbo: float, pose := "sentado"):
+	afuera = true
+	visible_en_historia = true
+	_modo = "quieto"
+	_soltar_boca(false)
+	_callar()
+	_plantar(pos, rumbo)
+	_cambiar("quieto")
+	_poner(pose, .01)
+	_mirar = j.nico
+
+
+## Sale disparando en línea recta: afuera no hay grilla, así que el camino es un solo tramo.
+func disparar(hacia: Vector3):
+	afuera = true
+	_mirar = null
+	_camino.clear()
+	_camino.append(Vector3(hacia.x, 0, hacia.z))
+	_destino = _camino[0]
+	_rapidez = 5.0
+	_choques = 0
+	_voz("contento", cabeza.global_position)
+
+
+## De vuelta en el playón, como si hubiera venido solo.
+func devolver(pos := CUCHA):
+	afuera = false
+	_plantar(pos, 2.3)
+	visible_en_historia = true
+	modo("libre")
+
+
+func corriendo() -> bool:
+	return not _camino.is_empty()
+
+
+func _plantar(pos: Vector3, rumbo: float):
+	_camino.clear()
+	_v = 0.0
+	_giro = 0.0
+	_vel = Vector3.ZERO
+	_vel_med = 0.0
+	raiz.position = Vector3(pos.x, 0, pos.z)
+	raiz.rotation.y = rumbo
+	_rumbo = rumbo
+	_antes = raiz.position
+	for p in patas:
+		p.pie = raiz.transform * p.neutro
+
+
 func ladrar_hacia(pos: Vector3, veces: int):
 	if not visible_en_historia:
 		return
@@ -2464,7 +2520,8 @@ func simular(dt: float):
 		_truenos = j.clima.truenos
 		return
 	_entorno(dt)
-	_pensar(dt)
+	if not afuera:
+		_pensar(dt)
 	if _notar_t > 0.0:
 		_notar_t -= dt
 		_mirar = _notado if _notar_t > 0.0 else null

@@ -135,7 +135,7 @@ func probar():
 	j.poner_pausa(false)
 	h.ritmo = ""
 	# 16:20, con la lista de Sergio y la caja de reposición cerrada en el depósito.
-	DesvioDev.iniciar(j, 4, false, false)
+	DesvioDev.iniciar(j, 5, false, false)
 	await cuadros(3)
 	ver(d.fase == "turno" and f.disponible(), "desde el turno el facón está en el cinto")
 	await armado()
@@ -403,7 +403,7 @@ func cortable():
 
 ## 03:12. La tercera respuesta en la ventanilla: mostrar el facón por el vidrio. Beto no se va.
 func amenaza():
-	DesvioDev.iniciar(j, 18, false, false)
+	DesvioDev.iniciar(j, 19, false, false)
 	await cuadros(2)
 	ver(d.fase == "amenaza" and f.disponible(), "a las 03:12 el facón sigue en el cinto")
 	j.nico.position = Vector3(1.44, 0, -2.9)
