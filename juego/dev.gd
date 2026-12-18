@@ -712,4 +712,5 @@ func construir():
 	aviso_foto.add_theme_constant_override("outline_size", 5)
 	aviso_foto.hide()
 	aviso = texto(p, "", 20, 600, 440, 24, 12, NARANJA)
+	preload("res://medicion/musica_dev.gd").montar(self)
 	panel.hide()
