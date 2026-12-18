@@ -655,9 +655,11 @@ func pausa():
 	await process_frame
 	ver(fuente("tension").stream_paused, "con el árbol en pausa (panel F1) también")
 	m.escuchar_en_pausa(true)
-	ver(not fuente("tension").stream_paused, "salvo que el panel la esté probando")
+	ver(not fuente("tension").stream_paused and m.is_processing(), "salvo que el panel la esté probando")
 	m.escuchar_en_pausa(false)
 	ver(fuente("tension").stream_paused, "y al soltarla vuelve a la pausa")
+	ver(m.is_processing() != m._en_reloj, "con el reloj que tenía")
+	m.set_process(false)
 	paused = false
 	await process_frame
 	await process_frame
@@ -722,6 +724,7 @@ func panel():
 	botones.Callar.pressed.emit()
 	ver(not m.vedada and m.sonando().estado == "", "y callar")
 	m.escuchar_en_pausa(false)
+	m.set_process(false)
 
 
 func probar():

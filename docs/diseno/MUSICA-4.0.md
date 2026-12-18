@@ -149,7 +149,7 @@ No dependen de quien llame. Los números son constantes de `musica.gd`.
 8. **Un grupo por vez.** Tensión, persecución y pieza no se pisan: lo que suena de otro grupo se va (0,6 s) antes de que entre nada. La persecución manda sobre la tensión; empezar una persecución olvida la tensión de antes, y la que se pida mientras tanto espera a que termine. Pedir una pieza corta lo que suene.
 9. **El agarre se corta solo** a los 2,2 s (`AGARRE`), o hasta 0,25 s después si con eso alcanza el hueco entre dos notas, y deja `cortada` en `sonando()`: no vuelve hasta el próximo `persecucion()`.
 10. **Una pieza que llega tarde no suena.** Si la veda o el silencio la demoran más de 12 s (`PIEZA_VENCE`), se pierde.
-11. **Con el mundo en pausa** (el menú, el panel F1) la música queda donde estaba y sigue al volver.
+11. **Con el mundo en pausa** (el menú, el panel F1) la música queda donde estaba y sigue al volver. La botonera del F1 la deja sonar en pausa mientras se la prueba.
 
 Consecuencia de la regla 2 que conviene saber: si el corte de luz se dispara junto con un silencio del campo, la pieza `corte_luz` espera a que el silencio termine. Para que suene pegada al corte, no se llaman los dos a la vez.
 
@@ -296,6 +296,8 @@ Todo lo demás son archivos nuevos. Contra `t3/4.0` el único conflicto es `jueg
 | `juego/dev.gd` | `preload("res://medicion/musica_dev.gd").montar(self)` al final de `construir()` (un renglón). |
 
 La botonera está en `medicion/`, que el export ya deja afuera.
+
+**El reloj único de la 4.0.** En `main` el director avanza con su propio `_process`. Si el turno tiene `registrar()` (el reloj único de `t3/4.0`), el nodo se anota solo al armarse (`j.registrar(self, 20)`) y apaga su `_process`: corre con los demás sistemas que tienen `avanzar(dt)`, y los arneses que mueven el juego con `j.tick()` también mueven la música. No hace falta ningún gancho más en `turno.gd`. En pausa no avanza aunque el reloj siga, y mientras el panel F1 la prueba (el árbol en pausa, el reloj detenido) vuelve a moverla su `_process`.
 
 ## Un defecto del motor que hubo que rodear
 

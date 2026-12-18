@@ -108,6 +108,7 @@ var _respiro := 0.0
 ## Segundos desde que subió el agarre; -1 si no hay ninguno.
 var _agarre := -1.0
 var _reloj := Callable()
+var _en_reloj := false
 var _cortada := false
 var _habla := 0.0
 var _habla_cola := 0.0
@@ -143,6 +144,13 @@ func _ready():
 	_pieza = AudioStreamPlayer.new()
 	_pieza.bus = BUS
 	add_child(_pieza)
+	# Con el reloj único de la 4.0 (turno.registrar) corre ahí, como los demás sistemas con avanzar(), y los
+	# arneses de las pruebas la mueven con j.tick(). Sin ese reloj, la mueve su propio _process.
+	var j = _juego()
+	if j and j.has_method("registrar"):
+		j.registrar(self, 20)
+		_en_reloj = true
+		set_process(false)
 
 
 ## El WAV `id` listo para dar vueltas sin costura.
@@ -273,6 +281,8 @@ func sonando() -> Dictionary:
 ## Para el panel F1: la música sigue sonando con el juego en pausa mientras se la prueba.
 func escuchar_en_pausa(valor: bool) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS if valor else Node.PROCESS_MODE_INHERIT
+	# Con el árbol en pausa el reloj único no corre: mientras se la prueba, la mueve su _process.
+	set_process(valor or not _en_reloj)
 	_pausar()
 
 
@@ -280,8 +290,11 @@ func _process(dt: float) -> void:
 	avanzar(dt)
 
 
-## Un paso del director. Lo llama _process; las pruebas lo llaman a mano con el paso que quieran.
+## Un paso del director. Lo llama _process (o el reloj único); las pruebas, a mano con el paso que quieran.
 func avanzar(dt: float) -> void:
+	# En pausa no corre aunque el reloj siga: la música queda donde estaba.
+	if not can_process():
+		return
 	_escuchar(dt)
 	var mudo := vedada or _campo_callado
 	if _mudo and not mudo:
