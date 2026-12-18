@@ -334,7 +334,7 @@ func presente(id: String) -> bool:
 		"vec_kiosquera":
 			return j.vecinos._elvira.raiz.visible and not j.vecinos.pueblo.noche
 		"feriante":
-			var f = d.feria
+			var f = d.feria if j.heredada else null
 			return f != null and f.andando and f.chata.visible and f.parada == 2 and f.espera > 0.
 		"vec_peaton":
 			var a = calle.peaton

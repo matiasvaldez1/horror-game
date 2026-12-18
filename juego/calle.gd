@@ -513,7 +513,7 @@ func _pedalear(p: Vector3, dt: float):
 	var frenar: bool = j.historia.quien == ciclista.id and j.ui.modo == "dialogo"
 	if cerca and p.distance_squared_to(origen + rumbo * 1.55) < 1.38 * 1.38:
 		frenar = true
-	if j.desvio.activo and j.desvio.feria and j.desvio.feria.andando and rumbo.z < -.5:
+	if j.heredada and j.desvio.activo and j.desvio.feria and j.desvio.feria.andando and rumbo.z < -.5:
 		var chata: Vector3 = j.desvio.feria.chata.position
 		if absf(origen.x - chata.x) < 1.7 and origen.z > chata.z and origen.z - chata.z < 5.:
 			frenar = true
