@@ -5324,6 +5324,149 @@ La puertita del campanario tenía candado. La soga de la campana bajaba por aden
 `afueras.borde_pueblo`
 Hasta acá llegué. Tengo que volver a la estación.
 
+### La laguna
+
+> Al sur del pueblo, pasando la tranquera de Los Talas (juego/laguna.gd). Pesca opcional: caña de la casilla, carnada cortada con el facón, el cajón de la punta del muelle.
+
+`afueras.borde_laguna`
+> Al llegar al último alambrado lejos de la tranquera.
+El último alambrado. Por la tranquera de Los Talas se baja a la laguna.
+
+`laguna.llegar`
+La laguna de El Tala. De chico me parecía más grande.
+
+`laguna.orilla`
+Barro y juncos. No me iba a meter con las zapatillas.
+
+`laguna.pista_casilla`
+> Si da vueltas por la orilla sin acercarse a la casilla.
+En la casilla de chapa los pescadores dejan una caña para el que venga.
+
+`laguna.cana.accion`
+Agarrar la caña
+
+`laguna.cana.colgar`
+Colgar la caña
+
+`laguna.cana.tomada`
+Una caña de bambú con un reel que había visto tiempos mejores. Faltaba la carnada.
+
+`laguna.cana.devuelta`
+La dejé en los clavos.
+
+`laguna.cana.se_queda`
+> Si se aleja de la laguna con la caña.
+La caña es de la casilla. La colgué antes de irme.
+
+`laguna.carnada.accion`
+Mirar el tarro
+
+`laguna.carnada.cortar`
+> Con el facón en el cinto.
+Cortar carnada
+
+`laguna.carnada.sin_filo`
+> Sin el facón.
+Mojarras en salmuera, enteras. Sin algo para cortarlas no me servían.
+
+`laguna.carnada.cortada`
+Tres pedazos de mojarra. El facón de papá debe haber cortado más carnada que otra cosa.
+
+`laguna.carnada.otra`
+Corté tres pedazos más.
+
+`laguna.carnada.ya`
+Ya tenía carnada cortada.
+
+`laguna.sentarse`
+Sentarse en el cajón
+
+`laguna.de_pie`
+Desde el cajón de la punta se tira mejor.
+
+`laguna.sin_cana`
+> Sentado en el muelle sin la caña.
+Lindo lugar para sentarse. Para pescar me faltaba la caña de la casilla.
+
+`laguna.sin_carnada`
+El anzuelo pelado. La carnada estaba en el tarro de la casilla.
+
+`laguna.mirar_agua`
+Mirar el agua
+
+`laguna.tirar`
+Tirar la línea
+
+`laguna.esperar`
+Ahora se espera. Cuando la boya se hunde, se recoge.
+
+`laguna.recoger`
+Recoger
+
+`laguna.recoger_pique`
+Recoger ahora
+
+`laguna.recoger_trabado`
+Tirar despacio
+
+`laguna.temprano`
+Recogí antes de tiempo. La carnada seguía en el anzuelo.
+
+`laguna.comida`
+> Picó y no recogió a tiempo.
+Tarde. Se comió la carnada y se fue.
+
+`laguna.comida_vacio`
+El anzuelo volvió pelado. Así no iba a sacar nada.
+
+`laguna.levantado`
+Recogí la línea antes de pararme.
+
+`laguna.pez.mojarra`
+Una mojarra del largo de un dedo. La devolví.
+
+`laguna.pez.dientudo`
+Un dientudo. Flaco, todo espinas. Al agua.
+
+`laguna.pez.bagre`
+Un bagre. Lo solté con cuidado: pinchan.
+
+`laguna.pez.rama`
+Una rama podrida. La pesca del día.
+
+`laguna.pez.bolsa`
+Una bolsa de supermercado llena de barro.
+
+`laguna.enganche`
+> La línea se traba en algo que no es un pez.
+La boya se fue abajo y se quedó ahí. Eso no tiraba como un pez.
+
+`laguna.hallazgo.llave.titulo`
+Una llave
+
+`laguna.hallazgo.llave`
+> Lo raro que sale de la laguna. No confirma nada: es una llave como cualquiera.
+Una llave de bronce con un llavero de plástico verde, enganchada en el anzuelo por la argolla.
+
+El llavero tenía un número escrito con birome. El agua se lo había comido casi todo: un 4, o un 9.
+
+Se parece a la que tengo en el bolso. Todas las llaves de departamento se parecen.
+
+Me la guardé. No sé para qué.
+
+`laguna.nota.llave`
+> Apunte personal de la libreta.
+Saqué una llave de la laguna, con llavero verde. Se parece a la del departamento. Todas se parecen.
+
+`laguna.reposera.accion`
+Mirar la reposera
+
+`laguna.reposera.dia`
+Una reposera y un farol a querosén. Alguien viene a pescar de noche.
+
+`laguna.reposera.noche`
+La reposera vacía y el farol apagado, todavía tibio. El que estaba se había ido hacía un rato.
+
 ### Las casas de enfrente
 
 `enfrente.puerta.accion`

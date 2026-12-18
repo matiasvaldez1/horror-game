@@ -152,7 +152,7 @@ func ejecutar():
 			if adentro <= 3:
 				printerr("  árbol en ", p)
 	verificar(adentro == 0, "%d árboles en lo caminable, la laguna o la ruta" % adentro)
-	verificar(not af.dentro(Caserio.MUELLE), "la laguna queda guardada afuera del alambrado de hoy")
+	verificar(not af.dentro(Vector3(84, 0, 162)), "el agua de la laguna no es caminable")
 
 	# --- Llegar a cada cosa caminando y apuntarla con la mira ---
 	var casas_vistas := {}
