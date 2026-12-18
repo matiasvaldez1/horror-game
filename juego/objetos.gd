@@ -347,10 +347,14 @@ func nuevo(
 	color: String,
 	masa: float,
 	material: String,
-	fragil := false
+	fragil := false,
+	trama := false
 ) -> RigidBody3D:
 	var b := RigidBody3D.new()
 	b.name = "Objeto_" + id
+	# Lo que cuenta la historia persiste entre días: reiniciar() no lo toca y lo repone su dueño.
+	if trama:
+		b.set_meta("trama", true)
 	b.collision_layer = CAPA
 	b.collision_mask = 1 | CAPA
 	b.mass = masa

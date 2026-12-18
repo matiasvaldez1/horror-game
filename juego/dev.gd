@@ -618,7 +618,7 @@ func construir():
 				cambiar_pagina.bind(i)
 			)
 		)
-		pestanas[i].add_theme_font_size_override("font_size", 12)
+		pestanas[i].add_theme_font_size_override("font_size", 11)
 		paginas.append(fondo(p, 20, 123, 428, 381, Color.TRANSPARENT))
 	var s := paginas[0]
 	texto(s, "El Desvío" if j.heredada else "Ahora no", 0, 0, 428, 26, 14)

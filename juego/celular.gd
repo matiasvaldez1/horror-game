@@ -70,6 +70,9 @@ func montar(juego):
 
 
 func contactos() -> Array:
+	# «Ahora no»: la agenda nueva la trae el paquete del Nokio. Hasta entonces, sólo la madre y Sergio.
+	if not j.heredada:
+		return [Copy.t("movi.mama"), Copy.t("movi.sergio")]
 	return [Copy.t("movi.mama"), Copy.t("movi.rocio"), Copy.t("movi.hermana"), Copy.t("movi.sergio")]
 
 
