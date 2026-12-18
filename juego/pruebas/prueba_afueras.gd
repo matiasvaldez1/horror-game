@@ -329,7 +329,7 @@ func ejecutar():
 	verificar(not af._todos_pendiente, "el aviso de los diez quedó pendiente otra vez")
 
 	for par in [
-		[Vector3(-94, 0, -23), Vector3.LEFT], [Vector3(149, 0, -23), Vector3.RIGHT], [Vector3(50, 0, 134), Vector3.BACK]
+		[Vector3(-94, 0, -23), Vector3.LEFT], [Vector3(149, 0, -23), Vector3.RIGHT], [Vector3(50, 0, 183), Vector3.BACK]
 	]:
 		var limite: Vector3 = par[0]
 		var salida: Vector3 = par[1] * 5

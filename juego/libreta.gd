@@ -273,6 +273,9 @@ static func apuntes(d) -> Array:
 				a.append(nota)
 			else:
 				_intercalar(a, nota[0], nota[1])
+	if d.j.afueras and d.j.afueras.laguna:
+		for nota in d.j.afueras.laguna.notas():
+			_intercalar(a, nota[0], nota[1])
 	a.reverse()
 	return a
 
