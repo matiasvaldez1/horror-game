@@ -244,7 +244,7 @@ func _banquina(dt: float):
 	_mirar_en -= dt
 	if _mirar_en <= 0.0:
 		_mirar_en = .12
-		if j.inquietud._a_la_vista(BANQUINA + Vector3.UP * 1.3, 54.0):
+		if j.inquietud.a_la_vista(BANQUINA + Vector3.UP * 1.3, 54.0):
 			_vista = true
 			_sin_mirar = 0.0
 		elif _vista:
@@ -297,7 +297,7 @@ func _observar(dt: float):
 	var cam: Camera3D = j.nico.cam
 	var en_caja := cam.global_position.distance_to(Vector3(.3, 1.6, 3.6)) < 1.8
 	var de_frente := -cam.global_basis.z.dot(cam.global_position.direction_to(ojos)) > .93
-	if de_frente and (en_caja or j.inquietud._a_la_vista(ojos, 13.)):
+	if de_frente and (en_caja or j.inquietud.a_la_vista(ojos, 13.)):
 		_visto += dt
 		if _visto >= .3 and not _hecho("espia_visto"):
 			j.desvio.datos.ambiente.espia_visto = true

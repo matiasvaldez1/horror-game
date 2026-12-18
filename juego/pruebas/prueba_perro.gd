@@ -332,7 +332,7 @@ func ejecutar():
 	for arriba in [Vector3(-3, 4.2, -10.95), Vector3(-4.5, 3.8, -3.5)]:
 		pararse(Vector3(-3.5, 0, -6), Vector3(-6.3, .3, -12.3))
 		await cuadros(2)
-		verificar(p._a_la_vista(p.CUCHA), "la cucha no queda a la vista para la prueba del techo")
+		verificar(p.a_la_vista(p.CUCHA), "la cucha no queda a la vista para la prueba del techo")
 		p._reponer = -1.0
 		p.pelota.global_position = arriba
 		p.pelota.linear_velocity = Vector3.ZERO

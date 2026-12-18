@@ -130,6 +130,11 @@ func timbre():
 	j.hud.rotular("celular")
 
 
+## La linterna del Nokio está alumbrando en este momento.
+func foco_prendido() -> bool:
+	return luz.visible
+
+
 func linterna() -> bool:
 	return d.activo and d.datos.get("nokio_luz", false)
 

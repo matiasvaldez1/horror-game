@@ -582,7 +582,7 @@ func _lugar_bombilla(centro: Vector3) -> Vector3:
 		Vector3(0, .1, 0)
 	]:
 		var p: Vector3 = centro + d
-		if _cabe_bombilla(p) and _a_la_vista(centro, p):
+		if _cabe_bombilla(p) and a_la_vista(centro, p):
 			return p
 	if centro.distance_to(BOMBILLA_MESADA) > .01:
 		return _lugar_bombilla(BOMBILLA_MESADA)
@@ -600,7 +600,7 @@ func _cabe_bombilla(p: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty()
 
 
-func _a_la_vista(desde: Vector3, hasta: Vector3) -> bool:
+func a_la_vista(desde: Vector3, hasta: Vector3) -> bool:
 	if desde.distance_to(hasta) < .001:
 		return true
 	var rayo := PhysicsRayQueryParameters3D.create(desde, hasta, 1)

@@ -582,7 +582,7 @@ func _process(dt: float):
 	texto.visible_characters = ahora
 	for i in range(antes, ahora):
 		var c := texto.text[i]
-		_letras -= _pausa(texto.text, i)
+		_letras -= pausa(texto.text, i)
 		if _voz != "" and i % 3 == 0 and c != " ":
 			pip.emit(_voz)
 	if ahora >= texto.text.length():
@@ -593,7 +593,7 @@ func _process(dt: float):
 ## punto cierra, los suspensivos y la raya dejan un hueco y el salto de línea es la pausa más larga.
 ## Sólo cuenta si después viene un espacio, un salto o el final: los signos de «17:15» o «$ 1,89» no
 ## frenan. Una seguidilla de signos («?!», «…?», «.»») cobra una sola vez, en el último.
-static func _pausa(t: String, i: int) -> float:
+static func pausa(t: String, i: int) -> float:
 	var c := t[i]
 	if c == "\n":
 		return 0.0 if i > 0 and t[i - 1] == "\n" else 14.0
@@ -607,7 +607,7 @@ static func _pausa(t: String, i: int) -> float:
 	if c in ",;:":
 		return 4.0
 	if c in '»")' and i > 0:
-		return _pausa(t.substr(0, i), i - 1)
+		return pausa(t.substr(0, i), i - 1)
 	return 0.0
 
 

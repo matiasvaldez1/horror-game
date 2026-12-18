@@ -2051,8 +2051,8 @@ func _reponer_pelota(dt: float):
 	if (
 		j.nico.global_position.distance_to(CUCHA) < 7.0
 		or j.nico.global_position.distance_to(pelota.global_position) < 7.0
-		or _a_la_vista(pelota.global_position)
-		or _a_la_vista(CUCHA)
+		or a_la_vista(pelota.global_position)
+		or a_la_vista(CUCHA)
 	):
 		_reponer = 5.0
 		return
@@ -2064,7 +2064,7 @@ func _reponer_pelota(dt: float):
 	_reponer = -1.0
 
 
-func _a_la_vista(p: Vector3) -> bool:
+func a_la_vista(p: Vector3) -> bool:
 	var cam: Camera3D = j.nico.cam
 	return cam.global_position.distance_to(p) < 25.0 and not cam.is_position_behind(p) and cam.is_position_in_frustum(p)
 

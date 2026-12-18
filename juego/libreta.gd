@@ -317,7 +317,7 @@ func _paginar(entradas: Array):
 	var capacidad := floori(357. / alto)
 	var pagina_actual := []
 	for par in entradas:
-		var lineas := _renglones(par[1])
+		var lineas := renglones(par[1])
 		# Conservar cada nota entera si cabe en una página vacía.
 		if not pagina_actual.is_empty() and pagina_actual.size() + lineas.size() > capacidad:
 			paginas.append(pagina_actual)
@@ -331,7 +331,7 @@ func _paginar(entradas: Array):
 		paginas.append(pagina_actual)
 
 
-func _renglones(texto: String) -> PackedStringArray:
+func renglones(texto: String) -> PackedStringArray:
 	var ancho := 637. if solapa in [1, 3] else 683.
 	var lineas := PackedStringArray()
 	var renglon := ""

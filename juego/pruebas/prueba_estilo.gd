@@ -40,7 +40,7 @@ func verificar(ok: bool, nombre: String):
 
 
 func pausa(t: String, signo: int) -> float:
-	return Pantallas._pausa(t, signo)
+	return Pantallas.pausa(t, signo)
 
 
 func revisar_pausas():

@@ -340,7 +340,7 @@ func _process(dt: float):
 		if not _bici_afuera:
 			j.sonido.play_fx("inq_ripio", CENTRO + Vector3(-2, .15, 3))
 	if antes < 2.42 and _susto >= 2.42 and _bici_afuera:
-		if not j.inquietud._a_la_vista(bici._timbre.global_position, 16.):
+		if not j.inquietud.a_la_vista(bici._timbre.global_position, 16.):
 			bici.campanita_sola()
 		else:
 			j.sonido.play_fx("inq_ripio", CENTRO + Vector3(-2, .15, 3))
