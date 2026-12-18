@@ -479,6 +479,11 @@ func ejecutar():
 	pararse(p.raiz.position + Vector3(1.0, 0, 0), p.raiz.position + Vector3.UP * .4)
 	p._poner("sentado", .01)
 	p.oidas.clear()
+	# Sin ventana los tres segundos pasan en décimas de reloj y el audio corre en tiempo real: lo que
+	# sonaba de la primera caricia todavía ocupa lugares y a veces dejaba afuera el golpe de la cola.
+	for voz in p._voces:
+		if is_instance_valid(voz):
+			voz.stop()
 	j.usar(p.area)
 	verificar(j.hud.texto.text == "", "la segunda caricia seguida repite texto")
 	verificar(
