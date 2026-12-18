@@ -7,7 +7,16 @@ const Copy = preload("res://copy.gd")
 const Pantallas = preload("res://pantallas.gd")
 ## Papeles, relatos, carteles y pantallas: ahí un párrafo largo es parte del objeto, no una charla.
 const PAPELES := [
-	"libreta.", "afueras.", "final.", "prologo.", "portada.", "ajustes.", "creditos.", "turno.relato", "vigilia.diario"
+	"libreta.",
+	"afueras.",
+	"final.",
+	"prologo.",
+	"portada.",
+	"ajustes.",
+	"creditos.",
+	"turno.relato",
+	"chiquito.relato",
+	"vigilia.diario"
 ]
 ## Lo que ya no existe en El Desvío o no existía en noviembre de 2006.
 const VEDADO := (
