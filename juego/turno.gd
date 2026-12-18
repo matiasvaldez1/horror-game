@@ -601,7 +601,7 @@ func poner_pausa(valor: bool):
 	mundo.process_mode = Node.PROCESS_MODE_DISABLED if valor else Node.PROCESS_MODE_INHERIT
 	Input.mouse_mode = (
 		Input.MOUSE_MODE_VISIBLE
-		if valor or ui.modo != "" or lectura in ["bolsillos", "sms", "ronda", "diario", "desvio_mapa"]
+		if valor or ui.modo != "" or lectura in ["bolsillos", "sms", "ronda", "diario", "desvio_mapa", "charlas"]
 		else Input.MOUSE_MODE_CAPTURED
 	)
 	# También se detienen la máquina de escribir y la entrada de los subtítulos.
@@ -639,7 +639,7 @@ func _input(event):
 		and not event.echo
 		and (event.keycode == KEY_0 or (event.keycode == KEY_I and paseo.tecla() == "I"))
 	)
-	if lectura not in ["bolsillos", "sms", "ronda", "diario", "desvio_mapa"] or not event is InputEventMouse:
+	if lectura not in ["bolsillos", "sms", "ronda", "diario", "desvio_mapa", "charlas"] or not event is InputEventMouse:
 		event = nico.traducir(event)
 	# Soltar Z o X corta el giro aunque la tecla se suelte en pausa o en una charla.
 	if event is InputEventKey and event.keycode in [KEY_Z, KEY_X] and not event.pressed:
@@ -736,7 +736,7 @@ func _input(event):
 		desvio.activo
 		and tecla
 		and event.keycode in [KEY_M, KEY_F6]
-		and lectura in ["", "ronda", "diario", "desvio_mapa"]
+		and lectura in ["", "ronda", "diario", "desvio_mapa", "charlas"]
 	):
 		if lectura == "desvio_mapa":
 			cerrar()

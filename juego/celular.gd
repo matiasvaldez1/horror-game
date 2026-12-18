@@ -1,13 +1,31 @@
 extends Control
-## Teléfono de prepago. La bandeja es local y se conserva al perder la red.
+## El Nokio de prepago de Nico. La bandeja es local y se conserva al perder la red.
+## Pantalla monocroma: mensajes, agenda, perdidas, linterna, tono y la viborita. La señal depende
+## de dónde está Nico (de día ya se aprende que en la cantera no agarra) y de noche no hay.
 const Copy = preload("res://copy.gd")
 const LETRA = preload("res://fuentes/Cousine-Bold.ttf")
 const TINTA := Color("182923")
 const LCD := Color("bad093")
+const APAGADO := Color("899b77")
+## La antena de la compañía está para el lado del pueblo. Más lejos, menos rayitas.
+const ANTENA := Vector3(75, 0, 80)
+const POR_RAYA := 45.0
+## Pasando la tranquera la cantera es un pozo: ni una rayita, ni de día.
+const POZO_X := 112.0
+const CANTERA_X := 95.0
+const TONOS := ["nokio_tono", "nokio_tono2", "nokio_vibra"]
+## Pantalla de la viborita: celdas de 10 px dentro del LCD.
+const GRILLA := Vector2(452, 128)
+const COLUMNAS := 25
+const FILAS := 20
+const CELDA := 10
+const LISTA_Y := 126
+const LISTA_ALTO := 208
 var j
 var d
 var modo := "menu"
 var seleccion := 0
+var primera := 0
 var actual := 0
 var aviso := ""
 var volver_a := "menu"
@@ -16,6 +34,17 @@ var ultima := ""
 var zonas := []
 var lineas := []
 var tecla := ""
+var luz: SpotLight3D
+var _parpadeo := 0.
+# Viborita
+var vibora: Array[Vector2i] = []
+var rumbo := Vector2i.RIGHT
+var _proximo := Vector2i.RIGHT
+var comida := Vector2i.ZERO
+var puntos := 0
+var perdio := false
+var _paso := 0.
+var _azar := RandomNumberGenerator.new()
 
 
 func montar(juego):
@@ -25,6 +54,19 @@ func montar(juego):
 	size = Vector2(1152, 648)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	hide()
+	# Linterna chica: luz blanca fría, corta y sin sombra, pegada a la cámara.
+	luz = SpotLight3D.new()
+	luz.name = "linterna_nokio"
+	luz.position = Vector3(.14, -.12, 0)
+	luz.rotation.x = .05
+	luz.spot_range = 8.0
+	luz.spot_angle = 22.0
+	luz.spot_attenuation = 1.3
+	luz.light_color = Color("#eef3ff")
+	luz.light_energy = 1.7
+	luz.light_specular = .1
+	luz.visible = false
+	j.nico.cam.add_child(luz)
 
 
 func contactos() -> Array:
@@ -62,12 +104,65 @@ func mensajes() -> Array:
 	return lista
 
 
+## Rayitas de señal, de 0 a 4. De noche la antena de la ruta no llega a la estación ni a la cantera.
+func senal() -> int:
+	if not d or d.fase in d.NOCHE:
+		return 0
+	var p: Vector3 = j.nico.global_position
+	if p.x > POZO_X:
+		return 0
+	var rayas := 4 - int(Vector2(p.x - ANTENA.x, p.z - ANTENA.z).length() / POR_RAYA)
+	if p.x > CANTERA_X:
+		rayas -= 2
+	return clampi(rayas, 0, 4)
+
+
+## Carga de 0 a 1. Amaneció al 96 % y baja con las horas; la linterna y la viborita la gastan más.
+## Nunca se apaga: a las seis de la mañana todavía tiene que entrar el aviso de la compañía.
+func bateria() -> float:
+	var desde := posmod(int(d.h.minutos) - 637, 1440)
+	return clampf(.96 - desde / 1440. * .9 - float(d.datos.get("nokio_gasto", 0.)) * .0006, .05, 1.)
+
+
+## Lo que suena al entrar una llamada, según el tono elegido. pasado.gd lo pide en cada toque.
+func timbre():
+	j.sonido.cuerpo(TONOS[clampi(int(d.datos.get("nokio_tono", 0)), 0, TONOS.size() - 1)])
+	j.hud.rotular("celular")
+
+
+func linterna() -> bool:
+	return d.activo and d.datos.get("nokio_luz", false)
+
+
+func _process(dt: float):
+	if not d:
+		return
+	var prendida: bool = linterna() and not j.pausa
+	if luz.visible != prendida:
+		luz.visible = prendida
+	if prendida:
+		d.datos.nokio_gasto = float(d.datos.get("nokio_gasto", 0.)) + dt
+	if not visible or j.pausa:
+		return
+	_parpadeo += dt
+	if modo == "viborita":
+		d.datos.nokio_gasto = float(d.datos.get("nokio_gasto", 0.)) + dt * .3
+		_vibora(dt)
+	elif bateria() < .25 and int(_parpadeo * 2.) != int((_parpadeo - dt) * 2.):
+		queue_redraw()
+
+
 func aviso_pendiente(dt):
 	if d.fase != ultima:
 		tiempo = 0.
 		ultima = d.fase
 	tiempo += dt
-	if tiempo < 7. or j.hud.tiempo > 0 or d.aviso_pendiente or d.despedida != "":
+	# La primera vez que se queda sin señal de día, Nico se da cuenta. De noche ya lo sabe.
+	if senal() == 0 and d.fase not in d.NOCHE and not d.datos.has("nokio_sin_senal") and j.hud.tiempo <= 0:
+		d.datos.nokio_sin_senal = true
+		j.hud.aviso(Copy.t("movi.sin_senal_dia"), 6.)
+		return
+	if tiempo < 7. or j.hud.tiempo > 0 or d.aviso_pendiente or d.despedida != "" or senal() == 0:
 		return
 	var perdida: bool = d.fase == "clio"
 	if not perdida and d.fase not in ["manana", "turno", "matrimonio", "amanecer"]:
@@ -99,21 +194,36 @@ func abrir():
 
 
 func cerrar():
+	if modo == "viborita":
+		_cambiar("menu")
 	hide()
 	j.hud.volver.show()
 	j.historia.cursor(false)
 
 
+func _menu() -> Array:
+	return [
+		[Copy.t("movi.inicio"), "inicio"],
+		[Copy.t("movi.salida"), "salida"],
+		[Copy.t("movi.agenda"), "agenda"],
+		[Copy.t("movi.historial"), "historial"],
+		[Copy.t("movi.linterna_apagar") if linterna() else Copy.t("movi.linterna_prender"), "linterna"],
+		[Copy.t("movi.tono"), "tono"],
+		[Copy.t("movi.viborita"), "viborita"],
+	]
+
+
 func _cambiar(pagina: String):
 	modo = pagina
 	seleccion = 0
+	primera = 0
 	lineas.clear()
 	tecla = Copy.t("movi.abrir")
 	var lista := mensajes()
 	var gente := contactos()
 	match modo:
 		"menu":
-			lineas = [Copy.t("movi.inicio"), Copy.t("movi.salida"), Copy.t("movi.agenda"), Copy.t("movi.historial")]
+			lineas = _menu()
 		"inicio", "salida":
 			for i in range(lista.size() - 1, -1, -1):
 				var m: Array = lista[i]
@@ -134,6 +244,16 @@ func _cambiar(pagina: String):
 				if d.pasado:
 					lineas.append_array(d.pasado.perdidas())
 			tecla = Copy.t("movi.llamar")
+		"tono":
+			var elegido := int(d.datos.get("nokio_tono", 0))
+			var nombres := [Copy.t("movi.tono_clasico"), Copy.t("movi.tono_campanita"), Copy.t("movi.tono_vibrar")]
+			for i in nombres.size():
+				lineas.append([("* " if i == elegido else "  ") + nombres[i], i])
+			seleccion = elegido
+			tecla = Copy.t("movi.elegir")
+		"viborita":
+			_empezar_vibora()
+			tecla = ""
 		"leer":
 			d.datos["leido_" + str(actual)] = true
 			d.guardar()
@@ -144,8 +264,9 @@ func _cambiar(pagina: String):
 			tecla = Copy.t("movi.enviar")
 		_:
 			tecla = ""
-	if lineas.is_empty() and modo != "leer":
+	if lineas.is_empty() and modo not in ["leer", "viborita"]:
 		tecla = ""
+	_seguir_seleccion()
 	queue_redraw()
 
 
@@ -164,23 +285,40 @@ func _atras():
 
 
 func _aceptar():
+	if modo == "viborita":
+		if perdio:
+			_empezar_vibora()
+		return
 	if tecla.is_empty():
 		_atras()
 		return
 	match modo:
 		"menu":
-			_cambiar(["inicio", "salida", "agenda", "historial"][seleccion])
+			var id: String = lineas[seleccion][1]
+			if id == "linterna":
+				d.datos.nokio_luz = not linterna()
+				j.sonido.cuerpo("clic")
+				lineas = _menu()
+				queue_redraw()
+				return
+			_cambiar(id)
 		"inicio":
 			actual = lineas[seleccion][1]
 			_cambiar("leer")
 		"leer":
 			_cambiar("responder")
+		"tono":
+			d.datos.nokio_tono = lineas[seleccion][1]
+			var cual := seleccion
+			_cambiar("tono")
+			seleccion = cual
+			timbre()
 		_:
 			volver_a = modo
 			if modo == "salida":
 				var i: int = lineas[seleccion][1]
 				aviso = mensajes()[i][3][int(d.datos["envio_" + str(i)][0])]
-			elif d.fase in d.NOCHE:
+			elif senal() == 0:
 				aviso = Copy.t("movi.fallo")
 				if modo == "responder":
 					volver_a = "leer"
@@ -213,6 +351,8 @@ func _aceptar():
 
 func entrada(e):
 	if e is InputEventKey and e.pressed and not e.echo:
+		if modo == "viborita" and _girar(e.keycode):
+			return
 		match e.keycode:
 			KEY_C, KEY_TAB:
 				j.cerrar()
@@ -244,7 +384,10 @@ func entrada(e):
 						else:
 							_atras()
 					elif absf(p.x - 576) < 42:
-						_mover(-1 if p.y < 400 else 1)
+						if modo == "viborita":
+							_girar(KEY_UP if p.y < 400 else KEY_DOWN)
+						else:
+							_mover(-1 if p.y < 400 else 1)
 					elif p.x < 576:
 						_aceptar()
 					else:
@@ -256,7 +399,101 @@ func entrada(e):
 func _mover(salto: int):
 	if not lineas.is_empty():
 		seleccion = posmod(seleccion + salto, lineas.size())
+		j.sonido.cuerpo("nokio_tecla")
+		_seguir_seleccion()
 		queue_redraw()
+
+
+func _alto() -> int:
+	return 99 if modo == "responder" else 41
+
+
+## La lista se corre para que lo elegido quede siempre en la pantalla.
+func _seguir_seleccion():
+	var entran := maxi(1, LISTA_ALTO / _alto())
+	if seleccion < primera:
+		primera = seleccion
+	elif seleccion >= primera + entran:
+		primera = seleccion - entran + 1
+
+
+# --- Viborita -----------------------------------------------------------------------------------
+
+
+func _empezar_vibora():
+	_azar.randomize()
+	vibora = [Vector2i(7, 10), Vector2i(6, 10), Vector2i(5, 10), Vector2i(4, 10)]
+	rumbo = Vector2i.RIGHT
+	_proximo = rumbo
+	puntos = 0
+	perdio = false
+	_paso = 0.
+	_nueva_comida()
+
+
+func _nueva_comida():
+	var libres := []
+	for x in COLUMNAS:
+		for y in FILAS:
+			if Vector2i(x, y) not in vibora:
+				libres.append(Vector2i(x, y))
+	comida = libres[_azar.randi_range(0, libres.size() - 1)] if not libres.is_empty() else Vector2i(-1, -1)
+
+
+## Flechas, o 2 4 6 8 del teclado como en el teléfono. No se puede dar media vuelta sobre sí misma.
+func _girar(k: Key) -> bool:
+	var hacia := Vector2i.ZERO
+	match k:
+		KEY_UP, KEY_2, KEY_KP_8:
+			hacia = Vector2i.UP
+		KEY_DOWN, KEY_8, KEY_KP_2:
+			hacia = Vector2i.DOWN
+		KEY_LEFT, KEY_4, KEY_KP_4:
+			hacia = Vector2i.LEFT
+		KEY_RIGHT, KEY_6, KEY_KP_6:
+			hacia = Vector2i.RIGHT
+		_:
+			return false
+	if not perdio and hacia != -rumbo:
+		_proximo = hacia
+	return true
+
+
+## Un paso cada tanto; más rápido a medida que come.
+func _vibora(dt: float):
+	if perdio:
+		return
+	_paso += dt
+	var cadencia := maxf(.075, .17 - puntos * .004)
+	if _paso < cadencia:
+		return
+	_paso = 0.
+	avanzar_vibora()
+
+
+func avanzar_vibora():
+	rumbo = _proximo
+	var cabeza: Vector2i = vibora[0] + rumbo
+	var afuera := cabeza.x < 0 or cabeza.y < 0 or cabeza.x >= COLUMNAS or cabeza.y >= FILAS
+	if afuera or cabeza in vibora.slice(0, vibora.size() - 1):
+		perdio = true
+		if puntos > int(d.datos.get("viborita_record", 0)):
+			d.datos.viborita_record = puntos
+			d.guardar()
+		j.sonido.cuerpo("nokio_choque")
+		queue_redraw()
+		return
+	vibora.push_front(cabeza)
+	if cabeza == comida:
+		puntos += 1
+		j.sonido.cuerpo("nokio_come")
+		_nueva_comida()
+	else:
+		vibora.pop_back()
+	queue_redraw()
+
+
+# --- Dibujo -------------------------------------------------------------------------------------
 
 
 func _pieza(x, y, w, h, color, radio = 5):
@@ -284,6 +521,44 @@ func _bloque(y, s, tam = 16):
 	)
 
 
+func _estado():
+	var rayas := senal()
+	for i in 4:
+		draw_rect(Rect2(457 + 5 * i, 111 - i * 3, 3, 4 + i * 3), TINTA if i < rayas else APAGADO)
+	var carga := bateria()
+	var baja := carga < .25
+	var arriba: String = Copy.t("movi.red") if rayas == 0 else j.hud.reloj.text
+	if modo == "viborita":
+		arriba = Copy.t("movi.viborita_marcador", {"puntos": puntos, "record": d.datos.get("viborita_record", 0)})
+	elif baja and int(_parpadeo * 2.) % 2 == 1:
+		arriba = Copy.t("movi.bateria_baja")
+	_texto(482, 115, 182, arriba, 15)
+	draw_rect(Rect2(666, 103, 25, 12), TINTA, false, 2.)
+	draw_rect(Rect2(692, 106, 3, 6), TINTA)
+	if not baja or int(_parpadeo * 2.) % 2 == 0:
+		for i in ceili(carga * 4.):
+			draw_rect(Rect2(668.5 + i * 5.5, 106, 4, 6), TINTA)
+	draw_line(Vector2(451, 121), Vector2(701, 121), TINTA)
+
+
+func _pantalla_vibora():
+	var marco := Rect2(GRILLA - Vector2(2, 2), Vector2(COLUMNAS, FILAS) * CELDA + Vector2(4, 4))
+	draw_rect(marco, TINTA, false, 1.)
+	for parte in vibora:
+		draw_rect(Rect2(GRILLA + Vector2(parte) * CELDA + Vector2(1, 1), Vector2(CELDA - 2, CELDA - 2)), TINTA)
+	if comida.x >= 0:
+		var c := GRILLA + Vector2(comida) * CELDA + Vector2(CELDA, CELDA) * .5
+		draw_rect(Rect2(c - Vector2(2, 4), Vector2(4, 2)), TINTA)
+		draw_rect(Rect2(c - Vector2(4, 2), Vector2(2, 4)), TINTA)
+		draw_rect(Rect2(c + Vector2(2, -2), Vector2(2, 4)), TINTA)
+		draw_rect(Rect2(c + Vector2(-2, 2), Vector2(4, 2)), TINTA)
+	if perdio:
+		draw_rect(Rect2(470, 196, 212, 66), LCD)
+		draw_rect(Rect2(470, 196, 212, 66), TINTA, false, 2.)
+		_texto(470, 222, 212, Copy.t("movi.viborita_fin"), 17)
+		_texto(470, 248, 212, Copy.t("movi.viborita_puntos", {"puntos": puntos}), 15)
+
+
 func _draw():
 	if not visible:
 		return
@@ -297,20 +572,15 @@ func _draw():
 	_pieza(535, 39, 82, 9, "0a0d14")
 	for i in 15:
 		draw_circle(Vector2(541 + 5 * i, 43), 1.2, Color("65707d"))
-	_texto(437, 72, 278, "P A M P A     3 1 0", 13, Color("c2c5bb"))
+	_texto(437, 72, 278, Copy.t("movi.marca"), 13, Color("c2c5bb"))
 	_pieza(439, 83, 274, 291, "626a6d", 12)
 	_pieza(442, 86, 268, 285, "101719", 10)
 	_pieza(446, 90, 260, 277, LCD, 7)
 	_pieza(448, 92, 256, 4, "9ab47c", 2)
-	for i in 4:
-		draw_rect(Rect2(457 + 5 * i, 111 - i * 3, 3, 4 + i * 3), Color("899b77") if d.fase in d.NOCHE else TINTA)
-	_texto(482, 115, 182, Copy.t("movi.red") if d.fase in d.NOCHE else j.hud.reloj.text, 15)
-	draw_rect(Rect2(666, 103, 25, 12), TINTA, false, 2.)
-	draw_rect(Rect2(692, 106, 3, 6), TINTA)
-	for i in 1 if d.fase in d.NOCHE else 3:
-		draw_rect(Rect2(669 + i * 7, 106, 5, 6), TINTA)
-	draw_line(Vector2(451, 121), Vector2(701, 121), TINTA)
-	if modo == "leer":
+	_estado()
+	if modo == "viborita":
+		_pantalla_vibora()
+	elif modo == "leer":
 		var m: Array = mensajes()[actual]
 		_texto(455, 144, 242, remitente(m[0]) + "  " + m[1], 17)
 		_bloque(172, m[2], 15)
@@ -319,9 +589,10 @@ func _draw():
 	elif lineas.is_empty():
 		_texto(454, 228, 244, Copy.t("movi.vacio"))
 	else:
-		var alto := 99 if modo == "responder" else 41
-		for i in lineas.size():
-			var y := 126 + i * alto
+		var alto := _alto()
+		var entran := maxi(1, LISTA_ALTO / alto)
+		for i in range(primera, mini(lineas.size(), primera + entran)):
+			var y := LISTA_Y + (i - primera) * alto
 			var r := Rect2(451, y, 250, alto - 2)
 			zonas.append([r, i])
 			if i == seleccion:
@@ -332,13 +603,22 @@ func _draw():
 				Vector2(459, y + 24),
 				contenido,
 				HORIZONTAL_ALIGNMENT_LEFT,
-				234,
+				228,
 				15 if modo == "responder" else 17,
 				-1,
 				LCD if i == seleccion else TINTA
 			)
+		# Barra de desplazamiento fina, como en la pantalla de un teléfono, sólo si no entra todo.
+		if lineas.size() > entran:
+			var largo := LISTA_ALTO * float(entran) / lineas.size()
+			var desde := LISTA_Y + (LISTA_ALTO - largo) * float(primera) / (lineas.size() - entran)
+			draw_line(Vector2(699, LISTA_Y), Vector2(699, LISTA_Y + LISTA_ALTO), APAGADO, 1.)
+			draw_rect(Rect2(697, desde, 4, largo), TINTA)
 	draw_line(Vector2(451, 334), Vector2(701, 334), TINTA)
-	_texto(455, 355, 122, tecla, 16)
+	var izquierda := tecla
+	if modo == "viborita":
+		izquierda = Copy.t("movi.viborita_otra") if perdio else ""
+	_texto(455, 355, 122, izquierda, 16)
 	_texto(586, 355, 109, Copy.t("movi.cerrar") if modo == "menu" else Copy.t("movi.atras"), 16)
 	for x in [447, 625]:
 		_pieza(x, 386, 80, 35, "121820", 16)
@@ -363,4 +643,6 @@ func _draw():
 			13,
 			Color("eef3e8")
 		)
-	_texto(0, 619, 1152, Copy.t("movi.ayuda"), 16, Color("e3e5d9"))
+	_texto(
+		0, 619, 1152, Copy.t("movi.ayuda_viborita") if modo == "viborita" else Copy.t("movi.ayuda"), 16, Color("e3e5d9")
+	)

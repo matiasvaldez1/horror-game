@@ -755,6 +755,7 @@ func texto_sonido(clave: String) -> String:
 			"alarma": Copy.t("ayuda.sonido.alarma"),
 			"telefono": Copy.t("ayuda.sonido.telefono"),
 			"sms": Copy.t("ayuda.sonido.sms"),
+			"celular": Copy.t("ayuda.sonido.celular"),
 			"persiana": Copy.t("ayuda.sonido.persiana"),
 			"gato": Copy.t("ayuda.sonido.gato"),
 			"campana": Copy.t("ayuda.sonido.campana"),

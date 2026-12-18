@@ -36,7 +36,16 @@ Elegí **Empezar** para ver el episodio. La exploración libre deja afuera las v
 
 ## Libreta, barrio y cámara
 
-- Abrí la libreta con **Tab**. Cambiá entre pendientes y notas personales con **←** y **→**. Abrí el mapa con **M**. Con letra muy grande, comprobá que la última línea siga dentro del papel.
+- Abrí la libreta con **Tab**. Recorré las cuatro hojas con **←** y **→**: Pendientes, Personal, Mapa y Conversaciones. Abrí el mapa con **M**. Con letra muy grande, comprobá que la última línea siga dentro del papel.
+- **Conversaciones.** Antes de hablar con nadie la hoja lo dice. Después de Sergio y Elvira tiene que haber una línea por charla (no cada frase), con la hora y el nombre, la más nueva arriba. Con **E** (o un clic en «Quién») se lee de a una persona; en las otras hojas E sigue cerrando la libreta.
+
+## El Nokio
+
+- Abrí el celular con **C** y bajá hasta el final del menú: la lista se corre y aparece la barra. Prendé la **linterna**, cerrá el teléfono y caminá de noche por el playón; volvé a abrirlo para apagarla. La batería baja con las horas y más rápido con la linterna, pero a las 06:14 sigue viva.
+- **Señal.** En el pueblo hay cuatro rayitas; en la estación, dos. De día, andá a la cantera y pasá la tranquera: Nico piensa que ahí no agarra y el aviso de un mensaje espera a que vuelva la señal. Contestar o llamar sin rayitas falla igual que de noche.
+- **Tono.** Elegí «Sólo vibrar» en Tono y esperá la llamada del privado a las 12:00. Repetí sin señal en la cantera: el privado no suena hasta volver.
+- **Viborita.** Jugá con flechas o con 2, 4, 6 y 8. No puede darse vuelta sobre sí misma. Al chocar guarda el récord; **E** empieza otra, clic derecho vuelve al menú y **C** guarda el teléfono.
+- `python3 herramientas/verificar_demo.py --solo prueba_nokio` hace las dos vueltas: la de quien usa todo y la de quien se queda sin señal, deja sonar el teléfono y juega a la viborita.
 - Camino al kiosco, leé los pedidos de miel, el menú de picadas y los avisos de FM Pampa Adentro. El objetivo tiene que seguir siendo llevar las fotos. Volvé de noche a la puerta del club para hablar con Tito.
 - Después de hablar con Rubén, consultá la planilla roja colgada detrás de la caja y el monitor de la pared. Repetí en orden inverso. Al abrir la cinta tiene que aparecer el surtidor a las 17:15. Cambiá de toma con las flechas o la rueda. Usá **R** para pasar al vivo y regresar a la misma toma. Cerrá y reabrí el monitor. La ventanilla debe habilitarse recién después de revisar la planilla y las dos imágenes de la mañana.
 - Guardá después de la visita al surtidor 2 y retomá. La grabación debe conservar la camioneta y la patente VDL 731. Si el archivo es anterior a la 2.7 y no tiene imagen, la pista se puede leer igual.

@@ -1,5 +1,6 @@
 extends Node
 const Copy = preload("res://copy.gd")
+const Charlas = preload("res://charlas.gd")
 ## Interfaz entre El Desvío, el modo de exploración y los sistemas de la estación.
 signal cambio_etapa(nombre: String)
 signal eleccion(detalle: String)
@@ -187,6 +188,9 @@ func abierta(id: String) -> bool:
 
 
 func hablar(accion: String, nombre: String, linea: String, opciones: Array, actor: String = ""):
+	# Conversaciones de la libreta: la primera vez de cada charla, con la hora y quién.
+	if j.desvio and j.desvio.activo:
+		Charlas.anotar(j.desvio, accion, nombre)
 	pendiente = accion
 	quien = actor
 	if actor != "":
