@@ -159,3 +159,19 @@ Nodo del director (`desvio.pasado`). Lo que exporta:
 
 - `prueba_pasado.gd` recorre las tres llamadas atendidas y perdidas, la bandeja, la billetera y la charla con Sergio, y comprueba que ninguna llamada suene durante una visita, una decisión ni sin señal.
 - Cada tramo nuevo de esta tabla trae su prueba con un **jugador perdido**: no hace lo que pide el objetivo, camina hacia otro lado, abre la libreta, y el tramo tiene que avanzar o empujar igual dentro de un tiempo acotado.
+
+## El Nokio y Conversaciones (`juego/celular.gd`, `juego/charlas.gd`)
+
+API para los demás sistemas. Detalles de juego en [Pruebas](../Pruebas.md#el-nokio).
+
+| Miembro | Qué hace |
+|---|---|
+| `celular.senal() -> int` | Rayitas de 0 a 4 según dónde está Nico (antena del lado del pueblo; pasando la tranquera de la cantera, 0). De noche (`NOCHE`) siempre 0. `pasado.gd` no hace sonar nada sin rayitas y el aviso de SMS espera a que vuelva la señal. |
+| `celular.bateria() -> float` | Carga de 0 a 1: baja con la hora del reloj y con `datos.nokio_gasto` (linterna, viborita). Nunca llega a 0. |
+| `celular.timbre()` | Un toque del tono elegido (`nokio_tono`, `nokio_tono2` o `nokio_vibra`, de `herramientas/sonidos_nokio.py`) con su rótulo. Lo usa `pasado.gd` en cada toque. |
+| `celular.linterna() -> bool` | Si la linterna chica está prendida (`datos.nokio_luz`). La luz es un `SpotLight3D` sin sombra colgado de la cámara de Nico. |
+| `Charlas.agregar(d, clave, nombre)` | Una anotación propia en Conversaciones (clave de `textos.md`, nombre como lo conoce Nico), una sola vez por clave, con la hora del reloj. Para vecinos, Mariana de día, Chiquito. |
+| `Charlas.anotar(d, accion, nombre)` | Lo llama `episodio.hablar()` con cada nodo de diálogo: guarda la primera vez (`datos.charlas`). Qué se anota de cada nodo está en `Charlas._nota()`; un nodo sin entrada no deja nota. |
+| `Charlas.lista(d, quien = "") -> Array` | `[hora, nombre, texto]` de la más vieja a la más nueva. |
+
+`datos` del Nokio: `nokio_luz`, `nokio_gasto`, `nokio_tono` (0 clásico, 1 campanita, 2 vibrar), `nokio_sin_senal`, `viborita_record`. De Conversaciones: `charlas`, `charlas_propias`.

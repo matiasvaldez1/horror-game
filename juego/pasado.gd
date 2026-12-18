@@ -63,7 +63,8 @@ func avanzar(dt: float):
 	if sonando != "":
 		_sonar(dt)
 		return
-	if d.aviso_pendiente or d.despedida != "" or d.fase in d.NOCHE:
+	# Sin rayitas no entra nada: ni de noche ni, de día, en el pozo de la cantera.
+	if d.aviso_pendiente or d.despedida != "" or d.fase in d.NOCHE or j.celular.senal() == 0:
 		return
 	if d.fase == "turno" and d.segundos >= SMS_MADRE and not d.datos.has("pasado_sms_madre"):
 		_avisar_sms("pasado_sms_madre", Copy.t("movi.mama"))
@@ -105,7 +106,7 @@ func _sonar(dt: float):
 	_toque -= dt
 	if _toque <= 0.0:
 		_toque = CADENCIA
-		j.sonido.cuerpo("sms")
+		j.celular.timbre()
 	_timbre -= dt
 	if _timbre <= 0.0:
 		_perder()

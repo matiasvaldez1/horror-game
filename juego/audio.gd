@@ -37,6 +37,13 @@ const GAIN := {
 	"guardar": -17.0,
 	"tecla": -16.0,
 	"sms": -16.0,
+	# El Nokio de Nico (herramientas/sonidos_nokio.py): tonos, vibración y la viborita.
+	"nokio_tono": -17.0,
+	"nokio_tono2": -17.0,
+	"nokio_vibra": -13.0,
+	"nokio_tecla": -24.0,
+	"nokio_come": -22.0,
+	"nokio_choque": -20.0,
 	"timbre": -12.0,
 	"nudillos": -7.0,
 	"aplausos": -4.0,
@@ -468,7 +475,7 @@ func canal_de(id: String) -> String:
 			return "Ambiente"
 		"pava_silbido":
 			return "Alertas"
-		"fijo", "alarma", "sms", "timbre", "aplausos", "chiflado":
+		"fijo", "alarma", "sms", "timbre", "aplausos", "chiflado", "nokio_tono", "nokio_tono2", "nokio_vibra":
 			return "Alertas"
 		_:
 			return "Efectos"

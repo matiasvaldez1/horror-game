@@ -215,6 +215,56 @@ Sin señal. No se pudo comunicar. Los mensajes guardados siguen disponibles.
 `movi.ayuda`
 ↑ ↓  Elegir     [{tecla_usar}]  Aceptar     ←  Atrás     [{tecla_celular}]  Guardar
 
+`movi.marca`
+N O K I O
+
+> El Nokio es ficticio: nunca el nombre ni el logo de una marca real (docs/diseno/NICO.md).
+
+`movi.linterna_prender`
+Linterna
+
+`movi.linterna_apagar`
+Apagar linterna
+
+`movi.tono`
+Tono
+
+`movi.tono_clasico`
+Clásico
+
+`movi.tono_campanita`
+Campanita
+
+`movi.tono_vibrar`
+Sólo vibrar
+
+`movi.elegir`
+Elegir
+
+`movi.viborita`
+Viborita
+
+`movi.viborita_marcador`
+{puntos}   ·   Récord {record}
+
+`movi.viborita_fin`
+Perdiste
+
+`movi.viborita_puntos`
+Puntos: {puntos}
+
+`movi.viborita_otra`
+Otra
+
+`movi.ayuda_viborita`
+↑ ↓ ← →  Mover     Clic derecho  Salir     [{tecla_celular}]  Guardar
+
+`movi.bateria_baja`
+Batería baja
+
+`movi.sin_senal_dia`
+Ni una rayita. Acá el celular es un reloj.
+
 `movi.marcar_casa`
 Llamar a casa
 
@@ -5239,6 +5289,21 @@ TURNO  /  {fecha}
 `libreta.cerrar`
 Cerrar  [Esc]
 
+`libreta.conversaciones`
+Conversaciones
+
+`libreta.charla`
+{nombre} — {texto}
+
+`libreta.quien`
+Quién: {nombre}
+
+`libreta.quien_todos`
+Todos
+
+`libreta.sin_charlas`
+Todavía no anoté ninguna charla.
+
 `libreta.cambiar`
 ← →  Pestañas
 
@@ -5322,6 +5387,107 @@ Al del auto azul le pedí que avisara en el destacamento. Le tendría que haber 
 
 `libreta.amanecer`
 Me quedó la tinta en el canto de la mano. Me la saqué con jabón y me volví a manchar al abrir el libro.
+
+### Conversaciones · lo que anota Nico de cada charla
+
+> Las arma juego/charlas.gd: una o dos líneas por charla, en la voz de Nico, nunca la transcripción.
+> La hora y el nombre los pone la libreta (el nombre, como lo conocía Nico en ese momento).
+
+`charla.sergio_encargo`
+Las fotos del cumple a lo de Elvira, en la bici de él. A la vuelta, levantar el tubo de la cantera a ver si da tono: a Cacho le siguen cobrando la línea.
+
+`charla.elvira_revista`
+La revista de mamá está abajo de la caja. De la foto, sólo me mostró el vestido de la nena.
+
+`charla.elvira_chata`
+La chata de atrás del nene trajo las mesas del club. El que manejaba comió torta en la vereda, con el motor andando.
+
+`charla.remisero`
+El cuñado de Elvira, el del remís. Desde las nueve dice que en diez minutos lo tiene andando.
+
+`charla.sergio_llave`
+Sergio y Cacho dieron vuelta la oficina buscando una llave. Me guardó media milanesa.
+
+`charla.mama_rocio`
+Rocío llamó a casa. Le preguntó a mamá si sigo durmiendo en la piecita.
+
+`charla.privado`
+Número privado. Dije «¿hola?» dos veces. Del otro lado se oía una ruta.
+
+`charla.rocio`
+Rocío. La caja de tubos del taller.
+
+`charla.rocio_mentira`
+Rocío. Un hombre preguntó por mí en el departamento. Le volví a decir lo de Río Cuarto. Quiere que cambie el número.
+
+`charla.rocio_corto`
+Rocío. Un hombre preguntó por mí en el departamento. Le corté antes de que me preguntara dónde estoy.
+
+`charla.sergio_osvaldo`
+Mi viejo le fió tres meses de gasoil en el 89, sin firmar nada. Por eso estoy acá. Anotar todo, aunque no carguen, y que no falte un peso.
+
+`charla.beto_nombre`
+«¿Vos sos Nico?». Yo no le había dicho el nombre. Me acomodó la cadena de la bici y me dio una mariposa para la flecha.
+
+`charla.beto_solo`
+Preguntó a qué hora se va Sergio. Le dije que a la noche me quedo solo.
+
+`charla.beto_dos`
+Preguntó a qué hora se va Sergio. Le dije que nos quedamos los dos. No es cierto.
+
+`charla.sergio_relevo`
+Si llueve, cerrar el frente y atender por la ventanilla. Anotar todos los autos, aunque no carguen. A las seis me releva.
+
+`charla.capital_si`
+Un 011. «¿Nicolás?». Le dije que sí. «Ah, bueno», y cortó.
+
+`charla.capital_no`
+Un 011. «¿Nicolás?». Le dije que estaba equivocado. Se quedó callado un rato largo y cortó.
+
+`charla.familia`
+Una familia de Villa Mercedes, a Monte Hermoso. El nene va contando los kilómetros.
+
+`charla.familia_flecha`
+Una familia de Villa Mercedes, a Monte Hermoso. Les dije que siguieran la flecha.
+
+`charla.familia_kiosco`
+Una familia de Villa Mercedes, a Monte Hermoso. Les dije que fueran derecho al kiosco.
+
+`charla.oscar`
+Oscar y la señora. Oyeron «habilitada» en la radio y no alcanzaron a oír cuál.
+
+`charla.mariana_hermana`
+Mariana, la del Clio. Si llama la hermana preguntando por Mariana, es ella. Quedó en llamarla desde Río Cuarto.
+
+`charla.mariana_delfin`
+Mariana, la del Clio. El delfín del espejo se lo trajo la hermana de Mar del Plata.
+
+`charla.ruben_chaleco`
+Le hizo luces a uno de chaleco en el cruce. Se tapó la cara con el brazo. La chata, de culata y sin luces.
+
+`charla.ruben_beto`
+A las diez Beto le preguntó a Rubén a qué hora entraba yo.
+
+`charla.mariana_porton`
+Desde el portón. El de la camioneta le dijo «Nico me avisó que venías sola». Yo no hablé con nadie.
+
+`charla.elvira_vales`
+Los duplicados de los vales los guardan en la casilla del sereno, antes del portón.
+
+`charla.viajero_avisa`
+El último. El de la camioneta lo paró en la curva. Le pedí que avisara en el destacamento.
+
+`charla.viajero_cartel`
+El último. El de la camioneta lo paró en la curva y lo mandó a preguntarme a mí. Le dije que mirara el cartel.
+
+`charla.beto_ventanilla`
+En la ventanilla. Quería que pusiera en la hoja de los autos que el auxilio lo pidió la estación, y que firmara.
+
+`charla.sergio_declara`
+Quiere todo por escrito. Le dije que iba a contar todo, también lo mío.
+
+`charla.sergio_callo`
+Quiere todo por escrito. Le dije que ponía las patentes y las horas. El resto, después.
 
 ### Apuntes personales · el pasado de Nico
 
@@ -5748,6 +5914,9 @@ Fuerza  {barra}
 
 `ayuda.sonido.sms`
 [ Vibra el celular ]
+
+`ayuda.sonido.celular`
+[ Suena el celular ]
 
 `ayuda.sonido.persiana`
 [ Baja una persiana ]
