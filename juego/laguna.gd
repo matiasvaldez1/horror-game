@@ -1112,7 +1112,9 @@ func _ambiente(dt: float, n: Vector3, cerca: bool) -> void:
 		if _onda.visible:
 			var r := .12 + _onda_t * .6
 			_onda.scale = Vector3(r, .01, r)
-	# El farol de enfrente se apaga si uno se acerca o se lo queda mirando.
+	# El farol de enfrente se apaga si uno se acerca o se lo queda mirando. A la noche siguiente vuelve.
+	if noche < .3:
+		_farol_apagado = false
 	if noche > .5 and not _farol_apagado and cerca:
 		var hacia: Vector3 = _farol.global_position - j.nico.cam.global_position
 		var mira: float = -j.nico.cam.global_basis.z.dot(hacia.normalized())
