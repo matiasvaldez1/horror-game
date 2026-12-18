@@ -89,7 +89,45 @@ La 3.0 muda El Tala al sur de Córdoba. Lo hizo el Agente 1 en código, carteles
 | Diario «El Regional», edición del sur | El mismo, de Río Cuarto; «Policiales / Ruta 8» |
 | Comisaría sin nombre | Destacamento de El Tala, comisaría de Sampacho |
 
-Pendiente de otros agentes: **sierras de Comechingones** en el horizonte norte y cartelería del pueblo (Agente 8, sin pasar el presupuesto de `docs/Rendimiento.md`), **tonada** fina en todas las líneas de la gente del pueblo (Agente 2), música de la FM del pueblo con algo de cuarteto y folclore cordobés (Agente 6 o 15).
+Hecho por el Agente 8 (ver «Mapa de El Tala» abajo): **sierras de Comechingones** en el horizonte norte y noroeste y la cartelería del frente. Pendiente de otros agentes: **tonada** fina en todas las líneas de la gente del pueblo (Agente 2), música de la FM del pueblo con algo de cuarteto y folclore cordobés (Agente 6 o 15).
+
+## Mapa de El Tala (3.0)
+
+Para todos los agentes que sumen algo al pueblo. Coordenadas del mundo en metros: el norte es -Z, la Ruta 8 corre sobre X en Z = -23 (hacia +X, Río Cuarto) y el playón de la YPN ocupa X ±18, Z -18 a 10. Lo caminable está en `afueras.gd` (`CAMINABLE`, `BORDES`); lo nuevo de esta tanda, en `juego/caserio.gd`.
+
+```
+         Z -98 ┌──────────────────── monte (talas y caldenes) ─────────────────────┐   sierras de Comechingones
+               │  casa del oeste    rancho   estancia   rancho      casa del molino │   (pintadas en el cielo,
+         Z -75 │  (-54,-40)        (-16,-44)          (22,-44)     (97,-40) molino │    al norte y noroeste)
+         Z -31 │ ─ alambrado ─ tranquera ─────── poste de tablas (8,-30) ──────────  │
+         Z -23 │═══════════════════════ RUTA NACIONAL 8 · km 662 ════════════════════│
+         Z -17 │  gomería  [ YPN · playón ]   alambrado caído → atajo   garita (59)   │
+         Z  10 │                               puestos miel/picadas (45, 12-19)    │
+               │  monte          tablas (45,21)   │ granja/corral (62,7) · gallinero │
+         Z  50 │                     FM (70,50)   │ Los Talas (calle de tierra X 50) │
+         Z  70 │           kiosco (45,61)  plaza (67,70)  capilla y campanario (84,72)│
+         Z 100 │           casa 128, radio, remís     club (78,108)   huella tambos →│
+         Z 135 │ ─────────── último alambrado ─── tranquera (50,135) ───────────────│
+         Z 147 │                          ╭─ LAGUNA (60..108, 146..178) ─╮          │
+               │        monte             │ muelle (80,147)              │  monte   │
+         Z 194 │                          ╰──────────────────────────────╯          │
+         Z 210 └──────────── monte ─────── boca del camino (X 44..56) ─────── monte ─┘
+              X -116                   X 0          X 50                X 130     X 172
+```
+
+| Lugar | Dónde | Qué hay | Dónde está el código |
+|---|---|---|---|
+| Casas de enfrente | Ranchos de la estancia (-16,-44) y (22,-44); casa del oeste (-54,-40); casa del molino (97,-40.5) | Ventanas con cortinas: alguien cruza, alguien corre la cortina para mirar. Golpear: de día contesta una voz sin abrir; de noche se apaga la luz. La del oeste tiene la tele prendida toda la noche; la del molino se acuesta a las 23:35 y cada tanto se desvela a la madrugada. | `caserio.gd` (`Ventana`, `_vivir`, `golpear`) |
+| Poste de tablas | Banquina norte, frente al playón (8,-29.7) | EL TALA, Kiosco Elvira, Miel pura de monte, Picadas Don Roque. Se lee (`af_frente`). | `caserio._poste_frente`, `herramientas/carteles.py` (estilo `tabla`) |
+| Granja | Entre el corral y el gallinero (54.7, 14.4) | Cartel de tablas y la lata de los huevos (`af_granja`). | `caserio._granja` |
+| Tablas de algarrobo | Al lado del puesto de picadas (45.2, 21.1) | Caballete con cinco tablas y el cartón de precios (`af_tablas`). | `caserio._tablas` |
+| Capilla y campanario | Plaza, costado sur de la capilla (83.4, 74.6) | Torre de 10 m con la campana que se hamaca cuando toca la capilla (`campo_sonoro` llama a `caserio.campana()`). | `caserio._campanario` |
+| FM Pampa Adentro | (70, 50) | Baliza roja en la antena (titila de noche, sin niebla) y lamparita «al aire» que se apaga de 23:35 a la mañana. `caserio.baliza_apagada` la calla. | `caserio._antena`, `chacra._emisora` |
+| Caminos secundarios | Atajo del alambrado caído a los puestos; huella a la casa del molino; huella a la casa del oeste; huella de los tambos (X 98 a 153, Z 101 a 108); huella de la laguna (de Los Talas en Z 139 al muelle) | Tierra pisada; las de vehículos con dos surcos. | `caserio._caminos` |
+| Monte | Franjas `MONTE` detrás de todo el perímetro | Talas, caldenes y matas en MultiMesh, sin sombra ni cuerpos. Deja libres la ruta, la boca del camino al sur y la laguna. | `caserio._monte` |
+| **Laguna (reservada)** | `caserio.LAGUNA` = Rect2(60, 146, 48, 32); muelle en `caserio.MUELLE` = (80, 0, 147) | **La arma la tanda C** (Agente 10). Hoy hay pasto, la huella que baja desde Los Talas hasta el muelle y el monte alrededor. Para abrirla: sumar el rectángulo de la laguna y la huella a `afueras.CAMINABLE`, mover el tramo sur de `BORDES` y del alambrado (`afueras._alambrados`, Z = 135) y poner la tranquera de Los Talas abierta. El monte ya deja 8 m de orilla libre. | `caserio.gd` |
+
+Reglas para lo que se sume: lo quieto va a los lotes de `afueras` (`_p`, `_pt`); lo que se mueve, en un sector de `j.cercania` con margen igual a la distancia desde la que se ve; cada lugar nuevo, con su mirador. Ver [Rendimiento](../Rendimiento.md).
 
 ## Mariana de día (12:00)
 

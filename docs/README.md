@@ -60,6 +60,19 @@ Cuando dos vecinos coinciden, charlan entre ellos y Nico los oye abajo con el no
 
 Lo que Nico oye o pregunta habilita temas en otros: Elvira, el cuñado de Elvira (reservado, sólo después de la cantera) y Aníbal tienen una charla propia cuando tienen algo nuevo; el abuelo, el pibe y la vecina suman una pregunta al final de la suya. Las respuestas importantes quedan en la libreta. El controlador se registra en `j.cercania` y se apaga lejos del pueblo; Cacho se arma la primera vez que Nico se acerca a menos de 46 m de su lugar y se oculta al alejarse. La prueba es `prueba_rutinas.gd`, con un jugador que no sabe qué hacer y le habla a cualquiera.
 
+## El pueblo de la 3.0
+
+`juego/caserio.gd` arma lo que rodea a la estación: las casas de enfrente con gente detrás de las cortinas, el poste de tablas frente al playón, la granja, las tablas de algarrobo, el campanario, la baliza de la FM, los caminos de tierra y el monte del perímetro. Las sierras están pintadas en el cielo de `desvio_luz.gd`. El mapa, con el lugar reservado para la laguna, está en el [guion de la 3.0](diseno/GUION-3.0.md#mapa-de-el-tala-30). Los carteles nuevos usan el estilo `tabla` de `herramientas/carteles.py`.
+
+| Llamada | Qué hace |
+|---|---|
+| `j.afueras.caserio.campana()` | La campana del campanario se hamaca unos segundos (la llama `campo_sonoro` cuando toca la capilla). |
+| `j.afueras.caserio.golpear(casa)` | Golpea una puerta de enfrente (0 y 1 las casas nuevas, 2 y 3 los ranchos). |
+| `j.afueras.caserio.baliza_apagada` | En `true` apaga la luz roja de la antena de la FM (para un silencio en el pueblo). |
+| `caserio.LAGUNA`, `caserio.MUELLE` | Lugar reservado para la laguna y el muelle de la tanda C. |
+
+Prueba: `python3 herramientas/verificar_demo.py --solo prueba_caserio` (con ventana guarda capturas en `capturas/3.0/pueblo/`).
+
 ## Ambientación
 
 [Nico](diseno/NICO.md) · [Guion de la 3.0](diseno/GUION-3.0.md) **(spoilers)** · [Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)

@@ -210,14 +210,18 @@ func ejecutar():
 			areas[id] = a
 	verificar(
 		(
-			areas.size() == 20
+			areas.size() == 24
+			and areas.has("af_frente")
+			and areas.has("af_granja")
+			and areas.has("af_tablas")
+			and areas.has("af_campanario")
 			and areas.has("af_viajes")
 			and areas.has("af_tubo")
 			and areas.has("af_miel")
 			and areas.has("af_picada")
 			and areas.has("af_fm")
 		),
-		"veinte usos afuera, hay " + str(areas.size())
+		"veinticuatro usos afuera, hay " + str(areas.size())
 	)
 	for id in af.HALLAZGOS:
 		verificar(areas.has(id), "falta el hallazgo " + id)
