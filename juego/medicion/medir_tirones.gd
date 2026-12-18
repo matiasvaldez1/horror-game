@@ -8,8 +8,11 @@ extends SceneTree
 ## «resto» de frame_post_draw al cuadro siguiente (física, presentar, eventos). Cuenta también los nodos
 ## que aparecieron. (Los monitores de Performance llegan con un segundo de atraso y Compatibility no
 ## informa las compilaciones: por eso las señales.)
-## Momentos: los 21 saltos del panel F1 (dos pasadas: la segunda muestra lo que ya quedó compilado), la
+## Momentos: los 23 saltos del panel F1 (dos pasadas: la segunda muestra lo que ya quedó compilado), la
 ## noche en bici con el faro desde el playón hasta la cabina, la tormenta que se arma y el relámpago.
+## Los cuadros que pasan detrás de la placa de un día (la marca `carga_dia` del árbol, ver
+## medir_rendimiento.gd) no son tirones: se suman en la columna `carga` y el momento se mira desde que
+## la placa se va. Hoy nadie la marca y la columna queda en cero.
 const Ruta = preload("res://medicion/desvio_dev.gd")
 ## Recorrido nocturno en bici: [punto donde está Nico, hacia dónde mira].
 const PASEO := [
@@ -65,6 +68,7 @@ func momento(nombre: String, accion: Callable, segundos := 1.2) -> Dictionary:
 	_proceso = t0
 	var peor := {"ms": 0.0}
 	var lentos := 0
+	var carga := 0.0
 	var fin := t0 + int(segundos * 1e6)
 	while Time.get_ticks_usec() < fin:
 		await process_frame
@@ -73,6 +77,11 @@ func momento(nombre: String, accion: Callable, segundos := 1.2) -> Dictionary:
 			j.poner_pausa(false)
 		var ms := (ahora - antes) / 1000.0
 		antes = ahora
+		if _carga_dia() and carga < 6000.0:
+			carga += ms
+			fin = ahora + int(segundos * 1e6)
+			_proceso = ahora
+			continue
 		if ms >= 50.0:
 			lentos += 1
 		# Lo que se dibujó en este intervalo: el proceso que empezó en _proceso, el dibujo y lo que siguió.
@@ -95,6 +104,7 @@ func momento(nombre: String, accion: Callable, segundos := 1.2) -> Dictionary:
 		"resto": peor.get("resto", 0.0),
 		"lentos": lentos,
 		"nodos": Performance.get_monitor(Performance.OBJECT_NODE_COUNT) - nodos,
+		"carga": carga,
 	}
 	filas.append(fila)
 	print(
@@ -104,6 +114,15 @@ func momento(nombre: String, accion: Callable, segundos := 1.2) -> Dictionary:
 		)
 	)
 	return fila
+
+
+## Si el cuadro que termina pasó detrás de la placa de un día (misma marca que medir_rendimiento.gd).
+func _carga_dia() -> bool:
+	if not has_meta(&"carga_dia"):
+		return false
+	if not get_meta(&"carga_dia"):
+		remove_meta(&"carga_dia")
+	return true
 
 
 func ejecutar():
@@ -208,7 +227,7 @@ func _escena(id: String) -> int:
 
 func _guardar():
 	var f := FileAccess.open(csv, FileAccess.WRITE)
-	var claves := ["momento", "llamada", "peor", "juego", "dibujo", "resto", "lentos", "nodos"]
+	var claves := ["momento", "llamada", "peor", "juego", "dibujo", "resto", "lentos", "nodos", "carga"]
 	f.store_line(",".join(claves))
 	for fila in filas:
 		var valores := []
