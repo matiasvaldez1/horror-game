@@ -376,16 +376,26 @@ func ronda():
 	j.hud.volver.text = Copy.t("libreta.ir_diario")
 
 
-## La hoja Personal: lo que pasó en esta partida, en orden.
-func diario():
+## Los renglones de la hoja Personal, del más nuevo al más viejo: [hora, texto]. Sólo lo que pasó en
+## esta partida: lo que anotó cada día y lo que quedó en el registro de sustos.
+func apuntes() -> Array:
 	var notas: Array = []
 	for uno in _dias:
 		notas.append_array(uno.notas())
 	notas.append_array(sustos.notas())
-	notas.sort_custom(func(a, b): return a[0] < b[0])
-	var filas := PackedStringArray([nombre_dia() + "  ·  " + fecha()])
+	notas.sort_custom(func(a, b): return a[0] > b[0])
+	var renglones := []
 	for nota in notas:
-		filas.append(Copy.t(nota[1]))
+		var minutos: int = int(nota[0]) % 1440
+		renglones.append(["%02d:%02d" % [minutos / 60, minutos % 60], Copy.t(nota[1])])
+	return renglones
+
+
+## La hoja Personal.
+func diario():
+	var filas := PackedStringArray([nombre_dia() + "  ·  " + fecha()])
+	for renglon in apuntes():
+		filas.append(renglon[0] + "   " + renglon[1])
 	j.ver("diario", Copy.t("libreta.titulo"), "\n\n".join(filas))
 	j.hud.volver.text = Copy.t("libreta.ir_tareas")
 

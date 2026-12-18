@@ -205,6 +205,9 @@ func entrada(event: InputEvent) -> bool:
 ## De lo más reciente a lo más viejo. La hora es la del tramo, no la hora actual.
 ## No mostrar conclusiones de otros recorridos ni de objetos no inspeccionados.
 static func apuntes(d) -> Array:
+	# «Ahora no»: los renglones los arma el director con lo que anotó cada día.
+	if not d.j.heredada:
+		return d.apuntes()
 	var a := [[Copy.t("libreta.margen"), Copy.t("libreta.casa")]]
 	var h: Dictionary = d.HORAS
 	var x: Dictionary = d.datos
@@ -440,7 +443,9 @@ func _surtidor():
 func _contenido():
 	var personal := solapa in [1, 3]
 	var h: String = j.hud.reloj.text
-	var hoy := "15/11/06" if j.desvio.fase in j.desvio.NOCHE or j.desvio.fase == "amanecer" else "14/11/06"
+	var hoy: String = j.desvio.fecha() if not j.heredada else "14/11/06"
+	if j.heredada and (j.desvio.fase in j.desvio.NOCHE or j.desvio.fase == "amanecer"):
+		hoy = "15/11/06"
 	var titulo := Copy.t("libreta.apunte") if solapa == 1 else Copy.t("libreta.pendientes")
 	if solapa == 3:
 		titulo = Copy.t("libreta.conversaciones")
