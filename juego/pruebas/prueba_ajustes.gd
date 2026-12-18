@@ -2,6 +2,7 @@ extends SceneTree
 ## Prueba con entradas reales y preferencias aisladas de las del jugador.
 const Copy = preload("res://copy.gd")
 const Nico = preload("res://nico.gd")
+const Arnes = preload("res://pruebas/arnes.gd")
 var fallos := 0
 var j
 var archivo := "user://prueba_ajustes_%s.cfg" % OS.get_process_id()
@@ -534,22 +535,16 @@ func ejecutar():
 	tecla(KEY_W)
 	tecla(KEY_E)
 	verificar(
-		not j.pausa and j.ui.visible and j.desvio.activo and j.desvio.fase == "manana" and j.ui.modo == "corte",
+		not j.pausa and j.ui.visible and j.desvio.activo and Arnes.en_momento(j, Arnes.PRIMERO) and j.ui.modo == "corte",
 		"seguir"
 	)
-	# En una charla o encerrado con Mariana, «Volver a la caja» no saca a Nico de la escena.
+	# En una charla, «Volver a la caja» no saca a Nico de la escena.
 	j.ui.limpiar()
 	j.conversacion.activo = true
 	j.poner_pausa(true)
 	verificar(j.hud.boton_caja.disabled, "«Volver a la caja» en medio de una charla")
 	j.poner_pausa(false)
 	j.conversacion.activo = false
-	var etapa: String = j.historia.etapa
-	j.historia.etapa = "refugio"
-	j.poner_pausa(true)
-	verificar(j.hud.boton_caja.disabled, "«Volver a la caja» en el refugio")
-	j.historia.etapa = etapa
-	j.poner_pausa(false)
 	j.poner_pausa(true)
 	verificar(not j.hud.boton_caja.disabled, "«Volver a la caja» en el turno")
 	j.poner_pausa(false)

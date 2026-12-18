@@ -207,7 +207,7 @@ func ejecutar():
 	await mirar(Vector3(-.16, .02, 3.45), j.local.ticket.global_position)
 	verificar(j.blanco != j.local.ticket, "la mira no toma el ticket oculto")
 	j.playa.carga(1.0)
-	verificar(j.playa._importe.text.ends_with("30.00"), "importe de Mariana en pesos")
+	verificar(j.playa._importe.text.ends_with("30.00"), "importe de la carga en pesos")
 	verificar(j.playa._litros.text.ends_with("15.88"), "litros a $ 1,889")
 	j.playa.carga(0.0)
 	j.usar(area("cafe"))
@@ -451,7 +451,7 @@ func ejecutar():
 				t.ejecutar(trapeador, balde)
 			frotar_hasta(m, 1.7)
 	verificar(t.hecho.trapear, "piso completo: " + t.avance("trapear"))
-	verificar(not t.obligatorias("turno") and t.faltan("turno") == ["reponer"], "Mariana espera la reposición")
+	verificar(not t.obligatorias("turno") and t.faltan("turno") == ["reponer"], "la visita espera la reposición")
 	o.soltar()
 
 	# Reposición: levantar una sola caja y llenar cada sector de un clic o con E.
@@ -500,7 +500,7 @@ func ejecutar():
 		if h == "hueco_alfajores":
 			await foto("reponer")
 	verificar(j.mostrador.puertas[1].abierta, "la heladera se abre al reponer")
-	verificar(t.obligatorias("turno") and t.faltan() == ["tanques"], "Mariana puede llegar antes de los tanques")
+	verificar(t.obligatorias("turno") and t.faltan() == ["tanques"], "la visita puede llegar antes de los tanques")
 	verificar(t.caja.get_meta("nombre") == Copy.t("objeto.caja_vacia"), "caja vacía al final")
 	o.soltar()
 	verificar(t.hecho.reponer, "reposición completa")

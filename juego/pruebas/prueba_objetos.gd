@@ -548,7 +548,7 @@ func ejecutar():
 
 	# Charla: entra suave, encuadra la cara, escribe letra por letra y sale.
 	j.nico.position = Vector3(-.17, .02, 4.27)
-	j.gente.ubicar("mariana", Vector3(-.2, 0, 1.05), 0.0)
+	j.gente.ubicar("sergio", Vector3(-.2, 0, 1.05), 0.0)
 	j.nico.rotation.y = 2.4
 	await cuadros(2)
 	(
@@ -556,10 +556,10 @@ func ejecutar():
 		. historia
 		. hablar(
 			"prueba",
-			"Mariana",
+			"Sergio",
 			"Hola. ¿Esto se escucha bien desde ahí atrás? Te lo pregunto porque con la lluvia y el ruido de la heladera no te escucho ni la mitad de lo que decís, y no quiero que me cobres de más.",
 			["Sí, perfecto."],
-			"mariana"
+			"sergio"
 		)
 	)
 	verificar(j.ui.escribiendo and not j.ui.botones[0].visible, "texto letra por letra")
@@ -569,9 +569,9 @@ func ejecutar():
 		"la cámara gira de a poco"
 	)
 	await segundos(.9)
-	var cara: Vector3 = j.gente.posicion("mariana") + Vector3.UP * 1.4 - j.nico.cam.global_position
+	var cara: Vector3 = j.gente.posicion("sergio") + Vector3.UP * 1.4 - j.nico.cam.global_position
 	var desvio := rad_to_deg((-j.nico.cam.global_basis.z).angle_to(cara))
-	verificar(desvio < 14.0, "encuadrar a Mariana (%.1f°)" % desvio)
+	verificar(desvio < 14.0, "encuadrar la cara de quien habla (%.1f°)" % desvio)
 	# Desde la 0.6.1 el lente depende de la distancia (36° a 60°), siempre más cerrado que el de Nico.
 	verificar(
 		j.nico.cam.fov >= 35.0 and j.nico.cam.fov < j.nico.campo_visual - 2.0,

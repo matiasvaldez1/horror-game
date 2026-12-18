@@ -35,7 +35,7 @@ func cabecera(j, r):
 ## El mayor intervalo sin avanzar en cada tramo y los segundos quieto, al dejar el tramo.
 func sin_progreso(j, h):
 	h.marcas_ritmo.clear()
-	h.etapa = "turno"
+	h.etapa = "mar_surtidor"
 	h.jugado = 100.0
 	h.medir("etapa")
 	h.jugado = 120.0
@@ -43,13 +43,13 @@ func sin_progreso(j, h):
 	h.jugado = 210.0
 	h.medir("tarea:trapear")
 	h.jugado = 230.0
-	h.etapa = "llega"
+	h.etapa = "mar_caja"
 	h.medir("etapa")
-	verificar(eventos(h).has("sin_progreso:turno:90:0"), "tiempo sin progresar del turno: " + str(eventos(h)))
+	verificar(eventos(h).has("sin_progreso:mar_surtidor:90:0"), "tiempo sin progresar del tramo: " + str(eventos(h)))
 	h.jugado = 233.0
-	h.etapa = "saludo"
+	h.etapa = "mar_tormenta"
 	h.medir("etapa")
-	verificar(not str(eventos(h)).contains("sin_progreso:llega"), "un tramo de segundos no deja fila")
+	verificar(not str(eventos(h)).contains("sin_progreso:mar_caja"), "un tramo de segundos no deja fila")
 
 
 ## Con algo en la mano sobre un blanco que no lo acepta, lo que nadie atiende y lo repetido.

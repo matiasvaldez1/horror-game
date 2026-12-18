@@ -1,5 +1,5 @@
 extends SceneTree
-## Primeros planos de los tres personajes para revisar las caras de foto.
+## Primeros planos de los personajes que tienen cara de foto, para revisarlas.
 ## Con ventana guarda /tmp/turno_cara_<id>.png. Sin ventana solo verifica que carguen.
 var fallos := 0
 
@@ -17,13 +17,18 @@ func ejecutar():
 	await create_timer(1.0).timeout
 	j.hud.visible = false
 	var g = j.gente
-	for id in ["mariana", "hombre", "ruben"]:
+	# Todos los que tienen cara de foto, sean quienes sean en la campaña.
+	var con_cara: Array = g._actores.keys().filter(func(k): return FileAccess.file_exists("res://caras/" + k + ".png"))
+	if con_cara.is_empty():
+		fallos += 1
+		printerr("FALLÓ  ningún personaje tiene cara de foto")
+	for id in con_cara:
 		var foto := FileAccess.file_exists("res://caras/" + id + ".png")
 		var cara = g._actores[id].cabeza.get_node_or_null("Cara")
 		if foto and cara == null:
 			fallos += 1
 			printerr("FALLÓ  falta la máscara de ", id)
-		for k in ["mariana", "hombre", "ruben"]:
+		for k in con_cara:
 			g.ocultar(k)
 		g.ubicar(id, Vector3(1.0, 0, -1.2), -.21)
 		j.nico.position = Vector3(.82, .02, -.35)

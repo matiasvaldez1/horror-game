@@ -249,12 +249,6 @@ func madrugada():
 		s._respirar(.1)
 	verificar(s.agitacion < .1, "se calma solo (%.2f)" % s.agitacion)
 	j.ui.modo = pantalla
-	# En el refugio contiene la respiración.
-	h.etapa = "refugio"
-	for i in 100:
-		s._respirar(.1)
-	verificar(s.agitacion > .3, "en el refugio respira agitado")
-	h.etapa = "turno"
 	s.agitacion = 0.0
 	# La hora vacía el ambiente: grillos que se callan, trasnoche en la radio, heladera con ciclos largos.
 	s.lluvia_db = 0.0
@@ -284,13 +278,6 @@ func madrugada():
 	verificar(is_equal_approx(s._tubos.volume_db, tubos), "los tubos vuelven")
 	verificar(s.hueco("heladera") and not s.compresor.playing, "la heladera corta antes de tiempo")
 	verificar(not s.hueco("radio") or s.radio.encendida, "la radio apagada no tiene hueco")
-	# El Renault en ralentí mientras Mariana descansa.
-	j.playa.estacionar("descanso")
-	h.etapa = "descanso"
-	verificar(s.sub_meta() > .5, "el Renault queda en marcha en el descanso")
-	h.etapa = "visita"
-	verificar(s.sub_meta() == 0.0, "sin ralentí fuera de los tiempos lentos")
-	h.etapa = "turno"
 	h.activo = false
 
 
