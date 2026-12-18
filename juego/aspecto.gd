@@ -36,7 +36,16 @@ const Filtro = preload("res://aspecto_filtro.gd")
 const LOOKS := {
 	"Sobrio": {"modo": 0, "escala": 1., "grano": .036, "vineta": .2, "color": 1., "curva": 1.},
 	"Cinta":
-	{"modo": 1, "escala": 5. / 6., "grano": .03, "vineta": .28, "color": 1., "curva": 1., "sangrado": 1., "renglones": .13},
+	{
+		"modo": 1,
+		"escala": 5. / 6.,
+		"grano": .03,
+		"vineta": .28,
+		"color": 1.,
+		"curva": 1.,
+		"sangrado": 1.,
+		"renglones": .13
+	},
 	"Consola": {"modo": 2, "escala": 2. / 3., "grano": 0., "vineta": .16, "color": 1., "curva": 1., "tramado": 1.5},
 }
 const POR_DEFECTO := "Sobrio"

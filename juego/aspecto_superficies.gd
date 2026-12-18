@@ -32,7 +32,7 @@ void fragment() {
 	float mancha = smoothstep(0.28, 0.72, texture(mugre, p * 0.115 + 0.31).r);
 	float grano = texture(mugre, p * 0.83).g;
 	float chorreo = texture(mugre, vec2(p.x * 0.9, p.y * 0.045 + 0.5)).b;
-	float sucio = (0.5 - mancha) * 0.5 + (0.5 - grano) * 0.2;
+	float sucio = (0.5 - mancha) * 0.32 + (0.5 - grano) * 0.16;
 	sucio += pared * smoothstep(0.5, 0.82, chorreo) * 0.3;
 	// Zócalo: la base de las paredes junta tierra; más alto donde el manchón es oscuro.
 	float zocalo = pared * exp(-max(altura, 0.0) / mix(0.5, 0.18, mancha)) * step(altura, 2.5);
@@ -41,7 +41,7 @@ void fragment() {
 	sucio += abajo * 0.1;
 	sucio = clamp(sucio * fuerza, -0.25, 0.7);
 	// La mugre no es gris: oscurece hacia un pardo, y lo limpio aclara parejo.
-	vec3 tono = sucio > 0.0 ? mix(vec3(1.0), vec3(0.50, 0.44, 0.36), sucio) : vec3(1.0 - sucio * 0.8);
+	vec3 tono = sucio > 0.0 ? mix(vec3(1.0), vec3(0.52, 0.48, 0.42), sucio) : vec3(1.0 - sucio * 0.8);
 	ALBEDO = COLOR.rgb * tono;
 	ROUGHNESS = clamp(rugosidad - (0.5 - grano) * 0.12 * fuerza, 0.5, 1.0);
 }"""
@@ -114,11 +114,9 @@ func _inyectar(m: ShaderMaterial) -> void:
 		push_warning("aspecto: el sombreador del pueblo cambió, queda sin mugre")
 		return
 	var nuevo := Shader.new()
-	nuevo.code = (
-		codigo
-		. replace(uniforme, uniforme + "\nuniform float aspecto_fuerza = 1.0;")
-		. replace(ANCLA_PUEBLO, MUGRE_PUEBLO)
-	)
+	nuevo.code = (codigo.replace(uniforme, uniforme + "\nuniform float aspecto_fuerza = 1.0;").replace(
+		ANCLA_PUEBLO, MUGRE_PUEBLO
+	))
 	m.shader = nuevo
 	pueblo = m
 
@@ -143,6 +141,8 @@ func _ruido() -> ImageTexture:
 	var img := Image.create(lado, lado, true, Image.FORMAT_RGB8)
 	for y in lado:
 		for x in lado:
-			img.set_pixel(x, y, Color(canales[0].get_pixel(x, y).r, canales[1].get_pixel(x, y).r, canales[2].get_pixel(x, y).r))
+			img.set_pixel(
+				x, y, Color(canales[0].get_pixel(x, y).r, canales[1].get_pixel(x, y).r, canales[2].get_pixel(x, y).r)
+			)
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)

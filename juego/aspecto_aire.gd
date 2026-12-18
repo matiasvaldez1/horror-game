@@ -9,7 +9,9 @@ extends Node3D
 ##     energía y el color de su luz. Con lluvia se cargan y se ve caer el agua adentro.
 ##   - Bichos: motas que giran alrededor de los faroles prendidos en las noches secas, y polvo lento bajo
 ##     los tubos del shop. Otra MultiMesh, animada en el sombreador.
-##   - Recorte: una luz corta detrás de lo que se mira de cerca.
+##   - Recorte: un foco corto detrás de lo que se mira de cerca.
+##   - Contraluz: un foco detrás y al costado de la persona que Nico tiene enfrente, del color contrario
+##     al del lugar. Solo alumbra a la gente (capa CAPA_GENTE): les marca el canto del hombro y de la cara.
 ## Todo cuelga de este nodo. Con la calidad Baja no se dibuja nada.
 
 const VELO := """shader_type spatial;
@@ -26,6 +28,7 @@ uniform float espesor = 0.5;
 uniform vec2 deriva = vec2(0.0);
 uniform vec4 claro = vec4(0.0, -8.0, 16.0, 44.0);
 uniform float foco = 0.0;
+uniform vec2 foco_desde = vec2(0.8, 1.7);
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
@@ -99,8 +102,8 @@ void fragment() {
 		float campo = smoothstep(claro.z, claro.w, length(donde - claro.xy));
 		velo = min(1.0 - exp(-bruma * campo * tramo * medio * (0.12 + 1.7 * banco)), 0.5);
 	}
-	// Mirando lo que se tiene en la mano: lo que queda a más de un brazo se apaga.
-	float fondo = foco * smoothstep(0.8, 1.7, lejos) * 0.46;
+	// Mirando lo que se tiene en la mano, o con alguien enfrente: lo que queda detrás se apaga.
+	float fondo = foco * smoothstep(foco_desde.x, foco_desde.y, lejos);
 	float pasa = (1.0 - sombra) * (1.0 - velo) * (1.0 - fondo);
 	ALBEDO = color_bruma * velo * (1.0 - fondo);
 	ALPHA = 1.0 - pasa;
@@ -158,6 +161,10 @@ const ALTO_FAROL := 1.9
 ## Cada cuánto se copian la energía y el color de las luces a los conos.
 const SEGUIR := .2
 const BICHOS_POR_FAROL := 9
+## Capa de render que se le suma a las mallas de la gente para que el contraluz no toque nada más.
+const CAPA_GENTE := 9
+## Hasta qué distancia de la cámara una persona recibe contraluz, y desde dónde empieza a perderlo.
+const CONTRALUZ := Vector2(2.6, 4.2)
 const POLVO_POR_TUBO := 7
 
 var j
@@ -167,12 +174,18 @@ var conos := MultiMeshInstance3D.new()
 var mat_cono := ShaderMaterial.new()
 var bichos := MultiMeshInstance3D.new()
 var mat_bicho := ShaderMaterial.new()
-var recorte := OmniLight3D.new()
+var recorte := SpotLight3D.new()
+var contraluz := SpotLight3D.new()
 ## Cada fuente de aire iluminado: su nodo, su luz, su cono y sus motas.
 var _faroles: Array[Dictionary] = []
 var _t := 0.
 var _deriva := Vector2.ZERO
 var _foco := 0.
+var _persona: Node3D
+var _fuerza_persona := 0.
+var _t_marca := 0.
+## Distancia a la persona iluminada por la fuerza de su contraluz: de ahí para atrás el fondo baja.
+var _fondo_persona := 0.
 var activo := true
 ## Fuerzas de la calidad vigente (0 las apaga).
 var fuerza_oclusion := 1.
@@ -186,14 +199,21 @@ func montar(juego) -> void:
 	_armar_velo(manto)
 	_armar_faroles(manto)
 	recorte.name = "Recorte"
-	recorte.omni_range = .85
-	recorte.omni_attenuation = 1.1
-	recorte.light_energy = 0.
-	recorte.light_specular = .2
-	recorte.shadow_enabled = false
-	recorte.visible = false
-	recorte.set_meta("sombra", false)
-	add_child(recorte)
+	recorte.spot_range = 1.3
+	recorte.spot_angle = 48.
+	recorte.spot_attenuation = 1.1
+	contraluz.name = "Contraluz"
+	contraluz.spot_range = 3.2
+	contraluz.spot_angle = 36.
+	contraluz.spot_attenuation = .8
+	contraluz.light_cull_mask = 1 << (CAPA_GENTE - 1)
+	for foco in [recorte, contraluz]:
+		foco.light_energy = 0.
+		foco.light_specular = .2
+		foco.shadow_enabled = false
+		foco.visible = false
+		foco.set_meta("sombra", false)
+		add_child(foco)
 	for m in [mat_velo, mat_cono, mat_bicho]:
 		j.g.precalentar(m)
 
@@ -225,7 +245,7 @@ func _armar_faroles(manto: Texture2D) -> void:
 			for f in focos:
 				if f.global_position.distance_to(boca) < foco.global_position.distance_to(boca):
 					foco = f
-			afuera.append([n, foco, boca, boca.y, boca.y * .46, Vector3.DOWN, .55])
+			afuera.append([n, foco, boca, boca.y, boca.y * .6, Vector3.DOWN, .55])
 	for raiz in [j.playa, j.afueras]:
 		if raiz == null:
 			continue
@@ -287,7 +307,8 @@ func _armar_faroles(manto: Texture2D) -> void:
 			mb.set_instance_transform(k, Transform3D(Basis.IDENTITY, p + Vector3.DOWN * .2))
 			# Fase, radio de la vuelta, rapidez y tamaño.
 			mb.set_instance_custom_data(
-				k, Color(azar.randf(), azar.randf_range(.18, .7), azar.randf_range(1.1, 2.6), azar.randf_range(.02, .034))
+				k,
+				Color(azar.randf(), azar.randf_range(.18, .7), azar.randf_range(1.1, 2.6), azar.randf_range(.02, .034))
 			)
 			mb.set_instance_color(k, Color.BLACK)
 			k += 1
@@ -297,7 +318,8 @@ func _armar_faroles(manto: Texture2D) -> void:
 			var p: Vector3 = l.global_position + Vector3(azar.randf_range(-.5, .5), -.4, azar.randf_range(-.3, .3))
 			mb.set_instance_transform(k, Transform3D(Basis.IDENTITY, p))
 			mb.set_instance_custom_data(
-				k, Color(azar.randf(), azar.randf_range(.35, .8), azar.randf_range(.035, .09), azar.randf_range(.01, .015))
+				k,
+				Color(azar.randf(), azar.randf_range(.35, .8), azar.randf_range(.035, .09), azar.randf_range(.01, .015))
 			)
 			mb.set_instance_color(k, Color.BLACK)
 			k += 1
@@ -327,6 +349,7 @@ func calidad(nivel: String) -> void:
 	fuerza_bruma = 1.
 	if not activo:
 		recorte.visible = false
+		contraluz.visible = false
 
 
 ## `m`: el momento que calcula aspecto.gd (noche, lluvia, adentro, mirando y los colores del aire).
@@ -339,17 +362,27 @@ func paso(dt: float, m: Dictionary) -> void:
 	mat_velo.set_shader_parameter("radio", .55)
 	# La bruma es de la noche, de afuera, y se carga con la humedad. Con sol bajo y calle seca es polvo.
 	var afuera: float = 1. - m.adentro
-	var bruma: float = afuera * (m.noche * lerpf(.035, .07, m.humedad) + m.tarde * (1. - m.noche) * (1. - m.humedad) * .03)
+	var bruma: float = (
+		afuera * (m.noche * lerpf(.035, .07, m.humedad) + m.tarde * (1. - m.noche) * (1. - m.humedad) * .03)
+	)
 	mat_velo.set_shader_parameter("bruma", bruma * fuerza_bruma)
 	mat_velo.set_shader_parameter("color_bruma", m.color_bruma)
 	_deriva += Vector2(j.clima.viento.x, j.clima.viento.z) * dt * .0006
 	mat_velo.set_shader_parameter("deriva", _deriva)
 	_foco = move_toward(_foco, 1. if m.mirando else 0., dt * 3.5)
-	mat_velo.set_shader_parameter("foco", _foco)
 	mat_cono.set_shader_parameter("carga", lerpf(.34, 1., m.humedad))
 	mat_cono.set_shader_parameter("lluvia", m.lluvia)
 	mat_bicho.set_shader_parameter("vuelo", 1.)
 	_recortar(m)
+	_contraluz(dt, m)
+	# El fondo baja mucho detrás de lo que se mira en la mano y apenas detrás de una persona.
+	if _foco > .01:
+		mat_velo.set_shader_parameter("foco", _foco * .46)
+		mat_velo.set_shader_parameter("foco_desde", Vector2(.8, 1.7))
+	else:
+		var lejos: float = _fondo_persona / maxf(_fuerza_persona, .01)
+		mat_velo.set_shader_parameter("foco", _fuerza_persona * .26 * m.noche)
+		mat_velo.set_shader_parameter("foco_desde", Vector2(lejos + .7, lejos + 3.5))
 	_t -= dt
 	if _t <= 0.:
 		_t = SEGUIR
@@ -361,12 +394,17 @@ func _seguir(m: Dictionary) -> void:
 	var mm := conos.multimesh
 	var mb := bichos.multimesh
 	# De día el cono no se ve; con lluvia fuerte los bichos se guardan.
-	var cono: float = m.noche * .1
+	var cono: float = m.noche * .15
 	var bicho: float = m.noche * (1. - smoothstep(.25, .7, m.lluvia)) * .9
 	for f in _faroles:
 		var l: Light3D = f.luz
 		var e := 0.
-		if is_instance_valid(l) and is_instance_valid(f.nodo) and f.nodo.is_visible_in_tree() and l.is_visible_in_tree():
+		if (
+			is_instance_valid(l)
+			and is_instance_valid(f.nodo)
+			and f.nodo.is_visible_in_tree()
+			and l.is_visible_in_tree()
+		):
 			e = minf(l.light_energy, 3.)
 		var c: Color = l.light_color if e > 0. else Color.BLACK
 		if f.cono >= 0:
@@ -392,9 +430,60 @@ func _recortar(m: Dictionary) -> void:
 	var lejos := .62
 	if j.objetos.mano:
 		lejos = cam.global_position.distance_to(j.objetos.mano.global_position) + .3
-	recorte.global_position = cam.global_position + cam.global_basis * Vector3(-.26, .24, -lejos)
+	var objeto: Vector3 = cam.global_position - cam.global_basis.z * (lejos - .3)
+	recorte.look_at_from_position(cam.global_position + cam.global_basis * Vector3(-.3, .3, -lejos), objeto)
 	recorte.light_color = m.color_recorte
-	recorte.light_energy = _foco * .55
+	recorte.light_energy = _foco * 1.1
+
+
+## Contraluz: busca a quien Nico tiene enfrente y cerca, y le pone un foco atrás, alto y al costado.
+func _contraluz(dt: float, m: Dictionary) -> void:
+	var cam: Camera3D = j.vista.get_camera_3d()
+	var mejor: Node3D = null
+	var peso := 0.
+	if cam and j.gente:
+		var ojo := cam.global_position
+		for n in j.gente.get_children():
+			if not (n is Node3D and n.is_visible_in_tree()):
+				continue
+			var hacia: Vector3 = n.global_position + Vector3.UP * 1.3 - ojo
+			var lejos := hacia.length()
+			if lejos > CONTRALUZ.y or lejos < .4 or (-cam.global_basis.z).dot(hacia / lejos) < .55:
+				continue
+			var p := 1. - smoothstep(CONTRALUZ.x, CONTRALUZ.y, lejos)
+			if p > peso:
+				peso = p
+				mejor = n
+	if mejor != _persona and _fuerza_persona > .01 and mejor != null:
+		# Cambió de persona: primero se apaga, después aparece en la otra.
+		peso = 0.
+	elif mejor != null:
+		_persona = mejor
+	_fuerza_persona = move_toward(_fuerza_persona, peso, dt * 2.5)
+	contraluz.visible = _fuerza_persona > .01 and is_instance_valid(_persona)
+	_fondo_persona = 0.
+	if not contraluz.visible:
+		if _fuerza_persona <= .01:
+			_persona = mejor
+			_t_marca = 0.
+		return
+	# personas.gd reasigna las capas de sus mallas al cambiarlas de habitación: se vuelven a marcar.
+	_t_marca -= dt
+	if _t_marca <= 0.:
+		_t_marca = .5
+		for n in _persona.find_children("*", "GeometryInstance3D", true, false):
+			n.layers |= 1 << (CAPA_GENTE - 1)
+	var pecho: Vector3 = _persona.global_position + Vector3.UP * 1.35
+	var desde: Vector3 = cam.global_position - pecho
+	desde.y = 0.
+	desde = desde.normalized()
+	# De costado y apenas atrás: en un cuerpo de cajas, la luz de atrás no se ve; la de costado le
+	# prende un flanco y deja el otro en sombra.
+	var sitio: Vector3 = pecho - desde * .45 + desde.cross(Vector3.UP) * 1.7 + Vector3.UP * .55
+	contraluz.look_at_from_position(sitio, pecho)
+	contraluz.light_color = m.color_recorte
+	contraluz.light_energy = _fuerza_persona * lerpf(.9, 2.2, m.noche)
+	_fondo_persona = _fuerza_persona * cam.global_position.distance_to(pecho)
 
 
 func _manto() -> ImageTexture:

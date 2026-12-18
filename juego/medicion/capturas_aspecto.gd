@@ -3,7 +3,7 @@ extends SceneTree
 ## para comparar el «antes» (sin la capa) con cada look. Con ventana corta:
 ##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy
 ##     --fixed-fps 30 --script res://medicion/capturas_aspecto.gd -- --salida <carpeta>
-##     [--aspecto Sobrio|Cinta|Consola] [--sin-aspecto] [--calidad Alta|Media|Baja] [--solo shop]
+##     [--aspecto Sobrio|Cinta|Consola] [--sin-aspecto] [--calidad Alta|Media|Baja] [--solo shop] [--menu]
 ## Guarda <salida>/<vista>.png con la ventana del juego (1152x648) tal como sale, sin el HUD: el filtro
 ## final trabaja a la resolución de la ventana, así que no alcanza con la vista 3D.
 const Ruta = preload("res://medicion/desvio_dev.gd")
@@ -124,6 +124,13 @@ func ejecutar():
 	await hora("turno", 0.)
 	for z in TARDE:
 		await foto(z)
+	if "--menu" in OS.get_cmdline_user_args():
+		# La ficha Imagen de Ajustes, con el selector de aspecto y la barra de intensidad.
+		j.ajustes.abrir()
+		j.ajustes.mostrar_ficha("imagen")
+		await cuadros(6)
+		guardar("ajustes_imagen")
+		j.ajustes.cerrar()
 	await create_timer(.5).timeout
 	await j.apagar_audio_de_prueba()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(get_meta(&"tn_archivo_ajustes")))

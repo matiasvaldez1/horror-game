@@ -56,9 +56,12 @@ func ejecutar():
 	verificar(a.filtro.mat.get_shader_parameter("imagen") == j.vista.get_texture(), "el revelado no lee la vista")
 	verificar(a.aire.conos.multimesh.instance_count >= 6, "conos de luz: %d" % a.aire.conos.multimesh.instance_count)
 	verificar(a.aire.bichos.multimesh.instance_count > 20, "motas: %d" % a.aire.bichos.multimesh.instance_count)
-	verificar(not a.aire.recorte.shadow_enabled, "la luz de recorte proyecta sombra")
-	var luces: int = j.mundo.find_children("*", "OmniLight3D", true, false).size()
-	verificar(j.luces == null or luces <= j.luces.TOPE_GLOBAL + 1, "luces omni con el recorte: %d" % luces)
+	verificar(
+		not a.aire.recorte.shadow_enabled and not a.aire.contraluz.shadow_enabled, "un foco de la capa proyecta sombra"
+	)
+	verificar(
+		a.aire.find_children("*", "OmniLight3D", true, false).is_empty(), "la capa suma luces omni al tope global"
+	)
 
 	# Cada look: su camino del revelado y su resolución; la interfaz no cuelga de la vista.
 	var medidas := {"Sobrio": Vector2i(576, 324), "Cinta": Vector2i(480, 270), "Consola": Vector2i(384, 216)}
@@ -69,8 +72,13 @@ func ejecutar():
 		verificar(a.look == nombre, "Ajustes no cambió el look a " + nombre)
 		verificar(j.vista.size == medidas[nombre], "%s: vista de %s" % [nombre, j.vista.size])
 		verificar(a.filtro.mat.get_shader_parameter("modo") == Aspecto.LOOKS[nombre].modo, nombre + ": otro revelado")
-		verificar(a.filtro.mat.get_shader_parameter("interna") == Vector2(medidas[nombre]), nombre + ": revelado a otra medida")
-		verificar(j.ajustes.controles.aspecto.text == Aspecto.etiquetas()[nombre], nombre + ": el selector dice otra cosa")
+		verificar(
+			a.filtro.mat.get_shader_parameter("interna") == Vector2(medidas[nombre]),
+			nombre + ": revelado a otra medida"
+		)
+		verificar(
+			j.ajustes.controles.aspecto.text == Aspecto.etiquetas()[nombre], nombre + ": el selector dice otra cosa"
+		)
 	verificar(not j.hud.is_ancestor_of(a.filtro) and not a.filtro.is_ancestor_of(j.hud), "el revelado alcanza al HUD")
 	j.ajustes.cambiar("aspecto", "Cualquiera")
 	verificar(a.look == Aspecto.POR_DEFECTO, "un look desconocido no volvió al de fábrica")
@@ -87,7 +95,9 @@ func ejecutar():
 		verificar(is_zero_approx(a.filtro.mat.get_shader_parameter(clave)), "intensidad 0 deja " + clave)
 	a.elegir("")
 	j.ajustes.cambiar("filtro", 100)
-	verificar(is_equal_approx(a.filtro.mat.get_shader_parameter("grano"), grano), "intensidad 100 no es el diseño entero")
+	verificar(
+		is_equal_approx(a.filtro.mat.get_shader_parameter("grano"), grano), "intensidad 100 no es el diseño entero"
+	)
 	j.ajustes.cambiar("filtro", Aspecto.INTENSIDAD)
 	verificar(j.ajustes.cifras.filtro.text == "%d%%" % Aspecto.INTENSIDAD, "la barra no muestra su valor")
 
@@ -137,7 +147,33 @@ func ejecutar():
 	await create_timer(.8).timeout
 	verificar(not a.aire.recorte.visible, "el recorte quedó prendido")
 
-	print("aspecto: %d mallas con mugre, %d conos, %d motas" % [a.superficies.cambiadas, a.aire.conos.multimesh.instance_count, a.aire.bichos.multimesh.instance_count])
+	# Una persona enfrente y cerca recibe el contraluz, y solo ella: el foco no alumbra el escenario.
+	j.nico.position = Vector3(-3.2, .02, -9.4)
+	j.nico.rotation.y = -PI / 2
+	j.nico.cam.rotation = Vector3.ZERO
+	j.gente.ubicar("mariana", Vector3(-1.2, 0, -9.4), PI / 2)
+	await create_timer(1.2).timeout
+	verificar(a.aire.contraluz.visible and a.aire.contraluz.light_energy > .5, "sin contraluz con Mariana a dos metros")
+	var capa: int = a.aire.contraluz.light_cull_mask
+	var marcadas := 0
+	for n in j.gente.find_children("*", "GeometryInstance3D", true, false):
+		marcadas += int(n.layers & capa != 0)
+	verificar(marcadas > 0, "la gente no lleva la capa del contraluz")
+	for raiz in [j.edificio, j.playa]:
+		for n in raiz.find_children("*", "GeometryInstance3D", true, false):
+			if n.layers & capa != 0:
+				verificar(false, "el contraluz alcanza al escenario: " + str(n.name))
+				break
+	j.gente.ocultar("mariana")
+	await create_timer(1.2).timeout
+	verificar(not a.aire.contraluz.visible, "el contraluz quedó prendido sin nadie")
+
+	print(
+		(
+			"aspecto: %d mallas con mugre, %d conos, %d motas"
+			% [a.superficies.cambiadas, a.aire.conos.multimesh.instance_count, a.aire.bichos.multimesh.instance_count]
+		)
+	)
 	await j.apagar_audio_de_prueba()
 	print("PRUEBA ASPECTO OK" if fallos == 0 else "PRUEBA ASPECTO: %d fallos" % fallos)
 	quit(0 if fallos == 0 else 1)
