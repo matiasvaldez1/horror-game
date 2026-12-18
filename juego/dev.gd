@@ -2,6 +2,8 @@ extends CanvasLayer
 ## F1 controla el turno. F3 conserva la telemetría al volver al juego.
 const Escenas = preload("res://escenas_dev.gd")
 const DesvioDev = preload("res://medicion/desvio_dev.gd")
+const DiasDev = preload("res://medicion/dias_dev.gd")
+const Tramos = preload("res://tramos.gd")
 const TINTA := Color("#10171af7")
 const PAPEL := Color("#f3efdd")
 const SUAVE := Color("#a2b6b6")
@@ -20,6 +22,10 @@ var pestanas: Array[Button] = []
 var destinos: Array[Button] = []
 var corregida := true
 var patrulla := true
+## «Ahora no»: las decisiones ya tomadas al llegar al salto (DiasDev.PERFILES).
+var perfil := "mixto"
+var informe_trama: Label
+var botones_decision := {}
 var velocidades: Array[Button] = []
 var saltar: Button
 var boton_flecha: Button
@@ -76,7 +82,11 @@ func montar(juego):
 		var anteriores := eventos.duplicate()
 		corregida = salto.get("corregida", true)
 		patrulla = salto.get("patrulla", true)
-		DesvioDev.iniciar(j, elegida, corregida, patrulla)
+		perfil = salto.get("perfil", "mixto")
+		if j.heredada:
+			DesvioDev.iniciar(j, elegida, corregida, patrulla)
+		else:
+			DiasDev.iniciar(j, elegida, perfil)
 		eventos = anteriores
 		anotar("Salto  /  " + lista()[elegida][2])
 		actualizar()
@@ -163,7 +173,7 @@ func abrir():
 		objetivo.text = j.desvio.meta() if j.desvio.activo else "Exploración libre"
 	panel.show()
 	get_tree().paused = true
-	elegida = DesvioDev.indice(j.desvio) if j.desvio.activo else 0
+	elegida = saltos().indice(j.desvio) if j.desvio.activo else 0
 	cambiar_pagina(pagina)
 	actualizar()
 
@@ -218,6 +228,11 @@ func etapa() -> String:
 
 
 func estado_ruta() -> String:
+	if not j.heredada:
+		return (
+			"%s   ·   %s   ·   Enfrenta %d de 6"
+			% [j.desvio.paso, Tramos.DIAS[j.desvio.dia], j.desvio.conciencia.enfrenta()]
+		)
 	return (
 		"%s   ·   Flecha %s   ·   Patrulla %s"
 		% [
@@ -294,14 +309,18 @@ func actualizar():
 	if pagina == 0:
 		var filas := lista()
 		for i in destinos.size():
-			var hora: String = j.desvio.HORAS[filas[i][0]]
+			var hora: String = j.desvio.HORAS[filas[i][0]] if j.heredada else Tramos.rasgo(filas[i][0], "hora")
 			destinos[i].text = hora + "   " + filas[i][2]
 			marcar(destinos[i], i == elegida)
-		boton_flecha.text = "Flecha corregida   " + ("Sí" if corregida else "No")
-		boton_patrulla.text = "Patrulla   " + ("Sí" if patrulla else "No")
-		boton_flecha.disabled = elegida < 13
-		boton_patrulla.disabled = elegida < 17
-		boton_patrulla.tooltip_text = "Nico ya pidió ayuda desde la cabina."
+		if j.heredada:
+			boton_flecha.text = "Flecha corregida   " + ("Sí" if corregida else "No")
+			boton_patrulla.text = "Patrulla   " + ("Sí" if patrulla else "No")
+			boton_flecha.disabled = elegida < 13
+			boton_patrulla.disabled = elegida < 17
+			boton_patrulla.tooltip_text = "Nico ya pidió ayuda desde la cabina."
+		else:
+			boton_flecha.text = "Perfil   " + perfil
+			boton_patrulla.hide()
 		saltar.disabled = not j.afueras
 		saltar.text = "Ir a  " + destinos[elegida].text
 	elif pagina == 1:
@@ -310,6 +329,11 @@ func actualizar():
 		registro.text = "\n".join(eventos.slice(maxi(0, eventos.size() - 14)))
 	elif pagina == 5:
 		informe_inquietud.text = j.inquietud.resumen()
+	elif pagina == 6:
+		informe_trama.text = trama()
+		for id in botones_decision:
+			var valor: String = j.desvio.decision(id) if trama_activa() else ""
+			botones_decision[id].text = id + "   " + (valor if valor != "" else "—")
 	else:
 		var en_mano: String = str(j.objetos.mano.get_meta("nombre")) if j.objetos.mano else "nada"
 		informe_mate.text = j.mate.resumen() + "\nEn la mano  " + en_mano
@@ -358,8 +382,94 @@ func cambiar_pagina(i: int):
 	actualizar()
 
 
+## Los saltos de la campaña que corre: los de El Desvío o los de «Ahora no».
+func saltos():
+	return DesvioDev if j.heredada else DiasDev
+
+
 func lista() -> Array:
-	return DesvioDev.ESCENAS
+	return saltos().ESCENAS
+
+
+func trama_activa() -> bool:
+	return not j.heredada and j.desvio.activo
+
+
+## Pestaña Trama: dónde está la campaña, lo decidido y lo que eso deja decir en la confesión.
+func trama() -> String:
+	if j.heredada:
+		return "La pestaña es de «Ahora no».\nArrancá con MADRUGADA_CAMPANA=dias."
+	if not j.desvio.activo:
+		return "Sin campaña en curso."
+	var d = j.desvio
+	var c = d.conciencia
+	var tachadas := PackedStringArray()
+	for fila in c.opciones_confesion():
+		if not fila[2]:
+			tachadas.append(fila[0])
+	return (
+		"%s %s   ·   %s   ·   %s\nEnfrenta %d de 6   ·   Corriente %s\nConfesión tachada   %s\nSustos   %s"
+		% [
+			Tramos.DIAS[d.dia],
+			d.fecha(),
+			d.fase,
+			d.paso,
+			c.enfrenta(),
+			j.corriente.estado,
+			", ".join(tachadas) if tachadas.size() else "ninguna",
+			", ".join(d.datos.get("sustos", {}).keys()) if d.datos.get("sustos", {}).size() else "ninguno"
+		]
+	)
+
+
+## Cambia una decisión desde el panel: pasa por sus valores y vuelve a «sin decidir».
+func rotar_decision(id: String):
+	if not trama_activa():
+		mensaje("Sin campaña en curso.")
+		return
+	var d = j.desvio
+	var valores: Array = [""] + d.conciencia.valores(id)
+	var hechas: Dictionary = d.datos.get("decisiones", {})
+	var proximo: String = valores[(valores.find(d.decision(id)) + 1) % valores.size()]
+	if proximo == "":
+		hechas.erase(id)
+	else:
+		hechas[id] = proximo
+	d.datos.decisiones = hechas
+	actualizar()
+
+
+## Los botones de la pestaña Trama que mueven la campaña o la corriente.
+func accion_trama(cual: String):
+	if not trama_activa():
+		mensaje("Sin campaña en curso.")
+		return
+	var d = j.desvio
+	match cual:
+		"paso":
+			d._dia.resolver()
+		"tramo":
+			var proximo: String = Tramos.siguiente(d.fase)
+			if proximo != "":
+				d.ir(proximo)
+			else:
+				mensaje("Es el último tramo del día.")
+		"cierre":
+			d.cerrar_dia()
+		"corte":
+			j.corriente.cortar("estacion")
+		"apagon":
+			j.corriente.cortar("pueblo")
+		"generador":
+			j.corriente.generar(j.corriente.estado != "generador")
+		"red":
+			j.corriente.volver()
+		"susto_real":
+			j.sustos.anotar("panel_real_%d" % Time.get_ticks_msec(), "real")
+		"susto_culpa":
+			j.sustos.anotar("panel_culpa_%d" % Time.get_ticks_msec(), "culpa")
+	anotar("Trama  /  " + cual)
+	actualizar()
 
 
 func elegir(i: int):
@@ -377,6 +487,7 @@ func salto():
 			"indice": elegida,
 			"corregida": corregida,
 			"patrulla": patrulla,
+			"perfil": perfil,
 			"log": eventos,
 			"visor": visor.visible,
 			"marcas": marcas.visible,
@@ -394,7 +505,7 @@ func viaje(sitio: String):
 	if not h.ensayo and h.activo:
 		h.ensayo = true
 	if j.desvio.activo:
-		DesvioDev.mover(j, sitio)
+		saltos().mover(j, sitio)
 	else:
 		Escenas.mover(j, sitio)
 	anotar("Mover  /  " + sitio)
@@ -495,23 +606,24 @@ func construir():
 	estado = texto(p, "", 269, 11, 99, 31, 13, MENTA)
 	boton(p, "F1  ×", 375, 11, 73, 30, cerrar)
 	resumen = texto(p, "", 20, 43, 426, 25, 13, SUAVE)
-	for i in 6:
+	for i in 7:
 		pestanas.append(
 			boton(
 				p,
-				["Escenas", "Mundo", "Registro", "Mate", "Tareas", "Inquietud"][i],
-				20 + i * 72,
+				["Escenas", "Mundo", "Registro", "Mate", "Tareas", "Inquietud", "Trama"][i],
+				20 + i * 61,
 				79,
-				68,
+				59,
 				34,
 				cambiar_pagina.bind(i)
 			)
 		)
+		pestanas[i].add_theme_font_size_override("font_size", 12)
 		paginas.append(fondo(p, 20, 123, 428, 381, Color.TRANSPARENT))
 	var s := paginas[0]
-	texto(s, "El Desvío", 0, 0, 428, 26, 14)
-	for i in DesvioDev.ESCENAS.size():
-		var info: Array = DesvioDev.ESCENAS[i]
+	texto(s, "El Desvío" if j.heredada else "Ahora no", 0, 0, 428, 26, 14)
+	for i in lista().size():
+		var info: Array = lista()[i]
 		destinos.append(boton(s, info[1] + "   " + info[2], i % 2 * 218, 30 + (i / 2) * 20, 210, 19, elegir.bind(i)))
 	boton_flecha = boton(
 		s,
@@ -521,7 +633,11 @@ func construir():
 		210,
 		31,
 		func():
-			corregida = not corregida
+			if j.heredada:
+				corregida = not corregida
+			else:
+				var nombres: Array = DiasDev.PERFILES.keys()
+				perfil = nombres[(nombres.find(perfil) + 1) % nombres.size()]
 			actualizar()
 	)
 	boton_patrulla = boton(
@@ -563,6 +679,29 @@ func construir():
 			eventos.clear()
 			actualizar()
 	)
+	var tm := paginas[6]
+	informe_trama = texto(tm, "", 0, 0, 428, 96, 13, MENTA)
+	informe_trama.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	texto(tm, "Decisiones (un clic pasa al valor siguiente)", 0, 100, 428, 24, 13, SUAVE)
+	var decisiones: Array = preload("res://conciencia.gd").DECISIONES
+	for i in decisiones.size():
+		var decision: String = decisiones[i][0]
+		botones_decision[decision] = boton(
+			tm, decision, i % 2 * 218, 126 + (i / 2) * 30, 210, 27, rotar_decision.bind(decision)
+		)
+	var acciones := [
+		["Paso siguiente", "paso"],
+		["Tramo siguiente", "tramo"],
+		["Cerrar el día", "cierre"],
+		["Cortar la luz", "corte"],
+		["Apagón", "apagon"],
+		["Generador sí o no", "generador"],
+		["Vuelve la red", "red"],
+		["Anotar susto real", "susto_real"],
+		["Anotar susto de culpa", "susto_culpa"],
+	]
+	for i in acciones.size():
+		boton(tm, acciones[i][0], i % 2 * 218, 224 + (i / 2) * 30, 210, 27, accion_trama.bind(acciones[i][1]))
 	var mt := paginas[3]
 	informe_mate = texto(mt, "", 0, 0, 428, 120, 14, MENTA)
 	informe_mate.vertical_alignment = VERTICAL_ALIGNMENT_TOP
