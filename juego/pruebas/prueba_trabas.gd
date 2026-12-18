@@ -23,6 +23,8 @@ var peor_total := 0.0
 
 
 func _initialize():
+	# Prueba de El Desvío: fija su campaña mientras conviven los dos directores.
+	set_meta(&"tn_campana", "desvio")
 	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(k, "user://trabas_%d_%s.tmp" % [OS.get_process_id(), k])
 	call_deferred("probar")

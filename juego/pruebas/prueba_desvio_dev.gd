@@ -3,6 +3,8 @@ extends "res://pruebas/prueba_dev.gd"
 
 
 func _initialize():
+	# Prueba de El Desvío: fija su campaña mientras conviven los dos directores.
+	set_meta(&"tn_campana", "desvio")
 	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(clave, "user://desvio_dev_%d_%s.cfg" % [OS.get_process_id(), clave])
 	call_deferred("ejecutar")

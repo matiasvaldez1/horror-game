@@ -34,12 +34,19 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--solo", nargs="+", choices=pruebas)
     cli.add_argument("--salida", type=Path)
+    cli.add_argument("--campana", choices=["desvio", "dias"],
+                     help="la campaña que corre mientras conviven los dos directores (turno.gd); "
+                          "las pruebas de una trama fijan la suya con la marca tn_campana")
     args = cli.parse_args()
     carpeta = args.salida or Path(tempfile.mkdtemp(prefix="madrugada-"))
     carpeta.mkdir(exist_ok=True, parents=True)
     print("Registros en", carpeta, flush=True)
     godot = os.getenv("GODOT") or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
     base = [godot, "--path", str(RAIZ / "juego"), "--headless", "--fixed-fps", "30"]
+    entorno = dict(os.environ)
+    if args.campana:
+        entorno["MADRUGADA_CAMPANA"] = args.campana
+        print("Campaña:", args.campana, flush=True)
     fallos = 0
     lentas = []
     pendientes = []
@@ -49,7 +56,7 @@ def main():
         antes = time.monotonic()
         with log.open("w", encoding="utf-8") as archivo:
             try:
-                r = subprocess.run(base + pruebas[nombre], cwd=RAIZ, timeout=TOPE,
+                r = subprocess.run(base + pruebas[nombre], cwd=RAIZ, timeout=TOPE, env=entorno,
                                    stdout=archivo, stderr=subprocess.STDOUT)
                 codigo = r.returncode
             except subprocess.TimeoutExpired:

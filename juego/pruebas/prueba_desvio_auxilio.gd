@@ -4,6 +4,8 @@ var fallos := 0
 
 
 func _initialize():
+	# Prueba de El Desvío: fija su campaña mientras conviven los dos directores.
+	set_meta(&"tn_campana", "desvio")
 	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(clave, "user://auxilio_%d_%s.tmp" % [OS.get_process_id(), clave])
 	call_deferred("ejecutar")
