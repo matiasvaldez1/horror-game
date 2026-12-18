@@ -118,9 +118,9 @@ No aparecen en ningún texto, clave, comentario ni objeto nuevo. Los que quedan 
 |---|---|---|
 | **Rocío** | La ex de Nico. | No existe. Camila ocupa su lugar y no hereda nada. |
 | **Vero** | La hermana de Nico. | No existe. La madre está sola. |
-| **el Ruso** | El prestamista. | No existe. «Debo plata» es la mentira de Nico a la madre. |
-| **el Gallego** | El socio de la deuda. | No existe. |
+| **el Ruso** | El prestamista de Sarandí. | No existe. «Debo plata» es la mentira de Nico a la madre. |
+| **el Gallego** | El amigo al que Nico le pidió plata para pagarle al Ruso. | No existe. |
 | **Beto** | El hombre de la chata. | No existe. Su actor (`hombre`) pasa a ser Julián. |
-| **Mariana**, como personaje | La pasajera del micro. | No existe. Su actor pasa a ser la base de Camila; el nombre no se dice. |
+| **Mariana**, como personaje | La chica del Clio que desaparecía a la noche. | No existe. Su actor pasa a ser la base de Camila; el nombre no se dice. |
 
 Rubén no está vedado como nombre (es el playero que se fue a Río Cuarto: la cinta tachada del armario), pero no vuelve como personaje.
