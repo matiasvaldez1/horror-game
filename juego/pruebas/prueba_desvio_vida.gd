@@ -1,5 +1,6 @@
 extends SceneTree
 ## Llegada por la banquina, conversación opcional, elipsis y recarga en tareas.
+const Arnes = preload("res://pruebas/arnes.gd")
 var j
 var v
 var d
@@ -38,8 +39,7 @@ func probar():
 	j.poner_pausa(false)
 	j.ui.instantaneo = true
 	d = j.desvio
-	d.empezar()
-	d.seguir()
+	await Arnes.campana(j)
 	v = j.vecinos
 	vida = d.vida
 	j.gente.set_process(false)
@@ -66,7 +66,8 @@ func probar():
 	ver(vida._silueta.visible, "vecino detrás de la ventana")
 	vida._process(3.)
 	ver(not vida._silueta.visible, "vecino salió del cuadro")
-	d.ir("turno", "limpiar", true)
+	Arnes.momento(j, "tarde")
+	var paso: String = d.paso
 	j.nico.position = Vector3(j.edificio.VENTANILLA_X, 0, -3.25)
 	caminar("viene")
 	ver(
@@ -95,13 +96,13 @@ func probar():
 	await process_frame
 	ver(j.ui.modo == "dialogo" and j.ui.opciones.size() == 1, "agradecimiento")
 	j.ui.aceptada.emit(0)
-	ver(d.leer().datos.get("monedas", false) and d.paso == "limpiar", "registra el favor sin avanzar la historia")
+	ver(d.leer().datos.get("monedas", false) and d.paso == paso, "registra el favor sin avanzar la historia")
 	caminar("fin")
 	ver(not v._pasajero.raiz.visible and not vida.atiende("ventana"), "libera el vidrio")
-	d.ir("turno", "limpiar", true)
+	Arnes.momento(j, "tarde")
 	ver(v._estado == "fin", "no pide dos veces")
 	d.datos.erase("monedas")
-	d.ir("turno", "limpiar", true)
+	Arnes.momento(j, "tarde")
 	caminar("esperando")
 	ver(d.accion("vec_cliente"), "se puede atender desde afuera")
 	j.ui.aceptada.emit(1)
@@ -109,13 +110,13 @@ func probar():
 	ver(d.datos.has("monedas") and not d.datos.monedas and j.ui.modo == "dialogo", "se puede negar el cambio")
 	j.ui.aceptada.emit(0)
 	d.datos.erase("monedas")
-	d.ir("turno", "limpiar", true)
+	Arnes.momento(j, "tarde")
 	caminar("esperando")
 	v._paso_pasajero(56., j.nico.position)
 	ver(v._estado == "vuelve" and not d.datos.has("monedas"), "se va solo si nadie lo atiende")
-	d.ir("vial", "vial", true)
+	Arnes.momento(j, "atardecer")
 	ver(not v._pasajero.raiz.visible and not vida.atiende("ventana"), "ventana libre para el resto")
-	d.ir("familia", "cliente", true)
+	Arnes.momento(j, "noche")
 	ver(not vida._tender.visible, "levantaron la ropa antes de llover")
 	d.detener()
 	ver(not vida.visible and not vida.is_processing(), "limpieza al salir")
