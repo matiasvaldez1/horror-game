@@ -2791,6 +2791,23 @@ Todavía les quedaba en el piso.
 
 Estas conversaciones son opcionales. Cada vecino tiene sus preguntas, respuestas y variantes de reencuentro en el mismo bloque.
 
+### Los caballos a soga del árbol seco
+
+> Prompt de [E] sobre cualquiera de los dos caballos.
+`animales.caballo_prompt`
+Palmearle el cuello
+
+> Nico, la primera vez y las impares.
+`animales.caballo_palmea`
+Bajó la cabeza y me resopló en la mano. Olía a pasto y a tierra mojada.
+
+`animales.caballo_palmea.otra`
+Tenía el cuero tibio. Ni se movió.
+
+> Nico, si el caballo está espantado, hay tormenta, las vacas miran o el campo se calló.
+`animales.caballo_espantado`
+No se dejó tocar. Tenía las orejas para atrás y no me miraba a mí.
+
 ### Elvira, los vecinos y el gato
 
 `kiosco_timbre.timbre`
@@ -5795,6 +5812,15 @@ Silbido
 
 `ayuda.sonido.murmullo`
 [ ¿Un murmullo? ]
+
+`ayuda.sonido.relincho`
+[ Relincha un caballo ]
+
+`ayuda.sonido.aleteo`
+[ Aleteo en los árboles ]
+
+`ayuda.sonido.cascos`
+[ Cascos en la tierra ]
 
 `ayuda.sonido.silencio`
 > Un silencio de golpe (campo_sonoro.silencio): los grillos y el campo se callan a la vez.

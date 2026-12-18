@@ -40,6 +40,10 @@ Pájaros (chingolo, hornero, benteveo), cotorras, campana de la capilla, chicos 
 
 El aullido suena desde la primera noche y pesa más cuando la noche se carga. En Córdoba no hay lobos: el rótulo no dice qué es y nunca se ve.
 
+## Animales de la 3.0
+
+[animales.gd](../juego/animales.gd) arma por código dos caballos a soga bajo el árbol seco, las cinco vacas del potrero del molino, la bandada de cotorras de los álamos, los conejos que cruzan los caminos, las gallinas sueltas de la chacra y dos gatos (el del contenedor y el negro de la chacra). Los truenos espantan a los caballos, con tormenta las vacas se amontonan con la cola al viento, de noche se echan y las gallinas se guardan. Chiquito los nota (`perro.notar`). Para la historia: `j.animales.vacas_mirar(punto, segundos)` (todas las vacas miran el mismo punto del campo, calladas), `presencia(punto)`, `oir(punto, fuerte)`, `callar(segundos)` y `mostrar(especie, valor)`. El relincho, el resoplido, los cascos, el aleteo y el cacareo salen de `python3 herramientas/sonidos_animales.py` (sintetizados). La prueba es [prueba_animales.gd](../juego/pruebas/prueba_animales.gd) y las capturas de revisión, [capturas_animales.gd](../juego/medicion/capturas_animales.gd).
+
 API para el terror y los acontecimientos, desde cualquier sistema con el turno a mano (`j.sonido.campo`):
 
 | Llamada | Qué hace |

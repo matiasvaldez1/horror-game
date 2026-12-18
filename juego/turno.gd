@@ -55,6 +55,8 @@ var inquietud = preload("res://inquietud.gd").new()
 ## Sectores, actores y miradores por cercanía a la cámara (cercania.gd, reglas en docs/Rendimiento.md).
 var cercania = preload("res://cercania.gd").new()
 var afueras
+## Caballos, vacas, cotorras, conejos, gallinas sueltas y gatos (animales.gd). Null sin afueras.
+var animales
 ## Glow, tono, neón, charcos y reflejos (luces.gd). Null con --sin-luces.
 var luces
 var dev
@@ -148,6 +150,10 @@ func _ready():
 		afueras._evitar.append(Rect2(52, 30.4, 71, 5.2))
 		afueras._evitar.append(Rect2(100.7, 22.1, 16.6, 8.3))
 		await afueras.build(self)
+		# Los animales necesitan las afueras (las copas, lo caminable), el clima y el perro.
+		animales = preload("res://animales.gd").new()
+		mundo.add_child(animales)
+		animales.montar(self)
 	if carga:
 		await carga.paso(0.63)
 	# Lo que parece que se usa y no es de ningún sistema: teclas de luz, cajones, inodoro, café servido.
@@ -972,6 +978,8 @@ func usar(a: CollisionObject3D):
 	if desvio.activo and desvio.accion(id):
 		return
 	if paseo.accion(id) or (vecinos and vecinos.accion(id)):
+		return
+	if animales and animales.accion(id):
 		return
 	if descanso.accion(id):
 		return

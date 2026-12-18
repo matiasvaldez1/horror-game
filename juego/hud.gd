@@ -123,6 +123,9 @@ const ROTULOS := [
 	["amb_rama", "rama"],
 	["amb_respiracion", "respiracion"],
 	["amb_murmullo", "murmullo"],
+	["animal_relincho", "relincho"],
+	["animal_aleteo", "aleteo"],
+	["animal_cascos", "cascos"],
 ]
 
 
@@ -765,6 +768,9 @@ func texto_sonido(clave: String) -> String:
 			"rama": Copy.t("ayuda.sonido.rama"),
 			"respiracion": Copy.t("ayuda.sonido.respiracion"),
 			"murmullo": Copy.t("ayuda.sonido.murmullo"),
+			"relincho": Copy.t("ayuda.sonido.relincho"),
+			"aleteo": Copy.t("ayuda.sonido.aleteo"),
+			"cascos": Copy.t("ayuda.sonido.cascos"),
 			"silencio": Copy.t("ayuda.sonido.silencio"),
 			"pisada": Copy.t("ayuda.sonido.pisada"),
 		}
