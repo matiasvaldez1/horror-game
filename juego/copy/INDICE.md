@@ -2150,7 +2150,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`menu.inicio`](textos.md#L6295) · [episodio.gd L158](../../juego/episodio.gd#L158), [episodio.gd L159](../../juego/episodio.gd#L159), [episodio.gd L165](../../juego/episodio.gd#L165), [pantallas.gd L213](../../juego/pantallas.gd#L213), [pantallas.gd L250](../../juego/pantallas.gd#L250), [pantallas.gd L367](../../juego/pantallas.gd#L367)
 - [`menu.continuar`](textos.md#L6298) · [episodio.gd L158](../../juego/episodio.gd#L158), [episodio.gd L165](../../juego/episodio.gd#L165), [episodio.gd L166](../../juego/episodio.gd#L166), [pantallas.gd L250](../../juego/pantallas.gd#L250), [pantallas.gd L366](../../juego/pantallas.gd#L366)
 - [`carga.estacion`](textos.md#L6301) · [inicio.gd L17](../../juego/inicio.gd#L17), [turno.gd L96](../../juego/turno.gd#L96), [turno.gd L127](../../juego/turno.gd#L127)
-- [`carga.audio`](textos.md#L6304) · [turno.gd L120](../../juego/turno.gd#L120)
+- [`carga.audio`](textos.md#L6304) · [turno.gd L121](../../juego/turno.gd#L121)
 - [`carga.error`](textos.md#L6307) · [carga.gd L64](../../juego/carga.gd#L64)
 - [`carga.pueblo`](textos.md#L6310) · [turno.gd L150](../../juego/turno.gd#L150)
 - [`carga.luces`](textos.md#L6313) · [desvio.gd L277](../../juego/desvio.gd#L277), [desvio.gd L285](../../juego/desvio.gd#L285), [desvio.gd L288](../../juego/desvio.gd#L288), [desvio.gd L290](../../juego/desvio.gd#L290), [desvio.gd L295](../../juego/desvio.gd#L295), [turno.gd L250](../../juego/turno.gd#L250)

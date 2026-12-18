@@ -61,7 +61,7 @@ Por lo que hace Julián. Está pensada para **empujar desde abajo**: casi todo v
 | `sospecha` | `persecucion_tic` | Un tic seco (un chasquido y dos notas cortas, 2390 o 1760 Hz, 11 ms) que cae en la grilla de semicorcheas pero a distancias que no se repiten (4 a 13 semicorcheas). A veces tartamudea. | Un reloj que no se deja contar. Es lo único de la persecución que entra en la banda de la respiración, y suena menos del 5 % del tiempo. |
 | `persigue` | `persecucion_percusion` | Bombo corto (100→46 Hz), tom, un chasquido de ruido arriba de 5 kHz y una lata. En 3+3+2, tres compases distintos; el octavo y el decimosexto son un redoble de tom seco. | Percusión de caja de ritmos barata, sin cola. Empuja. |
 | | `persecucion_ostinato` | Semicorcheas (nueve por segundo) de una onda de pulso cortada en 520 Hz. Una nota pedal (mi, 82 Hz) y un color al empezar cada grupo: fa, si bemol o sol. Cada cuatro compases se queda sin aire medio compás. | Un bajo apurado y oscuro que no canta. El medio compás vacío es el momento de oír los pasos. |
-| `agarra` | todo, 3 dB arriba | A los 2,2 s se corta en seco, en el hueco entre dos notas. | El forcejeo. Después, silencio: no vuelve hasta que Julián cambie de estado. |
+| `agarra` | todo, 3 dB arriba | A los 2,2 s se corta en seco, en el hueco entre dos notas (los últimos 35 ms de cada semicorchea están vacíos). | El forcejeo. Después, silencio: no vuelve hasta que Julián cambie de estado. |
 
 En `persigue` el aire y el tic bajan 3 dB para dejarle lugar a lo demás.
 
@@ -147,7 +147,7 @@ No dependen de quien llame. Los números son constantes de `musica.gd`.
 6. **Corte en seco para la revelación.** `callar()` corta con una rampa de un cuadro de audio (sin esa rampa, cortar un grave en la cresta hace clic) y olvida todo. La revelación del depósito además llama al silencio del campo, así que se corta igual por la regla 2.
 7. **Baja sola bajo los diálogos.** Con `ui.modo == "dialogo"`, o con cualquier voz que suene letra por letra fuera de un diálogo (lo que grita Julián), todo baja 12 dB en 0,15 s y vuelve 0,6 s después de la última letra, en 1,2 s. Leer un papel o mirar el celular no la baja.
 8. **Un grupo por vez.** Tensión, persecución y pieza no se pisan: lo que suena de otro grupo se va (0,6 s) antes de que entre nada. La persecución manda sobre la tensión; empezar una persecución olvida la tensión de antes, y la que se pida mientras tanto espera a que termine. Pedir una pieza corta lo que suene.
-9. **El agarre se corta solo** a los 2,2 s y deja `cortada` en `sonando()`: no vuelve hasta el próximo `persecucion()`.
+9. **El agarre se corta solo** a los 2,2 s (`AGARRE`), o hasta 0,25 s después si con eso alcanza el hueco entre dos notas, y deja `cortada` en `sonando()`: no vuelve hasta el próximo `persecucion()`.
 10. **Una pieza que llega tarde no suena.** Si la veda o el silencio la demoran más de 12 s (`PIEZA_VENCE`), se pierde.
 11. **Con el mundo en pausa** (el menú, el panel F1) la música queda donde estaba y sigue al volver.
 
@@ -322,6 +322,7 @@ Comprobado con números (el análisis de `musica.mjs` y `prueba_musica`):
 - Las reglas del director, una por una, y que la prueba las detecta si se rompen (se probó sacando la muestra de guarda y el olvido de la veda: falla en los dos casos).
 - El volumen de Ajustes se aplica al bus, se guarda, se vuelve a leer, y un `ajustes.cfg` de la 1.0 deja la música de fábrica.
 - La pantalla de Ajustes y la botonera del F1 se miraron en capturas.
+- La batería entera (`python3 herramientas/verificar_demo.py`, 79 pruebas) pasa con los ganchos puestos, y una fusión de ensayo con `t3/4.0` pasa `prueba_musica`, `prueba_ajustes`, `prueba_sonido`, `prueba_dev`, `prueba_tick` y `prueba_tramos`.
 - Los espectrogramas de las trece capas muestran lo que dice este documento (se generaron y se miraron; no quedaron en el repo).
 
 **No se pudo comprobar, y hay que hacerlo con auriculares antes de darla por buena:**
@@ -331,7 +332,7 @@ Comprobado con números (el análisis de `musica.mjs` y `prueba_musica`):
 - **Parlantes de notebook.** Casi todo está por debajo de 250 Hz. En parlantes chicos la tensión queda en la capa aguda y poco más, y la persecución en el ostinato, el tic y la percusión. Hay que escucharlo ahí.
 - **Si el tic se confunde con un ruido del mundo.** Está centrado, sin posición, y es tonal; un paso de Julián tiene posición. Pero es justo lo que el jugador está escuchando en ese momento.
 - **El corte en seco.** Se comprobó que la rampa y la detención pasan; no se oyó que no haga clic.
-- **El corte del agarre en el hueco entre dos notas.** Sólo funciona con un dispositivo de audio de verdad (usa la posición de reproducción). En las pruebas sin ventana corta a los 2,2 s justos.
+- **El corte del agarre.** Los tiempos sí se midieron, con ventana y el reloj de audio corriendo: en tres agarres cortó entre 24 y 32 ms antes de la semicorchea siguiente, a unos 2,4 s del pedido, y las dos ramas (encuentra el hueco, no lo encuentra) tienen prueba con un reloj puesto a mano. Lo que no se oyó es si ese corte suena limpio.
 - **Los fundidos rápidos.** El volumen de cada capa se actualiza una vez por cuadro. En fundidos de menos de 0,2 s (el agarre) puede haber un escalón audible; lo tapa la percusión, en teoría.
 - **La persecución entera.** No existe todavía: la tabla de arriba es una propuesta. Los tiempos (0,7 s de retardo, 4 s de bajada) hay que ajustarlos jugando.
 - **El presupuesto de rendimiento** con ventana no se corrió para esta rama. El nodo no dibuja nada y carga 11 MB de bucles al armar el mundo.

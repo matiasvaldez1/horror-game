@@ -105,7 +105,9 @@ var _seg_baja := 2.0
 var _subiendo := false
 var _espera := 0.0
 var _respiro := 0.0
+## Segundos desde que subió el agarre; -1 si no hay ninguno.
 var _agarre := -1.0
+var _reloj := Callable()
 var _cortada := false
 var _habla := 0.0
 var _habla_cola := 0.0
@@ -135,6 +137,7 @@ func _ready():
 		_fuentes[grupo] = fuente
 		_flujos[grupo] = flujo
 		_parar[grupo] = -1.0
+	_parar.pieza = -1.0
 	for id in PIEZAS:
 		_piezas[id] = load(CARPETA + PIEZAS[id] + ".wav")
 	_pieza = AudioStreamPlayer.new()
@@ -297,7 +300,7 @@ func avanzar(dt: float) -> void:
 	for g in GRUPOS:
 		if g != grupo and (_suena(g) or _parar[g] >= 0.0):
 			otro = true
-	if grupo != "" and _pieza_id != "":
+	if grupo != "" and (_pieza_id != "" or _parar.pieza >= 0.0):
 		otro = true
 		_pieza_vel = maxf(_pieza_vel, 2.0)
 	var sube := false
@@ -320,7 +323,7 @@ func avanzar(dt: float) -> void:
 					_meta[capa] = objetivo[capa]
 					_vel[capa] = 1.0 / _seg_sube
 			if _estado == "agarra":
-				_agarre = AGARRE
+				_agarre = 0.0
 	elif not sube:
 		_subiendo = false
 	_agarrar(dt)
@@ -345,24 +348,27 @@ func _objetivo(callado: bool) -> Dictionary:
 	return objetivo
 
 
-## El agarre: todo arriba AGARRE segundos y corte en seco, en el hueco entre dos notas si llega pronto.
+## El agarre: todo arriba AGARRE segundos y corte en seco. Si el hueco entre dos notas llega dentro de
+## AGARRE_MARGEN, corta ahí: los últimos 35 ms de cada semicorchea están vacíos y el corte no parte ninguna nota.
 func _agarrar(dt: float) -> void:
 	if _agarre < 0.0:
 		return
-	_agarre -= dt
-	if _agarre > 0.0:
+	_agarre += dt
+	if _agarre < AGARRE:
 		return
-	var fuente: AudioStreamPlayer = _fuentes.persecucion
-	var resto := SEMICORCHEA
-	if fuente.playing and DisplayServer.get_name() != "headless":
-		var pos := fuente.get_playback_position() + AudioServer.get_time_since_last_mix()
-		resto = SEMICORCHEA - fmod(pos, SEMICORCHEA)
-	# Los últimos 35 ms de cada semicorchea están vacíos: ahí el corte no parte ninguna nota.
-	if resto > .035 and _agarre > -AGARRE_MARGEN and fuente.playing and DisplayServer.get_name() != "headless":
+	if _agarre < AGARRE + AGARRE_MARGEN and SEMICORCHEA - fmod(_posicion(), SEMICORCHEA) > .035:
 		return
 	_agarre = -1.0
 	_cortada = true
 	_cortar()
+
+
+## Por dónde va el bucle de la persecución, en segundos. Las pruebas ponen su propio reloj en `_reloj`.
+func _posicion() -> float:
+	if _reloj.is_valid():
+		return _reloj.call()
+	var fuente: AudioStreamPlayer = _fuentes.persecucion
+	return fuente.get_playback_position() + AudioServer.get_time_since_last_mix()
 
 
 func _mover(dt: float) -> void:
@@ -372,7 +378,8 @@ func _mover(dt: float) -> void:
 		var flujo: AudioStreamSynchronized = _flujos[grupo]
 		var capas: Array = GRUPOS[grupo]
 		# Volver de una pausa antes de mirar si suena: en pausa, `playing` da falso.
-		fuente.stream_paused = false
+		if fuente.stream_paused:
+			fuente.stream_paused = false
 		if _parar[grupo] >= 0.0:
 			# Terminando un corte en seco: la rampa ya salió, ahora se para de verdad.
 			_parar[grupo] -= dt
@@ -395,6 +402,10 @@ func _mover(dt: float) -> void:
 
 
 func _tocar_pieza(dt: float, callado: bool) -> void:
+	if _parar.pieza >= 0.0:
+		_parar.pieza -= dt
+		if _parar.pieza < 0.0:
+			_pieza.stop()
 	if _pieza_pedida != "":
 		_pieza_edad += dt
 		if _pieza_edad > PIEZA_VENCE:
@@ -412,7 +423,8 @@ func _tocar_pieza(dt: float, callado: bool) -> void:
 				_pieza.play()
 	if _pieza_id == "":
 		return
-	_pieza.stream_paused = false
+	if _pieza.stream_paused:
+		_pieza.stream_paused = false
 	_pieza_nivel = move_toward(_pieza_nivel, 0.0, _pieza_vel * dt)
 	if not _pieza.playing or _pieza_nivel <= UMBRAL:
 		_pieza.stop()
@@ -442,9 +454,9 @@ func _cortar() -> void:
 			fuente.volume_db = -80.0
 			_parar[grupo] = CORTE
 	if _pieza_id != "":
-		_pieza_nivel = 0.0
+		_pieza_id = ""
 		_pieza.volume_db = -80.0
-		_pieza_vel = 1.0 / CORTE
+		_parar.pieza = CORTE
 
 
 ## El silencio del campo y quién habla. Un silencio que empieza corta como una veda.
