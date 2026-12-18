@@ -7291,6 +7291,9 @@ Pasos
 `ajustes.alertas`
 Alertas
 
+`ajustes.musica`
+Música
+
 `ajustes.cambios_guardados`
 Cambios guardados
 

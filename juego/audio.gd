@@ -412,7 +412,7 @@ const CONTIENE := ["espera", "alarma", "golpes", "entrada", "refugio", "ayuda"]
 ## Las interrupciones de lo conocido: una vez cada una por partida, en los tiempos lentos.
 const HUECOS := ["heladera", "tubos", "radio"]
 const HUECO_ETAPAS := ["turno", "descanso", "tareas"]
-const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
+const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas", "Musica"]
 ## Tope de voces de un solo disparo por canal (golpes, efectos con posición, pisadas, truenos, cuerpo).
 ## Las fuentes se reusan: antes cada sonido, y cada letra de un diálogo, creaba y liberaba un reproductor.
 ## Si el canal está lleno se corta la voz que empezó hace más tiempo.

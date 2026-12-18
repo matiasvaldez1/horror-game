@@ -213,7 +213,7 @@ function persecucion_aire() {
     const u = i / P_N
     p.x[i] = bajo[i] * (.55 + .45 * Math.sin(TAU * 3 * u + .7))
       + .5 * medio[i] * (.5 + .5 * Math.sin(TAU * 5 * u + 2.1))
-      + .1 * siseo[i] * (.5 + .5 * Math.sin(TAU * 7 * u + 4))
+      + .05 * siseo[i] * (.5 + .5 * Math.sin(TAU * 7 * u + 4))
   }
   return p
 }
