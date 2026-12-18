@@ -1,4 +1,10 @@
-"""Regresión local. Desde la raíz, python3 herramientas/verificar_demo.py [--solo prueba_mate prueba_desvio]."""
+"""Regresión local. Desde la raíz, python3 herramientas/verificar_demo.py [--solo prueba_mate prueba_desvio].
+
+Imprime cuánto tardó cada prueba y avisa desde los 300 s (el tope es 600): la que se acerca se parte, no
+se recorta. Una prueba que todavía espera a su dueño se declara pendiente con una línea
+«PENDIENTE <paquete>: <qué falta>» (con print o con push_warning) y sale con 0: no cuenta como fallo y
+queda listada al final.
+"""
 import argparse
 import os
 from pathlib import Path
@@ -6,8 +12,12 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 
 RAIZ = Path(__file__).resolve().parents[1]
+TOPE = 600
+LENTA = 300
+PENDIENTE = re.compile(r"^(?:WARNING: )?PENDIENTE\b[ :|]*(.*)", re.MULTILINE)
 
 
 def casos():
@@ -31,20 +41,40 @@ def main():
     godot = os.getenv("GODOT") or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
     base = [godot, "--path", str(RAIZ / "juego"), "--headless", "--fixed-fps", "30"]
     fallos = 0
+    lentas = []
+    pendientes = []
+    inicio = time.monotonic()
     for nombre in args.solo or pruebas:
         log = carpeta / (nombre + ".log")
+        antes = time.monotonic()
         with log.open("w", encoding="utf-8") as archivo:
             try:
-                r = subprocess.run(base + pruebas[nombre], cwd=RAIZ, timeout=600,
+                r = subprocess.run(base + pruebas[nombre], cwd=RAIZ, timeout=TOPE,
                                    stdout=archivo, stderr=subprocess.STDOUT)
                 codigo = r.returncode
             except subprocess.TimeoutExpired:
                 codigo = 124
+        segundos = time.monotonic() - antes
         salida = log.read_text(encoding="utf-8", errors="replace")
         error = re.search(r"^(?:SCRIPT ERROR:|ERROR:|FALLÓ).*", salida, re.MULTILINE)
         ok = not codigo and not error
         fallos += int(not ok)
-        print(nombre, "OK" if ok else "FALLÓ", error[0] if error else codigo, flush=True)
+        pendiente = PENDIENTE.search(salida)
+        if ok and pendiente:
+            pendientes.append((nombre, pendiente[1].strip()))
+        if segundos >= LENTA:
+            lentas.append((nombre, segundos))
+        print(nombre, "PENDIENTE" if ok and pendiente else "OK" if ok else "FALLÓ", error[0] if error else codigo,
+              "%.0f s" % segundos, "(¡lenta!)" if segundos >= LENTA else "", flush=True)
+    print("Total %.0f s" % (time.monotonic() - inicio), flush=True)
+    if lentas:
+        print("Pasaron de %d s (el tope es %d): partirlas, no recortarlas." % (LENTA, TOPE))
+        for nombre, segundos in lentas:
+            print("  %s  %.0f s" % (nombre, segundos))
+    if pendientes:
+        print("Pendientes con dueño (%d):" % len(pendientes))
+        for nombre, detalle in pendientes:
+            print("  %s  %s" % (nombre, detalle))
     return int(fallos > 0)
 
 
