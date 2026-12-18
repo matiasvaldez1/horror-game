@@ -61,6 +61,12 @@ El pueblo crece en cada tanda. Estas reglas mantienen el presupuesto (ningún cu
 10. **El monte del perímetro** ([caserio.gd](../juego/caserio.gd)) son dos MultiMesh por franja (copas con color por instancia y troncos), sin sombra ni cuerpos: más de mil árboles y matas en 20 llamadas de dibujo. Si se agrega monte, que sea otra franja de `MONTE`, no nodos por árbol.
 11. **Medir antes y después.** `medir_tirones.gd` en Alta y en Baja, y `medir_rendimiento.gd --presupuesto`. Un tirón nuevo que sólo aparece la primera vez es una variante sin precalentar: falta un mirador o un `g.precalentar`.
 
+## Resultados locales de la 3.0 (cierre)
+
+Al cerrar la integración, `climax_caja` y `climax_espera` pasaban el tope de 900 llamadas de dibujo (901 y 902). La mercadería repuesta pasó a una malla por lugar del estante y quedaron en 855 y 858. La medición de ese cierre ([cierre_alta_bateria.csv](auditorias/3.0/cierre_alta_bateria.csv)) se hizo con la Mac a batería y en bajo consumo: los tiempos salen entre 1,3 y 1,7 veces más largos que en [integracion_c_alta.csv](auditorias/3.0/integracion_c_alta.csv) y dos topes de tiempo se pasan (`regreso`, 60,7 ms; salto a las 03:12, 82 ms). No sirve para comparar tiempos. Lo que falta medir está en [PENDIENTES.md](auditorias/3.0/PENDIENTES.md).
+
+Para que una medición valga: la Mac enchufada, la pantalla despierta (`caffeinate -d` mientras corre) y la ventana a la vista. Si la ventana queda tapada o la pantalla se apaga, el juego deja de dibujar y la corrida se cuelga hasta que la corta el `alarm`.
+
 ## Resultados locales de la 3.0 (pueblo)
 
 Con el caserío (casas de enfrente, carteles, campanario, caminos, monte y sierras en el cielo), Mac M4 Pro, mismas condiciones que abajo, `medir_rendimiento.gd --presupuesto`. CSV en [auditorias/3.0](auditorias/3.0/) (`pueblo_alta`, `pueblo_baja`).
