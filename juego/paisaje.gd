@@ -48,7 +48,14 @@ func avanzar(s, j, p: Vector3, dt: float):
 	)
 	if not activo or j.ui.modo != "" or j.lectura != "" or s._espera or s._inside or s.campo.callado():
 		return
-	if j.desvio.fase not in ["manana", "pueblo", "regreso", "siesta", "turno", "vial", "cartel", "relevo", "amanecer"]:
+	# De día cantan los animales del corral y el monte. En «Ahora no» lo dice el director; la lista es de
+	# El Desvío.
+	var de_dia: bool = (
+		j.desvio.fase in ["manana", "pueblo", "regreso", "siesta", "turno", "vial", "cartel", "relevo", "amanecer"]
+		if j.heredada
+		else not j.desvio.de_noche()
+	)
+	if not de_dia:
 		return
 	if p.distance_squared_to(ANIMALES.campo_oveja) < 24. * 24.:
 		_corral -= dt
@@ -59,7 +66,7 @@ func avanzar(s, j, p: Vector3, dt: float):
 			var animal = s.play_fx(_ultimo, ANIMALES[_ultimo])
 			animal.pitch_scale = _azar.randf_range(.92, 1.08)
 			_corral = _azar.randf_range(9., 23.)
-	if j.desvio.fase in ["amanecer", "relevo"] or (abierta and j.desvio.casa.adentro()):
+	if j.desvio.fase in ["amanecer", "relevo"] or (abierta and j.heredada and j.desvio.casa.adentro()):
 		return
 	_monte -= dt
 	if _monte > 0.:
