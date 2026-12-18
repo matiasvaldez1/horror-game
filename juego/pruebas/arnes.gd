@@ -6,12 +6,11 @@ extends SceneTree
 ## funciones estáticas: const Arnes = preload("res://pruebas/arnes.gd").
 const Copy = preload("res://copy.gd")
 const DT := 1.0 / 30.0
-## Los momentos del día que piden las pruebas de mundo, como [tramo, paso] de cada director. Mientras
-## conviven los dos, MOMENTOS es de El Desvío y MOMENTOS_DIAS, de «Ahora no» (momentos()).
+## Los momentos del día que piden las pruebas de mundo, como [tramo, paso] del director.
 ## «visita» es de noche con un auto entrando al playón; «climax», lo más tenso de la campaña.
-## La campaña nueva no tiene mañana ni mediodía (cada día empieza a las 18:00): esos momentos caen en
-## su tramo con más sol, y «visita» no trae auto mientras los días sean esqueleto.
-const MOMENTOS_DIAS := {
+## La campaña no tiene mañana ni mediodía (cada día empieza a las 18:00): esos momentos caen en su tramo
+## con más sol, y «visita» no trae auto mientras los días sean esqueleto.
+const MOMENTOS := {
 	"manana": ["mar_surtidor", "llegada"],
 	"dia": ["mar_surtidor", "llegada"],
 	"mediodia": ["mar_surtidor", "llegada"],
@@ -22,18 +21,6 @@ const MOMENTOS_DIAS := {
 	"madrugada": ["mie_noche", "auto"],
 	"visita": ["vie_sola", "camionero"],
 	"climax": ["sab_final", "eleccion"],
-}
-const MOMENTOS := {
-	"manana": ["manana", "caja"],
-	"dia": ["pueblo", "mecanico"],
-	"mediodia": ["regreso", "caja"],
-	"tarde": ["turno", "caja"],
-	"atardecer": ["relevo", "caja"],
-	"noche": ["familia", "surtidor"],
-	"noche_cerrada": ["clio", "surtidor"],
-	"madrugada": ["comprobar", "cruce"],
-	"visita": ["clio", "cliente"],
-	"climax": ["amenaza", "cliente"],
 }
 ## El primer tramo de la campaña: donde queda el mundo al empezar.
 const PRIMERO := "manana"
@@ -162,30 +149,20 @@ static func aquietar(juego, cuales := ["elenco", "vidrio"]):
 			sistema.set_process(false)
 
 
-## La tabla de momentos de la campaña que corre.
-static func momentos(juego) -> Dictionary:
-	return MOMENTOS if juego.heredada else MOMENTOS_DIAS
-
-
 ## Lleva el mundo a un momento del día: la hora, la luz, el pueblo y quién anda por el playón.
 static func momento(juego, nombre: String):
-	var m: Array = momentos(juego)[nombre]
-	if juego.heredada:
-		juego.desvio.ir(m[0], m[1], true)
-	else:
-		juego.desvio.ir(m[0], true, {"paso": m[1]})
+	var m: Array = MOMENTOS[nombre]
+	juego.desvio.ir(m[0], true, {"paso": m[1]})
 
 
 ## El id de tramo de un momento, para lo que todavía se llama por tramo (sistema.fase(id)).
-static func tramo(nombre: String, juego = null) -> String:
-	if juego == null:
-		juego = Engine.get_main_loop().current_scene
-	return momentos(juego)[nombre][0]
+static func tramo(nombre: String) -> String:
+	return MOMENTOS[nombre][0]
 
 
 ## El director está en ese momento del día.
 static func en_momento(juego, nombre: String) -> bool:
-	return juego.desvio.fase == tramo(nombre, juego)
+	return juego.desvio.fase == tramo(nombre)
 
 
 ## Borra los archivos propios de la prueba (ajustes, partida y ritmo) al terminar.
@@ -194,6 +171,6 @@ func borrar_temporales():
 		if not has_meta(k):
 			continue
 		var ruta: String = get_meta(k)
-		for sufijo in ["", ".tmp", ".desvio", ".desvio.tmp", ".dias", ".dias.tmp"]:
+		for sufijo in ["", ".tmp", ".dias", ".dias.tmp"]:
 			if FileAccess.file_exists(ruta + sufijo):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta + sufijo))

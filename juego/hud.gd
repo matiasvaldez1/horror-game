@@ -202,14 +202,11 @@ func camara(padre: Control, oscuro: bool) -> Control:
 	fondo.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	padre.move_child(fondo, 0)
 	Estilo.fondo(fondo, oscuro, Estilo.TAPA_PAUSA)
-	# La fecha y la hora, chicas, abajo a la derecha: pasada la medianoche ya es miércoles.
+	# La fecha y la hora, chicas, abajo a la derecha. Ningún día cruza la medianoche: la fecha la da el
+	# director.
 	var fecha := "14/11/06"
 	if j and j.get("desvio") and j.desvio.activo:
-		if not j.heredada:
-			# «Ahora no»: ningún día cruza la medianoche y la fecha la da el director.
-			fecha = j.desvio.fecha()
-		elif j.desvio.fase in j.desvio.NOCHE or j.desvio.fase == "amanecer":
-			fecha = "15/11/06"
+		fecha = j.desvio.fecha()
 	var sello: Label = rotulo(fondo, fecha + "   " + reloj.text, Vector2(656, 596), Vector2(400, 24), 12)
 	sello.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	sello.add_theme_color_override("font_color", Estilo.TENUE)

@@ -43,9 +43,6 @@ func montar(juego):
 	rutinas.montar(j)
 	_fm = j.sonido.bucle("radio_chamame", self, -18., 1.8)
 	_fm.position = Vector3(70., 1.6, 50.22)
-	# El almanaque de la casilla de la báscula es de El Desvío: la casilla se va con su director.
-	if j.heredada:
-		_casilla()
 	_patio()
 	add_child(_hojas)
 	_hojas.hide()

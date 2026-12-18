@@ -334,7 +334,7 @@ func presente(id: String) -> bool:
 		"vec_kiosquera":
 			return j.vecinos._elvira.raiz.visible and not j.vecinos.pueblo.noche
 		"feriante":
-			var f = d.feria if j.heredada else null
+			var f = null
 			return f != null and f.andando and f.chata.visible and f.parada == 2 and f.espera > 0.
 		"vec_peaton":
 			var a = calle.peaton
@@ -574,7 +574,7 @@ func elegir(id: String, i: int):
 	var tema: Array = temas[id][n]
 	d.datos["rutina_" + id] = int(d.datos.get("rutina_" + id, 0)) | (1 << n)
 	if tema[4] != "":
-		d.datos["nota_" + tema[4]] = d.HORAS.get(d.fase, "*") if j.heredada else j.hud.reloj.text
+		d.datos["nota_" + tema[4]] = j.hud.reloj.text
 		# Lo importante también queda en Conversaciones, con el nombre de quien lo dijo.
 		Charlas.agregar(d, "rumor." + tema[4], nombre(id))
 	d.guardar()

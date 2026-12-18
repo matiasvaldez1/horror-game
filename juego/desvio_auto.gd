@@ -6,15 +6,15 @@ const DATOS := {
 	"feria": ["SDT 562", "#377675", .87, 2.04, 1.67, .34],
 	"movil": ["FBD 264", "#233853", .83, 2.05, 1.42, 1.31],
 	# Dominio, chapa, semiancho, semilargo, techo, final del habitáculo.
-	"vial": ["VDL 731", "#e26922", .87, 2.04, 1.67, .34],
-	"familia": ["CTP 219", "#39745a", .81, 2.0, 1.51, 1.72],
-	"matrimonio": ["RNV 058", "#782e3c", .83, 2.05, 1.42, 1.31],
-	"clio": ["BXR 406", "#e4e2d3", .795, 1.84, 1.405, 1.65],
-	"ruben": ["BFA 745", "#8b4938", .98, 2.66, 2.52, .31],
-	"aviso": ["DQB 318", "#254979", .84, 1.96, 1.48, 1.46],
+	"pickup": ["VDL 731", "#e26922", .87, 2.04, 1.67, .34],
+	"rural": ["CTP 219", "#39745a", .81, 2.0, 1.51, 1.72],
+	"sedan": ["RNV 058", "#782e3c", .83, 2.05, 1.42, 1.31],
+	"compacto": ["BXR 406", "#e4e2d3", .795, 1.84, 1.405, 1.65],
+	"camion": ["BFA 745", "#8b4938", .98, 2.66, 2.52, .31],
+	"berlina": ["DQB 318", "#254979", .84, 1.96, 1.48, 1.46],
 	# El auto de Nico: un sedán blanco viejo, con chapa de Buenos Aires.
 	"nico": ["CQM 482", "#dcdacb", .83, 2.0, 1.45, 1.38],
-	# 00:13. Un sedán oscuro con la chapa tapada de barro.
+	# Un sedán oscuro con la chapa tapada de barro.
 	"noche": ["", "#2c3034", .83, 2.0, 1.45, 1.38],
 }
 const GOMA := "#1d2024"
@@ -31,20 +31,17 @@ static func _nodo(padre: Node3D, nombre: String, pos := Vector3.ZERO) -> Node3D:
 
 
 static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
-	var abandonado := tipo == "clio_abandonado"
-	if abandonado:
-		tipo = "clio"
 	var datos: Array = DATOS[tipo]
 	var chapa: String = datos[1]
 	var ancho: float = datos[2]
 	var largo: float = datos[3]
 	var techo: float = datos[4]
 	var cola: float = datos[5]
-	var camion := tipo == "ruben"
+	var camion := tipo == "camion"
 	var piso := 1.27 if camion else .93
 	var frente := -1.93 if camion else -1.05
 	var base := -.6 if not camion else -1.72
-	var fin := cola - (.37 if tipo in ["matrimonio", "aviso", "clio"] else .12)
+	var fin := cola - (.37 if tipo in ["sedan", "berlina", "compacto"] else .12)
 	var alto := techo - piso
 	var radio := .434 if camion else .313
 	var carro := Node3D.new()
@@ -92,7 +89,7 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 		g.box(hoja, Vector3((ancho + .073) * lado, piso + .07, frente + .12) - eje, Vector3(.205, .104, .138), SOMBRA)
 		g.box(hoja, Vector3((ancho + .073) * lado, piso + .07, frente + .194) - eje, Vector3(.165, .079, .014), CROMO)
 		g.box(hoja, Vector3(x, piso + alto / 2, .063) - eje, Vector3(.059, alto, .061), GOMA)
-		if tipo == "vial":
+		if tipo == "pickup":
 			# El nombre va en la hoja móvil. La cinta deja al descubierto la línea de abajo.
 			var placa := Vector3((ancho + .005) * lado, .667, -.53) - eje
 			g.box(hoja, placa, Vector3(.009, .255, .77), "#dfd4ae")
@@ -129,17 +126,17 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 		g.box(caja, Vector3(.39 * lado, piso - .16, -.23), Vector3(.55, .16, .73), SOMBRA)
 		g.box(caja, Vector3(.39 * lado, piso, .015), Vector3(.49, .44, .14), "#37393a").rotation.x = .14
 		g.box(caja, Vector3(.39 * lado, piso + .25, .05), Vector3(.31, .145, .12), SOMBRA)
-		if lado < 0 or tipo in ["familia", "matrimonio"]:
+		if lado < 0 or tipo in ["rural", "sedan"]:
 			var donde := piloto if lado < 0 else pasajeros
 			var pelo := "#795938" if lado > 0 else "#29251d"
-			var traje := "#d86e22" if tipo == "vial" else ("#714135" if lado > 0 else "#34435b")
+			var traje := "#d86e22" if tipo == "pickup" else ("#714135" if lado > 0 else "#34435b")
 			g.box(donde, Vector3(.39 * lado, piso + .015, -.19), Vector3(.417, .32, .238), traje)
 			g.cyl(donde, Vector3(.39 * lado, piso + .267, -.21), .106, .208, "#a17555", 9)
 			g.cyl(donde, Vector3(.39 * lado, piso + .35, -.202), .115, .104, pelo, 9)
 			g.box(donde, Vector3(.39 * lado, piso + .279, -.309), Vector3(.141, .023, .016), "#523d34")
-		if tipo in ["familia", "clio", "matrimonio", "aviso"]:
+		if tipo in ["rural", "compacto", "sedan", "berlina"]:
 			g.box(caja, Vector3(.37 * lado, .978, 1.017), Vector3(.57, .29, .151), SOMBRA)
-			if lado > 0 and tipo == "familia":
+			if lado > 0 and tipo == "rural":
 				var nene := _nodo(pasajeros, "Nene", Vector3(.32, 1.177, .768))
 				g.cyl(nene, Vector3.ZERO, .093, .148, "#b68a67", 9)
 				g.cyl(nene, Vector3(0, .062, .012), .102, .084, "#513d2c", 9)
@@ -178,7 +175,7 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 				false,
 				3.2
 			)
-	if tipo != "ruben":
+	if tipo != "camion":
 		for k in 12:
 			var a := k * TAU / 12
 			var b := (k + 1) * TAU / 12
@@ -212,7 +209,7 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 		Vector3(borde, techo, fin),
 		Vector3(borde, piso, cola)
 	)
-	if tipo == "vial":
+	if tipo == "pickup":
 		# Caja abierta, conos anidados y baliza ámbar sobre la cabina.
 		for d in [-1, 1]:
 			g.box(caja, Vector3(d * .815, 1.064, 1.175), Vector3(.11, .27, 1.73), chapa)
@@ -242,7 +239,7 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 		g.box(caja, Vector3(0, 1.759, -.14), Vector3(.964, .067, .182), GOMA)
 		g.box(caja, Vector3(0, 1.848, -.14), Vector3(.892, .122, .17), "#b86129")
 		g.box(balizas, Vector3(0, 1.848, -.14), Vector3(.905, .125, .184), "#ff9620", false, 2.25)
-	elif tipo == "familia":
+	elif tipo == "rural":
 		for x in [-.56, .56]:
 			g.box(caja, Vector3(x, 1.59, .33), Vector3(.044, .1, 1.83), GOMA)
 		# Atado de playa con dos reposeras plegadas, encima del portaequipajes.
@@ -258,8 +255,8 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 		g.box(caja, Vector3(0, 1.93, .367), Vector3(1.01, .28, 1.23), "#856644")
 		for z in [.066, .589]:
 			g.box(caja, Vector3(0, 1.853, z), Vector3(1.022, .444, .058), "#3a3a31")
-	elif tipo == "clio":
-		# Portón inclinado y limpia luneta, también cuando se lo encuentra vacío en el camino.
+	elif tipo == "compacto":
+		# Portón inclinado y limpia luneta.
 		g.box(caja, Vector3(0, techo, fin + .064), Vector3(1.46, .051, .135), SOMBRA)
 		g.box(caja, Vector3(0, techo - .023, fin + .131), Vector3(.42, .034, .014), "#92261b")
 		g.box(caja, Vector3(-.168, .995, cola - .022), Vector3(.51, .028, .032), GOMA).rotation.z = -.052
@@ -276,30 +273,6 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 			g.box(caja, Vector3(0, 1.025 + i * .198, 2.681), Vector3(2.01, .037, .028), "#635d51")
 		for d in [-1, 1]:
 			g.box(caja, Vector3(1.072 * d, 1.732, 1.492), Vector3(.032, .262, 2.29), "#7e3830")
-	if tipo == "clio" and not abandonado:
-		# El delfín de esta clienta aparece más tarde, sin su aro, en el camino.
-		var eje_delfin := _nodo(carro, "Delfin", Vector3(0, 1.366, -.545))
-		g.box(caja, eje_delfin.position, Vector3(.213, .054, .048), GOMA)
-		var recuerdo := _nodo(eje_delfin, "Medalla", Vector3(0, -.175, 0))
-		g.box(recuerdo, Vector3(0, .108, 0), Vector3(.005, .128, .005), "#dbcba7")
-		var fondo: MeshInstance3D = g.cyl(recuerdo, Vector3.ZERO, .065, .012, "#f2dd95", 16)
-		fondo.scale.z = .043
-		fondo.rotation.x = PI / 2
-		fondo.material_override = g.material("#f2dd95", .38)
-		var azul := "#145483"
-		for lado in [-1, 1]:
-			var z: float = .0075 * lado
-			g.box(recuerdo, Vector3(.004, .005, z), Vector3(.055, .017, .002), azul)
-			g.box(recuerdo, Vector3(-.024, .001, z), Vector3(.021, .013, .002), azul).rotation.z = .4
-			g.box(recuerdo, Vector3(-.04, -.006, z), Vector3(.018, .007, .002), azul)
-			g.box(recuerdo, Vector3(.005, .016, z), Vector3(.014, .015, .002), azul).rotation.z = -.61
-			g.box(recuerdo, Vector3(.032, -.004, z), Vector3(.013, .031, .002), azul).rotation.z = .86
-			g.box(recuerdo, Vector3(.042, -.01, z), Vector3(.023, .013, .002), azul).rotation.z = -.55
-		recuerdo.scale = Vector3(1.22, 1.0, 1.)
-		g.fundir(recuerdo)
-	if abandonado:
-		puerta.rotation.y = -1.06
-		g.light(caja, Vector3(-.24, 1.25, -.18), "#ffcb86", 1.84, 2.43)
 	var haz := SpotLight3D.new()
 	haz.position = Vector3(0, .744, -largo - .12)
 	haz.rotation.x = -.175

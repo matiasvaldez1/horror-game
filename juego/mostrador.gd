@@ -581,7 +581,6 @@ func _prioridad_ventanilla(mano: RigidBody3D) -> bool:
 		and (
 			j.desvio.fase in ["amenaza", "decision", "salida"]
 			or (j.desvio.fase == "amanecer" and j.desvio.paso == "reencuentro")
-			or (j.heredada and mano.has_meta("pose") and j.desvio.atiende_ventanilla())
 		)
 	)
 

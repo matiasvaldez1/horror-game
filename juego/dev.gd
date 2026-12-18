@@ -1,7 +1,6 @@
 extends CanvasLayer
 ## F1 controla el turno. F3 conserva la telemetría al volver al juego.
 const Escenas = preload("res://escenas_dev.gd")
-const DesvioDev = preload("res://medicion/desvio_dev.gd")
 const DiasDev = preload("res://medicion/dias_dev.gd")
 const Tramos = preload("res://tramos.gd")
 const TINTA := Color("#10171af7")
@@ -20,16 +19,13 @@ var estado: Label
 var paginas: Array[Control] = []
 var pestanas: Array[Button] = []
 var destinos: Array[Button] = []
-var corregida := true
-var patrulla := true
 ## «Ahora no»: las decisiones ya tomadas al llegar al salto (DiasDev.PERFILES).
 var perfil := "mixto"
 var informe_trama: Label
 var botones_decision := {}
 var velocidades: Array[Button] = []
 var saltar: Button
-var boton_flecha: Button
-var boton_patrulla: Button
+var boton_perfil: Button
 var aviso: Label
 var informe_mate: Label
 var informe_tareas: Label
@@ -80,13 +76,8 @@ func montar(juego):
 		marcas.visible = salto.marcas
 		Engine.time_scale = salto.ritmo
 		var anteriores := eventos.duplicate()
-		corregida = salto.get("corregida", true)
-		patrulla = salto.get("patrulla", true)
 		perfil = salto.get("perfil", "mixto")
-		if j.heredada:
-			DesvioDev.iniciar(j, elegida, corregida, patrulla)
-		else:
-			DiasDev.iniciar(j, elegida, perfil)
+		DiasDev.iniciar(j, elegida, perfil)
 		eventos = anteriores
 		anotar("Salto  /  " + lista()[elegida][2])
 		actualizar()
@@ -173,7 +164,7 @@ func abrir():
 		objetivo.text = j.desvio.meta() if j.desvio.activo else "Exploración libre"
 	panel.show()
 	get_tree().paused = true
-	elegida = saltos().indice(j.desvio) if j.desvio.activo else 0
+	elegida = DiasDev.indice(j.desvio) if j.desvio.activo else 0
 	cambiar_pagina(pagina)
 	actualizar()
 
@@ -228,18 +219,9 @@ func etapa() -> String:
 
 
 func estado_ruta() -> String:
-	if not j.heredada:
-		return (
-			"%s   ·   %s   ·   Enfrenta %d de 6"
-			% [j.desvio.paso, Tramos.DIAS[j.desvio.dia], j.desvio.conciencia.enfrenta()]
-		)
 	return (
-		"%s   ·   Flecha %s   ·   Patrulla %s"
-		% [
-			j.desvio.paso,
-			"✓" if j.desvio.ruta.corregido else "—",
-			"sí" if j.desvio.datos.get("patrulla", false) else "no"
-		]
+		"%s   ·   %s   ·   Enfrenta %d de 6"
+		% [j.desvio.paso, Tramos.DIAS[j.desvio.dia], j.desvio.conciencia.enfrenta()]
 	)
 
 
@@ -309,18 +291,9 @@ func actualizar():
 	if pagina == 0:
 		var filas := lista()
 		for i in destinos.size():
-			var hora: String = j.desvio.HORAS[filas[i][0]] if j.heredada else Tramos.rasgo(filas[i][0], "hora")
-			destinos[i].text = hora + "   " + filas[i][2]
+			destinos[i].text = Tramos.rasgo(filas[i][0], "hora") + "   " + filas[i][2]
 			marcar(destinos[i], i == elegida)
-		if j.heredada:
-			boton_flecha.text = "Flecha corregida   " + ("Sí" if corregida else "No")
-			boton_patrulla.text = "Patrulla   " + ("Sí" if patrulla else "No")
-			boton_flecha.disabled = elegida < 13
-			boton_patrulla.disabled = elegida < 17
-			boton_patrulla.tooltip_text = "Nico ya pidió ayuda desde la cabina."
-		else:
-			boton_flecha.text = "Perfil   " + perfil
-			boton_patrulla.hide()
+		boton_perfil.text = "Perfil   " + perfil
 		saltar.disabled = not j.afueras
 		saltar.text = "Ir a  " + destinos[elegida].text
 	elif pagina == 1:
@@ -382,23 +355,16 @@ func cambiar_pagina(i: int):
 	actualizar()
 
 
-## Los saltos de la campaña que corre: los de El Desvío o los de «Ahora no».
-func saltos():
-	return DesvioDev if j.heredada else DiasDev
-
-
 func lista() -> Array:
-	return saltos().ESCENAS
+	return DiasDev.ESCENAS
 
 
 func trama_activa() -> bool:
-	return not j.heredada and j.desvio.activo
+	return j.desvio.activo
 
 
 ## Pestaña Trama: dónde está la campaña, lo decidido y lo que eso deja decir en la confesión.
 func trama() -> String:
-	if j.heredada:
-		return "La pestaña es de «Ahora no».\nArrancá con MADRUGADA_CAMPANA=dias."
 	if not j.desvio.activo:
 		return "Sin campaña en curso."
 	var d = j.desvio
@@ -485,8 +451,6 @@ func salto():
 		META,
 		{
 			"indice": elegida,
-			"corregida": corregida,
-			"patrulla": patrulla,
 			"perfil": perfil,
 			"log": eventos,
 			"visor": visor.visible,
@@ -505,7 +469,7 @@ func viaje(sitio: String):
 	if not h.ensayo and h.activo:
 		h.ensayo = true
 	if j.desvio.activo:
-		saltos().mover(j, sitio)
+		DiasDev.mover(j, sitio)
 	else:
 		Escenas.mover(j, sitio)
 	anotar("Mover  /  " + sitio)
@@ -621,34 +585,20 @@ func construir():
 		pestanas[i].add_theme_font_size_override("font_size", 11)
 		paginas.append(fondo(p, 20, 123, 428, 381, Color.TRANSPARENT))
 	var s := paginas[0]
-	texto(s, "El Desvío" if j.heredada else "Ahora no", 0, 0, 428, 26, 14)
+	texto(s, "Ahora no", 0, 0, 428, 26, 14)
 	for i in lista().size():
 		var info: Array = lista()[i]
 		destinos.append(boton(s, info[1] + "   " + info[2], i % 2 * 218, 30 + (i / 2) * 20, 210, 19, elegir.bind(i)))
-	boton_flecha = boton(
+	boton_perfil = boton(
 		s,
 		"",
 		0,
 		274,
-		210,
+		428,
 		31,
 		func():
-			if j.heredada:
-				corregida = not corregida
-			else:
-				var nombres: Array = DiasDev.PERFILES.keys()
-				perfil = nombres[(nombres.find(perfil) + 1) % nombres.size()]
-			actualizar()
-	)
-	boton_patrulla = boton(
-		s,
-		"",
-		218,
-		274,
-		210,
-		31,
-		func():
-			patrulla = not patrulla
+			var nombres: Array = DiasDev.PERFILES.keys()
+			perfil = nombres[(nombres.find(perfil) + 1) % nombres.size()]
 			actualizar()
 	)
 	saltar = boton(s, "", 0, 312, 428, 36, salto)

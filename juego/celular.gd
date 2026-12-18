@@ -1,18 +1,12 @@
 extends Control
-## El Nokio de prepago de Nico. La bandeja es local y se conserva al perder la red.
-## Pantalla monocroma: mensajes, agenda, perdidas, linterna, tono y la viborita. La señal depende
-## de dónde está Nico (de día ya se aprende que en la cantera no agarra) y de noche no hay.
+## El Nokio de prepago de Nico: el aparato. Pantalla monocroma con mensajes, agenda, perdidas, linterna,
+## tono y la viborita. La bandeja, la agenda, las llamadas y la señal por lugar las trae el paquete del
+## Nokio.
 const Copy = preload("res://copy.gd")
 const LETRA = preload("res://fuentes/Cousine-Bold.ttf")
 const TINTA := Color("182923")
 const LCD := Color("bad093")
 const APAGADO := Color("899b77")
-## La antena de la compañía está para el lado del pueblo. Más lejos, menos rayitas.
-const ANTENA := Vector3(75, 0, 80)
-const POR_RAYA := 45.0
-## Pasando la tranquera la cantera es un pozo: ni una rayita, ni de día.
-const POZO_X := 112.0
-const CANTERA_X := 95.0
 const TONOS := ["nokio_tono", "nokio_tono2", "nokio_vibra"]
 ## Pantalla de la viborita: celdas de 10 px dentro del LCD.
 const GRILLA := Vector2(452, 128)
@@ -29,8 +23,6 @@ var primera := 0
 var actual := 0
 var aviso := ""
 var volver_a := "menu"
-var tiempo := 0.
-var ultima := ""
 var zonas := []
 var lineas := []
 var tecla := ""
@@ -69,72 +61,36 @@ func montar(juego):
 	j.nico.cam.add_child(luz)
 
 
+## La agenda. La nueva la trae el paquete del Nokio: hasta entonces, sólo la madre y Sergio.
 func contactos() -> Array:
-	# «Ahora no»: la agenda nueva la trae el paquete del Nokio. Hasta entonces, sólo la madre y Sergio.
-	if not j.heredada:
-		return [Copy.t("movi.mama"), Copy.t("movi.sergio")]
-	return [Copy.t("movi.mama"), Copy.t("movi.rocio"), Copy.t("movi.hermana"), Copy.t("movi.sergio")]
+	return [Copy.t("movi.mama"), Copy.t("movi.sergio")]
 
 
-## Quien firma un mensaje. Los que no están en la agenda los nombra el pasado de Nico (pasado.gd).
+## Quien firma un mensaje.
 func remitente(i: int) -> String:
-	var gente := contactos()
-	return gente[i] if i < gente.size() or not j.heredada or not d.pasado else d.pasado.remitente(i)
+	return contactos()[i]
 
 
+## La bandeja: [remitente, hora, texto, respuestas]. La que lleva ids estables la trae el paquete del Nokio:
+## hasta entonces, vacía.
 func mensajes() -> Array:
-	# «Ahora no»: la bandeja con ids estables la trae el paquete del Nokio. Hasta entonces, vacía.
-	if not j.heredada:
-		return []
-	var etapa: int = d.HORAS.keys().find(d.fase)
-	var tarde: int = d.HORAS.keys().find("turno")
-	var lista := [
-		[1, "09:18", Copy.t("movi.taller"), [Copy.t("movi.herramientas"), Copy.t("movi.buscar")]],
-		[0, "10:37", Copy.t("mensaje_mama.revista"), [Copy.t("movi.revista"), Copy.t("movi.bici")]]
-	]
-	if etapa >= tarde:
-		lista.append([2, "16:20", Copy.t("movi.hermana_micro"), [Copy.t("movi.ventilador"), Copy.t("movi.micro")]])
-	if etapa >= d.HORAS.keys().find("matrimonio"):
-		lista.append(
-			[
-				0,
-				"21:35",
-				Copy.t("movi.promesa") if d.datos.get("promesa_mama", false) else Copy.t("movi.lluvia"),
-				[Copy.t("movi.espero"), Copy.t("movi.quedo")]
-			]
-		)
-	if d.fase == "amanecer":
-		lista.append([0, "06:14", Copy.t("movi.amanecer"), [Copy.t("movi.bien")]])
-	if d.pasado:
-		lista = d.pasado.mensajes(lista)
-	return lista
+	return []
 
 
-## Rayitas de señal, de 0 a 4. De noche la antena de la ruta no llega a la estación ni a la cantera.
+## Rayitas de señal, de 0 a 4. La estación tiene dos a toda hora: la señal por lugar es del paquete del
+## Nokio.
 func senal() -> int:
-	# «Ahora no»: la estación tiene dos rayitas a toda hora (la señal por lugar es del paquete del Nokio).
-	if d and not j.heredada:
-		return 2
-	if not d or d.fase in d.NOCHE:
-		return 0
-	var p: Vector3 = j.nico.global_position
-	if p.x > POZO_X:
-		return 0
-	var rayas := 4 - int(Vector2(p.x - ANTENA.x, p.z - ANTENA.z).length() / POR_RAYA)
-	if p.x > CANTERA_X:
-		rayas -= 2
-	return clampi(rayas, 0, 4)
+	return 2 if d else 0
 
 
-## Carga de 0 a 1. Amaneció al 96 % y baja con las horas; la linterna y la viborita la gastan más.
-## Nunca se apaga: a las seis de la mañana todavía tiene que entrar el aviso de la compañía.
+## Carga de 0 a 1. Cada día empieza a las 18:00 con la carga llena y baja con las horas; la linterna y la
+## viborita la gastan más. Nunca se apaga.
 func bateria() -> float:
-	# El Desvío arranca a las 10:37; en «Ahora no» cada día empieza a las 18:00 con la carga llena.
-	var desde := posmod(int(d.h.minutos) - (637 if j.heredada else 1080), 1440)
+	var desde := posmod(int(d.h.minutos) - 1080, 1440)
 	return clampf(.96 - desde / 1440. * .9 - float(d.datos.get("nokio_gasto", 0.)) * .0006, .05, 1.)
 
 
-## Lo que suena al entrar una llamada, según el tono elegido. pasado.gd lo pide en cada toque.
+## Lo que suena al entrar una llamada, según el tono elegido.
 func timbre():
 	j.sonido.cuerpo(TONOS[clampi(int(d.datos.get("nokio_tono", 0)), 0, TONOS.size() - 1)])
 	j.hud.rotular("celular")
@@ -167,46 +123,14 @@ func _process(dt: float):
 		queue_redraw()
 
 
-func aviso_pendiente(dt):
-	# Los avisos de mensaje por tramo son de El Desvío.
-	if not j.heredada:
-		return
-	if d.fase != ultima:
-		tiempo = 0.
-		ultima = d.fase
-	tiempo += dt
-	# La primera vez que se queda sin señal de día, Nico se da cuenta. De noche ya lo sabe.
-	if senal() == 0 and d.fase not in d.NOCHE and not d.datos.has("nokio_sin_senal") and j.hud.tiempo <= 0:
-		d.datos.nokio_sin_senal = true
-		j.hud.aviso(Copy.t("movi.sin_senal_dia"), 6.)
-		return
-	if tiempo < 7. or j.hud.tiempo > 0 or d.aviso_pendiente or d.despedida != "" or senal() == 0:
-		return
-	var perdida: bool = d.fase == "clio"
-	if not perdida and d.fase not in ["manana", "turno", "matrimonio", "amanecer"]:
-		return
-	var id := "aviso_" + ultima
-	var n := mensajes().size() - 1
-	if d.datos.has(id) or (not perdida and d.datos.has("leido_" + str(n))):
-		return
-	d.datos[id] = true
-	j.sonido.play_fx("sms", j.nico.cam.global_position)
-	j.hud.aviso(
-		Copy.t("movi.perdida") if perdida else Copy.t("movi.avisar", {"nombre": remitente(mensajes()[n][0])}), 6.
-	)
-	d.guardar()
-
-
+## Siempre abre en el menú: no salta solo al último mensaje.
 func abrir():
 	j.ver("sms", "", "")
 	j.hud.volver.hide()
 	j.historia.cursor(true)
 	actual = mensajes().size() - 1
 	show()
-	if actual >= 0 and not d.datos.has("leido_" + str(actual)):
-		_cambiar("leer")
-	else:
-		_cambiar("menu")
+	_cambiar("menu")
 	position.y = 45.
 	create_tween().tween_property(self, "position:y", 0., .15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
@@ -254,13 +178,9 @@ func _cambiar(pagina: String):
 					)
 			tecla = Copy.t("movi.leer")
 		"agenda", "historial":
+			# El historial de llamadas lo llena el paquete del Nokio.
 			if modo == "agenda":
 				lineas = gente
-			else:
-				if j.heredada and d.HORAS.keys().find(d.fase) >= d.HORAS.keys().find("clio"):
-					lineas.append([gente[0] + "  22:13", "mama"])
-				if j.heredada and d.pasado:
-					lineas.append_array(d.pasado.perdidas())
 			tecla = Copy.t("movi.llamar")
 		"tono":
 			var elegido := int(d.datos.get("nokio_tono", 0))
@@ -342,27 +262,12 @@ func _aceptar():
 					volver_a = "leer"
 			elif modo == "responder":
 				d.datos["envio_" + str(actual)] = [seleccion, j.hud.reloj.text]
-				if mensajes()[actual][0] == 0:
-					d.datos.aviso_mama = true
 				volver_a = "salida"
 				aviso = Copy.t("movi.enviado")
 				j.sonido.cuerpo("clic")
 				d.guardar()
-			elif modo == "historial" and lineas[seleccion][1] != "mama":
-				aviso = d.pasado.devolver(lineas[seleccion][1])
-				j.sonido.cuerpo("clic")
 			else:
-				if modo == "historial":
-					seleccion = 0
-				aviso = [
-					Copy.t("movi.llamar_mama"),
-					Copy.t("movi.llamar_rocio"),
-					Copy.t("movi.llamar_vero"),
-					Copy.t("movi.llamar_sergio")
-				][seleccion]
-				if seleccion == 0:
-					d.datos.llamo_mama = true
-					d.guardar()
+				aviso = [Copy.t("movi.llamar_mama"), Copy.t("movi.llamar_sergio")][seleccion]
 				j.sonido.cuerpo("clic")
 			_cambiar("aviso")
 

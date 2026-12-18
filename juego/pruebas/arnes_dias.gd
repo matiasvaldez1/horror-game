@@ -1,16 +1,11 @@
 extends "res://pruebas/arnes.gd"
-## Arnés de las pruebas de «Ahora no»: fija la campaña nueva mientras conviven los dos directores y trae
-## lo que comparten los saltos por día, el guardado y el jugador despistado. No es una prueba.
+## Arnés de las pruebas de la campaña: trae lo que comparten los saltos por día, el guardado y el jugador
+## despistado. No es una prueba.
 const DiasDev = preload("res://medicion/dias_dev.gd")
 const Tramos = preload("res://tramos.gd")
 const Escenas = preload("res://escenas_dev.gd")
 ## Paso del reloj de las simulaciones largas.
 const PASO := 1.0 / 10.0
-
-
-func _initialize():
-	set_meta(&"tn_campana", "dias")
-	super()
 
 
 ## El reloj del juego (turno.tick) a paso largo: lo registrado corre igual que en una partida.

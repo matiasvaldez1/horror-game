@@ -202,103 +202,10 @@ func entrada(event: InputEvent) -> bool:
 	return false
 
 
-## De lo más reciente a lo más viejo. La hora es la del tramo, no la hora actual.
-## No mostrar conclusiones de otros recorridos ni de objetos no inspeccionados.
+## Los renglones de la hoja Personal, del más nuevo al más viejo: [hora, texto]. Los arma el director con
+## lo que anotó cada día.
 static func apuntes(d) -> Array:
-	# «Ahora no»: los renglones los arma el director con lo que anotó cada día.
-	if not d.j.heredada:
-		return d.apuntes()
-	var a := [[Copy.t("libreta.margen"), Copy.t("libreta.casa")]]
-	var h: Dictionary = d.HORAS
-	var x: Dictionary = d.datos
-	if d.paso == "sobre" or d.paso == "elvira" or d.fase != "manana":
-		a.append([h.manana, Copy.t("libreta.sobre")])
-	if d.fase != "manana":
-		a.append([h.pueblo, Copy.t("libreta.familia")])
-	if x.has("pregunto_chata"):
-		a.append([h.pueblo, Copy.t("libreta.fotos_chata") if x.pregunto_chata else Copy.t("libreta.fotos_club")])
-	if x.get("cabina", false):
-		a.append([h.pueblo, Copy.t("libreta.cabina")])
-	if x.get("almorzo", false):
-		a.append([h.regreso, Copy.t("libreta.almuerzo")])
-	if x.get("promesa_mama", false):
-		a.append([h.regreso, Copy.t("libreta.promesa")])
-	if x.has("libro"):
-		a.append([h.regreso, Copy.t("libreta.libro")])
-	if h.keys().find(d.fase) >= h.keys().find("turno"):
-		a.append([h.turno, Copy.t("libreta.turno")])
-	if d.j.tareas.hecho.trapear:
-		a.append([h.turno, Copy.t("libreta.trapo")])
-	if x.get("repuesto", false):
-		a.append([h.vial, Copy.t("libreta.mariposa")])
-	if x.get("verifico", false):
-		a.append(["*", Copy.t("libreta.consulta")])
-	if x.has("solo"):
-		a.append([h.cartel, Copy.t("libreta.solo") if x.solo else Copy.t("libreta.dos")])
-	if x.get("anotada", false):
-		a.append([h.relevo, Copy.t("libreta.chata")])
-	if x.has("familia"):
-		a.append([h.familia, Copy.t("libreta.familia_auto")])
-	if x.has("matrimonio"):
-		a.append([h.matrimonio, Copy.t("libreta.oscar")])
-	if x.get("nombre", false):
-		a.append([h.clio, Copy.t("libreta.mariana")])
-	if x.has("ruben") or d.paso in ["registro", "camara", "volver_parte", "volver_ruben"]:
-		a.append([h.ruben, Copy.t("libreta.ruben")])
-	if x.get("cinta", false):
-		a.append([h.ruben, Copy.t("libreta.cinta") if d.vio_bici() else Copy.t("libreta.cinta_anterior")])
-	if d.ruta and d.ruta.corregido:
-		a.append(["*", Copy.t("libreta.corregido")])
-	if d.ruta and d.ruta.recogido:
-		a.append([h.buscar, Copy.t("libreta.delfin")])
-	if x.get("patrulla", false):
-		a.append(["*", Copy.t("libreta.patrulla")])
-	if x.get("testigo", false):
-		a.append([h.aviso, Copy.t("libreta.testigo")])
-	if d.fase == "amanecer":
-		a.append([h.amanecer, Copy.t("libreta.amanecer")])
-	# El aviso se puede leer en cualquier visita, incluso pasada la medianoche.
-	if x.has("feria_dia"):
-		_intercalar(a, x.feria_dia, Copy.t("cruce.aviso_dia"))
-	if x.has("feria_noche"):
-		_intercalar(
-			a, x.feria_noche, Copy.t("cruce.aviso_cambiado") if x.has("feria_dia") else Copy.t("cruce.aviso_chapa")
-		)
-	if d.pasado:
-		for nota in d.pasado.notas():
-			if nota[0] == "*":
-				a.append(nota)
-			else:
-				_intercalar(a, nota[0], nota[1])
-	if d.ambiente:
-		for nota in d.ambiente.espontaneos.notas():
-			_intercalar(a, nota[0], nota[1])
-	if d.vida:
-		for nota in d.vida.rutinas.notas():
-			if nota[0] == "*":
-				a.append(nota)
-			else:
-				_intercalar(a, nota[0], nota[1])
-	if d.j.afueras and d.j.afueras.laguna:
-		for nota in d.j.afueras.laguna.notas():
-			_intercalar(a, nota[0], nota[1])
-	a.reverse()
-	return a
-
-
-static func _minutos_turno(hora: String) -> int:
-	# El turno empieza a las diez y termina a la mañana siguiente.
-	return posmod(int(hora.left(2)) - 10, 24) * 60 + int(hora.right(2))
-
-
-static func _intercalar(notas: Array, hora: String, texto: String):
-	var instante := _minutos_turno(hora)
-	for i in range(1, notas.size()):
-		var marca: String = notas[i][0]
-		if marca != "*" and _minutos_turno(marca) > instante:
-			notas.insert(i, [hora, texto])
-			return
-	notas.append([hora, texto])
+	return d.apuntes()
 
 
 func _pendientes(contenido: String) -> Array:
@@ -443,9 +350,7 @@ func _surtidor():
 func _contenido():
 	var personal := solapa in [1, 3]
 	var h: String = j.hud.reloj.text
-	var hoy: String = j.desvio.fecha() if not j.heredada else "14/11/06"
-	if j.heredada and (j.desvio.fase in j.desvio.NOCHE or j.desvio.fase == "amanecer"):
-		hoy = "15/11/06"
+	var hoy: String = j.desvio.fecha()
 	var titulo := Copy.t("libreta.apunte") if solapa == 1 else Copy.t("libreta.pendientes")
 	if solapa == 3:
 		titulo = Copy.t("libreta.conversaciones")

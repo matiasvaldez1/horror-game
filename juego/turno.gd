@@ -32,10 +32,8 @@ var mundo := Node3D.new()
 var hud = preload("res://hud.gd").new()
 var celular
 var libreta
-## La campaña que corre mientras conviven los dos directores: true es El Desvío (desvio.gd) y false,
-## «Ahora no» (dias.gd). Lo que sólo vale para la vieja pregunta por j.heredada; se va con ella.
-var heredada: bool = campana() == "desvio"
-var desvio = (preload("res://desvio.gd") if heredada else preload("res://dias.gd")).new()
+## El director de la campaña «Ahora no» (dias.gd). Conserva el nombre que ya usan los demás sistemas.
+var desvio = preload("res://dias.gd").new()
 var historia = preload("res://episodio.gd").new()
 var ui = preload("res://pantallas.gd").new()
 var gente = preload("res://personas.gd").new()
@@ -292,19 +290,6 @@ func _ready():
 		dev = load("res://dev.gd").new()
 		add_child(dev)
 		dev.montar(self)
-
-
-## Qué campaña corre: "desvio" o "dias". Manda la marca tn_campana del árbol (la ponen las pruebas antes de
-## cargar la escena); si no hay, la variable de entorno MADRUGADA_CAMPANA; si no, CAMPANA.
-const CAMPANA := "desvio"
-
-
-static func campana() -> String:
-	var arbol := Engine.get_main_loop()
-	var cual: String = OS.get_environment("MADRUGADA_CAMPANA") if OS.is_debug_build() else ""
-	if arbol and arbol.has_meta(&"tn_campana"):
-		cual = arbol.get_meta(&"tn_campana")
-	return cual if cual in ["desvio", "dias"] else CAMPANA
 
 
 ## Las cámaras que muestran lo que ve Nico: la suya y la de las charlas. Son las únicas que dibujan la
@@ -826,21 +811,6 @@ func _input(event):
 		celular.entrada(event)
 		get_viewport().set_input_as_handled()
 		return
-	if heredada and desvio.activo and lectura == "monitor" and desvio.paso != "presion" and desvio.hay_cinta():
-		var rueda: bool = (
-			event is InputEventMouseButton
-			and event.pressed
-			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
-		)
-		if rueda or (tecla and event.keycode in [KEY_R, KEY_LEFT, KEY_RIGHT]):
-			if rueda:
-				desvio.mover_cinta(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
-			elif event.keycode == KEY_R:
-				desvio.mostrar_monitor(not desvio.cinta_en_pantalla)
-			else:
-				desvio.mover_cinta(-1 if event.keycode == KEY_LEFT else 1)
-			get_viewport().set_input_as_handled()
-			return
 	if libreta.entrada(event):
 		get_viewport().set_input_as_handled()
 		return
