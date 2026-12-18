@@ -648,7 +648,13 @@ func _areas() -> void:
 	var cajon := Vector3(MUELLE_X, PISO, fin - .8)
 	_area_cajon = g.action(raiz, cajon + Vector3(0, .45, 0), Vector3(.7, .9, .6), ASIENTO, Copy.t("laguna.sentarse"))
 	j.descanso.sumar(ASIENTO, cajon, PI, 1.12, -.24, _area_cajon)
-	_area_agua = g.action(raiz, Vector3(MUELLE_X, PISO + 1.2, fin + .9), Vector3(4.2, 3.6, 1.8), "laguna_agua", "")
+	_area_agua = g.action(
+		raiz,
+		Vector3(MUELLE_X, PISO + 1.2, fin + .9),
+		Vector3(4.2, 3.6, 1.8),
+		"laguna_agua",
+		Copy.t("laguna.mirar_agua")
+	)
 	g.action(
 		raiz, REPOSERA + Vector3(0, .5, 0), Vector3(1.2, 1.0, 1.2), "laguna_reposera", Copy.t("laguna.reposera.accion")
 	)
@@ -755,7 +761,7 @@ func _usar_agua() -> void:
 ## El prompt del agua delante del cajón, según cómo va la pesca.
 func _rotulo_agua() -> String:
 	if j.descanso.silla != ASIENTO:
-		return ""
+		return Copy.t("laguna.mirar_agua")
 	match fase:
 		"":
 			return Copy.t("laguna.tirar") if cana == "mano" else Copy.t("laguna.mirar_agua")
