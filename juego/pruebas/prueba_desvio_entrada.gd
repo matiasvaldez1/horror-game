@@ -42,7 +42,7 @@ func entrar():
 	var n = j.nico
 	await physics_frame
 	for i in 40:
-		n._desplazar(1./60., Vector3.FORWARD, 2.04)
+		n._desplazar(1. / 60., Vector3.FORWARD, 2.04)
 	j.blanco = n.apuntar()
 	ver(j.blanco != null and j.blanco.get_meta("id", "") == "frente", "un paso hacia la puerta")
 	if not j.blanco or j.blanco.get_meta("id", "") != "frente":

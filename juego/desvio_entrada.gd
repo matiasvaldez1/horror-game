@@ -70,7 +70,7 @@ func avanzar(dt: float) -> bool:
 		j.gente.ocultar("nico")
 	j.descanso.ultima_pitada(t - CORTE, dt)
 	if antes < 10.75 and t >= 10.75:
-		j.sonido.play_fx("nudillos", Vector3(-1.4, 1.53, -4.))
+		j.sonido.play_fx("nudillos", Vector3(1.4, 1.53, -4.))
 	if antes < 11.23 and t >= 11.23:
 		j.sonido.voz("diego")
 		j.gente.murmurar("sergio", Copy.t("encargo.sergio_llama"))

@@ -3,7 +3,7 @@
 Desde la raíz, `python3 herramientas/verificar_demo.py` corre la regresión completa con Godot en modo headless. Para repetir sólo las incorporaciones de esta versión usá
 
 ```sh
-python3 herramientas/verificar_demo.py --solo prueba_desvio prueba_desvio_indicios prueba_desvio_lectura prueba_desvio_retiro prueba_desvio_alcance prueba_desvio_barrio prueba_desvio_casa prueba_celular prueba_libreta prueba_memoria_barrio prueba_feria prueba_perro_entorno prueba_paisaje prueba_tareas prueba_ventanilla prueba_desvio_luz
+python3 herramientas/verificar_demo.py --solo prueba_desvio prueba_desvio_indicios prueba_desvio_lectura prueba_desvio_retiro prueba_desvio_alcance prueba_desvio_barrio prueba_desvio_casa prueba_celular prueba_libreta prueba_memoria_barrio prueba_feria prueba_perro_entorno prueba_paisaje prueba_tareas prueba_ventanilla prueba_interior prueba_desvio_luz
 ```
 
 ## Recorrido de la 2.9.0
@@ -29,15 +29,44 @@ Elegí **Empezar** para ver el episodio. La exploración libre deja afuera las v
 - Abrí el celular con **C**, contestá el mensaje de mamá, salí y continuá. Entrá a Enviados. Después de las doce de la noche, el historial se puede consultar aun sin señal.
 - En Los Talas, escuchá la chata y hablá con Aníbal al detenerse. Revisá el frasco de miel, probá la picada, dales maíz a las gallinas y volvé a hablar con el abuelo después de jugar con el nieto.
 - Después de la cabina, entrá a la casa frente a la plaza antes de volver a la estación. Probá otra vuelta sin almorzar. Compará las anotaciones personales, el mensaje de las 21:35 y el epílogo.
-- Probá las guías encendidas y apagadas. Mojá el trapeador, limpiá, medí ambos tanques en distinto orden y retomá a mitad del trabajo. Usá la planilla azul para pasar las medidas.
+- Probá las guías encendidas y apagadas. Mojá el trapeador, limpiá, medí ambos tanques en distinto orden y retomá a mitad del trabajo. Usá la planilla azul para pasar las medidas. Con un solo tanque medido, el objetivo tiene que nombrar el que falta; quieto un minuto y medio, Sergio dice dónde están las tapas.
+- **00:13.** Enderezá la flecha sin mirar el barro: la noche sigue igual y las huellas quedan como opcionales en Pendientes. Volvé al playón con el auto parado en el dos, descolgá la planilla roja y salí: el auto ya no está y no se oyó el motor. Revisá la cámara, después tomá un mate, un café, una birra, agua o un pucho afuera. Repetí sin tocar nada: quedate mirando el auto (se va rodando sin luces) y, en otra vuelta, no vuelvas del cruce. En todos los casos el fijo suena antes de los siete minutos.
+- Corré `python3 herramientas/verificar_demo.py --solo prueba_trabas`: recorre cada tramo con alguien que no hace nada, se va lejos o toca todo lo que tiene cerca, y falla si un objetivo queda vacío o pasan más de 100 segundos sin pista.
 - Desde el mismo lugar compará la tarde, la tormenta y el asedio. El efecto de cinta debe dejar legibles los textos. Controlá que el perro no tape diálogos ni repita el quejido en cada relámpago.
 
 ## Libreta, barrio y cámara
 
-- Abrí la libreta con **Tab**. Cambiá entre pendientes y notas personales con **←** y **→**. Abrí el mapa con **M**. Con letra muy grande, comprobá que la última línea siga dentro del papel.
+- Abrí la libreta con **Tab**. Recorré las cuatro hojas con **←** y **→**: Pendientes, Personal, Mapa y Conversaciones. Abrí el mapa con **M**. Con letra muy grande, comprobá que la última línea siga dentro del papel.
+- **Conversaciones.** Antes de hablar con nadie la hoja lo dice. Después de Sergio y Elvira tiene que haber una línea por charla (no cada frase), con la hora y el nombre, la más nueva arriba. Con **E** (o un clic en «Quién») se lee de a una persona; en las otras hojas E sigue cerrando la libreta.
+
+## El Nokio
+
+- Abrí el celular con **C** y bajá hasta el final del menú: la lista se corre y aparece la barra. Prendé la **linterna**, cerrá el teléfono y caminá de noche por el playón; volvé a abrirlo para apagarla. La batería baja con las horas y más rápido con la linterna, pero a las 06:14 sigue viva.
+- **Señal.** En el pueblo hay cuatro rayitas; en la estación, dos. De día, andá a la cantera y pasá la tranquera: Nico piensa que ahí no agarra y el aviso de un mensaje espera a que vuelva la señal. Contestar o llamar sin rayitas falla igual que de noche.
+- **Tono.** Elegí «Sólo vibrar» en Tono y esperá la llamada del privado a las 12:00. Repetí sin señal en la cantera: el privado no suena hasta volver.
+- **Viborita.** Jugá con flechas o con 2, 4, 6 y 8. No puede darse vuelta sobre sí misma. Al chocar guarda el récord; **E** empieza otra, clic derecho vuelve al menú y **C** guarda el teléfono.
+- `python3 herramientas/verificar_demo.py --solo prueba_nokio` hace las dos vueltas: la de quien usa todo y la de quien se queda sin señal, deja sonar el teléfono y juega a la viborita.
 - Camino al kiosco, leé los pedidos de miel, el menú de picadas y los avisos de FM Pampa Adentro. El objetivo tiene que seguir siendo llevar las fotos. Volvé de noche a la puerta del club para hablar con Tito.
-- Después de hablar con Rubén, consultá el libro rojo y el monitor de la caja. Repetí en orden inverso. Al abrir la cinta tiene que aparecer el surtidor a las 17:15. Cambiá de toma con las flechas o la rueda. Usá **R** para pasar al vivo y regresar a la misma toma. Cerrá y reabrí el monitor. La ventanilla debe habilitarse recién después de revisar el libro y las dos imágenes de la mañana.
+- Después de hablar con Rubén, consultá la planilla roja colgada detrás de la caja y el monitor de la pared. Repetí en orden inverso. Al abrir la cinta tiene que aparecer el surtidor a las 17:15. Cambiá de toma con las flechas o la rueda. Usá **R** para pasar al vivo y regresar a la misma toma. Cerrá y reabrí el monitor. La ventanilla debe habilitarse recién después de revisar la planilla y las dos imágenes de la mañana.
 - Guardá después de la visita al surtidor 2 y retomá. La grabación debe conservar la camioneta y la patente VDL 731. Si el archivo es anterior a la 2.7 y no tiene imagen, la pista se puede leer igual.
+
+## Vecinos de la 3.0
+
+- A la mañana, entrá al pueblo por la calle del kiosco y quedate en la vereda de enfrente: cuando la chata de Aníbal para en el kiosco, Elvira le discute el precio. En la segunda vuelta acercate a la ventanilla en medio de la discusión: tienen que cambiar de tema y saludarte.
+- Hablá con Cacho en la plaza, a la tarde en la garita y a la noche en el club. Preguntale por el lobo y después hablá con el pibe y con Elvira: los dos tienen algo que decir de Cacho.
+- Después de la cantera, hablale dos veces al cuñado de Elvira. Recién ahí habla de la chata de Beto, y poco.
+
+## La siesta, la laguna y la noche de la 3.0
+
+- **12:00, Mariana en la gomería.** Al volver del pueblo con lo del libro, Mariana está frente a la gomería con la rueda de auxilio. Hablale: tiene que quedar una línea en Conversaciones y, a la noche, saludar a Nico por el nombre. En la segunda vuelta no le hables: a la noche es una clienta más.
+- **14:30, Chiquito.** Después de contarle a Sergio lo de la gomería sale la placa de la siesta. Seguí las pistas (la pelota en el atajo, Raúl, el nieto, el abuelo y Elvira) hasta el alambrado del fondo, pasando el club: los ladridos se callan de golpe al acercarse. Cortá la tanza con el facón, mirando al perro o al poste. Chiquito sale disparando y el turno empieza recién cuando Nico pisa el playón.
+- **El que no sabe.** Repetí sin salir de la estación: a los seis minutos el objetivo se precisa, a los diez Chiquito vuelve solo. Repetí encontrándolo y sin cortar: a los dos minutos la tanza cede. En ningún caso queda trabado.
+- **La laguna.** Por la huella del sur, pasando la tranquera de Los Talas. La caña está en la casilla; la carnada se corta con el facón, en el tarro de al lado. Sentate en el cajón de la punta del muelle, tirá, esperá a que la boya se hunda y recogé. A los pocos lances la línea se engancha en una llave con llavero verde: se lee de cerca y queda en la hoja Personal.
+- **Chiquito desde la laguna.** En la siesta, caminá la orilla norte hasta ver a Chiquito del otro lado del alambrado. Desde ahí no se corta: Nico dice que hay que dar la vuelta por la tranquera. Quedate pescando con Chiquito ya suelto: el turno no empieza hasta que vuelvas.
+- **De noche en el muelle.** Agua quieta, neblina, luz química en la boya y un farol enfrente que se apaga si te acercás. Si suena el Nokio con un privado, atendé sentado: Nico no se levanta ni pierde la línea.
+- **De noche, sin dueño.** Entre el relevo y las 02:00 pasa uno por tramo, distinto en cada partida: el aullido (siempre), una pisada de más en el playón, la llamada muda, el camionero que saluda a «Nicolás», las vacas mirando a espaldas de Nico, el silbido atrás del local, el silencio fumando afuera. Ninguno pisa un diálogo ni llega en el minuto después de ver a Beto. A las 03:12 el campo se calla antes del golpe en el vidrio. En la hoja Personal queda sólo lo que pasó en esa partida.
+- **Menús.** Portada, pausa, Ajustes, créditos y carga: texto sobre el fondo, sin cajas, y la opción elegida con una raya a la izquierda. Dejá la portada quieta 24 segundos: el texto se apaga y queda la estación. Pausá en la siesta: el subtítulo dice las 14:30.
+- `python3 herramientas/verificar_demo.py --solo prueba_siesta prueba_laguna prueba_espontaneos prueba_menu prueba_convivencia` recorre todo esto, con los jugadores que no saben qué hacer incluidos.
 
 ## Dos vueltas para contrastar decisiones
 

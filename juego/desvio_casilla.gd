@@ -156,10 +156,12 @@ func _senda(c: Node3D, ripio: ShaderMaterial):
 	var giro := atan2(rumbo.x, rumbo.z)
 	var lado := Vector3(-rumbo.z, 0, rumbo.x)
 	for x in [-.46, .46]:
-		var camino: MeshInstance3D = g.box(c, (a+b)*.5 + lado * x, Vector3(.43, .007, a.distance_to(b)), MESA, false, 0., giro)
+		var camino: MeshInstance3D = g.box(
+			c, (a + b) * .5 + lado * x, Vector3(.43, .007, a.distance_to(b)), MESA, false, 0., giro
+		)
 		camino.material_override = ripio
 	for i in 7:
-		var pie := a.lerp(b, i / 6.) + lado * (1.12 if i%2 else -1.12)
+		var pie := a.lerp(b, i / 6.) + lado * (1.12 if i % 2 else -1.12)
 		g.box(c, pie + Vector3.UP * .34, Vector3(.09, .74, .09), PERFIL)
 		g.box(c, pie + Vector3.UP * .59, Vector3(.10, .094, .10), "#fcf5d3", false, .77)
 	g.box(c, Vector3(-1.75, .9, -3.4), Vector3(.077, 1.9, .076), PERFIL)
@@ -194,7 +196,12 @@ func _pedregullo() -> AudioStreamWAV:
 
 
 func admite_bici(pie: Vector3) -> bool:
-	return _fase == "buscar" and not j.desvio.datos.get("evidencia", false) and not adentro(pie) and pie.distance_squared_to(CENTRO) < 14. * 14.
+	return (
+		_fase == "buscar"
+		and not j.desvio.datos.get("evidencia", false)
+		and not adentro(pie)
+		and pie.distance_squared_to(CENTRO) < 14. * 14.
+	)
 
 
 func ocupada(pie: Vector3) -> bool:

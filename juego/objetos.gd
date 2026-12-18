@@ -39,6 +39,18 @@ const BOCA_INCLINA := .85
 ## Lo que cabecea y cierra el lente la cámara con el mate en la boca (grados).
 const CABECEO := 4.5
 const CIERRE := 2.0
+## Un vaso, una lata o una botella se toman de otra manera: el pico a los labios y el fondo levantado hacia
+## adelante, y la cabeza un poco para atrás (cabeceo negativo).
+const BOCA_TRAGO := Vector3(0, -.06, -.1)
+const TRAGO_INCLINA := 2.0
+const TRAGO_CABECEO := -3.5
+var _cabeceo := CABECEO
+## Lo recién agarrado viaja desde donde estaba hasta la mano (0 a 1), y lo pesado sube con esfuerzo:
+## `levante` arranca en 1 al agarrar y baja; la pose cae más cuanto más pesa (manos.peso).
+var _toma := 1.0
+var levante := 0.0
+## La mirada que sigue lo pesado: gira un poco detrás de la cámara (solo el giro, no el paso).
+var _giro_suave := Basis.IDENTITY
 var fase := ""
 var _fase_t := 0.0
 var _sostiene := 0.0
@@ -74,7 +86,7 @@ func build(juego):
 	j = juego
 	g = juego.g
 	_azar.seed = 2006
-	# Mostrador: caja en -0,53, monitor en -1,51, radio en -2,47 y café en -3,53.
+	# Mostrador: caja en -0,51 y radio en -2,47. El monitor está en la pared y el café en su estación.
 	var m := 1.014
 	nuevo("birome", "birome", Vector3(-2.02, m, 2.42), "birome", Vector3(.012, .012, .145), "#1d3b9a", .012, "plastico")
 	nuevo(
@@ -90,7 +102,7 @@ func build(juego):
 	nuevo(
 		"calculadora",
 		"calculadora",
-		Vector3(-2.93, m, 2.38),
+		Vector3(-1.58, m, 2.38),
 		"caja",
 		Vector3(.09, .02, .145),
 		"#2a2a2c",
@@ -116,19 +128,9 @@ func build(juego):
 		),
 		"marlbro"
 	)
-	# Exhibidor al lado del freezer, sobre la pared este. Deja libre la diagonal
-	# entre la caja y el depósito. Una bandeja a la cintura, debajo del afiche.
-	var centro := Vector3(4.61, 0, .36)
-	g.box(self, centro + Vector3.UP * .43, Vector3(.49, .86, 1.04), "#445360", true)
-	g.box(self, centro + Vector3.UP * .09, Vector3(.53, .16, 1.08), "#293844")
-	g.box(self, centro + Vector3.UP * .895, Vector3(.58, .07, 1.14), "#beaf8f", true)
-	g.box(self, centro + Vector3(-.276, .775, 0), Vector3(.026, .147, 1.12), "#a2331a")
-	g.label(self, Copy.t("cartel.oferta"), centro + Vector3(-.293, .78, 0), .47, "#ffe9a5", -PI / 2)
-	for lado in [-1, 1]:
-		g.box(self, centro + Vector3(-.291, .775, lado * .4), Vector3(.004, .024, .15), "#f6c95a")
-		g.box(self, centro + Vector3(0, .97, lado * .556), Vector3(.57, .08, .026), "#756250")
-		g.box(self, centro + Vector3(-.252, .408, lado * .435), Vector3(.011, .546, .028), "#596b77")
-	g.box(self, centro + Vector3(.275, .99, 0), Vector3(.026, .12, 1.08), "#8f7757")
+	# Golosinas de la oferta, en la mitad libre de la estación de café (interior.gd ESTACION), al lado del
+	# freezer. La tapa está a .93 del piso, como la de la mesa de ofertas que había antes.
+	var centro: Vector3 = j.local.ESTACION + Vector3(0, 0, -.45)
 	# Cada golosina lleva la marca (parodia) que imprime su etiqueta y le da el nombre.
 	var golosinas := [
 		["alfajor", "unidad_jorgelin", "caja", Vector3(.092, .027, .072), .05, "carton"],
@@ -142,21 +144,20 @@ func build(juego):
 	for i in golosinas.size():
 		var o: Array = golosinas[i]
 		var marca: Dictionary = g.marca(o[1])
-		# Dos filas apoyadas en la madera, con las marcas orientadas al pasillo.
-		var lugar := centro + Vector3(.115 if i >= 4 else -.119, .93, -.397 + (i % 4) * .258)
+		# Dos filas apoyadas en la fórmica, con las marcas orientadas al pasillo.
+		var lugar := centro + Vector3(.115 if i >= 4 else -.119, .93, -.285 + (i % 4) * .19)
 		var producto := nuevo(o[0] + str(i), marca.nombre, lugar, o[2], o[3], marca.color, o[4], o[5])
 		producto.rotation.y -= PI / 2
 		_inicio[producto] = producto.transform
 		_impreso(producto, o[1])
-	# Huecos de las góndolas y frente de la heladera.
+	# Huecos de las góndolas (el quinto lugar del estante de arriba, interior.gd) y frente de la heladera.
 	for z in [-1.401, .392]:
 		for cara in [-1, 1]:
-			var pz: float = z + .408 * cara
 			var lata: String = ["lata_esprait", "lata_fanti"][(cara + 1) / 2]
 			var b := nuevo(
 				"lata_g" + str(z) + str(cara),
 				g.marca(lata).nombre,
-				Vector3(-3.714, 1.212, pz),
+				j.local.lugar_gondola(4, 3, z, cara),
 				"lata",
 				Vector3(.033, .122, .033),
 				g.marca(lata).color,
@@ -389,7 +390,9 @@ func nuevo(
 				# El agua tiene que verse hasta el fondo. El collider es macizo,
 				# pero la chapa tiene pared exterior, interior y labio enrollado.
 				for adentro in [false, true]:
-					var pared: MeshInstance3D = g.cyl(b, Vector3.ZERO, tam.x, tam.y, "#214d85" if adentro else color, 12)
+					var pared: MeshInstance3D = g.cyl(
+						b, Vector3.ZERO, tam.x, tam.y, "#214d85" if adentro else color, 12
+					)
 					var chapa: CylinderMesh = pared.mesh.duplicate()
 					chapa.cap_top = false
 					chapa.flip_faces = adentro
@@ -447,14 +450,7 @@ func nuevo(
 			s.size = Vector3(largo, .07, .26)
 			col.shape = s
 			alto = .07
-			var palo: MeshInstance3D = g.cyl(
-				b,
-				Vector3(.1, 0, 0),
-				.013,
-				largo * .875,
-				color,
-				6
-			)
+			var palo: MeshInstance3D = g.cyl(b, Vector3(.1, 0, 0), .013, largo * .875, color, 6)
 			palo.rotation.z = PI / 2
 			if forma == "escoba":
 				g.box(b, Vector3(-.53, 0, 0), Vector3(.07, .07, .26), "#c0392b")
@@ -532,6 +528,11 @@ func agarrar(b: RigidBody3D):
 		b.collision_mask = 0
 	carga = -1.0
 	_soltar_lejos = 0.0
+	_toma = 0.0
+	levante = 1.0
+	_giro_suave = j.nico.cam.global_basis.orthonormalized()
+	if j.manos:
+		j.manos.al_agarrar(b)
 	j.sonido.play_fx("agarrar", b.global_position)
 
 
@@ -570,10 +571,32 @@ func soltar(con_cuidado := true):
 			get_tree().physics_frame.connect(_derecho_y_apoyado.bind(b), CONNECT_ONE_SHOT)
 		else:
 			# Lo demás baja hasta lo que tiene abajo con el giro que traía: el atado parado que caía
-			# quince centímetros se volcaba de canto y quedaba mirando para otro lado.
+			# quince centímetros se volcaba de canto y quedaba mirando para otro lado. Casi derecho (menos de
+			# 25°), se escuadra sobre la cara que tiene abajo: no queda de canto, temblando.
+			_escuadrar(b)
 			_apoyar(b, false)
 			get_tree().physics_frame.connect(_apoyado.bind(b), CONNECT_ONE_SHOT)
 		j.sonido.play_fx("soltar", b.global_position)
+	if j.manos:
+		j.manos.al_soltar(b, con_cuidado)
+
+
+## Escuadra lo que se deja casi apoyado sobre una cara: el eje que mira más hacia arriba queda vertical y
+## se conserva el rumbo. Torcido de más, se respeta el giro (lo acostado a propósito queda acostado).
+func _escuadrar(b: RigidBody3D):
+	var base := b.global_basis.orthonormalized()
+	var mejor := Vector3.UP
+	var cerca := -1.0
+	for eje: Vector3 in [base.x, base.y, base.z, -base.x, -base.y, -base.z]:
+		if eje.y > cerca:
+			cerca = eje.y
+			mejor = eje
+	if cerca < cos(deg_to_rad(25.0)) or cerca > .9999:
+		return
+	var nueva := Basis(Quaternion(mejor.normalized(), Vector3.UP)) * base
+	if _libre(b, b.global_position + Vector3.UP * .01):
+		b.global_basis = nueva.orthonormalized()
+		b.angular_velocity = Vector3.ZERO
 
 
 ## Las herramientas largas se llevan sin chocar y al soltarlas pueden quedar adentro de un mueble: la física
@@ -806,11 +829,14 @@ func _physics_process(dt: float):
 				_despiertos[b] = true
 	if mano:
 		_despiertos[mano] = true
-	for b: RigidBody3D in _despiertos.keys():
+	# Sin tipo en el recorrido: lo que se liberó mientras estaba despierto (el vasito que va al tacho) no se
+	# puede asignar a una variable tipada y cortaba el paso de física.
+	for n in _despiertos.keys():
 		# Lo que salió de la lista (las bolsas de basura las maneja tareas.gd) no se recorre.
-		if not is_instance_valid(b) or not _inicio.has(b):
-			_despiertos.erase(b)
+		if not is_instance_valid(n) or not _inicio.has(n):
+			_despiertos.erase(n)
 			continue
+		var b: RigidBody3D = n
 		if b.sleeping or b.freeze or not b.visible:
 			_despiertos.erase(b)
 			b.set_meta("v", Vector3.ZERO)
@@ -918,6 +944,10 @@ func _pose_mano() -> Transform3D:
 		var alto := d * tan(deg_to_rad(cam.fov * .5))
 		lado = -alto * .88
 		bajo = alto * .91
+	# Lo pesado cuelga más bajo y al agarrarlo cuesta levantarlo: arranca abajo y sube.
+	if j.manos and not es_mate:
+		var kilos: float = j.manos.peso(mano)
+		bajo += kilos * (.03 + .09 * smoothstep(0.0, 1.0, levante))
 	if _acercamiento > 0.0:
 		var t := smoothstep(0.0, 1.0, _acercamiento)
 		lado *= 1.0 - t
@@ -948,6 +978,10 @@ func _hacia_la_boca(cam: Camera3D, pose: Transform3D) -> Transform3D:
 	var desde := ojo.affine_inverse() * pose
 	var inclina := Basis(Vector3.RIGHT, BOCA_INCLINA) * Basis(Vector3.UP, -PI / 2)
 	var hasta := Transform3D(inclina, BOCA_PUNTA - inclina * PUNTA_BOMBILLA)
+	if is_instance_valid(_sorbo_de) and not _del_mate(_sorbo_de):
+		# El borde de arriba a los labios, el fondo inclinado hacia afuera.
+		inclina = Basis(Vector3.RIGHT, TRAGO_INCLINA)
+		hasta = Transform3D(inclina, BOCA_TRAGO - inclina * Vector3(0, _alto(_sorbo_de) * .5, 0))
 	var q := desde.basis.get_rotation_quaternion().slerp(hasta.basis.get_rotation_quaternion(), sorbo)
 	var lugar := desde.origin.lerp(hasta.origin, sorbo) + Vector3.UP * sin(PI * sorbo) * .03
 	lugar += Vector3(0, sin(_pulso * TAU * .55) * .0018, 0) * sorbo + Vector3(0, .004, .009) * _tiron
@@ -962,6 +996,7 @@ func tomar_sorbo(b: RigidBody3D, sostiene: float, ultimo: bool, al_tocar: Callab
 	fase = "subir"
 	_fase_t = 0.0
 	_sostiene = maxf(sostiene, .2)
+	_cabeceo = CABECEO if _del_mate(b) else TRAGO_CABECEO
 	_ultimo = ultimo
 	_sorbo_de = b
 	_al_tocar = al_tocar
@@ -1060,7 +1095,7 @@ func _animar_sorbo(dt: float):
 func _gesto():
 	var respira := (sin(_pulso * TAU * .55) * .0026 + sin(_pulso * 11.0) * .0007) * sorbo
 	j.nico.gesto = Vector3(
-		-deg_to_rad(CABECEO) * sorbo + respira - .012 * _tiron, sin(_pulso * TAU * .31) * .0015 * sorbo, CIERRE * sorbo
+		-deg_to_rad(_cabeceo) * sorbo + respira - .012 * _tiron, sin(_pulso * TAU * .31) * .0015 * sorbo, CIERRE * sorbo
 	)
 	j.nico.aplicar_gesto()
 
@@ -1090,7 +1125,12 @@ func _vista_para(b: RigidBody3D) -> Node3D:
 	raiz.name = "Vista"
 	b.add_child(raiz)
 	for n in b.get_children():
-		if n is Node3D and n != raiz and not (n is CollisionShape3D or n is AudioStreamPlayer3D) and not n.is_queued_for_deletion():
+		if (
+			n is Node3D
+			and n != raiz
+			and not (n is CollisionShape3D or n is AudioStreamPlayer3D)
+			and not n.is_queued_for_deletion()
+		):
 			n.reparent(raiz, false)
 	b.set_meta(&"vista_mano", raiz)
 	return raiz
@@ -1098,6 +1138,9 @@ func _vista_para(b: RigidBody3D) -> Node3D:
 
 func _process(_dt: float):
 	_acercamiento = move_toward(_acercamiento, 1.0 if mirando else 0.0, _dt * 5.0)
+	_toma = move_toward(_toma, 1.0, _dt / .26)
+	if mano and j.manos:
+		levante = move_toward(levante, 0.0, _dt / lerpf(.3, .95, j.manos.peso(mano)))
 	_animar_sorbo(_dt)
 	_gesto()
 	if _vista_de != mano:
@@ -1109,10 +1152,22 @@ func _process(_dt: float):
 		_vista = _vista_para(mano)
 		_trabado = 0.0
 	var pose := _pose_mano()
+	# Lo pesado se queda un poco atrás cuando se gira la mirada: el giro de la cámara llega con demora.
+	var cam: Camera3D = j.nico.cam
+	var kilos: float = j.manos.peso(mano) if j.manos else 0.0
+	var giro := cam.global_basis.orthonormalized()
+	_giro_suave = _giro_suave.slerp(giro, 1.0 - exp(-_dt * lerpf(40.0, 9.0, kilos))).orthonormalized()
+	if kilos > 0.0 and sorbo == 0.0 and j.ui.modo == "":
+		pose = Transform3D(_giro_suave, cam.global_position) * (cam.global_transform.affine_inverse() * pose)
 	# Apoyado contra algo, la vista va volviendo al cuerpo: si no, se metería en la pared.
 	var meta := 0.0 if mano.get_contact_count() == 0 else 1.0
 	_trabado = move_toward(_trabado, meta, _dt * 8.0)
-	_vista.global_transform = pose.interpolate_with(mano.global_transform, _trabado)
+	pose = pose.interpolate_with(mano.global_transform, _trabado)
+	# Recién agarrado viene desde donde estaba: la mano lo trae, no aparece pegado a la cara.
+	if _toma < 1.0:
+		var sigue := lerpf(1.0 - exp(-_dt * 13.0), 1.0, smoothstep(.65, 1.0, _toma))
+		pose = _vista.global_transform.interpolate_with(pose, sigue)
+	_vista.global_transform = pose
 
 
 func _devolver_vista():

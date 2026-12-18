@@ -55,10 +55,32 @@ func ejecutar(turno) -> bool:
 		var id := str(a.get_meta("id"))
 		if not id.begins_with("af_") and not id.begins_with("ut_"):
 			areas[a.get_meta("id")] = a
-	for id in ["silla_caja","silla_afuera","bici","sobre_fotos","pueblo_timbre","cucha"]:
+	for id in ["silla_caja", "silla_afuera", "bici", "sobre_fotos", "pueblo_timbre", "cucha"]:
 		verificar(areas.has(id), "falta la interacción " + id)
-	var nuevas := ["casa_puerta","casa_foto","casa_tele","casa_ventilador","casa_plato","casa_bolso",
-		"casa_racing","casa_carta","casa_cuaderno","casa_taller","campo_maiz","campo_frasco","campo_tabla"]
+	var nuevas := [
+		"casa_puerta",
+		"casa_foto",
+		"casa_tele",
+		"casa_ventilador",
+		"casa_plato",
+		"casa_bolso",
+		"casa_racing",
+		"casa_carta",
+		"casa_intimacion",
+		"casa_cuaderno",
+		"casa_taller",
+		"campo_maiz",
+		"campo_frasco",
+		"campo_tabla",
+		"enfrente_puerta",
+		"animal_caballo0",
+		"animal_caballo1",
+		"laguna_cana",
+		"laguna_carnada",
+		"laguna_cajon",
+		"laguna_agua",
+		"laguna_reposera"
+	]
 	for id in nuevas:
 		verificar(areas.has(id), "falta la interacción " + id)
 	verificar(areas.size() == 53 + nuevas.size(), "cantidad de interacciones: %d" % areas.size())
@@ -77,8 +99,11 @@ func ejecutar(turno) -> bool:
 	ir(-2.76, 4.0)
 	usar("radio")
 	usar("radio")
-	usar("cafe")
 	ir(2.42, 4.0)
+	ir(2.42, .72)
+	ir(3.6, .72)
+	usar("cafe")
+	ir(2.42, .72)
 	ir(2.42, -.3)
 	ir(0, -.3)
 	ir(-.47, -2.34)
@@ -96,7 +121,8 @@ func ejecutar(turno) -> bool:
 	)
 	juego.mostrador.alternar(1)
 	ir(-1.01, -2.34)
-	ir(-1.01, -2.83)
+	ir(1.2, -2.34)
+	ir(1.2, -2.83)
 	usar("ventana")
 	ir(0, -2.85)
 	await pasar("frente")

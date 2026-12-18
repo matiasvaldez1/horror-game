@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 320 240">
+<!-- Foto de la billetera de Nico: la inauguración del taller de Sarandí, mayo de 2003. El tercio derecho está doblado hacia atrás. -->
+<defs>
+ <radialGradient id="flash" cx=".42" cy=".46" r=".7"><stop stop-color="#fff2cf" stop-opacity=".18"/><stop offset=".6" stop-color="#7a3a1e" stop-opacity=".08"/><stop offset="1" stop-color="#1b0d12" stop-opacity=".6"/></radialGradient>
+ <linearGradient id="pliegue" x2="1"><stop stop-color="#8c8270"/><stop offset=".25" stop-color="#d8d1bf"/><stop offset="1" stop-color="#ebe5d4"/></linearGradient>
+ <linearGradient id="persiana" x2="0" y2="1"><stop stop-color="#8d9296"/><stop offset="1" stop-color="#5d6265"/></linearGradient>
+</defs>
+<!-- Pared revocada de la vereda y el cartel pintado a mano. -->
+<path fill="#c9a77f" d="M0 0h252v240H0z"/>
+<path fill="#b48f68" d="M0 188h252v52H0z"/>
+<path fill="#2f3f5c" d="M14 8h214v26H14z"/>
+<path fill="none" stroke="#e8d9a8" stroke-width="3" stroke-linecap="round" d="M26 26l5-12 5 12m-8-4h6m8-8v12h7m6-12v12m0-12h7m-7 6h5m-5 6h7m8-12v12m6-12h7l-1 6h-6m4 0 4 6m18-12v12l6-8 6 8v-12m8 6a6 6 0 1 0 12 0 6 6 0 1 0-12 0m18-6h10m-5 0v12m11-6a6 6 0 1 0 12 0 6 6 0 1 0-12 0m22-5q-6-3-8 1 0 4 6 5 6 1 4 5-3 3-9 0"/>
+<!-- Persiana a medio subir y el adentro del taller. -->
+<path fill="#1d1a1c" d="M22 44h150v150H22z"/>
+<path fill="url(#persiana)" d="M22 44h150v62H22z"/>
+<path fill="none" stroke="#4a4e51" stroke-width="1.4" d="M22 52h150M22 60h150M22 68h150M22 76h150M22 84h150M22 92h150M22 100h150"/>
+<path fill="#3a3533" d="M40 150h46v44H40z"/>
+<ellipse cx="58" cy="182" rx="15" ry="15" fill="#151214"/>
+<ellipse cx="58" cy="182" rx="6" ry="6" fill="#5a5856"/>
+<path fill="#7c2a22" d="M50 150l28-10 14 8-8 10z"/>
+<!-- Guirnalda de banderines. -->
+<path fill="none" stroke="#efe2c0" d="M2 40q66 18 132 2 60 16 118-2"/>
+<path fill="#c13c2e" d="M20 44l8 3-6 7zm48 6h9l-5 8zm52-3 8-2-2 9z"/>
+<path fill="#2f7b9a" d="M44 49h9l-4 8zm52 0 8 1-5 7zm56-6 8-3v9zm38 0 7 3-6 6z"/>
+<!-- Rocío con la sidra en alto. -->
+<path fill="#3b2219" d="M70 74q20-14 38 0l6 52-12 4-4-30h-18l-4 30-12-4z"/>
+<path fill="#e3b391" d="M76 80q13-10 25 0v20q-12 10-25 0z"/>
+<path fill="#2b1813" d="M82 88h4v3h-4zm11 0h4v3h-4z"/>
+<path fill="#a2483c" d="M84 96q5 3 10 0"/>
+<path fill="#b8312f" d="M66 112q22-10 46 0l6 82H60z"/>
+<path fill="#e3b391" d="M106 116l22-36 7 4-20 38z"/>
+<path fill="#28512f" d="M126 54l9 2-2 30-9-2z"/>
+<path fill="#e4dcb0" d="M127 50l6 1v6l-6-1z"/>
+<path fill="#313a5c" d="M62 194h52l-2 46H64z"/>
+<!-- Nico con el mameluco del taller. -->
+<path fill="#21160f" d="M160 70q20-10 36 2l-2 14h-32z"/>
+<path fill="#d9a684" d="M163 80q15-8 30 0v24q-15 12-30 0z"/>
+<path fill="#21160f" d="M170 90h4v3h-4zm12 0h4v3h-4z"/>
+<path fill="#8a3e33" d="M171 101q7 4 14 0"/>
+<path fill="#2c4a73" d="M146 118q32-14 66 0l4 122h-74z"/>
+<path fill="#203756" d="M176 120h6v120h-6z"/>
+<path fill="#d9a684" d="M150 124l-14 40 8 4 14-36z"/>
+<path fill="#e4e0cf" d="M188 134h14v8h-14z"/>
+<!-- La mano del que quedó del otro lado del doblez. -->
+<path fill="#c48f6d" d="M252 112l-46 2q-6 2-6 7t6 6l46-1z"/>
+<path fill="#a8775a" d="M206 120h6m-4 4h6"/>
+<path fill="#6b5a4c" d="M252 118h-16v10h16z"/>
+<!-- Flash, viraje del color y raspones de la billetera. -->
+<path fill="url(#flash)" d="M0 0h252v240H0z"/>
+<path fill="#d9a24f" fill-opacity=".1" d="M0 0h252v240H0z"/>
+<path fill="none" stroke="#f4ecd8" stroke-opacity=".55" d="M12 210l40-30m94 52 30-58m-160-60l18-8m180 96l20-22"/>
+<!-- Dorso del tercio doblado. -->
+<path fill="url(#pliegue)" d="M248 0h72v240h-72z"/>
+<path fill="none" stroke="#c9c1ad" stroke-width=".8" d="M262 0v240M278 0v240M294 0v240M310 0v240"/>
+<path fill="none" stroke="#5b5243" stroke-width="2" d="M249 0v240"/>
+<path fill="#00000022" d="M252 0h5v240h-5z"/>
+</svg>

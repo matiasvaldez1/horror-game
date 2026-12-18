@@ -17,7 +17,10 @@ func probar():
 	empezar(true)
 	a = d.ambiente
 	bici = j.paseo.bici
-	ver(d.fase == "pueblo" and d.paso == "elvira" and a._chata.visible, "retomar antes de cruzar la puerta conserva la chata")
+	ver(
+		d.fase == "pueblo" and d.paso == "elvira" and a._chata.visible,
+		"retomar antes de cruzar la puerta conserva la chata"
+	)
 	j.nico.position = Vector3(2.8, 0, -5.1)
 	tiempo(.1)
 	ver(a._hecho("llamado") and a._bocina.playing, "la chata llama cuando Nico sale con el sobre")
@@ -38,12 +41,15 @@ func probar():
 	ver(a._hecho("grasa") and not a._chata.visible, "no repite los indicios guardados")
 	d.ir("amenaza", "cliente")
 	ver(a._bocina.position == a.CRUCE, "se conserva la posición de la bocina del cruce")
-	j.nico.position = Vector3(-1.4, 0, -2.86)
+	j.nico.position = Vector3(1.4, 0, -2.86)
 	tiempo(17.85)
 	var e = d.elenco
 	var actor = j.gente._actores.hombre
 	ver(e.estado == "al_costado" and not e.listo() and d.aviso_pendiente, "ventanilla vacía en el corte")
-	ver(actor.area.collision_layer == 0 and actor.raiz.position.distance_to(e.PANO) < .1, "no se atiende por el paño lateral")
+	ver(
+		actor.area.collision_layer == 0 and actor.raiz.position.distance_to(e.PANO) < .1,
+		"no se atiende por el paño lateral"
+	)
 	tiempo(.85)
 	ver(actor.gesto == "doble_toque" and j.edificio.sin_luz, "primer golpe a oscuras")
 	tiempo(.34)
@@ -56,7 +62,10 @@ func probar():
 			golpes += 1
 	ver(golpes == 2, "dos contactos distintos, sin repetir el clip de tres golpes")
 	tiempo(6.)
-	ver(e.listo() and not d.aviso_pendiente and actor.area.collision_layer == 2, "se puede atender aunque Nico no haya mirado")
+	ver(
+		e.listo() and not d.aviso_pendiente and actor.area.collision_layer == 2,
+		"se puede atender aunque Nico no haya mirado"
+	)
 	ver(actor.raiz.position.distance_to(e.SITIOS.amenaza) < .1, "llega a la ventanilla")
 	a.fase("")
 	ver(not a._grasa.visible, "sin pistas en exploración libre")

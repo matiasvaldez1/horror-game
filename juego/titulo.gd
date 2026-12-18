@@ -202,8 +202,9 @@ func _lluvia():
 	add_child(gotas)
 
 
+## La entrada de la portada (el tubo que prende y tres cuerdas lejos), el toque al moverse y la llave al
+## elegir. herramientas/sonidos_menu.py.
 var sintonia: AudioStreamPlayer
-var _tubo: AudioStreamPlayer
 var _perilla: AudioStreamPlayer
 var _aceptar_fx: AudioStreamPlayer
 var _inicio_pendiente := false
@@ -234,7 +235,6 @@ func _mando(dt: float):
 	_rebote = maxf(0., _rebote - dt)
 	if _inicio_pendiente:
 		_inicio_pendiente = false
-		_tubo.play()
 		sintonia.play()
 	elif _rebote <= 0.:
 		if j.ui.ficha != _ficha:
@@ -250,11 +250,11 @@ func empezar():
 	if not listo:
 		return
 	if not sintonia:
-		sintonia = _sonido("sintonia_inicio")
-		_tubo = _sonido("inicio_tubo")
-		_perilla = _sonido("inicio_perilla")
-		_aceptar_fx = _sonido("inicio_aceptar")
+		sintonia = _sonido("portada_entrada")
+		_perilla = _sonido("menu_mover")
+		_aceptar_fx = _sonido("menu_elegir")
 		_aceptar_fx.process_mode = PROCESS_MODE_ALWAYS
+		sintonia.process_mode = PROCESS_MODE_ALWAYS
 	_inicio_pendiente = true
 	activo = true
 	show()
@@ -273,8 +273,12 @@ func parar():
 	if not listo or not activo:
 		return
 	activo = false
-	sintonia.stop()
-	_tubo.stop()
+	# Las cuerdas no se cortan en seco al entrar: se apagan mientras carga.
+	if sintonia.playing:
+		var t := sintonia.create_tween()
+		t.tween_property(sintonia, "volume_db", -50.0, 1.4)
+		t.tween_callback(sintonia.stop)
+		t.tween_callback(func(): sintonia.volume_db = j.sonido.GAIN.portada_entrada)
 	_perilla.stop()
 	set_process(false)
 	_limpiar()

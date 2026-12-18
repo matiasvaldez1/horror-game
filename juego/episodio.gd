@@ -1,5 +1,6 @@
 extends Node
 const Copy = preload("res://copy.gd")
+const Charlas = preload("res://charlas.gd")
 ## Interfaz entre El Desvío, el modo de exploración y los sistemas de la estación.
 signal cambio_etapa(nombre: String)
 signal eleccion(detalle: String)
@@ -7,13 +8,16 @@ signal eleccion(detalle: String)
 signal medida(fila: String)
 var ensayo := false
 var partida := "user://turno02.cfg"
-const VIDRIO = Vector3(-1.46, 0, -4.61)
+const VIDRIO = Vector3(1.46, 0, -4.61)
 const CHAPA = Vector3(9.32, 0, 2.05)
 const FIJO = Vector3(1.18, 1.15, 2.24)
-const MONITOR = Vector3(-1.51, 1.36, 2.24)
+const MONITOR = Vector3(-.35, 1.74, 4.4)
 const MOSTRADOR = Vector3(.08, 0, 1.13)
-## Paño de vidrio del frente, a la derecha de la entrada: ahí se pega el hombre.
-const PANO = Vector3(1.8, 0, -4.35)
+## La planilla de relevo, colgada en la pared de atrás de la caja (centro de la tabla).
+const PLANILLA = Vector3(1.25, 1.5, 4.915)
+## Paño de vidrio del frente, a la izquierda de la entrada (la ventanilla está a la derecha): ahí se pega
+## el hombre.
+const PANO = Vector3(-1.8, 0, -4.35)
 const CAMIONETA := Vector3(-26, 1.0, -17.9)
 var j
 var ui
@@ -72,30 +76,35 @@ func preparar(juego, actores, pantallas):
 			else:
 				j.poner_pausa(true)
 	)
-	# La planilla de relevo: Sergio firmó arriba, Nico firma abajo a la mañana.
+	# La planilla de relevo: Sergio firmó arriba, Nico firma abajo a la mañana. Cuelga de un clavo en la
+	# pared de atrás, arriba de la mesada, en una tabla roja con broche. En la hoja, Y sale de la pared hacia
+	# el salón y Z baja por el papel.
 	var hoja := Node3D.new()
 	j.mundo.add_child(hoja)
-	hoja.position = Vector3(.86, 1.015, 2.6)
-	hoja.rotation.y = 1.48
-	# Tapa de cuerina, lomo gastado y carbónico debajo de la hoja desprendible.
-	j.g.box(hoja, Vector3(0, -.004, 0), Vector3(.263,.009,.339), "#8e2523")
-	j.g.box(hoja, Vector3(0, .003, .155), Vector3(.267,.013,.018), "#601615")
-	j.g.box(hoja, Vector3(.004,.002,0), Vector3(.222,.003,.30), "#355080")
-	j.g.box(hoja, Vector3(0,.005,0), Vector3(.21, .003, .29), "#efe6cc")
-	var titulo_libro = j.g.label(hoja, Copy.t("registro_camioneta.titulo"), Vector3(-.087,.0095,0), .18, "#832d1a")
-	titulo_libro.rotation = Vector3(-PI/2,-PI/2,0)
-	for i in 5:
+	hoja.position = PLANILLA
+	hoja.basis = Basis(Vector3.LEFT, Vector3.FORWARD, Vector3.DOWN)
+	# Tabla de cuerina, carbónico y la hoja desprendible, apretados por el broche.
+	j.g.box(hoja, Vector3(0, -.004, 0), Vector3(.25, .008, .36), "#8e2523")
+	j.g.box(hoja, Vector3(.004, .0015, .02), Vector3(.214, .003, .3), "#355080")
+	j.g.box(hoja, Vector3(0, .0045, .022), Vector3(.206, .003, .292), "#efe6cc")
+	j.g.box(hoja, Vector3(0, .009, -.158), Vector3(.13, .014, .046), "#b9bcb8")
+	j.g.box(hoja, Vector3(0, .017, -.146), Vector3(.1, .004, .016), "#8e918d")
+	j.g.cyl(hoja, Vector3(0, -.002, -.205), .007, .016, "#6d6a62", 6)
+	var titulo_libro = j.g.label(hoja, Copy.t("registro_camioneta.titulo"), Vector3(0, .0085, -.105), .18, "#832d1a")
+	titulo_libro.rotation.x = -PI / 2
+	for i in 6:
 		j.g.box(
 			hoja,
-			Vector3(-.057 + i * .035, .007, -.02 if i % 2 else -.04),
-			Vector3(.006, .0005, .19 if i % 2 else .15),
+			Vector3(-.01 if i % 2 else 0, .0085, -.07 + i * .034),
+			Vector3(.15 if i % 2 else .17, .0005, .004),
 			"#6f6252"
 		)
-	birome = j.g.cyl(hoja, Vector3(.12, .007, .02), .006, .13, "#1f3f8a")
+	# La birome cuelga del broche con un hilo, del costado de la tabla.
+	birome = j.g.cyl(hoja, Vector3(-.105, .012, .03), .006, .13, "#1f3f8a")
 	birome.rotation.x = PI / 2
 	reposo_birome = birome.transform
 	planilla = j.g.action(
-		j.mundo, Vector3(.86, 1.05, 2.6), Vector3(.34, .12, .26), "planilla_relevo", Copy.t("final.accion.planilla")
+		j.mundo, PLANILLA + Vector3(0, 0, -.04), Vector3(.3, .4, .1), "planilla_relevo", Copy.t("final.accion.planilla")
 	)
 
 
@@ -111,6 +120,7 @@ func cursor(visible: bool):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
 	j.nico.enfocar = false
 	j.blanco = null
+
 
 func portada():
 	ui.portada()
@@ -131,7 +141,11 @@ func jugar():
 func elegir_modo(opcion: String):
 	if j.carga:
 		return
-	if ui.instantaneo or DisplayServer.get_name() == "headless" or opcion in [Copy.t("portada.ajustes"), Copy.t("portada.salir")]:
+	if (
+		ui.instantaneo
+		or DisplayServer.get_name() == "headless"
+		or opcion in [Copy.t("portada.ajustes"), Copy.t("portada.salir")]
+	):
 		_entrar_modo(opcion)
 		return
 	j.abrir_carga()
@@ -168,10 +182,15 @@ func fijar_hora(hora: String):
 	if partes.size() == 2:
 		minutos = int(partes[0]) * 60 + int(partes[1])
 
+
 func abierta(id: String) -> bool:
 	return j.edificio.puertas[id].abierta
 
+
 func hablar(accion: String, nombre: String, linea: String, opciones: Array, actor: String = ""):
+	# Conversaciones de la libreta: la primera vez de cada charla, con la hora y quién.
+	if j.desvio and j.desvio.activo:
+		Charlas.anotar(j.desvio, accion, nombre)
 	pendiente = accion
 	quien = actor
 	if actor != "":
@@ -182,14 +201,38 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 		var cara: Array = expresion_de(accion, linea)
 		gente.expresion(actor, cara[0], cara[1], cara[2])
 	var seguido: bool = j.conversacion.empezar(actor)
-	var voz: String = {"casa_mama": "mariana", "vec_kiosquera": "mariana", "vec_mecanico": "diego", "vec_cliente": "ruben", "vec_barrendero": "ruben", "vec_lito": "ruben"}.get(actor, actor)
+	var voz: String = (
+		{
+			"casa_mama": "mariana",
+			"vec_kiosquera": "mariana",
+			"vec_mecanico": "diego",
+			"vec_cliente": "ruben",
+			"vec_barrendero": "ruben",
+			"vec_lito": "ruben"
+		}
+		. get(actor, actor)
+	)
 	if actor.begins_with("vec_"):
-		voz = {"vec_banco": "ruben", "vec_peaton": "mariana", "vec_ciclista": "diego", "vec_pibe": "nico"}.get(actor, voz)
+		voz = (
+			{
+				"vec_banco": "ruben",
+				"vec_peaton": "mariana",
+				"vec_ciclista": "diego",
+				"vec_pibe": "nico",
+				"vec_borracho": "ruben"
+			}
+			. get(actor, voz)
+		)
 	if accion in ["paseo_llamada", "paseo_direccion"]:
 		voz = "mariana"
-	if voz == "don_oscar": voz = "diego"
-	if voz == "viajero": voz = "ruben"
-	if accion.begins_with("d/llamada"): voz = "mariana"
+	if voz == "don_oscar":
+		voz = "diego"
+	if voz == "viajero":
+		voz = "ruben"
+	if accion.begins_with("d/llamada"):
+		voz = "mariana"
+	if accion.begins_with("d/pasado_"):
+		voz = preload("res://pasado.gd").VOCES.get(accion, voz)
 	if voz == "sergio" or accion.begins_with("ser_"):
 		voz = "diego"
 	if voz == "cliente" or accion.begins_with("eq_"):
@@ -208,6 +251,7 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 	ui.dialogo(nombre, linea, opciones, voz, seguido)
 	cursor(true)
 
+
 func comentar(id: String, texto: String):
 	if ui.modo != "" or j.pausa or hud.tiempo > .3:
 		return
@@ -215,12 +259,14 @@ func comentar(id: String, texto: String):
 	audio.voz({"sergio": "diego", "cliente": "ruben"}.get(id, id))
 	gente.murmurar(id, texto)
 
+
 func reacciona(id: String) -> bool:
 	if id == "hombre":
 		return true
 	if etapa in SIN_AVISO or trabajando():
 		return false
 	return not j.inquietud.en_curso()
+
 
 func trabajando() -> bool:
 	var t = j.tareas
@@ -232,6 +278,7 @@ func trabajando() -> bool:
 		or j.objetos.mirando
 		or j.playa.moviendo
 	)
+
 
 const GESTOS := {
 	"d/inicio": "saludo_corto",
@@ -284,8 +331,10 @@ const EXPRESIONES := {
 	"d/entregar": [.001, -.0003, true],
 }
 
+
 func gesto_de(accion: String, _linea: String) -> String:
 	return GESTOS.get(accion, "")
+
 
 func expresion_de(accion: String, _linea: String) -> Array:
 	return EXPRESIONES.get(accion, [0.0, 0.0, false])
@@ -306,6 +355,7 @@ func manos_libres():
 	else:
 		j.objetos.soltar()
 
+
 func corte_shop(cortar: bool):
 	j.edificio.corte_shop(cortar)
 	playa.corriente(not cortar)
@@ -314,6 +364,7 @@ func corte_shop(cortar: bool):
 	var p: Vector3 = j.nico.position
 	var dentro := absf(p.x) < 5 and p.z > -4 and p.z < 5
 	j.pantalla.modulate = Color(.22, .25, .32) if cortar and dentro else Color.WHITE
+
 
 func medir(evento: String):
 	var marca := [snappedf(jugado, .1), hud.reloj.text, etapa, evento]
@@ -333,6 +384,7 @@ func medir(evento: String):
 	f.seek_end()
 	f.store_line(sesion + "," + fila)
 
+
 func resumen_ritmo() -> String:
 	var lineas: Array[String] = []
 	var previa := ""
@@ -348,6 +400,7 @@ func resumen_ritmo() -> String:
 		lineas.append("%s  %.0f s" % [previa, jugado - desde])
 	lineas.append("Total  %.0f s  (%.1f min)" % [jugado, jugado / 60.0])
 	return "\n".join(lineas)
+
 
 func responder(i: int):
 	if ui.modo == "dialogo" and ui.opciones.size() > 1:

@@ -52,7 +52,14 @@ var clima = preload("res://clima.gd").new()
 var perro = preload("res://perro.gd").new()
 var utileria = preload("res://utileria.gd").new()
 var inquietud = preload("res://inquietud.gd").new()
+## Las manos de Nico en primera persona (manos.gd) y el facón del padre (facon.gd).
+var manos = preload("res://manos.gd").new()
+var facon = preload("res://facon.gd").new()
+## Sectores, actores y miradores por cercanía a la cámara (cercania.gd, reglas en docs/Rendimiento.md).
+var cercania = preload("res://cercania.gd").new()
 var afueras
+## Caballos, vacas, cotorras, conejos, gallinas sueltas y gatos (animales.gd). Null sin afueras.
+var animales
 ## Glow, tono, neón, charcos y reflejos (luces.gd). Null con --sin-luces.
 var luces
 var dev
@@ -94,6 +101,8 @@ func _ready():
 	vista.msaa_3d = Viewport.MSAA_4X
 	add_child(vista)
 	vista.add_child(mundo)
+	add_child(cercania)
+	cercania.montar(self)
 	ambiente()
 	for bloque in [edificio, playa]:
 		mundo.add_child(bloque)
@@ -144,12 +153,19 @@ func _ready():
 		afueras._evitar.append(Rect2(52, 30.4, 71, 5.2))
 		afueras._evitar.append(Rect2(100.7, 22.1, 16.6, 8.3))
 		await afueras.build(self)
+		# Los animales necesitan las afueras (las copas, lo caminable), el clima y el perro.
+		animales = preload("res://animales.gd").new()
+		mundo.add_child(animales)
+		animales.montar(self)
 	if carga:
 		await carga.paso(0.63)
 	# Lo que parece que se usa y no es de ningún sistema: teclas de luz, cajones, inodoro, café servido.
 	mundo.add_child(utileria)
 	utileria.build(self)
 	mundo.add_child(descanso)
+	manos.montar(self)
+	mundo.add_child(facon)
+	facon.montar(self)
 	descanso.montar(self)
 	pantalla = TextureRect.new()
 	# Los microeventos de la hora muerta: necesitan el edificio, los objetos, la radio y el perro.
@@ -432,9 +448,10 @@ func ambiente():
 		lluvia(zona)
 
 
-# Las gotas las arma clima.gd en capas, para que la lluvia pueda subir y bajar.
+# Las gotas las arma clima.gd en capas, para que la lluvia pueda subir y bajar. Las del playón son un
+# sector: en el pueblo no se simulan (son partículas de CPU) ni se dibujan.
 func lluvia(zona: Vector4):
-	clima.zona(mundo, zona)
+	clima.zona(cercania.sector("lluvia_estacion", Rect2(-36, -32, 72, 60), 45.0), zona)
 
 
 func interior(p: Vector3) -> bool:
@@ -465,6 +482,9 @@ func _physics_process(dt):
 
 ## El prompt de lo que se mira. Un cuerpo sin meta (o con null) no ofrece nada: nunca «null» en pantalla.
 func rotulo(b) -> String:
+	var con_facon: String = facon.rotulo(b)
+	if con_facon != "":
+		return con_facon
 	if not is_instance_valid(b) or not b.has_meta("prompt"):
 		return ""
 	var r = b.get_meta("prompt")
@@ -505,6 +525,8 @@ func pista():
 		elif blanco is Area3D and not muda and rotulo(blanco) != "":
 			partes.append(usar + rotulo(blanco))
 		var r: String = mate.uso(mano) if mate.uso(mano) != "" else utileria.uso(mano)
+		if r == "":
+			r = manos.trago(mano)
 		if r != "":
 			partes.append(hud.tecla("tomar") + r)
 		elif texto == "" and mate.indicio(mano) != "":
@@ -540,7 +562,7 @@ func pista():
 		var especial: String = desvio.texto(str(blanco.get_meta("id", "")))
 		if especial != "":
 			texto = usar + especial
-	texto = paseo.pista(descanso.pista(texto))
+	texto = facon.pista(paseo.pista(descanso.pista(texto)), blanco)
 	hud.ayuda(texto, mano != null)
 
 
@@ -578,7 +600,9 @@ func poner_pausa(valor: bool):
 	hud.menu.visible = valor
 	mundo.process_mode = Node.PROCESS_MODE_DISABLED if valor else Node.PROCESS_MODE_INHERIT
 	Input.mouse_mode = (
-		Input.MOUSE_MODE_VISIBLE if valor or ui.modo != "" or lectura in ["bolsillos","sms","ronda","diario","desvio_mapa"] else Input.MOUSE_MODE_CAPTURED
+		Input.MOUSE_MODE_VISIBLE
+		if valor or ui.modo != "" or lectura in ["bolsillos", "sms", "ronda", "diario", "desvio_mapa", "charlas"]
+		else Input.MOUSE_MODE_CAPTURED
 	)
 	# También se detienen la máquina de escribir y la entrada de los subtítulos.
 	ui.process_mode = mundo.process_mode
@@ -615,7 +639,7 @@ func _input(event):
 		and not event.echo
 		and (event.keycode == KEY_0 or (event.keycode == KEY_I and paseo.tecla() == "I"))
 	)
-	if lectura not in ["bolsillos", "sms", "ronda", "diario", "desvio_mapa"] or not event is InputEventMouse:
+	if lectura not in ["bolsillos", "sms", "ronda", "diario", "desvio_mapa", "charlas"] or not event is InputEventMouse:
 		event = nico.traducir(event)
 	# Soltar Z o X corta el giro aunque la tecla se suelte en pausa o en una charla.
 	if event is InputEventKey and event.keycode in [KEY_Z, KEY_X] and not event.pressed:
@@ -684,7 +708,11 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if desvio.activo and lectura == "monitor" and desvio.paso != "presion" and desvio.hay_cinta():
-		var rueda: bool = event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
+		var rueda: bool = (
+			event is InputEventMouseButton
+			and event.pressed
+			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
+		)
 		if rueda or (tecla and event.keycode in [KEY_R, KEY_LEFT, KEY_RIGHT]):
 			if rueda:
 				desvio.mover_cinta(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
@@ -704,7 +732,12 @@ func _input(event):
 			desvio.ronda()
 		get_viewport().set_input_as_handled()
 		return
-	if desvio.activo and tecla and event.keycode in [KEY_M, KEY_F6] and lectura in ["", "ronda", "diario", "desvio_mapa"]:
+	if (
+		desvio.activo
+		and tecla
+		and event.keycode in [KEY_M, KEY_F6]
+		and lectura in ["", "ronda", "diario", "desvio_mapa", "charlas"]
+	):
 		if lectura == "desvio_mapa":
 			cerrar()
 		else:
@@ -715,10 +748,17 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if lectura != "":
-		if click or (tecla and event.keycode in [KEY_E, KEY_TAB, KEY_SPACE, KEY_ENTER]) or (lectura == "sms" and tecla and event.keycode == KEY_C):
+		if (
+			click
+			or (tecla and event.keycode in [KEY_E, KEY_TAB, KEY_SPACE, KEY_ENTER])
+			or (lectura == "sms" and tecla and event.keycode == KEY_C)
+		):
 			cerrar()
 		return
 	if descanso.entrada(event):
+		return
+	if facon.entrada(event):
+		get_viewport().set_input_as_handled()
 		return
 	var mano = objetos.mano
 	if event is InputEventMouseMotion:
@@ -806,7 +846,7 @@ func _input(event):
 			hud.usado("dejar")
 			return
 		if tecla and event.keycode == KEY_R:
-			if not utileria.tomar(mano):
+			if not utileria.tomar(mano) and not manos.tomar(mano):
 				mate.usar(mano)
 			return
 	if tecla and event.keycode == KEY_C and historia.activo:
@@ -885,7 +925,12 @@ func dejar_asiento():
 func cerrar():
 	# La última pista puede ser el libro o el monitor. Mostrar el siguiente
 	# paso recién al bajar el papel, cuando ya se puede leer el aviso.
-	if lectura in ["monitor", "parte"] and desvio.activo and desvio.fase == "ruben" and desvio.paso in ["volver_parte", "volver_ruben", "camara", "registro"]:
+	if (
+		lectura in ["monitor", "parte"]
+		and desvio.activo
+		and desvio.fase == "ruben"
+		and desvio.paso in ["volver_parte", "volver_ruben", "camara", "registro"]
+	):
 		hud.aviso("")
 		desvio.aviso(desvio.meta())
 	libreta.cerrar()
@@ -921,7 +966,10 @@ func ver_ronda():
 		["lavabo", Copy.t("exploracion.cerrar_canilla_bano")]
 	]:
 		texto += ("[ x ]    " if leidas.has(i[0]) else "[    ]    ") + i[1] + "\n"
-	texto += "\n" + (Copy.t("exploracion.fin_ronda_podes") if ronda_completa() else Copy.t("exploracion.bano_llega_deposito"))
+	texto += (
+		"\n"
+		+ (Copy.t("exploracion.fin_ronda_podes") if ronda_completa() else Copy.t("exploracion.bano_llega_deposito"))
+	)
 	ver("ronda", Copy.t("exploracion.ypn_ronda_madrugada"), texto)
 
 
@@ -941,9 +989,14 @@ func usar(a: CollisionObject3D):
 	registro.usar(historia, id)
 	if dev:
 		dev.anotar("Usar  /  " + id)
+	if facon.usar(a):
+		return
+	manos.al_usar(a)
 	if desvio.activo and desvio.accion(id):
 		return
 	if paseo.accion(id) or (vecinos and vecinos.accion(id)):
+		return
+	if animales and animales.accion(id):
 		return
 	if descanso.accion(id):
 		return
@@ -978,15 +1031,14 @@ func usar(a: CollisionObject3D):
 			hud.aviso(Copy.t("mundo.caja.treinta_super"))
 		"ticket":
 			sonido.play_fx("papel", pos)
-			ver(id, Copy.t("mundo.ticket.titulo"), Copy.t("mundo.ticket.cuerpo", {"hora": "01:17", "pie": Copy.t("mundo.ticket.pie")}))
+			ver(
+				id,
+				Copy.t("mundo.ticket.titulo"),
+				Copy.t("mundo.ticket.cuerpo", {"hora": "01:17", "pie": Copy.t("mundo.ticket.pie")})
+			)
 		"monitor":
 			if local._crt:
-				ver(
-					id,
-					Copy.t("mundo.monitor.camara_01_playon"),
-					"",
-					local._crt.get_texture()
-				)
+				ver(id, Copy.t("mundo.monitor.camara_01_playon"), "", local._crt.get_texture())
 			else:
 				hud.aviso(Copy.t("mundo.monitor.desde_aca_veia"))
 		"auto":
@@ -1034,7 +1086,7 @@ func usar(a: CollisionObject3D):
 		"ventana":
 			hud.aviso(Copy.t("mundo.ventana.despues_dos_atendiamos"))
 		"ruta":
-			hud.aviso(Copy.t("mundo.ruta.ruta_3_kilometro"))
+			hud.aviso(Copy.t("mundo.ruta.kilometro"))
 		"surtidor1", "surtidor2":
 			sonido.play_fx("surtidor", pos)
 			if id == "surtidor1":

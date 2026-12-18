@@ -114,8 +114,10 @@ func probar():
 	luz.fase("")
 	verificar(j.edificio.vidrio.albedo_color == vidrio, "vuelve el vidrio original")
 	verificar(is_equal_approx(isla.light_energy, potencia_isla), "la marquesina recupera la potencia inicial")
-	verificar(is_equal_approx(mostrador.light_energy, potencia_caja) and mostrador.light_color == color_caja,
-		"vuelve el tubo de portada")
+	verificar(
+		is_equal_approx(mostrador.light_energy, potencia_caja) and mostrador.light_color == color_caja,
+		"vuelve el tubo de portada"
+	)
 	verificar(not luz.sol.visible and env.background_mode == Environment.BG_COLOR, "vuelve el cielo de la portada")
 	verificar(c._base == antes and c.rayos_automaticos and c.humedad_piso == 1., "clima original")
 	if espejo:

@@ -67,9 +67,12 @@ func probar():
 	vida._process(3.)
 	ver(not vida._silueta.visible, "vecino salió del cuadro")
 	d.ir("turno", "limpiar", true)
-	j.nico.position = Vector3(-1.5, 0, -3.25)
+	j.nico.position = Vector3(j.edificio.VENTANILLA_X, 0, -3.25)
 	caminar("viene")
-	ver(not luis.raiz.visible and not luis.area.collision_layer and not vida._hojas.visible, "sin actividad en la otra cuadra")
+	ver(
+		not luis.raiz.visible and not luis.area.collision_layer and not vida._hojas.visible,
+		"sin actividad en la otra cuadra"
+	)
 	ver(not vida.atiende("ventana"), "no se atiende de lejos")
 	ver(d.accion("vec_cliente"), "se puede saludar por la calle")
 	ver(v._pasajero.camino.is_empty(), "frena al conversar")
@@ -77,8 +80,8 @@ func probar():
 	caminar("esperando")
 	ver(v._pasajero.raiz.position.distance_to(vida.VIDRIO) < .1, "llegó al vidrio")
 	ver(vida.atiende("ventana") and d.texto("ventana") == vida.prompt(), "prompt correcto")
-	j.nico.position = Vector3(-1.48, 0., -2.65)
-	var dir: Vector3 = Vector3(-1.48, 1.34, -4.) - j.nico.cam.global_position
+	j.nico.position = Vector3(j.edificio.VENTANILLA_X, 0., -2.65)
+	var dir: Vector3 = Vector3(j.edificio.VENTANILLA_X, 1.34, -4.) - j.nico.cam.global_position
 	j.nico.rotation.y = atan2(-dir.x, -dir.z)
 	j.nico.cam.rotation.x = atan2(dir.y, Vector2(dir.x, dir.z).length())
 	await physics_frame

@@ -2,7 +2,7 @@ MADRUGADA — Historias de terror argentinas
 El Desvío · Demo {version}
 ====================================================
 
-Ruta 3, kilómetro 412. Martes 14 de noviembre de 2006.
+Ruta 8, kilómetro 662, sur de Córdoba. Martes 14 de noviembre de 2006.
 Arrancás por la mañana. Sergio tiene un sobre para llevar a El Tala.
 A la tarde pasa por la estación un hombre de chaleco. Te pide un favor.
 
@@ -60,7 +60,7 @@ CRÉDITOS
 Idea y dirección: {autor}
 {desarrollo}
 Motor: Godot Engine (godotengine.org/license), licencia MIT.
-Tipografías: Barlow, Oswald, Caveat, Cousine y DSEG7 (SIL Open Font License 1.1) y
+Tipografías: EB Garamond, Barlow, Oswald, Caveat, Cousine y DSEG7 (SIL Open Font License 1.1) y
 Special Elite (Apache License 2.0). Los textos completos están en el juego,
 en Créditos > Licencias y atribuciones.
 La voz del teléfono de auxilio usa síntesis de eSpeak. Las marcas que aparecen en la estación son parodias

@@ -1,12 +1,13 @@
 extends Control
-## La ronda, los apuntes y el croquis comparten un solo atril en el panel del HUD.
+## La ronda, los apuntes, el croquis y las conversaciones comparten un solo atril en el panel del HUD.
 ## Los datos vuelven a leerse al abrir, también al recuperar una partida vieja.
 const Copy = preload("res://copy.gd")
 const MANO = preload("res://fuentes/Caveat-Variable.ttf")
 const PLOMO = preload("res://fuentes/SpecialElite-Regular.ttf")
 const IMPRENTA = preload("res://fuentes/BarlowSemiCondensed-Medium.ttf")
 const MONO = preload("res://fuentes/Cousine-Bold.ttf")
-const SECCIONES := ["ronda", "diario", "desvio_mapa"]
+const Charlas = preload("res://charlas.gd")
+const SECCIONES := ["ronda", "diario", "desvio_mapa", "charlas"]
 const TINTA := Color("#1b3661")
 const LAPIZ := Color("#5c5543")
 const SELLO := Color("#953d31")
@@ -15,6 +16,8 @@ const RECT := Rect2(168, 65, 816, 510)
 const PREV := Rect2(716, 524, 63, 43)
 const SIG := Rect2(872, 524, 63, 43)
 const SALIR := Rect2(850, 581, 135, 53)
+## En Conversaciones, el pie de la hoja elige de quién se leen las charlas.
+const QUIEN := Rect2(219, 524, 360, 43)
 var j
 var solapa := 0
 var paginas := []
@@ -25,6 +28,8 @@ var fuente: Font
 var cursor := Input.MOUSE_MODE_CAPTURED
 var sobre := -1
 var abierto := false
+## Filtro de Conversaciones: "" son todas.
+var quien := ""
 
 
 func _ready():
@@ -52,7 +57,9 @@ func mostrar(juego, id: String, contenido: String):
 	sobre = -1
 	pagina = 0
 	paginas = []
-	if solapa != 2:
+	if solapa == 3:
+		_paginar(_charlas())
+	elif solapa != 2:
 		_paginar(apuntes(j.desvio) if solapa == 1 else _pendientes(contenido))
 	show()
 	queue_redraw()
@@ -80,11 +87,13 @@ func _boton(p: Vector2) -> int:
 		if _pestana(i).has_point(p):
 			return i
 	if pagina > 0 and PREV.has_point(p):
-		return 3
+		return 10
 	if pagina + 1 < paginas.size() and SIG.has_point(p):
-		return 4
+		return 11
 	if SALIR.has_point(p):
-		return 5
+		return 12
+	if solapa == 3 and QUIEN.has_point(p):
+		return 13
 	return -1
 
 
@@ -92,9 +101,46 @@ func _seccion(i: int):
 	if solapa == i:
 		return
 	match i:
-		0: j.desvio.ronda()
-		1: j.desvio.diario()
-		2: j.desvio.croquis()
+		0:
+			j.desvio.ronda()
+		1:
+			j.desvio.diario()
+		2:
+			j.desvio.croquis()
+		3:
+			charlas(j)
+
+
+## Abre Conversaciones. El texto plano queda en el panel para lectores y pruebas.
+func charlas(juego):
+	var filas := PackedStringArray()
+	for c in Charlas.lista(juego.desvio):
+		filas.append(c[0] + "  " + Copy.t("libreta.charla", {"nombre": c[1], "texto": c[2]}))
+	juego.ver("charlas", Copy.t("libreta.conversaciones"), "\n\n".join(filas))
+
+
+## Pasa al siguiente de la lista de gente; después del último, vuelven a ser todas.
+func cambiar_quien():
+	var gente: Array = Charlas.gente(j.desvio)
+	var i := gente.find(quien) + 1
+	quien = gente[i] if i < gente.size() else ""
+	pagina = 0
+	paginas = []
+	_paginar(_charlas())
+	queue_redraw()
+
+
+func _charlas() -> Array:
+	var entradas := []
+	if quien != "" and quien not in Charlas.gente(j.desvio):
+		quien = ""
+	var lista: Array = Charlas.lista(j.desvio, quien)
+	lista.reverse()
+	for c in lista:
+		entradas.append([c[0], Copy.t("libreta.charla", {"nombre": c[1], "texto": c[2]})])
+	if entradas.is_empty():
+		entradas.append(["", Copy.t("libreta.sin_charlas")])
+	return entradas
 
 
 func _pasar(delta: int):
@@ -112,10 +158,19 @@ func entrada(event: InputEvent) -> bool:
 		match event.keycode:
 			KEY_LEFT, KEY_RIGHT:
 				if not event.echo:
-					_seccion(posmod(solapa + (1 if event.keycode == KEY_RIGHT else -1), 3))
-			KEY_UP, KEY_PAGEUP: _pasar(-1)
-			KEY_DOWN, KEY_PAGEDOWN: _pasar(1)
-			_: return false
+					_seccion(posmod(solapa + (1 if event.keycode == KEY_RIGHT else -1), SECCIONES.size()))
+			KEY_UP, KEY_PAGEUP:
+				_pasar(-1)
+			KEY_DOWN, KEY_PAGEDOWN:
+				_pasar(1)
+			KEY_E:
+				# En Conversaciones la tecla de usar elige de quién leer; en las otras hojas cierra.
+				if solapa != 3:
+					return false
+				if not event.echo:
+					cambiar_quien()
+			_:
+				return false
 		return true
 	if event is InputEventMouse:
 		var boton := _boton(get_global_transform_with_canvas().affine_inverse() * event.position)
@@ -124,14 +179,22 @@ func entrada(event: InputEvent) -> bool:
 			queue_redraw()
 		if event is InputEventMouseButton and event.pressed:
 			match event.button_index:
-				MOUSE_BUTTON_WHEEL_UP: _pasar(-1)
-				MOUSE_BUTTON_WHEEL_DOWN: _pasar(1)
+				MOUSE_BUTTON_WHEEL_UP:
+					_pasar(-1)
+				MOUSE_BUTTON_WHEEL_DOWN:
+					_pasar(1)
 				MOUSE_BUTTON_LEFT:
 					match boton:
-						0, 1, 2: _seccion(boton)
-						3: _pasar(-1)
-						4: _pasar(1)
-						5: j.cerrar()
+						0, 1, 2, 3:
+							_seccion(boton)
+						13:
+							cambiar_quien()
+						10:
+							_pasar(-1)
+						11:
+							_pasar(1)
+						12:
+							j.cerrar()
 						_:
 							if not RECT.has_point(event.position):
 								j.cerrar()
@@ -195,7 +258,27 @@ static func apuntes(d) -> Array:
 	if x.has("feria_dia"):
 		_intercalar(a, x.feria_dia, Copy.t("cruce.aviso_dia"))
 	if x.has("feria_noche"):
-		_intercalar(a, x.feria_noche, Copy.t("cruce.aviso_cambiado") if x.has("feria_dia") else Copy.t("cruce.aviso_chapa"))
+		_intercalar(
+			a, x.feria_noche, Copy.t("cruce.aviso_cambiado") if x.has("feria_dia") else Copy.t("cruce.aviso_chapa")
+		)
+	if d.pasado:
+		for nota in d.pasado.notas():
+			if nota[0] == "*":
+				a.append(nota)
+			else:
+				_intercalar(a, nota[0], nota[1])
+	if d.ambiente:
+		for nota in d.ambiente.espontaneos.notas():
+			_intercalar(a, nota[0], nota[1])
+	if d.vida:
+		for nota in d.vida.rutinas.notas():
+			if nota[0] == "*":
+				a.append(nota)
+			else:
+				_intercalar(a, nota[0], nota[1])
+	if d.j.afueras and d.j.afueras.laguna:
+		for nota in d.j.afueras.laguna.notas():
+			_intercalar(a, nota[0], nota[1])
 	a.reverse()
 	return a
 
@@ -227,8 +310,9 @@ func _pendientes(contenido: String) -> Array:
 
 
 func _paginar(entradas: Array):
-	fuente = MANO if solapa == 1 else IMPRENTA
-	tam = roundi((26 if solapa == 1 else 20) * clampf(j.hud.escala, .9, 1.35))
+	var mano := solapa in [1, 3]
+	fuente = MANO if mano else IMPRENTA
+	tam = roundi((26 if mano else 20) * clampf(j.hud.escala, .9, 1.35))
 	alto = maxi(27, ceili(fuente.get_height(tam)))
 	var capacidad := floori(357. / alto)
 	var pagina_actual := []
@@ -248,7 +332,7 @@ func _paginar(entradas: Array):
 
 
 func _renglones(texto: String) -> PackedStringArray:
-	var ancho := 637. if solapa == 1 else 683.
+	var ancho := 637. if solapa in [1, 3] else 683.
 	var lineas := PackedStringArray()
 	var renglon := ""
 	for palabra in texto.split(" ", false):
@@ -306,7 +390,7 @@ func _papel():
 		draw_set_transform(Vector2.ZERO)
 	draw_line(Vector2(219, 140), Vector2(954, 140), SELLO, 1.4)
 	draw_line(Vector2(219, 144), Vector2(954, 144), SELLO, .6)
-	var margen := 296. if solapa == 1 else 250.
+	var margen := 296. if solapa in [1, 3] else 250.
 	draw_line(Vector2(margen, 145), Vector2(margen, 511), Color("#aa383f77"))
 	for y in range(151 + alto, 516, alto):
 		draw_line(Vector2(219, y), Vector2(956, y), Color("#476f8950"))
@@ -314,13 +398,24 @@ func _papel():
 	# Marca del mate, con la interrupción que deja el aro del pie.
 	draw_set_transform(Vector2(886, 427), .1, Vector2(1., .94))
 	for i in 9:
-		draw_arc(Vector2.ZERO, 54. + i * .9, .67 + azar.randf() * .2, 5.7 - azar.randf(), 66, Color("#8e551711"), 1.2, true)
+		draw_arc(
+			Vector2.ZERO, 54. + i * .9, .67 + azar.randf() * .2, 5.7 - azar.randf(), 66, Color("#8e551711"), 1.2, true
+		)
 	for i in 16:
-		draw_circle(Vector2.from_angle(azar.randf_range(2., 3.6)) * azar.randf_range(57., 74.), azar.randf_range(.5, 2.5), Color("#8654141e"))
+		draw_circle(
+			Vector2.from_angle(azar.randf_range(2., 3.6)) * azar.randf_range(57., 74.),
+			azar.randf_range(.5, 2.5),
+			Color("#8654141e")
+		)
 	draw_set_transform(Vector2.ZERO)
 	var esquina := Vector2(984, 575)
-	draw_colored_polygon(PackedVector2Array([esquina, esquina - Vector2(0, 29), esquina - Vector2(31, 0)]), Color("#a58d6d"))
-	draw_colored_polygon(PackedVector2Array([esquina - Vector2(26, 26), esquina - Vector2(0, 29), esquina - Vector2(31, 0)]), Color("#d8c6a5"))
+	draw_colored_polygon(
+		PackedVector2Array([esquina, esquina - Vector2(0, 29), esquina - Vector2(31, 0)]), Color("#a58d6d")
+	)
+	draw_colored_polygon(
+		PackedVector2Array([esquina - Vector2(26, 26), esquina - Vector2(0, 29), esquina - Vector2(31, 0)]),
+		Color("#d8c6a5")
+	)
 
 
 func _surtidor():
@@ -328,7 +423,8 @@ func _surtidor():
 	draw_set_transform(Vector2(741, 446), -.095)
 	var tinta := Color("#244479cc")
 	for linea in [
-		[Vector2(-67, 28), Vector2(54, 29)], [Vector2(-47, 32), Vector2(19, 32)],
+		[Vector2(-67, 28), Vector2(54, 29)],
+		[Vector2(-47, 32), Vector2(19, 32)],
 		[Vector2(-24, 24), Vector2(-25, -29), Vector2(-19, -37), Vector2(7, -36), Vector2(11, -29), Vector2(13, 25)],
 		[Vector2(-20, -27), Vector2(6, -27), Vector2(7, -13), Vector2(-20, -14), Vector2(-20, -26)],
 		[Vector2(-32, 27), Vector2(-31, 22), Vector2(18, 22), Vector2(19, 28)],
@@ -342,16 +438,20 @@ func _surtidor():
 
 
 func _contenido():
-	var personal := solapa == 1
+	var personal := solapa in [1, 3]
 	var h: String = j.hud.reloj.text
 	var hoy := "15/11/06" if j.desvio.fase in j.desvio.NOCHE or j.desvio.fase == "amanecer" else "14/11/06"
-	var titulo := Copy.t("libreta.apunte") if personal else Copy.t("libreta.pendientes")
+	var titulo := Copy.t("libreta.apunte") if solapa == 1 else Copy.t("libreta.pendientes")
+	if solapa == 3:
+		titulo = Copy.t("libreta.conversaciones")
 	draw_set_transform(Vector2(222, 120), -.034)
 	draw_string(MANO, Vector2.ZERO, titulo, HORIZONTAL_ALIGNMENT_LEFT, 396, 40, TINTA)
 	draw_set_transform(Vector2.ZERO)
 	_centrar(Rect2(645, 87, 223, 40), Copy.t("libreta.turno_fecha", {"fecha": hoy}), PLOMO, 16, LAPIZ)
 	draw_rect(Rect2(866, 89, 88, 34), Color("#93331cbe"), false, 1.5)
 	_centrar(Rect2(866, 89, 88, 34), h, MONO, 19, SELLO)
+	if solapa == 3:
+		_quien()
 	if paginas.is_empty():
 		return
 	var filas: Array = paginas[pagina]
@@ -362,7 +462,9 @@ func _contenido():
 			var m := Vector2(225, y + alto * .5 - 7.)
 			draw_rect(Rect2(m, Vector2(14, 14)), LAPIZ, false, 1.4)
 			if marca == "[x]":
-				draw_polyline(PackedVector2Array([m + Vector2(1, 6), m + Vector2(6, 12), m + Vector2(19, -4)]), TINTA, 2.7, true)
+				draw_polyline(
+					PackedVector2Array([m + Vector2(1, 6), m + Vector2(6, 12), m + Vector2(19, -4)]), TINTA, 2.7, true
+				)
 		elif marca:
 			_centrar(Rect2(216, y, 78, alto), marca, MONO, 15, SELLO)
 		var x := 311. if personal else 266.
@@ -375,24 +477,45 @@ func _contenido():
 	if filas.size() * alto < 239:
 		_surtidor()
 	_centrar(Rect2(780, 524, 91, 43), "%d / %d" % [pagina + 1, paginas.size()], MONO, 16, LAPIZ)
-	if paginas.size() > 1:
+	if paginas.size() > 1 and solapa != 3:
 		draw_string(IMPRENTA, Vector2(221, 551), Copy.t("libreta.paginar"), HORIZONTAL_ALIGNMENT_LEFT, 457, 18, LAPIZ)
 		for i in 2:
 			var r: Rect2 = [PREV, SIG][i]
 			var puede := pagina > 0 if i == 0 else pagina + 1 < paginas.size()
-			if sobre == i + 3:
+			if sobre == i + 10:
 				draw_rect(r, Color("#c7ad7540"))
 			var c := r.get_center()
 			var d := -11 if i == 0 else 11
 			draw_line(c - Vector2(d, 0), c + Vector2(d, 0), TINTA if puede else Color("#c4b999"), 2., true)
-			draw_polyline(PackedVector2Array([c + Vector2(0, -7), c + Vector2(d, 0), c + Vector2(0, 7)]), TINTA if puede else Color("#c4b999"), 2., true)
+			draw_polyline(
+				PackedVector2Array([c + Vector2(0, -7), c + Vector2(d, 0), c + Vector2(0, 7)]),
+				TINTA if puede else Color("#c4b999"),
+				2.,
+				true
+			)
+
+
+## Al pie de Conversaciones: de quién se están leyendo las charlas. Se cambia con un clic.
+func _quien():
+	var nombre := quien if quien != "" else Copy.t("libreta.quien_todos")
+	var texto: String = j.hud.tecla("usar") + Copy.t("libreta.quien", {"nombre": nombre})
+	if sobre == 13:
+		draw_rect(QUIEN, Color("#c7ad7540"))
+	draw_string(IMPRENTA, Vector2(QUIEN.position.x + 2, 551), texto, HORIZONTAL_ALIGNMENT_LEFT, QUIEN.size.x, 18, TINTA)
+	var largo := IMPRENTA.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	draw_line(Vector2(QUIEN.position.x + 2, 556), Vector2(QUIEN.position.x + 2 + largo, 556), LAPIZ, 1.)
 
 
 func _draw():
-	var nombres := [Copy.t("libreta.pendientes"), Copy.t("libreta.personal"), Copy.t("libreta.mapa")]
+	var nombres := [
+		Copy.t("libreta.pendientes"),
+		Copy.t("libreta.personal"),
+		Copy.t("libreta.mapa"),
+		Copy.t("libreta.conversaciones")
+	]
 	for i in SECCIONES.size():
 		var r := _pestana(i)
-		var fondo: Color = [Color("#c2a97d"), Color("#ced1a9"), Color("#9eb8af")][i]
+		var fondo: Color = [Color("#c2a97d"), Color("#ced1a9"), Color("#9eb8af"), Color("#c9b9a3")][i]
 		if solapa == i:
 			fondo = HOJA
 		elif sobre == i:
@@ -408,6 +531,6 @@ func _draw():
 		_papel()
 		_contenido()
 	_centrar(Rect2(156, 581, 163, 53), Copy.t("libreta.cambiar"), IMPRENTA, 18, HOJA)
-	_centrar(SALIR, Copy.t("libreta.cerrar"), IMPRENTA, 18, Color.WHITE if sobre == 5 else HOJA)
-	if sobre == 5:
+	_centrar(SALIR, Copy.t("libreta.cerrar"), IMPRENTA, 18, Color.WHITE if sobre == 12 else HOJA)
+	if sobre == 12:
 		draw_line(Vector2(871, 621), Vector2(965, 621), HOJA)

@@ -9,6 +9,7 @@ const HORAS := {
 	"manana": ["3b6e99", "acc7d4", "bed2ea", "ffd3ac", .75, 1.42, 49, 61, .25, 0., 0., 0.],
 	"pueblo": ["406e9b", "bacfda", "c3d7ef", "ffd6b7", .78, 1.52, 54, 50, .23, 0., 0., 0.],
 	"regreso": ["426f96", "c9cfd0", "c1d4e8", "ffd9bb", .81, 1.61, 62, 36, .28, 0., 0., 0.],
+	"siesta": ["4a7399", "d2c2b8", "c0d0e6", "ffcfa8", .8, 1.58, 58, -20, .3, 0., 0., 0.],
 	"turno": ["577ca9", "dfa98f", "bcc9e0", "ffa37c", .72, 1.36, 45, -58, .36, 0., 0., 0.],
 	"vial": ["637798", "e89278", "c2c5d8", "ff9069", .69, 1.22, 34, -64, .43, 0., 0., 0.],
 	"cartel": ["616f90", "e78969", "beb9ce", "ff8456", .61, 1.16, 21, -73, .51, 0., 0., 0.],
@@ -53,7 +54,24 @@ void sky() {
 	vec3 nube = mix(horizonte, cenit, .4) * mix(1.08,.64, nubes);
 	nube += tinte * claridad * (.16 + halo) * (1.0 - smoothstep(.4, .85, ruido_nube));
 	nube *= mix(1.15, .61, ruido_nube);
-	COLOR = mix(fondo, nube, cubierto) + vec3(.38,.49,.74)*rayo*(1.0 - ruido_nube*.4);
+	vec3 cielo = mix(fondo, nube, cubierto);
+	// Debajo del horizonte, donde ya no llega el suelo: campo lejano y no cielo (de lejos parecía mar).
+	cielo = mix(cielo, horizonte * vec3(.5, .56, .46), smoothstep(.0, -.012, EYEDIR.y));
+	// Las sierras de Comechingones: telón al norte y al noroeste, más altas del lado de Achiras (oeste).
+	// Van en el cielo para no gastar geometría ni pelearse con la niebla y el plano lejano de la cámara.
+	float rumbo = atan(EYEDIR.x, -EYEDIR.z);
+	float tramo = smoothstep(-1.85, -1.45, rumbo) * (1.0 - smoothstep(.1, .55, rumbo));
+	float alto_oeste = mix(1.35, .75, smoothstep(-1.5, .3, rumbo));
+	float cresta = tramo * alto_oeste * (.03 + .05 * smoothstep(.3, .78, texture(ruido, vec2(rumbo * .42, .31)).r)
+		+ .012 * texture(ruido, vec2(rumbo * 3.1, .67)).r);
+	float lejana = tramo * (.042 + .04 * smoothstep(.35, .8, texture(ruido, vec2(rumbo * .7 + .43, .83)).r));
+	vec3 roca = mix(horizonte, cenit, .55) * vec3(.6, .68, .84) * (1.0 - .5 * pow(cerca, 3.0));
+	float atras = 1.0 - smoothstep(lejana - .002, lejana + .0006, EYEDIR.y);
+	float frente = 1.0 - smoothstep(cresta - .0016, cresta + .0006, EYEDIR.y);
+	float arriba = step(-.004, EYEDIR.y);
+	cielo = mix(cielo, mix(roca, horizonte, .45), atras * arriba);
+	cielo = mix(cielo, roca, frente * arriba);
+	COLOR = cielo + vec3(.38,.49,.74)*rayo*(1.0 - ruido_nube*.4)*(1.0 - .75*max(atras, frente)*arriba);
 }"""
 
 var j
@@ -293,9 +311,9 @@ func _mezcla(a: Array, b: Array, peso: float) -> Array:
 func _bruma(horizonte: Color):
 	var noche := _aspecto.x
 	var tinte := Color("355074").lerp(Color("285055"), noche)
-	_clima._base.niebla = horizonte.lerp(tinte, lerpf(.23,.48,noche))
+	_clima._base.niebla = horizonte.lerp(tinte, lerpf(.23, .48, noche))
 	var densidad: float = j.luces.ESTETICAS[j.luces.estilo].niebla if j.luces else _original.base.densidad
-	_clima._base.densidad = densidad * lerpf(.9,1.45,noche)
+	_clima._base.densidad = densidad * lerpf(.9, 1.45, noche)
 
 
 func _pintar():
@@ -303,16 +321,16 @@ func _pintar():
 	var horizonte: Color = _actual[1]
 	var noche := _aspecto.x
 	var tarde := 1. - smoothstep(22., 47., _actual[6])
-	var altura := -float(_actual[6]) * lerpf(.97,.83,tarde)
+	var altura := -float(_actual[6]) * lerpf(.97, .83, tarde)
 	var eje := Vector3(deg_to_rad(altura), deg_to_rad(180. - _actual[7]), 0.)
 	if j.luces:
 		j.luces.jornada(noche, _aspecto.y)
 	sol.rotation = eje
-	sol.light_color = Color(_actual[3]).lerp(Color("ffb577"), lerpf(.46,1.,tarde))
+	sol.light_color = Color(_actual[3]).lerp(Color("ffb577"), lerpf(.46, 1., tarde))
 	# Mantener la exposición ligada a la hora. Si depende de la potencia
 	# corregida, el tonemapper vuelve a aclarar el cielo y el interior.
 	var dia := smoothstep(.0, 1.5, _actual[5])
-	sol.light_energy = _actual[5] * lerpf(1., .57, dia) * lerpf(1.09,1.3,tarde)
+	sol.light_energy = _actual[5] * lerpf(1., .57, dia) * lerpf(1.09, 1.3, tarde)
 	sol.light_specular = lerpf(.28, .14, dia)
 	sol.visible = sol.light_energy > .01
 	_mat.set_shader_parameter("cenit", fondo)
@@ -323,11 +341,11 @@ func _pintar():
 	_mat.set_shader_parameter("nubes", _actual[8])
 	_mat.set_shader_parameter("rayo", _clima.destello * _clima.tenue)
 	_env.ambient_light_color = Color("8aa9ce").lerp(Color("86a4a5"), noche)
-	_env.tonemap_exposure = _original.exposicion * lerpf(1., .59, dia) * lerpf(1.08,1.05,noche)
+	_env.tonemap_exposure = _original.exposicion * lerpf(1., .59, dia) * lerpf(1.08, 1.05, noche)
 	_env.fog_light_energy = _original.bruma * lerpf(1., .40, dia)
 	_clima._base.fondo = fondo
 	_bruma(horizonte)
-	_clima._base.ambiente = _actual[4] * lerpf(.60,.56,noche)
+	_clima._base.ambiente = _actual[4] * lerpf(.60, .56, noche)
 	_clima.intensidad = _actual[9]
 	_clima.meta = _actual[9]
 	_clima._forzado = INF
@@ -354,10 +372,9 @@ func _luces(factor: float):
 		var l: OmniLight3D = par.foco
 		var caja := l.position.z > 2.
 		l.light_color = (
-			Color("ffdaab").lerp(Color("c0ffdf"), noche)
-			if caja else Color("b5e3ed").lerp(Color("94dece"), noche)
+			Color("ffdaab").lerp(Color("c0ffdf"), noche) if caja else Color("b5e3ed").lerp(Color("94dece"), noche)
 		)
-		var potencia := lerpf(1.26,1.33,noche) if caja else lerpf(.80,.52,noche)
+		var potencia := lerpf(1.26, 1.33, noche) if caja else lerpf(.80, .52, noche)
 		par.energia = _focos[l][0] * potencia
 		if not j.edificio.sin_luz and l.light_energy > .06:
 			l.light_energy = par.energia
@@ -375,7 +392,7 @@ func _luces(factor: float):
 	for l in _faroles:
 		if _focos.has(l):
 			l.light_color = Color("ffdea6").lerp(Color("97f1e3"), noche)
-			l.light_energy = _faroles[l] * factor * lerpf(1.23,1.08,noche)
+			l.light_energy = _faroles[l] * factor * lerpf(1.23, 1.08, noche)
 		else:
 			l.light_energy = _faroles[l] * factor
 	if _ventanas:

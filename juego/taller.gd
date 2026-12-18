@@ -2,6 +2,9 @@ extends RefCounted
 ## Todas las dimensiones están en metros. Las piezas estáticas comparten geometría y materiales.
 var _cube := BoxMesh.new()
 var _materials := {}
+## Los mismos materiales como claves, y las caras del cubo: fundir() los consulta en cada llamada.
+var _propios := {}
+var _cubo := []
 var _cylinders := {}
 var _cube_shape := BoxShape3D.new()
 var _texturas_mancha := {}
@@ -42,6 +45,7 @@ func material(color: String, glow: float = 0.0) -> StandardMaterial3D:
 			m.emission = Color(color)
 			m.emission_energy_multiplier = glow
 		_materials[key] = m
+		_propios[m] = true
 	return _materials[key]
 
 
@@ -621,22 +625,21 @@ func fundir(raiz: Node3D, guardar: Array = [], celda := 4.0) -> int:
 	for p in raiz.get_property_list():
 		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			_referidos(raiz.get(p.name), tocados)
-	var lisos := {}
-	for m in _materials.values():
-		if not m.emission_enabled:
-			lisos[m] = true
 	var grupos := {}
 	var fundidas := 0
 	for n in raiz.get_children():
 		if not (n is MeshInstance3D) or tocados.has(n) or n.mesh != _cube or not n.visible:
 			continue
-		if n.get_child_count() > 0 or not lisos.has(n.material_override) or n.get_groups().size() > 0:
+		var liso: bool = _propios.has(n.material_override) and not n.material_override.emission_enabled
+		if n.get_child_count() > 0 or not liso or n.get_groups().size() > 0:
 			continue
 		var clave := Vector3i(floori(n.position.x / celda), floori(n.position.z / celda), n.cast_shadow)
 		if not grupos.has(clave):
 			grupos[clave] = []
 		grupos[clave].append(n)
-	var cubo := _cube.get_mesh_arrays()
+	if _cubo.is_empty():
+		_cubo = _cube.get_mesh_arrays()
+	var cubo := _cubo
 	var vertices: PackedVector3Array = cubo[Mesh.ARRAY_VERTEX]
 	var normales: PackedVector3Array = cubo[Mesh.ARRAY_NORMAL]
 	var mat := StandardMaterial3D.new()
@@ -940,11 +943,28 @@ func _copia(
 	# El color, la textura concreta y los uniformes no cambian el programa.
 	var firma: Variant = m.get_instance_id()
 	if m is StandardMaterial3D:
-		firma = [m.shading_mode, m.transparency, m.cull_mode, m.vertex_color_use_as_albedo,
-			m.vertex_color_is_srgb, m.emission_enabled, m.normal_enabled, m.billboard_mode,
-			m.distance_fade_mode, m.texture_filter, m.albedo_texture != null,
-			m.blend_mode, m.depth_draw_mode, m.no_depth_test, m.disable_receive_shadows, m.disable_fog, m.specular_mode,
-			m.diffuse_mode, m.roughness_texture != null, m.metallic_texture != null]
+		firma = [
+			m.shading_mode,
+			m.transparency,
+			m.cull_mode,
+			m.vertex_color_use_as_albedo,
+			m.vertex_color_is_srgb,
+			m.emission_enabled,
+			m.normal_enabled,
+			m.billboard_mode,
+			m.distance_fade_mode,
+			m.texture_filter,
+			m.albedo_texture != null,
+			m.blend_mode,
+			m.depth_draw_mode,
+			m.no_depth_test,
+			m.disable_receive_shadows,
+			m.disable_fog,
+			m.specular_mode,
+			m.diffuse_mode,
+			m.roughness_texture != null,
+			m.metallic_texture != null
+		]
 	elif m is ShaderMaterial and m.shader:
 		firma = m.shader.get_instance_id()
 	var clave := [firma, multi, colores, datos, sombra]

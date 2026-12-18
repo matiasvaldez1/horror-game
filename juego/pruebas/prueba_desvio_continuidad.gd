@@ -43,7 +43,7 @@ func comprobar_pausa(fecha: String, rescate: String):
 		if l is Label and l.text.begins_with(fecha):
 			marca = true
 	verificar(marca, "fecha de la cámara " + fecha)
-	verificar(j.hud.boton_caja.text == rescate.to_upper(), "destino de rescate")
+	verificar(j.hud.boton_caja.text == rescate, "destino de rescate")
 
 
 func ejecutar():
@@ -110,7 +110,10 @@ func ejecutar():
 	d.ruta.orientar(true)
 	d.despedir("matrimonio", true)
 	await iniciar()
-	verificar(not d.datos.familia and Copy.t("libreta.indicar_flecha") in d.registro(), "flecha corregida, indicación original")
+	verificar(
+		not d.datos.familia and Copy.t("libreta.indicar_flecha") in d.registro(),
+		"flecha corregida, indicación original"
+	)
 	d.accion("fijo")
 	verificar(j.ui.texto.text == Copy.t("telefono.elvira_ultimo_micro"), "una llamada de Elvira")
 	j.ui.aceptada.emit(0)
@@ -149,7 +152,7 @@ func ejecutar():
 		j.nico.position = pie
 		d.avanzar(18.0)
 		verificar(d.fase == "aviso", "esperar a que esté en el shop")
-	j.nico.position = Vector3(-1.44, 0, -2.9)
+	j.nico.position = Vector3(1.44, 0, -2.9)
 	d.avanzar(.1)
 	verificar(d.fase == "amenaza", "la amenaza arranca al entrar al shop")
 	await iniciar()

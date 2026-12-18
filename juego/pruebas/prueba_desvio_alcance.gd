@@ -106,7 +106,9 @@ func probar():
 	await create_timer(1.1).timeout
 	var golpe = n.move_and_collide(Vector3(0, 0, -2.62))
 	ver(not golpe and n.position.z < -5.1, "salir por el frente")
-	for sitio in [["af_miel", Vector3(46.9, 0, 12)], ["af_picada", Vector3(46.9, 0, 19)], ["af_fm", Vector3(72.87, 0, 51.6)]]:
+	for sitio in [
+		["af_miel", Vector3(46.9, 0, 12)], ["af_picada", Vector3(46.9, 0, 19)], ["af_fm", Vector3(72.87, 0, 51.6)]
+	]:
 		await usar(sitio[0], sitio[1])
 		ver(j.lectura == sitio[0] and d.paso == "elvira", "lectura opcional " + sitio[0])
 		j.cerrar()
@@ -137,7 +139,7 @@ func probar():
 	await usar("planilla_relevo", Vector3(.8, 0, 3.5))
 	ver(d.paso == "indicar", "registrar la venta")
 	d.ir("matrimonio", "cliente", true)
-	await usar("ventana", Vector3(-1.44, 0, -2.46))
+	await usar("ventana", Vector3(1.44, 0, -2.46))
 	ver(j.conversacion.actor == "don_oscar", "atender en la ventanilla")
 	await salir_dialogo()
 	await usar("radio", Vector3(-2.44, 0, 3.41))
@@ -166,31 +168,40 @@ func probar():
 	await usar("servicio", Vector3(7.38, 0, 2))
 	ver(d.cerrojo and not j.edificio.puertas.servicio.abierta, "pasador desde el depósito")
 	for caso in 3:
-		d.datos = {"patrulla":caso==0, "testigo":caso==1, "robo":caso==2, "casas":caso==1, "prueba":caso!=2, "familia":true, "matrimonio":false, "clio":true}
+		d.datos = {
+			"patrulla": caso == 0,
+			"testigo": caso == 1,
+			"robo": caso == 2,
+			"casas": caso == 1,
+			"prueba": caso != 2,
+			"familia": true,
+			"matrimonio": false,
+			"clio": true
+		}
 		d.ir("amanecer", "umbral", true)
-		await usar("servicio", Vector3(7.38,0,2.))
+		await usar("servicio", Vector3(7.38, 0, 2.))
 		await salir_dialogo()
 		ver(d.paso == "noticias", "paso noticias")
-		await usar("fijo", Vector3(1.11,0,3.7))
+		await usar("fijo", Vector3(1.11, 0, 3.7))
 		await salir_dialogo()
 		ver(d.paso == "reencuentro", "al teléfono")
-		await usar("ventana", Vector3(-1.44,0,-2.46))
+		await usar("ventana", Vector3(1.44, 0, -2.46))
 		ver(j.ui.modo == "", "deja llegar a Sergio")
 		for i in 240:
-			j.gente._process(1./30.)
-			d.avanzar(1./30.)
-		await usar("ventana", Vector3(-1.44,0,-2.46))
-		ver(j.conversacion.actor == "sergio" and j.ui.modo=="dialogo", "Sergio real")
+			j.gente._process(1. / 30.)
+			d.avanzar(1. / 30.)
+		await usar("ventana", Vector3(1.44, 0, -2.46))
+		ver(j.conversacion.actor == "sergio" and j.ui.modo == "dialogo", "Sergio real")
 		await salir_dialogo()
 		ver(d.paso == "firmar", "objetivo firmar")
 		await usar("planilla_relevo", Vector3(.8, 0, 3.5))
 		ver(not d.final.is_empty(), "fin")
-		print("FINAL ",d.final)
+		print("FINAL ", d.final)
 		d.final = ""
 		j.ui.limpiar()
 	d.ir("amanecer", "reencuentro", true)
-	await usar("ventana", Vector3(-1.44,0,-2.46))
-	ver(j.conversacion.actor == "sergio" and j.ui.modo=="dialogo", "Sergio al retomar")
+	await usar("ventana", Vector3(1.44, 0, -2.46))
+	ver(j.conversacion.actor == "sergio" and j.ui.modo == "dialogo", "Sergio al retomar")
 	await salir_dialogo()
 	print("ALCANCE | usos ", usos, " | fallos ", fallos)
 	await j.apagar_audio_de_prueba()

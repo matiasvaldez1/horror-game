@@ -241,7 +241,7 @@ func resumen_estado() -> String:
 			puertas.append(id)
 	var auto: String = "en marcha" if j.playa.moviendo else j.playa._estado
 	return (
-		"%s   ·   %s   ·   %.1f s\n%s   ·   %s   ·   %s FPS\nXYZ    %.2f   %.2f   %.2f\nMira   %s\n%s  ·  Afueras %s\nAuto   %s\nPuertas abiertas   %s"
+		"%s   ·   %s   ·   %.1f s\n%s   ·   %s   ·   %s FPS\nXYZ    %.2f   %.2f   %.2f\nMira   %s\n%s  ·  Afueras %s\nAuto   %s\nPuertas abiertas   %s\n%s"
 		% [
 			j.hud.reloj.text,
 			etapa(),
@@ -256,7 +256,8 @@ func resumen_estado() -> String:
 			estado_ruta() if j.desvio.activo else "Exploración libre",
 			j.afueras.cuenta() if j.afueras else "—",
 			auto,
-			", ".join(puertas) if puertas.size() else "ninguna"
+			", ".join(puertas) if puertas.size() else "ninguna",
+			"Cercanía   sectores %d/%d (sin armar %d)   ·   actores %d/%d" % j.cercania.cuenta()
 		]
 	)
 
@@ -299,7 +300,7 @@ func actualizar():
 		boton_flecha.text = "Flecha corregida   " + ("Sí" if corregida else "No")
 		boton_patrulla.text = "Patrulla   " + ("Sí" if patrulla else "No")
 		boton_flecha.disabled = elegida < 13
-		boton_patrulla.disabled = elegida < 16
+		boton_patrulla.disabled = elegida < 17
 		boton_patrulla.tooltip_text = "Nico ya pidió ayuda desde la cabina."
 		saltar.disabled = not j.afueras
 		saltar.text = "Ir a  " + destinos[elegida].text
@@ -511,7 +512,7 @@ func construir():
 	texto(s, "El Desvío", 0, 0, 428, 26, 14)
 	for i in DesvioDev.ESCENAS.size():
 		var info: Array = DesvioDev.ESCENAS[i]
-		destinos.append(boton(s, info[1] + "   " + info[2], i % 2 * 218, 30 + (i / 2) * 22, 210, 21, elegir.bind(i)))
+		destinos.append(boton(s, info[1] + "   " + info[2], i % 2 * 218, 30 + (i / 2) * 20, 210, 19, elegir.bind(i)))
 	boton_flecha = boton(
 		s,
 		"",

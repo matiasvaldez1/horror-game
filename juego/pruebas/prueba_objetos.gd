@@ -416,7 +416,8 @@ func ejecutar():
 					% [id, h.global_position.x, h.global_position.y, h.global_position.z]
 				)
 			)
-			await mirar(Vector3(x, .02, 1.75), h.global_position)
+			# Si cayó para atrás, a los pies, Nico da un paso atrás para verla (como cualquiera).
+			await mirar(Vector3(x, .02, maxf(1.75, h.global_position.z + .6)), h.global_position)
 			verificar(j.blanco == h, "%s se vuelve a apuntar desde el frente, vi %s" % [id, str(j.blanco)])
 			tecla(KEY_E)
 			verificar(o.mano == h, "volver a agarrar %s" % id)
@@ -587,7 +588,7 @@ func ejecutar():
 	verificar(absf(j.nico.cam.fov - j.nico.campo_visual) < 1.5, "volver al campo visual")
 
 	# Un golpe cerca del hombre lo da vuelta a mirar a Nico, pero después lo suelta: la historia manda.
-	j.gente.ubicar("hombre", Vector3(-1.46, 0, -4.61), 0.0)
+	j.gente.ubicar("hombre", Vector3(1.46, 0, -4.61), 0.0)
 	var hombre = j.gente._actores["hombre"]
 	o._reaccion(Vector3(-1.4, 1.5, -4.0), 1.0)
 	await segundos(3.2)

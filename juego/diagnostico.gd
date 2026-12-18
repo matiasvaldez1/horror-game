@@ -18,12 +18,16 @@ func _ready():
 		push_warning("No se pudo crear rendimiento.csv")
 		queue_free()
 		return
-	equipo = PackedStringArray([
-		OS.get_name(), RenderingServer.get_video_adapter_name(), ProjectSettings.get_setting("application/config/version")
-	])
-	archivo.store_csv_line([
-		"desde_ms", "hasta_ms", "cuadros", "desde_50ms", "peor_ms", "situacion_del_pico", "sistema", "gpu", "version"
-	])
+	equipo = PackedStringArray(
+		[
+			OS.get_name(),
+			RenderingServer.get_video_adapter_name(),
+			ProjectSettings.get_setting("application/config/version")
+		]
+	)
+	archivo.store_csv_line(
+		["desde_ms", "hasta_ms", "cuadros", "desde_50ms", "peor_ms", "situacion_del_pico", "sistema", "gpu", "version"]
+	)
 	desde = Time.get_ticks_usec()
 	anterior = desde
 
@@ -65,9 +69,9 @@ func _process(_dt: float):
 func _volcar():
 	if not archivo or not cuadros:
 		return
-	var fila := PackedStringArray([
-		str(desde / 1000), str(anterior / 1000), str(cuadros), str(lentos), "%.2f" % (peor / 1000.), pico
-	])
+	var fila := PackedStringArray(
+		[str(desde / 1000), str(anterior / 1000), str(cuadros), str(lentos), "%.2f" % (peor / 1000.), pico]
+	)
 	archivo.store_csv_line(fila + equipo)
 	archivo.flush()
 	cuadros = 0

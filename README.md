@@ -1,6 +1,6 @@
 # MADRUGADA · El Desvío
 
-Terror narrativo en primera persona. Ruta 3, provincia de Buenos Aires, noviembre de 2006.
+Terror narrativo en primera persona. Ruta 8, sur de Córdoba, noviembre de 2006.
 
 ## Jugar en Windows
 

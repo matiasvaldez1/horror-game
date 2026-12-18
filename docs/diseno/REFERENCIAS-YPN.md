@@ -43,7 +43,7 @@ Los pinta `herramientas/carteles.py` en un solo atlas (`juego/texturas/carteles.
 | `esmaltada` | Chapa enlozada con saltaduras que dejan ver el hierro. | Balansur 86, riesgo eléctrico |
 | `vinilo` / `caja_luz` | Vinilo de la red YPN sobre acrílico, retroiluminado o apagado y roto. | Baños, Depósito, Salida, Descanso |
 | `estencil` | Aerosol con plantilla: puentes, rocío y gotas. | Servicio, Envases, Municipalidad, bocas de tanques |
-| `vial` | Placa reflectiva verde de la vialidad (parodia), con perdigones. | RN 3 · km 412 |
+| `vial` | Placa reflectiva verde de la vialidad (parodia), con perdigones. | RN 8 · km 662 |
 | `pizarra`, `papel` | Tiza y papel impreso envejecido. | Precios de Tito, almanaque, fixture, planilla de tanques |
 
 En el juego: `g.letrero(padre, "id", pos, yaw)` pone el plano (los textos salen del guion por la meta `leyenda`); `g.bastidor`, `g.poste` y `g.mensula` arman el marco, el poste o la ménsula. Para sumar uno, ver el encabezado de la herramienta.

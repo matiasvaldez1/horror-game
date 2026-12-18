@@ -1792,12 +1792,23 @@ for (const [nombre, notas] of [
   }
   save(nombre,.42)
 }
-// Relé del televisor y dos notas de la cortina de la FM, apenas desafinadas.
-start(3.4)
-impulse(.014,142,.18,.53)
-noise(.075,.66,.37,2250,.6,4,.03,.19)
-for (const [t,f] of [[.23,146.83],[.84,220],[1.46,207.65]]) {
-  tone(t,1.86,.36,f,f*.996,1.9,.045,.45)
-  tone(t,1.78,.14,f*2.006,f*2,2.7,.026,.5)
-}
-save('sintonia_inicio',.56)
+// El facón del padre: cuero de la funda y acero que roza al salir, un tajo seco (cinta, soga, tela) y la
+// hoja que entra de golpe entre la chapa y el marco.
+start(.42)
+noise(.0,.16,.32,900,.9,8,.01,.06)
+noise(.05,.12,.18,2600,1.6,12,.004,.05)
+add(.14,.26,.22,(t,u)=>Math.sin(tau*t*mix(5200,4300,u))*(1-u)**1.6*(.6+.4*Math.sin(tau*t*31)),.006,.08)
+noise(.15,.22,.12,6200,3,9,.004,.1)
+save('facon_sacar',.5)
+start(.36)
+noise(.02,.11,.55,3100,.8,18,.002,.04)
+noise(.03,.09,.42,1250,1,22,.002,.03)
+for(let k=0;k<9;k++) noise(.02+.1*k/9,.02,.12+.1*rng(),1800+2600*rng(),1.8,90,.0008)
+add(.1,.24,.12,(t,u)=>Math.sin(tau*t*mix(4700,4100,u))*(1-u)**2,.004,.06)
+save('facon_corte',.62)
+start(.6)
+impulse(.008,182,.32,.9)
+noise(.008,.05,.5,3400,1.2,70,.0006)
+tone(.02,.5,.16,2650,2610,9,.001,.2)
+tone(.02,.45,.09,3970,3940,12,.001,.2)
+save('facon_clavar',.7)

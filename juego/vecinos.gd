@@ -7,7 +7,7 @@ const KIOSCO := Vector3(44.85, 0, 60.8)
 const REMIS := Vector3(52.1, 0, 83.35)
 const GATO := Vector3(46.2, 0, 63.4)
 const GARITA := Vector3(59, 0, -15.46)
-const VENTANA := Vector3(1.94, 0, -4.67)
+const VENTANA := Vector3(-1.94, 0, -4.67)
 const CAMINO := [
 	Vector3(59, 0, -18.97),
 	Vector3(26, 0, -18.97),
@@ -293,7 +293,7 @@ func _paso_pasajero(dt: float, pos: Vector3):
 			_gente.ubicar(_pasajero.id, GARITA, PI)
 			var ida := CAMINO.duplicate()
 			if tarde:
-				ida.append(Vector3(-1.52, 0, -5.68))
+				ida.append(Vector3(1.52, 0, -5.68))
 			ida.append(vida.VIDRIO if tarde else VENTANA)
 			_gente.andar(_pasajero.id, ida, 1.46, .0 if tarde else -.35)
 			_estado = "viene"
@@ -310,7 +310,7 @@ func _paso_pasajero(dt: float, pos: Vector3):
 				var vuelta := CAMINO.duplicate()
 				vuelta.reverse()
 				if tarde:
-					vuelta.push_front(Vector3(-1.52, 0, -5.68))
+					vuelta.push_front(Vector3(1.52, 0, -5.68))
 				_gente.mirar(_pasajero.id, null)
 				_gente.andar(_pasajero.id, vuelta + [GARITA], 1.46, PI)
 				_estado = "vuelve"
@@ -362,6 +362,9 @@ func accion(id: String) -> bool:
 		return true
 	match id:
 		"vec_kiosquera":
+			# Si ya saludó y oyó algo en el pueblo, Elvira tiene de qué hablar (rutinas.gd).
+			if j.desvio.activo and not pueblo.noche and _avisada and vida and vida.rutinas.hablar(id):
+				return true
 			var nombre := Copy.t("vecinos.elvira")
 			# En El desvío ya conoce a Nico y el rollo pertenece al cumpleaños.
 			if _foto and not j.desvio.activo:
@@ -380,6 +383,8 @@ func accion(id: String) -> bool:
 			_remisero.quieto_dur = minf(_remisero.quieto_dur, _remisero.quieto_t + .55)
 			var v: Vector3 = j.nico.position - REMIS
 			_remisero.rumbo = atan2(v.x, v.z)
+			if j.desvio.activo and _remis_charlas > 0 and vida and vida.rutinas.hablar(id):
+				return true
 			var nombre := Copy.t("vecinos.remisero")
 			if _remis_charlas == 0:
 				_decir(_remisero, nombre, Copy.t("vecinos.remisero_motor"), Copy.t("vecinos.remisero_motor.respuesta"))

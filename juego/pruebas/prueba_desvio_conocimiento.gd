@@ -54,7 +54,9 @@ func probar():
 	d.datos.temas_vec_peaton = 2
 	d.ir("vial", "vial", true)
 	d.atender()
-	ver(j.ui.opciones.size() <= 5 and j.ui.opciones.has(Copy.t("preguntas_beto.nico_horario")), "advertencia del cierre")
+	ver(
+		j.ui.opciones.size() <= 5 and j.ui.opciones.has(Copy.t("preguntas_beto.nico_horario")), "advertencia del cierre"
+	)
 	resp(j.ui.opciones.find(Copy.t("preguntas_beto.nico_foto")))
 	ver(j.ui.texto.text == Copy.t("preguntas_beto.beto_foto"), "Beto recuerda el cumpleaños")
 	resp()
@@ -68,7 +70,9 @@ func probar():
 	ver(d._por_kiosco() == Copy.t("familia.nico_confirma_con_sodero"), "la llamada cambia lo que puede decir")
 	d.datos.erase("verifico")
 	d.datos.desconfio = false
-	ver(not d._puede_verificar() and d._por_kiosco() == Copy.t("familia.nico_sugiere_kiosco"), "sin adelantar la trampa")
+	ver(
+		not d._puede_verificar() and d._por_kiosco() == Copy.t("familia.nico_sugiere_kiosco"), "sin adelantar la trampa"
+	)
 	await j.apagar_audio_de_prueba()
 	print("CONOCIMIENTO | fallos ", fallos)
 	quit(int(fallos > 0))

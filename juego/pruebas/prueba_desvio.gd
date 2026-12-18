@@ -62,11 +62,47 @@ func tiempo(s: float):
 		d.elenco._process(DT)
 		if d.vidrio.activo:
 			d.vidrio._process(DT)
+		d.vigilia._process(DT)
 		h.avanzar(DT)
 
 
+# 00:13. El auto del surtidor, el libro, el playón vacío, la cámara y la calma.
+func madrugada(partida: int):
+	ver(d.fase == "comprobar" and d.paso == "luces", "la flecha no espera las huellas")
+	j.nico.position = Vector3(3.2, 0, -3.6)
+	for n in 60:
+		if d.paso != "luces":
+			break
+		tiempo(1)
+	ver(d.paso == "planilla_noche" and d.vigilia.auto.visible, "auto en el surtidor")
+	j.nico.position = Vector3(.77, 0, 3.74)
+	usar("planilla_relevo")
+	ver(d.paso == "afuera", "planilla roja en la mano")
+	j.nico.rotation.y = 0.0
+	j.nico.cam.rotation.x = 0.0
+	tiempo(.5)
+	if d.vigilia.estado != "fuera":
+		j.nico.rotation.y = PI
+		tiempo(.5)
+	ver(d.vigilia.estado == "fuera" and not d.vigilia.auto.visible, "el auto se fue sin que nadie lo viera")
+	j.nico.position = Vector3(3.2, 0, -6.2)
+	tiempo(.5)
+	ver(d.paso == "monitor_noche", "playón vacío")
+	usar("monitor")
+	ver(d.paso == "calma" and d.datos.get("camara_noche", false), "algo en la cámara")
+	if partida == 1:
+		d.accion("cafe")
+		j.objetos.agarrar(j.utileria.vaso)
+		tiempo(9)
+		ver(d.datos.get("calma", "") == "cafe", "café para calmarse")
+	else:
+		tiempo(80)
+	ver(d.fase == "llamada" and d.paso == "atender", "suena el fijo igual")
+	ver(d.registro().contains(Copy.t("vigilia.registro")), "el auto queda en el libro")
+
+
 func visita(f: String):
-	j.nico.position = Vector3(-1.44, 0, -2.9)
+	j.nico.position = Vector3(1.44, 0, -2.9)
 	for n in 65:
 		if d.fase == f and d.elenco.listo():
 			break
@@ -123,7 +159,13 @@ func escena():
 
 
 func empezar(continuar: bool):
-	var opciones := [Copy.t("menu.inicio"), Copy.t("portada.explorar_estacion"), Copy.t("portada.ajustes"), Copy.t("portada.creditos"), Copy.t("portada.salir")]
+	var opciones := [
+		Copy.t("menu.inicio"),
+		Copy.t("portada.explorar_estacion"),
+		Copy.t("portada.ajustes"),
+		Copy.t("portada.creditos"),
+		Copy.t("portada.salir")
+	]
 	if d.guardada():
 		opciones.push_front(Copy.t("menu.continuar"))
 	ver(j.ui.opciones == opciones, "la portada solo ofrece El Desvío y las herramientas de desarrollo")
@@ -172,7 +214,14 @@ func probar():
 		ver(j.vecinos._papel.visible, "Elvira sostiene la foto")
 		resp(partida % 2)
 		ver(
-			j.ui.texto.text == (Copy.t("kiosco.elvira_guarda_revista") if partida % 2 == 0 else Copy.t("kiosco.elvira_reconoce_camioneta")),
+			(
+				j.ui.texto.text
+				== (
+					Copy.t("kiosco.elvira_guarda_revista")
+					if partida % 2 == 0
+					else Copy.t("kiosco.elvira_reconoce_camioneta")
+				)
+			),
 			"respuesta de Elvira"
 		)
 		resp()
@@ -184,7 +233,15 @@ func probar():
 		usar("gom_libro")
 		usar("sergio")
 		resp()
-		ver(d.fase == "turno", "turno")
+		ver(d.fase == "siesta" and d.paso == "chiquito", "siesta")
+		d.seguir()
+		# Quien no lo encuentra: a los diez minutos Chiquito vuelve solo y el turno empieza cuando llega Nico.
+		d.tiempo_paso = d.siesta.SOLO
+		tiempo(.2)
+		ver(d.fase == "siesta" and d.paso == "traer", "desde el pueblo, el turno espera")
+		j.nico.position = Vector3(.3, .02, -.47)
+		tiempo(.2)
+		ver(d.fase == "turno" and d.datos.get("chiquito", "") == "solo", "turno")
 		d.seguir()
 		for id in j.tareas.faltan("turno"):
 			j.tareas.resolver(id)
@@ -196,7 +253,14 @@ func probar():
 		usar("hombre")
 		resp(partida % 2)
 		ver(
-			j.ui.texto.text == (Copy.t("visita_beto.beto_explica_corte") if partida % 2 == 0 else Copy.t("visita_beto.beto_explica_auxilios")),
+			(
+				j.ui.texto.text
+				== (
+					Copy.t("visita_beto.beto_explica_corte")
+					if partida % 2 == 0
+					else Copy.t("visita_beto.beto_explica_auxilios")
+				)
+			),
 			"respuesta del vial"
 		)
 		resp()
@@ -242,7 +306,10 @@ func probar():
 			await j.apagar_audio_de_prueba()
 			await escena()
 			empezar(true)
-			ver(d.imagenes.has("vial") and d.imagenes.vial.get_size() == Vector2(160, 120), "conservar el cuadro tras cargar")
+			ver(
+				d.imagenes.has("vial") and d.imagenes.vial.get_size() == Vector2(160, 120),
+				"conservar el cuadro tras cargar"
+			)
 			ver(d.fase == "ruben" and d.datos.chapa and j.tareas.obligatorias(), "restaurar surtidores y tareas")
 		usar("ventana")
 		resp()
@@ -299,13 +366,19 @@ func probar():
 			usar("desvio_huellas")
 		usar("desvio_cartel")
 		resp(int(partida == 2))
-		if partida != 1:
+		if partida == 0:
 			usar("desvio_huellas")
-		ver(d.fase == "llamada" and d.ruta.corregido == (partida != 2), "giro del cartel")
+		ver(d.ruta.corregido == (partida != 2) and d.datos.get("huella", false) == (partida != 2), "giro del cartel")
+		madrugada(partida)
+		if j.objetos.mano:
+			j.objetos.soltar(false)
 		usar("fijo")
 		if partida == 1:
 			resp(1)
-			ver(j.ui.opciones[0] == Copy.t("mariana_a_salvo.nico_pide_hablar_con_oscar"), "no preguntar por la radio antes de oírla")
+			ver(
+				j.ui.opciones[0] == Copy.t("mariana_a_salvo.nico_pide_hablar_con_oscar"),
+				"no preguntar por la radio antes de oírla"
+			)
 			resp()
 			ver(j.ui.texto.text == Copy.t("mariana_a_salvo.elvira_sube_volumen"), "Elvira sube la radio")
 			resp()
@@ -321,7 +394,14 @@ func probar():
 		else:
 			resp(partida % 2)
 			ver(
-				j.ui.texto.text == (Copy.t("llamada_mariana.mariana_confirma_porton") if partida % 2 == 0 else Copy.t("llamada_mariana.mariana_ve_camioneta")),
+				(
+					j.ui.texto.text
+					== (
+						Copy.t("llamada_mariana.mariana_confirma_porton")
+						if partida % 2 == 0
+						else Copy.t("llamada_mariana.mariana_ve_camioneta")
+					)
+				),
 				"respuesta del teléfono"
 			)
 			resp(int(partida == 2))
@@ -437,18 +517,15 @@ func probar():
 		tiempo(3)
 		usar("fijo")
 		resp()
-		tiempo(6)
+		# Desde el auto hasta la ventanilla, que está del otro lado de la puerta.
+		tiempo(8)
 		ver(d.paso == "reencuentro" and not d.alba.entrando, "llegó Sergio")
 		usar("ventana")
 		resp(caso % 2)
 		resp()
 		ver(d.paso == "firmar" and d.datos.declaro == (caso % 2 == 0), "qué se declara")
 		usar("planilla_relevo")
-		var finales := [
-			Copy.t("final_copia.titulo"),
-			Copy.t("final_auto.titulo"),
-			Copy.t("final_cartel.titulo")
-		]
+		var finales := [Copy.t("final_copia.titulo"), Copy.t("final_auto.titulo"), Copy.t("final_cartel.titulo")]
 		ver(d.final == finales[partida], "final " + str(partida))
 		if partida == 1:
 			ver(["08:20", Copy.t("epilogo.matrimonio")] in d.tarjetas, "el matrimonio consiguió el remís")

@@ -208,7 +208,21 @@ func ejecutar():
 		if id.begins_with("af_"):
 			verificar(not areas.has(id), "id repetido " + id)
 			areas[id] = a
-	verificar(areas.size() == 20 and areas.has("af_viajes") and areas.has("af_tubo") and areas.has("af_miel") and areas.has("af_picada") and areas.has("af_fm"), "veinte usos afuera, hay " + str(areas.size()))
+	verificar(
+		(
+			areas.size() == 24
+			and areas.has("af_frente")
+			and areas.has("af_granja")
+			and areas.has("af_tablas")
+			and areas.has("af_campanario")
+			and areas.has("af_viajes")
+			and areas.has("af_tubo")
+			and areas.has("af_miel")
+			and areas.has("af_picada")
+			and areas.has("af_fm")
+		),
+		"veinticuatro usos afuera, hay " + str(areas.size())
+	)
 	for id in af.HALLAZGOS:
 		verificar(areas.has(id), "falta el hallazgo " + id)
 	var sembrados = preload("res://sembrados.gd")
@@ -315,7 +329,7 @@ func ejecutar():
 	verificar(not af._todos_pendiente, "el aviso de los diez quedó pendiente otra vez")
 
 	for par in [
-		[Vector3(-94, 0, -23), Vector3.LEFT], [Vector3(149, 0, -23), Vector3.RIGHT], [Vector3(50, 0, 134), Vector3.BACK]
+		[Vector3(-94, 0, -23), Vector3.LEFT], [Vector3(149, 0, -23), Vector3.RIGHT], [Vector3(50, 0, 183), Vector3.BACK]
 	]:
 		var limite: Vector3 = par[0]
 		var salida: Vector3 = par[1] * 5

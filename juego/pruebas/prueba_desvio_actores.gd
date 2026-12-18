@@ -42,7 +42,7 @@ func comprobar_rodeo(corte: float):
 	for k in 98:
 		pasar()
 	revisar(is_same(j.gente._actores.hombre.mira, j.nico.cam), "vuelve a mirar a Nico")
-	j.nico.position = Vector3(-1.44, 0, -2.92)
+	j.nico.position = Vector3(1.44, 0, -2.92)
 	puesta.presionar()
 	for k in 125:
 		pasar()
@@ -92,7 +92,7 @@ func ejecutar():
 	puesta.montar(j)
 	puesta.set_process(false)
 	j.gente.set_process(false)
-	j.nico.position = Vector3(-1.44, 0, -2.92)
+	j.nico.position = Vector3(1.44, 0, -2.92)
 	for id in [
 		"manana",
 		"pueblo",
@@ -130,7 +130,7 @@ func ejecutar():
 			for k in 375:
 				pasar()
 			revisar(not puesta.listo() and puesta._bocina > 0, "frena y toca bocina")
-			j.nico.position = Vector3(-1.44, 0, -2.92)
+			j.nico.position = Vector3(1.44, 0, -2.92)
 		var dur := 0.
 		var max_entrada := 0.
 		var vaiven := 0.
@@ -148,7 +148,7 @@ func ejecutar():
 		if id == "clio":
 			revisar(vaiven > .215, "el delfín oscila y golpea al bajar Mariana")
 		if id == "amenaza":
-			revisar(dur > 14. and puesta._destino().x < -1.8, "la camioneta tarda y el hombre espera al costado")
+			revisar(dur > 14. and puesta._destino().x > 1.8, "la camioneta tarda y el hombre espera al costado")
 		await physics_frame
 		await physics_frame
 		print(id, " llegada ", dur, " conductor ", nombre, " en ", j.gente.posicion(nombre))
@@ -185,7 +185,7 @@ func ejecutar():
 			revisar(blanco == "surtidor2", "pico libre " + blanco)
 			blanco = apuntar(Vector3(3.08, 0, -6.3), j.gente.cabeza_global(nombre))
 			revisar(blanco == nombre, "puedo hablar en playa " + blanco)
-		j.nico.position = Vector3(-1.44, 0, -2.92)
+		j.nico.position = Vector3(1.44, 0, -2.92)
 		if id in ["vial", "cartel", "amenaza", "decision"]:
 			continue
 		var doblar: bool = id in ["familia", "clio"]

@@ -49,8 +49,13 @@ func ejecutar():
 	verificar(af.radio_pilas.stream == j.sonido._clip("radio_tango", true), "música de la mañana")
 	d.ir("turno", "caja", true)
 	v._alrededor(j.nico.position)
-	verificar(not v._remisero.raiz.visible and not af.auto_remis.visible and not af.lampara_remis.visible, "salió el remís")
-	verificar(not af.auto_remis.collision_layer and not v._bulto.collision_layer and not v._remisero.area.collision_layer, "calle libre")
+	verificar(
+		not v._remisero.raiz.visible and not af.auto_remis.visible and not af.lampara_remis.visible, "salió el remís"
+	)
+	verificar(
+		not af.auto_remis.collision_layer and not v._bulto.collision_layer and not v._remisero.area.collision_layer,
+		"calle libre"
+	)
 	verificar(p.aceite.visible and not p.noche, "mancha al irse")
 	j.nico.position = v.KIOSCO + Vector3.RIGHT * 2
 	d.ir("familia", "surtidor", true)
@@ -78,7 +83,9 @@ func ejecutar():
 	verificar(not p.rendija.visible and d.datos.get("pueblo_capilla", false), "apagaron la luz de adentro")
 	d.detener()
 	p._process(.1)
-	verificar(not p.visible and not p.rodado.collision_layer and not p.aceite.visible, "sin rastros en el primer episodio")
+	verificar(
+		not p.visible and not p.rodado.collision_layer and not p.aceite.visible, "sin rastros en el primer episodio"
+	)
 	verificar(af.auto_remis.visible and af.auto_remis.collision_layer and v._bulto.collision_layer, "vuelve el remís")
 	verificar(v._gato.position == v.GATO and not v.accion("ut_capilla"), "interacciones restauradas")
 	await j.apagar_audio_de_prueba()

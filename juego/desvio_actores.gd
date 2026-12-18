@@ -5,29 +5,34 @@ const Personas = preload("res://personas.gd")
 const Copy = preload("res://copy.gd")
 const SERGIO := Vector3(.3, 0, 1.15)
 const PLAYA := Vector3(4.4, 0, -7.05)
-const VIDRIO := Vector3(-1.46, 0, -4.61)
-# Paño a la derecha de la entrada, lejos de la ventanilla y del lugar de la bici.
-const PANO := Vector3(.97, 0, -4.59)
-const NUDILLOS := Vector3(1.18, 1.47, -4.07)
+const VIDRIO := Vector3(1.46, 0, -4.61)
+# Paño a la izquierda de la entrada, lejos de la ventanilla y del lugar de la bici.
+const PANO := Vector3(-.97, 0, -4.59)
+const NUDILLOS := Vector3(-1.18, 1.47, -4.07)
 const PUERTA := Vector3(-.12, 0, -4.55)
 const LATERAL := Vector3(9.18, 0, 2.)
 # El hueco entre el baño y el depósito tiene sólo un metro de ancho.
 const RODEO := [
-	Vector3(1.4, 0, -5.02), Vector3(5.55, 0, -5.05), Vector3(7.38, 0, -4.44),
-	Vector3(8.19, 0, -1.23), Vector3(8.36, 0, -.49), Vector3(9.42, 0, -.49),
-	Vector3(9.45, 0, .61), LATERAL
+	Vector3(1.4, 0, -5.02),
+	Vector3(5.55, 0, -5.05),
+	Vector3(7.38, 0, -4.44),
+	Vector3(8.19, 0, -1.23),
+	Vector3(8.36, 0, -.49),
+	Vector3(9.42, 0, -.49),
+	Vector3(9.45, 0, .61),
+	LATERAL
 ]
 # Las visitas no pisan la misma baldosa. Los extremos evitan el parante y la bandeja.
 const SITIOS := {
 	"familia": Vector3(4.46, 0, -7.39),
 	"clio": Vector3(3.92, 0, -6.32),
-	"matrimonio": Vector3(-1.28, 0, -4.72),
-	"ruben": Vector3(-1.57, 0, -4.55),
-	"aviso": Vector3(-1.22, 0, -4.9),
-	"amenaza": Vector3(-1.96, 0, -4.57),
-	"decision": Vector3(-1.96, 0, -4.57),
+	"matrimonio": Vector3(1.28, 0, -4.72),
+	"ruben": Vector3(1.57, 0, -4.55),
+	"aviso": Vector3(1.22, 0, -4.9),
+	"amenaza": Vector3(1.96, 0, -4.57),
+	"decision": Vector3(1.96, 0, -4.57),
 }
-const CAJA := ["manana", "pueblo", "regreso", "turno", "relevo"]
+const CAJA := ["manana", "pueblo", "regreso", "siesta", "turno", "relevo"]
 const VISITAS := {
 	"vial": "hombre",
 	"cartel": "hombre",
@@ -70,6 +75,7 @@ var _impulso := 0.0
 var _oyo_delfin := false
 var _bocina := 0.0
 var _aviso := false
+var _veces := 0
 var en_puerta := false
 var en_lateral := false
 var asedio := preload("res://desvio_asedio.gd").new()
@@ -121,11 +127,19 @@ func _reparto():
 	_gorra = p.terminar(a.cabeza, _gente._material)
 	# La abertura del piloto deja ver sólo una tira del chaleco.
 	p = Personas.Pieza.new()
-	p.forma([[-.045, .266, .209], [.19, .257, .207], [.37, .264, .211],
-		[.492, .254, .167], [.56, .131, .136]], "#202b2c", 12)
+	p.forma(
+		[[-.045, .266, .209], [.19, .257, .207], [.37, .264, .211], [.492, .254, .167], [.56, .131, .136]],
+		"#202b2c",
+		12
+	)
 	p.forma([[.47, .182, .167], [.64, .157, .16]], "#192224", 12)
-	p.panel(Vector3(-.014, .15, .208), Vector3(-.061, .45, .208),
-		Vector3(.061, .45, .208), Vector3(.014, .15, .208), "#874427")
+	p.panel(
+		Vector3(-.014, .15, .208),
+		Vector3(-.061, .45, .208),
+		Vector3(.061, .45, .208),
+		Vector3(.014, .15, .208),
+		"#874427"
+	)
 	p.frente(0, .335, .21, .081, .025, "#898972")
 	p.frente(0, .296, .213, .008, .302, "#171c1b")
 	for lado in [-1, 1]:
@@ -138,25 +152,36 @@ func _reparto():
 	p = Personas.Pieza.new()
 	var perfil := [
 		# altura, abertura, profundidad, ancho, nuca
-		[-.074, .041, .153, .165, -.151], [.038, .072, .147, .145, -.154],
-		[.122, .083, .168, .139, -.145], [.173, .064, .19, .134, -.139],
+		[-.074, .041, .153, .165, -.151],
+		[.038, .072, .147, .145, -.154],
+		[.122, .083, .168, .139, -.145],
+		[.173, .064, .19, .134, -.139],
 		[.201, .0, .205, .125, -.128]
 	]
 	for lado in [-1, 1]:
 		var anterior := []
 		for f in perfil:
 			var borde := Vector3(lado * f[1], f[0], f[2])
-			var fila := [borde - Vector3(lado * .012, 0, .036), borde,
-				Vector3(lado * f[3], f[0], .038), Vector3(lado * f[3] * .8, f[0], f[4] * .7),
-				Vector3(0, f[0], f[4])]
+			var fila := [
+				borde - Vector3(lado * .012, 0, .036),
+				borde,
+				Vector3(lado * f[3], f[0], .038),
+				Vector3(lado * f[3] * .8, f[0], f[4] * .7),
+				Vector3(0, f[0], f[4])
+			]
 			if not anterior.is_empty():
 				for i in 4:
-					p.panel(anterior[i], fila[i], fila[i+1], anterior[i+1],
-						["#11181a", "#263033", "#1d2628", "#182125"][i])
+					p.panel(
+						anterior[i],
+						fila[i],
+						fila[i + 1],
+						anterior[i + 1],
+						["#11181a", "#263033", "#1d2628", "#182125"][i]
+					)
 			anterior = fila
 		var alto := Vector3(0, .292, .012)
 		for i in range(1, 4):
-			p.tri(anterior[i], alto, anterior[i+1], "#293335")
+			p.tri(anterior[i], alto, anterior[i + 1], "#293335")
 	_capucha = p.terminar(a.cabeza, tela)
 	_piloto.hide()
 	_capucha.hide()
@@ -250,7 +275,11 @@ func fase(id: String, instantaneo := false):
 	if tipo == "vial":
 		# Ambos dominios se leen con E. Comparten id, área y prompt.
 		_chapa = j.g.action(
-			auto_actual, Vector3(0, .59, 2.125), Vector3(1.32, .63, .28), "desvio_chapa", Copy.t("registro_camioneta.accion_leer_patente")
+			auto_actual,
+			Vector3(0, .59, 2.125),
+			Vector3(1.32, .63, .28),
+			"desvio_chapa",
+			Copy.t("registro_camioneta.accion_leer_patente")
 		)
 		var frente := CollisionShape3D.new()
 		frente.shape = _chapa.get_child(0).shape
@@ -370,7 +399,7 @@ func _en_el_pano(dt: float):
 	if _reloj < 1.95:
 		return
 	_gente.mirar(_id, null)
-	_gente.andar(_id, [Vector3(.58, 0, -4.88), Vector3(-1.31, 0, -4.93), _destino()], 1.66, 0.)
+	_gente.andar(_id, [Vector3(-.58, 0, -4.88), Vector3(1.31, 0, -4.93), _destino()], 1.66, 0.)
 	_gente._actores[_id].area.collision_layer = 0
 	estado = "camina"
 
@@ -465,7 +494,7 @@ func presionar():
 	_gente.vigilar(_id, null, false)
 	_gente.mirar(_id, null)
 	_gente.reposo(_id, "", 0.)
-	_gente.andar(_id, [Vector3(-1.46, 0, -4.84), Vector3(-.47, 0, -4.76), PUERTA], 1.16, 0.)
+	_gente.andar(_id, [Vector3(1.46, 0, -4.84), Vector3(.47, 0, -4.76), PUERTA], 1.16, 0.)
 	_gente._actores[_id].area.collision_layer = 0
 
 
@@ -486,7 +515,7 @@ func _desde_lateral() -> Array:
 	var distancia := INF
 	var tramo := 0
 	for k in range(1, RODEO.size()):
-		var punto := Geometry3D.get_closest_point_to_segment(pie, RODEO[k-1], RODEO[k])
+		var punto := Geometry3D.get_closest_point_to_segment(pie, RODEO[k - 1], RODEO[k])
 		var d := punto.distance_squared_to(pie)
 		if d < distancia:
 			distancia = d
@@ -512,7 +541,9 @@ func despedir(desvio: bool):
 		camino.pop_front()
 	camino.append(_chofer())
 	# Con la planilla o sorprendido por las luces, vuelve a la chata al trote.
-	_gente.andar(_id, camino, 3.35 if etapa == "salida" else 1.82, PI / 2, j.clima.intensidad if _id != "hombre" else 0.0)
+	_gente.andar(
+		_id, camino, 3.35 if etapa == "salida" else 1.82, PI / 2, j.clima.intensidad if _id != "hombre" else 0.0
+	)
 	_gente._actores[_id].area.collision_layer = 0
 	_gente.reposo(_id, "", 0.)
 	estado = "vuelve"
@@ -614,7 +645,9 @@ func _mover(dt: float):
 		if _bocina <= 0:
 			j.sonido.play_fx("bocina", auto_actual.position)
 			_bocina = 8.0
-			if not _aviso:
+			# Al despistado que sigue en el medio se le repite cada tres bocinazos.
+			_veces += 1
+			if not _aviso or _veces % 3 == 0:
 				j.hud.aviso(Copy.t("visita.correrse"), 3.5)
 				_aviso = true
 		return
@@ -746,7 +779,7 @@ func _process(dt: float):
 				estado = "al_vidrio" if _visita == "amenaza" else "camina"
 				_reloj = 0
 				var apuro: float = j.clima.intensidad if _id != "hombre" else 0.
-				var paso: float = {"ruben": 2.25, "clio": 1.88, "matrimonio": 1.28, "amenaza": 1.26}.get(_visita, 1.52)
+				var paso: float = {"ruben": 2.25, "clio": 1.88, "matrimonio": 1.28, "amenaza": 1.4}.get(_visita, 1.52)
 				_gente.andar(_id, _camino(true), paso, -.65 if _visita in A_CARGAR else 0.0, apuro)
 				_gente._actores[_id].area.collision_layer = 0
 		"espera":

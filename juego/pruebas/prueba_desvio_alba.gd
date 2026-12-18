@@ -46,14 +46,19 @@ func ejecutar():
 	verificar(d.paso == "reencuentro" and d.alba.entrando, "viene Sergio")
 	await iniciar()
 	verificar(d.paso == "reencuentro" and not d.alba.entrando, "al recargar ya llegó")
-	verificar(d.accion("ventana") and j.ui.texto.text == Copy.t("parte_manana.sergio_pregunta_firma"), "pregunta por la firma")
+	verificar(
+		d.accion("ventana") and j.ui.texto.text == Copy.t("parte_manana.sergio_pregunta_firma"), "pregunta por la firma"
+	)
 	j.ui.aceptada.emit(0)
 	verificar(d.datos.declaro and j.ui.texto.text == Copy.t("parte_manana.sergio_pide_otra_hoja"), "rectificar")
 	j.ui.aceptada.emit(0)
 	verificar(d.paso == "firmar" and d.accion("servicio"), "inspección tardía")
 	j.ui.aceptada.emit(0)
 	await iniciar()
-	verificar(d.paso == "firmar" and d.datos.declaro and d.datos.marco and not d.alba.accion("servicio"), "volver a la firma sin repetir el marco")
+	verificar(
+		d.paso == "firmar" and d.datos.declaro and d.datos.marco and not d.alba.accion("servicio"),
+		"volver a la firma sin repetir el marco"
+	)
 	for caso in [
 		["consulto", "parte_manana.sergio_recuerda_consulta", "parte_manana.sergio_asume_responsabilidad"],
 		["denuncia", "parte_manana.sergio_menciona_denuncia", "parte_manana.sergio_pide_hora"],
@@ -66,7 +71,11 @@ func ejecutar():
 			d.ir("amanecer", "reencuentro", true)
 			verificar(d.accion("sergio") and j.ui.texto.text == Copy.t(caso[1]), "pregunta " + caso[0])
 			j.ui.aceptada.emit(opcion)
-			var cierre: String = caso[2] if opcion == 0 else ("parte_manana.sergio_insiste" if caso[0] == "consulto" else "parte_manana.sergio_se_desliga")
+			var cierre: String = (
+				caso[2]
+				if opcion == 0
+				else ("parte_manana.sergio_insiste" if caso[0] == "consulto" else "parte_manana.sergio_se_desliga")
+			)
 			verificar(d.datos.declaro == (opcion == 0) and j.ui.texto.text == Copy.t(cierre), "consecuencia " + caso[0])
 			j.ui.aceptada.emit(0)
 			verificar(d.paso == "firmar", "sin bloquear la firma")

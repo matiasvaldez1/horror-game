@@ -533,7 +533,10 @@ func ejecutar():
 	verificar(j.hud.boton_ajustes.has_focus(), "S en la pausa")
 	tecla(KEY_W)
 	tecla(KEY_E)
-	verificar(not j.pausa and j.ui.visible and j.desvio.activo and j.desvio.fase == "manana" and j.ui.modo == "corte", "seguir")
+	verificar(
+		not j.pausa and j.ui.visible and j.desvio.activo and j.desvio.fase == "manana" and j.ui.modo == "corte",
+		"seguir"
+	)
 	# En una charla o encerrado con Mariana, «Volver a la caja» no saca a Nico de la escena.
 	j.ui.limpiar()
 	j.conversacion.activo = true

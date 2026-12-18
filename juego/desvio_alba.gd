@@ -64,7 +64,14 @@ func avanzar(dt: float):
 	if entrando and not j.gente.en_camino("sergio"):
 		entrando = false
 		j.gente.mirar("sergio", j.nico.cam)
-		j.gente.gesto("sergio", "buscar_adentro" if d.datos.get("robo", false) else "retrovisor" if d.datos.get("denuncia", false) else "saludo_corto")
+		j.gente.gesto(
+			"sergio",
+			(
+				"buscar_adentro"
+				if d.datos.get("robo", false)
+				else "retrovisor" if d.datos.get("denuncia", false) else "saludo_corto"
+			)
+		)
 		j.sonido.play_fx("nudillos", d.h.VIDRIO)
 
 
@@ -73,7 +80,7 @@ func _espera() -> Vector3:
 
 
 func _sergio(caminar: bool):
-	var fin := Vector3(-1.48, 0, -4.68)
+	var fin := Vector3(1.48, 0, -4.68)
 	entrando = caminar
 	if caminar:
 		j.gente.andar("sergio", [Vector3(-2.6, 0, -5.45), fin], 1.64 if d.datos.get("robo", false) else 1.39, 0.)
@@ -103,22 +110,42 @@ func accion(id: String) -> bool:
 			marca = Copy.t("amanecer.pasador_rayado")
 		elif d.datos.get("entro", false):
 			marca = Copy.t("amanecer.pisada")
+		if j.facon.marca_alba() != "":
+			marca = j.facon.marca_alba()
 		j.sonido.play_fx("chapa", j.edificio.puertas.servicio.area.global_position)
 		d.hablar("alba_puerta", "nico", marca, [Copy.t("amanecer.nico_se_limpia")])
 	elif d.paso in ["umbral", "noticias"] and id == "fijo":
 		j.sonido.descolgar()
 		if d.datos.get("casas", false):
-			var voz := Copy.t("amanecer.mariana_con_delfin") if d.datos.get("entrego", false) else Copy.t("amanecer.mariana_con_hermana")
+			var voz := (
+				Copy.t("amanecer.mariana_con_delfin")
+				if d.datos.get("entrego", false)
+				else Copy.t("amanecer.mariana_con_hermana")
+			)
 			d.hablar("alba_fijo", "telefono", voz, [Copy.t("amanecer.nico_responde_mariana")])
 		elif d.datos.get("patrulla", false):
-			d.hablar("alba_fijo", "movil", Copy.t("amanecer.policia_confirma_hallazgo"), [Copy.t("amanecer.nico_informa_a_policia")])
+			d.hablar(
+				"alba_fijo",
+				"movil",
+				Copy.t("amanecer.policia_confirma_hallazgo"),
+				[Copy.t("amanecer.nico_informa_a_policia")]
+			)
 		else:
-			d.hablar("alba_fijo", "hermana", Copy.t("amanecer.hermana_busca_mariana"), [Copy.t("amanecer.nico_indica_cantera")])
+			d.hablar(
+				"alba_fijo",
+				"hermana",
+				Copy.t("amanecer.hermana_busca_mariana"),
+				[Copy.t("amanecer.nico_indica_cantera")]
+			)
 	elif d.paso == "reencuentro" and id in ["ventana", "sergio"]:
 		if entrando and j.gente.en_camino("sergio"):
 			d.aviso(Copy.t("parte_manana.sergio_se_acerca"))
 			return true
-		var frase := Copy.t("parte_manana.sergio_ve_copia") if d.datos.get("prueba", false) else Copy.t("parte_manana.sergio_busca_planilla")
+		var frase := (
+			Copy.t("parte_manana.sergio_ve_copia")
+			if d.datos.get("prueba", false)
+			else Copy.t("parte_manana.sergio_busca_planilla")
+		)
 		var admitir := Copy.t("parte_manana.nico_admite")
 		var callar := Copy.t("parte_manana.nico_calla")
 		if d.datos.get("firmo_beto", false):
@@ -154,7 +181,11 @@ func responder(nodo: String, i: int):
 			d.datos.declaro = i == 0
 			var frase := Copy.t("parte_manana.sergio_pide_escribir")
 			if i != 0:
-				frase = Copy.t("parte_manana.sergio_insiste") if d.datos.get("consulto", false) else Copy.t("parte_manana.sergio_se_desliga")
+				frase = (
+					Copy.t("parte_manana.sergio_insiste")
+					if d.datos.get("consulto", false)
+					else Copy.t("parte_manana.sergio_se_desliga")
+				)
 			elif d.datos.get("firmo_beto", false):
 				frase = Copy.t("parte_manana.sergio_pide_otra_hoja")
 			elif d.datos.get("consulto", false):

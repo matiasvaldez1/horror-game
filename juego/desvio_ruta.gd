@@ -11,6 +11,7 @@ const ETAPAS := [
 	"manana",
 	"pueblo",
 	"regreso",
+	"siesta",
 	"turno",
 	"vial",
 	"cartel",
@@ -266,9 +267,15 @@ func accion(id: String) -> bool:
 			j.sonido.play_fx("chapa", TRANQUERA + Vector3.UP)
 			j.hud.aviso(Copy.t("cantera.cerrada"), 4.0)
 		"desvio_familia":
-			j.hud.aviso(Copy.t("cantera.verde") if j.desvio.datos.get("evidencia", false) else Copy.t("casilla.familia_auto"), 5.0)
+			j.hud.aviso(
+				Copy.t("cantera.verde") if j.desvio.datos.get("evidencia", false) else Copy.t("casilla.familia_auto"),
+				5.0
+			)
 		"desvio_matrimonio":
-			j.hud.aviso(Copy.t("cantera.pareja") if j.desvio.datos.get("evidencia", false) else Copy.t("casilla.pareja_auto"), 5.0)
+			j.hud.aviso(
+				Copy.t("cantera.pareja") if j.desvio.datos.get("evidencia", false) else Copy.t("casilla.pareja_auto"),
+				5.0
+			)
 		"desvio_objeto":
 			recoger()
 			j.hud.aviso(Copy.t("busqueda.aro_abierto"), 3.5)

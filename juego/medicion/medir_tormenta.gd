@@ -36,9 +36,19 @@ func medir(nombre: String):
 		llamadas += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	assert(cuadros_render - inicio == muestras)
 	tiempos.sort()
-	print("%s | %d cuadros, p50 %.2f p95 %.2f peor %.2f ms, %.1f llamadas" % [
-		nombre, cuadros_render - inicio, tiempos[muestras/2], tiempos[int(muestras*.95)], tiempos[-1],
-		llamadas/muestras])
+	print(
+		(
+			"%s | %d cuadros, p50 %.2f p95 %.2f peor %.2f ms, %.1f llamadas"
+			% [
+				nombre,
+				cuadros_render - inicio,
+				tiempos[muestras / 2],
+				tiempos[int(muestras * .95)],
+				tiempos[-1],
+				llamadas / muestras
+			]
+		)
+	)
 
 
 func ejecutar():

@@ -40,20 +40,22 @@ func avanzar(s, j, p: Vector3, dt: float):
 	var abierta: bool = casa != null and j.desvio.fase in ["pueblo", "regreso"]
 	var fan: Vector3 = casa.aspas.global_position if abierta else Vector3.ZERO
 	var tv: Vector3 = casa.to_global(Vector3(2.42, 1., 2.23)) if abierta else Vector3.ZERO
-	_ventilador = _aparato(s, _ventilador, "campo_ventilador", fan,
-		abierta and casa.gira and p.distance_squared_to(fan) < 100.)
-	_partido = _aparato(s, _partido, "campo_partido", tv,
-		abierta and casa.tv.visible and p.distance_squared_to(tv) < 100.)
-	if not activo or j.ui.modo != "" or j.lectura != "" or s._espera or s._inside:
+	_ventilador = _aparato(
+		s, _ventilador, "campo_ventilador", fan, abierta and casa.gira and p.distance_squared_to(fan) < 100.
+	)
+	_partido = _aparato(
+		s, _partido, "campo_partido", tv, abierta and casa.tv.visible and p.distance_squared_to(tv) < 100.
+	)
+	if not activo or j.ui.modo != "" or j.lectura != "" or s._espera or s._inside or s.campo.callado():
 		return
-	if j.desvio.fase not in ["manana", "pueblo", "regreso", "turno", "vial", "cartel", "relevo", "amanecer"]:
+	if j.desvio.fase not in ["manana", "pueblo", "regreso", "siesta", "turno", "vial", "cartel", "relevo", "amanecer"]:
 		return
-	if p.distance_squared_to(ANIMALES.campo_oveja) < 24.*24.:
+	if p.distance_squared_to(ANIMALES.campo_oveja) < 24. * 24.:
 		_corral -= dt
 		if _corral <= 0.:
 			var candidatos := ANIMALES.keys()
 			candidatos.erase(_ultimo)
-			_ultimo = candidatos[_azar.randi_range(0, candidatos.size()-1)]
+			_ultimo = candidatos[_azar.randi_range(0, candidatos.size() - 1)]
 			var animal = s.play_fx(_ultimo, ANIMALES[_ultimo])
 			animal.pitch_scale = _azar.randf_range(.92, 1.08)
 			_corral = _azar.randf_range(9., 23.)
@@ -64,7 +66,7 @@ func avanzar(s, j, p: Vector3, dt: float):
 		return
 	_monte = .8
 	for arbol in MONTES:
-		if p.distance_squared_to(arbol) <= 20.*20.:
+		if p.distance_squared_to(arbol) <= 20. * 20.:
 			var insectos = s.play_fx("campo_chicharras", arbol)
 			insectos.pitch_scale = _azar.randf_range(.91, 1.06)
 			_monte = _azar.randf_range(16., 32.)

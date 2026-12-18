@@ -1,6 +1,7 @@
 extends "res://pruebas/prueba_desvio.gd"
 ## La libreta orienta sin gastar el tiempo de una decisión.
 
+
 func probar():
 	await escena()
 	empezar(false)

@@ -60,7 +60,10 @@ func probar():
 		tiempo(.5)
 		if d.fase == "salida":
 			break
-	ver(d.datos.get("entro", false) and not d.datos.get("robo", true) and d.fase == "salida", "entra y no encuentra la planilla")
+	ver(
+		d.datos.get("entro", false) and not d.datos.get("robo", true) and d.fase == "salida",
+		"entra y no encuentra la planilla"
+	)
 	d.ir("amanecer", "firmar", true)
 	ver(d.elenco.asedio._hoja.visible and h.planilla.collision_layer != 0, "restaura la planilla al amanecer")
 	await j.apagar_audio_de_prueba()

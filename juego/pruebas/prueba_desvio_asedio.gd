@@ -36,8 +36,9 @@ func paso():
 
 func tirar_lata():
 	var o = j.objetos
-	var lata = o.nuevo("lata_de_prueba", "lata", Vector3(-2.72, .8, -2.48), "lata",
-		Vector3(.035, .12, .035), "#aa1111", .1, "lata")
+	var lata = o.nuevo(
+		"lata_de_prueba", "lata", Vector3(-2.72, .8, -2.48), "lata", Vector3(.035, .12, .035), "#aa1111", .1, "lata"
+	)
 	j.nico.rotation.y = -PI / 2.
 	j.nico.cam.rotation.x = -.33
 	o.agarrar(lata)
@@ -97,7 +98,18 @@ func recorrer(nombre: String, abierta: bool, esperado: String):
 	for i in 1100:
 		paso()
 		segundos += DT
-		resultado = a.avanzar(DT, caso == "cerrojo", (caso == "telefono" and segundos > 4.) or (caso == "tarde" and a._robo) or (caso == "corta" and a.encaro) or (caso == "vuelta" and a.estado == "busca"), caso == "patrulla", caso in ["viajero", "desvio", "testigo"])
+		resultado = a.avanzar(
+			DT,
+			caso == "cerrojo",
+			(
+				(caso == "telefono" and segundos > 4.)
+				or (caso == "tarde" and a._robo)
+				or (caso == "corta" and a.encaro)
+				or (caso == "vuelta" and a.estado == "busca")
+			),
+			caso == "patrulla",
+			caso in ["viajero", "desvio", "testigo"]
+		)
 		if caso in ["oculto", "lata", "deposito", "desvio"]:
 			j.nico.caminar(DT)
 			agachado = agachado or j.nico.cam.position.y < 1.1
@@ -123,7 +135,7 @@ func recorrer(nombre: String, abierta: bool, esperado: String):
 	tecla.pressed = false
 	Input.parse_input_event(tecla.duplicate())
 	Input.flush_buffered_events()
-	print(nombre, " ", snappedf(segundos,.01), "s ", resultado, " vio ", a.detectado, " oyó ", a.escucho)
+	print(nombre, " ", snappedf(segundos, .01), "s ", resultado, " vio ", a.detectado, " oyó ", a.escucho)
 	ver(resultado == esperado, "resultado")
 	ver(not abierta or segundos < 35., "el robo no se estanca")
 	ver(a.avanzar(DT, false, false, true, true) == resultado, "mantiene resultado si hay una lectura")

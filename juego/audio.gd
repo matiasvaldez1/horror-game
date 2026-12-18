@@ -1,8 +1,10 @@
 extends Node
-## Generadores de WAV en herramientas/sonidos.mjs y herramientas/sonidos28.py.
+## Generadores de WAV en herramientas/sonidos.mjs, herramientas/sonidos28.py y los sonidos_*.py.
 ## Keep this node in the same viewport as Nico's camera for positional audio.
 
 var paisaje := preload("res://paisaje.gd").new()
+## Pájaros, perros, lechuzas y silencios según la hora, el lugar y el tramo (API en campo_sonoro.gd).
+var campo := preload("res://campo_sonoro.gd").new()
 
 const GAIN := {
 	"campo_vaca": -14.,
@@ -13,12 +15,12 @@ const GAIN := {
 	"campo_partido": -22.,
 	"campo_vajilla": -15.,
 	"radio_pampa_parte": -12.,
-	"inicio_tubo": -15.,
-	"inicio_perilla": -21.,
-	"inicio_aceptar": -16.,
+	# Portada y menús de la 3.0 (herramientas/sonidos_menu.py).
+	"portada_entrada": -15.,
+	"menu_mover": -25.,
+	"menu_elegir": -19.,
 	"campo_llamado": -14.,
 	"campo_trino": -13.,
-	"sintonia_inicio": -13.,
 	"vidrio": -10.0,
 	"chapa": -9.0,
 	"madera": -9.0,
@@ -35,6 +37,13 @@ const GAIN := {
 	"guardar": -17.0,
 	"tecla": -16.0,
 	"sms": -16.0,
+	# El Nokio de Nico (herramientas/sonidos_nokio.py): tonos, vibración y la viborita.
+	"nokio_tono": -17.0,
+	"nokio_tono2": -17.0,
+	"nokio_vibra": -13.0,
+	"nokio_tecla": -24.0,
+	"nokio_come": -22.0,
+	"nokio_choque": -20.0,
 	"timbre": -12.0,
 	"nudillos": -7.0,
 	"aplausos": -4.0,
@@ -45,6 +54,10 @@ const GAIN := {
 	"agarrar": -16.0,
 	"soltar": -13.0,
 	"tirar": -14.0,
+	# El facón del padre (manos.gd, facon.gd): sale de la funda, corta y queda clavado en el marco.
+	"facon_sacar": -15.0,
+	"facon_corte": -12.0,
+	"facon_clavar": -8.0,
 	"cebar": -11.0,
 	"sorbo": -12.0,
 	"sorbo_fin": -11.0,
@@ -174,6 +187,37 @@ const GAIN := {
 	"aliento": -31.0,
 	"aliento_agitado": -26.0,
 	"grillos": -27.0,
+	# Paisaje sonoro (campo_sonoro.gd, herramientas/sonidos30.py), igualados por RMS: los pájaros a la par del trino,
+	# lo lejano más abajo y la respiración y el murmullo casi en el piso.
+	"amb_pajaro0": -22.5,
+	"amb_pajaro1": -18.0,
+	"amb_pajaro2": -21.5,
+	"amb_cotorras": -15.5,
+	"amb_camion_lejos": -21.0,
+	"amb_campana": -12.0,
+	"amb_campana_suelta": -15.5,
+	"amb_chicos": -18.5,
+	"amb_radio_vecino": -20.0,
+	"amb_hojas": -15.0,
+	"amb_rama": -10.0,
+	"amb_lechuza": -17.5,
+	"amb_nacurutu": -22.5,
+	"amb_zorro": -16.5,
+	"amb_silbido": -28.5,
+	"amb_aullido": -24.0,
+	"amb_aullido1": -23.0,
+	"amb_radio_vecino1": -16.0,
+	"amb_cimarrones": -16.0,
+	"amb_pasos_ripio": -12.0,
+	# Animales del campo (animales.gd, herramientas/sonidos_animales.py).
+	"animal_relincho": -15.0,
+	"animal_resoplido": -13.0,
+	"animal_cascos": -12.0,
+	"animal_aleteo": -13.5,
+	"animal_gallinas": -17.0,
+	"amb_jadeo": -24.0,
+	"amb_respiracion": -27.0,
+	"amb_murmullo": -28.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
@@ -198,6 +242,7 @@ const RADIOS := {
 	"puerta_tension": 10.0,
 	"rotura_vidrio": 4.0,
 	"tapa": 8.0,
+	"facon_clavar": 6.0,
 	"gato": 6.0,
 	"rafaga": 14.0,
 	"perro": 30.0,
@@ -286,6 +331,34 @@ const RADIOS := {
 	"heladera_arranque": 3.6,
 	"heladera_corte": 3.6,
 	"sub_ralenti": 9.0,
+	"amb_pajaro0": 6.0,
+	"amb_pajaro1": 6.0,
+	"amb_pajaro2": 6.0,
+	"amb_cotorras": 10.0,
+	"amb_camion_lejos": 40.0,
+	"amb_campana": 30.0,
+	"amb_campana_suelta": 22.0,
+	"amb_chicos": 12.0,
+	"amb_radio_vecino": 8.0,
+	"amb_hojas": 4.0,
+	"amb_rama": 4.0,
+	"amb_lechuza": 8.0,
+	"amb_nacurutu": 12.0,
+	"amb_zorro": 14.0,
+	"amb_silbido": 18.0,
+	"amb_aullido": 25.0,
+	"amb_aullido1": 25.0,
+	"amb_radio_vecino1": 8.0,
+	"amb_cimarrones": 20.0,
+	"amb_pasos_ripio": 5.0,
+	"animal_relincho": 14.0,
+	"animal_resoplido": 5.0,
+	"animal_cascos": 8.0,
+	"animal_aleteo": 7.0,
+	"animal_gallinas": 5.0,
+	"amb_jadeo": 2.0,
+	"amb_respiracion": 1.5,
+	"amb_murmullo": 2.5,
 }
 ## Lo que suena según dónde está quien escucha. Las cuatro reverbs viven en serie en el bus Sala, cada una
 ## con su paso en seco: la de la habitación de Nico se abre y las demás se cierran (y se apagan) en un segundo.
@@ -326,7 +399,7 @@ const ANDAN := ["mariana", "hombre", "ruben", "sergio", "cliente"]
 const ZANCADA := .72
 ## Tráfico: [peso antes de las 02:00, peso después, velocidad m/s, dB sobre la mezcla de la ruta].
 const TRAFICO := {"camion": [3.0, 5.0, 20.0, 0.0], "auto": [5.0, 3.0, 26.0, -1.0], "moto": [2.0, 0.0, 23.0, -2.0]}
-## Carriles de la ruta 3: hacia el este (+x) el de la estación, hacia el oeste el de enfrente.
+## Carriles de la ruta 8: hacia el este (+x) el de la estación, hacia el oeste el de enfrente.
 const CARRIL_ESTE := -21.2
 const CARRIL_OESTE := -24.8
 ## Superficies de afuera. Las bocas de los tanques son chapa; la ruta, asfalto con agua; las banquinas, ripio.
@@ -402,7 +475,8 @@ func buses() -> int:
 func canal_de(id: String) -> String:
 	if id.begins_with("baldosa") or id.begins_with("piedra") or id.begins_with("paso_"):
 		return "Pasos"
-	if id.begins_with("clima_") or id.begins_with("campo_") or id == "sintonia_inicio":
+	# La entrada de la portada baja con la barra de Ambiente, como la lluvia que tiene debajo.
+	if id.begins_with("clima_") or id.begins_with("campo_") or id.begins_with("amb_") or id == "portada_entrada":
 		return "Ambiente"
 	if id.begins_with("radio"):
 		return "Radio"
@@ -418,7 +492,7 @@ func canal_de(id: String) -> String:
 			return "Ambiente"
 		"pava_silbido":
 			return "Alertas"
-		"fijo", "alarma", "sms", "timbre", "aplausos", "chiflado":
+		"fijo", "alarma", "sms", "timbre", "aplausos", "chiflado", "nokio_tono", "nokio_tono2", "nokio_vibra":
 			return "Alertas"
 		_:
 			return "Efectos"
@@ -784,6 +858,7 @@ func build(player: Node3D) -> void:
 			var fuente := AudioStreamPlayer3D.new()
 			_pool[canal].append(fuente)
 			add_child(fuente)
+	campo.montar(self)
 	var trueno_inicial := AudioStreamPlayer.new()
 	_pool_2d["Ambiente"] = [trueno_inicial]
 	add_child(trueno_inicial)
@@ -833,6 +908,7 @@ func _process(delta: float) -> void:
 	var minutos := _minutos()
 	if _j:
 		paisaje.avanzar(self, _j, p, delta)
+		campo.avanzar(self, _j, delta)
 	_huecos(delta)
 	if _zumbido:
 		var z := move_toward(db_to_linear(_zumbido.volume_db), db_to_linear(-16.0) if _tubo_tenso else 0.0, delta * 0.2)
@@ -934,7 +1010,7 @@ func _physics_process(delta: float):
 		if (_auto_sentido > 0 and x >= CAMION_HASTA) or (_auto_sentido < 0 and x <= CAMION_DESDE):
 			_auto.stop()
 			_luces_auto.visible = false
-	if _truck.playing or _auto.playing or _espera:
+	if _truck.playing or _auto.playing or _espera or campo.callado():
 		return
 	_traffic_wait -= delta
 	if _traffic_wait <= 0.0:
@@ -1067,7 +1143,7 @@ func bucle(id: String, nodo: Node3D, db: float, radio := 2.0) -> AudioStreamPlay
 const CUERPOS := {
 	"mariana": ["mariana", "vec_peaton", "vec_kiosquera"],
 	"hombre": ["hombre"],
-	"ruben": ["ruben", "cliente", "vec_barrendero", "vec_lito", "vec_cliente", "vec_banco", "vec_tito"],
+	"ruben": ["ruben", "cliente", "vec_barrendero", "vec_lito", "vec_cliente", "vec_banco", "vec_tito", "vec_borracho"],
 	"diego": ["sergio", "vec_ciclista", "vec_mecanico"],
 	"nico": ["vec_pibe"]
 }
@@ -1150,7 +1226,11 @@ func habitacion(p: Vector3) -> String:
 		return "deposito"
 	if absf(p.x) < 5.0 and p.z > -4.0 and p.z < 5.0:
 		return "shop"
-	if _gomeria.has_point(q) or preload("res://casa_nico.gd").PLANTA.has_point(q) or preload("res://casa_lito.gd").PLANTA.has_point(q):
+	if (
+		_gomeria.has_point(q)
+		or preload("res://casa_nico.gd").PLANTA.has_point(q)
+		or preload("res://casa_lito.gd").PLANTA.has_point(q)
+	):
 		return "gomeria"
 	return "afuera"
 
@@ -1266,9 +1346,11 @@ func superficie(p: Vector3, adentro: bool) -> String:
 		return "charco"
 	if PLAYON.has_point(q):
 		return "piedra"
-	if (absf(p.x - 50.) < 3. and p.z > -16.) or (
-		p.x > 22. and p.x < 118. and (absf(p.z - 55.) < 3. or absf(p.z - 100.) < 3.)
-	) or (absf(p.x - 95.) < 3. and p.z > 52. and p.z < 125.):
+	if (
+		(absf(p.x - 50.) < 3. and p.z > -16.)
+		or (p.x > 22. and p.x < 118. and (absf(p.z - 55.) < 3. or absf(p.z - 100.) < 3.))
+		or (absf(p.x - 95.) < 3. and p.z > 52. and p.z < 125.)
+	):
 		return "ripio"
 	if p.z > BANQUINAS.x and p.z < BANQUINAS.y:
 		return "ripio"
@@ -1389,7 +1471,7 @@ func _paso_senal(args: Array):
 func _noche(delta: float, minutos: float):
 	var grillos := 1. - smoothstep(70., 150., minutos) + smoothstep(1130., 1220., minutos)
 	grillos *= clampf(1.0 - (lluvia_db + 2.0) / 7.0, .15, 1.0)
-	grillos *= (1.0 - _recorte) * lerpf(.18, 1.0, _wet_mix)
+	grillos *= (1.0 - _recorte) * lerpf(.18, 1.0, _wet_mix) * campo.calma
 	_grillos.volume_db = GAIN.grillos + linear_to_db(maxf(.0005, grillos))
 	if radio:
 		radio.trasnoche = _madrugada(minutos, 110., 125.)
@@ -1611,15 +1693,15 @@ func cuerpo(id: String) -> void:
 func motor_visita(coche: Node3D, pesado: bool) -> AudioStreamPlayer3D:
 	var motor := bucle("camion" if pesado else "auto", coche, -13., RADIOS.motor)
 	motor.bus = canal_de("motor")
-	motor.position = Vector3(0,.73,-1.24)
+	motor.position = Vector3(0, .73, -1.24)
 	motor.max_db = -11.
 	return motor
 
 
 func acelerar_visita(motor: AudioStreamPlayer3D, velocidad: float, grave: bool):
-	var carga := smoothstep(0.,14.,velocidad)
-	motor.pitch_scale = lerpf(.72,1.23,carga) * (.86 if grave else 1.0)
-	_tapar(motor,lerpf(-16.,-11.,carga),oclusion(motor.global_position,_oyente()))
+	var carga := smoothstep(0., 14., velocidad)
+	motor.pitch_scale = lerpf(.72, 1.23, carga) * (.86 if grave else 1.0)
+	_tapar(motor, lerpf(-16., -11., carga), oclusion(motor.global_position, _oyente()))
 
 
 func seguir_motor(pos: Vector3) -> void:

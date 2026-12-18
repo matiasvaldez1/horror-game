@@ -16,11 +16,21 @@ func intervenir(d) -> bool:
 	if d.fase == "familia":
 		d.j.local.visor.text = "50,00"
 		d.j.sonido.play_fx("caja", CAJA)
-		d.hablar("vuelto", "nico", Copy.t("venta.billete_cincuenta"), [Copy.t("venta.dar_dos_billetes"), Copy.t("venta.dar_un_billete")])
+		d.hablar(
+			"vuelto",
+			"nico",
+			Copy.t("venta.billete_cincuenta"),
+			[Copy.t("venta.dar_dos_billetes"), Copy.t("venta.dar_un_billete")]
+		)
 	else:
 		d.j.local.visor.text = "E-02"
 		d.j.sonido.play_fx("clic", CAJA)
-		d.hablar("rollo", "nico", Copy.t("venta.impresora_atascada"), [Copy.t("venta.abrir_tapa"), Copy.t("venta.apretar_avance")])
+		d.hablar(
+			"rollo",
+			"nico",
+			Copy.t("venta.impresora_atascada"),
+			[Copy.t("venta.abrir_tapa"), Copy.t("venta.apretar_avance")]
+		)
 	return true
 
 

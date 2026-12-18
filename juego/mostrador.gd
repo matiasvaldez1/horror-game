@@ -5,15 +5,15 @@ const Copy = preload("res://copy.gd")
 ## Acá está lo físico. Qué quiere el cliente y qué dice lo decide episodio.gd.
 
 ## Bandeja pasaplatos de la ventanilla: centro de la chapa y alto de su piso.
-const BANDEJA := Vector3(-1.48, .962, -3.82)
+const BANDEJA := Vector3(1.48, .962, -3.82)
 const BANDEJA_TAM := Vector2(.56, .3)
 ## Dónde se apoya lo que Nico deja y dónde queda lo que el cliente devuelve.
 const LUGARES_BANDEJA := [
-	Vector3(-1.66, 0, -3.85),
-	Vector3(-1.48, 0, -3.85),
-	Vector3(-1.30, 0, -3.85),
-	Vector3(-1.57, 0, -3.75),
-	Vector3(-1.39, 0, -3.75)
+	Vector3(1.30, 0, -3.85),
+	Vector3(1.48, 0, -3.85),
+	Vector3(1.66, 0, -3.85),
+	Vector3(1.39, 0, -3.75),
+	Vector3(1.57, 0, -3.75)
 ]
 ## Cajón de la caja registradora: cerrado y cuánto sale.
 const CAJON := Vector3(-.42, 1.095, 2.5)
@@ -22,6 +22,12 @@ const CAJON_SALE := .24
 const HELADERAS := [{"x": -4.24, "bisagra": -4.8, "lado": 1.0}, {"x": -3.07, "bisagra": -2.51, "lado": -1.0}]
 const PUERTA_Z := -2.77
 const PUERTA_GIRO := 1.53
+## Resorte de las puertas: cuánto aguantan abiertas (segundos) después de sacar algo, con Nico mirando
+## para otro lado y con Nico lejos (más de RESORTE_CERCA metros del frente).
+const RESORTE_SACA := .8
+const RESORTE_MIRA := 1.8
+const RESORTE_LEJOS := .45
+const RESORTE_CERCA := 2.1
 ## Plano de los envases para saber cuál se mira.
 const FRENTE := {"cigarrera": 4.81, "heladera": -2.87}
 ## Las gaseosas grandes de la heladera son de litro y medio.
@@ -56,7 +62,9 @@ var _teclas := ""
 var _tecla_t := 0.0
 var _sobre: Array[RigidBody3D] = []
 var _revisar := 0.0
+## Segundos que cada puerta lleva sin que nadie la sostenga, y si ya se sacó algo con ella abierta.
 var _lejos := [0.0, 0.0]
+var _saco := [false, false]
 
 
 func build(juego):
@@ -200,6 +208,7 @@ func abierta(n: int) -> bool:
 func alternar(n: int):
 	var p: Dictionary = puertas[n]
 	p.abierta = not p.abierta
+	_saco[n] = false
 	j.sonido.play_fx(
 		"mostrador_heladera_abre" if p.abierta else "mostrador_heladera_cierra", Vector3(HELADERAS[n].x, 1.1, PUERTA_Z)
 	)
@@ -336,6 +345,11 @@ func sacar(i: int):
 	b.transform = o._inicio[b]
 	_mostrar(b)
 	o.agarrar(b)
+	# Con la botella en la mano, el resorte cierra la puerta de la heladera.
+	var n := heladera_de(str(local.lugares[i].zona))
+	if n >= 0:
+		_saco[n] = true
+		_lejos[n] = 0.0
 
 
 ## Lo vuelve a su lugar en el estante o la heladera.
@@ -561,10 +575,14 @@ func _id(blanco) -> String:
 ## En el asedio, la entrega del original es narrativa. Si Nico venía tomando
 ## mate o llevaba algo, los dos blancos deben contestar igual y conservar la mano.
 func _prioridad_ventanilla(mano: RigidBody3D) -> bool:
-	return mano != null and j.desvio.activo and (
-		j.desvio.fase in ["amenaza", "decision", "salida"]
-		or (j.desvio.fase == "amanecer" and j.desvio.paso == "reencuentro")
-		or (mano.has_meta("pose") and j.desvio.atiende_ventanilla())
+	return (
+		mano != null
+		and j.desvio.activo
+		and (
+			j.desvio.fase in ["amenaza", "decision", "salida"]
+			or (j.desvio.fase == "amanecer" and j.desvio.paso == "reencuentro")
+			or (mano.has_meta("pose") and j.desvio.atiende_ventanilla())
+		)
 	)
 
 
@@ -720,18 +738,26 @@ func _physics_process(dt: float):
 				local.visor.text = pesos_texto(importe)
 				abrir_cajon()
 				j.sonido.play_fx("caja", CAJON)
-	# Puertas de las heladeras: abren suave y cierran con el peso del burlete.
+	# Puertas de las heladeras: abren suave y el resorte las cierra solas, como las de verdad. Aguantan
+	# abiertas mientras Nico la mira de cerca; después de sacar algo, al soltarla o al alejarse se cierran.
+	var apunta := heladera_de(_id(j.blanco)) if is_instance_valid(j.blanco) else -1
 	for n in puertas.size():
 		var p: Dictionary = puertas[n]
 		var meta: float = -HELADERAS[n].lado * PUERTA_GIRO if p.abierta else 0.0
 		p.giro = move_toward(p.giro, meta, dt * (2.4 if p.abierta else 3.2))
 		p.pivote.rotation.y = p.giro
-		# Si Nico se aleja y la deja abierta, al rato se cierra sola.
-		if p.abierta:
-			var lejos: bool = j.nico.position.distance_to(Vector3(HELADERAS[n].x, 0, PUERTA_Z)) > 3.6
-			_lejos[n] = _lejos[n] + dt if lejos else 0.0
-			if _lejos[n] > 8.0:
-				alternar(n)
+		if not p.abierta:
+			continue
+		# Reponer la heladera la sostiene abierta: el hueco está adentro.
+		if n == 1 and j.tareas._reponiendo == "hueco_gaseosas":
+			_lejos[n] = 0.0
+			continue
+		var cerca: bool = j.nico.position.distance_to(Vector3(HELADERAS[n].x, 0, PUERTA_Z)) < RESORTE_CERCA
+		var sostiene: bool = cerca and apunta == n and not _saco[n]
+		_lejos[n] = 0.0 if sostiene else _lejos[n] + dt
+		var aguanta := RESORTE_LEJOS if not cerca else (RESORTE_SACA if _saco[n] else RESORTE_MIRA)
+		if _lejos[n] > aguanta:
+			alternar(n)
 	# Reponer la heladera abre la puerta: el hueco está adentro.
 	if j.tareas._reponiendo == "hueco_gaseosas" and not puertas[1].abierta:
 		alternar(1)
@@ -799,6 +825,8 @@ func reiniciar(vender: Array = []):
 		p.abierta = false
 		p.giro = 0.0
 		p.pivote.rotation.y = 0.0
+	_lejos = [0.0, 0.0]
+	_saco = [false, false]
 
 
 ## Lo que guarda el punto de reanudación: qué se vendió.

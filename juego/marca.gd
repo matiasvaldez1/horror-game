@@ -1,14 +1,11 @@
 extends RefCounted
-const CRT = preload("res://menu_crt.gd")
+const Estilo = preload("res://menu_estilo.gd")
 const Copy = preload("res://copy.gd")
 ## Identidad de la antología, créditos compartidos y enlace de opinión.
 
 ## El link de opinión vive en project.godot. Vacío, no se muestra nada. Se puede cambiar sin exportar de
 ## nuevo con un override.cfg al lado del ejecutable.
 const CLAVE_OPINION := "madrugada/feedback_url"
-const COBRE := Color("#f2ac6c")
-const MARFIL := Color("#f0e6d1")
-const GRIS := Color("#cebda6")
 
 
 ## El nombre de la antología en la barra de la ventana. config/name no cambia: con él se arma user://
@@ -44,18 +41,20 @@ static func boton(
 	b.position = pos
 	b.size = tam
 	b.focus_mode = Control.FOCUS_ALL if foco else Control.FOCUS_NONE
-	b.add_theme_font_override("font", hud.letra)
+	b.add_theme_font_override("font", Estilo.LETRA)
 	hud.medida(b, 14)
+	# Texto con un subrayado fino: se lee como un enlace, no como una pastilla.
 	for estado in ["normal", "hover", "pressed", "focus"]:
 		var e := StyleBoxFlat.new()
-		e.bg_color = Color("#372b20") if estado in ["hover", "focus"] else Color("#1c1a17")
-		e.border_color = Color(COBRE, .8 if estado in ["hover", "focus"] else .45)
-		e.set_border_width_all(1)
-		e.set_corner_radius_all(2)
+		e.draw_center = false
+		e.border_width_bottom = 1
+		e.border_color = Estilo.HUESO if estado in ["hover", "focus"] else Color(Estilo.TENUE, .4)
+		e.content_margin_left = 0
+		e.content_margin_right = 0
 		b.add_theme_stylebox_override(estado, e)
-	b.add_theme_color_override("font_color", MARFIL)
-	b.add_theme_color_override("font_hover_color", COBRE)
-	b.add_theme_color_override("font_focus_color", COBRE)
+	b.add_theme_color_override("font_color", Color(Estilo.HUESO, .82))
+	b.add_theme_color_override("font_hover_color", Estilo.HUESO)
+	b.add_theme_color_override("font_focus_color", Estilo.HUESO)
 	if accion.is_valid():
 		b.pressed.connect(accion)
 	padre.add_child(b)
@@ -76,8 +75,8 @@ static func bloque_opinion(
 	caja.size = Vector2(ancho, 74)
 	caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	padre.add_child(caja)
-	texto(hud, caja, titulo, Vector2.ZERO, Vector2(ancho, 22), 14, COBRE, true)
-	texto(hud, caja, cuerpo, Vector2(0, 20), Vector2(ancho, 22), 13, MARFIL, true)
+	texto(hud, caja, titulo, Vector2.ZERO, Vector2(ancho, 22), 14, Estilo.HUESO, true)
+	texto(hud, caja, cuerpo, Vector2(0, 20), Vector2(ancho, 22), 13, Estilo.TENUE, true)
 	var fila := 46.0
 	var abrir := boton(
 		hud, caja, Copy.t("creditos.abrir_link"), Vector2(0, fila), Vector2(196, 30), func(): OS.shell_open(url), foco
@@ -93,7 +92,14 @@ static func bloque_opinion(
 	link.size = Vector2(ancho - 208 - 108, 30)
 	link.add_theme_font_override("font", hud.letra)
 	hud.medida(link, 13)
-	link.add_theme_color_override("font_uneditable_color", GRIS)
+	link.add_theme_color_override("font_uneditable_color", Estilo.TENUE)
+	var linea := StyleBoxFlat.new()
+	linea.draw_center = false
+	linea.border_width_bottom = 1
+	linea.border_color = Color(Estilo.TENUE, .4)
+	link.add_theme_stylebox_override("read_only", linea)
+	link.add_theme_stylebox_override("normal", linea)
+	link.add_theme_stylebox_override("focus", linea)
 	caja.add_child(link)
 	var copiar := boton(
 		hud, caja, Copy.t("creditos.copiar"), Vector2(ancho - 96, fila), Vector2(96, 30), Callable(), foco
@@ -107,39 +113,44 @@ static func bloque_opinion(
 	return caja
 
 
-## La página de créditos sin los botones de abajo: la usan la portada y la pausa.
+## La página de créditos sin los botones de abajo: la usan la portada y la pausa. Dos columnas de texto
+## sobre el velo: un rótulo chico apagado y lo que dice, en hueso.
 static func creditos(hud, padre: Control, foco := false):
-	CRT.texto(padre, Copy.t("portada.creditos").to_upper(), 80, 84, 40)
-	var marca := CRT.texto(padre, Copy.t("portada.marca") + "   /   " + Copy.t("menu.episodio"), 80, 142, 16)
-	marca.name = "LogoMadrugada"
-	CRT.texto(
+	Estilo.texto(padre, Copy.t("portada.creditos"), 96, 48, 34)
+	var marca := Estilo.texto(
 		padre,
-		Copy.t("portada.version", {"version": ProjectSettings.get_setting("application/config/version")}),
-		912,
-		145,
-		14
+		Copy.t("portada.marca") + "   ·   " + Copy.t("menu.episodio"),
+		98,
+		100,
+		15,
+		Estilo.TENUE,
+		Estilo.serif(500, 3)
 	)
-	var izq := 80.0
-	var der := 616.0
-	var ancho := 460.0
-	texto(hud, padre, Copy.t("portada.autoria"), Vector2(izq, 194), Vector2(ancho, 20), 12, CRT.TINTA)
-	CRT.texto(padre, Copy.t("portada.autor"), 80, 216, 20)
-	texto(hud, padre, Copy.t("portada.desarrollo"), Vector2(izq, 246), Vector2(ancho, 22), 13, CRT.TINTA)
-	texto(hud, padre, Copy.t("portada.fuentes"), Vector2(izq, 284), Vector2(ancho, 20), 12, CRT.TINTA)
-	texto(hud, padre, Copy.t("portada.licencias"), Vector2(izq, 304), Vector2(ancho, 42), 13, CRT.TINTA)
-	texto(hud, padre, Copy.t("portada.motor"), Vector2(izq, 348), Vector2(ancho, 22), 13, CRT.TINTA)
-	var y := 194.0
-	var partes := [
+	marca.name = "LogoMadrugada"
+	var version := Copy.t("portada.version", {"version": ProjectSettings.get_setting("application/config/version")})
+	Estilo.texto(padre, version, 98, 124, 12, Estilo.TENUE, Estilo.LETRA)
+	var izq := [
+		[Copy.t("portada.autoria"), Copy.t("portada.autor"), Copy.t("portada.desarrollo")],
+		[Copy.t("portada.fuentes"), Copy.t("portada.licencias")],
+		[Copy.t("creditos.motor_titulo"), Copy.t("portada.motor")],
+	]
+	var der := [
 		[Copy.t("creditos.sonido_titulo"), Copy.t("creditos.sonido")],
 		[Copy.t("creditos.imagen_titulo"), Copy.t("creditos.imagen")],
 		[Copy.t("creditos.gracias_titulo"), Copy.t("creditos.gracias")],
 	]
-	for parte in partes:
-		texto(hud, padre, parte[0], Vector2(der, y), Vector2(ancho, 20), 12, CRT.TINTA)
-		var l := texto(hud, padre, parte[1], Vector2(der, y + 20), Vector2(ancho, 40), 13, CRT.TINTA)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-		y += 64
+	for columna in [[izq, 98.0], [der, 604.0]]:
+		var y := 176.0
+		for parte in columna[0]:
+			texto(hud, padre, parte[0], Vector2(columna[1], y), Vector2(452, 18), 12, Estilo.TENUE)
+			var l := texto(hud, padre, parte[1], Vector2(columna[1], y + 19), Vector2(452, 40), 14, Estilo.HUESO)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+			l.add_theme_constant_override("line_spacing", 2)
+			if parte.size() > 2:
+				texto(hud, padre, parte[2], Vector2(columna[1], y + 39), Vector2(452, 20), 13, Estilo.TENUE)
+				y += 20
+			y += 70
 	bloque_opinion(
 		hud, padre, Vector2(236, 400), 680, Copy.t("creditos.opinion_titulo"), Copy.t("creditos.opinion"), foco
 	)

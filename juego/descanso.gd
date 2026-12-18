@@ -6,10 +6,14 @@ const ASIENTOS := {
 	"silla_afuera": Vector3(-3.75, -.003, -4.46),
 }
 const ALTURA := 1.27
+## Para los asientos de otros sistemas (el cajón del muelle de la laguna): mirada al sentarse.
+const CABECEO := -.07
 const DURACION := .63
 const PITADAS := 5
 var j
 var silla := ""
+## Asientos que suman otros sistemas con sumar(): id → [pie, rumbo, altura de los ojos, cabeceo].
+var extras := {}
 var pitadas := 0
 var _pie := Vector3.ZERO
 var _inicio := Vector2.ZERO
@@ -84,8 +88,18 @@ func _armar_silla(id: String, texto: String):
 	g.fundir(n)
 
 
+## Un asiento armado por otro sistema (laguna.gd): `zona` es su área de uso, con la meta `id`.
+func sumar(id: String, pie: Vector3, rumbo: float, altura: float, cabeceo: float, zona: Area3D):
+	extras[id] = [pie, rumbo, altura, cabeceo]
+	_zona[id] = zona
+
+
+func _pie_de(id: String) -> Vector3:
+	return ASIENTOS[id] if ASIENTOS.has(id) else extras[id][0]
+
+
 func accion(id: String) -> bool:
-	if not ASIENTOS.has(id):
+	if not ASIENTOS.has(id) and not extras.has(id):
 		return false
 	if silla != "":
 		_levantar()
@@ -97,7 +111,7 @@ func accion(id: String) -> bool:
 	if j.objetos.mano and j.tareas.clic(j.objetos.mano) != "":
 		j.hud.aviso(Copy.t("descanso.manos"))
 		return true
-	if n.position.distance_to(ASIENTOS[id]) > 2.18 or (id == "silla_caja" and n.position.z < 2.7):
+	if n.position.distance_to(_pie_de(id)) > 2.18 or (id == "silla_caja" and n.position.z < 2.7):
 		j.hud.aviso(Copy.t("descanso.acercate"))
 		return true
 	silla = id
@@ -116,7 +130,7 @@ func accion(id: String) -> bool:
 
 
 func _roce():
-	var a: AudioStreamPlayer3D = j.sonido.play_fx("agarrar", ASIENTOS[silla] + Vector3.UP * .5)
+	var a: AudioStreamPlayer3D = j.sonido.play_fx("agarrar", _pie_de(silla) + Vector3.UP * .5)
 	if a:
 		a.pitch_scale = .67
 
@@ -145,6 +159,14 @@ func reiniciar():
 func entrada(event: InputEvent) -> bool:
 	if silla == "" or _saliendo:
 		return false
+	if (
+		event is InputEventMouseButton
+		and event.pressed
+		and event.button_index == MOUSE_BUTTON_RIGHT
+		and _billetera_a_mano()
+	):
+		j.desvio.pasado.billetera()
+		return true
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_SPACE:
@@ -172,6 +194,11 @@ func entrada(event: InputEvent) -> bool:
 	return false
 
 
+## La foto de la billetera sólo se saca sentado, con las manos libres y en El Desvío.
+func _billetera_a_mano() -> bool:
+	return _t >= 1.0 and not j.objetos.mano and j.desvio.activo and j.desvio.pasado != null
+
+
 func pista(texto: String) -> String:
 	if silla == "" or _saliendo:
 		return texto
@@ -185,13 +212,15 @@ func pista(texto: String) -> String:
 			partes.append(Copy.t("descanso.apagar"))
 		else:
 			partes.append(Copy.t("descanso.fumar"))
+	if _billetera_a_mano():
+		partes.append(Copy.t("pasado.billetera_ayuda"))
 	partes.append(Copy.t("descanso.levantar"))
 	return "    ".join(partes)
 
 
 func _process(dt: float):
 	var n = j.nico
-	var destino: Vector3 = ASIENTOS[silla]
+	var destino: Vector3 = _pie_de(silla)
 	# Reinicio, salto del panel o traslado de guion. Nunca arrastrar a Nico de vuelta.
 	if not n.sentado or n.position.distance_to(_pie.lerp(destino, smoothstep(0, 1, _t))) > .3:
 		reiniciar()
@@ -204,11 +233,13 @@ func _process(dt: float):
 	_t = move_toward(_t, 0.0 if _saliendo else 1.0, dt / DURACION)
 	var f := smoothstep(0.0, 1.0, _t)
 	n.position = _pie.lerp(destino, f)
-	n.cam.position.y = lerpf(n.altura, ALTURA, f) - sin(_t * PI) * .043 * n.intensidad_balanceo
+	var otro: Array = extras.get(silla, [])
+	var alto: float = otro[2] if otro else ALTURA
+	n.cam.position.y = lerpf(n.altura, alto, f) - sin(_t * PI) * .043 * n.intensidad_balanceo
 	if not _saliendo and _t < 1.0:
-		var rumbo := -.45 if silla == "silla_caja" else .26
+		var rumbo: float = otro[1] if otro else (-.45 if silla == "silla_caja" else .26)
 		n.rotation.y = lerp_angle(_inicio.x, rumbo, f)
-		n.cam.rotation.x = lerp_angle(_inicio.y, -.07, f)
+		n.cam.rotation.x = lerp_angle(_inicio.y, otro[3] if otro else CABECEO, f)
 	if _saliendo and _t <= 0:
 		reiniciar()
 		return

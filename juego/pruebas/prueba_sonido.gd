@@ -294,7 +294,6 @@ func madrugada():
 	h.activo = false
 
 
-
 func salida():
 	s.salida("parlantes")
 	var master := AudioServer.get_bus_index("Master")

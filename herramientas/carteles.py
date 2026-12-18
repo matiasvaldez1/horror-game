@@ -18,7 +18,7 @@ renglones de la planilla) vive acá. Nada de marcas reales: todo es parodia o in
 Agregar un cartel nuevo (por ejemplo para juego/afueras.gd):
   1. Sumar una línea a CARTELES con cartel(id, ancho_m, alto_m, estilo, textos=[...], ...).
      Estilos (ver ESTILOS): chapa_pintada, pared_pintada, carton, esmaltada, vinilo, caja_luz,
-     estencil, vial, pizarra, papel. Opciones comunes:
+     estencil, vial, pizarra, papel, tabla. Opciones comunes:
        textos   claves de textos.md (o literales entre comillas, sin punto) en el orden del estilo
        color/fondo/tinta   colores del estilo      luz      brillo de la emisión (0 = apagado)
        desgaste 0..1 (óxido, saltado, sol, mugre)  semilla  para variar el azar
@@ -958,6 +958,76 @@ def papel(L, s):
             L.pintar("#e4d6a6", cinta.rotate(L.rng.uniform(-20, 20), center=((a + c) / 2, (b + e) / 2)))
 
 
+def tabla(L, s):
+    """Tablas de madera clavadas y pintadas a pincel: el letrero de los puestos y las chacras al costado de
+    la ruta. Con `pintura`, una mano de esmalte que el sol ya levantó y deja ver la veta. Con `punta`, la
+    tabla termina en flecha cortada a serrucho ("d" o "i"). `tablas` fija cuántas van clavadas."""
+    r = L.rng
+    madera = s.get("madera", "#8a6440")
+    L.rgb.paste(solido(L.tam, madera))
+    vetas = ruido(L.w, L.h, L.h * 0.05, r, 3, estirar=(14, 0.4))
+    L.multiplicar(mezcla_oscura(madera), escalar(vetas, 0.55))
+    if s.get("pintura"):
+        sol = rampa(ruido(L.w, L.h, L.h * 0.14, r, 3, estirar=(7, 0.6)), 60, 110)
+        pelado = escalar(sol, s.get("desgaste", 0.5) * 1.2)
+        m = ImageChops.subtract(Image.new("L", L.tam, 255), pelado)
+        L.pintar(s["pintura"], m)
+        L.multiplicar(mezcla_oscura(s["pintura"]), escalar(vetas, 0.18))
+    n = s.get("tablas", max(1, round(s["tam"][1] / 0.2)))
+    junta = max(2, int(L.h * 0.012))
+    for i in range(1, n):
+        y = i / n * L.h
+        L.d.rectangle((0, y - junta, L.w, y + junta), fill="#24180e")
+    punta = s.get("punta", "")
+    corte = min(0.45 * L.h, 0.25 * L.w) if punta else 0
+    margen = corte / L.w
+    x0 = 0.05 + (margen if punta == "i" else 0)
+    x1 = 0.95 - (margen if punta == "d" else 0)
+    pie = len(s["textos"]) > 1
+    tinta, sombra = s.get("tinta", "#efe6cf"), s.get("sombra", "#1d140c")
+    m = L.letras(compacto(texto(s["textos"][0])), s.get("caja", (x0, 0.1, x1, 0.6 if pie else 0.88)),
+                 nombre=s.get("fuente", "cartel"), temblor=0.6, espacio=0.03)
+    if sombra:
+        L.pintar(sombra, ImageChops.offset(m, int(L.h * 0.02), int(L.h * 0.025)))
+    L.pintar(tinta, m)
+    if pie:
+        m2 = L.letras(compacto(texto(s["textos"][1])), s.get("caja_pie", (x0 + 0.02, 0.66, x1 - 0.02, 0.9)),
+                      nombre="mano", temblor=0.5)
+        L.pintar(s.get("tinta_pie", tinta), m2)
+        m = ImageChops.lighter(m, m2)
+    L.multiplicar("#c9bb92", ImageChops.multiply(m, escalar(vetas, 0.5)))
+    if s.get("flecha"):
+        fx, fy, fl, fa = s["flecha"]
+        flecha(L, fx, fy, fl, fa, s.get("tinta_flecha", tinta), hacia=s.get("hacia", "d"))
+    # Clavos en la punta de cada tabla, con su chorrito de óxido.
+    clavos = []
+    for i in range(n):
+        y = (i + 0.5) / n
+        clavos += [(0.025 + (margen if punta == "i" else 0) * 0.2, y), (0.975 - (margen if punta == "d" else 0), y)]
+    L.chorreado(clavos, "#5a3218", largo=0.35, fuerza=0.45)
+    L.tornillos(clavos, rad=0.022, color="#4a4744")
+    k = s.get("desgaste", 0.5)
+    L.sol(k * 0.5)
+    L.mugre(k * 0.8)
+    L.rayones(int(8 * k), color="#c4a47c")
+    L.grano(0.12)
+    # El borde: tablas que no quedaron parejas y, si hay, la punta cortada a serrucho.
+    a = Image.new("L", L.tam, 0)
+    d = ImageDraw.Draw(a)
+    for i in range(n):
+        y0, y1 = i / n * L.h, (i + 1) / n * L.h
+        d.rectangle((r.uniform(0, L.w * 0.006), y0, L.w - r.uniform(0, L.w * 0.006), y1), fill=255)
+    if punta:
+        recorte = Image.new("L", L.tam, 0)
+        if punta == "d":
+            pts = [(0, 0), (L.w - corte, 0), (L.w - 1, L.h / 2), (L.w - corte, L.h), (0, L.h)]
+        else:
+            pts = [(corte, 0), (L.w, 0), (L.w, L.h), (corte, L.h), (0, L.h / 2)]
+        ImageDraw.Draw(recorte).polygon(pts, fill=255)
+        a = ImageChops.multiply(a, recorte)
+    L.alfa = ImageChops.multiply(L.alfa, a)
+
+
 ESTILOS = {
     "chapa_pintada": chapa_pintada,
     "pared_pintada": pared_pintada,
@@ -969,6 +1039,7 @@ ESTILOS = {
     "vial": vial,
     "pizarra": pizarra,
     "papel": papel,
+    "tabla": tabla,
 }
 
 
@@ -1076,7 +1147,7 @@ def _mundial(L, s):
     # Alguien anotó a birome los resultados de la Argentina.
     m = L.letras("6-0", (0.4, 0.62 - 0.155 + 0.07, 0.5, 0.62 - 0.155 + 0.087), nombre="mano")
     L.pintar("#2a3fa0", m)
-    m = L.letras("GENTILEZA LUBRICENTRO RUTA 3", (0.1, 0.93, 0.9, 0.965), nombre="cartel_fino")
+    m = L.letras("GENTILEZA LUBRICENTRO RUTA 8", (0.1, 0.93, 0.9, 0.965), nombre="cartel_fino")
     L.pintar("#1d2c55", m)
 
 
@@ -1275,7 +1346,7 @@ cartel("planilla_tanques", 0.21, 0.29, "papel", textos=["cartel.tanques"], fondo
 # Playón, ruta y basura.
 cartel("descanso", 2.06, 0.54, "caja_luz", textos=["cartel.descanso"], cajas=[(0.42, 0.16, 0.95, 0.72)], dibujo=_descanso,
        rota=True, desgaste=0.7)
-cartel("ruta_km", 0.86, 0.96, "vial", textos=["cartel.ruta_nacional", "cartel.rn_3", "cartel.km_412", "cartel.vialidad"],
+cartel("ruta_km", 0.86, 0.96, "vial", textos=["cartel.ruta_nacional", "cartel.rn", "cartel.km", "cartel.vialidad"],
        fondo="#0f5a3c", desgaste=0.6, px=600)
 cartel("contenedor", 1.5, 0.56, "estencil", textos=["cartel.municipalidad", "cartel.no_arrojar_escombros"], tinta="#ddd4ae",
        cajas=[(0.2, 0.1, 0.97, 0.56), (0.2, 0.66, 0.97, 0.88)], dibujo=_contenedor, desgaste=0.75, gotas=6, px=420)
@@ -1344,6 +1415,28 @@ cartel("fin_asfalto", 1.6, 0.6, "vial", forma="placa", textos=["afueras.cartel.f
        px=280, **AFUERAS)
 cartel("propiedad_privada", 0.5, 0.32, "esmaltada", textos=["afueras.cartel.propiedad_privada"], fondo="#d6cfb6", tinta="#7e2a1c",
        cajas=[(0.12, 0.2, 0.88, 0.8)], desgaste=0.8, px=600, **AFUERAS)
+# Frente a la estación, del otro lado de la ruta: el poste de tablas que pintó cada uno para lo suyo. Van en la
+# primera página (la segunda ya está llena) con el mismo reflejo bajo que los de afuera.
+FRENTE = dict(pagina=0, luz=0.22)
+cartel("frente_tala", 2.7, 0.92, "tabla", textos=["afueras.cartel.frente_tala", "afueras.cartel.frente_tala_pie"],
+       pintura="#24563a", tinta="#efe6cf", tinta_pie="#e9c45a", tablas=3, caja=(0.08, 0.08, 0.92, 0.62),
+       caja_pie=(0.14, 0.66, 0.8, 0.9), flecha=(0.88, 0.78, 0.1, 0.2), desgaste=0.55, px=140, **FRENTE)
+cartel("frente_kiosco", 2.3, 0.44, "tabla", textos=["afueras.cartel.frente_kiosco", "afueras.cartel.frente_kiosco_pie"],
+       pintura="#e4dcc6", tinta="#9b2a1e", tinta_pie="#2a2622", sombra=None, tablas=2, punta="d", desgaste=0.6,
+       px=150, **FRENTE)
+cartel("frente_miel", 2.1, 0.42, "tabla", textos=["afueras.cartel.frente_miel", "afueras.cartel.frente_miel_pie"],
+       pintura="#e2b43a", tinta="#2a1a0c", tinta_pie="#4a2a12", sombra=None, tablas=2, punta="d", desgaste=0.7,
+       semilla=1, px=150, **FRENTE)
+cartel("frente_picadas", 2.4, 0.44, "tabla", textos=["afueras.cartel.frente_picadas", "afueras.cartel.frente_picadas_pie"],
+       madera="#7a5032", tinta="#f1e4c2", tinta_pie="#f1d58a", tablas=2, punta="d", desgaste=0.5, semilla=2,
+       px=150, **FRENTE)
+cartel("granja_tala", 1.7, 0.74, "tabla", textos=["afueras.cartel.granja", "afueras.cartel.granja_pie"],
+       pintura="#d9d0b4", tinta="#6e2418", tinta_pie="#2b2a24", sombra=None, tablas=3, desgaste=0.65, semilla=3,
+       caja=(0.08, 0.06, 0.92, 0.5), caja_pie=(0.1, 0.56, 0.9, 0.94),
+       px=150, **FRENTE)
+cartel("tablas_precio", 0.62, 0.36, "carton", textos=["afueras.cartel.tablas", "afueras.cartel.tablas_precio"],
+       fondo="#bf9f72", tinta="#3b2414", flecha=None, cajas=[(0.08, 0.1, 0.92, 0.5), (0.08, 0.58, 0.92, 0.88)],
+       px=300, **FRENTE)
 
 
 # --- atlas --------------------------------------------------------------------
@@ -1467,7 +1560,7 @@ def main():
         x, y = lugares[id]
         w, h = tam[id]
         alto = altos[pagina[id]]
-        recorte = spec["estilo"] in ("pared_pintada", "estencil", "carton", "esmaltada", "vial")
+        recorte = spec["estilo"] in ("pared_pintada", "estencil", "carton", "esmaltada", "vial", "tabla")
         pts = ",".join(f'"{k}":Vector2({v[0]:.4f},{v[1]:.4f})' for k, v in puntos[id].items())
         filas.append(f'\t"{id}":{{"pagina":{pagina[id]},"uv":Rect2({x / ANCHO_ATLAS:.6f},{y / alto:.6f},{w / ANCHO_ATLAS:.6f},{h / alto:.6f}),'
                      f'"tam":Vector2({spec["tam"][0]},{spec["tam"][1]}),"luz":{float(spec.get("luz", 0.0))},'

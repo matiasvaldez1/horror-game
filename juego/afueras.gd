@@ -7,7 +7,8 @@ const Copy = preload("res://copy.gd")
 ##
 ## El norte es -Z. La ruta corre sobre X en Z=-23. El playón ocupa X ±18, Z -18..10.
 ## Lo caminable: la ruta y el campo de enfrente (X -95..150, Z -75..-16.6) y el campo del sudeste con
-## el pueblo (X 18.4..130, Z -16.6..135). Afuera de eso hay alambrados y topes.
+## el pueblo (X 18.4..130, Z -16.6..135), y pasando la tranquera de Los Talas, la orilla de la laguna (X 44..113.5,
+## Z 135..184, laguna.gd). Afuera de eso hay alambrados y topes.
 ##
 ## Desde las 03:12 la ruta se cierra otra vez: Nico no deja la estación sola.
 
@@ -41,6 +42,7 @@ var TEXTOS := {
 	"borde_ruta": Copy.t("afueras.borde_ruta"),
 	"borde_pueblo": Copy.t("afueras.borde_pueblo"),
 	"borde_campo": Copy.t("afueras.borde_campo"),
+	"borde_laguna": Copy.t("afueras.borde_laguna"),
 	"climax": Copy.t("afueras.climax"),
 	"bocina": Copy.t("afueras.bocina"),
 	"roce": Copy.t("afueras.roce"),
@@ -82,7 +84,7 @@ const CLIMAX := [
 	"arqueo"
 ]
 ## Rectángulos caminables (x, z, ancho, largo) además del playón.
-const CAMINABLE := [Rect2(-95, -75, 245, 58.4), Rect2(18.4, -16.6, 111.6, 151.6)]
+const CAMINABLE := [Rect2(-95, -75, 245, 58.4), Rect2(18.4, -16.6, 111.6, 151.6), Rect2(44, 135, 69.5, 49)]
 const PLAYON := Rect2(-18, -18.1, 36, 28.2)
 ## Perímetro con lo que dice Nico al llegar: [desde, hasta, texto].
 const BORDES := [
@@ -92,8 +94,12 @@ const BORDES := [
 	[Vector2(-95, -31.5), Vector2(-95, -16.6), "borde_ruta"],
 	[Vector2(150, -31.5), Vector2(150, -16.6), "borde_ruta"],
 	[Vector2(130, -16.6), Vector2(130, 135), "borde"],
-	[Vector2(18.4, 135), Vector2(130, 135), "borde_pueblo"],
+	[Vector2(18.4, 135), Vector2(47, 135), "borde_laguna"],
+	[Vector2(53, 135), Vector2(130, 135), "borde_laguna"],
 	[Vector2(18.4, 10.1), Vector2(18.4, 135), "borde"],
+	[Vector2(44, 135), Vector2(44, 184), "borde"],
+	[Vector2(113.5, 135), Vector2(113.5, 184), "borde"],
+	[Vector2(44, 184), Vector2(113.5, 184), "borde"],
 ]
 const CELDA := 40.0
 ## Hasta dónde se dibuja cada celda: más allá la niebla ya la tapó.
@@ -120,6 +126,10 @@ var azar := RandomNumberGenerator.new()
 var hallados := {}
 var hogar
 var chacra
+## Casas de enfrente, carteles del frente, campanario, caminos y monte (caserio.gd).
+var caserio
+## La laguna con su muelle, la casilla de los pescadores y la pesca (laguna.gd).
+var laguna
 var activo := true
 ## Para la prueba: fuerza el clímax sin tocar la historia.
 var forzar_climax := false
@@ -221,6 +231,8 @@ func build(juego) -> void:
 	_acceso()
 	if j.carga:
 		await j.carga.paso(0.52)
+	caserio = preload("res://caserio.gd").new()
+	caserio.reservar(self)
 	_alumbrado = ImageTexture.create_from_image(_mapa)
 	_mapa = null
 	_evitar.append(Rect2(92.7, 22.6, 6.6, 7.7))
@@ -231,6 +243,11 @@ func build(juego) -> void:
 	chacra = preload("res://chacra.gd").new()
 	add_child(chacra)
 	chacra.montar(self)
+	add_child(caserio)
+	caserio.montar(self)
+	laguna = preload("res://laguna.gd").new()
+	add_child(laguna)
+	laguna.montar(self)
 	if j.carga:
 		await j.carga.paso(0.57)
 	_pasto_armar()
@@ -629,7 +646,7 @@ func _distancia_salida(pos: Vector3) -> float:
 	if pos.z >= -31.5 and pos.z <= -16.6:
 		return minf(pos.x + 95.0, 150.0 - pos.x)
 	if absf(pos.x - 50.0) <= 3.0:
-		return 135.0 - pos.z
+		return 184.0 - pos.z
 	return INF
 
 
@@ -766,7 +783,7 @@ func _alambrados() -> void:
 	_alambrado(Vector2(18.4, 10.1), Vector2(18.4, 135), .35)
 	_alambrado(Vector2(18.4, 135), Vector2(47, 135), .4)
 	_alambrado(Vector2(53, 135), Vector2(130, 135), .4)
-	_muro(Vector2(47, 135), Vector2(53, 135))
+	# Entre 47 y 53, la tranquera de Los Talas queda abierta hacia la laguna (laguna.gd).
 	# Último límite de física, detrás de la zona de frenado.
 	_muro(Vector2(-95, -31.5), Vector2(-95, -16.6))
 	_muro(Vector2(150, -31.5), Vector2(150, -16.6))
@@ -868,16 +885,31 @@ func _revoque(t: Transform3D, ancho: float, z: float, variante: int):
 		if absf(x + ancho * .3) < .65:
 			continue
 		var h := semilla.randf_range(.03, .165)
-		_pt(t, Vector3(x, .60 + h * .5, z + .005), Vector3(semilla.randf_range(.055, .255), h, .012), "#6a6354" if k % 3 else "#918772")
+		_pt(
+			t,
+			Vector3(x, .60 + h * .5, z + .005),
+			Vector3(semilla.randf_range(.055, .255), h, .012),
+			"#6a6354" if k % 3 else "#918772"
+		)
 	for k in 6:
 		var h := semilla.randf_range(.14, .76)
-		_pt(t, Vector3(borde - .39 + k * .061, 2.53 - h * .5, z + .005), Vector3(.057, h, .012), "#514d40" if k % 2 else "#696654")
+		_pt(
+			t,
+			Vector3(borde - .39 + k * .061, 2.53 - h * .5, z + .005),
+			Vector3(.057, h, .012),
+			"#514d40" if k % 2 else "#696654"
+		)
 	# Buzón con el sobre del gas mal metido, o una descascaradura con ladrillo a la vista.
 	if variante == 0:
 		for fila in 3:
-			for k in (3 - fila):
+			for k in 3 - fila:
 				var x := borde - 1.26 + k * .25 + fila * .12
-				_pt(t, Vector3(x, .698 + fila * .108, z + .014), Vector3(.235, .092, .012), "#9c5a3f" if fila % 2 else "#75482e")
+				_pt(
+					t,
+					Vector3(x, .698 + fila * .108, z + .014),
+					Vector3(.235, .092, .012),
+					"#9c5a3f" if fila % 2 else "#75482e"
+				)
 	else:
 		var p := Vector3(-ancho * .3 + .86, 1.35, z + .06)
 		_pt(t, p, Vector3(.38, .32, .135), "#7e3a2e" if variante == 1 else "#2e4c41")
@@ -1231,7 +1263,15 @@ func _garita() -> void:
 
 ## Casita baja de material. El frente mira a +Z local. `luces` prende la ventana del frente.
 func _casa(
-	c: Vector3, yaw: float, ancho: float, fondo: float, color: String, luces: bool, tejas := false, con_ventana := true, abierta := false
+	c: Vector3,
+	yaw: float,
+	ancho: float,
+	fondo: float,
+	color: String,
+	luces: bool,
+	tejas := false,
+	con_ventana := true,
+	abierta := false
 ) -> Transform3D:
 	var t := Transform3D(Basis(Vector3.UP, yaw), c)
 	var alto := 2.7
@@ -1263,7 +1303,8 @@ func _casa(
 					t,
 					Vector3(lado * (ancho * .5 - .075), alto - .01, d * medio * .5),
 					Vector3(.13, altura + .06, medio),
-					color, corte
+					color,
+					corte
 				)
 		_pt(t, Vector3(0, alto + 1.29, 0), Vector3(ancho + .58, .115, .19), "#894531")
 	else:
@@ -1303,8 +1344,13 @@ func _pueblo() -> void:
 	var radio := _casa(Vector3(42, 0, 89), PI / 2, 7, 6, "#6f776c", false, true, true, true)
 	_radio(radio)
 	# Malvones en latas de pintura. Se funden con la fachada.
-	for maceta in [Vector3(45.27, 0, 73.17), Vector3(45.26, 0, 73.64),
-			Vector3(45.28, 0, 86.3), Vector3(45.31, 0, 89.56), Vector3(98.68, 0, 74.54)]:
+	for maceta in [
+		Vector3(45.27, 0, 73.17),
+		Vector3(45.26, 0, 73.64),
+		Vector3(45.28, 0, 86.3),
+		Vector3(45.31, 0, 89.56),
+		Vector3(98.68, 0, 74.54)
+	]:
 		_p(maceta + Vector3.UP * .121, Vector3(.277, .28, .277), "#9b684b")
 		_p(maceta + Vector3.UP * .23, Vector3(.303, .051, .303), "#c0b39a")
 		_p(maceta + Vector3.UP * .267, Vector3(.241, .024, .241), "#473627")
@@ -1753,8 +1799,12 @@ func _plaza() -> void:
 	_p(bolso + Vector3(.123, .118, 0), Vector3(.066, .182, .231), "#91362a")
 	_p(bolso + Vector3(0, .351, 0), Vector3(.04, .055, .122), "#3a3741")
 	for i in 3:
-		_p(Vector3(64.38, -.04 + i * .048, 75.54), Vector3(.264, .054, .353),
-			"#c3c0aa" if i == 1 else "#4b7292", Basis(Vector3.UP, .15 * i))
+		_p(
+			Vector3(64.38, -.04 + i * .048, 75.54),
+			Vector3(.264, .054, .353),
+			"#c3c0aa" if i == 1 else "#4b7292",
+			Basis(Vector3.UP, .15 * i)
+		)
 	_evitar.append(Rect2(c.x - 12, c.z - 1.2, 24, 2.4))
 	_evitar.append(Rect2(c.x - 1.2, c.z - 9, 2.4, 18))
 	_p(c + Vector3(0, .5, 0), Vector3(1.2, 1.0, 1.2), "#a9a395")
@@ -2066,7 +2116,11 @@ func _lluvia_seguir() -> void:
 	if not _lluvia:
 		return
 	var n: Vector3 = j.nico.global_position
-	var afuera := not PLAYON.grow(-1.0).has_point(Vector2(n.x, n.z)) and not preload("res://casa_lito.gd").PLANTA.has_point(Vector2(n.x, n.z)) and not preload("res://casa_nico.gd").PLANTA.has_point(Vector2(n.x,n.z))
+	var afuera := (
+		not PLAYON.grow(-1.0).has_point(Vector2(n.x, n.z))
+		and not preload("res://casa_lito.gd").PLANTA.has_point(Vector2(n.x, n.z))
+		and not preload("res://casa_nico.gd").PLANTA.has_point(Vector2(n.x, n.z))
+	)
 	var c = j.clima
 	var a: float = c.ALFA * smoothstep(0.0, .45, c.intensidad) * lerpf(.8, 1.6, c.intensidad)
 	_lluvia.emitting = afuera and a > .004
@@ -2272,6 +2326,8 @@ func dentro(p: Vector3) -> bool:
 	var q := Vector2(p.x, p.z)
 	if PLAYON.has_point(q):
 		return true
+	if laguna and laguna.en_agua(q):
+		return false
 	for r in CAMINABLE:
 		if r.has_point(q):
 			return true
@@ -2404,13 +2460,24 @@ func _process(dt: float) -> void:
 func accion(id: String) -> bool:
 	if chacra and id.begins_with("campo_"):
 		return chacra.accion(id)
+	if caserio and caserio.accion(id):
+		return true
+	if laguna and laguna.accion(id):
+		return true
 	if id == "casa_puerta":
 		j.hud.aviso(Copy.t("casa.cerrada"))
 		return true
 	if id == "pueblo_timbre":
 		if _t - _ultimo_timbre >= 1.0:
 			j.sonido.play_fx("inq_timbre_uno", Vector3(45.52, 1.38, 59.91))
-			j.hud.aviso(Copy.t("kiosco_timbre.timbre_otra") if _t - _ultimo_timbre < 8 else Copy.t("kiosco_timbre.timbre_aviso"), 3.0)
+			j.hud.aviso(
+				(
+					Copy.t("kiosco_timbre.timbre_otra")
+					if _t - _ultimo_timbre < 8
+					else Copy.t("kiosco_timbre.timbre_aviso")
+				),
+				3.0
+			)
 			_ultimo_timbre = _t
 		return true
 	if not TEXTOS.has(id) or not id.begins_with("af_"):

@@ -228,7 +228,10 @@ func ejecutar():
 	verificar(Copy.t("mundo.auto.renault_9_blanco") in aviso(), "descripción del Renault")
 	j.leidas = leidas_antes
 	j.usar(j.local.ticket)
-	verificar(j.lectura == "ticket" and "01:17" in j.hud.parrafo.text and "03:30" not in j.hud.parrafo.text, "vale sin alarma en exploración")
+	verificar(
+		j.lectura == "ticket" and "01:17" in j.hud.parrafo.text and "03:30" not in j.hud.parrafo.text,
+		"vale sin alarma en exploración"
+	)
 	j.cerrar()
 
 	# Basura: sacar la bolsa del shop con E y tirarla al contenedor del frente.
@@ -501,6 +504,12 @@ func ejecutar():
 	verificar(t.caja.get_meta("nombre") == Copy.t("objeto.caja_vacia"), "caja vacía al final")
 	o.soltar()
 	verificar(t.hecho.reponer, "reposición completa")
+	# Cada lugar repuesto lleva sus cajitas en una malla: sueltas pasaban el tope de llamadas del clímax.
+	var sueltas := 0
+	for h in ["hueco_alfajores", "hueco_galletitas"]:
+		for n in t.huecos[h].nodos:
+			sueltas += n.get_children().filter(func(m): return m is MeshInstance3D and m.mesh == j.g._cube).size()
+	verificar(sueltas == 0, "la mercadería repuesta va fundida: %d cajas sueltas" % sueltas)
 
 	# Playón y baño: decorado. Ni papeles, ni toalleros, ni portarrollo, ni jabonera ofrecen nada.
 	for id in ["papel_suelo", "toallero1", "toallero2", "portarrollo", "jabonera"]:
@@ -549,10 +558,7 @@ func ejecutar():
 	j.ui.instantaneo = false
 	await mirar(Vector3(7.25, .02, -5.2), t.BOCAS.boca_gasoil)
 	tecla(KEY_E)
-	verificar(
-		t._medicion != null and o.mano == null,
-		"medición sin ocupar la mano"
-	)
+	verificar(t._medicion != null and o.mano == null, "medición sin ocupar la mano")
 	verificar(
 		t.accion(null, j.blanco) == "" and t.indicio(null, j.blanco) == "Midiendo…", "la boca avisa que está midiendo"
 	)
@@ -569,7 +575,9 @@ func ejecutar():
 	verificar(t.accion(null, j.blanco) == "Anotar en la planilla", "ofrecer anotar, vi " + id_blanco())
 	tecla(KEY_E)
 	verificar(j.ui.modo == "" and t.anotadas.size() == 2, "una acción transcribe ambas lecturas")
-	verificar(t._renglones.boca_super.visible and t._renglones.boca_gasoil.visible, "quedan escritas en el portapapeles")
+	verificar(
+		t._renglones.boca_super.visible and t._renglones.boca_gasoil.visible, "quedan escritas en el portapapeles"
+	)
 	t._anotar()
 	verificar(t.anotadas.size() == 2, "no duplica lecturas")
 	await segundos(.5)

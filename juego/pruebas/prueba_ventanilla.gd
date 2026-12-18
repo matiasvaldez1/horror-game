@@ -21,9 +21,9 @@ func ver(bien: bool, motivo: String):
 
 func apuntar(id: String):
 	var n = j.nico
-	n.position = Vector3(-1.48, 0., -2.64)
+	n.position = Vector3(j.edificio.VENTANILLA_X, 0., -2.64)
 	n.velocity = Vector3.ZERO
-	var punto: Vector3 = j.mostrador.BANDEJA if id == "bandeja" else Vector3(-1.48, 1.57, -4.)
+	var punto: Vector3 = j.mostrador.BANDEJA if id == "bandeja" else Vector3(j.edificio.VENTANILLA_X, 1.57, -4.)
 	n.rotation.y = 0.
 	n.cam.rotation.x = atan2(punto.y - n.cam.global_position.y, n.position.z - punto.z)
 	j.blanco = n.apuntar(j.objetos.mano)
@@ -71,7 +71,10 @@ func probar():
 	usar()
 	ver(j.ui.modo == "" and d.paso == "cliente", "no salta la caminata")
 	d.ir("matrimonio", "cliente", true)
-	ver(d.texto("bandeja") == d.texto("ventana") and d.texto("ventana") == Copy.t("accion.atender_persona"), "Oscar espera")
+	ver(
+		d.texto("bandeja") == d.texto("ventana") and d.texto("ventana") == Copy.t("accion.atender_persona"),
+		"Oscar espera"
+	)
 	apuntar("bandeja")
 	usar()
 	ver(j.ui.modo == "dialogo" and j.historia.pendiente == "d/oscar", "Oscar responde por la bandeja")

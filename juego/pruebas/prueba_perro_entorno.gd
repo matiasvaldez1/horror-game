@@ -100,7 +100,9 @@ func pelota_al_inicio(j):
 			if p.ciclos > antes:
 				break
 			await physics_frame
-		ver(p.ciclos > antes and p.pelota.global_position.distance_to(j.nico.position) < 1.8,
-			"devuelve la pelota antes de hablar con Sergio, estado " + p.estado)
+		ver(
+			p.ciclos > antes and p.pelota.global_position.distance_to(j.nico.position) < 1.8,
+			"devuelve la pelota antes de hablar con Sergio, estado " + p.estado
+		)
 	j.desvio.ir("clio", "cliente", true)
 	ver(p._hay_visita(), "Mariana tiene prioridad sobre la pelota")

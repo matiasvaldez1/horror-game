@@ -19,6 +19,9 @@ const Copy = preload("res://copy.gd")
 ##                            Después vuelve a su modo, y en "libre" se queda alerta un rato.
 ##   esconderse()             Corre a esconderse y se calla. Corta en seco cualquier ladrido que esté sonando.
 ##   visible_en_historia      false lo saca de escena: sin cuerpo, sin sonido y sin uso. true lo devuelve.
+##   atar(pos,rumbo,pose)     Lejos del playón (la siesta): queda quieto en pos, sin rutina ni grilla, mirando a Nico.
+##   disparar(hacia)          Atado o no, sale corriendo en línea recta hasta `hacia` (afuera no hay grilla).
+##   devolver(pos)            Lo planta en el playón (por defecto la cucha) y vuelve a "libre".
 ##
 ## Ejemplos para el director:
 ##   · Llega el hombre: ladrar_hacia(posición del hombre,3) y después modo("inquieto"). Mientras está en la
@@ -249,6 +252,10 @@ var _proximo_vecino := 0.0
 var _proximo_trueno := 0.0
 var _truenos := 0
 var _sobresalto := 0.0
+## Lo que notó (perro.notar): hacia dónde mira y cuánto le queda.
+var _notado := Vector3.ZERO
+var _notar_t := 0.0
+var _proximo_grunido := 0.0
 var _caricias := 0
 var _sabe_nombre := false
 var _voces: Array[AudioStreamPlayer3D] = []
@@ -265,6 +272,8 @@ var _techo_antes := true
 var _sacudir_pend := false
 var _cosas := {}
 var ciclos := 0
+## Fuera de la grilla del playón (desvio_siesta.gd): no piensa ni busca camino, sólo anda lo que se le pide.
+var afuera := false
 var visible_en_historia := true:
 	set(valor):
 		visible_en_historia = valor
@@ -518,12 +527,14 @@ func _cucha():
 		g.box(refugio, Vector3(.414 * lado, .35, .45), Vector3(.238, .7, .06), "#975f3d")
 		g.box(refugio, Vector3(.3 * lado, .81, 0), Vector3(.68, .066, 1.18), "#525750").rotation.z = -.38 * lado
 	for i in 4:
-		g.box(refugio, Vector3(0, .695 + .067*i, .45), Vector3(1.06 - i*.26, .067, .06), "#895133")
+		g.box(refugio, Vector3(0, .695 + .067 * i, .45), Vector3(1.06 - i * .26, .067, .06), "#895133")
 	var tope := StaticBody3D.new()
 	refugio.add_child(tope)
 	tope.position.y = .42
 	g.shape(tope, Vector3(1.08, .84, .96))
-	_cosas["casita"] = g.action(refugio, Vector3(0, .41, .49), Vector3(1., .76, .08), "cucha", Copy.t("perro.accion.cucha_perro"))
+	_cosas["casita"] = g.action(
+		refugio, Vector3(0, .41, .49), Vector3(1., .76, .08), "cucha", Copy.t("perro.accion.cucha_perro")
+	)
 	g.fundir(refugio)
 	g.box(n, Vector3(0, .006, 0), Vector3(.95, .012, .7), "#7a6345")
 	g.box(n, Vector3(.05, .022, -.03), Vector3(.78, .022, .56), "#4c3b45")
@@ -777,7 +788,7 @@ func _andar(dt: float):
 		if not choque.is_empty():
 			_v = 0.0
 			_choques += 1
-			if _choques > 3 or not _ir(_destino, _rapidez):
+			if afuera or _choques > 3 or not _ir(_destino, _rapidez):
 				_camino.clear()
 	raiz.position += adelante * _v * dt
 	# Nico no lo atraviesa: el perro le hace lugar.
@@ -2120,6 +2131,57 @@ func ir_a(pos: Vector3):
 	_sub = 1
 
 
+## Lejos del playón, quieto donde lo encontraron (enganchado o escondido). Mira a Nico.
+func atar(pos: Vector3, rumbo: float, pose := "sentado"):
+	afuera = true
+	visible_en_historia = true
+	_modo = "quieto"
+	_soltar_boca(false)
+	_callar()
+	_plantar(pos, rumbo)
+	_cambiar("quieto")
+	_poner(pose, .01)
+	_mirar = j.nico
+
+
+## Sale disparando en línea recta: afuera no hay grilla, así que el camino es un solo tramo.
+func disparar(hacia: Vector3):
+	afuera = true
+	_mirar = null
+	_camino.clear()
+	_camino.append(Vector3(hacia.x, 0, hacia.z))
+	_destino = _camino[0]
+	_rapidez = 5.0
+	_choques = 0
+	_voz("contento", cabeza.global_position)
+
+
+## De vuelta en el playón, como si hubiera venido solo.
+func devolver(pos := CUCHA):
+	afuera = false
+	_plantar(pos, 2.3)
+	visible_en_historia = true
+	modo("libre")
+
+
+func corriendo() -> bool:
+	return not _camino.is_empty()
+
+
+func _plantar(pos: Vector3, rumbo: float):
+	_camino.clear()
+	_v = 0.0
+	_giro = 0.0
+	_vel = Vector3.ZERO
+	_vel_med = 0.0
+	raiz.position = Vector3(pos.x, 0, pos.z)
+	raiz.rotation.y = rumbo
+	_rumbo = rumbo
+	_antes = raiz.position
+	for p in patas:
+		p.pie = raiz.transform * p.neutro
+
+
 func ladrar_hacia(pos: Vector3, veces: int):
 	if not visible_en_historia:
 		return
@@ -2129,6 +2191,23 @@ func ladrar_hacia(pos: Vector3, veces: int):
 	_cambiar("ladrar")
 	if _grilla:
 		_acercarse_al_foco()
+
+
+## Algo que Chiquito nota antes que Nico (animales.gd): mira hacia `pos` con las orejas paradas un rato.
+## Con `presencia` (alguien que no se ve) además gruñe bajito. No ladra, no camina, no cambia el modo ni suelta
+## lo que lleva: los ladridos son de la historia (ladrar_hacia). Devuelve si lo notó.
+func notar(pos: Vector3, presencia := false) -> bool:
+	if not visible_en_historia or _modo == "oculto" or _en_boca or _caricia > 0.0 or estado == "ladrar":
+		return false
+	if raiz.position.distance_to(_plano(pos)) > 40.0:
+		return false
+	_notado = pos
+	_notar_t = 5.0 if presencia else 3.0
+	_alerta = maxf(_alerta, _notar_t)
+	if presencia and _tiempo >= _proximo_grunido:
+		_proximo_grunido = _tiempo + 20.0
+		_voz("grunido", cabeza.global_position)
+	return true
 
 
 func _acercarse_al_foco():
@@ -2378,11 +2457,12 @@ func accion(id: String) -> bool:
 	if _pose == "dormido":
 		_poner("echado", .6)
 	var boca_pos := cabeza.global_position
-	_voz("contento", boca_pos)
-	_voz("collar", boca_pos)
-	# Echado o sentado, la cola golpea el piso; parado, la lengua le alcanza la mano.
+	# Echado o sentado, la cola golpea el piso; parado, la lengua le alcanza la mano. La cola va
+	# primero: con otras voces sonando (un gruñido de recién) el golpe es lo que no se puede perder.
 	if _pose != "parado":
 		_voz("cola", grupa.global_position + Vector3.DOWN * .3)
+	_voz("contento", boca_pos)
+	_voz("collar", boca_pos)
 	if _pose == "parado" or _azar_voz.randf() < .4:
 		j.temporizador(.45).connect(
 			func():
@@ -2440,7 +2520,11 @@ func simular(dt: float):
 		_truenos = j.clima.truenos
 		return
 	_entorno(dt)
-	_pensar(dt)
+	if not afuera:
+		_pensar(dt)
+	if _notar_t > 0.0:
+		_notar_t -= dt
+		_mirar = _notado if _notar_t > 0.0 else null
 	_andar(dt)
 	_cuerpo(dt)
 	_patas(dt)

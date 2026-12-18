@@ -8,14 +8,18 @@ const Copy = preload("res://copy.gd")
 ## Matafuego y botiquín, en la pared del depósito que da a la salida.
 const EXTINTOR := Vector3(8.39, .55, 3.2)
 const BOTIQUIN := Vector3(8.44, 1.55, 3.95)
+## Teléfono público de la estación, afuera, en la pared oeste del shop cerca de la esquina del frente (el
+## amarillo es el del pueblo, en la cantera). Pie del aparato contra el revoque; el frente mira al oeste.
+const TELEFONO := Vector3(-5.085, 0, -2.85)
 ## Lo que solo se mira o se prueba: id → [posición, tamaño]. Los que se repiten llevan varias áreas.
 const COSAS := {
 	"ut_gondola":
-	[[Vector3(-1.285, .8, .392), Vector3(.08, 1.3, .8)], [Vector3(-1.285, .8, -1.401), Vector3(.08, 1.3, .8)]],
+	[[Vector3(-1.24, .75, .392), Vector3(.06, 1.3, .7)], [Vector3(-1.24, .75, -1.401), Vector3(.06, 1.3, .7)]],
 	"ut_freezer": [[Vector3(4.286, 1.13, -1.997), Vector3(1.2, .06, 2.45)]],
 	"ut_arbolitos": [[Vector3(1.48, 1.47, 1.75), Vector3(.1, .22, .42)]],
-	"ut_golosinas": [[Vector3(.77, 1.155, 1.77), Vector3(1.1, .08, .27)]],
-	# Solo el tramo que la hoja del frente no ocupa al abrirse: abierta, se guarda detrás del primer paño.
+	"ut_golosinas": [[Vector3(.16, 1.155, 1.77), Vector3(.64, .08, .27)]],
+	# Solo el último paño: la hoja del frente se guarda detrás del de la izquierda y el primero de la derecha
+	# tiene la ventanilla.
 	"ut_vidriera": [[Vector3(3.575, 1.44, -4), Vector3(2.85, 1.9, .3)]],
 	"ut_cajas": [[Vector3(6.8, 1.1, .86), Vector3(2.9, 1.9, .06)], [Vector3(6.8, 1.1, 4.17), Vector3(2.9, 1.9, .06)]],
 	"ut_extintor": [[EXTINTOR + Vector3(-.02, .1, 0), Vector3(.24, .7, .24)]],
@@ -34,13 +38,12 @@ const GOMERIA := {
 	"ut_gom_herramientas": [Vector3(.6, 1.92, 2.33), Vector3(1.8, 1.0, .1)],
 	"ut_gom_pizarra": [Vector3(-1.2, 2.1, 2.33), Vector3(1.2, .8, .08)],
 }
-## Cajones del mostrador, del lado de Nico: cada uno con lo suyo.
-const CAJONES := 6
 const TECLAS := {
 	"bano": [Vector3(10.48, 1.25, -1.085), 0.0],
 	"deposito": [Vector3(5.085, 1.3, 1.64), -PI / 2],
 }
-const VASO := Vector3(-3.53, 1.113, 2.25)
+## El vasito sale sobre la bandeja de la máquina de café (interior.gd en_cafetera).
+const VASO := Vector3(4.498, 1.0305, .72)
 ## La caja sólida de la F-100 parada de tareas.gd (coordenadas de la camioneta, centrada a .85 del piso).
 const CAMIONETA_CAJA := Vector3(4.9, 1.7, 1.8)
 ## Prompt y lo que dice Nico (copy/textos.md, sección Utilería). Lo que tiene varias respuestas las lleva
@@ -58,6 +61,7 @@ var TEXTOS := {
 	"ut_inodoro": [Copy.t("utileria.inodoro.accion"), Copy.t("utileria.inodoro"), Copy.t("utileria.inodoro.cargando")],
 	"ut_portarrollo": [Copy.t("utileria.portarrollo.accion"), Copy.t("utileria.portarrollo")],
 	"ut_cartel_bano": [Copy.t("utileria.cartel_bano.accion"), Copy.t("utileria.cartel_bano")],
+	"ut_telefono": [Copy.t("utileria.telefono.accion"), Copy.t("utileria.telefono"), Copy.t("utileria.telefono.otra")],
 	"ut_gom_radio": [Copy.t("utileria.gom_radio.accion"), Copy.t("utileria.gom_radio")],
 	"ut_gom_mate": [Copy.t("utileria.gom_mate.accion"), Copy.t("utileria.gom_mate")],
 	"ut_gom_velador": [Copy.t("utileria.gom_velador.accion"), Copy.t("utileria.gom_velador")],
@@ -112,11 +116,13 @@ func build(juego):
 	for id in GOMERIA:
 		var datos: Array = GOMERIA[id]
 		_area(self, id, j.gomeria.CENTRO + datos[0], datos[1])
-	for n in CAJONES:
-		var a := _area(self, "ut_cajon", Vector3(-3.65 + n * .95, .55, 2.665), Vector3(.9, .62, .08))
+	# Cajones del mostrador, del lado de Nico (interior.gd CAJONES y cajon_x): cada uno con lo suyo.
+	for n in j.local.CAJONES:
+		var a := _area(self, "ut_cajon", Vector3(j.local.cajon_x(n), .55, 2.665), Vector3(.7, .62, .08))
 		a.set_meta("n", n)
 	_extintor()
 	_botiquin()
+	_telefono()
 	for cuarto in TECLAS:
 		_tecla(cuarto)
 	_camioneta = _area(j.tareas.camioneta, "ut_camioneta", Vector3(0, .9, 0), Vector3(5.0, 1.3, 1.85))
@@ -160,6 +166,37 @@ func _botiquin():
 	g.box(self, b, Vector3(.08, .3, .38), "#e4e1d6", true)
 	g.box(self, b + Vector3(-.041, 0, 0), Vector3(.004, .14, .04), "#b3241c")
 	g.box(self, b + Vector3(-.041, 0, 0), Vector3(.004, .04, .14), "#b3241c")
+
+
+## Teléfono público con su casquete, atornillado a la pared de afuera. Se arma con el frente a +Z local.
+func _telefono():
+	var n := Node3D.new()
+	n.name = "TelefonoPublico"
+	add_child(n)
+	n.position = TELEFONO
+	n.rotation.y = -PI / 2
+	g.box(n, Vector3(0, 1.4, .012), Vector3(.34, .66, .02), "#3c4448")
+	g.box(n, Vector3(0, 1.36, .09), Vector3(.24, .44, .14), "#b9bab3", true)
+	g.box(n, Vector3(0, 1.6, .09), Vector3(.26, .05, .155), "#1f4e8c")
+	g.box(n, Vector3(0, 1.49, .1615), Vector3(.13, .036, .005), "#2f3d33")
+	g.box(n, Vector3(.07, 1.545, .1615), Vector3(.05, .008, .005), "#262626")
+	for f in 4:
+		for c in 3:
+			g.box(n, Vector3(-.035 + c * .035, 1.43 - f * .03, .1625), Vector3(.026, .02, .006), "#5c5f60")
+	# El tubo colgado a la izquierda, con el cable en rulos hasta el aparato.
+	g.box(n, Vector3(-.155, 1.36, .12), Vector3(.045, .24, .055), "#1d1d1d")
+	for y in [1.25, 1.47]:
+		g.box(n, Vector3(-.155, y, .135), Vector3(.06, .05, .07), "#1d1d1d")
+	for i in 7:
+		g.cyl(n, Vector3(-.135, 1.2 - i * .022, .1), .012, .012, "#1a1a1a", 6)
+	# Casquete de acrílico ahumado sobre una chapa, con el cartel.
+	g.box(n, Vector3(0, 1.86, .2), Vector3(.52, .035, .4), "#c9d0d3")
+	for lado in [-1, 1]:
+		g.box(n, Vector3(lado * .245, 1.62, .2), Vector3(.02, .46, .38), "#9eabb1")
+	g.box(n, Vector3(0, 1.9, .41), Vector3(.5, .07, .012), "#1f4e8c")
+	g.label(n, Copy.t("cartel.telefono_publico"), Vector3(0, 1.9, .418), .42, "#f1f3f0")
+	g.fundir(n)
+	_area(n, "ut_telefono", Vector3(0, 1.38, .12), Vector3(.34, .52, .22))
 
 
 ## Tecla de luz al lado de la puerta del cuarto: placa, la tecla que cambia de lado y el área.
@@ -269,6 +306,9 @@ func usar(a: CollisionObject3D) -> bool:
 		"ut_freezer":
 			j.sonido.play_fx("mostrador_heladera_abre", pos)
 			_decir(dice[1])
+		"ut_telefono":
+			j.sonido.play_fx("clic", pos)
+			_decir(dice[mini(vez, 2)])
 		"ut_vidriera":
 			_decir(dice[1] if j.interior(j.nico.position) else dice[2])
 		"ut_casa":
@@ -397,6 +437,9 @@ func tomar(mano: RigidBody3D) -> bool:
 		return false
 	_sorbos += 1
 	j.sonido.play_fx("sorbo", mano.global_position)
+	# El vasito sube a la boca (objetos.gd). Si ya estaba subiendo, el sorbo cuenta igual.
+	if not j.objetos.sorbiendo():
+		j.objetos.tomar_sorbo(mano, .45, false, Callable(), Callable())
 	if _sorbos >= 3:
 		_llenar(false)
 		_decir(Copy.t("utileria.cafe.vacio"))

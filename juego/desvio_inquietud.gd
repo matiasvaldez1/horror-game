@@ -38,6 +38,8 @@ var _visto := 0.0
 var extra = preload("res://desvio_terror26.gd").new()
 var contexto = preload("res://desvio_sobresaltos.gd").new()
 var contragolpe = preload("res://desvio_contragolpe.gd").new()
+## Lo que pasa de noche sin que nadie lo mande (aullido, silencios, la llamada muda…).
+var espontaneos = preload("res://desvio_espontaneos.gd").new()
 var _grasa: MeshInstance3D
 var _linea := 0.
 var _cuelga := 0.
@@ -79,6 +81,7 @@ func montar(juego):
 	_bocina.max_distance = 125.0
 	add_child(_bocina)
 	extra.montar(self)
+	espontaneos.montar(self)
 	_marcar_manubrio()
 
 
@@ -116,7 +119,13 @@ func _primera_vuelta():
 	# Cuando sale con el sobre, las dos notas que después va a reconocer en
 	# la plaza vienen de la chata real. Si ya se fue nunca suenan en el vacío.
 	var pie: Vector3 = j.nico.position
-	if etapa == "pueblo" and _chata.visible and not _saliendo and pie.z <= -4.15 and pie.distance_squared_to(bici.ORIGEN) <= 100.:
+	if (
+		etapa == "pueblo"
+		and _chata.visible
+		and not _saliendo
+		and pie.z <= -4.15
+		and pie.distance_squared_to(bici.ORIGEN) <= 100.
+	):
 		_llamar_desde_la_chata()
 
 
@@ -153,6 +162,7 @@ func fase(id: String, retoma := false):
 	set_process(false)
 	etapa = id
 	extra.fase(id)
+	espontaneos.fase(id)
 	_tiempo = 0.0
 	_bocina.stop()
 	_bocina.position = CRUCE
@@ -342,6 +352,7 @@ func avanzar(dt: float):
 		return
 	extra.avanzar(dt)
 	contexto.animar(j, dt)
+	espontaneos.avanzar(dt)
 	if _cuelga > 0.:
 		_cuelga -= dt
 		if _cuelga <= 0.:

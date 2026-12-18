@@ -63,7 +63,12 @@ func avanzar(dt: float):
 func _pueblo(d):
 	var pie: Vector3 = j.nico.position
 	var plaza = d.vida.picadito
-	if not a._hecho("plaza") and plaza.visible and not plaza.vuelta and pie.distance_to(plaza.chico.raiz.position) < 12.:
+	if (
+		not a._hecho("plaza")
+		and plaza.visible
+		and not plaza.vuelta
+		and pie.distance_to(plaza.chico.raiz.position) < 12.
+	):
 		_bocina.position.x = a._azar.randf_range(44., 63.)
 		_bocina.play()
 		j.hud.rotular("bocina", _bocina.position)
@@ -101,7 +106,12 @@ func _regreso(dt: float):
 	if pie.distance_to(a.CABINA) > 5.4 or j.desvio.ruta.casilla.ocupada(pie):
 		return
 	a._marcar("caida")
-	if not bici.montado and bici.visible and bici.position.distance_to(a.CABINA) < 19. and bici.position.distance_to(pie) > 1.45:
+	if (
+		not bici.montado
+		and bici.visible
+		and bici.position.distance_to(a.CABINA) < 19.
+		and bici.position.distance_to(pie) > 1.45
+	):
 		var lado := 1. if bici.to_local(pie).x >= 0. else -1.
 		var origen: Vector3 = bici.position + Vector3.UP * .4
 		var fin: Vector3 = origen - bici.basis.x * lado * 1.3
