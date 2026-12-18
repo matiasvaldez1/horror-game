@@ -19,6 +19,9 @@ var carpeta := ""
 
 
 func _initialize():
+	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
+	print("PENDIENTE corte3: los textos y la llave de la laguna, que en la campaña nueva queda cerrada")
+	set_meta(&"tn_campana", "desvio")
 	grafica = DisplayServer.get_name() != "headless"
 	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(clave, "user://laguna_%d_%s.tmp" % [OS.get_process_id(), clave])

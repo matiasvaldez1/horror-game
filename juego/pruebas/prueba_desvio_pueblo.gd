@@ -8,6 +8,11 @@ var fallos := 0
 
 
 func _initialize():
+	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
+	print(
+		"PENDIENTE corte3: el pueblo de la mañana y del mediodía, que la campaña nueva no tiene; la adapta el paquete del fondo"
+	)
+	set_meta(&"tn_campana", "desvio")
 	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(clave, "user://cont_%d_%s.tmp" % [OS.get_process_id(), clave])
 	call_deferred("ejecutar")

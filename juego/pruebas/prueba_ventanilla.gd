@@ -8,6 +8,11 @@ var fallos := 0
 
 
 func _initialize():
+	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
+	print(
+		"PENDIENTE corte3: las charlas de las visitas de El Desvío por la bandeja; la adapta el paquete de la estación"
+	)
+	set_meta(&"tn_campana", "desvio")
 	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(k, "user://ventanilla_%d_%s.tmp" % [OS.get_process_id(), k])
 	call_deferred("probar")

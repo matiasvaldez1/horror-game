@@ -1,6 +1,15 @@
 extends "res://pruebas/arnes.gd"
 
 
+func _initialize():
+	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
+	print(
+		"PENDIENTE corte3: las incidencias de cobro de las visitas de El Desvío; la rearma el martes sobre desvio_cobro"
+	)
+	set_meta(&"tn_campana", "desvio")
+	super()
+
+
 func probar():
 	for fase in ["familia", "clio"]:
 		await escena()

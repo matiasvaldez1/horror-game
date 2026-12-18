@@ -11,6 +11,13 @@ var e
 var c
 
 
+func _initialize():
+	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
+	print("PENDIENTE corte3: la siesta, la inquietud y el pasado de El Desvío; se va con esos sistemas")
+	set_meta(&"tn_campana", "desvio")
+	super()
+
+
 func cuadros(n: int):
 	for i in n:
 		await process_frame

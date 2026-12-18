@@ -170,7 +170,10 @@ func probar():
 	ver(doble.pasos == 1 and doble.ajenos == 0, "corre su _process y no su avanzar")
 	j.tick(DT, true)
 	ver(doble.pasos == 1, "en el juego también es del motor")
-	ver(j.registrado(d.vigilia._process) and not j.registrado(d.vigilia), "la vigilia entra por su _process")
+	if j.heredada:
+		ver(j.registrado(d.vigilia._process) and not j.registrado(d.vigilia), "la vigilia entra por su _process")
+	else:
+		ver(j.registrado(j.corriente) and j.registrado(j.persecucion), "los sistemas nuevos están en el reloj")
 	# 7. Con el motor andando de verdad: un paso por cuadro de física para lo que tiene avanzar, y el
 	# nodo con _process propio corre una vez por cuadro dibujado, no dos.
 	j.registrar(p)

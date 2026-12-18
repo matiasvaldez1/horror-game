@@ -15,6 +15,13 @@ var r
 var azar := RandomNumberGenerator.new()
 
 
+func _initialize():
+	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
+	print("PENDIENTE corte3: la agenda por fase, la feria y las charlas de El Desvío; la adapta el paquete del fondo")
+	set_meta(&"tn_campana", "desvio")
+	super()
+
+
 func andar(s: float):
 	for k in ceili(s / DT):
 		j.gente._process(DT)

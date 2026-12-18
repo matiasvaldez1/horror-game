@@ -1,5 +1,6 @@
 extends Node3D
 const Copy = preload("res://copy.gd")
+const Tramos = preload("res://tramos.gd")
 ## Chiquito, el perro negro del afiche de la vidriera: «SE PERDIÓ CHIQUITO · Grande, negro. No muerde.»
 ## Anda suelto por el playón. Pasea, olfatea, se rasca, se echa bajo la marquesina para no mojarse,
 ## sigue a Nico cuando sale y, si tiene ganas, le trae una pelota de tenis para que se la tire.
@@ -2362,6 +2363,13 @@ func _entorno(dt: float):
 		return
 	var libre: bool = _modo == "libre" and not j.pausa and j.ui.modo == "" and j.lectura == ""
 	var fase: String = j.desvio.fase if j.desvio.activo else ""
+	# De día ladra el perro del vecino; con la tormenta encima, el trueno lo asusta. En «Ahora no» lo dice
+	# el aspecto de luz del tramo (Tramos); las dos listas son de El Desvío.
+	var de_dia: bool = fase in ["", "pueblo", "regreso"]
+	var tormenta: bool = fase in ["", "clio", "ruben"]
+	if Tramos.existe(fase):
+		de_dia = Tramos.rasgo(fase, "luz") in ["tarde", "atardecer"]
+		tormenta = Tramos.rasgo(fase, "luz") == "tormenta"
 	if en_bici:
 		# Detrás del alambre de la derecha, en la recta al pueblo. Histéresis para no
 		# dispararlo dos veces si Nico frena o gira justo en el borde de la zona.
@@ -2370,7 +2378,7 @@ func _entorno(dt: float):
 			_en_cerca = false
 		elif not _en_cerca and distancia <= 100. and j.nico.velocity.length_squared() > 2.25:
 			_en_cerca = true
-			if libre and fase in ["", "pueblo", "regreso"] and _tiempo >= _proximo_vecino:
+			if libre and de_dia and _tiempo >= _proximo_vecino:
 				_proximo_vecino = _tiempo + 100.
 				_lejano = maxf(_lejano, 24.)
 				var voz := _voz("vecino", PERRO_VECINO)
@@ -2380,7 +2388,7 @@ func _entorno(dt: float):
 					voz.max_db = voz.volume_db
 		return
 	_en_cerca = false
-	if not libre or fase not in ["", "clio", "ruben"] or _tiempo < _proximo_trueno:
+	if not libre or not tormenta or _tiempo < _proximo_trueno:
 		return
 	if _dist_nico() > 14. or _caricia > 0. or _en_boca or estado not in ["pasear", "seguir", "quieto", "descansar"]:
 		return

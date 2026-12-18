@@ -9,6 +9,9 @@ var fallos := 0
 
 
 func _initialize():
+	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
+	print("PENDIENTE corte3: el pasajero del micro y la garita de El Desvío; la adapta el paquete del fondo")
+	set_meta(&"tn_campana", "desvio")
 	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(k, "user://vida24_%d_%s.tmp" % [OS.get_process_id(), k])
 	call_deferred("probar")

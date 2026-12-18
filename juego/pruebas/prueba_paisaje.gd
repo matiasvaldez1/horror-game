@@ -49,13 +49,15 @@ func probar():
 	var casa = j.afueras.hogar
 	casa.gira = true
 	casa.tv.show()
-	p.avanzar(s, j, Vector3(42., 0., 74.), .4)
-	ver(p._partido != null and p._partido.playing and p._ventilador.playing, "aparatos de casa")
-	casa.gira = false
-	p.avanzar(s, j, Vector3(42., 0., 74.), .4)
-	ver(not p._ventilador.playing and p._partido.playing, "el interruptor controla el motor")
+	# El ventilador y el partido de la casa son de El Desvío: en «Ahora no» la casa es un decorado cerrado.
+	if j.heredada:
+		p.avanzar(s, j, Vector3(42., 0., 74.), .4)
+		ver(p._partido != null and p._partido.playing and p._ventilador.playing, "aparatos de casa")
+		casa.gira = false
+		p.avanzar(s, j, Vector3(42., 0., 74.), .4)
+		ver(not p._ventilador.playing and p._partido.playing, "el interruptor controla el motor")
 	p.avanzar(s, j, Vector3(61., 0., 8.), 2.)
-	ver(not p._partido.playing and p._ultimo != "", "del partido al corral")
+	ver((p._partido == null or not p._partido.playing) and p._ultimo != "", "del partido al corral")
 	var animal = p._ultimo
 	p.avanzar(s, j, Vector3(61., 0., 8.), 25.)
 	ver(p._ultimo != animal, "sin repeticiones seguidas")

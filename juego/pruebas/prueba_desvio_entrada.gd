@@ -2,6 +2,13 @@ extends "res://pruebas/arnes.gd"
 ## La pausa y el salto tienen que funcionar antes y después de pasar a primera persona.
 
 
+func _initialize():
+	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
+	print("PENDIENTE corte3: el plano de apertura de El Desvío; lo reemplaza el plano de la casa del martes")
+	set_meta(&"tn_campana", "desvio")
+	super()
+
+
 func probar():
 	for hasta in [2., 8., 16.]:
 		await escena()

@@ -8,6 +8,9 @@ var fallos := 0
 
 
 func _initialize():
+	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
+	print("PENDIENTE corte3: la inquietud y la casilla de El Desvío; se adapta al vaciar desvio_sobresaltos")
+	set_meta(&"tn_campana", "desvio")
 	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(clave, "user://terror24_%d_%s.tmp" % [OS.get_process_id(), clave])
 	call_deferred("ejecutar")
