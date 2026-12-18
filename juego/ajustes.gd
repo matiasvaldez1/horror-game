@@ -1,6 +1,7 @@
 extends Control
 const Copy = preload("res://copy.gd")
 const Nico = preload("res://nico.gd")
+const Aspecto = preload("res://aspecto.gd")  # gancho de aspecto.gd: los looks del selector
 ## Las preferencias se aplican antes de que empiecen los bucles de ambiente.
 const ARCHIVO := "user://ajustes.cfg"
 const INICIAL := {
@@ -25,6 +26,7 @@ const INICIAL := {
 	"balanceo": true,
 	"destellos": false,
 	"estetica": "PS2",
+	"aspecto": Aspecto.POR_DEFECTO,  # gancho de aspecto.gd: el look elegido
 	"pantalla": false,
 	"silencio": false,
 	"salida": "parlantes",
@@ -716,6 +718,7 @@ func refrescar():
 		"parlantes": Copy.t("ajustes.salida.parlantes"),
 		"auriculares": Copy.t("ajustes.salida.auriculares"),
 	}
+	etiquetas.merge(Aspecto.etiquetas())  # gancho de aspecto.gd: los nombres de los looks
 	for clave in controles:
 		if clave == "movimiento":
 			continue
@@ -892,6 +895,7 @@ func montar():
 	selector("estetica", Copy.t("ajustes.retro"), 80, 332, 460, ESTETICAS.keys())
 	interruptor("lineas", Copy.t("ajustes.lineas"), 80, 374, 460)
 	interruptor("pantalla", Copy.t("ajustes.pantalla_completa"), 80, 416, 460)
+	selector("aspecto", Copy.t("ajustes.aspecto"), 80, 458, 460, Aspecto.LOOKS.keys())  # gancho de aspecto.gd
 	texto(Copy.t("ajustes.movimiento_camara"), 619, 172, 410, 12, GRIS)
 	interruptor("balanceo", Copy.t("ajustes.balanceo_caminar"), 619, 206, 449)
 	barra("intensidad", Copy.t("ajustes.pasos_camara"), 619, 248, 449, 267)

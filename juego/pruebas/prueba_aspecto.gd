@@ -1,0 +1,128 @@
+extends SceneTree
+## Capa de aspecto (aspecto.gd): se arma con el turno, los tres looks cambian el revelado y la resolución
+## de la vista, la calidad Baja apaga lo caro y el brillo de Ajustes sigue llegando a la imagen.
+## Ejecutar con --headless --script res://pruebas/prueba_aspecto.gd
+const Aspecto = preload("res://aspecto.gd")
+
+var fallos := 0
+var j
+var a
+
+
+func _initialize():
+	call_deferred("ejecutar")
+
+
+func verificar(bien: bool, detalle: String):
+	if not bien:
+		fallos += 1
+		printerr("FALLÓ  ", detalle)
+
+
+func cuadros(n: int):
+	for i in n:
+		await process_frame
+
+
+func ejecutar():
+	change_scene_to_file("res://turno.tscn")
+	await scene_changed
+	await process_frame
+	j = current_scene
+	var capas := get_nodes_in_group(&"aspecto")
+	verificar(capas.size() == 1, "capas de aspecto en el turno: %d" % capas.size())
+	if capas.is_empty():
+		quit(1)
+		return
+	a = capas[0]
+	j.ui.aceptada.emit(j.ui.opciones.find("Explorar la estación"))
+	await create_timer(1.0).timeout
+	j.prueba = true
+	j.poner_pausa(false)
+
+	# Lo que se arma una vez.
+	verificar(a.armada, "la capa no se armó")
+	verificar(a.look == Aspecto.POR_DEFECTO, "look de arranque: " + a.look)
+	verificar(j.ajustes.valores.aspecto == Aspecto.POR_DEFECTO, "Ajustes sin el look de fábrica")
+	verificar(Aspecto.etiquetas().keys() == Aspecto.LOOKS.keys(), "looks sin etiqueta")
+	verificar(a.superficies.cambiadas > 40, "mallas fundidas con mugre: %d" % a.superficies.cambiadas)
+	verificar(a.superficies.pueblo != null or j.afueras == null, "el pueblo quedó sin mugre: cambió su sombreador")
+	var sin_cambiar := 0
+	for n in j.gente.find_children("*", "MeshInstance3D", true, false):
+		if n.material_override == a.superficies.material:
+			sin_cambiar += 1
+	verificar(sin_cambiar == 0, "la mugre llegó a la gente")
+	verificar(a.filtro.get_parent() == j.pantalla, "el revelado no cuelga de la pantalla")
+	verificar(a.filtro.mat.get_shader_parameter("imagen") == j.vista.get_texture(), "el revelado no lee la vista")
+	verificar(a.aire.conos.multimesh.instance_count >= 6, "conos de luz: %d" % a.aire.conos.multimesh.instance_count)
+	verificar(a.aire.bichos.multimesh.instance_count > 20, "motas: %d" % a.aire.bichos.multimesh.instance_count)
+	verificar(not a.aire.recorte.shadow_enabled, "la luz de recorte proyecta sombra")
+	var luces: int = j.mundo.find_children("*", "OmniLight3D", true, false).size()
+	verificar(j.luces == null or luces <= j.luces.TOPE_GLOBAL + 1, "luces omni con el recorte: %d" % luces)
+
+	# Cada look: su camino del revelado y su resolución; la interfaz no cuelga de la vista.
+	var medidas := {"Sobrio": Vector2i(576, 324), "Cinta": Vector2i(480, 270), "Consola": Vector2i(384, 216)}
+	j.ajustes.calidad("Alta")
+	for nombre in medidas:
+		j.ajustes.cambiar("aspecto", nombre)
+		await cuadros(2)
+		verificar(a.look == nombre, "Ajustes no cambió el look a " + nombre)
+		verificar(j.vista.size == medidas[nombre], "%s: vista de %s" % [nombre, j.vista.size])
+		verificar(a.filtro.mat.get_shader_parameter("modo") == Aspecto.LOOKS[nombre].modo, nombre + ": otro revelado")
+		verificar(a.filtro.mat.get_shader_parameter("interna") == Vector2(medidas[nombre]), nombre + ": revelado a otra medida")
+		verificar(j.ajustes.controles.aspecto.text == Aspecto.etiquetas()[nombre], nombre + ": el selector dice otra cosa")
+	verificar(not j.hud.is_ancestor_of(a.filtro) and not a.filtro.is_ancestor_of(j.hud), "el revelado alcanza al HUD")
+	j.ajustes.cambiar("aspecto", "Cualquiera")
+	verificar(a.look == Aspecto.POR_DEFECTO, "un look desconocido no volvió al de fábrica")
+	j.ajustes.cambiar("aspecto", Aspecto.POR_DEFECTO)
+
+	# La calidad: Baja apaga el aire y achica la vista sobre la del look.
+	j.ajustes.calidad("Baja")
+	await cuadros(2)
+	verificar(not a.aire.visible and not a.aire.activo, "Baja dejó prendido el aire")
+	verificar(j.vista.size == Vector2i(432, 243), "Baja con Sobrio: vista de %s" % j.vista.size)
+	a.elegir("Consola")
+	verificar(j.vista.size == Vector2i(288, 162), "Baja con Consola: vista de %s" % j.vista.size)
+	a.elegir("")
+	j.ajustes.calidad("Media")
+	verificar(a.aire.visible and a.aire.mat_velo.get_shader_parameter("pares") == 8, "Media sin la oclusión corta")
+	j.ajustes.calidad("Alta")
+	await cuadros(2)
+	verificar(a.aire.visible and a.aire.mat_velo.get_shader_parameter("pares") == 16, "Alta sin la oclusión entera")
+	verificar(j.vista.size == Vector2i(576, 324), "Alta con Sobrio: vista de %s" % j.vista.size)
+
+	# El brillo y las líneas de TV de Ajustes llegan al revelado, que tapa el filtro de la pantalla.
+	j.ajustes.cambiar("brillo", 70)
+	j.ajustes.cambiar("lineas", true)
+	await cuadros(2)
+	var exponente: float = a.filtro.mat.get_shader_parameter("exponente")
+	verificar(is_equal_approx(exponente, j.ajustes.gamma_imagen()), "el brillo no llegó al revelado: %.3f" % exponente)
+	verificar(a.filtro.mat.get_shader_parameter("trama") > 0., "las líneas de TV no llegaron al revelado")
+	j.ajustes.cambiar("brillo", 50)
+	j.ajustes.cambiar("lineas", false)
+	await cuadros(2)
+	verificar(is_equal_approx(a.filtro.mat.get_shader_parameter("exponente"), 1.), "el brillo no volvió a neutro")
+
+	# El momento: de noche y afuera hay bruma; adentro, no. Mirar algo de cerca prende el recorte.
+	j.nico.position = Vector3(-9, .02, -27)
+	await create_timer(1.2).timeout
+	verificar(a.aire.mat_velo.get_shader_parameter("bruma") > 0., "sin bruma en el campo de noche")
+	j.nico.position = Vector3(-.2, .02, 3.6)
+	await create_timer(1.2).timeout
+	verificar(is_zero_approx(a.aire.mat_velo.get_shader_parameter("bruma")), "bruma adentro del shop")
+	var mate: RigidBody3D = j.mate.mate
+	mate.global_position = j.nico.cam.global_position + j.nico.cam.global_basis * Vector3(0, -.1, -.6)
+	j.objetos.agarrar(mate)
+	j.objetos.inspeccionar(true)
+	await create_timer(.8).timeout
+	verificar(a.aire.recorte.visible and a.aire.recorte.light_energy > .1, "mirar de cerca no prende el recorte")
+	verificar(a.aire.mat_velo.get_shader_parameter("foco") > .5, "mirar de cerca no apaga el fondo")
+	j.objetos.inspeccionar(false)
+	j.objetos.soltar()
+	await create_timer(.8).timeout
+	verificar(not a.aire.recorte.visible, "el recorte quedó prendido")
+
+	print("aspecto: %d mallas con mugre, %d conos, %d motas" % [a.superficies.cambiadas, a.aire.conos.multimesh.instance_count, a.aire.bichos.multimesh.instance_count])
+	await j.apagar_audio_de_prueba()
+	print("PRUEBA ASPECTO OK" if fallos == 0 else "PRUEBA ASPECTO: %d fallos" % fallos)
+	quit(0 if fallos == 0 else 1)
