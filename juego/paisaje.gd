@@ -48,7 +48,7 @@ func avanzar(s, j, p: Vector3, dt: float):
 	)
 	if not activo or j.ui.modo != "" or j.lectura != "" or s._espera or s._inside or s.campo.callado():
 		return
-	if j.desvio.fase not in ["manana", "pueblo", "regreso", "turno", "vial", "cartel", "relevo", "amanecer"]:
+	if j.desvio.fase not in ["manana", "pueblo", "regreso", "siesta", "turno", "vial", "cartel", "relevo", "amanecer"]:
 		return
 	if p.distance_squared_to(ANIMALES.campo_oveja) < 24. * 24.:
 		_corral -= dt

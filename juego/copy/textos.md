@@ -540,6 +540,53 @@ Ah, mirá dónde la puso. Con Cacho dimos vuelta la oficina buscando esa llave.
 Me voy a casa. A las cuatro estoy de vuelta.
 
 
+### 12:00 · Mariana en la gomería
+
+> Frente a la gomería, con la rueda de auxilio del Clio en el piso. Mariana es de Villa María: tonada apenas. Es la única del día que no sabe nada de Nico. Charla opcional: si pasa, a la noche lo saluda por el nombre.
+
+`mariana_dia.nombre`
+La del Clio
+
+`mariana_dia.saluda`
+> Mariana.
+Disculpá, ¿vos sos de acá? El gomero no está y a este aparato no le saco ni un soplido.
+Tengo la de auxilio más baja que la que pinché.
+
+`mariana_dia.nico_ayuda`
+A ver, dejame. Hay que apretarle el pico.
+
+`mariana_dia.nico_gomero`
+Cacho vuelve a la una. Dejame que te la inflo yo.
+
+`mariana_dia.se_presenta`
+> Mariana, con la rueda inflada.
+Ahí va. Me salvaste. Soy Mariana.
+Vine a darle una mano a mi hermana con la feria de la escuela. ¿Y vos? ¿Sos de acá?
+
+`mariana_dia.nico_nombre`
+Nico. Más o menos de acá.
+
+`mariana_dia.nico_delfin`
+Nico. Más o menos. ¿Y ese delfín?
+
+`mariana_dia.despedida`
+> Mariana. Si Nico sólo dijo el nombre.
+«Más o menos.» Bueno, Nico más o menos: si pincho de nuevo ya sé a quién buscar.
+A la tarde me voy a Río Cuarto a buscar cosas para la feria. Vuelvo de noche por la 8.
+
+`mariana_dia.delfin`
+> Mariana. Si Nico preguntó por el delfín: lo cuelga del espejo delante de él.
+Me lo trajo mi hermana de Mar del Plata. Lo cuelgo y a las dos cuadras lo saco, porque golpea.
+A la tarde me voy a Río Cuarto y vuelvo de noche. Si pincho de nuevo, ya sé a quién buscar.
+
+`mariana_dia.nico_chau`
+Buen viaje.
+
+`mariana_dia.nota`
+> Conversaciones de la libreta.
+Mariana, la del Clio blanco. Le inflé la de auxilio en la gomería. Ayuda a la hermana con la feria de la escuela. No me preguntó nada más.
+
+
 ### 12:00 · La casa frente a la plaza
 
 > Almuerzo opcional de Nico. Si pasa antes de hacer el llamado todavía no están los fideos.
@@ -812,6 +859,144 @@ Dije «hola» dos veces más y cortaron.
 
 
 ## Tarde
+
+### 14:30 · La siesta: Chiquito
+
+> Misión secundaria. Chiquito no volvió del pueblo. Las pistas se pueden perder; a los seis minutos la pista se vuelve precisa y a los diez vuelve solo. Sergio y los vecinos, tonada apenas.
+
+`chiquito.relato_nico`
+Comí en lo de mi vieja. A las dos y media sonó el teléfono de la casa. Era Sergio: Chiquito se había ido a la mañana y no había vuelto. Fui antes de hora.
+
+`chiquito.objetivo_buscar`
+Buscá a Chiquito. Salió para el lado del pueblo.
+
+`chiquito.objetivo_preguntar`
+Buscá a Chiquito. En el pueblo alguien lo tiene que haber visto.
+
+`chiquito.objetivo_seguir_rastro`
+Buscá a Chiquito por el fondo del pueblo, pasando el club.
+
+`chiquito.objetivo_fondo`
+Chiquito ladra en el alambrado del fondo, pasando el club.
+
+`chiquito.objetivo_cortar`
+Cortá la tanza para soltar a Chiquito.
+
+`chiquito.objetivo_volver`
+Volvé a la estación. Chiquito ya agarró para allá.
+
+`chiquito.sergio_pide`
+> Sergio, en la caja.
+Desde las once que no aparece. Se va seguido, pero a comer vuelve siempre.
+Pegate una vuelta por el pueblo antes de entrar. Si lo ves, traelo.
+
+`chiquito.nico_voy`
+Voy. En algún lado tiene que estar.
+
+`chiquito.nico_pregunta_si_se_fue`
+¿Se fue solo o atrás de alguien?
+
+`chiquito.sergio_con_quien`
+Y qué sé yo. Se le va atrás a cualquier chata que le silbe.
+La pelota no está en la cucha. Fijate si la ves.
+
+`chiquito.accion_preguntar`
+Preguntar por Chiquito
+
+`chiquito.testigo_chata`
+> Raúl, el del corral.
+¿El perro de la YPN? Lo vi a la mañana, sí. Iba al trote atrás de una chata naranja, para el lado del club.
+La chata iba despacito, como esperándolo.
+
+`chiquito.nota_chata`
+Raúl vio a Chiquito a la mañana atrás de una chata naranja, para el lado del club. La chata iba despacio.
+
+`chiquito.testigo_fondo`
+> El nieto.
+Ladraba allá en el fondo, pasando la cancha. Yo no fui porque mi abuelo no me deja ir al alambrado.
+
+`chiquito.nota_fondo`
+El pibe lo oyó ladrar en el fondo, pasando la cancha del club.
+
+`chiquito.testigo_abuelo`
+> El hombre del banco. Contradice al nieto.
+No, no. Ese perro agarró para la ruta, para el lado de Sampacho. Lo vi con estos ojos.
+No le haga caso al chico, que inventa.
+
+`chiquito.nota_abuelo`
+El del banco jura que agarró para la ruta. El nieto dice que para el fondo.
+
+`chiquito.testigo_ladridos`
+> Elvira, en el kiosco.
+Desde el mediodía que oigo ladrar para el lado del club. Pensé que era el cimarrón ese que anda de noche.
+Si es Chiquito, debe estar muerto de sed.
+
+`chiquito.nota_ladridos`
+Elvira oye ladridos desde el mediodía, del lado del club.
+
+`chiquito.nico_agradece`
+Gracias. Voy a ver.
+
+`chiquito.libreta_pelota`
+La pelota de Chiquito estaba tirada en el atajo.
+
+`chiquito.pelota_atajo`
+La pelota de Chiquito, en el medio de la huella. No la suelta ni para comer.
+
+`chiquito.ladridos_lejos`
+Un ladrido, lejos. Del lado del club. Era el de él.
+
+`chiquito.se_callo`
+> Silencio con causa: el perro se queda quieto.
+Se calló de golpe. Me quedé quieto para oír y no oí nada.
+
+`chiquito.pista_fondo`
+> A los seis minutos sin encontrarlo.
+Ladraba del lado del club. En el fondo, donde termina la calle y empieza el alambrado.
+
+`chiquito.enganchado`
+Ahí estaba. Enganchado al alambrado con una tanza de pescar, dos vueltas en el collar y un nudo. Los perros no hacen nudos.
+
+`chiquito.escondido`
+Estaba abajo del acoplado viejo, temblando, con un pedazo de tanza colgando del collar. No quería salir.
+
+`chiquito.accion_cortar`
+Cortar la tanza
+
+`chiquito.empuje_cortar`
+Con la mano no salía. Tenía el facón en el cinto.
+
+`chiquito.bajar_de_la_bici`
+Arriba de la bici no llegaba. Tenía que bajarme.
+
+`chiquito.tanza_cede`
+Tiró tanto que la tanza se cortó sola.
+
+`chiquito.facon_del_viejo`
+> La primera vez que lo saca.
+El facón de mi viejo. Él lo usaba para carnear y para pelar naranjas. Cortó la tanza sin que yo hiciera fuerza.
+
+`chiquito.sale_disparando`
+Salió disparando para el lado de la estación. Ni me miró.
+
+`chiquito.barro_cantera`
+> La pista del camino de la cantera.
+Tenía las patas coloradas hasta la panza. Tosca. Por acá hay tosca en un solo lado: el camino de la cantera.
+
+`chiquito.volvio_solo`
+> A los diez minutos sin encontrarlo.
+Sonó el Nokio. Sergio: Chiquito había vuelto solo, con media tanza colgando del collar.
+
+`chiquito.sergio_recibe`
+¿Con tanza, en el alambrado? Del lado del club no pesca nadie. Y mirale las patas: eso es tosca de la cantera.
+
+`chiquito.sergio_solo`
+Apareció solo, embarrado hasta las orejas. Dejá, ya está. Andá entrando.
+
+`chiquito.se_le_tira`
+> 03:25, si Nico lo soltó a la siesta y Beto lo agarra de la manga.
+Chiquito le ladraba a las piernas, con el lomo erizado. Nunca lo había oído ladrar así.
+
 
 ### 16:20 · Preparar el shop
 
@@ -1690,6 +1875,11 @@ Acá me avisaron otra cosa. Siga la flecha de El Tala.
 
 `mariana.pide_nafta`
 Hola, ¿me ponés treinta de súper?
+Perdón, te vi venir y justo me apareció una rayita en el teléfono. Ahí se fue.
+
+`mariana_dia.saluda_de_noche`
+> En lugar de la anterior, si Nico la conoció al mediodía.
+¡Nico! El de la goma. ¿Me ponés treinta de súper?
 Perdón, te vi venir y justo me apareció una rayita en el teléfono. Ahí se fue.
 
 `mariana.nico_ofrece_telefono`
@@ -2897,6 +3087,14 @@ El facón lo sacó del marco un policía con guantes. Quedó en una bolsa con n�
 `epilogo.facon_ropero`
 > Se suma a la tarjeta de la casa si el facón volvió sin usarse.
 El facón de mi viejo lo guardó mamá en el ropero, envuelto en un repasador. No me preguntó nada.
+
+`epilogo.chiquito_defendio`
+> Si Nico lo soltó a la siesta y Chiquito le ladró a Beto en el agarre.
+Chiquito duerme atravesado en la puerta del depósito. Sergio dice que desde esa noche le gruñe a cualquiera que entre con chaleco.
+
+`epilogo.chiquito_en_la_cucha`
+> Si Nico lo soltó a la siesta.
+A Chiquito le quedó la marca de la tanza en el cogote. Sergio le sacó el collar y no se lo volvió a poner.
 
 `epilogo.viajeros_a_salvo`
 Llamaron de la comisaría de Sampacho. La familia y el matrimonio habían seguido viaje sin problemas.

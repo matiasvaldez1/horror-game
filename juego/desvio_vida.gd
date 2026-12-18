@@ -57,7 +57,7 @@ func fase(id: String):
 	visible = id != ""
 	_fm.stop()
 	calle.club(id in ["familia", "matrimonio", "clio", "ruben"])
-	_tender.visible = id in ["manana", "pueblo", "regreso", "turno", "vial", "cartel"]
+	_tender.visible = id in ["manana", "pueblo", "regreso", "siesta", "turno", "vial", "cartel"]
 	if not _tender.visible:
 		_retirar()
 	_silueta.hide()
@@ -81,7 +81,7 @@ func fase(id: String):
 	if not _tender.visible:
 		j.gente.ocultar("vec_lito")
 	picadito.dia(_tender.visible)
-	calle.dia(id in ["manana", "pueblo", "regreso", "turno"])
+	calle.dia(id in ["manana", "pueblo", "regreso", "siesta", "turno"])
 	rutinas.fase(id)
 	_pregunta = false
 	_saludo = false

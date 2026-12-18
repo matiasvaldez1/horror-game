@@ -6,6 +6,7 @@ const ESCENAS = [
 	["pueblo", "elvira", "Elvira", "Kiosco"],
 	["pueblo", "cantera", "Cantera", "Cabina"],
 	["regreso", "libro", "Libro", "Gomería"],
+	["siesta", "chiquito", "Chiquito", "Sergio"],
 	["turno", "limpiar", "Tareas", "Caja"],
 	["vial", "vial", "El vial", "Playa"],
 	["cartel", "buscar_flecha", "Cartel", "Cruce"],
@@ -62,6 +63,9 @@ static func iniciar(j, i: int, corregida: bool, patrulla: bool):
 				d.datos.cabina = true
 			"libro":
 				d.datos.libro = true
+			"chiquito":
+				d.datos.chiquito = "solto"
+				d.datos.facon_tiene = true
 			"limpiar":
 				j.tareas.dar_por_hechas(j.tareas.faltan("turno"))
 			"vial":

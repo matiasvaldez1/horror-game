@@ -6,6 +6,7 @@ const HORAS := {
 	"manana": "10:37",
 	"pueblo": "11:05",
 	"regreso": "12:00",
+	"siesta": "14:30",
 	"turno": "16:20",
 	"vial": "17:15",
 	"cartel": "18:00",
@@ -35,6 +36,7 @@ var feria
 var pasado
 var luz
 var vigilia
+var siesta
 var elenco
 const Entrada = preload("res://desvio_entrada.gd")
 var entrada: Entrada
@@ -173,12 +175,13 @@ func empezar(continuar := false, ensayo := false):
 		feria = preload("res://verdulero.gd").new()
 		pasado = preload("res://pasado.gd").new()
 		vigilia = preload("res://desvio_vigilia.gd").new()
+		siesta = preload("res://desvio_siesta.gd").new()
 		var avance := .2
-		for sistema in [ruta, elenco, luz, auxilio, vidrio, ambiente, vida, alba, casa, feria, pasado, vigilia]:
+		for sistema in [ruta, elenco, luz, auxilio, vidrio, ambiente, vida, alba, casa, feria, pasado, vigilia, siesta]:
 			j.mundo.add_child(sistema)
 			sistema.montar(j)
 			if j.carga:
-				avance += .062
+				avance += .057
 				await j.carga.paso(avance)
 		_montar_pasador()
 		mariposa = Node3D.new()
@@ -378,6 +381,7 @@ func detener():
 	mariposa.hide()
 	for sistema in [luz, elenco, ruta, auxilio, ambiente, vida, feria]:
 		sistema.fase("")
+	siesta.fase("")
 	pasado.detener()
 	j.sonido.descolgar()
 	j.sonido.tension("")
@@ -435,6 +439,7 @@ func ir(id: String, siguiente: String, retoma := false, guardado: Dictionary = {
 	vigilia.fase(id)
 	auxilio.fase(id)
 	j.facon.fase(id)
+	siesta.fase(id, siguiente)
 	if (
 		id == "buscar"
 		and (datos.get("advertida", false) or (siguiente == "regresar" and not datos.get("llamo_shop", false)))
@@ -505,6 +510,8 @@ func ir(id: String, siguiente: String, retoma := false, guardado: Dictionary = {
 		casilla_resuelta()
 	if not retoma:
 		match id:
+			"siesta":
+				placa(Copy.t("chiquito.relato_nico"))
 			"turno":
 				placa(
 					(
@@ -668,6 +675,8 @@ func avanzar(dt: float):
 		return
 	if fase == "comprobar" and vigilia.avanzar(dt):
 		return
+	if fase == "siesta" and siesta.avanzar(dt):
+		return
 	if fase == "turno" and paso == "limpiar" and j.tareas.obligatorias("turno"):
 		objetivo("terminado")
 	if fase == "relevo" and paso == "tanques" and j.tareas.hecho.tanques:
@@ -773,6 +782,8 @@ func _indicacion() -> String:
 		return Copy.t("libreta.tiempo_libre")
 	if vigilia and vigilia.activo():
 		return vigilia.indicacion()
+	if fase == "siesta":
+		return siesta.indicacion()
 	match paso:
 		"sergio":
 			return Copy.t("encargo.objetivo_hablar_con_sergio")
@@ -976,6 +987,9 @@ func ronda():
 		filas.append(_atajo_mapa(Copy.t("regreso.almuerzo")))
 	if _puede_verificar():
 		filas.append(Copy.t("verificar_corte.pista_llamar"))
+	if fase == "siesta":
+		for fila in siesta.pendientes():
+			filas.append(fila)
 	if paso == "limpiar":
 		filas.clear()
 		for t in j.tareas.TAREAS:
@@ -1077,6 +1091,8 @@ func texto(id: String) -> String:
 		id = "ventana"
 	if casa and id.begins_with("casa_"):
 		return casa.texto(id)
+	if siesta and siesta.texto(id) != "":
+		return siesta.texto(id)
 	if ambiente:
 		var opcion: String = ambiente.texto26(id)
 		if opcion != "":
@@ -1220,7 +1236,7 @@ func hablar(nodo: String, actor: String, linea: String, opciones: Array):
 		}
 		. get(actor, "Nico")
 	)
-	if actor == "mariana" and not datos.has("nombre"):
+	if actor == "mariana" and not datos.has("nombre") and not datos.get("mariana_dia", false):
 		nombre = Copy.t("personaje.chica_clio")
 	if actor == "telefono" and nodo in ["elvira", "verifica"]:
 		nombre = "Elvira"
@@ -1331,6 +1347,8 @@ func accion(id: String) -> bool:
 		id = "ventana"
 	if casa and id.begins_with("casa_"):
 		return casa.accion(id)
+	if siesta and siesta.accion(id):
+		return true
 	if ambiente and ambiente.accion26(id):
 		return true
 	if fase == "amanecer" and alba.accion(id):
@@ -1709,7 +1727,11 @@ func atender():
 				hablar(
 					"clio",
 					"mariana",
-					Copy.t("mariana.pide_nafta"),
+					(
+						Copy.t("mariana_dia.saluda_de_noche")
+						if datos.get("mariana_dia", false)
+						else Copy.t("mariana.pide_nafta")
+					),
 					[Copy.t("mariana.nico_ofrece_telefono"), Copy.t("mariana.nico_pregunta_por_delfin")]
 				)
 			"ruben":
@@ -1960,6 +1982,9 @@ func responder(nodo: String, i: int):
 	if nodo.begins_with("alba_"):
 		alba.responder(nodo, i)
 		return
+	if nodo.begins_with("siesta_") or nodo.begins_with("mariana_dia"):
+		siesta.responder(nodo, i)
+		return
 	if nodo.begins_with("facon_"):
 		j.facon.responder(nodo, i)
 		return
@@ -2026,7 +2051,7 @@ func responder(nodo: String, i: int):
 		"huella":
 			objetivo("cantera")
 		"cubiertas":
-			ir("turno", "limpiar")
+			ir("siesta", "chiquito")
 		"llega":
 			datos.conoce_beto = true
 			ir("vial", "vial")
@@ -2392,6 +2417,7 @@ func _forcejeo(dt: float):
 		dt, cerrojo, linea_abierta, datos.get("patrulla", false), datos.get("testigo", false)
 	)
 	j.facon.asedio(asedio, dt)
+	siesta.defensa()
 	if asedio.dentro:
 		datos.entro = true
 	if asedio.estado != estado_asedio:
@@ -2535,6 +2561,8 @@ func terminar():
 		if j.facon.ropero() != "":
 			en_casa += "\n\n" + j.facon.ropero()
 		tarjetas.append(["09:10", en_casa])
+	# Lo que quedó de la siesta: Chiquito rescatado (desvio_siesta.gd).
+	tarjetas.append_array(siesta.epilogo())
 	# Si el facón salió de la funda, la policía y el pueblo se enteran (facon.gd).
 	if j.facon.epilogo() != "":
 		tarjetas.append(["11:40", j.facon.epilogo()])

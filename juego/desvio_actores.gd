@@ -32,7 +32,7 @@ const SITIOS := {
 	"amenaza": Vector3(1.96, 0, -4.57),
 	"decision": Vector3(1.96, 0, -4.57),
 }
-const CAJA := ["manana", "pueblo", "regreso", "turno", "relevo"]
+const CAJA := ["manana", "pueblo", "regreso", "siesta", "turno", "relevo"]
 const VISITAS := {
 	"vial": "hombre",
 	"cartel": "hombre",

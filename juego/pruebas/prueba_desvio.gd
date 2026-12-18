@@ -233,7 +233,12 @@ func probar():
 		usar("gom_libro")
 		usar("sergio")
 		resp()
-		ver(d.fase == "turno", "turno")
+		ver(d.fase == "siesta" and d.paso == "chiquito", "siesta")
+		d.seguir()
+		# Quien no sale a buscarlo: a los diez minutos Chiquito vuelve solo y empieza el turno.
+		d.tiempo_paso = d.siesta.SOLO
+		tiempo(.2)
+		ver(d.fase == "turno" and d.datos.get("chiquito", "") == "solo", "turno")
 		d.seguir()
 		for id in j.tareas.faltan("turno"):
 			j.tareas.resolver(id)
