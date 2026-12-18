@@ -369,6 +369,7 @@ func bajar():
 	var conservar: bool = (
 		not j.nico.subiendo_bici
 		and luz.visible
+		and j.heredada
 		and j.desvio.activo
 		and j.desvio.fase == "buscar"
 		and j.desvio.ruta.casilla.admite_bici(global_position)
