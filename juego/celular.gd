@@ -76,10 +76,13 @@ func contactos() -> Array:
 ## Quien firma un mensaje. Los que no están en la agenda los nombra el pasado de Nico (pasado.gd).
 func remitente(i: int) -> String:
 	var gente := contactos()
-	return gente[i] if i < gente.size() or not d.pasado else d.pasado.remitente(i)
+	return gente[i] if i < gente.size() or not j.heredada or not d.pasado else d.pasado.remitente(i)
 
 
 func mensajes() -> Array:
+	# «Ahora no»: la bandeja con ids estables la trae el paquete del Nokio. Hasta entonces, vacía.
+	if not j.heredada:
+		return []
 	var etapa: int = d.HORAS.keys().find(d.fase)
 	var tarde: int = d.HORAS.keys().find("turno")
 	var lista := [
@@ -106,6 +109,9 @@ func mensajes() -> Array:
 
 ## Rayitas de señal, de 0 a 4. De noche la antena de la ruta no llega a la estación ni a la cantera.
 func senal() -> int:
+	# «Ahora no»: la estación tiene dos rayitas a toda hora (la señal por lugar es del paquete del Nokio).
+	if d and not j.heredada:
+		return 2
 	if not d or d.fase in d.NOCHE:
 		return 0
 	var p: Vector3 = j.nico.global_position
@@ -120,7 +126,8 @@ func senal() -> int:
 ## Carga de 0 a 1. Amaneció al 96 % y baja con las horas; la linterna y la viborita la gastan más.
 ## Nunca se apaga: a las seis de la mañana todavía tiene que entrar el aviso de la compañía.
 func bateria() -> float:
-	var desde := posmod(int(d.h.minutos) - 637, 1440)
+	# El Desvío arranca a las 10:37; en «Ahora no» cada día empieza a las 18:00 con la carga llena.
+	var desde := posmod(int(d.h.minutos) - (637 if j.heredada else 1080), 1440)
 	return clampf(.96 - desde / 1440. * .9 - float(d.datos.get("nokio_gasto", 0.)) * .0006, .05, 1.)
 
 
@@ -158,6 +165,9 @@ func _process(dt: float):
 
 
 func aviso_pendiente(dt):
+	# Los avisos de mensaje por tramo son de El Desvío.
+	if not j.heredada:
+		return
 	if d.fase != ultima:
 		tiempo = 0.
 		ultima = d.fase
@@ -190,7 +200,7 @@ func abrir():
 	j.historia.cursor(true)
 	actual = mensajes().size() - 1
 	show()
-	if not d.datos.has("leido_" + str(actual)):
+	if actual >= 0 and not d.datos.has("leido_" + str(actual)):
 		_cambiar("leer")
 	else:
 		_cambiar("menu")
@@ -244,9 +254,9 @@ func _cambiar(pagina: String):
 			if modo == "agenda":
 				lineas = gente
 			else:
-				if d.HORAS.keys().find(d.fase) >= d.HORAS.keys().find("clio"):
+				if j.heredada and d.HORAS.keys().find(d.fase) >= d.HORAS.keys().find("clio"):
 					lineas.append([gente[0] + "  22:13", "mama"])
-				if d.pasado:
+				if j.heredada and d.pasado:
 					lineas.append_array(d.pasado.perdidas())
 			tecla = Copy.t("movi.llamar")
 		"tono":
