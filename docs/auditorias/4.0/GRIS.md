@@ -54,4 +54,6 @@ Motivo, que no depende de cómo se sienta: como sistema el sigilo no tiene nada 
 
 Lo que tiene que mirar una persona antes de dar esto por cerrado: si el cono alcanza para saber que te vio, si la cámara anclada marea, y si en la estación alguien que no conoce el diseño se esconde o corre.
 
+Para el que arme los tramos: en el depósito, hasta que Julián entra (50 s) el jugador no tiene nada que hacer y nada se lo dice; una línea de tiempo necesita un verbo en cada ventana. El prototipo se armó sobre `2b0159b` (antes del corte) y entra por «Explorar la estación»: es descartable y no se mantiene.
+
 No entró: la llave del gancho, el objeto que distrae, el tobillo, Camila, los gritos de Julián y todo el sonido.

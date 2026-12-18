@@ -1905,6 +1905,9 @@ func _anotar(texto: String):
 func _foto(nombre: String):
 	if not con_ventana or perfil == "":
 		return
+	if nombre == "agarre":
+		# Que la cámara anclada llegue a girar hasta él.
+		await create_timer(.6).timeout
 	await RenderingServer.frame_post_draw
 	var img: Image = root.get_texture().get_image()
 	_foto_n += 1
