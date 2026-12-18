@@ -559,7 +559,7 @@ static func pesos_texto(centavos: int) -> String:
 
 func _clima() -> bool:
 	var h = j.historia
-	return h.activo and h.etapa in h.SIN_AVISO
+	return h.activo and h.sin_aviso()
 
 
 func _id(blanco) -> String:
@@ -581,7 +581,7 @@ func _prioridad_ventanilla(mano: RigidBody3D) -> bool:
 		and (
 			j.desvio.fase in ["amenaza", "decision", "salida"]
 			or (j.desvio.fase == "amanecer" and j.desvio.paso == "reencuentro")
-			or (mano.has_meta("pose") and j.desvio.atiende_ventanilla())
+			or (j.heredada and mano.has_meta("pose") and j.desvio.atiende_ventanilla())
 		)
 	)
 

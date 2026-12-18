@@ -47,6 +47,7 @@ var llamadas := {}
 var calma := 0.0
 var minutos := 48.0
 const SIN_AVISO := ["desvio_amenaza", "desvio_decision", "fin"]
+const Tramos = preload("res://tramos.gd")
 
 
 func preparar(juego, actores, pantallas):
@@ -260,10 +261,18 @@ func comentar(id: String, texto: String):
 	gente.murmurar(id, texto)
 
 
+## Lo más tenso de la campaña no se interrumpe con avisos de la caja, del mate ni de la gente. En «Ahora
+## no» es cuando ya no hay nadie en la caja (la persecución y el final); SIN_AVISO es de El Desvío.
+func sin_aviso() -> bool:
+	if Tramos.existe(etapa):
+		return Tramos.rasgo(etapa, "caja") == "nadie"
+	return etapa in SIN_AVISO
+
+
 func reacciona(id: String) -> bool:
 	if id == "hombre":
 		return true
-	if etapa in SIN_AVISO or trabajando():
+	if sin_aviso() or trabajando():
 		return false
 	return not j.inquietud.en_curso()
 

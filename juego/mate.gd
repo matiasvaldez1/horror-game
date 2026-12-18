@@ -722,7 +722,7 @@ func uso(mano: RigidBody3D) -> String:
 func indicio(mano: RigidBody3D) -> String:
 	if mano != mate or uso(mano) != "":
 		return ""
-	if j.historia.activo and j.historia.etapa in j.historia.SIN_AVISO:
+	if j.historia.activo and j.historia.sin_aviso():
 		return ""
 	if not cargado:
 		return Copy.t("mate.accion.sucio_enjuagalo_pileta") if sucio else Copy.t("mate.accion.vacio_echale_yerba")
