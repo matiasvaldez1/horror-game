@@ -30,6 +30,7 @@ const POS_DESCANSO := Vector3(-10.8, 0, -1.62)
 const POS_RUTA := Vector3(39, 0, -21)
 const ANG_DOS := -0.29
 var luces_marquesina: Array[Node3D] = []
+var luces_columnas: Array[Node3D] = []
 var coche: Node3D
 var moviendo := false
 var _estado := "dos"
@@ -194,6 +195,21 @@ func _reflejos() -> void:
 func corriente(encendida: bool):
 	for luz in luces_marquesina:
 		luz.visible = encendida
+
+
+## Las columnas del playón y la de sodio de la entrada: van con la red, como la marquesina.
+func columnas(encendidas: bool):
+	for luz in luces_columnas:
+		luz.visible = encendidas
+
+
+## Las luces de red del playón entran al grupo «red» y se anotan en la corriente (corriente.gd).
+func enchufar(red):
+	for luz in luces_marquesina + luces_columnas:
+		if luz is Light3D:
+			luz.add_to_group("red")
+	red.registrar("playon", corriente)
+	red.registrar("playon", columnas)
 
 
 func _marquesina() -> void:
@@ -515,7 +531,7 @@ func _playon() -> void:
 		_tramo(self, Vector3(x, 4.88, -4.5), Vector3(x - 1.15, 5.41, -4.5), 0.062, METAL)
 		_pieza(self, Vector3(x - 1.32, 5.39, -4.5), Vector3(0.65, 0.153, 0.285), METAL)
 		g.box(self, Vector3(x - 1.32, 5.303, -4.5), Vector3(0.48, 0.066, 0.19), "#ffb461", false, 2.1)
-		g.light(self, Vector3(x - 1.32, 4.77, -4.5), "#ffae5f", 2.5, 9)
+		luces_columnas.append(g.light(self, Vector3(x - 1.32, 4.77, -4.5), "#ffae5f", 2.5, 9))
 	# Tótem sobre la entrada: pilar azul angosto, cabezal blanco con el isologo y precios en led.
 	var p := Node3D.new()
 	add_child(p)
@@ -594,6 +610,7 @@ func _columna_sodio(pie: Vector3) -> void:
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 45.0
 	l.distance_fade_length = 15.0
+	luces_columnas.append(l)
 
 
 func _campo() -> void:

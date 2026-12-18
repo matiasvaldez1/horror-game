@@ -1473,7 +1473,7 @@ func _susto(id: String):
 			_abrir(false)
 			aviso = Copy.t("tareas.susto.tapa")
 		"trapear0":
-			_parpadeo(j.edificio.luces_shop, 1.1)
+			j.corriente.parpadear("shop", 1.1)
 			s.play_fx("clic", Vector3(0, 3, 0))
 		"trapear1":
 			s.play_fx("bocina", Vector3(-30, 1.5, -22))
@@ -1496,24 +1496,6 @@ func _susto(id: String):
 				if revision == _revision:
 					j.hud.aviso(aviso, 3.2)
 		)
-
-
-func _parpadeo(luces: Array, segundos: float):
-	var energias := luces.map(func(l): return l.light_energy)
-	var t := create_tween()
-	for k in 5:
-		t.tween_callback(
-			func():
-				for l in luces:
-					l.light_energy = .05
-		)
-		t.tween_interval(segundos / 10.0 * (1.0 + .6 * (k % 2)))
-		t.tween_callback(
-			func():
-				for i in luces.size():
-					luces[i].light_energy = energias[i]
-		)
-		t.tween_interval(segundos / 12.0)
 
 
 func _faros_camioneta():

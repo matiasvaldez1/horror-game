@@ -19,6 +19,8 @@ var g
 var pista := false
 var abierta := false
 var encendida := false
+## Sin corriente en la gomería: lo avisa la corriente.
+var sin_red := false
 var _tarde := false
 var _altura := 0.0
 var _motor: Tween
@@ -422,8 +424,17 @@ func _luces():
 	g.box(self, Vector3(0, 2.88, 0), Vector3(1.56, .06, .2), HIERRO)
 	_tubo = g.box(self, Vector3(0, 2.83, 0), Vector3(1.46, .045, .07), HUESO)
 	_luz = g.light(self, Vector3(0, 2.6, 0), "#c4ded9", 0.0, 4.3)
+	_luz.visible = false
+	_luz.add_to_group("red")
+	j.corriente.registrar("gomeria", _corriente)
 	_zumbido = j.sonido._place("tubos", to_global(Vector3(0, 2.7, 0)), -30.0, 1.8, true, false)
 	_interruptor(false, false)
+
+
+## La corriente avisa (corriente.gd): sin red el tubo no prende aunque la llave quede arriba.
+func _corriente(hay: bool):
+	sin_red = not hay
+	_interruptor(encendida, false)
 
 
 func _interruptor(valor: bool, parpadear: bool = true):
@@ -434,7 +445,7 @@ func _interruptor(valor: bool, parpadear: bool = true):
 	)
 	if _parpadeo and _parpadeo.is_valid():
 		_parpadeo.kill()
-	if valor:
+	if valor and not sin_red:
 		_zumbido.play()
 		if parpadear:
 			# El arrancador tarda: dos destellos y queda tenue.
@@ -453,6 +464,7 @@ func _interruptor(valor: bool, parpadear: bool = true):
 
 func _brillo(e: float):
 	_luz.light_energy = 1.55 * e
+	_luz.visible = e > 0.0
 	_tubo.material_override = g.material("#eef7e4", 1.6) if e > .1 else g.material("#888870")
 
 

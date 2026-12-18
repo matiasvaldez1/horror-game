@@ -463,14 +463,29 @@ func sanitario():
 	)
 
 
+## Las luces de red del edificio entran al grupo «red» y el salón se anota en la corriente (corriente.gd).
+## Las del depósito y el baño las maneja su tecla (utileria.gd), que se anota por ellas.
+func enchufar(red):
+	for par in tubos_shop:
+		par.foco.add_to_group("red")
+	for cuarto in luces_cuarto:
+		luces_cuarto[cuarto].foco.add_to_group("red")
+		if luces_cuarto[cuarto].has("afuera"):
+			luces_cuarto[cuarto].afuera.foco.add_to_group("red")
+	red.registrar("shop", func(hay: bool): corte_shop(not hay))
+
+
 func corte_shop(cortar: bool):
 	if sin_luz == cortar:
 		return
 	sin_luz = cortar
+	# La luz de red se oculta, no se lleva a cero: una luz en cero puede seguir costando.
 	for par in tubos_shop:
 		if cortar:
 			par.energia = par.foco.light_energy
-		par.foco.light_energy = 0.0 if cortar else par.energia
+		else:
+			par.foco.light_energy = par.energia
+		par.foco.visible = not cortar
 		for tubo in par.tubos:
 			tubo.material_override = g.material("#555956") if cortar else par.material
 

@@ -32,7 +32,10 @@ var mundo := Node3D.new()
 var hud = preload("res://hud.gd").new()
 var celular
 var libreta
-var desvio = preload("res://desvio.gd").new()
+## La campaña que corre mientras conviven los dos directores: true es El Desvío (desvio.gd) y false,
+## «Ahora no» (dias.gd). Lo que sólo vale para la vieja pregunta por j.heredada; se va con ella.
+var heredada: bool = campana() == "desvio"
+var desvio = (preload("res://desvio.gd") if heredada else preload("res://dias.gd")).new()
 var historia = preload("res://episodio.gd").new()
 var ui = preload("res://pantallas.gd").new()
 var gente = preload("res://personas.gd").new()
@@ -57,6 +60,20 @@ var manos = preload("res://manos.gd").new()
 var facon = preload("res://facon.gd").new()
 ## Sectores, actores y miradores por cercanía a la cámara (cercania.gd, reglas en docs/Rendimiento.md).
 var cercania = preload("res://cercania.gd").new()
+## Los sistemas de «Ahora no». El corte los deja montados y en el reloj único, con el cuerpo mínimo; cada
+## uno lo llena su paquete. La corriente es el único dueño de las luces de red (corriente.gd).
+var corriente = preload("res://corriente.gd").new()
+var linterna = preload("res://linterna.gd").new()
+var tele = preload("res://tele.gd").new()
+var fondo = preload("res://fondo.gd").new()
+var tajamar = preload("res://tajamar.gd").new()
+var cosas_nico = preload("res://cosas_nico.gd").new()
+var generador = preload("res://generador.gd").new()
+var culpa = preload("res://culpa.gd").new()
+var acecho = preload("res://acecho.gd").new()
+var sustos = preload("res://sustos.gd").new()
+var persecucion = preload("res://persecucion.gd").new()
+var finales = preload("res://finales.gd").new()
 var afueras
 ## Caballos, vacas, cotorras, conejos, gallinas sueltas y gatos (animales.gd). Null sin afueras.
 var animales
@@ -108,13 +125,19 @@ func _ready():
 	add_child(cercania)
 	cercania.montar(self)
 	ambiente()
+	# La corriente va primero: lo que tiene luces de red se anota en ella al armarse.
+	add_child(corriente)
+	corriente.montar(self)
+	registrar(corriente, -50)
 	for bloque in [edificio, playa]:
 		mundo.add_child(bloque)
 		bloque.build(g)
+		bloque.enchufar(corriente)
 		if carga:
 			await carga.paso(.11 if bloque == edificio else .13)
 	mundo.add_child(local)
 	await local.build(g, carga)
+	local.enchufar(corriente)
 	mundo.add_child(nico)
 	mundo.add_child(sonido)
 	sonido.preparar_canales()
@@ -123,6 +146,7 @@ func _ready():
 		await carga.tramo(Copy.t("carga.audio"), .18)
 		await sonido.precargar(carga)
 	sonido.build(nico)
+	sonido.enchufar(corriente)
 	sonido.puertas = edificio.puertas
 	nico.pisada.connect(func(): sonido.step(nico.position, adentro))
 	if carga:
@@ -207,6 +231,11 @@ func _ready():
 	registrar(gente, -40)
 	registrar(historia)
 	registrar(hud, 10)
+	# Los sistemas de la campaña nueva, después del director: todavía vacíos, ya en el reloj.
+	for sistema in [linterna, tele, fondo, tajamar, cosas_nico, generador, culpa, acecho, sustos, persecucion, finales]:
+		mundo.add_child(sistema)
+		sistema.montar(self)
+		registrar(sistema, 5)
 	mundo.add_child(titulo)
 	titulo.montar(self)
 	mundo.add_child(direccion)
@@ -263,6 +292,40 @@ func _ready():
 		dev = load("res://dev.gd").new()
 		add_child(dev)
 		dev.montar(self)
+
+
+## Qué campaña corre: "desvio" o "dias". Manda la marca tn_campana del árbol (la ponen las pruebas antes de
+## cargar la escena); si no hay, la variable de entorno MADRUGADA_CAMPANA; si no, CAMPANA.
+const CAMPANA := "desvio"
+
+
+static func campana() -> String:
+	var arbol := Engine.get_main_loop()
+	var cual: String = OS.get_environment("MADRUGADA_CAMPANA") if OS.is_debug_build() else ""
+	if arbol and arbol.has_meta(&"tn_campana"):
+		cual = arbol.get_meta(&"tn_campana")
+	return cual if cual in ["desvio", "dias"] else CAMPANA
+
+
+## Las cámaras que muestran lo que ve Nico: la suya y la de las charlas. Son las únicas que dibujan la
+## capa de la culpa.
+func camaras_de_nico() -> Array:
+	var lista: Array = [nico.cam]
+	if conversacion.get("cam") is Camera3D:
+		lista.append(conversacion.cam)
+	return lista
+
+
+## Todas las demás, una por una: las del monitor, el espejo de los charcos y los planos fijos. Ninguna
+## puede dibujar la capa de la culpa: lo que ve una cámara ajena es lo que hay en el mundo.
+func camaras_ajenas() -> Array:
+	var lista: Array = local.camaras()
+	if luces:
+		lista.append_array(luces.camaras())
+	for sistema in [titulo, plano_final]:
+		if sistema.get("cam") is Camera3D:
+			lista.append(sistema.cam)
+	return lista
 
 
 ## Los argumentos de prueba (--prueba) solo cuentan en el editor y en los builds de depuración:
@@ -467,7 +530,7 @@ func interior(p: Vector3) -> bool:
 		(absf(p.x) < 5 and p.z > -4 and p.z < 5)
 		or (p.x >= 5 and p.x < 8.55 and p.z > 0 and p.z < 5)
 		or (p.x > 9 and p.x < 12 and p.z > -4 and p.z < -1)
-		or preload("res://casa_nico.gd").PLANTA.has_point(Vector2(p.x, p.z))
+		or preload("res://hogar.gd").PLANTA.has_point(Vector2(p.x, p.z))
 		or preload("res://casa_lito.gd").PLANTA.has_point(Vector2(p.x, p.z))
 		or gomeria.interior(p)
 	)
@@ -763,7 +826,7 @@ func _input(event):
 		celular.entrada(event)
 		get_viewport().set_input_as_handled()
 		return
-	if desvio.activo and lectura == "monitor" and desvio.paso != "presion" and desvio.hay_cinta():
+	if heredada and desvio.activo and lectura == "monitor" and desvio.paso != "presion" and desvio.hay_cinta():
 		var rueda: bool = (
 			event is InputEventMouseButton
 			and event.pressed

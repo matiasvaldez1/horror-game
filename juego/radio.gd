@@ -70,6 +70,8 @@ var dial := .196
 var ruido := 0.0
 ## Sin señal: ni estación ni estática, apenas el soplido del parlante.
 var corte := false
+## Sin corriente en los aparatos: la radio no suena aunque la perilla haya quedado prendida.
+var sin_red := false
 var _ruido_meta := 0.0
 var _ruido_paso := 0.0
 var fuentes: Array[AudioStreamPlayer3D] = []
@@ -203,6 +205,16 @@ func interferencia(v: float, segundos := 0.0) -> void:
 
 
 ## La señal se va del todo o vuelve.
+## La radio va enchufada: se anota en la corriente (corriente.gd).
+func enchufar(red) -> void:
+	red.registrar("aparatos", func(hay: bool): sin_red = not hay)
+
+
+## Prendida y con corriente.
+func suena() -> bool:
+	return encendida and not sin_red
+
+
 func cortar(valor: bool) -> void:
 	corte = valor
 
@@ -263,7 +275,7 @@ func _process(delta: float) -> void:
 	base -= sonido.TAPADO_DB * tapada
 	_programacion(delta, base, tapada)
 	for i in ESTACIONES.size():
-		var s := senal(i) if encendida and not moviendo and not corte and _hueco <= 0.0 else 0.0
+		var s := senal(i) if suena() and not moviendo and not corte and _hueco <= 0.0 else 0.0
 		mejor = maxf(mejor, s)
 		_ganancia[i] = move_toward(_ganancia[i], s * (1.0 - ruido), delta * (12.0 if _hueco > 0.0 else 5.0))
 		var noche: float = trasnoche if _noches.has(i) else 0.0
@@ -273,8 +285,8 @@ func _process(delta: float) -> void:
 			_mezclar(_noches[i], _ganancia[i] * noche, base + ESTACIONES[i].db + 3.0, i * 11.0, tapada)
 	if _hueco > 0.0:
 		mejor = 0.0
-	var e := maxf(1.0 - mejor, ruido) * .55 + .04 if encendida else 0.0
-	if corte and encendida:
+	var e := maxf(1.0 - mejor, ruido) * .55 + .04 if suena() else 0.0
+	if corte and suena():
 		e = .04
 	_g_estatica = move_toward(_g_estatica, e, delta * 5.0)
 	_mezclar(estatica, _g_estatica, base - 3.0, 0.0, tapada)
@@ -330,7 +342,7 @@ func _programacion(dt: float, base: float, tapada: float):
 	var fm = j.desvio.vida._fm
 	var cerca: bool = fm and fm.playing and j.nico.position.distance_squared_to(fm.global_position) < 25.
 	var dial_fm: bool = (
-		encendida
+		suena()
 		and not corte
 		and _hueco <= 0.
 		and nivel > .04

@@ -79,9 +79,12 @@ func probar():
 	verificar(not c.rayos_automaticos, "no truena antes del Clio")
 	j.edificio.corte_shop(true)
 	luz.fase("clio", true)
-	verificar(mostrador.light_energy == 0., "la mezcla no vuelve a prender los tubos durante el corte")
+	verificar(not mostrador.visible, "la mezcla no vuelve a prender los tubos durante el corte")
 	j.edificio.corte_shop(false)
-	verificar(mostrador.light_energy > 0. and mostrador.light_color.b > mostrador.light_color.r, "restaura tubo frío")
+	verificar(
+		mostrador.visible and mostrador.light_energy > 0. and mostrador.light_color.b > mostrador.light_color.r,
+		"restaura tubo frío"
+	)
 	verificar(isla.light_color.r < mixto.r and isla.light_color.g > isla.light_color.r, "tono nocturno")
 	if j.luces:
 		var mascara: Image = j.luces.mascara.get_image()

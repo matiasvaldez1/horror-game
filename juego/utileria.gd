@@ -125,6 +125,8 @@ func build(juego):
 	_telefono()
 	for cuarto in TECLAS:
 		_tecla(cuarto)
+		# Cada cuarto se anota en la corriente: cuando cambia, el tubo queda como diga su tecla.
+		j.corriente.registrar(cuarto, func(_hay: bool): luz(cuarto, luces[cuarto].prendida))
 	_camioneta = _area(j.tareas.camioneta, "ut_camioneta", Vector3(0, .9, 0), Vector3(5.0, 1.3, 1.85))
 	_camioneta.collision_layer = 0
 	# La F-100 parada es sólida: Nico la rodea, no la atraviesa.
@@ -226,14 +228,18 @@ func luz(cuarto: String, prendida: bool):
 	var tubo: Dictionary = j.edificio.luces_cuarto[cuarto]
 	l.prendida = prendida
 	l.tecla.rotation.x = -.25 if prendida else .25
-	tubo.foco.light_energy = tubo.energia if prendida else 0.0
+	# La luz de red se oculta, no se lleva a cero. Sin corriente en el cuarto la tecla se mueve y no prende.
+	var con_luz: bool = prendida and j.corriente.hay(cuarto)
+	tubo.foco.light_energy = tubo.energia
+	tubo.foco.visible = con_luz
 	for t in tubo.tubos:
-		t.material_override = tubo.material if prendida else g.material("#77786c")
+		t.material_override = tubo.material if con_luz else g.material("#77786c")
 	# El aplique de afuera del baño va en la misma tecla: la que apaga la inquietud es esta.
 	if tubo.has("afuera"):
 		var afuera: Dictionary = tubo.afuera
-		afuera.foco.light_energy = afuera.energia if prendida else 0.0
-		afuera.tubo.material_override = afuera.material if prendida else g.material("#b9bbb1")
+		afuera.foco.light_energy = afuera.energia
+		afuera.foco.visible = con_luz
+		afuera.tubo.material_override = afuera.material if con_luz else g.material("#b9bbb1")
 	_prompt_luz(cuarto)
 
 

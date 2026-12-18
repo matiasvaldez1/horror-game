@@ -87,6 +87,8 @@ var _parpadeo := 0.0
 var _t_tramo := 0.0
 var _tramo_prendido := true
 var _neon_prendido := true
+## Hay corriente en el salón: lo avisa la corriente y el neón la sigue.
+var red := true
 var _env_base := {}
 var _calentador: SubViewport
 var _cinta
@@ -311,6 +313,9 @@ func _neon() -> void:
 		var cable: MeshInstance3D = g.box(neon, Vector3(x, .38 + .06, 0), Vector3(.006, .12, .006), "#1a1c1d")
 		cable.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_luz_neon = _luz(NEON + Vector3(0, -.15, -.2), "#ff4a5e", .85, 3.4)
+	if _luz_neon:
+		_luz_neon.add_to_group("red")
+	j.corriente.registrar("shop", func(hay: bool): red = hay)
 	# El chisporroteo se carga ahora: la primera vez que sonaba frenaba un cuadro.
 	j.sonido._clip("luz_chispa")
 	# El zumbido cuelga de audio.gd: así apagar() lo corta con todo lo demás.
@@ -676,13 +681,22 @@ func _process(dt: float) -> void:
 	_neon_paso(dt)
 
 
+## Las cámaras propias de las luces: el espejo de los charcos y las que precalientan sombreadores. Ninguna
+## es de Nico (turno.camaras_ajenas()).
+func camaras() -> Array:
+	var lista: Array = [cam_espejo]
+	if _calentador:
+		lista.append_array(_calentador.find_children("*", "Camera3D", true, false))
+	return lista
+
+
 ## El neón sigue a los tubos del shop (si parpadean o se cortan, él también) y cada tanto el
 ## tramo del horario chisporrotea solo.
 func _neon_paso(dt: float) -> void:
 	var prendido := true
 	var focos: Array = j.edificio.luces_shop
 	if focos.size() > 0:
-		prendido = focos[0].light_energy > .2
+		prendido = red and focos[0].visible and focos[0].light_energy > .2
 	_prox_parpadeo -= dt
 	if _prox_parpadeo <= 0.0 and prendido:
 		_parpadeo = azar.randf_range(.5, 1.4)
@@ -724,7 +738,7 @@ func _pintar_neon(prendido: bool, tramo: bool) -> void:
 
 
 func _energia_neon(prendido: bool, tramo: bool):
+	# La luz de red se oculta, no se lleva a cero.
 	if _luz_neon:
-		_luz_neon.light_energy = (
-			_luz_neon.get_meta("energia") * _factor_neon * (1. if tramo else .8) if prendido else 0.
-		)
+		_luz_neon.light_energy = _luz_neon.get_meta("energia") * _factor_neon * (1. if tramo else .8)
+		_luz_neon.visible = prendido

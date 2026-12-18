@@ -155,7 +155,7 @@ func ejecutar():
 		f.light_energy = .05
 	l._neon_paso(.05)
 	verificar(l.tramos.all(func(t): return not t[0].get_meta("prendido", true)), "corte de luz y el neón sigue")
-	verificar(l._luz_neon.light_energy == 0.0, "corte de luz y la luz del neón sigue")
+	verificar(not l._luz_neon.visible, "corte de luz y la luz del neón sigue")
 	for i in focos.size():
 		focos[i].light_energy = antes[i]
 	l._neon_paso(.05)
