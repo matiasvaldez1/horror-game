@@ -315,7 +315,7 @@ func _neon() -> void:
 	_luz_neon = _luz(NEON + Vector3(0, -.15, -.2), "#ff4a5e", .85, 3.4)
 	if _luz_neon:
 		_luz_neon.add_to_group("red")
-	j.corriente.registrar("shop", func(hay: bool): red = hay)
+	j.corriente.registrar("shop", _corriente)
 	# El chisporroteo se carga ahora: la primera vez que sonaba frenaba un cuadro.
 	j.sonido._clip("luz_chispa")
 	# El zumbido cuelga de audio.gd: así apagar() lo corta con todo lo demás.
@@ -679,6 +679,13 @@ func _process(dt: float) -> void:
 	if reflejo_activo and _calentador == null:
 		_reflejar(cam)
 	_neon_paso(dt)
+
+
+## La corriente avisa (corriente.gd): el neón se apaga o vuelve en el acto, no en el cuadro que sigue.
+func _corriente(hay: bool):
+	red = hay
+	if tramos.size() > 0:
+		_neon_paso(0.0)
 
 
 ## Las cámaras propias de las luces: el espejo de los charcos y las que precalientan sombreadores. Ninguna

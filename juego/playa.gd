@@ -31,6 +31,9 @@ const POS_RUTA := Vector3(39, 0, -21)
 const ANG_DOS := -0.29
 var luces_marquesina: Array[Node3D] = []
 var luces_columnas: Array[Node3D] = []
+## Lo que pide la hora para la marquesina y si hay corriente en el playón.
+var marquesina := true
+var con_red := true
 var coche: Node3D
 var moviendo := false
 var _estado := "dos"
@@ -192,15 +195,19 @@ func _reflejos() -> void:
 	_pavimento.reflejos(ImageTexture.create_from_image(img), Rect2(-8, -14, 16, 10))
 
 
+## La marquesina prendida o apagada por la hora (de día no hace falta). Que alumbre depende además de
+## que haya corriente: eso lo avisa la corriente y nadie más.
 func corriente(encendida: bool):
+	marquesina = encendida
+	_alumbrar()
+
+
+func _alumbrar():
 	for luz in luces_marquesina:
-		luz.visible = encendida
-
-
-## Las columnas del playón y la de sodio de la entrada: van con la red, como la marquesina.
-func columnas(encendidas: bool):
+		luz.visible = marquesina and con_red
+	# Las columnas del playón y la de sodio de la entrada no tienen hora: van con la red.
 	for luz in luces_columnas:
-		luz.visible = encendidas
+		luz.visible = con_red
 
 
 ## Las luces de red del playón entran al grupo «red» y se anotan en la corriente (corriente.gd).
@@ -208,8 +215,12 @@ func enchufar(red):
 	for luz in luces_marquesina + luces_columnas:
 		if luz is Light3D:
 			luz.add_to_group("red")
-	red.registrar("playon", corriente)
-	red.registrar("playon", columnas)
+	red.registrar("playon", _red)
+
+
+func _red(hay: bool):
+	con_red = hay
+	_alumbrar()
 
 
 func _marquesina() -> void:
