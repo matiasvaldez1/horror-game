@@ -189,6 +189,7 @@ var _ultimo_timbre := -10.0
 func build(juego) -> void:
 	j = juego
 	j.nico.limite_camino = frenar_en_la_punta
+	j.corriente.registrar("pueblo", func(hay: bool): alumbrado(1.0 if hay else 0.0))
 	g = j.g
 	azar.seed = 4122006
 	var cubo := BoxMesh.new().get_mesh_arrays()
@@ -413,6 +414,13 @@ const ORIGEN_LUZ := Vector2(-32, -60)
 const TAM_LUZ := Vector2(144, 196)
 var _mapa := Image.create(288, 392, false, Image.FORMAT_RGB8)
 var _alumbrado: ImageTexture
+## Los materiales que pintan el alumbrado del pueblo sobre las paredes y el pasto, y cuánto llega (0 a 1).
+var _alumbrados: Array[ShaderMaterial] = []
+var luz_red := 1.0
+## Las zonas donde Nico puede estar mientras dura un cerco (cerco()). Vacío: anda suelto.
+var _cerco: Array = []
+var _cerco_antes := INF
+var _cerco_ultimo := Vector3.ZERO
 
 
 func _manchon(p: Vector3, radio: Vector2, tono: Color) -> void:
@@ -441,6 +449,7 @@ func _material_pueblo() -> ShaderMaterial:
 uniform sampler2D alumbrado : filter_linear, repeat_disable;
 uniform sampler2D grano : filter_linear_mipmap, repeat_enable;
 uniform vec4 zona;
+uniform float encendido = 1.0;
 varying vec3 pos;
 varying vec2 pared;
 void vertex() {
@@ -451,7 +460,7 @@ void vertex() {
 void fragment() {
 	float v = texture(grano, pared * .31).r;
 	ALBEDO = COLOR.rgb * (.75 + .35 * v);
-	vec3 luces = texture(alumbrado, (pos.xz - zona.xy) * zona.zw).rgb;
+	vec3 luces = texture(alumbrado, (pos.xz - zona.xy) * zona.zw).rgb * encendido;
 	EMISSION = ALBEDO * luces * (1.0 - .78 * smoothstep(2.8, 6.0, pos.y));
 	ROUGHNESS = .91;
 }"""
@@ -460,6 +469,7 @@ void fragment() {
 	mat.set_shader_parameter("alumbrado", _alumbrado)
 	mat.set_shader_parameter("zona", Vector4(ORIGEN_LUZ.x, ORIGEN_LUZ.y, 1.0 / TAM_LUZ.x, 1.0 / TAM_LUZ.y))
 	mat.set_shader_parameter("grano", ImageTexture.create_from_image(img))
+	_alumbrados.append(mat)
 	return mat
 
 
@@ -2119,7 +2129,7 @@ func _lluvia_seguir() -> void:
 	var afuera := (
 		not PLAYON.grow(-1.0).has_point(Vector2(n.x, n.z))
 		and not preload("res://casa_lito.gd").PLANTA.has_point(Vector2(n.x, n.z))
-		and not preload("res://casa_nico.gd").PLANTA.has_point(Vector2(n.x, n.z))
+		and not preload("res://hogar.gd").PLANTA.has_point(Vector2(n.x, n.z))
 	)
 	var c = j.clima
 	var a: float = c.ALFA * smoothstep(0.0, .45, c.intensidad) * lerpf(.8, 1.6, c.intensidad)
@@ -2161,13 +2171,14 @@ uniform sampler2D hojas : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec2 viento = vec2(0.0);
 uniform sampler2D alumbrado : filter_linear, repeat_disable;
 uniform vec4 zona;
+uniform float encendido = 1.0;
 uniform vec3 pie : source_color = vec3(0.13, 0.15, 0.08);
 uniform vec3 punta : source_color = vec3(0.37, 0.45, 0.24);
 varying float alto;
 varying vec3 tinte;
 void vertex() {
 	alto = 1.0 - UV.y;
-	tinte = COLOR.rgb * (vec3(1.0) + textureLod(alumbrado, (VERTEX.xz - zona.xy) * zona.zw, 0.0).rgb * 2.2);
+	tinte = COLOR.rgb * (vec3(1.0) + textureLod(alumbrado, (VERTEX.xz - zona.xy) * zona.zw, 0.0).rgb * 2.2 * encendido);
 	float fase = dot(VERTEX.xz, vec2(0.37, 0.21));
 	float vaiven = sin(TIME * 1.7 + fase) * 0.6 + sin(TIME * 3.9 + fase * 1.7) * 0.25;
 	vec2 empuje = viento * (0.75 + 0.35 * vaiven) + vec2(0.035 * vaiven);
@@ -2186,6 +2197,7 @@ void fragment() {
 	_pasto.shader = sh
 	_pasto.set_shader_parameter("hojas", ImageTexture.create_from_image(img))
 	_pasto.set_shader_parameter("alumbrado", _alumbrado)
+	_alumbrados.append(_pasto)
 	_pasto.set_shader_parameter("zona", Vector4(ORIGEN_LUZ.x, ORIGEN_LUZ.y, 1.0 / TAM_LUZ.x, 1.0 / TAM_LUZ.y))
 	# Dos planos cruzados de un metro, con la base en el suelo.
 	var st := SurfaceTool.new()
@@ -2334,6 +2346,44 @@ func dentro(p: Vector3) -> bool:
 	return false
 
 
+## Cuánto del alumbrado del pueblo llega a las paredes y al pasto: 1 con la red, 0 en el apagón. Lo llama
+## la corriente; es un uniforme de los dos sombreadores, no una variante nueva.
+func alumbrado(f: float):
+	luz_red = clampf(f, 0.0, 1.0)
+	for m in _alumbrados:
+		m.set_shader_parameter("encendido", luz_red)
+
+
+## Encierra a Nico en esas zonas (Rect2 sobre X y Z del mundo): no lo deja salir y, si quedó afuera, sólo
+## puede acercarse. Con una lista vacía lo suelta. Lo pide el director al entrar a cada tramo.
+func cerco(zonas: Array):
+	_cerco = zonas
+	_cerco_antes = INF
+	_cerco_ultimo = j.nico.position
+
+
+## Metros que le faltan a un punto para estar adentro del cerco. 0 si está adentro o no hay cerco.
+func fuera_del_cerco(p: Vector3) -> float:
+	var lejos := INF
+	for z in _cerco:
+		var r: Rect2 = z
+		var q := Vector2(p.x, p.z)
+		lejos = minf(lejos, q.distance_to(q.clamp(r.position, r.end)))
+	return 0.0 if _cerco.is_empty() else lejos
+
+
+func _cercar(n: Vector3):
+	if _cerco.is_empty():
+		return
+	var lejos := fuera_del_cerco(n)
+	if lejos > .01 and lejos > _cerco_antes + .001:
+		j.nico.position = Vector3(_cerco_ultimo.x, n.y, _cerco_ultimo.z)
+		j.nico.velocity = Vector3.ZERO
+	else:
+		_cerco_antes = lejos
+		_cerco_ultimo = n
+
+
 func climax() -> bool:
 	if forzar_climax:
 		return true
@@ -2356,6 +2406,7 @@ func _physics_process(dt: float) -> void:
 	if not j or not activo:
 		return
 	_t += dt
+	_cercar(j.nico.position)
 	var n: Vector3 = j.nico.position
 	var q := Vector2(n.x, n.z)
 	_camioneta.disabled = not j.tareas.camioneta.visible
