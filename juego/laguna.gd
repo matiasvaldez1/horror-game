@@ -186,6 +186,9 @@ func _contorno() -> void:
 func en_agua(q: Vector2) -> bool:
 	if not Caserio.LAGUNA.has_point(q):
 		return false
+	# Las tablas del muelle se pisan.
+	if absf(q.x - MUELLE_X) <= .9 and q.y <= fin:
+		return false
 	return Geometry2D.is_point_in_polygon(q, contorno)
 
 
