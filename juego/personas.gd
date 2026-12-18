@@ -14,16 +14,10 @@ const CAPA_CARA := 12
 ## ocho píxeles de alto. Caminar, mirar y vigilar siguen en cada cuadro.
 const ANIMAR_LEJOS := 45.0
 const RITMO_LEJOS := .1
-const RELLENO := {
-	"mariana": .24,
-	"hombre": .4,
-	"ruben": .30,
-	"sergio": .16,
-	"cliente": .45,
-	"vec_kiosquera": .32,
-	"don_oscar": .29,
-	"viajero": .26
-}
+## Quién lleva relleno en la cara y con cuánta energía. Son cinco y no más: cada uno ocupa una capa desde
+## la 13, y la 18, la 19 y la 20 son del depósito, el baño y la gomería (turno.gd). Con un sexto, la luz
+## de su cara alumbraría una habitación entera.
+const RELLENO := {"mariana": .24, "hombre": .4, "sergio": .16, "cliente": .45, "vec_peaton": .3}
 # Lo que no termina de cerrar en cada cara, muy de a poco (las rarezas del retrato están en pintar_caras.py).
 # demora: segundos que siguen mirando después de que se les suelta la mirada.
 # desfase: el párpado derecho baja un instante después que el izquierdo.
