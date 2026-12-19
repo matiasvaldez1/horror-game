@@ -341,6 +341,10 @@ func ejecutar():
 	clic(a.controles.balanceo)
 	clic(a.controles.campo, .85)
 	verificar(not j.nico.balanceo and j.nico.cam.fov > 75 and j.nico.cabeceo < 1.0, "cámara")
+	# De fábrica la calidad es Automática (equipo.gd); el primer clic la deja a mano en Alta.
+	verificar(a.valores.automatica and a.controles.calidad.text == "Automática", "calidad automática de fábrica")
+	clic(a.controles.calidad)
+	verificar(a.valores.calidad == "Alta" and not a.valores.automatica, "de automática a alta")
 	# Alta, Media, Baja: sin multimuestreo ni sombras y la vista al 75 %.
 	clic(a.controles.calidad)
 	verificar(a.valores.calidad == "Media" and j.vista.msaa_3d == Viewport.MSAA_2X, "calidad media")
@@ -521,6 +525,7 @@ func ejecutar():
 	verificar(not j.hud.conoce("dejar") and is_equal_approx(j.hud.escala, 1.0), "restablecer las ayudas y la letra")
 	verificar(j.vista.size == Vector2i(576, 324) and j.clima._rayo.shadow_enabled, "restablecer la calidad")
 	verificar(j.luces.nivel == "alto" or a.valores.calidad != "Alta", "restablecer las luces")
+	verificar(a.valores.automatica, "restablecer deja la calidad en automática")
 	for b in a.get_children():
 		if b is Button and b.text.begins_with("Volver"):
 			clic(b)

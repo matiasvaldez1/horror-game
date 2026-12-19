@@ -7339,6 +7339,10 @@ Sonido
 `ajustes.ficha.imagen`
 Imagen
 
+`ajustes.ficha.equipo`
+> La ficha de equipo.gd: lo que se elige según la computadora.
+Equipo
+
 `ajustes.ficha.controles`
 Controles
 
@@ -7439,7 +7443,7 @@ Tamaño de texto
 Calidad
 
 `ajustes.calidad_ayuda`
-Baja: sin suavizado ni sombras, vista al 75 % y menos lluvia y pasto. Para computadoras con video integrado.
+Automática: la elige el juego después de medir la computadora. Baja: sin suavizado ni sombras, vista al 75 % y menos lluvia y pasto.
 
 `ajustes.alta`
 Alta
@@ -7449,6 +7453,76 @@ Media
 
 `ajustes.baja`
 Baja
+
+`ajustes.equipo.automatica`
+> Calidad elegida por equipo.gd. También va sola en el botón de Calidad de la ficha Imagen.
+Automática
+
+`ajustes.equipo.automatica_valor`
+> Una fila en automático con lo que quedó elegido: «Automática · 75 %».
+Automática · {valor}
+
+`ajustes.equipo.automatico_valor`
+> Lo mismo para el tope de cuadros: «Automático · 60 FPS».
+Automático · {valor}
+
+`ajustes.equipo.perfil.minima`
+> El perfil por debajo de Baja, que sólo elige la medición.
+Mínima
+
+`ajustes.equipo.rendimiento`
+Rendimiento
+
+`ajustes.equipo.escala`
+Escala de render
+
+`ajustes.equipo.porcentaje`
+{valor} %
+
+`ajustes.equipo.fps`
+Tope de cuadros
+
+`ajustes.equipo.fps_valor`
+{valor} FPS
+
+`ajustes.equipo.sin_tope`
+Sin tope
+
+`ajustes.equipo.vsync`
+Sincronía vertical
+
+`ajustes.equipo.dinamica`
+Resolución dinámica
+
+`ajustes.equipo.dinamica_ayuda`
+Si el juego se pone lento varios segundos, achica la imagen del mundo hasta que vuelva a andar parejo. Cuando sobra, la agranda de nuevo. Los textos no cambian.
+
+`ajustes.equipo.este_equipo`
+Esta computadora
+
+`ajustes.equipo.sin_placa`
+Placa de video sin identificar
+
+`ajustes.equipo.procesador`
+{procesador} · {nucleos} núcleos · {memoria} GB
+
+`ajustes.equipo.perfil_medido`
+Calidad sugerida: {perfil} ({ms} ms por cuadro en la prueba)
+
+`ajustes.equipo.perfil_sin_medir`
+Calidad sugerida: {perfil} (por la placa, todavía sin medir)
+
+`ajustes.equipo.calidad_manual`
+Elegiste {calidad} a mano y así queda. Con Calidad en Automática se usa la sugerida.
+
+`ajustes.equipo.detectar`
+Detectar
+
+`ajustes.equipo.midiendo`
+Midiendo…
+
+`ajustes.equipo.detectar_ayuda`
+Mide un par de segundos y elige lo que está en Automática. Lo que cambiaste a mano no se toca.
 
 `ajustes.ajusta_volumen_probalo`
 Ajustá un volumen y probalo con el sonido de la caja.
