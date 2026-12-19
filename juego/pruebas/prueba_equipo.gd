@@ -127,6 +127,17 @@ func decisiones(e):
 	r = await e.elegir(maquina(RAPIDO), medidor({"Alta": 30.0, "Media": 22.0}, pedidos))
 	verificar(pedidos == ["Alta", "Baja"], "Media no puede pasar si Alta tarda 30 ms: no se mide " + str(pedidos))
 	verificar(r.perfil == "Baja" and not r.ms.has("Baja"), "sin tiempo para medir el siguiente: " + str(r))
+	# Vsync forzado por el controlador: clavado en 60 Hz pasa justo; perder un refresco, no.
+	var sesenta := 1000.0 / 60.0
+	verificar(
+		e.corregir(16.7, sesenta) == e.holgura and e.corregir(16.2, sesenta) == e.holgura, "clavado en 60 Hz pasa"
+	)
+	verificar(e.corregir(33.4, sesenta) == 33.4 and e.corregir(22.0, sesenta) == 22.0, "perder un refresco no pasa")
+	verificar(
+		e.corregir(8.3, 1000.0 / 120.0) == 8.3 and e.corregir(5.0, sesenta) == 5.0, "lo que pasa queda como se midió"
+	)
+	verificar(e.corregir(33.3, 1000.0 / 30.0) == 33.3, "una pantalla de 30 Hz no regala nada")
+	verificar(e.corregir(16.7, 0.0) == 16.7, "con el cuadro suelto 16,7 ms son 16,7 ms")
 	# Topes que la medición no levanta: render por software, dos núcleos, integrada con poca memoria.
 	var soft := maquina({"placa": "llvmpipe (LLVM 15.0.7, 256 bits)", "fabricante": "Mesa", "nucleos": 8})
 	verificar(e.clase(soft) == "software" and e.por_nombre(soft) == "Mínima", "render por software")

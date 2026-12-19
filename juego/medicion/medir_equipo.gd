@@ -5,6 +5,8 @@ extends SceneTree
 ## Opciones (después de --): --placa "Intel(R) UHD Graphics 620"  simula otra placa (cambia por dónde arranca)
 ##   --holgura 4  milisegundos que tiene que cumplir un perfil (12 de fábrica): con un número chico este
 ##     equipo se porta como uno lento y la medición baja de perfil en perfil
+##   --vsync-forzado  mide con el cuadro clavado en 60 por segundo, como con un controlador que fuerza la
+##     sincronización vertical: la medición da 16,7 ms con cualquier perfil y tiene que contar como que pasa
 ## Carga la estación cuatro veces con un ajustes.cfg propio: sin medir, midiendo (instalación nueva), otra
 ## vez con lo medido guardado (no tiene que medir) y sin medir de nuevo, para ver cuánto se mueve la carga
 ## sola. Después aprieta «Detectar» con Ajustes abierto. Sale con código 1 si la medición pasa de TOPE_S
@@ -25,6 +27,8 @@ func _initialize():
 	var i := args.find("--placa")
 	if i >= 0 and i + 1 < args.size():
 		_simulado = {"placa": args[i + 1], "fabricante": ""}
+	if "--vsync-forzado" in args:
+		_simulado["vsync_forzado"] = true
 	i = args.find("--holgura")
 	if i >= 0 and i + 1 < args.size():
 		_simulado["holgura"] = float(args[i + 1])
@@ -66,6 +70,7 @@ func ejecutar():
 		printerr("medir_equipo necesita ventana")
 		quit(1)
 		return
+	var forzado: bool = _simulado.get("vsync_forzado", false)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var sin := await cargar(false)
 	var e = j.ajustes.equipo
@@ -93,6 +98,9 @@ func ejecutar():
 	verificar(j.vista.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "la vista del juego vuelve a dibujar")
 	verificar(e._banco == null and e.find_children("*", "SubViewport", true, false).is_empty(), "no queda el banco")
 	verificar(DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_DISABLED, "el vsync queda como estaba")
+	if forzado:
+		print("  cuadro clavado en %.2f ms" % e._periodo)
+		verificar(e._periodo > 0.0 and e.datos.perfil == e.por_nombre(e.datos), "clavado al refresco cuenta como pasar")
 	verificar(Engine.max_fps == 0, "el tope de cuadros queda como estaba")
 	var esperada := Vector2i((e.RESOLUCION * e.fraccion()).round())
 	verificar(j.vista.size == esperada, "la vista queda con el perfil elegido: %s" % j.vista.size)

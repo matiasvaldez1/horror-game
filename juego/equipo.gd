@@ -116,6 +116,8 @@ const MEJORA_PERFIL := .1
 const DESCARTE := 3
 const MUESTRAS := 24
 const PASO_US := 250000
+## Una mediana a menos de esta fracción del refresco de la pantalla está clavada por el vsync (corregir()).
+const CLAVADO := .06
 ## Lo que puede durar toda la medición (microsegundos) y lo mínimo que se mide un perfil ya empezado.
 const LIMITE_US := 1500000
 const MINIMO_US := 150000
@@ -190,6 +192,7 @@ var _banco: SubViewport
 var _limite := 0
 var _previo := {}
 var _avisado := Vector2i.ZERO
+var _periodo := 0.0
 
 
 func montar(ajustes) -> void:
@@ -378,7 +381,7 @@ func detectar(carga = null) -> void:
 	var r: Dictionary
 	if puede_medir():
 		var t0 := Time.get_ticks_usec()
-		_abrir_banco(carga)
+		await _abrir_banco(carga)
 		r = await elegir(maquina, _medir_perfil)
 		_cerrar_banco()
 		_aplicar_decision(r, maquina)
@@ -684,12 +687,13 @@ func _abrir_banco(carga) -> void:
 		"modo": j.vista.render_target_update_mode,
 	}
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	Engine.max_fps = 0
+	# `vsync_forzado` en la meta de prueba clava el cuadro en 60 por segundo, como un controlador que no
+	# deja sacar la sincronización vertical en una pantalla de 60 Hz.
+	Engine.max_fps = 60 if _simulado.get("vsync_forzado", false) else 0
 	if carga:
 		carga.avance(.99)
 	_banco = SubViewport.new()
 	_banco.world_3d = j.vista.find_world_3d()
-	_banco.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var cam := Camera3D.new()
 	_banco.add_child(cam)
 	add_child(_banco)
@@ -704,6 +708,9 @@ func _abrir_banco(carga) -> void:
 		cam.look_at_from_position(BANCO[0], BANCO[1])
 	cam.current = true
 	j.vista.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_banco.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	await _calibrar()
+	_banco.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_limite = Time.get_ticks_usec() + LIMITE_US
 
 
@@ -714,6 +721,36 @@ func _cerrar_banco() -> void:
 	a.valores.calidad = _previo.calidad
 	Engine.max_fps = _previo.fps
 	DisplayServer.window_set_vsync_mode(_previo.vsync)
+
+
+## Si el controlador fuerza la sincronización vertical, la medición queda clavada en el refresco de la
+## pantalla y no dice cuánto tarda el cuadro: sólo que llega. Con 60 Hz o más eso cuenta como pasar justo
+## (sin sobra: no se prueba el perfil de arriba) en vez de mandar a un equipo rápido al perfil más bajo.
+## `periodo` son los milisegundos de un refresco, o cero si el cuadro corre suelto (_calibrar()).
+func corregir(ms: float, periodo: float) -> float:
+	if periodo <= 0.0 or periodo > 17.6:
+		return ms
+	return minf(ms, holgura) if absf(ms - periodo) < periodo * CLAVADO else ms
+
+
+## Unos cuadros sin nada 3D que dibujar: si igual duran un refresco entero, el vsync está forzado.
+func _calibrar() -> void:
+	_periodo = 0.0
+	var refresco := 60.0 if _simulado.get("vsync_forzado", false) else DisplayServer.screen_get_refresh_rate()
+	if refresco <= 0.0:
+		return
+	var arbol := get_tree()
+	var tiempos := PackedFloat64Array()
+	var antes := Time.get_ticks_usec()
+	for i in DESCARTE + 5:
+		await arbol.process_frame
+		var ahora := Time.get_ticks_usec()
+		if i >= DESCARTE:
+			tiempos.append((ahora - antes) / 1000.0)
+		antes = ahora
+	tiempos.sort()
+	if tiempos[tiempos.size() / 2] > 1000.0 / refresco * (1.0 - CLAVADO):
+		_periodo = 1000.0 / refresco
 
 
 ## Milisegundos por cuadro (mediana) de la vista pesada con un perfil. Negativo: no quedó tiempo o la
@@ -742,7 +779,7 @@ func _medir_perfil(nombre: String) -> float:
 	if Engine.get_frames_drawn() - dibujados < tiempos.size() - 1:
 		return -1.0
 	tiempos.sort()
-	return tiempos[tiempos.size() / 2]
+	return corregir(tiempos[tiempos.size() / 2], _periodo)
 
 
 ## La calidad da una vuelta más larga que las demás: Automática, Alta, Media, Baja.
