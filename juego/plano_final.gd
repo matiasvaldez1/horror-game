@@ -104,6 +104,7 @@ const ALBA := {
 ## El patrullero, estacionado en el playón, de trompa a la casa de enfrente.
 const MOVIL := Vector3(-8.5, 0, -7.5)
 const MOVIL_MIRA := Vector3(-55.0, 0, -36.0)
+const MOVIL_GUARDADO := Vector3(-8.5, -60.0, -7.5)
 ## El resplandor azul, entre los troncos, del lado de la estación visto desde el claro.
 const RESPLANDOR := Vector3(-2.2, 1.6, 31.2)
 ## El auto gris en la ruta, de noche: de dónde a dónde va durante el plano, por la mano que va al oeste.
@@ -164,7 +165,8 @@ func _armar():
 	movil = Autos.armar(g, "movil", j.playa._cristal())
 	movil.name = "Patrullero"
 	add_child(movil)
-	movil.position = MOVIL
+	# Guardado lejos del playón: sus piezas no entran al espejo de los charcos ni a ninguna cuenta.
+	movil.position = MOVIL_GUARDADO
 	var rumbo: Vector3 = MOVIL_MIRA - MOVIL
 	movil.rotation.y = atan2(-rumbo.x, -rumbo.z)
 	movil.get_node("Casco").collision_layer = 0
@@ -237,6 +239,12 @@ func _armar():
 	nokio.hide()
 	_cosas.hide()
 	g.precalentar(_pantalla.material_override, _pantalla.mesh)
+
+
+## El patrullero en el playón (el amanecer de ENTREGARSE) o guardado.
+func poner_movil(valor: bool):
+	movil.position = MOVIL if valor else MOVIL_GUARDADO
+	movil.visible = valor
 
 
 ## Muestra u oculta lo que hay adentro del auto gris (los finales) y le abre la puerta.

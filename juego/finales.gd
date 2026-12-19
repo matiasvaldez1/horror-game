@@ -594,7 +594,7 @@ func _vestir(id: String):
 			d.luz.aspecto("atardecer", 0.0)
 			j.clima.forzar("calma", 120.0)
 			d.h.fijar_hora("07:52")
-			j.plano_final.movil.show()
+			j.plano_final.poner_movil(true)
 			n.position = j.plano_final.MOVIL
 			var hacia: Vector3 = j.plano_final.MOVIL_MIRA - j.plano_final.MOVIL
 			var marco: Transform3D = j.plano_final.movil.global_transform
@@ -645,7 +645,7 @@ func _desvestir():
 	if not _puesta:
 		return
 	_puesta = false
-	j.plano_final.movil.hide()
+	j.plano_final.poner_movil(false)
 	j.plano_final.resplandor.hide()
 	j.plano_final.cosas_del_auto(false)
 	j.gente.ocultar("don_oscar")
