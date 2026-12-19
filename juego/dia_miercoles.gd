@@ -593,7 +593,13 @@ func cierre() -> Array:
 		"miro":
 			claves.append(_c("cierre.miercoles_miro", Copy.t("cierre.miercoles_miro")))
 		_:
-			claves.append(_c("cierre.miercoles_no_miro", Copy.t("cierre.miercoles_no_miro")))
+			# No hacer nada es no mirar, pero lo que vio en pantalla no se niega.
+			if x.get("mie_pala_mano", false):
+				claves.append(_c("cierre.miercoles_pala_mano", Copy.t("cierre.miercoles_pala_mano")))
+			elif x.get("mie_vio_pala", false):
+				claves.append(_c("cierre.miercoles_vio_pala", Copy.t("cierre.miercoles_vio_pala")))
+			else:
+				claves.append(_c("cierre.miercoles_no_miro", Copy.t("cierre.miercoles_no_miro")))
 	if x.get("mie_julian", false):
 		claves.append(_c("cierre.miercoles_julian", Copy.t("cierre.miercoles_julian")))
 	return claves.filter(func(clave): return clave != "")
@@ -1756,6 +1762,7 @@ func _baul():
 	if not _e.has("pala") and is_instance_valid(j.blanco):
 		if str(j.blanco.get_meta("id", "")) in ["baul", "pala"] and j.cosas_nico.baul_estado() != "cerrado":
 			_e["pala"] = true
+			_x()["mie_vio_pala"] = true
 			_aviso(Copy.t("miercoles.baul_pala"), 4.5)
 
 
@@ -1769,6 +1776,7 @@ func _baul_usado(estado: String):
 func _pala_agarrada():
 	if not _mio("mie_noche", "baul"):
 		return
+	_x()["mie_pala_mano"] = true
 	_aviso(Copy.t("miercoles.nico_diez"), 4.5)
 	d.objetivo("tapar", false)
 

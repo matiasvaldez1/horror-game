@@ -416,7 +416,8 @@ func cerro(valor: String, clave: String):
 	ver(d.decision("tapar") == valor, "tapar = %s (%s)" % [valor, d.decision("tapar")])
 	var claves: Array = dia.cierre()
 	ver(clave in claves, "el cierre dice %s: %s" % [clave, str(claves)])
-	for otra in ["cierre.miercoles_tapo", "cierre.miercoles_miro", "cierre.miercoles_no_miro"]:
+	var otras := ["cierre.miercoles_tapo", "cierre.miercoles_miro", "cierre.miercoles_no_miro"]
+	for otra in otras + ["cierre.miercoles_vio_pala", "cierre.miercoles_pala_mano"]:
 		ver(otra == clave or not otra in claves, "y no dice " + otra)
 
 
@@ -483,6 +484,25 @@ func tapar():
 	ver(j.ui.modo == "", "antes de los 240 s sigue ahí")
 	pasar(3.0)
 	cerro("no_miro", "cierre.miercoles_no_miro")
+	# Mirar sin tocar: apuntarle al baúl entreabierto ya es ver la pala. No miró, pero no dice «No miré.».
+	al_baul()
+	j.blanco = j.cosas_nico._area_baul
+	pasar(.3)
+	ver(aviso() == Copy.t("miercoles.baul_pala"), "«La pala del galpón del abuelo.»")
+	for id in j.tareas.faltan_cierre():
+		j.tareas._resolver_renglon(id)
+	usar("auto_nico")
+	cerro("no_miro", "cierre.miercoles_vio_pala")
+	# La tuvo en la mano y subió al auto con ella: tampoco.
+	al_baul()
+	usar("baul")
+	j.objetos.agarrar(j.cosas_nico.pala_cuerpo)
+	pasar(.3)
+	ver(d.paso == "tapar", "con la pala, el paso de tapar")
+	for id in j.tareas.faltan_cierre():
+		j.tareas._resolver_renglon(id)
+	usar("auto_nico")
+	cerro("no_miro", "cierre.miercoles_pala_mano")
 
 
 # --- 5. El mate: las cuatro salidas de «sergio» -------------------------------------

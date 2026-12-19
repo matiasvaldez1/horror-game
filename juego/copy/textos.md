@@ -1987,6 +1987,14 @@ No volví. La pala quedó en el baúl.
 `cierre.miercoles_no_miro`
 El baúl quedó entreabierto. No miré.
 
+`cierre.miercoles_vio_pala`
+> Le apuntó al baúl entreabierto (pensó «La pala del galpón del abuelo.») y no hizo nada más: lo vio, no lo tocó.
+El baúl quedó entreabierto. Vi la pala y no la toqué.
+
+`cierre.miercoles_pala_mano`
+> Agarró la pala y no la usó ni la dejó: no volvió al claro.
+Agarré la pala. No volví.
+
 `cierre.miercoles_clienta`
 > Verbos de percepción, sin sustantivo: no es «una mujer».
 Pidió el baño. Dijo que era un minuto. El baño estaba con llave.

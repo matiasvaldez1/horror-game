@@ -65,7 +65,7 @@ Textos del pueblo y del modo Explorar que vienen de versiones anteriores y no no
 | `nico.ahora_no` | Nico | guion | Ahora no. | El único «Ahora no.» de interfaz: la fila de Cami y «Llamar *555». |
 | `prologo.lugar` | otro personaje | paquete | Ruta Nacional 8, km 662  ·  El Tala, Córdoba |  |
 
-### cierre.* (40)
+### cierre.* (42)
 
 | Clave | Quién | Origen | Texto | Nota |
 |---|---|---|---|---|
@@ -82,7 +82,9 @@ Textos del pueblo y del modo Explorar que vienen de versiones anteriores y no no
 | `cierre.miercoles_pasos` | Nico | guion | Atrás mío había pasos. El perro los oyó antes que yo. | Sin sujeto: no dice «alguien». |
 | `cierre.miercoles_tapo` | Nico | guion | Volví con la pala. Diez minutos. Me sacaron una foto. |  |
 | `cierre.miercoles_miro` | Nico | guion | No volví. La pala quedó en el baúl. |  |
-| `cierre.miercoles_no_miro` | Nico | guion | El baúl quedó entreabierto. No miré. |  |
+| `cierre.miercoles_no_miro` | Nico | guion | El baúl quedó entreabierto. No miré. | Sólo si nunca le apuntó al baúl abierto ni agarró la pala. |
+| `cierre.miercoles_vio_pala` | Nico | corrección | El baúl quedó entreabierto. Vi la pala y no la toqué. | Le apuntó (pensó «La pala del galpón del abuelo.») y subió al auto: «No miré.» negaba lo que vio. |
+| `cierre.miercoles_pala_mano` | Nico | corrección | Agarré la pala. No volví. | La tuvo en la mano y no tapó ni la dejó. |
 | `cierre.miercoles_clienta` | Nico | guion | Pidió el baño. Dijo que era un minuto. El baño estaba con llave. | Verbos de ella sin sustantivo. «Dijo que era un minuto» es cita indirecta. |
 | `cierre.miercoles_julian` | Nico | guion | Mi vieja le dijo a Julián que estoy en Córdoba. /  / Julián no es amigo mío. |  |
 | `cierre.jueves` | Nico | guion | Se cortó la luz. Arranqué el generador al tercer tirón. /  / La llave del pilar estaba baja. Sola no se baja. |  |
