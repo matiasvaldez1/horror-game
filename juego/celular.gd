@@ -1136,8 +1136,9 @@ func llamar(quien: String):
 func _sonar_julian():
 	var donde := JULIAN_ESPERA
 	var actores: Dictionary = j.gente.get("_actores") if j.gente.get("_actores") is Dictionary else {}
-	if actores.has("julian") and actores.julian.raiz.visible:
-		donde = actores.julian.raiz.global_position + Vector3.UP * 1.0
+	# Julián es el actor «hombre» (personas.gd): suena donde esté parado, no en la banquina.
+	if actores.has("hombre") and actores.hombre.raiz.visible:
+		donde = actores.hombre.raiz.global_position + Vector3.UP * 1.0
 	d.datos.sab_llamo_julian = true
 	j.sonido.play_fx("tono_julian", donde)
 	j.hud.rotular("celular", donde)
