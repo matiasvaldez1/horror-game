@@ -345,15 +345,16 @@ func dejar(id: String, camino: Array = []):
 	if not EVENTOS.has(id):
 		push_error("Acecho: no hay rastro " + id)
 		return
-	var hechos := _anotados()
-	var nuevo := not hechos.has(id)
-	hechos[id] = 1
+	_anotados()[id] = 1
 	if id == "pisadas_sendero" and not camino.is_empty():
 		_datos()["acecho_camino"] = camino
 	_mostrar(id)
-	if nuevo and j.sustos and j.desvio and j.desvio.activo:
+	if not (j.desvio and j.desvio.activo):
+		return
+	# El registro anota una sola vez (y guarda); si ya estaba, se guarda acá lo que cambió del mundo.
+	if j.sustos and not j.sustos.hecho(id):
 		j.sustos.anotar(id, "real")
-	elif j.desvio:
+	else:
 		j.desvio.guardar()
 
 
@@ -364,7 +365,7 @@ func retirar(id: String):
 		return
 	hechos[id] = 2
 	_mostrar(id)
-	if j.desvio:
+	if j.desvio and j.desvio.activo:
 		j.desvio.guardar()
 
 
