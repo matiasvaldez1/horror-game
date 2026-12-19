@@ -97,6 +97,9 @@ func label(
 	n.position = pos
 	n.rotation.y = yaw
 	n.double_sided = false
+	# Lo pintado recibe la luz como todo: en el apagón no queda flotando en el negro. Los dígitos de siete
+	# segmentos son luz propia; las otras pantallas lo dicen al crearse (shaded = false).
+	n.shaded = font != visor
 	n.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	parent.add_child(n)
 	ancho(n, width)

@@ -234,6 +234,7 @@ func _armar():
 	_pantalla = g.box(nokio, Vector3(0, .0095, -.02), Vector3(.034, .002, .03), "#bad093", false, 2.2)
 	_llama = g.label(nokio, Copy.t("final.h_llamando"), Vector3(0, .0112, -.02), .027, "#182923")
 	_llama.rotation.x = -PI / 2
+	_llama.shaded = false
 	_llama.hide()
 	_pantalla.hide()
 	nokio.hide()

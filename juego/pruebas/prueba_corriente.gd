@@ -48,6 +48,7 @@ func mundo() -> Dictionary:
 		"luz_heladera": not heladeras.is_empty() and heladeras.all(func(l): return l.visible),
 		"radio": not j.sonido.radio.sin_red,
 		"monitor": not j.local.sin_red,
+		"led_visor": j.local._led.visible and j.local.visor.visible,
 		"gomeria": not j.gomeria.sin_red,
 		"ventanas": not j.afueras.caserio.sin_red,
 		"alumbrado": j.afueras.luz_red,
@@ -80,6 +81,7 @@ func fila(estado: String, m: Dictionary, salon: String, cuartos: bool, playon: b
 	ver(m.marquesina == playon and m.columnas == playon and m.playon_apagado == (not playon), "%s: playón" % estado)
 	ver(c.hay("playon") == playon and c.hay("totem") == playon, "%s: hay() de playón y tótem" % estado)
 	ver(m.heladera == aparatos and m.radio == aparatos and m.monitor == aparatos, "%s: aparatos %s" % [estado, m])
+	ver(m.led_visor == aparatos, "%s: la luz del monitor y el visor de la caja siguen a los aparatos" % estado)
 	ver(m.luz_heladera == aparatos and c.hay("aparatos") == aparatos, "%s: la luz de las heladeras" % estado)
 	ver(m.ventanas == pueblo and is_equal_approx(m.alumbrado, 1.0 if pueblo else 0.0), "%s: pueblo %s" % [estado, m])
 	ver(
@@ -94,6 +96,15 @@ func probar():
 	soltar_pantallas()
 	c = j.corriente
 	c.cambio.connect(func(estado): cambios.append(estado))
+	# Lo pintado recibe la luz: sin corriente no queda flotando en el negro. Sólo los dígitos de siete
+	# segmentos, el neón y las pantallas son luz propia.
+	var propios: Array = [j.local.visor, j.local._rotulo_cam]
+	var sueltos := []
+	for raiz in [j.edificio, j.local, j.playa, j.tareas, j.utileria]:
+		for l: Label3D in raiz.find_children("*", "Label3D", true, false):
+			if not l.shaded and l.font != j.g.visor and not l in propios:
+				sueltos.append(l.text)
+	ver(sueltos.is_empty(), "carteles que brillan solos: %s" % str(sueltos))
 	var luz = d.luz
 	var clima = j.clima
 	# De noche cerrada, con todo prendido: la marquesina por la hora y cada tecla arriba.

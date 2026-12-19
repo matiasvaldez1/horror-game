@@ -148,10 +148,11 @@ func build(helper):
 		"foco": luz_aplique, "tubo": aplique, "energia": luz_aplique.light_energy, "material": aplique.material_override
 	}
 	g.light(self, Vector3(8.9, 2.42, 2.1), "#ffaf60", 1.1, 3.9)
-	# Aplique sobre la chapa: caja contra el dintel y visera sobre el vidrio ámbar.
-	g.box(self, Vector3(8.663, 2.83, 2.1), Vector3(.084, .21, .29), "#454740")
-	g.box(self, Vector3(8.762, 2.922, 2.1), Vector3(.24, .038, .32), "#384039")
-	g.box(self, Vector3(8.76, 2.83, 2.1), Vector3(.18, .15, .23), "#ffd281", false, 1.6)
+	# Aplique sobre la chapa, por encima del esténcil (que llega a 2,75): caja contra el dintel y visera
+	# sobre el vidrio ámbar.
+	g.box(self, Vector3(8.663, 2.9, 2.1), Vector3(.084, .21, .29), "#454740")
+	g.box(self, Vector3(8.762, 2.992, 2.1), Vector3(.24, .038, .32), "#384039")
+	g.box(self, Vector3(8.76, 2.9, 2.1), Vector3(.18, .15, .23), "#ffd281", false, 1.6)
 	_bano_gastado()
 	_deposito_gastado()
 	_vidriera_gastada()
@@ -221,7 +222,8 @@ func frente():
 			bordes[borde] = true
 			g.box(self, Vector3(borde, 1.44, -4), Vector3(.065, 2.14, .13), MARCO)
 	# La ventanilla de la noche va en el paño de la derecha de la puerta, del lado del freezer.
-	g.label(self, Copy.t("cartel.ventanilla"), Vector3(VENTANILLA_X, 1.03, -3.945), .84, "#f2d4af")
+	# Pintado del lado de afuera: es para el que llega de noche al playón.
+	g.label(self, Copy.t("cartel.ventanilla"), Vector3(VENTANILLA_X, 1.03, -4.04), .84, "#f2d4af", PI)
 	g.box(self, Vector3(VENTANILLA_X, .92, -4), Vector3(1.34, .06, .45), MARCO)
 	g.action(
 		self,

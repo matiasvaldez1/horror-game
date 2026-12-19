@@ -12,6 +12,9 @@ var vistas_camara := {}
 ## La pantalla del monitor y si los aparatos están sin corriente (lo avisa la corriente).
 var _pantalla: MeshInstance3D
 var sin_red := false
+## Lo que se apaga con la pantalla del monitor (la luz de encendido y el rótulo de la cámara).
+var _led: MeshInstance3D
+var _rotulo_cam: Label3D
 var cinta_crt
 var _senal: ShaderMaterial
 var _grabando := false
@@ -446,6 +449,7 @@ func _register() -> void:
 	_rb(-0.47, 1.371, 2.073, 0.484, 0.142, 0.023, "#172119")
 	# El ancho sale del importe más largo; el ticket y el surtidor lo dicen en pesos de 2006.
 	visor = g.label(self, "30,00", _rp(-0.43, 1.374, 2.089), 0.36 * CAJA_ESCALA, "#adfc58")
+	visor.shaded = false
 	_rb(-0.441, 1.208, 2.3, 0.535, 0.04, 0.327, "#544c39").rotation.x = 0.31
 	for j in 5:
 		for i in 8:
@@ -498,7 +502,7 @@ func _monitor() -> void:
 	g.box(base, Vector3(0, .3155, 0), Vector3(0.724, 0.58, 0.516), "#302f30", true)
 	g.box(base, Vector3(0, .0235, 0), Vector3(0.611, 0.047, 0.471), "#19191a", true)
 	g.box(base, Vector3(0, .3425, .265), Vector3(0.632, 0.45, 0.033), "#171b1b")
-	g.box(base, Vector3(.3, .0735, .268), Vector3(0.031, 0.019, 0.013), "#81de47", false, 0.7)
+	_led = g.box(base, Vector3(.3, .0735, .268), Vector3(0.031, 0.019, 0.013), "#81de47", false, 0.7)
 	for i in 5:
 		g.box(base, Vector3(.066 + i * 0.041, .0715, .264), Vector3(0.027, 0.028, 0.024), "#57554e")
 	g.label(base, Copy.t("cartel.texvision"), Vector3(-.212, .0725, .267), 0.172)
@@ -1204,6 +1208,10 @@ func _corriente_monitor(hay: bool) -> void:
 	sin_red = not hay
 	if _pantalla and _senal:
 		_pantalla.material_override = _senal if hay else g.material("#0b0d0c")
+	# Con la pantalla negra se apagan también lo que se dibuja encima, la luz de encendido y el visor de la caja.
+	for n in [_rotulo_cam, _led, visor]:
+		if is_instance_valid(n):
+			n.visible = hay
 
 
 func _connect_feed(screen: MeshInstance3D) -> void:
@@ -1239,7 +1247,9 @@ void fragment() {
 	_senal = mat
 	senal(_crt.get_texture())
 	screen.material_override = mat
-	g.label(screen.get_parent(), Copy.t("cartel.cam_02"), Vector3(-.216, .5065, .3), 0.102, "#bcddd4")
+	_rotulo_cam = g.label(screen.get_parent(), Copy.t("cartel.cam_02"), Vector3(-.216, .5065, .3), 0.102, "#bcddd4")
+	_rotulo_cam.shaded = false
+	_rotulo_cam.visible = not sin_red
 
 
 func senal(textura: Texture2D):

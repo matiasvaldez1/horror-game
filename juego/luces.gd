@@ -328,6 +328,7 @@ func _tubo_texto(txt: String, pos: Vector3, ancho: float, color: Color) -> Label
 	l.font = g.mano
 	g.ancho(l, ancho)
 	l.modulate = color
+	l.shaded = false
 	l.double_sided = true
 	# El vidrio del tubo: un contorno tenue del mismo color, que con el glow hace el halo.
 	l.outline_size = 10

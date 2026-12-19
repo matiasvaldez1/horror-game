@@ -254,6 +254,7 @@ func _armar_celular():
 	g.fundir(celular)
 	_pantalla = g.label(celular, Copy.t("cosas.celular_cami.pantalla"), Vector3(0, .0128, .012), .022, "#b9f2c4")
 	_pantalla.rotation.x = -PI / 2
+	_pantalla.shaded = false
 	_pantalla.hide()
 
 
