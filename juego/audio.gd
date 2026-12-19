@@ -1,5 +1,6 @@
 extends Node
-## Generadores de WAV en herramientas/sonidos.mjs, herramientas/sonidos28.py y los sonidos_*.py.
+## Generadores de WAV en herramientas/sonidos.mjs, herramientas/sonidos28.py, herramientas/sonidos40.py y los
+## sonidos_*.py.
 ## Keep this node in the same viewport as Nico's camera for positional audio.
 
 var paisaje := preload("res://paisaje.gd").new()

@@ -8,7 +8,7 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 - **Todo se construye por código**, sin escenas armadas en el editor. Los helpers están en `juego/taller.gd`: `g.box`, `g.cyl`, `g.label`, `g.light`, `g.action` (un Area3D en la capa 2 y el grupo `interactivos`, con meta `id` y `prompt`).
 - Estilo GDScript del repo: indentar con tabs, tipos explícitos cuando la inferencia falla (`var x:MeshInstance3D = g.box(...)`) y nombres cortos en castellano.
 - Respetar el estilo existente antes de escribir algo nuevo.
-- Sonidos: se sintetizan en `herramientas/sonidos.mjs` con `node herramientas/sonidos.mjs` y se registran en `GAIN` y `RADIOS` de `juego/audio.gd`.
+- Sonidos: se sintetizan en `herramientas/sonidos.mjs` con `node herramientas/sonidos.mjs` y se registran en `GAIN` y `RADIOS` de `juego/audio.gd`. Los de la 4.0 salen de `python3 herramientas/sonidos40.py [id ...]`. Un sonido que todavía no existe se pide con `j.sonido.marcador(id)` y suena como un pip hasta que llegue el WAV.
 - Caras: `herramientas/pintar_caras.py` pinta los retratos y `herramientas/caras.py` los alinea a `juego/caras/<id>.png`.
 - Mensajes de commit: en minúscula, en una sola línea.
 
@@ -51,7 +51,7 @@ Ejecutar `python3 herramientas/verificar_demo.py`. Para los finales y los saltos
 perl -e 'alarm shift; exec @ARGV' 400 "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd -- --presupuesto --csv /tmp/rendimiento.csv
 ```
 
-Sale con código 1 si una vista pasa sus topes (`PRESUPUESTO`: p95, llamadas de dibujo y peor cuadro), si un tirón pasa `TIRON_MAX` o si el peor cuadro del segundo que sigue a una de las 21 etapas pasa `ETAPA_MAX`. Barre las etapas desde una carga limpia (lo que compila un sombreador en pleno juego aparece ahí) y después mide las vistas sobre un turno recargado. `--calidad Baja` (o `--msaa 0 --escala .75`) simula un equipo modesto. Usa un `ajustes.cfg` propio. Guardá el CSV de cada versión para comparar.
+Sale con código 1 si una vista pasa sus topes (`PRESUPUESTO`: p95, llamadas de dibujo y peor cuadro), si un tirón pasa `TIRON_MAX` o si el peor cuadro del segundo que sigue a una de las 21 etapas pasa `ETAPA_MAX`. La carga de un día (la marca `carga_dia` del árbol, que pone `dias._abrir_dia()`) se mide aparte contra `CARGA_DIA_MAX`. Barre las etapas desde una carga limpia (lo que compila un sombreador en pleno juego aparece ahí) y después mide las vistas sobre un turno recargado. `--calidad Baja` (o `--msaa 0 --escala .75`) simula un equipo modesto. Usa un `ajustes.cfg` propio. Guardá el CSV de cada versión para comparar.
 
 Un material que aparece recién en pleno juego (no está en el árbol al cargar, ni siquiera oculto) se anota al crearlo con `g.precalentar(material)` (y la malla si es una MultiMesh): `turno.precalentar()` lo dibuja durante la carga junto con todo lo demás.
 

@@ -29,10 +29,13 @@ Seguí la [guía de exportación desde Windows o macOS](windows/Desarrollo.md#re
 - [Arranque](../juego/inicio.gd) · [Montaje de la estación](../juego/turno.gd) · [El Desvío](../juego/desvio.gd) · [Menú, diálogos y reloj](../juego/episodio.gd)
 - [Rendimiento, carga y diagnóstico en Windows](Rendimiento.md)
 - [Pruebas de El Desvío](Pruebas.md) **(spoilers)**
+- 4.0: [línea de base de rendimiento y costo de las linternas](auditorias/4.0/BASE.md) · [persecución en gris, prototipo y veredicto](auditorias/4.0/GRIS.md) **(spoilers)**
 
 ## Sonidos de la 2.8
 
 Los WAV están incluidos. Para rehacer el paisaje, ejecutá `python3 herramientas/sonidos28.py` desde la raíz (los sonidos de la portada y de los menús se rehacen con `python3 herramientas/sonidos_menu.py`). El pregón y la bocina se regeneran con `python3 herramientas/pregon.py` y requieren FFmpeg en el PATH y el paquete de Python `espeakng-loader`. La frase del parlante está en ese generador. Después de regenerar, volvé a importar el proyecto antes de exportarlo.
+
+Los 35 sonidos de la 4.0 (generador, linterna, tele, teléfono, tranqueras, forcejeo, viento norte) salen de `python3 herramientas/sonidos40.py [id ...]`; cada uno tiene su semilla, así que rehacer uno no mueve los demás.
 
 ## Menús de la 3.0
 
