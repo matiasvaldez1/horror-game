@@ -5,6 +5,7 @@ extends SceneTree
 var j
 var salida := "/tmp"
 var prefijo := ""
+const Arnes = preload("res://pruebas/arnes.gd")
 const GENTE := ["sergio", "mariana", "mariana:empapada", "hombre", "vec_peaton", "cliente"]
 const NOMBRES := {
 	"cliente": "camionero",
@@ -47,7 +48,11 @@ func ejecutar():
 		await process_frame
 	await process_frame
 	j = current_scene
-	j.ui.aceptada.emit(j.ui.opciones.find("Explorar la estación"))
+	# Dentro de la campaña, en ensayo: la gente del pueblo (doña Irma) se monta ahí.
+	await Arnes.campana(j, false, true)
+	Arnes.aquietar(j, ["elenco", "vidrio", "vida", "luz"])
+	# La calle maneja a su gente en cada cuadro: acá la pone y la saca esta herramienta.
+	j.desvio.vida.calle.set_process(false)
 	while j.carga:
 		await process_frame
 	await create_timer(1.0).timeout

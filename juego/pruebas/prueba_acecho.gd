@@ -35,7 +35,10 @@ func probar():
 	contrato()
 	await enfrente()
 	rastros()
-	await guardar_y_retomar()
+	# Con ventana sólo interesa el tirón de la guiñada y del flash: la retoma (que vuelve a cargar la
+	# estación entera) se comprueba sin ventana.
+	if DisplayServer.get_name() == "headless":
+		await guardar_y_retomar()
 	await guinada_y_flash()
 	d.detener()
 	await j.apagar_audio_de_prueba()
@@ -101,12 +104,13 @@ func enfrente():
 	var lente: Camera3D = j.local.vistas_camara.CamaraPlaya.get_child(0)
 	var punto := Acecho.ENFRENTE + Vector3.UP
 	ver(lente.is_position_behind(punto) or not lente.is_position_in_frustum(punto), "no sale en el monitor")
-	# Mirarlo desde la puerta suma: el día sabe cuánto hace que Nico lo mira.
-	j.nico.position = Vector3(-6, 0, 3.6)
+	# Mirarlo de lejos suma: el día sabe cuánto hace que Nico lo mira.
+	j.nico.position = Vector3(-9, 0, 2.5)
 	mirar(punto)
 	await physics_frame
+	mirar(punto)
 	var distancia: float = j.nico.position.distance_to(Acecho.ENFRENTE)
-	ver(distancia > Acecho.HUYE, "desde el fondo del salón no lo espanta: %.1f m" % distancia)
+	ver(distancia > Acecho.HUYE, "desde el costado del shop no lo espanta: %.1f m" % distancia)
 	correr(3.0)
 	ver(a.mirado > 2.0, "cuenta lo que Nico lo mira: %.1f s" % a.mirado)
 	mirar(Vector3(-6, 1.5, 30))
@@ -242,7 +246,9 @@ func guinada_y_flash():
 		ver(peor < 60.0, "la guiñada no deja un tirón: %.1f ms" % peor)
 		print("ACECHO | guiñada, peor cuadro %.1f ms" % peor)
 	a.reponer(d.datos)
-	# El flash: la luz que ya estaba, una décima de segundo, y la foto queda anotada.
+	# El flash: la luz que ya estaba, una décima de segundo, y la foto queda anotada. De noche, en la
+	# tranquerita, con Nico volviendo del monte.
+	d.ir("mie_noche", true)
 	d.datos.acecho.erase("flash")
 	var punto := Vector3(6.0, 1.5, 12.0)
 	j.nico.position = Vector3(6, 0, 9.5)
@@ -250,6 +256,27 @@ func guinada_y_flash():
 	if con_ventana:
 		for i in 10:
 			await process_frame
+	# Se prepara antes: la misma luz, sin que se vea, abriendo el alcance de a poco.
+	t = Time.get_ticks_usec()
+	peor = 0.0
+	a.preparar_flash(punto)
+	ver(a._luz.visible and a._luz.light_energy < .01 and a._luz.omni_range < 1.0, "se prepara sin que se note")
+	var alcances := []
+	for i in Acecho.PREPARA + 4:
+		if con_ventana:
+			await process_frame
+			peor = maxf(peor, (Time.get_ticks_usec() - t) / 1000.0)
+			t = Time.get_ticks_usec()
+		a.avanzar(DT)
+		if a._luz.visible:
+			alcances.append(a._luz.omni_range)
+	ver(alcances.size() >= Acecho.PREPARA - 1 and alcances[-1] > alcances[0] * 8.0, "abre el alcance de a poco")
+	ver(not a._luz.visible, "y queda apagada")
+	ver(is_equal_approx(a._luz.light_energy, Acecho.FLASH_ENERGIA), "con su energía de siempre para el destello")
+	ver(not a.rastro("flash"), "preparar no es sacar la foto")
+	if con_ventana:
+		ver(peor < 60.0, "preparar el flash no deja un tirón: %.1f ms" % peor)
+		print("ACECHO | preparar el flash, peor cuadro %.1f ms" % peor)
 	t = Time.get_ticks_usec()
 	peor = 0.0
 	a.flash(punto)

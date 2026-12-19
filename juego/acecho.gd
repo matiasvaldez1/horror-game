@@ -7,6 +7,7 @@ extends Node3D
 ##   banquina(valor)        el auto enfrente, del otro lado de la ruta, con la brasa de un cigarrillo; si Nico
 ##                          cruza, arranca sin luces y deja las huellas y la colilla
 ##   guinada()              las ópticas se encienden dos veces (material emisivo: no suma una luz)
+##   preparar_flash(punto)  lo que el destello va a alumbrar se prepara antes, de a poco y sin que se vea
 ##   flash(punto)           un destello de cámara de 0,1 s
 ##   dejar(id, camino)      pone el rastro en el mundo y lo anota; rastro(id) dice si está
 ##   retirar(id)            Nico se lo llevó o lo arrancó: deja de estar en el mundo
@@ -46,6 +47,12 @@ const RONDA := .25
 ## La guiñada: prendido, apagado, prendido (segundos).
 const GUINO := [.18, .22, .18]
 const FLASH := .1
+## El destello es una luz nueva sobre lo que tiene alrededor, y la primera vez que una luz toca un
+## material el motor compila su programa (medido: un cuadro de 119 ms). Por eso se prepara antes: la misma
+## luz, con una energía que no se ve, abre su alcance de a poco en PREPARA cuadros.
+const FLASH_ENERGIA := 9.0
+const FLASH_ALCANCE := 16.0
+const PREPARA := 14
 ## Dónde va cada rastro que es una cosa.
 const BANDEJA := Vector3(1.48, .972, -3.8)
 const COLUMNA := Vector3(3.0, 1.56, -10.735)
@@ -69,6 +76,8 @@ var _ronda := 0.0
 var _guino := -1.0
 var _luz: OmniLight3D
 var _flash_t := 0.0
+## Cuadros que le faltan a la preparación del destello (-1: no se está preparando).
+var _prepara := -1
 var _cosas := {}
 var _pisadas: MultiMeshInstance3D
 
@@ -87,7 +96,7 @@ func montar(juego):
 	_brasa = g.box(_auto, Vector3(-.36, 1.2, -.36), Vector3(.032, .032, .032), "#ff6a1e", false, 6.0)
 	_brasa.hide()
 	_guardar_auto()
-	_luz = g.light(self, Vector3.ZERO, "#f3f6ff", 9.0, 16.0)
+	_luz = g.light(self, Vector3.ZERO, "#f3f6ff", FLASH_ENERGIA, FLASH_ALCANCE)
 	_luz.name = "Flash"
 	_luz.shadow_enabled = false
 	_luz.hide()
@@ -319,10 +328,35 @@ func _seguir_guino(dt: float):
 ## Un destello de cámara en ese punto: una luz que ya estaba en el árbol, prendida una décima de segundo.
 ## Es la foto 3 del sobre del viernes.
 func flash(punto: Vector3):
+	_prepara = -1
 	_luz.global_position = punto
+	_luz.light_energy = FLASH_ENERGIA
+	_luz.omni_range = FLASH_ALCANCE
 	_luz.show()
 	_flash_t = FLASH
 	dejar("flash")
+
+
+## Antes del destello (al entrar al paso, con Nico lejos): la luz en ese punto, sin que se note, abriendo
+## el alcance cuadro a cuadro. Así el destello no compila nada cuando pasa.
+func preparar_flash(punto: Vector3):
+	if _flash_t > 0.0:
+		return
+	_luz.global_position = punto
+	_luz.light_energy = .002
+	_luz.omni_range = .5
+	_luz.show()
+	_prepara = PREPARA
+
+
+func _seguir_prepara():
+	_prepara -= 1
+	if _prepara < 0:
+		_luz.hide()
+		_luz.light_energy = FLASH_ENERGIA
+		_luz.omni_range = FLASH_ALCANCE
+		return
+	_luz.omni_range = lerpf(FLASH_ALCANCE, .5, float(_prepara) / PREPARA)
 
 
 # --- Los rastros -------------------------------------------------------------
@@ -403,6 +437,7 @@ func reponer(datos: Dictionary):
 		_mostrar(id)
 	_luz.hide()
 	_flash_t = 0.0
+	_prepara = -1
 	_guino = -1.0
 	_guardar_auto()
 	if datos.get("acecho_auto", "") == "banquina":
@@ -410,11 +445,13 @@ func reponer(datos: Dictionary):
 
 
 func avanzar(dt: float):
-	if estado == "" and _guino < 0.0 and _flash_t <= 0.0:
+	if estado == "" and _guino < 0.0 and _flash_t <= 0.0 and _prepara < 0:
 		return
 	if j.pausa:
 		return
 	_t += dt
+	if _prepara >= 0:
+		_seguir_prepara()
 	if _flash_t > 0.0:
 		_flash_t -= dt
 		if _flash_t <= 0.0:

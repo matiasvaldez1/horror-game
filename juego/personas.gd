@@ -336,8 +336,8 @@ func build(g):
 	_material.roughness = .91
 	_mojado = _material.duplicate()
 	_mojado.albedo_color = Color(.5, .54, .6)
-	_mojado.roughness = .26
-	_mojado.metallic_specular = .85
+	_mojado.roughness = .32
+	_mojado.metallic_specular = .6
 	for id in ["mariana", "hombre", "sergio", "nico", "cliente"]:
 		var a := Actor.new()
 		_actores[id] = a
@@ -961,7 +961,7 @@ func _ropa(a: Actor, id: String):
 	)
 	p.forma([[.016, ancho - .004, base + .009], [.046, ancho + .002, base + .011]], borde, 10)
 	p.forma([[.536, .061, .063], [.682, .054, .064, .008]], a.piel)
-	p.forma([[.534, .105, .099], [.584, .096, .092]], "#673039" if mujer else "#272929", 10)
+	p.forma([[.534, .105, .099], [.584, .096, .092]], borde if jean else ("#673039" if mujer else "#272929"), 10)
 	if id == "hombre":
 		# Campera de nailon cerrada hasta arriba: cuello alto, cierre claro y dos vivos blancos en el pecho.
 		p.forma([[.55, .101, .096], [.622, .086, .085]], borde, 10)
@@ -977,7 +977,8 @@ func _ropa(a: Actor, id: String):
 			for alto in [.405, .425]:
 				p.frente(d * .1, alto, radio - .002, .12, .009, "#d9dcdf")
 	elif not mujer or jean:
-		var camisa := "#802f33" if mujer else ("#55666c" if id == "sergio" else "#30302c")
+		# Camila, una remera clara: el pañuelo es lo único colorado que lleva.
+		var camisa := "#ddd5c6" if mujer else ("#55666c" if id == "sergio" else "#30302c")
 		if id == "vec_peaton":
 			camisa = "#cbbda6"
 		p.tri(Vector3(-.077, .556, .105), Vector3(.077, .556, .105), Vector3(0, .315, radio + .023), camisa)
@@ -1071,12 +1072,13 @@ func _como_el_jueves(a: Actor):
 				[-.105, .011, .016, .02, d * .074],
 				[-.02, .017, .03, .046, d * .087],
 				[.085, .017, .036, .052, d * .094],
-				[.19, .02, .034, .04, d * .08]
+				[.19, .02, .034, .04, d * .08],
+				[.212, .004, .006, .036, d * .074]
 			],
 			pelo,
 			6
 		)
-	p.forma([[.128, .03, .012, .112, -.05], [.2, .034, .014, .094, -.03]], pelo, 6)
+	p.forma([[.128, .03, .012, .112, -.05], [.2, .034, .014, .094, -.03], [.214, .005, .004, .088, -.026]], pelo, 6)
 	_pieza_variante(p.terminar(a.cabeza, _mojado), "empapada")
 
 
