@@ -8,7 +8,8 @@ extends SceneTree
 ## «resto» de frame_post_draw al cuadro siguiente (física, presentar, eventos). Cuenta también los nodos
 ## que aparecieron. (Los monitores de Performance llegan con un segundo de atraso y Compatibility no
 ## informa las compilaciones: por eso las señales.)
-## Momentos: los 24 saltos del panel F1 (dos pasadas: la segunda muestra lo que ya quedó compilado), la
+## Momentos: los saltos del panel F1 (dos pasadas: la segunda muestra lo que ya quedó compilado; antes de
+## los de cada día se recorren sus ánimos de luz, como detrás de su placa), la
 ## noche en bici con el faro desde el playón hasta la cabina, la tormenta que se arma y el relámpago.
 ## Los cuadros que pasan detrás de la placa de un día (la marca `carga_dia` del árbol, ver
 ## medir_rendimiento.gd) no son tirones: los de más de 50 ms se suman en la columna `carga` y el momento
@@ -31,6 +32,9 @@ var j
 var filas := []
 var csv := ""
 var _ajustes := "user://medir_tirones_%d.cfg" % OS.get_process_id()
+## Ningún momento puede congelar más que esto. Sale con 1 si alguno lo pasa.
+const TIRON_MAX := 60.0
+var sin_dibujar := []
 ## Marcas del cuadro en curso (µs): inicio del proceso, antes y después de dibujar.
 var _proceso := 0
 var _pre := 0
@@ -110,6 +114,8 @@ func momento(nombre: String, accion: Callable, segundos := 1.2) -> Dictionary:
 		"carga": carga,
 	}
 	filas.append(fila)
+	if j.vista.get_camera_3d() != j.nico.cam and j.ui.modo != "plano" and sin_dibujar.size() < 4:
+		sin_dibujar.append("%s: no dibuja la cámara de Nico" % nombre)
 	print(
 		(
 			"  %-26s llamada %6.1f  peor %6.1f ms = juego %6.1f + dibujo %6.1f + resto %6.1f  ≥50ms %d  nodos %+5d"
@@ -159,13 +165,23 @@ func ejecutar():
 		)
 		for i in 10:
 			await process_frame
+		await _pasar_apertura()
 	j.historia.jugar()
 	for i in 10:
 		await process_frame
 	var pasadas := int(_arg("--pasadas", "2"))
 	for p in pasadas:
 		print("  pasada %d" % (p + 1))
+		var dia_en_curso := 0
 		for i in Ruta.ESCENAS.size():
+			var dia: int = preload("res://tramos.gd").dia(Ruta.ESCENAS[i][0])
+			if dia != dia_en_curso:
+				# En una partida el día se abre detrás de su placa y ahí cercanía recorre sus ánimos de
+				# luz (los del apagón, el sábado). El salto del panel no pasa por la placa: se hace acá.
+				dia_en_curso = dia
+				var antes_dia := Time.get_ticks_msec()
+				if await j.cercania.recorrer_dia(dia):
+					print("  ánimos del día %d recorridos en %d ms" % [dia, Time.get_ticks_msec() - antes_dia])
 			await momento("%d %s/%s" % [p + 1, Ruta.ESCENAS[i][0], Ruta.ESCENAS[i][1]], Ruta.iniciar.bind(j, i))
 	await noche()
 	if csv != "":
@@ -175,10 +191,49 @@ func ejecutar():
 		if FileAccess.file_exists(_ajustes + sufijo):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(_ajustes + sufijo))
 	var peor := 0.0
+	var pasados := PackedStringArray()
 	for f in filas:
 		peor = maxf(peor, f.peor)
+		if f.peor > TIRON_MAX:
+			pasados.append("%s %.1f ms" % [f.momento, f.peor])
+	for e in sin_dibujar:
+		printerr("MEDICION INVALIDA ", e)
+	if not pasados.is_empty() or not sin_dibujar.is_empty():
+		printerr("TIRONES SOBRE %.0f ms: %s" % [TIRON_MAX, ", ".join(pasados)])
+		quit(1)
+		return
 	print("TIRONES OK · peor %.1f ms" % peor)
 	quit(0)
+
+
+## La apertura del martes (la placa, el relato y el plano de la casa) se pasa como la pasa quien juega, con
+## la tecla. Si quedara puesta, su cámara seguiría siendo la que dibuja y los saltos medirían un decorado
+## de treinta llamadas en vez del mundo (ver medir_rendimiento.gd).
+func _pasar_apertura():
+	var tope := Time.get_ticks_msec() + 40000
+	var proxima := 0
+	var martes = j.desvio._dias[0]
+	while (
+		Time.get_ticks_msec() < tope
+		and (
+			j.ui.modo != ""
+			or j.vista.get_camera_3d() != j.nico.cam
+			or martes.get("_abrir") == true
+			or str(martes.get("_apertura")) != ""
+		)
+	):
+		if j.pausa:
+			j.poner_pausa(false)
+		if Time.get_ticks_msec() >= proxima:
+			proxima = Time.get_ticks_msec() + 400
+			var e := InputEventKey.new()
+			e.keycode = KEY_E
+			e.physical_keycode = KEY_E
+			e.pressed = true
+			j._input(e)
+		await process_frame
+	if j.vista.get_camera_3d() != j.nico.cam:
+		sin_dibujar.append("la apertura no terminó: la cámara de Nico no es la que dibuja")
 
 
 ## La búsqueda de noche: la tormenta que llega, el relámpago y la bici con el faro por el campo y el pueblo.
