@@ -739,12 +739,12 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 - [`relevo.reaccion.cerca`](textos.md#L2018) · [personas.gd L54](../../juego/personas.gd#L54)
 - [`relevo.reaccion.mirada`](textos.md#L2022) · [personas.gd L54](../../juego/personas.gd#L54)
-- [`mariana.reaccion.cerca`](textos.md#L2026) · [personas.gd L55](../../juego/personas.gd#L55)
-- [`mariana.reaccion.mirada`](textos.md#L2030) · [personas.gd L55](../../juego/personas.gd#L55)
-- [`ruben.reaccion.cerca`](textos.md#L2034) · [personas.gd L56](../../juego/personas.gd#L56)
-- [`ruben.reaccion.mirada`](textos.md#L2038) · [personas.gd L56](../../juego/personas.gd#L56)
-- [`camionero.reaccion.cerca`](textos.md#L2042) · [personas.gd L57](../../juego/personas.gd#L57)
-- [`camionero.reaccion.mirada`](textos.md#L2046) · [personas.gd L57](../../juego/personas.gd#L57)
+- [`mariana.reaccion.cerca`](textos.md#L2026) · sin uso
+- [`mariana.reaccion.mirada`](textos.md#L2030) · sin uso
+- [`ruben.reaccion.cerca`](textos.md#L2034) · sin uso
+- [`ruben.reaccion.mirada`](textos.md#L2038) · sin uso
+- [`camionero.reaccion.cerca`](textos.md#L2042) · [personas.gd L55](../../juego/personas.gd#L55)
+- [`camionero.reaccion.mirada`](textos.md#L2046) · [personas.gd L55](../../juego/personas.gd#L55)
 
 ### Visor de fotos
 
@@ -1202,7 +1202,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`paseo.direccion`](textos.md#L3401) · [paseo.gd L142](../../juego/paseo.gd#L142)
 - [`paseo.voy`](textos.md#L3405) · [paseo.gd L142](../../juego/paseo.gd#L142)
 - [`paseo.sobre`](textos.md#L3408) · [paseo.gd L36](../../juego/paseo.gd#L36)
-- [`paseo.rotulo`](textos.md#L3411) · [paseo.gd L33](../../juego/paseo.gd#L33)
+- [`paseo.rotulo`](textos.md#L3411) · [acecho.gd L149](../../juego/acecho.gd#L149), [paseo.gd L33](../../juego/paseo.gd#L33)
 - [`paseo.agenda`](textos.md#L3414) · [paseo.gd L125](../../juego/paseo.gd#L125)
 - [`paseo.entregar`](textos.md#L3417) · [paseo.gd L88](../../juego/paseo.gd#L88)
 - [`paseo.entrega`](textos.md#L3420) · [paseo.gd L130](../../juego/paseo.gd#L130)
@@ -1343,16 +1343,16 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 ### Nombres de personajes y acciones compartidas
 
 - [`personaje.remisero`](textos.md#L3807) · [rutinas.gd L435](../../juego/rutinas.gd#L435)
-- [`personas.nombre.mariana`](textos.md#L3810) · [personas.gd L333](../../juego/personas.gd#L333)
-- [`personas.nombre.hombre`](textos.md#L3813) · [desvio_actores.gd L73](../../juego/desvio_actores.gd#L73), [desvio_actores.gd L85](../../juego/desvio_actores.gd#L85), [personas.gd L335](../../juego/personas.gd#L335)
-- [`personas.nombre.ruben`](textos.md#L3816) · [personas.gd L344](../../juego/personas.gd#L344)
-- [`personas.nombre.sergio`](textos.md#L3819) · [dias.gd L467](../../juego/dias.gd#L467), [personas.gd L353](../../juego/personas.gd#L353)
-- [`personas.nombre.camionero`](textos.md#L3822) · [personas.gd L364](../../juego/personas.gd#L364)
-- [`personas.nombre.nico`](textos.md#L3825) · [dias.gd L467](../../juego/dias.gd#L467), [personas.gd L374](../../juego/personas.gd#L374)
-- [`personas.accion.hablar`](textos.md#L3828) · [personas.gd L443](../../juego/personas.gd#L443)
+- [`personas.nombre.mariana`](textos.md#L3810) · [personas.gd L348](../../juego/personas.gd#L348)
+- [`personas.nombre.hombre`](textos.md#L3813) · [desvio_actores.gd L79](../../juego/desvio_actores.gd#L79), [desvio_actores.gd L91](../../juego/desvio_actores.gd#L91), [personas.gd L351](../../juego/personas.gd#L351)
+- [`personas.nombre.ruben`](textos.md#L3816) · sin uso
+- [`personas.nombre.sergio`](textos.md#L3819) · [dias.gd L467](../../juego/dias.gd#L467), [personas.gd L361](../../juego/personas.gd#L361)
+- [`personas.nombre.camionero`](textos.md#L3822) · [personas.gd L372](../../juego/personas.gd#L372)
+- [`personas.nombre.nico`](textos.md#L3825) · [dias.gd L467](../../juego/dias.gd#L467), [personas.gd L382](../../juego/personas.gd#L382)
+- [`personas.accion.hablar`](textos.md#L3828) · [personas.gd L456](../../juego/personas.gd#L456)
 - [`interfaz.dialogo.teclas`](textos.md#L3831) · [pantallas.gd L617](../../juego/pantallas.gd#L617)
 - [`interfaz.dialogo.seguir`](textos.md#L3834) · [pantallas.gd L617](../../juego/pantallas.gd#L617)
-- [`visita.correrse`](textos.md#L3837) · [desvio_actores.gd L350](../../juego/desvio_actores.gd#L350)
+- [`visita.correrse`](textos.md#L3837) · [desvio_actores.gd L365](../../juego/desvio_actores.gd#L365)
 - [`accion.hablar`](textos.md#L3840) · [dias.gd L442](../../juego/dias.gd#L442)
 
 ### Ayudas de pantalla y subtítulos de sonido
