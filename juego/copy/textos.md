@@ -77,18 +77,73 @@ Los textos del guion (docs/diseno/CINCO-DIAS.md) no se vuelcan de una vez: cada 
 
 ### El aparato
 
+> El aparato arranca apagado. La agenda, los mensajes y las llamadas están en `juego/bandeja_datos.gd`: cada día agrega ahí su fila y acá, abajo de «Los mensajes», su texto.
+
+`movi.prender`
+Prender
+
+`movi.apagado`
+Apagado.
+
 `movi.mama`
 Mamá
+
+`movi.cami`
+Cami
+
+`movi.julian`
+Julián
 
 `movi.sergio`
 Sergio
 
-`movi.llamar_mama`
-—¿Nico? Pará que bajo la tele.
-¿Comiste algo? Cuando salgas haceme una perdida, ¿sí?
+`movi.yo`
+> Cómo firma Nico en el hilo. La hoja de lectura reconoce sus mensajes por este nombre: tiene que ser el mismo que usa `hilo.cami`.
+Yo
+
+`movi.remitente_aviso`
+> El servicio de llamadas perdidas de la compañía.
+Aviso
+
+`movi.remitente_casilla`
+Casilla
+
+`movi.numero_privado`
+Número privado
+
+`movi.privado_no`
+Número privado. No se puede devolver la llamada.
+
+`movi.avisar`
+> Aviso de pantalla cuando entra un mensaje con el teléfono guardado.
+Mensaje de {nombre}
+
+`movi.sonando`
+> Aviso de pantalla mientras suena el Nokio.
+Llama {quien}     [{tecla_celular}]  Atender
+
+`movi.llamando`
+> En la pantalla del aparato. El sábado, a Julián: suena en el mundo.
+Llamando a {nombre}…
+
+`movi.llamar_cami`
+> Pista justa: el teléfono de ella está apagado.
+El celular al que usted llama se encuentra apagado o fuera del area de cobertura.
+
+`movi.llamar_julian`
+> Viernes, y sábado antes de las 21:25. De martes a jueves Nico guarda el teléfono sin marcar y sin decir nada.
+El celular al que usted llama se encuentra apagado o fuera del area de cobertura.
 
 `movi.llamar_sergio`
 Después del tono, deje su mensaje.
+
+`movi.llamar_casilla`
+> Tecla izquierda del mensaje de la casilla. Contesta `nico.ahora_no`: el mensaje de voz sólo se escucha al terminar el hilo.
+Llamar *555
+
+`nico.ahora_no`
+> SÓLO acá: la fila de Cami de martes a jueves y «Llamar *555». Ninguna otra negativa de interfaz usa esta frase: es de ella («Ahora no, Nico. Dame tiempo.») y él se la apropió.
+Ahora no.
 
 `movi.inicio`
 Mensajes
@@ -184,6 +239,58 @@ Otra
 
 `movi.bateria_baja`
 Batería baja
+
+`movi.borradores`
+Borradores (1)
+
+`movi.borrar`
+Borrar
+
+`movi.numeros`
+> Tecla izquierda de un aviso de la red que trae números.
+Usar número
+
+`movi.usar_numero`
+> Debajo de cada número que manda la red, resuelto con la agenda. También es la fila que se elige para llamar.
+Usar número → {nombre}
+
+### La fila de Cami y la hoja de lectura
+
+`movi.cami_fila`
+> Fila de la bandeja. De martes a jueves no se abre: Nico guarda el teléfono con `nico.ahora_no`.
+Cami (3)
+
+`movi.cami_enviados`
+> La misma fila, en Enviados.
+Cami (17)
+
+`movi.cami_abrir`
+Abrir
+
+`movi.cami_borrar`
+Borrar todos
+
+`movi.cami_atras`
+Atrás
+
+`movi.cami_confirmar`
+> Cuenta los de los dos. Los números salen de `bandeja_datos.gd` (CAMI).
+¿Borrar {recibidos} recibidos y {enviados} enviados?
+
+`movi.cami_borrados`
+Mensajes borrados.
+
+`movi.hoja_ayuda`
+> Al pie de la hoja de lectura del hilo.
+↑ ↓  Leer     [{tecla_usar}]  Seguir     ←  Mantener para salir
+
+`movi.hoja_ayuda_voz`
+> Al pie de la hoja mientras se escucha el mensaje de voz.
+←  Mantener para cortar
+
+### Los mensajes
+
+> Los `sms.*` y los `hilo.*` los agrega cada día acá, con su fila en `juego/bandeja_datos.gd`.
 
 ## Corriente y generador
 
@@ -3426,8 +3533,29 @@ Volver al título
 Antes del turno
 
 `portada.aviso`
-Esta historia incluye amenazas y desapariciones.
-Hay destellos de luz y sonidos repentinos.
+> Primer nivel: se muestra siempre que se empieza una partida nueva. No adelanta el giro.
+Esta historia tiene violencia contra una mujer, acoso, amenazas y una muerte violenta.
+Nada de eso se suaviza.
+
+Hay oscuridad, destellos de luz y sonidos repentinos.
+
+Si hoy no es el día, cerrá el juego. Va a seguir acá.
+
+`portada.aviso_detalle`
+Ver detalle (adelanta la trama)
+
+`portada.aviso_detalle_texto`
+> Segundo nivel: sólo si se pide. Es el texto completo, con la palabra.
+Esta historia trata sobre violencia de género y sobre un femicidio.
+
+Hay acoso, amenazas escritas, una persona desaparecida y violencia física.
+El crimen no se muestra.
+
+`portada.aviso_seguir`
+Empezar
+
+`portada.aviso_salir`
+Hoy no
 
 `portada.auriculares`
 Te recomendamos jugar con auriculares.
@@ -3461,6 +3589,10 @@ Ahora no
 
 `menu.continuar`
 Continuar Ahora no
+
+`menu.partida_anterior`
+> Un renglón en la portada, una sola vez, a quien tiene guardada una partida de la campaña anterior.
+Tu partida de El Desvío era de otra historia: no sigue en esta versión.
 
 `carga.estacion`
 Cargando la estación
@@ -3529,6 +3661,10 @@ Todavía no anoté ninguna charla.
 
 `libreta.apunte`
 Nicolás
+
+`libreta.sin_tiempo`
+> Cuando el mundo no se detiene (la persecución), la libreta no se abre. El celular sí.
+No saco la libreta. No hay tiempo.
 
 ### Anotaciones de turno
 
@@ -3668,6 +3804,10 @@ Hablar
 
 `ayuda.volver`
 [{tecla_usar}]  Volver
+
+`ayuda.linea`
+> Fuera de la ficción, en la pausa y en los créditos. Texto de hoy, no de 2006; se localiza por país.
+Si vos o alguien cercano vive violencia de género: en Argentina, la Línea 144 atiende gratis las 24 horas. Ante una emergencia, llamá al número de la policía de tu provincia (911 o 101).
 
 `ayuda.dejar`
 [{tecla_dejar}]  Dejar
@@ -4389,9 +4529,6 @@ Cualquier dato, a la comisaría más cercana o al 101.
 
 `final.diario.seguir`
 [{tecla_usar}]  Seguir
-
-`final.gracias`
-Gracias por jugar Ahora no.
 
 `final.pie`
 MADRUGADA   /   FIN DE LA DEMO   ·   {version}

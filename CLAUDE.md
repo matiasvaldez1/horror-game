@@ -25,8 +25,10 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | `personas.gd` | Sergio, Mariana, el hombre, el camionero y Rubén: rigs, caminata, mirada, gestos y caras de foto. |
 | `conversacion.gd` | Cámara de las charlas, con barras de cine y encuadre. |
 | `titulo.gd` | Seis planos de portada, cámara independiente y transición al jugador. Requiere prueba con ventana. |
-| `pantallas.gd` | Portada, diálogos con texto letra por letra, celular, diario y pantalla de cierre de cada final. |
-| `hud.gd` | Avisos en cola con prioridad (`aviso`, `libre`), ayuda que calla lo aprendido (`ayuda`, `conoce`, `usado`), atajo, pausa, papeles y rótulos de sonido (`rotular`). |
+| `pantallas.gd` | Portada, aviso de contenido en dos niveles, diálogos con texto letra por letra, respuestas tachadas y la elección del final (`dialogo(…, tachadas, final)`, `tachar`, `decisivo`), relato con placa de día y pantalla de cierre de cada final. |
+| `hud.gd` | Avisos en cola con prioridad (`aviso`, `libre`), ayuda que calla lo aprendido (`ayuda`, `conoce`, `usado`), atajo, pausa, papeles (`leer`) y rótulos de sonido (`rotular`). |
+| `celular.gd`, `bandeja.gd`, `bandeja_datos.gd`, `llamadas.gd` | El Nokio. El aparato arranca apagado (`prender`, `agendar`, `ensenar`, `presentar(fila, modo)`, `animar_borrador`, `llamar`). `bandeja.gd` es el modelo de los mensajes con id estable (`llegar`, `marcar`, `responder`, `sin_leer`, `cami_estado`) y queda en `j.desvio.bandeja`. `llamadas.gd` hace sonar el Nokio y el fijo (`llamar`, `atender`, `colgar`, `callar`) y queda en `j.desvio.llamadas`. Cada día agrega sus filas a las tablas de `bandeja_datos.gd` (`SMS`, `LLAMADAS`) y hace entrar sus mensajes con `bandeja.llegar(id)`. |
+| `lectura.gd` | La hoja de lectura del Nokio, a pantalla completa y con la letra de Ajustes: el hilo de Cami con su marca de avance y el mensaje de voz letra por letra. La abre `hud.leer(título, texto, null, opciones)`. |
 | `ajustes.gd`, `nico.gd` | Ajustes en cuatro fichas guardados en `ajustes.cfg` (con el conteo de ayudas en `[uso]`). `nico.traducir()` convierte las teclas reasignadas en las de fábrica antes de que las lea `turno.gd`. |
 | `audio.gd` | Buses, sonidos con posición, capas de tensión y voces. |
 | `edificio.gd`, `interior.gd`, `playa.gd` | Shop, depósito, baño, playón y ruta. |
