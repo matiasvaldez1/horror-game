@@ -61,6 +61,8 @@ var capturas := ""
 var _ajustes := "user://medir_linterna_%d.cfg" % OS.get_process_id()
 var _mira := []
 var _foco_en := []
+## Mientras se recorren los ánimos de un día detrás de su placa, la placa no se pasa.
+var _abriendo := false
 
 
 func _initialize():
@@ -144,7 +146,7 @@ func _sostener():
 		return
 	if j.pausa:
 		j.poner_pausa(false)
-	if j.ui.modo == "corte":
+	if j.ui.modo == "corte" and not _abriendo:
 		j.desvio.seguir()
 	if _mira.size() == 2:
 		var n = j.nico
@@ -158,6 +160,18 @@ func _sostener():
 
 
 func saltar(tramo: String):
+	# Como en el juego (el cambio de día o Continuar): los ánimos del día se recorren detrás de su placa. Sin
+	# esto, la primera vez de cada combinación de luces compilaba en la medición (200 ms en el depósito).
+	var dia: int = preload("res://tramos.gd").dia(tramo)
+	if not j.cercania.dias_hechos.has(dia) and not j.cercania.animos(dia, true).is_empty():
+		_abriendo = true
+		j.desvio._abrir_dia(dia)
+		var tope := Time.get_ticks_msec() + 30000
+		while not j.cercania.dias_hechos.has(dia) and Time.get_ticks_msec() < tope:
+			await process_frame
+		_abriendo = false
+		if j.ui.modo == "corte":
+			j.desvio.seguir()
 	for i in Ruta.ESCENAS.size():
 		if Ruta.ESCENAS[i][0] == tramo:
 			Ruta.iniciar(j, i)
