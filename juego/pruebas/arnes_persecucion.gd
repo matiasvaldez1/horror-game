@@ -377,6 +377,10 @@ func paso(quien: String, orden: Dictionary):
 		_m["agarres_%d" % arena_antes] = _m.get("agarres_arena_actual", 0)
 		_m.agarres_arena_actual = 0
 		_destino = Vector3.INF
+	if p.estado == "agarra":
+		# Agarrado no se mueve, y la manga queda tironeada.
+		_m.manga = _m.get("manga", true) and j.manos.agarrada
+		_m.anclado = _m.get("anclado", true) and plano(j.nico.velocity) < .01
 	if p.agarres != agarres_antes:
 		_m.agarres_arena_actual = _m.get("agarres_arena_actual", 0) + 1
 		if p.agarres == 1:
@@ -447,6 +451,8 @@ func partida(perfil: String):
 			ver(p.reloj >= 420.0, "el corredor no llega a la captura del tajamar antes de 7 min (%s)" % mmss(p.reloj))
 			ver(agarres >= 1, "el corredor pasa por los agarres (%d)" % agarres)
 			ver(_m.get("perdio", false), "el primer agarre de la noche le cuesta la linterna")
+			ver(_m.get("manga", false) and _m.get("anclado", false), "agarrado no se mueve y la manga queda tironeada")
+			ver(not j.linterna.luz_propia(), "sin la linterna grande queda a oscuras (le queda el Nokio)")
 			ver(d.datos.get("sab_agarres", 0) == agarres, "los agarres quedan en los datos")
 			if agarres >= 2:
 				ver(p.tobillo and d.datos.get("sab_tobillo", false), "el segundo agarre le cuesta el tobillo")
