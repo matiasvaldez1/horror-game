@@ -27,31 +27,37 @@ const Escenas = preload("res://escenas_dev.gd")
 
 ## Topes por vista medidos en la Mac de desarrollo sin vsync. Holgados a propósito: atrapan regresiones
 ## grandes (una luz con sombra de más, geometría sin fundir), no ruido. [ms p95, llamadas de dibujo, peor cuadro ms]
+## Los topes de llamadas bajaron con el fundido de piezas quietas (docs/auditorias/4.0/RENDIMIENTO.md):
+## quedan entre un 12 y un 20 % por encima de lo medido en Alta, que es donde más se dibuja.
 const PRESUPUESTO := {
-	# 1.105 y no 1.100: la capa de aspecto son dos llamadas en toda vista (el velo y los conos de luz) y la
-	# portada ya estaba en 1.099.
-	"portada": [12.0, 1105, 40.0],
-	"shop": [10.0, 900, 40.0],
-	"gondolas": [10.0, 900, 40.0],
-	"playon": [10.0, 600, 40.0],
-	"deposito": [10.0, 600, 40.0],
-	"bano": [10.0, 900, 40.0],
-	"gomeria": [10.0, 600, 40.0],
-	"campo": [10.0, 600, 40.0],
-	"pueblo": [10.0, 600, 40.0],
+	# Medido: 788. Antes del fundido, 1.101 contra 1.105.
+	"portada": [12.0, 900, 40.0],
+	"shop": [10.0, 700, 40.0],
+	"gondolas": [10.0, 450, 40.0],
+	"playon": [10.0, 400, 40.0],
+	"deposito": [10.0, 400, 40.0],
+	"bano": [10.0, 650, 40.0],
+	"gomeria": [10.0, 300, 40.0],
+	"campo": [10.0, 300, 40.0],
+	"pueblo": [10.0, 300, 40.0],
 	# La caja mirando el CRT con la señal diferida grabando: lectura del cuadro y cinta de 3 s.
-	"monitor": [10.0, 900, 40.0],
+	"monitor": [10.0, 800, 40.0],
+	# La tarde, con el sol y sus sombras: todos los días empiezan así y es lo más caro de la campaña (dos
+	# luces con sombra en Alta: el sol y el foco de la caja). Medido en Alta: 1.306 y 1.593; en Media, con
+	# una sola sombra a la vez, 921 y 1.199. El tope es el de Alta.
+	"tarde_shop": [12.0, 1500, 40.0],
+	"tarde_llegada": [12.0, 1800, 40.0],
 	# «Ahora no» (CINCO-DIAS-TECNICO.md §4.1): cada vista sobre su tramo, con el mundo quieto y las
-	# linternas que le tocan. El apagón tiene que restar llamadas respecto del salón iluminado (800).
-	"niebla_playon": [10.0, 600, 40.0],
-	"corte_shop": [10.0, 900, 40.0],
-	"generador": [10.0, 600, 40.0],
-	"sendero": [10.0, 600, 40.0],
+	# linternas que le tocan. El apagón tiene que restar llamadas respecto del salón iluminado.
+	"niebla_playon": [10.0, 400, 40.0],
+	"corte_shop": [10.0, 650, 40.0],
+	"generador": [10.0, 300, 40.0],
+	"sendero": [10.0, 300, 40.0],
 	"claro": [10.0, 600, 40.0],
-	"apagon_shop": [10.0, 800, 40.0],
-	"apagon_playon": [10.0, 600, 40.0],
-	"apagon_deposito": [10.0, 600, 40.0],
-	"tajamar": [10.0, 600, 40.0],
+	"apagon_shop": [10.0, 650, 40.0],
+	"apagon_playon": [10.0, 500, 40.0],
+	"apagon_deposito": [10.0, 450, 40.0],
+	"tajamar": [10.0, 300, 40.0],
 }
 ## Peor cuadro admitido en el segundo que sigue a la entrada a una etapa, con la historia andando. La
 ## llamada del salto (rearmar el turno como el panel F1, ~30 ms a las 03:12) se anota aparte: en el juego
@@ -747,8 +753,7 @@ func _media(seg: float) -> float:
 func vistas_de_la_campana():
 	var arenas: Array = preload("res://persecucion_arenas.gd").ARENAS
 	var caja := [Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4)]
-	# La tarde, con el sol y sus sombras: todos los días empiezan así. Sin tope todavía: quedan anotadas
-	# en el CSV para tener con qué comparar (la primera medición es de la 4.0).
+	# La tarde, con el sol y sus sombras: todos los días empiezan así.
 	await trama("mar_caja", "cobrar")
 	fijar(caja[0], caja[1])
 	await medir("tarde_shop")

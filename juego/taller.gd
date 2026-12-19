@@ -732,6 +732,8 @@ func _fundir_rama(c: Node, tocados: Dictionary, fuera: Dictionary, mat: Material
 				n.queue_free()
 			else:
 				retirados.add_child(n)
+		# Con índices: los vértices que comparten lugar, normal y color quedan una sola vez en memoria.
+		st.index()
 		var junta := MeshInstance3D.new()
 		junta.name = "Fundidas"
 		junta.mesh = st.commit()
