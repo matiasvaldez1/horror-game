@@ -189,6 +189,75 @@ Batería baja
 
 > Sección del paquete «luz». Prefijos: `corriente.*` y `generador.*`. Cada clave entra junto con su uso en el código.
 
+### La casilla del generador
+
+> Detrás del depósito. Prompts de [E] y lo que piensa Nico frente al aparato. Los empujones del jueves y
+> las llamadas de Sergio son del día; acá sólo está lo que el generador contesta cuando lo tocan.
+
+`generador.puerta.abrir`
+Abrir la casilla
+
+`generador.puerta.candado`
+> Nico, con el candado puesto (martes y miércoles).
+Tiene candado.
+
+`generador.candado_abierto`
+> Nico, al abrir la puerta con el candado colgando. Es un rastro real: alguien anduvo ahí.
+El candado está abierto. Sergio lo deja puesto.
+
+`generador.canilla.abrir`
+Abrir la nafta
+
+`generador.canilla.cerrar`
+Cerrar la nafta
+
+`generador.cebador.sacar`
+Sacar el cebador
+
+`generador.cebador.meter`
+Meter el cebador
+
+`generador.piola`
+Tirar de la piola
+
+`generador.espera`
+> Prompt de la piola mientras el motor está ahogado.
+Esperar que se desahogue
+
+`generador.apagar`
+Apagar el generador
+
+`generador.orden`
+> La pista de Nico si se demora frente al generador (la pide el día con generador.pista()).
+Canilla. Cebador. Tirar.
+
+`generador.ahogado`
+> Nico, al tirar con la canilla cerrada.
+Se ahogó. La canilla estaba cerrada.
+
+`generador.sin_cebador`
+> Nico, al segundo tirón en frío sin cebador.
+El cebador.
+
+`generador.arranca`
+> Nico, al tercer tirón.
+Ahí está.
+
+`generador.sin_capuchon`
+> Nico, el sábado, al tirar de la piola. Rastro real: lo hizo Julián.
+Falta el capuchón de la bujía. Lo arrancaron.
+
+### El pilar de luz
+
+> En el borde del playón, del lado de la ruta. La llave sólo se puede subir: bajarla no es cosa de Nico.
+
+`generador.pilar.subir`
+Subir la llave
+
+`generador.pilar.cuchilla`
+> Nico, al subirla. No era el fusible de la cooperativa.
+La llave del pilar es de cuchilla. No salta sola.
+
 ## Linterna
 
 > Sección del paquete «sigilo». Prefijos: `linterna.*`. Cada clave entra junto con su uso en el código.
