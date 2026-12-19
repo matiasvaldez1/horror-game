@@ -39,6 +39,12 @@ const Copy = preload("res://copy.gd")
 ##     perfil x resolución dinámica x factores, nunca por debajo de ESCALA_MINIMA;
 ##   - enterarse del tamaño: la señal `vista_cambiada(tamano)` avisa cada vez que cambia (también cuando
 ##     la mueve la resolución dinámica), para un filtro que necesite los píxeles de la vista.
+## En aspecto.gd son dos cambios (probados juntos con prueba_aspecto y prueba_equipo): en calidad(), las
+## tres líneas que calculan `escala` y escriben `j.vista.size` pasan a ser
+##   `j.ajustes.equipo.factor("aspecto", float(l.escala), ALTO_MINIMO / 324.)`
+## y en montar(), después de `filtro.montar(...)`:
+##   `j.ajustes.equipo.vista_cambiada.connect(func(t: Vector2i): filtro.poner({"interna": Vector2(t)}))`
+## Sin eso el look pisa la vista que eligió el equipo y prueba_equipo y prueba_aspecto lo avisan.
 ##
 ## Pruebas: un diccionario en la meta `tn_equipo` del árbol simula el equipo (`placa`, `fabricante`,
 ## `procesador`, `nucleos`, `memoria_mb`) y prende lo que una prueba con --script no hace sola (`medir`:
