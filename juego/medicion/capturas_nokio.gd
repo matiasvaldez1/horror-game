@@ -1,6 +1,7 @@
 extends SceneTree
 ## Revisión visual del Nokio, la hoja de lectura, la libreta y lo que cambió de la interfaz en la 4.0 (las
 ## respuestas tachadas, la elección del final, el aviso de contenido, la línea de ayuda de la pausa).
+## El aparato pantalla por pantalla, manejado con sus teclas, está en medicion/capturas_telefono.gd.
 ## Desde la raíz, con ventana:
 ## "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 --script res://medicion/capturas_nokio.gd
 ## Cambiar el destino con -- --salida /tmp/nokio
@@ -98,6 +99,8 @@ func ejecutar():
 	b.llegar("p_viernes")
 	c.presentar("p_viernes", "leer")
 	c._cambiar("responder")
+	# La tachada es la última: arriba, desde la primera, da la vuelta hasta ella.
+	tecla(KEY_UP)
 	await foto("15_respuesta_tachada")
 	c._cambiar("agenda")
 	await foto("16_agenda")
