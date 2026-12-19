@@ -8,6 +8,7 @@ extends "res://pruebas/arnes_dias.gd"
 const Lector = preload("res://lectura.gd")
 const Culpa = preload("res://culpa.gd")
 const Viernes = preload("res://dia_viernes.gd")
+const Nokio = preload("res://celular.gd")
 const TRES := "mama_viernes_tres"
 var v
 var c
@@ -506,6 +507,41 @@ func sin_tocar():
 	cerrado("cerrados", "cierre.viernes_cerrados")
 
 
+## El hilo y la casilla con cada letra de Ajustes: ningún renglón pasa del ancho de la hoja y se llega al
+## final con los 27 mensajes pasados.
+func letras():
+	for letra in j.hud.ESCALAS:
+		j.hud.reescalar(j, j.hud.ESCALAS[letra])
+		al_nokio()
+		tecla(KEY_E)
+		var hoja = j.hud.lector
+		ver(hoja.abierta and is_equal_approx(hoja._escala, j.hud.ESCALAS[letra]), "la hoja con letra " + letra)
+		var anchos := 0
+		for item in hoja._items:
+			if item.tipo != "msj":
+				continue
+			for linea in item.lineas:
+				var ancho: float = Nokio.LETRA.get_string_size(linea, HORIZONTAL_ALIGNMENT_LEFT, -1, item.tam).x
+				if ancho > hoja._ancho - item.sangria:
+					anchos += 1
+		ver(anchos == 0, "%s: %d renglones del hilo no entran en la hoja" % [letra, anchos])
+		hoja._correr(99999.0)
+		ver(
+			hoja._pasadas.size() == 27 and hoja._en_fin,
+			"%s: el hilo se lee entero (%d)" % [letra, hoja._pasadas.size()]
+		)
+		tecla(KEY_E)
+		ver(hoja.como == "casilla", letra + ": la casilla")
+		anchos = 0
+		for item in hoja._items:
+			for linea in item.lineas:
+				if Nokio.LETRA.get_string_size(linea, HORIZONTAL_ALIGNMENT_LEFT, -1, item.tam).x > hoja._ancho:
+					anchos += 1
+		ver(anchos == 0, "%s: %d renglones de la casilla no entran" % [letra, anchos])
+		j.cerrar()
+	j.hud.reescalar(j, 1.0)
+
+
 # --- 23:40 ------------------------------------------------------------------
 
 
@@ -572,6 +608,7 @@ func probar():
 	abrir_y_leer()
 	asomarse()
 	borrar()
+	letras()
 	sin_tocar()
 	await cierre()
 	# El volante arrancado.

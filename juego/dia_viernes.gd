@@ -58,7 +58,7 @@ const CAMINO_IRMA := [Vector3(-9.5, 0, -8.4), Vector3(-2.8, 0, -6.0)]
 const HABLA_IRMA := 4.2
 ## Julián, agachado junto a la rueda trasera del auto de Nico: la Cámara 2 lo tiene en cuadro. Se va
 ## caminando por debajo de la cámara, hacia el fondo.
-const JULIAN_AUTO := Vector3(10.15, 0, 1.45)
+const JULIAN_AUTO := Vector3(9.95, 0, 1.3)
 const JULIAN_SALE := [Vector3(10.0, 0, 5.2), Vector3(8.4, 0, 9.6)]
 const JULIAN_DURA := 28.0
 ## Ella, de frente al papel, al costado de la isla del surtidor 2.
