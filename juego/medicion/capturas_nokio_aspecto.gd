@@ -10,7 +10,8 @@ const Pantallas = preload("res://nokio_pantallas.gd")
 const Fuente = preload("res://nokio_fuente.gd")
 const MARCA := "N O K I O"
 const OPERADOR := "AUSTRAL"
-const SMS := "12/11 18:15\nYa hable con Sergio. Te espera mañana a la tarde. No le dije nada de la plata. Prende el telefono hijo."
+const SMS := "Ya hable con Sergio. Te espera mañana a la tarde. No le dije nada de la plata. Prende el telefono hijo."
+const SMS_FECHA := "12/11 18:15"
 const VIBORA := [
 	Vector2i(14, 6),
 	Vector2i(13, 6),
@@ -107,7 +108,7 @@ func foto(nombre: String, armar: Callable):
 	hechas.append(nombre)
 
 
-func _reposo(senal := 2, bateria := 3, operador := OPERADOR, marcas := ["sobre"]) -> Dictionary:
+func _reposo(senal := 4, bateria := 4, operador := OPERADOR, marcas := ["sobre"]) -> Dictionary:
 	return {
 		"operador": operador,
 		"hora": "18:00",
@@ -116,7 +117,7 @@ func _reposo(senal := 2, bateria := 3, operador := OPERADOR, marcas := ["sobre"]
 		"bateria": bateria,
 		"marcas": marcas,
 		"izquierda": "Menú",
-		"derecha": "Agenda"
+		"derecha": "Nombres"
 	}
 
 
@@ -160,7 +161,7 @@ func ejecutar():
 							["Mamá", "sobre", "12/11"],
 							["Mamá", "sobre", "10/11"],
 							["Cami (3)", "sobre"],
-							["Casilla", "sobre_abierto"],
+							["Casilla", "sobre_abierto", "09/11"],
 							["Aviso", "sobre_abierto"],
 						],
 						"elegida": 0,
@@ -171,13 +172,7 @@ func ejecutar():
 			)
 	)
 	for pagina in Lcd.paginas(SMS).size():
-		await foto(
-			"aspecto_06_sms_%d" % (pagina + 1),
-			func():
-				Pantallas.leer(
-					lcd, {"de": "Mamá", "texto": SMS, "pagina": pagina, "izquierda": "Responder", "derecha": "Atrás"}
-				)
-		)
+		await foto("aspecto_06_sms_%d" % (pagina + 1), func(): Pantallas.leer(lcd, _sms(pagina)))
 	await foto(
 		"aspecto_07_responder",
 		func():
@@ -232,14 +227,14 @@ func ejecutar():
 					"quien": "Número privado",
 					"estado": "llama",
 					"cuadro": 2,
-					"senal": 2,
-					"bateria": 3,
+					"senal": 3,
+					"bateria": 2,
 					"izquierda": "Atender",
 					"derecha": "Cortar"
 				}
 			)
 	)
-	await foto("aspecto_11_sin_senal", func(): Pantallas.reposo(lcd, _reposo(0, 3, "Sin servicio", [])))
+	await foto("aspecto_11_sin_senal", func(): Pantallas.reposo(lcd, _reposo(0, 2, "Sin servicio", ["silencio"])))
 	await foto(
 		"aspecto_12_bateria_baja",
 		func(): Pantallas.aviso(lcd, {"texto": "Batería baja", "icono": "pila_baja", "derecha": "Salir"})
@@ -279,7 +274,7 @@ func ejecutar():
 		"aspecto_17_noche",
 		func():
 			nokio.ambiente = .12
-			Pantallas.leer(lcd, {"de": "Mamá", "texto": SMS, "pagina": 0, "izquierda": "Responder", "derecha": "Atrás"})
+			Pantallas.leer(lcd, _sms(0))
 	)
 	if "--lamina" in OS.get_cmdline_user_args():
 		_lamina()
@@ -287,15 +282,23 @@ func ejecutar():
 	quit(int(fallos > 0))
 
 
+## El SMS de muestra. «Responder» y «Atrás» no entran juntas: el cristal las abrevia solo.
+func _sms(pagina: int) -> Dictionary:
+	return {
+		"de": "Mamá", "texto": SMS, "fecha": SMS_FECHA, "pagina": pagina, "izquierda": "Responder", "derecha": "Atrás"
+	}
+
+
 func _apagado():
 	Pantallas.apagado(nokio.lcd)
 	nokio.lcd.fijar_luz(0.)
 
 
-## Cuatro teléfonos enteros: de día sin luz de fondo y con luz, de noche sin luz y con luz, cada uno con otra tapa.
+## Cuatro teléfonos enteros: de día sin luz de fondo y con luz, de noche sin luz y con luz, cada uno con otra
+## tapa y con otra cantidad de señal y de carga, para ver la escalera entera y a medias.
 func _cuatro_luces():
 	nokio.hide()
-	var casos := [["azul", 1., 0.], ["bordo", 1., 1.], ["grafito", .12, 0.], ["verde", .12, 1.]]
+	var casos := [["azul", 1., 0., 4, 4], ["bordo", 1., 1., 3, 2], ["grafito", .12, 0., 2, 3], ["verde", .12, 1., 1, 1]]
 	for i in casos.size():
 		var otro: Control = Carcasa.new()
 		otro.marca = MARCA
@@ -305,7 +308,7 @@ func _cuatro_luces():
 		otro.ambiente = casos[i][1]
 		otro.position = Vector2(8 + i * 287, 14)
 		otro.lcd.fijar_luz(casos[i][2], 999. if casos[i][2] > 0. else 0.)
-		Pantallas.reposo(otro.lcd, _reposo())
+		Pantallas.reposo(otro.lcd, _reposo(casos[i][3], casos[i][4]))
 		sueltos.append(otro)
 
 

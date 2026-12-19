@@ -1,8 +1,9 @@
 extends SceneTree
 ## El kit de aspecto del Nokio (nokio_fuente.gd, nokio_lcd.gd, nokio_pantallas.gd y nokio_carcasa.gd), sin el
 ## juego: la letra sabe dibujar todo lo que el guion le pide al celular, un texto largo se parte en pantallas
-## sin cortar palabras, la lista marca la fila elegida en negativo, la luz de fondo se prende con una tecla y
-## se apaga sola, las teclas se hunden y se encuentran con el puntero, y el kit no deja nodos colgados.
+## sin cortar palabras, la lista marca la fila elegida en negativo, las etiquetas de las teclas van siempre en
+## gruesa y separadas, la señal hace escalera, la luz de fondo se prende con una tecla y se apaga sola, las
+## teclas se hunden y se encuentran con el puntero, y el kit no deja nodos colgados.
 const Copy = preload("res://copy.gd")
 const Fuente = preload("res://nokio_fuente.gd")
 const Lcd = preload("res://nokio_lcd.gd")
@@ -58,6 +59,26 @@ func revisar_letra():
 		verificar(
 			int(gruesa[0]) >= int(fina[0]) and int(gruesa[0]) <= 9, "la gruesa de «%s» mide %d" % [letra, gruesa[0]]
 		)
+	# Las letras y los números gruesos no pasan de siete puntos: más anchos no entran trece por renglón.
+	for letra in "abcdefghijklmnñopqrstuvwxyzABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789áéíóúü":
+		verificar(int(Fuente.glifo(letra, true)[0]) <= 7, "la gruesa de «%s» pasa de siete puntos" % letra)
+	# La m gruesa tiene tres palos separados (se leía «Manná»); la n, dos.
+	verificar(_palos("m", true) == 3 and _palos("n", true) == 2, "la m gruesa tiene tres palos y la n dos")
+	verificar(_palos("m", false) == 3 and _palos("w", true) >= 2, "la m fina y la w gruesa no se empastan")
+	verificar(Fuente.ancho("m", true) < Fuente.ancho("nn", true), "una m gruesa ocupa menos que dos n")
+	# La A termina en punta (con techo plano era una R sin pata) y el cero es más angosto que la O.
+	for gruesa in [false, true]:
+		var a := Fuente.glifo("A", gruesa)
+		var o := Fuente.glifo("O", gruesa)
+		verificar(_puntos(a[1][1]) < _puntos(o[1][1]), "la A termina en punta (gruesa: %s)" % gruesa)
+		verificar(a[1][1] != Fuente.glifo("R", gruesa)[1][1], "la A no arranca como la R (gruesa: %s)" % gruesa)
+		verificar(int(Fuente.glifo("0", gruesa)[0]) < int(o[0]), "el cero es más angosto que la O")
+	verificar(Fuente.glifo("D")[1] != Fuente.glifo("O")[1], "la D no es una O")
+	# Las abreviaturas de las etiquetas: primeras letras y punto, sin vocal delante del punto.
+	verificar(Fuente.abreviar("Responder", 40, true) == "Resp.", "Responder se abrevia Resp.")
+	verificar(Fuente.abreviar("Atender", 40, true) == "Atend.", "Atender se abrevia Atend.")
+	verificar(Fuente.abreviar("Leer", 40, true) == "Leer", "lo que entra no se abrevia")
+	verificar(Fuente.ancho(Fuente.abreviar("Seleccionar", 30, true), true) <= 30, "la abreviatura entra en el tope")
 	verificar(not Fuente.tiene("☎"), "una letra sin dibujo se informa como faltante")
 	verificar(Fuente.glifo("☎")[0] == 5, "lo que falta se dibuja como un cuadradito")
 	verificar(Fuente.glifo("ñ") != Fuente.glifo("n"), "la ñ no es una n")
@@ -66,6 +87,41 @@ func revisar_letra():
 	verificar(Fuente.ancho("") == 0 and Fuente.ancho("i") == 1, "el ancho no cuenta aire de más")
 	var corto := Fuente.recortar("Cami perdoname. Yo no q", 60, true)
 	verificar(corto.ends_with("…") and Fuente.ancho(corto, true) <= 60, "recortar entra en el tope: " + corto)
+
+
+## Cuántos palos tiene una letra: los tramos de tinta de su fila de apoyo.
+func _palos(letra: String, gruesa: bool) -> int:
+	var glifo := Fuente.glifo(letra, gruesa)
+	var fila: int = glifo[1][Fuente.BASE - 1]
+	var palos := 0
+	for c in int(glifo[0]):
+		if fila & (1 << c) and (c == 0 or not fila & (1 << (c - 1))):
+			palos += 1
+	return palos
+
+
+func _puntos(fila: int) -> int:
+	var cuenta := 0
+	while fila > 0:
+		cuenta += fila & 1
+		fila >>= 1
+	return cuenta
+
+
+## El hueco más ancho sin tinta entre la primera y la última columna pintada de una franja del cristal.
+func _hueco(lcd, y: int, alto: int) -> int:
+	var mayor := 0
+	var vacias := 0
+	var empezo := false
+	for x in Lcd.ANCHO:
+		if lcd.contar(x, y, 1, alto) > 0:
+			if empezo:
+				mayor = maxi(mayor, vacias)
+			empezo = true
+			vacias = 0
+		else:
+			vacias += 1
+	return mayor
 
 
 func revisar_partido():
@@ -101,7 +157,7 @@ func revisar_lista(lcd):
 	lcd.limpiar()
 	var primera: int = lcd.lista(filas, 0)
 	verificar(primera == 0, "la lista empieza arriba")
-	var ancho: int = Lcd.ANCHO - 5
+	var ancho: int = Lcd.ANCHO - 4
 	var llena := ancho * Lcd.FILA
 	verificar(lcd.contar(0, Lcd.Y_CUERPO, ancho, Lcd.FILA) > llena * .6, "la fila elegida va en negativo")
 	verificar(lcd.contar(0, Lcd.Y_CUERPO, ancho, Lcd.FILA) < llena, "en la fila elegida se lee el texto")
@@ -130,15 +186,65 @@ func revisar_lista(lcd):
 	verificar(lcd.contar(0, Lcd.Y_CUERPO, Lcd.ANCHO, Lcd.ALTO) == 0, "el título no baja al cuerpo")
 	verificar(lcd.contar(Lcd.ANCHO - 20, 0, 20, 10) > 0, "el numerito va arriba a la derecha")
 	lcd.limpiar()
-	lcd.teclas("Elegir", "Atrás", "sigue")
-	verificar(lcd.contar(0, 0, Lcd.ANCHO, Lcd.Y_TECLAS - 4) == 0, "las teclas de función no suben al cuerpo")
+	lcd.titulo("Mamá", "1/2", "sigue")
+	var con_flecha: int = lcd.contar(Lcd.ANCHO - 5, 0, 5, 10)
+	verificar(con_flecha > 0, "la flecha de sigue va arriba, pegada al contador")
+	verificar(lcd.contar(0, Lcd.Y_CUERPO, Lcd.ANCHO, Lcd.ALTO) == 0, "y no baja al cuerpo ni a las teclas")
+	lcd.limpiar()
+	lcd.teclas("Elegir", "Atrás")
+	verificar(lcd.contar(0, 0, Lcd.ANCHO, Lcd.Y_TECLAS) == 0, "las teclas de función no suben al cuerpo")
 	verificar(
 		lcd.contar(0, Lcd.Y_TECLAS, 30, 10) > 0 and lcd.contar(66, Lcd.Y_TECLAS, 30, 10) > 0, "van las dos etiquetas"
 	)
-	verificar(lcd.contar(40, Lcd.Y_TECLAS - 4, 16, 4) > 0, "la flecha de sigue va entre el cuerpo y las teclas")
+	# El renglón de abajo va siempre en gruesa: lo que no entra se abrevia, no se afina, y queda aire entre
+	# las dos para que no se lean como una frase.
+	for par in [
+		["Responder", "Atrás"], ["Atender", "Cortar"], ["Usar número de la agenda", "Atrás"], ["Ok", "Seleccionar"]
+	]:
+		lcd.limpiar()
+		var puestas: PackedStringArray = lcd.teclas(par[0], par[1])
+		var tinta: int = lcd.contar(0, Lcd.Y_TECLAS, Lcd.ANCHO, 10)
+		lcd.limpiar()
+		lcd.texto(1, Lcd.Y_TECLAS, puestas[0], true)
+		lcd.derecha(Lcd.ANCHO - 1, Lcd.Y_TECLAS, puestas[1], true)
+		verificar(
+			tinta == lcd.contar(0, Lcd.Y_TECLAS, Lcd.ANCHO, 10), "«%s» y «%s» van en gruesa" % [puestas[0], puestas[1]]
+		)
+		verificar(
+			_hueco(lcd, Lcd.Y_TECLAS, 10) >= Lcd.AIRE_TECLAS, "entre «%s» y «%s» queda aire" % [puestas[0], puestas[1]]
+		)
+		var largo := Fuente.ancho(puestas[0], true) + Fuente.ancho(puestas[1], true)
+		verificar(largo + Lcd.AIRE_TECLAS <= Lcd.ANCHO - 2, "«%s» y «%s» entran" % [puestas[0], puestas[1]])
+	verificar(lcd.teclas("Responder", "Atrás")[0] == "Resp.", "Responder y Atrás no entran: se abrevia con punto")
+	verificar(lcd.teclas("Leer", "Atrás") == PackedStringArray(["Leer", "Atrás"]), "lo que entra queda entero")
+	# Entre la última fila de una lista y las etiquetas quedan dos puntos libres.
 	lcd.limpiar()
-	lcd.teclas("Usar número de la agenda", "Atrás")
-	verificar(lcd.contar(0, 0, Lcd.ANCHO, Lcd.ALTO) > 0, "una etiqueta larga se acorta y no rompe")
+	lcd.lista(filas, 3)
+	lcd.teclas("Leer", "Salir")
+	verificar(lcd.contar(0, Lcd.Y_TECLAS - 1, Lcd.ANCHO - 4, 2) == 0, "la última fila no se pega a las etiquetas")
+	verificar(lcd.contar(0, Lcd.Y_TECLAS - 2, Lcd.ANCHO - 4, 1) > 0, "la última fila elegida llega hasta ahí")
+	# El dato de la derecha cede: si el nombre no entra entero a su lado, no se escribe.
+	lcd.limpiar()
+	lcd.lista([["Número privado", "", "13/11"]], -1)
+	var sin_dato: int = lcd.contar(0, Lcd.Y_CUERPO, Lcd.ANCHO, Lcd.FILA)
+	lcd.limpiar()
+	lcd.lista(["Número privado"], -1)
+	verificar(sin_dato == lcd.contar(0, Lcd.Y_CUERPO, Lcd.ANCHO, Lcd.FILA), "un nombre largo le gana a la fecha")
+	lcd.limpiar()
+	lcd.lista([["Mamá", "sobre", "13/11"]], -1)
+	verificar(lcd.contar(60, Lcd.Y_CUERPO, 36, Lcd.FILA) > 0, "con un nombre corto la fecha se escribe")
+	# La señal y la carga hacen escalera: cada raya dos puntos más ancha que la de abajo.
+	lcd.limpiar()
+	lcd.senal(4)
+	lcd.bateria(4)
+	for i in 4:
+		var y: int = 38 - i * 6
+		verificar(lcd.contar(0, y, 12, 4) == (2 + i * 2) * 4, "la raya %d de señal mide %d de ancho" % [i, 2 + i * 2])
+		verificar(lcd.contar(Lcd.ANCHO - 12, y, 12, 4) == (2 + i * 2) * 4, "la raya %d de carga, espejada" % i)
+		verificar(lcd.contar(0, y + 4, 12, 2) == 0, "entre raya y raya queda aire")
+	lcd.limpiar()
+	lcd.senal(2)
+	verificar(lcd.contar(0, 20, 12, 10) == 0 and lcd.contar(0, 32, 12, 4) == 16, "con dos rayas faltan las de arriba")
 	lcd.limpiar()
 	verificar(lcd.contar(0, 0, Lcd.ANCHO, Lcd.ALTO) == 0, "limpiar deja el cristal en blanco")
 	lcd.punto(-1, 0)
@@ -184,9 +290,31 @@ func revisar_pantallas(lcd):
 		verificar(lcd.contar(0, Lcd.Y_TECLAS, Lcd.ANCHO, 10) == 0, "el dibujo «%s» no pisa las teclas" % dibujo)
 	var hojas := Pantallas.leer(lcd, {"de": "Mamá", "texto": LARGO, "pagina": 99})
 	verificar(hojas == Lcd.paginas(LARGO).size(), "leer devuelve cuántas pantallas tiene el mensaje")
-	verificar(lcd.contar(40, Lcd.Y_TECLAS - 4, 16, 4) > 0, "la última pantalla lleva la flecha de volver")
+	verificar(lcd.contar(Lcd.ANCHO - 5, 0, 5, 10) > 0, "la última pantalla lleva la flecha de volver, arriba")
+	verificar(lcd.contar(30, Lcd.Y_TECLAS - 5, 36, 5) == 0, "entre el texto y las etiquetas no hay flecha")
 	Pantallas.leer(lcd, {"de": "Mamá", "texto": "Ok", "pagina": 0})
-	verificar(lcd.contar(40, Lcd.Y_TECLAS - 4, 16, 4) == 0, "un mensaje de una pantalla no lleva flecha")
+	verificar(lcd.contar(Lcd.ANCHO - 12, 0, 12, 10) == 0, "un mensaje de una pantalla no lleva flecha ni contador")
+	# La fecha va al final: no le saca un renglón a la primera pantalla ni suma una si en la última hay lugar.
+	var sms := "Ya hable con Sergio. Te espera mañana a la tarde. No le dije nada de la plata. Prende el telefono hijo."
+	Pantallas.leer(lcd, {"de": "Mamá", "texto": sms, "pagina": 0})
+	var primera: PackedByteArray = lcd.puntos.duplicate()
+	var con_fecha := Pantallas.leer(lcd, {"de": "Mamá", "texto": sms, "fecha": "12/11 18:15", "pagina": 0})
+	verificar(lcd.puntos == primera, "con fecha, la primera pantalla del mensaje no cambia")
+	verificar(con_fecha == Lcd.paginas(sms).size(), "la fecha no suma una pantalla si en la última hay lugar")
+	Pantallas.leer(lcd, {"de": "Mamá", "texto": sms, "pagina": 1})
+	var ultima: int = lcd.contar(0, Lcd.Y_CUERPO, Lcd.ANCHO, 40)
+	Pantallas.leer(lcd, {"de": "Mamá", "texto": sms, "fecha": "12/11 18:15", "pagina": 1})
+	verificar(lcd.contar(0, Lcd.Y_CUERPO, Lcd.ANCHO, 40) > ultima, "la fecha se lee al final del mensaje")
+	var lleno := "uno\ndos\ntres\ncuatro"
+	verificar(Pantallas.leer(lcd, {"texto": lleno, "fecha": "12/11 18:15"}) == 2, "si no hay lugar, la fecha va aparte")
+	var rotulada := {"texto": "uno\ndos\ntres", "fecha": "12/11 18:15", "enviado": "Enviado:"}
+	verificar(Pantallas.leer(lcd, rotulada) == 1, "el rótulo de la fecha no suma una pantalla")
+	# En reposo las marcas van en hilera arriba a la izquierda y el medio queda para el reloj y la fecha.
+	Pantallas.reposo(lcd, {"operador": "AUSTRAL", "hora": "18:00", "fecha": "mar 14-11", "marcas": ["sobre"]})
+	verificar(lcd.contar(0, 0, 9, 9) > 10, "el sobrecito va arriba a la izquierda")
+	verificar(lcd.contar(12, 43, 72, 11) == 0, "debajo de la fecha no queda ninguna marca")
+	Pantallas.reposo(lcd, {"operador": "AUSTRAL", "hora": "18:00", "fecha": "mar 14-11"})
+	verificar(lcd.contar(0, 0, 9, 9) == 0, "sin mensajes nuevos no hay sobrecito")
 	# El borrador que se escribe solo: con más letras a la vista hay más tinta.
 	Pantallas.escribir(lcd, {"texto": "Cami perdoname. Yo no quise", "letras": 23, "cursor": false})
 	var antes: int = lcd.contar(0, Lcd.Y_CUERPO, Lcd.ANCHO, 40)
@@ -251,6 +379,10 @@ func revisar_luz(nokio):
 			verificar(nokio.tecla_en((centro + par[1] * 14.) * escala) == par[0], "navegar hacia " + par[0])
 			vistas[par[0]] = true
 		verificar(vistas.size() == 20, "son veinte teclas distintas (%d)" % vistas.size())
+		# La de navegar es una almohadilla sin botón en el medio: el centro también es de una dirección.
+		verificar(
+			nokio.tecla_en((centro + Vector2(.5, -1.)) * escala) == "arriba", "el medio de navegar no es otra tecla"
+		)
 		verificar(nokio.tecla_en(Carcasa.CRISTAL * escala + Vector2(20, 20)) == "", "el cristal no es una tecla")
 		verificar(nokio.tecla_en(Vector2(-5, -5)) == "", "fuera del cuerpo no hay tecla")
 	nokio.encuadrar()
@@ -260,6 +392,22 @@ func revisar_luz(nokio):
 	verificar(
 		nokio.position.y > 0. and nokio.position.y + nokio.size.y > 648., "a 3 queda cortado abajo, cerca de la cara"
 	)
+	# El borde del lienzo cae en un hueco entre filas: no parte ninguna tecla.
+	var corte: float = (648. - nokio.position.y) / nokio.escala
+	var vistas_enteras := 0
+	for i in Carcasa.NUMEROS.size():
+		var tecla: Rect2 = nokio._numero(i).grow(2.)
+		verificar(
+			tecla.end.y <= corte or tecla.position.y >= corte, "el cuadro parte la tecla %s" % Carcasa.NUMEROS[i][0]
+		)
+		vistas_enteras += int(tecla.end.y <= corte)
+	verificar(vistas_enteras == 3, "a 3 se ve entera la primera fila de números (%d teclas)" % vistas_enteras)
+	verificar(Carcasa.NAVEGAR.end.y < corte, "y la tecla de navegar")
+	# Las filas del teclado hacen curva: la del medio va más abajo y las de los costados giran.
+	verificar(nokio._centro_numero(1).y > nokio._centro_numero(0).y, "la tecla del medio va más abajo")
+	verificar(is_equal_approx(nokio._centro_numero(0).y, nokio._centro_numero(2).y), "los costados van a la par")
+	verificar(nokio._giro_numero(0) == -nokio._giro_numero(2) and nokio._giro_numero(1) == 0., "los costados giran")
+	verificar(nokio._tamano_numero(10).x < nokio._tamano_numero(1).x, "la fila de abajo es más angosta")
 	var cristal := Rect2(nokio.position + lcd.position, lcd.size)
 	verificar(Rect2(0, 0, 1152, 648).encloses(cristal), "el cristal queda entero dentro del lienzo")
 	verificar(Lcd.ANCHO * Lcd.ALTO * 9. < 1152. * 648. * .09, "el cristal es chico: menos de una décima del lienzo")
