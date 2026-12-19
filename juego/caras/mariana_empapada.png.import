@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cix4em742pdgs"
-path="res://.godot/imported/ruben.png-1d90193290d59b0cd1552bacdb645114.ctex"
+uid="uid://mu0ad6ahlye7"
+path="res://.godot/imported/mariana_empapada.png-74b47dfb9c2369559f94866d9cf73baa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://caras/ruben.png"
-dest_files=["res://.godot/imported/ruben.png-1d90193290d59b0cd1552bacdb645114.ctex"]
+source_file="res://caras/mariana_empapada.png"
+dest_files=["res://.godot/imported/mariana_empapada.png-74b47dfb9c2369559f94866d9cf73baa.ctex"]
 
 [params]
 
