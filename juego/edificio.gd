@@ -427,7 +427,6 @@ func servicio():
 	g.box(self, Vector3(5.16, 1.4, 1.25), Vector3(.19, .48, .39), "#465656")
 	g.letrero(self, "luz", Vector3(5.258, 1.53, 1.25), PI / 2)
 	g.box(self, Vector3(5.27, 1.34, 1.25), Vector3(.08, .11, .09), HUESO)
-	g.action(self, Vector3(5.28, 1.4, 1.25), Vector3(.29, .58, .5), "tablero", Copy.t("mundo.accion.revisar_tablero"))
 	g.letrero(self, "envases", Vector3(6.87, 2.19, .076))
 	g.box(self, Vector3(8.457, 2.59, 2), Vector3(.045, .32, .9), "#dfe2dc")
 	g.letrero(self, "salida", Vector3(8.432, 2.59, 2), -PI / 2)

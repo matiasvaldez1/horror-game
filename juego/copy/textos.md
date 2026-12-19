@@ -1260,9 +1260,6 @@ Da un paso atrás para cerrar.
 `mundo.puerta.cerrar`
 Cerrar · {puerta}
 
-`mundo.accion.revisar_tablero`
-Revisar el tablero
-
 `mundo.accion.cerrar_canilla`
 Cerrar la canilla
 
@@ -1345,9 +1342,6 @@ La cerré bien. Por fin dejó de gotear.
 
 `mundo.rejilla.desde_bano_escuchaba`
 Desde el baño se escuchaba hasta la radio del shop.
-
-`mundo.tablero.sergio_habia_marcado`
-Sergio había marcado la llave del playón con cinta roja.
 
 `mundo.ventana.despues_dos_atendiamos`
 Después de las dos atendíamos por la ventanilla.

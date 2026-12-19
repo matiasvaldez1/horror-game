@@ -72,7 +72,7 @@ func ejecutar(turno) -> bool:
 	]
 	for id in nuevas:
 		verificar(areas.has(id), "falta la interacción " + id)
-	verificar(areas.size() == 53 + nuevas.size(), "cantidad de interacciones: %d" % areas.size())
+	verificar(areas.size() == 52 + nuevas.size(), "cantidad de interacciones: %d" % areas.size())
 	nico.position.y = .002
 	nico.caminar(1.0 / 60.0)
 	nico.position.y = .002
@@ -141,7 +141,6 @@ func ejecutar(turno) -> bool:
 	ir(10.03, 2.05)
 	await pasar("servicio")
 	ir(6.22, 2.05)
-	usar("tablero")
 	ir(6.22, 2.61)
 	ir(3.4, 2.61)
 	ir(2.28, 3.62)

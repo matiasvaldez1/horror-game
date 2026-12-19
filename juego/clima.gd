@@ -23,7 +23,7 @@ const CERCA := Vector2(1.0, 4.0)
 const CHAPAS := [Vector3(-14.34, 1.6, 3.6), Vector3(9.6, 2.8, 5.4), Vector3(-4.8, 3.2, -4.3)]
 
 var j
-## El desvío puede tener horas de sol seco y una tormenta pautada. En exploración libre
+## La campaña puede tener horas de sol seco y una tormenta pautada. En exploración libre
 ## el clima queda libre y el pavimento siempre está mojado.
 var rayos_automaticos := true
 var humedad_piso := 1.0

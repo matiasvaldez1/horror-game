@@ -366,7 +366,7 @@ func accion(id: String) -> bool:
 			if j.desvio.activo and not pueblo.noche and _avisada and vida and vida.rutinas.hablar(id):
 				return true
 			var nombre := Copy.t("vecinos.elvira")
-			# En El desvío ya conoce a Nico y el rollo pertenece al cumpleaños.
+			# En la campaña ya conoce a Nico y el rollo pertenece al cumpleaños.
 			if _foto and not j.desvio.activo:
 				_foto = false
 				_decir(_elvira, nombre, Copy.t("vecinos.elvira_foto"), Copy.t("vecinos.elvira_foto.respuesta"))

@@ -1,7 +1,7 @@
 extends Node
 const Copy = preload("res://copy.gd")
 const Charlas = preload("res://charlas.gd")
-## Interfaz entre El Desvío, el modo de exploración y los sistemas de la estación.
+## Interfaz entre la campaña, el modo de exploración y los sistemas de la estación.
 signal cambio_etapa(nombre: String)
 signal eleccion(detalle: String)
 ## Una fila de telemetría de ritmo: segundos jugados, hora, etapa y evento.

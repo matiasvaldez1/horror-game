@@ -1161,8 +1161,6 @@ func usar(a: CollisionObject3D):
 				hud.aviso(dice)
 		"rejilla":
 			hud.aviso(Copy.t("mundo.rejilla.desde_bano_escuchaba"))
-		"tablero":
-			hud.aviso(Copy.t("mundo.tablero.sergio_habia_marcado"))
 		"ventana":
 			hud.aviso(Copy.t("mundo.ventana.despues_dos_atendiamos"))
 		"ruta":
