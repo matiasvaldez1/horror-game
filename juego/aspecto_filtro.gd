@@ -213,19 +213,20 @@ vec3 cinta(vec2 uv, float w) {
 
 // La videocasetera: una cámara de cinta de los noventa que en 2006 seguía en uso. Lente que curva los
 // bordes, luz blanda con un filo al lado de lo claro, color corrido y mucho más blando que la luz,
-// renglones, temblor de cada renglón, una franja que baja, el cabezal torcido abajo, grano estirado,
+// renglones, temblor de cada renglón, una franja que baja, el cabezal torcido abajo, grano estirado (sin
+// gotas blancas: flotaban sobre la imagen),
 // negros lechosos, blancos con hombro y una dominante.
 vec3 retro(vec2 uv, float w) {
 	vec2 px = 1.0 / interna;
 	float cuadro = floor(TIME * 25.0);
-	vec2 c0 = (uv - 0.5) * 0.972;
-	uv = 0.5 + c0 * (1.0 + 0.1 * sangrado * dot(c0, c0));
+	vec2 c0 = (uv - 0.5) * 0.983;
+	uv = 0.5 + c0 * (1.0 + 0.06 * sangrado * dot(c0, c0));
 	float fila = floor(uv.y * interna.y);
-	float corre = (azar(vec2(fila, cuadro)) - 0.5) * 0.7;
+	float corre = (azar(vec2(fila, cuadro)) - 0.5) * 0.4;
 	float banda = fract(uv.y - TIME * 0.09);
-	corre += smoothstep(0.0, 0.015, banda) * (1.0 - smoothstep(0.015, 0.05, banda)) * 3.5 * azar(vec2(cuadro, 7.0));
-	float abajo = smoothstep(0.972, 1.0, uv.y);
-	corre += abajo * (azar(vec2(fila, cuadro * 1.3)) - 0.3) * 16.0;
+	corre += smoothstep(0.0, 0.015, banda) * (1.0 - smoothstep(0.015, 0.05, banda)) * 1.4 * azar(vec2(cuadro, 7.0));
+	float abajo = smoothstep(0.982, 1.0, uv.y);
+	corre += abajo * (azar(vec2(fila, cuadro * 1.3)) - 0.3) * 8.0;
 	uv.x += corre * px.x * sangrado;
 	vec3 a = texture(imagen, uv).rgb;
 	if (w > 0.001) {
@@ -234,22 +235,20 @@ vec3 retro(vec2 uv, float w) {
 	vec3 i1 = texture(imagen, uv - vec2(px.x * 1.5, 0.0)).rgb;
 	vec3 d1 = texture(imagen, uv + vec2(px.x * 1.5, 0.0)).rgb;
 	float ya = luz(a);
-	float y = mix(ya, ya * 0.5 + (luz(i1) + luz(d1)) * 0.25, sangrado);
-	y += (ya - luz(i1)) * 0.22 * sangrado;
-	vec3 cr = texture(imagen, uv - vec2(px.x * 5.0, 0.0)).rgb + texture(imagen, uv - vec2(px.x * 2.5, 0.0)).rgb;
-	cr = (cr + a + texture(imagen, uv + vec2(px.x * 2.0, 0.0)).rgb) * 0.25;
+	float y = mix(ya, ya * 0.5 + (luz(i1) + luz(d1)) * 0.25, 0.7 * sangrado);
+	y += (ya - luz(i1)) * 0.16 * sangrado;
+	vec3 cr = texture(imagen, uv - vec2(px.x * 3.4, 0.0)).rgb + texture(imagen, uv - vec2(px.x * 1.7, 0.0)).rgb;
+	cr = (cr + a + texture(imagen, uv + vec2(px.x * 1.4, 0.0)).rgb) * 0.25;
 	vec3 c = vec3(y) + mix(a - ya, (cr - luz(cr)) * 0.85, sangrado);
 	c = fuentes(curva(c));
 	float fino = azar(floor(uv * interna * vec2(0.5, 1.0)) + cuadro * vec2(3.1, 1.7)) - 0.5;
 	c += fino * grano * (0.5 + (1.0 - smoothstep(0.0, 0.6, y)));
-	float gota = step(0.9994, azar(vec2(floor(uv.x * interna.x * 0.07), fila + cuadro * 13.0)));
-	c += gota * 0.3 * sangrado;
-	c *= 1.0 - 0.11 * sangrado * (0.5 + 0.5 * sin(uv.y * interna.y * 6.2831853));
+	c *= 1.0 - 0.07 * sangrado * (0.5 + 0.5 * sin(uv.y * interna.y * 6.2831853));
 	float yy = luz(c);
-	vec3 cinta_c = mix(vec3(yy), c, 0.8) * 0.9 + vec3(0.03, 0.032, 0.04);
+	vec3 cinta_c = mix(vec3(yy), c, 0.85) * 0.92 + vec3(0.022, 0.024, 0.03);
 	cinta_c = cinta_c / (1.0 + 0.2 * cinta_c) * 1.14;
-	cinta_c *= mix(vec3(1.04, 1.0, 0.92), vec3(0.94, 1.02, 1.02), noche);
-	cinta_c = mix(cinta_c, vec3(azar(vec2(uv.x * interna.x * 0.3, fila + cuadro))), abajo * 0.45 * sangrado);
+	cinta_c *= mix(vec3(1.03, 1.0, 0.94), vec3(0.95, 1.015, 1.015), noche);
+	cinta_c = mix(cinta_c, vec3(azar(vec2(uv.x * interna.x * 0.3, fila + cuadro))), abajo * 0.22 * sangrado);
 	c = mix(pie(c), cinta_c, fuerza);
 	return c * step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
 }
@@ -301,9 +300,9 @@ void fragment() {
 		c = pie(revelar(curva(texture(imagen, UV).rgb)));
 		if (cinta_corta > 0.5) {
 			float yc = luz(c);
-			c = mix(vec3(yc), c, 0.8) * 0.9 + vec3(0.03, 0.032, 0.04);
-			c = c / (1.0 + 0.2 * c) * 1.14 * mix(vec3(1.04, 1.0, 0.92), vec3(0.94, 1.02, 1.02), noche);
-			c *= 1.0 - 0.11 * (0.5 + 0.5 * sin(UV.y * interna.y * 6.2831853));
+			c = mix(vec3(yc), c, 0.85) * 0.92 + vec3(0.022, 0.024, 0.03);
+			c = c / (1.0 + 0.2 * c) * 1.14 * mix(vec3(1.03, 1.0, 0.94), vec3(0.95, 1.015, 1.015), noche);
+			c *= 1.0 - 0.07 * (0.5 + 0.5 * sin(UV.y * interna.y * 6.2831853));
 			c += (azar(floor(UV * interna) + floor(TIME * 25.0) * vec2(3.1, 1.7)) - 0.5) * grano;
 		}
 		c *= borde;
