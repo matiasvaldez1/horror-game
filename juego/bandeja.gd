@@ -303,6 +303,9 @@ func cami_abre() -> bool:
 func cami_abrir():
 	if not cami_visible():
 		return
+	# La hoja se lee con el aparato en la mano: si un día la pide con el Nokio guardado, primero lo saca.
+	if not j.celular.abierto:
+		j.celular.presentar(CAMI, "opciones")
 	var ofrece: bool = str(d.datos.get("cami_casilla", "")) == "" and texto_de(hilo.casilla) != ""
 	(
 		j

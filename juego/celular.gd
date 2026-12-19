@@ -73,6 +73,7 @@ var _luz_modo := ""
 var _desde := 0
 var _cursor := ""
 var _cursor_t := 0.0
+var _partida: Dictionary
 # Viborita
 var vibora: Array[Vector2i] = []
 var rumbo := Vector2i.RIGHT
@@ -250,6 +251,10 @@ func linterna() -> bool:
 func _process(dt: float):
 	if not d:
 		return
+	# Otra partida (empezar, continuar, un salto): el atajo vuelve a mirar si el teléfono ya está prendido.
+	if not is_same(_partida, d.datos):
+		_partida = d.datos
+		j.hud.refrescar_atajo()
 	var foco: bool = linterna() and not j.pausa
 	var pantalla: bool = abierto and prendido() and d.activo and not j.pausa
 	if foco or pantalla:

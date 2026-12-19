@@ -21,7 +21,7 @@ func menu(id: String):
 
 
 ## Ningún renglón de la hoja pasa de su ancho y todo se alcanza corriendo hasta el final.
-func revisar_hoja(letra: String):
+func revisar_hoja(letra: String, muestra := true):
 	var hoja = j.hud.lector
 	var fin := 0.0
 	var mensajes := 0
@@ -45,13 +45,54 @@ func revisar_hoja(letra: String):
 	ver(fin <= hoja._alto_total, "%s: el último bloque queda dentro del alto total" % letra)
 	ver(hoja._zona.size.x == hoja._ancho and hoja._zona.position.x >= 150, "%s: la columna entra en el marco" % letra)
 	ver(hoja._zona.position.x + hoja._ancho <= 1152 - 150, "%s: y no se sale a la derecha" % letra)
-	if hoja.como == "hilo":
+	if hoja.como == "hilo" and muestra:
 		ver(mensajes == hoja._mensajes and mensajes == 17, "%s: los %d mensajes de la muestra" % [letra, mensajes])
+
+
+## El hilo, la casilla y el borrador del guion, cuando su día ya los escribió: entran en la hoja en los cuatro
+## tamaños de letra y el mensaje del corte existe. Mientras no estén, no hay nada que revisar.
+func revisar_guion(guion: Dictionary):
+	var hoja = j.hud.lector
+	var c = j.celular
+	var datos: Dictionary = d.bandeja.hilo
+	if guion.has(datos.hilo):
+		c.presentar(d.bandeja.CAMI, "opciones")
+		j.hud.leer("Cami", guion[datos.hilo], null, {"como": "hilo", "yo": Copy.t("movi.yo"), "fin": "Fin."})
+		c.a_la_hoja()
+		for letra in j.hud.ESCALAS:
+			j.hud.reescalar(j, j.hud.ESCALAS[letra])
+			hoja.avanzar(0.0)
+			revisar_hoja("guion · " + letra, false)
+			for n in 200:
+				tecla(KEY_PAGEDOWN)
+			ver(hoja.paso(datos.corte), "guion · %s: el mensaje del corte (%s) pasa por la hoja" % [letra, datos.corte])
+			ver(hoja.progreso() == 1.0, "guion · %s: se llega al final del hilo" % letra)
+			for n in 200:
+				tecla(KEY_PAGEUP)
+		j.hud.reescalar(j, 1.0)
+		j.cerrar()
+	if guion.has(datos.casilla):
+		j.hud.leer("Casilla", guion[datos.casilla], null, {"como": "casilla"})
+		for letra in j.hud.ESCALAS:
+			j.hud.reescalar(j, j.hud.ESCALAS[letra])
+			hoja.avanzar(0.0)
+			revisar_hoja("guion · casilla · " + letra, false)
+		j.hud.reescalar(j, 1.0)
+		j.hud.cerrar()
+	if guion.has(datos.borrador) and guion.has(datos.borrador_sigue):
+		ver(
+			guion[datos.borrador_sigue].begins_with(guion[datos.borrador]),
+			"guion: el cursor sigue lo que ya decía el borrador"
+		)
+		for clave in [datos.borrador, datos.borrador_sigue]:
+			ver(c._partir(guion[clave], 232.0, 16).size() <= 6, "guion: «%s» entra en la pantalla del aparato" % clave)
+	Muestra.limpiar(j)
 
 
 func probar():
 	await escena()
 	await campana(j)
+	var guion := Copy.leer()
 	Muestra.sembrar(j)
 	Muestra.limpiar(j)
 	var c = j.celular
@@ -247,6 +288,7 @@ func probar():
 	ver(hoja.abierta and hoja.pie_accion == "", "y ya no se ofrece")
 	j.cerrar()
 	Muestra.limpiar(j)
+	revisar_guion(guion)
 	print("NOKIO | errores=", fallos)
 	await j.apagar_audio_de_prueba()
 	borrar_temporales()

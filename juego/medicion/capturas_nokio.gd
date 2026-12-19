@@ -5,7 +5,8 @@ extends SceneTree
 ## "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 --script res://medicion/capturas_nokio.gd
 ## Cambiar el destino con -- --salida /tmp/nokio
 ## La hoja del hilo y el mensaje de voz salen en los cuatro tamaños de letra de Ajustes: ahí se mira que no
-## haya texto recortado. Los mensajes son la muestra de prueba_bandeja hasta que cada día traiga los suyos.
+## haya texto recortado. La bandeja es la muestra de prueba_bandeja; el hilo, la casilla y el borrador, los
+## del guion cuando ya estén escritos (y la muestra mientras tanto).
 const Copy = preload("res://copy.gd")
 const Muestra = preload("res://pruebas/prueba_bandeja.gd")
 const Lector = preload("res://lectura.gd")
@@ -76,7 +77,7 @@ func ejecutar():
 	var d = j.desvio
 	d.empezar(false, true)
 	d.seguir()
-	Muestra.sembrar(j)
+	Muestra.sembrar(j, false)
 	var c = j.celular
 	var b = d.bandeja
 

@@ -3,8 +3,7 @@ extends "res://pruebas/arnes.gd"
 ## sin abrirlo, respuestas tachadas, la fila de Cami que no abre hasta que un día la presenta, el corte del
 ## hilo en el SMS del 6/11, borrar con confirmación, y las llamadas al Nokio y al fijo (llamadas.gd).
 ## Los mensajes de la campaña los agrega cada día: esta prueba trae su propia tabla (MUESTRA) y sus textos,
-## que también usan prueba_nokio, prueba_celular y las capturas. Si el guion ya definió una clave, vale la
-## del guion.
+## que también usan prueba_nokio, prueba_celular y las capturas, y no depende de lo que el guion ya tenga.
 const Lector = preload("res://lectura.gd")
 ## [id, día, minutos, remitente, clave, respuestas, carpeta, fecha a la vista]
 const MUESTRA := [
@@ -151,14 +150,16 @@ var eventos := []
 var sonaron := []
 
 
-## Deja la muestra puesta en un juego ya armado: los textos que el guion todavía no tenga y las dos tablas.
-static func sembrar(juego):
+## Deja la muestra puesta en un juego ya armado: sus textos y las dos tablas. Las pruebas pisan con la
+## muestra lo que el guion ya tenga escrito (cuentan sus mensajes); las capturas, con «pisar» en falso,
+## muestran el hilo del guion cuando existe.
+static func sembrar(juego, pisar := true):
 	Copy.t("movi.marca")
 	var todos := TEXTOS.duplicate()
 	todos["hilo.cami"] = HILO
 	todos["hilo.casilla"] = CASILLA
 	for clave in todos:
-		if not Copy.textos.has(clave):
+		if pisar or not Copy.textos.has(clave):
 			Copy.textos[clave] = todos[clave]
 	juego.desvio.bandeja.tabla = MUESTRA
 	juego.desvio.llamadas.tabla = LLAMADAS
