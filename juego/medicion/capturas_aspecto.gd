@@ -7,10 +7,13 @@ extends SceneTree
 ##     [--solo-velo]  (lo que el velo le saca a la imagen, en gris: oclusión, mugre, bruma y fondo)
 ## Guarda <salida>/<vista>.png con la ventana del juego (1152x648) tal como sale, sin el HUD: el filtro
 ## final trabaja a la resolución de la ventana, así que no alcanza con la vista 3D.
-const Ruta = preload("res://medicion/desvio_dev.gd")
-const Escenas = preload("res://escenas_dev.gd")
+const Ruta = preload("res://medicion/dias_dev.gd")
 
-## Hora de El desvío, lluvia y vistas [nombre, desde, hacia] de cada tanda.
+## Las horas son filas del panel de «Ahora no» ([tramo, paso]): la noche del martes en la caja, el
+## atardecer del miércoles y la tarde del martes. Vistas [nombre, desde, hacia] de cada tanda.
+const HORAS := {
+	"noche": ["mar_fijo", "suena"], "atardecer": ["mie_vuelta", "irma"], "tarde": ["mar_surtidor", "llegada"]
+}
 const NOCHE := [
 	["1_shop_noche", Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4)],
 	["2_playon_lluvia", Vector3(-3.4, 1.65, -5.4), Vector3(2.6, 1.5, -11.5)],
@@ -80,14 +83,17 @@ func foto(z: Array, espera := 24):
 	guardar(z[0])
 
 
-## Salta a una hora de El desvío y deja el mundo quieto: sin HUD, sin relámpagos y con la lluvia clavada.
+## Salta a una hora de la campaña y deja el mundo quieto: sin HUD, sin relámpagos, sin la gente del tramo
+## y con la lluvia clavada.
 func hora(id: String, lluvia: float):
-	Ruta.iniciar(j, _escena(id), true, false)
+	Ruta.iniciar(j, _escena(id))
 	await create_timer(1.0).timeout
 	j.prueba = true
 	j.poner_pausa(false)
 	j.hud.hide()
 	j.ui.limpiar()
+	for actor in j.gente._actores:
+		j.gente.ocultar(actor)
 	# El mouse de quien esté usando la máquina no mueve la cámara de las capturas.
 	j.set_process_input(false)
 	j.set_process_unhandled_input(false)
@@ -97,7 +103,6 @@ func hora(id: String, lluvia: float):
 	j.clima.destello = 0.
 	j.clima.intensidad = lluvia
 	j.clima.meta = lluvia
-	Escenas.abrir(j, "servicio")
 
 
 func ejecutar():
@@ -118,17 +123,17 @@ func ejecutar():
 	if ajuste.size() == 2:
 		get_nodes_in_group(&"aspecto").map(func(a): a.aire.set(ajuste[0], float(ajuste[1])))
 	await create_timer(1.5).timeout
-	await hora("buscar", .9)
+	await hora("noche", .9)
 	for z in NOCHE:
 		await foto(z)
 	if quiere("6_personaje_noche"):
 		await persona()
 	if quiere("7_objeto_cerca"):
 		await objeto()
-	await hora("relevo", 0.)
+	await hora("atardecer", 0.)
 	for z in ATARDECER:
 		await foto(z)
-	await hora("turno", 0.)
+	await hora("tarde", 0.)
 	for z in TARDE:
 		await foto(z)
 	if "--menu" in OS.get_cmdline_user_args():
@@ -186,7 +191,8 @@ func _arg(nombre: String, defecto: String) -> String:
 
 
 func _escena(id: String) -> int:
+	var fila: Array = HORAS[id]
 	for i in Ruta.ESCENAS.size():
-		if Ruta.ESCENAS[i][0] == id:
+		if Ruta.ESCENAS[i][0] == fila[0] and Ruta.ESCENAS[i][1] == fila[1]:
 			return i
 	return -1

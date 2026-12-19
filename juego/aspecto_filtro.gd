@@ -266,6 +266,9 @@ func montar(pantalla: TextureRect, vista: SubViewport) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pantalla.add_child(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# El revelado la tapa entera: sin textura, `pantalla` deja de dibujar la vista por debajo (una pasada
+	# de la ventana completa que nadie veía). Sigue siendo el padre: su visibilidad y su tinte se heredan.
+	pantalla.texture = null
 
 
 ## Un punto con el mismo material, a la vista durante la carga: compila el sombreador detrás de la barra.

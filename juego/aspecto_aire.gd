@@ -260,12 +260,22 @@ const ALTO_FAROL := 1.9
 ## Cada cuánto se copian la energía y el color de las luces a los conos, y se mide el cuarto.
 const SEGUIR := .2
 const BICHOS_POR_FAROL := 9
-## Capa de dibujo del velo, y solo de él (la 9 es de la culpa, la 11 del espejo de los charcos y de la 13
-## a la 20 son de las caras y de los cuartos). Las cámaras la traen de fábrica; la del espejo, que solo
-## dibuja su capa, no: el velo no se cuela en el reflejo aunque la vista baje a su misma medida.
+## Capa de dibujo del velo, los conos y las motas, y solo de ellos (la 9 es de la culpa, la 11 del espejo
+## de los charcos y de la 13 a la 20 son de las caras y de los cuartos). Las cámaras la traen de fábrica;
+## la del espejo, que solo dibuja su capa, no: el velo no se cuela en el reflejo aunque la vista baje a su
+## misma medida. Ninguna luz la alumbra (_sin_capas_propias): en Compatibility un material, aunque no
+## reciba luz, compila una variante por cada combinación de tipos de luz que tocan su malla, y el velo,
+## que no se recorta nunca, las tocaba todas. Cada combinación nueva (la tarde con los tubos prendidos,
+## el corte, la tele) era un cuadro de 50 a 100 ms en pleno juego.
 const CAPA_VELO := 10
+## Capas de las muestras del recorte durante una carga: la que toca una lámpara, la que toca un foco y la
+## que tocan los dos (la que no toca ninguna va en CAPA_VELO). El recorte y el contraluz van encima de
+## mallas del mundo, que sí reciben luz: sus cuatro variantes se compilan detrás de la carga.
+const CAPAS_MUESTRA := [6, 7, 8]
 ## Hasta qué distancia de la cámara una persona recibe contraluz, y desde dónde empieza a perderlo.
 const CONTRALUZ := Vector2(3.5, 6.)
+## Las piezas de una persona más chicas que esto (en metros, la diagonal) no llevan contraluz.
+const PIEZA_MENUDA := .09
 ## De dónde viene el contraluz, en el espacio de la cámara: el canto queda del lado contrario y arriba.
 const LLAVE_GENTE := Vector3(.8, .3, .5)
 ## Cuánto baja el fondo al mirar de cerca lo que se tiene en la mano, y detrás de quien habla.
@@ -324,13 +334,16 @@ var activo := true
 ## la cámara que esté puesta: el precalentado del turno y el recorrido de Empezar compilan así sus
 ## variantes con las luces de verdad (de día, de noche, con relámpago) y no en pleno juego.
 var _cargando := false
-var _muestra := MeshInstance3D.new()
+var _muestras := Node3D.new()
+## Dónde entra la cámara para que valga la pena dibujar las motas (se pierden a 15 m).
+var _cerca_motas := AABB()
 ## Los conos y las motas que no suman nada no se dibujan.
 var ocultar := true
 ## Fuerzas de la calidad vigente (0 las apaga).
 var fuerza_oclusion := 1.
 var fuerza_mugre := 1.
 var fuerza_bruma := 1.
+var fuerza_contraluz := 1.
 
 
 func montar(juego) -> void:
@@ -345,15 +358,61 @@ func montar(juego) -> void:
 	mat_contra.set_shader_parameter("color_llave", Color.BLACK)
 	for l in j.mundo.find_children("*", "OmniLight3D", true, false):
 		_lamparas.append(l)
-	_muestra.name = "MuestraRecorte"
-	_muestra.mesh = QuadMesh.new()
-	_muestra.material_override = mat_borde
-	_muestra.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_muestra.scale = Vector3.ONE * .0004
-	_muestra.visible = false
-	add_child(_muestra)
-	for m in [mat_velo, mat_borde]:
-		j.g.precalentar(m)
+	_armar_muestras()
+	j.g.precalentar(mat_borde)
+	# Las luces que ya están y las que vengan (linternas, el rayo, el foco de una visita).
+	for l in j.get_tree().root.find_children("*", "Light3D", true, false):
+		_sin_capas_propias(l)
+	j.get_tree().node_added.connect(_sin_capas_propias)
+
+
+## Las capas propias de la capa de aspecto, como bits.
+static func capas_propias() -> int:
+	var bits := 1 << (CAPA_VELO - 1)
+	for capa in CAPAS_MUESTRA:
+		bits |= 1 << (capa - 1)
+	return bits
+
+
+## Ninguna luz del mundo alumbra las capas propias: lo que hay en ellas se dibuja siempre con la misma
+## variante de su sombreador, la que se compila durante la carga.
+func _sin_capas_propias(n: Node) -> void:
+	if n is Light3D and not n.has_meta(&"aspecto"):
+		n.light_cull_mask &= ~capas_propias()
+
+
+## Cuatro muestras del recorte, del tamaño de una mota, y dos luces sin energía que solo las tocan a
+## ellas: una muestra sin luz, una con lámpara, una con foco y una con las dos. Se dibujan pegadas a la
+## cámara mientras dura una carga (_calentar) y dejan compiladas las variantes que después piden el
+## objeto en la mano y la persona de enfrente, estén bajo la luz que estén.
+func _armar_muestras() -> void:
+	_muestras.name = "MuestrasRecorte"
+	_muestras.visible = false
+	add_child(_muestras)
+	var cuadrado := QuadMesh.new()
+	var capas: Array = [CAPA_VELO] + CAPAS_MUESTRA
+	for i in capas.size():
+		var m := MeshInstance3D.new()
+		m.mesh = cuadrado
+		m.material_override = mat_borde
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.layers = 1 << (capas[i] - 1)
+		m.position = Vector3((i - 1.5) * .001, 0, 0)
+		m.scale = Vector3.ONE * .0004
+		_muestras.add_child(m)
+	var lampara := OmniLight3D.new()
+	lampara.omni_range = .05
+	lampara.light_cull_mask = (1 << (CAPAS_MUESTRA[0] - 1)) | (1 << (CAPAS_MUESTRA[2] - 1))
+	var foco := SpotLight3D.new()
+	foco.spot_range = .05
+	foco.position = Vector3(0, 0, .02)
+	foco.light_cull_mask = (1 << (CAPAS_MUESTRA[1] - 1)) | (1 << (CAPAS_MUESTRA[2] - 1))
+	for l: Light3D in [lampara, foco]:
+		l.light_energy = 0.
+		l.shadow_enabled = false
+		l.set_meta(&"aspecto", true)
+		l.set_meta("sombra", false)
+		_muestras.add_child(l)
 
 
 ## El turno se rearma al empezar una partida: los sombreadores se guardan para no compilarlos otra vez.
@@ -379,6 +438,7 @@ func _armar_velo(manto: Texture2D) -> void:
 	velo.extra_cull_margin = 16384.
 	velo.ignore_occlusion_culling = true
 	velo.layers = 1 << (CAPA_VELO - 1)
+	# Dibujándose desde la carga, compila ahí su única variante: no hace falta anotarlo con precalentar.
 	add_child(velo)
 
 
@@ -484,15 +544,16 @@ func _armar_faroles(manto: Texture2D) -> void:
 	conos.material_override = mat_cono
 	conos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	conos.custom_aabb = caja_conos
+	conos.layers = 1 << (CAPA_VELO - 1)
 	add_child(conos)
 	bichos.name = "Bichos"
 	bichos.multimesh = mb
 	bichos.material_override = mat_bicho
 	bichos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bichos.custom_aabb = caja_bichos
+	bichos.layers = 1 << (CAPA_VELO - 1)
+	_cerca_motas = caja_bichos.grow(16.)
 	add_child(bichos)
-	j.g.precalentar(mat_cono, cono)
-	j.g.precalentar(mat_bicho, mb.mesh)
 
 
 ## Suma a `caja` el lugar de una mota con el radio de su vuelta.
@@ -529,7 +590,7 @@ func paso(dt: float, m: Dictionary) -> void:
 		_t = SEGUIR
 		_medir_cuarto(m, cam)
 		if con_aire:
-			_seguir(m)
+			_seguir(m, cam)
 	_luz_lugar = move_toward(_luz_lugar, 1. if _hay_luz else 0., dt * 2.)
 	if not activo:
 		return
@@ -573,11 +634,11 @@ func paso(dt: float, m: Dictionary) -> void:
 func _calentar(cam: Camera3D) -> void:
 	var cargando: bool = j.get("carga") != null
 	if cargando:
-		_muestra.global_position = cam.global_position - cam.global_basis.z * maxf(cam.near * 4., .2)
+		_muestras.global_position = cam.global_position - cam.global_basis.z * maxf(cam.near * 4., .2)
 	if cargando == _cargando:
 		return
 	_cargando = cargando
-	_muestra.visible = cargando
+	_muestras.visible = cargando
 	var margen := 16384. if cargando and con_aire else 0.
 	conos.extra_cull_margin = margen
 	bichos.extra_cull_margin = margen
@@ -586,7 +647,7 @@ func _calentar(cam: Camera3D) -> void:
 
 
 ## Los conos y las motas copian a su luz: apagada, de día o cortada, no hay aire que alumbrar.
-func _seguir(m: Dictionary) -> void:
+func _seguir(m: Dictionary, cam: Camera3D) -> void:
 	var mm := conos.multimesh
 	var mb := bichos.multimesh
 	# De día el cono no se ve; con lluvia fuerte los bichos se guardan.
@@ -621,8 +682,9 @@ func _seguir(m: Dictionary) -> void:
 			for i in f.motas:
 				mb.set_instance_color(f.mota + i, mota)
 	# Sin nada que sumar no se dibujan: son dos llamadas menos de día y con las luces cortadas.
+	# Las motas, además, solo con la cámara a menos de 16 m de alguna: más lejos ya se perdieron.
 	conos.visible = hay_cono or not ocultar or _cargando
-	bichos.visible = hay_mota or not ocultar or _cargando
+	bichos.visible = (hay_mota and _cerca_motas.has_point(cam.global_position)) or not ocultar or _cargando
 
 
 ## El piso y el cielorraso donde está parado Nico (para el zócalo y la franja de arriba) y la lámpara
@@ -759,10 +821,11 @@ func _contraluz(dt: float, m: Dictionary, cam: Camera3D) -> void:
 		_vestida = _persona
 		_t_marca = .5
 		for n in _persona.find_children("*", "MeshInstance3D", true, false):
-			if n.material_overlay == null and not _traslucida(n):
+			if n.material_overlay == null and not _traslucida(n) and not _menuda(n):
 				n.material_overlay = mat_contra
 	mat_contra.set_shader_parameter("color_canto", m.color_recorte)
-	mat_contra.set_shader_parameter("fuerza", _fuerza_persona * _luz_lugar * lerpf(.5, .9, m.noche))
+	var canto: float = _fuerza_persona * _luz_lugar * lerpf(.5, .9, m.noche) * fuerza_contraluz
+	mat_contra.set_shader_parameter("fuerza", canto)
 
 
 func _desvestir_persona() -> void:
@@ -771,6 +834,12 @@ func _desvestir_persona() -> void:
 			if n.material_overlay == mat_contra:
 				n.material_overlay = null
 	_vestida = null
+
+
+## Las piezas chicas de una persona (los ojos, las pupilas, un botón) no llevan canto: un punto de luz
+## en cada ojo se lee como una mirada que brilla.
+func _menuda(n: MeshInstance3D) -> bool:
+	return (n.global_basis * n.mesh.get_aabb().size).length() < PIEZA_MENUDA
 
 
 ## Verdadero si a esta persona la dibuja cualquier cámara. La figura de la culpa vive en una capa que

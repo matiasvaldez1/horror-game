@@ -96,6 +96,7 @@ static func etiquetas() -> Dictionary:
 func montar(juego) -> void:
 	j = juego
 	name = "Aspecto"
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group(&"aspecto")
 	j.add_child(self)
 	if "--sin-aspecto" in OS.get_cmdline_user_args():
@@ -163,6 +164,10 @@ func elegir(nombre: String) -> void:
 
 func _process(dt: float) -> void:
 	if not armada:
+		return
+	# En pausa la capa queda quieta, salvo detrás de una carga: ahí se dibujan las muestras que dejan
+	# compiladas sus variantes con cada luz del recorrido (aspecto_aire.gd: _calentar).
+	if get_tree().paused and j.get("carga") == null:
 		return
 	var m := momento(dt)
 	aire.paso(dt, m)

@@ -57,9 +57,28 @@ func ejecutar():
 	verificar(a.filtro.mat.get_shader_parameter("imagen") == j.vista.get_texture(), "el revelado no lee la vista")
 	verificar(a.aire.conos.multimesh.instance_count >= 6, "conos de luz: %d" % a.aire.conos.multimesh.instance_count)
 	verificar(a.aire.bichos.multimesh.instance_count > 20, "motas: %d" % a.aire.bichos.multimesh.instance_count)
-	# Ninguna luz propia: una luz nueva le pide variantes a los materiales que toca, en pleno juego.
+	# Las únicas luces propias son las dos de las muestras de carga: sin energía, apagadas fuera de una
+	# carga y con máscara. Una luz nueva sobre el mundo le pide variantes a cada material que toca.
 	var propias: Array = a.aire.find_children("*", "Light3D", true, false)
-	verificar(propias.is_empty(), "la capa suma luces: %s" % [propias])
+	var bits: int = a.aire.capas_propias()
+	verificar(propias.size() == 2, "la capa suma luces: %s" % [propias])
+	for l: Light3D in propias:
+		verificar(l.light_energy == 0. and not l.shadow_enabled, "una luz de muestra alumbra: " + str(l.name))
+		verificar(l.light_cull_mask & ~bits == 0, "una luz de muestra toca el mundo: " + str(l.name))
+		verificar(not l.is_visible_in_tree(), "una luz de muestra quedó prendida fuera de la carga: " + str(l.name))
+	# Y ninguna luz del mundo toca las capas propias: el velo, los conos y las motas no cambian de variante.
+	var entrometidas := 0
+	for l: Light3D in root.find_children("*", "Light3D", true, false):
+		if not l in propias and l.light_cull_mask & bits != 0:
+			entrometidas += 1
+	verificar(entrometidas == 0, "%d luces del mundo alumbran las capas de la capa de aspecto" % entrometidas)
+	var nueva := OmniLight3D.new()
+	j.mundo.add_child(nueva)
+	verificar(nueva.light_cull_mask & bits == 0, "una luz nueva alumbra las capas de la capa de aspecto")
+	nueva.free()
+	for n: GeometryInstance3D in [a.aire.velo, a.aire.conos, a.aire.bichos]:
+		verificar(n.layers == 1 << (a.aire.CAPA_VELO - 1), "%s fuera de la capa propia" % n.name)
+	verificar(j.pantalla.texture == null, "la pantalla sigue dibujando la vista debajo del revelado")
 	# El velo va en su capa de dibujo, que no es la de la culpa ni la del espejo de los charcos.
 	verificar(a.aire.velo.layers == 1 << (a.aire.CAPA_VELO - 1), "el velo cambió de capa: %d" % a.aire.velo.layers)
 	verificar(a.aire.CAPA_VELO != j.culpa.CAPA, "el velo comparte la capa de la culpa")
