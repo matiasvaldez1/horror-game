@@ -469,6 +469,21 @@ func probar():
 	tiempo(.2)
 	ver(ll.sonando == "" and ll.estado("p_sergio") == "perdida", "si cambia el tramo, se pierde")
 	limpiar(j)
+
+	# 13. Una charla que abre el director con una respuesta tachada llega tachada a la pantalla.
+	momento(j, PRIMERO)
+	d.hablar("p_tachada", "nico", "…", ["Uno.", "Dos.", "Tres."], [0])
+	ver(j.ui.modo == "dialogo" and j.ui.tachadas == [0] and j.ui.seleccion == 1, "la tachada del director se ve")
+	tecla(KEY_1)
+	ver(j.ui.modo == "dialogo", "y no se elige con su número")
+	j.ui.seleccion = 0
+	tecla(KEY_E)
+	ver(j.ui.modo == "dialogo", "ni con la tecla de usar")
+	tecla(KEY_3)
+	ver(j.ui.modo == "", "las otras sí")
+	d.hablar("p_comun", "nico", "…", ["Uno.", "Dos."])
+	ver(j.ui.tachadas.is_empty() and j.ui.seleccion == 0, "la charla siguiente no hereda la tachada")
+	resp(0)
 	await j.apagar_audio_de_prueba()
 	borrar_temporales()
 	print("BANDEJA | errores=", fallos)

@@ -171,12 +171,16 @@ func ejecutar():
 	# La libreta: el renglón tachado de la hoja Personal y Conversaciones de varios días.
 	d.diario()
 	j.libreta.paginas = []
-	j.libreta._paginar(
-		[
-			["18:12", "Chiquito se mete al monte.\n~~Cami~~"],
-			["21:00", "Generador: canilla, cebador, tirar.\n~~El teléfono~~"],
-			["22:30", "Gomas: lunes.\n~~Decirle a mi vieja~~"],
-		]
+	(
+		j
+		. libreta
+		. _paginar(
+			[
+				["18:12", "Chiquito se mete al monte.\n~~Cami~~"],
+				["21:00", "Generador: canilla, cebador, tirar.\n~~El teléfono~~"],
+				["22:30", "Gomas: lunes.\n~~Decirle a mi vieja~~"],
+			]
+		)
 	)
 	j.libreta.queue_redraw()
 	await foto("50_libreta_tachado")

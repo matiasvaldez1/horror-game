@@ -569,6 +569,8 @@ func dialogo(
 ):
 	iniciar("dialogo")
 	tachadas = tachar_lista.duplicate()
+	if tachadas.is_empty():
+		tachadas = _tachadas_del_director(respuestas)
 	_final = final_dialogo
 	gracia = 0.0 if instantaneo or not _final else GRACIA_FINAL
 	var tono: Color = VOCES.get(voz, COBRE)
@@ -637,6 +639,17 @@ func dialogo(
 	for b in botones:
 		b.hide()
 	teclas.hide()
+
+
+## Quien abre el diálogo por el director (dias.hablar) le deja ahí las tachadas de esas mismas respuestas;
+## historia.hablar no las pasa. Se leen de lo último que dijo, si es esta misma lista.
+func _tachadas_del_director(respuestas: Array) -> Array:
+	var juego = hud.get_parent() if hud else null
+	var d = juego.get("desvio") if juego else null
+	var dicho = d.get("_dicho") if d and d.get("activo") else null
+	if dicho is Array and dicho.size() == 5 and dicho[3] is Array and dicho[4] is Array and dicho[3] == respuestas:
+		return dicho[4].duplicate()
+	return []
 
 
 ## Sombra corrida y un borde suave: la letra se sostiene sobre el velo y sobre la escena.

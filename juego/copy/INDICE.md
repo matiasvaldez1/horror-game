@@ -1120,7 +1120,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`portada.ajustes`](textos.md#L3161) · [episodio.gd L118](../../juego/episodio.gd#L118), [episodio.gd L139](../../juego/episodio.gd#L139), [pantallas.gd L510](../../juego/pantallas.gd#L510)
 - [`portada.salir`](textos.md#L3164) · [episodio.gd L118](../../juego/episodio.gd#L118), [episodio.gd L142](../../juego/episodio.gd#L142), [pantallas.gd L510](../../juego/pantallas.gd#L510)
 - [`portada.version`](textos.md#L3167) · [marca.gd L130](../../juego/marca.gd#L130)
-- [`portada.marca`](textos.md#L3170) · [carga.gd L28](../../juego/carga.gd#L28), [marca.gd L122](../../juego/marca.gd#L122), [pantallas.gd L512](../../juego/pantallas.gd#L512), [pantallas.gd L924](../../juego/pantallas.gd#L924)
+- [`portada.marca`](textos.md#L3170) · [carga.gd L28](../../juego/carga.gd#L28), [marca.gd L122](../../juego/marca.gd#L122), [pantallas.gd L512](../../juego/pantallas.gd#L512), [pantallas.gd L937](../../juego/pantallas.gd#L937)
 - [`portada.creditos`](textos.md#L3173) · [marca.gd L119](../../juego/marca.gd#L119), [pantallas.gd L329](../../juego/pantallas.gd#L329), [pantallas.gd L510](../../juego/pantallas.gd#L510)
 - [`portada.autoria`](textos.md#L3176) · [marca.gd L133](../../juego/marca.gd#L133)
 - [`portada.autor`](textos.md#L3179) · [marca.gd L133](../../juego/marca.gd#L133)
@@ -1144,7 +1144,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`portada.lugar`](textos.md#L3244) · [pantallas.gd L516](../../juego/pantallas.gd#L516)
 - [`portada.continuar`](textos.md#L3247) · [pantallas.gd L482](../../juego/pantallas.gd#L482)
 - [`portada.ventana`](textos.md#L3250) · [inicio.gd L14](../../juego/inicio.gd#L14), [marca.gd L14](../../juego/marca.gd#L14)
-- [`menu.episodio`](textos.md#L3253) · [marca.gd L122](../../juego/marca.gd#L122), [pantallas.gd L514](../../juego/pantallas.gd#L514), [pantallas.gd L804](../../juego/pantallas.gd#L804), [pantallas.gd L927](../../juego/pantallas.gd#L927)
+- [`menu.episodio`](textos.md#L3253) · [marca.gd L122](../../juego/marca.gd#L122), [pantallas.gd L514](../../juego/pantallas.gd#L514), [pantallas.gd L817](../../juego/pantallas.gd#L817), [pantallas.gd L940](../../juego/pantallas.gd#L940)
 - [`menu.empezar`](textos.md#L3256) · [pantallas.gd L291](../../juego/pantallas.gd#L291)
 - [`menu.explorar`](textos.md#L3259) · [pantallas.gd L293](../../juego/pantallas.gd#L293)
 - [`menu.inicio`](textos.md#L3262) · [episodio.gd L129](../../juego/episodio.gd#L129), [episodio.gd L130](../../juego/episodio.gd#L130), [episodio.gd L136](../../juego/episodio.gd#L136), [pantallas.gd L290](../../juego/pantallas.gd#L290), [pantallas.gd L332](../../juego/pantallas.gd#L332), [pantallas.gd L335](../../juego/pantallas.gd#L335), [pantallas.gd L400](../../juego/pantallas.gd#L400), [pantallas.gd L506](../../juego/pantallas.gd#L506)
@@ -1219,8 +1219,8 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`personas.nombre.camionero`](textos.md#L3451) · [personas.gd L364](../../juego/personas.gd#L364)
 - [`personas.nombre.nico`](textos.md#L3454) · [dias.gd L467](../../juego/dias.gd#L467), [personas.gd L374](../../juego/personas.gd#L374)
 - [`personas.accion.hablar`](textos.md#L3457) · [personas.gd L443](../../juego/personas.gd#L443)
-- [`interfaz.dialogo.teclas`](textos.md#L3460) · [pantallas.gd L615](../../juego/pantallas.gd#L615)
-- [`interfaz.dialogo.seguir`](textos.md#L3463) · [pantallas.gd L615](../../juego/pantallas.gd#L615)
+- [`interfaz.dialogo.teclas`](textos.md#L3460) · [pantallas.gd L617](../../juego/pantallas.gd#L617)
+- [`interfaz.dialogo.seguir`](textos.md#L3463) · [pantallas.gd L617](../../juego/pantallas.gd#L617)
 - [`visita.correrse`](textos.md#L3466) · [desvio_actores.gd L350](../../juego/desvio_actores.gd#L350)
 - [`accion.hablar`](textos.md#L3469) · [dias.gd L442](../../juego/dias.gd#L442)
 
@@ -1459,23 +1459,23 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Placas de lugar y relato
 
-- [`prologo.lugar`](textos.md#L4179) · [dias.gd L161](../../juego/dias.gd#L161), [dias.gd L554](../../juego/dias.gd#L554), [pantallas.gd L809](../../juego/pantallas.gd#L809)
-- [`prologo.continuar`](textos.md#L4182) · [pantallas.gd L820](../../juego/pantallas.gd#L820)
+- [`prologo.lugar`](textos.md#L4179) · [dias.gd L161](../../juego/dias.gd#L161), [dias.gd L554](../../juego/dias.gd#L554), [pantallas.gd L822](../../juego/pantallas.gd#L822)
+- [`prologo.continuar`](textos.md#L4182) · [pantallas.gd L833](../../juego/pantallas.gd#L833)
 
 ### Pantalla de cierre
 
 - [`final.volver_titulo`](textos.md#L4187) · [dias.gd L313](../../juego/dias.gd#L313)
 - [`final.salir`](textos.md#L4190) · [dias.gd L313](../../juego/dias.gd#L313)
-- [`final.diario.regional`](textos.md#L4193) · [pantallas.gd L901](../../juego/pantallas.gd#L901)
-- [`final.diario.fecha`](textos.md#L4196) · [pantallas.gd L902](../../juego/pantallas.gd#L902)
-- [`final.diario.policiales_ruta`](textos.md#L4199) · [pantallas.gd L905](../../juego/pantallas.gd#L905)
-- [`final.diario.cualquier_dato_comisaria`](textos.md#L4202) · [pantallas.gd L912](../../juego/pantallas.gd#L912)
-- [`final.diario.seguir`](textos.md#L4205) · [pantallas.gd L913](../../juego/pantallas.gd#L913)
-- [`final.pie`](textos.md#L4208) · [pantallas.gd L955](../../juego/pantallas.gd#L955)
-- [`final.opinion_titulo`](textos.md#L4211) · [pantallas.gd L938](../../juego/pantallas.gd#L938)
-- [`final.opinion`](textos.md#L4214) · [pantallas.gd L938](../../juego/pantallas.gd#L938)
-- [`final.carpeta`](textos.md#L4217) · [pantallas.gd L947](../../juego/pantallas.gd#L947)
-- [`final.carpeta_texto`](textos.md#L4220) · [pantallas.gd L941](../../juego/pantallas.gd#L941)
+- [`final.diario.regional`](textos.md#L4193) · [pantallas.gd L914](../../juego/pantallas.gd#L914)
+- [`final.diario.fecha`](textos.md#L4196) · [pantallas.gd L915](../../juego/pantallas.gd#L915)
+- [`final.diario.policiales_ruta`](textos.md#L4199) · [pantallas.gd L918](../../juego/pantallas.gd#L918)
+- [`final.diario.cualquier_dato_comisaria`](textos.md#L4202) · [pantallas.gd L925](../../juego/pantallas.gd#L925)
+- [`final.diario.seguir`](textos.md#L4205) · [pantallas.gd L926](../../juego/pantallas.gd#L926)
+- [`final.pie`](textos.md#L4208) · [pantallas.gd L968](../../juego/pantallas.gd#L968)
+- [`final.opinion_titulo`](textos.md#L4211) · [pantallas.gd L951](../../juego/pantallas.gd#L951)
+- [`final.opinion`](textos.md#L4214) · [pantallas.gd L951](../../juego/pantallas.gd#L951)
+- [`final.carpeta`](textos.md#L4217) · [pantallas.gd L960](../../juego/pantallas.gd#L960)
+- [`final.carpeta_texto`](textos.md#L4220) · [pantallas.gd L954](../../juego/pantallas.gd#L954)
 
 ## Días
 
