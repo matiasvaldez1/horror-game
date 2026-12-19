@@ -83,6 +83,26 @@ const SMS := [
 	["mama_jueves_no_la_veo", 2, 1095, "mama", "sms.mama_jueves_no_la_veo", [], ""],
 	["mama_jueves_silencio", 2, 1230, "mama", "sms.mama_jueves_silencio", [], ""],
 	["mama_jueves_foto", 2, 1340, "mama", "sms.mama_jueves_foto", [["sms.mama_jueves_foto_r_si", "si", false]], ""],
+	# Viernes 17. Los tres de las 18:20 entran seguidos; la respuesta de ella, diez minutos después de la de
+	# Nico; «Nicolas.», a las 21:10 si no contestó. «Fui yo.» va siempre tachada.
+	["mama_viernes_uno", 3, 1100, "mama", "sms.mama_viernes_uno", [], ""],
+	["mama_viernes_dos", 3, 1100, "mama", "sms.mama_viernes_dos", [], ""],
+	[
+		"mama_viernes_tres",
+		3,
+		1101,
+		"mama",
+		"sms.mama_viernes_tres",
+		[
+			["sms.mama_viernes_r_no_fui", "mintio", false],
+			["sms.mama_viernes_r_hijo", "hijo", false],
+			["sms.mama_viernes_r_fui", "", true]
+		],
+		""
+	],
+	["mama_viernes_no_fui", 3, 1111, "mama", "sms.mama_viernes_no_fui", [], ""],
+	["mama_viernes_hijo", 3, 1111, "mama", "sms.mama_viernes_hijo", [], ""],
+	["mama_viernes_silencio", 3, 1270, "mama", "sms.mama_viernes_silencio", [], ""],
 ]
 
 ## El hilo de Cami no son filas: es un texto largo que se lee en la hoja de lectura (hud.leer), un mensaje

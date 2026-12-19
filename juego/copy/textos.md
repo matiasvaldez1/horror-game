@@ -1093,6 +1093,299 @@ Generador: canilla, cebador, tirar.
 ## Viernes
 
 > Sección del paquete «viernes». Prefijos: `viernes.*`. Cada clave entra junto con su uso en el código.
+> El pueblo empieza a saber y el que lo sigue ya no espera nada. El motor del día es la complicidad: se sigue cobrando y cerrando sabiendo lo que se sabe. Sustos del día: tres reales (el sobre, las cubiertas, el volante: los tres dejan rastro) y uno de culpa (junto al surtidor), nunca en el mismo minuto.
+
+### 18:00 · Sergio
+
+`viernes.tele_placa`
+> La placa de la tele del shop, transcripta dos segundos: Sergio la apaga sin darse vuelta.
+CASO CAMILA · ALLANARON EL DEPARTAMENTO DE LA EX PAREJA
+
+`viernes.sergio_llega`
+> No le dice «pibe» en todo el día. No lo mira.
+Llegaste.
+
+`viernes.sergio_dia`
+Che, Nico. ¿Vos qué día llegaste al pueblo?
+
+`viernes.sergio_op_viernes`
+El viernes.
+
+`viernes.sergio_op_por`
+¿Por?
+
+`viernes.sergio_resp_viernes`
+El viernes.
+…Mirá vos.
+
+`viernes.sergio_resp_por`
+Por nada. Por saber.
+
+`viernes.sergio_buscan`
+> Sólo si el jueves Nico dijo «Uno de Buenos Aires».
+Uno de Buenos Aires, me dijiste. El que te anda buscando.
+…¿Y la chica del verano?
+
+`viernes.nico_calla`
+> Nico no contesta. Es la única respuesta a las líneas de Sergio y de doña Irma que no llevan pregunta. Después de `viernes.sergio_buscan` el silencio dura cuatro segundos.
+…
+
+`viernes.sergio_nada`
+No, nada.
+
+`viernes.sergio_padre`
+Tu viejo me sacó de una muy jodida. Yo eso no me lo olvido.
+Pero tu viejo era tu viejo.
+
+### 19:00 · Doña Irma
+
+`viernes.irma_perro`
+> El perro no llega al claro: lo ataja ella. Julián tampoco: estaba del lado de afuera, mirando.
+El Chiquito se me volvió a ir para el monte. Para el mismo lado.
+Lo atajé en la tranquerita de ustedes, a los gritos.
+Ahí andaba el muchacho ese, el porteño que preguntaba por vos, mirando para adentro. De lo más amable. Dice que busca un campito para comprar.
+Lo até. No me gusta, pero lo até.
+
+`viernes.irma_tele`
+Che, y en el noticiero había una chica igualita a la que trajiste en el verano. Igualita.
+Hasta el paredón de atrás parecía el del tajamar.
+
+`viernes.irma_op_es_ella`
+> TACHADA si el jueves no escuchó la noticia. La regla de las tachadas ya la enseñó «Fui yo.», a las 18:20, a todos.
+Es ella.
+
+`viernes.irma_op_soga`
+¿Lo ató con soga o con cadena, doña?
+
+`viernes.irma_op_silencio`
+…
+
+`viernes.irma_resp_es_ella`
+Ay, Dios mío.
+¿Y vos sabés algo, Nico?
+
+`viernes.irma_resp_es_ella_dos`
+> Nico no contesta.
+Bueno. Bueno. Yo rezo.
+
+`viernes.irma_resp_soga`
+Con soga.
+…Igualita era.
+
+`viernes.irma_resp_silencio`
+Será otra. Hay tantas chicas.
+
+### 20:15 · Solo
+
+`viernes.sergio_se_va`
+Hoy cerrás vos. Yo me voy.
+La llave, en el gancho.
+
+`viernes.camionero_pide`
+> El camionero del martes, de vuelta. El guion no le da línea: son las dos que hacen falta para cargar y cobrar. Es el último rato normal del juego.
+Buenas. Poneme treinta.
+
+`viernes.camionero_paga`
+Justo. Hasta la vuelta.
+
+`viernes.prompt_cargar`
+Cargar treinta
+
+### 21:40 · El sobre
+
+> Susto real. Un golpe en el vidrio de la ventanilla, uno solo. En la bandeja, del lado de adentro, un sobre de laboratorio con cinco copias (la tercera, sólo si el miércoles volvió a tapar). Camila no está en ninguna.
+
+`viernes.sobre`
+> La leyenda del sobre, arriba del visor de las copias.
+FOTO COLOR · Río Cuarto
+Revelado en 1 hora
+
+`viernes.prompt_sobre`
+Levantar el sobre
+
+`viernes.reverso_corriendo`
+> Atrás de cada copia, birome azul, mayúsculas. Nico de espaldas, corriendo hacia la marquesina con Chiquito.
+MIÉRCOLES
+
+`viernes.reverso_ventanilla`
+> Nico en la ventanilla, de noche, tomada desde la ruta. Le habla a nadie.
+¿CON QUIÉN HABLÁS?
+
+`viernes.reverso_pala`
+> Nico en la tranquerita con la pala, quemado por el flash.
+MIÉRCOLES · CASI LAS 12
+
+`viernes.reverso_surtidor`
+> Nico en el surtidor, de tarde, tomada desde adentro del auto gris.
+JUEVES
+
+`viernes.reverso_casa`
+> La casa de los abuelos, de día. El auto blanco en la puerta, con el baúl hacia la cámara.
+¿DÓNDE ESTÁ?
+
+`viernes.foto_ventanilla`
+> No explica: no dice «ella», no dice «una mujer». El reverso hace el trabajo.
+El miércoles. Cuando pidió el baño.
+
+`viernes.foto_pala`
+Me vio.
+
+`viernes.ayuda_copias`
+> Al pie del visor de las copias.
+[{tecla_usar}]  Seguir     [{tecla_girar}]  Dar vuelta     [{tecla_inspeccionar}]  Acercar
+
+### 22:05 · Las cubiertas
+
+> Susto real. Un siseo largo afuera; en el monitor, la Cámara 2 muestra a un hombre agachado junto al auto de Nico. Cuando Nico sale, no hay nadie.
+
+`viernes.monitor_costado`
+Cámara 02    /    Costado
+
+`viernes.nico_cubiertas`
+Las cuatro. Un tajo en el costado de cada una.
+
+`viernes.libreta`
+> La hoja Personal del viernes, después de las cubiertas. Lo otro lo empieza y lo tacha.
+Gomas: lunes.
+~~Decirle a mi vieja~~
+
+### 22:30 · El volante
+
+`viernes.volante`
+> Papel que se lee: la fotocopia pegada en la columna del surtidor 2, con la foto del paredón. El teléfono es ficticio: revisarlo antes de publicar.
+BUSCAMOS A CAMILA
+
+Camila Iriarte, 24 años.
+Falta de su casa de Wilde, Buenos Aires, desde el jueves 9 de noviembre.
+Campera de jean, pañuelo, mochila bordó.
+
+Cualquier dato: (011) 4555-0147 · Comisaría de Wilde
+
+SU FAMILIA LA ESPERA
+
+`viernes.prompt_arrancar`
+Arrancarlo
+
+`viernes.ayuda_volante`
+> Al pie del volante, con la fotocopia en pantalla.
+[{tecla_usar}]  Arrancarlo     [{tecla_inspeccionar}]  Leer el texto     [{tecla_dejar}]  Dejarlo
+
+`viernes.ayuda_volante_texto`
+> Lo mismo, con el texto pasado en limpio.
+[{tecla_usar}]  Arrancarlo     [{tecla_inspeccionar}]  Ver la fotocopia     [{tecla_dejar}]  Dejarlo
+
+### 22:45 · Junto al surtidor
+
+> Susto de culpa. Empapada, sin pañuelo, de frente al papel. No se va cuando la mira; el monitor muestra el playón vacío; Chiquito, atado enfrente, no ladra. Ningún pensamiento de Nico.
+
+`viernes.camila_puerta`
+> Lo único que dice en toda la campaña después del miércoles. Es del mensaje de voz.
+Dejá la puerta abierta.
+
+### 23:00 · Los mensajes
+
+`viernes.lista_ultimo`
+> Renglón agregado a mano al final de la lista de cierre. Al tildar los anteriores, Nico se sienta detrás de la caja y el Nokio sube solo.
+Los mensajes.
+
+`viernes.nico_leyo`
+> Único pensamiento. Después de la casilla.
+Lo escribí yo.
+
+### 23:40 · Cierre
+
+`viernes.prompt_mochila`
+Llevarse la mochila
+
+`viernes.nico_falta_mochila`
+> Nico, si sale del playón sin la mochila. Es la del martes: «Acá no la dejo».
+La mochila. Acá no la dejo.
+
+### Objetivos del viernes
+
+> Lo que dice la pantalla en cada paso: primero breve y, si el paso se demora, con el detalle. Ninguno adelanta un susto: el que nombra el monitor o el papel aparece después de que pasó.
+
+`viernes.objetivo.sergio`
+Entrar al shop.
+
+`viernes.objetivo.sergio_detalle`
+Sergio está en la caja. Entrar al shop.
+
+`viernes.objetivo.sms`
+El celular.
+
+`viernes.objetivo.sms_detalle`
+Entraron tres mensajes seguidos.     [{tecla_celular}]  Sacar el celular
+
+`viernes.objetivo.irma`
+Doña Irma.
+
+`viernes.objetivo.irma_detalle`
+Doña Irma está en la puerta del shop.
+
+`viernes.objetivo.sergio_se_va`
+Sergio se va.
+
+`viernes.objetivo.turno`
+> Mientras no pasa nada: el último rato normal.
+Seguir el turno.
+
+`viernes.objetivo.camionero`
+Atender el surtidor.
+
+`viernes.objetivo.camionero_detalle`
+Hay un camión en el surtidor 2. Cargarle treinta.
+
+`viernes.objetivo.sobre`
+La ventanilla.
+
+`viernes.objetivo.sobre_detalle`
+Golpearon el vidrio de la ventanilla. Hay algo en la bandeja.
+
+`viernes.objetivo.cubiertas`
+El monitor.
+
+`viernes.objetivo.cubiertas_detalle`
+Un siseo largo, del lado del depósito. Mirar el monitor o salir a ver el auto.
+
+`viernes.objetivo.auto`
+El auto.
+
+`viernes.objetivo.auto_detalle`
+El auto quedó bajo. Salir a verlo, al costado del depósito.
+
+`viernes.objetivo.volver`
+Volver al shop.
+
+`viernes.objetivo.volante`
+El surtidor 2.
+
+`viernes.objetivo.volante_detalle`
+Hay un papel pegado en la columna del surtidor 2.
+
+`viernes.objetivo.caja`
+Volver a la caja.
+
+`viernes.objetivo.caja_detalle`
+Volver a la caja. Falta cerrar.
+
+`viernes.objetivo.lista`
+La lista de cierre.
+
+`viernes.objetivo.lista_detalle`
+La lista de cierre está junto a la caja. Hoy cierra Nico.
+
+`viernes.objetivo.mensajes`
+Los mensajes.
+
+`viernes.objetivo.mensajes_detalle`
+Los mensajes. El teléfono ya está en la mano.
+
+`viernes.objetivo.cerrar`
+La mochila. Y a pie.
+
+`viernes.objetivo.cerrar_detalle`
+El auto no sirve. Sacar la mochila del armario del depósito y salir caminando del playón.
 
 ## Sábado
 
@@ -1369,6 +1662,37 @@ Preguntaron en el pueblo si yo andaba solo o con una chica.
 
 `cierre.jueves_fin`
 No dormí.
+
+`cierre.viernes`
+> Viernes. Texto a máquina sobre negro. Se arma con una línea de cada grupo: lo que pasó, los mensajes de Cami, la madre y el final.
+Sergio no me miró en todo el día.
+
+Me dejaron un sobre con fotos mías. Me tajearon las cuatro gomas. Pegaron un papel en el surtidor.
+
+`cierre.viernes_abrio`
+Leí todo. Lo que me escribió ella y lo que le escribí yo.
+
+Lo escribí yo.
+
+`cierre.viernes_borro`
+Borré los mensajes. Veintisiete. El teléfono me preguntó si estaba seguro.
+
+`cierre.viernes_cerrados`
+Los mensajes siguen ahí. Sin abrir.
+
+`cierre.viernes_madre_mintio`
+Mi vieja me preguntó si sigo siendo su hijo. Le dije que no fui yo.
+
+`cierre.viernes_madre_hijo`
+Mi vieja me preguntó si fui yo y si sigo siendo su hijo. Le contesté una sola.
+
+`cierre.viernes_madre_callo`
+Mi vieja me preguntó si sigo siendo su hijo. No le contesté.
+
+`cierre.viernes_fin`
+Mañana le golpeo a Tito por las gomas.
+
+Mañana es sábado.
 
 ## El celular de Nico
 
@@ -1775,6 +2099,183 @@ Cami perdoname. Yo no q
 `hilo.borrador_sigue`
 > Lo que el cursor escribe solo, letra por letra, y después borra hasta volver al anterior. Una sola vez, el jueves, en el corte de luz.
 Cami perdoname. Yo no quise
+
+#### Viernes 17
+
+`sms.mama_viernes_uno`
+> 17/11 18:20. Tres timbres seguidos: el texto del dueño, partido como lo mandaría ella.
+Encontraron sangre en tu departamento.
+
+`sms.mama_viernes_dos`
+> 18:20
+Decime que no fuiste vos.
+
+`sms.mama_viernes_tres`
+> 18:21
+Seguis siendo mi hijo? Mamá
+
+`sms.mama_viernes_r_no_fui`
+> Mentira.
+No fui yo, ma.
+
+`sms.mama_viernes_r_hijo`
+> Contesta sólo la última.
+Soy tu hijo.
+
+`sms.mama_viernes_r_fui`
+> SIEMPRE TACHADA. Es la primera opción tachada que ve todo jugador: le enseña la regla un día antes del final. A esta hora ya no adelanta nada (hay sangre en el departamento) y prepara que el último mensaje de la madre no tenga respuesta posible.
+Fui yo.
+
+`sms.mama_viernes_no_fui`
+> 18:31
+Gracias a Dios. Entonces volve y decilo vos. Yo te acompaño.
+
+`sms.mama_viernes_hijo`
+> 18:31
+Eso no es lo que te pregunte.
+
+`sms.mama_viernes_silencio`
+> 21:10, si no contestó.
+Nicolas.
+
+#### El hilo de Cami
+
+`hilo.cami`
+> Hilo completo. «Cami» recibidos, «Yo» enviados. Cada bloque es un SMS. Los de él, sin tildes, entran en 160 caracteres. Los de ella llevan tildes: con tildes el SMS se parte a los 70, así que los suyos largos llegan en dos o tres partes y la hoja les pone la marca «1/2», «2/2» al costado de la hora. Es textura de época y es el «mensaje partido» de la premisa. Se lee sin filtro: no suavizar ni un mensaje.
+> Formato de la hoja: un renglón solo es un día; «Quién», dos espacios y la hora abren un mensaje. La lectura cuenta al pasar el del lunes 6/11 a las 23:48.
+Sábado 28/10
+
+Cami  11:02
+Me llevé lo que pude. Quedó una caja con libros y la ropa de invierno. La llave te la dejo en el taller, arriba del banco. No me llames hoy, por favor.
+
+Yo  11:05
+Cami no hagas esto. Hablemos. Voy para alla ahora
+
+Yo  11:31
+Atendeme
+
+Yo  14:20
+Perdoname por lo de anoche. No soy asi, vos me conoces. Estaba sacado. No va a pasar mas te lo juro por mi vieja
+
+Cami  14:48
+Ya me lo juraste en agosto. No es solo por anoche. Me voy, Nico. Ya está.
+
+Domingo 29/10
+
+Yo  02:13
+No puedo dormir. La casa tiene tu olor. Decime que tengo que hacer y lo hago
+
+Yo  02:40
+Te amo
+
+Lunes 30/10
+
+Yo  09:15
+Buen dia. Te llevo al laburo como siempre? Estoy abajo de lo de tu vieja
+
+Cami  09:22
+No me esperes en la puerta. Ahora no, Nico. Dame tiempo.
+
+Yo  09:23
+Ahora no. Y cuando
+
+Miércoles 1/11
+
+Yo  19:50
+Quien era el que te acompaño a la parada
+
+Cami  20:05
+¿Me estás siguiendo? Un compañero. No tengo que explicarte nada.
+
+Yo  20:06
+Dos años y no tenes que explicarme nada
+
+Yo  20:07
+Sos una hija de puta
+
+Yo  20:31
+Perdon. Perdon. No quise decir eso
+
+Viernes 3/11
+
+Cami  13:10
+Nico: no me escribas más al trabajo ni vayas a lo de mi mamá. Julián te vio en la esquina. Si seguís hago la denuncia. Te lo digo en serio.
+
+Yo  13:12
+Denunciame. A ver que les decis. Que te quise demasiado
+
+Yo  13:30
+Nadie te va a aguantar como te aguante yo
+
+Lunes 6/11
+
+Yo  23:48
+Si no es conmigo no es con nadie. Pensalo
+
+Yo  23:55
+Se a que hora salis y se por donde volves
+
+Martes 7/11
+
+Cami  08:02
+Guardé todos los mensajes. Mi hermano ya los vio. No me escribas más.
+
+Miércoles 8/11
+
+Yo  21:14
+Tenes razon en todo. No te jodo mas. Veni a buscar la caja el jueves a las 8 y listo. Veni sola, que con tu hermano va a ser para quilombo
+
+Cami  21:40
+Paso el jueves a las 8. Es un minuto, Nico. Me bajás la caja a la puerta y me voy.
+
+Yo  21:41
+Dale. Un minuto
+
+Jueves 9/11
+
+Cami  19:52
+Estoy abajo.
+
+Cami  19:55
+Nico, estoy abajo. Bajame la caja.
+
+Cami  19:58
+No me hagas subir.
+
+`hilo.fin`
+Fin de los mensajes.
+
+`hilo.casilla_prompt`
+> Se ofrece una sola vez, al terminar el hilo. No puntúa.
+Llamar *555
+
+`hilo.casilla_cabeza`
+Casilla de mensajes.
+Tiene un mensaje nuevo.
+Recibido el nueve de noviembre a las veinte y un minutos.
+
+`hilo.casilla`
+> Texto letra por letra en la hoja, siempre visible (no depende de los subtítulos). Pips de voz baja, filtro de teléfono, lluvia de fondo. Entre corchetes, lo que se oye. Él le habla por el portero y no se entiende. Termina cortado a mitad de palabra: es uno de los dos únicos cortes así de toda la campaña.
+Nico. Estoy abajo, me estoy mojando. Bajame la caja y me voy.
+
+[el portero eléctrico]
+
+No. No voy a subir.
+
+[el portero eléctrico]
+
+Me dijiste que ibas a estar bien.
+
+[lluvia]
+
+…Bueno. Subo. Pero dejá la puerta abierta.
+
+[la chicharra de la puerta]
+
+Dejá la puerta abier
+
+`hilo.casilla_fin`
+Fin del mensaje. Para borrarlo, marque siete. Para guardarlo, marque nueve.
 
 ## Corriente y generador
 

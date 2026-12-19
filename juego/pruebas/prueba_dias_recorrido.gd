@@ -42,7 +42,8 @@ func probar():
 				dias.append(d.dia)
 				ver(j.corriente.estado == "red", "el %s empieza con la red" % Tramos.DIAS[d.dia])
 		minutos = int(h.minutos)
-		ver(j.lectura == "", "nadie abrió un papel")
+		# Lo único que se abre sin que nadie lo toque es el Nokio del viernes, que sube solo.
+		ver(j.lectura == "" or (d.fase == "vie_mensajes" and j.lectura == "sms"), "nadie abrió un papel")
 	ver(
 		d.fase == "sab_final" and d.paso == "eleccion",
 		"llega sola a la elección en %.0f s: %s / %s" % [t, d.fase, d.paso]

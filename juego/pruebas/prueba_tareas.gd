@@ -277,8 +277,10 @@ func listas_del_guion():
 		verificar(j.desvio.dia == dia and j.ui.modo == "", "el %s deja a Nico con el control" % hoy)
 		avisadas.clear()
 		t.abrir_cierre()
+		# El día puede haber sumado ya el suyo (el viernes, «Los mensajes.»).
 		verificar(
-			t.en_cierre and t.faltan_cierre().size() == 5, "%s: la lista de cierre abre con cinco renglones" % hoy
+			t.en_cierre and t.faltan_cierre().size() == 5 + t.cierre_extras.size(),
+			"%s: la lista de cierre abre con cinco renglones" % hoy
 		)
 		if dia == 2:
 			t.cierre_extra("generador", "Apagar el generador")
