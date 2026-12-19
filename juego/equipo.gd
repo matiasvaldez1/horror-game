@@ -27,7 +27,8 @@ const Copy = preload("res://copy.gd")
 ##               luces, y `await ajustes.equipo.arrancar(carga)` detrás de precalentar();
 ##   ajustes.gd  `var equipo`, los valores nuevos en INICIAL, la ficha «equipo» (FICHAS, su rótulo y
 ##               montar_ficha), montar() y leer() en cargar(), inicial() en iniciales(), aplicar() en
-##               aplicar(), guardar() en guardar(), ciclar_calidad() en ciclar() y refrescar() en refrescar().
+##               aplicar() y en calidad(), guardar() en guardar(), ciclar_calidad() en ciclar() y
+##               refrescar() en refrescar().
 ##
 ## Para otra capa (aspecto.gd y lo que venga):
 ##   - leer lo decidido: `j.ajustes.equipo.vigente()` devuelve el perfil completo, con lo elegido a mano
@@ -531,6 +532,8 @@ func factor(nombre: String, f: float, piso := 0.0) -> void:
 		factores.erase(nombre)
 	else:
 		factores[nombre] = [f, piso]
+	if a:
+		_vigente = vigente()
 	_poner_vista()
 
 

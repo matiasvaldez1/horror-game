@@ -220,7 +220,7 @@ func iniciales() -> Dictionary:
 func calidad(nombre: String):
 	if nombre in CALIDADES:
 		valores.calidad = nombre
-		j.aplicar_calidad(CALIDADES[nombre])
+		equipo.aplicar()  # gancho de equipo.gd: antes, j.aplicar_calidad(CALIDADES[nombre])
 		aplicar_estetica()
 
 
