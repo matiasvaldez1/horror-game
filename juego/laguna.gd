@@ -207,17 +207,14 @@ func _orilla() -> void:
 		af._solido(Vector3(55.2, 1.5, z), Vector3(.3, 3, .3))
 
 
-func _armar_agua() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in LADOS:
-		var a: Vector2 = contorno[i]
-		var b: Vector2 = contorno[(i + 1) % LADOS]
-		for q in [CENTRO, b, a]:
-			st.set_normal(Vector3.UP)
-			st.add_vertex(Vector3(q.x, NIVEL, q.y))
-	var sh := Shader.new()
-	sh.code = """shader_type spatial;
+static var _sombreador: Shader
+
+
+## El sombreador del agua baja, uno solo para la laguna y para el tajamar (tajamar.gd): mismo programa.
+static func sombreador_agua() -> Shader:
+	if _sombreador == null:
+		_sombreador = Shader.new()
+		_sombreador.code = """shader_type spatial;
 render_mode cull_disabled;
 uniform vec3 color : source_color = vec3(0.18, 0.24, 0.21);
 uniform vec3 cielo : source_color = vec3(0.5, 0.6, 0.68);
@@ -242,8 +239,31 @@ void fragment() {
 	METALLIC = 0.15;
 	SPECULAR = 0.6;
 }"""
+	return _sombreador
+
+
+## La neblina baja de la noche: un material nuevo por espejo de agua (cada uno lleva su transparencia), con
+## las mismas banderas, así que el programa también es el mismo.
+static func material_niebla() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_color = Color(.62, .66, .68, 0.0)
+	m.roughness = 1.0
+	return m
+
+
+func _armar_agua() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in LADOS:
+		var a: Vector2 = contorno[i]
+		var b: Vector2 = contorno[(i + 1) % LADOS]
+		for q in [CENTRO, b, a]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(q.x, NIVEL, q.y))
 	_agua_mat = ShaderMaterial.new()
-	_agua_mat.shader = sh
+	_agua_mat.shader = sombreador_agua()
 	_agua = MeshInstance3D.new()
 	_agua.name = "agua"
 	_agua.mesh = st.commit()
@@ -252,11 +272,7 @@ void fragment() {
 	raiz.add_child(_agua)
 	g.precalentar(_agua_mat)
 	# La neblina baja de la noche: planos casi transparentes que se corren despacio.
-	_niebla_mat = StandardMaterial3D.new()
-	_niebla_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_niebla_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_niebla_mat.albedo_color = Color(.62, .66, .68, 0.0)
-	_niebla_mat.roughness = 1.0
+	_niebla_mat = material_niebla()
 	var plano := QuadMesh.new()
 	plano.size = Vector2(26, 9)
 	g.precalentar(_niebla_mat, plano)
