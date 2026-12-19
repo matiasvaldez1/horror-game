@@ -28,17 +28,33 @@ const ESCENAS := [
 	["vie_mensajes", "lista", "Vie · Los mensajes", "Caja"],
 	# Sábado
 	["sab_turno", "tito", "Sáb · Turno", "Banquina"],
+	["sab_turno", "nota", "Sáb · La nota de Sergio", "Caja"],
+	["sab_turno", "sms", "Sáb · El pasaje", "Caja"],
+	["sab_turno", "familia", "Sáb · La familia", "Caja"],
+	["sab_turno", "calla", "Sáb · Chiquito se calla", "Caja"],
 	["sab_apagon", "apagon", "Sáb · El apagón", "Caja"],
+	["sab_apagon", "irma", "Sáb · Doña Irma", "Ventanilla"],
+	["sab_apagon", "generador", "Sáb · El generador", "Servicio"],
+	["sab_apagon", "fijo", "Sáb · El fijo", "Teléfono"],
+	["sab_apagon", "cruza", "Sáb · Cruza la ruta", "Ventanilla"],
 	["sab_estacion", "arena", "Sáb · Estación", "Caja"],
 	["sab_deposito", "puerta", "Sáb · Depósito", "Depósito"],
-	["sab_sendero", "arena", "Sáb · Sendero", "Servicio"],
-	["sab_tajamar", "arena", "Sáb · Tajamar", "Servicio"],
-	["sab_final", "eleccion", "Sáb · La elección", "Servicio"],
+	["sab_sendero", "arena", "Sáb · Sendero", "Sendero"],
+	["sab_tajamar", "arena", "Sáb · Tajamar", "Bajo"],
+	["sab_tajamar", "captura", "Sáb · La captura", "Paredón"],
+	["sab_final", "eleccion", "Sáb · La elección", "Paredón"],
+	["sab_final", "entrega", "Sáb · Entregarse", "Paredón"],
+	["sab_final", "huida", "Sáb · Huir", "Paredón"],
+	["sab_final", "epilogo", "Sáb · Epílogo", "Paredón"],
 ]
 ## Sitios que no están en escenas_dev.gd: pie y punto al que mira Nico.
 const PUNTOS := {
 	"Auto": [Vector3(10.6, .02, 6.4), Vector3(8.6, 1.2, 2.7)],
 	"Banquina": [Vector3(-14.0, .02, -16.5), Vector3(0, 1.5, -4)],
+	# Sábado: la entrada del sendero y la del tajamar (las de sus arenas) y el pie del paredón.
+	"Sendero": [Vector3(4.6, .08, 13.3), Vector3(2.0, 1.2, 18.0)],
+	"Bajo": [Vector3(-39.6, .08, 50.4), Vector3(-47.0, 1.0, 51.5)],
+	"Paredón": [Vector3(-46.75, .08, 49.6), Vector3(-47.55, 1.5, 50.3)],
 }
 ## Perfiles: las decisiones ya tomadas al llegar al salto.
 const PERFILES := {

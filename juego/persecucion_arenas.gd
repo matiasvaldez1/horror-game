@@ -21,13 +21,16 @@ extends RefCounted
 ##   arena guarda con esa clave) · planta nodo · revisa (la vuelta de pasillos; los escondites ya no tapan) · rompe (el vidrio bajo) · rendija valor · cede (golpe y medio segundo
 ##   de negro) · abre · revela · escucha (el sollozo) · desaloja
 ##
-## Las coordenadas de `sendero` y `tajamar` son las del croquis (técnico §3.9 y §3.10) y se probaron sobre
-## un fondo de cajas (pruebas/prueba_persecucion.gd): el paquete del sábado las ajusta al mundo real.
+## Las coordenadas son las del mundo de verdad (fondo.gd, tajamar.gd): el sendero, las matas que se
+## corrieron, la tranquerita y el tajamar con el paredón de norte a sur por x = -45,4 y el agua al oeste.
+## Julián no pasa el tala caído (su grafo termina cuatro metros adentro de la huella vieja): el claro queda
+## fuera de su camino y de su haz. Lo prueba pruebas/prueba_persecucion.gd sobre el fondo real.
 const Copy = preload("res://copy.gd")
 ## El pie del paredón: donde termina todo. Es Tajamar.CAPTURA (captura() la lee de tajamar.gd si ya existe).
 const CAPTURA := Rect2(-52, 46, 8, 10)
 ## Dónde quedan Nico y Julián en la captura, y el nodo de Julián.
-const PIE_NICO := Vector3(-50.6, .08, 52.0)
+## Nico queda de espaldas a las piedras, en el barro entre el paredón y el agua; Julián, a un brazo.
+const PIE_NICO := Vector3(-46.75, .08, 49.6)
 const PIE_JULIAN := "pie"
 const ARENAS := [
 	{
@@ -184,7 +187,7 @@ const ARENAS := [
 		{
 			"accion": "tranquerita_alambre",
 			"segundos": 3.0,
-			"punto": Vector3(6.0, 1.0, 9.75),
+			"punto": Vector3(6.0, .95, 9.82),
 			"sonido": "alambre",
 			"oido": 0.0,
 		},
@@ -238,9 +241,6 @@ const ARENAS := [
 			"s15": Vector3(-3, 0, 22),
 			"bif": Vector3(-8, 0, 26),
 			"h4": Vector3(-7.5, 0, 30),
-			"tala": Vector3(-7, 0, 34),
-			"h13": Vector3(-6.5, 0, 39),
-			"claro": Vector3(-6, 0, 44),
 			"s28": Vector3(-13, 0, 30),
 			"troncos": Vector3(-18, 0, 34),
 			"s42": Vector3(-24, 0, 39),
@@ -254,9 +254,6 @@ const ARENAS := [
 			["s9", "s15"],
 			["s15", "bif"],
 			["bif", "h4"],
-			["h4", "tala"],
-			["tala", "h13"],
-			["h13", "claro"],
 			["bif", "s28"],
 			["s28", "troncos"],
 			["troncos", "s42"],
@@ -269,8 +266,8 @@ const ARENAS := [
 			[Rect2(-1.9, 15.8, 2.0, 1.4), "agachado"],
 			[Rect2(-10.6, 33.4, 2.4, 2.2), "agachado"],
 			[Rect2(-11.5, 40.0, 11.0, 8.0), "agachado"],
-			[Rect2(-6.4, 21.9, 2.0, 1.4), "agachado"],
-			[Rect2(-12.0, 28.1, 2.0, 1.4), "agachado"],
+			[Rect2(-7.0, 21.1, 2.0, 1.4), "agachado"],
+			[Rect2(-13.4, 26.4, 2.0, 1.4), "agachado"],
 			[Rect2(-29.2, 45.9, 2.0, 1.4), "agachado"],
 			[Rect2(-33.2, 41.3, 2.0, 1.4), "agachado"],
 		],
@@ -334,31 +331,29 @@ const ARENAS := [
 			"alto": Vector3(-34.4, 0, 46.9),
 			"entrada": Vector3(-38.4, 0, 49.6),
 			"d1": Vector3(-42, 0, 52),
-			"centro": Vector3(-44.5, 0, 50.5),
-			"ne": Vector3(-41, 0, 46.2),
-			"barro_n": Vector3(-45.5, 0, 46.2),
-			"pie_n": Vector3(-49.5, 0, 47.4),
-			"pie": Vector3(-49.5, 0, 52),
-			"pie_s": Vector3(-49.5, 0, 56.6),
-			"pajonal": Vector3(-45.6, 0, 55.6),
-			"orilla_s": Vector3(-41.4, 0, 54.2),
+			"playa": Vector3(-45.6, 0, 53.0),
+			# Al pie del paredón, del lado del agua: donde termina todo.
+			"pie": Vector3(-47.55, 0, 50.3),
+			"pie_n": Vector3(-46.9, 0, 48.4),
+			"orilla_s": Vector3(-47.6, 0, 56.4),
+			"pajonal": Vector3(-45.0, 0, 56.2),
+			"orilla_e": Vector3(-42.6, 0, 54.8),
+			# El terraplén seco, del otro lado del paredón.
+			"terraplen": Vector3(-43.6, 0, 47.0),
 		},
 		"aristas":
 		[
 			["alto", "entrada"],
 			["entrada", "d1"],
-			["d1", "centro"],
-			["d1", "ne"],
-			["ne", "barro_n"],
-			["barro_n", "pie_n"],
-			["centro", "barro_n"],
-			["centro", "pie"],
-			["pie_n", "pie"],
-			["pie", "pie_s"],
-			["pie_s", "pajonal"],
-			["pajonal", "orilla_s"],
-			["orilla_s", "d1"],
-			["centro", "pajonal"],
+			["d1", "playa"],
+			["playa", "pie"],
+			["pie", "pie_n"],
+			["playa", "orilla_s"],
+			["playa", "pajonal"],
+			["orilla_s", "pajonal"],
+			["pajonal", "orilla_e"],
+			["orilla_e", "d1"],
+			["d1", "terraplen"],
 		],
 		"recorrido": ["pie"],
 		"escondites": [[Rect2(-45.8, 56.9, 3.2, 1.4), "agachado"], [Rect2(-41.6, 55.4, 2.4, 1.2), "agachado"]],
@@ -378,23 +373,24 @@ const ARENAS := [
 			[0.0, "aparece", "alto"],
 			[0.5, "va", "entrada", 1.0],
 			[6.0, "dice", "d_no_hay"],
-			# Alumbra el paredón, el agua, la pasarela.
-			[6.0, "mira", Vector3(-50.5, 1.0, 52)],
-			[14.0, "mira", Vector3(-52, .3, 47)],
-			[22.0, "mira", Vector3(-52, 1.2, 58)],
+			# Alumbra el pie del paredón, el agua, la pasarela.
+			[6.0, "mira", Vector3(-47.0, .9, 49.5)],
+			[14.0, "mira", Vector3(-52.0, .2, 53.0)],
+			[22.0, "mira", Vector3(-45.4, 1.9, 45.5)],
 			[30.0, "va", "d1", 1.0],
-			[36.0, "mira", Vector3(-50.5, 1.0, 50)],
-			[44.0, "va", "centro", 1.0],
-			[49.0, "mira", Vector3(-51, .5, 47)],
-			[58.0, "va", "barro_n", 1.0],
-			[65.0, "mira", Vector3(-52, .4, 44.5)],
-			[72.0, "va", "centro", 1.0],
-			[78.0, "mira", Vector3(-50.5, 1.0, 53)],
+			[36.0, "mira", Vector3(-47.0, .9, 50.0)],
+			[44.0, "va", "playa", 1.0],
+			[49.0, "mira", Vector3(-52.0, .3, 55.0)],
+			# Da la vuelta al paredón por el lado seco.
+			[56.0, "va", "terraplen", 1.0],
+			[66.0, "mira", Vector3(-43.7, .6, 40.0)],
+			[72.0, "va", "d1", 1.0],
+			[78.0, "mira", Vector3(-47.0, 1.0, 51.0)],
 			[80.0, "abre"],
 			[82.0, "va", "pie", 1.0],
-			[90.0, "mira", Vector3(-50.5, 1.0, 57)],
-			[100.0, "va", "pie_s", 1.0],
-			[108.0, "mira", Vector3(-45.6, .5, 57.3)],
+			[90.0, "mira", Vector3(-46.6, .4, 46.5)],
+			[100.0, "va", "orilla_s", 1.0],
+			[108.0, "mira", Vector3(-44.2, .5, 57.6)],
 			# Va derecho al pajonal.
 			[120.0, "desaloja"],
 		],

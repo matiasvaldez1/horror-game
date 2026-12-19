@@ -12,25 +12,22 @@ extends "res://pruebas/arnes_dias.gd"
 ## En todos, en cada paso: Nico dentro del cerco y sobre piso, Julián a menos de medio metro de su grafo,
 ## como mucho dos agarres por arena, la revelación una vez y a menos de 5 m, la captura una vez, adentro
 ## de la zona y antes de los doce minutos.
-## El fondo y el tajamar son cajas con las cotas del croquis (fondo_gris.gd): el mundo de verdad lo prueba
-## el paquete del sábado. El esqueleto del sábado todavía vence cada tramo por tope: acá se le frena el
-## reloj del paso, porque durante la persecución el tramo lo cambia ella.
+## Todo pasa en el mundo de verdad: el salón, el depósito, la tranquerita, el sendero de fondo.gd y el
+## tajamar de tajamar.gd, con el sábado armado por su día (dia_sabado.gd).
 const Arenas = preload("res://persecucion_arenas.gd")
 const Linterna = preload("res://linterna.gd")
-const Gris = preload("res://pruebas/fondo_gris.gd")
 const DTP := 1.0 / 30.0
 ## Cada tantos pasos pasa un cuadro de verdad: lo que el juego deja para «el próximo cuadro de física»
 ## (objetos.gd al soltar algo) se cumple, como en una partida.
 const CUADRO_CADA := 45
 ## Dónde se esconde cada jugador en cada arena (adentro de una cobertura o de un escondite).
 const REFUGIOS := [Vector3(-3.2, 0, -.5), Vector3(6.0, 0, 1.2), Vector3(-.9, 0, 16.4), Vector3(-44.2, 0, 57.6)]
-const REFUGIOS_SIGILO := [Vector3(-3.2, 0, -.5), Vector3(7.6, 0, 2.0), Vector3(-5.4, 0, 22.6), Vector3(-44.2, 0, 57.6)]
+const REFUGIOS_SIGILO := [Vector3(-3.2, 0, -.5), Vector3(7.6, 0, 2.0), Vector3(-6.0, 0, 21.8), Vector3(-44.2, 0, 57.6)]
 ## Hacia dónde camina el que vuelve: la ruta desde la estación, y la estación desde el fondo.
 const VUELTAS := [Vector3(0, 0, -9), Vector3(2.0, 0, 2.6), Vector3(8, 0, 4), Vector3(-20, 0, 40)]
 ## Del depósito a la tranquerita, por la puerta de servicio y el patio de atrás.
 const PATIO := [Vector3(9.3, 0, 2.0), Vector3(9.6, 0, 6.6), Vector3(8.4, 0, 8.9)]
 var p
-var fondo: Node3D
 var _teclas := {}
 var _azar := RandomNumberGenerator.new()
 var _orden := {}
@@ -54,7 +51,6 @@ func montar_mundo():
 	await escena()
 	await campana(j, false, false)
 	p = j.persecucion
-	fondo = Gris.armar(j)
 	await physics_frame
 	await physics_frame
 	var fila := -1
@@ -64,6 +60,9 @@ func montar_mundo():
 			break
 	ver(fila >= 0, "el panel tiene la fila de la estación del sábado")
 	saltar(fila)
+	# El salto mueve puertas y cuerpos: el mundo físico los ve en su lugar recién al cuadro siguiente.
+	await physics_frame
+	await physics_frame
 	ver(d.fase == "sab_estacion" and j.ui.modo == "" and j.lectura == "", "la campaña está en la estación del sábado")
 	ver(j.gente._actores.has("hombre"), "Julián está en el elenco")
 	ver(
@@ -234,9 +233,26 @@ func trabajar(correr: bool, agachar := false) -> Dictionary:
 	return {"usar": aprieta and p._tranca_disponible(t), "agachar": agachar}
 
 
+## La llave del depósito está en el gancho de atrás de la caja: quien va a forzar la cerradura la saca
+## primero, apenas empieza (Julián todavía está del otro lado del vidrio). {} si ya la tiene.
+func buscar_llave() -> Dictionary:
+	if p.arena != 0 or j.utileria.llave == "nico":
+		return {}
+	var gancho: Vector3 = j.utileria._area_gancho.global_position
+	var frente := Vector3(gancho.x, 0, gancho.z - .8)
+	if plano(frente - j.nico.position) > .25:
+		return {"hacia": frente}
+	mirar(gancho)
+	return {"usar": int(p.t_arena * 4.0) % 2 == 0}
+
+
 func ordenar(perfil: String) -> Dictionary:
 	var i: int = p.arena
 	var n = j.nico
+	if perfil in ["corredor", "sigiloso", "plantado"]:
+		var llave := buscar_llave()
+		if not llave.is_empty():
+			return llave
 	match perfil:
 		"quieto":
 			var paso := hacia(REFUGIOS[i])
@@ -248,7 +264,7 @@ func ordenar(perfil: String) -> Dictionary:
 			if i == 3:
 				# No hay salida: va y viene por la orilla.
 				var ida := int(p.t_arena / 5.0) % 2 == 0
-				return {"hacia": hacia(Vector3(-47.5, 0, 50.0) if ida else Vector3(-45.5, 0, 53.5)), "correr": true}
+				return {"hacia": hacia(Vector3(-47.2, 0, 50.4) if ida else Vector3(-45.4, 0, 54.0)), "correr": true}
 			return trabajar(true)
 		"sigiloso":
 			var t: Dictionary = p._tranca_actual()
@@ -373,8 +389,6 @@ func paso(quien: String, orden: Dictionary):
 	if _pasos % CUADRO_CADA == 0:
 		await physics_frame
 	mandar(orden)
-	# El esqueleto del sábado vence el tramo por tope: durante la persecución el tramo lo cambia ella.
-	d.tiempo_paso = 0.0
 	var arena_antes: int = p.arena
 	var agarres_antes: int = p.agarres
 	j.tick(DTP)
@@ -448,6 +462,12 @@ func partida(perfil: String):
 		_resumen.append("        " + e)
 	cierre(perfil, true)
 	capturado(perfil)
+	if perfil != "plantado":
+		# Corra o se esconda, la noche dura parecido. (Al plantado lo baja Julián de la campera: llega antes.)
+		ver(
+			p.reloj >= 420.0 and p.reloj <= 720.0,
+			"%s llega a la captura entre 7 y 12 min (%s)" % [perfil, mmss(p.reloj)]
+		)
 	match perfil:
 		"quieto":
 			ver(

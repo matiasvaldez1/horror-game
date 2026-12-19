@@ -33,7 +33,17 @@ const REMITENTES := {"aviso": "movi.remitente_aviso", "casilla": "movi.remitente
 ##   fecha a la vista  Sólo para los que ya estaban: "12/11 18:15". Los demás la sacan del día y los minutos.
 ## Ejemplo: ["mama_martes", 0, 1324, "mama", "sms.mama_martes",
 ##           [["sms.mama_martes_r_medias", "medias", false], ["sms.mama_martes_r_mentira", "mentira", false]], ""]
-const SMS := []
+const SMS := [
+	# Sábado 18. El pasaje (19:45) y, si Nico le contesta, la terminal (19:52).
+	["mama_sabado", 4, 1185, "mama", "sms.mama_sabado", [["sms.mama_sabado_r_no", "no", false]], ""],
+	["mama_sabado_no", 4, 1192, "mama", "sms.mama_sabado_no", [], ""],
+	# Finales. El domingo 19, en ENTREGARSE: el último de la madre según lo que Nico le contestó el viernes,
+	# y el que le sigue. No entran a la bandeja: los abre finales.gd, con la tecla de responder vacía.
+	["mama_final_mintio", -1, -1, "mama", "final.e_sms_mintio", [], "final", "19/11 07:52"],
+	["mama_final_hijo", -1, -1, "mama", "final.e_sms_hijo", [], "final", "19/11 07:52"],
+	["mama_final_callo", -1, -1, "mama", "final.e_sms_callo", [], "final", "19/11 07:52"],
+	["mama_final_dos", -1, -1, "mama", "final.e_sms_dos", [], "final", "19/11 07:53"],
+]
 
 ## El hilo de Cami no son filas: es un texto largo que se lee en la hoja de lectura (hud.leer), un mensaje
 ## de voz y un borrador. La fila «Cami (3)» de la bandeja los representa.
@@ -66,4 +76,7 @@ const CAMI := {
 ##                     teléfono prendido y con señal) o "fijo" (suena en la caja; el día lo atiende desde
 ##                     su zona con llamadas.atender("fijo")).
 ## Ejemplo: ["fijo_martes", "", -1.0, "", "fijo"]
-const LLAMADAS := []
+const LLAMADAS := [
+	# Sábado 18, 21:25. El fijo en el shop a oscuras: Julián, desde su celular. La pide el día.
+	["fijo_sabado", "", -1.0, "julian", "fijo"],
+]

@@ -261,10 +261,17 @@ func probar():
 		ver(j.ui.modo == "dialogo", "la elección está ofrecida")
 		j.ui.aceptada.emit(cual[0])
 		var t := 0.0
+		var pulsaciones := 0
 		while d.final == "" and t < 400.0:
 			correr(1)
 			t += 1.0
+			# Huir se ejecuta: cada golpe espera la tecla de usar, como la elección. Quien la aprieta, termina.
+			if d.paso == "huida" and j.ui.modo == "plano" and j.finales.golpes < 3:
+				j.ui.saltar_plano.emit()
+				pulsaciones += 1
 		ver(d.final == cual[1], "elegir %s termina la partida (%s)" % [cual[1], d.final])
+		if cual[1] == "huida":
+			ver(j.finales.golpes == 3, "huir pide tres pulsaciones: %d (%d)" % [j.finales.golpes, pulsaciones])
 	# 3. Toda acción obligatoria se alcanza.
 	var revisadas: int = await alcanzabilidad()
 	await j.apagar_audio_de_prueba()
