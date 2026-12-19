@@ -89,7 +89,12 @@ func ejecutar():
 	verificar("sampler2D dura" not in a.filtro.mat.shader.code, "el revelado volvió a tener dos muestreadores")
 
 	# Cada look: su camino del revelado y su resolución; la interfaz no cuelga de la vista.
-	var medidas := {"Sobrio": Vector2i(576, 324), "Cinta": Vector2i(576, 324), "Consola": Vector2i(480, 270)}
+	var medidas := {
+		"Retro": Vector2i(576, 324),
+		"Sobrio": Vector2i(576, 324),
+		"Cinta": Vector2i(576, 324),
+		"Consola": Vector2i(480, 270)
+	}
 	j.ajustes.calidad("Alta")
 	for nombre in medidas:
 		j.ajustes.cambiar("aspecto", nombre)
@@ -150,7 +155,10 @@ func ejecutar():
 		a.aire.velo.visible and a.aire.mat_velo.get_shader_parameter("muestras") == 16, "Alta sin la oclusión entera"
 	)
 	verificar(j.vista.size == Vector2i(576, 324), "Alta con Sobrio: vista de %s" % j.vista.size)
-	verificar(a.filtro.mat.get_shader_parameter("modo") == 0, "Alta con Sobrio por el camino corto")
+	verificar(
+		a.filtro.mat.get_shader_parameter("modo") == Aspecto.LOOKS[Aspecto.POR_DEFECTO].modo,
+		"Alta con el look de fábrica por el camino corto"
+	)
 
 	# El brillo y las líneas de TV de Ajustes llegan al revelado, que tapa el filtro de la pantalla.
 	j.ajustes.cambiar("brillo", 70)

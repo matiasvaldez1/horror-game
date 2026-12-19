@@ -20,6 +20,10 @@ Con `-- --sin-aspecto` la capa queda inerte y el juego se ve como antes.
 Está unida a la campaña «Ahora no» (rama `t3/4.0`). Lo que cambió al unirla está en
 [«La capa en la 4.0»](#la-capa-en-la-40); el resto del documento ya describe cómo quedó.
 
+## Retro (4.0.2, de fábrica)
+
+Una filmadora de cinta: lente que curva los bordes, luz blanda con filo, color corrido y más blando que la luz, renglones, temblor por renglón, una franja que baja, el cabezal torcido abajo, grano estirado, gotas de la cinta, negros lechosos, blancos con hombro y dominante cálida con sol y fría de noche. Es el modo 4 del revelado (`retro()` en `aspecto_filtro.gd`), unas ocho lecturas por píxel de la ventana. Con el perfil `corto` (Baja y Mínima) va por el camino corto con `cinta_corta`: una lectura, renglones, negros lechosos, dominante y grano. `SERIE` en `aspecto.gd` hace que un `ajustes.cfg` guardado con el look de fábrica anterior pase al nuevo una vez. Para comparar: `capturas_aspecto.gd --aspecto Retro --sin-presentar`. En la 4.0.1 se bajaron la mugre de interiores a un tercio, la oclusión (ganancia 1,35, tope 0,34) y la viñeta, porque la estación se veía oscura y sucia.
+
 ## Lo que es común a los tres looks
 
 El cambio grande está acá, no en el filtro.

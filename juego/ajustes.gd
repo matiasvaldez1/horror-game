@@ -31,6 +31,7 @@ const INICIAL := {
 	"estetica": "PS2",
 	"aspecto": Aspecto.POR_DEFECTO,  # gancho de aspecto.gd: el look elegido
 	"filtro": Aspecto.INTENSIDAD,  # gancho de aspecto.gd: intensidad del filtro final
+	"aspecto_serie": Aspecto.SERIE,  # gancho de aspecto.gd: con qué look de fábrica se guardó
 	"pantalla": false,
 	"silencio": false,
 	"salida": "parlantes",
@@ -163,6 +164,10 @@ func leer(ruta: String):
 		if clave == "salida" and valor not in SALIDAS:
 			continue
 		valores[clave] = valor
+	# gancho de aspecto.gd: un archivo guardado con el look de fábrica anterior pasa al nuevo, una vez.
+	if int(cfg.get_value("ajustes", "aspecto_serie", 1)) < Aspecto.SERIE:
+		valores.aspecto = Aspecto.POR_DEFECTO
+	valores.aspecto_serie = Aspecto.SERIE
 	# Una acción que choca con las teclas de caminar elegidas vuelve a la de fábrica (o caminar a WASD).
 	var caminar: Array = valores.teclas if valores.movimiento == PERSONAL else INICIAL.teclas
 	if not teclas_validas(caminar, valores.acciones):

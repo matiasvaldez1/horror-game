@@ -11,6 +11,8 @@ const Filtro = preload("res://aspecto_filtro.gd")
 ##   aspecto_filtro.gd       el revelado final, uno por look, a la resolución de la ventana.
 ## Las dos primeras son comunes a los tres looks. El look se elige en Ajustes → Imagen → Aspecto
 ## (`valores.aspecto`) y cambia el revelado y la resolución de la vista 3D:
+##   Retro    de fábrica. La vista entera por una cámara de cinta: lente que curva los bordes, luz blanda,
+##            color corrido, renglones, temblor, grano, negros lechosos y blancos con hombro;
 ##   Sobrio   la vista entera (576x324), nítida: cada fuente con su color, grano fino y viñeta leve;
 ##   Cinta    la vista entera: cámara de mano digital de 2006, con su color en bloques, sus blancos
 ##            recortados, la estela del sensor, el ruido de ganancia y el peine al girar;
@@ -39,7 +41,8 @@ const Filtro = preload("res://aspecto_filtro.gd")
 ##   sangrado   lo que la cinta le hace a la señal: color en bloques, realce, estela y peine;
 ##   tramado    amplitud de la matriz de la consola, en unidades de un canal de ocho bits.
 const LOOKS := {
-	"Sobrio": {"modo": 0, "escala": 1., "grano": .03, "vineta": .11, "color": 1., "curva": 1.},
+	"Retro": {"modo": 4, "escala": 1., "grano": .075, "vineta": .32, "color": 1., "curva": .8, "sangrado": 1.},
+	"Sobrio": {"modo": 0, "escala": 1., "grano": .03, "vineta": .11, "color": 1., "curva": 1., "revelado": 0.},
 	"Cinta": {"modo": 1, "escala": 1., "grano": .05, "vineta": .14, "color": 1., "curva": .5, "sangrado": 1.},
 	"Consola": {"modo": 2, "escala": 5. / 6., "grano": 0., "vineta": .1, "color": 1., "curva": 1., "tramado": 1.5},
 }
@@ -47,7 +50,9 @@ const LOOKS := {
 const MODO_CORTO := 3
 ## La vista nunca baja de este alto: la escala del look no se multiplica sin fin con la de la calidad.
 const ALTO_MINIMO := 216.
-const POR_DEFECTO := "Sobrio"
+const POR_DEFECTO := "Retro"
+## Cada vez que cambia el look de fábrica sube: quien tenía guardado el anterior pasa al nuevo una vez.
+const SERIE := 2
 ## Valor de fábrica de la barra «Intensidad del filtro» (0 a 100). Con 100 el filtro final va con las
 ## intensidades de LOOKS tal cual; de fábrica va un escalón por debajo.
 const INTENSIDAD := 80
@@ -87,6 +92,7 @@ var _giro := 0.
 ## Lo que muestra Ajustes por cada valor guardado.
 static func etiquetas() -> Dictionary:
 	return {
+		"Retro": Copy.t("ajustes.aspecto.retro"),
 		"Sobrio": Copy.t("ajustes.aspecto.sobrio"),
 		"Cinta": Copy.t("ajustes.aspecto.cinta"),
 		"Consola": Copy.t("ajustes.aspecto.consola"),
@@ -149,9 +155,12 @@ func calidad(n: String) -> void:
 	var k: float = clampf(float(j.ajustes.valores.get("filtro", INTENSIDAD)), 0., 100.) / 100.
 	_curva = l.curva * k
 	# Con `corto`, Sobrio va por una lectura por píxel de la ventana.
-	var modo: int = MODO_CORTO if perfil.corto and l.modo == 0 else l.modo
+	var modo: int = MODO_CORTO if perfil.corto and l.modo in [0, 4] else l.modo
+	# En un equipo lento la cámara retro va por el camino corto, con su cinta barata (una lectura).
+	filtro.poner({"cinta_corta": 1. if perfil.corto and l.modo == 4 else 0.})
 	filtro.poner({"modo": modo, "interna": Vector2(j.vista.size), "grano": l.grano * k, "vineta": l.vineta * k})
 	filtro.poner({"fuerza": l.color * k, "sangrado": l.get("sangrado", 0.) * k, "tramado": l.get("tramado", 0.) * k})
+	filtro.poner({"revelado": l.get("revelado", 0.) * k})
 	aire.calidad(int(perfil.velo), bool(perfil.aire))
 	superficies.fuerza(FUERZA_PUEBLO)
 

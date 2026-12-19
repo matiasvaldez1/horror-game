@@ -6562,6 +6562,9 @@ Aspecto
 `ajustes.aspecto_intensidad`
 Intensidad del filtro
 
+`ajustes.aspecto.retro`
+Cámara retro
+
 `ajustes.aspecto.sobrio`
 Sobrio
 

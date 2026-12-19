@@ -89,6 +89,11 @@ func foto(z: Array, espera := 24):
 		return
 	camara(z[1], z[2])
 	await cuadros(espera)
+	# Para afinar: --filtro revelado=1,vineta=.18 pisa parámetros del revelado en esta corrida.
+	for par in _arg("--filtro", "").split(",", false):
+		var kv := par.split("=")
+		get_nodes_in_group(&"aspecto").map(func(a): a.filtro.poner({kv[0]: float(kv[1])}))
+	await cuadros(3)
 	guardar(z[0])
 
 

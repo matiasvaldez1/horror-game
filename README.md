@@ -2,6 +2,11 @@
 
 Terror narrativo en primera persona. Ruta 8, sur de Córdoba, noviembre de 2006.
 
+## 4.0.2 · cámara retro
+
+- Look nuevo y de fábrica: **Cámara retro**, una filmadora de cinta (lente que curva los bordes, color corrido, renglones, temblor, grano y negros lechosos). Se cambia en Ajustes → Imagen → Aspecto; Sobrio, Cinta y Consola siguen ahí. Quien ya tenía ajustes guardados pasa a este look una vez.
+- En un equipo lento va por un camino barato, con una sola lectura por píxel.
+
 ## 4.0.1 · menos oscuro y menos sucio
 
 - La capa de aspecto ensucia mucho menos adentro de la estación, oscurece menos los rincones y casi no cierra los bordes del cuadro. La noche ya no baja tanto lo que no tiene luz.
@@ -19,7 +24,7 @@ Una campaña nueva que reemplaza a El Desvío. Cinco días en la estación de El
 
 ## Jugar en Windows
 
-1. [Descargá la versión 4.0.1 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.0.1-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
+1. [Descargá la versión 4.0.2 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.0.2-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
 2. Hacé clic derecho en el ZIP y elegí **Extraer todo**. Abrí la carpeta extraída y ejecutá **El Desvío.exe**. El ejecutable y la carpeta de guardado conservan sus nombres de siempre.
 3. Elegí **Empezar** para una partida nueva o **Continuar Ahora no** para retomar. Empezar de nuevo reemplaza la partida anterior.
 

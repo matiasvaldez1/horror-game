@@ -38,6 +38,10 @@ uniform float fuerza = 1.0;
 uniform float contraste = 0.0;
 uniform float sangrado = 1.0;
 uniform float tramado = 1.5;
+// El revelado de película de Sobrio: contraste en S, sombras limpias y profundas, menos color y dos tintas.
+uniform float revelado = 0.0;
+// La cámara retro en un equipo lento: renglones, negros lechosos y dominante, con una sola lectura.
+uniform float cinta_corta = 0.0;
 
 // La matriz de tramado de la consola de 32 bits, en unidades de un canal de ocho bits.
 const float MATRIZ[16] = float[16](-4.0, 0.0, -3.0, 1.0, 2.0, -2.0, 3.0, -1.0, -3.0, 1.0, -4.0, 0.0, 3.0, -1.0, 2.0, -2.0);
@@ -81,6 +85,22 @@ vec3 fuentes(vec3 c) {
 	vec3 sodio = vec3(1.0, 0.6, 0.2);
 	c = mix(c, sodio * (luz(c) / luz(sodio)), 0.24 * k * calido);
 	return max(c, vec3(0.0));
+}
+
+// El revelado: una curva en S (lo oscuro baja sin ensuciarse, lo claro queda), un punto menos de exposición
+// y de color, y dos tintas: sombras frías, luces cálidas con sol y verdosas con tubo.
+vec3 revelar(vec3 c) {
+	if (revelado <= 0.001) {
+		return c;
+	}
+	vec3 s = c * c * (3.0 - 2.0 * c);
+	c = mix(c, s, 0.55 * revelado) * mix(1.0, 0.9, revelado);
+	float y = luz(c);
+	c = mix(vec3(y), c, mix(1.0, 0.86, revelado));
+	vec3 sombra = mix(vec3(0.93, 0.99, 1.08), vec3(0.9, 1.02, 1.08), noche);
+	vec3 alta = mix(mix(vec3(1.0), vec3(1.06, 1.0, 0.92), tarde), vec3(0.98, 1.03, 0.97), noche);
+	c *= mix(vec3(1.0), mix(sombra, alta, smoothstep(0.12, 0.7, y)), revelado);
+	return c;
 }
 
 // El pie de los negros: petróleo de noche, violeta polvoriento con sol.
@@ -135,7 +155,7 @@ vec3 sobrio(vec2 uv, vec2 centro, float w) {
 	if (w > 0.001) {
 		c = lejano(c, uv, w);
 	}
-	c = pie(fuentes(curva(c)));
+	c = pie(revelar(fuentes(curva(c))));
 	// Las altas luces toman la temperatura del momento.
 	float y = luz(c);
 	vec3 alta = mix(vec3(1.0), vec3(1.04, 1.0, 0.95), tarde) * mix(vec3(1.0), vec3(0.985, 1.0, 1.005), noche);
@@ -191,6 +211,49 @@ vec3 cinta(vec2 uv, float w) {
 	return mix(pie(c), camara, fuerza);
 }
 
+// La videocasetera: una cámara de cinta de los noventa que en 2006 seguía en uso. Lente que curva los
+// bordes, luz blanda con un filo al lado de lo claro, color corrido y mucho más blando que la luz,
+// renglones, temblor de cada renglón, una franja que baja, el cabezal torcido abajo, grano estirado,
+// negros lechosos, blancos con hombro y una dominante.
+vec3 retro(vec2 uv, float w) {
+	vec2 px = 1.0 / interna;
+	float cuadro = floor(TIME * 25.0);
+	vec2 c0 = (uv - 0.5) * 0.972;
+	uv = 0.5 + c0 * (1.0 + 0.1 * sangrado * dot(c0, c0));
+	float fila = floor(uv.y * interna.y);
+	float corre = (azar(vec2(fila, cuadro)) - 0.5) * 0.7;
+	float banda = fract(uv.y - TIME * 0.09);
+	corre += smoothstep(0.0, 0.015, banda) * (1.0 - smoothstep(0.015, 0.05, banda)) * 3.5 * azar(vec2(cuadro, 7.0));
+	float abajo = smoothstep(0.972, 1.0, uv.y);
+	corre += abajo * (azar(vec2(fila, cuadro * 1.3)) - 0.3) * 16.0;
+	uv.x += corre * px.x * sangrado;
+	vec3 a = texture(imagen, uv).rgb;
+	if (w > 0.001) {
+		a = lejano(a, uv, w);
+	}
+	vec3 i1 = texture(imagen, uv - vec2(px.x * 1.5, 0.0)).rgb;
+	vec3 d1 = texture(imagen, uv + vec2(px.x * 1.5, 0.0)).rgb;
+	float ya = luz(a);
+	float y = mix(ya, ya * 0.5 + (luz(i1) + luz(d1)) * 0.25, sangrado);
+	y += (ya - luz(i1)) * 0.22 * sangrado;
+	vec3 cr = texture(imagen, uv - vec2(px.x * 5.0, 0.0)).rgb + texture(imagen, uv - vec2(px.x * 2.5, 0.0)).rgb;
+	cr = (cr + a + texture(imagen, uv + vec2(px.x * 2.0, 0.0)).rgb) * 0.25;
+	vec3 c = vec3(y) + mix(a - ya, (cr - luz(cr)) * 0.85, sangrado);
+	c = fuentes(curva(c));
+	float fino = azar(floor(uv * interna * vec2(0.5, 1.0)) + cuadro * vec2(3.1, 1.7)) - 0.5;
+	c += fino * grano * (0.5 + (1.0 - smoothstep(0.0, 0.6, y)));
+	float gota = step(0.9994, azar(vec2(floor(uv.x * interna.x * 0.07), fila + cuadro * 13.0)));
+	c += gota * 0.3 * sangrado;
+	c *= 1.0 - 0.11 * sangrado * (0.5 + 0.5 * sin(uv.y * interna.y * 6.2831853));
+	float yy = luz(c);
+	vec3 cinta_c = mix(vec3(yy), c, 0.8) * 0.9 + vec3(0.03, 0.032, 0.04);
+	cinta_c = cinta_c / (1.0 + 0.2 * cinta_c) * 1.14;
+	cinta_c *= mix(vec3(1.04, 1.0, 0.92), vec3(0.94, 1.02, 1.02), noche);
+	cinta_c = mix(cinta_c, vec3(azar(vec2(uv.x * interna.x * 0.3, fila + cuadro))), abajo * 0.45 * sangrado);
+	c = mix(pie(c), cinta_c, fuerza);
+	return c * step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+}
+
 // Un color de la consola: la curva, las fuentes, el tramado con su matriz y el recorte a cinco bits.
 vec3 paleta(vec3 c, vec2 px, float borde) {
 	c = fuentes(curva(c)) * borde;
@@ -235,11 +298,21 @@ void fragment() {
 	vec3 c;
 	if (modo == 3 && foco <= 0.001) {
 		// Calidad Baja: una lectura y lo que no cuesta nada.
-		c = pie(curva(texture(imagen, UV).rgb)) * borde;
+		c = pie(revelar(curva(texture(imagen, UV).rgb)));
+		if (cinta_corta > 0.5) {
+			float yc = luz(c);
+			c = mix(vec3(yc), c, 0.8) * 0.9 + vec3(0.03, 0.032, 0.04);
+			c = c / (1.0 + 0.2 * c) * 1.14 * mix(vec3(1.04, 1.0, 0.92), vec3(0.94, 1.02, 1.02), noche);
+			c *= 1.0 - 0.11 * (0.5 + 0.5 * sin(UV.y * interna.y * 6.2831853));
+			c += (azar(floor(UV * interna) + floor(TIME * 25.0) * vec2(3.1, 1.7)) - 0.5) * grano;
+		}
+		c *= borde;
 	} else if (modo == 1) {
 		c = cinta(UV, w) * borde;
 	} else if (modo == 2) {
 		c = consola(UV, borde, w);
+	} else if (modo == 4) {
+		c = retro(UV, w) * borde;
 	} else {
 		c = sobrio(UV, centro, w) * borde;
 		// Grano fino: una celda por medio píxel de la vista, más presente en lo oscuro, a 24 por segundo.
