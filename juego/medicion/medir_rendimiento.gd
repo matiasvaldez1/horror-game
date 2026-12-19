@@ -553,6 +553,7 @@ func etapas():
 		var hubo_carga := _carga_dia()
 		_luces_del_mundo = root.find_children("*", "Light3D", true, false)
 		var nodos_etapa := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		var dibujados := Engine.get_frames_drawn()
 		_proceso = antes
 		var carga := llamada if hubo_carga else 0.0
 		var placa := carga
@@ -593,6 +594,11 @@ func etapas():
 		peor_total = maxf(peor_total, peor)
 		if j.vista.get_camera_3d() != j.nico.cam and j.ui.modo != "plano":
 			sin_dibujar.append("etapa %s: no dibuja la cámara de Nico" % id)
+		# Una ventana tapada o sin foco deja de dibujar y los cuadros salen iguales y vacíos: no vale.
+		if Engine.get_frames_drawn() - dibujados < 10:
+			sin_dibujar.append(
+				"etapa %s: la ventana no dibujó (%d cuadros)" % [id, Engine.get_frames_drawn() - dibujados]
+			)
 		print(
 			(
 				"  etapa %-28s llamada %6.1f ms   peor cuadro %6.1f ms   dibujos %4d%s"
