@@ -42,13 +42,13 @@ func ejecutar():
 	for parte in [actores, lavado]:
 		j.mundo.add_child(parte)
 		parte.montar(j)
-	for tipo in ["familia", "clio"]:
-		actores.fase(tipo, true)
+	actores.fase("mar_surtidor", true)
+	for tipo in ["rural", "compacto"]:
+		actores.visitar({"quien": "cliente", "auto": tipo}, true)
 		var auto: Node3D = actores.auto_actual
 		lavado.preparar(auto)
 		await physics_frame
 		await physics_frame
-		revisar(auto.has_node("Delfin") == (tipo == "clio"), "delfín sólo en el Clio")
 		revisar(not lavado.accion("surtidor2"), "el pico lo maneja el director")
 		for i in 3:
 			var id := apuntar(Vector3(-1.26, 0, -2.34), lavado._zonas[i])
@@ -60,7 +60,7 @@ func ejecutar():
 		for i in 3:
 			id = apuntar(Vector3(.13, 0, -2.96), lavado._zonas[i])
 			revisar(id == lavado.ZONAS[i], "apuntar desde adelante " + str(i))
-			if tipo == "familia":
+			if tipo == "rural":
 				lavado._frotar(.38, id, true)
 				var p: float = lavado._progreso[i]
 				revisar(p > .45 and p < .6, "pasada parcial")

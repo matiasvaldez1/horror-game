@@ -45,6 +45,7 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 	var alto := techo - piso
 	var radio := .434 if camion else .313
 	var carro := Node3D.new()
+	carro.set_meta("modelo", tipo)
 	carro.name = "Coche_" + tipo
 	carro.set_meta("patente", datos[0])
 	var cuerpo := StaticBody3D.new()

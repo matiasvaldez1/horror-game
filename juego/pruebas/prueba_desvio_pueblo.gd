@@ -8,11 +8,6 @@ var fallos := 0
 
 
 func _initialize():
-	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
-	print(
-		"PENDIENTE corte3: el pueblo de la mañana y del mediodía, que la campaña nueva no tiene; la adapta el paquete del fondo"
-	)
-	set_meta(&"tn_campana", "desvio")
 	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(clave, "user://cont_%d_%s.tmp" % [OS.get_process_id(), clave])
 	call_deferred("ejecutar")
@@ -44,13 +39,9 @@ func ejecutar():
 	var v = j.vecinos
 	var af = j.afueras
 	var p = v.pueblo
-	Arnes.momento(j, "dia")
-	j.nico.position = v.REMIS + Vector3.FORWARD * 2
-	v._alrededor(j.nico.position)
-	verificar(v._remisero.raiz.visible and af.auto_remis.visible and af.lampara_remis.visible, "mecánico de mañana")
-	verificar(not p.visible and v._gato.position == v.GATO, "kiosco abierto")
-	verificar(af.radio_pilas.stream == j.sonido._clip("radio_tango", true), "música de la mañana")
+	# Los días empiezan a las 18:00: a esa hora el remís ya se fue.
 	Arnes.momento(j, "tarde")
+	j.nico.position = v.REMIS + Vector3.FORWARD * 2
 	v._alrededor(j.nico.position)
 	verificar(
 		not v._remisero.raiz.visible and not af.auto_remis.visible and not af.lampara_remis.visible, "salió el remís"

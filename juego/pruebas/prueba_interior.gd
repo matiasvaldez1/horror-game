@@ -1,7 +1,7 @@
 extends SceneTree
 ## El shop remodelado: góndolas bajas con la mercadería adentro, puertas de heladera con resorte, mostrador
 ## con paso de los dos lados, estación de café, sobre de las fotos a la vista, monitor detrás de la caja,
-## ventanilla del lado del freezer, planilla colgada y teléfono público afuera. Además de ir a lo seguro,
+## ventanilla del lado del freezer y teléfono público afuera. Además de ir a lo seguro,
 ## recorre el salón como alguien que no sabe dónde está nada: se para en cualquier lado, mira alrededor y
 ## cuenta desde cuántos lugares encuentra cada cosa.
 ## Ejecutar con --headless --script res://pruebas/prueba_interior.gd
@@ -279,21 +279,11 @@ func muebles():
 	if cafe:
 		var visto = await mirar(Vector3(3.6, 0, .72), cafe.global_position)
 		verificar(visto == cafe, "la máquina de café se usa parado enfrente: %s" % id_de(visto))
-	# La planilla, colgada en la pared de atrás.
-	var planilla: Area3D = area("planilla_relevo")
-	verificar(planilla != null and planilla.global_position.z > 4.7, "la planilla cuelga de la pared")
-	if planilla:
-		verificar(planilla.global_position.y > 1.2, "la planilla está a la altura de los ojos")
-		var visto = await mirar(Vector3(1.2, 0, 3.8), planilla.global_position)
-		verificar(visto == planilla, "la planilla se alcanza detrás de la caja: %s" % id_de(visto))
 	# La ventanilla, del lado del freezer: la bandeja, el cartel y los que esperan afuera van con ella.
 	var vx: float = j.edificio.VENTANILLA_X
 	verificar(vx > .8, "la ventanilla está a la derecha de la puerta")
 	verificar(absf(j.mostrador.BANDEJA.x - vx) < .01, "la bandeja va en la ventanilla")
 	var actores = load("res://desvio_actores.gd")
-	for sitio in ["ruben", "matrimonio", "aviso", "amenaza", "decision"]:
-		var p: Vector3 = actores.SITIOS[sitio]
-		verificar(absf(p.x - vx) < .6 and p.z < -4.3, "%s espera afuera, frente a la ventanilla" % sitio)
 	for p in [actores.VIDRIO, j.historia.VIDRIO, load("res://desvio_vida.gd").VIDRIO]:
 		verificar(absf(p.x - vx) < .1 and p.z < -4.3, "el cliente de la ventanilla se para frente a ella: %s" % p)
 	var ventana = await mirar(Vector3(vx, 0, -2.46), Vector3(vx, 1.34, -4))
@@ -333,6 +323,6 @@ func recorrido_a_ciegas():
 				hallado[id] = hallado.get(id, 0) + 1
 	print("  a ciegas: %d lugares, %d cosas distintas" % [puntos, hallado.size()])
 	verificar(puntos > 50, "hay lugar para pararse en el salón: %d" % puntos)
-	for id in ["sobre_fotos", "cafe", "monitor", "planilla_relevo", "fijo", "caja", "heladera0", "heladera1"]:
+	for id in ["sobre_fotos", "cafe", "monitor", "fijo", "caja", "heladera0", "heladera1"]:
 		print("    %s desde %d lugares" % [id, hallado.get(id, 0)])
 		verificar(hallado.get(id, 0) >= 2, "%s se encuentra mirando alrededor desde varios lugares" % id)

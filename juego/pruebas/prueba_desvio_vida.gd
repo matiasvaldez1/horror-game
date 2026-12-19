@@ -1,5 +1,6 @@
 extends SceneTree
-## Llegada por la banquina, conversación opcional, elipsis y recarga en tareas.
+## La vereda de enfrente y el pasajero del micro, que el día trae con vida.pasajero(true): llega por la
+## banquina, se lo puede saludar, pide cambio en la ventanilla y se va solo si nadie lo atiende.
 const Arnes = preload("res://pruebas/arnes.gd")
 var j
 var v
@@ -9,9 +10,6 @@ var fallos := 0
 
 
 func _initialize():
-	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
-	print("PENDIENTE corte3: el pasajero del micro y la garita de El Desvío; la adapta el paquete del fondo")
-	set_meta(&"tn_campana", "desvio")
 	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(k, "user://vida24_%d_%s.tmp" % [OS.get_process_id(), k])
 	call_deferred("probar")
@@ -70,6 +68,7 @@ func probar():
 	vida._process(3.)
 	ver(not vida._silueta.visible, "vecino salió del cuadro")
 	Arnes.momento(j, "tarde")
+	vida.pasajero(true)
 	var paso: String = d.paso
 	j.nico.position = Vector3(j.edificio.VENTANILLA_X, 0, -3.25)
 	caminar("viene")
@@ -103,9 +102,11 @@ func probar():
 	caminar("fin")
 	ver(not v._pasajero.raiz.visible and not vida.atiende("ventana"), "libera el vidrio")
 	Arnes.momento(j, "tarde")
+	vida.pasajero(true)
 	ver(v._estado == "fin", "no pide dos veces")
 	d.datos.erase("monedas")
 	Arnes.momento(j, "tarde")
+	vida.pasajero(true)
 	caminar("esperando")
 	ver(d.accion("vec_cliente"), "se puede atender desde afuera")
 	j.ui.aceptada.emit(1)
@@ -114,6 +115,7 @@ func probar():
 	j.ui.aceptada.emit(0)
 	d.datos.erase("monedas")
 	Arnes.momento(j, "tarde")
+	vida.pasajero(true)
 	caminar("esperando")
 	v._paso_pasajero(56., j.nico.position)
 	ver(v._estado == "vuelve" and not d.datos.has("monedas"), "se va solo si nadie lo atiende")

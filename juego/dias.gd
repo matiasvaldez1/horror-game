@@ -434,29 +434,52 @@ func texto(id: String) -> String:
 		var suyo: String = sistema.texto(id)
 		if suyo != "":
 			return suyo
-	return _dia.texto(id) if _dia else ""
+	var del_dia: String = _dia.texto(id) if _dia else ""
+	if del_dia != "" or not vida:
+		return del_dia
+	# La gente del pueblo: lo que el día no usa para otra cosa se puede charlar.
+	if vida.calle.charlas.has(id) or id == vida.rutinas.CACHO:
+		return Copy.t("accion.hablar")
+	return vida.prompt() if vida.atiende(id) else ""
 
 
 func accion(id: String) -> bool:
 	for sistema in _comunes():
 		if sistema.accion(id):
 			return true
-	return _dia.accion(id)
+	if _dia.accion(id):
+		return true
+	if vida and vida.atiende(id):
+		return vida.accion()
+	return vida != null and vida.barrio(id)
 
 
 ## Una línea con respuestas. Las tachadas se ven y no se pueden elegir: elegir una vuelve a preguntar.
 func hablar(nodo: String, actor: String, linea: String, opciones: Array = [], tachadas: Array = []):
 	habladas += 1
 	_dicho = [nodo, actor, linea, opciones, tachadas]
-	var nombre: String = {"sergio": "Sergio", "nico": "Nico"}.get(actor, "Nico")
+	var nombre: String = nombre_de(actor)
 	h.hablar("d/" + nodo, nombre, linea, opciones, "" if actor in ["nico", "voz", "telefono"] else actor)
+
+
+## El nombre con que la caja de diálogo presenta a quien habla.
+func nombre_de(actor: String) -> String:
+	return Copy.t("personas.nombre.sergio") if actor == "sergio" else Copy.t("personas.nombre.nico")
 
 
 func responder(nodo: String, i: int):
 	if _dicho.size() == 5 and _dicho[0] == nodo and i in _dicho[4]:
 		hablar(_dicho[0], _dicho[1], _dicho[2], _dicho[3], _dicho[4])
 		return
-	_dia.responder(nodo, i)
+	if _dia.responder(nodo, i):
+		return
+	# Lo que no es del día: la incidencia de cobro y las charlas con la gente del pueblo.
+	if nodo in cobro.INCIDENCIAS:
+		cobro.responder(self, nodo, i)
+	elif nodo.begins_with("barrio_"):
+		vida.responder_barrio(nodo, i)
+	elif nodo.begins_with("rutina_"):
+		vida.rutinas.responder(nodo, i)
 
 
 func aviso(txt: String, segundos_aviso := 6.0):

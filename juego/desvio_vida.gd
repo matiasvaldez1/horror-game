@@ -322,45 +322,12 @@ func _vecindario(dt: float):
 		j.gente.ocultar("vec_lito")
 
 
+## Nico le habla a alguien del pueblo. Verdadero si se encargó.
 func barrio(id: String) -> bool:
-	var d = j.desvio
 	if id == rutinas.CACHO:
 		return rutinas.hablar(id)
 	if calle.charlas.has(id):
 		calle.hablar(id)
-		return true
-	if id == "af_viajes" and not d.datos.get("cuaderno_lito", false):
-		d.datos.cuaderno_lito = true
-		d.guardar()
-	if id == ID and garita:
-		var temas := int(d.datos.get("temas_garita", 0))
-		d.hablar(
-			"barrio_micro",
-			ID,
-			(
-				Copy.t("parada.pasajero_sigue_esperando")
-				if d.datos.get("garita", false)
-				else Copy.t("parada.pasajero_pregunta")
-			),
-			[
-				Copy.t("parada.nico_pregunta_por_viaje") if temas & 1 else Copy.t("parada.nico_pregunta_espera"),
-				Copy.t("parada.nico_sugiere_llamar") if temas & 2 else Copy.t("parada.nico_sugiere_remis"),
-				Copy.t("parada.despedida")
-			]
-		)
-		return true
-	if id == "vec_lito":
-		var temas := int(d.datos.get("temas_lito", 0))
-		d.hablar(
-			"barrio_casa",
-			id,
-			Copy.t("lito.reencuentro") if d.datos.get("charla_lito", false) else Copy.t("lito.saludo"),
-			[
-				Copy.t("lito.pregunta_pasajeros") if temas & 1 else Copy.t("lito.pregunta_viajes_nocturnos"),
-				Copy.t("lito.pregunta_voz") if temas & 2 else Copy.t("lito.pregunta_telefono"),
-				Copy.t("parada.despedida")
-			]
-		)
 		return true
 	return false
 
@@ -368,25 +335,3 @@ func barrio(id: String) -> bool:
 func responder_barrio(nodo: String, i: int):
 	if nodo.begins_with("barrio_vec_"):
 		calle.responder(nodo.trim_prefix("barrio_"), i)
-		return
-	if nodo == "barrio_fin" or i == 2:
-		return
-	var d = j.desvio
-	var micro := nodo == "barrio_micro"
-	var clave := "temas_garita" if micro else "temas_lito"
-	var temas := int(d.datos.get(clave, 0))
-	d.datos[clave] = temas | (1 << i)
-	d.datos["garita" if micro else "charla_lito"] = true
-	d.guardar()
-	var respuestas := (
-		[Copy.t("parada.pasajero_cuenta_espera"), Copy.t("parada.pasajero_menciona_lito")]
-		if micro
-		else [Copy.t("lito.respuesta_cantera"), Copy.t("lito.respuesta_telefono")]
-	)
-	if temas & (1 << i):
-		respuestas = (
-			[Copy.t("parada.pasajero_vio_camioneta"), Copy.t("parada.pasajero_sin_respuesta")]
-			if micro
-			else [Copy.t("lito.respuesta_pasajeros"), Copy.t("lito.respuesta_partido")]
-		)
-	d.hablar("barrio_fin", ID if micro else "vec_lito", respuestas[i], [Copy.t("parada.despedida")])
