@@ -59,6 +59,9 @@ func jugar_hasta(hasta: Callable, perfil: Dictionary, tope := 400) -> bool:
 		if hasta.call() or d.final != "":
 			return hasta.call()
 		soltar_pantallas()
+		# Pasar el pensamiento de cierre abre el día siguiente: si era lo que se esperaba, no se toca más.
+		if hasta.call() or d.final != "":
+			return hasta.call()
 		var f: Array = d._dia.actual()
 		if not f.is_empty() and f[2] != "" and d.decision(f[2]) == "":
 			d.decidir(f[2], perfil[f[2]])
