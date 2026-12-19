@@ -146,7 +146,7 @@ variantes de sus cuatro programas 3D, que se compilan detrás de la barra.
 
 **Tirones propios de la capa:**
 
-- **Primer agarre de un objeto bajo una combinación de luces nueva:** 21 a 30 ms, una vez (tope 60). Con la
+- **Primer agarre de un objeto bajo una combinación de luces nueva:** 21 a 30 ms en Alta, una vez (tope 60). Con la
   luz de recorte de la versión anterior, el primer vistazo de día era de 90 a 118 ms, y de 242 ms después de
   pasar de Baja a Alta.
 - **Primera vez del contraluz con una persona nueva:** un cuadro de unos 30 ms (en la etapa `decision`, 30,5
