@@ -73,6 +73,8 @@ const CARGA := 9.0
 const MADRE_TARDA := 25.0
 ## El Nokio abierto sin que nadie lo toque: a los 60 s vuelve a «Abrir»; a los 120 se guarda.
 const NOKIO_AVISA := 60.0
+## Lo que se le deja al pensamiento de cierre dentro del tope del último paso.
+const RELATO := 14.0
 const NOKIO_CIERRA := 120.0
 var visor: Visor
 var _cola: Array = []
@@ -93,6 +95,7 @@ var _quieto := 0.0
 var _avisado := false
 var _afuera := false
 var _sobre_solo := false
+var _falta_dejar := false
 ## Cuándo se pegó el volante (segundos de juego de esta sesión): ella no aparece hasta un minuto después.
 var _volante_en := -1000.0
 var _conectado := false
@@ -114,7 +117,9 @@ func montar(juego, director):
 	j.hud.panel.add_child(visor)
 	# El camión del camionero, armado y oculto desde la carga: la visita no arma nada en pleno juego.
 	if d.elenco and d.elenco.has_method("_auto_de"):
-		d.elenco._auto_de("camion").hide()
+		var camion: Node3D = d.elenco._auto_de("camion")
+		camion.get_node("Casco").collision_layer = 0
+		camion.hide()
 	# El volante de la estación tapa justo al del acecho, que es el que lleva el rastro: uno solo a la vista.
 	j.local.volante.position = j.acecho.COLUMNA + Vector3(0, 0, .004)
 	j.tareas.hecha.connect(_hecha)
@@ -212,7 +217,10 @@ func _dejado(id: String) -> int:
 
 ## Qué le contestó a la madre: "mintio", "hijo" o "callo". Lo dice la bandeja.
 func madre() -> String:
-	var i: int = d.bandeja.respondido(SMS[2]) if d.bandeja else -1
+	# Se lee de los datos sin pasar por la bandeja, que al preguntarle deja su diccionario armado.
+	var envios = d.datos.get("sms_envio")
+	var envio = envios.get(SMS[2]) if envios is Dictionary else null
+	var i: int = int(envio[0]) if envio is Array and not envio.is_empty() else -1
 	return "mintio" if i == 0 else ("hijo" if i == 1 else "callo")
 
 
@@ -267,6 +275,7 @@ func paso(id: String):
 	_golpe2 = false
 	_mirada = 0.0
 	_afuera = false
+	_falta_dejar = false
 	match id:
 		"sergio":
 			if d.datos.has("vie_sergio"):
@@ -307,10 +316,10 @@ func paso(id: String):
 				_en(10.0, _siseo)
 		"volante":
 			if _dejado("volante") == 0:
+				# El papel ya está; el rastro se anota con el primer cuadro, a la hora del paso.
 				d.datos.volante = "pegado"
-				_volante_en = d.h.jugado
-				j.acecho.dejar("volante")
 				j.local.pegar_volante(true)
+				_falta_dejar = true
 			elif d.datos.get("vie_volante_leido", false):
 				_sub = "leido"
 		"surtidor":
@@ -338,6 +347,8 @@ func avanzar(dt: float) -> bool:
 		if Tramos.reloj(_hora) > int(d.h.minutos):
 			d.h.fijar_hora(_hora)
 		_hora = ""
+	if _falta_dejar:
+		_dejar_volante()
 	_t += dt
 	var cola := _cola
 	_cola = []
@@ -407,6 +418,10 @@ func avanzar(dt: float) -> bool:
 		"cerrar":
 			if ronda:
 				_seguir_cierre()
+			# El tope del paso incluye lo que dura el pensamiento de cierre: se va antes.
+			if d.tiempo_paso >= TOPES.cerrar[1] - RELATO and d.paso == "cerrar":
+				resolver()
+				return true
 	if ronda:
 		_lapso = 0.0
 	return super(dt)
@@ -705,6 +720,14 @@ func _julian_fuera():
 # --- 22:30 · El volante ---------------------------------------------------------
 
 
+func _dejar_volante():
+	_falta_dejar = false
+	if Tramos.reloj(HORAS.volante) > int(d.h.minutos):
+		d.h.fijar_hora(HORAS.volante)
+	_volante_en = d.h.jugado
+	j.acecho.dejar("volante")
+
+
 func _seguir_volante():
 	var papel: Vector3 = j.local.VOLANTE
 	match _sub:
@@ -868,10 +891,10 @@ func _tras_decision():
 	if d.decision("mensajes_cami") == "":
 		d.decidir("mensajes_cami", "cerrados")
 	var valor: String = d.decision("mensajes_cami")
-	if valor == "cerrados":
-		# Lo que no abrió hoy no lo abre después: el cierre dice «Sin abrir.» y tiene que ser verdad.
-		d.datos.cami_abre = false
-	elif str(d.datos.get("cami_hilo", "")) == "":
+	# Lo que no abrió hoy no lo abre después: el cierre dice «Sin abrir.» y tiene que ser verdad. Lo que
+	# leyó, lo puede volver a leer.
+	d.datos.cami_abre = valor == "abrio"
+	if valor != "cerrados" and str(d.datos.get("cami_hilo", "")) == "":
 		d.datos.cami_hilo = "leido" if valor == "abrio" else "borrado"
 	if j.celular.abierto:
 		j.cerrar()
@@ -1088,6 +1111,10 @@ func resolver():
 		"sergio":
 			j.tele.placa("")
 			j.tele.prender(false)
+		"sms":
+			for mensaje in SMS:
+				if d.bandeja.estado(mensaje) == "":
+					d.bandeja.llegar(mensaje)
 		"irma":
 			_irma_fuera()
 		"camionero":
@@ -1102,6 +1129,9 @@ func resolver():
 			_tajear(false)
 			if _julian:
 				_julian_fuera()
+		"volante":
+			if _falta_dejar:
+				_dejar_volante()
 		"surtidor":
 			j.culpa.desaparecer(CULPA)
 		"lista":
@@ -1149,8 +1179,9 @@ func notas() -> Array:
 	return [[Tramos.absoluto(3, Tramos.reloj("22:10")), _c("viernes.libreta", Copy.t("viernes.libreta"))]]
 
 
-## Panel y pruebas: lo que el viernes habría dejado hasta ese punto, sin tocar el mundo. Lo que no puntúa
-## queda en su valor de quien no hizo nada: la madre sin respuesta, el volante pegado, la casilla sin llamar.
+## Panel y pruebas: lo que el viernes habría dejado hasta ese punto, sin tocar el mundo. Es el viernes de
+## quien no hizo nada (lo mismo que deja resolver() paso por paso): los mensajes llegaron y nadie los abrió,
+## el sobre sigue en la bandeja, el volante quedó pegado y la casilla sin llamar. Lo decidido sale del perfil.
 func saltar(id: String, hasta: String, banderas: Dictionary):
 	super(id, hasta, banderas)
 	var pasados := {}
@@ -1164,42 +1195,50 @@ func saltar(id: String, hasta: String, banderas: Dictionary):
 		if not sigue:
 			break
 	var datos: Dictionary = d.datos
-	for clave in ["sms", "acecho", "sustos"]:
-		if not datos.get(clave) is Dictionary:
-			datos[clave] = {}
-	if pasados.has("sergio"):
-		datos.vie_sergio = "por"
 	if pasados.has("sms"):
-		datos.nokio_prendido = true
+		if not datos.get("nokio_prendido", false):
+			datos.nokio_prendido = true
+			datos.nokio_prendio = "guion"
 		for mensaje in SMS:
-			datos.sms[mensaje] = "leido"
-	if pasados.has("irma"):
-		datos.vie_irma = "silencio"
+			_llegado(datos, mensaje)
 	if pasados.has("camionero"):
-		datos.sms.mama_viernes_silencio = "nuevo"
+		_llegado(datos, "mama_viernes_silencio")
 	if pasados.has("sobre"):
-		datos.acecho.sobre_fotos = 2
-		datos.vie_copias = 5
-		datos.sustos.sobre_fotos = [3, Tramos.reloj("21:40"), "real"]
+		_rastro(datos, "sobre_fotos", "21:40")
 	if pasados.has("cubiertas"):
-		datos.auto_nico = "tajeado"
-		datos.acecho.cubiertas = 1
-		datos.sustos.cubiertas = [3, Tramos.reloj("22:05"), "real"]
+		datos["auto_nico"] = "tajeado"
+		_rastro(datos, "cubiertas", HORAS.cubiertas)
 	if pasados.has("volante"):
 		datos.volante = "pegado"
-		datos.vie_volante_leido = true
-		datos.acecho.volante = 1
-		datos.sustos.volante = [3, Tramos.reloj("22:30"), "real"]
-	if pasados.has("surtidor"):
-		datos.vie_camila = "vista"
-		datos.sustos[CULPA] = [3, Tramos.reloj("22:45"), "culpa"]
+		_rastro(datos, "volante", HORAS.volante)
 	if pasados.has("nokio"):
 		var valor: String = datos.decisiones.get("mensajes_cami", "cerrados")
-		datos.cami_abre = valor != "cerrados"
+		datos.cami_abre = valor == "abrio"
 		if valor != "cerrados":
 			datos.cami_hilo = "leido" if valor == "abrio" else "borrado"
 	if pasados.has("cerrar"):
-		datos.nico_mochila = "hombro"
+		datos["nico_mochila"] = "hombro"
+		datos["nico_mochila_abierta"] = false
+
+
+## Un mensaje que entró y nadie abrió, como lo deja bandeja.llegar().
+func _llegado(datos: Dictionary, id: String):
+	if not datos.get("sms") is Dictionary:
+		datos.sms = {}
+	if not datos.get("sms_espera") is Array:
+		datos.sms_espera = []
+	datos.sms[id] = "nuevo"
+
+
+## Un rastro del acecho que sigue en el mundo, con su renglón en el registro de sustos.
+func _rastro(datos: Dictionary, id: String, hora: String):
+	# Cada clave, escrita como la escribe su dueño: el volcado de la partida distingue "clave" de &"clave".
+	if not datos.get("acecho") is Dictionary:
+		datos["acecho"] = {}
+	if not datos.get("sustos") is Dictionary:
+		datos.sustos = {}
+	datos.acecho[id] = 1
+	datos.sustos[id] = [3, Tramos.reloj(hora), "real"]
 
 
 func limpiar():

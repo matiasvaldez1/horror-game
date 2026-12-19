@@ -103,7 +103,8 @@ Pero tu viejo era tu viejo.
 `viernes.irma_perro`
 > El perro no llega al claro: lo ataja ella. Julián tampoco: estaba del lado de afuera, mirando.
 El Chiquito se me volvió a ir para el monte. Para el mismo lado.
-Lo atajé en la tranquerita de ustedes, a los gritos. Ahí andaba el muchacho ese, el porteño que preguntaba por vos, mirando para adentro. De lo más amable. Dice que busca un campito para comprar.
+Lo atajé en la tranquerita de ustedes, a los gritos.
+Ahí andaba el muchacho ese, el porteño que preguntaba por vos, mirando para adentro. De lo más amable. Dice que busca un campito para comprar.
 Lo até. No me gusta, pero lo até.
 
 `viernes.irma_tele`
