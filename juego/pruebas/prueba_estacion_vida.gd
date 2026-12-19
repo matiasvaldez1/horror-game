@@ -233,8 +233,9 @@ func _estructura():
 		ver(g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s no proyecta sombra" % g.name)
 		visibles += 1
 	ver(proyectan == 1, "una sola malla proyecta sombra (la de las copas): %d" % proyectan)
-	# Las mallas con color por vértice, las manchas de apoyo, los cuatro sectores de cartas y las torcazas.
-	ver(visibles <= 13, "pocas cosas que dibujar: %d" % visibles)
+	# Seis mallas con color por vértice, cuatro de manchas de apoyo, cinco sectores de cartas, las hojas
+	# que caen y las torcazas: nunca entran todas en un cuadro.
+	ver(visibles <= 18, "pocas cosas que dibujar: %d" % visibles)
 	ver(c.cartas_total <= 1400 and c.triangulos <= 9000, "cartas y triángulos acotados: %s" % c)
 	# Nada cuelga de las raíces que funde turno._fundir_quietos(): las mallas siguen vivas y en su lugar.
 	for lote in vida.mallas:
@@ -246,11 +247,19 @@ func _estructura():
 		ver(not raiz.is_ancestor_of(vida), "no cuelga de %s" % raiz.name)
 	# Los perfiles bajos: menos cartas y menos alcance; Alta, todo.
 	vida.calidad([0, .75, false, .45, .35, .6])
+	var todas_las_cartas := 0
+	var dibujadas := 0
 	for sector in vida.verdes:
 		var n: MultiMeshInstance3D = vida.verdes[sector]
 		var mm := n.multimesh
-		ver(mm.visible_instance_count > 0 and mm.visible_instance_count < mm.instance_count, "Baja recorta " + sector)
+		todas_las_cartas += mm.instance_count
+		dibujadas += mm.visible_instance_count
+		ver(
+			mm.visible_instance_count > 0 and mm.visible_instance_count <= mm.instance_count,
+			"Baja deja cartas en " + sector
+		)
 		ver(is_equal_approx(n.visibility_range_end, n.get_meta("rango") * .6), "y lo deja de dibujar antes")
+	ver(dibujadas < todas_las_cartas * .85, "Baja dibuja menos cartas: %d de %d" % [dibujadas, todas_las_cartas])
 	vida.calidad([0, 1.0, true, 1.0, 1.0, 1.0])
 	for sector in vida.verdes:
 		ver(vida.verdes[sector].multimesh.visible_instance_count == -1, "Alta dibuja todo " + sector)

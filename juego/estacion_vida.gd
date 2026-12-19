@@ -113,7 +113,7 @@ var norte := Node3D.new()
 var patio := Node3D.new()
 var _lotes := {}
 var _cartas := {}
-var _sombras: SurfaceTool
+var _sombras := {}
 var _cubo: Array
 var _bola_base: Array
 var _mat_liso: StandardMaterial3D
@@ -158,8 +158,6 @@ func montar(juego) -> void:
 	add_child(norte)
 	patio.name = "patio"
 	add_child(patio)
-	_sombras = SurfaceTool.new()
-	_sombras.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_patio()
 	_cerco()
 	_entrada()
@@ -425,16 +423,30 @@ func _bola(lote: String, c: Vector3, radios: Vector3, color: String, base := Bas
 	_malla_a(lote, _bola_base, Transform3D(base.scaled_local(radios), c), color)
 
 
-## La mancha de apoyo en el piso, debajo de algo: `fuerza` de 0 a 1.
+## La mancha de apoyo en el piso, debajo de algo: `fuerza` de 0 a 1. Van en una malla por zona, así cada
+## una se recorta sola y ninguna queda al alcance del foco de la caja (una luz con sombra que toca una
+## malla es otra pasada de esa malla). Las de la pared del oeste, que sí lo están, no se dibujan.
 func _apoyo(c: Vector3, tam: Vector2, fuerza := .5, yaw := 0.0) -> void:
+	var zona := "rincon"
+	if c.x < -3.0:
+		if c.z > -3.4:
+			return
+		zona = "vereda"
+	elif c.x > 12.3:
+		zona = "patio" if c.z > -4.2 else "entrada"
+	if not _sombras.has(zona):
+		var nueva := SurfaceTool.new()
+		nueva.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_sombras[zona] = nueva
+	var st: SurfaceTool = _sombras[zona]
 	var base := Basis(Vector3.UP, yaw)
 	var esquinas := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
 	for k in [0, 1, 2, 0, 2, 3]:
 		var e: Vector2 = esquinas[k]
-		_sombras.set_color(Color(1, 1, 1, fuerza))
-		_sombras.set_uv(e * .5 + Vector2(.5, .5))
-		_sombras.set_normal(Vector3.UP)
-		_sombras.add_vertex(Vector3(c.x, .006, c.z) + base * Vector3(e.x * tam.x * .5, 0, e.y * tam.y * .5))
+		st.set_color(Color(1, 1, 1, fuerza))
+		st.set_uv(e * .5 + Vector2(.5, .5))
+		st.set_normal(Vector3.UP)
+		st.add_vertex(Vector3(c.x, .006, c.z) + base * Vector3(e.x * tam.x * .5, 0, e.y * tam.y * .5))
 
 
 ## Anota lo que ocupa una cosa (para la prueba y el plano) y, si frena, le pone su caja en el cuerpo.
@@ -516,7 +528,7 @@ func _planta(
 ## Un árbol de copa redonda: el tronco encalado, las ramas y las bolas de la copa (van a la malla de las
 ## copas, la única que proyecta sombra) y, encima, las cartas. `bolas`: [centro, radios] desde el pie.
 func _arbol(sector: String, pie: Vector3, tronco: Vector3, grueso: float, bolas: Array, opciones: Dictionary) -> void:
-	var lote := "troncos"
+	var lote := "arboles"
 	var horqueta := pie + tronco
 	_tubo(lote, pie + Vector3(0, -.05, 0), pie + Vector3(0, .32, 0), grueso * 1.45, grueso * 1.05, CAL, 8, false)
 	var corte: float = opciones.get("cal", .9)
@@ -535,7 +547,7 @@ func _arbol(sector: String, pie: Vector3, tronco: Vector3, grueso: float, bolas:
 		# Las de abajo, más oscuras: la copa tiene volumen aunque no le dé el sol.
 		var sombra := lerpf(.8, 1.0, clampf((bola[0].y - tronco.y) / 3.0, 0.0, 1.0))
 		var tono := Color(verdes_copa[k % verdes_copa.size()]) * sombra
-		_bola("copas", c, radios, "#" + tono.to_html(false), Basis(Vector3.UP, azar.randf() * TAU))
+		_bola("arboles", c, radios, "#" + tono.to_html(false), Basis(Vector3.UP, azar.randf() * TAU))
 		# La sombra no es la de la copa entera: tres manchas por bola, para que abajo quede sol entre las hojas.
 		for mancha in 3:
 			var corrida := _al_azar() * radios * .55
@@ -592,11 +604,11 @@ func _hojas_de(sector: String, c: Vector3, radios: Vector3, centro: Vector3, opc
 
 ## El cantero al pie de un árbol: tierra y un cordón de ladrillos de canto.
 func _cantero_redondo(pie: Vector3, radio: float) -> void:
-	_tubo("troncos", pie + Vector3(0, -.02, 0), pie + Vector3(0, .035, 0), radio, radio, TIERRA, 12)
+	_tubo("arboles", pie + Vector3(0, -.02, 0), pie + Vector3(0, .035, 0), radio, radio, TIERRA, 12)
 	for k in 14:
 		var a := TAU * k / 14.0
 		var p := pie + Vector3(cos(a) * radio, .05, sin(a) * radio)
-		_caja("troncos", p, Vector3(.2, .12, .09), LADRILLO if k % 2 else "#8a4f36", Basis(Vector3.UP, -a + PI * .5))
+		_caja("arboles", p, Vector3(.2, .12, .09), LADRILLO if k % 2 else "#8a4f36", Basis(Vector3.UP, -a + PI * .5))
 	_apoyo(pie, Vector2(radio * 2.7, radio * 2.7), .35)
 
 
@@ -850,7 +862,7 @@ func _rincon() -> void:
 			continue
 		var lado := azar.randf_range(.5, .78)
 		_carta(
-			"frente",
+			"rincon",
 			HOJA_PARRA,
 			p,
 			Vector2(lado, lado),
@@ -864,7 +876,7 @@ func _rincon() -> void:
 		var p: Vector3 = PARRA[0].lerp(PARRA[1], azar.randf()) + Vector3(0, alto - azar.randf_range(.05, .32), -.05)
 		var lado := azar.randf_range(.42, .6)
 		_carta(
-			"frente",
+			"rincon",
 			HOJA_PARRA,
 			p,
 			Vector2(lado, lado),
@@ -878,20 +890,20 @@ func _rincon() -> void:
 		var izq: Vector3 = PARRA[0].lerp(PARRA[2], fz)
 		var der: Vector3 = PARRA[1].lerp(PARRA[3], fz)
 		var p := izq.lerp(der, azar.randf_range(.15, .9)) + Vector3(0, alto - .2, 0)
-		_carta("frente", FLOR, p, Vector2(.17, .26), Basis(Vector3.UP, azar.randf() * TAU), Color("#93a85c"), .3)
+		_carta("rincon", FLOR, p, Vector2(.17, .26), Basis(Vector3.UP, azar.randf() * TAU), Color("#93a85c"), .3)
 	piezas.append(["parra", AABB(Vector3(6.3, alto - .4, -3.95), Vector3(2.6, .8, 3.8)), false])
 	_sillon()
 	_bebedero()
 	_canilla()
 	# Dos latas contra la pared del baño y el lazo de amor colgado del larguero.
-	_lata("rincon", "frente", Vector3(8.72, 0, -1.2), .15, .34, "#1d3f86", ["#4f7a3c", "#5a8644"], [MALVONES[2]])
-	_lata("rincon", "frente", Vector3(8.74, 0, -.78), .11, .24, "#a33a2c", ["#4f7a3c"], [MALVONES[0]])
+	_lata("rincon", "rincon", Vector3(8.72, 0, -1.2), .15, .34, "#1d3f86", ["#4f7a3c", "#5a8644"], [MALVONES[2]])
+	_lata("rincon", "rincon", Vector3(8.74, 0, -.78), .11, .24, "#a33a2c", ["#4f7a3c"], [MALVONES[0]])
 	var cuelga: Vector3 = PARRA[0].lerp(PARRA[1], .42) + Vector3(0, alto - .5, 0)
 	_tramo("rincon", cuelga + Vector3(0, .5, 0), cuelga + Vector3(0, .1, 0), .008, ALAMBRE)
 	_tubo("rincon", cuelga + Vector3(0, -.06, 0), cuelga + Vector3(0, .1, 0), .09, .12, "#8d4b34", 8)
 	for giro in 3:
 		_carta(
-			"frente",
+			"rincon",
 			LAZO,
 			cuelga + Vector3(0, .08, 0),
 			Vector2(.62, .44),
@@ -1022,7 +1034,7 @@ func _vereda() -> void:
 		var pie := Vector3(r.position.x + .12 + k * .16, .35, c.z + azar.randf_range(-.03, .03))
 		for giro in [-.3, .3]:
 			_carta(
-				"frente",
+				"vereda",
 				ENREDADERA,
 				pie,
 				Vector2(.34, azar.randf_range(.28, .38)),
@@ -1035,7 +1047,7 @@ func _vereda() -> void:
 			var p := pie + Vector3(azar.randf_range(-.1, .1), azar.randf_range(.24, .44), azar.randf_range(-.1, .02))
 			var lado := azar.randf_range(.14, .2)
 			var tono := _tono([MALVONES[0], MALVONES[1], MALVONES[2]], .06)
-			_carta("frente", FLOR, p, Vector2(lado, lado), _giro_hacia(Vector3(0, .5, -1), .3), tono, .15)
+			_carta("vereda", FLOR, p, Vector2(lado, lado), _giro_hacia(Vector3(0, .5, -1), .3), tono, .15)
 	piezas.append(
 		["malvones", AABB(Vector3(r.position.x, .34, r.position.y - .1), Vector3(r.size.x, .5, r.size.y + .1)), false]
 	)
@@ -1048,7 +1060,7 @@ func _vereda() -> void:
 	_apoyo(LATA, Vector2(.6, .6), .4)
 	for giro in 3:
 		_carta(
-			"frente",
+			"vereda",
 			LAZO,
 			LATA + Vector3(0, .34, 0),
 			Vector2(.66, .42),
@@ -1201,9 +1213,9 @@ func _yuyos() -> void:
 		["entrada", Vector2(10.05, -16.95), Vector2(10.75, -16.45), 6, .5],
 		["entrada", Vector2(14.8, -4.25), Vector2(16.15, -4.3), 5, .3],
 		["patio", Vector2(17.72, -1.4), Vector2(17.74, 9.6), 20, .2],
-		["frente", Vector2(9.2, -4.24), Vector2(11.9, -4.24), 7, .14],
-		["frente", Vector2(7.25, -.3), Vector2(8.55, -.3), 4, .14],
-		["frente", Vector2(5.25, -.28), Vector2(5.2, -3.6), 5, .12],
+		["rincon", Vector2(9.2, -4.24), Vector2(11.9, -4.24), 7, .14],
+		["rincon", Vector2(7.25, -.3), Vector2(8.55, -.3), 4, .14],
+		["rincon", Vector2(5.25, -.28), Vector2(5.2, -3.6), 5, .12],
 		["oeste", Vector2(PARED_OESTE - .16, -.9), Vector2(PARED_OESTE - .16, 4.9), 8, .14],
 	]
 	for franja in franjas:
@@ -1253,19 +1265,20 @@ func _cerrar() -> void:
 			if proyecta
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		)
-		m.set_meta("rango", RANGO_COPAS if lote in ["copas", "troncos", "sombra_copas"] else RANGO_SOLIDO)
-		(patio if lote in ["copas", "troncos", "sombra_copas", "patio"] else norte).add_child(m)
+		m.set_meta("rango", RANGO_COPAS if lote in ["arboles", "sombra_copas"] else RANGO_SOLIDO)
+		(patio if lote in ["arboles", "sombra_copas", "patio"] else norte).add_child(m)
 		mallas[lote] = m
 	_lotes.clear()
-	var apoyo := MeshInstance3D.new()
-	apoyo.name = "vida_apoyos"
-	apoyo.mesh = _sombras.commit()
-	apoyo.material_override = _mat_sombra
-	apoyo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	apoyo.set_meta("rango", 40.0)
-	add_child(apoyo)
-	mallas["apoyos"] = apoyo
-	_sombras = null
+	for zona in _sombras:
+		var apoyo := MeshInstance3D.new()
+		apoyo.name = "vida_apoyo_" + zona
+		apoyo.mesh = _sombras[zona].commit()
+		apoyo.material_override = _mat_sombra
+		apoyo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		apoyo.set_meta("rango", 40.0)
+		(patio if zona == "patio" else norte).add_child(apoyo)
+		mallas["apoyo_" + zona] = apoyo
+	_sombras.clear()
 	var carta := QuadMesh.new()
 	carta.size = Vector2.ONE
 	for sector in _cartas:
@@ -1287,7 +1300,8 @@ func _cerrar() -> void:
 		n.multimesh = mm
 		n.material_override = _mat_verde
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.set_meta("rango", RANGO_COPAS if sector == "patio" else RANGO_CARTAS)
+		# Las cartas de los dos árboles llegan tan lejos como sus copas.
+		n.set_meta("rango", RANGO_COPAS if sector in ["patio", "entrada"] else RANGO_CARTAS)
 		n.set_meta("fijas", lista.filter(func(c): return c[3] < .45).size())
 		(patio if sector == "patio" else norte).add_child(n)
 		verdes[sector] = n
