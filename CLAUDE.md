@@ -21,6 +21,8 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | `episodio.gd` | Portada, reloj, diálogos y telemetría compartidos con la exploración. |
 | `tareas.gd` | Lista del turno de Sergio: basura, trapear, reponer, playón, baño y tanques. Incluye sobresaltos al azar y pistas de las 03:12. |
 | `objetos.gd` | Unos 50 objetos que se agarran, se inspeccionan y se revolean (RigidBody3D, capa 4). Las herramientas usan la meta `pose`. |
+| `linterna.gd` | La linterna grande de Nico (un objeto con meta `pose` y `trama`, foco de 14 m sin sombra, pilas; se prende con la tecla de tomar) y la de Julián (`Linterna.colgar`, con cono a la vista). `Linterna.alumbra(foco, punto)` es la regla del haz: en el cono y sin nada sólido en el medio (capa 1 y capa 64, las «tapas de vista» del fondo). |
+| `persecucion.gd`, `persecucion_arenas.gd` | La persecución del sábado por tramos guionados: un grafo chico por arena (estación, depósito, sendero, tajamar), la línea de tiempo de Julián, percepción (`PERCEPCION`), agarres, trancas y captura. La arranca el día con `j.persecucion.empezar(datos.sab_arena)`. Pruebas: `prueba_persecucion` (cinco jugadores automáticos) y `prueba_persecucion_azar`. Medición con ventana: `medicion/medir_linterna.gd`. |
 | `mate.gd` | El ritual completo del mate: pava, anafe, termo, yerba y bombilla. |
 | `personas.gd` | Sergio, Mariana, el hombre, el camionero y Rubén: rigs, caminata, mirada, gestos y caras de foto. |
 | `conversacion.gd` | Cámara de las charlas, con barras de cine y encuadre. |

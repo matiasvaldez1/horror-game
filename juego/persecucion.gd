@@ -158,6 +158,8 @@ var _negro := 0.0
 # Líneas.
 var _dichas := {}
 var _pendientes: Array = []
+## Las del guion que pueden esperar unos segundos a que se vaya el aviso que hay: [línea, hasta cuándo].
+var _blandas: Array = []
 var _relleno: Array = []
 var _cada := 0.0
 var _linea_t := 0.0
@@ -210,6 +212,8 @@ func _zonas_de_trancas():
 				_prompts[t.accion] = puestas[t.accion].get_meta("prompt", "")
 				continue
 			var zona: Area3D = j.g.action(self, t.punto, Vector3(.5, .6, .5), t.accion, "")
+			# Es un repuesto: no cuenta entre las zonas del mundo hasta que la arme su dueño.
+			zona.remove_from_group("interactivos")
 			zona.collision_layer = 0
 			_zonas[t.accion] = zona
 			_propias[t.accion] = true
@@ -227,7 +231,8 @@ func empezar(desde := 0):
 		push_warning("Persecución: no está el actor " + ID)
 		return
 	d = j.desvio
-	var nueva := not activa
+	# Otra vez desde una captura (el panel) es una persecución nueva.
+	var nueva := not activa or terminada
 	activa = true
 	terminada = false
 	if nueva:
@@ -239,6 +244,8 @@ func empezar(desde := 0):
 		_dichas = {}
 		_hecho = {}
 		_lineas = Arenas.lineas()
+		j.manos.agarrada = false
+	if not _puesto:
 		_limite_antes = j.nico.limite_camino
 		j.nico.limite_camino = _limitar
 		_puesto = true
@@ -372,8 +379,9 @@ func limpiar():
 	if _contiene:
 		_contiene = false
 		j.sonido.contener(0.0)
+	# Se acabó la persecución: lo suyo (los estados, la pieza de la captura) se va en un fundido corto.
 	if j.get("musica"):
-		j.musica.persecucion("")
+		j.musica.callar(.4)
 
 
 ## Deja su parte del mundo como dicen los datos de la partida: fuera de una arena no hay persecución. La
@@ -474,6 +482,7 @@ func _entrar(i: int, demora: float):
 	_patio = false
 	_alambre = false
 	_pendientes = []
+	_blandas = []
 	_grito_pedido = false
 	_grito = false
 	_quieto_t = 0.0
@@ -930,7 +939,7 @@ func _ejecutar(b: Array):
 		"mira":
 			_mira = b[2]
 		"dice":
-			_decir(b[2])
+			_blandas.append([b[2], _t + 6.0])
 		"dice!":
 			_pendientes.append(b[2])
 		"suena":
@@ -1571,6 +1580,11 @@ func _hablar(dt: float):
 	if not _pendientes.is_empty():
 		if _linea_t <= 0.0 and _decir(_pendientes[0], true):
 			_pendientes.pop_front()
+			_linea_t = 2.4
+		return
+	if not _blandas.is_empty():
+		if _t > _blandas[0][1] or (_linea_t <= 0.0 and _decir(_blandas[0][0])):
+			_blandas.pop_front()
 			_linea_t = 2.4
 		return
 	if _a.tipo == "guionada":

@@ -96,6 +96,12 @@ func terminar(rotulo: String):
 	ver(not j.sin_congelar and not p.activa, "al limpiar, la persecución suelta el reloj")
 	for linea in _resumen:
 		print(linea)
+	# La pieza de la captura puede estar sonando: se corta y se le da tiempo a soltar el archivo.
+	j.musica.callar()
+	for i in 20:
+		j.tick(DTP)
+	for i in 6:
+		await process_frame
 	await j.apagar_audio_de_prueba()
 	borrar_temporales()
 	print(rotulo, " | errores=", fallos)
@@ -377,6 +383,8 @@ func paso(quien: String, orden: Dictionary):
 		_m["agarres_%d" % arena_antes] = _m.get("agarres_arena_actual", 0)
 		_m.agarres_arena_actual = 0
 		_destino = Vector3.INF
+	if j.sonido.contenido > .5:
+		_m.contuvo = true
 	if p.estado == "agarra":
 		# Agarrado no se mueve, y la manga queda tironeada.
 		_m.manga = _m.get("manga", true) and j.manos.agarrada
@@ -447,6 +455,8 @@ func partida(perfil: String):
 				"el quieto llega a la captura entre 10 y 12 min (%s)" % mmss(p.reloj)
 			)
 			ver(not d.datos.get("sab_quieto", false), "el que se esconde no es «el que no corrió»")
+			ver(_m.get("contuvo", false), "escondido con Julián cerca, contiene la respiración")
+			ver(j.sonido.contenido == 0.0, "capturado, ya no contiene nada")
 		"corredor":
 			ver(p.reloj >= 420.0, "el corredor no llega a la captura del tajamar antes de 7 min (%s)" % mmss(p.reloj))
 			ver(agarres >= 1, "el corredor pasa por los agarres (%d)" % agarres)
@@ -552,6 +562,69 @@ func retomar():
 		ver(p.estado == "guion" and p.alerta == 0.0, "retoma: Julián vuelve al principio de su guion")
 		ver(j.sin_congelar, "retoma: el reloj no se congela en la arena")
 	h.ensayo = true
+
+
+## Lo que no sale en una partida entera: por qué no responde la salida, el objeto que distrae (una vez),
+## el teléfono de Julián y las puertas, que no cambian de estado.
+func detalles():
+	preparar(0, false)
+	ver(p.traba() == "vidrio", "al principio la cerradura no responde: Julián mira por el vidrio")
+	ver(p.texto("deposito_cerradura") == "", "y no ofrece nada")
+	for k in int(70.0 / DTP):
+		await paso("detalles", {"hacia": hacia(REFUGIOS[0]), "agachar": plano(j.nico.position - REFUGIOS[0]) < .4})
+	ver(p.traba() == "adentro", "recién entrado anda por el lado del depósito: todavía no")
+	ver(
+		p.estado == "recorre" and p.alerta < .2,
+		"escondido en el pasillo del medio no lo vio (%s, %.2f)" % [p.estado, p.alerta]
+	)
+	ver(p.oculto(), "Nico está oculto")
+	# Las puertas no cambian de estado durante la persecución.
+	var frente: bool = j.edificio.puertas.frente.abierta
+	ver(p.accion("frente") and j.edificio.puertas.frente.abierta == frente, "la puerta del frente no responde")
+	# Un objeto que cae: va a ver, una sola vez.
+	var lejos := Vector3(2.7, 0, -2.0)
+	j.objetos.impacto.emit(lejos, 2.0)
+	await paso("detalles", {"agachar": true})
+	ver(
+		p.estado == "sospecha" and plano(p.punto - lejos) < .1,
+		"un golpe lo pone a sospechar hacia el ruido (%s)" % p.estado
+	)
+	for k in int(2.0 / DTP):
+		await paso("detalles", {"agachar": true})
+	var cerca: float = plano(p._pie() - lejos)
+	for k in int(6.0 / DTP):
+		await paso("detalles", {"agachar": true})
+	ver(plano(p._pie() - lejos) < maxf(cerca, 1.2), "y va hacia donde sonó")
+	for k in int(14.0 / DTP):
+		await paso("detalles", {"agachar": true})
+	ver(p.estado in ["recorre", "vuelve"], "después vuelve a su recorrido (%s)" % p.estado)
+	j.objetos.impacto.emit(Vector3(-4, 0, -2.4), 2.0)
+	await paso("detalles", {"agachar": true})
+	ver(p.estado in ["recorre", "vuelve"], "el segundo golpe de la arena ya no lo distrae")
+	# El teléfono de Julián: si Nico lo llama, suena donde esté y lo frena.
+	p.sonar_telefono()
+	var pie: Vector3 = p._pie()
+	for k in int(2.0 / DTP):
+		await paso("detalles", {"agachar": true})
+	ver(plano(p._pie() - pie) < .3, "con el teléfono sonando se frena a atender")
+	# Cuando el guion la abre, la cerradura responde y se trabaja manteniendo la tecla.
+	p.t_arena = 119.5
+	for k in int(1.0 / DTP):
+		await paso("detalles", {"agachar": true})
+	ver(p.traba() == "" and p._abierta, "a los dos minutos la cerradura responde")
+	ver(p.texto("deposito_cerradura") == Copy.t("persecucion.accion.cerradura"), "y ofrece forzarla")
+	soltar_teclas()
+	p.limpiar()
+	# El depósito: el pasador no existe hasta que Julián está en los armarios.
+	preparar(1, false)
+	for k in int(30.0 / DTP):
+		await paso("detalles", {})
+	ver(
+		p.traba() == "luz_puerta" and p.texto("servicio_pasador") == "",
+		"su luz bajo la puerta de servicio: no hay pasador"
+	)
+	ver(p._rendija.visible, "la luz por abajo de la puerta se ve")
+	ver(p.accion("servicio_pasador") and p._tranca_en == "", "apretar igual no hace nada")
 
 
 ## Abrir el Nokio no detiene nada, y su pantalla es una luz propia.

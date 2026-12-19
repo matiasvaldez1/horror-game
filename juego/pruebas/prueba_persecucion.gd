@@ -27,5 +27,6 @@ func probar():
 			await partida(perfil)
 	if pedidos.is_empty():
 		await retomar()
+		await detalles()
 		await nokio()
 	await terminar("PERSECUCION")
