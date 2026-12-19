@@ -53,7 +53,7 @@ python3 herramientas/copy.py && python3 herramientas/windows.py --exportar
 
 `copy.py` valida los textos y regenera el índice. Si marca un error, corregí la clave o variable indicada y repetí los comandos. `windows.py` importa los recursos, genera el EXE, verifica su contenido y comprueba la integridad del ZIP. La última línea muestra la ruta del paquete.
 
-- Para la versión 2.9.0 queda en `exportar/2.9.0/MADRUGADA-El-Desvio-2.9.0-Windows.zip`. La versión sale de `config/version` en [project.godot](../../juego/project.godot).
+- Para la versión 4.0.0 queda en `exportar/4.0.0/MADRUGADA-Ahora-no-4.0.0-Windows.zip`. La versión sale de `config/version` en [project.godot](../../juego/project.godot).
 - **El EXE está dentro del ZIP.** Extraé todo en una carpeta nueva y abrí **El Desvío.exe** en Windows. Comprobá el cambio en la escena correspondiente.
 - Repetir la exportación reemplaza el ZIP de esa versión en `exportar/`. Para compartirlo por GitHub, copiá el ZIP probado a [distribucion/](../../distribucion/). Si cambió el nombre, actualizá el enlace del [README](../../README.md) y la excepción en [.gitignore](../../.gitignore) antes del commit.
 
@@ -66,18 +66,18 @@ En **Proyecto → Exportar**, elegí el preset **Windows** con arquitectura x86_
 Con la misma variable de entorno, ejecutá una regresión corta o la batería completa.
 
 ```powershell
-py -3 herramientas\verificar_demo.py --solo prueba_desvio prueba_desvio_actores prueba_ajustes
+py -3 herramientas\verificar_demo.py --solo prueba_copy prueba_martes prueba_finales prueba_ajustes
 py -3 herramientas\verificar_demo.py
 ```
 
-Probá también el ZIP extraído en otra carpeta. Verificá el arranque, la música y el mouse, iniciá El Desvío, hablá con Sergio, revisá Tab y Esc, y comprobá que podés cerrar y continuar tras el primer guardado. El paquete de jugador excluye las pruebas y el panel de desarrollo.
+Probá también el ZIP extraído en otra carpeta. Verificá el arranque, la música y el mouse, empezá Ahora no, hablá con Sergio, revisá Tab y Esc, y comprobá que podés cerrar y continuar tras el primer guardado. El paquete de jugador excluye las pruebas y el panel de desarrollo.
 
 ## Dónde editar
 
 | Cambio | Archivo dentro de juego |
 | --- | --- |
 | Diálogos y carteles | `copy/textos.md`. Conservá las claves y variables. Regenerá el índice con `py -3 herramientas\copy.py` desde la raíz. |
-| Historia y decisiones | `desvio.gd` y módulos `desvio_*.gd` |
+| Historia y decisiones | `dias.gd`, un `dia_*.gd` por día y `finales.gd` |
 | Estación y alrededores | `edificio.gd`, `interior.gd`, `afueras.gd` |
 | Casa de Nico y almuerzo | `hogar.gd` arma la casa. `casa_nico.gd` maneja el diálogo, la mesa y la salida. |
 | Libreta, croquis y celular | `libreta.gd`, `desvio_mapa.gd`, `celular.gd`. La partida persiste los mensajes y decisiones en `desvio.gd`. |
