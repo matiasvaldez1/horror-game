@@ -17,7 +17,8 @@ extends "res://pruebas/arnes_persecucion.gd"
 ## (el vidrio roto, los armarios, Camila en la pasarela) y la linterna de Julián como la lleva la arena
 ## (sin sombra adentro del salón; con sombra en el depósito y afuera). La mano de Julián da una vuelta por
 ## nodos de su grafo mientras se mide: el sigilo no corre, para que la vista sea siempre la misma.
-## Sale con código 1 si una vista pasa su tope.
+## Sale con código 1 si una vista pasa su tope. Con --entradas mide antes el peor cuadro al entrar a cada
+## arena con los ánimos del sábado ya recorridos (lo que hace la carga del día detrás de su placa).
 const Ruta = preload("res://medicion/dias_dev.gd")
 const ID := "hombre"
 ## [p95 ms, llamadas de dibujo, peor cuadro ms] (técnico §4.1).
@@ -509,6 +510,8 @@ func medicion():
 	_vista_rid = j.vista.get_viewport_rid()
 	j.hud.hide()
 	print("  calidad %s · sombras permitidas %s" % [j.ajustes.valores.calidad, str(p._sombras())])
+	if "--entradas" in OS.get_cmdline_user_args():
+		await entradas()
 	for v: Array in VISTAS:
 		await vista(v)
 	if csv != "":
@@ -527,6 +530,44 @@ func medicion():
 	borrar_temporales()
 	print("SABADO VISTAS OK" if excedidos.is_empty() else "SABADO VISTAS EXCEDIDAS: " + ", ".join(excedidos))
 	quit(0 if excedidos.is_empty() else 1)
+
+
+## El peor cuadro al entrar a cada arena y al final, con los ánimos del sábado ya recorridos como detrás
+## de la placa del día (cercania.recorrer_dia): lo que tiraría en una partida, no en un salto del panel.
+func entradas():
+	var hecho: bool = await j.cercania.recorrer_dia(4)
+	print("  ánimos del sábado recorridos: %s" % str(hecho))
+	for tramo in ["sab_apagon", "sab_estacion", "sab_deposito", "sab_sendero", "sab_tajamar", "sab_final"]:
+		saltar(Ruta.fila(tramo), "enfrenta")
+		var peor := 0.0
+		var antes := Time.get_ticks_usec()
+		for n in 60:
+			j.tick(DTP)
+			await process_frame
+			var ahora := Time.get_ticks_usec()
+			peor = maxf(peor, (ahora - antes) / 1000.0)
+			antes = ahora
+		(
+			filas
+			. append(
+				{
+					"vista": "entrada " + tramo,
+					"calidad": j.ajustes.valores.calidad,
+					"tramo": tramo,
+					"segundos": 2.0,
+					"ms": 0.0,
+					"p95": 0.0,
+					"peor": snappedf(peor, .001),
+					"llamadas": 0.0,
+					"llamadas_max": 0,
+					"luces": 0,
+					"sombras": 0,
+					"previa_peor": 0.0,
+				}
+			)
+		)
+		print("  entrada %-13s peor cuadro %.1f ms" % [tramo, peor])
+	p.limpiar()
 
 
 func vista(v: Array):

@@ -1,0 +1,7 @@
+vista,calidad,tramo,segundos,ms,p95,peor,llamadas,llamadas_max,luces,sombras,previa_peor
+entrada sab_apagon,Alta,sab_apagon,2.0,0.0,0.0,4.907,0.0,0,0,0,0.0
+entrada sab_estacion,Alta,sab_estacion,2.0,0.0,0.0,41.203,0.0,0,0,0,0.0
+entrada sab_deposito,Alta,sab_deposito,2.0,0.0,0.0,15.851,0.0,0,0,0,0.0
+entrada sab_sendero,Alta,sab_sendero,2.0,0.0,0.0,2.305,0.0,0,0,0,0.0
+entrada sab_tajamar,Alta,sab_tajamar,2.0,0.0,0.0,18.257,0.0,0,0,0,0.0
+entrada sab_final,Alta,sab_final,2.0,0.0,0.0,21.531,0.0,0,0,0,0.0
