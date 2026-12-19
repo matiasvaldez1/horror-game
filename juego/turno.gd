@@ -357,6 +357,9 @@ func _acortar_letras():
 ## más por la segunda luz con sombra que la toque. Los rigs (gente, perro, animales, manos, vehículos)
 ## no entran.
 func _fundir_quietos():
+	# Para comparar con y sin esta pasada (medicion/perfil_dibujo.gd --fotos).
+	if depurar("--sin-fundir-quietos"):
+		return
 	var deposito := Node3D.new()
 	deposito.name = "Retirados"
 	deposito.visible = false

@@ -2,7 +2,7 @@ extends SceneTree
 ## De qué están hechas las llamadas de dibujo de una vista: cuántas son de la pasada visible y cuántas del
 ## mapa de sombras, y qué sistema pone cada superficie que entra en el cuadro. Con ventana:
 ##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy \
-##     --script res://medicion/perfil_dibujo.gd -- [--calidad Baja] [--csv <ruta>] [--solo <vista>,<vista>] [--detalle] [--sombras]
+##     --script res://medicion/perfil_dibujo.gd -- [--calidad Baja] [--csv <ruta>] [--solo <vista>,<vista>] [--detalle] [--sombras] [--fotos <carpeta>]
 ## Por vista anota lo que informa el servidor (llamadas visibles y de sombra, objetos, primitivas) y cuenta,
 ## por sistema (el script del antepasado más cercano que tenga uno), las superficies de las mallas visibles
 ## cuya caja toca el cono de la cámara, cuántas de esas proyectan sombra y cuántas proyectan a menos de
@@ -397,6 +397,11 @@ func anotar(nombre: String):
 		)
 	)
 	var calidad := str(j.ajustes.valores.get("calidad", "-"))
+	var fotos := _arg("--fotos", "")
+	if fotos != "":
+		# Un cuadro de la vista del juego (nunca el escritorio), para comparar dos corridas a ojo o por píxel.
+		await RenderingServer.frame_post_draw
+		j.vista.get_texture().get_image().save_png("%s/%s_%s.png" % [fotos, nombre, calidad.to_lower()])
 	if "--sombras" in OS.get_cmdline_user_args():
 		# Cuánto pone cada luz con sombra: su mapa y la pasada de más de las mallas que toca con otra.
 		for l in j.mundo.find_children("*", "Light3D", true, false):
