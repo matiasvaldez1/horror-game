@@ -55,16 +55,17 @@ const PALADAS := 3
 const TRANCA := 3.0
 ## [id, centro, tamaño, giro, sólida]. Las cotas son las del prototipo de la persecución (GRIS.md): matas
 ## de la boca y de la bifurcación, el tala caído y su ramazón, los troncos gruesos de la cota 35, las matas
-## del bajo y el pajonal de la orilla (los dos últimos los cuelga tajamar.gd de su sector).
+## del bajo y el pajonal de la orilla (los dos últimos los cuelga tajamar.gd de su sector). Tres se
+## corrieron al costado, porque en el prototipo pisaban la huella: mata_bif_a, mata_bif_b y tronco_c.
 const COBERTURAS := [
 	["mata_boca", Vector3(-.9, .6, 16.4), Vector3(2.0, 1.2, 1.2), .5, false],
-	["mata_bif_a", Vector3(-5.4, .58, 22.6), Vector3(1.9, 1.15, 1.1), .7, false],
-	["mata_bif_b", Vector3(-11.0, .58, 28.8), Vector3(1.9, 1.15, 1.1), .7, false],
+	["mata_bif_a", Vector3(-6.0, .58, 21.8), Vector3(1.9, 1.15, 1.1), .7, false],
+	["mata_bif_b", Vector3(-12.4, .58, 27.1), Vector3(1.9, 1.15, 1.1), .7, false],
 	["tala_caido", Vector3(-7.0, 1.17, 34.0), Vector3(6.4, .5, .7), 0.0, false],
 	["tala_ramas", Vector3(-9.4, .55, 34.5), Vector3(1.6, 1.1, 1.3), 0.0, false],
 	["tronco_a", Vector3(-16.3, 1.3, 36.4), Vector3(.8, 2.6, .8), 0.0, true],
 	["tronco_b", Vector3(-19.8, 1.3, 31.7), Vector3(.8, 2.6, .8), 0.0, true],
-	["tronco_c", Vector3(-21.4, 1.3, 38.2), Vector3(.9, 2.6, .9), 0.0, true],
+	["tronco_c", Vector3(-21.05, 1.3, 38.6), Vector3(.9, 2.6, .9), 0.0, true],
 	["mata_bajo_a", Vector3(-28.2, .6, 46.6), Vector3(2.0, 1.2, 1.2), .65, false],
 	["mata_bajo_b", Vector3(-32.2, .6, 42.0), Vector3(2.0, 1.2, 1.2), .65, false],
 	["pajonal_a", Vector3(-44.2, .65, 57.6), Vector3(3.2, 1.3, 1.4), 0.0, false],
@@ -1085,7 +1086,7 @@ render_mode blend_add, depth_draw_never, specular_disabled, shadows_disabled, am
 uniform sampler2D pata : filter_linear_mipmap, repeat_disable;
 uniform float fuerza = 0.0;
 void fragment() {
-	ALBEDO = vec3(0.55, 0.5, 0.42) * texture(pata, UV).r * COLOR.r * fuerza;
+	ALBEDO = vec3(0.42, 0.38, 0.31) * texture(pata, UV).r * COLOR.r * fuerza;
 	ROUGHNESS = 1.0;
 }
 void light() {
@@ -1097,7 +1098,8 @@ void light() {
 	_rastro_mat.shader = sh
 	_rastro_mat.set_shader_parameter("pata", ImageTexture.create_from_image(img))
 	var cuadro := QuadMesh.new()
-	cuadro.size = Vector2(.085, .095)
+	# Más grandes que la pata de verdad: a la resolución de la vista, menos que esto es un punto.
+	cuadro.size = Vector2(.15, .17)
 	cuadro.orientation = PlaneMesh.FACE_Y
 	var lugares: Array[Transform3D] = []
 	var r := RandomNumberGenerator.new()
@@ -1143,10 +1145,10 @@ func _pisar_tira(lugares: Array[Transform3D], puntos: Array, lado: float, r: Ran
 		while s < largo:
 			# Cada tanto se pierden: pasto, hojas, piedra.
 			if r.randf() > .16:
-				var pie: float = lado + (.07 if k % 2 else -.07) + r.randf_range(-.04, .04)
+				var pie: float = lado + (.1 if k % 2 else -.1) + r.randf_range(-.04, .04)
 				var p := a + dir * s + costado * pie
 				lugares.append(
 					Transform3D(Basis(Vector3.UP, rumbo + r.randf_range(-.25, .25)), Vector3(p.x, -.068, p.z))
 				)
-			s += r.randf_range(.3, .5)
+			s += r.randf_range(.26, .42)
 			k += 1

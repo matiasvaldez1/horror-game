@@ -34,6 +34,9 @@ const VISTAS := [
 	["pie", Vector3(-47.8, 1.6, 50.6), Vector3(-46.5, 0, 46.9)],
 	["pajonal", Vector3(-47.0, 1.6, 53.0), Vector3(-43.0, .6, 57.0)],
 	["desde_el_agua", Vector3(-51.4, 1.6, 54.0), Vector3(-45.4, 1.2, 44.0)],
+	["rastro", Vector3(2.7, 1.6, 16.8), Vector3(1.4, 0, 19.2)],
+	["rastro_orilla", Vector3(-46.6, 1.6, 52.2), Vector3(-49.2, 0, 53.2)],
+	["rastro_claro", Vector3(-6.4, 1.6, 40.6), Vector3(-5.6, 0, 43.2)],
 	["desde_el_deposito", Vector3(9.4, 1.6, 6.6), Vector3(0.0, 1.5, 22.0)],
 	["desde_el_playon", Vector3(-10.0, 1.6, 4.0), Vector3(-14.0, 2.0, 30.0)],
 ]

@@ -2332,13 +2332,13 @@ func _fondo() -> void:
 	_evitar_fondo.append(Rect2(Fondo.BOCA.x - 2.0, Fondo.BOCA.z - .2, 4.0, 4.0))
 	# El claro: tierra pelada a manchones, con hojarasca en los bordes.
 	var claro := Vector2(Fondo.CLARO.x, Fondo.CLARO.z + .6)
-	for k in 34:
+	for k in 70:
 		var a := r.randf() * TAU
-		var d := sqrt(r.randf()) * 3.9
+		var d := sqrt(r.randf()) * 3.4
 		var p := claro + Vector2(cos(a) * d * 1.15, sin(a) * d * .85)
-		var tam := Vector3(r.randf_range(.8, 1.7), .03, r.randf_range(.7, 1.4))
-		var tono: String = ["#40372a", "#463b2c", "#3d3527"][k % 3]
-		_p(Vector3(p.x, -.089 + k * .0004, p.y), tam, tono, Basis(Vector3.UP, r.randf() * TAU), "suelo")
+		var tam := Vector3(r.randf_range(1.1, 2.0), .03, r.randf_range(.9, 1.7))
+		var tono: String = [TIERRA, "#463b2c", "#443a2c"][k % 3]
+		_p(Vector3(p.x, -.089 + k * .0002, p.y), tam, tono, Basis(Vector3.UP, r.randf() * TAU), "suelo")
 	_evitar_fondo.append(Rect2(claro - Vector2(5.2, 4.6), Vector2(10.4, 8.6)))
 	Tajamar.orilla(self)
 	# El contorno: paredes a lo largo de los bordes del fondo (el del playón ya tiene su alambrado).
