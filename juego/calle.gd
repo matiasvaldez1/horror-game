@@ -89,9 +89,9 @@ func montar(juego):
 			Copy.t("ciclista.retoma_llave"),
 			Copy.t("ciclista.retoma_cantera"),
 			Copy.t("ciclista.pregunta_eje"),
-			Copy.t("ciclista.pregunta_camioneta"),
+			Copy.t("ciclista.pregunta_arbol"),
 			Copy.t("ciclista.respuesta_eje"),
-			Copy.t("ciclista.respuesta_camioneta")
+			Copy.t("ciclista.respuesta_arbol")
 		],
 		"vec_pibe":
 		[
@@ -116,9 +116,9 @@ func montar(juego):
 		Copy.t("tito.retoma_llamada"),
 		Copy.t("tito.retoma_espera"),
 		Copy.t("tito.pregunta_auto"),
-		Copy.t("tito.pregunta_camioneta"),
+		Copy.t("tito.pregunta_cunado"),
 		Copy.t("tito.respuesta_auto"),
-		Copy.t("tito.respuesta_camioneta")
+		Copy.t("tito.respuesta_cunado")
 	]
 	charlas.vec_corral = [
 		Copy.t("corral.nombre"),
@@ -237,7 +237,7 @@ func hablar(id: String):
 				continue
 			_ramas.append(tema)
 			if temas & (1 << tema):
-				opciones.append(Copy.t("tito.otra_camioneta") if _cruce(id, tema) else otra[2 + tema])
+				opciones.append(Copy.t("tito.otra_cunado") if _cruce(id, tema) else otra[2 + tema])
 			else:
 				opciones.append(ficha[3 + tema])
 	# Lo que sabe por otros (rutinas.gd) va al final, antes de despedirse.

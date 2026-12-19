@@ -2977,7 +2977,7 @@ Uh, perdón.
 
 `vecinos.remisero_viaje`
 Si volvés a la estación, andá por la banquina.
-Me crucé una camioneta de frente, sin una luz. De pedo la vi.
+Me crucé un camión de frente, con las altas. No veía nada.
 
 `vecinos.remisero_viaje.respuesta`
 Gracias por avisar.
@@ -3136,7 +3136,7 @@ La perdí por el puente y volví tres veces a buscarla.
 ¿Cómo está para ir por la cantera?
 
 `ciclista.respuesta_cantera`
-Hoy a la mañana pasé bien. A la vuelta había una camioneta cruzada.
+Hoy a la mañana pasé bien. A la vuelta había un árbol caído en la huella.
 Tuve que bajar con la bici al hombro.
 
 `ciclista.retoma_llave`
@@ -3151,12 +3151,12 @@ Si te saco la tuya, ¿después cómo volvés vos? Dejá, en casa tengo una lata 
 `ciclista.retoma_cantera`
 Si vas por la huella, agarrá por donde está seco. Me enterré hasta las medias.
 
-`ciclista.pregunta_camioneta`
-¿Te dieron una mano los de la camioneta?
+`ciclista.pregunta_arbol`
+¿Nadie te ayudó a correrlo?
 
-`ciclista.respuesta_camioneta`
-El que manejaba se quedó adentro. Me dio una bronca…
-La tenía arrancada y no me la corrió ni medio metro.
+`ciclista.respuesta_arbol`
+Pasó uno de la cooperativa con el tractor y ni frenó. Me dio una bronca…
+Lo corría en un minuto.
 
 ### En el alambrado de la granja
 
@@ -3271,8 +3271,8 @@ Bah, viven al lado. Dejame que se me pase un poco.
 ¿Hace mucho que está acá afuera?
 
 `tito.respuesta_espera`
-Desde el entretiempo. Pasó uno dos veces, despacito.
-Me preguntó si en la estación quedaba alguien.
+Desde el entretiempo. Mi cuñado se llevó las llaves de casa.
+Dijo que volvía en diez minutos.
 
 `tito.retoma_llamada`
 La llave la tenía acá. Mirá dónde la vine a guardar.
@@ -3284,13 +3284,13 @@ La llave la tenía acá. Mirá dónde la vine a guardar.
 Se lo llevó mi cuñado. Le di la del auto y me quedé con la del candado del club.
 
 `tito.retoma_espera`
-¿Qué te decía? Ah, el de la chata.
+¿Qué te decía? Ah, mi cuñado.
 
-`tito.pregunta_camioneta`
-¿Qué le contestó?
+`tito.pregunta_cunado`
+¿Y no lo llamó?
 
-`tito.respuesta_camioneta`
-Que sí. Yo pensé que quería cargar.
+`tito.respuesta_cunado`
+¿De dónde? El teléfono del club tiene candado.
 ¿Qué sé yo? Acá a esta hora ni el kiosco te abre.
 
 `ciclista.indica_kiosco`
@@ -3353,12 +3353,12 @@ Ah, sos vos. De acá veo la puerta, ¿sabés? Si sale mi cuñado, lo agarro.
 Me quedé acá abajo por el agua.
 Ahora resulta que llueve más de este lado del alero que afuera.
 
-`tito.otra_camioneta`
-¿Le preguntó también por el último micro, como a una vecina?
+`tito.otra_cunado`
+¿A usted también lo dejaron afuera, como a una vecina?
 
 `tito.otra_respuesta`
-No, a mí por la estación nomás. Le dije que sí, que quedaba gente.
-¿Qué sé yo? Pensé que quería cargar.
+No, a mí mi cuñado nomás. Le dije diez minutos y le creí.
+¿Qué sé yo? Es de la familia.
 
 `tito.despedida`
 ¿Me hacés un favor? Si ves salir al de la gorra, chiflame. Ése es mi cuñado.
@@ -4355,7 +4355,7 @@ Sábado 11  —  Méndez, acoplado. Dos recapadas. Debe $ 40.
 
 Domingo 12  —  Cerrado.
 
-Lunes 13  —  Camioneta F-100 gris, parche goma trasera. $ 8.
+Lunes 13  —  Chata de Aníbal, parche goma trasera. $ 8.
 
 Martes 14  —
 
@@ -4363,7 +4363,7 @@ Martes 14  —
 Arrancó con un golpe y cortó solo. Tenía presión de sobra.
 
 `gomeria.13_estaba_marcado`
-El 13 estaba marcado en birome. Al lado decía «F-100».
+El 13 estaba marcado en birome. Al lado decía «Aníbal, debe».
 
 `gomeria.giro_rato_largo`
 Giró un rato largo. Tito la tenía bien aceitada.
@@ -4995,7 +4995,7 @@ Leer los avisos de la radio
 Elvira — dos de medio. Pagó.
 Sergio, YPN — uno grande. Debe el frasco.
 
-Al que pasa con la camioneta de la cantera no le den más a cuenta. Me dejó un teléfono que es de una escuela.
+A los de la cooperativa no les den más a cuenta. Dejaron un teléfono que es de una escuela.
 
 `campo.menu`
 Salame de la colonia, queso, aceitunas y pan casero.
@@ -5449,7 +5449,7 @@ Mirar las pintadas
 Mirar las huellas
 
 `afueras.huellas`
-Huellas de camioneta en el barro, frescas. Una cubierta de atrás marcaba distinto, como un parche. Doblaban hacia el pueblo y volvían.
+Huellas de tractor en el barro, de hace días. Se metían al campo y salían por la otra tranquera.
 
 `afueras.afiche.accion`
 Mirar el afiche

@@ -1020,8 +1020,8 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`ciclista.pregunta_eje`](textos.md#L3145) · [calle.gd L91](../../juego/calle.gd#L91)
 - [`ciclista.respuesta_eje`](textos.md#L3148) · [calle.gd L93](../../juego/calle.gd#L93)
 - [`ciclista.retoma_cantera`](textos.md#L3151) · [calle.gd L90](../../juego/calle.gd#L90)
-- [`ciclista.pregunta_camioneta`](textos.md#L3154) · [calle.gd L92](../../juego/calle.gd#L92)
-- [`ciclista.respuesta_camioneta`](textos.md#L3157) · [calle.gd L94](../../juego/calle.gd#L94)
+- [`ciclista.pregunta_arbol`](textos.md#L3154) · [calle.gd L92](../../juego/calle.gd#L92)
+- [`ciclista.respuesta_arbol`](textos.md#L3157) · [calle.gd L94](../../juego/calle.gd#L94)
 
 ### En el alambrado de la granja
 
@@ -1068,8 +1068,8 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`tito.pregunta_auto`](textos.md#L3280) · [calle.gd L118](../../juego/calle.gd#L118)
 - [`tito.respuesta_auto`](textos.md#L3283) · [calle.gd L120](../../juego/calle.gd#L120)
 - [`tito.retoma_espera`](textos.md#L3286) · [calle.gd L117](../../juego/calle.gd#L117)
-- [`tito.pregunta_camioneta`](textos.md#L3289) · [calle.gd L119](../../juego/calle.gd#L119)
-- [`tito.respuesta_camioneta`](textos.md#L3292) · [calle.gd L121](../../juego/calle.gd#L121)
+- [`tito.pregunta_cunado`](textos.md#L3289) · [calle.gd L119](../../juego/calle.gd#L119)
+- [`tito.respuesta_cunado`](textos.md#L3292) · [calle.gd L121](../../juego/calle.gd#L121)
 - [`ciclista.indica_kiosco`](textos.md#L3296) · [calle.gd L309](../../juego/calle.gd#L309)
 - [`conversacion.chau`](textos.md#L3299) · [calle.gd L245](../../juego/calle.gd#L245), [rutinas.gd L534](../../juego/rutinas.gd#L534)
 - [`conversacion.seguir`](textos.md#L3302) · [calle.gd L334](../../juego/calle.gd#L334), [rutinas.gd L564](../../juego/rutinas.gd#L564)
@@ -1094,7 +1094,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`tito.lluvia`](textos.md#L3346) · [calle.gd L306](../../juego/calle.gd#L306)
 - [`tito.otra_vuelta`](textos.md#L3349) · [calle.gd L291](../../juego/calle.gd#L291)
 - [`tito.ya_tarde`](textos.md#L3352) · [calle.gd L304](../../juego/calle.gd#L304)
-- [`tito.otra_camioneta`](textos.md#L3356) · [calle.gd L240](../../juego/calle.gd#L240)
+- [`tito.otra_cunado`](textos.md#L3356) · [calle.gd L240](../../juego/calle.gd#L240)
 - [`tito.otra_respuesta`](textos.md#L3359) · [calle.gd L327](../../juego/calle.gd#L327)
 - [`tito.despedida`](textos.md#L3363) · [calle.gd L278](../../juego/calle.gd#L278)
 - [`tito.demora`](textos.md#L3366) · [calle.gd L291](../../juego/calle.gd#L291)
