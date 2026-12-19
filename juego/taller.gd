@@ -671,6 +671,280 @@ func fundir(raiz: Node3D, guardar: Array = [], celda := 4.0) -> int:
 	return fundidas
 
 
+## Lo que fundir_todo() sacó del dibujo. Sigue vivo y fuera del mundo: si algo que el barrido de
+## referencias no ve (una lambda, una corrutina a medias) le cambia algo, no pasa nada en vez de fallar.
+var retirados: Node3D
+var _arreglos := {}
+
+
+## Segunda pasada de fundir(), con el mundo ya armado: en cada contenedor de `raices` (y en los que
+## cuelgan de ellos) junta en una malla las piezas lisas que nadie nombra, cualquiera sea su forma (cajas,
+## caños, esferas, tornos). Las que emiten se juntan sólo con las de su mismo material, que conservan.
+## La malla queda en el mismo contenedor, así lo que se le haga al contenedor (moverlo, ocultarlo,
+## liberarlo) vale igual; un Node3D pelado que nadie nombra (un armado suelto: un estante, un caño con
+## sus codos) no cuenta como contenedor y sus piezas suben al de arriba. No toca lo que un script del
+## árbol guarda en una variable, en un meta o atado a una señal (referidos_del_arbol), lo que tiene nombre
+## propio, hijos, grupos o metas, ni lo que cuelga de `saltear`. Las piezas fundidas pasan a `deposito`
+## (oculto); con la variable de entorno TN_FUNDIR_ESTRICTO se liberan, para que una prueba delate al que
+## las siga usando. Devuelve cuántas piezas fundió y en cuántas mallas.
+func fundir_todo(arbol: Node, raices: Array, deposito: Node3D, saltear: Array = [], celda := 4.0) -> Vector2i:
+	if "--sin-fundir" in OS.get_cmdline_user_args():
+		return Vector2i.ZERO
+	retirados = deposito
+	var tocados := referidos_del_arbol(arbol)
+	var fuera := {}
+	for n in saltear:
+		fuera[n] = true
+	var cuenta := Vector2i.ZERO
+	for raiz in raices:
+		if raiz == null:
+			continue
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+		mat.roughness = 0.92
+		cuenta += _fundir_rama(raiz, tocados, fuera, mat, celda)
+	return cuenta
+
+
+func _fundir_rama(c: Node, tocados: Dictionary, fuera: Dictionary, mat: Material, celda: float) -> Vector2i:
+	var cuenta := Vector2i.ZERO
+	if fuera.has(c) or c is Viewport or c is Skeleton3D:
+		return cuenta
+	var grupos := {}
+	var ramas: Array = []
+	_juntar(c, Transform3D.IDENTITY, grupos, ramas, tocados, fuera, celda, c is Node3D)
+	for rama in ramas:
+		cuenta += _fundir_rama(rama, tocados, fuera, mat, celda)
+	var estricto := OS.get_environment("TN_FUNDIR_ESTRICTO") != ""
+	for clave in grupos:
+		var piezas: Array = grupos[clave]
+		if piezas.size() < 2:
+			continue
+		var propio: Material = clave[0]
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for par in piezas:
+			var n: MeshInstance3D = par[0]
+			_sumar_pieza(st, n, par[1], propio == null)
+			n.get_parent().remove_child(n)
+			if estricto or retirados == null:
+				n.queue_free()
+			else:
+				retirados.add_child(n)
+		# Con índices: los vértices que comparten lugar, normal y color quedan una sola vez en memoria.
+		st.index()
+		var junta := MeshInstance3D.new()
+		junta.name = "Fundidas"
+		junta.mesh = st.commit()
+		junta.material_override = mat if propio == null else propio
+		junta.cast_shadow = clave[3]
+		junta.layers = clave[4]
+		junta.visibility_range_begin = clave[5]
+		junta.visibility_range_end = clave[6]
+		junta.visibility_range_begin_margin = clave[7]
+		junta.visibility_range_end_margin = clave[8]
+		junta.visibility_range_fade_mode = clave[9]
+		# Con nombre legible: la segunda del contenedor queda «Fundidas2», no un nombre del motor.
+		c.add_child(junta, true)
+		cuenta += Vector2i(piezas.size(), 1)
+	return cuenta
+
+
+## Reparte en `grupos` las piezas fundibles de `c` (con `t`, su lugar en el contenedor que las va a juntar)
+## y deja en `ramas` los hijos que son contenedores por derecho propio.
+func _juntar(
+	c: Node,
+	t: Transform3D,
+	grupos: Dictionary,
+	ramas: Array,
+	tocados: Dictionary,
+	fuera: Dictionary,
+	celda: float,
+	junta: bool
+) -> void:
+	for n in c.get_children():
+		var clase := _fundible(n, tocados) if junta else 0
+		if clase == 0:
+			if junta and _pasante(n, tocados, fuera):
+				_juntar(n, t * n.transform, grupos, ramas, tocados, fuera, celda, true)
+			elif n.get_child_count() > 0:
+				ramas.append(n)
+			continue
+		var lugar: Transform3D = t * n.transform
+		var clave := [
+			n.material_override if clase == 2 else null,
+			floori(lugar.origin.x / celda),
+			floori(lugar.origin.z / celda),
+			n.cast_shadow,
+			n.layers,
+			n.visibility_range_begin,
+			n.visibility_range_end,
+			n.visibility_range_begin_margin,
+			n.visibility_range_end_margin,
+			n.visibility_range_fade_mode,
+		]
+		if not grupos.has(clave):
+			grupos[clave] = []
+		grupos[clave].append([n, lugar])
+
+
+## Un Node3D pelado, a la vista, que nadie nombra: agrupa piezas y nada más.
+func _pasante(n: Node, tocados: Dictionary, fuera: Dictionary) -> bool:
+	if n.get_class() != "Node3D" or n.get_script() != null or tocados.has(n) or fuera.has(n):
+		return false
+	if not n.visible or n.top_level or n.get_groups().size() > 0 or not n.get_meta_list().is_empty():
+		return false
+	var nombre := str(n.name)
+	return nombre.begins_with("@") or nombre == "Node3D"
+
+
+## Una pieza que nadie va a volver a tocar por separado: 1 si es lisa, 2 si además emite, 0 si no se funde.
+func _fundible(n: Node, tocados: Dictionary) -> int:
+	if not (n is MeshInstance3D) or not n.visible or n.mesh == null or tocados.has(n):
+		return 0
+	if n.get_script() != null or n.get_child_count() > 0 or n.get_groups().size() > 0:
+		return 0
+	if not n.get_meta_list().is_empty():
+		return 0
+	# Sin nombre propio: el que le pone el motor a lo que se agrega sin nombrar.
+	var nombre := str(n.name)
+	if not (nombre.begins_with("@") or nombre == "MeshInstance3D"):
+		return 0
+	var m: Material = n.material_override
+	if not _propios.has(m) or not _liso(m):
+		return 0
+	if n.material_overlay != null or n.transparency != 0.0 or n.extra_cull_margin != 0.0:
+		return 0
+	if n.custom_aabb != AABB() or n.sorting_offset != 0.0 or n.lod_bias != 1.0:
+		return 0
+	var malla: Mesh = n.mesh
+	if malla.get_surface_count() != 1 or n.get_surface_override_material(0) != null:
+		return 0
+	if malla is ArrayMesh and malla.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+		return 0
+	return 2 if m.emission_enabled else 1
+
+
+## El material de material() tal como sale de ahí: color liso (y, si acaso, su brillo) y nada más.
+func _liso(m: StandardMaterial3D) -> bool:
+	return (
+		m.albedo_texture == null
+		and m.emission_texture == null
+		and m.albedo_color.a == 1.0
+		and is_equal_approx(m.roughness, 0.92)
+		and m.metallic == 0.0
+		and is_equal_approx(m.metallic_specular, 0.5)
+		and m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED
+		and m.cull_mode == BaseMaterial3D.CULL_BACK
+		and m.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL
+		and m.diffuse_mode == BaseMaterial3D.DIFFUSE_BURLEY
+		and m.specular_mode == BaseMaterial3D.SPECULAR_SCHLICK_GGX
+		and m.blend_mode == BaseMaterial3D.BLEND_MODE_MIX
+		and m.depth_draw_mode == BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+		and m.billboard_mode == BaseMaterial3D.BILLBOARD_DISABLED
+		and m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_DISABLED
+		and not m.vertex_color_use_as_albedo
+		and not m.normal_enabled
+		and not m.rim_enabled
+		and not m.clearcoat_enabled
+		and not m.ao_enabled
+		and not m.no_depth_test
+		and not m.disable_receive_shadows
+		and not m.disable_fog
+		and not m.grow
+		and not m.proximity_fade_enabled
+		and m.next_pass == null
+	)
+
+
+## Los triángulos de una pieza, llevados por `t` al espacio del contenedor. Con `tenir`, su color va en
+## cada vértice (la malla lleva el material común); sin él, la malla conserva el material de la pieza.
+func _sumar_pieza(st: SurfaceTool, n: MeshInstance3D, t: Transform3D, tenir: bool) -> void:
+	var clave := n.mesh.get_instance_id()
+	if not _arreglos.has(clave):
+		var a: Array = n.mesh.surface_get_arrays(0)
+		var indice = a[Mesh.ARRAY_INDEX]
+		_arreglos[clave] = [
+			a[Mesh.ARRAY_VERTEX], a[Mesh.ARRAY_NORMAL], indice if indice != null else PackedInt32Array()
+		]
+	var datos: Array = _arreglos[clave]
+	var vertices: PackedVector3Array = datos[0]
+	var normales: PackedVector3Array = datos[1]
+	var indices: PackedInt32Array = datos[2]
+	var giro := t.basis.inverse().transposed()
+	# Una pieza espejada (escala negativa) invierte el sentido de sus caras.
+	var espejada := t.basis.determinant() < 0.0
+	var tinte: Color = n.material_override.albedo_color
+	var cantidad := indices.size() if not indices.is_empty() else vertices.size()
+	for k in range(0, cantidad - 2, 3):
+		for paso in 3:
+			var orden := (2 - paso) if espejada else paso
+			var i := indices[k + orden] if not indices.is_empty() else k + orden
+			if tenir:
+				st.set_color(tinte)
+			st.set_normal((giro * normales[i]).normalized())
+			st.add_vertex(t * vertices[i])
+
+
+## Todo nodo que algún script del árbol guarda en una variable (suelto o adentro de un Array, un
+## Dictionary o un objeto propio), en un meta o atado a una señal. Las lambdas no se ven.
+func referidos_del_arbol(arbol: Node) -> Dictionary:
+	var tocados := {}
+	var vistos := {}
+	_referidos_de(arbol, tocados, vistos)
+	return tocados
+
+
+func _referidos_de(n: Node, tocados: Dictionary, vistos: Dictionary) -> void:
+	if n.get_script() != null:
+		_variables(n, tocados, vistos)
+	for clave in n.get_meta_list():
+		_referidos_hondo(n.get_meta(clave), tocados, vistos)
+	if n.get_script() != null or n is Area3D or n is Timer or n is BaseButton or n is VisibleOnScreenNotifier3D:
+		for senal in n.get_signal_list():
+			for conexion in n.get_signal_connection_list(senal.name):
+				_referidos_hondo(conexion.callable, tocados, vistos)
+	for h in n.get_children():
+		_referidos_de(h, tocados, vistos)
+
+
+func _variables(objeto: Object, tocados: Dictionary, vistos: Dictionary) -> void:
+	for p in objeto.get_property_list():
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			_referidos_hondo(objeto.get(p.name), tocados, vistos)
+
+
+func _referidos_hondo(v, tocados: Dictionary, vistos: Dictionary) -> void:
+	match typeof(v):
+		TYPE_OBJECT:
+			if not is_instance_valid(v):
+				return
+			if v is Node:
+				tocados[v] = true
+				# Un nodo que todavía no entró al árbol no lo recorre nadie más.
+				if not v.is_inside_tree() and v.get_script() != null and not vistos.has(v):
+					vistos[v] = true
+					_variables(v, tocados, vistos)
+			elif not (v is Resource) and v.get_script() != null and not vistos.has(v):
+				vistos[v] = true
+				_variables(v, tocados, vistos)
+		TYPE_ARRAY:
+			var tipo: int = v.get_typed_builtin()
+			if tipo != TYPE_NIL and tipo not in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY, TYPE_CALLABLE]:
+				return
+			for x in v:
+				_referidos_hondo(x, tocados, vistos)
+		TYPE_DICTIONARY:
+			for k in v:
+				_referidos_hondo(k, tocados, vistos)
+				_referidos_hondo(v[k], tocados, vistos)
+		TYPE_CALLABLE:
+			if v.is_valid():
+				for x in v.get_bound_arguments():
+					_referidos_hondo(x, tocados, vistos)
+
+
 func _referidos(v, tocados: Dictionary):
 	if v is Node:
 		tocados[v] = true

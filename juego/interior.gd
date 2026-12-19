@@ -1258,16 +1258,24 @@ func _process(delta: float) -> void:
 		# sobre el asfalto cuando la vista principal mira hacia el campo. La pantalla
 		# apunta a +Z. Desde atrás sólo hace falta dibujar si estamos grabando la visita.
 		var cam := get_viewport().get_camera_3d()
-		if (
-			not _grabando
-			and cam
-			and (
-				cam.global_position.z < _pos_monitor.z - 1.0
-				or cam.global_position.distance_squared_to(_pos_monitor) > 81.0
-			)
-		):
+		if not _grabando and cam and not _monitor_cerca(cam):
 			return
 		_crt.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## La cámara está delante del monitor y a menos de nueve metros: ahí se refresca.
+func _monitor_cerca(cam: Camera3D) -> bool:
+	return not (
+		cam.global_position.z < _pos_monitor.z - 1.0 or cam.global_position.distance_squared_to(_pos_monitor) > 81.0
+	)
+
+
+## El monitor está mostrando el playón a quien juega (o grabándolo para la cinta): lo que ande por ahí
+## se puede ver aunque la cámara mire para otro lado.
+func monitor_a_la_vista(cam: Camera3D) -> bool:
+	if not _crt or sin_red:
+		return false
+	return _grabando or (_monitor_cerca(cam) and cam.is_position_in_frustum(_pos_monitor))
 
 
 func venta(cobrada: bool, entregada: bool):

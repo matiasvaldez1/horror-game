@@ -600,6 +600,14 @@ func tecla_menu(k: int) -> bool:
 	return false
 
 
+## Lo último que puso ayuda().
+var _ayuda_hecha := false
+var _ayuda_txt := ""
+var _ayuda_mano := false
+var _ayuda_px := 0
+var _ayuda_fuente: Font
+
+
 func foco(a):
 	var r = a.get_meta("prompt") if is_instance_valid(a) and a.has_meta("prompt") else null
 	ayuda(tecla("usar") + str(r) if r != null and str(r) != "" else "", false)
@@ -613,6 +621,17 @@ func tecla(accion: String) -> String:
 ## La ayuda de pantalla. Con algo en la mano baja; si no entra en un renglón crece hacia arriba y nunca
 ## llega al aviso.
 func ayuda(txt: String, con_mano: bool):
+	# El reloj la llama en cada paso de física con lo mismo casi siempre: medir el texto y volver a
+	# acomodar el rótulo sólo cuando cambia algo (el texto, la mano, la letra elegida en Ajustes).
+	var fuente: Font = prompt.get_theme_font("font")
+	var px := prompt.get_theme_font_size("font_size")
+	if _ayuda_hecha and txt == _ayuda_txt and con_mano == _ayuda_mano and px == _ayuda_px and fuente == _ayuda_fuente:
+		return
+	_ayuda_hecha = true
+	_ayuda_txt = txt
+	_ayuda_mano = con_mano
+	_ayuda_px = px
+	_ayuda_fuente = fuente
 	prompt.text = txt
 	var alto := alto_ayuda()
 	prompt.size = Vector2(972, alto)

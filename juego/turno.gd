@@ -92,6 +92,21 @@ var carga: CanvasLayer
 var _reloj: Array = []
 ## Con true, una interfaz abierta (el Nokio) no frena a Nico: tick() sigue hasta el final.
 var sin_congelar := false
+## Lo que pide el perfil del equipo además de la calidad (equipo.PERFILES): una sola luz con sombra a la
+## vez, y a cuántos metros deja de dibujarse lo chico de adentro (0: nunca).
+var una_sombra := false
+var _detalle := 0.0
+var _detalle_pedido := 0.0
+var _fundido_hecho := false
+## Las lámparas que traen sombra (ni el sol ni el rayo) y las que la perdieron porque el sol está proyectando.
+var _lamparas: Array = []
+var _sin_sombra_de_dia := {}
+var _sin_ventana := DisplayServer.get_name() == "headless"
+## El campo visual con el que se calculó el cono de en_cuadro() y el coseno de su medio ángulo.
+var _cono_fov := -1.0
+var _cono_cos := 0.0
+## Piezas que fundió _fundir_quietos() y en cuántas mallas quedaron.
+var fundidas := Vector2i.ZERO
 
 
 func abrir_carga():
@@ -227,6 +242,7 @@ func _ready():
 	desvio.j = self
 	add_child(historia)
 	mundo.add_child(gente)
+	gente.j = self
 	# El reloj único, en el orden de siempre: la gente, el director y los avisos.
 	registrar(gente, -40)
 	registrar(historia)
@@ -283,6 +299,7 @@ func _ready():
 		await carga.paso(.79)
 	_separar_habitaciones()
 	_acortar_letras()
+	_fundir_quietos()
 	if carga:
 		await carga.tramo(Copy.t("carga.luces"), .81)
 		await precalentar()
@@ -349,6 +366,30 @@ func _acortar_letras():
 				n.visibility_range_end = maxf(n.font_size * n.pixel_size * n.global_basis.get_scale().y * 250.0, 4.0)
 
 
+## Con todo armado, las piezas lisas que quedaron sueltas en lo que no se anima se funden contenedor por
+## contenedor (taller.fundir_todo): cada una era una llamada de dibujo, otra en el mapa de sombras y otra
+## más por la segunda luz con sombra que la toque. Los rigs (gente, perro, animales, manos, vehículos)
+## no entran.
+func _fundir_quietos():
+	# Para comparar con y sin esta pasada (medicion/perfil_dibujo.gd --fotos).
+	if depurar("--sin-fundir-quietos"):
+		_fundido_hecho = true
+		_detallar(_detalle_pedido)
+		return
+	var deposito := Node3D.new()
+	deposito.name = "Retirados"
+	deposito.visible = false
+	deposito.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(deposito)
+	var raices: Array = [edificio, playa, local, tareas, mostrador, gomeria, mate, utileria, descanso, objetos, perro]
+	for id in ["generador", "pilar"]:
+		if cercania.sectores.has(id):
+			raices.append(cercania.sectores[id].raiz)
+	fundidas = g.fundir_todo(self, raices, deposito)
+	_fundido_hecho = true
+	_detallar(_detalle_pedido)
+
+
 func _se_mueve(n: Node, raiz: Node) -> bool:
 	var p := n.get_parent()
 	while p and p != raiz:
@@ -376,6 +417,8 @@ func habitaciones():
 func _process(dt):
 	habitaciones()
 	registro.cuadro(self, dt)
+	if una_sombra and not _lamparas.is_empty():
+		repartir_sombras()
 
 
 ## Una sola colección de muestras, fuera del pueblo. Cada combinación de luz se
@@ -457,10 +500,22 @@ func aplicar_calidad(c: Array):
 	vista.msaa_3d = c[0]
 	vista.size = Vector2i((Vector2(576, 324) * float(c[1])).round())
 	# Solo el foco de la caja y el rayo proyectan sombra: se guarda cuál la tenía para poder volver.
+	_lamparas.clear()
+	_sin_sombra_de_dia.clear()
 	for l in mundo.find_children("*", "Light3D", true, false):
 		if not l.has_meta("sombra"):
 			l.set_meta("sombra", l.shadow_enabled)
 		l.shadow_enabled = l.get_meta("sombra") and c[2]
+		if l.get_meta("sombra") and c[2] and not l is DirectionalLight3D:
+			_lamparas.append(l)
+	# Lo que el perfil del equipo pide además de la fila de calidad (equipo.PERFILES).
+	var perfil: Dictionary = ajustes.equipo.vigente() if ajustes.equipo != null and ajustes.equipo.a != null else {}
+	una_sombra = perfil.get("una_sombra", false)
+	repartir_sombras()
+	_detalle_pedido = perfil.get("detalle", 0.0)
+	# Antes de fundir no: una pieza con rango y meta propios ya no se junta con sus hermanas.
+	if _fundido_hecho:
+		_detallar(_detalle_pedido)
 	clima.densidad(c[3])
 	if afueras:
 		for n in afueras.get_children():
@@ -474,6 +529,59 @@ func aplicar_calidad(c: Array):
 	# Glow, neón, charcos y reflejos siguen la misma calidad (Alta, Media o Baja).
 	if luces:
 		luces.calidad(ajustes.valores.calidad)
+
+
+## Con un perfil de una sola sombra a la vez (`una_sombra`), mientras el sol proyecta no proyecta ninguna
+## lámpara de las que traían sombra al aplicar la calidad (el foco de la caja), y cuando se va la
+## recuperan. Se mira en cada cuadro (_process): son una o dos luces, y varios dueños prenden y apagan el
+## sol sin avisar (la luz del día, el precalentado de cercanía). Sólo devuelve la sombra que ella misma
+## sacó: la emergencia del corte y las linternas siguen con su propia regla.
+func repartir_sombras():
+	var sol: Light3D = desvio.luz.sol if desvio.get("luz") != null else null
+	var de_dia: bool = una_sombra and sol != null and sol.visible and sol.shadow_enabled
+	for l: Light3D in _lamparas:
+		if not is_instance_valid(l):
+			continue
+		if de_dia and l.shadow_enabled:
+			l.shadow_enabled = false
+			_sin_sombra_de_dia[l] = true
+		elif not de_dia and _sin_sombra_de_dia.has(l):
+			_sin_sombra_de_dia.erase(l)
+			l.shadow_enabled = l.get_meta("sombra", false)
+
+
+## En los perfiles bajos, lo chico de adentro (lo que se agarra, la utilería del mostrador, del mate y de
+## las tareas) deja de dibujarse a `metros` de la cámara; con 0, nunca. No toca lo que emite luz, las
+## letras (tienen su propio rango) ni lo que ya traía un rango de otro dueño. Lo suelto comparte el rango
+## con afueras._ocultar_interior(), que lee la meta `detalle`.
+func _detallar(metros: float):
+	if is_equal_approx(metros, _detalle):
+		return
+	_detalle = metros
+	for raiz in [mostrador, mate, utileria, tareas, descanso, objetos]:
+		for n: GeometryInstance3D in raiz.find_children("*", "GeometryInstance3D", true, false):
+			if n is Label3D:
+				continue
+			if not n.has_meta("detalle"):
+				if (n.visibility_range_end != 0.0 and raiz != objetos) or not _chico(n):
+					continue
+			if metros > 0.0:
+				n.set_meta("detalle", metros)
+			else:
+				n.remove_meta("detalle")
+			n.visibility_range_end = metros
+			n.visibility_range_end_margin = 1.0 if metros > 0.0 else 0.0
+	if afueras:
+		afueras._ocultar_interior(afueras._lejos)
+
+
+## Una malla de menos de setenta centímetros que no emite luz.
+func _chico(n: GeometryInstance3D) -> bool:
+	var m: Material = n.material_override
+	if m is BaseMaterial3D and m.emission_enabled:
+		return false
+	var caja: AABB = n.global_transform * n.get_aabb() if n.is_inside_tree() else n.get_aabb()
+	return caja.size.length() < .7
 
 
 func ambiente():
@@ -524,6 +632,34 @@ func interior(p: Vector3) -> bool:
 		or preload("res://casa_lito.gd").PLANTA.has_point(Vector2(p.x, p.z))
 		or gomeria.interior(p)
 	)
+
+
+## Alguien puede estar viendo lo que hay en `p`: entra en el cuadro (en_cuadro) o el monitor de la caja
+## está en pantalla y refrescando (ahí aparece cualquier cosa del playón). Sin ventana no hay cuadro: todo
+## cuenta como visto, así las pruebas siguen midiendo la animación entera.
+## Sirve para bajarle el ritmo a una animación que nadie ve; nunca para decidir algo de la historia.
+func a_la_vista(p: Vector3, cerca := 12.0) -> bool:
+	if _sin_ventana:
+		return true
+	var cam := vista.get_camera_3d()
+	if cam == null or en_cuadro(cam, p, cerca):
+		return true
+	return local.monitor_a_la_vista(cam)
+
+
+## `p` está a menos de `cerca` metros de la cámara (de cerca la sombra entra al cuadro aunque el cuerpo no)
+## o adentro de su cono, con quince grados de margen.
+func en_cuadro(cam: Camera3D, p: Vector3, cerca := 12.0) -> bool:
+	var hacia := p - cam.global_position
+	var d2 := hacia.length_squared()
+	if d2 < cerca * cerca:
+		return true
+	if cam.fov != _cono_fov:
+		_cono_fov = cam.fov
+		var aspecto := float(vista.size.x) / maxf(vista.size.y, 1.0)
+		var medio := atan(tan(deg_to_rad(cam.fov) * .5) * sqrt(1.0 + aspecto * aspecto))
+		_cono_cos = cos(minf(medio + deg_to_rad(15.0), PI))
+	return hacia.dot(-cam.global_basis.z) > _cono_cos * sqrt(d2)
 
 
 ## Suma un sistema al reloj único: algo con avanzar(dt) o, si no lo tiene, un nodo con su _process(dt).
@@ -579,7 +715,7 @@ func tick(dt: float, motor := false):
 	adentro = interior(nico.position)
 	sonido.set_inside(adentro)
 	blanco = nico.apuntar(objetos.mano)
-	hud.foco(blanco)
+	# pista() termina siempre en hud.ayuda(): pasar antes por hud.foco() era medir el texto dos veces.
 	pista()
 
 

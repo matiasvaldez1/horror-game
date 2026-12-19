@@ -61,7 +61,47 @@ El pueblo crece en cada tanda. Estas reglas mantienen el presupuesto (ningún cu
 8. **Partículas.** `CPUParticles3D` se simula en el hilo principal: va adentro de un sector (como la lluvia del playón, `lluvia_estacion`) y su `amount` sigue la densidad de la calidad (`clima.densidad` guarda la cantidad de Alta en la meta `gotas`).
 9. **Sierras y fondos lejanos.** Las sierras de Comechingones están pintadas en el cielo (`CIELO` de `desvio_luz.gd`): cero llamadas de dibujo, nada que compilar aparte del cielo y nunca tapan lo cercano ni se cortan con el `far` de la cámara (135 m en el playón). Debajo del horizonte el mismo cielo pinta campo lejano. Cualquier otro fondo a más de 150 m va así o en una sola malla de franja con material sin luz, `cast_shadow` apagado y dentro del `far`. Nada de colisiones ni de `Label3D` a esa distancia.
 10. **El monte del perímetro** ([caserio.gd](../juego/caserio.gd)) son dos MultiMesh por franja (copas con color por instancia y troncos), sin sombra ni cuerpos: más de mil árboles y matas en 20 llamadas de dibujo. Si se agrega monte, que sea otra franja de `MONTE`, no nodos por árbol.
-11. **Medir antes y después.** `medir_tirones.gd` en Alta y en Baja, y `medir_rendimiento.gd --presupuesto`. Un tirón nuevo que sólo aparece la primera vez es una variante sin precalentar: falta un mirador o un `g.precalentar`.
+11. **Medir antes y después.** `medir_tirones.gd` en Alta y en Baja, y `medir_rendimiento.gd --presupuesto`. Un tirón nuevo que sólo aparece la primera vez es una variante sin precalentar: falta un mirador o un `g.precalentar`. Antes de tocar nada, `perfil_cpu.gd` y `perfil_dibujo.gd` dicen dónde se va el tiempo (ver «Dónde mirar»).
+12. **Lo quieto se funde solo; lo que se va a tocar se guarda.** Cada malla es una llamada de dibujo, otra en el mapa de sombras y otra más por la segunda luz con sombra que la toque. Con el mundo armado, `turno._fundir_quietos()` junta las piezas lisas hermanas de cada contenedor en una malla (`taller.fundir_todo`). Para que una pieza quede suelta alcanza con guardarla en una variable del script (o en un Array o un Dictionary de una variable), darle nombre, un meta o un grupo; lo que se hace sobre un contenedor (moverlo, ocultarlo, liberarlo) sigue valiendo, porque la malla fundida queda adentro. Una variable local capturada por una lambda no protege nada. Las piezas fundidas no se liberan: quedan ocultas en `Retirados`; con `TN_FUNDIR_ESTRICTO=1` se liberan, para que la batería delate al que las siga usando.
+13. **Lo que nadie ve se anima menos, nunca decide menos.** `j.a_la_vista(p)` dice si alguien puede estar viendo lo que hay en `p` (a menos de 12 m, adentro del cono de la cámara con 15° de margen, o con el monitor de la caja en pantalla). Con eso la gente se anima a 10 Hz y al perro no se le resuelven las patas, las orejas ni la cola. La posición, la marcha, los sonidos y todo lo que la historia lee siguen en cada cuadro. Sin ventana todo cuenta como visto, así las pruebas miden la animación entera.
+14. **Una luz con sombra a la vez, salvo en Alta.** Con dos luces con sombra, cada objeto al que le llegan las dos se dibuja dos veces y el mapa de la lámpara se vuelve a dibujar en cada cuadro en que algo se mueve adentro de su alcance. El sol y el foco de la caja coinciden toda la tarde: en Alta proyectan los dos (así se diseñó); de Media para abajo, mientras el sol proyecta la lámpara no (`una_sombra` en `equipo.PERFILES`). Una luz nueva con sombra tiene que decir con cuál otra convive.
+
+## Dónde mirar antes de optimizar
+
+```sh
+godot --path juego --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/perfil_cpu.gd -- --csv /tmp/perfil_cpu.csv [--calidad Baja] [--solo mar_caja]
+godot --path juego --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/perfil_dibujo.gd -- --csv /tmp/perfil_dibujo.csv [--calidad Baja] [--solo tarde_shop,noche_shop] [--detalle] [--sombras] [--fotos /tmp/fotos]
+```
+
+`perfil_cpu.gd` les saca al motor los `_process` y los `_physics_process` de todos los nodos con script durante dos segundos por situación (los 24 tramos, la portada, el pueblo de tarde y de noche, la lluvia, la bici de noche y el Nokio abierto) y los llama él con el reloj puesto; hace lo mismo con cada `avanzar()` del reloj único y con lo que `turno.tick()` hace después (caminar, apuntar, la ayuda). Da microsegundos por sistema, cuántos nodos lo llevan y, aparte, lo que el motor mueve solo: animaciones, partículas, reproductores sonando, cuerpos despiertos, luces con sombra. `perfil_dibujo.gd` dice de qué sistema y de qué clase (suelta en un cuerpo, lisa, que emite, con textura, letras, ya fundida) son las superficies de cada vista; con `--detalle` lista las repetidas, con `--sombras` apaga de a una cada luz con sombra y dice cuántas llamadas ponía, y con `--fotos` guarda un cuadro de la vista del juego por vista, para comparar dos corridas píxel a píxel (con `-- --sin-fundir-quietos --sin-aspecto` en una de las dos se ve que el fundido no cambia la imagen).
+
+## Resultados locales de la 4.0 (optimización)
+
+Mac M4 Pro, enchufada y sin bajo consumo, con `caffeinate -d` y la ventana a la vista, el 19/12/2026. El informe completo, con el antes y el después por vista, por tramo y por sistema, está en [auditorias/4.0/RENDIMIENTO.md](auditorias/4.0/RENDIMIENTO.md) y sus CSV en [auditorias/4.0/rendimiento/](auditorias/4.0/rendimiento/). Las tres calidades salieron con código 0 contra los topes nuevos. No se midió en Windows ni en un equipo modesto.
+
+- **Lo que pesaba era el dibujo de la tarde.** Con el sol y el foco de la caja proyectando a la vez, el salón costaba 1.700 llamadas y la llegada 2.126, contra 721 del salón de noche.
+- **Fundido de piezas quietas** (regla 12): 454 piezas en 113 mallas, sin cambiar la imagen. En Alta, `portada` 1.101 → 788, `shop` 721 → 592, `tarde_shop` 1.700 → 1.307, `tarde_llegada` 2.126 → 1.594.
+- **Media proyecta una sombra a la vez** (regla 14): `tarde_shop` 1.695 → 922 llamadas y 6,3 → 4,2 ms de cuadro medio; `tarde_llegada` 2.121 → 1.195 y 8,3 → 5,0 ms.
+- **Baja y Mínima cortan lo chico de adentro a 15 y 13,5 m**: `portada` en Baja, 1.090 → 617 llamadas y 3,6 → 2,6 ms.
+- **Los scripts** son 65 funciones por cuadro y unos 550 µs a 60 cuadros por segundo; casi no cambiaron (−3 %). Pesan la animación de la gente y la del perro.
+- **El precalentado** ahora dibuja lo de adentro del shop aunque la carga agarre a Nico lejos, y cada ánimo con las sombras del perfil. El salto de la tarde a la noche en Baja pasó de 36 a 9 ms.
+
+Topes vigentes (`PRESUPUESTO`: p95 en ms · llamadas · peor cuadro en ms) y lo medido en Alta:
+
+| Vista | Tope | Alta: p95 · llamadas |
+|---|---|---:|
+| `portada` | 12 · 900 · 40 | 4,5 · 788 |
+| `shop` | 10 · 700 · 40 | 4,9 · 592 |
+| `gondolas` | 10 · 450 · 40 | 3,6 · 344 |
+| `bano` | 10 · 650 · 40 | 4,8 · 531 |
+| `monitor` | 10 · 800 · 40 | 4,5 · 518 |
+| `tarde_shop` | 12 · 1.500 · 40 | 8,3 · 1.307 |
+| `tarde_llegada` | 12 · 1.800 · 40 | 9,2 · 1.594 |
+| `corte_shop`, `apagon_shop` | 10 · 650 · 40 | 4,7 · 518 y 555 |
+| `claro` | 10 · 600 · 40 | 4,9 · 512 |
+| `apagon_playon`, `apagon_deposito` | 10 · 500 y 450 · 40 | 4,1 y 3,5 · 389 y 336 |
+| `playon`, `deposito`, `niebla_playon` | 10 · 400 · 40 | 3,1 · 216, 272 y 219 |
+| `gomeria`, `campo`, `pueblo`, `generador`, `sendero`, `tajamar` | 10 · 300 · 40 | 3,3 · 150 o menos |
 
 ## Resultados locales de la 4.0 con los extras (aspecto, equipo y música)
 

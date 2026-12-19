@@ -244,6 +244,7 @@ func _activar():
 
 func _apagar():
 	sol.hide()
+	j.repartir_sombras()
 	j.edificio.vidrio.albedo_color = _original.vidrio
 	_env.sky = _original.cielo
 	_env.background_mode = _original.modo
@@ -443,7 +444,12 @@ func _pintar():
 	var dia := smoothstep(.0, 1.5, _actual[5])
 	sol.light_energy = _actual[5] * lerpf(1., .57, dia) * lerpf(1.09, 1.3, tarde)
 	sol.light_specular = lerpf(.28, .14, dia)
+	var habia_sol := sol.visible
 	sol.visible = sol.light_energy > .01
+	# El sol apareció o se fue: quién proyecta sombra se reparte en este mismo cuadro (turno.repartir_sombras),
+	# para que no se dibuje ni uno con una combinación de sombras que el perfil no usa.
+	if sol.visible != habia_sol:
+		j.repartir_sombras()
 	_mat.set_shader_parameter("cenit", fondo)
 	_mat.set_shader_parameter("horizonte", horizonte)
 	_mat.set_shader_parameter("direccion", sol.basis.z)

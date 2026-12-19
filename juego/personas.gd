@@ -10,8 +10,11 @@ var _vidrios := {}
 # Cada actor tiene su capa visual propia desde la 13: la luz de su cara solo toca sus mallas,
 # así no ilumina el vidrio ni a nadie que esté del otro lado de una puerta.
 const CAPA_CARA := 12
+## El juego (turno.gd): sólo para preguntar si alguien puede estar viendo a un actor (a_la_vista).
+var j
 ## Más allá de esto (metros a la cámara) un actor visible se anima diez veces por segundo: a 45 m mide unos
-## ocho píxeles de alto. Caminar, mirar y vigilar siguen en cada cuadro.
+## ocho píxeles de alto. Lo mismo el que queda fuera del cuadro. Caminar, mirar y vigilar siguen en cada
+## cuadro.
 const ANIMAR_LEJOS := 45.0
 const RITMO_LEJOS := .1
 ## Quién lleva relleno en la cara y con cuánta energía. Son cinco y no más: cada uno ocupa una capa desde
@@ -1575,7 +1578,11 @@ func _process(dt: float):
 		_distraido(a, dt)
 		_mover(a, dt)
 		a.atraso += dt
-		var lejos := cam != null and a.raiz.global_position.distance_squared_to(cam.global_position) > ANIMAR_LEJOS ** 2
+		var pie := a.raiz.global_position
+		var lejos := cam != null and pie.distance_squared_to(cam.global_position) > ANIMAR_LEJOS ** 2
+		# Fuera del cuadro y no tan cerca como para que se le vea la sombra, lo mismo que lejos.
+		if not lejos and cam != null and j != null:
+			lejos = not j.a_la_vista(pie + Vector3.UP)
 		if lejos and a.atraso < RITMO_LEJOS:
 			continue
 		_animar(a, a.atraso)

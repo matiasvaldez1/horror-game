@@ -283,6 +283,12 @@ func cerca(nodo: Node3D) -> bool:
 ## Prende todo (el recorrido del precalentado tiene que ver lo que hay) o vuelve a decidir por distancia.
 func forzar(valor: bool) -> void:
 	forzado = valor
+	# Lo de adentro del shop se oculta entero cuando Nico anda lejos (afueras._ocultar_interior, que mira a
+	# Nico y no a la cámara): si la carga lo agarra así (Continuar desde el tajamar, Empezar después de
+	# Explorar el pueblo), el recorrido no lo dibujaría y sus sombreadores compilarían al volver. Al
+	# terminar no hace falta reponerlo: afueras lo vuelve a decidir en su próximo cuadro.
+	if valor and j.afueras and j.afueras._lejos:
+		j.afueras._ocultar_interior(false)
 	barrer()
 
 
@@ -542,6 +548,9 @@ func _recorrer(previa: Camera3D, carga, desde: float, hasta: float, lista: Array
 		# datos de la partida ni quien escucha `cambio` se enteran.
 		j.corriente.vestir(animo[6])
 		luz.sol.visible = animo[0]
+		# Con el perfil de una sola sombra a la vez, cada ánimo se dibuja con las sombras que va a tener
+		# en el juego: si no, la noche con el foco de la caja proyectando compilaría recién al caer el sol.
+		j.repartir_sombras()
 		luz._luces(1.0 if animo[1] else 0.0)
 		faro.visible = animo[2]
 		foco.visible = animo[4]
@@ -582,6 +591,7 @@ func _recorrer(previa: Camera3D, carga, desde: float, hasta: float, lista: Array
 	clima._pintar()
 	luz._luces(antes.alumbrado if antes.alumbrado >= 0. else 1.0)
 	luz.sol.visible = antes.sol
+	j.repartir_sombras()
 	luz.set_process(antes.procesa)
 	faro.free()
 	foco.free()

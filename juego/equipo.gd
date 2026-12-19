@@ -69,12 +69,21 @@ const AUTO := "auto"
 ## `desenfoque`, el fondo fuera de foco al mirar algo de cerca (trece lecturas por píxel de la ventana);
 ## `corto`, el look Sobrio por su camino de una sola lectura. El look y la intensidad los elige quien
 ## juega y no se tocan: acá va con qué se arman.
+##
+## `una_sombra` y `detalle` los lee turno.aplicar_calidad(), y salen de medir llamadas de dibujo
+## (docs/auditorias/4.0/RENDIMIENTO.md). Con `una_sombra`, mientras el sol proyecta no proyecta ninguna
+## lámpara: a la tarde, cada cosa del salón a la que le llegan el sol y el tubo de la caja se dibujaba dos
+## veces (unas 400 llamadas de 1.300). `detalle` son los metros a los que deja de dibujarse lo chico de
+## adentro (lo que se agarra y la utilería del mostrador): 0, nunca. Adentro del salón nada queda a más de
+## trece metros, así que sólo se nota mirando la estación desde la banquina o desde la portada.
 const PERFILES := {
 	"Alta":
 	{
 		"calidad": "Alta",
 		"fps": 0,
 		"dinamica": false,
+		"una_sombra": false,
+		"detalle": 0.0,
 		"aspecto": {"velo": 16, "aire": true, "desenfoque": true, "corto": false}
 	},
 	"Media":
@@ -83,6 +92,8 @@ const PERFILES := {
 		"fps": 60,
 		"dinamica": false,
 		"ahorra": .75,
+		"una_sombra": true,
+		"detalle": 0.0,
 		"aspecto": {"velo": 8, "aire": true, "desenfoque": true, "corto": false}
 	},
 	"Baja":
@@ -90,6 +101,8 @@ const PERFILES := {
 		"calidad": "Baja",
 		"fps": 60,
 		"dinamica": true,
+		"una_sombra": true,
+		"detalle": 15.0,
 		"aspecto": {"velo": 0, "aire": false, "desenfoque": true, "corto": true}
 	},
 	"Mínima":
@@ -101,6 +114,8 @@ const PERFILES := {
 		"distancia": .45,
 		"fps": 60,
 		"dinamica": true,
+		"una_sombra": true,
+		"detalle": 13.5,
 		"aspecto": {"velo": 0, "aire": false, "desenfoque": false, "corto": true}
 	},
 }

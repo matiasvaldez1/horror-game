@@ -2581,7 +2581,9 @@ func _ocultar_interior(valor: bool) -> void:
 	for n in [j.local, j.mate, j.mostrador]:
 		n.visible = not valor
 	for m in j.objetos.find_children("*", "GeometryInstance3D", true, false):
-		m.visibility_range_end = RANGO_SUELTOS if valor else 0.0
+		# En los perfiles bajos lo suelto ya trae un corte más corto (turno._detallar, meta `detalle`).
+		var corto: float = m.get_meta("detalle", 0.0)
+		m.visibility_range_end = (corto if corto > 0.0 else RANGO_SUELTOS) if valor else corto
 
 
 ## Metros que separan a `p` del rectángulo del playón (cero adentro).
