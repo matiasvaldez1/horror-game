@@ -912,8 +912,8 @@ func _tras_decision():
 	if d.decision("mensajes_cami") == "":
 		d.decidir("mensajes_cami", "cerrados")
 	var valor: String = d.decision("mensajes_cami")
-	# Lo que no abrió hoy no lo abre después: el cierre dice «Sin abrir.» y tiene que ser verdad. Lo que
-	# leyó, lo puede volver a leer.
+	# Lo que no abrió hoy no lo abre después: el cierre dice «Sin abrir.» (o «No terminé.», si se asomó) y
+	# tiene que ser verdad. Lo que leyó, lo puede volver a leer.
 	d.datos.cami_abre = valor == "abrio"
 	if valor != "cerrados" and str(d.datos.get("cami_hilo", "")) == "":
 		d.datos.cami_hilo = "leido" if valor == "abrio" else "borrado"
@@ -1194,7 +1194,11 @@ func cierre() -> Array:
 		"borro":
 			claves.append(_c("cierre.viernes_borro", Copy.t("cierre.viernes_borro")))
 		_:
-			claves.append(_c("cierre.viernes_cerrados", Copy.t("cierre.viernes_cerrados")))
+			# Asomarse no cuenta como abrir, pero lo que vio en pantalla no se niega.
+			if d.datos.get("cami_asomo", false):
+				claves.append(_c("cierre.viernes_empezados", Copy.t("cierre.viernes_empezados")))
+			else:
+				claves.append(_c("cierre.viernes_cerrados", Copy.t("cierre.viernes_cerrados")))
 	match madre():
 		"mintio":
 			claves.append(_c("cierre.viernes_madre_mintio", Copy.t("cierre.viernes_madre_mintio")))

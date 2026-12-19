@@ -307,6 +307,9 @@ func cami_abrir():
 	# La hoja se lee con el aparato en la mano: si un día la pide con el Nokio guardado, primero lo saca.
 	if not j.celular.abierto:
 		j.celular.presentar(CAMI, "opciones")
+	# Asomarse no es leer (no decide nada), pero el cierre no puede decir «Sin abrir.».
+	if d.activo:
+		d.datos.cami_asomo = true
 	var ofrece: bool = str(d.datos.get("cami_casilla", "")) == "" and texto_de(hilo.casilla) != ""
 	(
 		j

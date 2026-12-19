@@ -489,7 +489,9 @@ func asomarse():
 	ver(d.paso == "nokio" and d.decision("mensajes_cami") == "", "asomarse no es leer")
 	tecla(KEY_LEFT)
 	correr(.2)
-	cerrado("cerrados", "cierre.viernes_cerrados")
+	# Lo que vio no se niega: el cierre no dice «Sin abrir.».
+	cerrado("cerrados", "cierre.viernes_empezados")
+	ver(not "cierre.viernes_cerrados" in v.cierre(), "asomado, el cierre no dice «Sin abrir.»")
 	ver(not d.bandeja.cami_abre(), "y la fila vuelve a contestar «Ahora no»")
 	# Leyó todo y no llamó: la casilla no se ofrece otra vez.
 	al_nokio()

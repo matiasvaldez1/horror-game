@@ -65,7 +65,7 @@ Textos del pueblo y del modo Explorar que vienen de versiones anteriores y no no
 | `nico.ahora_no` | Nico | guion | Ahora no. | El único «Ahora no.» de interfaz: la fila de Cami y «Llamar *555». |
 | `prologo.lugar` | otro personaje | paquete | Ruta Nacional 8, km 662  ·  El Tala, Córdoba |  |
 
-### cierre.* (39)
+### cierre.* (40)
 
 | Clave | Quién | Origen | Texto | Nota |
 |---|---|---|---|---|
@@ -104,6 +104,7 @@ Textos del pueblo y del modo Explorar que vienen de versiones anteriores y no no
 | `cierre.viernes_abrio` | Nico | guion | Leí todo. Lo que me escribió ella y lo que le escribí yo. /  / Lo escribí yo. |  |
 | `cierre.viernes_borro` | Nico | guion | Borré los mensajes. Veintisiete. El teléfono me preguntó si estaba seguro. |  |
 | `cierre.viernes_cerrados` | Nico | guion | Los mensajes siguen ahí. Sin abrir. |  |
+| `cierre.viernes_empezados` | Nico | corrección | Empecé a leer. No terminé. | Abrió la hoja y salió antes del 6/11 23:48: no cuenta como abrir, pero «Sin abrir.» negaba lo que vio. |
 | `cierre.viernes_madre_mintio` | Nico | guion | Mi vieja me preguntó si sigo siendo su hijo. Le dije que no fui yo. |  |
 | `cierre.viernes_madre_hijo` | Nico | guion | Mi vieja me preguntó si fui yo y si sigo siendo su hijo. Le contesté una sola. |  |
 | `cierre.viernes_madre_callo` | Nico | guion | Mi vieja me preguntó si sigo siendo su hijo. No le contesté. |  |

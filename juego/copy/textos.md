@@ -2089,6 +2089,10 @@ Borré los mensajes. Veintisiete. El teléfono me preguntó si estaba seguro.
 `cierre.viernes_cerrados`
 Los mensajes siguen ahí. Sin abrir.
 
+`cierre.viernes_empezados`
+> Abrió la hoja y salió antes del mensaje del lunes 6 a la noche: los vio, no los terminó.
+Empecé a leer. No terminé.
+
 `cierre.viernes_madre_mintio`
 Mi vieja me preguntó si sigo siendo su hijo. Le dije que no fui yo.
 
