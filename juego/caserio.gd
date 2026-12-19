@@ -609,23 +609,33 @@ func _etapa() -> String:
 	return ""
 
 
+## El vidrio de una ventana de día y la luz de adentro (la de afueras.LUZ), ya como colores.
+const VENTANA_DE_DIA := Color("39434b")
+const LUZ_CASA := Color("#e9b468")
+## El alumbrado con el que se escribieron por última vez los materiales de las ventanas.
+var _noche_puesta := -1.0
+
+
 func _process(dt: float) -> void:
 	if not j or j.pausa:
 		return
 	_t += dt
 	var noche := _noche()
 	var etapa := _etapa()
-	_luz_casa.albedo_color = Color("39434b").lerp(Color(af.LUZ), noche)
-	_luz_casa.emission = Color(af.LUZ) * noche
-	_luz_casa.emission_energy_multiplier = 1.3
-	_cortina.emission_energy_multiplier = .15 + .55 * noche
+	# Los materiales de las ventanas siguen al alumbrado: se vuelven a escribir sólo cuando cambia.
+	if noche != _noche_puesta:
+		_noche_puesta = noche
+		_luz_casa.albedo_color = VENTANA_DE_DIA.lerp(LUZ_CASA, noche)
+		_luz_casa.emission = LUZ_CASA * noche
+		_luz_casa.emission_energy_multiplier = 1.3
+		_cortina.emission_energy_multiplier = .15 + .55 * noche
 	# La tele de la casa del oeste: el azul que salta de una escena a otra.
 	_tele_t -= dt
 	if _tele_t <= 0.0:
 		_tele_t = azar.randf_range(.12, .6)
 		var b := azar.randf_range(.55, 1.0)
-		var tono := Color(af.LUZ).lerp(Color(.48, .62, 1.0), azar.randf_range(.35, .8)) * b
-		_luz_tele.albedo_color = Color("39434b").lerp(tono, noche)
+		var tono := LUZ_CASA.lerp(Color(.48, .62, 1.0), azar.randf_range(.35, .8)) * b
+		_luz_tele.albedo_color = VENTANA_DE_DIA.lerp(tono, noche)
 		_luz_tele.emission = tono * noche
 		_luz_tele.emission_energy_multiplier = 1.5
 	antena.visible = noche > .5 and fmod(_t, 1.6) < .55 and not baliza_apagada and not sin_red

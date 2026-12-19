@@ -743,7 +743,8 @@ func _fundir_rama(c: Node, tocados: Dictionary, fuera: Dictionary, mat: Material
 		junta.visibility_range_begin_margin = clave[7]
 		junta.visibility_range_end_margin = clave[8]
 		junta.visibility_range_fade_mode = clave[9]
-		c.add_child(junta)
+		# Con nombre legible: la segunda del contenedor queda «Fundidas2», no un nombre del motor.
+		c.add_child(junta, true)
 		cuenta += Vector2i(piezas.size(), 1)
 	return cuenta
 

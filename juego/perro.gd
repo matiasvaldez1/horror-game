@@ -1027,7 +1027,8 @@ func _patas(dt: float):
 				sin(PI * e)
 				* minf(p.pose_desde.distance_to(_pie_pose(p, _pose) if _pose != "parado" else gait_local) * .25, .05)
 			)
-		_resolver(p)
+		if _visto:
+			_resolver(p)
 
 
 ## Lleva la pata al pie: caña fija desde el suelo y dos huesos hasta el hombro o la cadera.
@@ -2551,6 +2552,10 @@ func _mirar_cosa(id: String) -> bool:
 
 # --- Cuadro a cuadro ---
 
+## Alguien puede estar viéndolo (turno.a_la_vista) y qué ofrece su rótulo (-1: todavía ninguno).
+var _visto := true
+var _ofrece := -1
+
 
 func _physics_process(dt: float):
 	simular(dt)
@@ -2566,6 +2571,9 @@ func simular(dt: float):
 	if not visible_en_historia:
 		_truenos = j.clima.truenos
 		return
+	# Lejos y fuera del cuadro nadie le ve las patas, las orejas ni la cola: la marcha sigue (los pasos
+	# suenan, la pelota va en la boca) y la pose se resuelve recién cuando alguien puede verlo.
+	_visto = j.a_la_vista(raiz.global_position)
 	_entorno(dt)
 	if not afuera:
 		_pensar(dt)
@@ -2582,20 +2590,27 @@ func simular(dt: float):
 	_cuerpo(dt)
 	_patas(dt)
 	_cabeza(dt)
-	_orejas(dt)
-	_cola(dt)
+	if _visto:
+		_orejas(dt)
+		_cola(dt)
 	_boca_en_pelota()
 	_varar_pelota()
 	_ambiente(dt)
 	if area.collision_layer != 0:
-		area.set_meta(
-			"prompt",
-			(
-				Copy.t("perro.accion.darle_pelota")
-				if j.objetos.mano == pelota and _modo not in ["inquieto", "oculto"]
-				else (Copy.t("perro.acariciar_chiquito") if _sabe_nombre else Copy.t("perro.acariciar_perro"))
-			)
+		# El rótulo sólo se vuelve a armar cuando cambia lo que ofrece.
+		var ofrece := (
+			0 if j.objetos.mano == pelota and _modo not in ["inquieto", "oculto"] else (1 if _sabe_nombre else 2)
 		)
+		if ofrece != _ofrece:
+			_ofrece = ofrece
+			area.set_meta(
+				"prompt",
+				(
+					Copy.t("perro.accion.darle_pelota")
+					if ofrece == 0
+					else (Copy.t("perro.acariciar_chiquito") if ofrece == 1 else Copy.t("perro.acariciar_perro"))
+				)
+			)
 	for p in patas:
 		if not p.vuela and _quieto_pose():
 			deriva_max = maxf(deriva_max, p.deriva)

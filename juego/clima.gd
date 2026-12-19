@@ -337,10 +337,19 @@ func _soplar(dt: float):
 		_chapa = azar.randf_range(7, 20)
 
 
+## El cielo y la niebla en el pico de un relámpago.
+const FONDO_RAYO := Color("#8ea2c6")
+const NIEBLA_RAYO := Color("#7d93b8")
+## Hay alguna capa de gotas emitiendo, y con qué lluvia y cuántas capas se escribieron por última vez.
+var _llueve := true
+var _lluvia_puesta := -1.0
+var _capas_puestas := -1
+
+
 func _pintar():
 	var f := destello * tenue
-	_env.background_color = _base.fondo.lerp(Color("#8ea2c6"), f * .8)
-	_env.fog_light_color = _base.niebla.lerp(Color("#7d93b8"), f * .75)
+	_env.background_color = _base.fondo.lerp(FONDO_RAYO, f * .8)
+	_env.fog_light_color = _base.niebla.lerp(NIEBLA_RAYO, f * .75)
 	_env.ambient_light_energy = _base.ambiente + f * .25
 	_env.fog_density = _base.densidad * (.7 + .6 * intensidad)
 	if _rayo:
@@ -356,19 +365,25 @@ func _pintar():
 	tumbe = tumbe.limit_length(.24)
 	var dir := Vector3(tumbe.x, -1, tumbe.z)
 	var rapidez := lerpf(8.6, 12.0, intensidad)
-	for c in _capas:
-		var a := ALFA * smoothstep(c.desde, c.hasta, intensidad) * lerpf(.8, 1.6, intensidad)
-		var nodo: CPUParticles3D = c.nodo
-		if not is_equal_approx(c.mat.albedo_color.a, a):
-			c.mat.albedo_color.a = a
-		if nodo.emitting != (a > .004):
-			nodo.emitting = a > .004
-		if not nodo.emitting:
-			continue
-		nodo.direction = dir
-		nodo.initial_velocity_min = rapidez - 1.0
-		nodo.initial_velocity_max = rapidez + 1.0
-		nodo.position = c.pos - tumbe * 2.5
+	# Sin una gota en el aire y con la misma lluvia que en el cuadro anterior, las capas quedan como están.
+	if _llueve or intensidad != _lluvia_puesta or _capas.size() != _capas_puestas:
+		_lluvia_puesta = intensidad
+		_capas_puestas = _capas.size()
+		_llueve = false
+		for c in _capas:
+			var a := ALFA * smoothstep(c.desde, c.hasta, intensidad) * lerpf(.8, 1.6, intensidad)
+			var nodo: CPUParticles3D = c.nodo
+			if not is_equal_approx(c.mat.albedo_color.a, a):
+				c.mat.albedo_color.a = a
+			if nodo.emitting != (a > .004):
+				nodo.emitting = a > .004
+			if not nodo.emitting:
+				continue
+			_llueve = true
+			nodo.direction = dir
+			nodo.initial_velocity_min = rapidez - 1.0
+			nodo.initial_velocity_max = rapidez + 1.0
+			nodo.position = c.pos - tumbe * 2.5
 	if j.titulo.listo and j.titulo.gotas:
 		j.titulo.gotas.direction = dir
 		j.titulo.gotas.mesh.material.albedo_color.a = ALFA * lerpf(.45, 1.35, intensidad)
