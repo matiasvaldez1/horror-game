@@ -10,6 +10,7 @@ const INICIAL := {
 	"Efectos": 80,
 	"Pasos": 65,
 	"Alertas": 60,
+	"Musica": 70,
 	"sensibilidad": 23,
 	"campo": 65,
 	"brillo": 50,
@@ -55,7 +56,8 @@ var NOMBRES := [
 	Copy.t("ajustes.radio"),
 	Copy.t("ajustes.efectos"),
 	Copy.t("ajustes.pasos"),
-	Copy.t("ajustes.alertas")
+	Copy.t("ajustes.alertas"),
+	Copy.t("ajustes.musica")
 ]
 const MOVIMIENTOS := ["WASD", "WASD + IJKL", "WASD + ↑↓←→"]
 const PERSONAL := "personal"
@@ -875,7 +877,7 @@ func montar():
 	var marca := get_child_count()
 	pestanas.sonido.accessibility_name = Copy.t("ajustes.sonido")
 	for i in NOMBRES.size():
-		barra(j.sonido.CANALES[i], NOMBRES[i], 80, 206 + i * 42, 460, 135)
+		barra(j.sonido.CANALES[i], NOMBRES[i], 80, 206 + i * 36, 460, 135)
 	interruptor("silencio", Copy.t("ajustes.silenciar_todo"), 80, 462, 460)
 	texto(Copy.t("ajustes.escucha"), 619, 172, 410, 12, GRIS)
 	selector("salida", Copy.t("ajustes.salida"), 619, 206, 449, SALIDAS, 150)

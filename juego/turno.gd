@@ -25,6 +25,7 @@ var local = preload("res://interior.gd").new()
 var playa = preload("res://playa.gd").new()
 var nico = preload("res://nico.gd").new()
 var sonido = preload("res://audio.gd").new()
+var musica = preload("res://musica.gd").new()
 var vista := SubViewport.new()
 ## La vista 3D escalada en la ventana.
 var pantalla: TextureRect
@@ -138,6 +139,7 @@ func _ready():
 	local.enchufar(corriente)
 	mundo.add_child(nico)
 	mundo.add_child(sonido)
+	mundo.add_child(musica)
 	sonido.preparar_canales()
 	ajustes.cargar(self)
 	if carga:

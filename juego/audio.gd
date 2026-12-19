@@ -500,7 +500,7 @@ const BOCAS := Rect2(5.7, -7.0, 2.2, 1.1)
 const PLAYON := Rect2(-18.0, -19.0, 36.0, 30.0)
 const RUTA := Vector2(-27.4, -18.6)
 const BANQUINAS := Vector2(-29.8, -16.4)
-const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
+const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas", "Musica"]
 ## Tope de voces de un solo disparo por canal (golpes, efectos con posición, pisadas, truenos, cuerpo).
 ## Las fuentes se reusan: antes cada sonido, y cada letra de un diálogo, creaba y liberaba un reproductor.
 ## Si el canal está lleno se corta la voz que empezó hace más tiempo.
