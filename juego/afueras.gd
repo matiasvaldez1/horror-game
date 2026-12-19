@@ -7,8 +7,8 @@ const Copy = preload("res://copy.gd")
 ##
 ## El norte es -Z. La ruta corre sobre X en Z=-23. El playón ocupa X ±18, Z -18..10.
 ## Lo caminable: la ruta y el campo de enfrente (X -95..150, Z -75..-16.6) y el campo del sudeste con
-## el pueblo (X 18.4..130, Z -16.6..135), y pasando la tranquera de Los Talas, la orilla de la laguna (X 44..113.5,
-## Z 135..184, laguna.gd). Afuera de eso hay alambrados y topes.
+## el pueblo (X 18.4..130, Z -16.6..135). Pasando la tranquera de Los Talas, que está cerrada, se ve la laguna
+## (X 44..113.5, Z 135..184, laguna.gd). Afuera de eso hay alambrados y topes.
 ##
 ## Cuando la campaña necesita encerrar a Nico (la persecución), el director pide un cerco: cerco().
 
@@ -59,7 +59,7 @@ const HALLAZGOS := [
 	"af_pelota"
 ]
 ## Rectángulos caminables (x, z, ancho, largo) además del playón.
-const CAMINABLE := [Rect2(-95, -75, 245, 58.4), Rect2(18.4, -16.6, 111.6, 151.6), Rect2(44, 135, 69.5, 49)]
+const CAMINABLE := [Rect2(-95, -75, 245, 58.4), Rect2(18.4, -16.6, 111.6, 151.6)]
 const PLAYON := Rect2(-18, -18.1, 36, 28.2)
 ## Perímetro con lo que dice Nico al llegar: [desde, hasta, texto].
 const BORDES := [
@@ -69,12 +69,8 @@ const BORDES := [
 	[Vector2(-95, -31.5), Vector2(-95, -16.6), "borde_ruta"],
 	[Vector2(150, -31.5), Vector2(150, -16.6), "borde_ruta"],
 	[Vector2(130, -16.6), Vector2(130, 135), "borde"],
-	[Vector2(18.4, 135), Vector2(47, 135), "borde_laguna"],
-	[Vector2(53, 135), Vector2(130, 135), "borde_laguna"],
+	[Vector2(18.4, 135), Vector2(130, 135), "borde_laguna"],
 	[Vector2(18.4, 10.1), Vector2(18.4, 135), "borde"],
-	[Vector2(44, 135), Vector2(44, 184), "borde"],
-	[Vector2(113.5, 135), Vector2(113.5, 184), "borde"],
-	[Vector2(44, 184), Vector2(113.5, 184), "borde"],
 ]
 const CELDA := 40.0
 ## Hasta dónde se dibuja cada celda: más allá la niebla ya la tapó.
@@ -103,7 +99,7 @@ var hogar
 var chacra
 ## Casas de enfrente, carteles del frente, campanario, caminos y monte (caserio.gd).
 var caserio
-## La laguna con su muelle, la casilla de los pescadores y la pesca (laguna.gd).
+## La laguna con su muelle y la casilla de los pescadores, del otro lado de la tranquera (laguna.gd).
 var laguna
 var activo := true
 ## Para la prueba: fuerza el clímax sin tocar la historia.
@@ -764,7 +760,7 @@ func _alambrados() -> void:
 	_alambrado(Vector2(18.4, 10.1), Vector2(18.4, 135), .35)
 	_alambrado(Vector2(18.4, 135), Vector2(47, 135), .4)
 	_alambrado(Vector2(53, 135), Vector2(130, 135), .4)
-	# Entre 47 y 53, la tranquera de Los Talas queda abierta hacia la laguna (laguna.gd).
+	# Entre 47 y 53, la tranquera de Los Talas, cerrada: la laguna queda del otro lado (laguna.gd).
 	# Último límite de física, detrás de la zona de frenado.
 	_muro(Vector2(-95, -31.5), Vector2(-95, -16.6))
 	_muro(Vector2(150, -31.5), Vector2(150, -16.6))

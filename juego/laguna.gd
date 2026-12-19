@@ -1,20 +1,14 @@
 extends Node3D
-## La laguna de El Tala (3.0): al sur del pueblo, pasando la tranquera de Los Talas. Agua baja con juncos, un
-## muelle de tablas con un cajón en la punta, la casilla de chapa donde los pescadores dejan la caña y el tarro
-## de carnada, y del otro lado una reposera vieja. La pesca es opcional y dura dos o tres minutos:
-##   caña (casilla) → carnada (el facón la corta, facon.cortable) → sentarse en el cajón (descanso.sumar) →
-##   tirar → esperar (se puede fumar o tomar mate) → recoger cuando pica.
-## Sale casi siempre una mojarra o algo que se devuelve. Una vez por partida la línea se engancha en algo que no
-## es un pez: una llave con llavero. No confirma nada (NICO.md, «La ambigüedad con Beto»): tiene su explicación
-## en el mundo y Nico la anota.
-## De noche la laguna cambia: el agua se pone negra y quieta, sube una neblina baja, la boya lleva luz química y
-## del otro lado hay un farol que se apaga cuando uno se acerca (un pescador que se fue, o no).
+## La laguna de El Tala: al sur del pueblo, pasando la tranquera de Los Talas. Agua baja con juncos, un muelle
+## de tablas, la casilla de chapa de los pescadores y del otro lado una reposera vieja.
+## Queda fuera de la campaña: la tranquera está cerrada y Nico no entra (no es el tajamar). Se ve desde el
+## camino. El sombreador del agua (_armar_agua) y la neblina baja (_niebla_mat) los reusa tajamar.gd.
+## La pesca (caña, carnada, cajón) sigue armada del otro lado del alambre, sin nadie que llegue.
 ##
 ## Lo quieto va a los lotes de afueras; el agua, los juncos, las paredes y lo que se mueve, en el sector
 ## "laguna" de j.cercania (docs/Rendimiento.md). Coordenadas del mundo: el norte es -Z.
 ##
-## API: en_agua(q), accion(id), notas() ([hora, texto] para la libreta), hallados() y, para las pruebas, `fase`,
-## `cana`, `carnada`, `ultimo_aviso`.
+## API: en_agua(q), accion(id) y, para las pruebas, `fase`, `cana`, `carnada`, `ultimo_aviso`.
 const Copy = preload("res://copy.gd")
 const Caserio = preload("res://caserio.gd")
 ## Centro y radios del agua: una mancha irregular adentro de Caserio.LAGUNA.
@@ -33,8 +27,6 @@ const LARGO := 9.6
 const CASILLA := Vector3(51.8, 0, 151.5)
 const REPOSERA := Vector3(101.8, 0, 173.8)
 const ASIENTO := "laguna_cajon"
-## Lo raro que puede salir, en orden.
-const RAROS := ["llave"]
 ## Segundos para recoger cuando la boya se hunde.
 const VENTANA := 2.8
 const TIRO := 1.5
@@ -67,15 +59,11 @@ var TEXTOS := {
 	"laguna.comida": Copy.t("laguna.comida"),
 	"laguna.comida_vacio": Copy.t("laguna.comida_vacio"),
 	"laguna.levantado": Copy.t("laguna.levantado"),
-	"laguna.enganche": Copy.t("laguna.enganche"),
 	"laguna.pez.mojarra": Copy.t("laguna.pez.mojarra"),
 	"laguna.pez.dientudo": Copy.t("laguna.pez.dientudo"),
 	"laguna.pez.bagre": Copy.t("laguna.pez.bagre"),
 	"laguna.pez.rama": Copy.t("laguna.pez.rama"),
 	"laguna.pez.bolsa": Copy.t("laguna.pez.bolsa"),
-	"laguna.hallazgo.llave.titulo": Copy.t("laguna.hallazgo.llave.titulo"),
-	"laguna.hallazgo.llave": Copy.t("laguna.hallazgo.llave"),
-	"laguna.nota.llave": Copy.t("laguna.nota.llave"),
 	"laguna.reposera.dia": Copy.t("laguna.reposera.dia"),
 	"laguna.reposera.noche": Copy.t("laguna.reposera.noche"),
 }
@@ -94,13 +82,12 @@ var cana := "casilla"
 ## Pedazos de carnada cortados y si el anzuelo tiene uno.
 var carnada := 0
 var encarnado := false
-## "" (nada en el agua), "tiro", "espera", "pique", "enganche", "recoge" o "muestra".
+## "" (nada en el agua), "tiro", "espera", "pique", "recoge" o "muestra".
 var fase := ""
 var presa := ""
 var _t := 0.0
 var _espera := 0.0
 var _tironcito := 0.0
-var _ocasiones := 0
 var _objetivo := Vector3.ZERO
 var _sentado := false
 var _ultimo := Vector3.ZERO
@@ -160,8 +147,8 @@ func montar(afueras) -> void:
 	_armar_boya()
 	_armar_presas()
 	_areas()
-	j.cercania.mirador("laguna", Vector3(76, 1.6, 140.5), Vector3(84, 0, 160))
-	j.cercania.mirador("muelle", Vector3(MUELLE_X, PISO + 1.4, fin - 1.2), Vector3(MUELLE_X + 3, 0, fin + 12))
+	# Desde donde se la ve: el camino, del lado del pueblo de la tranquera.
+	j.cercania.mirador("laguna", Vector3(50, 1.6, 133.5), Vector3(84, 0, 160))
 
 
 # --- Armado: el agua y la orilla ---
@@ -492,17 +479,14 @@ func _reposera() -> void:
 	af._evitar.append(Rect2(r.x - 1.5, r.z - 1.5, 3, 3))
 
 
-## La tranquera de Los Talas abierta del todo (la hoja contra el alambrado) y, al fondo, el camino que sigue
-## para el sur con la tranquera cerrada y el último alambrado.
+## La tranquera de Los Talas, cerrada con candado: la laguna queda del otro lado. Al fondo, el camino que
+## sigue para el sur con la otra tranquera y el último alambrado.
 func _tranqueras() -> void:
-	for x in [46.8, 53.2]:
-		af._p(Vector3(x, .85, 135), Vector3(.24, 1.9, .24), af.QUEBRACHO)
-	var pivote := Vector3(53.05, 0, 135.15)
-	var d := Vector3(.26, 0, .97).normalized()
+	af._tranquera(Vector3(46.8, 0, 135), 0.0, 0.0)
+	af._p(Vector3(50.8 + 2.4, .85, 135), Vector3(.24, 1.9, .24), af.QUEBRACHO)
 	for k in 5:
-		af._t3(pivote + Vector3.UP * (.3 + k * .26), pivote + d * 3.7 + Vector3.UP * (.3 + k * .26), .05, "#8b8f86")
-	af._t3(pivote + d * 3.65 + Vector3.UP * .2, pivote + d * 3.65 + Vector3.UP * 1.45, .07, "#8b8f86")
-	af._t3(pivote + d * .1 + Vector3.UP * .3, pivote + d * 3.6 + Vector3.UP * 1.34, .045, "#7c8078")
+		af._t3(Vector3(50.8, .3 + k * .26, 135), Vector3(53.2, .3 + k * .26, 135), .05, "#8b8f86")
+	af._muro(Vector2(46.8, 135), Vector2(53.2, 135))
 	af._alambrado(Vector2(44, 184), Vector2(47, 184), .5)
 	af._tranquera(Vector3(47, 0, 184), 0.0, 0.0)
 	af._alambrado(Vector2(51.2, 184), Vector2(113.5, 184), .55)
@@ -611,12 +595,6 @@ func _armar_presas() -> void:
 			[Vector3(.04, -.15, 0), Vector3(.015, .12, .015), "#3b2e22"]
 		],
 		"bolsa": [[Vector3(0, -.1, 0), Vector3(.16, .19, .012), "#d9d6cc"]],
-		"llave":
-		[
-			[Vector3(0, -.03, 0), Vector3(.004, .025, .025), "#6b6a4f"],
-			[Vector3(0, -.065, 0), Vector3(.004, .05, .011), "#5d7a5a"],
-			[Vector3(0, -.03, .03), Vector3(.003, .045, .032), "#c6bf9c"]
-		],
 	}
 	for id in formas:
 		var n := Node3D.new()
@@ -667,19 +645,6 @@ func _datos() -> Dictionary:
 	if j.desvio and j.desvio.activo:
 		return j.desvio.datos
 	return _local
-
-
-## [id, hora] de lo raro que salió en esta partida, en orden.
-func hallados() -> Array:
-	return _datos().get("laguna_hallazgos", [])
-
-
-## Anotaciones personales para la libreta: [hora, texto].
-func notas() -> Array:
-	var lista := []
-	for h in hallados():
-		lista.append([h[1], TEXTOS["laguna.nota." + str(h[0])]])
-	return lista
 
 
 func _noche() -> float:
@@ -754,8 +719,6 @@ func _usar_agua() -> void:
 			_recoger("temprano" if encarnado else "comida")
 		"pique":
 			_recoger(_pez())
-		"enganche":
-			_recoger(_raro())
 
 
 ## El prompt del agua delante del cajón, según cómo va la pesca.
@@ -769,8 +732,6 @@ func _rotulo_agua() -> String:
 			return Copy.t("laguna.recoger")
 		"pique":
 			return Copy.t("laguna.recoger_pique")
-		"enganche":
-			return Copy.t("laguna.recoger_trabado")
 	return ""
 
 
@@ -794,8 +755,6 @@ func _recoger(que: String) -> void:
 	if que in ["temprano", "comida"]:
 		return
 	encarnado = false
-	if que in RAROS:
-		_ocasiones = 0
 	_datos().laguna_sacadas = int(_datos().get("laguna_sacadas", 0)) + 1
 
 
@@ -811,22 +770,6 @@ func _pez() -> String:
 	if r < .85:
 		return "bagre"
 	return "rama" if r < .93 else "bolsa"
-
-
-## Lo raro que toca ahora. Si ya salió todo, una rama.
-func _raro() -> String:
-	var ya := hallados().map(func(h): return h[0])
-	for id in RAROS:
-		if not id in ya:
-			return id
-	return "rama"
-
-
-## Cuántas ocasiones (piques o esperas vacías) faltan para que la línea se enganche en algo.
-func _toca_enganche() -> bool:
-	if _raro() == "rama":
-		return false
-	return _ocasiones >= (2 if hallados().is_empty() else 4)
 
 
 # --- Cada cuadro ---
@@ -980,15 +923,11 @@ func _pescar(dt: float) -> void:
 				_tironcito = azar.randf_range(3.0, 7.0) if azar.randf() < .5 else 99.0
 			_flotar(hundir)
 			if _espera <= 0.0:
-				if _toca_enganche():
-					_enganchar()
-				elif encarnado:
+				if encarnado:
 					fase = "pique"
 					_t = 0.0
-					_ocasiones += 1
 					j.sonido.play_fx("paso_charco2", _boya.global_position)
 				else:
-					_ocasiones += 1
 					_nueva_espera()
 		"pique":
 			# Tres toques y se hunde: VENTANA segundos para recoger.
@@ -1001,8 +940,6 @@ func _pescar(dt: float) -> void:
 					encarnado = false
 					_aviso("laguna.comida", 4.0)
 				_nueva_espera()
-		"enganche":
-			_flotar(.11)
 		"recoge":
 			var s := clampf(_t / RECOGE, 0.0, 1.0)
 			var llega := _presa.global_position if presa in _presas else _punta()
@@ -1029,18 +966,6 @@ func _nueva_espera() -> void:
 	var noche := _noche() > .5
 	_espera = azar.randf_range(12.0, 26.0) if noche else azar.randf_range(9.0, 22.0)
 	_tironcito = azar.randf_range(2.0, 5.0)
-
-
-func _enganchar() -> void:
-	fase = "enganche"
-	_t = 0.0
-	j.sonido.play_fx("paso_charco2", _boya.global_position)
-	_aviso("laguna.enganche", 4.0)
-	_registrar("enganche")
-	if _noche() > .5:
-		# El campo se calla y el farol de enfrente se apaga.
-		_farol_apagado = true
-		j.sonido.campo.silencio(12.0, "")
 
 
 func _flotar(hundir: float) -> void:
@@ -1075,22 +1000,13 @@ func _terminar() -> void:
 			_aviso("laguna.temprano", 3.0)
 		"comida":
 			_aviso("laguna.comida_vacio", 3.5)
-		"llave":
-			var lista: Array = hallados().duplicate()
-			lista.append([presa, j.hud.reloj.text])
-			_datos().laguna_hallazgos = lista
-			j.sonido.play_fx("papel", j.nico.cam.global_position)
-			j.ver("laguna_" + presa, TEXTOS["laguna.hallazgo.%s.titulo" % presa], TEXTOS["laguna.hallazgo." + presa])
-			_registrar("hallazgo " + presa)
-			if j.desvio and j.desvio.activo:
-				j.desvio.guardar()
 		_:
 			_aviso("laguna.pez." + presa, 4.0)
 	presa = ""
 
 
 func _dibujar_linea() -> void:
-	var ver := fase in ["tiro", "espera", "pique", "enganche", "recoge", "muestra"] and (fase != "tiro" or _t >= .55)
+	var ver := fase in ["tiro", "espera", "pique", "recoge", "muestra"] and (fase != "tiro" or _t >= .55)
 	_linea.visible = ver
 	if not ver:
 		return
