@@ -22,7 +22,6 @@ extends Node3D
 ## Acciones que se sostienen (la tranquerita acá, el candado en tajamar.gd): obra(). Soltarla a la mitad la
 ## deja a medio hacer; cada segundo de trabajo hace ruido para la persecución.
 const Copy = preload("res://copy.gd")
-const Relieve = preload("res://relieve.gd")
 ## La tranquerita en el alambrado sur, detrás del depósito (cota 0).
 const BOCA := Vector3(6.0, 0, 10.1)
 const GENERADOR := Vector3(10.6, 0, 8.2)
@@ -735,11 +734,6 @@ func _monte():
 			var afuera := -.7 if en_fondo(Vector3(medio.x + normal.x * 1.5, 0, medio.y + normal.y * 1.5)) else .7
 			_cerrar(copas, verdes, b[0], b[1], 1.05, afuera)
 			_cerrar(copas, verdes, b[0], b[1], 1.3, afuera * 2.6)
-	# El corredor del arroyo (relieve.gd), después de sembrar: sacar un árbol antes movería todo el monte.
-	var antes := copas.size() + troncos.size()
-	copas = copas.filter(func(c): return not Relieve.en_cauce(c[0].origin))
-	troncos = troncos.filter(func(t): return not Relieve.en_cauce(t.origin))
-	Relieve.quitados_del_fondo = antes - copas.size() - troncos.size()
 	_multimalla("copas", copa, copas.map(func(c): return c[0]), copas.map(func(c): return c[1]))
 	_multimalla("troncos", tronco, troncos, [])
 

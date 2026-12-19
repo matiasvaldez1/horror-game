@@ -72,7 +72,19 @@ func probar():
 	await escena()
 	await campana(j)
 	r = j.afueras.relieve
-	ver(r != null and Relieve.activo, "el relieve está armado")
+	if not Relieve.activo:
+		# Con --sin-relieve o TN_SIN_RELIEVE=1 el mundo es el de la 4.0.3: no hay nada armado ni altura.
+		ver(r == null and Relieve.altura(-65, .6) == 0.0, "apagado, no hay relieve armado")
+		ver(not j.cercania.sectores.has("bajo"), "ni su sector")
+		ver(not j.afueras.dentro(Vector3(-50, 0, .6)), "ni el campo del oeste cuenta como lugar")
+		ver(Relieve.hilos(-18.0).size() == 1, "y el alambrado del playón no tiene portillo")
+		d.detener()
+		await j.apagar_audio_de_prueba()
+		borrar_temporales()
+		print("RELIEVE | apagado | errores=", fallos)
+		quit(1 if fallos else 0)
+		return
+	ver(r != null, "el relieve está armado")
 	if r == null:
 		quit(1)
 		return
@@ -314,11 +326,8 @@ func probar():
 	)
 	j.acecho.banquina(false)
 
-	# 7. El fondo: el corredor del arroyo saca pocos árboles, lejos de lo que se camina.
-	ver(
-		cuenta.quitados_del_fondo > 0 and cuenta.quitados_del_fondo <= 60,
-		"el corredor saca %d copas y troncos del monte" % cuenta.quitados_del_fondo
-	)
+	# 7. El fondo: el arroyo llega al tajamar entre los troncos, sin sacar un árbol y lejos de lo que se camina.
+	ver(not j.fondo.get_script().source_code.contains("Relieve"), "fondo.gd no sabe del relieve")
 	var monte: Array = Relieve.CAUCE.filter(func(p): return p.y >= 11.4)
 	var eje := Relieve._suave(monte, .5)
 	var cerca := {"zonas": INF, "sendero": INF, "sendero_corredor": INF, "paredon": INF, "captura": INF}
@@ -335,13 +344,10 @@ func probar():
 		cerca.paredon = minf(cerca.paredon, absf(p.x - Tajamar.PARED_X))
 		cerca.captura = minf(cerca.captura, (p - p.clamp(Tajamar.CAPTURA.position, Tajamar.CAPTURA.end)).length())
 	print("  el arroyo en el monte: ", cerca)
-	ver(cerca.zonas > 2.5 + 2.0, "el corredor no toca lo que se camina del fondo (%.1f m)" % cerca.zonas)
-	ver(cerca.sendero_corredor > 30.0, "el corredor queda a %.0f m del sendero" % cerca.sendero_corredor)
+	ver(cerca.zonas > 4.5, "el agua no toca lo que se camina del fondo (%.1f m)" % cerca.zonas)
+	ver(cerca.sendero_corredor > 30.0, "en el monte, el agua queda a %.0f m del sendero" % cerca.sendero_corredor)
 	ver(cerca.sendero > 24.0, "y la boca, a %.0f m de donde el sendero llega al paredón" % cerca.sendero)
 	ver(cerca.paredon > 25.0 and cerca.captura > 20.0, "y a %.0f m del paredón" % cerca.paredon)
-	for tronco in j.fondo.troncos_solidos:
-		ver(not Relieve.en_cauce(Vector3(tronco.x, 0, tronco.y)), "ningún tronco de lo caminable caía en el cauce")
-
 	# 8. Un cerco de la historia que agarra a Nico arriba del lomo lo deja en el piso, sin perderlo.
 	await pararse(Vector2(Relieve.MIRADOR.x, Relieve.MIRADOR.y))
 	j.afueras.cerco([Afueras.PLAYON])

@@ -3,14 +3,18 @@ extends SceneTree
 ## corrida, para comparar el mundo de hoy (`--sin-relieve`) con la maqueta. Con ventana corta:
 ##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy
 ##     --fixed-fps 30 --script res://medicion/capturas_relieve.gd -- --sin-presentar --salida <carpeta>
-##     [--sin-relieve] [--aspecto Sobrio] [--calidad Alta] [--solo mirador] [--horas tarde,noche] [--planta]
+##     [--sin-relieve] [--aspecto Sobrio] [--calidad Alta] [--solo mirador,caja] [--horas tarde,noche] [--planta]
 ##     [--niebla .55]  (la niebla por ese factor, para decidir si de tarde se aclara: va a <con|sin>_niebla)
 ##     [--cerros 1.5]  (los cerros de fondo por ese factor de altura: va a con_cerros)
 ## Guarda <salida>/<con|sin>/<hora>_<vista>.png con la ventana del juego (1152x648) tal como sale, sin el
 ## HUD, y los controles (lo que no tiene que cambiar) en <salida>/control/<con|sin>/. Con --planta suma
-## la vista cenital (<salida>/<con|sin>/planta.png) y sus medidas (planta.json) para rotular el plano.
+## dos vistas cenitales (<salida>/<con|sin>/planta.png, el mapa entero, y planta_oeste.png, el campo del
+## oeste de cerca) con sus medidas (planta.json, planta_oeste.json) para rotular el plano.
 const Ruta = preload("res://medicion/dias_dev.gd")
 const Relieve = preload("res://relieve.gd")
+const Afueras = preload("res://afueras.gd")
+const Fondo = preload("res://fondo.gd")
+const Tajamar = preload("res://tajamar.gd")
 
 ## Las horas son tramos de «Ahora no»: la tarde del miércoles, el atardecer del jueves y la noche del viernes.
 const HORAS := {"tarde": "mie_turno", "atardecer": "jue_turno", "noche": "vie_sola"}
@@ -27,6 +31,7 @@ const VISTAS := [
 	["bajada", Vector3(-70, 1.6, .7), Vector3(-90, 1.5, 2.5), "tarde"],
 	["bajo", Vector3(-84.8, 1.6, 7.2), Vector3(-88.5, .6, -6), "tarde"],
 	["playon_morro", Vector3(-12, 1.6, -13), Vector3(-116, 9, 4), "tarde,atardecer"],
+	["playon_noroeste", Vector3(-10, 1.6, -15), Vector3(-84, 4, -56), "tarde"],
 	["ruta_abra", Vector3(-40, 1.6, -21.2), Vector3(-140, 5, -23), "tarde"],
 	["bajo_sur", Vector3(-83, 1.6, -9), Vector3(-88, 2.5, 8), "tarde"],
 	["ruta_oeste", Vector3(-90, 1.6, -21.2), Vector3(0, 2.5, -8), "tarde"],
@@ -36,7 +41,7 @@ const VISTAS := [
 	["campo_enfrente", Vector3(-22, 1.6, -34), Vector3(-80, 5, -84), "tarde"],
 	["enfrente_este", Vector3(-22, 1.6, -34), Vector3(70, 4, -90), "tarde"],
 ]
-## Lo que no tiene que cambiar: el fondo de la persecución y el plano «entrega».
+## Lo que no tiene que cambiar: el fondo de la persecución, el plano «entrega», la fuga y la portada.
 const CONTROLES := [
 	["tajamar", Vector3(-43.0, 1.6, 52.4), Vector3(-54.0, .4, 46.0), "tarde,noche"],
 	["desde_el_agua", Vector3(-51.4, 1.6, 54.0), Vector3(-45.4, 1.2, 44.0), "tarde"],
@@ -54,6 +59,11 @@ const CONTROLES := [
 	["entrega", Vector3(-8.5, 1.2, -7.5), Vector3(-55.2, 1.0, -35.2), "tarde"],
 	["fuga", Vector3(-9, 1.6, -2), Vector3(-114, .7, -24.8), "tarde,noche"],
 	["fondo_del_playon", Vector3(-17, 1.6, 9), Vector3(-114, .7, -24.8), "tarde"],
+	# Los planos de la portada que miran hacia afuera (titulo.PLANOS), con la cámara de Nico.
+	["portada_1", Vector3(-15.4, 1.6, -32.0), Vector3(-4.6, 2.4, -12.0), "tarde,noche"],
+	["portada_2", Vector3(-11.8, .55, -15.2), Vector3(-4.6, 1.3, -9.6), "noche"],
+	["portada_4", Vector3(-19.0, 1.3, -18.4), Vector3(-2.0, 1.3, -25.8), "noche"],
+	["portada_llegada", Vector3(-4.5, 1.6, -19.8), Vector3(-.7, 1.5, -6.2), "noche"],
 ]
 
 var j
@@ -133,7 +143,9 @@ func guardar(ruta: String):
 
 
 func foto(z: Array, hora_id: String, carpeta: String):
-	if (solo != "" and not (z[0] as String).contains(solo)) or not hora_id in (z[3] as String).split(","):
+	if not hora_id in (z[3] as String).split(","):
+		return
+	if solo != "" and not Array(solo.split(",")).any(func(s): return (z[0] as String).contains(s)):
 		return
 	camara(z[1], z[2])
 	await cuadros(24)
@@ -202,7 +214,8 @@ func ejecutar():
 		for z in CONTROLES:
 			await foto(z, id, "control/" + modo)
 		if id == "tarde" and "--planta" in OS.get_cmdline_user_args():
-			await planta()
+			await planta("planta", Rect2(-146, -140, 334, 240))
+			await planta("planta_oeste", Rect2(-112, -38, 112, 63))
 	process_frame.disconnect(_sin_pausa)
 	await create_timer(.5).timeout
 	await j.apagar_audio_de_prueba()
@@ -217,8 +230,7 @@ func ejecutar():
 
 ## La vista de plano: cámara aparte, ortogonal y cenital, sin niebla y con la vista 3D agrandada. Guarda
 ## también las medidas para rotular (herramientas/relieve_lamina.py): qué metros cubre la imagen.
-func planta():
-	var zona := Rect2(-146, -140, 334, 240)
+func planta(nombre: String, zona: Rect2):
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	var alto := maxf(zona.size.y, zona.size.x * 9.0 / 16.0)
@@ -239,7 +251,7 @@ func planta():
 	cam.make_current()
 	await cuadros(10)
 	var img: Image = j.vista.get_texture().get_image()
-	var ruta := salida.path_join(modo).path_join("planta.png")
+	var ruta := salida.path_join(modo).path_join(nombre + ".png")
 	img.save_png(ruta)
 	print("  captura ", ruta)
 	var medidas := {
@@ -252,7 +264,8 @@ func planta():
 		var r = j.afueras.relieve
 		medidas["cuenta"] = r.cuenta()
 		medidas["plantados"] = r.plantados.map(func(p): return [p[0].x, p[0].z, p[1], p[2], p[3]])
-	var archivo := FileAccess.open(salida.path_join(modo).path_join("planta.json"), FileAccess.WRITE)
+		medidas["geometria"] = _geometria()
+	var archivo := FileAccess.open(salida.path_join(modo).path_join(nombre + ".json"), FileAccess.WRITE)
 	archivo.store_string(JSON.stringify(medidas))
 	archivo.close()
 	j.cercania.forzar(false)
@@ -262,3 +275,64 @@ func planta():
 	j.nico.cam.make_current()
 	cam.queue_free()
 	await cuadros(4)
+
+
+## Lo que rotula el plano, con los números de relieve.gd y de los dueños de cada zona.
+func _geometria() -> Dictionary:
+	var rect := func(r: Rect2): return [r.position.x, r.position.y, r.size.x, r.size.y]
+	var lomos := {}
+	var cumbres := {}
+	for nombre in Relieve.LOMOS:
+		lomos[nombre] = Relieve.LOMOS[nombre].map(
+			func(n): return [n.x, n.y, n.z * (Relieve.cerros if nombre != "lomo" and nombre != "morro" else 1.0), n.w]
+		)
+		var cumbre := Vector3.ZERO
+		for nodo: Vector4 in Relieve.LOMOS[nombre]:
+			for dx in range(-8, 9, 2):
+				for dz in range(-8, 9, 2):
+					var h := Relieve.altura(nodo.x + dx, nodo.y + dz)
+					if h > cumbre.z:
+						cumbre = Vector3(nodo.x + dx, nodo.y + dz, h)
+		cumbres[nombre] = [cumbre.x, cumbre.y, cumbre.z]
+	var paseos := {}
+	var largos := {}
+	for par in [
+		["subida", Relieve.SUBIDA],
+		["bajada", Relieve.BAJADA],
+		["orilla", Relieve.ORILLA],
+		["vuelta", Relieve.VUELTA],
+		["enfrente", Relieve.ENFRENTE]
+	]:
+		var nodos: Array = par[1]
+		paseos[par[0]] = nodos.map(func(n): return [n.x, n.y, n.z])
+		var largo := 0.0
+		for i in nodos.size() - 1:
+			var pasos := maxi(
+				1, int(Vector2(nodos[i].x, nodos[i].y).distance_to(Vector2(nodos[i + 1].x, nodos[i + 1].y)) / .5)
+			)
+			for k in pasos:
+				var a: Vector3 = nodos[i].lerp(nodos[i + 1], float(k) / pasos)
+				var b: Vector3 = nodos[i].lerp(nodos[i + 1], float(k + 1) / pasos)
+				largo += Vector3(a.x, Relieve.altura(a.x, a.y), a.y).distance_to(
+					Vector3(b.x, Relieve.altura(b.x, b.y), b.y)
+				)
+		largos[par[0]] = largo
+	return {
+		"llano": Relieve.LLANO.map(rect),
+		"lomos": lomos,
+		"cumbres": cumbres,
+		"cauce": Relieve.CAUCE.map(func(q): return [q.x, q.y]),
+		"alcantarilla": [Relieve.ALCANTARILLA.x, Relieve.ALCANTARILLA.y],
+		"paseos": paseos,
+		"largos": largos,
+		"portillo": [Relieve.PORTILLO.x, Relieve.PORTILLO.y],
+		"mirador": [Relieve.MIRADOR.x, Relieve.MIRADOR.y, Relieve.MIRADOR.z],
+		"campo": rect.call(Relieve.CAMPO),
+		"cierre_sur": Relieve.CIERRE_SUR.map(func(c): return [c[0].x, c[0].y, c[1].x, c[1].y, c[2]]),
+		"cierre_oeste": Relieve.CIERRE_OESTE.map(func(q): return [q.x, q.y]),
+		"fondo_zonas": Fondo.ZONAS.map(rect),
+		"fondo_monte": Fondo.MONTE.map(func(f): return rect.call(f[0])),
+		"tajamar": rect.call(Tajamar.AGUA),
+		"playon": rect.call(Afueras.PLAYON),
+		"auto": [Relieve.AUTO_GRIS.x, Relieve.AUTO_GRIS.z],
+	}

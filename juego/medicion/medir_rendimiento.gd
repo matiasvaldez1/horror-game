@@ -47,6 +47,10 @@ const PRESUPUESTO := {
 	# una sola sombra a la vez, 921 y 1.199. El tope es el de Alta.
 	"tarde_shop": [12.0, 1500, 40.0],
 	"tarde_llegada": [12.0, 1800, 40.0],
+	# El relieve de la 4.1 (RELIEVE-4.1.md §6), de tarde: desde el mirador del lomo se ven la estación de
+	# costado, la ruta y el campo de enfrente; desde la playita, el bajo con el arroyo y sus árboles.
+	"loma_mirador": [12.0, 900, 40.0],
+	"arroyo": [10.0, 400, 40.0],
 	# «Ahora no» (CINCO-DIAS-TECNICO.md §4.1): cada vista sobre su tramo, con el mundo quieto y las
 	# linternas que le tocan. El apagón tiene que restar llamadas respecto del salón iluminado.
 	"niebla_playon": [10.0, 400, 40.0],
@@ -767,6 +771,13 @@ func vistas_de_la_campana():
 	fijar(Vector3(10.6, 1.7, 6.4), Vector3(8.6, 1.2, 2.7))
 	await medir("tarde_llegada")
 	await foto("tarde_llegada")
+	if j.afueras and j.afueras.relieve:
+		fijar(Vector3(-65, 7.1, .6), Vector3(0, 2, -6))
+		await medir("loma_mirador")
+		await foto("loma_mirador")
+		fijar(Vector3(-84.8, 1.6, 7.2), Vector3(-88.5, .6, -6))
+		await medir("arroyo")
+		await foto("arroyo")
 	# Viernes: el playón con ella junto al surtidor, desde la puerta del shop.
 	await trama("vie_fotos", "surtidor")
 	fijar(Vector3(.3, 1.7, -5.6), Vector3(2.0, 1.0, -12))

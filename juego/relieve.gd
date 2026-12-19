@@ -201,6 +201,10 @@ const PANOS := [
 	["relieve_bajo_o", Rect2(-102, -16.6, 58, 28), 1.0, true],
 	["relieve_bajo_e", Rect2(-44, -16.6, 26, 28), 1.0, true],
 ]
+## Con la cámara al sur de esta Z lo del norte deja de dibujarse; vuelve al norte de SUR_MUESTRA (los
+## mismos números que usa cercania.gd con el interior de la estación).
+const SUR_OCULTA := 24.0
+const SUR_MUESTRA := 20.0
 ## La malla va cinco centímetros debajo de la altura: al ras del piso físico de afueras.
 const HUNDIDO := .05
 ## Los grises de la maqueta.
@@ -223,8 +227,6 @@ static var activo := true
 ## Para probar la maqueta con los cerros de fondo más altos o más bajos (el lomo y el morro no cambian:
 ## al lomo lo mide el paseo y al morro, lo que se ve desde el tajamar). Lo pone capturas_relieve.gd.
 static var cerros := 1.0
-## Cuántas copas y troncos del monte del fondo sacó el corredor del arroyo (lo anota fondo.gd).
-static var quitados_del_fondo := 0
 static var _tramos: Array = []
 static var _huellas: Array = []
 
@@ -246,6 +248,10 @@ var _cuerpo: StaticBody3D
 ## Las paredes invisibles de los límites, en un cuerpo aparte: frenan pero no tapan (inquietud.a_la_vista).
 var paredes: StaticBody3D
 var _mat_plantas: StandardMaterial3D
+## Lo del norte (la loma del Puesto, la Aguada, lo de enfrente): desde el fondo queda a más de cien metros
+## y detrás del monte y de la estación. Con la cámara al sur de SUR_OCULTA no se dibuja.
+var _norte := Node3D.new()
+var _t := 0.0
 var _mat_agua: ShaderMaterial
 
 # --- La altura ---
@@ -445,6 +451,8 @@ func montar(afueras) -> void:
 	if not activo:
 		return
 	azar.seed = 4101
+	_norte.name = "relieve_norte"
+	add_child(_norte)
 	_sector_bajo = j.cercania.sector("bajo", Rect2(-96, -17, 78, 29), 55.0)
 	_sector_enfrente = j.cercania.sector("arroyo_enfrente", Rect2(-94, -76, 26, 48), 60.0)
 	_cuerpo = StaticBody3D.new()
@@ -611,7 +619,7 @@ func _armar_paños() -> void:
 		m.mesh = malla
 		m.material_override = material
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(m)
+		(_norte if nombre.begins_with("relieve_nor") else self).add_child(m)
 		paños[nombre] = m
 		triangulos += indices.size() / 3
 	# Lo que se pisa es lo que se ve: la colisión son los mismos triángulos de los dos paños del bajo.
@@ -693,7 +701,8 @@ static func _suave(puntos: Array, paso: float) -> PackedVector2Array:
 
 ## El agua provisoria: una cinta por tramo, con el sombreador de la laguna (el mismo programa). No se dibuja
 ## debajo de la ruta. La de la quebrada sigue al terreno; la de enfrente va sobre el piso de siempre; la
-## del bajo y la del monte van en el sector del bajo y llegan a la punta oeste del tajamar.
+## del bajo y la del monte van en el sector del bajo y llegan a la punta oeste del tajamar. En el monte del
+## fondo el agua pasa entre los troncos: no se saca ni se corre un solo árbol.
 func _armar_arroyo() -> void:
 	_mat_agua = ShaderMaterial.new()
 	_mat_agua.shader = load("res://laguna.gd").sombreador_agua()
@@ -702,7 +711,7 @@ func _armar_arroyo() -> void:
 	var eje := _suave(CAUCE, 1.2)
 	# [nombre, desde qué Z, hasta qué Z, padre, nivel fijo (NAN: sigue al terreno)]
 	for tramo in [
-		["agua_quebrada", -INF, -75.0, self, NAN],
+		["agua_quebrada", -INF, -75.0, _norte, NAN],
 		["agua_enfrente", -75.0, ALCANTARILLA.x, _sector_enfrente, .02],
 		["agua_bajo", ALCANTARILLA.y, 11.4, _sector_bajo, 0.0],
 		["agua_monte", 11.4, INF, _sector_bajo, -.03],
@@ -879,6 +888,21 @@ func abrir_portillo() -> void:
 		t.add_child(otro)
 
 
+func _process(dt: float) -> void:
+	_t -= dt
+	if _t > 0.0 or j == null:
+		return
+	_t = .2
+	var cam: Camera3D = j.vista.get_camera_3d()
+	if cam == null or not cam.is_inside_tree():
+		return
+	var z := cam.global_position.z
+	if _norte.visible and z > SUR_OCULTA:
+		_norte.hide()
+	elif not _norte.visible and z < SUR_MUESTRA:
+		_norte.show()
+
+
 ## Lo que Nico suelta en el campo del oeste se queda ahí.
 func dentro(q: Vector2) -> bool:
 	return activo and CAMPO.has_point(q)
@@ -909,8 +933,8 @@ func _trazo_enfrente() -> void:
 
 ## La malla de una silueta, de un metro de alto y un metro de ancho: el tronco y la copa en grises.
 func _silueta(tipo: String) -> ArrayMesh:
-	var tronco := Color(.21, .21, .2)
-	var copa := Color(.35, .36, .34)
+	var tronco := Color(.27, .27, .26)
+	var copa := Color(.45, .46, .44)
 	# [malla, dónde, color]: cilindros para los troncos, elipsoides y conos para las copas.
 	var piezas := []
 	match tipo:
@@ -1046,7 +1070,7 @@ func _plantar_todo() -> void:
 			var p := Vector2(
 				-21.6 - k * 3.0 - fila * 1.2 + azar.randf_range(-.5, .5), 5.0 + fila * 3.6 + azar.randf_range(-.5, .5)
 			)
-			_planta("oeste", "eucalipto", p, azar.randf_range(14, 17), azar.randf_range(6, 8), true)
+			_planta("oeste", "eucalipto", p, azar.randf_range(11, 13.5), azar.randf_range(5, 6.5), true)
 	# La cresta del lomo: molles y talas del lado sur de la huella, pasando la pirca.
 	for p in _lugares(9, Rect2(-61, 5.6, 25, 3.2), 2.6, func(_q): return true):
 		_planta("oeste", "chato", p, azar.randf_range(4, 6), azar.randf_range(3.6, 5.0))
@@ -1073,12 +1097,14 @@ func _plantar_todo() -> void:
 				x = lerpf(
 					CIERRE_OESTE[i].x, CIERRE_OESTE[i + 1].x, inverse_lerp(CIERRE_OESTE[i].y, CIERRE_OESTE[i + 1].y, z)
 				)
-		_planta("oeste", "alamo", Vector2(x - .6, z), azar.randf_range(10, 13), azar.randf_range(2.6, 3.4))
+		_planta("oeste", "alamo", Vector2(x - .6, z), azar.randf_range(8.5, 11), azar.randf_range(2.4, 3.2))
 	var junto := func(q: Vector2):
 		var d := a_linea(q.x, q.y, CAUCE)
-		return d > medio_cauce(q.y) + .15 and d < medio_cauce(q.y) + 2.2 and _a_un_paseo(q) > 1.2
+		if q.distance_to(Vector2(-85.2, 5.5)) < 3.6 or _a_un_paseo(q) < 1.4:
+			return false
+		return d > medio_cauce(q.y) + .15 and d < medio_cauce(q.y) + 2.2
 	for p in _lugares(30, Rect2(-93, -9, 13, 20), .9, junto):
-		_planta("bajo", "mata", p, azar.randf_range(.7, 1.5), azar.randf_range(.9, 1.6))
+		_planta("bajo", "mata", p, azar.randf_range(.6, 1.2), azar.randf_range(.8, 1.4))
 	# La falda del morro: monte serrano cerrado, del otro lado de la piedra.
 	var falda := func(q: Vector2): return altura(q.x, q.y) > .8
 	for p in _lugares(35, Rect2(-106, -10, 13, 21), 2.4, falda):
@@ -1163,7 +1189,7 @@ func _cerrar_plantas() -> void:
 			_:
 				if tipo == "mata":
 					n.visibility_range_end = 70.0
-				add_child(n)
+				(self if zona == "oeste" else _norte).add_child(n)
 	# Los troncos que caen donde se camina frenan: una caja fina cada uno, en el cuerpo de su sector.
 	var cuerpo_enfrente := StaticBody3D.new()
 	cuerpo_enfrente.name = "troncos"
@@ -1209,4 +1235,4 @@ func cuenta() -> Dictionary:
 	var por_tipo := {}
 	for p in plantados:
 		por_tipo[p[3]] = por_tipo.get(p[3], 0) + 1
-	return {"triangulos": triangulos, "plantados": por_tipo, "metros": metros, "quitados_del_fondo": quitados_del_fondo}
+	return {"triangulos": triangulos, "plantados": por_tipo, "metros": metros}

@@ -421,6 +421,7 @@ var _mapa := Image.create(288, 392, false, Image.FORMAT_RGB8)
 var _alumbrado: ImageTexture
 ## Los materiales que pintan el alumbrado del pueblo sobre las paredes y el pasto, y cuánto llega (0 a 1).
 var _alumbrados: Array[ShaderMaterial] = []
+var _mat_pueblo: ShaderMaterial
 var luz_red := 1.0
 ## Las zonas donde Nico puede estar mientras dura un cerco (cerco()). Vacío: anda suelto.
 var _cerco: Array = []
@@ -442,6 +443,9 @@ func _manchon(p: Vector3, radio: Vector2, tono: Color) -> void:
 
 
 func _material_pueblo() -> ShaderMaterial:
+	# Uno solo para los lotes y para el terreno del relieve: el mismo programa, nada más que compilar.
+	if _mat_pueblo:
+		return _mat_pueblo
 	# El grano da textura de revoque viejo a los volúmenes grandes, sin UV por edificio.
 	var img := Image.create(64, 64, false, Image.FORMAT_L8)
 	var ruido := FastNoiseLite.new()
@@ -478,6 +482,7 @@ void fragment() {
 	mat.set_shader_parameter("zona", Vector4(ORIGEN_LUZ.x, ORIGEN_LUZ.y, 1.0 / TAM_LUZ.x, 1.0 / TAM_LUZ.y))
 	mat.set_shader_parameter("grano", ImageTexture.create_from_image(img))
 	_alumbrados.append(mat)
+	_mat_pueblo = mat
 	return mat
 
 
