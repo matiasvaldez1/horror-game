@@ -521,6 +521,276 @@ Cerré apurado. Mañana lo hago bien.
 ## Miércoles
 
 > Sección del paquete «miercoles». Prefijos: `miercoles.*`. Cada clave entra junto con su uso en el código.
+> Lo que tiene que quedar: lo busca Julián y la madre cree que es un amigo; el monte tiene un lugar al que el perro va y Nico no quiere ir; esa noche pasa algo que nadie más vio. Desde las 18:12 Nico sabe quién lo busca: ninguna nota suya dice «alguien» ni «un tipo». Lo de Camila, con verbos de percepción y sin sustantivo.
+
+### 18:00 · Llegada y el mensaje
+
+`miercoles.pista.mochila`
+> Lo hace todos los días: no la deja en la casa.
+Guardar la mochila en el armario.
+
+`miercoles.nico_julian`
+> Pensamiento al cerrar el teléfono. Es verdad. Desde acá Nico sabe quién lo busca.
+Julián no es amigo mío.
+
+`miercoles.pista.tareas`
+Trapear el barro del salón y reponer la heladera.
+
+`miercoles.sergio_llamaron`
+> Sergio. Sólo si el martes no atendió el fijo.
+Che, a la mañana llamó uno preguntando si acá trabajaba un Nicolás. Le dije que sí, que entrabas a las seis.
+…¿Hice mal?
+
+`miercoles.op_seguir`
+> Nico no contesta: sigue. La respuesta única de una línea que no pregunta nada.
+…
+
+### 18:45 · El mate y la pregunta
+
+`miercoles.pista.mate`
+Sergio ceba mate en el mostrador.
+
+`miercoles.sergio_pregunta`
+> Sergio. Chiste de mostrador, no sentencia. Un solo «pibe».
+Un taller andando en Buenos Aires y te venís a cargar nafta acá.
+¿Y vos de qué te escapás, pibe?
+
+`miercoles.sergio_op_mujer`
+> Verdad a medias. ENFRENTA.
+De una mujer.
+
+`miercoles.sergio_op_plata`
+> La mentira que ya le dijo a la madre. EVADE.
+Debo plata.
+
+`miercoles.sergio_op_chiste`
+> Cambia de tema. EVADE.
+Del calor. ¿Está lavado ese mate?
+
+`miercoles.sergio_resp_mujer`
+¡Ja! Como todos.
+…¿La del verano? Linda chica. Le compró un alfajor al perro.
+Bueno. No me meto.
+
+`miercoles.sergio_resp_plata`
+Ah. Algo me dijo tu vieja.
+Mientras no te vengan a cobrar acá, es cosa tuya.
+
+`miercoles.sergio_resp_chiste`
+Ja. Tomá, tomá. Lavado está, lo que no sé es desde cuándo.
+
+`miercoles.sergio_resp_nada`
+> A los 12 s sin elegir. EVADE.
+Era un chiste, che. Qué cara.
+
+### 19:40 · El perro
+
+`miercoles.pista.irma`
+Doña Irma está en el salón.
+
+`miercoles.irma_pide`
+> Doña Irma, agitada. Sergio está en la caja.
+Nico. El Chiquito se me fue para el monte, por atrás de ustedes.
+Lo llamo y no viene. Y yo con esta rodilla ahí no entro.
+
+`miercoles.irma_op_solo`
+Ya va a volver solo, doña.
+
+`miercoles.irma_op_caja`
+Estoy con la caja.
+
+`miercoles.irma_op_voy`
+Voy.
+
+`miercoles.sergio_cubre`
+> Sergio, si eligió cualquiera de las dos primeras. Nico tarda en querer ir: tiene que notarse.
+Andá, andá, que yo me quedo.
+Llevate la linterna grande, que en un rato ahí adentro no se ve nada.
+
+`miercoles.irma_monte`
+Vos lo conocés, ¿no? Si te criaste ahí adentro.
+
+`miercoles.nico_monte`
+De chico.
+
+`miercoles.pista.buscar`
+> En la hoja de pendientes. En pantalla, de la misión sólo aparece «Volver a las luces.».
+Buscar a Chiquito en el monte.
+
+`miercoles.nico_tranquera`
+> A los 100 s sin abrirla.
+La tranquerita está atrás del depósito, al lado de la leña.
+
+`miercoles.indicacion.huellas`
+> Las patas sólo levantan con el haz encima.
+Hay patas en el barro. Con la linterna se ven. Bajan por el sendero.
+
+`miercoles.nico_derecho`
+> Si quiere doblar por la huella vieja antes de llegar al agua. Es verdad: las patas pasan de largo.
+Las patas siguen derecho.
+
+`miercoles.nico_tajamar`
+> En la orilla. Es verdad.
+Tomó agua y se volvió.
+
+`miercoles.nico_huella`
+> En la bifurcación, a los 15 s parado.
+Por la huella vieja. Por ahí sacábamos la leña.
+
+`miercoles.nico_tala`
+> Antes del tronco. Es verdad: sabe por dónde se pasa.
+Por abajo del tala caído. Siempre se pasó por abajo.
+
+`miercoles.ayuda_agacharse`
+> A los 20 s frente al tronco. La tecla la pone el código.
+[{agacharse}]  Agacharse (mantener)
+
+`miercoles.nico_chiquito`
+Chiquito. Vení.
+
+`miercoles.nico_sali`
+Salí de ahí.
+Salí. ¡Salí!
+
+`miercoles.prompt_collar`
+Agarrarlo del collar
+
+`miercoles.indicacion.claro`
+Agarrar a Chiquito del collar.
+
+`miercoles.nico_collar`
+Dale. Dale, vamos.
+
+`miercoles.pista.sacar`
+Sacar a Chiquito del monte.
+
+`miercoles.prompt_quien`
+> Opcional, después de los pasos.
+Preguntar quién anda
+
+`miercoles.nico_quien`
+¿Quién anda?
+
+`miercoles.objetivo_luces`
+> El único objetivo de la misión que aparece en pantalla.
+Volver a las luces.
+
+### 20:30 · La vuelta
+
+`miercoles.pista.marquesina`
+Doña Irma y Sergio esperan bajo la marquesina.
+
+`miercoles.irma_vuelve`
+¡Ahí está! Vení para acá, bandido. Mirá cómo estás, embarrado hasta el codo.
+
+`miercoles.irma_nunca`
+> La frase del dueño, sin contradecirse: nunca entra; desde hace una semana, llora en la puerta. No se pierde nunca.
+Qué raro. Si este nunca se mete ahí.
+Desde la semana pasada se me para en la tranquera y llora.
+
+`miercoles.sergio_blanco`
+Estás blanco, pibe. ¿Qué viste?
+
+`miercoles.sergio_op_alguien`
+Había alguien.
+
+`miercoles.sergio_op_nada`
+Nada. Me agité.
+
+`miercoles.sergio_resp_alguien`
+Liebreros, serán. Entran por el tajamar con los galgos.
+Igual, de noche ahí no te metás.
+
+`miercoles.sergio_resp_agite`
+Dejá el pucho, entonces.
+
+`miercoles.sergio_se_va`
+> 21:15.
+Mañana a las seis. La linterna dejala en el cajón.
+
+### 21:40 · El auto de enfrente
+
+`miercoles.pista.ventanilla`
+Atender la ventanilla.
+
+`miercoles.nico_auto`
+> Si lo mira más de 20 s.
+Hace un rato que está ahí.
+
+`miercoles.cacho_auto`
+> Cacho, por la ventanilla, a los 180 s. Dice cosas ciertas que nadie le cree.
+Che, porteño. Ahí enfrente hay uno durmiendo en el auto. Desde la tarde.
+No es de acá. Yo los conozco a todos los que duermen en auto.
+
+`miercoles.nico_colilla`
+> Al mirar la banquina.
+Una colilla. Todavía tibia.
+
+### 22:40 · El baño
+
+`miercoles.clienta_pide`
+> Por la ventanilla. Voz baja. Es lo único que dice. Es de un SMS que el jugador puede leer el viernes.
+Es un minuto.
+
+`miercoles.nico_bano`
+> Nico completa el pedido.
+¿El baño? A la vuelta.
+
+`miercoles.clienta_op_llave`
+Esperá, que te doy la llave.
+
+`miercoles.clienta_op_abro`
+Está con llave. Ahora te abro.
+
+`miercoles.nico_llave`
+> Las dos opciones terminan igual. Con la primera, se queda con la llave en la mano; con la segunda, la llave sigue colgada.
+Ni la llave esperó.
+
+`miercoles.nico_minuto`
+> A los 60 s. El empujón es de él.
+Le di un minuto.
+
+`miercoles.nico_no_entro`
+> Frente a la puerta del baño, cerrada con llave.
+No pudo entrar.
+
+`miercoles.nico_nada_trapear`
+> Si vuelve con el trapo.
+No hay nada que trapear.
+
+### 23:15 · Cierre y la pala
+
+`miercoles.pista.cerrar`
+Cerrar la estación. La lista está al lado de la caja.
+
+`miercoles.pista.irse`
+> Del baúl no dice nada: no hay objetivo que lo señale.
+Irse a casa.
+
+`miercoles.nico_escarbo`
+> Al acercarse al auto.
+El perro escarbó.
+
+`miercoles.baul_pala`
+> Al apuntar al baúl. Adentro: una pala con barro seco, una frazada, una soga.
+La pala del galpón del abuelo.
+
+`miercoles.prompt_pala`
+Agarrar la pala
+
+`miercoles.prompt_cerrar_baul`
+Cerrar el baúl
+
+`miercoles.nico_diez`
+> Con la pala en la mano. La intención se dice antes de comprometerse.
+Taparlo mejor. Diez minutos.
+
+`miercoles.prompt_dejar_pala`
+> En la tranquerita, mientras tenga la pala. Arrepentirse cuenta como mirar y cerrar.
+Dejar la pala
+
+`miercoles.nico_flash`
+Eso fue un flash.
 
 ## Jueves
 
@@ -705,6 +975,42 @@ Llamaron al fijo y cortaron. No dijeron nada. Yo tampoco.
 
 `cierre.martes_perro`
 El perro no se despegó de la mochila en toda la tarde.
+
+### Miércoles
+
+`cierre.miercoles`
+Chiquito se metió en el monte y lo fui a buscar. Ese sendero lo conozco de chico.
+
+Escarbaba. No lo podía sacar.
+
+`cierre.miercoles_perdido`
+> Si no llegó al claro: Chiquito volvió solo. No dice lo que no vio.
+Chiquito se metió en el monte y lo fui a buscar. Ese sendero lo conozco de chico.
+
+Volvió solo, embarrado hasta el codo.
+
+`cierre.miercoles_pasos`
+> Si oyó los pasos. No dice «alguien»: ya sabe quién lo busca.
+Atrás mío había pasos. El perro los oyó antes que yo.
+
+`cierre.miercoles_tapo`
+Volví con la pala. Diez minutos. Me sacaron una foto.
+
+`cierre.miercoles_miro`
+No volví. La pala quedó en el baúl.
+
+`cierre.miercoles_no_miro`
+El baúl quedó entreabierto. No miré.
+
+`cierre.miercoles_clienta`
+> Verbos de percepción, sin sustantivo: no es «una mujer».
+Pidió el baño. Dijo que era un minuto. El baño estaba con llave.
+
+`cierre.miercoles_julian`
+> Si leyó el mensaje de la madre.
+Mi vieja le dijo a Julián que estoy en Córdoba.
+
+Julián no es amigo mío.
 
 ## El celular de Nico
 
@@ -1032,6 +1338,28 @@ Mejor asi. Mandale un beso. Abrigate.
 `sms.sergio_martes`
 > 14/11 23:36. El empujón del cierre: sólo si Nico se demora con la lista.
 Cerraste? Caja, tubos, baño con llave, candado y la llave al gancho. Hasta mañana.
+
+`sms.mama_miercoles`
+> 15/11 18:12. Texto del dueño. Es lo que le quedó dando vueltas desde el lunes a la noche.
+Julian anduvo preguntando por vos, que bueno que tengas amigos asi. Le dije que estabas en Cordoba.
+
+`sms.mama_miercoles_r_que`
+Que le dijiste exactamente?
+
+`sms.mama_miercoles_r_nadie`
+Ma no le digas a nadie donde estoy. A nadie.
+
+`sms.mama_miercoles_que`
+> 18:20, si preguntó.
+Que estabas en Cordoba trabajando en una estacion de servicio. El pueblo no se lo dije, quedate tranquilo. Es buen chico Julian.
+
+`sms.mama_miercoles_nadie`
+> 18:20, si pidió silencio.
+A nadie mas. Perdoname, pense que era amigo tuyo. El pueblo no se lo dije.
+
+`sms.mama_miercoles_silencio`
+> 21:00, si no contestó.
+El pueblo no se lo dije. Contestame cuando puedas.
 
 ## Corriente y generador
 

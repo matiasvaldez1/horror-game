@@ -303,7 +303,11 @@ func listas_del_guion():
 		verificar(
 			u.llave == "nico" and not j.local.llave_vis.visible and not t.cierre.llave, hoy + ": la llave en la mano"
 		)
-		await usar_desde(Vector3(11.5, .02, -.12), "bano_llave", hoy + ", cerrar el baño")
+		if e.puertas.bano.trabada:
+			# El miércoles lo cerró Sergio antes de irse: probar la puerta alcanza (con la llave se abriría).
+			await usar_desde(Vector3(11.5, .02, -.12), "bano", hoy + ", probar el baño")
+		else:
+			await usar_desde(Vector3(11.5, .02, -.12), "bano_llave", hoy + ", cerrar el baño")
 		verificar(e.puertas.bano.trabada and t.cierre.bano, hoy + ": el baño queda con llave")
 		await usar_desde(Vector3(7.6, .02, 2.45), "servicio_pasador", hoy + ", poner el candado")
 		verificar(

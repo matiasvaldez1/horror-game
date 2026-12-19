@@ -54,6 +54,19 @@ const SMS := [
 	["mama_martes_mentira", 0, 1331, "mama", "sms.mama_martes_mentira", [], ""],
 	# Martes 23:36, el empujón del cierre: sólo si Nico se demora con la lista.
 	["sergio_martes", 0, 1416, "sergio", "sms.sergio_martes", [], ""],
+	# Miércoles 15. El de las 18:12 lo hace entrar el día; el que sigue depende de lo que Nico contestó.
+	[
+		"mama_miercoles",
+		1,
+		1092,
+		"mama",
+		"sms.mama_miercoles",
+		[["sms.mama_miercoles_r_que", "que", false], ["sms.mama_miercoles_r_nadie", "nadie", false]],
+		""
+	],
+	["mama_miercoles_que", 1, 1100, "mama", "sms.mama_miercoles_que", [], ""],
+	["mama_miercoles_nadie", 1, 1100, "mama", "sms.mama_miercoles_nadie", [], ""],
+	["mama_miercoles_silencio", 1, 1260, "mama", "sms.mama_miercoles_silencio", [], ""],
 ]
 
 ## El hilo de Cami no son filas: es un texto largo que se lee en la hoja de lectura (hud.leer), un mensaje

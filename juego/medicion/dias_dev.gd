@@ -23,9 +23,26 @@ const ESCENAS := [
 	["mar_fijo", "cerrar", "Mar · Cierre", "Caja"],
 	# Miércoles
 	["mie_turno", "sms", "Mié · Turno", "Auto"],
-	["mie_perro", "irma", "Mié · El perro", "Servicio"],
-	["mie_vuelta", "irma", "Mié · La vuelta", "Servicio"],
+	["mie_turno", "tareas", "Mié · Tareas", "Caja"],
+	["mie_turno", "mate", "Mié · El mate", "Caja"],
+	["mie_perro", "irma", "Mié · El perro", "Caja"],
+	["mie_perro", "tranquera", "Mié · La tranquerita", "Tranquera"],
+	["mie_perro", "huellas", "Mié · Las huellas", "Sendero"],
+	["mie_perro", "paredon", "Mié · El paredón", "Bajo"],
+	["mie_perro", "huella_vieja", "Mié · La huella vieja", "Bifurcación"],
+	["mie_perro", "tala", "Mié · El tala caído", "Tala"],
+	["mie_perro", "claro", "Mié · El claro", "Claro"],
+	["mie_perro", "figura", "Mié · La figura", "Agarre"],
+	["mie_perro", "pasos", "Mié · Los pasos", "Hoyo"],
+	["mie_perro", "luces", "Mié · Las luces", "Bifurcación"],
+	["mie_vuelta", "irma", "Mié · La vuelta", "Marquesina"],
+	["mie_vuelta", "sergio", "Mié · Estás blanco", "Marquesina"],
+	["mie_vuelta", "sergio_se_va", "Mié · Sergio se va", "Marquesina"],
 	["mie_noche", "auto", "Mié · Noche", "Ventanilla"],
+	["mie_noche", "clienta", "Mié · El baño", "Ventanilla"],
+	["mie_noche", "cerrar", "Mié · Cierre", "Caja"],
+	["mie_noche", "baul", "Mié · El baúl", "Servicio"],
+	["mie_noche", "tapar", "Mié · La pala", "Servicio"],
 	# Jueves
 	["jue_turno", "sms", "Jue · Turno", "Auto"],
 	["jue_corte", "corte", "Jue · El corte", "Caja"],
@@ -49,6 +66,16 @@ const ESCENAS := [
 const PUNTOS := {
 	"Auto": [Vector3(10.6, .02, 6.4), Vector3(8.6, 1.2, 2.7)],
 	"Banquina": [Vector3(-14.0, .02, -16.5), Vector3(0, 1.5, -4)],
+	# Miércoles: la marquesina y el fondo (la tranquerita, el sendero, el bajo, la huella vieja y el claro).
+	"Marquesina": [Vector3(4.6, .02, -9.4), Vector3(-.4, 1.4, -7.2)],
+	"Tranquera": [Vector3(6.2, .02, 8.4), Vector3(6.0, .9, 10.1)],
+	"Sendero": [Vector3(2.6, .02, 16.8), Vector3(-8, .2, 26)],
+	"Bajo": [Vector3(-38.0, .02, 49.4), Vector3(-48.2, .3, 52.6)],
+	"Bifurcación": [Vector3(-9.6, .02, 24.6), Vector3(-7, .8, 34)],
+	"Tala": [Vector3(-7.4, .02, 31.2), Vector3(-7, .7, 34)],
+	"Claro": [Vector3(-6.6, .02, 37.6), Vector3(-4.5, .3, 44.8)],
+	"Hoyo": [Vector3(-5.4, .02, 43.2), Vector3(-4.5, .3, 44.8)],
+	"Agarre": [Vector3(-3.35, .02, 45.55), Vector3(-4.5, .35, 44.8)],
 }
 ## Perfiles: las decisiones ya tomadas al llegar al salto.
 const PERFILES := {
