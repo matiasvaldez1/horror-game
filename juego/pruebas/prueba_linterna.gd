@@ -55,9 +55,11 @@ func desde_la_carga():
 		cono.is_inside_tree() and cono.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 		"el cono no da sombra"
 	)
-	var mat: StandardMaterial3D = cono.material_override
-	ver(mat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED, "el cono es una malla sin luz")
-	ver(mat.blend_mode == BaseMaterial3D.BLEND_MODE_ADD, "el cono suma: no tapa")
+	var mat: ShaderMaterial = cono.material_override
+	var modo: String = mat.shader.code.get_slice("render_mode", 1).get_slice(";", 0)
+	ver("unshaded" in modo, "el cono es una malla sin luz")
+	ver("blend_add" in modo and "depth_draw_never" in modo, "el cono suma: no tapa")
+	ver("cull_front" in modo, "sólo la cara de atrás: de canto no se lee como un tubo")
 	ver(ajeno.find_children("*", "Light3D", true, false).is_empty(), "el cono no trae otra luz")
 	ver(
 		ajeno.get_child_count() == 3 and ajeno.has_node("lente") and ajeno.has_node("halo"),
