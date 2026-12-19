@@ -19,9 +19,9 @@ extends SceneTree
 ## Orden: carga y portada; Empezar como lo elige el jugador (con su pantalla de carga y el precalentado de
 ## preparar_entrada); barrido de los 24 tramos (como las salta el panel F1, con la historia corriendo: lo
 ## que compila en pleno juego aparece acá); se recarga la escena y se miden las vistas en modo Explorar;
-## Empezar otra vez, el salto de las 03:12 y el relámpago. Hasta la 2.9.0 las etapas y el salto de las
-## 03:12 arrancaban sin Empezar (desde la portada o desde Explorar): medían el armado del desvío y la
-## compilación que en el juego pasan detrás de la carga, no los tirones que ve el jugador.
+## Empezar otra vez, el salto de la tarde a la noche, el relámpago y las vistas de la campaña sobre sus
+## tramos (vistas_de_la_campana). Las etapas arrancan siempre después de Empezar: lo que el juego arma y
+## compila detrás de la carga no es un tirón que vea el jugador.
 const Ruta = preload("res://medicion/dias_dev.gd")
 const Escenas = preload("res://escenas_dev.gd")
 
@@ -35,13 +35,21 @@ const PRESUPUESTO := {
 	"deposito": [10.0, 600, 40.0],
 	"bano": [10.0, 900, 40.0],
 	"gomeria": [10.0, 600, 40.0],
-	"climax_caja": [10.0, 900, 40.0],
-	"climax_playon": [10.0, 600, 40.0],
 	"campo": [10.0, 600, 40.0],
 	"pueblo": [10.0, 600, 40.0],
 	# La caja mirando el CRT con la señal diferida grabando: lectura del cuadro y cinta de 3 s.
 	"monitor": [10.0, 900, 40.0],
-	"climax_espera": [10.0, 900, 40.0],
+	# «Ahora no» (CINCO-DIAS-TECNICO.md §4.1): cada vista sobre su tramo, con el mundo quieto y las
+	# linternas que le tocan. El apagón tiene que restar llamadas respecto del salón iluminado (800).
+	"niebla_playon": [10.0, 600, 40.0],
+	"corte_shop": [10.0, 900, 40.0],
+	"generador": [10.0, 600, 40.0],
+	"sendero": [10.0, 600, 40.0],
+	"claro": [10.0, 600, 40.0],
+	"apagon_shop": [10.0, 800, 40.0],
+	"apagon_playon": [10.0, 600, 40.0],
+	"apagon_deposito": [10.0, 600, 40.0],
+	"tajamar": [10.0, 600, 40.0],
 }
 ## Peor cuadro admitido en el segundo que sigue a la entrada a una etapa, con la historia andando. La
 ## llamada del salto (rearmar el turno como el panel F1, ~30 ms a las 03:12) se anota aparte: en el juego
@@ -76,6 +84,9 @@ var sin_dibujar := []
 var _vista_rid: RID
 var dibujados_gpu := 0
 var _ajustes := "user://medir_rendimiento_%d.cfg" % OS.get_process_id()
+## La cámara clavada de la vista en curso ([desde, hacia]) y, si la hay, dónde está parado Julián.
+var _fija := []
+var _barre := []
 
 
 func _initialize():
@@ -95,6 +106,7 @@ func _initialize():
 		process_frame.connect(func(): RenderingServer.force_draw(false))
 		print("Medición de GPU sin presentar cuadros al escritorio.")
 	presupuesto = "--presupuesto" in args
+	process_frame.connect(_sostener)
 	call_deferred("ejecutar")
 
 
@@ -349,29 +361,18 @@ func ejecutar():
 		await medir("campo")
 		camara(Vector3(50, 1.7, 40), Vector3(62, 1.5, 80))
 		await medir("pueblo")
-	# El salto a las 03:12: lo que cambia de golpe, primero por partes y después todo junto.
-	await cronometrar("de_madrugada", func(): j.tareas.de_madrugada())
-	j.tareas.reiniciar()
+	# El salto de un tramo de tarde a uno de noche: lo que cambia de golpe.
 	await empezar()
 	j.prueba = true
 	j.hud.hide()
-	await cronometrar("salto de noche (tarde)", func(): Ruta.iniciar(j, _escena("vie_fotos")))
+	await cronometrar("salto de noche (tarde)", func(): Ruta.iniciar(j, _fila("vie_fotos", "cubiertas")))
 	j.prueba = true
 	j.hud.hide()
-	j.clima.forzar("tormenta", 600.0)
-	j.clima.intensidad = 1.0
-	camara(Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4))
-	await medir("climax_caja")
 	camara(Vector3(.3, 1.7, -5.6), Vector3(2.0, 1.0, -12))
 	await cronometrar("relámpago cerca", func(): j.clima.relampago(true))
-	await medir("climax_playon")
 	camara(Vector3(-1.1, 1.7, 3.72), Vector3(-1.51, 1.36, 2.24))
 	await medir("monitor")
-	Ruta.iniciar(j, _escena("sab_apagon"))
-	j.prueba = true
-	j.hud.hide()
-	camara(Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4))
-	await medir("climax_espera")
+	await vistas_de_la_campana()
 	print("  audio: %d reproductores, %d sonando al final" % [_reproductores(), _sonando()])
 	if csv != "":
 		_guardar()
@@ -448,8 +449,23 @@ func etapas():
 			j.poner_pausa(false)
 	process_frame.connect(despausar)
 	var peor_total := 0.0
+	var dia_en_curso := 0
 	for i in Ruta.ESCENAS.size():
-		var id: String = Ruta.ESCENAS[i][0]
+		var id: String = Ruta.ESCENAS[i][0] + "/" + Ruta.ESCENAS[i][1]
+		var dia: int = preload("res://tramos.gd").dia(Ruta.ESCENAS[i][0])
+		if dia != dia_en_curso:
+			# En una partida el día se abre detrás de su placa y ahí se recorren sus ánimos de luz
+			# (cercania.recorrer_dia): un salto del panel no pasa por la placa, así que se hace acá y se
+			# cuenta como carga de día.
+			dia_en_curso = dia
+			var antes_dia := Time.get_ticks_usec()
+			var hecho: bool = await j.cercania.recorrer_dia(dia)
+			var ms_dia := (Time.get_ticks_usec() - antes_dia) / 1000.0
+			if hecho:
+				print("  carga de día %d: ánimos recorridos en %.0f ms" % [dia, ms_dia])
+				filas.append({"vista": "carga_dia animos %d" % dia, "ms": ms_dia, "peor": 0.0})
+				if ms_dia > CARGA_DIA_MAX * 1000.0:
+					excedidos.append("carga de día %d: %.0f ms > %.0f" % [dia, ms_dia, CARGA_DIA_MAX * 1000.0])
 		await process_frame
 		# Una marca de carga de día que quedó de antes no es de esta entrada.
 		_carga_dia()
@@ -480,7 +496,7 @@ func etapas():
 			else:
 				peor = maxf(peor, ms)
 		peor_total = maxf(peor_total, peor)
-		print("  etapa %-12s llamada %6.1f ms   peor cuadro %6.1f ms" % [id, llamada, peor])
+		print("  etapa %-28s llamada %6.1f ms   peor cuadro %6.1f ms" % [id, llamada, peor])
 		filas.append({"vista": "etapa " + id, "ms": llamada, "peor": peor})
 		if peor > ETAPA_MAX:
 			excedidos.append("etapa %s: peor cuadro %.1f ms > %.0f" % [id, peor, ETAPA_MAX])
@@ -576,6 +592,140 @@ func _media(seg: float) -> float:
 		await process_frame
 		n += 1
 	return (Time.get_ticks_usec() - t0) / 1000.0 / n
+
+
+## Las vistas de «Ahora no». Cada una salta a su tramo como el panel, deja pasar un momento de juego para
+## que el día vista la escena y después mide con el mundo quieto (j.prueba): la cámara fija y, donde toca,
+## la linterna de Julián barriendo hacia Nico.
+func vistas_de_la_campana():
+	var arenas: Array = preload("res://persecucion_arenas.gd").ARENAS
+	var caja := [Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4)]
+	# Viernes: el playón con ella junto al surtidor, desde la puerta del shop.
+	await trama("vie_fotos", "surtidor")
+	fijar(Vector3(.3, 1.7, -5.6), Vector3(2.0, 1.0, -12))
+	j.culpa.aparecer("surtidor_empapada", Vector3(3, 0, -9.6), j.nico.global_position, "empapada")
+	await medir("niebla_playon")
+	await foto("niebla_playon")
+	# Jueves: el corte, con la linterna grande. La caja y la casilla del generador.
+	await trama("jue_corte", "casilla", true)
+	fijar(caja[0], caja[1])
+	await medir("corte_shop")
+	await foto("corte_shop")
+	var casilla: Array = Ruta.PUNTOS["Casilla"]
+	fijar(casilla[0] + Vector3.UP * 1.68, casilla[1])
+	await medir("generador")
+	await foto("generador")
+	# Miércoles: el sendero con la linterna y el perro, y el claro con la figura.
+	await trama("mie_perro", "huellas", true)
+	var sendero: Array = Ruta.PUNTOS["Sendero"]
+	fijar(sendero[0] + Vector3.UP * 1.58, sendero[1])
+	await medir("sendero")
+	await foto("sendero")
+	await trama("mie_perro", "figura", true)
+	var claro: Array = Ruta.PUNTOS["Agarre"]
+	var figura := Vector3(-9.2, 0, 37.0)
+	fijar(claro[0] + Vector3.UP * 1.0, figura + Vector3.UP * 1.3)
+	if j.culpa.activa() == "":
+		j.culpa.aparecer("entre_arboles", figura, j.nico.global_position)
+	await medir("claro")
+	await foto("claro")
+	# Sábado: el apagón. Las dos linternas adentro, el playón sin una luz, el depósito y el tajamar.
+	await trama("sab_estacion", "arena", true)
+	fijar(caja[0], caja[1])
+	barrer_desde(Vector3(1.4, 0, -2.6))
+	await medir("apagon_shop")
+	await foto("apagon_shop")
+	await trama("sab_apagon", "cruza")
+	fijar(Vector3(1.44, 1.7, -2.46), Vector3(-3.0, 1.1, -16.0))
+	barrer_desde(Vector3(-1.0, 0, -11.0))
+	await medir("apagon_playon")
+	await foto("apagon_playon")
+	await trama("sab_deposito", "puerta", true)
+	fijar(Vector3(6.4, 1.7, 1.9), Vector3(7.9, 1.1, 3.6))
+	barrer_desde(arenas[1].nodos["vano"])
+	await medir("apagon_deposito")
+	await foto("apagon_deposito")
+	await trama("sab_tajamar", "arena", true)
+	fijar(Vector3(-43.0, 1.6, 52.4), Vector3(-54.0, .4, 46.0))
+	barrer_desde(arenas[3].nodos["entrada"])
+	await medir("tajamar")
+	await foto("tajamar")
+	soltar()
+
+
+## Salta a una fila del panel y deja la vista lista para medir: sin HUD, con el mundo quieto y, si se pide,
+## con la linterna grande de Nico prendida en la mano.
+func trama(tramo: String, paso: String, linterna := false):
+	soltar()
+	Ruta.iniciar(j, _fila(tramo, paso))
+	j.prueba = true
+	j.hud.hide()
+	if linterna:
+		var d = j.desvio
+		d.datos.linterna = "tiene"
+		d.datos.linterna_pilas = 1.0
+		j.linterna.reponer(d.datos)
+		j.objetos.agarrar(j.linterna.cuerpo)
+		j.linterna.prender(true)
+	# Un momento de juego: el día pone a su gente, la corriente y las luces del tramo.
+	for n in 45:
+		j.tick(1.0 / 30.0)
+	if j.ui.modo == "dialogo":
+		j.ui.aceptada.emit(0)
+	await cuadros(10)
+
+
+## Con --csv, un cuadro de la vista medida al lado del CSV (vista_<nombre>_<calidad>.png): es la ventana del
+## juego, nunca el escritorio. Sirve para ver que se midió lo que dice el nombre.
+func foto(nombre: String):
+	if csv == "" or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var calidad: String = str(j.ajustes.valores.get("calidad", "")).to_lower()
+	j.vista.get_texture().get_image().save_png("%s/vista_%s_%s.png" % [csv.get_base_dir(), nombre, calidad])
+
+
+## La cámara queda clavada mientras se mide: lo que lleve Nico en la mano llega con él.
+func fijar(desde: Vector3, hacia: Vector3):
+	_fija = [desde, hacia]
+	camara(desde, hacia)
+
+
+## Julián parado en `pie`, alumbrando hacia Nico y barriendo a los costados.
+func barrer_desde(pie: Vector3):
+	_barre = [pie]
+
+
+func soltar():
+	_fija = []
+	_barre = []
+
+
+func _sostener():
+	if _fija.is_empty():
+		return
+	camara(_fija[0], _fija[1])
+	if _barre.is_empty() or not j.persecucion.activa:
+		return
+	var pie: Vector3 = _barre[0]
+	var actor = j.gente._actores[j.persecucion.ID]
+	actor.raiz.show()
+	actor.raiz.position = pie
+	var hacia: Vector3 = _fija[0] - pie
+	hacia.y = 0
+	actor.raiz.rotation.y = atan2(hacia.x, hacia.z)
+	var origen: Vector3 = pie + Vector3.UP * 1.08
+	var giro := sin(Time.get_ticks_msec() / 1000.0 * TAU * .8) * .8
+	var objetivo: Vector3 = origen + hacia.normalized().rotated(Vector3.UP, giro) * 5.0 + Vector3.DOWN * .4
+	j.persecucion._mano.look_at_from_position(origen, objetivo)
+	j.persecucion.foco.show()
+
+
+func _fila(tramo: String, paso: String) -> int:
+	for i in Ruta.ESCENAS.size():
+		if Ruta.ESCENAS[i][0] == tramo and Ruta.ESCENAS[i][1] == paso:
+			return i
+	return _escena(tramo)
 
 
 func _escena(id: String) -> int:

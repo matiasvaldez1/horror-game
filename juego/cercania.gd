@@ -86,6 +86,14 @@ const ANIMOS := [
 	[false, false, false, false, false, true, "apagon", "afuera", 4],
 	[false, false, false, false, true, true, "apagon", "afuera", 4],
 ]
+## Lo de adentro del edificio y de la gomería (lo suelto, la mercadería, el mostrador, el mate, los muebles)
+## no se ve desde el fondo ni desde el pueblo: los dos abren al norte y atrás son pared ciega. Con la cámara al sur
+## de SUR_OCULTA deja de dibujarse y vuelve al acercarse a SUR_MUESTRA. Desde el claro, mirando hacia la
+## estación, eran 1200 llamadas de dibujo de cosas que tapa una pared.
+const SUR_OCULTA := 24.0
+const SUR_MUESTRA := 20.0
+const LEJOS_SUELTO := 25.0
+const CAPAS_GUARDADAS := &"cercania_capas"
 ## Miradores que se abren por distancias (ESCALONES) antes de la vista completa: los que más compilan.
 const ABRIR := ["playon", "caja"]
 ## Giros de la cámara en cada mirador (radianes sobre el rumbo), con 90° de campo.
@@ -129,6 +137,9 @@ var cambios := 0
 var ultimo_recorrido := 0
 var peor_recorrido := 0
 var _t := 0.0
+## El interior de la estación está sin dibujar (la cámara anda por el fondo) y las mallas que se apagaron.
+var sin_interior := false
+var _apagadas: Array = []
 
 
 func montar(juego):
@@ -285,6 +296,7 @@ func _process(dt: float) -> void:
 
 func barrer() -> void:
 	var p := _punto()
+	_evaluar_interior(p)
 	for s: Sector in sectores.values():
 		_evaluar_sector(s, p)
 	for i in range(actores.size() - 1, -1, -1):
@@ -321,6 +333,62 @@ func _evaluar_sector(s: Sector, p: Vector3) -> void:
 	s.raiz.visible = prender
 	s.raiz.process_mode = Node.PROCESS_MODE_INHERIT if prender else Node.PROCESS_MODE_DISABLED
 	cambios += 1
+
+
+## Bajo el techo del shop, del depósito, del baño o de la gomería.
+func _bajo_techo(p: Vector3) -> bool:
+	return (
+		(absf(p.x) < 5.6 and p.z > -4.6 and p.z < 5.6)
+		or (p.x >= 5.0 and p.x < 9.0 and p.z > -.5 and p.z < 5.6)
+		or (p.x > 9.0 and p.x < 12.2 and p.z > -4.2 and p.z < -.8)
+		or _en_gomeria(p)
+	)
+
+
+## Adentro de la gomería, sin sus paredes: su frente da al playón y de atrás es un paño ciego.
+func _en_gomeria(p: Vector3) -> bool:
+	if j.get("gomeria") == null:
+		return false
+	var en_local: Vector3 = p - j.gomeria.CENTRO
+	return absf(en_local.x) < 3.0 and absf(en_local.z) < 2.2
+
+
+## No toca `visible`, que es de cada sistema: apaga las capas de dibujo de cada malla y después las devuelve.
+## Lo que Nico lleva en la mano o dejó afuera no está bajo techo y sigue a la vista.
+func _evaluar_interior(p: Vector3) -> void:
+	var ocultar := not forzado and (p.z > SUR_OCULTA or (sin_interior and p.z > SUR_MUESTRA))
+	if ocultar == sin_interior:
+		return
+	sin_interior = ocultar
+	if not ocultar:
+		for malla in _apagadas:
+			if is_instance_valid(malla) and malla.has_meta(CAPAS_GUARDADAS):
+				malla.layers = malla.get_meta(CAPAS_GUARDADAS)
+				malla.remove_meta(CAPAS_GUARDADAS)
+		_apagadas.clear()
+		return
+	for nombre in ["objetos", "local", "tareas", "mostrador", "mate", "gomeria"]:
+		var raiz = j.get(nombre)
+		if not raiz is Node:
+			continue
+		# Lo suelto y la mercadería son cosas de un palmo: a más de LEJOS_SUELTO tampoco se ven afuera.
+		var chico: bool = nombre in ["objetos", "tareas"]
+		for hijo in raiz.get_children():
+			if not hijo is Node3D or not hijo.is_inside_tree() or hijo == j.objetos.mano:
+				continue
+			var donde: Vector3 = hijo.global_position
+			var lejos: bool = chico and Vector2(donde.x - p.x, donde.z - p.z).length() > LEJOS_SUELTO
+			if lejos or _bajo_techo(donde):
+				_apagar(hijo)
+
+
+func _apagar(n: Node) -> void:
+	if n is GeometryInstance3D and n.layers != 0:
+		n.set_meta(CAPAS_GUARDADAS, n.layers)
+		n.layers = 0
+		_apagadas.append(n)
+	for hijo in n.get_children():
+		_apagar(hijo)
 
 
 func _armar(s: Sector) -> void:
