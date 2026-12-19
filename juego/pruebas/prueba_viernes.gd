@@ -245,6 +245,10 @@ func sobre():
 	ver(not visor.abierta and j.lectura == "", "con la última se guarda el sobre")
 	ver(not a.rastro("sobre_fotos") and d.datos.acecho.sobre_fotos == 2, "en la bandeja ya no hay nada")
 	ver(d.datos.vie_copias == 5 and d.texto("bandeja") == "", "las vio todas")
+	ver(
+		is_equal_approx(j.musica.sonando().tension, .5),
+		"la música sube después de las fotos: %s" % j.musica.sonando().tension
+	)
 	correr(4.5)
 	ver(d.paso == "cubiertas", "sigue la noche: " + d.paso)
 	# Sin haber tapado, la de la pala no existe.
@@ -278,6 +282,10 @@ func cubiertas():
 	ver(d.texto("monitor") != "", "el monitor se puede mirar")
 	tocar("monitor")
 	ver(j.lectura == "monitor" and d.datos.get("vie_vio_julian", false), "lo vio en la Cámara 2")
+	ver(
+		is_equal_approx(j.musica.sonando().tension, .75),
+		"y la música sube otro escalón: %s" % j.musica.sonando().tension
+	)
 	ver(j.hud.titulo.text == Copy.t("viernes.monitor_costado"), "con su rótulo: " + j.hud.titulo.text)
 	correr(2)
 	ver(hombre.raiz.visible, "mientras mira, sigue ahí")

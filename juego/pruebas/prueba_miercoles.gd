@@ -231,6 +231,10 @@ func mision():
 	ver(hasta(func(): return d.paso == "luces", 6.0), "y queda un solo objetivo")
 	pasar(.3)
 	ver(aviso() == Copy.t("miercoles.objetivo_luces"), "«Volver a las luces.»: " + aviso())
+	ver(
+		is_equal_approx(j.musica.sonando().tension, 1.0),
+		"la música entera, para correr: %s" % j.musica.sonando().tension
+	)
 	ver(j.perro.tarea == "junto", "Chiquito corre al lado")
 	caminar([Fondo.TALA_CAIDO + Vector3(-.3, 0, -1.6)], .95)
 	j.nico.agache_fijo = false
@@ -247,6 +251,7 @@ func mision():
 		3.6
 	)
 	ver(d.fase == "mie_vuelta", "llega a las luces: " + d.fase + " / " + d.paso)
+	ver(j.musica.sonando().tension == 0.0, "bajo la marquesina la música se va: %s" % j.musica.sonando().tension)
 	ver(mezclas(d.datos.sustos).is_empty(), "las dos capas, nunca en el mismo minuto")
 	# La vuelta.
 	ver(j.gente._actores.sergio.raiz.visible and j.gente._actores[Rutinas.IRMA].raiz.visible, "esperan los dos")
@@ -455,6 +460,10 @@ func tapar():
 	j.nico.position = Fondo.BOCA + Vector3(.2, .02, 1.6)
 	pasar(.3)
 	ver(d.datos.get("mie_flash", false) and aviso() == Copy.t("miercoles.nico_flash"), "al volver, el flash")
+	ver(
+		is_equal_approx(j.musica.sonando().tension, 1.0),
+		"después del flash, la música entera: %s" % j.musica.sonando().tension
+	)
 	ver(d.datos.sustos.flash[2] == "real" and j.acecho.rastro("flash"), "real, con su rastro")
 	j.nico.position = Vector3(10.03, .02, 2.05)
 	mirar(j.cosas_nico._area_baul.global_position)

@@ -279,6 +279,10 @@ func corte():
 	ver(j.generador.puerta and dijo("generador.candado_abierto"), "«El candado está abierto. Sergio lo deja puesto.»")
 	pasar(.3)
 	ver(d.paso == "arrancar" and d.datos.sustos.jue_candado == [2, 1270, "real"], "susto real: el candado")
+	ver(
+		is_equal_approx(j.musica.sonando().tension, .75),
+		"con el candado abierto la música sube: %s" % j.musica.sonando().tension
+	)
 	# 3. Arrancar.
 	pasar(101)
 	ver(dijo("generador.orden"), "a los 100 s: «Canilla. Cebador. Tirar.»")
