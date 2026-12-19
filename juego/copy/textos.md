@@ -197,6 +197,23 @@ Batería baja
 
 > Sección del paquete «estacion». Prefijos: `tele.*`. Cada clave entra junto con su uso en el código.
 
+`tele.accion.prender`
+Prender la tele
+
+`tele.accion.apagar`
+Apagar la tele
+
+`tele.accion.canal`
+Cambiar de canal
+
+`tele.accion.volumen`
+> Sobre la pantalla, mientras dura la placa del boletín.
+Subir el volumen
+
+`tele.sin_corriente`
+> Nico, si prueba la tele con la estación sin luz.
+Sin luz no prende.
+
 ## El fondo y el tajamar
 
 > Sección del paquete «fondo». Prefijos: `fondo.*` y `tajamar.*`. Cada clave entra junto con su uso en el código.
