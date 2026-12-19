@@ -301,7 +301,9 @@ func entrada():
 		_apuntar()
 		var antes := Time.get_ticks_usec()
 		var peor := 0.0
-		for i in 70:
+		# Un segundo largo: la cercanía barre cinco veces por segundo y el sector prende en uno de esos barridos.
+		var t0 := antes
+		while Time.get_ticks_usec() - t0 < 1.2e6:
 			await process_frame
 			var ahora := Time.get_ticks_usec()
 			peor = maxf(peor, (ahora - antes) / 1000.0)
