@@ -1147,7 +1147,7 @@ func _afiches(carga) -> void:
 	tira.rotation.z = 0.42
 	n.add_child(tira)
 	_hoja(tira, "suspendido", 0.48, 0.09, 0.0)
-	n = afiche("chiquito", -2.75, 1.5, -4.074, FONDO, 0.32, 0.42, 0.03)
+	n = afiche("changas", -2.75, 1.5, -4.074, FONDO, 0.32, 0.42, 0.03)
 	_cinta(n, 0, 0.2, 0.1)
 	if carga:
 		await carga.paso(.174)

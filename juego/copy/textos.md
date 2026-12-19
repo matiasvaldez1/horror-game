@@ -3206,7 +3206,7 @@ Por la huella grande. Cuando sale uno cargado, me tiemblan los vidrios de la coc
 ### En la puerta de la FM
 
 `fm.nombre`
-Marta
+Norma
 
 `fm.saludo`
 Disculpá, ¿vos sos el de la estación? ¿El hijo de la Delia?
@@ -3245,7 +3245,7 @@ El otro día me llamó uno por la interferencia.
 A las cinco me voy a buscar al nene. Después queda la música grabada.
 
 `fm.detalle_b`
-Desde el teléfono de la cantera.
+Desde el teléfono del kiosco de la Elvira.
 Me gastó todas las monedas en contarme que allá se escucha bárbaro.
 
 ### Tito a la salida del club
@@ -5068,8 +5068,9 @@ SERGIO 89
 Caro y Lucas
 2004
 
-`afueras.cartel.chiquito_volve`
-CHIQUITO VOLVÉ
+`afueras.cartel.la_t`
+> Pintada en la garita: Talleres de Córdoba.
+VAMOS LA T
 
 `afueras.cartel.veloz`
 EL VELOZ DEL SUD
@@ -5433,7 +5434,7 @@ Los vecinos del Paraje El Tala juntan firmas desde marzo.
 
 CLASIFICADOS
 Vendo Falcon 81, papeles al día. O permuto.
-Se perdió perro negro, grande. Responde a Chiquito. 15-412-0631.
+Se hacen changas. Albañilería, cercos. Preguntar por Ramón.
 Remises El Tala, 24 hs. Viajes a la terminal.
 
 Alguien había arrancado la página del horóscopo.
@@ -5950,7 +5951,7 @@ Ruta 8, km 662  ·  El Tala, Córdoba
 Continuar
 
 `portada.ventana`
-MADRUGADA — Historias de ruta
+MADRUGADA — Ahora no
 
 `menu.episodio`
 Ahora no

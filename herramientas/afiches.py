@@ -766,14 +766,16 @@ def suspendido():
 	a.guardar()
 
 
-def chiquito():
-	a = Afiche("chiquito", 320, 420, "#e7e3d5", px=384, sol=0.06)
-	a.texto("SE PERDIÓ", 160, 52, 44, "#1f1f1f", fuente=MAQUINA, peso=0.8)
-	a.texto("CHIQUITO", 160, 95, 44, "#1f1f1f", fuente=MAQUINA, peso=0.8)
-	a.trama(60, 108, 200, 130, foto_perro, "#2a2a2a", "#e7e3d5", paso=3.2, contraste=1.1, ruido=0.15)
-	a.texto("Grande, negro. No muerde.\nSe llama Chiquito.\nRecompensa.", 160, 262, 17, "#2f2f2f", fuente=MAQUINA, interlinea=1.25)
+def changas():
+	a = Afiche("changas", 320, 420, "#e7e3d5", px=384, sol=0.06)
+	a.texto("SE HACEN", 160, 52, 44, "#1f1f1f", fuente=MAQUINA, peso=0.8)
+	a.texto("CHANGAS", 160, 95, 44, "#1f1f1f", fuente=MAQUINA, peso=0.8)
+	a.texto(
+		"Albañilería, pintura,\nalambrados y cercos.\nTrabajos en el campo.\nPrecios para jubilados.",
+		160, 160, 19, "#2f2f2f", fuente=MAQUINA, interlinea=1.3)
+	a.texto("Preguntar por Ramón", 160, 292, 17, "#2f2f2f", fuente=MAQUINA)
 	a.rect(0, 322, 320, 1.2, "#2f2f2f", 0.5)
-	tiras(a, "15-412-0631", 324, 96, "#2f2f2f", n=7, sueltas=(1, 4))
+	tiras(a, "15-418-2207", 324, 96, "#2f2f2f", n=7, sueltas=(1, 4))
 	recortar_tiras(a, 324, n=7, sueltas=(1, 4))
 	a.gastar(granos=180, pliegue=False, fotocopia=True)
 	a.guardar()
@@ -1356,7 +1358,7 @@ def foto_5():
 
 
 TODOS = [kilmes, fernet, manaus, playadita, marlburro, no_se_fia, bustamante, camionero, pampa, promo_cafe,
-	calendario, pulgas, patricios, callejeritos, suspendido, chiquito, se_busca, falcon, damas,
+	calendario, pulgas, patricios, callejeritos, suspendido, changas, se_busca, falcon, damas,
 	tele_canal, tele_pronostico, tele_buscan, foto_paredon, tele_portarretrato, tele_viernes, volante,
 	sobre_laboratorio, foto_1, foto_2, foto_3, foto_4, foto_5]
 

@@ -1254,7 +1254,7 @@ func _garita() -> void:
 	_letrero("pintada_aguante", fondo + Vector3(.6, 1.85, -.002), adentro)
 	_letrero("pintada_sergio", fondo + Vector3(-.1, 1.45, -.004), adentro)
 	_letrero("pintada_pareja", fondo + Vector3(.85, 1.2, -.003), adentro)
-	_letrero("pintada_chiquito", fondo + Vector3(-.5, .95, -.002), adentro)
+	_letrero("pintada_la_t", fondo + Vector3(-.5, .95, -.002), adentro)
 	g.action(self, fondo + Vector3(0, 1.45, -.15), Vector3(2.4, 1.2, .3), "af_pintadas", TEXTOS.af_pintadas[0])
 	# Horario de la empresa, pegado con cinta.
 	_letrero("horario_veloz", t * Vector3(1.0, 1.55, -.703), adentro)
@@ -1395,12 +1395,12 @@ func _pueblo() -> void:
 	_farol(Vector3(53.3, 0, 57.8), true)
 	_farol(Vector3(91.8, 0, 97.6), true, 1.0)
 	_farol(Vector3(53.3, 0, 97.8), false)
-	# El afiche de Chiquito, otra copia, en el poste del farol.
+	# El de las changas, otra copia, en el poste del farol.
 	var hoja := QuadMesh.new()
 	hoja.size = Vector2(.32, .42)
 	var papel := MeshInstance3D.new()
 	papel.mesh = hoja
-	papel.material_override = j.local._papel("chiquito")
+	papel.material_override = j.local._papel("changas")
 	papel.position = Vector3(53.3, 1.65, 57.69)
 	papel.rotation = Vector3(0, PI, .04)
 	papel.visibility_range_end = RANGO_LETRAS
