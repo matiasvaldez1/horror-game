@@ -57,10 +57,14 @@ func ejecutar():
 	verificar(a.filtro.mat.get_shader_parameter("imagen") == j.vista.get_texture(), "el revelado no lee la vista")
 	verificar(a.aire.conos.multimesh.instance_count >= 6, "conos de luz: %d" % a.aire.conos.multimesh.instance_count)
 	verificar(a.aire.bichos.multimesh.instance_count > 20, "motas: %d" % a.aire.bichos.multimesh.instance_count)
-	verificar(not a.aire.contraluz.shadow_enabled, "el foco de la capa proyecta sombra")
-	# Una sola luz propia, y con máscara: cualquier otra le pediría variantes nuevas a los materiales.
+	# Ninguna luz propia: una luz nueva le pide variantes a los materiales que toca, en pleno juego.
 	var propias: Array = a.aire.find_children("*", "Light3D", true, false)
-	verificar(propias == [a.aire.contraluz], "la capa suma luces: %s" % [propias])
+	verificar(propias.is_empty(), "la capa suma luces: %s" % [propias])
+	# El velo va en su capa de dibujo, que no es la de la culpa ni la del espejo de los charcos.
+	verificar(a.aire.velo.layers == 1 << (a.aire.CAPA_VELO - 1), "el velo cambió de capa: %d" % a.aire.velo.layers)
+	verificar(a.aire.CAPA_VELO != j.culpa.CAPA, "el velo comparte la capa de la culpa")
+	verificar(j.luces.cam_espejo.cull_mask & a.aire.velo.layers == 0, "el espejo de los charcos dibuja el velo")
+	verificar(j.nico.cam.cull_mask & a.aire.velo.layers != 0, "la cámara de Nico no dibuja el velo")
 	verificar(a.aire.conos.custom_aabb.has_volume(), "los conos no tienen su caja de recorte")
 	verificar(a.aire.bichos.custom_aabb.has_volume(), "las motas no tienen su caja de recorte")
 	verificar("sampler2D dura" not in a.filtro.mat.shader.code, "el revelado volvió a tener dos muestreadores")
@@ -118,10 +122,14 @@ func ejecutar():
 	)
 	a.elegir("")
 	j.ajustes.calidad("Media")
-	verificar(a.aire.velo.visible and a.aire.mat_velo.get_shader_parameter("pares") == 4, "Media sin la oclusión corta")
+	verificar(
+		a.aire.velo.visible and a.aire.mat_velo.get_shader_parameter("muestras") == 8, "Media sin la oclusión corta"
+	)
 	j.ajustes.calidad("Alta")
 	await cuadros(2)
-	verificar(a.aire.velo.visible and a.aire.mat_velo.get_shader_parameter("pares") == 8, "Alta sin la oclusión entera")
+	verificar(
+		a.aire.velo.visible and a.aire.mat_velo.get_shader_parameter("muestras") == 16, "Alta sin la oclusión entera"
+	)
 	verificar(j.vista.size == Vector2i(576, 324), "Alta con Sobrio: vista de %s" % j.vista.size)
 	verificar(a.filtro.mat.get_shader_parameter("modo") == 0, "Alta con Sobrio por el camino corto")
 
@@ -163,8 +171,11 @@ func ejecutar():
 	j.objetos.inspeccionar(true)
 	await create_timer(.8).timeout
 	verificar(borde.get_shader_parameter("fuerza") > .95, "mirar de cerca no sube el recorte")
-	verificar(a.aire.mat_velo.get_shader_parameter("foco") > .15, "mirar de cerca no apaga el fondo")
-	verificar(a.filtro.mat.get_shader_parameter("foco") > .9, "mirar de cerca no desenfoca el fondo")
+	# El fondo baja y se desenfoca, a la mitad de la primera versión: el shop se sigue leyendo detrás.
+	var fondo: float = a.aire.mat_velo.get_shader_parameter("foco")
+	verificar(fondo > .08 and fondo < .14, "mirar de cerca apaga el fondo en %.2f" % fondo)
+	var borroso: float = a.filtro.mat.get_shader_parameter("foco")
+	verificar(borroso > .4 and borroso < .6, "mirar de cerca desenfoca el fondo en %.2f" % borroso)
 	for n in j.edificio.find_children("*", "MeshInstance3D", true, false):
 		if n.material_overlay == borde:
 			verificar(false, "el recorte alcanza al escenario: " + str(n.name))
@@ -175,26 +186,69 @@ func ejecutar():
 	verificar(vestidas.call() == 0, "el recorte quedó puesto al soltar")
 	verificar(a.filtro.mat.get_shader_parameter("foco") < .05, "el desenfoque quedó puesto al soltar")
 
-	# Una persona enfrente y cerca recibe el contraluz, y solo ella: el foco no alumbra el escenario.
+	# Una persona enfrente y cerca recibe el contraluz, y solo ella: es una pasada sobre sus mallas.
 	j.nico.position = Vector3(-3.2, .02, -9.4)
 	j.nico.rotation.y = -PI / 2
 	j.nico.cam.rotation = Vector3.ZERO
 	j.gente.ubicar("mariana", Vector3(-1.2, 0, -9.4), PI / 2)
 	await create_timer(1.2).timeout
-	verificar(a.aire.contraluz.visible and a.aire.contraluz.light_energy > .5, "sin contraluz con Mariana a dos metros")
-	var capa: int = a.aire.contraluz.light_cull_mask
-	var marcadas := 0
-	for n in j.gente.find_children("*", "GeometryInstance3D", true, false):
-		marcadas += int(n.layers & capa != 0)
-	verificar(marcadas > 0, "la gente no lleva la capa del contraluz")
-	for raiz in [j.edificio, j.playa]:
-		for n in raiz.find_children("*", "GeometryInstance3D", true, false):
-			if n.layers & capa != 0:
-				verificar(false, "el contraluz alcanza al escenario: " + str(n.name))
-				break
+	var contra: ShaderMaterial = a.aire.mat_contra
+	var con_canto := func(raiz: Node) -> int:
+		return (
+			raiz
+			. find_children("*", "MeshInstance3D", true, false)
+			. filter(func(n): return n.material_overlay == contra)
+			. size()
+		)
+	var mariana: Node3D = j.gente._actores["mariana"].raiz
+	verificar(con_canto.call(mariana) > 0, "sin contraluz con Mariana a dos metros")
+	verificar(
+		contra.get_shader_parameter("fuerza") > .3, "contraluz sin fuerza: %.2f" % contra.get_shader_parameter("fuerza")
+	)
+	verificar(con_canto.call(j.edificio) + con_canto.call(j.playa) == 0, "el contraluz alcanza al escenario")
+	var capas_antes: int = mariana.find_children("*", "GeometryInstance3D", true, false)[0].layers
+	verificar(capas_antes & (1 << (j.culpa.CAPA - 1)) == 0, "el contraluz mete a la gente en la capa de la culpa")
+	# La figura de la culpa no es del mundo: la capa de aspecto no la toca ni le cambia las capas.
+	j.gente.solo_capa("mariana", j.culpa.CAPA)
+	await create_timer(.6).timeout
+	verificar(con_canto.call(mariana) == 0, "el contraluz viste a la figura de la culpa")
+	for n in mariana.find_children("*", "GeometryInstance3D", true, false):
+		if n.layers != 1 << (j.culpa.CAPA - 1):
+			verificar(false, "la capa de aspecto le cambió las capas a la figura de la culpa: %d" % n.layers)
+			break
+	j.gente.solo_capa("mariana", 0)
+	await create_timer(1.2).timeout
+	verificar(con_canto.call(mariana) > 0, "el contraluz no vuelve cuando deja de ser la figura de la culpa")
+	# Sin corriente no hay lámpara que lo explique: se apaga solo.
+	j.corriente.cortar("pueblo")
+	await create_timer(1.6).timeout
+	verificar(contra.get_shader_parameter("fuerza") < .05 or con_canto.call(mariana) == 0, "contraluz en el apagón")
+	j.corriente.volver()
+	await create_timer(1.6).timeout
 	j.gente.ocultar("mariana")
 	await create_timer(1.2).timeout
-	verificar(not a.aire.contraluz.visible, "el contraluz quedó prendido sin nadie")
+	verificar(con_canto.call(mariana) == 0, "el contraluz quedó puesto sin nadie")
+
+	# El perfil del equipo dice qué se prende: en Mínima, ni velo ni conos ni desenfoque, y la vista del perfil.
+	var e = j.ajustes.equipo
+	j.ajustes.valores.automatica = true
+	e.decidir({"perfil": "Mínima", "fps": 30, "ms": {"Mínima": 30.0}})
+	await cuadros(2)
+	verificar(not a.perfil.desenfoque and a.perfil.corto and a.perfil.velo == 0, "Mínima: %s" % [a.perfil])
+	verificar(not a.aire.velo.visible and not a.aire.conos.visible, "Mínima dejó prendido el velo o los conos")
+	verificar(j.vista.size == Vector2i(346, 194), "Mínima: vista de %s" % j.vista.size)
+	verificar(a.filtro.mat.get_shader_parameter("interna") == Vector2(346, 194), "Mínima: revelado a otra medida")
+	verificar(a.filtro.mat.get_shader_parameter("modo") == Aspecto.MODO_CORTO, "Mínima con Sobrio sin el camino corto")
+	j.objetos.agarrar(mate)
+	j.objetos.inspeccionar(true)
+	await create_timer(.8).timeout
+	verificar(is_zero_approx(a.filtro.mat.get_shader_parameter("foco")), "Mínima desenfoca el fondo")
+	j.objetos.inspeccionar(false)
+	j.objetos.soltar()
+	e.decidir({"perfil": "Alta", "fps": 0, "ms": {"Alta": 3.0}})
+	await cuadros(2)
+	verificar(a.perfil.velo == 16 and a.aire.velo.visible, "volver a Alta no prende el velo")
+	verificar(j.vista.size == Vector2i(576, 324), "volver a Alta: vista de %s" % j.vista.size)
 
 	print(
 		"aspecto: %d conos, %d motas" % [a.aire.conos.multimesh.instance_count, a.aire.bichos.multimesh.instance_count]

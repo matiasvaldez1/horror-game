@@ -32,19 +32,15 @@ const Copy = preload("res://copy.gd")
 ##
 ## Para otra capa (aspecto.gd y lo que venga):
 ##   - leer lo decidido: `j.ajustes.equipo.vigente()` devuelve el perfil completo, con lo elegido a mano
-##     encima. Una capa suma sus propias claves a cada entrada de PERFILES (por ejemplo
-##     `"aspecto": {"velo": false}`) y las lee de ahí;
+##     encima. Una capa suma sus propias claves a cada entrada de PERFILES (la de aspecto.gd es
+##     `"aspecto": {...}`) y las lee de ahí;
 ##   - achicar la vista: `j.ajustes.equipo.factor("aspecto", 5. / 6., 216. / 324.)` en vez de escribir
 ##     `j.vista.size` (el tercer número es el piso de esa capa). La vista sale de RESOLUCION x escala del
 ##     perfil x resolución dinámica x factores, nunca por debajo de ESCALA_MINIMA;
 ##   - enterarse del tamaño: la señal `vista_cambiada(tamano)` avisa cada vez que cambia (también cuando
 ##     la mueve la resolución dinámica), para un filtro que necesite los píxeles de la vista.
-## En aspecto.gd son dos cambios (probados juntos con prueba_aspecto y prueba_equipo): en calidad(), las
-## tres líneas que calculan `escala` y escriben `j.vista.size` pasan a ser
-##   `j.ajustes.equipo.factor("aspecto", float(l.escala), ALTO_MINIMO / 324.)`
-## y en montar(), después de `filtro.montar(...)`:
-##   `j.ajustes.equipo.vista_cambiada.connect(func(t: Vector2i): filtro.poner({"interna": Vector2(t)}))`
-## Sin eso el look pisa la vista que eligió el equipo y prueba_equipo y prueba_aspecto lo avisan.
+## aspecto.gd hace las tres cosas. La cadena es una sola: aplicar() → turno.aplicar_calidad() →
+## luces.calidad() → aspecto.calidad(), que lee `vigente().aspecto` y pide su factor.
 ##
 ## Pruebas: un diccionario en la meta `tn_equipo` del árbol simula el equipo (`placa`, `fabricante`,
 ## `procesador`, `nucleos`, `memoria_mb`) y prende lo que una prueba con --script no hace sola (`medir`:
@@ -67,12 +63,46 @@ const AUTO := "auto"
 ## de cuadros (0, sin tope) y `dinamica`, si la resolución dinámica viene prendida. `ahorra` es lo menos
 ## que puede costar frente al perfil de arriba cuando se sabe (Media dibuja lo mismo que Alta, con menos
 ## suavizado y sin espejo): la medición lo usa para no probar un perfil que no puede pasar o no puede fallar.
+##
+## `aspecto` es lo que la capa de aspecto (aspecto.gd) prende en ese perfil: `velo`, las muestras de la
+## oclusión (0: sin velo, o sea sin oclusión, mugre ni bruma); `aire`, los conos de luz y las motas;
+## `desenfoque`, el fondo fuera de foco al mirar algo de cerca (trece lecturas por píxel de la ventana);
+## `corto`, el look Sobrio por su camino de una sola lectura. El look y la intensidad los elige quien
+## juega y no se tocan: acá va con qué se arman.
 const PERFILES := {
-	"Alta": {"calidad": "Alta", "fps": 0, "dinamica": false},
-	"Media": {"calidad": "Media", "fps": 60, "dinamica": false, "ahorra": .75},
-	"Baja": {"calidad": "Baja", "fps": 60, "dinamica": true},
+	"Alta":
+	{
+		"calidad": "Alta",
+		"fps": 0,
+		"dinamica": false,
+		"aspecto": {"velo": 16, "aire": true, "desenfoque": true, "corto": false}
+	},
+	"Media":
+	{
+		"calidad": "Media",
+		"fps": 60,
+		"dinamica": false,
+		"ahorra": .75,
+		"aspecto": {"velo": 8, "aire": true, "desenfoque": true, "corto": false}
+	},
+	"Baja":
+	{
+		"calidad": "Baja",
+		"fps": 60,
+		"dinamica": true,
+		"aspecto": {"velo": 0, "aire": false, "desenfoque": true, "corto": true}
+	},
 	"Mínima":
-	{"calidad": "Baja", "escala": .6, "lluvia": .3, "pasto": .2, "distancia": .45, "fps": 60, "dinamica": true},
+	{
+		"calidad": "Baja",
+		"escala": .6,
+		"lluvia": .3,
+		"pasto": .2,
+		"distancia": .45,
+		"fps": 60,
+		"dinamica": true,
+		"aspecto": {"velo": 0, "aire": false, "desenfoque": false, "corto": true}
+	},
 }
 ## Lo que se puede elegir a mano en cada fila de la ficha.
 const OPCIONES := {
@@ -194,6 +224,8 @@ var _limite := 0
 var _previo := {}
 var _avisado := Vector2i.ZERO
 var _periodo := 0.0
+## El perfil que la medición está probando ("" fuera de ella).
+var _probando := ""
 
 
 func montar(ajustes) -> void:
@@ -471,6 +503,9 @@ func inicial(v: Dictionary) -> void:
 
 ## El nombre del perfil en uso: el del equipo si la calidad está en automática, o el de la calidad a mano.
 func perfil() -> String:
+	# Midiendo, rige el perfil que se prueba: las capas (aspecto.gd) prenden lo de ese perfil.
+	if _probando != "":
+		return _probando
 	var v: Dictionary = a.valores
 	var p: String = datos.get("perfil", "")
 	# Si algo forzó otra calidad sin guardar (ajustes.calidad(), las mediciones), manda la calidad.
@@ -542,6 +577,9 @@ func factor(nombre: String, f: float, piso := 0.0) -> void:
 		factores.erase(nombre)
 	else:
 		factores[nombre] = [f, piso]
+	# Midiendo, la vista es la del perfil que se prueba: el factor queda anotado para después.
+	if midiendo:
+		return
 	if a:
 		_vigente = vigente()
 	_poner_vista()
@@ -717,6 +755,7 @@ func _abrir_banco(carga) -> void:
 
 
 func _cerrar_banco() -> void:
+	_probando = ""
 	_banco.queue_free()
 	_banco = null
 	j.vista.render_target_update_mode = _previo.modo
@@ -761,6 +800,7 @@ func _medir_perfil(nombre: String) -> float:
 	if Time.get_ticks_usec() > _limite:
 		return -1.0
 	var p := completo(nombre)
+	_probando = nombre
 	# turno.aplicar_calidad les pasa a las luces la calidad guardada.
 	a.valores.calidad = p.calidad
 	j.aplicar_calidad([p.msaa, maxf(p.escala, ESCALA_MINIMA), p.sombras, p.lluvia, p.pasto, p.distancia])

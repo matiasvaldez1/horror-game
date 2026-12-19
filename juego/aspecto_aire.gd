@@ -1,7 +1,7 @@
 extends Node3D
 ## El aire de la capa de aspecto: lo que hay entre la cámara y las cosas.
 ##   - Velo: un cuadrilátero de pantalla completa que lee la profundidad. Oscurece los rincones y el
-##     contacto de las cosas con el piso (oclusión de pares de muestras opuestas, en dos escalas),
+##     contacto de las cosas con el piso (oclusión contra la normal, con las muestras en espiral),
 ##     ensucia lo que tiene cerca (manchones, chorreaduras, la franja del zócalo y la de abajo del
 ##     cielorraso, por posición de mundo), tiende una bruma baja sobre el campo de noche y polvo dorado
 ##     con sol bajo, y baja el fondo cuando Nico mira de cerca lo que tiene en la mano. Una sola pasada
@@ -14,10 +14,14 @@ extends Node3D
 ##   - Recorte: lo que Nico tiene en la mano lleva encima una pasada aditiva (`material_overlay`) con una
 ##     luz principal de costado y un canto encendido del lado contrario. No es una luz: no alumbra el
 ##     brazo ni el mostrador y no le pide a ningún material una variante nueva.
-##   - Contraluz: un foco detrás y al costado de la persona que Nico tiene enfrente, del color contrario
-##     al del lugar. Solo alumbra a la gente (capa CAPA_GENTE): les roza el hombro, el pelo y el flanco.
-## Todo cuelga de este nodo. Con la calidad Baja no hay velo, conos ni bichos; el recorte y el contraluz
-## quedan, que no cuestan una pasada.
+##   - Contraluz: la persona que Nico tiene enfrente lleva la misma pasada de canto, del color contrario
+##     al del lugar y de un solo lado: le roza el hombro, el pelo y el flanco. Tampoco es una luz (lo
+##     fue: la primera vez que tocaba a alguien, cada material suyo compilaba una variante en pleno
+##     juego) y no usa ninguna capa de dibujo. Solo donde hay una lámpara o sol que la explique, nunca
+##     sobre la figura de la culpa ni sobre Julián en la persecución.
+## Todo cuelga de este nodo. Qué se prende lo dice el perfil del equipo (aspecto.gd: `perfil`): sin
+## velo no hay oclusión, mugre ni bruma; sin aire no hay conos ni bichos. El recorte y el contraluz
+## quedan siempre, que no cuestan una pasada de pantalla.
 
 const VELO := """shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
@@ -26,7 +30,7 @@ uniform sampler2D manto : filter_linear_mipmap, repeat_enable;
 uniform vec2 vista_px = vec2(576.0, 324.0);
 uniform float oclusion = 0.0;
 uniform float radio = 0.5;
-uniform int pares = 8;
+uniform int muestras = 16;
 uniform float mugre = 0.0;
 // Altura del piso y del cielorraso donde está la cámara, y cuánto de adentro tiene el lugar.
 uniform vec3 cuarto = vec3(0.0, 1000.0, 0.0);
@@ -40,6 +44,8 @@ uniform vec2 foco_desde = vec2(0.8, 1.7);
 // Dónde está, en el espacio de la cámara, lo que se mira de cerca (w: cuánto pesa la caída radial).
 uniform vec4 foco_en = vec4(0.0, 0.0, -0.6, 0.0);
 uniform float ver = 0.0;
+// Cuánto oscurece la oclusión media de las muestras (un rincón cerrado da alrededor de 0,3).
+const float GANANCIA = 2.5;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
@@ -63,43 +69,52 @@ void fragment() {
 	float lejos = -p.z;
 	float sombra = 0.0;
 	if (oclusion > 0.0 && lejos < 30.0) {
-		// Pares de muestras opuestas. Sobre un plano, visto con el ángulo que sea, las dos mitades de
-		// un par se cancelan: no hace falta la normal y una pared lisa nunca se ensucia sola. Lo que
-		// queda es lo que se cierra sobre el punto: un rincón, un zócalo, el pie de una cosa.
-		// Dos escalas: dos pares cortos en diagonal marcan el contacto, y el resto, largos y repartidos
-		// en abanico, el rincón del cuarto, el alero y lo que queda debajo de un mueble (la luz de
-		// relleno que ahí no llega). Las direcciones son fijas: girarlas por píxel (en trama de 4x4 o
-		// en damero) se probó y a 576x324 deja la pared lisa tramada.
-		vec3 v = -normalize(p);
+		// La normal sale de la profundidad de los cuatro vecinos, tomando de cada eje el lado que menos
+		// salta: en el canto de una cosa no se mezcla con lo que hay detrás.
+		vec2 paso = 1.0 / VIEWPORT_SIZE;
+		vec3 iz = punto(uv - vec2(paso.x, 0.0), k);
+		vec3 de = punto(uv + vec2(paso.x, 0.0), k);
+		vec3 ab = punto(uv - vec2(0.0, paso.y), k);
+		vec3 ar = punto(uv + vec2(0.0, paso.y), k);
+		vec3 dx = abs(iz.z - p.z) < abs(de.z - p.z) ? p - iz : de - p;
+		vec3 dy = abs(ab.z - p.z) < abs(ar.z - p.z) ? p - ab : ar - p;
+		vec3 n = normalize(cross(dx, dy));
+		n = dot(n, p) > 0.0 ? -n : n;
+		// Cada muestra se mide sola contra el plano del punto: lo que asoma por encima cierra (un rincón,
+		// un zócalo, el pie de una cosa) y una pared lisa, vista con el ángulo que sea, da cero. Van en
+		// espiral, cada una con su rumbo y su distancia, de un palmo (el contacto) a `radio * 2.7` (el
+		// rincón del cuarto, el alero, lo que queda debajo de un mueble), y las de cerca pesan más. Con
+		// pares opuestos en ocho rumbos fijos, una cosa fina dejaba su silueta repetida en cada rumbo y
+		// un par se anulaba entero cuando una de sus puntas caía fuera del mostrador: manchas claras de
+		// canto duro. Girar las muestras por píxel (en trama de 4x4 o en damero) se probó y a 576x324
+		// deja la pared lisa tramada: la espiral es fija.
 		float escala = abs(PROJECTION_MATRIX[1][1]) * 0.5 / lejos;
-		float corta = 0.0;
-		float larga = 0.0;
-		float largos = float(pares - 2);
+		float cierra = 0.0;
+		float sabido = 0.0;
+		float todo = 0.0;
 		for (int i = 0; i < 16; i++) {
-			if (i >= pares) {
+			if (i >= muestras) {
 				break;
 			}
-			bool ancho = i >= 2;
-			float metros = ancho ? radio * 2.7 : radio;
-			float r = min(metros * escala, ancho ? 0.2 : 0.11);
-			float a = ancho ? (float(i - 2) + 0.5) * 3.14159265 / largos : (float(i) + 0.5) * 1.5707963;
-			vec2 o = vec2(cos(a) * VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, sin(a)) * r;
-			vec3 qa = punto(uv + o, k) - p;
-			vec3 qb = punto(uv - o, k) - p;
-			float la = dot(qa, qa);
-			float lb = dot(qb, qb);
-			float ca = dot(qa, v) * inversesqrt(la + 0.000001);
-			float cb = dot(qb, v) * inversesqrt(lb + 0.000001);
-			// Una muestra que cae lejos (otro objeto, el fondo) anula el par.
+			float t = (float(i) + 0.5) / float(muestras);
+			float metros = radio * mix(0.45, 2.7, t);
+			float r = min(metros * escala, mix(0.11, 0.2, t));
+			float a = float(i) * 2.3999632;
+			vec3 q = punto(uv + vec2(cos(a) * VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, sin(a)) * r, k) - p;
+			float l = dot(q, q);
 			float tope = metros * metros;
-			float vale = (1.0 - smoothstep(tope * 0.7, tope * 2.4, la)) * (1.0 - smoothstep(tope * 0.7, tope * 2.4, lb));
+			float cerca = 1.0 - smoothstep(tope * 0.7, tope * 2.4, l);
+			float peso = mix(1.6, 0.55, t);
 			// De lejos el radio no llega a dos píxeles y las muestras caerían sobre el mismo.
-			vale *= smoothstep(1.5, 4.0, r * VIEWPORT_SIZE.y);
-			float cierra = max(ca + cb - 0.05, 0.0) * vale;
-			corta += ancho ? 0.0 : cierra;
-			larga += ancho ? cierra : 0.0;
+			float vale = smoothstep(1.5, 4.0, r * VIEWPORT_SIZE.y);
+			cierra += max(dot(q, n) * inversesqrt(l + 0.000001) - 0.06, 0.0) * cerca * vale * peso;
+			// Una muestra que cae lejos y detrás (el piso más allá del mostrador, el fondo) es aire
+			// abierto y cuenta como tal. Una que cae lejos y delante (lo que se tiene en la mano, una
+			// columna) tapa lo que había que medir: no se sabe, y no cuenta ni a favor ni en contra.
+			sabido += peso * (q.z > 0.0 ? cerca : 1.0);
+			todo += peso;
 		}
-		sombra = clamp((corta * 0.95 + larga * 0.92 / largos) * oclusion, 0.0, 0.6) * (1.0 - smoothstep(14.0, 30.0, lejos));
+		sombra = clamp(cierra / max(sabido, todo * 0.4) * GANANCIA * oclusion, 0.0, 0.6) * (1.0 - smoothstep(14.0, 30.0, lejos));
 	}
 	vec3 ojo = INV_VIEW_MATRIX[3].xyz;
 	vec3 mundo = (INV_VIEW_MATRIX * vec4(p, 1.0)).xyz;
@@ -245,10 +260,19 @@ const ALTO_FAROL := 1.9
 ## Cada cuánto se copian la energía y el color de las luces a los conos, y se mide el cuarto.
 const SEGUIR := .2
 const BICHOS_POR_FAROL := 9
-## Capa de render que se le suma a las mallas de la gente para que el contraluz no toque nada más.
-const CAPA_GENTE := 9
+## Capa de dibujo del velo, y solo de él (la 9 es de la culpa, la 11 del espejo de los charcos y de la 13
+## a la 20 son de las caras y de los cuartos). Las cámaras la traen de fábrica; la del espejo, que solo
+## dibuja su capa, no: el velo no se cuela en el reflejo aunque la vista baje a su misma medida.
+const CAPA_VELO := 10
 ## Hasta qué distancia de la cámara una persona recibe contraluz, y desde dónde empieza a perderlo.
 const CONTRALUZ := Vector2(3.5, 6.)
+## De dónde viene el contraluz, en el espacio de la cámara: el canto queda del lado contrario y arriba.
+const LLAVE_GENTE := Vector3(.8, .3, .5)
+## Cuánto baja el fondo al mirar de cerca lo que se tiene en la mano, y detrás de quien habla.
+const FONDO := .11
+const FONDO_CHARLA := .12
+## Lo que queda del recorte donde no hay una lámpara ni sol que lo explique (el apagón, el monte).
+const RECORTE_A_OSCURAS := .3
 const POLVO_POR_TUBO := 7
 ## El alumbrado de la calle es de sodio: los conos de las luces cálidas tiran a este color.
 const SODIO := Color(1., .6, .22)
@@ -265,7 +289,8 @@ var mat_cono := ShaderMaterial.new()
 var bichos := MultiMeshInstance3D.new()
 var mat_bicho := ShaderMaterial.new()
 var mat_borde := ShaderMaterial.new()
-var contraluz := SpotLight3D.new()
+## El canto de la persona de enfrente: el mismo sombreador del recorte, con sus propios valores.
+var mat_contra := ShaderMaterial.new()
 ## Cada fuente de aire iluminado: su nodo, su luz, su cono y sus motas.
 var _faroles: Array[Dictionary] = []
 ## Las lámparas fijas del mundo: la más cercana a la cámara da el rumbo de la luz principal del recorte.
@@ -284,6 +309,13 @@ var _charla := 0.
 var _persona: Node3D
 var _fuerza_persona := 0.
 var _t_marca := 0.
+## La persona que lleva puesta la pasada de contraluz.
+var _vestida: Node3D
+## Cuánta luz de lugar hay donde está la cámara (una lámpara cerca o el sol), de 0 a 1.
+var _luz_lugar := 1.
+var _hay_luz := true
+## Lo que el perfil del equipo deja prendido de los conos y las motas.
+var con_aire := true
 var _piso := 0.
 var _techo := 1000.
 var _techo_visto := 1000.
@@ -308,17 +340,9 @@ func montar(juego) -> void:
 	_armar_velo(manto)
 	_armar_faroles(manto)
 	mat_borde.shader = sombreador(BORDE)
-	contraluz.name = "Contraluz"
-	contraluz.spot_range = 4.4
-	contraluz.spot_angle = 50.
-	contraluz.spot_attenuation = .7
-	contraluz.light_cull_mask = 1 << (CAPA_GENTE - 1)
-	contraluz.light_energy = 0.
-	contraluz.light_specular = .2
-	contraluz.shadow_enabled = false
-	contraluz.visible = false
-	contraluz.set_meta("sombra", false)
-	add_child(contraluz)
+	mat_contra.shader = sombreador(BORDE)
+	mat_contra.set_shader_parameter("llave", LLAVE_GENTE.normalized())
+	mat_contra.set_shader_parameter("color_llave", Color.BLACK)
 	for l in j.mundo.find_children("*", "OmniLight3D", true, false):
 		_lamparas.append(l)
 	_muestra.name = "MuestraRecorte"
@@ -354,6 +378,7 @@ func _armar_velo(manto: Texture2D) -> void:
 	velo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	velo.extra_cull_margin = 16384.
 	velo.ignore_occlusion_culling = true
+	velo.layers = 1 << (CAPA_VELO - 1)
 	add_child(velo)
 
 
@@ -476,16 +501,17 @@ func _con_mota(caja: AABB, p: Vector3, primera: bool) -> AABB:
 	return c if primera else caja.merge(c)
 
 
-## Aplica la calidad: «bajo» saca el velo, los conos y las motas; «medio» deja la oclusión con la mitad
-## de las muestras. El recorte y el contraluz quedan siempre.
-func calidad(nivel: String) -> void:
-	activo = nivel != "bajo"
+## Lo que el perfil del equipo deja prendido: `puntos` son las muestras de la oclusión (0 saca el velo
+## entero: oclusión, mugre y bruma) y `aire`, los conos y las motas. El recorte y el contraluz quedan siempre.
+func calidad(puntos: int, aire: bool) -> void:
+	activo = puntos > 0
+	con_aire = aire
 	velo.visible = activo
-	# Ocho pares de muestras en Alta (dos cortos y seis largos) y cuatro en Media (dos y dos).
-	mat_velo.set_shader_parameter("pares", 8 if nivel == "alto" else 4)
-	if not activo:
+	mat_velo.set_shader_parameter("muestras", clampi(puntos, 1, 16))
+	if not con_aire:
 		conos.visible = false
 		bichos.visible = false
+	_t = 0.
 
 
 ## `m`: el momento que calcula aspecto.gd (noche, lluvia, adentro, lo que hay en la mano y los colores).
@@ -502,8 +528,9 @@ func paso(dt: float, m: Dictionary) -> void:
 	if _t <= 0.:
 		_t = SEGUIR
 		_medir_cuarto(m, cam)
-		if activo:
+		if con_aire:
 			_seguir(m)
+	_luz_lugar = move_toward(_luz_lugar, 1. if _hay_luz else 0., dt * 2.)
 	if not activo:
 		return
 	mat_velo.set_shader_parameter("vista_px", Vector2(j.vista.size))
@@ -516,7 +543,8 @@ func paso(dt: float, m: Dictionary) -> void:
 	var niebla: float = m.noche * lerpf(.06, .11, m.humedad)
 	var polvo: float = m.tarde * (1. - m.noche) * (1. - m.humedad) * .034
 	var seco: float = polvo / maxf(niebla + polvo, .0001)
-	mat_velo.set_shader_parameter("bruma", afuera * (niebla + polvo) * fuerza_bruma)
+	# Con la niebla del día ya espesa (el jueves, el apagón), los bancos de la capa se retiran.
+	mat_velo.set_shader_parameter("bruma", afuera * (niebla * m.bruma + polvo) * fuerza_bruma)
 	mat_velo.set_shader_parameter("color_bruma", m.color_bruma)
 	mat_velo.set_shader_parameter("espesor", lerpf(.7, 2.6, seco))
 	mat_velo.set_shader_parameter("claro", Vector4(0., -8., lerpf(13., -2., seco), lerpf(34., -1., seco)))
@@ -528,7 +556,7 @@ func paso(dt: float, m: Dictionary) -> void:
 	# quien habla. Que alguien pase cerca no le cambia el brillo al mundo.
 	if _foco > .01:
 		var en: Vector3 = cam.global_transform.affine_inverse() * _donde_mano(cam)
-		mat_velo.set_shader_parameter("foco", _foco * .22)
+		mat_velo.set_shader_parameter("foco", _foco * FONDO)
 		mat_velo.set_shader_parameter("foco_desde", Vector2(.8, 1.7))
 		mat_velo.set_shader_parameter("foco_en", Vector4(en.x, en.y, minf(en.z, -.2), 1.))
 	else:
@@ -536,7 +564,7 @@ func paso(dt: float, m: Dictionary) -> void:
 		var charla = j.get("conversacion")
 		if charla and charla.actor != "" and j.gente.has_method("posicion"):
 			lejos = cam.global_position.distance_to(j.gente.posicion(charla.actor) + Vector3.UP * 1.35)
-		mat_velo.set_shader_parameter("foco", _charla * .12 * m.noche)
+		mat_velo.set_shader_parameter("foco", _charla * FONDO_CHARLA * m.noche)
 		mat_velo.set_shader_parameter("foco_desde", Vector2(lejos + .7, lejos + 3.5))
 		mat_velo.set_shader_parameter("foco_en", Vector4(0., 0., -1., 0.))
 
@@ -550,10 +578,10 @@ func _calentar(cam: Camera3D) -> void:
 		return
 	_cargando = cargando
 	_muestra.visible = cargando
-	var margen := 16384. if cargando and activo else 0.
+	var margen := 16384. if cargando and con_aire else 0.
 	conos.extra_cull_margin = margen
 	bichos.extra_cull_margin = margen
-	if activo:
+	if con_aire:
 		_t = 0.
 
 
@@ -620,6 +648,7 @@ func _medir_cuarto(m: Dictionary, cam: Camera3D) -> void:
 		if d < cerca and d < l.omni_range:
 			cerca = d
 			mejor = l
+	_hay_luz = mejor != null or m.sol != Vector3.ZERO
 	if mejor:
 		_llave_mundo = (mejor.global_position - (ojo - cam.global_basis.z * .6)).normalized()
 		_color_llave = mejor.light_color.lerp(Color.WHITE, .35)
@@ -666,7 +695,8 @@ func _recortar(dt: float, m: Dictionary, cam: Camera3D) -> void:
 			llave.x = -.4 if llave.x <= 0. else .4
 		llave.z = maxf(llave.z, .15)
 	mat_borde.set_shader_parameter("llave", llave.normalized())
-	mat_borde.set_shader_parameter("fuerza", _recorte)
+	# A oscuras el canto no tiene de dónde salir: queda apenas, para que la mano no se pierda.
+	mat_borde.set_shader_parameter("fuerza", _recorte * lerpf(RECORTE_A_OSCURAS, 1., _luz_lugar))
 	mat_borde.set_shader_parameter("color_canto", m.color_recorte)
 	mat_borde.set_shader_parameter("color_llave", _color_llave)
 	var en := cam.unproject_position(_donde_mano(cam)) / Vector2(j.vista.size)
@@ -688,14 +718,17 @@ func _traslucida(n: MeshInstance3D) -> bool:
 	return mat is BaseMaterial3D and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 
 
-## Contraluz: busca a quien Nico tiene enfrente y cerca, y le pone un foco atrás, alto y al costado.
+## Contraluz: busca a quien Nico tiene enfrente y cerca y le pone la pasada de canto, de un solo lado.
 func _contraluz(dt: float, m: Dictionary, cam: Camera3D) -> void:
 	var mejor: Node3D = null
 	var peso := 0.
-	if j.gente:
+	# Sin una luz de lugar que lo explique no hay contraluz (el apagón, el monte de noche), y en la
+	# persecución Julián es una silueta detrás de su linterna.
+	var sigilo = j.get("persecucion")
+	if j.gente and _hay_luz and not (sigilo and sigilo.get("activa")):
 		var ojo := cam.global_position
 		for n in j.gente.get_children():
-			if not (n is Node3D and n.is_visible_in_tree()):
+			if not (n is Node3D and n.is_visible_in_tree()) or not _del_mundo(n):
 				continue
 			var hacia: Vector3 = n.global_position + Vector3.UP * 1.3 - ojo
 			var lejos := hacia.length()
@@ -711,28 +744,41 @@ func _contraluz(dt: float, m: Dictionary, cam: Camera3D) -> void:
 	elif mejor != null:
 		_persona = mejor
 	_fuerza_persona = move_toward(_fuerza_persona, peso, dt * 2.5)
-	contraluz.visible = _fuerza_persona > .01 and is_instance_valid(_persona)
-	if not contraluz.visible:
+	if _fuerza_persona <= .01 or not is_instance_valid(_persona) or not _del_mundo(_persona):
+		_desvestir_persona()
 		if _fuerza_persona <= .01:
 			_persona = mejor
-			_t_marca = 0.
+		else:
+			_fuerza_persona = 0.
 		return
-	# personas.gd reasigna las capas de sus mallas al cambiarlas de habitación: se vuelven a marcar.
+	# Una persona arma y cambia piezas (lo que lleva en la mano, la variante mojada): se vuelve a vestir.
 	_t_marca -= dt
-	if _t_marca <= 0.:
+	if _vestida != _persona or _t_marca <= 0.:
+		if _vestida != _persona:
+			_desvestir_persona()
+		_vestida = _persona
 		_t_marca = .5
-		for n in _persona.find_children("*", "GeometryInstance3D", true, false):
-			n.layers |= 1 << (CAPA_GENTE - 1)
-	var pecho: Vector3 = _persona.global_position + Vector3.UP * 1.35
-	var desde: Vector3 = cam.global_position - pecho
-	desde.y = 0.
-	desde = desde.normalized()
-	# Atrás y a un costado, apuntando a la cadera: roza el hombro, el pelo y el canto de la cara, y
-	# baja por el flanco hasta las piernas. El frente queda con la luz del lugar.
-	var sitio: Vector3 = pecho - desde * 1.4 + desde.cross(Vector3.UP) * 1. + Vector3.UP * .75
-	contraluz.look_at_from_position(sitio, _persona.global_position + Vector3.UP * .95)
-	contraluz.light_color = m.color_recorte
-	contraluz.light_energy = _fuerza_persona * lerpf(1.2, 3.2, m.noche)
+		for n in _persona.find_children("*", "MeshInstance3D", true, false):
+			if n.material_overlay == null and not _traslucida(n):
+				n.material_overlay = mat_contra
+	mat_contra.set_shader_parameter("color_canto", m.color_recorte)
+	mat_contra.set_shader_parameter("fuerza", _fuerza_persona * _luz_lugar * lerpf(.5, .9, m.noche))
+
+
+func _desvestir_persona() -> void:
+	if is_instance_valid(_vestida):
+		for n in _vestida.find_children("*", "MeshInstance3D", true, false):
+			if n.material_overlay == mat_contra:
+				n.material_overlay = null
+	_vestida = null
+
+
+## Verdadero si a esta persona la dibuja cualquier cámara. La figura de la culpa vive en una capa que
+## solo tienen las cámaras de Nico (culpa.gd): la capa de aspecto no la toca.
+func _del_mundo(persona: Node3D) -> bool:
+	for n in persona.find_children("*", "GeometryInstance3D", true, false):
+		return n.layers & 1 != 0
+	return false
 
 
 func _manto() -> ImageTexture:

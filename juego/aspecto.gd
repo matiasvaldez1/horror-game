@@ -16,12 +16,15 @@ const Filtro = preload("res://aspecto_filtro.gd")
 ##            recortados, la estela del sensor, el ruido de ganancia y el peine al girar;
 ##   Consola  cinco sextos (480x270): píxel entero, tramado de 4x4 y cinco bits por canal.
 ## La barra «Intensidad del filtro» (`valores.filtro`, 0 a 100) escala el filtro final de los tres.
-## Sigue la calidad de Ajustes: en Baja no hay velo (oclusión, mugre, bruma), conos ni bichos, y Sobrio
-## va por el camino corto del revelado; quedan el recorte, el contraluz y la mugre del pueblo.
+## Sigue el perfil del equipo (equipo.gd: la clave `aspecto` de PERFILES, que sale de la calidad elegida
+## o de la automática): en Baja no hay velo (oclusión, mugre, bruma), conos ni bichos, y Sobrio va por el
+## camino corto del revelado; en Mínima tampoco hay desenfoque. Quedan el recorte, el contraluz y la
+## mugre del pueblo. La vista 3D es de equipo.gd: el look la achica con `equipo.factor()`.
 ##
 ## Ganchos en archivos ajenos, cada uno marcado con «gancho de aspecto.gd»:
 ##   turno.gd    _ready(): `preload("res://aspecto.gd").new().montar(self)`, antes de precalentar;
 ##   luces.gd    calidad(): `get_tree().call_group(&"aspecto", "calidad", nivel)`;
+##   equipo.gd   la clave `aspecto` de cada perfil;
 ##   ajustes.gd  la constante `Aspecto`, los valores `aspecto` y `filtro` en INICIAL, el selector y la
 ##               barra en montar() y las etiquetas de los looks en refrescar().
 ## La lista completa, con lo que la capa lee sin editar, está en docs/diseno/ASPECTO-4.0.md.
@@ -48,12 +51,24 @@ const POR_DEFECTO := "Sobrio"
 ## Valor de fábrica de la barra «Intensidad del filtro» (0 a 100). Con 100 el filtro final va con las
 ## intensidades de LOOKS tal cual; de fábrica va un escalón por debajo.
 const INTENSIDAD := 80
+## Cuánto del desenfoque del fondo se usa al mirar de cerca lo que se tiene en la mano (1 era la primera
+## versión: tapaba el shop; con la mitad se sigue leyendo detrás).
+const DESENFOQUE := .5
+## Con la niebla del día por encima de ESPESA.x veces la de siempre, los bancos de bruma de la capa se
+## retiran, hasta quedar en BRUMA_MINIMA desde ESPESA.y: la niebla del jueves y la del apagón ya tapan solas.
+const ESPESA := Vector2(1.3, 2.6)
+const BRUMA_MINIMA := .25
 ## Cuánta mugre lleva el revoque del pueblo (1 era la primera versión, que de día no se notaba).
 const FUERZA_PUEBLO := 1.25
+
+## Lo que la capa prende si el perfil del equipo no dice nada (equipo.gd: la clave `aspecto` de PERFILES).
+const PERFIL := {"velo": 16, "aire": true, "desenfoque": true, "corto": false}
 
 var j
 var look := POR_DEFECTO
 var nivel := "alto"
+## Lo que rige: PERFIL con lo del perfil del equipo encima.
+var perfil := PERFIL
 var armada := false
 var superficies: Superficies
 var aire: Aire
@@ -96,6 +111,8 @@ func montar(juego) -> void:
 	aire.montar(j)
 	filtro = Filtro.new()
 	filtro.montar(j.pantalla, j.vista)
+	# La vista la decide equipo.gd (perfil, escala a mano y resolución dinámica): el revelado la sigue.
+	j.ajustes.equipo.vista_cambiada.connect(func(t: Vector2i): filtro.poner({"interna": Vector2(t)}))
 	_calentar_revelado()
 	armada = true
 	calidad(j.luces.nivel if j.luces else "alto")
@@ -120,18 +137,21 @@ func calidad(n: String) -> void:
 	var pedido: String = _forzado if _forzado != "" else str(j.ajustes.valores.get("aspecto", POR_DEFECTO))
 	look = pedido if LOOKS.has(pedido) else POR_DEFECTO
 	var l: Dictionary = LOOKS[look]
-	# La vista de la calidad (turno.aplicar_calidad), achicada por el look.
-	var c: Array = j.ajustes.CALIDADES[j.ajustes.valores.calidad]
-	var escala := maxf(float(c[1]) * float(l.escala), ALTO_MINIMO / 324.)
-	j.vista.size = Vector2i((Vector2(576, 324) * escala).round())
+	# Qué se prende lo dice el perfil del equipo (equipo.gd: PERFILES): un equipo lento arranca sin velo,
+	# sin conos y con Sobrio por el camino corto. El look y la intensidad son de quien juega.
+	var equipo = j.ajustes.equipo
+	perfil = PERFIL.duplicate()
+	perfil.merge(equipo.vigente().get("aspecto", {}), true)
+	# La vista es de equipo.gd; el look la achica con un factor y un piso, sin escribirla.
+	equipo.factor("aspecto", float(l.escala), ALTO_MINIMO / 324.)
 	# La barra de Ajustes escala a la vez todas las intensidades del filtro final.
 	var k: float = clampf(float(j.ajustes.valores.get("filtro", INTENSIDAD)), 0., 100.) / 100.
 	_curva = l.curva * k
-	# En Baja, Sobrio va por el camino corto: una lectura por píxel de la ventana.
-	var modo: int = MODO_CORTO if nivel == "bajo" and l.modo == 0 else l.modo
+	# Con `corto`, Sobrio va por una lectura por píxel de la ventana.
+	var modo: int = MODO_CORTO if perfil.corto and l.modo == 0 else l.modo
 	filtro.poner({"modo": modo, "interna": Vector2(j.vista.size), "grano": l.grano * k, "vineta": l.vineta * k})
 	filtro.poner({"fuerza": l.color * k, "sangrado": l.get("sangrado", 0.) * k, "tramado": l.get("tramado", 0.) * k})
-	aire.calidad(nivel)
+	aire.calidad(int(perfil.velo), bool(perfil.aire))
 	superficies.fuerza(FUERZA_PUEBLO)
 
 
@@ -146,7 +166,8 @@ func _process(dt: float) -> void:
 		return
 	var m := momento(dt)
 	aire.paso(dt, m)
-	filtro.poner({"noche": m.noche, "tarde": m.tarde, "foco": aire._foco, "foco_en": aire.foco_uv})
+	var foco: float = aire._foco * DESENFOQUE if perfil.desenfoque else 0.
+	filtro.poner({"noche": m.noche, "tarde": m.tarde, "foco": foco, "foco_en": aire.foco_uv})
 	filtro.poner({"contraste": m.noche * _curva, "giro": _girar(dt)})
 	filtro.seguir_ajustes()
 
@@ -186,9 +207,14 @@ func momento(dt: float) -> Dictionary:
 	var lluvia: float = j.clima.intensidad
 	# La bruma devuelve algo más de luz que el aire del fondo: se lee como un banco pálido, no como más niebla.
 	var bruma := Color(.1, .14, .17)
+	var bancos := 1.
 	if _env:
 		var fondo: Color = (_env.fog_light_color * _env.fog_light_energy).lerp(_env.ambient_light_color * .5, .35)
 		bruma = fondo * lerpf(1.2, 1.35, _noche)
+		# Cuánto más espesa que la de siempre viene la niebla del día (desvio_luz.gd la multiplica por aspecto).
+		if j.luces:
+			var base: float = j.luces.ESTETICAS[j.luces.estilo].niebla * (.7 + .6 * lluvia) * lerpf(.9, 1.45, _noche)
+			bancos = lerpf(1., BRUMA_MINIMA, smoothstep(ESPESA.x, ESPESA.y, _env.fog_density / maxf(base, .0001)))
 	# Con sol bajo lo que flota es polvo, y devuelve el color del sol.
 	var hacia_sol := Vector3.ZERO
 	if _sol and _sol.visible and dia > .2:
@@ -206,6 +232,7 @@ func momento(dt: float) -> Dictionary:
 		"charla": charla != null and charla.activo,
 		"sol": hacia_sol,
 		"color_bruma": bruma,
+		"bruma": bancos,
 		# El recorte va del color contrario al del lugar: cálido bajo los tubos, frío bajo el sodio.
 		"color_recorte": Color("ffd2a0").lerp(Color("b9d6ff"), (1. - _adentro) * _noche),
 	}
