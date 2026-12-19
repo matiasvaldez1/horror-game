@@ -92,6 +92,8 @@ var carga: CanvasLayer
 var _reloj: Array = []
 ## Con true, una interfaz abierta (el Nokio) no frena a Nico: tick() sigue hasta el final.
 var sin_congelar := false
+## Piezas que fundió _fundir_quietos() y en cuántas mallas quedaron.
+var fundidas := Vector2i.ZERO
 
 
 func abrir_carga():
@@ -283,6 +285,7 @@ func _ready():
 		await carga.paso(.79)
 	_separar_habitaciones()
 	_acortar_letras()
+	_fundir_quietos()
 	if carga:
 		await carga.tramo(Copy.t("carga.luces"), .81)
 		await precalentar()
@@ -347,6 +350,23 @@ func _acortar_letras():
 		for n in raiz.find_children("*", "Label3D", true, false):
 			if n.visibility_range_end == 0.0:
 				n.visibility_range_end = maxf(n.font_size * n.pixel_size * n.global_basis.get_scale().y * 250.0, 4.0)
+
+
+## Con todo armado, las piezas lisas que quedaron sueltas en lo que no se anima se funden contenedor por
+## contenedor (taller.fundir_todo): cada una era una llamada de dibujo, otra en el mapa de sombras y otra
+## más por la segunda luz con sombra que la toque. Los rigs (gente, perro, animales, manos, vehículos)
+## no entran.
+func _fundir_quietos():
+	var deposito := Node3D.new()
+	deposito.name = "Retirados"
+	deposito.visible = false
+	deposito.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(deposito)
+	var raices: Array = [edificio, playa, local, tareas, mostrador, gomeria, mate, utileria, descanso, objetos, perro]
+	for id in ["generador", "pilar"]:
+		if cercania.sectores.has(id):
+			raices.append(cercania.sectores[id].raiz)
+	fundidas = g.fundir_todo(self, raices, deposito)
 
 
 func _se_mueve(n: Node, raiz: Node) -> bool:

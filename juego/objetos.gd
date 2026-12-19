@@ -1140,6 +1140,14 @@ func _vista_para(b: RigidBody3D) -> Node3D:
 		):
 			n.reparent(raiz, false)
 	b.set_meta(&"vista_mano", raiz)
+	# El color de la primera pieza, para los pedazos si se rompe: después las piezas lisas se funden en
+	# una malla (turno._fundir_quietos) y la primera ya no dice de qué color era el cuerpo.
+	var color := Color.WHITE
+	if raiz.get_child_count() > 0:
+		var primera := raiz.get_child(0)
+		if primera is MeshInstance3D and primera.material_override is BaseMaterial3D:
+			color = primera.material_override.albedo_color
+	b.set_meta(&"color", color)
 	return raiz
 
 
@@ -1232,7 +1240,8 @@ func romper(b: RigidBody3D):
 	b.collision_mask = 0
 	var r := .34 + _azar.randf() * .16
 	_charcos.append(g.ensuciar(Vector3(pos.x, 0, pos.z), Vector2(r, r), "#2d2a1f", "barro", _azar.randi(), 0.0, self))
-	var color: Color = _vista_para(b).get_child(0).material_override.albedo_color
+	_vista_para(b)
+	var color: Color = b.get_meta(&"color")
 	for i in 8:
 		var a := RigidBody3D.new()
 		a.collision_layer = 32

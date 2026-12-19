@@ -2,7 +2,7 @@ extends SceneTree
 ## De qué están hechas las llamadas de dibujo de una vista: cuántas son de la pasada visible y cuántas del
 ## mapa de sombras, y qué sistema pone cada superficie que entra en el cuadro. Con ventana:
 ##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy \
-##     --script res://medicion/perfil_dibujo.gd -- [--calidad Baja] [--csv <ruta>] [--solo <vista>,<vista>] [--detalle]
+##     --script res://medicion/perfil_dibujo.gd -- [--calidad Baja] [--csv <ruta>] [--solo <vista>,<vista>] [--detalle] [--sombras]
 ## Por vista anota lo que informa el servidor (llamadas visibles y de sombra, objetos, primitivas) y cuenta,
 ## por sistema (el script del antepasado más cercano que tenga uno), las superficies de las mallas visibles
 ## cuya caja toca el cono de la cámara, cuántas de esas proyectan sombra y cuántas proyectan a menos de
@@ -397,6 +397,27 @@ func anotar(nombre: String):
 		)
 	)
 	var calidad := str(j.ajustes.valores.get("calidad", "-"))
+	if "--sombras" in OS.get_cmdline_user_args():
+		# Cuánto pone cada luz con sombra: su mapa y la pasada de más de las mallas que toca con otra.
+		for l in j.mundo.find_children("*", "Light3D", true, false):
+			if not l.is_visible_in_tree() or not l.shadow_enabled:
+				continue
+			l.shadow_enabled = false
+			await cuadros(6)
+			var sin := RenderingServer.viewport_get_render_info(
+				rid,
+				RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+				RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
+			)
+			l.shadow_enabled = true
+			await cuadros(6)
+			print(
+				(
+					"      sin la sombra de %s (%s): %d llamadas visibles (%+d)"
+					% [l.name, l.get_class(), sin, sin - visibles / n]
+				)
+			)
+			filas.append([nombre, calidad, "(sin la sombra de %s)" % l.name, sin, "", "", ""])
 	filas.append([nombre, calidad, "(servidor: visibles)", "%.0f" % (visibles / n), "", "", ""])
 	filas.append([nombre, calidad, "(servidor: sombra)", "%.0f" % (sombra / n), "", "", ""])
 	filas.append([nombre, calidad, "(servidor: total del cuadro)", "%.0f" % (total / n), "", "", ""])
