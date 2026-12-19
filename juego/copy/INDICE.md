@@ -25,10 +25,10 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Las trancas
 
-- [`persecucion.accion.cerradura`](textos.md#L70) · [persecucion.gd L1480](../../juego/persecucion.gd#L1480)
-- [`persecucion.accion.pasador`](textos.md#L74) · [persecucion.gd L1482](../../juego/persecucion.gd#L1482)
-- [`persecucion.accion.alambre`](textos.md#L78) · [persecucion.gd L1483](../../juego/persecucion.gd#L1483)
-- [`persecucion.trabando`](textos.md#L82) · [persecucion.gd L406](../../juego/persecucion.gd#L406)
+- [`persecucion.accion.cerradura`](textos.md#L70) · [persecucion.gd L1483](../../juego/persecucion.gd#L1483)
+- [`persecucion.accion.pasador`](textos.md#L74) · [persecucion.gd L1485](../../juego/persecucion.gd#L1485)
+- [`persecucion.accion.alambre`](textos.md#L78) · [persecucion.gd L1486](../../juego/persecucion.gd#L1486)
+- [`persecucion.trabando`](textos.md#L82) · [persecucion.gd L409](../../juego/persecucion.gd#L409)
 
 ### Arena A · la estación
 
