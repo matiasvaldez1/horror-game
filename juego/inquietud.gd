@@ -135,6 +135,8 @@ func build(juego):
 		_transparentes.append(t.get_rid())
 	if j.afueras:
 		_transparentes.append(j.afueras._cuerpo.get_rid())
+		if j.afueras.relieve:
+			_transparentes.append(j.afueras.relieve.paredes.get_rid())
 	# Las cajas de las dos F-100 tampoco: lo que se mira es la camioneta misma.
 	_transparentes.append(_cuerpo.get_rid())
 	_transparentes.append(j.utileria._camioneta_cuerpo.get_rid())

@@ -28,6 +28,7 @@ extends Node3D
 ## la cola al viento; de noche las vacas se echan, las gallinas se guardan y los conejos cruzan más seguido. Los
 ## cimarrones, el zorro y la rama del campo sonoro también los oyen (y Chiquito con ellos).
 const Copy = preload("res://copy.gd")
+const Relieve = preload("res://relieve.gd")
 const Cercania = preload("res://cercania.gd")
 
 const SUELO := -.09
@@ -1444,7 +1445,8 @@ func _conejo_posible(p: Vector3) -> bool:
 	for r: Rect2 in SIN_CONEJOS:
 		if r.has_point(q):
 			return false
-	return j.afueras == null or j.afueras.dentro(p)
+	# Los conejos corren con la altura fija: no nacen en la loma.
+	return Relieve.altura(p.x, p.z) < .2 and (j.afueras == null or j.afueras.dentro(p))
 
 
 ## Uno (a veces dos) cruza adelante de Nico de un lado al otro del camino y se mete en el pasto.

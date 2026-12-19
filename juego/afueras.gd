@@ -2,6 +2,7 @@ extends Node3D
 const Copy = preload("res://copy.gd")
 const Fondo = preload("res://fondo.gd")
 const Tajamar = preload("res://tajamar.gd")
+const Relieve = preload("res://relieve.gd")
 ## Las afueras de la estación: el campo de enfrente, la ruta caminable, el camino de tierra y el
 ## Paraje El Tala, un caserío de pocas cuadras al sudeste. Todo es estático y va en lotes por celda:
 ## una malla por celda de 40 m (más el suelo, las luces y el pasto en MultiMesh), así el campo entero
@@ -125,6 +126,8 @@ var chacra
 var caserio
 ## La laguna con su muelle y la casilla de los pescadores, del otro lado de la tranquera (laguna.gd).
 var laguna
+## El relieve de la 4.1: los cerros, el lomo del oeste y el arroyo (relieve.gd). Sin él, null.
+var relieve
 var activo := true
 ## Para la prueba: fuerza el clímax sin tocar la historia.
 var _lotes := {}
@@ -245,6 +248,10 @@ func build(juego) -> void:
 	add_child(laguna)
 	laguna.montar(self)
 	_fondo()
+	if Relieve.activo:
+		relieve = Relieve.new()
+		add_child(relieve)
+		relieve.montar(self)
 	if j.carga:
 		await j.carga.paso(0.57)
 	_pasto_armar()
@@ -256,6 +263,8 @@ func build(juego) -> void:
 	_lluvia_armar()
 	_faro()
 	_abrir_playon()
+	if relieve:
+		relieve.abrir_portillo()
 
 
 # --- Lotes: cajas sueltas que terminan en una malla por celda ---
@@ -661,7 +670,7 @@ func _distancia_salida(pos: Vector3) -> float:
 
 ## Sólo se reduce el avance hacia afuera. Doblar y volver conservan la velocidad.
 func frenar_en_la_punta(pos: Vector3, v: Vector3) -> Vector3:
-	v = Tajamar.frenar(pos, v)
+	v = Relieve.frenar(pos, Tajamar.frenar(pos, v))
 	var falta := _distancia_salida(pos)
 	if falta < 6.0:
 		var tope := maxf(.18, (falta - .25) * 1.05)
@@ -2264,7 +2273,8 @@ void fragment() {
 			var h: float = z[2] * azar.randf_range(.55, 1.15)
 			var w := azar.randf_range(.6, 1.1)
 			var t := Transform3D(
-				Basis(Vector3.UP, azar.randf() * TAU).scaled(Vector3(w, h, w)), Vector3(p.x, -.08, p.y)
+				Basis(Vector3.UP, azar.randf() * TAU).scaled(Vector3(w, h, w)),
+				Vector3(p.x, Relieve.altura(p.x, p.y) - .08, p.y)
 			)
 			var tono := azar.randf_range(.75, 1.15)
 			var tinte := Color(tono * azar.randf_range(.95, 1.08), tono, tono * azar.randf_range(.85, 1.0))
@@ -2276,6 +2286,8 @@ void fragment() {
 						break
 				if choca:
 					continue
+			if Relieve.sin_pasto(p):
+				continue
 			por_celda[celda].append([t, tinte])
 	for celda in por_celda:
 		var lista: Array = por_celda[celda]
@@ -2407,7 +2419,7 @@ func dentro(p: Vector3) -> bool:
 	for r in CAMINABLE:
 		if r.has_point(q):
 			return true
-	return false
+	return relieve != null and relieve.dentro(q)
 
 
 ## Cuánto del alumbrado del pueblo llega a las paredes y al pasto: 1 con la red, 0 en el apagón. Lo llama

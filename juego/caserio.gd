@@ -10,6 +10,7 @@ extends Node3D
 ## docs/Rendimiento.md). Coordenadas del mundo: el norte es -Z y la ruta corre en Z = -23.
 const Copy = preload("res://copy.gd")
 const Tramos = preload("res://tramos.gd")
+const Relieve = preload("res://relieve.gd")
 
 ## La laguna con muelle (la arma la tanda C): al sur del pueblo, pasando el último alambrado, por la huella
 ## que sale de Los Talas. El monte la rodea y deja libre la boca del camino. Ver docs/diseno/GUION-3.0.md.
@@ -528,7 +529,7 @@ func _monte() -> void:
 				var h := azar.randf_range(1.0, 1.8) if mata else azar.randf_range(3.2, 5.4)
 				var r := azar.randf_range(.8, 1.4) if mata else azar.randf_range(1.8, 3.0)
 				var tono: Color = verdes[azar.randi_range(0, verdes.size() - 1)] * azar.randf_range(.88, 1.08)
-				var pie := Vector3(p.x, -.1, p.y)
+				var pie := Vector3(p.x, Relieve.altura(p.x, p.y) - .1, p.y)
 				var giro := Basis(Vector3.UP, azar.randf() * TAU)
 				if not mata:
 					var eje := Vector3(azar.randf_range(-1, 1), 0, azar.randf_range(-1, 1)).normalized()

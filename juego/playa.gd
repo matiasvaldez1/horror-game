@@ -1,5 +1,6 @@
 extends Node3D
 const Copy = preload("res://copy.gd")
+const Relieve = preload("res://relieve.gd")
 
 # Exterior. El norte es -Z y la vereda del shop termina en Z=-4.
 # Paleta YPN, calcada de la imagen de bandera de los años 2000: azul profundo, blanco y un filete amarillo.
@@ -633,8 +634,10 @@ func _campo() -> void:
 	for x in [-18, 18]:
 		for z in range(-17, 11, 3):
 			_pieza(self, Vector3(x, 0.689, z), Vector3(0.113, 1.51, 0.113), "#635741")
-		for y in [0.31, 0.74, 1.13]:
-			_tramo(self, Vector3(x, y, -17), Vector3(x, y, 10), 0.022, METAL)
+		# El del oeste se abre en el portillo del lomo (relieve.gd).
+		for hilo in Relieve.hilos(x):
+			for y in [0.31, 0.74, 1.13]:
+				_tramo(self, Vector3(x, y, hilo.x), Vector3(x, y, hilo.y), 0.022, METAL)
 	# El alambrado del sur se abre en la boca del fondo: ahí no hay poste ni hilos (los pone la tranquerita).
 	for x in range(-18, 19, 3):
 		if absf(x - BOCA_X) > BOCA_MEDIO:
@@ -649,6 +652,7 @@ func _campo() -> void:
 	]:
 		for i in 7:
 			var pos: Vector3 = centro + Vector3(azar.randf_range(-6, 6), 0, azar.randf_range(-4, 4))
+			pos.y = Relieve.altura(pos.x, pos.z)
 			var h := azar.randf_range(5, 10)
 			_pieza(self, pos + Vector3.UP * h * 0.27, Vector3(0.196, h * 0.611, 0.196), "#322f29")
 			var crown: MeshInstance3D = g.cyl(

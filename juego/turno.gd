@@ -3,6 +3,7 @@ const Copy = preload("res://copy.gd")
 
 const Taller = preload("res://taller.gd")
 const Marca = preload("res://marca.gd")
+const Relieve = preload("res://relieve.gd")
 ## Capas de dibujo por habitación (número de capa, de 1 a 20): lo de adentro de la gomería, el baño y el
 ## depósito. La cámara que dibuja la vista apaga la capa cuando está donde las paredes lo tapan entero
 ## (habitaciones()). La 13 a la 17 las usa personas.gd para la luz de las caras.
@@ -125,6 +126,9 @@ func _ready():
 	get_tree().auto_accept_quit = false
 	Marca.titular_ventana(get_window())
 	prueba = depurar("--prueba")
+	# El relieve de la 4.1 (relieve.gd). Con --sin-relieve (o TN_SIN_RELIEVE=1, para correr la batería)
+	# queda el mundo llano de antes, para comparar.
+	Relieve.activo = not ("--sin-relieve" in OS.get_cmdline_user_args() or OS.has_environment("TN_SIN_RELIEVE"))
 	if not prueba and DisplayServer.get_name() != "headless":
 		abrir_carga()
 		await carga.tramo(Copy.t("carga.estacion"), .08)
