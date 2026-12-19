@@ -6306,10 +6306,6 @@ Silbido
 `ayuda.sonido.silbido_lejos`
 [ Alguien silba, lejos ]
 
-`ayuda.sonido.aullido`
-> Lobos no hay en Córdoba; el rótulo no dice qué es.
-[ Algo aúlla, lejos ]
-
 `ayuda.sonido.cimarrones`
 [ Perros, lejos, en el campo ]
 

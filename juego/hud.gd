@@ -118,7 +118,6 @@ const ROTULOS := [
 	# Paisaje sonoro (campo_sonoro.gd): solo lo que puede pesar de noche. Los pájaros no se rotulan.
 	["amb_campana", "campana"],
 	["amb_silbido", "silbido_lejos"],
-	["amb_aullido", "aullido"],
 	["amb_cimarrones", "cimarrones"],
 	["amb_pasos_ripio", "pasos_lejos"],
 	["amb_jadeo", "jadeo"],
@@ -828,7 +827,6 @@ func texto_sonido(clave: String) -> String:
 			"gato": Copy.t("ayuda.sonido.gato"),
 			"campana": Copy.t("ayuda.sonido.campana"),
 			"silbido_lejos": Copy.t("ayuda.sonido.silbido_lejos"),
-			"aullido": Copy.t("ayuda.sonido.aullido"),
 			"cimarrones": Copy.t("ayuda.sonido.cimarrones"),
 			"pasos_lejos": Copy.t("ayuda.sonido.pasos_lejos"),
 			"jadeo": Copy.t("ayuda.sonido.jadeo"),

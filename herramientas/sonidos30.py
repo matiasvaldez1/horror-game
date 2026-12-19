@@ -1,5 +1,5 @@
 """Paisaje sonoro de la 3.0 (campo_sonoro.gd): pájaros, cotorras, campana, chicos, radio del vecino (cuarteto y
-folclore), camión lejano, hojas, ramas, lechuza, ñacurutú, zorro, perros cimarrones, silbido, aullido, pasos en el
+folclore), camión lejano, hojas, ramas, lechuza, ñacurutú, zorro, perros cimarrones, silbido, pasos en el
 ripio, jadeo, respiración y murmullo.
 Todo sintetizado. Desde la raíz: python3 herramientas/sonidos30.py"""
 import random
@@ -221,20 +221,6 @@ def silbido():
     grabar('amb_silbido', 2.6, lambda t: lejos(sum(n(t) for n in notas)*(1+.25*soplo())))
 
 
-def aullido():
-    # Largo, grave, que sube despacio, se sostiene y cae: el del pueblo que jura que es un lobo. Puede ser un perro.
-    garganta = voz(lambda t: 300+210*pulso(t, 1.4, 4.4, 1.9)+6*sin(tau*5.2*t)*pulso(t-1.2, .8, 3., .8)-
-                   70*max(0, t-4.2), [(520, 140, 1.9), (980, 200, .5)], .018)
-    lejos = paso_bajo(1300)
-    grabar('amb_aullido', 5.6, lambda t: lejos(garganta(t)*pulso(t, .7, 5.5, 1.6)))
-    # Otro le contesta, más lejos y más corto, encima del final del primero.
-    primero = voz(lambda t: 320+170*pulso(t, 1., 3., 1.4)-60*max(0, t-2.8), [(520, 140, 1.9), (980, 200, .5)], .02)
-    segundo = voz(lambda t: 360+150*pulso(t, .8, 2.4, 1.2), [(560, 160, 1.6), (1050, 220, .4)], .025)
-    mas_lejos = paso_bajo(800)
-    grabar('amb_aullido1', 5.2, lambda t: lejos(primero(t)*pulso(t, .6, 3.7, 1.2)) +
-           .55*mas_lejos(segundo(t-2.2)*pulso(t-2.2, .5, 2.9, 1.)))
-
-
 def cimarrones():
     # Perros cimarrones: ladridos y gañidos que se pisan, de una jauría que corre lejos.
     perros = []
@@ -306,7 +292,6 @@ if __name__ == '__main__':
     lechuzas()
     zorro()
     silbido()
-    aullido()
     cimarrones()
     pisadas()
     jadeo()

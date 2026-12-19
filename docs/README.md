@@ -48,9 +48,8 @@ La portada, la pausa, Ajustes, los créditos, la carga y la presentación del ep
 
 ## Paisaje sonoro de la 3.0
 
-Pájaros (chingolo, hornero, benteveo), cotorras, campana de la capilla, chicos en la plaza, la radio de los vecinos (un cuarteto y una chacarera), camión lejano, hojas, ramas, lechuza, ñacurutú, zorro, perros cimarrones, silbido, aullido, pasos en el ripio, jadeo, respiración y murmullo salen de `python3 herramientas/sonidos30.py` (todo sintetizado, sin grabaciones). [campo_sonoro.gd](../juego/campo_sonoro.gd) decide qué suena según la franja (mañana, tarde, noche, madrugada), el lugar (pueblo, estación, campo), la lluvia, el viento, si Nico está adentro y el tramo de la campaña (calmo, inquieto, tenso: la columna `sonido` de `tramos.gd`). No arranca nada durante un diálogo o un papel, y lo que suena baja 12 dB.
+Pájaros (chingolo, hornero, benteveo), cotorras, campana de la capilla, chicos en la plaza, la radio de los vecinos (un cuarteto y una chacarera), camión lejano, hojas, ramas, lechuza, ñacurutú, zorro, perros cimarrones, silbido, pasos en el ripio, jadeo, respiración y murmullo salen de `python3 herramientas/sonidos30.py` (todo sintetizado, sin grabaciones). [campo_sonoro.gd](../juego/campo_sonoro.gd) decide qué suena según la franja (mañana, tarde, noche, madrugada), el lugar (pueblo, estación, campo), la lluvia, el viento, si Nico está adentro y el tramo de la campaña (calmo, inquieto, tenso: la columna `sonido` de `tramos.gd`). No arranca nada durante un diálogo o un papel, y lo que suena baja 12 dB.
 
-El aullido suena desde la primera noche y pesa más cuando la noche se carga. En Córdoba no hay lobos: el rótulo no dice qué es y nunca se ve.
 
 ## Animales de la 3.0
 
@@ -62,15 +61,15 @@ API para el terror y los acontecimientos, desde cualquier sistema con el turno a
 |---|---|
 | `silencio(segundos := 8.0, remate := "ripio", donde := Vector3.INF) -> bool` | Todo se calla de golpe (grillos, pájaros, perros, chicharras, autos de la ruta). A los 2,6 s suena una sola cosa: una pisada en el ripio (`"ripio"`), una rama (`"rama"`) o nada (`""`), en `donde` o a unos 10 m a espaldas de Nico. Después el campo vuelve en 7 s. Si ya había un silencio, lo estira y devuelve `false`. |
 | `callado() -> bool` | Mientras dura el silencio y la vuelta. Conviene no disparar otro sobresalto encima. |
-| `sonar(tipo, donde := Vector3.INF)` | Un sonido del campo a mano: un tipo de `TIPOS` (`"aullido"`, `"pasos"`, `"lechuza"`, `"campana_suelta"`…) o un id de `GAIN`. |
+| `sonar(tipo, donde := Vector3.INF)` | Un sonido del campo a mano: un tipo de `TIPOS` (`"pasos"`, `"lechuza"`, `"campana_suelta"`…) o un id de `GAIN`. |
 | `forzar(estado)` | `"calmo"`, `"inquieto"` o `"tenso"`; `""` vuelve al que marca el tramo. |
 | señal `silencio_termino` | El campo terminó de volver. |
 
-La mezcla (que nada tape los diálogos ni sature, que la respiración quede casi inaudible y el aullido se oiga lejos) se prueba con `prueba_paisaje_sonoro`. `prueba_ambiente` es otra: el reloj y la bici.
+La mezcla (que nada tape los diálogos ni sature, que la respiración quede casi inaudible) se prueba con `prueba_paisaje_sonoro`. `prueba_ambiente` es otra: el reloj y la bici.
 
 ## Gente de El Tala en la 3.0
 
-[rutinas.gd](../juego/rutinas.gd) suma la agenda, los corrillos y lo que sabe cada vecino. Cacho, el borracho, está a la mañana en la plaza junto al banco del abuelo, a la tarde en la garita y a la noche en la puerta del club con Tito. De madrugada no anda. Dice cosas ciertas que nadie le cree (la chata sin luces, el señor que preguntó por Nico) y jura que el aullido es un lobo.
+[rutinas.gd](../juego/rutinas.gd) suma la agenda, los corrillos y lo que sabe cada vecino. Cacho, el borracho, está a la mañana en la plaza junto al banco del abuelo, a la tarde en la garita y a la noche en la puerta del club con Tito. De madrugada no anda. Dice cosas ciertas que nadie le cree.
 
 Cuando dos vecinos coinciden, charlan entre ellos y Nico los oye abajo con el nombre de quien habla: Elvira discute el precio con Aníbal cuando la chata para en el kiosco, la vecina le cuenta a Elvira lo que se dice de Nico, el abuelo reta a Cacho en la plaza y Tito discute con Cacho si es un zorro. Si Nico se arrima a menos de cinco metros, cambian de tema y lo saludan. Cada corrillo se oye una vez por partida.
 
