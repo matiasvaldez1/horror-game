@@ -14,7 +14,8 @@ const ALTO := 65
 const MARGEN := 2
 ## Alto de un renglón de texto.
 const RENGLON := 10
-## Alto de una fila de lista: un punto más, para que la tilde de una fila no toque el negativo de la de arriba.
+## Paso de una fila de lista: diez puntos de negativo y uno de aire, para que la tilde de una fila no toque
+## el negativo de la de arriba y la última no se pegue a las etiquetas.
 const FILA := 11
 ## Dónde va cada cosa: el título arriba, el cuerpo debajo y las etiquetas de las teclas de función abajo.
 const Y_TITULO := 0
@@ -23,6 +24,8 @@ const Y_TECLAS := 55
 ## Renglones que entran en el cuerpo con título y sin él.
 const RENGLONES := 4
 const RENGLONES_SIN_TITULO := 5
+## Aire mínimo entre las etiquetas de las dos teclas de función: con menos se leen como una sola frase.
+const AIRE_TECLAS := 10
 ## Segundos que la luz de fondo queda prendida después de la última tecla, y lo que tarda en irse.
 const LUZ_DURA := 9.0
 const LUZ_PRENDE := .07
@@ -34,8 +37,8 @@ const ICONOS := {
 	["....#....", "..##.##..", "##.....##", "#.#...#.#", "#..###..#", "#.......#", "#.......#", "#########"],
 	"sobre_enviado": ["#######..", "##...##..", "#.#.#.#..", "#..#..#.#", "#.....###", "#######.#", "........."],
 	"lapiz": [".....#.", "....###", "...###.", "..###..", ".###...", ".##....", "#......"],
-	"sigue": ["#######", ".#####.", "..###..", "...#..."],
-	"antes": ["...#...", "..###..", ".#####.", "#######"],
+	"sigue": ["#####", ".###.", "..#.."],
+	"antes": ["..#..", ".###.", "#####"],
 	"cambia": ["..#..", ".###.", "#####", ".....", "#####", ".###.", "..#.."],
 	"antena": ["#.#.#", ".###.", "..#..", "..#..", "..#..", "..#..", "..#.."],
 	"pila": [".###.", "#####", "#...#", "#...#", "#...#", "#...#", "#####"],
@@ -348,31 +351,46 @@ static func paginas(mensaje: String, renglones := RENGLONES, gruesa := false, to
 # --- Piezas de pantalla -----------------------------------------------------------------------------
 
 
-## El título, arriba a la izquierda y en gruesa, y a la derecha el numerito de posición («3-1»).
-func titulo(nombre: String, indice := ""):
-	var tope := ANCHO - 2
+## El título, arriba a la izquierda y en gruesa, y a la derecha el numerito de posición («3-1», «1/2»).
+## `flecha` es un ícono chico que va pegado al numerito, contra el borde: "sigue" (hay más abajo), "antes"
+## (se terminó, sólo se vuelve) o "cambia" (para los dos lados).
+func titulo(nombre: String, indice := "", flecha := ""):
+	var borde := ANCHO - 1
+	if ICONOS.has(flecha):
+		borde = ANCHO - _ancho_icono(flecha)
+		icono(flecha, borde, Y_TITULO + 1 + (8 - ICONOS[flecha].size()) / 2)
+		borde -= 1
 	if not indice.is_empty():
-		derecha(ANCHO - 1, Y_TITULO, indice)
-		tope -= Fuente.ancho(indice) + 3
-	texto(1, Y_TITULO, Fuente.recortar(nombre, tope, true), true)
+		derecha(borde, Y_TITULO, indice)
+		borde -= Fuente.ancho(indice) + 1
+	texto(1, Y_TITULO, Fuente.recortar(nombre, borde - 3, true), true)
 
 
-## Las etiquetas de las dos teclas de función, en el renglón de abajo. `medio` es un ícono chico (la flecha
-## de «sigue») que va centrado justo encima, en las filas libres entre el cuerpo y las etiquetas. Si las dos
-## etiquetas no entran en gruesa van en fina, y si tampoco entran se acorta la izquierda.
-func teclas(izquierda: String, derecha_ := "", medio := ""):
-	var gruesa := Fuente.ancho(izquierda, true) + Fuente.ancho(derecha_, true) + 4 <= ANCHO - 2
-	if not gruesa:
-		izquierda = Fuente.recortar(izquierda, ANCHO - 5 - Fuente.ancho(derecha_))
-	texto(1, Y_TECLAS, izquierda, gruesa)
-	derecha(ANCHO - 1, Y_TECLAS, derecha_, gruesa)
-	if ICONOS.has(medio):
-		icono(medio, (ANCHO - _ancho_icono(medio)) / 2, Y_TECLAS - ICONOS[medio].size())
+## Las etiquetas de las dos teclas de función, en el renglón de abajo y siempre en gruesa: ese renglón no
+## cambia de letra de una pantalla a otra. Entre las dos queda AIRE_TECLAS; si no entran se abrevia con
+## punto la más larga («Resp.», «Atend.») y, si hace falta, también la otra. Devuelve las dos como
+## quedaron escritas.
+func teclas(izquierda: String, derecha_ := "") -> PackedStringArray:
+	var tope := ANCHO - 2
+	if not izquierda.is_empty() and not derecha_.is_empty():
+		tope -= AIRE_TECLAS
+	var a := Fuente.ancho(izquierda, true)
+	var b := Fuente.ancho(derecha_, true)
+	if a + b > tope and a >= b:
+		izquierda = Fuente.abreviar(izquierda, maxi(tope - b, tope / 2), true)
+		derecha_ = Fuente.abreviar(derecha_, tope - Fuente.ancho(izquierda, true), true)
+	elif a + b > tope:
+		derecha_ = Fuente.abreviar(derecha_, maxi(tope - a, tope / 2), true)
+		izquierda = Fuente.abreviar(izquierda, tope - Fuente.ancho(derecha_, true), true)
+	texto(1, Y_TECLAS, izquierda, true)
+	derecha(ANCHO - 1, Y_TECLAS, derecha_, true)
+	return PackedStringArray([izquierda, derecha_])
 
 
 ## Lista de una fila por renglón con la elegida en negativo. Cada fila es un texto o [texto, ícono, dato a
-## la derecha]. `primera` es la fila de arriba: se corre sola para que la elegida quede a la vista, y la
-## función devuelve la que usó para que quien llama la recuerde. Si no entran todas dibuja la guía de
+## la derecha]. El dato (una fecha corta) sólo se escribe si el texto entra entero a su lado: el nombre
+## manda. `primera` es la fila de arriba: se corre sola para que la elegida quede a la vista, y la función
+## devuelve la que usó para que quien llama la recuerde. Si no entran todas dibuja la guía de
 ## desplazamiento a la derecha.
 func lista(filas: Array, elegida: int, primera := 0, y := Y_CUERPO, renglones := RENGLONES) -> int:
 	primera = clampi(primera, 0, maxi(0, filas.size() - renglones))
@@ -381,33 +399,34 @@ func lista(filas: Array, elegida: int, primera := 0, y := Y_CUERPO, renglones :=
 	elif elegida >= primera + renglones:
 		primera = elegida - renglones + 1
 	var sobra := filas.size() > renglones
-	var ancho := ANCHO - (5 if sobra else 0)
+	var ancho := ANCHO - (4 if sobra else 0)
 	for i in range(primera, mini(filas.size(), primera + renglones)):
 		var fila: Array = filas[i] if filas[i] is Array else [filas[i]]
 		var fy := y + (i - primera) * FILA
 		var claro := i == elegida
 		if claro:
-			caja(0, fy, ancho, FILA)
+			caja(0, fy, ancho, FILA - 1)
 		var x := 2
 		var tope := ancho - 2
 		if fila.size() > 1 and ICONOS.has(fila[1]):
-			icono(fila[1], x, fy + (FILA - ICONOS[fila[1]].size() + 1) / 2, not claro)
+			icono(fila[1], x, fy + (FILA - ICONOS[fila[1]].size()) / 2, not claro)
 			x += _ancho_icono(fila[1]) + 2
-		if fila.size() > 2 and not str(fila[2]).is_empty():
-			derecha(ancho - 2, fy + 1, str(fila[2]), true, not claro)
-			tope -= Fuente.ancho(str(fila[2]), true) + 4
-		texto(x, fy + 1, Fuente.recortar(str(fila[0]), tope - x, true), true, not claro)
+		var dato := str(fila[2]) if fila.size() > 2 else ""
+		if not dato.is_empty() and x + Fuente.ancho(str(fila[0]), true) + 4 + Fuente.ancho(dato, true) <= tope:
+			derecha(ancho - 1, fy, dato, true, not claro)
+		texto(x, fy, Fuente.recortar(str(fila[0]), tope - x, true), true, not claro)
 	if sobra:
-		guia(primera, renglones, filas.size(), y, renglones * FILA)
+		guia(primera, renglones, filas.size(), y, renglones * FILA - 1)
 	return primera
 
 
-## Guía de desplazamiento pegada al borde derecho: una raya punteada y el tramo que se está viendo.
-func guia(primera: int, visibles: int, total: int, y := Y_CUERPO, alto := RENGLONES * FILA):
-	trama(ANCHO - 2, y, 1, alto)
+## Guía de desplazamiento pegada al borde derecho: una raya punteada y, de dos puntos de ancho, el tramo
+## que se está viendo.
+func guia(primera: int, visibles: int, total: int, y := Y_CUERPO, alto := RENGLONES * FILA - 1):
+	trama(ANCHO - 1, y, 1, alto)
 	var largo := maxi(4, alto * visibles / maxi(1, total))
 	var corrida := (alto - largo) * primera / maxi(1, total - visibles)
-	caja(ANCHO - 3, y + corrida, 3, largo)
+	caja(ANCHO - 2, y + corrida, 2, largo)
 
 
 ## Un ícono chico de ICONOS con la esquina en (x, y).
@@ -423,18 +442,18 @@ func _ancho_icono(nombre: String) -> int:
 	return ICONOS[nombre][0].length() if ICONOS.has(nombre) else 0
 
 
-## Las rayitas de señal (0 a 4), apiladas contra el borde izquierdo con la antena abajo: más ancha cuanto
-## más arriba. Sin señal queda la antena con una cruz.
+## Las rayitas de señal (0 a 4), en escalera contra el borde izquierdo con la antena abajo: chatas, y cada
+## una dos puntos más ancha que la de abajo (2, 4, 6 y 8). Sin señal queda la antena con una cruz.
 func senal(nivel: int):
 	icono("antena", 0, 44)
 	for i in clampi(nivel, 0, 4):
-		caja(0, 36 - i * 8, 3 + i, 6)
+		caja(0, 38 - i * 6, 2 + i * 2, 4)
 	if nivel <= 0:
-		icono("sin_red", 1, 38)
+		icono("sin_red", 1, 39)
 
 
-## La carga (0 a 4), igual que la señal pero contra el borde derecho y con la pila abajo.
+## La carga (0 a 4), la misma escalera espejada contra el borde derecho y con la pila abajo.
 func bateria(nivel: int):
 	icono("pila", ANCHO - 5, 44)
 	for i in clampi(nivel, 0, 4):
-		caja(ANCHO - 3 - i, 36 - i * 8, 3 + i, 6)
+		caja(ANCHO - 2 - i * 2, 38 - i * 6, 2 + i * 2, 4)

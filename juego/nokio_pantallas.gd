@@ -18,36 +18,53 @@ static func apagado(lcd):
 	lcd.mostrar()
 
 
-## El arranque: la marca en grande y cinco cuadraditos que se van llenando. `avance` va de 0 a 1.
+## El arranque: una antena que busca red y va sumando rayitas, con la marca chica debajo. Es un dibujo
+## propio: ningún fabricante arrancaba así. `avance` va de 0 a 1.
 static func encendiendo(lcd, marca: String, avance: float):
 	_empezar(lcd)
-	lcd.centrado(11, marca.replace(" ", ""), true, true, 2)
-	for i in 5:
-		var x := 31 + i * 7
-		lcd.marco(x, 42, 5, 5)
-		if avance * 5. > i + .5:
-			lcd.caja(x, 42, 5, 5)
+	var rayas := clampi(int(avance * 5.), 0, 4)
+	# El mástil con sus tres varillas.
+	lcd.caja(28, 12, 2, 30)
+	for i in 9:
+		lcd.caja(19 + i, 9 + i, 2, 2)
+		lcd.caja(37 - i, 9 + i, 2, 2)
+	lcd.caja(24, 42, 10, 2)
+	# Las rayitas: las que faltan quedan marcadas con una trama.
+	for i in 4:
+		var alto := 6 + i * 7
+		var x := 43 + i * 10
+		if i < rayas:
+			lcd.caja(x, 44 - alto, 7, alto)
+		else:
+			lcd.trama(x, 44 - alto, 7, alto)
+	var nombre := marca.replace(" ", "")
+	lcd.centrado(46, nombre.left(1) + nombre.substr(1).to_lower(), true)
 	lcd.mostrar()
 
 
-## En reposo: operador arriba, reloj grande, fecha, la señal a un costado y la carga al otro.
+## En reposo: las marcas en hilera arriba a la izquierda (el sobrecito del mensaje nuevo), el operador a su
+## lado, el reloj grande y la fecha en el medio, la señal a un costado y la carga al otro.
 ## d: operador, hora, fecha, senal (0-4), bateria (0-4), marcas (íconos chicos: "sobre", "silencio",
 ## "candado", "alarma"), izquierda y derecha (etiquetas de las teclas de función).
 static func reposo(lcd, d: Dictionary):
 	_empezar(lcd)
 	lcd.senal(d.get("senal", 0))
 	lcd.bateria(d.get("bateria", 4))
-	lcd.centrado(1, Fuente.recortar(d.get("operador", ""), 78, true), true, true, 1, 9, 87)
-	lcd.centrado(12, d.get("hora", ""), true, true, 2, 9, 87)
-	lcd.centrado(32, d.get("fecha", ""), false, true, 1, 9, 87)
-	var marcas: Array = d.get("marcas", [])
-	var ancho := 0
-	for marca in marcas:
-		ancho += lcd._ancho_icono(marca) + 3
-	var x := (Lcd.ANCHO - ancho + 3) / 2
-	for marca in marcas:
-		lcd.icono(marca, x, 44)
-		x += lcd._ancho_icono(marca) + 3
+	var x := 0
+	for marca in d.get("marcas", []):
+		lcd.icono(marca, x, 1)
+		x += lcd._ancho_icono(marca) + 2
+	# El operador va centrado en el cristal si las marcas lo dejan; si no, en lo que queda a su derecha.
+	var operador: String = d.get("operador", "")
+	var libre := Lcd.ANCHO - 2 * x
+	if Fuente.ancho(operador, true) > libre:
+		libre = Lcd.ANCHO - x
+		operador = Fuente.recortar(operador, libre, true)
+		lcd.centrado(0, operador, true, true, 1, x, Lcd.ANCHO)
+	else:
+		lcd.centrado(0, operador, true)
+	lcd.centrado(13, d.get("hora", ""), true, true, 2, 9, 87)
+	lcd.centrado(34, d.get("fecha", ""), false, true, 1, 9, 87)
 	lcd.teclas(d.get("izquierda", ""), d.get("derecha", ""))
 	lcd.mostrar()
 
@@ -83,20 +100,53 @@ static func lista(lcd, d: Dictionary) -> int:
 	return primera
 
 
-## Un mensaje que se lee por pantallas: quién lo manda arriba, «2/3» a la derecha, cuatro renglones y la
-## flecha de «sigue» entre las teclas. Devuelve cuántas pantallas tiene, para saber hasta dónde avanzar.
-## d: de, texto (la fecha puede ir como primer renglón), pagina (desde 0), izquierda, derecha, gruesa.
+## Un mensaje que se lee por pantallas: quién lo manda arriba, «2/3» a la derecha con la flecha de «sigue»
+## pegada, y cuatro renglones. El renglón de abajo queda sólo para las etiquetas. La fecha va al final, en la
+## última pantalla y contra la derecha, que es donde la ponían esos teléfonos: no le saca un renglón a la
+## primera. Devuelve cuántas pantallas tiene, para saber hasta dónde avanzar.
+## d: de, texto, fecha («12/11 18:15»), enviado (un rótulo para la fecha, «Enviado:»; se escribe si entra sin
+## sumar una pantalla), pagina (desde 0), izquierda, derecha, gruesa.
 static func leer(lcd, d: Dictionary) -> int:
 	_empezar(lcd)
 	var gruesa: bool = d.get("gruesa", false)
-	var hojas := Lcd.paginas(d.get("texto", ""), Lcd.RENGLONES, gruesa)
+	var hojas := hojas_de(d)
+	var pie := _pie(d, gruesa, hojas)
+	if hojas[-1].size() + pie.size() > Lcd.RENGLONES:
+		hojas.append(PackedStringArray())
 	var pagina := clampi(d.get("pagina", 0), 0, hojas.size() - 1)
-	lcd.titulo(d.get("de", ""), "%d/%d" % [pagina + 1, hojas.size()] if hojas.size() > 1 else "")
+	var flecha := ""
+	if hojas.size() > 1:
+		flecha = "sigue" if pagina == 0 else ("antes" if pagina == hojas.size() - 1 else "cambia")
+	lcd.titulo(d.get("de", ""), "%d/%d" % [pagina + 1, hojas.size()] if hojas.size() > 1 else "", flecha)
 	lcd.bloque(1, Lcd.Y_CUERPO, hojas[pagina], gruesa)
-	var flecha := "sigue" if pagina < hojas.size() - 1 else ("antes" if pagina > 0 else "")
-	lcd.teclas(d.get("izquierda", ""), d.get("derecha", ""), flecha)
+	if pagina == hojas.size() - 1:
+		for i in pie.size():
+			var y: int = Lcd.Y_CUERPO + (hojas[pagina].size() + i) * Lcd.RENGLON
+			lcd.derecha(Lcd.ANCHO - 1, y, pie[i], gruesa)
+	lcd.teclas(d.get("izquierda", ""), d.get("derecha", ""))
 	lcd.mostrar()
 	return hojas.size()
+
+
+## Las pantallas del texto de un mensaje, sin la fecha.
+static func hojas_de(d: Dictionary) -> Array:
+	return Lcd.paginas(d.get("texto", ""), Lcd.RENGLONES, d.get("gruesa", false))
+
+
+## Los renglones de la fecha al pie del mensaje: «Enviado: 12/11 18:15» si entra en uno; si no, el rótulo y
+## la fecha en dos cuando la última pantalla tiene lugar, y la fecha sola cuando no.
+static func _pie(d: Dictionary, gruesa: bool, hojas: Array) -> PackedStringArray:
+	var fecha := str(d.get("fecha", ""))
+	if fecha.is_empty():
+		return PackedStringArray()
+	var rotulo := str(d.get("enviado", ""))
+	if rotulo.is_empty():
+		return PackedStringArray([fecha])
+	if Fuente.ancho(rotulo + " " + fecha, gruesa) <= Lcd.ANCHO - 2:
+		return PackedStringArray([rotulo + " " + fecha])
+	if hojas[-1].size() + 2 <= Lcd.RENGLONES:
+		return PackedStringArray([rotulo, fecha])
+	return PackedStringArray([fecha])
 
 
 ## El editor: el lápiz y el modo arriba a la izquierda, lo que queda por escribir a la derecha, el texto con
