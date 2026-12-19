@@ -1,0 +1,6 @@
+vista,calidad,tramo,segundos,ms,p95,peor,llamadas,llamadas_max,luces,sombras,previa_peor
+apagon_shop,Baja,sab_estacion,6.0,3.278,3.912,13.016,656.9,659,6,0,51.508
+apagon_playon,Baja,sab_estacion,6.0,2.321,3.13,3.984,350.5,352,7,0,3.982
+apagon_deposito,Baja,sab_deposito,6.0,2.035,2.661,3.639,255.4,259,7,0,3.771
+sendero,Baja,sab_sendero,6.0,1.369,1.841,3.106,63.0,65,7,0,2.625
+tajamar,Baja,sab_tajamar,6.0,1.487,2.012,3.144,69.8,76,7,0,2.792

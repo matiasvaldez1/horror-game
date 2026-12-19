@@ -105,7 +105,7 @@ const ALBA := {
 const MOVIL := Vector3(-8.5, 0, -7.5)
 const MOVIL_MIRA := Vector3(-55.0, 0, -36.0)
 ## El resplandor azul, entre los troncos, del lado de la estación visto desde el claro.
-const RESPLANDOR := Vector3(-1.0, 1.4, 28.5)
+const RESPLANDOR := Vector3(-2.2, 1.6, 31.2)
 ## El auto gris en la ruta, de noche: de dónde a dónde va durante el plano, por la mano que va al oeste.
 const RUTA := [Vector3(52.0, 0, -24.8), Vector3(-78.0, 0, -24.8)]
 signal empezo(id: String)
@@ -183,9 +183,9 @@ func _armar():
 	mancha.width = 64
 	mancha.height = 64
 	var caida := Gradient.new()
-	caida.set_color(0, Color(.22, .4, 1.0, .85))
+	caida.set_color(0, Color(.3, .5, 1.0, 1.0))
 	caida.set_color(1, Color(.1, .22, 1.0, 0.0))
-	caida.add_point(.45, Color(.14, .3, 1.0, .32))
+	caida.add_point(.5, Color(.16, .32, 1.0, .5))
 	mancha.gradient = caida
 	_azul = StandardMaterial3D.new()
 	_azul.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -195,7 +195,7 @@ func _armar():
 	_azul.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	_azul.disable_fog = true
 	var pano := QuadMesh.new()
-	pano.size = Vector2(11.0, 6.5)
+	pano.size = Vector2(15.0, 8.0)
 	var brillo := MeshInstance3D.new()
 	brillo.name = "Resplandor"
 	brillo.mesh = pano

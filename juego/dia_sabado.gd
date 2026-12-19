@@ -359,6 +359,7 @@ func _turno(dt: float):
 				avanzar_paso()
 		"sms":
 			if _t >= 6.0 and d.bandeja.estado("mama_sabado") == "":
+				_hora("19:45")
 				d.bandeja.llegar("mama_sabado")
 			elif d.bandeja.estado("mama_sabado") == "leido" and _t > 8.0:
 				avanzar_paso()
@@ -370,6 +371,8 @@ func _turno(dt: float):
 			elif not _se_va and d.tiempo_paso > TOPES.familia[1] - 22.0 and d.elenco.estado == "espera":
 				# No salió nadie: se cansan de esperar y siguen viaje.
 				_familia_sigue()
+			if not _se_va and d.elenco.estado == "espera":
+				_hora("20:40")
 			if _se_va and d.elenco.estado in ["sale", ""]:
 				avanzar_paso()
 		"calla":
@@ -377,9 +380,16 @@ func _turno(dt: float):
 				_calla_t -= dt
 				if _calla_t <= 0.0:
 					# Las 21:10: Chiquito se calla de golpe.
+					_hora("21:10")
 					_ladra = ""
 					j.perro.atado(Rutinas.IRMA_ATADERO)
 					j.sonido.campo.silencio(8.0, "")
+
+
+## El reloj del turno salta a la hora del guion. Nunca retrocede ni pasa del tope del tramo.
+func _hora(hora: String):
+	if Tramos.reloj(hora) > int(d.h.minutos) and Tramos.reloj(hora) < Tramos.reloj(Tramos.rasgo(d.fase, "hasta")):
+		d.h.fijar_hora(hora)
 
 
 func _apagon(dt: float):

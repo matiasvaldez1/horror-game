@@ -13,7 +13,7 @@ extends "res://pruebas/arnes_persecucion.gd"
 ## Medición (sin --fixed-fps y sin vsync):
 ##   … --script res://medicion/recorrido_sabado.gd -- --medir [--calidad Baja] [--csv <ruta>] [--segundos 6]
 ## Vistas: `apagon_shop` (la caja en el apagón, las dos linternas adentro, la de Julián barriendo),
-## `apagon_playon`, `apagon_deposito`, `sendero` y `tajamar`, con el sábado puesto como va a esa altura
+## `apagon_playon` (desde la ventanilla, con la linterna cruzando la ruta), `apagon_deposito`, `sendero` y `tajamar`, con el sábado puesto como va a esa altura
 ## (el vidrio roto, los armarios, Camila en la pasarela) y la linterna de Julián como la lleva la arena
 ## (sin sombra adentro del salón; con sombra en el depósito y afuera). La mano de Julián da una vuelta por
 ## nodos de su grafo mientras se mide: el sigilo no corre, para que la vista sea siempre la misma.
@@ -38,7 +38,15 @@ const VISTAS := [
 		Vector3(0, 1.0, -4),
 		["frente_e", "este_m", "medio_e", "frente_o"]
 	],
-	["apagon_playon", 0, 20.0, Vector3(.3, 1.7, -8.6), Vector3(.6, 1.1, -3.0), ["afuera_p", "afuera_v", "afuera_p"]],
+	# El playón como se lo ve esa noche: desde la ventanilla, con la linterna cruzando la ruta hacia la puerta.
+	[
+		"apagon_playon",
+		0,
+		20.0,
+		Vector3(1.44, 1.7, -2.46),
+		Vector3(-3.0, 1.1, -16.0),
+		[Vector3(-7.4, 0, -24.8), Vector3(-1.0, 0, -11.0), Vector3(0, 0, -4.95), Vector3(-1.0, 0, -11.0)]
+	],
 	["apagon_deposito", 1, 56.0, Vector3(6.4, 1.7, 1.9), Vector3(7.9, 1.1, 3.6), ["medio", "armarios", "medio"]],
 	["sendero", 2, 16.0, Vector3(1.4, 1.6, 18.6), Vector3(-9.0, 1.1, 27.0), ["s15", "bif", "s28", "bif"]],
 	["tajamar", 3, 20.0, Vector3(-43.0, 1.6, 52.4), Vector3(-54.0, .4, 46.0), ["d1", "playa", "pie", "playa"]],
@@ -476,8 +484,8 @@ func llevar(nodos: Array, f: float):
 	var a: Dictionary = Arenas.ARENAS[p.arena]
 	var k := nodos.size()
 	var tramo := fposmod(f, 1.0) * k
-	var desde_n: Vector3 = a.nodos[nodos[int(tramo) % k]]
-	var hasta_n: Vector3 = a.nodos[nodos[(int(tramo) + 1) % k]]
+	var desde_n: Vector3 = _punto(a, nodos[int(tramo) % k])
+	var hasta_n: Vector3 = _punto(a, nodos[(int(tramo) + 1) % k])
 	var pie: Vector3 = desde_n.lerp(hasta_n, tramo - floorf(tramo))
 	var actor = j.gente._actores[ID]
 	actor.raiz.show()
@@ -490,6 +498,11 @@ func llevar(nodos: Array, f: float):
 	var objetivo: Vector3 = origen + hacia_nico.normalized().rotated(Vector3.UP, giro) * 5.0 + Vector3.DOWN * .4
 	p._mano.look_at_from_position(origen, objetivo)
 	p.foco.show()
+
+
+## Un punto de la vuelta: un nodo del grafo de la arena o un lugar del mundo.
+func _punto(a: Dictionary, donde) -> Vector3:
+	return donde if donde is Vector3 else a.nodos[donde]
 
 
 func medicion():
