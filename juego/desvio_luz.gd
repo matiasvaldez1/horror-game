@@ -77,26 +77,38 @@ void sky() {
 	vec3 cielo = mix(fondo, nube, cubierto);
 	// Debajo del horizonte, donde ya no llega el suelo: campo lejano y no cielo (de lejos parecía mar).
 	cielo = mix(cielo, horizonte * vec3(.5, .56, .46), smoothstep(.0, -.012, EYEDIR.y));
-	// Las sierras de Comechingones: telón al norte y al noroeste, más altas del lado de Achiras (oeste).
-	// Van en el cielo para no gastar geometría ni pelearse con la niebla y el plano lejano de la cámara.
+	// Las sierras de Comechingones: telón del oeste al nor-noreste, en tres planos. Van en el cielo para no
+	// gastar geometría ni pelearse con la niebla y el plano lejano de la cámara. Adelante, las lomadas del
+	// pie (el plano intermedio entre los cerros de malla de relieve.gd y la sierra); en el medio, la sierra;
+	// atrás, la cresta lejana, más pálida. El macizo, lo más alto, queda al oeste-noroeste; hacia el oeste
+	// franco la sierra baja en un portezuelo: por ahí sale la ruta y por ahí cae el sol.
 	float rumbo = atan(EYEDIR.x, -EYEDIR.z);
 	float tramo = smoothstep(-1.85, -1.45, rumbo) * (1.0 - smoothstep(.1, .55, rumbo));
-	float alto_oeste = mix(1.35, .75, smoothstep(-1.5, .3, rumbo));
-	float cresta = tramo * alto_oeste * (.03 + .05 * smoothstep(.3, .78, texture(ruido, vec2(rumbo * .42, .31)).r)
+	float macizo = exp(-pow((rumbo + 1.05) / .42, 2.0)) * (1.0 - .5 * exp(-pow((rumbo + 1.45) / .14, 2.0)));
+	float cresta = tramo * mix(.8, 2.1, macizo) * (.03 + .05 * smoothstep(.3, .78, texture(ruido, vec2(rumbo * .42, .31)).r)
 		+ .012 * texture(ruido, vec2(rumbo * 3.1, .67)).r);
-	float lejana = tramo * (.042 + .04 * smoothstep(.35, .8, texture(ruido, vec2(rumbo * .7 + .43, .83)).r));
+	float lejana = tramo * mix(1.0, 1.7, macizo) * (.042 + .04 * smoothstep(.35, .8, texture(ruido, vec2(rumbo * .7 + .43, .83)).r));
+	float al_pie = smoothstep(-2.25, -1.75, rumbo) * (1.0 - smoothstep(.55, 1.15, rumbo));
+	float lomadas = al_pie * (.011 + .02 * smoothstep(.3, .75, texture(ruido, vec2(rumbo * 1.3 + .2, .12)).r));
 	vec3 roca = mix(horizonte, cenit, .55) * vec3(.6, .68, .84) * (1.0 - .5 * pow(cerca, 3.0));
+	// Las quebradas: vetas que bajan de la cresta. Y la bruma del llano, que aclara el pie de la sierra.
+	float veta = texture(ruido, vec2(rumbo * 5.3, EYEDIR.y * 9.0 + .4)).r;
+	vec3 sierra = roca * mix(.88, 1.1, veta);
+	sierra = mix(mix(sierra, horizonte, .3), sierra, smoothstep(0.0, .7, EYEDIR.y / max(cresta, .001)));
 	float atras = 1.0 - smoothstep(lejana - .002, lejana + .0006, EYEDIR.y);
 	float frente = 1.0 - smoothstep(cresta - .0016, cresta + .0006, EYEDIR.y);
+	float pie = 1.0 - smoothstep(lomadas - .0012, lomadas + .0005, EYEDIR.y);
 	float arriba = step(-.004, EYEDIR.y);
 	cielo = mix(cielo, mix(roca, horizonte, .45), atras * arriba);
-	cielo = mix(cielo, roca, frente * arriba);
-	cielo += vec3(.38,.49,.74)*rayo*(1.0 - ruido_nube*.4)*(1.0 - .75*max(atras, frente)*arriba);
+	cielo = mix(cielo, sierra, frente * arriba);
+	cielo = mix(cielo, mix(horizonte, roca, .42) * vec3(.93, .97, .86), pie * arriba);
+	float pintado = max(max(atras, frente), pie) * arriba;
+	cielo += vec3(.38,.49,.74)*rayo*(1.0 - ruido_nube*.4)*(1.0 - .75*pintado);
 	// Destello de cielo: una tormenta que no llega, detrás de la sierra. Se enciende la panza de las nubes
 	// bajas al noroeste y la sierra queda recortada en negro.
 	float lado = exp(-pow((rumbo + .75) / .8, 2.0)) * step(-.004, EYEDIR.y);
 	float panza = exp(-altura * 4.5) * mix(.5, 1.2, ruido_nube);
-	COLOR = cielo + vec3(.7,.82,1.1) * destello * lado * panza * (1.0 - max(atras, frente));
+	COLOR = cielo + vec3(.7,.82,1.1) * destello * lado * panza * (1.0 - pintado);
 }"""
 
 var j

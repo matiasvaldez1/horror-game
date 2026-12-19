@@ -530,22 +530,30 @@ func _monte() -> void:
 				var r := azar.randf_range(.8, 1.4) if mata else azar.randf_range(1.8, 3.0)
 				var tono: Color = verdes[azar.randi_range(0, verdes.size() - 1)] * azar.randf_range(.88, 1.08)
 				var pie := Vector3(p.x, Relieve.altura(p.x, p.y) - .1, p.y)
+				# En las crestas y las faldas del relieve el monte no sube (relieve.gd): se tiran los mismos
+				# dados y el árbol no se planta, así el resto del monte queda sembrado igual.
+				var pelado := Relieve.pelado(p.x, p.y)
 				var giro := Basis(Vector3.UP, azar.randf() * TAU)
 				if not mata:
 					var eje := Vector3(azar.randf_range(-1, 1), 0, azar.randf_range(-1, 1)).normalized()
 					var inclina := Basis(eje, azar.randf_range(.02, .14))
 					var grueso := azar.randf_range(.13, .24)
-					troncos.append(
-						Transform3D((inclina * giro).scaled(Vector3(grueso, h * .6, grueso)), pie + Vector3.UP * h * .3)
-					)
+					if not pelado:
+						troncos.append(
+							Transform3D(
+								(inclina * giro).scaled(Vector3(grueso, h * .6, grueso)), pie + Vector3.UP * h * .3
+							)
+						)
 				var alto := azar.randf_range(.6, .85)
 				var centro := pie + Vector3.UP * (h - r * .25 if not mata else h * .5)
 				var forma := Vector3(r, r * alto, r * azar.randf_range(.8, 1.1))
-				copas.append([Transform3D(giro.scaled(forma), centro), tono])
+				if not pelado:
+					copas.append([Transform3D(giro.scaled(forma), centro), tono])
 				if not mata and azar.randf() < .75:
 					var lado := giro * Vector3(r * .75, -r * .3, azar.randf_range(-.5, .5))
 					var chica := Vector3.ONE * r * azar.randf_range(.5, .7) * Vector3(1, alto, 1)
-					copas.append([Transform3D(giro.scaled(chica), centro + lado), tono * .92])
+					if not pelado:
+						copas.append([Transform3D(giro.scaled(chica), centro + lado), tono * .92])
 			x += paso * azar.randf_range(.85, 1.1)
 		# El pasto de abajo: sin esto, lo que queda fuera del suelo de afueras flota sobre el cielo.
 		var centro_zona := zona.get_center()

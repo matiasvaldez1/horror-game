@@ -526,6 +526,9 @@ func aplicar_calidad(c: Array):
 			if n is MultiMeshInstance3D and n.name.begins_with("pasto"):
 				var mm: MultiMesh = n.multimesh
 				mm.visible_instance_count = -1 if c[4] >= 1.0 else int(mm.instance_count * c[4])
+		# Las matas del relieve ralean con el pasto (relieve.gd).
+		if afueras.relieve:
+			afueras.relieve.densidad(c[4])
 		for n in afueras.find_children("*", "GeometryInstance3D", true, false):
 			if not n.has_meta("rango"):
 				n.set_meta("rango", n.visibility_range_end)

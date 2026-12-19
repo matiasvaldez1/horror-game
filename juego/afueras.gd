@@ -2421,6 +2421,8 @@ func dentro(p: Vector3) -> bool:
 		return false
 	if Tajamar.HONDO.has_point(q):
 		return false
+	if relieve != null and relieve.cerrado(q):
+		return false
 	for r in CAMINABLE:
 		if r.has_point(q):
 			return true
