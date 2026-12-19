@@ -68,7 +68,8 @@ void fragment() {
 		// queda es lo que se cierra sobre el punto: un rincón, un zócalo, el pie de una cosa.
 		// Dos escalas: dos pares cortos en diagonal marcan el contacto, y el resto, largos y repartidos
 		// en abanico, el rincón del cuarto, el alero y lo que queda debajo de un mueble (la luz de
-		// relleno que ahí no llega).
+		// relleno que ahí no llega). Las direcciones son fijas: girarlas por píxel (en trama de 4x4 o
+		// en damero) se probó y a 576x324 deja la pared lisa tramada.
 		vec3 v = -normalize(p);
 		float escala = abs(PROJECTION_MATRIX[1][1]) * 0.5 / lejos;
 		float corta = 0.0;
@@ -98,7 +99,7 @@ void fragment() {
 			corta += ancho ? 0.0 : cierra;
 			larga += ancho ? cierra : 0.0;
 		}
-		sombra = clamp((corta * 0.95 + larga * 1.05 / largos) * oclusion, 0.0, 0.62) * (1.0 - smoothstep(14.0, 30.0, lejos));
+		sombra = clamp((corta * 0.95 + larga * 0.92 / largos) * oclusion, 0.0, 0.6) * (1.0 - smoothstep(14.0, 30.0, lejos));
 	}
 	vec3 ojo = INV_VIEW_MATRIX[3].xyz;
 	vec3 mundo = (INV_VIEW_MATRIX * vec4(p, 1.0)).xyz;
@@ -287,6 +288,8 @@ var _piso := 0.
 var _techo := 1000.
 var _techo_visto := 1000.
 var activo := true
+## Los conos y las motas que no suman nada no se dibujan.
+var ocultar := true
 ## Fuerzas de la calidad vigente (0 las apaga).
 var fuerza_oclusion := 1.
 var fuerza_mugre := 1.
@@ -299,8 +302,7 @@ func montar(juego) -> void:
 	var manto := _manto()
 	_armar_velo(manto)
 	_armar_faroles(manto)
-	mat_borde.shader = Shader.new()
-	mat_borde.shader.code = BORDE
+	mat_borde.shader = sombreador(BORDE)
 	contraluz.name = "Contraluz"
 	contraluz.spot_range = 4.4
 	contraluz.spot_angle = 50.
@@ -318,9 +320,20 @@ func montar(juego) -> void:
 		j.g.precalentar(m)
 
 
+## El turno se rearma al empezar una partida: los sombreadores se guardan para no compilarlos otra vez.
+static var _sombreadores := {}
+
+
+static func sombreador(codigo: String) -> Shader:
+	if not _sombreadores.has(codigo):
+		var nuevo := Shader.new()
+		nuevo.code = codigo
+		_sombreadores[codigo] = nuevo
+	return _sombreadores[codigo]
+
+
 func _armar_velo(manto: Texture2D) -> void:
-	mat_velo.shader = Shader.new()
-	mat_velo.shader.code = VELO
+	mat_velo.shader = sombreador(VELO)
 	mat_velo.render_priority = 127
 	mat_velo.set_shader_parameter("manto", manto)
 	velo.name = "Velo"
@@ -382,8 +395,7 @@ func _armar_faroles(manto: Texture2D) -> void:
 	mm.use_colors = true
 	mm.mesh = cono
 	mm.instance_count = afuera.size()
-	mat_cono.shader = Shader.new()
-	mat_cono.shader.code = CONO
+	mat_cono.shader = sombreador(CONO)
 	mat_cono.set_shader_parameter("manto", manto)
 	var mb := MultiMesh.new()
 	mb.transform_format = MultiMesh.TRANSFORM_3D
@@ -391,8 +403,7 @@ func _armar_faroles(manto: Texture2D) -> void:
 	mb.use_custom_data = true
 	mb.mesh = QuadMesh.new()
 	mb.instance_count = afuera.size() * BICHOS_POR_FAROL + adentro.size() * POLVO_POR_TUBO
-	mat_bicho.shader = Shader.new()
-	mat_bicho.shader.code = BICHO
+	mat_bicho.shader = sombreador(BICHO)
 	# Las cajas que encierran todo lo que se dibuja: fuera del cuadro, la MultiMesh entera se saltea.
 	var caja_conos := AABB()
 	var caja_bichos := AABB()
@@ -555,8 +566,8 @@ func _seguir(m: Dictionary) -> void:
 			for i in f.motas:
 				mb.set_instance_color(f.mota + i, mota)
 	# Sin nada que sumar no se dibujan: son dos llamadas menos de día y con las luces cortadas.
-	conos.visible = hay_cono
-	bichos.visible = hay_mota
+	conos.visible = hay_cono or not ocultar
+	bichos.visible = hay_mota or not ocultar
 
 
 ## El piso y el cielorraso donde está parado Nico (para el zócalo y la franja de arriba) y la lámpara

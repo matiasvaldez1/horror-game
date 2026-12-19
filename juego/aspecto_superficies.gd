@@ -1,4 +1,5 @@
 extends RefCounted
+const Aire = preload("res://aspecto_aire.gd")
 ## Superficies de la capa de aspecto: mugre sobre el revoque del pueblo, sin texturas pintadas.
 ## Al material de las casas y del suelo de afuera (afueras._material_pueblo) se le inyectan, con las anclas
 ## de su código y como hace luces.gd con el piso mojado, manchones de varios metros, chorreaduras en las
@@ -52,11 +53,11 @@ func _inyectar(m: ShaderMaterial) -> void:
 	if codigo.count(UNIFORME_PUEBLO) != 1:
 		push_warning("aspecto: el sombreador del pueblo cambió, queda sin mugre")
 		return
-	var nuevo := Shader.new()
-	nuevo.code = (codigo.replace(UNIFORME_PUEBLO, UNIFORME_PUEBLO + "\nuniform float aspecto_fuerza = 1.0;").replace(
-		ANCLA_PUEBLO, MUGRE_PUEBLO
-	))
-	m.shader = nuevo
+	m.shader = Aire.sombreador(
+		codigo.replace(UNIFORME_PUEBLO, UNIFORME_PUEBLO + "\nuniform float aspecto_fuerza = 1.0;").replace(
+			ANCLA_PUEBLO, MUGRE_PUEBLO
+		)
+	)
 	pueblo = m
 
 

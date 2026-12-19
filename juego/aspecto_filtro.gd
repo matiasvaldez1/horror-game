@@ -1,4 +1,5 @@
 extends ColorRect
+const Aire = preload("res://aspecto_aire.gd")
 ## El revelado de la capa de aspecto: la última pasada, a la resolución de la ventana y por debajo del HUD.
 ## Cuelga de `pantalla` (el TextureRect que agranda la vista 3D) y la tapa entera: vuelve a leer la vista
 ## con el agrandado, el grano y la curva del look elegido. El brillo y las líneas de TV de Ajustes siguen
@@ -258,8 +259,7 @@ var _pantalla: TextureRect
 func montar(pantalla: TextureRect, vista: SubViewport) -> void:
 	_pantalla = pantalla
 	name = "Revelado"
-	mat.shader = Shader.new()
-	mat.shader.code = REVELADO
+	mat.shader = Aire.sombreador(REVELADO)
 	mat.set_shader_parameter("imagen", vista.get_texture())
 	material = mat
 	color = Color.WHITE
