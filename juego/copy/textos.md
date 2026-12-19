@@ -2138,6 +2138,194 @@ Apretar de nuevo «Avance».
 `venta.rollo_trabado`
 Peor. Ahora ni se veía la punta.
 
+### Cierre, tormenta y trancas
+
+> Lo que usan los días de «Ahora no» en la estación: la lista de cierre, la lista de la tormenta del martes, la llave del gancho, las puertas con llave y lo que se trabaja con las manos.
+
+`tareas.accion.lista_cierre`
+Lista de cierre
+
+`tareas.accion.leer_lista_cierre`
+Leer la lista de cierre
+
+`lista.cierre.titulo`
+Lista de cierre
+
+`lista.cierre.orden`
+> Encabezado de la hoja al leerla. La escribió Sergio; es la misma los cinco días.
+Antes de irte, todos los días
+
+`lista.cierre.papel`
+> Encabezado del papel pegado al mostrador.
+Cierre:
+
+`lista.cierre.contar`
+Contar la caja
+
+`lista.cierre.tubos`
+Apagar los tubos del salón
+
+`lista.cierre.bano`
+Cerrar el baño con llave
+
+`lista.cierre.candado`
+Candado de la puerta de servicio
+
+`lista.cierre.llave`
+Llave en el gancho
+
+`lista.cierre.corto.contar`
+Contar la caja
+
+`lista.cierre.corto.tubos`
+Tubos del salón
+
+`lista.cierre.corto.bano`
+Baño con llave
+
+`lista.cierre.corto.candado`
+Candado de servicio
+
+`lista.cierre.corto.llave`
+Llave al gancho
+
+`lista.cierre.accion_contar`
+Contar la caja
+
+`lista.cierre.contada`
+> Nico, al contar la caja en el cierre.
+Cierra con el rollo de la registradora.
+
+`lista.cierre.completa`
+Todo cerrado.
+
+`lista.tormenta.orden`
+> Encabezado de la hoja de Sergio el martes, con la tormenta encima.
+Nico, antes de que se largue
+
+`lista.tormenta.papel`
+Antes de que se largue:
+
+`lista.tormenta.cartel`
+Entrar el cartel caballete
+
+`lista.tormenta.balde`
+Poner el balde bajo la gotera del pasillo del baño
+
+`lista.tormenta.lona`
+Atar la lona de la leña, atrás del depósito
+
+`lista.tormenta.corto.cartel`
+Entrar el cartel
+
+`lista.tormenta.corto.balde`
+Balde en la gotera
+
+`lista.tormenta.corto.lona`
+Atar la lona
+
+`lista.tormenta.completa`
+Cartel, balde y lona.
+
+`lista.tormenta.cartel_entrar`
+Entrar el cartel
+
+`lista.tormenta.cartel_sacar`
+Sacar el cartel a la vereda
+
+`lista.tormenta.gotera`
+Gotera
+
+`lista.tormenta.gotera_sin_balde`
+Gotea del techo. El balde está en el depósito.
+
+`lista.tormenta.balde_dejar`
+Dejar el balde bajo la gotera
+
+`lista.tormenta.lona_mirar`
+Leña
+
+`lista.tormenta.lona_atar`
+Atar la lona
+
+`lista.tormenta.lona_atada`
+Leña de tala, con la lona atada.
+
+`mundo.caballete.pizarra`
+> Cartel caballete de la vereda, escrito a mano.
+HAY LEÑA
+HIELO · CAFÉ
+
+`mundo.puerta.deposito`
+Depósito
+
+`mundo.puerta.con_llave`
+{puerta}: con llave.
+
+`mundo.puerta.bano_con_llave`
+Con llave. La llave está en el gancho, atrás de la caja.
+
+`mundo.puerta.servicio_con_candado`
+Tiene el pasador corrido y el candado puesto.
+
+`mundo.vidrio_bajo.accion`
+Mirar el vidrio roto
+
+`mundo.vidrio_bajo`
+> Nico, mirando el paño roto de la puerta del frente.
+El paño de abajo, entero en el piso.
+
+`mundo.tranca.bano_cerrar`
+Cerrar el baño con llave
+
+`mundo.tranca.bano_abrir`
+Abrir el baño con la llave
+
+`mundo.tranca.deposito_abrir`
+Abrir la cerradura
+
+`mundo.tranca.deposito_sin_llave`
+Cerradura del depósito
+
+`mundo.tranca.falta_llave`
+Con llave. La llave está en el gancho.
+
+`mundo.tranca.candado_poner`
+Correr el pasador y poner el candado
+
+`mundo.tranca.candado_abrir`
+Sacar el candado y correr el pasador
+
+`mundo.gancho.agarrar`
+Agarrar la llave
+
+`mundo.gancho.colgar`
+Colgar la llave
+
+`mundo.gancho.tabla`
+> Nico, la primera vez que la saca del gancho.
+La del baño y la del depósito, atadas a una tabla. No entra en ningún bolsillo.
+
+`mundo.pilas.accion`
+Agarrar pilas
+
+`mundo.pilas`
+Pilas grandes. Si me llevo, las anoto.
+
+`mundo.armario.abrir`
+Abrir el armario
+
+`mundo.armario.cerrar`
+Cerrar el armario
+
+`mundo.armario.cinta`
+> Cinta de papel en la puerta del tercer armario, tachada con birome.
+RUBÉN
+
+`utileria.luz_shop.apagada`
+> Nico, la primera vez que apaga los tubos del salón.
+Quedan las heladeras y lo que entra de la marquesina.
+
 ## Entorno
 
 ### Pampa Adentro · avisos al aire

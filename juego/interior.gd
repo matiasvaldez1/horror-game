@@ -31,6 +31,20 @@ var _minutero := Node3D.new()
 ## zona, marca, centro del envase y las instancias de los lotes que lo dibujan.
 var lugares: Array = []
 var _mallas := {}
+## El gancho de atrás de la caja con la llave y su tabla de madera (la mueve utileria.gd).
+const GANCHO := Vector3(.38, 1.72, 4.93)
+var llave_vis: Node3D
+## El exhibidor de pilas del mostrador, al lado de los encendedores.
+const PILAS := Vector3(.6, 1.014, 1.8)
+## Los tres armarios del depósito, contra la pared de la chapa. El tercero es el de Nico (era de Rubén).
+## Cada uno: {"puerta", "area", "abierto", "boca"}; «boca» es el centro del hueco, para lo que va adentro.
+const ARMARIOS := Vector3(8.03, .05, 2.86)
+const ARMARIO_ANCHO := .44
+const ARMARIO_FONDO := .45
+const ARMARIO_ALTO := 1.8
+## La capa de dibujo del depósito (turno.CAPA_DEPOSITO): lo que se mueve ahí adentro la lleva puesta.
+const CAPA_DEPOSITO := 18
+var armarios: Array = []
 
 
 func build(geometry, carga = null) -> void:
@@ -54,6 +68,9 @@ func build(geometry, carga = null) -> void:
 		await carga.paso(0.16)
 	_freezer()
 	_cigarrera()
+	_gancho()
+	_pilas()
+	_armarios()
 	_posters()
 	if carga:
 		await carga.paso(0.17)
@@ -723,8 +740,9 @@ func _gondolas() -> void:
 		)
 		_b(cara + .0105, 0.8, z, 0.021, 0.56, 0.5, cartel[1])
 		_text(cartel[0], cara + .0305, 0.815, z, 0.44, cartel[2], PI / 2)
-	_b(-3.63, 2.565, -3.69, 2.365, 0.423, 0.05, "#efb94c")
-	_text(Copy.t("cartel.alfajores_2_x"), -3.63, 2.57, -3.656, 2.115, "#9d2414")
+	# El cartel deja libre la esquina de la izquierda: ahí va la repisa de la tele (tele.gd).
+	_b(-3.3475, 2.565, -3.69, 1.8, 0.423, 0.05, "#efb94c")
+	_text(Copy.t("cartel.alfajores_2_x"), -3.3475, 2.57, -3.656, 1.6, "#9d2414")
 
 
 func _freezer() -> void:
@@ -774,6 +792,122 @@ func _cigarrera() -> void:
 	# El fernet va arriba, lejos del alcance del cliente.
 	for i in 3:
 		_poner(piezas_botella("fernet", Vector3(x0 - 0.2 + i * 0.2, 2.185, z)))
+
+
+## El gancho de la llave: una tablita atornillada a la pared de atrás de la caja y la llave del baño y del
+## depósito colgando, atada a su tabla de madera para que nadie se la lleve en el bolsillo.
+func _gancho() -> void:
+	var p := GANCHO
+	_b(p.x, p.y, p.z - .009, 0.2, 0.09, 0.018, "#7a5a3c")
+	_b(p.x, p.y - .012, p.z - .03, 0.012, 0.012, 0.03, "#8d8b82")
+	_b(p.x, p.y - .002, p.z - .043, 0.012, 0.03, 0.008, "#8d8b82")
+	llave_vis = Node3D.new()
+	llave_vis.name = "Llave"
+	add_child(llave_vis)
+	llave_vis.position = Vector3(p.x, p.y - .02, p.z - .034)
+	g.box(llave_vis, Vector3(0, -.012, 0), Vector3(.03, .03, .004), "#a5a699")
+	g.box(llave_vis, Vector3(-.012, -.055, .002), Vector3(.012, .06, .004), "#c2b47a").rotation.z = .12
+	g.box(llave_vis, Vector3(.01, -.05, -.002), Vector3(.01, .05, .004), "#a5a699").rotation.z = -.1
+	g.box(llave_vis, Vector3(0, -.14, 0), Vector3(.07, .17, .012), "#b08a5a")
+	g.box(llave_vis, Vector3(0, -.12, -.0065), Vector3(.05, .012, .002), "#4a3524")
+	g.fundir(llave_vis)
+	g.action(self, Vector3(p.x, p.y - .1, p.z - .09), Vector3(.3, .42, .18), "gancho", Copy.t("mundo.gancho.agarrar"))
+
+
+## Exhibidor de pilas sobre el mostrador, entre las golosinas y el fijo: cartón amarillo con blísteres.
+func _pilas() -> void:
+	var p := PILAS
+	_b(p.x, p.y + .01, p.z, 0.2, 0.02, 0.1, "#2b2b2b")
+	_b(p.x, p.y + .17, p.z + .04, 0.2, 0.3, 0.012, "#e8c21a")
+	_b(p.x, p.y + .295, p.z + .033, 0.2, 0.05, 0.006, "#b3241c")
+	for fila in 2:
+		for i in 3:
+			var x: float = p.x - .062 + i * .062
+			var y: float = p.y + .075 + fila * .11
+			_b(x, y, p.z + .026, 0.05, 0.085, 0.014, "#1d1f22")
+			_b(x, y + .034, p.z + .0185, 0.04, 0.012, 0.004, "#b87333")
+	g.action(self, p + Vector3(0, .17, 0), Vector3(.24, .36, .16), "pilas", Copy.t("mundo.pilas.accion"))
+
+
+## Tres armarios de chapa en el depósito, contra la pared de la salida. Las puertas abren hacia el cuarto;
+## la del tercero lleva una cinta de papel con el nombre del que se fue, tachado.
+func _armarios() -> void:
+	var o := ARMARIOS
+	var w := ARMARIO_ANCHO
+	var f := ARMARIO_FONDO
+	var h := ARMARIO_ALTO
+	var chapa := "#5f6f73"
+	var cx := o.x + f * .5
+	var largo := w * 3
+	# Fondo, tapa, piso y zócalo de los tres; cuatro costados y un estante por armario.
+	_b(o.x + f - .01, o.y + h * .5, o.z + largo * .5, 0.02, h, largo, "#3f4a4d")
+	_b(cx, o.y + h - .01, o.z + largo * .5, f, 0.02, largo, chapa)
+	_b(cx, o.y + .01, o.z + largo * .5, f, 0.02, largo, chapa)
+	_b(cx + .02, o.y * .5, o.z + largo * .5, f - .06, o.y, largo - .04, "#2c3336")
+	for i in 4:
+		_b(cx, o.y + h * .5, o.z + w * i, f, h, 0.016, chapa)
+	var cuerpo := StaticBody3D.new()
+	add_child(cuerpo)
+	cuerpo.position = Vector3(cx, o.y + h * .5, o.z + largo * .5)
+	g.shape(cuerpo, Vector3(f, h, largo))
+	for i in 3:
+		var z: float = o.z + w * i
+		_b(cx + .01, o.y + 1.42, z + w * .5, f - .04, 0.014, w - .02, "#4c595c")
+		var puerta := Node3D.new()
+		puerta.name = "Armario%d" % (i + 1)
+		add_child(puerta)
+		puerta.position = Vector3(o.x, o.y, z + .008)
+		var ancho := w - .016
+		g.box(puerta, Vector3(-.008, h * .5, ancho * .5), Vector3(.016, h - .02, ancho), chapa)
+		for k in 3:
+			g.box(puerta, Vector3(-.017, h - .16 - k * .035, ancho * .5), Vector3(.004, .012, ancho * .55), "#2c3336")
+		g.box(puerta, Vector3(-.026, h * .55, ancho - .05), Vector3(.022, .1, .02), "#a5a699")
+		g.box(puerta, Vector3(-.018, h - .32, ancho * .5), Vector3(.004, .05, .09), "#d8d2c2")
+		if i == 2:
+			# La cinta de papel de Rubén: nadie la sacó, la tacharon.
+			g.box(puerta, Vector3(-.018, h - .46, ancho * .5), Vector3(.004, .05, .24), "#e6dcc0")
+			g.box(puerta, Vector3(-.0225, h - .462, ancho * .5), Vector3(.002, .007, .2), "#27365f").rotation.x = .05
+		g.fundir(puerta)
+		if i == 2:
+			var cinta: Label3D = g.label(
+				puerta,
+				Copy.t("mundo.armario.cinta"),
+				Vector3(-.0215, h - .46, ancho * .5),
+				.17,
+				"#27365f",
+				-PI / 2,
+				g.mano
+			)
+			cinta.name = "Cinta"
+		for n in puerta.find_children("*", "GeometryInstance3D", true, false):
+			n.layers = 1 << (CAPA_DEPOSITO - 1)
+		var id: String = "armario_nico" if i == 2 else "armario%d" % (i + 1)
+		var a: Area3D = g.action(
+			puerta,
+			Vector3(-.07, h * .5, ancho * .5),
+			Vector3(.14, h - .1, ancho - .04),
+			id,
+			Copy.t("mundo.armario.abrir")
+		)
+		armarios.append(
+			{"puerta": puerta, "area": a, "abierto": false, "boca": Vector3(cx, o.y, z + w * .5), "giro": null}
+		)
+
+
+## Abre o cierra la puerta de un armario (0, 1 o 2; el de Nico es el 2).
+func abrir_armario(n: int, abierto: bool, animar := true) -> void:
+	var a: Dictionary = armarios[n]
+	a.abierto = abierto
+	a.area.set_meta("prompt", Copy.t("mundo.armario.cerrar") if abierto else Copy.t("mundo.armario.abrir"))
+	if a.giro:
+		a.giro.kill()
+		a.giro = null
+	var hasta := -1.78 if abierto else 0.0
+	if not animar or not is_inside_tree():
+		a.puerta.rotation.y = hasta
+		return
+	a.giro = create_tween().set_trans(Tween.TRANS_SINE)
+	a.giro.tween_property(a.puerta, "rotation:y", hasta, .34)
 
 
 ## Aromatizantes Arbolito colgados de una varilla en la punta del mostrador.
@@ -931,8 +1065,9 @@ func _afiches(carga) -> void:
 	var n: Node3D
 	# Pared este, arriba de la heladera de helados.
 	afiche("kilmes", 4.926, 1.86, -1.833, ESTE, 0.74, 1.0, 0.012)
-	# Pared este, detrás del mostrador.
-	n = afiche("fernet", 4.926, 1.82, 4.25, ESTE, 0.56, 0.78, -0.02)
+	# Pared este, entre la heladera de helados y la estación de café: detrás del mostrador corre la puerta
+	# del depósito.
+	n = afiche("fernet", 4.926, 1.82, -0.62, ESTE, 0.56, 0.78, -0.02)
 	_cinta(n, -0.25, 0.37, 0.5)
 	_cinta(n, 0.25, 0.37, -0.4)
 	if carga:
@@ -953,8 +1088,9 @@ func _afiches(carga) -> void:
 	_cinta(n, 1.27, -0.15, 0.6)
 	if carga:
 		await carga.paso(.173)
-	# Depósito: el afiche que alguien se trajo de un recital.
-	afiche("pulgas", 8.476, 1.65, 3.5, ESTE, 0.52, 0.74, 0.02)
+	# Depósito: el afiche que alguien se trajo de un recital, arriba de la planilla de los tanques (en la
+	# otra pared están los armarios).
+	afiche("pulgas", 5.076, 2.2, 4.0, OESTE, 0.52, 0.74, 0.02)
 	# Pared de afuera, al lado de la vidriera: la cartelera del pueblo.
 	afiche("patricios", -4.4, 1.86, -4.074, FONDO, 0.64, 0.9, -0.01)
 	n = afiche("callejeritos", -3.55, 1.95, -4.074, FONDO, 0.46, 0.64, 0.025)

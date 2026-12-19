@@ -1,6 +1,8 @@
 extends Node3D
 const Copy = preload("res://copy.gd")
 
+## Una puerta cambió de lugar o de traba: lo que depende de eso (utileria.gd) se pone al día.
+signal puerta_movida(id: String)
 const MARCO = "#404943"
 const AZUL = "#26515b"
 const REVOQUE = "#b0a383"
@@ -29,6 +31,20 @@ const CHORRO_GOTA := Vector3(.009, .19, .009)
 const CHORRO_ABIERTO := Vector3(.03, .19, .03)
 var chorro: MeshInstance3D
 var puertas := {}
+## La tecla del salón (utileria.gd): con los tubos apagados a mano, la corriente no los prende.
+var tubos_prendidos := true
+## Lo que se trabaja con las manos en las puertas (lo maneja utileria.gd): el pasador y el candado de la
+## de servicio, la cerradura de la del depósito y la del baño. Cada una con sus piezas y su área.
+var trancas := {}
+## El cartel caballete de la vereda, la lona de la leña y la gotera del baño (lista de la tormenta, tareas.gd).
+var caballete := {}
+var lona := {}
+var gotera := {}
+## Dónde gotea el techo del baño, la leña de atrás del depósito y el cartel caballete, afuera y adentro.
+const GOTERA := Vector3(11.3, 0, -3.2)
+const LENA := Vector3(7.05, 0, 5.5)
+const CABALLETE := Vector3(-3.05, 0, -4.78)
+const CABALLETE_ADENTRO := Vector3(-1.62, 0, -3.72)
 var azar := RandomNumberGenerator.new()
 var techo: StandardMaterial3D
 var piso: StandardMaterial3D
@@ -104,11 +120,13 @@ func build(helper):
 	puerta("frente", Vector3(-.73, 0, -4), 1.46, 0, "vidrio", Copy.t("mundo.puerta.entrada"), -1)
 	puerta("servicio", Vector3(8.55, 0, 2.7), 1.4, PI / 2, "chapa", Copy.t("mundo.puerta.servicio"))
 	puerta("bano", Vector3(10.63, 0, -1), 1.2, 0, "madera", Copy.t("mundo.puerta.bano"), -1)
-	g.box(self, Vector3(5, 2.84, 2.6), Vector3(.19, .94, 1.6), REVOQUE, true)
+	# La del depósito corre del lado del salón, hacia el fondo: de día queda abierta, guardada contra la pared.
+	puerta("deposito", Vector3(5, 0, 3.4), 1.6, PI / 2, "madera", Copy.t("mundo.puerta.deposito"), -1)
+	abrir_de_una("deposito", true)
 	# Placa de la red sobre la puerta del depósito, la caja de luz de los baños y el esténcil de la puerta
 	# de chapa: herramientas/carteles.py.
-	g.bastidor(self, Vector3(4.896, 2.58, 2.6), g.tam_cartel("deposito"), -PI / 2, "#c9ccc8", .012, .012, false)
-	g.letrero(self, "deposito", Vector3(4.896, 2.58, 2.6), -PI / 2)
+	g.bastidor(self, Vector3(4.916, 2.58, 2.6), g.tam_cartel("deposito"), -PI / 2, "#c9ccc8", .012, .012, false)
+	g.letrero(self, "deposito", Vector3(4.916, 2.58, 2.6), -PI / 2)
 	g.box(self, Vector3(10.5, 2.82, -.84), Vector3(2.3, .52, .12), "#8d9295")
 	g.letrero(self, "banos", Vector3(10.5, 2.82, -.778))
 	marquesina_shop()
@@ -133,6 +151,9 @@ func build(helper):
 	_bano_gastado()
 	_deposito_gastado()
 	_vidriera_gastada()
+	_gotera()
+	_lena()
+	_caballete()
 	g.fundir(self)
 
 
@@ -246,11 +267,14 @@ func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String,
 	g.box(base, Vector3(centro, 2.35, 0), Vector3(ancho, .08, .23), MARCO)
 	var hoja := Node3D.new()
 	base.add_child(hoja)
-	hoja.position.z = -.142 if id == "frente" else .15
+	hoja.position.z = -.142 if id == "frente" else (-.15 if id == "deposito" else .15)
+	var extra := {}
 	if tipo == "vidrio":
-		var v = g.box(hoja, Vector3(centro, 1.17, 0), Vector3(ancho - .02, 2.31, .036), AZUL, true)
+		# Dos paños: el de arriba del travesaño y el de abajo, que se puede romper (vidrio_bajo).
+		var v = g.box(hoja, Vector3(centro, 1.711, 0), Vector3(ancho - .02, 1.228, .036), AZUL, true)
 		v.material_override = vidrio
 		v.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		extra = _vidrio_bajo(base, hoja, ancho)
 		for x in [.045, ancho - .045]:
 			g.box(hoja, Vector3(x, 1.17, 0), Vector3(.09, 2.34, .085), MARCO)
 		for y in [.11, 2.26]:
@@ -276,6 +300,7 @@ func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String,
 		for y in [.947, 1.233]:
 			g.box(hoja, Vector3(tirador, y, lado * .044), Vector3(.054, .038, .058), "#78684c")
 		g.box(hoja, Vector3(tirador, 1.09, lado * .086), Vector3(.041, .37, .065), "#d9b982")
+	_herrajes(id, hoja, ancho, tirador)
 	# Chapa y herrajes viajan juntos. Las colisiones, el vidrio y el área quedan aparte.
 	g.fundir(hoja)
 	# Burletes en las dos jambas y umbral de aluminio: la hoja corre por fuera del muro y por la rendija
@@ -305,14 +330,19 @@ func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String,
 		"ancho": ancho,
 		"destino": sentido * (ancho - .16),
 		"titulo": titulo,
-		"tipo": tipo
+		"tipo": tipo,
+		"trabada": false
 	}
+	puertas[id].merge(extra)
 
 
 func mover(id: String, jugador: Vector3, objetos = null) -> String:
 	var d: Dictionary = puertas[id]
 	if d.moviendo:
 		return ""
+	# Con llave, con candado o trabada por el guion: cerrada no se mueve y dice por qué.
+	if d.trabada and not d.abierta:
+		return trabada_dice(id)
 	var p: Vector3 = d.base.to_local(jugador)
 	if d.abierta and absf(p.z) < .53 and p.x > -.27 and p.x < d.ancho + .27:
 		return Copy.t("mundo.puerta.paso_atras")
@@ -331,6 +361,7 @@ func mover(id: String, jugador: Vector3, objetos = null) -> String:
 	var t := create_tween().set_trans(Tween.TRANS_SINE)
 	t.tween_property(d.hoja, "position:x", d.destino if d.abierta else 0.0, .47)
 	t.tween_callback(func(): d.moviendo = false)
+	puerta_movida.emit(id)
 	return d.tipo
 
 
@@ -377,6 +408,180 @@ func _despejar(d: Dictionary, lado_jugador: float, objetos) -> bool:
 		if not puesto:
 			objetos.reponer(b)
 	return true
+
+
+## Deja una puerta abierta o cerrada sin animar ni sonar (al armar, al reponer el día).
+func abrir_de_una(id: String, abierta: bool):
+	var d: Dictionary = puertas[id]
+	d.abierta = abierta
+	d.moviendo = false
+	d.hoja.position.x = d.destino if abierta else 0.0
+	d.area.set_meta(
+		"prompt",
+		(
+			Copy.t("mundo.puerta.cerrar", {"puerta": d.titulo})
+			if abierta
+			else Copy.t("mundo.puerta.abrir", {"puerta": d.titulo})
+		)
+	)
+	puerta_movida.emit(id)
+
+
+## Traba una puerta: cerrada no se mueve hasta que la destraben (la llave, el candado, el guion).
+func trabar(id: String, valor: bool):
+	puertas[id].trabada = valor
+
+
+## Lo que se lee al probar una puerta trabada.
+func trabada_dice(id: String) -> String:
+	match id:
+		"bano":
+			return Copy.t("mundo.puerta.bano_con_llave")
+		"servicio":
+			return Copy.t("mundo.puerta.servicio_con_candado")
+	return Copy.t("mundo.puerta.con_llave", {"puerta": puertas[id].titulo})
+
+
+## El paño de abajo de la puerta del frente: el vidrio, su cuerpo, las astillas que quedan en el marco y
+## en el piso (ocultas hasta que se rompe) y el área para mirarlo roto.
+func _vidrio_bajo(base: Node3D, hoja: Node3D, ancho: float) -> Dictionary:
+	var centro := ancho * .5
+	var tam := Vector3(ancho - .02, 1.082, .036)
+	var bajo: MeshInstance3D = g.box(hoja, Vector3(centro, .556, 0), tam, AZUL)
+	bajo.material_override = vidrio
+	bajo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var cuerpo := StaticBody3D.new()
+	hoja.add_child(cuerpo)
+	cuerpo.position = bajo.position
+	g.shape(cuerpo, tam)
+	var filo := StandardMaterial3D.new()
+	filo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	filo.albedo_color = Color(.62, .78, .8, .42)
+	filo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var astillas := Node3D.new()
+	hoja.add_child(astillas)
+	var r := RandomNumberGenerator.new()
+	r.seed = 1811
+	# Dientes que quedaron agarrados al marco: abajo, a los costados y colgando del travesaño.
+	for i in 9:
+		var x := .12 + i * (ancho - .24) / 8.0
+		var alto := r.randf_range(.05, .19)
+		var abajo: MeshInstance3D = g.box(astillas, Vector3(x, .195 + alto * .5, 0), Vector3(.1, alto, .006), AZUL)
+		abajo.rotation.z = r.randf_range(-.5, .5)
+		if i % 2 == 0:
+			var cuelga := r.randf_range(.06, .22)
+			var arriba: MeshInstance3D = g.box(
+				astillas, Vector3(x + .05, 1.097 - cuelga * .5, 0), Vector3(.09, cuelga, .006), AZUL
+			)
+			arriba.rotation.z = r.randf_range(-.4, .4)
+	for lado in [.1, ancho - .1]:
+		for y in [.42, .78]:
+			var costado: MeshInstance3D = g.box(astillas, Vector3(lado, y, 0), Vector3(.13, .09, .006), AZUL)
+			costado.rotation.z = r.randf_range(-.9, .9)
+	# Lo que cayó para adentro del salón.
+	var piso_roto := Node3D.new()
+	base.add_child(piso_roto)
+	for i in 11:
+		var trozo: MeshInstance3D = g.box(
+			piso_roto,
+			Vector3(r.randf_range(.1, ancho - .1), .004, r.randf_range(.02, .62)),
+			Vector3(r.randf_range(.04, .13), .005, r.randf_range(.03, .1)),
+			AZUL
+		)
+		trozo.rotation.y = r.randf_range(0, PI)
+	for grupo in [astillas, piso_roto]:
+		for trozo in grupo.get_children():
+			trozo.material_override = filo
+			trozo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		grupo.hide()
+	var a: Area3D = g.action(
+		hoja, Vector3(centro, .62, .2), Vector3(ancho, .9, .34), "vidrio_bajo", Copy.t("mundo.vidrio_bajo.accion")
+	)
+	a.collision_layer = 0
+	return {"bajo": bajo, "cuerpo_bajo": cuerpo, "astillas": astillas, "piso_roto": piso_roto, "area_bajo": a}
+
+
+## Rompe (o repone) el paño de abajo de la puerta del frente. No suena: el ruido lo pone utileria.gd.
+func vidrio_bajo(roto: bool):
+	var d: Dictionary = puertas.frente
+	d.bajo.visible = not roto
+	d.cuerpo_bajo.collision_layer = 0 if roto else 1
+	d.astillas.visible = roto
+	d.piso_roto.visible = roto
+	d.area_bajo.collision_layer = 2 if roto else 0
+
+
+func vidrio_roto() -> bool:
+	return not puertas.frente.bajo.visible
+
+
+## Cerraduras y pasadores. Lo quieto va en la hoja antes de fundirla; lo que se mueve queda en `trancas`
+## con su área, para utileria.gd. En las coordenadas de la hoja, +Z es la cara de afuera del muro.
+func _herrajes(id: String, hoja: Node3D, ancho: float, tirador: float):
+	match id:
+		"bano":
+			# Cerradura de embutir del lado de afuera: el baño se cierra con la llave del gancho.
+			g.box(hoja, Vector3(tirador - .115, 1.09, .05), Vector3(.06, .14, .014), "#8b8a82")
+			g.box(hoja, Vector3(tirador - .115, 1.07, .059), Vector3(.012, .032, .004), "#1c1c1c")
+			var a: Area3D = g.action(
+				hoja,
+				Vector3(tirador - .1, 1.1, .3),
+				Vector3(.32, .36, .24),
+				"bano_llave",
+				Copy.t("mundo.tranca.bano_cerrar")
+			)
+			a.collision_layer = 0
+			trancas[id] = {"area": a}
+		"deposito":
+			# Cerradura vieja del lado del salón, al lado del tirador.
+			g.box(hoja, Vector3(tirador - .195, 1.09, -.05), Vector3(.07, .15, .014), "#8b8a82")
+			g.box(hoja, Vector3(tirador - .195, 1.07, -.059), Vector3(.014, .036, .004), "#1c1c1c")
+			var a: Area3D = g.action(
+				hoja,
+				Vector3(tirador - .12, 1.1, -.25),
+				Vector3(.36, .4, .26),
+				"deposito_cerradura",
+				Copy.t("mundo.tranca.deposito_abrir")
+			)
+			a.collision_layer = 0
+			trancas[id] = {"area": a}
+		"servicio":
+			# Del lado de adentro: dos grampas en la hoja, el pasador que corre hacia la jamba y el candado.
+			var y := 1.42
+			for x in [.12, .3]:
+				g.box(hoja, Vector3(x, y, -.066), Vector3(.03, .064, .024), "#5d5f5a")
+			var pasador := Node3D.new()
+			hoja.add_child(pasador)
+			g.box(pasador, Vector3(.2, y, -.085), Vector3(.36, .034, .03), "#c9c4b4")
+			g.box(pasador, Vector3(.33, y, -.115), Vector3(.03, .034, .07), "#c9c4b4")
+			g.fundir(pasador)
+			var candado := Node3D.new()
+			hoja.add_child(candado)
+			candado.position = Vector3(.33, y - .075, -.115)
+			g.box(candado, Vector3(0, -.03, 0), Vector3(.05, .06, .026), "#b8973f")
+			for x in [-.016, .016]:
+				g.box(candado, Vector3(x, .022, 0), Vector3(.008, .05, .008), "#8d8b82")
+			g.box(candado, Vector3(0, .046, 0), Vector3(.04, .008, .008), "#8d8b82")
+			g.fundir(candado)
+			var a: Area3D = g.action(
+				hoja,
+				Vector3(.25, y - .02, -.21),
+				Vector3(.5, .4, .26),
+				"servicio_pasador",
+				Copy.t("mundo.tranca.candado_poner")
+			)
+			trancas[id] = {"area": a, "pasador": pasador, "candado": candado}
+
+
+## Cómo se ven el pasador y el candado de la puerta de servicio: `avance` de 0 (puestos) a 1 (abiertos).
+## El pasador corre en el primer tercio; el candado cuelga abierto recién al final.
+func pasador_servicio(avance: float):
+	var t: Dictionary = trancas.servicio
+	t.pasador.position.x = lerpf(-.106, 0.0, clampf(avance * 3.0, 0.0, 1.0))
+	var abierto := avance >= 1.0
+	t.candado.position.x = .33 + t.pasador.position.x * (0.0 if abierto else 1.0)
+	t.candado.rotation.z = .5 if abierto else 0.0
+	t.candado.position.y = 1.42 - (.11 if abierto else .075)
 
 
 ## Devuelve el foco y los dos tubos, para la tecla de los cuartos que la tienen.
@@ -484,9 +689,21 @@ func corte_shop(cortar: bool):
 			par.energia = par.foco.light_energy
 		else:
 			par.foco.light_energy = par.energia
-		par.foco.visible = not cortar
+	_alumbrar_shop()
+
+
+## La tecla del salón: apagados a mano, los tubos no vuelven aunque haya corriente.
+func tubos(prendidos: bool):
+	tubos_prendidos = prendidos
+	_alumbrar_shop()
+
+
+func _alumbrar_shop():
+	var hay := tubos_prendidos and not sin_luz
+	for par in tubos_shop:
+		par.foco.visible = hay
 		for tubo in par.tubos:
-			tubo.material_override = g.material("#555956") if cortar else par.material
+			tubo.material_override = par.material if hay else g.material("#555956")
 
 
 func noche():
@@ -643,3 +860,130 @@ func _vidriera_gastada():
 	for x in [3.35, 3.77]:
 		for y in [.86 + .62, .86]:
 			g.box(self, Vector3(x, y, -3.979), Vector3(.05, .022, .002), "#cdb67a")
+
+
+## La gotera del pasillo del baño: una aureola en el techo, el hilo de agua (sólo cuando llueve fuerte) y
+## el charco de siempre en el piso. El balde va debajo (tareas.gd).
+func _gotera():
+	var techo_bano: MeshInstance3D = g.mancha(
+		self, GOTERA + Vector3.UP * 3.296, Vector2(.7, .55), "#4a4334", "barro", 3, .6
+	)
+	techo_bano.material_override.albedo_color.a = .55
+	techo_bano.rotation.x = PI
+	g.ensuciar(GOTERA, Vector2(.52, .44), "#3a3a3090", "barro", 3, .7)
+	var hilo: MeshInstance3D = g.cyl(self, GOTERA + Vector3.UP * 1.65, .004, 3.3, "#94ccde", 5)
+	hilo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hilo.hide()
+	var a: Area3D = g.action(
+		self, GOTERA + Vector3.UP * .2, Vector3(.6, .4, .6), "gotera", Copy.t("lista.tormenta.gotera")
+	)
+	a.collision_layer = 0
+	gotera = {"hilo": hilo, "area": a}
+
+
+## La leña de atrás del depósito, contra la pared, con su lona: atada (como queda siempre) o suelta, que
+## es como la deja el viento el martes. Las dos lonas están armadas desde la carga; se muestra una.
+func _lena():
+	var r := RandomNumberGenerator.new()
+	r.seed = 1806
+	for lado in [-1, 1]:
+		g.box(self, LENA + Vector3(lado * .9, .5, 0), Vector3(.07, 1.0, .07), "#4b3a2a")
+	for fila in 3:
+		for i in 7 - fila:
+			var x: float = -.72 + i * .24 + fila * .12 + r.randf_range(-.02, .02)
+			var tronco: MeshInstance3D = g.box(
+				self,
+				LENA + Vector3(x, .1 + fila * .2, r.randf_range(-.03, .03)),
+				Vector3(.2, .19, r.randf_range(.5, .62)),
+				["#6b4a2e", "#7a5636", "#5c4029", "#84603c"][r.randi_range(0, 3)]
+			)
+			tronco.rotation.z = r.randf_range(-.35, .35)
+	var cuerpo := StaticBody3D.new()
+	add_child(cuerpo)
+	cuerpo.position = LENA + Vector3.UP * .36
+	g.shape(cuerpo, Vector3(1.9, .72, .66))
+	var tela := "#3e5a52"
+	var atada := Node3D.new()
+	add_child(atada)
+	atada.position = LENA
+	g.box(atada, Vector3(0, .72, 0), Vector3(1.96, .03, .76), tela)
+	g.box(atada, Vector3(0, .5, .385), Vector3(1.96, .45, .02), tela)
+	for lado in [-1, 1]:
+		g.box(atada, Vector3(lado * .985, .5, 0), Vector3(.02, .45, .76), tela)
+		g.box(atada, Vector3(lado * .5, .5, .398), Vector3(.02, .5, .012), "#c9b98a")
+	g.box(atada, Vector3(0, .3, .398), Vector3(1.98, .02, .012), "#c9b98a")
+	g.fundir(atada)
+	var suelta := Node3D.new()
+	add_child(suelta)
+	suelta.position = LENA
+	var cae: MeshInstance3D = g.box(suelta, Vector3(-.55, .62, .1), Vector3(1.0, .03, .76), tela)
+	cae.rotation.z = .22
+	var vuela: MeshInstance3D = g.box(suelta, Vector3(.42, .92, .16), Vector3(1.05, .025, .8), tela)
+	vuela.rotation = Vector3(.2, .1, .75)
+	var punta: MeshInstance3D = g.box(suelta, Vector3(-1.02, .28, .3), Vector3(.03, .6, .5), tela)
+	punta.rotation.x = -.3
+	g.box(suelta, Vector3(.5, .03, .62), Vector3(.02, .012, .9), "#c9b98a").rotation.y = .5
+	g.fundir(suelta)
+	suelta.hide()
+	var a: Area3D = g.action(
+		self, LENA + Vector3(0, .6, .3), Vector3(2.0, 1.2, .9), "lona", Copy.t("lista.tormenta.lona_mirar")
+	)
+	lona = {"atada": atada, "suelta": suelta, "area": a}
+
+
+## Muestra la lona atada o suelta.
+func atar_lona(atada: bool):
+	lona.atada.visible = atada
+	lona.suelta.visible = not atada
+
+
+## El cartel caballete: en la vereda, contra el paño ciego del frente, y su copia plegada adentro, al lado
+## de la puerta. Se muestra uno de los dos.
+func _caballete():
+	var afuera := Node3D.new()
+	add_child(afuera)
+	afuera.position = CABALLETE
+	afuera.rotation.y = PI
+	for lado in [-1, 1]:
+		var hoja: MeshInstance3D = g.box(afuera, Vector3(0, .5, lado * .16), Vector3(.56, 1.0, .025), "#f1ead4")
+		hoja.rotation.x = -lado * .3
+		for x in [-.25, .25]:
+			g.box(afuera, Vector3(x, .5, lado * .168), Vector3(.045, 1.04, .03), "#6b5038").rotation.x = -lado * .3
+	g.box(afuera, Vector3(0, .25, 0), Vector3(.02, .012, .3), "#8d8b82")
+	g.fundir(afuera)
+	var pizarra: Label3D = g.label(
+		afuera, Copy.t("mundo.caballete.pizarra"), Vector3(0, .56, .162), .44, "#a2331a", 0.0, g.mano
+	)
+	pizarra.rotation.x = -.3
+	var cuerpo := StaticBody3D.new()
+	afuera.add_child(cuerpo)
+	cuerpo.position.y = .5
+	g.shape(cuerpo, Vector3(.56, 1.0, .5))
+	var a_afuera: Area3D = g.action(
+		afuera, Vector3(0, .55, 0), Vector3(.7, 1.15, .7), "caballete", Copy.t("lista.tormenta.cartel_entrar")
+	)
+	var adentro := Node3D.new()
+	add_child(adentro)
+	adentro.position = CABALLETE_ADENTRO
+	g.box(adentro, Vector3(0, .5, -.02), Vector3(.56, 1.0, .05), "#f1ead4").rotation.x = -.1
+	for x in [-.25, .25]:
+		g.box(adentro, Vector3(x, .5, .012), Vector3(.045, 1.04, .03), "#6b5038").rotation.x = -.1
+	g.fundir(adentro)
+	var a_adentro: Area3D = g.action(
+		adentro, Vector3(0, .55, .1), Vector3(.7, 1.15, .4), "caballete", Copy.t("lista.tormenta.cartel_sacar")
+	)
+	caballete = {"afuera": afuera, "adentro": adentro, "cuerpo": cuerpo, "areas": [a_afuera, a_adentro]}
+	entrar_caballete(false)
+
+
+## El cartel caballete, adentro (true) o en la vereda.
+func entrar_caballete(adentro: bool):
+	caballete.afuera.visible = not adentro
+	caballete.adentro.visible = adentro
+	caballete.cuerpo.collision_layer = 0 if adentro else 1
+	caballete.areas[0].collision_layer = 0 if adentro else 2
+	caballete.areas[1].collision_layer = 2 if adentro else 0
+
+
+func caballete_adentro() -> bool:
+	return caballete.adentro.visible
