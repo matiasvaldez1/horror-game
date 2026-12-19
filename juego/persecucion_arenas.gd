@@ -389,6 +389,9 @@ const ARENAS := [
 			[49.0, "mira", Vector3(-52.0, .3, 55.0)],
 			# Da la vuelta al paredón por el lado seco.
 			[56.0, "va", "terraplen", 1.0],
+			# Lo vuelve a decir, más para él: en el tajamar no queda otra cosa que decir hasta la captura, y
+			# el que está quieto en un rincón no pasa cien segundos sin oír nada.
+			[62.0, "dice", "d_no_hay"],
 			[66.0, "mira", Vector3(-43.7, .6, 40.0)],
 			[72.0, "va", "d1", 1.0],
 			[78.0, "mira", Vector3(-47.0, 1.0, 51.0)],

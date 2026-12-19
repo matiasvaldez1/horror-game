@@ -1740,6 +1740,7 @@ Tiene veinticuatro años, Nico.
 ### Arena D · el tajamar
 
 `julian.d_no_hay`
+> Al bajar al tajamar, y otra vez cuando da la vuelta al paredón.
 No hay por dónde, Nico. Ya está.
 
 `julian.d_quieto`
