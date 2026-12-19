@@ -177,6 +177,13 @@ func probar():
 	await physics_frame
 	await physics_frame
 
+	# Los álamos que caían sobre la boca y sobre el monte ya no están en el fondo.
+	var copas := get_nodes_in_group("copas")
+	ver(copas.size() >= 30, "los álamos de siempre siguen (%d)" % copas.size())
+	for copa: Node3D in copas:
+		var pie := Vector3(copa.global_position.x, 0, copa.global_position.z)
+		ver(not Fondo.en_fondo(pie) and Fondo.al_sendero(pie) > 3.0, "un álamo quedó en el fondo: " + str(pie))
+
 	# 3. El sendero: 70 m caminados de la boca al paredón, y pisable punto a punto.
 	var metros := await recorrer(Fondo.SENDERO)
 	print("  sendero: %.1f m" % metros)

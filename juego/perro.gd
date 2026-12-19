@@ -1,6 +1,7 @@
 extends Node3D
 const Copy = preload("res://copy.gd")
 const Tramos = preload("res://tramos.gd")
+const Fondo = preload("res://fondo.gd")
 ## Chiquito, el perro negro del afiche de la vidriera: «SE PERDIÓ CHIQUITO · Grande, negro. No muerde.»
 ## Anda suelto por el playón. Pasea, olfatea, se rasca, se echa bajo la marquesina para no mojarse,
 ## sigue a Nico cuando sale y, si tiene ganas, le trae una pelota de tenis para que se la tire.
@@ -802,6 +803,15 @@ func _andar(dt: float):
 			_v = 0.0
 			_choques += 1
 			if afuera or _choques > 3 or not _ir(_destino, _rapidez):
+				_camino.clear()
+		elif afuera:
+			# Afuera va en línea recta y puede arrimarse de costado a un alambrado o a un tronco: el rayo de
+			# arriba nace cuarenta centímetros adelante y no lo ve. Este sale del cuerpo y cubre el paso.
+			var pie := raiz.position + Vector3.UP * .3
+			var paso_corto := PhysicsRayQueryParameters3D.create(pie, pie + adelante * (.46 + _v * dt), 1)
+			if not espacio.intersect_ray(paso_corto).is_empty():
+				_v = 0.0
+				_choques += 1
 				_camino.clear()
 	raiz.position += adelante * _v * dt
 	# Nico no lo atraviesa: el perro le hace lugar.
@@ -2213,7 +2223,8 @@ func ladrar_hacia(pos: Vector3, veces: int):
 	_foco = pos
 	_ladridos = maxi(veces, 0)
 	_cambiar("ladrar")
-	if _grilla:
+	# Afuera del playón no hay grilla: ladra desde donde está (atado, enfrente).
+	if _grilla and not afuera:
 		_acercarse_al_foco()
 
 
@@ -2610,6 +2621,11 @@ var _junto := Vector3.ZERO
 var _pegado: Node3D
 var _rasca_t := 0.0
 var _soga: MeshInstance3D
+## Frenado contra algo, da un paso al costado antes de volver a buscar a Nico.
+var _rodeo_t := 0.0
+var _rodeo_lado := 1.0
+## Está cruzando la tranquerita.
+var _cruza := false
 
 
 func _soltar_tarea():
@@ -2742,8 +2758,10 @@ func _fondo(dt: float):
 			_al_lado(dt, .55, .3, 3.9)
 		"junto":
 			_al_lado(dt, 1.0, .9, 5.2)
+			var nico := _plano(j.nico.global_position)
 			var llego := (
-				raiz.position.distance_to(_junto) < 2.6 or _plano(j.nico.global_position).distance_to(_junto) < 1.5
+				raiz.position.distance_to(_junto) < 2.6
+				or (nico.distance_to(_junto) < 1.5 and raiz.position.distance_to(nico) < 3.5)
 			)
 			# Sólo suelta adentro del playón: afuera no hay grilla para volver a la rutina.
 			if llego and libre(raiz.position):
@@ -2814,9 +2832,38 @@ func _al_lado(_dt: float, costado: float, adelante: float, tope: float):
 	if falta < .22:
 		_parar()
 		return
-	_destino = lugar
 	_rapidez = clampf(maxf(v.length() * 1.08, falta * 2.4), .7, tope)
-	_choques = 0
+	if _v > 1.0:
+		_choques = 0
+	# Entre el monte y el playón se pasa por la tranquerita, no por el alambrado: primero se para frente a
+	# la boca y después la cruza derecho. Si algo lo frena (la tranquerita cerrada), vuelve a encararla.
+	var sur := raiz.position.z > Fondo.BOCA.z
+	if sur != (lugar.z > Fondo.BOCA.z) and absf(raiz.position.x) < 18.5 and absf(lugar.x) < 18.5:
+		if _camino.is_empty() or not _cruza:
+			_cruza = true
+			_camino.clear()
+			var boca := Vector3(Fondo.BOCA.x, 0, Fondo.BOCA.z)
+			var antes_de_cruzar := boca + Vector3(0, 0, 1.3 if sur else -1.4)
+			if _plano(raiz.position).distance_to(antes_de_cruzar) > .45:
+				_camino.append(antes_de_cruzar)
+			_camino.append(boca + Vector3(0, 0, -1.4 if sur else 1.3))
+			_destino = _camino[-1]
+			_rapidez = minf(_rapidez, 2.6)
+		return
+	_cruza = false
+	# Frenado contra un tronco: un paso al costado, y de vuelta a buscarlo.
+	if _rodeo_t > 0.0:
+		_rodeo_t -= _dt
+		if not _camino.is_empty():
+			return
+	elif _choques >= 3 and _camino.is_empty():
+		_choques = 0
+		_rodeo_t = .5
+		_rodeo_lado = -_rodeo_lado
+		var de_frente := Vector3(sin(raiz.rotation.y), 0, cos(raiz.rotation.y))
+		_camino.append(raiz.position + de_frente.rotated(Vector3.UP, 1.25 * _rodeo_lado) * .9)
+		return
+	_destino = lugar
 	_camino.clear()
 	_camino.append(lugar)
 
