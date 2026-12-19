@@ -38,7 +38,7 @@ var llave_vis: Node3D
 const PILAS := Vector3(.6, 1.014, 1.8)
 ## Los tres armarios del depósito, contra la pared de la chapa. El tercero es el de Nico (era de Rubén).
 ## Cada uno: {"puerta", "area", "abierto", "boca"}; «boca» es el centro del hueco, para lo que va adentro.
-const ARMARIOS := Vector3(8.03, .05, 2.86)
+const ARMARIOS := Vector3(8.03, .05, 2.82)
 const ARMARIO_ANCHO := .44
 const ARMARIO_FONDO := .45
 const ARMARIO_ALTO := 1.8

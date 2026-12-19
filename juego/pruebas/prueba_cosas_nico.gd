@@ -81,7 +81,7 @@ func probar():
 	ver(c.mochila.global_position.distance_to(boca) < .3, "adentro del tercer armario")
 	ver(j.local.armarios[2].puerta.get_node_or_null("Cinta") != null, "que lleva la cinta con el nombre tachado")
 	# Con la puerta cerrada no se llega; abierta, sí, y cerrada la mochila dice que no.
-	var frente := Vector3(7.2, 0, boca.z)
+	var frente := Vector3(7.2, 0, boca.z - .17)
 	ver(
 		str(mirar_a(frente, boca + Vector3(-.2, .3, 0)).get_meta("id", "")) == "armario_nico",
 		"la puerta del armario tapa la mochila"
