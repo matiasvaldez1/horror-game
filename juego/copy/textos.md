@@ -1956,6 +1956,11 @@ Llamaron al fijo y cortaron. No dijeron nada. Yo tampoco.
 `cierre.martes_perro`
 El perro no se despegó de la mochila en toda la tarde.
 
+`libreta.martes`
+> La hoja Personal del martes, desde que Sergio le enseñó la caja. El trabajo lo anota con cuidado.
+Súper 1,889. Gasoil 1,439. La llave del depósito, en el gancho.
+Llamar a mamá.
+
 ### Miércoles
 
 `cierre.miercoles`
@@ -1991,6 +1996,11 @@ Pidió el baño. Dijo que era un minuto. El baño estaba con llave.
 Mi vieja le dijo a Julián que estoy en Córdoba.
 
 Julián no es amigo mío.
+
+`libreta.miercoles`
+> La hoja Personal del miércoles, después del monte. Lo otro lo empieza y lo tacha.
+Chiquito se mete al monte.
+~~Cami~~
 
 ### Jueves
 
@@ -2061,6 +2071,12 @@ No dormí.
 Sergio no me miró en todo el día.
 
 Me dejaron un sobre con fotos mías. Me tajearon las cuatro gomas. Pegaron un papel en el surtidor.
+
+`cierre.viernes_sin_sobre`
+> En lugar de la anterior, si nunca abrió el sobre: no cuenta fotos que no vio.
+Sergio no me miró en todo el día.
+
+Me dejaron un sobre en la bandeja. No lo abrí. Me tajearon las cuatro gomas. Pegaron un papel en el surtidor.
 
 `cierre.viernes_abrio`
 Leí todo. Lo que me escribió ella y lo que le escribí yo.
@@ -4326,8 +4342,6 @@ Sábado 11  —  Méndez, acoplado. Dos recapadas. Debe $ 40.
 Domingo 12  —  Cerrado.
 
 Lunes 13  —  Camioneta F-100 gris, parche goma trasera. $ 8.
-Pagó un tipo de campera de cuero. Preguntó si por acá paraba un Renault 9 blanco. Dijo que era de la señora.
-No le dije nada. Se quedó un rato mirando la ruta.
 
 Martes 14  —
 
@@ -4881,9 +4895,9 @@ Abrir la mochila
 `cosas.mochila.cerrar`
 Cerrar la mochila
 
-`cosas.mochila.ahora_no`
-> Nico, con la mano en el cierre de la mochila, cualquier día que no sea el jueves a la noche.
-Ahora no.
+`cosas.mochila.cerrada`
+> Nico, con la mano en el cierre de la mochila, cualquier día que no sea el jueves a la noche. No es «Ahora no»: esa frase es sólo de la fila de Cami y de la casilla.
+La dejo cerrada.
 
 `cosas.celular_cami.nombre`
 celular rojo
@@ -5679,8 +5693,8 @@ Para subir tenía que dejar eso primero.
 `paseo.cerca`
 Me tenía que arrimar a la bici.
 
-`paseo.ahora_no`
-Justo ahora no podía dejar la estación.
+`paseo.no_puede`
+No era momento de dejar la estación.
 
 `paseo.llama`
 Sonaba el fijo. Sergio recién se había ido.

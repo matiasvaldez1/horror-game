@@ -684,7 +684,7 @@ func _mochila(dt: float):
 	if _sin_ahora_no:
 		# Hoy la mochila se abre: lo que el armario contesta los otros días no va.
 		_sin_ahora_no = false
-		if j.hud.texto.text == Copy.t("cosas.mochila.ahora_no"):
+		if j.hud.texto.text == Copy.t("cosas.mochila.cerrada"):
 			j.hud.aviso("")
 	match d.paso:
 		"alarma":

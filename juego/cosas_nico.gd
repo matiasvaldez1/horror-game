@@ -583,7 +583,7 @@ func accion(id: String) -> bool:
 				abrir_mochila(false)
 			else:
 				mochila_tocada.emit()
-				j.hud.aviso(Copy.t("cosas.mochila.ahora_no"), 3.0)
+				j.hud.aviso(Copy.t("cosas.mochila.cerrada"), 3.0)
 			return true
 		"baul":
 			var estado := baul_estado()

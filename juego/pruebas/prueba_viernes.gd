@@ -567,10 +567,14 @@ func cierre():
 	tocar("mochila")
 	await process_frame
 	ver(j.cosas_nico.mochila_lugar() == "hombro", "mochila al hombro")
-	ver(aviso() != Copy.t("cosas.mochila.ahora_no"), "sin «Ahora no»: " + aviso())
+	ver(aviso() != Copy.t("cosas.mochila.cerrada"), "sin «La dejo cerrada»: " + aviso())
 	tocar("auto_nico")
 	ver(aviso() == Copy.t("cosas.auto.tajeado") and d.dia == 3, "el auto no lo saca de acá")
+	# Llegó acá por el salto: el sobre quedó en la bandeja, sin abrir, y el cierre no cuenta las fotos.
 	var claves: Array = v.cierre()
+	ver(claves[0] == "cierre.viernes_sin_sobre", "sin abrir el sobre, el cierre no habla de las fotos: " + claves[0])
+	d.datos.vie_copias = 4
+	claves = v.cierre()
 	ver(claves[0] == "cierre.viernes" and claves[-1] == "cierre.viernes_fin", "el cierre abre y termina como el guion")
 	ver("cierre.viernes_madre_callo" in claves, "a la madre no le contestó")
 	j.hud.aviso("")

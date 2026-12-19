@@ -97,8 +97,8 @@ func probar():
 	j.hud.aviso("")
 	usar("mochila")
 	ver(
-		j.hud.texto.text == Copy.t("cosas.mochila.ahora_no") and not c.mochila_abierta(),
-		"la mochila cerrada: «Ahora no.»"
+		j.hud.texto.text == Copy.t("cosas.mochila.cerrada") and not c.mochila_abierta(),
+		"la mochila cerrada: «La dejo cerrada.»"
 	)
 	# 3. La alarma: cuatro veces, una por minuto, y calla.
 	c.alarma(true)

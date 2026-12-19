@@ -241,14 +241,6 @@ func _hora(hora: String):
 		d.h.fijar_hora(hora)
 
 
-## Una línea de Nico para la hoja Personal, con la hora en que pasó. Una vez por clave.
-func _nota(clave: String):
-	if not _x().get("mie_notas") is Dictionary:
-		_x()["mie_notas"] = {}
-	if not _x().mie_notas.has(clave):
-		_x().mie_notas[clave] = d.ahora()
-
-
 func _despues(segundos: float, que: String):
 	_cola.append([segundos, que])
 
@@ -613,13 +605,13 @@ func _c(clave: String, escrito: String) -> String:
 	return clave if escrito != clave else ""
 
 
+## La hoja Personal del miércoles, como la trae el guion: el trabajo, con cuidado; lo otro lo empieza y lo
+## tacha. Aparece cuando ya volvió del monte. (Lo que pensó en el camino no se anota: se dijo y pasó.)
 func notas() -> Array:
-	var lista := []
-	var anotadas = _x().get("mie_notas")
-	if anotadas is Dictionary:
-		for clave in anotadas:
-			lista.append([int(anotadas[clave]), clave])
-	return lista
+	var volvio: bool = d.dia > 1 or (d.dia == 1 and Tramos.orden(d.fase) > Tramos.orden("mie_perro"))
+	if not volvio:
+		return []
+	return [[Tramos.absoluto(1, Tramos.reloj("20:30")), _c("libreta.miercoles", Copy.t("libreta.miercoles"))]]
 
 
 # --- Objetivo, pistas y prompts -------------------------------------------------
@@ -877,7 +869,6 @@ func avanzar(dt: float) -> bool:
 	# Al cerrar el teléfono con el mensaje leído. Desde acá sabe quién lo busca.
 	if not _x().get("mie_julian", false) and d.bandeja and d.bandeja.estado("mama_miercoles") == "leido":
 		_x()["mie_julian"] = true
-		_nota("miercoles.nico_julian")
 		_aviso(Copy.t("miercoles.nico_julian"), 4.5)
 	var t: float = d.tiempo_paso
 	if _e.has("fin"):
@@ -1139,7 +1130,6 @@ func _perro(dt: float, t: float) -> bool:
 			_no_doblar(n)
 			if not _e.has("fin") and _lejos(n, ORILLA) < 5.2:
 				_x()["mie_paredon"] = true
-				_nota("miercoles.nico_tajamar")
 				_aviso(Copy.t("miercoles.nico_tajamar"), 4.5)
 				_e["fin"] = 5.0
 		"huella_vieja":
@@ -1602,7 +1592,6 @@ func _auto(t: float):
 		if _nico().distance_to(lugar) < 5.0 and j.inquietud.a_la_vista(lugar, 6.0, 1.0):
 			_e["colilla"] = true
 			_x()["mie_colilla"] = true
-			_nota("miercoles.nico_colilla")
 			_aviso(Copy.t("miercoles.nico_colilla"), 4.5)
 			_musica(.5, 2.0)
 			_despues(60.0, "musica_calla")
@@ -1720,7 +1709,6 @@ func _clienta(dt: float, t: float):
 			var n := _nico()
 			if not _e.has("puerta") and _lejos(n, PUERTA_BANO) < 2.6 and n.z > -1.0:
 				_e["puerta"] = true
-				_nota("miercoles.nico_no_entro")
 				_aviso(Copy.t("miercoles.nico_no_entro"), 4.5)
 				c.secar()
 				_fin_en(8.0)
@@ -1810,7 +1798,6 @@ func _destello(punto: Vector3):
 	_x()["mie_flash"] = true
 	j.acecho.flash(punto)
 	j.sonido.play_fx("flash_camara", punto)
-	_nota("miercoles.nico_flash")
 	_aviso(Copy.t("miercoles.nico_flash"), 4.0, 2)
 	_musica(1.0, 1.0)
 	_despues(.7, "flash_ruido_1")

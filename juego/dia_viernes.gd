@@ -931,7 +931,7 @@ func _mochila():
 		return
 	j.cosas_nico.mochila_en("hombro")
 	j.sonido.play_fx("bolsa", _nico())
-	# cosas_nico contesta «Ahora no.» después de avisar: hoy la mochila sí sale.
+	# cosas_nico contesta «La dejo cerrada.» después de avisar: hoy la mochila sí sale.
 	_limpiar_aviso.call_deferred()
 
 
@@ -1182,7 +1182,12 @@ func resolver():
 
 ## Lo que Nico piensa al cerrar, según lo que hizo: los mensajes, la madre y mañana.
 func cierre() -> Array:
-	var claves := [_c("cierre.viernes", Copy.t("cierre.viernes"))]
+	var claves := []
+	# El que nunca abrió el sobre no cuenta las fotos: no las vio.
+	if int(d.datos.get("vie_copias", 0)) > 0:
+		claves.append(_c("cierre.viernes", Copy.t("cierre.viernes")))
+	else:
+		claves.append(_c("cierre.viernes_sin_sobre", Copy.t("cierre.viernes_sin_sobre")))
 	match d.decision("mensajes_cami"):
 		"abrio":
 			claves.append(_c("cierre.viernes_abrio", Copy.t("cierre.viernes_abrio")))

@@ -461,7 +461,7 @@ func mochila():
 	usar("mochila")
 	pasar(.2)
 	ver(j.cosas_nico.mochila_abierta() and j.cosas_nico.alarma_sonando(), "abre el cierre y la alarma sigue")
-	ver(j.hud.texto.text != Copy.t("cosas.mochila.ahora_no"), "hoy no dice «Ahora no»: " + j.hud.texto.text)
+	ver(j.hud.texto.text != Copy.t("cosas.mochila.cerrada"), "hoy la mochila se abre: " + j.hud.texto.text)
 	ver(j.cosas_nico.celular.visible and j.cosas_nico.celular.collision_layer != 0, "el teléfono, a la vista")
 	j.blanco = zona("mochila")
 	pasar(.2)

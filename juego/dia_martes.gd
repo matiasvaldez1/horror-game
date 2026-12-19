@@ -1539,6 +1539,13 @@ func responder(nodo: String, i: int) -> bool:
 # --- Cierre, saltos y limpieza -----------------------------------------------
 
 
+## La hoja Personal: lo que Sergio le enseñó, anotado con cuidado, desde que dejó la caja.
+func notas() -> Array:
+	if _quieto() or (d.dia == 0 and Tramos.orden(d.fase) < Tramos.orden("mar_tormenta")):
+		return []
+	return [[Tramos.absoluto(0, Tramos.reloj("19:00")), Cierre.LIBRETA]]
+
+
 ## El pensamiento de cierre: una línea de cada grupo, según lo hecho.
 func cierre() -> Array:
 	if _quieto():

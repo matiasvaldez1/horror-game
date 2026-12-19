@@ -11,3 +11,5 @@ const CIERRE := {
 	"fijo": "cierre.martes_fijo",
 	"perro": "cierre.martes_perro",
 }
+## Lo que Nico anota en la hoja Personal.
+const LIBRETA := "libreta.martes"

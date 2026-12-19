@@ -102,7 +102,7 @@ func accion(id: String) -> bool:
 		return false
 	if id == "bici":
 		if not libre() or j.nico.sentado or j.interior(j.nico.position):
-			j.hud.aviso(Copy.t("paseo.ahora_no"))
+			j.hud.aviso(Copy.t("paseo.no_puede"))
 		elif j.objetos.mano:
 			j.hud.aviso(Copy.t("paseo.manos"))
 		elif bici.position.distance_to(j.nico.position) > 2.25 or not bici.subir():
@@ -117,7 +117,7 @@ func accion(id: String) -> bool:
 		return true
 	if id == "sobre_fotos" and sobre.visible:
 		if not libre():
-			j.hud.aviso(Copy.t("paseo.ahora_no"))
+			j.hud.aviso(Copy.t("paseo.no_puede"))
 		else:
 			estado = "llevando"
 			_actualizar()
