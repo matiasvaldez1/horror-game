@@ -957,12 +957,14 @@ func _tarjetas():
 	var c: Array = _cola.pop_front()
 	tarjetas.append(c[2])
 	j.ui.corte(c[0], c[1])
-	# El texto de una tarjeta no entra en un renglón: se parte.
+	# El texto de una tarjeta no entra en un renglón: se parte. Primero el corte: sin él, el ancho mínimo del
+	# renglón entero no deja achicar el rótulo y la tarjeta queda corrida a la derecha.
 	var frase: Label = j.ui.base.get_child(j.ui.base.get_child_count() - 1)
-	frase.position = Vector2(196, 314)
-	frase.size = Vector2(760, 140)
 	frase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	frase.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	frase.update_minimum_size()
+	frase.position = Vector2(196, 314)
+	frase.size = Vector2(760, 140)
 	d.cartel = TARJETA
 
 

@@ -324,7 +324,16 @@ func entrega(cami: String, negar: bool, madre: String, usa_extra := true):
 	resp(0)
 	ver(en_charla("e_caminar") and j.ui.texto.text == Copy.t("final.e_caminar"), rotulo + ": «Caminá adelante.»")
 	resp(0)
-	ver(hasta(func(): return d.final != "", 200.0), rotulo + ": termina")
+	# Las tarjetas largas se parten y quedan centradas, como la hora.
+	var corridas := []
+	var mirar_tarjeta := func():
+		if f.etapa == "tarjetas" and j.ui.modo == "corte":
+			var frase: Label = j.ui.base.get_child(j.ui.base.get_child_count() - 1)
+			if absf(frase.position.x + frase.size.x * .5 - 576.0) > 2.0 or frase.size.x > 761.0:
+				corridas.append("%s %s" % [frase.text.left(20), frase.size])
+		return d.final != ""
+	ver(hasta(mirar_tarjeta, 200.0), rotulo + ": termina")
+	ver(corridas.is_empty(), rotulo + ": tarjetas corridas del centro: %s" % str(corridas))
 	ver(d.final == "entrega", rotulo + ": el final es el elegido (%s)" % d.final)
 	# Los mensajes llegan a la causa salvo que borrara el hilo y el teléfono quedara en el agua sin señalar.
 	var en_causa: bool = f.mensajes_en_la_causa()
