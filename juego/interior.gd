@@ -12,6 +12,11 @@ var vistas_camara := {}
 ## La pantalla del monitor y si los aparatos están sin corriente (lo avisa la corriente).
 var _pantalla: MeshInstance3D
 var sin_red := false
+## Hasta dónde ven las cámaras de seguridad: la ruta queda a unos 15 m de la del playón.
+const LEJOS_CAMARA := 40.0
+## Cuadros por segundo del monitor (una cámara de seguridad de 2006). Cada uno vuelve a dibujar el playón
+## entero con la sombra del sol: más que esto es un pico de llamadas de dibujo varias veces por segundo.
+const CUADROS_CAMARA := 3.0
 ## Lo que se apaga con la pantalla del monitor (la luz de encendido y el rótulo de la cámara).
 var _led: MeshInstance3D
 var _rotulo_cam: Label3D
@@ -1171,8 +1176,16 @@ func _camara(nombre: String, tam: Vector2i, desde: Vector3, hacia: Vector3, camp
 	vista.size = tam
 	vista.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(vista)
+	# Una cámara de seguridad ve el playón y la banquina, no el horizonte: con el lejos corto, la sombra del
+	# sol de su vista (que se vuelve a dibujar en cada refresco del monitor) cubre sólo eso. Las sombras de
+	# los focos no llegan a una imagen de 160x120.
+	vista.positional_shadow_atlas_size = 0
 	var lente := Camera3D.new()
 	lente.fov = campo
+	lente.far = LEJOS_CAMARA
+	# Lo de adentro del depósito, el baño y la gomería no se ve desde ninguna de las dos.
+	for capa in [CAPA_DEPOSITO, 19, 20]:
+		lente.set_cull_mask_value(capa, false)
 	lente.position = desde
 	vista.add_child(lente)
 	lente.look_at(hacia)
@@ -1262,13 +1275,14 @@ func _process(delta: float) -> void:
 	if not _crt or sin_red:
 		return
 	_elapsed += delta
-	if _elapsed >= 1.0 / 6.0:
+	if _elapsed >= 1.0 / CUADROS_CAMARA:
 		_elapsed = 0.0
 		# En Compatibility, cada refresco del CRT puede proyectar las luces de su cámara
 		# sobre el asfalto cuando la vista principal mira hacia el campo. La pantalla
-		# apunta a +Z. Desde atrás sólo hace falta dibujar si estamos grabando la visita.
+		# apunta a +Z. Desde atrás, o con el monitor fuera de cuadro, sólo hace falta dibujar si estamos
+		# grabando la visita.
 		var cam := get_viewport().get_camera_3d()
-		if not _grabando and cam and not _monitor_cerca(cam):
+		if not _grabando and cam and not (_monitor_cerca(cam) and cam.is_position_in_frustum(_pos_monitor)):
 			return
 		_crt.render_target_update_mode = SubViewport.UPDATE_ONCE
 

@@ -100,7 +100,7 @@ func ejecutar():
 	await cuadros(3)
 	verificar(not l.reflejo_activo, "desde la caja se dibuja el espejo")
 
-	# El refresco a 6 Hz del monitor proyectaba manchas de luz sobre el km 662.
+	# El refresco del monitor proyectaba manchas de luz sobre el km 662.
 	# Cubrir varios refrescos mirando la ruta y comprobar que vuelve al acercarse a la caja.
 	if j.local._crt:
 		camara(Vector3(-7.91, 1.69, -15.55), Vector3(-7, 1.39, -17))
