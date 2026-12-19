@@ -800,7 +800,7 @@ func _mision(id: String, a: CollisionObject3D) -> bool:
 		"bano_llave":
 			j.sonido.play_fx("clic", pos)
 			trabar_bano(not e.puertas.bano.trabada)
-			j.tareas.revisar_cierre()
+			j.tareas.probar_cierre("bano")
 		"deposito_cerradura":
 			if llave != "nico":
 				_decir(Copy.t("mundo.tranca.falta_llave"))

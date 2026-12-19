@@ -963,10 +963,11 @@ func _renglon(id: String, corto: bool) -> String:
 
 ## El martes, con la tormenta encima: el papel de Sergio pasa a pedir el cartel, el balde y la lona; el
 ## viento suelta la lona y el techo del baño empieza a gotear. Con false vuelve la hoja de siempre.
-func abrir_tormenta(valor := true):
+func abrir_tormenta(valor := true, soltar_lona := true):
 	en_tormenta = valor
 	if valor:
-		j.edificio.atar_lona(false)
+		if soltar_lona:
+			j.edificio.atar_lona(false)
 		j.utileria.gotear(true)
 		if _balde_gotera:
 			j.edificio.gotera.area.collision_layer = 0
@@ -1228,7 +1229,8 @@ func restaurar(d: Dictionary):
 		_poner_balde(_objeto("balde"), true)
 	en_cierre = bool(d.get("en_cierre", false))
 	if bool(d.get("en_tormenta", false)):
-		abrir_tormenta(true)
+		# La lona vuelve como estaba guardada (restaurar_mision): no se suelta de nuevo.
+		abrir_tormenta(true, false)
 	_silencioso = false
 	camioneta.visible = bool(d.get("camioneta", false))
 	if bool(d.get("madrugada", false)):
