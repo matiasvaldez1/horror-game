@@ -261,8 +261,7 @@ func probar():
 	ver(d.leer().datos.get("nokio_prendido", false), "queda guardado que está prendido")
 
 	# 3. Nada se lee solo: abrir el aparato, mirar la bandeja o cerrarlo no marca ningún mensaje.
-	ver(c.modo == "reposo", "no salta al último mensaje")
-	tecla(KEY_E)
+	ver(c.modo == "reposo" and c.tecla == Copy.t("movi.leer"), "no salta al último mensaje: ofrece leer")
 	tecla(KEY_E)
 	ver(c.modo == "inicio" and c.lineas.size() == 5, "la bandeja lista los cuatro y la fila de Cami")
 	ver(c.lineas[0][1] == "p_lunes" and c.lineas[4][1] == b().CAMI, "lo más nuevo arriba y Cami al final")
@@ -270,7 +269,6 @@ func probar():
 	tecla(KEY_C)
 	tecla(KEY_C)
 	ver(c.abierto and c.modo == "reposo" and b().sin_leer() == 4, "cerrar y volver a abrir no lee nada")
-	tecla(KEY_E)
 	tecla(KEY_E)
 	tecla(KEY_E)
 	ver(c.modo == "leer" and c.actual == "p_lunes" and b().estado("p_lunes") == "leido", "abrirlo sí lo lee")

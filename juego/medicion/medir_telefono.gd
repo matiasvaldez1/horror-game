@@ -109,6 +109,13 @@ func ejecutar():
 	print("Nokio · %s · tope %.0f ms sobre la base" % ["sin precalentar" if frio else "precalentado en la carga", tope])
 	var base: Array = await medir(3.0)
 	informar("guardado (base)", base, base[1])
+	if base[0] - base[1] > 3.0:
+		print(
+			(
+				"  (la base ya tiene cuadros %.1f ms por encima de su mediana: hay otra cosa corriendo; conviene repetir)"
+				% (base[0] - base[1])
+			)
+		)
 	var antes_de: int = c.pintadas
 	var t: Array = await medir(.5, func(): tecla(KEY_C))
 	_pintadas = c.pintadas - antes_de
@@ -121,12 +128,11 @@ func ejecutar():
 	t = await medir(.5, func(): tecla(KEY_C))
 	_pintadas = c.pintadas - antes_de
 	informar("sacarlo, la segunda", t, base[1], tope)
-	# Teclas: el menú, bajar por las opciones, abrir la bandeja, leer un mensaje y pasar de pantalla.
+	# Teclas: la bandeja (hay mensajes sin leer), bajar y subir, leer uno, pasar de pantalla y volver.
 	for paso in [
-		["tecla: menú", KEY_E],
+		["tecla: bandeja", KEY_E],
 		["tecla: abajo", KEY_DOWN],
 		["tecla: arriba", KEY_UP],
-		["tecla: bandeja", KEY_E],
 		["tecla: leer", KEY_E],
 		["tecla: otra pantalla", KEY_DOWN],
 		["tecla: atrás", KEY_LEFT],

@@ -444,7 +444,10 @@ func _llego(_id: String):
 		_cambiar("inicio")
 		_elegir_fila(elegido)
 	elif abierto:
-		# En reposo aparece el sobrecito, y prende la luz como cualquier mensaje que entra.
+		# En reposo aparece el sobrecito y la tecla pasa a decir «Leer»; la luz se prende como con
+		# cualquier mensaje que entra.
+		if modo == "reposo":
+			tecla = _tecla_del_reposo()
 		nokio.lcd.tocar()
 		_repintar()
 
@@ -717,6 +720,13 @@ func _menu() -> Array:
 	]
 
 
+## En reposo la tecla izquierda abre el menú. Con mensajes sin leer dice «Leer» y lleva derecho a la bandeja,
+## como esos equipos cuando entraba uno; no abre ningún mensaje ni lo da por leído. Al menú se llega igual,
+## volviendo desde la bandeja.
+func _tecla_del_reposo() -> String:
+	return Copy.t("movi.leer") if bandeja.sin_leer() > 0 else Copy.t("movi.menu")
+
+
 ## En el menú la tecla izquierda dice qué hace con lo que está a la vista: la linterna se prende o se apaga.
 func _tecla_del_menu() -> String:
 	if seleccion < lineas.size() and lineas[seleccion][1] == "linterna":
@@ -744,7 +754,7 @@ func _cambiar(pantalla: String):
 			_arranque = 0.
 			tecla = ""
 		"reposo":
-			tecla = Copy.t("movi.menu")
+			tecla = _tecla_del_reposo()
 		"menu":
 			lineas = _menu()
 			tecla = _tecla_del_menu()
@@ -1009,7 +1019,7 @@ func _aceptar():
 		"apagado":
 			prender("solo")
 		"reposo":
-			_cambiar("menu")
+			_cambiar("inicio" if bandeja.sin_leer() > 0 else "menu")
 		"menu":
 			var id: String = lineas[seleccion][1]
 			if id == "linterna":

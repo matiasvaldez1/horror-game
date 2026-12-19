@@ -52,6 +52,9 @@ func tecla(k: Key):
 func menu(id: String):
 	if c.modo == "reposo":
 		tecla(KEY_E)
+	# Con mensajes sin leer, el reposo lleva derecho a la bandeja: de ahí se vuelve al menú.
+	if c.modo == "inicio":
+		tecla(KEY_LEFT)
 	for n in c.lineas.size():
 		if c.lineas[c.seleccion][1] == id:
 			break
@@ -105,8 +108,10 @@ func ejecutar():
 	pasar(.3)
 	await foto("03_reposo")
 
-	# El menú y la bandeja con lo acumulado y la fila de Cami sin abrir.
+	# La bandeja con lo acumulado y la fila de Cami sin abrir (con mensajes sin leer, la tecla izquierda
+	# del reposo dice «Leer» y lleva derecho ahí), y el menú, al que se vuelve desde la bandeja.
 	tecla(KEY_E)
+	tecla(KEY_LEFT)
 	pasar(.05)
 	await foto("04_menu")
 	pasar(.3)

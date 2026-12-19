@@ -20,6 +20,9 @@ func menu(id: String):
 	var c = j.celular
 	if c.modo == "reposo":
 		tecla(KEY_E)
+	# Con mensajes sin leer, el reposo lleva derecho a la bandeja: de ahí se vuelve al menú.
+	if c.modo == "inicio":
+		tecla(KEY_LEFT)
 	ver(c.modo == "menu", "en el menú para ir a " + id)
 	for n in c.lineas.size():
 		if c.lineas[c.seleccion][1] == id:
@@ -155,8 +158,11 @@ func probar():
 		tiempo(1.25)
 	ver(b.sin_leer() == 4, "entran los cuatro acumulados")
 	reposo.marcas = ["sobre"]
+	reposo.izquierda = Copy.t("movi.leer")
+	reposo.derecha = Copy.t("movi.agenda")
 	Pant.reposo(patron, reposo)
-	igual("con mensajes sin leer aparece el sobrecito")
+	igual("con mensajes sin leer aparece el sobrecito y la tecla izquierda pasa a decir Leer")
+	teclas_son(Copy.t("movi.leer"), Copy.t("movi.agenda"), "al lado de «Leer», «Contactos» entra entera")
 	ver(c.mensajes().size() == 4 and c.mensajes()[0][0] == "p_lunes", "mensajes() los lista, lo más nuevo arriba")
 	ver(c.mensajes()[0][1] == Copy.t("movi.mama") and c.mensajes()[0][3] == Copy.t("sms.p_lunes"), "con quién y qué")
 
@@ -192,7 +198,10 @@ func probar():
 
 	# Las teclas del juego son las del aparato; un clic sobre una tecla hace lo mismo.
 	tecla(KEY_E)
-	ver(c.modo == "menu" and c.nokio._hundidas.has("izq"), "usar es la tecla de función izquierda: el menú")
+	ver(c.modo == "inicio" and c.nokio._hundidas.has("izq"), "usar es la tecla de función izquierda: Leer")
+	ver(b.sin_leer() == 4, "que lleva a la bandeja sin abrir ni marcar nada")
+	tecla(KEY_LEFT)
+	ver(c.modo == "menu" and c.lineas[c.seleccion][1] == "inicio", "y de la bandeja se vuelve al menú")
 	entran("menú")
 	tecla(KEY_DOWN)
 	ver(c.seleccion == 1 and c.nokio._hundidas.has("abajo"), "abajo es la de navegar")
@@ -594,7 +603,7 @@ func probar():
 	ver(c.pie.position.x >= c.donde.x + c.nokio.size.x, "y la ayuda no lo pisa")
 	ver(c.pie.position.x + c.pie.size.x <= 1152.0, "ni se sale del cuadro")
 	clic_en("izq")
-	ver(c.modo == "menu", "las teclas se encuentran igual con el mouse")
+	ver(c.modo != "reposo" and c.nokio._hundidas.has("izq"), "las teclas se encuentran igual con el mouse")
 	j.cerrar()
 	j.hud.reescalar(j, 1.0)
 	tecla(KEY_C)
