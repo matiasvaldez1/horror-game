@@ -134,8 +134,8 @@ static func escribir(lcd, d: Dictionary):
 ## d: texto, icono (ver `dibujo`), izquierda, derecha.
 static func aviso(lcd, d: Dictionary):
 	_empezar(lcd)
-	var renglones := Fuente.partir(d.get("texto", ""), Lcd.ANCHO - 6, true)
-	var y := 4 + (5 - mini(5, renglones.size())) * Lcd.RENGLON / 2
+	var renglones := Fuente.partir(d.get("texto", ""), Lcd.ANCHO - 6, true).slice(0, 5)
+	var y := 2 + (5 - renglones.size()) * Lcd.RENGLON / 2
 	if not str(d.get("icono", "")).is_empty():
 		dibujo(lcd, d.icono, 48, 16)
 		renglones = renglones.slice(0, 2)
@@ -219,12 +219,13 @@ static func vibora(lcd, d: Dictionary):
 
 
 ## Un dibujo grande centrado en (cx, cy), para el menú y los carteles: "mensajes", "enviados", "borradores",
-## "contactos", "perdidas", "linterna", "tono", "viborita", "pila_baja", "sin_red", "listo".
+## "contactos", "perdidas", "linterna", "tono", "viborita", "pila_baja", "sin_red", "listo". También responde
+## a los ids del menú de celular.gd: "inicio", "salida", "agenda" e "historial".
 static func dibujo(lcd, nombre: String, cx: int, cy: int):
 	match nombre:
-		"mensajes":
+		"mensajes", "inicio":
 			_sobre(lcd, cx - 17, cy - 11, 34, 23)
-		"enviados":
+		"enviados", "salida":
 			_sobre(lcd, cx - 21, cy - 7, 26, 18)
 			lcd.caja(cx + 8, cy - 9, 10, 2)
 			for i in 5:
@@ -242,7 +243,7 @@ static func dibujo(lcd, nombre: String, cx: int, cy: int):
 				lcd.punto(cx + 8 + i, cy + 10 - i)
 			lcd.caja(cx + 2, cy + 10, 3, 3)
 			lcd.punto(cx + 1, cy + 13)
-		"contactos":
+		"contactos", "agenda":
 			lcd.marco(cx - 11, cy - 14, 25, 29)
 			lcd.marco(cx - 10, cy - 13, 23, 27)
 			for i in 4:
@@ -250,7 +251,7 @@ static func dibujo(lcd, nombre: String, cx: int, cy: int):
 			lcd.ovalo(cx + 2, cy - 5, 3.6, 3.6)
 			lcd.ovalo(cx + 2, cy + 8, 7.5, 6.)
 			lcd.caja(cx - 8, cy + 9, 20, 4, false)
-		"perdidas":
+		"perdidas", "historial":
 			_auricular(lcd, cx, cy + 6)
 			lcd.linea(cx + 11, cy - 14, cx, cy - 4)
 			lcd.linea(cx + 12, cy - 14, cx + 1, cy - 4)
