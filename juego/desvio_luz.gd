@@ -21,8 +21,8 @@ const ASPECTOS := {
 	"noche": ["0d162b", "22354b", "8799bd", "ccddff", .32, 0., -14, -95, .6, 0., .3, 1., 1.],
 	"noche_cerrada": ["0c1424", "20354a", "90a6c8", "ccddff", .32, 0., -24, -100, .7, 0., .3, 1., 1.],
 	"niebla": ["0a1325", "24394e", "96abd4", "ccddff", .34, 0., -26, -180, .96, 0., .5, 1., 3.2],
-	"corte": ["0a1325", "24394e", "96abd4", "ccddff", .33, 0., -26, -180, .96, 0., .5, 1., 3.2],
-	"apagon": ["091123", "1c2d42", "889abf", "ccddff", .29, 0., -20, -215, .98, 0., .3, 0., 1.7],
+	"corte": ["0a1325", "24394e", "96abd4", "ccddff", .3, 0., -26, -180, .96, 0., .5, 1., 3.2],
+	"apagon": ["091123", "1c2d42", "889abf", "ccddff", .23, 0., -20, -215, .98, 0., .3, 0., 1.7],
 }
 ## Cuánto de noche tiene la imagen en cada aspecto, de 0 a 1.
 const NOCHE := {
@@ -95,8 +95,8 @@ void sky() {
 	// Destello de cielo: una tormenta que no llega, detrás de la sierra. Se enciende la panza de las nubes
 	// bajas al noroeste y la sierra queda recortada en negro.
 	float lado = exp(-pow((rumbo + .75) / .8, 2.0)) * step(-.004, EYEDIR.y);
-	float panza = exp(-altura * 6.5) * mix(.5, 1.2, ruido_nube);
-	COLOR = cielo + vec3(.42,.5,.7) * destello * lado * panza * (1.0 - max(atras, frente));
+	float panza = exp(-altura * 4.5) * mix(.5, 1.2, ruido_nube);
+	COLOR = cielo + vec3(.7,.82,1.1) * destello * lado * panza * (1.0 - max(atras, frente));
 }"""
 
 var j

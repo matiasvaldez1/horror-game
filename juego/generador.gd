@@ -16,8 +16,9 @@ extends Node3D
 ##
 ## Todo lo que guarda está en datos.generador; el motor andando se deduce de la corriente.
 const Copy = preload("res://copy.gd")
-## La casilla, detrás del depósito, sobre el ripio del fondo (el paquete del fondo la llama Fondo.GENERADOR).
-const CASILLA := Vector3(10.6, 0, 8.2)
+## La casilla, detrás del depósito, sobre el ripio del fondo. Medio metro al sur del punto del plan
+## (10.6, 0, 8.2): ahí pisaba la tarima de los cajones. El frente mira al oeste.
+const CASILLA := Vector3(10.6, 0, 8.75)
 ## El pilar de luz, en el borde del playón del lado de la ruta. La caja mira a la estación.
 const PILAR := Vector3(10.4, 0, -16.7)
 const ACCIONES := ["generador_puerta", "generador_canilla", "generador_cebador", "generador_piola", "generador_apagar"]
@@ -30,7 +31,6 @@ const AHOGO := 8.0
 const TEMBLAR_HASTA := 14.0
 const CHAPA := "#7e8689"
 const CHAPA_OSCURA := "#5f6769"
-const OXIDO := "#7a5139"
 const HIERRO := "#2c2f30"
 const ROJO := "#9c3528"
 signal cambio(estado: String)
@@ -161,7 +161,7 @@ func reponer(datos: Dictionary):
 		estado = "andando"
 		nafta = true
 	else:
-		estado = "cebado" if nafta and cebador else "apagado"
+		estado = _reposo()
 	_sonar()
 	_pintar()
 
@@ -176,7 +176,7 @@ func avanzar(dt: float):
 	if _ahogo > 0.0:
 		_ahogo -= dt
 		if _ahogo <= 0.0 and estado == "ahogado":
-			_estado("cebado" if nafta and cebador else "apagado")
+			_estado(_reposo())
 	if estado != "andando" or not _raiz.is_visible_in_tree():
 		return
 	# El motor tiembla sólo si hay quien lo mire de cerca.
@@ -243,11 +243,11 @@ func _abrir():
 	if puerta:
 		return
 	if not candado_abierto:
-		j.sonido.play_fx("candado", CASILLA + Vector3(0, .9, -.6))
+		j.sonido.play_fx("candado", _en(Vector3(.6, .8, -.6)))
 		_decir(Copy.t("generador.puerta.candado"))
 		return
 	puerta = true
-	j.sonido.play_fx("cadena", CASILLA + Vector3(0, .9, -.6))
+	j.sonido.play_fx("cadena", _en(Vector3(.6, .8, -.6)))
 	_decir(Copy.t("generador.candado_abierto"))
 	_guardar()
 	_pintar()
@@ -257,11 +257,11 @@ func _abrir():
 func _ajustar():
 	if estado == "andando" and not nafta:
 		# Sin nafta se queda: tose y se para.
-		j.sonido.play_fx("generador_ahogo", CASILLA + Vector3(0, .5, 0))
+		j.sonido.play_fx("generador_ahogo", _en(Vector3(0, .5, 0)))
 		_parar("apagado")
 	elif estado in ["apagado", "cebado"]:
 		tirones = 0
-		_estado("cebado" if nafta and cebador else "apagado")
+		_estado(_reposo())
 	_guardar()
 	_pintar()
 
@@ -272,7 +272,7 @@ func _tirar():
 	_espera = ENTRE_TIRONES
 	_piola.position.z = -.22
 	_vuelve = .45
-	var boca := CASILLA + Vector3(.3, .5, -.3)
+	var boca := _en(Vector3(0, .4, -.3))
 	j.sonido.play_fx("generador_tiron", boca)
 	# El guion pide que mientras arranca no se oiga nada más que el motor.
 	if tirones == 0 and j.get("musica"):
@@ -318,11 +318,16 @@ func _arrancar():
 	j.corriente.generar(true)
 
 
+## Parado y sin romper: listo para tirar (canilla abierta y cebador afuera) o no.
+func _reposo() -> String:
+	return "cebado" if nafta and cebador else "apagado"
+
+
 ## Para el motor y se lo dice a la corriente.
 func _parar(nuevo: String):
 	var andaba := estado == "andando"
 	tirones = 0
-	_estado(nuevo)
+	_estado(_reposo() if nuevo == "apagado" else nuevo)
 	_pintar()
 	if andaba:
 		j.corriente.generar(false)
@@ -343,7 +348,7 @@ func _corriente(nuevo: String):
 		_estado("andando")
 		_pintar()
 	elif nuevo in ["corte", "apagon"] and estado == "andando":
-		_estado("apagado")
+		_estado(_reposo())
 		_pintar()
 	elif nuevo == "red" and pilar_baja:
 		# Si la red volvió, la llave está arriba.
@@ -370,6 +375,11 @@ func _sonar():
 		_marcha.play()
 	elif not anda and _marcha.playing:
 		_marcha.stop()
+
+
+## Un punto de la casilla (en sus ejes) en el mundo.
+func _en(local: Vector3) -> Vector3:
+	return _raiz.global_transform * local
 
 
 func _guardar():
@@ -431,10 +441,12 @@ func _armar_casilla():
 	_raiz = Node3D.new()
 	_raiz.name = "Casilla"
 	_raiz.position = CASILLA
+	# El frente mira al oeste, al ripio abierto: al norte están los cajones y al este, el alambrado.
+	_raiz.rotation.y = PI / 2
 	sector.add_child(_raiz)
 	var fijo := Node3D.new()
 	_raiz.add_child(fijo)
-	# Contrapiso, tres paredes de chapa acanalada y el techo a un agua. El frente mira a la estación (-Z).
+	# Contrapiso, tres paredes de chapa acanalada y el techo a un agua. El frente es -Z de la casilla.
 	g.box(fijo, Vector3(0, .03, 0), Vector3(1.7, .06, 1.3), "#6a6964")
 	g.box(fijo, Vector3(0, .72, .55), Vector3(1.5, 1.32, .03), CHAPA, true)
 	for lado in [-1, 1]:
@@ -447,62 +459,63 @@ func _armar_casilla():
 	g.box(fijo, Vector3(0, 1.4, -.57), Vector3(1.55, .05, .05), HIERRO)
 	var techo: MeshInstance3D = g.box(fijo, Vector3(0, 1.47, -.03), Vector3(1.72, .03, 1.34), CHAPA_OSCURA)
 	techo.rotation.x = -.09
-	# Óxido donde chorrea el agua.
-	g.box(fijo, Vector3(.767, .3, .2), Vector3(.013, .5, .3), OXIDO)
-	g.box(fijo, Vector3(-.3, .22, .568), Vector3(.5, .36, .013), OXIDO)
-	# El bastidor del generador, a 8 cm del piso.
-	for x in [-.48, .48]:
-		g.box(fijo, Vector3(x, .2, .08), Vector3(.03, .4, .03), HIERRO)
-		g.box(fijo, Vector3(x, .4, .08), Vector3(.03, .03, .56), HIERRO)
-	g.box(fijo, Vector3(0, .09, .08), Vector3(1.0, .03, .56), HIERRO)
+	# El bastidor del generador.
+	for x in [-.58, .58]:
+		g.box(fijo, Vector3(x, .2, .1), Vector3(.035, .4, .035), HIERRO)
+		g.box(fijo, Vector3(x, .4, .1), Vector3(.035, .035, .56), HIERRO)
+	g.box(fijo, Vector3(0, .07, .1), Vector3(1.2, .035, .56), HIERRO)
 	g.fundir(fijo)
 	# El generador no se atraviesa.
 	var bulto := StaticBody3D.new()
-	bulto.position = Vector3(0, .4, .1)
+	bulto.position = Vector3(0, .42, .12)
 	_raiz.add_child(bulto)
-	g.shape(bulto, Vector3(1.0, .8, .56))
-	# El motor: lo que tiembla cuando anda.
+	g.shape(bulto, Vector3(1.16, .84, .5))
+	# El motor: lo que tiembla cuando anda. Visto de frente: el alternador a la izquierda (+X de la
+	# casilla), el motor a la derecha y el tanque arriba. Los tres mandos van en el orden en que se usan.
 	_motor = Node3D.new()
 	_motor.name = "Motor"
 	_raiz.add_child(_motor)
-	g.box(_motor, Vector3(-.2, .3, .1), Vector3(.44, .34, .4), "#3d4245")
-	g.box(_motor, Vector3(.26, .3, .1), Vector3(.36, .3, .34), "#565c5f")
-	g.box(_motor, Vector3(-.2, .56, .1), Vector3(.54, .14, .46), ROJO)
-	g.cyl(_motor, Vector3(-.34, .65, .1), .045, .03, "#1c1e1f")
-	g.box(_motor, Vector3(.3, .5, .2), Vector3(.2, .08, .12), "#33291f")
-	# El tablero del frente, con los dos tomas.
-	g.box(_motor, Vector3(.26, .32, -.08), Vector3(.3, .2, .02), "#24282a")
-	for x in [.19, .33]:
-		g.box(_motor, Vector3(x, .34, -.092), Vector3(.06, .06, .01), "#d9d4c4")
-	# La bujía, con su capuchón negro y el cable. Sin el capuchón queda el electrodo pelado.
-	g.cyl(_motor, Vector3(-.36, .42, -.11), .013, .05, "#d8d6cc").rotation.x = PI / 2
+	g.box(_motor, Vector3(-.28, .34, .14), Vector3(.52, .44, .44), "#3d4245")
+	g.box(_motor, Vector3(-.28, .6, .14), Vector3(.34, .09, .3), "#2a2d2f")
+	g.box(_motor, Vector3(.3, .34, .14), Vector3(.46, .4, .4), "#565c5f")
+	g.box(_motor, Vector3(0, .74, .14), Vector3(1.04, .17, .5), ROJO)
+	g.cyl(_motor, Vector3(.3, .84, .14), .055, .03, "#1c1e1f")
+	g.box(_motor, Vector3(-.5, .5, .3), Vector3(.12, .12, .26), "#33291f")
+	# El frente: una chapa clara, para que los mandos se lean con una linterna.
+	g.box(_motor, Vector3(.14, .38, -.12), Vector3(.76, .46, .02), "#9a9f99")
+	for x in [.04, .16]:
+		g.box(_motor, Vector3(x, .24, -.133), Vector3(.07, .07, .01), "#ded9c8")
+	# La bujía, con su capuchón negro y el cable. Sin el capuchón queda la porcelana pelada.
+	g.cyl(_motor, Vector3(-.42, .62, -.11), .022, .09, "#e4e1d6").rotation.x = PI / 2
 	_capuchon = Node3D.new()
 	_capuchon.name = "Capuchon"
 	_motor.add_child(_capuchon)
-	g.box(_capuchon, Vector3(-.36, .42, -.15), Vector3(.045, .045, .07), "#111213")
-	g.box(_capuchon, Vector3(-.36, .5, -.14), Vector3(.014, .14, .014), "#111213")
-	# La canilla de la nafta: una palanquita roja bajo el tanque. Cruzada, cerrada; a lo largo, abierta.
+	g.box(_capuchon, Vector3(-.42, .62, -.17), Vector3(.07, .07, .1), "#101112")
+	g.box(_capuchon, Vector3(-.42, .5, -.14), Vector3(.02, .22, .02), "#101112")
+	# La canilla de la nafta: una palanca roja bajo el tanque. Cruzada, cerrada; hacia abajo, abierta.
+	g.cyl(_motor, Vector3(.38, .54, -.135), .045, .02, "#d8d3c2", 10).rotation.x = PI / 2
 	_canilla = Node3D.new()
 	_canilla.name = "Canilla"
-	_canilla.position = Vector3(-.12, .47, -.115)
+	_canilla.position = Vector3(.38, .54, -.16)
 	_motor.add_child(_canilla)
-	g.box(_canilla, Vector3(0, .03, 0), Vector3(.022, .09, .016), "#c8372a")
-	g.cyl(_motor, Vector3(-.12, .47, -.105), .02, .02, "#b9b39f").rotation.x = PI / 2
-	# El cebador: una perilla negra que sale.
+	g.box(_canilla, Vector3(0, -.055, 0), Vector3(.04, .15, .025), "#c8372a")
+	# El cebador: una perilla negra sobre una chapita clara. Afuera, cebado.
+	g.box(_motor, Vector3(.1, .5, -.133), Vector3(.11, .11, .01), "#ded9c8")
 	_perilla = Node3D.new()
 	_perilla.name = "Cebador"
 	_motor.add_child(_perilla)
-	g.cyl(_perilla, Vector3(.04, .42, -.12), .022, .05, "#16181a").rotation.x = PI / 2
-	g.cyl(_perilla, Vector3(.04, .42, -.09), .008, .1, "#9a9a92").rotation.x = PI / 2
-	# La piola: una manija en T del lado del arranque.
+	g.cyl(_perilla, Vector3(.1, .5, -.165), .036, .05, "#131516", 10).rotation.x = PI / 2
+	g.cyl(_perilla, Vector3(.1, .5, -.12), .012, .12, "#a9a9a0").rotation.x = PI / 2
+	# La piola: la tapa redonda del arranque y la manija en T.
+	g.cyl(_motor, Vector3(-.22, .36, -.1), .13, .03, "#25282a", 12).rotation.x = PI / 2
 	_piola = Node3D.new()
 	_piola.name = "Piola"
 	_motor.add_child(_piola)
-	g.box(_piola, Vector3(-.02, .22, -.14), Vector3(.1, .028, .028), "#16181a")
-	g.box(_piola, Vector3(-.02, .22, -.115), Vector3(.012, .012, .05), "#c9c3ac")
-	g.cyl(_motor, Vector3(-.02, .22, -.1), .07, .02, "#2b2e30", 10).rotation.x = PI / 2
-	# La llave de corte: un botón rojo en el tablero.
-	g.cyl(_motor, Vector3(.38, .26, -.095), .018, .02, "#c8372a").rotation.x = PI / 2
+	g.box(_piola, Vector3(-.22, .36, -.16), Vector3(.17, .04, .04), "#101112")
+	g.box(_piola, Vector3(-.22, .36, -.13), Vector3(.016, .016, .05), "#d2ccb6")
+	# La llave de corte: un botón rojo sobre amarillo.
+	g.box(_motor, Vector3(.4, .26, -.133), Vector3(.1, .1, .01), "#c9a227")
+	g.cyl(_motor, Vector3(.4, .26, -.15), .032, .03, "#c8372a", 10).rotation.x = PI / 2
 	# La puerta de chapa, con bisagras del lado izquierdo, el pasador y el candado.
 	_hoja = Node3D.new()
 	_hoja.name = "Puerta"
@@ -511,7 +524,6 @@ func _armar_casilla():
 	g.box(_hoja, Vector3(.74, .72, 0), Vector3(1.46, 1.3, .025), CHAPA, true)
 	for k in 5:
 		g.box(_hoja, Vector3(.2 + k * .27, .72, -.018), Vector3(.05, 1.28, .012), CHAPA_OSCURA)
-	g.box(_hoja, Vector3(.9, 1.1, -.019), Vector3(.4, .3, .013), OXIDO)
 	g.box(_hoja, Vector3(1.38, .78, -.03), Vector3(.14, .035, .02), HIERRO)
 	_candado = Node3D.new()
 	_candado.name = "Candado"
@@ -526,10 +538,13 @@ func _armar_casilla():
 	g.box(arco, Vector3(0, .026, 0), Vector3(.044, .008, .008), "#bfc1bd")
 	# Las zonas de uso. Asoman del frente del generador: el rayo de la vista no las usa a través de una pared.
 	_usos.generador_puerta = g.action(_hoja, Vector3(.74, .8, -.03), Vector3(1.4, 1.2, .12), "generador_puerta", "")
-	_usos.generador_canilla = g.action(_raiz, Vector3(-.14, .56, -.2), Vector3(.2, .22, .16), "generador_canilla", "")
-	_usos.generador_cebador = g.action(_raiz, Vector3(.1, .5, -.2), Vector3(.2, .22, .16), "generador_cebador", "")
-	_usos.generador_piola = g.action(_raiz, Vector3(-.04, .2, -.22), Vector3(.34, .24, .16), "generador_piola", "")
-	_usos.generador_apagar = g.action(_raiz, Vector3(.36, .3, -.2), Vector3(.24, .3, .16), "generador_apagar", "")
+	for fila in [
+		["generador_canilla", Vector3(.38, .52, -.24), Vector3(.26, .28, .2)],
+		["generador_cebador", Vector3(.1, .5, -.24), Vector3(.24, .26, .2)],
+		["generador_piola", Vector3(-.22, .36, -.24), Vector3(.38, .32, .2)],
+		["generador_apagar", Vector3(.4, .26, -.24), Vector3(.2, .2, .2)],
+	]:
+		_usos[fila[0]] = g.action(_raiz, fila[1], fila[2], fila[0], "")
 	for id in ACCIONES:
 		_usos[id].set_meta("prompt", texto(id))
 

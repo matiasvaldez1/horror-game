@@ -438,7 +438,10 @@ func _recorrer(previa: Camera3D, carga, desde: float, hasta: float, lista: Array
 		"far": previa.far,
 		"fov": previa.fov,
 		"corriente": j.corriente.estado,
+		"procesa": luz.is_processing(),
 	}
+	# Detrás de la placa de un día el mundo sigue andando: la luz por aspecto no repinta mientras tanto.
+	luz.set_process(false)
 	previa.fov = 90.0
 	# El faro de la bici va con la cámara, a la altura del manubrio, como cuando Nico pedalea.
 	var faro: SpotLight3D = j.paseo.bici.luz.duplicate()
@@ -503,6 +506,7 @@ func _recorrer(previa: Camera3D, carga, desde: float, hasta: float, lista: Array
 	clima._pintar()
 	luz._luces(antes.alumbrado if antes.alumbrado >= 0. else 1.0)
 	luz.sol.visible = antes.sol
+	luz.set_process(antes.procesa)
 	faro.free()
 	foco.free()
 	sombra.free()

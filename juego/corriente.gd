@@ -38,6 +38,10 @@ const TABLA := {
 const EMERGENCIA := .3
 ## Cuál de edificio.tubos_shop es el de la caja.
 const CAJA := 0
+## Luces fijas de la estación que su dueño no anotó (el aplique de la puerta de servicio y el cartel de
+## salida, las heladeras, el foco del contenedor, los apliques y el velador de la gomería): la corriente
+## las toma a su cargo al empezar la partida. Dueño (variable de turno.gd) → lugar.
+const HUERFANAS := {"edificio": "shop", "luces": "shop", "local": "aparatos", "tareas": "playon", "gomeria": "gomeria"}
 ## Guiños por parpadeo y fracción de cada uno que pasa a oscuras.
 const GUINOS := 5.0
 const OSCURO := .55
@@ -53,6 +57,13 @@ var _pendiente: Array = []
 ## Lo que la corriente le hizo a los tubos del salón por su cuenta, para deshacerlo antes de avisar.
 var _escala := 1.0
 var _emergencia := false
+## [luz, lugar] de las luces huérfanas que tomó la corriente.
+var _adoptadas: Array = []
+var _adopto := false
+## Las luces del grupo «red» con su lugar, para vigilar que sin corriente ninguna vuelva a verse: {luz: lugar}.
+var _lugares := {}
+## Cuántas veces hubo que volver a ocultar una luz que alguien prendió sin corriente (lo leen las pruebas).
+var intrusas := 0
 
 
 func montar(juego):
@@ -134,8 +145,27 @@ func parpadear(lugar: String, segundos: float, id := ""):
 		d.sustos.anotar(id if id != "" else "parpadeo_" + lugar, "mundo")
 
 
+## Toma a su cargo las luces fijas de la estación que nadie anotó: entran al grupo «red» y desde acá se
+## ocultan y vuelven con su lugar. Sólo las que están prendidas al empezar; las que su dueño tiene ocultas
+## son de él. Una vez por sesión, detrás de la carga.
+func adoptar():
+	if _adopto:
+		return
+	_adopto = true
+	for nombre in HUERFANAS:
+		var dueno = j.get(nombre)
+		if not dueno is Node:
+			continue
+		for l: Light3D in dueno.find_children("*", "Light3D", true, false):
+			if l.is_in_group("red") or l is DirectionalLight3D or not l.visible:
+				continue
+			l.add_to_group("red")
+			_adoptadas.append([l, HUERFANAS[nombre]])
+
+
 ## Deja la corriente como dicen los datos, sin transición.
 func reponer(datos: Dictionary):
+	adoptar()
 	var nuevo: String = datos.get("corriente", "red")
 	if not TABLA.has(nuevo):
 		nuevo = "red"
@@ -161,6 +191,8 @@ func vestir(como: String):
 
 
 func avanzar(dt: float):
+	if estado != "red":
+		_vigilar()
 	if _parpadeos.is_empty() and _pendiente.is_empty():
 		return
 	for p in _parpadeos.duplicate():
@@ -200,8 +232,46 @@ func _avisar(lugar := ""):
 	for f in _fichas:
 		if (lugar == "" or f[0] == lugar) and f[1].is_valid():
 			f[1].call(hay(f[0]))
+	for a in _adoptadas:
+		if (lugar == "" or a[1] == lugar) and is_instance_valid(a[0]):
+			a[0].visible = hay(a[1])
+	if lugar == "":
+		_censar()
 	if lugar == "" or lugar == "shop":
 		nivelar()
+
+
+## El lugar de cada luz del grupo «red»: las adoptadas lo traen; las demás, por quién las tiene.
+func _censar():
+	_lugares.clear()
+	for a in _adoptadas:
+		if is_instance_valid(a[0]):
+			_lugares[a[0]] = a[1]
+	var cuartos: Dictionary = j.edificio.luces_cuarto
+	for cuarto in cuartos:
+		_lugares[cuartos[cuarto].foco] = cuarto
+		if cuartos[cuarto].has("afuera"):
+			_lugares[cuartos[cuarto].afuera.foco] = cuarto
+	var duenos := [[j.edificio, "shop"], [j.playa, "playon"], [j.gomeria, "gomeria"], [j.get("luces"), "shop"]]
+	for l in get_tree().get_nodes_in_group("red"):
+		if _lugares.has(l):
+			continue
+		var lugar := "pueblo"
+		for par in duenos:
+			if par[0] is Node and par[0].is_ancestor_of(l):
+				lugar = par[1]
+				break
+		_lugares[l] = lugar
+
+
+## Sin corriente en su lugar, una luz de red no se ve: si alguien la prendió por su cuenta (un cambio de
+## calidad, una tecla), se vuelve a ocultar. Son dos docenas de luces y sólo corre con la red caída.
+func _vigilar():
+	var caja: Light3D = j.edificio.tubos_shop[CAJA].foco if _emergencia else null
+	for l in _lugares:
+		if is_instance_valid(l) and l.visible and l != caja and not hay(_lugares[l]):
+			l.visible = false
+			intrusas += 1
 
 
 ## Antes de avisar: los tubos del salón vuelven a su energía de siempre y la emergencia se guarda, así
