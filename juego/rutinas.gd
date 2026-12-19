@@ -78,6 +78,8 @@ var irma := ""
 ## El día se la llevó (una charla en el shop, la ventanilla): la agenda no la toca hasta que la devuelva.
 var irma_ocupada := false
 var _irma_t := 20.
+## El día se llevó a Cacho (la ventanilla, el miércoles): la agenda no lo toca hasta que lo devuelva.
+var cacho_ocupado := false
 var _irma_manda := ""
 ## Lo que el pueblo sabe y los corrillos llegan vacíos: los llena quien traiga el guion (el paquete del
 ## elenco), antes o después de montar.
@@ -165,6 +167,8 @@ func donde() -> Vector3:
 
 
 func _agenda(dt: float, p: Vector3):
+	if cacho_ocupado:
+		return
 	if lugar == "":
 		if cacho and cacho.raiz.visible:
 			j.gente.ocultar(CACHO)
@@ -560,3 +564,17 @@ func notas() -> Array:
 		if d.datos.has("nota_" + clave):
 			lista.append([str(d.datos["nota_" + clave]), RUMORES[clave].call()])
 	return lista
+
+
+## Arma a Cacho durante la carga, oculto, para el día que lo trae a la estación: nada se arma en pleno juego.
+func preparar_cacho():
+	if not cacho:
+		_armar()
+		j.gente.ocultar(CACHO)
+
+
+## El día se lleva a Cacho (true) o lo devuelve a su agenda (false). Ocupado, acá no se lo toca.
+func ocupar_cacho(valor: bool):
+	cacho_ocupado = valor
+	if not valor and cacho:
+		j.gente.ocultar(CACHO)

@@ -6,6 +6,8 @@ const CAPA_ENTREGA := 8
 var cam := Camera3D.new()
 var altura := 1.7
 var agachado := false
+## El día lo agacha sin la tecla (el miércoles, agarrando al perro del collar): mientras dure, queda abajo.
+var agache_fijo := false
 const AGACHARSE := [
 	KEY_CTRL,
 	KEY_V,
@@ -105,6 +107,7 @@ func inicio():
 	distancia = 0.
 	fase = 0.
 	agachado = false
+	agache_fijo = false
 	_bajar = 0.
 	position = Vector3(-.17, .04, 4.27)
 	rotation.y = .04
@@ -307,7 +310,10 @@ func tecla_agacharse() -> Key:
 
 func caminar(dt: float):
 	agachado = (
-		not sentado and not subiendo_bici and velocidad_bici <= 0. and Input.is_physical_key_pressed(tecla_agacharse())
+		not sentado
+		and not subiendo_bici
+		and velocidad_bici <= 0.
+		and (agache_fijo or Input.is_physical_key_pressed(tecla_agacharse()))
 	)
 	# bicicleta.gd desplaza la cápsula hasta el asiento, incluida la prueba de colisión.
 	if subiendo_bici:
