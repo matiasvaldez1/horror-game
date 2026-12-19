@@ -182,6 +182,7 @@ var _descanso_largo := DESCANSO
 var _banco: SubViewport
 var _limite := 0
 var _previo := {}
+var _avisado := Vector2i.ZERO
 
 
 func montar(ajustes) -> void:
@@ -546,7 +547,9 @@ func _poner_vista() -> void:
 	var t := Vector2i((RESOLUCION * fraccion()).round())
 	if j.vista.size != t:
 		j.vista.size = t
-	vista_cambiada.emit(t)
+	if t != _avisado:
+		_avisado = t
+		vista_cambiada.emit(t)
 
 
 ## Milisegundos por cuadro que tiene que cumplir la resolución dinámica: el tope de cuadros o sesenta.
