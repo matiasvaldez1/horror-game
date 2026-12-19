@@ -9,6 +9,10 @@ extends Node
 ##   j.clima.relampago(true)          # un fogonazo ahora: el hombre aparece en el vidrio
 ##   j.clima.silencio(8)              # se corta el viento y no truena: un pozo de tensión
 ##   j.clima.intensidad, j.clima.viento, j.clima.rafaga   # para leer desde otros sistemas
+##   j.clima.destellos(true)          # el apagón: el cielo se aclara un instante cada 20 a 40 s
+##
+## Los destellos de cielo no son relámpagos: no hay trueno, no hay luz y no proyectan nada. Son un número
+## (`cielo`, de 0 a 1) que el sombreador del cielo de desvio_luz.gd pinta del lado de la sierra.
 
 ## Intensidad de referencia de cada estado. 0.5 es la lluvia de siempre.
 const ESTADOS := {"calma": .06, "llovizna": .22, "lluvia": .5, "tormenta": .95}
@@ -21,6 +25,9 @@ const ALFA := .21
 const CERCA := Vector2(1.0, 4.0)
 ## Puntos donde una chapa floja golpetea con las ráfagas fuertes.
 const CHAPAS := [Vector3(-14.34, 1.6, 3.6), Vector3(9.6, 2.8, 5.4), Vector3(-4.8, 3.2, -4.3)]
+## Segundos entre un destello de cielo y el siguiente, y lo que dura cada uno.
+const DESTELLO_CADA := Vector2(20.0, 40.0)
+const DESTELLO_DURA := 1.1
 
 var j
 ## La campaña puede tener horas de sol seco y una tormenta pautada. En exploración libre
@@ -34,6 +41,9 @@ var rafaga := 0.0
 var destello := 0.0
 ## «Menos destellos» de Ajustes: cuánto del fogonazo llega a la imagen (el trueno suena igual).
 var tenue := 1.0
+## El destello de cielo del apagón, de 0 a 1. Lo lee el cielo; no toca el ambiente ni prende el rayo.
+var cielo := 0.0
+var destellos_cielo := 0
 var relampagos := 0
 var truenos := 0
 ## Segundos entre el último fogonazo y su trueno. Lo leen las pruebas.
@@ -58,6 +68,12 @@ var _copas := []
 var _charcos: ShaderMaterial
 ## Cuadros con el rayo prendido a cero al arrancar: compila sus sombreadores antes del primer fogonazo.
 var _calentar := 4
+var _con_destellos := false
+var _prox_destello := 0.0
+## Segundos corridos del destello en curso; negativo si no hay ninguno.
+var _t_destello := -1.0
+## Los picos del destello en curso: [desde, dura, brillo].
+var _picos := []
 
 
 ## Arma las capas de gotas de una zona rectangular (x, z, ancho, largo). Lo llama turno.lluvia().
@@ -191,6 +207,48 @@ func relampago(cerca: bool):
 	_proximo = _espera()
 
 
+## Prende o apaga los destellos de cielo. El primero tarda lo que cualquiera: nunca cae justo al empezar.
+func destellos(valor: bool):
+	if _con_destellos == valor:
+		return
+	_con_destellos = valor
+	_prox_destello = azar.randf_range(DESTELLO_CADA.x, DESTELLO_CADA.y)
+	_t_destello = -1.0
+	cielo = 0.0
+
+
+## Un destello de cielo ya mismo (lo usan el día, las pruebas y el panel).
+func destello_de_cielo():
+	destellos_cielo += 1
+	_t_destello = 0.0
+	_picos.clear()
+	# Dos o tres hinchadas blandas, sin el golpe de un relámpago: es luz que viene de muy lejos.
+	var desde := 0.0
+	for i in azar.randi_range(2, 3):
+		var dura := azar.randf_range(.18, .34)
+		_picos.append([desde, dura, azar.randf_range(.55, 1.0) * (1.0 if i == 0 else .8)])
+		desde += dura * azar.randf_range(.6, 1.0)
+	_prox_destello = azar.randf_range(DESTELLO_CADA.x, DESTELLO_CADA.y)
+
+
+func _destellar(dt: float):
+	if _t_destello < 0.0:
+		_prox_destello -= dt
+		if _prox_destello <= 0.0:
+			destello_de_cielo()
+		return
+	_t_destello += dt
+	cielo = 0.0
+	for p in _picos:
+		var u: float = (_t_destello - p[0]) / p[1]
+		if u > 0.0 and u < 2.5:
+			# Sube en medio pico y se va despacio.
+			cielo = maxf(cielo, p[2] * (smoothstep(0.0, .5, u) if u < .5 else exp(-(u - .5) * 2.4)))
+	if _t_destello > DESTELLO_DURA:
+		_t_destello = -1.0
+		cielo = 0.0
+
+
 ## Un pozo de tensión: el viento cae casi a cero y no truena por un rato. La lluvia sigue.
 func silencio(segundos: float):
 	_mudo = maxf(_mudo, segundos)
@@ -254,6 +312,8 @@ func _process(dt: float):
 			destello = 0.0
 	else:
 		destello = 0.0
+	if _con_destellos or _t_destello >= 0.0:
+		_destellar(dt)
 	_pintar()
 
 

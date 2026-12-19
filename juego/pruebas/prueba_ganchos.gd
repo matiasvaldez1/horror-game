@@ -88,8 +88,8 @@ func probar():
 	c.cortar("estacion")
 	ver(c.estado == "corte" and d.datos.corriente == "corte", "el corte queda en los datos")
 	ver(
-		tubos.all(func(p): return not p.foco.visible and p.foco.light_energy > 0.0),
-		"los tubos se ocultan, no van a cero"
+		tubos.all(func(p): return (not p.foco.visible or p == tubos[c.CAJA]) and p.foco.light_energy > 0.0),
+		"los tubos se ocultan, no van a cero; de la caja queda la emergencia"
 	)
 	ver(j.edificio.sin_luz and j.sonido.sin_corriente and not j.luces.red, "el salón, su zumbido y el neón lo saben")
 	ver(j.playa.luces_marquesina.all(func(l): return not l.visible), "la marquesina se apaga")
