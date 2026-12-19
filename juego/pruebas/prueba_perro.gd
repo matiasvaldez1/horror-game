@@ -403,6 +403,11 @@ func ejecutar():
 	o.soltar(false)
 	o.reponer(p.pelota)
 	p.oidas.clear()
+	# Lo que se prueba es la voz, no la caminata: si el paseo lo dejó del otro lado del edificio (depende de
+	# qué haya en el playón), ladra desde la marquesina.
+	if p.raiz.position.distance_to(Vector3(0, 0, -8)) > 8.0:
+		p.raiz.position = Vector3(-3, 0, -6.5)
+		p._camino.clear()
 	p.ladrar_hacia(Vector3(0, 1, -8), 2)
 	verificar(await hasta(func(): return "amenaza" in p.oidas, 4.0), "inquieto no ladra grave: " + str(p.oidas))
 	var cortada = p._sonar("perro_grunido", p.cabeza.global_position)

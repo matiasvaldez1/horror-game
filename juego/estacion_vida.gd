@@ -1,7 +1,7 @@
 extends Node3D
 ## La vida de la estación (4.1): lo verde y lo cuidado del playón, sin tocar su planta, sus colisiones de
 ## paso, las rutas de la gente y de los autos ni las vistas que importan. Sergio riega: un paraíso en flor
-## con su mesa de cemento y su banco en el patio del este, la parra entre el shop y el baño con el sillón,
+## con su mesa de cemento, su banco y el bicicletero en el patio del este, la parra entre el shop y el baño con el sillón,
 ## el bebedero y la manguera, malvones en la jardinera del muro ciego y en latas, cubiertas pintadas de
 ## blanco y un aguaribay junto al alambrado, la madreselva del cerco, una santa rita en la pared del
 ## baño, yuyos en los bordes del hormigón, hojas que caen y torcazas en el cable.
@@ -27,6 +27,8 @@ const MESA := Vector3(16.0, 0, 3.6)
 const BANCO := Vector3(15.6, 0, 8.3)
 const TACHO := Vector3(17.15, 0, 5.6)
 const CHULENGO := Vector3(17.1, 0, 7.5)
+## El bicicletero, contra el alambrado, a la sombra del paraíso.
+const BICICLETERO := Vector3(17.45, 0, 1.2)
 ## El cerco verde: el tramo del alambrado del este que da al patio (de qué Z a qué Z).
 const CERCO := Vector2(-1.6, 9.7)
 ## La entrada del este: las cubiertas y el aguaribay, contra el alambrado y lejos de la esquina por
@@ -46,10 +48,10 @@ const CANILLA := Vector3(7.9, 0, -.07)
 ## nada: ahí se para la gente) y una lata a la vuelta de la esquina, contra la pared del oeste.
 const JARDINERA := Rect2(-4.97, -4.42, .72, .3)
 const LATA := Vector3(-5.23, 0, -3.7)
-## La pared del baño que da al playón: la santa rita (de qué X a qué X) y, debajo, el bicicletero. Ahí
-## no la alcanza el foco de la caja: una luz con sombra que toca una malla es otra pasada de esa malla.
+## La pared del baño que da al playón: la santa rita (de qué X a qué X). Ahí no la alcanza el foco de la
+## caja (una luz con sombra que toca una malla es otra pasada de esa malla) y al pie queda libre el paso
+## a la rejilla.
 const SANTA_RITA := Vector2(9.1, 11.9)
-const BICICLETERO := Vector3(11.15, 0, -4.5)
 const PARED_BANO := -4.07
 
 # --- Los pájaros ---
@@ -68,6 +70,8 @@ const PERCHAS := {
 const BANDADAS := [["cable", "cable_este", 5, 9.5], ["techo_bano", "marquesina", 3, 4.5]]
 ## Cuánto tardan en volver a su percha, con Nico lejos.
 const VUELTA := 45.0
+## Cuántas hojas del paraíso están siempre cayendo.
+const CAEN := 6
 ## De noche duermen en otro lado (las mismas horas de animales.gd).
 const NOCHE := Vector2(1230.0, 390.0)
 
@@ -122,7 +126,9 @@ var _bola_base: Array
 var _mat_liso: StandardMaterial3D
 var _mat_verde: ShaderMaterial
 var _mat_sombra: StandardMaterial3D
-var _hojas: CPUParticles3D
+## Las hojas que caen: [{t, dura, desde, deriva, giro}], y si están cayendo.
+var _caen: Array = []
+var caen := false
 var _aves: Array = []
 var _bandadas: Array = []
 var _multi_aves: MultiMesh
@@ -137,6 +143,7 @@ var _alcance := 1.0
 ## Las muestras de sus materiales bajo cada combinación de luces: sólo se dibujan detrás de una carga.
 var _muestras := Node3D.new()
 var _cargando := false
+var _turno := 0
 ## Para la prueba: cuántas veces se volaron.
 var vuelos := 0
 
@@ -172,13 +179,11 @@ func montar(juego) -> void:
 	_vereda()
 	_bano()
 	_yuyos()
-	_cerrar()
 	_hojas_que_caen()
+	_cerrar()
+	_guardar_hojas()
 	_pajaros()
 	_armar_muestras()
-	# Lo nuevo se dibuja con cada ánimo de luz detrás de la carga (cercania.gd): el patio y el rincón.
-	j.cercania.mirador("vida_patio", Vector3(12.9, 1.6, -6.2), Vector3(15.6, 2.2, 2.0), "afuera")
-	j.cercania.mirador("vida_rincon", Vector3(7.6, 1.6, -7.6), Vector3(7.5, 1.7, -1.5), "afuera")
 
 
 # --- Materiales ---
@@ -192,7 +197,7 @@ func _materiales() -> void:
 	_mat_liso.roughness = .92
 	var sh := Shader.new()
 	sh.code = """shader_type spatial;
-render_mode cull_disabled, world_vertex_coords, specular_disabled, diffuse_lambert_wrap;
+render_mode cull_disabled, world_vertex_coords, specular_disabled;
 // Las cartas de lo verde: un atlas de 4 x 2 dibujos (rojo: claridad; verde: cuánto queda blanco sin
 // teñir), el color de cada instancia y, en sus datos, [celda, fase, cuánto la mueve el viento, si está
 // plantada (se mueve la punta) o cuelga entera].
@@ -225,7 +230,8 @@ void fragment() {
 	_mat_verde = ShaderMaterial.new()
 	_mat_verde.shader = sh
 	_mat_verde.set_shader_parameter("atlas", ImageTexture.create_from_image(_atlas()))
-	# La mancha de apoyo debajo de cada cosa: un óvalo oscuro pegado al piso, sin luz.
+	# La mancha de apoyo debajo de cada cosa: un óvalo oscuro pegado al piso, sin luz. Las mismas banderas
+	# que las huellas del playón (playa._huella): comparten programa, nada nuevo que compilar.
 	var mancha := GradientTexture2D.new()
 	mancha.fill = GradientTexture2D.FILL_RADIAL
 	mancha.fill_from = Vector2(.5, .5)
@@ -233,14 +239,13 @@ void fragment() {
 	mancha.width = 32
 	mancha.height = 32
 	var caida := Gradient.new()
-	caida.set_color(0, Color(0, 0, 0, 1))
+	caida.set_color(0, Color(0, 0, 0, .45))
 	caida.set_color(1, Color(0, 0, 0, 0))
-	caida.add_point(.6, Color(0, 0, 0, .55))
+	caida.add_point(.6, Color(0, 0, 0, .25))
 	mancha.gradient = caida
 	_mat_sombra = StandardMaterial3D.new()
 	_mat_sombra.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_mat_sombra.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mat_sombra.vertex_color_use_as_albedo = true
 	_mat_sombra.albedo_texture = mancha
 
 
@@ -431,10 +436,10 @@ func _bola(lote: String, c: Vector3, radios: Vector3, color: String, base := Bas
 	_malla_a(lote, _bola_base, Transform3D(base.scaled_local(radios), c), color)
 
 
-## La mancha de apoyo en el piso, debajo de algo: `fuerza` de 0 a 1. Van en una malla por zona, así cada
+## La mancha de apoyo en el piso, debajo de algo. Van en una malla por zona, así cada
 ## una se recorta sola y ninguna queda al alcance del foco de la caja (una luz con sombra que toca una
 ## malla es otra pasada de esa malla).
-func _apoyo(c: Vector3, tam: Vector2, fuerza := .5, yaw := 0.0) -> void:
+func _apoyo(c: Vector3, tam: Vector2, _fuerza := .5, yaw := 0.0) -> void:
 	var zona := "rincon"
 	if c.x < -3.0:
 		zona = "vereda"
@@ -449,7 +454,6 @@ func _apoyo(c: Vector3, tam: Vector2, fuerza := .5, yaw := 0.0) -> void:
 	var esquinas := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
 	for k in [0, 1, 2, 0, 2, 3]:
 		var e: Vector2 = esquinas[k]
-		st.set_color(Color(1, 1, 1, fuerza))
 		st.set_uv(e * .5 + Vector2(.5, .5))
 		st.set_normal(Vector3.UP)
 		st.add_vertex(Vector3(c.x, .006, c.z) + base * Vector3(e.x * tam.x * .5, 0, e.y * tam.y * .5))
@@ -664,6 +668,17 @@ func _patio() -> void:
 	_tramo("patio", c + Vector3(-.28, .7, 0), c + Vector3(-.42, .74, 0), .03, HIERRO)
 	_ocupa("chulengo", c + Vector3(0, .42, 0), Vector3(.6, .84, .9), true)
 	_apoyo(c, Vector2(.9, 1.2), .4)
+	# El bicicletero: tres horquillas de caño amarillo, descascarado.
+	var b := BICICLETERO
+	for k in 3:
+		var z := b.z - .6 + k * .6
+		_tramo("patio", Vector3(b.x - .22, 0, z), Vector3(b.x - .22, .72, z), .035, "#c9a52c")
+		_tramo("patio", Vector3(b.x + .22, 0, z), Vector3(b.x + .22, .72, z), .035, "#c9a52c")
+		var color := "#b8962a" if k != 1 else "#8a7a3a"
+		_tramo("patio", Vector3(b.x - .22, .72, z), Vector3(b.x + .22, .72, z), .035, color)
+	_caja("patio", b + Vector3(0, .015, 0), Vector3(.6, .03, 1.5), CEMENTO_VIEJO)
+	_ocupa("bicicletero", b + Vector3(0, .37, 0), Vector3(.5, .74, 1.3), true)
+	_apoyo(b, Vector2(.9, 1.8), .3)
 	# Hojas del paraíso en el piso: amarillas, del lado que barre el viento.
 	for k in 46:
 		var a := azar.randf() * TAU
@@ -1131,18 +1146,6 @@ func _bano() -> void:
 			)
 	piezas.append(["santa_rita", AABB(Vector3(SANTA_RITA.x - .2, .3, cara - .55), Vector3(largo + .4, 3.5, .6)), false])
 	_apoyo(Vector3(SANTA_RITA.x + .6, 0, cara - .2), Vector2(1.9, .9), .3)
-	# El bicicletero, debajo de la santa rita: tres horquillas de caño amarillo, descascarado.
-	var c := BICICLETERO
-	for k in 3:
-		var x := c.x - .6 + k * .6
-		_tramo("rincon", Vector3(x, 0, c.z - .22), Vector3(x, .72, c.z - .22), .035, "#c9a52c")
-		_tramo("rincon", Vector3(x, 0, c.z + .22), Vector3(x, .72, c.z + .22), .035, "#c9a52c")
-		_tramo(
-			"rincon", Vector3(x, .72, c.z - .22), Vector3(x, .72, c.z + .22), .035, "#b8962a" if k != 1 else "#8a7a3a"
-		)
-	_caja("rincon", c + Vector3(0, .015, 0), Vector3(1.5, .03, .6), CEMENTO_VIEJO)
-	_ocupa("bicicletero", c + Vector3(0, .37, 0), Vector3(1.3, .74, .5), true)
-	_apoyo(c, Vector2(1.8, .9), .3)
 
 
 # --- Los yuyos del borde ---
@@ -1323,8 +1326,6 @@ func calidad(fila: Array) -> void:
 	for lote in mallas:
 		var m: MeshInstance3D = mallas[lote]
 		m.visibility_range_end = m.get_meta("rango") * _alcance
-	if _hojas:
-		_hojas.amount = 6 if _densidad >= 1.0 else 3
 	if _nodo_aves:
 		_nodo_aves.visibility_range_end = 80.0 * _alcance
 
@@ -1332,54 +1333,45 @@ func calidad(fila: Array) -> void:
 # --- Las hojas que caen ---
 
 
+## Seis cartas del sector del patio (las primeras: los perfiles bajos no las recortan) que bajan de la
+## copa girando. Sin partículas ni material propio: el mismo MultiMesh del paraíso.
 func _hojas_que_caen() -> void:
-	# Partículas de CPU: van en un sector, así lejos del patio no se simulan (docs/Rendimiento.md, regla 8).
-	var raiz: Node3D = j.cercania.sector("vida_patio", Rect2(12.4, -3.0, 5.6, 9.0), 26.0)
-	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	img.fill(Color(1, 1, 1, 0))
-	for y in 16:
-		for x in 16:
-			var d := Vector2((x - 7.5) / 7.5, (y - 7.5) / 3.6).rotated(.4)
-			if d.length_squared() < 1.0:
-				img.set_pixel(x, y, Color(1, 1, 1, 1))
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ImageTexture.create_from_image(img)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.vertex_color_use_as_albedo = true
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mat.billboard_keep_scale = true
-	mat.roughness = 1.0
-	var hoja := QuadMesh.new()
-	hoja.size = Vector2(.11, .11)
-	hoja.material = mat
-	_hojas = CPUParticles3D.new()
-	_hojas.name = "hojas_que_caen"
-	_hojas.mesh = hoja
-	_hojas.amount = 6
-	_hojas.lifetime = 7.5
-	_hojas.preprocess = 7.5
-	_hojas.randomness = 1.0
-	_hojas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	_hojas.emission_box_extents = Vector3(2.6, .5, 2.4)
-	_hojas.position = PARAISO + Vector3(0, 4.3, 0)
-	_hojas.direction = Vector3(.3, -1, .15)
-	_hojas.spread = 25.0
-	_hojas.gravity = Vector3(.12, -.28, .06)
-	_hojas.initial_velocity_min = .25
-	_hojas.initial_velocity_max = .5
-	_hojas.angle_min = 0.0
-	_hojas.angle_max = 360.0
-	_hojas.angular_velocity_min = -90.0
-	_hojas.angular_velocity_max = 90.0
-	_hojas.color = Color("#b59a3e")
-	var tonos := Gradient.new()
-	tonos.set_color(0, Color("#c2a64a"))
-	tonos.set_color(1, Color("#7b8a45"))
-	_hojas.color_initial_ramp = tonos
-	_hojas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_hojas.visibility_range_end = 45.0
-	raiz.add_child(_hojas)
+	for i in CAEN:
+		var hoja := {"t": azar.randf(), "dura": azar.randf_range(6.0, 9.0), "giro": azar.randf() * TAU}
+		hoja["desde"] = _copa_al_azar()
+		hoja["deriva"] = Vector3(azar.randf_range(.3, 1.1), 0, azar.randf_range(-.2, .6))
+		_caen.append(hoja)
+		var tono := _tono(["#c2a64a", "#b59a3e", "#7b8a45"])
+		_carta("patio", HOJA, hoja.desde, Vector2(.14, .1), Basis.IDENTITY, tono, 0.0, false, -1.0)
+
+
+func _copa_al_azar() -> Vector3:
+	return PARAISO + Vector3(azar.randf_range(-2.6, 2.6), azar.randf_range(3.4, 4.2), azar.randf_range(-2.4, 2.4))
+
+
+## Cada hoja baja meciéndose y vuelve a salir de la copa cuando toca el piso. Sólo se mueven si caen
+## (de día y sin lluvia) y si alguien puede verlas; si no, quedan guardadas adentro de la copa.
+func _mover_hojas(dt: float) -> void:
+	var mm: MultiMesh = verdes["patio"].multimesh
+	for i in CAEN:
+		var hoja: Dictionary = _caen[i]
+		hoja.t += dt / hoja.dura
+		if hoja.t >= 1.0:
+			hoja.t = 0.0
+			hoja.desde = _copa_al_azar()
+		var f: float = hoja.t
+		var p: Vector3 = hoja.desde + hoja.deriva * f
+		p.y = lerpf(hoja.desde.y, .03, f)
+		p += Vector3(sin(f * 9.0 + hoja.giro), 0, cos(f * 7.0 + hoja.giro)) * .22
+		var vuelta: float = 1.1 + sin(f * 11.0 + hoja.giro) * .7
+		var base := Basis(Vector3.UP, hoja.giro + f * 5.0) * Basis(Vector3.RIGHT, vuelta)
+		mm.set_instance_transform(i, Transform3D(base.scaled_local(Vector3(.14, .1, 1.0)), p))
+
+
+func _guardar_hojas() -> void:
+	var mm: MultiMesh = verdes["patio"].multimesh
+	for i in CAEN:
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * .001), PARAISO + Vector3(0, 4.8, 0)))
 
 
 # --- Los pájaros ---
@@ -1396,22 +1388,22 @@ func _punto_de(percha: String, f: float) -> Vector3:
 
 
 func _pajaros() -> void:
-	var caja := BoxMesh.new()
-	var pluma := StandardMaterial3D.new()
-	pluma.albedo_color = Color("#6d6257")
-	pluma.roughness = 1.0
-	caja.material = pluma
 	var total := 0
 	for b in BANDADAS:
 		total += b[2]
 	_multi_aves = MultiMesh.new()
 	_multi_aves.transform_format = MultiMesh.TRANSFORM_3D
-	_multi_aves.mesh = caja
+	# El color va en la instancia y el material es el liso de siempre (como las cotorras de animales.gd).
+	_multi_aves.use_colors = true
+	_multi_aves.mesh = BoxMesh.new()
 	# Cuatro cajas por torcaza: el cuerpo, la cabeza y las dos alas.
 	_multi_aves.instance_count = total * 4
+	for i in total * 4:
+		_multi_aves.set_instance_color(i, Color("#8a7f73") if i % 4 < 2 else Color("#6d6257"))
 	_nodo_aves = MultiMeshInstance3D.new()
 	_nodo_aves.name = "torcazas"
 	_nodo_aves.multimesh = _multi_aves
+	_nodo_aves.material_override = _mat_liso
 	_nodo_aves.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_nodo_aves.visibility_range_end = 80.0
 	# Vuelan lejos de donde nacen: la caja de recorte cubre todo el playón y la ruta.
@@ -1593,7 +1585,7 @@ func _pintar_aves() -> void:
 ## En Compatibility un material compila una variante por cada combinación de tipos de luz que tocan la
 ## malla donde se dibuja (ninguna, lámpara, foco, las dos, y aparte si proyectan sombra), y otra según
 ## haya sol, rayo o niebla. Los miradores de la carga (cercania.gd) dibujan lo que cada uno ve con cada
-## ánimo de luz, pero a lo verde lo alcanzan luces que ningún ánimo trae (el generador, la tele, la
+## ánimo de luz (por eso lo verde no suma miradores propios), pero a lo verde lo alcanzan luces que ningún ánimo trae (el generador, la tele, la
 ## linterna desde cualquier lado): la primera vez eran cuadros de 60 a 80 ms. Cinco muestras diminutas de
 ## cada material, cada una con su combinación de luces de mentira (sin energía y de centímetros de
 ## alcance), van pegadas a la cámara mientras dura una carga: de Empezar, de Continuar o de un día. Así
@@ -1619,11 +1611,11 @@ func _armar_muestras() -> void:
 			m.mesh = mallas[lote].mesh
 			m.material_override = mallas[lote].material_override
 			copias.append(m)
-		# Las cartas, las hojas que caen y las torcazas: una instancia de cada MultiMesh.
-		for fila in [[carta, _mat_verde, true], [_hojas.mesh, null, true], [_multi_aves.mesh, null, false]]:
+		# Las cartas y las torcazas: una instancia de cada MultiMesh.
+		for fila in [[carta, _mat_verde, true], [_multi_aves.mesh, _mat_liso, false]]:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.use_colors = fila[2]
+			mm.use_colors = true
 			mm.use_custom_data = fila[2]
 			mm.mesh = fila[0]
 			mm.instance_count = 1
@@ -1663,6 +1655,11 @@ func _seguir_carga() -> void:
 		var cam: Camera3D = j.vista.get_camera_3d()
 		if cam and cam.is_inside_tree():
 			_muestras.global_transform = cam.global_transform.translated_local(Vector3(0, 0, -.4))
+			# De a un sitio por cuadro: lo que haya que compilar se reparte y ningún cuadro de la carga
+			# deja la ventana sin responder.
+			_turno = (_turno + 1) % 5
+			for i in 5:
+				_muestras.get_child(i).visible = i == _turno
 	if cargando != _cargando:
 		_cargando = cargando
 		_muestras.visible = cargando
@@ -1689,9 +1686,14 @@ func _process(dt: float) -> void:
 				norte.show()
 		var v: Vector3 = j.clima.viento if j.clima else Vector3.ZERO
 		_mat_verde.set_shader_parameter("viento", Vector2(v.x, v.z) * .011)
-		if _hojas:
-			# Las hojas caen de día y sin lluvia: de noche no se ven y con agua no vuelan.
-			_hojas.emitting = not _de_noche() and j.clima.intensidad < .4
+		# Las hojas caen de día y sin lluvia, y sólo se mueven si alguien puede verlas.
+		var a_la_vista: bool = j.a_la_vista(PARAISO + Vector3(0, 3, 0), 26.0)
+		var cayendo: bool = not _de_noche() and j.clima.intensidad < .4 and a_la_vista
+		if caen and not cayendo:
+			_guardar_hojas()
+		caen = cayendo
+	if caen:
+		_mover_hojas(dt)
 	_mover_aves(dt, lento)
 
 

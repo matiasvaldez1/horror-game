@@ -241,7 +241,7 @@ func _estructura():
 	ver(proyectan == 1, "una sola malla proyecta sombra (la de las copas): %d" % proyectan)
 	# Cinco mallas con color por vértice, cuatro de manchas de apoyo, cuatro sectores de cartas, las hojas
 	# que caen y las torcazas: nunca entran todas en un cuadro.
-	ver(visibles <= 16, "pocas cosas que dibujar: %d" % visibles)
+	ver(visibles <= 15, "pocas cosas que dibujar: %d" % visibles)
 	ver(c.cartas_total <= 1400 and c.triangulos <= 9000, "cartas y triángulos acotados: %s" % c)
 	# Nada cuelga de las raíces que funde turno._fundir_quietos(): las mallas siguen vivas y en su lugar.
 	for lote in vida.mallas:
@@ -345,6 +345,8 @@ func _caminos():
 		[Vector3(8.0, 0, -6.0), Vector3(8.05, 0, -3.0), Vector3(8.05, 0, -1.3)],
 		[Vector3(-6.2, 0, -5.4), Vector3(-6.2, 0, 4.6)],
 		[Vector3(8.4, 0, -6.0), Vector3(12.6, 0, -5.6)],
+		# El que va a escuchar por la rejilla del baño, rodeando el auto de la visita (prueba_personas).
+		[Vector3(4.8, 0, -5.4), Vector3(10.9, 0, -5.4), Vector3(11.13, 0, -4.5)],
 		[Vector3(-.2, 0, -5.2), Vector3(-6.0, 0, -5.5)],
 	]:
 		for i in camino.size() - 1:
@@ -624,7 +626,7 @@ func _pajaros():
 	j.nico.position = Vector3(0, .02, 3)
 	await cuadros(20)
 	ver(not vida._de_noche() and vida._nodo_aves.visible, "de tarde las torcazas están")
-	ver(vida._hojas.emitting, "y caen hojas")
+	ver(vida.caen, "y caen hojas")
 	var antes: int = vida.vuelos
 	await cuadros(30)
 	ver(vida.vuelos == antes and cable.percha == "cable", "lejos de Nico se quedan en el cable")
@@ -651,7 +653,7 @@ func _pajaros():
 	soltar_pantallas()
 	await cuadros(30)
 	ver(vida._de_noche(), "es de noche")
-	ver(not vida._hojas.emitting, "de noche no caen hojas")
+	ver(not vida.caen, "de noche no caen hojas")
 	await cuadros(420)
 	ver(not vida._nodo_aves.visible, "de noche las torcazas no están")
 	# Desde el fondo no se dibuja lo que tapa el edificio.
