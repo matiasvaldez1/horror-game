@@ -128,6 +128,10 @@ func ejecutar():
 		for fila in filas:
 			f.store_line("%s,%.1f,%.1f,%.0f" % fila)
 	print("MEDICION %s · %d excedidos" % ["OK" if excedidos == 0 else "EXCEDIDA", excedidos])
+	# Que la música y el resto del audio suelten lo que sonaba antes de salir.
+	j.musica.callar()
+	await cuadros(30)
+	await j.apagar_audio_de_prueba()
 	for sufijo in ["", ".partida", ".partida.dias", ".ritmo"]:
 		if FileAccess.file_exists(_ajustes + sufijo):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(_ajustes + sufijo))
@@ -164,7 +168,8 @@ func saltar(tramo: String):
 	j.desvio.datos.linterna = "tiene"
 	j.desvio.datos.linterna_pilas = 1.0
 	j.linterna.reponer(j.desvio.datos)
-	await cuadros(4)
+	# Que el salto termine de acomodarse (la placa, el elenco, la resolución dinámica) antes de medir.
+	await create_timer(3.0).timeout
 
 
 func prender(cual: String, valor: bool):
@@ -192,7 +197,7 @@ func medir(caso: Array):
 	Linterna.sombrear(j.persecucion.foco, caso[5], j.persecucion._sombras())
 	if caso[3] in ["nico", "los_dos"] and j.objetos.mano != j.linterna.cuerpo:
 		j.objetos.agarrar(j.linterna.cuerpo)
-	await cuadros(45)
+	await create_timer(1.0).timeout
 	var primera := 0.0
 	var resto := 0.0
 	for vez in 6:
@@ -233,6 +238,15 @@ func persecucion():
 			var img: Image = j.vista.get_texture().get_image()
 			img.resize(1152, 648, Image.INTERPOLATE_NEAREST)
 			img.save_png(capturas.path_join("arena_%s.png" % Arenas.ARENAS[p.arena].id))
+		if capturas != "" and p._presente and i == 1:
+			# Y de cerca, desde el pasillo de la puerta: el vidrio de la linterna y el cono.
+			_mira = [Vector3(1.8, .04, -1.2), p._pie() + Vector3.UP * 1.2]
+			await cuadros(6)
+			await RenderingServer.frame_post_draw
+			var cerca: Image = j.vista.get_texture().get_image()
+			cerca.resize(1152, 648, Image.INTERPOLATE_NEAREST)
+			cerca.save_png(capturas.path_join("julian_en_el_vidrio.png"))
+			_mira = []
 		p.forzar("arena")
 		resto = maxf(resto, await peor(45))
 	anotar("persecucion_entradas", entrada, resto, ETAPA)

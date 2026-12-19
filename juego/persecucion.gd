@@ -186,6 +186,9 @@ func montar(juego, director = null):
 	cono = foco.get_node("cono")
 	# Lo que aparece recién en pleno juego se dibuja durante la carga.
 	j.g.precalentar(cono.material_override, cono.mesh)
+	for parte in ["lente", "halo"]:
+		var brillo: MeshInstance3D = foco.get_node(parte)
+		j.g.precalentar(brillo.material_override, brillo.mesh)
 	# La luz de Julián por abajo de la puerta de servicio mientras da la vuelta: una tira que brilla, sin luz.
 	var servicio: Vector3 = Arenas.ARENAS[1].tranca.punto
 	_rendija = j.g.box(self, Vector3(servicio.x + .08, .02, servicio.z), Vector3(.05, .03, 1.2), "#ffe7a8", false, 2.6)

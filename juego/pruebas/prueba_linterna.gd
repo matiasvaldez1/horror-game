@@ -59,6 +59,10 @@ func desde_la_carga():
 	ver(mat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED, "el cono es una malla sin luz")
 	ver(mat.blend_mode == BaseMaterial3D.BLEND_MODE_ADD, "el cono suma: no tapa")
 	ver(ajeno.find_children("*", "Light3D", true, false).is_empty(), "el cono no trae otra luz")
+	ver(
+		ajeno.get_child_count() == 3 and ajeno.has_node("lente") and ajeno.has_node("halo"),
+		"el foco de Julián suma tres mallas"
+	)
 	ver(l.estado == "" and not l.cuerpo.visible and l.cuerpo.collision_layer == 0, "antes de que se la den no está")
 	ver(l.cuerpo.get_meta("trama", false) and l.cuerpo.has_meta("pose"), "es un objeto de trama, con su pose")
 	ver(not l.luz_propia() and l.haz().is_empty(), "sin linterna y sin Nokio no hay luz propia")

@@ -4,7 +4,7 @@ extends Node3D
 ## La de Nico es un objeto más (se agarra, se deja, se revolea) con un foco de 14 m y 20° que NUNCA proyecta
 ## sombra. Se prende y se apaga con la tecla de tomar con la linterna en la mano (manos.gd). Gasta pilas.
 ## La de Julián es un foco de 11 m y 16° con un cono a la vista (una malla aditiva, sin luz ni sombra): lo
-## arma `colgar()` y lo mueve la persecución. La sombra de ese foco la decide quien lo mueve (afuera sí,
+## arma `colgar()` (con el vidrio que brilla) y lo mueve la persecución. La sombra de ese foco la decide quien lo mueve (afuera sí,
 ## adentro del salón no: docs/auditorias/4.0/BASE.md).
 ## Los dos focos están en el árbol, ocultos, desde la carga: prender es mostrar, nada se crea en pleno juego.
 ## `alumbra()` es la regla que el jugador aprende: si el haz te toca y no hay nada sólido en el medio, te ve.
@@ -337,6 +337,27 @@ static func colgar(mano: Node3D, alcance := ALCANCE_JULIAN, grados := GRADOS_JUL
 	cono.rotation.x = PI / 2
 	cono.position.z = -alcance * .5
 	foco.add_child(cono)
+	# El vidrio y su resplandor: se ve dónde está la linterna aunque el haz mire a otro lado. Dos mallas
+	# sin luz (una llamada cada una); el resplandor suma, como el cono.
+	for parte in [["lente", .05, Color(VIDRIO), false], ["halo", .19, Color(1.0, .93, .7, .2), true]]:
+		var brillo := StandardMaterial3D.new()
+		brillo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		brillo.albedo_color = parte[2]
+		brillo.disable_fog = true
+		if parte[3]:
+			brillo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			brillo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var bola := SphereMesh.new()
+		bola.radius = parte[1]
+		bola.height = parte[1] * 2.0
+		bola.radial_segments = 10
+		bola.rings = 5
+		var m := MeshInstance3D.new()
+		m.name = parte[0]
+		m.mesh = bola
+		m.material_override = brillo
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		foco.add_child(m)
 	return foco
 
 
