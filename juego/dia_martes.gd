@@ -197,6 +197,11 @@ func paso(id: String):
 			if not d.datos.has("nico_mochila") or (retoma and not d.datos.get("mar_abrio", false)):
 				j.cosas_nico.mochila_en("hombro")
 				_perro()
+		"armario":
+			# Al armario se llega con la mochila al hombro.
+			if j.cosas_nico.mochila_lugar() != "hombro":
+				j.cosas_nico.mochila_en("hombro")
+				_perro()
 		"cargar":
 			_pico = "colgado"
 			_pesos = 0.0
@@ -211,7 +216,7 @@ func paso(id: String):
 		"parabrisas":
 			d.vidrio.limpiar()
 		"numero":
-			_hora("19:10")
+			_hora("19:10", retoma)
 		"lista":
 			if not j.tareas.en_tormenta:
 				j.tareas.abrir_tormenta()
@@ -224,21 +229,24 @@ func paso(id: String):
 			_visita(CAMIONERO, "camion", false, retoma, "nudillos")
 			_sergio_a_la_ventanilla(retoma)
 		"sergio_se_va":
-			_hora("21:40")
+			_hora("21:40", retoma)
 			if retoma:
 				_hecho.sale = true
 		"madre":
-			_hora("22:00")
+			_hora("22:00", retoma)
 		"suena":
 			_fijo_veces = 0
 		"cerrar":
-			_hora("23:30")
+			_hora("23:30", retoma)
 			if not j.tareas.en_cierre:
 				j.tareas.abrir_cierre()
 
 
-## El reloj salta a la hora del guion, sin retroceder ni pasar del tope del tramo.
-func _hora(hora: String):
+## El reloj salta a la hora del guion, sin retroceder ni pasar del tope del tramo. Al retomar no: la hora
+## es la que traía la partida (o la del tramo, en un salto del panel).
+func _hora(hora: String, retoma := false):
+	if retoma:
+		return
 	var minutos: int = Tramos.reloj(hora)
 	if minutos > int(d.h.minutos) and minutos < Tramos.reloj(Tramos.rasgo(d.fase, "hasta")):
 		d.h.fijar_hora(hora)
@@ -507,9 +515,6 @@ func _armario():
 	_soltar_a_irma()
 	if _con_sergio(6.0) and not _ya("sergio_armario"):
 		_decir("sergio_armario", "sergio", Copy.t("martes.sergio_armario"), _dale())
-	elif j.cosas_nico.mochila_lugar() != "hombro" and not _hecho.has("guardada") and _libre():
-		# Ya estaba guardada (un salto, una retoma): el paso no tiene nada que pedir.
-		_listo()
 
 
 func _guardar_mochila():
