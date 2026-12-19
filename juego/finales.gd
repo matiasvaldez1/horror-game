@@ -995,6 +995,8 @@ func _cerrar():
 	etapa = ""
 	j.plano_final.cortar()
 	_desvestir()
+	p.foco.hide()
+	p.recoger_foco()
 	d.terminar(cual)
 	if cual == "huida":
 		j.ui.final(
