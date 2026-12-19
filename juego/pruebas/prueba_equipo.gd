@@ -294,6 +294,14 @@ func ejecutar():
 	verificar(
 		j.vista.size == Vector2i(288, 162) and avisos.back() == j.vista.size, "factor con piso: " + str(j.vista.size)
 	)
+	# Con piso propio la capa no achica una vista que ya viene más chica que su piso.
+	e.factor("aspecto", 5.0 / 6.0, 216.0 / 324.0)
+	verificar(j.vista.size == Vector2i(346, 194), "factor con piso propio en Mínima: " + str(j.vista.size))
+	a.cambiar("escala", "75")
+	verificar(j.vista.size == Vector2i(384, 216), "el piso de la capa a 75 %: " + str(j.vista.size))
+	a.cambiar("escala", "100")
+	verificar(j.vista.size == Vector2i(480, 270), "el factor entero a 100 %: " + str(j.vista.size))
+	a.cambiar("escala", "auto")
 	e.factor("aspecto", 1.0)
 	verificar(j.vista.size == Vector2i(346, 194) and e.factores.is_empty(), "el factor en 1 se va")
 	e.vista_cambiada.disconnect(anotar)

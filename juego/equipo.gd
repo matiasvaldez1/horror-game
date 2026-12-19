@@ -33,9 +33,9 @@ const Copy = preload("res://copy.gd")
 ##   - leer lo decidido: `j.ajustes.equipo.vigente()` devuelve el perfil completo, con lo elegido a mano
 ##     encima. Una capa suma sus propias claves a cada entrada de PERFILES (por ejemplo
 ##     `"aspecto": {"velo": false}`) y las lee de ahí;
-##   - achicar la vista: `j.ajustes.equipo.factor("aspecto", 5. / 6.)` en vez de escribir `j.vista.size`.
-##     La vista sale de RESOLUCION x escala del perfil x factores x resolución dinámica, nunca por debajo
-##     de ESCALA_MINIMA;
+##   - achicar la vista: `j.ajustes.equipo.factor("aspecto", 5. / 6., 216. / 324.)` en vez de escribir
+##     `j.vista.size` (el tercer número es el piso de esa capa). La vista sale de RESOLUCION x escala del
+##     perfil x resolución dinámica x factores, nunca por debajo de ESCALA_MINIMA;
 ##   - enterarse del tamaño: la señal `vista_cambiada(tamano)` avisa cada vez que cambia (también cuando
 ##     la mueve la resolución dinámica), para un filtro que necesite los píxeles de la vista.
 ##
@@ -150,7 +150,7 @@ var a
 ## video_mb (-1: Compatibility no dice cuánta memoria de video hay), perfil, fps, ms (por perfil medido),
 ## segundos (lo que tardó la medición), esquema y version.
 var datos := {}
-## Factores con nombre que achican la vista (factor()).
+## Factores con nombre que achican la vista (factor()): [factor, piso].
 var factores := {}
 ## Verdadero cuando es el juego de verdad: ni prueba ni --script ni sin ventana.
 var vivo := false
@@ -356,6 +356,8 @@ func puede_medir() -> bool:
 func arrancar(carga = null) -> void:
 	if puede_medir() and not medido():
 		await detectar(carga)
+	# Lo último de la carga: si el precalentado dejó la vista en otro tamaño, vuelve al decidido.
+	_poner_vista()
 
 
 ## Mide y decide de nuevo. Es el botón «Detectar»; sin ventana decide sólo por el nombre.
@@ -522,12 +524,13 @@ func _poner_ventana() -> void:
 		DisplayServer.window_set_vsync_mode(modo)
 
 
-## Otra capa achica (o agranda) la vista por un factor con nombre. Con 1 deja de contar.
-func factor(nombre: String, f: float) -> void:
+## Otra capa achica (o agranda) la vista por un factor con nombre. Con 1 deja de contar. Con `piso` (una
+## fracción de RESOLUCION) la capa no achica por debajo de eso: si la vista ya viene más chica, no la toca.
+func factor(nombre: String, f: float, piso := 0.0) -> void:
 	if is_equal_approx(f, 1.0):
 		factores.erase(nombre)
 	else:
-		factores[nombre] = f
+		factores[nombre] = [f, piso]
 	_poner_vista()
 
 
@@ -536,8 +539,8 @@ func fraccion() -> float:
 	if _vigente.is_empty():
 		_vigente = vigente()
 	var f: float = _vigente.escala * ESCALONES[escalon]
-	for otro in factores.values():
-		f *= otro
+	for capa: Array in factores.values():
+		f *= clampf(maxf(capa[0], capa[1] / f), capa[0], maxf(capa[0], 1.0))
 	return maxf(f, ESCALA_MINIMA)
 
 
