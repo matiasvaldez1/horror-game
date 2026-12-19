@@ -94,7 +94,6 @@ var _pava_afuera := false
 var _vacia_avisada := false
 var derramado := 0.0
 var secada := false
-var diego := false
 var prestado := false
 var _rico := 0
 
@@ -529,7 +528,6 @@ func reiniciar():
 	anafe = false
 	_pava_afuera = false
 	_vacia_avisada = false
-	diego = false
 	mate.show()
 	_apoyar_pava()
 	_guardar_bombilla()
@@ -956,13 +954,6 @@ func _tragar() -> String:
 	elif cebadas % 3 == 0:
 		frase = RICO[_rico % RICO.size()]
 		_rico += 1
-	if cebadas == 4 and not diego:
-		diego = true
-		j.temporizador(3.5).connect(
-			func():
-				j.sonido.play_fx("sms", j.nico.cam.global_position)
-				j.hud.aviso(Copy.t("mate.sms_diego"), 5.5)
-		)
 	return frase
 
 

@@ -3660,9 +3660,6 @@ Está lavado.
 `mate.sorbo.perdiendo_sabor`
 Se estaba lavando.
 
-`mate.sms_diego`
-SMS  Diego:  q onda la primer noche solo? no te duermas jaja
-
 `mate.convidar.hombre`
 —Gracias, maestro.
 
