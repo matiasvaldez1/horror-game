@@ -480,7 +480,7 @@ func _armar_casilla():
 	g.box(_motor, Vector3(.3, .34, .14), Vector3(.46, .4, .4), "#565c5f")
 	g.box(_motor, Vector3(0, .74, .14), Vector3(1.04, .17, .5), ROJO)
 	g.cyl(_motor, Vector3(.3, .84, .14), .055, .03, "#1c1e1f")
-	g.box(_motor, Vector3(-.5, .5, .3), Vector3(.12, .12, .26), "#33291f")
+	g.box(_motor, Vector3(-.51, .48, .29), Vector3(.12, .12, .24), "#33291f")
 	# El frente: una chapa clara, para que los mandos se lean con una linterna.
 	g.box(_motor, Vector3(.14, .38, -.12), Vector3(.76, .46, .02), "#9a9f99")
 	for x in [.04, .16]:
@@ -563,7 +563,7 @@ func _armar_pilar():
 	# Pilar de mampostería revocada con el caño de la acometida, el medidor y, abajo, la caja de la llave.
 	g.box(fijo, Vector3(0, .9, 0), Vector3(.5, 1.8, .36), "#9a968a", true)
 	g.box(fijo, Vector3(0, 1.83, 0), Vector3(.58, .06, .44), "#7f7c72")
-	g.box(fijo, Vector3(0, .1, .01), Vector3(.52, .2, .38), "#6f6c63")
+	g.box(fijo, Vector3(0, .1, 0), Vector3(.56, .2, .42), "#6f6c63")
 	g.box(fijo, Vector3(.17, 2.5, -.08), Vector3(.045, 1.4, .045), "#8b8e8c")
 	g.box(fijo, Vector3(.17, 3.2, -.02), Vector3(.045, .045, .17), "#8b8e8c")
 	g.box(fijo, Vector3(0, 1.42, .19), Vector3(.3, .34, .05), "#3a4043")

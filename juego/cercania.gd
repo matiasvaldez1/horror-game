@@ -388,7 +388,7 @@ func recorrer_dia(n: int, detras_de_la_placa := false) -> bool:
 		return false
 	var seguir := Callable()
 	if detras_de_la_placa:
-		seguir = _tapado
+		seguir = _sostener
 		# La placa todavía está apareciendo: se espera a que tape (o a que se vaya).
 		for n_cuadro in 240:
 			await _cuadro()
@@ -396,8 +396,6 @@ func recorrer_dia(n: int, detras_de_la_placa := false) -> bool:
 				break
 		if not _tapado():
 			return false
-		# La placa no se va sola mientras dure el recorrido.
-		j.desvio.cartel = maxf(j.desvio.cartel, 3.0)
 	var previa := Camera3D.new()
 	j.mundo.add_child(previa)
 	previa.global_transform = original.global_transform
@@ -424,6 +422,14 @@ func _tapado() -> bool:
 	if j.ui.modo != "corte":
 		return false
 	return (is_instance_valid(j.ui.base) and j.ui.base.modulate.a > .99) or j.direccion.velo.color.a > .99
+
+
+## Mientras dura el recorrido la placa no se va sola (si quien juega la pasa, se corta: devuelve false).
+func _sostener() -> bool:
+	if not _tapado():
+		return false
+	j.desvio.cartel = maxf(j.desvio.cartel, 1.0)
+	return true
 
 
 ## `seguir` (opcional) se consulta en cada cuadro: si devuelve false, el recorrido se corta y repone todo.
