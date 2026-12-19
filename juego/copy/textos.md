@@ -251,6 +251,10 @@ Casilla
 `movi.numero_privado`
 Número privado
 
+`movi.numero_privado_corta`
+> En la fila de Perdidas, donde al lado va la hora.
+Privado
+
 `movi.privado_no`
 Número privado. No se puede devolver la llamada.
 

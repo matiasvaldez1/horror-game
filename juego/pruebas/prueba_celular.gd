@@ -77,7 +77,7 @@ func clic_en(id: String):
 		if n.NUMEROS[i][0] == id:
 			medio = n._centro_numero(i)
 	ver(n.tecla_en(medio * n.escala) == id, "la tecla %s está donde se la busca" % id)
-	clic_a(n.get_global_transform_with_canvas() * (medio * n.escala))
+	clic_a(j.celular.en_pantalla(medio * n.escala))
 
 
 func clic_a(donde: Vector2, boton := MOUSE_BUTTON_LEFT):
@@ -113,7 +113,7 @@ func probar():
 	ver(not c.nokio.lcd.encendido and c.nokio.lcd.luz == 0.0, "el cristal sin corriente ni luz")
 	ver(not c.foco_prendido(), "apagado no alumbra")
 	ver(Copy.t("movi.apagado") in c.pie.text and Copy.t("movi.prender") in c.pie.text, "la ayuda dice que se prende")
-	ver(c.pie.position.x >= c.nokio.position.x + c.nokio.size.x, "y va al costado del aparato, no encima")
+	ver(c.pie.position.x >= c.donde.x + c.nokio.size.x, "y va al costado del aparato, no encima")
 	for k in [KEY_UP, KEY_DOWN]:
 		tecla(k)
 	ver(c.modo == "apagado", "las flechas no hacen nada con la pantalla negra")
@@ -161,19 +161,32 @@ func probar():
 	ver(c.mensajes()[0][1] == Copy.t("movi.mama") and c.mensajes()[0][3] == Copy.t("sms.p_lunes"), "con quién y qué")
 
 	# Quieto no se pinta: sólo cuando cambia algo. La luz de fondo se apaga sola y vuelve con una tecla.
+	# El aparato se ve a través de una lámina que sólo se revela cuando algo pide dibujo.
+	for n in 3:
+		await process_frame
+	ver(c.nokio.get_parent() == c.lamina and c.foto.texture == c.lamina.get_texture(), "el aparato vive en su lámina")
+	ver(c.foto.position == c.donde - Vector2.ONE * c.AIRE * c.nokio.escala, "que se muestra donde va el cuerpo")
+	ver(c.foto.size.x > c.nokio.size.x and c.foto.size.y < c.nokio.size.y, "y no dibuja lo que queda fuera de cuadro")
+	var reveladas: int = c.laminas
 	pintadas = 0
 	for n in 240:
 		c._process(DT)
 		if c._pendiente:
 			pintadas += 1
 			c.pintar()
-	ver(pintadas == 0, "ocho segundos en reposo sin tocar nada: ningún dibujo (%d)" % pintadas)
+	await process_frame
+	ver(pintadas == 0, "ocho segundos en reposo sin tocar nada: el cristal no se pinta (%d)" % pintadas)
+	ver(c.laminas == reveladas, "ni se revela la lámina (%d)" % (c.laminas - reveladas))
 	for n in 60:
 		c._process(DT)
 	ver(c.nokio.lcd.luz == 0.0, "a los nueve segundos la luz de fondo se apagó sola")
+	await process_frame
+	reveladas = c.laminas
 	tecla(KEY_UP)
 	c._process(.1)
 	ver(c.nokio.lcd.luz == 1.0 and c.nokio._hundidas.has("arriba"), "cualquier tecla la prende y se hunde")
+	await process_frame
+	ver(c.laminas > reveladas, "y la lámina se revela")
 	c._process(.2)
 	ver(c.nokio._hundidas.is_empty(), "y la tecla vuelve a subir")
 
@@ -207,11 +220,11 @@ func probar():
 	ver(c.modo == "menu", "aceptar en una lista vacía vuelve")
 	clic_en("1")
 	ver(c.modo == "menu" and c.nokio._hundidas.has("1"), "un número se hunde y no hace nada")
-	clic_a(c.nokio.get_global_transform_with_canvas() * Vector2(-60, 200))
+	clic_a(c.en_pantalla(Vector2(-60, 200)))
 	ver(not c.abierto, "un clic fuera del aparato lo guarda")
 	tecla(KEY_C)
 	ver(c.modo == "reposo", "al sacarlo de nuevo está en reposo")
-	clic_a(c.nokio.get_global_transform_with_canvas() * Vector2(240, 60))
+	clic_a(c.en_pantalla(Vector2(240, 60)))
 	ver(c.abierto and c.modo == "reposo", "un clic sobre el cuerpo, fuera de las teclas, no hace nada")
 	clic_a(Vector2(600, 300), MOUSE_BUTTON_RIGHT)
 	ver(not c.abierto, "el clic derecho vuelve: en reposo, lo guarda")
@@ -519,8 +532,10 @@ func probar():
 	ver(ll.sonando == "" and ll.estado("p_privado") == "perdida", "la tecla derecha la corta: queda perdida")
 	ver(c.abierto and c.modo == "reposo", "y el aparato vuelve al reposo")
 	clic_en("llamar")
-	ver(c.modo == "historial" and c._filas[0][0] == Copy.t("movi.numero_privado"), "queda en Perdidas")
-	ver(c._filas[0][1] == "perdida", "con su flechita")
+	ver(c.modo == "historial" and c._filas[0][0] == Copy.t("movi.numero_privado_corta"), "queda en Perdidas")
+	ver(c._filas[0][1] == "perdida" and c._filas[0][2] == j.hud.reloj.text, "con su flechita y la hora")
+	var ancho_fila: int = 9 + Fuente.ancho(c._filas[0][0], true) + 4 + Fuente.ancho(c._filas[0][2], true)
+	ver(ancho_fila <= Lcd.ANCHO - 2, "el nombre corto deja lugar para la hora (%d puntos)" % ancho_fila)
 	tecla(KEY_E)
 	ver(c.aviso == Copy.t("movi.privado_no"), "y no se puede devolver")
 	Pant.aviso(patron, {"texto": Copy.t("movi.privado_no"), "icono": "", "derecha": Copy.t("movi.atras")})
@@ -576,7 +591,7 @@ func probar():
 	j.hud.reescalar(j, j.hud.ESCALAS["Muy grande"])
 	tecla(KEY_C)
 	ver(c.nokio.escala == 4.0, "con la letra más grande el aparato se agranda")
-	ver(c.pie.position.x >= c.nokio.position.x + c.nokio.size.x, "y la ayuda no lo pisa")
+	ver(c.pie.position.x >= c.donde.x + c.nokio.size.x, "y la ayuda no lo pisa")
 	ver(c.pie.position.x + c.pie.size.x <= 1152.0, "ni se sale del cuadro")
 	clic_en("izq")
 	ver(c.modo == "menu", "las teclas se encuentran igual con el mouse")

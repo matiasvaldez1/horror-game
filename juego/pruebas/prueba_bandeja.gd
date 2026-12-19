@@ -321,7 +321,7 @@ func probar():
 	# La tecla de función izquierda del aparato, con un clic.
 	var aceptar: Array = c.nokio.FUNCIONES[0]
 	var medio: Vector2 = Vector2(aceptar[1] + aceptar[3] * .5, aceptar[2] + aceptar[4] * .5) * c.nokio.escala
-	clic(c.nokio.get_global_transform_with_canvas() * medio)
+	clic(c.en_pantalla(medio))
 	ver(c.nokio._hundidas.has("izq"), "el clic cae en la tecla izquierda")
 	ver(c.modo == "responder" and b().respondido("p_viernes") < 0, "con un clic tampoco")
 	tecla(KEY_UP)

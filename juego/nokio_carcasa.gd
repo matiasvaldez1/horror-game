@@ -95,6 +95,11 @@ var ambiente := 1.0:
 		lcd.ambiente = ambiente
 		queue_redraw()
 		_vidrio.queue_redraw()
+## Cuánto tiene que bajar la luz de fondo para que el cuerpo se vuelva a dibujar mientras se apaga. En cero,
+## el cuerpo se dibuja en cada cuadro en que la luz cambia. Dibujarlo cuesta (son unas cuatrocientas llamadas
+## y unos milisegundos de armar formas): quien lo muestra a través de una lámina sube este paso, y entonces
+## al prenderse se dibuja una vez, cuando la luz llega, y al apagarse por escalones.
+var paso_de_luz := 0.
 var _hundidas := {}
 var _luz_vista := -1.
 var _vidrio: Control
@@ -187,7 +192,14 @@ func _process(dt: float):
 			if _hundidas[id] <= 0.:
 				_hundidas.erase(id)
 				queue_redraw()
-	if not is_equal_approx(_luz_vista, lcd.luz):
+	# La luz de fondo cambia el cuerpo (el resplandor alrededor del cristal, las teclas en lo oscuro). Con
+	# `paso_de_luz` en cero se dibuja en cada cuadro en que cambia; si no, cuando termina de prenderse y, al
+	# apagarse, por escalones.
+	var salto := absf(_luz_vista - lcd.luz)
+	if is_zero_approx(salto):
+		return
+	var en_punta: bool = lcd.luz <= 0. or lcd.luz >= 1.
+	if paso_de_luz <= 0. or en_punta or (lcd.luz < _luz_vista and salto >= paso_de_luz):
 		queue_redraw()
 
 

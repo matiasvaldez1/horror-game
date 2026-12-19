@@ -11,6 +11,7 @@ extends Control
 ## empieza con «Quién  hh:mm» (dos espacios) es un mensaje.
 const Copy = preload("res://copy.gd")
 const Nokio = preload("res://celular.gd")
+const Carcasa = preload("res://nokio_carcasa.gd")
 const Pantallas = preload("res://pantallas.gd")
 ## Segundos manteniendo Atrás para salir.
 const SOSTEN := .9
@@ -474,20 +475,27 @@ func _escribir(
 	lienzo.draw_string(Nokio.LETRA, Vector2(x, y), s, al, ancho, tam, color)
 
 
-## El marco: la carcasa del Nokio que asoma arriba, y su pantalla estirada hasta abajo.
+## El marco: el cuerpo del Nokio que asoma arriba (la tapa de color, el frente plateado con las ranuras del
+## parlante y el vidrio ahumado, como en nokio_carcasa.gd) y su pantalla estirada hasta abajo. Acá el cristal
+## no es el de puntos: la hoja se lee con la letra de Ajustes.
 func _draw():
 	var x := _zona.position.x - 26.0
 	var w := _ancho + 52.0
-	_pieza(x - 26, -44, w + 52, 760, "14171b", 60)
-	_pieza(x - 22, -46, w + 44, 760, "88949a", 58)
-	_pieza(x - 19, -42, w + 38, 760, "343e50", 56)
-	_pieza(x - 13, -38, w + 26, 760, "1a1f29", 48)
-	_pieza(576 - 41, 8, 82, 9, "0a0d14")
-	for i in 15:
-		draw_circle(Vector2(541 + 5 * i, 12), 1.2, Color("65707d"))
-	_escribir(self, x, 38, w, Copy.t("movi.marca"), 13, Color("c2c5bb"), HORIZONTAL_ALIGNMENT_CENTER)
-	_pieza(x - 7, 46, w + 14, 560, "626a6d", 12)
-	_pieza(x - 4, 49, w + 8, 554, "101719", 10)
+	var tapa: Color = Carcasa.TAPAS[j.celular.nokio.tapa if j.celular else "azul"][0]
+	_pieza(x - 26, -44, w + 52, 760, "0b0d10", 60)
+	_pieza(x - 22, -46, w + 44, 760, tapa.lightened(.16).to_html(), 58)
+	_pieza(x - 19, -42, w + 38, 760, tapa.darkened(.12).to_html(), 56)
+	# El frente plateado termina en curva debajo del vidrio: la ayuda del pie queda sobre la tapa.
+	_pieza(x - 13, -38, w + 26, 649, Carcasa.PLATA.darkened(.1).to_html(), 40)
+	# Las ranuras del parlante: tres, la del medio más larga.
+	_pieza(576 - 46, 4, 92, 30, Carcasa.PLATA_SOMBRA.to_html(), 15)
+	for i in 3:
+		var largo := 62.0 if i == 1 else 46.0
+		_pieza(576 - largo * .5, 9.0 + i * 7.5, largo, 4, "0c0e10", 2)
+	# La marca, impresa chica en una esquina del frente.
+	_escribir(self, x - 2, 38, 80, Copy.t("movi.marca").replace(" ", "").to_lower(), 13, Color("7d8488"))
+	_pieza(x - 7, 46, w + 14, 560, "15181b", 12)
+	_pieza(x - 4, 49, w + 8, 554, "0a0c0e", 10)
 	_pieza(x, 53, w, 546, "bad093", 7)
 	_pieza(x + 2, 55, w - 4, 4, "9ab47c", 2)
 	# La fila de estado del aparato: señal, hora y batería.

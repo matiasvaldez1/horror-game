@@ -49,6 +49,11 @@ const MARCA := 1.5
 ## Cada cuánto el aparato mira lo que cambia sin que nadie lo toque: la hora del reposo, la señal, el cursor
 ## que parpadea y el tubo de una llamada. Fuera de eso el cristal sólo se pinta cuando pasa algo.
 const LATIDO := .5
+## Puntos del cristal de aire alrededor del cuerpo en la lámina: lo que ocupa su sombra.
+const AIRE := 16.
+## Cuánto baja la luz de fondo entre un dibujo del cuerpo y el siguiente mientras se apaga: cinco dibujos en
+## todo el apagado, no uno por cuadro. El cristal no espera: su luz baja pareja, que es sólo un número.
+const ESCALON := .2
 ## Lo que separa una ayuda de otra en `movi.ayuda`: al lado del aparato va una por renglón.
 const SEPARA := "     "
 ## Las teclas del teclado que hunden un número del teléfono.
@@ -112,6 +117,17 @@ var bandeja
 var llamadas
 ## El cuerpo del teléfono (nokio_carcasa.gd); su cristal es nokio.lcd.
 var nokio: Control
+## El cuerpo no se dibuja en cada cuadro: son unas cuatrocientas llamadas de dibujo. Vive en una lámina
+## aparte (un SubViewport que se actualiza una vez cada vez que el cuerpo pide dibujo: una tecla que se hunde
+## o se suelta, la luz de fondo, la luz del lugar) y lo que se ve en pantalla es esa lámina: una llamada.
+## Encima van, sueltos, el cristal (una llamada, y su luz es un número del sombreador) y el vidrio con sus
+## rayas. `laminas` cuenta las veces que se reveló.
+var lamina: SubViewport
+var foto: TextureRect
+var vidrio: Control
+var laminas := 0
+## Dónde queda la esquina del cuerpo en el lienzo de 1152 × 648.
+var donde := Vector2.ZERO
 ## La ayuda de teclas, al costado del aparato.
 var pie: Label
 var modo := "reposo"
@@ -151,6 +167,8 @@ var _marcando := 0.
 var _fila_antes = null
 var _cortas := {}
 var _pendiente := false
+## Cuántas veces se pintó el cristal: lo leen las pruebas y medicion/medir_telefono.gd.
+var pintadas := 0
 var _latido := 0.
 var _cuadro := 0
 var _arranque := 0.
@@ -178,14 +196,37 @@ func montar(juego):
 	size = Vector2(1152, 648)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	hide()
+	lamina = SubViewport.new()
+	lamina.name = "lamina"
+	lamina.transparent_bg = true
+	lamina.disable_3d = true
+	lamina.gui_disable_input = true
+	lamina.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(lamina)
 	nokio = Carcasa.new()
 	nokio.name = "nokio"
 	nokio.marca = Copy.t("movi.marca")
-	add_child(nokio)
+	nokio.paso_de_luz = ESCALON
+	lamina.add_child(nokio)
 	# El cuerpo y el cristal no corren solos: los mueve _process mientras el teléfono está en la mano y el
 	# juego no está en pausa. Guardado, no cuestan nada.
 	nokio.set_process(false)
 	nokio.lcd.set_process(false)
+	nokio.draw.connect(_revelar)
+	foto = TextureRect.new()
+	foto.name = "foto"
+	foto.texture = lamina.get_texture()
+	foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	foto.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	foto.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(foto)
+	# El cristal y el vidrio salen del cuerpo y van sobre la lámina, en el mismo lugar.
+	vidrio = nokio.get_node("vidrio")
+	for nodo in [nokio.lcd, vidrio]:
+		nokio.remove_child(nodo)
+		add_child(nodo)
+	# Si la ventana cambia de tamaño con el teléfono en la mano, la lámina se vuelve a medir.
+	j.get_viewport().size_changed.connect(_al_cambiar_la_ventana)
 	pie = Label.new()
 	pie.name = "ayuda"
 	pie.mouse_filter = MOUSE_FILTER_IGNORE
@@ -203,6 +244,7 @@ func montar(juego):
 		Copy.t("movi.responder"): Copy.t("movi.responder_corta"),
 		Copy.t("movi.numeros"): Copy.t("movi.numeros_corta"),
 		Copy.t("movi.llamar_casilla"): Copy.t("movi.llamar"),
+		Copy.t("movi.numero_privado"): Copy.t("movi.numero_privado_corta"),
 	}
 	# Una sola luz chica, sin sombra, pegada a la cámara y en el árbol desde la carga: es la linterna del
 	# Nokio y también el resplandor de la pantalla abierta a oscuras, que no se pierde nunca. Es el mismo
@@ -231,25 +273,51 @@ func montar(juego):
 	var del_fondo = j.fondo.get_script().get_script_constant_map().get("ZONAS") if j.get("fondo") else null
 	if del_fondo is Array and not del_fondo.is_empty():
 		sin_senal = del_fondo
-	if j.get("carga") and DisplayServer.get_name() != "headless":
+	# «tn_nokio_frio» lo pone medicion/medir_telefono.gd para medir cuánto ahorra.
+	if j.get("carga") and DisplayServer.get_name() != "headless" and not j.get_tree().has_meta(&"tn_nokio_frio"):
 		_entibiar()
 
 
 ## El sombreador del cristal es de lienzo y g.precalentar sólo dibuja materiales del mundo: se compila acá.
-## Durante la carga el teléfono entero se dibuja un par de cuadros debajo de la pantalla de carga (que va en
-## una capa más alta), a su tamaño de verdad y con una pantalla puesta: quedan compilado el sombreador,
-## armado el grano del plástico y dibujadas las leyendas de las teclas. Después vuelve a su lugar, oculto.
+## Durante la carga el cristal se dibuja un par de cuadros debajo de la pantalla de carga (que va en una capa
+## más alta), con una pantalla puesta, y la lámina del cuerpo se revela una vez a su tamaño de verdad: quedan
+## compilado el sombreador, armado el grano del plástico y dibujadas las leyendas de las teclas. Después el
+## cristal vuelve a su lugar, oculto con el teléfono.
 func _entibiar():
-	remove_child(nokio)
-	j.add_child(nokio)
-	nokio.lcd.fijar_luz(1.)
-	Pant.encendiendo(nokio.lcd, Copy.t("movi.marca"), 1.)
+	var cristal: Control = nokio.lcd
+	var lugar := cristal.get_index()
+	remove_child(cristal)
+	j.add_child(cristal)
+	cristal.fijar_luz(1.)
+	Pant.encendiendo(cristal, Copy.t("movi.marca"), 1.)
+	_revelar()
 	for n in 3:
 		await RenderingServer.frame_post_draw
-	nokio.lcd.fijar_luz(0.)
-	j.remove_child(nokio)
-	add_child(nokio)
-	move_child(nokio, 0)
+	cristal.fijar_luz(0.)
+	j.remove_child(cristal)
+	add_child(cristal)
+	move_child(cristal, lugar)
+
+
+## Algo del aparato pidió dibujo: la lámina se actualiza una vez, en el próximo cuadro.
+func _revelar():
+	laminas += 1
+	lamina.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func _al_cambiar_la_ventana():
+	if abierto:
+		_acomodar()
+
+
+## Un punto de la pantalla, en el lienzo del cuerpo del aparato: lo que espera nokio.tecla_en().
+func al_aparato(pantalla: Vector2) -> Vector2:
+	return get_global_transform_with_canvas().affine_inverse() * pantalla - donde
+
+
+## Al revés: dónde queda en la pantalla un punto del cuerpo del aparato.
+func en_pantalla(punto: Vector2) -> Vector2:
+	return get_global_transform_with_canvas() * (donde + punto)
 
 
 func _poner_luz(cual: String):
@@ -508,7 +576,9 @@ func _sacar(pantalla: String):
 	_latido = LATIDO
 	_acomodar()
 	nokio.ambiente = luz_del_lugar()
-	nokio.lcd.tocar()
+	# La luz de fondo sale ya prendida: así el cuerpo se dibuja una sola vez al sacarlo, con su resplandor.
+	if prendido():
+		nokio.lcd.fijar_luz(1., Lcd.LUZ_DURA)
 	show()
 	_cambiar(pantalla if pantalla != "" else ("reposo" if prendido() else "apagado"))
 	# Con poca carga lo dice al sacarlo, una vez por día.
@@ -521,13 +591,32 @@ func _sacar(pantalla: String):
 
 
 ## El tamaño del aparato sigue la letra de Ajustes (un punto del cristal mide 3 del lienzo; con «Muy grande»,
-## 4) y la ayuda de teclas se acomoda a su derecha: abajo está el cuerpo del teléfono.
+## 4) y la ayuda de teclas se acomoda a su derecha: abajo está el cuerpo del teléfono. La lámina mide lo que
+## se ve del cuerpo más el aire de su sombra, a la definición de la ventana: el lienzo de 1152 × 648 se
+## estira con ella y el aparato tiene que seguir nítido.
 func _acomodar():
 	var escala := 4. if j.hud.escala > 1.2 else 3.
 	if not is_equal_approx(nokio.escala, escala):
 		nokio.escala = escala
 	nokio.encuadrar(size)
-	var x := nokio.position.x + nokio.size.x + 28.
+	donde = nokio.position
+	var aire := Vector2.ONE * AIRE * escala
+	nokio.position = aire
+	# De alto, hasta el borde de abajo del lienzo y lo que asoma mientras el teléfono sube al sacarlo.
+	var lienzo := Vector2(nokio.size.x + aire.x * 2., minf(nokio.size.y + aire.y * 2., size.y - donde.y + aire.y + 48.))
+	var k := 1.
+	if is_inside_tree():
+		k = clampf(get_viewport().get_stretch_transform().get_scale().x, .5, 3.)
+	var puntos := Vector2i((lienzo * k).ceil())
+	if lamina.size != puntos:
+		lamina.size = puntos
+	lamina.canvas_transform = Transform2D.IDENTITY.scaled(Vector2(k, k))
+	foto.position = donde - aire
+	foto.size = lienzo
+	nokio.lcd.position = donde + Carcasa.CRISTAL * escala
+	vidrio.position = donde
+	_revelar()
+	var x := donde.x + nokio.size.x + 28.
 	pie.position = Vector2(x, 380.)
 	pie.size = Vector2(size.x - 20. - x, 244.)
 
@@ -689,8 +778,9 @@ func _cambiar(pantalla: String):
 			lineas = llamadas.perdidas()
 			for fila in lineas:
 				# llamadas.perdidas() trae «quién  cuándo» en un solo texto: el cristal los quiere aparte.
+				# El nombre que no deja lugar para la hora va en su forma corta.
 				var partes: PackedStringArray = str(fila[0]).rsplit("  ", true, 1)
-				_filas.append([partes[0], "perdida", partes[1] if partes.size() > 1 else ""])
+				_filas.append([_cortas.get(partes[0], partes[0]), "perdida", partes[1] if partes.size() > 1 else ""])
 			tecla = Copy.t("movi.llamar")
 		"tono":
 			var elegido := int(d.datos.get("nokio_tono", 0))
@@ -1197,7 +1287,7 @@ func entrada(e):
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_pulsar("abajo")
 			MOUSE_BUTTON_LEFT:
-				var p: Vector2 = nokio.get_global_transform_with_canvas().affine_inverse() * e.position
+				var p: Vector2 = al_aparato(e.position)
 				var id: String = nokio.tecla_en(p)
 				if id != "":
 					_pulsar(id)
@@ -1332,6 +1422,7 @@ func pintar():
 	_pendiente = false
 	if not abierto:
 		return
+	pintadas += 1
 	var lcd = nokio.lcd
 	var par := _etiquetas()
 	var teclas := {"izquierda": par[0], "derecha": par[1]}
