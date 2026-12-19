@@ -87,6 +87,8 @@ var _hora := ""
 var _carga := 0.0
 var _golpe2 := false
 var _julian := false
+## Julián ya se está yendo (camina hasta salir de cuadro y recién ahí deja de estar).
+var _yendo := false
 var _camara := 0.0
 var _mirada := 0.0
 var _madre := -1.0
@@ -120,6 +122,8 @@ func montar(juego, director):
 		var camion: Node3D = d.elenco._auto_de("camion")
 		camion.get_node("Casco").collision_layer = 0
 		camion.hide()
+	# La Cámara 2 no dibujó nunca: su primer cuadro se paga acá, detrás de la carga, y no con el siseo.
+	j.local.vista_camara("costado")
 	# El volante de la estación tapa justo al del acecho, que es el que lleva el rastro: uno solo a la vista.
 	j.local.volante.position = j.acecho.COLUMNA + Vector3(0, 0, .004)
 	j.tareas.hecha.connect(_hecha)
@@ -313,6 +317,7 @@ func paso(id: String):
 				_sub = "fue"
 			else:
 				_sub = "antes"
+				_en(1.0, _julian_llega)
 				_en(10.0, _siseo)
 		"volante":
 			if _dejado("volante") == 0:
@@ -659,23 +664,31 @@ func _visor_cerro(como: String, vistas: int, accion: String):
 # --- 22:05 · Las cubiertas ------------------------------------------------------
 
 
+## Llega antes del siseo y se agacha junto al auto, con Nico en el salón y sin que el auto se vea: así su
+## primer cuadro no cae junto con el de las gomas y el de la cámara.
+func _julian_llega():
+	if _sub != "antes" or _julian or not _en_salon():
+		return
+	if j.inquietud.a_la_vista(j.cosas_nico.AUTO + Vector3.UP * .6, 60.0, 1.5):
+		return
+	_julian = true
+	_yendo = false
+	_camara = 0.0
+	j.gente.ubicar(JULIAN, JULIAN_AUTO, PI / 2)
+	j.gente.reposo(JULIAN, "agachada")
+	j.gente._actores[JULIAN].area.collision_layer = 0
+
+
 ## El siseo, con Nico adentro: las cuatro gomas, y él agachado junto al auto mientras dure. Si Nico está
 ## afuera, espera a que entre: lo que no puede pasar es que lo vea llegar.
 func _siseo():
 	if not j.adentro or j.inquietud.a_la_vista(j.cosas_nico.AUTO + Vector3.UP * .6, 60.0, 1.5):
 		_en(2.0, _siseo)
 		return
-	_sub = "julian"
-	_t = 0.0
+	_julian_llega()
 	_tajear(true)
-	if _en_salon():
-		_julian = true
-		_camara = 0.0
-		j.gente.ubicar(JULIAN, JULIAN_AUTO, PI / 2)
-		j.gente.reposo(JULIAN, "agachada")
-		j.gente._actores[JULIAN].area.collision_layer = 0
-	else:
-		_sub = "fue"
+	_sub = "julian" if _julian and not _yendo else "fue"
+	_t = 0.0
 	j.hud.aviso("")
 	j.hud.aviso(pista(), 5.0)
 
@@ -687,22 +700,25 @@ func _tajear(sonar: bool):
 		j.acecho.dejar("cubiertas")
 
 
-## Mientras está junto al auto la Cámara 2 va al monitor (seis cuadros por segundo, como el CRT). Se va
-## cuando Nico deja el salón o pasó su rato; nunca desaparece en cuadro: sale caminando.
+## Después del siseo la Cámara 2 va al monitor (seis cuadros por segundo, como el CRT). Se va cuando Nico
+## deja el salón o pasó su rato; nunca desaparece en cuadro: sale caminando.
 func _seguir_julian(dt: float):
-	_camara -= dt
-	if _camara <= 0.0:
-		_camara = 1.0 / 6.0
-		var imagen: Texture2D = j.local.vista_camara("costado")
-		if imagen and j.local._senal:
-			j.local.senal(imagen)
-	if _sub != "julian":
+	if _yendo:
 		if not j.gente.en_camino(JULIAN):
 			_julian_fuera()
 		return
-	_t += dt if not _libre() else 0.0
-	if _t > JULIAN_DURA or not _en_salon():
-		_sub = "fue"
+	if _sub == "julian":
+		_camara -= dt
+		if _camara <= 0.0:
+			_camara = 1.0 / 6.0
+			var imagen: Texture2D = j.local.vista_camara("costado")
+			if imagen and j.local._senal:
+				j.local.senal(imagen)
+		_t += dt if not _libre() else 0.0
+	if not _en_salon() or (_sub == "julian" and _t > JULIAN_DURA):
+		_yendo = true
+		if _sub == "julian":
+			_sub = "fue"
 		j.gente.andar(JULIAN, JULIAN_SALE, 2.1, 0.0)
 		j.gente._actores[JULIAN].area.collision_layer = 0
 
@@ -711,6 +727,7 @@ func _julian_fuera():
 	if not _julian:
 		return
 	_julian = false
+	_yendo = false
 	j.gente.ocultar(JULIAN)
 	var playon: Texture2D = j.local.vista_camara("playon")
 	if playon and j.local._senal:

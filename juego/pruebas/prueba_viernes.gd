@@ -259,7 +259,10 @@ func cubiertas():
 	var hombre = g._actores[Viernes.JULIAN]
 	ver(v.pista() == Copy.t("viernes.objetivo.turno"), "antes del siseo nadie nombra el monitor")
 	ver(not j.cosas_nico.tajeado() and not hombre.raiz.visible, "todavía no pasó nada")
-	correr(10.5)
+	correr(2)
+	ver(hombre.raiz.visible and not j.cosas_nico.tajeado(), "llega antes del siseo, sin que nadie lo vea")
+	ver(v.pista() == Copy.t("viernes.objetivo.turno"), "y la pantalla sigue sin nombrarlo")
+	correr(8.5)
 	ver(j.cosas_nico.tajeado(), "las cuatro cubiertas, tajeadas")
 	ver(j.acecho.rastro("cubiertas") and d.datos.sustos.cubiertas[2] == "real", "dejan su rastro, real")
 	ver(hombre.raiz.visible and hombre.raiz.position.distance_to(Viernes.JULIAN_AUTO) < .1, "Julián, junto al auto")
