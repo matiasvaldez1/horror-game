@@ -2624,6 +2624,8 @@ var _soga: MeshInstance3D
 ## Frenado contra algo, da un paso al costado antes de volver a buscar a Nico.
 var _rodeo_t := 0.0
 var _rodeo_lado := 1.0
+## Cada cuánto vuelve a pedir el camino de la grilla mientras rodea algo al lado de Nico.
+var _grilla_t := 0.0
 ## Está cruzando la tranquerita.
 var _cruza := false
 
@@ -2851,6 +2853,8 @@ func _al_lado(_dt: float, costado: float, adelante: float, tope: float):
 			_rapidez = minf(_rapidez, 2.6)
 		return
 	_cruza = false
+	if _rodear_por_grilla(lugar, _dt):
+		return
 	# Frenado contra un tronco: un paso al costado, y de vuelta a buscarlo.
 	if _rodeo_t > 0.0:
 		_rodeo_t -= _dt
@@ -2866,6 +2870,31 @@ func _al_lado(_dt: float, costado: float, adelante: float, tope: float):
 	_destino = lugar
 	_camino.clear()
 	_camino.append(lugar)
+
+
+## El rodeo de _al_lado adentro del playón, donde hay grilla: con algo sólido entre él y su lugar (el
+## edificio, el auto de Nico, la casilla del generador) va por el camino de la grilla en vez de empujar contra
+## la pared. Verdadero mientras lo sigue; falso si puede ir derecho o si la grilla no le sirve.
+func _rodear_por_grilla(lugar: Vector3, dt: float) -> bool:
+	if _choques >= 3 or not _en_playon(raiz.position) or not _en_playon(lugar) or _recta(raiz.position, lugar):
+		_grilla_t = 0.0
+		return false
+	var celda := _cerca_libre(lugar, 6)
+	if celda.x < 0:
+		return false
+	var meta := lugar if libre(lugar) else _centro(celda)
+	if _plano(raiz.position).distance_to(meta) < .45:
+		_parar()
+		return true
+	_grilla_t -= dt
+	if _grilla_t > 0.0 and not _camino.is_empty():
+		return true
+	_grilla_t = .4
+	return _ir(meta, _rapidez)
+
+
+func _en_playon(p: Vector3) -> bool:
+	return absf(p.x) <= BORDE_X and p.z >= BORDE_Z.x and p.z <= BORDE_Z.y
 
 
 ## En el playón, pegado a la mochila: la sigue de cerca y, quieta, se le sienta al lado con la nariz encima.
