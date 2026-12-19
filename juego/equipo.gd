@@ -50,6 +50,7 @@ const Copy = preload("res://copy.gd")
 ## `procesador`, `nucleos`, `memoria_mb`) y prende lo que una prueba con --script no hace sola (`medir`:
 ## la medición del arranque; `ventana`: tope de cuadros y vsync). `holgura` cambia los milisegundos que
 ## tiene que cumplir un perfil: con un número chico la Mac de desarrollo se porta como un equipo lento.
+## `sin_foco` deja correr la resolución dinámica aunque la ventana de la prueba no tenga el foco.
 ## La medición de verdad se prueba con medicion/medir_equipo.gd.
 
 ## Cambia de tamaño la vista 3D.
@@ -592,7 +593,8 @@ func _process(_dt: float) -> void:
 	var ms := (ahora - _antes) / 1000.0
 	_antes = ahora
 	# Detrás de una carga, midiendo o con la ventana sin foco los cuadros no dicen nada del juego.
-	if not vivo or not _dinamica or midiendo or j.carga != null or not DisplayServer.window_is_focused():
+	var atenta: bool = _simulado.get("sin_foco", false) or DisplayServer.window_is_focused()
+	if not vivo or not _dinamica or midiendo or j.carga != null or not atenta:
 		_suma = 0.0
 		_cuadros = 0
 		return
