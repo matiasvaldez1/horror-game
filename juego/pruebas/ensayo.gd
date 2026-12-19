@@ -74,7 +74,27 @@ func ejecutar(turno) -> bool:
 		"generador_cebador",
 		"generador_piola",
 		"generador_apagar",
-		"pilar_llave"
+		"pilar_llave",
+		"gancho",
+		"pilas",
+		"armario1",
+		"armario2",
+		"armario_nico",
+		"deposito",
+		"deposito_cerradura",
+		"servicio_pasador",
+		"bano_llave",
+		"vidrio_bajo",
+		"gotera",
+		"lona",
+		"caballete",
+		"lista_cierre",
+		"tele",
+		"tele_canal",
+		"mochila",
+		"baul",
+		"auto_nico",
+		"volante"
 	]
 	for id in nuevas:
 		verificar(areas.has(id), "falta la interacción " + id)
@@ -137,13 +157,15 @@ func ejecutar(turno) -> bool:
 	usar("surtidor2")
 	ir(3.15, -5.6)
 	ir(12.92, -5.6)
-	ir(12.92, .52)
-	ir(11.26, .52)
+	# Entre la pared del baño y la trompa del auto de Nico, y después por el costado del auto.
+	ir(12.92, .3)
+	ir(11.26, .3)
 	await pasar("bano")
 	ir(11.26, -2.36)
 	usar("lavabo")
 	usar("rejilla")
-	ir(11.26, .42)
+	ir(11.26, .3)
+	ir(10.03, .3)
 	ir(10.03, 2.05)
 	await pasar("servicio")
 	ir(6.22, 2.05)

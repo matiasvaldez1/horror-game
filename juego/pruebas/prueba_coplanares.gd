@@ -27,6 +27,7 @@ var CONOCIDOS := [
 	[AABB(Vector3(-1.6, 1.2, 4.85), Vector3(.6, 1.0, .1)), "fondo de la cigarrera contra la pared"],
 	[AABB(Vector3(-16, -.05, 5.1), Vector3(7, .1, .3)), "base del zócalo de la gomería sobre su piso pintado"],
 	[AABB(Vector3(1.6, -.2, 4.9), Vector3(.2, .2, .3)), "canto de las losas del shop y del depósito, dentro del muro"],
+	[AABB(Vector3(10.3, .25, .5), Vector3(2.0, .7, 4.4)), "auto de Nico estacionado (desvio_auto.gd)"],
 ]
 var conocidos := 0
 var fallos := 0
