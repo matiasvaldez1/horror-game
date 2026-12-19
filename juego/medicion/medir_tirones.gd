@@ -8,12 +8,12 @@ extends SceneTree
 ## «resto» de frame_post_draw al cuadro siguiente (física, presentar, eventos). Cuenta también los nodos
 ## que aparecieron. (Los monitores de Performance llegan con un segundo de atraso y Compatibility no
 ## informa las compilaciones: por eso las señales.)
-## Momentos: los 23 saltos del panel F1 (dos pasadas: la segunda muestra lo que ya quedó compilado), la
+## Momentos: los 24 saltos del panel F1 (dos pasadas: la segunda muestra lo que ya quedó compilado), la
 ## noche en bici con el faro desde el playón hasta la cabina, la tormenta que se arma y el relámpago.
 ## Los cuadros que pasan detrás de la placa de un día (la marca `carga_dia` del árbol, ver
 ## medir_rendimiento.gd) no son tirones: los de más de 50 ms se suman en la columna `carga` y el momento
 ## se mira desde que la placa se va. Sin marca la columna queda en cero.
-const Ruta = preload("res://medicion/desvio_dev.gd")
+const Ruta = preload("res://medicion/dias_dev.gd")
 ## Recorrido nocturno en bici: [punto donde está Nico, hacia dónde mira].
 const PASEO := [
 	[Vector3(4.6, 0, -8.5), Vector3(4.6, 1.2, -20)],
@@ -166,14 +166,12 @@ func ejecutar():
 	for p in pasadas:
 		print("  pasada %d" % (p + 1))
 		for i in Ruta.ESCENAS.size():
-			await momento(
-				"%d %s/%s" % [p + 1, Ruta.ESCENAS[i][0], Ruta.ESCENAS[i][1]], Ruta.iniciar.bind(j, i, true, false)
-			)
+			await momento("%d %s/%s" % [p + 1, Ruta.ESCENAS[i][0], Ruta.ESCENAS[i][1]], Ruta.iniciar.bind(j, i))
 	await noche()
 	if csv != "":
 		_guardar()
 	await j.apagar_audio_de_prueba()
-	for sufijo in ["", ".partida", ".partida.desvio", ".partida.desvio.tmp", ".ritmo"]:
+	for sufijo in ["", ".partida", ".partida.dias", ".partida.dias.tmp", ".ritmo"]:
 		if FileAccess.file_exists(_ajustes + sufijo):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(_ajustes + sufijo))
 	var peor := 0.0
@@ -186,7 +184,7 @@ func ejecutar():
 ## La búsqueda de noche: la tormenta que llega, el relámpago y la bici con el faro por el campo y el pueblo.
 func noche():
 	print("  noche")
-	await momento("salto buscar", Ruta.iniciar.bind(j, _escena("buscar"), true, false))
+	await momento("salto buscar", Ruta.iniciar.bind(j, _escena("mie_perro")))
 	j.clima.rayos_automaticos = false
 	j.clima.forzar("calma", 600.0)
 	j.clima.intensidad = .06

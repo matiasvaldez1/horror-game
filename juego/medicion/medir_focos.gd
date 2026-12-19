@@ -20,7 +20,7 @@ extends SceneTree
 ## `combos`: los dos focos ocultos se hacen visibles en el playón, el shop y el depósito, con alumbrado,
 ## con la emergencia del corte (sólo el salón) y en el apagón. Cada combinación se muestra dos veces: lo
 ## que tarda de más la primera es compilación. --orden apagon empieza por el apagón.
-const Ruta = preload("res://medicion/desvio_dev.gd")
+const Ruta = preload("res://medicion/dias_dev.gd")
 ## El foco de la mano de Julián y el de Nico (§3.6 del plan técnico): alcance, medio ángulo, energía.
 const FOCO_JULIAN := [11.0, 16.0, 4.2]
 const FOCO_NICO := [14.0, 20.0, 3.4]
@@ -188,7 +188,7 @@ func ejecutar():
 		_guardar()
 	process_frame.disconnect(_sostener)
 	await j.apagar_audio_de_prueba()
-	for sufijo in ["", ".partida", ".partida.desvio", ".partida.desvio.tmp", ".ritmo"]:
+	for sufijo in ["", ".partida", ".partida.dias", ".partida.dias.tmp", ".ritmo"]:
 		if FileAccess.file_exists(_ajustes + sufijo):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(_ajustes + sufijo))
 	print("FOCOS OK")
@@ -200,7 +200,7 @@ func ejecutar():
 func entrar():
 	red("red")
 	if not _explorar:
-		Ruta.iniciar(j, _escena("amenaza"), true, false)
+		Ruta.iniciar(j, _escena("vie_fotos"))
 	j.prueba = true
 	j.hud.hide()
 	j.clima.rayos_automaticos = false
@@ -211,7 +211,7 @@ func entrar():
 
 ## Si la historia dejó la fase que se medía.
 func _corrida() -> bool:
-	return not _explorar and j.desvio.fase != "amenaza"
+	return not _explorar and j.desvio.fase != "vie_fotos"
 
 
 ## Los dos focos, ocultos desde antes de medir, como van a existir en el juego (§4.3 del plan técnico).

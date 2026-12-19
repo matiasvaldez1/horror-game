@@ -59,14 +59,13 @@ func ejecutar():
 		c.avanzar_vibora()
 	await foto("03_viborita")
 	j.cerrar()
-	d.ir("comprobar", "revisar", true)
+	d.ir("mie_noche", true)
 	d.datos.nokio_luz = true
 	j.nico.global_position = Vector3(3, 0, -9)
 	await create_timer(1.0).timeout
 	await foto("04_linterna")
 	d.datos.nokio_luz = false
-	d.datos.charlas = {"inicio": ["10:37", "Sergio"], "fotos": ["11:12", "Elvira"], "vial": ["17:20", "Beto"]}
-	d.datos.pregunto_chata = true
+	d.datos.charlas_propias = {"cacho.saludo_plaza": ["18:20", "Cacho"], "cacho.saludo_club": ["21:40", "Cacho"]}
 	j.libreta.charlas(j)
 	await foto("05_conversaciones")
 	j.cerrar()

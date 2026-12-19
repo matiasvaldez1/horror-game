@@ -17,12 +17,12 @@ extends SceneTree
 ## TIRON_MAX, si el peor cuadro de un cambio de etapa pasa ETAPA_MAX o si una carga de día pasa
 ## CARGA_DIA_MAX (ver _carga_dia()).
 ## Orden: carga y portada; Empezar como lo elige el jugador (con su pantalla de carga y el precalentado de
-## preparar_entrada); barrido de las 23 etapas (como las salta el panel F1, con la historia corriendo: lo
+## preparar_entrada); barrido de los 24 tramos (como las salta el panel F1, con la historia corriendo: lo
 ## que compila en pleno juego aparece acá); se recarga la escena y se miden las vistas en modo Explorar;
 ## Empezar otra vez, el salto de las 03:12 y el relámpago. Hasta la 2.9.0 las etapas y el salto de las
 ## 03:12 arrancaban sin Empezar (desde la portada o desde Explorar): medían el armado del desvío y la
 ## compilación que en el juego pasan detrás de la carga, no los tirones que ve el jugador.
-const Ruta = preload("res://medicion/desvio_dev.gd")
+const Ruta = preload("res://medicion/dias_dev.gd")
 const Escenas = preload("res://escenas_dev.gd")
 
 ## Topes por vista medidos en la Mac de desarrollo sin vsync. Holgados a propósito: atrapan regresiones
@@ -355,7 +355,7 @@ func ejecutar():
 	await empezar()
 	j.prueba = true
 	j.hud.hide()
-	await cronometrar("salto 03:12 (tarde)", func(): Ruta.iniciar(j, _escena("amenaza"), true, false))
+	await cronometrar("salto de noche (tarde)", func(): Ruta.iniciar(j, _escena("vie_fotos")))
 	j.prueba = true
 	j.hud.hide()
 	j.clima.forzar("tormenta", 600.0)
@@ -367,7 +367,7 @@ func ejecutar():
 	await medir("climax_playon")
 	camara(Vector3(-1.1, 1.7, 3.72), Vector3(-1.51, 1.36, 2.24))
 	await medir("monitor")
-	Ruta.iniciar(j, _escena("decision"), true, false)
+	Ruta.iniciar(j, _escena("sab_apagon"))
 	j.prueba = true
 	j.hud.hide()
 	camara(Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4))
@@ -454,7 +454,7 @@ func etapas():
 		# Una marca de carga de día que quedó de antes no es de esta entrada.
 		_carga_dia()
 		var t0 := Time.get_ticks_usec()
-		Ruta.iniciar(j, i, true, false)
+		Ruta.iniciar(j, i)
 		var antes := Time.get_ticks_usec()
 		var llamada := (antes - t0) / 1000.0
 		var peor := 0.0
@@ -650,7 +650,7 @@ func larga():
 		if j.pausa:
 			j.poner_pausa(false)
 	process_frame.connect(despausar)
-	var entrar := func(): Ruta.iniciar(j, _escena("turno"), true, false)
+	var entrar := func(): Ruta.iniciar(j, _escena("mar_surtidor"))
 	entrar.call()
 	Engine.time_scale = velocidad
 	var t := 0.0
@@ -670,7 +670,7 @@ func larga():
 			Escenas.mover(j, LARGA_SITIOS[sitio % LARGA_SITIOS.size()])
 			sitio += 1
 			proximo_sitio += 20.0
-		if j.desvio.fase != "turno":
+		if j.desvio.fase != "mar_surtidor":
 			reentradas += 1
 			entrar.call()
 		if t >= proximo_minuto:
@@ -739,7 +739,7 @@ func larga():
 
 
 func _limpiar_archivos():
-	for sufijo in ["", ".partida", ".partida.desvio", ".partida.desvio.tmp", ".ritmo"]:
+	for sufijo in ["", ".partida", ".partida.dias", ".partida.dias.tmp", ".ritmo"]:
 		var ruta: String = _ajustes + sufijo
 		if FileAccess.file_exists(ruta):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta))

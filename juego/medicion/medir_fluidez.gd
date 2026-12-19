@@ -94,15 +94,12 @@ func ejecutar():
 		printerr("No comenzó la historia")
 		quit(1)
 		return
-	# El precalentado nocturno debe terminar antes de revelar el prólogo.
-	var mariana = j.gente._actores.mariana
-	if mariana.raiz.visible or mariana.rebote.visible or j.clima._rayo.visible or not j.desvio.luz.sol.visible:
-		printerr("Quedaron luces o personajes de la tormenta en la mañana")
+	# El precalentado nocturno debe terminar antes de mostrar la tarde del martes.
+	if j.clima._rayo.visible or not j.desvio.luz.sol.visible:
+		printerr("Quedaron luces de la tormenta en la tarde")
 		fallos += 1
 	await medir("cinematica", j.desvio.seguir, 1.)
-	if j.desvio.entrada:
-		j.ui.saltar_plano.emit()
-	if j.desvio.entrada or j.vista.get_camera_3d() != j.nico.cam:
+	if j.vista.get_camera_3d() != j.nico.cam:
 		printerr("La cámara no volvió al jugador")
 		fallos += 1
 	await medir("exterior", func(): pass, 1.)
@@ -135,7 +132,7 @@ func ejecutar():
 		await medir("soltar_%d" % i, j.objetos.soltar.bind(false), .4)
 
 	j.nico.position = Vector3(-.16, .02, 3.72)
-	await medir("noche", j.desvio.ir.bind("clio", "cliente", true), 1.)
+	await medir("noche", j.desvio.ir.bind("vie_fotos", true), 1.)
 	j.clima.azar.seed = 141106
 	j.clima.rayos_automaticos = false
 	j.clima.forzar("tormenta", 600.)
@@ -153,7 +150,7 @@ func ejecutar():
 	bici.bajar()
 	await j.apagar_audio_de_prueba()
 	for k in ["tn_partida", "tn_archivo_ajustes", "tn_ritmo"]:
-		for ext in ["", ".desvio", ".desvio.tmp"]:
+		for ext in ["", ".dias", ".dias.tmp"]:
 			var ruta: String = get_meta(k) + ext
 			if FileAccess.file_exists(ruta):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta))
