@@ -554,6 +554,7 @@ func ejecutar():
 		" errores=",
 		fallos
 	)
+	await j.apagar_audio_de_prueba()
 	for sufijo in ["", ".partida", ".partida.dias", ".ritmo"]:
 		if FileAccess.file_exists(_ajustes + sufijo):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(_ajustes + sufijo))

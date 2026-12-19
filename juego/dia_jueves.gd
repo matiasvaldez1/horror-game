@@ -553,6 +553,8 @@ func _ultimo_recurso():
 	j.nico.rotation.y = -PI / 2
 	j.nico.cam.rotation = Vector3.ZERO
 	j.generador.arrancar_solo()
+	if j.get("musica"):
+		j.musica.callar(1.0)
 	j.direccion.fundir(0.0, 1.2, .5)
 	d.ir("jue_noticia")
 	j.hud.aviso("")
@@ -931,9 +933,9 @@ func _pilar(baja: bool):
 		j.acecho.retirar("pilar")
 	if d.fase == "jue_corte" and d.datos.get("jue_generador", "") == "":
 		_arranco("sin")
+		if j.get("musica"):
+			j.musica.callar(2.0)
 	d.guardar()
-	if j.get("musica"):
-		j.musica.tension(0.0, 10.0)
 
 
 # --- Resolver: lo que pasa cuando nadie hace nada ------------------------------------
