@@ -1775,6 +1775,9 @@ func _cierres() -> void:
 ## El portillo: dos postes como los del alambrado, la hoja abierta hacia el campo y la huella pisada de
 ## los dos lados. Sin travesaño: nada que corte la mirada desde el rincón del playón.
 func _portillo() -> void:
+	# Con los paseos armados, el portillo lo visten ellos (paseos.gd): la hoja se abre y se cierra.
+	if af.get("paseos"):
+		return
 	for z in [PORTILLO_Z.x, PORTILLO_Z.y]:
 		af._p(Vector3(-18, .78, z), Vector3(.17, 1.62, .17), PALO)
 	var hoja := Basis(Vector3.UP, -1.15)

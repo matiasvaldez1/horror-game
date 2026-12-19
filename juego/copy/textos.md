@@ -2866,6 +2866,142 @@ Tajamar
 > El actor vec_peaton: vive enfrente, cruzando la ruta.
 Doña Irma
 
+## Los paseos
+
+> El campo del oeste (el portillo, la huella al mirador, la vega del arroyo) y la huella de enfrente.
+> Los seis hallazgos son cosas del campo: ninguno es un rastro. Nico las mira, dice una línea y las anota.
+
+### El portillo y los carteles
+
+`paseos.accion.portillo_abrir`
+Abrir el portillo
+
+`paseos.accion.portillo_cerrar`
+Cerrar el portillo
+
+`paseos.cartel.portillo`
+> Tabla pintada a mano en la hoja del portillo, del lado del playón.
+CIERRE EL PORTILLO
+
+`paseos.cartel.mirador`
+> Tablas de los dos postes de carteles: junto al portillo y en la bifurcación.
+MIRADOR
+
+`paseos.cartel.arroyo`
+ARROYO
+
+`paseos.cartel.estacion`
+> Tabla del poste de la vega, donde arranca la huella de vuelta.
+ESTACIÓN
+
+### Los hallazgos
+
+`paseos.accion.herradura`
+Mirar la herradura
+
+`paseos.herradura`
+> En el poste norte del portillo.
+Una herradura clavada en el poste, con las puntas para abajo. Así dicen que la suerte se cae.
+
+`paseos.nota.herradura`
+> Lo que queda en «Cosas mías» de cada hallazgo. El trabajo y lo que ve lo anota con cuidado.
+Portillo del oeste: una herradura en el poste. Puntas para abajo.
+
+`paseos.accion.nido`
+Mirar el nido
+
+`paseos.nido`
+> Arriba del poste de los carteles, en la bifurcación.
+Un nido de hornero arriba del poste. Barro, paja y paciencia.
+
+`paseos.nota.nido`
+Nido de hornero en el poste de los carteles.
+
+`paseos.accion.mojon`
+Mirar el mojón
+
+`paseos.mojon`
+> En lo más alto del lomo, junto al banco.
+Un mojón de cemento con una chapa de bronce: IGM, punto fijo. Hasta acá arriba subieron a medir.
+
+`paseos.nota.mojon`
+Arriba del lomo, un mojón del IGM.
+
+`paseos.accion.bebedero`
+Mirar el bebedero
+
+`paseos.bebedero`
+> En la vega, bajo el sauce.
+Un bebedero de cemento, rajado. Seco. Hace rato que acá no toma agua ningún animal.
+
+`paseos.nota.bebedero`
+Bebedero seco en la vega del arroyo.
+
+`paseos.accion.marca`
+Mirar el poste
+
+`paseos.marca`
+> El esquinero del alambrado del sur de la vega.
+Una marca a fuego en el quebracho: LT. Los Talas. Acá hasta los postes tienen dueño.
+
+`paseos.cartel.marca`
+> La marca de la estancia Los Talas, quemada en el esquinero.
+LT
+
+`paseos.nota.marca`
+Esquinero de la vega: marca LT.
+
+`paseos.accion.arado`
+Mirar el arado
+
+`paseos.arado`
+> Enfrente, junto al arroyo, en la franja sin arar.
+Un arado de mancera, comido por el óxido. Quedó donde se cansó el caballo.
+
+`paseos.nota.arado`
+Arado viejo del otro lado de la ruta, junto al arroyo.
+
+`paseos.todos`
+> Unos segundos después del sexto hallazgo.
+Seis cosas que no le importan a nadie. Las anoté igual.
+
+### El mirador y la vega
+
+`paseos.accion.banco`
+Sentarme en el banco
+
+`paseos.mirador`
+> La primera vez que se sienta en el banco del mirador.
+Desde acá la estación entra en una mano.
+
+`paseos.accion.piedra`
+Sentarme en la piedra
+
+### Los límites
+
+`paseos.borde_barranca`
+> Lo que dice Nico contra los límites del campo del oeste: el filo sur del lomo.
+Barranca de piedra. Por acá no se baja.
+
+`paseos.borde_pirca`
+> La pirca en media luna del mirador.
+La pirca. Del otro lado, la barranca.
+
+`paseos.borde_alambrado`
+> El alambrado del sur, en la llegada y en la vega.
+Alambrado. Del otro lado, monte cerrado.
+
+`paseos.borde_pena`
+> La peña, del otro lado del arroyo.
+La peña. Piedra lisa: no hay por dónde.
+
+`paseos.accion.tranquera`
+Probar la tranquera
+
+`paseos.tranquera`
+> La tranquera de alambre donde la huella de enfrente llega al alambrado del fondo.
+Tranquera de alambre, con cadena y candado. Del otro lado la quebrada sigue sola.
+
 ## Pueblo
 
 ### Camino de El Tala · Los puestos y el gallinero
@@ -5082,7 +5218,7 @@ Línea 8
 ### El campo
 
 `afueras.borde_campo`
-El alambrado del fondo. Del otro lado, campo y después el monte, cerrado como una pared.
+El alambrado del fondo. Del otro lado empiezan las lomas.
 
 `afueras.borde`
 Más allá no había nada. Mejor no alejarme de la estación.
