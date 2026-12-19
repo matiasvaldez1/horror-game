@@ -87,6 +87,10 @@ var _ajustes := "user://medir_rendimiento_%d.cfg" % OS.get_process_id()
 ## La cámara clavada de la vista en curso ([desde, hacia]) y, si la hay, dónde está parado Julián.
 var _fija := []
 var _luces_del_mundo := []
+## Marcas del cuadro en curso (µs): cuándo empezó, y antes y después de dibujar.
+var _proceso := 0
+var _pre := 0
+var _post := 0
 var _barre := []
 
 
@@ -108,6 +112,8 @@ func _initialize():
 		print("Medición de GPU sin presentar cuadros al escritorio.")
 	presupuesto = "--presupuesto" in args
 	process_frame.connect(_sostener)
+	RenderingServer.frame_pre_draw.connect(func(): _pre = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(func(): _post = Time.get_ticks_usec())
 	call_deferred("ejecutar")
 
 
@@ -474,6 +480,37 @@ func empezar():
 	print("  empezar: %.0f ms · peor cuadro de la carga %.1f ms" % [total, peor])
 	filas.append({"vista": "empezar", "ms": total, "peor": peor})
 	await cuadros(10)
+	await _pasar_apertura()
+
+
+## La apertura del martes (la placa, el relato y el plano de la casa) se pasa como la pasa quien juega, con
+## la tecla. Si quedara puesta, su cámara seguiría siendo la que dibuja y todo lo que viene después mediría
+## un decorado de treinta llamadas en vez del mundo: así midieron las etapas mientras nadie lo notó.
+func _pasar_apertura():
+	var tope := Time.get_ticks_msec() + 40000
+	var proxima := 0
+	var martes = j.desvio._dias[0]
+	while (
+		Time.get_ticks_msec() < tope
+		and (
+			j.ui.modo != ""
+			or j.vista.get_camera_3d() != j.nico.cam
+			or martes.get("_abrir") == true
+			or str(martes.get("_apertura")) != ""
+		)
+	):
+		if j.pausa:
+			j.poner_pausa(false)
+		if Time.get_ticks_msec() >= proxima:
+			proxima = Time.get_ticks_msec() + 400
+			var e := InputEventKey.new()
+			e.keycode = KEY_E
+			e.physical_keycode = KEY_E
+			e.pressed = true
+			j._input(e)
+		await process_frame
+	if j.vista.get_camera_3d() != j.nico.cam:
+		sin_dibujar.append("la apertura no terminó: la cámara de Nico no es la que dibuja")
 
 
 ## Entra a cada etapa como el panel F1, con la historia corriendo, y anota el peor cuadro del segundo
@@ -492,18 +529,8 @@ func etapas():
 		var id: String = Ruta.ESCENAS[i][0] + "/" + Ruta.ESCENAS[i][1]
 		var dia: int = preload("res://tramos.gd").dia(Ruta.ESCENAS[i][0])
 		if dia != dia_en_curso:
-			# En una partida el día se abre detrás de su placa y ahí se recorren sus ánimos de luz
-			# (cercania.recorrer_dia): un salto del panel no pasa por la placa, así que se hace acá y se
-			# cuenta como carga de día.
 			dia_en_curso = dia
-			var antes_dia := Time.get_ticks_usec()
-			var hecho: bool = await j.cercania.recorrer_dia(dia)
-			var ms_dia := (Time.get_ticks_usec() - antes_dia) / 1000.0
-			if hecho:
-				print("  carga de día %d: ánimos recorridos en %.0f ms" % [dia, ms_dia])
-				filas.append({"vista": "carga_dia animos %d" % dia, "ms": ms_dia, "peor": 0.0})
-				if ms_dia > CARGA_DIA_MAX * 1000.0:
-					excedidos.append("carga de día %d: %.0f ms > %.0f" % [dia, ms_dia, CARGA_DIA_MAX * 1000.0])
+			await _abrir(dia)
 		await process_frame
 		# Una marca de carga de día que quedó de antes no es de esta entrada.
 		_carga_dia()
@@ -516,6 +543,9 @@ func etapas():
 		# Lo que pasa detrás de la placa del día se mide aparte: la llamada, si la carga arrancó ahí, y
 		# cada cuadro hasta que la placa se va. El segundo de la etapa se cuenta desde ese momento.
 		var hubo_carga := _carga_dia()
+		_luces_del_mundo = root.find_children("*", "Light3D", true, false)
+		var nodos_etapa := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		_proceso = antes
 		var carga := llamada if hubo_carga else 0.0
 		var placa := carga
 		var peor_carga := 0.0
@@ -532,9 +562,41 @@ func etapas():
 				peor_carga = maxf(peor_carga, ms)
 				fin = ahora + int(ETAPA_SEGUNDOS * 1e6)
 			else:
+				if ms > peor and ms > 20.0:
+					# Dónde se fue el cuadro: «juego» hasta frame_pre_draw (scripts), «dibujo» hasta
+					# frame_post_draw (ahí se compila y se suben mallas y texturas) y el resto.
+					print(
+						(
+							"    %s: cuadro de %.1f ms a los %.2f s · juego %.1f · dibujo %.1f · %+d nodos · %s"
+							% [
+								id,
+								ms,
+								(ahora - t0) / 1e6,
+								(_pre - _proceso) / 1000.0,
+								(_post - _pre) / 1000.0,
+								int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - nodos_etapa,
+								_firma()
+							]
+						)
+					)
 				peor = maxf(peor, ms)
+			nodos_etapa = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+			_proceso = ahora
 		peor_total = maxf(peor_total, peor)
-		print("  etapa %-28s llamada %6.1f ms   peor cuadro %6.1f ms" % [id, llamada, peor])
+		if j.vista.get_camera_3d() != j.nico.cam and j.ui.modo != "plano":
+			sin_dibujar.append("etapa %s: no dibuja la cámara de Nico" % id)
+		print(
+			(
+				"  etapa %-28s llamada %6.1f ms   peor cuadro %6.1f ms   dibujos %4d%s"
+				% [
+					id,
+					llamada,
+					peor,
+					int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+					"  (espejo)" if j.get("luces") != null and j.luces.reflejo_activo else ""
+				]
+			)
+		)
 		filas.append({"vista": "etapa " + id, "ms": llamada, "peor": peor})
 		if peor > ETAPA_MAX:
 			excedidos.append("etapa %s: peor cuadro %.1f ms > %.0f" % [id, peor, ETAPA_MAX])
@@ -552,6 +614,51 @@ func etapas():
 				excedidos.append("carga de día %s: la marca sigue puesta a los %.0f s" % [id, PLACA_MAX])
 	process_frame.disconnect(despausar)
 	print("  etapas: peor cuadro de todas %.1f ms" % peor_total)
+
+
+## El cambio de día como en una partida, desde el último tramo del día anterior: el director rearma la
+## estación con la placa puesta y cercanía recorre detrás los ánimos de luz propios del día (hoy, los del
+## apagón del sábado). Cuenta lo que el juego queda congelado (la llamada y cada cuadro de más de
+## ETAPA_MAX) y lo compara con CARGA_DIA_MAX. Un salto del panel no pasa por acá: por eso se hace aparte.
+func _abrir(dia: int):
+	var d = j.desvio
+	_carga_dia()
+	var t0 := Time.get_ticks_usec()
+	d._abrir_dia(dia)
+	var antes := Time.get_ticks_usec()
+	var llamada := (antes - t0) / 1000.0
+	var congelado := llamada
+	var peor := 0.0
+	var propios: bool = not j.cercania.animos(dia, true).is_empty()
+	var cuadros_vistos := 0
+	var fin := antes + int(PLACA_MAX * 1e6)
+	while Time.get_ticks_usec() < fin:
+		await process_frame
+		var ahora := Time.get_ticks_usec()
+		var ms := (ahora - antes) / 1000.0
+		antes = ahora
+		peor = maxf(peor, ms)
+		if ms > ETAPA_MAX:
+			congelado += ms
+		cuadros_vistos += 1
+		if cuadros_vistos > 30 and (not propios or j.cercania.dias_hechos.has(dia)):
+			break
+	var recorridos: bool = not propios or j.cercania.dias_hechos.has(dia)
+	if j.ui.modo == "corte":
+		d.seguir()
+	await process_frame
+	_carga_dia()
+	print(
+		(
+			"  carga de día %d: llamada %6.1f ms   congelado %6.0f ms   peor cuadro %6.1f ms%s"
+			% [dia, llamada, congelado, peor, "   (con sus ánimos de luz)" if propios else ""]
+		)
+	)
+	filas.append({"vista": "carga_dia %d" % dia, "ms": congelado, "peor": peor})
+	if congelado > CARGA_DIA_MAX * 1000.0:
+		excedidos.append("carga de día %d: %.0f ms > %.0f" % [dia, congelado, CARGA_DIA_MAX * 1000.0])
+	if not recorridos:
+		excedidos.append("carga de día %d: los ánimos del día no terminaron detrás de la placa" % dia)
 
 
 ## Carga de día: detrás de la placa del día el director rearma la estación y puede recorrer miradores y
@@ -638,6 +745,15 @@ func _media(seg: float) -> float:
 func vistas_de_la_campana():
 	var arenas: Array = preload("res://persecucion_arenas.gd").ARENAS
 	var caja := [Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4)]
+	# La tarde, con el sol y sus sombras: todos los días empiezan así. Sin tope todavía: quedan anotadas
+	# en el CSV para tener con qué comparar (la primera medición es de la 4.0).
+	await trama("mar_caja", "cobrar")
+	fijar(caja[0], caja[1])
+	await medir("tarde_shop")
+	await foto("tarde_shop")
+	fijar(Vector3(10.6, 1.7, 6.4), Vector3(8.6, 1.2, 2.7))
+	await medir("tarde_llegada")
+	await foto("tarde_llegada")
 	# Viernes: el playón con ella junto al surtidor, desde la puerta del shop.
 	await trama("vie_fotos", "surtidor")
 	fijar(Vector3(.3, 1.7, -5.6), Vector3(2.0, 1.0, -12))

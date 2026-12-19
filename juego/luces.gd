@@ -587,6 +587,15 @@ func preparar_vistas(carga) -> void:
 		espejo.render_target_update_mode = SubViewport.UPDATE_ONCE
 		carga.avance(.94 + .01 * i)
 		await RenderingServer.frame_post_draw
+		# Las cámaras de seguridad con el reflejo puesto: la primera vez que el monitor pedía un cuadro del
+		# playón con el piso espejado congelaba 58 ms (el viernes, al volver de la Cámara 2). Sin espejo, 9.
+		if i == 1 and piso_mat and j.local and j.local.has_method("vista_camara"):
+			piso_mat.set_shader_parameter("espejo_activo", 1.0)
+			espejo.render_target_update_mode = SubViewport.UPDATE_ONCE
+			for camara_seguridad in j.local.CAMARAS:
+				j.local.vista_camara(camara_seguridad)
+			await RenderingServer.frame_post_draw
+			piso_mat.set_shader_parameter("espejo_activo", 0.0)
 		# El espejo y el mostrador reciben el destello a la vez en la partida.
 		if i in [1, 2]:
 			j.clima.calentar_rayo(true)
