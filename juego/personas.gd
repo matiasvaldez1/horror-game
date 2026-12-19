@@ -1131,6 +1131,7 @@ const QUIETOS := {
 	"vec_pibe": [["peso"], Vector2(.6, .9), Vector2(2., 3.)],
 	"vec_borracho": [["peso", "frotar", "cuello", "nada"], Vector2(2.4, 4.4), Vector2(1.4, 3.2)],
 	"vec_cliente": [["correa", "reloj", "ruta", "frotar"], Vector2(1.7, 3.8), Vector2(1.6, 3.4)],
+	"vec_anibal": [["peso", "bolsillo", "ruta"], Vector2(2., 3.4), Vector2(1.4, 2.8)],
 	"casa_mama": [["manos", "peso", "apoyar"], Vector2(2.7, 4.3), Vector2(2., 4.)],
 	"vec_kiosquera": [["anteojos", "manos", "apoyar", "peso"], Vector2(2.5, 4.6), Vector2(2.2, 4.1)],
 	"vec_mecanico": [["peso"], Vector2(2.0, 3.0), Vector2(2.0, 3.0)],
