@@ -33,7 +33,28 @@ const REMITENTES := {"aviso": "movi.remitente_aviso", "casilla": "movi.remitente
 ##   fecha a la vista  Sólo para los que ya estaban: "12/11 18:15". Los demás la sacan del día y los minutos.
 ## Ejemplo: ["mama_martes", 0, 1324, "mama", "sms.mama_martes",
 ##           [["sms.mama_martes_r_medias", "medias", false], ["sms.mama_martes_r_mentira", "mentira", false]], ""]
-const SMS := []
+const SMS := [
+	# Viernes 17. Los tres de las 18:20 entran seguidos; la respuesta de ella, diez minutos después de la de
+	# Nico; «Nicolas.», a las 21:10 si no contestó. «Fui yo.» va siempre tachada.
+	["mama_viernes_uno", 3, 1100, "mama", "sms.mama_viernes_uno", [], ""],
+	["mama_viernes_dos", 3, 1100, "mama", "sms.mama_viernes_dos", [], ""],
+	[
+		"mama_viernes_tres",
+		3,
+		1101,
+		"mama",
+		"sms.mama_viernes_tres",
+		[
+			["sms.mama_viernes_r_no_fui", "mintio", false],
+			["sms.mama_viernes_r_hijo", "hijo", false],
+			["sms.mama_viernes_r_fui", "", true]
+		],
+		""
+	],
+	["mama_viernes_no_fui", 3, 1111, "mama", "sms.mama_viernes_no_fui", [], ""],
+	["mama_viernes_hijo", 3, 1111, "mama", "sms.mama_viernes_hijo", [], ""],
+	["mama_viernes_silencio", 3, 1270, "mama", "sms.mama_viernes_silencio", [], ""],
+]
 
 ## El hilo de Cami no son filas: es un texto largo que se lee en la hoja de lectura (hud.leer), un mensaje
 ## de voz y un borrador. La fila «Cami (3)» de la bandeja los representa.
