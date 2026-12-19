@@ -297,6 +297,22 @@ func accion(_id: String) -> bool:
 # --- La de Julián y la regla del haz -------------------------------------------
 
 
+## El haz de la linterna de Julián en el aire: sólo la cara de atrás del cono (de canto atraviesa poco
+## aire), más fuerte en la boca y perdiéndose hasta nada en la punta, y sin pared cuando la cámara está
+## adentro o pegada. Así se lee como luz y no como un tubo: ni borde duro ni boca abierta.
+const HAZ := """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_front, shadows_disabled, fog_disabled;
+uniform vec4 color : source_color = vec4(1.0, 0.93, 0.7, 1.0);
+uniform float fuerza = 0.5;
+void fragment() {
+	float largo = clamp(UV.y * 2.0, 0.0, 1.0);
+	float caida = pow(1.0 - largo, 1.3);
+	float espesor = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 1.4);
+	float cerca = smoothstep(0.6, 2.6, length(VERTEX));
+	ALBEDO = color.rgb * fuerza * caida * espesor * cerca;
+}"""
+
+
 ## Arma la linterna de otro (Julián) colgada de `mano`: el foco y su cono a la vista, ocultos. El cono es
 ## una malla aditiva sin luz ni sombra (una llamada). La sombra del foco queda apagada: la prende quien lo
 ## mueve donde corresponde, con la meta `sombra` para que la calidad Baja la apague.
@@ -321,14 +337,10 @@ static func colgar(mano: Node3D, alcance := ALCANCE_JULIAN, grados := GRADOS_JUL
 	malla.rings = 1
 	malla.cap_top = false
 	malla.cap_bottom = false
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.albedo_color = Color(1.0, .93, .7, .07)
-	mat.disable_fog = true
-	mat.disable_receive_shadows = true
+	var sombreador := Shader.new()
+	sombreador.code = HAZ
+	var mat := ShaderMaterial.new()
+	mat.shader = sombreador
 	var cono := MeshInstance3D.new()
 	cono.name = "cono"
 	cono.mesh = malla
