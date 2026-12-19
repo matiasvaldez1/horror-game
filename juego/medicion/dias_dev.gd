@@ -22,7 +22,7 @@ const ESCENAS := [
 	["mie_perro", "huella_vieja", "Mié · La huella vieja", "Bifurcación"],
 	["mie_perro", "tala", "Mié · El tala caído", "Tala"],
 	["mie_perro", "claro", "Mié · El claro", "Claro"],
-	["mie_perro", "figura", "Mié · La figura", "Hoyo"],
+	["mie_perro", "figura", "Mié · La figura", "Agarre"],
 	["mie_perro", "pasos", "Mié · Los pasos", "Hoyo"],
 	["mie_perro", "luces", "Mié · Las luces", "Bifurcación"],
 	["mie_vuelta", "irma", "Mié · La vuelta", "Marquesina"],
@@ -65,6 +65,7 @@ const PUNTOS := {
 	"Tala": [Vector3(-7.4, .02, 31.2), Vector3(-7, .7, 34)],
 	"Claro": [Vector3(-6.6, .02, 37.6), Vector3(-4.5, .3, 44.8)],
 	"Hoyo": [Vector3(-5.4, .02, 43.2), Vector3(-4.5, .3, 44.8)],
+	"Agarre": [Vector3(-3.35, .02, 45.55), Vector3(-4.5, .35, 44.8)],
 }
 ## Perfiles: las decisiones ya tomadas al llegar al salto.
 const PERFILES := {

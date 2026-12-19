@@ -15,30 +15,13 @@ const Dia = preload("res://dia_miercoles.gd")
 const Rutinas = preload("res://rutinas.gd")
 var dia
 
+
 ## El reloj del juego y Chiquito, que tiene el suyo.
-var _ult := ""
-var _reloj_p := 0.0
-
-
 func pasar(s: float):
 	for n in ceili(s / PASO):
 		j.tick(PASO)
-		_reloj_p += PASO
 		for k in 3:
 			j.perro.simular(PASO / 3.0)
-		if OS.has_environment("MIE_DEPURA") and d.fase + "/" + d.paso != _ult:
-			_ult = d.fase + "/" + d.paso
-			print(
-				(
-					"  [%.1f] %s  nico=%s  mision=%.1f"
-					% [
-						_reloj_p,
-						_ult,
-						j.nico.position.snappedf(.1),
-						d._dia.get("_mision") if d._dia.get("_mision") != null else -1.0
-					]
-				)
-			)
 
 
 func mirar(punto: Vector3):

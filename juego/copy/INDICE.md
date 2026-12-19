@@ -13,93 +13,93 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### 18:00 · Llegada y el mensaje
 
-- [`miercoles.pista.mochila`](textos.md#L53) · [dia_miercoles.gd L607](../../juego/dia_miercoles.gd#L607)
-- [`miercoles.nico_julian`](textos.md#L57) · [dia_miercoles.gd L847](../../juego/dia_miercoles.gd#L847)
-- [`miercoles.pista.tareas`](textos.md#L61) · [dia_miercoles.gd L608](../../juego/dia_miercoles.gd#L608), [dia_miercoles.gd L609](../../juego/dia_miercoles.gd#L609)
-- [`miercoles.sergio_llamaron`](textos.md#L64) · [dia_miercoles.gd L1019](../../juego/dia_miercoles.gd#L1019)
-- [`miercoles.op_seguir`](textos.md#L69) · [dia_miercoles.gd L770](../../juego/dia_miercoles.gd#L770)
+- [`miercoles.pista.mochila`](textos.md#L53) · [dia_miercoles.gd L633](../../juego/dia_miercoles.gd#L633)
+- [`miercoles.nico_julian`](textos.md#L57) · [dia_miercoles.gd L881](../../juego/dia_miercoles.gd#L881)
+- [`miercoles.pista.tareas`](textos.md#L61) · [dia_miercoles.gd L634](../../juego/dia_miercoles.gd#L634), [dia_miercoles.gd L635](../../juego/dia_miercoles.gd#L635)
+- [`miercoles.sergio_llamaron`](textos.md#L64) · [dia_miercoles.gd L1053](../../juego/dia_miercoles.gd#L1053)
+- [`miercoles.op_seguir`](textos.md#L69) · [dia_miercoles.gd L804](../../juego/dia_miercoles.gd#L804)
 
 ### 18:45 · El mate y la pregunta
 
-- [`miercoles.pista.mate`](textos.md#L75) · [dia_miercoles.gd L609](../../juego/dia_miercoles.gd#L609)
-- [`miercoles.sergio_pregunta`](textos.md#L78) · [dia_miercoles.gd L1049](../../juego/dia_miercoles.gd#L1049)
-- [`miercoles.sergio_op_mujer`](textos.md#L83) · [dia_miercoles.gd L1046](../../juego/dia_miercoles.gd#L1046)
-- [`miercoles.sergio_op_plata`](textos.md#L87) · [dia_miercoles.gd L1046](../../juego/dia_miercoles.gd#L1046)
-- [`miercoles.sergio_op_chiste`](textos.md#L91) · [dia_miercoles.gd L1046](../../juego/dia_miercoles.gd#L1046)
-- [`miercoles.sergio_resp_mujer`](textos.md#L95) · [dia_miercoles.gd L788](../../juego/dia_miercoles.gd#L788)
-- [`miercoles.sergio_resp_plata`](textos.md#L100) · [dia_miercoles.gd L790](../../juego/dia_miercoles.gd#L790)
-- [`miercoles.sergio_resp_chiste`](textos.md#L104) · [dia_miercoles.gd L792](../../juego/dia_miercoles.gd#L792)
-- [`miercoles.sergio_resp_nada`](textos.md#L107) · [dia_miercoles.gd L785](../../juego/dia_miercoles.gd#L785)
+- [`miercoles.pista.mate`](textos.md#L75) · [dia_miercoles.gd L635](../../juego/dia_miercoles.gd#L635)
+- [`miercoles.sergio_pregunta`](textos.md#L78) · [dia_miercoles.gd L1087](../../juego/dia_miercoles.gd#L1087)
+- [`miercoles.sergio_op_mujer`](textos.md#L83) · [dia_miercoles.gd L1084](../../juego/dia_miercoles.gd#L1084)
+- [`miercoles.sergio_op_plata`](textos.md#L87) · [dia_miercoles.gd L1084](../../juego/dia_miercoles.gd#L1084)
+- [`miercoles.sergio_op_chiste`](textos.md#L91) · [dia_miercoles.gd L1084](../../juego/dia_miercoles.gd#L1084)
+- [`miercoles.sergio_resp_mujer`](textos.md#L95) · [dia_miercoles.gd L822](../../juego/dia_miercoles.gd#L822)
+- [`miercoles.sergio_resp_plata`](textos.md#L100) · [dia_miercoles.gd L824](../../juego/dia_miercoles.gd#L824)
+- [`miercoles.sergio_resp_chiste`](textos.md#L104) · [dia_miercoles.gd L826](../../juego/dia_miercoles.gd#L826)
+- [`miercoles.sergio_resp_nada`](textos.md#L107) · [dia_miercoles.gd L819](../../juego/dia_miercoles.gd#L819)
 
 ### 19:40 · El perro
 
-- [`miercoles.pista.irma`](textos.md#L113) · [dia_miercoles.gd L613](../../juego/dia_miercoles.gd#L613)
-- [`miercoles.irma_pide`](textos.md#L116) · [dia_miercoles.gd L1165](../../juego/dia_miercoles.gd#L1165)
-- [`miercoles.irma_op_solo`](textos.md#L121) · [dia_miercoles.gd L1163](../../juego/dia_miercoles.gd#L1163)
-- [`miercoles.irma_op_caja`](textos.md#L124) · [dia_miercoles.gd L1163](../../juego/dia_miercoles.gd#L1163)
-- [`miercoles.irma_op_voy`](textos.md#L127) · [dia_miercoles.gd L1163](../../juego/dia_miercoles.gd#L1163)
-- [`miercoles.sergio_cubre`](textos.md#L130) · [dia_miercoles.gd L799](../../juego/dia_miercoles.gd#L799)
-- [`miercoles.irma_monte`](textos.md#L135) · [dia_miercoles.gd L801](../../juego/dia_miercoles.gd#L801), [dia_miercoles.gd L803](../../juego/dia_miercoles.gd#L803)
-- [`miercoles.nico_monte`](textos.md#L138) · [dia_miercoles.gd L801](../../juego/dia_miercoles.gd#L801), [dia_miercoles.gd L803](../../juego/dia_miercoles.gd#L803)
-- [`miercoles.pista.buscar`](textos.md#L141) · [dia_miercoles.gd L618](../../juego/dia_miercoles.gd#L618)
-- [`miercoles.nico_tranquera`](textos.md#L145) · [dia_miercoles.gd L642](../../juego/dia_miercoles.gd#L642), [dia_miercoles.gd L1085](../../juego/dia_miercoles.gd#L1085)
-- [`miercoles.indicacion.huellas`](textos.md#L149) · [dia_miercoles.gd L644](../../juego/dia_miercoles.gd#L644)
-- [`miercoles.nico_derecho`](textos.md#L153) · [dia_miercoles.gd L1189](../../juego/dia_miercoles.gd#L1189)
-- [`miercoles.nico_tajamar`](textos.md#L157) · [dia_miercoles.gd L1105](../../juego/dia_miercoles.gd#L1105)
-- [`miercoles.nico_huella`](textos.md#L161) · [dia_miercoles.gd L646](../../juego/dia_miercoles.gd#L646), [dia_miercoles.gd L1112](../../juego/dia_miercoles.gd#L1112)
-- [`miercoles.nico_tala`](textos.md#L165) · [dia_miercoles.gd L648](../../juego/dia_miercoles.gd#L648), [dia_miercoles.gd L1121](../../juego/dia_miercoles.gd#L1121)
-- [`miercoles.ayuda_agacharse`](textos.md#L169) · [dia_miercoles.gd L1128](../../juego/dia_miercoles.gd#L1128)
-- [`miercoles.nico_chiquito`](textos.md#L173) · [dia_miercoles.gd L715](../../juego/dia_miercoles.gd#L715), [dia_miercoles.gd L1134](../../juego/dia_miercoles.gd#L1134)
-- [`miercoles.nico_sali`](textos.md#L176) · [dia_miercoles.gd L1139](../../juego/dia_miercoles.gd#L1139), [dia_miercoles.gd L1307](../../juego/dia_miercoles.gd#L1307)
-- [`miercoles.prompt_collar`](textos.md#L180) · [dia_miercoles.gd L295](../../juego/dia_miercoles.gd#L295), [dia_miercoles.gd L669](../../juego/dia_miercoles.gd#L669), [dia_miercoles.gd L1312](../../juego/dia_miercoles.gd#L1312)
-- [`miercoles.indicacion.claro`](textos.md#L183) · [dia_miercoles.gd L650](../../juego/dia_miercoles.gd#L650)
-- [`miercoles.nico_collar`](textos.md#L186) · [dia_miercoles.gd L1289](../../juego/dia_miercoles.gd#L1289), [dia_miercoles.gd L1319](../../juego/dia_miercoles.gd#L1319)
-- [`miercoles.pista.sacar`](textos.md#L189) · [dia_miercoles.gd L615](../../juego/dia_miercoles.gd#L615)
-- [`miercoles.prompt_quien`](textos.md#L192) · [dia_miercoles.gd L1358](../../juego/dia_miercoles.gd#L1358)
-- [`miercoles.nico_quien`](textos.md#L196) · [dia_miercoles.gd L1397](../../juego/dia_miercoles.gd#L1397)
-- [`miercoles.objetivo_luces`](textos.md#L199) · [dia_miercoles.gd L617](../../juego/dia_miercoles.gd#L617), [dia_miercoles.gd L652](../../juego/dia_miercoles.gd#L652), [dia_miercoles.gd L1408](../../juego/dia_miercoles.gd#L1408)
+- [`miercoles.pista.irma`](textos.md#L113) · [dia_miercoles.gd L639](../../juego/dia_miercoles.gd#L639)
+- [`miercoles.irma_pide`](textos.md#L116) · [dia_miercoles.gd L1203](../../juego/dia_miercoles.gd#L1203)
+- [`miercoles.irma_op_solo`](textos.md#L121) · [dia_miercoles.gd L1201](../../juego/dia_miercoles.gd#L1201)
+- [`miercoles.irma_op_caja`](textos.md#L124) · [dia_miercoles.gd L1201](../../juego/dia_miercoles.gd#L1201)
+- [`miercoles.irma_op_voy`](textos.md#L127) · [dia_miercoles.gd L1201](../../juego/dia_miercoles.gd#L1201)
+- [`miercoles.sergio_cubre`](textos.md#L130) · [dia_miercoles.gd L833](../../juego/dia_miercoles.gd#L833)
+- [`miercoles.irma_monte`](textos.md#L135) · [dia_miercoles.gd L835](../../juego/dia_miercoles.gd#L835), [dia_miercoles.gd L837](../../juego/dia_miercoles.gd#L837)
+- [`miercoles.nico_monte`](textos.md#L138) · [dia_miercoles.gd L835](../../juego/dia_miercoles.gd#L835), [dia_miercoles.gd L837](../../juego/dia_miercoles.gd#L837)
+- [`miercoles.pista.buscar`](textos.md#L141) · [dia_miercoles.gd L644](../../juego/dia_miercoles.gd#L644)
+- [`miercoles.nico_tranquera`](textos.md#L145) · [dia_miercoles.gd L673](../../juego/dia_miercoles.gd#L673), [dia_miercoles.gd L1123](../../juego/dia_miercoles.gd#L1123)
+- [`miercoles.indicacion.huellas`](textos.md#L149) · [dia_miercoles.gd L675](../../juego/dia_miercoles.gd#L675)
+- [`miercoles.nico_derecho`](textos.md#L153) · [dia_miercoles.gd L1227](../../juego/dia_miercoles.gd#L1227)
+- [`miercoles.nico_tajamar`](textos.md#L157) · [dia_miercoles.gd L1143](../../juego/dia_miercoles.gd#L1143)
+- [`miercoles.nico_huella`](textos.md#L161) · [dia_miercoles.gd L677](../../juego/dia_miercoles.gd#L677), [dia_miercoles.gd L1150](../../juego/dia_miercoles.gd#L1150)
+- [`miercoles.nico_tala`](textos.md#L165) · [dia_miercoles.gd L679](../../juego/dia_miercoles.gd#L679), [dia_miercoles.gd L1159](../../juego/dia_miercoles.gd#L1159)
+- [`miercoles.ayuda_agacharse`](textos.md#L169) · [dia_miercoles.gd L1166](../../juego/dia_miercoles.gd#L1166)
+- [`miercoles.nico_chiquito`](textos.md#L173) · [dia_miercoles.gd L749](../../juego/dia_miercoles.gd#L749), [dia_miercoles.gd L1172](../../juego/dia_miercoles.gd#L1172)
+- [`miercoles.nico_sali`](textos.md#L176) · [dia_miercoles.gd L1177](../../juego/dia_miercoles.gd#L1177), [dia_miercoles.gd L1372](../../juego/dia_miercoles.gd#L1372)
+- [`miercoles.prompt_collar`](textos.md#L180) · [dia_miercoles.gd L319](../../juego/dia_miercoles.gd#L319), [dia_miercoles.gd L702](../../juego/dia_miercoles.gd#L702), [dia_miercoles.gd L1377](../../juego/dia_miercoles.gd#L1377)
+- [`miercoles.indicacion.claro`](textos.md#L183) · [dia_miercoles.gd L681](../../juego/dia_miercoles.gd#L681)
+- [`miercoles.nico_collar`](textos.md#L186) · [dia_miercoles.gd L683](../../juego/dia_miercoles.gd#L683), [dia_miercoles.gd L1352](../../juego/dia_miercoles.gd#L1352), [dia_miercoles.gd L1384](../../juego/dia_miercoles.gd#L1384)
+- [`miercoles.pista.sacar`](textos.md#L189) · [dia_miercoles.gd L641](../../juego/dia_miercoles.gd#L641)
+- [`miercoles.prompt_quien`](textos.md#L192) · [dia_miercoles.gd L1421](../../juego/dia_miercoles.gd#L1421)
+- [`miercoles.nico_quien`](textos.md#L196) · [dia_miercoles.gd L1470](../../juego/dia_miercoles.gd#L1470)
+- [`miercoles.objetivo_luces`](textos.md#L199) · [dia_miercoles.gd L643](../../juego/dia_miercoles.gd#L643), [dia_miercoles.gd L685](../../juego/dia_miercoles.gd#L685), [dia_miercoles.gd L1481](../../juego/dia_miercoles.gd#L1481)
 
 ### 20:30 · La vuelta
 
-- [`miercoles.pista.marquesina`](textos.md#L205) · [dia_miercoles.gd L620](../../juego/dia_miercoles.gd#L620)
-- [`miercoles.irma_vuelve`](textos.md#L208) · [dia_miercoles.gd L1435](../../juego/dia_miercoles.gd#L1435)
-- [`miercoles.irma_nunca`](textos.md#L211) · [dia_miercoles.gd L807](../../juego/dia_miercoles.gd#L807), [dia_miercoles.gd L939](../../juego/dia_miercoles.gd#L939)
-- [`miercoles.sergio_blanco`](textos.md#L216) · [dia_miercoles.gd L1441](../../juego/dia_miercoles.gd#L1441)
-- [`miercoles.sergio_op_alguien`](textos.md#L219) · [dia_miercoles.gd L1440](../../juego/dia_miercoles.gd#L1440)
-- [`miercoles.sergio_op_nada`](textos.md#L222) · [dia_miercoles.gd L1440](../../juego/dia_miercoles.gd#L1440)
-- [`miercoles.sergio_resp_alguien`](textos.md#L225) · [dia_miercoles.gd L815](../../juego/dia_miercoles.gd#L815)
-- [`miercoles.sergio_resp_agite`](textos.md#L229) · [dia_miercoles.gd L818](../../juego/dia_miercoles.gd#L818)
-- [`miercoles.sergio_se_va`](textos.md#L232) · [dia_miercoles.gd L1449](../../juego/dia_miercoles.gd#L1449)
+- [`miercoles.pista.marquesina`](textos.md#L205) · [dia_miercoles.gd L646](../../juego/dia_miercoles.gd#L646)
+- [`miercoles.irma_vuelve`](textos.md#L208) · [dia_miercoles.gd L1508](../../juego/dia_miercoles.gd#L1508)
+- [`miercoles.irma_nunca`](textos.md#L211) · [dia_miercoles.gd L841](../../juego/dia_miercoles.gd#L841), [dia_miercoles.gd L974](../../juego/dia_miercoles.gd#L974)
+- [`miercoles.sergio_blanco`](textos.md#L216) · [dia_miercoles.gd L1514](../../juego/dia_miercoles.gd#L1514)
+- [`miercoles.sergio_op_alguien`](textos.md#L219) · [dia_miercoles.gd L1513](../../juego/dia_miercoles.gd#L1513)
+- [`miercoles.sergio_op_nada`](textos.md#L222) · [dia_miercoles.gd L1513](../../juego/dia_miercoles.gd#L1513)
+- [`miercoles.sergio_resp_alguien`](textos.md#L225) · [dia_miercoles.gd L849](../../juego/dia_miercoles.gd#L849)
+- [`miercoles.sergio_resp_agite`](textos.md#L229) · [dia_miercoles.gd L852](../../juego/dia_miercoles.gd#L852)
+- [`miercoles.sergio_se_va`](textos.md#L232) · [dia_miercoles.gd L1522](../../juego/dia_miercoles.gd#L1522)
 
 ### 21:40 · El auto de enfrente
 
-- [`miercoles.pista.ventanilla`](textos.md#L238) · [dia_miercoles.gd L628](../../juego/dia_miercoles.gd#L628)
-- [`miercoles.nico_auto`](textos.md#L241) · [dia_miercoles.gd L1512](../../juego/dia_miercoles.gd#L1512)
-- [`miercoles.cacho_auto`](textos.md#L245) · [dia_miercoles.gd L1570](../../juego/dia_miercoles.gd#L1570)
-- [`miercoles.nico_colilla`](textos.md#L250) · [dia_miercoles.gd L1533](../../juego/dia_miercoles.gd#L1533)
+- [`miercoles.pista.ventanilla`](textos.md#L238) · [dia_miercoles.gd L654](../../juego/dia_miercoles.gd#L654)
+- [`miercoles.nico_auto`](textos.md#L241) · [dia_miercoles.gd L1585](../../juego/dia_miercoles.gd#L1585)
+- [`miercoles.cacho_auto`](textos.md#L245) · [dia_miercoles.gd L1643](../../juego/dia_miercoles.gd#L1643)
+- [`miercoles.nico_colilla`](textos.md#L250) · [dia_miercoles.gd L1606](../../juego/dia_miercoles.gd#L1606)
 
 ### 22:40 · El baño
 
-- [`miercoles.clienta_pide`](textos.md#L256) · [dia_miercoles.gd L1629](../../juego/dia_miercoles.gd#L1629)
-- [`miercoles.nico_bano`](textos.md#L260) · [dia_miercoles.gd L1637](../../juego/dia_miercoles.gd#L1637)
-- [`miercoles.clienta_op_llave`](textos.md#L264) · [dia_miercoles.gd L1636](../../juego/dia_miercoles.gd#L1636)
-- [`miercoles.clienta_op_abro`](textos.md#L267) · [dia_miercoles.gd L1636](../../juego/dia_miercoles.gd#L1636)
-- [`miercoles.nico_llave`](textos.md#L270) · [dia_miercoles.gd L1642](../../juego/dia_miercoles.gd#L1642)
-- [`miercoles.nico_minuto`](textos.md#L274) · [dia_miercoles.gd L1646](../../juego/dia_miercoles.gd#L1646)
-- [`miercoles.nico_no_entro`](textos.md#L278) · [dia_miercoles.gd L1651](../../juego/dia_miercoles.gd#L1651)
-- [`miercoles.nico_nada_trapear`](textos.md#L282) · [dia_miercoles.gd L1658](../../juego/dia_miercoles.gd#L1658)
+- [`miercoles.clienta_pide`](textos.md#L256) · [dia_miercoles.gd L1702](../../juego/dia_miercoles.gd#L1702)
+- [`miercoles.nico_bano`](textos.md#L260) · [dia_miercoles.gd L1710](../../juego/dia_miercoles.gd#L1710)
+- [`miercoles.clienta_op_llave`](textos.md#L264) · [dia_miercoles.gd L1709](../../juego/dia_miercoles.gd#L1709)
+- [`miercoles.clienta_op_abro`](textos.md#L267) · [dia_miercoles.gd L1709](../../juego/dia_miercoles.gd#L1709)
+- [`miercoles.nico_llave`](textos.md#L270) · [dia_miercoles.gd L668](../../juego/dia_miercoles.gd#L668), [dia_miercoles.gd L1715](../../juego/dia_miercoles.gd#L1715)
+- [`miercoles.nico_minuto`](textos.md#L274) · [dia_miercoles.gd L667](../../juego/dia_miercoles.gd#L667), [dia_miercoles.gd L1719](../../juego/dia_miercoles.gd#L1719)
+- [`miercoles.nico_no_entro`](textos.md#L278) · [dia_miercoles.gd L1724](../../juego/dia_miercoles.gd#L1724)
+- [`miercoles.nico_nada_trapear`](textos.md#L282) · [dia_miercoles.gd L1731](../../juego/dia_miercoles.gd#L1731)
 
 ### 23:15 · Cierre y la pala
 
-- [`miercoles.pista.cerrar`](textos.md#L288) · [dia_miercoles.gd L623](../../juego/dia_miercoles.gd#L623)
-- [`miercoles.pista.irse`](textos.md#L291) · [dia_miercoles.gd L625](../../juego/dia_miercoles.gd#L625), [dia_miercoles.gd L627](../../juego/dia_miercoles.gd#L627)
-- [`miercoles.nico_escarbo`](textos.md#L295) · [dia_miercoles.gd L1694](../../juego/dia_miercoles.gd#L1694)
-- [`miercoles.baul_pala`](textos.md#L299) · [dia_miercoles.gd L1698](../../juego/dia_miercoles.gd#L1698)
-- [`miercoles.prompt_pala`](textos.md#L303) · [dia_miercoles.gd L685](../../juego/dia_miercoles.gd#L685)
-- [`miercoles.prompt_cerrar_baul`](textos.md#L306) · [dia_miercoles.gd L682](../../juego/dia_miercoles.gd#L682)
-- [`miercoles.nico_diez`](textos.md#L309) · [dia_miercoles.gd L627](../../juego/dia_miercoles.gd#L627), [dia_miercoles.gd L1711](../../juego/dia_miercoles.gd#L1711)
-- [`miercoles.prompt_dejar_pala`](textos.md#L313) · [dia_miercoles.gd L1719](../../juego/dia_miercoles.gd#L1719)
-- [`miercoles.nico_flash`](textos.md#L317) · [dia_miercoles.gd L1741](../../juego/dia_miercoles.gd#L1741)
+- [`miercoles.pista.cerrar`](textos.md#L288) · [dia_miercoles.gd L649](../../juego/dia_miercoles.gd#L649)
+- [`miercoles.pista.irse`](textos.md#L291) · [dia_miercoles.gd L651](../../juego/dia_miercoles.gd#L651), [dia_miercoles.gd L653](../../juego/dia_miercoles.gd#L653)
+- [`miercoles.nico_escarbo`](textos.md#L295) · [dia_miercoles.gd L1767](../../juego/dia_miercoles.gd#L1767)
+- [`miercoles.baul_pala`](textos.md#L299) · [dia_miercoles.gd L1771](../../juego/dia_miercoles.gd#L1771)
+- [`miercoles.prompt_pala`](textos.md#L303) · [dia_miercoles.gd L719](../../juego/dia_miercoles.gd#L719)
+- [`miercoles.prompt_cerrar_baul`](textos.md#L306) · [dia_miercoles.gd L715](../../juego/dia_miercoles.gd#L715)
+- [`miercoles.nico_diez`](textos.md#L309) · [dia_miercoles.gd L653](../../juego/dia_miercoles.gd#L653), [dia_miercoles.gd L1784](../../juego/dia_miercoles.gd#L1784)
+- [`miercoles.prompt_dejar_pala`](textos.md#L313) · [dia_miercoles.gd L1792](../../juego/dia_miercoles.gd#L1792)
+- [`miercoles.nico_flash`](textos.md#L317) · [dia_miercoles.gd L1814](../../juego/dia_miercoles.gd#L1814)
 
 ## Jueves
 
@@ -166,14 +166,14 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Miércoles
 
-- [`cierre.miercoles`](textos.md#L473) · [dia_miercoles.gd L565](../../juego/dia_miercoles.gd#L565)
-- [`cierre.miercoles_perdido`](textos.md#L478) · [dia_miercoles.gd L567](../../juego/dia_miercoles.gd#L567)
-- [`cierre.miercoles_pasos`](textos.md#L484) · [dia_miercoles.gd L569](../../juego/dia_miercoles.gd#L569)
-- [`cierre.miercoles_tapo`](textos.md#L488) · [dia_miercoles.gd L574](../../juego/dia_miercoles.gd#L574)
-- [`cierre.miercoles_miro`](textos.md#L491) · [dia_miercoles.gd L576](../../juego/dia_miercoles.gd#L576)
-- [`cierre.miercoles_no_miro`](textos.md#L494) · [dia_miercoles.gd L578](../../juego/dia_miercoles.gd#L578)
-- [`cierre.miercoles_clienta`](textos.md#L497) · [dia_miercoles.gd L571](../../juego/dia_miercoles.gd#L571)
-- [`cierre.miercoles_julian`](textos.md#L501) · [dia_miercoles.gd L580](../../juego/dia_miercoles.gd#L580)
+- [`cierre.miercoles`](textos.md#L473) · [dia_miercoles.gd L591](../../juego/dia_miercoles.gd#L591)
+- [`cierre.miercoles_perdido`](textos.md#L478) · [dia_miercoles.gd L593](../../juego/dia_miercoles.gd#L593)
+- [`cierre.miercoles_pasos`](textos.md#L484) · [dia_miercoles.gd L595](../../juego/dia_miercoles.gd#L595)
+- [`cierre.miercoles_tapo`](textos.md#L488) · [dia_miercoles.gd L600](../../juego/dia_miercoles.gd#L600)
+- [`cierre.miercoles_miro`](textos.md#L491) · [dia_miercoles.gd L602](../../juego/dia_miercoles.gd#L602)
+- [`cierre.miercoles_no_miro`](textos.md#L494) · [dia_miercoles.gd L604](../../juego/dia_miercoles.gd#L604)
+- [`cierre.miercoles_clienta`](textos.md#L497) · [dia_miercoles.gd L597](../../juego/dia_miercoles.gd#L597)
+- [`cierre.miercoles_julian`](textos.md#L501) · [dia_miercoles.gd L606](../../juego/dia_miercoles.gd#L606)
 
 ## El celular de Nico
 
@@ -323,7 +323,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Doña Irma
 
-- [`fondo.irma.nombre`](textos.md#L909) · [calle.gd L166](../../juego/calle.gd#L166), [dia_miercoles.gd L733](../../juego/dia_miercoles.gd#L733), [rutinas.gd L431](../../juego/rutinas.gd#L431)
+- [`fondo.irma.nombre`](textos.md#L909) · [calle.gd L166](../../juego/calle.gd#L166), [dia_miercoles.gd L767](../../juego/dia_miercoles.gd#L767), [rutinas.gd L431](../../juego/rutinas.gd#L431)
 
 ## Pueblo
 
@@ -512,7 +512,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Cacho, el de la plaza
 
-- [`cacho.nombre`](textos.md#L1423) · [dia_miercoles.gd L735](../../juego/dia_miercoles.gd#L735), [rutinas.gd L199](../../juego/rutinas.gd#L199), [rutinas.gd L441](../../juego/rutinas.gd#L441)
+- [`cacho.nombre`](textos.md#L1423) · [dia_miercoles.gd L769](../../juego/dia_miercoles.gd#L769), [rutinas.gd L199](../../juego/rutinas.gd#L199), [rutinas.gd L441](../../juego/rutinas.gd#L441)
 - [`cacho.saludo_plaza`](textos.md#L1426) · [rutinas.gd L102](../../juego/rutinas.gd#L102)
 - [`cacho.saludo_garita`](textos.md#L1429) · [rutinas.gd L103](../../juego/rutinas.gd#L103)
 - [`cacho.saludo_club`](textos.md#L1432) · [rutinas.gd L104](../../juego/rutinas.gd#L104)
@@ -1066,9 +1066,9 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`cosas.celular_cami.nombre`](textos.md#L2979) · [cosas_nico.gd L234](../../juego/cosas_nico.gd#L234)
 - [`cosas.celular_cami.pantalla`](textos.md#L2982) · [cosas_nico.gd L255](../../juego/cosas_nico.gd#L255)
 - [`cosas.pala.nombre`](textos.md#L2986) · [cosas_nico.gd L264](../../juego/cosas_nico.gd#L264)
-- [`cosas.baul.abrir`](textos.md#L2989) · [cosas_nico.gd L109](../../juego/cosas_nico.gd#L109), [cosas_nico.gd L391](../../juego/cosas_nico.gd#L391), [dia_miercoles.gd L679](../../juego/dia_miercoles.gd#L679)
+- [`cosas.baul.abrir`](textos.md#L2989) · [cosas_nico.gd L109](../../juego/cosas_nico.gd#L109), [cosas_nico.gd L391](../../juego/cosas_nico.gd#L391), [dia_miercoles.gd L712](../../juego/dia_miercoles.gd#L712)
 - [`cosas.baul.cerrar`](textos.md#L2992) · [cosas_nico.gd L393](../../juego/cosas_nico.gd#L393)
-- [`cosas.baul.guardar_pala`](textos.md#L2995) · [cosas_nico.gd L393](../../juego/cosas_nico.gd#L393)
+- [`cosas.baul.guardar_pala`](textos.md#L2995) · [cosas_nico.gd L393](../../juego/cosas_nico.gd#L393), [dia_miercoles.gd L716](../../juego/dia_miercoles.gd#L716)
 - [`cosas.auto.subir`](textos.md#L2998) · [cosas_nico.gd L112](../../juego/cosas_nico.gd#L112)
 - [`cosas.auto.turno`](textos.md#L3001) · [cosas_nico.gd L614](../../juego/cosas_nico.gd#L614)
 - [`cosas.auto.falta_cerrar`](textos.md#L3005) · [cosas_nico.gd L612](../../juego/cosas_nico.gd#L612)
@@ -1477,14 +1477,14 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`personaje.remisero`](textos.md#L4201) · [rutinas.gd L439](../../juego/rutinas.gd#L439)
 - [`personas.nombre.mariana`](textos.md#L4204) · [personas.gd L348](../../juego/personas.gd#L348)
 - [`personas.nombre.hombre`](textos.md#L4207) · [desvio_actores.gd L79](../../juego/desvio_actores.gd#L79), [desvio_actores.gd L91](../../juego/desvio_actores.gd#L91), [personas.gd L351](../../juego/personas.gd#L351)
-- [`personas.nombre.sergio`](textos.md#L4210) · [dia_miercoles.gd L731](../../juego/dia_miercoles.gd#L731), [dias.gd L467](../../juego/dias.gd#L467), [personas.gd L361](../../juego/personas.gd#L361)
+- [`personas.nombre.sergio`](textos.md#L4210) · [dia_miercoles.gd L765](../../juego/dia_miercoles.gd#L765), [dias.gd L467](../../juego/dias.gd#L467), [personas.gd L361](../../juego/personas.gd#L361)
 - [`personas.nombre.camionero`](textos.md#L4213) · [personas.gd L372](../../juego/personas.gd#L372)
-- [`personas.nombre.nico`](textos.md#L4216) · [dia_miercoles.gd L736](../../juego/dia_miercoles.gd#L736), [dias.gd L467](../../juego/dias.gd#L467), [personas.gd L382](../../juego/personas.gd#L382)
+- [`personas.nombre.nico`](textos.md#L4216) · [dia_miercoles.gd L770](../../juego/dia_miercoles.gd#L770), [dias.gd L467](../../juego/dias.gd#L467), [personas.gd L382](../../juego/personas.gd#L382)
 - [`personas.accion.hablar`](textos.md#L4219) · [personas.gd L456](../../juego/personas.gd#L456)
 - [`interfaz.dialogo.teclas`](textos.md#L4222) · [pantallas.gd L617](../../juego/pantallas.gd#L617)
 - [`interfaz.dialogo.seguir`](textos.md#L4225) · [pantallas.gd L617](../../juego/pantallas.gd#L617)
 - [`visita.correrse`](textos.md#L4228) · [desvio_actores.gd L365](../../juego/desvio_actores.gd#L365)
-- [`accion.hablar`](textos.md#L4231) · [dia_miercoles.gd L660](../../juego/dia_miercoles.gd#L660), [dia_miercoles.gd L663](../../juego/dia_miercoles.gd#L663), [dia_miercoles.gd L666](../../juego/dia_miercoles.gd#L666), [dias.gd L442](../../juego/dias.gd#L442)
+- [`accion.hablar`](textos.md#L4231) · [dia_miercoles.gd L693](../../juego/dia_miercoles.gd#L693), [dia_miercoles.gd L696](../../juego/dia_miercoles.gd#L696), [dia_miercoles.gd L699](../../juego/dia_miercoles.gd#L699), [dias.gd L442](../../juego/dias.gd#L442)
 
 ### Ayudas de pantalla y subtítulos de sonido
 

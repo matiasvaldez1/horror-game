@@ -278,9 +278,11 @@ func fase(id: String, _retoma: bool):
 			_perro_escarba()
 		"mie_vuelta":
 			_fin_mision()
+			_musica(0.0, 5.0)
 			_bajo_la_marquesina()
 		"mie_noche":
 			_fin_mision()
+			_musica(0.0, 3.0)
 			_guardar_linterna()
 			j.utileria.trabar_bano(true)
 			_perro_al_playon()
@@ -576,6 +578,7 @@ func limpiar():
 		_rut().ocupar_cacho(false)
 	if j.acecho.estado == "banquina":
 		j.acecho.banquina(false)
+	_musica(0.0, 2.0)
 	# Se la lleva a la casa y mañana la vuelve a traer: en la partida queda donde la guarda.
 	if str(_x().get("nico_mochila", "armario")) == "hombro" and _x().has("mie_llego"):
 		_x()["nico_mochila"] = "armario"
@@ -658,6 +661,11 @@ func indicacion() -> String:
 
 ## Lo que piensa Nico cuando el jugador se queda quieto: nombra el lugar. "" si no hay nada que agregar.
 func empujon() -> String:
+	if d.fase == "mie_noche" and d.paso == "clienta":
+		# Con las pisadas todavía en el pasillo no vuelve el objetivo de la ventanilla: vuelve lo que piensa.
+		if _e.has("minuto"):
+			return Copy.t("miercoles.nico_minuto")
+		return Copy.t("miercoles.nico_llave") if _e.get("ella", "") == "fue" and _e.has("llave") else ""
 	if d.fase != "mie_perro":
 		return ""
 	match d.paso:
@@ -1049,6 +1057,10 @@ func _turno(_dt: float, t: float):
 			if not _e.has("hora"):
 				_e["hora"] = true
 				_hora("18:45")
+			# Chiquito se va para el monte mientras toman mate, cuando nadie lo mira.
+			if not _e.has("perro") and not j.perro.a_la_vista(j.perro.raiz.position + Vector3.UP * .4):
+				_e["perro"] = true
+				_perro_escarba()
 			if not _e.has("pregunto") and d.decision("sergio") == "":
 				if (t >= 2.0 and _lejos(_nico(), Actores.SERGIO) < 3.4) or t >= 26.0:
 					if _lejos(_nico(), Actores.SERGIO) < 12.0:
