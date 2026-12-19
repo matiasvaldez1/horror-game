@@ -83,9 +83,6 @@ const ANIMOS := [
 	# El apagón del sábado: sin nada (en toda carga), con la linterna de Nico, con la de Julián y con las dos.
 	[false, false, false, false, false, false, "apagon", "estacion", -1],
 	[false, false, false, false, true, false, "apagon", "estacion", 4],
-	# La de Julián cruza la ruta sin sombra (sab_apagon/cruza): el playón y la ruta con un foco sin sombra
-	# compilaban 40-53 ms en el primer cuadro en que aparece.
-	[false, false, false, false, true, false, "apagon", "afuera", 4],
 	[false, false, false, false, false, true, "apagon", "afuera", 4],
 	[false, false, false, false, true, true, "apagon", "afuera", 4],
 ]
