@@ -134,6 +134,34 @@ func probar():
 			x += 4.0
 	ver(parados > 100 and caidos == 0, "Nico se cae en %d de %d puntos del fondo" % [caidos, parados])
 
+	# El contorno no tiene huecos: ningún rayo sale de lo caminable (las zonas y el playón) sin que algo
+	# lo frene. Es lo que busca medicion/buscar_huecos.gd -- --fondo, con la grilla más abierta.
+	var escapes := 0
+	for z: Rect2 in Fondo.ZONAS:
+		var x := z.position.x + .9
+		while x < z.end.x:
+			var zz := z.position.y + .9
+			while zz < z.end.y:
+				var o := Vector3(x, .9, zz)
+				var aca := PhysicsPointQueryParameters3D.new()
+				aca.position = o
+				aca.collision_mask = 1
+				if espacio.intersect_point(aca, 1).is_empty():
+					for k in 32:
+						var dir := Vector3(cos(TAU * k / 32.0), 0, sin(TAU * k / 32.0))
+						var r := rayo(o, o + dir * 60.0, 1)
+						var hasta: float = o.distance_to(r.position) if r else 60.0
+						var paso := .5
+						while paso < hasta and caminable(o + dir * paso):
+							paso += .5
+						if paso < hasta - .6:
+							escapes += 1
+							if escapes < 4:
+								printerr("  se sale por ", o + dir * paso, " desde ", o)
+				zz += 5.0
+			x += 5.0
+	ver(escapes == 0, "el contorno del fondo tiene %d huecos" % escapes)
+
 	# 2. La tranquerita: cerrada no se pasa; se trabaja tres segundos; soltarla la deja a medio hacer.
 	ver(not f.tranquera_abierta(), "la tranquerita arranca cerrada")
 	await pararse(Vector3(6, 0, 8.6))
@@ -452,3 +480,8 @@ func pisable(tira: Array) -> bool:
 				printerr("  no se pisa de ", p, " a ", q)
 				bien = false
 	return bien
+
+
+## Adentro de lo que se camina por atrás: las zonas del fondo o el playón (se pasa por la boca).
+func caminable(p: Vector3) -> bool:
+	return Fondo.en_fondo(p) or af.PLAYON.grow(.3).has_point(Vector2(p.x, p.z))

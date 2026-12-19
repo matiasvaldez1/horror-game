@@ -36,10 +36,11 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | `registro.gd` | Contadores locales para ritmo.csv. Resumen con `python3 herramientas/ritmo.py`. |
 | `inquietud.gd` | Microeventos de la hora muerta (la F-100 que pasa dos veces, la radio, la luz del baño, el reflejo…), una vez por partida y fuera de la vista. |
 | `utileria.gd` | Lo que parece usable y no es de ningún sistema: teclas de luz, cajones, inodoro, café, puertas del paraje. |
+| `fondo.gd`, `tajamar.gd` | El fondo de «Ahora no»: la tranquerita, el sendero, la huella vieja, el tala caído, el claro (tres tierras) y las coberturas con sombra y capa 64; el tajamar con su paredón, el agua que frena y el celular al pie. El piso, los bordes y `cerco()` son de `afueras.gd`; el rastro, el collar y la soga de Chiquito, de `perro.gd`; doña Irma, de `rutinas.gd`. |
 | `luces.gd` | Glow, curva de tono, neón de la vidriera, charcos con reflejo plano y brillo de vidrios; sigue la calidad de Ajustes. |
 | `copy.gd`, `copy/textos.md` | Todo el texto que ve el jugador (ver **Copy**). |
 
-Capas de colisión: 1 escenario, 2 áreas de uso, 4 objetos sueltos, 16 Nico, 32 vidrios rotos.
+Capas de colisión: 1 escenario, 2 áreas de uso, 4 objetos sueltos, 16 Nico, 32 vidrios rotos, 64 tapas de vista (las coberturas del fondo: cortan el haz de una linterna, no frenan).
 
 ## Pruebas (desde la raíz, en macOS)
 

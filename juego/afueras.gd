@@ -86,6 +86,8 @@ const BORDES := [
 	[Vector2(-30, 48), Vector2(2, 48), "borde_monte"],
 	[Vector2(-30, 48), Vector2(-30, 62), "borde_monte"],
 	[Vector2(-70, 62), Vector2(-30, 62), "borde_monte"],
+	[Vector2(-70, 56), Vector2(-70, 62), "borde_monte"],
+	[Vector2(-70, 36), Vector2(-70, 44), "borde_monte"],
 	[Vector2(-70, 36), Vector2(-36, 36), "borde_monte"],
 	[Vector2(-36, 18), Vector2(-36, 36), "borde_monte"],
 	[Vector2(-36, 18), Vector2(-4, 18), "borde_monte"],
@@ -2350,6 +2352,8 @@ func _fondo() -> void:
 	for b in BORDES:
 		if b[2] == "borde_monte":
 			_muro(b[0], b[1])
+	# El borde del oeste, entre las dos orillas, cae en lo hondo: nadie llega, pero tampoco queda abierto.
+	_muro(Vector2(-70, 44), Vector2(-70, 56))
 
 
 # --- Topes, playón y clímax ---
