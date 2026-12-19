@@ -1316,13 +1316,9 @@ func _hay_visita() -> bool:
 	var h = j.historia
 	if not h.activo:
 		return false
-	# En El Desvío, Sergio en la caja no es una visita. El elenco mantiene
-	# el estado ocupado desde la llegada del cliente hasta que se va.
-	if j.desvio.activo:
-		return j.desvio.elenco != null and j.desvio.elenco.estado != ""
-	if h.etapa == "tareas":
-		return h.cliente not in ["", "listo"] or h.vida not in ["", "listo"] or j.gente.en_camino("ruben")
-	return h.etapa not in ["turno", "cierre"]
+	# Sergio en la caja no es una visita. El elenco mantiene el estado ocupado desde la llegada del cliente
+	# hasta que se va.
+	return j.desvio.activo and j.desvio.elenco != null and j.desvio.elenco.estado != ""
 
 
 func _pensar(dt: float):

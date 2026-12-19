@@ -178,7 +178,7 @@ func probar():
 		previa.free()
 	await j.apagar_audio_de_prueba()
 	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
-		for sufijo in ["", ".desvio", ".desvio.tmp"]:
+		for sufijo in ["", ".dias", ".dias.tmp"]:
 			var ruta: String = get_meta(clave) + sufijo
 			if FileAccess.file_exists(ruta):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta))

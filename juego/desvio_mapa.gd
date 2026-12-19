@@ -1,5 +1,5 @@
 extends Control
-## Croquis rutero doblado en tres. La huella se anota a birome recién al conocerla.
+## Croquis rutero doblado en tres: el visor. Lo anotado a birome se redibuja con el fondo.
 ## Abrir sobre j.hud.panel con j.ver("desvio_mapa", "", "").
 const Copy = preload("res://copy.gd")
 const Vecinos = preload("res://vecinos.gd")
@@ -14,26 +14,16 @@ const ROJO := Color("#b92a17")
 const CAMINO := Color("#fff9e2")
 const BORDE := Color("#7a725a")
 const MEDIDA := Vector2(816, 512)
-var con_ramal := false
-var con_casilla := false
-var con_atajo := false
-var almuerzo := false
 var aqui := Vector2.ZERO
 var rumbo := Vector2.UP
 
 
-func abrir(juego, con_huella: bool):
+func abrir(juego):
 	size = MEDIDA
 	position = Vector2(168, 66) if juego.desvio.activo else Vector2(168, 32)
 	pivot_offset = MEDIDA / 2
 	rotation = -.012
 	mouse_filter = MOUSE_FILTER_IGNORE
-	con_ramal = con_huella
-	con_casilla = juego.desvio.fase in ["llamada", "buscar", "aviso", "amenaza", "decision", "salida", "amanecer"]
-	con_atajo = juego.desvio.datos.get("evidencia", false)
-	almuerzo = (
-		juego.desvio.fase == "regreso" and juego.desvio.paso == "libro" and not juego.desvio.datos.get("almorzo", false)
-	)
 	var nico = juego.nico
 	var frente: Vector3 = -nico.cam.global_basis.z
 	frente.y = 0
@@ -176,28 +166,7 @@ func _calles():
 
 
 func _anotar():
-	var cruce := punto(Vector3(50, 0, 33))
-	if con_ramal:
-		if con_casilla:
-			var casa := punto(Vector3(96, 0, 26))
-			if con_atajo:
-				draw_dashed_line(casa, punto(Vector3(56, 0, 14)), AZUL, 1.6, 6.)
-			draw_rect(Rect2(casa - Vector2(5, 5), Vector2(10, 10)), AZUL)
-			_texto(casa + Vector2(-46, -11), Copy.t("mapa.casilla"), 22, 76, BIROME, AZUL, -.05)
-		var porton := punto(Vector3(118, 0, 33))
-		draw_dashed_line(cruce, porton, AZUL, 2.6, 9.)
-		_texto(cruce + Vector2(65, -8), Copy.t("mapa.huella"), 24, 85, BIROME, AZUL, -.03)
-		_texto(porton + Vector2(-34, -15), Copy.t("mapa.tranquera"), 25, 134, BIROME, AZUL, -.055)
-		draw_line(porton - Vector2(0, 10), porton + Vector2(0, 10), AZUL, 3.)
-		draw_line(porton + Vector2(6, -10), porton + Vector2(6, 10), AZUL, 2.)
-	draw_arc(cruce, 14., -.12, TAU, 24, AZUL, 2.2, true)
-	_texto(cruce - Vector2(88, 4), Copy.t("mapa.cruce"), 29, 72, BIROME, AZUL, -.065)
-	if almuerzo:
-		var casa := punto(Vector3(45, 0, 75))
-		draw_line(casa, Vector2(412, 352), AZUL, 2., true)
-		draw_arc(casa, 9., -.42, TAU, 18, AZUL, 1.9, true)
-		_texto(Vector2(243, 366), Copy.t("mapa.casa_nico"), 25, 165, BIROME, AZUL, -.05)
-	# Referencias del camino, sin anticipar la cantera ni la casilla.
+	# Referencias del camino. Lo que Nico anote a birome en esta campaña lo trae el paquete del fondo.
 	for sitio in [
 		[Vector3(44.8, 0, 15.5), Vector2(278, 203), Copy.t("mapa.puestos")],
 		[Vector3(62, 0, 7), Vector2(547, 165), Copy.t("mapa.granja")],

@@ -58,17 +58,6 @@ func ejecutar(turno) -> bool:
 	for id in ["silla_caja", "silla_afuera", "bici", "sobre_fotos", "pueblo_timbre", "cucha"]:
 		verificar(areas.has(id), "falta la interacción " + id)
 	var nuevas := [
-		"casa_puerta",
-		"casa_foto",
-		"casa_tele",
-		"casa_ventilador",
-		"casa_plato",
-		"casa_bolso",
-		"casa_racing",
-		"casa_carta",
-		"casa_intimacion",
-		"casa_cuaderno",
-		"casa_taller",
 		"campo_maiz",
 		"campo_frasco",
 		"campo_tabla",

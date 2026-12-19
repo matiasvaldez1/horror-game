@@ -10,7 +10,7 @@ const Copy = preload("res://copy.gd")
 ## el pueblo (X 18.4..130, Z -16.6..135), y pasando la tranquera de Los Talas, la orilla de la laguna (X 44..113.5,
 ## Z 135..184, laguna.gd). Afuera de eso hay alambrados y topes.
 ##
-## Desde las 03:12 la ruta se cierra otra vez: Nico no deja la estación sola.
+## Cuando la campaña necesita encerrar a Nico (la persecución), el director pide un cerco: cerco().
 
 ## Lo que se lee afuera (textos en copy/textos.md, sección Afueras): [prompt, lo que dice Nico] o,
 ## para leer en pantalla, [prompt, título, texto]. Los bordes y avisos son un texto solo.
@@ -22,8 +22,6 @@ var TEXTOS := {
 	"af_walkman": [Copy.t("afueras.walkman.accion"), Copy.t("afueras.walkman")],
 	"af_diario": [Copy.t("afueras.diario.accion"), Copy.t("afueras.diario.titulo"), Copy.t("afueras.diario")],
 	"af_afiche": [Copy.t("afueras.afiche.accion"), Copy.t("afueras.afiche")],
-	"af_viajes": [Copy.t("lito.accion_leer_cuaderno"), Copy.t("lito.titulo_cuaderno"), Copy.t("lito.viajes")],
-	"af_tubo": [Copy.t("lito.accion_levantar_tubo"), Copy.t("lito.telefono_desconectado")],
 	"af_radio": [Copy.t("afueras.radio.accion"), Copy.t("afueras.radio")],
 	"af_pintadas": [Copy.t("afueras.pintadas.accion"), Copy.t("afueras.pintadas")],
 	"af_colillas": [Copy.t("afueras.colillas.accion"), Copy.t("afueras.colillas")],
@@ -43,7 +41,6 @@ var TEXTOS := {
 	"borde_pueblo": Copy.t("afueras.borde_pueblo"),
 	"borde_campo": Copy.t("afueras.borde_campo"),
 	"borde_laguna": Copy.t("afueras.borde_laguna"),
-	"climax": Copy.t("afueras.climax"),
 	"bocina": Copy.t("afueras.bocina"),
 	"roce": Copy.t("afueras.roce"),
 	"todos": Copy.t("afueras.todos"),
@@ -60,28 +57,6 @@ const HALLAZGOS := [
 	"af_remis",
 	"af_lechuza",
 	"af_pelota"
-]
-## Etapas del clímax en las que Nico no sale del playón (desde las 03:12 hasta el final).
-const CLIMAX := [
-	"salto",
-	"partida",
-	"monitor",
-	"regresa",
-	"visita",
-	"agua",
-	"termo",
-	"llamada",
-	"perdida",
-	"duda",
-	"espera",
-	"alarma",
-	"golpes",
-	"entrada",
-	"refugio",
-	"ayuda",
-	"retirada",
-	"planilla",
-	"arqueo"
 ]
 ## Rectángulos caminables (x, z, ancho, largo) además del playón.
 const CAMINABLE := [Rect2(-95, -75, 245, 58.4), Rect2(18.4, -16.6, 111.6, 151.6), Rect2(44, 135, 69.5, 49)]
@@ -132,7 +107,6 @@ var caserio
 var laguna
 var activo := true
 ## Para la prueba: fuerza el clímax sin tocar la historia.
-var forzar_climax := false
 var _lotes := {}
 var _padres := {}
 var auto_remis := StaticBody3D.new()
@@ -175,11 +149,8 @@ var _avisos := {}
 var _recordo_caja := false
 ## El aviso de los diez queda acá hasta que no haya lectura ni pantalla abierta.
 var _todos_pendiente := false
-var _dist_antes := 0.0
 var _ladridos := 25.0
 var _t := 0.0
-var _ultimo := Vector3.ZERO
-var _iniciado := false
 var _lejos := false
 var _tele_t := 0.0
 var _parpadeo := 4.0
@@ -2384,11 +2355,9 @@ func _cercar(n: Vector3):
 		_cerco_ultimo = n
 
 
-func climax() -> bool:
-	if forzar_climax:
-		return true
-	var h = j.historia
-	return h and h.activo and h.etapa in CLIMAX
+## Hay un cerco puesto: Nico no puede irse de donde está.
+func cercado() -> bool:
+	return not _cerco.is_empty()
 
 
 func _aviso(clave: String, espera: float, dura := 4.0) -> void:
@@ -2410,23 +2379,6 @@ func _physics_process(dt: float) -> void:
 	var n: Vector3 = j.nico.position
 	var q := Vector2(n.x, n.z)
 	_camioneta.disabled = not j.tareas.camioneta.visible
-	# Desde las 03:12 el playón se cierra otra vez y, si Nico quedó afuera, solo puede volver.
-	var en_playon := PLAYON.has_point(q)
-	var cerrar := climax()
-	if _tope_playon:
-		_tope_playon.collision_layer = 1 if cerrar and en_playon else 0
-	var lejos := afuera_del_playon(n)
-	if not _iniciado:
-		_iniciado = true
-		_ultimo = n
-		_dist_antes = lejos
-	if cerrar and lejos > .5 and lejos > _dist_antes + .001:
-		j.nico.position = Vector3(_ultimo.x, n.y, _ultimo.z)
-		j.nico.velocity = Vector3.ZERO
-		_aviso("climax", 6.0)
-	else:
-		_dist_antes = lejos
-		_ultimo = n
 	# Avisar antes de que Nico frene. Para repetir hay que alejarse de la punta.
 	var salida := _distancia_salida(n)
 	if salida > 20.0:
@@ -2515,9 +2467,6 @@ func accion(id: String) -> bool:
 		return true
 	if laguna and laguna.accion(id):
 		return true
-	if id == "casa_puerta":
-		j.hud.aviso(Copy.t("casa.cerrada"))
-		return true
 	if id == "pueblo_timbre":
 		if _t - _ultimo_timbre >= 1.0:
 			j.sonido.play_fx("inq_timbre_uno", Vector3(45.52, 1.38, 59.91))
@@ -2553,7 +2502,7 @@ func cuenta() -> String:
 	return "%d/%d" % [hallados.size(), HALLAZGOS.size()]
 
 
-## Para el guardado de las 03:12.
+## Para el guardado.
 func estado() -> Array:
 	return hallados.keys()
 

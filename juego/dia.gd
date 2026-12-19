@@ -204,6 +204,12 @@ func notas() -> Array:
 	return []
 
 
+## Lo que Nico anota en Conversaciones de un nodo de diálogo de este día: la clave del texto, o "" si de
+## esa charla no anota nada.
+func nota_de_charla(_nodo: String) -> String:
+	return ""
+
+
 ## Claves del pensamiento de cierre, según lo decidido.
 func cierre() -> Array:
 	return []

@@ -46,18 +46,11 @@ func probar():
 	var s = j.sonido
 	s.set_inside(false)
 	var p = s.paisaje
-	var casa = j.afueras.hogar
-	casa.gira = true
-	casa.tv.show()
-	# El ventilador y el partido de la casa son de El Desvío: en «Ahora no» la casa es un decorado cerrado.
-	if j.heredada:
-		p.avanzar(s, j, Vector3(42., 0., 74.), .4)
-		ver(p._partido != null and p._partido.playing and p._ventilador.playing, "aparatos de casa")
-		casa.gira = false
-		p.avanzar(s, j, Vector3(42., 0., 74.), .4)
-		ver(not p._ventilador.playing and p._partido.playing, "el interruptor controla el motor")
+	# La casa es un decorado cerrado: de adentro no sale ningún sonido.
+	p.avanzar(s, j, Vector3(42., 0., 74.), .4)
+	ver(p._ultimo == "", "la casa cerrada no suena")
 	p.avanzar(s, j, Vector3(61., 0., 8.), 2.)
-	ver((p._partido == null or not p._partido.playing) and p._ultimo != "", "del partido al corral")
+	ver(p._ultimo != "", "el corral")
 	var animal = p._ultimo
 	p.avanzar(s, j, Vector3(61., 0., 8.), 25.)
 	ver(p._ultimo != animal, "sin repeticiones seguidas")

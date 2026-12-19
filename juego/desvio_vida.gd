@@ -50,52 +50,57 @@ func montar(juego):
 
 
 func _etapa(etapa: String):
-	if Tramos.existe(etapa):
-		fase(etapa if j.desvio.activo else "")
-		return
-	fase(etapa.trim_prefix("desvio_") if etapa.begins_with("desvio_") and j.desvio.activo else "")
+	fase(etapa if Tramos.existe(etapa) and j.desvio.activo else "")
 
 
 func fase(id: String):
 	visible = id != ""
 	_fm.stop()
-	# «Ahora no» pregunta por tramo: si es de día lo dice el aspecto de luz de la tabla. La garita con el
-	# pasajero y la visita del micro son de El Desvío: en la campaña nueva los trae cada día.
-	var por_tramo := Tramos.existe(id)
-	var de_dia: bool = por_tramo and Tramos.rasgo(id, "luz") in ["tarde", "atardecer"]
-	calle.club(not de_dia if por_tramo else id in ["familia", "matrimonio", "clio", "ruben"])
-	_tender.visible = de_dia or id in ["manana", "pueblo", "regreso", "siesta", "turno", "vial", "cartel"]
+	# Si es de día lo dice el aspecto de luz del tramo.
+	var de_dia: bool = Tramos.existe(id) and Tramos.rasgo(id, "luz") in ["tarde", "atardecer"]
+	calle.club(id != "" and not de_dia)
+	_tender.visible = de_dia
 	if not _tender.visible:
 		_retirar()
 	_silueta.hide()
 	_sombra = 0.
 	_espera = _azar.randf_range(3., 8.)
 	set_process(visible)
-	# Sale durante una elipsis. No mezclar su ruta con la entrada de la chata.
-	if turno or id == "turno":
+	# El pasajero del micro y el que espera en la garita los trae el día: un cambio de tramo los retira.
+	pasajero(false)
+	en_garita(false)
+	if not _tender.visible:
+		j.gente.ocultar("vec_lito")
+	picadito.dia(_tender.visible)
+	calle.dia(de_dia)
+	rutinas.fase(id)
+
+
+## El pasajero que baja del micro y viene a pedir cambio a la ventanilla. Lo trae el día en su paso.
+func pasajero(si: bool):
+	if turno or si:
 		j.gente.ocultar(ID)
 		v._estado = "espera"
 		v._trayecto.clear()
 		v._seguir = false
 		v._charlas = 0
 		v._espera = 36.
-	turno = id == "turno"
-	if garita:
-		j.gente.ocultar(ID)
-	garita = id in ["manana", "pueblo", "regreso"]
-	if garita:
-		j.gente.ubicar(ID, v.GARITA, PI)
-	if not _tender.visible:
-		j.gente.ocultar("vec_lito")
-	picadito.dia(_tender.visible)
-	calle.dia(de_dia or id in ["manana", "pueblo", "regreso", "siesta", "turno"])
-	rutinas.fase(id)
+	turno = si
 	_pregunta = false
 	_saludo = false
 	if turno:
 		v._espera = _azar.randf_range(1., 10.)
 		if j.desvio.datos.has("monedas"):
 			v._estado = "fin"
+
+
+## El mismo vecino esperando el micro en la garita. Lo trae el día en su paso.
+func en_garita(si: bool):
+	if garita:
+		j.gente.ocultar(ID)
+	garita = si
+	if garita:
+		j.gente.ubicar(ID, v.GARITA, PI)
 
 
 func atiende(id: String) -> bool:
@@ -169,7 +174,7 @@ func _process(dt: float):
 			_fm.play()
 		else:
 			_fm.stop()
-	if _tender.visible or j.desvio.fase == "amanecer":
+	if _tender.visible:
 		_canto -= dt
 		if _canto <= 0. and j.ui.modo == "" and not j.interior(j.nico.position) and not j.sonido.campo.callado():
 			_canto = _azar.randf_range(8., 21.)
@@ -242,61 +247,6 @@ func _patio():
 				tela, Vector3(.011, .06 - alto + k * .048, 0), Vector3(.01, .026, ancho), "#e9d8a6" if i else "#aa6a4a"
 			)
 		g.fundir(tela)
-
-
-func _casilla():
-	var c := Node3D.new()
-	j.desvio.ruta.casilla.add_child(c)
-	var g = j.g
-	# El almanaque clavadito en la chapa a la derecha del equipo.
-	g.box(c, Vector3(2.426, 1.65, -.46), Vector3(.016, .69, .56), "#d6c99f")
-	g.box(c, Vector3(2.414, 1.906, -.46), Vector3(.01, .16, .56), "#802b22")
-	g.label(c, Copy.t("carteles.calendario"), Vector3(2.406, 1.906, -.46), .492, "#efe5bc", -PI / 2).visibility_range_end = 12.
-	for i in 30:
-		var col := (i + 2) % 7
-		var fila := floori((i + 2) / 7.)
-		var z := -.46 + (col - 3) * .069
-		var y := 1.753 - fila * .09
-		g.box(c, Vector3(2.412, y, z), Vector3(.007, .035, .031), "#a33223" if col == 6 else "#514b40")
-		if i < 13:
-			g.box(c, Vector3(2.406, y, z), Vector3(.006, .074, .009), "#963e2d").rotation.x = .79
-	# Cableado del tubo, caja de fusibles y aureola de humedad en la base.
-	g.box(c, Vector3(-1.227, 2.734, -.36), Vector3(2.421, .038, .039), "#302e28")
-	g.box(c, Vector3(-2.407, 2.382, -.36), Vector3(.04, .688, .039), "#302e28")
-	g.box(c, Vector3(-2.376, 1.855, -.36), Vector3(.128, .42, .30), "#444944")
-	g.box(c, Vector3(-2.307, 1.855, -.36), Vector3(.019, .37, .267), "#777667")
-	for i in 3:
-		g.box(c, Vector3(-2.28, 1.91, -.43 + i * .072), Vector3(.049, .092, .05), "#302a27")
-	for lado in [-1, 1]:
-		for k in 15:
-			var altura := .35 + .12 * sin(k * 2.34 + lado)
-			g.box(
-				c,
-				Vector3(lado * 2.432, altura * .5, (k - 7) * .25),
-				Vector3(.014, altura, .248),
-				"#544f3d" if k % 4 else "#554637"
-			)
-		for borde in [-1, 1]:
-			for k in 8:
-				var altura := .16 + .09 * sin(k * 9.88 + borde)
-				g.box(
-					c,
-					Vector3(lado * (1.065 + .16 * k), 1.10 - altura * .5, borde * 2.072),
-					Vector3(.049, altura, .012),
-					"#765437"
-				)
-	# Diario doblado sobre el banco, con la foto de la tapa y dos columnas.
-	g.box(c, Vector3(-2.1, .546, .69), Vector3(.315, .024, .42), "#a39b82")
-	g.box(c, Vector3(-2.1, .56, .69), Vector3(.315, .008, .42), "#c6bc9d")
-	g.label(c, Copy.t("carteles.diario"), Vector3(-2.1, .568, .529), .263, "#682f28").rotation.x = -PI / 2
-	g.box(c, Vector3(-2.16, .565, .66), Vector3(.151, .003, .164), "#494e49")
-	for k in 11:
-		g.box(c, Vector3(-2., .565, .587 + k * .016), Vector3(.081, .003, .008), "#5c5148")
-	for k in 5:
-		g.box(c, Vector3(-2.1, .565, .77 + k * .022), Vector3(.275, .003, .009), "#726955")
-	for i in 4:
-		g.mancha(c, Vector3(.17 * (-1 if i % 2 else 1), .023, 1.79 - .55 * i), Vector2(.29, .45), "#362c2085", "pisada", i, .09 * i).visibility_range_end = 17.
-	g.fundir(c, [], 8.)
 
 
 # La casa del fondo queda fuera de la vista desde el shop. El rig y la escoba

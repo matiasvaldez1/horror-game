@@ -210,18 +210,16 @@ func ejecutar():
 			areas[id] = a
 	verificar(
 		(
-			areas.size() == 24
+			areas.size() == 22
 			and areas.has("af_frente")
 			and areas.has("af_granja")
 			and areas.has("af_tablas")
 			and areas.has("af_campanario")
-			and areas.has("af_viajes")
-			and areas.has("af_tubo")
 			and areas.has("af_miel")
 			and areas.has("af_picada")
 			and areas.has("af_fm")
 		),
-		"veinticuatro usos afuera, hay " + str(areas.size())
+		"veintidós usos afuera, hay " + str(areas.size())
 	)
 	for id in af.HALLAZGOS:
 		verificar(areas.has(id), "falta el hallazgo " + id)
@@ -414,36 +412,17 @@ func ejecutar():
 	print("  piso: %d puntos, %d caídas" % [probados, caidos])
 	verificar(probados > 200 and caidos == 0, "Nico se cae del mapa en %d de %d puntos" % [caidos, probados])
 
-	print("  %.1f s  5. Clímax" % (Time.get_ticks_msec() / 1000.0))
-	# 5. Clímax: el playón se cierra hacia la ruta y desde afuera solo se puede volver.
-	af.forzar_climax = true
+	print("  %.1f s  5. Cerco" % (Time.get_ticks_msec() / 1000.0))
+	# 5. Cerco: con el playón como cerco no se sale a la ruta, y al soltarlo se vuelve a poder.
+	af.cerco([af.PLAYON])
 	await pararse(Vector3(0, 0, -15))
 	await physics_frame
-	verificar(not caminar(Vector3(0, 0, -22)), "en el clímax se sale a la ruta")
-	verificar(j.nico.position.z > -18.2, "en el clímax quedó en la ruta")
-	af._avisos.clear()
-	await pararse(Vector3(50, 0, 30))
-	verificar(
-		af.afuera_del_playon(j.nico.position) < 1.0,
-		"en el clímax, el mundo no lo trae de vuelta (quedó en " + str(j.nico.position) + ")"
-	)
-	verificar(j.hud.texto.text == af.TEXTOS.climax, "en el clímax Nico no dice nada")
-	af.forzar_climax = false
-	await pararse(Vector3(50, 0, 30))
-	af.forzar_climax = true
-	await physics_frame
-	var antes_climax: Vector3 = j.nico.position
-	await andar(Vector3(0, 0, 1), 30)
-	verificar(
-		j.nico.position.z < antes_climax.z + .2,
-		"en el clímax se aleja más (%.2f)" % (j.nico.position.z - antes_climax.z)
-	)
-	await andar(Vector3(0, 0, -1), 30)
-	verificar(j.nico.position.z < antes_climax.z - 1.0, "en el clímax no puede volver hacia la estación")
-	af.forzar_climax = false
+	await andar(Vector3(0, 0, -1), 150)
+	verificar(af.cercado() and j.nico.position.z > -18.3, "con el cerco se sale a la ruta (z %.1f)" % j.nico.position.z)
+	af.cerco([])
 	await pararse(Vector3(0, 0, -15))
 	await physics_frame
-	verificar(caminar(Vector3(0, 0, -22)), "después del clímax la ruta sigue cerrada")
+	verificar(caminar(Vector3(0, 0, -22)), "sin cerco la ruta sigue cerrada")
 
 	print("  %.1f s  6. El Renault" % (Time.get_ticks_msec() / 1000.0))
 	# 6. El Renault frena y toca bocina si Nico está en la ruta.
@@ -552,7 +531,7 @@ func ejecutar():
 		await foto("radio", Vector3(46.8, 0, 86.6), Vector3(45.18, 1.1, 87.74))
 		await foto("lechuza", Vector3(111.9, 0, 113.3), Vector3(110.1, 1.2, 114.4))
 		await foto("tanque", Vector3(102.6, 0, -59.4), Vector3(104.2, 1.1, -60.8))
-	print("  %.1f s  9. Retomar a las 03:12" % (Time.get_ticks_msec() / 1000.0))
+	print("  %.1f s  9. Retomar" % (Time.get_ticks_msec() / 1000.0))
 	var hallazgos: Array = af.estado()
 	af.hallados.clear()
 	af.restaurar(hallazgos)

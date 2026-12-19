@@ -1,36 +1,13 @@
 extends Node
-## El desvío: luz de ruta y nubarrones sobre la pampa. Las horas son de ficción.
-## El director llama fase() al cambiar de escena y fase("") al devolver el mundo a la portada.
+## Luz de ruta y nubarrones sobre la pampa, por aspecto. Las horas son de ficción.
+## El director llama fase() al cambiar de tramo y fase("") al devolver el mundo a la portada.
 ## El cielo toma la posición real del sol y el fogonazo del clima. No usa otra cámara.
 
-# Cénit, horizonte, ambiente, sol, energía ambiente, energía solar, altura, azimut,
-# nubosidad, lluvia, suelo mojado y luces del pueblo. El sol cruza por el norte (-Z).
-const HORAS := {
-	"manana": ["3b6e99", "acc7d4", "bed2ea", "ffd3ac", .75, 1.42, 49, 61, .25, 0., 0., 0.],
-	"pueblo": ["406e9b", "bacfda", "c3d7ef", "ffd6b7", .78, 1.52, 54, 50, .23, 0., 0., 0.],
-	"regreso": ["426f96", "c9cfd0", "c1d4e8", "ffd9bb", .81, 1.61, 62, 36, .28, 0., 0., 0.],
-	"siesta": ["4a7399", "d2c2b8", "c0d0e6", "ffcfa8", .8, 1.58, 58, -20, .3, 0., 0., 0.],
-	"turno": ["577ca9", "dfa98f", "bcc9e0", "ffa37c", .72, 1.36, 45, -58, .36, 0., 0., 0.],
-	"vial": ["637798", "e89278", "c2c5d8", "ff9069", .69, 1.22, 34, -64, .43, 0., 0., 0.],
-	"cartel": ["616f90", "e78969", "beb9ce", "ff8456", .61, 1.16, 21, -73, .51, 0., 0., 0.],
-	"relevo": ["48446b", "f47d4e", "aba8c7", "ff8c45", .54, .97, 7, -83, .63, 0., 0., .64],
-	"familia": ["293557", "9c6469", "a2a0bf", "ff8755", .43, .06, -2, -87, .71, .09, .1, 1.],
-	"matrimonio": ["111d33", "324357", "90a0c8", "bbcbff", .35, 0., -8, -94, .78, .44, .69, 1.],
-	"clio": ["0d162b", "22354b", "8799bd", "ccddff", .32, 0., -14, -95, .84, .72, 1., 1.],
-	"ruben": ["0b1426", "203347", "8799bd", "ccddff", .30, 0., -20, -96, .92, .82, 1., 1.],
-	"comprobar": ["0c1424", "20354a", "90a6c8", "ccddff", .32, 0., -24, -100, .92, .77, 1., 1.],
-	"llamada": ["0b1221", "1d3145", "8fa1c8", "ccddff", .31, 0., -26, -110, .93, .88, 1., 1.],
-	"buscar": ["0a1325", "24394e", "96abd4", "ccddff", .34, 0., -26, -180, .96, .96, 1., 1.],
-	"aviso": ["0b1325", "1c3044", "8799bd", "ccddff", .30, 0., -24, -205, .96, .94, 1., 1.],
-	"amenaza": ["091123", "1c2d42", "889abf", "ccddff", .29, 0., -20, -215, .98, .98, 1., 1.],
-	"decision": ["091123", "1c2d42", "889abf", "ccddff", .29, 0., -20, -216, .98, .97, 1., 1.],
-	"salida": ["0c172a", "223448", "8a9ec0", "ccddff", .31, 0., -19, -220, .95, .91, 1., 1.],
-	"amanecer": ["52678a", "f2ac82", "bcb8d4", "ffb971", .63, .68, 6, -269, .52, .06, .68, .13],
-}
 const Tramos = preload("res://tramos.gd")
-## Los ocho aspectos de «Ahora no», con las columnas de HORAS. La campaña nueva no nombra horas: cada
-## tramo pide su aspecto por la tabla (Tramos, columna «luz»). Valores de partida, sacados de la hora más
-## parecida: los ajusta el paquete de la luz.
+## Los ocho aspectos. Nadie nombra horas: cada tramo pide su aspecto por la tabla (Tramos, columna «luz»).
+## Columnas: cénit, horizonte, ambiente, sol, energía ambiente, energía solar, altura, azimut, nubosidad,
+## lluvia, suelo mojado y luces del pueblo. El sol cruza por el norte (-Z).
+## Son valores de partida: los ajusta el paquete de la luz.
 const ASPECTOS := {
 	"tarde": ["577ca9", "dfa98f", "bcc9e0", "ffa37c", .72, 1.36, 45, -58, .36, 0., 0., 0.],
 	"atardecer": ["48446b", "f47d4e", "aba8c7", "ff8c45", .54, .97, 7, -83, .63, 0., 0., .64],
@@ -115,7 +92,7 @@ var _inicio: Array
 var _actual: Array
 var _tiempo := 0.0
 var _siguiente: Array
-## La fila en curso: de HORAS (El Desvío) o de ASPECTOS («Ahora no»).
+## La fila de ASPECTOS en curso.
 var _valores: Array
 var _alumbrado := -1.
 # x: mezcla de sodio y tubo verde. y: textura de cinta durante el asedio.
@@ -264,9 +241,8 @@ func fase(id: String, instantaneo := false):
 		if etapa != "":
 			_apagar()
 		return
-	var por_tramo := Tramos.existe(id)
-	if not por_tramo and not HORAS.has(id):
-		push_error("Luz: no hay hora ni tramo " + id)
+	if not Tramos.existe(id):
+		push_error("Luz: no hay tramo " + id)
 		return
 	if etapa == "":
 		_activar()
@@ -275,26 +251,12 @@ func fase(id: String, instantaneo := false):
 		return
 	etapa = id
 	_desde = _aspecto
-	if por_tramo:
-		# «Ahora no»: el aspecto del tramo. El cielo deriva hacia el del tramo que sigue en el día.
-		var aspecto: String = Tramos.rasgo(id, "luz")
-		_valores = ASPECTOS[aspecto]
-		var proximo: String = Tramos.siguiente(id)
-		_siguiente = ASPECTOS[Tramos.rasgo(proximo, "luz")] if proximo != "" else _valores
-		_destino = Vector2(NOCHE[aspecto], 0.)
-	else:
-		_valores = HORAS[id]
-		var noche := smoothstep(.0, .72, HORAS[id][9])
-		if id == "familia":
-			noche = .2
-		elif id == "matrimonio":
-			noche = .64
-		elif id == "amanecer":
-			noche = 0.
-		var cinta := 1. if id in ["amenaza", "decision"] else (.42 if id == "salida" else 0.)
-		_destino = Vector2(noche, cinta)
-		var ids := HORAS.keys()
-		_siguiente = HORAS[ids[mini(ids.find(id) + 1, ids.size() - 1)]]
+	# El aspecto del tramo. El cielo deriva hacia el del tramo que sigue en el día.
+	var aspecto: String = Tramos.rasgo(id, "luz")
+	_valores = ASPECTOS[aspecto]
+	var proximo: String = Tramos.siguiente(id)
+	_siguiente = ASPECTOS[Tramos.rasgo(proximo, "luz")] if proximo != "" else _valores
+	_destino = Vector2(NOCHE[aspecto], 0.)
 	_inicio = _actual.duplicate()
 	_tiempo = FUNDIDO if instantaneo else 0.
 	_clima.rayos_automaticos = _valores[9] >= .7
@@ -303,9 +265,6 @@ func fase(id: String, instantaneo := false):
 		_clima._pulsos.clear()
 		_clima.destello = 0.
 		_clima._mudo = 0.
-	# El primer trueno nocturno espera a que termine el fundido.
-	if id == "clio":
-		_clima._proximo = 17.
 	set_process(true)
 	_process(0.)
 	_clima._pintar()
@@ -323,7 +282,7 @@ func _process(dt: float):
 	elif antes < 240.:
 		# El sol sigue viajando aunque Nico se quede tomando mate. Las luces y la lluvia
 		# esperan a la etapa que corresponde para no adelantar el cambio de tiempo.
-		var avance := smoothstep(FUNDIDO, 240., _tiempo) * (.0 if etapa == "salida" else .42)
+		var avance := smoothstep(FUNDIDO, 240., _tiempo) * .42
 		_actual = _mezcla(valores, _siguiente, avance)
 		for i in [8, 9, 10, 11]:
 			_actual[i] = valores[i]

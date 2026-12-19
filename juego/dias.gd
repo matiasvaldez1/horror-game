@@ -391,6 +391,15 @@ func apuntes() -> Array:
 	return renglones
 
 
+## Lo que se anota en Conversaciones de un nodo de diálogo: lo dice el día que lo trajo (charlas.gd).
+func nota_de_charla(nodo: String) -> String:
+	for uno in _dias:
+		var clave: String = uno.nota_de_charla(nodo)
+		if clave != "":
+			return clave
+	return ""
+
+
 ## La hoja Personal.
 func diario():
 	var filas := PackedStringArray([nombre_dia() + "  ·  " + fecha()])
@@ -405,7 +414,7 @@ func croquis():
 		mapa = preload("res://desvio_mapa.gd").new()
 		j.hud.panel.add_child(mapa)
 	j.ver("desvio_mapa", "", "")
-	mapa.abrir(j, true)
+	mapa.abrir(j)
 
 
 func celular():

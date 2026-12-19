@@ -402,7 +402,7 @@ func paso(dt: float):
 		return
 	_faro_automatico()
 	var p: Vector3 = j.nico.position
-	if j.interior(p) or p.distance_to(_antes) > 3.5 or (j.afueras and j.afueras.climax()):
+	if j.interior(p) or p.distance_to(_antes) > 3.5 or (j.afueras and j.afueras.cercado()):
 		if j.interior(p) and p.distance_to(_antes) < 3.5:
 			j.nico.position = _antes
 		bajar()

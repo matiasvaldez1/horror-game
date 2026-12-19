@@ -12,21 +12,7 @@ var _azar := RandomNumberGenerator.new()
 var _corral := 1.3
 var _monte := 4.5
 var _ultimo := ""
-var _ventilador: AudioStreamPlayer3D
-var _partido: AudioStreamPlayer3D
 var _paso := 0.
-
-
-func _aparato(s, f: AudioStreamPlayer3D, id: String, p: Vector3, encendido: bool) -> AudioStreamPlayer3D:
-	if encendido:
-		if not f:
-			f = s._place(id, p, s.GAIN[id], 1.65, true, false)
-			f.max_distance = 10.
-		if not f.playing:
-			f.play()
-	elif f and f.playing:
-		f.stop()
-	return f
 
 
 func avanzar(s, j, p: Vector3, dt: float):
@@ -36,16 +22,6 @@ func avanzar(s, j, p: Vector3, dt: float):
 	dt = _paso
 	_paso = 0.
 	var activo: bool = j.desvio.activo and j.carga == null
-	var casa = j.afueras.hogar if activo and j.afueras else null
-	var abierta: bool = casa != null and j.desvio.fase in ["pueblo", "regreso"]
-	var fan: Vector3 = casa.aspas.global_position if abierta else Vector3.ZERO
-	var tv: Vector3 = casa.to_global(Vector3(2.42, 1., 2.23)) if abierta else Vector3.ZERO
-	_ventilador = _aparato(
-		s, _ventilador, "campo_ventilador", fan, abierta and casa.gira and p.distance_squared_to(fan) < 100.
-	)
-	_partido = _aparato(
-		s, _partido, "campo_partido", tv, abierta and casa.tv.visible and p.distance_squared_to(tv) < 100.
-	)
 	if not activo or j.ui.modo != "" or j.lectura != "" or s._espera or s._inside or s.campo.callado():
 		return
 	# De día cantan los animales del corral y el monte.

@@ -4,10 +4,9 @@ extends SceneTree
 ## ayudas estáticas responden por cada fila. Después arma el mundo y recorre los 24 tramos preguntándole a
 ## cada sistema (el director, la luz, el campo sonoro, el caserío, la vida del pueblo, la puesta del
 ## playón, el celular, la libreta y la pausa): es la red contra un id mal escrito o que un sistema no
-## conoce. Mientras conviven los dos directores recorre también las etapas de El Desvío.
+## conoce.
 const Tramos = preload("res://tramos.gd")
 const DiasDev = preload("res://medicion/dias_dev.gd")
-const DesvioDev = preload("res://medicion/desvio_dev.gd")
 const Luz = preload("res://desvio_luz.gd")
 const Libreta = preload("res://libreta.gd")
 const TEMPORALES := [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]
@@ -102,27 +101,13 @@ func ejecutar():
 	ver(not Tramos.existe("turno") and Tramos.orden("turno") == -1 and Tramos.fila("turno").is_empty(), "id ajeno")
 	ver(Tramos.dia("turno") == -1 and Tramos.minutos("turno") == -1 and Tramos.siguiente("turno") == "", "id ajeno")
 	ver(Tramos.primero(7) == "" and Tramos.ultimo(-1) == "", "día ajeno")
-	# Mientras conviven los dos directores, los sistemas contestan por los ids de las dos campañas.
 	var nuevos: int = await _mundo_dias()
-	var viejos: int = await _mundo_desvio()
-	print(
-		"TRAMOS | filas=",
-		tabla.size(),
-		" por día=",
-		por_dia,
-		" tramos=",
-		nuevos,
-		" heredados=",
-		viejos,
-		" errores=",
-		fallos
-	)
+	print("TRAMOS | filas=", tabla.size(), " por día=", por_dia, " tramos=", nuevos, " errores=", fallos)
 	quit(1 if fallos else 0)
 
 
-## Carga la estación con una de las dos campañas y la deja lista para saltar de tramo en tramo.
-func _cargar(campana: String):
-	set_meta(&"tn_campana", campana)
+## Carga la estación y la deja lista para saltar de tramo en tramo.
+func _cargar():
 	for k in TEMPORALES:
 		set_meta(k, "user://tramos_%d_%s.tmp" % [OS.get_process_id(), k])
 	change_scene_to_file("res://turno.tscn")
@@ -140,13 +125,12 @@ func _cargar(campana: String):
 	j.desvio.seguir()
 
 
-## «Ahora no»: recorre los 24 tramos preguntándole a cada sistema. Falla si alguno no reconoce el id (un
+## Recorre los 24 tramos preguntándole a cada sistema. Falla si alguno no reconoce el id (un
 ## id desconocido deja además un error de Godot en el registro: nada falla en silencio).
 func _mundo_dias() -> int:
-	await _cargar("dias")
+	await _cargar()
 	var d = j.desvio
 	var h = j.historia
-	ver(d.get_script().resource_path == "res://dias.gd", "la campaña nueva corre con dias.gd")
 	var en_dias := {}
 	for n in d._dias.size():
 		for id in d._dias[n].pasos():
@@ -204,36 +188,10 @@ func _mundo_dias() -> int:
 	return recorridos
 
 
-## El Desvío: los mismos sistemas siguen contestando por sus ids mientras el director viejo no se borra.
-func _mundo_desvio() -> int:
-	await _cargar("desvio")
-	var d = j.desvio
-	ver(d.get_script().resource_path == "res://desvio.gd", "la campaña vieja corre con desvio.gd")
-	var recorridos := 0
-	for i in DesvioDev.ESCENAS.size():
-		var fila: Array = DesvioDev.ESCENAS[i]
-		DesvioDev.iniciar(j, i, true, false)
-		for n in 10:
-			j.tick(.1)
-		if j.ui.modo == "corte":
-			d.seguir()
-		recorridos += 1
-		ver(d.fase == fila[0], "el director viejo entra a %s" % fila[0])
-		ver(d.luz.etapa == fila[0] and d.luz._valores == Luz.HORAS[fila[0]], "la luz de %s" % fila[0])
-		ver(j.sonido.campo.estado(j) in SONIDOS, "el campo sonoro de %s" % fila[0])
-		ver(d.elenco.etapa == fila[0], "la puesta del playón en %s" % fila[0])
-		ver(j.celular.mensajes().size() >= 2 and Libreta.apuntes(d).size() >= 1, "mensajes y apuntes en %s" % fila[0])
-		ver(d.meta() != "", "objetivo en %s" % fila[0])
-	d.detener()
-	await j.apagar_audio_de_prueba()
-	_borrar()
-	return recorridos
-
-
 func _borrar():
 	for k in TEMPORALES:
 		var ruta: String = get_meta(k)
-		for sufijo in ["", ".tmp", ".desvio", ".desvio.tmp", ".dias", ".dias.tmp"]:
+		for sufijo in ["", ".tmp", ".dias", ".dias.tmp"]:
 			if FileAccess.file_exists(ruta + sufijo):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta + sufijo))
 

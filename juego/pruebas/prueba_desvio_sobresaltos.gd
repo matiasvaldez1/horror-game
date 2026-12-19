@@ -1,138 +1,55 @@
-extends SceneTree
-## Comprobaciones con escena real, RNG fijo y reloj manual, sin tocar las partidas de usuario.
-const Copy = preload("res://copy.gd")
-var j
-var d
-var a
-var fallos := 0
+extends "res://pruebas/arnes.gd"
+## Los sobresaltos según lo que hace Nico (desvio_sobresaltos.gd), con RNG fijo y reloj manual: pasa uno
+## cuando Nico está en la situación y esperó lo suyo, no dos en el mismo tramo, nunca en un tramo tenso, y
+## la sacudida de la puerta vuelve a su lugar.
+const Sobresaltos = preload("res://desvio_sobresaltos.gd")
+const Tramos = preload("res://tramos.gd")
+var s
 
 
-func _initialize():
-	# Sigue atada a El Desvío: fija su campaña mientras conviven los dos directores y queda a la vista.
-	print("PENDIENTE corte3: la inquietud y la casilla de El Desvío; se adapta al vaciar desvio_sobresaltos")
-	set_meta(&"tn_campana", "desvio")
-	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
-		set_meta(clave, "user://terror24_%d_%s.tmp" % [OS.get_process_id(), clave])
-	call_deferred("ejecutar")
+func correr_hasta(segundos: float) -> String:
+	for i in ceili(segundos * 30.):
+		var tipo: String = s.avanzar(j, DT)
+		s.animar(j, DT)
+		if tipo != "":
+			return tipo
+	return ""
 
 
-func ver(ok: bool, mensaje: String):
-	if not ok:
-		fallos += 1
-		printerr("FALLÓ ", mensaje)
-
-
-func pasar(seg: float):
-	for i in ceili(seg * 30.):
-		a.avanzar(1. / 30.)
-
-
-func ejecutar():
-	change_scene_to_file("res://turno.tscn")
-	await scene_changed
-	await process_frame
-	await physics_frame
-	j = current_scene
-	j.prueba = true
-	j.poner_pausa(false)
-	j.ui.instantaneo = true
-	d = j.desvio
-	d.empezar()
-	d.seguir()
-	a = d.ambiente
-	a.contexto._azar.seed = 24
-	d.ir("turno", "limpiar", true)
-	var b = j.paseo.bici
-	j.nico.position = b.position + Vector3.RIGHT * .62
-	ver(b.subir() and not b.luz.visible, "de día el faro no se prende al subir")
-	b.alternar_faro()
-	b.paso(.7)
-	ver(b.luz.visible, "el interruptor manual prevalece de día")
-	b.bajar()
-	ver(not b.luz.visible, "el faro se apaga al bajar")
+func probar():
+	await escena()
+	await campana(j, false, true)
+	s = Sobresaltos.new()
+	s._azar.seed = 24
+	momento(j, "tarde")
+	ver(Tramos.rasgo(d.fase, "sonido") != "tenso", "un tramo calmo")
+	# Parado en el salón, sin hacer nada: no hay situación.
 	j.nico.position = Vector3(-2.9, 0, 1)
-	j.sonido.radio.prendida(true)
-	j.sonido.radio.estacion(0)
-	j.sonido.radio._process(.5)
-	pasar(19.)
-	ver(a.eco_disponible() and d.texto("fijo") == Copy.t("llamada_extrana.accion_atender"), "línea cruzada")
-	d.accion("fijo")
-	ver(a._eco.playing and not a.eco_disponible() and d.paso == "limpiar", "la radio suena también en el tubo")
-	pasar(4.)
-	ver(not a._eco.playing and not a.atender_eco(), "cuelga y no repite")
-	j.nico.position = Vector3(10.5, 0., -2.35)
-	pasar(6.)
-	ver(not a._hecho("contexto_tirador"), "silencio después del fijo")
-	a._silencio = 0.
-	var hoja = j.edificio.puertas.bano.hoja
-	var origen: Vector3 = hoja.position
-	a.avanzar(.05)
-	a.avanzar(.02)
-	ver(a._hecho("contexto_tirador") and hoja.position != origen, "vibra el tirador con la puerta cerrada")
-	pasar(.9)
-	ver(hoja.position == origen and not j.edificio.puertas.bano.abierta, "vuelve al marco sin abrir")
-	j.objetos.mano = j.mate.mate
-	j.objetos.sorbo = .85
-	j.nico.position = Vector3(1.3, 0, 1.9)
-	pasar(80.)
-	ver(not a._hecho("contexto_vidrio"), "a lo sumo un sobresalto contextual por tramo")
-	d.ir("relevo", "tanques", true)
-	pasar(5.)
-	ver(a._hecho("contexto_vidrio"), "nudillos al tomar mate")
-	j.objetos.sorbo = 0.
-	j.objetos.mano = null
-	d.ir("comprobar", "revisar", true)
-	j.nico.position = Vector3(-3.75, 0, -4.46)
-	j.nico.sentado = true
-	j.descanso.silla = "silla_afuera"
-	j.descanso.pitadas = 1
-	pasar(80.)
-	ver(a._hecho("contexto_costado"), "alguien respira detrás del fumador")
-	j.descanso.pitadas = 0
-	j.descanso.silla = ""
-	j.nico.sentado = false
-	d.ir("matrimonio", "cliente", true)
-	j.nico.position = Vector3(50., 0., 14.)
-	j.nico.velocity = Vector3(0., 0., 5.4)
-	j.nico.velocidad_bici = 5.6
-	pasar(80.)
-	ver(not a._hecho("contexto_alambrado"), "tres como máximo por partida")
-	d.datos.ambiente = {}
-	pasar(4.)
-	ver(a._hecho("contexto_alambrado"), "ruido al costado del camino en bici")
-	j.nico.velocity = Vector3.ZERO
-	j.nico.velocidad_bici = 0.
-	d.datos.advertida = true
-	d.ir("buscar", "casilla", true)
-	var c = d.ruta.casilla
-	b.position = Vector3(96., 0., 30.)
-	j.nico.position = b.position + Vector3.RIGHT * .62
-	ver(b.subir(), "subir a la bici afuera de la casilla")
-	b.paso(.7)
-	b.bajar()
-	var pos: Vector3 = b.position
-	ver(not b.montado and b.luz.visible and b.reserva > 0., "luz de posición al estacionar")
-	j.nico.position = Vector3(96., 0., 26.)
-	j.nico.rotation.y = 0.
-	d.accion(c.LIBRO)
-	c._process(1.3)
-	ver(c._piedras.playing and b.luz.visible, "pedregullo antes del corte")
-	j.cerrar()
-	d.accion(c.RADIO)
-	j.cerrar()
-	c._process(.5)
-	ver(not b.luz.visible and not c._lampara.visible and not b._timbre.playing, "corte antes de la campanita")
-	c._process(2.)
-	ver(c._lampara.visible and b._timbre.playing and b._golpe > 0., "la bici real suena al volver la luz")
-	b.paso(.05)
-	ver(b.position == pos and b._palanca.rotation.y > 0., "sin teleportar ni tocar la posición")
-	b.paso(.3)
-	ver(b._palanca.rotation.y == 0., "el resorte vuelve")
-	j.nico.position = b.position + Vector3.RIGHT * .62
-	ver(b.subir() and b.luz.visible, "al subir se recupera el faro")
-	b.paso(.7)
-	b.bajar()
-	ver(not b.luz.visible, "sin repetir la escena")
+	ver(correr_hasta(30.) == "", "sin situación no pasa nada")
+	# Adentro del baño con la puerta cerrada: el tirador.
+	var puerta: Dictionary = j.edificio.puertas.bano
+	var origen: float = puerta.hoja.position.z
+	j.nico.position = Vector3(10.2, 0, -1.2)
+	ver(j.inquietud._en_bano(j.nico.position) and not puerta.abierta, "Nico en el baño con la puerta cerrada")
+	ver(correr_hasta(6.) == "tirador", "tiran del tirador")
+	ver(s.hechos(j).cuantos == 1 and s.hechos(j).tramo == d.fase, "queda anotado en la partida")
+	for i in 30:
+		s.animar(j, DT)
+	ver(is_equal_approx(puerta.hoja.position.z, origen), "la hoja vuelve a su lugar")
+	ver(correr_hasta(120.) == "", "no hay dos en el mismo tramo")
+	# En otro tramo calmo la misma situación no se repite.
+	momento(j, "atardecer")
+	j.nico.position = Vector3(10.2, 0, -1.2)
+	ver(correr_hasta(120.) == "", "la misma situación no se repite")
+	# En un tramo tenso, nunca.
+	momento(j, "climax")
+	ver(Tramos.rasgo(d.fase, "sonido") == "tenso", "un tramo tenso")
+	s.hechos(j).usados.clear()
+	s.reiniciar()
+	j.nico.position = Vector3(10.2, 0, -1.2)
+	ver(correr_hasta(60.) == "", "en lo tenso no hay sobresaltos sueltos")
+	d.detener()
 	await j.apagar_audio_de_prueba()
-	print("SOBRESALTOS | fallos ", fallos)
-	quit(int(fallos > 0))
+	borrar_temporales()
+	print("SOBRESALTOS | errores=", fallos)
+	quit(1 if fallos else 0)

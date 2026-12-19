@@ -30,20 +30,15 @@ func montar(vecinos):
 func _etapa(etapa: String):
 	if Tramos.existe(etapa) and j.desvio.activo:
 		fase(etapa)
-	elif etapa.begins_with("desvio_") and j.desvio.activo:
-		fase(etapa.trim_prefix("desvio_"))
 	elif is_processing():
 		fase("")
 
 
 func fase(id: String):
-	var dia := id in ["manana", "pueblo", "regreso", "siesta", "turno", "vial", "cartel", "relevo", "amanecer"]
-	remis = id in ["", "manana", "pueblo", "regreso"]
-	# «Ahora no»: de día o de noche lo dice el aspecto de luz del tramo. Los días empiezan a las 18:00:
-	# a esa hora el remís ya se fue.
-	if Tramos.existe(id):
-		dia = Tramos.rasgo(id, "luz") in ["tarde", "atardecer"]
-		remis = false
+	# De día o de noche lo dice el aspecto de luz del tramo. Los días empiezan a las 18:00: a esa hora el
+	# remís ya se fue.
+	var dia: bool = Tramos.existe(id) and Tramos.rasgo(id, "luz") in ["tarde", "atardecer"]
+	remis = id == ""
 	noche = id != "" and not dia
 	set_process(id != "")
 	if id != "" and not aceite:

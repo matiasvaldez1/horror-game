@@ -16,7 +16,7 @@ static func anotar(d, accion: String, nombre: String):
 		d.datos.charlas[nodo] = [d.j.hud.reloj.text, nombre]
 
 
-## Para otros sistemas (vecinos, Mariana de día, Chiquito): una anotación propia con su clave de textos.md.
+## Para otros sistemas (los vecinos, Chiquito): una anotación propia con su clave de textos.md.
 ## Se guarda una sola vez por clave, con la hora del reloj y el nombre como lo conoce Nico.
 static func agregar(d, clave: String, nombre: String):
 	if not d.datos.has("charlas_propias"):
@@ -25,68 +25,11 @@ static func agregar(d, clave: String, nombre: String):
 		d.datos.charlas_propias[clave] = [d.j.hud.reloj.text, nombre]
 
 
-## Qué anota de cada nodo según lo que pasó. "" si de esa charla no anota nada.
+## Qué anota de cada nodo según lo que pasó: la clave del texto, o "" si de esa charla no anota nada.
+## Lo dice el día que trajo el diálogo (dia.gd, nota_de_charla).
 static func _nota(d, nodo: String) -> String:
-	var x: Dictionary = d.datos
-	match nodo:
-		"inicio":
-			return Copy.t("charla.sergio_encargo")
-		"fotos":
-			return Copy.t("charla.elvira_chata") if x.get("pregunto_chata", false) else Copy.t("charla.elvira_revista")
-		"remis":
-			return Copy.t("charla.remisero")
-		"cubiertas":
-			return Copy.t("charla.sergio_llave")
-		"casa_mentira":
-			return Copy.t("charla.mama_rocio")
-		"pasado_privado":
-			return Copy.t("charla.privado")
-		"pasado_rocio":
-			match x.get("rocio_dijo", ""):
-				"mentira":
-					return Copy.t("charla.rocio_mentira")
-				"corto":
-					return Copy.t("charla.rocio_corto")
-			return Copy.t("charla.rocio")
-		"pasado_sergio":
-			return Copy.t("charla.sergio_osvaldo") if x.get("sergio_historial", "") != "corto" else ""
-		"vial":
-			return Copy.t("charla.beto_nombre")
-		"confirmar":
-			if not x.has("solo"):
-				return ""
-			return Copy.t("charla.beto_solo") if x.solo else Copy.t("charla.beto_dos")
-		"relevo":
-			return Copy.t("charla.sergio_relevo")
-		"pasado_capital":
-			return Copy.t("charla.capital_si") if x.get("capital_dijo", "") == "si" else Copy.t("charla.capital_no")
-		"familia":
-			if not x.has("flecha_familia"):
-				return Copy.t("charla.familia")
-			return Copy.t("charla.familia_flecha") if x.flecha_familia else Copy.t("charla.familia_kiosco")
-		"oscar":
-			return Copy.t("charla.oscar")
-		"clio":
-			return Copy.t("charla.mariana_hermana") if x.get("fijo", false) else Copy.t("charla.mariana_delfin")
-		"ruben":
-			return Copy.t("charla.ruben_chaleco")
-		"bici_beto":
-			return Copy.t("charla.ruben_beto")
-		"llamada":
-			return Copy.t("charla.mariana_porton")
-		"rastro_radio":
-			return Copy.t("charla.elvira_vales")
-		"ultimo":
-			if not x.has("testigo"):
-				return ""
-			return Copy.t("charla.viajero_avisa") if x.testigo else Copy.t("charla.viajero_cartel")
-		"amenaza":
-			return Copy.t("charla.beto_ventanilla")
-		"alba_parte":
-			if not x.has("declaro"):
-				return ""
-			return Copy.t("charla.sergio_declara") if x.declaro else Copy.t("charla.sergio_callo")
-	return ""
+	var clave: String = d.nota_de_charla(nodo) if d.has_method("nota_de_charla") else ""
+	return Copy.t(clave) if clave != "" else ""
 
 
 ## [hora, quien, texto], de la más vieja a la más nueva. `quien` vacío trae todas.
@@ -117,5 +60,4 @@ static func gente(d) -> Array:
 
 
 static func _minutos(hora: String) -> int:
-	# El turno empieza a las diez y termina a la mañana siguiente.
-	return posmod(int(hora.left(2)) - 10, 24) * 60 + int(hora.right(2))
+	return int(hora.left(2)) * 60 + int(hora.right(2))
