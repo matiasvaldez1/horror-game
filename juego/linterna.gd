@@ -296,7 +296,6 @@ func accion(_id: String) -> bool:
 
 # --- La de Julián y la regla del haz -------------------------------------------
 
-
 ## El haz de la linterna de Julián en el aire: sólo la cara de atrás del cono (de canto atraviesa poco
 ## aire), más fuerte en la boca y perdiéndose hasta nada en la punta, y sin pared cuando la cámara está
 ## adentro o pegada. Así se lee como luz y no como un tubo: ni borde duro ni boca abierta.
