@@ -128,6 +128,9 @@ func elegir_modo(opcion: String):
 	j.vista.render_target_update_mode = modo
 	if opcion in [Copy.t("menu.inicio"), Copy.t("menu.continuar")] and j.desvio.activo:
 		await j.desvio.preparar_entrada(opcion == Copy.t("menu.inicio"))
+	elif opcion == Copy.t("portada.explorar_estacion"):
+		# Explorar no tiene director: lo único que le falta compilar es el primer relámpago.
+		await j.cercania.recorrer_rayo(j.carga)
 	await j.carga.tramo(Copy.t("carga.lista"), 1.)
 	j.cerrar_carga()
 

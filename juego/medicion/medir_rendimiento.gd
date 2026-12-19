@@ -86,6 +86,7 @@ var dibujados_gpu := 0
 var _ajustes := "user://medir_rendimiento_%d.cfg" % OS.get_process_id()
 ## La cámara clavada de la vista en curso ([desde, hacia]) y, si la hay, dónde está parado Julián.
 var _fija := []
+var _luces_del_mundo := []
 var _barre := []
 
 
@@ -154,6 +155,7 @@ func _reproductores() -> int:
 ## Mide `segundos` de cuadros seguidos. El tiempo de cuadro es el intervalo entre process_frame.
 func medir(nombre: String):
 	await cuadros(30)
+	_luces_del_mundo = root.find_children("*", "Light3D", true, false)
 	var tiempos := PackedFloat64Array()
 	var llamadas := 0.0
 	var llamadas_vista := 0.0
@@ -167,10 +169,27 @@ func medir(nombre: String):
 	var fin := antes + int(segundos * 1e6)
 	var n := 0
 	var dibujados := Engine.get_frames_drawn() if RenderingServer.render_loop_enabled else dibujados_gpu
+	var nodos_antes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	var peor_ms := 0.0
+	var peor_nota := ""
+	var firma_antes := _firma()
+	var inicio := antes
 	while Time.get_ticks_usec() < fin:
 		await process_frame
 		var ahora := Time.get_ticks_usec()
-		tiempos.append((ahora - antes) / 1000.0)
+		var ms_cuadro := (ahora - antes) / 1000.0
+		tiempos.append(ms_cuadro)
+		var nodos_ahora := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		var firma := _firma()
+		if ms_cuadro > peor_ms:
+			# Para rastrear un tirón suelto: cuándo fue, si en ese cuadro se armó algo y qué luz cambió.
+			peor_ms = ms_cuadro
+			peor_nota = (
+				"a los %.1f s, %+d nodos, %s → %s"
+				% [(ahora - inicio) / 1e6, nodos_ahora - nodos_antes, firma_antes, firma]
+			)
+		firma_antes = firma
+		nodos_antes = nodos_ahora
 		antes = ahora
 		n += 1
 		llamadas += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
@@ -248,6 +267,8 @@ func medir(nombre: String):
 			]
 		)
 	)
+	if peor_ms > 25.0:
+		print("    peor cuadro de %s: %.1f ms %s" % [nombre, peor_ms, peor_nota])
 	if dibujados < n * .9:
 		sin_dibujar.append("%s: %d de %d cuadros dibujados" % [nombre, dibujados, n])
 	elif PRESUPUESTO.has(nombre):
@@ -258,6 +279,20 @@ func medir(nombre: String):
 			excedidos.append("%s: %.0f llamadas > %d" % [nombre, fila.llamadas, tope[1]])
 		if fila.peor > tope[2]:
 			excedidos.append("%s: peor cuadro %.1f ms > %.0f" % [nombre, fila.peor, tope[2]])
+
+
+## Lo que puede hacer compilar una combinación de luces en pleno cuadro: relámpagos, destellos del cielo,
+## el rayo prendido y cuántas luces hay a la vista.
+func _firma() -> String:
+	var c = j.clima
+	var prendidas := 0
+	for l in _luces_del_mundo:
+		if is_instance_valid(l) and l.is_visible_in_tree():
+			prendidas += 1
+	return (
+		"[rel %d · cielo %d · rayo %s · luces %d · %s]"
+		% [c.relampagos, c.destellos_cielo, c._rayo != null and c._rayo.visible, prendidas, j.hud.reloj.text]
+	)
 
 
 ## Tiempo de pared de una llamada síncrona, más el cuadro que viene detrás (subir texturas, compilar).
@@ -358,6 +393,9 @@ func ejecutar():
 	# Afuera, antes de las 03:12: en el clímax el playón queda cerrado y Nico no sale.
 	if j.afueras:
 		camara(Vector3(2, 1.7, -15), Vector3(10, 1.2, -50))
+		# El primer relámpago del paseo: Explorar lo precalienta al entrar (cercania.recorrer_rayo).
+		await cuadros(20)
+		await cronometrar("primer relámpago (explorar)", func(): j.clima.relampago(true))
 		await medir("campo")
 		camara(Vector3(50, 1.7, 40), Vector3(62, 1.5, 80))
 		await medir("pueblo")

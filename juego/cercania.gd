@@ -593,6 +593,51 @@ func _recorrer(previa: Camera3D, carga, desde: float, hasta: float, lista: Array
 	return entero
 
 
+## El precalentado de Explorar: ese modo no pasa por el director ni por sus ánimos, y el primer relámpago
+## compilaba en pleno paseo (150 a 230 ms medidos, en cualquier vista). Con el rayo prendido a cero, mira
+## desde cada mirador detrás de la pantalla de carga, con la luz que haya a esa hora.
+func recorrer_rayo(carga, desde := .82, hasta := .995) -> void:
+	var original: Camera3D = j.vista.get_camera_3d()
+	if original == null or j.clima._rayo == null or DisplayServer.get_name() == "headless":
+		return
+	armar_pendientes()
+	forzar(true)
+	var previa := Camera3D.new()
+	j.mundo.add_child(previa)
+	previa.far = original.far
+	previa.fov = 90.0
+	previa.make_current()
+	var giro_antes: Vector3 = j.clima._rayo.rotation
+	j.clima._rayo.rotation = Vector3(-.85, .55, 0.)
+	j.clima.calentar_rayo(true)
+	var t0 := Time.get_ticks_msec()
+	peor_recorrido = 0
+	var hecho := 0
+	var total := miradores.size() * GIROS.size()
+	for id in miradores:
+		for giro: float in GIROS:
+			var rumbo: Vector3 = (miradores[id][1] - miradores[id][0]).rotated(Vector3.UP, giro)
+			previa.look_at_from_position(miradores[id][0], miradores[id][0] + rumbo)
+			if id in ABRIR:
+				for distancia: float in ESCALONES:
+					previa.far = minf(distancia, original.far)
+					await _cuadro()
+				previa.far = original.far
+			hecho += 1
+			if carga:
+				carga.avance(lerpf(desde, hasta, float(hecho) / total))
+			var t1 := Time.get_ticks_msec()
+			await _cuadro()
+			peor_recorrido = maxi(peor_recorrido, Time.get_ticks_msec() - t1)
+	j.clima.calentar_rayo(false)
+	j.clima._rayo.rotation = giro_antes
+	if is_instance_valid(original) and original.is_inside_tree():
+		original.make_current()
+	previa.queue_free()
+	forzar(false)
+	ultimo_recorrido = Time.get_ticks_msec() - t0
+
+
 func _foco(
 	previa: Camera3D, pos: Vector3, alcance: float, angulo: float, energia: float, con_sombra: bool
 ) -> SpotLight3D:
