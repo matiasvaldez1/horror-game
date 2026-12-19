@@ -538,6 +538,18 @@ func _recorrer(previa: Camera3D, carga, desde: float, hasta: float, lista: Array
 	var foco := _foco(previa, Vector3(.25, -.3, -.2), 14.0, 20.0, 3.4, false)
 	var sombra := _foco(previa, Vector3(2.6, -.4, -.6), 11.0, 16.0, 4.2, true)
 	sombra.rotation.y = .42
+	# Y el de Julián de lejos, sin sombra, alumbrando hacia Nico, con su lente, su halo y su haz: cruza la
+	# ruta hacia el salón antes de entrar (sab_apagon/cruza). Precalentados en la carga, igual compilaban
+	# 13 ms cada uno la primera vez que se veían con la luz del apagón.
+	var lejano: SpotLight3D
+	if j.get("persecucion") and j.persecucion.get("foco"):
+		lejano = j.persecucion.foco.duplicate()
+		lejano.visible = false
+		previa.add_child(lejano)
+		lejano.position = Vector3(.8, -.5, -11.0)
+	else:
+		lejano = _foco(previa, Vector3(.8, -.5, -11.0), 11.0, 16.0, 4.2, false)
+	lejano.rotation = Vector3(-.08, PI, 0)
 	clima._rayo.rotation = Vector3(-.85, .55, 0.)
 	var total := 0
 	for animo: Array in lista:
@@ -557,6 +569,7 @@ func _recorrer(previa: Camera3D, carga, desde: float, hasta: float, lista: Array
 		luz._luces(1.0 if animo[1] else 0.0)
 		faro.visible = animo[2]
 		foco.visible = animo[4]
+		lejano.visible = animo[4] and animo[6] == "apagon"
 		sombra.visible = animo[5]
 		clima.intensidad = 1.0 if animo[1] else antes.lluvia
 		clima._pintar()
@@ -598,6 +611,7 @@ func _recorrer(previa: Camera3D, carga, desde: float, hasta: float, lista: Array
 	luz.set_process(antes.procesa)
 	faro.free()
 	foco.free()
+	lejano.free()
 	sombra.free()
 	previa.far = antes.far
 	previa.fov = antes.fov
