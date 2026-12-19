@@ -7,7 +7,8 @@ extends "res://pruebas/arnes_persecucion.gd"
 ##   · al que vuelve lo devuelve el cerco y Julián lo encuentra;
 ##   · el plantado (el quieto de después de la revelación) llega con sab_quieto.
 ## Además: cada arista se pisa con cada estado de las puertas, retomar reproduce la entrada de cada arena y
-## abrir el Nokio no detiene nada. Las veinte semillas por arena están en prueba_persecucion_azar.gd.
+## abrir el Nokio no detiene nada y, con los agarres gastados, un rincón lejos del grafo no lo deja parado.
+## Las veinte semillas por arena están en prueba_persecucion_azar.gd.
 
 
 ## Con `-- --perfil sigiloso` (uno o varios) juega sólo esas partidas: para afinar una arena.
@@ -28,5 +29,6 @@ func probar():
 	if pedidos.is_empty():
 		await retomar()
 		await detalles()
+		await rincon()
 		await nokio()
 	await terminar("PERSECUCION")

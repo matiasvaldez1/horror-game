@@ -1223,7 +1223,10 @@ func _perseguir(dt: float):
 	var q := _proyectar(punto)
 	var metros := _por_grafo(q)
 	var cerca := _plano(n.global_position - _pie())
-	var encima: bool = metros < PERCEPCION.agarre_m and cerca < PERCEPCION.agarre_m + .8
+	# Con los agarres gastados no se le tira encima: se queda a dos pasos, alumbrándolo. Ese par de pasos
+	# cuenta para «encima»: si no, contra un rincón lejos del grafo nunca llegaría a sacarlo.
+	var corto := 2.2 if agarres_arena >= 2 and not _a.get("final", false) else 0.0
+	var encima: bool = metros < PERCEPCION.agarre_m and cerca < PERCEPCION.agarre_m + .8 + corto
 	if _desalojo and (encima or _desalojo_t > 12.0):
 		# Llegó el máximo: lo encuentra y lo saca. No es un agarre más.
 		_desalojar()
@@ -1246,8 +1249,6 @@ func _perseguir(dt: float):
 	_replan -= dt
 	if _replan <= 0.0:
 		_replan = .4
-		# Con los agarres gastados no se le tira encima: se queda a dos pasos, alumbrándolo.
-		var corto := 2.2 if agarres_arena >= 2 and not _a.get("final", false) else 0.0
 		if metros > .4 + corto:
 			_ir_a_punto(q, _a.corrida, corto)
 	# Lo perdió: llega hasta donde lo vio por última vez, mira, y vuelve.

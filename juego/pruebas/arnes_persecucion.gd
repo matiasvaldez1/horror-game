@@ -647,6 +647,31 @@ func detalles():
 	ver(p.accion("servicio_pasador") and p._tranca_en == "", "apretar igual no hace nada")
 
 
+## Con los dos agarres gastados, contra el rincón del frente este (lejos del grafo): desde `abre` lo saca
+## de la arena. Antes se quedaba a dos pasos alumbrándolo hasta el máximo.
+func rincon():
+	preparar(0, false)
+	var esquina := Vector3(4.75, 0, -3.85)
+	var parado := 0.0
+	var peor := 0.0
+	for k in int(200.0 / DTP):
+		if k == 1:
+			p.agarres_arena = 2
+		var lejos := plano(j.nico.position - esquina) > .3
+		await paso("rincon", {"hacia": hacia(esquina) if lejos else Vector3.INF})
+		if p.arena != 0:
+			break
+		var alumbra: bool = p.estado == "persigue" and plano(p._pie() - j.nico.position) < 6.5
+		parado = parado + DTP if alumbra and p._abierta else 0.0
+		peor = maxf(peor, parado)
+	ver(
+		p.arena == 1 and p.desalojos == 1 and peor < 10.0,
+		"rincón: con los agarres gastados lo saca apenas responde la salida (%d, %.0f s)" % [p.arena, peor]
+	)
+	soltar_teclas()
+	p.limpiar()
+
+
 ## Abrir el Nokio no detiene nada, y su pantalla es una luz propia.
 func nokio():
 	preparar(0, false)
