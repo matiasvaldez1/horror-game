@@ -41,7 +41,9 @@ const Copy = preload("res://copy.gd")
 ##
 ## Pruebas: un diccionario en la meta `tn_equipo` del árbol simula el equipo (`placa`, `fabricante`,
 ## `procesador`, `nucleos`, `memoria_mb`) y prende lo que una prueba con --script no hace sola (`medir`:
-## la medición del arranque; `ventana`: tope de cuadros y vsync).
+## la medición del arranque; `ventana`: tope de cuadros y vsync). `holgura` cambia los milisegundos que
+## tiene que cumplir un perfil: con un número chico la Mac de desarrollo se porta como un equipo lento.
+## La medición de verdad se prueba con medicion/medir_equipo.gd.
 
 ## Cambia de tamaño la vista 3D.
 signal vista_cambiada(tamano: Vector2i)
@@ -54,10 +56,12 @@ const ESCALA_MINIMA := .5
 const AUTO := "auto"
 ## De más caro a más barato. `calidad` es la fila de ajustes.CALIDADES de la que parte; las demás claves
 ## la pisan: msaa, escala (fracción de RESOLUCION), sombras, lluvia, pasto y distancia. `fps` es el tope
-## de cuadros (0, sin tope) y `dinamica`, si la resolución dinámica viene prendida.
+## de cuadros (0, sin tope) y `dinamica`, si la resolución dinámica viene prendida. `ahorra` es lo menos
+## que puede costar frente al perfil de arriba cuando se sabe (Media dibuja lo mismo que Alta, con menos
+## suavizado y sin espejo): la medición lo usa para no probar un perfil que no puede pasar o no puede fallar.
 const PERFILES := {
 	"Alta": {"calidad": "Alta", "fps": 0, "dinamica": false},
-	"Media": {"calidad": "Media", "fps": 60, "dinamica": false},
+	"Media": {"calidad": "Media", "fps": 60, "dinamica": false, "ahorra": .75},
 	"Baja": {"calidad": "Baja", "fps": 60, "dinamica": true},
 	"Mínima":
 	{"calidad": "Baja", "escala": .6, "lluvia": .3, "pasto": .2, "distancia": .45, "fps": 60, "dinamica": true},
@@ -93,17 +97,21 @@ const BANCO_LEJOS := 60.0
 ## Un perfil entra si la vista pesada tarda a lo sumo esto (ms, mediana). Los 60 cuadros por segundo dan
 ## 16,7 ms: el resto queda para el juego que la medición no ve (historia, física, lluvia, relámpagos).
 const HOLGURA_MS := 12.0
-## Sólo se prueba el perfil de arriba si el actual tarda menos que esta fracción de la holgura.
-const SOBRA := .6
-## Si ni el último perfil llega al doble de la holgura, el tope de cuadros baja a 30.
+## Sólo se prueba el perfil de arriba si el actual tarda menos que esta fracción de la holgura (o que su
+## `ahorra`, si lo tiene). Pasar de Baja a Media prende las sombras y compila sus sombreadores: medio
+## segundo en la Mac de desarrollo y bastante más en una placa lenta. No se paga por las dudas.
+const SOBRA := .5
+## Si el perfil elegido tarda más del doble de la holgura, el tope de cuadros baja a 30.
 const FPS_LENTO := 30
+## Lo que tiene que mejorar el perfil más barato frente al anterior para que valga la pena verse peor.
+const MEJORA_PERFIL := .1
 ## Cuadros que se tiran después de cambiar de perfil, cuadros que se miden y microsegundos por perfil.
 const DESCARTE := 3
-const MUESTRAS := 30
-const PASO_US := 350000
-## Lo que puede durar toda la medición (microsegundos) y lo mínimo para empezar un perfil más.
+const MUESTRAS := 24
+const PASO_US := 250000
+## Lo que puede durar toda la medición (microsegundos) y lo mínimo que se mide un perfil ya empezado.
 const LIMITE_US := 1500000
-const MINIMO_US := 200000
+const MINIMO_US := 150000
 
 ## Resolución dinámica. Fracciones de la escala elegida, de entera a la más chica.
 const ESCALONES := [1.0, .85, .72, .6, .5]
@@ -149,6 +157,8 @@ var vivo := false
 ## Tope de cuadros y vsync sólo se aplican con ventana propia (las mediciones ponen los suyos).
 var ventana := false
 var midiendo := false
+## Milisegundos que tiene que cumplir un perfil en la medición.
+var holgura := HOLGURA_MS
 ## Escalón de la resolución dinámica (índice de ESCALONES) y veces que cambió.
 var escalon := 0
 var cambios := 0
@@ -186,6 +196,7 @@ func montar(ajustes) -> void:
 	var con_ventana := DisplayServer.get_name() != "headless"
 	vivo = arbol.get_script() == null and not j.prueba and con_ventana
 	ventana = vivo or _simulado.get("ventana", false)
+	holgura = _simulado.get("holgura", HOLGURA_MS)
 	datos = inventario()
 	datos.perfil = por_nombre(datos)
 	datos.fps = PERFILES[datos.perfil].fps
@@ -273,7 +284,7 @@ func tope(maquina: Dictionary) -> String:
 
 
 func pasa(ms: float) -> bool:
-	return ms <= HOLGURA_MS
+	return ms <= holgura
 
 
 ## Recorre los perfiles midiendo y devuelve {perfil, fps, ms}. `medidor(nombre)` devuelve los
@@ -293,7 +304,7 @@ func elegir(maquina: Dictionary, medidor: Callable) -> Dictionary:
 		return r
 	ms[orden[i]] = m
 	if pasa(m):
-		while i > mejor and m <= HOLGURA_MS * SOBRA:
+		while i > mejor and m <= holgura * PERFILES[orden[i]].get("ahorra", SOBRA):
 			m = await medidor.call(orden[i - 1])
 			if m < 0.0:
 				break
@@ -304,6 +315,9 @@ func elegir(maquina: Dictionary, medidor: Callable) -> Dictionary:
 	else:
 		while i < orden.size() - 1:
 			i += 1
+			# El que sigue no puede pasar ni ahorrando todo lo que ahorra: no se mide.
+			if i < orden.size() - 1 and not pasa(m * PERFILES[orden[i]].get("ahorra", 0.0)):
+				continue
 			m = await medidor.call(orden[i])
 			if m < 0.0:
 				# Sin tiempo para medirlo: queda el de abajo del último que no pasó.
@@ -311,11 +325,16 @@ func elegir(maquina: Dictionary, medidor: Callable) -> Dictionary:
 			ms[orden[i]] = m
 			if pasa(m):
 				break
+	# Nada pasó y el último casi no mejoró al anterior: el cuello no son los píxeles (son las llamadas de
+	# dibujo o el procesador). Queda el anterior, que se ve mejor y cuesta lo mismo.
+	if i > 0 and ms.has(orden[i]) and ms.has(orden[i - 1]) and not pasa(ms[orden[i]]):
+		if ms[orden[i]] > ms[orden[i - 1]] * (1.0 - MEJORA_PERFIL):
+			i -= 1
 	r.perfil = orden[i]
 	r.fps = PERFILES[orden[i]].fps
-	# Ni el más barato llega: mejor treinta cuadros parejos que cuarenta a los saltos.
+	# Ni así llega: mejor treinta cuadros parejos que cuarenta a los saltos.
 	var final: float = ms.get(orden[i], ms.values().max())
-	if i == orden.size() - 1 and final > HOLGURA_MS * 2.0:
+	if final > holgura * 2.0:
 		r.fps = FPS_LENTO
 	return r
 
@@ -334,12 +353,8 @@ func puede_medir() -> bool:
 
 ## Lo llama turno.gd detrás de la pantalla de carga: mide una sola vez por equipo.
 func arrancar(carga = null) -> void:
-	if not puede_medir() or medido():
-		return
-	await detectar(carga)
-	# Dos cuadros con lo decidido, todavía detrás de la carga: lo que cambió compila acá.
-	for i in 2:
-		await RenderingServer.frame_post_draw
+	if puede_medir() and not medido():
+		await detectar(carga)
 
 
 ## Mide y decide de nuevo. Es el botón «Detectar»; sin ventana decide sólo por el nombre.
@@ -356,17 +371,27 @@ func detectar(carga = null) -> void:
 		_abrir_banco(carga)
 		r = await elegir(maquina, _medir_perfil)
 		_cerrar_banco()
-		r.segundos = (Time.get_ticks_usec() - t0) / 1e6
+		_aplicar_decision(r, maquina)
+		# Dos cuadros con lo decidido, todavía detrás de la carga: lo que cambió compila acá.
+		for i in 2:
+			await RenderingServer.frame_post_draw
+		datos.segundos = (Time.get_ticks_usec() - t0) / 1e6
 	else:
-		r = await elegir(maquina, Callable())
+		_aplicar_decision(await elegir(maquina, Callable()), maquina)
 	midiendo = false
 	set_process_input(false)
-	asentar(r, maquina)
+	_poner_ventana()
+	asentar()
 
 
-## Guarda una decisión ({perfil, fps, ms}) para este equipo y la aplica. Sólo escribe la calidad si está
+## Toma una decisión ({perfil, fps, ms}) para este equipo y la aplica. Sólo escribe la calidad si está
 ## en automática; escala, tope de cuadros y resolución dinámica elegidos a mano quedan como están.
-func asentar(r: Dictionary, maquina := {}) -> void:
+func decidir(r: Dictionary, maquina := {}) -> void:
+	_aplicar_decision(r, maquina)
+	asentar()
+
+
+func _aplicar_decision(r: Dictionary, maquina: Dictionary) -> void:
 	datos = inventario() if maquina.is_empty() else maquina.duplicate()
 	datos.merge(r, true)
 	if not PERFILES.has(datos.get("perfil", "")):
@@ -377,6 +402,10 @@ func asentar(r: Dictionary, maquina := {}) -> void:
 		a.valores.calidad = PERFILES[datos.perfil].calidad
 	_reiniciar_dinamica()
 	a.aplicar()
+
+
+## Muestra lo decidido en Ajustes y lo guarda.
+func asentar() -> void:
 	if a.controles.size() > 0:
 		a.refrescar()
 	if a.persistir and not j.prueba:
@@ -478,12 +507,18 @@ func aplicar() -> void:
 		_reiniciar_dinamica()
 	j.aplicar_calidad([p.msaa, fraccion(), p.sombras, p.lluvia, p.pasto, p.distancia])
 	_poner_vista()
-	if ventana and not midiendo:
-		if Engine.max_fps != p.fps:
-			Engine.max_fps = p.fps
-		var modo := DisplayServer.VSYNC_ENABLED if p.vsync else DisplayServer.VSYNC_DISABLED
-		if DisplayServer.window_get_vsync_mode() != modo:
-			DisplayServer.window_set_vsync_mode(modo)
+	_poner_ventana()
+
+
+## Tope de cuadros y sincronización vertical. Midiendo quedan sueltos: los pone al terminar.
+func _poner_ventana() -> void:
+	if not ventana or midiendo or _vigente.is_empty():
+		return
+	if Engine.max_fps != _vigente.fps:
+		Engine.max_fps = _vigente.fps
+	var modo := DisplayServer.VSYNC_ENABLED if _vigente.vsync else DisplayServer.VSYNC_DISABLED
+	if DisplayServer.window_get_vsync_mode() != modo:
+		DisplayServer.window_set_vsync_mode(modo)
 
 
 ## Otra capa achica (o agranda) la vista por un factor con nombre. Con 1 deja de contar.
@@ -538,8 +573,8 @@ func _process(_dt: float) -> void:
 	var ahora := Time.get_ticks_usec()
 	var ms := (ahora - _antes) / 1000.0
 	_antes = ahora
-	# Detrás de una carga o midiendo los cuadros no dicen nada del juego.
-	if not vivo or not _dinamica or midiendo or j.carga != null:
+	# Detrás de una carga, midiendo o con la ventana sin foco los cuadros no dicen nada del juego.
+	if not vivo or not _dinamica or midiendo or j.carga != null or not DisplayServer.window_is_focused():
 		_suma = 0.0
 		_cuadros = 0
 		return
@@ -669,7 +704,7 @@ func _cerrar_banco() -> void:
 ## Milisegundos por cuadro (mediana) de la vista pesada con un perfil. Negativo: no quedó tiempo o la
 ## ventana no dibujó (tapada o minimizada, el motor procesa pero no dibuja).
 func _medir_perfil(nombre: String) -> float:
-	if Time.get_ticks_usec() + MINIMO_US > _limite:
+	if Time.get_ticks_usec() > _limite:
 		return -1.0
 	var p := completo(nombre)
 	# turno.aplicar_calidad les pasa a las luces la calidad guardada.
@@ -683,7 +718,7 @@ func _medir_perfil(nombre: String) -> float:
 	var dibujados := Engine.get_frames_drawn()
 	var tiempos := PackedFloat64Array()
 	var antes := Time.get_ticks_usec()
-	var fin := mini(antes + PASO_US, _limite)
+	var fin := maxi(mini(antes + PASO_US, _limite), antes + MINIMO_US)
 	while tiempos.size() < MUESTRAS and antes < fin:
 		await arbol.process_frame
 		var ahora := Time.get_ticks_usec()
@@ -711,7 +746,11 @@ func montar_ficha() -> void:
 	a.texto(Copy.t("ajustes.equipo.rendimiento"), 80, 172, 320, 12, a.GRIS)
 	a.selector("escala", Copy.t("ajustes.equipo.escala"), 80, 206, 460, OPCIONES.escala, ancho)
 	a.selector("fps", Copy.t("ajustes.equipo.fps"), 80, 248, 460, OPCIONES.fps, ancho)
-	a.interruptor("vsync", Copy.t("ajustes.equipo.vsync"), 80, 290, 460)
+	# Como ajustes.interruptor(), con el botón del ancho de los selectores de esta ficha.
+	a.texto(Copy.t("ajustes.equipo.vsync"), 80, 290, 460 - ancho - 6)
+	var vsync: Button = a.boton("", 540 - ancho, 290, ancho, func(): a.cambiar("vsync", not a.valores.vsync))
+	vsync.toggle_mode = true
+	a.controles["vsync"] = vsync
 	a.selector("dinamica", Copy.t("ajustes.equipo.dinamica"), 80, 332, 460, OPCIONES.dinamica, ancho)
 	a.nota(Copy.t("ajustes.equipo.dinamica_ayuda"), 80, 374, 460)
 	a.texto(Copy.t("ajustes.equipo.este_equipo"), 619, 172, 410, 12, a.GRIS)

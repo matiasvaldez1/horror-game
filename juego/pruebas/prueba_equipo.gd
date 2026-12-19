@@ -103,6 +103,11 @@ func decisiones(e):
 	# Muy lento: ni Mínima llega; treinta cuadros parejos.
 	r = await e.elegir(maquina(LENTO), medidor({"Baja": 45.0, "Mínima": 31.0}, []))
 	verificar(r.perfil == "Mínima" and r.fps == 30, "equipo muy lento: " + str(r))
+	# Cuello en el procesador: Mínima casi no mejora a Baja. Queda Baja, con treinta cuadros si hace falta.
+	r = await e.elegir(maquina(LENTO), medidor({"Baja": 30.0, "Mínima": 29.0}, []))
+	verificar(r.perfil == "Baja" and r.fps == 30, "achicar no ayuda y va lento: " + str(r))
+	r = await e.elegir(maquina(LENTO), medidor({"Baja": 14.0, "Mínima": 13.5}, []))
+	verificar(r.perfil == "Baja" and r.fps == 60, "achicar no ayuda: " + str(r))
 	# Sin datos del adaptador: arranca en Media y la medición manda para los dos lados.
 	verificar(e.clase(maquina(SIN_DATOS)) == "desconocida", "placa sin nombre")
 	verificar(e.por_nombre(maquina(SIN_DATOS)) == "Media", "sin datos y sin medir: Media")
@@ -118,7 +123,9 @@ func decisiones(e):
 	r = await e.elegir(maquina(SIN_DATOS), Callable())
 	verificar(r.perfil == "Media" and r.ms.is_empty(), "sin medidor")
 	# Se acabó el tiempo a mitad de camino: el de abajo del último que no pasó, sin medirlo.
-	r = await e.elegir(maquina(RAPIDO), medidor({"Alta": 30.0, "Media": 22.0}, []))
+	pedidos.clear()
+	r = await e.elegir(maquina(RAPIDO), medidor({"Alta": 30.0, "Media": 22.0}, pedidos))
+	verificar(pedidos == ["Alta", "Baja"], "Media no puede pasar si Alta tarda 30 ms: no se mide " + str(pedidos))
 	verificar(r.perfil == "Baja" and not r.ms.has("Baja"), "sin tiempo para medir el siguiente: " + str(r))
 	# Topes que la medición no levanta: render por software, dos núcleos, integrada con poca memoria.
 	var soft := maquina({"placa": "llvmpipe (LLVM 15.0.7, 256 bits)", "fabricante": "Mesa", "nucleos": 8})
@@ -252,7 +259,7 @@ func ejecutar():
 	await decisiones(e)
 	# La medición decide Mínima con treinta cuadros: se aplica entera desde un solo lugar.
 	var lento := maquina(LENTO, {"memoria_mb": 8192, "sin_ventana": true})
-	e.asentar(await e.elegir(lento, medidor({"Baja": 45.0, "Mínima": 31.0}, [])), lento)
+	e.decidir(await e.elegir(lento, medidor({"Baja": 45.0, "Mínima": 31.0}, [])), lento)
 	var p: Dictionary = e.vigente()
 	verificar(e.medido() and e.datos.perfil == "Mínima" and e.datos.fps == 30, "queda asentado: " + str(e.datos))
 	verificar(
@@ -342,7 +349,7 @@ func ejecutar():
 	a.cambiar("fps", "120")
 	a.cambiar("dinamica", "no")
 	a.cambiar("vsync", false)
-	e.asentar(await e.elegir(lento, medidor({"Baja": 45.0, "Mínima": 31.0}, [])), lento)
+	e.decidir(await e.elegir(lento, medidor({"Baja": 45.0, "Mínima": 31.0}, [])), lento)
 	p = e.vigente()
 	verificar(
 		(
@@ -415,7 +422,7 @@ func ejecutar():
 	)
 	await dinamica(e, a)
 	# Otra placa: lo medido con la anterior no vale y se mide de nuevo.
-	e.asentar(await e.elegir(lento, medidor({"Baja": 45.0, "Mínima": 31.0}, [])), lento)
+	e.decidir(await e.elegir(lento, medidor({"Baja": 45.0, "Mínima": 31.0}, [])), lento)
 	a.guardar()
 	set_meta(&"tn_equipo", RAPIDO.merged({"memoria_mb": 16384}))
 	await j.apagar_audio_de_prueba()
@@ -437,7 +444,7 @@ func ejecutar():
 	e = a.equipo
 	verificar(a.valores.calidad == "Media" and not a.valores.automatica, "un ajustes.cfg viejo conserva su calidad")
 	verificar(e.perfil() == "Media" and j.luces.nivel == "medio", "y es la que se usa")
-	e.asentar(await e.elegir(lento, medidor({"Baja": 45.0, "Mínima": 31.0}, [])), lento)
+	e.decidir(await e.elegir(lento, medidor({"Baja": 45.0, "Mínima": 31.0}, [])), lento)
 	verificar(a.valores.calidad == "Media" and e.vigente().nombre == "Media", "y la medición no la toca")
 	# Valores rotos en el archivo vuelven a automático.
 	cfg = ConfigFile.new()
