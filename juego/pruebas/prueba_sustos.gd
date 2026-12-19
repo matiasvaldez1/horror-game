@@ -5,7 +5,7 @@ extends "res://pruebas/arnes_dias.gd"
 ## - Desde el miércoles cada día tiene un susto real con rastro; la culpa tiene los suyos el miércoles, el
 ##   viernes y el sábado (el del jueves es el borrador del Nokio, que no es de culpa.gd).
 ## - Las dos capas nunca se mezclan en el mismo minuto de juego: se comprueba sobre el registro de un
-##   recorrido de cada día. Mientras los días no disparen sus sustos, esa parte queda pendiente.
+##   recorrido de la campaña entera, con un jugador que sólo saca el teléfono una vez, el jueves a oscuras.
 const Culpa = preload("res://culpa.gd")
 const Acecho = preload("res://acecho.gd")
 const Sobresaltos = preload("res://desvio_sobresaltos.gd")
@@ -121,9 +121,21 @@ func recorrido():
 	await escena()
 	await d.empezar(false, true)
 	var t := 0.0
+	var saco := false
 	while t < 14000.0 and d.final == "" and not (d.fase == "sab_final" and d.paso == "eleccion"):
 		j.tick(PASO)
 		t += PASO
+		# Lo único que hace este jugador en toda la campaña: sacar el teléfono a oscuras, el jueves. El
+		# borrador que se escribe solo es la culpa de ese día y no aparece si nadie mira el aparato.
+		if not saco and d.fase == "jue_corte" and d.paso == "borrador" and j.ui.modo == "" and j.lectura == "":
+			if d.tiempo_paso > 6.0:
+				saco = true
+				tecla(KEY_C)
+				for n in 80:
+					j.celular._process(PASO)
+					j.tick(PASO)
+				if j.lectura != "":
+					j.cerrar()
 	ver(d.fase == "sab_final", "el recorrido llega al sábado: " + d.fase)
 	var registro: Dictionary = d.datos.get("sustos", {})
 	var cruces := mezclas(registro)
@@ -138,14 +150,5 @@ func recorrido():
 		for capa in ["real", "culpa"]:
 			if not por_dia.has([dia, capa]):
 				faltan.append("%s/%s" % [Tramos.DIAS[dia], capa])
-	if not faltan.is_empty():
-		print(
-			(
-				(
-					"PENDIENTE dias: la regla del minuto sobre un recorrido real espera a que cada día dispare sus sustos"
-					+ " (hoy faltan %s; en mie_perro, además, que la figura y los pasos sean en lugares distintos)"
-				)
-				% ", ".join(faltan)
-			)
-		)
+	ver(faltan.is_empty(), "cada día, desde el miércoles, con su susto real y el de culpa: faltan " + ", ".join(faltan))
 	d.detener()
