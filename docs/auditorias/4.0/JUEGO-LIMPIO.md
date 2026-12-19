@@ -96,7 +96,7 @@ Textos del pueblo y del modo Explorar que vienen de versiones anteriores y no no
 | `cierre.jueves_noticia_cambio` | Nico | guion | En la tele había una foto. Cambié de canal. | Dice lo que hizo él; no niega la foto. |
 | `cierre.jueves_noticia_mudo` | Nico | guion | En la tele había una foto. No subí el volumen. | Idem. Sólo si la placa le pasó por adelante. |
 | `cierre.jueves_guardo` | Nico | guion | El teléfono de ella sigue en la mochila. Lo tuve en la mano, en el paredón. No lo tiré. |  |
-| `cierre.jueves_guardo_sin_bajar` | Nico | paquete | El teléfono de ella sigue en la mochila. Lo tuve en la mano. |  |
+| `cierre.jueves_guardo_sin_bajar` | Nico | paquete | El teléfono de ella sigue en la mochila. Lo tuve en la mano. | Abrió el armario y no bajó: la decisión cae en su omisión (`sin_mirar`, evade); el texto dice lo que vio sin darle el punto. |
 | `cierre.jueves_tiro` | Nico | guion | Tiré el teléfono de ella al tajamar. Hizo menos ruido del que pensaba. |  |
 | `cierre.jueves_sin_mirar` | Nico | guion | Sonó una alarma en el armario. No abrí. | La alarma es un hecho del mundo: puede afirmarla. |
 | `cierre.jueves_pregunta` | Nico | guion | Preguntaron en el pueblo si yo andaba solo o con una chica. | Sin sujeto: «Preguntaron…». |

@@ -840,6 +840,13 @@ func _guardar(eligio := false):
 		_decidio("guardo")
 
 
+## Tuvo el teléfono encima y no bajó al tajamar: no hacer nada es evadir.
+func _no_bajo():
+	if j.tajamar.celular_donde() == "encima":
+		j.cosas_nico.celular_a("mochila")
+	_decidio(_omision("celular_cami"))
+
+
 ## Lo tiró o se lo guardó (las señales del tajamar).
 func _decidio(valor: String):
 	if not _mio() or d.fase != "jue_mochila" or d.decision("celular_cami") != "":
@@ -992,7 +999,12 @@ func resolver():
 		"mochila":
 			_agarrar()
 		"paredon":
-			_guardar()
+			# Guardárselo sin elegir es sólo del que llegó a la orilla y se dio vuelta. El que no bajó no se
+			# gana nada por omisión (CINCO-DIAS.md §13): el teléfono vuelve a la mochila y cae en la suya.
+			if d.datos.get("jue_bajo", false):
+				_guardar()
+			else:
+				_no_bajo()
 		"cerrar":
 			_cerrar_solo()
 		_:
@@ -1289,7 +1301,10 @@ func cierre() -> Array:
 		"tiro":
 			claves.append(c.tiro)
 		"sin_mirar":
-			if dd.get("jue_alarma", false):
+			# Abrió el armario y no bajó: lo tuvo en la mano. «No abrí.» no sería verdad.
+			if dd.get("jue_abrio", false):
+				claves.append(c.guardo_sin_bajar)
+			elif dd.get("jue_alarma", false):
 				claves.append(c.sin_mirar)
 	if dd.get("jue_irma", false):
 		claves.append(c.pregunta)

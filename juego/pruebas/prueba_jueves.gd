@@ -547,15 +547,21 @@ func mochila():
 	ver(d.decision("celular_cami") == "", "a los 239 s todavía puede elegir")
 	pasar(2)
 	ver(d.decision("celular_cami") == "guardo", "a los 240 s se lo guarda")
-	# El que abre el armario y no hace nada más baja igual, y si no baja se lo queda.
+	# El que abre el armario y no hace nada más lo tiene encima igual; si no baja, no se gana el punto.
 	ir_a("jue_mochila", "alarma")
 	pasar(6)
 	usar("armario_nico")
 	hasta(func(): return d.paso != "mochila", 245.0)
 	ver(d.paso == "paredon" and j.cosas_nico.celular_cami() == "encima", "el que no agarra, lo agarra igual")
 	hasta(func(): return d.paso != "paredon", 425.0)
-	ver(d.decision("celular_cami") == "guardo" and not d.datos.get("jue_bajo", false), "sin bajar: guardo")
-	ver(d._dia.cierre().has("cierre.jueves_guardo_sin_bajar"), "y el cierre no nombra el paredón")
+	ver(
+		d.decision("celular_cami") == "sin_mirar" and not d.datos.get("jue_bajo", false),
+		"sin bajar no hay punto por omisión: " + d.decision("celular_cami")
+	)
+	ver(j.cosas_nico.celular_cami() == "mochila", "el teléfono vuelve a la mochila")
+	var claves: Array = d._dia.cierre()
+	ver(claves.has("cierre.jueves_guardo_sin_bajar"), "el cierre dice que lo tuvo en la mano")
+	ver(not claves.has("cierre.jueves_sin_mirar"), "y no dice «No abrí.»")
 
 
 # --- 23:30 ------------------------------------------------------------------------
