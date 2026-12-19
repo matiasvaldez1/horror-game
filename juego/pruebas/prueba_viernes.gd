@@ -175,6 +175,19 @@ func irma(perfil: String, elige: int):
 	ver(hasta(func(): return d.fase == "vie_sola", 34.0), "y el día sigue: " + d.fase)
 
 
+## Quien no contesta la pregunta de la tele: la charla se cierra sola, sin elegir por Nico, y el paso sigue.
+func irma_sin_contestar():
+	ir("vie_turno", "irma", "evade")
+	ver(hasta(func(): return not g.en_camino(Viernes.IRMA), 40.0), "sin contestar: llega a la puerta")
+	j.nico.position = Viernes.PUERTA_IRMA + Vector3(.3, 0, 2.6)
+	correr(.6)
+	resp(0)
+	ver(j.ui.modo == "dialogo" and j.ui.opciones.size() == 3, "sin contestar: pregunta lo de la tele")
+	correr(d.CHARLA_TOPE + 1.0)
+	ver(j.ui.modo == "" and not d.datos.has("vie_irma"), "sin contestar: la charla se cierra sin respuesta")
+	ver(hasta(func(): return d.paso != "irma", Viernes.TOPES.irma[1] + 5.0), "sin contestar: el paso sigue")
+
+
 # --- 20:15 ------------------------------------------------------------------
 
 
@@ -615,6 +628,8 @@ func probar():
 	mensajes_madre()
 	sergio(true)
 	irma("evade", 1)
+	irma("mixto", 0)
+	irma_sin_contestar()
 	irma("mixto", 0)
 	sola()
 	sobre()

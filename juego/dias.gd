@@ -22,6 +22,10 @@ const RECORDAR := 60.0
 const RECORDAR_ESPERA := 30.0
 ## Cada cuántos segundos de juego corre un minuto del reloj, hasta el tope del tramo.
 const MINUTO := 45.0
+## Ninguna charla espera para siempre: la que nadie contesta en estos segundos se cierra sin respuesta (el
+## miércoles lleva su propio reloj de charla, más corto). Lo que quedaba por decidir cae en su omisión
+## cuando vence el paso. La única espera sin tope es la elección del final (el tramo con `espera`).
+const CHARLA_TOPE := 60.0
 signal dia_cerrado(n: int)
 signal dia_abierto(n: int)
 var j
@@ -62,6 +66,7 @@ var _cierre := ""
 var _cargando := false
 var _puertas := {}
 var _dicho: Array = []
+var _charla_t := 0.0
 
 
 func archivo() -> String:
@@ -342,7 +347,9 @@ func avanzar(dt: float):
 		return
 	if j.ui.modo != "" or j.lectura != "":
 		_dia.esperar(dt)
+		_callar_charla(dt)
 		return
+	_charla_t = 0.0
 	tiempo_paso += dt
 	segundos += dt
 	h.reloj = segundos
@@ -482,6 +489,22 @@ func nombre_de(actor: String) -> String:
 		"cliente":
 			return Copy.t("personas.nombre.camionero")
 	return Copy.t("personas.nombre.nico")
+
+
+## La charla que nadie contesta se cierra sola a los CHARLA_TOPE segundos, sin elegir nada por Nico.
+func _callar_charla(dt: float):
+	if j.ui.modo != "dialogo" or not h.pendiente.begins_with("d/") or Tramos.rasgo(fase, "espera"):
+		_charla_t = 0.0
+		return
+	_charla_t += dt
+	if _charla_t < CHARLA_TOPE:
+		return
+	_charla_t = 0.0
+	if h.quien != "":
+		j.gente.hablando(h.quien, false)
+	h.pendiente = ""
+	h.quien = ""
+	h.jugar()
 
 
 func responder(nodo: String, i: int):
