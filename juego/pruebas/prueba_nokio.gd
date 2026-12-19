@@ -119,7 +119,7 @@ func probar():
 	ver(d.datos.nokio_tono == 1 and j.sonido.cuerpos.back() == "nokio_tono2", "el tono elegido suena")
 	tecla(KEY_LEFT)
 	c._process(.02)
-	ver(c.foco_prendido() and c.luz.spot_range < 5.0, "abierto, la pantalla es una luz chica")
+	ver(c.foco_prendido() and not c.luz.visible, "abierto de día, la pantalla es luz de Nico y no alumbra el mundo")
 	menu("linterna")
 	ver(c.linterna() and c.modo == "menu", "la linterna se prende desde el menú")
 	c._process(.02)
@@ -130,7 +130,7 @@ func probar():
 	ver(c.foco_prendido() and float(d.datos.get("nokio_gasto", 0.0)) > 0.0, "guardado sigue prendida y gasta")
 	d.datos.nokio_luz = false
 	c._process(.02)
-	ver(not c.foco_prendido(), "apagada y guardado, nada alumbra")
+	ver(not c.foco_prendido() and not c.luz.visible, "apagada y guardado, nada alumbra")
 	c.abrir()
 	menu("viborita")
 	ver(c.modo == "viborita" and c.vibora.size() == 4, "la viborita arranca")

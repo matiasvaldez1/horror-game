@@ -55,7 +55,8 @@ func probar():
 	ver(c.prendido() and c.modo == "menu" and d.datos.nokio_prendio == "solo", "prenderlo lo deja en el menú")
 	ver(atajo in j.hud.atajo.text or j.hud.conoce("celular", 1), "prendido, el atajo ya lo puede nombrar")
 	c._process(.02)
-	ver(c.foco_prendido() and c.luz.spot_range < 5.0, "la pantalla prendida alumbra apenas")
+	ver(c.foco_prendido(), "la pantalla prendida cuenta como luz de Nico")
+	ver(not c.luz.visible, "de día no prende ninguna luz en el mundo")
 	for n in 8:
 		tiempo(1.25)
 	ver(b.sin_leer() == 4, "entran los cuatro acumulados")
@@ -174,14 +175,25 @@ func probar():
 	ver(c.aviso == Copy.t("movi.llamando", {"nombre": Copy.t("movi.julian")}), "y el aparato dice que llama")
 
 	# En la persecución el mundo no se detiene: el Nokio se abre igual y su pantalla es luz.
+	j.adentro = false
 	c._process(.02)
-	ver(c.abierto and c.foco_prendido(), "abierto con el mundo andando, alumbra")
+	ver(c.abierto and c.foco_prendido(), "abierto con el mundo andando, es una luz")
+	ver(c.luz.visible and c.luz.spot_range < 5.0 and not c.luz.shadow_enabled, "de noche y afuera alumbra apenas")
+	var corriente: String = j.corriente.estado
+	j.adentro = true
+	j.corriente.estado = "red"
+	c._process(.02)
+	ver(not c.luz.visible and c.foco_prendido(), "adentro y con corriente no hace falta: sólo se ve la pantalla")
+	j.corriente.estado = "apagon"
+	c._process(.02)
+	ver(c.luz.visible, "en el apagón, adentro también alumbra")
+	j.corriente.estado = corriente
 	var antes: float = d.segundos
 	tiempo(1.0)
 	ver(d.segundos == antes, "el director espera con el celular abierto")
 	j.cerrar()
 	c._process(.02)
-	ver(not c.foco_prendido(), "guardado, no alumbra")
+	ver(not c.foco_prendido() and not c.luz.visible, "guardado, no alumbra")
 	j.sin_congelar = false
 
 	# Sin señal no se llama ni se contesta; lo guardado se sigue leyendo.

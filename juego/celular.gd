@@ -93,7 +93,8 @@ func montar(juego):
 	mouse_filter = MOUSE_FILTER_IGNORE
 	hide()
 	# Una sola luz chica, sin sombra, pegada a la cámara y en el árbol desde la carga: es la linterna del
-	# Nokio y también el resplandor de la pantalla abierta, que no se pierde nunca.
+	# Nokio y también el resplandor de la pantalla abierta a oscuras, que no se pierde nunca. Es el mismo
+	# nodo en los dos usos: no suma una luz ni una combinación nueva a las que ya pedía la linterna.
 	luz = SpotLight3D.new()
 	luz.name = "linterna_nokio"
 	luz.position = Vector3(.14, -.12, 0)
@@ -240,8 +241,18 @@ func _llego(_id: String):
 
 
 ## Hay una luz de Nico prendida: la linterna del Nokio o su pantalla abierta (linterna.luz_propia la lee).
+## Vale aunque la pantalla no esté alumbrando el mundo: de lejos se ve igual.
 func foco_prendido() -> bool:
-	return luz.visible
+	return d != null and d.activo and (linterna() or (abierto and prendido()))
+
+
+## La pantalla alumbra el mundo sólo donde hace falta: de noche, afuera o con la estación sin corriente.
+## De día o bajo los tubos no se notaría, y prender una luz ahí sería pedirle al motor una combinación de
+## luces que nadie precalentó.
+func a_oscuras() -> bool:
+	if not d.de_noche():
+		return false
+	return not j.adentro or str(j.corriente.get("estado")) in ["corte", "apagon"]
 
 
 func linterna() -> bool:
@@ -256,7 +267,7 @@ func _process(dt: float):
 		_partida = d.datos
 		j.hud.refrescar_atajo()
 	var foco: bool = linterna() and not j.pausa
-	var pantalla: bool = abierto and prendido() and d.activo and not j.pausa
+	var pantalla: bool = abierto and prendido() and d.activo and not j.pausa and a_oscuras()
 	if foco or pantalla:
 		_poner_luz("foco" if foco else "pantalla")
 	if luz.visible != (foco or pantalla):
