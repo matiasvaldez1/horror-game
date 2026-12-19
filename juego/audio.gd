@@ -6,7 +6,8 @@ var paisaje := preload("res://paisaje.gd").new()
 ## Pájaros, perros, lechuzas y silencios según la hora, el lugar y el tramo (API en campo_sonoro.gd).
 var campo := preload("res://campo_sonoro.gd").new()
 
-const GAIN := {
+## `var` y no `const`, igual que RADIOS: marcador() les suma ids con el juego andando.
+var GAIN := {
 	"campo_vaca": -14.,
 	"campo_oveja": -16.,
 	"campo_chancho": -15.,
@@ -218,11 +219,49 @@ const GAIN := {
 	"amb_jadeo": -24.0,
 	"amb_respiracion": -27.0,
 	"amb_murmullo": -28.0,
+	# La 4.0 «Ahora no» (herramientas/sonidos40.py), lista cerrada: generador y pilar, linterna, tele, teléfono,
+	# los dos celulares polifónicos, el fondo y el tajamar, lo que deja Julián, las trancas y el paredón.
+	# Nada pasa de -8 dB de pico: ni golpes de música ni sustos de volumen.
+	"generador_tiron": -10.0,
+	"generador_marcha": -12.0,
+	"generador_ahogo": -11.0,
+	"llave_cuchilla": -9.0,
+	"linterna_clic": -14.0,
+	"linterna_falla": -13.0,
+	"linterna_rueda": -8.0,
+	"tele_prende": -16.0,
+	"tele_estatica": -20.0,
+	"tele_cortina": -18.0,
+	"casilla_beep": -22.0,
+	"linea_muerta": -24.0,
+	"portero": -14.0,
+	"chicharra": -16.0,
+	"respiracion_telefono": -18.0,
+	"alarma_cami": -14.0,
+	"tono_julian": -14.0,
+	"chapoteo": -11.0,
+	"pala_tierra": -8.0,
+	"escarbar": -13.0,
+	"sobre_papel": -10.0,
+	"golpe_ventanilla": -7.0,
+	"tranquera_pasador": -8.0,
+	"alambre": -14.0,
+	"candado": -7.0,
+	"cadena": -7.0,
+	"cerradura_dura": -8.0,
+	"vidrio_bajo": -8.0,
+	"puerta_cede": -8.0,
+	"forcejeo": -12.0,
+	"golpe_seco": -11.0,
+	"cubiertas_siseo": -11.0,
+	"flash_camara": -8.0,
+	"sollozo": -18.0,
+	"viento_norte": -18.0,
 }
 ## Capas de tensión. Se cruzan entre sí según la etapa.
 const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
 const MATERIALES := ["lata", "vidrio", "carton", "plastico", "madera"]
-const RADIOS := {
+var RADIOS := {
 	"campo_vaca": 10.,
 	"campo_oveja": 7.,
 	"campo_chancho": 6.,
@@ -359,7 +398,60 @@ const RADIOS := {
 	"amb_jadeo": 2.0,
 	"amb_respiracion": 1.5,
 	"amb_murmullo": 2.5,
+	# La 4.0 (herramientas/sonidos40.py). Lo que suena en la oreja o en la mano, 1.5; lo que tiene que llegar
+	# de un lugar a otro (el vidrio, la puerta, el teléfono en lo oscuro, las cubiertas), de 8 para arriba.
+	"generador_tiron": 6.0,
+	"generador_marcha": 7.0,
+	"generador_ahogo": 6.0,
+	"llave_cuchilla": 4.0,
+	"linterna_clic": 1.5,
+	"linterna_falla": 1.5,
+	"linterna_rueda": 4.0,
+	"tele_prende": 3.5,
+	"tele_estatica": 3.0,
+	"tele_cortina": 3.5,
+	"casilla_beep": 1.5,
+	"linea_muerta": 1.5,
+	"portero": 1.5,
+	"chicharra": 1.5,
+	"respiracion_telefono": 1.5,
+	"alarma_cami": 5.0,
+	"tono_julian": 9.0,
+	"chapoteo": 6.0,
+	"pala_tierra": 5.0,
+	"escarbar": 5.0,
+	"sobre_papel": 2.0,
+	"golpe_ventanilla": 7.5,
+	"tranquera_pasador": 4.0,
+	"alambre": 4.0,
+	"candado": 3.5,
+	"cadena": 6.0,
+	"cerradura_dura": 4.0,
+	"vidrio_bajo": 9.0,
+	"puerta_cede": 9.0,
+	"forcejeo": 3.0,
+	"golpe_seco": 4.0,
+	"cubiertas_siseo": 8.0,
+	"flash_camara": 8.0,
+	"sollozo": 2.5,
+	"viento_norte": 12.0,
 }
+## Ids que hoy suenan con el pip marcador (marcador.wav): los pidió un paquete y todavía no tienen sonido.
+var marcadores: Array[String] = []
+
+
+## Registra un id que todavía no existe para que suene el pip marcador, corto y agudo, en vez de callar:
+## un sonido que falta se tiene que oír. Con `play_fx(id, pos)` y con `bucle(id, ...)` responde igual que
+## cualquier otro. Un id que ya está en GAIN queda como está. `prueba_sonido` falla al cierre si queda alguno.
+func marcador(id: String, db := -18.0, radio := 4.0) -> void:
+	if GAIN.has(id):
+		return
+	GAIN[id] = db
+	RADIOS[id] = radio
+	_samples[id] = _clip("marcador")
+	marcadores.append(id)
+
+
 ## Lo que suena según dónde está quien escucha. Las cuatro reverbs viven en serie en el bus Sala, cada una
 ## con su paso en seco: la de la habitación de Nico se abre y las demás se cierran (y se apagan) en un segundo.
 ## El shop es vidrio y baldosa; el depósito, chapa con eco metálico; el baño, azulejo corto; afuera, seco.
