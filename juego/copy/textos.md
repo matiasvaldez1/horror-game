@@ -61,7 +61,134 @@ Los textos del guion (docs/diseno/CINCO-DIAS.md) no se vuelcan de una vez: cada 
 
 ## La persecución
 
-> Sección del paquete «sigilo». Prefijos: `julian.*`. Cada clave entra junto con su uso en el código.
+> Sección del paquete «sigilo». Prefijos: `julian.*` (lo que dice Julián, guion §10) y `persecucion.*` (las trancas). Cada clave entra junto con su uso en el código.
+>
+> Julián no amenaza: pide. Antes de la revelación habla bajo; después grita lo que sabe. Las líneas salen como comentarios, sin abrir un diálogo, y el tiempo no se frena. Cada cosa que hizo en la semana tiene acá su motivo, dicho por él.
+
+### Las trancas
+
+`persecucion.accion.cerradura`
+> Arena A. La puerta del depósito, con la llave del gancho: seis segundos manteniendo la tecla, con ruido.
+Forzar la cerradura
+
+`persecucion.accion.pasador`
+> Arena B. La puerta de servicio: pasador y candado, ocho segundos. Sólo con Julián ya en los armarios.
+Correr el pasador
+
+`persecucion.accion.alambre`
+> La tranquerita, atada con alambre: tres segundos. Al tocarla, el grito.
+Desatar el alambre
+
+`persecucion.trabando`
+> La misma ayuda mientras se trabaja la tranca, con lo que va hecho. Soltarla la deja a medio hacer.
+{verbo}  {barra}
+
+### Arena A · la estación
+
+`julian.a_abrime`
+> Bajo, del otro lado del vidrio.
+Nico. Abrime.
+
+`julian.a_hablar`
+Quiero hablar. Nada más.
+
+`julian.a_kilometros`
+> Alumbrando por la ventanilla.
+Manejé setecientos kilómetros. Hablemos.
+
+`julian.a_vieja`
+> Ya adentro, mientras recorre. Una cada tanto, nunca dos seguidas.
+Mi vieja no duerme desde el jueves.
+
+`julian.a_conmigo`
+> Ya no espera: desde ayer sabe lo de la sangre. Pide la mentira.
+Decime que está con vos.
+Mentime. Decime eso y me voy.
+
+`julian.a_luz`
+> El motivo del jueves.
+El jueves te corté la luz para ver si salía ella.
+Saliste vos solo.
+
+`julian.a_solo`
+Te vi hablar solo en la ventanilla, Nico.
+
+`julian.visto`
+> Al llenarse el medidor, en cualquier arena.
+¡Pará! ¡Pará, por favor!
+
+### Arena B · el depósito
+
+`julian.b_abri`
+> Golpeando la puerta de adentro.
+¡Abrí! ¡Abrí la puerta!
+
+`julian.b_mochila_uno`
+> LA REVELACIÓN. Tercer armario. Primero, casi sin voz. El campo se calla y la música se corta. Nico está a tres metros, con las manos en el pasador.
+…No.
+
+`julian.b_mochila_dos`
+Esta es la mochila de Cami.
+Se la regalé yo.
+
+`julian.b_billetera`
+> Saca las cosas una por una: lo que el jueves el jugador no vio.
+La billetera. Las llaves de casa.
+
+`julian.b_telefono`
+> Sólo si el celular está adentro (guardado o sin mirar).
+Y el teléfono. Tenés el teléfono.
+
+`julian.b_mochila_tres`
+¿Qué hace acá? ¡¿Qué hace acá, Nico?!
+
+`julian.b_donde`
+> Texto del dueño. Gritado. Lo alcanza en la tranquerita, con las manos en el alambre; al que no trabajó la puerta lo desaloja.
+¡DECIME DÓNDE LA DEJASTE!
+
+### Arena C · el sendero
+
+`julian.c_monte`
+> Gritos sueltos, uno cada quince o veinte segundos, nunca dos seguidos.
+¡Dos días caminé este monte! ¡Dos días!
+
+`julian.c_aviso`
+¡Ella me avisó que iba a tu casa! ¡Me avisó!
+
+`julian.c_acompanar`
+¡Yo le dije que la acompañaba!
+
+`julian.c_minuto`
+> «Me dijo»: se lo dijo en la cocina, no por mensaje.
+¡«Es un minuto», me dijo! ¡Un minuto!
+
+`julian.c_comisaria`
+> Por qué no fue a la policía.
+¡En la comisaría me dijeron que esperara! ¡Esperé una semana!
+
+`julian.c_gomas`
+> Por qué las gomas y las fotos.
+¡Te corté las gomas para que fueras a pie! ¡Pensé que me ibas a llevar!
+
+`julian.c_pala`
+> Sólo si el miércoles fue con la pala.
+¡Te vi salir de acá con una pala! ¡Con una pala, hijo de puta!
+
+`julian.c_juro`
+¡No te voy a hacer nada! ¡Decime dónde y me voy! ¡Te lo juro!
+
+`julian.c_anios`
+> Más bajo. En presente.
+Tiene veinticuatro años, Nico.
+
+### Arena D · el tajamar
+
+`julian.d_no_hay`
+No hay por dónde, Nico. Ya está.
+
+`julian.d_quieto`
+> Si Nico se queda parado delante de él después de la revelación. Lo lleva de la campera.
+Caminá. Al tajamar. Caminá.
 
 ## Finales
 
@@ -368,6 +495,21 @@ La llave del pilar es de cuchilla. No salta sola.
 ## Linterna
 
 > Sección del paquete «sigilo». Prefijos: `linterna.*`. Cada clave entra junto con su uso en el código.
+
+`linterna.nombre`
+> El objeto, como lo nombra la ayuda al agarrarlo.
+linterna
+
+`linterna.prender`
+> Con la linterna en la mano.
+Prender
+
+`linterna.apagar`
+Apagar
+
+`linterna.sin_pilas`
+> Nico, al apretar y que no prenda.
+No prende. Las pilas.
 
 ## Tele
 
