@@ -413,6 +413,11 @@ var _alumbrados: Array[ShaderMaterial] = []
 var luz_red := 1.0
 ## Las zonas donde Nico puede estar mientras dura un cerco (cerco()). Vacío: anda suelto.
 var _cerco: Array = []
+## Cuánto le faltaba para estar adentro en el paso anterior (INF: todavía no se midió) y dónde estaba.
+var _cerco_antes := INF
+var _cerco_ultimo := Vector3.ZERO
+## Hasta acá de afuera es un paso (se devuelve al borde); más es un salto que dio otro.
+const PASO_DE_CERCO := .5
 
 
 func _manchon(p: Vector3, radio: Vector2, tono: Color) -> void:
@@ -2415,6 +2420,8 @@ func alumbrado(f: float):
 ## lista vacía lo suelta. Lo pide el director al entrar a cada tramo.
 func cerco(zonas: Array):
 	_cerco = zonas
+	_cerco_antes = INF
+	_cerco_ultimo = j.nico.position
 	if _cerco.is_empty():
 		return
 	var n: Vector3 = j.nico.position
@@ -2422,6 +2429,7 @@ func cerco(zonas: Array):
 		var q := _lugar_en_cerco(n)
 		j.nico.position = Vector3(q.x, n.y, q.y)
 		j.nico.velocity = Vector3.ZERO
+		_cerco_ultimo = j.nico.position
 
 
 ## Metros que le faltan a un punto para estar adentro del cerco. 0 si está adentro o no hay cerco.
@@ -2489,20 +2497,34 @@ func _lugar_en_cerco(n: Vector3) -> Vector2:
 	return borde
 
 
+## Cada paso de física con cerco. Caminando no sale: lo que se pasó del borde vuelve al borde y resbala a
+## lo largo. Si alguien lo dejó lejos, afuera (un salto, no un paso), no lo trae de un tirón: sólo puede
+## acercarse, y lo que se aleje vuelve a donde estaba.
 func _cercar(n: Vector3):
 	if _cerco.is_empty():
 		return
 	var q := Vector2(n.x, n.z)
 	var c := _adentro(q)
-	if c.distance_squared_to(q) < .000025:
+	var lejos := q.distance_to(c)
+	if lejos < .005:
+		_cerco_antes = 0.0
+		_cerco_ultimo = n
 		return
-	# Lo devuelve al borde: resbala a lo largo, no se pega, y lo que traía de empuje hacia afuera se pierde.
-	var afuera := (q - c).normalized()
-	var v: Vector3 = j.nico.velocity
-	var sale := v.x * afuera.x + v.z * afuera.y
-	if sale > 0.0:
-		j.nico.velocity = v - Vector3(afuera.x, 0, afuera.y) * sale
-	j.nico.position = Vector3(c.x, n.y, c.y)
+	if lejos <= PASO_DE_CERCO and (_cerco_antes < .005 or _cerco_antes == INF):
+		var afuera := (q - c).normalized()
+		var v: Vector3 = j.nico.velocity
+		var sale := v.x * afuera.x + v.z * afuera.y
+		if sale > 0.0:
+			j.nico.velocity = v - Vector3(afuera.x, 0, afuera.y) * sale
+		j.nico.position = Vector3(c.x, n.y, c.y)
+		_cerco_antes = 0.0
+		_cerco_ultimo = j.nico.position
+	elif lejos > _cerco_antes + .001:
+		j.nico.position = Vector3(_cerco_ultimo.x, n.y, _cerco_ultimo.z)
+		j.nico.velocity = Vector3.ZERO
+	else:
+		_cerco_antes = lejos
+		_cerco_ultimo = n
 
 
 ## Hay un cerco puesto: Nico no puede irse de donde está.

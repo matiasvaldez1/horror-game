@@ -534,7 +534,6 @@ func _armar_celular():
 	_celular.name = "celular_cami"
 	_celular.position = CELULAR
 	_celular.rotation = Vector3(.22, .7, .12)
-	_celular.add_to_group("trama")
 	raiz.add_child(_celular)
 	f.malla(st, "malla", _celular)
 	_celular.visible = false

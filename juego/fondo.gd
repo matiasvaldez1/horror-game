@@ -16,6 +16,8 @@ extends Node3D
 ## El claro guarda una sola cosa: la tierra. «removida» (como está desde antes), «escarbada» (Chiquito, el
 ## miércoles) o «tapada» (tres paladas con la pala en la mano). Son tres mallas en el árbol desde la carga
 ## y nunca se ve nada debajo. El estado sale de datos.fondo_tierra y de nada más (reponer).
+## Las tres tierras, la hoja de la tranquerita y el celular del tajamar todavía no están en el grupo
+## «trama»: dias.volcado() arma la clave con la ruta del nodo, que cambia al recargar la escena.
 ##
 ## Acciones que se sostienen (la tranquerita acá, el candado en tajamar.gd): obra(). Soltarla a la mitad la
 ## deja a medio hacer; cada segundo de trabajo hace ruido para la persecución.
@@ -143,8 +145,9 @@ func montar(juego):
 	_tranquerita()
 	_rastro_armar()
 	# Cada día la tranquerita amanece cerrada: la deje como la deje, alguien le vuelve a poner el alambre.
-	if j.desvio and j.desvio.has_signal("dia_abierto"):
-		j.desvio.dia_abierto.connect(func(_n): tranquera(false))
+	# Se saca el dato al cerrar el día, antes de que el director guarde y reponga el mundo detrás de la placa.
+	if j.desvio and j.desvio.has_signal("dia_cerrado"):
+		j.desvio.dia_cerrado.connect(func(_n): _datos().erase("fondo_tranquera"))
 	j.cercania.mirador("fondo_boca", Vector3(6.6, 1.6, 8.6), Vector3(2.0, 1.2, 18.0))
 	j.cercania.mirador("fondo_claro", Vector3(-6.6, 1.6, 40.5), Vector3(TIERRA.x, .2, TIERRA.z))
 	reponer({})
@@ -885,7 +888,6 @@ func _claro():
 		_malla_tierra(st, id)
 		var m := malla(st, "tierra_" + id, nodo)
 		m.visible = id == _estado
-		m.add_to_group("trama")
 		_tierras[id] = m
 	_area_tierra = g.action(nodo, Vector3(0, .25, 0), Vector3(2.5, .7, 1.5), "fondo_tierra", "")
 
@@ -980,7 +982,6 @@ func _tranquerita():
 	_hoja = Node3D.new()
 	_hoja.name = "hoja"
 	_hoja.position = Vector3(-.63, 0, 0)
-	_hoja.add_to_group("trama")
 	nodo.add_child(_hoja)
 	var st := lote()
 	# Marco de varillas con una diagonal, hilos de alambre y el pasador.

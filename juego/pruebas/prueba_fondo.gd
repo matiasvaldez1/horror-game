@@ -173,6 +173,12 @@ func probar():
 	ver(caminar(Vector3(6, 0, 12.5)), "con la tranquerita abierta se pasa")
 	usar("fondo_tranquera")
 	ver(not f.tranquera_abierta(), "se puede volver a cerrar")
+	# Al cerrar el día el dato se va: detrás de la placa la tranquerita amanece cerrada.
+	f.tranquera(true)
+	d.dia_cerrado.emit(d.dia)
+	ver(not d.datos.has("fondo_tranquera"), "el cierre del día saca el dato de la tranquerita")
+	f.reponer(d.datos)
+	ver(not f.tranquera_abierta(), "y al reponer el mundo queda cerrada")
 	f.tranquera(true)
 	await physics_frame
 	await physics_frame

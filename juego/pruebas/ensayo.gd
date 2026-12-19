@@ -68,7 +68,11 @@ func ejecutar(turno) -> bool:
 		"laguna_carnada",
 		"laguna_cajon",
 		"laguna_agua",
-		"laguna_reposera"
+		"laguna_reposera",
+		"fondo_tranquera",
+		"fondo_tierra",
+		"tajamar_agua",
+		"tajamar_cadena"
 	]
 	for id in nuevas:
 		verificar(areas.has(id), "falta la interacción " + id)
