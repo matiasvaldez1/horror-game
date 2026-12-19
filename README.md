@@ -2,6 +2,11 @@
 
 Terror narrativo en primera persona. Ruta 8, sur de Córdoba, noviembre de 2006.
 
+## 4.0.1 · menos oscuro y menos sucio
+
+- La capa de aspecto ensucia mucho menos adentro de la estación, oscurece menos los rincones y casi no cierra los bordes del cuadro. La noche ya no baja tanto lo que no tiene luz.
+- El velo detrás del texto de los diálogos es más liviano: la escena se sigue viendo.
+
 ## 4.0.0 · «Ahora no»
 
 Una campaña nueva que reemplaza a El Desvío. Cinco días en la estación de El Tala, del martes 14 al sábado 18 de noviembre de 2006. Nico tiene treinta años, llegó al pueblo un viernes y el martes empieza a trabajar.
@@ -14,7 +19,7 @@ Una campaña nueva que reemplaza a El Desvío. Cinco días en la estación de El
 
 ## Jugar en Windows
 
-1. [Descargá la versión 4.0.0 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.0.0-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
+1. [Descargá la versión 4.0.1 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.0.1-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
 2. Hacé clic derecho en el ZIP y elegí **Extraer todo**. Abrí la carpeta extraída y ejecutá **El Desvío.exe**. El ejecutable y la carpeta de guardado conservan sus nombres de siempre.
 3. Elegí **Empezar** para una partida nueva o **Continuar Ahora no** para retomar. Empezar de nuevo reemplaza la partida anterior.
 

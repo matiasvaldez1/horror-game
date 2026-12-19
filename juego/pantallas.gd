@@ -577,7 +577,7 @@ func dialogo(
 	# Un velo que sube desde las barras de cine: la escena se sigue viendo arriba del texto.
 	velo = TextureRect.new()
 	velo.texture = degrade(
-		[Color(NOCHE, 0), Color(NOCHE, .62), Color(NOCHE, .84), Color(NOCHE, .94)], [0.0, .26, .55, 1.0], true
+		[Color(NOCHE, 0), Color(NOCHE, .3), Color(NOCHE, .52), Color(NOCHE, .66)], [0.0, .3, .6, 1.0], true
 	)
 	velo.stretch_mode = TextureRect.STRETCH_SCALE
 	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -712,7 +712,7 @@ func acomodar():
 	teclas.position = Vector2(x + ancho - pie, y + 2)
 	teclas.size = Vector2(pie, nombre)
 	# El velo empieza bastante más arriba del nombre para que el borde no se note.
-	velo.position = Vector2(0, y - 110)
+	velo.position = Vector2(0, y - 80)
 	velo.size = Vector2(1152, 648 - velo.position.y)
 
 

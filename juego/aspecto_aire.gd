@@ -45,7 +45,7 @@ uniform vec2 foco_desde = vec2(0.8, 1.7);
 uniform vec4 foco_en = vec4(0.0, 0.0, -0.6, 0.0);
 uniform float ver = 0.0;
 // Cuánto oscurece la oclusión media de las muestras (un rincón cerrado da alrededor de 0,3).
-const float GANANCIA = 2.5;
+const float GANANCIA = 1.35;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
@@ -114,7 +114,7 @@ void fragment() {
 			sabido += peso * (q.z > 0.0 ? cerca : 1.0);
 			todo += peso;
 		}
-		sombra = clamp(cierra / max(sabido, todo * 0.4) * GANANCIA * oclusion, 0.0, 0.6) * (1.0 - smoothstep(14.0, 30.0, lejos));
+		sombra = clamp(cierra / max(sabido, todo * 0.4) * GANANCIA * oclusion, 0.0, 0.34) * (1.0 - smoothstep(14.0, 30.0, lejos));
 	}
 	vec3 ojo = INV_VIEW_MATRIX[3].xyz;
 	vec3 mundo = (INV_VIEW_MATRIX * vec4(p, 1.0)).xyz;
@@ -125,25 +125,25 @@ void fragment() {
 		vec2 donde = mundo.xz * 0.11 + mundo.y * vec2(0.37, 0.23);
 		float mancha = smoothstep(0.35, 0.8, texture(manto, donde).r);
 		float fina = smoothstep(0.4, 0.9, texture(manto, donde * 5.3 + 0.31).r) * (1.0 - smoothstep(7.0, 15.0, lejos));
-		sucio = mancha * 0.085 + fina * 0.055;
+		sucio = mancha * 0.05 + fina * 0.03;
 		if (lejos < 13.0) {
 			// Chorreaduras, solo en lo que está parado. La normal sale de la profundidad y de lejos
 			// no es de fiar: por eso van solo cerca.
 			vec3 n = normalize(cross(dFdx(p), dFdy(p)));
 			float pared = 1.0 - smoothstep(0.3, 0.6, abs((INV_VIEW_MATRIX * vec4(n, 0.0)).y));
 			float chorreo = smoothstep(0.58, 0.9, texture(manto, vec2((mundo.x + mundo.z) * 0.9, mundo.y * 0.045)).r);
-			sucio += pared * chorreo * 0.09 * (1.0 - smoothstep(9.0, 13.0, lejos));
+			sucio += pared * chorreo * 0.05 * (1.0 - smoothstep(9.0, 13.0, lejos));
 		}
 		// El zócalo: lo que salpica el trapo y la lluvia contra la base de cualquier cosa parada. El
 		// piso mismo queda afuera por su altura, sin preguntarle la normal. Afuera va apenas: el pasto
 		// y los yuyos del borde del playón quedarían hechos bultos negros.
 		float alto = mundo.y - cuarto.x;
-		sucio += smoothstep(0.012, 0.05, alto) * exp(-max(alto, 0.0) / mix(0.1, 0.2, mancha)) * mix(0.13, 0.34, cuarto.z);
+		sucio += smoothstep(0.012, 0.05, alto) * exp(-max(alto, 0.0) / mix(0.1, 0.2, mancha)) * mix(0.13, 0.1, cuarto.z);
 		// Bajo el cielorraso la luz de los tubos no llega: la pared se cierra hacia arriba.
 		float arriba = smoothstep(cuarto.y - 0.75, cuarto.y - 0.06, mundo.y) * (1.0 - smoothstep(cuarto.y - 0.05, cuarto.y - 0.015, mundo.y));
-		sucio += cuarto.z * arriba * 0.24;
-		// Lo que se tiene en la mano no se ensucia.
-		sucio *= mugre * smoothstep(0.85, 1.25, lejos) * (1.0 - smoothstep(22.0, 34.0, lejos));
+		sucio += cuarto.z * arriba * 0.07;
+		// Adentro de la estación Sergio limpia: la mugre va a un tercio. Lo que se tiene en la mano no se ensucia.
+		sucio *= mugre * mix(1.0, 0.33, cuarto.z) * smoothstep(0.85, 1.25, lejos) * (1.0 - smoothstep(22.0, 34.0, lejos));
 	}
 	float velo = 0.0;
 	if (bruma > 0.0) {

@@ -4,6 +4,7 @@ extends SceneTree
 ##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy
 ##     --fixed-fps 30 --script res://medicion/capturas_aspecto.gd -- --salida <carpeta>
 ##     [--aspecto Sobrio|Cinta|Consola] [--sin-aspecto] [--calidad Alta|Media|Baja] [--solo shop] [--menu]
+##     [--sin-presentar]  (dibuja aunque la ventana quede tapada)
 ##     [--solo-velo]  (lo que el velo le saca a la imagen, en gris: oclusión, mugre, bruma y fondo)
 ## Guarda <salida>/<vista>.png con la ventana del juego (1152x648) tal como sale, sin el HUD: el filtro
 ## final trabaja a la resolución de la ventana, así que no alcanza con la vista 3D.
@@ -20,7 +21,11 @@ const NOCHE := [
 	["5_campo_noche", Vector3(-9, 1.65, -27), Vector3(-30, 2.4, -60)],
 ]
 const ATARDECER := [["3_playon_atardecer", Vector3(-6.2, 1.65, -15.5), Vector3(1.5, 2.2, -7)]]
-const TARDE := [["4_calle_tarde", Vector3(50, 1.65, 95), Vector3(51, 1.8, 60)]]
+const TARDE := [
+	["4_calle_tarde", Vector3(50, 1.65, 95), Vector3(51, 1.8, 60)],
+	["8_shop_tarde", Vector3(-4.2, 1.7, 3.4), Vector3(1.5, 1.1, -1.5)],
+	["9_shop_fondo_tarde", Vector3(4.3, 1.6, 2.2), Vector3(-4, 1.15, 1.6)],
+]
 ## Mariana parada bajo la marquesina y Nico a dos metros.
 const PERSONA := Vector3(-1.6, 0, -8.2)
 
@@ -37,6 +42,10 @@ func _initialize():
 	if not salida.is_absolute_path():
 		salida = ProjectSettings.globalize_path("res://").path_join(salida).simplify_path()
 	DirAccess.make_dir_recursive_absolute(salida)
+	# Con la ventana tapada macOS no deja dibujar: --sin-presentar dibuja igual, sin mostrarlo.
+	if "--sin-presentar" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		RenderingServer.render_loop_enabled = false
+		process_frame.connect(func(): RenderingServer.force_draw(false))
 	# Las preferencias del jugador no se mezclan con las capturas.
 	set_meta(&"tn_archivo_ajustes", "user://capturas_aspecto_%d.cfg" % OS.get_process_id())
 	call_deferred("ejecutar")

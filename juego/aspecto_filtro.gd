@@ -59,7 +59,7 @@ float luz(vec3 c) {
 // La noche pide contraste: lo que no alumbra ninguna luz baja, y el charco de luz queda donde estaba.
 vec3 curva(vec3 c) {
 	float y = luz(c);
-	return c * mix(1.0, mix(0.88, 1.0, smoothstep(0.0, 0.4, y)), contraste);
+	return c * mix(1.0, mix(0.95, 1.0, smoothstep(0.0, 0.4, y)), contraste);
 }
 
 // Cada fuente con su color. De noche todo tiende al mismo verde petróleo: acá el tubo del shop (más
