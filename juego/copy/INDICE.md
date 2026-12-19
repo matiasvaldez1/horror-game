@@ -22,57 +22,57 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### 19:30 · Llegada (`sab_turno`)
 
-- [`sabado.objetivo.tito`](textos.md#L66) · [dia_sabado.gd L477](../../juego/dia_sabado.gd#L477)
-- [`sabado.objetivo.tito_detalle`](textos.md#L69) · [dia_sabado.gd L502](../../juego/dia_sabado.gd#L502)
-- [`sabado.objetivo.nota`](textos.md#L72) · [dia_sabado.gd L479](../../juego/dia_sabado.gd#L479)
-- [`sabado.objetivo.nota_detalle`](textos.md#L75) · [dia_sabado.gd L504](../../juego/dia_sabado.gd#L504)
-- [`sabado.objetivo.sms`](textos.md#L78) · [dia_sabado.gd L481](../../juego/dia_sabado.gd#L481)
-- [`sabado.objetivo.sms_detalle`](textos.md#L81) · [dia_sabado.gd L506](../../juego/dia_sabado.gd#L506)
-- [`sabado.objetivo.familia`](textos.md#L84) · [dia_sabado.gd L483](../../juego/dia_sabado.gd#L483)
-- [`sabado.objetivo.familia_detalle`](textos.md#L87) · [dia_sabado.gd L508](../../juego/dia_sabado.gd#L508)
-- [`sabado.objetivo.calla`](textos.md#L90) · [dia_sabado.gd L485](../../juego/dia_sabado.gd#L485)
-- [`sabado.objetivo.calla_detalle`](textos.md#L93) · [dia_sabado.gd L510](../../juego/dia_sabado.gd#L510)
-- [`sabado.tito_gomas`](textos.md#L96) · [dia_sabado.gd L561](../../juego/dia_sabado.gd#L561), [dia_sabado.gd L649](../../juego/dia_sabado.gd#L649)
-- [`sabado.tito_debes`](textos.md#L101) · [dia_sabado.gd L581](../../juego/dia_sabado.gd#L581)
-- [`sabado.tito_lunes`](textos.md#L104) · [dia_sabado.gd L649](../../juego/dia_sabado.gd#L649)
-- [`sabado.nico_calla`](textos.md#L108) · [dia_sabado.gd L561](../../juego/dia_sabado.gd#L561), [dia_sabado.gd L581](../../juego/dia_sabado.gd#L581), [dia_sabado.gd L597](../../juego/dia_sabado.gd#L597), [dia_sabado.gd L607](../../juego/dia_sabado.gd#L607), [dia_sabado.gd L609](../../juego/dia_sabado.gd#L609), [finales.gd L167](../../juego/finales.gd#L167)
-- [`sabado.accion.nota`](textos.md#L112) · [dia_sabado.gd L122](../../juego/dia_sabado.gd#L122), [dia_sabado.gd L535](../../juego/dia_sabado.gd#L535)
-- [`sabado.nota_sergio`](textos.md#L115) · [dia_sabado.gd L554](../../juego/dia_sabado.gd#L554)
-- [`sabado.nota_sergio_volante`](textos.md#L126) · [dia_sabado.gd L552](../../juego/dia_sabado.gd#L552)
+- [`sabado.objetivo.tito`](textos.md#L66) · [dia_sabado.gd L489](../../juego/dia_sabado.gd#L489)
+- [`sabado.objetivo.tito_detalle`](textos.md#L69) · [dia_sabado.gd L514](../../juego/dia_sabado.gd#L514)
+- [`sabado.objetivo.nota`](textos.md#L72) · [dia_sabado.gd L491](../../juego/dia_sabado.gd#L491)
+- [`sabado.objetivo.nota_detalle`](textos.md#L75) · [dia_sabado.gd L516](../../juego/dia_sabado.gd#L516)
+- [`sabado.objetivo.sms`](textos.md#L78) · [dia_sabado.gd L493](../../juego/dia_sabado.gd#L493)
+- [`sabado.objetivo.sms_detalle`](textos.md#L81) · [dia_sabado.gd L518](../../juego/dia_sabado.gd#L518)
+- [`sabado.objetivo.familia`](textos.md#L84) · [dia_sabado.gd L495](../../juego/dia_sabado.gd#L495)
+- [`sabado.objetivo.familia_detalle`](textos.md#L87) · [dia_sabado.gd L520](../../juego/dia_sabado.gd#L520)
+- [`sabado.objetivo.calla`](textos.md#L90) · [dia_sabado.gd L497](../../juego/dia_sabado.gd#L497)
+- [`sabado.objetivo.calla_detalle`](textos.md#L93) · [dia_sabado.gd L522](../../juego/dia_sabado.gd#L522)
+- [`sabado.tito_gomas`](textos.md#L96) · [dia_sabado.gd L573](../../juego/dia_sabado.gd#L573), [dia_sabado.gd L661](../../juego/dia_sabado.gd#L661)
+- [`sabado.tito_debes`](textos.md#L101) · [dia_sabado.gd L593](../../juego/dia_sabado.gd#L593)
+- [`sabado.tito_lunes`](textos.md#L104) · [dia_sabado.gd L661](../../juego/dia_sabado.gd#L661)
+- [`sabado.nico_calla`](textos.md#L108) · [dia_sabado.gd L573](../../juego/dia_sabado.gd#L573), [dia_sabado.gd L593](../../juego/dia_sabado.gd#L593), [dia_sabado.gd L609](../../juego/dia_sabado.gd#L609), [dia_sabado.gd L619](../../juego/dia_sabado.gd#L619), [dia_sabado.gd L621](../../juego/dia_sabado.gd#L621), [finales.gd L167](../../juego/finales.gd#L167)
+- [`sabado.accion.nota`](textos.md#L112) · [dia_sabado.gd L123](../../juego/dia_sabado.gd#L123), [dia_sabado.gd L547](../../juego/dia_sabado.gd#L547)
+- [`sabado.nota_sergio`](textos.md#L115) · [dia_sabado.gd L566](../../juego/dia_sabado.gd#L566)
+- [`sabado.nota_sergio_volante`](textos.md#L126) · [dia_sabado.gd L564](../../juego/dia_sabado.gd#L564)
 - [`sms.mama_sabado`](textos.md#L130) · [bandeja_datos.gd L38](../../juego/bandeja_datos.gd#L38)
 - [`sms.mama_sabado_r_no`](textos.md#L134) · [bandeja_datos.gd L38](../../juego/bandeja_datos.gd#L38)
 - [`sms.mama_sabado_no`](textos.md#L137) · [bandeja_datos.gd L39](../../juego/bandeja_datos.gd#L39)
-- [`sabado.accion.despachar`](textos.md#L141) · [dia_sabado.gd L540](../../juego/dia_sabado.gd#L540)
+- [`sabado.accion.despachar`](textos.md#L141) · [dia_sabado.gd L552](../../juego/dia_sabado.gd#L552)
 
 ### 21:15 · El apagón (`sab_apagon`)
 
-- [`sabado.objetivo.apagon`](textos.md#L147) · [dia_sabado.gd L487](../../juego/dia_sabado.gd#L487)
-- [`sabado.objetivo.apagon_detalle`](textos.md#L150) · [dia_sabado.gd L512](../../juego/dia_sabado.gd#L512)
-- [`sabado.objetivo.irma`](textos.md#L153) · [dia_sabado.gd L489](../../juego/dia_sabado.gd#L489)
-- [`sabado.objetivo.irma_detalle`](textos.md#L156) · [dia_sabado.gd L514](../../juego/dia_sabado.gd#L514)
-- [`sabado.objetivo.generador`](textos.md#L159) · [dia_sabado.gd L491](../../juego/dia_sabado.gd#L491)
-- [`sabado.objetivo.generador_detalle`](textos.md#L162) · [dia_sabado.gd L516](../../juego/dia_sabado.gd#L516)
-- [`sabado.objetivo.fijo`](textos.md#L165) · [dia_sabado.gd L493](../../juego/dia_sabado.gd#L493)
-- [`sabado.objetivo.fijo_detalle`](textos.md#L168) · [dia_sabado.gd L518](../../juego/dia_sabado.gd#L518)
-- [`sabado.objetivo.cruza`](textos.md#L171) · [dia_sabado.gd L494](../../juego/dia_sabado.gd#L494)
-- [`sabado.objetivo.cruza_detalle`](textos.md#L174) · [dia_sabado.gd L519](../../juego/dia_sabado.gd#L519)
-- [`sabado.irma_apagon`](textos.md#L177) · [dia_sabado.gd L287](../../juego/dia_sabado.gd#L287)
-- [`sabado.accion.fijo`](textos.md#L182) · [dia_sabado.gd L543](../../juego/dia_sabado.gd#L543)
-- [`sabado.fijo_nombre`](textos.md#L186) · [dia_sabado.gd L631](../../juego/dia_sabado.gd#L631)
-- [`sabado.fijo_julian`](textos.md#L190) · [dia_sabado.gd L597](../../juego/dia_sabado.gd#L597)
-- [`sabado.fijo_julian_dos`](textos.md#L196) · [dia_sabado.gd L601](../../juego/dia_sabado.gd#L601)
-- [`sabado.fijo_op_no_se`](textos.md#L200) · [dia_sabado.gd L602](../../juego/dia_sabado.gd#L602)
-- [`sabado.fijo_op_andate`](textos.md#L203) · [dia_sabado.gd L602](../../juego/dia_sabado.gd#L602)
-- [`sabado.fijo_op_colgar`](textos.md#L206) · [dia_sabado.gd L602](../../juego/dia_sabado.gd#L602)
-- [`sabado.fijo_resp_no_se`](textos.md#L210) · [dia_sabado.gd L607](../../juego/dia_sabado.gd#L607)
-- [`sabado.fijo_resp_andate`](textos.md#L213) · [dia_sabado.gd L609](../../juego/dia_sabado.gd#L609)
+- [`sabado.objetivo.apagon`](textos.md#L147) · [dia_sabado.gd L499](../../juego/dia_sabado.gd#L499)
+- [`sabado.objetivo.apagon_detalle`](textos.md#L150) · [dia_sabado.gd L524](../../juego/dia_sabado.gd#L524)
+- [`sabado.objetivo.irma`](textos.md#L153) · [dia_sabado.gd L501](../../juego/dia_sabado.gd#L501)
+- [`sabado.objetivo.irma_detalle`](textos.md#L156) · [dia_sabado.gd L526](../../juego/dia_sabado.gd#L526)
+- [`sabado.objetivo.generador`](textos.md#L159) · [dia_sabado.gd L503](../../juego/dia_sabado.gd#L503)
+- [`sabado.objetivo.generador_detalle`](textos.md#L162) · [dia_sabado.gd L528](../../juego/dia_sabado.gd#L528)
+- [`sabado.objetivo.fijo`](textos.md#L165) · [dia_sabado.gd L505](../../juego/dia_sabado.gd#L505)
+- [`sabado.objetivo.fijo_detalle`](textos.md#L168) · [dia_sabado.gd L530](../../juego/dia_sabado.gd#L530)
+- [`sabado.objetivo.cruza`](textos.md#L171) · [dia_sabado.gd L506](../../juego/dia_sabado.gd#L506)
+- [`sabado.objetivo.cruza_detalle`](textos.md#L174) · [dia_sabado.gd L531](../../juego/dia_sabado.gd#L531)
+- [`sabado.irma_apagon`](textos.md#L177) · [dia_sabado.gd L388](../../juego/dia_sabado.gd#L388)
+- [`sabado.accion.fijo`](textos.md#L182) · [dia_sabado.gd L555](../../juego/dia_sabado.gd#L555)
+- [`sabado.fijo_nombre`](textos.md#L186) · [dia_sabado.gd L643](../../juego/dia_sabado.gd#L643)
+- [`sabado.fijo_julian`](textos.md#L190) · [dia_sabado.gd L609](../../juego/dia_sabado.gd#L609)
+- [`sabado.fijo_julian_dos`](textos.md#L196) · [dia_sabado.gd L613](../../juego/dia_sabado.gd#L613)
+- [`sabado.fijo_op_no_se`](textos.md#L200) · [dia_sabado.gd L614](../../juego/dia_sabado.gd#L614)
+- [`sabado.fijo_op_andate`](textos.md#L203) · [dia_sabado.gd L614](../../juego/dia_sabado.gd#L614)
+- [`sabado.fijo_op_colgar`](textos.md#L206) · [dia_sabado.gd L614](../../juego/dia_sabado.gd#L614)
+- [`sabado.fijo_resp_no_se`](textos.md#L210) · [dia_sabado.gd L619](../../juego/dia_sabado.gd#L619)
+- [`sabado.fijo_resp_andate`](textos.md#L213) · [dia_sabado.gd L621](../../juego/dia_sabado.gd#L621)
 
 ### La persecución · lo que piensa Nico
 
-- [`sabado.nico_gancho`](textos.md#L220) · [dia_sabado.gd L529](../../juego/dia_sabado.gd#L529), [dia_sabado.gd L745](../../juego/dia_sabado.gd#L745), [dia_sabado.gd L793](../../juego/dia_sabado.gd#L793)
-- [`sabado.nico_luz_puerta`](textos.md#L223) · [dia_sabado.gd L528](../../juego/dia_sabado.gd#L528), [dia_sabado.gd L798](../../juego/dia_sabado.gd#L798)
-- [`sabado.nico_tranquera`](textos.md#L226) · [dia_sabado.gd L528](../../juego/dia_sabado.gd#L528), [dia_sabado.gd L796](../../juego/dia_sabado.gd#L796)
-- [`sabado.nico_despues`](textos.md#L229) · [dia_sabado.gd L526](../../juego/dia_sabado.gd#L526), [dia_sabado.gd L788](../../juego/dia_sabado.gd#L788)
+- [`sabado.nico_gancho`](textos.md#L220) · [dia_sabado.gd L541](../../juego/dia_sabado.gd#L541), [dia_sabado.gd L756](../../juego/dia_sabado.gd#L756), [dia_sabado.gd L804](../../juego/dia_sabado.gd#L804)
+- [`sabado.nico_luz_puerta`](textos.md#L223) · [dia_sabado.gd L540](../../juego/dia_sabado.gd#L540), [dia_sabado.gd L809](../../juego/dia_sabado.gd#L809)
+- [`sabado.nico_tranquera`](textos.md#L226) · [dia_sabado.gd L540](../../juego/dia_sabado.gd#L540), [dia_sabado.gd L807](../../juego/dia_sabado.gd#L807)
+- [`sabado.nico_despues`](textos.md#L229) · [dia_sabado.gd L538](../../juego/dia_sabado.gd#L538), [dia_sabado.gd L799](../../juego/dia_sabado.gd#L799)
 
 ### La captura (`sab_tajamar`, paso `captura`; la elección, en `sab_final`)
 
@@ -174,8 +174,8 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`final.e_epilogo_mensajes_memoria`](textos.md#L532) · [finales.gd L974](../../juego/finales.gd#L974)
 - [`final.e_epilogo_voz`](textos.md#L536) · [finales.gd L976](../../juego/finales.gd#L976)
 - [`final.e_epilogo_ley`](textos.md#L540) · [finales.gd L977](../../juego/finales.gd#L977)
-- [`final.e_nombre`](textos.md#L543) · [finales.gd L1005](../../juego/finales.gd#L1005)
-- [`final.e_frase`](textos.md#L546) · [finales.gd L1005](../../juego/finales.gd#L1005)
+- [`final.e_nombre`](textos.md#L543) · [finales.gd L1007](../../juego/finales.gd#L1007)
+- [`final.e_frase`](textos.md#L546) · [finales.gd L1007](../../juego/finales.gd#L1007)
 
 ### HUIR
 
@@ -189,8 +189,8 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`final.h_tarjeta_monte`](textos.md#L575) · [finales.gd L963](../../juego/finales.gd#L963)
 - [`final.h_tarjeta_perro`](textos.md#L578) · [finales.gd L964](../../juego/finales.gd#L964)
 - [`final.h_tarjeta_camila`](textos.md#L581) · [finales.gd L965](../../juego/finales.gd#L965)
-- [`final.h_nombre`](textos.md#L584) · [finales.gd L1001](../../juego/finales.gd#L1001)
-- [`final.h_frase`](textos.md#L587) · [finales.gd L1001](../../juego/finales.gd#L1001)
+- [`final.h_nombre`](textos.md#L584) · [finales.gd L1003](../../juego/finales.gd#L1003)
+- [`final.h_frase`](textos.md#L587) · [finales.gd L1003](../../juego/finales.gd#L1003)
 
 ## Cierres de día
 
@@ -480,7 +480,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Tito a la salida del club
 
-- [`tito.nombre`](textos.md#L1362) · [calle.gd L107](../../juego/calle.gd#L107), [dia_sabado.gd L561](../../juego/dia_sabado.gd#L561), [dia_sabado.gd L581](../../juego/dia_sabado.gd#L581), [rutinas.gd L431](../../juego/rutinas.gd#L431)
+- [`tito.nombre`](textos.md#L1362) · [calle.gd L107](../../juego/calle.gd#L107), [dia_sabado.gd L573](../../juego/dia_sabado.gd#L573), [dia_sabado.gd L593](../../juego/dia_sabado.gd#L593), [rutinas.gd L431](../../juego/rutinas.gd#L431)
 - [`tito.saludo`](textos.md#L1365) · [calle.gd L108](../../juego/calle.gd#L108)
 - [`tito.reencuentro`](textos.md#L1369) · [calle.gd L109](../../juego/calle.gd#L109)
 - [`tito.pregunta_llamada`](textos.md#L1372) · [calle.gd L110](../../juego/calle.gd#L110)
@@ -1498,7 +1498,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`interfaz.dialogo.teclas`](textos.md#L4287) · [pantallas.gd L617](../../juego/pantallas.gd#L617)
 - [`interfaz.dialogo.seguir`](textos.md#L4290) · [pantallas.gd L617](../../juego/pantallas.gd#L617)
 - [`visita.correrse`](textos.md#L4293) · [desvio_actores.gd L365](../../juego/desvio_actores.gd#L365)
-- [`accion.hablar`](textos.md#L4296) · [dia_sabado.gd L537](../../juego/dia_sabado.gd#L537), [dias.gd L442](../../juego/dias.gd#L442)
+- [`accion.hablar`](textos.md#L4296) · [dia_sabado.gd L549](../../juego/dia_sabado.gd#L549), [dias.gd L442](../../juego/dias.gd#L442)
 
 ### Ayudas de pantalla y subtítulos de sonido
 
@@ -1740,8 +1740,8 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Pantalla de cierre
 
-- [`final.volver_titulo`](textos.md#L5014) · [dias.gd L313](../../juego/dias.gd#L313), [finales.gd L1001](../../juego/finales.gd#L1001), [finales.gd L1005](../../juego/finales.gd#L1005)
-- [`final.salir`](textos.md#L5017) · [dias.gd L313](../../juego/dias.gd#L313), [finales.gd L1001](../../juego/finales.gd#L1001), [finales.gd L1005](../../juego/finales.gd#L1005)
+- [`final.volver_titulo`](textos.md#L5014) · [dias.gd L313](../../juego/dias.gd#L313), [finales.gd L1003](../../juego/finales.gd#L1003), [finales.gd L1007](../../juego/finales.gd#L1007)
+- [`final.salir`](textos.md#L5017) · [dias.gd L313](../../juego/dias.gd#L313), [finales.gd L1003](../../juego/finales.gd#L1003), [finales.gd L1007](../../juego/finales.gd#L1007)
 - [`final.diario.regional`](textos.md#L5020) · [pantallas.gd L914](../../juego/pantallas.gd#L914)
 - [`final.diario.fecha`](textos.md#L5023) · [pantallas.gd L915](../../juego/pantallas.gd#L915)
 - [`final.diario.policiales_ruta`](textos.md#L5026) · [pantallas.gd L918](../../juego/pantallas.gd#L918)

@@ -92,6 +92,7 @@ var _despacho := -1.0
 var _se_va := false
 var _calla_t := -1.0
 var _cruza_t := -1.0
+var _grita := false
 var _foco_cruza := false
 var _sin_avanzar := 0.0
 var _empujones := {}
@@ -228,8 +229,9 @@ func _entrar_arena(i: int):
 		p.recoger_foco()
 	if i > 1:
 		d.datos.sab_revelada = true
-	_limpiar_hud = true
 	p.empezar(i)
+	# Sin objetivo en pantalla: lo que ponga el director al entrar se va en el primer paso.
+	_limpiar_hud = true
 
 
 ## La mochila va al armario: la guarda quien juega al abrirlo o, si no, queda guardada cuando se corta la luz.
@@ -284,7 +286,7 @@ func paso(id: String):
 			if j.get("musica"):
 				j.musica.pieza("corte_luz")
 		"irma":
-			_voz(Rutinas.IRMA, Copy.t("sabado.irma_apagon"), 7.0)
+			_grita = true
 		"fijo":
 			if j.get("musica"):
 				j.musica.callar(1.5)
@@ -381,6 +383,13 @@ func _turno(dt: float):
 
 
 func _apagon(dt: float):
+	if _grita and d.paso == "irma" and _t >= .8:
+		_grita = false
+		_voz(Rutinas.IRMA, Copy.t("sabado.irma_apagon"), 7.0)
+	if d.paso == "fijo" and _cruza_t < 0.0 and _t > 1.0 and d.llamadas.sonando == "" and j.ui.modo == "":
+		# Todavía no sonó en esta partida (un salto la cortó): suena.
+		if d.llamadas.estado("fijo_sabado") == "":
+			d.llamadas.llamar("fijo_sabado")
 	if d.paso == "fijo" and _cruza_t > 0.0:
 		_cruza_t -= dt
 		if _cruza_t <= 0.0:
@@ -437,7 +446,10 @@ func _tiron(_n: int, arranco: bool):
 
 func resolver():
 	if d.fase == "sab_turno" and d.paso == "tito":
+		super()
+		# Lo de las gomas lo dice igual, yéndose.
 		_tito_se_va(true)
+		return
 	if d.fase == "sab_apagon" and d.paso == "cruza":
 		_a_la_estacion()
 		if j.direccion.instantaneo() or j.prueba:
@@ -581,9 +593,9 @@ func responder(nodo: String, i: int) -> bool:
 				"tito_debes", TITO, Copy.t("tito.nombre"), Copy.t("sabado.tito_debes"), [Copy.t("sabado.nico_calla")]
 			)
 		"tito_debes":
-			_tito_se_va(false)
 			if d.fase == "sab_turno" and d.paso == "tito":
 				avanzar_paso()
+			_tito_se_va(false)
 		"sms:mama_sabado":
 			# No puntúa. Ella ya está en la terminal.
 			d.datos.sab_madre = "no"
@@ -675,7 +687,6 @@ func _arena(i: int):
 		return
 	# Sin objetivo en pantalla.
 	j.hud.aviso("")
-	_limpiar_hud = false
 	_sin_avanzar = 0.0
 	_armario = 0
 	if is_instance_valid(_zona_tranquera):
