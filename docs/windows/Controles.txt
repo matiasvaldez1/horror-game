@@ -29,22 +29,19 @@ CONTROLES
                             azul del depósito. Las ventas van a la planilla roja
   En el monitor ........... flechas o rueda para cambiar de toma
                             R alterna entre la cinta y el vivo. E cierra
-  M o F6 .................. abrir y cerrar el croquis de El Tala en El desvío
+  M o F6 .................. abrir y cerrar el croquis de El Tala
   Esc ..................... pausa (créditos en Más opciones)
   F11 ..................... pantalla completa
 
 En Ajustes hay brillo, sensibilidad, campo visual, balanceo de la cámara,
 líneas de TV, tamaño de letra, guías del turno, volumen por canal y calidad (Alta, Media, Baja).
 
-PARA UBICARTE EN EL DESVÍO
+PARA UBICARTE EN AHORA NO
 
-  En la historia, cuando termina la introducción, C abre el celular.
-  Si se abre otro mensaje, usá ← para volver a la bandeja. Buscá el de
-  Mamá de las 10:37. Con E podés leerlo y elegir qué responder.
-
-  Tab abre Pendientes. Pasá a Personal con → para leer lo que escribe Nico.
-  El mapa (M) marca los puestos y la granja antes del cruce. La FM está
-  frente a la plaza. Hay gente que sólo pasa en ciertos momentos del día.
+  Si no sabés qué hacer, Tab abre la libreta en Pendientes. Pasá a
+  Cosas mías con → para leer lo que anota Nico. M abre el croquis de El Tala.
+  C saca el celular: los mensajes se leen y se contestan ahí. Hay gente
+  que sólo pasa en ciertos momentos del día.
 
   En bici, doblá con A y D. Soltá W para dejarla rodar. Con S frenás y,
   si la mantenés después de parar, retrocedés despacio.

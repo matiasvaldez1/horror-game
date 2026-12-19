@@ -27,8 +27,10 @@ def verificar(exe):
             raise SystemExit("Se esperaba un ejecutable Windows x86_64.")
     subprocess.run([sys.executable, str(ROOT / "herramientas/listar_pck.py"),
                     str(exe), "--prohibidos"], check=True)
-    necesarios = {"project.binary", "inicio.tscn.remap", "inicio.gdc", "carga.gdc", "diagnostico.gdc", "turno.tscn.remap", "desvio.gdc",
-                  "copy/textos.md", "afiches/cumple.svg"}
+    necesarios = {"project.binary", "inicio.tscn.remap", "inicio.gdc", "carga.gdc", "diagnostico.gdc", "turno.tscn.remap", "dias.gdc",
+                  "copy/textos.md"}
+    # Los afiches se leen crudos con FileAccess: cada .svg tiene que viajar (importer="keep").
+    necesarios |= {f"afiches/{svg.name}" for svg in (GAME / "afiches").glob("*.svg")}
     faltan = necesarios.difference(listar(exe))
     if faltan:
         raise SystemExit(f"Recursos ausentes en el EXE: {sorted(faltan)}")
@@ -65,8 +67,8 @@ def main():
     args = cli.parse_args()
     destino = args.destino.resolve()
     destino.mkdir(parents=True, exist_ok=True)
-    carpeta = f"MADRUGADA - El Desvío {version}"
-    salida = destino / f"MADRUGADA-El-Desvio-{version}-Windows.zip"
+    carpeta = f"MADRUGADA - Ahora no {version}"
+    salida = destino / f"MADRUGADA-Ahora-no-{version}-Windows.zip"
     with tempfile.TemporaryDirectory(dir=destino) as tmp:
         exe = args.exe
         if args.exportar:

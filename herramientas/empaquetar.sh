@@ -88,8 +88,8 @@ t = t.format(controles=controles, version=version, opinion=opinion, autor=autor,
 open(salida, "w", encoding="utf-8-sig", newline="\r\n").write(t)
 PY
 
-nombre="MADRUGADA-El-Desvio-$version"
-carpeta="MADRUGADA - El Desvío $version"
+nombre="MADRUGADA-Ahora-no-$version"
+carpeta="MADRUGADA - Ahora no $version"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/macOS/$carpeta"
