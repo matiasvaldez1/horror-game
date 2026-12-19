@@ -45,8 +45,15 @@ turno02.cfg.dias desde la PC anterior a la misma carpeta de destino.
 Desde macOS, el origen es ~/Library/Application Support/Godot/app_userdata/Turno Noche/
 Los ajustes de pantalla conviene configurarlos de nuevo en la otra PC.
 
-El juego guarda puntos de reanudación. Al terminar El Desvío se elimina el
-punto de reanudación. Empezar una partida nueva reemplaza la anterior.
+El juego guarda puntos de reanudación al entrar a cada tramo de cada día. Al
+llegar a un final se elimina el punto de reanudación. Empezar una partida
+nueva reemplaza la anterior. Una partida de El Desvío (versiones anteriores a
+la 4.0) es de otra historia: sigue en el disco y no se puede continuar.
+
+LA HISTORIA
+«Ahora no» trata de violencia contra una mujer, acoso, amenazas y una muerte
+violenta. El aviso completo está al empezar. Si vos o alguien cercano vive
+violencia de género, en Argentina la Línea 144 atiende gratis las 24 horas.
 
 SI ENCONTRÁS UN PROBLEMA
 Anotá la versión, la hora del reloj del juego y qué estabas

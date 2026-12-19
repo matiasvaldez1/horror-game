@@ -1,5 +1,7 @@
 # MADRUGADA · Documentación
 
+La campaña de la 4.0 es **«Ahora no»**: cinco días en la estación de El Tala, del martes 14 al sábado 18 de noviembre de 2006. Reemplaza a El Desvío. El ejecutable y la carpeta de guardado conservan sus nombres de siempre.
+
 ## Jugar en Windows
 
 Abrí [distribucion/](../distribucion/), descargá el ZIP para Windows x64 y elegí **Extraer todo**. Ejecutá **El Desvío.exe** desde la carpeta extraída. Para jugar alcanza con el ZIP.
@@ -8,15 +10,17 @@ Abrí [distribucion/](../distribucion/), descargá el ZIP para Windows x64 y ele
 
 ## Probar una escena en modo desarrollo
 
-Importá [juego/project.godot](../juego/project.godot) en Godot 4.6.3 Standard. Presioná **F5** en el editor y **F1** en la ventana del juego. En **Escenas**, elegí el tramo que querés probar. El EXE de jugador no incluye el panel.
+Importá [juego/project.godot](../juego/project.godot) en Godot 4.6.3 Standard. Presioná **F5** en el editor y **F1** en la ventana del juego. En **Escenas**, elegí el día y el paso que querés probar, con un perfil de decisiones ya tomadas. La pestaña **Trama** muestra las seis decisiones y deja forzar un susto, cortar la luz o mover la persecución del sábado. El EXE de jugador no incluye el panel.
 
 ## Editar un diálogo
 
-Al principio de [textos.md](../juego/copy/textos.md) está la guía de estilo: voz de Nico, tonada del pueblo, tratamientos y pausas. `prueba_estilo` vigila lo que se puede medir y el [informe editorial de la 3.0](auditorias/3.0/EDITORIAL.md) explica los criterios. El guion empieza con `prologo.relato_nico` y sigue el reloj del juego. Buscá la hora o el nombre del personaje. Después de los finales están las charlas opcionales del pueblo, las interacciones de la estación, el entorno y la interfaz.
+Al principio de [textos.md](../juego/copy/textos.md) está la guía de estilo: voz de Nico, tonada del pueblo, tratamientos y pausas. `prueba_estilo` vigila lo que se puede medir y el [informe editorial de la 3.0](auditorias/3.0/EDITORIAL.md) explica los criterios. El guion empieza con `prologo.relato_nico` y sigue los cinco días, de martes a sábado, con el reloj del juego; después vienen la persecución, los finales, los cierres de día y el celular. Buscá el día, la hora o el nombre del personaje. Más abajo están las charlas opcionales del pueblo, las interacciones de la estación, el entorno y la interfaz.
+
+Lo que dice, piensa o anota Nico tiene reglas propias (no le miente a quien juega): antes de tocarlo, leé la [revisión de juego limpio](auditorias/4.0/JUEGO-LIMPIO.md).
 
 1. Buscá la frase con **Ctrl + F** en [textos.md](../juego/copy/textos.md). El [índice de textos](../juego/copy/INDICE.md) indica en qué archivos se usa.
 2. Cambiá el texto debajo de la clave, sin tocar la clave ni las variables entre llaves. Guardá en UTF-8.
-3. Desde la carpeta que contiene `juego`, `docs` y `herramientas`, ejecutá `py -3 herramientas/copy.py` en Windows o `python3 herramientas/copy.py` en macOS y Linux.
+3. Desde la carpeta que contiene `juego`, `docs` y `herramientas`, ejecutá `py -3 herramientas/copy.py` en Windows o `python3 herramientas/copy.py` en macOS y Linux. Falla si queda una clave sin definir o sin uso.
 4. Detené la partida y volvé a iniciar con **F5**.
 
 ## Regenerar el EXE y el ZIP
@@ -26,10 +30,10 @@ Seguí la [guía de exportación desde Windows o macOS](windows/Desarrollo.md#re
 ## Código y pruebas
 
 - [Configurar Godot, probar y exportar en Windows](windows/Desarrollo.md)
-- [Arranque](../juego/inicio.gd) · [Montaje de la estación](../juego/turno.gd) · [El Desvío](../juego/desvio.gd) · [Menú, diálogos y reloj](../juego/episodio.gd)
+- [Arranque](../juego/inicio.gd) · [Montaje de la estación](../juego/turno.gd) · [Director de «Ahora no»](../juego/dias.gd) y sus cinco días ([martes](../juego/dia_martes.gd), [miércoles](../juego/dia_miercoles.gd), [jueves](../juego/dia_jueves.gd), [viernes](../juego/dia_viernes.gd), [sábado](../juego/dia_sabado.gd)) · [Finales](../juego/finales.gd) · [Menú, diálogos y reloj](../juego/episodio.gd)
 - [Rendimiento, carga y diagnóstico en Windows](Rendimiento.md)
-- [Pruebas de El Desvío](Pruebas.md) **(spoilers)**
-- 4.0: [línea de base de rendimiento y costo de las linternas](auditorias/4.0/BASE.md) · [persecución en gris, prototipo y veredicto](auditorias/4.0/GRIS.md) **(spoilers)**
+- [Pruebas de «Ahora no»](Pruebas.md) **(spoilers)**
+- 4.0: [guion](diseno/CINCO-DIAS.md) y [plan técnico](diseno/CINCO-DIAS-TECNICO.md) **(spoilers)** · [juego limpio, clave por clave](auditorias/4.0/JUEGO-LIMPIO.md) **(spoilers)** · [línea de base de rendimiento y costo de las linternas](auditorias/4.0/BASE.md) · [persecución en gris, prototipo y veredicto](auditorias/4.0/GRIS.md) **(spoilers)** · mediciones del cierre: [Alta](auditorias/4.0/cierre_alta.csv), [Baja](auditorias/4.0/cierre_baja.csv), tirones en [Alta](auditorias/4.0/cierre_tirones_alta.csv) y en [Baja](auditorias/4.0/cierre_tirones_baja.csv)
 
 ## Sonidos de la 2.8
 
@@ -43,7 +47,7 @@ La portada, la pausa, Ajustes, los créditos, la carga y la presentación del ep
 
 ## Paisaje sonoro de la 3.0
 
-Pájaros (chingolo, hornero, benteveo), cotorras, campana de la capilla, chicos en la plaza, la radio de los vecinos (un cuarteto y una chacarera), camión lejano, hojas, ramas, lechuza, ñacurutú, zorro, perros cimarrones, silbido, aullido, pasos en el ripio, jadeo, respiración y murmullo salen de `python3 herramientas/sonidos30.py` (todo sintetizado, sin grabaciones). [campo_sonoro.gd](../juego/campo_sonoro.gd) decide qué suena según la franja (mañana, tarde, noche, madrugada), el lugar (pueblo, estación, campo), la lluvia, el viento, si Nico está adentro y el tramo de El Desvío (calmo, inquieto, tenso). No arranca nada durante un diálogo o un papel, y lo que suena baja 12 dB.
+Pájaros (chingolo, hornero, benteveo), cotorras, campana de la capilla, chicos en la plaza, la radio de los vecinos (un cuarteto y una chacarera), camión lejano, hojas, ramas, lechuza, ñacurutú, zorro, perros cimarrones, silbido, aullido, pasos en el ripio, jadeo, respiración y murmullo salen de `python3 herramientas/sonidos30.py` (todo sintetizado, sin grabaciones). [campo_sonoro.gd](../juego/campo_sonoro.gd) decide qué suena según la franja (mañana, tarde, noche, madrugada), el lugar (pueblo, estación, campo), la lluvia, el viento, si Nico está adentro y el tramo de la campaña (calmo, inquieto, tenso: la columna `sonido` de `tramos.gd`). No arranca nada durante un diálogo o un papel, y lo que suena baja 12 dB.
 
 El aullido suena desde la primera noche y pesa más cuando la noche se carga. En Córdoba no hay lobos: el rótulo no dice qué es y nunca se ve.
 
@@ -86,6 +90,6 @@ Prueba: `python3 herramientas/verificar_demo.py --solo prueba_caserio` (con vent
 
 ## Ambientación
 
-[Nico](diseno/NICO.md) · [Guion de la 3.0](diseno/GUION-3.0.md) **(spoilers)** · [Menús](diseno/UI-3.0.md) · [Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)
+[Guion de «Ahora no»](diseno/CINCO-DIAS.md) **(spoilers)** · [Música de la 4.0](diseno/MUSICA-4.0.md) · [El Nokio](diseno/NOKIO-ASPECTO.md) · [Nico](diseno/NICO.md) · [Guion de la 3.0](diseno/GUION-3.0.md) **(spoilers, campaña anterior)** · [Menús](diseno/UI-3.0.md) · [Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)
 
 [Volver al README principal](../README.md)

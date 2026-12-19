@@ -43,6 +43,8 @@ El primer recorrido admite `--media` o `--baja`. Quitá `--sin-presentar` para p
 
 `medir_tirones.gd` entra como el jugador (Empezar con su carga), salta las 21 etapas (`--pasadas 2` repite la vuelta: lo que en la segunda ya no tira era compilación), arma la tormenta, tira relámpagos y recorre de noche en bici con el faro desde el playón hasta la cabina y el remís. Para cada momento parte el peor cuadro con las señales del servidor: `juego` (scripts, animación, partículas de CPU), `dibujo` (ahí compila Compatibility y se suben mallas) y `resto` (física y presentación). `--sin-empezar` mide como las versiones anteriores, saltando desde la portada. Los monitores de Performance llegan con un segundo de atraso y Compatibility no informa compilaciones: no sirven para partir un tirón.
 
+Desde la 4.0 las dos mediciones pasan la apertura del martes con la tecla antes de barrer nada, y declaran la corrida inválida si la cámara que dibuja no es la de Nico (ver «Resultados locales de la 4.0»). `medir_rendimiento.gd` abre además cada día por el director, como en una partida, y `medir_tirones.gd` sale con 1 si un momento pasa los 60 ms.
+
 Desde la 3.0, `medir_rendimiento.gd` también pasa por Empezar antes de las etapas y antes del salto de las 03:12. Hasta la 2.9.0 saltaba desde la portada o desde Explorar y medía el armado del desvío y su precalentado, que en el juego quedan detrás de la pantalla de carga. La carga de Empezar se anota aparte (`empezar`), fuera del presupuesto.
 
 ## Reglas para sumar contenido sin romper el presupuesto
@@ -60,6 +62,60 @@ El pueblo crece en cada tanda. Estas reglas mantienen el presupuesto (ningún cu
 9. **Sierras y fondos lejanos.** Las sierras de Comechingones están pintadas en el cielo (`CIELO` de `desvio_luz.gd`): cero llamadas de dibujo, nada que compilar aparte del cielo y nunca tapan lo cercano ni se cortan con el `far` de la cámara (135 m en el playón). Debajo del horizonte el mismo cielo pinta campo lejano. Cualquier otro fondo a más de 150 m va así o en una sola malla de franja con material sin luz, `cast_shadow` apagado y dentro del `far`. Nada de colisiones ni de `Label3D` a esa distancia.
 10. **El monte del perímetro** ([caserio.gd](../juego/caserio.gd)) son dos MultiMesh por franja (copas con color por instancia y troncos), sin sombra ni cuerpos: más de mil árboles y matas en 20 llamadas de dibujo. Si se agrega monte, que sea otra franja de `MONTE`, no nodos por árbol.
 11. **Medir antes y después.** `medir_tirones.gd` en Alta y en Baja, y `medir_rendimiento.gd --presupuesto`. Un tirón nuevo que sólo aparece la primera vez es una variante sin precalentar: falta un mirador o un `g.precalentar`.
+
+## Resultados locales de la 4.0 (cierre de «Ahora no»)
+
+Mac M4 Pro, enchufada, con `caffeinate -d`, la ventana a la vista y ningún otro Godot corriendo. Las cuatro corridas salieron con código 0: [cierre_alta.csv](auditorias/4.0/cierre_alta.csv), [cierre_baja.csv](auditorias/4.0/cierre_baja.csv), [cierre_tirones_alta.csv](auditorias/4.0/cierre_tirones_alta.csv) y [cierre_tirones_baja.csv](auditorias/4.0/cierre_tirones_baja.csv). Un cuadro de cada vista de la campaña, tal como se midió, está en [auditorias/4.0/cierre_vistas/](auditorias/4.0/cierre_vistas/). No se midió en Windows ni en un equipo modesto.
+
+**Lo que se encontró midiendo, y cambia cómo leer las mediciones anteriores de la 4.0.**
+
+- **Las etapas se estaban midiendo a ciegas.** La medición entra por Empezar, como quien juega, y desde que el martes tiene su apertura (el relato y el plano fijo de la casa) el primer salto del barrido caía en medio del plano: la cámara de la casa quedaba como la que dibuja y las 81 filas medían un decorado de treinta llamadas. Daban 2 o 3 ms todas. Ahora la apertura se pasa con la tecla y una corrida sin la cámara de Nico sale inválida. Los «peores cuadros de entrada» anotados por los paquetes con `medir_rendimiento.gd` antes de este cierre no valen.
+- **El monitor compilaba con el piso espejado.** En Alta, la primera vez que una cámara de seguridad pedía un cuadro con el reflejo de los charcos puesto congelaba 58 a 61 ms: el viernes, cuando el monitor vuelve de la Cámara 2 al playón. `luces.preparar_vistas()` ahora hace ese cuadro detrás de la carga: quedó en 9 ms.
+- **El primer relámpago de Explorar.** Ese modo no pasa por el director ni por sus ánimos de luz: el primer rayo compilaba en pleno paseo, 150 a 230 ms en la vista que tocara (es el cuadro suelto en `pueblo`, `gomeria` o `campo` que varias corridas anotaron). Explorar ahora lo precalienta detrás de su carga (`cercania.recorrer_rayo`): 2 a 6 ms.
+- **Desde el fondo se dibujaba la estación entera.** Parado en el claro y mirando hacia la estación, 1.218 llamadas de dibujo de cosas que tapa una pared. Con la cámara 24 m al sur, lo que está bajo techo y lo suelto lejano dejan de dibujarse (capas de dibujo, sin tocar `visible`): 566.
+
+**Vistas** (p95 en ms · llamadas de dibujo · peor cuadro en ms). Las de arriba son de Explorar, de noche; las de abajo, de la campaña, cada una sobre su tramo y con las linternas que le tocan.
+
+| Vista | Alta p95 | Alta llamadas | Alta peor | Baja p95 | Baja llamadas | Baja peor | Tope |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `portada` | 4,8 | 1.099 | 5,9 | 4,4 | 1.090 | 5,8 | 12 · 1.100 · 40 |
+| `shop` | 4,5 | 717 | 6,1 | 3,5 | 697 | 5,1 | 10 · 900 · 40 |
+| `gondolas` | 3,7 | 384 | 4,3 | 2,9 | 375 | 3,4 | 10 · 900 · 40 |
+| `playon` | 3,2 | 225 | 3,8 | 2,2 | 146 | 2,7 | 10 · 600 · 40 |
+| `deposito` | 3,3 | 294 | 4,1 | 2,3 | 182 | 2,9 | 10 · 600 · 40 |
+| `bano` | 4,5 | 701 | 5,5 | 3,5 | 693 | 4,3 | 10 · 900 · 40 |
+| `gomeria` | 2,6 | 179 | 3,3 | 2,1 | 168 | 2,6 | 10 · 600 · 40 |
+| `campo` | 2,4 | 63 | 3,5 | 1,8 | 54 | 2,6 | 10 · 600 · 40 |
+| `pueblo` | 2,7 | 147 | 3,5 | 2,0 | 113 | 3,1 | 10 · 600 · 40 |
+| `monitor` | 4,2 | 594 | 17,2 | 3,4 | 545 | 18,6 | 10 · 900 · 40 |
+| `niebla_playon` | 3,3 | 228 | 4,2 | 2,3 | 160 | 3,4 | 10 · 600 · 40 |
+| `corte_shop` | 4,1 | 634 | 4,8 | 3,5 | 618 | 4,4 | 10 · 900 · 40 |
+| `generador` | 2,4 | 75 | 3,4 | 1,8 | 74 | 2,8 | 10 · 600 · 40 |
+| `sendero` | 2,5 | 102 | 3,2 | 2,0 | 96 | 2,5 | 10 · 600 · 40 |
+| `claro` | 4,1 | 566 | 5,6 | 3,1 | 449 | 3,7 | 10 · 600 · 40 |
+| `apagon_shop` | 4,3 | 673 | 5,0 | 3,6 | 657 | 4,1 | 10 · 800 · 40 |
+| `apagon_playon` | 3,3 | 410 | 4,0 | 2,9 | 401 | 3,4 | 10 · 600 · 40 |
+| `apagon_deposito` | 3,5 | 359 | 4,2 | 2,5 | 243 | 3,0 | 10 · 600 · 40 |
+| `tajamar` | 2,5 | 71 | 3,2 | 2,0 | 58 | 2,4 | 10 · 600 · 40 |
+| `tarde_shop` | 6,4 | 1.671 | 9,7 | 3,9 | 702 | 4,9 | sin tope |
+| `tarde_llegada` | 8,5 | 2.118 | 9,7 | 4,9 | 984 | 5,8 | sin tope |
+
+`claro` queda a 34 llamadas del tope en Alta. Las dos de la tarde son nuevas y no tienen tope: todos los días empiezan a las 18:00 con el sol y sus sombras, y en Alta eso es más del doble de llamadas que la misma caja de noche. Es lo más caro de la campaña y nunca se había medido: hay que ponerle tope y bajarlo en la versión que sigue.
+
+**Entradas de tramo y cargas.** Peor cuadro del segundo que sigue a entrar a cada una de las 81 filas del panel, con cada día abierto por el director.
+
+| | Alta | Baja | Tope |
+|---|---:|---:|---:|
+| Peor entrada de tramo | 40,4 ms (`sab_apagon/cruza`) | 41,6 ms (`sab_apagon/cruza`) | 50 |
+| Siguientes | 32,3 (`mie_noche/tapar`), 28,2 (`sab_final/huida`), 23,2 (`mie_perro/tranquera`), 22,6 (`jue_noticia/tele`) | 33,5 (`mie_noche/tapar`), 20,9 (`mar_ventanilla/bandeja`) | 50 |
+| Carga de día, miércoles a viernes | 4 ms | 4 ms | 1.500 |
+| Carga de día, sábado (con sus ánimos del apagón) | 492 ms, peor cuadro 137 | 4 ms, peor cuadro 47 | 1.500 |
+| Peor tirón de `medir_tirones.gd` (dos pasadas) | 40,3 ms | 42,9 ms | 60 |
+| Primer relámpago en Explorar | 4,2 ms | 3,1 ms | 60 |
+| Salto de la tarde a la noche | 11,2 ms | 39,0 ms | 60 |
+| Empezar | 4,9 s, peor cuadro 251 ms | 4,4 s, peor cuadro 278 ms | — |
+
+Los cinco peores son todos dibujo, en el primer cuadro en que aparece algo (la linterna de Julián cruzando la ruta, la pala, el plano de HUIR, la tele): compilación que el recorrido de Empezar no alcanza a ver. En una placa de Windows que compile más lento pueden pasar los 50 ms. `medir_tirones.gd` salta de fila en fila sin pasar por la placa de cada día, así que antes de las del sábado recorre sus ánimos como lo haría la placa (sin eso, `sab_deposito/puerta` da 175 ms y `sab_tajamar/arena`, 77).
 
 ## Resultados locales de la 3.0 (cierre)
 

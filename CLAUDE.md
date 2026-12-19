@@ -1,6 +1,6 @@
 # MADRUGADA — contexto para agentes
 
-Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. Pasa en una estación de servicio de la Ruta 3, km 412, en noviembre de 2006. La única campaña es El Desvío. Hecho en **Godot 4.6.3** (renderer Compatibility). El flujo de trabajo parte de indicaciones en lenguaje natural. El agente implementa y verifica los cambios.
+Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. Pasa en una estación de servicio de la Ruta Nacional 8, km 662, en El Tala (Córdoba), del martes 14 al sábado 18 de noviembre de 2006. La única campaña es «Ahora no» (4.0): cinco días, seis decisiones y dos finales. El guion es `docs/diseno/CINCO-DIAS.md` y el plan técnico, `docs/diseno/CINCO-DIAS-TECNICO.md`; los dos cuentan toda la historia. Hecho en **Godot 4.6.3** (renderer Compatibility). El flujo de trabajo parte de indicaciones en lenguaje natural. El agente implementa y verifica los cambios.
 
 ## Cómo trabajar
 
@@ -8,7 +8,7 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 - **Todo se construye por código**, sin escenas armadas en el editor. Los helpers están en `juego/taller.gd`: `g.box`, `g.cyl`, `g.label`, `g.light`, `g.action` (un Area3D en la capa 2 y el grupo `interactivos`, con meta `id` y `prompt`).
 - Estilo GDScript del repo: indentar con tabs, tipos explícitos cuando la inferencia falla (`var x:MeshInstance3D = g.box(...)`) y nombres cortos en castellano.
 - Respetar el estilo existente antes de escribir algo nuevo.
-- Sonidos: se sintetizan en `herramientas/sonidos.mjs` con `node herramientas/sonidos.mjs` y se registran en `GAIN` y `RADIOS` de `juego/audio.gd`. Los de la 4.0 salen de `python3 herramientas/sonidos40.py [id ...]`. Un sonido que todavía no existe se pide con `j.sonido.marcador(id)` y suena como un pip hasta que llegue el WAV.
+- Sonidos: se sintetizan en `herramientas/sonidos.mjs` con `node herramientas/sonidos.mjs` y se registran en `GAIN` y `RADIOS` de `juego/audio.gd`. Los de la 4.0 salen de `python3 herramientas/sonidos40.py [id ...]`. Un sonido que todavía no existe se pide con `j.sonido.marcador(id)` y suena como un pip hasta que llegue el WAV: `prueba_sonido` falla si queda alguno.
 - Caras: `herramientas/pintar_caras.py` pinta los retratos y `herramientas/caras.py` los alinea a `juego/caras/<id>.png`. Los ids son los de `personas.gd`: `mariana` es Camila (y `mariana_empapada`, la misma cara mojada), `hombre` es Julián y `vec_peaton` es doña Irma. Para verlas: `medicion/capturas_caras.gd` (con ventana).
 - Mensajes de commit: en minúscula, en una sola línea.
 
@@ -17,9 +17,15 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | Archivo | Qué hace |
 |---|---|
 | `turno.gd` | Raíz: arma el mundo, las entradas, el rayo de la vista (`blanco`) y la ayuda de pantalla (`pista`). |
-| `desvio.gd` | Director de El Desvío, objetivos, decisiones, finales y guardado. |
+| `dias.gd`, `dia.gd`, `tramos.gd` | El director de «Ahora no» (queda en `j.desvio`, el nombre que ya usaban los sistemas): los 24 tramos de `tramos.gd`, el paso en curso, el reloj, los cierres de día, el guardado (`.dias`) y `reponer()`, que arma el mundo desde `datos`. `dia.gd` es lo común a los cinco días: pasos con tope, pista, empujón y `saltar()`. |
+| `dia_martes.gd` … `dia_sabado.gd` | Un día cada uno: sus pasos, sus charlas, sus prompts, su cierre y su hoja de la libreta. Las claves que viajan por nombre van en `dia_<día>_datos.gd`. Todo paso termina solo (pista a los 100 s, empujón, resolución); lo único que espera es la elección del final. |
+| `conciencia.gd` | Las seis decisiones (`DECISIONES`, con su omisión) y `enfrenta()`: no es un contador, se deriva de `datos.decisiones`. Gradúa qué puede decir Nico al entregarse. |
+| `finales.gd`, `plano_final.gd` | La captura en el paredón, la elección (nunca tachada), ENTREGARSE con su confesión y HUIR con sus tres golpes, los planos fijos, las tarjetas y la pantalla de cierre. El final borra la partida. |
+| `sustos.gd` | El registro `datos.sustos` (`anotar(id, capa)`): `real`, `culpa` o `mundo`. Las dos primeras nunca caen en el mismo minuto (`prueba_sustos`). |
+| `corriente.gd`, `generador.gd` | El dueño único de la corriente (`red`, `corte`, `apagon`, `generador`; `cortar`, `volver`, `parpadear`, `vestir`) y el generador de la casilla con el pilar. |
+| `tele.gd`, `cosas_nico.gd` | La tele del shop con sus placas y el boletín; lo de Nico: la mochila, el armario, el auto con el baúl y la pala, el teléfono de ella. |
 | `episodio.gd` | Portada, reloj, diálogos y telemetría compartidos con la exploración. |
-| `tareas.gd` | Lista del turno de Sergio: basura, trapear, reponer, playón, baño y tanques. Incluye sobresaltos al azar y pistas de las 03:12. |
+| `tareas.gd` | Lista del turno de Sergio: basura, trapear, reponer, playón, baño y tanques, la de la tormenta del martes y la de cierre de cada noche. |
 | `objetos.gd` | Unos 50 objetos que se agarran, se inspeccionan y se revolean (RigidBody3D, capa 4). Las herramientas usan la meta `pose`. |
 | `linterna.gd` | La linterna grande de Nico (un objeto con meta `pose` y `trama`, foco de 14 m sin sombra, pilas; se prende con la tecla de tomar) y la de Julián (`Linterna.colgar`, con cono a la vista). `Linterna.alumbra(foco, punto)` es la regla del haz: en el cono y sin nada sólido en el medio (capa 1 y capa 64, las «tapas de vista» del fondo). |
 | `persecucion.gd`, `persecucion_arenas.gd` | La persecución del sábado por tramos guionados: un grafo chico por arena (estación, depósito, sendero, tajamar), la línea de tiempo de Julián, percepción (`PERCEPCION`), agarres, trancas y captura. La arranca el día con `j.persecucion.empezar(datos.sab_arena)`. Pruebas: `prueba_persecucion` (cinco jugadores automáticos) y `prueba_persecucion_azar`. Medición con ventana: `medicion/medir_linterna.gd`. |
@@ -38,8 +44,9 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | `audio.gd` | Buses, sonidos con posición, capas de tensión y voces. |
 | `edificio.gd`, `interior.gd`, `playa.gd` | Shop, depósito, baño, playón y ruta. |
 | `pruebas/`, `medicion/` | Pruebas, mediciones y capturas de revisión. |
-| `dev.gd`, `escenas_dev.gd` | Panel de desarrollo (F1) con saltos a los 21 tramos y pestañas Mundo, Registro, Mate y Tareas. |
-| `medicion/desvio_dev.gd` | Escenas y saltos del panel de desarrollo. |
+| `dev.gd`, `escenas_dev.gd` | Panel de desarrollo (F1). Escenas muestra de a un día las filas de `dias_dev.gd`; Trama, las decisiones, lo tachado en la confesión y los botones para forzar un susto, la corriente o la persecución. Además Mundo, Registro, Mate, Tareas e Inquietud. |
+| `medicion/dias_dev.gd` | Las filas del panel (una por paso, `ESCENAS`), sus sitios (`PUNTOS`), los perfiles de decisiones y `iniciar()`, que salta llenando `datos` con `saltar()` de cada día. |
+| `cercania.gd` | Sectores y actores por distancia, el precalentado de luces de Empezar (`MIRADORES`, `ANIMOS`), el de cada día detrás de su placa (`recorrer_dia`), el del relámpago en Explorar y el interior de la estación, que no se dibuja desde el fondo. |
 | `registro.gd` | Contadores locales para ritmo.csv. Resumen con `python3 herramientas/ritmo.py`. |
 | `inquietud.gd` | Microeventos de la hora muerta (la F-100 que pasa dos veces, la radio, la luz del baño, el reflejo…), una vez por partida y fuera de la vista. |
 | `utileria.gd` | Lo que parece usable y no es de ningún sistema: teclas de luz, cajones, inodoro, café, puertas del paraje. |
@@ -53,17 +60,17 @@ Capas de dibujo: 1 todo, 9 la culpa (Camila: sólo `turno.camaras_de_nico()`), 1
 
 ## Pruebas (desde la raíz, en macOS)
 
-Ejecutar `python3 herramientas/verificar_demo.py`. Para los finales y los saltos de F1, usar `python3 herramientas/verificar_demo.py --solo prueba_desvio prueba_desvio_dev`. Revisar también los registros por errores de Godot.
+Ejecutar `python3 herramientas/verificar_demo.py`. Para un día, `--solo prueba_martes` (o `prueba_miercoles`, `prueba_jueves`, `prueba_viernes`, `prueba_sabado`); para los finales y los saltos de F1, `--solo prueba_finales prueba_dias_dev_sabado`; para el que no sabe qué hacer, `prueba_despistado`. Revisar también los registros por errores de Godot. Ninguna prueba queda «pendiente».
 
 **En paralelo.** `python3 herramientas/verificar_demo.py --paralelo 6` corre seis pruebas a la vez, las largas primero, con el mismo código de salida y los mismos `<nombre>.log` (en la Mac de 12 núcleos, a batería y con otros Godot corriendo: 73 s contra 354 s la batería de la 3.0, sin inestables). Cada proceso lleva un `HOME` temporal, así que `user://` (guardados, `ajustes.cfg`, `ritmo.csv`) es propio y arranca vacío. Si a `juego/.godot/imported` le falta algo o una fuente cambió, importa una sola vez antes de repartir (también de a una). La que falla acompañada se repite sola al final: si pasa queda aparte como «inestable bajo carga» (primer registro en `<nombre>.paralelo.log`) y no cuenta como fallo. La que no tolera compañía o necesita ventana se anota con su motivo en `SOLAS`, al principio del script. Sin la opción corre de a una sobre la carpeta de datos de siempre. Mediciones en [docs/Pruebas.md](docs/Pruebas.md).
 
 **Rendimiento (presupuesto vigilado, en cada versión).** Con ventana, sin vsync y sin tapar la ventana:
 
 ```
-perl -e 'alarm shift; exec @ARGV' 400 "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd -- --presupuesto --csv /tmp/rendimiento.csv
+caffeinate -d perl -e 'alarm shift; exec @ARGV' 900 "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd -- --presupuesto --csv /tmp/rendimiento.csv
 ```
 
-Sale con código 1 si una vista pasa sus topes (`PRESUPUESTO`: p95, llamadas de dibujo y peor cuadro), si un tirón pasa `TIRON_MAX` o si el peor cuadro del segundo que sigue a una de las 21 etapas pasa `ETAPA_MAX`. La carga de un día (la marca `carga_dia` del árbol, que pone `dias._abrir_dia()`) se mide aparte contra `CARGA_DIA_MAX`. Barre las etapas desde una carga limpia (lo que compila un sombreador en pleno juego aparece ahí) y después mide las vistas sobre un turno recargado. `--calidad Baja` (o `--msaa 0 --escala .75`) simula un equipo modesto. Usa un `ajustes.cfg` propio. Guardá el CSV de cada versión para comparar.
+Sale con código 1 si una vista pasa sus topes (`PRESUPUESTO`: p95, llamadas de dibujo y peor cuadro), si un tirón pasa `TIRON_MAX` o si el peor cuadro del segundo que sigue a la entrada a una fila del panel pasa `ETAPA_MAX`. La carga de un día (la marca `carga_dia` del árbol, que pone `dias._abrir_dia()`) se mide aparte contra `CARGA_DIA_MAX`. Pasa la apertura del martes con la tecla, abre cada día por el director (`_abrir_dia`, con sus ánimos de luz detrás de la placa) y barre sus filas desde una carga limpia: lo que compila un sombreador en pleno juego aparece ahí, con el cuadro partido en juego y dibujo. Después mide las vistas de Explorar sobre un turno recargado y las de la campaña (`vistas_de_la_campana`) sobre sus tramos. Si la cámara que dibuja no es la de Nico, la medición se declara inválida. `medicion/medir_tirones.gd` hace el mismo barrido en dos pasadas y sale con 1 sobre 60 ms. `--calidad Baja` (o `--msaa 0 --escala .75`) simula un equipo modesto. Usa un `ajustes.cfg` propio. Guardá el CSV de cada versión para comparar.
 
 Un material que aparece recién en pleno juego (no está en el árbol al cargar, ni siquiera oculto) se anota al crearlo con `g.precalentar(material)` (y la malla si es una MultiMesh): `turno.precalentar()` lo dibuja durante la carga junto con todo lo demás.
 
@@ -76,9 +83,9 @@ Diálogos, avisos, pensamientos de Nico, prompts de [E], lista de Sergio, relato
 - Formato: la clave va entre comillas invertidas, sola en una línea (`` `prologo.relato_nico` ``). El texto sigue abajo hasta la próxima clave o el próximo título `#`. Las líneas que empiezan con `>` son notas (quién habla) y no se muestran. Los saltos de línea se respetan.
 - En el código: `Copy.t("clave")` o, con variables, `Copy.t("lista.titulo",{"hora":hora})`, y en el texto `{hora}`. Cada script que lo usa lleva `const Copy = preload("res://copy.gd")` debajo del `extends`. Un `const` que arma textos pasa a `var`, porque `Copy.t` no es una expresión constante.
 - Teclas: ningún texto escribe una letra de control. Se usan las variables globales `{tecla_usar}`, `{tecla_tomar}`, `{tecla_dejar}`, `{tecla_inspeccionar}`, `{tecla_girar}`, `{tecla_enderezar}`, `{tecla_correr}`, `{tecla_celular}`, `{tecla_ronda}` y `{tecla_caminar}`: las completa `Copy.t` solo con lo que eligió quien juega (las publica `nico.publicar()`), así que la llamada no las pasa. El formato de una ayuda es `[tecla]  Verbo`; en el código, `hud.tecla("usar") + texto`.
-- Usá claves descriptivas como `kiosco.elvira_recibe_fotos`. Ordená el guion según las horas de `desvio.gd`. Agrupá cada pregunta con su respuesta y explicá las variantes con notas. Evitá números de versión o de paso en las claves.
+- Usá claves descriptivas como `miercoles.irma_pide`. Ordená el guion según las horas de `tramos.gd`. Agrupá cada pregunta con su respuesta y explicá las variantes con notas. Evitá números de versión o de paso en las claves.
 - Un texto nuevo se agrega en su sección de `textos.md` y se usa con `Copy.t`. Si el código compara con un texto visible (`junto==Copy.t("tareas.accion.reponer")`), las dos puntas usan la misma clave.
-- Validar: `python3 herramientas/copy.py` informa claves usadas sin definir, claves sin uso, variables que no cierran y literales visibles que quedaron en el código (`--sueltos` lista todos los sospechosos), y regenera `juego/copy/INDICE.md` con cada clave → `juego/copy/textos.md:línea` y los `juego/archivo.gd:línea` donde se usa. `prueba_copy.gd` hace lo mismo dentro de Godot y arranca el juego para ver que no falte ninguna clave.
+- Validar: `python3 herramientas/copy.py` falla con claves usadas sin definir, claves sin uso (salvo las de `SIN_USO_PERMITIDAS`, que hoy está vacía), variables que no cierran y literales visibles que quedaron en el código (`--sueltos` lista todos los sospechosos), y regenera `juego/copy/INDICE.md` con cada clave → `juego/copy/textos.md:línea` y los `juego/archivo.gd:línea` donde se usa. `prueba_copy.gd` hace lo mismo dentro de Godot y arranca el juego para ver que no falte ninguna clave.
 - Quedan en el código a propósito: los nombres de productos de `marcas.gd` (los genera `herramientas/etiquetas.py`), los ids que también se ven (`alfajores`, `galletitas` y `gaseosas` en las cajas, `Chico`, `Normal`, `Grande` y `Muy grande` como valor guardado de la letra), las teclas `OK` y `Borrar` del celular como señal, y el formato fijo de pantalla (`"[%s]  "` con la tecla asignada, que arma `hud.tecla()`, casillas `[ x ]`, separadores `  ·  `, `--:--`, `LMMJVSD` del almanaque). El panel F1 y las pruebas no pasan por el guion.
 - El export lleva el archivo por `include_filter` en `juego/export_presets.cfg`.
 
@@ -108,6 +115,12 @@ python3 herramientas/copy.py
 
 ## Diseño
 
-Consultá el [índice de documentación](docs/README.md) para las referencias de ambientación y las [pruebas de El Desvío](docs/Pruebas.md) para los recorridos con spoilers.
+Consultá el [índice de documentación](docs/README.md) para las referencias de ambientación y las [pruebas de «Ahora no»](docs/Pruebas.md) para los recorridos con spoilers.
 
-Principios del juego: horror de lo cotidiano y sin nada sobrenatural, pistas que se pueden perder y nada de marcadores de objetivo en el clímax. La lista de Sergio es un papel dentro del mundo, no un HUD.
+Principios del juego: horror de lo cotidiano y **sin nada sobrenatural**, pistas que se pueden perder y nada de marcadores de objetivo en el clímax. La lista de Sergio es un papel dentro del mundo, no un HUD.
+
+La historia es cruda (un femicidio; Nico es el culpable) y se cuenta sin suavizarla ni volverla morbosa. Tres reglas que no se negocian:
+
+- **Camila es percepción de culpa, no un fantasma.** Lo que ve Nico no es ella. No toca el mundo, no deja rastro que otro confirme, ninguna cámara ajena la dibuja (capa 9, `culpa.gd`) y sólo dice dos frases que Nico ya le leyó o le oyó. Si algo del mundo cambia cerca de ella, tiene dueño mundano y lo dispara el día.
+- **Lo real es Julián** y deja rastro: `acecho.gd`. Las dos capas no comparten minuto.
+- **Nico no le miente a quien juega: omite, corta o tacha.** No afirma nada falso sobre Camila, no dice «un tipo» ni «alguien» por Julián desde el miércoles a las 18:12, ningún cierre niega lo que estuvo en pantalla y «Ahora no.» sólo contesta la fila de Cami y la casilla. Las mentiras a otros personajes son opciones que elige quien juega. Antes de tocar un texto en su voz, leé `docs/auditorias/4.0/JUEGO-LIMPIO.md`.

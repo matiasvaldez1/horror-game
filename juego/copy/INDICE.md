@@ -1941,7 +1941,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`exploracion.bano_llega_deposito`](textos.md#L5804) · [turno.gd L1052](../../juego/turno.gd#L1052)
 - [`exploracion.ypn_ronda_madrugada`](textos.md#L5807) · [turno.gd L1054](../../juego/turno.gd#L1054)
 - [`exploracion.habia_tono_deje`](textos.md#L5810) · [turno.gd L1157](../../juego/turno.gd#L1157)
-- [`guia.explorar.teclas`](textos.md#L5813) · [episodio.gd L147](../../juego/episodio.gd#L147)
+- [`guia.explorar.teclas`](textos.md#L5813) · [episodio.gd L150](../../juego/episodio.gd#L150)
 
 ## Interfaz
 
@@ -1959,9 +1959,9 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Portada y carga
 
-- [`portada.explorar_estacion`](textos.md#L5846) · [episodio.gd L146](../../juego/episodio.gd#L146), [pantallas.gd L292](../../juego/pantallas.gd#L292), [pantallas.gd L509](../../juego/pantallas.gd#L509)
-- [`portada.ajustes`](textos.md#L5849) · [episodio.gd L118](../../juego/episodio.gd#L118), [episodio.gd L139](../../juego/episodio.gd#L139), [pantallas.gd L510](../../juego/pantallas.gd#L510)
-- [`portada.salir`](textos.md#L5852) · [episodio.gd L118](../../juego/episodio.gd#L118), [episodio.gd L142](../../juego/episodio.gd#L142), [pantallas.gd L510](../../juego/pantallas.gd#L510)
+- [`portada.explorar_estacion`](textos.md#L5846) · [episodio.gd L131](../../juego/episodio.gd#L131), [episodio.gd L149](../../juego/episodio.gd#L149), [pantallas.gd L292](../../juego/pantallas.gd#L292), [pantallas.gd L509](../../juego/pantallas.gd#L509)
+- [`portada.ajustes`](textos.md#L5849) · [episodio.gd L118](../../juego/episodio.gd#L118), [episodio.gd L142](../../juego/episodio.gd#L142), [pantallas.gd L510](../../juego/pantallas.gd#L510)
+- [`portada.salir`](textos.md#L5852) · [episodio.gd L118](../../juego/episodio.gd#L118), [episodio.gd L145](../../juego/episodio.gd#L145), [pantallas.gd L510](../../juego/pantallas.gd#L510)
 - [`portada.version`](textos.md#L5855) · [marca.gd L130](../../juego/marca.gd#L130)
 - [`portada.marca`](textos.md#L5858) · [carga.gd L28](../../juego/carga.gd#L28), [marca.gd L122](../../juego/marca.gd#L122), [pantallas.gd L512](../../juego/pantallas.gd#L512), [pantallas.gd L937](../../juego/pantallas.gd#L937)
 - [`portada.creditos`](textos.md#L5861) · [marca.gd L119](../../juego/marca.gd#L119), [pantallas.gd L329](../../juego/pantallas.gd#L329), [pantallas.gd L510](../../juego/pantallas.gd#L510)
@@ -1990,8 +1990,8 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`menu.episodio`](textos.md#L5941) · [marca.gd L122](../../juego/marca.gd#L122), [pantallas.gd L514](../../juego/pantallas.gd#L514), [pantallas.gd L817](../../juego/pantallas.gd#L817), [pantallas.gd L940](../../juego/pantallas.gd#L940)
 - [`menu.empezar`](textos.md#L5944) · [pantallas.gd L291](../../juego/pantallas.gd#L291)
 - [`menu.explorar`](textos.md#L5947) · [pantallas.gd L293](../../juego/pantallas.gd#L293)
-- [`menu.inicio`](textos.md#L5950) · [episodio.gd L129](../../juego/episodio.gd#L129), [episodio.gd L130](../../juego/episodio.gd#L130), [episodio.gd L136](../../juego/episodio.gd#L136), [pantallas.gd L290](../../juego/pantallas.gd#L290), [pantallas.gd L332](../../juego/pantallas.gd#L332), [pantallas.gd L335](../../juego/pantallas.gd#L335), [pantallas.gd L400](../../juego/pantallas.gd#L400), [pantallas.gd L506](../../juego/pantallas.gd#L506)
-- [`menu.continuar`](textos.md#L5953) · [episodio.gd L129](../../juego/episodio.gd#L129), [episodio.gd L136](../../juego/episodio.gd#L136), [episodio.gd L137](../../juego/episodio.gd#L137), [pantallas.gd L332](../../juego/pantallas.gd#L332), [pantallas.gd L335](../../juego/pantallas.gd#L335), [pantallas.gd L505](../../juego/pantallas.gd#L505)
+- [`menu.inicio`](textos.md#L5950) · [episodio.gd L129](../../juego/episodio.gd#L129), [episodio.gd L130](../../juego/episodio.gd#L130), [episodio.gd L139](../../juego/episodio.gd#L139), [pantallas.gd L290](../../juego/pantallas.gd#L290), [pantallas.gd L332](../../juego/pantallas.gd#L332), [pantallas.gd L335](../../juego/pantallas.gd#L335), [pantallas.gd L400](../../juego/pantallas.gd#L400), [pantallas.gd L506](../../juego/pantallas.gd#L506)
+- [`menu.continuar`](textos.md#L5953) · [episodio.gd L129](../../juego/episodio.gd#L129), [episodio.gd L139](../../juego/episodio.gd#L139), [episodio.gd L140](../../juego/episodio.gd#L140), [pantallas.gd L332](../../juego/pantallas.gd#L332), [pantallas.gd L335](../../juego/pantallas.gd#L335), [pantallas.gd L505](../../juego/pantallas.gd#L505)
 - [`menu.partida_anterior`](textos.md#L5956) · [pantallas.gd L535](../../juego/pantallas.gd#L535)
 - [`carga.estacion`](textos.md#L5960) · [inicio.gd L17](../../juego/inicio.gd#L17), [turno.gd L115](../../juego/turno.gd#L115), [turno.gd L153](../../juego/turno.gd#L153)
 - [`carga.audio`](textos.md#L5963) · [turno.gd L146](../../juego/turno.gd#L146)
@@ -2000,7 +2000,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`carga.luces`](textos.md#L5972) · [dias.gd L209](../../juego/dias.gd#L209), [turno.gd L286](../../juego/turno.gd#L286)
 - [`carga.titulo`](textos.md#L5975) · [turno.gd L1195](../../juego/turno.gd#L1195)
 - [`carga.turno`](textos.md#L5978) · [episodio.gd L123](../../juego/episodio.gd#L123)
-- [`carga.lista`](textos.md#L5981) · [episodio.gd L131](../../juego/episodio.gd#L131), [turno.gd L289](../../juego/turno.gd#L289)
+- [`carga.lista`](textos.md#L5981) · [episodio.gd L134](../../juego/episodio.gd#L134), [turno.gd L289](../../juego/turno.gd#L289)
 - [`guardado.sin_espacio`](textos.md#L5984) · [dias.gd L117](../../juego/dias.gd#L117)
 
 ### Libreta de Nico · hojas, índice y mapa
