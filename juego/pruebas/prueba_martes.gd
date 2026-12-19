@@ -199,7 +199,7 @@ func feliz():
 	usar("surtidor2")
 	ver(d.texto("surtidor2") == Copy.t("martes.accion.soltar"), "con el gatillo apretado ofrece soltar")
 	ver(d.meta() == Copy.t("martes.obj.gatillo"), "el objetivo dice cuánto: " + d.meta())
-	ver(await hasta(func(): return dia._pesos >= 19.8, 20.0), "los números suben hasta veinte")
+	ver(await hasta(func(): return dia._pesos >= 19.8, 40.0), "los números suben hasta veinte")
 	usar("surtidor2")
 	ver(absf(dia._pesos - 20.0) < Dia.TOLERA, "soltó en veinte: %.2f" % dia._pesos)
 	ver(j.playa._importe.text.ends_with("%.2f" % dia._pesos), "el visor marca la carga: " + j.playa._importe.text)
@@ -259,6 +259,9 @@ func feliz():
 	await charla("martes.sergio_celular_suena")
 	ver(d.datos.get("nokio_prendio") == "sergio", "queda que lo prendió por Sergio")
 	ver("sergio" in j.celular.contactos(), "Sergio queda en la agenda")
+	correr(Dia.NOKIO_RESPIRO - 5.0)
+	ver(d.paso == "numero", "el día deja un rato para mirar los mensajes")
+	ver(await hasta(func(): return d.fase == "mar_tormenta", 10.0), "y después se viene la tormenta")
 	# La tormenta: la lista, el rayo y el mate.
 	ver(d.fase == "mar_tormenta" and d.paso == "lista" and j.hud.reloj.text == "19:45", "la tormenta, 19:45")
 	ver(j.tareas.en_tormenta and j.tele.encendida() and j.tele.placa_puesta() == "pronostico", "lista y pronóstico")
@@ -307,7 +310,9 @@ func feliz():
 	j.mate.anafe = true
 	correr(1)
 	j.mate.cebadas += 1
-	ver(await hasta(func(): return d.fase == "mar_ventanilla", 30.0), "después del mate, la ventanilla")
+	ver(
+		await hasta(func(): return d.fase == "mar_ventanilla", Dia.MATE_CEBADO + 5.0), "después del mate, la ventanilla"
+	)
 	# La ventanilla: Sergio la enseña con el camionero.
 	ver(d.paso == "bandeja" and j.hud.reloj.text == "21:15", "21:15: " + j.hud.reloj.text)
 	ver(dia._sergio() and not d.elenco._sergio_sale, "Sergio sigue en el shop")
@@ -361,7 +366,7 @@ func feliz():
 	ver(not j.edificio.puertas.frente.abierta, "y con la puerta del frente cerrada")
 	# La madre: atiende y dice la verdad a medias.
 	ver(j.hud.reloj.text == "22:00", "22:00: " + j.hud.reloj.text)
-	ver(await hasta(func(): return d.llamadas.sonando == "madre_martes", 20.0), "llama la madre")
+	ver(await hasta(func(): return d.llamadas.sonando == "madre_martes", Dia.MADRE_LLAMA + 5.0), "llama la madre")
 	ver(d.meta() == Copy.t("martes.obj.madre_suena"), "el objetivo dice que suena")
 	j.celular.abrir()
 	await charla("martes.mama_atiende", 0, 1)
@@ -395,7 +400,7 @@ func feliz():
 	for id in d.datos.sustos:
 		ver(d.datos.sustos[id][2] != "culpa", "ningún susto de culpa el martes: " + id)
 	# El cierre: la lista, la mochila y el auto.
-	ver(await hasta(func(): return d.paso == "cerrar", 15.0), "pasa al cierre")
+	ver(await hasta(func(): return d.paso == "cerrar", Dia.FIJO_SILENCIO + 5.0), "pasa al cierre")
 	ver(j.hud.reloj.text == "23:30" and j.tareas.en_cierre, "23:30, con la lista de cierre abierta")
 	ver(d.meta() == Copy.t("martes.obj.cerrar"), "objetivo del cierre: " + d.meta())
 	parar(Vector3(11.0, 0, 5.2))
@@ -462,7 +467,7 @@ func madre():
 		a_paso("mar_ventanilla", "madre")
 		var rotulo: String = "madre %s/%d" % [caso[0], caso[1]]
 		ver(d.decision("madre") == "" and j.celular.prendido(), rotulo + ": llega sin decidir y con el Nokio prendido")
-		ver(await hasta(func(): return d.llamadas.sonando == "madre_martes", 20.0), rotulo + ": suena")
+		ver(await hasta(func(): return d.llamadas.sonando == "madre_martes", Dia.MADRE_LLAMA + 5.0), rotulo + ": suena")
 		if caso[0] == "atiende":
 			j.celular.abrir()
 			await charla("martes.mama_atiende")
@@ -575,7 +580,7 @@ func solo():
 	parar(Vector3(3.18, 0, -8.29), Vector3(3, 1.21, -10))
 	usar("surtidor2")
 	usar("surtidor2")
-	await hasta(func(): return d._dias[0]._pesos >= 21.5, 20.0)
+	await hasta(func(): return d._dias[0]._pesos >= 21.5, 40.0)
 	usar("surtidor2")
 	ver(d.datos.get("mar_pasado", false) and aviso() == Copy.t("martes.nico_pasado"), "se pasó: " + aviso())
 	ver(d.texto("surtidor2") == Copy.t("martes.accion.colgar"), "y sólo queda colgar")

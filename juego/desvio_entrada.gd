@@ -20,7 +20,8 @@ const FIN := 20.8
 const LUGAR := Vector3(150., -60., -150.)
 const OJO := Vector3(1.55, 1.42, 2.25)
 const MIRADA := Vector3(-.25, .78, -.7)
-const BORDO := "#6e1f2b"
+## El bordó de la mochila, un punto más claro que en el depósito: acá casi no hay luz.
+const BORDO := "#93293b"
 var t := 0.
 var j
 var campo: Camera3D
@@ -121,7 +122,7 @@ func montar(juego):
 	_mochila.position = Vector3(.52, .47, -.24)
 	_mochila.rotation.y = -.35
 	g.box(_mochila, Vector3(0, .2, 0), Vector3(.3, .4, .17), BORDO)
-	g.box(_mochila, Vector3(0, .13, .095), Vector3(.22, .2, .03), "#5a1822")
+	g.box(_mochila, Vector3(0, .13, .095), Vector3(.22, .2, .03), "#6e1f2b")
 	g.box(_mochila, Vector3(0, .21, .112), Vector3(.2, .012, .006), "#8d8b82")
 	for lado in [-1, 1]:
 		g.box(_mochila, Vector3(lado * .09, .22, -.09), Vector3(.04, .34, .012), "#3b1218")
@@ -139,6 +140,8 @@ func montar(juego):
 	# La claridad que entra por las rendijas. Sin sombra.
 	_luz = g.light(_casa, Vector3(.45, 1.55, -1.75), "#ffdcaa", .85, 5.2)
 	_luz.shadow_enabled = false
+	# Y el rebote, apenas, del lado de la cámara: la mochila se tiene que leer.
+	g.light(_casa, Vector3(1.3, 1.5, 1.2), "#b9c4dc", .3, 4.0).shadow_enabled = false
 	campo = Camera3D.new()
 	_casa.add_child(campo)
 	campo.fov = 44.
@@ -161,6 +164,8 @@ func empezar(juego):
 	j.direccion.volumen(-60.)
 	j.hud.aviso("")
 	j.ui.plano()
+	# El plano deja la interfaz vacía, pero los dos textos van abajo, donde habla Nico.
+	j.hud.texto.visible = true
 	# El menú de pausa también es hijo del HUD.
 	ocultos.clear()
 	for elemento in [j.hud.reloj, j.hud.atajo]:

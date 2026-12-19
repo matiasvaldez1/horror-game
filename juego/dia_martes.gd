@@ -38,8 +38,8 @@ const TOPES := {
 	"mate": [100.0, 420.0],
 	"bandeja": [100.0, 420.0],
 	"sergio_se_va": [30.0, 60.0],
-	"madre": [60.0, 120.0],
-	"suena": [100.0, 175.0],
+	"madre": [60.0, 140.0],
+	"suena": [100.0, 205.0],
 	"cerrar": [100.0, 420.0],
 }
 ## A los tantos segundos el mundo empuja. Sólo en los pasos largos.
@@ -52,7 +52,7 @@ const CAMIONERO := "cliente"
 const IRMA_CAMINO := [Vector3(-9.5, 0, -11.0), Vector3(-3.4, 0, -6.7)]
 ## Veinte de gasoil para la chata; lo que corre el visor por segundo con el gatillo apretado y dónde corta.
 const CARGA := 20.0
-const RITMO := 1.55
+const RITMO := 1.0
 const CARGA_MAX := 24.0
 const TOLERA := .45
 ## Aníbal paga los veinte con uno de cincuenta (centavos).
@@ -66,14 +66,22 @@ const COLAS := ["cola_coca", "lata_cola"]
 const SERGIO_VENTANILLA := Vector3(2.55, 0, -2.5)
 const SERGIO_VUELVE := [Vector3(3.9, 0, 3.3), Vector3(2.6, 0, .6), Vector3(2.55, 0, -2.5)]
 ## El fijo: a los tantos segundos suena; si nadie atiende, vuelve a sonar una vez.
-const FIJO_SUENA := 20.0
+const FIJO_SUENA := 70.0
 const FIJO_INSISTE := 90.0
 ## La madre llama a los tantos segundos de quedar solo; si no atiende, a los tantos entra el mensaje.
-const MADRE_LLAMA := 12.0
+const MADRE_LLAMA := 60.0
 const MADRE_SMS := 9.0
 const MADRE_CONTESTA := 14.0
 ## Lo que se guarda el cierre para el pensamiento del día cuando se resuelve solo.
 const CIERRE_MARGEN := 14.0
+## El mate con Sergio mientras llueve: lo que dura desde que se prende el anafe, o desde que Nico ceba.
+const MATE_PAVA := 130.0
+const MATE_CEBADO := 35.0
+## Con el Nokio recién prendido y cinco mensajes adentro, el día no empuja nada: un rato para mirarlos
+## antes de que se venga la tormenta.
+const NOKIO_RESPIRO := 30.0
+## El silencio que queda después de que cortan, antes de la lista de cierre.
+const FIJO_SILENCIO := 24.0
 var casa := Entrada.new()
 ## "" | "relato" | "plano": lo que está en pantalla de la apertura.
 var _apertura := ""
@@ -205,7 +213,7 @@ func paso(id: String):
 		"cargar":
 			_pico = "colgado"
 			_pesos = 0.0
-			j.playa.despacho(0.0, j.playa.PRECIO_GASOIL, false)
+			j.playa.despacho(0.0, _precio(), false)
 			_visita(ANIBAL, "feria", true, retoma)
 		"cobrar":
 			_visita(ANIBAL, "feria", true, true)
@@ -544,10 +552,17 @@ func _cargar(dt: float):
 	if _pico != "cargando":
 		return
 	_pesos = minf(_pesos + RITMO * dt, CARGA_MAX)
-	j.playa.despacho(_pesos, j.playa.PRECIO_GASOIL, true)
+	j.playa.despacho(_pesos, _precio(), true)
 	# Se le va el gatillo si se aleja, y la chata no carga más que eso.
 	if _pesos >= CARGA_MAX or j.nico.position.distance_to(_zona_pos("surtidor2")) > 4.0:
 		_soltar_gatillo()
+
+
+## El precio por litro con que el visor hace la cuenta. El único surtidor que despacha en el mundo es el 2,
+## que tiene cartel y precio de súper: mientras sea así, los litros salen con ese precio para que el visor
+## cierre con lo que dice su propio cartel (Aníbal pide gasoil: queda anotado para quien toque el playón).
+func _precio() -> float:
+	return j.playa.PRECIO_SUPER
 
 
 func _zona_pos(id: String) -> Vector3:
@@ -563,7 +578,7 @@ func _usar_surtidor():
 				return
 			_pico = "afuera"
 			j.sonido.play_fx("clic", pos)
-			j.playa.despacho(_pesos, j.playa.PRECIO_GASOIL, true)
+			j.playa.despacho(_pesos, _precio(), true)
 		"afuera":
 			if _pesos >= CARGA - TOLERA:
 				_colgar()
@@ -600,7 +615,7 @@ func _colgar():
 	_pico = "colgado"
 	_callar_pico()
 	j.sonido.play_fx("clic", _zona_pos("surtidor2"))
-	j.playa.despacho(_pesos, j.playa.PRECIO_GASOIL, false)
+	j.playa.despacho(_pesos, _precio(), false)
 	_listo()
 
 
@@ -744,7 +759,9 @@ func _numero():
 	j.celular.agendar("sergio")
 	if d.datos.get("nokio_prendio", "") == "sergio" and _con_sergio(7.0) and not _ya("sergio_celular_suena"):
 		_decir("sergio_celular_suena", "sergio", Copy.t("martes.sergio_celular_suena"), _calla())
-	else:
+	elif _fin < 0.0:
+		_fin = d.tiempo_paso + (NOKIO_RESPIRO if d.datos.get("nokio_prendio", "") == "sergio" else 0.0)
+	elif d.tiempo_paso >= _fin:
 		_listo()
 
 
@@ -799,10 +816,10 @@ func _mate():
 	if j.mate.cebadas != _ceb and not _hecho.has("cebo"):
 		_hecho.cebo = true
 		d.datos.mar_mate = true
-		_fin = t + 20.0
+		_fin = t + MATE_CEBADO
 	if not _libre():
 		return
-	if (_fin >= 0.0 and t >= _fin) or (_hecho.has("anafe") and t - _marca >= 75.0):
+	if (_fin >= 0.0 and t >= _fin) or (_hecho.has("anafe") and t - _marca >= MATE_PAVA):
 		_listo()
 
 
@@ -1046,7 +1063,7 @@ func _cortaron():
 	# La música sube después de que pasó, nunca antes.
 	if j.get("musica"):
 		j.musica.tension(.25, 4.0)
-	_fin = d.tiempo_paso + 8.0
+	_fin = d.tiempo_paso + FIJO_SILENCIO
 	d.guardar()
 
 
@@ -1094,7 +1111,7 @@ func _empujar():
 		"cargar":
 			if _pico == "colgado" and _pesos < CARGA - TOLERA:
 				_pico = "afuera"
-				j.playa.despacho(_pesos, j.playa.PRECIO_GASOIL, true)
+				j.playa.despacho(_pesos, _precio(), true)
 			_al_paso(ANIBAL, Copy.t("martes.empuja.cargar"), "ruben")
 		"cobrar":
 			_al_paso("sergio", Copy.t("martes.empuja.cobrar"))
@@ -1127,7 +1144,7 @@ func resolver():
 			_callar_pico()
 			_pico = "colgado"
 			_pesos = CARGA
-			j.playa.despacho(CARGA, j.playa.PRECIO_GASOIL, false)
+			j.playa.despacho(CARGA, _precio(), false)
 			_luego(ANIBAL, Copy.t("martes.resuelve.cargar"), "ruben")
 		"cobrar":
 			if not (m.marcado and m.guardado):
@@ -1440,7 +1457,7 @@ func responder(nodo: String, i: int) -> bool:
 		"sergio_celular":
 			d.recordar = minf(d.recordar, 1.0)
 		"sergio_celular_suena":
-			_listo()
+			d.guardar()
 		"sergio_luz":
 			_decir("sergio_se_queda", "sergio", Copy.t("martes.sergio_se_queda"), _dale())
 		"sergio_se_queda":

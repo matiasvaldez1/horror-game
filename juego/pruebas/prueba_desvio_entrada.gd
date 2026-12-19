@@ -16,7 +16,7 @@ func probar():
 	e.empezar(j)
 	ver(j.ui.modo == "plano" and e.campo.current and not n.cam.current, "plano con cámara propia")
 	ver(e._casa.visible and not d.luz.sol.visible, "la casa a la vista y sin el sol de afuera")
-	ver(not j.hud.reloj.visible, "sin reloj durante el plano")
+	ver(not j.hud.reloj.visible and j.hud.texto.visible, "sin reloj durante el plano, y con lugar para los textos")
 	ver(e._casa.global_position.distance_to(n.global_position) > 100.0, "el decorado está lejos de la estación")
 	var antes: Transform3D = e.campo.global_transform
 	var mochila: Vector3 = e._mochila.position

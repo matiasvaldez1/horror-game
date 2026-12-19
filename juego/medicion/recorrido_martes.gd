@@ -4,6 +4,11 @@ extends SceneTree
 ## mouse. Saca una captura de la ventana del juego en cada momento del guion y al final dice cuánto duró.
 ##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy
 ##     --script res://medicion/recorrido_martes.gd -- [--velocidad 6] [--salida <carpeta>] [--calidad Media]
+##     [--ritmo humano|experto] [--desde mar_tormenta]
+## --ritmo dice cuánto tarda el jugador en lo que no es caminar. «experto» no tarda nada: sabe dónde está
+## todo y contesta apenas termina de escribirse la línea. «humano» (lo que mide el recorrido) va derecho
+## pero es una persona: PAUSAS dice cuánto se toma para leer, elegir, ubicar lo que busca y mirar el
+## resultado. No da vueltas de más ni se equivoca.
 ## --velocidad acelera el reloj del motor: cada paso de física vale más segundos de juego (a x6, una décima,
 ## lo mismo que usan las pruebas). La duración que informa es de juego.
 ## Lo que el jugador automático no pudo hacer con la entrada (no vio la zona, no encontró camino) lo hace
@@ -18,9 +23,39 @@ const MINUTOS := Vector2(18.0, 20.0)
 const CELDA := .5
 ## Dónde se busca camino: la estación con su playón y el fondo del depósito.
 const ZONA := Rect2(-22, -24, 46, 40)
-## Lo que alguien tarda en leer antes de contestar, y entre una cosa y la otra.
-const LEER := 1.1
-const RESPIRO := .5
+## Lo que se toma una persona en cada cosa, en segundos de juego.
+##   leer      después de que la línea terminó de escribirse, antes de contestar
+##   opcion    por cada respuesta que tiene para elegir, si hay más de una
+##   ubicar    para encontrar con la vista lo que va a usar
+##   resultado para ver qué pasó después de usarlo
+##   objetivo  para leer el objetivo nuevo y decidir a dónde ir
+##   giro      para darse vuelta y encarar cada tramo del camino (el recorrido gira de golpe)
+##   papel     para leer una lista
+##   mensajes  con el Nokio abierto la primera vez, leyendo lo que entró
+const PAUSAS := {
+	"humano":
+	{
+		"leer": 1.6,
+		"opcion": 1.3,
+		"ubicar": 1.5,
+		"resultado": .8,
+		"objetivo": 2.5,
+		"giro": .8,
+		"papel": 8.0,
+		"mensajes": 40.0
+	},
+	"experto":
+	{
+		"leer": .4,
+		"opcion": 0.0,
+		"ubicar": 0.0,
+		"resultado": .4,
+		"objetivo": 0.0,
+		"giro": 0.0,
+		"papel": 2.0,
+		"mensajes": 2.0
+	},
+}
 ## El nodo de diálogo de cada clave, cuando no es la clave sin su prefijo.
 const NODOS := {
 	"martes.irma_resp_cortamos": "irma_resp",
@@ -48,6 +83,9 @@ var velocidad := 6.0
 var calidad := ""
 ## Para ajustar el recorrido: arranca en un tramo, como ensayo (sin apertura y sin guardar).
 var desde := ""
+var ritmo := "humano"
+var pausa: Dictionary = PAUSAS.humano
+var _objetivo_visto := ""
 var t_juego := 0.0
 var atajos: Array[String] = []
 var fallos: Array[String] = []
@@ -69,6 +107,9 @@ func _initialize():
 				calidad = args[i + 1]
 			"--desde":
 				desde = args[i + 1]
+			"--ritmo":
+				ritmo = args[i + 1]
+	pausa = PAUSAS.get(ritmo, PAUSAS.humano)
 	if not salida.is_absolute_path():
 		salida = ProjectSettings.globalize_path("res://").path_join(salida).simplify_path()
 	DirAccess.make_dir_recursive_absolute(salida)
@@ -216,9 +257,14 @@ func _camino(vistas: Dictionary, meta: Vector2i) -> Array:
 
 
 ## Camina hasta el punto pisable más cercano a `destino` (o a la celda `meta` ya elegida).
-func caminar(destino: Vector3, cerca := 1.2, meta_dada = null) -> bool:
+func caminar(destino: Vector3, cerca := 1.2, meta_dada = null, reintento := false) -> bool:
 	var n = j.nico
 	await atender_todo()
+	# Un objetivo nuevo se lee antes de salir caminando.
+	var objetivo: String = d.fase + "/" + d.paso
+	if objetivo != _objetivo_visto:
+		_objetivo_visto = objetivo
+		await esperar(pausa.objetivo)
 	var vistas := _inundar()
 	var meta = meta_dada
 	if meta == null:
@@ -235,6 +281,8 @@ func caminar(destino: Vector3, cerca := 1.2, meta_dada = null) -> bool:
 			await esperar(.2)
 			return false
 	var puntos := _camino(vistas, meta)
+	if puntos.size() > 2 and not reintento:
+		await esperar(pausa.giro)
 	var k := 0
 	var quieto := 0.0
 	var antes: Vector3 = n.position
@@ -263,6 +311,10 @@ func caminar(destino: Vector3, cerca := 1.2, meta_dada = null) -> bool:
 		antes = n.position
 		if quieto > 1.6:
 			apretar(n.teclas[0], false)
+			# Algo se cruzó (un auto que entra): se busca camino de nuevo una vez.
+			if not reintento:
+				await esperar(1.0)
+				return await caminar(destino, cerca, null if meta_dada == null else _celda(destino), true)
 			atajo("trabado en %s yendo a %s: salto" % [n.position.snappedf(.1), destino.snappedf(.1)])
 			n.position = puntos[-1] + Vector3.UP * .02
 			n.velocity = Vector3.ZERO
@@ -309,7 +361,9 @@ func _mirador(vistas: Dictionary, z: CollisionObject3D, alcance: float):
 		rayo.collide_with_areas = true
 		rayo.exclude = [j.nico.get_rid()]
 		var golpe := espacio.intersect_ray(rayo)
-		if golpe.is_empty() or golpe.collider != z:
+		# La zona puede estar metida en lo que la sostiene (un pasador en su puerta): vale si lo primero que
+		# toca la mirada está pegado a ella.
+		if golpe.is_empty() or (golpe.collider != z and golpe.position.distance_to(centro) > .22):
 			continue
 		var p: float = absf(m - .95) + j.nico.position.distance_to(pie) * .02
 		if p < puntaje:
@@ -327,19 +381,22 @@ func usar(id: String, alcance := 1.6) -> bool:
 	return await usar_cosa(z, id, alcance)
 
 
-func usar_cosa(z: CollisionObject3D, nombre: String, alcance := 1.6) -> bool:
+## Con «desde_aca» no camina: la mira desde donde está parado (una puerta que se cierra desde adentro).
+func usar_cosa(z: CollisionObject3D, nombre: String, alcance := 1.6, desde_aca := false) -> bool:
 	await atender_todo()
-	var vistas := _inundar()
-	var lugar = _mirador(vistas, z, alcance)
+	var vistas := {} if desde_aca else _inundar()
+	var lugar = _celda(j.nico.position) if desde_aca else _mirador(vistas, z, alcance)
 	if lugar == null:
 		atajo("no hay desde dónde mirar «%s»: se usa por el sistema" % nombre)
 		await caminar(_centro(z), 2.5)
 		j.blanco = z
 		j.usar(z)
-		await esperar(RESPIRO)
+		await esperar(pausa.resultado)
 		return false
-	await caminar(_centro(z), 9.0, lugar)
+	if not desde_aca:
+		await caminar(_centro(z), 9.0, lugar)
 	await atender_todo()
+	await esperar(pausa.ubicar)
 	for intento in 3:
 		mirar(_centro(z) + Vector3.UP * (.0 if intento == 0 else (.06 if intento == 1 else -.06)))
 		for i in 4:
@@ -353,7 +410,7 @@ func usar_cosa(z: CollisionObject3D, nombre: String, alcance := 1.6) -> bool:
 		atajo("«%s» no quedó en la mira (veía %s): se usa por el sistema" % [nombre, _id(j.blanco)])
 		j.blanco = z
 		j.usar(z)
-	await esperar(RESPIRO)
+	await esperar(pausa.resultado)
 	return visto
 
 
@@ -399,7 +456,7 @@ func atender():
 	await hasta(func(): return not j.ui.escribiendo, 40.0)
 	if FOTOS.has(nodo) and not nodo in atendidos:
 		await captura(FOTOS[nodo])
-	await esperar(LEER)
+	await esperar(pausa.leer + (pausa.opcion * j.ui.opciones.size() if j.ui.opciones.size() > 1 else 0.0))
 	var antes: String = j.historia.pendiente + j.ui.texto.text
 	await tocar(KEY_1 if j.ui.opciones.size() > 1 else j.nico.acciones.usar)
 	if en_dialogo() and j.historia.pendiente + j.ui.texto.text == antes:
@@ -496,6 +553,7 @@ func ejecutar():
 				await parte.call()
 	soltar_teclas()
 	Engine.time_scale = 1.0
+	await j.apagar_audio_de_prueba()
 	informe()
 
 
@@ -570,7 +628,7 @@ func surtidor():
 	if dia._pico == "cargando":
 		atajo("el gatillo no se soltó con la tecla")
 		dia._soltar_gatillo()
-	await esperar(RESPIRO)
+	await esperar(pausa.resultado)
 	await usar("surtidor2")
 	if d.fase != "mar_caja":
 		falla("no pasó a la caja después de colgar")
@@ -618,20 +676,9 @@ func parabrisas():
 	await usar("desvio_secador", 1.9)
 	for i in 3:
 		var z = zona("desvio_vidrio_%d" % i)
-		if z == null:
-			continue
-		if i == 0:
-			await usar_cosa(z, "vidrio", 2.4)
-		else:
-			mirar(_centro(z))
-			for k in 4:
-				await paso()
-			if j.blanco == z:
-				await tocar(j.nico.acciones.usar)
-			else:
-				atajo("el paño %d del vidrio no quedó en la mira" % i)
-				j.usar(z)
-		await esperar(1.3)
+		if z != null:
+			await usar_cosa(z, "vidrio %d" % i, 2.6)
+			await esperar(1.3)
 	if not await hasta(func(): return d.paso == "numero", 8.0):
 		atajo("el vidrio no terminó con la tecla: se espera a que Sergio lo deje para otro día")
 		await hasta(func(): return d.paso == "numero", Dia.TOPES.parabrisas[1])
@@ -654,12 +701,14 @@ func numero():
 	await hasta(func(): return d.datos.get("sms_espera", []).is_empty(), 15.0)
 	await esperar(.6)
 	await captura("nokio_mensajes")
+	# Lee lo que entró: el aparato queda abierto ese rato (el recorrido no navega la bandeja).
+	await esperar(pausa.mensajes)
 	if j.lectura != "":
 		await tocar(j.nico.acciones.celular)
 	if j.lectura != "":
 		j.cerrar()
 	await contestar("martes.sergio_celular_suena")
-	if not await hasta(func(): return d.fase == "mar_tormenta", 6.0):
+	if not await hasta(func(): return d.fase == "mar_tormenta", Dia.NOKIO_RESPIRO + 8.0):
 		falla("no entró la tormenta")
 
 
@@ -668,8 +717,9 @@ func tormenta():
 	mirar(j.tele.global_position)
 	await captura("tele_pronostico")
 	await usar("lista")
-	await esperar(2.5)
+	await esperar(1.0)
 	await captura("lista_tormenta")
+	await esperar(pausa.papel)
 	if j.lectura != "":
 		await tocar(j.nico.acciones.usar)
 	if j.lectura != "":
@@ -695,6 +745,10 @@ func tormenta():
 		atajo("el balde no quedó bajo la gotera con la tecla")
 		j.tareas.resolver("balde")
 	await captura("balde_gotera")
+	await caminar(Vector3(10.6, 0, -.2))
+	if j.edificio.puertas.bano.abierta:
+		await usar_cosa(j.edificio.puertas.bano.area, "puerta del baño", 1.9)
+		await esperar(.8)
 	# La lona de la leña, atrás del depósito: desde ahí se ven la tranquerita y la casilla.
 	await caminar(Vector3(12.8, 0, 1.0))
 	await caminar(Vector3(12.8, 0, 6.6))
@@ -732,7 +786,7 @@ func mate():
 		await contestar("martes.mate_sergio", 5.0)
 		await contestar(tema, 5.0)
 	await captura("mate_sergio")
-	if not await hasta(func(): return d.fase == "mar_ventanilla", 90.0):
+	if not await hasta(func(): return d.fase == "mar_ventanilla", Dia.MATE_PAVA + 20.0):
 		falla("no entró la ventanilla")
 
 
@@ -758,7 +812,7 @@ func llevar_a_la_bandeja(marca: String) -> bool:
 		if j.objetos.mano == null:
 			atajo("no sacó «%s» mirándolo: lo saca el sistema" % marca)
 			m.sacar(i)
-		await esperar(RESPIRO)
+		await esperar(pausa.resultado)
 		await usar("bandeja", 1.8)
 		if j.objetos.mano != null:
 			atajo("«%s» no quedó en la bandeja con la tecla" % marca)
@@ -798,7 +852,8 @@ func ventanilla():
 	await esperar(1.6)
 	await usar("cajon")
 	await esperar(.8)
-	await usar("cajon")
+	if not m.guardado and d.paso == "bandeja":
+		await usar("cajon")
 	if not await hasta(func(): return d.paso == "sergio_se_va", 5.0):
 		falla("la venta del camionero no cerró")
 	await caminar(Vector3(1.6, 0, -1.4))
@@ -811,7 +866,7 @@ func ventanilla():
 
 
 func madre():
-	if not await hasta(func(): return d.llamadas.sonando == "madre_martes", 30.0):
+	if not await hasta(func(): return d.llamadas.sonando == "madre_martes", Dia.MADRE_LLAMA + 20.0):
 		falla("no llamó la madre")
 		return
 	await esperar(3.0)
@@ -846,15 +901,16 @@ func fijo():
 	await captura("fijo_cortaron")
 	if not d.sustos.hecho("fijo_corta"):
 		falla("el fijo no quedó anotado")
-	if not await hasta(func(): return d.paso == "cerrar", 15.0):
+	if not await hasta(func(): return d.paso == "cerrar", Dia.FIJO_SILENCIO + 8.0):
 		falla("no entró el cierre")
 
 
 func cierre():
 	var t = j.tareas
 	await usar("lista_cierre")
-	await esperar(2.5)
+	await esperar(1.0)
 	await captura("lista_cierre")
+	await esperar(pausa.papel)
 	if j.lectura != "":
 		await tocar(j.nico.acciones.usar)
 	if j.lectura != "":
@@ -869,6 +925,9 @@ func cierre():
 	await caminar(Vector3(6.8, 0, 2.8))
 	await abrir_puerta("servicio")
 	await caminar(Vector3(10.6, 0, 1.6))
+	if j.edificio.puertas.bano.abierta:
+		await usar_cosa(j.edificio.puertas.bano.area, "puerta del baño", 1.9)
+		await esperar(.8)
 	await usar("bano_llave", 2.0)
 	if not t.cierre.bano:
 		atajo("el baño no quedó con llave con la tecla")
@@ -876,9 +935,11 @@ func cierre():
 	await caminar(Vector3(9.6, 0, 2.7))
 	await caminar(Vector3(7.4, 0, 2.7))
 	if j.edificio.puertas.servicio.abierta:
-		await usar_cosa(j.edificio.puertas.servicio.area, "puerta de servicio", 1.9)
+		await usar_cosa(j.edificio.puertas.servicio.area, "puerta de servicio", 1.9, true)
 		await esperar(.8)
-	await usar("servicio_pasador", 1.9)
+	var pasador = zona("servicio_pasador")
+	if pasador:
+		await usar_cosa(pasador, "servicio_pasador", 1.9, true)
 	if not t.cierre.candado:
 		atajo("el candado no quedó puesto con la tecla")
 		t.resolver("candado")
@@ -941,7 +1002,9 @@ func informe():
 	var minutos := total / 60.0
 	var lineas := PackedStringArray()
 	lineas.append("Recorrido del martes con ventana · camino directo")
-	lineas.append("Duración: %.1f min de juego (de la placa al auto), a velocidad x%.0f" % [minutos, velocidad])
+	lineas.append(
+		"Duración: %.1f min de juego (de la placa al auto), ritmo %s, a velocidad x%.0f" % [minutos, ritmo, velocidad]
+	)
 	lineas.append("Capturas: %d en %s" % [_capturas, salida])
 	lineas.append("Atajos (lo que no entró por la tecla): %d" % atajos.size())
 	for a in atajos:
@@ -957,7 +1020,8 @@ func informe():
 	if archivo:
 		archivo.store_string(texto + "\n")
 	print(texto)
-	var en_rango := minutos >= MINUTOS.x and minutos <= MINUTOS.y
+	# El rango es para una persona que va derecho: el experto mide el piso, no el día.
+	var en_rango := ritmo != "humano" or (minutos >= MINUTOS.x and minutos <= MINUTOS.y)
 	print(
 		"RECORRIDO MARTES | minutos=%.1f" % minutos,
 		" en_rango=",
