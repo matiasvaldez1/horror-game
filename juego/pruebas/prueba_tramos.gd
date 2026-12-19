@@ -176,11 +176,13 @@ func _mundo_dias() -> int:
 			if l.text.begins_with(Tramos.FECHAS[f[1]]):
 				sello = true
 		ver(sello, "la pausa lleva la fecha del %s" % Tramos.DIAS[f[1]])
+		# En las arenas del sábado el mundo no se detiene: la libreta no se abre (un aviso lo dice).
+		var corre: bool = j.sin_congelar
 		d.ronda()
-		ver(j.lectura == "ronda", "la hoja de pendientes en %s" % id)
+		ver(j.lectura == ("" if corre else "ronda"), "la hoja de pendientes en %s" % id)
 		j.cerrar()
 		d.diario()
-		ver(j.lectura == "diario", "la hoja personal en %s" % id)
+		ver(j.lectura == ("" if corre else "diario"), "la hoja personal en %s" % id)
 		j.cerrar()
 	d.detener()
 	await j.apagar_audio_de_prueba()

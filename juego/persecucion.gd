@@ -1667,3 +1667,69 @@ func _gritar(dt: float):
 		_pasar("tranca")
 	elif _desalojo and _grito_t > 1.2:
 		_desalojar()
+
+
+# --- Lo que le preguntan el sábado y los finales (dia_sabado.gd, finales.gd) -----
+
+
+## Julián está en la arena (ya apareció y no se fue a dar la vuelta).
+func julian_presente() -> bool:
+	return activa and _presente
+
+
+## Dónde tiene los pies Julián. Sólo vale con julian_presente().
+func julian_pie() -> Vector3:
+	return _pie() if _actor != null else Vector3.ZERO
+
+
+## La salida de la arena ya responde (el beat «abre» de su guion).
+func salida_abierta() -> bool:
+	return activa and _abierta
+
+
+## El pasador de servicio ya cedió: Nico está en el patio de atrás.
+func en_patio() -> bool:
+	return activa and _patio
+
+
+## El alambre de la tranquerita ya cedió.
+func alambre_cedio() -> bool:
+	return activa and _alambre
+
+
+## Julián ya gritó la línea del dueño.
+func grito_dicho() -> bool:
+	return _grito
+
+
+## Nico está trabajando una tranca ahora.
+func trabando() -> bool:
+	return _tranca_en != ""
+
+
+## Corta el trabajo de la tranca en curso (lo hecho queda): el día lo usa si falta algo para trabajarla.
+func soltar_tranca():
+	_tranca_en = ""
+
+
+## La linterna de Julián se le cae: sale de su mano y queda donde dice `donde` (en el mundo), prendida,
+## hasta recoger_foco() o limpiar(). No se crea ninguna luz: es la misma.
+func soltar_foco(donde: Transform3D):
+	if foco.get_parent() == _mano:
+		_mano.remove_child(foco)
+		add_child(foco)
+	foco.global_transform = donde
+	foco.show()
+
+
+## La linterna vuelve a la mano de Julián, como estaba.
+func recoger_foco():
+	if foco.get_parent() == _mano:
+		return
+	foco.get_parent().remove_child(foco)
+	_mano.add_child(foco)
+	foco.transform = Transform3D.IDENTITY
+
+
+func foco_suelto() -> bool:
+	return foco.get_parent() != _mano

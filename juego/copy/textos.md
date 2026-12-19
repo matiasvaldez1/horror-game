@@ -1389,7 +1389,227 @@ El auto no sirve. Sacar la mochila del armario del depósito y salir caminando d
 
 ## Sábado
 
-> Sección del paquete «sabado». Prefijos: `sabado.*`. Cada clave entra junto con su uso en el código.
+> Sección del paquete «sabado». Prefijos: `sabado.*`, y los `sms.*` del sábado. Guion: docs/diseno/CINCO-DIAS.md §10. Julián habla por primera vez este día. Lo que dice en la persecución está en «La persecución».
+
+### 19:30 · Llegada (`sab_turno`)
+
+> Los objetivos son de obra, no del guion: una línea breve y, si el paso se demora, otra con el detalle. Nico no explica lo que se ve ni nombra a nadie que no deba.
+
+`sabado.objetivo.tito`
+Tito está con el auto.
+
+`sabado.objetivo.tito_detalle`
+Tito está agachado al lado del auto, al costado del depósito.
+
+`sabado.objetivo.nota`
+Hay un papel sobre la caja.
+
+`sabado.objetivo.nota_detalle`
+Sobre la caja hay una hoja del talonario. Es la letra de Sergio.
+
+`sabado.objetivo.sms`
+La caja. Hasta las diez.
+
+`sabado.objetivo.sms_detalle`
+Atender la caja hasta las diez. El Nokio, en el bolsillo.
+
+`sabado.objetivo.familia`
+Hay gente en el surtidor.
+
+`sabado.objetivo.familia_detalle`
+Una rural en el surtidor dos. Salir a despachar.
+
+`sabado.objetivo.calla`
+Falta poco para las diez.
+
+`sabado.objetivo.calla_detalle`
+Falta poco para cerrar. Chiquito ladra desde enfrente.
+
+`sabado.tito_gomas`
+> Tito, el gomero. Tonada.
+Esto no es un clavo, porteño. Es un tajo. Trincheta o cuchillo, de costado. Las cuatro.
+De esa medida no tengo. El lunes voy a Río Cuarto y te traigo.
+
+`sabado.tito_debes`
+¿A quién le debés, vos?
+
+`sabado.tito_lunes`
+> Nico no contesta.
+Y bueh. El lunes.
+
+`sabado.nico_calla`
+> La única respuesta de Nico cuando no contesta: sigue la charla.
+…
+
+`sabado.accion.nota`
+Leer la hoja
+
+`sabado.nota_sergio`
+> Papel. Sin «pibe», sin saludo. {volante} es el renglón extra, antes de la firma, o nada.
+Nico:
+
+Me fui a Sampacho con la Marta.
+Cerrá a las diez. La plata dejala en la caja. La llave, en lo de la Irma.
+
+El lunes no hace falta que vengas.
+{volante}
+S.
+
+`sabado.nota_sergio_volante`
+> Renglón extra antes de la firma, sólo si el viernes dejó el volante pegado.
+Vi el papel del surtidor.
+
+`sms.mama_sabado`
+> 18/11 19:45. No cuenta lo que acaba de hacer: a la tarde le dio el pueblo a la policía.
+Saque pasaje. Salgo esta noche de Retiro y llego a Rio Cuarto a las 7. No me digas que no vaya. Mamá
+
+`sms.mama_sabado_r_no`
+No vengas, ma.
+
+`sms.mama_sabado_no`
+> 19:52. Sólo si Nico contestó.
+Ya estoy en la terminal. Perdoname, hijo.
+
+`sabado.accion.despachar`
+> La familia de la rural, de paso. Dos minutos de trabajo.
+Despachar
+
+### 21:15 · El apagón (`sab_apagon`)
+
+`sabado.objetivo.apagon`
+Se cortó la luz.
+
+`sabado.objetivo.apagon_detalle`
+No hay luz en ningún lado. Enfrente tampoco.
+
+`sabado.objetivo.irma`
+Doña Irma grita desde su puerta.
+
+`sabado.objetivo.irma_detalle`
+Doña Irma grita desde su puerta, del otro lado de la ruta.
+
+`sabado.objetivo.generador`
+El generador.
+
+`sabado.objetivo.generador_detalle`
+El generador está en la casilla, detrás del depósito.
+
+`sabado.objetivo.fijo`
+Suena el fijo.
+
+`sabado.objetivo.fijo_detalle`
+Suena el teléfono fijo, en el mostrador.
+
+`sabado.objetivo.cruza`
+Viene para acá.
+
+`sabado.objetivo.cruza_detalle`
+Cruza la ruta. Viene para acá.
+
+`sabado.irma_apagon`
+> Doña Irma, a los gritos desde su puerta, a oscuras.
+¡Nico! ¡Se cortó en todo el pueblo! ¡Hasta el destacamento!
+¡Cerrá y andate a tu casa, m'hijo!
+
+`sabado.accion.fijo`
+> El fijo suena en el shop a oscuras.
+Atender
+
+`sabado.fijo_nombre`
+> Quién habla en la caja de diálogo mientras suena el fijo: el aparato no dice quién llama.
+Teléfono
+
+`sabado.fijo_julian`
+> Julián. Porteño. Habla bajo, se le corta la voz. No amenaza.
+Nico.
+Soy Julián.
+Estoy enfrente. Te veo la linterna.
+
+`sabado.fijo_julian_dos`
+No cortes. No vine a hacerte nada.
+Decime dónde está mi hermana y me voy.
+
+`sabado.fijo_op_no_se`
+No sé de qué me hablás.
+
+`sabado.fijo_op_andate`
+Andate, Julián.
+
+`sabado.fijo_op_colgar`
+> Cuelga.
+…
+
+`sabado.fijo_resp_no_se`
+No me mientas. Por favor. No me mientas.
+
+`sabado.fijo_resp_andate`
+No me voy a ir.
+
+### La persecución · lo que piensa Nico
+
+> Sin objetivo en pantalla y sin marcadores. Sólo como empujón, a los 60 s sin avanzar dentro de una arena.
+
+`sabado.nico_gancho`
+La llave. En el gancho.
+
+`sabado.nico_luz_puerta`
+Tiene la linterna pegada a la puerta. Esperá.
+
+`sabado.nico_tranquera`
+La tranquerita.
+
+`sabado.nico_despues`
+> Único pensamiento después de la revelación. No se repite.
+Sabía que iba a venir.
+
+### La captura (`sab_tajamar`, paso `captura`; la elección, en `sab_final`)
+
+`sabado.julian_foto`
+Acá.
+Acá le sacaste la foto.
+Mi vieja la tiene en la heladera.
+
+`sabado.julian_quieto`
+> En lugar de la anterior, si `sab_quieto`.
+No corriste.
+¿Por qué no corriste?
+
+`sabado.julian_pregunta`
+> «Te lo juro por mi vieja» es lo que Nico le escribió a ella el 28/10.
+¿Dónde está?
+Decime dónde está y te suelto. Te lo juro por mi vieja.
+
+`sabado.op_entregarse`
+> NUNCA TACHADA. Lo mínimo que cualquier Nico puede decir es el lugar.
+En el monte. Yo te llevo.
+
+`sabado.op_negar`
+> Disponible una sola vez.
+No sé de qué me hablás.
+
+`sabado.op_huir`
+> Es una acción, no una frase. NUNCA TACHADA: esa mano siempre está.
+Estirar la mano hasta la linterna.
+
+`sabado.julian_negar`
+Mirame.
+Mirame a la cara y decímelo de nuevo.
+Tenías la mochila en tu armario.
+
+`sabado.julian_telefono_agua`
+> Después de negar, sólo si el jueves lo tiró. El haz de la linterna caída lo alumbra, en dos palmos de agua. Julián lo levanta, chorreando.
+…Ese es el teléfono de Cami.
+Lo tiraste al agua.
+
+`sabado.julian_espera`
+> Si el jugador no elige: una cada 40 s, en orden, y vuelve a empezar. No hay final hasta que elija.
+Decímelo.
+
+`sabado.julian_espera_dos`
+No me voy a ir, Nico.
+
+`sabado.julian_espera_tres`
+Tengo toda la noche.
 
 ## La persecución
 
@@ -1524,7 +1744,180 @@ Caminá. Al tajamar. Caminá.
 
 ## Finales
 
-> Sección del paquete «sabado». Prefijos: `final.*`. Cada clave entra junto con su uso en el código.
+> Sección del paquete «sabado». Prefijos: `final.*`. Guion: docs/diseno/CINCO-DIAS.md §11. Dos finales, y la decisión la ejecuta quien juega. Ninguno tiene frase de agradecimiento. Las claves de la pantalla de cierre compartida (`final.volver_titulo`, `final.pie`…) están en «Interfaz».
+
+### ENTREGARSE
+
+`final.e_viva`
+> Julián. Sabe la respuesta. La pregunta igual.
+¿Está viva?
+
+`final.e_no`
+No.
+
+`final.e_que`
+> Después de cinco segundos de silencio. Lo suelta. Se sienta en las piedras.
+¿Qué le hiciste?
+
+`final.e_op_mate`
+> TACHADA si `enfrenta()` es menor que 4. Nombrarlo entero es lo que cuesta.
+La maté yo. El jueves. En mi casa.
+
+`final.e_op_irse`
+> TACHADA si `enfrenta()` es menor que 2.
+No la dejé irse.
+
+`final.e_op_perdon`
+> SIEMPRE TACHADA. Ningún puntaje la habilita. No hay redención y la interfaz lo dice.
+Perdoname.
+
+`final.e_op_callar`
+> Siempre disponible. Con 0 o 1 es la única: sólo le salió el lugar. También es lo que queda si nadie contesta.
+…
+
+`final.e_julian_minuto`
+> Si dijo algo.
+Ella me dijo que era un minuto.
+Yo le dije que la acompañaba.
+
+`final.e_julian_callar`
+> Si calló.
+Ni eso.
+
+`final.e_telefono`
+> Opción extra, sólo si el celular de ella está en la mochila y Nico lo miró (`guardo`). Lo usa como prueba.
+El teléfono de ella está en la mochila. Está todo ahí. Lo que le escribí.
+
+`final.e_telefono_agua`
+> Opción extra, sólo si lo tiró y Julián todavía no lo encontró (no hubo «negar»). Decir dónde está es entregar la prueba.
+El teléfono está ahí abajo. Lo tiré yo.
+
+`final.e_julian_telefono`
+Ya sé lo que le escribiste. Me los mostró ella.
+
+`final.e_caminar`
+Levantate.
+Caminá adelante.
+
+`final.e_tronco`
+> Plano 1. Sin «izquierda» ni «derecha»: vale viniendo de cualquier lado.
+En la bifurcación, por la huella vieja. Pasando el tronco.
+
+`final.e_aca`
+> Plano 3.
+Acá.
+
+`final.e_prompt_ayudar`
+Ayudar
+
+`final.e_no_toques`
+> Si el jugador aprieta. Julián ya está de rodillas, cavando con las manos.
+No la toques.
+
+`final.e_gomez`
+> La voz de Gómez, entre los troncos, del lado de la estación.
+¡Policía! ¿Quién anda?
+
+`final.e_sergio`
+> La voz de Sergio. Una sola palabra.
+¡Nico!
+
+`final.e_tarjeta_sergio_hora`
+22:10
+
+`final.e_tarjeta_sergio`
+Sergio había ido a Sampacho a decir lo que sabía. La madre de Nicolás había dicho el nombre del pueblo esa tarde. Llegaron juntos.
+
+`final.e_tarjeta_domingo_hora`
+Domingo 19/11 · 07:40
+
+`final.e_tarjeta_domingo`
+La sacaron a las siete y cuarenta de la mañana. La reconoció el hermano.
+
+`final.e_sms_mintio`
+> 19/11 07:52. Si el viernes contestó «No fui yo».
+Estoy en la terminal de Rio Cuarto. En el bar esta la tele prendida. Me dijiste que no habias sido vos. Me lo dijiste a mi. Mamá
+
+`final.e_sms_hijo`
+> Si el viernes contestó «Soy tu hijo».
+Estoy en la terminal de Rio Cuarto. En el bar esta la tele prendida. Me dijiste que eras mi hijo. No se que hago con eso ahora. Mamá
+
+`final.e_sms_callo`
+> Si el viernes no contestó.
+Estoy en la terminal de Rio Cuarto. En el bar esta la tele prendida. Dicen tu nombre. No me contestaste y ahora entiendo por que. Mamá
+
+`final.e_sms_dos`
+> 07:53. Para todos. Último texto de la campaña dentro de la ficción.
+Rezo por esa chica. Por vos no me sale.
+
+`final.e_epilogo_edad`
+Camila Iriarte tenía 24 años.
+
+`final.e_epilogo_condena`
+> La figura legal, el año y la tarjeta de 2012 hay que revisarlos con alguien que sepa de derecho penal antes de publicar. Sin monto de pena.
+En 2008 a Nicolás lo condenaron por homicidio simple.
+
+`final.e_epilogo_mensajes_juicio`
+> Si los mensajes llegaron a la causa: el teléfono de ella apareció (estaba en la mochila, o Nico dijo dónde, o lo levantó Julián), o Nico no borró el hilo de su Nokio.
+Los mensajes se leyeron en el juicio.
+
+`final.e_epilogo_mensajes_memoria`
+> Si borró el hilo y el teléfono de ella quedó en el agua sin que nadie lo señalara.
+Los mensajes los contó Julián de memoria. La defensa dijo que no había constancia.
+
+`final.e_epilogo_voz`
+> Si el viernes no llamó a la casilla.
+El mensaje de voz lo escuchó primero un perito. Nicolás no lo había escuchado nunca.
+
+`final.e_epilogo_ley`
+En 2012 la ley argentina incorporó como agravante matar a una mujer por violencia de género. En 2006 no tenía nombre.
+
+`final.e_nombre`
+Dijo dónde estaba.
+
+`final.e_frase`
+No arregla nada.
+
+### HUIR
+
+`final.h_prompt_pegar`
+Pegar
+
+`final.h_julian_no`
+> Al primer golpe. Entero: no se corta.
+No.
+
+`final.h_prompt_arrancar`
+Arrancar
+
+`final.h_llamando`
+> En la pantalla del Nokio, sobre los volantes. Tres veces.
+Mamá
+llamando…
+
+`final.h_tarjeta_julian`
+A Julián Iriarte lo encontraron el lunes 20 de noviembre en el tajamar de El Tala. Tenía 28 años.
+
+`final.h_tarjeta_madre`
+La madre de Nicolás llegó a Río Cuarto el domingo a las siete. No la fue a buscar nadie.
+
+`final.h_tarjeta_auto`
+El auto apareció en Villa Mercedes, sin nafta.
+
+`final.h_tarjeta_monte`
+Rastrillaron el monte una tarde, con lluvia.
+
+`final.h_tarjeta_perro`
+Doña Irma no volvió a soltar al perro.
+
+`final.h_tarjeta_camila`
+A Camila Iriarte la siguen buscando.
+
+`final.h_nombre`
+Se fue.
+
+`final.h_frase`
+Camila no apareció.
 
 ## Cierres de día
 

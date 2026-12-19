@@ -1,0 +1,35 @@
+0:00  empieza en sab_deposito con el perfil evade (enfrenta 0)
+0:00  arena deposito
+0:00  captura 01_arena_deposito
+1:05  captura 02_la_revelacion
+1:15  arena sendero
+1:16  captura 03_arena_sendero
+4:16  arena tajamar
+4:16  captura 04_arena_tajamar
+4:40  captura 05_camila_en_la_pasarela
+6:31  captura a los 6:30 de persecución · agarres 0 · desalojos 1
+6:36  captura 06_captura_la_foto
+6:39  captura 07_la_pregunta
+6:45  captura 08_negar_mirame
+6:47  captura 09_el_telefono_en_el_agua
+6:52  captura 10_la_pregunta_con_negar_tachada
+7:33  captura 11_julian_espera
+7:35  elige huida
+7:36  captura 12_la_mano_en_la_linterna
+7:36  captura 13_golpe_1
+7:42  captura 14_golpe_2
+7:44  captura 15_golpe_3
+7:49  captura 16_el_silencio_y_el_agua
+8:00  captura 17_plano_claro_vacio
+8:06  captura 18_plano_auto_gris
+8:11  captura 19_plano_ruta_de_noche
+8:21  captura 20_mama_llamando
+8:40  captura 21_tarjeta_01
+8:43  captura 22_tarjeta_02
+8:46  captura 23_tarjeta_03
+8:48  captura 24_tarjeta_04
+8:51  captura 25_tarjeta_05
+8:54  captura 26_tarjeta_06
+8:55  tarjetas: final.h_tarjeta_julian, final.h_tarjeta_madre, final.h_tarjeta_auto, final.h_tarjeta_monte, final.h_tarjeta_perro, final.h_tarjeta_camila
+8:57  captura 27_pantalla_de_cierre
+8:57  FIN huida · final=huida · errores=0

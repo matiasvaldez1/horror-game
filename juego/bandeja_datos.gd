@@ -103,6 +103,15 @@ const SMS := [
 	["mama_viernes_no_fui", 3, 1111, "mama", "sms.mama_viernes_no_fui", [], ""],
 	["mama_viernes_hijo", 3, 1111, "mama", "sms.mama_viernes_hijo", [], ""],
 	["mama_viernes_silencio", 3, 1270, "mama", "sms.mama_viernes_silencio", [], ""],
+	# Sábado 18. El pasaje (19:45) y, si Nico le contesta, la terminal (19:52).
+	["mama_sabado", 4, 1185, "mama", "sms.mama_sabado", [["sms.mama_sabado_r_no", "no", false]], ""],
+	["mama_sabado_no", 4, 1192, "mama", "sms.mama_sabado_no", [], ""],
+	# Finales. El domingo 19, en ENTREGARSE: el último de la madre según lo que Nico le contestó el viernes,
+	# y el que le sigue. No entran a la bandeja: los abre finales.gd, con la tecla de responder vacía.
+	["mama_final_mintio", -1, -1, "mama", "final.e_sms_mintio", [], "final", "19/11 07:52"],
+	["mama_final_hijo", -1, -1, "mama", "final.e_sms_hijo", [], "final", "19/11 07:52"],
+	["mama_final_callo", -1, -1, "mama", "final.e_sms_callo", [], "final", "19/11 07:52"],
+	["mama_final_dos", -1, -1, "mama", "final.e_sms_dos", [], "final", "19/11 07:53"],
 ]
 
 ## El hilo de Cami no son filas: es un texto largo que se lee en la hoja de lectura (hud.leer), un mensaje
@@ -145,4 +154,6 @@ const LLAMADAS := [
 	["jue_sergio_pilas", "", -1.0, "sergio", "nokio"],
 	["jue_sergio_casilla", "", -1.0, "sergio", "nokio"],
 	["jue_sergio_arrancar", "", -1.0, "sergio", "nokio"],
+	# Sábado 18, 21:25. El fijo en el shop a oscuras: Julián, desde su celular. La pide el día.
+	["fijo_sabado", "", -1.0, "julian", "fijo"],
 ]

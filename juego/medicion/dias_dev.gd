@@ -73,12 +73,24 @@ const ESCENAS := [
 	["vie_mensajes", "cerrar", "Vie · Cierre", "Caja"],
 	# Sábado
 	["sab_turno", "tito", "Sáb · Turno", "Banquina"],
+	["sab_turno", "nota", "Sáb · La nota de Sergio", "Caja"],
+	["sab_turno", "sms", "Sáb · El pasaje", "Caja"],
+	["sab_turno", "familia", "Sáb · La familia", "Caja"],
+	["sab_turno", "calla", "Sáb · Chiquito se calla", "Caja"],
 	["sab_apagon", "apagon", "Sáb · El apagón", "Caja"],
+	["sab_apagon", "irma", "Sáb · Doña Irma", "Ventanilla"],
+	["sab_apagon", "generador", "Sáb · El generador", "Servicio"],
+	["sab_apagon", "fijo", "Sáb · El fijo", "Teléfono"],
+	["sab_apagon", "cruza", "Sáb · Cruza la ruta", "Ventanilla"],
 	["sab_estacion", "arena", "Sáb · Estación", "Caja"],
 	["sab_deposito", "puerta", "Sáb · Depósito", "Depósito"],
-	["sab_sendero", "arena", "Sáb · Sendero", "Servicio"],
-	["sab_tajamar", "arena", "Sáb · Tajamar", "Servicio"],
-	["sab_final", "eleccion", "Sáb · La elección", "Servicio"],
+	["sab_sendero", "arena", "Sáb · Sendero", "Entrada del sendero"],
+	["sab_tajamar", "arena", "Sáb · Tajamar", "Entrada del bajo"],
+	["sab_tajamar", "captura", "Sáb · La captura", "Pie del paredón"],
+	["sab_final", "eleccion", "Sáb · La elección", "Pie del paredón"],
+	["sab_final", "entrega", "Sáb · Entregarse", "Pie del paredón"],
+	["sab_final", "huida", "Sáb · Huir", "Pie del paredón"],
+	["sab_final", "epilogo", "Sáb · Epílogo", "Pie del paredón"],
 ]
 ## Sitios que no están en escenas_dev.gd: pie y punto al que mira Nico.
 const PUNTOS := {
@@ -98,6 +110,10 @@ const PUNTOS := {
 	# fuera de la estación: lo usan las pruebas y el recorrido, no una fila del panel).
 	"Casilla": [Vector3(9.2, .02, 8.75), Vector3(10.6, .6, 8.75)],
 	"Paredón": [Vector3(-47.6, .02, 52.6), Vector3(-47.4, .2, 49.2)],
+	# Sábado: la entrada del sendero y la del tajamar (las de sus arenas) y el pie del paredón.
+	"Entrada del sendero": [Vector3(4.6, .08, 13.3), Vector3(2.0, 1.2, 18.0)],
+	"Entrada del bajo": [Vector3(-39.6, .08, 50.4), Vector3(-47.0, 1.0, 51.5)],
+	"Pie del paredón": [Vector3(-46.75, .08, 49.6), Vector3(-47.55, 1.5, 50.3)],
 }
 ## Perfiles: las decisiones ya tomadas al llegar al salto.
 const PERFILES := {
