@@ -57,9 +57,12 @@ const TOPES := {
 	"mie_noche/auto": [100.0, 300.0],
 	"mie_noche/clienta": [100.0, 200.0],
 	"mie_noche/cerrar": [100.0, 240.0],
-	"mie_noche/baul": [100.0, 240.0],
-	"mie_noche/tapar": [100.0, 420.0],
+	"mie_noche/baul": [100.0, 252.0],
+	"mie_noche/tapar": [100.0, 432.0],
 }
+## Lo que tarda en irse un paso después de vencer: el fundido de un corte de hora o lo que Nico piensa al
+## cerrar el día. El mundo lo resuelve esos segundos antes de su tope (el baúl, a los 240 s).
+const COLA := {"mie_vuelta/sergio_se_va": 1.5, "mie_noche/auto": 1.5, "mie_noche/baul": 12.0, "mie_noche/tapar": 12.0}
 ## La misión entera: a los GUIA segundos sin llegar al claro Chiquito aparece y lo guía; a los SOLO vuelve
 ## solo a la estación y se pierden la figura y los pasos (no la línea de doña Irma).
 const GUIA := 360.0
@@ -680,6 +683,7 @@ func texto(id: String) -> String:
 				"abierto":
 					if j.cosas_nico.pala() == "baul":
 						return Copy.t("miercoles.prompt_cerrar_baul")
+					return Copy.t("cosas.baul.guardar_pala")
 		"pala":
 			if d.fase == "mie_noche" and d.paso == "baul":
 				return Copy.t("miercoles.prompt_pala")
@@ -862,7 +866,8 @@ func avanzar(dt: float) -> bool:
 			_vuelta(dt, t)
 		"mie_noche":
 			_noche(dt, t)
-	if _mio() and t >= tope(d.paso)[1]:
+	if _mio() and not _e.has("vencido") and t >= tope(d.paso)[1] - float(COLA.get(d.fase + "/" + d.paso, 0.0)):
+		_e["vencido"] = true
 		_vencer()
 		return true
 	return false
@@ -956,8 +961,7 @@ func _vencer():
 			if _x().get("mie_tapo", false) and not _x().get("mie_flash", false):
 				# No se va sin que pase: el destello lo encuentra donde esté.
 				_destello(_nico() + (Fondo.BOCA - _nico()).normalized() * 9.0 + Vector3.UP * 1.5)
-				_e["fin"] = 9.0
-				d.tiempo_paso = tope("tapar")[1] - 12.0
+				_e["fin"] = 8.0
 			else:
 				d.cerrar_dia()
 		_:
@@ -1499,8 +1503,8 @@ func _auto(t: float):
 		# Está ahí desde la tarde: aparece cuando Nico no mira para ese lado ni está encima (o se iría al
 		# instante). Si ya se había ido (una retoma), no vuelve: queda lo que dejó.
 		if a.estado == "" and not a.rastro("auto_enfrente"):
-			var lejos: bool = _nico().distance_to(a.ENFRENTE) > a.HUYE + .8 or t >= 120.0
-			if not lejos or j.inquietud.a_la_vista(a.ENFRENTE + Vector3.UP, 135.0, 2.5):
+			var lejos: bool = _nico().distance_to(a.ENFRENTE) > a.HUYE + .8 or t >= 60.0
+			if t < 120.0 and (not lejos or j.inquietud.a_la_vista(a.ENFRENTE + Vector3.UP, 135.0, 2.5)):
 				return
 			a.banquina(true)
 		_e["auto"] = true
