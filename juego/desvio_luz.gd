@@ -95,7 +95,7 @@ var _siguiente: Array
 ## La fila de ASPECTOS en curso.
 var _valores: Array
 var _alumbrado := -1.
-# x: mezcla de sodio y tubo verde. y: textura de cinta durante el asedio.
+# x: mezcla de sodio y tubo verde. y: textura de cinta de video (hoy sin uso: ningún aspecto la pide).
 var _aspecto := Vector2.ZERO
 var _desde := Vector2.ZERO
 var _destino := Vector2.ZERO
