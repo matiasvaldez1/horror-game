@@ -1,0 +1,749 @@
+vista,calidad,sistema,en_cuadro,proyectan_en_cuadro,proyectan_cerca,mallas
+portada,Media,(servidor: visibles),779,,,
+portada,Media,(servidor: sombra),0,,,
+portada,Media,(servidor: total del cuadro),790,,,
+portada,Media,playa,150,49,38,158
+portada,Media,edificio,111,59,17,111
+portada,Media,objetos,109,64,9,108
+portada,Media,perro,49,49,49,49
+portada,Media,interior,87,32,4,87
+portada,Media,tareas,60,24,4,60
+portada,Media,afueras,47,18,0,47
+portada,Media,gomeria,46,32,0,46
+portada,Media,sector_lluvia_estacion,27,0,0,27
+portada,Media,sector_generador,20,12,0,20
+portada,Media,mostrador,15,9,4,15
+portada,Media,descanso,14,7,4,14
+portada,Media,utileria,9,5,3,9
+portada,Media,sector_fondo,12,8,0,12
+portada,Media,paseo/bicicleta,11,6,0,11
+portada,Media,afueras/caserio,9,0,0,9
+portada,Media,luces,8,0,0,8
+portada,Media,interior/radio,6,2,0,6
+portada,Media,paseo,4,1,0,4
+portada,Media,sector_pilar,0,0,4,4
+portada,Media,mate,3,2,0,3
+portada,Media,aspecto_aire,2,0,0,2
+portada,Media,titulo,1,0,0,1
+portada,Media,animales,1,0,0,1
+portada,Media,afueras/chacra,1,1,0,1
+portada,Media,(clase) en cuerpo,101,,,
+portada,Media,(clase) ya fundida,89,,,
+portada,Media,(clase) actor,62,,,
+portada,Media,(clase) letras,57,,,
+portada,Media,(clase) Label3D,57,,,
+portada,Media,(clase) directa caja liso que emite,57,,,
+portada,Media,(clase) anidada malla color por vértice,54,,,
+portada,Media,(clase) anidada caja liso,49,,,
+portada,Media,(clase) directa cilindro liso,38,,,
+portada,Media,(clase) directa caja liso,35,,,
+portada,Media,(clase) CPUParticles3D,34,,,
+portada,Media,(clase) directa malla color por vértice,34,,,
+portada,Media,(clase) directa caja con textura,27,,,
+portada,Media,(clase) multimalla,26,,,
+portada,Media,(clase) anidada malla transparente,26,,,
+portada,Media,(clase) directa malla transparente,24,,,
+portada,Media,(clase) anidada cilindro liso,20,,,
+portada,Media,(clase) anidada caja liso que emite,19,,,
+portada,Media,(clase) directa malla con textura,16,,,
+portada,Media,(clase) directa malla sombreador,9,,,
+portada,Media,(clase) directa caja sombreador,5,,,
+portada,Media,(clase) anidada caja otro material,5,,,
+portada,Media,(clase) anidada malla sombreador,4,,,
+portada,Media,(clase) anidada caja transparente,4,,,
+portada,Media,(clase) directa caja transparente,4,,,
+portada,Media,(clase) anidada caja con textura,1,,,
+portada,Media,(clase) anidada malla liso,1,,,
+portada,Media,(clase) anidada caja sombreador,1,,,
+tarde_shop,Media,(servidor: visibles),934,,,
+tarde_shop,Media,(servidor: sombra),0,,,
+tarde_shop,Media,(servidor: total del cuadro),972,,,
+tarde_shop,Media,playa,127,29,34,146
+tarde_shop,Media,objetos,77,39,64,101
+tarde_shop,Media,edificio,63,32,61,92
+tarde_shop,Media,interior,65,28,34,71
+tarde_shop,Media,perro,49,49,49,49
+tarde_shop,Media,personas,42,41,41,42
+tarde_shop,Media,tareas,48,15,25,58
+tarde_shop,Media,desvio_actores,38,24,24,38
+tarde_shop,Media,afueras,38,0,0,38
+tarde_shop,Media,mostrador,15,9,9,15
+tarde_shop,Media,paseo/bicicleta,11,6,6,11
+tarde_shop,Media,descanso,8,4,7,11
+tarde_shop,Media,sector_auto_nico,0,0,13,13
+tarde_shop,Media,sector_pilar,8,4,4,8
+tarde_shop,Media,sector_generador,0,0,12,12
+tarde_shop,Media,utileria,6,3,5,8
+tarde_shop,Media,tele,7,4,4,7
+tarde_shop,Media,sector_fondo,3,0,8,11
+tarde_shop,Media,interior/radio,8,2,2,8
+tarde_shop,Media,luces,8,0,0,8
+tarde_shop,Media,sector_ranchos,8,0,0,8
+tarde_shop,Media,sector_caballos,7,5,0,7
+tarde_shop,Media,sector_lluvia_estacion,6,0,0,6
+tarde_shop,Media,paseo,4,1,1,4
+tarde_shop,Media,cosas_nico,0,0,4,4
+tarde_shop,Media,aspecto_aire,3,0,0,3
+tarde_shop,Media,afueras/caserio,2,0,0,2
+tarde_shop,Media,mate,0,0,2,2
+tarde_shop,Media,sector_enfrente_0,1,0,0,1
+tarde_shop,Media,(clase) actor,140,,,
+tarde_shop,Media,(clase) Label3D,77,,,
+tarde_shop,Media,(clase) letras,76,,,
+tarde_shop,Media,(clase) en cuerpo,75,,,
+tarde_shop,Media,(clase) directa caja liso que emite,49,,,
+tarde_shop,Media,(clase) ya fundida,47,,,
+tarde_shop,Media,(clase) anidada caja liso,45,,,
+tarde_shop,Media,(clase) anidada malla color por vértice,28,,,
+tarde_shop,Media,(clase) multimalla,23,,,
+tarde_shop,Media,(clase) directa malla color por vértice,21,,,
+tarde_shop,Media,(clase) directa malla transparente,19,,,
+tarde_shop,Media,(clase) anidada caja liso que emite,16,,,
+tarde_shop,Media,(clase) directa cilindro liso,16,,,
+tarde_shop,Media,(clase) anidada malla transparente,13,,,
+tarde_shop,Media,(clase) directa caja con textura,13,,,
+tarde_shop,Media,(clase) directa malla sombreador,13,,,
+tarde_shop,Media,(clase) anidada caja otro material,12,,,
+tarde_shop,Media,(clase) directa caja liso,9,,,
+tarde_shop,Media,(clase) CPUParticles3D,9,,,
+tarde_shop,Media,(clase) anidada cilindro liso,8,,,
+tarde_shop,Media,(clase) directa malla con textura,7,,,
+tarde_shop,Media,(clase) anidada caja transparente,4,,,
+tarde_shop,Media,(clase) directa caja sombreador,4,,,
+tarde_shop,Media,(clase) directa caja transparente,3,,,
+tarde_shop,Media,(clase) anidada caja sombreador,1,,,
+tarde_llegada,Media,(servidor: visibles),1216,,,
+tarde_llegada,Media,(servidor: sombra),0,,,
+tarde_llegada,Media,(servidor: total del cuadro),1226,,,
+tarde_llegada,Media,edificio,133,61,61,133
+tarde_llegada,Media,objetos,106,59,64,110
+tarde_llegada,Media,playa,127,34,34,141
+tarde_llegada,Media,interior,79,32,34,81
+tarde_llegada,Media,personas,58,56,41,58
+tarde_llegada,Media,perro,49,49,49,49
+tarde_llegada,Media,tareas,58,21,25,62
+tarde_llegada,Media,desvio_actores,38,24,24,38
+tarde_llegada,Media,afueras,38,0,0,38
+tarde_llegada,Media,gomeria,2,1,32,33
+tarde_llegada,Media,sector_auto_nico,20,11,13,22
+tarde_llegada,Media,mostrador,15,9,9,15
+tarde_llegada,Media,utileria,13,5,5,13
+tarde_llegada,Media,paseo/bicicleta,11,6,6,11
+tarde_llegada,Media,descanso,8,4,7,11
+tarde_llegada,Media,sector_generador,0,0,12,12
+tarde_llegada,Media,sector_pilar,8,4,4,8
+tarde_llegada,Media,sector_lluvia_estacion,12,0,0,12
+tarde_llegada,Media,tele,7,4,4,7
+tarde_llegada,Media,cosas_nico,6,4,4,6
+tarde_llegada,Media,sector_fondo,3,0,6,9
+tarde_llegada,Media,sector_ranchos,8,0,0,8
+tarde_llegada,Media,luces,8,0,0,8
+tarde_llegada,Media,interior/radio,6,2,2,6
+tarde_llegada,Media,sector_caballos,7,5,0,7
+tarde_llegada,Media,sector_enfrente_0,5,0,0,5
+tarde_llegada,Media,paseo,4,1,1,4
+tarde_llegada,Media,animales,4,0,0,4
+tarde_llegada,Media,afueras/caserio,4,0,0,4
+tarde_llegada,Media,mate,2,1,2,3
+tarde_llegada,Media,aspecto_aire,3,0,0,3
+tarde_llegada,Media,(clase) actor,160,,,
+tarde_llegada,Media,(clase) en cuerpo,101,,,
+tarde_llegada,Media,(clase) Label3D,81,,,
+tarde_llegada,Media,(clase) letras,80,,,
+tarde_llegada,Media,(clase) ya fundida,74,,,
+tarde_llegada,Media,(clase) anidada caja liso,69,,,
+tarde_llegada,Media,(clase) directa caja liso que emite,57,,,
+tarde_llegada,Media,(clase) anidada malla color por vértice,47,,,
+tarde_llegada,Media,(clase) directa malla color por vértice,28,,,
+tarde_llegada,Media,(clase) multimalla,26,,,
+tarde_llegada,Media,(clase) directa malla transparente,26,,,
+tarde_llegada,Media,(clase) directa caja con textura,24,,,
+tarde_llegada,Media,(clase) directa caja liso,19,,,
+tarde_llegada,Media,(clase) directa cilindro liso,18,,,
+tarde_llegada,Media,(clase) anidada malla transparente,18,,,
+tarde_llegada,Media,(clase) anidada caja liso que emite,16,,,
+tarde_llegada,Media,(clase) directa malla con textura,15,,,
+tarde_llegada,Media,(clase) CPUParticles3D,15,,,
+tarde_llegada,Media,(clase) directa malla sombreador,12,,,
+tarde_llegada,Media,(clase) anidada caja otro material,12,,,
+tarde_llegada,Media,(clase) anidada cilindro liso,9,,,
+tarde_llegada,Media,(clase) anidada caja transparente,4,,,
+tarde_llegada,Media,(clase) directa caja sombreador,4,,,
+tarde_llegada,Media,(clase) directa caja transparente,3,,,
+tarde_llegada,Media,(clase) anidada malla liso,3,,,
+tarde_llegada,Media,(clase) anidada caja con textura,1,,,
+tarde_playon,Media,(servidor: visibles),236,,,
+tarde_playon,Media,(servidor: sombra),0,,,
+tarde_playon,Media,(servidor: total del cuadro),238,,,
+tarde_playon,Media,perro,45,45,49,49
+tarde_playon,Media,playa,58,18,27,74
+tarde_playon,Media,edificio,6,3,59,62
+tarde_playon,Media,objetos,0,0,64,63
+tarde_playon,Media,personas,0,0,38,38
+tarde_playon,Media,afueras,30,8,6,31
+tarde_playon,Media,interior,1,0,31,32
+tarde_playon,Media,gomeria,0,0,32,32
+tarde_playon,Media,tareas,4,3,25,26
+tarde_playon,Media,sector_auto_nico,0,0,13,13
+tarde_playon,Media,sector_generador,0,0,12,12
+tarde_playon,Media,sector_pilar,8,4,4,8
+tarde_playon,Media,mostrador,0,0,9,9
+tarde_playon,Media,sector_ranchos,8,0,0,8
+tarde_playon,Media,sector_caballos,8,5,0,8
+tarde_playon,Media,descanso,0,0,7,7
+tarde_playon,Media,sector_fondo,2,0,4,6
+tarde_playon,Media,paseo/bicicleta,0,0,6,6
+tarde_playon,Media,utileria,0,0,5,5
+tarde_playon,Media,tele,0,0,4,4
+tarde_playon,Media,afueras/caserio,3,0,0,3
+tarde_playon,Media,sector_lluvia_estacion,3,0,0,3
+tarde_playon,Media,mate,0,0,2,2
+tarde_playon,Media,interior/radio,0,0,2,2
+tarde_playon,Media,paseo,0,0,1,1
+tarde_playon,Media,aspecto_aire,1,0,0,1
+tarde_playon,Media,(clase) actor,44,,,
+tarde_playon,Media,(clase) directa caja liso que emite,20,,,
+tarde_playon,Media,(clase) Label3D,18,,,
+tarde_playon,Media,(clase) letras,17,,,
+tarde_playon,Media,(clase) multimalla,14,,,
+tarde_playon,Media,(clase) anidada caja liso,11,,,
+tarde_playon,Media,(clase) anidada malla color por vértice,11,,,
+tarde_playon,Media,(clase) directa malla sombreador,9,,,
+tarde_playon,Media,(clase) anidada caja otro material,8,,,
+tarde_playon,Media,(clase) directa cilindro liso,8,,,
+tarde_playon,Media,(clase) directa malla con textura,7,,,
+tarde_playon,Media,(clase) ya fundida,6,,,
+tarde_playon,Media,(clase) directa malla transparente,5,,,
+tarde_playon,Media,(clase) CPUParticles3D,4,,,
+tarde_playon,Media,(clase) anidada caja liso que emite,3,,,
+tarde_playon,Media,(clase) directa malla color por vértice,3,,,
+tarde_playon,Media,(clase) directa caja liso,2,,,
+tarde_playon,Media,(clase) directa caja sombreador,2,,,
+tarde_playon,Media,(clase) anidada malla transparente,1,,,
+tarde_playon,Media,(clase) directa caja con textura,1,,,
+tarde_surtidor,Media,(servidor: visibles),885,,,
+tarde_surtidor,Media,(servidor: sombra),0,,,
+tarde_surtidor,Media,(servidor: total del cuadro),895,,,
+tarde_surtidor,Media,objetos,105,60,64,108
+tarde_surtidor,Media,edificio,88,40,59,107
+tarde_surtidor,Media,interior,91,31,31,91
+tarde_surtidor,Media,gomeria,47,32,32,47
+tarde_surtidor,Media,personas,34,33,41,42
+tarde_surtidor,Media,playa,28,15,27,47
+tarde_surtidor,Media,tareas,25,11,25,39
+tarde_surtidor,Media,perro,0,0,49,49
+tarde_surtidor,Media,afueras,42,23,7,48
+tarde_surtidor,Media,sector_generador,20,12,12,20
+tarde_surtidor,Media,desvio_actores,3,2,24,25
+tarde_surtidor,Media,mostrador,15,9,9,15
+tarde_surtidor,Media,sector_fondo,17,12,4,17
+tarde_surtidor,Media,descanso,14,7,7,14
+tarde_surtidor,Media,sector_auto_nico,7,5,13,15
+tarde_surtidor,Media,paseo/bicicleta,11,6,6,11
+tarde_surtidor,Media,utileria,11,5,5,11
+tarde_surtidor,Media,afueras/caserio,16,0,0,16
+tarde_surtidor,Media,desvio_vida,12,4,0,12
+tarde_surtidor,Media,sector_lluvia_estacion,12,0,0,12
+tarde_surtidor,Media,tele,7,4,4,7
+tarde_surtidor,Media,luces,8,0,0,8
+tarde_surtidor,Media,interior/radio,6,2,2,6
+tarde_surtidor,Media,sector_tajamar,6,3,0,6
+tarde_surtidor,Media,mate,3,2,2,3
+tarde_surtidor,Media,paseo,4,1,1,4
+tarde_surtidor,Media,sector_pilar,0,0,4,4
+tarde_surtidor,Media,aspecto_aire,2,0,0,2
+tarde_surtidor,Media,(clase) en cuerpo,96,,,
+tarde_surtidor,Media,(clase) ya fundida,75,,,
+tarde_surtidor,Media,(clase) actor,51,,,
+tarde_surtidor,Media,(clase) anidada malla color por vértice,48,,,
+tarde_surtidor,Media,(clase) anidada caja liso,47,,,
+tarde_surtidor,Media,(clase) multimalla,36,,,
+tarde_surtidor,Media,(clase) directa malla color por vértice,34,,,
+tarde_surtidor,Media,(clase) Label3D,34,,,
+tarde_surtidor,Media,(clase) directa caja liso,32,,,
+tarde_surtidor,Media,(clase) letras,32,,,
+tarde_surtidor,Media,(clase) directa caja liso que emite,29,,,
+tarde_surtidor,Media,(clase) directa cilindro liso,29,,,
+tarde_surtidor,Media,(clase) anidada malla transparente,21,,,
+tarde_surtidor,Media,(clase) CPUParticles3D,18,,,
+tarde_surtidor,Media,(clase) directa malla transparente,17,,,
+tarde_surtidor,Media,(clase) directa caja con textura,17,,,
+tarde_surtidor,Media,(clase) directa malla con textura,13,,,
+tarde_surtidor,Media,(clase) directa malla sombreador,9,,,
+tarde_surtidor,Media,(clase) anidada cilindro liso,6,,,
+tarde_surtidor,Media,(clase) anidada caja otro material,4,,,
+tarde_surtidor,Media,(clase) directa caja sombreador,4,,,
+tarde_surtidor,Media,(clase) directa caja transparente,4,,,
+tarde_surtidor,Media,(clase) anidada caja transparente,4,,,
+tarde_surtidor,Media,(clase) anidada malla liso,3,,,
+tarde_surtidor,Media,(clase) anidada caja sombreador,1,,,
+tarde_surtidor,Media,(clase) anidada caja liso que emite,1,,,
+tarde_surtidor,Media,(clase) anidada caja con textura,1,,,
+tarde_pueblo,Media,(servidor: visibles),236,,,
+tarde_pueblo,Media,(servidor: sombra),0,,,
+tarde_pueblo,Media,(servidor: total del cuadro),246,,,
+tarde_pueblo,Media,personas,56,56,38,56
+tarde_pueblo,Media,afueras/chacra,1,0,77,78
+tarde_pueblo,Media,afueras,53,21,3,53
+tarde_pueblo,Media,desvio_vida,12,4,4,12
+tarde_pueblo,Media,afueras/caserio,13,0,0,13
+tarde_pueblo,Media,afueras/hogar,9,8,1,9
+tarde_pueblo,Media,vecinos,4,4,4,4
+tarde_pueblo,Media,sector_campanario,5,4,0,5
+tarde_pueblo,Media,playa,1,1,2,2
+tarde_pueblo,Media,aspecto_aire,2,0,0,2
+tarde_pueblo,Media,(clase) actor,60,,,
+tarde_pueblo,Media,(clase) multimalla,23,,,
+tarde_pueblo,Media,(clase) directa cilindro liso,21,,,
+tarde_pueblo,Media,(clase) anidada caja liso,17,,,
+tarde_pueblo,Media,(clase) directa malla sombreador,13,,,
+tarde_pueblo,Media,(clase) directa malla con textura,5,,,
+tarde_pueblo,Media,(clase) ya fundida,5,,,
+tarde_pueblo,Media,(clase) directa malla color por vértice,3,,,
+tarde_pueblo,Media,(clase) anidada cilindro liso,3,,,
+tarde_pueblo,Media,(clase) anidada malla color por vértice,2,,,
+tarde_pueblo,Media,(clase) letras,1,,,
+tarde_pueblo,Media,(clase) directa malla transparente,1,,,
+tarde_pueblo,Media,(clase) Label3D,1,,,
+tarde_pueblo,Media,(clase) anidada caja liso que emite,1,,,
+tarde_pueblo,Media,(clase) directa malla otro material,1,,,
+atardecer_shop,Media,(servidor: visibles),838,,,
+atardecer_shop,Media,(servidor: sombra),0,,,
+atardecer_shop,Media,(servidor: total del cuadro),840,,,
+atardecer_shop,Media,playa,127,29,34,146
+atardecer_shop,Media,objetos,79,39,66,105
+atardecer_shop,Media,edificio,63,32,61,92
+atardecer_shop,Media,interior,65,28,34,71
+atardecer_shop,Media,perro,49,49,49,49
+atardecer_shop,Media,tareas,48,15,25,58
+atardecer_shop,Media,personas,24,23,23,24
+atardecer_shop,Media,afueras,38,0,0,38
+atardecer_shop,Media,mostrador,15,9,9,15
+atardecer_shop,Media,paseo/bicicleta,11,6,6,11
+atardecer_shop,Media,descanso,8,4,7,11
+atardecer_shop,Media,sector_auto_nico,0,0,13,13
+atardecer_shop,Media,sector_generador,0,0,12,12
+atardecer_shop,Media,sector_pilar,8,4,4,8
+atardecer_shop,Media,sector_fondo,3,0,8,11
+atardecer_shop,Media,tele,7,4,4,7
+atardecer_shop,Media,utileria,6,3,5,8
+atardecer_shop,Media,interior/radio,8,2,2,8
+atardecer_shop,Media,sector_ranchos,9,1,0,9
+atardecer_shop,Media,luces,8,0,0,8
+atardecer_shop,Media,sector_caballos,7,5,0,7
+atardecer_shop,Media,acecho,6,0,0,6
+atardecer_shop,Media,sector_lluvia_estacion,6,0,0,6
+atardecer_shop,Media,paseo,4,1,1,4
+atardecer_shop,Media,cosas_nico,0,0,4,4
+atardecer_shop,Media,aspecto_aire,3,0,0,3
+atardecer_shop,Media,afueras/caserio,2,0,0,2
+atardecer_shop,Media,mate,0,0,2,2
+atardecer_shop,Media,sector_enfrente_0,1,0,0,1
+atardecer_shop,Media,(clase) actor,86,,,
+atardecer_shop,Media,(clase) en cuerpo,77,,,
+atardecer_shop,Media,(clase) Label3D,75,,,
+atardecer_shop,Media,(clase) letras,74,,,
+atardecer_shop,Media,(clase) directa caja liso que emite,49,,,
+atardecer_shop,Media,(clase) ya fundida,48,,,
+atardecer_shop,Media,(clase) anidada caja liso,46,,,
+atardecer_shop,Media,(clase) anidada malla color por vértice,31,,,
+atardecer_shop,Media,(clase) multimalla,23,,,
+atardecer_shop,Media,(clase) directa malla color por vértice,21,,,
+atardecer_shop,Media,(clase) directa malla transparente,19,,,
+atardecer_shop,Media,(clase) anidada caja liso que emite,16,,,
+atardecer_shop,Media,(clase) directa cilindro liso,16,,,
+atardecer_shop,Media,(clase) anidada malla transparente,13,,,
+atardecer_shop,Media,(clase) directa caja con textura,13,,,
+atardecer_shop,Media,(clase) directa malla sombreador,13,,,
+atardecer_shop,Media,(clase) anidada caja otro material,12,,,
+atardecer_shop,Media,(clase) anidada cilindro liso,10,,,
+atardecer_shop,Media,(clase) directa caja liso,9,,,
+atardecer_shop,Media,(clase) CPUParticles3D,9,,,
+atardecer_shop,Media,(clase) directa malla con textura,7,,,
+atardecer_shop,Media,(clase) anidada caja transparente,4,,,
+atardecer_shop,Media,(clase) directa caja sombreador,4,,,
+atardecer_shop,Media,(clase) directa caja transparente,3,,,
+atardecer_shop,Media,(clase) anidada caja sombreador,1,,,
+noche_shop,Media,(servidor: visibles),507,,,
+noche_shop,Media,(servidor: sombra),0,,,
+noche_shop,Media,(servidor: total del cuadro),519,,,
+noche_shop,Media,playa,127,29,34,146
+noche_shop,Media,objetos,79,39,66,105
+noche_shop,Media,edificio,63,32,61,92
+noche_shop,Media,interior,65,28,34,71
+noche_shop,Media,tareas,48,15,25,58
+noche_shop,Media,afueras,38,0,0,38
+noche_shop,Media,mostrador,15,9,9,15
+noche_shop,Media,paseo/bicicleta,11,6,6,11
+noche_shop,Media,descanso,8,4,7,11
+noche_shop,Media,sector_auto_nico,0,0,13,13
+noche_shop,Media,sector_pilar,8,4,4,8
+noche_shop,Media,sector_generador,0,0,12,12
+noche_shop,Media,utileria,6,3,5,8
+noche_shop,Media,tele,7,4,4,7
+noche_shop,Media,sector_fondo,3,0,8,11
+noche_shop,Media,interior/radio,8,2,2,8
+noche_shop,Media,sector_ranchos,9,1,0,9
+noche_shop,Media,luces,8,0,0,8
+noche_shop,Media,perro,4,4,4,4
+noche_shop,Media,sector_caballos,7,5,0,7
+noche_shop,Media,acecho,6,0,0,6
+noche_shop,Media,sector_lluvia_estacion,6,0,0,6
+noche_shop,Media,paseo,4,1,1,4
+noche_shop,Media,cosas_nico,0,0,4,4
+noche_shop,Media,aspecto_aire,3,0,0,3
+noche_shop,Media,afueras/caserio,2,0,0,2
+noche_shop,Media,mate,0,0,2,2
+noche_shop,Media,sector_enfrente_0,1,0,0,1
+noche_shop,Media,(clase) en cuerpo,77,,,
+noche_shop,Media,(clase) Label3D,75,,,
+noche_shop,Media,(clase) letras,74,,,
+noche_shop,Media,(clase) directa caja liso que emite,49,,,
+noche_shop,Media,(clase) ya fundida,48,,,
+noche_shop,Media,(clase) anidada caja liso,46,,,
+noche_shop,Media,(clase) anidada malla color por vértice,31,,,
+noche_shop,Media,(clase) multimalla,23,,,
+noche_shop,Media,(clase) directa malla color por vértice,21,,,
+noche_shop,Media,(clase) directa malla transparente,19,,,
+noche_shop,Media,(clase) actor,18,,,
+noche_shop,Media,(clase) anidada caja liso que emite,16,,,
+noche_shop,Media,(clase) directa cilindro liso,16,,,
+noche_shop,Media,(clase) directa caja con textura,13,,,
+noche_shop,Media,(clase) anidada malla transparente,13,,,
+noche_shop,Media,(clase) directa malla sombreador,13,,,
+noche_shop,Media,(clase) anidada caja otro material,12,,,
+noche_shop,Media,(clase) anidada cilindro liso,10,,,
+noche_shop,Media,(clase) directa caja liso,9,,,
+noche_shop,Media,(clase) CPUParticles3D,8,,,
+noche_shop,Media,(clase) directa malla con textura,7,,,
+noche_shop,Media,(clase) anidada caja transparente,4,,,
+noche_shop,Media,(clase) directa caja sombreador,4,,,
+noche_shop,Media,(clase) directa caja transparente,3,,,
+noche_shop,Media,(clase) anidada caja sombreador,1,,,
+noche_gondolas,Media,(servidor: visibles),355,,,
+noche_gondolas,Media,(servidor: sombra),0,,,
+noche_gondolas,Media,(servidor: total del cuadro),357,,,
+noche_gondolas,Media,playa,116,27,31,131
+noche_gondolas,Media,edificio,40,19,61,82
+noche_gondolas,Media,objetos,23,14,66,74
+noche_gondolas,Media,interior,26,7,34,53
+noche_gondolas,Media,perro,50,49,4,50
+noche_gondolas,Media,tareas,12,5,25,32
+noche_gondolas,Media,afueras,30,0,0,30
+noche_gondolas,Media,mostrador,9,6,9,12
+noche_gondolas,Media,personas,16,15,0,16
+noche_gondolas,Media,descanso,8,4,7,11
+noche_gondolas,Media,sector_auto_nico,0,0,13,13
+noche_gondolas,Media,sector_generador,0,0,12,12
+noche_gondolas,Media,utileria,6,3,5,8
+noche_gondolas,Media,tele,7,4,4,7
+noche_gondolas,Media,sector_enfrente_0,8,0,0,8
+noche_gondolas,Media,luces,8,0,0,8
+noche_gondolas,Media,sector_fondo,2,0,6,8
+noche_gondolas,Media,acecho,6,0,0,6
+noche_gondolas,Media,paseo/bicicleta,0,0,6,6
+noche_gondolas,Media,sector_pilar,0,0,4,4
+noche_gondolas,Media,cosas_nico,0,0,4,4
+noche_gondolas,Media,sector_ranchos,4,0,0,4
+noche_gondolas,Media,afueras/caserio,4,0,0,4
+noche_gondolas,Media,sector_lluvia_estacion,3,0,0,3
+noche_gondolas,Media,mate,0,0,2,2
+noche_gondolas,Media,interior/radio,0,0,2,2
+noche_gondolas,Media,aspecto_aire,2,0,0,2
+noche_gondolas,Media,paseo,0,0,1,1
+noche_gondolas,Media,(clase) actor,65,,,
+noche_gondolas,Media,(clase) Label3D,61,,,
+noche_gondolas,Media,(clase) letras,54,,,
+noche_gondolas,Media,(clase) directa caja liso que emite,35,,,
+noche_gondolas,Media,(clase) anidada caja liso,26,,,
+noche_gondolas,Media,(clase) ya fundida,25,,,
+noche_gondolas,Media,(clase) en cuerpo,23,,,
+noche_gondolas,Media,(clase) multimalla,21,,,
+noche_gondolas,Media,(clase) anidada malla color por vértice,18,,,
+noche_gondolas,Media,(clase) anidada caja liso que emite,16,,,
+noche_gondolas,Media,(clase) directa cilindro liso,12,,,
+noche_gondolas,Media,(clase) anidada caja otro material,11,,,
+noche_gondolas,Media,(clase) directa malla color por vértice,11,,,
+noche_gondolas,Media,(clase) directa malla sombreador,10,,,
+noche_gondolas,Media,(clase) directa malla transparente,10,,,
+noche_gondolas,Media,(clase) anidada malla transparente,8,,,
+noche_gondolas,Media,(clase) directa caja con textura,5,,,
+noche_gondolas,Media,(clase) directa malla con textura,5,,,
+noche_gondolas,Media,(clase) directa caja liso,4,,,
+noche_gondolas,Media,(clase) anidada caja transparente,4,,,
+noche_gondolas,Media,(clase) CPUParticles3D,4,,,
+noche_gondolas,Media,(clase) directa caja transparente,2,,,
+noche_gondolas,Media,(clase) directa caja sombreador,2,,,
+noche_gondolas,Media,(clase) anidada cilindro liso,2,,,
+noche_bano,Media,(servidor: visibles),517,,,
+noche_bano,Media,(servidor: sombra),0,,,
+noche_bano,Media,(servidor: total del cuadro),519,,,
+noche_bano,Media,edificio,125,60,61,126
+noche_bano,Media,objetos,110,60,66,115
+noche_bano,Media,interior,102,34,34,102
+noche_bano,Media,playa,27,14,32,52
+noche_bano,Media,tareas,21,8,27,40
+noche_bano,Media,mostrador,15,9,9,15
+noche_bano,Media,sector_auto_nico,10,7,13,16
+noche_bano,Media,afueras,23,0,0,23
+noche_bano,Media,sector_fondo,17,12,4,17
+noche_bano,Media,descanso,14,7,7,14
+noche_bano,Media,utileria,15,5,5,15
+noche_bano,Media,paseo/bicicleta,11,6,6,11
+noche_bano,Media,sector_generador,1,1,12,12
+noche_bano,Media,tele,7,4,4,7
+noche_bano,Media,afueras/caserio,10,0,0,10
+noche_bano,Media,cosas_nico,6,4,4,6
+noche_bano,Media,sector_tajamar,9,3,0,9
+noche_bano,Media,sector_lluvia_estacion,9,0,0,9
+noche_bano,Media,interior/radio,6,2,2,6
+noche_bano,Media,luces,8,0,0,8
+noche_bano,Media,mate,3,2,2,3
+noche_bano,Media,paseo,4,1,1,4
+noche_bano,Media,perro,0,0,4,4
+noche_bano,Media,sector_pilar,0,0,4,4
+noche_bano,Media,aspecto_aire,3,0,0,3
+noche_bano,Media,(clase) en cuerpo,101,,,
+noche_bano,Media,(clase) ya fundida,64,,,
+noche_bano,Media,(clase) Label3D,47,,,
+noche_bano,Media,(clase) anidada caja liso,47,,,
+noche_bano,Media,(clase) letras,46,,,
+noche_bano,Media,(clase) anidada malla color por vértice,41,,,
+noche_bano,Media,(clase) multimalla,32,,,
+noche_bano,Media,(clase) directa malla color por vértice,30,,,
+noche_bano,Media,(clase) directa caja liso que emite,27,,,
+noche_bano,Media,(clase) directa caja con textura,24,,,
+noche_bano,Media,(clase) anidada malla transparente,22,,,
+noche_bano,Media,(clase) directa malla transparente,19,,,
+noche_bano,Media,(clase) directa caja liso,17,,,
+noche_bano,Media,(clase) CPUParticles3D,15,,,
+noche_bano,Media,(clase) actor,14,,,
+noche_bano,Media,(clase) directa cilindro liso,11,,,
+noche_bano,Media,(clase) directa malla con textura,10,,,
+noche_bano,Media,(clase) directa malla sombreador,8,,,
+noche_bano,Media,(clase) anidada cilindro liso,6,,,
+noche_bano,Media,(clase) anidada caja transparente,4,,,
+noche_bano,Media,(clase) directa caja sombreador,4,,,
+noche_bano,Media,(clase) anidada caja otro material,4,,,
+noche_bano,Media,(clase) directa caja transparente,3,,,
+noche_bano,Media,(clase) anidada malla liso,3,,,
+noche_bano,Media,(clase) anidada caja con textura,1,,,
+noche_bano,Media,(clase) anidada caja liso que emite,1,,,
+noche_bano,Media,(clase) anidada caja sombreador,1,,,
+noche_playon,Media,(servidor: visibles),126,,,
+noche_playon,Media,(servidor: sombra),0,,,
+noche_playon,Media,(servidor: total del cuadro),128,,,
+noche_playon,Media,playa,63,18,27,79
+noche_playon,Media,objetos,0,0,66,65
+noche_playon,Media,edificio,6,3,59,62
+noche_playon,Media,interior,1,0,31,32
+noche_playon,Media,gomeria,0,0,32,32
+noche_playon,Media,afueras,31,0,0,31
+noche_playon,Media,tareas,4,3,25,26
+noche_playon,Media,sector_auto_nico,0,0,13,13
+noche_playon,Media,sector_pilar,8,4,4,8
+noche_playon,Media,sector_generador,0,0,12,12
+noche_playon,Media,mostrador,0,0,9,9
+noche_playon,Media,sector_ranchos,9,1,0,9
+noche_playon,Media,sector_caballos,8,5,0,8
+noche_playon,Media,descanso,0,0,7,7
+noche_playon,Media,sector_fondo,2,0,4,6
+noche_playon,Media,acecho,6,0,0,6
+noche_playon,Media,paseo/bicicleta,0,0,6,6
+noche_playon,Media,utileria,0,0,5,5
+noche_playon,Media,perro,0,0,4,4
+noche_playon,Media,tele,0,0,4,4
+noche_playon,Media,afueras/caserio,3,0,0,3
+noche_playon,Media,sector_lluvia_estacion,3,0,0,3
+noche_playon,Media,mate,0,0,2,2
+noche_playon,Media,interior/radio,0,0,2,2
+noche_playon,Media,aspecto_aire,2,0,0,2
+noche_playon,Media,paseo,0,0,1,1
+noche_playon,Media,(clase) directa caja liso que emite,25,,,
+noche_playon,Media,(clase) Label3D,18,,,
+noche_playon,Media,(clase) letras,17,,,
+noche_playon,Media,(clase) multimalla,15,,,
+noche_playon,Media,(clase) anidada malla color por vértice,14,,,
+noche_playon,Media,(clase) anidada caja liso,12,,,
+noche_playon,Media,(clase) directa malla sombreador,9,,,
+noche_playon,Media,(clase) anidada caja otro material,8,,,
+noche_playon,Media,(clase) directa cilindro liso,8,,,
+noche_playon,Media,(clase) directa malla con textura,7,,,
+noche_playon,Media,(clase) ya fundida,7,,,
+noche_playon,Media,(clase) directa malla transparente,6,,,
+noche_playon,Media,(clase) anidada caja liso que emite,3,,,
+noche_playon,Media,(clase) directa malla color por vértice,3,,,
+noche_playon,Media,(clase) CPUParticles3D,3,,,
+noche_playon,Media,(clase) directa caja liso,2,,,
+noche_playon,Media,(clase) directa caja sombreador,2,,,
+noche_playon,Media,(clase) anidada cilindro liso,2,,,
+noche_playon,Media,(clase) anidada malla transparente,1,,,
+noche_playon,Media,(clase) directa caja con textura,1,,,
+noche_desde_ruta,Media,(servidor: visibles),739,,,
+noche_desde_ruta,Media,(servidor: sombra),0,,,
+noche_desde_ruta,Media,(servidor: total del cuadro),741,,,
+noche_desde_ruta,Media,objetos,119,65,66,119
+noche_desde_ruta,Media,edificio,114,59,59,114
+noche_desde_ruta,Media,playa,91,23,34,109
+noche_desde_ruta,Media,interior,92,31,31,92
+noche_desde_ruta,Media,tareas,59,22,24,61
+noche_desde_ruta,Media,gomeria,47,32,32,47
+noche_desde_ruta,Media,afueras,50,18,0,50
+noche_desde_ruta,Media,sector_auto_nico,21,13,13,21
+noche_desde_ruta,Media,sector_generador,20,12,12,20
+noche_desde_ruta,Media,mostrador,15,9,9,15
+noche_desde_ruta,Media,descanso,14,7,7,14
+noche_desde_ruta,Media,sector_lluvia_estacion,21,0,0,21
+noche_desde_ruta,Media,sector_fondo,17,12,3,17
+noche_desde_ruta,Media,personas,18,18,0,18
+noche_desde_ruta,Media,paseo/bicicleta,11,6,6,11
+noche_desde_ruta,Media,utileria,9,5,5,9
+noche_desde_ruta,Media,afueras/caserio,12,0,0,12
+noche_desde_ruta,Media,tele,7,4,4,7
+noche_desde_ruta,Media,vecinos/desvio_pueblo,9,7,0,9
+noche_desde_ruta,Media,sector_tajamar,9,3,0,9
+noche_desde_ruta,Media,luces,8,0,0,8
+noche_desde_ruta,Media,interior/radio,6,2,2,6
+noche_desde_ruta,Media,paseo,4,1,1,4
+noche_desde_ruta,Media,mate,3,2,2,3
+noche_desde_ruta,Media,sector_pilar,0,0,4,4
+noche_desde_ruta,Media,perro,0,0,4,4
+noche_desde_ruta,Media,aspecto_aire,3,0,0,3
+noche_desde_ruta,Media,animales,1,0,0,1
+noche_desde_ruta,Media,sector_ranchos,0,0,1,1
+noche_desde_ruta,Media,(clase) en cuerpo,110,,,
+noche_desde_ruta,Media,(clase) ya fundida,87,,,
+noche_desde_ruta,Media,(clase) anidada malla color por vértice,65,,,
+noche_desde_ruta,Media,(clase) Label3D,63,,,
+noche_desde_ruta,Media,(clase) letras,60,,,
+noche_desde_ruta,Media,(clase) directa caja liso que emite,55,,,
+noche_desde_ruta,Media,(clase) anidada caja liso,54,,,
+noche_desde_ruta,Media,(clase) actor,41,,,
+noche_desde_ruta,Media,(clase) directa malla color por vértice,37,,,
+noche_desde_ruta,Media,(clase) multimalla,36,,,
+noche_desde_ruta,Media,(clase) directa caja liso,35,,,
+noche_desde_ruta,Media,(clase) directa cilindro liso,32,,,
+noche_desde_ruta,Media,(clase) directa caja con textura,27,,,
+noche_desde_ruta,Media,(clase) CPUParticles3D,27,,,
+noche_desde_ruta,Media,(clase) directa malla transparente,24,,,
+noche_desde_ruta,Media,(clase) anidada malla transparente,23,,,
+noche_desde_ruta,Media,(clase) directa malla con textura,15,,,
+noche_desde_ruta,Media,(clase) directa malla sombreador,12,,,
+noche_desde_ruta,Media,(clase) anidada cilindro liso,10,,,
+noche_desde_ruta,Media,(clase) anidada caja liso que emite,5,,,
+noche_desde_ruta,Media,(clase) directa caja sombreador,5,,,
+noche_desde_ruta,Media,(clase) anidada caja transparente,4,,,
+noche_desde_ruta,Media,(clase) directa caja transparente,4,,,
+noche_desde_ruta,Media,(clase) anidada caja otro material,4,,,
+noche_desde_ruta,Media,(clase) anidada malla liso,3,,,
+noche_desde_ruta,Media,(clase) anidada caja con textura,1,,,
+noche_desde_ruta,Media,(clase) anidada caja sombreador,1,,,
+apagon_shop,Media,(servidor: visibles),536,,,
+apagon_shop,Media,(servidor: sombra),0,,,
+apagon_shop,Media,(servidor: total del cuadro),538,,,
+apagon_shop,Media,playa,119,29,34,138
+apagon_shop,Media,objetos,79,39,66,105
+apagon_shop,Media,edificio,63,32,61,92
+apagon_shop,Media,interior,65,28,34,71
+apagon_shop,Media,tareas,48,15,25,58
+apagon_shop,Media,afueras,36,0,0,36
+apagon_shop,Media,personas,16,15,15,16
+apagon_shop,Media,mostrador,15,9,9,15
+apagon_shop,Media,acecho,20,0,0,20
+apagon_shop,Media,paseo/bicicleta,11,6,6,11
+apagon_shop,Media,descanso,8,4,7,11
+apagon_shop,Media,sector_auto_nico,0,0,13,13
+apagon_shop,Media,sector_pilar,8,4,4,8
+apagon_shop,Media,tele,7,4,4,7
+apagon_shop,Media,utileria,6,3,5,8
+apagon_shop,Media,sector_fondo,3,0,8,11
+apagon_shop,Media,sector_generador,0,0,11,11
+apagon_shop,Media,interior/radio,8,2,2,8
+apagon_shop,Media,sector_ranchos,9,1,0,9
+apagon_shop,Media,luces,8,0,0,8
+apagon_shop,Media,perro,4,4,4,4
+apagon_shop,Media,sector_caballos,7,5,0,7
+apagon_shop,Media,nota_sergio,6,0,0,6
+apagon_shop,Media,sector_lluvia_estacion,6,0,0,6
+apagon_shop,Media,paseo,4,1,1,4
+apagon_shop,Media,cosas_nico,0,0,4,4
+apagon_shop,Media,persecucion,3,0,0,3
+apagon_shop,Media,afueras/caserio,2,0,0,2
+apagon_shop,Media,mate,0,0,2,2
+apagon_shop,Media,sector_enfrente_0,1,0,0,1
+apagon_shop,Media,aspecto_aire,1,0,0,1
+apagon_shop,Media,(clase) en cuerpo,77,,,
+apagon_shop,Media,(clase) Label3D,76,,,
+apagon_shop,Media,(clase) letras,75,,,
+apagon_shop,Media,(clase) anidada caja liso,60,,,
+apagon_shop,Media,(clase) ya fundida,48,,,
+apagon_shop,Media,(clase) directa caja liso que emite,35,,,
+apagon_shop,Media,(clase) actor,34,,,
+apagon_shop,Media,(clase) anidada malla color por vértice,31,,,
+apagon_shop,Media,(clase) multimalla,21,,,
+apagon_shop,Media,(clase) directa malla color por vértice,21,,,
+apagon_shop,Media,(clase) directa caja liso,21,,,
+apagon_shop,Media,(clase) directa malla transparente,17,,,
+apagon_shop,Media,(clase) anidada caja liso que emite,16,,,
+apagon_shop,Media,(clase) directa cilindro liso,16,,,
+apagon_shop,Media,(clase) anidada malla transparente,14,,,
+apagon_shop,Media,(clase) directa caja con textura,13,,,
+apagon_shop,Media,(clase) directa malla sombreador,13,,,
+apagon_shop,Media,(clase) anidada caja otro material,12,,,
+apagon_shop,Media,(clase) anidada cilindro liso,10,,,
+apagon_shop,Media,(clase) CPUParticles3D,8,,,
+apagon_shop,Media,(clase) directa malla con textura,7,,,
+apagon_shop,Media,(clase) anidada caja transparente,4,,,
+apagon_shop,Media,(clase) directa caja sombreador,4,,,
+apagon_shop,Media,(clase) directa caja transparente,3,,,
+apagon_shop,Media,(clase) anidada cilindro transparente,1,,,
+apagon_shop,Media,(clase) anidada malla otro material,1,,,
+claro,Media,(servidor: visibles),510,,,
+claro,Media,(servidor: sombra),0,,,
+claro,Media,(servidor: total del cuadro),512,,,
+claro,Media,playa,121,40,9,128
+claro,Media,edificio,85,46,0,85
+claro,Media,perro,28,28,45,49
+claro,Media,personas,41,23,0,41
+claro,Media,gomeria,30,20,0,30
+claro,Media,afueras,30,0,0,30
+claro,Media,sector_fondo,16,11,10,17
+claro,Media,sector_lluvia_estacion,21,0,0,21
+claro,Media,descanso,14,7,0,14
+claro,Media,paseo/bicicleta,11,6,0,11
+claro,Media,afueras/caserio,10,0,0,10
+claro,Media,luces,8,0,0,8
+claro,Media,sector_pilar,8,4,0,8
+claro,Media,utileria,8,4,0,8
+claro,Media,nico/manos,8,0,0,8
+claro,Media,nota_sergio,6,0,0,6
+claro,Media,sector_enfrente_0,5,0,0,5
+claro,Media,sector_tajamar,5,1,0,5
+claro,Media,paseo,4,1,0,4
+claro,Media,aspecto_aire,3,0,0,3
+claro,Media,objetos,2,0,0,2
+claro,Media,interior,1,0,0,1
+claro,Media,(clase) actor,82,,,
+claro,Media,(clase) directa caja liso que emite,51,,,
+claro,Media,(clase) Label3D,34,,,
+claro,Media,(clase) letras,33,,,
+claro,Media,(clase) anidada malla color por vértice,32,,,
+claro,Media,(clase) directa caja liso,29,,,
+claro,Media,(clase) multimalla,28,,,
+claro,Media,(clase) ya fundida,26,,,
+claro,Media,(clase) CPUParticles3D,23,,,
+claro,Media,(clase) directa cilindro liso,22,,,
+claro,Media,(clase) anidada caja liso,21,,,
+claro,Media,(clase) directa caja con textura,20,,,
+claro,Media,(clase) anidada caja liso que emite,16,,,
+claro,Media,(clase) directa malla color por vértice,16,,,
+claro,Media,(clase) directa malla transparente,14,,,
+claro,Media,(clase) directa malla con textura,13,,,
+claro,Media,(clase) en cuerpo,10,,,
+claro,Media,(clase) directa malla sombreador,10,,,
+claro,Media,(clase) directa caja sombreador,4,,,
+claro,Media,(clase) directa caja transparente,4,,,
+claro,Media,(clase) anidada caja otro material,4,,,
+claro,Media,(clase) anidada malla transparente,3,,,
+claro,Media,(clase) anidada caja transparente,2,,,
+claro,Media,(clase) anidada caja con textura,1,,,

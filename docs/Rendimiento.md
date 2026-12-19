@@ -75,6 +75,34 @@ godot --path juego --windowed --always-on-top --resolution 1152x648 --audio-driv
 
 `perfil_cpu.gd` les saca al motor los `_process` y los `_physics_process` de todos los nodos con script durante dos segundos por situación (los 24 tramos, la portada, el pueblo de tarde y de noche, la lluvia, la bici de noche y el Nokio abierto) y los llama él con el reloj puesto; hace lo mismo con cada `avanzar()` del reloj único y con lo que `turno.tick()` hace después (caminar, apuntar, la ayuda). Da microsegundos por sistema, cuántos nodos lo llevan y, aparte, lo que el motor mueve solo: animaciones, partículas, reproductores sonando, cuerpos despiertos, luces con sombra. `perfil_dibujo.gd` dice de qué sistema y de qué clase (suelta en un cuerpo, lisa, que emite, con textura, letras, ya fundida) son las superficies de cada vista; con `--detalle` lista las repetidas, con `--sombras` apaga de a una cada luz con sombra y dice cuántas llamadas ponía, y con `--fotos` guarda un cuadro de la vista del juego por vista, para comparar dos corridas píxel a píxel (con `-- --sin-fundir-quietos --sin-aspecto` en una de las dos se ve que el fundido no cambia la imagen).
 
+## Resultados locales de la 4.0 (optimización)
+
+Mac M4 Pro, enchufada y sin bajo consumo, con `caffeinate -d` y la ventana a la vista, el 19/12/2026. El informe completo, con el antes y el después por vista, por tramo y por sistema, está en [auditorias/4.0/RENDIMIENTO.md](auditorias/4.0/RENDIMIENTO.md) y sus CSV en [auditorias/4.0/rendimiento/](auditorias/4.0/rendimiento/). Las tres calidades salieron con código 0 contra los topes nuevos. No se midió en Windows ni en un equipo modesto.
+
+- **Lo que pesaba era el dibujo de la tarde.** Con el sol y el foco de la caja proyectando a la vez, el salón costaba 1.700 llamadas y la llegada 2.126, contra 721 del salón de noche.
+- **Fundido de piezas quietas** (regla 12): 454 piezas en 113 mallas, sin cambiar la imagen. En Alta, `portada` 1.101 → 788, `shop` 721 → 592, `tarde_shop` 1.700 → 1.307, `tarde_llegada` 2.126 → 1.594.
+- **Media proyecta una sombra a la vez** (regla 14): `tarde_shop` 1.695 → 922 llamadas y 6,3 → 4,2 ms de cuadro medio; `tarde_llegada` 2.121 → 1.195 y 8,3 → 5,0 ms.
+- **Baja y Mínima cortan lo chico de adentro a 15 y 13,5 m**: `portada` en Baja, 1.090 → 617 llamadas y 3,6 → 2,6 ms.
+- **Los scripts** son 65 funciones por cuadro y unos 550 µs a 60 cuadros por segundo; casi no cambiaron (−3 %). Pesan la animación de la gente y la del perro.
+- **El precalentado** ahora dibuja lo de adentro del shop aunque la carga agarre a Nico lejos, y cada ánimo con las sombras del perfil. El salto de la tarde a la noche en Baja pasó de 36 a 9 ms.
+
+Topes vigentes (`PRESUPUESTO`: p95 en ms · llamadas · peor cuadro en ms) y lo medido en Alta:
+
+| Vista | Tope | Alta: p95 · llamadas |
+|---|---|---:|
+| `portada` | 12 · 900 · 40 | 4,5 · 788 |
+| `shop` | 10 · 700 · 40 | 4,9 · 592 |
+| `gondolas` | 10 · 450 · 40 | 3,6 · 344 |
+| `bano` | 10 · 650 · 40 | 4,8 · 531 |
+| `monitor` | 10 · 800 · 40 | 4,5 · 518 |
+| `tarde_shop` | 12 · 1.500 · 40 | 8,3 · 1.307 |
+| `tarde_llegada` | 12 · 1.800 · 40 | 9,2 · 1.594 |
+| `corte_shop`, `apagon_shop` | 10 · 650 · 40 | 4,7 · 518 y 555 |
+| `claro` | 10 · 600 · 40 | 4,9 · 512 |
+| `apagon_playon`, `apagon_deposito` | 10 · 500 y 450 · 40 | 4,1 y 3,5 · 389 y 336 |
+| `playon`, `deposito`, `niebla_playon` | 10 · 400 · 40 | 3,1 · 216, 272 y 219 |
+| `gomeria`, `campo`, `pueblo`, `generador`, `sendero`, `tajamar` | 10 · 300 · 40 | 3,3 · 150 o menos |
+
 ## Resultados locales de la 4.0 con los extras (aspecto, equipo y música)
 
 Mac M4 Pro, con `caffeinate -d` y la ventana a la vista, el 19/12/2026, con otros procesos corriendo (carga entre 1,3 y 3,5): [extras_alta.csv](auditorias/4.0/extras_alta.csv) y [extras_baja.csv](auditorias/4.0/extras_baja.csv), con un cuadro de cada vista de la campaña en [auditorias/4.0/extras_vistas/](auditorias/4.0/extras_vistas/). Baja salió con código 0. Alta, con un solo exceso: `portada`, 1.101 llamadas de dibujo contra 1.100; el tope pasó a 1.105 (la capa de aspecto son dos llamadas en toda vista y la portada ya estaba en 1.099). No se corrió `medir_tirones.gd` ni se midió en Windows o en un equipo modesto.

@@ -91,8 +91,13 @@ func _fundir_en_chico():
 		triangulos += n.mesh.get_faces().size() / 3
 	var cuenta: Vector2i = g.fundir_todo(root, [raiz], deposito)
 	verificar(cuenta == Vector2i(9, 3), "funde nueve piezas en tres mallas (dio %s)" % cuenta)
+	# Con TN_FUNDIR_ESTRICTO las piezas fundidas se liberan en vez de retirarse (taller.fundir_todo).
+	var estricto := OS.get_environment("TN_FUNDIR_ESTRICTO") != ""
 	for n in [a, b, c, d, espejada, luz_1, luz_2, e, f]:
-		verificar(n.get_parent() == deposito, "la pieza fundida pasa al depósito")
+		if estricto:
+			verificar(n.is_queued_for_deletion(), "en estricto, la pieza fundida se libera")
+		else:
+			verificar(n.get_parent() == deposito, "la pieza fundida pasa al depósito")
 	for n in [guardada, en_lista, nombrada, con_meta, oculta, luz_otra]:
 		verificar(n.get_parent() == duena, "lo guardado, nombrado, con meta, oculto o sin par queda donde estaba")
 	var juntas: Array = duena.get_children().filter(func(n): return str(n.name).begins_with("Fundidas"))
@@ -142,8 +147,9 @@ func _fundido_del_mundo():
 	verificar(j.fundidas.x > 300, "el mundo funde más de trescientas piezas sueltas (dio %s)" % j.fundidas)
 	verificar(j.fundidas.y * 3 < j.fundidas.x, "quedan en menos de un tercio de mallas (dio %s)" % j.fundidas)
 	var deposito: Node = j.get_node_or_null("Retirados")
+	var retiradas: int = 0 if OS.get_environment("TN_FUNDIR_ESTRICTO") != "" else j.fundidas.x
 	verificar(
-		deposito != null and deposito.get_child_count() == j.fundidas.x, "las piezas fundidas quedan retiradas, vivas"
+		deposito != null and deposito.get_child_count() == retiradas, "las piezas fundidas quedan retiradas, vivas"
 	)
 	verificar(deposito != null and not deposito.visible, "y no se dibujan")
 	# Los rigs no entran: nada de la gente ni de los vehículos quedó retirado.
