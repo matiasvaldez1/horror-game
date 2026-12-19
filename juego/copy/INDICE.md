@@ -19,106 +19,106 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### 18:00 · Sergio
 
-- [`viernes.tele_placa`](textos.md#L61) · [dia_viernes.gd L483](../../juego/dia_viernes.gd#L483)
-- [`viernes.sergio_llega`](textos.md#L65) · [dia_viernes.gd L512](../../juego/dia_viernes.gd#L512)
-- [`viernes.sergio_dia`](textos.md#L69) · [dia_viernes.gd L521](../../juego/dia_viernes.gd#L521)
-- [`viernes.sergio_op_viernes`](textos.md#L72) · [dia_viernes.gd L522](../../juego/dia_viernes.gd#L522)
-- [`viernes.sergio_op_por`](textos.md#L75) · [dia_viernes.gd L522](../../juego/dia_viernes.gd#L522)
-- [`viernes.sergio_resp_viernes`](textos.md#L78) · [dia_viernes.gd L1066](../../juego/dia_viernes.gd#L1066)
-- [`viernes.sergio_resp_por`](textos.md#L82) · [dia_viernes.gd L1066](../../juego/dia_viernes.gd#L1066)
-- [`viernes.sergio_buscan`](textos.md#L85) · [dia_viernes.gd L1070](../../juego/dia_viernes.gd#L1070)
-- [`viernes.nico_calla`](textos.md#L90) · [dia_viernes.gd L527](../../juego/dia_viernes.gd#L527), [dia_viernes.gd L546](../../juego/dia_viernes.gd#L546), [dia_viernes.gd L1067](../../juego/dia_viernes.gd#L1067), [dia_viernes.gd L1070](../../juego/dia_viernes.gd#L1070), [dia_viernes.gd L1085](../../juego/dia_viernes.gd#L1085), [dia_viernes.gd L1087](../../juego/dia_viernes.gd#L1087), [dia_viernes.gd L1089](../../juego/dia_viernes.gd#L1089), [dia_viernes.gd L1091](../../juego/dia_viernes.gd#L1091)
-- [`viernes.sergio_nada`](textos.md#L94) · [dia_viernes.gd L531](../../juego/dia_viernes.gd#L531)
-- [`viernes.sergio_padre`](textos.md#L97) · [dia_viernes.gd L527](../../juego/dia_viernes.gd#L527)
+- [`viernes.tele_placa`](textos.md#L61) · [dia_viernes.gd L487](../../juego/dia_viernes.gd#L487)
+- [`viernes.sergio_llega`](textos.md#L65) · [dia_viernes.gd L516](../../juego/dia_viernes.gd#L516)
+- [`viernes.sergio_dia`](textos.md#L69) · [dia_viernes.gd L525](../../juego/dia_viernes.gd#L525)
+- [`viernes.sergio_op_viernes`](textos.md#L72) · [dia_viernes.gd L526](../../juego/dia_viernes.gd#L526)
+- [`viernes.sergio_op_por`](textos.md#L75) · [dia_viernes.gd L526](../../juego/dia_viernes.gd#L526)
+- [`viernes.sergio_resp_viernes`](textos.md#L78) · [dia_viernes.gd L1088](../../juego/dia_viernes.gd#L1088)
+- [`viernes.sergio_resp_por`](textos.md#L82) · [dia_viernes.gd L1088](../../juego/dia_viernes.gd#L1088)
+- [`viernes.sergio_buscan`](textos.md#L85) · [dia_viernes.gd L1092](../../juego/dia_viernes.gd#L1092)
+- [`viernes.nico_calla`](textos.md#L90) · [dia_viernes.gd L531](../../juego/dia_viernes.gd#L531), [dia_viernes.gd L550](../../juego/dia_viernes.gd#L550), [dia_viernes.gd L1089](../../juego/dia_viernes.gd#L1089), [dia_viernes.gd L1092](../../juego/dia_viernes.gd#L1092), [dia_viernes.gd L1107](../../juego/dia_viernes.gd#L1107), [dia_viernes.gd L1109](../../juego/dia_viernes.gd#L1109), [dia_viernes.gd L1111](../../juego/dia_viernes.gd#L1111), [dia_viernes.gd L1113](../../juego/dia_viernes.gd#L1113)
+- [`viernes.sergio_nada`](textos.md#L94) · [dia_viernes.gd L535](../../juego/dia_viernes.gd#L535)
+- [`viernes.sergio_padre`](textos.md#L97) · [dia_viernes.gd L531](../../juego/dia_viernes.gd#L531)
 
 ### 19:00 · Doña Irma
 
-- [`viernes.irma_perro`](textos.md#L103) · [dia_viernes.gd L546](../../juego/dia_viernes.gd#L546)
-- [`viernes.irma_tele`](textos.md#L110) · [dia_viernes.gd L553](../../juego/dia_viernes.gd#L553)
-- [`viernes.irma_op_es_ella`](textos.md#L114) · [dia_viernes.gd L554](../../juego/dia_viernes.gd#L554)
-- [`viernes.irma_op_soga`](textos.md#L118) · [dia_viernes.gd L554](../../juego/dia_viernes.gd#L554)
-- [`viernes.irma_op_silencio`](textos.md#L121) · [dia_viernes.gd L554](../../juego/dia_viernes.gd#L554)
-- [`viernes.irma_resp_es_ella`](textos.md#L124) · [dia_viernes.gd L1085](../../juego/dia_viernes.gd#L1085)
-- [`viernes.irma_resp_es_ella_dos`](textos.md#L128) · [dia_viernes.gd L1091](../../juego/dia_viernes.gd#L1091)
-- [`viernes.irma_resp_soga`](textos.md#L132) · [dia_viernes.gd L1087](../../juego/dia_viernes.gd#L1087)
-- [`viernes.irma_resp_silencio`](textos.md#L136) · [dia_viernes.gd L1089](../../juego/dia_viernes.gd#L1089)
+- [`viernes.irma_perro`](textos.md#L103) · [dia_viernes.gd L550](../../juego/dia_viernes.gd#L550)
+- [`viernes.irma_tele`](textos.md#L110) · [dia_viernes.gd L557](../../juego/dia_viernes.gd#L557)
+- [`viernes.irma_op_es_ella`](textos.md#L114) · [dia_viernes.gd L558](../../juego/dia_viernes.gd#L558)
+- [`viernes.irma_op_soga`](textos.md#L118) · [dia_viernes.gd L558](../../juego/dia_viernes.gd#L558)
+- [`viernes.irma_op_silencio`](textos.md#L121) · [dia_viernes.gd L558](../../juego/dia_viernes.gd#L558)
+- [`viernes.irma_resp_es_ella`](textos.md#L124) · [dia_viernes.gd L1107](../../juego/dia_viernes.gd#L1107)
+- [`viernes.irma_resp_es_ella_dos`](textos.md#L128) · [dia_viernes.gd L1113](../../juego/dia_viernes.gd#L1113)
+- [`viernes.irma_resp_soga`](textos.md#L132) · [dia_viernes.gd L1109](../../juego/dia_viernes.gd#L1109)
+- [`viernes.irma_resp_silencio`](textos.md#L136) · [dia_viernes.gd L1111](../../juego/dia_viernes.gd#L1111)
 
 ### 20:15 · Solo
 
-- [`viernes.sergio_se_va`](textos.md#L141) · [dia_viernes.gd L303](../../juego/dia_viernes.gd#L303)
-- [`viernes.camionero_pide`](textos.md#L145) · [dia_viernes.gd L591](../../juego/dia_viernes.gd#L591), [dia_viernes.gd L1057](../../juego/dia_viernes.gd#L1057)
-- [`viernes.camionero_paga`](textos.md#L149) · [dia_viernes.gd L600](../../juego/dia_viernes.gd#L600)
-- [`viernes.prompt_cargar`](textos.md#L152) · [dia_viernes.gd L1014](../../juego/dia_viernes.gd#L1014)
+- [`viernes.sergio_se_va`](textos.md#L141) · [dia_viernes.gd L306](../../juego/dia_viernes.gd#L306)
+- [`viernes.camionero_pide`](textos.md#L145) · [dia_viernes.gd L595](../../juego/dia_viernes.gd#L595), [dia_viernes.gd L1079](../../juego/dia_viernes.gd#L1079)
+- [`viernes.camionero_paga`](textos.md#L149) · [dia_viernes.gd L604](../../juego/dia_viernes.gd#L604)
+- [`viernes.prompt_cargar`](textos.md#L152) · [dia_viernes.gd L1036](../../juego/dia_viernes.gd#L1036)
 
 ### 21:40 · El sobre
 
-- [`viernes.sobre`](textos.md#L159) · [dia_viernes.gd L632](../../juego/dia_viernes.gd#L632)
-- [`viernes.prompt_sobre`](textos.md#L164) · [dia_viernes.gd L1004](../../juego/dia_viernes.gd#L1004)
-- [`viernes.reverso_corriendo`](textos.md#L167) · [dia_viernes.gd L230](../../juego/dia_viernes.gd#L230)
-- [`viernes.reverso_ventanilla`](textos.md#L171) · [dia_viernes.gd L231](../../juego/dia_viernes.gd#L231)
-- [`viernes.reverso_pala`](textos.md#L175) · [dia_viernes.gd L234](../../juego/dia_viernes.gd#L234)
-- [`viernes.reverso_surtidor`](textos.md#L179) · [dia_viernes.gd L235](../../juego/dia_viernes.gd#L235)
-- [`viernes.reverso_casa`](textos.md#L183) · [dia_viernes.gd L236](../../juego/dia_viernes.gd#L236)
-- [`viernes.foto_ventanilla`](textos.md#L187) · [dia_viernes.gd L231](../../juego/dia_viernes.gd#L231)
-- [`viernes.foto_pala`](textos.md#L191) · [dia_viernes.gd L234](../../juego/dia_viernes.gd#L234)
-- [`viernes.ayuda_copias`](textos.md#L194) · [dia_viernes.gd L632](../../juego/dia_viernes.gd#L632)
+- [`viernes.sobre`](textos.md#L159) · [dia_viernes.gd L636](../../juego/dia_viernes.gd#L636)
+- [`viernes.prompt_sobre`](textos.md#L164) · [dia_viernes.gd L1026](../../juego/dia_viernes.gd#L1026)
+- [`viernes.reverso_corriendo`](textos.md#L167) · [dia_viernes.gd L233](../../juego/dia_viernes.gd#L233)
+- [`viernes.reverso_ventanilla`](textos.md#L171) · [dia_viernes.gd L234](../../juego/dia_viernes.gd#L234)
+- [`viernes.reverso_pala`](textos.md#L175) · [dia_viernes.gd L237](../../juego/dia_viernes.gd#L237)
+- [`viernes.reverso_surtidor`](textos.md#L179) · [dia_viernes.gd L238](../../juego/dia_viernes.gd#L238)
+- [`viernes.reverso_casa`](textos.md#L183) · [dia_viernes.gd L239](../../juego/dia_viernes.gd#L239)
+- [`viernes.foto_ventanilla`](textos.md#L187) · [dia_viernes.gd L234](../../juego/dia_viernes.gd#L234)
+- [`viernes.foto_pala`](textos.md#L191) · [dia_viernes.gd L237](../../juego/dia_viernes.gd#L237)
+- [`viernes.ayuda_copias`](textos.md#L194) · [dia_viernes.gd L636](../../juego/dia_viernes.gd#L636)
 
 ### 22:05 · Las cubiertas
 
-- [`viernes.monitor_costado`](textos.md#L202) · [dia_viernes.gd L1037](../../juego/dia_viernes.gd#L1037)
-- [`viernes.nico_cubiertas`](textos.md#L205) · [dia_viernes.gd L392](../../juego/dia_viernes.gd#L392)
-- [`viernes.libreta`](textos.md#L208) · [dia_viernes.gd L1179](../../juego/dia_viernes.gd#L1179)
+- [`viernes.monitor_costado`](textos.md#L202) · [dia_viernes.gd L1059](../../juego/dia_viernes.gd#L1059)
+- [`viernes.nico_cubiertas`](textos.md#L205) · [dia_viernes.gd L396](../../juego/dia_viernes.gd#L396)
+- [`viernes.libreta`](textos.md#L208) · [dia_viernes.gd L1203](../../juego/dia_viernes.gd#L1203)
 
 ### 22:30 · El volante
 
-- [`viernes.volante`](textos.md#L215) · [dia_viernes.gd L748](../../juego/dia_viernes.gd#L748)
-- [`viernes.prompt_arrancar`](textos.md#L227) · [dia_viernes.gd L1010](../../juego/dia_viernes.gd#L1010)
-- [`viernes.ayuda_volante`](textos.md#L230) · [dia_viernes.gd L748](../../juego/dia_viernes.gd#L748)
-- [`viernes.ayuda_volante_texto`](textos.md#L234) · [dia_viernes.gd L749](../../juego/dia_viernes.gd#L749)
+- [`viernes.volante`](textos.md#L215) · [dia_viernes.gd L764](../../juego/dia_viernes.gd#L764)
+- [`viernes.prompt_arrancar`](textos.md#L227) · [dia_viernes.gd L1032](../../juego/dia_viernes.gd#L1032)
+- [`viernes.ayuda_volante`](textos.md#L230) · [dia_viernes.gd L764](../../juego/dia_viernes.gd#L764)
+- [`viernes.ayuda_volante_texto`](textos.md#L234) · [dia_viernes.gd L765](../../juego/dia_viernes.gd#L765)
 
 ### 22:45 · Junto al surtidor
 
-- [`viernes.camila_puerta`](textos.md#L242) · [dia_viernes.gd L790](../../juego/dia_viernes.gd#L790)
+- [`viernes.camila_puerta`](textos.md#L242) · [dia_viernes.gd L806](../../juego/dia_viernes.gd#L806)
 
 ### 23:00 · Los mensajes
 
-- [`viernes.lista_ultimo`](textos.md#L248) · [dia_viernes.gd L266](../../juego/dia_viernes.gd#L266)
-- [`viernes.nico_leyo`](textos.md#L252) · [dia_viernes.gd L881](../../juego/dia_viernes.gd#L881)
+- [`viernes.lista_ultimo`](textos.md#L248) · [dia_viernes.gd L269](../../juego/dia_viernes.gd#L269)
+- [`viernes.nico_leyo`](textos.md#L252) · [dia_viernes.gd L897](../../juego/dia_viernes.gd#L897)
 
 ### 23:40 · Cierre
 
-- [`viernes.prompt_mochila`](textos.md#L258) · [dia_viernes.gd L1017](../../juego/dia_viernes.gd#L1017)
-- [`viernes.nico_falta_mochila`](textos.md#L261) · [dia_viernes.gd L927](../../juego/dia_viernes.gd#L927)
+- [`viernes.prompt_mochila`](textos.md#L258) · [dia_viernes.gd L1039](../../juego/dia_viernes.gd#L1039)
+- [`viernes.nico_falta_mochila`](textos.md#L261) · [dia_viernes.gd L943](../../juego/dia_viernes.gd#L943)
 
 ### Objetivos del viernes
 
-- [`viernes.objetivo.sergio`](textos.md#L269) · [dia_viernes.gd L939](../../juego/dia_viernes.gd#L939)
-- [`viernes.objetivo.sergio_detalle`](textos.md#L272) · [dia_viernes.gd L972](../../juego/dia_viernes.gd#L972)
-- [`viernes.objetivo.sms`](textos.md#L275) · [dia_viernes.gd L941](../../juego/dia_viernes.gd#L941)
-- [`viernes.objetivo.sms_detalle`](textos.md#L278) · [dia_viernes.gd L974](../../juego/dia_viernes.gd#L974)
-- [`viernes.objetivo.irma`](textos.md#L281) · [dia_viernes.gd L943](../../juego/dia_viernes.gd#L943)
-- [`viernes.objetivo.irma_detalle`](textos.md#L284) · [dia_viernes.gd L976](../../juego/dia_viernes.gd#L976)
-- [`viernes.objetivo.sergio_se_va`](textos.md#L287) · [dia_viernes.gd L945](../../juego/dia_viernes.gd#L945)
-- [`viernes.objetivo.turno`](textos.md#L290) · [dia_viernes.gd L943](../../juego/dia_viernes.gd#L943), [dia_viernes.gd L948](../../juego/dia_viernes.gd#L948), [dia_viernes.gd L954](../../juego/dia_viernes.gd#L954)
-- [`viernes.objetivo.camionero`](textos.md#L294) · [dia_viernes.gd L948](../../juego/dia_viernes.gd#L948)
-- [`viernes.objetivo.camionero_detalle`](textos.md#L297) · [dia_viernes.gd L978](../../juego/dia_viernes.gd#L978)
-- [`viernes.objetivo.sobre`](textos.md#L300) · [dia_viernes.gd L951](../../juego/dia_viernes.gd#L951)
-- [`viernes.objetivo.sobre_detalle`](textos.md#L303) · [dia_viernes.gd L980](../../juego/dia_viernes.gd#L980)
-- [`viernes.objetivo.cubiertas`](textos.md#L306) · [dia_viernes.gd L955](../../juego/dia_viernes.gd#L955)
-- [`viernes.objetivo.cubiertas_detalle`](textos.md#L309) · [dia_viernes.gd L985](../../juego/dia_viernes.gd#L985)
-- [`viernes.objetivo.auto`](textos.md#L312) · [dia_viernes.gd L955](../../juego/dia_viernes.gd#L955)
-- [`viernes.objetivo.auto_detalle`](textos.md#L315) · [dia_viernes.gd L986](../../juego/dia_viernes.gd#L986)
-- [`viernes.objetivo.volver`](textos.md#L318) · [dia_viernes.gd L957](../../juego/dia_viernes.gd#L957)
-- [`viernes.objetivo.volante`](textos.md#L321) · [dia_viernes.gd L957](../../juego/dia_viernes.gd#L957)
-- [`viernes.objetivo.volante_detalle`](textos.md#L324) · [dia_viernes.gd L988](../../juego/dia_viernes.gd#L988)
-- [`viernes.objetivo.caja`](textos.md#L327) · [dia_viernes.gd L959](../../juego/dia_viernes.gd#L959)
-- [`viernes.objetivo.caja_detalle`](textos.md#L330) · [dia_viernes.gd L990](../../juego/dia_viernes.gd#L990)
-- [`viernes.objetivo.lista`](textos.md#L333) · [dia_viernes.gd L961](../../juego/dia_viernes.gd#L961)
-- [`viernes.objetivo.lista_detalle`](textos.md#L336) · [dia_viernes.gd L992](../../juego/dia_viernes.gd#L992)
-- [`viernes.objetivo.mensajes`](textos.md#L339) · [dia_viernes.gd L963](../../juego/dia_viernes.gd#L963)
-- [`viernes.objetivo.mensajes_detalle`](textos.md#L342) · [dia_viernes.gd L994](../../juego/dia_viernes.gd#L994)
-- [`viernes.objetivo.cerrar`](textos.md#L345) · [dia_viernes.gd L965](../../juego/dia_viernes.gd#L965)
-- [`viernes.objetivo.cerrar_detalle`](textos.md#L348) · [dia_viernes.gd L996](../../juego/dia_viernes.gd#L996)
+- [`viernes.objetivo.sergio`](textos.md#L269) · [dia_viernes.gd L961](../../juego/dia_viernes.gd#L961)
+- [`viernes.objetivo.sergio_detalle`](textos.md#L272) · [dia_viernes.gd L994](../../juego/dia_viernes.gd#L994)
+- [`viernes.objetivo.sms`](textos.md#L275) · [dia_viernes.gd L963](../../juego/dia_viernes.gd#L963)
+- [`viernes.objetivo.sms_detalle`](textos.md#L278) · [dia_viernes.gd L996](../../juego/dia_viernes.gd#L996)
+- [`viernes.objetivo.irma`](textos.md#L281) · [dia_viernes.gd L965](../../juego/dia_viernes.gd#L965)
+- [`viernes.objetivo.irma_detalle`](textos.md#L284) · [dia_viernes.gd L998](../../juego/dia_viernes.gd#L998)
+- [`viernes.objetivo.sergio_se_va`](textos.md#L287) · [dia_viernes.gd L967](../../juego/dia_viernes.gd#L967)
+- [`viernes.objetivo.turno`](textos.md#L290) · [dia_viernes.gd L965](../../juego/dia_viernes.gd#L965), [dia_viernes.gd L970](../../juego/dia_viernes.gd#L970), [dia_viernes.gd L976](../../juego/dia_viernes.gd#L976)
+- [`viernes.objetivo.camionero`](textos.md#L294) · [dia_viernes.gd L970](../../juego/dia_viernes.gd#L970)
+- [`viernes.objetivo.camionero_detalle`](textos.md#L297) · [dia_viernes.gd L1000](../../juego/dia_viernes.gd#L1000)
+- [`viernes.objetivo.sobre`](textos.md#L300) · [dia_viernes.gd L973](../../juego/dia_viernes.gd#L973)
+- [`viernes.objetivo.sobre_detalle`](textos.md#L303) · [dia_viernes.gd L1002](../../juego/dia_viernes.gd#L1002)
+- [`viernes.objetivo.cubiertas`](textos.md#L306) · [dia_viernes.gd L977](../../juego/dia_viernes.gd#L977)
+- [`viernes.objetivo.cubiertas_detalle`](textos.md#L309) · [dia_viernes.gd L1007](../../juego/dia_viernes.gd#L1007)
+- [`viernes.objetivo.auto`](textos.md#L312) · [dia_viernes.gd L977](../../juego/dia_viernes.gd#L977)
+- [`viernes.objetivo.auto_detalle`](textos.md#L315) · [dia_viernes.gd L1008](../../juego/dia_viernes.gd#L1008)
+- [`viernes.objetivo.volver`](textos.md#L318) · [dia_viernes.gd L979](../../juego/dia_viernes.gd#L979)
+- [`viernes.objetivo.volante`](textos.md#L321) · [dia_viernes.gd L979](../../juego/dia_viernes.gd#L979)
+- [`viernes.objetivo.volante_detalle`](textos.md#L324) · [dia_viernes.gd L1010](../../juego/dia_viernes.gd#L1010)
+- [`viernes.objetivo.caja`](textos.md#L327) · [dia_viernes.gd L981](../../juego/dia_viernes.gd#L981)
+- [`viernes.objetivo.caja_detalle`](textos.md#L330) · [dia_viernes.gd L1012](../../juego/dia_viernes.gd#L1012)
+- [`viernes.objetivo.lista`](textos.md#L333) · [dia_viernes.gd L983](../../juego/dia_viernes.gd#L983)
+- [`viernes.objetivo.lista_detalle`](textos.md#L336) · [dia_viernes.gd L1014](../../juego/dia_viernes.gd#L1014)
+- [`viernes.objetivo.mensajes`](textos.md#L339) · [dia_viernes.gd L985](../../juego/dia_viernes.gd#L985)
+- [`viernes.objetivo.mensajes_detalle`](textos.md#L342) · [dia_viernes.gd L1016](../../juego/dia_viernes.gd#L1016)
+- [`viernes.objetivo.cerrar`](textos.md#L345) · [dia_viernes.gd L987](../../juego/dia_viernes.gd#L987)
+- [`viernes.objetivo.cerrar_detalle`](textos.md#L348) · [dia_viernes.gd L1018](../../juego/dia_viernes.gd#L1018)
 
 ## Sábado
 
@@ -176,14 +176,14 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ## Cierres de día
 
-- [`cierre.viernes`](textos.md#L494) · [dia_viernes.gd L1156](../../juego/dia_viernes.gd#L1156)
-- [`cierre.viernes_abrio`](textos.md#L500) · [dia_viernes.gd L1159](../../juego/dia_viernes.gd#L1159)
-- [`cierre.viernes_borro`](textos.md#L505) · [dia_viernes.gd L1161](../../juego/dia_viernes.gd#L1161)
-- [`cierre.viernes_cerrados`](textos.md#L508) · [dia_viernes.gd L1163](../../juego/dia_viernes.gd#L1163)
-- [`cierre.viernes_madre_mintio`](textos.md#L511) · [dia_viernes.gd L1166](../../juego/dia_viernes.gd#L1166)
-- [`cierre.viernes_madre_hijo`](textos.md#L514) · [dia_viernes.gd L1168](../../juego/dia_viernes.gd#L1168)
-- [`cierre.viernes_madre_callo`](textos.md#L517) · [dia_viernes.gd L1170](../../juego/dia_viernes.gd#L1170)
-- [`cierre.viernes_fin`](textos.md#L520) · [dia_viernes.gd L1171](../../juego/dia_viernes.gd#L1171)
+- [`cierre.viernes`](textos.md#L494) · [dia_viernes.gd L1180](../../juego/dia_viernes.gd#L1180)
+- [`cierre.viernes_abrio`](textos.md#L500) · [dia_viernes.gd L1183](../../juego/dia_viernes.gd#L1183)
+- [`cierre.viernes_borro`](textos.md#L505) · [dia_viernes.gd L1185](../../juego/dia_viernes.gd#L1185)
+- [`cierre.viernes_cerrados`](textos.md#L508) · [dia_viernes.gd L1187](../../juego/dia_viernes.gd#L1187)
+- [`cierre.viernes_madre_mintio`](textos.md#L511) · [dia_viernes.gd L1190](../../juego/dia_viernes.gd#L1190)
+- [`cierre.viernes_madre_hijo`](textos.md#L514) · [dia_viernes.gd L1192](../../juego/dia_viernes.gd#L1192)
+- [`cierre.viernes_madre_callo`](textos.md#L517) · [dia_viernes.gd L1194](../../juego/dia_viernes.gd#L1194)
+- [`cierre.viernes_fin`](textos.md#L520) · [dia_viernes.gd L1195](../../juego/dia_viernes.gd#L1195)
 
 ## El celular de Nico
 
@@ -348,7 +348,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Doña Irma
 
-- [`fondo.irma.nombre`](textos.md#L1082) · [calle.gd L166](../../juego/calle.gd#L166), [dia_viernes.gd L183](../../juego/dia_viernes.gd#L183), [rutinas.gd L427](../../juego/rutinas.gd#L427)
+- [`fondo.irma.nombre`](textos.md#L1082) · [calle.gd L166](../../juego/calle.gd#L166), [dia_viernes.gd L186](../../juego/dia_viernes.gd#L186), [rutinas.gd L427](../../juego/rutinas.gd#L427)
 
 ## Pueblo
 
@@ -725,7 +725,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`mundo.accion.escuchar_rejilla`](textos.md#L2088) · [edificio.gd L682](../../juego/edificio.gd#L682)
 - [`mundo.accion.revisar_caja`](textos.md#L2091) · [interior.gd L472](../../juego/interior.gd#L472)
 - [`mundo.accion.leer_ticket`](textos.md#L2094) · [interior.gd L475](../../juego/interior.gd#L475)
-- [`mundo.accion.mirar_monitor`](textos.md#L2097) · [dia_viernes.gd L1007](../../juego/dia_viernes.gd#L1007), [interior.gd L510](../../juego/interior.gd#L510)
+- [`mundo.accion.mirar_monitor`](textos.md#L2097) · [dia_viernes.gd L1029](../../juego/dia_viernes.gd#L1029), [interior.gd L510](../../juego/interior.gd#L510)
 - [`mundo.accion.levantar_tubo`](textos.md#L2100) · [interior.gd L524](../../juego/interior.gd#L524)
 - [`mundo.accion.preparar_cafe`](textos.md#L2103) · [interior.gd L565](../../juego/interior.gd#L565)
 - [`mundo.accion.revisar_surtidor`](textos.md#L2106) · [playa.gd L433](../../juego/playa.gd#L433)
@@ -1079,7 +1079,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`mundo.pilas`](textos.md#L3118) · [utileria.gd L803](../../juego/utileria.gd#L803)
 - [`mundo.armario.abrir`](textos.md#L3121) · [interior.gd L905](../../juego/interior.gd#L905), [interior.gd L938](../../juego/interior.gd#L938)
 - [`mundo.armario.cerrar`](textos.md#L3124) · [interior.gd L938](../../juego/interior.gd#L938)
-- [`mundo.volante.leer`](textos.md#L3127) · [dia_viernes.gd L1011](../../juego/dia_viernes.gd#L1011), [interior.gd L1157](../../juego/interior.gd#L1157)
+- [`mundo.volante.leer`](textos.md#L3127) · [dia_viernes.gd L1033](../../juego/dia_viernes.gd#L1033), [interior.gd L1157](../../juego/interior.gd#L1157)
 - [`mundo.armario.cinta`](textos.md#L3130) · [interior.gd L889](../../juego/interior.gd#L889)
 - [`utileria.luz_shop.apagada`](textos.md#L3134) · [utileria.gd L120](../../juego/utileria.gd#L120)
 
@@ -1509,7 +1509,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`interfaz.dialogo.teclas`](textos.md#L4395) · [pantallas.gd L617](../../juego/pantallas.gd#L617)
 - [`interfaz.dialogo.seguir`](textos.md#L4398) · [pantallas.gd L617](../../juego/pantallas.gd#L617)
 - [`visita.correrse`](textos.md#L4401) · [desvio_actores.gd L365](../../juego/desvio_actores.gd#L365)
-- [`accion.hablar`](textos.md#L4404) · [dia_viernes.gd L1020](../../juego/dia_viernes.gd#L1020), [dia_viernes.gd L1023](../../juego/dia_viernes.gd#L1023), [dias.gd L442](../../juego/dias.gd#L442)
+- [`accion.hablar`](textos.md#L4404) · [dia_viernes.gd L1042](../../juego/dia_viernes.gd#L1042), [dia_viernes.gd L1045](../../juego/dia_viernes.gd#L1045), [dias.gd L442](../../juego/dias.gd#L442)
 
 ### Ayudas de pantalla y subtítulos de sonido
 

@@ -5,10 +5,9 @@ extends "res://dia.gd"
 ## Nada de esto arma el mundo: usa lo que ya está (acecho, culpa, cosas_nico, tareas, celular, tele,
 ## corriente, perro) y lo pide en su paso. Lo único propio es el visor de las copias y del volante (Visor,
 ## al final), que está en el árbol desde la carga.
-## Lo que el día deja en «datos»: vie_sergio, vie_irma, vie_copias, vie_vio_julian, vie_volante_leido,
-## vie_camila, vie_casilla (la escribe bandeja.gd), volante ("pegado" | "arrancado") y, por los sistemas,
-## auto_nico, acecho, sustos, sms y cami_hilo. La respuesta a la madre no se guarda aparte: sale de la
-## bandeja (madre()).
+## Lo que el día deja en «datos»: vie_sergio, vie_irma, vie_madre ("mintio" | "hijo" | "callo", al cerrar),
+## vie_copias, vie_vio_julian, vie_volante_leido, vie_camila, vie_casilla (la escribe bandeja.gd), volante
+## ("pegado" | "arrancado") y, por los sistemas, auto_nico, acecho, sustos, sms y cami_hilo.
 ## [paso, zona que lo hace avanzar, decisión que se toma ahí]. Lo que arranca solo (una charla, una visita,
 ## la lista) no lleva zona: lo trae el mundo y, si nadie hace nada, lo resuelve el tope.
 const PASOS := {
@@ -944,7 +943,13 @@ func _seguir_cierre():
 		_decir("nico", Copy.t("viernes.nico_falta_mochila"), 3.5)
 	_afuera = fuera
 	if fuera and j.cosas_nico.mochila_lugar() == "hombro":
-		d.cerrar_dia()
+		_irse()
+
+
+## El día termina: queda guardado qué le contestó a la madre (lo leen los finales) y funde.
+func _irse():
+	d.datos.vie_madre = madre()
+	d.cerrar_dia()
 
 
 # --- Lo que el director le pregunta al día ----------------------------------------
@@ -1165,6 +1170,8 @@ func resolver():
 			return
 		"cerrar":
 			j.cosas_nico.mochila_en("hombro")
+			_irse()
+			return
 	super()
 
 
@@ -1236,6 +1243,7 @@ func saltar(id: String, hasta: String, banderas: Dictionary):
 	if pasados.has("cerrar"):
 		datos["nico_mochila"] = "hombro"
 		datos["nico_mochila_abierta"] = false
+		datos.vie_madre = "callo"
 
 
 ## Un mensaje que entró y nadie abrió, como lo deja bandeja.llegar().

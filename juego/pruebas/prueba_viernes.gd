@@ -577,6 +577,7 @@ func cierre():
 	j.nico.position = Vector3(0, 0, -17)
 	correr(.5)
 	ver(j.ui.modo == "corte", "al salir caminando del playón, funde")
+	ver(d.datos.vie_madre == "callo", "y queda qué le contestó a la madre: " + str(d.datos.get("vie_madre")))
 	d.seguir()
 	ver(d.dia == 4 and d.fase == "sab_turno", "y es sábado: %d %s" % [d.dia, d.fase])
 	ver(not j.local.volante_pegado(), "lo del viernes no queda a cargo de nadie")
