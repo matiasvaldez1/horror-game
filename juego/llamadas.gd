@@ -36,6 +36,7 @@ var _pulso := 0.0
 var _ambiente := 0.0
 var _callado := false
 var _silencio: Tween
+var _partida: Dictionary
 
 
 func montar(juego, director):
@@ -86,6 +87,10 @@ func _puede(cual: String) -> bool:
 func avanzar(dt: float):
 	if not d.activo or d.final != "":
 		return
+	# Otra partida, o un salto del panel: lo que sonaba en la anterior no sigue en esta.
+	if not is_same(_partida, d.datos):
+		_partida = d.datos
+		reponer(d.datos)
 	_entrar_mensajes(dt)
 	if sonando != "":
 		_sonar(dt)

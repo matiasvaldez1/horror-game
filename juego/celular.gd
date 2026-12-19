@@ -56,7 +56,6 @@ var primera := 0
 var actual := ""
 var aviso := ""
 var volver_a := "menu"
-var zonas := []
 var lineas := []
 var tecla := ""
 ## El rótulo de arriba de una lista (el submenú de Cami).
@@ -753,7 +752,7 @@ func entrada(e):
 			KEY_UP, KEY_DOWN:
 				_mover(-1 if e.keycode == KEY_UP else 1)
 	elif e is InputEventMouseButton and e.pressed:
-		var p := get_local_mouse_position()
+		var p: Vector2 = get_global_transform_with_canvas().affine_inverse() * e.position
 		match e.button_index:
 			MOUSE_BUTTON_RIGHT:
 				_atras()
@@ -762,8 +761,9 @@ func entrada(e):
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_mover(1)
 			MOUSE_BUTTON_LEFT:
-				for zona in zonas:
+				for zona in filas_a_la_vista():
 					if zona[0].has_point(p):
+						# Una respuesta tachada tampoco se elige con un clic.
 						if lineas[zona[1]].size() > 2 and lineas[zona[1]][2]:
 							return
 						seleccion = zona[1]
@@ -829,11 +829,26 @@ func _lista_y() -> int:
 	return LISTA_Y + (30 if cabeza != "" else 0)
 
 
+func _entran() -> int:
+	return maxi(1, (LISTA_ALTO - (_lista_y() - LISTA_Y)) / _alto())
+
+
+## Las filas de la lista que están en pantalla: [rectángulo, índice]. Las usa el dibujo y el clic.
+func filas_a_la_vista() -> Array:
+	var filas := []
+	if modo in ["leer", "aviso", "confirmar", "borradores", "apagado", "viborita"]:
+		return filas
+	var alto := _alto()
+	for i in range(primera, mini(lineas.size(), primera + _entran())):
+		filas.append([Rect2(451, _lista_y() + (i - primera) * alto, 250, alto - 2), i])
+	return filas
+
+
 ## La lista se corre para que lo elegido quede siempre en la pantalla.
 func _seguir_seleccion():
 	if modo == "leer":
 		return
-	var entran := maxi(1, (LISTA_ALTO - (_lista_y() - LISTA_Y)) / _alto())
+	var entran := _entran()
 	if seleccion < primera:
 		primera = seleccion
 	elif seleccion >= primera + entran:
@@ -1032,14 +1047,14 @@ func _pantalla_lista():
 	var alto := _alto()
 	var arriba := _lista_y()
 	var zona := LISTA_ALTO - (arriba - LISTA_Y)
-	var entran := maxi(1, zona / alto)
+	var entran := _entran()
 	if cabeza != "":
 		_texto(455, 144, 242, cabeza, 17)
 		draw_line(Vector2(455, 152), Vector2(697, 152), APAGADO)
-	for i in range(primera, mini(lineas.size(), primera + entran)):
-		var y := arriba + (i - primera) * alto
-		var r := Rect2(451, y, 250, alto - 2)
-		zonas.append([r, i])
+	for fila in filas_a_la_vista():
+		var r: Rect2 = fila[0]
+		var i: int = fila[1]
+		var y := int(r.position.y)
 		var tachada: bool = lineas[i] is Array and lineas[i].size() > 2 and lineas[i][2]
 		if i == seleccion and not tachada:
 			draw_rect(r, TINTA)
@@ -1064,7 +1079,6 @@ func _pantalla_lista():
 func _draw():
 	if not visible:
 		return
-	zonas.clear()
 	var encendido := modo != "apagado"
 	# Carcasa bicolor, guarda de goma y teclado de membrana.
 	_pieza(429, 36, 317, 559, "08090a99", 57)
