@@ -7,10 +7,20 @@ const Tramos = preload("res://tramos.gd")
 const ESCENAS := [
 	# Martes
 	["mar_surtidor", "llegada", "Mar · Surtidor", "Auto"],
+	["mar_surtidor", "armario", "Mar · El armario", "Caja"],
+	["mar_surtidor", "cargar", "Mar · Aníbal", "Surtidor 2"],
 	["mar_caja", "cobrar", "Mar · Caja", "Caja"],
+	["mar_caja", "vuelto", "Mar · El vuelto", "Caja"],
+	["mar_caja", "parabrisas", "Mar · Parabrisas", "Surtidor 2"],
+	["mar_caja", "numero", "Mar · El número", "Caja"],
 	["mar_tormenta", "lista", "Mar · Tormenta", "Caja"],
+	["mar_tormenta", "parpadeo", "Mar · El parpadeo", "Servicio"],
+	["mar_tormenta", "mate", "Mar · Mate", "Caja"],
 	["mar_ventanilla", "bandeja", "Mar · Ventanilla", "Ventanilla"],
+	["mar_ventanilla", "sergio_se_va", "Mar · Sergio se va", "Ventanilla"],
+	["mar_ventanilla", "madre", "Mar · La madre", "Caja"],
 	["mar_fijo", "suena", "Mar · El fijo", "Teléfono"],
+	["mar_fijo", "cerrar", "Mar · Cierre", "Caja"],
 	# Miércoles
 	["mie_turno", "sms", "Mié · Turno", "Auto"],
 	["mie_perro", "irma", "Mié · El perro", "Servicio"],

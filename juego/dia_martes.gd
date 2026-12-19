@@ -102,6 +102,8 @@ var _fijo_veces := 0
 var _resp := -1.0
 var _renglones := 0
 var _montada := false
+## Lo que alguien dice justo cuando el paso termina: [quién, texto, voz]. Va después del objetivo nuevo.
+var _luego_dice: Array = []
 
 
 func pasos() -> Dictionary:
@@ -301,6 +303,9 @@ func avanzar(dt: float) -> bool:
 		return super(dt)
 	if _abrir or _apertura != "":
 		return _abrir_paso()
+	if not _luego_dice.is_empty() and _libre():
+		_al_paso(_luego_dice[0], _luego_dice[1], _luego_dice[2], 4.5)
+		_luego_dice.clear()
 	var en := [d.fase, d.paso]
 	_respuesta_de_la_madre(dt)
 	match d.paso:
@@ -414,6 +419,11 @@ func _al_paso(actor: String, texto_linea: String, voz := "", segundos := 5.0):
 		j.gente.murmurar(actor, texto_linea)
 
 
+## Una línea al paso que va con el final del paso: se dice cuando ya entró el objetivo que sigue.
+func _luego(actor: String, texto_linea: String, voz := ""):
+	_luego_dice = [actor, texto_linea, voz]
+
+
 func _dale() -> Array:
 	return [Copy.t("martes.nico_dale")]
 
@@ -442,7 +452,7 @@ func _llegada():
 			_irma = "viene"
 	if _irma == "viene":
 		var metros: float = j.gente.posicion(IRMA).distance_to(j.nico.position)
-		if not _hecho.has("llama") and t > 1.5 and metros < 18.0 and not j.adentro:
+		if not _hecho.has("llama") and t > 2.5 and not j.adentro:
 			_hecho.llama = true
 			_al_paso(IRMA, Copy.t("martes.irma_perro"))
 		if _libre() and metros < 3.1 and not j.adentro and t > 2.0:
@@ -604,7 +614,7 @@ func _abrir_venta_de_anibal(retoma: bool):
 		return
 	if _cerca(ANIBAL, 4.5):
 		j.objetos.agarrar(m.billete)
-		_al_paso(ANIBAL, Copy.t("martes.anibal_paga"), "ruben")
+		_luego(ANIBAL, Copy.t("martes.anibal_paga"), "ruben")
 
 
 ## La cifra del billete que dibuja el mostrador es siempre la misma: acá va la de esta venta.
@@ -670,7 +680,7 @@ func _despedir_a_anibal(saluda: bool):
 		"prompt", Copy.t("personas.accion.hablar", {"nombre": Copy.t("martes.nombre.anibal")})
 	)
 	if saluda and _hay(ANIBAL):
-		_al_paso(ANIBAL, Copy.t("martes.anibal_chau"), "ruben", 4.0)
+		_luego(ANIBAL, Copy.t("martes.anibal_chau"), "ruben")
 	if d.elenco.interlocutor() == ANIBAL:
 		d.elenco.despedir()
 
@@ -692,7 +702,7 @@ func _parabrisas():
 		d.recordar = minf(d.recordar, 8.0)
 	elif _hecho.has("pide") and d.vidrio.listo and _libre():
 		d.datos.mar_parabrisas = true
-		_al_paso(OSCAR, Copy.t("martes.oscar_gracias"), "diego", 4.0)
+		_luego(OSCAR, Copy.t("martes.oscar_gracias"), "diego")
 		d.vidrio.limpiar()
 		d.elenco.despedir()
 		_listo()
@@ -816,8 +826,7 @@ func _sergio_a_la_ventanilla(retoma: bool):
 		_hecho.vuelve = true
 		return
 	d.elenco._sergio_sale = false
-	if j.edificio.puertas.frente.abierta:
-		j.accion_puerta("frente")
+	_hecho.puerta = true
 	j.gente.andar("sergio", [Vector3(1.4, 0, -.9), SERGIO_VENTANILLA], 1.3, PI)
 	j.gente.mirar("sergio", j.nico.cam)
 
@@ -829,6 +838,12 @@ func _bandeja(dt: float):
 		j.gente.ubicar("sergio", SERGIO_VUELVE[0], -PI / 2)
 		j.gente.andar("sergio", SERGIO_VUELVE.slice(1), 1.3, PI)
 		j.gente.mirar("sergio", j.nico.cam)
+	# La puerta del frente, que la puesta del playón le abrió para irse, queda cerrada: de noche se atiende
+	# por la ventanilla.
+	if _hecho.has("puerta") and t > 1.0 and not j.edificio.puertas.frente.moviendo:
+		_hecho.erase("puerta")
+		if j.edificio.puertas.frente.abierta:
+			j.accion_puerta("frente")
 	if t > 3.0 and _con_sergio(6.0) and not j.gente.en_camino("sergio") and not _ya("sergio_ventanilla"):
 		_decir("sergio_ventanilla", "sergio", Copy.t("martes.sergio_ventanilla"), _dale())
 		return
@@ -903,7 +918,7 @@ func _despedir_al_camionero(saluda: bool):
 	m.cerrar_venta()
 	_pedido = ""
 	if saluda and _hay(CAMIONERO):
-		_al_paso(CAMIONERO, Copy.t("martes.camionero_chau"), "", 3.5)
+		_luego(CAMIONERO, Copy.t("martes.camionero_chau"))
 	if d.elenco.interlocutor() == CAMIONERO:
 		d.elenco.despedir()
 
@@ -918,7 +933,7 @@ func _sergio_se_va():
 		return
 	if _marca < 0.0:
 		_marca = t
-	if (not _sergio() or t - _marca > 16.0) and _libre():
+	if (not _sergio() or t - _marca > 26.0) and _libre():
 		if j.edificio.puertas.frente.abierta and not _sergio():
 			j.accion_puerta("frente")
 		_listo()
@@ -1100,18 +1115,18 @@ func resolver():
 			_irma_se_va()
 		"armario":
 			if j.cosas_nico.mochila_lugar() == "hombro":
-				_al_paso("sergio", Copy.t("martes.resuelve.armario"))
+				_luego("sergio", Copy.t("martes.resuelve.armario"))
 		"cargar":
 			_callar_pico()
 			_pico = "colgado"
 			_pesos = CARGA
 			j.playa.despacho(CARGA, j.playa.PRECIO_GASOIL, false)
-			_al_paso(ANIBAL, Copy.t("martes.resuelve.cargar"), "ruben")
+			_luego(ANIBAL, Copy.t("martes.resuelve.cargar"), "ruben")
 		"cobrar":
 			if not (m.marcado and m.guardado):
 				if j.objetos.mano == m.billete:
 					j.objetos.soltar(false)
-				_al_paso("sergio", Copy.t("martes.resuelve.cobrar"))
+				_luego("sergio", Copy.t("martes.resuelve.cobrar"))
 			_venta_cobrada()
 		"vuelto":
 			if not m.vuelto_dado:
@@ -1119,18 +1134,18 @@ func resolver():
 					j.objetos.soltar(false)
 				if m.cambio and m.cambio.visible:
 					m.llevar(m.cambio)
-				_al_paso("sergio", Copy.t("martes.resuelve.vuelto"))
+				_luego("sergio", Copy.t("martes.resuelve.vuelto"))
 			_despedir_a_anibal(false)
 		"parabrisas":
 			if _hecho.has("pide"):
-				_al_paso("sergio", Copy.t("martes.sergio_vidrio"))
+				_luego("sergio", Copy.t("martes.sergio_vidrio"))
 			d.vidrio.limpiar()
 			if d.elenco.interlocutor() == OSCAR:
 				d.elenco.despedir()
 		"numero":
 			if not j.celular.prendido():
 				j.celular.prender("sergio")
-				j.hud.aviso(Copy.t("martes.resuelve.numero"), 4.0)
+				_luego("nico", Copy.t("martes.resuelve.numero"), "nico")
 			j.celular.agendar("sergio")
 		"lista":
 			for id in j.tareas.TORMENTA:
@@ -1138,7 +1153,7 @@ func resolver():
 					j.tareas.resolver(id)
 		"bandeja":
 			if _pedido != "" and _sergio():
-				_al_paso("sergio", Copy.t("martes.resuelve.bandeja"))
+				_luego("sergio", Copy.t("martes.resuelve.bandeja"))
 			_despedir_al_camionero(false)
 		"sergio_se_va":
 			_despedir_a_sergio()
@@ -1163,7 +1178,7 @@ func _cerrar_solo():
 	if j.cosas_nico.mochila_lugar() != "hombro":
 		j.cosas_nico.mochila_en("hombro")
 	if faltaba:
-		j.hud.aviso(Copy.t("martes.resuelve.cerrar"), 4.0)
+		j.hud.aviso(Copy.t("martes.resuelve.cerrar"), 4.0, 2)
 	if j.get("musica"):
 		j.musica.tension(0.0, 6.0)
 
@@ -1596,6 +1611,7 @@ func _desmontar():
 	_irma = ""
 	_pedido = ""
 	_resp = -1.0
+	_luego_dice.clear()
 	_hecho.clear()
 	if d.vida and d.vida.rutinas.irma_ocupada:
 		d.vida.rutinas.ocupar_irma(false)
