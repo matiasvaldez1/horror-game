@@ -48,7 +48,7 @@ const PRESUPUESTO := {
 	"tarde_shop": [12.0, 1500, 40.0],
 	"tarde_llegada": [12.0, 1800, 40.0],
 	# El relieve de la 4.1 (RELIEVE-4.1.md §6), de tarde: desde el mirador del lomo se ven la estación de
-	# costado, la ruta y el campo de enfrente; desde la playita, el bajo con el arroyo y sus árboles.
+	# costado, la ruta y el campo de enfrente; desde la vega, la olla del arroyo, la peña y el morro.
 	"loma_mirador": [12.0, 900, 40.0],
 	"arroyo": [10.0, 400, 40.0],
 	# «Ahora no» (CINCO-DIAS-TECNICO.md §4.1): cada vista sobre su tramo, con el mundo quieto y las
@@ -772,10 +772,12 @@ func vistas_de_la_campana():
 	await medir("tarde_llegada")
 	await foto("tarde_llegada")
 	if j.afueras and j.afueras.relieve:
-		fijar(Vector3(-65, 7.1, .6), Vector3(0, 2, -6))
+		var mirador: Vector3 = j.afueras.relieve.MIRADOR
+		fijar(Vector3(mirador.x, mirador.z + 1.6, mirador.y), Vector3(0, 2, -6))
 		await medir("loma_mirador")
 		await foto("loma_mirador")
-		fijar(Vector3(-84.8, 1.6, 7.2), Vector3(-88.5, .6, -6))
+		var vega: Vector3 = j.afueras.relieve.SITIOS.vega
+		fijar(Vector3(vega.x, vega.z + 1.6, vega.y), Vector3(-90.2, .4, -4.2))
 		await medir("arroyo")
 		await foto("arroyo")
 	# Viernes: el playón con ella junto al surtidor, desde la puerta del shop.
