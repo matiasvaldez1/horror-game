@@ -318,8 +318,13 @@ func cami_abrir():
 	j.celular.a_la_hoja()
 
 
+## Lo que avisa la hoja de lectura sólo cuenta con la campaña en marcha y el celular en la mano.
+func _leyendo() -> bool:
+	return d.activo and j.celular != null and j.celular.abierto
+
+
 func _avance(marca: String):
-	if marca != hilo.corte or str(d.datos.get("cami_hilo", "")) != "":
+	if not _leyendo() or marca != hilo.corte or str(d.datos.get("cami_hilo", "")) != "":
 		return
 	d.datos.cami_hilo = "leido"
 	d.decidir("mensajes_cami", "abrio")
@@ -329,13 +334,15 @@ func _avance(marca: String):
 
 ## Llegó al final del hilo: la casilla se ofrece ahí, una sola vez.
 func _fin():
+	if not _leyendo():
+		return
 	if j.hud.lector.como == "hilo" and str(d.datos.get("cami_casilla", "")) == "" and j.hud.lector.pie_accion != "":
 		d.datos.cami_casilla = "ofrecida"
 
 
 ## Llamó al *555 desde el final del hilo: el mensaje de voz, letra por letra, con el ambiente bajo.
 func _casilla():
-	if str(d.datos.get("cami_casilla", "")) == "escucho":
+	if not _leyendo() or str(d.datos.get("cami_casilla", "")) == "escucho":
 		return
 	d.datos.cami_casilla = "escucho"
 	d.datos.vie_casilla = true
@@ -361,6 +368,8 @@ func _casilla():
 
 
 func _salio(como: String):
+	if not d.activo:
+		return
 	if como == "casilla":
 		if d.llamadas:
 			d.llamadas.callar(false)

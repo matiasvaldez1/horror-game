@@ -207,16 +207,95 @@ func revisar_reposo():
 	root.push_input(movimiento, true)
 	await esperar(.5)
 	verificar(ui.base.modulate.a > .95, "reposo: el mouse trae el menú")
-	# Despierta, Enter sobre «Empezar» sí responde: sin calibrar va al aviso.
+	# Despierta, Enter sobre «Empezar» sí responde: va al aviso de contenido.
 	ui.apuntar(0)
 	tecla(KEY_ENTER)
-	verificar(ui.ficha == "brillo", "portada: Empezar lleva al aviso la primera vez")
+	verificar(ui.ficha == "aviso", "portada: Empezar lleva al aviso de contenido")
+
+
+## Lo que dicen los rótulos de la pantalla, de corrido.
+func dicho(raiz: Control) -> String:
+	var partes := PackedStringArray()
+	for l in visibles(raiz, "Label"):
+		partes.append(l.text)
+	return "\n".join(partes)
+
+
+## El aviso de contenido: dos niveles, y aparece en toda partida nueva aunque el brillo ya esté calibrado.
+func revisar_contenido():
+	var ui = j.ui
+	var a = j.ajustes
+	revisar_estilo(ui.base, "aviso de contenido")
+	verificar(Copy.t("portada.aviso") in dicho(ui.base), "aviso: el texto general")
+	verificar(not Copy.t("portada.aviso_detalle_texto") in dicho(ui.base), "aviso: el detalle no se muestra solo")
+	verificar(not "femicidio" in dicho(ui.base).to_lower(), "aviso: el primer nivel no adelanta la trama")
+	var opciones := [Copy.t("portada.aviso_seguir"), Copy.t("portada.aviso_detalle"), Copy.t("portada.aviso_salir")]
+	verificar(ui.opciones == opciones and ui.seleccion == 0, "aviso: empezar, ver detalle u hoy no (%s)" % [ui.opciones])
+	# Esc, o «Hoy no», vuelven a la portada sin dar el aviso por visto.
+	tecla(KEY_ESCAPE)
+	verificar(ui.ficha == "" and ui.modo == "inicio" and a.valores.aviso_version == 0, "aviso: Esc vuelve")
+	ui.apuntar(0)
+	tecla(KEY_ENTER)
+	tecla(KEY_UP)
+	verificar(ui.opciones[ui.seleccion] == Copy.t("portada.aviso_salir"), "aviso: subir da la vuelta")
+	tecla(KEY_ENTER)
+	verificar(ui.ficha == "" and a.valores.aviso_version == 0 and aceptadas.is_empty(), "aviso: «Hoy no» no empieza")
+	# El detalle, sólo si se pide.
+	ui.apuntar(0)
+	tecla(KEY_ENTER)
+	tecla(KEY_DOWN)
+	tecla(KEY_ENTER)
+	verificar(ui.ficha == "aviso" and ui._detalle, "aviso: el detalle se abre al pedirlo")
+	verificar(Copy.t("portada.aviso_detalle_texto") in dicho(ui.base), "aviso: con el texto completo")
+	verificar(Copy.t("portada.aviso") in dicho(ui.base), "aviso: sin perder el general")
+	verificar(ui.opciones == [opciones[0], opciones[2]], "aviso: con el detalle abierto quedan dos opciones")
+	# En cualquier tamaño de letra el texto entra arriba de las opciones y nada se sale de la pantalla.
+	for letra in j.hud.ESCALAS:
+		j.hud.reescalar(j, j.hud.ESCALAS[letra])
+		for detalle in [false, true]:
+			ui.aviso(detalle)
+			revisar_estilo(ui.base, "aviso · " + letra)
+			var texto: Label
+			for l in visibles(ui.base, "Label"):
+				if l.text.begins_with(Copy.t("portada.aviso")):
+					texto = l
+			var abajo: float = texto.position.y + texto.size.y
+			verificar(abajo <= ui.botones[0].position.y, "%s: el aviso (%.0f) pisa las opciones" % [letra, abajo])
+			var renglones: float = texto.get_line_count() * (texto.get_line_height() + 4)
+			verificar(renglones <= texto.size.y + 6, "%s: el aviso no entra en su caja (%.0f)" % [letra, renglones])
+			var fin: float = ui.botones[-1].position.y + ui.botones[-1].size.y
+			verificar(fin <= 648 - 24, "%s: las opciones se salen de la pantalla (%.0f)" % [letra, fin])
+	j.hud.reescalar(j, 1.0)
+	ui.aviso(true)
+	# «Empezar» lo da por visto. Sin calibrar, sigue el brillo.
+	tecla(KEY_ENTER)
+	verificar(a.valores.aviso_version == ui.AVISO and aceptadas.is_empty(), "aviso: visto")
+	verificar(ui.ficha == "brillo", "aviso: sin calibrar, después viene el brillo")
+	# Con el brillo ya calibrado, una partida nueva lo muestra igual; continuar una empezada, no.
+	a.valores.calibrado = true
+	verificar(ui._pide_aviso(Copy.t("menu.inicio")), "aviso: partida nueva, siempre")
+	verificar(not ui._pide_aviso(Copy.t("menu.continuar")), "aviso: continuar, no se repite")
+	a.valores.aviso_version = 3
+	verificar(ui._pide_aviso(Copy.t("menu.continuar")), "aviso: quien vio el de una versión anterior lo vuelve a ver")
+	a.valores.aviso_version = ui.AVISO
+	tecla(KEY_ESCAPE)
+	ui.apuntar(0)
+	tecla(KEY_ENTER)
+	verificar(ui.ficha == "aviso", "aviso: aparece aunque el brillo esté calibrado")
+	tecla(KEY_ESCAPE)
+	a.valores.calibrado = false
+	a.valores.aviso_version = 0
+	ui.apuntar(0)
+	tecla(KEY_ENTER)
+	tecla(KEY_ENTER)
+	verificar(ui.ficha == "brillo", "aviso: y de ahí al brillo")
+	a.valores.aviso_version = 0
 
 
 func revisar_aviso():
 	var ui = j.ui
-	revisar_estilo(ui.base, "aviso")
-	verificar(ui.botones.size() == 2, "aviso: dos opciones")
+	revisar_estilo(ui.base, "brillo")
+	verificar(ui.botones.size() == 2, "brillo: dos opciones")
 	var antes: float = ui.brillo.value
 	for i in 4:
 		tecla(KEY_RIGHT)
@@ -225,7 +304,7 @@ func revisar_aviso():
 	tecla(KEY_ESCAPE)
 	verificar(ui.ficha == "" and ui.modo == "inicio", "aviso: Esc vuelve a la portada")
 	verificar(j.ajustes.valores.brillo == roundi(antes), "aviso: Esc no deja el brillo cambiado")
-	verificar(not j.ajustes.valores.calibrado and aceptadas.is_empty(), "aviso: Esc no da por visto el aviso")
+	verificar(not j.ajustes.valores.calibrado and aceptadas.is_empty(), "brillo: Esc no lo da por calibrado")
 	# Créditos, licencias y vuelta, todo con el teclado.
 	ui.apuntar(ui.opciones.find(Copy.t("portada.creditos")))
 	tecla(KEY_ENTER)
@@ -296,6 +375,120 @@ func revisar_presentacion():
 	revisar_estilo(ui.base, "cartel de hora")
 	ui.final("Un final", "Una frase.", [Copy.t("final.volver_titulo"), Copy.t("final.salir")])
 	revisar_estilo(ui.base, "final")
+	verificar(not "Gracias" in dicho(ui.base), "final: después de esta historia no se agradece nada")
+	# La placa del cierre de un día: el día que termina en lugar del nombre del episodio.
+	ui.relato("14/11/06", cuerpo, Copy.t("dia.martes"), "El Tala")
+	await esperar(1.6)
+	placa = PackedStringArray()
+	for l in visibles(ui._placa, "Label"):
+		placa.append(l.text)
+	verificar(placa == PackedStringArray([Copy.t("dia.martes"), "14/11/06", "El Tala"]), "placa de día: %s" % [placa])
+	revisar_estilo(ui.base, "placa de día")
+	ui.limpiar()
+
+
+## Las respuestas tachadas y la elección del final, con las teclas y el mouse de quien juega.
+func revisar_dialogo():
+	var ui = j.ui
+	var respuestas := ["La maté yo.", "No la dejé irse.", "Perdoname.", "…"]
+	aceptadas.clear()
+	ui.dialogo("Julián", "¿Qué le hiciste?", respuestas, "", false, [0, 2])
+	tecla(KEY_E)
+	verificar(not ui.escribiendo and aceptadas.is_empty(), "diálogo: la primera tecla completa el texto")
+	verificar(ui.seleccion == 1, "tachadas: arranca en la primera que se puede decir (%d)" % ui.seleccion)
+	verificar(ui.botones.size() == 4 and ui.opciones == respuestas, "tachadas: se ven las cuatro")
+	verificar(ui.botones[0].get_theme_color("font_color").a < .5, "tachadas: la tachada va apagada")
+	verificar(ui.botones[1].get_theme_color("font_color").a > .9, "tachadas: la apuntada, encendida")
+	for k in [KEY_1, KEY_3]:
+		tecla(k)
+	verificar(aceptadas.is_empty() and ui.modo == "dialogo", "tachadas: el número no la elige")
+	ui.botones[0].pressed.emit()
+	ui.botones[2].pressed.emit()
+	verificar(aceptadas.is_empty() and ui.modo == "dialogo", "tachadas: el clic tampoco")
+	ui.botones[0].mouse_entered.emit()
+	verificar(ui.seleccion == 1, "tachadas: el mouse por encima no la apunta")
+	tecla(KEY_UP)
+	verificar(ui.seleccion == 3, "tachadas: subir saltea la tachada y da la vuelta (%d)" % ui.seleccion)
+	tecla(KEY_DOWN)
+	verificar(ui.seleccion == 1, "tachadas: bajar también (%d)" % ui.seleccion)
+	tecla(KEY_DOWN)
+	verificar(ui.seleccion == 3, "tachadas: de la segunda a la cuarta (%d)" % ui.seleccion)
+	ui.seleccion = 2
+	tecla(KEY_E)
+	verificar(aceptadas.is_empty(), "tachadas: la tecla de usar no la elige ni forzando la selección")
+	ui.apuntar(3)
+	tecla(KEY_E)
+	verificar(aceptadas == [3], "tachadas: la que se elige llega con su índice de siempre (%s)" % [aceptadas])
+	# Tachar después de abrir (lo que hace quien abre el diálogo por historia.hablar).
+	aceptadas.clear()
+	ui.dialogo("Irma", "Una chica igualita.", ["Es ella.", "No sé."])
+	tecla(KEY_E)
+	ui.tachar([0])
+	verificar(ui.seleccion == 1 and ui.tachadas == [0], "tachar(): la apuntada pasa a la siguiente")
+	tecla(KEY_1)
+	verificar(aceptadas.is_empty(), "tachar(): ya no se elige")
+	tecla(KEY_2)
+	verificar(aceptadas == [1], "tachar(): la otra sí")
+	# La elección del final: nada apuntado, y los primeros dos segundos no elige nada.
+	aceptadas.clear()
+	ui.dialogo("", "…", ["Entregarse.", "No sé de qué me hablás.", "La linterna."], "", false, [1], true)
+	tecla(KEY_E)
+	verificar(not ui.escribiendo and ui.seleccion == -1, "final: ninguna opción apuntada de entrada")
+	for b in ui.botones:
+		verificar(b.get_theme_color("font_color") != ui.COBRE, "final: ninguna encendida")
+	tecla(KEY_E)
+	tecla(KEY_ENTER)
+	tecla(KEY_1)
+	tecla(KEY_3)
+	ui.botones[0].pressed.emit()
+	verificar(aceptadas.is_empty() and ui.modo == "dialogo", "final: un toque en los primeros dos segundos no elige")
+	verificar(ui.gracia > 0.0, "final: la gracia sigue corriendo")
+	await esperar(ui.GRACIA_FINAL + .3)
+	verificar(ui.gracia == 0.0, "final: pasaron los dos segundos")
+	tecla(KEY_E)
+	verificar(aceptadas.is_empty(), "final: sin nada apuntado, la tecla de usar no elige")
+	tecla(KEY_2)
+	verificar(aceptadas.is_empty(), "final: la tachada tampoco, con su número")
+	tecla(KEY_DOWN)
+	verificar(ui.seleccion == 0, "final: la primera flecha apunta la primera")
+	tecla(KEY_DOWN)
+	verificar(ui.seleccion == 2, "final: y saltea la tachada")
+	tecla(KEY_E)
+	verificar(aceptadas == [2], "final: recién ahí elige (%s)" % [aceptadas])
+	# decisivo(): lo mismo sobre un diálogo ya abierto.
+	aceptadas.clear()
+	ui.dialogo("", "…", ["Entregarse.", "La linterna."])
+	tecla(KEY_E)
+	ui.decisivo()
+	verificar(ui.seleccion == -1 and ui.gracia > 0.0, "decisivo(): sin apuntar y con gracia")
+	tecla(KEY_1)
+	verificar(aceptadas.is_empty(), "decisivo(): el toque apurado no elige")
+	# Un diálogo común no hereda nada de eso.
+	ui.dialogo("Sergio", "¿Todo bien?", ["Sí.", "No."])
+	tecla(KEY_E)
+	verificar(ui.seleccion == 0 and ui.tachadas.is_empty() and ui.gracia == 0.0, "un diálogo común arranca como siempre")
+	tecla(KEY_2)
+	verificar(aceptadas == [1], "y se elige con el número")
+	aceptadas.clear()
+	ui.limpiar()
+
+
+## Quien tiene una partida de la campaña anterior lo lee una vez en la portada; esa partida no se toca.
+func revisar_anterior():
+	var ui = j.ui
+	var vieja := str(j.historia.partida) + ".desvio"
+	verificar(FileAccess.file_exists(vieja), "partida anterior: el archivo de la campaña vieja sigue en su lugar")
+	verificar(j.ajustes.uso.get("partida_anterior_vista", 0) == 1, "partida anterior: quedó anotado que se avisó")
+	ui.portada()
+	var renglon := ui.base.find_child("PartidaAnterior", true, false) as Label
+	verificar(renglon != null and renglon.text == Copy.t("menu.partida_anterior"), "partida anterior: el renglón")
+	verificar(Copy.t("menu.continuar") not in ui.opciones, "partida anterior: no habilita Continuar")
+	revisar_estilo(ui.base, "portada con partida anterior")
+	# Otra sesión: ya se avisó, no se repite.
+	ui._anterior = false
+	ui.portada()
+	verificar(ui.base.find_child("PartidaAnterior", true, false) == null, "partida anterior: una sola vez")
+	verificar(j.ajustes.uso.get("partida_anterior_vista", 0) == 1, "partida anterior: no vuelve a contar")
 	ui.limpiar()
 
 
@@ -416,6 +609,10 @@ func revisar_sonidos():
 
 func ejecutar():
 	create_timer(420.0).timeout.connect(func(): terminar(true))
+	# Una partida de la campaña anterior en el disco, antes de que arme la portada.
+	var vieja := ConfigFile.new()
+	vieja.set_value("ruta", "partida", {"version": 2, "fase": "turno", "paso": "limpiar", "datos": {}, "tareas": {}})
+	vieja.save(archivo + ".partida.desvio")
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
 	await process_frame
@@ -429,10 +626,13 @@ func ejecutar():
 	revisar_portada()
 	tantear_portada()
 	await revisar_reposo()
+	revisar_contenido()
 	revisar_aviso()
 	revisar_sonidos()
 	await revisar_carga()
 	await revisar_presentacion()
+	await revisar_dialogo()
+	revisar_anterior()
 	await revisar_pausa()
 	terminar()
 
@@ -441,7 +641,7 @@ func terminar(expirado := false):
 	verificar(not expirado, "tiempo agotado")
 	if j:
 		await j.apagar_audio_de_prueba()
-	for sufijo in ["", ".partida"]:
+	for sufijo in ["", ".partida", ".partida.desvio", ".partida.dias"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(archivo + sufijo))
 	print("Menú · fallos ", fallos)
 	quit(1 if fallos else 0)

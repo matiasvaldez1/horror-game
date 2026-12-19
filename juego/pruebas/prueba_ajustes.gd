@@ -96,6 +96,7 @@ func migracion(a):
 		v.teclas == a.INICIAL.teclas and v.acciones == Nico.ACCIONES and v.subtitulos and v.estetica == "PS2",
 		"migración 1.0: lo nuevo de fábrica"
 	)
+	verificar(v.aviso_version == 0 and j.ui._pide_aviso(Copy.t("menu.continuar")), "migración 1.0: vuelve a ver el aviso")
 	a.valores = a.INICIAL.duplicate()
 	a.leer("res://pruebas/datos/ajustes_1_0_1_wip.cfg")
 	v = a.valores
@@ -181,7 +182,15 @@ func ejecutar():
 	verificar(j.ui.ficha == "" and j.ui.opciones[j.ui.seleccion] == "Créditos", "volver desde créditos")
 	clic(j.ui.botones[0])
 	await process_frame
-	verificar(j.ui.ficha == "brillo", "antes del primer turno")
+	verificar(j.ui.ficha == "aviso" and a.valores.aviso_version == 0, "el aviso de contenido antes de empezar")
+	await foto("aviso")
+	tecla(KEY_ENTER)
+	await process_frame
+	verificar(j.ui.ficha == "brillo" and a.valores.aviso_version == j.ui.AVISO, "después del aviso, el brillo")
+	var visto := ConfigFile.new()
+	verificar(
+		visto.load(archivo) == OK and visto.get_value("ajustes", "aviso_version", 0) == j.ui.AVISO, "el aviso visto se guarda"
+	)
 	await foto("calibrar")
 	tecla(KEY_RIGHT)
 	verificar(a.valores.brillo == 52 and j.pantalla.material != null, "flechas en la calibración")
@@ -464,8 +473,14 @@ func ejecutar():
 	verificar(j.hud.conoce("dejar") and not j.hud.conoce("tirar"), "la ayuda aprende")
 	verificar(AudioServer.bus_count == j.sonido.buses(), "sin duplicar canales")
 	j.historia.ritmo = ""
+	verificar(a.valores.aviso_version == j.ui.AVISO, "persistencia del aviso visto")
 	clic(j.ui.botones[0])
 	await process_frame
+	# Una partida nueva muestra el aviso siempre, aunque ya se haya visto.
+	verificar(j.ui.ficha == "aviso", "partida nueva: el aviso otra vez")
+	tecla(KEY_ENTER)
+	await process_frame
+	verificar(j.ui.ficha == "brillo", "sin calibrar, sigue el brillo")
 	tecla(KEY_LEFT)
 	tecla(KEY_ENTER)
 	await process_frame
@@ -521,7 +536,10 @@ func ejecutar():
 	verificar(
 		j.nico.teclas == [KEY_W, KEY_A, KEY_S, KEY_D] and "WASD" in j.hud.controles_pausa.text, "restablecer movimiento"
 	)
-	verificar(a.valores == a.iniciales() and not AudioServer.is_bus_mute(0), "restablecer")
+	# El aviso de contenido ya visto no es una preferencia: restablecer no lo trae de vuelta.
+	var de_fabrica: Dictionary = a.iniciales()
+	de_fabrica.aviso_version = j.ui.AVISO
+	verificar(a.valores == de_fabrica and not AudioServer.is_bus_mute(0), "restablecer")
 	verificar(j.nico.acciones == Nico.ACCIONES and Copy.t("ayuda.dejar") == "[Q]  Dejar", "restablecer las acciones")
 	verificar(not j.hud.conoce("dejar") and is_equal_approx(j.hud.escala, 1.0), "restablecer las ayudas y la letra")
 	verificar(j.vista.size == Vector2i(576, 324) and j.clima._rayo.shadow_enabled, "restablecer la calidad")
