@@ -41,7 +41,482 @@ Los textos del guion (docs/diseno/CINCO-DIAS.md) no se vuelcan de una vez: cada 
 
 ## Martes
 
-> Sección del paquete «martes». Prefijos: `martes.*`. Cada clave entra junto con su uso en el código.
+> Sección del paquete «martes». Prefijos: `prologo.*` (el relato de apertura), `martes.*`. Cada clave entra junto con su uso en el código.
+> Lo que tiene que quedar: la estación es un buen lugar, Sergio es un buen tipo, el trabajo se entiende, la madre lo quiere y él la esquiva. Lo único raro es chico: un perro que no se le despega de la mochila y un teléfono que corta. Nada del martes apunta a lo que trajo: ni el auto por atrás, ni herramientas, ni preguntas.
+> Los objetivos (`martes.obj.*`) son indicaciones, no la voz de Nico: van en imperativo y nombran el lugar. Los empujones (`martes.empuja.*`) los dice alguien del mundo cuando el paso se demora; lo que se resuelve solo (`martes.resuelve.*`) cuesta una línea.
+
+### Lo que Nico contesta cuando no hay nada que decir
+
+`martes.nico_dale`
+> La respuesta de Nico a una explicación de Sergio o de un cliente.
+Dale.
+
+`martes.nico_calla`
+> Nico no contesta: la línea sigue.
+…
+
+### Prólogo
+
+`prologo.titulo`
+> La fecha de la placa de apertura, antes del relato.
+Martes 14 de noviembre de 2006
+
+`prologo.relato_nico`
+> Texto a máquina antes del martes. Nico habla desde después, y no miente.
+Llegué a El Tala un viernes, cuando amanecía. Había manejado toda la noche.
+
+De chico venía los veranos. Mis abuelos tenían la casa frente a la plaza. Atrás de la estación había un monte y, pasando el monte, el tajamar.
+
+El martes empecé a trabajar. Tenía treinta años.
+
+Tenía el celular apagado desde el jueves.
+
+De lo otro, ahora no.
+
+### 17:50 · La casa de los abuelos
+
+> Plano fijo, no jugable, después del prólogo. Dos textos sobre el plano.
+
+`martes.casa_cama`
+No desarmé el bolso. Tampoco armé la cama.
+
+`martes.casa_mochila`
+> No dice de quién es. Vuelve a decirlo a la noche, si quiere subir al auto sin ella.
+Acá no la dejo.
+
+### 18:00 · Llegada
+
+`martes.obj.llegada`
+Entrá al shop. Sergio te espera.
+
+`martes.obj.llegada_detalle`
+La puerta del shop es la de vidrio, del lado de la ruta. Sergio está en la caja.
+
+`martes.irma_perro`
+> Doña Irma. Tonada apenas. Primer encuentro.
+¡Chiquito! Dejalo tranquilo al muchacho, che.
+
+`martes.irma_reconoce`
+Vos sos el nieto de la Chola. El Nicolás.
+Viniste en el verano con una chica, ¿no? Tan dada, ella.
+¿Y no vino?
+
+`martes.irma_op_cortamos`
+Cortamos.
+
+`martes.irma_op_perro`
+¿El perro es suyo, doña?
+
+`martes.irma_resp_cortamos`
+Ay. Qué lástima.
+Le caía bien al Chiquito, y mirá que a este no le cae bien nadie.
+
+`martes.irma_resp_perro`
+Mío, mío… Come acá y duerme acá. Es de él mismo.
+Y no le hace caso a nadie, te aviso.
+
+`martes.sergio_perro`
+> Sergio, desde la caja, mirando al perro que quedó del otro lado del vidrio, pegado a la mochila.
+Mirá vos. Le gustó la mochila.
+Vení, que te muestro.
+
+### 18:10 · El armario
+
+`martes.obj.armario`
+Dejá la mochila en tu armario, en el depósito.
+
+`martes.obj.armario_detalle`
+El depósito está pasando la caja, por la puerta de madera. Tu armario es el tercero, el de la cinta.
+
+`martes.accion.mochila_guardar`
+Guardar la mochila
+
+`martes.sergio_armario`
+> Le da la chomba y señala el depósito.
+Este es tuyo. Era del Rubén, que se fue a Río Cuarto.
+La llave del depósito, en el gancho de atrás de la caja. Siempre en el gancho. Si no está en el gancho, la perdimos.
+
+`martes.sergio_mochila`
+> Nico mete la mochila en el armario. Sergio, desde la puerta del depósito.
+¿Eso es todo lo que trajiste?
+
+`martes.nico_mochila`
+Es… sí. Eso.
+
+`martes.empuja.armario`
+> Sergio, si Nico no va.
+El armario, Nico. El de la cinta, en el depósito.
+
+`martes.resuelve.armario`
+> Sergio, si Nico no la guardó. La mochila sigue al hombro todo el turno, y el perro con ella.
+Dejala para después. Vení, que hay gente.
+
+### 18:20 · El surtidor
+
+`martes.obj.cargar`
+Atendé a Aníbal en el surtidor 2.
+
+`martes.obj.cargar_detalle`
+En el surtidor 2: descolgá el pico, cargá veinte pesos de gasoil y colgalo.
+
+`martes.obj.gatillo`
+Cargá veinte pesos de gasoil y soltá el gatillo.
+
+`martes.obj.colgar`
+Colgá el pico.
+
+`martes.nombre.anibal`
+Aníbal
+
+`martes.sergio_surtidor`
+Pico, gatillo, mirás los números y no el pico. Cuando llega a veinte soltás.
+Si te pasás, la diferencia la ponés vos. Así se aprende, ¿vistes?
+
+`martes.anibal_saluda`
+> Aníbal, el verdulero. No sabe nada.
+¿Vos sos el nuevo? Poneme veinte de gasoil, que con esto llego a Sampacho y vuelvo.
+
+`martes.accion.descolgar`
+Descolgar el pico
+
+`martes.accion.gatillo`
+Apretar el gatillo
+
+`martes.accion.soltar`
+Soltar el gatillo
+
+`martes.accion.colgar`
+Colgar el pico
+
+`martes.nico_pasado`
+> Nico, si soltó tarde.
+Me pasé. La diferencia la ponía yo.
+
+`martes.empuja.cargar`
+> Aníbal descuelga el pico él.
+Dejá, pibe, el pico lo descuelgo yo. Vos apretá.
+
+`martes.resuelve.cargar`
+> Aníbal, si Nico no cargó.
+Dejá, cargo yo. Cobrame veinte.
+
+### 18:40 · La caja
+
+`martes.obj.cobrar`
+Cobrale a Aníbal: marcá veinte en la caja.
+
+`martes.obj.cobrar_detalle`
+Llevá el billete de Aníbal a la caja, marcá los veinte y guardalo en el cajón.
+
+`martes.obj.vuelto`
+Sacá el vuelto del cajón y llevaselo a Aníbal.
+
+`martes.obj.vuelto_detalle`
+Son treinta de vuelto: sacalos del cajón de la caja y llevaselos a Aníbal, que espera en el surtidor.
+
+`martes.anibal_paga`
+> Le da un billete de cincuenta.
+Cobrate de acá. No tengo más chico.
+
+`martes.sergio_caja`
+Marcás, cobrás, cerrás el cajón. Nunca dejés el cajón abierto con gente adentro.
+Y anotá todo. Aunque no carguen.
+
+`martes.sergio_padre`
+> Mientras Nico cuenta el vuelto. La única vez que Sergio habla del padre hasta el viernes.
+Tu viejo me fió tres meses de gasoil en el ochenta y nueve. Sin firmar nada.
+Por eso estás acá. Para que sepas.
+
+`martes.accion.dar_vuelto`
+Darle el vuelto
+
+`martes.anibal_chau`
+Gracias, pibe. Aguantalo al Sergio.
+
+`martes.empuja.cobrar`
+> Sergio.
+Marcá veinte y guardá el de cincuenta en el cajón.
+
+`martes.empuja.vuelto`
+> Sergio dicta el vuelto.
+Veinte de cincuenta, treinta. Tres de diez, del cajón.
+
+`martes.resuelve.cobrar`
+> Sergio cobra él.
+Correte. Mirá cómo se hace.
+
+`martes.resuelve.vuelto`
+> Sergio.
+El vuelto se lo alcanzo yo.
+
+### 18:55 · El parabrisas (si quiere)
+
+`martes.obj.parabrisas`
+Don Oscar pide el parabrisas. Si querés.
+
+`martes.obj.parabrisas_detalle`
+El balde con el secador está al lado del surtidor 2. El vidrio es opcional.
+
+`martes.nombre.oscar`
+Don Oscar
+
+`martes.oscar_vidrio`
+> Don Oscar, súper. Ya cargó.
+Buenas. ¿Me le pasás el secador al vidrio? Vengo comiendo bichos desde Achiras.
+
+`martes.oscar_gracias`
+Así da gusto. Gracias, pibe.
+
+`martes.sergio_vidrio`
+> Si no lo hace.
+El vidrio otro día.
+
+### 19:10 · El número
+
+`martes.obj.numero`
+Hablá con Sergio en la caja.
+
+`martes.obj.numero_detalle`
+Sergio te llama desde la caja.
+
+`martes.obj.prender`
+Prendé el celular: [{tecla_celular}].
+
+`martes.sergio_celular`
+> 19:10. Si el Nokio sigue apagado.
+Dame tu número, por si tengo que avisarte algo.
+…¿Apagado? Prendelo, haceme el favor. Acá el teléfono se atiende.
+
+`martes.sergio_numero`
+> 19:10. Si Nico ya lo había prendido.
+Dame tu número, por si tengo que avisarte algo.
+
+`martes.nico_numero`
+Anotá.
+
+`martes.sergio_celular_suena`
+> Después de los timbres.
+Epa. Te extrañan.
+
+`martes.empuja.numero`
+> Sergio insiste.
+Dale, Nico. Prendelo.
+
+`martes.resuelve.numero`
+> Nico, cuando ya no le queda otra.
+Lo prendí.
+
+### 19:45 · La tormenta
+
+`martes.obj.lista`
+Se viene el agua. Leé la lista de Sergio, junto a la caja.
+
+`martes.obj.lista_detalle`
+Entrá el cartel de la vereda, poné el balde bajo la gotera del baño y atá la lona de la leña, atrás del depósito.
+
+`martes.tele_pronostico`
+> La tele del shop (14 pulgadas, sobre las heladeras). Placa del canal de Río Cuarto.
+ALERTA POR TORMENTAS FUERTES PARA EL SUR DE CÓRDOBA
+
+`martes.empuja.lista`
+> Sergio hace un renglón él, rezongando.
+Dejá, dejá. Eso lo hago yo, que se larga.
+
+`martes.obj.parpadeo`
+Volvé al shop.
+
+`martes.obj.parpadeo_detalle`
+Volvé al shop. Sergio está en la caja.
+
+`martes.sergio_luz`
+Tranquilo, vuelve sola. Cuando no vuelve, hay un generador en la casilla de atrás.
+La linterna grande está en el cajón de abajo de la caja. Las pilas, a veces.
+
+`martes.sergio_se_queda`
+Con esta agua no cruzo ni en pedo. Y vos tampoco te vas a ir.
+Poné la pava.
+
+`martes.obj.mate`
+Poné la pava en el anafe, atrás del mostrador.
+
+`martes.obj.mate_detalle`
+El anafe está atrás del mostrador. Poné la pava y cebá un mate. A Sergio se le puede dar charla.
+
+`martes.mate_sergio`
+> Charla opcional mientras llueve. Ninguna pregunta personal: eso es mañana.
+Qué manera de llover. Hasta que pare no hay nada que hacer.
+
+`martes.mate_op_tajamar`
+¿El tajamar sigue estando?
+
+`martes.mate_op_monte`
+¿Y el monte de atrás?
+
+`martes.mate_op_nada`
+Nada. Está bien así.
+
+`martes.mate_resp_tajamar`
+Sigue. En el verano se llena de gurises. Ahora está bajo, se ve el barro.
+
+`martes.mate_resp_monte`
+Igual que siempre. De ahí sacábamos leña con tu abuelo.
+
+`martes.empuja.mate`
+> Sergio.
+Traé, que cebo yo.
+
+### 21:15 · Ventanilla nocturna
+
+`martes.obj.bandeja`
+Atendé al camionero por la ventanilla.
+
+`martes.obj.bandeja_detalle`
+Lo que pide va en la bandeja de la ventanilla: los Derbi están en la cigarrera y la Cola-Coca, en la heladera. La plata se marca en la caja y va al cajón.
+
+`martes.sergio_ventanilla`
+Desde las diez, puerta cerrada y todo por acá. Bandeja para afuera, plata para adentro, bandeja para afuera.
+No le abrás a nadie. Al que conozcas tampoco.
+
+`martes.camionero_pide`
+> El camionero, por la ventanilla. Paga con cambio.
+Dos atados de Derbi y una Cola-Coca. ¿Fría tenés?
+
+`martes.accion.pedido`
+Preguntar qué lleva
+
+`martes.camionero_no`
+> Le pusieron otra cosa en la bandeja.
+Eso no. Dos Derbi y una Cola-Coca.
+
+`martes.camionero_paga`
+> Deja la plata justa en la bandeja.
+Nueve con sesenta. Está justo.
+
+`martes.camionero_chau`
+Buenas noches, pibe.
+
+`martes.empuja.bandeja`
+> Sergio.
+Dos Derbi de la cigarrera y la Cola-Coca de la heladera. A la bandeja.
+
+`martes.resuelve.bandeja`
+> Sergio lo atiende él.
+Yo lo atiendo. Mirá.
+
+`martes.obj.sergio_se_va`
+Sergio se va.
+
+`martes.obj.sergio_se_va_detalle`
+Sergio se va. Escuchá lo que te deja dicho.
+
+`martes.sergio_fijo`
+Si suena el fijo, atendés: «YPN, buenas noches». Son proveedores o es la Marta.
+Me voy, que me mata. Mañana a las seis.
+
+### 22:00 · Llama la madre
+
+> Decisión 1 (`madre`): `medias` (enfrenta), `mentira` o `ignoro` (evaden). Suena veinte segundos. La pregunta de ella nace de un llamado de anoche, que no nombra. Si no atiende, a las 22:04 entra `sms.mama_martes` con las mismas dos respuestas; si al cierre no contestó, vale ignorar.
+
+`martes.obj.madre`
+Quedaste solo. La ventanilla es tuya.
+
+`martes.obj.madre_suena`
+Suena tu celular: [{tecla_celular}].
+
+`martes.mama_atiende`
+> Por teléfono. Voz de la madre: apurada, sin tonada.
+¡Nicolás! Por fin. ¿Vos sabés las veces que te llamé?
+¿Estás bien? ¿Comiste? ¿Sergio cómo te trató?
+
+`martes.nico_mama_bien`
+Bien, ma. Bien.
+
+`martes.mama_pregunta`
+Decime la verdad, que soy tu madre.
+¿Te fuiste por lo de la plata o por lo de Cami?
+
+`martes.mama_op_medias`
+> Verdad a medias. ENFRENTA.
+Por lo de Cami. No quiero hablar.
+
+`martes.mama_op_mentira`
+> Mentira. EVADE.
+Por la plata, ya te dije. Con Cami quedamos bien.
+
+`martes.mama_op_cortar`
+> Cuenta como ignorar. EVADE.
+Tengo gente, ma. Te llamo.
+
+`martes.mama_resp_medias`
+…Bueno. Bueno, hijo. Las cosas se terminan.
+Es buena chica. Dejala tranquila y que el tiempo acomode.
+Abrigate.
+
+`martes.mama_resp_mentira`
+Ah, bueno. Mejor así. Porque esa chica te quería.
+Cuando hables con ella mandale un beso de mi parte.
+
+`martes.nico_mama_corta`
+> Después de la mentira. No promete el beso.
+Tengo que cortar, ma. Hay gente.
+
+`martes.mama_resp_cortar`
+Siempre tenés gente. Llamame. No me hagas llamar a mí.
+
+### 22:50 · El fijo
+
+> Susto real. Sin opciones: Nico dice dos frases y cortan. Si no atiende, suena ocho veces y para; a los noventa segundos vuelve a sonar. Si tampoco atiende, queda para el miércoles. Susto de culpa: ninguno. Es martes.
+
+`martes.obj.suena`
+Quedaste solo en el shop.
+
+`martes.obj.suena_fijo`
+Suena el fijo, al lado de la caja.
+
+`martes.accion.atender_fijo`
+Atender
+
+`martes.fijo_atiende`
+YPN, buenas noches.
+
+`martes.fijo_silencio`
+> Rótulo de sonido. Se oye un lugar cerrado, un televisor lejos y una respiración por la nariz. El ambiente baja.
+(una respiración)
+
+`martes.fijo_hola`
+¿Hola?
+
+`martes.fijo_corta`
+> Rótulo de sonido.
+(cortaron)
+
+`martes.fijo_paro`
+> Nico, si lo dejó sonar.
+Dejó de sonar.
+
+### 23:30 · Cierre
+
+`martes.obj.cerrar`
+Cerrá. La lista está pegada junto a la caja.
+
+`martes.obj.cerrar_detalle`
+Contá la caja, apagá los tubos, cerrá el baño con llave, poné el candado de servicio y colgá la llave en el gancho.
+
+`martes.obj.irse`
+Sacá la mochila del armario y subí al auto.
+
+`martes.obj.irse_detalle`
+La mochila está en tu armario, en el depósito. El auto, al costado, saliendo por el frente.
+
+`martes.obj.auto`
+Subí al auto.
+
+`martes.accion.mochila_llevar`
+Colgarse la mochila
+
+`martes.resuelve.cerrar`
+> Nico, si se fue sin terminar la lista.
+Cerré apurado. Mañana lo hago bien.
 
 ## Miércoles
 
@@ -197,6 +672,39 @@ Caminá. Al tajamar. Caminá.
 ## Cierres de día
 
 > Sección del paquete «nokio». Prefijos: `cierre.*`. Cada clave entra junto con su uso en el código.
+
+### Martes
+
+`cierre.martes`
+> Texto a máquina sobre negro. Se arma con una línea de cada grupo (dia_martes.cierre).
+Primer día. Sé cargar, sé cobrar y sé dónde va la llave del depósito.
+
+Sergio dice que mi viejo le fió tres meses de gasoil sin firmar nada. Yo no sabía.
+
+`cierre.martes_madre_medias`
+Le dije a mi vieja que fue por lo de Cami. Es verdad. No le dije más.
+
+`cierre.martes_madre_mentira`
+Le dije a mi vieja que con Cami quedamos bien. Se quedó tranquila. Por hoy alcanza.
+
+`cierre.martes_madre_ignoro`
+Mi vieja llamó ocho veces. Mañana la llamo.
+
+Mañana.
+
+`cierre.martes_celular_sergio`
+> Sólo si lo prendió porque Sergio se lo pidió.
+Prendí el teléfono porque me lo pidió Sergio. Si no, seguía apagado.
+
+`cierre.martes_mensajes`
+Tengo tres mensajes sin abrir. Ahí se quedan.
+
+`cierre.martes_fijo`
+> Si atendió.
+Llamaron al fijo y cortaron. No dijeron nada. Yo tampoco.
+
+`cierre.martes_perro`
+El perro no se despegó de la mochila en toda la tarde.
 
 ## El celular de Nico
 
@@ -478,6 +986,52 @@ Mensajes borrados.
 ### Los mensajes
 
 > Los `sms.*` y los `hilo.*` los agrega cada día acá, con su fila en `juego/bandeja_datos.gd`.
+
+#### Martes
+
+`sms.red_buscaron`
+> Remitente: «Aviso». Es el servicio de llamadas perdidas de la compañía. La red no conoce la agenda: manda números. El Nokio los resuelve en la línea de abajo («Usar número → Mamá», «Usar número → Julián»).
+Te buscaron mientras tu linea estaba apagada:
+011 4555-0162   7 llamadas   ult. 13/11 21:35
+011 15 5555-0139   5 llamadas   ult. 10/11 03:40
+
+`sms.red_casilla`
+> Remitente: «Casilla». 09/11 20:02. Hasta el viernes, la opción «Llamar *555» contesta `nico.ahora_no`.
+Tenes 1 mensaje de voz nuevo. Para escucharlo llama al *555.
+
+`sms.mama_viernes10`
+> 10/11 09:40
+Nico atendeme. Te llamo y da apagado. Estas bien?
+
+`sms.mama_domingo12`
+> 12/11 18:15. Después del segundo llamado de él desde el kiosco. No lo leyó: tenía el teléfono apagado.
+Ya hable con Sergio. Te espera mañana a la tarde. No le dije nada de la plata. Prende el telefono hijo.
+
+`sms.mama_lunes13`
+> 13/11 21:35
+Te llame cuatro veces hoy. Empezas mañana no? Avisame como te fue. Abrigate que alla refresca de noche.
+
+`sms.mama_martes`
+> 14/11 22:04. Sólo si no atendió.
+No me atendes. Decime al menos si te fuiste por la plata o por lo de Cami. Mamá
+
+`sms.mama_martes_r_medias`
+Por lo de Cami. No quiero hablar.
+
+`sms.mama_martes_r_mentira`
+Por la plata. Con Cami quedamos bien.
+
+`sms.mama_martes_medias`
+> Respuesta de ella, 22:11.
+Bueno hijo. Dejala tranquila. Abrigate.
+
+`sms.mama_martes_mentira`
+> Respuesta de ella, 22:11.
+Mejor asi. Mandale un beso. Abrigate.
+
+`sms.sergio_martes`
+> 14/11 23:36. El empujón del cierre: sólo si Nico se demora con la lista.
+Cerraste? Caja, tubos, baño con llave, candado y la llave al gancho. Hasta mañana.
 
 ## Corriente y generador
 

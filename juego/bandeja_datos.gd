@@ -33,7 +33,28 @@ const REMITENTES := {"aviso": "movi.remitente_aviso", "casilla": "movi.remitente
 ##   fecha a la vista  Sólo para los que ya estaban: "12/11 18:15". Los demás la sacan del día y los minutos.
 ## Ejemplo: ["mama_martes", 0, 1324, "mama", "sms.mama_martes",
 ##           [["sms.mama_martes_r_medias", "medias", false], ["sms.mama_martes_r_mentira", "mentira", false]], ""]
-const SMS := []
+const SMS := [
+	# Martes. Lo que la red tenía guardado desde el jueves 9: entra al prender, en este orden.
+	["red_buscaron", -1, -1, "aviso", "sms.red_buscaron", [], "", "13/11 21:36"],
+	["red_casilla", -1, -1, "casilla", "sms.red_casilla", [], "", "09/11 20:02"],
+	["mama_viernes10", -1, -1, "mama", "sms.mama_viernes10", [], "", "10/11 09:40"],
+	["mama_domingo12", -1, -1, "mama", "sms.mama_domingo12", [], "", "12/11 18:15"],
+	["mama_lunes13", -1, -1, "mama", "sms.mama_lunes13", [], "", "13/11 21:35"],
+	# Martes 22:04, sólo si no atendió el llamado: la decisión «madre» por mensaje. Ella contesta 22:11.
+	[
+		"mama_martes",
+		0,
+		1324,
+		"mama",
+		"sms.mama_martes",
+		[["sms.mama_martes_r_medias", "medias", false], ["sms.mama_martes_r_mentira", "mentira", false]],
+		""
+	],
+	["mama_martes_medias", 0, 1331, "mama", "sms.mama_martes_medias", [], ""],
+	["mama_martes_mentira", 0, 1331, "mama", "sms.mama_martes_mentira", [], ""],
+	# Martes 23:36, el empujón del cierre: sólo si Nico se demora con la lista.
+	["sergio_martes", 0, 1416, "sergio", "sms.sergio_martes", [], ""],
+]
 
 ## El hilo de Cami no son filas: es un texto largo que se lee en la hoja de lectura (hud.leer), un mensaje
 ## de voz y un borrador. La fila «Cami (3)» de la bandeja los representa.
@@ -66,4 +87,8 @@ const CAMI := {
 ##                     teléfono prendido y con señal) o "fijo" (suena en la caja; el día lo atiende desde
 ##                     su zona con llamadas.atender("fijo")).
 ## Ejemplo: ["fijo_martes", "", -1.0, "", "fijo"]
-const LLAMADAS := []
+const LLAMADAS := [
+	# Martes 22:00, la madre: decisión «madre». Martes 22:50, el fijo: atiende Nico y cortan.
+	["madre_martes", "", -1.0, "mama", "nokio"],
+	["fijo_martes", "", -1.0, "", "fijo"],
+]

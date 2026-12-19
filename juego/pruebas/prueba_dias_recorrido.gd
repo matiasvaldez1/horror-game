@@ -4,7 +4,7 @@ extends "res://pruebas/arnes_dias.gd"
 ## caen en su omisión y la campaña llega sola hasta la elección del final, que es lo único que espera.
 ## Ahí el jugador elige y la partida termina. El reloj nunca retrocede dentro de un día ni pasa del tope
 ## de su tramo.
-const TOPE := 9000.0
+const TOPE := 14000.0
 
 
 func probar():
