@@ -108,6 +108,7 @@ func probar():
 				z += 1.0
 			x += 1.0
 	ver(malos == 0, "lo llano vale cero en sus %d puntos (%d no)" % [puntos, malos])
+	print("  lo llano: %d puntos en cero" % (puntos - malos))
 	var duenos: Array = [Afueras.PLAYON, Tajamar.SECTOR, Tajamar.AGUA, Caserio.BOCAS[0].intersection(mundo)]
 	duenos.append_array(Afueras.CAMINABLE)
 	duenos.append_array(Fondo.ZONAS)

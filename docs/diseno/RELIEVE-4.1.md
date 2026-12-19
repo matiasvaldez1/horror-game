@@ -2,6 +2,8 @@
 
 **(spoilers de «Ahora no»)** · Plano de paisaje para la 4.1. Esta etapa llega hasta la **maqueta en gris**: volúmenes sin detalle, con capturas, para aprobar el horizonte, la loma y el arroyo antes de plantar un solo árbol.
 
+**Estado:** la maqueta está armada y medida. Qué se construyó, en qué se apartó de este plano y qué mostraron las capturas está en §11; donde difieren, manda §11.
+
 Convención de todo el documento, la misma del código: **X crece al este, Z crece al sur; el norte es −Z**. Alturas en metros sobre el piso de hoy. Los números de partida salen de `python3 herramientas/relieve_croquis.py`, que imprime el croquis y las cuentas que se citan acá; se afinan mirando la maqueta.
 
 ## 0. En diez renglones
@@ -361,3 +363,75 @@ Pocas, y todas se contestan mirando las capturas.
 2. Arte por zonas, de más visto a menos: falda del Puesto y enfrente (la ventana de la caja) → eucaliptos, portillo y lomo → el bajo y el arroyo → morro y Aguada → el arroyo de enfrente.
 3. Sonido del arroyo, textos de los límites y del mirador, croquis de papel, una línea en el guion.
 4. Medir contra el presupuesto en cada paso y dejar `--relieve` prendido de fábrica recién con todo verde.
+
+## 11. La maqueta: qué se armó y qué mostró
+
+Rama `t3/4.1-relieve`. Láminas en `capturas/4.1/relieve/`: `lamina.jpg` (antes y después de cada vista, de tarde, al atardecer y de noche, con el look Sobrio), `plano.jpg` (el mapa con rótulos y, debajo, el campo del oeste de cerca), `lamina_control.jpg` (lo que no tiene que cambiar) y `lamina_variantes.jpg` (la niebla de la tarde a 0,55 y los cerros de fondo una vez y media más altos).
+
+### Cómo se prende y dónde está
+
+- **Prendido de fábrica en la rama.** `-- --sin-relieve` deja el mundo de la 4.0.3 (para la batería, `TN_SIN_RELIEVE=1`). El plano decía `--relieve`: se invirtió para que toda la batería corra sobre el mundo nuevo.
+- `juego/relieve.gd` (la altura, los paños, la colisión, el arroyo, los límites, lo plantado), `juego/pruebas/prueba_relieve.gd`, `juego/medicion/capturas_relieve.gd` y `herramientas/relieve_lamina.py`.
+- Ganchos: `turno.gd` (la bandera), `playa.gd` (los hilos del portillo y la altura de los álamos viejos), `afueras.gd` (armar, abrir el portillo, `dentro()`, la altura y el filtro del pasto, el agua que frena y un solo material para lotes y terreno), `caserio.gd` (el monte viejo sube con la falda), `animales.gd` (los conejos), `inquietud.gd` (las paredes nuevas no tapan la mirada) y `medir_rendimiento.gd` (dos vistas nuevas). **`fondo.gd`, `tajamar.gd` y `persecucion*.gd` no se tocan.**
+- `prueba_coplanares.gd` mide la separación donde las caras se pisan: un triángulo apenas inclinado del terreno coincidía en la cuenta del plano con una losa que tiene diez centímetros más abajo. Con y sin relieve da los mismos 33 pares conocidos.
+
+### En qué se apartó del plano
+
+1. **El arroyo llega al tajamar sin sacar un árbol** (decisión 3 de §9). Con el corredor de 5 m, el control mostró que desde el paredón, de noche, cambiaban las masas de árboles del otro lado del agua. Ahora el agua pasa entre los troncos y el monte del fondo queda idéntico; sólo deja de crecer el pasto adentro del cauce.
+2. **Lo alto bajó.** Eucaliptos de 11 a 13,5 m (no 14 a 17) y álamos del bajo de 8,5 a 11 m (no 10 a 13): asomaban sobre el monte desde el claro y desde la orilla sur del tajamar.
+3. **El lomo es más angosto del lado de la ruta** entre x −30 y −50 (medio ancho 9, 8,6 y 10,2): la fuga del auto hasta x −159 vista desde (−16, −1,8) pasaba con 17 cm; ahora, con 69.
+4. **El terreno que se pisa tiene grilla de un metro** (9.366 triángulos en total, no 4.100), y las grillas pasan por los bordes de lo llano: no queda escalón ni rendija.
+5. **El morro mide 10,3 m** en su punto más alto (8,7 en el nodo de la cresta, que es lo que imprime el croquis).
+6. **Las paredes invisibles de los límites van en un cuerpo aparte**, transparente para `inquietud.a_la_vista`: frenan pero no tapan.
+7. **El pasto de afueras no crece** en el agua, en las huellas ni donde una mata de un metro cortaría una de las visuales de `Relieve.VISUALES`.
+8. **Lo del norte no se dibuja desde el fondo** (cámara al sur de z 24, como el interior de la estación).
+9. Los dos lotes sembrados del campo del oeste se recortan en z 11,4 en vez de liberarse: lo que tienen debajo del monte del fondo queda.
+10. Sin hacer: las líneas de Nico contra los límites nuevos (son textos), el sonido, los palos colgados donde el alambrado cruza el agua.
+
+### Lo medido
+
+| Qué | Resultado |
+|---|---|
+| Lo llano | 163.248 puntos de una grilla de un metro sobre los cuatro rectángulos: todos en cero. Las zonas de los dueños (`CAMINABLE`, `PLAYON`, `Fondo.ZONAS`, `Fondo.MONTE`, `Tajamar.SECTOR`, la boca de la ruta) y sus recorridos, enteros adentro. Sin escalón en ningún empalme. |
+| La vuelta del lomo, con el motor de Nico | Subida 26,4 s (8,5°), bajada 7,8 s (18,3°), orilla con ida y vuelta a la playita 13,7 s, vuelta 35,6 s. **83,5 s** en total, nunca por debajo de −0,06 m ni despegado del piso más de 1 cm. Del playón al portillo y de vuelta sin trabarse. |
+| Los límites | Trece corridas de diez segundos contra cada uno: ninguna sale del campo ni entra al monte del fondo. |
+| El auto gris | Con la regla del juego (`inquietud.a_la_vista`): se ve desde la caja (0,8, 3,6), el playón, los surtidores, el borde del playón, la subida y el mirador (a 63 m). Desde el punto exacto de la caja el rayo da en el parante de la puerta, igual que sin relieve. Ninguna de las 333 plantas corta una visual. |
+| Despeje del terreno | Caja, playón y surtidores → auto: 0,70 m. Fuga hasta x −114: 0,70; hasta x −159: 0,69. Mirador → auto: 0,72. Entrega → puerta de Irma: 1,00. |
+| El agua en el fondo | A 6,1 m de lo que se camina, 32 m del sendero, 27,6 m del paredón y 21 m de la captura. |
+| La batería | `--paralelo 6`: 90 de 90 con el relieve (150 s). Con `TN_SIN_RELIEVE=1`, 89 de 90: la que faltaba era `prueba_relieve`, que todavía no sabía correr apagada; arreglada, pasa sola. |
+
+### Lo que mostraron las capturas
+
+- **El lomo se nota y se encuentra solo.** Desde el playón se ve la huella que sube, el portillo y los eucaliptos. El mirador funciona de tarde y de noche: la marquesina, la ruta y la banquina del auto.
+- **El arroyo se lee** en el bajo, desde el mirador, en la bajada y desde la ruta (la alcantarilla). Enfrente sólo se lee de cerca.
+- **Los cerros de fondo se leen como lomas con monte, no como cerros.** Diez metros a 106 m son 4°, y el monte viejo, que ahora sube con la falda, es la línea del horizonte. De tarde la niebla deja el 20 % a esa distancia.
+- **Tapan lo que no debían: la sierra pintada y el cielo de la ventana de la caja.** La sierra del cielo llega a 4,2° al norte y a 7° al oeste; la loma del Puesto con su monte la cubre entera y llena la vidriera hasta el dintel. Desde el playón, hacia el oeste, el lomo con sus árboles deja ver la sierra sólo por el abra. El paisaje pasa de «llanura con la sierra azul al fondo» a «hondonada entre lomas con monte».
+- **Enfrente sigue abierto.** Es lo que pide el auto gris: cambia el fondo (la loma con monte), no el primer plano. Las matas bajas de la banquina apenas se notan desde los surtidores.
+- **Al atardecer la cara este del lomo queda en sombra azul** (el sol está a 7° al oeste) contra todo lo demás naranja.
+- **Desde el fondo**, de día, asoman copas nuevas sobre el monte: los eucaliptos desde el claro y los álamos y el morro por un hueco desde la orilla sur. No tapan nada del fondo. De noche los controles del tajamar y del paredón quedan iguales.
+- **El plano «entrega»** gana el lomo en el tercio izquierdo; la puerta de Irma queda limpia. **El plano 1 de la portada** gana la copa de los eucaliptos a la derecha.
+
+### Costo (Alta, Mac M4 Pro, **a batería y en bajo consumo**, sin presentar)
+
+Las llamadas de dibujo valen; los tiempos no sirven para comparar con las tablas de `docs/Rendimiento.md` (a batería salen 1,3 a 1,7 veces más largos), sólo entre las dos corridas del mismo día.
+
+| Vista | Sin relieve | Con relieve | Tope |
+|---|---:|---:|---|
+| `tarde_shop` | 1.288 | 1.301 | 1.500 |
+| `tarde_llegada` | 1.618 | 1.628 | 1.800 |
+| `shop` / `bano` | 583 / 530 | 596 / 550 | 700 / 650 |
+| `monitor` | 495 | 533 | 800 |
+| `playon` / `campo` | 216 / 64 | 226 / 75 | 400 / 300 |
+| `claro` | 513 | 525 | 600 |
+| `sendero` / `tajamar` | 106 / 73 | 118 / 83 | 300 / 300 |
+| `loma_mirador` (nueva) | — | 793 | 900 |
+| `arroyo` (nueva) | — | 50 | 400 |
+
+Entre 0 y 20 llamadas más por vista y 38 en `monitor` (las cámaras de seguridad también lo dibujan); el plano estimaba menos de 15. Ningún tope de llamadas se pasa. Empezar tarda unos 0,4 s más (cuatro miradores de precalentado). Las dos corridas salieron con código 1 por tiempo: `tarde_llegada` pasa el p95 de 12 ms con y sin relieve (13,1 y 13,5 ms), y la entrada a `mie_noche/tapar` dio 50,1 ms con relieve contra 49,2 sin él (tope 50). Hay que repetirlo con la Mac enchufada. Los CSV están en `docs/auditorias/4.1/`.
+
+### Decisiones que se suman a las de §9
+
+6. **La sierra pintada.** Elegir entre aceptar que las lomas la tapen, bajar la loma del Puesto (a 6 m deja una franja de cielo y de sierra en la vidriera) o subir la sierra en el cielo para que asome por encima. `lamina_variantes.jpg` muestra además los cerros una vez y media más altos.
+7. **Los árboles altos junto a la estación y en el bajo.** Con 11 a 13 m marcan el portillo y hacen frondoso el bajo, y se ven de día desde el claro y el tajamar. Con 6 m no se verían.
+8. **El arroyo en el monte del fondo:** entre los troncos (como quedó) o terminar en un bañado antes del alambrado sur.
+

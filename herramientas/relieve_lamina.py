@@ -233,8 +233,10 @@ def rotular(p, detalle):
         cx, cy = p.px(cumbre[0], cumbre[1])
         p.d.polygon([(cx, cy - 11), (cx - 10, cy + 8), (cx + 10, cy + 8)], fill=ocre, outline=(0, 0, 0, 255))
         rotulo = "%s · %s m · sin cuerpo" % (nombres[nombre], numero(cumbre[2]))
-        if nombre == "morro":
-            p.texto(cumbre[0], cumbre[1], rotulo, 18 * k, ocre, 16 if detalle else -16, 26 if detalle else -14, "la" if detalle else "ra")
+        if nombre == "morro" and detalle:
+            p.texto(-111.5, 9.5, rotulo, 18, ocre, 0, 0)
+        elif nombre == "morro":
+            p.texto(cumbre[0], cumbre[1], rotulo, 18, ocre, -16, -14, "ra")
         else:
             p.texto(cumbre[0], cumbre[1], rotulo, 18, ocre, 14, -12)
     if not detalle:
@@ -244,7 +246,7 @@ def rotular(p, detalle):
     p.linea([c for c in cauce if c[1] <= g["alcantarilla"][0] + .01], azul, 5)
     p.linea([c for c in cauce if c[1] >= g["alcantarilla"][1] - .01], azul, 5)
     p.linea([c for c in cauce if g["alcantarilla"][0] - .01 <= c[1] <= g["alcantarilla"][1] + .01], azul, 3, raya=6)
-    p.texto(-84, -23, "alcantarilla", 15 * k, azul, dx=-12, dy=8, ancla="ra")
+    p.texto(-84, -23, "alcantarilla", 15 * k, azul, dx=-12, dy=8 if detalle else 22, ancla="ra")
     if detalle:
         p.texto(-89.5, 3, "la olla", 15, azul, dx=-70, dy=-34, ancla="ra")
         p.texto(-86, 7.5, "playita", 15, amarillo, dx=16, dy=6)
