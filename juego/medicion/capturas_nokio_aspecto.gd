@@ -117,7 +117,7 @@ func _reposo(senal := 4, bateria := 4, operador := OPERADOR, marcas := ["sobre"]
 		"bateria": bateria,
 		"marcas": marcas,
 		"izquierda": "Menú",
-		"derecha": "Nombres"
+		"derecha": "Contact."
 	}
 
 

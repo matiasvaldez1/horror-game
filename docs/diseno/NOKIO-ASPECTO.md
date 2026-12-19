@@ -1,15 +1,19 @@
 # El aspecto del Nokio
 
-Cómo se ve el teléfono de Nico y cómo se usa el kit que lo dibuja. El kit está en archivos nuevos y **todavía no está conectado**: `juego/celular.gd` sigue dibujando el aparato anterior en `_draw()`. La sección [Cómo se conecta](#cómo-se-conecta-desde-celulargd) dice qué llamar para cada pantalla.
+Cómo se ve el teléfono de Nico y cómo se usa el kit que lo dibuja. El kit **está conectado**: `juego/celular.gd` lleva la lógica y las teclas y ya no dibuja nada. La sección [Cómo está conectado](#cómo-está-conectado-en-celulargd) dice qué pantalla del kit muestra cada modo, cómo se reparten las teclas y qué cuesta.
 
 | Archivo | Qué es |
 |---|---|
 | `juego/nokio_fuente.gd` | La letra: una fuente de mapa de bits propia, dibujada punto por punto en el código. Fina y gruesa, con ñ, tildes, ü, ¿ y ¡. Mide textos y los parte en renglones. |
 | `juego/nokio_lcd.gd` | El cristal: un lienzo de 96 × 65 puntos de dos tintas con primitivas (texto, título con numerito y flecha, lista con la fila elegida en negativo, etiquetas de las teclas de función, íconos, señal, batería, páginas). Lo muestra ampliado sin suavizar, con rendija, sombra del punto y luz de fondo. |
-| `juego/nokio_pantallas.gd` | Las pantallas armadas: apagado, encendiendo, reposo, menú, lista, leer, escribir, aviso, llamada y viborita. Reciben los textos en un diccionario; no leen el guion. |
+| `juego/nokio_pantallas.gd` | Las pantallas armadas: apagado, encendiendo, reposo, menú, lista, leer, escribir, borrador, aviso, llamada y viborita. Reciben los textos en un diccionario; no leen el guion. |
 | `juego/nokio_carcasa.gd` | El cuerpo y el teclado. Lleva el cristal adentro (`lcd`). Hunde la tecla apretada, dice qué tecla hay bajo el puntero y encuadra el teléfono para que el borde del lienzo no parta una tecla. |
 | `juego/medicion/capturas_nokio_aspecto.gd` | Muestrario con datos de ejemplo: saca las capturas y arma la lámina. No arranca el juego. |
 | `juego/pruebas/prueba_nokio_aspecto.gd` | Prueba del kit, sin el juego. |
+| `juego/celular.gd` | El aparato de la campaña: modo, selección, bandeja, llamadas y teclas. Pinta el cristal con las pantallas del kit. |
+| `juego/medicion/capturas_telefono.gd` | El teléfono de verdad, en el juego y manejado con sus teclas: una captura por pantalla en `capturas/4.0/nokio/juego/`. |
+| `juego/medicion/medir_telefono.gd` | Lo que cuesta: sacarlo, apretar teclas y tenerlo quieto. |
+| `juego/pruebas/prueba_celular.gd`, `prueba_nokio.gd` | El aparato en el juego: compara lo que muestra el cristal con la pantalla del kit dibujada aparte. |
 
 El muestrario no se llama `capturas_nokio.gd` porque ese archivo ya existe y es del paquete «nokio», que lo está rehaciendo: pisarlo era chocar con ese equipo.
 
@@ -55,69 +59,51 @@ Convenciones de la época que no salen de una fuente puntual sino del encargo y 
 - **El teclado hace curva.** En cada fila la tecla del medio va tres puntos más abajo (`SONRISA`) y las de los costados giran unos cuatro grados (`GIRO`) y se afinan hacia afuera; la fila de abajo es más angosta, como la base. La crítica pedía los costados más abajo; quedó al revés, con el medio abajo, que es la sonrisa y acompaña la curva de la base.
 - **Las luces no hacen aros.** La luz de fondo se derrama alrededor del cristal en un degradé que se pierde antes del borde del vidrio. De noche las teclas se aclaran enteras desde el centro, como plástico traslúcido, con la leyenda oscura, y por las juntas se cuela apenas un resplandor.
 
-## Cómo se conecta desde `celular.gd`
+## Cómo está conectado en `celular.gd`
 
-`celular.gd` conserva toda la lógica (modo, selección, bandeja, llamadas) y los textos (`Copy.t`). Lo que cambia es que deja de dibujar: `_draw()`, `_pieza`, `_texto`, `_bloque`, `_estado`, `_pantalla_vibora`, `zonas`, `LETRA`, `TINTA`, `LCD`, `APAGADO`, `GRILLA`, `CELDA`, `LISTA_Y` y `LISTA_ALTO` se van, y cada `queue_redraw()` pasa a ser una llamada a una función que pinta según el modo.
+`celular.gd` conserva la lógica (modo, selección, bandeja, llamadas) y los textos (`Copy.t`). No tiene `_draw()`: cuando algo cambia llama a `_repintar()`, que pinta el cristal una vez al terminar el cuadro con `pintar()`. `pintar()` elige la pantalla del kit según el modo. Nada se pinta por cuadro: una tecla, un mensaje que entra, un paso de la viborita o el latido de dos veces por segundo (la hora del reposo, el cursor que parpadea, el tubo de una llamada).
 
-```gdscript
-const Carcasa = preload("res://nokio_carcasa.gd")
-const Pant = preload("res://nokio_pantallas.gd")
-var nokio: Control
-var pagina := 0
-
-
-func montar(juego):
-	# … lo de siempre …
-	nokio = Carcasa.new()
-	nokio.marca = Copy.t("movi.marca")
-	add_child(nokio)
-	nokio.encuadrar(size)
-
-
-func _pintar():
-	var lcd = nokio.lcd
-	match modo:
-		"menu":
-			Pant.menu(lcd, {"titulo": lineas[seleccion][0], "icono": lineas[seleccion][1], "posicion": seleccion,
-				"total": lineas.size(), "izquierda": tecla, "derecha": Copy.t("movi.cerrar")})
-		"inicio":
-			primera = Pant.lista(lcd, {"titulo": Copy.t("movi.inicio"), "filas": filas, "elegida": seleccion,
-				"primera": primera, "vacio": Copy.t("movi.vacio"), "izquierda": tecla, "derecha": Copy.t("movi.atras")})
-```
-
-### Qué llamar para cada pantalla
+### Qué pantalla muestra cada modo
 
 Todas son funciones estáticas de `nokio_pantallas.gd`: limpian el cristal, dibujan y muestran. El primer argumento es siempre `nokio.lcd`.
 
-| Pantalla | Llamada | Datos |
+| Modo de `celular.gd` | Pantalla | Qué lleva |
 |---|---|---|
-| Apagado (`nokio_prendido` en falso) | `Pant.apagado(lcd)` | El prompt `movi.prender` sigue siendo del HUD. |
-| Al prender | `Pant.encendiendo(lcd, Copy.t("movi.marca"), avance)` | `avance` de 0 a 1, llamándola en cada paso. |
-| Reposo | `Pant.reposo(lcd, d)` | `operador` (o `movi.red` sin señal), `hora`, `fecha`, `senal` 0-4, `bateria` 0-4 (`ceili(bateria() * 4.)`), `marcas` (`["sobre"]` si hay sin leer; también `"silencio"`, `"candado"`, `"alarma"`), `izquierda`, `derecha`. Las marcas van en hilera arriba a la izquierda y el operador a su lado; el medio queda para el reloj y la fecha. |
-| Menú principal | `Pant.menu(lcd, d)` | `titulo`, `icono` (`"mensajes"`, `"enviados"`, `"borradores"`, `"contactos"`, `"perdidas"`, `"linterna"`, `"tono"`, `"viborita"`; también valen los ids del menú de hoy: `"inicio"`, `"salida"`, `"agenda"`, `"historial"`), `posicion`, `total`, `izquierda`, `derecha`. Una opción por pantalla; arriba y abajo cambian `posicion`. |
-| Bandeja, Enviados, Borradores, agenda, perdidas, tonos, opciones de Cami | `primera = Pant.lista(lcd, d)` | `titulo`, `indice` («1-1»), `filas`, `elegida`, `primera`, `vacio`, `izquierda`, `derecha`. Cada fila es un texto o `[texto, ícono, dato a la derecha]`. Íconos de fila: `"sobre"` (sin abrir), `"sobre_abierto"`, `"sobre_enviado"`, `"lapiz"`, `"persona"`, `"perdida"`, `"tilde"` (el tono elegido). La fila «Cami (3)» es `[Copy.t("movi.cami_fila"), "sobre"]`. |
-| Leer un SMS | `paginas = Pant.leer(lcd, d)` | `de`, `texto`, `fecha` («12/11 18:15»), `enviado` (rótulo opcional para la fecha, «Enviado:»), `pagina`, `izquierda`, `derecha`. Devuelve cuántas pantallas tiene: abajo suma una página mientras `pagina < paginas - 1` y arriba resta. Arriba a la derecha pone sola «1/2» y la flecha (abajo en la primera, arriba en la última, las dos en las del medio). La fecha va al final, en la última pantalla y contra la derecha: no le saca un renglón a la primera. El rótulo sólo se escribe si no suma una pantalla. |
-| Responder (elegir entre opciones) | `Pant.escribir(lcd, d)` | `texto` (la opción apuntada), `opcion`, `opciones`, `modo` («Abc»), `izquierda` (`movi.enviar`), `derecha`. Arriba y abajo cambian `opcion`. Una opción tachada no se ofrece: se saltea. |
-| Borrador abierto | `Pant.escribir(lcd, d)` | `texto`, `letras` (cuántas se ven: para el cursor que escribe solo el jueves, subir y bajar este número), `cursor` (alternar para el parpadeo). |
-| Carteles: enviado, sin señal, batería baja, «¿Borrar…?» | `Pant.aviso(lcd, d)` | `texto`, `icono` (`"listo"`, `"sin_red"`, `"pila_baja"`, `"mensajes"` o ninguno), `izquierda`, `derecha`. Con dibujo entran dos renglones; sin dibujo, cinco. |
-| Llamada entrante o saliente | `Pant.llamada(lcd, d)` | `quien` (`movi.numero_privado`, un contacto), `estado`, `cuadro` (un entero que avanza un par de veces por segundo: mueve el tubo), `senal`, `bateria`, `izquierda`, `derecha`. |
-| Viborita | `Pant.vibora(lcd, d)` | `cuerpo` (la cabeza primero), `comida`, `puntos`, `record`, y al perder `fin`, `fin_puntos`, `izquierda`, `derecha`. **El tablero cambia de tamaño**: `COLUMNAS` y `FILAS` de `celular.gd` pasan a `Pant.VIBORA_COLUMNAS` (23) y `Pant.VIBORA_FILAS` (13), y la víbora arranca en la fila 6. |
+| `apagado` | `Pant.apagado` | El cristal sin corriente. Que está apagado y cómo se prende lo dice la ayuda de al lado (`movi.apagado`, `movi.prender`). |
+| `encendiendo` | `Pant.encendiendo` | La antena que suma rayitas durante `ARRANQUE` (1,6 s); se pinta una vez por rayita y queda en reposo. Una tecla lo saltea. |
+| `reposo` | `Pant.reposo` | `movi.operador` (o `movi.red` sin señal), la hora del HUD, «mar 14/11», la señal de `senal()`, la carga de `pilas()` y el sobrecito si `bandeja.sin_leer()`. Izquierda `movi.menu`; derecha `movi.agenda` (en el cristal, su forma corta). |
+| `menu` | `Pant.menu` | Una opción por pantalla, con su dibujo. La linterna cambia la tecla izquierda entre `movi.prender` y `movi.apagar`. La derecha dice `movi.cerrar` y vuelve al reposo. |
+| `inicio`, `salida`, `agenda`, `historial`, `tono`, `numeros`, `opciones`, `carpeta` | `Pant.lista` | Las filas van en `_filas` como `[texto, ícono, dato]`: `sobre` o `sobre_abierto` y la fecha corta en la bandeja (la fila «Cami (3)» es `[movi.cami_fila, "sobre"]`), `sobre_enviado`, `persona`, `perdida` con la hora, y `tilde` o `hueco` en los tonos. El numerito es el lugar en el menú y la fila («1-3»). `carpeta` es la de Borradores: una fila con el lápiz. |
+| `leer` | `Pant.leer` | El mensaje por pantallas (`pagina`, `paginas`; arriba y abajo pasan). Debajo de cada número del aviso de la red va, en `negativos`, de quién es (`movi.usar_numero`: «→ Mamá»). La tecla izquierda es `movi.responder`, `movi.numeros` o `movi.llamar_casilla`, cada una en su forma corta si no entra. |
+| `responder` | `Pant.escribir` | Una respuesta por pantalla, con «1/3». La tachada **se ve**, con `tachada` (una raya por el medio de cada renglón, sin cursor) y sin «Enviar»: Nico no la puede mandar, pero el jugador la lee. |
+| `borradores` | `Pant.borrador` | El borrador abierto: `hilo.borrador_cabeza` da el título («Para: Cami») y, de su segundo renglón, el rótulo y la fecha («Guardado», «09/11/06 21:52»), que van abajo a la derecha. `animar_borrador()` mueve el texto y deja el cursor fijo. |
+| `aviso` | `Pant.aviso`, `Pant.leer` o `Pant.llamada` | Según `_como`: un cartel con dibujo (`listo`, `sin_red`, `pila_baja`); lo que se lee como un mensaje (un enviado, con «Enviado:» y la fecha; lo que contesta la operadora, en dos pantallas); o «Llamando a…» durante `MARCA` (1,5 s) antes de la respuesta, o hasta que se corta si es Julián el sábado. `aviso` guarda siempre el texto final: lo que comparan los días no cambió. |
+| `confirmar` | `Pant.aviso` | «¿Borrar 10 recibidos y 17 enviados?», con `movi.borrar` y `movi.atras`. |
+| `llamada` | `Pant.llamada` | Una llamada que entra con el aparato en la mano: quién (`llamadas.quien`), `movi.llama`, `movi.atender` y `movi.cortar`. Con el teléfono guardado nada cambió: la tecla del celular atiende. |
+| `viborita` | `Pant.vibora` | El tablero es de `Pant.VIBORA_COLUMNAS` × `VIBORA_FILAS` (23 × 13) y la víbora arranca por el medio. Al perder, `movi.viborita_otra` y `movi.cerrar`. |
 
-Si una pantalla no está en la tabla se arma con las primitivas de `nokio_lcd.gd`: `limpiar()`, después `titulo(nombre, indice, flecha)`, `lista`, `texto`, `centrado`, `derecha`, `bloque`, `caja`, `marco`, `invertir`, `linea`, `icono`, `senal`, `bateria`, `teclas(izquierda, derecha)`, `guia`, y al final `mostrar()`. Sin `mostrar()` el cristal no cambia. `teclas()` devuelve las dos etiquetas como quedaron escritas, por si hubo que abreviar.
+Si un modo nuevo no tiene pantalla, se agrega al kit con el mismo estilo (así entraron `borrador`, `cuantas`, los `negativos` de `leer`, la `tachada` de `escribir` y el ícono `hueco`) y se llama desde `pintar()`. Con las primitivas de `nokio_lcd.gd`: `limpiar()`, después `titulo`, `lista`, `texto`, `centrado`, `derecha`, `bloque`, `caja`, `marco`, `invertir`, `linea`, `icono`, `senal`, `bateria`, `teclas(izquierda, derecha)`, `guia`, y al final `mostrar()`.
+
+### Etiquetas que no entran
+
+En el renglón de las teclas caben 84 puntos entre las dos. `_etiquetas()` arma el par y, si no entra, cambia la más larga por su forma corta del guion: `movi.agenda` → `movi.agenda_corta` («Contact.», al lado de «Menú»), `movi.responder` → `movi.responder_corta` («Resp.»), `movi.numeros` → `movi.numeros_corta` («Usar nro.»), `movi.llamar_casilla` → `movi.llamar`. En las filas de Perdidas, `movi.numero_privado` → `movi.numero_privado_corta` («Privado»), para que entre la hora. El cristal sólo abrevia solo lo que no tiene forma corta; `prueba_celular` revisa que no le toque a ninguna.
 
 ### Teclas, puntero y luz
 
-- **Cada tecla que el jugador aprieta** llama a `nokio.apretar(id)`: hunde esa tecla un instante y prende la luz de fondo. Ids: `"izq"` y `"der"` (aceptar y atrás), `"arriba"`, `"abajo"`, `"izquierda"`, `"derecha"`, `"llamar"`, `"cortar"` y `"1"` a `"9"`, `"*"`, `"0"`, `"#"`. En la viborita, 2, 4, 6 y 8 hunden su número. La tecla de navegar no tiene centro: se acepta con `"izq"`, como en los baratos de esa familia.
-- **El clic**: `nokio.tecla_en(nokio.get_local_mouse_position())` devuelve el id de la tecla o `""`. Reemplaza a `zonas` y a las cuentas con 576 y 335 de `entrada()`. Ya no se hace clic en una fila: se elige con las teclas, como en el aparato.
-- **La luz de fondo** se apaga sola. Al guardar el teléfono, `lcd.oscurecer()`. `lcd.luz` (de 0 a 1) sirve para `luz_propia()`: la pantalla prendida es la luz mínima de Nico en el apagón.
-- **La luz del lugar**: `nokio.ambiente` de 0 a 1. Con los tubos del shop, alrededor de 0,85; en el apagón o en el monte, 0,12. Oscurece el cuerpo y el cristal sin luz, y en lo oscuro deja ver la luz verde del teclado.
-- **La pausa**: el cristal mueve su luz en `_process`. Si el teléfono tiene que quedar quieto en pausa, `lcd.set_process(false)` y llamar a `lcd.avanzar(dt)` desde el `_process` de `celular.gd`, que ya sale si `j.pausa`.
-- **La tapa**: `nokio.tapa` es `"azul"`, `"bordo"`, `"grafito"` o `"verde"` (`TAPAS`).
-- **El tamaño**: `nokio.escala` y después `nokio.encuadrar(size)`. Puede seguir el ajuste de letra: 3 para Chico, Normal y Grande y 4 para Muy grande (con 4 el cristal mide 384 × 260 y el cuadro corta por la tecla de navegar: a esa escala no hay hueco que quede a mano y el teléfono se cuelga del margen de arriba).
-- **La ayuda al pie** (`movi.ayuda`) hoy va centrada en y = 619, donde ahora está el cuerpo del teléfono. Hay que correrla a un costado o darle una banda.
-- **Textos largos en las filas**: una fila tiene lugar para unas 13 letras en gruesa (11 con ícono) y lo que sobra se corta con «…». «Usar número → Mamá» no entra: conviene que el título diga `movi.numeros` y la fila sólo el nombre.
-- **El sombreador del cristal** es de lienzo y `g.precalentar` sólo calienta materiales del mundo. Si el nodo se crea en `montar()` queda en el árbol desde la carga, pero oculto no se dibuja: para que no se compile al abrir el teléfono por primera vez, dejarlo visible un cuadro detrás de la portada. Queda por medir con `medir_rendimiento.gd` una vez conectado.
-- **La hoja de lectura** del hilo de Cami (`hud.leer`) no pasa por el cristal, como dice el guion. Si quiere el marco del Nokio arriba, sirve una `Carcasa` a escala chica.
+- **Las teclas del juego son las del aparato** (`entrada()` → `_pulsar(id)`): usar, Enter y Espacio son la tecla de función izquierda (`izq`); Retroceso, la derecha (`der`); las flechas, la de navegar (arriba y abajo eligen o pasan de pantalla, ← vuelve y → acepta); los números, `*` y `#` hunden su tecla. Cada una llama a `nokio.apretar(id)`: se hunde un instante y prende la luz de fondo. En la viborita mueven las flechas y 2, 4, 6 y 8.
+- **El clic** sobre una tecla hace lo mismo que apretarla (`nokio.tecla_en(al_aparato(e.position))`), y alcanza a las dos que no tienen tecla en el juego: la verde llama al elegido, atiende y, en reposo, abre Perdidas; la roja corta, vuelve al reposo desde cualquier lado y, apagado, prende. Ya no se hace clic en una fila. El clic derecho vuelve, la rueda elige y un clic fuera del aparato lo guarda.
+- **La tecla derecha hace lo que dice**: en reposo abre los contactos (también con ↓, como en esos equipos); en una llamada, corta; en lo demás, vuelve. ← en una llamada no hace nada: no se pierde por volver atrás.
+- **La luz de fondo** dura `LUZ_DURA` (9 s) y se apaga sola. Al sacar el teléfono sale prendida; al guardarlo, `fijar_luz(0)`. No se apaga mientras el cursor escribe solo ni mientras se juega a la viborita.
+- **La luz del lugar**: `luz_del_lugar()` da 1 de día, 0,85 de noche bajo los tubos y 0,12 a oscuras (afuera, el corte, el apagón) y va a `nokio.ambiente`. A oscuras la pantalla alumbra el mundo con la luz de siempre (`luz`), cuya fuerza sigue a `lcd.luz`: baja al 45 % cuando la luz de fondo se apaga sola y vuelve con cualquier tecla. `foco_prendido()` no cambió.
+- **El tamaño** sigue la letra de Ajustes: escala 3, y 4 con «Muy grande». La ayuda de teclas (`movi.ayuda`, una por renglón) va a la derecha del aparato.
+- **La hoja de lectura** del hilo de Cami (`lectura.gd`) no pasa por el cristal, como dice el guion: se lee con la letra de Ajustes. Su marco toma la tapa, el frente plateado y las ranuras del aparato.
+
+### Lo que cuesta
+
+- **El cuerpo no se dibuja en cada cuadro.** Son unas 420 llamadas de dibujo y unos 3 ms de armar formas. Vive en una lámina (`celular.lamina`, un SubViewport que se actualiza una sola vez cuando el cuerpo pide dibujo) y en pantalla va esa lámina, una llamada (`celular.foto`). La lámina mide lo que se ve del cuerpo, a la definición de la ventana (tope ×3). Encima van sueltos el cristal (una llamada; su luz es un número del sombreador) y el vidrio con sus rayas.
+- **Cuándo se dibuja el cuerpo**: una vez al sacar el teléfono, dos por tecla (se hunde y se suelta), una cuando la luz de fondo termina de prenderse y cinco mientras se apaga (`ESCALON`, vía `nokio.paso_de_luz`). Quieto, nada.
+- **El sombreador del cristal** es de lienzo y `g.precalentar` sólo calienta materiales del mundo: `celular._entibiar()` dibuja el cristal un par de cuadros debajo de la pantalla de carga y revela la lámina una vez, a su tamaño.
+- **Medido** con `medicion/medir_telefono.gd` (Mac M4 Pro, ventana de 1152 × 648, sin vsync, base de 6,5 ms por cuadro): sacarlo por primera vez, un cuadro de 16 ms; la segunda, 13; cada tecla, dos cuadros de 12; abierto y quieto, lo mismo que guardado (cero dibujos). Sin precalentar, el primer cuadro sube a 23 ms. La medición sale con 1 si sacarlo o una tecla pasan de 16 ms sobre la base o si quieto se dibuja algo.
 
 ## Muestrario y prueba
 
@@ -158,4 +144,5 @@ Prueba: `python3 herramientas/verificar_demo.py --solo prueba_nokio_aspecto`. Re
    - *Luces*: el resplandor del cristal y el de las teclas hacían aros de borde duro; son degradés.
    - *Encuadre*: el cuadro cortaba por el medio de la segunda fila de números; ahora cae en el hueco.
    - *Marca y arranque*: tres convenciones juntas apuntaban a un solo fabricante (el nombre espaciado bajo el parlante, el arranque con la marca sola y la raya azul). La marca se mudó a una esquina del vidrio, el arranque es la antena y la raya es un relieve gris.
-4. **Queda a criterio del dueño.** El color de la tapa por defecto (azul), el nombre del operador, si el cuerpo de los mensajes va en fina (16 letras por renglón) o en gruesa (13), y cómo se llama la tecla derecha en reposo: el muestrario dice «Nombres», que propuso la crítica de memoria y sin fuente; el guion hoy tiene «Contactos» (`movi.agenda`).
+4. **Lo que decidió el dueño.** La tapa es azul. La tecla derecha del reposo dice lo que diga `movi.agenda` («Contactos»), no «Nombres»: como no entra al lado de «Menú», el aparato muestra su forma corta del guion (`movi.agenda_corta`, «Contact.»). Una etiqueta que no entra lleva su forma corta en `textos.md`, no queda abreviada sola.
+5. **Queda a criterio del dueño.** El nombre del operador (`movi.operador`, hoy «AUSTRAL», inventado) y si el cuerpo de los mensajes va en fina (16 letras por renglón) o en gruesa (13).
