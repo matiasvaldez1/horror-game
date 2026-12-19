@@ -84,6 +84,8 @@ const JUNTO_CASILLA := Vector3(9.2, 0, 8.75)
 ## El borde del paredón con margen: salir de acá con el teléfono encima es darse vuelta.
 const ORILLA := 240.0
 const ORILLA_MARGEN := 5.0
+## El cierre que nadie hizo empieza antes del tope del paso: lo que Nico piensa del día también es del paso.
+const CIERRE_SOLO := 408.0
 var _hechos := {}
 ## Lo que tiene que pasar dentro de unos segundos: [[segundos, id]].
 var _citas: Array = []
@@ -162,11 +164,14 @@ func paso(id: String):
 	match id:
 		"irma":
 			_irma_viene()
-		"borrador", "pilas", "casilla":
+		"borrador", "pilas":
 			_cortar()
+		"casilla":
+			_cortar()
+			_abrir_casilla(false)
 		"arrancar":
 			_cortar()
-			_abrir_casilla()
+			_abrir_casilla(true)
 		"tele":
 			_vio_tele = false
 			if d.decision("noticia") == "":
@@ -223,7 +228,7 @@ func avanzar(dt: float) -> bool:
 			_noticia()
 		"jue_mochila":
 			_mochila(dt)
-	if d.tiempo_paso >= tope(d.paso)[1]:
+	if d.tiempo_paso >= (CIERRE_SOLO if d.paso == "cerrar" else float(tope(d.paso)[1])):
 		resolver()
 		return true
 	return false
@@ -498,16 +503,17 @@ func _candado_visto(con_musica := false):
 		j.musica.tension(.75, 2.0)
 
 
-## Deja la casilla abierta sin sonido (un salto, o el último recurso).
-func _abrir_casilla():
-	if j.generador.puerta:
+## Deja la casilla abierta o cerrada sin sonido, con el candado colgando (un salto del panel).
+func _abrir_casilla(abierta: bool):
+	if j.generador.puerta == abierta:
 		return
 	var g: Dictionary = d.datos.get("generador", {}).duplicate()
 	g["candado"] = true
-	g["puerta"] = true
+	g["puerta"] = abierta
 	d.datos.generador = g
 	j.generador.reponer(d.datos)
-	_candado_visto()
+	if abierta:
+		_candado_visto()
 
 
 ## El motor arrancó. «como»: "tercer" (tres tirones justos), "varios", "tarde" (el último recurso) o
@@ -796,8 +802,8 @@ func _vencer_alarma():
 	elif decidido != "sin_mirar":
 		d.datos.jue_abrio = true
 		d.datos.jue_bajo = true
-		d.datos.nico_mochila_abierta = true
-		d.datos.celular_cami_donde = "tajamar" if decidido == "tiro" else "mochila"
+		d.datos["nico_mochila_abierta"] = true
+		d.datos["celular_cami_donde"] = "tajamar" if decidido == "tiro" else "mochila"
 		_dejar_pisadas()
 		j.cosas_nico.reponer(d.datos)
 		j.tajamar.reponer(d.datos)
@@ -1221,23 +1227,26 @@ func cierre() -> Array:
 
 
 ## Lo que vale desde que empieza el jueves. Devuelve true si recién lo puso.
+## Cada clave se escribe como la escribe su dueño al jugar (con punto o entre corchetes): el guardado
+## distingue una de otra, y saltar al mismo punto tiene que dar los mismos datos que jugarlo.
 func _base(dd: Dictionary) -> bool:
 	if not dd.get("nokio_prendido", false):
 		# El martes a las 19:10 Sergio pide el número: el jueves el Nokio está prendido siempre.
-		dd["nokio_prendido"] = true
-		dd["nokio_prendio"] = "guion"
-	for clave in ["sms", "sms_envio"]:
-		if not dd.get(clave) is Dictionary:
-			dd[clave] = {}
+		dd.nokio_prendido = true
+		dd.nokio_prendio = "guion"
+	if not dd.get("sms") is Dictionary:
+		dd.sms = {}
+	if not dd.get("sms_envio") is Dictionary:
+		dd.sms_envio = {}
 	if not dd.get("sms_espera") is Array:
-		dd["sms_espera"] = []
+		dd.sms_espera = []
 	if dd.get("jue_empezo", false):
 		return false
-	dd["jue_empezo"] = true
+	dd.jue_empezo = true
 	# La linterna que prestó Sergio gastó las pilas ayer, en el monte.
 	if str(dd.get("linterna", "")) != "perdida":
-		dd["linterna"] = "tiene"
-	dd["linterna_pilas"] = 0.0
+		dd.linterna = "tiene"
+	dd.linterna_pilas = 0.0
 	dd["nico_mochila"] = "armario"
 	dd["nico_mochila_abierta"] = false
 	return true
@@ -1253,7 +1262,7 @@ func _orden() -> Array:
 
 func _anotar_susto(dd: Dictionary, id: String):
 	if not dd.get("sustos") is Dictionary:
-		dd["sustos"] = {}
+		dd.sustos = {}
 	if not dd.sustos.has(id):
 		dd.sustos[id] = [2, Tramos.reloj(SUSTOS[id][1]), SUSTOS[id][0]]
 
@@ -1285,47 +1294,47 @@ func saltar(id: String, hasta: String, banderas: Dictionary):
 		sms["mama_jueves_silencio"] = "nuevo"
 	# El corte: en el salto al tramo la estación ya está a oscuras.
 	if llega >= orden.find("corte"):
-		dd["corriente"] = "corte"
-		dd["generador"] = {
+		dd.corriente = "corte"
+		dd.generador = {
 			"candado": true, "puerta": false, "nafta": false, "cebador": false, "pilar": true, "roto": false
 		}
 	if llega > orden.find("pilas"):
-		dd["jue_pilas"] = true
-		dd["linterna_pilas"] = 1.0
+		dd.jue_pilas = true
+		dd.linterna_pilas = 1.0
 	if llega > orden.find("casilla"):
 		dd.generador["puerta"] = true
 		_anotar_susto(dd, "jue_candado")
 	if llega > orden.find("arrancar"):
 		dd.generador["nafta"] = true
 		dd.generador["cebador"] = true
-		dd["corriente"] = "generador"
-		dd["jue_generador"] = "tarde"
+		dd.corriente = "generador"
+		dd.jue_generador = "tarde"
 	if llega > orden.find("tele"):
-		dd["jue_tele"] = str(dd.decisiones.get("noticia", "mudo")) != "mudo"
+		dd.jue_tele = str(dd.decisiones.get("noticia", "mudo")) != "mudo"
 	if llega > orden.find("sms_foto") and not sms.has("mama_jueves_foto"):
 		sms["mama_jueves_foto"] = "nuevo"
 	if llega > orden.find("alarma"):
-		dd["jue_alarma"] = true
+		dd.jue_alarma = true
 		_anotar_susto(dd, "jue_alarma")
 		if hasta in ["mochila", "paredon"]:
 			# A mitad de la bajada todavía no eligió.
 			dd.decisiones.erase("celular_cami")
-			dd["jue_abrio"] = true
+			dd.jue_abrio = true
 			if hasta == "paredon":
 				dd["nico_mochila_abierta"] = true
 				dd["celular_cami_donde"] = "encima"
 				_anotar_rastro(dd, "pisadas_sendero", 1)
 		elif str(dd.decisiones.get("celular_cami", "sin_mirar")) != "sin_mirar":
-			dd["jue_abrio"] = true
-			dd["jue_bajo"] = true
+			dd.jue_abrio = true
+			dd.jue_bajo = true
 			dd["nico_mochila_abierta"] = true
 			dd["celular_cami_donde"] = "tajamar" if dd.decisiones.celular_cami == "tiro" else "mochila"
 			_anotar_rastro(dd, "pisadas_sendero", 1)
 	if entero:
 		# El cierre: el generador apagado, la llave del pilar arriba y la mochila al hombro.
 		dd.generador["pilar"] = false
-		dd["corriente"] = "red"
-		dd["jue_pilar"] = true
+		dd.corriente = "red"
+		dd.jue_pilar = true
 		_anotar_rastro(dd, "pilar", 2)
 		dd["nico_mochila"] = "hombro"
 		dd["nico_mochila_abierta"] = false
