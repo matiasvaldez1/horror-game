@@ -378,6 +378,10 @@ func limpiar():
 	for id in _prompts:
 		if is_instance_valid(_zonas[id]):
 			_zonas[id].set_meta("prompt", _prompts[id])
+		# La tranca de la estación vuelve a ofrecer lo suyo.
+		var u = _utileria(id)
+		if u != null:
+			u.habilitar(id, true)
 	j.manos.agarrada = false
 	if _contiene:
 		_contiene = false
@@ -505,6 +509,7 @@ func _entrar(i: int, demora: float):
 	_despejar_aristas()
 	for id in _propias:
 		_zonas[id].collision_layer = 0
+	_trancas_de_la_estacion()
 	_poner_tranca()
 	if j.get("musica"):
 		j.musica.persecucion("recorre")
@@ -1469,8 +1474,39 @@ func _poner_tranca():
 			zona.collision_layer = 2 if suya else 0
 			zona.set_meta("prompt", _verbo(otra) if suya else "")
 		elif _es_de_la_arena(otra):
-			# La de otro paquete no se apaga: mientras no responde, no ofrece nada.
-			zona.set_meta("prompt", _prompts.get(otra, "") if suya else "")
+			# La de otro paquete no se apaga: mientras no responde, no ofrece nada. La de la estación sale
+			# del rayo de la vista con su propia llave (utileria.habilitar).
+			var u = _utileria(otra)
+			if u != null:
+				u.habilitar(otra, suya)
+			zona.set_meta("prompt", _verbo(otra) if suya else "")
+
+
+## La utilería de la estación, si la tranca `id` es una de las suyas (la cerradura del depósito, el pasador
+## de servicio). null si la zona es un repuesto de la persecución o de otro dueño.
+func _utileria(id: String):
+	var u = j.get("utileria")
+	if u == null or _propias.has(id) or not u.has_method("trancar") or not u.get("trancas").has(id):
+		return null
+	return u
+
+
+## Las trancas de la estación al entrar a una arena: la de esta arena queda puesta (con su puerta cerrada)
+## y la de una arena anterior ya cedió. El depósito queda abierto atrás de Nico: por ahí entra Julián. El
+## forcejeo lo cuenta la persecución (_trabajar); acá sólo se deja el mundo como corresponde.
+func _trancas_de_la_estacion():
+	for k in arena + 1:
+		var id: String = Arenas.ARENAS[k].get("tranca", {}).get("accion", "")
+		var u = _utileria(id)
+		if u == null:
+			continue
+		if k == arena:
+			if not u.trancada(id):
+				u.trancar(id, true)
+		elif u.trancada(id):
+			u.trancar(id, false)
+			if id == "deposito_cerradura":
+				j.edificio.abrir_de_una("deposito", true)
 
 
 func _es_de_la_arena(id: String) -> bool:
@@ -1527,6 +1563,9 @@ func _completar(t: Dictionary):
 		# El pasador y el candado: la puerta de servicio se abre y queda el patio hasta la tranquerita.
 		_patio = true
 		_zonas_cerco = _a.zonas + _a.get("patio", [])
+		var u = _utileria(t.accion)
+		if u != null:
+			u.trancar(t.accion, false)
 		var puerta: Dictionary = j.edificio.puertas.get("servicio", {})
 		if not puerta.is_empty() and not puerta.abierta:
 			j.accion_puerta("servicio")

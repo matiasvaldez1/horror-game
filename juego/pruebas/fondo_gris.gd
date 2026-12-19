@@ -23,6 +23,7 @@ const COBERTURAS := [
 
 ## Arma el fondo bajo `j.mundo` y devuelve el nodo (para borrarlo) con las coberturas en la meta `tapas`.
 static func armar(j) -> Node3D:
+	_apartar(j)
 	var raiz := Node3D.new()
 	raiz.name = "FondoGris"
 	j.mundo.add_child(raiz)
@@ -38,6 +39,27 @@ static func armar(j) -> Node3D:
 		tapas[c[0]] = _caja(j, raiz, c[1], c[2], c[3], CAPA_TAPA | (1 if c[4] else 0))
 	raiz.set_meta("tapas", tapas)
 	return raiz
+
+
+## El fondo de verdad ocupa el mismo lugar con otras cotas (el paredón de tajamar.gd corre por x = -45,4 y el
+## del croquis de las arenas por -52,6; tres coberturas se corrieron): se lo saca del mundo físico para que
+## estas pruebas sigan siendo sobre cajas. Sus cuerpos y sus zonas dejan de chocar, de tapar y de ofrecer [E]
+## (la tranquerita y el tala ya no frenan) y el agua no frena ni chapotea. Lo que se ve no cambia.
+static func _apartar(j):
+	for sistema in [j.get("fondo"), j.get("tajamar")]:
+		if sistema == null or sistema.get("raiz") == null:
+			continue
+		for cuerpo in sistema.raiz.find_children("*", "CollisionObject3D", true, false):
+			cuerpo.collision_layer = 0
+			cuerpo.collision_mask = 0
+	var tajamar = j.get("tajamar")
+	if tajamar != null and j.nico.pisada.is_connected(tajamar._pisada):
+		j.nico.pisada.disconnect(tajamar._pisada)
+	# El freno del camino (afueras.frenar_en_la_punta) adentro del fondo sólo es el agua del tajamar.
+	var freno: Callable = j.nico.limite_camino
+	if freno.is_valid():
+		j.nico.limite_camino = func(pos: Vector3, v: Vector3):
+			return v if pos.z > 10.0 and pos.x < 12.0 else freno.call(pos, v)
 
 
 static func _caja(j, raiz: Node3D, centro: Vector3, tam: Vector3, giro: float, capas: int) -> StaticBody3D:
