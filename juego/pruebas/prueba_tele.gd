@@ -55,6 +55,21 @@ func probar():
 	for id in t.PLACAS:
 		ver(FileAccess.file_exists("res://afiches/%s.svg" % t.PLACAS[id]), "existe la placa " + id)
 		ver(t._texturas[id] is Texture2D and t._texturas[id].get_width() > 32, "la placa %s está cargada" % id)
+	# El resto del arte fijo de la campaña: el volante, el sobre del laboratorio y las cinco copias.
+	for nombre in ["volante", "sobre_laboratorio", "foto_paredon", "foto_1", "foto_2", "foto_3", "foto_4", "foto_5"]:
+		ver(FileAccess.file_exists("res://afiches/%s.svg" % nombre), "existe el arte " + nombre)
+		var imagen := Image.new()
+		var leida := imagen.load_svg_from_string(FileAccess.get_file_as_string("res://afiches/%s.svg" % nombre))
+		ver(leida == OK and imagen.get_width() >= 256, "el arte %s se rasteriza" % nombre)
+	ver(
+		j.local.volante != null and not j.local.volante_pegado() and zona("volante") == null,
+		"el volante está armado y oculto"
+	)
+	j.local.pegar_volante(true)
+	ver(j.local.volante_pegado() and zona("volante") != null, "pegado en la columna del surtidor 2, se puede leer")
+	ver(zona("volante").global_position.distance_to(Vector3(3.0, 1.6, -10.7)) < .3, "debajo del calco del candidato")
+	j.tareas.reiniciar()
+	ver(not j.local.volante_pegado(), "y reiniciar lo saca")
 	ver(apuntar(Vector3(-.045, .19, .2)) == zona("tele"), "se llega a la pantalla desde el piso")
 	t.prender(true)
 	ver(apuntar(Vector3(.165, .19, .2)) == zona("tele_canal"), "y a las perillas")

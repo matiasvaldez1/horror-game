@@ -2335,6 +2335,9 @@ Abrir el armario
 `mundo.armario.cerrar`
 Cerrar el armario
 
+`mundo.volante.leer`
+Leer el volante
+
 `mundo.armario.cinta`
 > Cinta de papel en la puerta del tercer armario, tachada con birome.
 RUBÉN

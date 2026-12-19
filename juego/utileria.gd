@@ -40,7 +40,8 @@ const MISION := [
 	"vidrio_bajo",
 	"gotera",
 	"lona",
-	"caballete"
+	"caballete",
+	"volante"
 ]
 ## Teléfono público de la estación, afuera, en la pared oeste del shop cerca de la esquina del frente (el
 ## amarillo es el del pueblo, en la cantera). Pie del aparato contra el revoque; el frente mira al oeste.
@@ -565,6 +566,7 @@ func reiniciar_mision():
 	e.atar_lona(true)
 	e.entrar_caballete(false)
 	gotear(false)
+	j.local.pegar_volante(false)
 	for n in j.local.armarios.size():
 		j.local.abrir_armario(n, false, false)
 	if luces.has("shop") and not luces.shop.prendida:
@@ -825,6 +827,10 @@ func _mision(id: String, a: CollisionObject3D) -> bool:
 				e.atar_lona(true)
 				_prompts()
 				j.tareas.revisar_tormenta()
+		"volante":
+			# El papel, tal cual: lo que dice lo pone el día que lo pega.
+			j.sonido.play_fx("papel", pos)
+			j.ver("volante", "", "", j.local._papel("volante").albedo_texture)
 		"caballete":
 			j.sonido.play_fx("chapa", pos)
 			e.entrar_caballete(not e.caballete_adentro())

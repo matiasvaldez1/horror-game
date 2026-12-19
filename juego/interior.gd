@@ -45,6 +45,10 @@ const ARMARIO_ALTO := 1.8
 ## La capa de dibujo del depósito (turno.CAPA_DEPOSITO): lo que se mueve ahí adentro la lleva puesta.
 const CAPA_DEPOSITO := 18
 var armarios: Array = []
+## El volante del viernes: ya pegado en la columna del surtidor 2 (debajo del calco del candidato) y oculto
+## hasta que el día lo muestra con pegar_volante().
+const VOLANTE := Vector3(3.0, 1.6, -10.734)
+var volante: Node3D
 
 
 func build(geometry, carga = null) -> void:
@@ -913,6 +917,16 @@ func _armarios() -> void:
 		)
 
 
+## Muestra o saca el volante de la columna del surtidor 2.
+func pegar_volante(valor: bool) -> void:
+	volante.visible = valor
+	volante.get_meta("area").collision_layer = 2 if valor else 0
+
+
+func volante_pegado() -> bool:
+	return volante.visible
+
+
 ## Abre o cierra la puerta de un armario (0, 1 o 2; el de Nico es el 2).
 func abrir_armario(n: int, abierto: bool, animar := true) -> void:
 	var a: Dictionary = armarios[n]
@@ -1131,6 +1145,15 @@ func _afiches(carga) -> void:
 	afiche("damas", 9.55, 1.62, -0.926, AFUERA, 0.5, 0.7, -0.02)
 	# El mismo candidato, pegado en la columna del surtidor 2.
 	afiche("bustamante", 3.0, 1.98, -10.736, AFUERA, 0.3, 0.13, -0.05)
+	# Y abajo, el volante: una fotocopia con cinta en dos puntas. Está desde la carga, oculto.
+	volante = afiche("volante", VOLANTE.x, VOLANTE.y, VOLANTE.z, AFUERA, 0.21, 0.297, 0.03)
+	_cinta(volante, -0.07, 0.14, 0.4)
+	_cinta(volante, 0.07, -0.14, -0.3)
+	g.fundir(volante)
+	volante.set_meta(
+		"area", g.action(volante, Vector3(0, 0, .08), Vector3(.3, .4, .16), "volante", Copy.t("mundo.volante.leer"))
+	)
+	pegar_volante(false)
 
 
 ## Una cámara de seguridad: su vista chica y su lente. Se crea siempre, también sin ventana; sin ventana
