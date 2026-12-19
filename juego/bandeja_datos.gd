@@ -33,7 +33,21 @@ const REMITENTES := {"aviso": "movi.remitente_aviso", "casilla": "movi.remitente
 ##   fecha a la vista  Sólo para los que ya estaban: "12/11 18:15". Los demás la sacan del día y los minutos.
 ## Ejemplo: ["mama_martes", 0, 1324, "mama", "sms.mama_martes",
 ##           [["sms.mama_martes_r_medias", "medias", false], ["sms.mama_martes_r_mentira", "mentira", false]], ""]
-const SMS := []
+const SMS := [
+	# Miércoles 15. El de las 18:12 lo hace entrar el día; el que sigue depende de lo que Nico contestó.
+	[
+		"mama_miercoles",
+		1,
+		1092,
+		"mama",
+		"sms.mama_miercoles",
+		[["sms.mama_miercoles_r_que", "que", false], ["sms.mama_miercoles_r_nadie", "nadie", false]],
+		""
+	],
+	["mama_miercoles_que", 1, 1100, "mama", "sms.mama_miercoles_que", [], ""],
+	["mama_miercoles_nadie", 1, 1100, "mama", "sms.mama_miercoles_nadie", [], ""],
+	["mama_miercoles_silencio", 1, 1260, "mama", "sms.mama_miercoles_silencio", [], ""],
+]
 
 ## El hilo de Cami no son filas: es un texto largo que se lee en la hoja de lectura (hud.leer), un mensaje
 ## de voz y un borrador. La fila «Cami (3)» de la bandeja los representa.
