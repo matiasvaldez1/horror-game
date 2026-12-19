@@ -205,6 +205,7 @@ func ejecutar():
 		await process_frame
 	await process_frame
 	j = current_scene
+	process_frame.connect(_despausar)
 	d = j.desvio
 	j.ajustes.calidad(calidad)
 	process_frame.connect(_sin_pausa)
@@ -540,3 +541,10 @@ func noche():
 	await hasta(func(): return j.ui.modo == "corte", 12.0)
 	await hasta(func(): return j.ui.relato_listo, 60.0)
 	await foto("lo_que_piensa_nico")
+
+
+## Otra ventana que toma el foco pausa el juego (turno.gd): el recorrido lo despausa en cada cuadro en vez de
+## quedarse colgado esperando un reloj que no corre.
+func _despausar():
+	if j and j.pausa:
+		j.poner_pausa(false)

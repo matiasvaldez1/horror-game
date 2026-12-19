@@ -204,6 +204,7 @@ func ejecutar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
 	j = current_scene
+	process_frame.connect(_despausar)
 	while j.carga:
 		await process_frame
 	d = j.desvio
@@ -557,3 +558,10 @@ func cierre():
 	nota("cierre: " + str(d._dia.cierre()))
 	await hasta(func(): return j.ui.relato_listo, 90.0, "el pensamiento de cierre")
 	await foto("pensamiento_de_cierre")
+
+
+## Otra ventana que toma el foco pausa el juego (turno.gd): el recorrido lo despausa en cada cuadro en vez de
+## quedarse colgado esperando un reloj que no corre.
+func _despausar():
+	if j and j.pausa:
+		j.poner_pausa(false)

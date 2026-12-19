@@ -82,6 +82,7 @@ func probar():
 		printerr("Se necesita una ventana con renderizado.")
 		quit(1)
 		return
+	process_frame.connect(_despausar)
 	final_pedido = _arg("--final", "entrega")
 	desde = _arg("--desde", "sab_turno")
 	perfil = _arg("--perfil", "enfrenta")
@@ -687,3 +688,10 @@ func medir(nombre: String, nodos: Array) -> Dictionary:
 		"sombras": sombras,
 		"previa_peor": snappedf(previo, .001),
 	}
+
+
+## Otra ventana que toma el foco pausa el juego (turno.gd): el recorrido lo despausa en cada cuadro en vez de
+## quedarse colgado esperando un reloj que no corre.
+func _despausar():
+	if j and j.pausa:
+		j.poner_pausa(false)

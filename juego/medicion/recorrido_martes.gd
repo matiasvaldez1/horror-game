@@ -516,6 +516,7 @@ func ejecutar():
 		await process_frame
 	await process_frame
 	j = current_scene
+	process_frame.connect(_despausar)
 	d = j.desvio
 	if calidad != "":
 		j.ajustes.calidad(calidad)
@@ -1042,3 +1043,10 @@ func informe():
 			if FileAccess.file_exists(ruta + sufijo):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta + sufijo))
 	quit(0 if fallos.is_empty() and en_rango and total > 0.0 else 1)
+
+
+## Otra ventana que toma el foco pausa el juego (turno.gd): el recorrido lo despausa en cada cuadro en vez de
+## quedarse colgado esperando un reloj que no corre.
+func _despausar():
+	if j and j.pausa:
+		j.poner_pausa(false)
