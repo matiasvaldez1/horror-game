@@ -232,7 +232,8 @@ func _ready():
 	registrar(historia)
 	registrar(hud, 10)
 	# Los sistemas de la campaña nueva, después del director: todavía vacíos, ya en el reloj.
-	for sistema in [linterna, tele, fondo, tajamar, cosas_nico, generador, culpa, acecho, sustos, persecucion, finales]:
+	# Las cosas de Nico van antes del tajamar, que al reponerse les pregunta dónde está el celular de ella.
+	for sistema in [linterna, tele, cosas_nico, fondo, tajamar, generador, culpa, acecho, sustos, persecucion, finales]:
 		mundo.add_child(sistema)
 		sistema.montar(self)
 		registrar(sistema, 5)
