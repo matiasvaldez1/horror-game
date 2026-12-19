@@ -207,6 +207,9 @@ func fase(id: String, _retoma: bool):
 		if not j.generador.roto:
 			j.generador.candado(true)
 			j.generador.romper()
+		# El rastro real del sábado: le arrancaron el capuchón de la bujía.
+		if not j.sustos.hecho("generador_roto"):
+			j.acecho.dejar("generador_roto")
 	_irma(id == "sab_apagon")
 	if id != "sab_turno":
 		_sacar_tito()

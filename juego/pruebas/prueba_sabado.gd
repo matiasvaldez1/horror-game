@@ -125,6 +125,10 @@ func apagon():
 	ver(j.generador.roto and j.generador.candado_abierto, "el generador no arranca: le falta el capuchón")
 	ver(j.cosas_nico.mochila_lugar() == "armario", "la mochila está en el armario")
 	ver(
+		j.sustos.hecho("generador_roto") and d.datos.sustos.generador_roto[2] == "real",
+		"el rastro real del sábado queda anotado"
+	)
+	ver(
 		j.musica.sonando().pieza_pedida == "corte_luz" or j.musica.sonando().pieza == "corte_luz",
 		"la pieza del corte, después"
 	)
