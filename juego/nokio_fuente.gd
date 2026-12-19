@@ -8,7 +8,8 @@ extends RefCounted
 ## la altura de una mayúscula, las minúsculas van de la 3 a la 7 y las que bajan (g, j, p, q, y) llegan a la
 ## 9. El ancho de cada letra es el de su bloque. Para corregir una letra se retocan sus puntos acá.
 ##
-## La gruesa no se dibuja: sale de la fina corriendo cada trazo un punto a la derecha (ver `_engrosar`).
+## La gruesa no se dibuja: sale de la fina corriendo cada trazo un punto a la derecha (ver `_engrosar`), salvo
+## las pocas de HOJAS_GRUESAS, que corridas quedaban demasiado anchas.
 const ALTO := 10
 ## Fila donde apoyan las letras: de ahí para abajo sólo bajan g, j, p, q, y, la coma y el guion bajo.
 const BASE := 8
@@ -17,7 +18,7 @@ const AIRE := 1
 ## Los que no pueden ir escritos en la fila de nombres.
 const NOMBRES := {"esp": " ", "barra_inv": "\\", "comillas": '"'}
 ## Signos que se dibujan con el glifo de otro.
-const IGUALES := {"“": '"', "”": '"', "‘": "'", "’": "'", "´": "'", "º": "°", "\t": " ", " ": " "}
+const IGUALES := {"“": '"', "”": '"', "‘": "'", "’": "'", "´": "'", "º": "°", "\t": " "}
 const HOJAS := [
 	[
 		"A B C D E F G H I J K L M N O P",
@@ -140,6 +141,24 @@ const HOJAS := [
 """
 	],
 ]
+## Las gruesas que se dibujan a mano porque corridas quedan demasiado anchas. Mismo formato que HOJAS.
+const HOJAS_GRUESAS := [
+	[
+		"M N W Ñ",
+		"""
+....... ....... ....... .#####.
+##...## ##...## ##...## .......
+###.### ###..## ##...## ##...##
+####### ####.## ##...## ###..##
+##.#.## ##.#### ##.#.## ####.##
+##...## ##..### ####### ##.####
+##...## ##...## ###.### ##..###
+##...## ##...## ##...## ##...##
+....... ....... ....... .......
+....... ....... ....... .......
+"""
+	],
+]
 static var _fina := {}
 static var _gruesa := {}
 
@@ -147,7 +166,17 @@ static var _gruesa := {}
 static func _cargar():
 	if not _fina.is_empty():
 		return
-	for hoja in HOJAS:
+	_leer(HOJAS, _fina)
+	for letra in _fina:
+		_gruesa[letra] = _engrosar(_fina[letra][0], _fina[letra][1])
+	_leer(HOJAS_GRUESAS, _gruesa)
+	# El espacio duro se dibuja como un espacio.
+	_fina[char(160)] = _fina[" "]
+	_gruesa[char(160)] = _gruesa[" "]
+
+
+static func _leer(hojas: Array, tabla: Dictionary):
+	for hoja in hojas:
 		var nombres: PackedStringArray = hoja[0].split(" ")
 		var filas: PackedStringArray = hoja[1].strip_edges().split("\n")
 		assert(filas.size() == ALTO, "hoja con %d filas: %s" % [filas.size(), hoja[0]])
@@ -166,9 +195,7 @@ static func _cargar():
 					if bloque[c] == "#":
 						bits |= 1 << c
 				puntos.append(bits)
-			var letra: String = NOMBRES.get(nombres[i], nombres[i])
-			_fina[letra] = [ancho_letra, puntos]
-			_gruesa[letra] = _engrosar(ancho_letra, puntos)
+			tabla[NOMBRES.get(nombres[i], nombres[i])] = [ancho_letra, puntos]
 
 
 ## La gruesa de una letra: cada trazo se corre un punto a la derecha. Donde dos trazos están a un punto de

@@ -38,7 +38,7 @@ static func reposo(lcd, d: Dictionary):
 	lcd.senal(d.get("senal", 0))
 	lcd.bateria(d.get("bateria", 4))
 	lcd.centrado(1, Fuente.recortar(d.get("operador", ""), 78, true), true, true, 1, 9, 87)
-	lcd.centrado(12, d.get("hora", ""), false, true, 2, 9, 87)
+	lcd.centrado(12, d.get("hora", ""), true, true, 2, 9, 87)
 	lcd.centrado(32, d.get("fecha", ""), false, true, 1, 9, 87)
 	var marcas: Array = d.get("marcas", [])
 	var ancho := 0
@@ -101,7 +101,7 @@ static func leer(lcd, d: Dictionary) -> int:
 
 ## El editor: el lápiz y el modo arriba a la izquierda, lo que queda por escribir a la derecha, el texto con
 ## el cursor al final. Sirve para elegir una respuesta entre varias (opcion y opciones dibujan «2/3» y las
-## flechas de cambiar) y para el borrador que se escribe solo (letras: cuántas se ven).
+## flechas de cambiar arriba) y para el borrador que se escribe solo (letras: cuántas se ven).
 ## d: texto, letras (-1 todas), cursor (bool, para el parpadeo), modo («Abc»), tope (160), opcion (desde 0),
 ## opciones, izquierda, derecha, gruesa.
 static func escribir(lcd, d: Dictionary):
@@ -115,7 +115,9 @@ static func escribir(lcd, d: Dictionary):
 	lcd.derecha(Lcd.ANCHO - 1, Lcd.Y_TITULO, str(int(d.get("tope", 160)) - escrito.length()))
 	var opciones: int = d.get("opciones", 1)
 	if opciones > 1:
-		lcd.centrado(Lcd.Y_TITULO, "%d/%d" % [int(d.get("opcion", 0)) + 1, opciones], false, true, 1, 30, 76)
+		var cual := "%d/%d" % [int(d.get("opcion", 0)) + 1, opciones]
+		var x0 := (Lcd.ANCHO - Fuente.ancho(cual) - 8) / 2 + 3
+		lcd.icono("cambia", lcd.texto(x0, Lcd.Y_TITULO, cual) + 2, 1)
 	var renglones := Fuente.partir(escrito, Lcd.ANCHO - 4, gruesa)
 	var desde := maxi(0, renglones.size() - Lcd.RENGLONES)
 	lcd.bloque(1, Lcd.Y_CUERPO, renglones.slice(desde), gruesa)
@@ -123,7 +125,7 @@ static func escribir(lcd, d: Dictionary):
 		var ultimo := renglones.size() - 1 - desde
 		var x := 1 + Fuente.ancho(renglones[-1], gruesa) + (1 if not renglones[-1].is_empty() else 0)
 		lcd.caja(x, Lcd.Y_CUERPO + ultimo * Lcd.RENGLON + 1, 1, 8)
-	lcd.teclas(d.get("izquierda", ""), d.get("derecha", ""), "cambia" if opciones > 1 else "")
+	lcd.teclas(d.get("izquierda", ""), d.get("derecha", ""))
 	lcd.mostrar()
 
 
@@ -206,9 +208,9 @@ static func vibora(lcd, d: Dictionary):
 		lcd.punto(c.x + 2 * m, c.y + m)
 		lcd.punto(c.x + m, c.y + 2 * m)
 	if not str(d.get("fin", "")).is_empty():
-		lcd.caja(13, 17, 70, 27, false)
-		lcd.marco(14, 18, 68, 25)
-		lcd.centrado(20, d.fin, true)
+		lcd.caja(12, 14, 72, 33, false)
+		lcd.marco(14, 16, 68, 29)
+		lcd.centrado(19, d.fin, true)
 		lcd.centrado(31, d.get("fin_puntos", ""))
 		lcd.caja(0, 53, Lcd.ANCHO, 12, false)
 		lcd.caja(0, 53, Lcd.ANCHO, 1)

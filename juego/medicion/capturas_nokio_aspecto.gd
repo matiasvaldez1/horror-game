@@ -10,7 +10,7 @@ const Pantallas = preload("res://nokio_pantallas.gd")
 const Fuente = preload("res://nokio_fuente.gd")
 const MARCA := "N O K I O"
 const OPERADOR := "AUSTRAL"
-const SMS := "13/11 21:35\nTe llame cuatro veces hoy. Empezas mañana no? Avisame como te fue. Abrigate que alla refresca de noche."
+const SMS := "12/11 18:15\nYa hable con Sergio. Te espera mañana a la tarde. No le dije nada de la plata. Prende el telefono hijo."
 const VIBORA := [
 	Vector2i(14, 6),
 	Vector2i(13, 6),
@@ -125,13 +125,13 @@ func ejecutar():
 	_armar()
 	var lcd: Control = nokio.lcd
 	await foto("aspecto_00_letra", _hoja_de_letra)
-	await foto("aspecto_01_apagado", func(): Pantallas.apagado(lcd))
+	await foto("aspecto_01_apagado", _apagado)
 	await foto("aspecto_02_encendiendo", func(): Pantallas.encendiendo(lcd, MARCA, .62))
 	await foto("aspecto_03_reposo", func(): Pantallas.reposo(lcd, _reposo()))
 	await foto(
 		"aspecto_04_menu",
 		func():
-			nokio._hundidas["abajo"] = 99.
+			nokio.apretar("abajo", 99.)
 			Pantallas.menu(
 				lcd,
 				{
@@ -170,7 +170,7 @@ func ejecutar():
 				)
 			)
 	)
-	for pagina in 3:
+	for pagina in Lcd.paginas(SMS).size():
 		await foto(
 			"aspecto_06_sms_%d" % (pagina + 1),
 			func():
@@ -181,7 +181,7 @@ func ejecutar():
 	await foto(
 		"aspecto_07_responder",
 		func():
-			nokio._hundidas["izq"] = 99.
+			nokio.apretar("izq", 99.)
 			Pantallas.escribir(
 				lcd,
 				{
@@ -247,7 +247,7 @@ func ejecutar():
 	await foto(
 		"aspecto_13_viborita",
 		func():
-			nokio._hundidas["6"] = 99.
+			nokio.apretar("6", 99.)
 			Pantallas.vibora(lcd, {"cuerpo": VIBORA, "comida": Vector2i(18, 3), "puntos": 12, "record": 31})
 	)
 	await foto(
@@ -285,6 +285,11 @@ func ejecutar():
 		_lamina()
 	print("Capturas en ", salida, " · ", hechas.size(), " hechas · ", fallos, " fallos")
 	quit(int(fallos > 0))
+
+
+func _apagado():
+	Pantallas.apagado(nokio.lcd)
+	nokio.lcd.fijar_luz(0.)
 
 
 ## Cuatro teléfonos enteros: de día sin luz de fondo y con luz, de noche sin luz y con luz, cada uno con otra tapa.

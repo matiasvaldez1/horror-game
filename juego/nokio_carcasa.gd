@@ -19,7 +19,7 @@ const CRISTAL := Vector2(30, 48)
 const HUNDE := .14
 ## Tapas intercambiables: el color del frente y el del cuerpo que asoma por los costados.
 const TAPAS := {
-	"azul": [Color("33508c"), Color("151b2a")],
+	"azul": [Color("304a7a"), Color("141a28")],
 	"bordo": [Color("7b2c35"), Color("221315")],
 	"grafito": [Color("444a52"), Color("141618")],
 	"verde": [Color("2e6a5a"), Color("12211d")],
@@ -29,6 +29,8 @@ const PLATA_SOMBRA := Color("8d9496")
 const TECLA := Color("cdd1d0")
 const TECLA_SOMBRA := Color("9aa1a3")
 const LEYENDA := Color("1f252b")
+## El verde de la luz del teclado, que se cuela alrededor de las teclas.
+const LUZ_TECLAS := Color(.62, .82, .33)
 const VENTANA := Rect2(17, 42, 126, 86)
 const NAVEGAR := Rect2(61, 135, 38, 38)
 ## Teclas de función y de llamada: [id, x, y, ancho, alto].
@@ -112,8 +114,8 @@ func encuadrar(lienzo := Vector2(1152, 648), margen := 8.):
 
 ## Hunde una tecla un instante y prende la luz de fondo. Ids: "izq", "der", "llamar", "cortar", "arriba",
 ## "abajo", "izquierda", "derecha" y "1" a "9", "*", "0", "#".
-func apretar(id: String):
-	_hundidas[id] = HUNDE
+func apretar(id: String, segundos := HUNDE):
+	_hundidas[id] = segundos
 	lcd.tocar()
 	queue_redraw()
 
@@ -217,12 +219,14 @@ static func _ovalo(r: Rect2, curva := 2.9, pasos := 40) -> PackedVector2Array:
 
 
 func _sombra(c: Color) -> Color:
-	var k := .13 + .87 * ambiente
+	# Lo que alumbra el lugar, más lo poco que el cristal prendido le tira al frente.
+	var k: float = .13 + .87 * ambiente + .1 * lcd.luz * (1. - ambiente)
 	return Color(c.r * k, c.g * k, c.b * k, c.a)
 
 
-## Pinta una forma (en puntos del cristal) con un degradé de arriba abajo y el borde suavizado.
-func _pintar(forma: PackedVector2Array, arriba: Color, abajo := Color(-1, 0, 0), corrida := Vector2.ZERO):
+## Pinta una forma (en puntos del cristal) con un degradé de arriba abajo y el borde suavizado. `emite` la
+## acerca al verde de la luz del teclado, que no depende de la luz del lugar.
+func _pintar(forma: PackedVector2Array, arriba: Color, abajo := Color(-1, 0, 0), corrida := Vector2.ZERO, emite := 0.):
 	if abajo.r < 0.:
 		abajo = arriba
 	var y0 := INF
@@ -234,7 +238,8 @@ func _pintar(forma: PackedVector2Array, arriba: Color, abajo := Color(-1, 0, 0),
 	var colores := PackedColorArray()
 	for p in forma:
 		puntos.append((p + corrida) * escala)
-		colores.append(_sombra(arriba.lerp(abajo, (p.y - y0) / maxf(.001, y1 - y0))))
+		var color := _sombra(arriba.lerp(abajo, (p.y - y0) / maxf(.001, y1 - y0)))
+		colores.append(color.lerp(Color(LUZ_TECLAS, color.a), emite))
 	draw_polygon(puntos, colores)
 	puntos.append(puntos[0])
 	colores.append(colores[0])
@@ -264,8 +269,8 @@ func _draw():
 	var cuerpo: Color = colores[1]
 	var silueta := _silueta()
 	# La sombra del aparato sobre lo que haya detrás.
-	for i in 3:
-		_pintar(silueta, Color(0, 0, 0, .13), Color(0, 0, 0, .13), Vector2(3. + i * 1.6, 4. + i * 2.2))
+	for i in 8:
+		_pintar(silueta, Color(0, 0, 0, .05), Color(0, 0, 0, .05), Vector2(1.5 + i * .8, 2. + i * 1.1))
 	# El cuerpo oscuro que asoma por los costados y la tapa de color encima.
 	_pintar(silueta, cuerpo.lightened(.12), cuerpo.darkened(.25))
 	var tapa_forma := _silueta(4.2)
@@ -301,22 +306,13 @@ func _draw():
 
 ## El frente plateado sigue los hombros del cuerpo y termina en una curva debajo del cristal.
 func _placa() -> PackedVector2Array:
-	var puntos := PackedVector2Array()
-	var pasos := 40
-	var fin := 133.
+	var recorte := PackedVector2Array([Vector2(0, 0), Vector2(ANCHO, 0)])
+	var pasos := 24
 	for i in pasos + 1:
-		var y := 7. + (fin - 7.) * (.5 - .5 * cos(PI * i / pasos))
-		puntos.append(Vector2(ANCHO * .5 + _media(y) - 9. - 3. * smoothstep(90., fin, y), y))
-	for i in range(pasos, -1, -1):
-		var y := 7. + (fin - 7.) * (.5 - .5 * cos(PI * i / pasos))
-		puntos.append(Vector2(ANCHO * .5 - _media(y) + 9. + 3. * smoothstep(90., fin, y), y))
-	for i in puntos.size():
-		var p := puntos[i]
-		var lado := (p.x - ANCHO * .5) / (ANCHO * .5)
-		if p.y > 100.:
-			p.y += 4. * (1. - lado * lado) * smoothstep(100., fin, p.y)
-		puntos[i] = p
-	return puntos
+		var lado := 1. - 2. * i / pasos
+		recorte.append(Vector2(ANCHO * (.5 + .5 * lado), 127.5 + 6.5 * (1. - lado * lado)))
+	var partes := Geometry2D.intersect_polygons(_silueta(9.), recorte)
+	return partes[0] if not partes.is_empty() else recorte
 
 
 ## La ventana: un vidrio ahumado más grande que el cristal, con el borde de abajo en curva.
@@ -337,7 +333,7 @@ func _ventana():
 		# La luz de fondo se escapa un poco por los bordes del cristal.
 		for i in 3:
 			var halo := cristal.grow(1.5 + i * 1.8)
-			draw_colored_polygon(_a_lienzo(_redondo(halo, 3. + i * 1.5)), Color(.62, .8, .28, .1 * lcd.luz))
+			draw_colored_polygon(_a_lienzo(_redondo(halo, 3. + i * 1.5)), Color(LUZ_TECLAS, .1 * lcd.luz))
 	_pintar(_redondo(cristal.grow(1.6), 2.2), Color("1c211b"), Color("262c23"))
 
 
@@ -360,18 +356,19 @@ func _reflejo():
 			Vector2(VENTANA.position.x + 3., VENTANA.position.y + 30.),
 		]
 	)
-	_vidrio.draw_colored_polygon(_a_lienzo(franja), Color(1, 1, 1, .045 * k))
+	_vidrio.draw_colored_polygon(_a_lienzo(franja), Color(1, 1, 1, .03 * k))
 	var linea := PackedVector2Array(
 		[
 			Vector2(VENTANA.position.x + 9., VENTANA.position.y + 1.4) * escala,
 			Vector2(VENTANA.end.x - 9., VENTANA.position.y + 1.4) * escala,
 		]
 	)
-	_vidrio.draw_polyline(linea, Color(1, 1, 1, .16 * k), 1., true)
+	_vidrio.draw_polyline(linea, Color(1, 1, 1, .13 * k), 1., true)
 
 
 func _teclado():
-	var brillo: float = lcd.luz * (1. - .6 * ambiente)
+	# La luz del teclado sólo se nota cuando el lugar está oscuro.
+	var brillo: float = lcd.luz * pow(1. - ambiente, 1.3)
 	for f in FUNCIONES:
 		var r := Rect2(f[1], f[2], f[3], f[4])
 		var hundida: bool = _hundidas.has(f[0])
@@ -417,26 +414,31 @@ func _teclado():
 				_leyenda(r.position + Vector2(16.5, 13.) + baja, letras, 6.6, LEYENDA.lightened(.12), 19.)
 
 
-## Una tecla: la sombra, el cuerpo con degradé y el lomo más claro. Hundida baja y pierde la sombra.
+## Una tecla: la sombra, el cuerpo con degradé y el lomo más claro. Hundida baja y pierde la sombra. Con la
+## luz del teclado prendida, en lo oscuro, la sombra pasa a ser un resplandor verde alrededor.
 func _tecla(forma: PackedVector2Array, hundida: bool, brillo: float):
 	var baja := Vector2(0, 1.1) if hundida else Vector2.ZERO
-	if brillo > .02:
-		# La luz del teclado se cuela por la rendija entre la tecla y la tapa.
-		var halo := Geometry2D.offset_polygon(forma, 1.3)
-		if not halo.is_empty():
-			draw_colored_polygon(_a_lienzo(halo[0]), Color(.66, .84, .34, .55 * brillo))
-	else:
-		_pintar(forma, Color(0, 0, 0, .5), Color(0, 0, 0, .5), Vector2(0, .5 if hundida else 1.7))
+	_pintar(forma, Color(0, 0, 0, .5), Color(0, 0, 0, .5), Vector2(0, .5 if hundida else 1.7))
+	_resplandor(forma, brillo)
 	var arriba := TECLA.lightened(.12)
 	var abajo := TECLA_SOMBRA
 	if hundida:
 		arriba = TECLA.darkened(.12)
 		abajo = TECLA_SOMBRA.darkened(.12)
-	_pintar(forma, arriba, abajo, baja)
+	_pintar(forma, arriba, abajo, baja, .3 * brillo)
 	var lomo := Geometry2D.offset_polygon(forma, -1.5)
 	if not lomo.is_empty() and not hundida:
 		_pintar(lomo[0], Color(1, 1, 1, .34), Color(1, 1, 1, 0.), baja + Vector2(0, -.5))
 	_borde(forma, Color(0, 0, 0, .28), 1., baja)
+
+
+func _resplandor(forma: PackedVector2Array, brillo: float):
+	if brillo <= .02:
+		return
+	for i in 3:
+		var halo := Geometry2D.offset_polygon(forma, .8 + i * 1.1)
+		if not halo.is_empty():
+			draw_colored_polygon(_a_lienzo(halo[0]), Color(LUZ_TECLAS, .2 * brillo))
 
 
 ## El tubito de las teclas de llamar y cortar.
@@ -453,13 +455,9 @@ func _tubo(centro: Vector2, color: Color, giro: float):
 ## La tecla de navegar: un aro de cuatro direcciones con el centro hundido.
 func _navegar(brillo: float):
 	var aro := _redondo(NAVEGAR, 11., 2.6, 9)
-	if brillo > .02:
-		var halo := Geometry2D.offset_polygon(aro, 1.3)
-		if not halo.is_empty():
-			draw_colored_polygon(_a_lienzo(halo[0]), Color(.66, .84, .34, .55 * brillo))
-	else:
-		_pintar(aro, Color(0, 0, 0, .5), Color(0, 0, 0, .5), Vector2(0, 1.8))
-	_pintar(aro, TECLA.lightened(.14), TECLA_SOMBRA)
+	_pintar(aro, Color(0, 0, 0, .5), Color(0, 0, 0, .5), Vector2(0, 1.8))
+	_resplandor(aro, brillo)
+	_pintar(aro, TECLA.lightened(.14), TECLA_SOMBRA, Vector2.ZERO, .3 * brillo)
 	_borde(aro, Color(0, 0, 0, .28), 1.)
 	var centro := NAVEGAR.get_center()
 	var lados := {"arriba": Vector2.UP, "abajo": Vector2.DOWN, "izquierda": Vector2.LEFT, "derecha": Vector2.RIGHT}

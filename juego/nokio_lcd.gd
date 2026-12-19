@@ -12,8 +12,10 @@ const ANCHO := 96
 const ALTO := 65
 ## Puntos de cristal sin matriz alrededor de la zona que dibuja.
 const MARGEN := 2
-## Alto de un renglón de texto y de una fila de lista.
+## Alto de un renglón de texto.
 const RENGLON := 10
+## Alto de una fila de lista: un punto más, para que la tilde de una fila no toque el negativo de la de arriba.
+const FILA := 11
 ## Dónde va cada cosa: el título arriba, el cuerpo debajo y las etiquetas de las teclas de función abajo.
 const Y_TITULO := 0
 const Y_CUERPO := 11
@@ -49,47 +51,55 @@ const ICONOS := {
 const SOMBREADOR := """
 shader_type canvas_item;
 // El cristal de dos tintas: rendija entre puntos, sombra del punto sobre el reflector y luz de fondo.
+uniform sampler2D matriz : filter_nearest;
 uniform vec2 puntos = vec2(96.0, 65.0);
 uniform float margen = 2.0;
 uniform float luz = 0.0;
 uniform float ambiente = 1.0;
 uniform float corriente = 1.0;
-uniform float rendija = 0.2;
-uniform vec3 fondo : source_color = vec3(0.50, 0.56, 0.44);
-uniform vec3 fondo_luz : source_color = vec3(0.66, 0.82, 0.30);
+uniform float rendija = 0.17;
+uniform vec3 fondo : source_color = vec3(0.50, 0.55, 0.44);
+uniform vec3 fondo_luz : source_color = vec3(0.67, 0.80, 0.31);
 uniform vec3 tinta : source_color = vec3(0.07, 0.10, 0.08);
 
-float cubre(vec2 f, vec2 px) {
-	vec2 entra = clamp((f - rendija) / px + 0.5, 0.0, 1.0);
-	vec2 sale = clamp((1.0 - f) / px + 0.5, 0.0, 1.0);
-	return entra.x * entra.y * sale.x * sale.y;
-}
-
-float punto(sampler2D t, vec2 p) {
+float punto(vec2 p) {
 	if (p.x < 0.0 || p.y < 0.0 || p.x >= puntos.x || p.y >= puntos.y) {
 		return 0.0;
 	}
-	return texture(t, (floor(p) + 0.5) / puntos).r * corriente;
+	return texture(matriz, (floor(p) + 0.5) / puntos).r * corriente;
 }
 
 void fragment() {
 	vec2 p = UV * (puntos + 2.0 * margen) - margen;
 	vec2 px = fwidth(p);
+	vec2 f = fract(p);
 	float adentro = step(0.0, p.x) * step(0.0, p.y) * step(p.x, puntos.x) * step(p.y, puntos.y);
-	float celda = cubre(fract(p), px) * adentro;
-	float prendido = punto(TEXTURE, p);
+	// Cada punto es un cuadradito: a su izquierda y arriba queda la rendija que lo separa del vecino.
+	vec2 lleno = clamp((f - rendija) / px + 0.5, 0.0, 1.0) * clamp((1.0 - f) / px + 0.5, 0.0, 1.0);
+	float celda = lleno.x * lleno.y * adentro;
+	float prendido = punto(p);
+	// Entre dos puntos prendidos la rendija casi se cierra: una zona oscura se ve llena, con una trama fina.
+	float izquierda = punto(p - vec2(1.0, 0.0));
+	float arriba = punto(p - vec2(0.0, 1.0));
+	float esquina = punto(p - vec2(1.0, 1.0));
+	vec2 hueco = 1.0 - lleno;
+	float puente = max(hueco.x * lleno.y * izquierda, hueco.y * lleno.x * arriba);
+	puente = max(puente, hueco.x * hueco.y * izquierda * arriba * esquina) * prendido;
 	// El cristal está separado del fondo: cada punto oscuro tira una sombra corrida abajo y a la derecha.
-	vec2 ps = p - vec2(0.34, 0.38);
-	float sombra = punto(TEXTURE, ps) * cubre(fract(ps), px);
+	vec2 ps = p - vec2(0.36, 0.40);
+	vec2 fs = fract(ps);
+	vec2 ls = clamp((fs - rendija) / px + 0.5, 0.0, 1.0) * clamp((1.0 - fs) / px + 0.5, 0.0, 1.0);
+	float sombra = punto(ps) * ls.x * ls.y;
 	float claridad = 0.10 + 0.90 * ambiente;
 	// La luz de fondo son dos leds a los costados, abajo: no llega pareja.
 	vec2 q = (UV - vec2(0.5, 0.58)) * vec2(1.0, 0.8);
 	float mancha = 1.0 - 0.75 * dot(q, q);
 	vec3 color = mix(fondo * claridad, fondo_luz * mancha, luz * (1.0 - 0.45 * ambiente));
-	color *= 1.0 - 0.045 * celda;
-	color *= 1.0 - 0.26 * sombra * (1.0 - 0.45 * luz) * (1.0 - prendido * celda);
+	color *= 1.0 - 0.05 * celda;
+	float oscuro = clamp(prendido * celda * 0.95 + puente * 0.62, 0.0, 1.0);
+	color *= 1.0 - 0.24 * sombra * (1.0 - 0.45 * luz) * (1.0 - oscuro);
 	vec3 negro = tinta * (0.30 + 0.70 * max(claridad, luz));
-	color = mix(color, negro, prendido * celda * 0.94);
+	color = mix(color, negro, oscuro);
 	// El marco tapa un poco de luz en los bordes del cristal.
 	vec2 orilla = min(UV, 1.0 - UV) * (puntos + 2.0 * margen);
 	color *= mix(0.80, 1.0, smoothstep(0.0, 2.4, min(orilla.x, orilla.y)));
@@ -133,6 +143,7 @@ func _init():
 	m.shader = _sombreador
 	m.set_shader_parameter("puntos", Vector2(ANCHO, ALTO))
 	m.set_shader_parameter("margen", float(MARGEN))
+	m.set_shader_parameter("matriz", _textura)
 	material = m
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -165,14 +176,16 @@ func oscurecer():
 	_resta = 0.
 
 
-## Mueve la luz `dt` segundos. La llama `_process`; una prueba la puede llamar con el tiempo que quiera.
+## Mueve la luz `dt` segundos: sube mientras le queda tiempo y después baja de a poco. La llama `_process`;
+## una prueba la puede llamar con el tiempo que quiera.
 func avanzar(dt: float):
+	var antes := luz
+	var sostenida := minf(dt, _resta) if encendido else 0.
 	_resta = maxf(0., _resta - dt)
-	var meta := 1. if _resta > 0. and encendido else 0.
-	if is_equal_approx(luz, meta):
-		return
-	luz = move_toward(luz, meta, dt / (LUZ_PRENDE if meta > luz else LUZ_APAGA))
-	material.set_shader_parameter("luz", luz)
+	luz = move_toward(luz, 1., sostenida / LUZ_PRENDE)
+	luz = move_toward(luz, 0., (dt - sostenida) / LUZ_APAGA)
+	if luz != antes:
+		material.set_shader_parameter("luz", luz)
 
 
 ## Fija la luz sin esperar (para una captura o una prueba): `cuanto` de 0 a 1 y los segundos que le quedan.
@@ -344,17 +357,17 @@ func titulo(nombre: String, indice := ""):
 	texto(1, Y_TITULO, Fuente.recortar(nombre, tope, true), true)
 
 
-## Las etiquetas de las dos teclas de función, en el renglón de abajo, y entre las dos un ícono (la flecha
-## de «sigue»). Si en gruesa no entran, van en fina.
+## Las etiquetas de las dos teclas de función, en el renglón de abajo. `medio` es un ícono chico (la flecha
+## de «sigue») que va centrado justo encima, en las filas libres entre el cuerpo y las etiquetas. Si las dos
+## etiquetas no entran en gruesa van en fina, y si tampoco entran se acorta la izquierda.
 func teclas(izquierda: String, derecha_ := "", medio := ""):
-	var hueco := 4 + (_ancho_icono(medio) + 4 if ICONOS.has(medio) else 0)
-	var gruesa := Fuente.ancho(izquierda, true) + Fuente.ancho(derecha_, true) + hueco <= ANCHO - 2
+	var gruesa := Fuente.ancho(izquierda, true) + Fuente.ancho(derecha_, true) + 4 <= ANCHO - 2
+	if not gruesa:
+		izquierda = Fuente.recortar(izquierda, ANCHO - 5 - Fuente.ancho(derecha_))
 	texto(1, Y_TECLAS, izquierda, gruesa)
 	derecha(ANCHO - 1, Y_TECLAS, derecha_, gruesa)
 	if ICONOS.has(medio):
-		var x0 := 1 + Fuente.ancho(izquierda, gruesa)
-		var x1 := ANCHO - 1 - Fuente.ancho(derecha_, gruesa)
-		icono(medio, (x0 + x1 - _ancho_icono(medio)) / 2, Y_TECLAS + 5 - ICONOS[medio].size() / 2)
+		icono(medio, (ANCHO - _ancho_icono(medio)) / 2, Y_TECLAS - ICONOS[medio].size())
 
 
 ## Lista de una fila por renglón con la elegida en negativo. Cada fila es un texto o [texto, ícono, dato a
@@ -368,29 +381,29 @@ func lista(filas: Array, elegida: int, primera := 0, y := Y_CUERPO, renglones :=
 	elif elegida >= primera + renglones:
 		primera = elegida - renglones + 1
 	var sobra := filas.size() > renglones
-	var ancho := ANCHO - (4 if sobra else 0)
+	var ancho := ANCHO - (5 if sobra else 0)
 	for i in range(primera, mini(filas.size(), primera + renglones)):
 		var fila: Array = filas[i] if filas[i] is Array else [filas[i]]
-		var fy := y + (i - primera) * RENGLON
+		var fy := y + (i - primera) * FILA
 		var claro := i == elegida
 		if claro:
-			caja(0, fy, ancho, RENGLON)
+			caja(0, fy, ancho, FILA)
 		var x := 2
-		var tope := ancho - 3
+		var tope := ancho - 2
 		if fila.size() > 1 and ICONOS.has(fila[1]):
-			icono(fila[1], x, fy + (RENGLON - ICONOS[fila[1]].size() + 1) / 2, not claro)
+			icono(fila[1], x, fy + (FILA - ICONOS[fila[1]].size() + 1) / 2, not claro)
 			x += _ancho_icono(fila[1]) + 2
 		if fila.size() > 2 and not str(fila[2]).is_empty():
-			derecha(ancho - 1, fy, str(fila[2]), false, not claro)
-			tope -= Fuente.ancho(str(fila[2])) + 3
-		texto(x, fy, Fuente.recortar(str(fila[0]), tope - x, true), true, not claro)
+			derecha(ancho - 2, fy + 1, str(fila[2]), true, not claro)
+			tope -= Fuente.ancho(str(fila[2]), true) + 4
+		texto(x, fy + 1, Fuente.recortar(str(fila[0]), tope - x, true), true, not claro)
 	if sobra:
-		guia(primera, renglones, filas.size(), y, renglones * RENGLON)
+		guia(primera, renglones, filas.size(), y, renglones * FILA)
 	return primera
 
 
 ## Guía de desplazamiento pegada al borde derecho: una raya punteada y el tramo que se está viendo.
-func guia(primera: int, visibles: int, total: int, y := Y_CUERPO, alto := RENGLONES * RENGLON):
+func guia(primera: int, visibles: int, total: int, y := Y_CUERPO, alto := RENGLONES * FILA):
 	trama(ANCHO - 2, y, 1, alto)
 	var largo := maxi(4, alto * visibles / maxi(1, total))
 	var corrida := (alto - largo) * primera / maxi(1, total - visibles)
