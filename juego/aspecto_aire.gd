@@ -321,6 +321,11 @@ var _fuerza_persona := 0.
 var _t_marca := 0.
 ## La persona que lleva puesta la pasada de contraluz.
 var _vestida: Node3D
+## Lo último que encontró _buscar_persona: quién, con cuánto peso, y si la vestida dejó de ser del mundo.
+var _t_gente := 0.
+var _mejor: Node3D
+var _peso_mejor := 0.
+var _ajena := false
 ## Cuánta luz de lugar hay donde está la cámara (una lámpara cerca o el sol), de 0 a 1.
 var _luz_lugar := 1.
 var _hay_luz := true
@@ -782,31 +787,20 @@ func _traslucida(n: MeshInstance3D) -> bool:
 
 ## Contraluz: busca a quien Nico tiene enfrente y cerca y le pone la pasada de canto, de un solo lado.
 func _contraluz(dt: float, m: Dictionary, cam: Camera3D) -> void:
-	var mejor: Node3D = null
-	var peso := 0.
-	# Sin una luz de lugar que lo explique no hay contraluz (el apagón, el monte de noche), y en la
-	# persecución Julián es una silueta detrás de su linterna.
-	var sigilo = j.get("persecucion")
-	if j.gente and _hay_luz and not (sigilo and sigilo.get("activa")):
-		var ojo := cam.global_position
-		for n in j.gente.get_children():
-			if not (n is Node3D and n.is_visible_in_tree()) or not _del_mundo(n):
-				continue
-			var hacia: Vector3 = n.global_position + Vector3.UP * 1.3 - ojo
-			var lejos := hacia.length()
-			if lejos > CONTRALUZ.y or lejos < .4 or (-cam.global_basis.z).dot(hacia / lejos) < .55:
-				continue
-			var p := 1. - smoothstep(CONTRALUZ.x, CONTRALUZ.y, lejos)
-			if p > peso:
-				peso = p
-				mejor = n
+	# A quién tiene enfrente se mira cada SEGUIR, no en cada cuadro.
+	_t_gente -= dt
+	if _t_gente <= 0.:
+		_t_gente = SEGUIR
+		_buscar_persona(cam)
+	var mejor: Node3D = _mejor if is_instance_valid(_mejor) else null
+	var peso := _peso_mejor if mejor else 0.
 	if mejor != _persona and _fuerza_persona > .01 and mejor != null:
 		# Cambió de persona: primero se apaga, después aparece en la otra.
 		peso = 0.
 	elif mejor != null:
 		_persona = mejor
 	_fuerza_persona = move_toward(_fuerza_persona, peso, dt * 2.5)
-	if _fuerza_persona <= .01 or not is_instance_valid(_persona) or not _del_mundo(_persona):
+	if _fuerza_persona <= .01 or not is_instance_valid(_persona) or _ajena:
 		_desvestir_persona()
 		if _fuerza_persona <= .01:
 			_persona = mejor
@@ -826,6 +820,32 @@ func _contraluz(dt: float, m: Dictionary, cam: Camera3D) -> void:
 	mat_contra.set_shader_parameter("color_canto", m.color_recorte)
 	var canto: float = _fuerza_persona * _luz_lugar * lerpf(.5, .9, m.noche) * fuerza_contraluz
 	mat_contra.set_shader_parameter("fuerza", canto)
+
+
+## La persona que Nico tiene enfrente y cerca, y cuánto contraluz le toca por la distancia. Sin una luz de
+## lugar que lo explique no hay contraluz (el apagón, el monte de noche), y en la persecución Julián es
+## una silueta detrás de su linterna.
+func _buscar_persona(cam: Camera3D) -> void:
+	_mejor = null
+	_peso_mejor = 0.
+	# La que lo lleva puesto dejó de ser del mundo (pasó a ser la figura de la culpa): se le saca.
+	_ajena = is_instance_valid(_persona) and not _del_mundo(_persona)
+	var sigilo = j.get("persecucion")
+	if j.gente == null or not _hay_luz or (sigilo and sigilo.get("activa")):
+		return
+	var ojo := cam.global_position
+	var frente := -cam.global_basis.z
+	for n in j.gente.get_children():
+		if not (n is Node3D and n.visible):
+			continue
+		var hacia: Vector3 = n.global_position + Vector3.UP * 1.3 - ojo
+		var lejos := hacia.length()
+		if lejos > CONTRALUZ.y or lejos < .4 or frente.dot(hacia / lejos) < .55:
+			continue
+		var p := 1. - smoothstep(CONTRALUZ.x, CONTRALUZ.y, lejos)
+		if p > _peso_mejor and n.is_visible_in_tree() and _del_mundo(n):
+			_peso_mejor = p
+			_mejor = n
 
 
 func _desvestir_persona() -> void:

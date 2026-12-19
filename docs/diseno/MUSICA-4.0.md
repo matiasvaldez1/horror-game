@@ -7,7 +7,7 @@ Música para los momentos tensos de los días y para la persecución del sábado
 | Sintetizador y análisis | `herramientas/musica.mjs` |
 | Los WAV (9 bucles y 4 piezas) | `juego/musica/` |
 | Director | `juego/musica.gd` (nodo `j.musica`) |
-| Prueba | `juego/pruebas/prueba_musica.gd` |
+| Pruebas | `juego/pruebas/prueba_musica.gd` (el director y los niveles), `prueba_musica_persecucion.gd` (la persecución, tramo por tramo) y `prueba_musica_dias.gd` (los cinco días y los dos finales) |
 | Botonera del panel F1 | `juego/medicion/musica_dev.gd` |
 
 ```
@@ -280,13 +280,32 @@ La persecución, por tramo. Dentro de cada arena, quien llama es el sigilo, **en
 
 Un agarre a mitad de la persecución deja la música cortada: vuelve sola con el próximo cambio de estado de Julián, que es lo que pide la regla 4.
 
+### Cómo quedó conectada
+
+Los días, el sigilo, la capa de culpa y los finales ya hacen estas llamadas (cada una protegida con `if j.get("musica")`). Lo que cambió respecto de la propuesta de arriba:
+
+- **La persecución sigue a Julián en un solo lugar**: `persecucion._musicar()`, que se llama en cada cambio de estado. `sospecha`, `persigue` y `agarra` piden lo suyo; con su recorrido (`recorre`, `vuelve`) pide `recorre`; y mientras sigue su línea de tiempo (`guion`) pide lo que el guion de la arena dejó dicho con el verbo **`musica`** (`persecucion_arenas.gd`), siempre un rato después de lo que pasó:
+  - depósito: `sospecha` a los 2,6 s, después del golpe en la puerta y de «¡Abrí!»;
+  - sendero: `persigue` a los 7,2 s (Julián ya baja corriendo), `sospecha` a los 22 s (la duda en la bifurcación), `recorre` a los 34,5 s (camina) y `persigue` a los 203,8 s, después del sollozo;
+  - estación y tajamar: nada propio, entran con `recorre`.
+- **El tajamar es de ella.** Camila está en la pasarela desde que Nico entra a la arena y se queda hasta la captura, así que la música está vedada toda la arena: el `recorre` de Julián bajando no suena y la embestida final no pide `agarra` (no se oiría). La pieza `captura` se pide en la captura, espera a que el final levante la veda y entra unos cuatro segundos después (el respiro).
+- **Al que no corrió, la captura le llega sin pieza.** Si Nico se queda quieto después de la revelación, Julián lo baja desde el sendero y ella aparece en la pasarela en ese mismo momento: su veda y su silencio matan la pieza recién pedida. Queda el silencio. Es lo que pide la regla 1; si se prefiere la pieza también en ese camino, hay que pedirla en `finales.capturar()` cuando termine el silencio del campo.
+- **ENTREGARSE**: la pieza se pide cuando termina el plano del claro y ella queda atrás, y espera el silencio de la aparición (unos diez segundos desde que ella aparece) y el respiro. Para no vencer (regla 10) el plano tiene que durar más de unos dos segundos. Hoy dura quince, y con «Ayudar» apretado apenas aparece (al segundo y medio, más el cierre) queda en unos dos y medio: entra, con poco margen. Si se tocan `PIEZA_VENCE`, `RESPIRO` o el silencio de `culpa.aparecer()`, hay que volver a mirarlo.
+- **Con un solo `callar()` al salir de la campaña** (`dias.gd`): era el `sonido.tension("")` de la campaña anterior.
+
+Lo comprueban: `prueba_musica_persecucion` (una partida entera del corredor escuchada paso por paso: lo pedido es lo que hace Julián y se pide en el paso en que cambia, ninguna capa entra antes de su espera, con veda o silencio no suena nada, cada agarre se corta solo, la revelación corta en seco, el depósito suena a sospecha, el sendero entra persiguiendo, el tajamar calla y la captura trae su pieza; más Camila en el claro en plena bajada) y `prueba_musica_dias` (una campaña entera sin tocar nada, con lo que el guion dispara solo, y los dos finales con sus planos rodados). Lo que depende de lo que haga quien juega lo comprueba la prueba de cada día: `prueba_martes` (el hilo después del fijo), `prueba_miercoles` (las luces, la marquesina, el flash), `prueba_jueves` (el candado), `prueba_viernes` (las fotos, la Cámara 2), `prueba_sabado` (el apagón, el generador, la llamada, la revelación) y `prueba_culpa`, `prueba_nokio` y `prueba_finales` (las vedas).
+
+Ojo con las pruebas que corren con el reloj del juego (`j.tick`): el silencio del campo y los planos fijos de los finales corren con los cuadros de verdad. Una prueba que quiera oír la música después de un silencio tiene que mover también el campo (`j.sonido.campo.avanzar(j.sonido, j, dt)`) y, en los finales, los planos (`j.plano_final._process(dt)`, sin `ui.instantaneo`, que los saltea).
+
 ## Las capas viejas de `audio.gd`
 
-No se tocaron. Siguen ahí `TENSION` (`tension_drone`, `tension_pulso`, `tension_cuerdas`), `audio.tension(id, cuanto)`, `capa_activa()`, y los golpes `golpe_tension` y `latido_rapido` de `audio.cuerpo(id)`. Suenan por el bus **Ambiente** y las maneja la campaña anterior (`desvio.gd` y sus `desvio_*.gd`). Las dos músicas no se conocen: mientras conviven, un mismo momento llama a una o a la otra, nunca a las dos.
+Ya no están. Salieron `TENSION` (`tension_drone`, `tension_pulso`, `tension_cuerdas`), `audio.tension()`, `capa_activa()`, sus reproductores y los golpes `golpe_tension` y `latido_rapido`, con sus WAV de `juego/sonidos/`. Nada de la campaña nueva las usaba: quedaban dos `sonido.tension("")` en `dias.gd` (uno pasó a `musica.callar()` al salir de la campaña; el otro, al terminar un final, se fue: ahí suena la pieza del final) y tres golpes en el prototipo en gris, que ahora usa `golpe_seco`. `zumbido_tenso` y `tubos_tensos()` se quedan: son el tubo, no música.
 
-Cómo se reemplazan después (paquete `cierre`):
+En `herramientas/sonidos.mjs` los pasos que sintetizaban esos cinco sonidos siguen donde estaban y lo único que cambia es que `save()` no los escribe (`RETIRADOS`): borrarlos movía la semilla de todo lo que se sintetiza después. Regenerar con `node herramientas/sonidos.mjs` deja los demás WAV byte por byte como estaban, menos los tres del facón, que ya venían corridos desde antes (se agregaron sonidos arriba de ellos sin regenerarlos) y no se tocaron.
 
-| Hoy | Pasa a |
+Equivalencias, por si algo viejo vuelve a necesitarlas:
+
+| Antes | Ahora |
 |---|---|
 | `sonido.tension("tension_drone", x)` | `musica.tension(.25)` a `musica.tension(.5)` |
 | `sonido.tension("tension_pulso", x)` | `musica.tension(.5)` a `musica.tension(1)` |
@@ -294,11 +313,6 @@ Cómo se reemplazan después (paquete `cierre`):
 | `sonido.tension("")` | `musica.tension(0, segundos)` o `musica.callar(segundos)` |
 | `sonido.cuerpo("golpe_tension")` | nada: en la 4.0 no hay golpes de música |
 | `sonido.cuerpo("latido_rapido")` | `musica.tension(1)` (el latido es su última capa) |
-
-1. Cambiar las dos llamadas que ya tiene `dias.gd` en `t3/4.0` (`j.sonido.tension("")`) por `j.musica.callar(segundos)`.
-2. Borrar de `audio.gd`: `TENSION`, `_capas`, `_capa_meta`, el tramo de `build()` y de `_process()` que las mueve, `tension()` y `capa_activa()`; y sus ids de `GAIN` y de `canal_de()`. `zumbido_tenso` y `tubos_tensos()` se quedan: son el tubo, no música.
-3. Borrar los WAV `tension_drone`, `tension_pulso`, `tension_cuerdas`, `golpe_tension` y `latido_rapido`, y sus bloques de `herramientas/sonidos.mjs`.
-4. `prueba_desvio_tension` ya está en la lista de pruebas que se van con la trama.
 
 ## Ganchos en archivos que ya existían
 
@@ -356,7 +370,7 @@ Comprobado con números (el análisis de `musica.mjs` y `prueba_musica`):
 - **El corte en seco.** Se midió que no deja clic (ver arriba), con el controlador de audio de las pruebas, que mezcla de a 23 ms. Con el de verdad los bloques son más cortos y la rampa llega antes; no se oyó.
 - **El corte del agarre.** Capturando el bus, calla entre 2,15 y 2,25 s de audio después del pedido y sin clic, y las dos ramas (llega al final de una nota, no llega) tienen prueba con un reloj puesto a mano. Lo que no se midió con el controlador de audio de verdad es cuántos milisegundos antes de la semicorchea siguiente termina la rampa: la cuenta da entre 5 y 33 a 60 cuadros por segundo.
 - **Los fundidos rápidos.** El volumen de cada capa se actualiza una vez por cuadro, sin rampa. En los fundidos de segundos el escalón es de menos del 1 % y en la captura no aparece; en la subida del agarre (0,08 s) son escalones del 20 %, sobre percusión. La bajada bajo la voz ya no pasa por ahí: baja la fuente, con rampa.
-- **La persecución entera.** No existe todavía: la tabla de arriba es una propuesta. Los tiempos (0,7 s de retardo, 4 s de bajada) hay que ajustarlos jugando.
+- **La persecución entera, al oído.** Ya existe y está conectada (ver «Cómo quedó conectada»), y las pruebas comprueban qué se pide y cuándo entra cada capa. Nadie la jugó escuchando: los tiempos (0,7 s de retardo, 4 s de bajada) y los cuatro momentos que pide el guion de las arenas hay que ajustarlos jugando.
 - **El presupuesto de rendimiento** con ventana no se corrió para esta rama. El nodo no dibuja nada y carga 11 MB de bucles al armar el mundo.
 
 ## Tamaño

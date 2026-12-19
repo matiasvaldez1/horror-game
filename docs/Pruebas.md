@@ -18,6 +18,8 @@ python3 herramientas/verificar_demo.py --paralelo 6 --solo prueba_martes prueba_
 | `prueba_dias_guardado` | Guardar, retomar y saltar al mismo punto dan lo mismo, en cada día. |
 | `prueba_sustos` | Las dos capas (lo real y la culpa) nunca caen en el mismo minuto, sobre un recorrido de los cinco días. |
 | `prueba_dias_dev_<día>` | Cada fila del panel F1 abre con objetivo y con Nico sobre piso. |
+| `prueba_musica`, `prueba_musica_persecucion`, `prueba_musica_dias` | El director de la música y sus niveles; la persecución escuchada paso por paso (lo pedido es lo que hace Julián, nada entra antes, la revelación corta en seco, la captura trae su pieza); y los cinco días y los dos finales con lo que el guion dispara solo. |
+| `prueba_aspecto`, `prueba_equipo` | La capa de aspecto (looks, perfil del equipo, capas de dibujo propias, la figura de la culpa sin tocar) y los ajustes según el hardware. |
 
 ## La batería en paralelo
 

@@ -28,7 +28,9 @@ const Escenas = preload("res://escenas_dev.gd")
 ## Topes por vista medidos en la Mac de desarrollo sin vsync. Holgados a propósito: atrapan regresiones
 ## grandes (una luz con sombra de más, geometría sin fundir), no ruido. [ms p95, llamadas de dibujo, peor cuadro ms]
 const PRESUPUESTO := {
-	"portada": [12.0, 1100, 40.0],
+	# 1.105 y no 1.100: la capa de aspecto son dos llamadas en toda vista (el velo y los conos de luz) y la
+	# portada ya estaba en 1.099.
+	"portada": [12.0, 1105, 40.0],
 	"shop": [10.0, 900, 40.0],
 	"gondolas": [10.0, 900, 40.0],
 	"playon": [10.0, 600, 40.0],

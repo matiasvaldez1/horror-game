@@ -63,6 +63,15 @@ El pueblo crece en cada tanda. Estas reglas mantienen el presupuesto (ningún cu
 10. **El monte del perímetro** ([caserio.gd](../juego/caserio.gd)) son dos MultiMesh por franja (copas con color por instancia y troncos), sin sombra ni cuerpos: más de mil árboles y matas en 20 llamadas de dibujo. Si se agrega monte, que sea otra franja de `MONTE`, no nodos por árbol.
 11. **Medir antes y después.** `medir_tirones.gd` en Alta y en Baja, y `medir_rendimiento.gd --presupuesto`. Un tirón nuevo que sólo aparece la primera vez es una variante sin precalentar: falta un mirador o un `g.precalentar`.
 
+## Resultados locales de la 4.0 con los extras (aspecto, equipo y música)
+
+Mac M4 Pro, con `caffeinate -d` y la ventana a la vista, el 19/12/2026, con otros procesos corriendo (carga entre 1,3 y 3,5): [extras_alta.csv](auditorias/4.0/extras_alta.csv) y [extras_baja.csv](auditorias/4.0/extras_baja.csv), con un cuadro de cada vista de la campaña en [auditorias/4.0/extras_vistas/](auditorias/4.0/extras_vistas/). Baja salió con código 0. Alta, con un solo exceso: `portada`, 1.101 llamadas de dibujo contra 1.100; el tope pasó a 1.105 (la capa de aspecto son dos llamadas en toda vista y la portada ya estaba en 1.099). No se corrió `medir_tirones.gd` ni se midió en Windows o en un equipo modesto.
+
+- **La capa de aspecto** suma entre 0 y 1 ms de p95 en Alta (casi 3 en `tarde_shop`, que sigue sin tope) y nada medible en Baja, donde no lleva velo ni conos. Tabla completa, por vista, en [ASPECTO-4.0.md](diseno/ASPECTO-4.0.md#costo-medido).
+- **Entradas de tramo.** La peor sigue siendo `sab_apagon/cruza` (41,8 ms en Alta, 43,8 en Baja; tope 50). Recién unida, la capa hacía pasar el tope a cuatro entradas (`mar_surtidor/armario`, 102,6 ms): el velo compilaba una variante por cada combinación de tipos de luz prendidos, porque en Compatibility hasta un material sin luz compila según qué luces tocan su malla, y al velo, que no se recorta, lo tocaban todas. Ahora sus mallas van en capas de dibujo que ninguna luz alumbra y quedó en 19,5 ms.
+- **Los ajustes según el equipo** no cuestan nada medible: deciden una vez y, con la resolución dinámica, miran un promedio por segundo.
+- **La música** no dibuja nada. Carga 11 MB de bucles al armar el mundo; la carga hasta el título pasó de 6,0 a 6,5 s entre la capa de aspecto y la música, sin separar cuánto es de cada una.
+
 ## Resultados locales de la 4.0 (cierre de «Ahora no»)
 
 Mac M4 Pro, enchufada, con `caffeinate -d`, la ventana a la vista y ningún otro Godot corriendo. Las cuatro corridas salieron con código 0: [cierre_alta.csv](auditorias/4.0/cierre_alta.csv), [cierre_baja.csv](auditorias/4.0/cierre_baja.csv), [cierre_tirones_alta.csv](auditorias/4.0/cierre_tirones_alta.csv) y [cierre_tirones_baja.csv](auditorias/4.0/cierre_tirones_baja.csv). Un cuadro de cada vista de la campaña, tal como se midió, está en [auditorias/4.0/cierre_vistas/](auditorias/4.0/cierre_vistas/). No se midió en Windows ni en un equipo modesto.
