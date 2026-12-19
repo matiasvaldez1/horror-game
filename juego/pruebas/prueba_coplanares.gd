@@ -183,6 +183,11 @@ func _pares() -> Array:
 						continue
 					if _mismo_material(ta[0], tb[0]) or (ta[0] is Label3D and tb[0] is Label3D):
 						continue
+					# Dos caras apenas inclinadas entre sí (el terreno del relieve contra una losa) pueden
+					# coincidir en la cuenta del plano y estar a diez centímetros donde se pisan: vale la
+					# separación de verdad, medida en el centro de la primera.
+					if absf(tb[4].dot((ta[1] + ta[2] + ta[3]) / 3.0) - tb[5]) >= TOLERANCIA:
+						continue
 					var area := _solape(ta, tb)
 					if area > AREA_MIN and not _tapada(ta, area) and not _tapada(tb, area):
 						pares.append([ta[0], tb[0], area, (ta[1] + ta[2] + ta[3]) / 3.0, absf(ta[5] - tb[5])])

@@ -373,6 +373,8 @@ func probar():
 		"%d mallas, %d luces, %d con sombra" % [dibujos, luces, con_sombra]
 	)
 	ver(cuenta.triangulos < 12000, "terreno de %d triángulos" % cuenta.triangulos)
+	d.detener()
+	await j.apagar_audio_de_prueba()
 	borrar_temporales()
 	print("RELIEVE | errores=", fallos)
 	quit(1 if fallos else 0)
