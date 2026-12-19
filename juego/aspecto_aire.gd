@@ -1,27 +1,35 @@
 extends Node3D
 ## El aire de la capa de aspecto: lo que hay entre la cámara y las cosas.
 ##   - Velo: un cuadrilátero de pantalla completa que lee la profundidad. Oscurece los rincones y el
-##     contacto de las cosas con el piso (oclusión de ocho muestras con giro en trama de 4x4), tiende una
-##     bruma baja sobre el campo y la ruta de noche, y oscurece el fondo cuando Nico mira de cerca lo que
-##     tiene en la mano. Una sola pasada con alfa premultiplicado: no lee el color, así que la lluvia, los
-##     vidrios y los carteles se dibujan como siempre.
+##     contacto de las cosas con el piso (oclusión de pares de muestras opuestas, en dos escalas),
+##     ensucia lo que tiene cerca (manchones, chorreaduras, la franja del zócalo y la de abajo del
+##     cielorraso, por posición de mundo), tiende una bruma baja sobre el campo de noche y polvo dorado
+##     con sol bajo, y baja el fondo cuando Nico mira de cerca lo que tiene en la mano. Una sola pasada
+##     con alfa premultiplicado: no lee el color, así que la lluvia, los vidrios y los carteles se
+##     dibujan como siempre.
 ##   - Conos: el aire iluminado debajo de cada farol de afuera, en una MultiMesh aditiva que sigue la
 ##     energía y el color de su luz. Con lluvia se cargan y se ve caer el agua adentro.
 ##   - Bichos: motas que giran alrededor de los faroles prendidos en las noches secas, y polvo lento bajo
 ##     los tubos del shop. Otra MultiMesh, animada en el sombreador.
-##   - Recorte: un foco corto detrás de lo que se mira de cerca.
+##   - Recorte: lo que Nico tiene en la mano lleva encima una pasada aditiva (`material_overlay`) con una
+##     luz principal de costado y un canto encendido del lado contrario. No es una luz: no alumbra el
+##     brazo ni el mostrador y no le pide a ningún material una variante nueva.
 ##   - Contraluz: un foco detrás y al costado de la persona que Nico tiene enfrente, del color contrario
-##     al del lugar. Solo alumbra a la gente (capa CAPA_GENTE): les marca el canto del hombro y de la cara.
-## Todo cuelga de este nodo. Con la calidad Baja no se dibuja nada.
+##     al del lugar. Solo alumbra a la gente (capa CAPA_GENTE): les roza el hombro, el pelo y el flanco.
+## Todo cuelga de este nodo. Con la calidad Baja no hay velo, conos ni bichos; el recorte y el contraluz
+## quedan, que no cuestan una pasada.
 
 const VELO := """shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform sampler2D hondura : hint_depth_texture, filter_nearest, repeat_disable;
-uniform sampler2D manto : filter_linear, repeat_enable;
+uniform sampler2D manto : filter_linear_mipmap, repeat_enable;
 uniform vec2 vista_px = vec2(576.0, 324.0);
 uniform float oclusion = 0.0;
 uniform float radio = 0.5;
-uniform int pares = 16;
+uniform int pares = 8;
+uniform float mugre = 0.0;
+// Altura del piso y del cielorraso donde está la cámara, y cuánto de adentro tiene el lugar.
+uniform vec3 cuarto = vec3(0.0, 1000.0, 0.0);
 uniform float bruma = 0.0;
 uniform vec3 color_bruma : source_color = vec3(0.1, 0.14, 0.17);
 uniform float espesor = 0.5;
@@ -29,6 +37,9 @@ uniform vec2 deriva = vec2(0.0);
 uniform vec4 claro = vec4(0.0, -8.0, 16.0, 44.0);
 uniform float foco = 0.0;
 uniform vec2 foco_desde = vec2(0.8, 1.7);
+// Dónde está, en el espacio de la cámara, lo que se mira de cerca (w: cuánto pesa la caída radial).
+uniform vec4 foco_en = vec4(0.0, 0.0, -0.6, 0.0);
+uniform float ver = 0.0;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
@@ -38,35 +49,42 @@ void vertex() {
 	}
 }
 
-vec3 punto(vec2 uv, mat4 inversa) {
-	vec4 v = inversa * vec4(vec3(uv, texture(hondura, uv).r) * 2.0 - 1.0, 1.0);
-	return v.xyz / v.w;
+// Posición en el espacio de la cámara: la profundidad hecha distancia y el rayo del píxel, sin
+// multiplicar una matriz por muestra. k = (1/P00, 1/P11, P22, P32).
+vec3 punto(vec2 uv, vec4 k) {
+	float z = k.w / (textureLod(hondura, uv, 0.0).r * 2.0 - 1.0 + k.z);
+	return vec3((uv * 2.0 - 1.0) * k.xy * z, -z);
 }
 
 void fragment() {
 	vec2 uv = SCREEN_UV;
-	vec2 tx = 1.0 / VIEWPORT_SIZE;
-	vec3 p = punto(uv, INV_PROJECTION_MATRIX);
+	vec4 k = vec4(1.0 / PROJECTION_MATRIX[0][0], 1.0 / PROJECTION_MATRIX[1][1], PROJECTION_MATRIX[2][2], PROJECTION_MATRIX[3][2]);
+	vec3 p = punto(uv, k);
 	float lejos = -p.z;
 	float sombra = 0.0;
 	if (oclusion > 0.0 && lejos < 30.0) {
 		// Pares de muestras opuestas. Sobre un plano, visto con el ángulo que sea, las dos mitades de
 		// un par se cancelan: no hace falta la normal y una pared lisa nunca se ensucia sola. Lo que
 		// queda es lo que se cierra sobre el punto: un rincón, un zócalo, el pie de una cosa.
-		// Dos escalas intercaladas: la corta marca el contacto y la larga, el rincón del cuarto, el
-		// alero y lo que queda debajo de un mueble (la luz de relleno que ahí no llega).
+		// Dos escalas: dos pares cortos en diagonal marcan el contacto, y el resto, largos y repartidos
+		// en abanico, el rincón del cuarto, el alero y lo que queda debajo de un mueble (la luz de
+		// relleno que ahí no llega).
 		vec3 v = -normalize(p);
-		float escala = PROJECTION_MATRIX[1][1] * 0.5 / lejos;
+		float escala = abs(PROJECTION_MATRIX[1][1]) * 0.5 / lejos;
 		float corta = 0.0;
 		float larga = 0.0;
-		for (int i = 0; i < pares; i++) {
-			bool ancho = (i & 1) == 1;
-			float metros = ancho ? radio * 3.4 : radio;
+		float largos = float(pares - 2);
+		for (int i = 0; i < 16; i++) {
+			if (i >= pares) {
+				break;
+			}
+			bool ancho = i >= 2;
+			float metros = ancho ? radio * 2.7 : radio;
 			float r = min(metros * escala, ancho ? 0.2 : 0.11);
-			float a = (float(i / 2) + (ancho ? 0.75 : 0.25)) * 6.2831853 / float(pares);
+			float a = ancho ? (float(i - 2) + 0.5) * 3.14159265 / largos : (float(i) + 0.5) * 1.5707963;
 			vec2 o = vec2(cos(a) * VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, sin(a)) * r;
-			vec3 qa = punto(uv + o, INV_PROJECTION_MATRIX) - p;
-			vec3 qb = punto(uv - o, INV_PROJECTION_MATRIX) - p;
+			vec3 qa = punto(uv + o, k) - p;
+			vec3 qb = punto(uv - o, k) - p;
 			float la = dot(qa, qa);
 			float lb = dot(qb, qb);
 			float ca = dot(qa, v) * inversesqrt(la + 0.000001);
@@ -80,33 +98,72 @@ void fragment() {
 			corta += ancho ? 0.0 : cierra;
 			larga += ancho ? cierra : 0.0;
 		}
-		float medio = float(pares) * 0.5;
-		sombra = clamp((corta * 1.2 + larga * 0.95) / medio * oclusion, 0.0, 0.66) * (1.0 - smoothstep(14.0, 30.0, lejos));
+		sombra = clamp((corta * 0.95 + larga * 1.05 / largos) * oclusion, 0.0, 0.62) * (1.0 - smoothstep(14.0, 30.0, lejos));
+	}
+	vec3 ojo = INV_VIEW_MATRIX[3].xyz;
+	vec3 mundo = (INV_VIEW_MATRIX * vec4(p, 1.0)).xyz;
+	float sucio = 0.0;
+	if (mugre > 0.0 && lejos < 34.0) {
+		// Mugre sin tocar los materiales: se muestrea el manto con la posición de mundo, así queda
+		// pegada a las paredes y al piso aunque la cámara se mueva.
+		vec2 donde = mundo.xz * 0.11 + mundo.y * vec2(0.37, 0.23);
+		float mancha = smoothstep(0.35, 0.8, texture(manto, donde).r);
+		float fina = smoothstep(0.4, 0.9, texture(manto, donde * 5.3 + 0.31).r) * (1.0 - smoothstep(7.0, 15.0, lejos));
+		sucio = mancha * 0.085 + fina * 0.055;
+		if (lejos < 13.0) {
+			// Chorreaduras, solo en lo que está parado. La normal sale de la profundidad y de lejos
+			// no es de fiar: por eso van solo cerca.
+			vec3 n = normalize(cross(dFdx(p), dFdy(p)));
+			float pared = 1.0 - smoothstep(0.3, 0.6, abs((INV_VIEW_MATRIX * vec4(n, 0.0)).y));
+			float chorreo = smoothstep(0.58, 0.9, texture(manto, vec2((mundo.x + mundo.z) * 0.9, mundo.y * 0.045)).r);
+			sucio += pared * chorreo * 0.09 * (1.0 - smoothstep(9.0, 13.0, lejos));
+		}
+		// El zócalo: lo que salpica el trapo y la lluvia contra la base de cualquier cosa parada. El
+		// piso mismo queda afuera por su altura, sin preguntarle la normal. Afuera va apenas: el pasto
+		// y los yuyos del borde del playón quedarían hechos bultos negros.
+		float alto = mundo.y - cuarto.x;
+		sucio += smoothstep(0.012, 0.05, alto) * exp(-max(alto, 0.0) / mix(0.1, 0.2, mancha)) * mix(0.13, 0.34, cuarto.z);
+		// Bajo el cielorraso la luz de los tubos no llega: la pared se cierra hacia arriba.
+		float arriba = smoothstep(cuarto.y - 0.75, cuarto.y - 0.06, mundo.y) * (1.0 - smoothstep(cuarto.y - 0.05, cuarto.y - 0.015, mundo.y));
+		sucio += cuarto.z * arriba * 0.24;
+		// Lo que se tiene en la mano no se ensucia.
+		sucio *= mugre * smoothstep(0.85, 1.25, lejos) * (1.0 - smoothstep(22.0, 34.0, lejos));
 	}
 	float velo = 0.0;
 	if (bruma > 0.0) {
 		// Niebla que se apoya en el suelo: la densidad cae con la altura y se integra a lo largo del
-		// rayo. Queda en bancos, a la altura de la rodilla: de pie se mira por encima y se la ve
-		// juntarse al fondo, contra el pie de los árboles y de las casas.
-		vec3 ojo = INV_VIEW_MATRIX[3].xyz;
-		vec3 mundo = (INV_VIEW_MATRIX * vec4(p, 1.0)).xyz;
+		// rayo. Queda en bancos bajos: de pie se mira por encima y se la ve juntarse contra el pie de
+		// los postes, de los árboles y de las casas.
 		float tramo = min(length(p), 120.0);
 		vec3 rumbo = normalize(mundo - ojo);
 		float y0 = max(ojo.y, 0.0) / espesor;
 		float y1 = max(ojo.y + rumbo.y * tramo, 0.0) / espesor;
 		float dy = y1 - y0;
 		float medio = abs(dy) > 0.02 ? (exp(-y0) - exp(-y1)) / dy : exp(-y0);
-		vec2 donde = (ojo + rumbo * min(tramo, 60.0)).xz;
-		float banco = smoothstep(0.3, 0.75, texture(manto, donde * 0.009 + deriva).r);
+		vec2 lugar = (ojo + rumbo * min(tramo, 60.0)).xz;
+		// Dos tamaños de banco: lenguas de decenas de metros y jirones de unos pocos.
+		float banco = smoothstep(0.3, 0.75, texture(manto, lugar * 0.009 + deriva).r);
+		banco *= 0.55 + 0.9 * texture(manto, lugar * 0.041 - deriva * 2.3).r;
 		// Bajo las luces de la estación el piso está tibio y no junta niebla: empieza en la banquina.
-		float campo = smoothstep(claro.z, claro.w, length(donde - claro.xy));
-		velo = min(1.0 - exp(-bruma * campo * tramo * medio * (0.12 + 1.7 * banco)), 0.5);
+		float campo = smoothstep(claro.z, claro.w, length(lugar - claro.xy));
+		velo = min(1.0 - exp(-bruma * campo * tramo * medio * (0.14 + 1.9 * banco)), 0.56);
 	}
-	// Mirando lo que se tiene en la mano, o con alguien enfrente: lo que queda detrás se apaga.
+	// Mirando lo que se tiene en la mano, o en una charla: lo que queda detrás se apaga. Con un objeto
+	// la baja es menor alrededor de él y mayor hacia los bordes del cuadro.
 	float fondo = foco * smoothstep(foco_desde.x, foco_desde.y, lejos);
-	float pasa = (1.0 - sombra) * (1.0 - velo) * (1.0 - fondo);
+	if (foco_en.w > 0.0) {
+		vec4 c = PROJECTION_MATRIX * vec4(foco_en.xyz, 1.0);
+		vec2 d = (uv - (c.xy / c.w * 0.5 + 0.5)) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
+		fondo *= mix(1.0, mix(0.5, 1.2, smoothstep(0.08, 0.72, length(d))), foco_en.w);
+	}
+	float pasa = (1.0 - sombra) * (1.0 - sucio) * (1.0 - velo) * (1.0 - fondo);
 	ALBEDO = color_bruma * velo * (1.0 - fondo);
 	ALPHA = 1.0 - pasa;
+	if (ver > 0.5) {
+		// Para revisar: solo lo que el velo le saca a la imagen, en gris.
+		ALBEDO = vec3(pasa);
+		ALPHA = 1.0;
+	}
 }"""
 
 const CONO := """shader_type spatial;
@@ -121,9 +178,9 @@ void vertex() {
 void fragment() {
 	// De la boca del farol al piso: la luz se abre y se pierde.
 	float baja = clamp(UV.y * 2.0, 0.0, 1.0);
-	float caida = pow(1.0 - baja, 1.7) * 0.92 + 0.08;
+	float caida = pow(1.0 - baja, 1.6);
 	// Solo se dibuja la cara de atrás: un borde de canto atraviesa poco aire.
-	float espesor = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 1.5);
+	float espesor = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 2.6);
 	float cerca = smoothstep(0.5, 3.0, length(VERTEX));
 	float lejos = exp(-length(VERTEX) * 0.022);
 	// El agua que cae cruza la luz: vetas que bajan rápido, sobre un vaho que apenas se mueve.
@@ -145,27 +202,59 @@ void vertex() {
 	vec3 centro = MODEL_MATRIX[3].xyz + orbita;
 	float lado = INSTANCE_CUSTOM.a;
 	vec4 en_vista = VIEW_MATRIX * vec4(centro, 1.0);
-	en_vista.xy += VERTEX.xy * lado;
+	float lejos = max(-en_vista.z, 0.05);
+	// Nunca menos de dos píxeles y medio de la vista: una mota de un píxel se lee como un píxel
+	// muerto. Lo que crece de más lo paga en brillo.
+	float px = lado * abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * 0.5 / lejos;
+	float crece = max(2.5 / max(px, 0.001), 1.0);
+	en_vista.xy += VERTEX.xy * lado * crece;
 	POSITION = PROJECTION_MATRIX * en_vista;
-	// Titila con el aleteo y se pierde al alejarse de la lámpara.
+	// Titila con el aleteo y se pierde al alejarse de la lámpara y de la cámara.
 	brillo = (1.15 - 0.5 * length(orbita) / max(r, 0.001)) * (0.6 + 0.4 * sin(t * 23.0));
-	brillo *= smoothstep(34.0, 20.0, -en_vista.z) * vuelo;
+	brillo *= smoothstep(15.0, 7.0, lejos) * vuelo / crece;
 }
 void fragment() {
-	vec2 d = UV - 0.5;
-	ALBEDO = COLOR.rgb * brillo * smoothstep(0.5, 0.15, length(d));
+	float d = 1.0 - smoothstep(0.0, 0.5, length(UV - 0.5));
+	ALBEDO = COLOR.rgb * brillo * d * d;
+}"""
+
+## Lo que lleva encima lo que Nico tiene en la mano: una luz principal de costado y un canto encendido
+## del lado contrario, sumados sobre su material. `llave` es de dónde viene la luz, en el espacio de la cámara.
+const BORDE := """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform vec3 color_canto : source_color = vec3(1.0, 0.82, 0.63);
+uniform vec3 color_llave : source_color = vec3(0.9, 1.0, 0.95);
+uniform float fuerza = 0.0;
+uniform vec3 llave = vec3(-0.55, 0.6, 0.55);
+void fragment() {
+	// La normal que mira a la cámara, esté como esté armada la malla (hay piezas torneadas al revés).
+	vec3 v = normalize(VIEW);
+	vec3 n = normalize(NORMAL);
+	n = dot(n, v) < 0.0 ? -n : n;
+	float rasante = 1.0 - dot(n, v);
+	// El canto: lo que mira de costado, arriba y del lado contrario a la luz principal.
+	vec3 atras = normalize(vec3(-llave.x, 0.45, -0.3));
+	float canto = pow(rasante, 2.2) * smoothstep(-0.2, 0.6, dot(n, atras));
+	float lleno = pow(max(dot(n, normalize(llave)), 0.0), 1.5);
+	ALBEDO = (color_canto * canto * 0.62 + color_llave * lleno * 0.14) * fuerza;
 }"""
 
 ## Faroles de afuera con cono: más altos que esto.
 const ALTO_FAROL := 1.9
-## Cada cuánto se copian la energía y el color de las luces a los conos.
+## Cada cuánto se copian la energía y el color de las luces a los conos, y se mide el cuarto.
 const SEGUIR := .2
 const BICHOS_POR_FAROL := 9
 ## Capa de render que se le suma a las mallas de la gente para que el contraluz no toque nada más.
 const CAPA_GENTE := 9
 ## Hasta qué distancia de la cámara una persona recibe contraluz, y desde dónde empieza a perderlo.
-const CONTRALUZ := Vector2(2.6, 4.2)
+const CONTRALUZ := Vector2(3.5, 6.)
 const POLVO_POR_TUBO := 7
+## El alumbrado de la calle es de sodio: los conos de las luces cálidas tiran a este color.
+const SODIO := Color(1., .6, .22)
+## Cuánto del recorte queda con algo en la mano sin mirarlo de cerca.
+const RECORTE_EN_MANO := .34
+## De dónde viene la luz principal del recorte si no hay una lámpara cerca (espacio de la cámara).
+const LLAVE := Vector3(-.55, .6, .55)
 
 var j
 var velo := MeshInstance3D.new()
@@ -174,21 +263,33 @@ var conos := MultiMeshInstance3D.new()
 var mat_cono := ShaderMaterial.new()
 var bichos := MultiMeshInstance3D.new()
 var mat_bicho := ShaderMaterial.new()
-var recorte := SpotLight3D.new()
+var mat_borde := ShaderMaterial.new()
 var contraluz := SpotLight3D.new()
 ## Cada fuente de aire iluminado: su nodo, su luz, su cono y sus motas.
 var _faroles: Array[Dictionary] = []
+## Las lámparas fijas del mundo: la más cercana a la cámara da el rumbo de la luz principal del recorte.
+var _lamparas: Array[Light3D] = []
 var _t := 0.
 var _deriva := Vector2.ZERO
 var _foco := 0.
+## Dónde está en la pantalla (0 a 1) lo que se mira de cerca: ahí centra el revelado su desenfoque.
+var foco_uv := Vector2(.5, .5)
+var _recorte := 0.
+var _marcado: Node3D
+var _t_vestir := 0.
+var _llave_mundo := Vector3.ZERO
+var _color_llave := Color(.92, 1., .96)
+var _charla := 0.
 var _persona: Node3D
 var _fuerza_persona := 0.
 var _t_marca := 0.
-## Distancia a la persona iluminada por la fuerza de su contraluz: de ahí para atrás el fondo baja.
-var _fondo_persona := 0.
+var _piso := 0.
+var _techo := 1000.
+var _techo_visto := 1000.
 var activo := true
 ## Fuerzas de la calidad vigente (0 las apaga).
 var fuerza_oclusion := 1.
+var fuerza_mugre := 1.
 var fuerza_bruma := 1.
 
 
@@ -198,23 +299,22 @@ func montar(juego) -> void:
 	var manto := _manto()
 	_armar_velo(manto)
 	_armar_faroles(manto)
-	recorte.name = "Recorte"
-	recorte.spot_range = 1.3
-	recorte.spot_angle = 48.
-	recorte.spot_attenuation = 1.1
+	mat_borde.shader = Shader.new()
+	mat_borde.shader.code = BORDE
 	contraluz.name = "Contraluz"
-	contraluz.spot_range = 3.2
-	contraluz.spot_angle = 36.
-	contraluz.spot_attenuation = .8
+	contraluz.spot_range = 4.4
+	contraluz.spot_angle = 50.
+	contraluz.spot_attenuation = .7
 	contraluz.light_cull_mask = 1 << (CAPA_GENTE - 1)
-	for foco in [recorte, contraluz]:
-		foco.light_energy = 0.
-		foco.light_specular = .2
-		foco.shadow_enabled = false
-		foco.visible = false
-		foco.set_meta("sombra", false)
-		add_child(foco)
-	for m in [mat_velo, mat_cono, mat_bicho]:
+	contraluz.light_energy = 0.
+	contraluz.light_specular = .2
+	contraluz.shadow_enabled = false
+	contraluz.visible = false
+	contraluz.set_meta("sombra", false)
+	add_child(contraluz)
+	for l in j.mundo.find_children("*", "OmniLight3D", true, false):
+		_lamparas.append(l)
+	for m in [mat_velo, mat_borde]:
 		j.g.precalentar(m)
 
 
@@ -245,7 +345,7 @@ func _armar_faroles(manto: Texture2D) -> void:
 			for f in focos:
 				if f.global_position.distance_to(boca) < foco.global_position.distance_to(boca):
 					foco = f
-			afuera.append([n, foco, boca, boca.y, boca.y * .6, Vector3.DOWN, .55])
+			afuera.append([n, foco, boca, boca.y, boca.y * .6, Vector3.DOWN, .9])
 	for raiz in [j.playa, j.afueras]:
 		if raiz == null:
 			continue
@@ -263,7 +363,7 @@ func _armar_faroles(manto: Texture2D) -> void:
 				eje = -n.global_basis.z
 				alto = minf(n.spot_range, alto / maxf(-eje.y, .25))
 				ancho = alto * tan(deg_to_rad(minf(n.spot_angle, 50.))) * .8
-			afuera.append([n, n, p, alto, ancho, eje, 1. if p.y > 3.5 else .6])
+			afuera.append([n, n, p, alto, ancho, eje, 1. if p.y > 3.5 else .7])
 	var adentro: Array = []
 	for par in j.edificio.tubos_shop:
 		adentro.append(par.foco)
@@ -293,15 +393,19 @@ func _armar_faroles(manto: Texture2D) -> void:
 	mb.instance_count = afuera.size() * BICHOS_POR_FAROL + adentro.size() * POLVO_POR_TUBO
 	mat_bicho.shader = Shader.new()
 	mat_bicho.shader.code = BICHO
+	# Las cajas que encierran todo lo que se dibuja: fuera del cuadro, la MultiMesh entera se saltea.
+	var caja_conos := AABB()
+	var caja_bichos := AABB()
 	var k := 0
 	for i in afuera.size():
 		var f: Array = afuera[i]
 		var p: Vector3 = f[2]
 		var base := Basis.IDENTITY if f[5].is_equal_approx(Vector3.DOWN) else Basis(Quaternion(Vector3.DOWN, f[5]))
-		mm.set_instance_transform(
-			i, Transform3D(base * Basis.from_scale(Vector3(f[4], f[3], f[4])), p + base * Vector3.DOWN * f[3] * .5)
-		)
+		var t := Transform3D(base * Basis.from_scale(Vector3(f[4], f[3], f[4])), p + base * Vector3.DOWN * f[3] * .5)
+		mm.set_instance_transform(i, t)
 		mm.set_instance_color(i, Color.BLACK)
+		var c: AABB = t * AABB(Vector3(-1, -.5, -1), Vector3(2, 1, 2))
+		caja_conos = c if i == 0 else caja_conos.merge(c)
 		_faroles.append({"nodo": f[0], "luz": f[1], "cono": i, "mota": k, "motas": BICHOS_POR_FAROL, "fuerza": f[6]})
 		for b in BICHOS_POR_FAROL:
 			mb.set_instance_transform(k, Transform3D(Basis.IDENTITY, p + Vector3.DOWN * .2))
@@ -312,6 +416,7 @@ func _armar_faroles(manto: Texture2D) -> void:
 			)
 			mb.set_instance_color(k, Color.BLACK)
 			k += 1
+		caja_bichos = _con_mota(caja_bichos, p + Vector3.DOWN * .2, i == 0)
 	for l in adentro:
 		_faroles.append({"nodo": l, "luz": l, "cono": -1, "mota": k, "motas": POLVO_POR_TUBO, "fuerza": 0.})
 		for b in POLVO_POR_TUBO:
@@ -319,74 +424,99 @@ func _armar_faroles(manto: Texture2D) -> void:
 			mb.set_instance_transform(k, Transform3D(Basis.IDENTITY, p))
 			mb.set_instance_custom_data(
 				k,
-				Color(azar.randf(), azar.randf_range(.35, .8), azar.randf_range(.035, .09), azar.randf_range(.01, .015))
+				Color(
+					azar.randf(), azar.randf_range(.35, .8), azar.randf_range(.035, .09), azar.randf_range(.012, .018)
+				)
 			)
 			mb.set_instance_color(k, Color.BLACK)
+			caja_bichos = _con_mota(caja_bichos, p, k == 0)
 			k += 1
 	conos.name = "Conos"
 	conos.multimesh = mm
 	conos.material_override = mat_cono
 	conos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	conos.extra_cull_margin = 16384.
+	conos.custom_aabb = caja_conos
+	conos.visible = false
 	add_child(conos)
 	bichos.name = "Bichos"
 	bichos.multimesh = mb
 	bichos.material_override = mat_bicho
 	bichos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	bichos.extra_cull_margin = 16384.
+	bichos.custom_aabb = caja_bichos
+	bichos.visible = false
 	add_child(bichos)
 	j.g.precalentar(mat_cono, cono)
 	j.g.precalentar(mat_bicho, mb.mesh)
 
 
-## Aplica la calidad: «bajo» apaga todo, «medio» deja la oclusión más corta.
+## Suma a `caja` el lugar de una mota con el radio de su vuelta.
+func _con_mota(caja: AABB, p: Vector3, primera: bool) -> AABB:
+	var c := AABB(p - Vector3.ONE * .9, Vector3.ONE * 1.8)
+	return c if primera else caja.merge(c)
+
+
+## Aplica la calidad: «bajo» saca el velo, los conos y las motas; «medio» deja la oclusión con la mitad
+## de las muestras. El recorte y el contraluz quedan siempre.
 func calidad(nivel: String) -> void:
 	activo = nivel != "bajo"
-	visible = activo
-	fuerza_oclusion = 1.
-	# Dieciséis pares de muestras en Alta y un solo anillo de ocho en Media.
-	mat_velo.set_shader_parameter("pares", 16 if nivel == "alto" else 8)
-	fuerza_bruma = 1.
+	velo.visible = activo
+	# Ocho pares de muestras en Alta (dos cortos y seis largos) y cuatro en Media (dos y dos).
+	mat_velo.set_shader_parameter("pares", 8 if nivel == "alto" else 4)
 	if not activo:
-		recorte.visible = false
-		contraluz.visible = false
+		conos.visible = false
+		bichos.visible = false
 
 
-## `m`: el momento que calcula aspecto.gd (noche, lluvia, adentro, mirando y los colores del aire).
+## `m`: el momento que calcula aspecto.gd (noche, lluvia, adentro, lo que hay en la mano y los colores).
 func paso(dt: float, m: Dictionary) -> void:
-	if not activo:
+	var cam: Camera3D = j.vista.get_camera_3d()
+	if cam == null:
 		return
-	var tam: Vector2i = j.vista.size
-	mat_velo.set_shader_parameter("vista_px", Vector2(tam))
-	mat_velo.set_shader_parameter("oclusion", fuerza_oclusion * lerpf(.8, 1., m.noche))
-	mat_velo.set_shader_parameter("radio", .55)
-	# La bruma es de la noche, de afuera, y se carga con la humedad. Con sol bajo y calle seca es polvo.
-	var afuera: float = 1. - m.adentro
-	var bruma: float = (
-		afuera * (m.noche * lerpf(.035, .07, m.humedad) + m.tarde * (1. - m.noche) * (1. - m.humedad) * .03)
-	)
-	mat_velo.set_shader_parameter("bruma", bruma * fuerza_bruma)
-	mat_velo.set_shader_parameter("color_bruma", m.color_bruma)
-	_deriva += Vector2(j.clima.viento.x, j.clima.viento.z) * dt * .0006
-	mat_velo.set_shader_parameter("deriva", _deriva)
 	_foco = move_toward(_foco, 1. if m.mirando else 0., dt * 3.5)
-	mat_cono.set_shader_parameter("carga", lerpf(.34, 1., m.humedad))
-	mat_cono.set_shader_parameter("lluvia", m.lluvia)
-	mat_bicho.set_shader_parameter("vuelo", 1.)
-	_recortar(m)
-	_contraluz(dt, m)
-	# El fondo baja mucho detrás de lo que se mira en la mano y apenas detrás de una persona.
-	if _foco > .01:
-		mat_velo.set_shader_parameter("foco", _foco * .4)
-		mat_velo.set_shader_parameter("foco_desde", Vector2(.8, 1.7))
-	else:
-		var lejos: float = _fondo_persona / maxf(_fuerza_persona, .01)
-		mat_velo.set_shader_parameter("foco", _fuerza_persona * .26 * m.noche)
-		mat_velo.set_shader_parameter("foco_desde", Vector2(lejos + .7, lejos + 3.5))
+	_charla = move_toward(_charla, 1. if m.charla else 0., dt * 1.6)
+	_recortar(dt, m, cam)
+	_contraluz(dt, m, cam)
 	_t -= dt
 	if _t <= 0.:
 		_t = SEGUIR
-		_seguir(m)
+		_medir_cuarto(m, cam)
+		if activo:
+			_seguir(m)
+	if not activo:
+		return
+	mat_velo.set_shader_parameter("vista_px", Vector2(j.vista.size))
+	mat_velo.set_shader_parameter("oclusion", fuerza_oclusion)
+	mat_velo.set_shader_parameter("mugre", fuerza_mugre)
+	mat_velo.set_shader_parameter("cuarto", Vector3(_piso, _techo, m.adentro))
+	# La bruma es de la noche, de afuera, y se carga con la humedad. Con sol bajo y calle seca es polvo:
+	# cuelga más alto y está en todos lados, no solo fuera de las luces de la estación.
+	var afuera: float = 1. - m.adentro
+	var niebla: float = m.noche * lerpf(.06, .11, m.humedad)
+	var polvo: float = m.tarde * (1. - m.noche) * (1. - m.humedad) * .034
+	var seco: float = polvo / maxf(niebla + polvo, .0001)
+	mat_velo.set_shader_parameter("bruma", afuera * (niebla + polvo) * fuerza_bruma)
+	mat_velo.set_shader_parameter("color_bruma", m.color_bruma)
+	mat_velo.set_shader_parameter("espesor", lerpf(.7, 2.6, seco))
+	mat_velo.set_shader_parameter("claro", Vector4(0., -8., lerpf(13., -2., seco), lerpf(34., -1., seco)))
+	_deriva += Vector2(j.clima.viento.x, j.clima.viento.z) * dt * .0006
+	mat_velo.set_shader_parameter("deriva", _deriva)
+	mat_cono.set_shader_parameter("carga", lerpf(.34, 1., m.humedad))
+	mat_cono.set_shader_parameter("lluvia", m.lluvia)
+	# El fondo baja detrás de lo que se mira en la mano y apenas, mientras dura la charla, detrás de
+	# quien habla. Que alguien pase cerca no le cambia el brillo al mundo.
+	if _foco > .01:
+		var en: Vector3 = cam.global_transform.affine_inverse() * _donde_mano(cam)
+		mat_velo.set_shader_parameter("foco", _foco * .22)
+		mat_velo.set_shader_parameter("foco_desde", Vector2(.8, 1.7))
+		mat_velo.set_shader_parameter("foco_en", Vector4(en.x, en.y, minf(en.z, -.2), 1.))
+	else:
+		var lejos := 2.
+		var charla = j.get("conversacion")
+		if charla and charla.actor != "" and j.gente.has_method("posicion"):
+			lejos = cam.global_position.distance_to(j.gente.posicion(charla.actor) + Vector3.UP * 1.35)
+		mat_velo.set_shader_parameter("foco", _charla * .12 * m.noche)
+		mat_velo.set_shader_parameter("foco_desde", Vector2(lejos + .7, lejos + 3.5))
+		mat_velo.set_shader_parameter("foco_en", Vector4(0., 0., -1., 0.))
 
 
 ## Los conos y las motas copian a su luz: apagada, de día o cortada, no hay aire que alumbrar.
@@ -395,7 +525,10 @@ func _seguir(m: Dictionary) -> void:
 	var mb := bichos.multimesh
 	# De día el cono no se ve; con lluvia fuerte los bichos se guardan.
 	var cono: float = m.noche * .15
-	var bicho: float = m.noche * (1. - smoothstep(.25, .7, m.lluvia)) * .9
+	var bicho: float = m.noche * (1. - smoothstep(.25, .7, m.lluvia)) * .42
+	var polvo: float = lerpf(.1, .2, m.noche)
+	var hay_cono := false
+	var hay_mota := false
 	for f in _faroles:
 		var l: Light3D = f.luz
 		var e := 0.
@@ -408,40 +541,120 @@ func _seguir(m: Dictionary) -> void:
 			e = minf(l.light_energy, 3.)
 		var c: Color = l.light_color if e > 0. else Color.BLACK
 		if f.cono >= 0:
+			# El sodio de la calle se despega del tubo frío de la marquesina.
+			var calida: Color = c.lerp(SODIO, .6) if c.r > c.b * 1.15 else c
 			var k: float = e * cono * f.fuerza
-			var tinte := Color(c.r * k, c.g * k, c.b * k)
+			var tinte := Color(calida.r * k, calida.g * k, calida.b * k)
+			hay_cono = hay_cono or k > .002
 			if not mm.get_instance_color(f.cono).is_equal_approx(tinte):
 				mm.set_instance_color(f.cono, tinte)
-		var b: float = e * (bicho if f.cono >= 0 else .45)
+		var b: float = e * (bicho if f.cono >= 0 else polvo)
 		var mota := Color(c.r * b, c.g * b, c.b * b)
+		hay_mota = hay_mota or b > .002
 		if not mb.get_instance_color(f.mota).is_equal_approx(mota):
 			for i in f.motas:
 				mb.set_instance_color(f.mota + i, mota)
+	# Sin nada que sumar no se dibujan: son dos llamadas menos de día y con las luces cortadas.
+	conos.visible = hay_cono
+	bichos.visible = hay_mota
 
 
-## Luz de recorte: detrás y arriba de lo que se mira, del color contrario al del lugar.
-func _recortar(m: Dictionary) -> void:
-	recorte.visible = _foco > .01
-	if not recorte.visible:
+## El piso y el cielorraso donde está parado Nico (para el zócalo y la franja de arriba) y la lámpara
+## más cercana (de ahí viene la luz principal del recorte).
+func _medir_cuarto(m: Dictionary, cam: Camera3D) -> void:
+	var ojo := cam.global_position
+	var espacio := cam.get_world_3d().direct_space_state
+	if espacio:
+		var abajo := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(ojo, ojo + Vector3.DOWN * 4., 1))
+		_piso = abajo.position.y if abajo else ojo.y - 1.65
+		var arriba := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(ojo, ojo + Vector3.UP * 7., 1))
+		var alto: float = arriba.position.y if arriba else 1000.
+		# Dos medidas iguales seguidas: el dintel de una puerta, al pasar, no cuenta.
+		if absf(alto - _techo_visto) < .05:
+			_techo = alto
+		_techo_visto = alto
+	var mejor: Light3D = null
+	var cerca := 9.
+	for l in _lamparas:
+		if not is_instance_valid(l) or l.light_energy < .3 or not l.is_visible_in_tree():
+			continue
+		var d := l.global_position.distance_to(ojo)
+		if d < cerca and d < l.omni_range:
+			cerca = d
+			mejor = l
+	if mejor:
+		_llave_mundo = (mejor.global_position - (ojo - cam.global_basis.z * .6)).normalized()
+		_color_llave = mejor.light_color.lerp(Color.WHITE, .35)
+	elif m.sol != Vector3.ZERO:
+		_llave_mundo = m.sol
+		_color_llave = Color(1., .93, .8)
+	else:
+		_llave_mundo = Vector3.ZERO
+		_color_llave = Color(.8, .9, 1.)
+
+
+## Dónde se dibuja lo que Nico tiene en la mano.
+func _donde_mano(cam: Camera3D) -> Vector3:
+	if not is_instance_valid(_marcado):
+		return cam.global_position - cam.global_basis.z * .6
+	var vista = _marcado.get_meta(&"vista_mano", null)
+	return vista.global_position if vista is Node3D and is_instance_valid(vista) else _marcado.global_position
+
+
+## Recorte: lo que está en la mano lleva la pasada de borde, entera al mirarlo de cerca y a un tercio
+## mientras se lo lleva. Se pone al agarrar y se saca al soltar.
+func _recortar(dt: float, m: Dictionary, cam: Camera3D) -> void:
+	var mano: Node3D = m.mano
+	if mano != _marcado:
+		_desvestir()
+		_marcado = mano
+		_recorte = 0.
+		_t_vestir = 0.
+	if _marcado == null:
 		return
-	var cam: Camera3D = j.vista.get_camera_3d()
-	if cam == null:
-		return
-	var lejos := .62
-	if j.objetos.mano:
-		lejos = cam.global_position.distance_to(j.objetos.mano.global_position) + .3
-	var objeto: Vector3 = cam.global_position - cam.global_basis.z * (lejos - .3)
-	recorte.look_at_from_position(cam.global_position + cam.global_basis * Vector3(-.34, .36, -lejos - .1), objeto)
-	recorte.light_color = m.color_recorte
-	recorte.light_energy = _foco * .5
+	_recorte = move_toward(_recorte, 1. if m.mirando else RECORTE_EN_MANO, dt * 3.)
+	# Un objeto puede armar piezas después de agarrado (la yerba, el agua): se vuelve a vestir.
+	_t_vestir -= dt
+	if _t_vestir <= 0.:
+		_t_vestir = .5
+		for n in _marcado.find_children("*", "MeshInstance3D", true, false):
+			if n.material_overlay == null and not _traslucida(n):
+				n.material_overlay = mat_borde
+	var llave: Vector3 = LLAVE
+	if _llave_mundo != Vector3.ZERO:
+		llave = cam.global_basis.inverse() * _llave_mundo
+		# Una lámpara justo encima o de frente aplana: se la corre a un costado.
+		if absf(llave.x) < .4:
+			llave.x = -.4 if llave.x <= 0. else .4
+		llave.z = maxf(llave.z, .15)
+	mat_borde.set_shader_parameter("llave", llave.normalized())
+	mat_borde.set_shader_parameter("fuerza", _recorte)
+	mat_borde.set_shader_parameter("color_canto", m.color_recorte)
+	mat_borde.set_shader_parameter("color_llave", _color_llave)
+	var en := cam.unproject_position(_donde_mano(cam)) / Vector2(j.vista.size)
+	foco_uv = en.clamp(Vector2(.15, .15), Vector2(.85, .85))
+
+
+func _desvestir() -> void:
+	if is_instance_valid(_marcado):
+		for n in _marcado.find_children("*", "MeshInstance3D", true, false):
+			if n.material_overlay == mat_borde:
+				n.material_overlay = null
+	_marcado = null
+
+
+func _traslucida(n: MeshInstance3D) -> bool:
+	if n.mesh == null or n.mesh.get_surface_count() == 0:
+		return true
+	var mat := n.get_active_material(0)
+	return mat is BaseMaterial3D and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 
 
 ## Contraluz: busca a quien Nico tiene enfrente y cerca, y le pone un foco atrás, alto y al costado.
-func _contraluz(dt: float, m: Dictionary) -> void:
-	var cam: Camera3D = j.vista.get_camera_3d()
+func _contraluz(dt: float, m: Dictionary, cam: Camera3D) -> void:
 	var mejor: Node3D = null
 	var peso := 0.
-	if cam and j.gente:
+	if j.gente:
 		var ojo := cam.global_position
 		for n in j.gente.get_children():
 			if not (n is Node3D and n.is_visible_in_tree()):
@@ -461,7 +674,6 @@ func _contraluz(dt: float, m: Dictionary) -> void:
 		_persona = mejor
 	_fuerza_persona = move_toward(_fuerza_persona, peso, dt * 2.5)
 	contraluz.visible = _fuerza_persona > .01 and is_instance_valid(_persona)
-	_fondo_persona = 0.
 	if not contraluz.visible:
 		if _fuerza_persona <= .01:
 			_persona = mejor
@@ -477,13 +689,12 @@ func _contraluz(dt: float, m: Dictionary) -> void:
 	var desde: Vector3 = cam.global_position - pecho
 	desde.y = 0.
 	desde = desde.normalized()
-	# De costado y apenas atrás: en un cuerpo de cajas, la luz de atrás no se ve; la de costado le
-	# prende un flanco y deja el otro en sombra.
-	var sitio: Vector3 = pecho - desde * .45 + desde.cross(Vector3.UP) * 1.7 + Vector3.UP * .55
-	contraluz.look_at_from_position(sitio, pecho)
+	# Atrás y a un costado, apuntando a la cadera: roza el hombro, el pelo y el canto de la cara, y
+	# baja por el flanco hasta las piernas. El frente queda con la luz del lugar.
+	var sitio: Vector3 = pecho - desde * 1.4 + desde.cross(Vector3.UP) * 1. + Vector3.UP * .75
+	contraluz.look_at_from_position(sitio, _persona.global_position + Vector3.UP * .95)
 	contraluz.light_color = m.color_recorte
-	contraluz.light_energy = _fuerza_persona * lerpf(.9, 2.2, m.noche)
-	_fondo_persona = _fuerza_persona * cam.global_position.distance_to(pecho)
+	contraluz.light_energy = _fuerza_persona * lerpf(1.2, 3.2, m.noche)
 
 
 func _manto() -> ImageTexture:
@@ -492,4 +703,5 @@ func _manto() -> ImageTexture:
 	r.frequency = .035
 	r.fractal_octaves = 3
 	var img := r.get_seamless_image(128, 128)
+	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)

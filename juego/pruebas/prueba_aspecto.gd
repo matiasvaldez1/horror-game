@@ -1,6 +1,7 @@
 extends SceneTree
 ## Capa de aspecto (aspecto.gd): se arma con el turno, los tres looks cambian el revelado y la resolución
-## de la vista, la calidad Baja apaga lo caro y el brillo de Ajustes sigue llegando a la imagen.
+## de la vista, la calidad Baja apaga lo caro y el brillo de Ajustes sigue llegando a la imagen. Lo que
+## se tiene en la mano lleva el recorte y la persona de enfrente, el contraluz, sin tocar el escenario.
 ## Ejecutar con --headless --script res://pruebas/prueba_aspecto.gd
 const Aspecto = preload("res://aspecto.gd")
 
@@ -56,15 +57,16 @@ func ejecutar():
 	verificar(a.filtro.mat.get_shader_parameter("imagen") == j.vista.get_texture(), "el revelado no lee la vista")
 	verificar(a.aire.conos.multimesh.instance_count >= 6, "conos de luz: %d" % a.aire.conos.multimesh.instance_count)
 	verificar(a.aire.bichos.multimesh.instance_count > 20, "motas: %d" % a.aire.bichos.multimesh.instance_count)
-	verificar(
-		not a.aire.recorte.shadow_enabled and not a.aire.contraluz.shadow_enabled, "un foco de la capa proyecta sombra"
-	)
-	verificar(
-		a.aire.find_children("*", "OmniLight3D", true, false).is_empty(), "la capa suma luces omni al tope global"
-	)
+	verificar(not a.aire.contraluz.shadow_enabled, "el foco de la capa proyecta sombra")
+	# Una sola luz propia, y con máscara: cualquier otra le pediría variantes nuevas a los materiales.
+	var propias: Array = a.aire.find_children("*", "Light3D", true, false)
+	verificar(propias == [a.aire.contraluz], "la capa suma luces: %s" % [propias])
+	verificar(a.aire.conos.custom_aabb.has_volume(), "los conos no tienen su caja de recorte")
+	verificar(a.aire.bichos.custom_aabb.has_volume(), "las motas no tienen su caja de recorte")
+	verificar("sampler2D dura" not in a.filtro.mat.shader.code, "el revelado volvió a tener dos muestreadores")
 
 	# Cada look: su camino del revelado y su resolución; la interfaz no cuelga de la vista.
-	var medidas := {"Sobrio": Vector2i(576, 324), "Cinta": Vector2i(480, 270), "Consola": Vector2i(384, 216)}
+	var medidas := {"Sobrio": Vector2i(576, 324), "Cinta": Vector2i(576, 324), "Consola": Vector2i(480, 270)}
 	j.ajustes.calidad("Alta")
 	for nombre in medidas:
 		j.ajustes.cambiar("aspecto", nombre)
@@ -91,7 +93,7 @@ func ejecutar():
 	verificar(is_equal_approx(puesto, grano * Aspecto.INTENSIDAD / 100.), "grano de fábrica: %.4f" % puesto)
 	j.ajustes.cambiar("filtro", 0)
 	a.elegir("Cinta")
-	for clave in ["grano", "vineta", "fuerza", "sangrado", "renglones", "tramado"]:
+	for clave in ["grano", "vineta", "fuerza", "sangrado", "tramado"]:
 		verificar(is_zero_approx(a.filtro.mat.get_shader_parameter(clave)), "intensidad 0 deja " + clave)
 	a.elegir("")
 	j.ajustes.cambiar("filtro", 100)
@@ -101,20 +103,27 @@ func ejecutar():
 	j.ajustes.cambiar("filtro", Aspecto.INTENSIDAD)
 	verificar(j.ajustes.cifras.filtro.text == "%d%%" % Aspecto.INTENSIDAD, "la barra no muestra su valor")
 
-	# La calidad: Baja apaga el aire y achica la vista sobre la del look.
+	# La calidad: Baja saca el velo, los conos y las motas, manda Sobrio por el camino corto y achica la
+	# vista sobre la del look, pero nunca por debajo de 216 de alto.
 	j.ajustes.calidad("Baja")
-	await cuadros(2)
-	verificar(not a.aire.visible and not a.aire.activo, "Baja dejó prendido el aire")
+	await create_timer(.5).timeout
+	verificar(not a.aire.activo and not a.aire.velo.visible, "Baja dejó prendido el velo")
+	verificar(not a.aire.conos.visible and not a.aire.bichos.visible, "Baja dejó prendidos los conos o las motas")
 	verificar(j.vista.size == Vector2i(432, 243), "Baja con Sobrio: vista de %s" % j.vista.size)
+	verificar(a.filtro.mat.get_shader_parameter("modo") == Aspecto.MODO_CORTO, "Baja con Sobrio sin el camino corto")
 	a.elegir("Consola")
-	verificar(j.vista.size == Vector2i(288, 162), "Baja con Consola: vista de %s" % j.vista.size)
+	verificar(j.vista.size == Vector2i(384, 216), "Baja con Consola: vista de %s" % j.vista.size)
+	verificar(
+		a.filtro.mat.get_shader_parameter("modo") == Aspecto.LOOKS.Consola.modo, "Baja le cambió el look a Consola"
+	)
 	a.elegir("")
 	j.ajustes.calidad("Media")
-	verificar(a.aire.visible and a.aire.mat_velo.get_shader_parameter("pares") == 8, "Media sin la oclusión corta")
+	verificar(a.aire.velo.visible and a.aire.mat_velo.get_shader_parameter("pares") == 4, "Media sin la oclusión corta")
 	j.ajustes.calidad("Alta")
 	await cuadros(2)
-	verificar(a.aire.visible and a.aire.mat_velo.get_shader_parameter("pares") == 16, "Alta sin la oclusión entera")
+	verificar(a.aire.velo.visible and a.aire.mat_velo.get_shader_parameter("pares") == 8, "Alta sin la oclusión entera")
 	verificar(j.vista.size == Vector2i(576, 324), "Alta con Sobrio: vista de %s" % j.vista.size)
+	verificar(a.filtro.mat.get_shader_parameter("modo") == 0, "Alta con Sobrio por el camino corto")
 
 	# El brillo y las líneas de TV de Ajustes llegan al revelado, que tapa el filtro de la pantalla.
 	j.ajustes.cambiar("brillo", 70)
@@ -128,7 +137,7 @@ func ejecutar():
 	await cuadros(2)
 	verificar(is_equal_approx(a.filtro.mat.get_shader_parameter("exponente"), 1.), "el brillo no volvió a neutro")
 
-	# El momento: de noche y afuera hay bruma; adentro, no. Mirar algo de cerca prende el recorte.
+	# El momento: de noche y afuera hay bruma; adentro, no. Lo que se tiene en la mano lleva el recorte.
 	j.nico.position = Vector3(-9, .02, -27)
 	await create_timer(1.2).timeout
 	verificar(a.aire.mat_velo.get_shader_parameter("bruma") > 0., "sin bruma en el campo de noche")
@@ -137,15 +146,34 @@ func ejecutar():
 	verificar(is_zero_approx(a.aire.mat_velo.get_shader_parameter("bruma")), "bruma adentro del shop")
 	var mate: RigidBody3D = j.mate.mate
 	mate.global_position = j.nico.cam.global_position + j.nico.cam.global_basis * Vector3(0, -.1, -.6)
+	var borde: ShaderMaterial = a.aire.mat_borde
+	var vestidas := func() -> int:
+		return (
+			mate
+			. find_children("*", "MeshInstance3D", true, false)
+			. filter(func(n): return n.material_overlay == borde)
+			. size()
+		)
+	verificar(vestidas.call() == 0, "el mate lleva el recorte sin estar en la mano")
 	j.objetos.agarrar(mate)
+	await create_timer(.8).timeout
+	verificar(vestidas.call() > 0, "agarrar no le pone el recorte a lo que está en la mano")
+	var en_mano: float = borde.get_shader_parameter("fuerza")
+	verificar(en_mano > .2 and en_mano < .5, "recorte con el mate en la mano sin mirarlo: %.2f" % en_mano)
 	j.objetos.inspeccionar(true)
 	await create_timer(.8).timeout
-	verificar(a.aire.recorte.visible and a.aire.recorte.light_energy > .1, "mirar de cerca no prende el recorte")
-	verificar(a.aire.mat_velo.get_shader_parameter("foco") > .3, "mirar de cerca no apaga el fondo")
+	verificar(borde.get_shader_parameter("fuerza") > .95, "mirar de cerca no sube el recorte")
+	verificar(a.aire.mat_velo.get_shader_parameter("foco") > .15, "mirar de cerca no apaga el fondo")
+	verificar(a.filtro.mat.get_shader_parameter("foco") > .9, "mirar de cerca no desenfoca el fondo")
+	for n in j.edificio.find_children("*", "MeshInstance3D", true, false):
+		if n.material_overlay == borde:
+			verificar(false, "el recorte alcanza al escenario: " + str(n.name))
+			break
 	j.objetos.inspeccionar(false)
 	j.objetos.soltar()
 	await create_timer(.8).timeout
-	verificar(not a.aire.recorte.visible, "el recorte quedó prendido")
+	verificar(vestidas.call() == 0, "el recorte quedó puesto al soltar")
+	verificar(a.filtro.mat.get_shader_parameter("foco") < .05, "el desenfoque quedó puesto al soltar")
 
 	# Una persona enfrente y cerca recibe el contraluz, y solo ella: el foco no alumbra el escenario.
 	j.nico.position = Vector3(-3.2, .02, -9.4)

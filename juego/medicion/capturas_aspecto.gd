@@ -4,6 +4,7 @@ extends SceneTree
 ##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy
 ##     --fixed-fps 30 --script res://medicion/capturas_aspecto.gd -- --salida <carpeta>
 ##     [--aspecto Sobrio|Cinta|Consola] [--sin-aspecto] [--calidad Alta|Media|Baja] [--solo shop] [--menu]
+##     [--solo-velo]  (lo que el velo le saca a la imagen, en gris: oclusión, mugre, bruma y fondo)
 ## Guarda <salida>/<vista>.png con la ventana del juego (1152x648) tal como sale, sin el HUD: el filtro
 ## final trabaja a la resolución de la ventana, así que no alcanza con la vista 3D.
 const Ruta = preload("res://medicion/desvio_dev.gd")
@@ -110,6 +111,12 @@ func ejecutar():
 	var look := _arg("--aspecto", "")
 	if look != "":
 		get_nodes_in_group(&"aspecto").map(func(a): a.elegir(look))
+	if "--solo-velo" in OS.get_cmdline_user_args():
+		get_nodes_in_group(&"aspecto").map(func(a): a.aire.mat_velo.set_shader_parameter("ver", 1.))
+	# Para afinar: --aire fuerza_mugre=0 cambia una propiedad del aire en esta corrida.
+	var ajuste := _arg("--aire", "").split("=")
+	if ajuste.size() == 2:
+		get_nodes_in_group(&"aspecto").map(func(a): a.aire.set(ajuste[0], float(ajuste[1])))
 	await create_timer(1.5).timeout
 	await hora("buscar", .9)
 	for z in NOCHE:
@@ -160,6 +167,12 @@ func objeto():
 	j.objetos.inspeccionar(true)
 	await create_timer(1.4).timeout
 	await cuadros(4)
+	for a in get_nodes_in_group(&"aspecto"):
+		if a.armada:
+			var con := b.find_children("*", "MeshInstance3D", true, false).filter(
+				func(n): return n.material_overlay == a.aire.mat_borde
+			)
+			print("  recorte: %d mallas, fuerza %.2f" % [con.size(), a.aire.mat_borde.get_shader_parameter("fuerza")])
 	guardar("7_objeto_cerca")
 	j.objetos.inspeccionar(false)
 	j.objetos.soltar()

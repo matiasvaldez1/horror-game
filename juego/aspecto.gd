@@ -6,52 +6,50 @@ const Filtro = preload("res://aspecto_filtro.gd")
 ## Capa de aspecto: lo que le da aire, mugre y revelado a un mundo de cajas de color plano, sin tocar
 ## cómo se arma. Tres partes, cada una en su archivo:
 ##   aspecto_superficies.gd  mugre, chorreaduras y zócalo sobre el revoque del pueblo;
-##   aspecto_aire.gd         oclusión, bruma baja, conos de luz, bichos y la luz de recorte al mirar algo;
+##   aspecto_aire.gd         oclusión y mugre por profundidad, bruma baja, conos de luz, bichos, el
+##                           recorte de lo que se tiene en la mano y el contraluz de quien está enfrente;
 ##   aspecto_filtro.gd       el revelado final, uno por look, a la resolución de la ventana.
 ## Las dos primeras son comunes a los tres looks. El look se elige en Ajustes → Imagen → Aspecto
 ## (`valores.aspecto`) y cambia el revelado y la resolución de la vista 3D:
-##   Sobrio   la vista entera (576x324), nítida: negros con color, grano fino y viñeta leve;
-##   Cinta    cinco sextos (480x270): cámara de mano de 2006, el color sangra y la luz deja estela;
-##   Consola  dos tercios (384x216): píxel entero, tramado de 4x4 y cinco bits por canal.
+##   Sobrio   la vista entera (576x324), nítida: cada fuente con su color, grano fino y viñeta leve;
+##   Cinta    la vista entera: cámara de mano digital de 2006, con su color en bloques, sus blancos
+##            recortados, la estela del sensor, el ruido de ganancia y el peine al girar;
+##   Consola  cinco sextos (480x270): píxel entero, tramado de 4x4 y cinco bits por canal.
 ## La barra «Intensidad del filtro» (`valores.filtro`, 0 a 100) escala el filtro final de los tres.
-## Sigue la calidad de Ajustes: en Baja no hay velo (oclusión, bruma, foco), conos ni bichos; quedan la
-## mugre y el revelado, que no cuestan una pasada más.
+## Sigue la calidad de Ajustes: en Baja no hay velo (oclusión, mugre, bruma), conos ni bichos, y Sobrio
+## va por el camino corto del revelado; quedan el recorte, el contraluz y la mugre del pueblo.
 ##
 ## Ganchos en archivos ajenos, cada uno marcado con «gancho de aspecto.gd»:
 ##   turno.gd    _ready(): `preload("res://aspecto.gd").new().montar(self)`, antes de precalentar;
 ##   luces.gd    calidad(): `get_tree().call_group(&"aspecto", "calidad", nivel)`;
 ##   ajustes.gd  la constante `Aspecto`, los valores `aspecto` y `filtro` en INICIAL, el selector y la
 ##               barra en montar() y las etiquetas de los looks en refrescar().
+## La lista completa, con lo que la capa lee sin editar, está en docs/diseno/ASPECTO-4.0.md.
 ## Con `-- --sin-aspecto` el nodo queda inerte: el juego se ve como antes de la capa (para comparar).
 
 ## modo: camino del sombreador de revelado. escala: fracción de la vista de la calidad (no es intensidad).
 ## Lo demás son las intensidades del filtro final con la barra de Ajustes al 100:
-##   grano      amplitud del grano (Sobrio) o de la nieve (Cinta);
+##   grano      amplitud del grano (Sobrio) o del ruido de ganancia (Cinta);
 ##   vineta     cuánto cae la luz hacia el borde del cuadro;
-##   color      curva de color: negros teñidos, separación de las fuentes, temperatura y pedestal de la cinta;
+##   color      separación de las fuentes, negros teñidos, temperatura y exposición de la cámara;
 ##   curva      contraste de la noche (cuánto baja lo que no alumbra ninguna luz);
-##   sangrado   corrimiento y sangrado del color, realce de bordes, estela y renglones torcidos de la cinta;
-##   renglones  sombra entre línea y línea de la cinta;
+##   sangrado   lo que la cinta le hace a la señal: color en bloques, realce, estela y peine;
 ##   tramado    amplitud de la matriz de la consola, en unidades de un canal de ocho bits.
 const LOOKS := {
 	"Sobrio": {"modo": 0, "escala": 1., "grano": .036, "vineta": .2, "color": 1., "curva": 1.},
-	"Cinta":
-	{
-		"modo": 1,
-		"escala": 5. / 6.,
-		"grano": .03,
-		"vineta": .28,
-		"color": 1.,
-		"curva": 1.,
-		"sangrado": 1.,
-		"renglones": .13
-	},
-	"Consola": {"modo": 2, "escala": 2. / 3., "grano": 0., "vineta": .16, "color": 1., "curva": 1., "tramado": 1.5},
+	"Cinta": {"modo": 1, "escala": 1., "grano": .05, "vineta": .22, "color": 1., "curva": .5, "sangrado": 1.},
+	"Consola": {"modo": 2, "escala": 5. / 6., "grano": 0., "vineta": .16, "color": 1., "curva": 1., "tramado": 1.5},
 }
+## Camino corto del revelado: Sobrio en la calidad Baja.
+const MODO_CORTO := 3
+## La vista nunca baja de este alto: la escala del look no se multiplica sin fin con la de la calidad.
+const ALTO_MINIMO := 216.
 const POR_DEFECTO := "Sobrio"
 ## Valor de fábrica de la barra «Intensidad del filtro» (0 a 100). Con 100 el filtro final va con las
 ## intensidades de LOOKS tal cual; de fábrica va un escalón por debajo.
 const INTENSIDAD := 80
+## Cuánta mugre lleva el revoque del pueblo (1 era la primera versión, que de día no se notaba).
+const FUERZA_PUEBLO := 1.5
 
 var j
 var look := POR_DEFECTO
@@ -67,6 +65,8 @@ var _noche := -1.
 var _tarde := 0.
 var _adentro := 0.
 var _curva := 1.
+var _rumbo := 0.
+var _giro := 0.
 
 
 ## Lo que muestra Ajustes por cada valor guardado.
@@ -122,15 +122,17 @@ func calidad(n: String) -> void:
 	var l: Dictionary = LOOKS[look]
 	# La vista de la calidad (turno.aplicar_calidad), achicada por el look.
 	var c: Array = j.ajustes.CALIDADES[j.ajustes.valores.calidad]
-	j.vista.size = Vector2i((Vector2(576, 324) * float(c[1]) * float(l.escala)).round())
+	var escala := maxf(float(c[1]) * float(l.escala), ALTO_MINIMO / 324.)
+	j.vista.size = Vector2i((Vector2(576, 324) * escala).round())
 	# La barra de Ajustes escala a la vez todas las intensidades del filtro final.
 	var k: float = clampf(float(j.ajustes.valores.get("filtro", INTENSIDAD)), 0., 100.) / 100.
 	_curva = l.curva * k
-	filtro.poner({"modo": l.modo, "interna": Vector2(j.vista.size), "grano": l.grano * k, "vineta": l.vineta * k})
-	filtro.poner({"fuerza": l.color * k, "sangrado": l.get("sangrado", 0.) * k})
-	filtro.poner({"renglones": l.get("renglones", 0.) * k, "tramado": l.get("tramado", 0.) * k})
+	# En Baja, Sobrio va por el camino corto: una lectura por píxel de la ventana.
+	var modo: int = MODO_CORTO if nivel == "bajo" and l.modo == 0 else l.modo
+	filtro.poner({"modo": modo, "interna": Vector2(j.vista.size), "grano": l.grano * k, "vineta": l.vineta * k})
+	filtro.poner({"fuerza": l.color * k, "sangrado": l.get("sangrado", 0.) * k, "tramado": l.get("tramado", 0.) * k})
 	aire.calidad(nivel)
-	superficies.fuerza(1.)
+	superficies.fuerza(FUERZA_PUEBLO)
 
 
 ## Fija un look sin tocar lo guardado (las capturas y las pruebas). Vacío vuelve al de Ajustes.
@@ -143,10 +145,23 @@ func _process(dt: float) -> void:
 	if not armada:
 		return
 	var m := momento(dt)
-	filtro.poner({"noche": m.noche, "tarde": m.tarde, "foco": aire._foco if aire.activo else 0.})
-	filtro.poner({"contraste": m.noche * _curva})
-	filtro.seguir_ajustes()
 	aire.paso(dt, m)
+	filtro.poner({"noche": m.noche, "tarde": m.tarde, "foco": aire._foco, "foco_en": aire.foco_uv})
+	filtro.poner({"contraste": m.noche * _curva, "giro": _girar(dt)})
+	filtro.seguir_ajustes()
+
+
+## Cuánto gira la cámara, en píxeles de la vista por campo de video: lo que abre el peine de la cinta.
+func _girar(dt: float) -> float:
+	var cam: Camera3D = j.vista.get_camera_3d()
+	if cam == null or dt <= 0.:
+		return 0.
+	var rumbo := cam.global_rotation.y
+	var rapidez := angle_difference(_rumbo, rumbo) / dt
+	_rumbo = rumbo
+	var ancho := 2. * atan(tan(deg_to_rad(cam.fov) * .5) * 16. / 9.)
+	_giro = lerpf(_giro, clampf(rapidez / 50. * j.vista.size.x / ancho, -6., 6.), minf(dt * 14., 1.))
+	return _giro
 
 
 ## Qué hora es y dónde está la cámara, leído de lo que ya hay: el sol del desvío, el clima y el Environment.
@@ -174,13 +189,22 @@ func momento(dt: float) -> Dictionary:
 	if _env:
 		var fondo: Color = (_env.fog_light_color * _env.fog_light_energy).lerp(_env.ambient_light_color * .5, .35)
 		bruma = fondo * lerpf(1.2, 1.35, _noche)
+	# Con sol bajo lo que flota es polvo, y devuelve el color del sol.
+	var hacia_sol := Vector3.ZERO
+	if _sol and _sol.visible and dia > .2:
+		hacia_sol = _sol.global_basis.z
+		bruma = bruma.lerp(_sol.light_color * Color(.62, .56, .46), _tarde * (1. - _noche))
+	var charla = j.get("conversacion")
 	return {
 		"noche": _noche,
 		"tarde": _tarde,
 		"adentro": _adentro,
 		"lluvia": lluvia,
 		"humedad": clampf(maxf(lluvia, j.clima.humedad_piso * .4), 0., 1.),
+		"mano": j.objetos.mano if is_instance_valid(j.objetos.mano) else null,
 		"mirando": j.objetos.mirando and j.objetos.mano != null,
+		"charla": charla != null and charla.activo,
+		"sol": hacia_sol,
 		"color_bruma": bruma,
 		# El recorte va del color contrario al del lugar: cálido bajo los tubos, frío bajo el sodio.
 		"color_recorte": Color("ffd2a0").lerp(Color("b9d6ff"), (1. - _adentro) * _noche),
