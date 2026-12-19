@@ -701,8 +701,13 @@ func numero():
 	await hasta(func(): return d.datos.get("sms_espera", []).is_empty(), 15.0)
 	await esperar(.6)
 	await captura("nokio_mensajes")
-	# Lee lo que entró: el aparato queda abierto ese rato (el recorrido no navega la bandeja).
+	# Lee lo que entró: el aparato queda abierto ese rato. El recorrido no navega la bandeja con las teclas:
+	# los cinco quedan leídos por el modelo (los de Cami no se abren).
 	await esperar(pausa.mensajes)
+	for id in d.bandeja.visibles():
+		if d.bandeja.estado(id) == "nuevo":
+			d.bandeja.marcar(id, "leido")
+	atajo("los cinco mensajes se marcan leídos por el sistema: el recorrido no navega la bandeja")
 	if j.lectura != "":
 		await tocar(j.nico.acciones.celular)
 	if j.lectura != "":

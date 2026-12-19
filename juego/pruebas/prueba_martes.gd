@@ -424,6 +424,12 @@ func feliz():
 	ver(c.mochila_lugar() == "hombro" and j.perro._pegado == j.nico, "mochila al hombro y Chiquito atrás")
 	ver(aviso() == Copy.t("martes.obj.auto"), "y sólo queda el auto: " + aviso())
 	sin_baul("al cerrar")
+	# Con mensajes de otros sin leer, el cierre no dice «tres»; leídos, lo único cerrado son los de Cami.
+	ver(not "cierre.martes_mensajes" in dia.cierre(), "con cinco sin leer no dice que son tres")
+	for id in d.bandeja.visibles():
+		if d.bandeja.estado(id) == "nuevo":
+			d.bandeja.marcar(id, "leido")
+	ver(d.bandeja.sin_leer() == 0 and d.bandeja.cami_estado() == "cerrados", "leyó todo menos lo de Cami")
 	parar(Vector3(11.0, 0, 5.2))
 	usar("auto_nico")
 	ver(j.ui.modo == "corte" and d._cierre == "relato", "al subir, el pensamiento del día")

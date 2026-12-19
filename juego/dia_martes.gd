@@ -1553,7 +1553,9 @@ func cierre() -> Array:
 		claves.append(Cierre.CIERRE.madre_ignoro)
 	if d.datos.get("nokio_prendio", "") == "sergio":
 		claves.append(Cierre.CIERRE.celular_sergio)
-	if d.datos.get("nokio_prendido", false):
+	# «Tengo tres mensajes sin abrir» es verdad cuando lo único cerrado son los de Cami: con otros sin
+	# leer, Nico no dice un número que no es.
+	if d.datos.get("nokio_prendido", false) and d.bandeja.sin_leer() == 0 and d.bandeja.cami_estado() == "cerrados":
 		claves.append(Cierre.CIERRE.mensajes)
 	if d.datos.get("mar_fijo", "") == "atendio":
 		claves.append(Cierre.CIERRE.fijo)
