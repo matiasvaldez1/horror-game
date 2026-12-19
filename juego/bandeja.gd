@@ -304,16 +304,20 @@ func cami_abrir():
 	if not cami_visible():
 		return
 	var ofrece: bool = str(d.datos.get("cami_casilla", "")) == "" and texto_de(hilo.casilla) != ""
-	j.hud.leer(
-		nombre(CAMI),
-		texto_de(hilo.hilo),
-		null,
-		{
-			"como": "hilo",
-			"yo": Copy.t("movi.yo"),
-			"fin": texto_de(hilo.fin),
-			"accion": texto_de(hilo.casilla_prompt) if ofrece else "",
-		}
+	(
+		j
+		. hud
+		. leer(
+			nombre(CAMI),
+			texto_de(hilo.hilo),
+			null,
+			{
+				"como": "hilo",
+				"yo": Copy.t("movi.yo"),
+				"fin": texto_de(hilo.fin),
+				"accion": texto_de(hilo.casilla_prompt) if ofrece else "",
+			}
+		)
 	)
 	j.celular.a_la_hoja()
 
@@ -352,17 +356,21 @@ func _casilla():
 	# Se escucha el mensaje y nada más: lo que sonara de música se va antes de la primera palabra.
 	if j.get("musica"):
 		j.musica.callar(1.5)
-	j.hud.leer(
-		nombre("casilla"),
-		texto_de(hilo.casilla),
-		null,
-		{
-			"como": "casilla",
-			"cabeza": texto_de(hilo.casilla_cabeza),
-			"fin": texto_de(hilo.casilla_fin),
-			"sonidos": hilo.casilla_sonidos,
-			"voz": hilo.voz,
-		}
+	(
+		j
+		. hud
+		. leer(
+			nombre("casilla"),
+			texto_de(hilo.casilla),
+			null,
+			{
+				"como": "casilla",
+				"cabeza": texto_de(hilo.casilla_cabeza),
+				"fin": texto_de(hilo.casilla_fin),
+				"sonidos": hilo.casilla_sonidos,
+				"voz": hilo.voz,
+			}
+		)
 	)
 	cami.emit("casilla")
 

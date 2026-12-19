@@ -96,7 +96,9 @@ func migracion(a):
 		v.teclas == a.INICIAL.teclas and v.acciones == Nico.ACCIONES and v.subtitulos and v.estetica == "PS2",
 		"migración 1.0: lo nuevo de fábrica"
 	)
-	verificar(v.aviso_version == 0 and j.ui._pide_aviso(Copy.t("menu.continuar")), "migración 1.0: vuelve a ver el aviso")
+	verificar(
+		v.aviso_version == 0 and j.ui._pide_aviso(Copy.t("menu.continuar")), "migración 1.0: vuelve a ver el aviso"
+	)
 	a.valores = a.INICIAL.duplicate()
 	a.leer("res://pruebas/datos/ajustes_1_0_1_wip.cfg")
 	v = a.valores
@@ -189,7 +191,8 @@ func ejecutar():
 	verificar(j.ui.ficha == "brillo" and a.valores.aviso_version == j.ui.AVISO, "después del aviso, el brillo")
 	var visto := ConfigFile.new()
 	verificar(
-		visto.load(archivo) == OK and visto.get_value("ajustes", "aviso_version", 0) == j.ui.AVISO, "el aviso visto se guarda"
+		visto.load(archivo) == OK and visto.get_value("ajustes", "aviso_version", 0) == j.ui.AVISO,
+		"el aviso visto se guarda"
 	)
 	await foto("calibrar")
 	tecla(KEY_RIGHT)

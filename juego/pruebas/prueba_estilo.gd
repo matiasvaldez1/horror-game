@@ -148,14 +148,20 @@ func revisar_hilo():
 		corte = corte or marca == datos.CAMI.corte
 		if m.get_string(1) == yo:
 			suyos += 1
-			verificar(cuerpo.length() <= SMS, "hilo, %s: el mensaje de Nico tiene %d caracteres" % [marca, cuerpo.length()])
+			verificar(
+				cuerpo.length() <= SMS, "hilo, %s: el mensaje de Nico tiene %d caracteres" % [marca, cuerpo.length()]
+			)
 			verificar(tildes.search(cuerpo) == null, "hilo, %s: Nico escribe sin tildes ni signos de apertura" % marca)
 		else:
 			de_ella += 1
 	verificar(corte, "el hilo tiene el mensaje del corte (%s)" % datos.CAMI.corte)
-	verificar(suyos == datos.CAMI.enviados, "el hilo trae %d mensajes de Nico y la cuenta dice %d" % [suyos, datos.CAMI.enviados])
 	verificar(
-		de_ella == datos.CAMI.recibidos, "el hilo trae %d mensajes de ella y la cuenta dice %d" % [de_ella, datos.CAMI.recibidos]
+		suyos == datos.CAMI.enviados,
+		"el hilo trae %d mensajes de Nico y la cuenta dice %d" % [suyos, datos.CAMI.enviados]
+	)
+	verificar(
+		de_ella == datos.CAMI.recibidos,
+		"el hilo trae %d mensajes de ella y la cuenta dice %d" % [de_ella, datos.CAMI.recibidos]
 	)
 
 

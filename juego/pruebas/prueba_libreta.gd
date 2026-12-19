@@ -63,11 +63,14 @@ func probar():
 	ver(not l.es_tachado("~~Cami~~ no"), "sólo el renglón entero")
 	d.diario()
 	l.paginas = []
-	l._paginar(
-		[
-			["18:12", "Chiquito se mete al monte.\n~~Cami~~"],
-			["21:00", "Generador: canilla, cebador, tirar.\n~~El teléfono~~"],
-		]
+	(
+		l
+		. _paginar(
+			[
+				["18:12", "Chiquito se mete al monte.\n~~Cami~~"],
+				["21:00", "Generador: canilla, cebador, tirar.\n~~El teléfono~~"],
+			]
+		)
 	)
 	var hoja: Array = l.paginas[0]
 	ver(hoja.size() == 4, "cada renglón de la nota en su línea (%d)" % hoja.size())
@@ -79,11 +82,14 @@ func probar():
 	# Paginado: en los cuatro tamaños de letra nada pasa del ancho ni del alto de la hoja.
 	var notas := []
 	for n in 14:
-		notas.append(
-			[
-				"%02d:%02d" % [18 + n / 3, n * 7 % 60],
-				"Súper 1,889. Gasoil 1,439. La llave del depósito, en el gancho, al lado del almanaque.\n~~Decirle a mi vieja~~"
-			]
+		(
+			notas
+			. append(
+				[
+					"%02d:%02d" % [18 + n / 3, n * 7 % 60],
+					"Súper 1,889. Gasoil 1,439. La llave del depósito, en el gancho, al lado del almanaque.\n~~Decirle a mi vieja~~"
+				]
+			)
 		)
 	for letra in j.hud.ESCALAS:
 		j.hud.escala = j.hud.ESCALAS[letra]

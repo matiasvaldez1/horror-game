@@ -232,7 +232,13 @@ func _armar_hilo():
 		y += alto_chico + 16.0
 	if pie_accion != "":
 		_items.append(
-			{"tipo": "accion", "y": y, "alto": alto_cuerpo + 8.0, "texto": hud.tecla("usar") + pie_accion, "tam": cuerpo}
+			{
+				"tipo": "accion",
+				"y": y,
+				"alto": alto_cuerpo + 8.0,
+				"texto": hud.tecla("usar") + pie_accion,
+				"tam": cuerpo
+			}
 		)
 		y += alto_cuerpo + 14.0
 	_alto_total = y + 4.0
@@ -260,7 +266,15 @@ func _armar_casilla():
 			lineas.append_array(Nokio._partir(renglon, _ancho - 4.0, tam))
 		var alto := lineas.size() * _renglon(tam)
 		_items.append(
-			{"tipo": b[0], "y": y, "alto": alto, "lineas": lineas, "tam": tam, "texto": "\n".join(lineas), "sonado": false}
+			{
+				"tipo": b[0],
+				"y": y,
+				"alto": alto,
+				"lineas": lineas,
+				"tam": tam,
+				"texto": "\n".join(lineas),
+				"sonado": false
+			}
 		)
 		y += alto + (16.0 if b[0] == "voz" else 12.0)
 	_alto_total = y + 4.0

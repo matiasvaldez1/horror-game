@@ -188,7 +188,10 @@ func probar():
 	j.hud.subtitulos = false
 	for n in 80:
 		tecla(KEY_PAGEDOWN)
-	ver(hoja.pie_accion == Copy.t("hilo.casilla_prompt") and d.datos.get("cami_casilla", "") == "ofrecida", "ofrece llamar")
+	ver(
+		hoja.pie_accion == Copy.t("hilo.casilla_prompt") and d.datos.get("cami_casilla", "") == "ofrecida",
+		"ofrece llamar"
+	)
 	var beeps: int = j.sonido.cuerpos.count("casilla_beep")
 	var porteros: int = j.sonido.cuerpos.count("portero")
 	var chicharras: int = j.sonido.cuerpos.count("chicharra")

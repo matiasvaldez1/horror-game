@@ -230,7 +230,9 @@ func revisar_contenido():
 	verificar(not Copy.t("portada.aviso_detalle_texto") in dicho(ui.base), "aviso: el detalle no se muestra solo")
 	verificar(not "femicidio" in dicho(ui.base).to_lower(), "aviso: el primer nivel no adelanta la trama")
 	var opciones := [Copy.t("portada.aviso_seguir"), Copy.t("portada.aviso_detalle"), Copy.t("portada.aviso_salir")]
-	verificar(ui.opciones == opciones and ui.seleccion == 0, "aviso: empezar, ver detalle u hoy no (%s)" % [ui.opciones])
+	verificar(
+		ui.opciones == opciones and ui.seleccion == 0, "aviso: empezar, ver detalle u hoy no (%s)" % [ui.opciones]
+	)
 	# Esc, o «Hoy no», vuelven a la portada sin dar el aviso por visto.
 	tecla(KEY_ESCAPE)
 	verificar(ui.ficha == "" and ui.modo == "inicio" and a.valores.aviso_version == 0, "aviso: Esc vuelve")
@@ -466,7 +468,9 @@ func revisar_dialogo():
 	# Un diálogo común no hereda nada de eso.
 	ui.dialogo("Sergio", "¿Todo bien?", ["Sí.", "No."])
 	tecla(KEY_E)
-	verificar(ui.seleccion == 0 and ui.tachadas.is_empty() and ui.gracia == 0.0, "un diálogo común arranca como siempre")
+	verificar(
+		ui.seleccion == 0 and ui.tachadas.is_empty() and ui.gracia == 0.0, "un diálogo común arranca como siempre"
+	)
 	tecla(KEY_2)
 	verificar(aceptadas == [1], "y se elige con el número")
 	aceptadas.clear()

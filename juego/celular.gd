@@ -999,7 +999,9 @@ func _pantalla_vibora():
 
 ## El mensaje abierto: quién y cuándo arriba, y el cuerpo que se corre con las flechas.
 func _pantalla_leer():
-	_texto(455, 143, 242, bandeja.remitente(actual) + "  " + bandeja.cuando(actual), 15, TINTA, HORIZONTAL_ALIGNMENT_LEFT)
+	_texto(
+		455, 143, 242, bandeja.remitente(actual) + "  " + bandeja.cuando(actual), 15, TINTA, HORIZONTAL_ALIGNMENT_LEFT
+	)
 	draw_line(Vector2(455, 150), Vector2(697, 150), APAGADO)
 	for i in range(primera, mini(cuerpo.size(), primera + RENGLONES)):
 		var y := 168 + (i - primera) * RENGLON
