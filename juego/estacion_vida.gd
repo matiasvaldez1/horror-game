@@ -61,9 +61,10 @@ const PERCHAS := {
 	# Adonde se van a dormir: lejos y alto, del otro lado de la ruta. Ahí dejan de dibujarse.
 	"lejos": [Vector3(64.0, 15.0, -52.0), Vector3(72.0, 17.0, -58.0)],
 }
-const BANDADAS := [["cable", "cable_este", 5], ["techo_bano", "marquesina", 3]]
-## A cuántos metros (en planta) de Nico se vuelan, y cuánto tardan en volver.
-const ESPANTO := 9.5
+## [percha, adónde se van, cuántas, a cuántos metros (en planta) de Nico se vuelan]. Las del cable se van
+## cuando él cruza a la banquina de enfrente; las del techo del baño, recién cuando les pasa por debajo.
+const BANDADAS := [["cable", "cable_este", 5, 9.5], ["techo_bano", "marquesina", 3, 4.5]]
+## Cuánto tardan en volver a su percha, con Nico lejos.
 const VUELTA := 45.0
 ## De noche duermen en otro lado (las mismas horas de animales.gd).
 const NOCHE := Vector2(1230.0, 390.0)
@@ -140,6 +141,13 @@ func montar(juego) -> void:
 	g = j.g
 	name = "Verde"
 	activo = not ("--sin-vida" in OS.get_cmdline_user_args() or OS.has_environment("TN_SIN_VIDA"))
+	# Los contenedores entran al árbol siempre (vacíos, si está apagada): un nodo suelto se pierde al salir.
+	cuerpo.name = "vida_cuerpos"
+	add_child(cuerpo)
+	norte.name = "al_norte"
+	add_child(norte)
+	patio.name = "patio"
+	add_child(patio)
 	if not activo:
 		set_process(false)
 		return
@@ -152,12 +160,6 @@ func montar(juego) -> void:
 	esfera.rings = 4
 	_bola_base = esfera.get_mesh_arrays()
 	_materiales()
-	cuerpo.name = "vida_cuerpos"
-	add_child(cuerpo)
-	norte.name = "al_norte"
-	add_child(norte)
-	patio.name = "patio"
-	add_child(patio)
 	_patio()
 	_cerco()
 	_entrada()
@@ -1427,6 +1429,7 @@ func _pajaros() -> void:
 		var bandada := {
 			"percha": fila[0], "casa": fila[0], "otra": fila[1], "vuela": false, "t": 0.0, "dura": 0.0, "lejos": 0.0
 		}
+		bandada["espanto"] = fila[3]
 		bandada["desde"] = _aves.size()
 		for i in fila[2]:
 			var f: float = (i + azar.randf_range(.2, .8)) / fila[2]
@@ -1557,11 +1560,11 @@ func _decidir(k: int, nico: Vector3, ausentes: bool) -> void:
 		_volar(k, "lejos", true)
 		return
 	var centro: Vector3 = (_aves[b.desde].p + _aves[b.hasta - 1].p) * .5
-	if nico != Vector3.INF and Vector2(centro.x - nico.x, centro.z - nico.z).length() < ESPANTO:
+	if nico != Vector3.INF and Vector2(centro.x - nico.x, centro.z - nico.z).length() < b.espanto:
 		_volar(k, b.otra if b.percha == b.casa else b.casa)
 	elif b.percha != b.casa:
 		var casa := _punto_de(b.casa, .5)
-		var lejos := nico == Vector3.INF or Vector2(casa.x - nico.x, casa.z - nico.z).length() > ESPANTO * 1.8
+		var lejos: bool = nico == Vector3.INF or Vector2(casa.x - nico.x, casa.z - nico.z).length() > b.espanto * 1.8
 		b.lejos = b.lejos + .25 if lejos else 0.0
 		if b.lejos > VUELTA:
 			_volar(k, b.casa)

@@ -116,7 +116,7 @@ def par(base, carpeta, nombre, rotulo, llamadas):
     for calidad, tabla in llamadas.items():
         sin, con = tabla
         if nombre in sin and nombre in con:
-            datos += "  ·  llamadas %s: %d → %d (%+d)" % (calidad, sin[nombre][0], con[nombre][0], con[nombre][0] - sin[nombre][0])
+            datos += "  ·  llamadas %s: %d a %d (%+d)" % (calidad, sin[nombre][0], con[nombre][0], con[nombre][0] - sin[nombre][0])
     d.text((6, 6), rotulo + "  ·  antes", font=letra(15), fill=(235, 235, 220))
     d.text((ANCHO + 18, 6), "después  ·  " + datos, font=letra(15), fill=(235, 235, 220))
     return fila
