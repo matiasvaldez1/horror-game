@@ -602,9 +602,6 @@ func _poner_captura():
 	if _contiene:
 		_contiene = false
 		j.sonido.contener(0.0)
-	# La música llega después de lo que pasó.
-	if j.get("musica"):
-		j.musica.pieza("captura")
 	if d and d.activo and d.fase != final.tramo and d.fase in Arenas.tramos():
 		d.ir(final.tramo)
 	if d and d.activo and d.fase == final.tramo:
@@ -613,6 +610,10 @@ func _poner_captura():
 	captura.emit()
 	if j.finales.has_method("capturar"):
 		j.finales.capturar()
+	# La música llega después de lo que pasó. Se pide después de capturar(): si Camila recién aparece en la
+	# pasarela, su veda entra y sale ahí, y entrar en veda olvida lo que estaba pedido.
+	if j.get("musica"):
+		j.musica.pieza("captura")
 
 
 ## El cerco de Nico en esta arena: sus zonas y, con el pasador corrido, el patio.

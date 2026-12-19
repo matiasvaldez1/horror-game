@@ -71,7 +71,7 @@ const HUECO := .045
 ## Después de una veda o de un silencio del campo, lo que se pidió mientras tanto espera esto antes de subir.
 const RESPIRO := 4.0
 ## Una pieza pedida durante una veda o un silencio espera a que terminen (y el respiro); si tarda más que
-## esto, se pierde: una pieza que llega tarde ya no dice nada.
+## esto, se pierde: una pieza que llega tarde ya no dice nada. Lo que alguien tarda en hablar no cuenta.
 const PIEZA_VENCE := 12.0
 ## Después de un corte en seco (callar() sin segundos) no entra nada mientras alguien habla, ni hasta LINEA
 ## segundos después de la última letra; sin nadie hablando, LINEA es el silencio mínimo que deja el corte.
@@ -245,6 +245,9 @@ func pieza(id: String) -> bool:
 	if not PIEZAS.has(id):
 		push_warning("Pieza de música desconocida: " + id)
 		return false
+	# Un silencio del campo que ya empezó (el mismo cuadro, antes de pedirla) no la olvida al cuadro
+	# siguiente: la pieza lo espera, como a una veda.
+	_escuchar(0.0)
 	_olvidar()
 	_cortar()
 	_pieza_pedida = id
@@ -439,7 +442,9 @@ func _tocar_pieza(dt: float, callado: bool) -> void:
 		if _parar.pieza < 0.0:
 			_pieza.stop()
 	if _pieza_pedida != "":
-		_pieza_edad += dt
+		# Lo que tarda alguien en terminar de hablar no la vence: la espera, no se pierde por ella.
+		if _linea <= 0.0 and _habla_cola <= 0.0:
+			_pieza_edad += dt
 		if _pieza_edad > PIEZA_VENCE:
 			_pieza_pedida = ""
 		elif not callado:

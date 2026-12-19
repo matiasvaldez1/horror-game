@@ -40,6 +40,7 @@ func probar():
 	await montar_mundo()
 	await claro()
 	await partida_oida()
+	await captura_quieta()
 	await terminar("MUSICA DE LA PERSECUCION")
 
 
@@ -150,6 +151,23 @@ func correr_oyendo(pasos: int):
 	for i in pasos:
 		j.tick(DTP)
 		campo(DTP)
+
+
+## La captura del quieto, desde la estación: Camila no estaba en la pasarela y aparece en la captura. Su
+## veda entra y sale ahí, y la pieza igual llega.
+func captura_quieta():
+	if j.culpa.activa() != "":
+		j.culpa.desaparecer(j.culpa.activa())
+	preparar(0, false)
+	correr_oyendo(int(5.0 / DTP))
+	p.forzar("captura")
+	var sono := false
+	for i in int(20.0 / DTP):
+		await paso("quieto", {})
+		campo(DTP)
+		var m: Dictionary = j.musica.sonando()
+		sono = sono or (m.pieza == "captura" and m.grupo == "pieza")
+	ver(sono, "la captura del quieto, con Camila recién aparecida, también trae su pieza")
 
 
 ## La partida entera del corredor, escuchada paso por paso.
