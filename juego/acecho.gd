@@ -61,6 +61,10 @@ const COLILLA := Vector3(-.7, .012, 1.18)
 const SENDERO := [Vector3(6, 0, 10.6), Vector3(2, 0, 18), Vector3(-8, 0, 26)]
 const PISADAS := 40
 const ZANCADA := .7
+## El auto arrancó de la banquina, y la segunda guiñada terminó: el día los usa para lo que viene después
+## (la música sube después de que pasa algo, nunca antes: docs/diseno/MUSICA-4.0.md la pide desde el día).
+signal auto_se_fue
+signal guino
 var j
 ## "" | "banquina" | "se_va"
 var estado := ""
@@ -261,9 +265,7 @@ func _arrancar():
 	_anotar_auto("")
 	# Lo que queda donde estuvo.
 	dejar("auto_enfrente")
-	# Después de que arranca: nunca antes.
-	if j.get("musica"):
-		j.musica.tension(.5, 3.0)
+	auto_se_fue.emit()
 
 
 func _seguir_auto(dt: float):
@@ -320,9 +322,7 @@ func _seguir_guino(dt: float):
 	_auto.get_node("Faros").visible = prendido
 	if _guino >= GUINO[0] + GUINO[1] + GUINO[2]:
 		_guino = -1.0
-		# La música sube después de que pasó.
-		if j.get("musica"):
-			j.musica.tension(1.0, 2.0)
+		guino.emit()
 
 
 ## Un destello de cámara en ese punto: una luz que ya estaba en el árbol, prendida una décima de segundo.

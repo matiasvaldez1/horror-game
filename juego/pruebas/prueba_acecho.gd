@@ -119,9 +119,12 @@ func enfrente():
 	ver(is_equal_approx(a.mirado, hasta), "y si no lo mira, no")
 	ver(not a.rastro("auto_enfrente"), "mientras está, todavía no dejó nada")
 	# Nico cruza el playón: a veinticinco metros arranca, sin una luz.
+	var avisos := []
+	a.auto_se_fue.connect(func(): avisos.append("auto"))
 	j.nico.position = Acecho.ENFRENTE + Vector3(3, 0, 24)
 	a.avanzar(DT)
 	ver(a.estado == "se_va", "arranca cuando Nico cruza")
+	ver(avisos == ["auto"], "y le avisa al día, que es quien pide la música después")
 	ver(not auto.get_node("Faros").visible, "sin prender las luces")
 	ver(a.rastro("auto_enfrente"), "donde estuvo quedan las huellas y la colilla")
 	ver(a._cosas.auto_enfrente.visible, "a la vista")
@@ -227,6 +230,8 @@ func guinada_y_flash():
 		for i in 30:
 			await process_frame
 	var peor := 0.0
+	var guinos := []
+	a.guino.connect(func(): guinos.append(1))
 	a.guinada()
 	ver(a.auto().visible and faros.visible, "primera guiñada")
 	var secuencia := [true]
@@ -241,6 +246,7 @@ func guinada_y_flash():
 			secuencia.append(faros.visible)
 	ver(secuencia == [true, false, true, false], "prende, apaga, prende y queda a oscuras: " + str(secuencia))
 	ver(luces_del_auto() == 0, "sin sumar un foco")
+	ver(guinos.size() == 1, "avisa una vez, cuando terminó la segunda")
 	ver(a.find_children("*", "", true, false).size() == nodos, "la guiñada no crea nodos")
 	if con_ventana:
 		ver(peor < 60.0, "la guiñada no deja un tirón: %.1f ms" % peor)

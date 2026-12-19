@@ -2503,7 +2503,7 @@ func _animar(a: Actor, dt: float):
 	# Pregunta: la cabeza se ladea; duda: baja un poco. Escuchando, cada tanto asiente apenas.
 	var ladea := (.05 if a.tono == "pregunta" else 0.0) * v
 	var gacha := (.045 if a.tono == "duda" else 0.0) * v + _asentir(a, dt)
-	# Rubén no se queda quieto ni con la cabeza.
+	# Los inquietos (Julián) no se quedan quietos ni con la cabeza.
 	var nervio := (.012 * sin(t * 5.3) + .008 * sin(t * 8.9 + 1.0)) * maxf(0.0, inquieto - .5) * 2.0 * c
 	var cabeza := Vector3(
 		-.035 + .035 * sin(t * .78) * c + cabeceo + gacha + ang.y - .06 * a.echado,
@@ -2595,7 +2595,7 @@ func _animar(a: Actor, dt: float):
 		var charla := maxf(v, 1.0 if a.mira != null else 0.0)
 		var energia: float = 0.0 if a.encapuchado else RELLENO[a.id] * (.3 + .7 * charla)
 		# Bajo los tubos de la caja ya le llega luz a la cara. El relleno de la
-		# marquesina le borraba la nariz a Mariana mientras pedía el despertador.
+		# marquesina le borraba la nariz a quien estuviera del otro lado del mostrador.
 		# Pasada a una sola capa (la de la culpa, el monitor) la luz de la cara no le llega: no se prende.
 		if a.capa_sola > 0:
 			energia = 0.0
@@ -2799,7 +2799,7 @@ func _silabas(a: Actor, dt: float):
 	a.golpe = move_toward(a.golpe, 0.0, dt * 2.4)
 
 
-# Cejas que suben al preguntar o al remarcar, un ceño chico en la duda (y en Rubén, siempre un poco)
+# Cejas que suben al preguntar o al remarcar, un ceño chico en la duda
 # y la mandíbula que baja con la boca.
 func _gesto_cara(a: Actor, dt: float, v: float):
 	var cejas := (.0011 * a.golpe + (.0014 if a.tono == "pregunta" else 0.0)) * v
