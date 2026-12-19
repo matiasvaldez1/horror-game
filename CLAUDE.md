@@ -9,7 +9,7 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 - Estilo GDScript del repo: indentar con tabs, tipos explícitos cuando la inferencia falla (`var x:MeshInstance3D = g.box(...)`) y nombres cortos en castellano.
 - Respetar el estilo existente antes de escribir algo nuevo.
 - Sonidos: se sintetizan en `herramientas/sonidos.mjs` con `node herramientas/sonidos.mjs` y se registran en `GAIN` y `RADIOS` de `juego/audio.gd`. Los de la 4.0 salen de `python3 herramientas/sonidos40.py [id ...]`. Un sonido que todavía no existe se pide con `j.sonido.marcador(id)` y suena como un pip hasta que llegue el WAV.
-- Caras: `herramientas/pintar_caras.py` pinta los retratos y `herramientas/caras.py` los alinea a `juego/caras/<id>.png`.
+- Caras: `herramientas/pintar_caras.py` pinta los retratos y `herramientas/caras.py` los alinea a `juego/caras/<id>.png`. Los ids son los de `personas.gd`: `mariana` es Camila (y `mariana_empapada`, la misma cara mojada), `hombre` es Julián y `vec_peaton` es doña Irma. Para verlas: `medicion/capturas_caras.gd` (con ventana).
 - Mensajes de commit: en minúscula, en una sola línea.
 
 ## Mapa del código (`juego/`)
@@ -22,7 +22,9 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | `tareas.gd` | Lista del turno de Sergio: basura, trapear, reponer, playón, baño y tanques. Incluye sobresaltos al azar y pistas de las 03:12. |
 | `objetos.gd` | Unos 50 objetos que se agarran, se inspeccionan y se revolean (RigidBody3D, capa 4). Las herramientas usan la meta `pose`. |
 | `mate.gd` | El ritual completo del mate: pava, anafe, termo, yerba y bombilla. |
-| `personas.gd` | Sergio, Mariana, el hombre, el camionero y Rubén: rigs, caminata, mirada, gestos y caras de foto. |
+| `personas.gd` | Sergio, Julián (`hombre`), Camila (`mariana`, con `variante()` seca o empapada), el camionero y la gente del pueblo (doña Irma es `vec_peaton`): rigs, caminata, mirada, gestos y caras de foto. |
+| `culpa.gd` | Camila como la percibe Nico: sólo en la capa de dibujo 9, que tienen las cámaras de Nico y ninguna otra. No toca el mundo (`prueba_culpa`). La dispara el día: `aparecer`, `desaparecer`, `decir`, `pisadas`. |
+| `acecho.gd` | Lo real de Julián: el auto gris (`banquina`, `guinada`), el `flash` (con `preparar_flash` antes) y los rastros (`dejar`, `rastro`, `retirar`), que van al guardado en `datos.acecho`. |
 | `conversacion.gd` | Cámara de las charlas, con barras de cine y encuadre. |
 | `titulo.gd` | Seis planos de portada, cámara independiente y transición al jugador. Requiere prueba con ventana. |
 | `pantallas.gd` | Portada, aviso de contenido en dos niveles, diálogos con texto letra por letra, respuestas tachadas y la elección del final (`dialogo(…, tachadas, final)`, `tachar`, `decisivo`), relato con placa de día y pantalla de cierre de cada final. |
@@ -43,6 +45,8 @@ Juego corto de terror narrativo en primera persona, al estilo Fears to Fathom. P
 | `copy.gd`, `copy/textos.md` | Todo el texto que ve el jugador (ver **Copy**). |
 
 Capas de colisión: 1 escenario, 2 áreas de uso, 4 objetos sueltos, 16 Nico, 32 vidrios rotos, 64 tapas de vista (las coberturas del fondo: cortan el haz de una linterna, no frenan).
+
+Capas de dibujo: 1 todo, 9 la culpa (Camila: sólo `turno.camaras_de_nico()`), 11 el espejo de los charcos, 13 a 17 las caras con relleno, 18 a 20 depósito, baño y gomería.
 
 ## Pruebas (desde la raíz, en macOS)
 

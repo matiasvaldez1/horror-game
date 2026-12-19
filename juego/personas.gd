@@ -27,10 +27,9 @@ const RELLENO := {"mariana": .24, "hombre": .4, "sergio": .16, "cliente": .45, "
 # boca: cuánto más alta queda la comisura derecha, en metros: una sonrisa a medias que los ojos no acompañan.
 const RAREZA := {
 	"sergio": {"demora": .15, "desfase": 0.0, "labios": 0.0, "tic": 0.0, "menton": 0.0, "boca": .0005},
-	"mariana": {"demora": .1, "desfase": 0.0, "labios": 0.0, "tic": 0.0, "menton": 0.0, "boca": 0.0},
-	"ruben": {"demora": .4, "desfase": .03, "labios": .07, "tic": 24.0, "menton": .002, "boca": .0012},
+	"mariana": {"demora": 0.0, "desfase": 0.0, "labios": 0.0, "tic": 0.0, "menton": 0.0, "boca": 0.0},
 	"cliente": {"demora": .35, "desfase": 0.0, "labios": .06, "tic": 20.0, "menton": .002, "boca": .0022},
-	"hombre": {"demora": .9, "desfase": .06, "labios": .17, "tic": 10.0, "menton": .006, "boca": .0018},
+	"hombre": {"demora": .2, "desfase": 0.0, "labios": 0.0, "tic": 0.0, "menton": 0.0, "boca": 0.0},
 }
 # Cómo es cada uno cuando habla, escucha o espera.
 # manos: los brazos al hablar (abierta, frio, quieto, nervioso, suelto).
@@ -39,9 +38,9 @@ const RAREZA := {
 # cerca: a cuántos metros le molesta que Nico se le venga encima (0 = no reacciona).
 const ANIMO := {
 	"sergio": {"manos": "abierta", "vistazo": 3.4, "cejas": 1.0, "inquieto": .45, "cerca": .7},
-	"mariana": {"manos": "frio", "vistazo": 2.7, "cejas": .85, "inquieto": .6, "cerca": .75},
-	"hombre": {"manos": "quieto", "vistazo": 0.0, "cejas": .12, "inquieto": .04, "cerca": .7},
-	"ruben": {"manos": "nervioso", "vistazo": 1.5, "cejas": 1.15, "inquieto": 1.0, "cerca": .8},
+	# Camila no reacciona a nada (cerca 0): es lo que ve Nico, quieta. Julián no se queda quieto nunca.
+	"mariana": {"manos": "quieto", "vistazo": 0.0, "cejas": 0.0, "inquieto": 0.0, "cerca": 0.0},
+	"hombre": {"manos": "nervioso", "vistazo": 1.5, "cejas": 1.15, "inquieto": 1.0, "cerca": .8},
 	"cliente": {"manos": "suelto", "vistazo": 4.2, "cejas": .6, "inquieto": .3, "cerca": .65},
 	"vec_kiosquera": {"manos": "mostrador", "vistazo": 3.1, "cejas": .77, "inquieto": .42, "cerca": 0.},
 	"don_oscar": {"manos": "mesura", "vistazo": 4.5, "cejas": .43, "inquieto": .19, "cerca": 0.},
@@ -49,13 +48,23 @@ const ANIMO := {
 	"nico": {"manos": "", "vistazo": 3.0, "cejas": .6, "inquieto": .3, "cerca": 0.0},
 }
 ## Se queja si Nico se le viene encima o se le queda mirando. El texto ya sale del guion.
+## Camila no está: sólo dice las dos frases de culpa.gd. Julián tampoco: no le habla a Nico hasta el sábado.
 signal reaccion(id: String, texto: String)
 var COMENTARIOS := {
 	"sergio": {"cerca": Copy.t("relevo.reaccion.cerca"), "mirada": Copy.t("relevo.reaccion.mirada")},
-	"mariana": {"cerca": Copy.t("mariana.reaccion.cerca"), "mirada": Copy.t("mariana.reaccion.mirada")},
-	"ruben": {"cerca": Copy.t("ruben.reaccion.cerca"), "mirada": Copy.t("ruben.reaccion.mirada")},
 	"cliente": {"cerca": Copy.t("camionero.reaccion.cerca"), "mirada": Copy.t("camionero.reaccion.mirada")},
 }
+## Los que no se pueden encarar con [E]: Nico (sólo en la portada) y Camila (no es nadie con quien hablar).
+const SIN_TRATO := ["nico", "mariana"]
+## La manera de quedarse clavado, sin retroceder, parpadear ni asentir. En «Ahora no» no la tiene nadie.
+var impasibles: Array[String] = []
+## Lo que el reparto de la calle no elige: doña Irma (vec_peaton) es canosa, de rodete y cardigan.
+const VESTUARIO := {"vec_peaton": {"escala": .9, "pelo": "#b4ada3", "ropa": "#76657f", "pantalon": "#45413d"}}
+## Camila como estaba el jueves 9. «seca»: campera de jean y pañuelo al cuello. «empapada»: todo más oscuro y
+## con brillo, el pelo pegado, sin pañuelo y con las marcas en el cuello. Las dos están armadas y ocultas
+## desde la carga: cambiar de una a otra es mostrar piezas y poner un material que ya se precalentó.
+const VARIANTES := ["seca", "empapada"]
+var _mojado: StandardMaterial3D
 ## Cada pisada de un actor que camina, para quien quiera oírla (el sonido no se llama desde acá).
 signal paso(actor: String, pos: Vector3)
 ## Mariana dormida en el Renault (la figura de playa.gd): respira y se acomoda una sola vez si la miran.
@@ -248,6 +257,8 @@ class Actor:
 	var ajeno_t := 0.0
 	var suelto_t := 0.0
 	var capa_sola := 0
+	var variante := "seca"
+	var fotos := {}
 	# Pie apoyado clavado al piso: dónde quedó (en el espacio del actor) y el giro del cuerpo al apoyarlo.
 	# Al levantarlo, lo que se había corrido vuelve de a poco en el aire, no de golpe.
 	var ancla: Array = [null, null]
@@ -323,7 +334,11 @@ func build(g):
 	_material.vertex_color_use_as_albedo = true
 	_material.vertex_color_is_srgb = true
 	_material.roughness = .91
-	for id in ["mariana", "hombre", "ruben", "sergio", "nico", "cliente"]:
+	_mojado = _material.duplicate()
+	_mojado.albedo_color = Color(.5, .54, .6)
+	_mojado.roughness = .32
+	_mojado.metallic_specular = .6
+	for id in ["mariana", "hombre", "sergio", "nico", "cliente"]:
 		var a := Actor.new()
 		_actores[id] = a
 		a.id = id
@@ -332,22 +347,15 @@ func build(g):
 		a.raiz.name = id.capitalize()
 		var nombre := Copy.t("personas.nombre.mariana")
 		if id == "hombre":
+			# Julián: veintiocho, campera de nailon azul, jean y zapatillas. Torpe, no se queda quieto.
 			nombre = Copy.t("personas.nombre.hombre")
-			a.piel = "#b58b70"
-			a.ropa = "#51594a"
-			a.pantalon = "#292c2b"
-			a.pelo = "#292422"
-			a.escala = 1.035
+			a.piel = "#c39a7c"
+			a.ropa = "#2b4b8d"
+			a.pantalon = "#43566e"
+			a.pelo = "#2b211b"
+			a.escala = 1.0
 			a.tiempo = 2.25
-			a.calma = .22
-		elif id == "ruben":
-			nombre = Copy.t("personas.nombre.ruben")
-			a.piel = "#b97c58"
-			a.ropa = "#834736"
-			a.pantalon = "#34404b"
-			a.pelo = "#514238"
-			a.tiempo = 4.7
-			a.escala = .985
+			a.calma = 1.1
 		elif id == "sergio":
 			# El encargado: cincuenta y pico, cansado, termina su turno y se va a la casa de atrás.
 			nombre = Copy.t("personas.nombre.sergio")
@@ -380,9 +388,11 @@ func build(g):
 			a.tiempo = 1.3
 			a.calma = .8
 		else:
+			# Camila: veinticuatro, campera de jean clara y pañuelo. Lo que ve Nico: quieta.
 			a.piel = "#d49d78"
+			a.ropa = "#7391b1"
 			a.escala = .945
-			a.calma = 1.35
+			a.calma = .2
 		_armar(g, a, nombre)
 
 
@@ -401,6 +411,8 @@ func vecino(
 	a.pelo = pelo
 	a.ropa = ropa
 	a.pantalon = pantalon
+	for clave in VESTUARIO.get(id, {}):
+		a.set(clave, VESTUARIO[id][clave])
 	_armar(g, a, nombre)
 	return a
 
@@ -422,15 +434,16 @@ func _armar(g, a: Actor, nombre: String):
 		a.brazos.append(brazo)
 		a.codos.append(codo)
 		a.munecas.append(_mano(codo, lado, a.piel))
-		_pierna(a, lado, id in ["mariana", "casa_mama"])
+		_pierna(a, lado, id in ["mariana", "casa_mama"], "#c6c3b8" if id == "hombre" else "")
 	_cara(a, id)
 	_ropa(a, id)
-	if id in ["ruben", "hombre"]:
+	if id == "hombre":
 		_llaves(a)
 	if id == "sergio":
 		_encargado(a)
 	if id == "mariana":
 		_celular(a)
+		_como_el_jueves(a)
 	if id == "nico":
 		_uniforme(a)
 	if RELLENO.has(id):
@@ -442,7 +455,7 @@ func _armar(g, a: Actor, nombre: String):
 		id,
 		Copy.t("personas.accion.hablar", {"nombre": nombre})
 	)
-	if id == "nico":
+	if id in SIN_TRATO:
 		a.area.remove_from_group("interactivos")
 	ocultar(id)
 
@@ -453,7 +466,7 @@ func _luz_rostro(a: Actor, indice: int):
 	a.rebote = SpotLight3D.new()
 	a.rebote.name = "Relleno"
 	a.rebote.position = Vector3(.16, .2, .48)
-	if a.id in ["mariana", "ruben", "don_oscar", "viajero"]:
+	if a.id in ["mariana", "don_oscar", "viajero"]:
 		a.rebote.position = Vector3(.34, .17, .41)
 	a.rebote.light_color = Color("#f4e2cc")
 	# Haz acotado a la cabeza, dirigido al centro de la cara en coordenadas locales.
@@ -518,7 +531,7 @@ func _encargado(a: Actor):
 	_manojo(a.colgante)
 
 
-func _pierna(a: Actor, lado: int, entallada: bool):
+func _pierna(a: Actor, lado: int, entallada: bool, calzado := ""):
 	var muslo := _articulacion(a.pelvis, Vector3(lado * .092, 0, 0))
 	var rodilla := _articulacion(muslo, Vector3(0, -.42, 0))
 	var pie := _articulacion(rodilla, Vector3(0, -.41, 0))
@@ -548,7 +561,7 @@ func _pierna(a: Actor, lado: int, entallada: bool):
 	p.forma([[-.092, .072, .147, .053], [-.065, .073, .147, .053]], "#171719")
 	p.forma(
 		[[-.065, .072, .145, .054], [-.03, .072, .142, .052], [.022, .061, .085, .006], [.065, .06, .066, -.005]],
-		"#503a2d" if entallada else "#282421"
+		calzado if calzado != "" else ("#503a2d" if entallada else "#282421")
 	)
 	p.terminar(pie, _material)
 
@@ -641,7 +654,6 @@ func _manojo(padre: Node3D):
 func _cara(a: Actor, id: String):
 	var p := Pieza.new()
 	var mujer := id in ["mariana", "vec_kiosquera", "vec_peaton", "vec_fm", "casa_mama"]
-	var ruben := id == "ruben"
 	var menton := .045 if mujer else .06
 	p.forma(
 		[
@@ -688,7 +700,7 @@ func _cara(a: Actor, id: String):
 		a.pelo,
 		10
 	)
-	if id == "vec_kiosquera":
+	if id in ["vec_kiosquera", "vec_peaton"]:
 		# Rodete y canas sueltas junto a las orejas.
 		p.forma([[.075, .04, .03, -.106], [.136, .073, .07, -.122], [.20, .05, .046, -.115]], a.pelo, 9)
 		for d in [-1, 1]:
@@ -745,20 +757,12 @@ func _cara(a: Actor, id: String):
 		p.forma([[.06, .075, .05, -.055], [.17, .094, .06, -.055]], "#7a6e64", 8)
 		if not a.foto:
 			p.forma([[.002, .048, .055, .038], [.026, .077, .086, .018], [.041, .082, .082, .016]], "#7f6c5f", 10)
-	elif ruben:
-		p.forma(
-			[[.159, .113, .13, -.008], [.201, .113, .13, -.007], [.248, .075, .102, -.017], [.26, .05, .086, -.018]],
-			"#21374c",
-			10
-		)
-		p.forma([[.154, .105, .111, .09], [.167, .106, .11, .089]], "#1b2b3d", 8)
-		p.frente(0, .2, .119, .093, .031, "#dbaf62")
-		p.frente(0, .199, .12, .072, .012, "#32425b")
-		if not a.foto:
-			p.frente(0, .065, .113, .087, .018, a.pelo)
 	else:
 		if not a.foto:
 			p.forma([[.002, .048, .055, .038], [.026, .077, .086, .018], [.041, .082, .082, .016]], "#554237", 10)
+		if id == "hombre":
+			# Sin gorra: el pelo corto, un poco crecido arriba y sobre la frente.
+			p.forma([[.2, .074, .046, .084], [.236, .06, .034, .074]], a.pelo, 8)
 		for l in [-1, 1]:
 			p.forma([[.049, .01, .015, -.004, l * .088], [.167, .014, .047, -.006, l * .088]], a.pelo, 6)
 			if not a.foto:
@@ -800,7 +804,23 @@ const CARA_Y := Vector2(-.005, .215)
 
 
 func _cargar_foto(a: Actor):
-	var ruta := "res://caras/" + a.id + ".png"
+	var imagen := _leer_foto("res://caras/" + a.id + ".png")
+	if imagen == null:
+		return
+	a.foto = imagen
+	# Un poco más oscura que los pómulos, para que la mandíbula y el cuello empalmen con la sombra de la foto.
+	a.piel = (
+		"#"
+		+ (
+			_muestra(imagen, [Vector2(-.05, .07), Vector2(.05, .07), Vector2(-.045, .09), Vector2(.045, .09)])
+			. darkened(.1)
+			. to_html(false)
+		)
+	)
+	a.parpado = "#" + _muestra(imagen, [Vector2(-.034, .13), Vector2(.034, .13)]).to_html(false)
+
+
+func _leer_foto(ruta: String) -> Image:
 	var imagen: Image
 	# El PNG suelto manda: así una cara nueva aparece sin reimportar el proyecto.
 	# Se lee como bytes: Image.load_from_file() avisa en cada carga que no sirve para exportar.
@@ -813,20 +833,10 @@ func _cargar_foto(a: Actor):
 		if t is Texture2D:
 			imagen = t.get_image()
 	if imagen == null:
-		return
+		return null
 	if imagen.is_compressed():
 		imagen.decompress()
-	a.foto = imagen
-	# Un poco más oscura que los pómulos, para que la mandíbula y el cuello empalmen con la sombra de la foto.
-	a.piel = (
-		"#"
-		+ (
-			_muestra(imagen, [Vector2(-.05, .07), Vector2(.05, .07), Vector2(-.045, .09), Vector2(.045, .09)])
-			. darkened(.1)
-			. to_html(false)
-		)
-	)
-	a.parpado = "#" + _muestra(imagen, [Vector2(-.034, .13), Vector2(.034, .13)]).to_html(false)
+	return imagen
 
 
 func _uv_cara(x: float, y: float) -> Vector2:
@@ -902,7 +912,12 @@ func _mascara(a: Actor):
 		_sombreador.code = MASCARA
 	a.cara = ShaderMaterial.new()
 	a.cara.shader = _sombreador
-	a.cara.set_shader_parameter("foto", ImageTexture.create_from_image(a.foto))
+	a.fotos["seca"] = ImageTexture.create_from_image(a.foto)
+	# La cara de la otra variante (caras/<id>_empapada.png), si la tiene: la misma, mojada.
+	var otra := _leer_foto("res://caras/" + a.id + "_empapada.png")
+	if otra:
+		a.fotos["empapada"] = ImageTexture.create_from_image(otra)
+	a.cara.set_shader_parameter("foto", a.fotos["seca"])
 	malla.material_override = a.cara
 	malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	a.cabeza.add_child(malla)
@@ -930,8 +945,6 @@ func _ropa(a: Actor, id: String):
 	var color := "#722f34" if id == "mariana" and not jean else a.ropa
 	var borde := "#66839b" if jean else Color(color).darkened(.25).to_html(false)
 	var base := .127 if mujer else .149
-	if id == "ruben":
-		radio = .18
 	p.forma([[-.08, .161, .091], [.032, .187, .121], [.125, .153, .1]], a.pantalon, 10)
 	p.forma(
 		[
@@ -948,16 +961,33 @@ func _ropa(a: Actor, id: String):
 	)
 	p.forma([[.016, ancho - .004, base + .009], [.046, ancho + .002, base + .011]], borde, 10)
 	p.forma([[.536, .061, .063], [.682, .054, .064, .008]], a.piel)
-	p.forma([[.534, .105, .099], [.584, .096, .092]], "#673039" if mujer else "#272929", 10)
-	if not mujer or jean:
-		var camisa := "#802f33" if mujer else ("#55666c" if id == "sergio" else "#30302c")
+	p.forma([[.534, .105, .099], [.584, .096, .092]], borde if jean else ("#673039" if mujer else "#272929"), 10)
+	if id == "hombre":
+		# Campera de nailon cerrada hasta arriba: cuello alto, cierre claro y dos vivos blancos en el pecho.
+		p.forma([[.55, .101, .096], [.622, .086, .085]], borde, 10)
+		p.frente(0, .186, radio + .016, .012, .343, "#c5c9cf")
+		p.panel(
+			Vector3(-.006, .357, radio + .016),
+			Vector3(-.006, .56, .112),
+			Vector3(.006, .56, .112),
+			Vector3(.006, .357, radio + .016),
+			"#c5c9cf"
+		)
+		for d in [-1, 1]:
+			for alto in [.405, .425]:
+				p.frente(d * .1, alto, radio - .002, .12, .009, "#d9dcdf")
+	elif not mujer or jean:
+		# Camila, una remera clara: el pañuelo es lo único colorado que lleva.
+		var camisa := "#ddd5c6" if mujer else ("#55666c" if id == "sergio" else "#30302c")
+		if id == "vec_peaton":
+			camisa = "#cbbda6"
 		p.tri(Vector3(-.077, .556, .105), Vector3(.077, .556, .105), Vector3(0, .315, radio + .023), camisa)
 		for d in [-1, 1]:
 			var cuello := Vector3(.071 * d, .581, .087)
 			var solapa := Vector3(.124 * d, .526, .095)
 			var punta := Vector3(.067 * d, .474, .142)
 			p.tri(punta, solapa if d < 0 else cuello, cuello if d < 0 else solapa, borde)
-			if jean or id in ["ruben", "sergio"]:
+			if jean or id == "sergio":
 				p.frente(d * .101, .371, radio - .001, .101, .084, color)
 				p.frente(d * .101, .408, radio + .002, .105, .017, borde)
 				p.frente(d * .101, .399, radio + .004, .012, .012, "#c2a984")
@@ -973,17 +1003,6 @@ func _ropa(a: Actor, id: String):
 			p.frente(lado * .082, .478, .137, .032, .132, "#ddc398")
 		p.frente(.043, .154, .154, .11, .093, "#507871")
 		p.frente(.043, .19, .155, .11, .012, "#e3cea2")
-	if jean:
-		# Bordado con ocho rayos sobre el bolsillo y otro grande en la espalda.
-		for frente in [true, false]:
-			var centro := Vector3(.098, .362, .14) if frente else Vector3(0, .385, -.146)
-			var r := .021 if frente else .068
-			for i in 16:
-				var normal := Vector3(cos(i * PI / 8), sin(i * PI / 8), 0)
-				var siguiente := Vector3(cos((i + 1) * PI / 8), sin((i + 1) * PI / 8), 0)
-				var v := centro + normal * r * (1.6 if i % 2 == 0 else .82)
-				var w := centro + siguiente * r * (1.6 if i % 2 == 1 else .82)
-				p.tri(centro, w if frente else v, v if frente else w, "#ffc556")
 	p.terminar(a.cuerpo, _material, true)
 	var grosor := .061 if mujer else .074
 	for i in 2:
@@ -1012,6 +1031,76 @@ func _ropa(a: Actor, id: String):
 		)
 		p.forma([[-.282, .048, .051], [-.251, .055, .057]], borde)
 		p.terminar(a.codos[i], _material, true)
+
+
+## Lo que cambia entre las dos Camilas, cada pieza marcada con su variante: el pañuelo (seca), y el pelo
+## pegado a la cara y las marcas de los dedos en el cuello (empapada).
+func _como_el_jueves(a: Actor):
+	var p := Pieza.new()
+	p.forma([[.548, .086, .083], [.598, .076, .076], [.636, .067, .071, .003]], "#a43f2f", 10)
+	p.forma([[.566, .0775, .0775], [.578, .077, .077]], "#d8c9a8", 10)
+	# El nudo, corrido a un costado, y las dos puntas.
+	p.forma([[.538, .019, .014, .086, .03], [.57, .026, .02, .082, .028]], "#a43f2f", 6)
+	p.frente(.018, .5, .119, .03, .07, "#a43f2f", .02)
+	p.frente(.043, .506, .117, .026, .058, "#983829", -.018)
+	_pieza_variante(p.terminar(a.cuerpo, _material), "seca")
+	# El cuello va de .536 a .682: las marcas son parches un par de milímetros afuera de la piel.
+	p = Pieza.new()
+	for dedo in [
+		[.24, .6, .017, .028, "#74464f"],
+		[-.2, .596, .017, .027, "#6b4350"],
+		[.86, .61, .034, .011, "#6e4452"],
+		[.98, .628, .032, .01, "#7a4a52"],
+		[1.22, .642, .028, .009, "#6e4452"],
+		[-.9, .606, .034, .011, "#6b4350"],
+		[-1.04, .625, .032, .01, "#74464f"],
+		[-1.3, .64, .026, .009, "#6b4350"],
+	]:
+		var k: float = (dedo[1] - .536) / .146
+		var afuera := Vector3(sin(dedo[0]), 0, cos(dedo[0]))
+		var centro := Vector3(afuera.x * (lerpf(.061, .054, k) + .003), dedo[1], afuera.z * .0665 + .008 * k)
+		var ancho: Vector3 = Vector3(afuera.z, 0, -afuera.x) * float(dedo[2]) * .5
+		var alto := Vector3(0, float(dedo[3]) * .5, 0)
+		p.panel(centro - ancho - alto, centro - ancho + alto, centro + ancho + alto, centro + ancho - alto, dedo[4])
+	_pieza_variante(p.terminar(a.cuerpo, _mojado), "empapada")
+	# El pelo suelto y pesado de agua: dos cortinas pegadas a los costados de la cara y una tira en la frente.
+	p = Pieza.new()
+	var pelo := Color(a.pelo).darkened(.2).to_html(false)
+	for d in [-1, 1]:
+		p.forma(
+			[
+				[-.105, .011, .016, .02, d * .074],
+				[-.02, .017, .03, .046, d * .087],
+				[.085, .017, .036, .052, d * .094],
+				[.19, .02, .034, .04, d * .08],
+				[.212, .004, .006, .036, d * .074]
+			],
+			pelo,
+			6
+		)
+	p.forma([[.128, .03, .012, .112, -.05], [.2, .034, .014, .094, -.03], [.214, .005, .004, .088, -.026]], pelo, 6)
+	_pieza_variante(p.terminar(a.cabeza, _mojado), "empapada")
+
+
+func _pieza_variante(pieza: MeshInstance3D, nombre: String):
+	pieza.set_meta("variante", nombre)
+	pieza.visible = nombre == "seca"
+
+
+## Cambia de variante al actor (hoy sólo Camila las tiene). Nada se crea ni se libera.
+func variante(id: String, nombre: String):
+	var a: Actor = _actores[id]
+	if a.variante == nombre or not nombre in VARIANTES:
+		return
+	a.variante = nombre
+	var mojada := nombre == "empapada"
+	for m: MeshInstance3D in a.raiz.find_children("*", "MeshInstance3D", true, false):
+		if m.has_meta("variante"):
+			m.visible = m.get_meta("variante") == nombre
+		elif m.material_override == _material or m.material_override == _mojado:
+			m.material_override = _mojado if mojada else _material
+	if a.cara and a.fotos.has(nombre):
+		a.cara.set_shader_parameter("foto", a.fotos[nombre])
 
 
 func quitar_campera():
@@ -1045,9 +1134,8 @@ const QUIETOS := {
 	"casa_mama": [["manos", "peso", "apoyar"], Vector2(2.7, 4.3), Vector2(2., 4.)],
 	"vec_kiosquera": [["anteojos", "manos", "apoyar", "peso"], Vector2(2.5, 4.6), Vector2(2.2, 4.1)],
 	"vec_mecanico": [["peso"], Vector2(2.0, 3.0), Vector2(2.0, 3.0)],
-	"mariana": [["peso", "campera", "ruta", "frotar", "peso", "ruta"], Vector2(1.8, 3.4), Vector2(1.2, 3.0)],
-	"hombre": [["nada", "inclinar", "nada", "fijo"], Vector2(4.5, 7.5), Vector2(4.0, 8.0)],
-	"ruben": [["apoyar", "llaves", "reloj", "peso", "cuello"], Vector2(2.6, 4.6), Vector2(2.0, 4.5)],
+	"mariana": [["nada"], Vector2(4.0, 8.0), Vector2(4.0, 8.0)],
+	"hombre": [["peso", "cuello", "frotar", "ruta", "ojos", "peso"], Vector2(1.8, 3.2), Vector2(1.0, 2.6)],
 	"sergio": [["cuello", "reloj", "ojos", "peso", "bolsillo"], Vector2(2.1, 3.3), Vector2(1.4, 3.1)],
 	"nico": [["trapear"], Vector2(600, 600), Vector2(.2, .4)],
 	"cliente": [["peso", "reloj", "nada", "peso"], Vector2(2.2, 4.0), Vector2(2.0, 4.5)],
@@ -1156,7 +1244,7 @@ func ubicar(id: String, pos: Vector3, yaw: float):
 	a.ajeno = ""
 	a.suelto_t = 0.0
 	a.raiz.show()
-	a.area.collision_layer = 0 if id == "nico" else 2
+	a.area.collision_layer = 0 if id in SIN_TRATO else 2
 	_animar(a, 0.0)
 
 
@@ -1185,7 +1273,7 @@ func andar(id: String, puntos: Array, velocidad: float = 1.4, yaw_final: float =
 	a.pegado = false
 	a.al_llegar = ""
 	a.raiz.show()
-	a.area.collision_layer = 0 if id == "nico" else 2
+	a.area.collision_layer = 0 if id in SIN_TRATO else 2
 
 
 ## Reposo largo elegido a mano, como el trapeado de Nico en la portada.
@@ -1747,7 +1835,7 @@ func _vigilar(a: Actor, dt: float):
 # El hombre no retrocede: se queda y le sostiene la mirada.
 func _cercania(a: Actor, dt: float):
 	a.reojo = maxf(0.0, a.reojo - dt)
-	a.echado = move_toward(a.echado, 1.0 if a.reojo > 1.6 and a.id != "hombre" else 0.0, dt * 2.5)
+	a.echado = move_toward(a.echado, 1.0 if a.reojo > 1.6 and not a.id in impasibles else 0.0, dt * 2.5)
 	var limite: float = _animo(a, "cerca")
 	if limite <= 0.0 or not is_instance_valid(observador) or not observador.is_inside_tree():
 		return
@@ -1787,7 +1875,7 @@ func _reaccionar(a: Actor, motivo: String, plano: Vector2):
 	a.enfriar = a.azar.randf_range(22.0, 32.0)
 	a.cerca_t = 0.0
 	a.fijado_t = 0.0
-	if a.id == "hombre":
+	if a.id in impasibles:
 		a.reojo = 6.5
 		a.parpadeo = maxf(a.parpadeo, 7.0)
 		return
@@ -1963,7 +2051,7 @@ func _elegir(a: Actor, dt: float, libre: bool):
 	var nombres: Array = datos[0]
 	var dur: Vector2 = datos[1]
 	var indice := a.azar.randi() % nombres.size()
-	if nombres[indice] == a.ultimo_reposo and a.id != "hombre":
+	if nombres[indice] == a.ultimo_reposo and not a.id in impasibles:
 		indice = (indice + 1) % nombres.size()
 	a.quieto = nombres[indice]
 	a.ultimo_reposo = a.quieto
@@ -2056,6 +2144,10 @@ func _postura(a: Actor, nombre: String, s: float, lado: float, objetivo = null) 
 			return [Vector3(.5, .22, 0), Vector3(.05, .1, 0), 0.0]
 		"ojos":
 			return [Vector3(.25, .04 * sin(s * 1.3), -.05), Vector3(.04, 0, 0), .02]
+		"llorar":
+			# La cabeza caída y los hombros que se le sacuden: no lo puede parar.
+			var hipo := sin(s * 9.4) * (.6 + .4 * sin(s * 1.7))
+			return [Vector3(.46 + .03 * hipo, .05 * sin(s * .9), 0), Vector3(.17 + .014 * hipo, 0, 0), 0.0]
 		"vidrio":
 			return [Vector3(-.06, 0, 0), Vector3(.07, 0, 0), 0.0]
 		"motor":
@@ -2135,6 +2227,12 @@ func _brazo(a: Actor, nombre: String, i: int, s: float, objetivo = null, cual: i
 				Vector3(-2.2 + .1 * sin(s * 5.0), 0, 0),
 				Vector3(.2 + .15 * sin(s * 5.0), 0, 0),
 				.03
+			]
+		"llorar":
+			# Las dos manos a la cara.
+			var hipo := .05 * sin(s * 9.4)
+			return [
+				Vector3(-.98, -lado * .7, -lado * .1), Vector3(-2.2 + hipo, 0, 0), Vector3(.2, 0, 0), .03 + .2 * hipo
 			]
 		"vidrio":
 			return [Vector3(.0, 0, lado * .075), Vector3(-.07, -lado * .1, 0), Vector3(-.04, 0, 0), -.012]
@@ -2365,7 +2463,7 @@ func _animar(a: Actor, dt: float):
 	var lluvia := smoothstep(.0, 1.0, a.cubierta)
 	# El ciclo se acorta apenas al caminar y tarda en recuperar la calma al frenar.
 	a.aliento = lerpf(a.aliento, a.marcha, 1.0 - exp(-dt * (1.25 if a.marcha > a.aliento else .42)))
-	var pulso := (1.6 if a.id == "hombre" else 2.08) + .68 * a.aliento + .12 * sin(t * .53)
+	var pulso := (1.6 if a.id in impasibles else 2.08) + .68 * a.aliento + .12 * sin(t * .53)
 	a.respiracion = fposmod(a.respiracion + dt * pulso, TAU)
 	var respira := sin(a.respiracion) * (1.0 + .35 * a.aliento)
 	var aire := respira * .004 * minf(c, 1.0)
@@ -2405,7 +2503,7 @@ func _animar(a: Actor, dt: float):
 	# Pregunta: la cabeza se ladea; duda: baja un poco. Escuchando, cada tanto asiente apenas.
 	var ladea := (.05 if a.tono == "pregunta" else 0.0) * v
 	var gacha := (.045 if a.tono == "duda" else 0.0) * v + _asentir(a, dt)
-	# Rubén no se queda quieto ni con la cabeza.
+	# Los inquietos (Julián) no se quedan quietos ni con la cabeza.
 	var nervio := (.012 * sin(t * 5.3) + .008 * sin(t * 8.9 + 1.0)) * maxf(0.0, inquieto - .5) * 2.0 * c
 	var cabeza := Vector3(
 		-.035 + .035 * sin(t * .78) * c + cabeceo + gacha + ang.y - .06 * a.echado,
@@ -2497,7 +2595,10 @@ func _animar(a: Actor, dt: float):
 		var charla := maxf(v, 1.0 if a.mira != null else 0.0)
 		var energia: float = 0.0 if a.encapuchado else RELLENO[a.id] * (.3 + .7 * charla)
 		# Bajo los tubos de la caja ya le llega luz a la cara. El relleno de la
-		# marquesina le borraba la nariz a Mariana mientras pedía el despertador.
+		# marquesina le borraba la nariz a quien estuviera del otro lado del mostrador.
+		# Pasada a una sola capa (la de la culpa, el monitor) la luz de la cara no le llega: no se prende.
+		if a.capa_sola > 0:
+			energia = 0.0
 		if a.id == "mariana":
 			var p := a.raiz.global_position
 			var borde := maxf(absf(p.x) - 4.8, absf(p.z - .5) - 4.3)
@@ -2698,16 +2799,14 @@ func _silabas(a: Actor, dt: float):
 	a.golpe = move_toward(a.golpe, 0.0, dt * 2.4)
 
 
-# Cejas que suben al preguntar o al remarcar, un ceño chico en la duda (y en Rubén, siempre un poco)
+# Cejas que suben al preguntar o al remarcar, un ceño chico en la duda
 # y la mandíbula que baja con la boca.
 func _gesto_cara(a: Actor, dt: float, v: float):
 	var cejas := (.0011 * a.golpe + (.0014 if a.tono == "pregunta" else 0.0)) * v
 	var ceno := (.0009 if a.tono == "duda" else 0.0) * v
 	if a.asiente >= 0.0:
 		cejas += .0006 * a.escucha
-	if a.id == "ruben":
-		ceno += .0005
-	elif a.id == "mariana" and _sin_campera:
+	if a.id == "mariana" and _sin_campera:
 		ceno += .0004
 	# La tabla del guion: fija, reemplaza al tono (el hombre no frunce por una pregunta); si no, se suma.
 	if a.expresion.z > 0.0:
@@ -2732,7 +2831,7 @@ func _gesto_cara(a: Actor, dt: float, v: float):
 
 # Escuchando, cada tanto un asentimiento chico. El hombre no: escucha sin mover nada.
 func _asentir(a: Actor, dt: float) -> float:
-	if a.escucha < .5 or a.id == "hombre" or a.vigila != null:
+	if a.escucha < .5 or a.id in impasibles or a.vigila != null:
 		a.asiente = -1.0
 		return 0.0
 	if a.asiente < 0.0:
@@ -2753,7 +2852,7 @@ func _sacada(a: Actor, dt: float):
 	a.sacada_t -= dt
 	if a.sacada_t > 0.0:
 		return
-	var quieto := a.id == "hombre"
+	var quieto := a.id in impasibles
 	a.sacada_t = a.azar.randf_range(1.2, 2.8) if quieto else a.azar.randf_range(.22, .85)
 	var r := .0009 if quieto else .0022
 	a.sacada = Vector2(a.azar.randf_range(-r, r), a.azar.randf_range(-r, r) * .4)
@@ -2819,7 +2918,7 @@ func _parpadear(a: Actor, dt: float, vigilando: bool, v: float):
 	var largo := .32 if a.cierre > 0.0 else .145
 	if a.parpadeo < -largo - desfase:
 		a.cierre = 0.0
-		if a.id == "hombre":
+		if a.id in impasibles:
 			a.parpadeo = a.azar.randf_range(9.0, 16.0) if vigilando else a.azar.randf_range(6.5, 12.0)
 			# A veces un parpadeo lento, pesado, que tarda en abrir.
 			if a.azar.randf() < .15:

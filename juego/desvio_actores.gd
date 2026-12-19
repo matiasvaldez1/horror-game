@@ -2,6 +2,10 @@ extends Node3D
 ## Puesta del playón: Sergio en la caja cuando la tabla de tramos lo dice, y una visita con auto a la vez.
 ## La visita la pide el día (visitar): un auto entra, para junto al pico, alguien baja, espera a Nico y se
 ## va cuando lo despiden. El auto no bloquea el paso en movimiento.
+## Los que vienen son los clientes sin trama: el camionero (cliente), don Oscar, el viajero y la familia de
+## la rural. Julián y Camila no pasan por acá: lo de ellos es de acecho.gd y de culpa.gd.
+## Cada modelo de auto se arma una sola vez (la primera que viene) y después se guarda oculto: una visita
+## repetida no vuelve a armar ni a liberar mallas en pleno juego.
 const Autos = preload("res://desvio_auto.gd")
 const Personas = preload("res://personas.gd")
 const Copy = preload("res://copy.gd")
@@ -57,6 +61,8 @@ var _veces := 0
 var _mirar_en := 0.
 var _volver_en := 0.
 var _sergio_sale := false
+## Los autos ya armados, por modelo, con su motor.
+var _autos := {}
 
 
 func montar(juego):
@@ -143,9 +149,10 @@ func visitar(datos: Dictionary, instantaneo := false):
 	visita.merge(datos, true)
 	_id = visita.quien
 	set_process(true)
-	auto_actual = Autos.armar(j.g, visita.auto, _vidrio)
-	add_child(auto_actual)
-	_motor = j.sonido.motor_visita(auto_actual, visita.auto in PESADOS)
+	auto_actual = _auto_de(visita.auto)
+	_motor = auto_actual.get_meta("motor")
+	auto_actual.show()
+	auto_actual.get_node("Puerta").rotation.y = 0.0
 	auto_actual.get_node("Pasajeros").show()
 	_colision(false)
 	if instantaneo:
@@ -154,6 +161,15 @@ func visitar(datos: Dictionary, instantaneo := false):
 		_esperar(false)
 	else:
 		_entrar()
+
+
+func _auto_de(modelo: String) -> Node3D:
+	if not _autos.has(modelo):
+		var auto: Node3D = Autos.armar(j.g, modelo, _vidrio)
+		add_child(auto)
+		auto.set_meta("motor", j.sonido.motor_visita(auto, modelo in PESADOS))
+		_autos[modelo] = auto
+	return _autos[modelo]
 
 
 func _salir_sergio():
@@ -172,7 +188,6 @@ func _limpiar():
 		_motor = null
 		_colision(false)
 		auto_actual.hide()
-		auto_actual.queue_free()
 		auto_actual = null
 	_id = ""
 	visita = {}
