@@ -8,6 +8,8 @@ extends "res://dia.gd"
 ##   · Cada paso tiene tres escalones: a los TOPES[paso][0] segundos la pista nombra el lugar, a los
 ##     EMPUJON el mundo empuja y a los TOPES[paso][1] se resuelve solo, con una pérdida chica.
 ##   · Lo que Sergio dice una vez no lo repite (datos.mar_dicho): al retomar, sólo lo que faltaba.
+##   · Las pruebas de mundo usan los tramos del martes como momentos del día (pruebas/arnes.gd): piden el
+##     día sin su puesta con la meta «puesta» en false sobre el director, y queda el esqueleto caminable.
 ##   · Sergio enseña desde la caja: mientras la tabla de tramos lo tiene ahí, la puesta del playón no lo
 ##     suelta. En la ventanilla (caja «nico») lo para este día y lo despide en su paso.
 ## Banderas propias en datos: mar_abrio, mar_dicho, mar_irma, mar_pasado, mar_parabrisas, mar_charla,
@@ -70,6 +72,8 @@ const FIJO_INSISTE := 90.0
 const MADRE_LLAMA := 12.0
 const MADRE_SMS := 9.0
 const MADRE_CONTESTA := 14.0
+## Lo que se guarda el cierre para el pensamiento del día cuando se resuelve solo.
+const CIERRE_MARGEN := 14.0
 var casa := Entrada.new()
 ## "" | "relato" | "plano": lo que está en pantalla de la apertura.
 var _apertura := ""
@@ -97,6 +101,7 @@ var _fijo_veces := 0
 ## Segundos que faltan para que la madre conteste el mensaje (-1: no hay nada corriendo).
 var _resp := -1.0
 var _renglones := 0
+var _montada := false
 
 
 func pasos() -> Dictionary:
@@ -104,7 +109,12 @@ func pasos() -> Dictionary:
 
 
 func topes() -> Dictionary:
-	return TOPES
+	return {} if _quieto() else TOPES
+
+
+## Sin puesta: el día no monta nada ni dice nada. Lo pide quien usa la campaña de telón de fondo.
+func _quieto() -> bool:
+	return not d.get_meta(&"puesta", true)
 
 
 func montar(juego, director):
@@ -119,6 +129,8 @@ func montar(juego, director):
 		var auto: Node3D = d.elenco._auto_de(modelo)
 		if d.elenco.auto_actual != auto:
 			auto.hide()
+			auto.get_node("Casco").collision_layer = 0
+			auto.position = j.playa.POS_RUTA
 	d.h.gestos["d/sergio_armario"] = "senalar"
 	d.h.gestos_lugar["d/sergio_armario"] = j.local.armarios[2].boca + Vector3.UP
 	d.h.gestos["d/sergio_luz"] = "senalar"
@@ -128,13 +140,17 @@ func montar(juego, director):
 
 
 func _hoy() -> bool:
-	return d.activo and d.dia == 0 and d.final == ""
+	return d.activo and d.dia == 0 and d.final == "" and not _quieto()
 
 
 # --- Entrar a un tramo y a un paso ------------------------------------------
 
 
 func fase(id: String, retoma: bool):
+	if _quieto():
+		_desmontar()
+		return
+	_montada = true
 	_retoma = retoma
 	_irma = ""
 	_pedido = ""
@@ -144,7 +160,8 @@ func fase(id: String, retoma: bool):
 	if retoma:
 		_soltar_pico()
 		j.mostrador.cerrar_venta()
-		d.vida.rutinas.ocupar_irma(false)
+		if d.vida.rutinas.irma_ocupada:
+			d.vida.rutinas.ocupar_irma(false)
 	var orden := PASOS.keys().find(id)
 	# La tele: el pronóstico con la tormenta, la programación mientras está Sergio y apagada cuando se va.
 	match id:
@@ -163,6 +180,8 @@ func fase(id: String, retoma: bool):
 
 
 func paso(id: String):
+	if _quieto():
+		return
 	var retoma := _retoma
 	_retoma = false
 	_hecho.clear()
@@ -278,6 +297,8 @@ func esperar(dt: float):
 
 
 func avanzar(dt: float) -> bool:
+	if _quieto():
+		return super(dt)
 	if _abrir or _apertura != "":
 		return _abrir_paso()
 	var en := [d.fase, d.paso]
@@ -319,7 +340,8 @@ func avanzar(dt: float) -> bool:
 	if not _empujado and TOPES[d.paso][1] > EMPUJON and t >= EMPUJON:
 		_empujado = true
 		_empujar()
-	if t >= TOPES[d.paso][1]:
+	# El cierre se resuelve un poco antes: el pensamiento del día también entra en el tope.
+	if t >= TOPES[d.paso][1] - (CIERRE_MARGEN if d.paso == "cerrar" else 0.0):
 		resolver()
 		return true
 	return false
@@ -874,10 +896,10 @@ func _revisar_bandeja():
 
 func _despedir_al_camionero(saluda: bool):
 	var m = j.mostrador
-	# Lo que quedó en la bandeja sin llevarse vuelve a su estante.
+	# Lo del pedido que quedó en la bandeja sin llevarse vuelve a su estante.
 	for b in m.en_bandeja():
-		if not b.has_meta("plata"):
-			j.objetos.reponer(b)
+		if b.has_meta("mostrador") and not b.has_meta("plata"):
+			m.rescatar(b)
 	m.cerrar_venta()
 	_pedido = ""
 	if saluda and _hay(CAMIONERO):
@@ -1069,6 +1091,9 @@ func _empujar():
 
 ## El paso terminó por el tope: el mundo lo resuelve, con una pérdida chica, y sigue.
 func resolver():
+	if _quieto():
+		super()
+		return
 	var m = j.mostrador
 	match d.paso:
 		"llegada":
@@ -1147,6 +1172,8 @@ func _cerrar_solo():
 
 
 func pista() -> String:
+	if _quieto():
+		return super()
 	match d.paso:
 		"llegada":
 			return Copy.t("martes.obj.llegada")
@@ -1190,6 +1217,8 @@ func pista() -> String:
 
 
 func indicacion() -> String:
+	if _quieto():
+		return super()
 	match d.paso:
 		"llegada":
 			return Copy.t("martes.obj.llegada_detalle")
@@ -1259,6 +1288,8 @@ func _del_mundo(id: String) -> String:
 
 
 func texto(id: String) -> String:
+	if _quieto():
+		return super(id)
 	if not _hoy():
 		return ""
 	var lavado: String = d.vidrio.texto(id)
@@ -1311,6 +1342,8 @@ func texto(id: String) -> String:
 
 
 func accion(id: String) -> bool:
+	if _quieto():
+		return super(id)
 	if not _hoy():
 		return false
 	if d.vidrio.accion(id):
@@ -1361,6 +1394,8 @@ func accion(id: String) -> bool:
 
 
 func responder(nodo: String, i: int) -> bool:
+	if _quieto():
+		return super(nodo, i)
 	match nodo:
 		"irma_reconoce":
 			d.datos.mar_irma = "cortamos" if i == 0 else "perro"
@@ -1467,6 +1502,8 @@ func responder(nodo: String, i: int) -> bool:
 
 ## El pensamiento de cierre: una línea de cada grupo, según lo hecho.
 func cierre() -> Array:
+	if _quieto():
+		return []
 	var claves := [Cierre.CIERRE.dia]
 	var madre: String = d.decision("madre")
 	if madre == "medias":
@@ -1488,6 +1525,8 @@ func cierre() -> Array:
 ## Panel y pruebas: sólo llena «datos» con lo que el martes habría dejado hasta ese punto.
 func saltar(id: String, hasta: String, banderas: Dictionary):
 	super(id, hasta, banderas)
+	if _quieto():
+		return
 	var datos: Dictionary = d.datos
 	var tramos: Array = PASOS.keys()
 	# Cuántos pasos del día quedaron atrás: todos, si el salto es a otro día.
@@ -1541,6 +1580,14 @@ func _orden(paso_id: String) -> int:
 
 
 func limpiar():
+	_desmontar()
+
+
+## Saca la puesta del día, si la había: lo que el martes le pidió al mundo vuelve a ser de cada sistema.
+func _desmontar():
+	if not _montada:
+		return
+	_montada = false
 	if _apertura == "plano":
 		casa.cerrar()
 	_apertura = ""
@@ -1550,10 +1597,9 @@ func limpiar():
 	_pedido = ""
 	_resp = -1.0
 	_hecho.clear()
-	if d.vida:
+	if d.vida and d.vida.rutinas.irma_ocupada:
 		d.vida.rutinas.ocupar_irma(false)
 	j.perro.pegado(null)
 	j.mostrador.cerrar_venta()
 	j.tele.prender(false)
-	if j.gente._actores.has(ANIBAL):
-		j.gente.ocultar(ANIBAL)
+	j.gente.ocultar(ANIBAL)
