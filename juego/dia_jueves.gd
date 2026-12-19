@@ -104,6 +104,8 @@ var _eligio := false
 var _afuera := false
 ## La mochila estaba abierta en el paso anterior del reloj (cerrarla es llevarse el teléfono).
 var _abierta := false
+## Ya anotó el candado abierto de la casilla.
+var _candado := false
 var _zonas := {}
 
 
@@ -150,6 +152,7 @@ func fase(id: String, _retoma: bool):
 	_borrador_abierto = false
 	_desde_real = 999.0
 	_afuera = not j.adentro
+	_candado = d.datos.get("sustos", {}).has("jue_candado")
 	if _base(d.datos):
 		j.linterna.reponer(d.datos)
 		j.cosas_nico.reponer(d.datos)
@@ -425,6 +428,10 @@ func _corte():
 		_afuera = true
 		if j.get("musica"):
 			j.musica.tension(.5, 4.0)
+	if not _candado and j.generador.puerta:
+		# Abrió la casilla (en el paso que sea): el candado estaba abierto.
+		_candado = true
+		_candado_visto(true)
 	match d.paso:
 		"corte":
 			if _hito("corte", 9.0):
@@ -438,15 +445,14 @@ func _corte():
 					if d.llamadas.sonando != "jue_sergio_corte":
 						_seguir_mision()
 		"pilas":
-			_empujar(Copy.t("jueves.nico_pilas"), "jue_sergio_pilas")
+			_empujar("jue_sergio_pilas")
 		"casilla":
 			if j.generador.puerta:
-				_candado_visto(true)
 				_seguir_mision()
 			else:
-				_empujar(Copy.t("jueves.nico_casilla"), "jue_sergio_casilla")
+				_empujar("jue_sergio_casilla")
 		"arrancar":
-			_empujar(j.generador.pista(), "jue_sergio_arrancar")
+			_empujar("jue_sergio_arrancar")
 
 
 ## Se apaga todo a la vez. La llave del pilar la bajaron (eso se sabe recién en el cierre) y el candado
@@ -464,12 +470,22 @@ func _cortar(con_musica := false):
 
 ## Los escalones de un paso de la misión: a los 100 s piensa Nico; a los 240, Sergio llama al Nokio.
 ## Nunca por el fijo: desde la casilla, con el motor, no se oye.
-func _empujar(piensa: String, llamada: String):
+func _empujar(llamada: String):
 	if _hito("piensa", PIENSA):
-		d.aviso(piensa, 5.0)
+		d.aviso(_piensa(), 5.0)
 	if not _hechos.has("llama") and d.tiempo_paso >= LLAMA:
 		if d.llamadas.llamar(llamada) or d.tiempo_paso >= LLAMA + 25.0:
 			_hechos["llama"] = true
+
+
+## Lo que piensa Nico cuando un paso de la misión se demora: nombra el lugar.
+func _piensa() -> String:
+	match d.paso:
+		"pilas":
+			return Copy.t("jueves.nico_pilas")
+		"casilla":
+			return Copy.t("jueves.nico_casilla")
+	return j.generador.pista()
 
 
 ## El paso que sigue de la misión, según lo que ya está hecho: pilas, casilla, arrancar.
@@ -501,6 +517,7 @@ func _cargar():
 
 ## El candado abierto de la casilla: un rastro real. Lo que dice Nico lo trae el generador al abrir.
 func _candado_visto(con_musica := false):
+	_candado = true
 	if d.datos.get("sustos", {}).has("jue_candado"):
 		return
 	_susto("jue_candado")
@@ -699,7 +716,9 @@ func _mochila_abierta():
 	if not abierta:
 		return
 	var zona = _zona("mochila")
-	if zona and zona.get_meta("prompt", "") != Copy.t("jueves.prompt_agarrar"):
+	if not _hechos.has("prompt") and zona:
+		# El prompt de la zona lo pone su dueño al abrirla: se cambia una vez, después.
+		_hechos["prompt"] = true
 		zona.set_meta("prompt", Copy.t("jueves.prompt_agarrar"))
 	var mira: bool = is_instance_valid(j.blanco) and (j.blanco == zona or j.blanco == cosas.celular)
 	if mira and not _hechos.has("mirar"):
@@ -859,12 +878,13 @@ func _vencer_alarma():
 
 
 ## El generador se apagó y la luz de la calle no volvió: recién ahí se nota la llave del pilar.
-func _descubre_pilar():
+func _descubre_pilar(dice := true):
 	if int(d.datos.get("acecho", {}).get("pilar", 0)) != 0:
 		return
 	_susto("pilar")
 	j.acecho.dejar("pilar")
-	d.aviso(Copy.t("jueves.nico_no_vuelve"), 5.0)
+	if dice:
+		d.aviso(Copy.t("jueves.nico_no_vuelve"), 5.0)
 
 
 func _subio():
@@ -929,6 +949,8 @@ func _pilar(baja: bool):
 	if not _mio() or baja:
 		return
 	d.datos.jue_pilar = true
+	# Subirla es haberla encontrado baja: el rastro queda anotado y deja de estar.
+	_descubre_pilar(false)
 	if int(d.datos.get("acecho", {}).get("pilar", 0)) == 1:
 		j.acecho.retirar("pilar")
 	if d.fase == "jue_corte" and d.datos.get("jue_generador", "") == "":
