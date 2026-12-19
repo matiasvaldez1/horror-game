@@ -1,7 +1,9 @@
 extends SceneTree
 ## El shop remodelado: góndolas bajas con la mercadería adentro, puertas de heladera con resorte, mostrador
 ## con paso de los dos lados, estación de café, sobre de las fotos a la vista, monitor detrás de la caja,
-## ventanilla del lado del freezer y teléfono público afuera. Además de ir a lo seguro,
+## ventanilla del lado del freezer y teléfono público afuera. Y lo que suma «Ahora no»: la puerta del
+## depósito con su cerradura dura, el pasador y el candado de la de servicio, el baño con llave, el vidrio
+## bajo de la puerta del frente, el gancho de la llave, las pilas y los armarios. Además de ir a lo seguro,
 ## recorre el salón como alguien que no sabe dónde está nada: se para en cualquier lado, mira alrededor y
 ## cuenta desde cuántos lugares encuentra cada cosa.
 ## Ejecutar con --headless --script res://pruebas/prueba_interior.gd
@@ -111,6 +113,7 @@ func ejecutar():
 	await heladeras()
 	await muebles()
 	await recorrido_a_ciegas()
+	await mision()
 	print("Interior · fallos %d" % fallos)
 	await j.apagar_audio_de_prueba()
 	quit(1 if fallos else 0)
@@ -326,3 +329,229 @@ func recorrido_a_ciegas():
 	for id in ["sobre_fotos", "cafe", "monitor", "fijo", "caja", "heladera0", "heladera1"]:
 		print("    %s desde %d lugares" % [id, hallado.get(id, 0)])
 		verificar(hallado.get(id, 0) >= 2, "%s se encuentra mirando alrededor desde varios lugares" % id)
+
+
+## El centro de la forma de un área (su caja puede estar corrida del nodo).
+func centro_de(a: Area3D) -> Vector3:
+	if a.get_child_count() > 0 and a.get_child(0) is CollisionShape3D:
+		return a.get_child(0).global_position
+	return a.global_position
+
+
+func usar_e():
+	var e := InputEventKey.new()
+	e.keycode = KEY_E
+	e.pressed = true
+	j._input(e)
+
+
+## 6. La utilería de misión de «Ahora no»: cada cosa está, se ve y se alcanza, y cada tranca tarda lo suyo.
+func mision():
+	var e = j.edificio
+	var u = j.utileria
+	j.tareas.reiniciar()
+	o.reiniciar()
+	await cuadros(3)
+	var ruidos: Array = []
+	var abiertas: Array = []
+	u.tranca_ruido.connect(func(id: String, _pos: Vector3): ruidos.append(id))
+	u.tranca_abierta.connect(func(id: String): abiertas.append(id))
+	# La puerta del depósito: de día abierta, guardada contra la pared, y el paso queda libre.
+	var dep: Dictionary = e.puertas.deposito
+	verificar(dep.abierta and not dep.trabada, "la puerta del depósito arranca abierta")
+	paso_libre([Vector3(3.6, 0, 2.6), Vector3(5.0, 0, 2.6), Vector3(6.4, 0, 2.6)], "del salón al depósito")
+	verificar(area("deposito_cerradura") == null, "abierta no ofrece la cerradura")
+	var hoja: Area3D = dep.area
+	var visto = await mirar(Vector3(3.9, 0, 4.1), centro_de(hoja))
+	verificar(visto == hoja, "la hoja abierta se alcanza desde atrás del mostrador: %s" % id_de(visto))
+	usar_e()
+	await segundos(.7)
+	verificar(not dep.abierta, "se cierra")
+	verificar(not cabe(Vector3(5.0, 0, 2.6)), "cerrada, tapa el paso")
+	visto = await mirar(Vector3(3.9, 0, 2.6), centro_de(hoja))
+	usar_e()
+	await segundos(.7)
+	verificar(dep.abierta, "y se vuelve a abrir")
+	# El gancho de la llave, detrás de la caja, y las pilas, del lado del cliente.
+	var gancho: Area3D = area("gancho")
+	verificar(
+		gancho != null and gancho.global_position.z > 4.6 and l.llave_vis.visible,
+		"la llave cuelga del gancho, detrás de la caja"
+	)
+	visto = await mirar(Vector3(.4, 0, 3.9), centro_de(gancho))
+	verificar(visto == gancho, "el gancho se alcanza desde atrás del mostrador: %s" % id_de(visto))
+	var pilas: Area3D = area("pilas")
+	verificar(pilas != null, "está el exhibidor de pilas")
+	var encendedor: RigidBody3D
+	for b in o.lista:
+		if b.get_meta("id") == "encendedor":
+			encendedor = b
+	verificar(
+		encendedor != null and pilas.global_position.distance_to(encendedor.global_position) < .7,
+		"las pilas están al lado de los encendedores"
+	)
+	visto = await mirar(Vector3(.6, 0, .95), centro_de(pilas))
+	verificar(visto == pilas, "las pilas se agarran desde el salón: %s" % id_de(visto))
+	visto = await mirar(Vector3(.6, 0, 3.0), centro_de(pilas))
+	verificar(visto == pilas, "y desde atrás del mostrador: %s" % id_de(visto))
+	# La cerradura dura del depósito: con llave puesta la puerta no abre; sin la llave del gancho no se trabaja.
+	u.trancar("deposito_cerradura", true)
+	verificar(
+		not dep.abierta and dep.trabada and u.trancada("deposito_cerradura"),
+		"con la cerradura puesta, cerrada y trabada"
+	)
+	var cerradura: Area3D = area("deposito_cerradura")
+	verificar(cerradura != null, "la cerradura está a la vista")
+	var frente_cerradura := Vector3(3.75, 0, centro_de(cerradura).z)
+	verificar(cabe(frente_cerradura), "hay lugar para pararse frente a la cerradura")
+	j.usar(hoja)
+	await segundos(.6)
+	verificar(not dep.abierta, "la puerta con llave no abre")
+	visto = await mirar(frente_cerradura, centro_de(cerradura))
+	verificar(visto == cerradura, "la cerradura se alcanza: %s" % id_de(visto))
+	u.sosten_forzado = true
+	usar_e()
+	await segundos(1.0)
+	verificar(u.trabajando == "" and u.avance_tranca("deposito_cerradura") == 0.0, "sin la llave no se trabaja")
+	u.llave_en("nico")
+	visto = await mirar(frente_cerradura, centro_de(cerradura))
+	usar_e()
+	verificar(u.trabajando == "deposito_cerradura", "con la llave, la trabaja")
+	await segundos(3.0)
+	var medio: float = u.avance_tranca("deposito_cerradura")
+	verificar(
+		medio > .4 and medio < .6 and u.trancada("deposito_cerradura"),
+		"a los tres segundos va por la mitad: %.2f" % medio
+	)
+	verificar("▮" in str(cerradura.get_meta("prompt")), "y la ayuda muestra el avance")
+	verificar(ruidos.count("deposito_cerradura") >= 2, "hace ruido mientras tanto: %s" % [ruidos])
+	# Soltarla la deja a medio hacer.
+	u.sosten_forzado = false
+	await segundos(1.5)
+	verificar(
+		u.trabajando == "" and is_equal_approx(u.avance_tranca("deposito_cerradura"), medio),
+		"soltada queda a medio hacer"
+	)
+	u.sosten_forzado = true
+	visto = await mirar(frente_cerradura, centro_de(cerradura))
+	usar_e()
+	await segundos(2.0)
+	verificar(u.trancada("deposito_cerradura"), "a los cinco segundos todavía no cedió")
+	await segundos(1.6)
+	verificar(
+		not u.trancada("deposito_cerradura") and abiertas == ["deposito_cerradura"], "a los seis cede: %s" % [abiertas]
+	)
+	await segundos(.7)
+	verificar(dep.abierta and not dep.trabada and area("deposito_cerradura") == null, "y la puerta se abre")
+	u.llave_en("gancho")
+	# El pasador y el candado de la puerta de servicio: ponerlos es un gesto; sacarlos, ocho segundos.
+	var ser: Dictionary = e.puertas.servicio
+	var pasador: Area3D = area("servicio_pasador")
+	verificar(pasador != null and not ser.abierta, "el pasador está en la puerta de servicio, del lado de adentro")
+	var frente_pasador := Vector3(7.6, 0, centro_de(pasador).z)
+	visto = await mirar(frente_pasador, centro_de(pasador))
+	verificar(visto == pasador, "se alcanza desde adentro del depósito: %s" % id_de(visto))
+	visto = await mirar(Vector3(9.6, 0, centro_de(pasador).z), centro_de(pasador))
+	verificar(visto != pasador, "y no desde afuera: %s" % id_de(visto))
+	visto = await mirar(frente_pasador, centro_de(pasador))
+	usar_e()
+	verificar(u.trancada("servicio_pasador") and ser.trabada, "un gesto pone el pasador y el candado")
+	verificar(e.trancas.servicio.pasador.position.x < -.09, "el pasador queda corrido")
+	j.usar(ser.area)
+	await segundos(.6)
+	verificar(not ser.abierta, "con el candado la puerta no abre")
+	u.habilitar("servicio_pasador", false)
+	verificar(area("servicio_pasador") == null, "el guion puede sacar la acción")
+	u.habilitar("servicio_pasador", true)
+	ruidos.clear()
+	visto = await mirar(frente_pasador, centro_de(area("servicio_pasador")))
+	usar_e()
+	verificar(u.trabajando == "servicio_pasador", "se trabaja sosteniendo la tecla")
+	await segundos(7.0)
+	verificar(
+		u.trancada("servicio_pasador") and u.avance_tranca("servicio_pasador") > .8, "a los siete segundos todavía no"
+	)
+	verificar(e.trancas.servicio.pasador.position.x > -.01, "el pasador ya corrió")
+	await segundos(1.6)
+	verificar(not u.trancada("servicio_pasador") and abiertas.has("servicio_pasador"), "a los ocho cede")
+	verificar(ruidos.count("servicio_pasador") >= 4, "con ruido: %d" % ruidos.count("servicio_pasador"))
+	await segundos(.7)
+	verificar(ser.abierta and not ser.trabada, "y la puerta de servicio se abre")
+	u.sosten_forzado = false
+	j.usar(ser.area)
+	await segundos(.7)
+	# El baño se cierra con llave de verdad: sin la llave en la mano la cerradura no se ofrece.
+	var bano: Dictionary = e.puertas.bano
+	verificar(area("bano_llave") == null, "sin la llave, la cerradura del baño no se ofrece")
+	u.llave_en("nico")
+	var llave_bano: Area3D = area("bano_llave")
+	verificar(llave_bano != null, "con la llave, sí")
+	var frente_bano := Vector3(centro_de(llave_bano).x, 0, -.12)
+	verificar(cabe(frente_bano), "hay lugar entre el baño y el auto de Nico")
+	visto = await mirar(frente_bano, centro_de(llave_bano))
+	verificar(visto == llave_bano, "la cerradura del baño se alcanza desde afuera: %s" % id_de(visto))
+	usar_e()
+	verificar(bano.trabada, "queda con llave")
+	j.usar(bano.area)
+	await segundos(.6)
+	verificar(not bano.abierta, "y con llave no abre")
+	visto = await mirar(frente_bano, centro_de(llave_bano))
+	usar_e()
+	j.usar(bano.area)
+	await segundos(.6)
+	verificar(not bano.trabada and bano.abierta, "abierta con la llave, vuelve a abrir")
+	verificar(area("bano_llave") == null, "con la puerta abierta no hay nada que cerrar con llave")
+	j.usar(bano.area)
+	await segundos(.6)
+	u.llave_en("gancho")
+	# El vidrio bajo de la puerta del frente: entero tapa; roto, se pasa por abajo del travesaño.
+	var frente: Dictionary = e.puertas.frente
+	var espacio: PhysicsDirectSpaceState3D = j.nico.get_world_3d().direct_space_state
+	var abajo := PhysicsRayQueryParameters3D.create(Vector3(0, .6, -3.2), Vector3(0, .6, -5.0), 1)
+	var arriba := PhysicsRayQueryParameters3D.create(Vector3(0, 1.7, -3.2), Vector3(0, 1.7, -5.0), 1)
+	verificar(not espacio.intersect_ray(abajo).is_empty() and frente.bajo.visible, "el paño de abajo está entero")
+	verificar(area("vidrio_bajo") == null, "entero no ofrece nada")
+	u.vidrio_bajo(true)
+	await cuadros(3)
+	verificar(e.vidrio_roto() and frente.astillas.visible and frente.piso_roto.visible, "roto: quedan las astillas")
+	verificar(espacio.intersect_ray(abajo).is_empty(), "por abajo se pasa")
+	verificar(not espacio.intersect_ray(arriba).is_empty(), "el paño de arriba sigue en su lugar")
+	visto = await mirar(Vector3(0, 0, -2.9), centro_de(area("vidrio_bajo")))
+	verificar(id_de(visto) == "vidrio_bajo", "el vidrio roto se mira desde adentro: %s" % id_de(visto))
+	u.vidrio_bajo(false)
+	await cuadros(3)
+	verificar(not e.vidrio_roto() and not espacio.intersect_ray(abajo).is_empty(), "y se repone entero")
+	# Los tres armarios del depósito: abren, y abierto no hay nada sólido entre la mano y lo de adentro.
+	verificar(l.armarios.size() == 3, "hay tres armarios")
+	for n in 3:
+		var arm: Dictionary = l.armarios[n]
+		# El tercero se abre parado un paso al costado: enfrente está la punta de la estantería.
+		var frente_arm := Vector3(7.25, 0, minf(arm.boca.z, 3.75))
+		verificar(cabe(frente_arm), "hay lugar frente al armario %d" % (n + 1))
+		visto = await mirar(frente_arm, arm.boca + Vector3(-.25, .9, 0))
+		verificar(visto == arm.area, "el armario %d se alcanza: %s" % [n + 1, id_de(visto)])
+		var adentro := PhysicsRayQueryParameters3D.create(frente_arm + Vector3.UP * 1.5, arm.boca + Vector3.UP * .5, 1)
+		verificar(not espacio.intersect_ray(adentro).is_empty(), "cerrado, el armario %d es sólido" % (n + 1))
+		usar_e()
+		await segundos(.5)
+		await cuadros(2)
+		verificar(arm.abierto and absf(arm.puerta.rotation.y) > 1.5, "el armario %d se abre" % (n + 1))
+		verificar(espacio.intersect_ray(adentro).is_empty(), "abierto, se llega adentro del armario %d" % (n + 1))
+		l.abrir_armario(n, false, false)
+	verificar(l.armarios[2].puerta.get_node_or_null("Cinta") != null, "el tercero lleva la cinta de Rubén")
+	paso_libre(
+		[Vector3(6.4, 0, 2.6), Vector3(7.4, 0, 2.0), Vector3(7.9, 0, 2.0)], "del depósito a la puerta de servicio"
+	)
+	# La tecla del salón, detrás de la caja.
+	var tecla_salon: Area3D = area("ut_luz_shop")
+	verificar(tecla_salon != null, "está la tecla de los tubos del salón")
+	visto = await mirar(Vector3(.6, 0, 3.9), centro_de(tecla_salon))
+	verificar(visto == tecla_salon, "y se alcanza: %s" % id_de(visto))
+	usar_e()
+	verificar(not e.tubos_prendidos and not e.tubos_shop[0].foco.visible, "apaga los tubos")
+	j.corriente.cortar("estacion")
+	j.corriente.volver()
+	verificar(not e.tubos_shop[0].foco.visible, "apagados a mano, la corriente que vuelve no los prende")
+	usar_e()
+	verificar(e.tubos_shop[0].foco.visible, "y la tecla los prende")
+	j.tareas.reiniciar()

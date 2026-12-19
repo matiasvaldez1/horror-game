@@ -5,9 +5,44 @@ const Copy = preload("res://copy.gd")
 ## barato (las teclas de luz, la canilla del baño, la cadena, el café de la máquina) y, si no, Nico dice
 ## por qué no. Los textos están en copy/textos.md, sección Utilería.
 
-## Matafuego y botiquín, en la pared del depósito que da a la salida.
-const EXTINTOR := Vector3(8.39, .55, 3.2)
-const BOTIQUIN := Vector3(8.44, 1.55, 3.95)
+## Utilería de misión: lo que usan los días y no es decorado. La llave del gancho (`llave`, `llave_en`), la
+## tecla del salón, las puertas con llave y las trancas que se trabajan sosteniendo la tecla de usar
+## (`trancar`, `habilitar`, `trabajar`, señales `tranca_ruido` y `tranca_abierta`), el vidrio bajo de la
+## puerta del frente (`vidrio_bajo`), los armarios del depósito, las pilas, la lona y el cartel caballete.
+## Todo vuelve a su lugar con `reiniciar_mision()` (lo llama tareas.reiniciar al abrir cada día).
+
+## Cada vez que una tranca hace ruido mientras se la trabaja (lo oye quien persigue) y cuando se abre.
+signal tranca_ruido(id: String, pos: Vector3)
+signal tranca_abierta(id: String)
+## La llave cambió de lugar: "gancho" o "nico".
+signal llave_movida(donde: String)
+## Lo que se usa en un paso del guion y nadie más atendió (las pilas, la cinta del armario…).
+signal usada(id: String)
+
+## Matafuego y botiquín, en la pared del depósito que da a la salida, entre la estantería y la puerta.
+const EXTINTOR := Vector3(8.39, .55, 1.06)
+const BOTIQUIN := Vector3(8.44, 1.55, 1.06)
+## Trancas: id de la acción → puerta de edificio.trancas, segundos sosteniendo, sonido y cada cuánto suena.
+const TRANCAS := {
+	"deposito_cerradura": {"puerta": "deposito", "segundos": 6.0, "sonido": "cerradura_dura", "cada": 1.9},
+	"servicio_pasador": {"puerta": "servicio", "segundos": 8.0, "sonido": "candado", "cada": 1.3},
+}
+## Lo que atiende usar() sin ser un área `ut_`.
+const MISION := [
+	"gancho",
+	"pilas",
+	"armario1",
+	"armario2",
+	"armario_nico",
+	"bano_llave",
+	"deposito_cerradura",
+	"servicio_pasador",
+	"vidrio_bajo",
+	"gotera",
+	"lona",
+	"caballete",
+	"volante"
+]
 ## Teléfono público de la estación, afuera, en la pared oeste del shop cerca de la esquina del frente (el
 ## amarillo es el del pueblo, en la cantera). Pie del aparato contra el revoque; el frente mira al oeste.
 const TELEFONO := Vector3(-5.085, 0, -2.85)
@@ -41,6 +76,8 @@ const GOMERIA := {
 const TECLAS := {
 	"bano": [Vector3(10.48, 1.25, -1.085), 0.0],
 	"deposito": [Vector3(5.085, 1.3, 1.64), -PI / 2],
+	# Los tubos del salón: en la pared de atrás de la caja, al lado del gancho de la llave.
+	"shop": [Vector3(.68, 1.34, 4.915), 0.0],
 }
 ## El vasito sale sobre la bandeja de la máquina de café (interior.gd en_cafetera).
 const VASO := Vector3(4.498, 1.0305, .72)
@@ -80,6 +117,7 @@ var TEXTOS := {
 	],
 	"ut_luz_bano": [Copy.t("utileria.luz.apagar"), Copy.t("utileria.luz_bano.apagada")],
 	"ut_luz_deposito": [Copy.t("utileria.luz.apagar"), Copy.t("utileria.luz_deposito.apagada")],
+	"ut_luz_shop": [Copy.t("utileria.luz.apagar"), Copy.t("utileria.luz_shop.apagada")],
 	"ut_camioneta": [Copy.t("utileria.camioneta.accion"), Copy.t("utileria.camioneta")],
 	"ut_casa":
 	[
@@ -105,6 +143,15 @@ var _cadena_t := -INF
 var _usos := {}
 var _camioneta: Area3D
 var _camioneta_cuerpo: StaticBody3D
+## La llave del baño y del depósito, con su tabla: "gancho" o "nico".
+var llave := "gancho"
+## Estado de cada tranca: {"puesta", "avance" (segundos trabajados), "habilitada", "t" (hasta el próximo ruido)}.
+var trancas := {}
+## La tranca que Nico está trabajando ("" si ninguna) y, para las pruebas, la tecla sostenida a mano.
+var trabajando := ""
+var sosten_forzado := false
+var _gotera: AudioStreamPlayer3D
+var _area_gancho: Area3D
 
 
 func build(juego):
@@ -137,7 +184,19 @@ func build(juego):
 	g.shape(_camioneta_cuerpo, CAMIONETA_CAJA)
 	_chorro = j.sonido.bucle("canilla_chorro", self, -13.0, 1.6)
 	_chorro.position = Vector3(9.54, .94, -1.32)
+	_gotera = j.sonido.bucle("gotera", self, -9.0, 1.8)
+	_gotera.position = j.edificio.GOTERA + Vector3.UP * .1
+	for id in TRANCAS:
+		trancas[id] = {"puesta": false, "avance": 0.0, "habilitada": true, "t": 0.0}
+	for a in get_tree().get_nodes_in_group("interactivos"):
+		if a.get_meta("id", "") == "gancho":
+			_area_gancho = a
+	# Las puertas se mueven desde turno.gd: lo que depende de ellas se pone al día cuando cambian.
+	j.edificio.puerta_movida.connect(func(_id: String): _prompts())
 	g.fundir(self)
+	# Las trancas corren en el reloj único: una prueba las ve avanzar igual que el juego.
+	j.registrar(self, 5)
+	reiniciar_mision()
 
 
 func _area(padre: Node3D, id: String, pos: Vector3, tam: Vector3) -> Area3D:
@@ -209,9 +268,12 @@ func _tecla(cuarto: String):
 	add_child(n)
 	n.position = pos
 	n.rotation.y = giro
-	g.box(n, Vector3.ZERO, Vector3(.08, .12, .012), "#dcd6c4")
+	var placa: MeshInstance3D = g.box(n, Vector3.ZERO, Vector3(.08, .12, .012), "#dcd6c4")
 	var tecla: MeshInstance3D = g.box(n, Vector3(0, 0, -.009), Vector3(.03, .05, .012), "#efe9d8")
 	tecla.rotation.x = -.25
+	# Una tecla de luz no se distingue a más de unos metros.
+	placa.visibility_range_end = 14.0
+	tecla.visibility_range_end = 14.0
 	var a := _area(n, "ut_luz_" + cuarto, Vector3(0, 0, -.04), Vector3(.18, .22, .12))
 	a.set_meta("cuarto", cuarto)
 	luces[cuarto] = {"prendida": true, "tecla": tecla, "area": a}
@@ -225,9 +287,15 @@ func _prompt_luz(cuarto: String):
 
 func luz(cuarto: String, prendida: bool):
 	var l: Dictionary = luces[cuarto]
-	var tubo: Dictionary = j.edificio.luces_cuarto[cuarto]
 	l.prendida = prendida
 	l.tecla.rotation.x = -.25 if prendida else .25
+	if cuarto == "shop":
+		# Los tubos del salón son del edificio: la tecla decide y la corriente manda (edificio.tubos).
+		j.edificio.tubos(prendida)
+		_prompt_luz(cuarto)
+		j.tareas.revisar_cierre()
+		return
+	var tubo: Dictionary = j.edificio.luces_cuarto[cuarto]
 	# La luz de red se oculta, no se lleva a cero. Sin corriente en el cuarto la tecla se mueve y no prende.
 	var con_luz: bool = prendida and j.corriente.hay(cuarto)
 	tubo.foco.light_energy = tubo.energia
@@ -289,6 +357,17 @@ func veces(id: String) -> int:
 ## Usa un área `ut_*` con las manos libres o con algo en la mano. Falso si no es de acá.
 func usar(a: CollisionObject3D) -> bool:
 	var id := str(a.get_meta("id", ""))
+	if id in MISION:
+		return _mision(id, a)
+	# Una puerta con llave o con candado dice por qué no abre; probarla cuenta para la lista de cierre.
+	if j.edificio.puertas.has(id) and j.edificio.puertas[id].trabada and not j.edificio.puertas[id].abierta:
+		j.sonido.play_fx("clic", a.global_position)
+		_decir(j.edificio.trabada_dice(id))
+		j.tareas.probar_cierre(id)
+		return true
+	# Fuera de la campaña nadie más atiende lo de Nico ni la tele: acá responden igual.
+	if not j.desvio.activo and (j.cosas_nico.accion(id) or j.tele.accion(id)):
+		return true
 	if not id.begins_with("ut_"):
 		return false
 	if id != "ut_inodoro":
@@ -297,7 +376,7 @@ func usar(a: CollisionObject3D) -> bool:
 	var pos: Vector3 = a.global_position
 	var dice: Array = TEXTOS.get(id, [])
 	match id:
-		"ut_luz_bano", "ut_luz_deposito":
+		"ut_luz_bano", "ut_luz_deposito", "ut_luz_shop":
 			var cuarto: String = a.get_meta("cuarto")
 			j.sonido.play_fx("clic", pos)
 			luz(cuarto, not luces[cuarto].prendida)
@@ -470,3 +549,297 @@ func ejecutar(mano: RigidBody3D, blanco):
 		return
 	j.sonido.play_fx("bolsa", blanco.global_position)
 	_sacar_vaso()
+
+
+# --- Utilería de misión ---------------------------------------------------
+
+
+## Deja la llave, las trancas, las puertas, los tubos, los armarios, la lona y el cartel como al empezar un
+## día: la llave en el gancho, nada trabado, el depósito abierto, el vidrio entero.
+func reiniciar_mision():
+	trabajando = ""
+	llave_en("gancho", false)
+	for id in trancas:
+		trancas[id].habilitada = true
+		trancar(id, false)
+	trabar_bano(false)
+	var e = j.edificio
+	e.abrir_de_una("deposito", true)
+	e.vidrio_bajo(false)
+	e.atar_lona(true)
+	e.entrar_caballete(false)
+	gotear(false)
+	j.local.pegar_volante(false)
+	for n in j.local.armarios.size():
+		j.local.abrir_armario(n, false, false)
+	if luces.has("shop") and not luces.shop.prendida:
+		luz("shop", true)
+	_prompts()
+
+
+## Lo que guarda el punto de reanudación (tareas.estado lo lleva adentro).
+func estado_mision() -> Dictionary:
+	var puestas := {}
+	for id in trancas:
+		puestas[id] = [trancas[id].puesta, trancas[id].avance]
+	return {
+		"llave": llave,
+		"trancas": puestas,
+		"bano": j.edificio.puertas.bano.trabada,
+		"deposito": j.edificio.puertas.deposito.abierta,
+		"vidrio": j.edificio.vidrio_roto(),
+		"lona": j.edificio.lona.atada.visible,
+		"caballete": j.edificio.caballete_adentro(),
+		"tubos": luces.shop.prendida,
+	}
+
+
+func restaurar_mision(d: Dictionary):
+	reiniciar_mision()
+	if d.is_empty():
+		return
+	var e = j.edificio
+	e.abrir_de_una("deposito", bool(d.get("deposito", true)))
+	var puestas: Dictionary = d.get("trancas", {})
+	for id in trancas:
+		var fila = puestas.get(id, [false, 0.0])
+		if fila is Array and fila.size() == 2:
+			trancar(id, bool(fila[0]))
+			trancas[id].avance = float(fila[1]) if bool(fila[0]) else 0.0
+			_ver_tranca(id)
+	trabar_bano(bool(d.get("bano", false)))
+	e.vidrio_bajo(bool(d.get("vidrio", false)))
+	e.atar_lona(bool(d.get("lona", true)))
+	e.entrar_caballete(bool(d.get("caballete", false)))
+	llave_en(str(d.get("llave", "gancho")), false)
+	if not bool(d.get("tubos", true)):
+		luz("shop", false)
+	_prompts()
+
+
+## La llave va al gancho o al bolsillo de Nico.
+func llave_en(donde: String, avisar := true):
+	llave = "nico" if donde == "nico" else "gancho"
+	j.local.llave_vis.visible = llave == "gancho"
+	_prompts()
+	if avisar:
+		llave_movida.emit(llave)
+		j.tareas.revisar_cierre()
+
+
+## Cierra o abre el baño con llave (la puerta queda cerrada).
+func trabar_bano(valor: bool):
+	var e = j.edificio
+	if valor and e.puertas.bano.abierta:
+		e.abrir_de_una("bano", false)
+	e.trabar("bano", valor)
+	_prompts()
+
+
+## Pone o saca una tranca de una: la cerradura del depósito ("deposito_cerradura") o el pasador con el
+## candado de la puerta de servicio ("servicio_pasador"). Puesta, la puerta queda cerrada y trabada.
+func trancar(id: String, valor: bool):
+	var t: Dictionary = trancas[id]
+	var puerta: String = TRANCAS[id].puerta
+	t.puesta = valor
+	t.avance = 0.0
+	t.t = 0.0
+	if trabajando == id:
+		trabajando = ""
+	var e = j.edificio
+	if valor and e.puertas[puerta].abierta:
+		e.abrir_de_una(puerta, false)
+	e.trabar(puerta, valor)
+	_ver_tranca(id)
+	_prompts()
+
+
+func trancada(id: String) -> bool:
+	return trancas[id].puesta
+
+
+## La acción de una tranca existe o no (la del pasador, recién cuando el guion lo dice).
+func habilitar(id: String, valor: bool):
+	trancas[id].habilitada = valor
+	if not valor and trabajando == id:
+		trabajando = ""
+	_prompts()
+
+
+## De 0 a 1: cuánto falta para que ceda una tranca puesta.
+func avance_tranca(id: String) -> float:
+	return clampf(trancas[id].avance / TRANCAS[id].segundos, 0.0, 1.0)
+
+
+## Trabaja una tranca `dt` segundos, con su ruido. Devuelve true cuando cede. Lo llama avanzar() mientras
+## Nico sostiene la tecla mirándola; un jugador automático puede llamarla directo.
+func trabajar(id: String, dt: float) -> bool:
+	var t: Dictionary = trancas[id]
+	if not t.puesta:
+		return true
+	var area: Area3D = j.edificio.trancas[TRANCAS[id].puerta].area
+	t.t -= dt
+	if t.t <= 0.0:
+		t.t = TRANCAS[id].cada
+		var paso_pasador: bool = id == "servicio_pasador" and avance_tranca(id) < 1.0 / 3.0
+		j.sonido.play_fx("tranquera_pasador" if paso_pasador else TRANCAS[id].sonido, area.global_position)
+		tranca_ruido.emit(id, area.global_position)
+	t.avance += dt
+	_ver_tranca(id)
+	if t.avance < TRANCAS[id].segundos:
+		_prompts()
+		return false
+	trancar(id, false)
+	trabajando = ""
+	j.sonido.play_fx("candado" if id == "servicio_pasador" else "clic", area.global_position)
+	tranca_abierta.emit(id)
+	# La puerta ya no tiene nada: se abre con el mismo envión.
+	if not j.edificio.puertas[TRANCAS[id].puerta].abierta:
+		j.accion_puerta(TRANCAS[id].puerta)
+	return true
+
+
+func _ver_tranca(id: String):
+	if id == "servicio_pasador":
+		j.edificio.pasador_servicio(1.0 if not trancas[id].puesta else avance_tranca(id))
+
+
+## El reloj de las trancas: avanza la que se está trabajando mientras Nico la mire y sostenga la tecla.
+## Soltarla la deja a medio hacer.
+func avanzar(dt: float):
+	if trabajando == "":
+		return
+	var area: Area3D = j.edificio.trancas[TRANCAS[trabajando].puerta].area
+	var sostiene: bool = sosten_forzado or j.nico.apretada("usar")
+	# Con un papel o un diálogo abierto la mirada no se actualiza: ahí no se trabaja (salvo en la
+	# persecución, que no congela nada).
+	var tapado: bool = (j.ui.modo != "" or j.lectura != "") and not j.sin_congelar
+	if j.blanco != area or not sostiene or j.pausa or tapado or not trancas[trabajando].puesta:
+		trabajando = ""
+		_prompts()
+		return
+	trabajar(trabajando, dt)
+
+
+## Rompe (o repone) el paño de abajo de la puerta del frente, con su ruido.
+func vidrio_bajo(roto: bool, sonar := true):
+	if roto == j.edificio.vidrio_roto():
+		return
+	j.edificio.vidrio_bajo(roto)
+	if roto and sonar:
+		var pos: Vector3 = j.edificio.puertas.frente.area.global_position
+		j.sonido.play_fx("vidrio_bajo", pos)
+		j.objetos.impacto.emit(pos, 6.0)
+
+
+## La gotera del baño gotea (con la tormenta) o no.
+func gotear(valor: bool):
+	var e = j.edificio
+	e.gotera.hilo.visible = valor
+	e.gotera.area.collision_layer = 2 if valor else 0
+	if valor and not _gotera.playing:
+		_gotera.play()
+	elif not valor:
+		_gotera.stop()
+
+
+func _barra(verbo: String, parte: float) -> String:
+	var n := clampi(roundi(parte * 8), 0, 8)
+	return verbo + "  " + "▮".repeat(n) + "▯".repeat(8 - n)
+
+
+## Pone al día los prompts y qué áreas existen, según la llave, las puertas y las trancas.
+func _prompts():
+	var e = j.edificio
+	if trancas.is_empty() or _area_gancho == null:
+		return
+	_area_gancho.set_meta(
+		"prompt", Copy.t("mundo.gancho.agarrar") if llave == "gancho" else Copy.t("mundo.gancho.colgar")
+	)
+	# El baño: la cerradura se ofrece con la llave en la mano y la puerta cerrada.
+	var bano: Dictionary = e.puertas.bano
+	var cerradura: Area3D = e.trancas.bano.area
+	cerradura.collision_layer = 2 if llave == "nico" and not bano.abierta else 0
+	cerradura.set_meta(
+		"prompt", Copy.t("mundo.tranca.bano_abrir") if bano.trabada else Copy.t("mundo.tranca.bano_cerrar")
+	)
+	# El depósito: la cerradura aparece cuando está con llave.
+	var dep: Dictionary = trancas.deposito_cerradura
+	var area_dep: Area3D = e.trancas.deposito.area
+	area_dep.collision_layer = 2 if dep.puesta and dep.habilitada else 0
+	if llave != "nico":
+		area_dep.set_meta("prompt", Copy.t("mundo.tranca.deposito_sin_llave"))
+	else:
+		area_dep.set_meta("prompt", _barra(Copy.t("mundo.tranca.deposito_abrir"), avance_tranca("deposito_cerradura")))
+	# La de servicio: poner el candado es un gesto; abrirlo, ocho segundos.
+	var ser: Dictionary = trancas.servicio_pasador
+	var area_ser: Area3D = e.trancas.servicio.area
+	area_ser.collision_layer = 2 if ser.habilitada and not e.puertas.servicio.abierta else 0
+	if ser.puesta:
+		area_ser.set_meta("prompt", _barra(Copy.t("mundo.tranca.candado_abrir"), avance_tranca("servicio_pasador")))
+	else:
+		area_ser.set_meta("prompt", Copy.t("mundo.tranca.candado_poner"))
+	# La lona y el cartel dicen qué se puede hacer con ellos.
+	e.lona.area.set_meta(
+		"prompt", Copy.t("lista.tormenta.lona_mirar") if e.lona.atada.visible else Copy.t("lista.tormenta.lona_atar")
+	)
+
+
+func _mision(id: String, a: CollisionObject3D) -> bool:
+	var pos: Vector3 = a.global_position
+	var e = j.edificio
+	match id:
+		"gancho":
+			j.sonido.play_fx("clic", pos)
+			if llave == "gancho":
+				llave_en("nico")
+				if veces(id) == 0:
+					_decir(Copy.t("mundo.gancho.tabla"))
+				_usos[id] = veces(id) + 1
+			else:
+				llave_en("gancho")
+		"pilas":
+			j.sonido.play_fx("papel", pos)
+			_decir(Copy.t("mundo.pilas"))
+		"armario1", "armario2", "armario_nico":
+			var n: int = ["armario1", "armario2", "armario_nico"].find(id)
+			j.sonido.play_fx("chapa", pos)
+			j.local.abrir_armario(n, not j.local.armarios[n].abierto)
+		"bano_llave":
+			j.sonido.play_fx("clic", pos)
+			trabar_bano(not e.puertas.bano.trabada)
+			j.tareas.probar_cierre("bano")
+		"deposito_cerradura":
+			if llave != "nico":
+				_decir(Copy.t("mundo.tranca.falta_llave"))
+			else:
+				trabajando = id
+		"servicio_pasador":
+			if trancas[id].puesta:
+				trabajando = id
+			else:
+				j.sonido.play_fx("candado", pos)
+				trancar(id, true)
+				j.tareas.revisar_cierre()
+		"vidrio_bajo":
+			_decir(Copy.t("mundo.vidrio_bajo"))
+		"gotera":
+			_decir(Copy.t("lista.tormenta.gotera_sin_balde"))
+		"lona":
+			if e.lona.atada.visible:
+				_decir(Copy.t("lista.tormenta.lona_atada"))
+			else:
+				j.sonido.play_fx("bolsa", pos)
+				e.atar_lona(true)
+				_prompts()
+				j.tareas.revisar_tormenta()
+		"volante":
+			# El papel, tal cual: lo que dice lo pone el día que lo pega.
+			j.sonido.play_fx("papel", pos)
+			j.ver("volante", "", "", j.local._papel("volante").albedo_texture)
+		"caballete":
+			j.sonido.play_fx("chapa", pos)
+			e.entrar_caballete(not e.caballete_adentro())
+			j.tareas.revisar_tormenta()
+	usada.emit(id)
+	return true
