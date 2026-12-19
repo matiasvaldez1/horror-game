@@ -79,6 +79,8 @@ const IRMA_SALON := Vector3(1.5, 0, .5)
 const IRMA_ENTRA := [Vector3(-6, 0, -5.6), Vector3(0, 0, -5.3), Vector3(.1, 0, -2.3)]
 const IRMA_ORILLA := Vector3(-19.2, 0, -18.3)
 const IRMA_OYE := 6.5
+## El centro de la pantalla de la tele, en sus ejes.
+const PANTALLA := Vector3(-.045, .185, .18)
 ## Donde queda Nico después del último recurso: frente a la casilla, mirando el motor.
 const JUNTO_CASILLA := Vector3(9.2, 0, 8.75)
 ## El borde del paredón con margen: salir de acá con el teléfono encima es darse vuelta.
@@ -618,11 +620,31 @@ func _tele_termino(_id: String, resultado: String):
 		"escucho":
 			# El locutor sobre la foto del paredón; la madre, con el portarretrato atrás.
 			j.tele.placa("paredon")
+			_acercar_tele()
 			_decir_tele("jue_tele_locutor", Copy.t("jueves.tele_locutor"), false)
 		"cambio":
 			_seguir("sms_foto", [Copy.t("jueves.tele_otro_canal")])
 		_:
 			_seguir("sms_foto", [Copy.t("jueves.nico_tele_mudo")] if _vio_tele else [])
+
+
+## Mientras dura la nota la mirada se queda en la pantalla y el lente se cierra sobre ella: la foto del
+## paredón tiene que verse. Al terminar la charla el lente vuelve solo (conversacion.gd).
+func _acercar_tele():
+	if j.ui.instantaneo:
+		return
+	var cam: Camera3D = j.nico.cam
+	var hacia: Vector3 = j.tele.to_global(PANTALLA) - cam.global_position
+	var lejos := hacia.length()
+	if lejos < .3:
+		return
+	var yaw: float = j.nico.rotation.y + angle_difference(j.nico.rotation.y, atan2(-hacia.x, -hacia.z))
+	var cabeceo := atan2(hacia.y, Vector2(hacia.x, hacia.z).length())
+	var lente := clampf(rad_to_deg(2.0 * atan(.1025 / lejos)) * 2.6, 12.0, 40.0)
+	var tw: Tween = j.create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(j.nico, "rotation:y", yaw, .7)
+	tw.tween_property(cam, "rotation:x", cabeceo, .7)
+	tw.tween_property(cam, "fov", lente, 1.0)
 
 
 ## Nadie eligió (la tele sin corriente, o el paso vencido): no tocar nada es evadir.

@@ -375,11 +375,13 @@ func _centro(z: CollisionObject3D) -> Vector3:
 	return z.global_position
 
 
-## Dónde pararse para usar una zona: la celda más cercana a Nico desde la que la mirada le llega.
-func _parada(g: Dictionary, z: CollisionObject3D) -> Vector3:
+## Dónde pararse para usar una zona: la celda más cercana a Nico desde la que la mirada le llega. Con
+## `lejos`, la que queda más de frente dentro de ese alcance (la tele se mira de frente, no desde abajo).
+func _parada(g: Dictionary, z: CollisionObject3D, lejos := 0.0) -> Vector3:
 	var espacio: PhysicsDirectSpaceState3D = j.nico.get_world_3d().direct_space_state
 	var centro := _centro(z)
-	var radio := ceili(ALCANCE / CELDA)
+	var alcance := maxf(ALCANCE, lejos)
+	var radio := ceili(alcance / CELDA)
 	var medio := _celda(centro)
 	var mejor := Vector3.INF
 	var d2 := INF
@@ -389,7 +391,7 @@ func _parada(g: Dictionary, z: CollisionObject3D) -> Vector3:
 			if not g.vecinas.has(c):
 				continue
 			var pie := Vector3(c.x * CELDA, g.alto[c], c.y * CELDA)
-			if Vector2(pie.x - centro.x, pie.z - centro.z).length() > ALCANCE:
+			if Vector2(pie.x - centro.x, pie.z - centro.z).length() > alcance:
 				continue
 			var ojos: Vector3 = pie + Vector3.UP * j.nico.altura
 			var rayo := PhysicsRayQueryParameters3D.create(ojos, ojos + (centro - ojos) * 1.05, 1 | 2 | 4)
@@ -398,6 +400,9 @@ func _parada(g: Dictionary, z: CollisionObject3D) -> Vector3:
 			if golpe.is_empty() or golpe.collider != z:
 				continue
 			var m := pie.distance_squared_to(j.nico.position)
+			if lejos > 0.0:
+				var frente: Vector3 = z.global_basis.z
+				m = -(Vector2(pie.x - centro.x, pie.z - centro.z).dot(Vector2(frente.x, frente.z)))
 			if m < d2:
 				d2 = m
 				mejor = pie
@@ -698,7 +703,7 @@ func corte():
 func noticia():
 	# Derecho a la tele: los prompts duran cuarenta segundos desde que entra la placa.
 	var g: Dictionary = await _grilla([])
-	var parada := _parada(g, zona("tele"))
+	var parada := _parada(g, zona("tele"), 2.1)
 	if parada == Vector3.INF:
 		a_mano += 1
 		nota("no hay desde dónde mirar la tele")
@@ -712,7 +717,7 @@ func noticia():
 	await hasta(func(): return j.tele.placa_puesta() == "paredon", 12.0)
 	await esperar(1.0)
 	await foto("tele_foto_del_paredon")
-	await usar("tele")
+	await usar("tele", 0.0, [], false)
 	if d.decision("noticia") != "escucho":
 		falla("no quedó «escucho»: " + d.decision("noticia"))
 	await charla(
