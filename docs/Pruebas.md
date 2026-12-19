@@ -6,6 +6,34 @@ Desde la raíz, `python3 herramientas/verificar_demo.py` corre la regresión com
 python3 herramientas/verificar_demo.py --solo prueba_desvio prueba_desvio_indicios prueba_desvio_lectura prueba_desvio_retiro prueba_desvio_alcance prueba_desvio_barrio prueba_desvio_casa prueba_celular prueba_libreta prueba_memoria_barrio prueba_feria prueba_perro_entorno prueba_paisaje prueba_tareas prueba_ventanilla prueba_interior prueba_desvio_luz
 ```
 
+## La batería en paralelo
+
+```sh
+python3 herramientas/verificar_demo.py --paralelo 6
+```
+
+Corre seis pruebas a la vez, con el mismo código de salida y un `<nombre>.log` por prueba, igual que de a una. Sin la opción (`--paralelo 1`) nada cambia: de a una, en orden alfabético y sobre la carpeta de datos de siempre.
+
+- **Datos de usuario aparte.** Cada proceso arranca con un `HOME` temporal propio (`XDG_DATA_HOME` en Linux, `APPDATA` en Windows), así que `user://` cae en `<temporal>/<prueba>/Library/Application Support/Godot/app_userdata/Turno Noche` y no en la carpeta real: no se pisan guardados, `ajustes.cfg` ni `ritmo.csv`, y cada prueba empieza como una instalación nueva. La carpeta se borra al terminar la prueba. En macOS Godot 4.6.3 no mira `XDG_DATA_HOME`; lo que vale es `HOME`. En Windows no se probó.
+- **Importación.** El juego no importa al arrancar y dos Godot no pueden importar el mismo proyecto a la vez. Antes de repartir (también de a una) el script revisa que cada `.import` tenga su destino en `juego/.godot/imported` y que la fuente no haya cambiado desde que se importó; si falta algo corre una sola vez `--headless --import` (unos 6 s, registro en `importacion.log`). Una copia recién bajada ya no necesita abrir el editor. Las pruebas no escriben en `juego/.godot`: quedó idéntica después de todas las corridas de abajo.
+- **Las largas primero.** El orden sale de lo que tardó cada una en la corrida en paralelo anterior de esa copia (`juego/.godot/verificar_demo.json`, se escribe solo) y, si no hay, de la tabla `SEGUNDOS` del script. El piso de la batería es su prueba más larga: partir una prueba larga rinde más que subir N.
+- **Inestable bajo carga.** La que falla acompañada se repite una vez sola al final. Si pasa, no cuenta como fallo y queda listada aparte como «inestable bajo carga», con el registro del primer intento en `<nombre>.paralelo.log`. Si vuelve a fallar, falló. Las pruebas con sonido son las candidatas: sin ventana el juego corre más rápido que el reloj y el audio va en tiempo real.
+- **Solas al final.** La que necesita ventana o queda inestable más de una vez se anota en `SOLAS` (nombre y motivo) al principio del script: no se reparte y corre de a una después de las demás. Hoy está vacía.
+
+Medido en la Mac (M4 Pro, 12 núcleos: 8 rápidos y 4 lentos) a batería y en bajo consumo, con entre uno y cinco Godot de otros trabajos corriendo a la vez (carga media de la máquina entre 2,4 y 17, contando la batería de pruebas). Los segundos valen para comparar entre sí; enchufada todo tarda menos. Segundos de reloj de la batería entera, tres corridas de cada una:
+
+| A la vez | 3.0 (78 pruebas) | 4.0 en curso (63 pruebas, `0708e07`) |
+| ---: | --- | --- |
+| 1 | 355 · 353 · 354 | 289 · 277 · 278 |
+| 4 | 102 · 100 · 98 | 73 · 73 · 73 |
+| 6 | 74 · 76 · 69 | 72 · 69 · 73 |
+| 8 | 57 · 56 · 54 | 72 · 75 · 72 |
+| 12 | 44 · 47 · 47 | — |
+
+Ninguna prueba falló ni quedó inestable en ninguna de las 27 corridas en paralelo, tampoco con dos baterías de a seis a la vez, sobre la misma copia o sobre dos (85 a 92 s cada una). En la 4.0 el piso lo pone `prueba_despistado` (65 s sola): de cuatro en adelante la batería tarda lo que tarda ella. La primera corrida de a una de la 4.0 incluye la importación.
+
+**Recomendado: `--paralelo 6`.** Deja libres dos núcleos rápidos para los otros trabajos, cada prueba tarda entre un 10 y un 25 % más que sola (con doce, cerca de un 50 %) y pasar a ocho gana menos de 20 s en la 3.0 y nada en la 4.0. Con la máquina para uno solo, `--paralelo 8` también pasó limpio. Si una prueba empieza a aparecer como inestable, bajar N o anotarla en `SOLAS`.
+
 ## Recorrido de la 2.9.0
 
 Elegí **Empezar** para ver el episodio. La exploración libre deja afuera las visitas y los mensajes de la historia. Usá un perfil de prueba si querés conservar una partida previa.
