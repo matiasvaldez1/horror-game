@@ -51,8 +51,9 @@ const CLARO_LINTERNA := [Vector3(-5.2, .09, 46.9), Vector3(-3.5, .25, 44.6)]
 ## Hacia dónde queda mirando Nico en cada golpe [rumbo, cabeceo] y, al final, el agua.
 const HAZ := [[.35, -.12], [1.52, -.34], [1.1, .92], [1.45, -.42]]
 ## El amanecer de ENTREGARSE: quién está en el playón.
-const SERGIO := Vector3(-8.2, 0, -12.3)
-const GOMEZ := Vector3(-9.2, 0, -13.5)
+## En coordenadas del patrullero: unos metros adelante, a la vista entre los dos asientos.
+const SERGIO := Vector3(-.55, 0, -7.6)
+const GOMEZ := Vector3(.5, 0, -8.9)
 const IRMA_PUERTA := Vector3(-55.2, 0, -35.2)
 ## Lo que suena en la ruta de noche: los segundos del plano en que vibra el Nokio (tres veces) y los dos
 ## que siguen sobre el negro.
@@ -282,6 +283,9 @@ func capturar():
 	j.sonido.play_fx("linterna_rueda", LINTERNA)
 	# Desde acá las charlas frenan la vista de Nico, como siempre.
 	j.sin_congelar = false
+	# El cerco de la arena ya no hace falta (está agarrado) y los planos de después lo llevan lejos.
+	if j.afueras:
+		j.afueras.cerco([])
 	if j.culpa.activa() == "":
 		j.culpa.aparecer("pasarela_espaldas", PASARELA[0], PASARELA[1])
 	# Ella sigue en la pasarela, pero lo que pasó acá ya pasó: la pieza de la captura entra después.
@@ -552,7 +556,9 @@ func _vestir(id: String):
 			var plano: Dictionary = j.plano_final.PLANOS[id]
 			var ojos: Vector3 = plano.desde[0]
 			var hacia: Vector3 = (plano.desde[1] - ojos).normalized()
-			var atras: Vector3 = ojos - Vector3(hacia.x, 0, hacia.z).normalized() * 2.4
+			# De atrás y a un costado: se ve el haz pasar, no el cono por dentro.
+			var adelante: Vector3 = Vector3(hacia.x, 0, hacia.z).normalized()
+			var atras: Vector3 = ojos - adelante * 1.4 + adelante.cross(Vector3.UP) * -1.0
 			atras.y = 1.08
 			p.soltar_foco(Transform3D(Basis.looking_at((plano.desde[1] + Vector3.UP * .3 - atras).normalized()), atras))
 			j.gente.ocultar(ACTOR)
@@ -569,27 +575,35 @@ func _vestir(id: String):
 			n.position = Vector3(-6.5, 0, 47.3)
 			j.culpa.aparecer("claro_ultima", CLARO_CAMILA, Fondo.TIERRA)
 		"claro_vacio":
+			# Nadie. Lo que alumbra es la linterna de Julián, en la mano de Nico.
 			j.gente.ocultar(ACTOR)
-			p.foco.hide()
+			_alumbrar(j.plano_final.PLANOS[id], Transform3D.IDENTITY, j.plano_final.PLANOS[id].desde[1])
 		"auto_gris":
 			_al_auto(true)
+			_alumbrar(j.plano_final.PLANOS[id], j.acecho.auto().global_transform, Vector3(.4, .9, -.4))
 		"huida":
 			_al_auto(false)
 			j.plano_final.nokio_llama(true, false)
 			j.clima.forzar("llovizna", 90.0)
 			_vibra = 0
 		"entrega":
-			# Volvió la luz. Nadie mira al auto.
+			# Amanece y volvió la luz. Nadie mira al auto.
 			p.foco.hide()
 			j.gente.ocultar(ACTOR)
 			j.corriente.volver()
+			d.luz.aspecto("atardecer", 0.0)
+			j.clima.forzar("calma", 120.0)
+			d.h.fijar_hora("07:52")
 			j.plano_final.movil.show()
 			n.position = j.plano_final.MOVIL
 			var hacia: Vector3 = j.plano_final.MOVIL_MIRA - j.plano_final.MOVIL
-			j.gente.ubicar("sergio", SERGIO, atan2(hacia.x, hacia.z))
+			var marco: Transform3D = j.plano_final.movil.global_transform
+			var sergio: Vector3 = marco * SERGIO
+			var gomez: Vector3 = marco * GOMEZ
+			j.gente.ubicar("sergio", sergio, atan2(hacia.x, hacia.z) + .45)
 			j.gente.mirar("sergio", null)
-			var a_sergio: Vector3 = SERGIO - GOMEZ
-			j.gente.ubicar("don_oscar", GOMEZ, atan2(a_sergio.x, a_sergio.z))
+			var a_sergio: Vector3 = sergio - gomez
+			j.gente.ubicar("don_oscar", gomez, atan2(a_sergio.x, a_sergio.z))
 			for id_actor in ["sergio", "don_oscar"]:
 				j.gente._actores[id_actor].area.collision_layer = 0
 			var rutinas = d.vida.rutinas if d.vida else null
@@ -599,6 +613,17 @@ func _vestir(id: String):
 				j.gente.ubicar(Rutinas.IRMA, IRMA_PUERTA, atan2(a_la_estacion.x, a_la_estacion.z))
 			j.perro.atado(Rutinas.IRMA_ATADERO)
 			_vibra = 0
+
+
+## La linterna en la mano de quien mira el plano: un poco abajo y al costado de los ojos, hacia `mira`
+## (las coordenadas del plano van en `marco`).
+func _alumbrar(plano: Dictionary, marco: Transform3D, mira: Vector3):
+	var ojos: Vector3 = marco * plano.desde[0]
+	var punto: Vector3 = marco * mira
+	var hacia: Vector3 = (punto - ojos).normalized()
+	var costado: Vector3 = hacia.cross(Vector3.UP).normalized()
+	var mano: Vector3 = ojos + costado * .26 + Vector3.DOWN * .32 + hacia * .2
+	p.soltar_foco(Transform3D(Basis.looking_at((punto - mano).normalized()), mano))
 
 
 ## El auto gris, del otro lado de la ruta: con la puerta abierta y a oscuras, o ya en marcha.
@@ -644,13 +669,13 @@ func _una_vez(clave: String, cuando: float) -> bool:
 
 
 ## El claro: «Acá.», el resplandor azul entre los troncos, Gómez, Sergio. Funde antes de que se vea nada.
-func _claro(dt: float):
+func _claro(_dt: float):
 	if _una_vez("aca", 1.8):
 		_decir("nico", Copy.t("final.e_aca"), 2.4)
 	if _una_vez("azul", 8.6):
 		j.plano_final.resplandor.show()
 	if j.plano_final.resplandor.visible:
-		j.plano_final.resplandor.rotation.y += dt * 5.2
+		j.plano_final.latir(j.plano_final.t - 8.6)
 	if _una_vez("gomez", 10.0):
 		_decir("ruben", Copy.t("final.e_gomez"), 2.6)
 	if _una_vez("sergio", 12.4):
@@ -1007,7 +1032,7 @@ func _cerrar():
 			Copy.t("final.e_nombre"), Copy.t("final.e_frase"), [Copy.t("final.volver_titulo"), Copy.t("final.salir")]
 		)
 	# Fuera de la ficción: la línea de ayuda, chica, al pie.
-	j.hud.pie_de_ayuda(j.ui.base, 176.0, 606.0, 800.0)
+	j.hud.pie_de_ayuda(j.ui.base, 76.0, 600.0, 1000.0)
 	d.cartel = 0.0
 	j.historia.cursor(true)
 

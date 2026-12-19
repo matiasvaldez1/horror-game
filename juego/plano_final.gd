@@ -64,8 +64,8 @@ const PLANOS := {
 		"en": "gris",
 		"prompt": true,
 		"espera": true,
-		"desde": [Vector3(-2.35, 1.52, .5), Vector3(.25, .98, -.2)],
-		"hasta": [Vector3(-1.75, 1.42, .32), Vector3(.3, .98, -.25)],
+		"desde": [Vector3(-1.95, 1.52, .28), Vector3(.36, .9, -.36)],
+		"hasta": [Vector3(-1.55, 1.44, .16), Vector3(.38, .92, -.4)],
 	},
 	# El último de cada final.
 	"entrega":
@@ -73,11 +73,10 @@ const PLANOS := {
 		"dur": 11.0,
 		"fov": 56.0,
 		"adentro": true,
-		"alba": true,
 		"en": "movil",
 		"espera": true,
-		"desde": [Vector3(.3, 1.14, .82), Vector3(-.35, 1.06, -8.0)],
-		"hasta": [Vector3(.3, 1.14, .82), Vector3(-.15, 1.04, -8.0)],
+		"desde": [Vector3(.02, 1.2, .8), Vector3(-.9, 1.02, -8.0)],
+		"hasta": [Vector3(.02, 1.2, .8), Vector3(-.6, 1.0, -8.0)],
 	},
 	"huida":
 	{
@@ -87,8 +86,8 @@ const PLANOS := {
 		"en": "gris",
 		"espera": true,
 		"gira": [.3, .42],
-		"desde": [Vector3(-.39, 1.2, .12), Vector3(-.2, 1.08, -8.0)],
-		"hasta": [Vector3(-.39, 1.2, .12), Vector3(.52, .72, -.42)],
+		"desde": [Vector3(-.39, 1.22, -.1), Vector3(-.2, 1.1, -8.0)],
+		"hasta": [Vector3(-.39, 1.22, -.1), Vector3(.5, .78, -.5)],
 	},
 }
 ## Fundido a negro desde la vista de Nico, apertura del plano y cierre antes de los carteles.
@@ -103,10 +102,10 @@ const ALBA := {
 	"fog_light_color": Color("#7b8899"),
 }
 ## El patrullero, estacionado en el playón, de trompa a la casa de enfrente.
-const MOVIL := Vector3(-2.2, 0, -9.6)
+const MOVIL := Vector3(-8.5, 0, -7.5)
 const MOVIL_MIRA := Vector3(-55.0, 0, -36.0)
 ## El resplandor azul, entre los troncos, del lado de la estación visto desde el claro.
-const RESPLANDOR := Vector3(-.6, 1.3, 35.2)
+const RESPLANDOR := Vector3(-1.0, 1.4, 28.5)
 ## El auto gris en la ruta, de noche: de dónde a dónde va durante el plano, por la mano que va al oeste.
 const RUTA := [Vector3(52.0, 0, -24.8), Vector3(-78.0, 0, -24.8)]
 signal empezo(id: String)
@@ -124,6 +123,7 @@ var rodando := false
 var pidiendo := false
 var movil: Node3D
 var resplandor: Node3D
+var _azul: StandardMaterial3D
 var nokio: Node3D
 var _cosas: Node3D
 var _pantalla: MeshInstance3D
@@ -174,31 +174,38 @@ func _armar():
 		foco.get_parent().remove_child(foco)
 		foco.free()
 	movil.hide()
-	# El resplandor azul que gira entre los troncos: dos paños que brillan, sin luz.
-	resplandor = Node3D.new()
-	resplandor.name = "Resplandor"
-	resplandor.position = RESPLANDOR
-	add_child(resplandor)
-	var azul := StandardMaterial3D.new()
-	azul.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	azul.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	azul.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	azul.albedo_color = Color(.18, .32, 1.0, .5)
-	azul.cull_mode = BaseMaterial3D.CULL_BACK
-	azul.disable_fog = true
+	# El resplandor azul entre los troncos: una mancha blanda que brilla y late, sin luz. Los troncos y la
+	# ramazón del tala la recortan.
+	var mancha := GradientTexture2D.new()
+	mancha.fill = GradientTexture2D.FILL_RADIAL
+	mancha.fill_from = Vector2(.5, .5)
+	mancha.fill_to = Vector2(1.0, .5)
+	mancha.width = 64
+	mancha.height = 64
+	var caida := Gradient.new()
+	caida.set_color(0, Color(.22, .4, 1.0, .85))
+	caida.set_color(1, Color(.1, .22, 1.0, 0.0))
+	caida.add_point(.45, Color(.14, .3, 1.0, .32))
+	mancha.gradient = caida
+	_azul = StandardMaterial3D.new()
+	_azul.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_azul.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_azul.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_azul.albedo_texture = mancha
+	_azul.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_azul.disable_fog = true
 	var pano := QuadMesh.new()
-	pano.size = Vector2(3.4, 2.6)
-	for lado in 2:
-		var m := MeshInstance3D.new()
-		m.mesh = pano
-		m.material_override = azul
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		m.position = Vector3(0, 0, .05 if lado == 0 else -.05)
-		m.rotation.y = PI * lado
-		m.scale = Vector3(1.0, 1.0 if lado == 0 else .55, 1.0)
-		resplandor.add_child(m)
+	pano.size = Vector2(11.0, 6.5)
+	var brillo := MeshInstance3D.new()
+	brillo.name = "Resplandor"
+	brillo.mesh = pano
+	brillo.material_override = _azul
+	brillo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	brillo.position = RESPLANDOR
+	add_child(brillo)
+	resplandor = brillo
 	resplandor.hide()
-	g.precalentar(azul, pano)
+	g.precalentar(_azul, pano)
 	# Lo que hay adentro del auto gris: los volantes en el asiento del acompañante, la foto del paredón
 	# en el parasol y el Nokio que queda encima de los volantes.
 	var gris: Node3D = j.acecho.auto()
@@ -207,7 +214,7 @@ func _armar():
 	gris.add_child(_cosas)
 	for i in 5:
 		var hoja: Node3D = j.local.afiche(
-			"volante", .39 + (i % 2) * .012, .862 + i * .0035, -.2 - (i % 3) * .01, 0.0, .21, .297
+			"volante", .39 + (i % 2) * .012, .862 + i * .0035, -.36 - (i % 3) * .01, 0.0, .21, .297
 		)
 		hoja.reparent(_cosas, false)
 		hoja.rotation = Vector3(-PI / 2, .08 * (i - 2), 0)
@@ -218,7 +225,7 @@ func _armar():
 	foto.rotation = Vector3(-.36, PI, 0)
 	nokio = Node3D.new()
 	nokio.name = "Nokio"
-	nokio.position = Vector3(.43, .886, -.16)
+	nokio.position = Vector3(.43, .886, -.36)
 	nokio.rotation.y = .5
 	_cosas.add_child(nokio)
 	g.box(nokio, Vector3.ZERO, Vector3(.046, .018, .104), "#30353d")
@@ -240,6 +247,12 @@ func cosas_del_auto(valor: bool, puerta := false):
 	_llama.visible = false
 	var gris: Node3D = j.acecho.auto()
 	gris.get_node("Puerta").rotation.y = -1.05 if puerta else 0.0
+
+
+## La baliza gira: el resplandor late. `fase` son los segundos desde que apareció.
+func latir(fase: float):
+	var vuelta := .5 + .5 * sin(fase * 5.2)
+	_azul.albedo_color = Color(1, 1, 1, .25 + .75 * vuelta * vuelta)
 
 
 ## El Nokio encima de los volantes, y si tiene la pantalla prendida («Mamá llamando…»).
@@ -271,11 +284,7 @@ func rodar(nuevo: String):
 	j.direccion.soltar()
 	j.direccion.parar_fundidos()
 	j.ui.plano()
-	_ocultos.clear()
-	for c in [j.hud.reloj, j.hud.atajo]:
-		if c.visible:
-			c.hide()
-			_ocultos.append(c)
+	_ocultar_hud()
 	set_process(true)
 
 
@@ -287,7 +296,16 @@ func pedir(verbo: String):
 	if not pidiendo:
 		pidiendo = true
 		j.ui.plano()
+		_ocultar_hud()
 	_ofrecer(verbo)
+
+
+## El reloj y el atajo no van sobre un plano.
+func _ocultar_hud():
+	for c in [j.hud.reloj, j.hud.atajo]:
+		if c.visible:
+			c.hide()
+			_ocultos.append(c)
 
 
 ## Suelta un plano que espera (cierra en negro) o el prompt de pedir().
@@ -295,6 +313,7 @@ func soltar():
 	if pidiendo:
 		pidiendo = false
 		_quitar_rotulo()
+		_mostrar_hud()
 		if j.ui.modo == "plano":
 			j.ui.limpiar()
 		return
@@ -491,6 +510,10 @@ func _restaurar():
 		cam.current = false
 		j.nico.cam.current = true
 	j.nico.cam.fov = j.nico.campo_visual
+	_mostrar_hud()
+
+
+func _mostrar_hud():
 	for c in _ocultos:
 		if is_instance_valid(c):
 			c.show()
