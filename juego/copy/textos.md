@@ -795,6 +795,300 @@ Eso fue un flash.
 ## Jueves
 
 > Sección del paquete «jueves». Prefijos: `jueves.*`. Cada clave entra junto con su uso en el código.
+> Lo que tiene que quedar: Camila tiene cara y está desaparecida, preguntaron por Nico en el pueblo y Nico tiene el teléfono de ella. Desde esta noche el jugador atento sabe.
+> Lo que dicen el generador, el pilar y los prompts de la tele está en sus secciones («Corriente y generador», «Tele»). Los mensajes de la madre y el borrador, en «El celular de Nico».
+
+### 18:00 · El turno, doña Irma y Sergio
+
+`jueves.objetivo.sms`
+> Objetivos del día: primero el breve; si el paso se demora, el detallado.
+Empezar el turno.
+
+`jueves.detalle.sms`
+Sergio está en la caja. Se quiere ir antes de que baje la niebla.
+
+`jueves.objetivo.irma`
+Doña Irma viene para el shop.
+
+`jueves.detalle.irma`
+Doña Irma te espera en el salón, al lado de la caja.
+
+`jueves.nico_calla`
+> La única respuesta de las líneas que Nico escucha sin contestar: doña Irma, Sergio por teléfono, la tele.
+…
+
+`jueves.irma_pregunto`
+> Doña Irma, que vino a comprar pan lactal. Sergio está en la caja y oye. Susto real: lo cuenta un tercero.
+Nico. Hoy a la mañana anduvo un muchacho por lo de la Elvira, preguntando por el chico nuevo de la YPN.
+Porteño, como vos. Educado. Que si hacía mucho que estabas.
+Que si andabas solo o con una chica.
+
+`jueves.irma_solo`
+Yo le dije que solo. ¿Hice mal?
+
+`jueves.sergio_quien`
+> Sergio, desde la caja. No puntúa: queda en datos.jue_sergio y cambia una línea suya el viernes.
+¿Quién te anda buscando, Nico?
+
+`jueves.sergio_op_uno`
+> Verdad que esquiva, en su voz. No le cuenta al jugador quién es.
+Uno de Buenos Aires.
+
+`jueves.sergio_op_ni_idea`
+> Mentira.
+Ni idea.
+
+`jueves.sergio_resp_uno`
+Ah.
+…¿Y se viene de Buenos Aires a buscarte a vos? Hay que tener ganas.
+
+`jueves.sergio_resp_ni_idea`
+Mm. Si es por plata, acá no quiero quilombo. ¿Estamos?
+
+`jueves.objetivo.sergio_se_va`
+Seguir el turno con Sergio.
+
+`jueves.detalle.sergio_se_va`
+Sergio se va antes de que baje la niebla. Después quedás solo hasta el cierre.
+
+`jueves.sergio_se_va`
+> 20:40
+Se viene la niebla. Me voy antes de que no se vea la ruta.
+Cualquier cosa me llamás al celular, que el fijo de casa anda cuando quiere.
+
+### 21:00 · El corte, el borrador y el generador
+
+`jueves.objetivo.corte`
+Solo en la estación hasta el cierre.
+
+`jueves.detalle.corte`
+Atendé la caja. El turno cierra a las 23:30.
+
+`jueves.objetivo.borrador`
+Se cortó la luz.
+
+`jueves.detalle.borrador`
+La linterna grande no prende. Queda la luz del Nokio.    [{tecla_celular}]  Sacar el Nokio
+
+`jueves.nico_bolsillo`
+> Al ver la pantalla: el aparato no está en el menú, está en Borradores. Es verdad y es lo que pasaba con esos teléfonos.
+Se desbloqueó en el bolsillo.
+
+`jueves.nico_borrador`
+> Después de que el cursor escribió «Yo no quise» y lo borró. Es verdad, y es lo que impide que el giro sea trampa.
+Eso lo escribí yo. No lo terminé.
+
+`jueves.sergio_llama`
+> Por el Nokio, a los veinte segundos del corte. Un patrón de veinte años mira primero lo obvio y lo descarta en voz alta.
+¿Se cortó ahí? Desde acá se ve el cartel apagado, y en el pueblo hay luz.
+Será el fusible de la línea: eso es de la cooperativa. Mañana los llamo.
+Arrancá el generador, no me dejés las heladeras sin frío. Canilla, cebador y tirás. Dale.
+
+`jueves.objetivo.pilas`
+Cambiarle las pilas a la linterna.
+
+`jueves.detalle.pilas`
+Las pilas están en el mostrador, al lado de los encendedores. La linterna, donde la dejaste.
+
+`jueves.nico_pilas`
+> A los 100 s. El guion decía «la góndola del fondo»: el exhibidor quedó en el mostrador.
+Pilas. En el mostrador, al lado de los encendedores.
+
+`jueves.sergio_empuja_pilas`
+> A los 240 s, Sergio vuelve a llamar al Nokio. Nunca por el fijo.
+Pilas hay en el mostrador, al lado de los encendedores.
+
+`jueves.objetivo.generador`
+Arrancar el generador.
+
+`jueves.detalle.casilla`
+La casilla del generador está atrás del depósito, pasando la leña. Se sale por la puerta de servicio.
+
+`jueves.nico_casilla`
+La casilla del generador. Atrás, pasando la leña.
+
+`jueves.sergio_empuja_casilla`
+La casilla está pasando la leña.
+
+`jueves.detalle.arrancar`
+Abrir la nafta, sacar el cebador y tirar de la piola.
+
+`jueves.sergio_empuja_arrancar`
+Cebador afuera y tirá con ganas, no con miedo.
+
+`jueves.nico_arranca_tarde`
+> Sólo en el último recurso: un fundido corto y el motor ya anda.
+Arrancó al sexto tirón.
+
+### 21:50 · La noticia
+
+`jueves.objetivo.tele`
+Volver al salón.
+
+`jueves.detalle.tele`
+Volvió la luz. La tele del salón se prendió sola.
+
+`jueves.tele_placa`
+> La placa roja del canal de Río Cuarto, leída abajo. La foto es la clienta del baño y el paredón es el de ayer: nadie lo dice.
+AVELLANEDA · BUSCAN A UNA JOVEN DE 24 AÑOS
+
+`jueves.tele_de_lejos`
+> El empujón: a los 240 s sin entrar al salón, el volumen bajo se oye desde el depósito y el playón.
+…de veinticuatro años…
+
+`jueves.tele_nombre`
+> Quién habla, en la caja de diálogo, con el volumen alto.
+Noticiero
+
+`jueves.tele_nombre_madre`
+> El zócalo de la nota.
+Norma, madre de Camila
+
+`jueves.tele_locutor`
+> Sólo si subió el volumen. ENFRENTA. El noticiero no calla el dato central para cuidar el giro: lo dice sin acusar.
+Camila Iriarte, de veinticuatro años, falta de su casa de Wilde desde el jueves de la semana pasada.
+Salió a las siete y media de la tarde. Fue a buscar unas cosas que le habían quedado y no volvió.
+Vestía campera de jean y llevaba una mochila bordó.
+
+`jueves.tele_madre`
+> Norma, en la puerta de su casa. Detrás de ella, en el pasillo, un portarretrato: dos hermanos, ella y un muchacho de campera azul. Julián no está en la nota: está en la foto.
+Mi hija no se va sin avisar. Mi hija avisa hasta cuando llega tarde del trabajo.
+Mi hijo la salió a buscar.
+Alguien sabe dónde está.
+
+`jueves.tele_cierre`
+Cualquier dato, a la comisaría de Wilde.
+
+`jueves.nico_foto`
+> Si escuchó. Es verdad.
+Esa foto se la saqué yo.
+
+`jueves.tele_otro_canal`
+> Si cambió. EVADE. Otro canal: un bailable de cuarteto, sin gente.
+(música)
+
+`jueves.nico_tele_mudo`
+> Si no tocó nada con la placa adelante. EVADE.
+No subí el volumen.
+
+`jueves.objetivo.turno`
+Seguir el turno.
+
+`jueves.detalle.turno`
+Falta para el cierre. Atendé la caja.
+
+### 22:50 · La mochila y el paredón
+
+`jueves.objetivo.alarma`
+Suena una alarma en el depósito.
+
+`jueves.detalle.alarma`
+Viene de tu armario, en el depósito.
+
+`jueves.rotulo_alarma`
+> Rótulo de sonido. Es un sonido del mundo, con posición: la alarma suena aunque el teléfono esté apagado.
+(una alarma de celular, en el depósito)
+
+`jueves.objetivo.mochila`
+La alarma viene de la mochila.
+
+`jueves.detalle.mochila`
+Abrí la mochila. Suena adentro.
+
+`jueves.celular_cami_mirar`
+Un Nokio con tapa, rojo. Un colgante de mostacillas. Una calcomanía de una huella de perro.
+
+`jueves.celular_cami_pantalla`
+> La pantalla externa del teléfono, con la tapa cerrada. Sin tildes: es el aparato.
+Alarma  22:50
+El ultimo 17
+¿Encender el telefono?
+
+`jueves.prompt_agarrar`
+Agarrarlo
+
+`jueves.nico_apagado`
+> Es verdad. Los jueves a las 22:50, para no perder el último colectivo a la salida del terciario.
+Está apagado. La alarma suena igual. Los jueves salía tarde.
+
+`jueves.nico_lleva`
+> Con el teléfono en la mano. La intención es de él; lo que hace con él lo decide el jugador en el paredón.
+Acá no puede quedar. Diez minutos.
+
+`jueves.objetivo.paredon`
+Bajar al tajamar.
+
+`jueves.detalle.paredon`
+Por la puerta de servicio, la tranquerita y el sendero. Derecho en la bifurcación, hasta el paredón.
+
+`jueves.nico_pisadas`
+> En el barro del sendero. No dice de quién son: no finge no saber. Rastro real.
+Zapatillas. No son mías.
+
+`jueves.nico_paredon`
+> En el borde. Sólo si escuchó la noticia.
+Acá se sentó.
+
+`jueves.prompt_tirar`
+> Los dos prompts del borde van juntos, sobre el agua del pie del paredón: este con la tecla de usar y el otro con la del celular.
+Tirarlo
+
+`jueves.prompt_guardar`
+Guardármelo
+
+`jueves.nico_tiro`
+> EVADE. Queda al pie del paredón, en dos palmos de agua: el sábado está.
+Hizo menos ruido del que pensaba.
+
+`jueves.nico_guarda`
+> ENFRENTA. Sólo si lo eligió: el que se da vuelta sin elegir también se lo guarda, y no dice nada.
+No.
+
+### 23:30 · El cierre y el pilar
+
+`jueves.objetivo.volver`
+Volver a la estación.
+
+`jueves.detalle.volver`
+Por el sendero, hasta la tranquerita.
+
+`jueves.objetivo.cerrar`
+Cerrar la estación.
+
+`jueves.detalle.cerrar`
+La lista de cierre está pegada junto a la caja. Hoy suma apagar el generador.
+
+`jueves.lista_generador`
+> El renglón que suma la lista de cierre, con la letra de Sergio.
+Apagar el generador
+
+`jueves.nico_no_vuelve`
+> Al apagar el generador. Susto real: no era el fusible de la cooperativa.
+La luz de la calle no volvió.
+
+`jueves.objetivo.pilar`
+La estación quedó sin luz.
+
+`jueves.detalle.pilar`
+El pilar de luz está en el borde del playón, del lado de la ruta.
+
+`jueves.nico_falta_pilar`
+> Si prueba el auto con la estación todavía a oscuras.
+Así las heladeras quedan sin frío.
+
+`jueves.objetivo.auto`
+Subir al auto.
+
+`jueves.detalle.auto`
+El auto está al costado del depósito.
+
+`jueves.libreta_generador`
+> Hoja Personal. Lo del trabajo lo anota con cuidado.
+Generador: canilla, cebador, tirar.
+
+`jueves.libreta_telefono`
+> Hoja Personal. Lo otro lo empieza y lo tacha.
+~~El teléfono~~
 
 ## Viernes
 
@@ -1011,6 +1305,70 @@ Pidió el baño. Dijo que era un minuto. El baño estaba con llave.
 Mi vieja le dijo a Julián que estoy en Córdoba.
 
 Julián no es amigo mío.
+
+### Jueves
+
+> Lo que piensa Nico al cerrar el jueves, armado con lo que hizo quien juega (las claves, en `juego/dia_jueves_datos.gd`). Sin «alguien», sin «un tipo» y sin negar lo que se vio.
+
+`cierre.jueves`
+> Arrancó el generador con tres tirones justos.
+Se cortó la luz. Arranqué el generador al tercer tirón.
+
+La llave del pilar estaba baja. Sola no se baja.
+
+`cierre.jueves_generador`
+> Lo arrancó, pero no al tercero (se le ahogó, o le faltó el cebador).
+Se cortó la luz. Arranqué el generador.
+
+La llave del pilar estaba baja. Sola no se baja.
+
+`cierre.jueves_tarde`
+> El último recurso.
+Se cortó la luz. El generador arrancó al sexto tirón.
+
+La llave del pilar estaba baja. Sola no se baja.
+
+`cierre.jueves_pilar_antes`
+> Encontró la llave del pilar antes de arrancar el generador.
+Se cortó la luz.
+
+La llave del pilar estaba baja. Sola no se baja.
+
+`cierre.jueves_policia`
+> Sólo si leyó el mensaje de las 18:06.
+La policía fue a lo de mi vieja a preguntar por Cami. Les dijo Córdoba. El pueblo no.
+
+`cierre.jueves_noticia_oyo`
+En la tele pasaron la foto del paredón. Se la saqué yo, en enero. Dijeron lo de la mochila.
+
+`cierre.jueves_noticia_cambio`
+> Dice lo que hizo él, no niega lo que se vio.
+En la tele había una foto. Cambié de canal.
+
+`cierre.jueves_noticia_mudo`
+> Sólo si la placa le pasó por adelante.
+En la tele había una foto. No subí el volumen.
+
+`cierre.jueves_guardo`
+El teléfono de ella sigue en la mochila. Lo tuve en la mano, en el paredón. No lo tiré.
+
+`cierre.jueves_guardo_sin_bajar`
+> Abrió el armario y no llegó a bajar.
+El teléfono de ella sigue en la mochila. Lo tuve en la mano.
+
+`cierre.jueves_tiro`
+Tiré el teléfono de ella al tajamar. Hizo menos ruido del que pensaba.
+
+`cierre.jueves_sin_mirar`
+> La alarma es real: lo puede afirmar.
+Sonó una alarma en el armario. No abrí.
+
+`cierre.jueves_pregunta`
+> Sin sujeto. No es «un tipo»: sabe quién es. Sólo si doña Irma llegó a contárselo. Es también lo que anota de esa charla.
+Preguntaron en el pueblo si yo andaba solo o con una chica.
+
+`cierre.jueves_fin`
+No dormí.
 
 ## El celular de Nico
 
@@ -1360,6 +1718,63 @@ A nadie mas. Perdoname, pense que era amigo tuyo. El pueblo no se lo dije.
 `sms.mama_miercoles_silencio`
 > 21:00, si no contestó.
 El pueblo no se lo dije. Contestame cuando puedas.
+
+#### Jueves 16
+
+`sms.mama_jueves`
+> 16/11 18:05. Texto del dueño.
+Vino la policia a preguntar por Camila. Hace una semana que no aparece. Ustedes no habian cortado?
+
+`sms.mama_jueves_dos_bien`
+> 18:06. Sólo si el martes le mintió.
+Vos me dijiste que habian quedado bien. Cuando hablaste con ella?
+
+`sms.mama_jueves_dos`
+> 18:06. Para todos (después del anterior, si lo hubo). Lo cubre sin saber qué cubre: por esto la policía no tiene el pueblo hasta el sábado.
+Les dije que estas en Cordoba. El pueblo no se lo dije, como me pediste. Hice bien?
+
+`sms.mama_jueves_r_cortamos`
+> Verdad.
+Cortamos, si. Hace tres semanas.
+
+`sms.mama_jueves_r_no_la_veo`
+> Mentira: la vio hace una semana.
+Hace mucho que no la veo.
+
+`sms.mama_jueves_cortamos`
+> 18:15
+Eso les dije. La madre esta desesperada, pobre mujer. Si sabes algo llamalos, Nico.
+
+`sms.mama_jueves_no_la_veo`
+> 18:15
+Bueno. Si te llaman deciles eso. La madre esta desesperada.
+
+`sms.mama_jueves_silencio`
+> 20:30, si no contestó.
+Nico contestame. Me dejaron un telefono para que llames.
+
+`sms.mama_jueves_foto`
+> 16/11 22:20. La madre es de El Tala: reconoce el paredón.
+No puedo dormir. En la tele pasaron la foto de Camila. Esa foto es en el tajamar, no? Se la sacaste vos.
+
+`sms.mama_jueves_foto_r_si`
+Si. En enero.
+
+#### El borrador
+
+> Existe: Nico lo escribió el 09/11 a las 21:52 y queda en Borradores toda la campaña. Lo que hace el cursor el jueves, no.
+
+`hilo.borrador_cabeza`
+Para: Cami
+Guardado 09/11/06  21:52
+
+`hilo.borrador`
+> Uno de los dos únicos cortes a mitad de palabra de toda la campaña.
+Cami perdoname. Yo no q
+
+`hilo.borrador_sigue`
+> Lo que el cursor escribe solo, letra por letra, y después borra hasta volver al anterior. Una sola vez, el jueves, en el corte de luz.
+Cami perdoname. Yo no quise
 
 ## Corriente y generador
 

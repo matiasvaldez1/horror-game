@@ -67,6 +67,22 @@ const SMS := [
 	["mama_miercoles_que", 1, 1100, "mama", "sms.mama_miercoles_que", [], ""],
 	["mama_miercoles_nadie", 1, 1100, "mama", "sms.mama_miercoles_nadie", [], ""],
 	["mama_miercoles_silencio", 1, 1260, "mama", "sms.mama_miercoles_silencio", [], ""],
+	# Jueves 16. La madre: la policía, la foto de la tele.
+	[
+		"mama_jueves",
+		2,
+		1085,
+		"mama",
+		"sms.mama_jueves",
+		[["sms.mama_jueves_r_cortamos", "cortamos", false], ["sms.mama_jueves_r_no_la_veo", "no_la_veo", false]],
+		""
+	],
+	["mama_jueves_dos_bien", 2, 1086, "mama", "sms.mama_jueves_dos_bien", [], ""],
+	["mama_jueves_dos", 2, 1086, "mama", "sms.mama_jueves_dos", [], ""],
+	["mama_jueves_cortamos", 2, 1095, "mama", "sms.mama_jueves_cortamos", [], ""],
+	["mama_jueves_no_la_veo", 2, 1095, "mama", "sms.mama_jueves_no_la_veo", [], ""],
+	["mama_jueves_silencio", 2, 1230, "mama", "sms.mama_jueves_silencio", [], ""],
+	["mama_jueves_foto", 2, 1340, "mama", "sms.mama_jueves_foto", [["sms.mama_jueves_foto_r_si", "si", false]], ""],
 ]
 
 ## El hilo de Cami no son filas: es un texto largo que se lee en la hoja de lectura (hud.leer), un mensaje
@@ -104,4 +120,9 @@ const LLAMADAS := [
 	# Martes 22:00, la madre: decisión «madre». Martes 22:50, el fijo: atiende Nico y cortan.
 	["madre_martes", "", -1.0, "mama", "nokio"],
 	["fijo_martes", "", -1.0, "", "fijo"],
+	# Jueves 16. Sergio, desde su casa, al Nokio: el corte y los tres empujones del generador (nunca el fijo).
+	["jue_sergio_corte", "", -1.0, "sergio", "nokio"],
+	["jue_sergio_pilas", "", -1.0, "sergio", "nokio"],
+	["jue_sergio_casilla", "", -1.0, "sergio", "nokio"],
+	["jue_sergio_arrancar", "", -1.0, "sergio", "nokio"],
 ]
