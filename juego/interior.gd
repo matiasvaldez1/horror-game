@@ -52,6 +52,8 @@ const ARMARIO_FONDO := .45
 const ARMARIO_ALTO := 1.8
 ## La capa de dibujo del depósito (turno.CAPA_DEPOSITO): lo que se mueve ahí adentro la lleva puesta.
 const CAPA_DEPOSITO := 18
+const CAPA_BANO := 19
+const CAPA_GOMERIA := 20
 var armarios: Array = []
 ## El volante del viernes: ya pegado en la columna del surtidor 2 (debajo del calco del candidato) y oculto
 ## hasta que el día lo muestra con pegar_volante().
@@ -1184,7 +1186,7 @@ func _camara(nombre: String, tam: Vector2i, desde: Vector3, hacia: Vector3, camp
 	lente.fov = campo
 	lente.far = LEJOS_CAMARA
 	# Lo de adentro del depósito, el baño y la gomería no se ve desde ninguna de las dos.
-	for capa in [CAPA_DEPOSITO, 19, 20]:
+	for capa in [CAPA_DEPOSITO, CAPA_BANO, CAPA_GOMERIA]:
 		lente.set_cull_mask_value(capa, false)
 	lente.position = desde
 	vista.add_child(lente)
