@@ -122,6 +122,7 @@ func empezar(continuar: bool):
 	ver(idx >= 0, "opción de portada")
 	if idx < 0:
 		return
+	sin_puesta(j)
 	j.ui.aceptada.emit(idx)
 	ver(d.activo, "director en marcha")
 	aquietar(j)
@@ -135,10 +136,20 @@ func empezar(continuar: bool):
 ## Entra a la campaña sin pasar por la portada y deja a Nico con el control. Con «continuar» retoma la
 ## partida guardada; con «ensayo» no guarda ni mide.
 static func campana(juego, continuar := false, ensayo := false):
+	sin_puesta(juego)
 	await juego.desvio.empezar(continuar, ensayo)
 	if not continuar:
 		juego.desvio.seguir()
 	aquietar(juego, ["vidrio"])
+
+
+## Las pruebas de mundo usan la campaña de telón de fondo (la hora, la luz, quién anda): un día que ya
+## tiene su guion queda sin su puesta, como esqueleto caminable, para que nadie le hable a Nico ni le
+## estacione un auto en el medio de lo que se prueba. La prueba que sí es de la campaña lo dice antes de
+## empezar: d.set_meta(&"puesta", true). Cada día lee la meta del director (dia_martes.gd, _quieto).
+static func sin_puesta(juego):
+	if not juego.desvio.has_meta(&"puesta"):
+		juego.desvio.set_meta(&"puesta", false)
 
 
 ## Lo del director que tiene reloj propio y que la prueba avanza a mano: que no corra solo entre cuadros.
@@ -151,6 +162,7 @@ static func aquietar(juego, cuales := ["elenco", "vidrio"]):
 
 ## Lleva el mundo a un momento del día: la hora, la luz, el pueblo y quién anda por el playón.
 static func momento(juego, nombre: String):
+	sin_puesta(juego)
 	var m: Array = MOMENTOS[nombre]
 	juego.desvio.ir(m[0], true, {"paso": m[1]})
 

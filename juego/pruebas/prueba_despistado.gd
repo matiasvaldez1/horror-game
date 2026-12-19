@@ -237,6 +237,8 @@ func alcanzabilidad() -> int:
 
 func probar():
 	await escena()
+	# Es una prueba de la campaña: los días corren con su puesta.
+	d.set_meta(&"puesta", true)
 	await campana(j, false, true)
 	soltar_pantallas()
 	ver(DiasDev.ESCENAS.size() >= Tramos.TRAMOS.size(), "hay una fila del panel por tramo")

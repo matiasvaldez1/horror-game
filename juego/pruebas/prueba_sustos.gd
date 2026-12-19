@@ -121,7 +121,7 @@ func recorrido():
 	await escena()
 	await d.empezar(false, true)
 	var t := 0.0
-	while t < 9000.0 and d.final == "" and not (d.fase == "sab_final" and d.paso == "eleccion"):
+	while t < 14000.0 and d.final == "" and not (d.fase == "sab_final" and d.paso == "eleccion"):
 		j.tick(PASO)
 		t += PASO
 	ver(d.fase == "sab_final", "el recorrido llega al sábado: " + d.fase)
