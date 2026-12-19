@@ -23,7 +23,7 @@ const PlanoFinal = preload("res://plano_final.gd")
 ## El patio del este: entre el baño, el auto de Nico y el alambrado.
 const PARAISO := Vector3(14.1, 0, 1.0)
 const MESA := Vector3(16.0, 0, 3.6)
-const BANCO := Vector3(16.6, 0, .2)
+const BANCO := Vector3(15.6, 0, 8.3)
 const TACHO := Vector3(17.15, 0, 5.6)
 const CHULENGO := Vector3(17.1, 0, 7.5)
 ## El cerco verde: el tramo del alambrado del este que da al patio (de qué Z a qué Z).
@@ -37,9 +37,9 @@ const CUBIERTAS_X := 17.25
 ## el plano 3 de la portada y queda pelado).
 const PARRA := [Vector3(6.45, 0, -3.75), Vector3(8.72, 0, -3.75), Vector3(7.05, 0, -.28), Vector3(8.72, 0, -.28)]
 const PARRA_ALTO := 2.45
-const SILLON := Vector3(7.7, 0, -1.6)
-const SILLON_MIRA := Vector3(-2.0, 0, -14.0)
-const BEBEDERO := Vector3(8.58, 0, -2.35)
+const SILLON := Vector3(7.2, 0, -1.7)
+const SILLON_MIRA := Vector3(-1.0, 0, -14.3)
+const BEBEDERO := Vector3(8.62, 0, -2.35)
 const CANILLA := Vector3(7.9, 0, -.07)
 ## La vereda: la jardinera contra el muro ciego (entre la esquina y la silla; debajo de los paños no va
 ## nada: ahí se para la gente) y una lata a la vuelta de la esquina, contra la pared del oeste.
@@ -709,7 +709,8 @@ func _mesa() -> void:
 	_apoyo(c, Vector2(2.5, 2.2), .45)
 
 
-## El banco de listones verdes, mirando a la ruta. Es un asiento de descanso.gd.
+## El banco de listones verdes, en la punta sur del patio: mira la mesa, el paraíso y, al fondo, la ruta.
+## Es un asiento de descanso.gd.
 func _banco() -> void:
 	var c := BANCO
 	for lado in [-1.0, 1.0]:
@@ -914,7 +915,8 @@ func _rincon() -> void:
 	piezas.append(["lazo_colgado", AABB(cuelga + Vector3(-.3, -.45, -.3), Vector3(.6, .6, .6)), false])
 
 
-## El sillón de caño y tiras de plástico, bajo la parra, mirando a los surtidores. Asiento de descanso.gd.
+## El sillón de caño y tiras de plástico, bajo la parra: mira a los surtidores y, entre el poste y la
+## esquina del shop, a la banquina de enfrente. Asiento de descanso.gd.
 func _sillon() -> void:
 	var rumbo := SILLON_MIRA - SILLON
 	var yaw := atan2(-rumbo.x, -rumbo.z)

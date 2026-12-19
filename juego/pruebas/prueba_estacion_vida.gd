@@ -326,10 +326,12 @@ func _caminos():
 	for camino in [
 		[Vector3(12.7, 0, -6.5), Vector3(12.75, 0, -.4), Vector3(13.1, 0, 3.2), Vector3(14.6, 0, 6.3)],
 		[Vector3(12.75, 0, -.4), Vector3(10.8, 0, -.3)],
+		[Vector3(14.6, 0, 6.3), Vector3(15.5, 0, 7.0)],
 		[Vector3(14.6, 0, 6.3), Vector3(14.5, 0, 2.2), Vector3(15.2, 0, -.6), Vector3(16.6, 0, -.8)],
 		[Vector3(16.6, 0, -.8), Vector3(16.9, 0, -3.0), Vector3(16.9, 0, -6.0), Vector3(16.5, 0, -7.6)],
 		[Vector3(16.5, 0, -7.6), Vector3(16.3, 0, -9.0), Vector3(16.2, 0, -16.2), Vector3(17.5, 0, -17.4)],
-		[Vector3(7.6, 0, -6.0), Vector3(7.0, 0, -3.2), Vector3(6.75, 0, -1.0)],
+		[Vector3(6.0, 0, -6.0), Vector3(5.9, 0, -3.0), Vector3(6.1, 0, -1.0)],
+		[Vector3(8.0, 0, -6.0), Vector3(8.05, 0, -3.0), Vector3(8.05, 0, -1.3)],
 		[Vector3(-6.2, 0, -5.4), Vector3(-6.2, 0, 4.6)],
 		[Vector3(-.2, 0, -5.2), Vector3(-6.0, 0, -5.5)],
 	]:
@@ -556,10 +558,10 @@ func _usos():
 		ver(str(a.get_meta("prompt", "")).length() > 3, "con su rótulo: " + id)
 	# Cada una se alcanza con la mirada desde un lugar donde Nico entra parado.
 	for fila in [
-		["ev_banco", Vector3(16.5, .02, -1.0)],
+		["ev_banco", Vector3(15.5, .02, 7.0)],
 		["ev_sillon", Vector3(7.0, .02, -2.9)],
 		["ev_bebedero", Vector3(7.75, .02, -2.6)],
-		["ev_canilla", Vector3(6.9, .02, -.9)],
+		["ev_canilla", Vector3(6.6, .02, -.8)],
 	]:
 		var a := area(fila[0])
 		ver(cabe(fila[1]), "Nico entra frente a " + fila[0])
@@ -577,7 +579,7 @@ func _usos():
 	ver(j.hud.texto.text == Copy.t("vida.canilla"), "la manguera dice lo suyo")
 	j.hud.aviso("")
 	# Los asientos: de lejos pide arrimarse; de cerca sienta, y al levantarse Nico vuelve adonde estaba.
-	for fila in [["ev_banco", Vector3(16.5, .02, -1.0)], ["ev_sillon", Vector3(7.0, .02, -2.9)]]:
+	for fila in [["ev_banco", Vector3(15.5, .02, 7.0)], ["ev_sillon", Vector3(7.0, .02, -2.9)]]:
 		var id: String = fila[0]
 		j.nico.position = Vector3(0, .02, -12)
 		usar(id)

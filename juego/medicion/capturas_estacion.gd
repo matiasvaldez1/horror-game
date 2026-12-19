@@ -34,6 +34,9 @@ const VISTAS := [
 	["desde_enfrente", Vector3(6, 1.6, -30), Vector3(2, 2.2, -4), "tarde,noche"],
 	["playon_enfrente", Vector3(2, 1.6, -14), Vector3(-6, 1.4, -45), "tarde,noche"],
 	["cable", Vector3(8, 1.6, -15.5), Vector3(11, 6.6, -30), "tarde"],
+	# Sentado: en el sillón de la parra, mirando a los surtidores, y en el banco del patio, mirando la mesa.
+	["desde_el_sillon", Vector3(7.2, 1.13, -1.7), Vector3(-1.0, 1.0, -14.3), "tarde,noche"],
+	["desde_el_banco", Vector3(15.6, 1.24, 8.28), Vector3(15.5, 1.3, -10.0), "tarde,atardecer,noche"],
 ]
 ## Lo que no tiene que cambiar o hay que mirar con cuidado: el auto gris, el fondo, el oeste, la medición.
 const CONTROLES := [
@@ -46,6 +49,13 @@ const CONTROLES := [
 	["sendero_a_estacion", Vector3(1.6, 1.6, 19.0), Vector3(8, 3.0, 0), "tarde,noche"],
 	["claro_a_estacion", Vector3(-6.0, 1.6, 45.5), Vector3(4.0, 3.0, 0.0), "tarde,noche"],
 	["mirador_a_estacion", Vector3(-65, 1.6, 5.5), Vector3(0, 2, -6), "tarde"],
+]
+
+## Las dos vistas de la tarde que vigila el presupuesto, tal como las mide medicion/perfil_dibujo.gd: sobre
+## «Mar · Caja», con la gente del tramo. [vista, desde, hacia]
+const OFICIALES := [
+	["tarde_shop", Vector3(-.2, 1.7, 4.2), Vector3(0, 1.0, -4)],
+	["tarde_llegada", Vector3(10.6, 1.7, 6.4), Vector3(8.6, 1.2, 2.7)],
 ]
 
 var j
@@ -238,6 +248,28 @@ func planos_fijos(hora_id: String):
 	camara(en.desde[0], en.desde[1])
 
 
+## Las vistas del presupuesto, con el mundo como lo deja el salto del panel (no quieto: con su gente).
+func oficiales():
+	if not _elegida("oficial"):
+		return
+	var fila := Ruta.fila("mar_caja")
+	for i in Ruta.ESCENAS.size():
+		if Ruta.ESCENAS[i][0] == "mar_caja" and Ruta.ESCENAS[i][1] == "cobrar":
+			fila = i
+	Ruta.iniciar(j, fila)
+	j.prueba = true
+	j.hud.hide()
+	for n in 45:
+		j.tick(1.0 / 30.0)
+	if j.ui.modo == "dialogo":
+		j.ui.aceptada.emit(0)
+	await cuadros(10)
+	for v in OFICIALES:
+		camara(v[1], v[2])
+		await cuadros(40)
+		await medir("oficial_" + v[0])
+
+
 func ejecutar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
@@ -256,6 +288,7 @@ func ejecutar():
 		print("  vida: ", vida.cuenta())
 	if not "--sin-portada" in OS.get_cmdline_user_args():
 		await portada()
+	await oficiales()
 	for id in HORAS:
 		if not id in horas.split(","):
 			continue
