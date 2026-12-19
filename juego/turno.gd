@@ -1205,6 +1205,13 @@ func apagar_audio_de_prueba():
 	# Evita que el clima o el perro generen otra voz mientras se vacía el audio.
 	process_mode = Node.PROCESS_MODE_DISABLED
 	sonido.apagar()
+	# Lo que no es de sonido (la música, la tele, la inquietud, el generador) también se calla: un
+	# reproductor sonando al salir deja recursos sin liberar y Godot lo anota como error.
+	if get("musica"):
+		musica.callar()
+	for tipo in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for fuente in get_tree().root.find_children("*", tipo, true, false):
+			fuente.stop()
 	# El reloj acelerado de las pruebas no acelera el hilo de audio.
 	var limite := Time.get_ticks_msec() + 230
 	while Time.get_ticks_msec() < limite:
