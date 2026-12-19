@@ -921,6 +921,8 @@ func _despedir_al_camionero(saluda: bool):
 		if b.has_meta("mostrador") and not b.has_meta("plata"):
 			m.rescatar(b)
 	m.cerrar_venta()
+	if m.cajon_abierto:
+		m.cerrar_cajon()
 	_pedido = ""
 	if saluda and _hay(CAMIONERO):
 		_luego(CAMIONERO, Copy.t("martes.camionero_chau"))
