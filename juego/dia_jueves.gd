@@ -40,16 +40,16 @@ const PASOS := {
 }
 ## Segundos de cada paso: [la pista pasa a detallada, el paso se resuelve solo].
 const TOPES := {
-	"sms": [40.0, 70.0],
+	"sms": [35.0, 55.0],
 	"irma": [60.0, 150.0],
-	"sergio_se_va": [20.0, 50.0],
+	"sergio_se_va": [15.0, 40.0],
 	"corte": [6.0, 12.0],
 	"borrador": [25.0, 75.0],
 	"pilas": [100.0, 420.0],
 	"casilla": [100.0, 420.0],
 	"arrancar": [100.0, 420.0],
 	"tele": [45.0, 300.0],
-	"sms_foto": [30.0, 45.0],
+	"sms_foto": [20.0, 36.0],
 	"alarma": [20.0, 200.0],
 	"mochila": [60.0, 240.0],
 	"paredon": [100.0, 420.0],
@@ -71,11 +71,11 @@ const SUSTOS := {
 	"pisadas_sendero": ["real", "23:00"],
 	"pilar": ["real", "23:30"],
 }
-## Dos capas nunca en el mismo minuto: segundos que tienen que pasar entre un susto real y el borrador.
+## Dos capas nunca en el mismo minuto: segundos que tienen que pasar entre el candado abierto y el borrador.
 const MINUTO := 60.0
 ## Doña Irma en el salón, al lado de la caja, y por dónde entra desde el playón.
 const IRMA := "vec_peaton"
-const IRMA_SALON := Vector3(.95, 0, -.2)
+const IRMA_SALON := Vector3(1.5, 0, .5)
 const IRMA_ENTRA := [Vector3(-6, 0, -5.6), Vector3(0, 0, -5.3), Vector3(.1, 0, -2.3)]
 const IRMA_ORILLA := Vector3(-19.2, 0, -18.3)
 const IRMA_OYE := 6.5
@@ -91,7 +91,7 @@ var _hechos := {}
 var _citas: Array = []
 ## Doña Irma: "" | "viene" | "espera" | "habla" | "se_va".
 var _irma := ""
-## Segundos desde el último susto real (para no pisarlo con el borrador).
+## Segundos desde que vio el candado abierto, el único susto real que puede cruzarse con el borrador.
 var _desde_real := 999.0
 var _borrador_abierto := false
 var _sin_ahora_no := false
@@ -100,6 +100,8 @@ var _vio_tele := false
 var _orilla := -1.0
 var _eligio := false
 var _afuera := false
+## La mochila estaba abierta en el paso anterior del reloj (cerrarla es llevarse el teléfono).
+var _abierta := false
 var _zonas := {}
 
 
@@ -142,7 +144,9 @@ func fase(id: String, _retoma: bool):
 	_irma = ""
 	_orilla = -1.0
 	_eligio = false
+	_abierta = false
 	_borrador_abierto = false
+	_desde_real = 999.0
 	_afuera = not j.adentro
 	if _base(d.datos):
 		j.linterna.reponer(d.datos)
@@ -278,22 +282,22 @@ func _hora(hora: String):
 func _turno():
 	match d.paso:
 		"sms":
-			if _hito("uno", 10.0):
+			if _hito("uno", 8.0):
 				_hora("18:05")
 				d.bandeja.llegar("mama_jueves")
-			if _hito("dos_bien", 18.0) and d.decision("madre") == "mentira":
+			if _hito("dos_bien", 14.0) and d.decision("madre") == "mentira":
 				d.bandeja.llegar("mama_jueves_dos_bien")
-			if _hito("dos", 26.0):
+			if _hito("dos", 20.0):
 				_hora("18:06")
 				d.bandeja.llegar("mama_jueves_dos")
 		"irma":
 			_irma_sigue()
 		"sergio_se_va":
-			if _hito("silencio", 4.0):
+			if _hito("silencio", 3.0):
 				_silencio()
-			if _hito("se_va", 22.0):
+			if _hito("se_va", 14.0):
 				_sergio_se_va()
-			if _hito("solo", 38.0):
+			if _hito("solo", 26.0):
 				avanzar_paso()
 
 
@@ -498,6 +502,7 @@ func _candado_visto(con_musica := false):
 	if d.datos.get("sustos", {}).has("jue_candado"):
 		return
 	_susto("jue_candado")
+	_desde_real = 0.0
 	d.guardar()
 	if con_musica and j.get("musica"):
 		j.musica.tension(.75, 2.0)
@@ -645,10 +650,7 @@ func _mochila(dt: float):
 			if _hito("alarma", 5.0):
 				_sonar_alarma()
 		"mochila":
-			if not _hechos.has("mirar") and j.blanco == j.cosas_nico.celular:
-				_hechos["mirar"] = true
-				d.aviso(Copy.t("jueves.celular_cami_mirar"), 5.0)
-				j.hud.aviso(Copy.t("jueves.celular_cami_pantalla"), 5.0, 0)
+			_mochila_abierta()
 		"paredon":
 			_paredon(dt)
 		"cerrar":
@@ -657,6 +659,29 @@ func _mochila(dt: float):
 				_hechos["calma"] = true
 				if j.get("musica"):
 					j.musica.tension(0.0, 6.0)
+
+
+## Con la mochila abierta el teléfono queda arriba del pañuelo. La zona de la mochila tapa la mirada, así
+## que «Agarrarlo» va en ella: lo que la mochila hace con la tecla de usar es cerrarse, y acá cerrarla es
+## llevarse el teléfono.
+func _mochila_abierta():
+	var cosas = j.cosas_nico
+	var abierta: bool = cosas.mochila_abierta()
+	if _abierta and not abierta:
+		_abierta = false
+		_agarrar()
+		return
+	_abierta = abierta
+	if not abierta:
+		return
+	var zona = _zona("mochila")
+	if zona and zona.get_meta("prompt", "") != Copy.t("jueves.prompt_agarrar"):
+		zona.set_meta("prompt", Copy.t("jueves.prompt_agarrar"))
+	var mira: bool = is_instance_valid(j.blanco) and (j.blanco == zona or j.blanco == cosas.celular)
+	if mira and not _hechos.has("mirar"):
+		_hechos["mirar"] = true
+		d.aviso(Copy.t("jueves.celular_cami_mirar"), 5.0)
+		j.hud.aviso(Copy.t("jueves.celular_cami_pantalla"), 5.0, 0)
 
 
 ## 22:50. Suena aunque el teléfono esté apagado: es un sonido del mundo, lo oiría cualquiera.
@@ -713,8 +738,7 @@ func _mochila_tocada():
 ## «Agarrarlo». Al abrirle la tapa la alarma se corta; el teléfono va al bolsillo de Nico.
 func _agarrar():
 	var cosas = j.cosas_nico
-	if not cosas.mochila_abierta():
-		cosas.abrir_mochila(true)
+	_abierta = false
 	cosas.alarma(false, false)
 	cosas.celular_a("encima")
 	j.sonido.play_fx("clic", cosas.mochila.global_position)
@@ -1017,6 +1041,8 @@ func texto(id: String) -> String:
 		return Copy.t("accion.hablar") if _irma == "espera" else ""
 	if id == "celular_cami":
 		return Copy.t("jueves.prompt_agarrar") if d.fase == "jue_mochila" and d.paso == "mochila" else ""
+	if id == "mochila" and d.fase == "jue_mochila" and d.paso == "mochila" and j.cosas_nico.mochila_abierta():
+		return Copy.t("jueves.prompt_agarrar")
 	# La zona del paso ofrece lo que ya ofrece su dueño.
 	var f := actual()
 	if not f.is_empty() and f[1] == id:
@@ -1024,14 +1050,19 @@ func texto(id: String) -> String:
 	return ""
 
 
-## El prompt que tiene puesto la zona de ese id ("" si no está a la vista).
-func _prompt_de(id: String) -> String:
+## La zona de ese id (las zonas se arman una vez, con el mundo).
+func _zona(id: String) -> Area3D:
 	if not _zonas.has(id):
 		for a in j.get_tree().get_nodes_in_group("interactivos"):
 			if a.get_meta("id", "") == id:
 				_zonas[id] = a
 				break
-	var zona = _zonas.get(id)
+	return _zonas.get(id)
+
+
+## El prompt que tiene puesto la zona de ese id ("" si no está a la vista).
+func _prompt_de(id: String) -> String:
+	var zona := _zona(id)
 	if not is_instance_valid(zona) or zona.collision_layer == 0:
 		return ""
 	return str(zona.get_meta("prompt", ""))
@@ -1106,7 +1137,6 @@ func responder(nodo: String, i: int) -> bool:
 			_decir_sergio("jue_sergio_resp", contesta)
 		"jue_sergio_resp":
 			d.datos.jue_irma = true
-			_desde_real = 0.0
 			_irma_se_va()
 			d.objetivo("sergio_se_va")
 			if j.get("musica"):
@@ -1180,8 +1210,6 @@ func _susto(id: String):
 	var fila: Array = SUSTOS[id]
 	d.datos.sustos[id] = [d.dia, Tramos.reloj(fila[1]), fila[0]]
 	d.h.medir("susto:" + fila[0])
-	if fila[0] == "real":
-		_desde_real = 0.0
 
 
 # --- Libreta y cierre ---------------------------------------------------------------
