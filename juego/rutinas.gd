@@ -209,6 +209,20 @@ func _armar():
 	vino.position = Vector3(.01, -.1, .03)
 
 
+## Arma a Cacho durante la carga, oculto, para el día que lo trae a la estación: nada se arma en pleno juego.
+func preparar_cacho():
+	if not cacho:
+		_armar()
+		j.gente.ocultar(CACHO)
+
+
+## El día se lleva a Cacho (true) o lo devuelve a su agenda (false). Ocupado, acá no se lo toca.
+func ocupar_cacho(valor: bool):
+	cacho_ocupado = valor
+	if not valor and cacho:
+		j.gente.ocultar(CACHO)
+
+
 # --- Doña Irma ------------------------------------------------------------------
 
 
@@ -564,17 +578,3 @@ func notas() -> Array:
 		if d.datos.has("nota_" + clave):
 			lista.append([str(d.datos["nota_" + clave]), RUMORES[clave].call()])
 	return lista
-
-
-## Arma a Cacho durante la carga, oculto, para el día que lo trae a la estación: nada se arma en pleno juego.
-func preparar_cacho():
-	if not cacho:
-		_armar()
-		j.gente.ocultar(CACHO)
-
-
-## El día se lleva a Cacho (true) o lo devuelve a su agenda (false). Ocupado, acá no se lo toca.
-func ocupar_cacho(valor: bool):
-	cacho_ocupado = valor
-	if not valor and cacho:
-		j.gente.ocultar(CACHO)

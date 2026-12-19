@@ -7,7 +7,7 @@ Uso:
 
 Revisa:
   - claves usadas con Copy.t("...") que no están en juego/copy/textos.md
-  - claves del guion que ningún script usa (un listado: todavía no es un error)
+  - claves del guion que ningún script usa (es un error, salvo las de la lista blanca SIN_USO_PERMITIDAS)
   - variables {x} del texto que la llamada no completa, o que completa de más
   - literales con pinta de texto visible que quedaron fuera del guion
   - plata de 2006: montos en miles ("$ 4.500", "20 mil", "mil pesos", "lucas") en el guion y en los
@@ -20,8 +20,9 @@ Las claves que viven en datos: un archivo `*_datos.gd` guarda la clave completa 
 (una bandeja de mensajes, una tabla de placas). Ahí cuenta como uso cualquier literal que coincida exactamente
 con una clave definida. No hay reglas por prefijo ni claves armadas por concatenación.
 
-Sale con código 1 si falta alguna clave, hay variables que no cierran, una clave se repite o aparece plata en
-miles. Las claves sin uso sólo se listan: el error se activa en el cierre de la 4.0, con el guion ya volcado.
+Sale con código 1 si falta alguna clave, hay variables que no cierran, una clave se repite, aparece plata en
+miles o queda una clave sin uso: un texto que nadie muestra se borra del guion o entra, con su motivo, en
+SIN_USO_PERMITIDAS.
 """
 import re
 import sys
@@ -55,6 +56,11 @@ MILES = re.compile(
 MILES_PERMITIDOS = {
     ("herramientas/afiches.py", "$ 4.500"),  # Falcon 81 usado, clasificado del shop
 }
+
+
+# Claves del guion que ningún script usa y aun así se quedan. Cada una con su motivo: la lista es mínima y
+# explícita, y una clave que está acá y sí se usa también es un error (la lista no junta polvo).
+SIN_USO_PERMITIDAS = {}
 
 
 def revisar_plata():
@@ -192,20 +198,23 @@ def main():
                 sueltos.append(f"{rel}:{linea}  {v[:70]!r}")
 
     faltan = sorted(k for k in usos if k not in textos)
-    sin_uso = [k for k in textos if k not in usos]
+    sin_uso = [k for k in textos if k not in usos and k not in SIN_USO_PERMITIDAS]
+    de_mas = [f"{k}  (está en SIN_USO_PERMITIDAS y {'se usa' if k in usos else 'no existe'})"
+        for k in SIN_USO_PERMITIDAS if k in usos or k not in textos]
     plata = revisar_plata()
     escribir_indice(textos, usos)
 
     print(f"{len(textos)} textos en {TEXTOS.relative_to(RAIZ)}, {sum(len(u) for u in usos.values())} usos en el código.")
     for titulo, lista in [("Claves repetidas en textos.md", repetidas), ("Claves usadas sin definir", [f"{k}  ({', '.join(usos[k])})" for k in faltan]),
             ("Variables que no cierran", problemas), ("Plata en miles (pesos de 2006)", plata), ("Claves sin uso", [f"{k}  ({TEXTOS.relative_to(RAIZ)}:{textos[k][1]})" for k in sin_uso]),
+            ("Lista blanca de claves sin uso, vencida", de_mas),
             ("Literales visibles fuera del guion" if not sueltos_todos else "Literales sospechosos", sueltos)]:
         if lista:
             print(f"\n{titulo} ({len(lista)}):")
             for x in lista:
                 print("  " + x)
     print(f"\nÍndice: {INDICE.relative_to(RAIZ)}")
-    return 1 if faltan or problemas or repetidas or plata else 0
+    return 1 if faltan or problemas or repetidas or plata or sin_uso or de_mas else 0
 
 
 def escribir_indice(textos, usos):

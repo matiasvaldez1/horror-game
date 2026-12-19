@@ -4364,20 +4364,6 @@ UGR 471
 > el camionero, si Nico se le queda mirando
 —¿Me conocés de algún lado?
 
-### Visor de fotos
-
-`foto_cumple.controles`
-[F] Acercar   [X] Dar vuelta
-
-`foto_cumple.controles_zoom`
-[F] Alejar   [X] Dar vuelta
-
-`foto_cumple.ver_frente`
-[X] Ver la foto
-
-`foto_cumple.dedicatoria`
-Los seis de Julián. Club El Tala.
-
 ### Preparar el shop
 
 `lista.orden`

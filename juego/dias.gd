@@ -462,9 +462,25 @@ func hablar(nodo: String, actor: String, linea: String, opciones: Array = [], ta
 	h.hablar("d/" + nodo, nombre, linea, opciones, "" if actor in ["nico", "voz", "telefono"] else actor)
 
 
-## El nombre con que la caja de diálogo presenta a quien habla.
+## El nombre con que la caja de diálogo presenta a quien habla: la gente del pueblo que charla con Nico en
+## algún día. Lo que no figura (una voz por teléfono, la tele) lo nombra su día.
 func nombre_de(actor: String) -> String:
-	return Copy.t("personas.nombre.sergio") if actor == "sergio" else Copy.t("personas.nombre.nico")
+	match actor:
+		"sergio":
+			return Copy.t("personas.nombre.sergio")
+		"vec_peaton":
+			return Copy.t("fondo.irma.nombre")
+		"vec_borracho":
+			return Copy.t("cacho.nombre")
+		"vec_tito":
+			return Copy.t("tito.nombre")
+		"vec_anibal":
+			return Copy.t("martes.nombre.anibal")
+		"don_oscar":
+			return Copy.t("martes.nombre.oscar")
+		"cliente":
+			return Copy.t("personas.nombre.camionero")
+	return Copy.t("personas.nombre.nico")
 
 
 func responder(nodo: String, i: int):

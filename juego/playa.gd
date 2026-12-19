@@ -672,6 +672,15 @@ func carga(fraccion: float, pico_afuera := false) -> void:
 	_en_uso.visible = cargando
 
 
+## El visor del surtidor 2 con un monto cualquiera: los pesos cargados a ese precio por litro, y el pico
+## afuera o colgado. Para los días de «Ahora no» (carga() es siempre treinta de súper).
+func despacho(pesos: float, precio: float, pico_afuera: bool) -> void:
+	_importe.text = _visor(maxf(pesos, 0.0), 6)
+	_litros.text = _visor(maxf(pesos, 0.0) / maxf(precio, .01), 6)
+	_en_soporte.visible = not pico_afuera
+	_en_uso.visible = pico_afuera
+
+
 func campera(visible: bool) -> void:
 	_jean.visible = visible
 
@@ -1018,12 +1027,3 @@ func trasladar(estado: String) -> void:
 			estacionar(estado)
 			return
 	_trayecto.tween_callback(estacionar.bind(estado))
-
-
-## El visor del surtidor 2 con un monto cualquiera: los pesos cargados a ese precio por litro, y el pico
-## afuera o colgado. Para los días de «Ahora no» (carga() es siempre treinta de súper).
-func despacho(pesos: float, precio: float, pico_afuera: bool) -> void:
-	_importe.text = _visor(maxf(pesos, 0.0), 6)
-	_litros.text = _visor(maxf(pesos, 0.0) / maxf(precio, .01), 6)
-	_en_soporte.visible = not pico_afuera
-	_en_uso.visible = pico_afuera
