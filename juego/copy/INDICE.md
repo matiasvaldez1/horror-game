@@ -130,10 +130,10 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Elvira, los vecinos y el gato
 
-- [`kiosco_timbre.timbre`](textos.md#L303) · [afueras.gd L1640](../../juego/afueras.gd#L1640)
-- [`kiosco_timbre.timbre_aviso`](textos.md#L306) · [afueras.gd L2649](../../juego/afueras.gd#L2649)
-- [`kiosco_timbre.timbre_otra`](textos.md#L309) · [afueras.gd L2647](../../juego/afueras.gd#L2647)
-- [`kiosco_timbre.cartel`](textos.md#L312) · [afueras.gd L1642](../../juego/afueras.gd#L1642)
+- [`kiosco_timbre.timbre`](textos.md#L303) · [afueras.gd L1642](../../juego/afueras.gd#L1642)
+- [`kiosco_timbre.timbre_aviso`](textos.md#L306) · [afueras.gd L2653](../../juego/afueras.gd#L2653)
+- [`kiosco_timbre.timbre_otra`](textos.md#L309) · [afueras.gd L2651](../../juego/afueras.gd#L2651)
+- [`kiosco_timbre.cartel`](textos.md#L312) · [afueras.gd L1644](../../juego/afueras.gd#L1644)
 - [`elvira.persiana`](textos.md#L315) · [vecinos.gd L374](../../juego/vecinos.gd#L374)
 - [`elvira.nico_ofrece_ayuda`](textos.md#L319) · [vecinos.gd L374](../../juego/vecinos.gd#L374)
 - [`vecinos.elvira`](textos.md#L322) · [paseo.gd L130](../../juego/paseo.gd#L130), [paseo.gd L148](../../juego/paseo.gd#L148), [rutinas.gd L425](../../juego/rutinas.gd#L425), [vecinos.gd L56](../../juego/vecinos.gd#L56), [vecinos.gd L368](../../juego/vecinos.gd#L368)
@@ -589,13 +589,13 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`utileria.gom_pizarra`](textos.md#L1582) · [utileria.gd L70](../../juego/utileria.gd#L70)
 - [`utileria.camioneta.accion`](textos.md#L1585) · [utileria.gd L83](../../juego/utileria.gd#L83)
 - [`utileria.camioneta`](textos.md#L1588) · [utileria.gd L83](../../juego/utileria.gd#L83)
-- [`utileria.casa.accion`](textos.md#L1591) · [afueras.gd L1332](../../juego/afueras.gd#L1332), [utileria.gd L86](../../juego/utileria.gd#L86)
+- [`utileria.casa.accion`](textos.md#L1591) · [afueras.gd L1334](../../juego/afueras.gd#L1334), [utileria.gd L86](../../juego/utileria.gd#L86)
 - [`utileria.casa.primera`](textos.md#L1595) · [utileria.gd L87](../../juego/utileria.gd#L87)
 - [`utileria.casa.segunda`](textos.md#L1598) · [utileria.gd L88](../../juego/utileria.gd#L88)
 - [`utileria.casa.otra`](textos.md#L1601) · [utileria.gd L89](../../juego/utileria.gd#L89)
-- [`utileria.capilla.accion`](textos.md#L1604) · [afueras.gd L1860](../../juego/afueras.gd#L1860), [utileria.gd L91](../../juego/utileria.gd#L91)
+- [`utileria.capilla.accion`](textos.md#L1604) · [afueras.gd L1862](../../juego/afueras.gd#L1862), [utileria.gd L91](../../juego/utileria.gd#L91)
 - [`utileria.capilla`](textos.md#L1607) · [utileria.gd L91](../../juego/utileria.gd#L91)
-- [`utileria.almacen.accion`](textos.md#L1610) · [afueras.gd L1655](../../juego/afueras.gd#L1655), [utileria.gd L92](../../juego/utileria.gd#L92)
+- [`utileria.almacen.accion`](textos.md#L1610) · [afueras.gd L1657](../../juego/afueras.gd#L1657), [utileria.gd L92](../../juego/utileria.gd#L92)
 - [`utileria.almacen`](textos.md#L1613) · [utileria.gd L92](../../juego/utileria.gd#L92)
 
 ### Objetos que se pueden levantar
