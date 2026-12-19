@@ -42,15 +42,18 @@ const MIRADORES := {
 	"remis": [Vector3(56.0, 1.6, 80.0), Vector3(52.1, 1.2, 83.35)],
 	"plaza": [Vector3(66.0, 1.6, 66.0), Vector3(82.0, 1.3, 70.0)],
 }
-## Ánimos de luz del recorrido: [sol, alumbrado, faro de la bici, rayo]. Compatibility compila un programa
-## por material y por combinación de luces la primera vez que se dibuja: la noche en bici por el pueblo,
-## el primer relámpago lejos de la estación y la siesta lejos de los faroles congelaban 50-280 ms (mucho
-## más en las placas de Windows que compilan lento).
+## Ánimos de luz del recorrido: [sol, alumbrado, faro de la bici, rayo, corriente]. Compatibility compila un
+## programa por material y por combinación de luces la primera vez que se dibuja: la noche en bici por el
+## pueblo, el primer relámpago lejos de la estación y la siesta lejos de los faroles congelaban 50-280 ms
+## (mucho más en las placas de Windows que compilan lento). El atardecer (sol y alumbrado a la vez) y el
+## corte del jueves (la estación a oscuras con el pueblo prendido) congelaban 140-380 ms al entrar al tramo.
 const ANIMOS := [
-	[true, false, false, false],
-	[false, true, true, false],
-	[false, true, false, false],
-	[false, true, true, true],
+	[true, false, false, false, "red"],
+	[true, true, false, false, "red"],
+	[false, true, true, false, "red"],
+	[false, true, false, false, "red"],
+	[false, true, true, true, "red"],
+	[false, true, false, false, "corte"],
 ]
 ## Giros de la cámara en cada mirador (radianes sobre el rumbo), con 90° de campo.
 const GIROS := [0.0, PI]
@@ -311,6 +314,7 @@ func recorrer(previa: Camera3D, carga, desde: float, hasta: float) -> void:
 		"giro": clima._rayo.rotation,
 		"far": previa.far,
 		"fov": previa.fov,
+		"corriente": j.corriente.estado,
 	}
 	previa.fov = 90.0
 	# El faro de la bici va con la cámara, a la altura del manubrio, como cuando Nico pedalea.
@@ -331,6 +335,7 @@ func recorrer(previa: Camera3D, carga, desde: float, hasta: float) -> void:
 		clima.intensidad = 1.0 if animo[1] else antes.lluvia
 		clima._pintar()
 		clima.calentar_rayo(animo[3])
+		j.corriente.reponer({"corriente": animo[4]})
 		for m: Array in lista:
 			for giro: float in GIROS:
 				var rumbo: Vector3 = (m[1] - m[0]).rotated(Vector3.UP, giro)
@@ -350,6 +355,7 @@ func recorrer(previa: Camera3D, carga, desde: float, hasta: float) -> void:
 				var t1 := Time.get_ticks_msec()
 				await _cuadro()
 				peor_recorrido = maxi(peor_recorrido, Time.get_ticks_msec() - t1)
+	j.corriente.reponer({"corriente": antes.corriente})
 	clima.calentar_rayo(false)
 	clima._rayo.rotation = antes.giro
 	clima.intensidad = antes.lluvia
