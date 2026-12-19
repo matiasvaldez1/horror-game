@@ -1234,13 +1234,13 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### El patio, la parra y lo que riega Sergio
 
-- [`vida.banco.accion`](textos.md#L3723) · [estacion_vida.gd L717](../../juego/estacion_vida.gd#L717)
-- [`vida.sillon.accion`](textos.md#L3727) · [estacion_vida.gd L934](../../juego/estacion_vida.gd#L934)
-- [`vida.bebedero.accion`](textos.md#L3730) · [estacion_vida.gd L954](../../juego/estacion_vida.gd#L954)
-- [`vida.bebedero`](textos.md#L3733) · [estacion_vida.gd L1614](../../juego/estacion_vida.gd#L1614)
-- [`vida.bebedero.otra`](textos.md#L3737) · [estacion_vida.gd L1614](../../juego/estacion_vida.gd#L1614)
-- [`vida.canilla.accion`](textos.md#L3740) · [estacion_vida.gd L985](../../juego/estacion_vida.gd#L985)
-- [`vida.canilla`](textos.md#L3743) · [estacion_vida.gd L1618](../../juego/estacion_vida.gd#L1618)
+- [`vida.banco.accion`](textos.md#L3723) · [estacion_vida.gd L722](../../juego/estacion_vida.gd#L722)
+- [`vida.sillon.accion`](textos.md#L3727) · [estacion_vida.gd L939](../../juego/estacion_vida.gd#L939)
+- [`vida.bebedero.accion`](textos.md#L3730) · [estacion_vida.gd L959](../../juego/estacion_vida.gd#L959)
+- [`vida.bebedero`](textos.md#L3733) · [estacion_vida.gd L1616](../../juego/estacion_vida.gd#L1616)
+- [`vida.bebedero.otra`](textos.md#L3737) · [estacion_vida.gd L1616](../../juego/estacion_vida.gd#L1616)
+- [`vida.canilla.accion`](textos.md#L3740) · [estacion_vida.gd L990](../../juego/estacion_vida.gd#L990)
+- [`vida.canilla`](textos.md#L3743) · [estacion_vida.gd L1620](../../juego/estacion_vida.gd#L1620)
 
 ### Chiquito y la pelota
 

@@ -250,7 +250,7 @@ func ejecutar():
 	get_nodes_in_group(&"aspecto").map(func(a): a.elegir(look))
 	process_frame.connect(_sostener)
 	await create_timer(1.5).timeout
-	var vida = j.get("vida")
+	var vida = j.get("verde")
 	print("  estación · %s · calidad %s · look %s" % [modo, calidad, look])
 	if vida and vida.has_method("cuenta"):
 		print("  vida: ", vida.cuenta())
@@ -309,7 +309,7 @@ func planta(nombre: String, zona: Rect2):
 	img.save_png(ruta)
 	print("  captura ", ruta)
 	var medidas := {"centro": [centro.x, centro.y], "alto_m": alto, "px": [img.get_width(), img.get_height()]}
-	var vida = j.get("vida")
+	var vida = j.get("verde")
 	if vida and vida.has_method("plano"):
 		medidas["vida"] = vida.plano()
 	var archivo := FileAccess.open(salida.path_join(modo).path_join(nombre + ".json"), FileAccess.WRITE)

@@ -2,7 +2,7 @@ extends Node3D
 ## La vida de la estación (4.1): lo verde y lo cuidado del playón, sin tocar su planta, sus colisiones de
 ## paso, las rutas de la gente y de los autos ni las vistas que importan. Sergio riega: un paraíso en flor
 ## con su mesa de cemento y su banco en el patio del este, la parra entre el shop y el baño con el sillón,
-## el bebedero y la manguera, malvones en la jardinera de la vidriera y en latas, cubiertas pintadas de
+## el bebedero y la manguera, malvones en la jardinera del muro ciego y en latas, cubiertas pintadas de
 ## blanco y un aguaribay junto al alambrado, la madreselva del cerco, una santa rita en la pared del
 ## oeste, yuyos en los bordes del hormigón, hojas que caen y torcazas en el cable.
 ##
@@ -30,7 +30,7 @@ const CHULENGO := Vector3(17.1, 0, 7.5)
 const CERCO := Vector2(-1.6, 9.7)
 ## La entrada del este: las cubiertas y el aguaribay, contra el alambrado y lejos de la esquina por
 ## donde se sale caminando a la banquina.
-const AGUARIBAY := Vector3(17.0, 0, -7.4)
+const AGUARIBAY := Vector3(17.4, 0, -7.6)
 const CUBIERTAS := [-15.4, -13.9, -12.4, -10.9, -9.5]
 const CUBIERTAS_X := 17.25
 ## El rincón de la parra: el hueco entre el shop y el baño, del lado del baño (el lado del shop entra en
@@ -41,12 +41,12 @@ const SILLON := Vector3(7.7, 0, -1.6)
 const SILLON_MIRA := Vector3(-2.0, 0, -14.0)
 const BEBEDERO := Vector3(8.58, 0, -2.35)
 const CANILLA := Vector3(7.9, 0, -.07)
-## La vereda: la jardinera debajo del paño de la izquierda (entre el caballete y la puerta, y delante de
-## la hoja cuando corre) y dos latas en el rincón del muro ciego.
-const JARDINERA := Rect2(-2.14, -4.54, 1.28, .3)
-const LATAS := [Vector3(-4.8, 0, -4.3), Vector3(-4.47, 0, -4.27)]
+## La vereda: la jardinera contra el muro ciego (entre la esquina y la silla; debajo de los paños no va
+## nada: ahí se para la gente) y una lata a la vuelta de la esquina, contra la pared del oeste.
+const JARDINERA := Rect2(-4.97, -4.42, .72, .3)
+const LATA := Vector3(-5.23, 0, -3.7)
 ## La pared del oeste: la santa rita (de qué Z a qué Z) y el bicicletero, al sur del teléfono.
-const SANTA_RITA := Vector2(1.5, 4.7)
+const SANTA_RITA := Vector2(.95, 4.7)
 const BICICLETERO := Vector3(-5.5, 0, -.2)
 const PARED_OESTE := -5.07
 
@@ -72,7 +72,7 @@ const NOCHE := Vector2(1230.0, 390.0)
 const CEMENTO := "#aaa79b"
 const CEMENTO_VIEJO := "#97948a"
 const CAL := "#dcd9cd"
-const CORTEZA := "#6b5a48"
+const CORTEZA := "#7a6853"
 const QUEBRACHO := "#5a4636"
 const TIERRA := "#4f3f2d"
 const LADRILLO := "#9c5a3c"
@@ -138,7 +138,7 @@ var vuelos := 0
 func montar(juego) -> void:
 	j = juego
 	g = j.g
-	name = "Vida"
+	name = "Verde"
 	activo = not ("--sin-vida" in OS.get_cmdline_user_args() or OS.has_environment("TN_SIN_VIDA"))
 	if not activo:
 		set_process(false)
@@ -536,6 +536,10 @@ func _arbol(sector: String, pie: Vector3, tronco: Vector3, grueso: float, bolas:
 		var sombra := lerpf(.8, 1.0, clampf((bola[0].y - tronco.y) / 3.0, 0.0, 1.0))
 		var tono := Color(verdes_copa[k % verdes_copa.size()]) * sombra
 		_bola("copas", c, radios, "#" + tono.to_html(false), Basis(Vector3.UP, azar.randf() * TAU))
+		# La sombra no es la de la copa entera: tres manchas por bola, para que abajo quede sol entre las hojas.
+		for mancha in 3:
+			var corrida := _al_azar() * radios * .55
+			_bola("sombra_copas", c + corrida, radios * azar.randf_range(.36, .5), "#000000")
 		_hojas_de(sector, c, radios, pie + Vector3(0, tronco.y + 1.6, 0), opciones)
 		k += 1
 	var radio: float = opciones.get("cantero", .8)
@@ -563,8 +567,9 @@ func _hojas_de(sector: String, c: Vector3, radios: Vector3, centro: Vector3, opc
 		if cuelga:
 			# Hebras que caen: cartas paradas, mirando para cualquier lado.
 			var giro := Basis(Vector3.UP, azar.randf() * TAU)
-			p.y -= lado * .25
-			_carta(sector, celda, p, Vector2(lado * .8, lado), giro, _tono(opciones.verdes, .12), .8, false, i % 3 * .3)
+			# Nunca más abajo que una cabeza: debajo del aguaribay se pasa caminando.
+			p.y = maxf(p.y - lado * .25, 1.85 + lado * .5)
+			_carta(sector, celda, p, Vector2(lado * .5, lado), giro, _tono(opciones.verdes, .12), .8, false, i % 3 * .3)
 		else:
 			_carta(
 				sector,
@@ -581,7 +586,7 @@ func _hojas_de(sector: String, c: Vector3, radios: Vector3, centro: Vector3, opc
 	for i in opciones.get("cuantas_flores", 0):
 		var d := (_al_azar() + Vector3(0, .9, 0) + (c - centro).normalized() * .5).normalized()
 		var p := c + d * radios * azar.randf_range(1.0, 1.12)
-		var lado := azar.randf_range(.42, .62)
+		var lado := azar.randf_range(.5, .78)
 		_carta(sector, FLOR, p, Vector2(lado, lado), _giro_hacia((d / radios).normalized(), .5), _tono(flores, .08), .5)
 
 
@@ -615,7 +620,7 @@ func _patio() -> void:
 			[Vector3(2.3, 4.1, -1.0), Vector3(1.1, .75, 1.1)],
 			[Vector3(-2.2, 4.0, 1.1), Vector3(1.1, .7, 1.2)],
 		],
-		{"nombre": "paraiso", "verdes": VERDES, "flores": LILAS, "cuantas_flores": 7, "cartas": 24}
+		{"nombre": "paraiso", "verdes": VERDES, "flores": LILAS, "cuantas_flores": 10, "cartas": 24}
 	)
 	_mesa()
 	_banco()
@@ -777,10 +782,10 @@ func _entrada() -> void:
 			"verdes": VERDES_GRISES,
 			"celda": RAMITA,
 			"cuelga": true,
-			"cartas": 20,
-			"tam": Vector2(1.0, 1.5),
+			"cartas": 32,
+			"tam": Vector2(1.0, 1.6),
 			"cal": .8,
-			"cantero": .6
+			"cantero": .5
 		}
 	)
 	var k := 0
@@ -1004,7 +1009,8 @@ func _lata(
 
 
 func _vereda() -> void:
-	# La jardinera de cemento encalada, debajo del paño de la izquierda: malvones a la altura del antepecho.
+	# La jardinera de cemento encalada, contra el muro ciego: los malvones al sol de la tarde. Debajo de
+	# los paños no va nada: ahí se para el pasajero a reparo, entra doña Irma y atiende la ventanilla.
 	var r := JARDINERA
 	var c := Vector3(r.get_center().x, 0, r.get_center().y)
 	_caja("vereda", c + Vector3(0, .17, 0), Vector3(r.size.x, .34, r.size.y), CAL)
@@ -1012,51 +1018,45 @@ func _vereda() -> void:
 	_caja("vereda", c + Vector3(0, .345, 0), Vector3(r.size.x - .08, .012, r.size.y - .08), TIERRA)
 	_ocupa("jardinera", c + Vector3(0, .18, 0), Vector3(r.size.x + .03, .36, r.size.y + .03), true)
 	_apoyo(c + Vector3(0, 0, -.1), Vector2(r.size.x + .5, r.size.y + .5), .45)
-	for k in 5:
-		var pie := Vector3(r.position.x + .16 + k * .24, .35, c.z + azar.randf_range(-.03, .03))
-		# Achatadas contra el vidrio: no pasan la línea de la hoja de la puerta cuando corre.
-		for giro in [-.25, .25]:
+	for k in 4:
+		var pie := Vector3(r.position.x + .12 + k * .16, .35, c.z + azar.randf_range(-.03, .03))
+		for giro in [-.3, .3]:
 			_carta(
 				"frente",
 				ENREDADERA,
 				pie,
-				Vector2(.34, azar.randf_range(.26, .34)),
+				Vector2(.34, azar.randf_range(.28, .38)),
 				Basis(Vector3.UP, giro),
 				_tono(["#4f7a3c", "#5a8644", "#466f36"]),
 				.2,
 				true
 			)
-		for flor in 2:
-			var p := pie + Vector3(azar.randf_range(-.09, .09), azar.randf_range(.24, .4), azar.randf_range(-.05, .03))
-			var lado := azar.randf_range(.13, .18)
-			_carta(
-				"frente",
-				FLOR,
-				p,
-				Vector2(lado, lado),
-				_giro_hacia(Vector3(0, .5, -1), .3),
-				_tono([MALVONES[0], MALVONES[1]], .06),
-				.15
-			)
-	piezas.append(["malvones", AABB(Vector3(r.position.x, .34, r.position.y), Vector3(r.size.x, .46, r.size.y)), false])
-	# Las latas del rincón del muro ciego: una de aceite de veinte litros y una de pintura.
-	_caja("vereda", LATAS[0] + Vector3(0, .17, 0), Vector3(.25, .34, .25), "#1d3f86")
-	_caja("vereda", LATAS[0] + Vector3(0, .2, 0), Vector3(.254, .05, .254), "#e3c24a")
-	_caja("vereda", LATAS[0] + Vector3(0, .336, 0), Vector3(.21, .012, .21), TIERRA)
-	_ocupa("lata", LATAS[0] + Vector3(0, .17, 0), Vector3(.25, .34, .25), true)
-	_apoyo(LATAS[0], Vector2(.6, .6), .4)
+		for flor in 3:
+			var p := pie + Vector3(azar.randf_range(-.1, .1), azar.randf_range(.24, .44), azar.randf_range(-.1, .02))
+			var lado := azar.randf_range(.14, .2)
+			var tono := _tono([MALVONES[0], MALVONES[1], MALVONES[2]], .06)
+			_carta("frente", FLOR, p, Vector2(lado, lado), _giro_hacia(Vector3(0, .5, -1), .3), tono, .15)
+	piezas.append(
+		["malvones", AABB(Vector3(r.position.x, .34, r.position.y - .1), Vector3(r.size.x, .5, r.size.y + .1)), false]
+	)
+	# A la vuelta de la esquina, contra la pared del oeste: la lata de aceite de veinte litros con el lazo
+	# de amor.
+	_caja("vereda", LATA + Vector3(0, .17, 0), Vector3(.25, .34, .25), "#1d3f86")
+	_caja("vereda", LATA + Vector3(0, .2, 0), Vector3(.254, .05, .254), "#e3c24a")
+	_caja("vereda", LATA + Vector3(0, .336, 0), Vector3(.21, .012, .21), TIERRA)
+	_ocupa("lata", LATA + Vector3(0, .17, 0), Vector3(.25, .34, .25), true)
+	_apoyo(LATA, Vector2(.6, .6), .4)
 	for giro in 3:
 		_carta(
 			"frente",
 			LAZO,
-			LATAS[0] + Vector3(0, .34, 0),
+			LATA + Vector3(0, .34, 0),
 			Vector2(.66, .42),
 			Basis(Vector3.UP, giro * PI / 3.0),
 			_tono(["#5f8a45", "#6a9650"], .06),
 			.3,
 			true
 		)
-	_lata("vereda", "frente", LATAS[1], .1, .22, "#a33a2c", ["#4f7a3c", "#5a8644"], [MALVONES[2]])
 
 
 # --- La pared del oeste ---
@@ -1072,7 +1072,7 @@ func _oeste() -> void:
 	for y in [1.0, 1.9, 2.8]:
 		_tramo("oeste", Vector3(x - .03, y, SANTA_RITA.x), Vector3(x - .03, y, SANTA_RITA.y), .01, ALAMBRE)
 	var largo := SANTA_RITA.y - SANTA_RITA.x
-	for i in 150:
+	for i in 220:
 		var f := azar.randf()
 		var z := SANTA_RITA.x + largo * f
 		# Baja al pie donde nace, se abre arriba y es más gorda en el medio.
@@ -1125,7 +1125,7 @@ func _oeste() -> void:
 	_lata(
 		"oeste",
 		"oeste",
-		Vector3(x - .2, 0, SANTA_RITA.x - .5),
+		Vector3(x - .2, 0, SANTA_RITA.y + .18),
 		.12,
 		.26,
 		"#3d6b4a",
@@ -1201,7 +1201,6 @@ func _yuyos() -> void:
 		["entrada", Vector2(10.05, -16.95), Vector2(10.75, -16.45), 6, .5],
 		["entrada", Vector2(14.8, -4.25), Vector2(16.15, -4.3), 5, .3],
 		["patio", Vector2(17.72, -1.4), Vector2(17.74, 9.6), 20, .2],
-		["patio", Vector2(13.3, 9.72), Vector2(17.6, 9.74), 9, .2],
 		["frente", Vector2(9.2, -4.24), Vector2(11.9, -4.24), 7, .14],
 		["frente", Vector2(7.25, -.3), Vector2(8.55, -.3), 4, .14],
 		["frente", Vector2(5.25, -.28), Vector2(5.2, -3.6), 5, .12],
@@ -1246,13 +1245,16 @@ func _cerrar() -> void:
 		st.index()
 		m.mesh = st.commit()
 		m.material_override = _mat_liso
-		# Sólo las copas proyectan: lo demás lleva su mancha de apoyo pintada.
-		var proyecta: bool = lote == "copas"
+		# Sólo proyecta la sombra moteada de las copas (una malla que no se ve): lo demás lleva su mancha
+		# de apoyo pintada.
+		var proyecta: bool = lote == "sombra_copas"
 		m.cast_shadow = (
-			GeometryInstance3D.SHADOW_CASTING_SETTING_ON if proyecta else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			if proyecta
+			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		)
-		m.set_meta("rango", RANGO_COPAS if lote in ["copas", "troncos"] else RANGO_SOLIDO)
-		(patio if lote in ["copas", "troncos", "patio"] else norte).add_child(m)
+		m.set_meta("rango", RANGO_COPAS if lote in ["copas", "troncos", "sombra_copas"] else RANGO_SOLIDO)
+		(patio if lote in ["copas", "troncos", "sombra_copas", "patio"] else norte).add_child(m)
 		mallas[lote] = m
 	_lotes.clear()
 	var apoyo := MeshInstance3D.new()
