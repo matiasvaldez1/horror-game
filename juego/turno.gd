@@ -250,7 +250,7 @@ func _ready():
 		mundo.add_child(luces)
 		luces.build(self)
 	# Ajustes ya cargó la calidad, pero el rayo, las afueras y las gotas de la portada se arman después.
-	aplicar_calidad(ajustes.CALIDADES[ajustes.valores.calidad])
+	ajustes.equipo.aplicar()  # gancho de equipo.gd: antes, aplicar_calidad(ajustes.CALIDADES[...])
 	if carga:
 		await carga.paso(0.71)
 	if not prueba:
@@ -284,6 +284,7 @@ func _ready():
 	if carga:
 		await carga.tramo(Copy.t("carga.luces"), .81)
 		await precalentar()
+		await ajustes.equipo.arrancar(carga)  # gancho de equipo.gd: mide el equipo una vez, detrás de la carga
 		await carga.tramo(Copy.t("carga.lista"), 1.)
 		cerrar_carga()
 	# Los ensayos arrancan en forma sincrónica con el mundo listo.

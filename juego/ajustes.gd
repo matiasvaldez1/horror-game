@@ -34,7 +34,13 @@ const INICIAL := {
 	"fondo": 0,
 	"velocidad": "normal",
 	"rotulos": false,
-	"calidad": "Alta"
+	"calidad": "Alta",
+	# gancho de equipo.gd: la calidad automática y las filas de la ficha Equipo
+	"automatica": true,
+	"escala": "auto",
+	"fps": "auto",
+	"vsync": true,
+	"dinamica": "auto"
 }
 ## Calidad gráfica: [multimuestreo, escala de la vista, sombras, lluvia, pasto, distancia]. La escala achica
 ## la vista de 576x324 (se agranda igual, sin filtrar); lluvia y pasto son la fracción de gotas y matas; la
@@ -62,8 +68,8 @@ var NOMBRES := [
 const MOVIMIENTOS := ["WASD", "WASD + IJKL", "WASD + ↑↓←→"]
 const PERSONAL := "personal"
 const FLECHAS := {KEY_UP: "↑", KEY_LEFT: "←", KEY_DOWN: "↓", KEY_RIGHT: "→"}
-## Las fichas de Ajustes, en orden. Cada control pertenece a una.
-const FICHAS := ["sonido", "imagen", "controles", "texto"]
+## Las fichas de Ajustes, en orden. Cada control pertenece a una. La de equipo es un gancho de equipo.gd.
+const FICHAS := ["sonido", "imagen", "equipo", "controles", "texto"]
 var ficha := "sonido"
 var pestanas := {}
 var de_ficha := {}
@@ -101,10 +107,13 @@ var probar: Button
 var resumen_teclas: Label
 ## Cuándo se le pidió el modo a la ventana: el paso a pantalla completa tarda y en el medio no se lee.
 var _pedido_ms := -100000
+## gancho de equipo.gd: mide el equipo y decide calidad, escala, suavizado, sombras y tope de cuadros.
+var equipo = preload("res://equipo.gd").new()
 
 
 func cargar(juego):
 	j = juego
+	equipo.montar(self)  # gancho de equipo.gd
 	hide()
 	if j.prueba:
 		persistir = false
@@ -114,6 +123,7 @@ func cargar(juego):
 	archivo = j.get_tree().get_meta(&"tn_archivo_ajustes", ARCHIVO)
 	persistir = j.get_tree().get_script() == null or j.get_tree().has_meta(&"tn_archivo_ajustes")
 	leer(archivo)
+	equipo.leer(archivo)  # gancho de equipo.gd: la sección [equipo] y lo que quedó en automático
 	aplicar()
 
 
@@ -204,6 +214,7 @@ func sugerida() -> String:
 func iniciales() -> Dictionary:
 	var v := INICIAL.duplicate()
 	v.calidad = sugerida()
+	equipo.inicial(v)  # gancho de equipo.gd: la calidad del perfil de este equipo
 	return v
 
 
@@ -211,7 +222,7 @@ func iniciales() -> Dictionary:
 func calidad(nombre: String):
 	if nombre in CALIDADES:
 		valores.calidad = nombre
-		j.aplicar_calidad(CALIDADES[nombre])
+		equipo.aplicar()  # gancho de equipo.gd: antes, j.aplicar_calidad(CALIDADES[nombre])
 		aplicar_estetica()
 
 
@@ -263,7 +274,7 @@ func aplicar():
 	var escala: float = hud.ESCALAS[valores.letra]
 	if escala != hud.escala:
 		hud.reescalar(j, escala)
-	j.aplicar_calidad(CALIDADES[valores.calidad])
+	equipo.aplicar()  # gancho de equipo.gd: el único lugar donde se decide la calidad
 	aplicar_estetica()
 	if DisplayServer.get_name() != "headless":
 		var ventana: Window = j.get_window()
@@ -348,6 +359,7 @@ func guardar():
 		cfg.set_value("ajustes", clave, valores[clave])
 	for accion in uso:
 		cfg.set_value("uso", accion, uso[accion])
+	equipo.guardar(cfg)  # gancho de equipo.gd: la sección [equipo]
 	var ok := cfg.save(archivo) == OK
 	if estado:
 		estado.text = Copy.t("ajustes.cambios_guardados") if ok else Copy.t("ajustes.no_pudo_guardar")
@@ -408,6 +420,9 @@ func alternar_pantalla():
 
 ## El siguiente de una lista de opciones (tamaño de letra, calidad, estética, velocidad, salida).
 func ciclar(clave: String, opciones: Array):
+	if clave == "calidad":  # gancho de equipo.gd: «Automática» entra en la vuelta
+		equipo.ciclar_calidad()
+		return
 	cambiar(clave, opciones[(opciones.find(valores[clave]) + 1) % opciones.size()])
 
 
@@ -741,6 +756,7 @@ func refrescar():
 	var nombre: String = NOMBRES[j.sonido.CANALES.find(canal_prueba)]
 	probar.text = Copy.t("ajustes.probar", {"canal": nombre})
 	probar.disabled = valores.silencio or valores.Master == 0 or valores[canal_prueba] == 0
+	equipo.refrescar()  # gancho de equipo.gd: las filas con «Automática» y el resumen del equipo
 
 
 func escuchar():
@@ -860,6 +876,7 @@ func montar():
 		var rotulos := [
 			Copy.t("ajustes.ficha.sonido"),
 			Copy.t("ajustes.ficha.imagen"),
+			Copy.t("ajustes.ficha.equipo"),  # gancho de equipo.gd
 			Copy.t("ajustes.ficha.controles"),
 			Copy.t("ajustes.ficha.texto")
 		]
@@ -900,6 +917,9 @@ func montar():
 	interruptor("destellos", Copy.t("ajustes.menos_destellos"), 619, 290, 449)
 	nota(Copy.t("ajustes.menos_destellos_ayuda"), 619, 332, 449)
 	_a_ficha("imagen", marca)
+	marca = get_child_count()
+	equipo.montar_ficha()  # gancho de equipo.gd: escala, tope de cuadros, vsync, resolución dinámica y Detectar
+	_a_ficha("equipo", marca)
 	marca = get_child_count()
 	texto(Copy.t("ajustes.mouse"), 80, 172, 320, 12, GRIS)
 	barra("sensibilidad", Copy.t("ajustes.sensibilidad"), 80, 206, 460, 195)
