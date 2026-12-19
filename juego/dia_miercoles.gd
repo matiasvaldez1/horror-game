@@ -73,16 +73,20 @@ const FIGURA_DEMORA := 1.2
 const FIGURA_DURA := 6.0
 const PASOS_DESDE := 58.0
 const PASOS_HASTA := 70.0
-## Donde escarba Chiquito y hacia dónde queda de espaldas.
+## Donde escarba Chiquito, con la cabeza hacia la tierra, y donde se pone Nico para agarrarlo del collar:
+## del lado de la cabeza, mirando al perro. Más allá del perro queda la otra punta del claro.
 const HOYO := Fondo.TIERRA + Vector3(-.9, 0, -.4)
-## La figura: entre dos talas, a doce metros del hoyo, pasando la punta sur del claro. Ahí hay un tronco y
-## una bolsa de nailon enganchada: es lo que queda cuando el haz sube.
-const FIGURA := Vector3(-1.5, 0, 55.0)
-## Julián: a treinta metros de la figura mientras Nico está en el claro, y después junto al tronco grueso de
-## la cota 35, del lado del sendero. Si lo alumbran se mete detrás.
-const JULIAN_LEJOS := Vector3(-30.2, 0, 43.4)
-const JULIAN_PASOS := Vector3(-15.2, 0, 35.3)
-const JULIAN_TRONCO := Vector3(-17.5, 0, 37.3)
+const AGARRE := Fondo.TIERRA + Vector3(.25, 0, .35)
+## La figura: del otro lado del claro, a nueve metros del hoyo, contra el monte cerrado del oeste, camino a
+## la salida. Es el único lado hacia donde el claro deja ver (el resto lo cierra el cerco) y Chiquito le da
+## la espalda. Ahí hay una rama y una bolsa de nailon enganchada: lo que queda cuando el haz sube.
+## Más al norte no puede ser: a menos de 42 m de la estación, con Sergio en la caja, la culpa no aparece.
+const FIGURA := Vector3(-9.2, 0, 37.0)
+## Julián: en el sendero, bajando hacia el tajamar, a treinta metros de la figura. Da dos pasos; si le
+## preguntan quién anda se sale del sendero, detrás de la mata.
+const JULIAN_LEJOS := Vector3(-36.5, 0, 47.9)
+const JULIAN_PASOS := Vector3(-34.9, 0, 46.8)
+const JULIAN_TRONCO := Vector3(-33.5, 0, 42.6)
 ## La orilla del tajamar, donde las patas llegan al barro y vuelven.
 const ORILLA := Vector3(-48.2, 0, 52.6)
 ## Bajo la marquesina: las luces, y donde esperan doña Irma y Sergio.
@@ -121,6 +125,7 @@ const SUSTOS := {
 	"clienta_bano": [1360, "culpa"],
 	"flash": [1410, "real"],
 }
+var _luz_figura: OmniLight3D
 var _collar: Area3D
 var _quien: Area3D
 var _dejar: Area3D
@@ -157,13 +162,27 @@ func tope(paso_id: String) -> Array:
 func montar(juego, director):
 	super(juego, director)
 	var f = j.fondo
-	# Lo que queda donde estaba la figura cuando el haz sube: un tala y una bolsa de nailon enganchada.
+	# Lo que queda donde estaba la figura cuando el haz sube: una rama del tala caído y una bolsa de nailon
+	# enganchada.
 	var st: SurfaceTool = f.lote()
-	f.tubo(st, FIGURA + Vector3(.3, -.1, .35), FIGURA + Vector3(.36, 3.3, .4), .15, Fondo.CORTEZA)
-	f.tubo(st, FIGURA + Vector3(.36, 1.5, .4), FIGURA + Vector3(-.05, 1.62, .2), .03, Fondo.CORTEZA)
-	f.caja(st, FIGURA + Vector3(0, 1.34, .16), Vector3(.3, .44, .05), "#b4bcc0", Basis(Vector3.UP, .4))
-	f.caja(st, FIGURA + Vector3(.03, 1.04, .15), Vector3(.2, .22, .04), "#a3acb2", Basis(Vector3.UP, .15))
+	f.tubo(st, FIGURA + Vector3(-1.1, .35, .1), FIGURA + Vector3(.05, 1.75, .05), .05, Fondo.CORTEZA)
+	f.tubo(st, FIGURA + Vector3(-.15, 1.25, -.3), FIGURA + Vector3(.3, 1.45, -.1), .025, Fondo.CORTEZA)
+	f.caja(st, FIGURA + Vector3(.02, 1.36, .02), Vector3(.3, .44, .05), "#b4bcc0", Basis(Vector3.UP, .4))
+	f.caja(st, FIGURA + Vector3(.05, 1.06, .03), Vector3(.2, .22, .04), "#a3acb2", Basis(Vector3.UP, .15))
 	f.malla(st, "bolsa_tala", f.raiz)
+	# De noche y sin el haz encima no se la vería: una luz tenue que sólo alumbra la capa de la culpa (no
+	# toca el mundo ni la ve otra cámara), sin sombra, prendida los segundos que ella está.
+	_luz_figura = OmniLight3D.new()
+	_luz_figura.name = "luz_figura"
+	_luz_figura.light_color = Color("#aab6c8")
+	_luz_figura.light_energy = .55
+	_luz_figura.omni_range = 4.5
+	_luz_figura.shadow_enabled = false
+	_luz_figura.set_meta("sombra", false)
+	_luz_figura.light_cull_mask = 1 << (j.culpa.CAPA - 1)
+	_luz_figura.position = FIGURA + Vector3(1.4, 1.9, 1.5)
+	_luz_figura.hide()
+	f.raiz.add_child(_luz_figura)
 	_collar = j.g.action(f.raiz, HOYO + Vector3(0, .45, 0), Vector3(1.5, 1.0, 1.5), "mie_collar", "")
 	_quien = j.g.action(f.raiz, TALA, Vector3(3.2, 2.2, .4), "mie_quien", "")
 	_dejar = j.g.action(f.raiz, Vector3(Fondo.BOCA.x + 1.1, .9, 10.05), Vector3(.6, 1.5, .5), "mie_dejar_pala", "")
@@ -301,7 +320,7 @@ func paso(id: String):
 			_perro_escarba()
 			j.fondo.escarbar()
 			_julian(JULIAN_LEJOS)
-			j.nico.agache_fijo = true
+			_al_collar()
 		"mie_perro/pasos":
 			_linterna_en_mano(true)
 			j.fondo.escarbar()
@@ -425,6 +444,7 @@ func _fin_mision():
 	_sin_julian()
 	for a in [_collar, _quien]:
 		Fondo.ofrecer(a, "")
+	_luz_figura.hide()
 	if j.culpa.activa() != "":
 		j.culpa.reponer(_x())
 
@@ -651,6 +671,8 @@ func empujon() -> String:
 			return Copy.t("miercoles.nico_tala")
 		"claro":
 			return Copy.t("miercoles.indicacion.claro")
+		"pasos":
+			return Copy.t("miercoles.nico_collar")
 		"luces":
 			return Copy.t("miercoles.objetivo_luces")
 	return ""
@@ -1253,11 +1275,31 @@ func _agarrar():
 		# La segunda: lo saca a la rastra.
 		_e["escape"] = "tira"
 		_e["tira"] = 4.0
-		j.nico.agache_fijo = true
+		_al_collar()
 		Fondo.ofrecer(_collar, "")
 
 
-## Agachado, con el haz en el piso y Chiquito de espaldas: entre dos talas, a doce metros, parada.
+## Nico se agacha del lado de la cabeza del perro y lo agarra: queda mirándolo, con el haz en el piso. El
+## gesto lo lleva hasta ahí; la vista queda suelta (mirar o no mirar es de quien juega).
+func _al_collar():
+	var n = j.nico
+	n.agache_fijo = true
+	n.velocity = Vector3.ZERO
+	var hacia: Vector3 = HOYO + Vector3.UP * .35 - (AGARRE + Vector3.UP * .9)
+	var giro: float = atan2(-hacia.x, -hacia.z)
+	var cabeceo: float = atan2(hacia.y, Vector2(hacia.x, hacia.z).length())
+	if j.prueba or _lejos(n.position, AGARRE) > 6.0:
+		n.position = Vector3(AGARRE.x, n.position.y, AGARRE.z)
+		n.rotation.y = giro
+		n.cam.rotation.x = cabeceo
+		return
+	var t: Tween = j.create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	t.tween_property(n, "position", Vector3(AGARRE.x, n.position.y, AGARRE.z), .55)
+	t.tween_property(n, "rotation:y", n.rotation.y + wrapf(giro - n.rotation.y, -PI, PI), .55)
+	t.tween_property(n.cam, "rotation:x", cabeceo, .55)
+
+
+## Agachado, con el haz en el piso y Chiquito de espaldas: del otro lado del claro, parada.
 func _figura(t: float):
 	if not _e.has("aparecio") and t >= FIGURA_DEMORA:
 		_e["aparecio"] = true
@@ -1267,8 +1309,9 @@ func _figura(t: float):
 			_x()["mie_figura_en"] = FIGURA
 			_x()["mie_figura_min"] = int(d.h.minutos)
 	if j.culpa.activa() == "entre_arboles" and _haz_sobre(FIGURA + Vector3.UP * 1.2, 4.0):
-		# Si el haz sube, hay un tronco y una bolsa de nailon enganchada.
+		# Si el haz sube, hay una rama y una bolsa de nailon enganchada.
 		j.culpa.reponer(_x())
+	_luz_figura.visible = j.culpa.activa() == "entre_arboles"
 	if t >= FIGURA_DEMORA + FIGURA_DURA:
 		_soltar_figura()
 
@@ -1285,7 +1328,11 @@ func _haz_sobre(punto: Vector3, margen: float) -> bool:
 
 
 func _soltar_figura():
-	j.culpa.desaparecer("entre_arboles")
+	# Si nunca la tuvo en cuadro, se la perdió: no queda esperando a que mire.
+	if j.culpa.activa() == "entre_arboles" and not j.culpa.vista():
+		j.culpa.reponer(_x())
+	else:
+		j.culpa.desaparecer("entre_arboles")
 	j.nico.agache_fijo = false
 	if _figura_t < 0.0:
 		_figura_t = d.segundos
@@ -1299,6 +1346,8 @@ func _soltar_figura():
 func _pasos(dt: float, n: Vector3):
 	var p = j.perro
 	var desde: float = d.segundos - _figura_t
+	if _luz_figura.visible and j.culpa.activa() != "entre_arboles":
+		_luz_figura.hide()
 	if _e.has("secuencia"):
 		_secuencia(dt, n)
 		return
@@ -1357,8 +1406,6 @@ func _secuencia(dt: float, n: Vector3):
 			"grune":
 				j.perro.notar(JULIAN_PASOS + Vector3.UP, true)
 			"quien":
-				_quien.global_position = n + hacia.limit_length(2.6) + Vector3.UP * 1.3
-				_quien.rotation.y = atan2(hacia.x, hacia.z)
 				Fondo.ofrecer(_quien, Copy.t("miercoles.prompt_quien"))
 			"musica":
 				# Entra cuando termina el silencio.
@@ -1366,7 +1413,17 @@ func _secuencia(dt: float, n: Vector3):
 			"luces":
 				d.objetivo("luces", false)
 				return
+	_ubicar_quien(n)
 	_silueta()
+
+
+## La zona de preguntar queda siempre delante de Nico cuando mira hacia donde sonaron los pasos.
+func _ubicar_quien(n: Vector3):
+	if _quien.collision_layer == 0:
+		return
+	var hacia: Vector3 = JULIAN_PASOS - n
+	_quien.global_position = n + hacia.limit_length(1.7) + Vector3.UP * 1.45
+	_quien.rotation.y = atan2(hacia.x, hacia.z)
 
 
 ## El rastro de los pasos es el perro. Quedan a más de un minuto de reloj de la figura, siempre.
@@ -1391,7 +1448,7 @@ func _silueta():
 		return
 	if _e.has("pregunto") or _haz_sobre(JULIAN_PASOS + Vector3.UP * 1.2, 2.0):
 		_e["escondido"] = true
-		j.gente.andar("hombre", [JULIAN_TRONCO], 2.3, 0.0)
+		j.gente.andar("hombre", [JULIAN_PASOS + Vector3(.4, 0, -1.6), JULIAN_TRONCO], 2.3, 0.0)
 		j.gente._actores.hombre.area.collision_layer = 0
 
 
