@@ -172,6 +172,8 @@ func perder():
 	ver(not l.prendida(), "perdida no prende")
 	ver(not l.luz_propia(), "sin linterna y sin Nokio, a oscuras")
 	# Con todo perdido menos el Nokio: su linterna y su pantalla son luz propia.
+	# El aparato arranca apagado: apagado no da luz.
+	d.datos.nokio_prendido = true
 	d.datos.nokio_luz = true
 	j.celular._process(DT)
 	ver(j.celular.foco_prendido() and l.luz_propia(), "la linterna del Nokio es luz propia")
