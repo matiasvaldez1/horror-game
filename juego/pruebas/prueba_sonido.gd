@@ -47,7 +47,7 @@ const LAZOS_40 := ["generador_marcha", "tele_estatica", "viento_norte"]
 const DURA_40 := {"alarma_cami": Vector2(3.9, 4.1), "golpe_ventanilla": Vector2(.2, .6), "golpe_seco": Vector2(.3, .8)}
 ## Lo prende el paquete `cierre`. Con true, la prueba falla si algún id registrado todavía suena con el pip
 ## marcador (audio.marcador): al cierre no puede quedar ninguno.
-const SIN_MARCADORES := false
+const SIN_MARCADORES := true
 var fallos := 0
 var j
 var s
