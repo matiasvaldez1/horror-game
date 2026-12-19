@@ -48,6 +48,8 @@ var _fondo_mochila: Node3D
 var _pantalla: Label3D
 var _tierra: Node3D
 var _tajos: Array[Node3D] = []
+## Las cuatro ruedas fundidas en una malla por material (el auto está estacionado: no giran).
+var _ruedas: Array[MeshInstance3D] = []
 var _area_mochila: Area3D
 var _area_baul: Area3D
 var _area_auto: Area3D
@@ -120,6 +122,55 @@ func _armar_auto():
 		tajo.hide()
 		_tajos.append(tajo)
 		_radio = rueda.position.y + .009
+	_abaratar_auto()
+
+
+## El modelo trae cada rueda en cuatro piezas y cada vidrio suelto: veintidós llamadas de dibujo para un
+## auto que no se mueve. Quedan una malla por material para las ruedas y una para los vidrios.
+func _abaratar_auto():
+	var al_auto: Transform3D = _auto.global_transform.affine_inverse()
+	var por_material := {}
+	for rueda in _auto.get_node("Ruedas").get_children():
+		for n in rueda.get_children():
+			if n is MeshInstance3D:
+				if not por_material.has(n.material_override):
+					por_material[n.material_override] = []
+				por_material[n.material_override].append(n)
+	for material in por_material:
+		_ruedas.append(_juntar(por_material[material], material, al_auto, true))
+	var vidrios: Array = []
+	for n in _auto.get_node("Chapa").get_children() + _auto.get_node("Puerta").get_children():
+		if (
+			n is MeshInstance3D
+			and n.mesh is ArrayMesh
+			and n.material_override
+			and not g._propios.has(n.material_override)
+		):
+			if (
+				n.material_override is StandardMaterial3D
+				and n.material_override.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+			):
+				vidrios.append(n)
+	if vidrios.size() > 1:
+		_juntar(vidrios, vidrios[0].material_override, al_auto, false)
+
+
+## Junta varias mallas del auto en una sola, en las coordenadas del auto, y saca las sueltas.
+func _juntar(piezas: Array, material: Material, al_auto: Transform3D, sombra: bool) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for n in piezas:
+		st.append_from(n.mesh, 0, al_auto * n.global_transform)
+		n.get_parent().remove_child(n)
+		n.queue_free()
+	var junta := MeshInstance3D.new()
+	junta.mesh = st.commit()
+	junta.material_override = material
+	junta.cast_shadow = (
+		GeometryInstance3D.SHADOW_CASTING_SETTING_ON if sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	)
+	_auto.add_child(junta)
+	return junta
 
 
 ## La mochila bordó, parada en el piso del tercer armario. Adentro, a la vista cuando se abre el cierre,
@@ -283,8 +334,11 @@ func _aplicar(datos: Dictionary):
 	_area_baul.collision_layer = 0 if baul_estado == "cerrado" else 2
 	var tajeado: bool = datos.get("auto_nico", "sano") == "tajeado"
 	_auto.position.y = -BAJA if tajeado else 0.0
-	for rueda in _auto.get_node("Ruedas").get_children():
-		rueda.scale.y = (_radio - BAJA) / _radio if tajeado else 1.0
+	# Las ruedas se aplastan contra el piso: el auto baja y ellas quedan apoyadas donde estaban.
+	var aplaste: float = (2.0 * _radio - BAJA) / (2.0 * _radio) if tajeado else 1.0
+	for malla in _ruedas:
+		malla.scale.y = aplaste
+		malla.position.y = -.009 * (1.0 - aplaste) + (BAJA if tajeado else 0.0)
 	for tajo in _tajos:
 		tajo.visible = tajeado
 	var pala_estado: String = datos.get("pala", "baul")

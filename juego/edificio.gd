@@ -43,7 +43,7 @@ var gotera := {}
 ## Dónde gotea el techo del baño, la leña de atrás del depósito y el cartel caballete, afuera y adentro.
 const GOTERA := Vector3(11.3, 0, -3.2)
 const LENA := Vector3(7.05, 0, 5.5)
-const CABALLETE := Vector3(-3.05, 0, -4.78)
+const CABALLETE := Vector3(-2.65, 0, -4.78)
 const CABALLETE_ADENTRO := Vector3(-1.62, 0, -3.72)
 var azar := RandomNumberGenerator.new()
 var techo: StandardMaterial3D
@@ -336,6 +336,13 @@ func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String,
 		"trabada": false
 	}
 	puertas[id].merge(extra)
+	# El dintel, el marco y los burletes son cuatro cajas quietas: una sola malla por puerta.
+	g.fundir(base)
+	if id == "deposito":
+		# Queda al borde del tubo de la caja, que es la única luz con sombra del salón: sin esto cada pieza
+		# se dibujaba otra vez por cada cara del mapa de sombra.
+		for n in base.find_children("*", "GeometryInstance3D", true, false):
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func mover(id: String, jugador: Vector3, objetos = null) -> String:

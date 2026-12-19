@@ -227,9 +227,14 @@ func _lista():
 ## El papel de cierre: una hoja pegada con cinta al mostrador, al lado de la caja. Es el mismo los cinco
 ## días; lo que suma el día va abajo, con la letra de quien lo escribió.
 func _lista_cierre():
-	g.box(self, LISTA_CIERRE, Vector3(.21, .003, .29), "#ece4c8")
+	# La hoja y las dos cintas, en una sola malla.
+	var hoja := Node3D.new()
+	add_child(hoja)
+	hoja.position = LISTA_CIERRE
+	g.box(hoja, Vector3.ZERO, Vector3(.21, .003, .29), "#ece4c8")
 	for x in [-.08, .08]:
-		g.box(self, LISTA_CIERRE + Vector3(x, .002, -.14), Vector3(.05, .002, .022), "#cfc48a")
+		g.box(hoja, Vector3(x, .002, -.14), Vector3(.05, .002, .022), "#cfc48a")
+	g.fundir(hoja)
 	_papel_cierre = g.label(self, "", LISTA_CIERRE + Vector3(0, .004, -.128), .19, "#2a2620")
 	_papel_cierre.rotation.x = -PI / 2
 	_papel_cierre.font_size = 10
