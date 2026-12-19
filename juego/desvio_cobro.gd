@@ -1,19 +1,22 @@
 extends RefCounted
-## Una sola incidencia por turno. Se sortea al cobrar la primera venta y se
-## guarda antes de preguntar para que recargar no cambie lo que pasó.
+## Una sola incidencia de cobro por partida: el billete de cincuenta ("vuelto") o la impresora atascada
+## ("rollo"). La pide el día en su paso de cobrar y se guarda antes de preguntar, para que recargar no
+## cambie lo que pasó.
 const Copy = preload("res://copy.gd")
 const CAJA := Vector3(-.53, 1.25, 2.14)
+const INCIDENCIAS := ["vuelto", "rollo"]
 
 
-func intervenir(d) -> bool:
-	if d.fase not in ["familia", "clio"] or d.datos.has("cobro_resuelto"):
+## Devuelve si interrumpió el cobro con la incidencia pedida.
+func intervenir(d, cual: String) -> bool:
+	if cual not in INCIDENCIAS or d.datos.has("cobro_resuelto"):
 		return false
 	if not d.datos.has("incidencia"):
-		d.datos.incidencia = "familia" if d.fase == "familia" and randi() % 2 == 0 else "clio"
+		d.datos.incidencia = cual
 		d.guardar()
-	if d.datos.incidencia != d.fase:
+	if d.datos.incidencia != cual:
 		return false
-	if d.fase == "familia":
+	if cual == "vuelto":
 		d.j.local.visor.text = "50,00"
 		d.j.sonido.play_fx("caja", CAJA)
 		d.hablar(
@@ -35,7 +38,7 @@ func intervenir(d) -> bool:
 
 
 func responder(d, nodo: String, i: int):
-	if d.paso != "caja" or d.datos.get("incidencia", "") != d.fase:
+	if d.datos.get("incidencia", "") != nodo or d.datos.has("cobro_resuelto"):
 		return
 	if i == 1:
 		d.j.sonido.play_fx("clic", CAJA)

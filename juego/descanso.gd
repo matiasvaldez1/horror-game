@@ -105,7 +105,7 @@ func accion(id: String) -> bool:
 		_levantar()
 		return true
 	var n = j.nico
-	if n.velocidad_bici > 0.0 or j.conversacion.activo or j.historia.etapa in ["refugio", "entrada", "fin"]:
+	if n.velocidad_bici > 0.0 or j.conversacion.activo or j.historia.etapa == "fin":
 		j.hud.aviso(Copy.t("descanso.ahora_no"))
 		return true
 	if j.objetos.mano and j.tareas.clic(j.objetos.mano) != "":

@@ -407,11 +407,6 @@ const BOCAS := Rect2(5.7, -7.0, 2.2, 1.1)
 const PLAYON := Rect2(-18.0, -19.0, 36.0, 30.0)
 const RUTA := Vector2(-27.4, -18.6)
 const BANQUINAS := Vector2(-29.8, -16.4)
-## Etapas en que Nico, quieto cerca de la chapa, contiene la respiración (y se le nota).
-const CONTIENE := ["espera", "alarma", "golpes", "entrada", "refugio", "ayuda"]
-## Las interrupciones de lo conocido: una vez cada una por partida, en los tiempos lentos.
-const HUECOS := ["heladera", "tubos", "radio"]
-const HUECO_ETAPAS := ["turno", "descanso", "tareas"]
 const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
 ## Tope de voces de un solo disparo por canal (golpes, efectos con posición, pisadas, truenos, cuerpo).
 ## Las fuentes se reusan: antes cada sonido, y cada letra de un diálogo, creaba y liberaba un reproductor.
@@ -583,15 +578,12 @@ var _heladera_t := 30.0
 var _heladera_quieta := false
 var _heladera_vuelve := -1.0
 ## El Renault en ralentí mientras Mariana descansa: grave, del otro lado de los vidrios.
-var _sub: AudioStreamPlayer3D
-var _sub_nivel := 0.0
 var _grillos: AudioStreamPlayer
 ## Nico respira: 0 tranquilo, 1 sin aire. Sube al correr, en el refugio o quieto detrás de la chapa.
 var agitacion := 0.0
 var _aliento: AudioStreamPlayer
 var _jadeo: AudioStreamPlayer
 ## Huecos de lo conocido: segundos hasta el próximo, los que ya pasaron y lo que dura el de los tubos.
-var _hueco_t := 75.0
 var huecos: Array[String] = []
 var _tubos_mudos := 0.0
 var sin_corriente := false
@@ -843,8 +835,6 @@ func build(player: Node3D) -> void:
 		_seguidas.append([s, s.volume_db])
 	for nombre in SALAS:
 		_salas[nombre] = 0.0
-	_sub = _place("sub_ralenti", Vector3(0, .5, -9), -80.0, RADIOS.sub_ralenti, true, false)
-	_sub.attenuation_filter_cutoff_hz = 400.0
 	_grillos = _bed("grillos", -80.0)
 	_aliento = _bed("aliento", -80.0)
 	_jadeo = _bed("aliento_agitado", -80.0)
@@ -1232,11 +1222,6 @@ func _minutos() -> float:
 	return j.historia.minutos if j else 48.0
 
 
-func _etapa() -> String:
-	var j = _juego()
-	return j.historia.etapa if j and j.historia.activo else ""
-
-
 ## Donde está quien escucha: la cámara que dibuja (la de Nico, la de una charla o la de la portada).
 func _oyente() -> Vector3:
 	var cam := _player.get_viewport().get_camera_3d() if _player else null
@@ -1493,8 +1478,8 @@ func _paso_senal(args: Array):
 ## --- La madrugada ---
 
 
-## Lo que cambia con la hora: los grillos se callan (y con la lluvia fuerte casi no se oyen), la radio pasa
-## a la trasnoche y el Renault en ralentí crece mientras Mariana descansa y en la hora muerta.
+## Lo que cambia con la hora: los grillos se callan (y con la lluvia fuerte casi no se oyen) y la radio pasa
+## a la trasnoche.
 func _noche(delta: float, minutos: float):
 	var grillos := 1. - smoothstep(70., 150., minutos) + smoothstep(1130., 1220., minutos)
 	grillos *= clampf(1.0 - (lluvia_db + 2.0) / 7.0, .15, 1.0)
@@ -1502,41 +1487,6 @@ func _noche(delta: float, minutos: float):
 	_grillos.volume_db = GAIN.grillos + linear_to_db(maxf(.0005, grillos))
 	if radio:
 		radio.trasnoche = _madrugada(minutos, 110., 125.)
-	_sub_nivel = move_toward(_sub_nivel, _sub_meta(minutos), delta * .06)
-	if _sub_nivel > .001:
-		var coche: Node3D = _juego().playa.coche
-		_sub.global_position = coche.global_position + Vector3.UP * .4
-		_sub.volume_db = GAIN.sub_ralenti + linear_to_db(_sub_nivel)
-		_sub.max_db = _sub.volume_db
-		if not _sub.playing:
-			_sub.play(_rng.randf_range(0.0, 6.0))
-	elif _sub.playing:
-		_sub.stop()
-
-
-## El Renault queda en marcha mientras ella duerme adentro: apenas un temblor grave que sube en la hora
-## muerta. Cuando arranca para irse, el temblor se va con él.
-func sub_meta() -> float:
-	return _sub_meta(_minutos())
-
-
-func _sub_meta(minutos: float) -> float:
-	var j = _juego()
-	if not j or not j.historia.activo:
-		return 0.0
-	var playa = j.playa
-	if playa.moviendo or not playa.coche.visible or playa.get("_estado") != "descanso":
-		return 0.0
-	match j.historia.etapa:
-		"descanso":
-			return .7
-		"ruben", "envases":
-			return .6
-		"tareas":
-			return lerpf(.6, 1.0, smoothstep(112.0, 124.0, minutos))
-		"cierre", "salto", "partida":
-			return 1.0
-	return 0.0
 
 
 ## La heladera anda y corta. Con la madrugada cada ciclo dura más: los silencios entre uno y otro, también.
@@ -1575,8 +1525,8 @@ func _cortar_heladera():
 	play_fx("heladera_corte", compresor.global_position)
 
 
-## Nico respira siempre, casi sin oírse. Correr lo deja sin aire; en el refugio, o quieto del lado de adentro
-## de la chapa en el clímax, contiene el aliento y se le nota. Después se calma solo.
+## Nico respira siempre, casi sin oírse. Correr lo deja sin aire; cuando contiene el aliento (contener) se le
+## nota. Después se calma solo.
 func _respirar(delta: float):
 	var j = _juego()
 	var activo: bool = j != null and j.historia.activo
@@ -1584,14 +1534,7 @@ func _respirar(delta: float):
 	# El diálogo y la lectura suspenden caminar(), pero velocity conserva la última carrera.
 	if j and (j.ui.modo != "" or j.lectura != "" or _player.velocidad_bici > 0.):
 		v = 0.
-	var etapa := _etapa()
 	var meta := contenido
-	if etapa == "refugio":
-		meta = .5
-	elif etapa in CONTIENE and v < .25 and habitacion(_player.global_position) == "deposito":
-		var chapa: Vector3 = j.historia.CHAPA
-		if Vector2(_player.global_position.x - chapa.x, _player.global_position.z - chapa.z).length() < 3.2:
-			meta = .45
 	if v > 3.0:
 		agitacion = minf(1.0, agitacion + delta * .12)
 	elif agitacion < meta:
@@ -1609,31 +1552,18 @@ func _respirar(delta: float):
 ## --- Huecos de lo conocido ---
 
 
-## Temprano, en los tiempos lentos, un sonido de siempre se interrumpe un momento: la heladera corta antes de
-## tiempo, los tubos dejan de zumbar, la radio pierde la estación un segundo. Se pueden perder. No compiten con
-## inquietud.gd: esperan a que no pase nada, a que el próximo microevento esté lejos y a que nadie hable.
+## Un sonido de siempre se interrumpe un momento: la heladera corta antes de tiempo, los tubos dejan de
+## zumbar, la radio pierde la estación un segundo. Se pueden perder. No hay planificador: lo pide el día con
+## hueco().
 func _huecos(delta: float):
 	_tubos_corte = maxf(0.0, _tubos_corte - delta)
 	_tubos_mudos = move_toward(_tubos_mudos, 1.0 if sin_corriente or _tubos_corte > 0.0 else 0.0, delta * 6.0)
-	if huecos.size() >= HUECOS.size() or _etapa() not in HUECO_ETAPAS:
-		return
-	_hueco_t -= delta
-	if _hueco_t > 0.0:
-		return
-	var q = _juego().get("inquietud")
-	if q and (q.en_curso() or q.espera < 20.0 or q.estimulo()):
-		_hueco_t = 6.0
-		return
-	var quedan: Array = HUECOS.filter(func(x): return x not in huecos)
-	quedan.shuffle()
-	for tipo in quedan:
-		if hueco(tipo):
-			break
-	_hueco_t = _rng.randf_range(70.0, 120.0)
 
 
-## Interrumpe `tipo` (heladera, tubos o radio) si se puede. Devuelve si pasó.
+## Interrumpe `tipo` (heladera, tubos o radio) si se puede. Devuelve si pasó. Una vez cada uno por partida.
 func hueco(tipo: String) -> bool:
+	if tipo in huecos:
+		return false
 	match tipo:
 		"heladera":
 			if not compresor.playing or _heladera_quieta:
@@ -1671,21 +1601,21 @@ func salida(modo: String):
 			AudioServer.set_bus_effect_enabled(master, i, modo_salida == "parlantes")
 
 
-## Antes de la alarma se alejan los fondos y la heladera corta (se oye el corte: el silencio que deja permite
-## oír el lateral). Ni el teléfono ni los pasos pasan por este recorte. En la mañana, y al volver al turno,
-## la heladera arranca; en el arqueo (Seguí trabajando) vuelve sola al rato, como si nada.
-func escucha(etapa: String):
-	_espera = etapa == "espera"
-	if _espera:
+## Nico para la oreja: se alejan los fondos y la heladera corta (se oye el corte: el silencio que deja permite
+## oír lo de afuera). Ni el teléfono ni los pasos pasan por este recorte. Con false la heladera arranca de
+## nuevo; con `demora`, vuelve sola al rato, como si nada.
+func escucha(atenta: bool, demora := 0.0):
+	_espera = atenta
+	if atenta:
 		_heladera_quieta = true
 		_heladera_vuelve = -1.0
 		_cortar_heladera()
-	elif etapa in ["turno", "planilla"]:
+	elif demora > 0.0 and _heladera_quieta:
+		_heladera_vuelve = demora
+	else:
 		_heladera_quieta = false
 		_heladera_vuelve = -1.0
 		_arrancar_heladera()
-	elif etapa == "arqueo" and _heladera_quieta:
-		_heladera_vuelve = 25.0
 
 
 ## Deja sonando una sola capa de tensión (o ninguna con ""). El cruce dura unos segundos.

@@ -13,12 +13,6 @@ const CHAPA = Vector3(9.32, 0, 2.05)
 const FIJO = Vector3(1.18, 1.15, 2.24)
 const MONITOR = Vector3(-.35, 1.74, 4.4)
 const MOSTRADOR = Vector3(.08, 0, 1.13)
-## La planilla de relevo, colgada en la pared de atrás de la caja (centro de la tabla).
-const PLANILLA = Vector3(1.25, 1.5, 4.915)
-## Paño de vidrio del frente, a la izquierda de la entrada (la ventanilla está a la derecha): ahí se pega
-## el hombre.
-const PANO = Vector3(-1.8, 0, -4.35)
-const CAMIONETA := Vector3(-26, 1.0, -17.9)
 var j
 var ui
 var gente
@@ -30,21 +24,11 @@ var reloj := 0.0
 var activo := false
 var pendiente := ""
 var quien := ""
-var tramo := 0
-var planilla: Area3D
-var birome: MeshInstance3D
-var reposo_birome: Transform3D
 ## Telemetría de ritmo: CSV en user:// con una fila por etapa, tarea y visita.
 var ritmo := "user://ritmo.csv"
 var sesion := ""
 var jugado := 0.0
 var marcas_ritmo: Array = []
-var cliente := ""
-var vida := ""
-var pidio := ""
-var llama := ""
-var llamadas := {}
-var calma := 0.0
 var minutos := 48.0
 ## El timbre de voz de cada actor que no tiene uno propio (los pips del texto letra por letra).
 const VOCES := {

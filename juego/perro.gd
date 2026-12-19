@@ -2359,10 +2359,10 @@ func _entorno(dt: float):
 		return
 	var libre: bool = _modo == "libre" and not j.pausa and j.ui.modo == "" and j.lectura == ""
 	var fase: String = j.desvio.fase if j.desvio.activo else ""
-	# De día ladra el perro del vecino; con la tormenta encima, el trueno lo asusta. En «Ahora no» lo dice
-	# el aspecto de luz del tramo (Tramos); las dos listas son de El Desvío.
-	var de_dia: bool = fase in ["", "pueblo", "regreso"]
-	var tormenta: bool = fase in ["", "clio", "ruben"]
+	# De día ladra el perro del vecino; con la tormenta encima, el trueno lo asusta. Lo dice el aspecto de
+	# luz del tramo; fuera de la campaña valen las dos cosas.
+	var de_dia := true
+	var tormenta := true
 	if Tramos.existe(fase):
 		de_dia = Tramos.rasgo(fase, "luz") in ["tarde", "atardecer"]
 		tormenta = Tramos.rasgo(fase, "luz") == "tormenta"

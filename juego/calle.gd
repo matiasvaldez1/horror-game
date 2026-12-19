@@ -278,11 +278,22 @@ func _cruce(id: String, tema: int) -> bool:
 	return id == "vec_tito" and tema == 1 and (int(j.desvio.datos.get("temas_vec_peaton", 0)) & 2) != 0
 
 
+## Todavía hay sol: lo dice el aspecto de luz del tramo.
+func _de_tarde() -> bool:
+	return j.desvio.activo and not j.desvio.de_noche()
+
+
+## El pueblo ya se fue a dormir: lo dice la tabla de tramos.
+func _ya_tarde() -> bool:
+	var fila: Array = j.desvio.tramo()
+	return not fila.is_empty() and fila[7]
+
+
 func _saludo(id: String, normal: String, temas: int, agotados: int) -> String:
 	var datos: Dictionary = j.desvio.datos
 	var vuelta: bool = j.desvio.vida.picadito.vuelta
 	if id == "vec_banco" and vuelta:
-		return Copy.t("abuelo.vuelta_tarde") if j.desvio.fase == "turno" else Copy.t("abuelo.vuelta")
+		return Copy.t("abuelo.vuelta_tarde") if _de_tarde() else Copy.t("abuelo.vuelta")
 	if id == "vec_pibe" and vuelta:
 		return Copy.t("nieto.vuelta")
 	if (agotados & 3) == 3:
@@ -309,7 +320,7 @@ func _saludo(id: String, normal: String, temas: int, agotados: int) -> String:
 			"vec_peaton":
 				return Copy.t("vecina.al_paso")
 			"vec_tito":
-				return Copy.t("tito.otra_vuelta") if j.desvio.fase in ["clio", "ruben"] else Copy.t("tito.demora")
+				return Copy.t("tito.otra_vuelta") if _ya_tarde() else Copy.t("tito.demora")
 		return normal
 	match id:
 		"vec_banco":
@@ -321,14 +332,14 @@ func _saludo(id: String, normal: String, temas: int, agotados: int) -> String:
 			if int(datos.get("temas_vec_banco", 0)) & 1:
 				return Copy.t("nieto.cinco")
 		"vec_peaton":
-			if j.desvio.fase == "turno":
+			if _de_tarde():
 				return Copy.t("vecina.tarde")
 			if compra.visible:
 				return Copy.t("vecina.bolsas")
 		"vec_tito":
-			if j.desvio.fase in ["clio", "ruben"]:
+			if _ya_tarde():
 				return Copy.t("tito.ya_tarde")
-			if j.desvio.fase == "matrimonio":
+			if j.clima.intensidad > .1:
 				return Copy.t("tito.lluvia")
 		"vec_ciclista":
 			if _parada > 0.:
@@ -468,7 +479,7 @@ func _plaza(dt: float, p: Vector3):
 			j.gente.ubicar(banco.id, juego.DESTINO + Vector3(-.68, 0, 0), PI / 2.)
 		else:
 			j.gente.ubicar(banco.id, BANCO, -.35)
-	if j.ui.modo == "" and j.desvio.fase in ["regreso", "turno"]:
+	if j.ui.modo == "" and _de_tarde():
 		_salida += dt
 		if _salida >= 12. and juego.visible and not juego.vuelta and not juego.tiro and juego.atencion <= 0.:
 			juego.regresar()

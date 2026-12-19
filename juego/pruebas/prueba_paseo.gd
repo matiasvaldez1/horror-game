@@ -152,9 +152,6 @@ func llamada():
 	verificar(not p.atiende(), "llamada anticipada")
 	p.paso(1.1)
 	verificar(p.atiende() and p.timbres == 1, "no sonó el fijo")
-	j.historia.llama = "ocupado"
-	verificar(not p.atiende(), "pisa una llamada de la historia")
-	j.historia.llama = ""
 	usar("fijo")
 	await contestar("paseo_llamada", 1)
 	verificar(p.estado == "manana" and j.ui.modo == "" and p.sobre.visible, "rechazar bloqueó la partida")

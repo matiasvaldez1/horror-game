@@ -282,7 +282,7 @@ func _paso_pasajero(dt: float, pos: Vector3):
 		_trayecto.clear()
 		_pasajero.rumbo = _rumbo
 	var tarde: bool = vida != null and vida.turno
-	var libre: bool = tarde or not j.historia.activo or j.historia.etapa == "turno"
+	var libre: bool = tarde or not j.historia.activo
 	match _estado:
 		"espera":
 			if not libre or pos.length_squared() > 18 * 18:

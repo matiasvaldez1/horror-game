@@ -38,8 +38,7 @@ func montar(juego):
 
 
 func libre() -> bool:
-	var h = j.historia
-	return j.desvio.activo or not h.activo or h.etapa in ["turno", "tareas"] or (h.etapa == "descanso" and h.tramo == 2)
+	return j.desvio.activo or not j.historia.activo
 
 
 func fuera() -> bool:
@@ -60,9 +59,9 @@ func paso(dt: float):
 	if estado == "entregado" and not regreso and not fuera():
 		regreso = true
 		j.hud.aviso(Copy.t("paseo.regreso"), 5)
-	if not libre() or fuera() or j.historia.llama != "" or j.historia.ensayo:
+	if not libre() or fuera() or j.historia.ensayo:
 		return
-	if estado not in ["pendiente", "llama"] or (j.historia.activo and j.historia.etapa != "turno"):
+	if estado not in ["pendiente", "llama"]:
 		return
 	tiempo += dt
 	if tiempo < 24.0 + timbres * 5.0 or timbres >= 3 or j.nico.position.distance_to(j.historia.FIJO) > 10:
@@ -95,16 +94,14 @@ func pista(texto: String) -> String:
 
 
 func atiende() -> bool:
-	return estado == "llama" and (not j.historia.activo or j.historia.etapa == "turno") and j.historia.llama == ""
+	return estado == "llama" and not j.historia.activo
 
 
 func accion(id: String) -> bool:
 	if not j.afueras:
 		return false
 	if id == "bici":
-		if j.historia.activo and j.historia.etapa == "descanso" and not libre():
-			j.hud.aviso(Copy.t("objetivo.descanso"))
-		elif not libre() or j.nico.sentado or j.interior(j.nico.position):
+		if not libre() or j.nico.sentado or j.interior(j.nico.position):
 			j.hud.aviso(Copy.t("paseo.ahora_no"))
 		elif j.objetos.mano:
 			j.hud.aviso(Copy.t("paseo.manos"))

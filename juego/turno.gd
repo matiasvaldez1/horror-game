@@ -712,11 +712,9 @@ func poner_pausa(valor: bool):
 	ui.process_mode = mundo.process_mode
 	# Los carteles y la pantalla final quedan de fondo negro: el menú no destapa la tienda.
 	ui.visible = not valor or ui.modo in ["corte", "final"]
-	# «Volver a la caja» destraba a Nico en el turno; en una charla, el celular, un cartel o encerrado
-	# con Mariana lo sacaría de la escena.
-	hud.boton_caja.disabled = (
-		ui.modo != "" or conversacion.activo or (historia.activo and historia.etapa in ["refugio", "fin"])
-	)
+	# «Volver a la caja» destraba a Nico en el turno; en una charla, el celular o un cartel lo sacaría de
+	# la escena.
+	hud.boton_caja.disabled = ui.modo != "" or conversacion.activo or (historia.activo and historia.etapa == "fin")
 	if valor:
 		hud.seguir.grab_focus()
 
@@ -1012,16 +1010,6 @@ func dejar_asiento():
 
 
 func cerrar():
-	# La última pista puede ser el libro o el monitor. Mostrar el siguiente
-	# paso recién al bajar el papel, cuando ya se puede leer el aviso.
-	if (
-		lectura in ["monitor", "parte"]
-		and desvio.activo
-		and desvio.fase == "ruben"
-		and desvio.paso in ["volver_parte", "volver_ruben", "camara", "registro"]
-	):
-		hud.aviso("")
-		desvio.aviso(desvio.meta())
 	libreta.cerrar()
 	if lectura == "sms":
 		celular.cerrar()

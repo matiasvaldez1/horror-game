@@ -572,19 +572,6 @@ func _id(blanco) -> String:
 	return id
 
 
-## En el asedio, la entrega del original es narrativa. Si Nico venía tomando
-## mate o llevaba algo, los dos blancos deben contestar igual y conservar la mano.
-func _prioridad_ventanilla(mano: RigidBody3D) -> bool:
-	return (
-		mano != null
-		and j.desvio.activo
-		and (
-			j.desvio.fase in ["amenaza", "decision", "salida"]
-			or (j.desvio.fase == "amanecer" and j.desvio.paso == "reencuentro")
-		)
-	)
-
-
 ## Texto de [E] para lo que se mira con lo que hay en la mano. Vacío si no le toca al mostrador.
 func accion(mano: RigidBody3D, blanco) -> String:
 	var id := _id(blanco)
@@ -606,8 +593,6 @@ func accion(mano: RigidBody3D, blanco) -> String:
 			else Copy.t("mostrador.accion.cerrar_heladera")
 		)
 	if id in ["bandeja", "ventana"]:
-		if _prioridad_ventanilla(mano):
-			return j.desvio.texto(id)
 		return Copy.t("mostrador.accion.dejar_bandeja") if mano and not mano.has_meta("pose") and not _clima() else ""
 	if id == "cajon":
 		if cajon_abierto:
@@ -676,10 +661,7 @@ func ejecutar(mano: RigidBody3D, blanco):
 			elif es_heladera(id):
 				alternar(heladera_de(id))
 	elif id in ["bandeja", "ventana"]:
-		if _prioridad_ventanilla(mano):
-			j.desvio.accion(id)
-		else:
-			dejar(mano)
+		dejar(mano)
 	elif id == "cajon":
 		if cajon_abierto:
 			if mano and mano.get_meta("plata", "") == "pago":

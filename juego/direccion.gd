@@ -2,18 +2,10 @@ extends Node
 ## Dirección de cámara fuera de las charlas. Dos trabajos:
 ## - Fundidos de imagen y sonido entre tramos: un velo negro sobre la vista 3D (debajo de la interfaz) y un
 ##   amplificador propio al final del bus Master, que no pisa los volúmenes de Ajustes.
-## - Los últimos cinco minutos (golpes, entrada, refugio, retirada): mira la etapa y lo que pasa, y sin
-##   sacarle el control a Nico le ladea la mirada hacia el golpe, le cierra un poco el campo de visión y
-##   oscurece los bordes del lente. Con el balanceo apagado en Ajustes casi no interviene. Nunca marca nada.
+## - La tensión: sin sacarle el control a Nico le cierra un poco el campo de visión, oscurece los bordes del
+##   lente y, si hace falta, le ladea la mirada hacia un golpe. Cuánto, lo pide quien arma el momento
+##   (tension, foco y pulso). Con el balanceo apagado en Ajustes casi no interviene. Nunca marca nada.
 
-## Lo que el lente se cierra (grados), lo que se oscurecen los bordes y lo que se ladea (grados) en cada tramo.
-const TRAMOS := {
-	"golpes": [4.0, .3, 0.0],
-	"entrada": [3.0, .26, 0.0],
-	"refugio": [6.5, .44, .7],
-	"ayuda": [5.0, .36, .4],
-	"retirada": [6.0, .4, 0.0],
-}
 const NOMBRE_AMPLIFICADOR := "fundido_direccion"
 var j
 var velo: ColorRect
@@ -30,9 +22,7 @@ var estrechez := 0.0
 var cierre := 0.0
 var ladeo := 0.0
 var _pulso := 0.0
-var _etapa := ""
-var _tramo := -1
-var _subio := false
+var _meta := [0.0, 0.0, 0.0]
 var _t := 0.0
 ## Un foco en curso: [yaw total, cabeceo total, duración, tiempo, fracción ya aplicada].
 var _foco: Array = []
@@ -76,7 +66,6 @@ func montar(juego):
 		amplificador.resource_name = NOMBRE_AMPLIFICADOR
 		AudioServer.add_bus_effect(master, amplificador)
 	amplificador.volume_db = 0.0
-	j.historia.cambio_etapa.connect(_al_cambiar)
 	get_tree().physics_frame.connect(_antes)
 
 
@@ -154,16 +143,6 @@ func soltar():
 	lente.hide()
 
 
-func _al_cambiar(nueva: String):
-	# Cada cambio de etapa se mira de nuevo, aunque repita nombre (un salto del panel, un reintento).
-	_etapa = ""
-	_tramo = -1
-	if nueva == "salto":
-		# Del café al cartel: la estación se apaga despacio debajo de la hora.
-		_subio = false
-		sonar(-24.0, 1.6)
-
-
 func _escala() -> float:
 	var v: Dictionary = j.ajustes.valores
 	if not v.get("balanceo", true):
@@ -223,58 +202,19 @@ func pulso(cuanto: float):
 	_pulso = maxf(_pulso, cuanto)
 
 
-## Lo que pasa en cada tramo de los últimos cinco minutos. Lee la etapa y el tramo; no los cambia.
-func _mirar(h):
-	var etapa: String = h.etapa
-	var tramo: int = h.tramo
-	if etapa == _etapa and tramo == _tramo:
-		return
-	var antes := _etapa
-	var tramo_antes := _tramo
-	_etapa = etapa
-	_tramo = tramo
-	var chapa: Vector3 = h.CHAPA + Vector3.UP * 1.25
-	match etapa:
-		"golpes":
-			if antes != "golpes":
-				foco(chapa, .55, 1.6)
-				pulso(1.0)
-			elif tramo == 1 and tramo_antes == 0:
-				foco(chapa, .45, 1.3)
-				pulso(1.0)
-		"entrada":
-			if antes != "entrada":
-				foco(chapa, .35, 1.4)
-			elif tramo == 2 and tramo_antes == 1:
-				foco(h.gente.cabeza_global("mariana") if h.gente.has_method("cabeza_global") else chapa, .3, 1.2)
-		"refugio":
-			if antes != "refugio":
-				pulso(.8)
-		"retirada":
-			if tramo == 1 and tramo_antes == 0:
-				foco(h.PANO + Vector3.UP * 1.5, .5, 1.5)
-				pulso(1.0)
-			elif tramo == 2 and tramo_antes == 1 and h.pidio != "sergio":
-				foco(h.CAMIONETA, .3, 1.8)
-			elif tramo == 3 and tramo_antes == 2:
-				foco(Vector3(-20.0, 1.2, -21.0) if h.pidio != "sergio" else Vector3(4.0, 1.6, 14.0), .25, 2.0)
+## Lo que el lente se cierra (grados), lo que se oscurecen los bordes (de 0 a 1) y lo que se ladea (grados)
+## mientras dure el momento. Sin argumentos lo suelta. Lo pide el día o la persecución.
+func tension(campo := 0.0, bordes := 0.0, grados := 0.0):
+	_meta = [campo, bordes, grados]
 
 
 func _physics_process(dt: float):
 	if not j or not j.historia.activo:
 		return
-	var h = j.historia
-	if h.etapa == "salto" and not _subio and h.reloj > 5.0:
-		# Debajo del cartel vuelve primero la lluvia: la estación llega antes que la imagen.
-		_subio = true
-		sonar(-10.0, 1.4)
-	_mirar(h)
-	var meta: Array = TRAMOS.get(h.etapa, [0.0, 0.0, 0.0])
 	var k := _escala()
-	var suelta: bool = h.etapa == "retirada" and h.tramo >= 3
-	var m_campo: float = meta[0] * k * (.25 if suelta else 1.0)
-	var m_cierre: float = meta[1] * (.6 if k < .3 else 1.0) * (.3 if suelta else 1.0)
-	var m_ladeo: float = meta[2] * (0.0 if k < .3 else k)
+	var m_campo: float = _meta[0] * k
+	var m_cierre: float = _meta[1] * (.6 if k < .3 else 1.0)
+	var m_ladeo: float = _meta[2] * (0.0 if k < .3 else k)
 	_t += dt
 	_pulso = move_toward(_pulso, 0.0, dt / 1.6)
 	var golpe := sin(_pulso * PI * .5)

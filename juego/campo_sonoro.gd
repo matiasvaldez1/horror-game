@@ -192,9 +192,6 @@ const TIPOS := {
 	"campana": {"clips": ["amb_campana"], "franjas": {}, "en": [CAMPANARIO]},
 	"campana_suelta": {"clips": ["amb_campana_suelta"], "franjas": {}, "en": [CAMPANARIO]},
 }
-## Tramos de El Desvío según cuánto pesa la noche.
-const INQUIETOS := ["familia", "matrimonio", "clio", "ruben", "comprobar", "llamada", "buscar", "aviso"]
-const TENSOS := ["amenaza", "decision", "salida"]
 const NIVEL := {"calmo": 0, "inquieto": 1, "tenso": 2}
 
 var _azar := RandomNumberGenerator.new()
@@ -257,14 +254,8 @@ func estado(j) -> String:
 	var d = j.get("desvio") if j else null
 	if not d or not d.activo:
 		return "calmo"
-	# «Ahora no»: el estado sonoro de cada tramo está en la tabla. Las dos listas son de El Desvío.
-	if Tramos.existe(d.fase):
-		return Tramos.rasgo(d.fase, "sonido")
-	if d.fase in TENSOS:
-		return "tenso"
-	if d.fase in INQUIETOS:
-		return "inquieto"
-	return "calmo"
+	# El estado sonoro de cada tramo está en la tabla.
+	return Tramos.rasgo(d.fase, "sonido") if Tramos.existe(d.fase) else "calmo"
 
 
 func forzar(nuevo: String):

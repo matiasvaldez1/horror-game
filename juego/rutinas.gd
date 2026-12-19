@@ -9,23 +9,9 @@ const Personas = preload("res://personas.gd")
 const Charlas = preload("res://charlas.gd")
 const Tramos = preload("res://tramos.gd")
 const CACHO := "vec_borracho"
-## Dónde está Cacho en cada tramo. Fuera de la tabla duerme la mona y no se lo ve.
-const AGENDA := {
-	"manana": "plaza",
-	"pueblo": "plaza",
-	"regreso": "plaza",
-	"siesta": "plaza",
-	"turno": "garita",
-	"vial": "garita",
-	"cartel": "garita",
-	"relevo": "garita",
-	"familia": "club",
-	"matrimonio": "club",
-	"clio": "club",
-	"ruben": "club",
-}
-## En «Ahora no» la agenda es la misma los cinco días y va por el aspecto de luz del tramo (Tramos): a la
-## tarde en la plaza, al caer el sol en la garita y de noche en el club. Tarde, con niebla o sin luz, no está.
+## Dónde está Cacho según el aspecto de luz del tramo (Tramos), igual los cinco días: a la tarde en la
+## plaza, al caer el sol en la garita y de noche en el club. Tarde, con niebla o sin luz, duerme la mona y
+## no se lo ve.
 const AGENDA_LUZ := {"tarde": "plaza", "atardecer": "garita", "tormenta": "garita", "noche": "club"}
 ## [dónde se para, hacia dónde mira]. La plaza, al lado del banco del abuelo; la garita, al reparo del
 ## lado de la estación; el club, junto a Tito.
@@ -50,7 +36,6 @@ const VOCES := {
 	"vec_peaton": "mariana",
 	"vec_banco": "ruben",
 	"vec_tito": "ruben",
-	"feriante": "diego",
 	CACHO: "ruben",
 }
 var j
@@ -58,10 +43,13 @@ var d
 var fase_actual := ""
 var lugar := ""
 var cacho: Personas.Actor
-## Temas que cada uno sabe: [tema, pregunta, respuesta, requisito, nota de la libreta].
+## Lo que el pueblo sabe y los corrillos llegan vacíos: los llena quien traiga el guion (el paquete del
+## elenco), antes o después de montar.
+## Temas que cada uno sabe: id de actor → [[tema, pregunta, respuesta, requisito, nota de la libreta], …].
 ## Requisito: "" o alternativas separadas por «|»: `oyo:<corrillo>`, `sabe:<id>:<tema>` o `dato:<clave>`.
 var temas := {}
-## Corrillos: quiénes, qué dicen ([quién, texto], quién es 0 o 1) y con qué cambian de tema.
+## Corrillos: {"id", "gente": [dos actores], "lineas": [[quién, texto], …] (quién es 0 o 1) y "corte": la
+## línea con que cambian de tema si Nico se arrima}.
 var corrillos := []
 ## El corrillo que está sonando ahora, la próxima línea y la espera hasta decirla.
 var activo := {}
@@ -77,167 +65,14 @@ var SALUDOS := {
 	"garita": func(): return Copy.t("cacho.saludo_garita"),
 	"club": func(): return Copy.t("cacho.saludo_club"),
 }
-## Lo que Nico anota en la libreta de lo que le contaron.
-var RUMORES := {
-	"cacho_chata": func(): return Copy.t("rumor.cacho_chata"),
-	"cacho_forastero": func(): return Copy.t("rumor.cacho_forastero"),
-	"anibal_auto": func(): return Copy.t("rumor.anibal_auto"),
-	"vecina_delia": func(): return Copy.t("rumor.vecina_delia"),
-	"mecanico_chata": func(): return Copy.t("rumor.mecanico_chata"),
-}
+## Lo que Nico anota en la libreta de lo que le contaron: nota → función que devuelve el texto.
+var RUMORES := {}
 
 
 func montar(juego):
 	j = juego
 	d = j.desvio
 	position = CENTRO
-	temas = {
-		CACHO:
-		[
-			["lobo", Copy.t("cacho.pregunta_lobo"), Copy.t("cacho.respuesta_lobo"), "", ""],
-			["chata", Copy.t("cacho.pregunta_chata"), Copy.t("cacho.respuesta_chata"), "", "cacho_chata"],
-			[
-				"forastero",
-				Copy.t("cacho.pregunta_forastero"),
-				Copy.t("cacho.respuesta_forastero"),
-				"sabe:vec_borracho:lobo|sabe:vec_borracho:chata",
-				"cacho_forastero"
-			],
-		],
-		"vec_kiosquera":
-		[
-			["vecina", Copy.t("elvira.pregunta_vecina"), Copy.t("elvira.respuesta_vecina"), "oyo:kiosco_vecina", ""],
-			["anibal", Copy.t("elvira.pregunta_anibal"), Copy.t("elvira.respuesta_anibal"), "oyo:kiosco_feria", ""],
-			[
-				"cacho",
-				Copy.t("elvira.pregunta_cacho"),
-				Copy.t("elvira.respuesta_cacho"),
-				"dato:vec_borracho|oyo:plaza",
-				""
-			],
-		],
-		"vec_mecanico":
-		[
-			[
-				"chata",
-				Copy.t("mecanico.pregunta_chata"),
-				Copy.t("mecanico.respuesta_chata"),
-				"dato:cabina",
-				"mecanico_chata"
-			],
-			[
-				"beto",
-				Copy.t("mecanico.pregunta_beto"),
-				Copy.t("mecanico.respuesta_beto"),
-				"sabe:vec_mecanico:chata",
-				""
-			],
-		],
-		"feriante":
-		[
-			["chata", Copy.t("feria.pregunta_chata"), Copy.t("feria.respuesta_chata"), "", ""],
-			[
-				"auto",
-				Copy.t("feria.pregunta_auto"),
-				Copy.t("feria.respuesta_auto"),
-				"sabe:feriante:chata",
-				"anibal_auto"
-			],
-		],
-		"vec_banco":
-		[
-			["chico", Copy.t("abuelo.pregunta_chico"), Copy.t("abuelo.respuesta_chico"), "dato:vec_banco", ""],
-			[
-				"cacho",
-				Copy.t("abuelo.pregunta_cacho"),
-				Copy.t("abuelo.respuesta_cacho"),
-				"oyo:plaza|dato:vec_borracho",
-				""
-			],
-		],
-		"vec_pibe":
-		[
-			[
-				"curioso",
-				Copy.t("nieto.pregunta_curioso"),
-				Copy.t("nieto.respuesta_curioso"),
-				"sabe:vec_banco:chico",
-				""
-			],
-			["lobo", Copy.t("nieto.pregunta_lobo"), Copy.t("nieto.respuesta_lobo"), "sabe:vec_borracho:lobo", ""],
-		],
-		"vec_peaton":
-		[
-			[
-				"delia",
-				Copy.t("vecina.pregunta_delia"),
-				Copy.t("vecina.respuesta_delia"),
-				"dato:vec_peaton",
-				"vecina_delia"
-			],
-			[
-				"llamadas",
-				Copy.t("vecina.pregunta_llamadas"),
-				Copy.t("vecina.respuesta_llamadas"),
-				"sabe:vec_peaton:delia",
-				""
-			],
-		],
-	}
-	corrillos = [
-		{
-			"id": "kiosco_feria",
-			"gente": ["vec_kiosquera", "feriante"],
-			"lineas":
-			[
-				[1, Copy.t("corrillo.anibal_trae_zapallo")],
-				[0, Copy.t("corrillo.elvira_reclama_precio")],
-				[1, Copy.t("corrillo.anibal_culpa_a_la_nafta")],
-				[0, Copy.t("corrillo.elvira_no_le_cree")],
-				[1, Copy.t("corrillo.anibal_rebaja")],
-			],
-			"corte": [1, Copy.t("corrillo.anibal_cambia_de_tema")],
-		},
-		{
-			"id": "kiosco_vecina",
-			"gente": ["vec_kiosquera", "vec_peaton"],
-			"lineas":
-			[
-				[1, Copy.t("corrillo.vecina_taller")],
-				[0, Copy.t("corrillo.elvira_dicen")],
-				[1, Copy.t("corrillo.vecina_rocio")],
-				[0, Copy.t("corrillo.elvira_defiende")],
-				[1, Copy.t("corrillo.vecina_buena_fuente")],
-			],
-			"corte": [1, Copy.t("corrillo.vecina_cambia_de_tema")],
-		},
-		{
-			"id": "plaza",
-			"gente": ["vec_banco", CACHO],
-			"lineas":
-			[
-				[1, Copy.t("corrillo.cacho_lobo")],
-				[0, Copy.t("corrillo.abuelo_perro")],
-				[1, Copy.t("corrillo.cacho_circo")],
-				[0, Copy.t("corrillo.abuelo_hospital")],
-				[1, Copy.t("corrillo.cacho_chata")],
-				[0, Copy.t("corrillo.abuelo_dormila")],
-			],
-			"corte": [0, Copy.t("corrillo.abuelo_cambia_de_tema")],
-		},
-		{
-			"id": "club",
-			"gente": ["vec_tito", CACHO],
-			"lineas":
-			[
-				[1, Copy.t("corrillo.cacho_escucha")],
-				[0, Copy.t("corrillo.tito_zorro")],
-				[1, Copy.t("corrillo.cacho_de_cerca")],
-				[0, Copy.t("corrillo.tito_damajuana")],
-			],
-			"corte": [0, Copy.t("corrillo.tito_cambia_de_tema")],
-		},
-	]
 	j.cercania.actor(self, RADIO, _al_cambiar)
 	fase("")
 
@@ -245,7 +80,7 @@ func montar(juego):
 ## La vida del pueblo cambia de tramo (lo llama desvio_vida.fase).
 func fase(id: String):
 	fase_actual = id
-	lugar = AGENDA_LUZ.get(Tramos.rasgo(id, "luz"), "") if Tramos.existe(id) else AGENDA.get(id, "")
+	lugar = AGENDA_LUZ.get(Tramos.rasgo(id, "luz"), "") if Tramos.existe(id) else ""
 	activo = {}
 	linea = 0
 	if cacho:
@@ -333,9 +168,6 @@ func presente(id: String) -> bool:
 	match id:
 		"vec_kiosquera":
 			return j.vecinos._elvira.raiz.visible and not j.vecinos.pueblo.noche
-		"feriante":
-			var f = null
-			return f != null and f.andando and f.chata.visible and f.parada == 2 and f.espera > 0.
 		"vec_peaton":
 			var a = calle.peaton
 			return (
@@ -358,8 +190,6 @@ func presente(id: String) -> bool:
 
 
 func _pos(id: String) -> Vector3:
-	if id == "feriante":
-		return d.feria.chata.get_node("Conductor").global_position
 	return j.gente._actores[id].raiz.position
 
 
@@ -409,10 +239,8 @@ func _corrillo(dt: float, p: Vector3):
 	linea += 1
 
 
-## Mientras charlan, el verdulero no arranca y la vecina no sigue con el mandado.
+## Mientras charlan, la vecina no sigue con el mandado.
 func _sostener(c: Dictionary):
-	if "feriante" in c.gente:
-		d.feria.espera = maxf(d.feria.espera, 1.5)
 	if "vec_peaton" in c.gente:
 		d.vida.calle.descanso = maxf(d.vida.calle.descanso, 1.5)
 
@@ -420,7 +248,7 @@ func _sostener(c: Dictionary):
 func _mirarse(c: Dictionary):
 	for i in 2:
 		var id: String = c.gente[i]
-		if id in ["feriante", "vec_kiosquera", "vec_banco"]:
+		if id in ["vec_kiosquera", "vec_banco"]:
 			continue
 		var hacia: Vector3 = _pos(c.gente[1 - i]) - _pos(id)
 		j.gente._actores[id].rumbo = atan2(hacia.x, hacia.z)
@@ -439,7 +267,7 @@ func _decir(id: String, texto: String, a_nico: bool) -> float:
 	var dicho := Copy.t("corrillo.dicho", {"quien": nombre(id), "linea": texto})
 	j.hud.aviso(dicho, 2.4, 0)
 	j.sonido.voz(VOCES.get(id, "ruben"))
-	if j.gente._actores.has(id) and id != "feriante":
+	if j.gente._actores.has(id):
 		j.gente.murmurar(id, texto)
 		if a_nico:
 			var hacia: Vector3 = j.nico.position - _pos(id)
@@ -455,8 +283,6 @@ func nombre(id: String) -> String:
 	match id:
 		"vec_kiosquera":
 			return Copy.t("vecinos.elvira")
-		"feriante":
-			return Copy.t("feria.nombre")
 		"vec_peaton":
 			return Copy.t("vecina.nombre")
 		"vec_banco":
@@ -544,13 +370,11 @@ func hablar(id: String) -> bool:
 			saludo = Copy.t("elvira.saludo_charla")
 		"vec_mecanico":
 			saludo = Copy.t("mecanico.saludo_charla")
-		"feriante":
-			saludo = Copy.t("feria.saludo_charla")
 	var opciones := []
 	for i in _ofrecidos[id]:
 		opciones.append(temas[id][i][1])
 	opciones.append(Copy.t("conversacion.chau"))
-	j.historia.hablar("d/rutina_" + id, nombre(id), saludo, opciones, "" if id == "feriante" else id)
+	j.historia.hablar("d/rutina_" + id, nombre(id), saludo, opciones, id)
 	return true
 
 
@@ -579,9 +403,7 @@ func elegir(id: String, i: int):
 		Charlas.agregar(d, "rumor." + tema[4], nombre(id))
 	d.guardar()
 	_ofrecidos.erase(id)
-	j.historia.hablar(
-		"d/rutina_fin", nombre(id), tema[2], [Copy.t("conversacion.seguir")], "" if id == "feriante" else id
-	)
+	j.historia.hablar("d/rutina_fin", nombre(id), tema[2], [Copy.t("conversacion.seguir")], id)
 
 
 ## Respuesta a una charla propia (desvio.responder la manda acá).

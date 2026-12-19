@@ -267,7 +267,7 @@ func madrugada():
 	s._arrancar_heladera()
 	s._cortar_heladera()
 	verificar(tarde > s._heladera_t * 1.3 or tarde > 35.0, "la heladera corta más rato de madrugada")
-	s.escucha("turno")
+	s.escucha(false)
 	verificar(s.compresor.playing, "la heladera arranca con el turno")
 	# Los huecos: los tubos dejan de zumbar un momento y vuelven.
 	var tubos: float = s._tubos.volume_db

@@ -1261,9 +1261,11 @@ func _reaccion(pos: Vector3, fuerza: float):
 		return
 	if fuerza > 3.0:
 		impacto_en_el_shop.emit(pos)
-	for id in ["ruben", "hombre"]:
-		if id == "hombre" and impacto_en_el_shop.has_connections():
-			continue
+	# Quien esté en el shop se da vuelta a mirar: Sergio y, si hay, la visita.
+	var presentes := ["sergio"]
+	if j.desvio.activo and j.desvio.elenco and j.desvio.elenco.visita.has("quien"):
+		presentes.append(j.desvio.elenco.visita.quien)
+	for id in presentes:
 		var nodo: Node3D = j.gente.get_node_or_null(id.capitalize())
 		if not nodo or not nodo.visible:
 			continue
@@ -1287,7 +1289,7 @@ func _reaccion(pos: Vector3, fuerza: float):
 					if not (j.conversacion.activo and j.conversacion.actor == id):
 						j.gente.mirar(id, null)
 			)
-		if id == "ruben" and _queja <= 0.0 and fuerza > 2.4:
+		if id == "sergio" and _queja <= 0.0 and fuerza > 2.4:
 			_queja = 14.0
 			j.hud.aviso(
 				[Copy.t("objeto.romper.sergio_1"), Copy.t("objeto.romper.sergio_2"), Copy.t("objeto.romper.sergio_3")][

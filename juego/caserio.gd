@@ -48,8 +48,6 @@ const MONTE := [
 ]
 ## Bocas que el monte deja libres: la ruta, el camino de tierra hacia el sur y la laguna con su orilla.
 const BOCAS := [Rect2(-130, -34, 320, 22), Rect2(44, 135, 12, 90)]
-## Etapas en que la gente de enfrente ya se acostó (salvo la de la tele).
-const DORMIDOS := ["ruben", "comprobar", "llamada", "buscar", "aviso", "amenaza", "decision", "salida"]
 const SILUETA := "#120d0a"
 
 
@@ -593,18 +591,16 @@ func _multimalla(malla: Mesh, lugares: Array, tonos: Array) -> MultiMeshInstance
 # --- Vida ---
 
 
-## Cuánto del alumbrado está prendido (0 de día, 1 de noche). Fuera de El Desvío, de noche.
+## Cuánto del alumbrado está prendido (0 de día, 1 de noche). Fuera de la campaña, de noche.
 func _noche() -> float:
 	if j.desvio and j.desvio.activo and j.desvio.luz.etapa != "":
 		return clampf(j.desvio.luz._alumbrado, 0.0, 1.0)
 	return 1.0
 
 
-## La gente de enfrente ya se acostó. En «Ahora no» lo dice la tabla de tramos; DORMIDOS es de El Desvío.
+## La gente de enfrente ya se acostó (salvo la de la tele): lo dice la tabla de tramos.
 func _dormido(etapa: String) -> bool:
-	if Tramos.existe(etapa):
-		return Tramos.rasgo(etapa, "dormido")
-	return etapa in DORMIDOS
+	return Tramos.existe(etapa) and Tramos.rasgo(etapa, "dormido")
 
 
 func _etapa() -> String:

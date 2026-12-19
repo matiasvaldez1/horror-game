@@ -346,7 +346,7 @@ func ejecutar():
 	verificar(j.mate.cargado == con_yerba, "sin bolsa no se vacía el mate en el tacho")
 	t.tachos.tacho.estado = "nuevo"
 	verificar(
-		not t.obligatorias("turno") and not t.obligatorias() and t.faltan("turno") == ["trapear", "reponer"],
+		not t.obligatorias(true) and not t.obligatorias() and t.faltan(true) == ["trapear", "reponer"],
 		"sin trapear falta lo de antes de que venga gente"
 	)
 
@@ -451,7 +451,7 @@ func ejecutar():
 				t.ejecutar(trapeador, balde)
 			frotar_hasta(m, 1.7)
 	verificar(t.hecho.trapear, "piso completo: " + t.avance("trapear"))
-	verificar(not t.obligatorias("turno") and t.faltan("turno") == ["reponer"], "la visita espera la reposición")
+	verificar(not t.obligatorias(true) and t.faltan(true) == ["reponer"], "la visita espera la reposición")
 	o.soltar()
 
 	# Reposición: levantar una sola caja y llenar cada sector de un clic o con E.
@@ -500,7 +500,7 @@ func ejecutar():
 		if h == "hueco_alfajores":
 			await foto("reponer")
 	verificar(j.mostrador.puertas[1].abierta, "la heladera se abre al reponer")
-	verificar(t.obligatorias("turno") and t.faltan() == ["tanques"], "la visita puede llegar antes de los tanques")
+	verificar(t.obligatorias(true) and t.faltan() == ["tanques"], "la visita puede llegar antes de los tanques")
 	verificar(t.caja.get_meta("nombre") == Copy.t("objeto.caja_vacia"), "caja vacía al final")
 	o.soltar()
 	verificar(t.hecho.reponer, "reposición completa")

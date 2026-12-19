@@ -318,7 +318,7 @@ func actualizar():
 				+ j.tareas.avance(t[0])
 				+ "\n"
 			)
-		var interior: Array[String] = j.tareas.faltan("turno")
+		var interior: Array[String] = j.tareas.faltan(true)
 		var cierre: Array[String] = j.tareas.faltan()
 		lineas += "Interior  " + (", ".join(interior) if interior else "listo") + "\n"
 		lineas += "Turno completo  " + (", ".join(cierre) if cierre else "listo") + "\n"

@@ -47,13 +47,12 @@ const HUECOS := {
 	"hueco_gaseosas":
 	{"x": [-2.894, -2.774, -2.654], "y": .65, "z": -2.921, "area": Vector3(-2.774, .8, -2.7), "marca": "cola_coca"},
 }
-## Cada renglón: id, texto y el tramo que lo espera. "turno": Mariana no llega sin eso;
-## "tareas": el cierre de las 02:05 no llega sin eso.
+## Cada renglón: id, texto y si se hace adentro del salón. Qué tarea espera cada tramo lo dice el día.
 var TAREAS := [
-	["basura", Copy.t("lista.basura"), "turno"],
-	["trapear", Copy.t("lista.trapear"), "turno"],
-	["reponer", Copy.t("lista.reponer"), "turno"],
-	["tanques", Copy.t("lista.tanques"), "tareas"],
+	["basura", Copy.t("lista.basura"), true],
+	["trapear", Copy.t("lista.trapear"), true],
+	["reponer", Copy.t("lista.reponer"), true],
+	["tanques", Copy.t("lista.tanques"), false],
 ]
 var LISTO := {
 	"basura": Copy.t("tareas.listo.basura"),
@@ -140,12 +139,6 @@ func build(juego, objetos):
 	_tanques()
 	_camioneta()
 	_calentar()
-	if j.historia.has_signal("cambio_etapa"):
-		j.historia.cambio_etapa.connect(
-			func(e):
-				if e == "tareas":
-					camioneta.show()
-		)
 	reiniciar()
 
 
@@ -725,29 +718,21 @@ func cuantas() -> int:
 	return hecho.values().filter(func(v): return v).size()
 
 
-## Lo que falta de la lista hasta el tramo `hasta`, en el orden del papel. "turno" es lo de
-## antes de que venga gente (basura, piso y reposición); "tareas", la lista entera.
-func faltan(hasta: String = "tareas") -> Array[String]:
+## Lo que falta de la lista, en el orden del papel. Con `adentro`, sólo lo del salón (basura, piso y
+## reposición).
+func faltan(adentro := false) -> Array[String]:
 	var lista: Array[String] = []
 	for t in TAREAS:
-		if hasta == "turno" and t[2] != "turno":
+		if adentro and not t[2]:
 			continue
 		if not hecho[t[0]]:
 			lista.append(t[0])
 	return lista
 
 
-## El tramo que espera esta tarea: "turno" o "tareas".
-func tramo(id: String) -> String:
-	for t in TAREAS:
-		if t[0] == id:
-			return t[2]
-	return ""
-
-
-## La historia no sigue sin esto: Mariana espera obligatorias("turno") y el cierre, obligatorias().
-func obligatorias(hasta: String = "tareas") -> bool:
-	return faltan(hasta).is_empty()
+## Está hecha la lista entera o, con `adentro`, lo del salón.
+func obligatorias(adentro := false) -> bool:
+	return faltan(adentro).is_empty()
 
 
 func _sucias() -> int:
