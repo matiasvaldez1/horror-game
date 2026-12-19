@@ -473,14 +473,16 @@ const SALA_DE := {"gomeria": "deposito"}
 ## al exterior, así que abrirla no deja entrar la lluvia al depósito.
 const SALIDAS := {"shop": "frente", "deposito": "servicio", "bano": "bano"}
 ## Lo que une dos habitaciones: un vano que no cierra ("") o la puerta que hay que mirar en edificio.puertas.
+## La del depósito es corrediza y de día está abierta: abierta suena como el vano que era (VANOS).
 const UNIONES := {
-	"deposito|shop": "",
+	"deposito|shop": "deposito",
 	"afuera|shop": "frente",
 	"afuera|deposito": "servicio",
 	"afuera|bano": "bano",
 	"afuera|gomeria": ""
 }
 ## Cuánto tapa cada cosa que cruza el rayo entre la fuente y quien escucha (capa 1). Las paredes, todo.
+const VANOS := ["deposito"]
 const TAPA := {"vidrio": .45, "madera": .8, "chapa": 1.0}
 ## Con la fuente tapada del todo: dB menos y corte de agudos del filtro de atenuación.
 const TAPADO_DB := 12.0
@@ -1363,7 +1365,7 @@ func oclusion(fuente: Vector3, oyente: Vector3, golpeado := false) -> float:
 		if puerta == "":
 			return minf(rayo, .55)
 		if puertas.has(puerta) and puertas[puerta].abierta:
-			return minf(rayo, .3)
+			return minf(rayo, .55 if puerta in VANOS else .3)
 	return rayo
 
 

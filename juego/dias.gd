@@ -526,7 +526,7 @@ func cerrar_dia():
 	for clave in claves:
 		texto_cierre.append(Copy.t(clave))
 	_cierre = "relato"
-	j.ui.relato(nombre_dia() + "  ·  " + fecha(), "\n\n".join(texto_cierre))
+	j.ui.relato(fecha(), "\n\n".join(texto_cierre), nombre_dia())
 	cartel = -1.0
 
 

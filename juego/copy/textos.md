@@ -874,52 +874,6 @@ Si vas por la huella, agarrá por donde está seco. Me enterré hasta las medias
 El que manejaba se quedó adentro. Me dio una bronca…
 La tenía arrancada y no me la corrió ni medio metro.
 
-### La vecina
-
-`vecina.nombre`
-Vecina
-
-`vecina.saludo`
-Vos sos el chico de la estación, ¿no? El de la Delia.
-¿Hoy cierran temprano?
-
-`vecina.reencuentro`
-Decile a Sergio que mañana le llevo el frasco. Él sabe.
-
-`vecina.pregunta_horario`
-Quedo yo a la noche. ¿Necesitaba algo?
-
-`vecina.respuesta_horario`
-No, era por mi marido.
-Sale tarde del club y si los ve abiertos se te instala a escuchar el partido.
-
-`vecina.pregunta_cierre`
-¿Quién le dijo que cerrábamos?
-
-`vecina.respuesta_cierre`
-El que vino a preguntar a qué hora salía el último micro.
-Me dijo que después de las diez no iba a quedar nadie en la estación.
-
-`vecina.retoma_horario`
-Si cae mi marido, decile que venga a comer, ¿querés?
-
-`vecina.pregunta_marido`
-¿Y cómo lo reconozco?
-
-`vecina.respuesta_marido`
-Tiene una campera del club con el ocho atrás.
-No se la saca ni en enero, vistes.
-
-`vecina.retoma_cierre`
-Me quedé pensando en lo que me preguntaste. Al tipo ése ya lo había visto.
-
-`vecina.pregunta_procedencia`
-¿Se acuerda de dónde venía?
-
-`vecina.respuesta_procedencia`
-Del lado de la escuela. Llevaba uno de esos chalecos que brillan.
-Yo pensé que estaba esperando el colectivo.
-
 ### En el alambrado de la granja
 
 `corral.nombre`
@@ -1105,17 +1059,6 @@ Pará, que ahora viene el tiro libre.
 
 ### Mandados y vuelta del club
 
-`vecina.bolsas`
-Me traje de todo menos la sal.
-Che, vos que estás en la estación, ¿hoy cierran temprano?
-
-`vecina.tarde`
-Dejé las sábanas afuera y mirá cómo se puso.
-Una cosa: ¿hoy cierran temprano?
-
-`vecina.despedida`
-Si lo ves a Sergio mandale saludos de parte de Norma.
-
 `tito.lluvia`
 ¿Tenés un diario, maestro? Uno viejo. Para sentarme un rato, que está todo mojado.
 
@@ -1135,9 +1078,6 @@ No, a mí por la estación nomás. Le dije que sí, que quedaba gente.
 
 `tito.despedida`
 ¿Me hacés un favor? Si ves salir al de la gorra, chiflame. Ése es mi cuñado.
-
-`vecina.al_paso`
-Perdoná, te dejé con la palabra en la boca. ¿Qué me ibas a decir?
 
 `tito.demora`
 Si ves que miro para allá es por la puerta. Mi cuñado sale y no me ve.
@@ -2164,22 +2104,6 @@ UGR 471
 `relevo.reaccion.mirada`
 > Sergio, si Nico se le queda mirando
 —¿Qué pasa? ¿Me quedó yerba en los dientes?
-
-`mariana.reaccion.cerca`
-> Mariana, si Nico se le viene encima
-—¡Ay! Me asustaste.
-
-`mariana.reaccion.mirada`
-> Mariana, si Nico se le queda mirando
-—¿Qué? ¿Pasa algo?
-
-`ruben.reaccion.cerca`
-> Rubén, si Nico se le viene encima
-—Eh, eh. Tranqui, flaco.
-
-`ruben.reaccion.mirada`
-> Rubén, si Nico se le queda mirando
-—¿Qué mirás? ¿Te debo algo?
 
 `camionero.reaccion.cerca`
 > el camionero, si Nico se le viene encima
@@ -3954,9 +3878,6 @@ Mariana
 
 `personas.nombre.hombre`
 el hombre
-
-`personas.nombre.ruben`
-Rubén
 
 `personas.nombre.sergio`
 Sergio

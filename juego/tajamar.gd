@@ -112,7 +112,7 @@ func montar(juego):
 	_armar_celular()
 	_area_agua = g.action(raiz, Vector3(-47.4, .5, 48.9), Vector3(3.4, 1.6, 4.2), "tajamar_agua", "")
 	j.nico.pisada.connect(_pisada)
-	j.cercania.mirador("tajamar", Vector3(-43.0, 1.6, 52.4), Vector3(-54.0, .4, 46.0))
+	j.cercania.mirador("tajamar", Vector3(-43.0, 1.6, 52.4), Vector3(-54.0, .4, 46.0), "afuera")
 	reponer({})
 
 

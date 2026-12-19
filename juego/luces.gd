@@ -610,8 +610,10 @@ func calidad(n: String) -> void:
 	# Los ajustes de color piden una pasada más de posproceso: en bajo queda solo la curva.
 	env.adjustment_enabled = nivel != "bajo"
 	_aplicar_jornada()
+	# El neón y el cartel de salida son de red: sin corriente en el salón no vuelven con un cambio de calidad.
+	var con_red: bool = j.get("corriente") == null or j.corriente.hay("shop")
 	for l in luces_extra:
-		l.visible = nivel != "bajo"
+		l.visible = nivel != "bajo" and con_red
 	_vidrio_brillante(nivel != "bajo")
 	if piso_mat:
 		piso_mat.set_shader_parameter("ondas", 0.0 if nivel == "bajo" else 1.0)

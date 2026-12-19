@@ -148,8 +148,8 @@ func montar(juego):
 	# Se saca el dato al cerrar el día, antes de que el director guarde y reponga el mundo detrás de la placa.
 	if j.desvio and j.desvio.has_signal("dia_cerrado"):
 		j.desvio.dia_cerrado.connect(func(_n): _datos().erase("fondo_tranquera"))
-	j.cercania.mirador("fondo_boca", Vector3(6.6, 1.6, 8.6), Vector3(2.0, 1.2, 18.0))
-	j.cercania.mirador("fondo_claro", Vector3(-6.6, 1.6, 40.5), Vector3(TIERRA.x, .2, TIERRA.z))
+	j.cercania.mirador("fondo_boca", Vector3(6.6, 1.6, 8.6), Vector3(2.0, 1.2, 18.0), "afuera")
+	j.cercania.mirador("fondo_claro", Vector3(-6.6, 1.6, 40.5), Vector3(TIERRA.x, .2, TIERRA.z), "afuera")
 	reponer({})
 
 
