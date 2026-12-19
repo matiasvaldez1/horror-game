@@ -846,10 +846,17 @@ func _armarios() -> void:
 	_b(cx + .02, o.y * .5, o.z + largo * .5, f - .06, o.y, largo - .04, "#2c3336")
 	for i in 4:
 		_b(cx, o.y + h * .5, o.z + w * i, f, h, 0.016, chapa)
+	# El cuerpo es el fondo y los costados; el frente de cada uno existe mientras su puerta está cerrada,
+	# así con la puerta abierta se llega con la mano a lo que hay adentro.
 	var cuerpo := StaticBody3D.new()
 	add_child(cuerpo)
-	cuerpo.position = Vector3(cx, o.y + h * .5, o.z + largo * .5)
-	g.shape(cuerpo, Vector3(f, h, largo))
+	cuerpo.position = Vector3(o.x + f - .05, o.y + h * .5, o.z + largo * .5)
+	g.shape(cuerpo, Vector3(.1, h, largo))
+	for i in 4:
+		var costado := StaticBody3D.new()
+		add_child(costado)
+		costado.position = Vector3(cx, o.y + h * .5, o.z + w * i)
+		g.shape(costado, Vector3(f, h, .03))
 	for i in 3:
 		var z: float = o.z + w * i
 		_b(cx + .01, o.y + 1.42, z + w * .5, f - .04, 0.014, w - .02, "#4c595c")
@@ -889,8 +896,19 @@ func _armarios() -> void:
 			id,
 			Copy.t("mundo.armario.abrir")
 		)
+		var frente := StaticBody3D.new()
+		add_child(frente)
+		frente.position = Vector3(o.x + .02, o.y + h * .5, z + w * .5)
+		g.shape(frente, Vector3(.04, h, w))
 		armarios.append(
-			{"puerta": puerta, "area": a, "abierto": false, "boca": Vector3(cx, o.y, z + w * .5), "giro": null}
+			{
+				"puerta": puerta,
+				"area": a,
+				"abierto": false,
+				"boca": Vector3(cx, o.y, z + w * .5),
+				"giro": null,
+				"frente": frente
+			}
 		)
 
 
@@ -898,6 +916,7 @@ func _armarios() -> void:
 func abrir_armario(n: int, abierto: bool, animar := true) -> void:
 	var a: Dictionary = armarios[n]
 	a.abierto = abierto
+	a.frente.collision_layer = 0 if abierto else 1
 	a.area.set_meta("prompt", Copy.t("mundo.armario.cerrar") if abierto else Copy.t("mundo.armario.abrir"))
 	if a.giro:
 		a.giro.kill()

@@ -2326,6 +2326,54 @@ RUBÉN
 > Nico, la primera vez que apaga los tubos del salón.
 Quedan las heladeras y lo que entra de la marquesina.
 
+### Lo de Nico: el armario, la mochila y el auto
+
+> La mochila bordó es la de ella. Nico no dice de quién es: dice «Ahora no».
+
+`cosas.mochila.accion`
+Abrir la mochila
+
+`cosas.mochila.cerrar`
+Cerrar la mochila
+
+`cosas.mochila.ahora_no`
+> Nico, con la mano en el cierre de la mochila, cualquier día que no sea el jueves a la noche.
+Ahora no.
+
+`cosas.celular_cami.nombre`
+celular rojo
+
+`cosas.celular_cami.pantalla`
+> La pantalla de afuera del teléfono con tapa, mientras suena la alarma.
+Alarma 22:50
+
+`cosas.pala.nombre`
+pala
+
+`cosas.baul.abrir`
+Abrir el baúl
+
+`cosas.baul.cerrar`
+Cerrar el baúl
+
+`cosas.baul.guardar_pala`
+Guardar la pala
+
+`cosas.auto.subir`
+Subir al auto
+
+`cosas.auto.turno`
+> Nico, si prueba la puerta del auto antes del cierre.
+Todavía es mi turno.
+
+`cosas.auto.falta_cerrar`
+> Nico, con la lista de cierre a medio hacer.
+Primero, la lista de cierre.
+
+`cosas.auto.tajeado`
+> Nico, con las cuatro cubiertas tajeadas. No dice quién.
+Así no llega ni a la banquina.
+
 ## Entorno
 
 ### Pampa Adentro · avisos al aire
