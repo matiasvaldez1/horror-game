@@ -62,7 +62,7 @@ const JULIAN_AUTO := Vector3(10.15, 0, 1.45)
 const JULIAN_SALE := [Vector3(10.0, 0, 5.2), Vector3(8.4, 0, 9.6)]
 const JULIAN_DURA := 28.0
 ## Ella, de frente al papel, al costado de la isla del surtidor 2.
-const CAMILA := Vector3(4.05, 0, -10.45)
+const CAMILA := Vector3(4.2, 0, -10.5)
 const CAMILA_LEJOS := 9.0
 const CAMILA_HABLA := 8.0
 ## Segundos entre un susto real y el de culpa: nunca en el mismo minuto.
@@ -79,6 +79,8 @@ var _cola: Array = []
 var _sub := ""
 var _t := 0.0
 var _ronda := 0.0
+## Segundos desde la ronda anterior (la ronda no cae justo cada RONDA).
+var _lapso := 0.0
 var _hora := ""
 var _carga := 0.0
 var _golpe2 := false
@@ -235,6 +237,8 @@ func fase(id: String, _retoma: bool):
 	# Chiquito, atado enfrente desde la tarde: doña Irma lo cuenta a las siete.
 	if j.perro.tarea != "atado":
 		j.perro.atado(d.vida.rutinas.IRMA_ATADERO)
+	# Con el perro atado en su galería, ella no tiene a qué cruzar: se queda en casa (viene una vez, a las siete).
+	d.vida.rutinas.irma_a("casa")
 	j.local.pegar_volante(_dejado("volante") == 1)
 	_julian_fuera()
 	# Sergio atiende de espaldas: la puesta del playón lo giraría hacia Nico cada vez que se acerca. En
@@ -353,6 +357,7 @@ func avanzar(dt: float) -> bool:
 	if _julian:
 		_seguir_julian(dt)
 	_ronda -= dt
+	_lapso += dt
 	var ronda := _ronda <= 0.0
 	if ronda:
 		_ronda = RONDA
@@ -381,7 +386,7 @@ func avanzar(dt: float) -> bool:
 				_seguir_volante()
 		"surtidor":
 			if ronda:
-				_seguir_surtidor()
+				_seguir_surtidor(_lapso)
 		"lista":
 			# El sobre que nadie levantó se abre al pasar por la ventanilla para el cierre.
 			if ronda and not _sobre_solo and _dejado("sobre_fotos") == 1 and _metros(j.acecho.BANDEJA) < 2.0:
@@ -402,6 +407,8 @@ func avanzar(dt: float) -> bool:
 		"cerrar":
 			if ronda:
 				_seguir_cierre()
+	if ronda:
+		_lapso = 0.0
 	return super(dt)
 
 
@@ -549,6 +556,7 @@ func _irma_se_va():
 func _irma_fuera():
 	if d.vida and d.vida.rutinas.irma_ocupada:
 		d.vida.rutinas.ocupar_irma(false)
+		d.vida.rutinas.irma_a("casa")
 
 
 # --- 20:15 · Solo: el camionero ------------------------------------------------
@@ -735,7 +743,7 @@ func _arrancar():
 
 ## Aparece cuando Nico se alejó y no mira para ahí. No se va al mirarla; a los ocho segundos seguidos de
 ## mirarla dice su frase. Que se vaya al acercarse lo resuelve culpa.gd (y avisa con se_fue).
-func _seguir_surtidor():
+func _seguir_surtidor(lapso: float):
 	var cabeza := CAMILA + Vector3.UP * 1.4
 	match _sub:
 		"espera":
@@ -754,7 +762,7 @@ func _seguir_surtidor():
 				return
 			if not d.datos.has("vie_camila"):
 				d.datos.vie_camila = "vista"
-			_mirada += RONDA
+			_mirada += lapso
 			if _mirada >= CAMILA_HABLA and not d.datos.get("vie_camila_hablo", false):
 				d.datos.vie_camila_hablo = j.culpa.decir(_c("viernes.camila_puerta", Copy.t("viernes.camila_puerta")))
 
