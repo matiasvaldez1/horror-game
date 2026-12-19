@@ -560,21 +560,31 @@ func limpiar():
 
 func cierre() -> Array:
 	var x := _x()
-	var claves := ["cierre.miercoles" if x.get("mie_claro", false) else "cierre.miercoles_perdido"]
+	var claves := []
+	if x.get("mie_claro", false):
+		claves.append(_c("cierre.miercoles", Copy.t("cierre.miercoles")))
+	else:
+		claves.append(_c("cierre.miercoles_perdido", Copy.t("cierre.miercoles_perdido")))
 	if x.get("mie_pasos", false):
-		claves.append("cierre.miercoles_pasos")
+		claves.append(_c("cierre.miercoles_pasos", Copy.t("cierre.miercoles_pasos")))
 	if x.get("mie_clienta", false):
-		claves.append("cierre.miercoles_clienta")
+		claves.append(_c("cierre.miercoles_clienta", Copy.t("cierre.miercoles_clienta")))
 	match d.decision("tapar"):
 		"volvio":
-			claves.append("cierre.miercoles_tapo")
+			claves.append(_c("cierre.miercoles_tapo", Copy.t("cierre.miercoles_tapo")))
 		"miro":
-			claves.append("cierre.miercoles_miro")
+			claves.append(_c("cierre.miercoles_miro", Copy.t("cierre.miercoles_miro")))
 		_:
-			claves.append("cierre.miercoles_no_miro")
+			claves.append(_c("cierre.miercoles_no_miro", Copy.t("cierre.miercoles_no_miro")))
 	if x.get("mie_julian", false):
-		claves.append("cierre.miercoles_julian")
-	return claves
+		claves.append(_c("cierre.miercoles_julian", Copy.t("cierre.miercoles_julian")))
+	return claves.filter(func(clave): return clave != "")
+
+
+## Una clave que otro sistema va a pedir por su nombre (el cierre del día, la frase de ella). Va con su
+## texto al lado: si falta en el guion no llega a la pantalla, y el índice sabe dónde se usa.
+func _c(clave: String, escrito: String) -> String:
+	return clave if escrito != clave else ""
 
 
 func notas() -> Array:
@@ -1616,7 +1626,7 @@ func _clienta(dt: float, t: float):
 				_lejos(_nico(), ventana) < 15.0
 				and ((_lejos(_nico(), ventana) < 4.6 and c.vista()) or t - float(_e.llego) >= 25.0)
 			):
-				if c.decir("miercoles.clienta_pide"):
+				if c.decir(_c("miercoles.clienta_pide", Copy.t("miercoles.clienta_pide"))):
 					_x()["mie_clienta"] = true
 					_e["ella"] = "dijo"
 					_e["dijo"] = t
