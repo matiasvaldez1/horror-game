@@ -49,7 +49,7 @@ const POR_DEFECTO := "Sobrio"
 ## intensidades de LOOKS tal cual; de fábrica va un escalón por debajo.
 const INTENSIDAD := 80
 ## Cuánta mugre lleva el revoque del pueblo (1 era la primera versión, que de día no se notaba).
-const FUERZA_PUEBLO := 1.5
+const FUERZA_PUEBLO := 1.25
 
 var j
 var look := POR_DEFECTO

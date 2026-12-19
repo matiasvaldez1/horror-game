@@ -28,6 +28,7 @@ Seguí la [guía de exportación desde Windows o macOS](windows/Desarrollo.md#re
 - [Configurar Godot, probar y exportar en Windows](windows/Desarrollo.md)
 - [Arranque](../juego/inicio.gd) · [Montaje de la estación](../juego/turno.gd) · [El Desvío](../juego/desvio.gd) · [Menú, diálogos y reloj](../juego/episodio.gd)
 - [Rendimiento, carga y diagnóstico en Windows](Rendimiento.md)
+- [Capa de aspecto: looks, costo y ganchos para la 4.0](diseno/ASPECTO-4.0.md)
 - [Pruebas de El Desvío](Pruebas.md) **(spoilers)**
 
 ## Sonidos de la 2.8

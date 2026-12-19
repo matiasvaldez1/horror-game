@@ -288,6 +288,11 @@ var _piso := 0.
 var _techo := 1000.
 var _techo_visto := 1000.
 var activo := true
+## Mientras dura una carga, los conos, las motas y una muestra del recorte se dibujan siempre delante de
+## la cámara que esté puesta: el precalentado del turno y el recorrido de Empezar compilan así sus
+## variantes con las luces de verdad (de día, de noche, con relámpago) y no en pleno juego.
+var _cargando := false
+var _muestra := MeshInstance3D.new()
 ## Los conos y las motas que no suman nada no se dibujan.
 var ocultar := true
 ## Fuerzas de la calidad vigente (0 las apaga).
@@ -316,6 +321,13 @@ func montar(juego) -> void:
 	add_child(contraluz)
 	for l in j.mundo.find_children("*", "OmniLight3D", true, false):
 		_lamparas.append(l)
+	_muestra.name = "MuestraRecorte"
+	_muestra.mesh = QuadMesh.new()
+	_muestra.material_override = mat_borde
+	_muestra.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_muestra.scale = Vector3.ONE * .0004
+	_muestra.visible = false
+	add_child(_muestra)
 	for m in [mat_velo, mat_borde]:
 		j.g.precalentar(m)
 
@@ -447,14 +459,12 @@ func _armar_faroles(manto: Texture2D) -> void:
 	conos.material_override = mat_cono
 	conos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	conos.custom_aabb = caja_conos
-	conos.visible = false
 	add_child(conos)
 	bichos.name = "Bichos"
 	bichos.multimesh = mb
 	bichos.material_override = mat_bicho
 	bichos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bichos.custom_aabb = caja_bichos
-	bichos.visible = false
 	add_child(bichos)
 	j.g.precalentar(mat_cono, cono)
 	j.g.precalentar(mat_bicho, mb.mesh)
@@ -483,6 +493,7 @@ func paso(dt: float, m: Dictionary) -> void:
 	var cam: Camera3D = j.vista.get_camera_3d()
 	if cam == null:
 		return
+	_calentar(cam)
 	_foco = move_toward(_foco, 1. if m.mirando else 0., dt * 3.5)
 	_charla = move_toward(_charla, 1. if m.charla else 0., dt * 1.6)
 	_recortar(dt, m, cam)
@@ -530,6 +541,22 @@ func paso(dt: float, m: Dictionary) -> void:
 		mat_velo.set_shader_parameter("foco_en", Vector4(0., 0., -1., 0.))
 
 
+## Durante la carga: la muestra del recorte va pegada a la cámara y los conos y las motas no se recortan.
+func _calentar(cam: Camera3D) -> void:
+	var cargando: bool = j.get("carga") != null
+	if cargando:
+		_muestra.global_position = cam.global_position - cam.global_basis.z * maxf(cam.near * 4., .2)
+	if cargando == _cargando:
+		return
+	_cargando = cargando
+	_muestra.visible = cargando
+	var margen := 16384. if cargando and activo else 0.
+	conos.extra_cull_margin = margen
+	bichos.extra_cull_margin = margen
+	if activo:
+		_t = 0.
+
+
 ## Los conos y las motas copian a su luz: apagada, de día o cortada, no hay aire que alumbrar.
 func _seguir(m: Dictionary) -> void:
 	var mm := conos.multimesh
@@ -566,8 +593,8 @@ func _seguir(m: Dictionary) -> void:
 			for i in f.motas:
 				mb.set_instance_color(f.mota + i, mota)
 	# Sin nada que sumar no se dibujan: son dos llamadas menos de día y con las luces cortadas.
-	conos.visible = hay_cono or not ocultar
-	bichos.visible = hay_mota or not ocultar
+	conos.visible = hay_cono or not ocultar or _cargando
+	bichos.visible = hay_mota or not ocultar or _cargando
 
 
 ## El piso y el cielorraso donde está parado Nico (para el zócalo y la franja de arriba) y la lámpara
