@@ -71,6 +71,8 @@ signal captura
 var j
 ## El director (dias.gd).
 var d
+## Lo que el guion de la arena pidió de música para cuando Julián sigue su línea de tiempo.
+var _musica_guion := "recorre"
 var activa := false
 ## La captura ya pasó: queda todo quieto hasta que los finales (o limpiar()) lo tomen.
 var terminada := false
@@ -511,6 +513,7 @@ func _entrar(i: int, demora: float):
 		_zonas[id].collision_layer = 0
 	_trancas_de_la_estacion()
 	_poner_tranca()
+	_musica_guion = "recorre"
 	if j.get("musica"):
 		j.musica.persecucion("recorre")
 	_sale = "arena"
@@ -991,6 +994,10 @@ func _ejecutar(b: Array):
 			_abrir()
 		"revela":
 			_revelar()
+		"musica":
+			_musica_guion = b[2]
+			if estado == "guion":
+				_musicar()
 		"escucha":
 			# A Nico se le escapa el aire que venía conteniendo. Julián se frena y gira.
 			j.sonido.cuerpo("sollozo")
@@ -1043,9 +1050,21 @@ func _cambiar(a: String):
 	estado = a
 	_espera = 0.0
 	_calma = 0.0
-	# La música sigue lo que hace Julián: cambia después de que pasó, nunca antes.
-	if j.get("musica") and a in ["recorre", "sospecha", "persigue", "agarra", "guion", "vuelve"]:
-		j.musica.persecucion(a if a in ["sospecha", "persigue", "agarra"] else "recorre")
+	_musicar()
+
+
+## La música sigue lo que hace Julián y cambia después de que pasó, nunca antes: sospecha, persigue y
+## agarra son los suyos; con su recorrido, casi nada; y mientras sigue su línea de tiempo, lo que el guion
+## de la arena haya pedido con el verbo «musica» (docs/diseno/MUSICA-4.0.md).
+func _musicar():
+	if not j.get("musica"):
+		return
+	if estado in ["sospecha", "persigue", "agarra"]:
+		j.musica.persecucion(estado)
+	elif estado == "guion":
+		j.musica.persecucion(_musica_guion)
+	elif estado in ["recorre", "vuelve"]:
+		j.musica.persecucion("recorre")
 
 
 ## Mientras no puede ir a buscarlo aunque lo vea: afuera, del otro lado del vidrio, y bajando al tajamar

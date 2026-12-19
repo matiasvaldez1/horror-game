@@ -1167,7 +1167,7 @@ func _sospechar(dt: float):
 	if alerta >= 1.0:
 		_cambiar("persigue")
 		_replan = 0.0
-		j.sonido.cuerpo("golpe_tension")
+		j.sonido.cuerpo("golpe_seco")
 		return
 	if investiga:
 		investiga = false
@@ -1231,7 +1231,7 @@ func _agarrar():
 	anclado = 2.0
 	tranca_ruido = 0.0
 	_anotar("agarre %d" % agarres)
-	j.sonido.cuerpo("golpe_tension")
+	j.sonido.cuerpo("golpe_seco")
 	if not linterna_perdida:
 		# El primero de la noche: la linterna grande rueda y se apaga. Queda la pantalla del Nokio.
 		linterna_perdida = true
@@ -1282,7 +1282,7 @@ func _guion(dt: float):
 			_anotar("vuelve")
 		4:
 			# La puerta de adentro cede: medio segundo de negro, no se anima.
-			j.sonido.cuerpo("golpe_tension")
+			j.sonido.cuerpo("golpe_seco")
 			_fundir(1.0, .05)
 		5:
 			puerta_gris.hide()

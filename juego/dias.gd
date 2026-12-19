@@ -233,7 +233,8 @@ func detener():
 	for sistema in [luz, elenco, vida]:
 		sistema.fase("")
 	j.sonido.descolgar()
-	j.sonido.tension("")
+	if j.get("musica"):
+		j.musica.callar()
 	j.corriente.reponer({})
 	if j.afueras:
 		j.afueras.cerco([])
@@ -513,7 +514,6 @@ func terminar(cual: String):
 	if not h.ensayo:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(archivo()))
 	h.etapa = "fin"
-	j.sonido.tension("")
 	j.ui.corte(j.hud.reloj.text, Copy.t("dia.cierre", {"dia": nombre_dia()}))
 	cartel = 4.0
 

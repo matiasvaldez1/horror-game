@@ -18,7 +18,8 @@ extends RefCounted
 ## Verbos del guion, [segundo, verbo, …]:
 ##   aparece nodo · oculta · va nodo velocidad · mira punto · dice línea · dice! línea (no se pierde)
 ##   suena sonido · recorre (suelta el recorrido sistémico) · ronda clave (otra vuelta: la lista que la
-##   arena guarda con esa clave) · planta nodo · revisa (la vuelta de pasillos; los escondites ya no tapan) · rompe (el vidrio bajo) · rendija valor · cede (golpe y medio segundo
+##   arena guarda con esa clave) · musica estado (lo que suena mientras sigue el guion: "recorre",
+##   "sospecha" o "persigue"; siempre después de lo que pasó) · planta nodo · revisa (la vuelta de pasillos; los escondites ya no tapan) · rompe (el vidrio bajo) · rendija valor · cede (golpe y medio segundo
 ##   de negro) · abre · revela · escucha (el sollozo) · desaloja
 ##
 ## Las coordenadas son las del mundo de verdad (fondo.gd, tajamar.gd): el sendero, las matas que se
@@ -206,6 +207,7 @@ const ARENAS := [
 			[0.2, "mira", Vector3(5.0, 1.2, 2.6)],
 			[1.0, "suena", "golpe_seco"],
 			[1.6, "dice", "b_abri"],
+			[2.6, "musica", "sospecha"],
 			[6.0, "suena", "golpe_seco"],
 			[12.0, "oculta"],
 			[22.0, "rendija", true],
@@ -286,12 +288,15 @@ const ARENAS := [
 			[6.0, "aparece", "boca"],
 			[6.0, "suena", "alambre"],
 			[6.5, "va", "s9", 2.6],
+			[7.2, "musica", "persigue"],
 			[11.0, "mira", Vector3(-6, .8, 24)],
 			[15.0, "va", "bif", 2.6],
 			# La duda en la bifurcación: la huella vieja o el bajo. Elige el tajamar.
 			[21.5, "mira", Vector3(-7.2, .7, 33)],
+			[22.0, "musica", "sospecha"],
 			[28.0, "mira", Vector3(-17, .8, 33)],
 			[34.0, "va", "troncos", 1.6],
+			[34.5, "musica", "recorre"],
 			[44.0, "mira", Vector3(-23, .8, 38)],
 			[50.0, "va", "bajo", 1.6],
 			[61.0, "mira", Vector3(-35, .7, 47.5)],
@@ -317,6 +322,7 @@ const ARENAS := [
 			[188.0, "va", "s28", 1.3],
 			[194.0, "mira", Vector3(-19, .8, 35)],
 			[203.0, "escucha"],
+			[203.8, "musica", "persigue"],
 			[210.0, "desaloja"],
 		],
 	},

@@ -105,7 +105,6 @@ const ROTULOS := [
 	["aplausos", "aplausos"],
 	["chiflado", "chiflado"],
 	["golpes", "golpes"],
-	["golpe_tension", "golpe"],
 	["puerta_tension", "puerta"],
 	["portazo", "portazo"],
 	["rotura_vidrio", "vidrio"],

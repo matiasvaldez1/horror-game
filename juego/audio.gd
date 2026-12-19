@@ -68,9 +68,7 @@ var GAIN := {
 	"bombilla": -13.0,
 	"enjuagar": -10.0,
 	"vaciar": -9.0,
-	"golpe_tension": -9.0,
 	"revelacion": -10.0,
-	"latido_rapido": -10.0,
 	"respiracion": -8.0,
 	"silencio_corte": -11.0,
 	"puerta_tension": -4.0,
@@ -259,8 +257,6 @@ var GAIN := {
 	"sollozo": -18.0,
 	"viento_norte": -18.0,
 }
-## Capas de tensión. Se cruzan entre sí según la etapa.
-const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
 const MATERIALES := ["lata", "vidrio", "carton", "plastico", "madera"]
 var RADIOS := {
 	"campo_vaca": 10.,
@@ -578,7 +574,7 @@ func canal_de(id: String) -> String:
 			return "Ambiente"
 		"auto", "moto", "freno", "heladera_arranque", "heladera_corte", "sub_ralenti", "grillos":
 			return "Ambiente"
-		"pava_hervor", "tension_drone", "tension_pulso", "tension_cuerdas", "zumbido_tenso":
+		"pava_hervor", "zumbido_tenso":
 			return "Ambiente"
 		"pava_silbido":
 			return "Alertas"
@@ -617,8 +613,6 @@ var _last_step := -1
 var _fin_pisada := {}
 var _traffic_wait := 14.0
 var _rng := RandomNumberGenerator.new()
-var _capas := {}
-var _capa_meta := {}
 var _tubos: AudioStreamPlayer3D
 var _zumbido: AudioStreamPlayer3D
 var _tubo_tenso := false
@@ -880,11 +874,6 @@ func build(player: Node3D) -> void:
 	compresor = _place("heladera", Vector3(-3.4, 0.7, -3.0), -18.0, 3.6, true)
 	_tubos = _place("tubos", Vector3(0, 3.12, 1.8), -26.0, 2.5, true)
 	_zumbido = _place("zumbido_tenso", Vector3(0, 3.12, 1.8), -60.0, 2.5, true, false)
-	for id in TENSION:
-		var capa := _bed(id, -80.0)
-		capa.stop()
-		_capas[id] = capa
-		_capa_meta[id] = 0.0
 	canilla = _place("gotera", Vector3(9.54, 0.94, -1.37), -12.0, 1.6, true)
 	radio = get_tree().get_first_node_in_group("radio")
 	if radio:
@@ -981,18 +970,6 @@ func _process(delta: float) -> void:
 	_revisar_pisadas(delta)
 	if _alarma.playing:
 		_alarma.global_position = _player.global_position + _bolsillo
-	for id in _capas:
-		var capa: AudioStreamPlayer = _capas[id]
-		var meta: float = _capa_meta[id]
-		var actual := db_to_linear(capa.volume_db) if capa.playing else 0.0
-		var nuevo := move_toward(actual, meta, delta * 0.35)
-		if nuevo <= 0.001:
-			if capa.playing:
-				capa.stop()
-		else:
-			if not capa.playing:
-				capa.play()
-			capa.volume_db = linear_to_db(nuevo)
 	var p := _player.global_position
 	var minutos := _minutos()
 	if _j:
@@ -1711,20 +1688,6 @@ func escucha(atenta: bool, demora := 0.0):
 		_heladera_quieta = false
 		_heladera_vuelve = -1.0
 		_arrancar_heladera()
-
-
-## Deja sonando una sola capa de tensión (o ninguna con ""). El cruce dura unos segundos.
-func tension(id: String, cuanto := 1.0) -> void:
-	for capa in _capa_meta:
-		_capa_meta[capa] = db_to_linear(TENSION[capa]) * cuanto if capa == id else 0.0
-
-
-## La capa de tensión que está sonando o subiendo, o "".
-func capa_activa() -> String:
-	for capa in _capa_meta:
-		if _capa_meta[capa] > 0.0 or (_capas[capa] as AudioStreamPlayer).playing:
-			return capa
-	return ""
 
 
 func tubos_tensos(valor: bool) -> void:
