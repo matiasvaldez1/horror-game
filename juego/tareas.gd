@@ -235,6 +235,8 @@ func _lista_cierre():
 	for x in [-.08, .08]:
 		g.box(hoja, Vector3(x, .002, -.14), Vector3(.05, .002, .022), "#cfc48a")
 	g.fundir(hoja)
+	for n in hoja.find_children("*", "GeometryInstance3D", true, false):
+		n.visibility_range_end = 14.0
 	_papel_cierre = g.label(self, "", LISTA_CIERRE + Vector3(0, .004, -.128), .19, "#2a2620")
 	_papel_cierre.rotation.x = -PI / 2
 	_papel_cierre.font_size = 10

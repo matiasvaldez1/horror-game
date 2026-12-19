@@ -97,6 +97,9 @@ func _armar():
 	for lado in [-1, 1]:
 		g.box(caja, Vector3(lado * .11, .5, -.1), Vector3(.006, .34, .006), "#a5a699").rotation.z = -lado * .5
 	g.fundir(caja)
+	# Desde la ruta (la portada) un aparato de catorce pulgadas no se ve: no se dibuja a más de 28 m.
+	for n in caja.find_children("*", "GeometryInstance3D", true, false):
+		n.visibility_range_end = 28.0
 	var cuerpo := StaticBody3D.new()
 	add_child(cuerpo)
 	cuerpo.position = Vector3(0, .16, -.02)
@@ -107,6 +110,7 @@ func _armar():
 	_pantalla.mesh = plano
 	_pantalla.position = Vector3(-.045, .185, .1755)
 	_pantalla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_pantalla.visibility_range_end = 28.0
 	var codigo := Shader.new()
 	codigo.code = """shader_type spatial;
 render_mode unshaded, shadows_disabled;

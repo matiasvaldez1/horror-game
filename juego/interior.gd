@@ -815,6 +815,9 @@ func _gancho() -> void:
 	g.box(llave_vis, Vector3(0, -.14, 0), Vector3(.07, .17, .012), "#b08a5a")
 	g.box(llave_vis, Vector3(0, -.12, -.0065), Vector3(.05, .012, .002), "#4a3524")
 	g.fundir(llave_vis)
+	# Es del tamaño de una mano: de lejos no se dibuja.
+	for n in llave_vis.find_children("*", "GeometryInstance3D", true, false):
+		n.visibility_range_end = 14.0
 	g.action(self, Vector3(p.x, p.y - .1, p.z - .09), Vector3(.3, .42, .18), "gancho", Copy.t("mundo.gancho.agarrar"))
 
 

@@ -123,6 +123,10 @@ func _armar_auto():
 		_tajos.append(tajo)
 		_radio = rueda.position.y + .009
 	_abaratar_auto()
+	# Desde la ruta el auto queda detrás del edificio: a más de 40 m no se dibuja. Las chapas patente se
+	# leen de cerca.
+	for n in _auto.find_children("*", "GeometryInstance3D", true, false):
+		n.visibility_range_end = 18.0 if n is Label3D else 40.0
 
 
 ## El modelo trae cada rueda en cuatro piezas y cada vidrio suelto: veintidós llamadas de dibujo para un

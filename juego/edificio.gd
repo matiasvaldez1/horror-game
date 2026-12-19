@@ -42,6 +42,10 @@ var lona := {}
 var gotera := {}
 ## Dónde gotea el techo del baño, la leña de atrás del depósito y el cartel caballete, afuera y adentro.
 const GOTERA := Vector3(11.3, 0, -3.2)
+## Las capas de dibujo del depósito y del baño (turno.CAPA_DEPOSITO y turno.CAPA_BANO): lo que sólo se ve
+## desde adentro las lleva puestas y no se dibuja desde el playón ni desde la portada.
+const CAPA_DEPOSITO := 18
+const CAPA_BANO := 19
 const LENA := Vector3(7.05, 0, 5.5)
 const CABALLETE := Vector3(-2.65, 0, -4.78)
 const CABALLETE_ADENTRO := Vector3(-1.62, 0, -3.72)
@@ -572,6 +576,9 @@ func _herrajes(id: String, hoja: Node3D, ancho: float, tirador: float):
 				g.box(candado, Vector3(x, .022, 0), Vector3(.008, .05, .008), "#8d8b82")
 			g.box(candado, Vector3(0, .046, 0), Vector3(.04, .008, .008), "#8d8b82")
 			g.fundir(candado)
+			for pieza in [pasador, candado]:
+				for n in pieza.find_children("*", "GeometryInstance3D", true, false):
+					n.layers = 1 << (CAPA_DEPOSITO - 1)
 			var a: Area3D = g.action(
 				hoja,
 				Vector3(.25, y - .02, -.21),
@@ -883,6 +890,8 @@ func _gotera():
 	var hilo: MeshInstance3D = g.cyl(self, GOTERA + Vector3.UP * 1.65, .004, 3.3, "#94ccde", 5)
 	hilo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hilo.hide()
+	for n in [techo_bano, hilo]:
+		n.layers = 1 << (CAPA_BANO - 1)
 	var a: Area3D = g.action(
 		self, GOTERA + Vector3.UP * .2, Vector3(.6, .4, .6), "gotera", Copy.t("lista.tormenta.gotera")
 	)

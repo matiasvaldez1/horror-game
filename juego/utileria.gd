@@ -268,9 +268,12 @@ func _tecla(cuarto: String):
 	add_child(n)
 	n.position = pos
 	n.rotation.y = giro
-	g.box(n, Vector3.ZERO, Vector3(.08, .12, .012), "#dcd6c4")
+	var placa: MeshInstance3D = g.box(n, Vector3.ZERO, Vector3(.08, .12, .012), "#dcd6c4")
 	var tecla: MeshInstance3D = g.box(n, Vector3(0, 0, -.009), Vector3(.03, .05, .012), "#efe9d8")
 	tecla.rotation.x = -.25
+	# Una tecla de luz no se distingue a más de unos metros.
+	placa.visibility_range_end = 14.0
+	tecla.visibility_range_end = 14.0
 	var a := _area(n, "ut_luz_" + cuarto, Vector3(0, 0, -.04), Vector3(.18, .22, .12))
 	a.set_meta("cuarto", cuarto)
 	luces[cuarto] = {"prendida": true, "tecla": tecla, "area": a}
@@ -708,7 +711,10 @@ func avanzar(dt: float):
 		return
 	var area: Area3D = j.edificio.trancas[TRANCAS[trabajando].puerta].area
 	var sostiene: bool = sosten_forzado or j.nico.apretada("usar")
-	if j.blanco != area or not sostiene or j.pausa or not trancas[trabajando].puesta:
+	# Con un papel o un diálogo abierto la mirada no se actualiza: ahí no se trabaja (salvo en la
+	# persecución, que no congela nada).
+	var tapado: bool = (j.ui.modo != "" or j.lectura != "") and not j.sin_congelar
+	if j.blanco != area or not sostiene or j.pausa or tapado or not trancas[trabajando].puesta:
 		trabajando = ""
 		_prompts()
 		return
