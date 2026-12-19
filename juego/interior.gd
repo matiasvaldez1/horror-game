@@ -840,12 +840,13 @@ func _armarios() -> void:
 	var cx := o.x + f * .5
 	var largo := w * 3
 	# Fondo, tapa, piso y zócalo de los tres; cuatro costados y un estante por armario.
-	_b(o.x + f - .01, o.y + h * .5, o.z + largo * .5, 0.02, h, largo, "#3f4a4d")
+	# El fondo y los costados van metidos entre la tapa y el piso: ninguna cara queda en el plano de otra.
+	_b(o.x + f - .013, o.y + h * .5, o.z + largo * .5, 0.02, h - .04, largo - .006, "#3f4a4d")
 	_b(cx, o.y + h - .01, o.z + largo * .5, f, 0.02, largo, chapa)
 	_b(cx, o.y + .01, o.z + largo * .5, f, 0.02, largo, chapa)
 	_b(cx + .02, o.y * .5, o.z + largo * .5, f - .06, o.y, largo - .04, "#2c3336")
 	for i in 4:
-		_b(cx, o.y + h * .5, o.z + w * i, f, h, 0.016, chapa)
+		_b(cx - .004, o.y + h * .5, o.z + w * i, f - .016, h - .04, 0.016, chapa)
 	# El cuerpo es el fondo y los costados; el frente de cada uno existe mientras su puerta está cerrada,
 	# así con la puerta abierta se llega con la mano a lo que hay adentro.
 	var cuerpo := StaticBody3D.new()
@@ -872,14 +873,14 @@ func _armarios() -> void:
 		g.box(puerta, Vector3(-.018, h - .32, ancho * .5), Vector3(.004, .05, .09), "#d8d2c2")
 		if i == 2:
 			# La cinta de papel de Rubén: nadie la sacó, la tacharon.
-			g.box(puerta, Vector3(-.018, h - .46, ancho * .5), Vector3(.004, .05, .24), "#e6dcc0")
-			g.box(puerta, Vector3(-.0225, h - .462, ancho * .5), Vector3(.002, .007, .2), "#27365f").rotation.x = .05
+			g.box(puerta, Vector3(-.0175, h - .46, ancho * .5), Vector3(.003, .05, .24), "#e6dcc0")
+			g.box(puerta, Vector3(-.0265, h - .462, ancho * .5), Vector3(.001, .007, .2), "#27365f").rotation.x = .05
 		g.fundir(puerta)
 		if i == 2:
 			var cinta: Label3D = g.label(
 				puerta,
 				Copy.t("mundo.armario.cinta"),
-				Vector3(-.0215, h - .46, ancho * .5),
+				Vector3(-.0225, h - .46, ancho * .5),
 				.17,
 				"#27365f",
 				-PI / 2,

@@ -263,7 +263,8 @@ func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String,
 	base.position = pivote
 	base.rotation.y = ang
 	var centro := ancho * .5
-	g.box(base, Vector3(centro, 2.83, 0), Vector3(ancho, .96, .15), REVOQUE, true)
+	# El dintel del depósito va apenas más angosto: su cara no queda en el plano del canto de la losa.
+	g.box(base, Vector3(centro, 2.83, 0), Vector3(ancho, .96, .144 if id == "deposito" else .15), REVOQUE, true)
 	g.box(base, Vector3(centro, 2.35, 0), Vector3(ancho, .08, .23), MARCO)
 	var hoja := Node3D.new()
 	base.add_child(hoja)
@@ -328,7 +329,8 @@ func puerta(id: String, pivote: Vector3, ancho: float, ang: float, tipo: String,
 		"moviendo": false,
 		"base": base,
 		"ancho": ancho,
-		"destino": sentido * (ancho - .16),
+		# La del depósito descansa abierta: frena antes, con el tirador fuera de la jamba.
+		"destino": sentido * (ancho - (.22 if id == "deposito" else .16)),
 		"titulo": titulo,
 		"tipo": tipo,
 		"trabada": false

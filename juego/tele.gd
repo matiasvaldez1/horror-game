@@ -13,7 +13,7 @@ signal termino(id: String, resultado: String)
 ## Entró la placa del boletín: desde acá corren los segundos de los dos prompts.
 signal empezo(id: String)
 ## El pie de la repisa (el centro, donde apoya el aparato) y hacia dónde mira la pantalla.
-const LUGAR := Vector3(-4.5, 2.275, -3.2)
+const LUGAR := Vector3(-4.5, 2.28, -3.2)
 const GIRO := .5
 ## Canal 0, el de Río Cuarto (noticiero y tanda); 1, un bailable; 2, sin señal.
 const CANALES := 3
@@ -81,10 +81,8 @@ func montar(juego):
 func _armar():
 	var caja := Node3D.new()
 	add_child(caja)
-	# Repisa de madera con dos escuadras.
+	# La repisa: una tabla apoyada arriba de la heladera.
 	g.box(caja, Vector3(0, -.014, -.02), Vector3(.52, .028, .46), "#6b5038")
-	for x in [-.2, .2]:
-		g.box(caja, Vector3(x, -.11, -.16), Vector3(.03, .17, .03), "#4b3a2a")
 	# Gabinete de plástico gris oscuro, con el frente más claro, las dos perillas y la rejilla del parlante.
 	g.box(caja, Vector3(0, .175, -.02), Vector3(.42, .34, .36), "#2f2e30")
 	g.box(caja, Vector3(0, .175, .163), Vector3(.43, .35, .012), "#44423f")
@@ -107,7 +105,7 @@ func _armar():
 	var plano := QuadMesh.new()
 	plano.size = Vector2(.27, .205)
 	_pantalla.mesh = plano
-	_pantalla.position = Vector3(-.045, .185, .1725)
+	_pantalla.position = Vector3(-.045, .185, .1755)
 	_pantalla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var codigo := Shader.new()
 	codigo.code = """shader_type spatial;

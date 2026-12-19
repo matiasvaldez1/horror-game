@@ -21,7 +21,9 @@ const LISTA_CIERRE = Vector3(-1.1, 1.016, 2.38)
 ## Renglones de la lista de la tormenta y de la de cierre, en el orden del papel.
 const TORMENTA := ["cartel", "balde", "lona"]
 const CIERRE := ["contar", "tubos", "bano", "candado", "llave"]
-const PLANILLA = Vector3(5.09, 1.5, 3.75)
+## La planilla de los tanques, en la pared del depósito. Queda corrida de donde se guarda la hoja de la
+## puerta del depósito (del otro lado del muro): así la hoja abierta se sigue apuntando desde adentro.
+const PLANILLA = Vector3(5.09, 1.5, 4.02)
 const TACHO_BANO = Vector3(11.6, 0, -1.38)
 const TACHO_PLAYON = Vector3(-1.9, 0, -8.55)
 const CAMIONETA = Vector3(-26, 0, -17.9)
