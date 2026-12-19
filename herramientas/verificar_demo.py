@@ -1,19 +1,16 @@
-"""Regresión local. Desde la raíz, python3 herramientas/verificar_demo.py [--solo prueba_mate prueba_desvio] [--paralelo 4].
-
-Mientras conviven los dos directores (turno.gd), --campana desvio o --campana dias elige con cuál corren las
-pruebas de mundo; sin la opción corre la de turno.CAMPANA. Las pruebas de una trama fijan la suya (la marca
-tn_campana del árbol) y no dependen de la opción. Hay que correrla con los dos valores.
+"""Regresión local. Desde la raíz, python3 herramientas/verificar_demo.py [--solo prueba_mate prueba_tramos].
 
 Imprime cuánto tardó cada prueba y avisa desde los 300 s (el tope es 600): la que se acerca se parte, no
 se recorta. Una prueba que todavía espera a su dueño se declara pendiente con una línea
 «PENDIENTE <paquete>: <qué falta>» (con print o con push_warning) y sale con 0: no cuenta como fallo y
 queda listada al final.
 
---paralelo N corre N pruebas a la vez, las largas primero y cada proceso con su carpeta de datos de usuario
-(user://: guardados, ajustes.cfg, ritmo.csv). La que falla acompañada se repite una vez sola al final: si
-pasa queda como «inestable bajo carga» (no cuenta como fallo; su primer registro queda en
-<nombre>.paralelo.log). Las de SOLAS no se reparten. Sin la opción (N = 1) corren de a una, en orden
-alfabético y sobre la carpeta de datos de siempre.
+--paralelo N (por ejemplo --paralelo 6) corre N pruebas a la vez, las largas primero y cada proceso con su
+carpeta de datos de usuario (user://: guardados, ajustes.cfg, ritmo.csv). La que falla acompañada se repite
+una vez sola al final: si pasa queda como «inestable bajo carga» (no cuenta como fallo; su primer registro
+queda en <nombre>.paralelo.log). Las de SOLAS no se reparten. Sin la opción (N = 1) corren de a una, en
+orden alfabético y sobre la carpeta de datos de siempre. En los dos casos, si a juego/.godot/imported le
+falta algo o una fuente cambió, importa una sola vez antes de empezar.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -37,10 +34,18 @@ PENDIENTE = re.compile(r"^(?:WARNING: )?PENDIENTE\b[ :|]*(.*)", re.MULTILINE)
 # Va acá la que necesita ventana o la que queda «inestable bajo carga» más de una vez.
 SOLAS = {}
 
-# Segundos de cada prueba sola, para repartir las largas primero en una copia recién bajada. Lo que mide
-# cada corrida en paralelo (juego/.godot/verificar_demo.json, se escribe solo) pisa esta tabla, y la que
-# no figura en ninguna de las dos va primera.
-SEGUNDOS = {}
+# Segundos de las que pasan de CORTA corriendo solas (Mac M4 Pro, 3.0 y 4.0), para repartir las largas
+# primero en una copia recién bajada. Lo que mide cada corrida en paralelo pisa esta tabla (queda en
+# juego/.godot/verificar_demo.json, se escribe solo). La que no figura en ninguna de las dos se toma por
+# CORTA: una prueba nueva sale después de las largas conocidas y antes que el resto.
+CORTA = 4
+SEGUNDOS = {
+    "prueba_despistado": 65, "prueba_desvio_dev": 23, "prueba_desvio_continuidad": 18, "prueba_dias_recorrido": 18,
+    "prueba_desvio": 15, "prueba_trabas": 15, "prueba_dias_guardado": 14, "prueba_mate": 13, "prueba_perro": 13,
+    "prueba_desvio_firma": 8, "prueba_objetos": 8, "prueba_desvio_entrada": 7, "prueba_personas": 7,
+    "prueba_afueras": 7, "prueba_desvio_cobro": 6, "prueba_coplanares": 6, "prueba_rutinas": 5,
+    "prueba_desvio_retiro": 5, "prueba_desvio_indicios": 5, "prueba_desvio_asedio": 5,
+}
 
 
 def casos():
@@ -53,7 +58,7 @@ def casos():
 
 
 def importacion_vencida():
-    """Qué le falta a juego/.godot/imported: un destino que no está o una fuente que cambió después de importarla."""
+    """Qué le falta a juego/.godot/imported: un destino que no está o una fuente que cambió desde que se importó."""
     for ficha in JUEGO.rglob("*.import"):
         if ".godot" in ficha.parts:
             continue
@@ -72,7 +77,7 @@ def importacion_vencida():
 
 
 def importar(godot, carpeta):
-    """Una sola importación antes de repartir: el juego no importa al arrancar y dos Godot no deben hacerlo a la vez."""
+    """Una sola importación antes de repartir: el juego no importa al arrancar y dos Godot no pueden hacerlo juntos."""
     motivo = importacion_vencida()
     if not motivo:
         return
@@ -90,9 +95,6 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--solo", nargs="+", choices=pruebas)
     cli.add_argument("--salida", type=Path)
-    cli.add_argument("--campana", choices=["desvio", "dias"],
-                     help="la campaña que corre mientras conviven los dos directores (turno.gd); "
-                          "las pruebas de una trama fijan la suya con la marca tn_campana")
     cli.add_argument("--paralelo", type=int, default=1, metavar="N",
                      help="pruebas a la vez, cada una con su carpeta de datos de usuario (1: de a una, como siempre)")
     args = cli.parse_args()
@@ -104,10 +106,6 @@ def main():
     godot = os.getenv("GODOT") or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
     base = [godot, "--path", str(RAIZ / "juego"), "--headless", "--fixed-fps", "30"]
     importar(godot, carpeta)
-    entorno = dict(os.environ)
-    if args.campana:
-        entorno["MADRUGADA_CAMPANA"] = args.campana
-        print("Campaña:", args.campana, flush=True)
     fallos = []
     inestables = []
     lentas = []
@@ -117,17 +115,17 @@ def main():
 
     def correr(nombre, datos=None):
         """Corre una prueba. Con `datos`, user:// queda en esa carpeta, que se borra al terminar."""
-        propio = entorno
+        entorno = None
         if datos:
             datos.mkdir(parents=True, exist_ok=True)
             # Godot arma user:// con HOME en macOS, con XDG_DATA_HOME (o HOME) en Linux y con APPDATA en Windows.
             aparte = {"APPDATA": str(datos)} if os.name == "nt" else {"HOME": str(datos), "XDG_DATA_HOME": str(datos)}
-            propio = dict(entorno, **aparte)
+            entorno = dict(os.environ, **aparte)
         log = carpeta / (nombre + ".log")
         antes = time.monotonic()
         with log.open("w", encoding="utf-8") as archivo:
             try:
-                r = subprocess.run(base + pruebas[nombre], cwd=RAIZ, timeout=TOPE, env=propio,
+                r = subprocess.run(base + pruebas[nombre], cwd=RAIZ, timeout=TOPE, env=entorno,
                                    stdout=archivo, stderr=subprocess.STDOUT)
                 codigo = r.returncode
             except subprocess.TimeoutExpired:
@@ -166,7 +164,7 @@ def main():
         except (OSError, ValueError):
             medidas = {}
         juntas = sorted((n for n in elegidas if n not in SOLAS),
-                        key=lambda n: -medidas.get(n, SEGUNDOS.get(n, TOPE)))
+                        key=lambda n: -medidas.get(n, SEGUNDOS.get(n, CORTA)))
         solas = [n for n in elegidas if n in SOLAS]
         repetir = []
         print("%d pruebas de a %d, las largas primero%s. Datos de usuario de cada proceso en %s"
