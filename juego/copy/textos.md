@@ -68,6 +68,10 @@ Doña Irma viene para el shop.
 `jueves.detalle.irma`
 Doña Irma te espera en el salón, al lado de la caja.
 
+`jueves.nico_calla`
+> La única respuesta de las líneas que Nico escucha sin contestar: doña Irma, Sergio por teléfono, la tele.
+…
+
 `jueves.irma_pregunto`
 > Doña Irma, que vino a comprar pan lactal. Sergio está en la caja y oye. Susto real: lo cuenta un tercero.
 Nico. Hoy a la mañana anduvo un muchacho por lo de la Elvira, preguntando por el chico nuevo de la YPN.

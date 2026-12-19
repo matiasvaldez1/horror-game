@@ -878,7 +878,6 @@ func _pilar(baja: bool):
 	if int(d.datos.get("acecho", {}).get("pilar", 0)) == 1:
 		j.acecho.retirar("pilar")
 	if d.fase == "jue_corte" and d.datos.get("jue_generador", "") == "":
-		_candado_visto()
 		_arranco("sin")
 	d.guardar()
 	if j.get("musica"):
@@ -1136,20 +1135,25 @@ func _seguir(sigue: String, lineas: Array):
 	j.hud.aviso(d.meta(), 5.0, 1 if lineas.is_empty() else 0)
 
 
+## Lo que Nico contesta cuando escucha y no dice nada: toda línea lleva al menos una respuesta.
+func _calla() -> Array:
+	return [Copy.t("jueves.nico_calla")]
+
+
 func _decir_sergio(nodo: String, linea: String, opciones: Array = []):
-	d.hablar(nodo, "sergio", linea, opciones)
+	d.hablar(nodo, "sergio", linea, opciones if not opciones.is_empty() else _calla())
 
 
 ## Doña Irma, con su nombre (el director sólo sabe presentar a Sergio y a Nico).
 func _decir_irma(nodo: String, linea: String):
 	d.habladas += 1
-	d.h.hablar("d/" + nodo, Copy.t("fondo.irma.nombre"), linea, [], IRMA)
+	d.h.hablar("d/" + nodo, Copy.t("fondo.irma.nombre"), linea, _calla(), IRMA)
 
 
 ## Sergio por el Nokio: se lo oye, no se lo ve.
 func _decir_nokio(nodo: String, linea: String):
 	d.habladas += 1
-	d.h.hablar("d/" + nodo, Copy.t("personas.nombre.sergio"), linea, [], "")
+	d.h.hablar("d/" + nodo, Copy.t("personas.nombre.sergio"), linea, _calla(), "")
 	j.ui.set("_voz", "diego")
 
 
@@ -1157,7 +1161,7 @@ func _decir_nokio(nodo: String, linea: String):
 func _decir_tele(nodo: String, linea: String, madre: bool):
 	d.habladas += 1
 	var nombre := Copy.t("jueves.tele_nombre_madre") if madre else Copy.t("jueves.tele_nombre")
-	d.h.hablar("d/" + nodo, nombre, linea, [], "")
+	d.h.hablar("d/" + nodo, nombre, linea, _calla(), "")
 	j.ui.set("_voz", "mariana" if madre else "ruben")
 
 
