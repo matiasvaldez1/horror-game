@@ -363,7 +363,10 @@ velo le saca a la imagen (oclusión, mugre, bruma y fondo) y `--aire propiedad=v
 del aire en esa corrida (`fuerza_oclusion`, `fuerza_mugre`, `fuerza_bruma`, `fuerza_contraluz`), para comparar.
 
 Las horas de las vistas son filas del panel de «Ahora no»: la noche del martes en la caja, el atardecer del
-miércoles y la tarde del martes. @@CAPTURAS@@
+miércoles y la tarde del martes. Las capturas del repo
+(`capturas/4.0/aspecto/`: los tres looks, el antes, la ficha de Ajustes, las láminas y, en `revision/`, tres
+del velo solo y dos de Baja) se volvieron a sacar el 19/12/2026 sobre la 4.0, con la oclusión nueva y el
+fondo a la mitad.
 
 ## Lo que se probó y no quedó
 
