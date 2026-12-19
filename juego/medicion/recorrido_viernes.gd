@@ -3,7 +3,7 @@ extends SceneTree
 ## juega entero con entrada real (las teclas llegan por Input.parse_input_event; camina manteniendo la tecla
 ## de avanzar y apunta la mirada a lo que va a usar), sacando capturas en cada beat.
 ## Desde la raíz:
-## "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/recorrido_viernes.gd -- --salida /tmp/viernes
+## "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/recorrido_viernes.gd -- --salida /tmp/viernes [--calidad Alta|Baja]
 ## Opciones: --ritmo 4 (corre el reloj del juego cuatro veces más rápido: la duración que informa es la de
 ## juego), --perfil enfrenta | evade | mixto (lo decidido hasta el jueves; con «evade» el sobre trae cinco copias).
 ## No reemplaza a una persona: no se pierde, no duda y no lee. Lo que no pudo hacer caminando o mirando
@@ -28,6 +28,7 @@ const CAMINA_LISTA := 12.0
 var salida := "/tmp/viernes"
 var ritmo := 1.0
 var perfil := "mixto"
+var calidad := ""
 var j
 var d
 var fotos := 0
@@ -51,6 +52,8 @@ func _initialize():
 				ritmo = maxf(1.0, float(args[i + 1]))
 			"--perfil":
 				perfil = args[i + 1]
+			"--calidad":
+				calidad = args[i + 1]
 	DirAccess.make_dir_recursive_absolute(salida)
 	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(clave, "user://recorrido_viernes_%d_%s.tmp" % [OS.get_process_id(), clave])
@@ -205,6 +208,8 @@ func ejecutar():
 		await process_frame
 	d = j.desvio
 	j.poner_pausa(false)
+	if calidad != "":
+		j.ajustes.calidad(calidad)
 	await d.empezar(false, true)
 	d.seguir()
 	var fila := 0
