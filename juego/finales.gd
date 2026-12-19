@@ -1023,6 +1023,13 @@ func _cerrar():
 	p.foco.hide()
 	p.recoger_foco()
 	d.terminar(cual)
+	pantalla(cual)
+	d.cartel = 0.0
+	j.historia.cursor(true)
+
+
+## La pantalla del final `cual`, con la línea de ayuda fuera de la ficción, chica, al pie.
+func pantalla(cual: String):
 	if cual == "huida":
 		j.ui.final(
 			Copy.t("final.h_nombre"), Copy.t("final.h_frase"), [Copy.t("final.volver_titulo"), Copy.t("final.salir")]
@@ -1031,10 +1038,7 @@ func _cerrar():
 		j.ui.final(
 			Copy.t("final.e_nombre"), Copy.t("final.e_frase"), [Copy.t("final.volver_titulo"), Copy.t("final.salir")]
 		)
-	# Fuera de la ficción: la línea de ayuda, chica, al pie.
-	j.hud.pie_de_ayuda(j.ui.base, 76.0, 600.0, 1000.0)
-	d.cartel = 0.0
-	j.historia.cursor(true)
+	j.ui.despejar_pie(j.hud.pie_de_ayuda(j.ui.base, 76.0, 600.0, 1000.0))
 
 
 ## El panel y las pruebas: pasa lo que queda del paso en curso sin esperar. La elección no se pasa.

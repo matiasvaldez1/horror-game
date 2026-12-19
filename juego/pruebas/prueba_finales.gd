@@ -409,6 +409,23 @@ func cierre(rotulo: String, nombre: String, frase: String):
 		textos.append(l.text)
 	ver(nombre in textos and frase in textos, rotulo + ": el nombre del final y su frase")
 	ver(Copy.t("ayuda.linea") in textos, rotulo + ": la línea de ayuda, fuera de la ficción")
+	# Con cada letra de Ajustes, la línea de ayuda no pisa el pie de la versión.
+	var antes: float = j.hud.escala
+	for letra in j.hud.ESCALAS:
+		j.hud.escala = j.hud.ESCALAS[letra]
+		f.pantalla(d.final)
+		var pie: Label = j.ui.base.get_node_or_null("PieVersion")
+		var ayuda: Label = null
+		for l in j.ui.base.find_children("*", "Label", true, false):
+			if l.text == Copy.t("ayuda.linea"):
+				ayuda = l
+		var arriba: float = ayuda.position.y + ayuda.size.y - ayuda.get_line_count() * ayuda.get_line_height()
+		ver(
+			pie != null and pie.position.y + pie.size.y <= arriba and pie.position.y > 560.0,
+			"%s, letra %s: la ayuda (%d renglones) no pisa el pie" % [rotulo, letra, ayuda.get_line_count()]
+		)
+	j.hud.escala = antes
+	f.pantalla(d.final)
 	ver(
 		j.ui.opciones == [Copy.t("final.volver_titulo"), Copy.t("final.salir")],
 		rotulo + ": sin agradecimiento: volver o salir"

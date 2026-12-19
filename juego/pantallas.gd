@@ -964,7 +964,7 @@ func final(nombre: String, frase: String, lista: Array):
 	)
 	carpeta.name = "CarpetaDatos"
 	carpeta.set_meta(&"ruta", Marca.carpeta_datos())
-	rotulo(
+	var pie := rotulo(
 		Copy.t("final.pie", {"version": ProjectSettings.get_setting("application/config/version")}),
 		0,
 		596,
@@ -974,6 +974,17 @@ func final(nombre: String, frase: String, lista: Array):
 		Estilo.TENUE,
 		true
 	)
+	pie.name = "PieVersion"
+
+
+## La línea de ayuda va abajo de todo. Con la letra grande ocupa dos renglones: el pie de la versión sube lo
+## que haga falta para no pisarla.
+func despejar_pie(ayuda: Label):
+	var pie := base.get_node_or_null("PieVersion") as Control
+	if pie == null:
+		return
+	var arriba := ayuda.position.y + ayuda.size.y - ayuda.get_line_count() * ayuda.get_line_height() - 4.0
+	pie.position.y = minf(pie.position.y, arriba - pie.size.y)
 
 
 func entrada(e: InputEvent):
