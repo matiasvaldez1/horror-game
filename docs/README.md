@@ -35,6 +35,7 @@ Seguí la [guía de exportación desde Windows o macOS](windows/Desarrollo.md#re
 - [Pruebas de «Ahora no»](Pruebas.md) **(spoilers)**
 - 4.0: [guion](diseno/CINCO-DIAS.md) y [plan técnico](diseno/CINCO-DIAS-TECNICO.md) **(spoilers)** · [juego limpio, clave por clave](auditorias/4.0/JUEGO-LIMPIO.md) **(spoilers)** · [línea de base de rendimiento y costo de las linternas](auditorias/4.0/BASE.md) · [optimización: dónde se va el cuadro, antes y después](auditorias/4.0/RENDIMIENTO.md) · [persecución en gris, prototipo y veredicto](auditorias/4.0/GRIS.md) **(spoilers)** · [pendientes y correcciones de la revisión](auditorias/4.0/PENDIENTES.md) **(spoilers)** · mediciones del cierre: [Alta](auditorias/4.0/cierre_alta.csv), [Baja](auditorias/4.0/cierre_baja.csv), tirones en [Alta](auditorias/4.0/cierre_tirones_alta.csv) y en [Baja](auditorias/4.0/cierre_tirones_baja.csv); después de las correcciones: [Alta](auditorias/4.0/correcciones_alta.csv), [Baja](auditorias/4.0/correcciones_baja.csv)
 - [Capa de aspecto: looks, costo y ganchos](diseno/ASPECTO-4.0.md)
+- 4.1: [relieve, arroyo y paseos: el plano antes de la maqueta en gris](diseno/RELIEVE-4.1.md) **(spoilers)**; sus cuentas salen de `python3 herramientas/relieve_croquis.py`
 
 ## Sonidos de la 2.8
 
