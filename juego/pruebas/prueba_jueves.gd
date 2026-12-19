@@ -230,9 +230,9 @@ func corte():
 		dijo("jueves.nico_bolsillo") and dijo("jueves.nico_borrador"),
 		"«Se desbloqueó en el bolsillo» y «Eso lo escribí yo»"
 	)
-	# La segunda vez el aparato sale en el menú y el borrador ya no se mueve.
+	# La segunda vez el aparato sale en reposo y el borrador ya no se mueve.
 	tecla(KEY_C)
-	ver(j.lectura == "sms" and j.celular.modo == "menu", "después sale en el menú: " + j.celular.modo)
+	ver(j.lectura == "sms" and j.celular.modo == "reposo", "después sale en reposo: " + j.celular.modo)
 	j.celular.presentar("", "borradores")
 	ver(j.celular.borrador == base and not j.celular.animar_borrador(), "el cursor se mueve una sola vez")
 	for n in 60:

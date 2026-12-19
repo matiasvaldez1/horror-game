@@ -487,6 +487,9 @@ func probar():
 	c._process(.02)
 	ver(c.abierto and c.foco_prendido(), "abierto con el mundo andando, es una luz")
 	ver(c.luz.visible and c.luz.spot_range < 5.0 and not c.luz.shadow_enabled, "de noche y afuera alumbra apenas")
+	# El cuerpo mira la luz del lugar dos veces por segundo.
+	for n in 3:
+		c._process(.2)
 	ver(is_equal_approx(c.nokio.ambiente, c.luz_del_lugar()) and c.nokio.ambiente < .2, "el aparato se ve a oscuras")
 	c.nokio.lcd.fijar_luz(1.0, 5.0)
 	c._process(.02)

@@ -201,10 +201,11 @@ func _entrar(id: String, en_tanda := false):
 	llego.emit(id)
 
 
-## Al prender el aparato: lo que la red tenía guardado queda en la cola, en el orden de la tabla.
+## Al prender el aparato: lo que la red tenía guardado queda en la cola, en el orden de la tabla. Lo que
+## va a otra carpeta (los del final) no es de la red: lo abre su dueño.
 func prender():
 	for f in tabla:
-		if f[1] < 0 and estado(f[0]) == "" and f[0] not in _espera():
+		if f[1] < 0 and f[6] == "" and estado(f[0]) == "" and f[0] not in _espera():
 			_espera().append(f[0])
 
 

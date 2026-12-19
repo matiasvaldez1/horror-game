@@ -1304,16 +1304,21 @@ func cierre() -> Array:
 ## Cada clave se escribe como la escribe su dueño al jugar (con punto o entre corchetes): el guardado
 ## distingue una de otra, y saltar al mismo punto tiene que dar los mismos datos que jugarlo.
 func _base(dd: Dictionary) -> bool:
-	if not dd.get("nokio_prendido", false):
-		# El martes a las 19:10 Sergio pide el número: el jueves el Nokio está prendido siempre.
-		dd.nokio_prendido = true
-		dd.nokio_prendio = "guion"
 	if not dd.get("sms") is Dictionary:
 		dd.sms = {}
 	if not dd.get("sms_envio") is Dictionary:
 		dd.sms_envio = {}
 	if not dd.get("sms_espera") is Array:
 		dd.sms_espera = []
+	if not dd.get("nokio_prendido", false):
+		# El martes a las 19:10 Sergio pide el número: el jueves el Nokio está prendido siempre. Lo que
+		# esperaba con el aparato apagado ya entró.
+		dd.nokio_prendido = true
+		dd.nokio_prendio = "guion"
+		for id in dd.sms_espera:
+			if not dd.sms.has(id):
+				dd.sms[id] = "nuevo"
+		dd.sms_espera.clear()
 	if dd.get("jue_empezo", false):
 		return false
 	dd.jue_empezo = true

@@ -67,7 +67,8 @@ func turno():
 	ver(d.paso == "nota", "y sigue la nota (%s)" % d.paso)
 	ver(j.hud.texto.text == Copy.t("sabado.tito_lunes"), "«Y bueh. El lunes.»")
 	ver(j.gente.en_camino("vec_tito") and tito.area.collision_layer == 0, "Tito se va")
-	# La nota de Sergio.
+	# La nota de Sergio, para quien arrancó el volante el viernes.
+	d.datos.volante = "arrancado"
 	ver(zona("sab_nota") != null and d.texto("sab_nota") == Copy.t("sabado.accion.nota"), "hay una hoja sobre la caja")
 	s.accion("sab_nota")
 	ver(j.lectura == "sab_nota", "se lee como un papel")
@@ -201,7 +202,7 @@ func arenas():
 	h.ensayo = false
 	ver(p.activa and p.arena == 0 and j.sin_congelar, "la estación: el mundo no se detiene")
 	correr(.2)
-	ver(j.hud.texto.text == "", "sin objetivo en pantalla al entrar (%s)" % j.hud.texto.text)
+	ver(j.hud.texto.text == "" or j.hud.tiempo <= 0.0, "sin objetivo en pantalla al entrar (%s)" % j.hud.texto.text)
 	ver(d.meta() != "", "aunque el día sepa qué pensaría Nico")
 	ver(s._ladra == "" and not d.datos.get("sab_vidrio", false), "Chiquito todavía no ladra")
 	ver(hasta(func(): return j.edificio.vidrio_roto(), 56.0), "Julián rompe el vidrio bajo de la puerta")

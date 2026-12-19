@@ -245,6 +245,11 @@ func copias() -> Array:
 
 func fase(id: String, _retoma: bool):
 	_conectar()
+	# Al llegar guarda la mochila en su armario, como cada tarde: de ahí la saca para irse a pie.
+	if not d.datos.get("vie_empezo", false):
+		d.datos["vie_empezo"] = true
+		d.datos["nico_mochila_abierta"] = false
+		j.cosas_nico.mochila_en("armario")
 	# Chiquito, atado enfrente desde la tarde: doña Irma lo cuenta a las siete.
 	if j.perro.tarea != "atado":
 		j.perro.atado(d.vida.rutinas.IRMA_ATADERO)
@@ -1219,6 +1224,9 @@ func saltar(id: String, hasta: String, banderas: Dictionary):
 		if not sigue:
 			break
 	var datos: Dictionary = d.datos
+	datos["vie_empezo"] = true
+	datos["nico_mochila"] = "armario"
+	datos["nico_mochila_abierta"] = false
 	if pasados.has("sms"):
 		if not datos.get("nokio_prendido", false):
 			datos.nokio_prendido = true
