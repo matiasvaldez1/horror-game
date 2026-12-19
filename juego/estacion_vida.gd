@@ -4,12 +4,13 @@ extends Node3D
 ## con su mesa de cemento y su banco en el patio del este, la parra entre el shop y el baño con el sillón,
 ## el bebedero y la manguera, malvones en la jardinera del muro ciego y en latas, cubiertas pintadas de
 ## blanco y un aguaribay junto al alambrado, la madreselva del cerco, una santa rita en la pared del
-## oeste, yuyos en los bordes del hormigón, hojas que caen y torcazas en el cable.
+## baño, yuyos en los bordes del hormigón, hojas que caen y torcazas en el cable.
 ##
-## Costo: todo lo sólido son cinco mallas con color por vértice (el mismo programa de las «Fundidas»), las
-## copas una malla más (la única que proyecta sombra) y todo lo que es hoja, flor o yuyo, cartas de un solo
-## material en un MultiMesh por sector. Sin luces. Nada cuelga de las raíces que funde
-## turno._fundir_quietos(): las piezas ya nacen juntas.
+## Costo: todo lo sólido son seis mallas con color por vértice (el mismo programa de las «Fundidas»: los
+## dos árboles y una por zona), cuatro de manchas de apoyo y una que no se ve y es la única que proyecta
+## sombra (la moteada de las copas). Todo lo que es hoja, flor o yuyo son cartas de un solo material, en
+## un MultiMesh por sector. Sin luces. Ninguna malla queda al alcance del foco de la caja. Nada cuelga de las raíces que funde turno._fundir_quietos(): las piezas ya nacen
+## juntas. Medido: entre 10 y 22 llamadas de dibujo más por vista en Alta (docs/auditorias/4.1).
 ##
 ##   montar(juego)        arma todo (con `-- --sin-vida` o TN_SIN_VIDA=1 no arma nada: el playón de antes)
 ##   accion(id)           el bebedero y la manguera (el banco y el sillón son asientos de descanso.gd)
@@ -45,10 +46,11 @@ const CANILLA := Vector3(7.9, 0, -.07)
 ## nada: ahí se para la gente) y una lata a la vuelta de la esquina, contra la pared del oeste.
 const JARDINERA := Rect2(-4.97, -4.42, .72, .3)
 const LATA := Vector3(-5.23, 0, -3.7)
-## La pared del oeste: la santa rita (de qué Z a qué Z) y el bicicletero, al sur del teléfono.
-const SANTA_RITA := Vector2(.95, 4.7)
-const BICICLETERO := Vector3(-5.5, 0, -.2)
-const PARED_OESTE := -5.07
+## La pared del baño que da al playón: la santa rita (de qué X a qué X) y, debajo, el bicicletero. Ahí
+## no la alcanza el foco de la caja: una luz con sombra que toca una malla es otra pasada de esa malla.
+const SANTA_RITA := Vector2(9.1, 11.9)
+const BICICLETERO := Vector3(11.15, 0, -4.5)
+const PARED_BANO := -4.07
 
 # --- Los pájaros ---
 ## Torcazas: dónde se posan. La primera percha de cada bandada es la suya; las otras, adonde se van.
@@ -109,7 +111,7 @@ var cuerpo := StaticBody3D.new()
 ## Las mallas por zona y los MultiMesh de cartas por sector, con nombre: nadie más las toca.
 var mallas := {}
 var verdes := {}
-## Lo que no se ve desde el fondo (lo tapa el edificio): la vereda, el rincón, la entrada y el oeste.
+## Lo que no se ve desde el fondo (lo tapa el edificio): la vereda, el rincón y la entrada.
 var norte := Node3D.new()
 var patio := Node3D.new()
 var _lotes := {}
@@ -132,6 +134,9 @@ var _t := 0.0
 var _reloj := 0.0
 var _densidad := 1.0
 var _alcance := 1.0
+## Las muestras de sus materiales bajo cada combinación de luces: sólo se dibujan detrás de una carga.
+var _muestras := Node3D.new()
+var _cargando := false
 ## Para la prueba: cuántas veces se volaron.
 var vuelos := 0
 
@@ -165,11 +170,12 @@ func montar(juego) -> void:
 	_entrada()
 	_rincon()
 	_vereda()
-	_oeste()
+	_bano()
 	_yuyos()
 	_cerrar()
 	_hojas_que_caen()
 	_pajaros()
+	_armar_muestras()
 	# Lo nuevo se dibuja con cada ánimo de luz detrás de la carga (cercania.gd): el patio y el rincón.
 	j.cercania.mirador("vida_patio", Vector3(12.9, 1.6, -6.2), Vector3(15.6, 2.2, 2.0), "afuera")
 	j.cercania.mirador("vida_rincon", Vector3(7.6, 1.6, -7.6), Vector3(7.5, 1.7, -1.5), "afuera")
@@ -427,12 +433,10 @@ func _bola(lote: String, c: Vector3, radios: Vector3, color: String, base := Bas
 
 ## La mancha de apoyo en el piso, debajo de algo: `fuerza` de 0 a 1. Van en una malla por zona, así cada
 ## una se recorta sola y ninguna queda al alcance del foco de la caja (una luz con sombra que toca una
-## malla es otra pasada de esa malla). Las de la pared del oeste, que sí lo están, no se dibujan.
+## malla es otra pasada de esa malla).
 func _apoyo(c: Vector3, tam: Vector2, fuerza := .5, yaw := 0.0) -> void:
 	var zona := "rincon"
 	if c.x < -3.0:
-		if c.z > -3.4:
-			return
 		zona = "vereda"
 	elif c.x > 12.3:
 		zona = "patio" if c.z > -4.2 else "entrada"
@@ -527,8 +531,9 @@ func _planta(
 # --- El árbol ---
 
 
-## Un árbol de copa redonda: el tronco encalado, las ramas y las bolas de la copa (van a la malla de las
-## copas, la única que proyecta sombra) y, encima, las cartas. `bolas`: [centro, radios] desde el pie.
+## Un árbol de copa redonda: el tronco encalado, las ramas y las bolas de la copa (todo a la malla de los
+## árboles), su sombra moteada (la malla que no se ve) y, encima, las cartas. `bolas`: [centro, radios]
+## desde el pie.
 func _arbol(sector: String, pie: Vector3, tronco: Vector3, grueso: float, bolas: Array, opciones: Dictionary) -> void:
 	var lote := "arboles"
 	var horqueta := pie + tronco
@@ -1075,35 +1080,36 @@ func _vereda() -> void:
 		)
 
 
-# --- La pared del oeste ---
+# --- La pared del baño ---
 
 
-func _oeste() -> void:
-	# La santa rita: el tronco sube pegado a la pared, atado a tres alambres, y rebalsa hacia el techo.
-	var x := PARED_OESTE - .07
-	var pie := Vector3(x - .08, 0, SANTA_RITA.y - .35)
-	_tubo("oeste", pie, pie + Vector3(.02, 1.1, -.25), .045, .035, "#5b4a35", 5, false)
-	_tubo("oeste", pie + Vector3(.02, 1.1, -.25), pie + Vector3(0, 2.3, -.9), .035, .025, "#5b4a35", 5, false)
-	_tubo("oeste", pie + Vector3(0, 2.3, -.9), pie + Vector3(.02, 2.9, -2.4), .025, .018, "#5b4a35", 5, false)
+func _bano() -> void:
+	# La santa rita: nace en la esquina del baño que da al rincón, sube pegada a la pared del norte atada
+	# a tres alambres y corre por arriba de la rejilla hasta la otra punta, rebalsando hacia el techo.
+	var cara := PARED_BANO - .07
+	var pie := Vector3(SANTA_RITA.x + .2, 0, cara - .08)
+	_tubo("rincon", pie, pie + Vector3(.2, 1.1, .02), .045, .035, "#5b4a35", 5, false)
+	_tubo("rincon", pie + Vector3(.2, 1.1, .02), pie + Vector3(.5, 2.3, 0), .035, .025, "#5b4a35", 5, false)
+	_tubo("rincon", pie + Vector3(.5, 2.3, 0), pie + Vector3(2.2, 2.95, .02), .025, .018, "#5b4a35", 5, false)
 	for y in [1.0, 1.9, 2.8]:
-		_tramo("oeste", Vector3(x - .03, y, SANTA_RITA.x), Vector3(x - .03, y, SANTA_RITA.y), .01, ALAMBRE)
+		_tramo("rincon", Vector3(SANTA_RITA.x, y, cara - .03), Vector3(SANTA_RITA.y, y, cara - .03), .01, ALAMBRE)
 	var largo := SANTA_RITA.y - SANTA_RITA.x
-	for i in 220:
+	for i in 230:
 		var f := azar.randf()
-		var z := SANTA_RITA.x + largo * f
-		# Baja al pie donde nace, se abre arriba y es más gorda en el medio.
-		var piso := lerpf(1.9, .35, smoothstep(.55, 1.0, f))
-		var y := azar.randf_range(piso, 3.55)
-		var gordo := .16 + .3 * sin(clampf((y - piso) / (3.6 - piso), 0.0, 1.0) * PI)
-		var p := Vector3(x - azar.randf_range(.03, gordo), y, z)
+		var x := SANTA_RITA.x + largo * f
+		# Una columna desde el piso en la punta donde nace y, de ahí, una banda arriba hasta la otra punta.
+		var piso := lerpf(.35, 2.45, smoothstep(.3, .5, f))
+		var y := azar.randf_range(piso, 3.62)
+		var gordo := .14 + .3 * sin(clampf((y - piso) / (3.7 - piso), 0.0, 1.0) * PI)
+		var p := Vector3(x, y, cara - azar.randf_range(.03, gordo))
 		var lado := azar.randf_range(.42, .66)
 		if i % 5 < 2:
 			_carta(
-				"oeste",
+				"rincon",
 				ENREDADERA,
 				p,
 				Vector2(lado, lado),
-				_giro_hacia(Vector3(-1, .2, 0), .7),
+				_giro_hacia(Vector3(0, .2, -1), .7),
 				_tono(VERDES, .12),
 				.4,
 				false,
@@ -1111,43 +1117,32 @@ func _oeste() -> void:
 			)
 		else:
 			# Las brácteas magenta, que son lo que se ve de lejos.
-			p.x -= .05
+			p.z -= .05
 			_carta(
-				"oeste",
+				"rincon",
 				FLOR,
 				p,
 				Vector2(lado * .8, lado * .8),
-				_giro_hacia(Vector3(-1, .35, 0), .8),
+				_giro_hacia(Vector3(0, .35, -1), .8),
 				_tono(MAGENTAS, .1),
 				.45,
 				false,
 				i % 3 * .3
 			)
-	piezas.append(["santa_rita", AABB(Vector3(x - .55, .3, SANTA_RITA.x - .2), Vector3(.6, 3.5, largo + .4)), false])
-	_apoyo(Vector3(x - .2, 0, SANTA_RITA.y - .8), Vector2(.9, 2.6), .3)
-	# El bicicletero: tres horquillas de caño amarillo, descascarado.
+	piezas.append(["santa_rita", AABB(Vector3(SANTA_RITA.x - .2, .3, cara - .55), Vector3(largo + .4, 3.5, .6)), false])
+	_apoyo(Vector3(SANTA_RITA.x + .6, 0, cara - .2), Vector2(1.9, .9), .3)
+	# El bicicletero, debajo de la santa rita: tres horquillas de caño amarillo, descascarado.
 	var c := BICICLETERO
 	for k in 3:
-		var z := c.z - .6 + k * .6
-		_tramo("oeste", Vector3(c.x - .22, 0, z), Vector3(c.x - .22, .72, z), .035, "#c9a52c")
-		_tramo("oeste", Vector3(c.x + .22, 0, z), Vector3(c.x + .22, .72, z), .035, "#c9a52c")
+		var x := c.x - .6 + k * .6
+		_tramo("rincon", Vector3(x, 0, c.z - .22), Vector3(x, .72, c.z - .22), .035, "#c9a52c")
+		_tramo("rincon", Vector3(x, 0, c.z + .22), Vector3(x, .72, c.z + .22), .035, "#c9a52c")
 		_tramo(
-			"oeste", Vector3(c.x - .22, .72, z), Vector3(c.x + .22, .72, z), .035, "#b8962a" if k != 1 else "#8a7a3a"
+			"rincon", Vector3(x, .72, c.z - .22), Vector3(x, .72, c.z + .22), .035, "#b8962a" if k != 1 else "#8a7a3a"
 		)
-	_caja("oeste", c + Vector3(0, .015, 0), Vector3(.6, .03, 1.5), CEMENTO_VIEJO)
-	_ocupa("bicicletero", c + Vector3(0, .37, 0), Vector3(.5, .74, 1.3), true)
-	_apoyo(c, Vector2(.9, 1.8), .3)
-	# Una lata al pie de la santa rita.
-	_lata(
-		"oeste",
-		"oeste",
-		Vector3(x - .2, 0, SANTA_RITA.y + .18),
-		.12,
-		.26,
-		"#3d6b4a",
-		["#4f7a3c", "#5a8644"],
-		[MALVONES[1]]
-	)
+	_caja("rincon", c + Vector3(0, .015, 0), Vector3(1.5, .03, .6), CEMENTO_VIEJO)
+	_ocupa("bicicletero", c + Vector3(0, .37, 0), Vector3(1.3, .74, .5), true)
+	_apoyo(c, Vector2(1.8, .9), .3)
 
 
 # --- Los yuyos del borde ---
@@ -1217,10 +1212,8 @@ func _yuyos() -> void:
 		["entrada", Vector2(10.05, -16.95), Vector2(10.75, -16.45), 6, .5],
 		["entrada", Vector2(14.8, -4.25), Vector2(16.15, -4.3), 5, .3],
 		["patio", Vector2(17.72, -1.4), Vector2(17.74, 9.6), 20, .2],
-		["rincon", Vector2(9.2, -4.24), Vector2(11.9, -4.24), 7, .14],
 		["rincon", Vector2(7.25, -.3), Vector2(8.55, -.3), 4, .14],
 		["rincon", Vector2(5.25, -.28), Vector2(5.2, -3.6), 5, .12],
-		["oeste", Vector2(PARED_OESTE - .16, -.9), Vector2(PARED_OESTE - .16, 4.9), 8, .14],
 	]
 	for franja in franjas:
 		var a: Vector2 = franja[1]
@@ -1592,6 +1585,87 @@ func _pintar_aves() -> void:
 			)
 			ala = ala * Transform3D(Basis.from_scale(Vector3(.24, .015, .13)), Vector3(.12 * lado, 0, 0))
 			_multi_aves.set_instance_transform(i * 4 + 2 + k, base * ala)
+
+
+# --- Las muestras: que ningún sombreador se compile en pleno juego ---
+
+
+## En Compatibility un material compila una variante por cada combinación de tipos de luz que tocan la
+## malla donde se dibuja (ninguna, lámpara, foco, las dos, y aparte si proyectan sombra), y otra según
+## haya sol, rayo o niebla. Los miradores de la carga (cercania.gd) dibujan lo que cada uno ve con cada
+## ánimo de luz, pero a lo verde lo alcanzan luces que ningún ánimo trae (el generador, la tele, la
+## linterna desde cualquier lado): la primera vez eran cuadros de 60 a 80 ms. Cinco muestras diminutas de
+## cada material, cada una con su combinación de luces de mentira (sin energía y de centímetros de
+## alcance), van pegadas a la cámara mientras dura una carga: de Empezar, de Continuar o de un día. Así
+## cada ánimo deja compiladas las cinco variantes. Fuera de una carga no existen para nadie.
+func _armar_muestras() -> void:
+	_muestras.name = "muestras"
+	_muestras.visible = false
+	add_child(_muestras)
+	var carta := QuadMesh.new()
+	# Dónde va cada muestra: sin luz, con la lámpara, con el foco, con los dos y con el foco con sombra.
+	# La lámpara (5 cm de alcance, en el origen) toca la segunda y la cuarta; el foco (8 cm, mirando hacia
+	# adelante desde 7 cm atrás y 3 abajo), la tercera y la cuarta.
+	var sitios := [
+		Vector3(.25, 0, 0), Vector3(0, .03, 0), Vector3(0, -.03, .06), Vector3(0, -.03, 0), Vector3(-.25, 0, 0)
+	]
+	for lugar in sitios:
+		var sitio := Node3D.new()
+		sitio.position = lugar
+		_muestras.add_child(sitio)
+		var copias: Array = []
+		for lote in ["vereda", "apoyo_vereda"]:
+			var m := MeshInstance3D.new()
+			m.mesh = mallas[lote].mesh
+			m.material_override = mallas[lote].material_override
+			copias.append(m)
+		# Las cartas, las hojas que caen y las torcazas: una instancia de cada MultiMesh.
+		for fila in [[carta, _mat_verde, true], [_hojas.mesh, null, true], [_multi_aves.mesh, null, false]]:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = fila[2]
+			mm.use_custom_data = fila[2]
+			mm.mesh = fila[0]
+			mm.instance_count = 1
+			var n := MultiMeshInstance3D.new()
+			n.multimesh = mm
+			n.material_override = fila[1]
+			copias.append(n)
+		for copia: GeometryInstance3D in copias:
+			copia.scale = Vector3.ONE * .0004
+			copia.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			copia.extra_cull_margin = 1.0
+			sitio.add_child(copia)
+	# Una sola lámpara: el tope de luces omni del mundo es corto (luces.TOPE_GLOBAL). Con sombra sólo el
+	# foco: ninguna malla de lo verde queda al alcance de una lámpara que proyecte.
+	var lampara := OmniLight3D.new()
+	lampara.omni_range = .05
+	var foco := SpotLight3D.new()
+	foco.spot_range = .08
+	foco.spot_angle = 20.0
+	foco.position = Vector3(0, -.03, .07)
+	var con_sombra := SpotLight3D.new()
+	con_sombra.spot_range = .08
+	con_sombra.spot_angle = 20.0
+	con_sombra.position = Vector3(-.25, 0, .05)
+	con_sombra.shadow_enabled = true
+	for l: Light3D in [lampara, foco, con_sombra]:
+		l.light_energy = 0.0
+		_muestras.add_child(l)
+	# La carga deja sin proceso al turno entero: las muestras siguen a la cámara con la señal del árbol.
+	get_tree().process_frame.connect(_seguir_carga)
+	tree_exiting.connect(func(): get_tree().process_frame.disconnect(_seguir_carga))
+
+
+func _seguir_carga() -> void:
+	var cargando: bool = j.carga != null or get_tree().get_meta(&"carga_dia", false)
+	if cargando:
+		var cam: Camera3D = j.vista.get_camera_3d()
+		if cam and cam.is_inside_tree():
+			_muestras.global_transform = cam.global_transform.translated_local(Vector3(0, 0, -.4))
+	if cargando != _cargando:
+		_cargando = cargando
+		_muestras.visible = cargando
 
 
 # --- El cuadro ---

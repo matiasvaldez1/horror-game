@@ -27,7 +27,7 @@ const VISTAS := [
 	["patio_sentado", Vector3(13.4, 1.25, 7.6), Vector3(15.6, 2.0, 1.2), "tarde"],
 	["patio_desde_el_auto", Vector3(12.6, 1.6, -1.2), Vector3(15.8, 1.4, 5.5), "tarde,noche"],
 	["vereda", Vector3(-7.4, 1.6, -7.2), Vector3(-2.6, .8, -4.2), "tarde,noche"],
-	["pared_oeste", Vector3(-9.6, 1.6, -3.6), Vector3(-5.2, 1.0, .6), "tarde"],
+	["pared_del_bano", Vector3(9.2, 1.6, -10.0), Vector3(10.7, 1.9, -4.2), "tarde,noche"],
 	["canteros", Vector3(10.5, 1.6, -11.5), Vector3(17.4, .4, -10), "tarde,noche"],
 	["borde_ruta", Vector3(6, 1.6, -15), Vector3(14, .2, -18.4), "tarde"],
 	["desde_el_este", Vector3(31, 1.6, -9), Vector3(10, 2.2, -1), "tarde,noche"],

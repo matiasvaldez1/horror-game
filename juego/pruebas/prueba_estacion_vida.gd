@@ -222,10 +222,16 @@ func _cerrar():
 
 func _estructura():
 	var c: Dictionary = vida.cuenta()
-	ver(vida.find_children("*", "Light3D", true, false).is_empty(), "no suma ninguna luz")
+	# Las únicas luces son las tres de las muestras de la carga: sin energía, de centímetros y ocultas.
+	for l in vida.find_children("*", "Light3D", true, false):
+		ver(vida._muestras.is_ancestor_of(l) and l.light_energy == 0.0, "no suma ninguna luz de verdad: %s" % l.name)
+		ver(not l.is_visible_in_tree(), "y la de las muestras no existe fuera de una carga")
+	ver(not vida._muestras.visible, "las muestras no se dibujan fuera de una carga")
 	var proyectan := 0
 	var visibles := 0
 	for g in vida.find_children("*", "GeometryInstance3D", true, false):
+		if vida._muestras.is_ancestor_of(g):
+			continue
 		ver(not str(g.name).begins_with("@"), "con nombre propio: %s" % g.name)
 		if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			proyectan += 1
@@ -233,9 +239,9 @@ func _estructura():
 		ver(g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s no proyecta sombra" % g.name)
 		visibles += 1
 	ver(proyectan == 1, "una sola malla proyecta sombra (la de las copas): %d" % proyectan)
-	# Seis mallas con color por vértice, cuatro de manchas de apoyo, cinco sectores de cartas, las hojas
+	# Cinco mallas con color por vértice, cuatro de manchas de apoyo, cuatro sectores de cartas, las hojas
 	# que caen y las torcazas: nunca entran todas en un cuadro.
-	ver(visibles <= 18, "pocas cosas que dibujar: %d" % visibles)
+	ver(visibles <= 16, "pocas cosas que dibujar: %d" % visibles)
 	ver(c.cartas_total <= 1400 and c.triangulos <= 9000, "cartas y triángulos acotados: %s" % c)
 	# Nada cuelga de las raíces que funde turno._fundir_quietos(): las mallas siguen vivas y en su lugar.
 	for lote in vida.mallas:
@@ -276,10 +282,15 @@ func _caminos():
 		var constantes: Dictionary = load(ruta).get_script_constant_map()
 		for clave in constantes:
 			juntar(constantes[clave], "%s.%s" % [nombre, clave])
-	# La persecución de la estación: sus nodos de afuera y las aristas que los unen.
-	var arena: Dictionary = Arenas.ARENAS[0]
-	for arista in arena.aristas:
-		tramos_guion.append(["arena." + arista[0], arena.nodos[arista[0]], arena.nodos[arista[1]]])
+	# La persecución: los nodos de cada arena y las aristas que los unen (Julián no sale de su grafo).
+	for arena in Arenas.ARENAS:
+		if not arena.has("nodos") or not arena.has("aristas"):
+			continue
+		for arista in arena.aristas:
+			if arena.nodos.has(arista[0]) and arena.nodos.has(arista[1]):
+				tramos_guion.append(
+					["arena %s.%s" % [arena.id, arista[0]], arena.nodos[arista[0]], arena.nodos[arista[1]]]
+				)
 	ver(puntos_guion.size() > 150 and tramos_guion.size() > 60, "los guiones traen lugares y recorridos")
 	var en_playon := 0
 	for par in puntos_guion:
@@ -333,6 +344,7 @@ func _caminos():
 		[Vector3(6.0, 0, -6.0), Vector3(5.9, 0, -3.0), Vector3(6.1, 0, -1.0)],
 		[Vector3(8.0, 0, -6.0), Vector3(8.05, 0, -3.0), Vector3(8.05, 0, -1.3)],
 		[Vector3(-6.2, 0, -5.4), Vector3(-6.2, 0, 4.6)],
+		[Vector3(8.4, 0, -6.0), Vector3(12.6, 0, -5.6)],
 		[Vector3(-.2, 0, -5.2), Vector3(-6.0, 0, -5.5)],
 	]:
 		for i in camino.size() - 1:

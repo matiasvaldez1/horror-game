@@ -27,8 +27,8 @@ ANCHO = 720
 VISTAS = [
     ("tarde_llegando", "Llegando a la estación"),
     ("tarde_desde_enfrente", "Desde la banquina de enfrente"),
-    ("tarde_vereda", "La vereda: la jardinera, la lata y, al fondo, la santa rita"),
-    ("tarde_pared_oeste", "La pared del oeste: la santa rita y el bicicletero"),
+    ("tarde_vereda", "La vereda: la jardinera y la lata"),
+    ("tarde_pared_del_bano", "La pared del baño: la santa rita y el bicicletero"),
     ("tarde_rincon", "El rincón de la parra: el sillón, el bebedero y la manguera"),
     ("tarde_desde_el_sillon", "Sentado en el sillón de la parra"),
     ("tarde_patio", "El patio del este, desde el playón"),
@@ -66,7 +66,7 @@ CONTROLES = [
     ("noche_claro_a_estacion", "Del claro a la estación, de noche", "control"),
     ("tarde_mirador_a_estacion", "Del mirador a la estación", "control"),
 ]
-SOBRIO = ["tarde_llegando", "tarde_patio", "tarde_rincon", "tarde_pared_oeste", "noche_patio", "noche_surtidores_al_shop"]
+SOBRIO = ["tarde_llegando", "tarde_patio", "tarde_rincon", "tarde_pared_del_bano", "noche_patio", "noche_surtidores_al_shop"]
 # Los rótulos del plano: cómo se nombra cada pieza anotada por estacion_vida.gd.
 NOMBRES = {
     "paraiso_copa": "paraíso",
@@ -175,7 +175,7 @@ def plano(base, salida):
             d.text((b[0] + 8, a[1]), NOMBRES[nombre], font=letra(22), fill=color)
     d.rectangle([0, 0, img.width, 64], fill=(0, 0, 0, 190))
     d.text((16, 8), "LA VIDA DE LA ESTACIÓN · planta del playón (el norte y la ruta, arriba)", font=letra(26), fill=(255, 220, 120))
-    d.text((16, 40), "amarillo: lo que frena (27 cuerpos)  ·  verde: lo que no (copas, cerco, parra, santa rita)", font=letra(18), fill=(230, 230, 220))
+    d.text((16, 40), "amarillo: lo que frena  ·  verde: lo que no (copas, cerco, parra, santa rita)", font=letra(18), fill=(230, 230, 220))
     img.resize((img.width * 2 // 3, img.height * 2 // 3), Image.LANCZOS).save(salida / "plano.jpg", quality=86)
     print("plano.jpg")
 
