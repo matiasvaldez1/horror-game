@@ -3,6 +3,8 @@ extends SceneTree
 ## en tres proporciones (16:9, 16:10 y 21:9). Desde la raíz, con ventana y sin usar la partida real:
 ## "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/capturas_menu30.gd -- --salida capturas/3.0/menu/despues
 const Copy = preload("res://copy.gd")
+## Relato de relleno: los textos de la campaña los trae cada paquete.
+const RELATO := "Llegué con la última luz. El surtidor ya estaba prendido.\n\nSergio me dio las llaves sin mirarme las manos.\n\nAhora no."
 const PROPORCIONES := {"16x9": Vector2i(1152, 648), "16x10": Vector2i(1152, 720), "21x9": Vector2i(1512, 648)}
 var salida := "/tmp/menu30"
 var fallos := 0
@@ -95,7 +97,7 @@ func ejecutar():
 	ui.portada()
 	await esperar(.3)
 	await foto("19_portada_letra_grande")
-	ui.relato(Copy.t("prologo.titulo"), Copy.t("prologo.relato_nico"))
+	ui.relato(Copy.t("dia.martes"), RELATO)
 	ui._cerrar_relato()
 	await esperar(.3)
 	await foto("20_presentacion_letra_grande")
@@ -130,19 +132,17 @@ func ejecutar():
 	await foto("07_carga")
 	carga.queue_free()
 	# La presentación del episodio: la placa y después el relato de Nico, entero.
-	ui.relato(Copy.t("prologo.titulo"), Copy.t("prologo.relato_nico"))
+	ui.relato(Copy.t("dia.martes"), RELATO)
 	await esperar(2.0)
 	await foto("08_presentacion_entrando")
 	ui._cerrar_relato()
 	await esperar(.8)
 	await foto("09_presentacion")
 	# Un cartel de hora y la pantalla de cierre de un final.
-	ui.corte("00:13", Copy.t("familia.relato_nico"))
+	ui.corte("00:13", RELATO)
 	await esperar(1.0)
 	await foto("12_cartel_hora")
-	ui.final(
-		Copy.t("final_auto.titulo"), Copy.t("final_auto.relato"), [Copy.t("final.volver_titulo"), Copy.t("final.salir")]
-	)
+	ui.final(Copy.t("dia.sabado"), RELATO, [Copy.t("final.volver_titulo"), Copy.t("final.salir")])
 	await esperar(.4)
 	await foto("13_final")
 	ui.limpiar()

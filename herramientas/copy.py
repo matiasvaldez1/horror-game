@@ -7,7 +7,7 @@ Uso:
 
 Revisa:
   - claves usadas con Copy.t("...") que no están en juego/copy/textos.md
-  - claves del guion que ningún script usa
+  - claves del guion que ningún script usa (un listado: todavía no es un error)
   - variables {x} del texto que la llamada no completa, o que completa de más
   - literales con pinta de texto visible que quedaron fuera del guion
   - plata de 2006: montos en miles ("$ 4.500", "20 mil", "mil pesos", "lucas") en el guion y en los
@@ -16,7 +16,12 @@ Revisa:
 Salida:
   juego/copy/INDICE.md  cada clave con su línea en textos.md y los archivo:línea donde se usa
 
-Sale con código 1 si falta alguna clave, hay variables que no cierran o aparece plata en miles.
+Las claves que viven en datos: un archivo `*_datos.gd` guarda la clave completa como literal entre comillas
+(una bandeja de mensajes, una tabla de placas). Ahí cuenta como uso cualquier literal que coincida exactamente
+con una clave definida. No hay reglas por prefijo ni claves armadas por concatenación.
+
+Sale con código 1 si falta alguna clave, hay variables que no cierran, una clave se repite o aparece plata en
+miles. Las claves sin uso sólo se listan: el error se activa en el cierre de la 4.0, con el guion ya volcado.
 """
 import re
 import sys
@@ -30,6 +35,8 @@ INDICE = JUEGO / "copy/INDICE.md"
 FUERA = re.compile(r"^(prueba_|dev|escenas_dev|areas_dev|capturas_|medir_|diagnostico_|ensayo|copy\.gd)")
 CLAVE = re.compile(r"^`([a-z0-9_.]+)`$")
 USO = re.compile(r'Copy\.t\(\s*"([a-z0-9_.]+)"')
+# Archivos de datos: ahí la clave va entera como literal y cuenta como uso si está definida.
+DATOS = "_datos.gd"
 VARIABLE = re.compile(r"\{(\w+)\}")
 # Llamadas que muestran texto: si reciben un literal, se avisa siempre.
 VISIBLES = re.compile(r"(aviso|hablar|ver|label|_text|rotulo|boton|texto|interruptor|barra|relato|corte|diario|final|dialogo|celular)\($")
@@ -167,8 +174,14 @@ def main():
             pedidas = {v for v in VARIABLE.findall(textos[clave][0]) if not v.startswith("tecla_")}
             if pedidas != dadas and not ("%" in llamada and not dadas):
                 problemas.append(f"{rel}:{linea}  {clave}: el texto pide {sorted(pedidas)} y el código da {sorted(dadas)}")
+        en_datos = set()
+        if f.name.endswith(DATOS):
+            for a, b, pre, v in todos:
+                if not pre and v in textos:
+                    en_datos.add(a)
+                    usos.setdefault(v, []).append(f"{rel}:{src.count(chr(10), 0, a) + 1}")
         for a, b, pre, v in todos:
-            if pre or not parece_texto(v):
+            if pre or a in en_datos or not parece_texto(v):
                 continue
             antes = src[max(0, a - 40):a]
             if re.search(r'Copy\.t\(\s*$', antes):

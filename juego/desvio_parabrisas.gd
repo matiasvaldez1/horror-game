@@ -231,7 +231,7 @@ func _frotar(dt: float, id: String, clic: bool):
 	_automatica = -1
 	if _progreso.count(1.) == ZONAS.size():
 		_terminar()
-		j.hud.aviso(Copy.t("parabrisas.delfin") if _auto.has_node("Delfin") else Copy.t("parabrisas.fin"), 3.5)
+		j.hud.aviso(Copy.t("parabrisas.fin"), 3.5)
 	cambio.emit()
 
 

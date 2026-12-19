@@ -245,7 +245,7 @@ func hablar(id: String):
 		if _parada > 0.:
 			ciclista.camino.clear()
 	# Cada opción apunta a su tema original aun cuando el otro ya se agotó.
-	# Así una pregunta omitida no mueve la pista que usa Beto más adelante.
+	# Así una pregunta omitida no mueve lo que otro usa más adelante.
 	var datos: Dictionary = j.desvio.datos
 	var temas := int(datos.get("temas_" + id, 0))
 	var agotados := int(datos.get("agotados_" + id, 0))

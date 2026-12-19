@@ -1220,7 +1220,7 @@ func _garita() -> void:
 	var fondo := t * Vector3(0, 0, -.71)
 	_letrero("pintada_aguante", fondo + Vector3(.6, 1.85, -.002), adentro)
 	_letrero("pintada_sergio", fondo + Vector3(-.1, 1.45, -.004), adentro)
-	_letrero("pintada_vero", fondo + Vector3(.85, 1.2, -.003), adentro)
+	_letrero("pintada_pareja", fondo + Vector3(.85, 1.2, -.003), adentro)
 	_letrero("pintada_chiquito", fondo + Vector3(-.5, .95, -.002), adentro)
 	g.action(self, fondo + Vector3(0, 1.45, -.15), Vector3(2.4, 1.2, .3), "af_pintadas", TEXTOS.af_pintadas[0])
 	# Horario de la empresa, pegado con cinta.

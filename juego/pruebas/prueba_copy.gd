@@ -1,6 +1,8 @@
 extends SceneTree
 ## Los textos de copy/textos.md: toda clave usada existe, cada llamada completa las variables
 ## que pide su texto y el juego arranca sin pedir claves que no están.
+## En un archivo `*_datos.gd` la clave va entera como literal entre comillas: ahí cuenta como uso cualquier
+## literal que coincida exactamente con una clave definida (lo mismo que herramientas/copy.py).
 const Copy = preload("res://copy.gd")
 ## Pruebas, panel y diagnósticos no muestran texto al jugador.
 const FUERA := [
@@ -15,6 +17,8 @@ const MILES := (
 	+ "|\\bmil\\s+(?:pesos|mangos|del\\s+ala)\\b|\\b(?:lucas?|luquitas?|palos\\s+verdes)\\b"
 )
 const MILES_PERMITIDOS := ["herramientas/afiches.py|$ 4.500"]
+## Archivos de datos: la clave va entera como literal.
+const DATOS := "_datos.gd"
 var fallos := 0
 
 
@@ -104,10 +108,15 @@ func ejecutar():
 	# Cada Copy.t del código pide una clave que existe y completa justo sus variables.
 	var usadas := {}
 	var uso := RegEx.create_from_string('Copy\\.t\\(\\s*"([a-z0-9_.]+)"')
+	var literal := RegEx.create_from_string('"([a-z0-9_.]+)"')
 	for archivo in DirAccess.get_files_at("res://"):
 		if not archivo.ends_with(".gd") or FUERA.any(func(p): return archivo.begins_with(p)):
 			continue
 		var src := FileAccess.get_file_as_string("res://" + archivo)
+		if archivo.ends_with(DATOS):
+			for m in literal.search_all(src):
+				if textos.has(m.get_string(1)):
+					usadas[m.get_string(1)] = true
 		for m in uso.search_all(src):
 			var clave := m.get_string(1)
 			var donde := "%s:%d" % [archivo, src.count("\n", 0, m.get_start()) + 1]

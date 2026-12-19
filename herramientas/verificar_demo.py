@@ -1,8 +1,4 @@
-"""Regresión local. Desde la raíz, python3 herramientas/verificar_demo.py [--solo prueba_mate prueba_desvio].
-
-Mientras conviven los dos directores (turno.gd), --campana desvio o --campana dias elige con cuál corren las
-pruebas de mundo; sin la opción corre la de turno.CAMPANA. Las pruebas de una trama fijan la suya (la marca
-tn_campana del árbol) y no dependen de la opción. Hay que correrla con los dos valores.
+"""Regresión local. Desde la raíz, python3 herramientas/verificar_demo.py [--solo prueba_mate prueba_tramos].
 
 Imprime cuánto tardó cada prueba y avisa desde los 300 s (el tope es 600): la que se acerca se parte, no
 se recorta. Una prueba que todavía espera a su dueño se declara pendiente con una línea
@@ -38,19 +34,12 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--solo", nargs="+", choices=pruebas)
     cli.add_argument("--salida", type=Path)
-    cli.add_argument("--campana", choices=["desvio", "dias"],
-                     help="la campaña que corre mientras conviven los dos directores (turno.gd); "
-                          "las pruebas de una trama fijan la suya con la marca tn_campana")
     args = cli.parse_args()
     carpeta = args.salida or Path(tempfile.mkdtemp(prefix="madrugada-"))
     carpeta.mkdir(exist_ok=True, parents=True)
     print("Registros en", carpeta, flush=True)
     godot = os.getenv("GODOT") or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
     base = [godot, "--path", str(RAIZ / "juego"), "--headless", "--fixed-fps", "30"]
-    entorno = dict(os.environ)
-    if args.campana:
-        entorno["MADRUGADA_CAMPANA"] = args.campana
-        print("Campaña:", args.campana, flush=True)
     fallos = 0
     lentas = []
     pendientes = []
@@ -60,7 +49,7 @@ def main():
         antes = time.monotonic()
         with log.open("w", encoding="utf-8") as archivo:
             try:
-                r = subprocess.run(base + pruebas[nombre], cwd=RAIZ, timeout=TOPE, env=entorno,
+                r = subprocess.run(base + pruebas[nombre], cwd=RAIZ, timeout=TOPE,
                                    stdout=archivo, stderr=subprocess.STDOUT)
                 codigo = r.returncode
             except subprocess.TimeoutExpired:

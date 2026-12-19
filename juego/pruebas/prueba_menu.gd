@@ -5,6 +5,8 @@ extends SceneTree
 ## teclas a ciegas con el menú apagado, la presentación sin tocar nada. Nada de eso puede trabar ni elegir
 ## por error. Se ejecuta con --script res://pruebas/prueba_menu.gd.
 const Copy = preload("res://copy.gd")
+## Un relato de relleno, con párrafos, para probar la placa y la pantalla de lectura sin depender del guion.
+const RELATO := "Llegué con la última luz. El surtidor ya estaba prendido.\n\nSergio me dio las llaves sin mirarme las manos.\n\nAhora no."
 const Estilo = preload("res://menu_estilo.gd")
 const Carga = preload("res://carga.gd")
 var fallos := 0
@@ -245,18 +247,17 @@ func revisar_aviso():
 ## La placa del episodio y el relato de Nico. Sin tocar nada tiene que llegar sola hasta «Continuar».
 func revisar_presentacion():
 	var ui = j.ui
-	var cuerpo := Copy.t("prologo.relato_nico")
-	for dato in ["treinta años", "ocho meses", "Buenos Aires", "El Tala"]:
-		verificar(dato in cuerpo, "presentación: el relato no dice «%s»" % dato)
+	# El prólogo de la campaña lo trae su paquete: la pantalla se prueba con un relato de relleno.
+	var cuerpo := RELATO
 	verificar("Ruta Nacional 8" in Copy.t("prologo.lugar") and "Córdoba" in Copy.t("prologo.lugar"), "placa: lugar")
-	ui.relato(Copy.t("prologo.titulo"), cuerpo)
+	ui.relato(Copy.t("dia.martes"), cuerpo)
 	verificar(ui.modo == "corte" and not ui.relato_listo, "presentación: empieza")
 	await esperar(1.6)
 	var placa := PackedStringArray()
 	for l in visibles(ui._placa, "Label"):
 		placa.append(l.text)
 	verificar(placa.size() == 3 and Copy.t("menu.episodio") in placa, "placa: episodio, fecha y lugar (%s)" % [placa])
-	verificar(Copy.t("prologo.titulo") in placa and Copy.t("prologo.lugar") in placa, "placa: fecha y lugar")
+	verificar(Copy.t("dia.martes") in placa and Copy.t("prologo.lugar") in placa, "placa: fecha y lugar")
 	verificar(ui._placa.visible and ui._placa.modulate.a > .9, "placa: a la vista")
 	verificar(ui._relato.visible_characters == 0, "placa: el relato espera")
 	revisar_estilo(ui.base, "placa")
@@ -273,7 +274,7 @@ func revisar_presentacion():
 	tecla(KEY_E)
 	verificar(relatos_cerrados == 1, "presentación: E sigue")
 	# Apurada: la primera E saca la placa, la segunda completa el texto y la tercera sigue.
-	ui.relato(Copy.t("prologo.titulo"), cuerpo)
+	ui.relato(Copy.t("dia.martes"), cuerpo)
 	await esperar(.4)
 	tecla(KEY_E)
 	verificar(
@@ -286,12 +287,12 @@ func revisar_presentacion():
 	tecla(KEY_ENTER)
 	verificar(relatos_cerrados == 2, "presentación: Enter sigue")
 	# Teclas que no son de nada no la pasan ni la traban.
-	ui.relato(Copy.t("prologo.titulo"), cuerpo)
+	ui.relato(Copy.t("dia.martes"), cuerpo)
 	for k in [KEY_W, KEY_A, KEY_TAB, KEY_Q, KEY_UP, KEY_1]:
 		tecla(k)
 	verificar(ui.modo == "corte" and not ui.relato_listo and relatos_cerrados == 2, "presentación: teclas sueltas")
 	# Un cartel de hora usa la misma letra.
-	ui.corte("00:13", Copy.t("familia.relato_nico"))
+	ui.corte("00:13", RELATO)
 	revisar_estilo(ui.base, "cartel de hora")
 	ui.final("Un final", "Una frase.", [Copy.t("final.volver_titulo"), Copy.t("final.salir")])
 	revisar_estilo(ui.base, "final")

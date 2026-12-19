@@ -206,7 +206,7 @@ func ejecutar():
 	# Sergio: oculto de entrada, camina, señala y gira para señalar lo que tiene atrás.
 	var s = gente._actores["sergio"]
 	validar(not s.raiz.visible, "sergio arranca oculto")
-	validar(s.termo != null and s.llavero != null, "sergio con termo y llavero")
+	validar(s.termo != null and s.colgante != null, "sergio con termo y llaves")
 	gente.ubicar("sergio", Vector3(0, 0, 0), 0.0)
 	gente.andar("sergio", [Vector3(0, 0, 2), Vector3(2, 0, 3.5)], 1.3, PI / 2)
 	validar(await llegar("sergio"), "sergio llega")

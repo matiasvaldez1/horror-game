@@ -2,10 +2,13 @@ extends SceneTree
 ## La guía de estilo de copy/textos.md, en lo que se puede medir: las pausas de la caja de diálogo
 ## (el punto frena más que la coma, el salto de línea más que el punto, «17:15» no frena), ninguna
 ## línea de charla escrita como bloque, nada de la geografía vieja (Ruta 3, km 412, Azul…), nada
-## anacrónico y la tonada cordobesa lejos de las líneas de Nico y de Rocío.
+## anacrónico, ninguno de los nombres que la campaña retiró y la tonada cordobesa lejos de las líneas de
+## los porteños (Nico, Julián y Camila).
 const Copy = preload("res://copy.gd")
 const Pantallas = preload("res://pantallas.gd")
 ## Papeles, relatos, carteles y pantallas: ahí un párrafo largo es parte del objeto, no una charla.
+## Un SMS de 160 caracteres, el hilo, un cierre de día, lo que dice Julián de corrido, la tele y el volante
+## también pasan del tope de una línea de charla.
 const PAPELES := [
 	"libreta.",
 	"afueras.",
@@ -14,17 +17,28 @@ const PAPELES := [
 	"portada.",
 	"ajustes.",
 	"creditos.",
-	"turno.relato",
-	"chiquito.relato",
-	"vigilia.diario"
+	"sms.",
+	"hilo.",
+	"cierre.",
+	"julian.",
+	"tele.",
+	"viernes.volante"
 ]
-## Lo que ya no existe en El Desvío o no existía en noviembre de 2006.
+## Lo que no existe en El Tala o no existía en noviembre de 2006.
 const VEDADO := (
 	"Ruta 3\\b|\\bla tres\\b|[Kk]m 412|[Kk]ilómetro 412|Tres Arroyos|Bahía Blanca|\\bAzul\\b"
 	+ "|\\b911\\b|[Cc]aminera|WhatsApp|[Ww]i-?[Ff]i|\\bmail\\b|Quilmes|Para Ti"
 )
+## Los nombres que la campaña retiró (docs/diseno/NICO.md): la ex anterior, la hermana, los dos prestamistas
+## y el hombre de la camioneta. Van partidos para que este archivo no los lleve escritos de corrido.
+const RETIRADOS := ["Roc" + "[ií]o", "Ver" + "o", "Rus" + "o", "Galleg" + "o", "Bet" + "o"]
 ## Marcas de la tonada del pueblo que un porteño no dice.
 const TONADA := "culiado|qué hacé'|¿vistes\\?"
+## Claves de quienes hablan porteño: lo que dice Nico, lo que dice Julián y lo que escribió Camila.
+const PORTENOS := [".nico_", "julian.", "hilo."]
+## Cuántos textos tiene que haber, por lo menos. Bajó con el corte de la trama vieja: vuelve a subir cuando
+## el guion nuevo esté volcado (paquete de cierre).
+const PISO := 1000
 var fallos := 0
 
 
@@ -80,8 +94,9 @@ func es_papel(clave: String) -> bool:
 
 func revisar_textos():
 	var textos := Copy.leer()
-	verificar(textos.size() > 1500, "se leyó el guion")
+	verificar(textos.size() > PISO, "se leyó el guion")
 	var vedado := RegEx.create_from_string(VEDADO)
+	var retirados := RegEx.create_from_string("(?i)\\b(" + "|".join(RETIRADOS) + ")\\b")
 	var tonada := RegEx.create_from_string(TONADA)
 	var tres_puntos := RegEx.create_from_string("(?<!\\.)\\.\\.\\.(?!\\.)")
 	var oracion := RegEx.create_from_string("[.?!…](?=\\s|$)")
@@ -90,8 +105,10 @@ func revisar_textos():
 		var m := vedado.search(t)
 		verificar(m == null, "%s nombra «%s»" % [clave, m.get_string() if m else ""])
 		verificar(tres_puntos.search(t) == null, "%s usa tres puntos en vez de «…»" % clave)
-		if ".nico_" in clave or "pasado.rocio" in clave:
-			verificar(tonada.search(t) == null, "%s: Nico y Rocío hablan porteño" % clave)
+		var nombre := retirados.search(t)
+		verificar(nombre == null, "%s nombra a «%s», que ya no existe" % [clave, nombre.get_string() if nombre else ""])
+		if PORTENOS.any(func(p): return p in clave):
+			verificar(tonada.search(t) == null, "%s: un porteño no habla con tonada" % clave)
 		if es_papel(clave):
 			continue
 		for linea in t.split("\n"):

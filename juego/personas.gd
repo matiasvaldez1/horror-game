@@ -185,7 +185,7 @@ class Actor:
 	var al_llegar := ""
 	var termo: Node3D
 	var celular: MeshInstance3D
-	var llavero: Node3D
+	var colgante: Node3D
 	var rebote: SpotLight3D
 	var azar := RandomNumberGenerator.new()
 	var piel := "#bd8665"
@@ -478,7 +478,7 @@ func _capas(a: Actor):
 		m.layers = 1 | a.rebote.light_cull_mask
 
 
-# Campera de trabajo azul de la estación con vivos naranjas, termo en la izquierda y llavero en el cinto.
+# Campera de trabajo azul de la estación con vivos naranjas, termo en la izquierda y las llaves en el cinto.
 func _encargado(a: Actor):
 	var p := Pieza.new()
 	p.forma([[.25, .222, .167], [.297, .224, .169]], "#ba5229", 10)
@@ -514,8 +514,8 @@ func _encargado(a: Actor):
 	p.forma([[-.075, .031, .031], [-.03, .031, .031], [-.022, .024, .024]], "#b8b7ae", 10)
 	p.forma([[-.3, .0415, .0415], [-.285, .0415, .0415]], "#b8b7ae", 10)
 	p.terminar(a.termo, _material)
-	a.llavero = _articulacion(a.cuerpo, Vector3(.15, .045, .082))
-	_manojo(a.llavero)
+	a.colgante = _articulacion(a.cuerpo, Vector3(.15, .045, .082))
+	_manojo(a.colgante)
 
 
 func _pierna(a: Actor, lado: int, entallada: bool):
@@ -622,7 +622,7 @@ func _uniforme(a: Actor):
 	p.terminar(_articulacion(a.mopa, abajo), _material)
 
 
-# Llavero de Rubén, sólo visible mientras lo hace girar.
+# El manojo de llaves, sólo visible mientras lo hace girar.
 func _llaves(a: Actor):
 	a.llaves = _articulacion(a.munecas[0], Vector3(.012, -.125, .03))
 	_manojo(a.llaves)
@@ -2485,14 +2485,14 @@ func _animar(a: Actor, dt: float):
 	if a.llaves:
 		a.llaves.visible = reposo == "llaves" and qw > .05
 		a.llaves.rotation.x = t * 14.0
-	if a.llavero:
+	if a.colgante:
 		# Cuelga del cinto: compensa la inclinación del torso y se hamaca con los pasos.
 		var hamaca := Vector3(
 			-a.cuerpo.rotation.x + .3 * sin(a.paso * TAU * 2.0) * ancho,
 			0,
 			-a.cuerpo.rotation.z + .18 * sin(a.paso * TAU) * ancho
 		)
-		a.llavero.rotation = _resorte(a, "llavero", hamaca, dt, 1.7, .3)
+		a.colgante.rotation = _resorte(a, "colgante", hamaca, dt, 1.7, .3)
 	if a.rebote:
 		var charla := maxf(v, 1.0 if a.mira != null else 0.0)
 		var energia: float = 0.0 if a.encapuchado else RELLENO[a.id] * (.3 + .7 * charla)

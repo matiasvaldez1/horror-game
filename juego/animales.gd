@@ -10,7 +10,7 @@ extends Node3D
 ##   vacas_mirar(punto, segundos := 40.0) -> int
 ##       Todas las vacas dejan de comer, se dan vuelta y miran el mismo punto del campo, calladas, hasta que
 ##       pasan los segundos o se llama a vacas_soltar(). Pensado para la tormenta: un relámpago y están todas
-##       mirando para el mismo lado, donde no hay nada (o donde está Beto). Devuelve cuántas miran.
+##       mirando para el mismo lado, donde no hay nada. Devuelve cuántas miran.
 ##   vacas_soltar()                       Vuelven a lo suyo.
 ##   vacas_miran() -> bool                Si están mirando.
 ##   presencia(punto, segundos := 6.0)    Alguien que no se ve: Chiquito mira y gruñe bajito, los caballos levantan

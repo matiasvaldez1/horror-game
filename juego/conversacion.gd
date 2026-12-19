@@ -4,7 +4,7 @@ extends Node
 const ALTO := 52.0
 const ENTRADA := .6
 const SALIDA := .4
-# Dejar aire hacia el auto o la ruta. Al volver Beto, el centro queda para la capucha.
+# Dejar aire hacia el auto o la ruta.
 const AIRE := {"cliente": .13, "don_oscar": -.10, "mariana": .17, "ruben": -.14, "viajero": .15}
 var j
 var activo := false
