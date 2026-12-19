@@ -45,6 +45,8 @@ Capas de colisión: 1 escenario, 2 áreas de uso, 4 objetos sueltos, 16 Nico, 32
 
 Ejecutar `python3 herramientas/verificar_demo.py`. Para los finales y los saltos de F1, usar `python3 herramientas/verificar_demo.py --solo prueba_desvio prueba_desvio_dev`. Revisar también los registros por errores de Godot.
 
+**En paralelo.** `python3 herramientas/verificar_demo.py --paralelo 6` corre seis pruebas a la vez, las largas primero, con el mismo código de salida y los mismos `<nombre>.log` (en la Mac de 12 núcleos, a batería y con otros Godot corriendo: 73 s contra 354 s la batería de la 3.0, sin inestables). Cada proceso lleva un `HOME` temporal, así que `user://` (guardados, `ajustes.cfg`, `ritmo.csv`) es propio y arranca vacío. Si a `juego/.godot/imported` le falta algo o una fuente cambió, importa una sola vez antes de repartir (también de a una). La que falla acompañada se repite sola al final: si pasa queda aparte como «inestable bajo carga» (primer registro en `<nombre>.paralelo.log`) y no cuenta como fallo. La que no tolera compañía o necesita ventana se anota con su motivo en `SOLAS`, al principio del script. Sin la opción corre de a una sobre la carpeta de datos de siempre. Mediciones en [docs/Pruebas.md](docs/Pruebas.md).
+
 **Rendimiento (presupuesto vigilado, en cada versión).** Con ventana, sin vsync y sin tapar la ventana:
 
 ```
