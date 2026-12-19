@@ -1,7 +1,8 @@
 extends "res://pruebas/arnes.gd"
 ## La puesta del playón (desvio_actores.gd): Sergio en la caja cuando lo dice la tabla de tramos y una visita
 ## con auto a la vez, pedida con visitar(). Entra, estaciona junto al pico, alguien baja y espera; si Nico
-## estorba, frena y toca bocina; al despedirla vuelve al auto y se va por donde se le pidió.
+## estorba, frena y toca bocina; al despedirla vuelve al auto y se va por donde se le pidió. Cada modelo de
+## auto se arma una sola vez.
 const Actores = preload("res://desvio_actores.gd")
 const Tramos = preload("res://tramos.gd")
 var puesta
@@ -64,7 +65,23 @@ func probar():
 		ver(not puesta.auto_actual.get_node("Faros").visible, "los faros no quedan encendidos")
 		puesta.despedir()
 		ver(pasar(90., func(): return puesta.auto_actual == null), "completa la salida hacia el " + hacia)
-	# 7. Un sitio propio y la portada.
+	# 7. Un modelo que ya vino no se arma de nuevo: es el mismo auto, guardado y oculto entre visitas.
+	puesta.visitar({"quien": "viajero", "auto": "berlina"}, true)
+	var berlina: Node3D = puesta.auto_actual
+	var nodos: int = puesta.get_child_count()
+	puesta.despedir()
+	ver(pasar(90., func(): return puesta.auto_actual == null), "la berlina se va")
+	ver(is_instance_valid(berlina) and not berlina.visible, "y queda guardada, oculta")
+	ver(berlina.get_node("Casco").collision_layer == 0 and not berlina.get_meta("motor").playing, "sin cuerpo ni motor")
+	puesta.visitar({"quien": "viajero", "auto": "berlina"}, true)
+	ver(puesta.auto_actual == berlina and puesta.get_child_count() == nodos, "la segunda visita no arma nada")
+	ver(
+		berlina.visible and is_zero_approx(berlina.get_node("Puerta").rotation.y),
+		"vuelve entera, con la puerta cerrada"
+	)
+	# Ni Julián ni Camila son visitas: nadie los trae en auto al surtidor.
+	ver(not Actores.VISITA.quien in ["hombre", "mariana"], "la visita de siempre es un cliente")
+	# 8. Un sitio propio y la portada.
 	var sitio := Vector3(1.28, 0, -4.72)
 	puesta.visitar({"quien": "viajero", "auto": "pickup", "carga": false, "sitio": sitio}, true)
 	ver(j.gente.posicion("viajero").distance_to(sitio) < .05, "se para donde se le pide")
