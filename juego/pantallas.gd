@@ -54,6 +54,18 @@ var _voz := ""
 ## quien venía pasando carteles con la E no se saltea el cierre ni arranca otra partida.
 var gracia := 0.0
 const GRACIA := 1.5
+## Lo mismo en la elección del final, más largo: quien venía pasando texto no elige sin leer.
+const GRACIA_FINAL := 2.0
+## Respuestas que se ven y no se pueden elegir: lo que Nico no puede decir. Son índices de la lista, que
+## no se corre: el que llega a responder() es el de siempre.
+var tachadas: Array = []
+## El diálogo en curso es la elección del final: ninguna respuesta apuntada de entrada y gracia larga.
+var _final := false
+## El aviso de contenido de esta versión. Quien vio uno anterior lo vuelve a ver.
+const AVISO := 4
+var _detalle := false
+## Ya se mostró en esta sesión el renglón de la partida de la campaña anterior.
+var _anterior := false
 ## Los carteles negros entran y salen con un fundido: sobre la estación, sobre otro cartel o hacia la caja.
 const APARECE := .6
 const DESAPARECE := .9
@@ -171,10 +183,14 @@ func boton(t: String, x: int, y: int, w: int, h: int, accion: Callable, tecla :=
 	return b
 
 
-func apuntar(i: int):
+## Apunta una opción. En un diálogo saltea las tachadas, hacia «sentido»; con i negativo no apunta ninguna.
+func apuntar(i: int, sentido := 1):
 	if botones.is_empty():
 		return
-	seleccion = posmod(i, botones.size())
+	if modo == "dialogo":
+		seleccion = _libre(posmod(i, botones.size()), sentido) if i >= 0 else -1
+	else:
+		seleccion = posmod(i, botones.size())
 	for j in botones.size():
 		var activo: bool = j == seleccion
 		if modo == "dialogo":
@@ -188,8 +204,69 @@ func apuntar(i: int):
 		b.queue_redraw()
 
 
+## La primera respuesta sin tachar desde i, en ese sentido. -1 si están todas tachadas.
+func _libre(i: int, sentido: int) -> int:
+	for n in botones.size():
+		var k := posmod(i + n * sentido, botones.size())
+		if k not in tachadas:
+			return k
+	return -1
+
+
+## Tacha respuestas del diálogo que ya está en pantalla (para quien lo abre por historia.hablar, que no
+## pasa la lista). Si la apuntada quedó tachada, pasa a la siguiente.
+func tachar(lista: Array):
+	if modo != "dialogo":
+		return
+	tachadas = lista.duplicate()
+	apuntar(seleccion)
+	for b in botones:
+		b.queue_redraw()
+
+
+## Vuelve la elección del final al diálogo que ya está en pantalla: nada apuntado y dos segundos de gracia.
+func decisivo():
+	if modo != "dialogo":
+		return
+	_final = true
+	gracia = 0.0 if instantaneo else GRACIA_FINAL
+	apuntar(-1)
+
+
+## La raya de la respuesta tachada, sobre el texto.
+func _raya(b: Button, i: int):
+	if i not in tachadas:
+		return
+	var fuente := b.get_theme_font("font")
+	var largo := fuente.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+	var y := roundf(b.size.y * .5) + 1.0
+	b.draw_line(Vector2(36, y), Vector2(44 + largo, y), Color(MARFIL, .62), 1.5)
+
+
+## Elegir una respuesta del diálogo, con la tecla, el número o el mouse. Una tachada no se elige, y en la
+## elección del final tampoco nada durante la gracia.
+func elegir_respuesta(i: int):
+	if i < 0 or i >= botones.size() or i in tachadas:
+		return
+	if _final and gracia > 0.0:
+		return
+	aceptada.emit(i)
+
+
 ## Respuesta de diálogo: la elegida se enciende en cobre con una raya a la izquierda; el resto, en marfil.
+## La tachada queda apagada, con su raya encima.
 func _marcar(j: int, activo: bool):
+	if j in tachadas:
+		var apagada := estilo(Color.TRANSPARENT, 3)
+		apagada.content_margin_left = 40
+		apagada.content_margin_right = 12
+		for estado in ["normal", "hover", "pressed"]:
+			botones[j].add_theme_stylebox_override(estado, apagada)
+		for estado in ["", "hover_", "pressed_"]:
+			botones[j].add_theme_color_override("font_" + estado + "color", Color(MARFIL, .42))
+		if j < numeros.size():
+			numeros[j].add_theme_color_override("font_color", Color(MARFIL, .2))
+		return
 	var e := estilo(Color(COBRE, .13) if activo else Color.TRANSPARENT, 3)
 	e.content_margin_left = 40
 	e.content_margin_right = 12
@@ -223,6 +300,9 @@ func elegir(lista: Array, x: int, y: int, w: int, paso: int):
 
 
 func elegir_opcion(i: int):
+	if modo == "dialogo":
+		elegir_respuesta(i)
+		return
 	if modo != "inicio" or instantaneo:
 		aceptada.emit(i)
 		return
@@ -236,6 +316,8 @@ func elegir_opcion(i: int):
 	elif ficha == "licencias":
 		creditos()
 		apuntar(1)
+	elif ficha == "aviso":
+		_elegir_aviso(opciones[i])
 	elif ficha == "creditos" or (ficha == "brillo" and i == 1):
 		volver_portada()
 	elif ficha == "brillo":
@@ -247,6 +329,9 @@ func elegir_opcion(i: int):
 	elif opciones[i] == Copy.t("portada.creditos"):
 		_opcion_previa = i
 		creditos()
+	elif opciones[i] in [Copy.t("menu.inicio"), Copy.t("menu.continuar")] and _pide_aviso(opciones[i]):
+		_opcion_previa = i
+		aviso()
 	elif opciones[i] in [Copy.t("menu.inicio"), Copy.t("menu.continuar")] and not ajustes.valores.calibrado:
 		_opcion_previa = i
 		calibrar()
@@ -266,6 +351,7 @@ func creditos():
 	ficha = "creditos"
 	Estilo.fondo(base, true)
 	Marca.creditos(hud, base)
+	hud.pie_de_ayuda(base, 604.0, 536.0, 452.0)
 	elegir([Copy.t("portada.volver"), Copy.t("portada.ver_licencias")], 98, 528, 360, 32)
 
 
@@ -308,7 +394,62 @@ func licencias():
 	desplazar.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
-## Antes del primer turno: el aviso de contenido y el brillo, sobre negro, en una sola columna centrada.
+## El aviso de contenido va siempre que se empieza una partida nueva, haya o no calibrado el brillo, y al
+## continuar si el último que se vio es de una versión anterior.
+func _pide_aviso(opcion: String) -> bool:
+	return opcion == Copy.t("menu.inicio") or hud.get_parent().ajustes.valores.aviso_version < AVISO
+
+
+## El aviso de contenido, sobre negro, en dos niveles: el general se muestra siempre; el detalle, que
+## adelanta la trama, sólo si se pide.
+func aviso(detalle := false):
+	iniciar("inicio")
+	ficha = "aviso"
+	_detalle = detalle
+	fondo(0, 0, 1152, 648, Estilo.NEGRO)
+	var titulo := rotulo(Copy.t("portada.preparar"), 0, 50, 1152, 48, 30, Estilo.HUESO, true)
+	titulo.add_theme_font_override("font", Estilo.serif(480, 2))
+	var cuerpo := Copy.t("portada.aviso")
+	if detalle:
+		cuerpo += "\n\n" + Copy.t("portada.aviso_detalle_texto")
+	var ancho := 720
+	var l := rotulo(cuerpo, (1152 - ancho) / 2, 116, ancho, 10, 16, Color(Estilo.HUESO, .86), true)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	l.add_theme_constant_override("line_spacing", 4)
+	# La letra de Ajustes cambia el alto del texto: las opciones van debajo, donde termine.
+	var fuente := l.get_theme_font("font")
+	var px := l.get_theme_font_size("font_size")
+	var corte := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+	var alto := fuente.get_multiline_string_size(cuerpo, HORIZONTAL_ALIGNMENT_CENTER, ancho, px, -1, corte).y
+	alto += 4.0 * (alto / fuente.get_height(px))
+	l.size.y = alto
+	var lista := [Copy.t("portada.aviso_seguir"), Copy.t("portada.aviso_salir")]
+	if not detalle:
+		lista.insert(1, Copy.t("portada.aviso_detalle"))
+	var y := clampi(roundi(116 + alto + 26), 360, 648 - 44 - lista.size() * Estilo.PASO)
+	elegir(lista, 456, y, 360, Estilo.PASO)
+
+
+func _elegir_aviso(opcion: String):
+	if opcion == Copy.t("portada.aviso_detalle"):
+		aviso(true)
+	elif opcion == Copy.t("portada.aviso_salir"):
+		volver_portada()
+	else:
+		var ajustes = hud.get_parent().ajustes
+		ajustes.valores.aviso_version = AVISO
+		ajustes.guardar()
+		if not ajustes.valores.calibrado:
+			calibrar()
+		else:
+			# El director lee la opción desde la lista original de la portada.
+			portada()
+			aceptada.emit(_opcion_previa)
+
+
+## Antes del primer turno, después del aviso: los auriculares y el brillo, sobre negro, en una sola columna
+## centrada.
 func calibrar():
 	var ajustes = hud.get_parent().ajustes
 	iniciar("inicio")
@@ -317,9 +458,7 @@ func calibrar():
 	fondo(0, 0, 1152, 648, Estilo.NEGRO)
 	var titulo := rotulo(Copy.t("portada.preparar"), 0, 58, 1152, 48, 30, Estilo.HUESO, true)
 	titulo.add_theme_font_override("font", Estilo.serif(480, 2))
-	var aviso := rotulo(Copy.t("portada.aviso"), 0, 122, 1152, 58, 16, Color(Estilo.HUESO, .86), true)
-	aviso.add_theme_constant_override("line_spacing", 4)
-	rotulo(Copy.t("portada.auriculares"), 0, 188, 1152, 26, 15, Estilo.TENUE, true)
+	rotulo(Copy.t("portada.auriculares"), 0, 150, 1152, 26, 15, Estilo.TENUE, true)
 	fondo(369, 248, 414, 84, Color.BLACK)
 	for x in [387, 515, 643]:
 		muestras.append(fondo(x, 261, 122, 58, Color.BLACK))
@@ -376,8 +515,26 @@ func portada():
 	elegir(lista, 98, y, 320, Estilo.PASO)
 	var lugar := rotulo(Copy.t("portada.lugar"), 656, 596, 400, 24, 12, Estilo.TENUE)
 	lugar.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_avisar_partida_anterior(juego)
 	_quieto = 0.0
 	_despertar = 0.0
+
+
+## Quien tiene guardada una partida de la campaña anterior y ninguna de esta lo lee una vez, en un renglón:
+## esa partida no se toca ni se borra, pero no sigue acá. Queda anotado en ajustes.cfg ([uso]).
+func _avisar_partida_anterior(juego):
+	if not juego.afueras or not juego.historia or juego.desvio.guardada():
+		return
+	if not FileAccess.file_exists(str(juego.historia.partida) + ".desvio"):
+		return
+	if not _anterior:
+		if juego.ajustes.uso.get("partida_anterior_vista", 0) > 0:
+			return
+		_anterior = true
+		juego.ajustes.contar("partida_anterior_vista")
+	var l := rotulo(Copy.t("menu.partida_anterior"), 556, 572, 500, 24, 12, Estilo.TENUE)
+	l.name = "PartidaAnterior"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
 ## La portada lleva un rato quieta y el texto ya se apagó (o casi).
@@ -398,8 +555,22 @@ func _respirar(dt: float):
 	base.modulate.a = move_toward(base.modulate.a, meta, dt / (2.8 if meta == 0.0 else .3))
 
 
-func dialogo(quien: String, linea: String, respuestas: Array, voz := "", seguido := false):
+## Una línea con sus respuestas. «tachar_lista» son los índices de las que se ven y no se pueden elegir (ni
+## con el número, ni con la tecla de usar, ni con un clic). «final_dialogo» es la elección del final: no
+## hay nada apuntado de entrada y los primeros dos segundos no elige.
+func dialogo(
+	quien: String,
+	linea: String,
+	respuestas: Array,
+	voz := "",
+	seguido := false,
+	tachar_lista: Array = [],
+	final_dialogo := false
+):
 	iniciar("dialogo")
+	tachadas = tachar_lista.duplicate()
+	_final = final_dialogo
+	gracia = 0.0 if instantaneo or not _final else GRACIA_FINAL
 	var tono: Color = VOCES.get(voz, COBRE)
 	# Un velo que sube desde las barras de cine: la escena se sigue viendo arriba del texto.
 	velo = TextureRect.new()
@@ -425,11 +596,16 @@ func dialogo(quien: String, linea: String, respuestas: Array, voz := "", seguido
 	opciones = respuestas
 	numeros.clear()
 	for i in respuestas.size():
-		var b: Button = boton(respuestas[i], 0, 0, 10, 10, func(): aceptada.emit(i))
+		var b: Button = boton(respuestas[i], 0, 0, 10, 10, func(): elegir_respuesta(i))
 		hud.medida(b, 16)
 		b.add_theme_constant_override("outline_size", 4)
 		b.add_theme_color_override("font_outline_color", Color(0, 0, 0, .5))
-		b.mouse_entered.connect(func(): apuntar(i))
+		b.mouse_entered.connect(
+			func():
+				if i not in tachadas:
+					apuntar(i)
+		)
+		b.draw.connect(_raya.bind(b, i))
 		botones.append(b)
 		# Las respuestas llevan el número con que se eligen; con una sola no hace falta.
 		var n := rotulo(str(i + 1) if respuestas.size() > 1 else "", 0, 0, 10, 10, 13, Color(MARFIL, .45), true)
@@ -442,7 +618,7 @@ func dialogo(quien: String, linea: String, respuestas: Array, voz := "", seguido
 	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	teclas.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_sombra(teclas, 3)
-	apuntar(0)
+	apuntar(-1 if _final else 0)
 	acomodar()
 	_voz = voz
 	if not seguido and not instantaneo:
@@ -536,6 +712,9 @@ func _mostrar_respuestas(suave: bool):
 		if suave:
 			b.modulate.a = 0.0
 			b.create_tween().tween_property(b, "modulate:a", 1.0, .18).set_delay(.04 * i)
+	# En la elección del final la gracia corre desde que las respuestas están a la vista.
+	if _final and not instantaneo:
+		gracia = GRACIA_FINAL
 	if is_instance_valid(teclas):
 		teclas.show()
 		teclas.modulate.a = 0.0
@@ -614,17 +793,21 @@ static func pausa(t: String, i: int) -> float:
 ## La presentación del episodio: primero una placa con el nombre, la fecha y el lugar, sola sobre negro;
 ## después el relato de Nico, que se escribe letra por letra en una columna angosta. E o un clic adelantan
 ## cada parte.
-func relato(cabeza: String, cuerpo: String):
+## «titulo» y «lugar_placa» cambian lo que dice la placa: sin ellos es la del episodio (el nombre y el
+## lugar); el cierre de un día pone ahí el día que termina.
+func relato(cabeza: String, cuerpo: String, titulo := "", lugar_placa := ""):
 	iniciar("corte")
 	fondo(0, 0, 1152, 648, Color("#050708"))
 	_placa = Control.new()
 	_placa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	base.add_child(_placa)
-	var episodio := rotulo(Copy.t("menu.episodio"), 0, 250, 1152, 56, 40, Estilo.HUESO, true)
+	var nombre := titulo if titulo != "" else Copy.t("menu.episodio")
+	var episodio := rotulo(nombre, 0, 250, 1152, 56, 40, Estilo.HUESO, true)
 	episodio.add_theme_font_override("font", Estilo.serif(480, 4))
 	var fecha := rotulo(cabeza, 0, 310, 1152, 30, 19, Color(Estilo.HUESO, .78), true)
 	fecha.add_theme_font_override("font", Estilo.serif(420, 0, true))
-	var lugar := rotulo(Copy.t("prologo.lugar"), 0, 346, 1152, 24, 13, Estilo.TENUE, true)
+	var donde := lugar_placa if lugar_placa != "" else Copy.t("prologo.lugar")
+	var lugar := rotulo(donde, 0, 346, 1152, 24, 13, Estilo.TENUE, true)
 	for l in [episodio, fecha, lugar]:
 		l.reparent(_placa)
 	_placa.modulate.a = 0.0
@@ -748,8 +931,8 @@ func final(nombre: String, frase: String, lista: Array):
 	var l := rotulo(frase, 176, 212, 800, 52, 16, Color(Estilo.HUESO, .82), true)
 	l.add_theme_font_override("font", Estilo.serif(420, 0, true))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Después de esta historia no se agradece nada: la raya y las dos opciones.
 	fondo(556, 276, 40, 1, Estilo.TENUE)
-	rotulo(Copy.t("final.gracias"), 0, 286, 1152, 26, 15, Estilo.TENUE, true)
 	elegir(lista, 486, 344, 280, Estilo.PASO)
 	var opinion := Marca.bloque_opinion(
 		hud, base, Vector2(176, 438), 800, Copy.t("final.opinion_titulo"), Copy.t("final.opinion")
@@ -839,7 +1022,7 @@ func entrada(e: InputEvent):
 		return
 	if (
 		gracia > 0.0
-		and modo in ["final", "inicio"]
+		and (modo in ["final", "inicio"] or (modo == "dialogo" and _final))
 		and (k in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or (k >= KEY_1 and k <= KEY_5))
 	):
 		return
@@ -847,10 +1030,11 @@ func entrada(e: InputEvent):
 		saltar_corte.emit()
 		return
 	if not botones.is_empty():
+		# Sin nada apuntado (la elección del final), la primera flecha entra por la punta que corresponde.
 		if k == KEY_UP:
-			apuntar(seleccion - 1)
+			apuntar(posmod(seleccion - 1, botones.size()) if seleccion >= 0 else botones.size() - 1, -1)
 		elif k == KEY_DOWN:
-			apuntar(seleccion + 1)
+			apuntar(posmod(seleccion + 1, botones.size()) if seleccion >= 0 else 0, 1)
 		elif k in [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
 			elegir_opcion(seleccion)
 		elif k >= KEY_1 and k <= KEY_5 and k - KEY_1 < botones.size():

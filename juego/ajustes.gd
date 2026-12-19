@@ -15,6 +15,8 @@ const INICIAL := {
 	"campo": 65,
 	"brillo": 50,
 	"calibrado": false,
+	# La versión del aviso de contenido que ya se vio: con una menor que la actual vuelve a aparecer.
+	"aviso_version": 0,
 	"lineas": false,
 	"movimiento": "WASD",
 	"teclas": [KEY_W, KEY_A, KEY_S, KEY_D],
@@ -641,7 +643,10 @@ func montar_teclas():
 
 
 func restablecer():
+	# El aviso de contenido ya visto no es una preferencia: restablecer no lo trae de vuelta.
+	var aviso_visto: int = valores.aviso_version
 	valores = iniciales()
+	valores.aviso_version = aviso_visto
 	# Las ayudas vuelven a nombrar cada tecla.
 	uso.clear()
 	canal_prueba = "Master"

@@ -42,6 +42,15 @@ func mostrar(juego, id: String, contenido: String):
 	if not juego.desvio.activo or id not in SECCIONES:
 		cerrar()
 		return
+	# Cuando el mundo no se detiene (la persecución) la libreta no se abre: un aviso lo dice. El celular sí.
+	if juego.sin_congelar:
+		# El croquis se abre después de esta llamada (dias.croquis): se cierra en cuanto termine de abrirse.
+		if id == "desvio_mapa":
+			juego.cerrar.call_deferred()
+		else:
+			juego.cerrar()
+		juego.hud.aviso(Copy.t("libreta.sin_tiempo"), 3.0)
+		return
 	if not abierto:
 		cursor = Input.mouse_mode
 		abierto = true
@@ -227,7 +236,12 @@ func _paginar(entradas: Array):
 	var capacidad := floori(357. / alto)
 	var pagina_actual := []
 	for par in entradas:
-		var lineas := renglones(par[1])
+		var lineas := []
+		# Una nota puede traer varios renglones; el que va entre ~~ y ~~ es lo que Nico empezó y tachó.
+		for parrafo in str(par[1]).split("\n"):
+			var tachado := es_tachado(parrafo)
+			for renglon in renglones(parrafo.substr(2, parrafo.length() - 4) if tachado else parrafo):
+				lineas.append([renglon, tachado])
 		# Conservar cada nota entera si cabe en una página vacía.
 		if not pagina_actual.is_empty() and pagina_actual.size() + lineas.size() > capacidad:
 			paginas.append(pagina_actual)
@@ -236,9 +250,14 @@ func _paginar(entradas: Array):
 			if pagina_actual.size() == capacidad:
 				paginas.append(pagina_actual)
 				pagina_actual = []
-			pagina_actual.append([par[0] if i == 0 else "", lineas[i]])
+			pagina_actual.append([par[0] if i == 0 else "", lineas[i][0], lineas[i][1]])
 	if not pagina_actual.is_empty():
 		paginas.append(pagina_actual)
+
+
+## Un renglón tachado se escribe ~~así~~, solo en su línea.
+static func es_tachado(renglon: String) -> bool:
+	return renglon.length() > 4 and renglon.begins_with("~~") and renglon.ends_with("~~")
 
 
 func renglones(texto: String) -> PackedStringArray:
@@ -384,6 +403,12 @@ func _contenido():
 		if marca == "[x]":
 			var largo := fuente.get_string_size(filas[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 			draw_line(Vector2(x, base - 6), Vector2(x + largo, base - 9), TINTA, 1.3, true)
+		elif filas[i].size() > 2 and filas[i][2]:
+			# Tachado a mano: dos pasadas de birome que no coinciden del todo.
+			var largo := fuente.get_string_size(filas[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+			var medio := base - tam * .3
+			draw_line(Vector2(x - 4, medio + 1), Vector2(x + largo + 5, medio - 3), TINTA, 1.8, true)
+			draw_line(Vector2(x - 2, medio + 3), Vector2(x + largo + 2, medio), TINTA, 1.2, true)
 	if filas.size() * alto < 239:
 		_surtidor()
 	_centrar(Rect2(780, 524, 91, 43), "%d / %d" % [pagina + 1, paginas.size()], MONO, 16, LAPIZ)

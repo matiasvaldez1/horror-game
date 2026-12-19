@@ -41,6 +41,10 @@ var parrafo: Label
 var video: TextureRect
 var nota_cinta: Label
 var volver: Label
+## La hoja de lectura del Nokio (lectura.gd): el hilo de Cami y el mensaje de voz.
+var lector: Control
+## El renglón de ayuda de fuera de la ficción, al pie de la pausa.
+var linea_ayuda: Label
 var cruz: ColorRect
 var reloj: Label
 var centro: ColorRect
@@ -336,6 +340,9 @@ func montar(juego):
 	nota_cinta = rotulo(panel, "", Vector2(56, 535), Vector2(1040, 29), 16, true)
 	medida(nota_cinta, 16, MINIMO)
 	volver = rotulo(panel, Copy.t("ayuda.volver"), Vector2(0, 560), Vector2(1152, 32), 14, true)
+	lector = preload("res://lectura.gd").new()
+	panel.add_child(lector)
+	lector.montar(self)
 	cerrar()
 	menu = rect(self, Vector2.ZERO, Vector2(1152, 648), Color.TRANSPARENT)
 	menu.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -351,6 +358,8 @@ func montar(juego):
 	boton_ayuda = boton(menu, Copy.t("pausa.ayuda"), 402, abrir_ayuda)
 	boton(menu, Copy.t("pausa.volver_titulo"), 436, func(): confirmar(func(): juego.salir(true)))
 	boton_opciones = boton(menu, Copy.t("pausa.opciones"), 470, abrir_opciones)
+	linea_ayuda = pie_de_ayuda(menu)
+	linea_ayuda.name = "LineaAyuda"
 
 	opciones = Control.new()
 	menu.add_child(opciones)
@@ -409,6 +418,18 @@ func montar(juego):
 	confirma_si = boton(confirma, Copy.t("pausa.si"), 368, func(): responder_confirma(true))
 
 
+## La línea de ayuda de fuera de la ficción (ayuda.linea): chica y apagada, abajo a la izquierda. Va en la
+## pausa y en los créditos.
+func pie_de_ayuda(padre: Control, x := 98.0, y := 556.0, ancho := 520.0) -> Label:
+	var l: Label = rotulo(padre, Copy.t("ayuda.linea"), Vector2(x, y), Vector2(ancho, 44), 12)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	l.add_theme_color_override("font_color", Estilo.TENUE)
+	l.add_theme_constant_override("outline_size", 0)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
 func subpagina(nombre: String, origen: Button):
 	cerrar_creditos()
 	volver_a = origen
@@ -449,6 +470,7 @@ func abrir_creditos():
 	subpagina("CreditosPausa", boton_opciones)
 	fondo_de_pausa(true)
 	Marca.creditos(self, creditos_pausa, true)
+	pie_de_ayuda(creditos_pausa, 604.0, 536.0, 452.0)
 	boton(creditos_pausa, Copy.t("creditos.volver_pausa"), 535, cerrar_creditos).grab_focus()
 
 
@@ -506,7 +528,8 @@ func refrescar_atajo():
 	if not atajo:
 		return
 	var partes: Array[String] = []
-	if atajo_historia and not conoce("celular", 1):
+	# El celular arranca apagado en la mochila: su tecla se enseña cuando se prende o el guion lo trae.
+	if atajo_historia and not conoce("celular", 1) and j and j.celular and j.celular.a_la_vista():
 		partes.append(Copy.t("ayuda.atajo.celular"))
 	if not conoce("ronda", 1):
 		partes.append(Copy.t("ayuda.atajo.ronda"))
@@ -913,7 +936,23 @@ func _dibujar_hoja():
 	hoja.draw_line(Vector2(x + 41, 42), Vector2(x + 41, 546), Color("#a2524c88"), 1.5)
 
 
-func leer(t: String, txt: String, imagen = null):
+## Un papel en el panel. Con «nokio» (las opciones de lectura.abrir) es la hoja de lectura del celular: el
+## hilo de Cami o el mensaje de voz, a pantalla completa y con la letra de Ajustes.
+func leer(t: String, txt: String, imagen = null, nokio: Dictionary = {}):
+	if not nokio.is_empty():
+		hoja.visible = false
+		titulo.text = ""
+		parrafo.text = ""
+		video.visible = false
+		nota_cinta.text = ""
+		panel.visible = true
+		centro.visible = false
+		texto.visible = false
+		prompt.visible = false
+		lector.abrir(t, txt, nokio)
+		return
+	if lector.abierta:
+		lector.cerrar()
 	hoja.visible = j.desvio.activo and j.lectura in ["ronda", "diario"]
 	if hoja.visible:
 		hoja.queue_redraw()
@@ -970,6 +1009,8 @@ func _acomodar_papel():
 
 
 func cerrar():
+	if lector and lector.abierta:
+		lector.cerrar()
 	panel.visible = false
 	centro.visible = true
 	texto.visible = true
