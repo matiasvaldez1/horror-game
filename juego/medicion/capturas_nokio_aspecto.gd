@@ -242,7 +242,7 @@ func ejecutar():
 	await foto(
 		"aspecto_13_viborita",
 		func():
-			nokio.apretar("6", 99.)
+			nokio.apretar("2", 99.)
 			Pantallas.vibora(lcd, {"cuerpo": VIBORA, "comida": Vector2i(18, 3), "puntos": 12, "record": 31})
 	)
 	await foto(
