@@ -226,7 +226,7 @@ const LECHO_SECO := .2
 const RAMPA := 1.7
 const RAMPA_PLAYA := 5.0
 ## Donde la orilla es tendida y se baja al agua: (x, z, radio).
-const PLAYAS: Array[Vector3] = [Vector3(-85.4, -4.6, 3.6), Vector3(-89.6, 3.0, 3.4), Vector3(-87.0, .2, 2.6)]
+const PLAYAS: Array[Vector3] = [Vector3(-85.0, -4.0, 5.0), Vector3(-89.6, 3.0, 3.6), Vector3(-87.0, .2, 2.8)]
 ## El portillo en el alambrado oeste del playón y el mirador: (x, z, alto).
 const PORTILLO := Vector3(-18.1, -.5, 0)
 const MIRADOR := Vector3(-64.5, 3.8, 5.95)
@@ -241,7 +241,7 @@ const SITIOS := {
 	# El cabezo: una repisa de cuatro metros. Se llega desde el noreste y lo último que se abre es el oeste.
 	"mirador": MIRADOR,
 	# La bocha y el árbol solo que se ven desde los surtidores: marcan que arriba hay un lugar.
-	"hito": Vector3(-67.4, 5.2, 5.6),
+	"hito": Vector3(-67.4, 5.2, 5.9),
 	# La terraza del arroyo, a un metro sobre el lecho: el lugar para estar.
 	"vega": Vector3(-81.5, -.5, 1.0),
 	# La playita de rodados de la orilla este, frente a la olla y a la peña.
@@ -280,11 +280,12 @@ const SUBIDA: Array[Vector3] = [
 ## La bajada da la vuelta a la nariz del lomo, de cara al abra y al morro, y cae en la vega.
 const BAJADA: Array[Vector3] = [
 	Vector3(-66.4, 4.2, 5.95),
-	Vector3(-68.6, 2.2, 5.3),
-	Vector3(-71, -.2, 4.3),
-	Vector3(-73.6, -2.2, 3.2),
-	Vector3(-76.4, -3.0, 2.2),
-	Vector3(-79.2, -2.2, 1.4),
+	Vector3(-68.8, 2.4, 5.35),
+	Vector3(-71.2, .2, 4.5),
+	Vector3(-73.4, -2.0, 3.6),
+	Vector3(-75.6, -4.0, 2.8),
+	Vector3(-78.2, -4.2, 2.0),
+	Vector3(-80.4, -2.8, 1.35),
 	Vector3(-81.5, -.5, 1.0),
 ]
 ## La vega, de sur a norte, por el borde de la terraza.
@@ -296,7 +297,9 @@ const ORILLA: Array[Vector3] = [
 	Vector3(-80.6, -9.2, .5),
 ]
 ## De la vega se baja a la playita, y de la playita, por el vado, al rincón de la otra orilla.
-const A_LA_PLAYITA: Array[Vector3] = [Vector3(-81.5, -.5, 1.0), Vector3(-83.4, -2.8, .8), Vector3(-85.2, -4.4, .3)]
+const A_LA_PLAYITA: Array[Vector3] = [
+	Vector3(-81.5, -.5, 1.0), Vector3(-82.6, -1.9, .85), Vector3(-83.8, -3.2, .6), Vector3(-85.2, -4.4, .3)
+]
 const AL_RINCON: Array[Vector3] = [
 	Vector3(-85.2, -4.4, .3), Vector3(-86.4, -1.6, .15), Vector3(-87.6, .6, .05), Vector3(-89.4, 2.8, .3)
 ]
@@ -771,10 +774,10 @@ const MANCHONES := [
 ## del terreno (ni una llamada de dibujo más) y, en lo que se pisa, tienen cuerpo.
 const PIEDRAS := [
 	# el cerro del Puesto: la cabeza, la cara oeste y el hombro
-	[66.5, -69, 3.2, 7, Vector2(2.6, 5.4)],
-	[59, -66.5, 3.0, 5, Vector2(1.8, 3.6)],
-	[55, -62, 2.5, 3, Vector2(1.4, 2.6)],
-	[74, -68, 2.5, 3, Vector2(1.6, 3.0)],
+	[66.5, -68, 4.5, 6, Vector2(1.6, 3.0)],
+	[59, -65.5, 3.4, 5, Vector2(1.4, 2.6)],
+	[55, -61, 2.5, 3, Vector2(1.2, 2.2)],
+	[74, -67, 3.0, 3, Vector2(1.4, 2.4)],
 	[71, -82, 3, 2, Vector2(1.4, 2.6)],
 	[27, -92.5, 2, 2, Vector2(1, 1.8)],
 	# las lomadas
@@ -806,7 +809,7 @@ const PANOS := [
 	["relieve_noroeste", Rect2(-146, -139, 94, 105), 4.0, 3.0, false],
 	["relieve_morro", Rect2(-146, -12, 44, 50), 3.0, 3.0, false],
 	["relieve_vega", Rect2(-102, -16.6, 25, 28), .5, .5, true],
-	["relieve_lomo", Rect2(-77, -16.6, 33, 28), 1.0, .5, true],
+	["relieve_lomo", Rect2(-77, -16.6, 33, 28), .5, .5, true],
 	["relieve_bajo_e", Rect2(-44, -16.6, 26, 28), 1.0, .5, true],
 ]
 ## Con la cámara al sur de esta Z lo del norte deja de dibujarse; vuelve al norte de SUR_MUESTRA (los
@@ -1037,15 +1040,15 @@ static func altura(x: float, z: float) -> float:
 	if CAJA_HUELLAS.has_point(Vector2(x, z)):
 		var peso := 0.0
 		var perfil := h
+		var cerca := INF
 		for tramo in _huellas:
 			var a: Vector3 = tramo[0]
 			var b: Vector3 = tramo[1]
 			var dt := _a_tramo(x, z, a.x, a.y, b.x, b.y)
-			if dt.x >= tramo[3]:
-				continue
-			var p := 1.0 - smoothstep(tramo[2], tramo[3], dt.x)
-			if p > peso:
-				peso = p
+			# Manda el tramo más cercano: así el perfil no pega saltos al pasar de un tramo al otro.
+			if dt.x < tramo[3] and dt.x < cerca:
+				cerca = dt.x
+				peso = 1.0 - smoothstep(tramo[2], tramo[3], dt.x)
 				perfil = lerpf(a.z, b.z, dt.y)
 		h += (perfil - h) * peso
 	if h > 0.0 and x < -55.0 and x > -100.0:
@@ -1444,7 +1447,7 @@ func _tinte(x: float, z: float, plano: float, pisable: bool) -> Color:
 	var huella := INF
 	for paseo in [SUBIDA, BAJADA, ORILLA, A_LA_PLAYITA, AL_RINCON, VUELTA]:
 		huella = minf(huella, a_linea(x, z, paseo))
-	return tono.lerp(HUELLA, 1.0 - smoothstep(.45, 1.0, huella))
+	return tono.lerp(HUELLA, 1.0 - smoothstep(.35, .8, huella))
 
 
 ## Reparte las bochas de PIEDRAS entre los paños: {paño: [[centro, tamaño, base]]}.
@@ -1616,9 +1619,9 @@ func _ribera_enfrente() -> void:
 		var lado := rumbo.orthogonal()
 		var ancho := 4.2 + .9 * ondas(p.x * 2.3, p.y * 2.3)
 		var fila := []
-		for paso in [-1.0, -.42, .42, 1.0]:
+		for paso in [-1.0, -.36, .36, 1.0]:
 			var q: Vector2 = p + lado * ancho * paso
-			var tono := RODADOS if absf(paso) < .5 else PASTO.lerp(PASTO_SECO, .6)
+			var tono := RODADOS if absf(paso) < .5 else PASTO.lerp(PASTO_SECO, .25)
 			fila.append([Vector3(q.x, .012, q.y), tono])
 		if not antes.is_empty():
 			for k in 3:
@@ -1748,7 +1751,7 @@ func _cierres() -> void:
 		for fila in 2:
 			var p := orilla[i] + Vector2(-.9 - fila * 1.3 + azar.randf_range(-.3, .3), azar.randf_range(-.4, .4))
 			var alto := azar.randf_range(1.2, 2.4) + fila * .5
-			var gris := PIEDRA * azar.randf_range(.82, 1.02)
+			var gris := PIEDRA * azar.randf_range(1.0, 1.2)
 			af._p(
 				Vector3(p.x, suelo(p.x, p.y) + alto * .5 - .4, p.y),
 				Vector3(azar.randf_range(1.5, 2.4), alto, azar.randf_range(1.5, 2.3)),
