@@ -19,6 +19,8 @@ var estado: Label
 var paginas: Array[Control] = []
 var pestanas: Array[Button] = []
 var destinos: Array[Button] = []
+var botones_dia: Array[Button] = []
+var dia_visto := 0
 ## «Ahora no»: las decisiones ya tomadas al llegar al salto (DiasDev.PERFILES).
 var perfil := "mixto"
 var informe_trama: Label
@@ -164,7 +166,8 @@ func abrir():
 		objetivo.text = j.desvio.meta() if j.desvio.activo else "Exploración libre"
 	panel.show()
 	get_tree().paused = true
-	elegida = DiasDev.indice(j.desvio) if j.desvio.activo else 0
+	elegida = maxi(0, DiasDev.indice(j.desvio)) if j.desvio.activo else 0
+	ver_dia(Tramos.dia(lista()[elegida][0]))
 	cambiar_pagina(pagina)
 	actualizar()
 
@@ -293,6 +296,8 @@ func actualizar():
 		for i in destinos.size():
 			destinos[i].text = Tramos.rasgo(filas[i][0], "hora") + "   " + filas[i][2]
 			marcar(destinos[i], i == elegida)
+		for n in botones_dia.size():
+			marcar(botones_dia[n], n == dia_visto)
 		boton_perfil.text = "Perfil   " + perfil
 		saltar.disabled = not j.afueras
 		saltar.text = "Ir a  " + destinos[elegida].text
@@ -431,16 +436,59 @@ func accion_trama(cual: String):
 		"red":
 			j.corriente.volver()
 		"susto_real":
-			j.sustos.anotar("panel_real_%d" % Time.get_ticks_msec(), "real")
+			mensaje(forzar_susto(j.acecho.EVENTOS, "real"))
 		"susto_culpa":
-			j.sustos.anotar("panel_culpa_%d" % Time.get_ticks_msec(), "culpa")
+			mensaje(forzar_susto(j.culpa.EVENTOS, "culpa"))
+		"arena", "alerta", "captura":
+			if j.persecucion.activa:
+				j.persecucion.forzar(cual)
+			else:
+				mensaje("Sin persecución en curso: saltá a una arena del sábado.")
 	anotar("Trama  /  " + cual)
 	actualizar()
+
+
+## Fuerza el próximo susto de esa capa que le toca al tramo en curso (o al día, si el tramo no tiene) y
+## todavía no pasó. Lo real deja su rastro; ella aparece ocho metros delante de Nico, mirándolo.
+func forzar_susto(eventos: Dictionary, capa: String) -> String:
+	var d = j.desvio
+	var elegido := ""
+	for del_tramo in [true, false]:
+		for id in eventos:
+			var tramo: String = eventos[id][0]
+			if j.sustos.hecho(id) or elegido != "":
+				continue
+			if tramo == d.fase if del_tramo else Tramos.dia(tramo) == d.dia:
+				elegido = id
+	if elegido == "":
+		return "No queda un susto de esa capa para hoy."
+	if capa == "real":
+		j.acecho.dejar(elegido)
+		return "Real: " + elegido
+	var frente: Vector3 = -j.nico.global_transform.basis.z
+	var punto: Vector3 = j.nico.global_position + Vector3(frente.x, 0, frente.z).normalized() * 8.0
+	punto.y = 0.0
+	if not j.culpa.aparecer(elegido, punto, j.nico.global_position):
+		return "Culpa: %s no puede aparecer ahí (hay un testigo o está cerca de la estación)." % elegido
+	return "Culpa: " + elegido
 
 
 func elegir(i: int):
 	elegida = i
 	actualizar()
+
+
+## La hoja de escenas muestra las filas de un día, en dos columnas y en el orden de la tabla.
+func ver_dia(n: int):
+	dia_visto = n
+	var k := 0
+	for i in destinos.size():
+		destinos[i].visible = Tramos.dia(lista()[i][0]) == n
+		if destinos[i].visible:
+			destinos[i].position = Vector2(k % 2 * 218, 54 + (k / 2) * 20)
+			k += 1
+	if is_inside_tree() and saltar:
+		actualizar()
 
 
 func salto():
@@ -586,14 +634,21 @@ func construir():
 		paginas.append(fondo(p, 20, 123, 428, 381, Color.TRANSPARENT))
 	var s := paginas[0]
 	texto(s, "Ahora no", 0, 0, 428, 26, 14)
+	# Un día por vez: las filas de los cinco juntas no entran en la hoja.
+	for n in DiasDev.ROTULOS.size():
+		botones_dia.append(boton(s, DiasDev.ROTULOS[n], n * 86, 28, 84, 22, ver_dia.bind(n)))
+		botones_dia[n].add_theme_font_size_override("font_size", 12)
 	for i in lista().size():
 		var info: Array = lista()[i]
-		destinos.append(boton(s, info[1] + "   " + info[2], i % 2 * 218, 30 + (i / 2) * 20, 210, 19, elegir.bind(i)))
+		destinos.append(boton(s, info[1] + "   " + info[2], 0, 54, 210, 19, elegir.bind(i)))
+		destinos[i].add_theme_font_size_override("font_size", 12)
+		destinos[i].clip_text = true
+	ver_dia(Tramos.dia(lista()[elegida][0]))
 	boton_perfil = boton(
 		s,
 		"",
 		0,
-		274,
+		280,
 		428,
 		31,
 		func():
@@ -601,10 +656,10 @@ func construir():
 			perfil = nombres[(nombres.find(perfil) + 1) % nombres.size()]
 			actualizar()
 	)
-	saltar = boton(s, "", 0, 312, 428, 36, salto)
+	saltar = boton(s, "", 0, 316, 428, 34, salto)
 	saltar.add_theme_color_override("font_color", Color("#262019"))
 	saltar.add_theme_stylebox_override("normal", estilo(NARANJA))
-	texto(s, "Ensayo sin guardar. Reemplaza el turno en curso.", 0, 350, 428, 28, 13, SUAVE)
+	texto(s, "Ensayo sin guardar. Reemplaza el turno en curso.", 0, 352, 428, 28, 13, SUAVE)
 	var m := paginas[1]
 	informe = texto(m, "", 0, 0, 428, 154, 14, MENTA)
 	texto(m, "Mover a Nico", 0, 156, 428, 26, 14)
@@ -647,11 +702,14 @@ func construir():
 		["Apagón", "apagon"],
 		["Generador sí o no", "generador"],
 		["Vuelve la red", "red"],
-		["Anotar susto real", "susto_real"],
-		["Anotar susto de culpa", "susto_culpa"],
+		["Susto real del tramo", "susto_real"],
+		["Culpa del tramo", "susto_culpa"],
+		["Arena siguiente", "arena"],
+		["Alerta a 1", "alerta"],
+		["Captura", "captura"],
 	]
 	for i in acciones.size():
-		boton(tm, acciones[i][0], i % 2 * 218, 224 + (i / 2) * 30, 210, 27, accion_trama.bind(acciones[i][1]))
+		boton(tm, acciones[i][0], i % 2 * 218, 218 + (i / 2) * 27, 210, 25, accion_trama.bind(acciones[i][1]))
 	var mt := paginas[3]
 	informe_mate = texto(mt, "", 0, 0, 428, 120, 14, MENTA)
 	informe_mate.vertical_alignment = VERTICAL_ALIGNMENT_TOP
