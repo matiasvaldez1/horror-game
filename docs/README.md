@@ -34,6 +34,7 @@ Seguí la [guía de exportación desde Windows o macOS](windows/Desarrollo.md#re
 - [Rendimiento, carga y diagnóstico en Windows](Rendimiento.md)
 - [Pruebas de «Ahora no»](Pruebas.md) **(spoilers)**
 - 4.0: [guion](diseno/CINCO-DIAS.md) y [plan técnico](diseno/CINCO-DIAS-TECNICO.md) **(spoilers)** · [juego limpio, clave por clave](auditorias/4.0/JUEGO-LIMPIO.md) **(spoilers)** · [línea de base de rendimiento y costo de las linternas](auditorias/4.0/BASE.md) · [persecución en gris, prototipo y veredicto](auditorias/4.0/GRIS.md) **(spoilers)** · mediciones del cierre: [Alta](auditorias/4.0/cierre_alta.csv), [Baja](auditorias/4.0/cierre_baja.csv), tirones en [Alta](auditorias/4.0/cierre_tirones_alta.csv) y en [Baja](auditorias/4.0/cierre_tirones_baja.csv)
+- [Capa de aspecto: looks, costo y ganchos](diseno/ASPECTO-4.0.md)
 
 ## Sonidos de la 2.8
 

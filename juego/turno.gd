@@ -278,6 +278,7 @@ func _ready():
 	else:
 		call_deferred("probar")
 	objetos.preparar_vistas()
+	preload("res://aspecto.gd").new().montar(self)  # gancho de aspecto.gd: la capa de aspecto, antes de precalentar
 	if carga:
 		await carga.paso(.79)
 	_separar_habitaciones()

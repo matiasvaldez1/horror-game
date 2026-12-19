@@ -628,6 +628,7 @@ func calidad(n: String) -> void:
 		piso_mat.set_shader_parameter("ondas", 0.0 if nivel == "bajo" else 1.0)
 	if not espejo_permitido():
 		_activar_espejo(false)
+	get_tree().call_group(&"aspecto", "calidad", nivel)  # gancho de aspecto.gd: la capa sigue la calidad
 
 
 func espejo_permitido() -> bool:

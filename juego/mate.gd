@@ -340,7 +340,8 @@ func _torno(perfil: PackedVector2Array, lados: int) -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in perfil.size() - 1:
 		for k in lados:
-			var esquinas := [[i, k], [i + 1, k], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i, k + 1]]
+			# gancho de aspecto.gd: las caras miran hacia afuera (al revés, el mate se alumbraba por dentro y quedaba negro)
+			var esquinas := [[i, k], [i + 1, k + 1], [i + 1, k], [i, k], [i, k + 1], [i + 1, k + 1]]
 			for e in esquinas:
 				var p := perfil[e[0]]
 				var n := normales[e[0]]

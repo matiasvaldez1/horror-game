@@ -6544,6 +6544,22 @@ Suave
 `ajustes.estetica.nitida`
 Nítida
 
+`ajustes.aspecto`
+> El look de la capa de aspecto (aspecto.gd): revelado y resolución de la vista.
+Aspecto
+
+`ajustes.aspecto_intensidad`
+Intensidad del filtro
+
+`ajustes.aspecto.sobrio`
+Sobrio
+
+`ajustes.aspecto.cinta`
+Cinta
+
+`ajustes.aspecto.consola`
+Consola
+
 `ajustes.pasos_camara`
 Intensidad del balanceo
 
