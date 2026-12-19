@@ -279,6 +279,12 @@ func inventario() -> Dictionary:
 	return d
 
 
+func _coincide(texto: String, patron: String) -> bool:
+	var r := RegEx.new()
+	r.compile(patron)
+	return r.search(texto) != null
+
+
 ## Qué clase de placa es por el nombre: «software», «integrada», «dedicada» o «desconocida».
 func clase(maquina: Dictionary) -> String:
 	var nombre := (str(maquina.get("placa", "")) + " " + str(maquina.get("fabricante", ""))).to_lower().strip_edges()
@@ -287,7 +293,15 @@ func clase(maquina: Dictionary) -> String:
 	for marca in ["llvmpipe", "swiftshader", "softpipe", "software", "basic render", "gdi generic"]:
 		if marca in nombre:
 			return "software"
-	for marca in ["nvidia", "geforce", "quadro", "radeon rx", "radeon pro", "intel(r) arc", "intel arc", "apple"]:
+	# Las APU de AMD por modelo (Radeon 660M, 760M, 780M) y las de los Core Ultra («Intel(R) Arc(TM)
+	# Graphics», 140V) llevan el nombre de las dedicadas: la letra y el número las separan.
+	if _coincide(nombre, "radeon(\\(tm\\))? \\d{3}m\\b|radeon hd \\d{4}[dg]\\b"):
+		return "integrada"
+	if _coincide(nombre, "arc(\\(tm\\))? [ab]\\d{3}\\b|radeon hd \\d{4}\\b"):
+		return "dedicada"
+	if "arc" in nombre and "intel" in nombre:
+		return "integrada"
+	for marca in ["nvidia", "geforce", "quadro", "radeon rx", "radeon pro", "apple"]:
 		if marca in nombre:
 			return "dedicada"
 	# Las integradas de Intel, las APU de AMD, las de teléfono y las de las máquinas virtuales.

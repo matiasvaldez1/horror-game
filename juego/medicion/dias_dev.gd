@@ -173,6 +173,11 @@ static func fila(tramo: String) -> int:
 ## vez, al entrar al tramo, con dias.reponer().
 static func iniciar(j, i: int, perfil := "mixto"):
 	var d = j.desvio
+	# Lo que quedó abierto del salto anterior (el Nokio que subió solo, un papel) no pasa al día siguiente.
+	if j.lectura != "":
+		j.cerrar()
+	if j.celular and j.celular.abierto:
+		j.celular.cerrar()
 	d.empezar(false, true)
 	d.seguir()
 	var escena: Array = ESCENAS[i]

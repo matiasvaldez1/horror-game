@@ -148,9 +148,14 @@ func decisiones(e):
 	verificar(e.tope(maquina(MEDIO, {"memoria_mb": 4096})) == "Baja", "integrada con 4 GB")
 	verificar(e.tope(maquina(MEDIO)) == "Alta" and e.tope(maquina(RAPIDO)) == "Alta", "sin tope")
 	# Nombres de placas.
-	for nombre in ["Apple M4 Pro", "AMD Radeon RX 580", "Intel(R) Arc(TM) A750 Graphics", "NVIDIA GeForce GTX 1050"]:
+	var dedicadas := ["Apple M4 Pro", "AMD Radeon RX 580", "Intel(R) Arc(TM) A750 Graphics", "NVIDIA GeForce GTX 1050"]
+	dedicadas.append_array(["AMD Radeon HD 7770", "Intel(R) Arc(TM) B580 Graphics"])
+	for nombre in dedicadas:
 		verificar(e.clase({"placa": nombre}) == "dedicada", "dedicada: " + nombre)
-	for nombre in ["Intel(R) UHD Graphics 620", "AMD Radeon(TM) Graphics", "AMD Radeon Vega 8", "VMware SVGA 3D"]:
+	var integradas := ["Intel(R) UHD Graphics 620", "AMD Radeon(TM) Graphics", "AMD Radeon Vega 8", "VMware SVGA 3D"]
+	integradas.append_array(["Intel(R) Arc(TM) Graphics", "Intel(R) Arc(TM) 140V GPU", "AMD Radeon 780M Graphics"])
+	integradas.append_array(["AMD Radeon(TM) 760M", "AMD Radeon HD 7660D"])
+	for nombre in integradas:
 		verificar(e.clase({"placa": nombre}) == "integrada", "integrada: " + nombre)
 	verificar(e.clase({"placa": "ANGLE (Microsoft Basic Render Driver)"}) == "software", "controlador básico")
 	# Cada perfil es una fila de CALIDADES con lo suyo encima.

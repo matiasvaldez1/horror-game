@@ -691,7 +691,7 @@ func _salir_caminando():
 ## Lo suelto que quedó sobre una arista se aparta: un empujón antes de que se vaya el negro.
 func _despejar_aristas():
 	for b in j.objetos.lista:
-		if not is_instance_valid(b) or not b.visible or b.freeze or b == j.objetos.mano:
+		if not is_instance_valid(b) or not b.is_inside_tree() or not b.visible or b.freeze or b == j.objetos.mano:
 			continue
 		var p: Vector3 = b.global_position
 		if p.y > .6:
