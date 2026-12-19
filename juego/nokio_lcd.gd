@@ -49,6 +49,8 @@ const ICONOS := {
 	"silencio": ["#..#...", ".#.##..", "..#.#..", ".#.#.#.", ".###.#.", "#######", "..##..#"],
 	"persona": ["..###..", "..###..", "..###..", ".......", ".#####.", "#######", "#######"],
 	"tilde": ["......#", ".....#.", "#...#..", ".#.#...", "..#...."],
+	# Sin dibujo: guarda el lugar de la tilde en las filas que no la llevan, para que los nombres queden en columna.
+	"hueco": ["......."],
 	"alarma": ["#.###.#", ".#...#.", "#..#..#", "#..##.#", "#.....#", ".#...#.", "#.###.#"],
 }
 const SOMBREADOR := """

@@ -320,6 +320,54 @@ func revisar_pantallas(lcd):
 	var antes: int = lcd.contar(0, Lcd.Y_CUERPO, Lcd.ANCHO, 40)
 	Pantallas.escribir(lcd, {"texto": "Cami perdoname. Yo no quise", "letras": 27, "cursor": false})
 	verificar(lcd.contar(0, Lcd.Y_CUERPO, Lcd.ANCHO, 40) > antes, "el borrador avanza letra por letra")
+	# Lo que el aparato agrega a un mensaje (de quién es un número) va en negativo: el renglón queda lleno.
+	var aviso := {"de": "Aviso", "texto": "011 4555-0162\n→ Mamá\n7 llamadas", "negativos": ["→ Mamá"]}
+	Pantallas.leer(lcd, aviso)
+	var negativo: int = lcd.contar(0, Lcd.Y_CUERPO + Lcd.RENGLON, Fuente.ancho("→ Mamá", true) + 4, Lcd.RENGLON - 1)
+	aviso.erase("negativos")
+	Pantallas.leer(lcd, aviso)
+	var escrito: int = lcd.contar(0, Lcd.Y_CUERPO + Lcd.RENGLON, Fuente.ancho("→ Mamá", true) + 4, Lcd.RENGLON - 1)
+	verificar(
+		negativo > escrito * 2, "el renglón en negativo tiene más tinta que escrito (%d y %d)" % [negativo, escrito]
+	)
+	verificar(Pantallas.cuantas(aviso) == 1, "cuantas() dice las pantallas sin dibujar")
+	verificar(Pantallas.cuantas({"texto": LARGO}) == Pantallas.leer(lcd, {"texto": LARGO}), "y coincide con leer()")
+	# La respuesta tachada: se lee, con una raya por el medio de cada renglón y sin cursor.
+	var tachada := {"texto": "Fui yo.", "opcion": 2, "opciones": 3, "tachada": true}
+	Pantallas.escribir(lcd, tachada)
+	verificar(
+		lcd.contar(0, Lcd.Y_CUERPO + 5, Lcd.ANCHO, 1) >= Fuente.ancho("Fui yo."), "la raya cruza el renglón tachado"
+	)
+	verificar(lcd.contar(0, Lcd.Y_CUERPO + Lcd.RENGLON, Lcd.ANCHO, Lcd.RENGLON) == 0, "y no raya los renglones vacíos")
+	tachada.tachada = false
+	Pantallas.escribir(lcd, tachada)
+	verificar(lcd.contar(0, Lcd.Y_CUERPO + 5, Lcd.ANCHO, 1) < Fuente.ancho("Fui yo."), "sin tachar no hay raya")
+	# El borrador guardado: lo escrito arriba y, contra la derecha, el rótulo y la fecha en los dos renglones
+	# de abajo. Si lo escrito crece, la fecha cede antes de tapar el texto.
+	var guardado := {"para": "Para: Cami", "texto": "Cami perdoname. Yo no q", "rotulo": "Guardado"}
+	guardado.fecha = "09/11/06 21:52"
+	Pantallas.borrador(lcd, guardado)
+	var abajo: int = Lcd.Y_CUERPO + 2 * Lcd.RENGLON
+	verificar(lcd.contar(0, abajo, 20, 2 * Lcd.RENGLON) == 0, "el rótulo y la fecha van contra la derecha")
+	verificar(lcd.contar(40, abajo, 56, Lcd.RENGLON) > 20, "el rótulo, en el tercer renglón")
+	verificar(lcd.contar(20, abajo + Lcd.RENGLON, 76, Lcd.RENGLON) > 40, "y la fecha, en el cuarto")
+	guardado.texto = "Cami perdoname. Yo no quise hacerte nada de eso, te lo juro por mi vieja"
+	Pantallas.borrador(lcd, guardado)
+	verificar(lcd.contar(0, abajo + Lcd.RENGLON, 20, Lcd.RENGLON) > 0, "un borrador largo ocupa los cuatro renglones")
+	# El lugar de la tilde: una fila sin tilde deja su hueco y los nombres quedan en columna.
+	lcd.limpiar()
+	lcd.lista([["Clásico", "tilde"], ["Campanita", "hueco"]], 0)
+	var con_tilde := 0
+	var con_hueco := 0
+	for x in Lcd.ANCHO:
+		if con_hueco == 0 and lcd.contar(x, Lcd.Y_CUERPO + Lcd.FILA, 1, Lcd.FILA - 1) > 0:
+			con_hueco = x
+	lcd.limpiar()
+	lcd.lista([["Clásico", "hueco"], ["Campanita", "tilde"]], 1)
+	for x in Lcd.ANCHO:
+		if con_tilde == 0 and lcd.contar(x, Lcd.Y_CUERPO, 1, Lcd.FILA - 1) > 0:
+			con_tilde = x
+	verificar(con_hueco == 11 and con_tilde == 11, "los nombres arrancan en la misma columna (%d)" % con_hueco)
 	Pantallas.apagado(lcd)
 	verificar(not lcd.encendido and lcd.contar(0, 0, Lcd.ANCHO, Lcd.ALTO) == 0, "apagado no muestra nada")
 

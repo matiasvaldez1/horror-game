@@ -178,13 +178,15 @@ func tecla_en(p: Vector2) -> String:
 	return ""
 
 
+## El cuerpo sólo se vuelve a dibujar cuando cambia algo que se ve: una tecla que se suelta (la que se hunde
+## ya pidió su dibujo en `apretar`) o la luz de fondo mientras sube o baja. Con el teléfono quieto no hace nada.
 func _process(dt: float):
 	if not _hundidas.is_empty():
 		for id in _hundidas.keys():
 			_hundidas[id] -= dt
 			if _hundidas[id] <= 0.:
 				_hundidas.erase(id)
-		queue_redraw()
+				queue_redraw()
 	if not is_equal_approx(_luz_vista, lcd.luz):
 		queue_redraw()
 

@@ -3,15 +3,30 @@ extends "res://pruebas/arnes.gd"
 ## arranque del día, presentar() con sus modos, el borrador con el cursor que escribe solo una vez, la hoja
 ## del hilo en los cuatro tamaños de letra sin texto recortado, los mensajes de ella partidos con su marca
 ## y el mensaje de voz letra por letra, que se muestra siempre y cierra el teléfono al terminar.
+## Lo que se ve en el cristal se compara con la pantalla del kit (nokio_pantallas.gd) dibujada aparte.
 ## Usa la muestra de prueba_bandeja: los mensajes de la campaña los trae cada día.
 const Muestra = preload("res://pruebas/prueba_bandeja.gd")
 const Lector = preload("res://lectura.gd")
 const Tramos = preload("res://tramos.gd")
+const Lcd = preload("res://nokio_lcd.gd")
+const Pant = preload("res://nokio_pantallas.gd")
+const Fuente = preload("res://nokio_fuente.gd")
 var eventos := []
+## Un cristal suelto donde se dibuja lo que se espera ver.
+var patron: Control
 
 
+## El cristal del teléfono muestra lo mismo que el patrón.
+func igual(texto: String):
+	j.celular.pintar()
+	ver(j.celular.nokio.lcd.puntos == patron.puntos, texto)
+
+
+## Va del reposo, o del menú, a una opción y la abre.
 func menu(id: String):
 	var c = j.celular
+	if c.modo == "reposo":
+		tecla(KEY_E)
 	for n in c.lineas.size():
 		if c.lineas[c.seleccion][1] == id:
 			break
@@ -84,8 +99,11 @@ func revisar_guion(guion: Dictionary):
 			guion[datos.borrador_sigue].begins_with(guion[datos.borrador]),
 			"guion: el cursor sigue lo que ya decía el borrador"
 		)
+		# En el cristal quedan cuatro renglones: dos para lo escrito y dos para el rótulo y la fecha.
 		for clave in [datos.borrador, datos.borrador_sigue]:
-			ver(c._partir(guion[clave], 232.0, 16).size() <= 6, "guion: «%s» entra en la pantalla del aparato" % clave)
+			var renglones: int = Fuente.partir(guion[clave], Lcd.ANCHO - 4).size()
+			ver(renglones <= 2, "guion: «%s» entra en el cristal con su fecha (%d renglones)" % [clave, renglones])
+			ver(Fuente.faltantes(guion[clave]) == "", "guion: la letra del aparato tiene todo lo de «%s»" % clave)
 	Muestra.limpiar(j)
 
 
@@ -98,6 +116,7 @@ func probar():
 	var c = j.celular
 	var b = d.bandeja
 	var hoja = j.hud.lector
+	patron = Lcd.new()
 	b.cami.connect(func(evento): eventos.append(evento))
 
 	# Batería: llena al arrancar el día, baja con las horas del turno y vuelve a subir al día siguiente.
@@ -113,15 +132,40 @@ func probar():
 
 	# Tono, linterna y viborita.
 	c.abrir()
+	ver(c.modo == "reposo", "prendido, sale en reposo")
+	tecla(KEY_E)
+	ver(c.modo == "menu" and c.lineas.size() == 8, "el menú, de a una opción por pantalla")
+	var opcion := {
+		"titulo": Copy.t("movi.inicio"),
+		"icono": "inicio",
+		"posicion": 0,
+		"total": 8,
+		"izquierda": Copy.t("movi.abrir"),
+		"derecha": Copy.t("movi.cerrar"),
+	}
+	Pant.menu(patron, opcion)
+	igual("la primera opción con su dibujo, como la arma el kit")
+	for fila in c._menu():
+		var entra: int = Lcd.ANCHO - 4 - Fuente.ancho(str(c.lineas.size()))
+		ver(Fuente.ancho(fila[0], true) <= entra, "el nombre «%s» entra entero al lado del numerito" % fila[0])
+	tecla(KEY_UP)
+	ver(c.lineas[c.seleccion][1] == "viborita", "arriba, desde la primera, da la vuelta")
+	tecla(KEY_DOWN)
 	menu("tono")
+	ver(c._filas[0] == [Copy.t("movi.tono_clasico"), "tilde"] and c._filas[1][1] == "hueco", "el tono elegido, tildado")
 	tecla(KEY_DOWN)
 	tecla(KEY_E)
 	ver(d.datos.nokio_tono == 1 and j.sonido.cuerpos.back() == "nokio_tono2", "el tono elegido suena")
+	ver(c.seleccion == 1 and c._filas[1][1] == "tilde" and c._filas[0][1] == "hueco", "y la tilde pasa a ése")
 	tecla(KEY_LEFT)
+	ver(c.modo == "menu" and c.lineas[c.seleccion][1] == "tono", "Atrás vuelve al menú, parado en Tono")
 	c._process(.02)
 	ver(c.foco_prendido() and not c.luz.visible, "abierto de día, la pantalla es luz de Nico y no alumbra el mundo")
-	menu("linterna")
+	tecla(KEY_UP)
+	ver(c.lineas[c.seleccion][1] == "linterna" and c.tecla == Copy.t("movi.prender"), "la linterna ofrece prender")
+	tecla(KEY_E)
 	ver(c.linterna() and c.modo == "menu", "la linterna se prende desde el menú")
+	ver(c.tecla == Copy.t("movi.apagar"), "y la tecla pasa a decir Apagar")
 	c._process(.02)
 	ver(c.luz.spot_range > 7.0 and c.luz.light_energy > 1.0, "y alumbra como linterna")
 	ver(not c.luz.shadow_enabled, "sin sombra")
@@ -134,12 +178,37 @@ func probar():
 	c.abrir()
 	menu("viborita")
 	ver(c.modo == "viborita" and c.vibora.size() == 4, "la viborita arranca")
+	ver(c.COLUMNAS == Pant.VIBORA_COLUMNAS and c.FILAS == Pant.VIBORA_FILAS, "en el tablero que entra en el cristal")
+	for parte in c.vibora:
+		ver(parte.y == c.FILAS / 2 and parte.x >= 0 and parte.x < c.COLUMNAS, "arranca por el medio")
 	c.comida = c.vibora[0] + Vector2i.RIGHT
 	c.avanzar_vibora()
 	ver(c.puntos == 1 and c.vibora.size() == 5, "come y crece")
+	tecla(KEY_2)
+	ver(c._proximo == Vector2i.UP and c.nokio._hundidas.has("2"), "el 2 la sube y se hunde en el aparato")
+	tecla(KEY_DOWN)
+	ver(c._proximo == Vector2i.DOWN and c.nokio._hundidas.has("abajo"), "las flechas también")
+	c.avanzar_vibora()
+	tecla(KEY_UP)
+	ver(c._proximo == Vector2i.DOWN, "no puede dar media vuelta")
+	tecla(KEY_6)
+	var tablero := {
+		"cuerpo": c.vibora,
+		"comida": c.comida,
+		"puntos": 1,
+		"record": int(d.datos.get("viborita_record", 0)),
+		"fin": "",
+	}
+	Pant.vibora(patron, tablero)
+	igual("el tablero, como lo dibuja el kit")
+	# Sin comida en el camino: que choque con un punto y no con los que junte de paso.
+	c.comida = Vector2i(-1, -1)
 	for n in 40:
 		c.avanzar_vibora()
 	ver(c.perdio and d.datos.viborita_record == 1, "choca contra el borde y guarda el récord")
+	ver(c._etiquetas() == [Copy.t("movi.viborita_otra"), Copy.t("movi.cerrar")], "al perder ofrece otra o salir")
+	tecla(KEY_E)
+	ver(not c.perdio and c.puntos == 0 and c.vibora.size() == 4, "otra: arranca de nuevo")
 	tecla(KEY_C)
 	ver(not c.abierto, "se guarda desde la viborita")
 
@@ -163,7 +232,22 @@ func probar():
 	# El borrador: existe siempre; el cursor escribe solo una vez; «Borrar» no borra.
 	c.abrir()
 	menu("borradores")
-	ver(c.modo == "borradores" and c.borrador == Copy.t("hilo.borrador"), "el borrador está en su carpeta")
+	ver(c.modo == "carpeta" and c._filas == [[Copy.t("hilo.borrador"), "lapiz"]], "la carpeta tiene un borrador")
+	ver(c._titulo() == Copy.t("movi.borradores_corta") and c._indice() == "3-1", "con su título y su numerito")
+	tecla(KEY_E)
+	ver(c.modo == "borradores" and c.borrador == Copy.t("hilo.borrador"), "y se abre")
+	var guardado := {
+		"para": "Para: Cami",
+		"texto": Copy.t("hilo.borrador"),
+		"rotulo": "Guardado",
+		"fecha": "09/11/06 21:52",
+		"cursor": c._cuadro % 2 == 0,
+		"izquierda": Copy.t("movi.borrar"),
+		"derecha": Copy.t("movi.atras"),
+	}
+	Pant.borrador(patron, guardado)
+	igual("para quién, lo escrito con el cursor y cuándo se guardó")
+	ver(c.nokio.lcd.contar(0, Lcd.Y_CUERPO + 2 * Lcd.RENGLON, Lcd.ANCHO, 2 * Lcd.RENGLON) > 60, "la fecha se lee")
 	var dicho_antes: String = j.hud.texto.text
 	tecla(KEY_E)
 	ver(c.modo == "menu" and j.hud.texto.text == dicho_antes, "Borrar vuelve al menú sin una palabra")
@@ -171,6 +255,13 @@ func probar():
 	j.cerrar()
 	c.presentar("", "borradores")
 	ver(c.abierto and c.modo == "borradores" and not c.animando(), "presentar lo abre quieto")
+	var parpadeos := 0
+	for n in 90:
+		c._process(1.0 / 30.0)
+		if c._pendiente:
+			parpadeos += 1
+			c.pintar()
+	ver(parpadeos >= 5 and parpadeos <= 7, "quieto, el cursor parpadea dos veces por segundo (%d)" % parpadeos)
 	ver(c.animar_borrador() and c.animando(), "el día dispara el cursor")
 	ver(j.musica.vedada, "mientras escribe solo no suena música")
 	var largo := 0
@@ -188,6 +279,11 @@ func probar():
 	for n in 60:
 		c._process(1.0 / 30.0)
 	ver(c.animando() and c.borrador.length() > Copy.t("hilo.borrador").length(), "a mitad de camino")
+	guardado.texto = c.borrador
+	guardado.cursor = true
+	Pant.borrador(patron, guardado)
+	igual("lo que escribe solo se ve en el cristal, con el cursor fijo")
+	ver(c.nokio.lcd.luz > .9, "y la luz de fondo no se apaga mientras escribe")
 	tecla(KEY_DOWN)
 	ver(not c.animando() and c.borrador == Copy.t("hilo.borrador") and c.modo == "borradores", "una tecla lo corta")
 	ver(not j.musica.vedada, "y levanta la veda")
@@ -289,6 +385,7 @@ func probar():
 	j.cerrar()
 	Muestra.limpiar(j)
 	revisar_guion(guion)
+	patron.free()
 	print("NOKIO | errores=", fallos)
 	await j.apagar_audio_de_prueba()
 	borrar_temporales()

@@ -105,7 +105,8 @@ static func lista(lcd, d: Dictionary) -> int:
 ## última pantalla y contra la derecha, que es donde la ponían esos teléfonos: no le saca un renglón a la
 ## primera. Devuelve cuántas pantallas tiene, para saber hasta dónde avanzar.
 ## d: de, texto, fecha («12/11 18:15»), enviado (un rótulo para la fecha, «Enviado:»; se escribe si entra sin
-## sumar una pantalla), pagina (desde 0), izquierda, derecha, gruesa.
+## sumar una pantalla), pagina (desde 0), negativos (renglones enteros que van en gruesa sobre fondo oscuro:
+## lo que el aparato agrega al mensaje, como de quién es un número), izquierda, derecha, gruesa.
 static func leer(lcd, d: Dictionary) -> int:
 	_empezar(lcd)
 	var gruesa: bool = d.get("gruesa", false)
@@ -118,7 +119,15 @@ static func leer(lcd, d: Dictionary) -> int:
 	if hojas.size() > 1:
 		flecha = "sigue" if pagina == 0 else ("antes" if pagina == hojas.size() - 1 else "cambia")
 	lcd.titulo(d.get("de", ""), "%d/%d" % [pagina + 1, hojas.size()] if hojas.size() > 1 else "", flecha)
-	lcd.bloque(1, Lcd.Y_CUERPO, hojas[pagina], gruesa)
+	var negativos: Array = d.get("negativos", [])
+	for i in hojas[pagina].size():
+		var renglon: String = hojas[pagina][i]
+		var y: int = Lcd.Y_CUERPO + i * Lcd.RENGLON
+		if renglon in negativos:
+			lcd.caja(0, y, mini(Lcd.ANCHO, Fuente.ancho(renglon, true) + 4), Lcd.RENGLON - 1)
+			lcd.texto(2, y, renglon, true, false)
+		else:
+			lcd.texto(1, y, renglon, gruesa)
 	if pagina == hojas.size() - 1:
 		for i in pie.size():
 			var y: int = Lcd.Y_CUERPO + (hojas[pagina].size() + i) * Lcd.RENGLON
@@ -126,6 +135,13 @@ static func leer(lcd, d: Dictionary) -> int:
 	lcd.teclas(d.get("izquierda", ""), d.get("derecha", ""))
 	lcd.mostrar()
 	return hojas.size()
+
+
+## Cuántas pantallas tiene un mensaje, sin dibujarlo: lo mismo que devuelve `leer`.
+static func cuantas(d: Dictionary) -> int:
+	var hojas := hojas_de(d)
+	var pie := _pie(d, d.get("gruesa", false), hojas)
+	return hojas.size() + (1 if hojas[-1].size() + pie.size() > Lcd.RENGLONES else 0)
 
 
 ## Las pantallas del texto de un mensaje, sin la fecha.
@@ -153,10 +169,12 @@ static func _pie(d: Dictionary, gruesa: bool, hojas: Array) -> PackedStringArray
 ## el cursor al final. Sirve para elegir una respuesta entre varias (opcion y opciones dibujan «2/3» y las
 ## flechas de cambiar arriba) y para el borrador que se escribe solo (letras: cuántas se ven).
 ## d: texto, letras (-1 todas), cursor (bool, para el parpadeo), modo («Abc»), tope (160), opcion (desde 0),
-## opciones, izquierda, derecha, gruesa.
+## opciones, tachada (la opción que se ve y no se puede mandar: una raya por el medio de cada renglón y sin
+## cursor), izquierda, derecha, gruesa.
 static func escribir(lcd, d: Dictionary):
 	_empezar(lcd)
 	var gruesa: bool = d.get("gruesa", false)
+	var tachada: bool = d.get("tachada", false)
 	var escrito: String = d.get("texto", "")
 	if d.get("letras", -1) >= 0:
 		escrito = escrito.left(d.letras)
@@ -171,12 +189,58 @@ static func escribir(lcd, d: Dictionary):
 	var renglones := Fuente.partir(escrito, Lcd.ANCHO - 4, gruesa)
 	var desde := maxi(0, renglones.size() - Lcd.RENGLONES)
 	lcd.bloque(1, Lcd.Y_CUERPO, renglones.slice(desde), gruesa)
-	if d.get("cursor", true):
-		var ultimo := renglones.size() - 1 - desde
-		var x := 1 + Fuente.ancho(renglones[-1], gruesa) + (1 if not renglones[-1].is_empty() else 0)
-		lcd.caja(x, Lcd.Y_CUERPO + ultimo * Lcd.RENGLON + 1, 1, 8)
+	if tachada:
+		for i in renglones.size() - desde:
+			var largo := Fuente.ancho(renglones[desde + i], gruesa)
+			if largo > 0:
+				lcd.caja(0, Lcd.Y_CUERPO + i * Lcd.RENGLON + 5, largo + 3, 1)
+	elif d.get("cursor", true):
+		_cursor(lcd, renglones, desde, gruesa)
 	lcd.teclas(d.get("izquierda", ""), d.get("derecha", ""))
 	lcd.mostrar()
+
+
+## Un borrador guardado, abierto: el lápiz y para quién es arriba, lo escrito con el cursor al final y, contra
+## la derecha, cuándo se guardó. Es la pantalla de `leer` con cursor: lo que importa acá es el texto sin
+## terminar y su fecha, no la cuenta de letras.
+## d: para («Para: Cami»), texto, letras (-1 todas), cursor (bool), rotulo («Guardado») y fecha
+## («09/11/06 21:52»; van en un renglón si entran y si no en dos), izquierda, derecha.
+static func borrador(lcd, d: Dictionary):
+	_empezar(lcd)
+	var escrito: String = d.get("texto", "")
+	if d.get("letras", -1) >= 0:
+		escrito = escrito.left(d.letras)
+	lcd.icono("lapiz", 1, 1)
+	lcd.texto(10, Lcd.Y_TITULO, Fuente.recortar(d.get("para", ""), Lcd.ANCHO - 12, true), true)
+	var renglones := Fuente.partir(escrito, Lcd.ANCHO - 4)
+	var pie := PackedStringArray()
+	var rotulo := str(d.get("rotulo", ""))
+	var fecha := str(d.get("fecha", ""))
+	if Fuente.ancho((rotulo + " " + fecha).strip_edges()) <= Lcd.ANCHO - 2:
+		pie.append((rotulo + " " + fecha).strip_edges())
+	else:
+		pie.append(rotulo)
+		pie.append(fecha)
+	if pie[0].is_empty():
+		pie.clear()
+	# Lo escrito manda: si no entra todo, se pierde primero el rótulo y después la fecha.
+	while not pie.is_empty() and renglones.size() + pie.size() > Lcd.RENGLONES:
+		pie.remove_at(0)
+	var desde := maxi(0, renglones.size() - Lcd.RENGLONES)
+	lcd.bloque(1, Lcd.Y_CUERPO, renglones.slice(desde))
+	if d.get("cursor", true):
+		_cursor(lcd, renglones, desde, false)
+	for i in pie.size():
+		lcd.derecha(Lcd.ANCHO - 1, Lcd.Y_CUERPO + (Lcd.RENGLONES - pie.size() + i) * Lcd.RENGLON, pie[i])
+	lcd.teclas(d.get("izquierda", ""), d.get("derecha", ""))
+	lcd.mostrar()
+
+
+## El cursor del editor: una barra al final de lo escrito.
+static func _cursor(lcd, renglones: PackedStringArray, desde: int, gruesa: bool):
+	var ultimo := renglones.size() - 1 - desde
+	var x := 1 + Fuente.ancho(renglones[-1], gruesa) + (1 if not renglones[-1].is_empty() else 0)
+	lcd.caja(x, Lcd.Y_CUERPO + ultimo * Lcd.RENGLON + 1, 1, 8)
 
 
 ## Un cartel a pantalla entera: «Mensaje enviado», «Batería baja», «Sin señal». Con dibujo va el dibujo

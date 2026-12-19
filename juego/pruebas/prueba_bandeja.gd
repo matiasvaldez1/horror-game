@@ -245,7 +245,9 @@ func probar():
 	ver(c.tecla == Copy.t("movi.prender"), "con un solo prompt: prender")
 	var antes: int = j.sonido.cuerpos.count("nokio_tono")
 	tecla(KEY_E)
-	ver(c.prendido() and c.modo == "menu" and d.datos.nokio_prendio == "solo", "se prende y queda en el menú")
+	ver(c.prendido() and c.modo == "encendiendo" and d.datos.nokio_prendio == "solo", "se prende y busca red")
+	c._process(c.ARRANQUE + .1)
+	ver(c.modo == "reposo", "y queda en reposo")
 	ver(b().pendientes_de_entrar().size() == 4, "lo acumulado queda en la cola: %s" % [b().pendientes_de_entrar()])
 	tiempo(.2)
 	ver(b().sin_leer() == 1 and b().estado("p_buscaron") == "nuevo", "entra el primero enseguida")
@@ -259,14 +261,16 @@ func probar():
 	ver(d.leer().datos.get("nokio_prendido", false), "queda guardado que está prendido")
 
 	# 3. Nada se lee solo: abrir el aparato, mirar la bandeja o cerrarlo no marca ningún mensaje.
-	ver(c.modo == "menu", "no salta al último mensaje")
+	ver(c.modo == "reposo", "no salta al último mensaje")
+	tecla(KEY_E)
 	tecla(KEY_E)
 	ver(c.modo == "inicio" and c.lineas.size() == 5, "la bandeja lista los cuatro y la fila de Cami")
 	ver(c.lineas[0][1] == "p_lunes" and c.lineas[4][1] == b().CAMI, "lo más nuevo arriba y Cami al final")
-	ver(c.lineas[0][0].begins_with("* ") and c.lineas[4][0] == "* " + Copy.t("movi.cami_fila"), "todo sin leer")
+	ver(c._filas[0][1] == "sobre" and c._filas[4] == [Copy.t("movi.cami_fila"), "sobre"], "todo con el sobre cerrado")
 	tecla(KEY_C)
 	tecla(KEY_C)
-	ver(c.abierto and c.modo == "menu" and b().sin_leer() == 4, "cerrar y volver a abrir no lee nada")
+	ver(c.abierto and c.modo == "reposo" and b().sin_leer() == 4, "cerrar y volver a abrir no lee nada")
+	tecla(KEY_E)
 	tecla(KEY_E)
 	tecla(KEY_E)
 	ver(c.modo == "leer" and c.actual == "p_lunes" and b().estado("p_lunes") == "leido", "abrirlo sí lo lee")
@@ -306,24 +310,22 @@ func probar():
 	c.presentar("p_viernes", "leer")
 	ver(c.modo == "leer" and c.tecla == Copy.t("movi.responder"), "el que tiene respuestas ofrece responder")
 	tecla(KEY_E)
-	ver(c.modo == "responder" and c.lineas.size() == 3 and c.seleccion == 0, "las tres respuestas a la vista")
+	ver(c.modo == "responder" and c.lineas.size() == 3 and c.seleccion == 0, "las tres respuestas, de a una")
+	ver(c._etiquetas()[0] == Copy.t("movi.enviar"), "la que se puede mandar ofrece Enviar")
 	tecla(KEY_DOWN)
 	tecla(KEY_DOWN)
-	ver(c.seleccion == 0, "las flechas saltean la tachada (%d)" % c.seleccion)
-	tecla(KEY_UP)
-	ver(c.seleccion == 1, "también hacia arriba (%d)" % c.seleccion)
-	c.seleccion = 2
+	ver(c.seleccion == 2 and c.lineas[2][2], "la tachada se ve como las demás (%d)" % c.seleccion)
+	ver(c._etiquetas()[0] == "", "y su tecla izquierda queda vacía")
 	tecla(KEY_E)
 	ver(c.modo == "responder" and b().respondido("p_viernes") < 0, "con la tecla no se manda la tachada")
-	var clics := 0
-	for zona in c.filas_a_la_vista():
-		if zona[1] == 2:
-			c.seleccion = 0
-			clic(c.get_global_transform_with_canvas() * zona[0].get_center())
-			clics += 1
-	ver(clics == 1, "la tachada está a la vista")
+	# La tecla de función izquierda del aparato, con un clic.
+	var aceptar: Array = c.nokio.FUNCIONES[0]
+	var medio: Vector2 = Vector2(aceptar[1] + aceptar[3] * .5, aceptar[2] + aceptar[4] * .5) * c.nokio.escala
+	clic(c.nokio.get_global_transform_with_canvas() * medio)
+	ver(c.nokio._hundidas.has("izq"), "el clic cae en la tecla izquierda")
 	ver(c.modo == "responder" and b().respondido("p_viernes") < 0, "con un clic tampoco")
-	c.seleccion = 1
+	tecla(KEY_UP)
+	ver(c.seleccion == 1, "arriba vuelve a la anterior (%d)" % c.seleccion)
 	tecla(KEY_E)
 	ver(c.modo == "aviso" and c.aviso == Copy.t("movi.enviado") and b().respondido("p_viernes") == 1, "la otra sí")
 	ver(respondidas.back() == ["p_viernes", "hijo"], "y llega con su valor")

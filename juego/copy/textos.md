@@ -210,7 +210,20 @@ Caminá. Al tajamar. Caminá.
 Prender
 
 `movi.apagado`
+> La pantalla negra no dice nada: va en la ayuda de al lado del aparato, arriba de «Prender».
 Apagado.
+
+`movi.guardar`
+> En la ayuda de al lado del aparato, con la tecla del celular.
+Guardar
+
+`movi.operador`
+> Arriba, en reposo. Es una compañía inventada: nunca el nombre de una real. Sin señal dice `movi.red`.
+AUSTRAL
+
+`movi.menu`
+> Tecla izquierda en reposo.
+Menú
 
 `movi.mama`
 Mamá
@@ -279,13 +292,22 @@ Mensajes
 Enviados
 
 `movi.agenda`
+> También es la tecla derecha en reposo.
 Contactos
+
+`movi.agenda_corta`
+> La misma tecla cuando «Contactos» no entra al lado de «Menú»: en el renglón de las teclas caben unas once letras entre las dos.
+Contact.
 
 `movi.historial`
 Perdidas
 
 `movi.responder`
 Responder
+
+`movi.responder_corta`
+> Al lado de «Atrás» no entra entera.
+Resp.
 
 `movi.leer`
 Leer
@@ -303,7 +325,31 @@ Llamar
 Atrás
 
 `movi.cerrar`
+> Tecla derecha del menú (vuelve al reposo) y de la viborita al perder.
 Salir
+
+`movi.atender`
+> Teclas de una llamada que entra con el aparato en la mano.
+Atender
+
+`movi.cortar`
+Cortar
+
+`movi.llama`
+> Debajo del nombre de quien llama.
+llama
+
+`movi.apagar`
+> Tecla izquierda del menú con la linterna prendida. Apagada dice `movi.prender`.
+Apagar
+
+`movi.modo_escribir`
+> Al lado del lápiz, al elegir una respuesta: el modo de letras del aparato.
+Abc
+
+`movi.enviado_el`
+> Delante de la fecha de un mensaje de Enviados.
+Enviado:
 
 `movi.vacio`
 Sin registros
@@ -315,10 +361,16 @@ Sin servicio
 Mensaje enviado
 
 `movi.fallo`
-Sin señal. No se pudo comunicar. Los mensajes guardados siguen disponibles.
+> Cartel del aparato, con la antena tachada: al llamar o al mandar un mensaje sin señal. Entra en un renglón del cristal.
+Sin señal
 
 `movi.ayuda`
+> Al lado del aparato, una ayuda por renglón: se separan con cinco espacios.
 ↑ ↓  Elegir     [{tecla_usar}]  Aceptar     ←  Atrás     [{tecla_celular}]  Guardar
+
+`movi.ayuda_llamada`
+> Mientras entra una llamada con el aparato en la mano.
+[{tecla_usar}]  Atender     Clic derecho  Cortar
 
 `movi.marca`
 N O K I O
@@ -326,10 +378,8 @@ N O K I O
 > El Nokio es ficticio: nunca el nombre ni el logo de una marca real (docs/diseno/NICO.md).
 
 `movi.linterna_prender`
+> Opción del menú. La tecla izquierda dice `movi.prender` o `movi.apagar`.
 Linterna
-
-`movi.linterna_apagar`
-Apagar linterna
 
 `movi.tono`
 Tono
@@ -349,9 +399,6 @@ Elegir
 `movi.viborita`
 Viborita
 
-`movi.viborita_marcador`
-{puntos}   ·   Récord {record}
-
 `movi.viborita_fin`
 Perdiste
 
@@ -368,18 +415,27 @@ Otra
 Batería baja
 
 `movi.borradores`
+> Opción del menú.
 Borradores (1)
+
+`movi.borradores_corta`
+> Título de la carpeta, que lleva a la derecha el numerito de posición.
+Borradores
 
 `movi.borrar`
 Borrar
 
 `movi.numeros`
-> Tecla izquierda de un aviso de la red que trae números.
+> Tecla izquierda de un aviso de la red que trae números, y título de la lista para elegir a cuál llamar.
 Usar número
 
+`movi.numeros_corta`
+> La tecla, al lado de «Atrás».
+Usar nro.
+
 `movi.usar_numero`
-> Debajo de cada número que manda la red, resuelto con la agenda. También es la fila que se elige para llamar.
-Usar número → {nombre}
+> Debajo de cada número que manda la red, resuelto con la agenda y en negativo. En el cristal entran dieciséis letras por renglón: «Usar número» queda en la tecla y acá va sólo de quién es.
+→ {nombre}
 
 ### La fila de Cami y la hoja de lectura
 

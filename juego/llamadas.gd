@@ -202,6 +202,15 @@ func atender(cual := "nokio") -> bool:
 	return true
 
 
+## Corta sin atender lo que suena por esa línea (la tecla de cortar del Nokio): queda como perdida, igual
+## que si hubiera sonado hasta el final. Devuelve si había algo sonando.
+func rechazar(cual := "nokio") -> bool:
+	if sonando == "" or linea(sonando) != cual:
+		return false
+	_perder()
+	return true
+
+
 ## Corta: el ambiente vuelve despacio.
 func colgar():
 	callar(false)
