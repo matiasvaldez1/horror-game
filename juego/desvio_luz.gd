@@ -80,13 +80,14 @@ void sky() {
 	// Las sierras de Comechingones: telón del oeste al nor-noreste, en tres planos. Van en el cielo para no
 	// gastar geometría ni pelearse con la niebla y el plano lejano de la cámara. Adelante, las lomadas del
 	// pie (el plano intermedio entre los cerros de malla de relieve.gd y la sierra); en el medio, la sierra;
-	// atrás, la cresta lejana, más pálida. El macizo, lo más alto, queda al oeste-noroeste; hacia el oeste
-	// franco la sierra baja en un portezuelo: por ahí sale la ruta y por ahí cae el sol.
+	// atrás, la cresta lejana, más pálida. El macizo, lo más alto, queda al oeste-noroeste, a la derecha de
+	// la ruta: no detrás de la puerta de Irma, que es el fondo del plano «entrega». Donde cae el sol del
+	// atardecer (rumbo -83°) la sierra baja en un portezuelo, para que el disco se vea entero.
 	float rumbo = atan(EYEDIR.x, -EYEDIR.z);
 	float tramo = smoothstep(-1.85, -1.45, rumbo) * (1.0 - smoothstep(.1, .55, rumbo));
-	float macizo = exp(-pow((rumbo + 1.05) / .42, 2.0)) * (1.0 - .5 * exp(-pow((rumbo + 1.45) / .14, 2.0)));
-	float cresta = tramo * mix(.8, 2.1, macizo) * (.03 + .05 * smoothstep(.3, .78, texture(ruido, vec2(rumbo * .42, .31)).r)
-		+ .012 * texture(ruido, vec2(rumbo * 3.1, .67)).r);
+	float macizo = exp(-pow((rumbo + 1.31) / .27, 2.0)) * (1.0 - .6 * exp(-pow((rumbo + 1.45) / .15, 2.0)));
+	float cresta = tramo * (mix(.8, 1.9, macizo) * (.03 + .05 * smoothstep(.3, .78, texture(ruido, vec2(rumbo * .42, .31)).r)
+		+ .012 * texture(ruido, vec2(rumbo * 3.1, .67)).r) + .1 * macizo * macizo);
 	float lejana = tramo * mix(1.0, 1.7, macizo) * (.042 + .04 * smoothstep(.35, .8, texture(ruido, vec2(rumbo * .7 + .43, .83)).r));
 	float al_pie = smoothstep(-2.25, -1.75, rumbo) * (1.0 - smoothstep(.55, 1.15, rumbo));
 	float lomadas = al_pie * (.011 + .02 * smoothstep(.3, .75, texture(ruido, vec2(rumbo * 1.3 + .2, .12)).r));

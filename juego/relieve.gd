@@ -417,8 +417,8 @@ const MANCHONES := [
 		"id": "pie_oeste",
 		"silueta": "chato",
 		"zona": "norte",
-		"donde": Vector4(-51, -79.4, 9, 2.4),
-		"n": 9,
+		"donde": Vector4(-59, -79.4, 4, 2.2),
+		"n": 5,
 		"alto": Vector2(2.8, 3.8)
 	},
 	{
@@ -549,6 +549,17 @@ const MANCHONES := [
 		"aparte": 4.0,
 		"solido": true
 	},
+	# Los álamos de la alcantarilla, del lado de enfrente: con los de la peña, del otro lado de la ruta, son
+	# las dos puntas altas que marcan desde el playón por dónde cruza el arroyo.
+	{
+		"id": "alamos_alcantarilla",
+		"silueta": "alamo",
+		"zona": "norte",
+		"donde": [Vector2(-88.6, -33.2), Vector2(-87.4, -36.6), Vector2(-80.6, -33.4), Vector2(-79.8, -37.2)],
+		"n": 4,
+		"alto": Vector2(8.5, 10.5),
+		"solido": true
+	},
 	{
 		"id": "matas_arroyo",
 		"silueta": "mata",
@@ -566,8 +577,8 @@ const MANCHONES := [
 		"id": "monte_irma",
 		"silueta": "chato",
 		"zona": "enfrente",
-		"donde": Vector4(-56, -65, 5, 7.5),
-		"n": 7,
+		"donde": Vector4(-56, -63, 5, 10),
+		"n": 10,
 		"alto": Vector2(3.8, 5.2),
 		"solido": true
 	},
@@ -748,7 +759,7 @@ const MANCHONES := [
 		"zona": "oeste",
 		"donde": [Vector2(-95.4, 8.2), Vector2(-93.4, 10.2)],
 		"n": 2,
-		"alto": Vector2(8, 9.6)
+		"alto": Vector2(6.6, 7.6)
 	},
 	{
 		"id": "monte_peña",
@@ -822,7 +833,7 @@ const HUNDIDO := .05
 ## pisada, lecho, canto rodado. Lo plantado va en un verde gris, para que se lea como monte y no como arena.
 const PASTO := Color(.36, .39, .22)
 const PASTO_SECO := Color(.46, .43, .26)
-const PIEDRA := Color(.6, .58, .54)
+const PIEDRA := Color(.52, .5, .46)
 const HUELLA := Color(.56, .48, .36)
 const LECHO := Color(.27, .31, .3)
 const RODADOS := Color(.6, .58, .51)
@@ -1246,10 +1257,11 @@ func montar(afueras) -> void:
 	_sector_bajo.add_child(paredes)
 	_recortar_lote("arado_-93_-13")
 	_recortar_lote("maiz_-56_-12")
-	# El lote arado del potrero del cerro: ahí ahora está el cerro.
-	var lote: Node = af.get_node_or_null("arado_42_-73")
+	# El lote arado del potrero del cerro: ahí ahora está el cerro. El nodo queda, vacío (afueras sigue
+	# sin sembrar pasto en su rectángulo, y quien lo busca por nombre lo encuentra).
+	var lote: MeshInstance3D = af.get_node_or_null("arado_42_-73")
 	if lote:
-		lote.free()
+		lote.mesh = ArrayMesh.new()
 	_armar_paños()
 	_armar_arroyo()
 	_alcantarilla()
@@ -1498,7 +1510,7 @@ func _bocha(
 		var d: Vector3 = esquinas[cara[3]]
 		var n := (c - a).cross(b - a).normalized()
 		var desde := v.size()
-		var tono := gris * (1.06 if cara[0] == 4 else 1.0)
+		var tono := gris * (1.03 if cara[0] == 4 else 1.0)
 		for p in [a, b, c, d]:
 			v.append(p)
 			nr.append(n)

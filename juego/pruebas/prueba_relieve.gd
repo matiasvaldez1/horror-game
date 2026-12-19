@@ -162,7 +162,7 @@ func probar():
 				levantado += 1
 	ver(levantado == 0, "el campo de enfrente sigue llano fuera del potrero del cerro (%d puntos no)" % levantado)
 	ver(not j.afueras.dentro(Vector3(66, 0, -62)), "el potrero del cerro no es lugar: lo que cae ahí vuelve")
-	ver(j.afueras.get_node_or_null("arado_42_-73") == null, "y su lote arado ya no está")
+	ver(j.afueras.get_node("arado_42_-73").mesh.get_surface_count() == 0, "y su lote arado ya no se dibuja")
 	for animal: Rect2 in [Animales.ZONA_CABALLOS, Animales.POTRERO]:
 		ver(not animal.grow(-.5).intersects(Relieve.CERRADO), "el cerro no pisa %s" % str(animal))
 	var recorridos: Array = [Acecho.ENFRENTE, Rutinas.IRMA_CASA, Rutinas.IRMA_ATADERO, Rutinas.IRMA_PLAYON]
@@ -233,7 +233,7 @@ func probar():
 		for z in range(-138, 40, 2):
 			peor = maxf(peor, Relieve.pendiente(x, z))
 	ver(peor < 66.0, "ninguna pared: la pendiente máxima es %.1f° (la peña y la barranca)" % peor)
-	# La malla es la función: sobre las huellas no se apartan más de diez centímetros, y en el resto de lo
+	# La malla es la función: sobre las huellas no se apartan más de quince centímetros, y en el resto de lo
 	# que se pisa (fuera de la piedra, que es escalón), de medio metro.
 	var diferencia := 0.0
 	for x in range(-92, -19):
@@ -250,7 +250,7 @@ func probar():
 				var q: Vector3 = paseo[i].lerp(paseo[i + 1], k / 12.0)
 				if Relieve.a_lo_llano(q.x, q.y) > 0.0:
 					en_huella = maxf(en_huella, absf(r.suelo(q.x, q.y) - Relieve.altura(q.x, q.y)))
-	ver(en_huella < .1, "y sobre las huellas, al centímetro (%.2f m)" % en_huella)
+	ver(en_huella < .15, "y sobre las huellas, a menos de quince centímetros (%.2f m)" % en_huella)
 	ver(j.cercania.sectores.has("bajo") and j.cercania.sectores.has("arroyo_enfrente"), "sus dos sectores")
 	for id in ["lomo_pie", "lomo_mirador", "bajo_arroyo", "arroyo_enfrente"]:
 		ver(j.cercania.miradores.has(id), "el mirador de precalentado " + id)

@@ -48,7 +48,7 @@ const VISTAS := [
 	["playita", Vector3(-84.6, 1.6, -4.0), Vector3(-93, 3.4, -3), "tarde"],
 	["bajo_sur", Vector3(-81, 1.6, -8.4), Vector3(-86, 1.2, 8), "tarde"],
 	["playon_morro", Vector3(-12, 1.6, -13), Vector3(-116, 9, 4), "tarde,atardecer"],
-	["playon_noroeste", Vector3(-10, 1.6, -15), Vector3(-84, 4, -56), "tarde"],
+	["playon_noroeste", Vector3(-13, 1.6, -17), Vector3(-84, 4, -44), "tarde,atardecer"],
 	["ruta_abra", Vector3(-40, 1.6, -21.2), Vector3(-140, 5, -23), "tarde,atardecer"],
 	["ruta_oeste", Vector3(-90, 1.6, -21.2), Vector3(0, 2.5, -8), "tarde"],
 	["ruta_este", Vector3(95, 1.6, -24.8), Vector3(-10, 2.5, -12), "tarde"],
@@ -483,6 +483,8 @@ func _geometria() -> Dictionary:
 			. map(func(m): return [m.id, m.silueta, m.donde.x, m.donde.y, m.donde.z, m.donde.w])
 		),
 		"campo": rect.call(Relieve.CAMPO),
+		"cerrado": rect.call(Relieve.CERRADO),
+		"fuga": [[Relieve.FUGA_OJO.x, Relieve.FUGA_OJO.z], [Relieve.FUGA_FIN.x, Relieve.FUGA_FIN.z]],
 		"cierre_sur": Relieve.CIERRE_SUR.map(func(c): return [c[0].x, c[0].y, c[1].x, c[1].y, c[2]]),
 		"cierre_oeste": Relieve.CIERRE_OESTE.map(func(q): return [q.x, q.y]),
 		"fondo_zonas": Fondo.ZONAS.map(rect),

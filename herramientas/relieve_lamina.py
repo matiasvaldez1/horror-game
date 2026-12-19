@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""Las láminas de la maqueta del relieve (docs/diseno/RELIEVE-4.1.md §7), con Pillow.
+"""Las láminas del relieve (docs/diseno/RELIEVE-4.1.md), con Pillow.
+
+Con la forma definitiva (capturas/4.1/relieve/forma, la carpeta que deja capturas_relieve.gd con
+--salida ../capturas/4.1/relieve/forma) arma además:
+    lamina_forma.jpg          la vidriera de la caja ampliada, con lo que se midió de cielo; cada vista antes
+                              (4.0.3), en la maqueta vieja y con la forma nueva; y las vistas con el look Retro
+    lamina_forma_control.jpg  lo que no tiene que cambiar, antes y con la forma, con el porcentaje de píxeles
+    plano_forma.jpg           el plano con rótulos
+En forma/ van: sin/ (la 4.0.3, con el telón viejo), con/ (look Sobrio, con las máscaras cielo_*.png y las
+plantas), retro/ (look Retro) y control/sin, control/con.
+
+Lo de la maqueta en gris:
 
 Lee lo que dejó juego/medicion/capturas_relieve.gd en una carpeta (por defecto capturas/4.1/relieve):
     sin/ y con/                  las vistas con el mundo de hoy y con la maqueta
@@ -20,7 +31,7 @@ import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont
 
 RAIZ = Path(__file__).resolve().parents[1]
 HORAS = ["tarde", "atardecer", "noche"]
@@ -28,15 +39,21 @@ HORAS = ["tarde", "atardecer", "noche"]
 VISTAS = {
     "caja": "Desde la caja",
     "playon_enfrente": "El playón, mirando enfrente (el auto gris)",
+    "playon_cerro": "El playón, hacia el cerro del Puesto",
     "playon_oeste": "El playón, mirando al oeste",
+    "surtidores_lomo": "Los surtidores, hacia el lomo",
     "playon_morro": "El borde del playón, hacia el lomo y el abra",
     "playon_noroeste": "El playón, hacia lo de Irma y el arroyo de enfrente",
     "portillo": "El portillo",
-    "subida": "La subida, por la cresta",
+    "subida": "La subida",
+    "silleta": "La silleta, hacia el cabezo",
     "mirador": "El mirador, hacia la estación",
     "mirador_auto": "El mirador, hacia el auto gris",
-    "mirador_oeste": "El mirador, hacia el bajo y el abra",
-    "bajada": "La bajada al arroyo",
+    "mirador_oeste": "El mirador, hacia la vega y el abra",
+    "mirador_norte": "El mirador, hacia lo de Irma y la quebrada",
+    "bajada": "La bajada a la vega",
+    "vega": "La vega, hacia la olla y la peña",
+    "playita": "La playita",
     "bajo": "El bajo, desde la playita",
     "bajo_sur": "El bajo, mirando al sur",
     "ruta_oeste": "Llegando desde Achiras",
@@ -67,7 +84,23 @@ CONTROLES = {
     "portada_2": "Portada, plano 2",
     "portada_4": "Portada, plano 4",
     "portada_llegada": "Portada, la llegada",
+    "entrada_al_oeste": "La entrada del sendero, hacia el oeste",
+    "orilla_norte_al_oeste": "La orilla norte, hacia el oeste",
+    "sendero_al_noroeste": "El sendero, hacia el noroeste",
 }
+# Los controles que no llevan hora: el destello del apagón y los planos finales con su cámara.
+SUELTOS = {
+    "destello_playon_norte": "El destello del apagón, desde el playón al norte",
+    "destello_playon_noroeste": "El destello, al noroeste",
+    "destello_playon_oeste": "El destello, al oeste",
+    "destello_ventanilla": "El destello, desde la ventanilla",
+    "final_entrega_3": "El plano final «entrega», a los 3 s",
+    "final_entrega_8": "El plano final «entrega», a los 8 s",
+    "final_auto_gris_3": "El plano final del auto gris",
+}
+HORAS_CONTROL = ["tarde", "noche", "niebla", "apagon"]
+# El vidrio de la caja en la captura de 1152 x 648, y sus cuatro paños.
+VIDRIO = (400, 250, 900, 360)
 FUENTES = [
     "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
     "/System/Library/Fonts/Supplemental/Arial.ttf",
@@ -198,6 +231,7 @@ def rotular(p, detalle):
     azul = (90, 190, 255, 255)
     amarillo = (255, 225, 70, 255)
     celeste = (140, 240, 235, 255)
+    verde = (150, 230, 130, 255)
     # Lo que no se toca: el fondo de la persecución (su monte entero y lo que se camina).
     for monte in g["fondo_monte"]:
         p.rect(monte, rojo, (235, 70, 60, 34), 3, raya=12)
@@ -208,6 +242,9 @@ def rotular(p, detalle):
     for llano in g["llano"]:
         p.rect(llano, (255, 255, 255, 120), None, 1, raya=8)
     p.rect(g["playon"], (255, 255, 255, 230), None, 2)
+    if "cerrado" in g and not detalle:
+        p.rect(g["cerrado"], blanco, None, 3)
+        p.texto(g["cerrado"][0] + g["cerrado"][2] / 2, g["cerrado"][1] + g["cerrado"][3], "potrero del cerro · cerrado con pirca", 14, blanco, dx=0, dy=6, ancla="ma")
     if detalle:
         p.texto(-60, 13.5, "EL FONDO DE LA PERSECUCIÓN · no se toca (empieza en z 11,4)", 20, (255, 150, 140), dx=0, dy=0, ancla="ma")
         p.texto(-9, -8, "ESTACIÓN · playón", 20, dx=0, dy=0, ancla="mm")
@@ -217,30 +254,39 @@ def rotular(p, detalle):
         p.texto(-36, 60, "EL FONDO DE LA PERSECUCIÓN · no se toca", 20, (255, 150, 140), dx=0, dy=40, ancla="ma")
         p.texto(-58, 50, "tajamar", 15, (170, 205, 240), dx=0, dy=0, ancla="mm")
         p.texto(0, -4, "ESTACIÓN · playón", 17, dx=0, dy=-70, ancla="mm")
-        p.texto(62, -52, "CAMPO DE ENFRENTE · llano, como hoy", 17, dx=0, dy=0, ancla="mm")
+        p.texto(-2, -56, "CAMPO DE ENFRENTE · llano, como hoy", 17, dx=0, dy=0, ancla="mm")
         p.texto(80, 62, "EL TALA · llano, como hoy", 17, dx=0, dy=0, ancla="mm")
-        p.texto(120, -23, "RN 8 → Sampacho", 16, dx=0, dy=-16, ancla="mm")
+        p.texto(130, -23, "RN 8 → Sampacho", 16, dx=0, dy=-16, ancla="mm")
         p.texto(-128, -23, "RN 8 → Achiras · el abra", 16, dx=0, dy=-16, ancla="mm")
+    # Lo plantado: los manchones, por donde sí.
+    for manchon in g.get("manchones", []):
+        x0, y0 = p.px(manchon[2] - manchon[4], manchon[3] - manchon[5])
+        x1, y1 = p.px(manchon[2] + manchon[4], manchon[3] + manchon[5])
+        p.d.ellipse([x0, y0, x1, y1], outline=verde, width=2)
     # Los cerros: la cresta y la cumbre con su altura.
-    nombres = {"puesto": "LOMA DEL PUESTO", "aguada": "CERRO DE LA AGUADA", "morro": "MORRO DEL OESTE", "lomo": "EL LOMO"}
+    nombres = {
+        "cerro_puesto": "CERRO DEL PUESTO", "aguada": "LA AGUADA", "morro": "MORRO DEL OESTE",
+        "loma_cerca": "LOMADA CERCANA", "loma_medio": "LOMA DEL MEDIO", "loma_este": "LOMA DEL ESTE",
+    }
     for nombre, cresta in g["lomos"].items():
-        if nombre == "collado":
+        if nombre in ("collado", "peña"):
             continue
         p.linea(cresta, ocre, 3, raya=10)
         cumbre = g["cumbres"][nombre]
-        if nombre == "lomo" or (detalle and nombre != "morro"):
+        if nombre not in nombres or (detalle and nombre != "morro"):
             continue
         cx, cy = p.px(cumbre[0], cumbre[1])
         p.d.polygon([(cx, cy - 11), (cx - 10, cy + 8), (cx + 10, cy + 8)], fill=ocre, outline=(0, 0, 0, 255))
-        rotulo = "%s · %s m · sin cuerpo" % (nombres[nombre], numero(cumbre[2]))
+        rotulo = "%s · %s m" % (nombres[nombre], numero(cumbre[2]))
         if nombre == "morro" and detalle:
             p.texto(-111.5, 9.5, rotulo, 18, ocre, 0, 0)
-        elif nombre == "morro":
-            p.texto(cumbre[0], cumbre[1], rotulo, 18, ocre, -16, -14, "ra")
+        elif nombre in ("morro", "aguada"):
+            p.texto(cumbre[0], cumbre[1], rotulo, 17, ocre, -16, -14, "ra")
         else:
-            p.texto(cumbre[0], cumbre[1], rotulo, 18, ocre, 14, -12)
+            p.texto(cumbre[0], cumbre[1], rotulo, 17, ocre, 14, -26)
     if not detalle:
         p.texto(-70, -100, "la quebrada", 15, ocre, dx=18, dy=-4)
+        p.texto(-4, -92, "el portezuelo", 15, ocre, dx=0, dy=-8, ancla="mm")
     # El arroyo y la alcantarilla.
     cauce = g["cauce"]
     p.linea([c for c in cauce if c[1] <= g["alcantarilla"][0] + .01], azul, 5)
@@ -248,47 +294,55 @@ def rotular(p, detalle):
     p.linea([c for c in cauce if g["alcantarilla"][0] - .01 <= c[1] <= g["alcantarilla"][1] + .01], azul, 3, raya=6)
     p.texto(-84, -23, "alcantarilla", 15 * k, azul, dx=-12, dy=8 if detalle else 22, ancla="ra")
     if detalle:
-        p.texto(-89.5, 3, "la olla", 15, azul, dx=-70, dy=-34, ancla="ra")
-        p.texto(-86, 7.5, "playita", 15, amarillo, dx=16, dy=6)
         p.texto(-84, -31, "EL ARROYO · viene de la quebrada", 16, azul, dx=14, dy=-10)
     else:
-        p.texto(-82, -58, "EL ARROYO", 18, azul, dx=-14, dy=-8, ancla="ra")
+        p.texto(-76, -62, "EL ARROYO", 18, azul, dx=-22, dy=-8, ancla="ra")
         p.texto(-80, 30, "entra al tajamar entre los troncos,\nsin sacar un árbol", 14, azul, dx=-12, dy=-14, ancla="ra")
     # Los límites del campo del oeste.
     for tramo in g["cierre_sur"]:
-        p.linea([(tramo[0], tramo[1]), (tramo[2], tramo[3])], blanco, 3 if not detalle else 5)
+        color = blanco if tramo[4] != "barranca" else (255, 200, 170, 255)
+        p.linea([(tramo[0], tramo[1]), (tramo[2], tramo[3])], color, 3 if not detalle else 5)
     p.linea(g["cierre_oeste"], blanco, 3 if not detalle else 5)
     if detalle:
-        p.texto(-47, 3.0, "pirca en el filo de la barranca", 15, blanco, dx=0, dy=10, ancla="ma")
-        p.texto(-26, 10.6, "alambrado nuevo", 15, blanco, dx=0, dy=-26, ancla="ma")
-        p.texto(-80, 10.8, "alambrado nuevo", 15, blanco, dx=0, dy=-26, ancla="ma")
-        p.texto(-92.8, 3, "barranca de piedra", 15, blanco, dx=-12, dy=14, ancla="ra")
+        p.texto(-46, 6.4, "el filo de la barranca (sin parapeto)", 15, (255, 200, 170), dx=0, dy=10, ancla="ma")
+        p.texto(-65, 6.8, "pirca en media luna", 15, blanco, dx=0, dy=10, ancla="ma")
+        p.texto(-24, 7.0, "alambrado", 15, blanco, dx=0, dy=8, ancla="ma")
+        p.texto(-83, 10.8, "alambrado", 15, blanco, dx=0, dy=-26, ancla="ma")
+        p.texto(-93.3, -1, "la peña", 15, blanco, dx=-12, dy=0, ancla="ra")
         p.texto(-56, -16.6, "alambrado de la banquina (ya está)", 15, blanco, dx=0, dy=-24, ancla="ma")
         p.texto(-18, -9, "alambrado del playón (ya está)", 15, blanco, dx=-10, dy=0, ancla="rm")
     # Los paseos.
     vuelta = 0.0
-    for nombre in ("subida", "bajada", "orilla", "vuelta"):
+    for nombre in ("subida", "bajada", "orilla", "playita", "rincon", "vuelta"):
+        if nombre not in g["paseos"]:
+            continue
         p.linea(g["paseos"][nombre], amarillo, 4 if not detalle else 6)
         vuelta += g["largos"][nombre]
     p.linea(g["paseos"]["enfrente"], amarillo, 3, raya=9)
-    rotulo = "LA VUELTA DEL LOMO · %.0f m · %.0f s caminando" % (vuelta, vuelta / 2.04)
+    rotulo = "EL PASEO DEL LOMO · %.0f m con sus ramales · %.0f s caminando" % (vuelta, vuelta / 2.04)
     if detalle:
-        p.texto(-52, -14, rotulo, 20, amarillo, dx=0, dy=12, ancla="ma")
-        p.texto(-45, .5, "subida · %.0f m · 8,5° como mucho" % g["largos"]["subida"], 15, amarillo, dx=0, dy=-28, ancla="ma")
-        p.texto(-76, .8, "bajada · %.0f m · 18°" % g["largos"]["bajada"], 15, amarillo, dx=0, dy=-30, ancla="ma")
-        p.texto(-26.5, 7, "eucaliptos", 15, TINTA, dx=0, dy=0, ancla="mm")
-        p.texto(-92, -1, "álamos", 15, TINTA, dx=-34, dy=-20, ancla="ra")
-        p.texto(-86, -6, "sauces", 15, TINTA, dx=26, dy=0)
+        p.texto(-52, -11, rotulo, 20, amarillo, dx=0, dy=-44, ancla="ma")
+        p.texto(-44, -.4, "subida · %.0f m" % g["largos"]["subida"], 15, amarillo, dx=0, dy=-28, ancla="ma")
+        p.texto(-74, -2.2, "bajada · %.0f m" % g["largos"]["bajada"], 15, amarillo, dx=0, dy=-30, ancla="ma")
+        p.texto(-50, -9.2, "vuelta · %.0f m" % g["largos"]["vuelta"], 15, amarillo, dx=0, dy=8, ancla="ma")
+        for sitio in g.get("sitios", []):
+            if sitio[0] in ("mirador", "alcantarilla", "vado_enfrente", "playa_enfrente"):
+                continue
+            p.punto(sitio[1], sitio[2], amarillo, 6)
+            p.texto(sitio[1], sitio[2], "%s · %s m" % (sitio[0], numero(sitio[3])), 14, amarillo, dx=10, dy=4)
     else:
-        p.texto(-52, -14, rotulo, 17, amarillo, dx=0, dy=-34, ancla="ma")
-        p.texto(-58, -33.5, "el arroyo de enfrente · %.0f m · llano" % g["largos"]["enfrente"], 15, amarillo, dx=0, dy=-28, ancla="ma")
+        p.texto(-52, -14, "EL PASEO DEL LOMO · %.0f m" % vuelta, 16, amarillo, dx=0, dy=-34, ancla="ma")
+        p.texto(-52, -33.5, "el arroyo de enfrente · %.0f m · llano" % g["largos"]["enfrente"], 15, amarillo, dx=0, dy=-28, ancla="ma")
     p.punto(g["portillo"][0], g["portillo"][1], amarillo, 7 * k)
     p.texto(g["portillo"][0], g["portillo"][1], "portillo", 15 * k, amarillo, dx=-10 if not detalle else 14, dy=10 if not detalle else 12, ancla="ra" if not detalle else "la")
     p.punto(g["mirador"][0], g["mirador"][1], amarillo, 9 * k)
     p.texto(g["mirador"][0], g["mirador"][1], "MIRADOR · %s m" % numero(g["mirador"][2]), 17 * k, amarillo, dx=0, dy=-36 * k, ancla="ma")
-    # El auto gris y las visuales que no se negocian.
+    # El auto gris, las visuales que no se negocian y el borde de la cuña de la fuga.
     for desde in ((-.16, 3.72), (-9, 2.5), tuple(g["mirador"][:2])):
         p.linea([desde, g["auto"]], celeste, 2, raya=7)
+    if "fuga" in g:
+        p.linea(g["fuga"], celeste, 2, raya=4)
+        p.texto(-60, -9.5, "la cuña de la fuga: de acá a la ruta, nada", 14 * k, celeste, dx=0, dy=-22, ancla="ma")
     p.punto(g["auto"][0], g["auto"][1], celeste, 8)
     p.texto(g["auto"][0], g["auto"][1], "auto gris", 15 * k, celeste, dx=12, dy=-24)
     # Norte y escala.
@@ -318,16 +372,16 @@ def plano(carpeta, salida):
             cuenta = medidas.get("cuenta", {})
             plantas = cuenta.get("plantados", {})
             leyenda = [
-                "RELIEVE 4.1 · MAQUETA EN GRIS · plano",
-                "gris claro: el terreno nuevo (los cerros no tienen cuerpo; el campo del oeste se camina)",
-                "amarillo: los paseos · azul: el arroyo · blanco: los límites nuevos · celeste: las visuales al auto gris",
+                "RELIEVE 4.1 · LA FORMA · plano",
+                "ocre: las crestas (ningún cerro tiene cuerpo; el campo del oeste se camina) · verde: los manchones de monte",
+                "amarillo: los paseos · azul: el arroyo · blanco: los límites · celeste: las visuales al auto gris y la fuga",
                 "rojo: el fondo de la persecución, sin cambios · línea de puntos: lo que sigue exactamente llano",
                 "plantado en volúmenes: %s" % " · ".join("%d %s" % (plantas[k], k) for k in plantas),
                 "terreno: %d triángulos · pirca %.0f m · alambrado nuevo %.0f m · agua a la vista %.0f m"
                 % (cuenta.get("triangulos", 0), cuenta["metros"]["pirca"], cuenta["metros"]["alambrado"], cuenta["metros"]["agua"]),
             ]
         else:
-            leyenda = ["EL CAMPO DEL OESTE, DE CERCA · lo único nuevo que se pisa", "el lomo con el mirador, el bajo con el arroyo y sus cuatro límites"]
+            leyenda = ["EL CAMPO DEL OESTE, DE CERCA · lo único nuevo que se pisa", "el lomo (llegada, hombro, silleta y cabezo), la vega con el arroyo, sus sitios con la cota y sus límites"]
         alto = 34 + 24 * (len(leyenda) - 1) + 14
         p.d.rectangle([20, 20, 1010, 20 + alto], fill=(0, 0, 0, 190))
         p.d.text((34, 28), leyenda[0], font=letra(24), fill=TINTA)
@@ -346,8 +400,149 @@ def plano(carpeta, salida):
     return True
 
 
+def cielo(mascara, normal):
+    """Píxeles de cielo (magenta) y de sierra pintada (verde) de una máscara, contra la captura normal."""
+    m = Image.open(mascara).convert("RGB")
+    n = Image.open(normal).convert("RGB")
+    cuenta = [0, 0]
+    for (r, g, b), (r0, g0, b0) in zip(m.getdata(), n.getdata()):
+        if abs(r - r0) + abs(g - g0) + abs(b - b0) < 50:
+            continue
+        if r - g > 40 and b - g > 40:
+            cuenta[0] += 1
+        elif g - r > 40 and g - b > 40:
+            cuenta[1] += 1
+    return cuenta
+
+
+def distintos(a, b):
+    """Porcentaje de píxeles que cambian entre dos capturas."""
+    d = ImageChops.difference(Image.open(a).convert("RGB"), Image.open(b).convert("RGB")).convert("L")
+    return sum(1 for v in d.getdata() if v > 24) * 100.0 / (d.size[0] * d.size[1])
+
+
+def lamina_forma(carpeta, salida):
+    """La vidriera ampliada, las vistas en tres columnas y la tira con el look Retro."""
+    forma = carpeta / "forma"
+    columnas = [(forma / "sin", "ANTES (4.0.3)", ANTES), (carpeta / "con", "MAQUETA", (190, 190, 200)), (forma / "con", "FORMA", DESPUES)]
+    lista = []
+    for hora in HORAS:
+        for vista, titulo in VISTAS.items():
+            if (forma / "con" / ("%s_%s.png" % (hora, vista))).exists():
+                lista.append((hora, vista, titulo))
+    ancho, alto = 448, 252
+    margen, cabeza, pie = 18, 26, 10
+    # La vidriera: el recorte del vidrio de las tres columnas, a las tres horas, al doble.
+    vw, vh = (VIDRIO[2] - VIDRIO[0]) * 2, (VIDRIO[3] - VIDRIO[1]) * 2
+    escala = (ancho * 3) / float(vw)
+    vw, vh = int(vw * escala), int(vh * escala)
+    filas_v = [h for h in HORAS if (forma / "con" / ("%s_caja.png" % h)).exists()]
+    retro = sorted((forma / "retro").glob("*.png")) if (forma / "retro").exists() else []
+    por_fila_retro = 3
+    alto_vidriera = 70 + len(filas_v) * 3 * (vh + 24) + 20
+    alto_vistas = len(lista) * (alto + cabeza + pie)
+    alto_retro = (60 + math.ceil(len(retro) / por_fila_retro) * (alto + cabeza + pie)) if retro else 0
+    hoja = Image.new("RGB", (margen * 2 + ancho * 3, 110 + alto_vidriera + alto_vistas + alto_retro + margen), FONDO)
+    d = ImageDraw.Draw(hoja)
+    d.text((margen, 16), "MADRUGADA 4.1 · el relieve · la forma", font=letra(30), fill=TINTA)
+    d.text(
+        (margen, 58),
+        "Antes (4.0.3), la maqueta en gris que se vio y la forma nueva. Lo plantado sigue en volúmenes; la forma del terreno es la definitiva.",
+        font=letra(15), fill=ANTES,
+    )
+    y = 96
+    d.text((margen, y), "La vidriera de la caja, ampliada: lo que se mira los cinco días", font=letra(20), fill=TINTA)
+    y += 34
+    for hora in filas_v:
+        for origen, rotulo, color in columnas:
+            ruta = origen / ("%s_caja.png" % hora)
+            if not ruta.exists():
+                continue
+            recorte = Image.open(ruta).convert("RGB").crop(VIDRIO).resize((vw, vh), Image.LANCZOS)
+            hoja.paste(recorte, (margen, y + 22))
+            texto = "%s · %s" % (rotulo, hora)
+            mascara = origen / ("cielo_%s_caja.png" % hora)
+            if mascara.exists():
+                c = cielo(mascara, ruta)
+                texto += "  ·  cielo en el vidrio: %d px  ·  sierra pintada: %d px" % (c[0], c[1])
+            d.text((margen, y + 2), texto, font=letra(15), fill=color)
+            y += vh + 24
+    y += 20
+    for hora, vista, nombre in lista:
+        d.text((margen, y + 3), "%s · %s" % (nombre, hora), font=letra(16), fill=TINTA)
+        for k, (origen, rotulo, color) in enumerate(columnas):
+            ruta = origen / ("%s_%s.png" % (hora, vista))
+            x = margen + k * ancho
+            if ruta.exists():
+                hoja.paste(Image.open(ruta).convert("RGB").resize((ancho, alto), Image.LANCZOS), (x, y + cabeza))
+            else:
+                d.rectangle([x, y + cabeza, x + ancho - 2, y + cabeza + alto - 1], fill=(34, 35, 38))
+                d.text((x + ancho / 2, y + cabeza + alto / 2), "sin captura", font=letra(13), fill=ANTES, anchor="mm")
+            caja = d.textbbox((0, 0), rotulo, font=letra(13))
+            d.rectangle([x, y + cabeza, x + caja[2] + 12, y + cabeza + 20], fill=(0, 0, 0))
+            d.text((x + 6, y + cabeza + 3), rotulo, font=letra(13), fill=color)
+        y += alto + cabeza + pie
+    if retro:
+        d.text((margen, y + 14), "La forma con el look de fábrica (Retro, la cámara de cinta)", font=letra(20), fill=TINTA)
+        y += 60
+        for i, ruta in enumerate(retro):
+            x = margen + (i % por_fila_retro) * ancho
+            yy = y + (i // por_fila_retro) * (alto + cabeza + pie)
+            hora, _, vista = ruta.stem.partition("_")
+            d.text((x, yy + 3), "%s · %s" % (VISTAS.get(vista, vista), hora), font=letra(14), fill=TINTA)
+            hoja.paste(Image.open(ruta).convert("RGB").resize((ancho, alto), Image.LANCZOS), (x, yy + cabeza))
+    hoja.save(salida, quality=88)
+    print("  lámina", salida, hoja.size)
+
+
+def lamina_forma_control(carpeta, salida):
+    """Lo que no tiene que cambiar: antes y con la forma, con el porcentaje de píxeles distintos."""
+    control = carpeta / "forma" / "control"
+    lista = []
+    for hora in HORAS_CONTROL:
+        for vista, titulo in CONTROLES.items():
+            archivo = "%s_%s.png" % (hora, vista)
+            if (control / "sin" / archivo).exists() and (control / "con" / archivo).exists():
+                lista.append((archivo, "%s · %s" % (titulo, hora)))
+    for vista, titulo in SUELTOS.items():
+        if (control / "sin" / (vista + ".png")).exists() and (control / "con" / (vista + ".png")).exists():
+            lista.append((vista + ".png", titulo))
+    if not lista:
+        return
+    ancho, alto = 416, 234
+    margen, cabeza, pie = 18, 26, 10
+    bloque = ancho * 2 + margen
+    filas = math.ceil(len(lista) / 2)
+    hoja = Image.new("RGB", (margen + bloque * 2, 96 + filas * (alto + cabeza + pie) + margen), FONDO)
+    d = ImageDraw.Draw(hoja)
+    d.text((margen, 16), "Relieve 4.1 · la forma · controles: lo que no tiene que cambiar", font=letra(28), fill=TINTA)
+    d.text(
+        (margen, 56),
+        "El fondo de la persecución (de día, con la niebla del jueves y en el apagón), el destello, los planos finales y la portada. El cielo y la niebla se mueven entre corridas.",
+        font=letra(14), fill=ANTES,
+    )
+    for i, (archivo, titulo) in enumerate(lista):
+        x0 = margen + (i % 2) * bloque
+        y0 = 96 + (i // 2) * (alto + cabeza + pie)
+        cambio = distintos(control / "sin" / archivo, control / "con" / archivo)
+        d.text((x0, y0 + 3), "%s  ·  %.2f %% de píxeles distintos" % (titulo, cambio), font=letra(14), fill=TINTA)
+        for k, (sub, rotulo, color) in enumerate([("sin", "ANTES (4.0.3)", ANTES), ("con", "FORMA", DESPUES)]):
+            x = x0 + k * ancho
+            hoja.paste(Image.open(control / sub / archivo).convert("RGB").resize((ancho, alto), Image.LANCZOS), (x, y0 + cabeza))
+            caja = d.textbbox((0, 0), rotulo, font=letra(12))
+            d.rectangle([x, y0 + cabeza, x + caja[2] + 12, y0 + cabeza + 18], fill=(0, 0, 0))
+            d.text((x + 6, y0 + cabeza + 3), rotulo, font=letra(12), fill=color)
+    hoja.save(salida, quality=86)
+    print("  lámina", salida, hoja.size)
+
+
 def main():
     carpeta = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "capturas/4.1/relieve"
+    if (carpeta / "forma" / "con").exists():
+        lamina_forma(carpeta, carpeta / "lamina_forma.jpg")
+        lamina_forma_control(carpeta, carpeta / "lamina_forma_control.jpg")
+        plano(carpeta / "forma", carpeta / "plano_forma.jpg")
+        return
     lamina(
         carpeta, carpeta / "lamina.jpg", "MADRUGADA 4.1 · el relieve · maqueta en gris",
         [("sin", "ANTES (4.0.3)", ANTES), ("con", "MAQUETA", DESPUES)], pares(carpeta, "sin", "con", VISTAS),
