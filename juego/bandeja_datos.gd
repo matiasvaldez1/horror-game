@@ -33,7 +33,24 @@ const REMITENTES := {"aviso": "movi.remitente_aviso", "casilla": "movi.remitente
 ##   fecha a la vista  Sólo para los que ya estaban: "12/11 18:15". Los demás la sacan del día y los minutos.
 ## Ejemplo: ["mama_martes", 0, 1324, "mama", "sms.mama_martes",
 ##           [["sms.mama_martes_r_medias", "medias", false], ["sms.mama_martes_r_mentira", "mentira", false]], ""]
-const SMS := []
+const SMS := [
+	# Jueves 16. La madre: la policía, la foto de la tele.
+	[
+		"mama_jueves",
+		2,
+		1085,
+		"mama",
+		"sms.mama_jueves",
+		[["sms.mama_jueves_r_cortamos", "cortamos", false], ["sms.mama_jueves_r_no_la_veo", "no_la_veo", false]],
+		""
+	],
+	["mama_jueves_dos_bien", 2, 1086, "mama", "sms.mama_jueves_dos_bien", [], ""],
+	["mama_jueves_dos", 2, 1086, "mama", "sms.mama_jueves_dos", [], ""],
+	["mama_jueves_cortamos", 2, 1095, "mama", "sms.mama_jueves_cortamos", [], ""],
+	["mama_jueves_no_la_veo", 2, 1095, "mama", "sms.mama_jueves_no_la_veo", [], ""],
+	["mama_jueves_silencio", 2, 1230, "mama", "sms.mama_jueves_silencio", [], ""],
+	["mama_jueves_foto", 2, 1340, "mama", "sms.mama_jueves_foto", [["sms.mama_jueves_foto_r_si", "si", false]], ""],
+]
 
 ## El hilo de Cami no son filas: es un texto largo que se lee en la hoja de lectura (hud.leer), un mensaje
 ## de voz y un borrador. La fila «Cami (3)» de la bandeja los representa.
@@ -66,4 +83,10 @@ const CAMI := {
 ##                     teléfono prendido y con señal) o "fijo" (suena en la caja; el día lo atiende desde
 ##                     su zona con llamadas.atender("fijo")).
 ## Ejemplo: ["fijo_martes", "", -1.0, "", "fijo"]
-const LLAMADAS := []
+const LLAMADAS := [
+	# Jueves 16. Sergio, desde su casa, al Nokio: el corte y los tres empujones del generador (nunca el fijo).
+	["jue_sergio_corte", "", -1.0, "sergio", "nokio"],
+	["jue_sergio_pilas", "", -1.0, "sergio", "nokio"],
+	["jue_sergio_casilla", "", -1.0, "sergio", "nokio"],
+	["jue_sergio_arrancar", "", -1.0, "sergio", "nokio"],
+]

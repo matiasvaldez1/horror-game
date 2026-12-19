@@ -18,9 +18,19 @@ const ESCENAS := [
 	["mie_noche", "auto", "Mié · Noche", "Ventanilla"],
 	# Jueves
 	["jue_turno", "sms", "Jue · Turno", "Auto"],
+	["jue_turno", "irma", "Jue · Doña Irma", "Caja"],
+	["jue_turno", "sergio_se_va", "Jue · Sergio se va", "Caja"],
 	["jue_corte", "corte", "Jue · El corte", "Caja"],
+	["jue_corte", "borrador", "Jue · El borrador", "Caja"],
+	["jue_corte", "pilas", "Jue · Las pilas", "Caja"],
+	["jue_corte", "casilla", "Jue · La casilla", "Servicio"],
+	["jue_corte", "arrancar", "Jue · El generador", "Casilla"],
 	["jue_noticia", "tele", "Jue · La noticia", "Monitor"],
-	["jue_mochila", "alarma", "Jue · La mochila", "Depósito"],
+	["jue_noticia", "sms_foto", "Jue · La foto", "Caja"],
+	["jue_mochila", "alarma", "Jue · La alarma", "Depósito"],
+	["jue_mochila", "mochila", "Jue · La mochila", "Depósito"],
+	["jue_mochila", "paredon", "Jue · El paredón", "Paredón"],
+	["jue_mochila", "cerrar", "Jue · Cierre", "Caja"],
 	# Viernes
 	["vie_turno", "sergio", "Vie · Turno", "Auto"],
 	["vie_sola", "sergio_se_va", "Vie · Solo", "Caja"],
@@ -39,6 +49,9 @@ const ESCENAS := [
 const PUNTOS := {
 	"Auto": [Vector3(10.6, .02, 6.4), Vector3(8.6, 1.2, 2.7)],
 	"Banquina": [Vector3(-14.0, .02, -16.5), Vector3(0, 1.5, -4)],
+	# Jueves: frente a la casilla del generador y en el borde del paredón del tajamar.
+	"Casilla": [Vector3(9.2, .02, 8.75), Vector3(10.6, .6, 8.75)],
+	"Paredón": [Vector3(-47.6, .02, 52.6), Vector3(-47.4, .2, 49.2)],
 }
 ## Perfiles: las decisiones ya tomadas al llegar al salto.
 const PERFILES := {
