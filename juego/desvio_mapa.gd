@@ -3,6 +3,8 @@ extends Control
 ## Abrir sobre j.hud.panel con j.ver("desvio_mapa", "", "").
 const Copy = preload("res://copy.gd")
 const Vecinos = preload("res://vecinos.gd")
+const Fondo = preload("res://fondo.gd")
+const Tajamar = preload("res://tajamar.gd")
 const TITULAR = preload("res://fuentes/Oswald-Variable.ttf")
 const LETRA = preload("res://fuentes/BarlowSemiCondensed-Medium.ttf")
 const BIROME = preload("res://fuentes/Caveat-Variable.ttf")
@@ -13,6 +15,7 @@ const AZUL := Color("#193a79")
 const ROJO := Color("#b92a17")
 const CAMINO := Color("#fff9e2")
 const BORDE := Color("#7a725a")
+const AGUA := Color("#9fc0c4")
 const MEDIDA := Vector2(816, 512)
 var aqui := Vector2.ZERO
 var rumbo := Vector2.UP
@@ -165,8 +168,46 @@ func _calles():
 	_texto(Vector2(750, 34), "N", 18, 16, MONO)
 
 
+## El fondo, como lo trae impreso el croquis: el monte de atrás de la estación, la senda que lo cruza y el
+## tajamar con su paredón. La huella vieja y el claro no figuran: Nico no anotó nada ahí.
+func _fondo():
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 662
+	# El monte: copas chicas, apretadas, que dejan libre la senda y el agua.
+	for i in 260:
+		var p := Vector3(azar.randf_range(-76., 14.), 0, azar.randf_range(12., 66.))
+		if Fondo.al_sendero(p, false) < 3.2 or Tajamar.AGUA.grow(2.5).has_point(Vector2(p.x, p.z)):
+			continue
+		if p.x > -18.5 and p.x < 18.5 and p.z < 13.:
+			continue
+		draw_circle(punto(p), azar.randf_range(2.2, 4.6), Color("#4f6a4470"))
+	# El espejo de agua y el paredón del este.
+	var orilla := PackedVector2Array()
+	for q in Tajamar.CONTORNO:
+		orilla.append(punto(Vector3(q.x, 0, q.y)))
+	draw_colored_polygon(orilla, AGUA)
+	orilla.append(orilla[0])
+	draw_polyline(orilla, Color("#3f6f78"), 1.2, true)
+	for k in range(1, 5):
+		var y := lerpf(
+			punto(Vector3(0, 0, Tajamar.AGUA.position.y)).y, punto(Vector3(0, 0, Tajamar.AGUA.end.y)).y, k / 5.
+		)
+		draw_line(Vector2(orilla[18].x + 12, y), Vector2(orilla[4].x - 14, y), Color("#3f6f7850"), 1.)
+	draw_line(
+		punto(Vector3(Tajamar.PARED_X, 0, Tajamar.PARED_Z.x)),
+		punto(Vector3(Tajamar.PARED_X, 0, Tajamar.PARED_Z.y)),
+		TINTA,
+		3.2
+	)
+	# La senda, de la tranquerita al paredón.
+	for i in Fondo.SENDERO.size() - 1:
+		draw_dashed_line(punto(Fondo.SENDERO[i]), punto(Fondo.SENDERO[i + 1]), TINTA, 1.6, 5.)
+	_texto(Vector2(92, 318), Copy.t("tajamar.mapa.nombre"), 17, 90, LETRA)
+	_texto(Vector2(246, 300), Copy.t("fondo.mapa.monte"), 15, 70, LETRA, Color("#3f5a3a"), -.5)
+
+
 func _anotar():
-	# Referencias del camino. Lo que Nico anote a birome en esta campaña lo trae el paquete del fondo.
+	# Referencias del camino. A birome, sólo lo que Nico anotó: en el fondo, nada.
 	for sitio in [
 		[Vector3(44.8, 0, 15.5), Vector2(278, 203), Copy.t("mapa.puestos")],
 		[Vector3(62, 0, 7), Vector2(547, 165), Copy.t("mapa.granja")],
@@ -201,6 +242,7 @@ func _puntero(p: Vector2, hacia: Vector2):
 
 func _draw():
 	_papel()
+	_fondo()
 	_calles()
 	_anotar()
 	_texto(Vector2(44, 397), Copy.t("mapa.titulo"), 58, 200, TITULAR)

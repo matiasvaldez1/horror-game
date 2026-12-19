@@ -153,6 +153,20 @@ func ejecutar():
 	verificar(adentro == 0, "%d árboles en lo caminable, la laguna o la ruta" % adentro)
 	verificar(not af.dentro(Vector3(84, 0, 162)), "el agua de la laguna no es caminable")
 
+	# --- La casa del oeste, la de la tele, es la de doña Irma (rutinas.gd) ---
+	var rut = d.vida.rutinas
+	var su_puerta: Vector3 = cas._puerta(0)
+	verificar(cas.ventanas[0].tele and cas.ventanas[0].trasnoche, "la casa del oeste es la de la tele prendida")
+	verificar(
+		Vector2(rut.IRMA_CASA.x - su_puerta.x, rut.IRMA_CASA.z - su_puerta.z).length() < 1.5,
+		"doña Irma sale a su galería, frente a la puerta"
+	)
+	verificar(rut.IRMA_CASA.z > su_puerta.z + .5, "del lado de la ruta, no adentro de la pared")
+	verificar(
+		af.dentro(rut.IRMA_CASA) and af.dentro(rut.IRMA_ATADERO), "la galería y el poste del perro, en lo caminable"
+	)
+	verificar(rut.IRMA_ATADERO.distance_to(rut.IRMA_CASA) < 6.0, "el perro queda atado al lado de la puerta")
+
 	# --- Llegar a cada cosa caminando y apuntarla con la mira ---
 	var casas_vistas := {}
 	for l in LLEGADAS:

@@ -94,7 +94,11 @@ func ejecutar(turno) -> bool:
 		"mochila",
 		"baul",
 		"auto_nico",
-		"volante"
+		"volante",
+		"fondo_tranquera",
+		"fondo_tierra",
+		"tajamar_agua",
+		"tajamar_cadena"
 	]
 	for id in nuevas:
 		verificar(areas.has(id), "falta la interacción " + id)

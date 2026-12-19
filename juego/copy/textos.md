@@ -394,6 +394,52 @@ Sin luz no prende.
 
 > Sección del paquete «fondo». Prefijos: `fondo.*` y `tajamar.*`. Cada clave entra junto con su uso en el código.
 
+### La tranquerita y el monte
+
+`fondo.accion.tranquera_abrir`
+> Se sostiene tres segundos; la barra muestra lo que falta. Soltar la deja a medio hacer.
+Sacar el alambre  {barra}
+
+`fondo.accion.tranquera_cerrar`
+Cerrar la tranquerita
+
+`fondo.borde_monte`
+> Lo que dice Nico contra el borde del fondo.
+Monte cerrado. Por ahí no se pasa.
+
+### El claro
+
+`fondo.accion.tapar`
+> Sólo con la pala en la mano. Tres paladas.
+Tapar  {barra}
+
+### El tajamar
+
+`tajamar.borde_agua`
+> Donde ya no se hace pie.
+Barro hasta la rodilla. No se avanza.
+
+`tajamar.accion.candado`
+> La cadena de la pasarela. Seis segundos de hierro.
+Probar el candado  {barra}
+
+`tajamar.candado_no_abre`
+No abre.
+
+### En el croquis
+
+`fondo.mapa.monte`
+Monte
+
+`tajamar.mapa.nombre`
+Tajamar
+
+### Doña Irma
+
+`fondo.irma.nombre`
+> El actor vec_peaton: vive enfrente, cruzando la ruta.
+Doña Irma
+
 ## Pueblo
 
 ### Camino de El Tala · Los puestos y el gallinero
