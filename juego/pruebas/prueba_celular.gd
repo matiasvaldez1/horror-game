@@ -59,6 +59,8 @@ func probar():
 	for n in 8:
 		tiempo(1.25)
 	ver(b.sin_leer() == 4, "entran los cuatro acumulados")
+	ver(c.mensajes().size() == 4 and c.mensajes()[0][0] == "p_lunes", "mensajes() los lista, lo más nuevo arriba")
+	ver(c.mensajes()[0][1] == Copy.t("movi.mama") and c.mensajes()[0][3] == Copy.t("sms.p_lunes"), "con quién y qué")
 
 	# El aviso de la red: números, y debajo de cada uno de quién es.
 	menu("inicio")

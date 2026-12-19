@@ -172,6 +172,16 @@ func contactos() -> Array:
 	return lista
 
 
+## Los mensajes de la bandeja como los lista el aparato, lo más nuevo arriba: [id, remitente, cuándo,
+## texto]. La fila de Cami no es un mensaje: de ella habla bandeja.cami_estado().
+func mensajes() -> Array:
+	var lista := []
+	for id in bandeja.visibles():
+		if id != Bandeja.CAMI:
+			lista.append([id, bandeja.remitente(id), bandeja.cuando(id), bandeja.texto(id)])
+	return lista
+
+
 ## Suma un contacto de la agenda que todavía no estaba (Sergio, el martes).
 func agendar(quien: String):
 	if quien in contactos():
@@ -336,6 +346,11 @@ func presentar(fila: String, pagina := "inicio"):
 ## La hoja de lectura tapa el aparato mientras dura; al salir, vuelve al submenú de Cami.
 func a_la_hoja():
 	hide()
+
+
+## Está leyendo el hilo o escuchando el mensaje de voz (el aparato sigue en la mano, tapado por la hoja).
+func leyendo() -> bool:
+	return abierto and j.hud.lector.abierta
 
 
 func de_la_hoja():
@@ -729,16 +744,16 @@ func _cortar_cursor():
 
 
 func entrada(e):
+	var toque: bool = (e is InputEventKey or e is InputEventMouseButton) and e.pressed and not e.is_echo()
+	if toque:
+		quieto = 0.0
 	# Con la hoja de lectura abierta las teclas son de ella.
 	if j.hud.lector.abierta:
 		j.hud.lector.entrada(e)
 		return
-	var toque: bool = (e is InputEventKey or e is InputEventMouseButton) and e.pressed and not e.is_echo()
-	if toque:
-		quieto = 0.0
-		if _cursor != "":
-			_cortar_cursor()
-			return
+	if toque and _cursor != "":
+		_cortar_cursor()
+		return
 	if e is InputEventKey and e.pressed and not e.echo:
 		if modo == "viborita" and _girar(e.keycode):
 			return

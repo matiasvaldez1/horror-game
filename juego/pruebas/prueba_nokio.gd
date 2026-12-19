@@ -161,7 +161,12 @@ func probar():
 	ver(Lector.partes("Estoy abajo.").size() == 1, "uno corto llega entero")
 	c.presentar(b.CAMI, "opciones")
 	tecla(KEY_E)
-	ver(hoja.abierta and hoja.como == "hilo", "la hoja del hilo")
+	ver(hoja.abierta and hoja.como == "hilo" and c.leyendo(), "la hoja del hilo")
+	c._process(3.0)
+	ver(c.quieto >= 3.0, "leyendo sin tocar también cuenta el tiempo")
+	tecla(KEY_DOWN)
+	tecla(KEY_UP)
+	ver(c.quieto == 0.0, "y una tecla en la hoja lo vuelve a cero")
 	var primero: Dictionary = hoja._items[1]
 	ver(primero.tipo == "msj" and primero.parte == "1/3" and not primero.propio, "el primero de ella lleva «1/3»")
 	ver(hoja._items[3].parte == "3/3" and hoja._items[3].marca == "28/10 11:02", "y la marca va en la última parte")
