@@ -146,7 +146,7 @@ func _armar_sobre(g):
 	g.box(n, Vector3.ZERO, Vector3(.29, .012, .18), "#f2c014")
 	g.box(n, Vector3(-.02, .008, 0), Vector3(.17, .004, .075), "#f7f0dc")
 	g.box(n, Vector3(.12, .007, 0), Vector3(.026, .002, .178), "#c8321e")
-	g.label(n, Copy.t("paseo.rotulo"), Vector3(-.02, .014, 0), .142, "#26324c").rotation.x = -PI / 2
+	g.label(n, Copy.t("viernes.sobre_tapa"), Vector3(-.02, .014, 0), .142, "#26324c").rotation.x = -PI / 2
 	_sin_sombra(n)
 
 

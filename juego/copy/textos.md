@@ -1195,6 +1195,10 @@ Cargar treinta
 
 > Susto real. Un golpe en el vidrio de la ventanilla, uno solo. En la bandeja, del lado de adentro, un sobre de laboratorio con cinco copias (la tercera, sólo si el miércoles volvió a tapar). Camila no está en ninguna.
 
+`viernes.sobre_tapa`
+> Impreso en la tapa del sobre amarillo del laboratorio, el que Julián deja en la bandeja de la ventanilla.
+FOTO COLOR
+
 `viernes.sobre`
 > La leyenda del sobre, arriba del visor de las copias.
 FOTO COLOR · Río Cuarto

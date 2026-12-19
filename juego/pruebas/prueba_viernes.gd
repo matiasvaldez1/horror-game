@@ -224,6 +224,10 @@ func sobre():
 	ir("vie_fotos", "sobre", "evade")
 	var a = j.acecho
 	ver(a.rastro("sobre_fotos"), "el sobre está en la bandeja")
+	var tapa := []
+	for l in a._cosas.sobre_fotos.find_children("*", "Label3D", true, false):
+		tapa.append(l.text)
+	ver(tapa == [Copy.t("viernes.sobre_tapa")], "la tapa dice lo del laboratorio, no un nombre: " + str(tapa))
 	ver(d.datos.sustos.sobre_fotos[2] == "real", "anotado como real")
 	ver(d.texto("bandeja") == Copy.t("viernes.prompt_sobre"), "la bandeja ofrece levantarlo")
 	ver(d.decision("tapar") == "volvio" and v.copias().size() == 5, "tapó: son cinco copias")
