@@ -292,12 +292,16 @@ func probar():
 		cerca.ANIMOS.all(func(a): return a.size() == 9 and a.slice(0, 6).all(func(v): return v is bool)),
 		"seis columnas"
 	)
-	ver(cerca.animos(0).all(func(a): return a[6] != "apagon"), "Empezar no recorre los ánimos del apagón")
-	ver(cerca.animos(0).any(func(a): return a[6] == "corte" and a[4]), "sí el corte con un foco de mano")
+	ver(
+		cerca.animos(0).all(func(a): return a[6] != "apagon" or not (a[4] or a[5])),
+		"Empezar no recorre el apagón con linternas"
+	)
+	ver(cerca.animos(0).any(func(a): return a[6] == "apagon"), "sí el apagón pelado: lo ve cualquier salto al sábado")
+	ver(cerca.animos(0).any(func(a): return a[6] == "corte" and a[4]), "y el corte con un foco de mano")
 	var sabado: Array = cerca.animos(4, true)
 	ver(
-		sabado.size() >= 2 and sabado.all(func(a): return a[6] == "apagon" and a[8] == 4),
-		"los del apagón son del sábado"
+		sabado.size() == 3 and sabado.all(func(a): return a[6] == "apagon" and a[8] == 4 and (a[4] or a[5])),
+		"los del apagón con linternas son del sábado"
 	)
 	ver(cerca.animos(4).size() == cerca.animos(0).size() + sabado.size(), "Continuar en sábado los suma")
 	for a in cerca.ANIMOS:

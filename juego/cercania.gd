@@ -68,7 +68,9 @@ const ZONAS := {
 ## 140-380 ms al entrar al tramo.
 ## Lo que midió la línea de base (docs/auditorias/4.0/BASE.md §3 y §4): «alumbrado y foco» ya lo cubre el
 ## faro; el apagón solo, el apagón con un foco y cualquier cosa con el foco con sombra compilan aparte. Los
-## del apagón son del sábado y se recorren en su carga de día, detrás de la placa: Empezar no los paga.
+## de las linternas en el apagón son del sábado y se recorren en su carga de día, detrás de la placa:
+## Empezar no los paga. El apagón sin linternas sí va en toda carga: son unos veinte cuadros y es lo que
+## compilaría cualquier salto directo al sábado (el panel F1, las mediciones): 65 ms medidos al entrar.
 const ANIMOS := [
 	[true, false, false, false, false, false, "red", "todos", -1],
 	[true, true, false, false, false, false, "red", "todos", -1],
@@ -78,8 +80,8 @@ const ANIMOS := [
 	# El corte del jueves, con la emergencia de la caja: solo y con la luz del Nokio.
 	[false, true, false, false, false, false, "corte", "estacion", -1],
 	[false, true, false, false, true, false, "corte", "estacion", -1],
-	# El apagón del sábado: sin nada, con la linterna de Nico, con la de Julián y con las dos.
-	[false, false, false, false, false, false, "apagon", "estacion", 4],
+	# El apagón del sábado: sin nada (en toda carga), con la linterna de Nico, con la de Julián y con las dos.
+	[false, false, false, false, false, false, "apagon", "estacion", -1],
 	[false, false, false, false, true, false, "apagon", "estacion", 4],
 	[false, false, false, false, false, true, "apagon", "afuera", 4],
 	[false, false, false, false, true, true, "apagon", "afuera", 4],
