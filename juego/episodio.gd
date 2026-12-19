@@ -1,7 +1,7 @@
 extends Node
 const Copy = preload("res://copy.gd")
 const Charlas = preload("res://charlas.gd")
-## Interfaz entre El Desvío, el modo de exploración y los sistemas de la estación.
+## Interfaz entre la campaña, el modo de exploración y los sistemas de la estación.
 signal cambio_etapa(nombre: String)
 signal eleccion(detalle: String)
 ## Una fila de telemetría de ritmo: segundos jugados, hora, etapa y evento.
@@ -13,12 +13,6 @@ const CHAPA = Vector3(9.32, 0, 2.05)
 const FIJO = Vector3(1.18, 1.15, 2.24)
 const MONITOR = Vector3(-.35, 1.74, 4.4)
 const MOSTRADOR = Vector3(.08, 0, 1.13)
-## La planilla de relevo, colgada en la pared de atrás de la caja (centro de la tabla).
-const PLANILLA = Vector3(1.25, 1.5, 4.915)
-## Paño de vidrio del frente, a la izquierda de la entrada (la ventanilla está a la derecha): ahí se pega
-## el hombre.
-const PANO = Vector3(-1.8, 0, -4.35)
-const CAMIONETA := Vector3(-26, 1.0, -17.9)
 var j
 var ui
 var gente
@@ -30,23 +24,30 @@ var reloj := 0.0
 var activo := false
 var pendiente := ""
 var quien := ""
-var tramo := 0
-var planilla: Area3D
-var birome: MeshInstance3D
-var reposo_birome: Transform3D
 ## Telemetría de ritmo: CSV en user:// con una fila por etapa, tarea y visita.
 var ritmo := "user://ritmo.csv"
 var sesion := ""
 var jugado := 0.0
 var marcas_ritmo: Array = []
-var cliente := ""
-var vida := ""
-var pidio := ""
-var llama := ""
-var llamadas := {}
-var calma := 0.0
 var minutos := 48.0
-const SIN_AVISO := ["desvio_amenaza", "desvio_decision", "fin"]
+## El timbre de voz de cada actor que no tiene uno propio (los pips del texto letra por letra).
+const VOCES := {
+	"sergio": "diego",
+	"cliente": "ruben",
+	"don_oscar": "diego",
+	"viajero": "ruben",
+	"vec_kiosquera": "mariana",
+	"vec_mecanico": "diego",
+	"vec_cliente": "ruben",
+	"vec_barrendero": "ruben",
+	"vec_lito": "ruben",
+	"vec_banco": "ruben",
+	"vec_peaton": "mariana",
+	"vec_ciclista": "diego",
+	"vec_pibe": "nico",
+	"vec_borracho": "ruben",
+}
+const Tramos = preload("res://tramos.gd")
 
 
 func preparar(juego, actores, pantallas):
@@ -75,36 +76,6 @@ func preparar(juego, actores, pantallas):
 				ui.apuntar(ui.opciones.size() - 1)
 			else:
 				j.poner_pausa(true)
-	)
-	# La planilla de relevo: Sergio firmó arriba, Nico firma abajo a la mañana. Cuelga de un clavo en la
-	# pared de atrás, arriba de la mesada, en una tabla roja con broche. En la hoja, Y sale de la pared hacia
-	# el salón y Z baja por el papel.
-	var hoja := Node3D.new()
-	j.mundo.add_child(hoja)
-	hoja.position = PLANILLA
-	hoja.basis = Basis(Vector3.LEFT, Vector3.FORWARD, Vector3.DOWN)
-	# Tabla de cuerina, carbónico y la hoja desprendible, apretados por el broche.
-	j.g.box(hoja, Vector3(0, -.004, 0), Vector3(.25, .008, .36), "#8e2523")
-	j.g.box(hoja, Vector3(.004, .0015, .02), Vector3(.214, .003, .3), "#355080")
-	j.g.box(hoja, Vector3(0, .0045, .022), Vector3(.206, .003, .292), "#efe6cc")
-	j.g.box(hoja, Vector3(0, .009, -.158), Vector3(.13, .014, .046), "#b9bcb8")
-	j.g.box(hoja, Vector3(0, .017, -.146), Vector3(.1, .004, .016), "#8e918d")
-	j.g.cyl(hoja, Vector3(0, -.002, -.205), .007, .016, "#6d6a62", 6)
-	var titulo_libro = j.g.label(hoja, Copy.t("registro_camioneta.titulo"), Vector3(0, .0085, -.105), .18, "#832d1a")
-	titulo_libro.rotation.x = -PI / 2
-	for i in 6:
-		j.g.box(
-			hoja,
-			Vector3(-.01 if i % 2 else 0, .0085, -.07 + i * .034),
-			Vector3(.15 if i % 2 else .17, .0005, .004),
-			"#6f6252"
-		)
-	# La birome cuelga del broche con un hilo, del costado de la tabla.
-	birome = j.g.cyl(hoja, Vector3(-.105, .012, .03), .006, .13, "#1f3f8a")
-	birome.rotation.x = PI / 2
-	reposo_birome = birome.transform
-	planilla = j.g.action(
-		j.mundo, PLANILLA + Vector3(0, 0, -.04), Vector3(.3, .4, .1), "planilla_relevo", Copy.t("final.accion.planilla")
 	)
 
 
@@ -157,6 +128,9 @@ func elegir_modo(opcion: String):
 	j.vista.render_target_update_mode = modo
 	if opcion in [Copy.t("menu.inicio"), Copy.t("menu.continuar")] and j.desvio.activo:
 		await j.desvio.preparar_entrada(opcion == Copy.t("menu.inicio"))
+	elif opcion == Copy.t("portada.explorar_estacion"):
+		# Explorar no tiene director: lo único que le falta compilar es el primer relámpago.
+		await j.cercania.recorrer_rayo(j.carga)
 	await j.carga.tramo(Copy.t("carga.lista"), 1.)
 	j.cerrar_carga()
 
@@ -197,57 +171,12 @@ func hablar(accion: String, nombre: String, linea: String, opciones: Array, acto
 		gente.hablando(actor, true, linea)
 		var gesto := gesto_de(accion, linea)
 		if gesto != "" and gente.has_method("gesto"):
-			gente.gesto(actor, gesto, GESTOS_LUGAR.get(accion))
+			gente.gesto(actor, gesto, gestos_lugar.get(accion))
 		var cara: Array = expresion_de(accion, linea)
 		gente.expresion(actor, cara[0], cara[1], cara[2])
 	var seguido: bool = j.conversacion.empezar(actor)
-	var voz: String = (
-		{
-			"casa_mama": "mariana",
-			"vec_kiosquera": "mariana",
-			"vec_mecanico": "diego",
-			"vec_cliente": "ruben",
-			"vec_barrendero": "ruben",
-			"vec_lito": "ruben"
-		}
-		. get(actor, actor)
-	)
-	if actor.begins_with("vec_"):
-		voz = (
-			{
-				"vec_banco": "ruben",
-				"vec_peaton": "mariana",
-				"vec_ciclista": "diego",
-				"vec_pibe": "nico",
-				"vec_borracho": "ruben"
-			}
-			. get(actor, voz)
-		)
-	if accion in ["paseo_llamada", "paseo_direccion"]:
-		voz = "mariana"
-	if voz == "don_oscar":
-		voz = "diego"
-	if voz == "viajero":
-		voz = "ruben"
-	if accion.begins_with("d/llamada"):
-		voz = "mariana"
-	if accion.begins_with("d/pasado_"):
-		voz = preload("res://pasado.gd").VOCES.get(accion, voz)
-	if voz == "sergio" or accion.begins_with("ser_"):
-		voz = "diego"
-	if voz == "cliente" or accion.begins_with("eq_"):
-		voz = "ruben"
 	# La voz sale de quién habla, no del texto: el nombre se puede reescribir en copy/textos.md.
-	if (
-		voz == ""
-		and (
-			nombre
-			in [
-				Copy.t("quien.mariana_telefono"), Copy.t("quien.voz_otro_lado_chapa"), Copy.t("quien.voz_desde_costado")
-			]
-		)
-	):
-		voz = "mariana"
+	var voz: String = VOCES.get(actor, actor)
 	ui.dialogo(nombre, linea, opciones, voz, seguido)
 	cursor(true)
 
@@ -256,14 +185,20 @@ func comentar(id: String, texto: String):
 	if ui.modo != "" or j.pausa or hud.tiempo > .3:
 		return
 	hud.aviso(texto, 2.6)
-	audio.voz({"sergio": "diego", "cliente": "ruben"}.get(id, id))
+	audio.voz(VOCES.get(id, id))
 	gente.murmurar(id, texto)
+
+
+## Lo más tenso de la campaña no se interrumpe con avisos de la caja, del mate ni de la gente: es cuando
+## ya no hay nadie en la caja (la persecución y el final).
+func sin_aviso() -> bool:
+	return Tramos.existe(etapa) and Tramos.rasgo(etapa, "caja") == "nadie"
 
 
 func reacciona(id: String) -> bool:
 	if id == "hombre":
 		return true
-	if etapa in SIN_AVISO or trabajando():
+	if sin_aviso() or trabajando():
 		return false
 	return not j.inquietud.en_curso()
 
@@ -280,64 +215,20 @@ func trabajando() -> bool:
 	)
 
 
-const GESTOS := {
-	"d/inicio": "saludo_corto",
-	"d/mandado": "asentir",
-	"d/fotos": "leer_foto",
-	"d/elvira1": "leer_foto",
-	"d/vecino": "senalar",
-	"d/remis": "peso",
-	"d/huella": "negar",
-	"d/cubiertas": "negar",
-	"d/llega": "inclinar",
-	"d/vial": "doble_toque",
-	"d/vial2": "desestimar",
-	"d/favor": "asentir",
-	"d/confirmar": "buscar_adentro",
-	"d/relevo": "reloj",
-	"d/familia": "retrovisor",
-	"d/cargar": "hombros",
-	"d/oscar": "escuchar",
-	"d/ruta_oscar": "retrovisor",
-	"d/clio": "sin_senal",
-	"d/nombre": "retrovisor",
-	"d/ruta_clio": "pedir",
-	"d/mentira": "negar",
-	"d/duda": "escuchar",
-	"d/ultimo": "retrovisor",
-	"d/delfin": "abrigarse",
-	"d/visita": "abrigarse",
-	"d/exige": "pedir",
-	"d/entregar": "pedir",
-}
-
-const GESTOS_LUGAR := {
-	"d/vecino": Vector3(52.1, 1.1, 83.35),
-}
-
-const EXPRESIONES := {
-	"d/fotos": [0.0, .0012, false],
-	"d/cubiertas": [.0007, -.0003, false],
-	"d/confirmar": [.0002, .0002, true],
-	"d/cargar": [0.0, .0007, false],
-	"d/oscar": [.0005, .0002, false],
-	"d/mentira": [.0004, .0011, false],
-	"d/duda": [.0009, -.0004, true],
-	"d/delfin": [.0012, .0013, true],
-	"d/visita": [.0012, .0013, true],
-	"d/amenaza": [.00083, .00017, true],
-	"d/exige": [.0006, 0.0, true],
-	"d/prueba": [0.0, 0.0, true],
-	"d/entregar": [.001, -.0003, true],
-}
+## El gesto y la cara de quien habla, por nodo de diálogo. Los llena el día que trae el diálogo:
+##   gestos["d/nodo"] = "asentir"; gestos_lugar["d/nodo"] = punto que señala;
+##   expresiones["d/nodo"] = [cejas, boca, fijo].
+var gestos := {}
+var gestos_lugar := {}
+var expresiones := {}
 
 
 func gesto_de(accion: String, _linea: String) -> String:
-	return GESTOS.get(accion, "")
+	return gestos.get(accion, "")
 
 
 func expresion_de(accion: String, _linea: String) -> Array:
-	return EXPRESIONES.get(accion, [0.0, 0.0, false])
+	return expresiones.get(accion, [0.0, 0.0, false])
 
 
 func manos_libres():

@@ -366,17 +366,7 @@ func bajar():
 	_palanca.rotation.y = 0.0
 	j.nico.velocidad_bici = 0.0
 	j.nico.velocity = Vector3.ZERO
-	var conservar: bool = (
-		not j.nico.subiendo_bici
-		and luz.visible
-		and j.desvio.activo
-		and j.desvio.fase == "buscar"
-		and j.desvio.ruta.casilla.admite_bici(global_position)
-	)
-	if conservar:
-		reserva = 90.
-	else:
-		_faro(false)
+	_faro(false)
 	area.collision_layer = 2
 	if j.nico.subiendo_bici:
 		global_transform = _inicio
@@ -412,7 +402,7 @@ func paso(dt: float):
 		return
 	_faro_automatico()
 	var p: Vector3 = j.nico.position
-	if j.interior(p) or p.distance_to(_antes) > 3.5 or (j.afueras and j.afueras.climax()):
+	if j.interior(p) or p.distance_to(_antes) > 3.5 or (j.afueras and j.afueras.cercado()):
 		if j.interior(p) and p.distance_to(_antes) < 3.5:
 			j.nico.position = _antes
 		bajar()

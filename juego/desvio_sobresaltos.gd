@@ -1,12 +1,18 @@
 extends RefCounted
-## El director decide cuándo hay lugar. Acá sólo importan las cosas que Nico
-## está haciendo y el sitio donde las hace. No hay una cola de sustos pendientes.
-const CALMA := ["turno", "cartel", "relevo", "familia", "matrimonio", "clio", "ruben", "comprobar"]
+## Sobresaltos chicos según lo que Nico está haciendo y dónde: el tirador del baño, un golpe en el vidrio
+## mientras toma mate, una respiración en la esquina que no se ve desde la silla, pasos afuera, el pasto del
+## alambrado al pasar en bici. No hay cola ni planificador: el día que los quiera llama avanzar() mientras
+## dure su paso, y animar() cada cuadro. Nunca en un tramo tenso (la tabla de tramos, columna «sonido»), ni
+## dos en el mismo tramo, ni más de MAXIMOS por partida. Lo que pasó queda en datos.sobresaltos.
+const Tramos = preload("res://tramos.gd")
 const MAXIMOS := 3
+## Segundos sin sobresaltos después de uno.
+const SILENCIO := Vector2(44., 75.)
 var _azar := RandomNumberGenerator.new()
 var _situacion := ""
 var _demora := 0.
 var _marcha := 0.
+var _silencio := 0.
 var _puerta: Node3D
 var _sacudida := 0.
 var _origen := 0.
@@ -15,6 +21,7 @@ var _origen := 0.
 func reiniciar():
 	_situacion = ""
 	_marcha = 0.
+	_silencio = 0.
 	_soltar()
 
 
@@ -70,33 +77,35 @@ func _esperar(tipo: String) -> float:
 	return _azar.randf_range(9., 17.)
 
 
-func avanzar(a, dt: float):
-	var j = a.j
-	if not j.desvio.activo or a.etapa not in CALMA or a._espia != "" or j.tareas.frotando:
+## Lo que pasó en esta partida: cuántos, en qué tramo fue el último y cuáles situaciones ya se usaron.
+func hechos(j) -> Dictionary:
+	if not j.desvio.datos.has("sobresaltos"):
+		j.desvio.datos.sobresaltos = {"cuantos": 0, "tramo": "", "usados": []}
+	return j.desvio.datos.sobresaltos
+
+
+## Devuelve la situación que disparó ("" si no pasó nada).
+func avanzar(j, dt: float) -> String:
+	var d = j.desvio
+	_silencio = maxf(0., _silencio - dt)
+	var calmo: bool = d.activo and Tramos.existe(d.fase) and Tramos.rasgo(d.fase, "sonido") != "tenso"
+	if not calmo or j.tareas.frotando or d.elenco.estado not in ["", "espera"]:
 		_situacion = ""
-		return
-	if j.desvio.elenco.estado not in ["", "espera"] or j.desvio.despedida != "":
-		_situacion = ""
-		return
-	var hechos: Dictionary = j.desvio.datos.ambiente
-	if hechos.get("sobresaltos", 0) >= MAXIMOS or hechos.get("ultimo_tramo", "") == a.etapa:
-		return
+		return ""
+	var h := hechos(j)
+	if h.cuantos >= MAXIMOS or h.tramo == d.fase:
+		return ""
 	var pie: Vector3 = j.nico.position
 	var tipo := _tipo(j, pie)
 	if tipo != _situacion:
 		_situacion = tipo
 		_marcha = 0.
 		_demora = _esperar(tipo)
-	if tipo == "" or hechos.has("contexto_" + tipo):
-		return
+	if tipo == "" or tipo in h.usados:
+		return ""
 	_marcha += dt
-	if _marcha < _demora or a._silencio > 0. or a._tiempo < 4.:
-		return
-	# Reservar la bocina de Mariana y la aparición de la caja.
-	if a.etapa == "clio" and not a._hecho("bocina"):
-		return
-	if j.desvio.paso in ["caja", "ticket", "anotar_venta"]:
-		return
+	if _marcha < _demora or _silencio > 0.:
+		return ""
 	match tipo:
 		"tirador":
 			_puerta = j.edificio.puertas.bano.hoja
@@ -131,80 +140,8 @@ func avanzar(a, dt: float):
 			ruido.pitch_scale = 1.19
 			ruido.unit_size = 8.
 	j.clima.silencio(2.)
-	hechos.sobresaltos = hechos.get("sobresaltos", 0) + 1
-	hechos.ultimo_tramo = a.etapa
-	a._marcar("contexto_" + tipo)
-	a._silencio = _azar.randf_range(44., 75.)
-
-
-# Reloj común a los tramos. Una aparición fuera de cuadro no equivale a
-# haberla visto. El próximo indicio va a buscar al jugador por el oído.
-func registrar(a, id: String):
-	if not a.j.desvio.activo:
-		return
-	var h: Dictionary = a.j.desvio.datos.ambiente
-	if id == "espia" or (id == "chata" and not a._vista):
-		h.perdida = true
-		return
-	if id == "bocina" and h.get("perdida", false):
-		return
-	h.perdida = false
-	h.sin_senal = 0.
-	h.variacion = _azar.randf_range(.9, 1.18)
-
-
-func compensar(a, dt: float):
-	var j = a.j
-	if not j.desvio.activo or a.etapa not in CALMA:
-		return
-	var h: Dictionary = j.desvio.datos.ambiente
-	if h.get("refuerzos", 0) >= 3:
-		return
-	h.sin_senal = h.get("sin_senal", 0.) + dt
-	if a._silencio > 0. or a._tiempo < 7. or a._espia != "" or a._linea > 0. or a._cuelga > 0.:
-		return
-	if h.get("ultimo_tramo", "") == a.etapa or j.desvio.despedida != "" or j.desvio.elenco.estado not in ["", "espera"]:
-		return
-	if j.tareas.frotando or j.nico.velocidad_bici > 0. or j.nico.sentado or j.objetos.sorbo > 0.:
-		return
-	if j.desvio.paso in ["caja", "ticket", "anotar_venta"] or (a.etapa == "clio" and not a._hecho("bocina")):
-		return
-	var intervalo := 99. if a.etapa in ["turno", "cartel", "relevo"] else 64.
-	if h.get("perdida", false):
-		intervalo = 18.
-	if h.sin_senal < intervalo * h.get("variacion", 1.):
-		return
-	var pie: Vector3 = j.nico.position
-	var pos: Vector3
-	var sonido: String
-	# Dentro, una fuente física en la fachada o la puerta lateral. Fuera,
-	# pasos a espaldas de Nico, a distancia fija y sin seguir a la cámara.
-	if absf(pie.x) < 5. and pie.z >= -4. and pie.z < 5.:
-		pos = Vector3(clampf(pie.x, -2.1, 3.8), 1.47, -4.06)
-		sonido = (
-			"nudillos"
-			if h.get("ultimo_sonido", "") != "nudillos" and not h.get("llamo_vidrio", false)
-			else "pasos_afuera"
-		)
-		if sonido == "pasos_afuera":
-			pos = Vector3(clampf(pie.x, -4., 4.), .1, 5.4)
-	elif pie.distance_squared_to(a.SERVICIO) < 24.:
-		pos = a.SERVICIO
-		sonido = "puerta_tension" if not j.edificio.puertas.servicio.abierta else "inq_ripio"
-	elif not j.interior(pie):
-		pos = pie + j.nico.global_basis.z * 4.8 + Vector3.UP * .14
-		sonido = "inq_ripio" if h.get("ultimo_sonido", "") != "inq_ripio" else "pasos_afuera"
-	else:
-		return
-	if sonido == h.get("ultimo_sonido", ""):
-		sonido = "clima_chapa"
-		pos.y = 2.9
-	j.clima.silencio(2.5)
-	var voz: AudioStreamPlayer3D = j.sonido.play_fx(sonido, pos)
-	voz.unit_size = maxf(6., pie.distance_to(pos))
-	voz.pitch_scale = _azar.randf_range(.82, .98)
-	h.refuerzos = h.get("refuerzos", 0) + 1
-	h.ultimo_tramo = a.etapa
-	h.ultimo_sonido = sonido
-	a._marcar("refuerzo_" + a.etapa)
-	a._silencio = _azar.randf_range(40., 55.)
+	h.cuantos += 1
+	h.tramo = d.fase
+	h.usados.append(tipo)
+	_silencio = _azar.randf_range(SILENCIO.x, SILENCIO.y)
+	return tipo

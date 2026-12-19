@@ -1,5 +1,7 @@
 # El Desvío 3.0 · mapa del guion por hora
 
+> **Documento histórico.** Describe la 3.0, «El pasado de Nico», que la 4.0 «Ahora no» reemplaza entera. No vale para escribir ni programar nada nuevo: el guion vigente es [CINCO-DIAS.md](CINCO-DIAS.md) y la biblia de personajes, [NICO.md](NICO.md).
+
 Mapa de toda la campaña para la 3.0 «El pasado de Nico». Sirve para que cada agente sepa en qué hora cae su sistema, qué tiene que estar resuelto antes y cuánto tiempo de juego le toca. Quién es Nico, qué se puede decir de su pasado y **dónde queda El Tala** (sur de Córdoba, Ruta Nacional 8, km 662, entre Sampacho y Achiras, con las sierras de Comechingones al norte) está en [NICO.md](NICO.md). Spoilers completos.
 
 ## Reglas que valen para todas las horas

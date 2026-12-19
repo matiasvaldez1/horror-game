@@ -41,7 +41,12 @@ function impulse(at,base,metal=0,amp=1){
     tone(at,.5,amp*metal/(i+2),f,f*.99,10+i*6,.001)
   })
 }
+// Las capas de tensión y los golpes de música de antes: los reemplazó la música de la 4.0
+// (herramientas/musica.mjs, juego/musica.gd). Sus pasos quedan donde estaban para no mover la semilla
+// de los sonidos que se sintetizan después; lo único que cambia es que ya no se escriben.
+const RETIRADOS=new Set(['tension_drone','tension_pulso','tension_cuerdas','golpe_tension','latido_rapido'])
 function save(name,peak=.74,blend=0){
+  if(RETIRADOS.has(name)) return
   // Crossfade the first samples into the tail for seamless room loops.
   const fade=len(blend), n=out.length-fade
   for(let i=0;i<fade;i++) out[i+n]=out[i+n]*Math.cos(i/fade*Math.PI/2)+out[i]*Math.sin(i/fade*Math.PI/2)

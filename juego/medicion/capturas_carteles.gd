@@ -18,7 +18,7 @@ const VISTAS := [
 	["banos", Vector3(10.6, 1.7, 2.6), Vector3(10.5, 2.4, -.9), 46.0],
 	["deposito_cartel", Vector3(1.4, 1.7, 2.6), Vector3(4.9, 2.4, 2.6), 40.0],
 	["deposito_adentro", Vector3(5.7, 1.7, 3.9), Vector3(8.4, 2.1, .6), 56.0],
-	["planilla_tanques", Vector3(6.4, 1.6, 3.75), Vector3(5.1, 1.55, 3.75), 36.0],
+	["planilla_tanques", Vector3(6.4, 1.6, 4.02), Vector3(5.1, 1.55, 4.02), 36.0],
 	["bano_papeles", Vector3(10.6, 1.55, -2.4), Vector3(11.85, 1.42, -2.4), 44.0],
 	["descanso", Vector3(-10.4, 1.7, -3.2), Vector3(-10.7, 1.8, 1.3), 42.0],
 	["descanso_atras", Vector3(-10.6, 1.7, 4.6), Vector3(-10.7, 1.9, 1.3), 42.0],

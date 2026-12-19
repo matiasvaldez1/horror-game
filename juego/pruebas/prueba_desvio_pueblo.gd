@@ -1,6 +1,7 @@
 extends SceneTree
 ## Los puntos de control se cargan desde disco en escenas nuevas, sin tocar la partida del jugador.
 const Copy = preload("res://copy.gd")
+const Arnes = preload("res://pruebas/arnes.gd")
 var j
 var d
 var fallos := 0
@@ -30,10 +31,7 @@ func iniciar(continuar := true):
 	j.poner_pausa(false)
 	j.ui.instantaneo = true
 	d = j.desvio
-	d.empezar(continuar)
-	if not continuar:
-		d.seguir()
-	d.vidrio.set_process(false)
+	await Arnes.campana(j, continuar)
 
 
 func ejecutar():
@@ -41,13 +39,9 @@ func ejecutar():
 	var v = j.vecinos
 	var af = j.afueras
 	var p = v.pueblo
-	d.ir("pueblo", "mecanico", true)
+	# Los días empiezan a las 18:00: a esa hora el remís ya se fue.
+	Arnes.momento(j, "tarde")
 	j.nico.position = v.REMIS + Vector3.FORWARD * 2
-	v._alrededor(j.nico.position)
-	verificar(v._remisero.raiz.visible and af.auto_remis.visible and af.lampara_remis.visible, "mecánico de mañana")
-	verificar(not p.visible and v._gato.position == v.GATO, "kiosco abierto")
-	verificar(af.radio_pilas.stream == j.sonido._clip("radio_tango", true), "música de la mañana")
-	d.ir("turno", "caja", true)
 	v._alrededor(j.nico.position)
 	verificar(
 		not v._remisero.raiz.visible and not af.auto_remis.visible and not af.lampara_remis.visible, "salió el remís"
@@ -58,7 +52,7 @@ func ejecutar():
 	)
 	verificar(p.aceite.visible and not p.noche, "mancha al irse")
 	j.nico.position = v.KIOSCO + Vector3.RIGHT * 2
-	d.ir("familia", "surtidor", true)
+	Arnes.momento(j, "noche")
 	verificar(p.visible and p.rodado.collision_layer == 2 and p.rendija.visible, "plaza y capilla al anochecer")
 	verificar(v._gato.position != v.GATO and v._elvira.raiz.visible, "gato al reparo y Elvira presente")
 	verificar(af.radio_pilas.stream == j.sonido._clip("radio_muerta", true), "estática")
@@ -79,7 +73,7 @@ func ejecutar():
 	verificar(p.rendija.visible, "pausa respeta la demora")
 	j.poner_pausa(false)
 	p._process(5)
-	p.fase("clio")
+	p.fase(Arnes.tramo("noche_cerrada"))
 	verificar(not p.rendija.visible and d.datos.get("pueblo_capilla", false), "apagaron la luz de adentro")
 	d.detener()
 	p._process(.1)

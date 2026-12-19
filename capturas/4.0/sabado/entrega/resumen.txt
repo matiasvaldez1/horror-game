@@ -1,0 +1,53 @@
+0:00  empieza en sab_turno con el perfil enfrenta (enfrenta 6)
+0:00  captura 01_llegada
+0:06  captura 02_tito_gomas
+0:07  captura 03_tito_debes
+0:09  captura 04_nota_de_sergio
+0:16  captura 05_sms_pasaje
+0:25  captura 06_la_familia
+1:07  captura 07_apagon
+1:21  captura 08_irma_grita
+1:42  captura 09_generador_sin_capuchon
+2:59  captura 10_fijo_julian
+3:03  captura 11_fijo_pregunta
+3:08  captura 12_la_linterna_cruza
+3:15  arena estacion
+3:16  captura 13_arena_estacion
+4:05  rompe el vidrio bajo y entra
+4:07  captura 14_julian_adentro
+5:34  arena deposito
+5:34  captura 15_arena_deposito
+6:40  captura 16_la_revelacion
+6:50  arena sendero
+6:50  captura 17_arena_sendero
+9:50  arena tajamar
+9:51  captura 18_arena_tajamar
+10:15  captura 19_camila_en_la_pasarela
+12:06  captura a los 8:49 de persecución · agarres 1 · desalojos 1
+12:10  captura 20_captura_la_foto
+12:13  captura 21_la_pregunta
+12:54  captura 22_julian_espera
+12:56  elige entrega
+12:57  captura 23_esta_viva
+13:04  captura 24_la_confesion_y_sus_tachadas
+13:08  captura 25_el_telefono_como_prueba
+13:10  confiesa «mate»
+13:13  captura 26_julian_contesta
+13:18  captura 27_plano_sendero_arriba
+13:27  captura 28_plano_tala
+13:35  captura 29_plano_claro
+13:35  captura 30_no_la_toques
+13:42  captura 31_el_resplandor_azul
+13:48  captura 32_tarjeta_01
+13:51  captura 33_tarjeta_02
+13:56  captura 34_plano_amanecer
+14:01  captura 35_sms_final_1
+14:04  captura 36_sms_final_2
+14:08  captura 37_tarjeta_03
+14:11  captura 38_tarjeta_04
+14:14  captura 39_tarjeta_05
+14:16  captura 40_tarjeta_06
+14:19  captura 41_tarjeta_07
+14:21  tarjetas: final.e_tarjeta_sergio, final.e_tarjeta_domingo, final.e_epilogo_edad, final.e_epilogo_condena, final.e_epilogo_mensajes_juicio, final.e_epilogo_voz, final.e_epilogo_ley
+14:22  captura 42_pantalla_de_cierre
+14:22  FIN entrega · final=entrega · errores=0

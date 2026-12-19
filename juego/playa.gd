@@ -28,8 +28,15 @@ const PISO := -0.003
 const POS_DOS := Vector3(5.6, 0, -9)
 const POS_DESCANSO := Vector3(-10.8, 0, -1.62)
 const POS_RUTA := Vector3(39, 0, -21)
+## La boca del fondo en el alambrado sur (Fondo.BOCA): el centro en X y el medio ancho del hueco.
+const BOCA_X := 6.0
+const BOCA_MEDIO := .7
 const ANG_DOS := -0.29
 var luces_marquesina: Array[Node3D] = []
+var luces_columnas: Array[Node3D] = []
+## Lo que pide la hora para la marquesina y si hay corriente en el playón.
+var marquesina := true
+var con_red := true
 var coche: Node3D
 var moviendo := false
 var _estado := "dos"
@@ -154,7 +161,9 @@ func _suelo() -> void:
 	_pieza(self, Vector3(0, -0.23, 0), Vector3(240, 0.28, 175), "#353e2a")
 	for lado in [-1, 1]:
 		_tope(Vector3(lado * 18.1, 1.5, -4), Vector3(0.2, 4, 29))
-	_tope(Vector3(0, 1.5, 10.1), Vector3(36, 4, 0.2))
+	# El tope sur va en dos: entre uno y otro queda la boca del fondo, que cierra la tranquerita (fondo.gd).
+	for tramo in [[-18.0, BOCA_X - BOCA_MEDIO], [BOCA_X + BOCA_MEDIO, 18.0]]:
+		_tope(Vector3((tramo[0] + tramo[1]) * .5, 1.5, 10.1), Vector3(tramo[1] - tramo[0], 4, 0.2))
 	_tope(Vector3(0, 1.5, -18.1), Vector3(36, 4, 0.2))
 
 
@@ -191,9 +200,32 @@ func _reflejos() -> void:
 	_pavimento.reflejos(ImageTexture.create_from_image(img), Rect2(-8, -14, 16, 10))
 
 
+## La marquesina prendida o apagada por la hora (de día no hace falta). Que alumbre depende además de
+## que haya corriente: eso lo avisa la corriente y nadie más.
 func corriente(encendida: bool):
+	marquesina = encendida
+	_alumbrar()
+
+
+func _alumbrar():
 	for luz in luces_marquesina:
-		luz.visible = encendida
+		luz.visible = marquesina and con_red
+	# Las columnas del playón y la de sodio de la entrada no tienen hora: van con la red.
+	for luz in luces_columnas:
+		luz.visible = con_red
+
+
+## Las luces de red del playón entran al grupo «red» y se anotan en la corriente (corriente.gd).
+func enchufar(red):
+	for luz in luces_marquesina + luces_columnas:
+		if luz is Light3D:
+			luz.add_to_group("red")
+	red.registrar("playon", _red)
+
+
+func _red(hay: bool):
+	con_red = hay
+	_alumbrar()
 
 
 func _marquesina() -> void:
@@ -515,7 +547,7 @@ func _playon() -> void:
 		_tramo(self, Vector3(x, 4.88, -4.5), Vector3(x - 1.15, 5.41, -4.5), 0.062, METAL)
 		_pieza(self, Vector3(x - 1.32, 5.39, -4.5), Vector3(0.65, 0.153, 0.285), METAL)
 		g.box(self, Vector3(x - 1.32, 5.303, -4.5), Vector3(0.48, 0.066, 0.19), "#ffb461", false, 2.1)
-		g.light(self, Vector3(x - 1.32, 4.77, -4.5), "#ffae5f", 2.5, 9)
+		luces_columnas.append(g.light(self, Vector3(x - 1.32, 4.77, -4.5), "#ffae5f", 2.5, 9))
 	# Tótem sobre la entrada: pilar azul angosto, cabezal blanco con el isologo y precios en led.
 	var p := Node3D.new()
 	add_child(p)
@@ -594,6 +626,7 @@ func _columna_sodio(pie: Vector3) -> void:
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 45.0
 	l.distance_fade_length = 15.0
+	luces_columnas.append(l)
 
 
 func _campo() -> void:
@@ -602,13 +635,17 @@ func _campo() -> void:
 			_pieza(self, Vector3(x, 0.689, z), Vector3(0.113, 1.51, 0.113), "#635741")
 		for y in [0.31, 0.74, 1.13]:
 			_tramo(self, Vector3(x, y, -17), Vector3(x, y, 10), 0.022, METAL)
+	# El alambrado del sur se abre en la boca del fondo: ahí no hay poste ni hilos (los pone la tranquerita).
 	for x in range(-18, 19, 3):
-		_pieza(self, Vector3(x, 0.689, 10), Vector3(0.113, 1.51, 0.113), "#635741")
+		if absf(x - BOCA_X) > BOCA_MEDIO:
+			_pieza(self, Vector3(x, 0.689, 10), Vector3(0.113, 1.51, 0.113), "#635741")
 	for y in [0.31, 0.74, 1.13]:
-		_tramo(self, Vector3(-18, y, 10), Vector3(18, y, 10), 0.022, METAL)
-	# Grupos de álamos entre claros, con un horizonte bajo y luces de estancias.
+		_tramo(self, Vector3(-18, y, 10), Vector3(BOCA_X - BOCA_MEDIO, y, 10), 0.022, METAL)
+		_tramo(self, Vector3(BOCA_X + BOCA_MEDIO, y, 10), Vector3(18, y, 10), 0.022, METAL)
+	# Grupos de álamos entre claros, con un horizonte bajo y luces de estancias. Los dos del sudoeste se
+	# corrieron: caían sobre la boca del fondo y sobre el monte del sendero.
 	for centro in [
-		Vector3(-31, 0, -36), Vector3(17, 0, -47), Vector3(25, 0, 1), Vector3(-25, 0, 12), Vector3(6, 0, 23)
+		Vector3(-31, 0, -36), Vector3(17, 0, -47), Vector3(25, 0, 1), Vector3(-46, 0, 6), Vector3(12, 0, 29)
 	]:
 		for i in 7:
 			var pos: Vector3 = centro + Vector3(azar.randf_range(-6, 6), 0, azar.randf_range(-4, 4))
@@ -633,6 +670,15 @@ func carga(fraccion: float, pico_afuera := false) -> void:
 	_litros.text = _visor(CARGA_SUPER * f / PRECIO_SUPER, 6)
 	_en_soporte.visible = not cargando
 	_en_uso.visible = cargando
+
+
+## El visor del surtidor 2 con un monto cualquiera: los pesos cargados a ese precio por litro, y el pico
+## afuera o colgado. Para los días de «Ahora no» (carga() es siempre treinta de súper).
+func despacho(pesos: float, precio: float, pico_afuera: bool) -> void:
+	_importe.text = _visor(maxf(pesos, 0.0), 6)
+	_litros.text = _visor(maxf(pesos, 0.0) / maxf(precio, .01), 6)
+	_en_soporte.visible = not pico_afuera
+	_en_uso.visible = pico_afuera
 
 
 func campera(visible: bool) -> void:

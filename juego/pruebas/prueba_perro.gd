@@ -198,20 +198,6 @@ func ejecutar():
 	j.vecinos._estado = "espera"
 	await cuadros(5)
 	verificar(p.estado == "pasear" and p._ganas > 0.0, "no insiste al irse el pasajero")
-	var h = j.historia
-	h.activo = true
-	for etapa in ["llega", "saludo", "ruben", "envases"]:
-		h.etapa = etapa
-		verificar(p._hay_visita(), "respeta la visita en " + etapa)
-	h.etapa = "tareas"
-	h.cliente = "camina"
-	verificar(p._hay_visita(), "respeta al camionero")
-	h.cliente = ""
-	h.vida = "camina"
-	verificar(p._hay_visita(), "respeta a Mariana de vuelta")
-	h.vida = ""
-	h.activo = false
-	h.etapa = ""
 	p.iniciativas = 1
 	# 2. La pelota: la trae, la deja, Nico la tira y vuelve. Tres vueltas.
 	Engine.time_scale = 2.0
@@ -346,7 +332,7 @@ func ejecutar():
 	for arriba in [Vector3(-3, 4.2, -10.95), Vector3(-4.5, 3.8, -3.5)]:
 		pararse(Vector3(-3.5, 0, -6), Vector3(-6.3, .3, -12.3))
 		await cuadros(2)
-		verificar(p._a_la_vista(p.CUCHA), "la cucha no queda a la vista para la prueba del techo")
+		verificar(p.a_la_vista(p.CUCHA), "la cucha no queda a la vista para la prueba del techo")
 		p._reponer = -1.0
 		p.pelota.global_position = arriba
 		p.pelota.linear_velocity = Vector3.ZERO

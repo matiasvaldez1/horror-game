@@ -4,6 +4,7 @@ extends SceneTree
 ## También deja a Nico quieto y sin saber qué hacer durante minutos: el campo no se traba ni se repite.
 ## (prueba_ambiente.gd ya existía para el reloj y la bici; esta es la de la mezcla del ambiente.)
 const Campo = preload("res://campo_sonoro.gd")
+const Arnes = preload("res://pruebas/arnes.gd")
 var fallos := 0
 var j
 var s
@@ -76,12 +77,8 @@ func mezcla():
 			)
 	for id in ["amb_respiracion", "amb_murmullo", "amb_jadeo"]:
 		ver(niveles[id] <= -40.0 and niveles[id] >= -62.0, "%s casi inaudible: %.1f" % [id, niveles[id]])
-	# El aullido se tiene que oír, pero lejos: nunca más fuerte que un perro del pueblo.
-	for id in ["amb_aullido", "amb_aullido1"]:
-		ver(niveles[id] >= -52.0 and niveles[id] <= -36.0, "%s se oye, lejos: %.1f" % [id, niveles[id]])
-	# El rótulo no decide por el jugador si es un lobo o un perro.
-	var rotulo: String = j.hud.texto_sonido("aullido").to_lower()
-	ver(rotulo != "" and not "lobo" in rotulo and not "perro" in rotulo, "el aullido queda en duda: " + rotulo)
+	# Sin aullido (decisión del dueño para la 4.0): ni el tipo ni sus archivos.
+	ver(not Campo.TIPOS.has("aullido") and not ResourceLoader.exists("res://sonidos/amb_aullido.wav"), "no hay aullido")
 	# Lo peor que puede juntarse: las tres voces más fuertes del campo, los grillos, las chicharras y la lluvia.
 	var fuertes: Array = niveles.values()
 	fuertes.sort()
@@ -177,8 +174,6 @@ func franjas():
 	var tensa := tipos_desde(desde)
 	ver(tensa.size() < noche.size() * 3 * .8, "la madrugada tensa es más vacía: %d" % tensa.size())
 	ver("respiracion" in tensa or "murmullo" in tensa or "jadeo" in tensa, "algo respira o murmura en la madrugada")
-	# El aullido no sale solo: lo decide desvio_espontaneos.gd, dos por noche como mucho (prueba_espontaneos).
-	ver(not "aullido" in noche + tensa, "el aullido no se vuelve costumbre: %d" % (noche + tensa).count("aullido"))
 	var cam: Camera3D = j.nico.cam
 	var atras := 0
 	var frente := 0
@@ -335,9 +330,8 @@ func probar():
 	j.poner_pausa(false)
 	j.ui.instantaneo = true
 	var d = j.desvio
-	d.empezar()
-	d.seguir()
-	d.ir("pueblo", "kiosco", true)
+	await Arnes.campana(j)
+	Arnes.momento(j, "dia")
 	j.ui.limpiar()
 	j.hud.aviso("")
 	j.ui.modo = ""

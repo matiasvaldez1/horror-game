@@ -2,6 +2,7 @@ extends SceneTree
 ## Prueba con entradas reales y preferencias aisladas de las del jugador.
 const Copy = preload("res://copy.gd")
 const Nico = preload("res://nico.gd")
+const Arnes = preload("res://pruebas/arnes.gd")
 var fallos := 0
 var j
 var archivo := "user://prueba_ajustes_%s.cfg" % OS.get_process_id()
@@ -95,6 +96,9 @@ func migracion(a):
 		v.teclas == a.INICIAL.teclas and v.acciones == Nico.ACCIONES and v.subtitulos and v.estetica == "PS2",
 		"migración 1.0: lo nuevo de fábrica"
 	)
+	verificar(
+		v.aviso_version == 0 and j.ui._pide_aviso(Copy.t("menu.continuar")), "migración 1.0: vuelve a ver el aviso"
+	)
 	a.valores = a.INICIAL.duplicate()
 	a.leer("res://pruebas/datos/ajustes_1_0_1_wip.cfg")
 	v = a.valores
@@ -180,7 +184,16 @@ func ejecutar():
 	verificar(j.ui.ficha == "" and j.ui.opciones[j.ui.seleccion] == "Créditos", "volver desde créditos")
 	clic(j.ui.botones[0])
 	await process_frame
-	verificar(j.ui.ficha == "brillo", "antes del primer turno")
+	verificar(j.ui.ficha == "aviso" and a.valores.aviso_version == 0, "el aviso de contenido antes de empezar")
+	await foto("aviso")
+	tecla(KEY_ENTER)
+	await process_frame
+	verificar(j.ui.ficha == "brillo" and a.valores.aviso_version == j.ui.AVISO, "después del aviso, el brillo")
+	var visto := ConfigFile.new()
+	verificar(
+		visto.load(archivo) == OK and visto.get_value("ajustes", "aviso_version", 0) == j.ui.AVISO,
+		"el aviso visto se guarda"
+	)
 	await foto("calibrar")
 	tecla(KEY_RIGHT)
 	verificar(a.valores.brillo == 52 and j.pantalla.material != null, "flechas en la calibración")
@@ -341,6 +354,10 @@ func ejecutar():
 	clic(a.controles.balanceo)
 	clic(a.controles.campo, .85)
 	verificar(not j.nico.balanceo and j.nico.cam.fov > 75 and j.nico.cabeceo < 1.0, "cámara")
+	# De fábrica la calidad es Automática (equipo.gd); el primer clic la deja a mano en Alta.
+	verificar(a.valores.automatica and a.controles.calidad.text == "Automática", "calidad automática de fábrica")
+	clic(a.controles.calidad)
+	verificar(a.valores.calidad == "Alta" and not a.valores.automatica, "de automática a alta")
 	# Alta, Media, Baja: sin multimuestreo ni sombras y la vista al 75 %.
 	clic(a.controles.calidad)
 	verificar(a.valores.calidad == "Media" and j.vista.msaa_3d == Viewport.MSAA_2X, "calidad media")
@@ -459,8 +476,14 @@ func ejecutar():
 	verificar(j.hud.conoce("dejar") and not j.hud.conoce("tirar"), "la ayuda aprende")
 	verificar(AudioServer.bus_count == j.sonido.buses(), "sin duplicar canales")
 	j.historia.ritmo = ""
+	verificar(a.valores.aviso_version == j.ui.AVISO, "persistencia del aviso visto")
 	clic(j.ui.botones[0])
 	await process_frame
+	# Una partida nueva muestra el aviso siempre, aunque ya se haya visto.
+	verificar(j.ui.ficha == "aviso", "partida nueva: el aviso otra vez")
+	tecla(KEY_ENTER)
+	await process_frame
+	verificar(j.ui.ficha == "brillo", "sin calibrar, sigue el brillo")
 	tecla(KEY_LEFT)
 	tecla(KEY_ENTER)
 	await process_frame
@@ -516,11 +539,15 @@ func ejecutar():
 	verificar(
 		j.nico.teclas == [KEY_W, KEY_A, KEY_S, KEY_D] and "WASD" in j.hud.controles_pausa.text, "restablecer movimiento"
 	)
-	verificar(a.valores == a.iniciales() and not AudioServer.is_bus_mute(0), "restablecer")
+	# El aviso de contenido ya visto no es una preferencia: restablecer no lo trae de vuelta.
+	var de_fabrica: Dictionary = a.iniciales()
+	de_fabrica.aviso_version = j.ui.AVISO
+	verificar(a.valores == de_fabrica and not AudioServer.is_bus_mute(0), "restablecer")
 	verificar(j.nico.acciones == Nico.ACCIONES and Copy.t("ayuda.dejar") == "[Q]  Dejar", "restablecer las acciones")
 	verificar(not j.hud.conoce("dejar") and is_equal_approx(j.hud.escala, 1.0), "restablecer las ayudas y la letra")
 	verificar(j.vista.size == Vector2i(576, 324) and j.clima._rayo.shadow_enabled, "restablecer la calidad")
 	verificar(j.luces.nivel == "alto" or a.valores.calidad != "Alta", "restablecer las luces")
+	verificar(a.valores.automatica, "restablecer deja la calidad en automática")
 	for b in a.get_children():
 		if b is Button and b.text.begins_with("Volver"):
 			clic(b)
@@ -534,22 +561,22 @@ func ejecutar():
 	tecla(KEY_W)
 	tecla(KEY_E)
 	verificar(
-		not j.pausa and j.ui.visible and j.desvio.activo and j.desvio.fase == "manana" and j.ui.modo == "corte",
+		(
+			not j.pausa
+			and j.ui.visible
+			and j.desvio.activo
+			and Arnes.en_momento(j, Arnes.PRIMERO)
+			and j.ui.modo == "corte"
+		),
 		"seguir"
 	)
-	# En una charla o encerrado con Mariana, «Volver a la caja» no saca a Nico de la escena.
+	# En una charla, «Volver a la caja» no saca a Nico de la escena.
 	j.ui.limpiar()
 	j.conversacion.activo = true
 	j.poner_pausa(true)
 	verificar(j.hud.boton_caja.disabled, "«Volver a la caja» en medio de una charla")
 	j.poner_pausa(false)
 	j.conversacion.activo = false
-	var etapa: String = j.historia.etapa
-	j.historia.etapa = "refugio"
-	j.poner_pausa(true)
-	verificar(j.hud.boton_caja.disabled, "«Volver a la caja» en el refugio")
-	j.historia.etapa = etapa
-	j.poner_pausa(false)
 	j.poner_pausa(true)
 	verificar(not j.hud.boton_caja.disabled, "«Volver a la caja» en el turno")
 	j.poner_pausa(false)

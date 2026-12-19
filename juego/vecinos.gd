@@ -282,7 +282,7 @@ func _paso_pasajero(dt: float, pos: Vector3):
 		_trayecto.clear()
 		_pasajero.rumbo = _rumbo
 	var tarde: bool = vida != null and vida.turno
-	var libre: bool = tarde or not j.historia.activo or j.historia.etapa == "turno"
+	var libre: bool = tarde or not j.historia.activo
 	match _estado:
 		"espera":
 			if not libre or pos.length_squared() > 18 * 18:
@@ -366,7 +366,7 @@ func accion(id: String) -> bool:
 			if j.desvio.activo and not pueblo.noche and _avisada and vida and vida.rutinas.hablar(id):
 				return true
 			var nombre := Copy.t("vecinos.elvira")
-			# En El desvío ya conoce a Nico y el rollo pertenece al cumpleaños.
+			# En la campaña ya conoce a Nico y el rollo pertenece al cumpleaños.
 			if _foto and not j.desvio.activo:
 				_foto = false
 				_decir(_elvira, nombre, Copy.t("vecinos.elvira_foto"), Copy.t("vecinos.elvira_foto.respuesta"))

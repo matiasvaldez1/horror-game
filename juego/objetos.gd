@@ -4,6 +4,9 @@ const Copy = preload("res://copy.gd")
 ## Capas: 1 escenario, 2 áreas de uso, 4 objetos, 16 Nico, 32 vidrios rotos.
 
 ## Durante la búsqueda el hombre escucha el impacto, no dónde Nico soltó el objeto.
+## Un golpe de algo que cayó o se revoleó, en cualquier lugar: dónde y con cuánta fuerza. Lo escucha quien
+## persigue (un ruido lo distrae). impacto_en_el_shop queda como alias de los golpes fuertes.
+signal impacto(pos: Vector3, fuerza: float)
 signal impacto_en_el_shop(pos: Vector3)
 
 const CAPA := 4
@@ -344,10 +347,14 @@ func nuevo(
 	color: String,
 	masa: float,
 	material: String,
-	fragil := false
+	fragil := false,
+	trama := false
 ) -> RigidBody3D:
 	var b := RigidBody3D.new()
 	b.name = "Objeto_" + id
+	# Lo que cuenta la historia persiste entre días: reiniciar() no lo toca y lo repone su dueño.
+	if trama:
+		b.set_meta("trama", true)
 	b.collision_layer = CAPA
 	b.collision_mask = 1 | CAPA
 	b.mass = masa
@@ -1133,6 +1140,14 @@ func _vista_para(b: RigidBody3D) -> Node3D:
 		):
 			n.reparent(raiz, false)
 	b.set_meta(&"vista_mano", raiz)
+	# El color de la primera pieza, para los pedazos si se rompe: después las piezas lisas se funden en
+	# una malla (turno._fundir_quietos) y la primera ya no dice de qué color era el cuerpo.
+	var color := Color.WHITE
+	if raiz.get_child_count() > 0:
+		var primera := raiz.get_child(0)
+		if primera is MeshInstance3D and primera.material_override is BaseMaterial3D:
+			color = primera.material_override.albedo_color
+	b.set_meta(&"color", color)
 	return raiz
 
 
@@ -1225,7 +1240,8 @@ func romper(b: RigidBody3D):
 	b.collision_mask = 0
 	var r := .34 + _azar.randf() * .16
 	_charcos.append(g.ensuciar(Vector3(pos.x, 0, pos.z), Vector2(r, r), "#2d2a1f", "barro", _azar.randi(), 0.0, self))
-	var color: Color = _vista_para(b).get_child(0).material_override.albedo_color
+	_vista_para(b)
+	var color: Color = b.get_meta(&"color")
 	for i in 8:
 		var a := RigidBody3D.new()
 		a.collision_layer = 32
@@ -1249,13 +1265,16 @@ func romper(b: RigidBody3D):
 
 
 func _reaccion(pos: Vector3, fuerza: float):
+	impacto.emit(pos, fuerza)
 	if not j.gente or not j.gente.is_inside_tree():
 		return
 	if fuerza > 3.0:
 		impacto_en_el_shop.emit(pos)
-	for id in ["ruben", "hombre"]:
-		if id == "hombre" and impacto_en_el_shop.has_connections():
-			continue
+	# Quien esté en el shop se da vuelta a mirar: Sergio y, si hay, la visita.
+	var presentes := ["sergio"]
+	if j.desvio.activo and j.desvio.elenco and j.desvio.elenco.visita.has("quien"):
+		presentes.append(j.desvio.elenco.visita.quien)
+	for id in presentes:
 		var nodo: Node3D = j.gente.get_node_or_null(id.capitalize())
 		if not nodo or not nodo.visible:
 			continue
@@ -1279,7 +1298,7 @@ func _reaccion(pos: Vector3, fuerza: float):
 					if not (j.conversacion.activo and j.conversacion.actor == id):
 						j.gente.mirar(id, null)
 			)
-		if id == "ruben" and _queja <= 0.0 and fuerza > 2.4:
+		if id == "sergio" and _queja <= 0.0 and fuerza > 2.4:
 			_queja = 14.0
 			j.hud.aviso(
 				[Copy.t("objeto.romper.sergio_1"), Copy.t("objeto.romper.sergio_2"), Copy.t("objeto.romper.sergio_3")][
@@ -1322,7 +1341,8 @@ func reiniciar():
 		g.limpiar(c)
 	_charcos.clear()
 	for b in lista:
-		if b.has_meta("mostrador"):
+		# Lo que cuenta la historia (meta «trama») no vuelve a su lugar: lo repone su dueño desde los datos.
+		if b.has_meta("mostrador") or b.get_meta("trama", false):
 			continue
 		b.show()
 		b.freeze = false

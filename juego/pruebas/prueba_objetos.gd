@@ -548,7 +548,7 @@ func ejecutar():
 
 	# Charla: entra suave, encuadra la cara, escribe letra por letra y sale.
 	j.nico.position = Vector3(-.17, .02, 4.27)
-	j.gente.ubicar("mariana", Vector3(-.2, 0, 1.05), 0.0)
+	j.gente.ubicar("sergio", Vector3(-.2, 0, 1.05), 0.0)
 	j.nico.rotation.y = 2.4
 	await cuadros(2)
 	(
@@ -556,10 +556,10 @@ func ejecutar():
 		. historia
 		. hablar(
 			"prueba",
-			"Mariana",
+			"Sergio",
 			"Hola. ¿Esto se escucha bien desde ahí atrás? Te lo pregunto porque con la lluvia y el ruido de la heladera no te escucho ni la mitad de lo que decís, y no quiero que me cobres de más.",
 			["Sí, perfecto."],
-			"mariana"
+			"sergio"
 		)
 	)
 	verificar(j.ui.escribiendo and not j.ui.botones[0].visible, "texto letra por letra")
@@ -569,9 +569,9 @@ func ejecutar():
 		"la cámara gira de a poco"
 	)
 	await segundos(.9)
-	var cara: Vector3 = j.gente.posicion("mariana") + Vector3.UP * 1.4 - j.nico.cam.global_position
+	var cara: Vector3 = j.gente.posicion("sergio") + Vector3.UP * 1.4 - j.nico.cam.global_position
 	var desvio := rad_to_deg((-j.nico.cam.global_basis.z).angle_to(cara))
-	verificar(desvio < 14.0, "encuadrar a Mariana (%.1f°)" % desvio)
+	verificar(desvio < 14.0, "encuadrar la cara de quien habla (%.1f°)" % desvio)
 	# Desde la 0.6.1 el lente depende de la distancia (36° a 60°), siempre más cerrado que el de Nico.
 	verificar(
 		j.nico.cam.fov >= 35.0 and j.nico.cam.fov < j.nico.campo_visual - 2.0,
@@ -587,15 +587,15 @@ func ejecutar():
 	verificar(j.ui.modo == "" and not j.conversacion.activo, "salir de la charla")
 	verificar(absf(j.nico.cam.fov - j.nico.campo_visual) < 1.5, "volver al campo visual")
 
-	# Un golpe cerca del hombre lo da vuelta a mirar a Nico, pero después lo suelta: la historia manda.
-	j.gente.ubicar("hombre", Vector3(1.46, 0, -4.61), 0.0)
-	var hombre = j.gente._actores["hombre"]
-	o._reaccion(Vector3(-1.4, 1.5, -4.0), 1.0)
+	# Un golpe cerca de Sergio lo da vuelta a mirar a Nico, pero después lo suelta: la historia manda.
+	j.gente.ubicar("sergio", Vector3(.3, 0, 1.15), 0.0)
+	var sergio = j.gente._actores["sergio"]
+	o._reaccion(Vector3(-1.4, 1.5, 1.0), 1.0)
 	await segundos(3.2)
-	verificar(hombre.mira == j.nico.cam, "el golpe no da vuelta al hombre hacia Nico")
+	verificar(sergio.mira == j.nico.cam, "el golpe no da vuelta a Sergio hacia Nico")
 	await segundos(4.0)
-	verificar(hombre.mira == null, "el hombre se queda mirando a Nico después del golpe: %s" % str(hombre.mira))
-	j.gente.ocultar("hombre")
+	verificar(sergio.mira == null, "Sergio se queda mirando a Nico después del golpe: %s" % str(sergio.mira))
+	j.gente.ocultar("sergio")
 
 	await colisiones()
 

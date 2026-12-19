@@ -9,6 +9,7 @@ extends Node3D
 ## Lo quieto va a los lotes por celda de afueras.gd; lo que se mueve, en sectores de j.cercania (ver
 ## docs/Rendimiento.md). Coordenadas del mundo: el norte es -Z y la ruta corre en Z = -23.
 const Copy = preload("res://copy.gd")
+const Tramos = preload("res://tramos.gd")
 
 ## La laguna con muelle (la arma la tanda C): al sur del pueblo, pasando el último alambrado, por la huella
 ## que sale de Los Talas. El monte la rodea y deja libre la boca del camino. Ver docs/diseno/GUION-3.0.md.
@@ -47,8 +48,6 @@ const MONTE := [
 ]
 ## Bocas que el monte deja libres: la ruta, el camino de tierra hacia el sur y la laguna con su orilla.
 const BOCAS := [Rect2(-130, -34, 320, 22), Rect2(44, 135, 12, 90)]
-## Etapas en que la gente de enfrente ya se acostó (salvo la de la tele).
-const DORMIDOS := ["ruben", "comprobar", "llamada", "buscar", "aviso", "amenaza", "decision", "salida"]
 const SILUETA := "#120d0a"
 
 
@@ -87,6 +86,8 @@ var ropa: Array[Node3D] = []
 var arboles := 0
 ## Para quien quiera un silencio en el pueblo (terror): apaga la baliza roja de la antena hasta que vuelva a false.
 var baliza_apagada := false
+## El pueblo sin corriente (un apagón): lo avisa la corriente y nadie más lo cambia.
+var sin_red := false
 ## Dónde quedó cada copa y cada tronco del monte (las pruebas lo leen: sin pantalla, la MultiMesh no guarda nada).
 var monte_puntos := PackedVector2Array()
 var _campana_t := INF
@@ -120,6 +121,7 @@ func montar(afueras) -> void:
 	g = af.g
 	name = "caserio"
 	azar.seed = 662
+	j.corriente.registrar("pueblo", func(hay: bool): sin_red = not hay)
 	_materiales()
 	af.TEXTOS["af_frente"] = [Copy.t("afueras.frente.accion"), Copy.t("afueras.frente")]
 	af.TEXTOS["af_granja"] = [Copy.t("afueras.granja.accion"), Copy.t("afueras.granja")]
@@ -295,7 +297,7 @@ func _antena() -> void:
 
 ## Una huella de tierra entre `puntos` (en el plano), a pedazos un poco torcidos. `surcos` agrega las dos
 ## marcas de las ruedas; `quitar` saca el pasto de encima.
-func _huella(puntos: Array, ancho: float, surcos := false, quitar := true) -> void:
+func huella(puntos: Array, ancho: float, surcos := false, quitar := true) -> void:
 	for k in puntos.size() - 1:
 		var a: Vector2 = puntos[k]
 		var b: Vector2 = puntos[k + 1]
@@ -319,16 +321,16 @@ func _huella(puntos: Array, ancho: float, surcos := false, quitar := true) -> vo
 
 func _caminos() -> void:
 	# El atajo de los que vienen a pie: del alambrado caído frente al playón a la espalda de los puestos.
-	_huella([Vector2(31, -16), Vector2(35.5, -6.5), Vector2(40.5, 3.5), Vector2(43.2, 9.6)], .9)
+	huella([Vector2(31, -16), Vector2(35.5, -6.5), Vector2(40.5, 3.5), Vector2(43.2, 9.6)], .9)
 	# Enfrente, por el tramo de alambrado volteado, hasta la casa del molino.
-	_huella([Vector2(66, -32.6), Vector2(71, -34.6), Vector2(75.6, -37.4)], 1.0)
+	huella([Vector2(66, -32.6), Vector2(71, -34.6), Vector2(75.6, -37.4)], 1.0)
 	# De la senda de la estancia a la casa del oeste, bordeando el arado.
-	_huella([Vector2(-21.6, -38), Vector2(-36, -34.6), Vector2(-56.1, -37.6)], 1.0)
+	huella([Vector2(-21.6, -38), Vector2(-36, -34.6), Vector2(-56.1, -37.6)], 1.0)
 	# Huella de los tambos: de la calle del fondo hacia el este, hasta el monte.
-	_huella([Vector2(98, 101), Vector2(114, 103.5), Vector2(129.6, 104.8)], 2.6, true)
-	_huella([Vector2(130.4, 104.8), Vector2(141, 106.5), Vector2(153, 108)], 2.6, true, false)
+	huella([Vector2(98, 101), Vector2(114, 103.5), Vector2(129.6, 104.8)], 2.6, true)
+	huella([Vector2(130.4, 104.8), Vector2(141, 106.5), Vector2(153, 108)], 2.6, true, false)
 	# Huella de la laguna: sale del camino de tierra pasando el último alambrado y baja al muelle.
-	_huella(
+	huella(
 		[Vector2(50, 139), Vector2(60, 141.5), Vector2(71, 144), Vector2(MUELLE.x, MUELLE.z - 1.5)], 2.8, true, false
 	)
 
@@ -589,11 +591,16 @@ func _multimalla(malla: Mesh, lugares: Array, tonos: Array) -> MultiMeshInstance
 # --- Vida ---
 
 
-## Cuánto del alumbrado está prendido (0 de día, 1 de noche). Fuera de El Desvío, de noche.
+## Cuánto del alumbrado está prendido (0 de día, 1 de noche). Fuera de la campaña, de noche.
 func _noche() -> float:
 	if j.desvio and j.desvio.activo and j.desvio.luz.etapa != "":
 		return clampf(j.desvio.luz._alumbrado, 0.0, 1.0)
 	return 1.0
+
+
+## La gente de enfrente ya se acostó (salvo la de la tele): lo dice la tabla de tramos.
+func _dormido(etapa: String) -> bool:
+	return Tramos.existe(etapa) and Tramos.rasgo(etapa, "dormido")
 
 
 func _etapa() -> String:
@@ -602,27 +609,37 @@ func _etapa() -> String:
 	return ""
 
 
+## El vidrio de una ventana de día y la luz de adentro (la de afueras.LUZ), ya como colores.
+const VENTANA_DE_DIA := Color("39434b")
+const LUZ_CASA := Color("#e9b468")
+## El alumbrado con el que se escribieron por última vez los materiales de las ventanas.
+var _noche_puesta := -1.0
+
+
 func _process(dt: float) -> void:
 	if not j or j.pausa:
 		return
 	_t += dt
 	var noche := _noche()
 	var etapa := _etapa()
-	_luz_casa.albedo_color = Color("39434b").lerp(Color(af.LUZ), noche)
-	_luz_casa.emission = Color(af.LUZ) * noche
-	_luz_casa.emission_energy_multiplier = 1.3
-	_cortina.emission_energy_multiplier = .15 + .55 * noche
+	# Los materiales de las ventanas siguen al alumbrado: se vuelven a escribir sólo cuando cambia.
+	if noche != _noche_puesta:
+		_noche_puesta = noche
+		_luz_casa.albedo_color = VENTANA_DE_DIA.lerp(LUZ_CASA, noche)
+		_luz_casa.emission = LUZ_CASA * noche
+		_luz_casa.emission_energy_multiplier = 1.3
+		_cortina.emission_energy_multiplier = .15 + .55 * noche
 	# La tele de la casa del oeste: el azul que salta de una escena a otra.
 	_tele_t -= dt
 	if _tele_t <= 0.0:
 		_tele_t = azar.randf_range(.12, .6)
 		var b := azar.randf_range(.55, 1.0)
-		var tono := Color(af.LUZ).lerp(Color(.48, .62, 1.0), azar.randf_range(.35, .8)) * b
-		_luz_tele.albedo_color = Color("39434b").lerp(tono, noche)
+		var tono := LUZ_CASA.lerp(Color(.48, .62, 1.0), azar.randf_range(.35, .8)) * b
+		_luz_tele.albedo_color = VENTANA_DE_DIA.lerp(tono, noche)
 		_luz_tele.emission = tono * noche
 		_luz_tele.emission_energy_multiplier = 1.5
-	antena.visible = noche > .5 and fmod(_t, 1.6) < .55 and not baliza_apagada
-	al_aire.visible = not etapa in DORMIDOS
+	antena.visible = noche > .5 and fmod(_t, 1.6) < .55 and not baliza_apagada and not sin_red
+	al_aire.visible = not _dormido(etapa)
 	if _campana_t < 14.0:
 		_campana_t += dt
 		campana_nodo.rotation.x = .5 * sin(_campana_t * 3.4) * exp(-_campana_t * .3)
@@ -641,12 +658,15 @@ func _process(dt: float) -> void:
 ## Lo que pasa detrás de una ventana: alguien que cruza, alguien que corre la cortina para mirar, una luz
 ## que se apaga. De día casi nada; de madrugada, casi nunca, y cada tanto la casa del molino se despierta.
 func _vivir(v: Ventana, dt: float, noche: float, etapa: String) -> void:
-	var dormida := etapa in DORMIDOS and not v.trasnoche
+	var dormida := _dormido(etapa) and not v.trasnoche
 	if v.luz:
 		v.callada = maxf(v.callada - dt, 0.0)
 		var prender := noche > .5 and not dormida and v.callada <= 0.0
 		if dormida and v.modo == "desvelo":
 			prender = true
+		# Sin corriente en el pueblo no hay ventana prendida: la decide la corriente y nadie más.
+		if sin_red:
+			prender = false
 		v.prendida = prender
 		v.luz.material_override = (_luz_tele if v.tele else _luz_casa) if prender else _apagada
 		for p in v.cortinas:

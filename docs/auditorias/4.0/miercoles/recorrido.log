@@ -1,0 +1,55 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+  [18:00   0.0 min] 01_llegada.png  ·  mie_turno / sms
+  [18:12   0.1 min] 02_mochila_guardada.png  ·  mie_turno / sms
+  mochila: armario
+  [18:12   0.2 min] 03_vibra_el_nokio.png  ·  mie_turno / sms
+  [18:12   0.2 min] 04_sms_de_la_madre.png  ·  mie_turno / sms
+  [18:12   0.2 min] 05_julian_no_es_amigo.png  ·  mie_turno / sms
+  [18:45   0.6 min] 06_de_que_te_escapas.png  ·  mie_turno / mate
+  [19:40   0.9 min] 07_dona_irma_pide.png  ·  mie_perro / irma
+  [19:40   1.1 min] 08_la_linterna_de_sergio.png  ·  mie_perro / tranquera
+  [19:40   1.3 min] 09_tranquerita.png  ·  mie_perro / tranquera
+  [19:40   1.5 min] 10_huellas_con_el_haz.png  ·  mie_perro / huellas
+  [19:40   1.6 min] 11_la_bifurcacion_de_largo.png  ·  mie_perro / huellas
+  [19:41   2.0 min] 12_el_tajamar.png  ·  mie_perro / paredon
+  [19:42   2.7 min] 13_por_la_huella_vieja.png  ·  mie_perro / huella_vieja
+  [19:42   2.8 min] 14_el_tala_caido.png  ·  mie_perro / tala
+  [19:42   2.9 min] 15_chiquito_escarba.png  ·  mie_perro / claro
+  [19:42   3.0 min] 16_el_haz_en_el_piso.png  ·  mie_perro / figura
+  figura: activa=entre_arboles vista=true
+  [19:42   3.0 min] 17_si_el_haz_sube.png  ·  mie_perro / figura
+  con el haz encima: activa=
+  [19:42   3.1 min] 18_dale_vamos.png  ·  mie_perro / pasos
+  [19:42   3.2 min] 19_se_suelta_y_vuelve.png  ·  mie_perro / pasos
+  [19:43   3.4 min] 20_chiquito_se_planta.png  ·  mie_perro / pasos
+  [19:44   4.0 min] 21_pasos_atras.png  ·  mie_perro / pasos
+  [19:44   4.1 min] 22_la_silueta.png  ·  mie_perro / pasos
+  [19:44   4.1 min] 23_quien_anda.png  ·  mie_perro / luces
+  [19:44   4.1 min] 24_volver_a_las_luces.png  ·  mie_perro / luces
+  [20:30   4.4 min] 25_ahi_esta.png  ·  mie_vuelta / irma
+  [20:30   4.6 min] 26_estas_blanco.png  ·  mie_vuelta / sergio
+  [21:15   4.8 min] 27_sergio_se_va.png  ·  mie_vuelta / sergio_se_va
+  [21:30   4.9 min] 28_solo.png  ·  mie_noche / auto
+  [21:40   5.2 min] 29_el_auto_de_enfrente.png  ·  mie_noche / auto
+  [21:41   5.8 min] 30_hace_un_rato_que_esta_ahi.png  ·  mie_noche / auto
+  [21:41   6.0 min] 31_arranca_sin_luces.png  ·  mie_noche / auto
+  [21:41   6.1 min] 32_la_colilla.png  ·  mie_noche / auto
+  [22:41   6.4 min] 33_llega_caminando.png  ·  mie_noche / clienta
+  [22:41   6.6 min] 34_es_un_minuto.png  ·  mie_noche / clienta
+  [22:41   6.7 min] 35_ni_la_llave_espero.png  ·  mie_noche / clienta
+  [22:41   6.8 min] 36_ya_doblo_la_esquina.png  ·  mie_noche / clienta
+  [22:41   6.9 min] 37_pisadas_mojadas.png  ·  mie_noche / clienta
+  [22:41   7.0 min] 38_no_pudo_entrar.png  ·  mie_noche / clienta
+  el baño: trabado=true llave=gancho igual que antes=true
+  [23:15   7.2 min] 39_el_baul_entreabierto.png  ·  mie_noche / baul
+  [23:16   7.2 min] 40_la_pala_del_abuelo.png  ·  mie_noche / baul
+  [23:16   7.2 min] 41_diez_minutos.png  ·  mie_noche / tapar
+  [23:16   7.5 min] 42_el_sendero_de_noche.png  ·  mie_noche / tapar
+  [23:16   7.7 min] 43_la_tierra_escarbada.png  ·  mie_noche / tapar
+  [23:16   7.8 min] 44_tres_paladas.png  ·  mie_noche / tapar
+  [23:17   8.2 min] 45_eso_fue_un_flash.png  ·  mie_noche / tapar
+  [23:17   8.7 min] 46_lo_que_piensa_nico.png  ·  mie_noche / tapar
+RECORRIDO MIÉRCOLES | minutos de juego=8.7  capturas=46  trabas=0  forzadas=0  cerró=true  tapar=volvio  sergio=mujer
+  sustos: { "entre_arboles": [1, 1182, "culpa"], "pasos_atras": [1, 1183, "real"], "auto_enfrente": [1, 1300, "real"], "clienta_bano": [1, 1360, "culpa"], "flash": [1, 1397, "real"] }

@@ -152,9 +152,6 @@ func llamada():
 	verificar(not p.atiende(), "llamada anticipada")
 	p.paso(1.1)
 	verificar(p.atiende() and p.timbres == 1, "no sonó el fijo")
-	j.historia.llama = "ocupado"
-	verificar(not p.atiende(), "pisa una llamada de la historia")
-	j.historia.llama = ""
 	usar("fijo")
 	await contestar("paseo_llamada", 1)
 	verificar(p.estado == "manana" and j.ui.modo == "" and p.sobre.visible, "rechazar bloqueó la partida")
@@ -211,7 +208,7 @@ func pedalear():
 	verificar(absf(bici.ruedas[0].rotation.x) > .03 and absf(bici.pedales.rotation.x) > .03, "ruedas o pedales quietos")
 	var reloj: float = j.historia.reloj
 	j.historia.avanzar(200.0)
-	verificar(j.historia.reloj == reloj, "Rubén no espera al ciclista")
+	verificar(j.historia.reloj == reloj, "el reloj no espera al ciclista")
 	await captura("faro")
 	# Soltar W deja rodar las ruedas sin mover los pedales. Una frenada corta
 	# detiene la bici sin que arranque marcha atrás.

@@ -58,17 +58,6 @@ func ejecutar(turno) -> bool:
 	for id in ["silla_caja", "silla_afuera", "bici", "sobre_fotos", "pueblo_timbre", "cucha"]:
 		verificar(areas.has(id), "falta la interacción " + id)
 	var nuevas := [
-		"casa_puerta",
-		"casa_foto",
-		"casa_tele",
-		"casa_ventilador",
-		"casa_plato",
-		"casa_bolso",
-		"casa_racing",
-		"casa_carta",
-		"casa_intimacion",
-		"casa_cuaderno",
-		"casa_taller",
 		"campo_maiz",
 		"campo_frasco",
 		"campo_tabla",
@@ -79,11 +68,41 @@ func ejecutar(turno) -> bool:
 		"laguna_carnada",
 		"laguna_cajon",
 		"laguna_agua",
-		"laguna_reposera"
+		"laguna_reposera",
+		"generador_puerta",
+		"generador_canilla",
+		"generador_cebador",
+		"generador_piola",
+		"generador_apagar",
+		"pilar_llave",
+		"gancho",
+		"pilas",
+		"armario1",
+		"armario2",
+		"armario_nico",
+		"deposito",
+		"deposito_cerradura",
+		"servicio_pasador",
+		"bano_llave",
+		"vidrio_bajo",
+		"gotera",
+		"lona",
+		"caballete",
+		"lista_cierre",
+		"tele",
+		"tele_canal",
+		"mochila",
+		"baul",
+		"auto_nico",
+		"volante",
+		"fondo_tranquera",
+		"fondo_tierra",
+		"tajamar_agua",
+		"tajamar_cadena"
 	]
 	for id in nuevas:
 		verificar(areas.has(id), "falta la interacción " + id)
-	verificar(areas.size() == 53 + nuevas.size(), "cantidad de interacciones: %d" % areas.size())
+	verificar(areas.size() == 52 + nuevas.size(), "cantidad de interacciones: %d" % areas.size())
 	nico.position.y = .002
 	nico.caminar(1.0 / 60.0)
 	nico.position.y = .002
@@ -142,17 +161,18 @@ func ejecutar(turno) -> bool:
 	usar("surtidor2")
 	ir(3.15, -5.6)
 	ir(12.92, -5.6)
-	ir(12.92, .52)
-	ir(11.26, .52)
+	# Entre la pared del baño y la trompa del auto de Nico, y después por el costado del auto.
+	ir(12.92, .3)
+	ir(11.26, .3)
 	await pasar("bano")
 	ir(11.26, -2.36)
 	usar("lavabo")
 	usar("rejilla")
-	ir(11.26, .42)
+	ir(11.26, .3)
+	ir(10.03, .3)
 	ir(10.03, 2.05)
 	await pasar("servicio")
 	ir(6.22, 2.05)
-	usar("tablero")
 	ir(6.22, 2.61)
 	ir(3.4, 2.61)
 	ir(2.28, 3.62)

@@ -1,202 +1,126 @@
-# Nico · biblia del personaje (3.0 «El pasado de Nico»)
+# Nico · biblia de personajes (4.0 «Ahora no»)
 
-Este documento fija quién es Nico y dónde pasa El Desvío para todos los que escriben, programan o graban algo de la campaña. Si un texto, un objeto o un sonido contradice lo que dice acá, se corrige el texto, no este documento (o se discute antes y se actualiza este documento en el mismo commit). Contiene spoilers de toda la campaña.
+Quién es cada uno en la campaña de cinco días, para todos los que escriben, programan o graban algo. **Contiene todos los spoilers.** Es la sección 3, «Quién es quién», del guion ([CINCO-DIAS.md](CINCO-DIAS.md)), copiada tal cual: si las dos difieren, manda el guion y esta página se corrige en el mismo commit. La geografía y las fechas están en la sección 2 del guion; las dos capas de sustos (Julián es real, Camila es lo que ve Nico: nada sobrenatural), en la 4.
 
-Lo que el jugador **ve** del pasado de Nico sale siempre de cosas jugables: un SMS, un objeto que se mira, una llamada, una charla. Nunca de una introducción larga ni de una pantalla que explique. Si algo de este documento no aparece en el juego, el jugador no lo sabe, y está bien.
+La biblia de la 3.0 («El pasado de Nico») decía lo contrario de esta historia y no vale más: Nico **es** culpable, hay una muerta y el pasado no se resuelve con una charla. No la suavices al escribir ni la vuelvas morbosa. Nico nunca le miente al jugador: omite, corta o tacha.
 
-## Dónde queda El Tala
+## Nico
 
-Desde la 3.0 la historia pasa en el **sur de Córdoba**. El Tala es un pueblo chico y ficticio (unos 600 habitantes) del departamento Río Cuarto, al costado de la **Ruta Nacional 8, kilómetro 662**, entre Sampacho y Achiras. La YPN del km 662 está sobre la ruta, a la entrada del pueblo.
+- Nicolás, 30 años (nació el 9 de enero de 1976), de Sarandí, Avellaneda. De Racing. Mecánico de motos. Alquila **un PH: el taller en la planta baja y el departamento en el primer piso**, con entrada por un pasillo y portero eléctrico. No hay portera ni encargado. **El apellido no se dice nunca en pantalla**; en el noticiero es «la ex pareja, un hombre de treinta años» y, al final, «Nicolás».
+- De chico pasaba los veranos en El Tala, en la casa de los abuelos maternos frente a la plaza (la casa 128). Jugaba en el monte de atrás de la estación y se bañaba en el tajamar. Por eso conoce el sendero. En enero de 2006 llevó a Camila un fin de semana: le sacó una foto sentada en el paredón.
+- No tiene deudas que importen. **Lo de la plata es la mentira que le dijo a la madre** para explicar por qué se fue de golpe y por qué no tiene que decirle a nadie dónde está. El Ruso, el pagaré y la carta documento de la 3.0 no existen más.
+- Cómo era con Camila: atento, gracioso, celoso desde el principio. Le revisaba el teléfono. En agosto de 2006 le rompió una puerta al lado de la cabeza y juró que no pasaba más. El viernes 27 de octubre la agarró del cuello contra la heladera y la soltó. Ella se fue a la mañana siguiente. Nada de esto se cuenta en pantalla salvo por los mensajes del viernes («lo de anoche», «ya me lo juraste en agosto»).
+- Cómo lo ve el jugador de martes a jueves: un tipo callado, prolijo con el trabajo, bueno con el perro, que no quiere hablar de su ex y al que alguien sigue. Todo eso es verdad.
+- **Voz.** Porteño, seco, humor de costado, frases cortas. No dice «tengo miedo»: dice qué hacen sus manos. **Nunca le miente al jugador**: en pensamientos, libreta y cierres de día Nico **omite, corta o tacha**, pero no afirma nada falso sobre Camila. No dice «no sé dónde está», no dice «ojalá aparezca», no dice «yo no hice nada». Dice «Ahora no». Las mentiras a otros personajes existen, pero son **opciones que elige el jugador**, nunca texto automático.
+- **Tres reglas de redacción que salen de ahí** (se revisan clave por clave, sección 12): (1) **No finge ignorancia.** Desde el miércoles a las 18:12 sabe que Julián lo busca: de ahí en más, para lo que hace Julián no escribe «un tipo» ni «alguien»; omite el sujeto («Preguntaron…», «La llave estaba baja»). (2) **No niega lo que el jugador vio.** Si la foto estuvo en pantalla, el cierre no dice «no la miré»: dice qué hizo él («Cambié de canal»). (3) **Lo que ve de Camila lo cuenta con verbos de percepción y sin un sustantivo que la vuelva una desconocida**: no «una mujer pidió el baño» sino «Pidió el baño». No afirma sonidos ni presencias que no existieron como hechos del mundo.
+- Lleva encima: el Nokio (apagado desde el jueves 9), las llaves del auto, la libreta, el facón del padre (herramienta; ver «Facón»).
+- Tiene auto: un sedán blanco viejo, con el baúl que no cierra bien **(guion: sumar `"nico"` a `desvio_auto.DATOS`; la bici roja queda en la estación como bici de Sergio)**. Lo necesita la historia: en ese baúl vino Camila. **El baúl no se nombra ni se muestra hasta el cierre del miércoles**, cuando se abre con la pala adentro.
 
-| | |
-|---|---|
-| Ruta | **Ruta Nacional 8**, mano única por carril, sin banquina pavimentada. Corre de este a oeste: hacia el este va a Río Cuarto, Venado Tuerto y Buenos Aires; hacia el oeste, a Achiras y Villa Mercedes (San Luis). En el juego, `+x` es el este (hacia Río Cuarto). |
-| Kilómetro | **662.** La estación es «la YPN del 662». El club se llama Club Social y Deportivo Km 662. |
-| Paisaje | Llano del sur de Córdoba: campo de soja, maíz y algo de vacas, alambrados, montes de talas y caldenes, molinos. Hacia el **norte y el noroeste**, las **sierras de Comechingones** en el horizonte, azuladas de día y negras al atardecer. Las sierras no se tocan: son telón (las hace el Agente 8). |
-| Cerca | **Sampacho** (unos 12 km al este): el pueblo con comisaría, médico y banco. **Achiras** (unos 20 km al oeste): al pie de las sierras, el balneario del río. **Río Cuarto** (unos 60 km al este): la ciudad; hospital, terminal, diario, tribunales. **Villa Mercedes** (San Luis, unos 120 km al oeste): adonde van y de donde vienen los camiones. |
-| Policía | En El Tala hay un **destacamento** (dos agentes, Gómez y otro). Depende de la **comisaría de Sampacho**; las causas van a la **fiscalía de Río Cuarto**. «La departamental» es la Unidad Regional de Río Cuarto. |
-| Diario | **El Regional** (ficticio), de Río Cuarto, «edición del sur». Sección «Policiales / Ruta 8». |
-| Radios | FM 97.3 **Pampa Adentro** (la del pueblo: folclore, cuarteto los sábados, avisos al aire) y la **AM 740** de Río Cuarto con el parte de tránsito. La onda que «se mete» en la curva es una FM de Río Cuarto. |
-| Teléfonos | Fijo de la zona: característica **0358** (Río Cuarto). Celulares locales «15-…». Los de Buenos Aires llaman desde el **011**. |
-| Patentes | En 2006 la patente era nacional (tres letras y tres números, `ABC 123`): no dice de qué provincia es el auto. Cuando un texto quiere marcar que alguien es de afuera, lo dice la calcomanía de una concesionaria, el escudo de un club o la gente («una chata con calco de Rosario»), nunca la patente. |
-| Micros | **El Veloz del Sud** (ficticio) para en la garita: línea Río Cuarto–Villa Mercedes, último 23:40. Los micros de larga distancia de Retiro a Mendoza paran en Río Cuarto; de ahí, el regional. |
-| Habla | La gente del pueblo tiene **tonada cordobesa sutil**: la sílaba antes del acento estirada, algún «culiado» entre hombres de confianza, «ni en pedo», «de una», «qué hacé'», «al pedo», el «vistes». Sin caricatura: una o dos marcas por charla, nunca escrita fonéticamente entera. **Nico y Rocío son porteños** y hablan como porteños. El contraste es parte del personaje: a Nico le dicen «el porteño» o «el de Delia». El ajuste fino de la tonada lo hace el Agente 2. |
+## Camila
 
-El Tala sigue siendo el mismo pueblo en el juego (kiosco de Elvira, gomería de Tito, cantera La Unión, escuela, iglesia, garita). Lo que cambia es dónde queda y cómo hablan. **La plata sigue en pesos de noviembre de 2006** (ver [PRECIOS-2006.md](PRECIOS-2006.md)).
+- Camila Iriarte, 24 años, de Wilde. Vivía con la madre (Norma) y el hermano hasta noviembre de 2005, cuando se fue a vivir con Nico; volvió a lo de la madre el 28 de octubre de 2006. **(Nombre y apellido provisorios. Antes de publicar, verificar que el nombre completo no coincida con el de una víctima real.)**
+- Trabajaba de mañana en una veterinaria de Avellaneda y cursaba de noche un terciario. Los perros la seguían. Conoció a Nico en 2004, cuando le llevó la moto al taller.
+- En el Nokio de Nico es «Cami».
+- El jueves 9 de noviembre llevaba campera de jean, un pañuelo al cuello y **una mochila bordó** que le había regalado el hermano. Llovía.
+- **No aparece muerta en ningún momento. Está desaparecida.** Para el mundo, hasta el final. Lo que el jugador ve de ella son tres cosas, y sólo tres: su foto (noticiero y volante), sus mensajes (si los abre) y la figura que ve Nico, que no es ella.
 
-Referencias que ya no existen en el juego y no se vuelven a usar: Ruta 3, km 412, provincia de Buenos Aires para el pueblo, Tres Arroyos, Azul, Bahía Blanca como ciudad cercana, «la tres». Lo que pasó **antes** en Buenos Aires (Sarandí, Avellaneda, Necochea del 96, Monte Hermoso de chico) sigue: es el pasado de Nico.
+## Julián
 
-## Ficha
+- Julián Iriarte, 28 años, hermano mayor de Camila. Electricista de mantenimiento en una fábrica de Avellaneda. Vive con la madre. Nunca le pegó a nadie.
+- Vio los mensajes de Nico el 7 de noviembre: se los mostró ella, en la cocina. El 9 se ofreció a acompañarla y ella le dijo que no hacía falta, que era un minuto. Eso es lo que no se perdona.
+- **La noche del 9.** A las 21:00 empezó a llamarla; a las 21:10 el teléfono de ella dio apagado. A las 22:40 fue al PH de Nico, a diez minutos de Wilde, y tocó el portero: nadie contestó, no había luz arriba y **el auto blanco ya no estaba** en la puerta del taller. Llamó a Nico hasta las 03:40 (las cinco perdidas del aviso). Se quedó con eso: se fueron juntos.
+- Hizo la denuncia con la madre el viernes 10. En la comisaría les dijeron que era mayor de edad, que esperaran, que a lo mejor se había ido con el novio. Era lo mismo que él había visto: el auto no estaba. **Julián se agarró de eso**: hasta el viernes 17 a la mañana quiere creer que Camila está con Nico, viva, en Córdoba. Por eso mira y no entra: busca verla a ella. Por eso pregunta en el pueblo si el chico nuevo anda «solo o con una chica». Por eso el jueves baja la llave del pilar de luz: para ver quién sale.
+- **El viernes 17 deja de esperar** (la sangre en el departamento). No vuelve a la policía porque la policía ya le dijo dos veces que esperara y porque no tiene qué llevarle: una foto de un tipo con una pala no es un lugar. Lo que hace desde ahí (las fotos, las gomas, el volante) es para que Nico **camine**: quiere que lo lleve. El sábado ya no pide la verdad: pide que le mientan.
+- Auto: un sedán gris oscuro, viejo, con la chapa tapada de barro (el modelo `"noche"` de `desvio_auto.gd`, sin cambios). Duerme adentro. Lleva **la réflex vieja del padre** (lente luminoso, rollo de 800: fotos granuladas y movidas, sin flash salvo una vez), un mapa de rutas con las estaciones de la 8 tachadas y los volantes que fotocopió la madre.
+- En el Nokio de Nico está agendado como «Julián». La madre de Nico lo conoce de dos cumpleaños y cree que son amigos.
+- **Su teléfono.** Tiene el celular apagado toda la semana para que la madre no lo ubique ni lo haga volver. A su casa llama desde el teléfono público del kiosco de Elvira. El viernes le compra a Elvira una tarjeta; el sábado prende el celular para una sola llamada.
+- Habla porteño. El sábado no amenaza: ruega, se quiebra y grita. Es más torpe que Nico y le tiene miedo.
 
-| | |
-|---|---|
-| Nombre | Nicolás. Todos le dicen Nico. Su madre le dice Nicolás cuando se enoja o se asusta. En el pueblo, a sus espaldas, «el porteño». |
-| Apellido | **No se dice nunca en pantalla.** Beto lo conoce igual (lo vio en el papel de los turnos y lo escribe en los vales). Que el jugador no lo sepa y Beto sí es parte del malestar. |
-| Edad | 30 años. Nació el 9 de enero de 1976 en el Hospital Fiorito, Avellaneda. |
-| De dónde es | De Buenos Aires: se crió en Sarandí, Avellaneda. Es de Racing. En El Tala pasaba algunos veranos de chico, en la casa de los abuelos maternos frente a la plaza (la casa 128). Por eso la gente grande del pueblo lo conoce «de chico» y a la vez lo trata como a uno de afuera. |
-| Hace cuánto está en El Tala | Ocho meses: llegó a mediados de marzo de 2006, en micro desde Retiro hasta Río Cuarto y de ahí en el regional, con un bolso y la cama desarmada en la bodega. |
-| Dónde vive | Con su madre, en la piecita del fondo de la casa 128, la misma donde dormía de chico. |
-| Trabajo | Playero de la YPN del km 662 de la Ruta 8, con Sergio. Hace las tardes y algunas noches. Gana cerca del mínimo (alrededor de $ 800). |
-| Estado civil | Separado de Rocío desde marzo de 2006. No estaban casados: convivieron cinco años. Sin hijos. |
-| Oficio anterior | Mecánico de motos. Tuvo un taller propio en Sarandí entre 2003 y marzo de 2006, con Rocío haciendo las facturas. |
-| Hábitos | Fuma (encendedor rojo y uno azul que no es suyo). Toma mate solo. Pierde las cosas que más cuida. Anota todo en una libreta de tapa dura que le regaló su madre cuando llegó, «para que te acuerdes de lo que te dicen». |
-| Lo que lleva encima | La billetera de cuero gastada, con la foto doblada (ver abajo), el DNI, el boleto del micro Retiro–Río Cuarto del 15 de marzo. El celular Nokio de prepago, con poco crédito. La libreta. El facón del padre, en la funda, sólo cuando sale en la bici o va al campo. |
-| Lo que no se dice | Nunca tuvo causa penal. Nunca le pegó a nadie. Pero se metió en plata que no podía devolver y dejó gente esperando. No es un santo ni un delincuente: es un tipo que se mandó cagadas y no sabe si lo van a dejar empezar de nuevo. |
+## La madre
 
-## Familia
+- Delia, 61 años, viuda, costurera. Vive en Sarandí, en la casa de siempre. **Nunca volvió a El Tala** (cambia respecto de la 3.0): la casa de sus padres está cerrada desde 2002. En el juego nunca se la ve ni se la oye salvo por teléfono; para el jugador es «Mamá».
+- Escribe SMS cortos, sin tildes y sin signos de apertura cuando está apurada, y firma «Mamá» cuando el mensaje es grave.
+- Sabe que Nico está en El Tala y le pidió a Sergio el trabajo. Cree lo de la deuda. Por eso, cuando Julián llamó, dijo «en Córdoba» y no dijo el pueblo. **Y por eso el jueves, cuando va la policía, hace lo mismo: Córdoba sí, el pueblo no, «como me pediste».** Lo cubre sin saber qué cubre. Es lo que deja a la policía sin dirección hasta el sábado.
+- Le cree hasta el viernes a la tarde. El sábado a la tarde le da el pueblo a la policía y saca pasaje: va porque ya no puede seguir callando.
 
-### La madre · Delia
+## Sergio
 
-- 61 años. Nació en El Tala. A los diecinueve se casó con Osvaldo, un camionero porteño que paraba en el pueblo, y se fue con él a Avellaneda. Volvió a El Tala en 2002, viuda, a la casa de sus padres, que ya habían muerto. En cuarenta años en Buenos Aires se le fue la tonada; en cuatro años en el pueblo le volvió un poco.
-- Cose para afuera (dobladillos, cierres, la entrada cosida en el bolsillo del buzo de Racing). «Hoy me toca la noche» quiere decir que se queda levantada mientras Nico hace el turno: no duerme hasta que él avisa.
-- **Es de las pocas que confía en él.** Su frase, que no se dice en el juego pero guía cómo le habla: «Fue un tiro al aire, Nicolás. Pero yo lo tiré». Le consiguió el trabajo pidiéndole a Sergio un favor de la familia (ver Sergio).
-- Lo cuida de una forma que lo avergüenza: le lava la ropa, le guarda el plato tapado, le pregunta si comió. Él le contesta poco y mal, y después lo anota en la libreta.
-- Atiende el fijo de la casa. Le escribe SMS cortos, sin tildes cuando está apurada, firmados «Mamá» aunque el teléfono ya lo dice.
-- En el juego **nunca** se muestra su nombre. Para el jugador es «Mamá». Los vecinos pueden decir «la Delia» o «tu mamá».
+- Sin cambios de base: cordobés, dueño de la YPN del 662 desde 1987. En 1989 Osvaldo, el padre de Nico (camionero, murió en diciembre de 2001), le salió de garante y le fió tres meses de gasoil. Le da el trabajo a Nico **por Osvaldo**.
+- En enero conoció a Camila: cargaron nafta, ella le compró un alfajor a Chiquito. Sólo la nombra si Nico le da pie (miércoles) y, de costado, el viernes.
+- Martes y miércoles: cálido, enseña, hace chistes. Jueves: igual, apurado. **Viernes: vio el noticiero del mediodía** (la foto, «la ex pareja, un hombre de treinta años que no se presentó a declarar»). No está seguro. Habla poco, no lo mira, se va temprano. Sábado: no está; se fue a Sampacho, a la comisaría.
+- Tonada cordobesa sutil.
 
-### El padre · Osvaldo (murió en diciembre de 2001)
+## Doña Irma y Chiquito
 
-- Camionero, fletero, porteño. Hacía la Ruta 8 de Buenos Aires a Villa Mercedes y Mendoza. Paraba en la YPN del 662 desde que Sergio la abrió. Así conoció a Delia, mucho antes.
-- Murió de un infarto en la cabina, estacionado en Venado Tuerto, el 21 de diciembre de 2001, mientras en la tele se veía la Plaza de Mayo. Nico tenía 25 años.
-- Le dejó un **facón de campo** de cabo de asta, con la hoja gastada de tanto afilarla (ver «El facón del padre»).
-- Sacó la foto de Necochea del 96 con el dedo arriba del lente.
+- Doña Irma, 70 y pico, viuda, vive en la casa del oeste, cruzando la ruta (la que tiene la tele prendida toda la noche, `caserio.gd`). Usa el actor `vec_peaton`. Conoció a la abuela de Nico («la Chola»). No duerme: mira tele y mira por la ventana. Es la testigo del pueblo: ve el auto gris, habla con el forastero, reconoce a la chica del noticiero. Trata a Nico de vos; él a ella de usted.
+- Chiquito es **de ella**, aunque come y duerme en la estación (la cucha del playón queda donde está). No le hace caso a nadie. El martes le huele **la mochila bordó** a Nico y no se le despega (es el olor de ella, y a ella la conocía: «Le caía bien al Chiquito»). El miércoles se mete al monte y escarba. El viernes se vuelve a escapar para el mismo lado; **doña Irma lo ataja en la tranquerita**, antes de que entre, y lo ata. El sábado, atado, ladra hacia donde está Julián.
 
-### La hermana · Vero (Verónica)
+## Qué pasó en Buenos Aires
 
-- 33 años. Vive en **Río Cuarto** con Lucas, que entró en una agencia de maquinaria agrícola (la pintada «Vero y Lucas 2004» de la garita es de un verano en El Tala). Viene a ver a la madre algún domingo, en el regional de las 9.
-- Es el puente con Buenos Aires: Rocío le manda las cosas del taller a ella, porque Nico no quiere que Rocío sepa dónde está exactamente.
-- Se llevan bien, a los gritos. Ella le cree menos que la madre.
-
-## Rocío
-
-- 29 años, de Sarandí. Porteña. Convivieron cinco años. Hacía las facturas y los papeles del taller.
-- La separación fue mala, sin escenas de violencia: plata que faltaba, promesas que Nico no cumplió, un pagaré que ella firmó como testigo sin leer. Ella se quedó con el departamento hasta marzo y devolvió la llave al dueño. Nico devolvió una sola de las dos copias: **la otra sigue en el bolso**.
-- Todavía lo quiere un poco y está muy enojada. Lo llama cada tanto «por cosas del taller», que es una excusa.
-- **Nico le dijo que había conseguido algo en Río Cuarto**, «en una agencia». Es mentira: está en una estación de un pueblo a sesenta kilómetros. Rocío sabe más de lo que debería: le preguntó a la madre si Nico seguía durmiendo en la piecita y, en la llamada de la tarde, menciona la estación. Lo más probable es que Vero se lo haya contado. Para Nico es otra prueba de que alguien lo sigue.
-- Contacto en el Nokio: «Rocío». La caja de tubos del taller está en su poder hasta que se la mande a Vero. La caja tiene doble fondo. Qué hay en el doble fondo no se dice. (Para el equipo: hay una copia del pagaré y dos sobres con plata que Nico no le dio al Ruso. El jugador nunca lo confirma.)
-
-## Las deudas
-
-- El taller nunca levantó. En 2004 Nico pidió plata al **Ruso**, un prestamista de Sarandí que también vendía repuestos de moto. A sola firma, con un pagaré. Interés mensual. La deuda pasa los nueve mil pesos, que es más de lo que gana Nico en un año. **El monto no se escribe nunca en el juego** (ver `docs/diseno/PRECIOS-2006.md`: los montos de cuatro cifras están vedados salvo excepción). Se habla de «lo del Ruso», «lo que debo».
-- Además dejó deudas chicas: el alquiler del taller, un proveedor de cubiertas, un amigo (el Gallego) al que le pidió para pagarle al Ruso. Esos son los «enemigos»: gente con razón para estar enojada, ninguno un villano.
-- En marzo, después de cerrar, alguien le pinchó las dos gomas a la moto y le dejaron un papel en el parabrisas de la chata del vecino con su nombre. Nunca supo si fue el Ruso. Vendió la moto para el pasaje y las primeras cuotas.
-- En El Tala manda plata cuando puede, en giros desde el correo de Río Cuarto, sin remitente. La cuenta de marzo (`casa.carta_nota`) termina con «Quedan once».
-- La carta documento del Ruso (`casa.intimacion`) llegó a la casa de Sarandí en marzo y Rocío se la reenvió. Está en el bolsillo del costado del bolso.
-- Al Ruso nunca se lo ve. Puede aparecer como «número privado», como un auto con calco de una concesionaria de Avellaneda en la ruta, como una voz porteña que pregunta por Nicolás. **Nada de eso se confirma.**
-
-## Sergio y el favor a la familia
-
-- Sergio es del pueblo, cordobés, con la tonada justa. Abrió la YPN del km 662 en 1987. En 1989, con la hiperinflación, estuvo a punto de perderla. Osvaldo le salió de garante en el banco de Sampacho y le fió fletes de combustible tres meses sin cobrar. La pintada «SERGIO 89» de la garita es de ese año (otra historia, pero la fecha rima).
-- En las vacaciones de invierno de 1988 Nico, de doce años, le vendió seis números de la rifa del club a Sergio. Sergio se ganó la bicicleta roja. Es la misma bici que Nico usa hoy, con el mismo timbre.
-- En marzo de 2006 Delia le pidió a Sergio el trabajo para Nico. Sergio dijo que sí **por Osvaldo, no por Nico**. Lo esperó en la parada con la chata y al otro día le enseñó a usar el surtidor.
-- Sergio **desconfía**. Sabe por Delia que hubo deudas y una separación. Cuenta la caja dos veces cuando Nico cierra, le pide que anote todo «aunque no carguen», le deja la llave de la caja en el platito pero mira el cajón al volver. No es malo: es un hombre que tiene una sola estación y le debe un favor a un muerto.
-- La charla de la tarde (16:20, opcional) es donde Sergio pregunta por el historial laboral. Ver «La charla con Sergio» más abajo.
-
-## Las llamadas desconocidas
-
-- Desde que llegó, el Nokio recibe llamadas de números que no conoce. **A veces nadie habla. Otras, alguien pregunta por Nicolás y corta.** Nunca más de una por tramo. Nunca con música de terror encima: el recurso es el silencio (el ambiente se baja un instante al atender, como cuando uno se tapa el otro oído).
-- Siempre tienen explicación posible: un cobrador del Ruso, un número equivocado, Rocío que no se anima a hablar, una central que prueba líneas, el propio Beto que consiguió el número del papel de los turnos. El jugador no tiene forma de saberlo.
-- Calendario fijo en la 3.0 (implementado en `juego/pasado.gd`):
-
-| Hora | Qué pasa | Qué deja |
+| Cuándo | Qué | Quién lo sabe |
 |---|---|---|
-| 12:00 (regreso), de día | Suena el Nokio. «Número privado». Si atiende: nadie habla, se oye una ruta, un camión pasa del otro lado y corta. | Una línea en Perdidas si no atiende. Anotación personal si atiende. |
-| 16:20 (turno) | Llama Rocío. Charla corta con dos decisiones: qué le pregunta y qué le dice de dónde está. | Anotación personal; Rocío sabe de la estación. |
-| 19:46 (relevo), al atardecer | Número de Buenos Aires (011). Un hombre pregunta «¿Nicolás?». Si Nico contesta «sí», dice «Ah, bueno» y corta. Si contesta «equivocado», hay un silencio largo y corta. | Perdida o anotación. |
-| 00:10 a 03:25 | Sin señal en la estación. **No entran llamadas.** | — |
-| 06:14 (amanecer) | Al volver la señal entra un SMS de la compañía: «Te buscaron: 1 llamada de Número privado, 03:14». A las 03:14 Beto estaba en la ventanilla. | El jugador se queda con la duda: ¿quién llamó mientras Beto estaba ahí? |
+| Vie 27/10, noche | Nico agarra a Camila del cuello contra la heladera. La suelta. | Ellos dos. Ella se lo cuenta a Julián el 7/11. |
+| Sáb 28/10, 11:00 | Camila se va a lo de su madre con lo que puede cargar. Deja una caja. | Norma, Julián. |
+| 28/10 al 8/11 | Mensajes de él: ruega, vigila, insulta, pide perdón, amenaza. Ella contesta poco. La espera a la salida del trabajo y en la esquina de la casa. | Camila guarda todo. Julián los lee el martes 7. |
+| Mié 8/11, 21:14 | Nico le escribe que tiene razón, que vaya a buscar la caja el jueves a las 8, **sola**. Ella acepta: «Es un minuto». | Ella le avisa a Julián. Él se ofrece a ir. Ella le dice que no, que es un minuto. |
+| Jue 9/11, 19:31 | Camila sale de su casa. Llueve. | Norma la ve salir. Es lo último. |
+| 19:52 a 19:58 | Tres SMS desde la vereda («Estoy abajo»). Nico no contesta ni baja. | Quedan **sin abrir** en el Nokio. |
+| 20:01 | Ella lo llama; salta la casilla. Deja un mensaje de 38 segundos mientras él le habla por el portero. Sube. | Queda en la casilla de voz. |
+| 20:05 a 20:30 | Discuten. Ella quiere irse. Él cierra la puerta. La mata con las manos. | Nico. |
+| 21:10 | Él apaga el celular de ella, que no paraba de sonar (Julián). | — |
+| 21:52 | Empieza a escribirle un mensaje al teléfono de ella y no lo termina. Queda en Borradores. Apaga el suyo. | — |
+| 22:10 | Carga el auto **adentro del taller**, con el portón cerrado: ella, la mochila, un bolso. Sale por la 8. | Nadie. |
+| 22:40 | Julián toca el portero de Nico. Nadie contesta. El auto blanco ya no está. | Julián. Explica las cinco perdidas y el «se habrá ido con el novio». |
+| 22:50 | Suena la alarma del teléfono de ella (la de los jueves: «El último 17»), apagado, dentro de la mochila, en la ruta. | Nico. |
+| Vie 10/11, 06:10 | Llega a El Tala amaneciendo, después de ocho horas de ruta. Entra a la casa de los abuelos con la llave de la maceta. | Doña Irma ve un auto blanco. |
+| Vie 10/11, mañana | Norma y Julián hacen la denuncia en Wilde. «Esperen.» | — |
+| Vie 10/11, 23:30 | Con la pala del galpón, la entierra en el claro del monte, donde jugaba de chico. A unos cuarenta metros en línea recta del paredón donde le sacó la foto. | Nico. |
+| Sáb 11/11 | Llama a la madre desde el teléfono público del kiosco: que debe plata, que no le diga a nadie dónde está, que le pida trabajo a Sergio. | Delia, Elvira (lo vio llamar). |
+| Dom 12/11, mediodía | Delia llama a Sergio. | — |
+| Dom 12/11, tarde | Nico vuelve a llamar a la madre desde el kiosco: Sergio lo espera el lunes. A las 18:15 ella le manda un SMS que él no ve (teléfono apagado). | Delia. |
+| Lun 13/11, tarde | Nico pasa por la estación. «Empezás mañana.» | Sergio. |
+| Lun 13/11, 22:15 | Julián llama a Delia: que no lo ubica a Nico. Ella: «Está en Córdoba, trabajando en una estación de servicio. Más no te puedo decir, querido». Julián se acuerda del pueblo del tajamar, «pasando Río Cuarto, por la 8», pero no del nombre. | Julián. A Delia le queda dando vueltas: por eso el martes pregunta «¿por la plata o por lo de Cami?» y recién el miércoles lo cuenta. |
+| Mar 14/11, desde las 20:00 | Julián llama desde un locutorio de Wilde a todas las estaciones de la 8 al oeste de Río Cuarto y escucha quién atiende. | — |
+| Mar 14/11, 22:50 | Atiende Nico: «YPN, buenas noches… ¿Hola?». Julián corta. | **Primer susto real.** |
+| Mié 15/11, 05:00 | Julián sale para Córdoba. Llega a las 15:30. | — |
+| Jue 16/11 | La policía de Buenos Aires va a lo de Delia. Ella dice que Nico está en Córdoba, **no dice el pueblo**. La familia sale en el noticiero. Julián camina el monte y, a la noche, baja la llave del pilar de luz de la estación para ver quién sale. | Todo el país, salvo Nico si cambia de canal. |
+| Vie 17/11, mañana | Allanan el departamento de Nico. Hay sangre en el baño y en el marco de la puerta. Julián llama a su madre desde el teléfono público del kiosco y se entera. Le compra una tarjeta a Elvira. | **Julián deja de esperar.** Elvira lo vio. |
+| Sáb 18/11, tarde | **Delia le da el pueblo a la policía.** Sergio declara en Sampacho. Delia saca pasaje. | De ahí sale el patrullero que llega a las 22:10. |
+| Sáb 18/11, 21:15 | Se corta la luz en todo el pueblo (el viento norte: una línea caída; no lo hizo nadie). | — |
 
-El aviso de llamadas perdidas por SMS existía en 2006 en las compañías argentinas: es la explicación realista.
+## Quién se queda, quién cambia, quién se va
 
-## La ambigüedad con Beto
+| De la 3.0 | En la 4.0 |
+|---|---|
+| Rocío | **Se va.** Camila ocupa su lugar y no hereda nada (ni la caja de tubos ni la tonada cansada). |
+| Vero (la hermana) | **Se va.** La madre sola pesa más. |
+| El Ruso, el Gallego, las deudas | **Se van** como hechos. Queda «debo plata» como la mentira de Nico. |
+| Beto | **Se va.** Su actor (`hombre`) pasa a ser Julián con cara y ropa nuevas: campera de nailon azul, jean, zapatillas, sin gorra. |
+| Mariana | **Se va.** Su actor pasa a ser la base de Camila: la clienta del baño, la figura y la foto son **la misma cara**. |
+| Rubén | **Se va del elenco.** Queda su nombre: es el playero que se fue a Río Cuarto. El armario de Nico tiene una cinta que dice RUBÉN, tachada. |
+| Cacho | **Se queda.** Dice cosas ciertas que nadie le cree: el auto gris sin luces, el muchacho que duerme en el auto. Capa real. |
+| Elvira | **Se queda.** Su kiosco tiene el teléfono público: desde ahí llamó Nico el sábado 11 y el domingo 12, y desde ahí llama Julián a su madre. El viernes le vende a Julián una tarjeta de celular. Sabe más de lo que dice. |
+| Tito (gomero) | **Se queda.** El viernes mira las cubiertas: «Esto no es un clavo». No tiene cuatro gomas hasta el lunes. |
+| Aníbal (verdulero) | **Se queda** como primer cliente del martes (gasoil para la chata). |
+| Don Oscar, la familia, el viajero, el camionero | **Se quedan** como clientes sin trama, uno o dos por día. |
+| Gómez (destacamento) | **Se queda.** Aparece en ENTREGARSE. |
+| Chiquito | **Cambia de dueña** (doña Irma) y de función (encuentra el lugar). |
+| El aullido, la flecha, la cantera, la cinta, la planilla, las fotos de Elvira | **Se van.** |
+| El facón del padre | **Se queda como herramienta** y nada más (un precinto, una soga). No amenaza ni hiere a nadie. No es el arma del final HUIR: matar con el cuchillo del padre le daría una épica que esta historia no tiene. `facon.gd` pierde `amenazar`, `trabar`, `asedio` y `epilogo`. |
+| Casa 128 | **Cambia**: es la casa cerrada de los abuelos. Muebles con sábanas, un colchón en el piso. Sin madre (`casa_nico.gd` se borra). **No se juega**: es el plano fijo de apertura del martes y una foto del sobre del viernes. La puerta no abre. |
+| La laguna, el muelle y la pesca | **Quedan fuera de la campaña**, cerrados con la tranquera. La laguna no es el tajamar. |
 
-Regla de oro: **el jugador nunca debe poder afirmar ninguna de estas tres lecturas, y tiene que poder sostener cualquiera.**
+## Nombres vedados
 
-1. **Beto tiene que ver con el pasado de Nico.** Indicios a favor: Beto sabe su nombre antes de que se lo digan («¿Vos sos Nico?»), le preguntó a Rubén a qué hora entraba, tocó la bici a las 10:32 mirando la cámara, usa su apellido en los vales. La madre recibe a «un señor» que pregunta por él. La llamada de las 19:46 llega un rato antes de que Beto vuelva a la noche.
-2. **Beto encontró una víctima conveniente.** Indicios a favor: el apellido lo sacó del papel de los turnos que estaba en la gomería; Sergio le contó que Nico es «el pibe de la Delia, que viene de un problema»; un playero nuevo, porteño y con deudas es al que nadie le va a creer en el pueblo. Las llamadas del Ruso existían desde antes.
-3. **Es paranoia de Nico.** Indicios a favor: nadie más ve lo que él ve; la libreta mezcla lo que pasó con lo que teme; las llamadas pueden ser cobradores comunes; las cosas que parecen sobrenaturales (la radio que sale por el tubo un segundo después, el timbre de la bici que suena solo, el aullido) tienen explicación posible.
+No aparecen en ningún texto, clave, comentario ni objeto nuevo. Los que quedan en el código de El Desvío se van con el corte.
 
-Cómo se escribe:
-
-- Beto **nunca** menciona Buenos Aires, al Ruso, a Rocío ni las deudas. A lo sumo dice una frase que podría ser de cualquiera: «Uno no se va de ningún lado, Nico. Se lleva todo puesto».
-- Beto es de la zona y habla con tonada, como los demás del pueblo. Que el que amenaza sea «de acá» y el sospechoso para la policía sea el porteño es parte de la tensión.
-- Las cosas del pasado **nunca** coinciden con algo de Beto de manera verificable: ningún número coincide, ninguna patente, ninguna letra. Si un texto nuevo hace coincidir algo, se cambia.
-- La foto doblada de la billetera tiene a alguien cortado por el doblez (el Ruso, en la inauguración del taller). Sólo se ve una mano en el hombro de Nico. No se ve la cara. No tiene chaleco.
-- Los silencios repentinos (el campo que se calla, la radio que corta, la línea muerta) son el recurso central. Siempre con una causa posible en el mundo: el viento que cambia, el corte de luz, la antena de la ruta.
-- Nada sobrenatural. Si algo **parece** sobrenatural, otro sistema del juego tiene que poder explicarlo (ver Agente 13 en el guion).
-
-## El aullido
-
-De noche, a veces, se oye **un aullido largo**, como de lobo. En Córdoba no hay lobos. Es parte de la ambigüedad, no un monstruo:
-
-- **Nunca se ve** al animal. Nunca se acerca. Suena lejos, del lado del campo o de las sierras, y el campo se calla después (silencio con causa: los perros del pueblo se quedan quietos).
-- Lo que dice la gente, cada uno una cosa: Sergio, «un perro cimarrón, hay una jauría para el lado de Achiras»; Tito, «un zorro, vos no sabés cómo gritan»; el borracho de la garita **jura** que es un lobo «que se escapó de un circo en el 98»; Elvira dice que no escuchó nada. Rubén no opina.
-- Nico, porteño, no distingue un zorro de un perro: en la libreta escribe «lobo» y lo tacha.
-- Como mucho **dos veces por noche**, nunca durante un diálogo, nunca en el mismo minuto que Beto aparece. El Agente 6 hace el sonido (sintetizado) y el Agente 13 decide cuándo. Además hay zorros (ladrido agudo, corto), perros cimarrones (varios, lejos) y lechuzas (chistido sobre el techo).
-
-## El facón del padre
-
-El facón de Osvaldo es lo único del padre que Nico trajo. Cabo de asta, hoja de veinte centímetros gastada, funda de cuero con la costura rehecha por Delia.
-
-**Herramienta** (Agente 4, interacciones; Agente 11, Chiquito; Agente 10, pesca): abrir cajas de reposición, cortar soga y precinto, cortar salamín para la picada, carnada en la laguna, liberar a Chiquito del alambrado. La primera vez que lo usa en serio es con Chiquito, y Nico piensa una línea del padre.
-
-**Defensa, en uno o dos momentos puntuales del clímax** (Agentes 13 y 5): no es un sistema de combate. No se apunta ni se pega libremente. Aparece como **una opción concreta** en un momento armado, y nunca resuelve la situación: le da a Nico un segundo, no la victoria.
-
-| Momento | Opción | Qué pasa | Qué queda |
-|---|---|---|---|
-| 03:12 `amenaza`, Beto en la ventanilla | **Sacar el facón** y dejarlo ver por el vidrio. | Beto mira la hoja, sonríe y da un paso atrás. «Mirá vos. El porteño.» No se va: cambia de táctica (va a la puerta del depósito). | `datos.facon = "mostro"`. Beto ya sabe que lo tiene. |
-| 03:25 `salida` o el asedio, si Beto lo agarra (de la campera por la ventanilla o del brazo en la puerta) | **Cortar para zafar**: la manga de la campera, la correa del bolso, o un tajo en el dorso de la mano de Beto si no hay otra. | Nico se suelta, cae, pierde algo (la campera, la linterna). Beto **no** queda herido de gravedad. | `datos.facon = "corto"`. Una mancha en la chapa que en el amanecer es prueba **contra los dos**. |
-| Alternativa al corte | **Trabar la puerta** del depósito o del baño con la hoja metida en el marco. | La puerta aguanta un rato; el facón queda clavado y Nico lo pierde. | `datos.facon = "trabo"`. |
-
-Reglas:
-
-- **Nadie muere ni queda herido de gravedad** por el facón. No se puede atacar a nadie fuera de esos momentos; con el facón en la mano frente a una persona, el clic no hace nada.
-- **Nico sigue siendo vulnerable.** Sacar el facón no espanta a Beto; lo calienta. Ninguna opción con el facón es «la correcta»: cada una cierra puertas.
-- **Consecuencias en los finales:** si lo usó, al amanecer la policía le pide el facón «para la causa» y Sergio lo mira distinto; en el diario puede aparecer «el playero, que portaba un arma blanca». Si lo trabó en la puerta, lo encuentra la policía. Si no lo usó nunca, Delia lo guarda en el ropero. Esto refuerza la ambigüedad: para el pueblo, el porteño con cuchillo también es sospechoso.
-- En el día, Nico no lo saca delante de nadie que no sea de confianza (si lo saca en el shop con Sergio presente, Sergio: «Guardá eso, ¿querés?»).
-
-## La charla con Sergio sobre el historial
-
-Opcional, a las 16:20, mientras Nico tiene la lista de tareas. Aparece al hablar con Sergio antes de terminar la lista. Se juega una sola vez. Tres temas encadenados:
-
-1. Sergio: por qué cerró el taller. Nico puede decir la verdad (no le daban los números y pidió plata a quien no debía), echarle la culpa a la crisis, o cortar la charla.
-2. Sergio: si hay alguien en Buenos Aires que lo recomiende. Nico puede nombrar a un cliente viejo o admitir que no.
-3. Sergio cierra con algo de Osvaldo («Tu viejo me fió tres meses de gasoil sin firmar nada») y con lo que espera: que anote todo y que no le falte un peso. Según lo que Nico contestó, Sergio queda un poco más tranquilo o más atento.
-
-Lo que se guarda: `datos.sergio_historial` = "verdad", "excusa" o "corto", y `datos.sergio_recomienda`. Hoy cambia lo que anota Nico y una línea de Sergio al despedirse en el relevo. Queda disponible para que otros sistemas (Agente 7, relación con Sergio) lo usen.
-
-## Qué sabe el jugador en cada hora
-
-| Hora | Lo que el jugador puede saber (si busca) | De dónde sale |
+| Nombre | Qué era en la 3.0 | Qué pasa en la 4.0 |
 |---|---|---|
-| Prólogo | Nico vive con su madre en El Tala hace ocho meses, tiene treinta, vino de Buenos Aires con un bolso; la policía le preguntó primero por qué se había ido de Buenos Aires. | `prologo.relato_nico` |
-| 10:37 | La madre lo controla con cariño (SMS de la revista). Hay un SMS de Rocío por la caja de tubos. Sergio le habla como a un chico. | Celular, charla de Sergio |
-| 11:05 | La gente grande del pueblo lo conoce de chico y le dice «el porteño». | Vecinos (Agente 7) |
-| 12:00 | Suena un número privado y nadie habla. | `pasado.gd` |
-| 12:00 casa (opcional) | El bolso sin desarmar (boleto, la segunda llave del departamento), la carta documento del Ruso, la cuenta de marzo, la calcomanía, el cuaderno de la rifa. La madre cuenta que llamó Rocío y que preguntó por la piecita. | `hogar.gd`, `casa_nico.gd` |
-| 14:30 | El facón del padre, en la mano por primera vez (Chiquito). | Agente 11 |
-| 16:20 | SMS de la madre: vino un señor a preguntar por él. Llama Rocío. Charla opcional con Sergio sobre el taller y Osvaldo. | `pasado.gd` |
-| 17:15–18:00 | Beto lo llama por su nombre. Ya está la duda. | Guion existente |
-| 19:46 | Un 011 pregunta por Nicolás y corta. Sergio se va con una línea que depende de la charla. | `pasado.gd` |
-| Cualquier rato sentado | La foto de la billetera: Nico y Rocío en la puerta del taller, el día que abrieron, con el lado derecho doblado. | `pasado.gd` (clic derecho sentado) |
-| 20:15–23:35 | El turno se come todo. El pasado vuelve sólo en anotaciones sueltas. El primer aullido. | Libreta, Agentes 6 y 13 |
-| 00:10–03:25 | Sin señal. Lo único del pasado es lo que Nico piensa (anotaciones). Beto usa su apellido. El facón, si lo saca. | Guion existente, Agente 13 |
-| 06:14 | «Te buscaron» a las 03:14. La madre lo espera en la cocina. | `pasado.gd`, celular |
-| Epílogo | La madre guarda el diario (y el facón, si volvió). No se resuelve nada del pasado. | Finales |
+| **Rocío** | La ex de Nico. | No existe. Camila ocupa su lugar y no hereda nada. |
+| **Vero** | La hermana de Nico. | No existe. La madre está sola. |
+| **el Ruso** | El prestamista de Sarandí. | No existe. «Debo plata» es la mentira de Nico a la madre. |
+| **el Gallego** | El amigo al que Nico le pidió plata para pagarle al Ruso. | No existe. |
+| **Beto** | El hombre de la chata. | No existe. Su actor (`hombre`) pasa a ser Julián. |
+| **Mariana**, como personaje | La chica del Clio que desaparecía a la noche. | No existe. Su actor pasa a ser la base de Camila; el nombre no se dice. |
 
-## Voz de Nico
-
-- Rioplatense porteño, seco, con humor de costado. Frases cortas. No dice «tengo miedo»: describe lo que hace con las manos.
-- No imita la tonada del pueblo. A veces se le pega una palabra («vistes») y lo nota.
-- En la libreta escribe para sí mismo: cosas concretas, a veces una línea que se le escapa sobre Rocío o el padre, nunca un párrafo de lamento.
-- Con la madre es arisco y tierno a la vez. Con Sergio, formal y a la defensiva. Con Rocío, cansado. Con los números desconocidos, dice «¿Hola?» dos veces y después nada.
-
-## Lo que hay que evitar
-
-- La palabra «trauma», flashbacks, sueños, voces en la cabeza.
-- Que Nico sea culpable de algo de El Desvío. No lo es.
-- Que el pasado se resuelva. La 3.0 termina sin que el jugador sepa quién llamaba.
-- Montos en miles en pantalla y nombres reales de marcas (el teléfono es «Nokio»).
-- Que el aullido tenga dueño. Nadie lo ve, nadie lo confirma.
-- Que el facón sea un arma de juego: ni barra de vida, ni golpes, ni muertes.
-- Ruta 3, km 412, Tres Arroyos, Azul o «la provincia» como si fuera Buenos Aires. El pueblo está en Córdoba.
+Rubén no está vedado como nombre (es el playero que se fue a Río Cuarto: la cinta tachada del armario), pero no vuelve como personaje.

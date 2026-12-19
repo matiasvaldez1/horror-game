@@ -209,24 +209,25 @@ func ejecutar():
 		)
 		j.usar(tecla_area)
 		verificar(
-			tubo.foco.light_energy == 0.0 and j.rotulo(tecla_area) == Copy.t("utileria.luz.prender"),
+			not tubo.foco.visible and j.rotulo(tecla_area) == Copy.t("utileria.luz.prender"),
 			"la tecla apaga el %s" % cuarto
 		)
 		verificar(aviso() != "", "la primera vez que apaga el %s, Nico dice algo" % cuarto)
 		j.usar(tecla_area)
-		verificar(absf(tubo.foco.light_energy - energia) < .001, "la tecla vuelve a prender el %s" % cuarto)
+		verificar(
+			tubo.foco.visible and absf(tubo.foco.light_energy - energia) < .001,
+			"la tecla vuelve a prender el %s" % cuarto
+		)
 		verificar(tubo.tubos[0].material_override == tubo.material, "el tubo del %s vuelve a brillar" % cuarto)
 		limpiar()
 	# El aplique de afuera del baño va en la misma tecla.
 	var afuera: Dictionary = j.edificio.luces_cuarto.bano.afuera
 	u.luz("bano", false)
-	verificar(
-		afuera.foco.light_energy == 0.0 and afuera.tubo.material_override != afuera.material,
-		"la tecla apaga el aplique"
-	)
+	verificar(not afuera.foco.visible and afuera.tubo.material_override != afuera.material, "la tecla apaga el aplique")
 	u.luz("bano", true)
 	verificar(
-		afuera.foco.light_energy > .5 and afuera.tubo.material_override == afuera.material, "la tecla prende el aplique"
+		afuera.foco.visible and afuera.foco.light_energy > .5 and afuera.tubo.material_override == afuera.material,
+		"la tecla prende el aplique"
 	)
 
 	# 6. La canilla del baño: la primera vez cierra la gotera; después abre y cierra con chorro y sonido.

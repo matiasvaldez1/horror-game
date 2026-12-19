@@ -20,11 +20,9 @@ var peaton
 var bici := preload("res://bicicleta.gd").new()
 var recorrido := 21.
 var velocidad := 3.2
-var descanso := 0.
 var charlas := {}
 var _ramas: Array[int] = []
 var repreguntas := {}
-var compra := Node3D.new()
 var _parada := 0.
 var _vuelta := 0
 var _al_kiosco := false
@@ -32,9 +30,7 @@ var _tiempo_lito := 0.
 var _paso_lito := 0
 var _sentarse := 1.
 var _salida := 0.
-var _vecina := 0
 # Cuadra, almacén y vuelta a la esquina. La mano del que sale queda libre.
-const RECADO := [ESQUINAS[1], Vector3(53., -.07, 56.8), Vector3(46.23, 0., 59.93), ESQUINAS[0]]
 const RADIO_LITO := Vector3(44.25, -.055, 87.87)
 const KIOSCO := Vector3(46.26, 0., 61.78)
 const PARADA := 21.8
@@ -65,16 +61,6 @@ func montar(juego):
 			Copy.t("ciclista.respuesta_llave"),
 			Copy.t("ciclista.respuesta_cantera")
 		],
-		"vec_peaton":
-		[
-			Copy.t("vecina.nombre"),
-			Copy.t("vecina.saludo"),
-			Copy.t("vecina.reencuentro"),
-			Copy.t("vecina.pregunta_horario"),
-			Copy.t("vecina.pregunta_cierre"),
-			Copy.t("vecina.respuesta_horario"),
-			Copy.t("vecina.respuesta_cierre")
-		],
 		"vec_pibe":
 		[
 			Copy.t("nieto.nombre"),
@@ -98,23 +84,14 @@ func montar(juego):
 			Copy.t("abuelo.respuesta_alquiler"),
 			Copy.t("abuelo.respuesta_luz")
 		],
-		"vec_peaton":
-		[
-			Copy.t("vecina.retoma_horario"),
-			Copy.t("vecina.retoma_cierre"),
-			Copy.t("vecina.pregunta_marido"),
-			Copy.t("vecina.pregunta_procedencia"),
-			Copy.t("vecina.respuesta_marido"),
-			Copy.t("vecina.respuesta_procedencia")
-		],
 		"vec_ciclista":
 		[
 			Copy.t("ciclista.retoma_llave"),
 			Copy.t("ciclista.retoma_cantera"),
 			Copy.t("ciclista.pregunta_eje"),
-			Copy.t("ciclista.pregunta_camioneta"),
+			Copy.t("ciclista.pregunta_arbol"),
 			Copy.t("ciclista.respuesta_eje"),
-			Copy.t("ciclista.respuesta_camioneta")
+			Copy.t("ciclista.respuesta_arbol")
 		],
 		"vec_pibe":
 		[
@@ -139,9 +116,9 @@ func montar(juego):
 		Copy.t("tito.retoma_llamada"),
 		Copy.t("tito.retoma_espera"),
 		Copy.t("tito.pregunta_auto"),
-		Copy.t("tito.pregunta_camioneta"),
+		Copy.t("tito.pregunta_cunado"),
 		Copy.t("tito.respuesta_auto"),
-		Copy.t("tito.respuesta_camioneta")
+		Copy.t("tito.respuesta_cunado")
 	]
 	charlas.vec_corral = [
 		Copy.t("corral.nombre"),
@@ -184,19 +161,14 @@ func montar(juego):
 	tito = j.gente.vecino(j.g, "vec_tito", charlas.vec_tito[0], 1.02, "#ad7350", "#54504a", "#454e68", "#584939")
 	j.gente.ocultar("vec_tito")
 	banco = j.gente.vecino(j.g, "vec_banco", charlas.vec_banco[0], .98, "#ba8563", "#aaa49a", "#837448", "#474341")
-	peaton = j.gente.vecino(j.g, "vec_peaton", charlas.vec_peaton[0], .94, "#d29a76", "#573a2d", "#925647", "#343a55")
+	# Doña Irma: vive enfrente y cruza la ruta (su agenda es de rutinas.gd). Lo que dice lo trae cada día.
+	peaton = j.gente.vecino(
+		j.g, "vec_peaton", Copy.t("fondo.irma.nombre"), .92, "#cf9d7e", "#b5b0a6", "#6d5a63", "#3a3a44"
+	)
+	j.gente.ocultar(peaton.id)
 	ciclista = j.gente.vecino(
 		j.g, "vec_ciclista", charlas.vec_ciclista[0], 1., "#bd8465", "#372819", "#547569", "#303444"
 	)
-	peaton.munecas[0].add_child(compra)
-	j.g.box(compra, Vector3(0, -.34, .02), Vector3(.21, .28, .23), "#b3b7a3")
-	for z in [-.06, .09]:
-		for lado in [-1., 1.]:
-			var asa = j.g.box(compra, Vector3(.033 * lado, -.143, z), Vector3(.023, .155, .025), "#cacbb8")
-			asa.rotation.z = .45 * lado
-	j.g.box(compra, Vector3(-.107, -.32, .02), Vector3(.005, .063, .18), "#577659")
-	j.g.fundir(compra)
-	compra.hide()
 	banco.area.position.y -= .32
 	ciclista.area.position.y += .15
 	add_child(bici)
@@ -217,7 +189,7 @@ func dia(visible_de_dia: bool):
 		_al_kiosco = false
 		for id in ORILLAS:
 			j.gente.ocultar(id)
-		for a in [banco, peaton, ciclista]:
+		for a in [banco, ciclista]:
 			j.gente.ocultar(a.id)
 		bici.hide()
 
@@ -235,7 +207,7 @@ func hablar(id: String):
 		j.gente.gesto(id, "negar" if j.desvio.datos.has(id) else "buscar_adentro")
 	var ficha: Array = charlas[id]
 	var visto: bool = j.desvio.datos.get(id, false)
-	if id in ORILLAS or id == peaton.id or id == "vec_pibe" or (id == banco.id and _salida > 0.):
+	if id in ORILLAS or id == "vec_pibe" or (id == banco.id and _salida > 0.):
 		var a = j.gente._actores[id]
 		a.camino.clear()
 		var dir: Vector3 = j.nico.position - a.raiz.position
@@ -245,7 +217,7 @@ func hablar(id: String):
 		if _parada > 0.:
 			ciclista.camino.clear()
 	# Cada opción apunta a su tema original aun cuando el otro ya se agotó.
-	# Así una pregunta omitida no mueve la pista que usa Beto más adelante.
+	# Así una pregunta omitida no mueve lo que otro usa más adelante.
 	var datos: Dictionary = j.desvio.datos
 	var temas := int(datos.get("temas_" + id, 0))
 	var agotados := int(datos.get("agotados_" + id, 0))
@@ -265,7 +237,7 @@ func hablar(id: String):
 				continue
 			_ramas.append(tema)
 			if temas & (1 << tema):
-				opciones.append(Copy.t("tito.otra_camioneta") if _cruce(id, tema) else otra[2 + tema])
+				opciones.append(Copy.t("tito.otra_cunado") if _cruce(id, tema) else otra[2 + tema])
 			else:
 				opciones.append(ficha[3 + tema])
 	# Lo que sabe por otros (rutinas.gd) va al final, antes de despedirse.
@@ -278,11 +250,22 @@ func _cruce(id: String, tema: int) -> bool:
 	return id == "vec_tito" and tema == 1 and (int(j.desvio.datos.get("temas_vec_peaton", 0)) & 2) != 0
 
 
+## Todavía hay sol: lo dice el aspecto de luz del tramo.
+func _de_tarde() -> bool:
+	return j.desvio.activo and not j.desvio.de_noche()
+
+
+## El pueblo ya se fue a dormir: lo dice la tabla de tramos.
+func _ya_tarde() -> bool:
+	var fila: Array = j.desvio.tramo()
+	return not fila.is_empty() and fila[7]
+
+
 func _saludo(id: String, normal: String, temas: int, agotados: int) -> String:
 	var datos: Dictionary = j.desvio.datos
 	var vuelta: bool = j.desvio.vida.picadito.vuelta
 	if id == "vec_banco" and vuelta:
-		return Copy.t("abuelo.vuelta_tarde") if j.desvio.fase == "turno" else Copy.t("abuelo.vuelta")
+		return Copy.t("abuelo.vuelta_tarde") if _de_tarde() else Copy.t("abuelo.vuelta")
 	if id == "vec_pibe" and vuelta:
 		return Copy.t("nieto.vuelta")
 	if (agotados & 3) == 3:
@@ -291,8 +274,6 @@ func _saludo(id: String, normal: String, temas: int, agotados: int) -> String:
 				return Copy.t("abuelo.despedida")
 			"vec_pibe":
 				return Copy.t("nieto.despedida")
-			"vec_peaton":
-				return Copy.t("vecina.despedida")
 			"vec_tito":
 				return Copy.t("tito.despedida")
 		return normal
@@ -306,10 +287,8 @@ func _saludo(id: String, normal: String, temas: int, agotados: int) -> String:
 				return Copy.t("abuelo.al_paso")
 			"vec_pibe":
 				return Copy.t("nieto.al_paso")
-			"vec_peaton":
-				return Copy.t("vecina.al_paso")
 			"vec_tito":
-				return Copy.t("tito.otra_vuelta") if j.desvio.fase in ["clio", "ruben"] else Copy.t("tito.demora")
+				return Copy.t("tito.otra_vuelta") if _ya_tarde() else Copy.t("tito.demora")
 		return normal
 	match id:
 		"vec_banco":
@@ -320,15 +299,10 @@ func _saludo(id: String, normal: String, temas: int, agotados: int) -> String:
 		"vec_pibe":
 			if int(datos.get("temas_vec_banco", 0)) & 1:
 				return Copy.t("nieto.cinco")
-		"vec_peaton":
-			if j.desvio.fase == "turno":
-				return Copy.t("vecina.tarde")
-			if compra.visible:
-				return Copy.t("vecina.bolsas")
 		"vec_tito":
-			if j.desvio.fase in ["clio", "ruben"]:
+			if _ya_tarde():
 				return Copy.t("tito.ya_tarde")
-			if j.desvio.fase == "matrimonio":
+			if j.clima.intensidad > .1:
 				return Copy.t("tito.lluvia")
 		"vec_ciclista":
 			if _parada > 0.:
@@ -367,7 +341,6 @@ func _process(dt: float):
 	_orillas(dt, p)
 	_casa(dt, p)
 	_plaza(dt, p)
-	_mandado(dt, p)
 	_pedalear(p, dt)
 
 
@@ -429,33 +402,6 @@ func _casa(dt: float, p: Vector3):
 			j.gente.reposo(lito.id, "menton", 2.2)
 
 
-func _mandado(dt: float, p: Vector3):
-	if p.distance_squared_to(Vector3(69, 0, 56.8)) > 54. * 54.:
-		if peaton.raiz.visible:
-			j.gente.ocultar(peaton.id)
-		return
-	if not peaton.raiz.visible:
-		j.gente.ubicar(peaton.id, RECADO[(_vecina + 3) % 4], PI / 2. if _vecina == 0 else -PI / 2.)
-	if not peaton.camino.is_empty() or j.ui.modo != "":
-		return
-	descanso -= dt
-	if descanso > 0.:
-		if _vecina == 3 and descanso < 3.:
-			compra.show()
-		return
-	if peaton.raiz.position.distance_to(RECADO[_vecina]) < .3:
-		if _vecina == 0:
-			compra.hide()
-			j.gente.gesto(peaton.id, "reloj")
-			descanso = 6.1
-		elif _vecina == 2:
-			j.gente.gesto(peaton.id, "pedir")
-			descanso = 8.2
-		_vecina = (_vecina + 1) % 4
-	else:
-		j.gente.andar(peaton.id, [RECADO[_vecina]], 1.16 if compra.visible else 1.34, -PI / 2. if _vecina == 2 else 0.)
-
-
 func _plaza(dt: float, p: Vector3):
 	if p.distance_squared_to(BANCO) > 38. * 38.:
 		if banco.raiz.visible:
@@ -468,7 +414,7 @@ func _plaza(dt: float, p: Vector3):
 			j.gente.ubicar(banco.id, juego.DESTINO + Vector3(-.68, 0, 0), PI / 2.)
 		else:
 			j.gente.ubicar(banco.id, BANCO, -.35)
-	if j.ui.modo == "" and j.desvio.fase in ["regreso", "turno"]:
+	if j.ui.modo == "" and _de_tarde():
 		_salida += dt
 		if _salida >= 12. and juego.visible and not juego.vuelta and not juego.tiro and juego.atencion <= 0.:
 			juego.regresar()
@@ -513,10 +459,6 @@ func _pedalear(p: Vector3, dt: float):
 	var frenar: bool = j.historia.quien == ciclista.id and j.ui.modo == "dialogo"
 	if cerca and p.distance_squared_to(origen + rumbo * 1.55) < 1.38 * 1.38:
 		frenar = true
-	if j.desvio.activo and j.desvio.feria and j.desvio.feria.andando and rumbo.z < -.5:
-		var chata: Vector3 = j.desvio.feria.chata.position
-		if absf(origen.x - chata.x) < 1.7 and origen.z > chata.z and origen.z - chata.z < 5.:
-			frenar = true
 	var curva := fposmod(recorrido, CICLO + PI * RADIO) > CICLO - 1.6
 	var meta := 1.65 if curva else 3.45
 	if _al_kiosco and recorrido < PARADA:

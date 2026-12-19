@@ -256,7 +256,7 @@ const CARTELES := {
 		"recorte": true,
 		"puntos": {}
 	},
-	"pintada_vero":
+	"pintada_pareja":
 	{
 		"pagina": 1,
 		"uv": Rect2(0.866699, 0.815430, 0.123047, 0.069824),
@@ -265,7 +265,7 @@ const CARTELES := {
 		"recorte": true,
 		"puntos": {}
 	},
-	"pintada_chiquito":
+	"pintada_la_t":
 	{
 		"pagina": 1,
 		"uv": Rect2(0.432617, 0.928711, 0.212891, 0.046875),
@@ -542,10 +542,10 @@ static func leyenda(id: String) -> String:
 			return Copy.t("afueras.cartel.aguante")
 		"pintada_sergio":
 			return Copy.t("afueras.cartel.sergio_89")
-		"pintada_vero":
-			return Copy.t("afueras.cartel.vero_lucas")
-		"pintada_chiquito":
-			return Copy.t("afueras.cartel.chiquito_volve")
+		"pintada_pareja":
+			return Copy.t("afueras.cartel.pareja_2004")
+		"pintada_la_t":
+			return Copy.t("afueras.cartel.la_t")
 		"horario_veloz":
 			return Copy.t("afueras.cartel.veloz") + "\n" + Copy.t("afueras.cartel.veloz_horario")
 		"molino_sosa":

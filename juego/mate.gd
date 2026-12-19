@@ -94,7 +94,6 @@ var _pava_afuera := false
 var _vacia_avisada := false
 var derramado := 0.0
 var secada := false
-var diego := false
 var prestado := false
 var _rico := 0
 
@@ -340,7 +339,8 @@ func _torno(perfil: PackedVector2Array, lados: int) -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in perfil.size() - 1:
 		for k in lados:
-			var esquinas := [[i, k], [i + 1, k], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i, k + 1]]
+			# gancho de aspecto.gd: las caras miran hacia afuera (al revés, el mate se alumbraba por dentro y quedaba negro)
+			var esquinas := [[i, k], [i + 1, k + 1], [i + 1, k], [i, k], [i, k + 1], [i + 1, k + 1]]
 			for e in esquinas:
 				var p := perfil[e[0]]
 				var n := normales[e[0]]
@@ -528,7 +528,6 @@ func reiniciar():
 	anafe = false
 	_pava_afuera = false
 	_vacia_avisada = false
-	diego = false
 	mate.show()
 	_apoyar_pava()
 	_guardar_bombilla()
@@ -582,7 +581,7 @@ func _lugar_bombilla(centro: Vector3) -> Vector3:
 		Vector3(0, .1, 0)
 	]:
 		var p: Vector3 = centro + d
-		if _cabe_bombilla(p) and _a_la_vista(centro, p):
+		if _cabe_bombilla(p) and a_la_vista(centro, p):
 			return p
 	if centro.distance_to(BOMBILLA_MESADA) > .01:
 		return _lugar_bombilla(BOMBILLA_MESADA)
@@ -600,7 +599,7 @@ func _cabe_bombilla(p: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty()
 
 
-func _a_la_vista(desde: Vector3, hasta: Vector3) -> bool:
+func a_la_vista(desde: Vector3, hasta: Vector3) -> bool:
 	if desde.distance_to(hasta) < .001:
 		return true
 	var rayo := PhysicsRayQueryParameters3D.create(desde, hasta, 1)
@@ -722,7 +721,7 @@ func uso(mano: RigidBody3D) -> String:
 func indicio(mano: RigidBody3D) -> String:
 	if mano != mate or uso(mano) != "":
 		return ""
-	if j.historia.activo and j.historia.etapa in j.historia.SIN_AVISO:
+	if j.historia.activo and j.historia.sin_aviso():
 		return ""
 	if not cargado:
 		return Copy.t("mate.accion.sucio_enjuagalo_pileta") if sucio else Copy.t("mate.accion.vacio_echale_yerba")
@@ -955,13 +954,6 @@ func _tragar() -> String:
 	elif cebadas % 3 == 0:
 		frase = RICO[_rico % RICO.size()]
 		_rico += 1
-	if cebadas == 4 and not diego:
-		diego = true
-		j.temporizador(3.5).connect(
-			func():
-				j.sonido.play_fx("sms", j.nico.cam.global_position)
-				j.hud.aviso(Copy.t("mate.sms_diego"), 5.5)
-		)
 	return frase
 
 

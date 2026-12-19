@@ -6,7 +6,7 @@ extends SceneTree
 ##     [--salida ../capturas/1.0.1/zonas] [--estetica ps2|suave|limpia] [--solo contenedor]
 ## Guarda <salida>/<calidad>/<zona>.png con la vista 3D agrandada al doble (1152x648), sin el HUD.
 ## El contenedor se mira desde el camino real: saliendo por la chapa del depósito.
-const Ruta = preload("res://medicion/desvio_dev.gd")
+const Ruta = preload("res://medicion/dias_dev.gd")
 const Escenas = preload("res://escenas_dev.gd")
 
 ## [nombre, desde, hacia]. Antes de las 03:12, con lluvia media.
@@ -123,7 +123,7 @@ func ejecutar():
 	Escenas.abrir(j, "servicio")
 	for z in ZONAS:
 		await foto(z)
-	Ruta.iniciar(j, _escena("amenaza"), true, false)
+	Ruta.iniciar(j, _escena("vie_fotos"))
 	await create_timer(1.0).timeout
 	j.prueba = true
 	j.hud.hide()

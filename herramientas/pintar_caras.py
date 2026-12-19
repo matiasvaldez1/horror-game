@@ -3,7 +3,10 @@
 
 Uso:
   python3 herramientas/pintar_caras.py            # todas
-  python3 herramientas/pintar_caras.py ruben
+  python3 herramientas/pintar_caras.py hombre
+
+Los ids son los de personas.gd: «mariana» es Camila (y «mariana_empapada», la misma cara mojada, para la
+variante del viernes), «hombre» es Julián, «vec_peaton» es doña Irma.
 
 Cada retrato sale a herramientas/caras-fuente/<id>.png ya alineado con la cabeza y después
 pasa por caras.py, igual que una foto, para quedar en juego/caras/<id>.png.
@@ -25,19 +28,24 @@ ALTO = round((Y1 - Y0) * ESCALA)
 OJO_X, OJO_Y, BOCA_Y = .034, .111, .056
 
 CARAS = {
-	"mariana": dict(piel=(204, 162, 132), pelo=(52, 36, 27), labios=(168, 98, 92), iris=(70, 46, 30),
-		cejas=.9, ceja_alto=.0026, entradas=.176, ojeras=.55, barba=0, bigote=0, arrugas=.15,
-		ojo_alto=.0072, labio_ancho=.0165, mechones=True, semilla=7),
-	"hombre": dict(piel=(192, 150, 120), pelo=(30, 26, 23), labios=(150, 104, 94), iris=(44, 32, 24),
-		cejas=1.25, ceja_alto=.0034, entradas=.181, ojeras=.35, barba=.85, bigote=0, arrugas=.35,
-		ojo_alto=.0062, labio_ancho=.0175, patillas=True, semilla=13),
-	"ruben": dict(piel=(176, 126, 94), pelo=(112, 98, 86), labios=(146, 92, 80), iris=(58, 44, 30),
-		cejas=1.1, ceja_alto=.0032, entradas=.192, ojeras=.75, barba=.25, bigote=1, arrugas=1.0,
-		ojo_alto=.0064, labio_ancho=.018, semilla=21),
+	# Camila, 24. Es la cara de la clienta, de la figura y de la foto: no tiene nada raro.
+	"mariana": dict(piel=(212, 170, 141), pelo=(56, 39, 29), labios=(174, 104, 98), iris=(82, 56, 36),
+		cejas=.85, ceja_alto=.0024, entradas=.178, ojeras=.25, barba=0, bigote=0, arrugas=.05,
+		ojo_alto=.0076, labio_ancho=.0162, mechones=True, semilla=91),
+	# Julián, 28: el hermano. Una semana durmiendo en el auto, sin afeitarse, los ojos de haber llorado.
+	"hombre": dict(piel=(200, 158, 128), pelo=(40, 30, 24), labios=(156, 104, 96), iris=(74, 52, 34),
+		cejas=1.0, ceja_alto=.003, entradas=.187, ojeras=.75, barba=.38, bigote=0, arrugas=.2,
+		ojo_alto=.0068, labio_ancho=.017, patillas=True, llorado=.8, semilla=61),
+	# Doña Irma, setenta y pico: canosa, arrugas de mirar por la ventana, no duerme.
+	"vec_peaton": dict(piel=(202, 162, 140), pelo=(180, 173, 163), labios=(160, 108, 104), iris=(86, 74, 60),
+		cejas=.55, ceja_alto=.0021, entradas=.181, ojeras=.8, barba=0, bigote=0, arrugas=1.0,
+		ojo_alto=.0056, labio_ancho=.0156, semilla=55),
 	"sergio": dict(piel=(188, 140, 110), pelo=(118, 104, 92), labios=(150, 98, 88), iris=(62, 50, 38),
 		cejas=1.0, ceja_alto=.003, entradas=.198, ojeras=.95, barba=.4, bigote=0, arrugas=.85,
 		ojo_alto=.0058, labio_ancho=.0172, semilla=34),
 }
+# La misma Camila, empapada: mismos rasgos y misma semilla, el pelo pegado a la frente y la piel fría.
+CARAS["mariana_empapada"] = dict(CARAS["mariana"], labios=(150, 104, 110), ojeras=.6, mojada=True)
 
 # Lo que no cierra, de a poco: a primera vista son caras normales y al segundo algo molesta.
 # separa: cada ojo se corre hacia afuera (m). desnivel: el ojo derecho de la imagen sube y el otro baja (m).
@@ -45,15 +53,16 @@ CARAS = {
 # se va para afuera (m). brillo: reflejo del ojo. frio: piel desaturada, cerosa y fría. ojeras: se suman.
 # colores y jpeg van a caras.py: foto de baja calidad. La boca torcida va en personas.gd (RAREZA),
 # porque la boca 3D tapa la pintada.
+# En «Ahora no» nadie es raro: Julián es un tipo desesperado y Camila, la de la foto. Lo frío queda para
+# la variante empapada.
+NORMAL = dict(separa=0, desnivel=0, pupila=1.0, esclera=1.0, bizco=0, brillo=1.0, frio=0, ojeras=0, colores=48, jpeg=0)
 RAREZA = {
 	"sergio": dict(separa=.0004, desnivel=.0004, pupila=.93, esclera=.95, bizco=.0002, brillo=.85, frio=.1,
 		ojeras=.1, colores=44, jpeg=0),
-	"mariana": dict(separa=.0004, desnivel=-.0004, pupila=.9, esclera=.95, bizco=.0002, brillo=.9, frio=.08,
-		ojeras=.08, colores=44, jpeg=0),
-	"ruben": dict(separa=.0008, desnivel=.0008, pupila=.82, esclera=.91, bizco=.0005, brillo=.6, frio=.2,
-		ojeras=.2, colores=36, jpeg=76),
-	"hombre": dict(separa=.0014, desnivel=.0014, pupila=.68, esclera=.86, bizco=.001, brillo=.3, frio=.17,
-		ojeras=.35, colores=32, jpeg=72),
+	"mariana": NORMAL,
+	"mariana_empapada": dict(NORMAL, esclera=.93, brillo=.7, frio=.55, ojeras=.2),
+	"hombre": dict(NORMAL, separa=.0003, desnivel=.0003, esclera=.94, ojeras=.2),
+	"vec_peaton": dict(NORMAL, pupila=.95, esclera=.93, brillo=.85, ojeras=.15, colores=44),
 }
 
 
@@ -122,6 +131,13 @@ def ojo(base, cx, f, rnd):
 	d = ImageDraw.Draw(c)
 	elipse(d, cx, oy + .003, .019, .011, tono(f["piel"], .55, 120))
 	sumar(base, c, .004)
+	llorado = f.get("llorado", 0)
+	if llorado > 0:
+		# Los párpados hinchados y colorados de haber llorado.
+		c = capa()
+		d = ImageDraw.Draw(c)
+		elipse(d, cx, oy + .001, .02, .0105, (176, 84, 80, round(95 * llorado)))
+		sumar(base, c, .0035)
 	ojeras = f["ojeras"] + r["ojeras"]
 	if ojeras > 0:
 		c = capa()
@@ -143,7 +159,8 @@ def ojo(base, cx, f, rnd):
 	interior = capa()
 	d = ImageDraw.Draw(interior)
 	e = r["esclera"]
-	d.rectangle([(0, 0), (ANCHO, ALTO)], fill=tuple(round(v * e + 150 * (1 - e)) for v in (176, 160, 148)) + (255,))
+	blanco = (176, 160 - 26 * llorado, 148 - 20 * llorado)
+	d.rectangle([(0, 0), (ANCHO, ALTO)], fill=tuple(round(v * e + 150 * (1 - e)) for v in blanco) + (255,))
 	ix = cx + rnd.uniform(-.0006, .0006) + (r["bizco"] if cx > 0 else 0)
 	iris = 1 - (1 - r["pupila"]) * .45
 	elipse(d, ix, oy + .0004, .0066 * iris, .0066 * iris, tono(f["iris"], 1.0))
@@ -261,6 +278,31 @@ def pelo(base, f, rnd):
 	sumar(base, c, .004)
 
 
+def mojado(base, f, rnd):
+	"""El pelo pesado de agua, pegado a la frente y a las sienes, y la piel con brillo de mojada."""
+	if not f.get("mojada"):
+		return
+	c = capa()
+	d = ImageDraw.Draw(c)
+	for x0, largo, tira in ((-.058, .062, -1), (-.04, .05, -1), (-.022, .036, 1), (-.004, .044, -1), (.017, .03, 1),
+			(.036, .052, 1), (.055, .07, 1), (-.071, .085, -1), (.07, .09, 1)):
+		grosor = rnd.uniform(.0022, .0042)
+		pts = [(x0 + tira * .005 * math.sin(t * 2.6) + rnd.gauss(0, .0003), f["entradas"] + .004 - largo * t)
+			for t in [k / 14 for k in range(15)]]
+		trazo(d, pts, tono(f["pelo"], .62, 245), grosor)
+		trazo(d, [(x + .0009, y) for x, y in pts], tono(f["pelo"], 1.5, 90), .0006)
+	sumar(base, c, .0005)
+	# Gotas que bajan por los pómulos y el brillo del agua en la nariz.
+	c = capa()
+	d = ImageDraw.Draw(c)
+	for _ in range(16):
+		x = rnd.uniform(-.06, .06)
+		y = rnd.uniform(.03, .13)
+		trazo(d, [(x, y), (x + rnd.gauss(0, .0006), y - rnd.uniform(.004, .012))], (232, 238, 244, 70), .0009)
+	elipse(d, .001, .094, .0022, .005, (236, 240, 246, 44))
+	sumar(base, c, .0006)
+
+
 def zona_barba(x, y):
 	ax = abs(x)
 	if ax > .082 or y > .105:
@@ -362,6 +404,7 @@ def pintar(nombre):
 	barba(base, f, rnd)
 	bigote(base, f, rnd)
 	pelo(base, f, rnd)
+	mojado(base, f, rnd)
 	# Piel cerosa y fría: menos color y un velo azulado.
 	k = f["raro"]["frio"]
 	if k > 0:

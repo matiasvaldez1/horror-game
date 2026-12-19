@@ -1,0 +1,410 @@
+vista,calidad,sistema,en_cuadro,proyectan_en_cuadro,proyectan_cerca,mallas
+portada,Alta,(servidor: visibles),1100,,,
+portada,Alta,(servidor: sombra),0,,,
+portada,Alta,(servidor: total del cuadro),1111,,,
+portada,Alta,playa,155,54,43,163
+portada,Alta,objetos,173,116,15,172
+portada,Alta,interior,136,56,4,136
+portada,Alta,edificio,117,65,17,117
+portada,Alta,tareas,120,66,8,120
+portada,Alta,perro,53,53,53,53
+portada,Alta,gomeria,99,85,0,99
+portada,Alta,afueras,51,18,0,51
+portada,Alta,mostrador,36,24,12,36
+portada,Alta,sector_generador,37,24,0,37
+portada,Alta,descanso,26,16,8,26
+portada,Alta,sector_lluvia_estacion,27,0,0,27
+portada,Alta,utileria,16,12,9,16
+portada,Alta,mate,18,12,0,18
+portada,Alta,sector_fondo,12,8,0,12
+portada,Alta,paseo/bicicleta,11,6,0,11
+portada,Alta,afueras/caserio,9,0,0,9
+portada,Alta,luces,8,0,0,8
+portada,Alta,interior/radio,6,2,0,6
+portada,Alta,paseo,4,1,0,4
+portada,Alta,sector_pilar,0,0,4,4
+portada,Alta,aspecto_aire,2,0,0,2
+portada,Alta,titulo,1,0,0,1
+portada,Alta,animales,1,0,0,1
+portada,Alta,afueras/chacra,1,1,0,1
+tarde_shop,Alta,(servidor: visibles),1682,,,
+tarde_shop,Alta,(servidor: sombra),0,,,
+tarde_shop,Alta,(servidor: total del cuadro),1743,,,
+tarde_shop,Alta,objetos,109,66,116,158
+tarde_shop,Alta,playa,133,34,39,152
+tarde_shop,Alta,tareas,84,50,67,101
+tarde_shop,Alta,interior,76,35,57,98
+tarde_shop,Alta,edificio,63,32,67,98
+tarde_shop,Alta,perro,53,53,53,53
+tarde_shop,Alta,personas,44,43,43,44
+tarde_shop,Alta,desvio_actores,38,24,24,38
+tarde_shop,Alta,mostrador,36,24,24,36
+tarde_shop,Alta,afueras,39,0,0,39
+tarde_shop,Alta,descanso,13,8,16,21
+tarde_shop,Alta,sector_generador,0,0,24,24
+tarde_shop,Alta,utileria,12,9,12,15
+tarde_shop,Alta,paseo/bicicleta,11,6,6,11
+tarde_shop,Alta,sector_auto_nico,0,0,13,13
+tarde_shop,Alta,sector_pilar,8,4,4,8
+tarde_shop,Alta,mate,0,0,12,12
+tarde_shop,Alta,tele,7,4,4,7
+tarde_shop,Alta,sector_fondo,3,0,8,11
+tarde_shop,Alta,interior/radio,8,2,2,8
+tarde_shop,Alta,sector_ranchos,8,0,0,8
+tarde_shop,Alta,luces,8,0,0,8
+tarde_shop,Alta,sector_caballos,7,5,0,7
+tarde_shop,Alta,sector_lluvia_estacion,6,0,0,6
+tarde_shop,Alta,paseo,4,1,1,4
+tarde_shop,Alta,cosas_nico,0,0,4,4
+tarde_shop,Alta,aspecto_aire,3,0,0,3
+tarde_shop,Alta,afueras/caserio,2,0,0,2
+tarde_shop,Alta,sector_enfrente_0,1,0,0,1
+tarde_llegada,Alta,(servidor: visibles),2155,,,
+tarde_llegada,Alta,(servidor: sombra),0,,,
+tarde_llegada,Alta,(servidor: total del cuadro),2165,,,
+tarde_llegada,Alta,objetos,166,109,116,172
+tarde_llegada,Alta,edificio,139,67,67,139
+tarde_llegada,Alta,tareas,111,60,67,118
+tarde_llegada,Alta,playa,133,39,39,147
+tarde_llegada,Alta,interior,103,53,57,107
+tarde_llegada,Alta,perro,53,53,53,53
+tarde_llegada,Alta,personas,58,56,41,58
+tarde_llegada,Alta,gomeria,2,1,85,86
+tarde_llegada,Alta,desvio_actores,38,24,24,38
+tarde_llegada,Alta,mostrador,36,24,24,36
+tarde_llegada,Alta,afueras,39,0,0,39
+tarde_llegada,Alta,sector_auto_nico,20,11,13,22
+tarde_llegada,Alta,utileria,20,12,12,20
+tarde_llegada,Alta,descanso,13,8,16,21
+tarde_llegada,Alta,sector_generador,0,0,24,24
+tarde_llegada,Alta,mate,11,9,12,14
+tarde_llegada,Alta,paseo/bicicleta,11,6,6,11
+tarde_llegada,Alta,sector_pilar,8,4,4,8
+tarde_llegada,Alta,sector_lluvia_estacion,12,0,0,12
+tarde_llegada,Alta,tele,7,4,4,7
+tarde_llegada,Alta,cosas_nico,6,4,4,6
+tarde_llegada,Alta,sector_ranchos,9,1,0,9
+tarde_llegada,Alta,sector_fondo,3,0,6,9
+tarde_llegada,Alta,luces,8,0,0,8
+tarde_llegada,Alta,interior/radio,6,2,2,6
+tarde_llegada,Alta,sector_caballos,7,5,0,7
+tarde_llegada,Alta,sector_enfrente_0,5,0,0,5
+tarde_llegada,Alta,paseo,4,1,1,4
+tarde_llegada,Alta,animales,4,0,0,4
+tarde_llegada,Alta,afueras/caserio,4,0,0,4
+tarde_llegada,Alta,aspecto_aire,3,0,0,3
+tarde_playon,Alta,(servidor: visibles),260,,,
+tarde_playon,Alta,(servidor: sombra),0,,,
+tarde_playon,Alta,(servidor: total del cuadro),262,,,
+tarde_playon,Alta,objetos,0,0,116,115
+tarde_playon,Alta,perro,45,45,53,53
+tarde_playon,Alta,playa,61,20,32,80
+tarde_playon,Alta,gomeria,0,0,85,85
+tarde_playon,Alta,tareas,8,7,67,68
+tarde_playon,Alta,edificio,6,3,65,68
+tarde_playon,Alta,interior,1,0,54,55
+tarde_playon,Alta,afueras,35,10,6,36
+tarde_playon,Alta,personas,0,0,38,38
+tarde_playon,Alta,mostrador,0,0,24,24
+tarde_playon,Alta,sector_generador,0,0,24,24
+tarde_playon,Alta,descanso,0,0,16,16
+tarde_playon,Alta,sector_auto_nico,0,0,13,13
+tarde_playon,Alta,utileria,0,0,12,12
+tarde_playon,Alta,mate,0,0,12,12
+tarde_playon,Alta,sector_pilar,8,4,4,8
+tarde_playon,Alta,sector_ranchos,9,1,0,9
+tarde_playon,Alta,sector_caballos,8,5,0,8
+tarde_playon,Alta,sector_fondo,2,0,4,6
+tarde_playon,Alta,paseo/bicicleta,0,0,6,6
+tarde_playon,Alta,tele,0,0,4,4
+tarde_playon,Alta,afueras/caserio,3,0,0,3
+tarde_playon,Alta,sector_lluvia_estacion,3,0,0,3
+tarde_playon,Alta,interior/radio,0,0,2,2
+tarde_playon,Alta,paseo,0,0,1,1
+tarde_playon,Alta,aspecto_aire,1,0,0,1
+tarde_surtidor,Alta,(servidor: visibles),1945,,,
+tarde_surtidor,Alta,(servidor: sombra),0,,,
+tarde_surtidor,Alta,(servidor: total del cuadro),1955,,,
+tarde_surtidor,Alta,objetos,168,111,116,172
+tarde_surtidor,Alta,interior,133,54,54,133
+tarde_surtidor,Alta,gomeria,100,85,85,100
+tarde_surtidor,Alta,edificio,90,42,65,113
+tarde_surtidor,Alta,tareas,25,11,67,81
+tarde_surtidor,Alta,personas,34,33,41,42
+tarde_surtidor,Alta,sector_generador,37,24,24,37
+tarde_surtidor,Alta,mostrador,36,24,24,36
+tarde_surtidor,Alta,playa,27,14,32,52
+tarde_surtidor,Alta,perro,0,0,53,53
+tarde_surtidor,Alta,afueras,44,24,7,50
+tarde_surtidor,Alta,descanso,26,16,16,26
+tarde_surtidor,Alta,mate,18,12,12,18
+tarde_surtidor,Alta,utileria,18,12,12,18
+tarde_surtidor,Alta,desvio_actores,3,2,24,25
+tarde_surtidor,Alta,sector_fondo,17,12,4,17
+tarde_surtidor,Alta,sector_auto_nico,7,5,13,15
+tarde_surtidor,Alta,paseo/bicicleta,11,6,6,11
+tarde_surtidor,Alta,afueras/caserio,16,0,0,16
+tarde_surtidor,Alta,desvio_vida,12,4,0,12
+tarde_surtidor,Alta,sector_lluvia_estacion,12,0,0,12
+tarde_surtidor,Alta,tele,7,4,4,7
+tarde_surtidor,Alta,luces,8,0,0,8
+tarde_surtidor,Alta,interior/radio,6,2,2,6
+tarde_surtidor,Alta,sector_tajamar,6,3,0,6
+tarde_surtidor,Alta,paseo,4,1,1,4
+tarde_surtidor,Alta,sector_pilar,0,0,4,4
+tarde_surtidor,Alta,aspecto_aire,2,0,0,2
+tarde_pueblo,Alta,(servidor: visibles),253,,,
+tarde_pueblo,Alta,(servidor: sombra),0,,,
+tarde_pueblo,Alta,(servidor: total del cuadro),263,,,
+tarde_pueblo,Alta,personas,56,56,38,56
+tarde_pueblo,Alta,afueras/chacra,1,0,77,78
+tarde_pueblo,Alta,afueras,63,27,3,63
+tarde_pueblo,Alta,desvio_vida,12,4,4,12
+tarde_pueblo,Alta,afueras/hogar,13,12,2,13
+tarde_pueblo,Alta,afueras/caserio,13,0,0,13
+tarde_pueblo,Alta,vecinos,4,4,4,4
+tarde_pueblo,Alta,sector_campanario,5,4,0,5
+tarde_pueblo,Alta,playa,1,1,2,2
+tarde_pueblo,Alta,aspecto_aire,2,0,0,2
+atardecer_shop,Alta,(servidor: visibles),1583,,,
+atardecer_shop,Alta,(servidor: sombra),0,,,
+atardecer_shop,Alta,(servidor: total del cuadro),1629,,,
+atardecer_shop,Alta,objetos,112,66,118,163
+atardecer_shop,Alta,playa,133,34,39,152
+atardecer_shop,Alta,tareas,84,50,67,101
+atardecer_shop,Alta,interior,76,35,57,98
+atardecer_shop,Alta,edificio,63,32,67,98
+atardecer_shop,Alta,perro,53,53,53,53
+atardecer_shop,Alta,mostrador,36,24,24,36
+atardecer_shop,Alta,personas,24,23,23,24
+atardecer_shop,Alta,afueras,39,0,0,39
+atardecer_shop,Alta,descanso,13,8,16,21
+atardecer_shop,Alta,sector_generador,0,0,24,24
+atardecer_shop,Alta,utileria,12,9,12,15
+atardecer_shop,Alta,paseo/bicicleta,11,6,6,11
+atardecer_shop,Alta,sector_auto_nico,0,0,13,13
+atardecer_shop,Alta,mate,0,0,12,12
+atardecer_shop,Alta,sector_pilar,8,4,4,8
+atardecer_shop,Alta,tele,7,4,4,7
+atardecer_shop,Alta,sector_fondo,3,0,8,11
+atardecer_shop,Alta,interior/radio,8,2,2,8
+atardecer_shop,Alta,sector_ranchos,9,1,0,9
+atardecer_shop,Alta,luces,8,0,0,8
+atardecer_shop,Alta,sector_caballos,7,5,0,7
+atardecer_shop,Alta,acecho,6,0,0,6
+atardecer_shop,Alta,sector_lluvia_estacion,6,0,0,6
+atardecer_shop,Alta,paseo,4,1,1,4
+atardecer_shop,Alta,cosas_nico,0,0,4,4
+atardecer_shop,Alta,aspecto_aire,3,0,0,3
+atardecer_shop,Alta,afueras/caserio,2,0,0,2
+atardecer_shop,Alta,sector_enfrente_0,1,0,0,1
+noche_shop,Alta,(servidor: visibles),633,,,
+noche_shop,Alta,(servidor: sombra),0,,,
+noche_shop,Alta,(servidor: total del cuadro),635,,,
+noche_shop,Alta,objetos,112,66,118,163
+noche_shop,Alta,playa,133,34,39,152
+noche_shop,Alta,tareas,84,50,67,101
+noche_shop,Alta,interior,76,35,57,98
+noche_shop,Alta,edificio,63,32,67,98
+noche_shop,Alta,mostrador,36,24,24,36
+noche_shop,Alta,afueras,39,0,0,39
+noche_shop,Alta,descanso,13,8,16,21
+noche_shop,Alta,sector_generador,0,0,24,24
+noche_shop,Alta,utileria,12,9,12,15
+noche_shop,Alta,paseo/bicicleta,11,6,6,11
+noche_shop,Alta,perro,8,8,8,8
+noche_shop,Alta,sector_auto_nico,0,0,13,13
+noche_shop,Alta,mate,0,0,12,12
+noche_shop,Alta,sector_pilar,8,4,4,8
+noche_shop,Alta,tele,7,4,4,7
+noche_shop,Alta,sector_fondo,3,0,8,11
+noche_shop,Alta,interior/radio,8,2,2,8
+noche_shop,Alta,sector_ranchos,9,1,0,9
+noche_shop,Alta,luces,8,0,0,8
+noche_shop,Alta,sector_caballos,7,5,0,7
+noche_shop,Alta,acecho,6,0,0,6
+noche_shop,Alta,sector_lluvia_estacion,6,0,0,6
+noche_shop,Alta,paseo,4,1,1,4
+noche_shop,Alta,cosas_nico,0,0,4,4
+noche_shop,Alta,aspecto_aire,3,0,0,3
+noche_shop,Alta,afueras/caserio,2,0,0,2
+noche_shop,Alta,sector_enfrente_0,1,0,0,1
+noche_gondolas,Alta,(servidor: visibles),400,,,
+noche_gondolas,Alta,(servidor: sombra),0,,,
+noche_gondolas,Alta,(servidor: total del cuadro),402,,,
+noche_gondolas,Alta,playa,121,32,36,136
+noche_gondolas,Alta,objetos,31,22,118,126
+noche_gondolas,Alta,edificio,40,19,67,88
+noche_gondolas,Alta,interior,29,7,57,79
+noche_gondolas,Alta,tareas,16,9,67,74
+noche_gondolas,Alta,perro,54,53,8,54
+noche_gondolas,Alta,mostrador,17,14,24,27
+noche_gondolas,Alta,afueras,34,0,0,34
+noche_gondolas,Alta,descanso,13,8,16,21
+noche_gondolas,Alta,sector_generador,0,0,24,24
+noche_gondolas,Alta,utileria,12,9,12,15
+noche_gondolas,Alta,personas,16,15,0,16
+noche_gondolas,Alta,sector_auto_nico,0,0,13,13
+noche_gondolas,Alta,mate,0,0,12,12
+noche_gondolas,Alta,tele,7,4,4,7
+noche_gondolas,Alta,sector_fondo,2,0,6,8
+noche_gondolas,Alta,sector_enfrente_0,8,0,0,8
+noche_gondolas,Alta,luces,8,0,0,8
+noche_gondolas,Alta,acecho,6,0,0,6
+noche_gondolas,Alta,paseo/bicicleta,0,0,6,6
+noche_gondolas,Alta,cosas_nico,0,0,4,4
+noche_gondolas,Alta,sector_ranchos,4,0,0,4
+noche_gondolas,Alta,afueras/caserio,4,0,0,4
+noche_gondolas,Alta,sector_pilar,0,0,4,4
+noche_gondolas,Alta,sector_lluvia_estacion,3,0,0,3
+noche_gondolas,Alta,interior/radio,0,0,2,2
+noche_gondolas,Alta,aspecto_aire,2,0,0,2
+noche_gondolas,Alta,paseo,0,0,1,1
+noche_bano,Alta,(servidor: visibles),688,,,
+noche_bano,Alta,(servidor: sombra),0,,,
+noche_bano,Alta,(servidor: total del cuadro),690,,,
+noche_bano,Alta,objetos,174,111,118,180
+noche_bano,Alta,interior,144,57,57,144
+noche_bano,Alta,edificio,131,66,67,132
+noche_bano,Alta,tareas,22,8,70,84
+noche_bano,Alta,playa,27,14,37,57
+noche_bano,Alta,mostrador,36,24,24,36
+noche_bano,Alta,descanso,26,16,16,26
+noche_bano,Alta,utileria,22,12,12,22
+noche_bano,Alta,mate,18,12,12,18
+noche_bano,Alta,sector_generador,2,2,24,24
+noche_bano,Alta,afueras,24,0,0,24
+noche_bano,Alta,sector_auto_nico,10,7,13,16
+noche_bano,Alta,sector_fondo,17,12,4,17
+noche_bano,Alta,paseo/bicicleta,11,6,6,11
+noche_bano,Alta,tele,7,4,4,7
+noche_bano,Alta,afueras/caserio,10,0,0,10
+noche_bano,Alta,cosas_nico,6,4,4,6
+noche_bano,Alta,sector_tajamar,9,3,0,9
+noche_bano,Alta,sector_lluvia_estacion,9,0,0,9
+noche_bano,Alta,perro,0,0,8,8
+noche_bano,Alta,interior/radio,6,2,2,6
+noche_bano,Alta,luces,8,0,0,8
+noche_bano,Alta,paseo,4,1,1,4
+noche_bano,Alta,sector_pilar,0,0,4,4
+noche_bano,Alta,aspecto_aire,3,0,0,3
+noche_playon,Alta,(servidor: visibles),138,,,
+noche_playon,Alta,(servidor: sombra),0,,,
+noche_playon,Alta,(servidor: total del cuadro),194,,,
+noche_playon,Alta,objetos,0,0,118,117
+noche_playon,Alta,playa,66,20,32,85
+noche_playon,Alta,gomeria,0,0,85,85
+noche_playon,Alta,tareas,8,7,67,68
+noche_playon,Alta,edificio,6,3,65,68
+noche_playon,Alta,interior,1,0,54,55
+noche_playon,Alta,afueras,36,1,0,36
+noche_playon,Alta,sector_generador,0,0,24,24
+noche_playon,Alta,mostrador,0,0,24,24
+noche_playon,Alta,descanso,0,0,16,16
+noche_playon,Alta,sector_auto_nico,0,0,13,13
+noche_playon,Alta,mate,0,0,12,12
+noche_playon,Alta,sector_pilar,8,4,4,8
+noche_playon,Alta,utileria,0,0,12,12
+noche_playon,Alta,sector_ranchos,9,1,0,9
+noche_playon,Alta,sector_caballos,8,5,0,8
+noche_playon,Alta,perro,0,0,8,8
+noche_playon,Alta,acecho,6,0,0,6
+noche_playon,Alta,sector_fondo,2,0,4,6
+noche_playon,Alta,paseo/bicicleta,0,0,6,6
+noche_playon,Alta,tele,0,0,4,4
+noche_playon,Alta,afueras/caserio,3,0,0,3
+noche_playon,Alta,sector_lluvia_estacion,3,0,0,3
+noche_playon,Alta,interior/radio,0,0,2,2
+noche_playon,Alta,aspecto_aire,2,0,0,2
+noche_playon,Alta,paseo,0,0,1,1
+noche_desde_ruta,Alta,(servidor: visibles),1018,,,
+noche_desde_ruta,Alta,(servidor: sombra),0,,,
+noche_desde_ruta,Alta,(servidor: total del cuadro),1260,,,
+noche_desde_ruta,Alta,objetos,183,116,118,184
+noche_desde_ruta,Alta,interior,134,54,54,134
+noche_desde_ruta,Alta,edificio,120,65,65,120
+noche_desde_ruta,Alta,gomeria,100,85,85,100
+noche_desde_ruta,Alta,tareas,94,57,66,103
+noche_desde_ruta,Alta,playa,93,25,39,114
+noche_desde_ruta,Alta,sector_generador,37,24,24,37
+noche_desde_ruta,Alta,mostrador,36,24,24,36
+noche_desde_ruta,Alta,afueras,50,18,0,50
+noche_desde_ruta,Alta,descanso,26,16,16,26
+noche_desde_ruta,Alta,sector_auto_nico,21,13,13,21
+noche_desde_ruta,Alta,mate,18,12,12,18
+noche_desde_ruta,Alta,utileria,16,12,12,16
+noche_desde_ruta,Alta,sector_lluvia_estacion,21,0,0,21
+noche_desde_ruta,Alta,sector_fondo,17,12,3,17
+noche_desde_ruta,Alta,personas,18,18,0,18
+noche_desde_ruta,Alta,paseo/bicicleta,11,6,6,11
+noche_desde_ruta,Alta,afueras/caserio,12,0,0,12
+noche_desde_ruta,Alta,tele,7,4,4,7
+noche_desde_ruta,Alta,vecinos/desvio_pueblo,9,7,0,9
+noche_desde_ruta,Alta,sector_tajamar,9,3,0,9
+noche_desde_ruta,Alta,perro,0,0,8,8
+noche_desde_ruta,Alta,interior/radio,6,2,2,6
+noche_desde_ruta,Alta,luces,8,0,0,8
+noche_desde_ruta,Alta,paseo,4,1,1,4
+noche_desde_ruta,Alta,sector_pilar,0,0,4,4
+noche_desde_ruta,Alta,aspecto_aire,3,0,0,3
+noche_desde_ruta,Alta,animales,1,0,0,1
+noche_desde_ruta,Alta,sector_ranchos,0,0,1,1
+apagon_shop,Alta,(servidor: visibles),664,,,
+apagon_shop,Alta,(servidor: sombra),0,,,
+apagon_shop,Alta,(servidor: total del cuadro),666,,,
+apagon_shop,Alta,objetos,112,66,118,163
+apagon_shop,Alta,playa,125,34,39,144
+apagon_shop,Alta,tareas,84,50,67,101
+apagon_shop,Alta,interior,76,35,57,98
+apagon_shop,Alta,edificio,63,32,67,98
+apagon_shop,Alta,mostrador,36,24,24,36
+apagon_shop,Alta,afueras,37,0,0,37
+apagon_shop,Alta,personas,16,15,15,16
+apagon_shop,Alta,descanso,13,8,16,21
+apagon_shop,Alta,utileria,12,9,12,15
+apagon_shop,Alta,sector_generador,0,0,23,23
+apagon_shop,Alta,acecho,20,0,0,20
+apagon_shop,Alta,paseo/bicicleta,11,6,6,11
+apagon_shop,Alta,perro,8,8,8,8
+apagon_shop,Alta,sector_auto_nico,0,0,13,13
+apagon_shop,Alta,mate,0,0,12,12
+apagon_shop,Alta,sector_pilar,8,4,4,8
+apagon_shop,Alta,sector_fondo,3,0,8,11
+apagon_shop,Alta,sector_ranchos,11,3,0,11
+apagon_shop,Alta,tele,7,4,4,7
+apagon_shop,Alta,interior/radio,8,2,2,8
+apagon_shop,Alta,luces,8,0,0,8
+apagon_shop,Alta,sector_caballos,7,5,0,7
+apagon_shop,Alta,nota_sergio,6,0,0,6
+apagon_shop,Alta,sector_lluvia_estacion,6,0,0,6
+apagon_shop,Alta,paseo,4,1,1,4
+apagon_shop,Alta,cosas_nico,0,0,4,4
+apagon_shop,Alta,persecucion,3,0,0,3
+apagon_shop,Alta,afueras/caserio,2,0,0,2
+apagon_shop,Alta,sector_enfrente_0,1,0,0,1
+apagon_shop,Alta,aspecto_aire,1,0,0,1
+claro,Alta,(servidor: visibles),577,,,
+claro,Alta,(servidor: sombra),0,,,
+claro,Alta,(servidor: total del cuadro),579,,,
+claro,Alta,playa,126,45,9,133
+claro,Alta,edificio,84,45,0,84
+claro,Alta,perro,33,33,45,53
+claro,Alta,gomeria,50,40,0,50
+claro,Alta,personas,41,23,0,41
+claro,Alta,afueras,32,0,0,32
+claro,Alta,sector_fondo,16,11,10,17
+claro,Alta,descanso,26,16,0,26
+claro,Alta,sector_lluvia_estacion,21,0,0,21
+claro,Alta,utileria,14,10,0,14
+claro,Alta,paseo/bicicleta,11,6,0,11
+claro,Alta,afueras/caserio,10,0,0,10
+claro,Alta,nico/manos,8,0,0,8
+claro,Alta,sector_pilar,8,4,0,8
+claro,Alta,luces,8,0,0,8
+claro,Alta,nota_sergio,6,0,0,6
+claro,Alta,sector_enfrente_0,5,0,0,5
+claro,Alta,sector_tajamar,5,1,0,5
+claro,Alta,paseo,4,1,0,4
+claro,Alta,objetos,3,0,0,3
+claro,Alta,aspecto_aire,3,0,0,3
+claro,Alta,interior,1,0,0,1

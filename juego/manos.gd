@@ -3,7 +3,9 @@ const Copy = preload("res://copy.gd")
 ## Las manos de Nico en primera persona. Cuelgan de la cámara y se acomodan después de objetos.gd (prioridad
 ## de proceso más alta): toman lo que se lleva donde se lo ve (la vista de objetos.gd, así no tiemblan), se
 ## estiran hacia lo que se usa con las manos libres (puertas, heladeras, la caja, teclas), sostienen el pucho
-## del descanso y sacan el facón del padre (facon.gd). Sin nada que hacer bajan fuera del cuadro y se apagan:
+## del descanso, llevan la linterna grande (linterna.gd) y sacan el facón del padre para cortar (facon.gd:
+## es una herramienta, no se muestra ni defiende). En un agarre de la persecución la manga izquierda queda
+## tironeada (`agarrada`) y al zafar da un tirón. Sin nada que hacer bajan fuera del cuadro y se apagan:
 ## no suman dibujo. Todo en coordenadas de la cámara: +X derecha, +Y arriba, -Z adelante.
 ## Cada mano mira con los dedos hacia su -Z, el dorso hacia su +Y y el pulgar hacia adentro (la derecha
 ## lo tiene en su -X, la izquierda en su +X).
@@ -40,7 +42,7 @@ var _pulgar := {}
 var _peso := {}
 var _cierre := {}
 var _ultima := {}
-## Gesto en curso: "tocar", "teclas", "correr", "sacar", "mostrar", "cortar", "clavar", "zafar", "guardar".
+## Gesto en curso: "tocar", "teclas", "correr", "cortar" o "tiron".
 var gesto := ""
 var _t := 0.0
 var _dur := 0.0
@@ -51,8 +53,6 @@ var _al_final := Callable()
 ## Lo que se acaba de dejar: la mano lo acompaña hasta que se apoya y se abre.
 var _soltado: RigidBody3D
 var _soltado_t := 0.0
-## El facón queda en la mano mientras dure la amenaza (facon.gd lo guarda).
-var facon_afuera := false
 var _medidas := {}
 
 
@@ -142,7 +142,7 @@ static func _base(dedos: Vector3, dorso: Vector3) -> Basis:
 
 
 func ocupado() -> bool:
-	return gesto in ["sacar", "cortar", "clavar", "zafar", "guardar"]
+	return gesto == "cortar"
 
 
 ## Medio tamaño de un objeto en sus ejes, sacado de su colisión.
@@ -172,6 +172,8 @@ func peso(b: RigidBody3D) -> float:
 
 ## Las dos manos para lo pesado, lo grande y las herramientas largas.
 func dos_manos(b: RigidBody3D) -> bool:
+	if b.has_meta("linterna"):
+		return false
 	var e := medidas(b)
 	return b.has_meta("pose") or b.has_meta("reposicion") or peso(b) > .45 or maxf(e.x, maxf(e.y, e.z)) > .17
 
@@ -208,7 +210,7 @@ func al_usar(a: CollisionObject3D):
 
 ## La mano que no lleva nada. Con algo en la derecha, la izquierda.
 func _libre() -> Node3D:
-	if j.objetos.mano or facon_afuera:
+	if j.objetos.mano:
 		return izquierda
 	return derecha
 
@@ -226,18 +228,6 @@ func _empezar(id: String, dur: float, mano: Node3D, punto: Vector3, medio := Cal
 	_al_final = final
 
 
-## Saca el facón de la funda en el cinto. `mostrar` lo deja en alto, a la vista, hasta que se guarde.
-func sacar_facon(mostrar := false, al_final := Callable()):
-	_empezar("mostrar" if mostrar else "sacar", .55, derecha, Vector3.ZERO, Callable(), al_final)
-	facon_afuera = mostrar
-	j.sonido.play_fx("facon_sacar", j.nico.cam.global_position)
-
-
-func guardar_facon(al_final := Callable()):
-	facon_afuera = false
-	_empezar("guardar", .5, derecha, Vector3.ZERO, Callable(), al_final)
-
-
 ## Un tajo con el facón hacia `punto` (en el mundo). `al_cortar` corre cuando la hoja pasa; `al_final`, con
 ## el facón de nuevo en la funda.
 func cortar(punto: Vector3, al_cortar := Callable(), al_final := Callable()):
@@ -245,20 +235,12 @@ func cortar(punto: Vector3, al_cortar := Callable(), al_final := Callable()):
 	j.sonido.play_fx("facon_sacar", j.nico.cam.global_position)
 
 
-## Clava la hoja en `punto` y la suelta: el facón queda ahí (facon.gd muestra el clavado).
-func clavar(punto: Vector3, al_clavar := Callable(), al_final := Callable()):
-	_empezar("clavar", .95, derecha, punto, al_clavar, al_final)
-	j.sonido.play_fx("facon_sacar", j.nico.cam.global_position)
+## Zafa de un agarre: un tirón de la manga hacia atrás (persecucion.gd).
+func tironear(al_final := Callable()):
+	_empezar("tiron", .7, derecha, Vector3.ZERO, Callable(), al_final)
 
 
-## Lo agarraron de la manga izquierda: con el facón, un tajo corto sobre la tela; sin él, un tirón.
-func zafar(con_facon: bool, al_medio := Callable(), al_final := Callable()):
-	_empezar("zafar" if con_facon else "tiron", 1.0 if con_facon else .7, derecha, Vector3.ZERO, al_medio, al_final)
-	if con_facon:
-		j.sonido.play_fx("facon_sacar", j.nico.cam.global_position)
-
-
-## La manga izquierda tironeada hacia adelante mientras dura el agarre (facon.gd).
+## La manga izquierda tironeada hacia adelante mientras dura el agarre (persecucion.gd).
 var agarrada := false
 
 # --- Tragos ------------------------------------------------------------------
@@ -294,15 +276,21 @@ func _dice(tipo: String) -> String:
 	return Copy.t("manos.trago.gaseosa")
 
 
-## El texto de [R] con una bebida en la mano. Vacío si no se toma.
+## El texto de [R] con una bebida en la mano (o la linterna: prender y apagar). Vacío si no hay nada.
 func trago(b) -> String:
+	var linterna: String = j.linterna.uso(b)
+	if linterna != "":
+		return linterna
 	if _bebida(b) == "" or j.objetos.sorbiendo():
 		return ""
 	return Copy.t("manos.accion.trago")
 
 
-## [R]: la botella a la boca y un trago. La primera vez de cada cosa, Nico dice algo.
+## [R]: la botella a la boca y un trago. La primera vez de cada cosa, Nico dice algo. Con la linterna en
+## la mano, la prende o la apaga.
 func tomar(b) -> bool:
+	if j.linterna.usar(b):
+		return true
 	var tipo := _bebida(b)
 	if tipo == "":
 		return false
@@ -363,9 +351,6 @@ func _process(dt: float):
 		cierres[izquierda] = .8
 	if gesto != "":
 		_gestionar(dt, cam, metas, cierres)
-	elif facon_afuera:
-		metas[derecha] = _pose_amenaza(0.0)
-		cierres[derecha] = 1.0
 	for m in [derecha, izquierda]:
 		var quiere: bool = metas[m] != null
 		if quiere:
@@ -377,12 +362,7 @@ func _process(dt: float):
 		_cierre[m] = move_toward(_cierre[m], cierres[m], dt * 5.0)
 		_curvar(m, _cierre[m])
 		m.visible = _peso[m] > .002
-	var con_facon := facon_afuera or gesto in ["sacar", "mostrar", "cortar", "clavar", "zafar"]
-	if gesto == "clavar" and _t / _dur > .5:
-		con_facon = false
-	if gesto == "guardar" and _t / _dur > .55:
-		con_facon = false
-	facon_vista.visible = con_facon and derecha.visible
+	facon_vista.visible = gesto == "cortar" and derecha.visible
 	if facon_vista.visible:
 		facon_vista.transform = derecha.transform * Transform3D(Basis(Vector3.UP, FACON_GIRO), FACON_EN_MANO)
 
@@ -398,6 +378,14 @@ func _curvar(m: Node3D, cierre: float):
 func _agarres(b: RigidBody3D, ov: Transform3D) -> Array:
 	var e := medidas(b)
 	var lista := []
+	if b.has_meta("linterna"):
+		# La linterna: una sola mano, el puño cerrado en el cabo (el eje del tubo es la Y del objeto).
+		var hacia := (ov.basis.y).normalized()
+		var arriba := Vector3(.25, 1, .1)
+		var base := _base(hacia, arriba - hacia * arriba.dot(hacia))
+		var cabo := ov * Vector3(0, -.04, 0)
+		lista.append([derecha, Transform3D(base, cabo - base * Vector3(0, -.03, -.045)), .95])
+		return lista
 	if b.has_meta("pose"):
 		# Escoba y secador: la derecha arriba en el palo, la izquierda más abajo.
 		for i in 2:
@@ -420,12 +408,6 @@ func _agarres(b: RigidBody3D, ov: Transform3D) -> Array:
 		var pose := Transform3D(base, contacto - base * PALMA)
 		lista.append([derecha if lado > 0 else izquierda, pose, .78 if chico else (.4 if dos_manos(b) else .55)])
 	return lista
-
-
-## El facón en alto, con la hoja para arriba y el filo hacia afuera: que se vea por el vidrio.
-func _pose_amenaza(tiembla: float) -> Transform3D:
-	var pulso := sin(Time.get_ticks_msec() * .013) * .003 * (1.0 + tiembla)
-	return Transform3D(_base(Vector3(-.1, 1, -.55), Vector3(.55, 0, .8)), Vector3(.17 + pulso, -.22 + pulso * .5, -.44))
 
 
 ## La mano a la vista, baja a la derecha, con el facón apuntando adelante.
@@ -462,14 +444,6 @@ func _gestionar(dt: float, cam: Camera3D, metas: Dictionary, cierres: Dictionary
 			var muneca := objetivo - base * Vector3(0, -.014, -.11)
 			metas[mano] = _descanso(mano).interpolate_with(Transform3D(base, muneca), ida)
 			cierres[mano] = cierre
-		"sacar", "mostrar":
-			var desde := _descanso(derecha)
-			var hasta := _pose_amenaza(0.0) if gesto == "mostrar" else _pose_lista()
-			metas[derecha] = desde.interpolate_with(hasta, smoothstep(0.0, 1.0, u))
-			cierres[derecha] = 1.0
-		"guardar":
-			metas[derecha] = _pose_lista().interpolate_with(_descanso(derecha), smoothstep(.1, .9, u))
-			cierres[derecha] = 1.0
 		"cortar":
 			# Sale (25 %), pasa la hoja de derecha a izquierda sobre el punto (25 %) y vuelve a la funda.
 			var arriba := objetivo + Vector3(.12, .05, .04)
@@ -491,46 +465,10 @@ func _gestionar(dt: float, cam: Camera3D, metas: Dictionary, cierres: Dictionary
 			cierres[derecha] = 1.0
 			if j.objetos.mano:
 				metas[izquierda] = null
-		"clavar":
-			# Hacia el marco de un empujón; la hoja queda y la mano vuelve vacía.
-			var punta := _base(Vector3(-.45, -.05, -1), Vector3(.2, 1, 0))
-			var cerca := objetivo + Vector3(.06, -.03, .12)
-			var pose: Transform3D
-			if u < .45:
-				pose = _descanso(derecha).interpolate_with(Transform3D(punta, cerca), smoothstep(0.0, .45, u))
-			elif u < .6:
-				pose = Transform3D(punta, cerca.lerp(objetivo + Vector3(.06, -.03, .02), smoothstep(.45, .52, u)))
-				_medio(.5)
-			else:
-				pose = Transform3D(punta, objetivo + Vector3(.06, -.03, .05)).interpolate_with(
-					_descanso(derecha), smoothstep(.6, 1.0, u)
-				)
-			metas[derecha] = pose
-			cierres[derecha] = 1.0 if u < .55 else .2
-		"zafar", "tiron":
-			# La izquierda tironeada; la derecha cruza por encima de la manga (con el facón) o tira para atrás.
+		"tiron":
+			# La izquierda tironeada se suelta de un tirón hacia atrás.
 			var manga := Vector3(-.12, -.18, -.45)
-			if gesto == "zafar":
-				var hoja := _base(Vector3(-1, -.2, -.35), Vector3(.1, 1, .25))
-				var pose: Transform3D
-				if u < .35:
-					pose = _descanso(derecha).interpolate_with(
-						Transform3D(hoja, manga + Vector3(.2, .06, .02)), smoothstep(0.0, .35, u)
-					)
-				elif u < .55:
-					pose = Transform3D(
-						hoja,
-						(manga + Vector3(.2, .06, .02)).lerp(manga + Vector3(-.02, -.02, .02), smoothstep(.35, .55, u))
-					)
-					_medio(.45)
-				else:
-					pose = Transform3D(hoja, manga + Vector3(-.02, -.02, .02)).interpolate_with(
-						_descanso(derecha), smoothstep(.55, 1.0, u)
-					)
-				metas[derecha] = pose
-				cierres[derecha] = 1.0
-			else:
-				_medio(.5)
+			_medio(.5)
 			var suelta := smoothstep(.45, 1.0, u)
 			metas[izquierda] = Transform3D(
 				_base(Vector3(.35, .15, -1), Vector3(-.4, 1, .2)), manga + Vector3(-.05, -.1, .12) * suelta
@@ -577,7 +515,6 @@ func terminar():
 
 func reiniciar():
 	terminar()
-	facon_afuera = false
 	agarrada = false
 	_soltado = null
 	for m in [derecha, izquierda]:

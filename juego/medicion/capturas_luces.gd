@@ -3,7 +3,7 @@ extends SceneTree
 ## Con ventana: --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --fixed-fps 30
 ##   --script res://medicion/capturas_luces.gd -- --salida <carpeta> [--calidad Alta|Media|Baja] [--prefijo antes_]
 ## Con `-- --sin-luces` el juego arranca sin luces.gd: sirve de «antes» para comparar.
-const Ruta = preload("res://medicion/desvio_dev.gd")
+const Ruta = preload("res://medicion/dias_dev.gd")
 const Escenas = preload("res://escenas_dev.gd")
 
 var j
@@ -107,7 +107,7 @@ func ejecutar():
 	await foto("gomeria", Vector3(-9.5, 1.7, -3.5), Vector3(-13.5, 1.6, 3.0))
 	await foto("afueras", Vector3(-2, 1.7, -17), Vector3(10, 1.2, -30))
 	# El clímax: tormenta entera y un relámpago cercano en su pico.
-	Ruta.iniciar(j, _escena("amenaza"), true, false)
+	Ruta.iniciar(j, _escena("vie_fotos"))
 	await create_timer(1.0).timeout
 	j.prueba = true
 	j.hud.hide()

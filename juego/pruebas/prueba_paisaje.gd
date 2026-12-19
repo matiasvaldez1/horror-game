@@ -1,5 +1,6 @@
 extends SceneTree
 ## Con ventana también prueba los mandos del título y que el CRT espere la carga.
+const Arnes = preload("res://pruebas/arnes.gd")
 var fallos := 0
 
 
@@ -37,25 +38,19 @@ func probar():
 	j.poner_pausa(false)
 	j.ui.instantaneo = true
 	var d = j.desvio
-	d.empezar()
-	d.seguir()
+	await Arnes.campana(j)
 	ver(not t.listo or not t.sintonia.playing, "silencio al entrar")
-	d.ir("pueblo", "kiosco", true)
+	Arnes.momento(j, "dia")
 	j.ui.limpiar()
 	j.hud.aviso("")
 	var s = j.sonido
 	s.set_inside(false)
 	var p = s.paisaje
-	var casa = j.afueras.hogar
-	casa.gira = true
-	casa.tv.show()
+	# La casa es un decorado cerrado: de adentro no sale ningún sonido.
 	p.avanzar(s, j, Vector3(42., 0., 74.), .4)
-	ver(p._partido != null and p._partido.playing and p._ventilador.playing, "aparatos de casa")
-	casa.gira = false
-	p.avanzar(s, j, Vector3(42., 0., 74.), .4)
-	ver(not p._ventilador.playing and p._partido.playing, "el interruptor controla el motor")
+	ver(p._ultimo == "", "la casa cerrada no suena")
 	p.avanzar(s, j, Vector3(61., 0., 8.), 2.)
-	ver(not p._partido.playing and p._ultimo != "", "del partido al corral")
+	ver(p._ultimo != "", "el corral")
 	var animal = p._ultimo
 	p.avanzar(s, j, Vector3(61., 0., 8.), 25.)
 	ver(p._ultimo != animal, "sin repeticiones seguidas")

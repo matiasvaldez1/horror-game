@@ -1,0 +1,12 @@
+vista,variante,calidad,tramo,segundos,ms,p95,peor,llamadas_vista,llamadas_vista_max,primitivas,luces,sombras,previa_peor
+sendero,sin_foco,Alta,mie_perro,6.0,2.844,4.727,6.108,83.0,83.0,157804.0,30,1,7.774
+sendero,foco,Alta,mie_perro,6.0,2.741,4.57,15.717,83.7,85.0,158079.0,31,1,5.772
+sendero,dos_focos,Alta,mie_perro,6.0,2.83,3.527,12.08,93.8,130.0,162703.0,32,2,26.341
+claro,sin_foco,Alta,mie_perro,6.0,2.796,4.16,14.949,101.0,101.0,221642.0,29,1,6.797
+claro,foco,Alta,mie_perro,6.0,2.766,3.841,4.764,101.0,101.0,221642.0,30,1,4.85
+claro,dos_focos,Alta,mie_perro,6.0,2.825,3.38,16.644,101.9,102.0,225294.0,31,2,5.093
+tajamar,sin_foco,Alta,jue_mochila,6.0,2.112,3.002,15.177,35.0,35.0,168022.0,22,1,4.804
+tajamar,foco,Alta,jue_mochila,6.0,2.123,2.609,14.878,35.0,35.0,168022.0,23,1,5.321
+tajamar,dos_focos,Alta,jue_mochila,6.0,2.353,3.154,4.526,36.6,38.0,172566.0,24,2,26.857
+entrada_sector,pasada_1,Alta,jue_mochila,,,,14.119,,,,,,
+entrada_sector,pasada_2,Alta,jue_mochila,,,,5.615,,,,,,

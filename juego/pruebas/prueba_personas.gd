@@ -119,12 +119,12 @@ func ejecutar():
 	var yaw: float = gente.find_child("Mariana", false, false).rotation.y
 	validar(absf(wrapf(yaw + PI / 2, -PI, PI)) < .05, "giro final " + str(yaw))
 	# Giro en el lugar: debe quedarse quieto un rato antes de avanzar.
-	gente.ubicar("ruben", Vector3.ZERO, 0.0)
-	gente.andar("ruben", [Vector3(0, 0, -3)], 1.4, PI)
+	gente.ubicar("cliente", Vector3.ZERO, 0.0)
+	gente.andar("cliente", [Vector3(0, 0, -3)], 1.4, PI)
 	gente._process(.2)
-	validar(gente.posicion("ruben").length() < .05, "gira antes de caminar")
-	validar(await llegar("ruben"), "ruben llega")
-	validar(gente.posicion("ruben") == Vector3(0, 0, -3), "ruben exacto")
+	validar(gente.posicion("cliente").length() < .05, "gira antes de caminar")
+	validar(await llegar("cliente"), "el camionero llega")
+	validar(gente.posicion("cliente") == Vector3(0, 0, -3), "el camionero exacto")
 	# Cuadros largos como con time_scale alto.
 	gente.ubicar("hombre", Vector3(0, 0, 0), 0.0)
 	gente.andar("hombre", [Vector3(2, 0, 1), Vector3(2, 0, 3), Vector3(0, 0, 3)], 1.58, 1.0)
@@ -140,7 +140,7 @@ func ejecutar():
 	validar(await llegar("hombre", 2.0) and gente.posicion("hombre") == Vector3(0, 0, 3.005), "camino mínimo")
 	# Mirar a un punto, a un nodo y dejar de mirar.
 	gente.ocultar("hombre")
-	gente.ocultar("ruben")
+	gente.ocultar("cliente")
 	gente.ubicar("mariana", Vector3.ZERO, 0.0)
 	var marca := Node3D.new()
 	mundo.add_child(marca)
@@ -173,22 +173,22 @@ func ejecutar():
 		await foto("gesto_" + g)
 		await cuadros(ceili(gente.GESTOS[g] * 30))
 		validar(a.gesto == "", "gesto " + g + " termina")
-	gente.gesto("ruben", "senalar", gente.find_child("Mariana", false, false))
-	gente.gesto("ruben", "inexistente")
+	gente.gesto("cliente", "senalar", gente.find_child("Mariana", false, false))
+	gente.gesto("cliente", "inexistente")
 	await cuadros(70)
 	# Reposo largo: deben aparecer variaciones y nada se rompe.
 	var vistos := {}
-	for id in ["mariana", "hombre", "ruben"]:
-		gente.ubicar(id, Vector3(float(["mariana", "hombre", "ruben"].find(id)) - 1.0, 0, 0), 0.0)
+	for id in ["mariana", "hombre", "cliente"]:
+		gente.ubicar(id, Vector3(float(["mariana", "hombre", "cliente"].find(id)) - 1.0, 0, 0), 0.0)
 	for i in 900:
 		gente._process(1.0 / 30.0)
-		for id in ["mariana", "hombre", "ruben"]:
+		for id in ["mariana", "hombre", "cliente"]:
 			var q: String = gente._actores[id].quieto
 			if q != "":
 				vistos[id + ":" + q] = true
 		if i % 300 == 150:
 			await foto("reposo_%d" % i)
-	for id in ["mariana", "hombre", "ruben"]:
+	for id in ["mariana", "hombre", "cliente"]:
 		validar(revisar(id), "reposo " + id)
 		var alguno := false
 		for k in vistos:
@@ -196,17 +196,17 @@ func ejecutar():
 				alguno = true
 		validar(alguno, "variaciones de " + id)
 	# Hablar corta el reposo.
-	gente.hablando("ruben", true)
+	gente.hablando("cliente", true)
 	await cuadros(30)
-	validar(gente._actores["ruben"].quieto == "", "hablar corta el reposo")
-	gente.hablando("ruben", false)
-	gente.ocultar("ruben")
+	validar(gente._actores["cliente"].quieto == "", "hablar corta el reposo")
+	gente.hablando("cliente", false)
+	gente.ocultar("cliente")
 	for id in ["mariana", "hombre"]:
 		gente.ocultar(id)
 	# Sergio: oculto de entrada, camina, señala y gira para señalar lo que tiene atrás.
 	var s = gente._actores["sergio"]
 	validar(not s.raiz.visible, "sergio arranca oculto")
-	validar(s.termo != null and s.llavero != null, "sergio con termo y llavero")
+	validar(s.termo != null and s.colgante != null, "sergio con termo y llaves")
 	gente.ubicar("sergio", Vector3(0, 0, 0), 0.0)
 	gente.andar("sergio", [Vector3(0, 0, 2), Vector3(2, 0, 3.5)], 1.3, PI / 2)
 	validar(await llegar("sergio"), "sergio llega")
@@ -410,37 +410,43 @@ func capas(mundo: Node3D):
 	validar(s.boca.scale.y < 1.03, "sin sílabas la boca se cierra aunque siga el turno " + str(s.boca.scale.y))
 	gente.hablando("sergio", false)
 	validar(not gente._actores["sergio"].habla, "hablando(id, false) sigue andando")
-	# Las sílabas del hombre llegan tarde (RAREZA.labios).
+	# Julián no tiene nada raro: la boca le arranca con la voz (RAREZA.labios en cero). Al camionero le
+	# llega un instante tarde.
 	var h = gente._actores["hombre"]
+	var r = gente._actores["cliente"]
+	for caso in [["hombre", h, 0.0, .1], ["cliente", r, .06, .2]]:
+		gente.ubicar(caso[0], Vector3(-8, 0, 0), 0.0)
+		gente.hablando(caso[0], true)
+		gente.silaba(caso[0])
+		var arranca := -1.0
+		for i in 15:
+			gente._process(1.0 / 30.0)
+			if arranca < 0.0 and caso[1].abre > .05:
+				arranca = (i + 1) / 30.0
+		validar(arranca > caso[2] and arranca < caso[3], "la boca de %s arranca a tiempo: %s" % [caso[0], arranca])
+		gente.hablando(caso[0], false)
+		gente.ocultar(caso[0])
 	gente.ubicar("hombre", Vector3(-8, 0, 0), 0.0)
-	gente.hablando("hombre", true)
-	gente.silaba("hombre")
-	var arranca := -1.0
-	for i in 15:
-		gente._process(1.0 / 30.0)
-		if arranca < 0.0 and h.abre > .05:
-			arranca = (i + 1) / 30.0
-	validar(arranca > .15 and arranca < .3, "la boca del hombre arranca tarde " + str(arranca))
-	gente.hablando("hombre", false)
 	# Sin sílabas (una charla sin texto) queda el vaivén de siempre.
-	var r = gente._actores["ruben"]
-	gente.ubicar("ruben", Vector3(-10, 0, 0), 0.0)
-	gente.hablando("ruben", true)
+	gente.ubicar("cliente", Vector3(-10, 0, 0), 0.0)
+	gente.hablando("cliente", true)
 	var vaiven := 0.0
 	for i in 45:
 		gente._process(1.0 / 30.0)
 		vaiven = maxf(vaiven, r.boca.scale.y)
 	validar(vaiven > 1.3, "vaivén sin voz " + str(vaiven))
-	gente.hablando("ruben", false)
+	gente.hablando("cliente", false)
+	gente.ocultar("cliente")
 	gente.silaba("nadie")
 	gente.silaba("")
-	# Parpadeo: el párpado derecho del hombre baja un instante después que el izquierdo.
+	# Parpadeo: los dos párpados de Julián bajan juntos y vuelven a subir.
 	if h.foto:
 		h.parpadeo = 0.0
 		gente._process(.02)
-		validar(h.parpados[0].visible and not h.parpados[1].visible, "desfase del parpadeo")
+		validar(h.parpados[0].visible and h.parpados[1].visible, "parpadea con los dos ojos")
 		pasar(.5)
 		validar(not h.parpados[0].visible and not h.parpados[1].visible, "el parpadeo termina")
+	r = h
 	# Vistazos: mirando a Nico, los ojos se van a la boca, a la mano o a un costado, y saltan de a poco.
 	var cam := Node3D.new()
 	mundo.add_child(cam)
@@ -449,22 +455,22 @@ func capas(mundo: Node3D):
 	gente.atento(cam, func(): return mano)
 	cam.position = Vector3(-10, 1.6, 1.6)
 	mano.position = Vector3(-9.8, 1.0, 1.4)
-	gente.mirar("ruben", cam)
+	gente.mirar("hombre", cam)
 	var tipos := {}
 	var miradas := {}
 	for i in 600:
 		gente._process(1.0 / 30.0)
 		tipos[r.vistazo] = true
 		miradas[snappedf(r.mirada_antes.x, .0002) if r.cara else snappedf(r.pupilas.position.x, .0002)] = true
-	validar(tipos.size() >= 3, "vistazos de Rubén " + str(tipos.keys()))
+	validar(tipos.size() >= 3, "vistazos de Julián " + str(tipos.keys()))
 	validar(miradas.size() > 4, "los ojos no quedan quietos " + str(miradas.size()))
-	validar(revisar("ruben"), "Rubén sano mirando")
-	gente.mirar("ruben", null)
+	validar(revisar("hombre"), "Julián sano mirando")
+	gente.mirar("hombre", null)
 	await cuadros(30)
 	# Proximidad: si Nico se le viene encima, da un paso atrás, lo mira y lo dice una vez.
 	var dichos := []
 	gente.reaccion.connect(func(id, texto): dichos.append([id, texto]))
-	for id in ["hombre", "ruben", "mariana"]:
+	for id in ["hombre", "cliente", "mariana"]:
 		gente.ocultar(id)
 	gente.ubicar("sergio", Vector3(-6, 0, 6), 0.0)
 	await cuadros(5)
@@ -485,7 +491,9 @@ func capas(mundo: Node3D):
 	pasar(.6, ["sergio"])
 	validar(dichos.size() == 2, "pasado el cooldown reacciona otra vez")
 	gente.ocultar("sergio")
-	# El hombre no retrocede ni dice nada: se queda y le sostiene la mirada, sin parpadear.
+	# La manera impasible (hoy sin dueño: se prueba el mecanismo): no retrocede ni dice nada, se queda y
+	# le sostiene la mirada, sin parpadear.
+	gente.impasibles.assign(["hombre"])
 	gente.ubicar("hombre", Vector3(-8, 0, 6), 0.0)
 	cam.position = Vector3(-8, 1.6, 6.45)
 	pasar(.6, ["hombre"])
@@ -494,20 +502,44 @@ func capas(mundo: Node3D):
 	validar(gente.posicion("hombre") == Vector3(-8, 0, 6), "el hombre no retrocede")
 	validar(dichos.size() == 2, "el hombre no dice nada")
 	gente.ocultar("hombre")
-	# Mirarlo fijo mucho rato también molesta.
+	gente.impasibles.clear()
+	# Julián, sin esa manera, es uno más: si Nico se le viene encima da un paso atrás. No dice nada (no
+	# le habla a Nico hasta el sábado).
+	h.enfriar = 0.0
+	gente.ubicar("hombre", Vector3(-8, 0, 6), 0.0)
+	await cuadros(5)
+	cam.position = Vector3(-8, 1.6, 6.45)
+	pasar(3.0, ["hombre"])
+	validar(gente.posicion("hombre").z < 5.9, "Julián retrocede " + str(gente.posicion("hombre")))
+	validar(dichos.size() == 2, "Julián no dice nada")
+	gente.ocultar("hombre")
+	# Mirar fijo mucho rato también molesta: al camionero sí.
+	gente.ubicar("cliente", Vector3(-6, 0, -1), 0.0)
+	cam.position = Vector3(-6, 1.6, 1.6)
+	await cuadros(2)
+	r = gente._actores["cliente"]
+	cam.look_at(r.ojos.global_position)
+	pasar(6.0, ["cliente"])
+	validar(dichos.size() == 3 and dichos[-1][0] == "cliente", "el camionero reacciona a la mirada " + str(dichos))
+	validar(gente.posicion("cliente") == Vector3(-6, 0, -1), "por una mirada no se mueve")
+	# La frase de la reacción mueve la boca, sílaba por sílaba.
+	gente.murmurar("cliente", dichos[-1][1])
+	validar(r.silabas.size() > 3, "la queja mueve la boca " + str(r.silabas.size()))
+	pasar(1.5, ["cliente"])
+	validar(r.silabas.is_empty(), "y termina")
+	gente.ocultar("cliente")
+	# Camila no reacciona a nada: ni a la mirada ni a que Nico se le venga encima. No es nadie con quien
+	# hablar: su zona de [E] no existe para el rayo.
 	var mar = gente._actores["mariana"]
 	gente.ubicar("mariana", Vector3(-6, 0, -1), 0.0)
-	cam.position = Vector3(-6, 1.6, 1.6)
 	await cuadros(2)
 	cam.look_at(mar.ojos.global_position)
 	pasar(6.0, ["mariana"])
-	validar(dichos.size() == 3 and dichos[-1][0] == "mariana", "mariana reacciona a la mirada " + str(dichos))
-	validar(gente.posicion("mariana") == Vector3(-6, 0, -1), "por una mirada no se mueve")
-	# La frase de la reacción mueve la boca, sílaba por sílaba.
-	gente.murmurar("mariana", dichos[-1][1])
-	validar(mar.silabas.size() > 3, "la queja mueve la boca " + str(mar.silabas.size()))
-	pasar(1.5, ["mariana"])
-	validar(mar.silabas.is_empty(), "y termina")
+	cam.position = Vector3(-6, 1.6, -.55)
+	pasar(3.0, ["mariana"])
+	validar(dichos.size() == 3, "Camila no dice nada " + str(dichos))
+	validar(gente.posicion("mariana") == Vector3(-6, 0, -1), "Camila no se mueve")
+	validar(mar.area.collision_layer == 0 and not mar.area.is_in_group("interactivos"), "con Camila no se habla")
 	gente.ocultar("mariana")
 	# Si el juego no lo permite (clímax, Nico trabajando, la inquietud), ni el paso atrás ni la frase.
 	var permitido := [false]
@@ -609,8 +641,8 @@ func pisadas():
 	gente.ocultar("mariana")
 
 
-## Transiciones de postura, expresiones, el hombre cuando nadie le habla, la pisada para el sonido y
-## Mariana dormida.
+## Transiciones de postura, expresiones, las dos Camilas, Julián que llora, el que se distrae cuando nadie le
+## habla, la pisada para el sonido y la figura dormida.
 func actuacion(mundo: Node3D):
 	var m = gente._actores["mariana"]
 	# Subir al auto al llegar: se agacha y, mientras tanto, sigue "en camino".
@@ -639,41 +671,37 @@ func actuacion(mundo: Node3D):
 		pasar(1.0, ["mariana"])
 		validar(m.pelvis.position.y < .7 and revisar("mariana"), "pose " + pose)
 		await foto("pose_" + pose)
-	# Brazos cruzados con y sin campera: los antebrazos pasan por delante del torso, no a través.
-	var ojo := Node3D.new()
-	mundo.add_child(ojo)
-	ojo.position = Vector3(0, 1.6, 2)
-	for vuelta in 2:
-		gente.ubicar("mariana", Vector3.ZERO, 0.0)
-		gente.mirar("mariana", ojo)
-		var peor := 9.0
-		for f in 450:
-			gente._process(1.0 / 30.0)
-			if f < 60:
-				continue
-			for i in 2:
-				for u in [.35, .6, .85, 1.0]:
-					var l: Vector3 = m.cuerpo.to_local(m.codos[i].global_position.lerp(m.munecas[i].global_position, u))
-					if l.y >= 0.0 and l.y <= .42:
-						peor = minf(peor, sqrt(pow(l.x / .24, 2) + pow(l.z / .18, 2)))
-		validar(
-			peor >= 1.0, "brazos cruzados sin atravesar %s: %.3f" % ["la campera" if vuelta == 0 else "el jean", peor]
-		)
-		await foto("brazos_%d" % vuelta)
-		gente.mirar("mariana", null)
-		if vuelta == 0:
-			gente.quitar_campera()
 	gente.ocultar("mariana")
-	# Expresiones del guion: el miedo sube las cejas; el hombre no frunce ni por una pregunta.
+	await variantes()
+	# Julián llora: la cabeza caída, las dos manos a la cara y nada se rompe.
+	var jul = gente._actores["hombre"]
+	gente.ubicar("hombre", Vector3.ZERO, 0.0)
+	gente.reposo("hombre", "llorar", 6.0)
+	pasar(2.0, ["hombre"])
+	validar(
+		jul.quieto == "llorar" and jul.cabeza.rotation.x > .3, "llora con la cabeza caída %.2f" % jul.cabeza.rotation.x
+	)
+	var cara_jul: Vector3 = jul.cabeza.global_position + Vector3(0, .1, .1)
+	for i in 2:
+		var mano: Vector3 = jul.munecas[i].to_global(Vector3.DOWN * .1)
+		validar(mano.distance_to(cara_jul) < .3, "la mano %d a la cara: %.2f m" % [i, mano.distance_to(cara_jul)])
+	await foto("julian_llora")
+	gente.ocultar("hombre")
+	# Expresiones del guion: el miedo sube las cejas, la bronca las baja; una expresión fija no cede ni
+	# por una pregunta. A Camila no se le mueve la cara.
+	var h = gente._actores["hombre"]
+	gente.ubicar("hombre", Vector3(4, 0, 0), 0.0)
+	gente.expresion("hombre", .0007, .0017)
+	pasar(1.0)
+	validar(h.cejas > .001 and h.ceno > .0005, "miedo de Julián %.4f %.4f" % [h.cejas, h.ceno])
+	gente.expresion("hombre", .0016, -.0005)
+	pasar(1.0)
+	validar(h.ceno > .0012 and h.cejas < h.ceno, "bronca de Julián")
 	gente.ubicar("mariana", Vector3.ZERO, 0.0)
 	gente.expresion("mariana", .0007, .0017)
 	pasar(1.0)
-	validar(m.cejas > .001 and m.ceno > .0005, "miedo de Mariana %.4f %.4f" % [m.cejas, m.ceno])
-	gente.expresion("mariana", .0016, -.0005)
-	pasar(1.0)
-	validar(m.ceno > .0012 and m.cejas < m.ceno, "bronca de Mariana")
+	validar(absf(m.cejas) < .0001 and absf(m.ceno) < .0001, "a Camila no se le mueve la cara")
 	gente.ocultar("mariana")
-	var h = gente._actores["hombre"]
 	gente.ubicar("hombre", Vector3(4, 0, 0), 0.0)
 	gente.hablando("hombre", true, "¿Quién era?")
 	gente.expresion("hombre", 0.0, 0.0, true)
@@ -732,18 +760,18 @@ func actuacion(mundo: Node3D):
 	# Cada pisada avisa dónde fue, para el sonido.
 	var pisadas_oidas := []
 	gente.paso.connect(func(id, pos): pisadas_oidas.append([id, pos]))
-	gente.ubicar("ruben", Vector3.ZERO, 0.0)
-	gente.andar("ruben", [Vector3(0, 0, 4)], 1.4, 0.0)
-	validar(await llegar("ruben"), "Rubén llega")
+	gente.ubicar("cliente", Vector3.ZERO, 0.0)
+	gente.andar("cliente", [Vector3(0, 0, 4)], 1.4, 0.0)
+	validar(await llegar("cliente"), "el camionero llega")
 	validar(
-		pisadas_oidas.size() >= 5 and pisadas_oidas.all(func(x): return x[0] == "ruben"),
+		pisadas_oidas.size() >= 5 and pisadas_oidas.all(func(x): return x[0] == "cliente"),
 		"pisadas " + str(pisadas_oidas.size())
 	)
 	validar(
 		pisadas_oidas.all(func(x): return absf(x[1].y) < .01 and x[1].z > -.4 and x[1].z < 4.4), "pisadas en el piso"
 	)
-	gente.ocultar("ruben")
-	# Mariana dormida: respira apenas y, si Nico la mira de cerca, se acomoda una sola vez.
+	gente.ocultar("cliente")
+	# La figura dormida: respira apenas y, si Nico la mira de cerca, se acomoda una sola vez.
 	var dormida := Node3D.new()
 	mundo.add_child(dormida)
 	var cuerpo := Node3D.new()
@@ -775,7 +803,52 @@ func actuacion(mundo: Node3D):
 	dormida.queue_free()
 	nico.queue_free()
 	auto.queue_free()
-	ojo.queue_free()
+
+
+## Las dos Camilas: la misma cara y el mismo cuerpo; cambia lo que llevaba el jueves 9. Están las dos
+## armadas desde el principio: cambiar de variante no crea ni libera un solo nodo.
+func variantes():
+	var m = gente._actores["mariana"]
+	var piezas := {}
+	for n: MeshInstance3D in m.raiz.find_children("*", "MeshInstance3D", true, false):
+		if n.has_meta("variante"):
+			piezas[n.get_meta("variante")] = piezas.get(n.get_meta("variante"), []) + [n]
+	validar(piezas.get("seca", []).size() == 1, "el pañuelo es de la seca")
+	validar(piezas.get("empapada", []).size() == 2, "las marcas y el pelo pegado son de la empapada")
+	validar(m.variante == "seca" and piezas.seca[0].visible, "arranca seca, con el pañuelo")
+	validar(piezas.empapada.all(func(n): return not n.visible), "sin marcas ni pelo pegado")
+	var nodos: int = m.raiz.find_children("*", "", true, false).size()
+	gente.ubicar("mariana", Vector3.ZERO, 0.0)
+	await foto("camila_seca")
+	gente.variante("mariana", "empapada")
+	validar(not piezas.seca[0].visible, "empapada: sin pañuelo")
+	validar(piezas.empapada.all(func(n): return n.visible), "empapada: las marcas en el cuello y el pelo pegado")
+	var prendas: Array = m.cuerpo.get_children().filter(func(n): return n is MeshInstance3D and n.name == "Prenda")
+	validar(not prendas.is_empty() and prendas[0].material_override == gente._mojado, "la ropa, oscura y con brillo")
+	validar(gente._mojado.roughness < gente._material.roughness * .5, "el material mojado brilla")
+	validar(gente._mojado.albedo_color.v < .7, "y es más oscuro")
+	if m.foto:
+		validar(m.fotos.has("empapada"), "la cara mojada está cargada")
+		validar(m.cara.get_shader_parameter("foto") == m.fotos.get("empapada"), "y es la que se ve")
+	pasar(1.0, ["mariana"])
+	await foto("camila_empapada")
+	# Las marcas quedan sobre el cuello, a la vista, no adentro.
+	var marcas: MeshInstance3D = piezas.empapada.filter(func(n): return n.get_parent() == m.cuerpo)[0]
+	var caja: AABB = marcas.get_aabb()
+	validar(caja.position.y > .57 and caja.end.y < .66, "las marcas a la altura del cuello " + str(caja))
+	validar(caja.end.z > .064 and caja.size.x > .1, "afuera de la piel, de un lado al otro " + str(caja))
+	gente.variante("mariana", "nada que exista")
+	validar(m.variante == "empapada", "una variante que no existe no cambia nada")
+	gente.variante("mariana", "seca")
+	validar(piezas.seca[0].visible and prendas[0].material_override == gente._material, "vuelve a la seca")
+	validar(m.raiz.find_children("*", "", true, false).size() == nodos, "sin crear ni liberar nodos")
+	# Quieta: en diez segundos no elige otro reposo que estar parada.
+	var reposos := {}
+	for i in 300:
+		gente._process(1.0 / 30.0)
+		reposos[m.quieto] = true
+	validar(reposos.keys().all(func(q): return q in ["", "nada"]), "Camila está quieta " + str(reposos.keys()))
+	gente.ocultar("mariana")
 
 
 ## Contra el mundo de verdad: nadie atraviesa el mostrador, el surtidor, el Renault, la chapa corrida ni
@@ -805,17 +878,17 @@ func mundo_real():
 	g.andar("hombre", [Vector3(4.8, 0, -5.4), Vector3(10.9, 0, -5.4), Vector3(11.13, 0, -4.5)], .73, 0.0)
 	validar(await sin_chocar(j, "hombre"), "el hombre rodeando el Renault hasta la rejilla")
 	g.ocultar("hombre")
-	# Rubén en el vano de la chapa con la hoja corrida, y su salida con los envases.
+	# Julián en el vano de la chapa con la hoja corrida, y su salida por el fondo.
 	if not j.edificio.puertas.servicio.abierta:
 		j.accion_puerta("servicio")
 	await create_timer(.8).timeout
 	await physics_frame
 	await physics_frame
-	g.ubicar("ruben", Vector3(9.32, 0, 2.05), -PI / 2)
-	validar(await sin_chocar(j, "ruben", .5), "Rubén en el vano con la hoja corrida")
-	g.andar("ruben", [Vector3(9.35, 0, 5.75), Vector3(13.0, 0, 5.7)], 1.58, PI / 2)
-	validar(await sin_chocar(j, "ruben"), "Rubén sale con los envases")
-	g.ocultar("ruben")
+	g.ubicar("hombre", Vector3(9.32, 0, 2.05), -PI / 2)
+	validar(await sin_chocar(j, "hombre", .5), "Julián en el vano con la hoja corrida")
+	g.andar("hombre", [Vector3(9.35, 0, 5.75), Vector3(13.0, 0, 5.7)], 1.58, PI / 2)
+	validar(await sin_chocar(j, "hombre"), "Julián sale por el fondo")
+	g.ocultar("hombre")
 	# La figura dormida, entera adentro del Renault y detrás del repasador.
 	j.playa.estacionar("descanso")
 	await process_frame

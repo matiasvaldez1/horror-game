@@ -146,13 +146,45 @@ func ejecutar():
 	verificar(h.texto.self_modulate.a == 0.0 and not h.fondo_aviso.visible, "subtítulos apagados")
 	j.ajustes.cambiar("subtitulos", true)
 	j.ajustes.cambiar("fondo", 0)
-	# El atajo de arriba: tenue, y cada tecla se va con su primer uso.
+	# El atajo de arriba: tenue, y cada tecla se va con su primer uso. El celular arranca apagado en la
+	# mochila: su tecla no se nombra hasta que se prende o el guion lo trae.
 	h.atajos(true)
+	verificar(not "Celular" in h.atajo.text and "Ronda" in h.atajo.text, "el celular apagado no se anuncia")
+	j.desvio.activo = true
+	j.celular.ensenar()
 	verificar("Celular" in h.atajo.text and "Ronda" in h.atajo.text and h.atajo.modulate.a < 1.0, "atajo tenue")
 	h.usado("celular")
 	verificar(not "Celular" in h.atajo.text and "Ronda" in h.atajo.text, "el celular se va al usarlo")
 	h.usado("ronda")
 	verificar(h.atajo.text == "", "la ronda también")
+	j.desvio.datos.erase("nokio_atajo")
+	j.desvio.activo = false
+	# La hoja de lectura del Nokio comparte el panel de los papeles: abre, tapa lo demás y cierra con él.
+	h.leer(
+		"Cami", "Lunes 6/11\n\nYo  23:48\nSi no es conmigo no es con nadie. Pensalo", null, {"como": "hilo", "yo": "Yo"}
+	)
+	verificar(h.lector.abierta and h.panel.visible and h.parrafo.text == "", "la hoja de lectura ocupa el panel")
+	verificar(h.lector.paso("6/11 23:48"), "y lleva la cuenta de lo que pasó por la pantalla")
+	verificar(not h.texto.visible and not h.prompt.visible, "sin avisos ni ayuda encima")
+	h.leer("Ticket", "Un papel cualquiera.")
+	verificar(not h.lector.abierta and h.parrafo.text == "Un papel cualquiera.", "otro papel la cierra")
+	h.leer("Cami", "Yo  23:48\nPensalo", null, {"como": "hilo", "yo": "Yo"})
+	h.cerrar()
+	verificar(not h.lector.abierta and not h.panel.visible and h.texto.visible, "cerrar el panel cierra la hoja")
+	# La línea de ayuda de fuera de la ficción, en la pausa y en sus créditos.
+	j.poner_pausa(true)
+	verificar(h.linea_ayuda.is_visible_in_tree() and h.linea_ayuda.text == Copy.t("ayuda.linea"), "la línea de ayuda")
+	verificar("144" in h.linea_ayuda.text, "con el número")
+	var caja: Rect2 = h.linea_ayuda.get_global_rect()
+	verificar(caja.position.x >= 40 and caja.end.x <= 1112 and caja.end.y <= 624, "dentro de los márgenes")
+	verificar(caja.position.y >= h.boton_opciones.get_global_rect().end.y, "debajo de las opciones")
+	h.abrir_creditos()
+	var en_creditos := 0
+	for l in h.creditos_pausa.find_children("*", "Label", true, false):
+		en_creditos += int(l.text == Copy.t("ayuda.linea"))
+	verificar(en_creditos == 1, "también en los créditos de la pausa")
+	h.cerrar_creditos()
+	j.poner_pausa(false)
 	# La ayuda con algo en la mano se acorta después de tres usos.
 	verificar(not h.conoce("tirar"), "tirar sin aprender")
 	for i in 3:

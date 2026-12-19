@@ -1,0 +1,76 @@
+lugar,alumbrado,focos,vez,calidad,peor,juego,dibujo,resto,tiron
+playon,sin,llegar,1,Baja,29.913,2.237,28.36,1.16,false
+playon,sin,sin foco,1,Baja,13.917,0.384,13.461,0.072,false
+playon,sin,sin foco,2,Baja,10.243,0.367,9.797,0.079,false
+playon,sin,un foco,1,Baja,36.019,0.352,34.727,0.945,false
+playon,sin,un foco,2,Baja,4.169,0.461,3.663,0.045,false
+playon,sin,foco con sombra,1,Baja,7.242,0.421,6.747,0.074,false
+playon,sin,foco con sombra,2,Baja,7.68,0.467,7.144,0.069,false
+playon,sin,dos focos,1,Baja,4.105,0.467,3.574,0.064,false
+playon,sin,dos focos,2,Baja,4.137,0.419,3.664,0.054,false
+salon,sin,llegar,1,Baja,142.435,2.572,138.429,3.421,true
+salon,sin,sin foco,1,Baja,8.442,0.432,7.338,0.672,false
+salon,sin,sin foco,2,Baja,6.171,0.451,5.153,0.567,false
+salon,sin,un foco,1,Baja,176.056,0.568,172.313,3.181,true
+salon,sin,un foco,2,Baja,5.705,0.516,4.645,0.544,false
+salon,sin,foco con sombra,1,Baja,8.742,0.601,7.487,0.654,false
+salon,sin,foco con sombra,2,Baja,6.471,0.561,5.155,0.755,false
+salon,sin,dos focos,1,Baja,13.794,0.547,12.616,0.631,false
+salon,sin,dos focos,2,Baja,5.926,0.485,4.857,0.584,false
+deposito,sin,llegar,1,Baja,7.322,0.457,6.796,0.069,false
+deposito,sin,sin foco,1,Baja,4.356,0.491,3.821,0.044,false
+deposito,sin,sin foco,2,Baja,8.094,0.454,7.564,0.076,false
+deposito,sin,un foco,1,Baja,19.571,0.508,18.505,0.564,false
+deposito,sin,un foco,2,Baja,4.697,0.431,4.212,0.054,false
+deposito,sin,foco con sombra,1,Baja,4.668,0.427,4.185,0.056,false
+deposito,sin,foco con sombra,2,Baja,9.147,0.486,8.586,0.075,false
+deposito,sin,dos focos,1,Baja,4.574,0.49,4.02,0.064,false
+deposito,sin,dos focos,2,Baja,5.735,0.505,4.501,0.729,false
+salon,emergencia,llegar,1,Baja,6.397,0.574,5.288,0.535,false
+salon,emergencia,sin foco,1,Baja,7.936,0.532,7.335,0.069,false
+salon,emergencia,sin foco,2,Baja,11.782,0.455,11.25,0.077,false
+salon,emergencia,un foco,1,Baja,6.708,0.519,6.113,0.076,false
+salon,emergencia,un foco,2,Baja,6.236,0.506,5.21,0.52,false
+salon,emergencia,foco con sombra,1,Baja,10.1,0.536,8.98,0.584,false
+salon,emergencia,foco con sombra,2,Baja,7.319,0.495,6.748,0.076,false
+salon,emergencia,dos focos,1,Baja,5.78,0.499,4.682,0.599,false
+salon,emergencia,dos focos,2,Baja,11.09,0.544,9.877,0.669,false
+playon,con,llegar,1,Baja,5.691,0.46,5.191,0.04,false
+playon,con,sin foco,1,Baja,6.53,0.414,6.061,0.055,false
+playon,con,sin foco,2,Baja,4.079,0.422,3.076,0.581,false
+playon,con,un foco,1,Baja,19.288,0.395,17.933,0.964,false
+playon,con,un foco,2,Baja,4.142,0.395,3.176,0.571,false
+playon,con,rayo,1,Baja,5.391,0.405,4.951,0.035,false
+playon,con,rayo,2,Baja,8.098,0.397,7.652,0.049,false
+playon,con,un foco y rayo,1,Baja,18.964,0.344,18.023,0.608,false
+playon,con,un foco y rayo,2,Baja,11.147,0.364,10.732,0.051,false
+playon,con,foco con sombra,1,Baja,6.88,0.407,6.424,0.049,false
+playon,con,foco con sombra,2,Baja,4.566,0.561,3.397,0.608,false
+playon,con,dos focos,1,Baja,4.24,0.376,3.829,0.035,false
+playon,con,dos focos,2,Baja,7.365,0.461,6.844,0.06,false
+salon,con,llegar,1,Baja,8.972,0.568,7.796,0.608,false
+salon,con,sin foco,1,Baja,6.644,0.513,5.441,0.69,false
+salon,con,sin foco,2,Baja,5.89,0.589,5.244,0.057,false
+salon,con,un foco,1,Baja,21.878,0.537,20.759,0.589,false
+salon,con,un foco,2,Baja,9.862,0.497,8.749,0.616,false
+salon,con,rayo,1,Baja,21.396,0.509,20.842,0.056,false
+salon,con,rayo,2,Baja,7.509,0.52,6.936,0.053,false
+salon,con,un foco y rayo,1,Baja,22.639,0.514,21.637,0.504,false
+salon,con,un foco y rayo,2,Baja,10.777,0.601,9.565,0.611,false
+salon,con,foco con sombra,1,Baja,5.811,0.561,5.205,0.045,false
+salon,con,foco con sombra,2,Baja,5.973,0.53,5.398,0.045,false
+salon,con,dos focos,1,Baja,6.425,0.518,5.304,0.603,false
+salon,con,dos focos,2,Baja,7.166,0.556,6.564,0.046,false
+deposito,con,llegar,1,Baja,5.123,0.545,3.882,0.696,false
+deposito,con,sin foco,1,Baja,5.232,0.509,4.087,0.636,false
+deposito,con,sin foco,2,Baja,5.094,0.489,4.033,0.572,false
+deposito,con,un foco,1,Baja,8.911,0.643,8.221,0.047,false
+deposito,con,un foco,2,Baja,5.208,0.504,4.138,0.566,false
+deposito,con,rayo,1,Baja,5.088,0.461,4.105,0.522,false
+deposito,con,rayo,2,Baja,7.563,0.504,6.518,0.541,false
+deposito,con,un foco y rayo,1,Baja,9.536,0.491,8.993,0.052,false
+deposito,con,un foco y rayo,2,Baja,9.376,0.466,8.873,0.037,false
+deposito,con,foco con sombra,1,Baja,4.983,0.435,3.926,0.622,false
+deposito,con,foco con sombra,2,Baja,5.195,0.47,4.115,0.61,false
+deposito,con,dos focos,1,Baja,7.386,0.44,6.374,0.572,false
+deposito,con,dos focos,2,Baja,4.689,0.469,3.634,0.586,false

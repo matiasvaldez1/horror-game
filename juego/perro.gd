@@ -1,5 +1,7 @@
 extends Node3D
 const Copy = preload("res://copy.gd")
+const Tramos = preload("res://tramos.gd")
+const Fondo = preload("res://fondo.gd")
 ## Chiquito, el perro negro del afiche de la vidriera: «SE PERDIÓ CHIQUITO · Grande, negro. No muerde.»
 ## Anda suelto por el playón. Pasea, olfatea, se rasca, se echa bajo la marquesina para no mojarse,
 ## sigue a Nico cuando sale y, si tiene ganas, le trae una pelota de tenis para que se la tire.
@@ -22,6 +24,16 @@ const Copy = preload("res://copy.gd")
 ##   atar(pos,rumbo,pose)     Lejos del playón (la siesta): queda quieto en pos, sin rutina ni grilla, mirando a Nico.
 ##   disparar(hacia)          Atado o no, sale corriendo en línea recta hasta `hacia` (afuera no hay grilla).
 ##   devolver(pos)            Lo planta en el playón (por defecto la cucha) y vuelve a "libre".
+##
+## EN «AHORA NO» (al final del archivo). Afuera del playón no hay grilla: va de punto en punto y frena contra
+## lo que no se pasa (el alambrado, un tronco, la tranquerita cerrada).
+##   pegado(a)                Martes: no se despega de `a` (la mochila). En el playón, con la grilla. null lo suelta.
+##   seguir_rastro(puntos,v)  Olfatea de punto en punto; si Nico queda a más de 9 m, lo espera mirándolo.
+##   escarbar(valor)          Escarba donde está, sin parar. No obedece: si lo llaman ladra una vez y sigue.
+##   del_collar(valor)        Nico lo lleva agarrado: va pegado a su derecha, a su paso.
+##   correr_junto(destino)    Corre al lado de Nico hasta `destino`; ahí vuelve solo a "libre".
+##   atado(punto)             Viernes y sábado: enfrente, en lo de doña Irma, con la soga. Ladra con ladrar_hacia.
+##   tarea                    "" | "rastro" | "escarbar" | "collar" | "junto" | "atado" (lo que le pidió el día).
 ##
 ## Ejemplos para el director:
 ##   · Llega el hombre: ladrar_hacia(posición del hombre,3) y después modo("inquieto"). Mientras está en la
@@ -117,7 +129,9 @@ const POSES := {
 	"echado": Vector3(.30, -.02, -.04),
 	"dormido": Vector3(.29, -.02, -.02),
 	"reverencia": Vector3(.40, .02, .38),
-	"rascar": Vector3(.32, -.05, -.56)
+	"rascar": Vector3(.32, -.05, -.56),
+	# El pecho abajo y la grupa arriba, con las dos manos trabajando la tierra.
+	"escarbar": Vector3(.39, .03, .42)
 }
 
 
@@ -790,6 +804,15 @@ func _andar(dt: float):
 			_choques += 1
 			if afuera or _choques > 3 or not _ir(_destino, _rapidez):
 				_camino.clear()
+		elif afuera:
+			# Afuera va en línea recta y puede arrimarse de costado a un alambrado o a un tronco: el rayo de
+			# arriba nace cuarenta centímetros adelante y no lo ve. Este sale del cuerpo y cubre el paso.
+			var pie := raiz.position + Vector3.UP * .3
+			var paso_corto := PhysicsRayQueryParameters3D.create(pie, pie + adelante * (.46 + _v * dt), 1)
+			if not espacio.intersect_ray(paso_corto).is_empty():
+				_v = 0.0
+				_choques += 1
+				_camino.clear()
 	raiz.position += adelante * _v * dt
 	# Nico no lo atraviesa: el perro le hace lugar.
 	var nico: Vector3 = j.nico.global_position
@@ -867,6 +890,12 @@ func _pie_pose(p: Pata, pose: String) -> Vector3:
 			return Vector3(p.lado * .08, 0, .42) if p.delantera else Vector3(p.lado * .14, 0, -.06)
 		"reverencia":
 			return Vector3(p.lado * .09, 0, .5) if p.delantera else Vector3(p.lado * .1, 0, -.2)
+		"escarbar":
+			if p.delantera:
+				# Las manos rascan de a una, hacia atrás, y vuelven por el aire.
+				var r := _tiempo * TAU * 3.1 + (0.0 if p.lado < 0 else PI)
+				return Vector3(p.lado * .08, .05 * maxf(0.0, sin(r)), .44 + .1 * cos(r))
+			return Vector3(p.lado * .13, 0, -.2)
 	return p.neutro
 
 
@@ -880,6 +909,8 @@ func _cana_pose(p: Pata, pose: String) -> float:
 			return -1.45 if p.delantera else 1.47
 		"reverencia":
 			return -1.4 if p.delantera else .5
+		"escarbar":
+			return -1.1 if p.delantera else .5
 	return .08 if p.delantera else .5
 
 
@@ -991,12 +1022,13 @@ func _patas(dt: float):
 			var meta := _pie_pose(p, _pose)
 			p.local = p.pose_desde.lerp(meta, e)
 			p.cana = lerpf(p.cana_desde, _cana_pose(p, _pose), e)
-		if _w < 1.0 and p.pose_desde.distance_to(p.local) > .0 and _pose != "rascar":
+		if _w < 1.0 and p.pose_desde.distance_to(p.local) > .0 and _pose not in ["rascar", "escarbar"]:
 			p.local.y += (
 				sin(PI * e)
 				* minf(p.pose_desde.distance_to(_pie_pose(p, _pose) if _pose != "parado" else gait_local) * .25, .05)
 			)
-		_resolver(p)
+		if _visto:
+			_resolver(p)
 
 
 ## Lleva la pata al pie: caña fija desde el suelo y dos huesos hasta el hombro o la cadera.
@@ -1315,13 +1347,9 @@ func _hay_visita() -> bool:
 	var h = j.historia
 	if not h.activo:
 		return false
-	# En El Desvío, Sergio en la caja no es una visita. El elenco mantiene
-	# el estado ocupado desde la llegada del cliente hasta que se va.
-	if j.desvio.activo:
-		return j.desvio.elenco != null and j.desvio.elenco.estado != ""
-	if h.etapa == "tareas":
-		return h.cliente not in ["", "listo"] or h.vida not in ["", "listo"] or j.gente.en_camino("ruben")
-	return h.etapa not in ["turno", "cierre"]
+	# Sergio en la caja no es una visita. El elenco mantiene el estado ocupado desde la llegada del cliente
+	# hasta que se va.
+	return j.desvio.activo and j.desvio.elenco != null and j.desvio.elenco.estado != ""
 
 
 func _pensar(dt: float):
@@ -1408,6 +1436,8 @@ func _pensar(dt: float):
 			_inquieto(dt)
 		"oculto":
 			_oculto(dt)
+		"pegado":
+			_pegado_paso(dt)
 	if estado in ["a_pelota", "levantar", "traer", "ofrecer", "espera_tiro", "perseguir"]:
 		animo = "alegre"
 
@@ -1427,6 +1457,8 @@ func _volver():
 		"oculto":
 			_cambiar("oculto")
 			_ir_escondite()
+		"pegado":
+			_cambiar("pegado")
 		_:
 			_cambiar("pasear")
 
@@ -2051,8 +2083,8 @@ func _reponer_pelota(dt: float):
 	if (
 		j.nico.global_position.distance_to(CUCHA) < 7.0
 		or j.nico.global_position.distance_to(pelota.global_position) < 7.0
-		or _a_la_vista(pelota.global_position)
-		or _a_la_vista(CUCHA)
+		or a_la_vista(pelota.global_position)
+		or a_la_vista(CUCHA)
 	):
 		_reponer = 5.0
 		return
@@ -2064,7 +2096,7 @@ func _reponer_pelota(dt: float):
 	_reponer = -1.0
 
 
-func _a_la_vista(p: Vector3) -> bool:
+func a_la_vista(p: Vector3) -> bool:
 	var cam: Camera3D = j.nico.cam
 	return cam.global_position.distance_to(p) < 25.0 and not cam.is_position_behind(p) and cam.is_position_in_frustum(p)
 
@@ -2076,6 +2108,8 @@ func modo(nombre: String):
 	if nombre not in ["libre", "quieto", "inquieto", "oculto"]:
 		push_warning("Modo de perro desconocido: " + nombre)
 		return
+	if not afuera:
+		_soltar_tarea()
 	var estaba := _modo
 	_modo = nombre
 	if nombre != "libre":
@@ -2158,6 +2192,7 @@ func disparar(hacia: Vector3):
 
 ## De vuelta en el playón, como si hubiera venido solo.
 func devolver(pos := CUCHA):
+	_soltar_tarea()
 	afuera = false
 	_plantar(pos, 2.3)
 	visible_en_historia = true
@@ -2189,7 +2224,8 @@ func ladrar_hacia(pos: Vector3, veces: int):
 	_foco = pos
 	_ladridos = maxi(veces, 0)
 	_cambiar("ladrar")
-	if _grilla:
+	# Afuera del playón no hay grilla: ladra desde donde está (atado, enfrente).
+	if _grilla and not afuera:
 		_acercarse_al_foco()
 
 
@@ -2362,6 +2398,13 @@ func _entorno(dt: float):
 		return
 	var libre: bool = _modo == "libre" and not j.pausa and j.ui.modo == "" and j.lectura == ""
 	var fase: String = j.desvio.fase if j.desvio.activo else ""
+	# De día ladra el perro del vecino; con la tormenta encima, el trueno lo asusta. Lo dice el aspecto de
+	# luz del tramo; fuera de la campaña valen las dos cosas.
+	var de_dia := true
+	var tormenta := true
+	if Tramos.existe(fase):
+		de_dia = Tramos.rasgo(fase, "luz") in ["tarde", "atardecer"]
+		tormenta = Tramos.rasgo(fase, "luz") == "tormenta"
 	if en_bici:
 		# Detrás del alambre de la derecha, en la recta al pueblo. Histéresis para no
 		# dispararlo dos veces si Nico frena o gira justo en el borde de la zona.
@@ -2370,7 +2413,7 @@ func _entorno(dt: float):
 			_en_cerca = false
 		elif not _en_cerca and distancia <= 100. and j.nico.velocity.length_squared() > 2.25:
 			_en_cerca = true
-			if libre and fase in ["", "pueblo", "regreso"] and _tiempo >= _proximo_vecino:
+			if libre and de_dia and _tiempo >= _proximo_vecino:
 				_proximo_vecino = _tiempo + 100.
 				_lejano = maxf(_lejano, 24.)
 				var voz := _voz("vecino", PERRO_VECINO)
@@ -2380,7 +2423,7 @@ func _entorno(dt: float):
 					voz.max_db = voz.volume_db
 		return
 	_en_cerca = false
-	if not libre or fase not in ["", "clio", "ruben"] or _tiempo < _proximo_trueno:
+	if not libre or not tormenta or _tiempo < _proximo_trueno:
 		return
 	if _dist_nico() > 14. or _caricia > 0. or _en_boca or estado not in ["pasear", "seguir", "quieto", "descansar"]:
 		return
@@ -2435,6 +2478,11 @@ func accion(id: String) -> bool:
 	if id != "perro":
 		return false
 	if not visible_en_historia:
+		return true
+	# Escarbando no obedece: ladra una vez y sigue. Agarrarlo del collar lo decide el día (del_collar).
+	if tarea == "escarbar":
+		_ladra = .32
+		_voz("alerta", cabeza.global_position)
 		return true
 	_mirar = j.nico
 	# Escondido o inquieto no juega: la pelota no lo saca del modo que le puso la historia.
@@ -2504,6 +2552,10 @@ func _mirar_cosa(id: String) -> bool:
 
 # --- Cuadro a cuadro ---
 
+## Alguien puede estar viéndolo (turno.a_la_vista) y qué ofrece su rótulo (-1: todavía ninguno).
+var _visto := true
+var _ofrece := -1
+
 
 func _physics_process(dt: float):
 	simular(dt)
@@ -2519,9 +2571,18 @@ func simular(dt: float):
 	if not visible_en_historia:
 		_truenos = j.clima.truenos
 		return
+	# Lejos y fuera del cuadro nadie le ve las patas, las orejas ni la cola: la marcha sigue (los pasos
+	# suenan, la pelota va en la boca) y la pose se resuelve recién cuando alguien puede verlo.
+	_visto = j.a_la_vista(raiz.global_position)
 	_entorno(dt)
 	if not afuera:
 		_pensar(dt)
+	elif tarea != "":
+		# Atado enfrente y sin nada que hacer, lejos de la cámara, no se anima.
+		if tarea == "atado" and estado != "ladrar" and _dist_nico() > LEJOS_ATADO:
+			_tiempo += dt
+			return
+		_fondo(dt)
 	if _notar_t > 0.0:
 		_notar_t -= dt
 		_mirar = _notado if _notar_t > 0.0 else null
@@ -2529,20 +2590,354 @@ func simular(dt: float):
 	_cuerpo(dt)
 	_patas(dt)
 	_cabeza(dt)
-	_orejas(dt)
-	_cola(dt)
+	if _visto:
+		_orejas(dt)
+		_cola(dt)
 	_boca_en_pelota()
 	_varar_pelota()
 	_ambiente(dt)
 	if area.collision_layer != 0:
-		area.set_meta(
-			"prompt",
-			(
-				Copy.t("perro.accion.darle_pelota")
-				if j.objetos.mano == pelota and _modo not in ["inquieto", "oculto"]
-				else (Copy.t("perro.acariciar_chiquito") if _sabe_nombre else Copy.t("perro.acariciar_perro"))
-			)
+		# El rótulo sólo se vuelve a armar cuando cambia lo que ofrece.
+		var ofrece := (
+			0 if j.objetos.mano == pelota and _modo not in ["inquieto", "oculto"] else (1 if _sabe_nombre else 2)
 		)
+		if ofrece != _ofrece:
+			_ofrece = ofrece
+			area.set_meta(
+				"prompt",
+				(
+					Copy.t("perro.accion.darle_pelota")
+					if ofrece == 0
+					else (Copy.t("perro.acariciar_chiquito") if ofrece == 1 else Copy.t("perro.acariciar_perro"))
+				)
+			)
 	for p in patas:
 		if not p.vuela and _quieto_pose():
 			deriva_max = maxf(deriva_max, p.deriva)
+
+
+# --- «Ahora no»: el rastro, el claro, el collar, la corrida y la soga ---
+
+## A más de esto de Nico, atado y callado, no se anima.
+const LEJOS_ATADO := 55.0
+## Metros a los que deja de olfatear y espera a Nico, y a los que retoma.
+const ESPERA_RASTRO := 9.0
+const RETOMA_RASTRO := 6.0
+## Lo que le pidió el día afuera del playón. Mientras dura, la rutina del playón no corre.
+var tarea := ""
+signal rastro_terminado
+signal llego_junto
+var _rastro: Array[Vector3] = []
+var _rastro_i := 0
+var _rastro_v := 2.2
+var _huele := 0.0
+var _espera_nico := false
+var _junto := Vector3.ZERO
+var _pegado: Node3D
+var _rasca_t := 0.0
+var _soga: MeshInstance3D
+## Frenado contra algo, da un paso al costado antes de volver a buscar a Nico.
+var _rodeo_t := 0.0
+var _rodeo_lado := 1.0
+## Cada cuánto vuelve a pedir el camino de la grilla mientras rodea algo al lado de Nico.
+var _grilla_t := 0.0
+## Está cruzando la tranquerita.
+var _cruza := false
+
+
+func _soltar_tarea():
+	if tarea == "escarbar" and _pose == "escarbar":
+		_poner("parado", .4)
+	tarea = ""
+	_rastro.clear()
+	_hocico = 0.0
+	_agacha = 0.0
+	if _soga:
+		_soga.visible = false
+
+
+func _salir_de_la_grilla():
+	afuera = true
+	visible_en_historia = true
+	_soltar_boca(false)
+	_modo = "quieto"
+	_cambiar("quieto")
+	_mirar = null
+
+
+## Olfatea de punto en punto, a `velocidad`, desde donde está. Si Nico queda atrás lo espera, mirándolo.
+func seguir_rastro(puntos: Array, velocidad := 2.2):
+	_soltar_tarea()
+	_salir_de_la_grilla()
+	tarea = "rastro"
+	_rastro.assign(puntos.map(func(p): return Vector3(p.x, 0, p.z)))
+	_rastro_i = 0
+	_rastro_v = velocidad
+	_huele = 0.0
+	_espera_nico = false
+	if _pose != "parado":
+		_poner("parado", .4)
+
+
+## En qué punto del rastro va (el que está por alcanzar). -1 si no sigue ninguno.
+func punto_de_rastro() -> int:
+	return _rastro_i if tarea == "rastro" else -1
+
+
+## Escarba donde está, sin parar; con false deja de escarbar y se queda ahí.
+func escarbar(valor: bool):
+	if not valor:
+		if tarea == "escarbar":
+			_soltar_tarea()
+		return
+	_soltar_tarea()
+	_salir_de_la_grilla()
+	tarea = "escarbar"
+	_parar()
+	_rasca_t = 0.0
+	_poner("escarbar", .5)
+
+
+## Nico lo lleva del collar: pegado a su derecha, a su paso. Con false lo suelta donde está.
+func del_collar(valor: bool):
+	if not valor:
+		if tarea == "collar":
+			_soltar_tarea()
+		return
+	_soltar_tarea()
+	_salir_de_la_grilla()
+	tarea = "collar"
+	if _pose != "parado":
+		_poner("parado", .35)
+	_voz("collar", cabeza.global_position)
+
+
+## Corre al lado de Nico hasta `destino` (las luces). Al llegar vuelve solo a la rutina del playón.
+func correr_junto(destino: Vector3):
+	_soltar_tarea()
+	_salir_de_la_grilla()
+	tarea = "junto"
+	_junto = Vector3(destino.x, 0, destino.z)
+	if _pose != "parado":
+		_poner("parado", .3)
+
+
+## Martes: no se despega de `a` (la mochila, la lleve Nico o esté apoyada). Con null vuelve a "libre".
+func pegado(a: Node3D):
+	_soltar_tarea()
+	_pegado = a
+	if a == null:
+		if _modo == "pegado":
+			_modo = "libre"
+			_cambiar("pasear")
+		return
+	afuera = false
+	visible_en_historia = true
+	_soltar_boca(false)
+	_modo = "pegado"
+	_cambiar("pegado")
+
+
+## Viernes y sábado: atado enfrente, en lo de doña Irma. Echado, mirando hacia la estación.
+func atado(punto: Vector3):
+	_soltar_tarea()
+	var hacia := Vector3(0, 0, -8) - punto
+	atar(punto + Vector3(.9, 0, .5), atan2(hacia.x, hacia.z), "echado")
+	tarea = "atado"
+	if _soga == null:
+		_soga = MeshInstance3D.new()
+		_soga.name = "soga"
+		_soga.mesh = BoxMesh.new()
+		_soga.material_override = _mat("#8a7a5c")
+		_soga.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_soga)
+	var a := punto + Vector3.UP * .55
+	var b := raiz.position + Vector3.UP * .2
+	_soga.global_transform = Transform3D(
+		Basis.looking_at((b - a).normalized()).scaled_local(Vector3(.012, .012, a.distance_to(b))), (a + b) * .5
+	)
+	_soga.visible = true
+
+
+func _fondo(dt: float):
+	_t += dt
+	match tarea:
+		"rastro":
+			_rastro_paso(dt)
+		"escarbar":
+			# La tierra suena mientras rasca; la cabeza, abajo.
+			_hocico = .85
+			_rasca_t -= dt
+			if _rasca_t <= 0.0:
+				_rasca_t = 1.15
+				_sonar("escarbar", raiz.position + Vector3.UP * .1)
+		"collar":
+			_al_lado(dt, .55, .3, 3.9)
+		"junto":
+			_al_lado(dt, 1.0, .9, 5.2)
+			var nico := _plano(j.nico.global_position)
+			var llego := (
+				raiz.position.distance_to(_junto) < 2.6
+				or (nico.distance_to(_junto) < 1.5 and raiz.position.distance_to(nico) < 3.5)
+			)
+			# Sólo suelta adentro del playón: afuera no hay grilla para volver a la rutina.
+			if llego and libre(raiz.position):
+				_soltar_tarea()
+				afuera = false
+				_modo = "libre"
+				_cambiar("pasear")
+				llego_junto.emit()
+		"atado":
+			if estado == "ladrar":
+				_ladrar(dt)
+
+
+## De punto en punto con la nariz en el piso. En cada punto huele un rato; si Nico queda lejos, lo espera.
+func _rastro_paso(dt: float):
+	if _rastro_i >= _rastro.size():
+		_soltar_tarea()
+		_mirar = j.nico
+		rastro_terminado.emit()
+		return
+	var lejos := _dist_nico()
+	if _espera_nico:
+		_mirar = j.nico
+		if lejos < RETOMA_RASTRO:
+			_espera_nico = false
+			_mirar = null
+		return
+	if lejos > ESPERA_RASTRO:
+		_espera_nico = true
+		_parar()
+		_hocico = 0.0
+		return
+	var meta := _rastro[_rastro_i]
+	if _huele > 0.0:
+		_huele -= dt
+		_hocico = 1.0
+		return
+	if _plano(raiz.position).distance_to(meta) < .6:
+		_rastro_i += 1
+		_huele = azar.randf_range(.5, 1.1)
+		_parar()
+		return
+	_hocico = .7
+	if _camino.is_empty():
+		_destino = meta
+		_rapidez = _rastro_v
+		_choques = 0
+		_camino.append(meta)
+
+
+## Al lado de Nico: `costado` metros a su derecha y `adelante` por delante de su marcha, sin pasarse de `tope`.
+func _al_lado(_dt: float, costado: float, adelante: float, tope: float):
+	# Algo que notó (perro.notar): se planta y mira.
+	if _notar_t > 0.0:
+		_parar()
+		return
+	var nico: Vector3 = _plano(j.nico.global_position)
+	var frente: Vector3 = -j.nico.global_basis.z
+	var v: Vector3 = j.nico.velocity
+	v.y = 0
+	if v.length() > .4:
+		frente = v.normalized()
+	frente.y = 0
+	frente = frente.normalized()
+	var lado := frente.cross(Vector3.UP)
+	var lugar := nico + lado * costado + frente * adelante
+	var falta := _plano(raiz.position).distance_to(lugar)
+	if falta < .22:
+		_parar()
+		return
+	_rapidez = clampf(maxf(v.length() * 1.08, falta * 2.4), .7, tope)
+	if _v > 1.0:
+		_choques = 0
+	# Entre el monte y el playón se pasa por la tranquerita, no por el alambrado: primero se para frente a
+	# la boca y después la cruza derecho. Si algo lo frena (la tranquerita cerrada), vuelve a encararla.
+	var sur := raiz.position.z > Fondo.BOCA.z
+	if sur != (lugar.z > Fondo.BOCA.z) and absf(raiz.position.x) < 18.5 and absf(lugar.x) < 18.5:
+		if _camino.is_empty() or not _cruza:
+			_cruza = true
+			_camino.clear()
+			var boca := Vector3(Fondo.BOCA.x, 0, Fondo.BOCA.z)
+			var antes_de_cruzar := boca + Vector3(0, 0, 1.3 if sur else -1.4)
+			if _plano(raiz.position).distance_to(antes_de_cruzar) > .45:
+				_camino.append(antes_de_cruzar)
+			_camino.append(boca + Vector3(0, 0, -1.4 if sur else 1.3))
+			_destino = _camino[-1]
+			_rapidez = minf(_rapidez, 2.6)
+		return
+	_cruza = false
+	if _rodear_por_grilla(lugar, _dt):
+		return
+	# Frenado contra un tronco: un paso al costado, y de vuelta a buscarlo.
+	if _rodeo_t > 0.0:
+		_rodeo_t -= _dt
+		if not _camino.is_empty():
+			return
+	elif _choques >= 3 and _camino.is_empty():
+		_choques = 0
+		_rodeo_t = .5
+		_rodeo_lado = -_rodeo_lado
+		var de_frente := Vector3(sin(raiz.rotation.y), 0, cos(raiz.rotation.y))
+		_camino.append(raiz.position + de_frente.rotated(Vector3.UP, 1.25 * _rodeo_lado) * .9)
+		return
+	_destino = lugar
+	_camino.clear()
+	_camino.append(lugar)
+
+
+## El rodeo de _al_lado adentro del playón, donde hay grilla: con algo sólido entre él y su lugar (el
+## edificio, el auto de Nico, la casilla del generador) va por el camino de la grilla en vez de empujar contra
+## la pared. Verdadero mientras lo sigue; falso si puede ir derecho o si la grilla no le sirve.
+func _rodear_por_grilla(lugar: Vector3, dt: float) -> bool:
+	if _choques >= 3 or not _en_playon(raiz.position) or not _en_playon(lugar) or _recta(raiz.position, lugar):
+		_grilla_t = 0.0
+		return false
+	var celda := _cerca_libre(lugar, 6)
+	if celda.x < 0:
+		return false
+	var meta := lugar if libre(lugar) else _centro(celda)
+	if _plano(raiz.position).distance_to(meta) < .45:
+		_parar()
+		return true
+	_grilla_t -= dt
+	if _grilla_t > 0.0 and not _camino.is_empty():
+		return true
+	_grilla_t = .4
+	return _ir(meta, _rapidez)
+
+
+func _en_playon(p: Vector3) -> bool:
+	return absf(p.x) <= BORDE_X and p.z >= BORDE_Z.x and p.z <= BORDE_Z.y
+
+
+## En el playón, pegado a la mochila: la sigue de cerca y, quieta, se le sienta al lado con la nariz encima.
+func _pegado_paso(_dt: float):
+	if not is_instance_valid(_pegado):
+		pegado(null)
+		return
+	var p: Vector3 = _pegado.global_position
+	# Si la mochila entró a un local, la espera en la puerta que le queda más cerca.
+	var lugar := _plano(p)
+	if j.interior(p):
+		var mejor: Vector3 = PUERTAS[0]
+		for puerta in PUERTAS:
+			if puerta.distance_to(lugar) < mejor.distance_to(lugar):
+				mejor = puerta
+		lugar = mejor
+	else:
+		var lejos := _plano(raiz.position) - lugar
+		lugar += (lejos.normalized() if lejos.length() > .1 else Vector3.BACK) * .75
+	_mirar = _pegado
+	var falta := _plano(raiz.position).distance_to(lugar)
+	if falta > 1.1 or (_llego() and falta > .7):
+		if lugar.distance_to(_meta) > .5 or _llego():
+			_meta = _cerca_destino(lugar)
+			_ir(_meta, 2.4 if falta > 3.5 else 1.3)
+		_hocico = 0.0
+	elif _llego() and _quieto_pose():
+		# Llegó: la huele y, si no se mueve, se le sienta al lado.
+		_hocico = .45 if _t < 4.0 else 0.0
+		if _t > 5.0 and _pose == "parado":
+			_poner("sentado", .6)

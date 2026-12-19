@@ -1,12 +1,14 @@
 extends Node
-## Generadores de WAV en herramientas/sonidos.mjs, herramientas/sonidos28.py y los sonidos_*.py.
+## Generadores de WAV en herramientas/sonidos.mjs, herramientas/sonidos28.py, herramientas/sonidos40.py y los
+## sonidos_*.py.
 ## Keep this node in the same viewport as Nico's camera for positional audio.
 
 var paisaje := preload("res://paisaje.gd").new()
 ## Pájaros, perros, lechuzas y silencios según la hora, el lugar y el tramo (API en campo_sonoro.gd).
 var campo := preload("res://campo_sonoro.gd").new()
 
-const GAIN := {
+## `var` y no `const`, igual que RADIOS: marcador() les suma ids con el juego andando.
+var GAIN := {
 	"campo_vaca": -14.,
 	"campo_oveja": -16.,
 	"campo_chancho": -15.,
@@ -66,9 +68,7 @@ const GAIN := {
 	"bombilla": -13.0,
 	"enjuagar": -10.0,
 	"vaciar": -9.0,
-	"golpe_tension": -9.0,
 	"revelacion": -10.0,
-	"latido_rapido": -10.0,
 	"respiracion": -8.0,
 	"silencio_corte": -11.0,
 	"puerta_tension": -4.0,
@@ -204,8 +204,6 @@ const GAIN := {
 	"amb_nacurutu": -22.5,
 	"amb_zorro": -16.5,
 	"amb_silbido": -28.5,
-	"amb_aullido": -24.0,
-	"amb_aullido1": -23.0,
 	"amb_radio_vecino1": -16.0,
 	"amb_cimarrones": -16.0,
 	"amb_pasos_ripio": -12.0,
@@ -218,11 +216,47 @@ const GAIN := {
 	"amb_jadeo": -24.0,
 	"amb_respiracion": -27.0,
 	"amb_murmullo": -28.0,
+	# La 4.0 «Ahora no» (herramientas/sonidos40.py), lista cerrada: generador y pilar, linterna, tele, teléfono,
+	# los dos celulares polifónicos, el fondo y el tajamar, lo que deja Julián, las trancas y el paredón.
+	# Nada pasa de -8 dB de pico: ni golpes de música ni sustos de volumen.
+	"generador_tiron": -10.0,
+	"generador_marcha": -12.0,
+	"generador_ahogo": -11.0,
+	"llave_cuchilla": -9.0,
+	"linterna_clic": -14.0,
+	"linterna_falla": -13.0,
+	"linterna_rueda": -8.0,
+	"tele_prende": -16.0,
+	"tele_estatica": -20.0,
+	"tele_cortina": -18.0,
+	"casilla_beep": -22.0,
+	"linea_muerta": -24.0,
+	"portero": -14.0,
+	"chicharra": -16.0,
+	"respiracion_telefono": -18.0,
+	"alarma_cami": -14.0,
+	"tono_julian": -14.0,
+	"chapoteo": -11.0,
+	"pala_tierra": -8.0,
+	"escarbar": -13.0,
+	"sobre_papel": -10.0,
+	"golpe_ventanilla": -7.0,
+	"tranquera_pasador": -8.0,
+	"alambre": -14.0,
+	"candado": -7.0,
+	"cadena": -7.0,
+	"cerradura_dura": -8.0,
+	"vidrio_bajo": -8.0,
+	"puerta_cede": -8.0,
+	"forcejeo": -12.0,
+	"golpe_seco": -11.0,
+	"cubiertas_siseo": -11.0,
+	"flash_camara": -8.0,
+	"sollozo": -18.0,
+	"viento_norte": -18.0,
 }
-## Capas de tensión. Se cruzan entre sí según la etapa.
-const TENSION := {"tension_drone": -20.0, "tension_pulso": -17.0, "tension_cuerdas": -18.0}
 const MATERIALES := ["lata", "vidrio", "carton", "plastico", "madera"]
-const RADIOS := {
+var RADIOS := {
 	"campo_vaca": 10.,
 	"campo_oveja": 7.,
 	"campo_chancho": 6.,
@@ -346,8 +380,6 @@ const RADIOS := {
 	"amb_nacurutu": 12.0,
 	"amb_zorro": 14.0,
 	"amb_silbido": 18.0,
-	"amb_aullido": 25.0,
-	"amb_aullido1": 25.0,
 	"amb_radio_vecino1": 8.0,
 	"amb_cimarrones": 20.0,
 	"amb_pasos_ripio": 5.0,
@@ -359,7 +391,60 @@ const RADIOS := {
 	"amb_jadeo": 2.0,
 	"amb_respiracion": 1.5,
 	"amb_murmullo": 2.5,
+	# La 4.0 (herramientas/sonidos40.py). Lo que suena en la oreja o en la mano, 1.5; lo que tiene que llegar
+	# de un lugar a otro (el vidrio, la puerta, el teléfono en lo oscuro, las cubiertas), de 8 para arriba.
+	"generador_tiron": 6.0,
+	"generador_marcha": 7.0,
+	"generador_ahogo": 6.0,
+	"llave_cuchilla": 4.0,
+	"linterna_clic": 1.5,
+	"linterna_falla": 1.5,
+	"linterna_rueda": 4.0,
+	"tele_prende": 3.5,
+	"tele_estatica": 3.0,
+	"tele_cortina": 3.5,
+	"casilla_beep": 1.5,
+	"linea_muerta": 1.5,
+	"portero": 1.5,
+	"chicharra": 1.5,
+	"respiracion_telefono": 1.5,
+	"alarma_cami": 5.0,
+	"tono_julian": 9.0,
+	"chapoteo": 6.0,
+	"pala_tierra": 5.0,
+	"escarbar": 5.0,
+	"sobre_papel": 2.0,
+	"golpe_ventanilla": 7.5,
+	"tranquera_pasador": 4.0,
+	"alambre": 4.0,
+	"candado": 3.5,
+	"cadena": 6.0,
+	"cerradura_dura": 4.0,
+	"vidrio_bajo": 9.0,
+	"puerta_cede": 9.0,
+	"forcejeo": 3.0,
+	"golpe_seco": 4.0,
+	"cubiertas_siseo": 8.0,
+	"flash_camara": 8.0,
+	"sollozo": 2.5,
+	"viento_norte": 12.0,
 }
+## Ids que hoy suenan con el pip marcador (marcador.wav): los pidió un paquete y todavía no tienen sonido.
+var marcadores: Array[String] = []
+
+
+## Registra un id que todavía no existe para que suene el pip marcador, corto y agudo, en vez de callar:
+## un sonido que falta se tiene que oír. Con `play_fx(id, pos)` y con `bucle(id, ...)` responde igual que
+## cualquier otro. Un id que ya está en GAIN queda como está. `prueba_sonido` falla al cierre si queda alguno.
+func marcador(id: String, db := -18.0, radio := 4.0) -> void:
+	if GAIN.has(id):
+		return
+	GAIN[id] = db
+	RADIOS[id] = radio
+	_samples[id] = _clip("marcador")
+	marcadores.append(id)
+
+
 ## Lo que suena según dónde está quien escucha. Las cuatro reverbs viven en serie en el bus Sala, cada una
 ## con su paso en seco: la de la habitación de Nico se abre y las demás se cierran (y se apagan) en un segundo.
 ## El shop es vidrio y baldosa; el depósito, chapa con eco metálico; el baño, azulejo corto; afuera, seco.
@@ -380,14 +465,16 @@ const SALA_DE := {"gomeria": "deposito"}
 ## al exterior, así que abrirla no deja entrar la lluvia al depósito.
 const SALIDAS := {"shop": "frente", "deposito": "servicio", "bano": "bano"}
 ## Lo que une dos habitaciones: un vano que no cierra ("") o la puerta que hay que mirar en edificio.puertas.
+## La del depósito es corrediza y de día está abierta: abierta suena como el vano que era (VANOS).
 const UNIONES := {
-	"deposito|shop": "",
+	"deposito|shop": "deposito",
 	"afuera|shop": "frente",
 	"afuera|deposito": "servicio",
 	"afuera|bano": "bano",
 	"afuera|gomeria": ""
 }
 ## Cuánto tapa cada cosa que cruza el rayo entre la fuente y quien escucha (capa 1). Las paredes, todo.
+const VANOS := ["deposito"]
 const TAPA := {"vidrio": .45, "madera": .8, "chapa": 1.0}
 ## Con la fuente tapada del todo: dB menos y corte de agudos del filtro de atenuación.
 const TAPADO_DB := 12.0
@@ -407,12 +494,7 @@ const BOCAS := Rect2(5.7, -7.0, 2.2, 1.1)
 const PLAYON := Rect2(-18.0, -19.0, 36.0, 30.0)
 const RUTA := Vector2(-27.4, -18.6)
 const BANQUINAS := Vector2(-29.8, -16.4)
-## Etapas en que Nico, quieto cerca de la chapa, contiene la respiración (y se le nota).
-const CONTIENE := ["espera", "alarma", "golpes", "entrada", "refugio", "ayuda"]
-## Las interrupciones de lo conocido: una vez cada una por partida, en los tiempos lentos.
-const HUECOS := ["heladera", "tubos", "radio"]
-const HUECO_ETAPAS := ["turno", "descanso", "tareas"]
-const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas"]
+const CANALES := ["Master", "Ambiente", "Radio", "Efectos", "Pasos", "Alertas", "Musica"]
 ## Tope de voces de un solo disparo por canal (golpes, efectos con posición, pisadas, truenos, cuerpo).
 ## Las fuentes se reusan: antes cada sonido, y cada letra de un diálogo, creaba y liberaba un reproductor.
 ## Si el canal está lleno se corta la voz que empezó hace más tiempo.
@@ -488,7 +570,7 @@ func canal_de(id: String) -> String:
 			return "Ambiente"
 		"auto", "moto", "freno", "heladera_arranque", "heladera_corte", "sub_ralenti", "grillos":
 			return "Ambiente"
-		"pava_hervor", "tension_drone", "tension_pulso", "tension_cuerdas", "zumbido_tenso":
+		"pava_hervor", "zumbido_tenso":
 			return "Ambiente"
 		"pava_silbido":
 			return "Alertas"
@@ -527,8 +609,6 @@ var _last_step := -1
 var _fin_pisada := {}
 var _traffic_wait := 14.0
 var _rng := RandomNumberGenerator.new()
-var _capas := {}
-var _capa_meta := {}
 var _tubos: AudioStreamPlayer3D
 var _zumbido: AudioStreamPlayer3D
 var _tubo_tenso := false
@@ -583,18 +663,19 @@ var _heladera_t := 30.0
 var _heladera_quieta := false
 var _heladera_vuelve := -1.0
 ## El Renault en ralentí mientras Mariana descansa: grave, del otro lado de los vidrios.
-var _sub: AudioStreamPlayer3D
-var _sub_nivel := 0.0
 var _grillos: AudioStreamPlayer
 ## Nico respira: 0 tranquilo, 1 sin aire. Sube al correr, en el refugio o quieto detrás de la chapa.
 var agitacion := 0.0
 var _aliento: AudioStreamPlayer
 var _jadeo: AudioStreamPlayer
 ## Huecos de lo conocido: segundos hasta el próximo, los que ya pasaron y lo que dura el de los tubos.
-var _hueco_t := 75.0
 var huecos: Array[String] = []
 var _tubos_mudos := 0.0
 var sin_corriente := false
+## Sin corriente en los aparatos (la heladera): lo avisa la corriente.
+var sin_aparatos := false
+## Cuánto contiene Nico la respiración por pedido de otro sistema (contener()), de 0 a 1.
+var contenido := 0.0
 var _tubos_corte := 0.0
 ## Los sonidos del cuerpo y golpes sin posición que sonaron, en orden (para las pruebas de la música).
 var cuerpos: Array[String] = []
@@ -789,11 +870,6 @@ func build(player: Node3D) -> void:
 	compresor = _place("heladera", Vector3(-3.4, 0.7, -3.0), -18.0, 3.6, true)
 	_tubos = _place("tubos", Vector3(0, 3.12, 1.8), -26.0, 2.5, true)
 	_zumbido = _place("zumbido_tenso", Vector3(0, 3.12, 1.8), -60.0, 2.5, true, false)
-	for id in TENSION:
-		var capa := _bed(id, -80.0)
-		capa.stop()
-		_capas[id] = capa
-		_capa_meta[id] = 0.0
 	canilla = _place("gotera", Vector3(9.54, 0.94, -1.37), -12.0, 1.6, true)
 	radio = get_tree().get_first_node_in_group("radio")
 	if radio:
@@ -839,8 +915,6 @@ func build(player: Node3D) -> void:
 		_seguidas.append([s, s.volume_db])
 	for nombre in SALAS:
 		_salas[nombre] = 0.0
-	_sub = _place("sub_ralenti", Vector3(0, .5, -9), -80.0, RADIOS.sub_ralenti, true, false)
-	_sub.attenuation_filter_cutoff_hz = 400.0
 	_grillos = _bed("grillos", -80.0)
 	_aliento = _bed("aliento", -80.0)
 	_jadeo = _bed("aliento_agitado", -80.0)
@@ -892,18 +966,6 @@ func _process(delta: float) -> void:
 	_revisar_pisadas(delta)
 	if _alarma.playing:
 		_alarma.global_position = _player.global_position + _bolsillo
-	for id in _capas:
-		var capa: AudioStreamPlayer = _capas[id]
-		var meta: float = _capa_meta[id]
-		var actual := db_to_linear(capa.volume_db) if capa.playing else 0.0
-		var nuevo := move_toward(actual, meta, delta * 0.35)
-		if nuevo <= 0.001:
-			if capa.playing:
-				capa.stop()
-		else:
-			if not capa.playing:
-				capa.play()
-			capa.volume_db = linear_to_db(nuevo)
 	var p := _player.global_position
 	var minutos := _minutos()
 	if _j:
@@ -1191,6 +1253,29 @@ func voz_tapada(quien: String) -> float:
 ## --- Dónde suena: habitaciones, paredes y puertas ---
 
 
+## Nico contiene la respiración y se le nota: de 0 (respira normal) a 1. Queda así hasta que se lo cambie
+## quien lo pidió (la persecución, escondido cerca de quien lo busca).
+func contener(valor: float):
+	contenido = clampf(valor, 0.0, 1.0)
+
+
+## Lo que suena por la red se anota en la corriente: los tubos del salón, la heladera y la radio.
+func enchufar(red):
+	red.registrar("shop", func(hay: bool): sin_corriente = not hay)
+	red.registrar("aparatos", _corriente_aparatos)
+	radio.enchufar(red)
+
+
+func _corriente_aparatos(hay: bool):
+	if sin_aparatos == (not hay):
+		return
+	sin_aparatos = not hay
+	if hay:
+		_arrancar_heladera()
+	else:
+		_cortar_heladera()
+
+
 func _juego():
 	if _j == null:
 		var n := get_parent()
@@ -1203,11 +1288,6 @@ func _juego():
 func _minutos() -> float:
 	var j = _juego()
 	return j.historia.minutos if j else 48.0
-
-
-func _etapa() -> String:
-	var j = _juego()
-	return j.historia.etapa if j and j.historia.activo else ""
 
 
 ## Donde está quien escucha: la cámara que dibuja (la de Nico, la de una charla o la de la portada).
@@ -1228,7 +1308,7 @@ func habitacion(p: Vector3) -> String:
 		return "shop"
 	if (
 		_gomeria.has_point(q)
-		or preload("res://casa_nico.gd").PLANTA.has_point(q)
+		or preload("res://hogar.gd").PLANTA.has_point(q)
 		or preload("res://casa_lito.gd").PLANTA.has_point(q)
 	):
 		return "gomeria"
@@ -1258,7 +1338,7 @@ func oclusion(fuente: Vector3, oyente: Vector3, golpeado := false) -> float:
 		if puerta == "":
 			return minf(rayo, .55)
 		if puertas.has(puerta) and puertas[puerta].abierta:
-			return minf(rayo, .3)
+			return minf(rayo, .55 if puerta in VANOS else .3)
 	return rayo
 
 
@@ -1466,8 +1546,8 @@ func _paso_senal(args: Array):
 ## --- La madrugada ---
 
 
-## Lo que cambia con la hora: los grillos se callan (y con la lluvia fuerte casi no se oyen), la radio pasa
-## a la trasnoche y el Renault en ralentí crece mientras Mariana descansa y en la hora muerta.
+## Lo que cambia con la hora: los grillos se callan (y con la lluvia fuerte casi no se oyen) y la radio pasa
+## a la trasnoche.
 func _noche(delta: float, minutos: float):
 	var grillos := 1. - smoothstep(70., 150., minutos) + smoothstep(1130., 1220., minutos)
 	grillos *= clampf(1.0 - (lluvia_db + 2.0) / 7.0, .15, 1.0)
@@ -1475,41 +1555,6 @@ func _noche(delta: float, minutos: float):
 	_grillos.volume_db = GAIN.grillos + linear_to_db(maxf(.0005, grillos))
 	if radio:
 		radio.trasnoche = _madrugada(minutos, 110., 125.)
-	_sub_nivel = move_toward(_sub_nivel, _sub_meta(minutos), delta * .06)
-	if _sub_nivel > .001:
-		var coche: Node3D = _juego().playa.coche
-		_sub.global_position = coche.global_position + Vector3.UP * .4
-		_sub.volume_db = GAIN.sub_ralenti + linear_to_db(_sub_nivel)
-		_sub.max_db = _sub.volume_db
-		if not _sub.playing:
-			_sub.play(_rng.randf_range(0.0, 6.0))
-	elif _sub.playing:
-		_sub.stop()
-
-
-## El Renault queda en marcha mientras ella duerme adentro: apenas un temblor grave que sube en la hora
-## muerta. Cuando arranca para irse, el temblor se va con él.
-func sub_meta() -> float:
-	return _sub_meta(_minutos())
-
-
-func _sub_meta(minutos: float) -> float:
-	var j = _juego()
-	if not j or not j.historia.activo:
-		return 0.0
-	var playa = j.playa
-	if playa.moviendo or not playa.coche.visible or playa.get("_estado") != "descanso":
-		return 0.0
-	match j.historia.etapa:
-		"descanso":
-			return .7
-		"ruben", "envases":
-			return .6
-		"tareas":
-			return lerpf(.6, 1.0, smoothstep(112.0, 124.0, minutos))
-		"cierre", "salto", "partida":
-			return 1.0
-	return 0.0
 
 
 ## La heladera anda y corta. Con la madrugada cada ciclo dura más: los silencios entre uno y otro, también.
@@ -1519,7 +1564,7 @@ func _heladera(delta: float, minutos: float):
 		if _heladera_vuelve <= 0.0:
 			_heladera_quieta = false
 			_arrancar_heladera()
-	if _heladera_quieta:
+	if _heladera_quieta or sin_aparatos:
 		return
 	_heladera_t -= delta
 	if _heladera_t > 0.0:
@@ -1548,8 +1593,8 @@ func _cortar_heladera():
 	play_fx("heladera_corte", compresor.global_position)
 
 
-## Nico respira siempre, casi sin oírse. Correr lo deja sin aire; en el refugio, o quieto del lado de adentro
-## de la chapa en el clímax, contiene el aliento y se le nota. Después se calma solo.
+## Nico respira siempre, casi sin oírse. Correr lo deja sin aire; cuando contiene el aliento (contener) se le
+## nota. Después se calma solo.
 func _respirar(delta: float):
 	var j = _juego()
 	var activo: bool = j != null and j.historia.activo
@@ -1557,14 +1602,7 @@ func _respirar(delta: float):
 	# El diálogo y la lectura suspenden caminar(), pero velocity conserva la última carrera.
 	if j and (j.ui.modo != "" or j.lectura != "" or _player.velocidad_bici > 0.):
 		v = 0.
-	var etapa := _etapa()
-	var meta := 0.0
-	if etapa == "refugio":
-		meta = .5
-	elif etapa in CONTIENE and v < .25 and habitacion(_player.global_position) == "deposito":
-		var chapa: Vector3 = j.historia.CHAPA
-		if Vector2(_player.global_position.x - chapa.x, _player.global_position.z - chapa.z).length() < 3.2:
-			meta = .45
+	var meta := contenido
 	if v > 3.0:
 		agitacion = minf(1.0, agitacion + delta * .12)
 	elif agitacion < meta:
@@ -1582,31 +1620,18 @@ func _respirar(delta: float):
 ## --- Huecos de lo conocido ---
 
 
-## Temprano, en los tiempos lentos, un sonido de siempre se interrumpe un momento: la heladera corta antes de
-## tiempo, los tubos dejan de zumbar, la radio pierde la estación un segundo. Se pueden perder. No compiten con
-## inquietud.gd: esperan a que no pase nada, a que el próximo microevento esté lejos y a que nadie hable.
+## Un sonido de siempre se interrumpe un momento: la heladera corta antes de tiempo, los tubos dejan de
+## zumbar, la radio pierde la estación un segundo. Se pueden perder. No hay planificador: lo pide el día con
+## hueco().
 func _huecos(delta: float):
 	_tubos_corte = maxf(0.0, _tubos_corte - delta)
 	_tubos_mudos = move_toward(_tubos_mudos, 1.0 if sin_corriente or _tubos_corte > 0.0 else 0.0, delta * 6.0)
-	if huecos.size() >= HUECOS.size() or _etapa() not in HUECO_ETAPAS:
-		return
-	_hueco_t -= delta
-	if _hueco_t > 0.0:
-		return
-	var q = _juego().get("inquietud")
-	if q and (q.en_curso() or q.espera < 20.0 or q.estimulo()):
-		_hueco_t = 6.0
-		return
-	var quedan: Array = HUECOS.filter(func(x): return x not in huecos)
-	quedan.shuffle()
-	for tipo in quedan:
-		if hueco(tipo):
-			break
-	_hueco_t = _rng.randf_range(70.0, 120.0)
 
 
-## Interrumpe `tipo` (heladera, tubos o radio) si se puede. Devuelve si pasó.
+## Interrumpe `tipo` (heladera, tubos o radio) si se puede. Devuelve si pasó. Una vez cada uno por partida.
 func hueco(tipo: String) -> bool:
+	if tipo in huecos:
+		return false
 	match tipo:
 		"heladera":
 			if not compresor.playing or _heladera_quieta:
@@ -1644,35 +1669,21 @@ func salida(modo: String):
 			AudioServer.set_bus_effect_enabled(master, i, modo_salida == "parlantes")
 
 
-## Antes de la alarma se alejan los fondos y la heladera corta (se oye el corte: el silencio que deja permite
-## oír el lateral). Ni el teléfono ni los pasos pasan por este recorte. En la mañana, y al volver al turno,
-## la heladera arranca; en el arqueo (Seguí trabajando) vuelve sola al rato, como si nada.
-func escucha(etapa: String):
-	_espera = etapa == "espera"
-	if _espera:
+## Nico para la oreja: se alejan los fondos y la heladera corta (se oye el corte: el silencio que deja permite
+## oír lo de afuera). Ni el teléfono ni los pasos pasan por este recorte. Con false la heladera arranca de
+## nuevo; con `demora`, vuelve sola al rato, como si nada.
+func escucha(atenta: bool, demora := 0.0):
+	_espera = atenta
+	if atenta:
 		_heladera_quieta = true
 		_heladera_vuelve = -1.0
 		_cortar_heladera()
-	elif etapa in ["turno", "planilla"]:
+	elif demora > 0.0 and _heladera_quieta:
+		_heladera_vuelve = demora
+	else:
 		_heladera_quieta = false
 		_heladera_vuelve = -1.0
 		_arrancar_heladera()
-	elif etapa == "arqueo" and _heladera_quieta:
-		_heladera_vuelve = 25.0
-
-
-## Deja sonando una sola capa de tensión (o ninguna con ""). El cruce dura unos segundos.
-func tension(id: String, cuanto := 1.0) -> void:
-	for capa in _capa_meta:
-		_capa_meta[capa] = db_to_linear(TENSION[capa]) * cuanto if capa == id else 0.0
-
-
-## La capa de tensión que está sonando o subiendo, o "".
-func capa_activa() -> String:
-	for capa in _capa_meta:
-		if _capa_meta[capa] > 0.0 or (_capas[capa] as AudioStreamPlayer).playing:
-			return capa
-	return ""
 
 
 func tubos_tensos(valor: bool) -> void:

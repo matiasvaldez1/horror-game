@@ -1,5 +1,7 @@
 extends Node3D
 const Copy = preload("res://copy.gd")
+const Fondo = preload("res://fondo.gd")
+const Tajamar = preload("res://tajamar.gd")
 ## Las afueras de la estación: el campo de enfrente, la ruta caminable, el camino de tierra y el
 ## Paraje El Tala, un caserío de pocas cuadras al sudeste. Todo es estático y va en lotes por celda:
 ## una malla por celda de 40 m (más el suelo, las luces y el pasto en MultiMesh), así el campo entero
@@ -7,10 +9,12 @@ const Copy = preload("res://copy.gd")
 ##
 ## El norte es -Z. La ruta corre sobre X en Z=-23. El playón ocupa X ±18, Z -18..10.
 ## Lo caminable: la ruta y el campo de enfrente (X -95..150, Z -75..-16.6) y el campo del sudeste con
-## el pueblo (X 18.4..130, Z -16.6..135), y pasando la tranquera de Los Talas, la orilla de la laguna (X 44..113.5,
-## Z 135..184, laguna.gd). Afuera de eso hay alambrados y topes.
+## el pueblo (X 18.4..130, Z -16.6..135). Pasando la tranquera de Los Talas, que está cerrada, se ve la laguna
+## (X 44..113.5, Z 135..184, laguna.gd). Afuera de eso hay alambrados y topes.
+## Detrás del playón, pasando la tranquerita, el fondo: el sendero del monte, la huella vieja, el claro y el
+## tajamar (Fondo.ZONAS; el mundo lo arman fondo.gd y tajamar.gd, acá van el piso, los bordes y la huella).
 ##
-## Desde las 03:12 la ruta se cierra otra vez: Nico no deja la estación sola.
+## Cuando la campaña necesita encerrar a Nico (la persecución), el director pide un cerco: cerco().
 
 ## Lo que se lee afuera (textos en copy/textos.md, sección Afueras): [prompt, lo que dice Nico] o,
 ## para leer en pantalla, [prompt, título, texto]. Los bordes y avisos son un texto solo.
@@ -22,8 +26,6 @@ var TEXTOS := {
 	"af_walkman": [Copy.t("afueras.walkman.accion"), Copy.t("afueras.walkman")],
 	"af_diario": [Copy.t("afueras.diario.accion"), Copy.t("afueras.diario.titulo"), Copy.t("afueras.diario")],
 	"af_afiche": [Copy.t("afueras.afiche.accion"), Copy.t("afueras.afiche")],
-	"af_viajes": [Copy.t("lito.accion_leer_cuaderno"), Copy.t("lito.titulo_cuaderno"), Copy.t("lito.viajes")],
-	"af_tubo": [Copy.t("lito.accion_levantar_tubo"), Copy.t("lito.telefono_desconectado")],
 	"af_radio": [Copy.t("afueras.radio.accion"), Copy.t("afueras.radio")],
 	"af_pintadas": [Copy.t("afueras.pintadas.accion"), Copy.t("afueras.pintadas")],
 	"af_colillas": [Copy.t("afueras.colillas.accion"), Copy.t("afueras.colillas")],
@@ -43,7 +45,8 @@ var TEXTOS := {
 	"borde_pueblo": Copy.t("afueras.borde_pueblo"),
 	"borde_campo": Copy.t("afueras.borde_campo"),
 	"borde_laguna": Copy.t("afueras.borde_laguna"),
-	"climax": Copy.t("afueras.climax"),
+	"borde_monte": Copy.t("fondo.borde_monte"),
+	"borde_agua": Copy.t("tajamar.borde_agua"),
 	"bocina": Copy.t("afueras.bocina"),
 	"roce": Copy.t("afueras.roce"),
 	"todos": Copy.t("afueras.todos"),
@@ -61,30 +64,10 @@ const HALLAZGOS := [
 	"af_lechuza",
 	"af_pelota"
 ]
-## Etapas del clímax en las que Nico no sale del playón (desde las 03:12 hasta el final).
-const CLIMAX := [
-	"salto",
-	"partida",
-	"monitor",
-	"regresa",
-	"visita",
-	"agua",
-	"termo",
-	"llamada",
-	"perdida",
-	"duda",
-	"espera",
-	"alarma",
-	"golpes",
-	"entrada",
-	"refugio",
-	"ayuda",
-	"retirada",
-	"planilla",
-	"arqueo"
-]
 ## Rectángulos caminables (x, z, ancho, largo) además del playón.
-const CAMINABLE := [Rect2(-95, -75, 245, 58.4), Rect2(18.4, -16.6, 111.6, 151.6), Rect2(44, 135, 69.5, 49)]
+const CAMINABLE := [
+	Rect2(-95, -75, 245, 58.4), Rect2(18.4, -16.6, 111.6, 151.6), Fondo.ZONAS[0], Fondo.ZONAS[1], Fondo.ZONAS[2]
+]
 const PLAYON := Rect2(-18, -18.1, 36, 28.2)
 ## Perímetro con lo que dice Nico al llegar: [desde, hasta, texto].
 const BORDES := [
@@ -94,12 +77,24 @@ const BORDES := [
 	[Vector2(-95, -31.5), Vector2(-95, -16.6), "borde_ruta"],
 	[Vector2(150, -31.5), Vector2(150, -16.6), "borde_ruta"],
 	[Vector2(130, -16.6), Vector2(130, 135), "borde"],
-	[Vector2(18.4, 135), Vector2(47, 135), "borde_laguna"],
-	[Vector2(53, 135), Vector2(130, 135), "borde_laguna"],
+	[Vector2(18.4, 135), Vector2(130, 135), "borde_laguna"],
 	[Vector2(18.4, 10.1), Vector2(18.4, 135), "borde"],
-	[Vector2(44, 135), Vector2(44, 184), "borde"],
-	[Vector2(113.5, 135), Vector2(113.5, 184), "borde"],
-	[Vector2(44, 184), Vector2(113.5, 184), "borde"],
+	# El fondo: el contorno de Fondo.ZONAS (monte cerrado) y, adentro del tajamar, donde ya no se hace pie.
+	[Vector2(10, 10.1), Vector2(10, 22.1), "borde_monte"],
+	[Vector2(2, 22.1), Vector2(10, 22.1), "borde_monte"],
+	[Vector2(2, 22.1), Vector2(2, 48), "borde_monte"],
+	[Vector2(-30, 48), Vector2(2, 48), "borde_monte"],
+	[Vector2(-30, 48), Vector2(-30, 62), "borde_monte"],
+	[Vector2(-70, 62), Vector2(-30, 62), "borde_monte"],
+	[Vector2(-70, 56), Vector2(-70, 62), "borde_monte"],
+	[Vector2(-70, 36), Vector2(-70, 44), "borde_monte"],
+	[Vector2(-70, 36), Vector2(-36, 36), "borde_monte"],
+	[Vector2(-36, 18), Vector2(-36, 36), "borde_monte"],
+	[Vector2(-36, 18), Vector2(-4, 18), "borde_monte"],
+	[Vector2(-4, 10.1), Vector2(-4, 18), "borde_monte"],
+	[Tajamar.HONDO.position, Vector2(Tajamar.HONDO.end.x, Tajamar.HONDO.position.y), "borde_agua"],
+	[Vector2(Tajamar.HONDO.end.x, Tajamar.HONDO.position.y), Tajamar.HONDO.end, "borde_agua"],
+	[Vector2(Tajamar.HONDO.position.x, Tajamar.HONDO.end.y), Tajamar.HONDO.end, "borde_agua"],
 ]
 const CELDA := 40.0
 ## Hasta dónde se dibuja cada celda: más allá la niebla ya la tapó.
@@ -128,11 +123,10 @@ var hogar
 var chacra
 ## Casas de enfrente, carteles del frente, campanario, caminos y monte (caserio.gd).
 var caserio
-## La laguna con su muelle, la casilla de los pescadores y la pesca (laguna.gd).
+## La laguna con su muelle y la casilla de los pescadores, del otro lado de la tranquera (laguna.gd).
 var laguna
 var activo := true
 ## Para la prueba: fuerza el clímax sin tocar la historia.
-var forzar_climax := false
 var _lotes := {}
 var _padres := {}
 var auto_remis := StaticBody3D.new()
@@ -148,6 +142,10 @@ var _camioneta: CollisionShape3D
 var _pasto: ShaderMaterial
 var _celdas_pasto := {}
 var _evitar: Array[Rect2] = []
+## Lo que el pasto esquiva en el fondo (el sendero, el claro, el agua): pedazos chicos que sólo se consultan
+## adentro de FONDO_CAJA, para no alargar la siembra del resto del campo.
+var _evitar_fondo: Array[Rect2] = []
+const FONDO_CAJA := Rect2(-76, 9, 96, 58)
 var _rueda := Node3D.new()
 var _hamaca := Node3D.new()
 var _tele: MeshInstance3D
@@ -175,11 +173,8 @@ var _avisos := {}
 var _recordo_caja := false
 ## El aviso de los diez queda acá hasta que no haya lectura ni pantalla abierta.
 var _todos_pendiente := false
-var _dist_antes := 0.0
 var _ladridos := 25.0
 var _t := 0.0
-var _ultimo := Vector3.ZERO
-var _iniciado := false
 var _lejos := false
 var _tele_t := 0.0
 var _parpadeo := 4.0
@@ -189,6 +184,7 @@ var _ultimo_timbre := -10.0
 func build(juego) -> void:
 	j = juego
 	j.nico.limite_camino = frenar_en_la_punta
+	j.corriente.registrar("pueblo", func(hay: bool): alumbrado(1.0 if hay else 0.0))
 	g = j.g
 	azar.seed = 4122006
 	var cubo := BoxMesh.new().get_mesh_arrays()
@@ -248,6 +244,7 @@ func build(juego) -> void:
 	laguna = preload("res://laguna.gd").new()
 	add_child(laguna)
 	laguna.montar(self)
+	_fondo()
 	if j.carga:
 		await j.carga.paso(0.57)
 	_pasto_armar()
@@ -413,6 +410,16 @@ const ORIGEN_LUZ := Vector2(-32, -60)
 const TAM_LUZ := Vector2(144, 196)
 var _mapa := Image.create(288, 392, false, Image.FORMAT_RGB8)
 var _alumbrado: ImageTexture
+## Los materiales que pintan el alumbrado del pueblo sobre las paredes y el pasto, y cuánto llega (0 a 1).
+var _alumbrados: Array[ShaderMaterial] = []
+var luz_red := 1.0
+## Las zonas donde Nico puede estar mientras dura un cerco (cerco()). Vacío: anda suelto.
+var _cerco: Array = []
+## Cuánto le faltaba para estar adentro en el paso anterior (INF: todavía no se midió) y dónde estaba.
+var _cerco_antes := INF
+var _cerco_ultimo := Vector3.ZERO
+## Hasta acá de afuera es un paso (se devuelve al borde); más es un salto que dio otro.
+const PASO_DE_CERCO := .5
 
 
 func _manchon(p: Vector3, radio: Vector2, tono: Color) -> void:
@@ -441,6 +448,7 @@ func _material_pueblo() -> ShaderMaterial:
 uniform sampler2D alumbrado : filter_linear, repeat_disable;
 uniform sampler2D grano : filter_linear_mipmap, repeat_enable;
 uniform vec4 zona;
+uniform float encendido = 1.0;
 varying vec3 pos;
 varying vec2 pared;
 void vertex() {
@@ -451,7 +459,7 @@ void vertex() {
 void fragment() {
 	float v = texture(grano, pared * .31).r;
 	ALBEDO = COLOR.rgb * (.75 + .35 * v);
-	vec3 luces = texture(alumbrado, (pos.xz - zona.xy) * zona.zw).rgb;
+	vec3 luces = texture(alumbrado, (pos.xz - zona.xy) * zona.zw).rgb * encendido;
 	EMISSION = ALBEDO * luces * (1.0 - .78 * smoothstep(2.8, 6.0, pos.y));
 	ROUGHNESS = .91;
 }"""
@@ -460,6 +468,7 @@ void fragment() {
 	mat.set_shader_parameter("alumbrado", _alumbrado)
 	mat.set_shader_parameter("zona", Vector4(ORIGEN_LUZ.x, ORIGEN_LUZ.y, 1.0 / TAM_LUZ.x, 1.0 / TAM_LUZ.y))
 	mat.set_shader_parameter("grano", ImageTexture.create_from_image(img))
+	_alumbrados.append(mat)
 	return mat
 
 
@@ -652,6 +661,7 @@ func _distancia_salida(pos: Vector3) -> float:
 
 ## Sólo se reduce el avance hacia afuera. Doblar y volver conservan la velocidad.
 func frenar_en_la_punta(pos: Vector3, v: Vector3) -> Vector3:
+	v = Tajamar.frenar(pos, v)
 	var falta := _distancia_salida(pos)
 	if falta < 6.0:
 		var tope := maxf(.18, (falta - .25) * 1.05)
@@ -783,7 +793,7 @@ func _alambrados() -> void:
 	_alambrado(Vector2(18.4, 10.1), Vector2(18.4, 135), .35)
 	_alambrado(Vector2(18.4, 135), Vector2(47, 135), .4)
 	_alambrado(Vector2(53, 135), Vector2(130, 135), .4)
-	# Entre 47 y 53, la tranquera de Los Talas queda abierta hacia la laguna (laguna.gd).
+	# Entre 47 y 53, la tranquera de Los Talas, cerrada: la laguna queda del otro lado (laguna.gd).
 	# Último límite de física, detrás de la zona de frenado.
 	_muro(Vector2(-95, -31.5), Vector2(-95, -16.6))
 	_muro(Vector2(150, -31.5), Vector2(150, -16.6))
@@ -1243,8 +1253,8 @@ func _garita() -> void:
 	var fondo := t * Vector3(0, 0, -.71)
 	_letrero("pintada_aguante", fondo + Vector3(.6, 1.85, -.002), adentro)
 	_letrero("pintada_sergio", fondo + Vector3(-.1, 1.45, -.004), adentro)
-	_letrero("pintada_vero", fondo + Vector3(.85, 1.2, -.003), adentro)
-	_letrero("pintada_chiquito", fondo + Vector3(-.5, .95, -.002), adentro)
+	_letrero("pintada_pareja", fondo + Vector3(.85, 1.2, -.003), adentro)
+	_letrero("pintada_la_t", fondo + Vector3(-.5, .95, -.002), adentro)
 	g.action(self, fondo + Vector3(0, 1.45, -.15), Vector3(2.4, 1.2, .3), "af_pintadas", TEXTOS.af_pintadas[0])
 	# Horario de la empresa, pegado con cinta.
 	_letrero("horario_veloz", t * Vector3(1.0, 1.55, -.703), adentro)
@@ -1385,12 +1395,12 @@ func _pueblo() -> void:
 	_farol(Vector3(53.3, 0, 57.8), true)
 	_farol(Vector3(91.8, 0, 97.6), true, 1.0)
 	_farol(Vector3(53.3, 0, 97.8), false)
-	# El afiche de Chiquito, otra copia, en el poste del farol.
+	# El de las changas, otra copia, en el poste del farol.
 	var hoja := QuadMesh.new()
 	hoja.size = Vector2(.32, .42)
 	var papel := MeshInstance3D.new()
 	papel.mesh = hoja
-	papel.material_override = j.local._papel("chiquito")
+	papel.material_override = j.local._papel("changas")
 	papel.position = Vector3(53.3, 1.65, 57.69)
 	papel.rotation = Vector3(0, PI, .04)
 	papel.visibility_range_end = RANGO_LETRAS
@@ -2119,7 +2129,7 @@ func _lluvia_seguir() -> void:
 	var afuera := (
 		not PLAYON.grow(-1.0).has_point(Vector2(n.x, n.z))
 		and not preload("res://casa_lito.gd").PLANTA.has_point(Vector2(n.x, n.z))
-		and not preload("res://casa_nico.gd").PLANTA.has_point(Vector2(n.x, n.z))
+		and not preload("res://hogar.gd").PLANTA.has_point(Vector2(n.x, n.z))
 	)
 	var c = j.clima
 	var a: float = c.ALFA * smoothstep(0.0, .45, c.intensidad) * lerpf(.8, 1.6, c.intensidad)
@@ -2161,13 +2171,14 @@ uniform sampler2D hojas : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec2 viento = vec2(0.0);
 uniform sampler2D alumbrado : filter_linear, repeat_disable;
 uniform vec4 zona;
+uniform float encendido = 1.0;
 uniform vec3 pie : source_color = vec3(0.13, 0.15, 0.08);
 uniform vec3 punta : source_color = vec3(0.37, 0.45, 0.24);
 varying float alto;
 varying vec3 tinte;
 void vertex() {
 	alto = 1.0 - UV.y;
-	tinte = COLOR.rgb * (vec3(1.0) + textureLod(alumbrado, (VERTEX.xz - zona.xy) * zona.zw, 0.0).rgb * 2.2);
+	tinte = COLOR.rgb * (vec3(1.0) + textureLod(alumbrado, (VERTEX.xz - zona.xy) * zona.zw, 0.0).rgb * 2.2 * encendido);
 	float fase = dot(VERTEX.xz, vec2(0.37, 0.21));
 	float vaiven = sin(TIME * 1.7 + fase) * 0.6 + sin(TIME * 3.9 + fase * 1.7) * 0.25;
 	vec2 empuje = viento * (0.75 + 0.35 * vaiven) + vec2(0.035 * vaiven);
@@ -2186,6 +2197,7 @@ void fragment() {
 	_pasto.shader = sh
 	_pasto.set_shader_parameter("hojas", ImageTexture.create_from_image(img))
 	_pasto.set_shader_parameter("alumbrado", _alumbrado)
+	_alumbrados.append(_pasto)
 	_pasto.set_shader_parameter("zona", Vector4(ORIGEN_LUZ.x, ORIGEN_LUZ.y, 1.0 / TAM_LUZ.x, 1.0 / TAM_LUZ.y))
 	# Dos planos cruzados de un metro, con la base en el suelo.
 	var st := SurfaceTool.new()
@@ -2225,6 +2237,9 @@ void fragment() {
 		[Rect2(129, -15, 20, 136), .21, .94],
 		[Rect2(20, 135, 110, 12), .27, 1.05],
 		[Rect2(76, 58, 16, 9), .55, .57],
+		# El fondo: yuyos bajos entre los talas, del playón al tajamar.
+		[Rect2(-21, 10.6, 39, 55), .3, .7],
+		[Rect2(-76, 37, 55, 29), .3, .7],
 	]
 	var por_celda := {}
 	for z in zonas:
@@ -2252,9 +2267,16 @@ void fragment() {
 				Basis(Vector3.UP, azar.randf() * TAU).scaled(Vector3(w, h, w)), Vector3(p.x, -.08, p.y)
 			)
 			var tono := azar.randf_range(.75, 1.15)
-			por_celda[celda].append(
-				[t, Color(tono * azar.randf_range(.95, 1.08), tono, tono * azar.randf_range(.85, 1.0))]
-			)
+			var tinte := Color(tono * azar.randf_range(.95, 1.08), tono, tono * azar.randf_range(.85, 1.0))
+			# El fondo se esquiva después de tirar los dados: el resto del campo queda sembrado igual que antes.
+			if FONDO_CAJA.has_point(p):
+				for e in _evitar_fondo:
+					if e.has_point(p):
+						choca = true
+						break
+				if choca:
+					continue
+			por_celda[celda].append([t, tinte])
 	for celda in por_celda:
 		var lista: Array = por_celda[celda]
 		var mm := MultiMesh.new()
@@ -2280,6 +2302,58 @@ func matas() -> int:
 	for c in _celdas_pasto:
 		n += _celdas_pasto[c]
 	return n
+
+
+# --- El fondo: lo que tiene que estar antes de sembrar el pasto y de cerrar los lotes ---
+
+
+## La huella del sendero y la de la leña, la tierra pelada del claro y de la entrada, el barro del tajamar,
+## lo que el pasto esquiva y las paredes del contorno. El monte, las coberturas, la tranquerita y el agua
+## los arman fondo.gd y tajamar.gd en sus sectores (turno.gd los monta después).
+func _fondo() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 1511
+	var sendero: Array = Fondo.SENDERO.map(func(p): return Vector2(p.x, p.z))
+	var vieja: Array = Fondo.HUELLA_VIEJA.map(func(p): return Vector2(p.x, p.z))
+	# El sendero se camina seguido; la huella vieja está medio tapada: más angosta y a pedazos.
+	caserio.huella(sendero, 1.25, false, false)
+	caserio.huella(vieja, .7, false, false)
+	for tira in [[sendero, 1.5], [vieja, 1.0]]:
+		var puntos: Array = tira[0]
+		var medio: float = tira[1]
+		for i in puntos.size() - 1:
+			var a: Vector2 = puntos[i]
+			var b: Vector2 = puntos[i + 1]
+			var n := ceili(a.distance_to(b) / 1.6)
+			for k in n + 1:
+				var p := a.lerp(b, float(k) / n)
+				_evitar_fondo.append(Rect2(p - Vector2(medio, medio), Vector2(medio, medio) * 2.0))
+	# La entrada, pisada, detrás de la tranquerita.
+	_p(
+		Vector3(Fondo.BOCA.x - .3, -.087, Fondo.BOCA.z + 1.6),
+		Vector3(2.6, .03, 3.4),
+		TIERRA,
+		Basis(Vector3.UP, .2),
+		"suelo"
+	)
+	_evitar_fondo.append(Rect2(Fondo.BOCA.x - 2.0, Fondo.BOCA.z - .2, 4.0, 4.0))
+	# El claro: tierra pelada a manchones, con hojarasca en los bordes.
+	var claro := Vector2(Fondo.CLARO.x, Fondo.CLARO.z + .6)
+	for k in 70:
+		var a := r.randf() * TAU
+		var d := sqrt(r.randf()) * 3.4
+		var p := claro + Vector2(cos(a) * d * 1.15, sin(a) * d * .85)
+		var tam := Vector3(r.randf_range(1.1, 2.0), .03, r.randf_range(.9, 1.7))
+		var tono: String = [TIERRA, "#463b2c", "#443a2c"][k % 3]
+		_p(Vector3(p.x, -.089 + k * .0002, p.y), tam, tono, Basis(Vector3.UP, r.randf() * TAU), "suelo")
+	_evitar_fondo.append(Rect2(claro - Vector2(5.2, 4.6), Vector2(10.4, 8.6)))
+	Tajamar.orilla(self)
+	# El contorno: paredes a lo largo de los bordes del fondo (el del playón ya tiene su alambrado).
+	for b in BORDES:
+		if b[2] == "borde_monte":
+			_muro(b[0], b[1])
+	# El borde del oeste, entre las dos orillas, cae en lo hondo: nadie llega, pero tampoco queda abierto.
+	_muro(Vector2(-70, 44), Vector2(-70, 56))
 
 
 # --- Topes, playón y clímax ---
@@ -2328,17 +2402,138 @@ func dentro(p: Vector3) -> bool:
 		return true
 	if laguna and laguna.en_agua(q):
 		return false
+	if Tajamar.HONDO.has_point(q):
+		return false
 	for r in CAMINABLE:
 		if r.has_point(q):
 			return true
 	return false
 
 
-func climax() -> bool:
-	if forzar_climax:
-		return true
-	var h = j.historia
-	return h and h.activo and h.etapa in CLIMAX
+## Cuánto del alumbrado del pueblo llega a las paredes y al pasto: 1 con la red, 0 en el apagón. Lo llama
+## la corriente; es un uniforme de los dos sombreadores, no una variante nueva.
+func alumbrado(f: float):
+	luz_red = clampf(f, 0.0, 1.0)
+	for m in _alumbrados:
+		m.set_shader_parameter("encendido", luz_red)
+
+
+## Encierra a Nico en esas zonas: no lo deja salir de la unión y, si al pedirlo estaba afuera, lo trae al
+## lugar libre más cercano de adentro (el director lo pide detrás de un fundido). Cada zona es un Rect2
+## sobre X y Z del mundo o un pasillo [desde, hasta, radio] (dos Vector3 y los metros a cada lado). Con una
+## lista vacía lo suelta. Lo pide el director al entrar a cada tramo.
+func cerco(zonas: Array):
+	_cerco = zonas
+	_cerco_antes = INF
+	_cerco_ultimo = j.nico.position
+	if _cerco.is_empty():
+		return
+	var n: Vector3 = j.nico.position
+	if fuera_del_cerco(n) > 0.0:
+		var q := _lugar_en_cerco(n)
+		j.nico.position = Vector3(q.x, n.y, q.y)
+		j.nico.velocity = Vector3.ZERO
+		_cerco_ultimo = j.nico.position
+
+
+## Metros que le faltan a un punto para estar adentro del cerco. 0 si está adentro o no hay cerco.
+func fuera_del_cerco(p: Vector3) -> float:
+	if _cerco.is_empty():
+		return 0.0
+	var q := Vector2(p.x, p.z)
+	return q.distance_to(_adentro(q))
+
+
+## El punto del cerco más cercano a `q` (el mismo `q` si ya está adentro).
+func _adentro(q: Vector2) -> Vector2:
+	var mejor := q
+	var lejos := INF
+	for z in _cerco:
+		var c := _en_zona(z, q)
+		var d := q.distance_squared_to(c)
+		if d < lejos:
+			lejos = d
+			mejor = c
+	return mejor
+
+
+func _en_zona(z, q: Vector2) -> Vector2:
+	if z is Rect2:
+		return q.clamp(z.position, z.end)
+	var a := Vector2(z[0].x, z[0].z)
+	var b := Vector2(z[1].x, z[1].z)
+	var eje := Geometry2D.get_closest_point_to_segment(q, a, b)
+	var radio: float = z[2]
+	return q if q.distance_to(eje) <= radio else eje + (q - eje).normalized() * radio
+
+
+## El centro de una zona, para arrimar hacia adentro a quien quedó contra algo.
+func _centro_zona(z) -> Vector2:
+	if z is Rect2:
+		return z.get_center()
+	return (Vector2(z[0].x, z[0].z) + Vector2(z[1].x, z[1].z)) * .5
+
+
+## Dónde parar a Nico adentro del cerco: lo más cerca posible de `n`, con lugar para el cuerpo.
+func _lugar_en_cerco(n: Vector3) -> Vector2:
+	var q := Vector2(n.x, n.z)
+	var borde := _adentro(q)
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	var capsula := CapsuleShape3D.new()
+	capsula.radius = .27
+	capsula.height = 1.5
+	consulta.shape = capsula
+	consulta.collision_mask = 1
+	var espacio := get_world_3d().direct_space_state
+	# Primero hacia el centro de la zona que le queda más cerca y después hacia las demás.
+	var zonas := _cerco.duplicate()
+	zonas.sort_custom(func(a, b): return q.distance_squared_to(_en_zona(a, q)) < q.distance_squared_to(_en_zona(b, q)))
+	for z in zonas:
+		var desde := _en_zona(z, q)
+		var centro := _centro_zona(z)
+		var largo := desde.distance_to(centro)
+		var pasos := maxi(1, ceili(largo / .5))
+		for i in range(1, pasos + 1):
+			var c := desde.move_toward(centro, minf(i * .5, largo))
+			consulta.transform = Transform3D(Basis.IDENTITY, Vector3(c.x, 1.0, c.y))
+			if espacio.intersect_shape(consulta, 1).is_empty():
+				return c
+	return borde
+
+
+## Cada paso de física con cerco. Caminando no sale: lo que se pasó del borde vuelve al borde y resbala a
+## lo largo. Si alguien lo dejó lejos, afuera (un salto, no un paso), no lo trae de un tirón: sólo puede
+## acercarse, y lo que se aleje vuelve a donde estaba.
+func _cercar(n: Vector3):
+	if _cerco.is_empty():
+		return
+	var q := Vector2(n.x, n.z)
+	var c := _adentro(q)
+	var lejos := q.distance_to(c)
+	if lejos < .005:
+		_cerco_antes = 0.0
+		_cerco_ultimo = n
+		return
+	if lejos <= PASO_DE_CERCO and (_cerco_antes < .005 or _cerco_antes == INF):
+		var afuera := (q - c).normalized()
+		var v: Vector3 = j.nico.velocity
+		var sale := v.x * afuera.x + v.z * afuera.y
+		if sale > 0.0:
+			j.nico.velocity = v - Vector3(afuera.x, 0, afuera.y) * sale
+		j.nico.position = Vector3(c.x, n.y, c.y)
+		_cerco_antes = 0.0
+		_cerco_ultimo = j.nico.position
+	elif lejos > _cerco_antes + .001:
+		j.nico.position = Vector3(_cerco_ultimo.x, n.y, _cerco_ultimo.z)
+		j.nico.velocity = Vector3.ZERO
+	else:
+		_cerco_antes = lejos
+		_cerco_ultimo = n
+
+
+## Hay un cerco puesto: Nico no puede irse de donde está.
+func cercado() -> bool:
+	return not _cerco.is_empty()
 
 
 func _aviso(clave: String, espera: float, dura := 4.0) -> void:
@@ -2356,26 +2551,10 @@ func _physics_process(dt: float) -> void:
 	if not j or not activo:
 		return
 	_t += dt
+	_cercar(j.nico.position)
 	var n: Vector3 = j.nico.position
 	var q := Vector2(n.x, n.z)
 	_camioneta.disabled = not j.tareas.camioneta.visible
-	# Desde las 03:12 el playón se cierra otra vez y, si Nico quedó afuera, solo puede volver.
-	var en_playon := PLAYON.has_point(q)
-	var cerrar := climax()
-	if _tope_playon:
-		_tope_playon.collision_layer = 1 if cerrar and en_playon else 0
-	var lejos := afuera_del_playon(n)
-	if not _iniciado:
-		_iniciado = true
-		_ultimo = n
-		_dist_antes = lejos
-	if cerrar and lejos > .5 and lejos > _dist_antes + .001:
-		j.nico.position = Vector3(_ultimo.x, n.y, _ultimo.z)
-		j.nico.velocity = Vector3.ZERO
-		_aviso("climax", 6.0)
-	else:
-		_dist_antes = lejos
-		_ultimo = n
 	# Avisar antes de que Nico frene. Para repetir hay que alejarse de la punta.
 	var salida := _distancia_salida(n)
 	if salida > 20.0:
@@ -2402,7 +2581,9 @@ func _ocultar_interior(valor: bool) -> void:
 	for n in [j.local, j.mate, j.mostrador]:
 		n.visible = not valor
 	for m in j.objetos.find_children("*", "GeometryInstance3D", true, false):
-		m.visibility_range_end = RANGO_SUELTOS if valor else 0.0
+		# En los perfiles bajos lo suelto ya trae un corte más corto (turno._detallar, meta `detalle`).
+		var corto: float = m.get_meta("detalle", 0.0)
+		m.visibility_range_end = (corto if corto > 0.0 else RANGO_SUELTOS) if valor else corto
 
 
 ## Metros que separan a `p` del rectángulo del playón (cero adentro).
@@ -2464,9 +2645,6 @@ func accion(id: String) -> bool:
 		return true
 	if laguna and laguna.accion(id):
 		return true
-	if id == "casa_puerta":
-		j.hud.aviso(Copy.t("casa.cerrada"))
-		return true
 	if id == "pueblo_timbre":
 		if _t - _ultimo_timbre >= 1.0:
 			j.sonido.play_fx("inq_timbre_uno", Vector3(45.52, 1.38, 59.91))
@@ -2502,7 +2680,7 @@ func cuenta() -> String:
 	return "%d/%d" % [hallados.size(), HALLAZGOS.size()]
 
 
-## Para el guardado de las 03:12.
+## Para el guardado.
 func estado() -> Array:
 	return hallados.keys()
 

@@ -25,6 +25,7 @@ var local = preload("res://interior.gd").new()
 var playa = preload("res://playa.gd").new()
 var nico = preload("res://nico.gd").new()
 var sonido = preload("res://audio.gd").new()
+var musica = preload("res://musica.gd").new()
 var vista := SubViewport.new()
 ## La vista 3D escalada en la ventana.
 var pantalla: TextureRect
@@ -32,7 +33,8 @@ var mundo := Node3D.new()
 var hud = preload("res://hud.gd").new()
 var celular
 var libreta
-var desvio = preload("res://desvio.gd").new()
+## El director de la campaña «Ahora no» (dias.gd). Conserva el nombre que ya usan los demás sistemas.
+var desvio = preload("res://dias.gd").new()
 var historia = preload("res://episodio.gd").new()
 var ui = preload("res://pantallas.gd").new()
 var gente = preload("res://personas.gd").new()
@@ -57,6 +59,20 @@ var manos = preload("res://manos.gd").new()
 var facon = preload("res://facon.gd").new()
 ## Sectores, actores y miradores por cercanía a la cámara (cercania.gd, reglas en docs/Rendimiento.md).
 var cercania = preload("res://cercania.gd").new()
+## Los sistemas de «Ahora no». El corte los deja montados y en el reloj único, con el cuerpo mínimo; cada
+## uno lo llena su paquete. La corriente es el único dueño de las luces de red (corriente.gd).
+var corriente = preload("res://corriente.gd").new()
+var linterna = preload("res://linterna.gd").new()
+var tele = preload("res://tele.gd").new()
+var fondo = preload("res://fondo.gd").new()
+var tajamar = preload("res://tajamar.gd").new()
+var cosas_nico = preload("res://cosas_nico.gd").new()
+var generador = preload("res://generador.gd").new()
+var culpa = preload("res://culpa.gd").new()
+var acecho = preload("res://acecho.gd").new()
+var sustos = preload("res://sustos.gd").new()
+var persecucion = preload("res://persecucion.gd").new()
+var finales = preload("res://finales.gd").new()
 var afueras
 ## Caballos, vacas, cotorras, conejos, gallinas sueltas y gatos (animales.gd). Null sin afueras.
 var animales
@@ -72,6 +88,25 @@ var pausa := false
 var prueba := false
 var _giro_contado := false
 var carga: CanvasLayer
+## El reloj único (registrar y tick): filas [orden, sistema], de menor a mayor.
+var _reloj: Array = []
+## Con true, una interfaz abierta (el Nokio) no frena a Nico: tick() sigue hasta el final.
+var sin_congelar := false
+## Lo que pide el perfil del equipo además de la calidad (equipo.PERFILES): una sola luz con sombra a la
+## vez, y a cuántos metros deja de dibujarse lo chico de adentro (0: nunca).
+var una_sombra := false
+var _detalle := 0.0
+var _detalle_pedido := 0.0
+var _fundido_hecho := false
+## Las lámparas que traen sombra (ni el sol ni el rayo) y las que la perdieron porque el sol está proyectando.
+var _lamparas: Array = []
+var _sin_sombra_de_dia := {}
+var _sin_ventana := DisplayServer.get_name() == "headless"
+## El campo visual con el que se calculó el cono de en_cuadro() y el coseno de su medio ángulo.
+var _cono_fov := -1.0
+var _cono_cos := 0.0
+## Piezas que fundió _fundir_quietos() y en cuántas mallas quedaron.
+var fundidas := Vector2i.ZERO
 
 
 func abrir_carga():
@@ -104,21 +139,29 @@ func _ready():
 	add_child(cercania)
 	cercania.montar(self)
 	ambiente()
+	# La corriente va primero: lo que tiene luces de red se anota en ella al armarse.
+	add_child(corriente)
+	corriente.montar(self)
+	registrar(corriente, -50)
 	for bloque in [edificio, playa]:
 		mundo.add_child(bloque)
 		bloque.build(g)
+		bloque.enchufar(corriente)
 		if carga:
 			await carga.paso(.11 if bloque == edificio else .13)
 	mundo.add_child(local)
 	await local.build(g, carga)
+	local.enchufar(corriente)
 	mundo.add_child(nico)
 	mundo.add_child(sonido)
+	mundo.add_child(musica)
 	sonido.preparar_canales()
 	ajustes.cargar(self)
 	if carga:
 		await carga.tramo(Copy.t("carga.audio"), .18)
 		await sonido.precargar(carga)
 	sonido.build(nico)
+	sonido.enchufar(corriente)
 	sonido.puertas = edificio.puertas
 	nico.pisada.connect(func(): sonido.step(nico.position, adentro))
 	if carga:
@@ -199,6 +242,17 @@ func _ready():
 	desvio.j = self
 	add_child(historia)
 	mundo.add_child(gente)
+	gente.j = self
+	# El reloj único, en el orden de siempre: la gente, el director y los avisos.
+	registrar(gente, -40)
+	registrar(historia)
+	registrar(hud, 10)
+	# Los sistemas de la campaña nueva, después del director: todavía vacíos, ya en el reloj.
+	# Las cosas de Nico van antes del tajamar, que al reponerse les pregunta dónde está el celular de ella.
+	for sistema in [linterna, tele, cosas_nico, fondo, tajamar, generador, culpa, acecho, sustos, persecucion, finales]:
+		mundo.add_child(sistema)
+		sistema.montar(self)
+		registrar(sistema, 5)
 	mundo.add_child(titulo)
 	titulo.montar(self)
 	mundo.add_child(direccion)
@@ -213,7 +267,7 @@ func _ready():
 		mundo.add_child(luces)
 		luces.build(self)
 	# Ajustes ya cargó la calidad, pero el rayo, las afueras y las gotas de la portada se arman después.
-	aplicar_calidad(ajustes.CALIDADES[ajustes.valores.calidad])
+	ajustes.equipo.aplicar()  # gancho de equipo.gd: antes, aplicar_calidad(ajustes.CALIDADES[...])
 	if carga:
 		await carga.paso(0.71)
 	if not prueba:
@@ -240,13 +294,16 @@ func _ready():
 	else:
 		call_deferred("probar")
 	objetos.preparar_vistas()
+	preload("res://aspecto.gd").new().montar(self)  # gancho de aspecto.gd: la capa de aspecto, antes de precalentar
 	if carga:
 		await carga.paso(.79)
 	_separar_habitaciones()
 	_acortar_letras()
+	_fundir_quietos()
 	if carga:
 		await carga.tramo(Copy.t("carga.luces"), .81)
 		await precalentar()
+		await ajustes.equipo.arrancar(carga)  # gancho de equipo.gd: mide el equipo una vez, detrás de la carga
 		await carga.tramo(Copy.t("carga.lista"), 1.)
 		cerrar_carga()
 	# Los ensayos arrancan en forma sincrónica con el mundo listo.
@@ -255,6 +312,27 @@ func _ready():
 		dev = load("res://dev.gd").new()
 		add_child(dev)
 		dev.montar(self)
+
+
+## Las cámaras que muestran lo que ve Nico: la suya y la de las charlas. Son las únicas que dibujan la
+## capa de la culpa.
+func camaras_de_nico() -> Array:
+	var lista: Array = [nico.cam]
+	if conversacion.get("cam") is Camera3D:
+		lista.append(conversacion.cam)
+	return lista
+
+
+## Todas las demás, una por una: las del monitor, el espejo de los charcos y los planos fijos. Ninguna
+## puede dibujar la capa de la culpa: lo que ve una cámara ajena es lo que hay en el mundo.
+func camaras_ajenas() -> Array:
+	var lista: Array = local.camaras()
+	if luces:
+		lista.append_array(luces.camaras())
+	for sistema in [titulo, plano_final]:
+		if sistema.get("cam") is Camera3D:
+			lista.append(sistema.cam)
+	return lista
 
 
 ## Los argumentos de prueba (--prueba) solo cuentan en el editor y en los builds de depuración:
@@ -288,6 +366,30 @@ func _acortar_letras():
 				n.visibility_range_end = maxf(n.font_size * n.pixel_size * n.global_basis.get_scale().y * 250.0, 4.0)
 
 
+## Con todo armado, las piezas lisas que quedaron sueltas en lo que no se anima se funden contenedor por
+## contenedor (taller.fundir_todo): cada una era una llamada de dibujo, otra en el mapa de sombras y otra
+## más por la segunda luz con sombra que la toque. Los rigs (gente, perro, animales, manos, vehículos)
+## no entran.
+func _fundir_quietos():
+	# Para comparar con y sin esta pasada (medicion/perfil_dibujo.gd --fotos).
+	if depurar("--sin-fundir-quietos"):
+		_fundido_hecho = true
+		_detallar(_detalle_pedido)
+		return
+	var deposito := Node3D.new()
+	deposito.name = "Retirados"
+	deposito.visible = false
+	deposito.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(deposito)
+	var raices: Array = [edificio, playa, local, tareas, mostrador, gomeria, mate, utileria, descanso, objetos, perro]
+	for id in ["generador", "pilar"]:
+		if cercania.sectores.has(id):
+			raices.append(cercania.sectores[id].raiz)
+	fundidas = g.fundir_todo(self, raices, deposito)
+	_fundido_hecho = true
+	_detallar(_detalle_pedido)
+
+
 func _se_mueve(n: Node, raiz: Node) -> bool:
 	var p := n.get_parent()
 	while p and p != raiz:
@@ -315,6 +417,8 @@ func habitaciones():
 func _process(dt):
 	habitaciones()
 	registro.cuadro(self, dt)
+	if una_sombra and not _lamparas.is_empty():
+		repartir_sombras()
 
 
 ## Una sola colección de muestras, fuera del pueblo. Cada combinación de luz se
@@ -396,10 +500,22 @@ func aplicar_calidad(c: Array):
 	vista.msaa_3d = c[0]
 	vista.size = Vector2i((Vector2(576, 324) * float(c[1])).round())
 	# Solo el foco de la caja y el rayo proyectan sombra: se guarda cuál la tenía para poder volver.
+	_lamparas.clear()
+	_sin_sombra_de_dia.clear()
 	for l in mundo.find_children("*", "Light3D", true, false):
 		if not l.has_meta("sombra"):
 			l.set_meta("sombra", l.shadow_enabled)
 		l.shadow_enabled = l.get_meta("sombra") and c[2]
+		if l.get_meta("sombra") and c[2] and not l is DirectionalLight3D:
+			_lamparas.append(l)
+	# Lo que el perfil del equipo pide además de la fila de calidad (equipo.PERFILES).
+	var perfil: Dictionary = ajustes.equipo.vigente() if ajustes.equipo != null and ajustes.equipo.a != null else {}
+	una_sombra = perfil.get("una_sombra", false)
+	repartir_sombras()
+	_detalle_pedido = perfil.get("detalle", 0.0)
+	# Antes de fundir no: una pieza con rango y meta propios ya no se junta con sus hermanas.
+	if _fundido_hecho:
+		_detallar(_detalle_pedido)
 	clima.densidad(c[3])
 	if afueras:
 		for n in afueras.get_children():
@@ -413,6 +529,59 @@ func aplicar_calidad(c: Array):
 	# Glow, neón, charcos y reflejos siguen la misma calidad (Alta, Media o Baja).
 	if luces:
 		luces.calidad(ajustes.valores.calidad)
+
+
+## Con un perfil de una sola sombra a la vez (`una_sombra`), mientras el sol proyecta no proyecta ninguna
+## lámpara de las que traían sombra al aplicar la calidad (el foco de la caja), y cuando se va la
+## recuperan. Se mira en cada cuadro (_process): son una o dos luces, y varios dueños prenden y apagan el
+## sol sin avisar (la luz del día, el precalentado de cercanía). Sólo devuelve la sombra que ella misma
+## sacó: la emergencia del corte y las linternas siguen con su propia regla.
+func repartir_sombras():
+	var sol: Light3D = desvio.luz.sol if desvio.get("luz") != null else null
+	var de_dia: bool = una_sombra and sol != null and sol.visible and sol.shadow_enabled
+	for l: Light3D in _lamparas:
+		if not is_instance_valid(l):
+			continue
+		if de_dia and l.shadow_enabled:
+			l.shadow_enabled = false
+			_sin_sombra_de_dia[l] = true
+		elif not de_dia and _sin_sombra_de_dia.has(l):
+			_sin_sombra_de_dia.erase(l)
+			l.shadow_enabled = l.get_meta("sombra", false)
+
+
+## En los perfiles bajos, lo chico de adentro (lo que se agarra, la utilería del mostrador, del mate y de
+## las tareas) deja de dibujarse a `metros` de la cámara; con 0, nunca. No toca lo que emite luz, las
+## letras (tienen su propio rango) ni lo que ya traía un rango de otro dueño. Lo suelto comparte el rango
+## con afueras._ocultar_interior(), que lee la meta `detalle`.
+func _detallar(metros: float):
+	if is_equal_approx(metros, _detalle):
+		return
+	_detalle = metros
+	for raiz in [mostrador, mate, utileria, tareas, descanso, objetos]:
+		for n: GeometryInstance3D in raiz.find_children("*", "GeometryInstance3D", true, false):
+			if n is Label3D:
+				continue
+			if not n.has_meta("detalle"):
+				if (n.visibility_range_end != 0.0 and raiz != objetos) or not _chico(n):
+					continue
+			if metros > 0.0:
+				n.set_meta("detalle", metros)
+			else:
+				n.remove_meta("detalle")
+			n.visibility_range_end = metros
+			n.visibility_range_end_margin = 1.0 if metros > 0.0 else 0.0
+	if afueras:
+		afueras._ocultar_interior(afueras._lejos)
+
+
+## Una malla de menos de setenta centímetros que no emite luz.
+func _chico(n: GeometryInstance3D) -> bool:
+	var m: Material = n.material_override
+	if m is BaseMaterial3D and m.emission_enabled:
+		return false
+	var caja: AABB = n.global_transform * n.get_aabb() if n.is_inside_tree() else n.get_aabb()
+	return caja.size.length() < .7
 
 
 func ambiente():
@@ -459,25 +628,101 @@ func interior(p: Vector3) -> bool:
 		(absf(p.x) < 5 and p.z > -4 and p.z < 5)
 		or (p.x >= 5 and p.x < 8.55 and p.z > 0 and p.z < 5)
 		or (p.x > 9 and p.x < 12 and p.z > -4 and p.z < -1)
-		or preload("res://casa_nico.gd").PLANTA.has_point(Vector2(p.x, p.z))
+		or preload("res://hogar.gd").PLANTA.has_point(Vector2(p.x, p.z))
 		or preload("res://casa_lito.gd").PLANTA.has_point(Vector2(p.x, p.z))
 		or gomeria.interior(p)
 	)
 
 
-func _physics_process(dt):
-	if pausa or prueba:
-		return
-	historia.avanzar(dt)
-	if lectura != "" or ui.modo != "":
+## Alguien puede estar viendo lo que hay en `p`: entra en el cuadro (en_cuadro) o el monitor de la caja
+## está en pantalla y refrescando (ahí aparece cualquier cosa del playón). Sin ventana no hay cuadro: todo
+## cuenta como visto, así las pruebas siguen midiendo la animación entera.
+## Sirve para bajarle el ritmo a una animación que nadie ve; nunca para decidir algo de la historia.
+func a_la_vista(p: Vector3, cerca := 12.0) -> bool:
+	if _sin_ventana:
+		return true
+	var cam := vista.get_camera_3d()
+	if cam == null or en_cuadro(cam, p, cerca):
+		return true
+	return local.monitor_a_la_vista(cam)
+
+
+## `p` está a menos de `cerca` metros de la cámara (de cerca la sombra entra al cuadro aunque el cuerpo no)
+## o adentro de su cono, con quince grados de margen.
+func en_cuadro(cam: Camera3D, p: Vector3, cerca := 12.0) -> bool:
+	var hacia := p - cam.global_position
+	var d2 := hacia.length_squared()
+	if d2 < cerca * cerca:
+		return true
+	if cam.fov != _cono_fov:
+		_cono_fov = cam.fov
+		var aspecto := float(vista.size.x) / maxf(vista.size.y, 1.0)
+		var medio := atan(tan(deg_to_rad(cam.fov) * .5) * sqrt(1.0 + aspecto * aspecto))
+		_cono_cos = cos(minf(medio + deg_to_rad(15.0), PI))
+	return hacia.dot(-cam.global_basis.z) > _cono_cos * sqrt(d2)
+
+
+## Suma un sistema al reloj único: algo con avanzar(dt) o, si no lo tiene, un nodo con su _process(dt).
+## Un nodo que tiene los dos (su avanzar lo llama otro, con otra firma) registra su _process a mano:
+## j.registrar(nodo._process). Entre los de igual orden corre primero el que se registró antes;
+## registrarlo de nuevo lo cambia de lugar.
+func registrar(sistema, orden := 0):
+	quitar(sistema)
+	var i := _reloj.size()
+	while i > 0 and _reloj[i - 1][0] > orden:
+		i -= 1
+	_reloj.insert(i, [orden, sistema])
+
+
+func quitar(sistema):
+	for i in _reloj.size():
+		if is_same(_reloj[i][1], sistema):
+			_reloj.remove_at(i)
+			return
+
+
+func registrado(sistema) -> bool:
+	for fila in _reloj:
+		if is_same(fila[1], sistema):
+			return true
+	return false
+
+
+## Un paso del reloj del juego. Lo llaman _physics_process y el arnés de las pruebas (j.tick(DT)): así una
+## prueba ve correr lo mismo que el juego. Primero lo registrado, en orden; después, si no hay nada abierto
+## en pantalla (o con sin_congelar), Nico y lo que cuelga de su mirada.
+## Un sistema con avanzar(dt) no tiene otro reloj: si no está registrado, no corre. Un nodo que entra por
+## su _process (la gente, el elenco, el HUD) lo mueve el motor cuadro a cuadro mientras no lo apague con
+## set_process(false); acá sólo avanza cuando el motor no lo está haciendo (motor en false: los arneses).
+func tick(dt: float, motor := false):
+	for fila in _reloj.duplicate():
+		var sistema = fila[1]
+		if sistema is Callable:
+			if not sistema.is_valid():
+				quitar(sistema)
+			elif not motor and sistema.get_object().is_processing():
+				sistema.call(dt)
+		elif not is_instance_valid(sistema):
+			quitar(sistema)
+		elif sistema.has_method("avanzar"):
+			sistema.avanzar(dt)
+		elif not motor and sistema.is_processing():
+			sistema._process(dt)
+	if (lectura != "" or ui.modo != "") and not sin_congelar:
 		return
 	nico.caminar(dt)
 	paseo.paso(dt)
 	adentro = interior(nico.position)
 	sonido.set_inside(adentro)
 	blanco = nico.apuntar(objetos.mano)
-	hud.foco(blanco)
+	# pista() termina siempre en hud.ayuda(): pasar antes por hud.foco() era medir el texto dos veces.
 	pista()
+
+
+func _physics_process(dt):
+	if pausa or prueba:
+		return
+	tick(dt, true)
 
 
 ## El prompt de lo que se mira. Un cuerpo sin meta (o con null) no ofrece nada: nunca «null» en pantalla.
@@ -608,11 +853,9 @@ func poner_pausa(valor: bool):
 	ui.process_mode = mundo.process_mode
 	# Los carteles y la pantalla final quedan de fondo negro: el menú no destapa la tienda.
 	ui.visible = not valor or ui.modo in ["corte", "final"]
-	# «Volver a la caja» destraba a Nico en el turno; en una charla, el celular, un cartel o encerrado
-	# con Mariana lo sacaría de la escena.
-	hud.boton_caja.disabled = (
-		ui.modo != "" or conversacion.activo or (historia.activo and historia.etapa in ["refugio", "fin"])
-	)
+	# «Volver a la caja» destraba a Nico en el turno; en una charla, el celular o un cartel lo sacaría de
+	# la escena.
+	hud.boton_caja.disabled = ui.modo != "" or conversacion.activo or (historia.activo and historia.etapa == "fin")
 	if valor:
 		hud.seguir.grab_focus()
 
@@ -707,21 +950,6 @@ func _input(event):
 		celular.entrada(event)
 		get_viewport().set_input_as_handled()
 		return
-	if desvio.activo and lectura == "monitor" and desvio.paso != "presion" and desvio.hay_cinta():
-		var rueda: bool = (
-			event is InputEventMouseButton
-			and event.pressed
-			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
-		)
-		if rueda or (tecla and event.keycode in [KEY_R, KEY_LEFT, KEY_RIGHT]):
-			if rueda:
-				desvio.mover_cinta(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
-			elif event.keycode == KEY_R:
-				desvio.mostrar_monitor(not desvio.cinta_en_pantalla)
-			else:
-				desvio.mover_cinta(-1 if event.keycode == KEY_LEFT else 1)
-			get_viewport().set_input_as_handled()
-			return
 	if libreta.entrada(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -923,16 +1151,6 @@ func dejar_asiento():
 
 
 func cerrar():
-	# La última pista puede ser el libro o el monitor. Mostrar el siguiente
-	# paso recién al bajar el papel, cuando ya se puede leer el aviso.
-	if (
-		lectura in ["monitor", "parte"]
-		and desvio.activo
-		and desvio.fase == "ruben"
-		and desvio.paso in ["volver_parte", "volver_ruben", "camara", "registro"]
-	):
-		hud.aviso("")
-		desvio.aviso(desvio.meta())
 	libreta.cerrar()
 	if lectura == "sms":
 		celular.cerrar()
@@ -1081,8 +1299,6 @@ func usar(a: CollisionObject3D):
 				hud.aviso(dice)
 		"rejilla":
 			hud.aviso(Copy.t("mundo.rejilla.desde_bano_escuchaba"))
-		"tablero":
-			hud.aviso(Copy.t("mundo.tablero.sergio_habia_marcado"))
 		"ventana":
 			hud.aviso(Copy.t("mundo.ventana.despues_dos_atendiamos"))
 		"ruta":
@@ -1126,6 +1342,13 @@ func apagar_audio_de_prueba():
 	# Evita que el clima o el perro generen otra voz mientras se vacía el audio.
 	process_mode = Node.PROCESS_MODE_DISABLED
 	sonido.apagar()
+	# Lo que no es de sonido (la música, la tele, la inquietud, el generador) también se calla: un
+	# reproductor sonando al salir deja recursos sin liberar y Godot lo anota como error.
+	if get("musica"):
+		musica.callar()
+	for tipo in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for fuente in get_tree().root.find_children("*", tipo, true, false):
+			fuente.stop()
 	# El reloj acelerado de las pruebas no acelera el hilo de audio.
 	var limite := Time.get_ticks_msec() + 230
 	while Time.get_ticks_msec() < limite:

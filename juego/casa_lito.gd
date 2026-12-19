@@ -3,8 +3,6 @@ extends RefCounted
 const Copy = preload("res://copy.gd")
 const PLANTA := Rect2(39., 85.5, 6., 7.)
 const LITO := Vector3(41.65, -.055, 89.17)
-const LIBRETA := Vector3(42.92, .85, 88.34)
-const FIJO := Vector3(42.24, .88, 88.)
 var af
 
 
@@ -63,8 +61,6 @@ func armar(barrio):
 	for i in 8:
 		caja(42.9, .83, 88.23 + i * .03, .32 if i != 6 else .16, .003, .003, "#475579")
 	caja(43.18, .793, 88.3, .011, .012, .15, "#273f82")
-	af.g.action(af, LIBRETA, Vector3(.48, .18, .35), "af_viajes", Copy.t("lito.accion_leer_cuaderno"))
-	af.g.action(af, FIJO, Vector3(.42, .25, .31), "af_tubo", Copy.t("lito.accion_levantar_tubo"))
 	# Silla corrida, aparador con vajilla, heladera con dos imanes y hornalla.
 	caja(42.72, .397, 87., .46, .065, .48, "#714738", true)
 	for x in [42.54, 42.9]:

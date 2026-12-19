@@ -91,7 +91,8 @@ func preparar(auto: Node3D):
 		return
 	_auto = auto
 	activo = true
-	var alto := .475 if auto.has_node("Delfin") else .58
+	# El parabrisas del compacto es más bajo.
+	var alto := .475 if auto.get_meta("modelo", "") == "compacto" else .58
 	global_transform = auto.global_transform
 	_vidrio.position = Vector3(0, .93 + alto / 2, -.825)
 	_vidrio.rotation.x = atan2(.45, alto)
@@ -230,7 +231,7 @@ func _frotar(dt: float, id: String, clic: bool):
 	_automatica = -1
 	if _progreso.count(1.) == ZONAS.size():
 		_terminar()
-		j.hud.aviso(Copy.t("parabrisas.delfin") if _auto.has_node("Delfin") else Copy.t("parabrisas.fin"), 3.5)
+		j.hud.aviso(Copy.t("parabrisas.fin"), 3.5)
 	cambio.emit()
 
 

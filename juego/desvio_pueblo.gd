@@ -1,6 +1,7 @@
 extends Node3D
 ## Cambios de El Tala entre visitas. Los objetos de día son los del paseo original.
 const Copy = preload("res://copy.gd")
+const Tramos = preload("res://tramos.gd")
 const PUERTA := Vector3(82.33, 1.25, 70)
 const HAMACA := Vector3(59.3, 1.8, 65)
 var j
@@ -27,15 +28,17 @@ func montar(vecinos):
 
 
 func _etapa(etapa: String):
-	if etapa.begins_with("desvio_") and j.desvio.activo:
-		fase(etapa.trim_prefix("desvio_"))
+	if Tramos.existe(etapa) and j.desvio.activo:
+		fase(etapa)
 	elif is_processing():
 		fase("")
 
 
 func fase(id: String):
-	var dia := id in ["manana", "pueblo", "regreso", "siesta", "turno", "vial", "cartel", "relevo", "amanecer"]
-	remis = id in ["", "manana", "pueblo", "regreso"]
+	# De día o de noche lo dice el aspecto de luz del tramo. Los días empiezan a las 18:00: a esa hora el
+	# remís ya se fue.
+	var dia: bool = Tramos.existe(id) and Tramos.rasgo(id, "luz") in ["tarde", "atardecer"]
+	remis = id == ""
 	noche = id != "" and not dia
 	set_process(id != "")
 	if id != "" and not aceite:

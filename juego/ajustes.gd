@@ -1,6 +1,7 @@
 extends Control
 const Copy = preload("res://copy.gd")
 const Nico = preload("res://nico.gd")
+const Aspecto = preload("res://aspecto.gd")  # gancho de aspecto.gd: los looks del selector
 ## Las preferencias se aplican antes de que empiecen los bucles de ambiente.
 const ARCHIVO := "user://ajustes.cfg"
 const INICIAL := {
@@ -10,10 +11,13 @@ const INICIAL := {
 	"Efectos": 80,
 	"Pasos": 65,
 	"Alertas": 60,
+	"Musica": 70,
 	"sensibilidad": 23,
 	"campo": 65,
 	"brillo": 50,
 	"calibrado": false,
+	# La versión del aviso de contenido que ya se vio: con una menor que la actual vuelve a aparecer.
+	"aviso_version": 0,
 	"lineas": false,
 	"movimiento": "WASD",
 	"teclas": [KEY_W, KEY_A, KEY_S, KEY_D],
@@ -25,6 +29,8 @@ const INICIAL := {
 	"balanceo": true,
 	"destellos": false,
 	"estetica": "PS2",
+	"aspecto": Aspecto.POR_DEFECTO,  # gancho de aspecto.gd: el look elegido
+	"filtro": Aspecto.INTENSIDAD,  # gancho de aspecto.gd: intensidad del filtro final
 	"pantalla": false,
 	"silencio": false,
 	"salida": "parlantes",
@@ -33,7 +39,13 @@ const INICIAL := {
 	"fondo": 0,
 	"velocidad": "normal",
 	"rotulos": false,
-	"calidad": "Alta"
+	"calidad": "Alta",
+	# gancho de equipo.gd: la calidad automática y las filas de la ficha Equipo
+	"automatica": true,
+	"escala": "auto",
+	"fps": "auto",
+	"vsync": true,
+	"dinamica": "auto"
 }
 ## Calidad gráfica: [multimuestreo, escala de la vista, sombras, lluvia, pasto, distancia]. La escala achica
 ## la vista de 576x324 (se agranda igual, sin filtrar); lluvia y pasto son la fracción de gotas y matas; la
@@ -55,13 +67,14 @@ var NOMBRES := [
 	Copy.t("ajustes.radio"),
 	Copy.t("ajustes.efectos"),
 	Copy.t("ajustes.pasos"),
-	Copy.t("ajustes.alertas")
+	Copy.t("ajustes.alertas"),
+	Copy.t("ajustes.musica")
 ]
 const MOVIMIENTOS := ["WASD", "WASD + IJKL", "WASD + ↑↓←→"]
 const PERSONAL := "personal"
 const FLECHAS := {KEY_UP: "↑", KEY_LEFT: "←", KEY_DOWN: "↓", KEY_RIGHT: "→"}
-## Las fichas de Ajustes, en orden. Cada control pertenece a una.
-const FICHAS := ["sonido", "imagen", "controles", "texto"]
+## Las fichas de Ajustes, en orden. Cada control pertenece a una. La de equipo es un gancho de equipo.gd.
+const FICHAS := ["sonido", "imagen", "equipo", "controles", "texto"]
 var ficha := "sonido"
 var pestanas := {}
 var de_ficha := {}
@@ -99,10 +112,13 @@ var probar: Button
 var resumen_teclas: Label
 ## Cuándo se le pidió el modo a la ventana: el paso a pantalla completa tarda y en el medio no se lee.
 var _pedido_ms := -100000
+## gancho de equipo.gd: mide el equipo y decide calidad, escala, suavizado, sombras y tope de cuadros.
+var equipo = preload("res://equipo.gd").new()
 
 
 func cargar(juego):
 	j = juego
+	equipo.montar(self)  # gancho de equipo.gd
 	hide()
 	if j.prueba:
 		persistir = false
@@ -112,6 +128,7 @@ func cargar(juego):
 	archivo = j.get_tree().get_meta(&"tn_archivo_ajustes", ARCHIVO)
 	persistir = j.get_tree().get_script() == null or j.get_tree().has_meta(&"tn_archivo_ajustes")
 	leer(archivo)
+	equipo.leer(archivo)  # gancho de equipo.gd: la sección [equipo] y lo que quedó en automático
 	aplicar()
 
 
@@ -202,6 +219,7 @@ func sugerida() -> String:
 func iniciales() -> Dictionary:
 	var v := INICIAL.duplicate()
 	v.calidad = sugerida()
+	equipo.inicial(v)  # gancho de equipo.gd: la calidad del perfil de este equipo
 	return v
 
 
@@ -209,7 +227,7 @@ func iniciales() -> Dictionary:
 func calidad(nombre: String):
 	if nombre in CALIDADES:
 		valores.calidad = nombre
-		j.aplicar_calidad(CALIDADES[nombre])
+		equipo.aplicar()  # gancho de equipo.gd: antes, j.aplicar_calidad(CALIDADES[nombre])
 		aplicar_estetica()
 
 
@@ -261,7 +279,7 @@ func aplicar():
 	var escala: float = hud.ESCALAS[valores.letra]
 	if escala != hud.escala:
 		hud.reescalar(j, escala)
-	j.aplicar_calidad(CALIDADES[valores.calidad])
+	equipo.aplicar()  # gancho de equipo.gd: el único lugar donde se decide la calidad
 	aplicar_estetica()
 	if DisplayServer.get_name() != "headless":
 		var ventana: Window = j.get_window()
@@ -346,6 +364,7 @@ func guardar():
 		cfg.set_value("ajustes", clave, valores[clave])
 	for accion in uso:
 		cfg.set_value("uso", accion, uso[accion])
+	equipo.guardar(cfg)  # gancho de equipo.gd: la sección [equipo]
 	var ok := cfg.save(archivo) == OK
 	if estado:
 		estado.text = Copy.t("ajustes.cambios_guardados") if ok else Copy.t("ajustes.no_pudo_guardar")
@@ -406,6 +425,9 @@ func alternar_pantalla():
 
 ## El siguiente de una lista de opciones (tamaño de letra, calidad, estética, velocidad, salida).
 func ciclar(clave: String, opciones: Array):
+	if clave == "calidad":  # gancho de equipo.gd: «Automática» entra en la vuelta
+		equipo.ciclar_calidad()
+		return
 	cambiar(clave, opciones[(opciones.find(valores[clave]) + 1) % opciones.size()])
 
 
@@ -624,7 +646,10 @@ func montar_teclas():
 
 
 func restablecer():
+	# El aviso de contenido ya visto no es una preferencia: restablecer no lo trae de vuelta.
+	var aviso_visto: int = valores.aviso_version
 	valores = iniciales()
+	valores.aviso_version = aviso_visto
 	# Las ayudas vuelven a nombrar cada tecla.
 	uso.clear()
 	canal_prueba = "Master"
@@ -716,6 +741,7 @@ func refrescar():
 		"parlantes": Copy.t("ajustes.salida.parlantes"),
 		"auriculares": Copy.t("ajustes.salida.auriculares"),
 	}
+	etiquetas.merge(Aspecto.etiquetas())  # gancho de aspecto.gd: los nombres de los looks
 	for clave in controles:
 		if clave == "movimiento":
 			continue
@@ -739,6 +765,7 @@ func refrescar():
 	var nombre: String = NOMBRES[j.sonido.CANALES.find(canal_prueba)]
 	probar.text = Copy.t("ajustes.probar", {"canal": nombre})
 	probar.disabled = valores.silencio or valores.Master == 0 or valores[canal_prueba] == 0
+	equipo.refrescar()  # gancho de equipo.gd: las filas con «Automática» y el resumen del equipo
 
 
 func escuchar():
@@ -858,6 +885,7 @@ func montar():
 		var rotulos := [
 			Copy.t("ajustes.ficha.sonido"),
 			Copy.t("ajustes.ficha.imagen"),
+			Copy.t("ajustes.ficha.equipo"),  # gancho de equipo.gd
 			Copy.t("ajustes.ficha.controles"),
 			Copy.t("ajustes.ficha.texto")
 		]
@@ -875,7 +903,7 @@ func montar():
 	var marca := get_child_count()
 	pestanas.sonido.accessibility_name = Copy.t("ajustes.sonido")
 	for i in NOMBRES.size():
-		barra(j.sonido.CANALES[i], NOMBRES[i], 80, 206 + i * 42, 460, 135)
+		barra(j.sonido.CANALES[i], NOMBRES[i], 80, 206 + i * 36, 460, 135)
 	interruptor("silencio", Copy.t("ajustes.silenciar_todo"), 80, 462, 460)
 	texto(Copy.t("ajustes.escucha"), 619, 172, 410, 12, GRIS)
 	selector("salida", Copy.t("ajustes.salida"), 619, 206, 449, SALIDAS, 150)
@@ -892,12 +920,17 @@ func montar():
 	selector("estetica", Copy.t("ajustes.retro"), 80, 332, 460, ESTETICAS.keys())
 	interruptor("lineas", Copy.t("ajustes.lineas"), 80, 374, 460)
 	interruptor("pantalla", Copy.t("ajustes.pantalla_completa"), 80, 416, 460)
+	selector("aspecto", Copy.t("ajustes.aspecto"), 80, 458, 460, Aspecto.LOOKS.keys())  # gancho de aspecto.gd
+	barra("filtro", Copy.t("ajustes.aspecto_intensidad"), 80, 500, 460, 195)  # gancho de aspecto.gd
 	texto(Copy.t("ajustes.movimiento_camara"), 619, 172, 410, 12, GRIS)
 	interruptor("balanceo", Copy.t("ajustes.balanceo_caminar"), 619, 206, 449)
 	barra("intensidad", Copy.t("ajustes.pasos_camara"), 619, 248, 449, 267)
 	interruptor("destellos", Copy.t("ajustes.menos_destellos"), 619, 290, 449)
 	nota(Copy.t("ajustes.menos_destellos_ayuda"), 619, 332, 449)
 	_a_ficha("imagen", marca)
+	marca = get_child_count()
+	equipo.montar_ficha()  # gancho de equipo.gd: escala, tope de cuadros, vsync, resolución dinámica y Detectar
+	_a_ficha("equipo", marca)
 	marca = get_child_count()
 	texto(Copy.t("ajustes.mouse"), 80, 172, 320, 12, GRIS)
 	barra("sensibilidad", Copy.t("ajustes.sensibilidad"), 80, 206, 460, 195)

@@ -16,6 +16,7 @@ extends RefCounted
 ##   señal silencio_termino             Cuando el campo terminó de volver.
 signal silencio_termino
 
+const Tramos = preload("res://tramos.gd")
 const VOCES := 3
 ## Cuánto bajan los sonidos del campo mientras hay un diálogo o un papel abierto, y qué tan rápido.
 const DUCK_DB := 12.0
@@ -133,10 +134,6 @@ const TIPOS := {
 		"alto": 1.6,
 		"estado": "inquieto"
 	},
-	## En Córdoba no hay lobos: los del pueblo dicen que es un perro cimarrón o un zorro, alguno jura que es un
-	## lobo. Nunca se ve. No sale solo: como mucho dos por noche, cuando lo pide desvio_espontaneos.gd con sonar().
-	"aullido":
-	{"clips": ["amb_aullido", "amb_aullido1"], "franjas": {}, "lejos": Vector2(60., 100.), "alto": .6, "inquieta": 1.8},
 	"cimarrones":
 	{
 		"clips": ["amb_cimarrones"],
@@ -191,9 +188,6 @@ const TIPOS := {
 	"campana": {"clips": ["amb_campana"], "franjas": {}, "en": [CAMPANARIO]},
 	"campana_suelta": {"clips": ["amb_campana_suelta"], "franjas": {}, "en": [CAMPANARIO]},
 }
-## Tramos de El Desvío según cuánto pesa la noche.
-const INQUIETOS := ["familia", "matrimonio", "clio", "ruben", "comprobar", "llamada", "buscar", "aviso"]
-const TENSOS := ["amenaza", "decision", "salida"]
 const NIVEL := {"calmo": 0, "inquieto": 1, "tenso": 2}
 
 var _azar := RandomNumberGenerator.new()
@@ -256,11 +250,8 @@ func estado(j) -> String:
 	var d = j.get("desvio") if j else null
 	if not d or not d.activo:
 		return "calmo"
-	if d.fase in TENSOS:
-		return "tenso"
-	if d.fase in INQUIETOS:
-		return "inquieto"
-	return "calmo"
+	# El estado sonoro de cada tramo está en la tabla.
+	return Tramos.rasgo(d.fase, "sonido") if Tramos.existe(d.fase) else "calmo"
 
 
 func forzar(nuevo: String):

@@ -178,7 +178,7 @@ func probar():
 		previa.free()
 	await j.apagar_audio_de_prueba()
 	for clave in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
-		for sufijo in ["", ".desvio", ".desvio.tmp"]:
+		for sufijo in ["", ".dias", ".dias.tmp"]:
 			var ruta: String = get_meta(clave) + sufijo
 			if FileAccess.file_exists(ruta):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta))
@@ -218,3 +218,26 @@ func deambular():
 		bici.bajar()
 	ir(Vector3(0, 0, 2))
 	verificar(c.activo("lluvia_estacion"), "de vuelta en la estación vuelve la lluvia del playón")
+	# Lo de adentro del edificio no se dibuja desde el fondo: lo tapa la pared. Vuelve al acercarse.
+	var adentro := []
+	for hijo in j.objetos.get_children():
+		if hijo is Node3D and c._bajo_techo(hijo.global_position):
+			adentro.append_array(hijo.find_children("*", "GeometryInstance3D", true, false))
+	verificar(adentro.size() > 20 and not c.sin_interior, "en la estación lo de adentro se dibuja")
+	var capas := adentro.map(func(m): return m.layers)
+	var visibles := adentro.map(func(m): return m.visible)
+	ir(Vector3(-6, 0, 44))
+	verificar(c.sin_interior, "en el claro el interior deja de dibujarse")
+	verificar(adentro.all(func(m): return m.layers == 0), "las mallas de adentro quedan sin capa de dibujo")
+	verificar(adentro.map(func(m): return m.visible) == visibles, "sin tocar `visible`, que es de cada sistema")
+	ir(Vector3(3, 0, 22))
+	verificar(c.sin_interior, "volviendo, sigue apagado hasta acercarse: histéresis")
+	ir(Vector3(6, 0, 12))
+	verificar(not c.sin_interior and c._apagadas.is_empty(), "cerca de la tranquerita vuelve")
+	verificar(adentro.map(func(m): return m.layers) == capas, "cada malla recupera su capa")
+	verificar(adentro.all(func(m): return not m.has_meta(c.CAPAS_GUARDADAS)), "y no queda marca")
+	ir(Vector3(-6, 0, 44))
+	c.forzar(true)
+	verificar(not c.sin_interior, "el precalentado lo ve todo")
+	c.forzar(false)
+	ir(Vector3(0, 0, 2))

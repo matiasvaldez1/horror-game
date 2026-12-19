@@ -42,6 +42,15 @@ func mostrar(juego, id: String, contenido: String):
 	if not juego.desvio.activo or id not in SECCIONES:
 		cerrar()
 		return
+	# Cuando el mundo no se detiene (la persecución) la libreta no se abre: un aviso lo dice. El celular sí.
+	if juego.sin_congelar:
+		# El croquis se abre después de esta llamada (dias.croquis): se cierra en cuanto termine de abrirse.
+		if id == "desvio_mapa":
+			juego.cerrar.call_deferred()
+		else:
+			juego.cerrar()
+		juego.hud.aviso(Copy.t("libreta.sin_tiempo"), 3.0)
+		return
 	if not abierto:
 		cursor = Input.mouse_mode
 		abierto = true
@@ -202,100 +211,10 @@ func entrada(event: InputEvent) -> bool:
 	return false
 
 
-## De lo más reciente a lo más viejo. La hora es la del tramo, no la hora actual.
-## No mostrar conclusiones de otros recorridos ni de objetos no inspeccionados.
+## Los renglones de la hoja Personal, del más nuevo al más viejo: [hora, texto]. Los arma el director con
+## lo que anotó cada día.
 static func apuntes(d) -> Array:
-	var a := [[Copy.t("libreta.margen"), Copy.t("libreta.casa")]]
-	var h: Dictionary = d.HORAS
-	var x: Dictionary = d.datos
-	if d.paso == "sobre" or d.paso == "elvira" or d.fase != "manana":
-		a.append([h.manana, Copy.t("libreta.sobre")])
-	if d.fase != "manana":
-		a.append([h.pueblo, Copy.t("libreta.familia")])
-	if x.has("pregunto_chata"):
-		a.append([h.pueblo, Copy.t("libreta.fotos_chata") if x.pregunto_chata else Copy.t("libreta.fotos_club")])
-	if x.get("cabina", false):
-		a.append([h.pueblo, Copy.t("libreta.cabina")])
-	if x.get("almorzo", false):
-		a.append([h.regreso, Copy.t("libreta.almuerzo")])
-	if x.get("promesa_mama", false):
-		a.append([h.regreso, Copy.t("libreta.promesa")])
-	if x.has("libro"):
-		a.append([h.regreso, Copy.t("libreta.libro")])
-	if h.keys().find(d.fase) >= h.keys().find("turno"):
-		a.append([h.turno, Copy.t("libreta.turno")])
-	if d.j.tareas.hecho.trapear:
-		a.append([h.turno, Copy.t("libreta.trapo")])
-	if x.get("repuesto", false):
-		a.append([h.vial, Copy.t("libreta.mariposa")])
-	if x.get("verifico", false):
-		a.append(["*", Copy.t("libreta.consulta")])
-	if x.has("solo"):
-		a.append([h.cartel, Copy.t("libreta.solo") if x.solo else Copy.t("libreta.dos")])
-	if x.get("anotada", false):
-		a.append([h.relevo, Copy.t("libreta.chata")])
-	if x.has("familia"):
-		a.append([h.familia, Copy.t("libreta.familia_auto")])
-	if x.has("matrimonio"):
-		a.append([h.matrimonio, Copy.t("libreta.oscar")])
-	if x.get("nombre", false):
-		a.append([h.clio, Copy.t("libreta.mariana")])
-	if x.has("ruben") or d.paso in ["registro", "camara", "volver_parte", "volver_ruben"]:
-		a.append([h.ruben, Copy.t("libreta.ruben")])
-	if x.get("cinta", false):
-		a.append([h.ruben, Copy.t("libreta.cinta") if d.vio_bici() else Copy.t("libreta.cinta_anterior")])
-	if d.ruta and d.ruta.corregido:
-		a.append(["*", Copy.t("libreta.corregido")])
-	if d.ruta and d.ruta.recogido:
-		a.append([h.buscar, Copy.t("libreta.delfin")])
-	if x.get("patrulla", false):
-		a.append(["*", Copy.t("libreta.patrulla")])
-	if x.get("testigo", false):
-		a.append([h.aviso, Copy.t("libreta.testigo")])
-	if d.fase == "amanecer":
-		a.append([h.amanecer, Copy.t("libreta.amanecer")])
-	# El aviso se puede leer en cualquier visita, incluso pasada la medianoche.
-	if x.has("feria_dia"):
-		_intercalar(a, x.feria_dia, Copy.t("cruce.aviso_dia"))
-	if x.has("feria_noche"):
-		_intercalar(
-			a, x.feria_noche, Copy.t("cruce.aviso_cambiado") if x.has("feria_dia") else Copy.t("cruce.aviso_chapa")
-		)
-	if d.pasado:
-		for nota in d.pasado.notas():
-			if nota[0] == "*":
-				a.append(nota)
-			else:
-				_intercalar(a, nota[0], nota[1])
-	if d.ambiente:
-		for nota in d.ambiente.espontaneos.notas():
-			_intercalar(a, nota[0], nota[1])
-	if d.vida:
-		for nota in d.vida.rutinas.notas():
-			if nota[0] == "*":
-				a.append(nota)
-			else:
-				_intercalar(a, nota[0], nota[1])
-	if d.j.afueras and d.j.afueras.laguna:
-		for nota in d.j.afueras.laguna.notas():
-			_intercalar(a, nota[0], nota[1])
-	a.reverse()
-	return a
-
-
-static func _minutos_turno(hora: String) -> int:
-	# El turno empieza a las diez y termina a la mañana siguiente.
-	return posmod(int(hora.left(2)) - 10, 24) * 60 + int(hora.right(2))
-
-
-static func _intercalar(notas: Array, hora: String, texto: String):
-	var instante := _minutos_turno(hora)
-	for i in range(1, notas.size()):
-		var marca: String = notas[i][0]
-		if marca != "*" and _minutos_turno(marca) > instante:
-			notas.insert(i, [hora, texto])
-			return
-	notas.append([hora, texto])
+	return d.apuntes()
 
 
 func _pendientes(contenido: String) -> Array:
@@ -317,7 +236,12 @@ func _paginar(entradas: Array):
 	var capacidad := floori(357. / alto)
 	var pagina_actual := []
 	for par in entradas:
-		var lineas := _renglones(par[1])
+		var lineas := []
+		# Una nota puede traer varios renglones; el que va entre ~~ y ~~ es lo que Nico empezó y tachó.
+		for parrafo in str(par[1]).split("\n"):
+			var tachado := es_tachado(parrafo)
+			for renglon in renglones(parrafo.substr(2, parrafo.length() - 4) if tachado else parrafo):
+				lineas.append([renglon, tachado])
 		# Conservar cada nota entera si cabe en una página vacía.
 		if not pagina_actual.is_empty() and pagina_actual.size() + lineas.size() > capacidad:
 			paginas.append(pagina_actual)
@@ -326,12 +250,17 @@ func _paginar(entradas: Array):
 			if pagina_actual.size() == capacidad:
 				paginas.append(pagina_actual)
 				pagina_actual = []
-			pagina_actual.append([par[0] if i == 0 else "", lineas[i]])
+			pagina_actual.append([par[0] if i == 0 else "", lineas[i][0], lineas[i][1]])
 	if not pagina_actual.is_empty():
 		paginas.append(pagina_actual)
 
 
-func _renglones(texto: String) -> PackedStringArray:
+## Un renglón tachado se escribe ~~así~~, solo en su línea.
+static func es_tachado(renglon: String) -> bool:
+	return renglon.length() > 4 and renglon.begins_with("~~") and renglon.ends_with("~~")
+
+
+func renglones(texto: String) -> PackedStringArray:
 	var ancho := 637. if solapa in [1, 3] else 683.
 	var lineas := PackedStringArray()
 	var renglon := ""
@@ -440,7 +369,7 @@ func _surtidor():
 func _contenido():
 	var personal := solapa in [1, 3]
 	var h: String = j.hud.reloj.text
-	var hoy := "15/11/06" if j.desvio.fase in j.desvio.NOCHE or j.desvio.fase == "amanecer" else "14/11/06"
+	var hoy: String = j.desvio.fecha()
 	var titulo := Copy.t("libreta.apunte") if solapa == 1 else Copy.t("libreta.pendientes")
 	if solapa == 3:
 		titulo = Copy.t("libreta.conversaciones")
@@ -474,6 +403,12 @@ func _contenido():
 		if marca == "[x]":
 			var largo := fuente.get_string_size(filas[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 			draw_line(Vector2(x, base - 6), Vector2(x + largo, base - 9), TINTA, 1.3, true)
+		elif filas[i].size() > 2 and filas[i][2]:
+			# Tachado a mano: dos pasadas de birome que no coinciden del todo.
+			var largo := fuente.get_string_size(filas[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+			var medio := base - tam * .3
+			draw_line(Vector2(x - 4, medio + 1), Vector2(x + largo + 5, medio - 3), TINTA, 1.8, true)
+			draw_line(Vector2(x - 2, medio + 3), Vector2(x + largo + 2, medio), TINTA, 1.2, true)
 	if filas.size() * alto < 239:
 		_surtidor()
 	_centrar(Rect2(780, 524, 91, 43), "%d / %d" % [pagina + 1, paginas.size()], MONO, 16, LAPIZ)

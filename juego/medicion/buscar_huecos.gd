@@ -1,5 +1,9 @@
 extends SceneTree
 ## Rayos desde adentro del shop: los que salen sin tocar nada por fuera de las puertas son huecos.
+## Con `-- --fondo` busca en el fondo y el tajamar: desde una grilla de puntos de Fondo.ZONAS, rayos a la
+## altura del tobillo, de la cintura y de los ojos en todas las direcciones. Es un hueco el que sale de lo
+## caminable (las zonas y el playón) sin que nada lo frene, y el punto de la grilla que no tiene piso.
+const Fondo = preload("res://fondo.gd")
 
 var j
 
@@ -23,6 +27,9 @@ func ejecutar():
 	await create_timer(1.0).timeout
 	for i in 5:
 		await physics_frame
+	if "--fondo" in OS.get_cmdline_user_args():
+		await fondo()
+		return
 	var espacio: PhysicsDirectSpaceState3D = j.nico.get_world_3d().direct_space_state
 	var cuenta := {}
 	for px in range(-45, 46, 9):
@@ -65,3 +72,66 @@ func ejecutar():
 	print("HUECOS ", lista.size())
 	await j.apagar_audio_de_prueba()
 	quit(0)
+
+
+## Adentro de lo que se camina por atrás: las zonas del fondo o el playón (se entra y se sale por la boca).
+func _caminable(p: Vector3) -> bool:
+	return Fondo.en_fondo(p) or j.afueras.PLAYON.grow(.3).has_point(Vector2(p.x, p.z))
+
+
+func fondo():
+	# Con la tranquerita cerrada, como amanece: la boca también tiene que frenar.
+	j.fondo.tranquera(false)
+	j.nico.position = Fondo.BIFURCACION
+	j.cercania.barrer()
+	for i in 4:
+		await physics_frame
+	var espacio: PhysicsDirectSpaceState3D = j.nico.get_world_3d().direct_space_state
+	var cuenta := {}
+	var sin_piso := 0
+	var puntos := 0
+	var rayos := 0
+	for zona: Rect2 in Fondo.ZONAS:
+		var x := zona.position.x + .8
+		while x < zona.end.x:
+			var z := zona.position.y + .8
+			while z < zona.end.y:
+				puntos += 1
+				var piso := espacio.intersect_ray(
+					PhysicsRayQueryParameters3D.create(Vector3(x, .3, z), Vector3(x, -3, z), 1)
+				)
+				if piso.is_empty():
+					sin_piso += 1
+					print("SIN PISO ", Vector2(x, z))
+				for alto in [.2, .9, 1.7]:
+					var o := Vector3(x, alto, z)
+					# Un punto de la grilla que cayó adentro de una pared o de un tronco no es un lugar.
+					var aca := PhysicsPointQueryParameters3D.new()
+					aca.position = o
+					aca.collision_mask = 1
+					if not espacio.intersect_point(aca, 1).is_empty():
+						continue
+					for k in 48:
+						var a := TAU * k / 48.0
+						var d := Vector3(cos(a), 0, sin(a))
+						rayos += 1
+						var r := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * 60.0, 1))
+						var hasta: float = o.distance_to(r.position) if r else 60.0
+						# Dónde sale el rayo de lo caminable, de a medio metro.
+						var paso := .5
+						while paso < hasta and _caminable(o + d * paso):
+							paso += .5
+						if paso < hasta - .6:
+							var cruce := o + d * paso
+							var clave := "%s,%s" % [snappedf(cruce.x, 1.0), snappedf(cruce.z, 1.0)]
+							cuenta[clave] = cuenta.get(clave, 0) + 1
+				z += 3.0
+			x += 3.0
+	var lista := cuenta.keys()
+	lista.sort_custom(func(a, b): return cuenta[a] > cuenta[b])
+	for c in lista.slice(0, 40):
+		print("HUECO ", c, "  ", cuenta[c])
+	print("FONDO: %d puntos, %d rayos, %d sin piso" % [puntos, rayos, sin_piso])
+	print("HUECOS ", lista.size())
+	await j.apagar_audio_de_prueba()
+	quit(0 if lista.is_empty() and sin_piso == 0 else 1)

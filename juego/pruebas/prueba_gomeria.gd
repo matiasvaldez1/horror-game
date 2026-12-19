@@ -107,7 +107,7 @@ func ejecutar():
 	await usar("gom_libro")
 	verificar(gm.pista, "leer el libro no marca la pista")
 	verificar(j.lectura == "gom_libro", "el libro no se abrió como papel")
-	verificar("Renault 9 blanco" in j.hud.parrafo.text and "campera de cuero" in j.hud.parrafo.text, "texto del libro")
+	verificar("Chata de Aníbal" in j.hud.parrafo.text and not "F-100" in j.hud.parrafo.text, "texto del libro")
 	j.cerrar()
 	verificar(areas.gom_libro.get_meta("prompt") == "Volver a leer el libro de trabajos", "prompt del libro leído")
 

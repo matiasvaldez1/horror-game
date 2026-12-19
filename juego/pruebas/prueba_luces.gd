@@ -100,7 +100,7 @@ func ejecutar():
 	await cuadros(3)
 	verificar(not l.reflejo_activo, "desde la caja se dibuja el espejo")
 
-	# El refresco a 6 Hz del monitor proyectaba manchas de luz sobre el km 662.
+	# El refresco del monitor proyectaba manchas de luz sobre el km 662.
 	# Cubrir varios refrescos mirando la ruta y comprobar que vuelve al acercarse a la caja.
 	if j.local._crt:
 		camara(Vector3(-7.91, 1.69, -15.55), Vector3(-7, 1.39, -17))
@@ -155,7 +155,7 @@ func ejecutar():
 		f.light_energy = .05
 	l._neon_paso(.05)
 	verificar(l.tramos.all(func(t): return not t[0].get_meta("prendido", true)), "corte de luz y el neón sigue")
-	verificar(l._luz_neon.light_energy == 0.0, "corte de luz y la luz del neón sigue")
+	verificar(not l._luz_neon.visible, "corte de luz y la luz del neón sigue")
 	for i in focos.size():
 		focos[i].light_energy = antes[i]
 	l._neon_paso(.05)

@@ -3,7 +3,11 @@ extends SceneTree
 ## El playón y el baño son decorado: sin prompts de tarea ni cuenta.
 ## Con ventana guarda /tmp/tn04_<nombre>.png.
 const Copy = preload("res://copy.gd")
+const DiasDev = preload("res://medicion/dias_dev.gd")
+const Tramos = preload("res://tramos.gd")
 var fallos := 0
+## Lo que avisa la señal `hecha` de las dos listas del guion.
+var avisadas: Array = []
 var j
 var o
 var t
@@ -140,6 +144,230 @@ func igual(a, b) -> bool:
 	return a == b
 
 
+## El área con ese id que está puesta (la primera con colisión).
+func zona(id: String) -> Area3D:
+	for a in get_nodes_in_group("interactivos"):
+		if a.get_meta("id", "") == id and a.is_inside_tree() and a.collision_layer != 0:
+			return a
+	return null
+
+
+## Para a Nico en `desde`, mira el área `id` y aprieta la tecla de usar. Falla si la mirada no le llega.
+func usar_desde(desde: Vector3, id: String, que: String):
+	var a := zona(id)
+	verificar(a != null, que + ": no está la zona " + id)
+	if a == null:
+		return
+	var centro: Vector3 = a.global_position
+	if a.get_child_count() > 0 and a.get_child(0) is CollisionShape3D:
+		centro = a.get_child(0).global_position
+	await mirar(desde, centro)
+	verificar(j.blanco == a, "%s: desde %s se llega a «%s» y vi %s" % [que, desde, id, id_blanco()])
+	if j.blanco == a:
+		tecla(KEY_E)
+
+
+## «Ahora no»: la lista de la tormenta del martes y la de cierre, hechas con las manos. La de cierre, en
+## los cinco días del esqueleto, con el renglón que suma el jueves y el que suma el viernes.
+func listas_del_guion():
+	var e = j.edificio
+	var u = j.utileria
+	t.reiniciar()
+	o.reiniciar()
+	t.hecha.connect(func(id: String): avisadas.append(id))
+	await cuadros(3)
+	# 1. El papel de cierre está junto a la caja y se lee; cerrado, lo que se haga no tilda.
+	await mirar(Vector3(-1.1, .02, 3.3), t.LISTA_CIERRE)
+	verificar(id_blanco() == "lista_cierre", "mirar la lista de cierre, vi " + id_blanco())
+	verificar(Copy.t("tareas.accion.leer_lista_cierre") in ayuda(), "ofrece leerla: " + ayuda())
+	tecla(KEY_E)
+	verificar(j.lectura == "lista_cierre", "leer la lista de cierre")
+	for id in t.CIERRE:
+		verificar(t._renglon(id, false) in j.hud.parrafo.text, "la hoja de cierre nombra " + id)
+	j.cerrar()
+	verificar(t._papel_cierre.text.count("□") == 5 and not "x  " in t._papel_cierre.text, "cinco renglones sin tildar")
+	u.luz("shop", false)
+	verificar(not e.tubos_shop[0].foco.visible, "la tecla del salón apaga los tubos")
+	verificar(not t.cierre.tubos and avisadas.is_empty(), "con el cierre sin abrir, apagar los tubos no tilda nada")
+	u.luz("shop", true)
+	verificar(e.tubos_shop[0].foco.visible, "y los vuelve a prender")
+	# 2. La lista de la tormenta: el papel de Sergio cambia, la lona se suelta y el baño gotea.
+	verificar(
+		e.lona.atada.visible and not e.gotera.hilo.visible and zona("gotera") == null,
+		"sin tormenta: lona atada y sin gotera"
+	)
+	t.abrir_tormenta()
+	verificar(
+		t.en_tormenta and e.lona.suelta.visible and e.gotera.hilo.visible, "la tormenta suelta la lona y abre la gotera"
+	)
+	for id in t.TORMENTA:
+		verificar(t._renglon(id, true) in t._papel_lista.text, "el papel de Sergio pide " + id)
+	verificar(not Copy.t("lista.corto.basura") in t._papel_lista.text, "y ya no la basura")
+	await mirar(Vector3(-1.0, .02, 3.4), t.LISTA)
+	tecla(KEY_E)
+	verificar(
+		j.lectura == "lista" and Copy.t("lista.tormenta.balde") in j.hud.parrafo.text, "la hoja de la tormenta se lee"
+	)
+	j.cerrar()
+	# El cartel caballete, de la vereda para adentro.
+	verificar(not e.caballete_adentro(), "el cartel arranca en la vereda")
+	await usar_desde(Vector3(e.CABALLETE.x, .02, e.CABALLETE.z - 1.25), "caballete", "entrar el cartel")
+	verificar(e.caballete_adentro() and t.tormenta.cartel, "el cartel queda adentro y se tilda")
+	verificar(avisadas == ["tormenta_cartel"], "avisa el renglón: %s" % [avisadas])
+	# El balde bajo la gotera del baño: sin balde, Nico dice dónde está.
+	j.hud.aviso("")
+	await usar_desde(Vector3(11.26, .02, -2.15), "gotera", "mirar la gotera")
+	verificar(aviso() == Copy.t("lista.tormenta.gotera_sin_balde"), "sin balde: " + aviso())
+	var balde := objeto("balde")
+	o.agarrar(balde)
+	await mirar(Vector3(11.26, .02, -2.15), e.GOTERA + Vector3.UP * .2)
+	verificar(id_blanco() == "gotera", "con el balde en la mano miro la gotera, vi " + id_blanco())
+	verificar(Copy.t("lista.tormenta.balde_dejar") in ayuda(), "ofrece dejar el balde: " + ayuda())
+	tecla(KEY_E)
+	await cuadros(4)
+	verificar(o.mano == null and t.tormenta.balde, "el balde queda puesto y se tilda")
+	verificar(balde.global_position.distance_to(e.GOTERA) < .3, "debajo de la gotera: %s" % balde.global_position)
+	verificar(zona("gotera") == null and e.gotera.hilo.visible, "sigue goteando, adentro del balde")
+	# La lona de la leña, atrás del depósito.
+	await usar_desde(Vector3(e.LENA.x, .02, e.LENA.z + 1.7), "lona", "atar la lona")
+	verificar(e.lona.atada.visible and t.tormenta.lona, "la lona queda atada y se tilda")
+	verificar(t.tormenta_lista() and avisadas.has("tormenta"), "la lista de la tormenta se completa: %s" % [avisadas])
+	verificar(aviso() == Copy.t("lista.tormenta.completa"), "y Nico lo dice: " + aviso())
+	verificar(t._papel_lista.text.count("x  ") == 3, "tres tildes en el papel")
+	# Guardar y retomar con la tormenta hecha.
+	var foto_tormenta: Dictionary = t.estado()
+	t.reiniciar()
+	verificar(
+		not t.en_tormenta and not e.caballete_adentro() and not t.tormenta.balde, "reiniciar deja todo como al empezar"
+	)
+	t.restaurar(foto_tormenta)
+	verificar(
+		t.en_tormenta and t.tormenta_lista() and e.caballete_adentro() and e.lona.atada.visible,
+		"restaurar trae la tormenta hecha"
+	)
+	verificar(objeto("balde").global_position.distance_to(e.GOTERA) < .3, "con el balde en su lugar")
+	verificar(igual(t.estado(), foto_tormenta), "y el mismo estado guardado")
+	# El empujón: Sergio lo hace él (resolver) y queda igual que hecho a mano.
+	t.reiniciar()
+	o.reiniciar()
+	t.abrir_tormenta()
+	for id in t.TORMENTA:
+		t.resolver(id)
+	verificar(t.tormenta_lista() and e.caballete_adentro() and e.lona.atada.visible, "resolver deja la tormenta hecha")
+	# 3. La lista de cierre en los cinco días del esqueleto.
+	t.reiniciar()
+	o.reiniciar()
+	await j.desvio.empezar(false, true)
+	j.desvio.seguir()
+	for dia in 5:
+		var tramo: String = Tramos.ultimo(dia) if dia < 4 else Tramos.primero(dia)
+		o.reiniciar()
+		j.mate.reiniciar()
+		t.reiniciar()
+		DiasDev.iniciar(j, DiasDev.fila(tramo))
+		if j.lectura != "":
+			j.cerrar()
+		for n in 6:
+			if j.ui.modo == "dialogo":
+				j.ui.aceptada.emit(0)
+		if j.ui.modo == "corte":
+			j.desvio.seguir()
+		await cuadros(3)
+		var hoy: String = Tramos.DIAS[dia]
+		verificar(j.desvio.dia == dia and j.ui.modo == "", "el %s deja a Nico con el control" % hoy)
+		avisadas.clear()
+		t.abrir_cierre()
+		# El día puede haber sumado ya el suyo (el viernes, «Los mensajes.»).
+		verificar(
+			t.en_cierre and t.faltan_cierre().size() == 5 + t.cierre_extras.size(),
+			"%s: la lista de cierre abre con cinco renglones" % hoy
+		)
+		if dia == 2:
+			t.cierre_extra("generador", "Apagar el generador")
+			verificar("Apagar el generador" in t._papel_cierre.text, "el jueves suma el renglón de Sergio")
+		elif dia == 3:
+			t.cierre_extra("mensajes", "Los mensajes.", "nico")
+			verificar(t._papel_extra.visible and "Los mensajes." in t._papel_extra.text, "el viernes suma el de Nico")
+			verificar(
+				not "Los mensajes." in t._papel_cierre.text and t._papel_extra.font != t._papel_cierre.font,
+				"con otra letra"
+			)
+		var extras: int = t.cierre_extras.size()
+		verificar(t.faltan_cierre().size() == 5 + extras, "%s: faltan %d" % [hoy, 5 + extras])
+		# Contar la caja.
+		await usar_desde(Vector3(-.16, .02, 3.72), "caja", hoy + ", contar la caja")
+		verificar(t.cierre.contar, hoy + ": la caja queda contada")
+		# Apagar los tubos del salón.
+		await usar_desde(Vector3(.6, .02, 3.9), "ut_luz_shop", hoy + ", apagar los tubos")
+		verificar(t.cierre.tubos and not u.luces.shop.prendida, hoy + ": tubos apagados")
+		# La llave del gancho, el baño con llave, el candado de servicio y la llave de vuelta.
+		await usar_desde(Vector3(.4, .02, 3.9), "gancho", hoy + ", agarrar la llave")
+		verificar(
+			u.llave == "nico" and not j.local.llave_vis.visible and not t.cierre.llave, hoy + ": la llave en la mano"
+		)
+		if e.puertas.bano.trabada:
+			# El miércoles lo cerró Sergio antes de irse: probar la puerta alcanza (con la llave se abriría).
+			await usar_desde(Vector3(11.5, .02, -.12), "bano", hoy + ", probar el baño")
+		else:
+			await usar_desde(Vector3(11.5, .02, -.12), "bano_llave", hoy + ", cerrar el baño")
+		verificar(e.puertas.bano.trabada and t.cierre.bano, hoy + ": el baño queda con llave")
+		await usar_desde(Vector3(7.6, .02, 2.45), "servicio_pasador", hoy + ", poner el candado")
+		verificar(
+			u.trancada("servicio_pasador") and e.puertas.servicio.trabada and t.cierre.candado, hoy + ": candado puesto"
+		)
+		verificar(not t.cierre.llave, hoy + ": falta colgar la llave")
+		await usar_desde(Vector3(.4, .02, 3.9), "gancho", hoy + ", colgar la llave")
+		verificar(u.llave == "gancho" and t.cierre.llave, hoy + ": la llave en el gancho")
+		for extra in t.cierre_extras:
+			verificar(not t.cierre_listo(), hoy + ": con el renglón extra sin hacer no está lista")
+			t.tachar(extra[0])
+		verificar(
+			t.cierre_listo() and avisadas.count("cierre") == 1,
+			"%s: la lista de cierre se completa (%s)" % [hoy, avisadas]
+		)
+		verificar(avisadas.size() == 6 + extras, "%s: un aviso por renglón y uno al final: %s" % [hoy, avisadas])
+		# El baño con llave no abre, y la puerta de servicio tampoco.
+		j.hud.aviso("")
+		j.usar(e.puertas.bano.area)
+		verificar(
+			not e.puertas.bano.abierta and aviso() == Copy.t("mundo.puerta.bano_con_llave"), hoy + ": el baño no abre"
+		)
+		j.usar(e.puertas.servicio.area)
+		verificar(not e.puertas.servicio.abierta, hoy + ": la de servicio no abre")
+	# Guardar y retomar a mitad del cierre: lo tildado, la llave y las trabas vuelven.
+	t.reiniciar()
+	t.abrir_cierre()
+	t.cierre_extra("generador", "Apagar el generador")
+	for id in ["contar", "tubos", "bano"]:
+		t.resolver(id)
+	u.llave_en("nico", false)
+	var foto_cierre: Dictionary = t.estado()
+	t.reiniciar()
+	verificar(
+		not t.en_cierre and not e.puertas.bano.trabada and u.luces.shop.prendida and t.cierre_extras.is_empty(),
+		"reiniciar abre todo"
+	)
+	t.restaurar(foto_cierre)
+	verificar(
+		t.en_cierre and t.cierre.contar and t.cierre.tubos and t.cierre.bano and not t.cierre.candado,
+		"restaurar trae lo tildado"
+	)
+	verificar(
+		e.puertas.bano.trabada and not u.luces.shop.prendida and u.llave == "nico",
+		"con el baño cerrado, los tubos apagados y la llave en la mano"
+	)
+	verificar(t.cierre_extras.size() == 1 and igual(t.estado(), foto_cierre), "y el renglón extra")
+	# El baño que ya estaba con llave (miércoles): la lista lleva a Nico a probarlo, y probarlo lo tilda.
+	t.reiniciar()
+	u.trabar_bano(true)
+	t.abrir_cierre()
+	verificar(not t.cierre.bano, "el baño cerrado de antes no se tilda solo")
+	j.usar(e.puertas.bano.area)
+	verificar(t.cierre.bano and t.cierre.llave, "probar la puerta lo tilda, y la llave sigue en el gancho")
+	t.reiniciar()
+	j.desvio.detener()
+
+
 func ejecutar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
@@ -207,7 +435,7 @@ func ejecutar():
 	await mirar(Vector3(-.16, .02, 3.45), j.local.ticket.global_position)
 	verificar(j.blanco != j.local.ticket, "la mira no toma el ticket oculto")
 	j.playa.carga(1.0)
-	verificar(j.playa._importe.text.ends_with("30.00"), "importe de Mariana en pesos")
+	verificar(j.playa._importe.text.ends_with("30.00"), "importe de la carga en pesos")
 	verificar(j.playa._litros.text.ends_with("15.88"), "litros a $ 1,889")
 	j.playa.carga(0.0)
 	j.usar(area("cafe"))
@@ -346,7 +574,7 @@ func ejecutar():
 	verificar(j.mate.cargado == con_yerba, "sin bolsa no se vacía el mate en el tacho")
 	t.tachos.tacho.estado = "nuevo"
 	verificar(
-		not t.obligatorias("turno") and not t.obligatorias() and t.faltan("turno") == ["trapear", "reponer"],
+		not t.obligatorias(true) and not t.obligatorias() and t.faltan(true) == ["trapear", "reponer"],
 		"sin trapear falta lo de antes de que venga gente"
 	)
 
@@ -451,7 +679,7 @@ func ejecutar():
 				t.ejecutar(trapeador, balde)
 			frotar_hasta(m, 1.7)
 	verificar(t.hecho.trapear, "piso completo: " + t.avance("trapear"))
-	verificar(not t.obligatorias("turno") and t.faltan("turno") == ["reponer"], "Mariana espera la reposición")
+	verificar(not t.obligatorias(true) and t.faltan(true) == ["reponer"], "la visita espera la reposición")
 	o.soltar()
 
 	# Reposición: levantar una sola caja y llenar cada sector de un clic o con E.
@@ -500,7 +728,7 @@ func ejecutar():
 		if h == "hueco_alfajores":
 			await foto("reponer")
 	verificar(j.mostrador.puertas[1].abierta, "la heladera se abre al reponer")
-	verificar(t.obligatorias("turno") and t.faltan() == ["tanques"], "Mariana puede llegar antes de los tanques")
+	verificar(t.obligatorias(true) and t.faltan() == ["tanques"], "la visita puede llegar antes de los tanques")
 	verificar(t.caja.get_meta("nombre") == Copy.t("objeto.caja_vacia"), "caja vacía al final")
 	o.soltar()
 	verificar(t.hecho.reponer, "reposición completa")
@@ -785,6 +1013,7 @@ func ejecutar():
 	)
 	verificar(not t._espejo.visible and t._espejo_area.get_meta("prompt") == "Espejo", "reiniciar limpia el espejo")
 
+	await listas_del_guion()
 	print("TAREAS | fallos ", fallos)
 	await j.apagar_audio_de_prueba()
 	await segundos(.2)

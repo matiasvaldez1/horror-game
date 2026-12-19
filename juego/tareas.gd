@@ -8,10 +8,22 @@ signal hecha(id: String)
 ## instruccion() e indicio() arman la ayuda de pantalla cuando [E] no hace nada.
 ## Cada tarea deja una pista que se puede pasar por alto y un sobresalto elegido al azar entre dos.
 ## estado() y restaurar() guardan y reconstruyen la lista sin sustos, avisos ni minutos de más.
+## «Ahora no» suma dos listas que abre el día: la de la tormenta del martes (abrir_tormenta: el papel de
+## Sergio pasa a decir cartel, balde y lona) y la de cierre (abrir_cierre: un papel aparte, junto a la caja,
+## con cinco renglones y los que sume el día con cierre_extra). Las dos se tildan con lo que pasa en el
+## mundo; la señal `hecha` avisa cada renglón ("tormenta_balde", "cierre_tubos") y la lista entera
+## ("tormenta", "cierre").
 
 const CONTENEDOR = Vector3(14.6, 0, -5.25)
 const LISTA = Vector3(-1.0, 1.016, 1.86)
-const PLANILLA = Vector3(5.09, 1.5, 3.75)
+## El papel de cierre, del lado de Nico, pegado a la caja.
+const LISTA_CIERRE = Vector3(-1.1, 1.016, 2.38)
+## Renglones de la lista de la tormenta y de la de cierre, en el orden del papel.
+const TORMENTA := ["cartel", "balde", "lona"]
+const CIERRE := ["contar", "tubos", "bano", "candado", "llave"]
+## La planilla de los tanques, en la pared del depósito. Queda corrida de donde se guarda la hoja de la
+## puerta del depósito (del otro lado del muro): así la hoja abierta se sigue apuntando desde adentro.
+const PLANILLA = Vector3(5.09, 1.5, 4.02)
 const TACHO_BANO = Vector3(11.6, 0, -1.38)
 const TACHO_PLAYON = Vector3(-1.9, 0, -8.55)
 const CAMIONETA = Vector3(-26, 0, -17.9)
@@ -47,13 +59,12 @@ const HUECOS := {
 	"hueco_gaseosas":
 	{"x": [-2.894, -2.774, -2.654], "y": .65, "z": -2.921, "area": Vector3(-2.774, .8, -2.7), "marca": "cola_coca"},
 }
-## Cada renglón: id, texto y el tramo que lo espera. "turno": Mariana no llega sin eso;
-## "tareas": el cierre de las 02:05 no llega sin eso.
+## Cada renglón: id, texto y si se hace adentro del salón. Qué tarea espera cada tramo lo dice el día.
 var TAREAS := [
-	["basura", Copy.t("lista.basura"), "turno"],
-	["trapear", Copy.t("lista.trapear"), "turno"],
-	["reponer", Copy.t("lista.reponer"), "turno"],
-	["tanques", Copy.t("lista.tanques"), "tareas"],
+	["basura", Copy.t("lista.basura"), true],
+	["trapear", Copy.t("lista.trapear"), true],
+	["reponer", Copy.t("lista.reponer"), true],
+	["tanques", Copy.t("lista.tanques"), false],
 ]
 var LISTO := {
 	"basura": Copy.t("tareas.listo.basura"),
@@ -79,6 +90,16 @@ var _ruido := 0.0
 var _seco_avisado := 0.0
 var avance_frote := -1.0
 var _papel_lista: Label3D
+var _papel_cierre: Label3D
+var _papel_extra: Label3D
+## Las dos listas del guion: abiertas o no, qué renglón está tildado y los renglones que suma el día a la
+## de cierre: [id, texto, de quién es la letra ("sergio" o "nico"), hecho].
+var en_tormenta := false
+var en_cierre := false
+var tormenta := {}
+var cierre := {}
+var cierre_extras: Array = []
+var _balde_gotera := false
 ## El clic completa el sector. La animación da tiempo a que se abra la heladera.
 var _reponiendo := ""
 var _tanda := 0.0
@@ -131,7 +152,12 @@ func build(juego, objetos):
 	for t in TAREAS:
 		hecho[t[0]] = false
 		sustos[t[0]] = azar.randi_range(0, 1)
+	for id in TORMENTA:
+		tormenta[id] = false
+	for id in CIERRE:
+		cierre[id] = false
 	_lista()
+	_lista_cierre()
 	_basura()
 	_piso()
 	_reposicion()
@@ -140,12 +166,6 @@ func build(juego, objetos):
 	_tanques()
 	_camioneta()
 	_calentar()
-	if j.historia.has_signal("cambio_etapa"):
-		j.historia.cambio_etapa.connect(
-			func(e):
-				if e == "tareas":
-					camioneta.show()
-		)
 	reiniciar()
 
 
@@ -201,6 +221,37 @@ func _lista():
 		Vector3(.14, .48, .39),
 		"planilla",
 		Copy.t("tareas.accion.planilla_tanques")
+	)
+
+
+## El papel de cierre: una hoja pegada con cinta al mostrador, al lado de la caja. Es el mismo los cinco
+## días; lo que suma el día va abajo, con la letra de quien lo escribió.
+func _lista_cierre():
+	# La hoja y las dos cintas, en una sola malla.
+	var hoja := Node3D.new()
+	add_child(hoja)
+	hoja.position = LISTA_CIERRE
+	g.box(hoja, Vector3.ZERO, Vector3(.21, .003, .29), "#ece4c8")
+	for x in [-.08, .08]:
+		g.box(hoja, Vector3(x, .002, -.14), Vector3(.05, .002, .022), "#cfc48a")
+	g.fundir(hoja)
+	for n in hoja.find_children("*", "GeometryInstance3D", true, false):
+		n.visibility_range_end = 14.0
+	_papel_cierre = g.label(self, "", LISTA_CIERRE + Vector3(0, .004, -.128), .19, "#2a2620")
+	_papel_cierre.rotation.x = -PI / 2
+	_papel_cierre.font_size = 10
+	_papel_cierre.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_papel_extra = g.label(self, "", LISTA_CIERRE + Vector3(0, .004, .132), .19, "#1d3b9a", 0.0, g.mano)
+	_papel_extra.rotation.x = -PI / 2
+	_papel_extra.font_size = 12
+	_papel_extra.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_papel_extra.hide()
+	g.action(
+		self,
+		LISTA_CIERRE + Vector3.UP * .03,
+		Vector3(.3, .08, .36),
+		"lista_cierre",
+		Copy.t("tareas.accion.lista_cierre")
 	)
 
 
@@ -621,6 +672,17 @@ func reiniciar():
 	_basura_pendiente = -1.0
 	for id in hecho:
 		hecho[id] = false
+	en_tormenta = false
+	en_cierre = false
+	_balde_gotera = false
+	cierre_extras.clear()
+	for id in tormenta:
+		tormenta[id] = false
+	for id in cierre:
+		cierre[id] = false
+	# La llave, las trancas, los tubos, la lona y el cartel (utileria.gd se arma después que la lista).
+	if j.utileria.j:
+		j.utileria.reiniciar_mision()
 	for id in tachos:
 		var t: Dictionary = tachos[id]
 		t.estado = "lleno"
@@ -704,12 +766,33 @@ func _mostrar():
 		t.bulto.position = t.pos + Vector3.UP * (.49 if t.estado == "lleno" else .432)
 		t.nueva.visible = t.estado == "nuevo"
 	var texto := Copy.t("lista.papel.nico") + "\n"
-	for t in TAREAS:
-		if t[0] == "tanques":
-			texto += Copy.t("lista.papel.despues") + "\n"
-		texto += ("x  " if hecho[t[0]] else "□  ") + _corto(t[0]) + "\n"
+	if en_tormenta:
+		# Con la tormenta encima Sergio deja otra hoja: lo de siempre espera.
+		texto += Copy.t("lista.tormenta.papel") + "\n"
+		for id in TORMENTA:
+			texto += ("x  " if tormenta[id] else "□  ") + _renglon(id, true) + "\n"
+	else:
+		for t in TAREAS:
+			if t[0] == "tanques":
+				texto += Copy.t("lista.papel.despues") + "\n"
+			texto += ("x  " if hecho[t[0]] else "□  ") + _corto(t[0]) + "\n"
 	_papel_lista.text = texto + Copy.t("lista.papel.firma")
 	g.ancho(_papel_lista, .095)
+	var papel := Copy.t("lista.cierre.papel") + "\n"
+	for id in CIERRE:
+		papel += ("x  " if cierre[id] else "□  ") + _renglon(id, true) + "\n"
+	var de_nico := PackedStringArray()
+	for extra in cierre_extras:
+		if extra[2] == "nico":
+			de_nico.append(("x  " if extra[3] else "□  ") + str(extra[1]))
+		else:
+			papel += ("x  " if extra[3] else "□  ") + str(extra[1]) + "\n"
+	_papel_cierre.text = papel + Copy.t("lista.papel.firma")
+	g.ancho(_papel_cierre, .15)
+	_papel_extra.text = "\n".join(de_nico)
+	_papel_extra.visible = not de_nico.is_empty()
+	if _papel_extra.visible:
+		g.ancho(_papel_extra, minf(.16, .05 + .012 * _papel_extra.text.length()))
 
 
 func _corto(id: String) -> String:
@@ -725,29 +808,21 @@ func cuantas() -> int:
 	return hecho.values().filter(func(v): return v).size()
 
 
-## Lo que falta de la lista hasta el tramo `hasta`, en el orden del papel. "turno" es lo de
-## antes de que venga gente (basura, piso y reposición); "tareas", la lista entera.
-func faltan(hasta: String = "tareas") -> Array[String]:
+## Lo que falta de la lista, en el orden del papel. Con `adentro`, sólo lo del salón (basura, piso y
+## reposición).
+func faltan(adentro := false) -> Array[String]:
 	var lista: Array[String] = []
 	for t in TAREAS:
-		if hasta == "turno" and t[2] != "turno":
+		if adentro and not t[2]:
 			continue
 		if not hecho[t[0]]:
 			lista.append(t[0])
 	return lista
 
 
-## El tramo que espera esta tarea: "turno" o "tareas".
-func tramo(id: String) -> String:
-	for t in TAREAS:
-		if t[0] == id:
-			return t[2]
-	return ""
-
-
-## La historia no sigue sin esto: Mariana espera obligatorias("turno") y el cierre, obligatorias().
-func obligatorias(hasta: String = "tareas") -> bool:
-	return faltan(hasta).is_empty()
+## Está hecha la lista entera o, con `adentro`, lo del salón.
+func obligatorias(adentro := false) -> bool:
+	return faltan(adentro).is_empty()
 
 
 func _sucias() -> int:
@@ -773,6 +848,12 @@ func avance(id: String) -> String:
 
 ## El papel de Sergio. La ronda de Tab se arma en episodio.gd.
 func leer():
+	if en_tormenta:
+		var hoja := Copy.t("lista.tormenta.orden") + "\n\n"
+		for id in TORMENTA:
+			hoja += ("[ x ]  " if tormenta[id] else "[    ]  ") + _renglon(id, false) + "\n"
+		j.ver("lista", Copy.t("lista.titulo", {"hora": j.hud.reloj.text}), hoja)
+		return
 	var texto := Copy.t("lista.orden") + "\n\n"
 	for t in TAREAS:
 		if t[0] == "tanques":
@@ -805,6 +886,9 @@ func completar(id: String):
 
 ## Para el panel y las pruebas: deja hecha una tarea como si se hubiera jugado.
 func resolver(id: String):
+	if tormenta.has(id) or cierre.has(id):
+		_resolver_renglon(id)
+		return
 	# El atajo no asusta: la ráfaga del playón devolvía dos papeles a mitad de camino.
 	_asustado[id] = true
 	match id:
@@ -829,6 +913,28 @@ func resolver(id: String):
 	_revisar()
 
 
+## Un renglón de la tormenta o del cierre, hecho como si se hubiera jugado: deja el mundo así y lo tilda.
+## Lo usan el empujón del martes (Sergio lo hace él, rezongando), el panel y las pruebas.
+func _resolver_renglon(id: String):
+	match id:
+		"cartel":
+			j.edificio.entrar_caballete(true)
+		"balde":
+			_poner_balde(_objeto("balde"), true)
+		"lona":
+			j.edificio.atar_lona(true)
+			j.utileria._prompts()
+		"tubos":
+			j.utileria.luz("shop", false)
+		"bano":
+			j.utileria.trabar_bano(true)
+		"candado":
+			j.utileria.trancar("servicio_pasador", true)
+		"llave":
+			j.utileria.llave_en("gancho", false)
+	tachar(id)
+
+
 ## Para los saltos del panel: la lista como la habría dejado quien llegó hasta ahí,
 ## sin avisos, sustos, calma ni telemetría.
 func dar_por_hechas(ids: Array):
@@ -837,6 +943,185 @@ func dar_por_hechas(ids: Array):
 		resolver(id)
 	_silencioso = false
 	_mostrar()
+
+
+# --- La lista de la tormenta y la de cierre -------------------------------
+
+
+## El texto de un renglón de las dos listas del guion: corto en el papel, entero en la hoja que se lee.
+func _renglon(id: String, corto: bool) -> String:
+	match id:
+		"cartel":
+			return Copy.t("lista.tormenta.corto.cartel") if corto else Copy.t("lista.tormenta.cartel")
+		"balde":
+			return Copy.t("lista.tormenta.corto.balde") if corto else Copy.t("lista.tormenta.balde")
+		"lona":
+			return Copy.t("lista.tormenta.corto.lona") if corto else Copy.t("lista.tormenta.lona")
+		"contar":
+			return Copy.t("lista.cierre.corto.contar") if corto else Copy.t("lista.cierre.contar")
+		"tubos":
+			return Copy.t("lista.cierre.corto.tubos") if corto else Copy.t("lista.cierre.tubos")
+		"bano":
+			return Copy.t("lista.cierre.corto.bano") if corto else Copy.t("lista.cierre.bano")
+		"candado":
+			return Copy.t("lista.cierre.corto.candado") if corto else Copy.t("lista.cierre.candado")
+		"llave":
+			return Copy.t("lista.cierre.corto.llave") if corto else Copy.t("lista.cierre.llave")
+	return ""
+
+
+## El martes, con la tormenta encima: el papel de Sergio pasa a pedir el cartel, el balde y la lona; el
+## viento suelta la lona y el techo del baño empieza a gotear. Con false vuelve la hoja de siempre.
+func abrir_tormenta(valor := true, soltar_lona := true):
+	en_tormenta = valor
+	if valor:
+		if soltar_lona:
+			j.edificio.atar_lona(false)
+		j.utileria.gotear(true)
+		if _balde_gotera:
+			j.edificio.gotera.area.collision_layer = 0
+		j.utileria._prompts()
+		revisar_tormenta()
+	else:
+		j.utileria.gotear(false)
+	_mostrar()
+
+
+## Abre la lista de cierre: desde acá lo que Nico hace se tilda. Lo que ya estaba hecho (los tubos
+## apagados por un corte, el candado puesto) se tilda solo; el baño, recién cuando lo prueba.
+func abrir_cierre(valor := true):
+	en_cierre = valor
+	if valor:
+		revisar_cierre()
+	_mostrar()
+
+
+## Suma un renglón a la lista de cierre de hoy. `letra`: "sergio" (como los otros) o "nico" (a mano, abajo).
+## Lo tilda el día con tachar(id).
+func cierre_extra(id: String, texto: String, letra := "sergio"):
+	for extra in cierre_extras:
+		if extra[0] == id:
+			return
+	cierre_extras.append([id, texto, letra, false])
+	_mostrar()
+
+
+## Tilda un renglón de la tormenta, del cierre o de los que sumó el día, sin tocar el mundo.
+func tachar(id: String):
+	if tormenta.has(id):
+		_tildar(tormenta, "tormenta", id)
+	elif cierre.has(id):
+		_tildar(cierre, "cierre", id)
+	else:
+		for extra in cierre_extras:
+			if extra[0] == id and not extra[3]:
+				extra[3] = true
+				_mostrar()
+				_avisar_renglon("cierre", id)
+
+
+func _tildar(lista: Dictionary, cual: String, id: String):
+	if lista[id]:
+		return
+	lista[id] = true
+	_mostrar()
+	_avisar_renglon(cual, id)
+
+
+func _avisar_renglon(cual: String, id: String):
+	if _silencioso:
+		return
+	j.sonido.play_fx("papel", j.nico.cam.global_position)
+	hecha.emit(cual + "_" + id)
+	var completa: bool = tormenta_lista() if cual == "tormenta" else cierre_listo()
+	if completa:
+		j.hud.aviso(Copy.t("lista.tormenta.completa") if cual == "tormenta" else Copy.t("lista.cierre.completa"), 4.0)
+		hecha.emit(cual)
+
+
+func tormenta_lista() -> bool:
+	return not tormenta.values().has(false)
+
+
+## Lo que falta de la lista de cierre, en el orden del papel, con los renglones que sumó el día.
+func faltan_cierre() -> Array[String]:
+	var lista: Array[String] = []
+	for id in CIERRE:
+		if not cierre[id]:
+			lista.append(id)
+	for extra in cierre_extras:
+		if not extra[3]:
+			lista.append(str(extra[0]))
+	return lista
+
+
+func cierre_listo() -> bool:
+	return faltan_cierre().is_empty()
+
+
+## Mira el mundo y tilda lo de la tormenta que ya está: el cartel adentro, el balde puesto, la lona atada.
+func revisar_tormenta():
+	if not en_tormenta:
+		return
+	if j.edificio.caballete_adentro():
+		_tildar(tormenta, "tormenta", "cartel")
+	if _balde_gotera:
+		_tildar(tormenta, "tormenta", "balde")
+	if j.edificio.lona.atada.visible:
+		_tildar(tormenta, "tormenta", "lona")
+
+
+## Mira el mundo y tilda lo del cierre que ya está. El baño se tilda cuando Nico lo cierra o lo prueba
+## (probar_cierre); la llave, cuando vuelve al gancho con el baño ya visto.
+func revisar_cierre():
+	if not en_cierre or not j.utileria.j:
+		return
+	if not j.utileria.luces.shop.prendida:
+		_tildar(cierre, "cierre", "tubos")
+	if j.utileria.trancada("servicio_pasador"):
+		_tildar(cierre, "cierre", "candado")
+	if cierre.bano and j.utileria.llave == "gancho":
+		_tildar(cierre, "cierre", "llave")
+
+
+## Nico cerró con llave o probó una puerta que ya estaba trabada.
+func probar_cierre(puerta: String):
+	if not en_cierre:
+		return
+	if puerta == "bano" and j.edificio.puertas.bano.trabada:
+		_tildar(cierre, "cierre", "bano")
+	revisar_cierre()
+
+
+## El papel de cierre, leído.
+func leer_cierre():
+	var texto := Copy.t("lista.cierre.orden") + "\n\n"
+	for id in CIERRE:
+		texto += ("[ x ]  " if cierre[id] else "[    ]  ") + _renglon(id, false) + "\n"
+	for extra in cierre_extras:
+		texto += ("[ x ]  " if extra[3] else "[    ]  ") + str(extra[1]) + "\n"
+	j.ver("lista_cierre", Copy.t("lista.cierre.titulo"), texto)
+
+
+func _contar_caja():
+	j.sonido.play_fx("caja", j.mostrador.CAJON)
+	j.hud.aviso(Copy.t("lista.cierre.contada"), 4.0)
+	_tildar(cierre, "cierre", "contar")
+
+
+## El balde queda parado bajo la gotera del baño.
+func _poner_balde(b: RigidBody3D, callado := false):
+	if o.mano == b:
+		o.soltar(false)
+	b.global_transform = Transform3D(Basis.IDENTITY, j.edificio.GOTERA + Vector3.UP * .135)
+	b.linear_velocity = Vector3.ZERO
+	b.angular_velocity = Vector3.ZERO
+	b.sleeping = false
+	_balde_gotera = true
+	j.edificio.gotera.area.collision_layer = 0
+	if not callado:
+		j.sonido.play_fx("enjuagar", b.global_position)
+	revisar_tormenta()
 
 
 # --- Guardar y retomar ----------------------------------------------------
@@ -869,6 +1154,13 @@ func estado() -> Dictionary:
 	d["anotadas"] = anotadas.keys()
 	d["camioneta"] = camioneta.visible
 	d["madrugada"] = _huellas != null
+	d["tormenta"] = tormenta.duplicate()
+	d["cierre"] = cierre.duplicate()
+	d["en_tormenta"] = en_tormenta
+	d["en_cierre"] = en_cierre
+	d["extras"] = cierre_extras.duplicate(true)
+	d["balde_gotera"] = _balde_gotera
+	d["mision"] = j.utileria.estado_mision()
 	return d
 
 
@@ -933,6 +1225,21 @@ func restaurar(d: Dictionary):
 	var tildes: Dictionary = d.get("hecho", {})
 	for id in hecho:
 		hecho[id] = bool(tildes.get(id, hecho[id]))
+	# La utilería de misión y las dos listas del guion.
+	j.utileria.restaurar_mision(d.get("mision", {}))
+	for id in tormenta:
+		tormenta[id] = bool(d.get("tormenta", {}).get(id, false))
+	for id in cierre:
+		cierre[id] = bool(d.get("cierre", {}).get(id, false))
+	for extra in d.get("extras", []):
+		if extra is Array and extra.size() == 4:
+			cierre_extras.append([str(extra[0]), str(extra[1]), str(extra[2]), bool(extra[3])])
+	if bool(d.get("balde_gotera", false)):
+		_poner_balde(_objeto("balde"), true)
+	en_cierre = bool(d.get("en_cierre", false))
+	if bool(d.get("en_tormenta", false)):
+		# La lona vuelve como estaba guardada (restaurar_mision): no se suelta de nuevo.
+		abrir_tormenta(true, false)
 	_silencioso = false
 	camioneta.visible = bool(d.get("camioneta", false))
 	if bool(d.get("madrugada", false)):
@@ -964,6 +1271,12 @@ func accion(mano: RigidBody3D, blanco) -> String:
 		match id:
 			"lista":
 				return Copy.t("tareas.accion.leer_lista_sergio")
+			"lista_cierre":
+				return Copy.t("tareas.accion.leer_lista_cierre")
+			"caja":
+				# Con el cierre abierto y sin una venta a medias, la caja se cuenta.
+				if en_cierre and not cierre.contar and j.mostrador.importe <= 0:
+					return Copy.t("lista.cierre.accion_contar")
 			"contenedor":
 				return Copy.t("tareas.accion.cerrar_tapa") if _tapa_abierta else Copy.t("tareas.accion.abrir_tapa")
 			"planilla":
@@ -986,6 +1299,8 @@ func accion(mano: RigidBody3D, blanco) -> String:
 		return Copy.t("tareas.accion.poner_bolsa_nueva")
 	if tengo == "balde" and id == "pileta" and not balde_agua:
 		return Copy.t("tareas.accion.llenar_balde")
+	if tengo == "balde" and id == "gotera":
+		return Copy.t("lista.tormenta.balde_dejar")
 	if tengo == "trapeador" and id == "balde":
 		return Copy.t("tareas.accion.mojar_trapeador") if balde_agua else Copy.t("tutorial.balde_vacio")
 	if mano == caja and huecos.has(id) and huecos[id].filas < cupos(id):
@@ -1128,6 +1443,11 @@ func ejecutar(mano: RigidBody3D, blanco):
 		match id:
 			"lista":
 				leer()
+			"lista_cierre":
+				leer_cierre()
+			"caja":
+				if en_cierre and not cierre.contar:
+					_contar_caja()
 			"contenedor":
 				_abrir(not _tapa_abierta)
 			"planilla":
@@ -1141,6 +1461,8 @@ func ejecutar(mano: RigidBody3D, blanco):
 	if tengo.begins_with("bolsa_") and id == "contenedor":
 		_abrir(true)
 		_tirar_bolsa(mano)
+	elif tengo == "balde" and id == "gotera":
+		_poner_balde(mano)
 	elif tengo == "balde" and id == "pileta":
 		if balde_agua:
 			return
@@ -1473,7 +1795,7 @@ func _susto(id: String):
 			_abrir(false)
 			aviso = Copy.t("tareas.susto.tapa")
 		"trapear0":
-			_parpadeo(j.edificio.luces_shop, 1.1)
+			j.corriente.parpadear("shop", 1.1)
 			s.play_fx("clic", Vector3(0, 3, 0))
 		"trapear1":
 			s.play_fx("bocina", Vector3(-30, 1.5, -22))
@@ -1496,24 +1818,6 @@ func _susto(id: String):
 				if revision == _revision:
 					j.hud.aviso(aviso, 3.2)
 		)
-
-
-func _parpadeo(luces: Array, segundos: float):
-	var energias := luces.map(func(l): return l.light_energy)
-	var t := create_tween()
-	for k in 5:
-		t.tween_callback(
-			func():
-				for l in luces:
-					l.light_energy = .05
-		)
-		t.tween_interval(segundos / 10.0 * (1.0 + .6 * (k % 2)))
-		t.tween_callback(
-			func():
-				for i in luces.size():
-					luces[i].light_energy = energias[i]
-		)
-		t.tween_interval(segundos / 12.0)
 
 
 func _faros_camioneta():

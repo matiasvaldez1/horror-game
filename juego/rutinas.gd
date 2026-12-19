@@ -7,22 +7,42 @@ extends Node3D
 const Copy = preload("res://copy.gd")
 const Personas = preload("res://personas.gd")
 const Charlas = preload("res://charlas.gd")
+const Tramos = preload("res://tramos.gd")
 const CACHO := "vec_borracho"
-## Dónde está Cacho en cada tramo. Fuera de la tabla duerme la mona y no se lo ve.
-const AGENDA := {
-	"manana": "plaza",
-	"pueblo": "plaza",
-	"regreso": "plaza",
-	"siesta": "plaza",
-	"turno": "garita",
-	"vial": "garita",
-	"cartel": "garita",
-	"relevo": "garita",
-	"familia": "club",
-	"matrimonio": "club",
-	"clio": "club",
-	"ruben": "club",
-}
+## Doña Irma (el actor vec_peaton): vive enfrente, en la casa del oeste, la de la tele (caserio.CASAS[0]).
+## Mientras el pueblo está despierto sale a la galería y cada tanto cruza la ruta hasta la punta del
+## playón, a ver por dónde anda Chiquito, y se vuelve. Igual los cinco días: cuando la tabla de tramos
+## dice que el pueblo duerme (o hay tormenta, niebla o no hay luz) está adentro, con la tele.
+const IRMA := "vec_peaton"
+const IRMA_CASA := Vector3(-56.1, 0., -36.3)
+## Por la huella hasta la tranquera de la estancia, la banquina, el cruce y la punta del playón.
+const IRMA_CRUCE := [
+	Vector3(-45., 0., -35.),
+	Vector3(-36., 0., -34.5),
+	Vector3(-26., 0., -34.9),
+	Vector3(-21.8, 0., -33.2),
+	Vector3(-21.6, 0., -30.4),
+	Vector3(-21., 0., -28.2),
+	Vector3(-19.2, 0., -18.3),
+	Vector3(-15., 0., -18.2),
+	Vector3(-14.5, 0., -15.4),
+]
+## El punto del cruce desde el que pisa el asfalto (a la ida) y al que llega del otro lado.
+const IRMA_BANQUINA := 5
+const IRMA_PLAYON := Vector3(-14.5, 0., -15.4)
+## El poste de la galería donde ata a Chiquito el viernes y el sábado (perro.atado).
+const IRMA_ATADERO := Vector3(-51.4, 0., -36.6)
+## Con estos aspectos de luz no sale.
+const IRMA_ADENTRO := ["tormenta", "niebla", "corte", "apagon", "noche_cerrada"]
+## Más lejos que esto no se la arma ni se la mueve.
+const VER_IRMA := 80.
+## Segundos en la galería entre un cruce y otro, y en la punta del playón.
+const IRMA_EN_CASA := Vector2(45., 80.)
+const IRMA_EN_PLAYON := 22.
+## Dónde está Cacho según el aspecto de luz del tramo (Tramos), igual los cinco días: a la tarde en la
+## plaza, al caer el sol en la garita y de noche en el club. Tarde, con niebla o sin luz, duerme la mona y
+## no se lo ve.
+const AGENDA_LUZ := {"tarde": "plaza", "atardecer": "garita", "tormenta": "garita", "noche": "club"}
 ## [dónde se para, hacia dónde mira]. La plaza, al lado del banco del abuelo; la garita, al reparo del
 ## lado de la estación; el club, junto a Tito.
 const LUGARES := {
@@ -39,14 +59,13 @@ const CERCA := 4.6
 const PASO := .2
 ## El controlador se apaga lejos del pueblo y de la garita (docs/Rendimiento.md, regla 4).
 const CENTRO := Vector3(56., 0., 45.)
-const RADIO := 105.
+const RADIO := 150.
 ## Timbre de cada uno en las charlas al paso.
 const VOCES := {
 	"vec_kiosquera": "mariana",
 	"vec_peaton": "mariana",
 	"vec_banco": "ruben",
 	"vec_tito": "ruben",
-	"feriante": "diego",
 	CACHO: "ruben",
 }
 var j
@@ -54,10 +73,21 @@ var d
 var fase_actual := ""
 var lugar := ""
 var cacho: Personas.Actor
-## Temas que cada uno sabe: [tema, pregunta, respuesta, requisito, nota de la libreta].
+## Dónde anda doña Irma: "" (adentro), "casa" (en la galería), "va", "playon" o "vuelve".
+var irma := ""
+## El día se la llevó (una charla en el shop, la ventanilla): la agenda no la toca hasta que la devuelva.
+var irma_ocupada := false
+var _irma_t := 20.
+## El día se llevó a Cacho (la ventanilla, el miércoles): la agenda no lo toca hasta que lo devuelva.
+var cacho_ocupado := false
+var _irma_manda := ""
+## Lo que el pueblo sabe y los corrillos llegan vacíos: los llena quien traiga el guion (el paquete del
+## elenco), antes o después de montar.
+## Temas que cada uno sabe: id de actor → [[tema, pregunta, respuesta, requisito, nota de la libreta], …].
 ## Requisito: "" o alternativas separadas por «|»: `oyo:<corrillo>`, `sabe:<id>:<tema>` o `dato:<clave>`.
 var temas := {}
-## Corrillos: quiénes, qué dicen ([quién, texto], quién es 0 o 1) y con qué cambian de tema.
+## Corrillos: {"id", "gente": [dos actores], "lineas": [[quién, texto], …] (quién es 0 o 1) y "corte": la
+## línea con que cambian de tema si Nico se arrima}.
 var corrillos := []
 ## El corrillo que está sonando ahora, la próxima línea y la espera hasta decirla.
 var activo := {}
@@ -73,167 +103,14 @@ var SALUDOS := {
 	"garita": func(): return Copy.t("cacho.saludo_garita"),
 	"club": func(): return Copy.t("cacho.saludo_club"),
 }
-## Lo que Nico anota en la libreta de lo que le contaron.
-var RUMORES := {
-	"cacho_chata": func(): return Copy.t("rumor.cacho_chata"),
-	"cacho_forastero": func(): return Copy.t("rumor.cacho_forastero"),
-	"anibal_auto": func(): return Copy.t("rumor.anibal_auto"),
-	"vecina_delia": func(): return Copy.t("rumor.vecina_delia"),
-	"mecanico_chata": func(): return Copy.t("rumor.mecanico_chata"),
-}
+## Lo que Nico anota en la libreta de lo que le contaron: nota → función que devuelve el texto.
+var RUMORES := {}
 
 
 func montar(juego):
 	j = juego
 	d = j.desvio
 	position = CENTRO
-	temas = {
-		CACHO:
-		[
-			["lobo", Copy.t("cacho.pregunta_lobo"), Copy.t("cacho.respuesta_lobo"), "", ""],
-			["chata", Copy.t("cacho.pregunta_chata"), Copy.t("cacho.respuesta_chata"), "", "cacho_chata"],
-			[
-				"forastero",
-				Copy.t("cacho.pregunta_forastero"),
-				Copy.t("cacho.respuesta_forastero"),
-				"sabe:vec_borracho:lobo|sabe:vec_borracho:chata",
-				"cacho_forastero"
-			],
-		],
-		"vec_kiosquera":
-		[
-			["vecina", Copy.t("elvira.pregunta_vecina"), Copy.t("elvira.respuesta_vecina"), "oyo:kiosco_vecina", ""],
-			["anibal", Copy.t("elvira.pregunta_anibal"), Copy.t("elvira.respuesta_anibal"), "oyo:kiosco_feria", ""],
-			[
-				"cacho",
-				Copy.t("elvira.pregunta_cacho"),
-				Copy.t("elvira.respuesta_cacho"),
-				"dato:vec_borracho|oyo:plaza",
-				""
-			],
-		],
-		"vec_mecanico":
-		[
-			[
-				"chata",
-				Copy.t("mecanico.pregunta_chata"),
-				Copy.t("mecanico.respuesta_chata"),
-				"dato:cabina",
-				"mecanico_chata"
-			],
-			[
-				"beto",
-				Copy.t("mecanico.pregunta_beto"),
-				Copy.t("mecanico.respuesta_beto"),
-				"sabe:vec_mecanico:chata",
-				""
-			],
-		],
-		"feriante":
-		[
-			["chata", Copy.t("feria.pregunta_chata"), Copy.t("feria.respuesta_chata"), "", ""],
-			[
-				"auto",
-				Copy.t("feria.pregunta_auto"),
-				Copy.t("feria.respuesta_auto"),
-				"sabe:feriante:chata",
-				"anibal_auto"
-			],
-		],
-		"vec_banco":
-		[
-			["chico", Copy.t("abuelo.pregunta_chico"), Copy.t("abuelo.respuesta_chico"), "dato:vec_banco", ""],
-			[
-				"cacho",
-				Copy.t("abuelo.pregunta_cacho"),
-				Copy.t("abuelo.respuesta_cacho"),
-				"oyo:plaza|dato:vec_borracho",
-				""
-			],
-		],
-		"vec_pibe":
-		[
-			[
-				"curioso",
-				Copy.t("nieto.pregunta_curioso"),
-				Copy.t("nieto.respuesta_curioso"),
-				"sabe:vec_banco:chico",
-				""
-			],
-			["lobo", Copy.t("nieto.pregunta_lobo"), Copy.t("nieto.respuesta_lobo"), "sabe:vec_borracho:lobo", ""],
-		],
-		"vec_peaton":
-		[
-			[
-				"delia",
-				Copy.t("vecina.pregunta_delia"),
-				Copy.t("vecina.respuesta_delia"),
-				"dato:vec_peaton",
-				"vecina_delia"
-			],
-			[
-				"llamadas",
-				Copy.t("vecina.pregunta_llamadas"),
-				Copy.t("vecina.respuesta_llamadas"),
-				"sabe:vec_peaton:delia",
-				""
-			],
-		],
-	}
-	corrillos = [
-		{
-			"id": "kiosco_feria",
-			"gente": ["vec_kiosquera", "feriante"],
-			"lineas":
-			[
-				[1, Copy.t("corrillo.anibal_trae_zapallo")],
-				[0, Copy.t("corrillo.elvira_reclama_precio")],
-				[1, Copy.t("corrillo.anibal_culpa_a_la_nafta")],
-				[0, Copy.t("corrillo.elvira_no_le_cree")],
-				[1, Copy.t("corrillo.anibal_rebaja")],
-			],
-			"corte": [1, Copy.t("corrillo.anibal_cambia_de_tema")],
-		},
-		{
-			"id": "kiosco_vecina",
-			"gente": ["vec_kiosquera", "vec_peaton"],
-			"lineas":
-			[
-				[1, Copy.t("corrillo.vecina_taller")],
-				[0, Copy.t("corrillo.elvira_dicen")],
-				[1, Copy.t("corrillo.vecina_rocio")],
-				[0, Copy.t("corrillo.elvira_defiende")],
-				[1, Copy.t("corrillo.vecina_buena_fuente")],
-			],
-			"corte": [1, Copy.t("corrillo.vecina_cambia_de_tema")],
-		},
-		{
-			"id": "plaza",
-			"gente": ["vec_banco", CACHO],
-			"lineas":
-			[
-				[1, Copy.t("corrillo.cacho_lobo")],
-				[0, Copy.t("corrillo.abuelo_perro")],
-				[1, Copy.t("corrillo.cacho_circo")],
-				[0, Copy.t("corrillo.abuelo_hospital")],
-				[1, Copy.t("corrillo.cacho_chata")],
-				[0, Copy.t("corrillo.abuelo_dormila")],
-			],
-			"corte": [0, Copy.t("corrillo.abuelo_cambia_de_tema")],
-		},
-		{
-			"id": "club",
-			"gente": ["vec_tito", CACHO],
-			"lineas":
-			[
-				[1, Copy.t("corrillo.cacho_escucha")],
-				[0, Copy.t("corrillo.tito_zorro")],
-				[1, Copy.t("corrillo.cacho_de_cerca")],
-				[0, Copy.t("corrillo.tito_damajuana")],
-			],
-			"corte": [0, Copy.t("corrillo.tito_cambia_de_tema")],
-		},
-	]
 	j.cercania.actor(self, RADIO, _al_cambiar)
 	fase("")
 
@@ -241,11 +118,17 @@ func montar(juego):
 ## La vida del pueblo cambia de tramo (lo llama desvio_vida.fase).
 func fase(id: String):
 	fase_actual = id
-	lugar = AGENDA.get(id, "")
+	lugar = AGENDA_LUZ.get(Tramos.rasgo(id, "luz"), "") if Tramos.existe(id) else ""
 	activo = {}
 	linea = 0
 	if cacho:
 		j.gente.ocultar(CACHO)
+	# Doña Irma arranca cada tramo en su galería (o adentro, si es hora). El día que la necesite la llama.
+	irma_ocupada = false
+	_irma_manda = ""
+	irma = ""
+	_irma_t = _azar.randf_range(12., 30.)
+	j.gente.ocultar(IRMA)
 	set_process(id != "")
 
 
@@ -254,6 +137,9 @@ func _al_cambiar(cerca: bool):
 		activo = {}
 		if cacho:
 			j.gente.ocultar(CACHO)
+		if not irma_ocupada:
+			irma = ""
+			j.gente.ocultar(IRMA)
 
 
 func _process(dt: float):
@@ -266,6 +152,7 @@ func _process(dt: float):
 	_t = 0.
 	var p: Vector3 = j.nico.position
 	_agenda(paso, p)
+	_irma(paso, p)
 	if j.ui.modo != "" or j.lectura != "":
 		return
 	_corrillo(paso, p)
@@ -280,6 +167,8 @@ func donde() -> Vector3:
 
 
 func _agenda(dt: float, p: Vector3):
+	if cacho_ocupado:
+		return
 	if lugar == "":
 		if cacho and cacho.raiz.visible:
 			j.gente.ocultar(CACHO)
@@ -320,6 +209,120 @@ func _armar():
 	vino.position = Vector3(.01, -.1, .03)
 
 
+## Arma a Cacho durante la carga, oculto, para el día que lo trae a la estación: nada se arma en pleno juego.
+func preparar_cacho():
+	if not cacho:
+		_armar()
+		j.gente.ocultar(CACHO)
+
+
+## El día se lleva a Cacho (true) o lo devuelve a su agenda (false). Ocupado, acá no se lo toca.
+func ocupar_cacho(valor: bool):
+	cacho_ocupado = valor
+	if not valor and cacho:
+		j.gente.ocultar(CACHO)
+
+
+# --- Doña Irma ------------------------------------------------------------------
+
+
+## El pueblo está despierto y se puede andar por afuera: doña Irma sale.
+func irma_sale() -> bool:
+	if not Tramos.existe(fase_actual) or Tramos.rasgo(fase_actual, "dormido"):
+		return false
+	return Tramos.rasgo(fase_actual, "luz") not in IRMA_ADENTRO
+
+
+## El día la manda: "playon" (cruza y se queda en la punta del playón), "casa" (vuelve y se queda en la
+## galería) o "" (sigue con su agenda). No la teletransporta: camina desde donde esté.
+func irma_a(sitio: String):
+	_irma_manda = sitio
+	_irma_t = 0.
+
+
+## El día se la lleva (true) o la devuelve a su agenda (false). Ocupada, acá no se la toca.
+func ocupar_irma(valor: bool):
+	irma_ocupada = valor
+	if not valor:
+		irma = ""
+		_irma_t = 0.
+
+
+func _irma(dt: float, p: Vector3):
+	if irma_ocupada:
+		return
+	var a = j.gente._actores.get(IRMA)
+	if a == null:
+		return
+	if not irma_sale() and _irma_manda == "":
+		if irma != "":
+			irma = ""
+			j.gente.ocultar(IRMA)
+		return
+	var donde: Vector3 = a.raiz.position if irma != "" else IRMA_CASA
+	var lejos := p.distance_to(donde)
+	if lejos > VER_IRMA + 8.:
+		# Nadie la ve: vuelve a su galería sin caminar.
+		if irma != "":
+			irma = ""
+			j.gente.ocultar(IRMA)
+		return
+	if irma == "":
+		if lejos > VER_IRMA:
+			return
+		irma = "casa"
+		j.gente.ubicar(IRMA, IRMA_CASA, 0.)
+		j.gente.reposo(IRMA, "peso")
+	if j.ui.modo != "" or not a.camino.is_empty():
+		return
+	match irma:
+		"casa":
+			_irma_t -= dt
+			if _irma_manda == "playon" or (_irma_manda == "" and _irma_t <= 0.):
+				irma = "va"
+				j.gente.andar(IRMA, IRMA_CRUCE.slice(0, IRMA_BANQUINA + 1), 1., PI * .5)
+		"va":
+			# En la banquina mira antes de pisar el asfalto: con algo viniendo, espera.
+			if a.raiz.position.distance_to(IRMA_CRUCE[IRMA_BANQUINA]) < .4:
+				if _viene_algo(a.raiz.position.x):
+					return
+				var rumbo: Vector3 = Vector3(-6.3, 0., -12.3) - IRMA_PLAYON
+				j.gente.andar(IRMA, IRMA_CRUCE.slice(IRMA_BANQUINA + 1), 1., atan2(rumbo.x, rumbo.z))
+			else:
+				irma = "playon"
+				_irma_t = IRMA_EN_PLAYON
+				j.gente.gesto(IRMA, "buscar_adentro")
+		"playon":
+			_irma_t -= dt
+			if _irma_manda == "casa" or (_irma_manda == "" and _irma_t <= 0.):
+				irma = "vuelve"
+				var orilla: Array = IRMA_CRUCE.slice(IRMA_BANQUINA + 1, IRMA_CRUCE.size() - 1)
+				orilla.reverse()
+				j.gente.andar(IRMA, orilla, 1., PI)
+		"vuelve":
+			# Otra vez en la banquina, del lado de la estación: mira y cruza.
+			if a.raiz.position.distance_to(IRMA_CRUCE[IRMA_BANQUINA + 1]) < .4:
+				if _viene_algo(a.raiz.position.x):
+					return
+				var vuelta: Array = IRMA_CRUCE.slice(0, IRMA_BANQUINA + 1)
+				vuelta.reverse()
+				vuelta.append(IRMA_CASA)
+				j.gente.andar(IRMA, vuelta, 1., 0.)
+			else:
+				irma = "casa"
+				_irma_t = _azar.randf_range(IRMA_EN_CASA.x, IRMA_EN_CASA.y)
+				j.gente.reposo(IRMA, "peso")
+
+
+## Un camión cerca de donde va a cruzar, o el auto de un cliente maniobrando.
+func _viene_algo(x: float) -> bool:
+	if j.playa.moviendo:
+		return true
+	# El camión va hacia el este: mientras no la haya pasado, no cruza.
+	var camion = j.sonido.get("_truck")
+	return camion != null and camion.playing and camion.global_position.x < x + 25.
+
+
 # --- Corrillos ----------------------------------------------------------------
 
 
@@ -329,17 +332,8 @@ func presente(id: String) -> bool:
 	match id:
 		"vec_kiosquera":
 			return j.vecinos._elvira.raiz.visible and not j.vecinos.pueblo.noche
-		"feriante":
-			var f = d.feria
-			return f != null and f.andando and f.chata.visible and f.parada == 2 and f.espera > 0.
-		"vec_peaton":
-			var a = calle.peaton
-			return (
-				a.raiz.visible
-				and calle._vecina == 3
-				and calle.descanso > 0.
-				and a.raiz.position.distance_to(calle.RECADO[2]) < .6
-			)
+		IRMA:
+			return irma == "playon" and calle.peaton.raiz.visible and not irma_ocupada
 		"vec_banco":
 			return (
 				calle.banco.raiz.visible
@@ -354,8 +348,6 @@ func presente(id: String) -> bool:
 
 
 func _pos(id: String) -> Vector3:
-	if id == "feriante":
-		return d.feria.chata.get_node("Conductor").global_position
 	return j.gente._actores[id].raiz.position
 
 
@@ -405,18 +397,16 @@ func _corrillo(dt: float, p: Vector3):
 	linea += 1
 
 
-## Mientras charlan, el verdulero no arranca y la vecina no sigue con el mandado.
+## Mientras charlan, doña Irma no se vuelve a su casa.
 func _sostener(c: Dictionary):
-	if "feriante" in c.gente:
-		d.feria.espera = maxf(d.feria.espera, 1.5)
-	if "vec_peaton" in c.gente:
-		d.vida.calle.descanso = maxf(d.vida.calle.descanso, 1.5)
+	if IRMA in c.gente and irma == "playon":
+		_irma_t = maxf(_irma_t, 1.5)
 
 
 func _mirarse(c: Dictionary):
 	for i in 2:
 		var id: String = c.gente[i]
-		if id in ["feriante", "vec_kiosquera", "vec_banco"]:
+		if id in ["vec_kiosquera", "vec_banco"]:
 			continue
 		var hacia: Vector3 = _pos(c.gente[1 - i]) - _pos(id)
 		j.gente._actores[id].rumbo = atan2(hacia.x, hacia.z)
@@ -435,7 +425,7 @@ func _decir(id: String, texto: String, a_nico: bool) -> float:
 	var dicho := Copy.t("corrillo.dicho", {"quien": nombre(id), "linea": texto})
 	j.hud.aviso(dicho, 2.4, 0)
 	j.sonido.voz(VOCES.get(id, "ruben"))
-	if j.gente._actores.has(id) and id != "feriante":
+	if j.gente._actores.has(id):
 		j.gente.murmurar(id, texto)
 		if a_nico:
 			var hacia: Vector3 = j.nico.position - _pos(id)
@@ -451,10 +441,8 @@ func nombre(id: String) -> String:
 	match id:
 		"vec_kiosquera":
 			return Copy.t("vecinos.elvira")
-		"feriante":
-			return Copy.t("feria.nombre")
-		"vec_peaton":
-			return Copy.t("vecina.nombre")
+		IRMA:
+			return Copy.t("fondo.irma.nombre")
 		"vec_banco":
 			return Copy.t("abuelo.nombre")
 		"vec_tito":
@@ -540,13 +528,11 @@ func hablar(id: String) -> bool:
 			saludo = Copy.t("elvira.saludo_charla")
 		"vec_mecanico":
 			saludo = Copy.t("mecanico.saludo_charla")
-		"feriante":
-			saludo = Copy.t("feria.saludo_charla")
 	var opciones := []
 	for i in _ofrecidos[id]:
 		opciones.append(temas[id][i][1])
 	opciones.append(Copy.t("conversacion.chau"))
-	j.historia.hablar("d/rutina_" + id, nombre(id), saludo, opciones, "" if id == "feriante" else id)
+	j.historia.hablar("d/rutina_" + id, nombre(id), saludo, opciones, id)
 	return true
 
 
@@ -570,14 +556,12 @@ func elegir(id: String, i: int):
 	var tema: Array = temas[id][n]
 	d.datos["rutina_" + id] = int(d.datos.get("rutina_" + id, 0)) | (1 << n)
 	if tema[4] != "":
-		d.datos["nota_" + tema[4]] = d.HORAS.get(d.fase, "*")
+		d.datos["nota_" + tema[4]] = j.hud.reloj.text
 		# Lo importante también queda en Conversaciones, con el nombre de quien lo dijo.
 		Charlas.agregar(d, "rumor." + tema[4], nombre(id))
 	d.guardar()
 	_ofrecidos.erase(id)
-	j.historia.hablar(
-		"d/rutina_fin", nombre(id), tema[2], [Copy.t("conversacion.seguir")], "" if id == "feriante" else id
-	)
+	j.historia.hablar("d/rutina_fin", nombre(id), tema[2], [Copy.t("conversacion.seguir")], id)
 
 
 ## Respuesta a una charla propia (desvio.responder la manda acá).

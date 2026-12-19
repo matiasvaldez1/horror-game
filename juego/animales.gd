@@ -10,7 +10,7 @@ extends Node3D
 ##   vacas_mirar(punto, segundos := 40.0) -> int
 ##       Todas las vacas dejan de comer, se dan vuelta y miran el mismo punto del campo, calladas, hasta que
 ##       pasan los segundos o se llama a vacas_soltar(). Pensado para la tormenta: un relámpago y están todas
-##       mirando para el mismo lado, donde no hay nada (o donde está Beto). Devuelve cuántas miran.
+##       mirando para el mismo lado, donde no hay nada. Devuelve cuántas miran.
 ##   vacas_soltar()                       Vuelven a lo suyo.
 ##   vacas_miran() -> bool                Si están mirando.
 ##   presencia(punto, segundos := 6.0)    Alguien que no se ve: Chiquito mira y gruñe bajito, los caballos levantan
@@ -26,7 +26,7 @@ extends Node3D
 ##
 ## Solos: los truenos espantan a los caballos y cacarean las gallinas; con tormenta las vacas se amontonan con
 ## la cola al viento; de noche las vacas se echan, las gallinas se guardan y los conejos cruzan más seguido. Los
-## aullidos, los cimarrones, el zorro y la rama del campo sonoro también los oyen (y Chiquito con ellos).
+## cimarrones, el zorro y la rama del campo sonoro también los oyen (y Chiquito con ellos).
 const Copy = preload("res://copy.gd")
 const Cercania = preload("res://cercania.gd")
 
@@ -452,10 +452,10 @@ func _escuchar() -> void:
 		if nuevos > 0 and not campo.sonados.is_empty():
 			var ultimo: Array = campo.sonados[-1]
 			var tipo: String = ultimo[0]
-			if tipo in ["aullido", "cimarrones", "zorro", "rama", "remate", "silbido"]:
+			if tipo in ["cimarrones", "zorro", "rama", "remate", "silbido"]:
 				var donde := _donde_suena(campo, ultimo[1])
 				if donde != Vector3.INF:
-					oir(donde, tipo in ["aullido", "cimarrones"])
+					oir(donde, tipo == "cimarrones")
 
 
 func _donde_suena(campo, clip: String) -> Vector3:

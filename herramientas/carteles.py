@@ -1375,9 +1375,9 @@ cartel("pintada_aguante", 1.4, 0.32, "pared_pintada", textos=["afueras.cartel.ag
        sombra=None, desgaste=0.5, px=400, **AFUERAS)
 cartel("pintada_sergio", 0.8, 0.26, "pared_pintada", textos=["afueras.cartel.sergio_89"], nombre="mano", tinta="#2b4f8a",
        sombra=None, desgaste=0.75, px=420, **AFUERAS)
-cartel("pintada_vero", 0.6, 0.34, "pared_pintada", textos=["afueras.cartel.vero_lucas"], nombre="mano_fina", tinta="#4a4640",
+cartel("pintada_pareja", 0.6, 0.34, "pared_pintada", textos=["afueras.cartel.pareja_2004"], nombre="mano_fina", tinta="#4a4640",
        sombra=None, desgaste=0.6, px=420, **AFUERAS)
-cartel("pintada_chiquito", 1.0, 0.22, "pared_pintada", textos=["afueras.cartel.chiquito_volve"], nombre="mano", tinta="#55504a",
+cartel("pintada_la_t", 1.0, 0.22, "pared_pintada", textos=["afueras.cartel.la_t"], nombre="mano", tinta="#55504a",
        sombra=None, desgaste=0.35, px=420, **AFUERAS)
 cartel("horario_veloz", 0.32, 0.42, "papel", textos=["afueras.cartel.veloz", "afueras.cartel.veloz_horario"], fondo="#e4dcc4",
        dibujo=_horario, desgaste=0.6, px=700, cinta=[(0.15, 0.02), (0.85, 0.02)], **AFUERAS)
