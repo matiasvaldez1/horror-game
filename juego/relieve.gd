@@ -1,6 +1,8 @@
 extends Node3D
 ## El relieve de la 4.1 (docs/diseno/RELIEVE-4.1.md): la estación al pie de la sierra. Acá está la FORMA
-## del paisaje, que es definitiva; lo plantado sigue en volúmenes y lo visten los paquetes que vienen.
+## del paisaje: la altura, los paños, los límites y dónde va lo plantado. Lo visten relieve_plantas.gd (la
+## vegetación por especie), arroyo.gd (el agua, el lecho y lo que suena) y paseos.gd (el portillo, las
+## huellas, el banco del mirador y los hallazgos).
 ## Todo lo que hoy se pisa o se recorre sigue exactamente llano (LLANO). El relieve nace afuera:
 ##   enfrente, detrás del alambrado del campo, una lomada cercana y baja, un portezuelo que deja ver la
 ##     sierra, el cerro del Puesto (el que sobresale) y la loma del este; ninguno tiene cuerpo;
@@ -25,7 +27,9 @@ extends Node3D
 ##                  y techo(x, z) dicen dónde no (las visuales, la cuña de la fuga, el pasillo del auto gris,
 ##                  el cruce de doña Irma, las huellas y el agua); pelado(x, z), dónde el monte viejo no sube.
 ##   La piedra      PIEDRAS: los afloramientos, que van en la misma malla del terreno.
-## Con `-- --sin-relieve` vale cero en todos lados y el mundo queda como en la 4.0.3.
+## Con `-- --sin-relieve` (o TN_SIN_RELIEVE=1) vale cero en todos lados y el mundo queda como en la 4.0.3:
+## tampoco se arman las plantas, el arroyo, los paseos ni la vida del playón (estacion_vida.gd), y el cielo
+## pinta la sierra de antes (desvio_luz.gd).
 ## Convención: X crece al este, Z crece al sur (el norte es -Z), alturas en metros sobre el piso de hoy.
 
 ## Lo llano: ahí la altura es exactamente cero. La ruta de punta a punta, el campo de enfrente (en tres
@@ -829,22 +833,18 @@ const SUR_OCULTA := 24.0
 const SUR_MUESTRA := 20.0
 ## La malla va cinco centímetros debajo de la altura: al ras del piso físico de afueras.
 const HUNDIDO := .05
-## Los tonos de la maqueta: pasto de la falda (más claro y más dorado que el pastizal), piedra, tierra
-## pisada, lecho, canto rodado. Lo plantado va en un verde gris, para que se lea como monte y no como arena.
+## Los tonos del terreno: pasto de la falda (más claro y más dorado que el pastizal), piedra, tierra pisada
+## y canto rodado. Los del lecho y del agua son de arroyo.gd; los de lo plantado, de relieve_plantas.gd.
 const PASTO := Color(.36, .39, .22)
 const PASTO_SECO := Color(.46, .43, .26)
 const PIEDRA := Color(.52, .5, .46)
 const HUELLA := Color(.56, .48, .36)
-const LECHO := Color(.27, .31, .3)
 const RODADOS := Color(.6, .58, .51)
 ## Por cuánto se multiplica el color de lo que ya estaba plantado enfrente (verdor()).
 const VERDOR := Color(1.6, 1.9, 1.25)
 const MURO := "#7a776f"
-const HORMIGON := "#c9c6ba"
 const PALO := "#4f4c47"
 const HILO := "#6f7070"
-const AGUA := Color("#4c7486")
-const CIELO_AGUA := Color("#a9c0cf")
 ## Ancho de cada silueta por metro de alto: (de, a). La especie de cada una la pone relieve_plantas.gd.
 const ANCHOS := {
 	"paraiso": Vector2(.78, .92),
@@ -873,7 +873,6 @@ var metros := {"pirca": 0.0, "alambrado": 0.0, "agua": 0.0}
 var paños := {}
 var triangulos := 0
 var _grillas := {}
-var _plantas := {}
 var _troncos: Array = []
 var _mallas_plantas: Array[MultiMeshInstance3D] = []
 var _sector_bajo: Node3D
@@ -1770,22 +1769,20 @@ func tapa(p: Vector2, alto: float, radio: float) -> String:
 	return ""
 
 
-## Planta uno: lo anota para su MultiMesh. Devuelve falso si cae donde no debe.
+## Planta uno: lo anota en `plantados`, de donde lo arma relieve_plantas.gd. Devuelve falso si cae donde
+## no debe.
 func _planta(fila: Dictionary, p: Vector2, alto: float, ancho: float) -> bool:
 	if vedado(p, alto, ancho * .5) != "" or tapa(p, alto, ancho * .5) != "":
 		return false
 	for e: Rect2 in af._evitar:
 		if e.grow(.5).has_point(p) and fila.zona == "enfrente":
 			return false
-	var clave: String = fila.zona + "/" + fila.silueta
-	if not _plantas.has(clave):
-		_plantas[clave] = []
 	var y := suelo(p.x, p.y) - .1
-	var base := Basis(Vector3.UP, azar.randf() * TAU).scaled(Vector3(ancho, alto, ancho))
-	var tono := azar.randf_range(.88, 1.1)
-	_plantas[clave].append(
-		[Transform3D(base, Vector3(p.x, y, p.y)), Color(tono, tono, tono * azar.randf_range(.9, 1.0))]
-	)
+	# Los tres dados que tiraba el volumen de la maqueta (el giro y los dos del tono): se siguen tirando
+	# para que lo que viene después (los manchones que siguen, las pircas) caiga donde caía.
+	azar.randf()
+	azar.randf_range(.88, 1.1)
+	azar.randf_range(.9, 1.0)
 	plantados.append([Vector3(p.x, y, p.y), alto, ancho * .5, fila.silueta, fila.zona, fila.id])
 	if fila.get("solido", false):
 		_troncos.append([Vector3(p.x, y, p.y), ancho * .08])

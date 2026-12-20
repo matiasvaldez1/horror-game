@@ -108,6 +108,14 @@ func probar():
 		ver(j.afueras.dentro(Vector3(66, 0, -62)), "y el potrero del cerro es campo, como antes")
 		ver(Relieve.hilos(-18.0).size() == 1, "y el alambrado del playón no tiene portillo")
 		ver(not Relieve.pelado(-46, -86.5), "ni se pela el monte viejo")
+		# Tampoco lo que se armó encima: los paseos, la vida del playón y el telón de la sierra.
+		ver(j.afueras.paseos == null, "ni los paseos")
+		ver(not j.verde.activo and j.verde.piezas.is_empty(), "ni la vida del playón")
+		ver(
+			get_nodes_in_group("interactivos").all(func(a): return not str(a.get_meta("id", "")).begins_with("pa_")),
+			"ni una zona de uso de los paseos"
+		)
+		ver(j.desvio.luz._mat.get_shader_parameter("paisaje") == 0.0, "y el cielo pinta la sierra de la 4.0.3")
 		d.detener()
 		await j.apagar_audio_de_prueba()
 		borrar_temporales()
@@ -115,6 +123,8 @@ func probar():
 		quit(1 if fallos else 0)
 		return
 	ver(r != null, "el relieve está armado")
+	ver(j.desvio.luz._mat.get_shader_parameter("paisaje") == 1.0, "el cielo pinta el telón de la 4.1")
+	ver(r.arroyo != null and r.plantas != null and j.afueras.paseos != null, "con su arroyo, lo plantado y los paseos")
 	if r == null:
 		quit(1)
 		return

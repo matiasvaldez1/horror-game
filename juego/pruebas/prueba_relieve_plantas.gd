@@ -4,11 +4,13 @@ extends "res://pruebas/arnes.gd"
 ## solo material, ninguna luz, sombra sólo de las mallas que no se ven, un tope de triángulos y de cartas);
 ## las cartas ralean con el perfil y dejan de dibujarse lejos; nada crece en el fondo de la persecución, en
 ## el pasillo del auto gris ni en el cruce de doña Irma, ni asoma en la cuña de la fuga, ni pasa la regla
-## de la vidriera; el viento del clima llega al sombreador; y lo que reverdece de lo que ya estaba (el
+## de la vidriera, ni brota adentro de un asiento, de un hallazgo de los paseos o de una piedra del arroyo;
+## el viento del clima llega al sombreador; y lo que reverdece de lo que ya estaba (el
 ## pasto y el monte de enfrente, los álamos de enfrente y del lomo) no toca lo que rodea al fondo.
 const Relieve = preload("res://relieve.gd")
 const Plantas = preload("res://relieve_plantas.gd")
 const Rutinas = preload("res://rutinas.gd")
+const Paseos = preload("res://paseos.gd")
 const ARBOLES := ["espinillo", "tala", "molle", "algarrobo", "chanar", "sauce", "alamo", "paraiso", "eucalipto"]
 const BAJAS := ["pajonal", "pasto alto", "cortadera", "cardo", "junco", "chilca", "yuyo en flor", "piedra"]
 
@@ -112,7 +114,17 @@ func probar():
 	# 4. Dónde no: el fondo, el pasillo del auto gris, el cruce de Irma, la cuña de la fuga y la vidriera.
 	var fondo := Relieve.LLANO[3].position.y
 	var ojo := Vector3(-.16, 1.6, 3.72)
-	var malas := {"fondo": 0, "pasillo": 0, "cruce": 0, "fuga": 0, "vidriera": 0}
+	var malas := {"fondo": 0, "pasillo": 0, "cruce": 0, "fuga": 0, "vidriera": 0, "claro": 0}
+	# Lo de los otros: los asientos y los hallazgos de los paseos, y las piedras grandes del arroyo.
+	var claros := []
+	if Paseos.pedidos():
+		for id in Paseos.ASIENTOS:
+			claros.append([Paseos.ASIENTOS[id][0], .9])
+		for id in ["mojon", "bebedero", "arado"]:
+			claros.append([Paseos.SITIOS[id], .5])
+	for roca in r.arroyo.rocas:
+		if maxf(roca[1].x, roca[1].z) > 1.0:
+			claros.append([Vector2(roca[0].x, roca[0].z), maxf(roca[1].x, roca[1].z) * .4])
 	for n in p.mallas:
 		var mm: MultiMesh = n.multimesh
 		for i in mm.instance_count:
@@ -127,6 +139,8 @@ func probar():
 				malas.pasillo += 1
 			if Relieve.CRUCE_IRMA.has_point(q):
 				malas.cruce += 1
+			if plantada and claros.any(func(c): return q.distance_to(c[0]) < c[1]):
+				malas.claro += 1
 			if punta > Relieve.techo_fuga(q.x, q.y) + .05:
 				malas.fuga += 1
 			var hacia := Vector2(q.x - ojo.x, q.y - ojo.z)
@@ -134,7 +148,7 @@ func probar():
 			if rumbo > -16.0 and rumbo < 34.0 and hacia.length() > 30.0:
 				if rad_to_deg(atan((punta - ojo.y) / hacia.length())) > 2.9:
 					malas.vidriera += 1
-	print("  cartas donde no deben: ", malas)
+	print("  cartas donde no deben: ", malas, " · matas que no brotaron por caer en un claro: ", p.despejadas)
 	for motivo in malas:
 		ver(malas[motivo] == 0, "ninguna carta en «%s» (%d)" % [motivo, malas[motivo]])
 	for n in p.solidas + p.sombras:

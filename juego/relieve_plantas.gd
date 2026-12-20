@@ -21,6 +21,7 @@ extends Node3D
 ##   El perfil  densidad(f) ralea las cartas (primero las que sobran) con la densidad de pasto del perfil.
 ## Nada de esto existe con `-- --sin-relieve`.
 const Relieve = preload("res://relieve.gd")
+const Paseos = preload("res://paseos.gd")
 
 ## Los dibujos del atlas (cuatro por fila, tres filas, 64 x 64 cada uno).
 enum { LISO, FRONDA, ESPINILLO, SAUCE, ALAMO, PARAISO, EUCALIPTO, PASTO, CORTADERA, CARDO, FLORES, JUNCO }
@@ -235,6 +236,11 @@ var _cartas := {}
 var _restos := {}
 var _viento := Vector2(INF, INF)
 var _paseos: Array = []
+## Donde no brota una mata porque ahí hay algo de otro: los asientos, los hallazgos y la pirca vieja de
+## los paseos (paseos.gd) y las piedras del arroyo (arroyo.gd). Cada fila, [centro (x, z), radio].
+var _claros: Array = []
+## Cuántas matas quedaron sin brotar por caer en un claro.
+var despejadas := 0
 var _ruido := FastNoiseLite.new()
 
 
@@ -293,6 +299,7 @@ func montar(relieve) -> void:
 		Relieve.VUELTA,
 		Relieve.ENFRENTE
 	]
+	_despejar()
 	_materiales()
 	_plantar_mas()
 	for planta in r.plantados:
@@ -778,14 +785,48 @@ func _hojas(
 		_carta(esp.carta, flor, p, forma, base, _tono(esp.hojas, .13), flex, false, [0.0, .3, .7][i % 3])
 
 
-## Una mata de cartas cruzadas, plantada en `pie`.
+## Una mata de cartas cruzadas, plantada en `pie`. En un claro no brota, pero tira los mismos dados: lo que
+## se siembra después cae donde caía.
 func _mata(
 	dibujo: int, flor: int, pie: Vector3, tam: Vector2, color: Color, flex: float, resto: float, planos := 2
 ) -> void:
 	var giro := azar.randf() * TAU
+	var brota := not _en_claro(Vector2(pie.x, pie.z), tam.x * .5)
+	if not brota:
+		despejadas += 1
 	for k in planos:
 		var base := Basis(Vector3.UP, giro + k * PI / planos + azar.randf_range(-.2, .2))
-		_carta(dibujo, flor, pie, tam, base, color * (1.0 if k == 0 else .93), flex, true, resto)
+		if brota:
+			_carta(dibujo, flor, pie, tam, base, color * (1.0 if k == 0 else .93), flex, true, resto)
+		else:
+			azar.randf()
+
+
+## Los claros: lo que pusieron los paseos y el arroyo. Los paseos se arman después de lo plantado, así que
+## se leen de sus tablas; las piedras del arroyo ya están.
+func _despejar() -> void:
+	if Paseos.pedidos():
+		for id in Paseos.ASIENTOS:
+			_claros.append([Paseos.ASIENTOS[id][0], 1.25])
+		for id in Paseos.SITIOS:
+			_claros.append([Paseos.SITIOS[id], 1.5 if id in ["bebedero", "arado"] else .7])
+		for tramo in Paseos.PIRCA:
+			var a: Vector2 = tramo[0]
+			var b: Vector2 = tramo[1]
+			for k in ceili(a.distance_to(b) / .6) + 1:
+				_claros.append([a.lerp(b, k / float(ceili(a.distance_to(b) / .6))), .55])
+	if r.arroyo:
+		for roca in r.arroyo.rocas:
+			var tam: Vector3 = roca[1]
+			_claros.append([Vector2(roca[0].x, roca[0].z), maxf(tam.x, tam.z) * .5])
+
+
+## La mata de medio ancho `medio` plantada en `q` pisa un claro.
+func _en_claro(q: Vector2, medio: float) -> bool:
+	for claro in _claros:
+		if q.distance_to(claro[0]) < claro[1] + medio * .5:
+			return true
+	return false
 
 
 # --- Las especies ---

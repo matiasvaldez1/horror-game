@@ -12,13 +12,15 @@ extends Node3D
 ## un MultiMesh por sector. Sin luces. Ninguna malla queda al alcance del foco de la caja. Nada cuelga de las raíces que funde turno._fundir_quietos(): las piezas ya nacen
 ## juntas. Medido: entre 10 y 22 llamadas de dibujo más por vista en Alta (docs/auditorias/4.1).
 ##
-##   montar(juego)        arma todo (con `-- --sin-vida` o TN_SIN_VIDA=1 no arma nada: el playón de antes)
+##   montar(juego)        arma todo (con `-- --sin-vida` o TN_SIN_VIDA=1 no arma nada: el playón de antes;
+##                        con `-- --sin-relieve` tampoco: es el mundo entero de la 4.0.3)
 ##   accion(id)           el bebedero y la manguera (el banco y el sillón son asientos de descanso.gd)
 ##   calidad(fila)        menos cartas y menos alcance en los perfiles bajos (turno.aplicar_calidad)
 ##   piezas, puntos()     qué ocupa cada cosa, para pruebas/prueba_estacion_vida.gd
 const Copy = preload("res://copy.gd")
 const Titulo = preload("res://titulo.gd")
 const PlanoFinal = preload("res://plano_final.gd")
+const Relieve = preload("res://relieve.gd")
 
 # --- Dónde va cada cosa. X crece al este, Z al sur; el norte (la ruta) es -Z. ---
 ## El patio del este: entre el baño, el auto de Nico y el alambrado.
@@ -152,7 +154,8 @@ func montar(juego) -> void:
 	j = juego
 	g = j.g
 	name = "Verde"
-	activo = not ("--sin-vida" in OS.get_cmdline_user_args() or OS.has_environment("TN_SIN_VIDA"))
+	# Sin relieve tampoco: `--sin-relieve` deja el mundo entero de la 4.0.3, para comparar.
+	activo = (Relieve.activo and not ("--sin-vida" in OS.get_cmdline_user_args() or OS.has_environment("TN_SIN_VIDA")))
 	# Los contenedores entran al árbol siempre (vacíos, si está apagada): un nodo suelto se pierde al salir.
 	cuerpo.name = "vida_cuerpos"
 	add_child(cuerpo)

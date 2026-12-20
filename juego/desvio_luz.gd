@@ -8,6 +8,7 @@ extends Node
 ## (un uniforme del sombreador: no hay ninguna luz detrás). No usa otra cámara.
 
 const Tramos = preload("res://tramos.gd")
+const Relieve = preload("res://relieve.gd")
 ## Los ocho aspectos. Nadie nombra horas: cada tramo pide su aspecto por la tabla (Tramos, columna «luz»).
 ## Columnas: cénit, horizonte, ambiente, sol, energía ambiente, energía solar, altura, azimut, nubosidad,
 ## lluvia, suelo mojado, luces del pueblo y niebla (por cuánto se multiplica la densidad de siempre).
@@ -54,6 +55,8 @@ uniform float rayo;
 // del cielo y nada más: no hay luz, no alumbran el suelo y no proyectan.
 uniform float luna;
 uniform float destello;
+// El telón de la 4.1 (1) o la sierra de la 4.0.3 (0, con --sin-relieve): para comparar un mundo con el otro.
+uniform float paisaje = 1.0;
 
 void sky() {
 	float altura = max(EYEDIR.y, 0.0);
@@ -86,9 +89,12 @@ void sky() {
 	float rumbo = atan(EYEDIR.x, -EYEDIR.z);
 	float tramo = smoothstep(-1.85, -1.45, rumbo) * (1.0 - smoothstep(.1, .55, rumbo));
 	float macizo = exp(-pow((rumbo + 1.31) / .27, 2.0)) * (1.0 - .6 * exp(-pow((rumbo + 1.45) / .15, 2.0)));
-	float cresta = tramo * (mix(.8, 1.9, macizo) * (.03 + .05 * smoothstep(.3, .78, texture(ruido, vec2(rumbo * .42, .31)).r)
-		+ .012 * texture(ruido, vec2(rumbo * 3.1, .67)).r) + .1 * macizo * macizo);
-	float lejana = tramo * mix(1.0, 1.7, macizo) * (.042 + .04 * smoothstep(.35, .8, texture(ruido, vec2(rumbo * .7 + .43, .83)).r));
+	float filo = .03 + .05 * smoothstep(.3, .78, texture(ruido, vec2(rumbo * .42, .31)).r)
+		+ .012 * texture(ruido, vec2(rumbo * 3.1, .67)).r;
+	float cresta = tramo * mix(mix(1.35, .75, smoothstep(-1.5, .3, rumbo)) * filo,
+		mix(.8, 1.9, macizo) * filo + .1 * macizo * macizo, paisaje);
+	float lejana = tramo * mix(1.0, mix(1.0, 1.7, macizo), paisaje)
+		* (.042 + .04 * smoothstep(.35, .8, texture(ruido, vec2(rumbo * .7 + .43, .83)).r));
 	float al_pie = smoothstep(-2.25, -1.75, rumbo) * (1.0 - smoothstep(.55, 1.15, rumbo));
 	float lomadas = al_pie * (.011 + .02 * smoothstep(.3, .75, texture(ruido, vec2(rumbo * 1.3 + .2, .12)).r));
 	vec3 roca = mix(horizonte, cenit, .55) * vec3(.6, .68, .84) * (1.0 - .5 * pow(cerca, 3.0));
@@ -96,9 +102,10 @@ void sky() {
 	float veta = texture(ruido, vec2(rumbo * 5.3, EYEDIR.y * 9.0 + .4)).r;
 	vec3 sierra = roca * mix(.88, 1.1, veta);
 	sierra = mix(mix(sierra, horizonte, .3), sierra, smoothstep(0.0, .7, EYEDIR.y / max(cresta, .001)));
+	sierra = mix(roca, sierra, paisaje);
 	float atras = 1.0 - smoothstep(lejana - .002, lejana + .0006, EYEDIR.y);
 	float frente = 1.0 - smoothstep(cresta - .0016, cresta + .0006, EYEDIR.y);
-	float pie = 1.0 - smoothstep(lomadas - .0012, lomadas + .0005, EYEDIR.y);
+	float pie = (1.0 - smoothstep(lomadas - .0012, lomadas + .0005, EYEDIR.y)) * paisaje;
 	float arriba = step(-.004, EYEDIR.y);
 	cielo = mix(cielo, mix(roca, horizonte, .45), atras * arriba);
 	cielo = mix(cielo, sierra, frente * arriba);
@@ -190,6 +197,7 @@ func _armar():
 	_mat.shader = shader
 	_mat.set_shader_parameter("ruido", ImageTexture.create_from_image(imagen))
 	_mat.set_shader_parameter("luna", 0.)
+	_mat.set_shader_parameter("paisaje", 1.0 if Relieve.activo else 0.0)
 	_mat.set_shader_parameter("destello", 0.)
 	_cielo = Sky.new()
 	_cielo.radiance_size = Sky.RADIANCE_SIZE_32
