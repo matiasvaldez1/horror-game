@@ -4,6 +4,7 @@
 Lee lo que dejó juego/medicion/capturas_arroyo.gd en capturas/4.1/arroyo:
     antes/Sobrio, antes/Retro       el agua provisoria de la maqueta (la rama t3/4.1-relieve)
     despues/Sobrio, despues/Retro   el arroyo
+    despues2/Sobrio                 (optativa) los controles otra vez, para saber cuánto difieren dos corridas iguales
 y arma capturas/4.1/arroyo/lamina.jpg: cada vista antes y después, de tarde; el arroyo al atardecer, de
 noche y con la lluvia del martes; las mismas vistas con el look Retro (el de fábrica); y lo que no tenía que
 cambiar (el tajamar, de tarde, de noche y en el apagón), con el porcentaje de píxeles que difieren.
@@ -132,10 +133,14 @@ def main():
         a = abrir(carpeta / "antes/Sobrio" / (vista + ".png"))
         b = abrir(carpeta / "despues/Sobrio" / (vista + ".png"))
         cuanto = " · %.2f %% de píxeles" % difieren(a, b) if a and b else ""
+        # La niebla y las nubes se mueven: lo que difieren dos corridas iguales (despues y despues2) es el piso.
+        c = abrir(carpeta / "despues2/Sobrio" / (vista + ".png"))
+        if b and c:
+            cuanto += " (dos corridas iguales: %.2f %%)" % difieren(b, c)
         celdas.append((a, titulo + " · antes", ANTES))
         celdas.append((b, titulo + " · después" + cuanto, DESPUES))
         if a and b:
-            print("%-28s %.2f %%" % (vista, difieren(a, b)))
+            print("%-28s %s" % (vista, cuanto))
     y = bloque(hoja, dibujo, y, "Lo que no tenía que cambiar: el tajamar", celdas, por_fila)
     hoja = hoja.crop((0, 0, ancho, y))
     salida = carpeta / "lamina.jpg"

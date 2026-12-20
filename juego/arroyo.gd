@@ -1241,14 +1241,17 @@ func _cantar(dt: float, oyente: Vector3) -> void:
 	var nico: Vector3 = j.nico.global_position
 	var anda := _antes != Vector3.INF and nico.distance_to(_antes) > dt * .4
 	_antes = nico
+	# De noche es cuando la imagen es de noche o cuando el pueblo ya prendió las luces (el atardecer): en el
+	# apagón no hay una luz prendida y es de noche igual.
 	var caserio = j.afueras.caserio
-	var noche: float = smoothstep(.35, .8, caserio._noche()) if caserio else 0.0
+	var noche: float = smoothstep(.35, .8, maxf(_noche, caserio._noche() if caserio else 0.0))
 	var callado: bool = (campo != null and campo.callado()) or vedado()
 	if callado:
 		for f in _voces:
 			f.stop()
 			f.set_meta("fin", 0.0)
 	var puede := noche > 0.0 and not callado and _habla < .5 and oyente.z < CALLA_Z + CALLA_EN
+	var tenso: bool = campo != null and campo.estado(j) == "tenso"
 	oido.cantan = 0
 	oido.callados = 0
 	for lugar: Dictionary in _coro:
@@ -1268,7 +1271,8 @@ func _cantar(dt: float, oyente: Vector3) -> void:
 		if not puede or p.distance_to(oyente) > 60.0:
 			continue
 		oido.cantan += 1
-		lugar.t -= dt * noche
+		# Con el campo tenso canta la mitad: los silencios largos pesan más que cualquier ruido.
+		lugar.t -= dt * noche * (.5 if tenso else 1.0)
 		if lugar.t > 0.0:
 			continue
 		var cada: Vector2 = CADA[lugar.id]
