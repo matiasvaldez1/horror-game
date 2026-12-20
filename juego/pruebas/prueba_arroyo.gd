@@ -232,6 +232,26 @@ func probar():
 		ver(j.sonido.canal_de(id) == "Ambiente", id + " va por el canal de Ambiente")
 	for f in a._corre + a._salto + a._voces:
 		ver(f.bus == "Ambiente", "ninguna fuente del arroyo va por el bus de la música")
+	# Los WAV: con señal, distintos del pip marcador y sobrios (ni el pico ni el nivel se imponen, crecido tampoco).
+	var pip: PackedByteArray = AudioStreamWAV.load_from_file("res://sonidos/marcador.wav").data
+	for id in SONIDOS:
+		var clip := AudioStreamWAV.load_from_file("res://sonidos/" + id + ".wav")
+		ver(clip != null and clip.format == AudioStreamWAV.FORMAT_16_BITS, "se puede medir " + id)
+		if clip == null:
+			continue
+		var suma := 0.0
+		var pico := 0
+		var n := clip.data.size() / 2
+		for i in n:
+			var v := clip.data.decode_s16(i * 2)
+			suma += float(v) * v
+			pico = maxi(pico, absi(v))
+		var rms := linear_to_db(sqrt(suma / maxi(1, n)) / 32768.0)
+		var db: float = j.sonido.GAIN[id] + (4.1 if id.begins_with("amb_arroyo") else 0.0)
+		ver(rms > -40.0 and clip.data != pip, "%s tiene señal (%.1f dB) y no es el pip" % [id, rms])
+		ver(linear_to_db(pico / 32768.0) + db <= -8.0, "%s deja margen de pico" % id)
+		ver(rms + db <= -18.0, "%s no se impone (%.1f dB)" % [id, rms + db])
+		print("  SONIDO | %s | %.2f s | %.1f dB | rms %.1f" % [id, n / 22050.0, j.sonido.GAIN[id], rms])
 	ver(
 		Arroyo.nivel(Arroyo.OIR + 1.0) == 0.0 and Arroyo.nivel(1.0) == 1.0,
 		"nada a más de OIR metros y entero en la orilla"
@@ -349,6 +369,16 @@ func probar():
 		not j.sonido.campo.callado() and a.oido.corre > con_agua * .9,
 		"cuando el campo vuelve, vuelve el agua (%.3f)" % a.oido.corre
 	)
+
+	# La veda de la música (una aparición de la culpa) vale también para el arroyo: lo que hay es silencio.
+	a.cantos = 0
+	j.musica.vedar(true)
+	escuchar(6.0)
+	ver(a.cantos == 0 and a.oido.cantan == 0, "con la veda de la música el coro no canta")
+	ver(a.oido.corre < con_agua * (Arroyo.RESTO_SILENCIO + .05), "y el agua queda en un resto (%.3f)" % a.oido.corre)
+	j.musica.vedar(false)
+	escuchar(3.0)
+	ver(a.oido.corre > con_agua * .9 and a.oido.cantan > 0, "sin veda, vuelve")
 
 	# 7. La lluvia: el arroyo crece en medio minuto, sube, se ensancha, frena más y suena más. Lejos, se
 	# pone de una.

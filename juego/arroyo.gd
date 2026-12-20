@@ -17,7 +17,7 @@ extends Node3D
 ##   El sonido    El agua se oye desde OIR metros y sube al acercarse (nivel()); los saltos, de más cerca.
 ##                De noche cantan ranas, sapos y grillos en la orilla (CORO): el que tiene a Nico encima se
 ##                calla y vuelve cuando se queda quieto o se va. Todo se calla con el silencio del campo
-##                (campo_sonoro.silencio) y baja mientras alguien habla. Al sur de z 12 (el monte del
+##                (campo_sonoro.silencio) y con la veda de la música, y baja mientras alguien habla. Al sur de z 12 (el monte del
 ##                fondo, el sendero, el claro y el tajamar) no suena nada.
 ##   La lluvia    crecida (0 a 1) sigue a la lluvia: el agua sube unos centímetros, se ensancha, corre más
 ##                rápido, se enturbia, hace más espuma y suena más fuerte.
@@ -272,7 +272,8 @@ func crecer(valor: float) -> void:
 
 
 ## El tono del terreno del bajo en el punto (lo llama relieve._tinte para los paños que se pisan): el
-## lecho oscuro debajo del agua, la franja mojada de la orilla, el canto rodado y la arena de las playas.
+## fondo debajo del agua (oscuro sólo en la olla), la franja mojada de la orilla, el canto rodado de las
+## barras y la arena de las playas.
 func tinte(x: float, z: float, tono: Color) -> Color:
 	var d := Relieve.a_cauce(x, z)
 	if d > 9.0 or z < -16.0:
@@ -319,6 +320,7 @@ func montar(relieve) -> void:
 	_agua("agua_bajo", "bajo", rel._sector_bajo)
 	_agua("agua_monte", "monte", rel._sector_bajo)
 	_alcantarilla()
+	_palos_colgados()
 	_sonar()
 	if j.nico and j.nico.has_signal("pisada"):
 		j.nico.pisada.connect(_pisada)
@@ -446,7 +448,7 @@ func _agua(nombre: String, tramo: String, padre: Node3D) -> void:
 				hondura = lerpf(lerpf(.55, 1.0, olla), .25, vado)
 				rapido = lerpf(lerpf(.7, .3, olla), 1.0, vado)
 				# El vado es una corredera: el agua pasa baja sobre los rodados y se pone blanca.
-				brota = .42 * vado + .75 * (1.0 - smoothstep(0.0, 1.6, z - BAJO.x))
+				brota = .38 * vado + .75 * (1.0 - smoothstep(0.0, 1.6, z - BAJO.x))
 		if tramo == "enfrente":
 			var vado := 1.0 - smoothstep(.6, 2.2, absf(z + 65.0))
 			hondura = lerpf(hondura, .25, vado)
@@ -826,7 +828,7 @@ func _nodos_ribera(m: Dictionary, lado: float) -> Array:
 	var dobla: float = m.dobla * lado
 	var adentro := maxf(dobla, 0.0)
 	var afuera := maxf(-dobla, 0.0)
-	var barra := lerpf(1.1, 2.5, adentro) * lerpf(1.0, .5, afuera)
+	var barra := lerpf(1.3, 3.4, adentro) * lerpf(1.0, .5, afuera)
 	var tope := lerpf(.17, .13, adentro) + .15 * afuera
 	var borde: float = 4.2 + .9 * Relieve.ondas(m.p.x * 2.3 + lado * 5.0, m.p.y * 2.3)
 	borde = maxf(borde, w + barra + 1.4) + 1.2 * adentro
@@ -946,6 +948,22 @@ func _alcantarilla() -> void:
 		af._muro(Vector2(x - 3.5, borde), Vector2(x + 3.5, borde))
 
 
+## Donde los dos alambrados de la banquina cruzan el agua, la compuerta de palos: una fila de palos
+## colgados de los hilos, atados con un travesaño, que tapa el hueco por donde se iría la hacienda.
+func _palos_colgados() -> void:
+	for cruce in [["enfrente", -31.5], ["bajo", -16.6]]:
+		var m := _en_z(cruce[0], cruce[1])
+		var z: float = cruce[1]
+		var medio: float = m.p.x
+		for k in range(-3, 4):
+			var x := medio + k * .31 + azar.randf_range(-.05, .05)
+			var largo := azar.randf_range(.5, .62)
+			var arriba := Vector3(x, .66, z)
+			var abajo := Vector3(x + azar.randf_range(-.04, .04), .66 - largo, z + azar.randf_range(-.07, .07))
+			af._t3(arriba, abajo, azar.randf_range(.035, .05), "#5d4f3f" if k % 2 else "#6b5a45")
+		af._t3(Vector3(medio - 1.08, .4, z + .03), Vector3(medio + 1.08, .37, z + .03), .03, "#54483a")
+
+
 # --- El agua que cambia: la hora y la lluvia ---
 
 
@@ -962,7 +980,7 @@ uniform vec3 cielo : source_color = vec3(0.66, 0.75, 0.81);
 uniform vec3 espuma : source_color = vec3(0.87, 0.89, 0.87);
 uniform float corre = 0.6;
 uniform float crecida = 0.0;
-uniform float brillo = 0.7;
+uniform float brillo = 0.8;
 uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
 varying float manso;
 void vertex() {
@@ -974,12 +992,12 @@ void fragment() {
 	// Tres capas del mismo ruido, estiradas a lo largo, que bajan con la corriente a distinto paso.
 	float a = texture(ruido, vec2(UV.x * 0.31, (UV.y - t) * 0.085)).r;
 	float b = texture(ruido, vec2(UV.x * 0.74 + 0.37, (UV.y - t * 1.35) * 0.21)).r;
-	float c = texture(ruido, vec2(UV.x * 1.9 + 0.11, (UV.y - t * 0.9) * 0.62)).r;
+	float c = texture(ruido, vec2(UV.x * 3.1 + 0.11, (UV.y - t * 0.9) * 1.15)).r;
 	float fuerza = mix(0.06, 0.24, rapido) * (1.0 - 0.75 * manso);
 	vec3 n = normalize(vec3((a - b) * fuerza * 2.0, 1.0, (a + b - 1.0) * fuerza * 2.0));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	// Sin reflejo de verdad: a ras del agua se ve el cielo, y la corriente lo corta en vetas.
-	float rasante = pow(1.0 - clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0), 1.8);
+	float rasante = 0.1 + 0.9 * pow(1.0 - clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0), 1.8);
 	vec3 agua = mix(mix(claro, hondo, COLOR.r), remanso, manso);
 	agua *= 1.0 + (a * b - 0.25) * 0.6 * rapido * (1.0 - manso);
 	vec3 color = mix(agua, cielo, rasante * mix(0.5, 0.72, manso));
@@ -1030,22 +1048,30 @@ func _textura_ruido() -> ImageTexture:
 func _pintar(todo := false) -> void:
 	var caserio = j.afueras.caserio if j and j.afueras else null
 	var noche: float = snappedf(caserio._noche(), .02) if caserio else 0.0
-	var cielo := CIELO_DIA.lerp(CIELO_NOCHE, noche)
-	# El cielo que devuelve es el del día: el horizonte y el fondo del ánimo de luz en curso.
+	# El cielo que devuelve es el del día: el horizonte y el fondo del ánimo de luz en curso. Y lo oscuro
+	# de la imagen, lo que dice ese ánimo (al atardecer el pueblo ya prendió las luces y todavía es de día).
 	var luz = j.desvio.luz if j and j.get("desvio") and j.desvio else null
 	var animo = luz.get("_actual") if luz else null
+	var aspecto = luz.get("_aspecto") if luz else null
+	if aspecto is Vector2 and j.desvio.activo:
+		noche = snappedf(aspecto.x, .02)
+	var cielo := CIELO_DIA.lerp(CIELO_NOCHE, noche)
 	if animo is Array and animo.size() > 1 and animo[0] is Color and animo[1] is Color:
 		# Con el sol alto, el azul de arriba; con el sol bajo, el horizonte encendido.
 		var sol_alto := smoothstep(5.0, 35.0, float(animo[6])) if animo.size() > 6 else 1.0
 		cielo = (animo[0] as Color).lerp(animo[1], lerpf(.55, .12, sol_alto)).lerp(Color.WHITE, .22 * (1.0 - noche))
+	# Con el sol bajo el agua toma el color del cielo: no queda oscura contra la orilla encendida.
+	var tinte_cielo := 0.0
+	if animo is Array and animo.size() > 6:
+		tinte_cielo = .4 * (1.0 - smoothstep(5.0, 35.0, float(animo[6]))) * (1.0 - noche)
 	var crece := snappedf(crecida, .01)
 	if not todo and noche == _noche and crece == _crecida_puesta and cielo.is_equal_approx(_cielo_puesto):
 		return
 	_noche = noche
 	_crecida_puesta = crece
 	_cielo_puesto = cielo
-	var hondo := HONDO_DIA.lerp(HONDO_NOCHE, noche)
-	var claro := CLARO_DIA.lerp(CLARO_NOCHE, noche)
+	var hondo := HONDO_DIA.lerp(HONDO_NOCHE, noche).lerp(cielo * .7, tinte_cielo)
+	var claro := CLARO_DIA.lerp(CLARO_NOCHE, noche).lerp(cielo, tinte_cielo)
 	var turbia := TURBIA.lerp(TURBIA * .2, noche)
 	material.set_shader_parameter("hondo", hondo.lerp(turbia * .7, crece * .7))
 	material.set_shader_parameter("claro", claro.lerp(turbia, crece * .8))
@@ -1156,13 +1182,18 @@ func cerca_de(tramo: String, oyente: Vector3) -> Vector3:
 	return mejor
 
 
+## La veda de la música (musica.vedar: una aparición de la culpa): lo que hay es silencio, también acá.
+func vedado() -> bool:
+	return j.get("musica") != null and j.musica != null and j.musica.vedada
+
+
 ## Cuánto deja oír el lugar y el momento, de 0 a 1: nada al sur de CALLA_Z, un resto durante el silencio
 ## del campo y menos mientras alguien habla o se lee.
 func permiso(oyente: Vector3) -> float:
 	var s = j.sonido
 	var campo = s.get("campo") if s else null
 	var calma: float = campo.calma if campo else 1.0
-	if campo and campo.callado():
+	if (campo and campo.callado()) or vedado():
 		calma = minf(calma, .3)
 	var deja := 1.0 - smoothstep(CALLA_Z, CALLA_Z + CALLA_EN, oyente.z)
 	deja *= lerpf(RESTO_SILENCIO, 1.0, smoothstep(.3, 1.0, calma))
@@ -1212,7 +1243,7 @@ func _cantar(dt: float, oyente: Vector3) -> void:
 	_antes = nico
 	var caserio = j.afueras.caserio
 	var noche: float = smoothstep(.35, .8, caserio._noche()) if caserio else 0.0
-	var callado: bool = campo != null and campo.callado()
+	var callado: bool = (campo != null and campo.callado()) or vedado()
 	if callado:
 		for f in _voces:
 			f.stop()
