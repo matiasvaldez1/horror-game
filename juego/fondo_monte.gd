@@ -99,6 +99,7 @@ func vestir(fondo, arboles: Array, matas: Array, setos: Array) -> void:
 	for k in setos.size():
 		_seto(setos[k][0], setos[k][1], k)
 	_sotobosque()
+	preload("res://fondo_colgantes.gd").new().colgar(self, arboles)
 	_cerrar()
 
 
