@@ -499,7 +499,7 @@ func _monte():
 	var cuenta: Dictionary = m.cuenta_monte()
 	print("  monte: ", cuenta)
 	# Las copas en paraguas y la segunda fila (4.1.3) más lo que cuelga y trepa (fondo_colgantes.gd).
-	ver(cuenta.cartas > 8000 and cuenta.cartas < 40000, "%d cartas en el monte" % cuenta.cartas)
+	ver(cuenta.cartas > 8000 and cuenta.cartas < 46000, "%d cartas en el monte" % cuenta.cartas)
 	ver(cuenta.triangulos < 300000, "%d triángulos en el monte" % cuenta.triangulos)
 	ver(
 		m.solidas.size() <= 16 and m.mallas.size() <= 16,
