@@ -93,7 +93,47 @@ const POR_SILUETA := {
 }
 ## Lo que este paquete suma a los manchones de relieve.gd, con el mismo formato y por el mismo filtro
 ## (relieve._planta: las visuales, la fuga, el pasillo del auto gris, el cruce de Irma, las huellas, el agua).
+## `especies` dice qué crece y `ancho`, si hace falta, el ancho por metro de alto (de, a).
+## Los tres primeros son árboles que el plano pedía y el filtro rechazaba donde estaban: el del hito
+## (por ancho cortaba una visual del mirador) y media galería del arroyo.
 const MAS := [
+	{
+		"id": "hito_tala",
+		"silueta": "chato",
+		"zona": "oeste",
+		"donde": [Vector2(-67.9, 5.7)],
+		"n": 1,
+		"alto": Vector2(5.2, 5.4),
+		"ancho": Vector2(.62, .66),
+		"solido": true,
+		"especies": ["tala"]
+	},
+	{
+		"id": "galeria_alamos_mas",
+		"silueta": "alamo",
+		"zona": "norte",
+		"donde": "cauce",
+		"tramo": Vector2(-74, -60),
+		"orilla": Vector2(-7.5, -3.4),
+		"n": 4,
+		"alto": Vector2(7.5, 10),
+		"aparte": 2.4,
+		"solido": true,
+		"especies": ["alamo"]
+	},
+	{
+		"id": "galeria_sauces_mas",
+		"silueta": "sauce",
+		"zona": "norte",
+		"donde": "cauce",
+		"tramo": Vector2(-58, -34),
+		"orilla": Vector2(2.8, 5.4),
+		"n": 3,
+		"alto": Vector2(5, 6.6),
+		"aparte": 4.0,
+		"solido": true,
+		"especies": ["sauce"]
+	},
 	# Las cortaderas del arroyo: en el bajo y enfrente, contra la orilla.
 	{
 		"id": "cortaderas_bajo",
@@ -102,7 +142,7 @@ const MAS := [
 		"donde": "cauce",
 		"tramo": Vector2(-10.5, 10.4),
 		"orilla": Vector2(-4.6, 5.6),
-		"n": 12,
+		"n": 22,
 		"alto": Vector2(1.5, 2.1),
 		"aparte": 1.7,
 		"especies": ["cortadera"]
@@ -114,53 +154,54 @@ const MAS := [
 		"donde": "cauce",
 		"tramo": Vector2(-73, -32),
 		"orilla": Vector2(-4.6, 4.6),
-		"n": 14,
+		"n": 24,
 		"alto": Vector2(1.4, 2.0),
 		"aparte": 2.2,
 		"especies": ["cortadera"]
 	},
-	# Cardos en flor: al pie de la cara norte del lomo y en la banquina de enfrente, a los costados.
+	# Cardos en flor: contra el alambrado de la llegada y en el potrero de lo de Irma.
 	{
 		"id": "cardos_lomo",
 		"silueta": "mata",
 		"zona": "bajo",
-		"donde": Vector4(-32, -11.5, 9, 3),
+		"donde": Vector4(-26.5, 5.3, 4.5, 1.4),
 		"n": 10,
 		"alto": Vector2(.7, 1.2),
 		"aparte": 1.0,
 		"especies": ["cardo"]
 	},
 	{
-		"id": "cardos_banquina_o",
+		"id": "cardos_irma",
 		"silueta": "mata",
 		"zona": "enfrente",
-		"donde": Vector4(-45, -37.2, 5.5, 2.2),
+		"donde": Vector4(-55, -46.4, 5.5, 1.5),
 		"n": 9,
 		"alto": Vector2(.8, 1.4),
 		"aparte": 1.0,
 		"especies": ["cardo", "cardo", "pasto"]
 	},
-	{
-		"id": "cardos_banquina_e",
-		"silueta": "mata",
-		"zona": "enfrente",
-		"donde": Vector4(36, -37.6, 6, 2.2),
-		"n": 9,
-		"alto": Vector2(.8, 1.4),
-		"aparte": 1.0,
-		"especies": ["cardo", "cardo", "pasto"]
-	},
-	# Una isleta de chañares entre lo de Irma y el arroyo.
+	# El potrero de lo de Irma, entre la casa y su montecito: una isleta de chañares y espinillos sueltos.
 	{
 		"id": "chanares_irma",
 		"silueta": "chato",
 		"zona": "enfrente",
-		"donde": Vector4(-66.5, -46, 3.2, 4.5),
+		"donde": Vector4(-58.2, -49, 3, 2.8),
 		"n": 5,
 		"alto": Vector2(2.8, 3.8),
 		"aparte": 2.0,
 		"solido": true,
 		"especies": ["chanar"]
+	},
+	{
+		"id": "ralo_irma",
+		"silueta": "chato",
+		"zona": "enfrente",
+		"donde": Vector4(-53, -51, 5, 4),
+		"n": 4,
+		"alto": Vector2(2.4, 3.2),
+		"aparte": 3.4,
+		"solido": true,
+		"especies": ["espinillo"]
 	},
 ]
 ## Lo bajo se siembra en estas zonas: [rectángulo, candidatos por metro cuadrado]. Qué brota en cada punto
@@ -1093,10 +1134,21 @@ func _plantar_mas() -> void:
 	r.azar.seed = 4107
 	for fila: Dictionary in MAS:
 		var alto: Vector2 = fila.alto
-		var ancho: Vector2 = Relieve.ANCHOS[fila.silueta]
-		for p in r._lugares(fila):
+		var ancho: Vector2 = fila.get("ancho", Relieve.ANCHOS[fila.silueta])
+		for p: Vector2 in r._lugares(fila):
 			var h: float = r.azar.randf_range(alto.x, alto.y)
-			r._planta(fila, p, h, h * r.azar.randf_range(ancho.x, ancho.y))
+			var w: float = h * r.azar.randf_range(ancho.x, ancho.y)
+			# No encima de lo que ya está plantado: un árbol, lejos de otra copa; una mata, del tronco y de
+			# otra mata.
+			var libre := true
+			for otra in r.plantados:
+				var lejos := Vector2(otra[0].x - p.x, otra[0].z - p.y).length()
+				var chica: bool = fila.silueta == "mata" or otra[3] == "mata"
+				if lejos < (.7 if chica else (otra[2] + w * .5) * .7):
+					libre = false
+					break
+			if libre:
+				r._planta(fila, p, h, w)
 	r.azar.state = estado
 
 
