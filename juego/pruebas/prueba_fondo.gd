@@ -499,7 +499,8 @@ func _monte():
 	var cuenta: Dictionary = m.cuenta_monte()
 	print("  monte: ", cuenta)
 	ver(cuenta.cartas > 8000 and cuenta.cartas < 30000, "%d cartas en el monte" % cuenta.cartas)
-	ver(cuenta.triangulos < 220000, "%d triángulos en el monte" % cuenta.triangulos)
+	# Las copas en paraguas y la segunda fila (4.1.3) llevaron el monte de ~209.000 a ~251.000 triángulos.
+	ver(cuenta.triangulos < 260000, "%d triángulos en el monte" % cuenta.triangulos)
 	ver(
 		m.solidas.size() <= 16 and m.mallas.size() <= 16,
 		"%d mallas sólidas y %d de cartas" % [m.solidas.size(), m.mallas.size()]
@@ -511,14 +512,17 @@ func _monte():
 		ver(n.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s no proyecta sombra" % n.name)
 	for n in m.mallas:
 		ver(n.visibility_range_end > 0.0, "%s se corta lejos" % n.name)
-	var malas := {"sendero": 0, "huella": 0, "pasillo": 0, "claro": 0, "alto_al_sendero": 0}
+	var malas := {"sendero": 0, "huella": 0, "pasillo": 0, "claro": 0, "alto_al_sendero": 0, "copa_baja": 0}
 	for n in m.mallas:
 		var mm: MultiMesh = n.multimesh
 		for i in mm.instance_count:
-			# Sólo lo plantado (matas, pasto, hojarasca): las hojas de una copa pueden cruzar por arriba.
-			if mm.get_instance_custom_data(i).a == 0.0:
-				continue
 			var t: Transform3D = n.global_transform * mm.get_instance_transform(i)
+			# Las hojas de una copa pueden cruzar por arriba de lo que se camina, pero nunca por debajo de 2,6 m.
+			if mm.get_instance_custom_data(i).a == 0.0:
+				var bajo: float = t.origin.y - .5 * (absf(t.basis.x.y) + absf(t.basis.y.y))
+				if bajo < 2.6 and Fondo.en_fondo(Vector3(t.origin.x, 0, t.origin.z)):
+					malas.copa_baja += 1
+				continue
 			var q := Vector2(t.origin.x, t.origin.z)
 			if Fondo._a_tira(q, Fondo.SENDERO) < Fondo.LIBRE_SENDERO:
 				malas.sendero += 1
