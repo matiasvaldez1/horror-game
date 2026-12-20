@@ -887,7 +887,8 @@ var plantas
 ## metros y detrás del monte y de la estación. Con la cámara al sur de SUR_OCULTA no se dibuja.
 var _norte := Node3D.new()
 var _t := 0.0
-var _mat_agua: ShaderMaterial
+## El arroyo (arroyo.gd): el agua, el lecho, la alcantarilla y lo que suena. Sin relieve, null.
+var arroyo
 
 # --- La altura ---
 
@@ -1278,9 +1279,11 @@ func montar(afueras) -> void:
 	var lote: MeshInstance3D = af.get_node_or_null("arado_42_-73")
 	if lote:
 		lote.mesh = ArrayMesh.new()
+	# El arroyo va aparte (arroyo.gd): tiñe su lecho en los paños y después viste el cauce.
+	arroyo = load("res://arroyo.gd").new()
+	add_child(arroyo)
 	_armar_paños()
-	_armar_arroyo()
-	_alcantarilla()
+	arroyo.montar(self)
 	_cierres()
 	_portillo()
 	_trazo_enfrente()
@@ -1467,11 +1470,7 @@ func _tinte(x: float, z: float, plano: float, pisable: bool) -> Color:
 	tono = tono.lerp(PIEDRA, smoothstep(.2, .34, 1.0 - plano))
 	if not pisable:
 		return tono
-	var cauce := a_cauce(x, z)
-	if cauce < 8.0 and z > -16.0:
-		var lecho := medio_lecho(z)
-		tono = tono.lerp(RODADOS, 1.0 - smoothstep(lecho, lecho + 1.4, cauce))
-		tono = tono.lerp(LECHO, 1.0 - smoothstep(medio_cauce(z) - .2, medio_cauce(z) + .4, cauce))
+	tono = arroyo.tinte(x, z, tono)
 	var huella := INF
 	for paseo in [SUBIDA, BAJADA, ORILLA, A_LA_PLAYITA, AL_RINCON, VUELTA]:
 		huella = minf(huella, a_linea(x, z, paseo))
@@ -1575,121 +1574,6 @@ static func _suave(puntos: Array, paso: float) -> PackedVector2Array:
 			salida.append(a.cubic_interpolate(b, antes, despues, float(k) / n))
 	salida.append(puntos[-1])
 	return salida
-
-
-# --- El arroyo ---
-
-
-## El agua provisoria: una cinta por tramo, con el sombreador de la laguna (el mismo programa). No se dibuja
-## debajo de la ruta. La de la quebrada sigue al terreno; la de enfrente va sobre el piso de siempre, con
-## su ribera sin arar; la del bajo corre por el fondo del lecho, y la del monte llega a la punta oeste del
-## tajamar entre los troncos: no se saca ni se corre un solo árbol.
-func _armar_arroyo() -> void:
-	_mat_agua = ShaderMaterial.new()
-	_mat_agua.shader = load("res://laguna.gd").sombreador_agua()
-	_mat_agua.set_shader_parameter("color", AGUA)
-	_mat_agua.set_shader_parameter("cielo", CIELO_AGUA)
-	# [nombre, desde qué Z, hasta qué Z, padre, si sigue al terreno]
-	for tramo in [
-		["agua_quebrada", -INF, -75.0, _norte, true],
-		["agua_enfrente", -75.0, ALCANTARILLA.x, _sector_enfrente, false],
-		["agua_bajo", ALCANTARILLA.y, 11.4, _sector_bajo, false],
-		["agua_monte", 11.4, INF, _sector_bajo, false],
-	]:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var antes := []
-		for i in _eje.size():
-			var p := _eje[i]
-			if p.y < tramo[1] - .01 or p.y > tramo[2] + .01:
-				antes = []
-				continue
-			var rumbo := (_eje[mini(i + 1, _eje.size() - 1)] - _eje[maxi(i - 1, 0)]).normalized()
-			var lado := rumbo.orthogonal() * medio_cauce(p.y)
-			var orillas := []
-			for q in [p - lado, p + lado]:
-				var y := nivel_agua(p.y)
-				if tramo[4]:
-					y = maxf(suelo(q.x, q.y), suelo(p.x, p.y)) + .08
-				orillas.append(Vector3(q.x, y, q.y))
-			if not antes.is_empty():
-				for v in [antes[0], orillas[0], orillas[1], antes[0], orillas[1], antes[1]]:
-					st.set_normal(Vector3.UP)
-					st.add_vertex(v)
-				metros.agua += (orillas[0] + orillas[1]).distance_to(antes[0] + antes[1]) * .5
-			antes = orillas
-		var m := MeshInstance3D.new()
-		m.name = tramo[0]
-		m.mesh = st.commit()
-		m.material_override = _mat_agua
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		tramo[3].add_child(m)
-	_ribera_enfrente()
-	# Las piedras de los dos vados: chatas, para cruzar sin mojarse.
-	for vado in [SITIOS.vado, SITIOS.vado_enfrente]:
-		var rumbo := Vector2(-.82, .57) if vado == SITIOS.vado else Vector2(-.95, -.3)
-		for k in range(-2, 3):
-			var p := Vector2(vado.x, vado.y) + rumbo * (k * .85) + rumbo.orthogonal() * sin(k * 1.7) * .25
-			af._p(Vector3(p.x, nivel_agua(p.y) + .04, p.y), Vector3(.7, .16, .6), MURO, Basis(Vector3.UP, k * 1.3))
-
-
-## La ribera del arroyo de enfrente: una franja sin arar a los dos lados del agua, sobre los surcos, con el
-## canto rodado claro contra la orilla. Es lo que hace leer el arroyo cruzando el campo.
-func _ribera_enfrente() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var antes := []
-	for i in _eje.size():
-		var p := _eje[i]
-		if p.y < -75.0 or p.y > ALCANTARILLA.x:
-			continue
-		var rumbo := (_eje[mini(i + 1, _eje.size() - 1)] - _eje[maxi(i - 1, 0)]).normalized()
-		var lado := rumbo.orthogonal()
-		var ancho := 4.2 + .9 * ondas(p.x * 2.3, p.y * 2.3)
-		var fila := []
-		for paso in [-1.0, -.36, .36, 1.0]:
-			var q: Vector2 = p + lado * ancho * paso
-			var tono := RODADOS if absf(paso) < .5 else PASTO.lerp(PASTO_SECO, .25)
-			fila.append([Vector3(q.x, .012, q.y), tono])
-		if not antes.is_empty():
-			for k in 3:
-				for par in [[antes[k], fila[k + 1], fila[k]], [antes[k], antes[k + 1], fila[k + 1]]]:
-					for punto in par:
-						st.set_normal(Vector3.UP)
-						st.set_color(punto[1])
-						st.add_vertex(punto[0])
-		antes = fila
-	var m := MeshInstance3D.new()
-	m.name = "ribera_enfrente"
-	m.mesh = st.commit()
-	m.material_override = af._material_pueblo()
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_norte.add_child(m)
-
-
-## La alcantarilla: dos cabeceras de hormigón blanqueado con la boca oscura, una en cada banquina, con sus
-## alas y su baranda. Es lo que anuncia el arroyo desde el playón y desde la ruta. Tienen cuerpo.
-func _alcantarilla() -> void:
-	var x := ALCANTARILLA_X
-	for lado in [-1.0, 1.0]:
-		var z := ALCANTARILLA.x + .5 if lado < 0 else ALCANTARILLA.y - .5
-		af._p(Vector3(x, .5, z), Vector3(4.6, 1.1, .4), HORMIGON)
-		af._p(Vector3(x, .24, z - lado * .22), Vector3(2.0, .66, .1), "#22262a")
-		af._muro(Vector2(x - 2.3, z), Vector2(x + 2.3, z))
-		for ala in [-1.0, 1.0]:
-			af._p(
-				Vector3(x + ala * 2.8, .3, z - lado * .75),
-				Vector3(1.8, .7, .3),
-				HORMIGON,
-				Basis(Vector3.UP, ala * lado * .9)
-			)
-		# La baranda, contra el asfalto: postes blancos y dos caños.
-		var borde := -27.9 if lado < 0 else -18.1
-		for poste in [-3.4, -1.7, 0.0, 1.7, 3.4]:
-			af._p(Vector3(x + poste, .45, borde), Vector3(.14, 1.0, .14), "#d8d5c8")
-		for alto in [.55, .9]:
-			af._p(Vector3(x, alto, borde), Vector3(7.0, .07, .07), "#d8d5c8")
-		af._muro(Vector2(x - 3.5, borde), Vector2(x + 3.5, borde))
 
 
 # --- Los límites ---
