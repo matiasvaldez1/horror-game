@@ -535,6 +535,9 @@ func aplicar_calidad(c: Array):
 		# Las matas del relieve ralean con el pasto (relieve.gd).
 		if afueras.relieve:
 			afueras.relieve.densidad(c[4])
+		# Y las del monte del fondo, que además se cortan antes (fondo_monte.gd).
+		if fondo.monte:
+			fondo.monte.calidad(c[4], c[5])
 		for n in afueras.find_children("*", "GeometryInstance3D", true, false):
 			if not n.has_meta("rango"):
 				n.set_meta("rango", n.visibility_range_end)

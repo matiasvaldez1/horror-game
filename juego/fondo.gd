@@ -124,6 +124,8 @@ var _rastro_mat: ShaderMaterial
 var _con_rastro := false
 ## La obra en curso: {area, segundos, hecho, paso (Callable), fin (Callable), tic}. Vacío si no hay.
 var _obra := {}
+## El monte vestido con lo plantado del relieve (fondo_monte.gd). Nulo con `--sin-relieve`: queda el de antes.
+var monte
 ## Para las pruebas: da por apretada la tecla de usar.
 var sostener := false
 
@@ -640,8 +642,9 @@ func _malla_pajonal(st: SurfaceTool, tam: Vector3):
 # --- El monte ---
 
 
-## Talas y matas nuevos en dos MultiMesh (copas y troncos), sin sombra. Los troncos que caen adentro de
-## lo caminable frenan (una caja fina cada uno, en un solo cuerpo); las copas quedan por encima de la cabeza.
+## Dónde va cada tala y cada mata del monte. Los troncos que caen adentro de lo caminable frenan (una caja
+## fina cada uno, en un solo cuerpo); las copas quedan por encima de la cabeza. Lo dibuja fondo_monte.gd con
+## las especies del relieve; sin relieve, dos MultiMesh (copas y troncos) sin sombra, como en la 4.0.3.
 func _monte():
 	var copa := SphereMesh.new()
 	copa.radius = 1.0
@@ -672,6 +675,9 @@ func _monte():
 	var verdes: Array[Color] = []
 	for v in VERDES:
 		verdes.append(Color(v))
+	# Para fondo_monte.gd: [pie, alto, radio, adentro] y [pie, alto, radio].
+	var arbolado: Array = []
+	var matorral: Array = []
 	for franja in MONTE:
 		var zona: Rect2 = franja[0]
 		var paso: float = franja[1]
@@ -713,12 +719,17 @@ func _monte():
 						cuerpo.add_child(col)
 						troncos_solidos.append(p)
 				copas.append([Transform3D(giro.scaled_local(Vector3(r, r * alto, r)), centro), tono])
+				if mata:
+					matorral.append([pie, h, r])
+				else:
+					arbolado.append([pie, h, r, adentro])
 				if not mata and _azar.randf() < .7:
 					var lado := giro * Vector3(r * .75, -r * .22, 0)
 					var chica := Vector3.ONE * r * _azar.randf_range(.5, .68) * Vector3(1, alto, 1)
 					copas.append([Transform3D(giro.scaled_local(chica), centro + lado), tono * .92])
 			x += paso * _azar.randf_range(.85, 1.1)
 	arboles = troncos.size()
+	var sueltas := copas.size()
 	# El cerco del claro va en las mismas copas: matas grandes, cerradas, en dos filas a cada lado.
 	for tira in CERCO_CLARO:
 		for i in tira.size() - 1:
@@ -734,6 +745,15 @@ func _monte():
 			var afuera := -.7 if en_fondo(Vector3(medio.x + normal.x * 1.5, 0, medio.y + normal.y * 1.5)) else .7
 			_cerrar(copas, verdes, b[0], b[1], 1.05, afuera)
 			_cerrar(copas, verdes, b[0], b[1], 1.3, afuera * 2.6)
+	if j.afueras and j.afueras.relieve and j.afueras.relieve.plantas:
+		var setos: Array = []
+		for c in copas.slice(sueltas):
+			var t: Transform3D = c[0]
+			setos.append([t.origin, t.basis.get_scale().x])
+		monte = preload("res://fondo_monte.gd").new()
+		raiz.add_child(monte)
+		monte.vestir(self, arbolado, matorral, setos)
+		return
 	_multimalla("copas", copa, copas.map(func(c): return c[0]), copas.map(func(c): return c[1]))
 	_multimalla("troncos", tronco, troncos, [])
 
