@@ -56,9 +56,9 @@ func colgar(monte, arboles: Array) -> void:
 		var eje: Array = ejes[i]
 		if eje.size() < 2 or m._a_lo_caminable(pie) > LEJOS:
 			continue
-		if azar.randf() < (.6 if Fondo.al_sendero(pie) < 10.0 else .35):
+		if azar.randf() < (.85 if Fondo.al_sendero(pie) < 10.0 else .5):
 			_trepa(eje)
-		if Fondo.al_sendero(pie) < 9.0 and azar.randf() < .65:
+		if Fondo.al_sendero(pie) < 9.0 and azar.randf() < .85:
 			_rama_seca(eje)
 		if not Fondo.en_fondo(pie) and azar.randf() < .22:
 			_tronco(eje)
@@ -186,9 +186,9 @@ func _barba() -> void:
 		if m._a_lo_caminable(p) > LEJOS:
 			continue
 		var cerca := clampf((Fondo.al_sendero(p) - 3.0) / 12.0, 0.0, 1.0)
-		if azar.randf() > lerpf(.75, .16, cerca):
+		if azar.randf() > lerpf(.9, .25, cerca):
 			continue
-		for k in azar.randi_range(1, 3 if cerca < .5 else 2):
+		for k in azar.randi_range(1, 4 if cerca < .5 else 2):
 			var arriba := p + Vector3(azar.randf_range(-.15, .15), .08, azar.randf_range(-.15, .15))
 			var sobre := _piso(q, 1.0) == ALTO_LIBRE
 			_mechon(arriba, lerpf(.3, .9 if sobre else 1.5, pow(azar.randf(), 1.6)), 1.0)
