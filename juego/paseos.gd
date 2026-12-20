@@ -872,6 +872,14 @@ func _physics_process(dt: float) -> void:
 		return
 	_pulso = .25
 	_seguir_partida()
+	# Desde el fondo no se ve nada de esto (queda detrás del monte): con la cámara al sur, ni se dibuja.
+	var camara: Camera3D = j.vista.get_camera_3d()
+	if camara and camara.is_inside_tree():
+		var sur := camara.global_position.z
+		if visible and sur > Relieve.SUR_OCULTA:
+			hide()
+		elif not visible and sur < Relieve.SUR_MUESTRA:
+			show()
 	if _todos > 0.0:
 		_todos -= .25
 		if _todos <= 0.0:

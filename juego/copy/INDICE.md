@@ -921,8 +921,8 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### El portillo y los carteles
 
-- [`paseos.accion.portillo_abrir`](textos.md#L2876) · [paseos.gd L225](../../juego/paseos.gd#L225), [paseos.gd L244](../../juego/paseos.gd#L244), [paseos.gd L913](../../juego/paseos.gd#L913)
-- [`paseos.accion.portillo_cerrar`](textos.md#L2879) · [paseos.gd L244](../../juego/paseos.gd#L244), [paseos.gd L913](../../juego/paseos.gd#L913)
+- [`paseos.accion.portillo_abrir`](textos.md#L2876) · [paseos.gd L225](../../juego/paseos.gd#L225), [paseos.gd L244](../../juego/paseos.gd#L244), [paseos.gd L921](../../juego/paseos.gd#L921)
+- [`paseos.accion.portillo_cerrar`](textos.md#L2879) · [paseos.gd L244](../../juego/paseos.gd#L244), [paseos.gd L921](../../juego/paseos.gd#L921)
 - [`paseos.cartel.portillo`](textos.md#L2882) · [paseos.gd L214](../../juego/paseos.gd#L214)
 - [`paseos.cartel.mirador`](textos.md#L2886) · [paseos.gd L308](../../juego/paseos.gd#L308), [paseos.gd L321](../../juego/paseos.gd#L321)
 - [`paseos.cartel.arroyo`](textos.md#L2890) · [paseos.gd L309](../../juego/paseos.gd#L309), [paseos.gd L322](../../juego/paseos.gd#L322)
@@ -949,12 +949,12 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`paseos.accion.arado`](textos.md#L2954) · [paseos.gd L73](../../juego/paseos.gd#L73)
 - [`paseos.arado`](textos.md#L2957) · [paseos.gd L73](../../juego/paseos.gd#L73)
 - [`paseos.nota.arado`](textos.md#L2961) · [paseos_datos.gd L10](../../juego/paseos_datos.gd#L10)
-- [`paseos.todos`](textos.md#L2964) · [paseos.gd L878](../../juego/paseos.gd#L878)
+- [`paseos.todos`](textos.md#L2964) · [paseos.gd L886](../../juego/paseos.gd#L886)
 
 ### El mirador y la vega
 
 - [`paseos.accion.banco`](textos.md#L2970) · [paseos.gd L545](../../juego/paseos.gd#L545)
-- [`paseos.mirador`](textos.md#L2973) · [paseos.gd L881](../../juego/paseos.gd#L881)
+- [`paseos.mirador`](textos.md#L2973) · [paseos.gd L889](../../juego/paseos.gd#L889)
 - [`paseos.accion.piedra`](textos.md#L2977) · [paseos.gd L596](../../juego/paseos.gd#L596)
 
 ### Los límites
