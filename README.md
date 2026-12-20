@@ -2,6 +2,11 @@
 
 Terror narrativo en primera persona. Ruta 8, sur de Córdoba, noviembre de 2006.
 
+## 4.1.2 · el monte del fondo
+
+- El monte detrás de la estación es cerrado: talas, molles, algarrobos, espinillos y chañares de distintas alturas, sotobosque de piquillín, chilca y renovales, y pasto, cardos, hojarasca y ramas en el piso.
+- El sendero es tierra gastada: bordes rotos que se meten en el pasto, ancho que cambia, huellas de pisada, pasto en el medio, hojas, ramitas, raíces y piedras. La huella vieja está medio tapada y el claro ya no tiene placas.
+
 ## 4.1.1 · cámara más suave y portada sin tirones
 
 - La cámara retro baja otro punto: menos grano, menos viñeta, menos color corrido y bordes menos curvos.
@@ -42,7 +47,7 @@ Una campaña nueva que reemplaza a El Desvío. Cinco días en la estación de El
 
 ## Jugar en Windows
 
-1. [Descargá la versión 4.1.1 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.1.1-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
+1. [Descargá la versión 4.1.2 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.1.2-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
 2. Hacé clic derecho en el ZIP y elegí **Extraer todo**. Abrí la carpeta extraída y ejecutá **El Desvío.exe**. El ejecutable y la carpeta de guardado conservan sus nombres de siempre.
 3. Elegí **Empezar** para una partida nueva o **Continuar Ahora no** para retomar. Empezar de nuevo reemplaza la partida anterior.
 
