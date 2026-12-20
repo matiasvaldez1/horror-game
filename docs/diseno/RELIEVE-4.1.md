@@ -1,12 +1,12 @@
 # Relieve 4.1 · la estación al pie de la sierra
 
-**(spoilers de «Ahora no»)** · La **forma definitiva** del paisaje de la 4.1. Lo plantado sigue en volúmenes; el terreno, el telón, los paseos, el cauce y los límites son los finales: sobre esto construyen los paquetes de paseos, arroyo y vegetación.
+**(spoilers de «Ahora no»)** · El paisaje de la 4.1. Este documento describe la **forma** (el terreno, el telón, las huellas, el cauce y los límites, todo en `juego/relieve.gd`) y, en el §13, cómo quedó **integrado** lo que se construyó encima: la vegetación por especie ([PLANTAS-4.1.md](PLANTAS-4.1.md), `relieve_plantas.gd`), el arroyo (`arroyo.gd`), los paseos (`paseos.gd`) y la vida del playón (`estacion_vida.gd`).
 
 El plano de la maqueta en gris que se le mostró al dueño (commit 21dd6ea) y las dos críticas que recibió están en [RELIEVE-4.1-CRITICAS.md](RELIEVE-4.1-CRITICAS.md) y en el historial de este archivo. Este documento describe lo que quedó después de aplicarlas.
 
 Convención, la misma del código: **X crece al este, Z crece al sur; el norte es −Z**. Alturas en metros sobre el piso de hoy. Todo sale de `juego/relieve.gd`; los números de acá son los de sus tablas.
 
-Láminas en `capturas/4.1/relieve/`: `lamina_forma.jpg` (la vidriera ampliada; cada vista antes, en la maqueta y con la forma; y la forma con el look Retro), `plano_forma.jpg` (el plano con rótulos) y `lamina_forma_control.jpg` (lo que no tiene que cambiar).
+La lámina final, con la 4.0.3 al lado de la 4.1, es `capturas/4.1/lamina_final.jpg` (§13). Las de cada paquete están en `capturas/4.1/<paquete>/`. Las de la forma, en `capturas/4.1/relieve/`: `lamina_forma.jpg` (la vidriera ampliada; cada vista antes, en la maqueta y con la forma; y la forma con el look Retro), `plano_forma.jpg` (el plano con rótulos) y `lamina_forma_control.jpg` (lo que no tiene que cambiar).
 
 ## 0. En diez renglones
 
@@ -19,7 +19,7 @@ Láminas en `capturas/4.1/relieve/`: `lamina_forma.jpg` (la vidriera ampliada; c
 7. **El morro** (11,3 m) tiene la cabeza de piedra en la punta norte y se corta antes del tajamar. **La Aguada** queda pelada y baja (8 m).
 8. **El arroyo de enfrente se anuncia** con una galería de álamos y sauces, las cabeceras blancas de la alcantarilla con su baranda y cuatro álamos altos donde cruza la ruta.
 9. **Nada de lo no negociable cambió:** el auto gris se ve desde todos los puestos; el paseo arranca en el portillo, a 27,8 m de él (espanta a 25), y de ahí se aleja: la vuelta pasa a 31,3 m; el fondo de la persecución, de noche, con niebla y en el apagón, difiere menos de 0,5 % de píxeles; el destello del apagón recorta la sierra en negro, ahora más alta.
-10. **Costo:** 23 mallas, ninguna luz, ninguna sombra, 23.000 triángulos de terreno. Las bochas van en la malla del terreno. Las matas ralean con la densidad de pasto del perfil.
+10. **Costo de la forma:** 23 mallas, ninguna luz, ninguna sombra, 23.000 triángulos de terreno. Las bochas van en la malla del terreno. El costo del paisaje entero, con lo plantado, el arroyo, los paseos y la estación, está en el §13.
 
 ## 1. Qué pidió el dueño, qué dijeron las críticas y qué se hizo
 
@@ -106,7 +106,7 @@ El paseo entero con sus ramales: 192 m, 97 s. En bici (subida, bajada, vega y vu
 
 ## 5. El arroyo
 
-`CAUCE` es el eje, de la quebrada al tajamar; el agua va por el eje suavizado (`a_cauce`).
+`CAUCE` es el eje, de la quebrada al tajamar; el agua va por el eje suavizado (`a_cauce`). Acá está la traza y las cotas; el agua, el lecho con su canto rodado, las piedras de los vados, la barranca, la alcantarilla y lo que suena son de `juego/arroyo.gd` (§13).
 
 | Tramo | z | Agua (medio ancho) | Qué hay |
 |---|---|---|---|
@@ -133,9 +133,9 @@ El lado sudoeste del telón no se extendió (desde el fondo se vería). El plano
 
 ## 7. Lo plantado
 
-Todo sigue en volúmenes (siluetas `alamo`, `sauce`, `paraiso`, `chato`, `mata`), un MultiMesh por silueta y por zona, sin sombra.
+`relieve.gd` dice **dónde** va cada cosa y con qué silueta (`alamo`, `sauce`, `paraiso`, `chato`, `mata`); **qué especie es y cómo se dibuja** lo dice `relieve_plantas.gd` ([PLANTAS-4.1.md](PLANTAS-4.1.md)): nueve árboles armados uno por uno, pajonal, pasto alto, cardos, juncos y cortaderas en cartas con viento. Los volúmenes grises de la maqueta ya no existen.
 
-**Dónde sí:** `MANCHONES`, una fila por grupo con su silueta, zona, lugar (elipse, puntos, o a lo largo del cauce), cantidad y alto. Hoy: 112 chatos, 11 álamos, 10 sauces, 5 paraísos y 54 matas.
+**Dónde sí:** `MANCHONES`, una fila por grupo con su silueta, zona, lugar (elipse, puntos, o a lo largo del cauce), cantidad y alto; `relieve_plantas.MAS` suma los que el filtro de la forma dejaba afuera (el tala del hito, media galería, el potrero de Irma). Hoy: 119 chatos, 13 álamos, 10 sauces, 5 paraísos y 97 matas.
 
 - Al pie de las lomadas (z −77 a −83), manchones de 2,6 a 4,2 m con claros entre uno y otro; en las cañadas del cerro y en los flancos de la quebrada.
 - En el campo, fuera del pasillo del auto: el monte de Irma (detrás de la casa, x −61 a −51), las talas de la cabecera (z −48, al pie del cerro), las matas de la banquina.
@@ -150,7 +150,8 @@ Todo sigue en volúmenes (siluetas `alamo`, `sauce`, `paraiso`, `chato`, `mata`)
 - las huellas (1,1 m más la copa) y el agua;
 - por la vidriera de la caja, nada de más de 2,9° (§3);
 - al sur de la ruta, nada de más de 13,8 m de punta, y nada adentro del monte del fondo (z > 11,2);
-- arriba de las crestas: `pelado(x, z)` es verdadero donde el terreno pasa de 0,7 m y no hay manchón. `caserio.gd` lo usa para no plantar ahí el monte viejo (tira los mismos dados: el resto del monte queda igual).
+- arriba de las crestas: `pelado(x, z)` es verdadero donde el terreno pasa de 0,7 m y no hay manchón. `caserio.gd` lo usa para no plantar ahí el monte viejo (tira los mismos dados: el resto del monte queda igual);
+- adentro de lo que pusieron los otros: una mata no brota sobre un asiento, un hallazgo o la pirca vieja de los paseos, ni sobre una piedra del arroyo (`relieve_plantas._claros`; hoy son 71 matas menos).
 
 ## 8. Los límites
 
@@ -167,19 +168,21 @@ Todo sigue en volúmenes (siluetas `alamo`, `sauce`, `paraiso`, `chato`, `mata`)
 
 ## 9. Para los que construyen encima
 
+Esto se escribió antes de que existieran los paquetes y sigue valiendo como contrato; lo que cada uno terminó haciendo está en el §13.
+
 **La altura.** `Relieve.altura(x, z)` es la única fuente (estática; cero exacto en `LLANO` y con el relieve apagado). `Relieve.pie(x, z)` es dónde apoyar algo (la malla va 5 cm más abajo: `HUNDIDO`); `Relieve.normal(x, z)`, hacia dónde inclinarlo; `Relieve.pendiente(x, z)`, los grados. En lo que se pisa, `j.afueras.relieve.suelo(x, z)` da la altura de la malla, que es lo que toca Nico (difiere menos de 15 cm sobre las huellas). `Relieve.huella(nodos)` devuelve una huella con su altura real.
 
 **Paseos.** Las huellas y los sitios de §4 y §5. El mirador, la llegada, la silleta, el hito, la vega, la playita, el vado y el rincón están en `SITIOS` como (x, z, alto) y la prueba vigila que el alto sea el del terreno. Para un banco, un cartel o una tranquera: `pie()` y, si tiene que frenar, una forma en `relieve._cuerpo` (campo del oeste) o `af._solido` (enfrente). Un objeto que se agarra apoyado en el lomo queda en el sector `bajo`, que sale de la física con Nico a más de 55 m (ver pendientes). El portillo no tiene travesaño ni postes altos: si se viste, que nada pase de 1,6 m en la mirada desde el rincón del playón hacia la ruta. Falta el texto de Nico contra los límites nuevos (leer `docs/auditorias/4.0/JUEGO-LIMPIO.md`).
 
-**Arroyo.** El eje es `Relieve._eje` (suavizado de `CAUCE`); `a_cauce(x, z)` la distancia; `medio_cauce(z)`, `medio_lecho(z)` y `nivel_agua(z)` el agua, el lecho y la cota. `en_agua(p)` y `frenar(pos, v)` son lo que usa afueras para que se vadee despacio: si cambia el ancho del agua, cambiarlo en `medio_cauce` y no en la malla. El agua provisoria son cuatro cintas (`agua_quebrada`, `agua_enfrente`, `agua_bajo`, `agua_monte`) con el sombreador de la laguna, más `ribera_enfrente`; se reemplazan sin tocar la altura. El sonido, con fuentes sólo al norte de z 11 y radio corto: en el sendero, el claro y el tajamar no se tiene que oír. La cinta del monte no se toca sin repetir los controles del fondo.
+**Arroyo.** El eje es `Relieve._eje` (suavizado de `CAUCE`); `a_cauce(x, z)` la distancia; `medio_cauce(z)`, `medio_lecho(z)` y `nivel_agua(z)` el agua, el lecho y la cota. Lo que frena al vadear es `Arroyo.frenar` (sobre las piedras de un vado no frena); `Relieve.en_agua(p)` y `Relieve.frenar` quedan para la prueba: si cambia el ancho del agua, cambiarlo en `medio_cauce` y no en la malla. El agua son cuatro cintas (`agua_quebrada`, `agua_enfrente`, `agua_bajo`, `agua_monte`) con el sombreador de `arroyo.gd`, más `ribera_enfrente` y `arroyo_lecho`. El sonido, con fuentes sólo al norte de z 11 y radio corto: en el sendero, el claro y el tajamar no se tiene que oír. La cinta del monte no se toca sin repetir los controles del fondo.
 
-**Vegetación.** Reemplazar `_silueta()` y `_cerrar_plantas()`; conservar `MANCHONES` como la distribución (o sumarle filas) y pasar todo lo nuevo por `vedado()`. Las matas van en `_mallas_plantas`: `densidad(f)` las ralea con el pasto del perfil (Baja 0,35). Lo del norte cuelga de `_norte`, que no se dibuja con la cámara al sur de z 24. Un material nuevo se anota con `g.precalentar`. Impostores y sombra cercana quedan para ese paquete: hoy nada proyecta. El monte viejo (`caserio.gd`) y los álamos de `playa.gd` siguen siendo de sus dueños.
+**Vegetación.** `MANCHONES` es la distribución (se le suman filas, acá o en `relieve_plantas.MAS`) y todo lo nuevo pasa por `vedado()`. `_planta()` sigue tirando los tres dados del volumen de la maqueta para que lo que viene después caiga donde caía. `densidad(f)` ralea las cartas con el pasto del perfil (Baja 0,35). Lo del norte cuelga de `_norte`, que no se dibuja con la cámara al sur de z 24. Un material con sombreador propio se anota con `g.precalentar` **y** se suma a `relieve.muestras()` (§13). El monte viejo (`caserio.gd`) y los álamos de `playa.gd` siguen siendo de sus dueños.
 
 **Lo que no se toca sin repetir los controles:** `LLANO`, `CERRADO`, la cuña de la fuga, la altura de la lomada cercana y de la Aguada (destello y «entrega»), el macizo del telón, la cola del morro y la altura de lo plantado al sur de la ruta (el fondo).
 
 ## 10. Cómo está armado
 
-- `juego/relieve.gd`: las tablas, la altura, los paños, la colisión, el agua provisoria, los límites, lo plantado. Prendido de fábrica en la rama; `-- --sin-relieve` (o `TN_SIN_RELIEVE=1` para la batería) deja el mundo de la 4.0.3.
+- `juego/relieve.gd`: las tablas, la altura, los paños, la colisión, los límites y dónde va lo plantado. Crea `arroyo.gd` (antes de armar los paños, que le piden el tono del lecho) y `relieve_plantas.gd` (con `load`, sin `preload`, para no cerrar un ciclo). `-- --sin-relieve` (o `TN_SIN_RELIEVE=1` para la batería) deja el mundo entero de la 4.0.3: §13.
 - **La receta de `altura`:** cero en `LLANO` → el máximo de los lomos (cada cresta es una polilínea de (x, z, alto, medio ancho); `LADOS` hace una falda más ancha que la otra y `RUGOSO` ondula la cresta) y de la vega → recorte contra lo llano con el talud (0,75; 1,15 en la barranca del lomo; 1,05 en el cerro) → la huella manda → el arroyo talla.
 - **Los paños** (`PANOS`): tres del norte y uno del morro, sin cuerpo y sin los triángulos de lo llano; tres del campo del oeste (`relieve_vega`, `relieve_lomo`, `relieve_bajo_e`), con grilla de medio metro, que son también la colisión. Las bochas de `PIEDRAS` van en la misma malla (y en la colisión donde se pisa).
 - **Ganchos en código ajeno:** `turno.gd` (la bandera; `relieve.densidad()` junto a la del pasto), `afueras.gd` (armar, portillo, `dentro()` con `cerrado()`, altura y filtro del pasto, el agua que frena), `caserio.gd` (el monte viejo sube con la falda y no se planta donde `pelado()`), `playa.gd` (hilos del portillo y altura de los álamos viejos), `animales.gd` (conejos), `inquietud.gd` (las paredes no tapan), `desvio_luz.gd` (el telón), `medir_rendimiento.gd` (dos vistas). `fondo.gd`, `tajamar.gd` y `persecucion*.gd` no se tocan. `edificio.gd`, `interior.gd` y `playa.gd` no cambiaron en esta etapa.
@@ -194,7 +197,7 @@ Capturas y láminas:
 python3 herramientas/relieve_lamina.py
 ```
 
-`forma/sin` es la 4.0.3 de verdad: `--sin-relieve` y además el `desvio_luz.gd` de antes del telón nuevo (el del commit 5f2fefb). `forma/retro`, las mismas vistas con `--aspecto Retro`.
+Cuando se sacaron esas capturas, `forma/sin` necesitaba además el `desvio_luz.gd` de antes del telón (el del commit 5f2fefb). Ya no: `--sin-relieve` pinta la sierra de la 4.0.3 (§13). `forma/retro`, las mismas vistas con `--aspecto Retro`.
 
 ## 11. Lo medido
 
@@ -240,5 +243,73 @@ Ninguna vista pasa sus topes. La forma cuesta lo mismo que la maqueta: entre 0 y
 - **Un objeto dejado en el lomo** queda en un sector que sale de la física con Nico lejos. No se probó qué pasa si despierta sin piso.
 - **El viernes**, salir por el portillo con la mochila cuenta como irse (`dia_viernes.gd`, |x| > 17,5). No se probó.
 - **El cerco** de la historia que agarra a Nico en el mirador lo deja en el playón (probado); con la persecución en curso, no.
-- **Sin hacer, porque son de los paquetes que siguen:** texturas y especies, sonido del arroyo, palos colgados donde el alambrado cruza el agua, los textos de Nico contra los límites nuevos, el croquis de papel (`desvio_mapa.gd`) y el texto de `afueras.borde_campo`.
-- **Rendimiento:** la pasada de etapas de `medir_rendimiento.gd --presupuesto` no vale con `--sin-presentar` (cuenta los cuadros presentados y da «la ventana no dibujó»; por eso la corrida sale con código 1). Falta repetirla con la ventana a la vista, y en Baja. No se midió en Windows ni en un equipo modesto.
+- **Lo que era de los paquetes que seguían** (especies, el sonido del arroyo, los palos donde el alambrado cruza el agua, los textos de Nico contra los límites, `afueras.borde_campo`) está hecho: §13. Sigue sin hacer el croquis de papel (`desvio_mapa.gd`).
+- **Rendimiento:** la pasada de etapas de `medir_rendimiento.gd --presupuesto` no vale con `--sin-presentar` (cuenta los cuadros presentados y da «la ventana no dibujó»; por eso la corrida sale con código 1). Falta repetirla con la ventana a la vista. No se midió en Windows ni en un equipo modesto.
+
+## 13. La integración: el paisaje entero
+
+Sobre la forma se construyeron cuatro paquetes, cada uno en su rama, y se unieron acá (`t3/4.1-relieve`). Ninguno cambió una altura.
+
+| Paquete | Archivo | Qué pone | Su documento o su prueba |
+|---|---|---|---|
+| Lo plantado | `relieve_plantas.gd` | Nueve árboles por especie, pajonal, pasto alto, cardos, juncos y cortaderas, con viento. Reverdece el pasto, el monte y los álamos viejos de enfrente. | [PLANTAS-4.1.md](PLANTAS-4.1.md), `prueba_relieve_plantas` |
+| El arroyo | `arroyo.gd` | El agua con su sombreador, el lecho con canto rodado, las piedras de los vados, la barranca, la ribera de enfrente, la alcantarilla con sus caños, el sonido por distancia, el coro de la noche y la crecida con la lluvia. | `prueba_arroyo`, `medicion/medir_arroyo.gd` |
+| Los paseos | `paseos.gd` | El portillo que se abre, los carteles, el piso de las huellas, el banco del mirador y la piedra de la playita, la pirca vieja, la tranquera de alambre y seis hallazgos que Nico anota en «Cosas mías». | `prueba_paseos` |
+| La vida del playón | `estacion_vida.gd` | El patio del este con el paraíso, el rincón de la parra, la santa rita, malvones, cubiertas encaladas, torcazas. Cuatro cosas usables sin historia. | `prueba_estacion_vida` |
+
+### Lo que hubo que ajustar para que convivan
+
+- **`--sin-relieve` es el mundo entero de la 4.0.3.** Antes apagaba el relieve y lo que cuelga de él, pero dejaba la vida del playón y el telón nuevo de la sierra. Ahora `estacion_vida.gd` tampoco se arma (su `--sin-vida` sigue sirviendo para apagarla sola) y el cielo tiene un uniforme, `paisaje`, que con cero pinta la sierra de antes. Comparado con las capturas de la 4.0.3 que guardó la forma: de tarde difieren entre 0,00 y 0,19 % de píxeles; al atardecer y de noche, entre 1 y 3 %, todo en la franja del horizonte (un camión que pasa, el banco de niebla que se mueve). `prueba_relieve` vigila el interruptor.
+- **Lo plantado deja libre lo de los otros.** Las cartas se sembraban sin saber dónde iban el banco, el mojón, el bebedero, el arado, la pirca vieja ni las piedras del arroyo. `relieve_plantas._claros` las saca de ahí (71 matas) tirando los mismos dados, así que el resto queda donde estaba. `prueba_relieve_plantas` lo vigila.
+- **La ladera en sombra al atardecer.** El sol del atardecer queda a seis grados; con la luz ambiente del juego, lo que no lo recibe sale casi negro (22 de 255). En un mundo llano eso eran sombras finas; con relieve eran laderas enteras y la sombra larga de cada sauce, negras, justo sobre la huella del mirador y la vega. El material del terreno (el del pueblo, compartido) tiene ahora un uniforme `relleno` que sólo toman los vértices de alfa cero: el terreno del relieve, el lecho del arroyo y la cinta de las huellas. `relieve._rellenar()` lo prende con el sol por debajo de 25° y lo apaga de tarde y de noche: ahí no cambia nada. Los lotes de siempre llevan alfa uno y no lo reciben.
+- **Ningún faro hace compilar lo plantado ni el agua.** Lo plantado y el agua tienen sombreador propio, y Compatibility compila una variante por cada combinación de luces que los toca. Con todo unido, la primera noche que un auto pasaba con los faros prendidos o Nico alumbraba el arroyo con la linterna, el cuadro se iba a 70 ms (`jue_noticia/tele`) y 42 ms (`vie_fotos/volante`), según por dónde viniera el tránsito. La estación ya tenía la solución para lo suyo: muestras diminutas de cada material, pegadas a la cámara detrás de cada carga, una por combinación de luces. `relieve.muestras()` le pasa lo plantado (en malla y en MultiMesh) y el agua. Medido prendiendo una luz nueva sobre la vega: 279, 105 y 70 ms antes; 60, 46 y 15 después, que es lo que cuesta con lo plantado y el agua ocultos (lo que queda es de materiales que ya estaban). Empezar tarda entre 0,3 y 0,8 s más.
+- **`relieve.gd` sin restos de la maqueta:** fuera las constantes del agua y del hormigón que pasaron a `arroyo.gd` y la tabla de transformaciones de los volúmenes. `_planta()` sigue tirando sus tres dados.
+
+### Lo que se miró junto
+
+- La batería: `--paralelo 6` da 94 de 94 con el paisaje, 94 de 94 con `TN_SIN_RELIEVE=1` (el mundo de la 4.0.3), 94 de 94 con `TN_SIN_VIDA=1` y 94 de 94 con `TN_FUNDIR_ESTRICTO=1`, sin inestables y sin errores de Godot en los registros.
+- El auto gris, con la regla del juego: desde la caja, la ventanilla, el playón, el portillo, la subida, la silleta, el mirador, la vuelta, el banco del mirador y trece puestos de la estación (`prueba_relieve`, `prueba_paseos`, `prueba_estacion_vida`). Desde el sillón de la parra se ve la banquina a 30 m; el portillo queda a 27,8 m; espanta a 25.
+- El fondo de la persecución: cada paquete repitió los controles contra la forma (0,00 a 0,25 % de día y en el apagón). De noche el tajamar dio entre 0,2 y 2,3 % según la corrida; dos corridas iguales difieren hasta 3,9 % por la niebla, así que eso no quedó separado del ruido.
+- Las láminas: `capturas/4.1/lamina_final.jpg` (Retro, el look de fábrica: la 4.0.3 y la 4.1 de tarde, y la 4.1 al atardecer y de noche), `lamina_final_sobrio.jpg` (lo mismo con Sobrio) y `lamina_final_horas.jpg` (el atardecer y la noche, antes y después). Nueve vistas: la caja, el playón hacia enfrente, el playón al oeste, llegando por la ruta de cada lado, el mirador, el arroyo, la estación desde la banquina y el patio.
+
+```
+for look in Retro Sobrio; do for modo in "" "--sin-relieve"; do
+  "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 \
+    --script res://medicion/capturas_relieve.gd -- --sin-presentar --bloques final --horas tarde,atardecer,noche \
+    --aspecto $look --salida ../capturas/4.1/final/$(echo $look | tr A-Z a-z) $modo
+done; done
+python3 herramientas/paisaje_lamina.py
+```
+
+### Costo del paisaje entero
+
+Mac M4 Pro, enchufada, sin otro Godot corriendo, `medir_rendimiento.gd --presupuesto --sin-presentar`. CSV en `docs/auditorias/4.1/final_alta.csv`, `final_baja.csv` y `final_sin_relieve_baja.csv` (la 4.0.3 en Baja, con `--sin-relieve`).
+
+| Vista | Llamadas 4.0.3 (Alta) | 4.1 Alta | p95 · peor (ms) | Tope | 4.0.3 Baja | 4.1 Baja | p95 · peor (ms) |
+|---|---:|---:|---|---|---:|---:|---|
+| `portada` | 777 | 791 | 5,8 · 6,8 | 12 · 900 · 40 | 605 | 616 | 3,7 · 4,5 |
+| `shop` | 582 | 603 | 5,2 · 6,0 | 10 · 700 · 40 | 561 | 579 | 3,6 · 4,6 |
+| `bano` | 529 | 571 | 5,3 · 6,0 | 10 · 650 · 40 | 525 | 549 | 3,7 · 4,4 |
+| `playon` | 149 | 163 | 4,2 · 4,8 | 10 · 400 · 40 | 137 | 146 | 2,2 · 2,8 |
+| `campo` | 63 | 80 | 4,1 · 5,6 | 10 · 300 · 40 | 55 | 64 | 1,8 · 2,9 |
+| `monitor` | 493 | 524 | 5,4 · 20,2 | 10 · 800 · 40 | 471 | 482 | 3,3 · 18,2 |
+| `tarde_shop` | 1.278 | 1.302 | 8,7 · 9,5 | 12 · 1.500 · 40 | 586 | 604 | 4,0 · 4,7 |
+| `tarde_llegada` | 1.612 | 1.648 | 9,9 · 10,4 | 12 · 1.800 · 40 | 765 | 791 | 4,8 · 5,8 |
+| `loma_mirador` | — | 798 | 7,8 · 19,3 | 12 · 900 · 40 | — | 549 | 3,8 · 4,8 |
+| `arroyo` | — | 33 | 5,0 · 5,8 | 10 · 400 · 40 | — | 28 | 1,6 · 3,0 |
+| `claro` | 511 | 527 | 5,4 · 6,1 | 10 · 600 · 40 | 392 | 406 | 3,1 · 3,7 |
+| `tajamar` | 72 | 85 | 3,6 · 4,3 | 10 · 300 · 40 | 57 | 67 | 1,9 · 2,4 |
+
+- La columna «4.0.3 (Alta)» es la de la maqueta (`relieve_sin_alta_bateria.csv`, a batería: valen las llamadas).
+- **Alta:** ninguna vista pasa sus topes. Peor entrada a una etapa, 37,7 ms (`mie_perro/tranquera`; tope 50). Empezar, 6,9 s la primera vez. La carga del sábado, con sus ánimos de luz, 425 ms congelada detrás de la placa.
+- **Baja:** peor entrada a una etapa, 32,6 ms. Dos de tres corridas completas dieron **un cuadro de 49 ms al empezar a medir `apagon_shop`** (tope 40); no apareció en la tercera, ni en dos corridas con `--sin-etapas`, ni en una con `--sin-relieve`, ni en una con `--sin-vida`. No quedó atribuido. Lo que se sospecha, sin probarlo: la linterna de Julián, que en la medición barre con el reloj, toca según dónde caiga una malla de la vereda bajo una combinación de luces que en esa parte de la medición nadie precalentó (ahí se entra al sábado con el salto del panel, que no pasa por la carga del día, y las muestras sólo se dibujan detrás de una carga). En una partida al sábado se entra siempre por la carga. `final_baja.csv` es la primera corrida, con el pico.
+- La corrida sale con código 1 en los dos perfiles porque la pasada de etapas se declara inválida sin presentar la ventana («la ventana no dibujó», 81 etapas): los tiempos de las etapas son los que midió, pero la herramienta no los da por buenos. Falta repetirla con la ventana a la vista.
+
+### Lo que queda del paisaje entero
+
+- **Nadie lo caminó.** Todo se miró en cuadros quietos y con jugadores automáticos. El viento en el pasto, el corte de las cartas a 62 m, la corriente y la espuma, la hoja del portillo, sentarse en el banco en pendiente, el vuelo de las torcazas: los tiene que ver una persona. Los seis sonidos del arroyo se sintetizaron sin escucharlos.
+- **Desde la caja, enfrente cambió poco.** La vidriera es una ranura de seis grados y el pasillo del auto gris se dejó como estaba: lo nuevo que entra por el vidrio son los álamos verdes, las lomadas y la sierra más alta. El cambio grande está en el playón, al oeste y llegando por la ruta.
+- **La noche del campo es la noche del juego:** en el mirador y en el arroyo casi no se ve. No se le puso luz para no romper el apagón.
+- **El relleno del atardecer** es parejo: aclara la ladera en sombra y también, un poco, la que está al sol. Es un número (`relieve.RELLENO`); si el dueño prefiere las sombras más duras, baja.
+- **La portada cambia de fondo** (el plano 6 gana el paraíso del patio) y la hoja «Cosas mías» suma seis renglones de hallazgos: son decisiones del dueño que cada paquete dejó anotadas.
+- Sin hacer: el croquis de papel de la libreta (`desvio_mapa.gd`), una fila del panel F1 para saltar al mirador, el cartel con el nombre del arroyo, impostores a lo lejos (lo sólido de las copas hace de silueta), y medir en Windows o en un equipo modesto.
