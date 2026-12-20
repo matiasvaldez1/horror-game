@@ -36,24 +36,28 @@ const SITIOS := {
 	"mojon": Vector2(-65.7, 5.2),
 	"bebedero": Vector2(-79.4, 3.1),
 	"marca": Vector2(-77.5, 10.8),
-	"arado": Vector2(-64.4, -53.2),
+	"arado": Vector2(-65.5, -52.6),
 }
 ## La tranquera de alambre donde termina la huella de enfrente: sobre el alambrado del fondo, de qué X a
 ## qué X.
 const TRANQUERA := Vector3(-87.5, -84.11, -74.92)
-## La pirca vieja de la cara norte, de arriba abajo: (x, z). Entre tramo y tramo queda un paso.
+## La pirca vieja, que cruza el lomo por la silleta, de la barranca del sur a la vuelta: (x, z). Entre
+## tramo y tramo queda un paso; por el primero pasa la huella.
 const PIRCA := [
-	[Vector2(-49.3, -2.5), Vector2(-49.0, -4.3)],
-	[Vector2(-48.7, -6.1), Vector2(-48.3, -8.2)],
+	[Vector2(-49.9, 4.2), Vector2(-49.7, .9)],
+	[Vector2(-49.5, -2.0), Vector2(-49.1, -4.6)],
+	[Vector2(-48.9, -6.0), Vector2(-48.5, -8.3)],
 ]
 ## La cinta de la huella va esto por encima del terreno.
 const ALZA := .035
 const MADERA := "#6a5a45"
 const MADERA_VIEJA := "#7d7466"
 const TABLA := "#8a8171"
+const BANCO := "#9a9080"
 const CAL := "#d9d5c6"
 const HIERRO := "#3c322c"
 const OXIDO := "#6e3d24"
+const HERRUMBRE := "#8a4f2e"
 const CEMENTO := "#a8a395"
 const BARRO := "#7b5a3c"
 const TIERRA := Color(.6, .5, .37)
@@ -223,9 +227,11 @@ func _portillo() -> void:
 	)
 	# La herradura, con las puntas para abajo, en la cara del poste que da al playón.
 	var h := Vector3(-17.9, 1.24, Relieve.PORTILLO_Z.x)
-	af._p(h + Vector3(0, .05, 0), Vector3(.02, .03, .11), HIERRO)
+	af._p(h + Vector3(0, .065, 0), Vector3(.024, .036, .15), HERRUMBRE)
 	for lado in [-1.0, 1.0]:
-		af._p(h + Vector3(0, -.01, lado * .045), Vector3(.02, .1, .026), HIERRO, Basis(Vector3(1, 0, 0), lado * .12))
+		af._p(
+			h + Vector3(0, -.01, lado * .062), Vector3(.024, .14, .034), HERRUMBRE, Basis(Vector3(1, 0, 0), lado * .1)
+		)
 	_zona("herradura", h + Vector3(.1, 0, 0), Vector3(.3, .4, .4), TEXTOS.herradura[0])
 
 
@@ -437,14 +443,14 @@ func _piedras_del_costado(nodos: Array, cada: float) -> void:
 		var q := p + lado * azar.randf_range(1.0, 1.35) + rumbo * azar.randf_range(-.6, .6)
 		if Relieve.a_cauce(q.x, q.y) < Relieve.medio_lecho(q.y) + .3 or not Relieve.CAMPO.grow(-.6).has_point(q):
 			continue
-		var ancho := azar.randf_range(.2, .42)
+		var ancho := azar.randf_range(.16, .3)
 		if not _cabe("piedra de la huella", q.x, q.y, ancho * .5, ancho):
 			continue
 		_caja(
 			q.x,
 			q.y,
 			ancho * .16,
-			Vector3(ancho, ancho * .55, ancho * azar.randf_range(.7, 1.1)),
+			Vector3(ancho, ancho * .5, ancho * azar.randf_range(.7, 1.2)),
 			_tono("#" + Relieve.PIEDRA.to_html(false), .82, 1.05),
 			Basis(Vector3.UP, azar.randf() * TAU) * Basis(Vector3(1, 0, 0), azar.randf_range(-.2, .2))
 		)
@@ -452,12 +458,12 @@ func _piedras_del_costado(nodos: Array, cada: float) -> void:
 
 ## Palos atravesados donde la huella se empina: escalones de quebracho, medio hundidos.
 func _escalones(nodos: Array) -> void:
-	var linea := _linea(nodos, 1.25)
+	var linea := _linea(nodos, 1.7)
 	for i in range(1, linea.size() - 1):
 		var a := linea[i - 1]
 		var b := linea[i + 1]
 		var sube := absf(r.suelo(b.x, b.y) - r.suelo(a.x, a.y)) / a.distance_to(b)
-		if sube < .2:
+		if sube < .22:
 			continue
 		var p := linea[i]
 		var rumbo := (b - a).normalized()
@@ -466,8 +472,8 @@ func _escalones(nodos: Array) -> void:
 		var eje := Vector3(rumbo.orthogonal().x, 0, rumbo.orthogonal().y)
 		eje = (eje - n * eje.dot(n)).normalized()
 		var base := Basis(n.cross(eje).normalized(), n, eje)
-		af._p(pie(p.x, p.y) + n * .03, Vector3(.13, .12, 1.5), _tono(MADERA, .85, 1.0), base)
-		piezas.append(["escalón", pie(p.x, p.y), .1, .7])
+		af._p(pie(p.x, p.y) + n * .03, Vector3(.13, .12, 1.16), _tono(MADERA, .9, 1.1), base)
+		piezas.append(["escalón", pie(p.x, p.y), .1, .6])
 
 
 ## Una estaca de punta blanca a un metro del nodo de la huella, del lado que se pide.
@@ -518,18 +524,18 @@ func _banco(donde: Vector2, hacia: Vector2, ojos: float) -> void:
 	var base := pie(donde.x, donde.y)
 	var asiento := base.y + .42
 	# El tronco, partido al medio: la cara plana arriba.
-	af._p(Vector3(base.x, asiento - .09, base.z), Vector3(1.62, .18, .36), MADERA_VIEJA, giro)
-	af._p(Vector3(base.x, asiento - .2, base.z), Vector3(1.5, .1, .24), _tono(MADERA_VIEJA, .8, .86), giro)
-	af._p(Vector3(base.x, asiento + .004, base.z), Vector3(1.56, .012, .3), _tono(MADERA_VIEJA, 1.06, 1.1), giro)
+	af._p(Vector3(base.x, asiento - .05, base.z), Vector3(1.62, .1, .34), BANCO, giro)
+	af._p(Vector3(base.x, asiento - .135, base.z), Vector3(1.5, .07, .22), _tono(BANCO, .78, .84), giro)
+	# Dos tacos del mismo tronco, cada uno con el alto que le pide el piso.
 	for lado in [-1.0, 1.0]:
-		var apoyo: Vector3 = base + giro * Vector3(lado * .56, 0, 0)
+		var apoyo: Vector3 = base + giro * Vector3(lado * .54, 0, 0)
 		var piso := pie(apoyo.x, apoyo.z).y
-		var alto: float = asiento - .2 - piso + .12
+		var alto: float = asiento - .16 - piso + .1
 		af._p(
-			Vector3(apoyo.x, piso + alto * .5 - .12, apoyo.z),
-			Vector3(.4, alto, .44),
-			_tono("#" + Relieve.PIEDRA.to_html(false), .85, 1.0),
-			giro * Basis(Vector3.UP, lado * .2)
+			Vector3(apoyo.x, piso + alto * .5 - .1, apoyo.z),
+			Vector3(.24, alto, .28),
+			_tono(BANCO, .7, .8),
+			giro * Basis(Vector3.UP, lado * .15)
 		)
 	_solido(Vector3(base.x, base.y + .25, base.z), Vector3(1.6, .5, .4), yaw)
 	af._evitar.append(Rect2(donde.x - 1.0, donde.y - 1.0, 2.0, 2.0))
@@ -562,9 +568,9 @@ func _vega() -> void:
 			giro * Basis(Vector3(1, 0, 0), .3)
 		)
 		# El caño que traía el agua, con su flotante.
-		af._p(base + giro * Vector3(.1, .5, 1.26), Vector3(.04, .04, .5), OXIDO, giro)
-		af._p(base + giro * Vector3(.1, .26, 1.5), Vector3(.04, .52, .04), OXIDO, giro)
-		af._p(base + giro * Vector3(.1, .44, .92), Vector3(.13, .1, .13), "#7a4a2c", giro)
+		af._p(base + giro * Vector3(.1, .5, 1.26), Vector3(.04, .04, .5), "#5a4636", giro)
+		af._p(base + giro * Vector3(.1, .26, 1.5), Vector3(.04, .52, .04), "#5a4636", giro)
+		af._p(base + giro * Vector3(.1, .44, .92), Vector3(.13, .1, .13), "#6b5540", giro)
 		_solido(base + Vector3.UP * .3, Vector3(.8, .7, 2.3), .12)
 		af._evitar.append(Rect2(b.x - .6, b.y - 1.4, 1.2, 2.8))
 		_zona("bebedero", base + Vector3.UP * .4, Vector3(1.0, .8, 2.4), TEXTOS.bebedero[0])
@@ -610,42 +616,52 @@ func _vega() -> void:
 # --- La pirca vieja ---
 
 
-## Piedra seca, baja y caída a trechos, que baja de la silleta por la cara norte: se ve desde la ruta y
-## desde el playón. Cada piedra se achica hasta quedar por debajo de las visuales; la que no entra, no va.
+## Piedra seca, baja y caída a trechos: cruza el lomo por la silleta y baja por la cara norte hasta la
+## vuelta. Se ve desde la ruta y desde el playón, y la huella pasa por uno de sus pasos. Cada piedra se
+## achica hasta quedar por debajo de las visuales; la que no entra, no va.
 func _pirca_vieja() -> void:
+	var gris: String = Relieve.MURO
 	for tramo in PIRCA:
 		var a: Vector2 = tramo[0]
 		var b: Vector2 = tramo[1]
 		var largo := a.distance_to(b)
-		var n := maxi(1, roundi(largo / .95))
+		var n := maxi(2, roundi(largo / .52))
 		var yaw := atan2((b - a).x, (b - a).y)
 		var puestas := 0
 		for k in n:
-			var p := a.lerp(b, (k + .5) / n) + Vector2(azar.randf_range(-.07, .07), azar.randf_range(-.05, .05))
-			var alto := azar.randf_range(.38, .62)
-			while alto > .22 and r.tapa(p, alto, .35) != "":
-				alto -= .08
-			if not _cabe("pirca vieja", p.x, p.y, alto, .35):
+			var p := a.lerp(b, (k + .5) / n) + Vector2(azar.randf_range(-.06, .06), azar.randf_range(-.04, .04))
+			# Las puntas, más bajas: ahí se fue cayendo.
+			var punta := minf(k, n - 1 - k) < 1
+			var alto := azar.randf_range(.24, .34) if punta else azar.randf_range(.36, .5)
+			while alto > .2 and r.tapa(p, alto + .2, .3) != "":
+				alto -= .06
+			if not _cabe("pirca vieja", p.x, p.y, alto, .3):
 				continue
 			puestas += 1
+			var giro := Basis(Vector3.UP, yaw + azar.randf_range(-.14, .14))
 			_caja(
-				p.x,
-				p.y,
-				alto * .5 - .08,
-				Vector3(azar.randf_range(.46, .6), alto, largo / n + .1),
-				_tono(Relieve.MURO, .86, 1.06),
-				Basis(Vector3.UP, yaw + azar.randf_range(-.1, .1))
+				p.x, p.y, alto * .5 - .07, Vector3(azar.randf_range(.42, .56), alto, largo / n + .06), _tono(gris, .84, 1.06), giro
 			)
+			# La hilada de arriba, donde queda: piedras más chicas, corridas.
+			if not punta and azar.randf() < .62 and r.tapa(p, alto + .2, .3) == "":
+				var tapa := azar.randf_range(.14, .22)
+				_caja(
+					p.x + azar.randf_range(-.05, .05),
+					p.y,
+					alto - .07 + tapa * .5 - .02,
+					Vector3(azar.randf_range(.28, .4), tapa, azar.randf_range(.3, .44)),
+					_tono(gris, .9, 1.12),
+					giro * Basis(Vector3.UP, azar.randf_range(-.3, .3))
+				)
 		if puestas > 0:
 			var c := (a + b) * .5
-			var alto_medio := (pie(a.x, a.y).y + pie(b.x, b.y).y) * .5
-			_solido(Vector3(c.x, alto_medio + .3, c.y), Vector3(.5, 1.5, largo), yaw)
+			_solido(Vector3(c.x, (pie(a.x, a.y).y + pie(b.x, b.y).y) * .5 + .3, c.y), Vector3(.5, 1.5, largo), yaw)
 		# Lo que se cayó: piedras sueltas a los costados de cada punta.
 		for punta in [a, b]:
 			for k in 3:
-				var q: Vector2 = punta + Vector2(azar.randf_range(-.9, .9), azar.randf_range(-.7, .7))
-				var ancho := azar.randf_range(.22, .4)
-				if Relieve.a_linea(q.x, q.y, Relieve.SUBIDA) < 1.2 or Relieve.a_linea(q.x, q.y, Relieve.VUELTA) < 1.0:
+				var q: Vector2 = punta + Vector2(azar.randf_range(-.8, .8), azar.randf_range(-.6, .6))
+				var ancho := azar.randf_range(.18, .32)
+				if Relieve.a_linea(q.x, q.y, Relieve.SUBIDA) < 1.1 or Relieve.a_linea(q.x, q.y, Relieve.VUELTA) < 1.0:
 					continue
 				if _cabe("piedra caída", q.x, q.y, ancho * .5, ancho):
 					_caja(
@@ -653,7 +669,7 @@ func _pirca_vieja() -> void:
 						q.y,
 						ancho * .15,
 						Vector3(ancho, ancho * .6, ancho * .8),
-						_tono(Relieve.MURO, .8, 1.0),
+						_tono(gris, .8, 1.0),
 						Basis(Vector3.UP, azar.randf() * TAU) * Basis(Vector3(1, 0, 0), azar.randf_range(-.25, .25))
 					)
 
