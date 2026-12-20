@@ -3,8 +3,11 @@ extends "res://relieve_plantas.gd"
 ## los mismos armadores por especie. Dónde va cada árbol lo sigue diciendo fondo._monte() (y con él los
 ## troncos que frenan); acá está qué es cada uno y lo que crece entre ellos. Es sólo dibujo: no suma
 ## colisión ni capa 64, así que la persecución, la linterna y la vista de Julián no cambian.
-##   Dosel       talas, molles, algarrobos, espinillos y chañares, de alturas distintas. Adentro de lo que
-##               se camina, sólo los de copa alta: la copa no baja a la altura de los ojos.
+##   Dosel       talas, molles, algarrobos, espinillos y chañares, de alturas distintas. Talas y algarrobos
+##               abren la copa en paraguas, con ramas largas casi horizontales, y los molles son anchos: las
+##               copas se tocan con las de los vecinos y tapan casi todo el cielo. Detrás del borde de lo
+##               que se camina, una segunda y una tercera fila (sólo dibujo) cierran el horizonte. Sobre lo
+##               que se camina ninguna copa baja de PISO_COPA.
 ##   Sotobosque  renovales, piquillín, chañar chico y chilca; los cercos del claro y los bordes del monte
 ##               son una pared de matas con algún árbol chico encima.
 ##   Piso        pasto del monte, cardos, hojarasca y ramas caídas. A menos de Fondo.SIN_MATAS del sendero
@@ -30,6 +33,42 @@ const BAJO_SENDERO := .8
 ## Más allá de estos metros de lo caminable sólo se ve la silueta: copas de menos gajos y menos cartas
 ## (más grandes), y en el piso nada.
 const LEJOS := 6.0
+## Lo más bajo de una copa (con sus hojas) sobre lo que se camina, o pegada: por debajo de 2,6 m no hay nada.
+const PISO_COPA := 2.75
+## Las copas en paraguas: dónde se abre el tronco (fracción de alto), cuántas ramas, su largo y la altura y el
+## radio de su bulto (fracciones de alto y de ancho), qué tan chato es, el grueso del tronco, la chance de un
+## bulto a mitad de rama (el estrato medio), el tamaño de las cartas y las opciones de las hojas.
+const PARAGUAS := {
+	"tala":
+	{
+		"horqueta": .36,
+		"ramas": 5,
+		"largo": [.72, 1.0],
+		"alto": [.72, .88],
+		"radio": [.36, .46],
+		"chata": .46,
+		"grueso": .05,
+		"medio": .5,
+		"tam": Vector2(.85, 1.35),
+		"op": {},
+	},
+	"algarrobo":
+	{
+		"horqueta": .28,
+		"ramas": 6,
+		"largo": [.82, 1.1],
+		"alto": [.62, .82],
+		"radio": [.32, .4],
+		"chata": .36,
+		"grueso": .07,
+		"medio": .4,
+		"tam": Vector2(.85, 1.3),
+		"op": {"apaga": .86, "flor": CREMA},
+	},
+}
+## Paso de la grilla de la segunda y la tercera fila, y hasta cuántos metros de lo caminable llegan.
+const PASO_FILAS := 3.4
+const HONDO_FILAS := 13.0
 
 var f
 ## Lo que se está armando queda lejos de lo caminable (ver LEJOS).
@@ -54,6 +93,7 @@ func vestir(fondo, arboles: Array, matas: Array, setos: Array) -> void:
 	set_process(false)
 	for a in arboles:
 		_arbol(a[0], a[1], a[2], a[3])
+	_filas(arboles)
 	for m in matas:
 		_matorral(m[0], m[1], m[2])
 	for k in setos.size():
@@ -95,7 +135,7 @@ func _copa(
 	op := {}
 ) -> void:
 	var tono := _tono(esp.hojas, .08) * float(op.get("apaga", .82))
-	_bola(m, c, radios, tono, 5 if _lejos else 6, 2 if _lejos else 3, op.get("bulto", .14))
+	_bola(m, c, radios, tono, 5 if _lejos or radios.x < 1.3 else 6, 2 if _lejos else 3, op.get("bulto", .14))
 	_sombra(s, c, radios)
 	if _lejos:
 		_hojas(esp, c, radios, centro, ceili(cartas * .45), tam * 1.3, op)
@@ -123,7 +163,14 @@ func _arbol(pie: Vector3, alto: float, radio: float, adentro: bool) -> void:
 		h *= .72
 	var ancho := radio * 2.0 * azar.randf_range(.85, 1.15)
 	var p := Vector3(pie.x, 0, pie.z)
-	_lejos = _a_lo_caminable(p) > LEJOS
+	var borde := _a_lo_caminable(p)
+	_lejos = borde > LEJOS
+	# Pegado a lo caminable la copa se abre por encima de PISO_COPA: el árbol tiene que dar el alto. El molle,
+	# que arranca del suelo, no crece ahí.
+	if borde < ancho:
+		h = maxf(h, 5.0)
+		if especie == "molle":
+			especie = "tala"
 	var m := _malla_de(_solidos, _zona(p))
 	m.pie_y = 0.0
 	m.alto = h
@@ -149,6 +196,156 @@ func _arbol(pie: Vector3, alto: float, radio: float, adentro: bool) -> void:
 		var a := azar.randf() * TAU
 		var q := p + Vector3(cos(a), 0, sin(a)) * ancho * .3
 		_piquillin(q, azar.randf_range(.9, 1.6), azar.randf_range(1.1, 1.8))
+
+
+## La segunda y la tercera fila: detrás del borde de lo que se camina, donde nadie llega, más árboles (sólo
+## dibujo) entre los que ya había, para que entre los troncos no se vea el horizonte.
+func _filas(arboles: Array) -> void:
+	var pies := PackedVector2Array()
+	for a in arboles:
+		pies.append(Vector2(a[0].x, a[0].z))
+	for franja in Fondo.MONTE:
+		var zona: Rect2 = franja[0]
+		var x := zona.position.x
+		while x < zona.end.x:
+			var z := zona.position.y
+			while z < zona.end.y:
+				var q := Vector2(x, z) + Vector2(azar.randf_range(-1, 1), azar.randf_range(-1, 1)) * PASO_FILAS * .3
+				var radio := azar.randf_range(1.9, 2.7)
+				var tira := azar.randf()
+				z += PASO_FILAS
+				var p := Vector3(q.x, -.1, q.y)
+				var borde := _a_lo_caminable(p)
+				if tira < .2 or borde < 1.2 or borde > HONDO_FILAS or Fondo.en_fondo(p) or f._despejado(q, false):
+					continue
+				var junto := false
+				for o in pies:
+					if o.distance_squared_to(q) < 4.8:
+						junto = true
+						break
+				if junto:
+					continue
+				pies.append(q)
+				_arbol(p, 0.0, radio, false)
+				_anotar("segunda fila")
+			x += PASO_FILAS
+
+
+## Talas y algarrobos del monte: la copa en paraguas (ver _paraguas).
+func _tala(m: Malla, _s: Malla, pie: Vector3, alto: float, ancho: float) -> void:
+	_paraguas(m, ESPECIES.tala, PARAGUAS.tala, pie, alto, ancho)
+
+
+func _algarrobo(m: Malla, _s: Malla, pie: Vector3, alto: float, ancho: float) -> void:
+	_paraguas(m, ESPECIES.algarrobo, PARAGUAS.algarrobo, pie, alto, ancho)
+
+
+## Copa en paraguas: el tronco hasta la horqueta y de ahí ramas largas que suben un poco y se abren casi
+## horizontales, cada una con su bulto chato lejos del pie y, a veces, otro más chico a mitad de camino (el
+## estrato medio). Arriba, un bulto que junta todo. Lejos de lo caminable, además, una falda baja que tapa
+## el horizonte entre los troncos.
+func _paraguas(m: Malla, esp: Dictionary, forma: Dictionary, pie: Vector3, alto: float, ancho: float) -> void:
+	var corteza := _lineal(esp.tronco)
+	var borde := _a_lo_caminable(pie)
+	var cae := Vector3(azar.randf_range(-1, 1), 0, azar.randf_range(-1, 1)).normalized() * ancho * .05
+	var hy: float = alto * forma.horqueta
+	if borde < ancho:
+		hy = maxf(hy, PISO_COPA - .1)
+	var horqueta := pie + cae + Vector3.UP * hy
+	var grueso: float = alto * forma.grueso
+	var lados := 5 if _lejos else 6
+	_rama(
+		m,
+		[pie - Vector3.UP * .1, pie + cae * .6 + Vector3.UP * hy * .5, horqueta],
+		grueso,
+		grueso * .72,
+		corteza,
+		lados
+	)
+	var centro := horqueta + Vector3.UP * alto * .3
+	var tam: Vector2 = forma.tam
+	var op: Dictionary = forma.op
+	var ramas: int = forma.ramas - (1 if _lejos else 0)
+	var giro := azar.randf() * TAU
+	for k in ramas:
+		var a := giro + TAU * k / ramas + azar.randf_range(-.3, .3)
+		var d := Vector3(cos(a), 0, sin(a))
+		var largo: float = ancho * azar.randf_range(forma.largo[0], forma.largo[1])
+		var radio: float = ancho * azar.randf_range(forma.radio[0], forma.radio[1])
+		var radios := Vector3(radio, radio * forma.chata, radio * azar.randf_range(.8, 1.0))
+		var arriba: float = pie.y + alto * azar.randf_range(forma.alto[0], forma.alto[1])
+		var c := _ubicar(horqueta, d * largo, arriba, radios, tam.y)
+		if c == Vector3.INF:
+			continue
+		var codo := horqueta + (c - horqueta) * Vector3(.4, .8, .4)
+		_rama(m, [horqueta, codo, c - d * radio * .3], grueso * .5, grueso * .16, corteza, 4)
+		_copa(m, null, esp, c, radios, centro, _cuantas(radios), tam, op)
+		if azar.randf() < forma.medio:
+			var rm := radio * azar.randf_range(.55, .7)
+			var rads := Vector3(rm, rm * .6, rm)
+			var cm := _ubicar(horqueta, d * largo * azar.randf_range(.38, .55), lerpf(hy, c.y, .45), rads, tam.y)
+			if cm != Vector3.INF:
+				_copa(m, null, esp, cm, rads, centro, _cuantas(rads), tam, op)
+		# La falda: de lejos, casi en cada rama y más ancha, es la pared que tapa el horizonte.
+		if borde > 1.5 and azar.randf() < (.85 if _lejos else .35):
+			var rf := radio * (azar.randf_range(.65, .8) if _lejos else azar.randf_range(.5, .65))
+			var radf := Vector3(rf, rf * .7, rf)
+			var cf := _ubicar(
+				pie, d * largo * azar.randf_range(.5, .8), pie.y + azar.randf_range(1.5, 2.4), radf, tam.y
+			)
+			if cf != Vector3.INF:
+				_rama(m, [codo.lerp(c, .2), cf], grueso * .22, grueso * .1, corteza, 3)
+				_copa(m, null, esp, cf, radf, centro, _cuantas(radf), tam, op)
+	var rt := ancho * .3
+	var arriba_t := Vector3(rt, rt * .55, rt)
+	var ct := _ubicar(centro, Vector3.ZERO, pie.y + alto * .92, arriba_t, tam.y)
+	if ct != Vector3.INF:
+		_copa(m, null, esp, ct, arriba_t, centro, _cuantas(arriba_t), tam, op)
+
+
+## Molle del monte: una bola ancha y oscura que arranca casi del suelo, con un anillo de bultos más bajos.
+func _molle(m: Malla, _s: Malla, pie: Vector3, alto: float, ancho: float) -> void:
+	var esp: Dictionary = ESPECIES.molle
+	_rama(m, [pie - Vector3.UP * .1, pie + Vector3.UP * alto * .3], alto * .05, alto * .04, _lineal(esp.tronco), 5)
+	var centro := pie + Vector3.UP * alto * .56
+	var tam := Vector2(.8, 1.25)
+	# Pegado a un borde de lo caminable (los molles de los cercos) no se ensancha hacia adentro.
+	var r := minf(ancho * .5, maxf(_a_lo_caminable(pie) - .2, ancho * .35))
+	var radios := Vector3(r, alto * .42, r * .96)
+	_copa(m, null, esp, centro, radios, centro, _cuantas(radios), tam, {"apaga": .78})
+	var giro := azar.randf() * TAU
+	var bultos := 3 if _lejos else 4
+	for k in bultos:
+		var a := giro + TAU * k / bultos + azar.randf_range(-.3, .3)
+		var rb := ancho * azar.randf_range(.26, .32)
+		var rads := Vector3(rb, alto * .26, rb)
+		var y := pie.y + alto * azar.randf_range(.3, .45)
+		var c := _ubicar(centro, Vector3(cos(a), 0, sin(a)) * ancho * .42, y, rads, tam.y)
+		if c != Vector3.INF:
+			_copa(m, null, esp, c, rads, centro, _cuantas(rads), tam, {"apaga": .76})
+
+
+## Cuántas cartas lleva un bulto según su tamaño.
+func _cuantas(radios: Vector3) -> int:
+	return clampi(roundi(radios.x * radios.z * 1.4), 5, 10)
+
+
+## Dónde va el centro de un bulto de copa que sale de `desde` corrido `hacia` a la altura `y`. Si invade el
+## cielo del claro, el abra del tajamar o el alambrado del playón, se acerca al tronco (o no va: INF); si
+## queda sobre lo que se camina (o pegado), sube hasta que lo más bajo, hojas incluidas, quede sobre PISO_COPA.
+func _ubicar(desde: Vector3, hacia: Vector3, y: float, radios: Vector3, tam: float) -> Vector3:
+	var ancho := maxf(radios.x, radios.z)
+	for t in [1.0, .7, .45]:
+		var p := Vector3(desde.x + hacia.x * t, y, desde.z + hacia.z * t)
+		var q := Vector2(p.x, p.z)
+		if f._en_claro(q, ancho + 1.0) or Fondo.ABRA_TAJAMAR.grow(ancho * .8).has_point(q):
+			continue
+		if q.y - ancho < 10.8 and absf(q.x) < 20.0:
+			continue
+		if _a_lo_caminable(p) < ancho + tam:
+			p.y = maxf(p.y, PISO_COPA + radios.y * 1.14 + tam * .72)
+		return p
+	return Vector3.INF
 
 
 # --- Sotobosque ---
