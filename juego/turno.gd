@@ -74,6 +74,7 @@ var acecho = preload("res://acecho.gd").new()
 var sustos = preload("res://sustos.gd").new()
 var persecucion = preload("res://persecucion.gd").new()
 var finales = preload("res://finales.gd").new()
+var verde = preload("res://estacion_vida.gd").new()
 var afueras
 ## Caballos, vacas, cotorras, conejos, gallinas sueltas y gatos (animales.gd). Null sin afueras.
 var animales
@@ -214,6 +215,9 @@ func _ready():
 	mundo.add_child(facon)
 	facon.montar(self)
 	descanso.montar(self)
+	# gancho de estacion_vida.gd: lo verde y lo cuidado del playón (4.1). Suma dos asientos a descanso.
+	mundo.add_child(verde)
+	verde.montar(self)
 	pantalla = TextureRect.new()
 	# Los microeventos de la hora muerta: necesitan el edificio, los objetos, la radio y el perro.
 	mundo.add_child(inquietud)
@@ -521,6 +525,7 @@ func aplicar_calidad(c: Array):
 	if _fundido_hecho:
 		_detallar(_detalle_pedido)
 	clima.densidad(c[3])
+	verde.calidad(c)  # gancho de estacion_vida.gd: menos cartas y menos alcance en los perfiles bajos
 	if afueras:
 		for n in afueras.get_children():
 			if n is MultiMeshInstance3D and n.name.begins_with("pasto"):
@@ -1243,6 +1248,8 @@ func usar(a: CollisionObject3D):
 	if gomeria.accion(id):
 		return
 	if afueras and afueras.accion(id):
+		return
+	if verde.accion(id):
 		return
 	if utileria.usar(a):
 		return

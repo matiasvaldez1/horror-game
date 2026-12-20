@@ -100,6 +100,9 @@ func ejecutar(turno) -> bool:
 		"tajamar_agua",
 		"tajamar_cadena"
 	]
+	# La vida del playón (estacion_vida.gd): con `-- --sin-vida` no está.
+	if juego.verde.activo:
+		nuevas.append_array(["ev_banco", "ev_sillon", "ev_bebedero", "ev_canilla"])
 	for id in nuevas:
 		verificar(areas.has(id), "falta la interacción " + id)
 	verificar(areas.size() == 52 + nuevas.size(), "cantidad de interacciones: %d" % areas.size())

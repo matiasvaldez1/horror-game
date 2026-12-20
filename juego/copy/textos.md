@@ -3718,6 +3718,31 @@ Primero tenía que dejar lo que llevaba.
 `descanso.ahora_no`
 No me iba a sentar justo ahora.
 
+### El patio, la parra y lo que riega Sergio
+
+`vida.banco.accion`
+> Lo verde del playón (estacion_vida.gd): el banco del patio y el sillón de la parra son asientos; el bebedero y la manguera, dos cosas para usar. Sin historia: nada de esto nombra a Camila ni a Julián.
+Sentarme abajo del paraíso
+
+`vida.sillon.accion`
+Sentarme abajo de la parra
+
+`vida.bebedero.accion`
+Tomar agua
+
+`vida.bebedero`
+> Nico, la primera vez que toma.
+Agua de pozo. Salía fría, con gusto a caño.
+
+`vida.bebedero.otra`
+Fría. Con gusto a caño.
+
+`vida.canilla.accion`
+Mirar la manguera
+
+`vida.canilla`
+La manguera de Sergio. Enrollada siempre para el mismo lado.
+
 ### Chiquito y la pelota
 
 `perro.accion.acariciar_perro`
