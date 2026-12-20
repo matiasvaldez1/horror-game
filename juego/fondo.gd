@@ -126,6 +126,8 @@ var _con_rastro := false
 var _obra := {}
 ## El monte vestido con lo plantado del relieve (fondo_monte.gd). Nulo con `--sin-relieve`: queda el de antes.
 var monte
+## El techo de ramas sobre el camino (fondo_techo.gd). Nulo sin relieve.
+var techo
 ## Para las pruebas: da por apretada la tecla de usar.
 var sostener := false
 
@@ -753,6 +755,7 @@ func _monte():
 		monte = preload("res://fondo_monte.gd").new()
 		raiz.add_child(monte)
 		monte.vestir(self, arbolado, matorral, setos)
+		techo = preload("res://fondo_techo.gd").techar(self)
 		return
 	_multimalla("copas", copa, copas.map(func(c): return c[0]), copas.map(func(c): return c[1]))
 	_multimalla("troncos", tronco, troncos, [])

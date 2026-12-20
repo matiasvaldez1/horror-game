@@ -324,6 +324,7 @@ func probar():
 	for p in f.troncos_solidos:
 		ver(Fondo.al_sendero(Vector3(p.x, 0, p.y)) > 1.2, "un tronco quedó sobre el sendero en " + str(p))
 	_monte()
+	_techo()
 
 	# 7. El claro: tres estados, tapar con y sin pala.
 	ver(f.tierra() == "removida", "la tierra arranca removida")
@@ -566,3 +567,56 @@ func _monte():
 		"en Baja quedan %d cartas de %d" % [quedan, total]
 	)
 	m.calidad(1.0, 1.0)
+
+
+## El techo de ramas sobre el camino (fondo_techo.gd): sólo dibujo, sin sombra, cierra el cielo sin bajar
+## sobre lo que se camina y deja abiertos el claro y el tajamar.
+func _techo():
+	var t = f.techo
+	if not (j.afueras and j.afueras.relieve):
+		ver(t == null, "sin relieve no hay techo")
+		return
+	if OS.has_environment("TN_SIN_TECHO"):
+		return
+	ver(t != null, "el camino tiene techo")
+	var cuenta: Dictionary = t.cuenta_techo()
+	print("  techo: ", cuenta)
+	ver(
+		cuenta.cierre >= t.CIERRE.x and cuenta.cierre <= t.CIERRE.y,
+		"el techo tapa el %d %% del cielo sobre el camino" % roundi(cuenta.cierre * 100.0)
+	)
+	ver(
+		cuenta.cartas < 9000 and cuenta.triangulos < 60000,
+		"%d cartas y %d triángulos" % [cuenta.cartas, cuenta.triangulos]
+	)
+	ver(t.find_children("*", "CollisionObject3D", true, false).is_empty(), "el techo no suma colisión")
+	ver(t.find_children("*", "Light3D", true, false).is_empty(), "el techo no suma luces")
+	for n: GeometryInstance3D in t.solidas + t.mallas:
+		ver(n.material_override == j.afueras.relieve.plantas.material, "%s lleva el material de lo plantado" % n.name)
+		ver(n.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s no proyecta sombra" % n.name)
+		ver(n.visibility_range_end > 0.0, "%s se corta lejos" % n.name)
+	var malas := {"bajo": 0, "claro": 0, "tajamar": 0}
+	for n in t.mallas:
+		var mm: MultiMesh = n.multimesh
+		for i in mm.instance_count:
+			var x: Transform3D = n.global_transform * mm.get_instance_transform(i)
+			var q := Vector2(x.origin.x, x.origin.z)
+			var abajo: float = x.origin.y - .5 * (absf(x.basis.x.y) + absf(x.basis.y.y))
+			if Fondo.en_fondo(Vector3(q.x, 0, q.y)) and Fondo.al_sendero(Vector3(q.x, 0, q.y)) < 3.0 and abajo < 2.6:
+				malas.bajo += 1
+			if f._en_claro(q):
+				malas.claro += 1
+			if Fondo.ABRA_TAJAMAR.has_point(q):
+				malas.tajamar += 1
+	print("  hojas del techo donde no deben: ", malas)
+	for motivo in malas:
+		ver(malas[motivo] == 0, "ninguna hoja del techo en «%s» (%d)" % [motivo, malas[motivo]])
+	t.calidad(.35, .7)
+	var quedan := 0
+	var total := 0
+	for n in t.mallas:
+		var mm: MultiMesh = n.multimesh
+		total += mm.instance_count
+		quedan += mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+	ver(quedan < total * .8, "en Baja quedan %d hojas del techo de %d" % [quedan, total])
+	t.calidad(1.0, 1.0)
