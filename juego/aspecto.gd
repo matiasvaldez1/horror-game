@@ -41,7 +41,7 @@ const Filtro = preload("res://aspecto_filtro.gd")
 ##   sangrado   lo que la cinta le hace a la señal: color en bloques, realce, estela y peine;
 ##   tramado    amplitud de la matriz de la consola, en unidades de un canal de ocho bits.
 const LOOKS := {
-	"Retro": {"modo": 4, "escala": 1., "grano": .05, "vineta": .22, "color": 1., "curva": .8, "sangrado": 1.},
+	"Retro": {"modo": 4, "escala": 1., "grano": .035, "vineta": .16, "color": .8, "curva": .65, "sangrado": .7},
 	"Sobrio": {"modo": 0, "escala": 1., "grano": .03, "vineta": .11, "color": 1., "curva": 1., "revelado": 0.},
 	"Cinta": {"modo": 1, "escala": 1., "grano": .05, "vineta": .14, "color": 1., "curva": .5, "sangrado": 1.},
 	"Consola": {"modo": 2, "escala": 5. / 6., "grano": 0., "vineta": .1, "color": 1., "curva": 1., "tramado": 1.5},

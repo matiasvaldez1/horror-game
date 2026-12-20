@@ -19,8 +19,9 @@ const PLANOS := [
 		"dur": 15.0,
 		"fov": 30.0,
 		"adentro": false,
-		"desde": [Vector3(-11.8, .55, -15.2), Vector3(-4.6, 1.3, -9.6)],
-		"hasta": [Vector3(-11.8, .75, -14.0), Vector3(-4.0, 1.5, -9.8)]
+		# A ras del piso, de costado a los surtidores: la cucha queda atrás, a la izquierda, fuera del cuadro.
+		"desde": [Vector3(-8.6, .55, -10.8), Vector3(0.0, 1.2, -9.4)],
+		"hasta": [Vector3(-8.0, .65, -10.2), Vector3(0.4, 1.3, -9.2)]
 	},
 	{
 		"id": "nico",
@@ -29,8 +30,9 @@ const PLANOS := [
 		"adentro": false,
 		"nico": true,
 		# Desde el segundo paño, el neón no tapa la cara de Nico cuando se agacha.
-		"desde": [Vector3(5.3, 1.78, -6.7), Vector3(3.75, .95, -1.8)],
-		"hasta": [Vector3(4.6, 1.74, -6.7), Vector3(3.72, .95, -1.8)]
+		# Un poco más alto y mirando más arriba: la bici de Nico queda debajo del cuadro.
+		"desde": [Vector3(5.3, 1.85, -6.7), Vector3(3.75, 1.3, -1.8)],
+		"hasta": [Vector3(4.6, 1.82, -6.7), Vector3(3.72, 1.3, -1.8)]
 	},
 	{
 		"id": "auto",
@@ -38,8 +40,9 @@ const PLANOS := [
 		"fov": 40.0,
 		"adentro": false,
 		"auto": true,
-		"desde": [Vector3(-19.0, 1.3, -18.4), Vector3(-2.0, 1.3, -25.8)],
-		"hasta": [Vector3(-19.0, 1.35, -18.4), Vector3(-2.6, 1.3, -25.5)]
+		# Desde la banquina del playón, a seis metros del carril: el auto pasa entero y con sus faros.
+		"desde": [Vector3(-18.0, 1.5, -15.4), Vector3(-2.0, 1.1, -27.0)],
+		"hasta": [Vector3(-18.0, 1.55, -15.4), Vector3(-2.8, 1.1, -26.6)]
 	},
 	{
 		"id": "mostrador",
@@ -58,7 +61,7 @@ const PLANOS := [
 		"hasta": [Vector3(6.1, 1.15, 9.7), Vector3(9.3, 1.35, 6.9)]
 	},
 ]
-const CORTE := 1.25
+const CORTE := .9
 ## Desde la banquina, detrás de Nico: la estación prendida en el medio de la lluvia.
 const ENTRADA := {
 	"id": "entrada",
@@ -73,6 +76,8 @@ const LLEGADA := [Vector3(-3.0, 0, -16.2), Vector3(-1.5, 0, -9.6), Vector3(-.3, 
 const ABRE := 1.8
 const CIERRA := 1.0
 var entrando := false
+## Mientras calentar() recorre los planos detrás de la carga, la portada no mueve la cámara.
+var _calentando := false
 var _fin := 0.0
 var _saltar := false
 var _ocultos: Array[CanvasItem] = []
@@ -269,6 +274,52 @@ func empezar():
 	_siguiente()
 
 
+## Detrás de la pantalla de carga, cada plano con lo que se prende en él (el auto con sus faros, la luz
+## del patio, la lluvia y el relámpago a cero): lo que compilaba en plena portada congelaba la imagen
+## entre 100 y 575 ms (medicion/capturas_portada.gd --tirones). Deja todo como estaba.
+func calentar(carga) -> void:
+	if not listo:
+		return
+	var antes: Camera3D = j.vista.get_camera_3d()
+	_calentando = true
+	cam.current = true
+	show()
+	gotas.visible = true
+	foco.light_energy = 2.2
+	for rayo in [false, true]:
+		j.clima.calentar_rayo(rayo)
+		for i in PLANOS.size():
+			var p: Dictionary = PLANOS[i]
+			cam.fov = p.fov
+			j.sonido.set_inside(p.adentro)
+			if p.get("auto", false):
+				coche.show()
+			# El auto, en cada tramo de su pasada: sus faros alumbran cosas distintas según dónde va.
+			var tramos: Array = [100.0, 60.0, 35.0, 20.0, 5.0, -10.0, -40.0] if p.get("auto", false) else [0.0]
+			for u in [0.0, .5, 1.0]:
+				_encuadrar_plano(p, u)
+				negro.albedo_color.a = 0.0
+				for x: float in tramos:
+					coche.position.x = x
+					await RenderingServer.frame_post_draw
+			coche.hide()
+			if carga:
+				carga.avance(.985)
+	j.clima.calentar_rayo(false)
+	foco.light_energy = 0.0
+	negro.albedo_color.a = 1.0
+	_calentando = false
+	# La portada ya puede estar corriendo detrás de la carga: vuelve a su plano, entero.
+	if activo:
+		indice -= 1
+		_siguiente()
+		return
+	hide()
+	cam.current = false
+	if is_instance_valid(antes) and antes.is_inside_tree():
+		antes.make_current()
+
+
 func parar():
 	if not listo or not activo:
 		return
@@ -408,6 +459,8 @@ func _encuadrar_plano(p: Dictionary, u: float):
 
 
 func _process(dt: float):
+	if _calentando:
+		return
 	if entrando:
 		_entrar(dt)
 		return
@@ -420,13 +473,15 @@ func _process(dt: float):
 		_siguiente()
 		return
 	_encuadrar(t / p.dur)
-	if p.id == "auto" and not coche.visible and t >= p.dur * .5 - 4.0:
+	# El auto se prende desde el primer cuadro, todavía en negro y a cien metros: lo que compilen sus faros
+	# cae en el corte y no en el medio del plano.
+	if p.id == "auto" and not coche.visible:
 		coche.show()
 		motor.pitch_scale = 1.04
 		motor.play()
 	if coche.visible:
 		var recorrido: float = 14.0 * (t - (p.dur * .5 - 4.0))
-		coche.position.x = 51.0 - recorrido
+		coche.position.x = minf(51.0 - recorrido, 125.0)
 		for eje in ruedas:
 			eje.rotation.x = fposmod(recorrido / .3, TAU)
 		# La nota del motor cae al pasar delante de la cámara.

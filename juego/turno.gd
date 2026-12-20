@@ -311,6 +311,7 @@ func _ready():
 	if carga:
 		await carga.tramo(Copy.t("carga.luces"), .81)
 		await precalentar()
+		await titulo.calentar(carga)
 		await ajustes.equipo.arrancar(carga)  # gancho de equipo.gd: mide el equipo una vez, detrás de la carga
 		await carga.tramo(Copy.t("carga.lista"), 1.)
 		cerrar_carga()

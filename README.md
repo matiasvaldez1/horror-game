@@ -2,6 +2,12 @@
 
 Terror narrativo en primera persona. Ruta 8, sur de Córdoba, noviembre de 2006.
 
+## 4.1.1 · cámara más suave y portada sin tirones
+
+- La cámara retro baja otro punto: menos grano, menos viñeta, menos color corrido y bordes menos curvos.
+- La portada ya no se congela cuando pasa el auto, cae un relámpago o titila la luz del patio: todo eso se prepara detrás de la pantalla de carga.
+- Planos de portada nuevos: los surtidores sin la cucha tapando medio cuadro, el auto pasando entero con sus faros desde la banquina y Nico sin la bici cortando el plano. Los cortes a negro son más cortos.
+
 ## 4.1.0 · el paisaje
 
 - La estación sigue llana y el campo alrededor tiene relieve: un lomo al oeste con una huella que sube a un mirador, cerros más cerca, lomadas con monte enfrente y un arroyo con vado, playita y una vega para sentarse.
@@ -36,7 +42,7 @@ Una campaña nueva que reemplaza a El Desvío. Cinco días en la estación de El
 
 ## Jugar en Windows
 
-1. [Descargá la versión 4.1.0 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.1.0-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
+1. [Descargá la versión 4.1.1 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.1.1-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
 2. Hacé clic derecho en el ZIP y elegí **Extraer todo**. Abrí la carpeta extraída y ejecutá **El Desvío.exe**. El ejecutable y la carpeta de guardado conservan sus nombres de siempre.
 3. Elegí **Empezar** para una partida nueva o **Continuar Ahora no** para retomar. Empezar de nuevo reemplaza la partida anterior.
 
