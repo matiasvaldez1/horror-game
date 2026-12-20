@@ -70,6 +70,10 @@ func _initialize():
 		process_frame.connect(func(): RenderingServer.force_draw(false))
 	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(k, "user://capturas_fondo_%d_%s.tmp" % [OS.get_process_id(), k])
+	# Con la ventana tapada macOS no deja dibujar: --sin-presentar dibuja igual, sin mostrarlo.
+	if "--sin-presentar" in args and DisplayServer.get_name() != "headless":
+		RenderingServer.render_loop_enabled = false
+		process_frame.connect(func(): RenderingServer.force_draw(false))
 	call_deferred("ejecutar")
 
 
