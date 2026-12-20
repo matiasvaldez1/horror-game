@@ -1,0 +1,15 @@
+hora,vista,tiron_ms,p95_ms,p95_sin_arroyo_ms,llamadas,llamadas_sin_arroyo
+tarde,vega,4.14,3.754,3.439,33,28
+tarde,vado,3.19,3.354,3.225,23,20
+tarde,agua_a_los_pies,3.32,3.482,3.055,22,19
+tarde,alcantarilla,3.60,3.590,3.405,29,24
+tarde,mirador,3.05,4.075,3.701,38,33
+tarde,enfrente,2.65,4.644,4.734,21,18
+tarde,ruta,3.87,4.922,5.555,24,21
+noche,vega,4.05,3.685,4.181,33,28
+noche,vado,4.64,3.565,4.281,23,20
+noche,agua_a_los_pies,3.64,5.082,5.211,22,19
+noche,alcantarilla,3.96,3.883,5.304,29,24
+noche,mirador,2.91,4.091,4.709,38,33
+noche,enfrente,2.90,3.895,3.940,21,18
+noche,ruta,5.01,4.649,3.503,58,55

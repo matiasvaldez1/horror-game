@@ -20,7 +20,10 @@ extends Node3D
 ##                (campo_sonoro.silencio) y con la veda de la música, y baja mientras alguien habla. Al sur de z 12 (el monte del
 ##                fondo, el sendero, el claro y el tajamar) no suena nada.
 ##   La lluvia    crecida (0 a 1) sigue a la lluvia: el agua sube unos centímetros, se ensancha, corre más
-##                rápido, se enturbia, hace más espuma y suena más fuerte.
+##                rápido, se enturbia, hace más espuma y suena más fuerte. crecer(valor) la fija a mano.
+##   Para los demás  `rocas` ([centro, tamaño, si está en el agua]) y `barrancas` ([labio, arriba, pie])
+##                dicen dónde hay piedra y dónde hay corte; pasos(), las piedras de los dos vados; `oido`,
+##                lo que se oye ahora (la corriente, los saltos, cuántos cantan y cuántos callaron).
 const Relieve = preload("res://relieve.gd")
 const Tajamar = preload("res://tajamar.gd")
 
@@ -202,6 +205,7 @@ var _t := 0.0
 var _t_luz := 0.0
 var _noche := -1.0
 var _crecida_puesta := -1.0
+var _hora_tajamar := -1.0
 var _cielo_puesto := Color.BLACK
 var _habla := 0.0
 var _antes := Vector3.INF
@@ -976,6 +980,7 @@ render_mode blend_mix, depth_draw_never, cull_back;
 uniform vec3 hondo : source_color = vec3(0.16, 0.27, 0.24);
 uniform vec3 claro : source_color = vec3(0.43, 0.5, 0.41);
 uniform vec3 remanso : source_color = vec3(0.18, 0.24, 0.21);
+uniform vec3 cielo_remanso : source_color = vec3(0.5, 0.6, 0.68);
 uniform vec3 cielo : source_color = vec3(0.66, 0.75, 0.81);
 uniform vec3 espuma : source_color = vec3(0.87, 0.89, 0.87);
 uniform float corre = 0.6;
@@ -997,10 +1002,12 @@ void fragment() {
 	vec3 n = normalize(vec3((a - b) * fuerza * 2.0, 1.0, (a + b - 1.0) * fuerza * 2.0));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	// Sin reflejo de verdad: a ras del agua se ve el cielo, y la corriente lo corta en vetas.
-	float rasante = 0.1 + 0.9 * pow(1.0 - clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0), 1.8);
+	float mira = 1.0 - clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
+	// En el remanso, el brillo del agua quieta del tajamar (el de laguna.gd): la boca no se distingue.
+	float rasante = mix(0.1 + 0.9 * pow(mira, 1.8), pow(mira, 3.0), manso);
 	vec3 agua = mix(mix(claro, hondo, COLOR.r), remanso, manso);
 	agua *= 1.0 + (a * b - 0.25) * 0.6 * rapido * (1.0 - manso);
-	vec3 color = mix(agua, cielo, rasante * mix(0.5, 0.72, manso));
+	vec3 color = mix(agua, mix(cielo, cielo_remanso, manso), rasante * mix(0.5, 0.75, manso));
 	// La espuma: donde brota (una piedra, el vado, un salto) y, con el arroyo crecido, motas en lo rápido.
 	float grano = c * 0.78 + b * 0.22;
 	float umbral = 1.02 - COLOR.g * 0.75 - crecida * 0.07 * rapido;
@@ -1012,7 +1019,7 @@ void fragment() {
 	METALLIC = 0.12 * (1.0 - blanca);
 	SPECULAR = 0.55;
 	// En lo bajo se ve el lecho; lo hondo, el remanso y lo que refleja el cielo tapan.
-	float tapa = mix(mix(0.34, 0.9, COLOR.r), 1.0, manso) + rasante * 0.55 + blanca * 0.5 + crecida * 0.25;
+	float tapa = mix(mix(0.34, 0.9, COLOR.r) + rasante * 0.55, 1.0, manso) + blanca * 0.5 + crecida * 0.25;
 	ALPHA = clamp(COLOR.a * tapa, 0.0, 1.0);
 }"""
 	return _sombreador
@@ -1065,9 +1072,13 @@ func _pintar(todo := false) -> void:
 	if animo is Array and animo.size() > 6:
 		tinte_cielo = .4 * (1.0 - smoothstep(5.0, 35.0, float(animo[6]))) * (1.0 - noche)
 	var crece := snappedf(crecida, .01)
-	if not todo and noche == _noche and crece == _crecida_puesta and cielo.is_equal_approx(_cielo_puesto):
+	# El remanso lleva la hora del tajamar (tajamar.gd la saca de las luces del pueblo), no la de la imagen.
+	var hora_tajamar: float = snappedf(caserio._noche(), .02) if caserio else noche
+	var igual := noche == _noche and hora_tajamar == _hora_tajamar and crece == _crecida_puesta
+	if not todo and igual and cielo.is_equal_approx(_cielo_puesto):
 		return
 	_noche = noche
+	_hora_tajamar = hora_tajamar
 	_crecida_puesta = crece
 	_cielo_puesto = cielo
 	var hondo := HONDO_DIA.lerp(HONDO_NOCHE, noche).lerp(cielo * .7, tinte_cielo)
@@ -1075,7 +1086,8 @@ func _pintar(todo := false) -> void:
 	var turbia := TURBIA.lerp(TURBIA * .2, noche)
 	material.set_shader_parameter("hondo", hondo.lerp(turbia * .7, crece * .7))
 	material.set_shader_parameter("claro", claro.lerp(turbia, crece * .8))
-	material.set_shader_parameter("remanso", Tajamar.AGUA_DIA.lerp(Tajamar.AGUA_NOCHE, noche))
+	material.set_shader_parameter("remanso", Tajamar.AGUA_DIA.lerp(Tajamar.AGUA_NOCHE, hora_tajamar))
+	material.set_shader_parameter("cielo_remanso", Tajamar.CIELO_DIA.lerp(Tajamar.CIELO_NOCHE, hora_tajamar))
 	material.set_shader_parameter("cielo", cielo)
 	material.set_shader_parameter("espuma", ESPUMA)
 	material.set_shader_parameter("corre", lerpf(.55, 1.15, crece))
@@ -1303,7 +1315,7 @@ func _voz(id: String, p: Vector3) -> AudioStreamPlayer3D:
 	return null
 
 
-## Cada paso en el agua se oye (el paso de charco lo pone audio.superficie) y, si hay persecución, se oye.
+## Cada paso en el agua suena a charco (lo pone audio.superficie) y, si hay persecución, Julián lo oye.
 func _pisada() -> void:
 	var n: Vector3 = j.nico.position
 	if not en_agua(n):
