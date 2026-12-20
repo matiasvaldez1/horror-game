@@ -226,6 +226,8 @@ const ALCANTARILLA := Vector2(-29.4, -17.0)
 const ALCANTARILLA_X := -84.0
 ## El lecho seco (canto rodado) queda a esta altura sobre el fondo; la barranca sube en RAMPA metros y,
 ## en las playas, en RAMPA_PLAYA.
+## Al norte de esta Z (la ruta) el monte viejo se planta también sobre el relieve.
+const NORTE_CON_MONTE := -17.0
 const LECHO_SECO := .2
 const RAMPA := 1.7
 const RAMPA_PLAYA := 5.0
@@ -357,11 +359,12 @@ const CIERRE_SUR := [
 	[Vector2(-38, 7.8), Vector2(-43, 6.6), "barranca"],
 	[Vector2(-43, 6.6), Vector2(-48, 5.0), "barranca"],
 	[Vector2(-48, 5.0), Vector2(-54, 5.0), "barranca"],
-	[Vector2(-54, 5.0), Vector2(-59.5, 6.0), "barranca"],
-	[Vector2(-59.5, 6.0), Vector2(-62.5, 6.7), "pirca"],
-	[Vector2(-62.5, 6.7), Vector2(-66, 6.8), "pirca"],
-	[Vector2(-66, 6.8), Vector2(-69, 6.0), "pirca"],
-	[Vector2(-69, 6.0), Vector2(-71.2, 4.6), "pirca"],
+	[Vector2(-54, 5.0), Vector2(-59.5, 4.6), "barranca"],
+	# La pirca va sobre el borde de la repisa, donde todavía se camina: más afuera la falda no se remonta.
+	[Vector2(-59.5, 4.6), Vector2(-62.5, 5.1), "pirca"],
+	[Vector2(-62.5, 5.1), Vector2(-66, 5.8), "pirca"],
+	[Vector2(-66, 5.8), Vector2(-69, 5.3), "pirca"],
+	[Vector2(-69, 5.3), Vector2(-71.2, 4.6), "pirca"],
 	[Vector2(-71.2, 4.6), Vector2(-74.5, 3.6), "barranca"],
 	[Vector2(-74.5, 3.6), Vector2(-77, 5.2), "barranca"],
 	[Vector2(-77, 5.2), Vector2(-77.5, 8.5), "barranca"],
@@ -1203,7 +1206,8 @@ static func monte(x: float, z: float) -> float:
 ## Ahí el monte viejo no sube: las crestas y las faldas van peladas (pajonal y piedra) y los árboles se
 ## juntan al pie, en las cañadas y en los manchones.
 static func pelado(x: float, z: float) -> bool:
-	return activo and altura(x, z) > .7 and monte(x, z) < .5
+	# Enfrente (al norte de la ruta) el monte sube a las lomadas: pelado, el horizonte quedaba más ralo que antes.
+	return activo and z > NORTE_CON_MONTE and altura(x, z) > .7 and monte(x, z) < .5
 
 
 ## Ahí no crece el pasto de afueras: el agua, el lecho, las huellas de los paseos nuevos, y donde una

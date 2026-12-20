@@ -370,7 +370,7 @@ func probar():
 	# 5. Los límites nuevos tienen su línea.
 	for limite in [
 		["la barranca", Vector2(-46, 5.3), Copy.t("paseos.borde_barranca")],
-		["la pirca del mirador", Vector2(-64.5, 6.2), Copy.t("paseos.borde_pirca")],
+		["la pirca del mirador", Vector2(-64.5, 5.0), Copy.t("paseos.borde_pirca")],
 		["el alambrado de la vega", Vector2(-82, 10.2), Copy.t("paseos.borde_alambrado")],
 		["la peña", Vector2(-92.6, 3.2), Copy.t("paseos.borde_pena")],
 	]:

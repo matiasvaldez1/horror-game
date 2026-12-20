@@ -19,6 +19,8 @@ const Copy = preload("res://copy.gd")
 const Relieve = preload("res://relieve.gd")
 const Datos = preload("res://paseos_datos.gd")
 ## Los que cuentan, en el orden en que se suelen encontrar.
+## Los minutos, desde el martes a las 00:00, en que empieza el sábado.
+const SABADO := 4 * 1440
 const HALLAZGOS := ["herradura", "nido", "mojon", "bebedero", "marca", "arado"]
 ## El portillo: la bisagra en el poste sur, la hoja hasta el poste norte y cuánto se abre (radianes).
 const BISAGRA := Vector3(-18.0, 0, .88)
@@ -818,7 +820,8 @@ func notas() -> Array:
 	var lista := []
 	var vistos := hallados()
 	for id in HALLAZGOS:
-		if vistos.has(id):
+		# La hoja del sábado queda en blanco: lo que encuentra ese día lo dice y no lo anota.
+		if vistos.has(id) and int(vistos[id]) < SABADO:
 			lista.append([int(vistos[id]), Datos.NOTAS[id]])
 	return lista
 

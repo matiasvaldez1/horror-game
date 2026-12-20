@@ -11,6 +11,8 @@ signal impacto_en_el_shop(pos: Vector3)
 
 const CAPA := 4
 const ALCANCE := 2.3
+## El alambrado oeste del playón: de ahí para el oeste lo alto es terreno que se camina, no un techo.
+const OESTE_PLAYON := -18.0
 ## Las herramientas largas van un poco a la derecha y abajo: el mango no cruza la mira.
 const COSTADO_HERRAMIENTA := Vector2(.16, .06)
 var j
@@ -848,7 +850,8 @@ func _physics_process(dt: float):
 			_despiertos.erase(b)
 			b.set_meta("v", Vector3.ZERO)
 			# Dormido arriba del techo del shop o de la marquesina no lo alcanza ninguna mira: vuelve a su
-			# lugar, como lo que cae del mapa. Lo del mate lo rescata mate.gd con la misma altura, y la pelota
+			# lugar (al oeste del alambrado del playón lo alto es el lomo, que se camina: ahí queda).
+			# Como lo que cae del mapa. Lo del mate lo rescata mate.gd con la misma altura, y la pelota
 			# del perro, perro.gd: su lugar es la cucha y la repone solo cuando Nico no la mira.
 			if (
 				b.sleeping
@@ -856,6 +859,7 @@ func _physics_process(dt: float):
 				and not b.freeze
 				and b.visible
 				and b.global_position.y > 3.3
+				and b.global_position.x > OESTE_PLAYON
 				and not _del_mate(b)
 				and b != j.perro.pelota
 			):

@@ -1077,8 +1077,10 @@ func _rescatar(paso: float):
 		if b == o.mano or b.freeze or not b.visible:
 			continue
 		var y := b.global_position.y
-		var lejos := Vector2(b.global_position.x, b.global_position.z).length() > 60.0
-		if y < -.3 or y > 3.3 or lejos or _dentro(b) or _bajo_mueble(b):
+		# El campo del oeste se camina (el lomo llega a seis metros y la vega queda a ochenta): no es perderse.
+		var campo: bool = b.global_position.x < o.OESTE_PLAYON
+		var lejos: bool = not campo and Vector2(b.global_position.x, b.global_position.z).length() > 60.0
+		if y < -.3 or (y > 3.3 and not campo) or lejos or _dentro(b) or _bajo_mueble(b):
 			b.set_meta("perdido", float(b.get_meta("perdido", 0.0)) + paso)
 		else:
 			b.set_meta("perdido", 0.0)

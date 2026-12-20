@@ -1698,7 +1698,10 @@ func _physics_process(dt: float):
 		if not b.visible or b == o.mano or b.get_meta("tirada", false):
 			continue
 		# Una bolsa que se cayó del mapa, o que quedó dormida arriba del techo, vuelve arriba de su tacho.
-		if b.global_position.y < -2.0 or (b.sleeping and b.global_position.y > 3.3):
+		if (
+			b.global_position.y < -2.0
+			or (b.sleeping and b.global_position.y > 3.3 and b.global_position.x > o.OESTE_PLAYON)
+		):
 			_sacar(b)
 			b.global_position = tachos[id].pos + Vector3.UP * .75
 			continue
