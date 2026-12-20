@@ -391,6 +391,9 @@ func apuntes() -> Array:
 	for uno in _dias:
 		notas.append_array(uno.notas())
 	notas.append_array(sustos.notas())
+	# Lo que encontró caminando (paseos.gd): un renglón por hallazgo.
+	if j.afueras and j.afueras.get("paseos"):
+		notas.append_array(j.afueras.paseos.notas())
 	notas.sort_custom(func(a, b): return a[0] > b[0])
 	var renglones := []
 	for nota in notas:

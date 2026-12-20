@@ -50,10 +50,10 @@ func pasar(id: String):
 func ejecutar(turno) -> bool:
 	juego = turno
 	nico = juego.nico
-	# Las afueras (af_) y la utilería (ut_) tienen su propia prueba.
+	# Las afueras (af_), la utilería (ut_) y los paseos (pa_) tienen su propia prueba.
 	for a in juego.get_tree().get_nodes_in_group("interactivos"):
 		var id := str(a.get_meta("id"))
-		if not id.begins_with("af_") and not id.begins_with("ut_"):
+		if not id.begins_with("af_") and not id.begins_with("ut_") and not id.begins_with("pa_"):
 			areas[a.get_meta("id")] = a
 	for id in ["silla_caja", "silla_afuera", "bici", "sobre_fotos", "pueblo_timbre", "cucha"]:
 		verificar(areas.has(id), "falta la interacción " + id)

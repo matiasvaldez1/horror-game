@@ -4,6 +4,7 @@ const Fondo = preload("res://fondo.gd")
 const Tajamar = preload("res://tajamar.gd")
 const Relieve = preload("res://relieve.gd")
 const Arroyo = preload("res://arroyo.gd")
+const Paseos = preload("res://paseos.gd")
 ## Las afueras de la estación: el campo de enfrente, la ruta caminable, el camino de tierra y el
 ## Paraje El Tala, un caserío de pocas cuadras al sudeste. Todo es estático y va en lotes por celda:
 ## una malla por celda de 40 m (más el suelo, las luces y el pasto en MultiMesh), así el campo entero
@@ -129,6 +130,8 @@ var caserio
 var laguna
 ## El relieve de la 4.1: los cerros, el lomo del oeste y el arroyo (relieve.gd). Sin él, null.
 var relieve
+## Lo que viste los paseos del relieve: el portillo, las huellas, el mirador y los hallazgos (paseos.gd).
+var paseos
 var activo := true
 ## Para la prueba: fuerza el clímax sin tocar la historia.
 var _lotes := {}
@@ -250,9 +253,15 @@ func build(juego) -> void:
 	laguna.montar(self)
 	_fondo()
 	if Relieve.activo:
+		# Los paseos visten el portillo: el relieve pregunta por ellos al armar el suyo.
+		if Paseos.pedidos():
+			paseos = Paseos.new()
 		relieve = Relieve.new()
 		add_child(relieve)
 		relieve.montar(self)
+		if paseos:
+			add_child(paseos)
+			paseos.montar(self)
 	if j.carga:
 		await j.carga.paso(0.57)
 	_pasto_armar()
@@ -2665,6 +2674,8 @@ func accion(id: String) -> bool:
 	if caserio and caserio.accion(id):
 		return true
 	if laguna and laguna.accion(id):
+		return true
+	if paseos and paseos.accion(id):
 		return true
 	if id == "pueblo_timbre":
 		if _t - _ultimo_timbre >= 1.0:
