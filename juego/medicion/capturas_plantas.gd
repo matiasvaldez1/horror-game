@@ -6,7 +6,8 @@ extends "res://medicion/capturas_relieve.gd"
 ##     [--aspecto Retro] [--calidad Alta] [--horas tarde,noche] [--solo sauce,caja] [--cerca] [--medir]
 ## Guarda <salida>/<con|sin>/<hora>_<vista>.png, como capturas_relieve.gd. Con --cerca, sólo las vistas de
 ## cerca (CERCA). Con --medir no guarda nada: imprime, por vista, las llamadas de dibujo y los triángulos
-## con lo plantado y sin lo plantado («PLANTAS|hora|vista|llamadas con|sin|triángulos con|sin»).
+## con lo plantado y sin lo plantado («PLANTAS|hora|vista|llamadas con|sin|triángulos con|sin») y, una
+## vez, cuánto se mueve el pajonal con el viento del clima y con el viento en cero («VIENTO|...»).
 ## Corre también sobre la rama del relieve sin vestir: ahí lo plantado son los volúmenes de la maqueta.
 
 ## [nombre, desde, hacia, horas]: una especie o un rincón por vista.
@@ -29,6 +30,8 @@ const CERCA := [
 	["talas_de_la_cabecera", Vector3(46, 1.6, -42), Vector3(52, 3.2, -48.4), "tarde"],
 	["cerro_desde_la_pirca", Vector3(60, 1.6, -47.6), Vector3(66, 9, -68), "tarde,atardecer"],
 	["alamos_de_enfrente", Vector3(-24, 1.6, -31.4), Vector3(-31, 5, -37), "tarde,noche"],
+	# Con la niebla del jueves y en el apagón del sábado, desde el playón.
+	["playon_al_lomo", Vector3(-12, 1.6, -4), Vector3(-45, 4, .5), "niebla,apagon"],
 ]
 
 
@@ -60,6 +63,8 @@ func ejecutar():
 				await medir(z, id)
 			else:
 				await foto(z, id, modo)
+		if "--medir" in args and id == "tarde":
+			await viento()
 	process_frame.disconnect(_sin_pausa)
 	await create_timer(.5).timeout
 	await j.apagar_audio_de_prueba()
@@ -110,3 +115,32 @@ func medir(z: Array, hora_id: String):
 	for n in nodos:
 		n.show()
 	print("PLANTAS|%s|%s|%d|%d|%d|%d" % [hora_id, z[0], con.x, sin.x, con.y, sin.y])
+
+
+## El viento está en el sombreador: dos cuadros separados por medio segundo difieren en la mitad de abajo
+## de la imagen (el pajonal) con el viento del clima, y casi nada con el viento en cero.
+func viento():
+	var plantas = j.afueras.relieve.get("plantas") if j.afueras.relieve else null
+	if plantas == null:
+		return
+	camara(Vector3(-53, 1.6, -.4), Vector3(-62, 4.4, 2.6))
+	await cuadros(24)
+	var medidas := []
+	for fuerza in [1.0, 0.0]:
+		# El clima escribe su viento en cada cuadro: se frena su proceso mientras dura la medida.
+		j.clima.set_process(false)
+		j.clima.viento = Vector3(9, 0, -4) * fuerza
+		plantas.set_process(true)
+		await cuadros(6)
+		var a: Image = j.vista.get_texture().get_image()
+		await cuadros(15)
+		var b: Image = j.vista.get_texture().get_image()
+		var distintos := 0
+		var mitad := a.get_height() / 2
+		for y in range(mitad, a.get_height()):
+			for x in a.get_width():
+				if absf(a.get_pixel(x, y).get_luminance() - b.get_pixel(x, y).get_luminance()) > .03:
+					distintos += 1
+		medidas.append(distintos * 100.0 / (a.get_width() * (a.get_height() - mitad)))
+		j.clima.set_process(true)
+	print("VIENTO|con viento %.2f %% de píxeles se mueven|sin viento %.2f %%" % medidas)

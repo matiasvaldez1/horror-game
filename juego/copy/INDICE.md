@@ -940,8 +940,8 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 ### Elvira, los vecinos y el gato
 
 - [`kiosco_timbre.timbre`](textos.md#L2922) · [afueras.gd L1656](../../juego/afueras.gd#L1656)
-- [`kiosco_timbre.timbre_aviso`](textos.md#L2925) · [afueras.gd L2674](../../juego/afueras.gd#L2674)
-- [`kiosco_timbre.timbre_otra`](textos.md#L2928) · [afueras.gd L2672](../../juego/afueras.gd#L2672)
+- [`kiosco_timbre.timbre_aviso`](textos.md#L2925) · [afueras.gd L2675](../../juego/afueras.gd#L2675)
+- [`kiosco_timbre.timbre_otra`](textos.md#L2928) · [afueras.gd L2673](../../juego/afueras.gd#L2673)
 - [`kiosco_timbre.cartel`](textos.md#L2931) · [afueras.gd L1658](../../juego/afueras.gd#L1658)
 - [`elvira.persiana`](textos.md#L2934) · [vecinos.gd L374](../../juego/vecinos.gd#L374)
 - [`elvira.nico_ofrece_ayuda`](textos.md#L2938) · [vecinos.gd L374](../../juego/vecinos.gd#L374)
@@ -1801,11 +1801,11 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 ### Las casas de enfrente
 
 - [`enfrente.puerta.accion`](textos.md#L5387) · [caserio.gd L388](../../juego/caserio.gd#L388), [caserio.gd L482](../../juego/caserio.gd#L482)
-- [`enfrente.puerta_dia`](textos.md#L5390) · [caserio.gd L763](../../juego/caserio.gd#L763)
-- [`enfrente.puerta_noche`](textos.md#L5394) · [caserio.gd L758](../../juego/caserio.gd#L758)
-- [`enfrente.rancho_dia`](textos.md#L5398) · [caserio.gd L756](../../juego/caserio.gd#L756)
-- [`enfrente.rancho_noche`](textos.md#L5402) · [caserio.gd L756](../../juego/caserio.gd#L756)
-- [`enfrente.puerta_otra`](textos.md#L5405) · [caserio.gd L754](../../juego/caserio.gd#L754)
+- [`enfrente.puerta_dia`](textos.md#L5390) · [caserio.gd L765](../../juego/caserio.gd#L765)
+- [`enfrente.puerta_noche`](textos.md#L5394) · [caserio.gd L760](../../juego/caserio.gd#L760)
+- [`enfrente.rancho_dia`](textos.md#L5398) · [caserio.gd L758](../../juego/caserio.gd#L758)
+- [`enfrente.rancho_noche`](textos.md#L5402) · [caserio.gd L758](../../juego/caserio.gd#L758)
+- [`enfrente.puerta_otra`](textos.md#L5405) · [caserio.gd L756](../../juego/caserio.gd#L756)
 
 ### Hallazgos
 

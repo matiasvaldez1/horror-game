@@ -54,8 +54,8 @@ const JUNCOS := ["#74a452", "#6a9a4a", "#7eac58"]
 const PIEDRAS := ["#8a8678", "#7e7b70", "#96917f"]
 ## El verde que toman las copas de los álamos de siempre (playa.gd) del lado de enfrente.
 const VERDE_ALAMO_VIEJO := "#4f7f3a"
-## Qué crece en cada manchón de relieve.MANCHONES (se sortea de la lista; lo repetido pesa más). El que
-## no figura sale de POR_SILUETA.
+## Qué crece en cada manchón de relieve.MANCHONES (se reparte de la lista, por turno; lo repetido pesa
+## más). El que no figura sale de POR_SILUETA.
 const MANCHON := {
 	"pie_oeste": ["espinillo", "espinillo", "chanar", "tala"],
 	"pie_lomada": ["espinillo", "espinillo", "espinillo", "chanar"],
@@ -360,8 +360,8 @@ void fragment() {
 }
 void light() {
 	// Luz envolvente: la hoja deja pasar el sol. A contraluz la copa no queda negra.
-	float envuelve = mix(0.36, 1.0, clamp(dot(NORMAL, LIGHT) * 0.5 + 0.5, 0.0, 1.0));
-	float trasluz = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 3.0) * 0.25;
+	float envuelve = mix(0.3, 1.0, clamp(dot(NORMAL, LIGHT) * 0.5 + 0.5, 0.0, 1.0));
+	float trasluz = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 3.0) * 0.2;
 	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * (envuelve + trasluz) / PI;
 }
 """
@@ -813,7 +813,8 @@ func _armar(planta: Array) -> void:
 	for fila in MAS:
 		if fila.id == planta[5]:
 			lista = fila.especies
-	var especie: String = lista[azar.randi_range(0, lista.size() - 1)]
+	# De la lista, por turno: cada manchón queda con la mezcla que dice, sin depender de la suerte.
+	var especie: String = lista[por_manchon.get(planta[5], 0) % lista.size()]
 	censo[especie] = censo.get(especie, 0) + 1
 	por_manchon[planta[5]] = por_manchon.get(planta[5], 0) + 1
 	var m := _malla_de(_solidos, _zona(pie))
@@ -1283,9 +1284,9 @@ func _vestir_alamos() -> void:
 		for k in 20:
 			var f := azar.randf_range(-.42, .46)
 			var a := azar.randf() * TAU
-			var ancho := radio * lerpf(1.0, .4, f + .5) * 1.02
+			var ancho := radio * lerpf(1.0, .4, f + .5) * .86
 			var p := c + Vector3(cos(a) * ancho, f * alto, sin(a) * ancho)
-			var lado := azar.randf_range(.9, 1.3)
+			var lado := azar.randf_range(.8, 1.15)
 			var base := _giro_hacia(Vector3(cos(a), .25, sin(a)), .5)
 			_carta(ALAMO, BLANCA, p, Vector2(lado, lado), base, _tono(esp.hojas, .12), 1.0, false, [0.0, .3, .7][k % 3])
 		censo["alamo de antes, vestido"] = censo.get("alamo de antes, vestido", 0) + 1
