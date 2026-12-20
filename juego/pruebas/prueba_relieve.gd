@@ -575,11 +575,16 @@ func probar():
 	var dibujos := 0
 	var con_sombra := 0
 	var luces := 0
+	# Lo plantado tiene su propia cuenta (prueba_relieve_plantas).
+	var plantado: Array = []
+	plantado.append_array(r.plantas.solidas)
+	plantado.append_array(r.plantas.mallas)
+	plantado.append_array(r.plantas.sombras)
 	for raiz in [r, j.cercania.sectores.bajo.raiz, j.cercania.sectores.arroyo_enfrente.raiz]:
 		for n in raiz.find_children("*", "", true, false):
 			if n is Light3D:
 				luces += 1
-			if n is GeometryInstance3D:
+			if n is GeometryInstance3D and not n in plantado:
 				dibujos += 1
 				if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 					con_sombra += 1
