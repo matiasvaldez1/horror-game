@@ -498,8 +498,10 @@ func _monte():
 	ver(m != null, "el monte está vestido")
 	var cuenta: Dictionary = m.cuenta_monte()
 	print("  monte: ", cuenta)
-	ver(cuenta.cartas > 8000 and cuenta.cartas < 30000, "%d cartas en el monte" % cuenta.cartas)
-	ver(cuenta.triangulos < 220000, "%d triángulos en el monte" % cuenta.triangulos)
+	# Unas 3.700 son de lo que cuelga y trepa.
+	ver(cuenta.cartas > 8000 and cuenta.cartas < 34000, "%d cartas en el monte" % cuenta.cartas)
+	# 209 mil del monte y unos 19 mil de lo que cuelga y trepa (fondo_colgantes.gd).
+	ver(cuenta.triangulos < 235000, "%d triángulos en el monte" % cuenta.triangulos)
 	ver(
 		m.solidas.size() <= 16 and m.mallas.size() <= 16,
 		"%d mallas sólidas y %d de cartas" % [m.solidas.size(), m.mallas.size()]
@@ -535,6 +537,20 @@ func _monte():
 	print("  matas del monte donde no deben: ", malas)
 	for motivo in malas:
 		ver(malas[motivo] == 0, "ninguna mata del monte en «%s» (%d)" % [motivo, malas[motivo]])
+	# Lo que cuelga y lo que trepa (fondo_colgantes.gd): sobre lo que se camina nada baja de ALTO_LIBRE.
+	var colgantes = m.get_meta("colgantes", null)
+	var especies: Dictionary = cuenta.especies
+	ver(
+		colgantes != null and especies.get("barba de viejo", 0) > 150 and especies.get("cortina", 0) > 10,
+		"el monte tiene barba de viejo, enredaderas y ramas secas"
+	)
+	var bajos := 0
+	for pieza in colgantes.piezas if colgantes else []:
+		var q: Vector2 = pieza[0]
+		var libre: bool = Fondo.en_fondo(Vector3(q.x, 0, q.y)) or f._despejado(q, true) or f._en_pasillo(q)
+		if libre and pieza[1] < colgantes.ALTO_LIBRE - .01:
+			bajos += 1
+	ver(bajos == 0, "nada de lo que cuelga baja sobre lo que se camina (%d)" % bajos)
 	# El perfil: Baja ralea y acorta.
 	m.calidad(.35, .7)
 	var quedan := 0
