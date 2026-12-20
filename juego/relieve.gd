@@ -840,6 +840,11 @@ const PASTO_SECO := Color(.46, .43, .26)
 const PIEDRA := Color(.52, .5, .46)
 const HUELLA := Color(.56, .48, .36)
 const RODADOS := Color(.6, .58, .51)
+## El relleno del sol bajo (_rellenar): cuánto, el tono del cielo que se mezcla con el del sol y entre qué
+## alturas del sol se apaga (el seno: de 10° a 25°).
+const RELLENO := 1.0
+const CIELO_BAJO := Color(.62, .6, .8)
+const SOL_BAJO := Vector2(.17, .42)
 ## Por cuánto se multiplica el color de lo que ya estaba plantado enfrente (verdor()).
 const VERDOR := Color(1.6, 1.9, 1.25)
 const MURO := "#7a776f"
@@ -886,6 +891,7 @@ var plantas
 ## metros y detrás del monte y de la estación. Con la cámara al sur de SUR_OCULTA no se dibuja.
 var _norte := Node3D.new()
 var _t := 0.0
+var _relleno := Vector3.ZERO
 ## El arroyo (arroyo.gd): el agua, el lecho, la alcantarilla y lo que suena. Sin relieve, null.
 var arroyo
 
@@ -1429,6 +1435,9 @@ func _armar_paños() -> void:
 		# Los afloramientos del paño, en la misma malla: ni una llamada de dibujo más.
 		for bocha in piedras.get(nombre, []):
 			_bocha(bocha, v, nr, co, indices, caras if pisable else null)
+		# El alfa en cero marca el terreno del relieve: el material le suma el relleno del sol bajo.
+		for i in co.size():
+			co[i].a = 0.0
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = v
@@ -1720,6 +1729,24 @@ func _process(dt: float) -> void:
 		_norte.hide()
 	elif not _norte.visible and z < SUR_MUESTRA:
 		_norte.show()
+	_rellenar()
+
+
+## El relleno del sol bajo. Al atardecer el sol queda a seis grados: la ladera que le da la espalda y lo que
+## cae bajo la sombra larga de un árbol no reciben nada, y con la luz ambiente del juego quedaban negros.
+## El terreno del relieve toma ahí un poco de la claridad del cielo. De tarde (el sol alto) y de noche (sin
+## sol) vale cero: no cambia nada.
+func _rellenar() -> void:
+	var valor := Vector3.ZERO
+	var luz = j.desvio.get("luz") if j.desvio else null
+	var sol: DirectionalLight3D = luz.sol if luz else null
+	if sol and sol.visible:
+		var bajo := 1.0 - smoothstep(SOL_BAJO.x, SOL_BAJO.y, sol.global_basis.z.y)
+		var tono := sol.light_color.lerp(CIELO_BAJO, .5) * (RELLENO * bajo * minf(sol.light_energy, 1.2))
+		valor = Vector3(tono.r, tono.g, tono.b)
+	if not valor.is_equal_approx(_relleno):
+		_relleno = valor
+		af._material_pueblo().set_shader_parameter("relleno", valor)
 
 
 ## Lo que Nico suelta en el campo del oeste se queda ahí.

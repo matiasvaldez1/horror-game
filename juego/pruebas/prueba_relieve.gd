@@ -611,6 +611,43 @@ func probar():
 			ralas += 1
 	ver(ralas == r._mallas_plantas.size() and ralas > 0, "con el perfil bajo, las matas ralean (%d mallas)" % ralas)
 	r.densidad(1.0)
+
+	# El relleno del sol bajo: sólo con el sol cerca del horizonte, sólo en lo del relieve (alfa cero).
+	var sol: DirectionalLight3D = j.desvio.luz.sol
+	var pueblo: ShaderMaterial = j.afueras._material_pueblo()
+	var giro := sol.rotation
+	var prendido := sol.visible
+	var energia := sol.light_energy
+	r.set_process(false)
+	sol.visible = true
+	sol.light_energy = .9
+	sol.rotation = Vector3(deg_to_rad(-40), 1.0, 0)
+	sol.force_update_transform()
+	r._rellenar()
+	# Sin tocar nunca, el material no tiene el valor puesto: vale el del sombreador, que es cero.
+	var al_sol = pueblo.get_shader_parameter("relleno")
+	ver(al_sol == null or al_sol == Vector3.ZERO, "de tarde, con el sol alto, no hay relleno")
+	sol.rotation = Vector3(deg_to_rad(-6), 1.0, 0)
+	sol.force_update_transform()
+	r._rellenar()
+	var relleno: Vector3 = pueblo.get_shader_parameter("relleno")
+	ver(relleno.x > .3 and relleno.x < .8, "al atardecer la ladera en sombra toma claridad (%.2f)" % relleno.x)
+	sol.visible = false
+	r._rellenar()
+	ver(pueblo.get_shader_parameter("relleno") == Vector3.ZERO, "de noche, sin sol, tampoco: la noche queda como era")
+	sol.rotation = giro
+	sol.visible = prendido
+	sol.light_energy = energia
+	r.set_process(true)
+	for nombre in r.paños:
+		var tonos: PackedColorArray = r.paños[nombre].mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		ver(Array(tonos).all(func(c): return c.a == 0.0), "%s lleva el relleno" % nombre)
+	var con_relleno := 0
+	for lote: MeshInstance3D in j.afueras.find_children("lote_*", "MeshInstance3D", true, false):
+		for tono in lote.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]:
+			if tono.a < .5:
+				con_relleno += 1
+	ver(con_relleno == 0, "y ningún lote de los de siempre lo lleva (%d vértices)" % con_relleno)
 	d.detener()
 	await j.apagar_audio_de_prueba()
 	borrar_temporales()

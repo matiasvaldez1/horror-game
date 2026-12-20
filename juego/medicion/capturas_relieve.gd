@@ -4,7 +4,7 @@ extends SceneTree
 ##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy
 ##     --fixed-fps 30 --script res://medicion/capturas_relieve.gd -- --sin-presentar --salida <carpeta>
 ##     [--sin-relieve] [--aspecto Sobrio] [--calidad Alta] [--solo mirador,caja] [--horas tarde,noche]
-##     [--bloques vistas,controles,destello,finales,cielo,planta]  (sin la opción: vistas y controles)
+##     [--bloques vistas,controles,destello,finales,cielo,planta,final]  (sin la opción: vistas y controles)
 ##     [--niebla .55]  (la niebla por ese factor: va a <con|sin>_niebla)
 ## Guarda <salida>/<con|sin>/<hora>_<vista>.png con la ventana del juego (1152x648) tal como sale, sin el
 ## HUD, y los controles (lo que no tiene que cambiar) en <salida>/control/<con|sin>/. Los bloques:
@@ -12,6 +12,8 @@ extends SceneTree
 ##   finales   los planos «entrega» y «auto_gris» con la puesta y la cámara del juego (plano_final.gd);
 ##   cielo     cuánto cielo y cuánta sierra pintada quedan en la vidriera de la caja: pinta el cielo de
 ##             magenta y la sierra de verde, cuenta los píxeles e imprime «CIELO|hora|vista|cielo|sierra»;
+##   final     las nueve vistas de la lámina final de la 4.1 (herramientas/paisaje_lamina.py), de tarde, al
+##             atardecer y de noche: van a <salida>/<con|sin>/ como las demás;
 ##   planta    dos vistas cenitales (planta.png, el mapa entero, y planta_oeste.png, el campo del oeste de
 ##             cerca) con sus medidas (planta.json, planta_oeste.json) para rotular el plano.
 const Ruta = preload("res://medicion/dias_dev.gd")
@@ -56,6 +58,19 @@ const VISTAS := [
 	["arroyo_enfrente", Vector3(-72.5, 1.6, -41), Vector3(-72, 3, -96), "tarde"],
 	["campo_enfrente", Vector3(-22, 1.6, -34), Vector3(-80, 5, -84), "tarde"],
 	["enfrente_este", Vector3(-22, 1.6, -34), Vector3(70, 4, -90), "tarde"],
+]
+## Las vistas de la lámina final de la 4.1: lo que nombró el dueño (enfrente y la estación), lo que se ve
+## llegando y los dos lugares para pasear. Las mismas con `--sin-relieve` son la 4.0.3.
+const FINAL := [
+	["caja", Vector3(-.16, 1.6, 3.72), Vector3(2, 1.6, -40), "tarde,atardecer,noche"],
+	["playon_enfrente", Vector3(2, 1.6, -14), Vector3(-6, 1.4, -45), "tarde,atardecer,noche"],
+	["playon_oeste", Vector3(-6, 1.6, -6), Vector3(-66, 5, .6), "tarde,atardecer,noche"],
+	["ruta_oeste", Vector3(-90, 1.6, -21.2), Vector3(0, 2.5, -8), "tarde,atardecer,noche"],
+	["ruta_este", Vector3(95, 1.6, -24.8), Vector3(-10, 2.5, -12), "tarde,atardecer,noche"],
+	["mirador", Vector3(M.x, 1.6, M.y), Vector3(0, 2, -6), "tarde,atardecer,noche"],
+	["arroyo", Vector3(-80.6, 1.6, 5.4), Vector3(-90.2, .4, -4.2), "tarde,atardecer,noche"],
+	["estacion", Vector3(-4, 1.6, -20.5), Vector3(4, 1.9, -4), "tarde,atardecer,noche"],
+	["patio", Vector3(9.4, 1.6, -8.6), Vector3(15.6, 2.4, 3.2), "tarde,atardecer,noche"],
 ]
 ## Lo que no tiene que cambiar: el fondo de la persecución, el plano «entrega», la fuga y la portada.
 const CONTROLES := [
@@ -250,11 +265,17 @@ func ejecutar():
 		print("  relieve: ", j.afueras.relieve.cuenta())
 	var pedidos := bloques.split(",")
 	for id in HORAS:
-		if not id in horas.split(",") or not ("vistas" in pedidos or "controles" in pedidos or "cielo" in pedidos):
+		if (
+			not id in horas.split(",")
+			or not ["vistas", "controles", "cielo", "final"].any(func(b): return b in pedidos)
+		):
 			continue
 		await hora(id)
 		if "vistas" in pedidos:
 			for z in VISTAS:
+				await foto(z, id, modo)
+		if "final" in pedidos:
+			for z in FINAL:
 				await foto(z, id, modo)
 		if "controles" in pedidos:
 			for z in CONTROLES:

@@ -472,6 +472,9 @@ uniform sampler2D alumbrado : filter_linear, repeat_disable;
 uniform sampler2D grano : filter_linear_mipmap, repeat_enable;
 uniform vec4 zona;
 uniform float encendido = 1.0;
+// El relleno del relieve (relieve.gd): con el sol bajo, la claridad del cielo en la ladera que queda a la
+// sombra. Sólo lo llevan los vértices de alfa cero (el terreno del relieve, el lecho y las huellas).
+uniform vec3 relleno = vec3(0.0);
 varying vec3 pos;
 varying vec2 pared;
 void vertex() {
@@ -483,7 +486,7 @@ void fragment() {
 	float v = texture(grano, pared * .31).r;
 	ALBEDO = COLOR.rgb * (.75 + .35 * v);
 	vec3 luces = texture(alumbrado, (pos.xz - zona.xy) * zona.zw).rgb * encendido;
-	EMISSION = ALBEDO * luces * (1.0 - .78 * smoothstep(2.8, 6.0, pos.y));
+	EMISSION = ALBEDO * (luces * (1.0 - .78 * smoothstep(2.8, 6.0, pos.y)) + relleno * step(COLOR.a, .01));
 	ROUGHNESS = .91;
 }"""
 	var mat := ShaderMaterial.new()

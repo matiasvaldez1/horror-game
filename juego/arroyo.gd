@@ -556,6 +556,9 @@ func _abrir() -> void:
 func _cerrar(nombre: String, padre: Node3D) -> MeshInstance3D:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
+	# Alfa cero, como el terreno del relieve: toma su relleno del sol bajo (relieve._rellenar).
+	for i in _co.size():
+		_co[i].a = 0.0
 	arr[Mesh.ARRAY_VERTEX] = _v
 	arr[Mesh.ARRAY_NORMAL] = _nr
 	arr[Mesh.ARRAY_COLOR] = _co

@@ -428,7 +428,8 @@ func _cinta(st: SurfaceTool, nodos: Array, medio: float, floja: bool) -> void:
 				for par in [[antes[k], fila[k + 1], fila[k]], [antes[k], antes[k + 1], fila[k + 1]]]:
 					for punto in par:
 						st.set_normal(punto[2])
-						st.set_color(punto[1])
+						# Alfa cero, como el terreno que pisa: toma su relleno del sol bajo.
+						st.set_color(Color(punto[1], 0.0))
 						st.add_vertex(punto[0])
 		antes = fila
 
