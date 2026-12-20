@@ -3,6 +3,7 @@ const Copy = preload("res://copy.gd")
 const Fondo = preload("res://fondo.gd")
 const Tajamar = preload("res://tajamar.gd")
 const Relieve = preload("res://relieve.gd")
+const Sendero = preload("res://sendero.gd")
 const Arroyo = preload("res://arroyo.gd")
 const Paseos = preload("res://paseos.gd")
 ## Las afueras de la estación: el campo de enfrente, la ruta caminable, el camino de tierra y el
@@ -152,6 +153,8 @@ var _evitar: Array[Rect2] = []
 ## Lo que el pasto esquiva en el fondo (el sendero, el claro, el agua): pedazos chicos que sólo se consultan
 ## adentro de FONDO_CAJA, para no alargar la siembra del resto del campo.
 var _evitar_fondo: Array[Rect2] = []
+## El piso del fondo (sendero.gd): dice cuánto se pisó cada punto, para el pasto.
+var sendero
 const FONDO_CAJA := Rect2(-76, 9, 96, 58)
 var _rueda := Node3D.new()
 var _hamaca := Node3D.new()
@@ -2304,10 +2307,27 @@ void fragment() {
 						break
 				if choca:
 					continue
+				# Lo pisado no tiene pasto; al lado, más bajo.
+				var pisado: float = sendero.desgaste(p) if sendero else 0.0
+				if pisado > .3:
+					continue
+				if pisado > .02:
+					t = t.scaled_local(Vector3(1, lerpf(1.0, .45, pisado / .3), 1))
 			if Relieve.sin_pasto(p):
 				continue
 			# Enfrente, con el relieve, el pasto toma el verde de noviembre (relieve.verdor).
 			por_celda[celda].append([t, tinte * Relieve.verdor(p)])
+	# Las matitas que resisten en el medio del sendero, cortas y más secas.
+	if sendero:
+		for matita in sendero.matas:
+			var p: Vector2 = matita[0]
+			var celda := Vector2i(floori(p.x / 24.0), floori(p.y / 24.0))
+			if not por_celda.has(celda):
+				por_celda[celda] = []
+			var t := Transform3D(
+				Basis(Vector3.UP, p.x * 7.3 + p.y * 3.1).scaled(Vector3(.7, matita[1], .7)), Vector3(p.x, -.08, p.y)
+			)
+			por_celda[celda].append([t, Color(1.05, .95, .7)])
 	for celda in por_celda:
 		var lista: Array = por_celda[celda]
 		var mm := MultiMesh.new()
@@ -2338,46 +2358,16 @@ func matas() -> int:
 # --- El fondo: lo que tiene que estar antes de sembrar el pasto y de cerrar los lotes ---
 
 
-## La huella del sendero y la de la leña, la tierra pelada del claro y de la entrada, el barro del tajamar,
+## El piso gastado del sendero, la huella vieja, el claro y la entrada (sendero.gd), el barro del tajamar,
 ## lo que el pasto esquiva y las paredes del contorno. El monte, las coberturas, la tranquerita y el agua
 ## los arman fondo.gd y tajamar.gd en sus sectores (turno.gd los monta después).
 func _fondo() -> void:
-	var r := RandomNumberGenerator.new()
-	r.seed = 1511
-	var sendero: Array = Fondo.SENDERO.map(func(p): return Vector2(p.x, p.z))
-	var vieja: Array = Fondo.HUELLA_VIEJA.map(func(p): return Vector2(p.x, p.z))
-	# El sendero se camina seguido; la huella vieja está medio tapada: más angosta y a pedazos.
-	caserio.huella(sendero, 1.25, false, false)
-	caserio.huella(vieja, .7, false, false)
-	for tira in [[sendero, 1.5], [vieja, 1.0]]:
-		var puntos: Array = tira[0]
-		var medio: float = tira[1]
-		for i in puntos.size() - 1:
-			var a: Vector2 = puntos[i]
-			var b: Vector2 = puntos[i + 1]
-			var n := ceili(a.distance_to(b) / 1.6)
-			for k in n + 1:
-				var p := a.lerp(b, float(k) / n)
-				_evitar_fondo.append(Rect2(p - Vector2(medio, medio), Vector2(medio, medio) * 2.0))
-	# La entrada, pisada, detrás de la tranquerita.
-	_p(
-		Vector3(Fondo.BOCA.x - .3, -.087, Fondo.BOCA.z + 1.6),
-		Vector3(2.6, .03, 3.4),
-		TIERRA,
-		Basis(Vector3.UP, .2),
-		"suelo"
-	)
+	# El sendero, la huella vieja, el claro y la entrada: una sola malla de tierra gastada (sendero.gd). El
+	# pasto los esquiva por desgaste, no por cajas.
+	sendero = Sendero.new()
+	add_child(sendero.armar(_material_pueblo()))
+	# La hoja de la tranquerita barre la entrada.
 	_evitar_fondo.append(Rect2(Fondo.BOCA.x - 2.0, Fondo.BOCA.z - .2, 4.0, 4.0))
-	# El claro: tierra pelada a manchones, con hojarasca en los bordes.
-	var claro := Vector2(Fondo.CLARO.x, Fondo.CLARO.z + .6)
-	for k in 70:
-		var a := r.randf() * TAU
-		var d := sqrt(r.randf()) * 3.4
-		var p := claro + Vector2(cos(a) * d * 1.15, sin(a) * d * .85)
-		var tam := Vector3(r.randf_range(1.1, 2.0), .03, r.randf_range(.9, 1.7))
-		var tono: String = [TIERRA, "#463b2c", "#443a2c"][k % 3]
-		_p(Vector3(p.x, -.089 + k * .0002, p.y), tam, tono, Basis(Vector3.UP, r.randf() * TAU), "suelo")
-	_evitar_fondo.append(Rect2(claro - Vector2(5.2, 4.6), Vector2(10.4, 8.6)))
 	Tajamar.orilla(self)
 	# El contorno: paredes a lo largo de los bordes del fondo (el del playón ya tiene su alambrado).
 	for b in BORDES:

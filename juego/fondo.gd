@@ -4,7 +4,7 @@ extends Node3D
 ## miércoles (el perro), el jueves (el teléfono) y el sábado (la persecución). El mundo es plano: «bajar» y
 ## «el bajo» son nombres.
 ##
-## Qué arma cada uno: afueras.gd pone el piso, los bordes, la huella de tierra y saca el pasto (Fondo.ZONAS,
+## Qué arma cada uno: afueras.gd pone el piso, los bordes, la tierra gastada (sendero.gd) y saca el pasto (Fondo.ZONAS,
 ## antes de cerrar sus lotes); acá va lo que vive en el sector «fondo» de j.cercania: el monte (dos
 ## MultiMesh, sin sombra), los troncos que frenan, las coberturas, el cerco del claro, la tranquerita, las
 ## tres tierras y el rastro de Chiquito. El tajamar es de tajamar.gd, con su sector.
