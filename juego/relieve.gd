@@ -1928,6 +1928,24 @@ func _miradores() -> void:
 		j.cercania.mirador(fila[0], Vector3(p.x, suelo(p.x, p.y) + 1.6, p.y), fila[2])
 
 
+## Lo que tiene sombreador propio encima del relieve: [malla, material, si va en un MultiMesh]. La vida del
+## playón lo suma a sus muestras de carga (estacion_vida._armar_muestras): cada combinación de luces queda
+## compilada detrás de una carga, y no la primera noche que un auto pasa con los faros prendidos.
+func muestras() -> Array:
+	var lista := []
+	if plantas and not plantas.solidas.is_empty():
+		var chica: MeshInstance3D = plantas.solidas[0]
+		for n in plantas.solidas:
+			if n.mesh.surface_get_array_len(0) < chica.mesh.surface_get_array_len(0):
+				chica = n
+		lista.append([chica.mesh, plantas.material, false])
+		lista.append([QuadMesh.new(), plantas.material, true])
+	if arroyo and arroyo.material:
+		var cinta: MeshInstance3D = _norte.find_child("agua_quebrada", true, false)
+		lista.append([cinta.mesh if cinta else QuadMesh.new(), arroyo.material, false])
+	return lista
+
+
 ## Para la prueba y el plano: cuánto hay de cada cosa.
 func cuenta() -> Dictionary:
 	var por_tipo := {}

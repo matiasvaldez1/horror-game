@@ -1604,6 +1604,10 @@ func _armar_muestras() -> void:
 	var sitios := [
 		Vector3(.25, 0, 0), Vector3(0, .03, 0), Vector3(0, -.03, .06), Vector3(0, -.03, 0), Vector3(-.25, 0, 0)
 	]
+	# Lo que tiene sombreador propio en el relieve (lo plantado, el agua del arroyo) va en las mismas
+	# muestras: [malla, material, si va en un MultiMesh].
+	var relieve = j.afueras.get("relieve") if j.afueras else null
+	var ajenas: Array = relieve.muestras() if relieve else []
 	for lugar in sitios:
 		var sitio := Node3D.new()
 		sitio.position = lugar
@@ -1624,6 +1628,22 @@ func _armar_muestras() -> void:
 			mm.instance_count = 1
 			var n := MultiMeshInstance3D.new()
 			n.multimesh = mm
+			n.material_override = fila[1]
+			copias.append(n)
+		for fila in ajenas:
+			var n: GeometryInstance3D
+			if fila[2]:
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.use_colors = true
+				mm.use_custom_data = true
+				mm.mesh = fila[0]
+				mm.instance_count = 1
+				n = MultiMeshInstance3D.new()
+				n.multimesh = mm
+			else:
+				n = MeshInstance3D.new()
+				n.mesh = fila[0]
 			n.material_override = fila[1]
 			copias.append(n)
 		for copia: GeometryInstance3D in copias:

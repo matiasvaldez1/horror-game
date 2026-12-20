@@ -125,6 +125,24 @@ func probar():
 	ver(r != null, "el relieve está armado")
 	ver(j.desvio.luz._mat.get_shader_parameter("paisaje") == 1.0, "el cielo pinta el telón de la 4.1")
 	ver(r.arroyo != null and r.plantas != null and j.afueras.paseos != null, "con su arroyo, lo plantado y los paseos")
+	# Los sombreadores propios (lo plantado, en malla y en MultiMesh, y el agua) están en las muestras de
+	# carga de la estación, una por combinación de luces: no compilan la primera vez que los toca un faro.
+	if j.verde.activo:
+		var sitios := 0
+		for sitio in j.verde._muestras.get_children():
+			if sitio is Light3D:
+				continue
+			var mallas := 0
+			var cartas := 0
+			var agua := 0
+			for n in sitio.get_children():
+				if n.material_override == r.plantas.material:
+					mallas += int(n is MeshInstance3D)
+					cartas += int(n is MultiMeshInstance3D)
+				if n.material_override == r.arroyo.material:
+					agua += 1
+			sitios += int(mallas == 1 and cartas == 1 and agua == 1)
+		ver(sitios == 5, "lo plantado y el agua van en las cinco muestras de carga (%d)" % sitios)
 	if r == null:
 		quit(1)
 		return
