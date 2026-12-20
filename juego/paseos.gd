@@ -31,7 +31,7 @@ const ASIENTOS := {
 }
 ## Dónde está cada hallazgo: (x, z).
 const SITIOS := {
-	"herradura": Vector2(-17.9, -2.0),
+	"herradura": Vector2(-17.9, 1.0),
 	"nido": Vector2(-29.8, .3),
 	"mojon": Vector2(-65.7, 5.2),
 	"bebedero": Vector2(-79.4, 3.1),
@@ -187,7 +187,7 @@ func _tono(color: String, de := .9, a := 1.08) -> String:
 
 
 ## Los dos postes (los del relieve), la huella pisada del lado del playón, la hoja de tablas con su cartel
-## y la herradura clavada en el poste norte. La hoja no tiene cuerpo: se abre sola al empujarla.
+## y la herradura clavada en el poste. La hoja no tiene cuerpo: se abre sola al empujarla.
 func _portillo() -> void:
 	for z in [Relieve.PORTILLO_Z.x, Relieve.PORTILLO_Z.y]:
 		af._p(Vector3(-18, .78, z), Vector3(.17, 1.62, .17), Relieve.PALO)
@@ -225,8 +225,9 @@ func _portillo() -> void:
 		Copy.t("paseos.accion.portillo_abrir"),
 		hoja
 	)
-	# La herradura, con las puntas para abajo, en la cara del poste que da al playón.
-	var h := Vector3(-17.9, 1.24, Relieve.PORTILLO_Z.x)
+	# La herradura, con las puntas para abajo, en la cara que da al playón del poste de la bisagra: el del
+	# sur, el más lejano de la banquina de enfrente (quien se arrima a mirarla no espanta al auto gris).
+	var h := Vector3(SITIOS.herradura.x, 1.36, SITIOS.herradura.y)
 	af._p(h + Vector3(0, .065, 0), Vector3(.024, .036, .15), HERRUMBRE)
 	for lado in [-1.0, 1.0]:
 		af._p(
@@ -640,7 +641,12 @@ func _pirca_vieja() -> void:
 			puestas += 1
 			var giro := Basis(Vector3.UP, yaw + azar.randf_range(-.14, .14))
 			_caja(
-				p.x, p.y, alto * .5 - .07, Vector3(azar.randf_range(.42, .56), alto, largo / n + .06), _tono(gris, .84, 1.06), giro
+				p.x,
+				p.y,
+				alto * .5 - .07,
+				Vector3(azar.randf_range(.42, .56), alto, largo / n + .06),
+				_tono(gris, .84, 1.06),
+				giro
 			)
 			# La hilada de arriba, donde queda: piedras más chicas, corridas.
 			if not punta and azar.randf() < .62 and r.tapa(p, alto + .2, .3) == "":

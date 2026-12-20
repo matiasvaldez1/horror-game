@@ -921,50 +921,50 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### El portillo y los carteles
 
-- [`paseos.accion.portillo_abrir`](textos.md#L2876) · [paseos.gd L217](../../juego/paseos.gd#L217), [paseos.gd L233](../../juego/paseos.gd#L233), [paseos.gd L833](../../juego/paseos.gd#L833)
-- [`paseos.accion.portillo_cerrar`](textos.md#L2879) · [paseos.gd L233](../../juego/paseos.gd#L233), [paseos.gd L833](../../juego/paseos.gd#L833)
-- [`paseos.cartel.portillo`](textos.md#L2882) · [paseos.gd L210](../../juego/paseos.gd#L210)
-- [`paseos.cartel.mirador`](textos.md#L2886) · [paseos.gd L297](../../juego/paseos.gd#L297), [paseos.gd L310](../../juego/paseos.gd#L310)
-- [`paseos.cartel.arroyo`](textos.md#L2890) · [paseos.gd L298](../../juego/paseos.gd#L298), [paseos.gd L311](../../juego/paseos.gd#L311)
-- [`paseos.cartel.estacion`](textos.md#L2893) · [paseos.gd L320](../../juego/paseos.gd#L320)
+- [`paseos.accion.portillo_abrir`](textos.md#L2876) · [paseos.gd L225](../../juego/paseos.gd#L225), [paseos.gd L246](../../juego/paseos.gd#L246), [paseos.gd L894](../../juego/paseos.gd#L894)
+- [`paseos.accion.portillo_cerrar`](textos.md#L2879) · [paseos.gd L246](../../juego/paseos.gd#L246), [paseos.gd L894](../../juego/paseos.gd#L894)
+- [`paseos.cartel.portillo`](textos.md#L2882) · [paseos.gd L214](../../juego/paseos.gd#L214)
+- [`paseos.cartel.mirador`](textos.md#L2886) · [paseos.gd L310](../../juego/paseos.gd#L310), [paseos.gd L323](../../juego/paseos.gd#L323)
+- [`paseos.cartel.arroyo`](textos.md#L2890) · [paseos.gd L311](../../juego/paseos.gd#L311), [paseos.gd L324](../../juego/paseos.gd#L324)
+- [`paseos.cartel.estacion`](textos.md#L2893) · [paseos.gd L333](../../juego/paseos.gd#L333)
 
 ### Los hallazgos
 
-- [`paseos.accion.herradura`](textos.md#L2899) · [paseos.gd L64](../../juego/paseos.gd#L64)
-- [`paseos.herradura`](textos.md#L2902) · [paseos.gd L64](../../juego/paseos.gd#L64)
+- [`paseos.accion.herradura`](textos.md#L2899) · [paseos.gd L68](../../juego/paseos.gd#L68)
+- [`paseos.herradura`](textos.md#L2902) · [paseos.gd L68](../../juego/paseos.gd#L68)
 - [`paseos.nota.herradura`](textos.md#L2906) · [paseos_datos.gd L5](../../juego/paseos_datos.gd#L5)
-- [`paseos.accion.nido`](textos.md#L2910) · [paseos.gd L65](../../juego/paseos.gd#L65)
-- [`paseos.nido`](textos.md#L2913) · [paseos.gd L65](../../juego/paseos.gd#L65)
+- [`paseos.accion.nido`](textos.md#L2910) · [paseos.gd L69](../../juego/paseos.gd#L69)
+- [`paseos.nido`](textos.md#L2913) · [paseos.gd L69](../../juego/paseos.gd#L69)
 - [`paseos.nota.nido`](textos.md#L2917) · [paseos_datos.gd L6](../../juego/paseos_datos.gd#L6)
-- [`paseos.accion.mojon`](textos.md#L2920) · [paseos.gd L66](../../juego/paseos.gd#L66)
-- [`paseos.mojon`](textos.md#L2923) · [paseos.gd L66](../../juego/paseos.gd#L66)
+- [`paseos.accion.mojon`](textos.md#L2920) · [paseos.gd L70](../../juego/paseos.gd#L70)
+- [`paseos.mojon`](textos.md#L2923) · [paseos.gd L70](../../juego/paseos.gd#L70)
 - [`paseos.nota.mojon`](textos.md#L2927) · [paseos_datos.gd L7](../../juego/paseos_datos.gd#L7)
-- [`paseos.accion.bebedero`](textos.md#L2930) · [paseos.gd L67](../../juego/paseos.gd#L67)
-- [`paseos.bebedero`](textos.md#L2933) · [paseos.gd L67](../../juego/paseos.gd#L67)
+- [`paseos.accion.bebedero`](textos.md#L2930) · [paseos.gd L71](../../juego/paseos.gd#L71)
+- [`paseos.bebedero`](textos.md#L2933) · [paseos.gd L71](../../juego/paseos.gd#L71)
 - [`paseos.nota.bebedero`](textos.md#L2937) · [paseos_datos.gd L8](../../juego/paseos_datos.gd#L8)
-- [`paseos.accion.marca`](textos.md#L2940) · [paseos.gd L68](../../juego/paseos.gd#L68)
-- [`paseos.marca`](textos.md#L2943) · [paseos.gd L68](../../juego/paseos.gd#L68)
-- [`paseos.cartel.marca`](textos.md#L2947) · [paseos.gd L578](../../juego/paseos.gd#L578)
+- [`paseos.accion.marca`](textos.md#L2940) · [paseos.gd L72](../../juego/paseos.gd#L72)
+- [`paseos.marca`](textos.md#L2943) · [paseos.gd L72](../../juego/paseos.gd#L72)
+- [`paseos.cartel.marca`](textos.md#L2947) · [paseos.gd L607](../../juego/paseos.gd#L607)
 - [`paseos.nota.marca`](textos.md#L2951) · [paseos_datos.gd L9](../../juego/paseos_datos.gd#L9)
-- [`paseos.accion.arado`](textos.md#L2954) · [paseos.gd L69](../../juego/paseos.gd#L69)
-- [`paseos.arado`](textos.md#L2957) · [paseos.gd L69](../../juego/paseos.gd#L69)
+- [`paseos.accion.arado`](textos.md#L2954) · [paseos.gd L73](../../juego/paseos.gd#L73)
+- [`paseos.arado`](textos.md#L2957) · [paseos.gd L73](../../juego/paseos.gd#L73)
 - [`paseos.nota.arado`](textos.md#L2961) · [paseos_datos.gd L10](../../juego/paseos_datos.gd#L10)
-- [`paseos.todos`](textos.md#L2964) · [paseos.gd L798](../../juego/paseos.gd#L798)
+- [`paseos.todos`](textos.md#L2964) · [paseos.gd L859](../../juego/paseos.gd#L859)
 
 ### El mirador y la vega
 
-- [`paseos.accion.banco`](textos.md#L2970) · [paseos.gd L526](../../juego/paseos.gd#L526)
-- [`paseos.mirador`](textos.md#L2973) · [paseos.gd L801](../../juego/paseos.gd#L801)
-- [`paseos.accion.piedra`](textos.md#L2977) · [paseos.gd L566](../../juego/paseos.gd#L566)
+- [`paseos.accion.banco`](textos.md#L2970) · [paseos.gd L544](../../juego/paseos.gd#L544)
+- [`paseos.mirador`](textos.md#L2973) · [paseos.gd L862](../../juego/paseos.gd#L862)
+- [`paseos.accion.piedra`](textos.md#L2977) · [paseos.gd L595](../../juego/paseos.gd#L595)
 
 ### Los límites
 
-- [`paseos.borde_barranca`](textos.md#L2982) · [paseos.gd L73](../../juego/paseos.gd#L73)
-- [`paseos.borde_pirca`](textos.md#L2986) · [paseos.gd L74](../../juego/paseos.gd#L74)
-- [`paseos.borde_alambrado`](textos.md#L2990) · [paseos.gd L75](../../juego/paseos.gd#L75)
-- [`paseos.borde_pena`](textos.md#L2994) · [paseos.gd L76](../../juego/paseos.gd#L76)
-- [`paseos.accion.tranquera`](textos.md#L2998) · [paseos.gd L699](../../juego/paseos.gd#L699)
-- [`paseos.tranquera`](textos.md#L3001) · [paseos.gd L757](../../juego/paseos.gd#L757)
+- [`paseos.borde_barranca`](textos.md#L2982) · [paseos.gd L77](../../juego/paseos.gd#L77)
+- [`paseos.borde_pirca`](textos.md#L2986) · [paseos.gd L78](../../juego/paseos.gd#L78)
+- [`paseos.borde_alambrado`](textos.md#L2990) · [paseos.gd L79](../../juego/paseos.gd#L79)
+- [`paseos.borde_pena`](textos.md#L2994) · [paseos.gd L80](../../juego/paseos.gd#L80)
+- [`paseos.accion.tranquera`](textos.md#L2998) · [paseos.gd L759](../../juego/paseos.gd#L759)
+- [`paseos.tranquera`](textos.md#L3001) · [paseos.gd L818](../../juego/paseos.gd#L818)
 
 ## Pueblo
 

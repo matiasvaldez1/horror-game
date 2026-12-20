@@ -91,7 +91,9 @@ func camara(desde: Vector3, hacia: Vector3):
 	n.velocity = Vector3.ZERO
 	n.altura = desde.y
 	n.cam.position = Vector3.UP * desde.y
-	var rumbo: Vector3 = Vector3(hacia.x, piso(hacia.x, hacia.z) + hacia.y, hacia.z) - Vector3(desde.x, base + desde.y, desde.z)
+	var rumbo: Vector3 = (
+		Vector3(hacia.x, piso(hacia.x, hacia.z) + hacia.y, hacia.z) - Vector3(desde.x, base + desde.y, desde.z)
+	)
 	n.rotation.y = atan2(-rumbo.x, -rumbo.z)
 	n.cam.rotation = Vector3(atan2(rumbo.y, Vector2(rumbo.x, rumbo.z).length()), 0, 0)
 	j.adentro = j.interior(n.position)

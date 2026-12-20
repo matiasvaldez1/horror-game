@@ -2900,7 +2900,7 @@ ESTACIÓN
 Mirar la herradura
 
 `paseos.herradura`
-> En el poste norte del portillo.
+> En el poste del portillo, del lado del playón.
 Una herradura clavada en el poste, con las puntas para abajo. Así dicen que la suerte se cae.
 
 `paseos.nota.herradura`
