@@ -33,8 +33,16 @@ const VISTAS := [
 	["surtidores_lomo", Vector3(-3, 1.6, -13.5), Vector3(-64, 6, 3), "tarde,atardecer"],
 	["playon_oeste", Vector3(-6, 1.6, -6), Vector3(-66, 5, .6), "tarde,noche"],
 	["ruta_lomo", Vector3(-38, 1.6, -21.2), Vector3(-58, 3.5, 2), "tarde"],
-	["arado", Vector3(-68.4, 1.6, -51.2), Vector3(-65.5, .4, -52.6), "tarde"],
+	["arado", Vector3(-68.4, 1.6, -49.6), Vector3(-66.1, .4, -52.9), "tarde"],
 	["tranquera", Vector3(-84.2, 1.6, -71.4), Vector3(-85.9, .8, -75), "tarde"],
+	# Los hallazgos, de cerca.
+	["h_herradura", Vector3(-16.8, 1.6, .5), Vector3(-17.9, 1.36, 1.0), "tarde"],
+	["h_nido", Vector3(-28.3, 1.6, 1.5), Vector3(-29.8, 1.75, .3), "tarde"],
+	["h_mojon", Vector3(-64.6, 1.6, 4.1), Vector3(-65.7, .3, 5.2), "tarde"],
+	["h_bebedero", Vector3(-81.3, 1.6, 2.0), Vector3(-79.4, .3, 3.1), "tarde"],
+	["h_marca", Vector3(-78.6, 1.6, 9.7), Vector3(-77.5, 1.15, 10.8), "tarde"],
+	["h_arado", Vector3(-68.6, 1.6, -54.6), Vector3(-66.1, .4, -52.7), "tarde"],
+	["h_tranquera", Vector3(-85.3, 1.6, -72.6), Vector3(-85.2, .8, -75), "tarde"],
 ]
 
 var j

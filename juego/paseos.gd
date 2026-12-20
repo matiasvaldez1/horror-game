@@ -36,7 +36,7 @@ const SITIOS := {
 	"mojon": Vector2(-65.7, 5.2),
 	"bebedero": Vector2(-79.4, 3.1),
 	"marca": Vector2(-77.5, 10.8),
-	"arado": Vector2(-65.5, -52.6),
+	"arado": Vector2(-66.1, -52.9),
 }
 ## La tranquera de alambre donde termina la huella de enfrente: sobre el alambrado del fondo, de qué X a
 ## qué X.
@@ -59,7 +59,7 @@ const HIERRO := "#3c322c"
 const OXIDO := "#6e3d24"
 const HERRUMBRE := "#8a4f2e"
 const CEMENTO := "#a8a395"
-const BARRO := "#7b5a3c"
+const BARRO := "#9a7654"
 const TIERRA := Color(.6, .5, .37)
 const PISADO := Color(.5, .46, .28)
 
@@ -228,11 +228,9 @@ func _portillo() -> void:
 	# La herradura, con las puntas para abajo, en la cara que da al playón del poste de la bisagra: el del
 	# sur, el más lejano de la banquina de enfrente (quien se arrima a mirarla no espanta al auto gris).
 	var h := Vector3(SITIOS.herradura.x, 1.36, SITIOS.herradura.y)
-	af._p(h + Vector3(0, .065, 0), Vector3(.024, .036, .15), HERRUMBRE)
+	af._p(h + Vector3(0, .07, 0), Vector3(.03, .045, .17), HERRUMBRE)
 	for lado in [-1.0, 1.0]:
-		af._p(
-			h + Vector3(0, -.01, lado * .062), Vector3(.024, .14, .034), HERRUMBRE, Basis(Vector3(1, 0, 0), lado * .1)
-		)
+		af._p(h + Vector3(0, -.01, lado * .066), Vector3(.03, .15, .045), HERRUMBRE, Basis(Vector3(1, 0, 0), lado * .1))
 	_zona("herradura", h + Vector3(.1, 0, 0), Vector3(.3, .4, .4), TEXTOS.herradura[0])
 
 
@@ -325,9 +323,12 @@ func _carteles() -> void:
 		]
 	):
 		var arriba := pie(s.x, s.y) + Vector3.UP * 1.7
-		af._p(arriba + Vector3.UP * .12, Vector3(.3, .24, .28), BARRO)
-		af._p(arriba + Vector3.UP * .25, Vector3(.22, .08, .2), BARRO)
-		af._p(arriba + Vector3(.151, .1, .03), Vector3(.012, .13, .1), "#2a1f17")
+		# Una bola de barro en tres hiladas, con la boca a un costado.
+		var giro := Basis(Vector3.UP, .35)
+		af._p(arriba + Vector3.UP * .05, Vector3(.28, .1, .26), _tono(BARRO, .92, .98), giro)
+		af._p(arriba + Vector3.UP * .16, Vector3(.35, .15, .32), BARRO, giro)
+		af._p(arriba + Vector3.UP * .27, Vector3(.25, .09, .23), _tono(BARRO, 1.02, 1.08), giro)
+		af._p(arriba + giro * Vector3(.176, .15, .06), Vector3(.012, .12, .085), "#2a1f17", giro)
 		_zona("nido", arriba + Vector3.UP * .05, Vector3(.6, .7, .6), TEXTOS.nido[0])
 	# En la vega, donde arranca la vuelta: para el que bajó y no sabe por dónde se vuelve.
 	_poste_cartel("cartel de la vega", -79.4, -9.9, 1.15, [[Copy.t("paseos.cartel.estacion"), 1.0, .9, PI + .25, 1.0]])
@@ -473,7 +474,7 @@ func _escalones(nodos: Array) -> void:
 		var eje := Vector3(rumbo.orthogonal().x, 0, rumbo.orthogonal().y)
 		eje = (eje - n * eje.dot(n)).normalized()
 		var base := Basis(n.cross(eje).normalized(), n, eje)
-		af._p(pie(p.x, p.y) + n * .03, Vector3(.13, .12, 1.16), _tono(MADERA, .9, 1.1), base)
+		af._p(pie(p.x, p.y) - n * .012, Vector3(.13, .12, 1.16), _tono(MADERA, .9, 1.1), base)
 		piezas.append(["escalón", pie(p.x, p.y), .1, .6])
 
 
@@ -598,16 +599,19 @@ func _vega() -> void:
 	var e: Vector2 = SITIOS.marca
 	if _cabe("esquinero", e.x, e.y, 1.7, .2):
 		var base := pie(e.x, e.y)
-		af._p(base + Vector3.UP * .75, Vector3(.24, 1.9, .24), af.QUEBRACHO, Basis(Vector3.UP, .2))
-		af._t3(base + Vector3(-.1, 1.25, -.1), pie(e.x - 1.5, e.y - .1) + Vector3.UP * .05, .12, af.QUEBRACHO)
-		af._t3(base + Vector3(0, 1.25, -.1), pie(e.x, e.y - 1.5) + Vector3.UP * .05, .12, af.QUEBRACHO)
-		var cara := PI + .2 + PI * .25
+		# Una cara mira al noroeste, a quien llega por la vega: ahí está la marca, sobre la madera labrada.
+		var cara := PI * 1.25
+		var giro := Basis(Vector3.UP, cara)
+		af._p(base + Vector3.UP * .75, Vector3(.26, 1.9, .26), af.QUEBRACHO, giro)
+		af._t3(base + Vector3(-.1, 1.2, 0), pie(e.x - 1.6, e.y) + Vector3.UP * .05, .12, af.QUEBRACHO)
+		af._t3(base + Vector3(0, 1.2, -.1), pie(e.x, e.y - 1.6) + Vector3.UP * .05, .12, af.QUEBRACHO)
+		af._p(base + Vector3.UP * 1.2 + giro * Vector3(0, 0, .131), Vector3(.24, .24, .012), "#8c6a4c", giro)
 		var letras: Label3D = g.label(
 			self,
 			Copy.t("paseos.cartel.marca"),
-			base + Vector3.UP * 1.18 + Basis(Vector3.UP, cara) * Vector3(0, 0, .135),
-			.13,
-			"#1d1512",
+			base + Vector3.UP * 1.2 + giro * Vector3(0, 0, .14),
+			.18,
+			"#241812",
 			cara
 		)
 		letras.visibility_range_end = 12.0
@@ -687,36 +691,43 @@ func _pirca_vieja() -> void:
 ## llega al alambrado del fondo: cerrada con cadena, es el límite a la vista.
 func _enfrente() -> void:
 	var s: Vector2 = SITIOS.arado
-	if _cabe("arado", s.x, s.y, .95, 1.0):
+	if _cabe("arado", s.x, s.y, 1.1, 1.6):
 		var base := Vector3(s.x, 0, s.y)
 		var giro := Basis(Vector3.UP, -.5)
-		# El timón, la reja clavada, la vertedera y las dos manceras.
-		af._p(base + giro * Vector3(0, .42, .15), Vector3(.07, .07, 1.9), OXIDO, giro * Basis(Vector3(1, 0, 0), .12))
-		af._p(base + giro * Vector3(0, .14, -.5), Vector3(.05, .34, .5), HIERRO, giro * Basis(Vector3(1, 0, 0), -.5))
+		# De adelante (-Z) hacia atrás: la rueda, el timón, la reja con su vertedera y las dos manceras.
+		var madera := _tono(BANCO, .9, 1.0)
+		af._p(base + giro * Vector3(0, .46, -.1), Vector3(.09, .1, 2.0), madera, giro * Basis(Vector3(1, 0, 0), .1))
+		af._p(base + giro * Vector3(0, .3, .5), Vector3(.07, .5, .09), HIERRO, giro * Basis(Vector3(1, 0, 0), .25))
+		af._p(base + giro * Vector3(0, .12, .28), Vector3(.06, .2, .62), HIERRO, giro * Basis(Vector3(1, 0, 0), -.2))
 		af._p(
-			base + giro * Vector3(.09, .2, -.25),
-			Vector3(.03, .36, .6),
-			_tono(OXIDO, .8, .9),
-			giro * Basis(Vector3.UP, .25) * Basis(Vector3(0, 0, 1), .3)
+			base + giro * Vector3(.13, .24, .5),
+			Vector3(.035, .42, .62),
+			HERRUMBRE,
+			giro * Basis(Vector3.UP, .3) * Basis(Vector3(0, 0, 1), .35)
 		)
 		for lado in [-1.0, 1.0]:
 			af._p(
-				base + giro * Vector3(lado * .2, .62, .95),
-				Vector3(.04, .04, 1.1),
-				_tono(MADERA_VIEJA, .8, .95),
-				giro * Basis(Vector3.UP, lado * -.14) * Basis(Vector3(1, 0, 0), .52)
+				base + giro * Vector3(lado * .22, .7, 1.25),
+				Vector3(.055, .055, 1.3),
+				madera,
+				giro * Basis(Vector3.UP, lado * -.16) * Basis(Vector3(1, 0, 0), .5)
 			)
-		# La rueda de adelante, torcida.
-		for k in 2:
+			af._p(base + giro * Vector3(lado * .32, 1.0, 1.78), Vector3(.06, .06, .2), _tono(BANCO, .7, .8), giro)
+		af._p(base + giro * Vector3(0, .62, 1.1), Vector3(.5, .04, .04), HIERRO, giro)
+		# La rueda, torcida: seis tacos en redondo y el eje.
+		var rueda := giro * Basis(Vector3(0, 0, 1), .14)
+		for k in 6:
+			var vuelta := rueda * Basis(Vector3(1, 0, 0), k * TAU / 6.0)
 			af._p(
-				base + giro * Vector3(.02, .2, -1.05),
-				Vector3(.03, .4, .4),
+				base + giro * Vector3(.05, .25, -1.05) + vuelta * Vector3(0, .22, 0),
+				Vector3(.045, .04, .26),
 				HIERRO,
-				giro * Basis(Vector3(1, 0, 0), k * PI * .25) * Basis(Vector3(0, 0, 1), .12)
+				vuelta
 			)
-		_solido(base + Vector3.UP * .4, Vector3(.6, .8, 2.0), -.5)
-		af._evitar.append(Rect2(s.x - 1.0, s.y - 1.2, 2.0, 2.4))
-		_zona("arado", base + Vector3.UP * .45, Vector3(1.1, .9, 2.2), TEXTOS.arado[0])
+		af._p(base + giro * Vector3(.05, .25, -1.05), Vector3(.3, .04, .04), HIERRO, rueda)
+		_solido(base + giro * Vector3(0, .45, .3), Vector3(.7, .9, 3.0), -.5)
+		af._evitar.append(Rect2(s.x - 1.6, s.y - 1.6, 3.2, 3.2))
+		_zona("arado", base + giro * Vector3(0, .5, .3), Vector3(1.2, 1.1, 3.2), TEXTOS.arado[0]).rotation.y = -.5
 	# La tranquera de alambre, ocho centímetros adelante del alambrado: dos postes gruesos, cinco hilos con
 	# sus varillas, el palo de cierre contra el poste, la cadena y el candado.
 	var x0 := TRANQUERA.x
@@ -730,18 +741,26 @@ func _enfrente() -> void:
 		var medio := Vector3((x0 + x1) * .5, y - .04 - .012 * k, z + .05)
 		af._t3(Vector3(x0 + .12, y, z + .05), medio, .014, af.ALAMBRE)
 		af._t3(medio, Vector3(x1 - .3, y, z + .05), .014, af.ALAMBRE)
-	for x in [x0 + .85, x0 + 1.7, x0 + 2.5]:
+	for x in [x0 + .6, x0 + 1.25, x0 + 1.9, x0 + 2.55]:
 		af._p(
-			Vector3(x, .72, z + .05),
-			Vector3(.045, 1.24, .045),
-			"#6b5a45",
-			Basis(Vector3(0, 0, 1), azar.randf_range(-.06, .06))
+			Vector3(x, .74, z + .05),
+			Vector3(.06, 1.3, .06),
+			_tono(BANCO, .8, .95),
+			Basis(Vector3(0, 0, 1), azar.randf_range(-.07, .07))
 		)
-	af._p(Vector3(x1 - .3, .74, z + .06), Vector3(.07, 1.34, .07), MADERA, Basis(Vector3(0, 0, 1), -.05))
-	for y in [.2, 1.3]:
-		af._p(Vector3(x1 - .16, y, z + .04), Vector3(.34, .03, .2), af.ALAMBRE)
-	af._p(Vector3(x1 - .16, .92, z + .1), Vector3(.36, .05, .05), HIERRO, Basis(Vector3(0, 0, 1), .25))
-	af._p(Vector3(x1 - .14, .8, z + .15), Vector3(.07, .1, .035), "#9c8442")
+	# El palo de cierre, contra el poste, con el aro de abajo y el de arriba; la cadena y el candado.
+	af._p(Vector3(x1 - .32, .76, z + .07), Vector3(.09, 1.4, .09), BANCO, Basis(Vector3(0, 0, 1), -.05))
+	for y in [.16, 1.36]:
+		af._p(Vector3(x1 - .17, y, z + .04), Vector3(.42, .035, .3), af.ALAMBRE)
+	for k in 4:
+		af._p(
+			Vector3(x1 - .3 + k * .075, .98 - k * .05, z + .13),
+			Vector3(.07, .045, .03),
+			HIERRO,
+			Basis(Vector3(0, 0, 1), -.5 + (k % 2) * .9)
+		)
+	af._p(Vector3(x1 - .04, .76, z + .14), Vector3(.1, .13, .045), "#b3953f")
+	af._p(Vector3(x1 - .04, .85, z + .14), Vector3(.07, .07, .02), HIERRO)
 	# La huella llega hasta ahí.
 	var fin: Vector3 = Relieve.ENFRENTE[-1]
 	var hasta := Vector2((x0 + x1) * .5 + .9, z + .7)

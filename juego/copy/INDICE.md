@@ -921,12 +921,12 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### El portillo y los carteles
 
-- [`paseos.accion.portillo_abrir`](textos.md#L2876) · [paseos.gd L225](../../juego/paseos.gd#L225), [paseos.gd L246](../../juego/paseos.gd#L246), [paseos.gd L894](../../juego/paseos.gd#L894)
-- [`paseos.accion.portillo_cerrar`](textos.md#L2879) · [paseos.gd L246](../../juego/paseos.gd#L246), [paseos.gd L894](../../juego/paseos.gd#L894)
+- [`paseos.accion.portillo_abrir`](textos.md#L2876) · [paseos.gd L225](../../juego/paseos.gd#L225), [paseos.gd L244](../../juego/paseos.gd#L244), [paseos.gd L913](../../juego/paseos.gd#L913)
+- [`paseos.accion.portillo_cerrar`](textos.md#L2879) · [paseos.gd L244](../../juego/paseos.gd#L244), [paseos.gd L913](../../juego/paseos.gd#L913)
 - [`paseos.cartel.portillo`](textos.md#L2882) · [paseos.gd L214](../../juego/paseos.gd#L214)
-- [`paseos.cartel.mirador`](textos.md#L2886) · [paseos.gd L310](../../juego/paseos.gd#L310), [paseos.gd L323](../../juego/paseos.gd#L323)
-- [`paseos.cartel.arroyo`](textos.md#L2890) · [paseos.gd L311](../../juego/paseos.gd#L311), [paseos.gd L324](../../juego/paseos.gd#L324)
-- [`paseos.cartel.estacion`](textos.md#L2893) · [paseos.gd L333](../../juego/paseos.gd#L333)
+- [`paseos.cartel.mirador`](textos.md#L2886) · [paseos.gd L308](../../juego/paseos.gd#L308), [paseos.gd L321](../../juego/paseos.gd#L321)
+- [`paseos.cartel.arroyo`](textos.md#L2890) · [paseos.gd L309](../../juego/paseos.gd#L309), [paseos.gd L322](../../juego/paseos.gd#L322)
+- [`paseos.cartel.estacion`](textos.md#L2893) · [paseos.gd L334](../../juego/paseos.gd#L334)
 
 ### Los hallazgos
 
@@ -944,18 +944,18 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`paseos.nota.bebedero`](textos.md#L2937) · [paseos_datos.gd L8](../../juego/paseos_datos.gd#L8)
 - [`paseos.accion.marca`](textos.md#L2940) · [paseos.gd L72](../../juego/paseos.gd#L72)
 - [`paseos.marca`](textos.md#L2943) · [paseos.gd L72](../../juego/paseos.gd#L72)
-- [`paseos.cartel.marca`](textos.md#L2947) · [paseos.gd L607](../../juego/paseos.gd#L607)
+- [`paseos.cartel.marca`](textos.md#L2947) · [paseos.gd L611](../../juego/paseos.gd#L611)
 - [`paseos.nota.marca`](textos.md#L2951) · [paseos_datos.gd L9](../../juego/paseos_datos.gd#L9)
 - [`paseos.accion.arado`](textos.md#L2954) · [paseos.gd L73](../../juego/paseos.gd#L73)
 - [`paseos.arado`](textos.md#L2957) · [paseos.gd L73](../../juego/paseos.gd#L73)
 - [`paseos.nota.arado`](textos.md#L2961) · [paseos_datos.gd L10](../../juego/paseos_datos.gd#L10)
-- [`paseos.todos`](textos.md#L2964) · [paseos.gd L859](../../juego/paseos.gd#L859)
+- [`paseos.todos`](textos.md#L2964) · [paseos.gd L878](../../juego/paseos.gd#L878)
 
 ### El mirador y la vega
 
-- [`paseos.accion.banco`](textos.md#L2970) · [paseos.gd L544](../../juego/paseos.gd#L544)
-- [`paseos.mirador`](textos.md#L2973) · [paseos.gd L862](../../juego/paseos.gd#L862)
-- [`paseos.accion.piedra`](textos.md#L2977) · [paseos.gd L595](../../juego/paseos.gd#L595)
+- [`paseos.accion.banco`](textos.md#L2970) · [paseos.gd L545](../../juego/paseos.gd#L545)
+- [`paseos.mirador`](textos.md#L2973) · [paseos.gd L881](../../juego/paseos.gd#L881)
+- [`paseos.accion.piedra`](textos.md#L2977) · [paseos.gd L596](../../juego/paseos.gd#L596)
 
 ### Los límites
 
@@ -963,8 +963,8 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`paseos.borde_pirca`](textos.md#L2986) · [paseos.gd L78](../../juego/paseos.gd#L78)
 - [`paseos.borde_alambrado`](textos.md#L2990) · [paseos.gd L79](../../juego/paseos.gd#L79)
 - [`paseos.borde_pena`](textos.md#L2994) · [paseos.gd L80](../../juego/paseos.gd#L80)
-- [`paseos.accion.tranquera`](textos.md#L2998) · [paseos.gd L759](../../juego/paseos.gd#L759)
-- [`paseos.tranquera`](textos.md#L3001) · [paseos.gd L818](../../juego/paseos.gd#L818)
+- [`paseos.accion.tranquera`](textos.md#L2998) · [paseos.gd L778](../../juego/paseos.gd#L778)
+- [`paseos.tranquera`](textos.md#L3001) · [paseos.gd L837](../../juego/paseos.gd#L837)
 
 ## Pueblo
 

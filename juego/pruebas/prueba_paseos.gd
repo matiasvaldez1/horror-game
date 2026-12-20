@@ -20,7 +20,7 @@ const PARADAS := {
 	"mojon": Vector2(-64.9, 4.3),
 	"bebedero": Vector2(-80.8, 3.0),
 	"marca": Vector2(-78.7, 9.6),
-	"arado": Vector2(-67.0, -53.3),
+	"arado": Vector2(-67.6, -53.6),
 	"tranquera": Vector2(-85.7, -73.6),
 	"banco": Vector2(-64.9, 3.6),
 	"piedra": Vector2(-83.4, -4.6),
