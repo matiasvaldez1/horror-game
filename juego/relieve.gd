@@ -837,17 +837,15 @@ const PIEDRA := Color(.52, .5, .46)
 const HUELLA := Color(.56, .48, .36)
 const LECHO := Color(.27, .31, .3)
 const RODADOS := Color(.6, .58, .51)
+## Por cuánto se multiplica el color de lo que ya estaba plantado enfrente (verdor()).
+const VERDOR := Color(1.6, 1.9, 1.25)
 const MURO := "#7a776f"
 const HORMIGON := "#c9c6ba"
 const PALO := "#4f4c47"
 const HILO := "#6f7070"
 const AGUA := Color("#4c7486")
 const CIELO_AGUA := Color("#a9c0cf")
-const COPA := Color(.3, .36, .27)
-const TRONCO := Color(.24, .22, .2)
-## Siluetas de lo plantado: cada especie es un volumen con su alto y su ancho.
-const SILUETAS := ["paraiso", "alamo", "sauce", "chato", "mata"]
-## Ancho de cada silueta por metro de alto: (de, a).
+## Ancho de cada silueta por metro de alto: (de, a). La especie de cada una la pone relieve_plantas.gd.
 const ANCHOS := {
 	"paraiso": Vector2(.78, .92),
 	"alamo": Vector2(.26, .32),
@@ -883,7 +881,8 @@ var _sector_enfrente: Node3D
 var _cuerpo: StaticBody3D
 ## Las paredes invisibles de los límites, en un cuerpo aparte: frenan pero no tapan (inquietud.a_la_vista).
 var paredes: StaticBody3D
-var _mat_plantas: StandardMaterial3D
+## Lo plantado, por especie (relieve_plantas.gd).
+var plantas
 ## Lo del norte (las lomadas, el cerro, la Aguada, lo de enfrente): desde el fondo queda a más de cien
 ## metros y detrás del monte y de la estación. Con la cámara al sur de SUR_OCULTA no se dibuja.
 var _norte := Node3D.new()
@@ -1204,7 +1203,15 @@ static func pelado(x: float, z: float) -> bool:
 ## Ahí no crece el pasto de afueras: el agua, el lecho, las huellas de los paseos nuevos, y donde una
 ## mata de un metro cortaría una de las visuales que no se negocian.
 static func sin_pasto(q: Vector2) -> bool:
-	if not activo or q.x > -17.0 or q.x < -102.0:
+	if not activo:
+		return false
+	# El campo del oeste y las faldas tienen su propio pasto (relieve_plantas.gd): el de afueras, oscuro
+	# sobre el pastizal de siempre, ahí quedaba negro contra la tierra clara.
+	if CAMPO.grow(1.0).has_point(q) and q.y < LLANO[3].position.y:
+		return true
+	if q.y < -76.0 and altura(q.x, q.y) > .05:
+		return true
+	if q.x > -17.0 or q.x < -102.0:
 		return false
 	if a_cauce(q.x, q.y) < medio_lecho(q.y) + .2:
 		return true
@@ -1217,6 +1224,15 @@ static func sin_pasto(q: Vector2) -> bool:
 	if punta < 1.2:
 		return false
 	return punta > techo(q.x, q.y, .2) - .15
+
+
+## Cuánto reverdece lo que ya estaba plantado (el pasto de afueras y el monte de caserio.gd) para no
+## quedar negro al lado de lo nuevo: sólo del lado de enfrente, al norte de la ruta. Lo que rodea el
+## fondo de la persecución queda con su color.
+static func verdor(q: Vector2) -> Color:
+	if not activo or q.y > -17.0:
+		return Color.WHITE
+	return VERDOR
 
 
 ## Los hilos del alambrado del playón en `x`, de qué Z a qué Z: el del oeste se abre en el portillo.
@@ -1853,81 +1869,6 @@ func _trazo_enfrente() -> void:
 # --- Lo plantado ---
 
 
-## La malla de una silueta, de un metro de alto y un metro de ancho: el tronco y la copa.
-func _silueta(tipo: String) -> ArrayMesh:
-	var tronco := TRONCO
-	var copa := COPA
-	# [malla, dónde, color]: cilindros para los troncos, elipsoides y conos para las copas.
-	var piezas := []
-	match tipo:
-		"paraiso":
-			piezas = [
-				[_cilindro(.035, .055, 6), _en(Vector3(0, .22, 0), Vector3(1, .44, 1)), tronco],
-				[_esfera(), _en(Vector3(0, .66, 0), Vector3(.5, .3, .5)), copa * 1.04],
-				[_esfera(), _en(Vector3(.16, .8, .06), Vector3(.34, .2, .34)), copa * 1.12],
-				[_esfera(), _en(Vector3(-.2, .6, -.1), Vector3(.3, .2, .3)), copa * .94],
-			]
-		"alamo":
-			piezas = [
-				[_cilindro(.05, .07, 5), _en(Vector3(0, .1, 0), Vector3(1, .2, 1)), tronco],
-				[_cilindro(.1, .5, 7), _en(Vector3(0, .57, 0), Vector3(1, .86, 1)), copa * 1.05],
-			]
-		"sauce":
-			piezas = [
-				[_cilindro(.045, .07, 6), _en(Vector3(0, .2, 0), Vector3(1, .4, 1)), tronco],
-				[_esfera(), _en(Vector3(0, .64, 0), Vector3(.47, .32, .47)), copa * 1.02],
-				[_esfera(), _en(Vector3(.06, .48, 0), Vector3(.5, .19, .5)), copa * .92],
-			]
-		"chato":
-			piezas = [
-				[_cilindro(.035, .055, 5), _en(Vector3(0, .26, 0), Vector3(1, .52, 1)), tronco],
-				[_esfera(), _en(Vector3(0, .72, 0), Vector3(.5, .2, .5)), copa],
-				[_esfera(), _en(Vector3(.2, .84, .08), Vector3(.33, .15, .33)), copa * 1.08],
-				[_esfera(), _en(Vector3(-.22, .66, -.1), Vector3(.3, .15, .3)), copa * .92],
-			]
-		"mata":
-			piezas = [
-				[_esfera(), _en(Vector3(0, .46, 0), Vector3(.46, .52, .46)), copa * 1.1],
-				[_esfera(), _en(Vector3(.26, .3, .1), Vector3(.28, .32, .28)), copa * .96],
-			]
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for pieza in piezas:
-		var arr: Array = pieza[0]
-		var t: Transform3D = pieza[1]
-		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-		var nr: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-		var normales := t.basis.inverse().transposed()
-		for i in arr[Mesh.ARRAY_INDEX]:
-			st.set_color(pieza[2])
-			st.set_normal((normales * nr[i]).normalized())
-			st.add_vertex(t * v[i])
-	return st.commit()
-
-
-static func _en(centro: Vector3, escala: Vector3) -> Transform3D:
-	return Transform3D(Basis.from_scale(escala), centro)
-
-
-func _cilindro(arriba: float, abajo: float, lados: int) -> Array:
-	var c := CylinderMesh.new()
-	c.top_radius = arriba
-	c.bottom_radius = abajo
-	c.height = 1.0
-	c.radial_segments = lados
-	c.rings = 0
-	return c.get_mesh_arrays()
-
-
-func _esfera() -> Array:
-	var e := SphereMesh.new()
-	e.radius = 1.0
-	e.height = 2.0
-	e.radial_segments = 8
-	e.rings = 4
-	return e.get_mesh_arrays()
-
-
 ## Lo plantado corta alguna de las visuales que no se negocian (con la altura de la malla).
 func tapa(p: Vector2, alto: float, radio: float) -> String:
 	var punta := suelo(p.x, p.y) + alto
@@ -2012,54 +1953,13 @@ func _plantar_todo() -> void:
 	_cerrar_plantas()
 
 
-## Un MultiMesh por silueta y por zona, con un material común. Los que hacen horizonte quedan siempre
-## prendidos; las matas, en su sector o con un corte por distancia.
+## Lo plantado lo viste relieve_plantas.gd: las especies, sus mallas, las cartas y lo bajo que siembra
+## alrededor. Acá quedan los troncos que frenan.
 func _cerrar_plantas() -> void:
-	_mat_plantas = StandardMaterial3D.new()
-	_mat_plantas.vertex_color_use_as_albedo = true
-	_mat_plantas.roughness = 1.0
-	_mat_plantas.metallic_specular = 0.0
-	var mallas := {}
-	for tipo in SILUETAS:
-		mallas[tipo] = _silueta(tipo)
-		mallas[tipo].surface_set_material(0, _mat_plantas)
-	for clave in _plantas:
-		var lista: Array = _plantas[clave]
-		var zona: String = clave.get_slice("/", 0)
-		var tipo: String = clave.get_slice("/", 1)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = mallas[tipo]
-		mm.instance_count = lista.size()
-		# En desorden: con menos densidad (los perfiles modestos) ralea parejo, sin borrar un manchón entero.
-		var orden := range(lista.size())
-		if tipo == "mata":
-			var dado := RandomNumberGenerator.new()
-			dado.seed = hash(clave)
-			for i in range(orden.size() - 1, 0, -1):
-				var k := dado.randi_range(0, i)
-				var cambio: int = orden[i]
-				orden[i] = orden[k]
-				orden[k] = cambio
-		for i in lista.size():
-			mm.set_instance_transform(i, lista[orden[i]][0])
-			mm.set_instance_color(i, lista[orden[i]][1])
-		var n := MultiMeshInstance3D.new()
-		n.name = "plantas_%s_%s" % [zona, tipo]
-		n.multimesh = mm
-		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		match zona:
-			"bajo":
-				_sector_bajo.add_child(n)
-			"enfrente_o":
-				_sector_enfrente.add_child(n)
-			_:
-				if tipo == "mata":
-					n.visibility_range_end = 70.0
-				(self if zona == "oeste" else _norte).add_child(n)
-		if tipo == "mata":
-			_mallas_plantas.append(n)
+	plantas = load("res://relieve_plantas.gd").new()
+	add_child(plantas)
+	plantas.montar(self)
+	_mallas_plantas = plantas.mallas
 	# Los troncos que caen donde se camina frenan: una caja fina cada uno. Los del campo del oeste, en el
 	# cuerpo de su sector; los de enfrente, en el de afueras, que no tapa la mirada.
 	for t in _troncos:
@@ -2076,11 +1976,10 @@ func _cerrar_plantas() -> void:
 			af._solido(pie + Vector3.UP * 1.4, Vector3(grueso, 3.0, grueso))
 
 
-## La densidad de lo chico, de 0 a 1 (la del pasto del perfil de equipo.gd): las matas ralean parejo.
+## La densidad de lo chico, de 0 a 1 (la del pasto del perfil de equipo.gd): las cartas ralean parejo.
 func densidad(f: float) -> void:
-	for n in _mallas_plantas:
-		var mm := n.multimesh
-		mm.visible_instance_count = -1 if f >= 1.0 else int(mm.instance_count * f)
+	if plantas:
+		plantas.densidad(f)
 
 
 ## Pircas detrás de los ranchos del Puesto y alrededor del potrero del cerro (con cuerpo), y a pedazos en

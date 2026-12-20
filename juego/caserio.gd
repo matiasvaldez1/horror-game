@@ -533,6 +533,8 @@ func _monte() -> void:
 				# En las crestas y las faldas del relieve el monte no sube (relieve.gd): se tiran los mismos
 				# dados y el árbol no se planta, así el resto del monte queda sembrado igual.
 				var pelado := Relieve.pelado(p.x, p.y)
+				# Y el de enfrente toma el verde de noviembre (relieve.verdor): los dados son los mismos.
+				tono *= Relieve.verdor(p)
 				var giro := Basis(Vector3.UP, azar.randf() * TAU)
 				if not mata:
 					var eje := Vector3(azar.randf_range(-1, 1), 0, azar.randf_range(-1, 1)).normalized()

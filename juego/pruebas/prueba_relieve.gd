@@ -579,7 +579,8 @@ func probar():
 		for n in raiz.find_children("*", "", true, false):
 			if n is Light3D:
 				luces += 1
-			if n is GeometryInstance3D:
+			# Lo plantado tiene su propia cuenta (prueba_relieve_plantas).
+			if n is GeometryInstance3D and not (n in r.plantas.solidas or n in r.plantas.mallas or n in r.plantas.sombras):
 				dibujos += 1
 				if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 					con_sombra += 1

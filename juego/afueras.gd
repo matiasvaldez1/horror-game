@@ -2293,7 +2293,8 @@ void fragment() {
 					continue
 			if Relieve.sin_pasto(p):
 				continue
-			por_celda[celda].append([t, tinte])
+			# Enfrente, con el relieve, el pasto toma el verde de noviembre (relieve.verdor).
+			por_celda[celda].append([t, tinte * Relieve.verdor(p)])
 	for celda in por_celda:
 		var lista: Array = por_celda[celda]
 		var mm := MultiMesh.new()
