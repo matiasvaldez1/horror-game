@@ -3,6 +3,7 @@ extends SceneTree
 ##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy
 ##     --fixed-fps 30 --script res://medicion/capturas_fondo.gd -- [--calidad Alta|Baja] [--salida <carpeta>]
 ##     [--tramo mie_turno] [--solo claro] [--linterna] [--planta]
+##     [--sin-presentar]  (dibuja aunque la ventana quede tapada)
 ## Guarda <salida>/<calidad>/<tramo>_<vista>.png con la vista 3D agrandada al doble, sin el HUD.
 ## --linterna cuelga de la cámara un foco de mano (14 m, 20°, sin sombra) y deja el rastro de Chiquito.
 ## --planta suma una vista desde arriba de todo el fondo (cámara aparte, ortogonal).
@@ -63,6 +64,10 @@ func _initialize():
 	if not salida.is_absolute_path():
 		salida = ProjectSettings.globalize_path("res://").path_join(salida).simplify_path()
 	DirAccess.make_dir_recursive_absolute(salida)
+	# Con la ventana tapada macOS no deja dibujar: --sin-presentar dibuja igual, sin mostrarlo.
+	if "--sin-presentar" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		RenderingServer.render_loop_enabled = false
+		process_frame.connect(func(): RenderingServer.force_draw(false))
 	for k in [&"tn_archivo_ajustes", &"tn_partida", &"tn_ritmo"]:
 		set_meta(k, "user://capturas_fondo_%d_%s.tmp" % [OS.get_process_id(), k])
 	call_deferred("ejecutar")
