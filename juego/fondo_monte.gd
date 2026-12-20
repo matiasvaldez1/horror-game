@@ -1,0 +1,367 @@
+extends "res://relieve_plantas.gd"
+## El monte del fondo (fondo.gd) vestido con lo plantado del relieve: el mismo material, el mismo atlas,
+## los mismos armadores por especie. Dónde va cada árbol lo sigue diciendo fondo._monte() (y con él los
+## troncos que frenan); acá está qué es cada uno y lo que crece entre ellos. Es sólo dibujo: no suma
+## colisión ni capa 64, así que la persecución, la linterna y la vista de Julián no cambian.
+##   Dosel       talas, molles, algarrobos, espinillos y chañares, de alturas distintas. Adentro de lo que
+##               se camina, sólo los de copa alta: la copa no baja a la altura de los ojos.
+##   Sotobosque  renovales, piquillín, chañar chico y chilca; los cercos del claro y los bordes del monte
+##               son una pared de matas con algún árbol chico encima.
+##   Piso        pasto del monte, cardos, hojarasca y ramas caídas. A menos de Fondo.SIN_MATAS del sendero
+##               sólo crece lo que no tapa a nadie agachado (BAJO_SENDERO).
+## Nada nace en el sendero, la huella vieja, el claro, la entrada, el tajamar, las coberturas ni en los
+## pasillos hasta los bordes (fondo._despejado y _libre).
+## Con `-- --sin-relieve` (no hay lo plantado del relieve) el fondo queda con el monte de la 4.0.3.
+const Fondo = preload("res://fondo.gd")
+
+## El dosel, por turno (lo repetido pesa más). Adentro de lo caminable, sin molles: arrancan del suelo.
+const DOSEL := ["tala", "molle", "tala", "algarrobo", "molle", "espinillo", "tala", "chanar", "molle", "tala"]
+const DOSEL_ADENTRO := ["tala", "algarrobo", "tala", "espinillo", "chanar", "tala"]
+## Lo bajo que no es de ESPECIES: el piquillín, oscuro y apretado, y el renoval de tala.
+const PIQUILLIN := {"hojas": ["#3e6c30", "#37632c", "#46743a"], "tronco": "#3a3026", "carta": FRONDA}
+const RENOVAL := {"hojas": ["#55893a", "#5f9240", "#4c7e35"], "tronco": "#5a4e42", "carta": FRONDA}
+const HOJARASCA := ["#6e5c3c", "#7c6a44", "#605236", "#86744a"]
+const PASTO_MONTE := ["#5c8a36", "#67943c", "#527c30", "#748f48"]
+const RAMAS := "#4a3e32"
+## Paso de la grilla del sotobosque, en metros.
+const PASO_BAJO := 1.1
+## Lo más alto que crece cerca del sendero: no tapa a nadie agachado.
+const BAJO_SENDERO := .8
+## Más allá de estos metros de lo caminable sólo se ve la silueta: copas de menos gajos y menos cartas
+## (más grandes), y en el piso nada.
+const LEJOS := 6.0
+
+var f
+## Lo que se está armando queda lejos de lo caminable (ver LEJOS).
+var _lejos := false
+## Cuánto hay de cada cosa (para la prueba).
+var censo_monte := {}
+
+
+## Arma el monte: `arboles` [pie, alto, radio, adentro], `matas` [pie, alto, radio] y `setos` [pie, radio]
+## (las matas cerradas de los cercos y los bordes que puso fondo._cerrar).
+func vestir(fondo, arboles: Array, matas: Array, setos: Array) -> void:
+	f = fondo
+	j = fondo.j
+	af = j.afueras
+	r = af.relieve
+	name = "monte"
+	azar.seed = 151107
+	_ruido.seed = 151107
+	_ruido.frequency = .12
+	# El material de lo plantado: ya está en las muestras de carga de la estación.
+	material = r.plantas.material
+	set_process(false)
+	for a in arboles:
+		_arbol(a[0], a[1], a[2], a[3])
+	for m in matas:
+		_matorral(m[0], m[1], m[2])
+	for k in setos.size():
+		_seto(setos[k][0], setos[k][1], k)
+	_sotobosque()
+	_cerrar()
+
+
+func _anotar(que: String) -> void:
+	censo_monte[que] = censo_monte.get(que, 0) + 1
+
+
+## Lo sólido va en mallas por cuadro de 32 m: lo que queda detrás de la cámara no se dibuja.
+func _zona(p: Vector3) -> String:
+	return "monte_%d_%d" % [floori(p.x / 32.0), floori((p.z - 10.0) / 32.0)]
+
+
+## Metros de `p` a lo caminable del fondo (cero adentro).
+static func _a_lo_caminable(p: Vector3) -> float:
+	var q := Vector2(p.x, p.z)
+	var menos := INF
+	for zona: Rect2 in Fondo.ZONAS:
+		var c := Vector2(clampf(q.x, zona.position.x, zona.end.x), clampf(q.y, zona.position.y, zona.end.y))
+		menos = minf(menos, q.distance_to(c))
+	return menos
+
+
+## El bulto de cada copa con menos gajos que en el relieve (las cartas le hacen el borde); de lejos, además,
+## la mitad de las cartas, más grandes.
+func _copa(
+	m: Malla,
+	s: Malla,
+	esp: Dictionary,
+	c: Vector3,
+	radios: Vector3,
+	centro: Vector3,
+	cartas: int,
+	tam: Vector2,
+	op := {}
+) -> void:
+	var tono := _tono(esp.hojas, .08) * float(op.get("apaga", .82))
+	_bola(m, c, radios, tono, 5 if _lejos else 6, 2 if _lejos else 3, op.get("bulto", .14))
+	_sombra(s, c, radios)
+	if _lejos:
+		_hojas(esp, c, radios, centro, ceili(cartas * .45), tam * 1.3, op)
+	else:
+		_hojas(esp, c, radios, centro, cartas, tam, op)
+
+
+# --- Dosel ---
+
+
+## A la sombra del monte el chañar no luce el tronco claro del campo abierto: con el sol bajo era un poste
+## amarillo.
+func _lineal(html: String, cuanto := 1.0) -> Color:
+	if html == ESPECIES.chanar.tronco:
+		cuanto *= .5
+	return super(html, cuanto)
+
+
+func _arbol(pie: Vector3, alto: float, radio: float, adentro: bool) -> void:
+	var lista: Array = DOSEL_ADENTRO if adentro else DOSEL
+	var especie: String = lista[azar.randi_range(0, lista.size() - 1)]
+	# Adentro la copa queda por encima de la cabeza; afuera hay de todo, del arbolito al tala viejo.
+	var h := azar.randf_range(5.8, 7.4) if adentro else azar.randf_range(3.2, 7.2)
+	if especie == "molle":
+		h *= .72
+	var ancho := radio * 2.0 * azar.randf_range(.85, 1.15)
+	var p := Vector3(pie.x, 0, pie.z)
+	_lejos = _a_lo_caminable(p) > LEJOS
+	var m := _malla_de(_solidos, _zona(p))
+	m.pie_y = 0.0
+	m.alto = h
+	m.fase = azar.randf() * TAU
+	m.flex = .4
+	# Sin malla de sombra: con el sol bajo del atardecer las copas tiraban manchas negras de bordes duros
+	# sobre el sendero. Lo que da sombra en el fondo siguen siendo las coberturas.
+	var s: Malla = null
+	match especie:
+		"tala":
+			_tala(m, s, p, h, ancho)
+		"molle":
+			_molle(m, s, p, h, ancho)
+		"algarrobo":
+			_algarrobo(m, s, p, h, ancho)
+		"espinillo":
+			_espinillo(m, s, p, h, ancho * .9)
+		_:
+			_chanar(m, s, p, h, ancho)
+	_anotar(especie)
+	# Al pie de los árboles de afuera, lo que nace a la sombra.
+	if not adentro and not _lejos and azar.randf() < .4:
+		var a := azar.randf() * TAU
+		var q := p + Vector3(cos(a), 0, sin(a)) * ancho * .3
+		_piquillin(q, azar.randf_range(.9, 1.6), azar.randf_range(1.1, 1.8))
+
+
+# --- Sotobosque ---
+
+
+## Las matas que eligió fondo._monte(): piquillín, chilca, chañar chico o un renoval.
+func _matorral(pie: Vector3, alto: float, radio: float) -> void:
+	var p := Vector3(pie.x, 0, pie.z)
+	var adentro := Fondo.en_fondo(p)
+	_lejos = _a_lo_caminable(p) > LEJOS
+	var tira := azar.randf()
+	if tira < .4:
+		_piquillin(p, alto, radio * 2.0)
+	elif tira < .62:
+		var m := _malla_de(_solidos, _zona(p))
+		m.pie_y = 0.0
+		m.alto = alto
+		_chilca(m, p, alto * .85, radio * 1.8)
+		_anotar("chilca")
+	elif tira < .8 or adentro:
+		_renoval(p, alto * azar.randf_range(1.0, 1.35) if not adentro else alto)
+	else:
+		var m := _malla_de(_solidos, _zona(p))
+		m.pie_y = 0.0
+		m.alto = alto * 1.6
+		m.flex = .5
+		_chanar(m, null, p, alto * 1.6, radio * 1.6)
+		_anotar("chañar chico")
+
+
+## Piquillín: una mata espinosa, oscura y cerrada, más ancha que alta, de varios bultos.
+func _piquillin(pie: Vector3, alto: float, ancho: float) -> void:
+	var m := _malla_de(_solidos, _zona(pie))
+	m.pie_y = pie.y
+	m.alto = alto
+	m.flex = .2
+	var giro := azar.randf() * TAU
+	var bultos := 2 if ancho < 1.6 or _lejos else 3
+	for k in bultos:
+		var a := giro + TAU * k / bultos
+		var c := pie + Vector3(cos(a) * ancho * .18, alto * azar.randf_range(.42, .56), sin(a) * ancho * .18)
+		var radios := Vector3(ancho * azar.randf_range(.3, .36), alto * azar.randf_range(.42, .52), ancho * .32)
+		_bola(m, c, radios, _tono(PIQUILLIN.hojas, .1) * .72, 5, 2 if _lejos else 3, .22)
+		_hojas(PIQUILLIN, c, radios, pie, 5, Vector2(.42, .7), {"tope": pie.y + alto + .15, "flex": .35})
+	_anotar("piquillín")
+
+
+## Un renoval: el tala chico que crece a la sombra de los grandes. Tallo fino y dos o tres manojos.
+func _renoval(pie: Vector3, alto: float) -> void:
+	var m := _malla_de(_solidos, _zona(pie))
+	m.pie_y = pie.y
+	m.alto = alto
+	m.flex = .7
+	var corteza := _lineal(RENOVAL.tronco)
+	var cae := Vector3(azar.randf_range(-.25, .25), 0, azar.randf_range(-.25, .25))
+	var punta := pie + cae + Vector3.UP * alto * .9
+	_rama(m, [pie - Vector3.UP * .05, pie + cae * .4 + Vector3.UP * alto * .5, punta], .035, .015, corteza, 4)
+	for k in azar.randi_range(2, 3):
+		var c := pie + cae * azar.randf_range(.5, 1.0) + Vector3.UP * alto * azar.randf_range(.55, .9)
+		c += Vector3(azar.randf_range(-.3, .3), 0, azar.randf_range(-.3, .3))
+		var radios := Vector3(.38, .3, .38) * alto * .32
+		_hojas(RENOVAL, c, radios, pie + Vector3.UP * alto * .5, 4, Vector2(.4, .62), {"flex": .7})
+	_anotar("renoval")
+
+
+## Una mata del cerco o del borde: la pared del monte. Cada tanto, un árbol chico asoma por encima.
+func _seto(pie: Vector3, radio: float, k: int) -> void:
+	var p := Vector3(pie.x, 0, pie.z)
+	_lejos = _a_lo_caminable(p) > LEJOS
+	_piquillin(p, azar.randf_range(1.6, 2.3), radio * azar.randf_range(1.6, 2.0))
+	if azar.randf() < .4:
+		var a := azar.randf() * TAU
+		_renoval(p + Vector3(cos(a), 0, sin(a)) * radio * .5, azar.randf_range(2.2, 3.4))
+	if k % 4 == 0:
+		var m := _malla_de(_solidos, _zona(p))
+		var h := azar.randf_range(3.6, 5.4)
+		m.pie_y = 0.0
+		m.alto = h
+		m.flex = .4
+		if azar.randf() < .5:
+			_molle(m, null, p, h * .8, radio * 2.4)
+			_anotar("molle")
+		else:
+			_tala(m, null, p, h, radio * 2.6)
+			_anotar("tala")
+
+
+## Lo que crece entre los árboles: una grilla con ruido (manchones tupidos y claros), que respeta lo que
+## fondo deja libre. Cerca del sendero, sólo lo bajo.
+func _sotobosque() -> void:
+	for franja in Fondo.MONTE:
+		var zona: Rect2 = franja[0]
+		var x := zona.position.x
+		while x < zona.end.x:
+			var z := zona.position.y
+			while z < zona.end.y:
+				var q := Vector2(x + azar.randf_range(-.45, .45), z + azar.randf_range(-.45, .45))
+				_brota_monte(q)
+				z += PASO_BAJO
+			x += PASO_BAJO
+
+
+func _brota_monte(q: Vector2) -> void:
+	var suerte := azar.randf()
+	var resto := azar.randf_range(.05, 1.0)
+	if not _libre(q):
+		return
+	var p := Vector3(q.x, -.04, q.y)
+	var mancha := smoothstep(-.4, .4, _ruido.get_noise_2d(q.x, q.y))
+	# Detrás de la pared del monte no se ve el piso: ahí sólo alguna mata alta, de silueta.
+	_lejos = _a_lo_caminable(p) > LEJOS
+	if _lejos:
+		if suerte < .05 * mancha and not f._despejado(q, true):
+			_renoval(p, azar.randf_range(2.0, 3.0))
+		return
+	var cerca := Fondo.en_fondo(p) and Fondo.al_sendero(p) < Fondo.SIN_MATAS
+	if cerca:
+		# Al lado del sendero: pasto, algún cardo, hojarasca y alguna rama. Nada que tape a alguien.
+		if suerte < .06:
+			var h := azar.randf_range(.55, BAJO_SENDERO)
+			_mata(CARDO, VIOLETA, p, Vector2(h * .9, h), _tono(CARDOS), .45, resto * .6)
+			_anotar("cardo")
+		elif suerte < .2:
+			_hojarasca(p, resto)
+		elif suerte < .23:
+			_rama_caida(p)
+		elif suerte < .2 + .55 * mancha:
+			var h := azar.randf_range(.35, BAJO_SENDERO) * lerpf(.8, 1.0, mancha)
+			_mata(PASTO, BLANCA, p, Vector2(h * 1.5, h), _pasto(), .85, resto)
+			_anotar("pasto")
+		return
+	# Monte adentro: renovales y piquillín donde está tupido, pasto alto y hojarasca en todo.
+	if suerte < .09 * mancha:
+		if not f._despejado(q, true):
+			_renoval(p, azar.randf_range(1.4, 2.8))
+	elif suerte < .16 * mancha:
+		if not f._despejado(q, true):
+			_piquillin(p, azar.randf_range(.8, 1.5), azar.randf_range(1.0, 1.7))
+	elif suerte < .22:
+		_hojarasca(p, resto)
+	elif suerte < .25:
+		_rama_caida(p)
+	elif suerte < .29:
+		var h := azar.randf_range(.6, 1.0)
+		_mata(CARDO, VIOLETA, p, Vector2(h * .9, h), _tono(CARDOS), .45, resto * .6)
+		_anotar("cardo")
+	elif suerte < .3 + .6 * mancha:
+		var h := azar.randf_range(.45, 1.05) * lerpf(.8, 1.2, mancha)
+		_mata(PASTO, BLANCA, p, Vector2(h * 1.5, h), _pasto(), .85, resto)
+		_anotar("pasto")
+
+
+## Un verde de pasto del monte, con algo de seco.
+func _pasto() -> Color:
+	return _tono(PASTO_MONTE, .12) if azar.randf() < .78 else _tono(DORADOS, .1) * .8
+
+
+## Ahí puede crecer algo bajo: no en el sendero ni en la huella (con medio metro de más), no en el claro,
+## la entrada, el tajamar, las coberturas, los pasillos ni pegado al alambrado del playón.
+func _libre(q: Vector2) -> bool:
+	if Fondo.ENTRADA.has_point(q) or Fondo.ABRA_TAJAMAR.has_point(q):
+		return false
+	if q.distance_to(Vector2(-42.5, 53.5)) < 4.6:
+		return false
+	if Fondo._a_tira(q, Fondo.SENDERO) < Fondo.LIBRE_SENDERO + .5:
+		return false
+	if Fondo._a_tira(q, Fondo.HUELLA_VIEJA) < Fondo.LIBRE_HUELLA + .5:
+		return false
+	if f._en_claro(q, 1.2) or f._en_pasillo(q):
+		return false
+	for fila in Fondo.COBERTURAS:
+		var c: Vector3 = fila[1]
+		if q.distance_to(Vector2(c.x, c.z)) < maxf(fila[2].x, fila[2].z) * .5 + .8:
+			return false
+	return not (q.y < 11.6 and absf(q.x) < 19.0)
+
+
+## Hojarasca: un manchón de hojas secas en el piso, acostado.
+func _hojarasca(p: Vector3, resto: float) -> void:
+	var lado := azar.randf_range(.7, 1.3)
+	var base := Basis(Vector3.RIGHT, -PI * .5).rotated(Vector3.UP, azar.randf() * TAU)
+	_carta(FRONDA, BLANCA, Vector3(p.x, .03, p.z), Vector2(lado, lado), base, _tono(HOJARASCA, .12), 0.0, false, resto)
+	_anotar("hojarasca")
+
+
+## Una rama seca en el suelo, con una horqueta.
+func _rama_caida(p: Vector3) -> void:
+	var m := _malla_de(_solidos, _zona(p))
+	m.flex = 0.0
+	var a := azar.randf() * TAU
+	var largo := azar.randf_range(.9, 2.2)
+	var d := Vector3(cos(a), 0, sin(a))
+	var desde := Vector3(p.x, .05, p.z) - d * largo * .5
+	var hasta := desde + d * largo + Vector3.UP * azar.randf_range(0, .12)
+	var color := _lineal(RAMAS, azar.randf_range(.85, 1.1))
+	_rama(m, [desde, hasta], .045, .02, color, 4)
+	var nace := desde.lerp(hasta, azar.randf_range(.4, .7))
+	var b := a + azar.randf_range(.5, 1.0) * (1.0 if azar.randf() < .5 else -1.0)
+	_rama(m, [nace, nace + Vector3(cos(b), .1, sin(b)) * largo * .4], .025, .012, color, 4)
+	_anotar("rama")
+
+
+# --- El perfil ---
+
+
+## La densidad de lo chico (como densidad()) y el alcance de las cartas, de 0 a 1 (la fila de calidad).
+func calidad(densidad_pasto: float, alcance: float) -> void:
+	densidad(densidad_pasto)
+	for n in mallas:
+		n.visibility_range_end = RANGO * alcance
+
+
+func cuenta_monte() -> Dictionary:
+	var c := cuenta()
+	c["especies"] = censo_monte
+	return c

@@ -323,6 +323,7 @@ func probar():
 	ver(f.arboles > 250 and f.troncos_solidos.size() > 40, "el monte nuevo tiene árboles (%d)" % f.arboles)
 	for p in f.troncos_solidos:
 		ver(Fondo.al_sendero(Vector3(p.x, 0, p.y)) > 1.2, "un tronco quedó sobre el sendero en " + str(p))
+	_monte()
 
 	# 7. El claro: tres estados, tapar con y sin pala.
 	ver(f.tierra() == "removida", "la tierra arranca removida")
@@ -485,3 +486,65 @@ func pisable(tira: Array) -> bool:
 ## Adentro de lo que se camina por atrás: las zonas del fondo o el playón (se pasa por la boca).
 func caminable(p: Vector3) -> bool:
 	return Fondo.en_fondo(p) or af.PLAYON.grow(.3).has_point(Vector2(p.x, p.z))
+
+
+## El monte vestido (fondo_monte.gd): sólo dibujo, con el material de lo plantado, barato y fuera de lo
+## que se deja libre (el sendero, la huella, el claro y los pasillos). Sin relieve queda el de antes.
+func _monte():
+	var m = f.monte
+	if not (j.afueras and j.afueras.relieve):
+		ver(m == null and f.raiz.get_node_or_null("copas") != null, "sin relieve queda el monte de antes")
+		return
+	ver(m != null, "el monte está vestido")
+	var cuenta: Dictionary = m.cuenta_monte()
+	print("  monte: ", cuenta)
+	ver(cuenta.cartas > 8000 and cuenta.cartas < 30000, "%d cartas en el monte" % cuenta.cartas)
+	ver(cuenta.triangulos < 220000, "%d triángulos en el monte" % cuenta.triangulos)
+	ver(
+		m.solidas.size() <= 16 and m.mallas.size() <= 16,
+		"%d mallas sólidas y %d de cartas" % [m.solidas.size(), m.mallas.size()]
+	)
+	ver(m.find_children("*", "CollisionObject3D", true, false).is_empty(), "el monte no suma colisión")
+	ver(m.find_children("*", "Light3D", true, false).is_empty(), "el monte no suma luces")
+	for n: GeometryInstance3D in m.solidas + m.mallas:
+		ver(n.material_override == j.afueras.relieve.plantas.material, "%s lleva el material de lo plantado" % n.name)
+		ver(n.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s no proyecta sombra" % n.name)
+	for n in m.mallas:
+		ver(n.visibility_range_end > 0.0, "%s se corta lejos" % n.name)
+	var malas := {"sendero": 0, "huella": 0, "pasillo": 0, "claro": 0, "alto_al_sendero": 0}
+	for n in m.mallas:
+		var mm: MultiMesh = n.multimesh
+		for i in mm.instance_count:
+			# Sólo lo plantado (matas, pasto, hojarasca): las hojas de una copa pueden cruzar por arriba.
+			if mm.get_instance_custom_data(i).a == 0.0:
+				continue
+			var t: Transform3D = n.global_transform * mm.get_instance_transform(i)
+			var q := Vector2(t.origin.x, t.origin.z)
+			if Fondo._a_tira(q, Fondo.SENDERO) < Fondo.LIBRE_SENDERO:
+				malas.sendero += 1
+			if Fondo._a_tira(q, Fondo.HUELLA_VIEJA) < Fondo.LIBRE_HUELLA:
+				malas.huella += 1
+			if f._en_pasillo(q):
+				malas.pasillo += 1
+			if f._en_claro(q):
+				malas.claro += 1
+			var p := Vector3(q.x, 0, q.y)
+			var punta: float = t.origin.y + .5 * absf(t.basis.y.y)
+			if Fondo.en_fondo(p) and Fondo.al_sendero(p) < Fondo.SIN_MATAS and punta > 1.0:
+				malas.alto_al_sendero += 1
+	print("  matas del monte donde no deben: ", malas)
+	for motivo in malas:
+		ver(malas[motivo] == 0, "ninguna mata del monte en «%s» (%d)" % [motivo, malas[motivo]])
+	# El perfil: Baja ralea y acorta.
+	m.calidad(.35, .7)
+	var quedan := 0
+	var total := 0
+	for n in m.mallas:
+		var mm: MultiMesh = n.multimesh
+		total += mm.instance_count
+		quedan += mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+	ver(
+		quedan < total * .8 and m.mallas[0].visibility_range_end < m.RANGO,
+		"en Baja quedan %d cartas de %d" % [quedan, total]
+	)
+	m.calidad(1.0, 1.0)
