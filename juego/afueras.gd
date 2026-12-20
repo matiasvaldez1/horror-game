@@ -3,6 +3,7 @@ const Copy = preload("res://copy.gd")
 const Fondo = preload("res://fondo.gd")
 const Tajamar = preload("res://tajamar.gd")
 const Relieve = preload("res://relieve.gd")
+const Arroyo = preload("res://arroyo.gd")
 ## Las afueras de la estación: el campo de enfrente, la ruta caminable, el camino de tierra y el
 ## Paraje El Tala, un caserío de pocas cuadras al sudeste. Todo es estático y va en lotes por celda:
 ## una malla por celda de 40 m (más el suelo, las luces y el pasto en MultiMesh), así el campo entero
@@ -675,7 +676,7 @@ func _distancia_salida(pos: Vector3) -> float:
 
 ## Sólo se reduce el avance hacia afuera. Doblar y volver conservan la velocidad.
 func frenar_en_la_punta(pos: Vector3, v: Vector3) -> Vector3:
-	v = Relieve.frenar(pos, Tajamar.frenar(pos, v))
+	v = Arroyo.frenar(pos, Tajamar.frenar(pos, v))
 	var falta := _distancia_salida(pos)
 	if falta < 6.0:
 		var tope := maxf(.18, (falta - .25) * 1.05)

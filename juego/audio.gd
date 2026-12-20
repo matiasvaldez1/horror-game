@@ -2,6 +2,7 @@ extends Node
 ## Generadores de WAV en herramientas/sonidos.mjs, herramientas/sonidos28.py, herramientas/sonidos40.py y los
 ## sonidos_*.py.
 ## Keep this node in the same viewport as Nico's camera for positional audio.
+const Arroyo = preload("res://arroyo.gd")
 
 var paisaje := preload("res://paisaje.gd").new()
 ## Pájaros, perros, lechuzas y silencios según la hora, el lugar y el tramo (API en campo_sonoro.gd).
@@ -254,6 +255,14 @@ var GAIN := {
 	"flash_camara": -8.0,
 	"sollozo": -18.0,
 	"viento_norte": -18.0,
+	# El arroyo de la 4.1 (arroyo.gd, herramientas/sonidos_arroyo.py): el agua que corre y la que salta, a
+	# la par de la lluvia de afuera con Nico en la orilla, y lo que canta de noche, a la par de la lechuza.
+	"amb_arroyo_corre": -18.0,
+	"amb_arroyo_salto": -20.0,
+	"amb_rana0": -22.0,
+	"amb_rana1": -16.0,
+	"amb_rana2": -20.0,
+	"amb_grillo_arroyo": -23.0,
 }
 const MATERIALES := ["lata", "vidrio", "carton", "plastico", "madera"]
 var RADIOS := {
@@ -428,6 +437,13 @@ var RADIOS := {
 	"flash_camara": 8.0,
 	"sollozo": 2.5,
 	"viento_norte": 12.0,
+	# El arroyo: el agua no usa el radio (arroyo.gd le pone el volumen con la distancia); el coro, sí.
+	"amb_arroyo_corre": 6.0,
+	"amb_arroyo_salto": 4.0,
+	"amb_rana0": 7.0,
+	"amb_rana1": 6.0,
+	"amb_rana2": 8.0,
+	"amb_grillo_arroyo": 5.0,
 }
 ## Ids que hoy suenan con el pip marcador (marcador.wav): los pidió un paquete y todavía no tienen sonido.
 var marcadores: Array[String] = []
@@ -1419,6 +1435,12 @@ func superficie(p: Vector3, adentro: bool) -> String:
 	var q := Vector2(p.x, p.z)
 	if BOCAS.has_point(q):
 		return "chapa"
+	# El arroyo (arroyo.gd): el agua a los tobillos suena a charco; las piedras para cruzar, a piedra.
+	if p.x < -50.0:
+		if Arroyo.en_agua(p):
+			return "charco"
+		if Arroyo.sobre_paso(p):
+			return "piedra"
 	for c in _charcos:
 		if (c as Rect2).has_point(q):
 			return "charco"

@@ -895,7 +895,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 - [`fondo.accion.tranquera_abrir`](textos.md#L2825) · [fondo.gd L1025](../../juego/fondo.gd#L1025)
 - [`fondo.accion.tranquera_cerrar`](textos.md#L2829) · [fondo.gd L1023](../../juego/fondo.gd#L1023)
-- [`fondo.borde_monte`](textos.md#L2832) · [afueras.gd L49](../../juego/afueras.gd#L49)
+- [`fondo.borde_monte`](textos.md#L2832) · [afueras.gd L50](../../juego/afueras.gd#L50)
 
 ### El claro
 
@@ -903,7 +903,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### El tajamar
 
-- [`tajamar.borde_agua`](textos.md#L2844) · [afueras.gd L50](../../juego/afueras.gd#L50)
+- [`tajamar.borde_agua`](textos.md#L2844) · [afueras.gd L51](../../juego/afueras.gd#L51)
 - [`tajamar.accion.candado`](textos.md#L2848) · [tajamar.gd L261](../../juego/tajamar.gd#L261)
 - [`tajamar.candado_no_abre`](textos.md#L2852) · [tajamar.gd L277](../../juego/tajamar.gd#L277)
 
@@ -939,10 +939,10 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Elvira, los vecinos y el gato
 
-- [`kiosco_timbre.timbre`](textos.md#L2922) · [afueras.gd L1656](../../juego/afueras.gd#L1656)
-- [`kiosco_timbre.timbre_aviso`](textos.md#L2925) · [afueras.gd L2674](../../juego/afueras.gd#L2674)
-- [`kiosco_timbre.timbre_otra`](textos.md#L2928) · [afueras.gd L2672](../../juego/afueras.gd#L2672)
-- [`kiosco_timbre.cartel`](textos.md#L2931) · [afueras.gd L1658](../../juego/afueras.gd#L1658)
+- [`kiosco_timbre.timbre`](textos.md#L2922) · [afueras.gd L1657](../../juego/afueras.gd#L1657)
+- [`kiosco_timbre.timbre_aviso`](textos.md#L2925) · [afueras.gd L2675](../../juego/afueras.gd#L2675)
+- [`kiosco_timbre.timbre_otra`](textos.md#L2928) · [afueras.gd L2673](../../juego/afueras.gd#L2673)
+- [`kiosco_timbre.cartel`](textos.md#L2931) · [afueras.gd L1659](../../juego/afueras.gd#L1659)
 - [`elvira.persiana`](textos.md#L2934) · [vecinos.gd L374](../../juego/vecinos.gd#L374)
 - [`elvira.nico_ofrece_ayuda`](textos.md#L2938) · [vecinos.gd L374](../../juego/vecinos.gd#L374)
 - [`vecinos.elvira`](textos.md#L2941) · [paseo.gd L130](../../juego/paseo.gd#L130), [paseo.gd L148](../../juego/paseo.gd#L148), [rutinas.gd L443](../../juego/rutinas.gd#L443), [vecinos.gd L56](../../juego/vecinos.gd#L56), [vecinos.gd L368](../../juego/vecinos.gd#L368)
@@ -1377,13 +1377,13 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`utileria.gom_pizarra`](textos.md#L4138) · [utileria.gd L107](../../juego/utileria.gd#L107)
 - [`utileria.camioneta.accion`](textos.md#L4141) · [utileria.gd L121](../../juego/utileria.gd#L121)
 - [`utileria.camioneta`](textos.md#L4144) · [utileria.gd L121](../../juego/utileria.gd#L121)
-- [`utileria.casa.accion`](textos.md#L4147) · [afueras.gd L1348](../../juego/afueras.gd#L1348), [utileria.gd L124](../../juego/utileria.gd#L124)
+- [`utileria.casa.accion`](textos.md#L4147) · [afueras.gd L1349](../../juego/afueras.gd#L1349), [utileria.gd L124](../../juego/utileria.gd#L124)
 - [`utileria.casa.primera`](textos.md#L4151) · [utileria.gd L125](../../juego/utileria.gd#L125)
 - [`utileria.casa.segunda`](textos.md#L4154) · [utileria.gd L126](../../juego/utileria.gd#L126)
 - [`utileria.casa.otra`](textos.md#L4157) · [utileria.gd L127](../../juego/utileria.gd#L127)
-- [`utileria.capilla.accion`](textos.md#L4160) · [afueras.gd L1876](../../juego/afueras.gd#L1876), [utileria.gd L129](../../juego/utileria.gd#L129)
+- [`utileria.capilla.accion`](textos.md#L4160) · [afueras.gd L1877](../../juego/afueras.gd#L1877), [utileria.gd L129](../../juego/utileria.gd#L129)
 - [`utileria.capilla`](textos.md#L4163) · [utileria.gd L129](../../juego/utileria.gd#L129)
-- [`utileria.almacen.accion`](textos.md#L4166) · [afueras.gd L1671](../../juego/afueras.gd#L1671), [utileria.gd L130](../../juego/utileria.gd#L130)
+- [`utileria.almacen.accion`](textos.md#L4166) · [afueras.gd L1672](../../juego/afueras.gd#L1672), [utileria.gd L130](../../juego/utileria.gd#L130)
 - [`utileria.almacen`](textos.md#L4169) · [utileria.gd L130](../../juego/utileria.gd#L130)
 
 ### Objetos que se pueden levantar
@@ -1671,18 +1671,18 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### La ruta
 
-- [`campo.miel`](textos.md#L4976) · [afueras.gd L23](../../juego/afueras.gd#L23), [chacra.gd L173](../../juego/chacra.gd#L173)
-- [`campo.picada`](textos.md#L4979) · [afueras.gd L24](../../juego/afueras.gd#L24), [chacra.gd L173](../../juego/chacra.gd#L173)
-- [`campo.fm`](textos.md#L4982) · [afueras.gd L25](../../juego/afueras.gd#L25), [chacra.gd L234](../../juego/chacra.gd#L234)
-- [`campo.leer_miel`](textos.md#L4985) · [afueras.gd L23](../../juego/afueras.gd#L23)
-- [`campo.leer_picada`](textos.md#L4988) · [afueras.gd L24](../../juego/afueras.gd#L24)
-- [`campo.leer_fm`](textos.md#L4991) · [afueras.gd L25](../../juego/afueras.gd#L25)
-- [`campo.pedidos`](textos.md#L4994) · [afueras.gd L23](../../juego/afueras.gd#L23)
-- [`campo.menu`](textos.md#L5000) · [afueras.gd L24](../../juego/afueras.gd#L24)
-- [`campo.avisos`](textos.md#L5006) · [afueras.gd L25](../../juego/afueras.gd#L25)
-- [`afueras.borde_ruta`](textos.md#L5014) · [afueras.gd L45](../../juego/afueras.gd#L45)
-- [`afueras.bocina`](textos.md#L5018) · [afueras.gd L51](../../juego/afueras.gd#L51)
-- [`afueras.roce`](textos.md#L5022) · [afueras.gd L52](../../juego/afueras.gd#L52)
+- [`campo.miel`](textos.md#L4976) · [afueras.gd L24](../../juego/afueras.gd#L24), [chacra.gd L173](../../juego/chacra.gd#L173)
+- [`campo.picada`](textos.md#L4979) · [afueras.gd L25](../../juego/afueras.gd#L25), [chacra.gd L173](../../juego/chacra.gd#L173)
+- [`campo.fm`](textos.md#L4982) · [afueras.gd L26](../../juego/afueras.gd#L26), [chacra.gd L234](../../juego/chacra.gd#L234)
+- [`campo.leer_miel`](textos.md#L4985) · [afueras.gd L24](../../juego/afueras.gd#L24)
+- [`campo.leer_picada`](textos.md#L4988) · [afueras.gd L25](../../juego/afueras.gd#L25)
+- [`campo.leer_fm`](textos.md#L4991) · [afueras.gd L26](../../juego/afueras.gd#L26)
+- [`campo.pedidos`](textos.md#L4994) · [afueras.gd L24](../../juego/afueras.gd#L24)
+- [`campo.menu`](textos.md#L5000) · [afueras.gd L25](../../juego/afueras.gd#L25)
+- [`campo.avisos`](textos.md#L5006) · [afueras.gd L26](../../juego/afueras.gd#L26)
+- [`afueras.borde_ruta`](textos.md#L5014) · [afueras.gd L46](../../juego/afueras.gd#L46)
+- [`afueras.bocina`](textos.md#L5018) · [afueras.gd L52](../../juego/afueras.gd#L52)
+- [`afueras.roce`](textos.md#L5022) · [afueras.gd L53](../../juego/afueras.gd#L53)
 - [`afueras.cartel.obras`](textos.md#L5026) · [carteles.gd L530](../../juego/carteles.gd#L530)
 - [`afueras.cartel.obras_pie`](textos.md#L5031) · [carteles.gd L530](../../juego/carteles.gd#L530)
 - [`afueras.cartel.velocidad_80`](textos.md#L5034) · [carteles.gd L532](../../juego/carteles.gd#L532)
@@ -1701,27 +1701,27 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### El campo
 
-- [`afueras.borde_campo`](textos.md#L5084) · [afueras.gd L47](../../juego/afueras.gd#L47)
-- [`afueras.borde`](textos.md#L5087) · [afueras.gd L44](../../juego/afueras.gd#L44)
+- [`afueras.borde_campo`](textos.md#L5084) · [afueras.gd L48](../../juego/afueras.gd#L48)
+- [`afueras.borde`](textos.md#L5087) · [afueras.gd L45](../../juego/afueras.gd#L45)
 - [`afueras.cartel.molino`](textos.md#L5090) · [carteles.gd L552](../../juego/carteles.gd#L552)
 - [`afueras.cartel.molino_pie`](textos.md#L5094) · [carteles.gd L552](../../juego/carteles.gd#L552)
 - [`afueras.cartel.se_vende`](textos.md#L5097) · [carteles.gd L554](../../juego/carteles.gd#L554)
-- [`afueras.campo.accion`](textos.md#L5103) · [afueras.gd L41](../../juego/afueras.gd#L41)
-- [`afueras.campo`](textos.md#L5106) · [afueras.gd L41](../../juego/afueras.gd#L41)
+- [`afueras.campo.accion`](textos.md#L5103) · [afueras.gd L42](../../juego/afueras.gd#L42)
+- [`afueras.campo`](textos.md#L5106) · [afueras.gd L42](../../juego/afueras.gd#L42)
 
 ### Paraje El Tala
 
 - [`afueras.cartel.pueblo`](textos.md#L5111) · [carteles.gd L556](../../juego/carteles.gd#L556)
 - [`afueras.cartel.pueblo_pie`](textos.md#L5115) · [carteles.gd L556](../../juego/carteles.gd#L556)
-- [`afueras.pueblo.accion`](textos.md#L5118) · [afueras.gd L38](../../juego/afueras.gd#L38)
-- [`afueras.pueblo`](textos.md#L5121) · [afueras.gd L38](../../juego/afueras.gd#L38)
+- [`afueras.pueblo.accion`](textos.md#L5118) · [afueras.gd L39](../../juego/afueras.gd#L39)
+- [`afueras.pueblo`](textos.md#L5121) · [afueras.gd L39](../../juego/afueras.gd#L39)
 - [`afueras.cartel.loteo`](textos.md#L5124) · [carteles.gd L558](../../juego/carteles.gd#L558)
-- [`afueras.lotes.accion`](textos.md#L5129) · [afueras.gd L42](../../juego/afueras.gd#L42)
-- [`afueras.lotes`](textos.md#L5132) · [afueras.gd L42](../../juego/afueras.gd#L42)
+- [`afueras.lotes.accion`](textos.md#L5129) · [afueras.gd L43](../../juego/afueras.gd#L43)
+- [`afueras.lotes`](textos.md#L5132) · [afueras.gd L43](../../juego/afueras.gd#L43)
 - [`afueras.cartel.basura`](textos.md#L5135) · [carteles.gd L560](../../juego/carteles.gd#L560)
 - [`afueras.cartel.basura_pie`](textos.md#L5139) · [carteles.gd L560](../../juego/carteles.gd#L560)
-- [`afueras.basura.accion`](textos.md#L5142) · [afueras.gd L40](../../juego/afueras.gd#L40)
-- [`afueras.basura`](textos.md#L5145) · [afueras.gd L40](../../juego/afueras.gd#L40)
+- [`afueras.basura.accion`](textos.md#L5142) · [afueras.gd L41](../../juego/afueras.gd#L41)
+- [`afueras.basura`](textos.md#L5145) · [afueras.gd L41](../../juego/afueras.gd#L41)
 - [`afueras.cartel.bienvenidos`](textos.md#L5148) · [carteles.gd L562](../../juego/carteles.gd#L562)
 - [`afueras.cartel.fiesta`](textos.md#L5152) · [carteles.gd L562](../../juego/carteles.gd#L562)
 - [`afueras.cartel.almacen`](textos.md#L5155) · [carteles.gd L564](../../juego/carteles.gd#L564)
@@ -1734,8 +1734,8 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`afueras.cartel.capilla`](textos.md#L5178) · [carteles.gd L582](../../juego/carteles.gd#L582)
 - [`afueras.cartel.misa`](textos.md#L5183) · [carteles.gd L582](../../juego/carteles.gd#L582)
 - [`afueras.cartel.fin_asfalto`](textos.md#L5187) · [carteles.gd L584](../../juego/carteles.gd#L584)
-- [`afueras.asfalto.accion`](textos.md#L5190) · [afueras.gd L39](../../juego/afueras.gd#L39)
-- [`afueras.asfalto`](textos.md#L5193) · [afueras.gd L39](../../juego/afueras.gd#L39)
+- [`afueras.asfalto.accion`](textos.md#L5190) · [afueras.gd L40](../../juego/afueras.gd#L40)
+- [`afueras.asfalto`](textos.md#L5193) · [afueras.gd L40](../../juego/afueras.gd#L40)
 - [`afueras.cartel.propiedad_privada`](textos.md#L5196) · [carteles.gd L586](../../juego/carteles.gd#L586)
 - [`afueras.cartel.frente_tala`](textos.md#L5199) · [carteles.gd L588](../../juego/carteles.gd#L588)
 - [`afueras.cartel.frente_tala_pie`](textos.md#L5203) · [carteles.gd L588](../../juego/carteles.gd#L588)
@@ -1757,11 +1757,11 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`afueras.tablas`](textos.md#L5254) · [caserio.gd L129](../../juego/caserio.gd#L129)
 - [`afueras.campanario.accion`](textos.md#L5257) · [caserio.gd L130](../../juego/caserio.gd#L130)
 - [`afueras.campanario`](textos.md#L5260) · [caserio.gd L130](../../juego/caserio.gd#L130)
-- [`afueras.borde_pueblo`](textos.md#L5263) · [afueras.gd L46](../../juego/afueras.gd#L46)
+- [`afueras.borde_pueblo`](textos.md#L5263) · [afueras.gd L47](../../juego/afueras.gd#L47)
 
 ### La laguna
 
-- [`afueras.borde_laguna`](textos.md#L5270) · [afueras.gd L48](../../juego/afueras.gd#L48)
+- [`afueras.borde_laguna`](textos.md#L5270) · [afueras.gd L49](../../juego/afueras.gd#L49)
 - [`laguna.llegar`](textos.md#L5274) · [laguna.gd L45](../../juego/laguna.gd#L45)
 - [`laguna.orilla`](textos.md#L5277) · [laguna.gd L135](../../juego/laguna.gd#L135)
 - [`laguna.pista_casilla`](textos.md#L5280) · [laguna.gd L46](../../juego/laguna.gd#L46)
@@ -1809,28 +1809,28 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### Hallazgos
 
-- [`afueras.colillas.accion`](textos.md#L5410) · [afueras.gd L32](../../juego/afueras.gd#L32)
-- [`afueras.colillas`](textos.md#L5413) · [afueras.gd L32](../../juego/afueras.gd#L32)
-- [`afueras.walkman.accion`](textos.md#L5416) · [afueras.gd L27](../../juego/afueras.gd#L27)
-- [`afueras.walkman`](textos.md#L5419) · [afueras.gd L27](../../juego/afueras.gd#L27)
-- [`afueras.diario.accion`](textos.md#L5422) · [afueras.gd L28](../../juego/afueras.gd#L28)
-- [`afueras.diario.titulo`](textos.md#L5425) · [afueras.gd L28](../../juego/afueras.gd#L28)
-- [`afueras.diario`](textos.md#L5428) · [afueras.gd L28](../../juego/afueras.gd#L28)
-- [`afueras.pintadas.accion`](textos.md#L5442) · [afueras.gd L31](../../juego/afueras.gd#L31)
-- [`afueras.pintadas`](textos.md#L5445) · [afueras.gd L31](../../juego/afueras.gd#L31)
-- [`afueras.huellas.accion`](textos.md#L5448) · [afueras.gd L33](../../juego/afueras.gd#L33)
-- [`afueras.huellas`](textos.md#L5451) · [afueras.gd L33](../../juego/afueras.gd#L33)
-- [`afueras.afiche.accion`](textos.md#L5454) · [afueras.gd L29](../../juego/afueras.gd#L29)
-- [`afueras.afiche`](textos.md#L5457) · [afueras.gd L29](../../juego/afueras.gd#L29)
-- [`afueras.radio.accion`](textos.md#L5460) · [afueras.gd L30](../../juego/afueras.gd#L30)
-- [`afueras.radio`](textos.md#L5463) · [afueras.gd L30](../../juego/afueras.gd#L30), [desvio_pueblo.gd L62](../../juego/desvio_pueblo.gd#L62)
-- [`afueras.remis.accion`](textos.md#L5466) · [afueras.gd L36](../../juego/afueras.gd#L36)
-- [`afueras.remis`](textos.md#L5469) · [afueras.gd L36](../../juego/afueras.gd#L36), [desvio_pueblo.gd L59](../../juego/desvio_pueblo.gd#L59)
-- [`afueras.lechuza.accion`](textos.md#L5472) · [afueras.gd L34](../../juego/afueras.gd#L34)
-- [`afueras.lechuza`](textos.md#L5475) · [afueras.gd L34](../../juego/afueras.gd#L34)
-- [`afueras.pelota.accion`](textos.md#L5478) · [afueras.gd L35](../../juego/afueras.gd#L35)
-- [`afueras.pelota`](textos.md#L5481) · [afueras.gd L35](../../juego/afueras.gd#L35)
-- [`afueras.todos`](textos.md#L5484) · [afueras.gd L53](../../juego/afueras.gd#L53)
+- [`afueras.colillas.accion`](textos.md#L5410) · [afueras.gd L33](../../juego/afueras.gd#L33)
+- [`afueras.colillas`](textos.md#L5413) · [afueras.gd L33](../../juego/afueras.gd#L33)
+- [`afueras.walkman.accion`](textos.md#L5416) · [afueras.gd L28](../../juego/afueras.gd#L28)
+- [`afueras.walkman`](textos.md#L5419) · [afueras.gd L28](../../juego/afueras.gd#L28)
+- [`afueras.diario.accion`](textos.md#L5422) · [afueras.gd L29](../../juego/afueras.gd#L29)
+- [`afueras.diario.titulo`](textos.md#L5425) · [afueras.gd L29](../../juego/afueras.gd#L29)
+- [`afueras.diario`](textos.md#L5428) · [afueras.gd L29](../../juego/afueras.gd#L29)
+- [`afueras.pintadas.accion`](textos.md#L5442) · [afueras.gd L32](../../juego/afueras.gd#L32)
+- [`afueras.pintadas`](textos.md#L5445) · [afueras.gd L32](../../juego/afueras.gd#L32)
+- [`afueras.huellas.accion`](textos.md#L5448) · [afueras.gd L34](../../juego/afueras.gd#L34)
+- [`afueras.huellas`](textos.md#L5451) · [afueras.gd L34](../../juego/afueras.gd#L34)
+- [`afueras.afiche.accion`](textos.md#L5454) · [afueras.gd L30](../../juego/afueras.gd#L30)
+- [`afueras.afiche`](textos.md#L5457) · [afueras.gd L30](../../juego/afueras.gd#L30)
+- [`afueras.radio.accion`](textos.md#L5460) · [afueras.gd L31](../../juego/afueras.gd#L31)
+- [`afueras.radio`](textos.md#L5463) · [afueras.gd L31](../../juego/afueras.gd#L31), [desvio_pueblo.gd L62](../../juego/desvio_pueblo.gd#L62)
+- [`afueras.remis.accion`](textos.md#L5466) · [afueras.gd L37](../../juego/afueras.gd#L37)
+- [`afueras.remis`](textos.md#L5469) · [afueras.gd L37](../../juego/afueras.gd#L37), [desvio_pueblo.gd L59](../../juego/desvio_pueblo.gd#L59)
+- [`afueras.lechuza.accion`](textos.md#L5472) · [afueras.gd L35](../../juego/afueras.gd#L35)
+- [`afueras.lechuza`](textos.md#L5475) · [afueras.gd L35](../../juego/afueras.gd#L35)
+- [`afueras.pelota.accion`](textos.md#L5478) · [afueras.gd L36](../../juego/afueras.gd#L36)
+- [`afueras.pelota`](textos.md#L5481) · [afueras.gd L36](../../juego/afueras.gd#L36)
+- [`afueras.todos`](textos.md#L5484) · [afueras.gd L54](../../juego/afueras.gd#L54)
 
 ### Carteles y publicaciones
 
