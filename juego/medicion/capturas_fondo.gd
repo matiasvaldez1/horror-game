@@ -40,6 +40,10 @@ const VISTAS := [
 	["rastro_claro", Vector3(-6.4, 1.6, 40.6), Vector3(-5.6, 0, 43.2)],
 	["desde_el_deposito", Vector3(9.4, 1.6, 6.6), Vector3(0.0, 1.5, 22.0)],
 	["desde_el_playon", Vector3(-10.0, 1.6, 4.0), Vector3(-14.0, 2.0, 30.0)],
+	# Para arriba desde el camino: el techo de ramas (fondo_techo.gd).
+	["techo_sendero", Vector3(-1.0, 1.6, 20.6), Vector3(-5.0, 7.5, 24.0)],
+	["techo_bif", Vector3(-8.0, 1.6, 26.0), Vector3(-7.0, 9.0, 30.0)],
+	["techo_bajo", Vector3(-22.0, 1.6, 37.0), Vector3(-26.0, 7.0, 40.5)],
 ]
 
 var j
