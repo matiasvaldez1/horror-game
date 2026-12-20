@@ -73,7 +73,7 @@ const MANCHON := {
 	"talas_cabecera": ["tala", "algarrobo", "tala"],
 	"ralo_fondo_b": ["espinillo", "chanar", "espinillo"],
 	"llegada": ["paraiso"],
-	"llegada_sur": ["paraiso", "eucalipto", "eucalipto"],
+	"llegada_sur": ["eucalipto"],
 	"hito": ["tala"],
 	"talas_hombro": ["tala"],
 	"cara_norte_a": ["espinillo", "espinillo", "chanar"],

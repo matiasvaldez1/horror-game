@@ -21,6 +21,7 @@ python3 herramientas/verificar_demo.py --paralelo 6 --solo prueba_martes prueba_
 | `prueba_musica`, `prueba_musica_persecucion`, `prueba_musica_dias` | El director de la música y sus niveles; la persecución escuchada paso por paso (lo pedido es lo que hace Julián, nada entra antes, la revelación corta en seco, la captura trae su pieza); y los cinco días y los dos finales con lo que el guion dispara solo. |
 | `prueba_aspecto`, `prueba_equipo` | La capa de aspecto (looks, perfil del equipo, capas de dibujo propias, la figura de la culpa sin tocar) y los ajustes según el hardware. |
 | `prueba_rendimiento` | Lo que la optimización no puede romper: qué piezas se funden y cuáles no (lo guardado, lo nombrado, lo oculto), que la malla fundida trae todos los triángulos con la cara para afuera, la regla de «a la vista», la ayuda de pantalla y lo que apaga cada perfil (una sombra a la vez en Media, lo chico de adentro a lo lejos en Baja). |
+| `prueba_relieve_plantas` | Lo plantado del relieve de la 4.1: cada especie está, el costo (seis mallas, un material, sombra sólo de las que no se ven), las cartas ralean con el perfil, nada crece en el fondo, en el pasillo del auto gris, en el cruce de Irma ni en la cuña de la fuga, el viento llega al sombreador y lo que reverdece no toca lo que rodea al fondo. |
 
 ## La batería en paralelo
 

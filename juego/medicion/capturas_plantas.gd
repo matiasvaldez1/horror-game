@@ -7,7 +7,7 @@ extends "res://medicion/capturas_relieve.gd"
 ## Guarda <salida>/<con|sin>/<hora>_<vista>.png, como capturas_relieve.gd. Con --cerca, sólo las vistas de
 ## cerca (CERCA). Con --medir no guarda nada: imprime, por vista, las llamadas de dibujo y los triángulos
 ## con lo plantado y sin lo plantado («PLANTAS|hora|vista|llamadas con|sin|triángulos con|sin») y, una
-## vez, cuánto se mueve el pajonal con el viento del clima y con el viento en cero («VIENTO|...»).
+## vez, cuánto dobla el viento del clima el pajonal y cuánto lo mueve en medio segundo («VIENTO|...»).
 ## Corre también sobre la rama del relieve sin vestir: ahí lo plantado son los volúmenes de la maqueta.
 
 ## [nombre, desde, hacia, horas]: una especie o un rincón por vista.
@@ -117,30 +117,45 @@ func medir(z: Array, hora_id: String):
 	print("PLANTAS|%s|%s|%d|%d|%d|%d" % [hora_id, z[0], con.x, sin.x, con.y, sin.y])
 
 
-## El viento está en el sombreador: dos cuadros separados por medio segundo difieren en la mitad de abajo
-## de la imagen (el pajonal) con el viento del clima, y casi nada con el viento en cero.
+## El viento está en el sombreador. Se mide en la mitad de abajo de la imagen (el pajonal del lomo): cuánto
+## cambia al pasar del aire quieto al viento del clima (lo que se dobla) y cuánto se mueve en medio
+## segundo con ese viento (el vaivén). Sin presentar, el reloj de los sombreadores no corre solo: el medio
+## segundo se le da a mano.
 func viento():
 	var plantas = j.afueras.relieve.get("plantas") if j.afueras.relieve else null
 	if plantas == null:
 		return
 	camara(Vector3(-53, 1.6, -.4), Vector3(-62, 4.4, 2.6))
 	await cuadros(24)
-	var medidas := []
-	for fuerza in [1.0, 0.0]:
-		# El clima escribe su viento en cada cuadro: se frena su proceso mientras dura la medida.
-		j.clima.set_process(false)
-		j.clima.viento = Vector3(9, 0, -4) * fuerza
-		plantas.set_process(true)
-		await cuadros(6)
-		var a: Image = j.vista.get_texture().get_image()
+	# El clima escribe su viento en cada cuadro: se frena su proceso mientras dura la medida.
+	j.clima.set_process(false)
+	j.clima.viento = Vector3.ZERO
+	await cuadros(6)
+	var quieto: Image = j.vista.get_texture().get_image()
+	j.clima.viento = Vector3(9, 0, -4)
+	await cuadros(6)
+	var soplando: Image = j.vista.get_texture().get_image()
+	if "--sin-presentar" in OS.get_cmdline_user_args():
+		RenderingServer.force_draw(false, .5)
+		await cuadros(2)
+	else:
 		await cuadros(15)
-		var b: Image = j.vista.get_texture().get_image()
-		var distintos := 0
-		var mitad := a.get_height() / 2
-		for y in range(mitad, a.get_height()):
-			for x in a.get_width():
-				if absf(a.get_pixel(x, y).get_luminance() - b.get_pixel(x, y).get_luminance()) > .03:
-					distintos += 1
-		medidas.append(distintos * 100.0 / (a.get_width() * (a.get_height() - mitad)))
-		j.clima.set_process(true)
-	print("VIENTO|con viento %.2f %% de píxeles se mueven|sin viento %.2f %%" % medidas)
+	var despues: Image = j.vista.get_texture().get_image()
+	j.clima.set_process(true)
+	print(
+		(
+			"VIENTO|del aire quieto al viento cambia el %.2f %% de los píxeles|en medio segundo de viento, el %.2f %%"
+			% [_movidos(quieto, soplando), _movidos(soplando, despues)]
+		)
+	)
+
+
+## Porcentaje de píxeles de la mitad de abajo que cambian entre dos cuadros.
+func _movidos(a: Image, b: Image) -> float:
+	var distintos := 0
+	var mitad := a.get_height() / 2
+	for y in range(mitad, a.get_height()):
+		for x in a.get_width():
+			if absf(a.get_pixel(x, y).get_luminance() - b.get_pixel(x, y).get_luminance()) > .03:
+				distintos += 1
+	return distintos * 100.0 / (a.get_width() * (a.get_height() - mitad))

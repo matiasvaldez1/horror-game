@@ -119,7 +119,9 @@ func probar():
 			var t: Transform3D = n.global_transform * mm.get_instance_transform(i)
 			var q := Vector2(t.origin.x, t.origin.z)
 			var punta: float = t.origin.y + .5 * (absf(t.basis.x.y) + absf(t.basis.y.y))
-			if q.y > fondo:
+			# Nada crece del otro lado de la línea del fondo; la copa de un árbol de la llegada puede asomar.
+			var plantada: bool = mm.get_instance_custom_data(i).a != 0.0
+			if q.y > fondo + (0.0 if plantada else 1.5):
 				malas.fondo += 1
 			if Relieve.PASILLO_AUTO.has_point(q):
 				malas.pasillo += 1
@@ -137,7 +139,7 @@ func probar():
 		ver(malas[motivo] == 0, "ninguna carta en «%s» (%d)" % [motivo, malas[motivo]])
 	for n in p.solidas + p.sombras:
 		var caja: AABB = n.global_transform * n.get_aabb()
-		ver(caja.end.z < fondo + .3, "%s no entra al monte del fondo (llega a z %.1f)" % [n.name, caja.end.z])
+		ver(caja.end.z < fondo + 1.5, "%s no entra al monte del fondo (llega a z %.1f)" % [n.name, caja.end.z])
 	for cruce: Vector3 in Rutinas.IRMA_CRUCE:
 		for planta in r.plantados:
 			var lejos := Vector2(planta[0].x - cruce.x, planta[0].z - cruce.z).length()

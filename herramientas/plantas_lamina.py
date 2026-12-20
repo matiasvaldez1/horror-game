@@ -144,7 +144,7 @@ def rotulo(d, x, y, texto, color):
     d.text((x + 6, y + 3), texto, font=letra(12), fill=color)
 
 
-def pares(salida, titulo, bajada, bloques, ancho=448):
+def pares(salida, titulo, bajada, bloques, ancho=448, marcas=("ANTES · la forma, en volúmenes", "DESPUÉS · por especie")):
     """bloques: [(subtítulo, [(título, antes, después, nota)])]. Dos pares por fila."""
     alto = ancho * 9 // 16
     margen, cabeza = 16, 24
@@ -162,7 +162,7 @@ def pares(salida, titulo, bajada, bloques, ancho=448):
             x0 = margen + (i % 2) * bloque
             y0 = y + (i // 2) * (alto + cabeza + 8)
             d.text((x0, y0 + 4), nombre + (("  ·  " + nota) if nota else ""), font=letra(13), fill=TINTA)
-            for k, (ruta, marca, color) in enumerate([(antes, "ANTES · la forma, en volúmenes", ANTES), (despues, "DESPUÉS · por especie", DESPUES)]):
+            for k, (ruta, marca, color) in enumerate([(antes, marcas[0], ANTES), (despues, marcas[1], DESPUES)]):
                 x = x0 + k * ancho
                 if ruta is not None and Path(ruta).exists():
                     hoja.paste(Image.open(ruta).convert("RGB").resize((ancho, alto), Image.LANCZOS), (x, y0 + cabeza))
@@ -213,18 +213,17 @@ def main():
     for hora, vista, nombre in [("tarde", "portillo", "El portillo"), ("tarde", "vega", "La vega"), ("tarde", "playon_oeste", "El playón, hacia el lomo"), ("tarde", "espinillos_en_flor", "Espinillos en flor")]:
         archivo = "%s_%s.png" % (hora, vista)
         if (carpeta / "baja" / "con" / archivo).exists():
-            baja.append((nombre + " · Alta | Baja", carpeta / "despues" / "retro" / "con" / archivo, carpeta / "baja" / "con" / archivo, ""))
+            baja.append((nombre, carpeta / "despues" / "retro" / "con" / archivo, carpeta / "baja" / "con" / archivo, ""))
     pares(
         carpeta / "lamina.jpg", "MADRUGADA 4.1 · lo plantado · antes y después",
         "La misma cámara y la misma hora. Antes: la forma del relieve con lo plantado en volúmenes. Después: la vegetación del pie de la sierra, por especie.",
         bloques,
     )
     if baja:
-        # En la tira de Baja las dos columnas son la misma vegetación con dos calidades.
         pares(
             carpeta / "lamina_baja.jpg", "Lo plantado 4.1 · calidad Alta y calidad Baja",
-            "A la izquierda, Alta; a la derecha, Baja (menos cartas, menos alcance, sin sombras). Los rótulos de las columnas son los de la lámina de antes y después.",
-            [("Con el look Retro", baja)],
+            "La misma vegetación con dos perfiles de equipo: en Baja quedan la mitad de las cartas, se cortan a 37 m y no hay sombras.",
+            [("Con el look Retro", baja)], 448, ("ALTA", "BAJA"),
         )
     pares(
         carpeta / "lamina_especies.jpg", "MADRUGADA 4.1 · lo plantado · cada especie de cerca",
