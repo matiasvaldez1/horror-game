@@ -755,7 +755,9 @@ func _monte():
 		monte = preload("res://fondo_monte.gd").new()
 		raiz.add_child(monte)
 		monte.vestir(self, arbolado, matorral, setos)
+		var t_techo := Time.get_ticks_usec()
 		techo = preload("res://fondo_techo.gd").techar(self)
+		monte.tiempos.techo = (Time.get_ticks_usec() - t_techo) / 1000.0
 		return
 	_multimalla("copas", copa, copas.map(func(c): return c[0]), copas.map(func(c): return c[1]))
 	_multimalla("troncos", tronco, troncos, [])

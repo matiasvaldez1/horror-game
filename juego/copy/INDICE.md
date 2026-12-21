@@ -893,13 +893,13 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 
 ### La tranquerita y el monte
 
-- [`fondo.accion.tranquera_abrir`](textos.md#L2825) · [fondo.gd L1048](../../juego/fondo.gd#L1048)
-- [`fondo.accion.tranquera_cerrar`](textos.md#L2829) · [fondo.gd L1046](../../juego/fondo.gd#L1046)
+- [`fondo.accion.tranquera_abrir`](textos.md#L2825) · [fondo.gd L1050](../../juego/fondo.gd#L1050)
+- [`fondo.accion.tranquera_cerrar`](textos.md#L2829) · [fondo.gd L1048](../../juego/fondo.gd#L1048)
 - [`fondo.borde_monte`](textos.md#L2832) · [afueras.gd L52](../../juego/afueras.gd#L52)
 
 ### El claro
 
-- [`fondo.accion.tapar`](textos.md#L2838) · [fondo.gd L985](../../juego/fondo.gd#L985)
+- [`fondo.accion.tapar`](textos.md#L2838) · [fondo.gd L987](../../juego/fondo.gd#L987)
 
 ### El tajamar
 

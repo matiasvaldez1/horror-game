@@ -76,9 +76,12 @@ var _lejos := false
 ## Cuánto hay de cada cosa (para la prueba).
 var censo_monte := {}
 
-
 ## Arma el monte: `arboles` [pie, alto, radio, adentro], `matas` [pie, alto, radio] y `setos` [pie, radio]
 ## (las matas cerradas de los cercos y los bordes que puso fondo._cerrar).
+## Milisegundos de cada parte del armado (lo lee prueba_fondo y la medición de carga).
+var tiempos := {}
+
+
 func vestir(fondo, arboles: Array, matas: Array, setos: Array) -> void:
 	f = fondo
 	j = fondo.j
@@ -91,16 +94,24 @@ func vestir(fondo, arboles: Array, matas: Array, setos: Array) -> void:
 	# El material de lo plantado: ya está en las muestras de carga de la estación.
 	material = r.plantas.material
 	set_process(false)
+	var t := Time.get_ticks_usec()
 	for a in arboles:
 		_arbol(a[0], a[1], a[2], a[3])
 	_filas(arboles)
+	tiempos.arboles = (Time.get_ticks_usec() - t) / 1000.0
+	t = Time.get_ticks_usec()
 	for m in matas:
 		_matorral(m[0], m[1], m[2])
 	for k in setos.size():
 		_seto(setos[k][0], setos[k][1], k)
 	_sotobosque()
+	tiempos.sotobosque = (Time.get_ticks_usec() - t) / 1000.0
+	t = Time.get_ticks_usec()
 	preload("res://fondo_colgantes.gd").new().colgar(self, arboles)
+	tiempos.colgantes = (Time.get_ticks_usec() - t) / 1000.0
+	t = Time.get_ticks_usec()
 	_cerrar()
+	tiempos.cerrar = (Time.get_ticks_usec() - t) / 1000.0
 
 
 func _anotar(que: String) -> void:
