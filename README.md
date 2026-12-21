@@ -2,6 +2,12 @@
 
 Terror narrativo en primera persona. Ruta 8, sur de Córdoba, noviembre de 2006.
 
+## 4.1.3 · el monte cierra el cielo
+
+- Sobre el sendero del fondo las ramas largas se arquean y se cruzan: un túnel de hojas que tapa casi todo el cielo, con huecos chicos. Sobre el claro y el tajamar el cielo sigue abierto.
+- Los talas y algarrobos abren la copa en paraguas, con ramas largas que se tocan con las del vecino, y hay una segunda y tercera fila de árboles detrás del borde.
+- Barba de viejo colgando de las ramas, enredaderas que trepan los troncos y cierran huecos, ramas secas hacia el camino y troncos caídos a los costados.
+
 ## 4.1.2 · el monte del fondo
 
 - El monte detrás de la estación es cerrado: talas, molles, algarrobos, espinillos y chañares de distintas alturas, sotobosque de piquillín, chilca y renovales, y pasto, cardos, hojarasca y ramas en el piso.
@@ -47,7 +53,7 @@ Una campaña nueva que reemplaza a El Desvío. Cinco días en la estación de El
 
 ## Jugar en Windows
 
-1. [Descargá la versión 4.1.2 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.1.2-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
+1. [Descargá la versión 4.1.3 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.1.3-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
 2. Hacé clic derecho en el ZIP y elegí **Extraer todo**. Abrí la carpeta extraída y ejecutá **El Desvío.exe**. El ejecutable y la carpeta de guardado conservan sus nombres de siempre.
 3. Elegí **Empezar** para una partida nueva o **Continuar Ahora no** para retomar. Empezar de nuevo reemplaza la partida anterior.
 
