@@ -214,8 +214,9 @@ func _armar_sombra():
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color("#07090c", .62)
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# Antes iba de las dos caras con alfa .62: cada pieza son dos capas, 1 - .38² de tapado. Con una sola
+	# cara y ese alfa queda igual y comparte sombreador con lo demás transparente sin luz.
+	m.albedo_color = Color("#07090c", 1.0 - .38 * .38)
 	# [forma, posición, radio, alto, achate en z]
 	for parte in [
 		["capsula", Vector3(-.1, .46, 0), .085, .92, 1.0],

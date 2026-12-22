@@ -119,20 +119,20 @@ func montar(juego):
 	set_process(false)
 
 
-# Un plano negro pegado a la lente hace los fundidos sin tocar la interfaz.
+# Un plano negro pegado a la lente hace los fundidos sin tocar la interfaz. Va apenas pasado el plano cercano
+# y sin `no_depth_test`: nada de los planos queda tan cerca, y así comparte sombreador con lo transparente.
 func _cortina():
 	var q := QuadMesh.new()
 	q.size = Vector2(4, 4)
 	negro = StandardMaterial3D.new()
 	negro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	negro.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	negro.no_depth_test = true
 	negro.render_priority = 100
 	negro.albedo_color = Color(0, 0, 0, 1)
 	var tapa := MeshInstance3D.new()
 	tapa.mesh = q
 	tapa.material_override = negro
-	tapa.position = Vector3(0, 0, -.1)
+	tapa.position = Vector3(0, 0, -.05)
 	tapa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cam.add_child(tapa)
 

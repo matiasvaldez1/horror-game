@@ -106,6 +106,13 @@ func label(
 	n.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	parent.add_child(n)
 	ancho(n, width)
+	# Cada combinación de banderas de un Label3D es otro sombreador. Lo que es luz propia (visores, pantallas,
+	# el neón) va de las dos caras: el neón cuelga en el vidrio y los demás tienen la caja detrás, así que se
+	# ven igual. Se mira al terminar el cuadro, cuando quien lo armó ya le apagó `shaded`.
+	var dos_caras := func():
+		if is_instance_valid(n) and not n.shaded:
+			n.double_sided = true
+	dos_caras.call_deferred()
 	return n
 
 
@@ -972,8 +979,9 @@ var _mallas_cartel := {}
 var _materiales_cartel := {}
 
 
-## Material de los carteles: opaco, recortado por alfa (pintura sobre la pared, chapa con esquinas) o
-## retroiluminado con `luz` de brillo.
+## Material de los carteles: recortado por alfa (pintura sobre la pared, chapa con esquinas) o
+## retroiluminado con `luz` de brillo. Todos recortan: en el atlas los opacos (`recorte` falso) tienen alfa
+## entero en su celda y alrededor, así que no pierden nada y comparten sombreador con los recortados.
 func material_cartel(recorte: bool, luz: float, pagina := 0) -> StandardMaterial3D:
 	var clave := "%s/%s/%d" % [recorte, luz, pagina]
 	if not _materiales_cartel.has(clave):
@@ -981,9 +989,8 @@ func material_cartel(recorte: bool, luz: float, pagina := 0) -> StandardMaterial
 		m.albedo_texture = ATLAS_CARTELES[pagina]
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		m.roughness = .8
-		if recorte:
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-			m.alpha_scissor_threshold = .5
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = .5
 		if luz > 0.0:
 			m.emission_enabled = true
 			m.emission_texture = ATLAS_CARTELES[pagina]

@@ -349,7 +349,9 @@ static func colgar(mano: Node3D, alcance := ALCANCE_JULIAN, grados := GRADOS_JUL
 	cono.position.z = -alcance * .5
 	foco.add_child(cono)
 	# El vidrio y su resplandor: se ve dónde está la linterna aunque el haz mire a otro lado. Dos mallas
-	# sin luz (una llamada cada una); el resplandor suma, como el cono.
+	# sin luz (una llamada cada una); el resplandor suma, como el cono. El resplandor mira a la cámara y lleva
+	# una textura blanca: en una bola no cambia nada y comparte sombreador con los halos de los faroles del
+	# pueblo (afueras.gd).
 	for parte in [["lente", .05, Color(VIDRIO), false], ["halo", .19, Color(1.0, .93, .7, .2), true]]:
 		var brillo := StandardMaterial3D.new()
 		brillo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -358,6 +360,8 @@ static func colgar(mano: Node3D, alcance := ALCANCE_JULIAN, grados := GRADOS_JUL
 		if parte[3]:
 			brillo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 			brillo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			brillo.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			brillo.albedo_texture = _blanca()
 		var bola := SphereMesh.new()
 		bola.radius = parte[1]
 		bola.height = parte[1] * 2.0
@@ -370,6 +374,14 @@ static func colgar(mano: Node3D, alcance := ALCANCE_JULIAN, grados := GRADOS_JUL
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		foco.add_child(m)
 	return foco
+
+
+## Una textura blanca y opaca de 4 × 4 con mipmaps: multiplicar por ella no cambia el color.
+static func _blanca() -> ImageTexture:
+	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 
 ## La sombra de un foco colgado: `valor` la pide (afuera, el depósito) y la calidad decide si se dibuja.
