@@ -34,6 +34,51 @@ const EMPUJON := 240.0
 ## dB del parlante con el volumen bajo, alto y en el empujón (se oye desde el depósito y el playón).
 const BAJO := -27.0
 const ALTO := -13.0
+## Las dos pantallas de tubo del shop, la tele y el monitor de la cámara (interior.gd), comparten un solo
+## sombreador: se compila una vez. `modo` 4 es el monitor, con la imagen de `cam`.
+const PANTALLA := """shader_type spatial;
+render_mode unshaded, shadows_disabled;
+uniform sampler2D placa : source_color, filter_linear, repeat_disable;
+// La imagen de la cámara del playón, para el monitor de interior.gd.
+uniform sampler2D cam : filter_nearest;
+// 0 apagada, 1 programación, 2 placa, 3 sin señal, 4 el monitor.
+uniform float modo = 0.0;
+uniform float canal = 0.0;
+float ruido(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+void fragment() {
+	vec2 uv = UV;
+	vec3 c = vec3(0.0);
+	if (modo > 2.5) {
+		c = vec3(ruido(floor(uv * vec2(88.0, 66.0)) + floor(TIME * 24.0))) * 0.75;
+	} else if (modo > 1.5) {
+		c = texture(placa, uv).rgb;
+	} else if (modo > 0.5) {
+		// La tanda vista de lejos: manchas de color que se mueven y cambian de plano cada tanto.
+		float corte = floor(TIME * 0.42 + canal * 3.7);
+		vec2 q = floor(uv * vec2(4.0, 3.0) + vec2(sin(TIME * 0.7 + corte), cos(TIME * 0.5 + corte)) * 0.7);
+		float a = ruido(q + corte);
+		float b = ruido(q.yx + corte * 1.7);
+		c = mix(vec3(0.74, 0.52, 0.3), vec3(0.2, 0.42, 0.68), a);
+		c = mix(c, vec3(0.86, 0.82, 0.74), step(0.72, b));
+		if (canal > 0.5) {
+			c = c.gbr * 0.9;
+		}
+	}
+	// Líneas del tubo y bordes más oscuros. Apagada, el vidrio gris verdoso de siempre.
+	float lineas = 0.84 + 0.16 * step(0.5, fract(uv.y * 102.0));
+	float centro = smoothstep(0.78, 0.2, distance(uv, vec2(0.5)));
+	ALBEDO = mix(vec3(0.02, 0.026, 0.024), c * lineas * (0.5 + 0.5 * centro), step(0.5, modo));
+	if (modo > 3.5) {
+		// El monitor: la cámara en verde de fósforo, con una línea oscura cada dos.
+		vec3 m = texture(cam, uv).rgb;
+		float y = dot(m, vec3(0.299, 0.587, 0.114));
+		float scan = mod(floor(uv.y * 120.0), 2.0) * 0.18;
+		ALBEDO = (0.066 + y * 1.8) * vec3(0.69, 0.94, 0.91) * (1.0 - scan);
+	}
+}
+"""
 var j
 var g
 var canal := 0
@@ -57,6 +102,15 @@ var _espera := 0.0
 var _cuenta := -1.0
 var _resuelto := false
 var _empujon := false
+
+static var _sombreador: Shader
+
+
+static func sombreador() -> Shader:
+	if not _sombreador:
+		_sombreador = Shader.new()
+		_sombreador.code = PANTALLA
+	return _sombreador
 
 
 func montar(juego):
@@ -111,43 +165,8 @@ func _armar():
 	_pantalla.position = Vector3(-.045, .185, .1755)
 	_pantalla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pantalla.visibility_range_end = 28.0
-	var codigo := Shader.new()
-	codigo.code = """shader_type spatial;
-render_mode unshaded, shadows_disabled;
-uniform sampler2D placa : source_color, filter_linear, repeat_disable;
-// 0 apagada, 1 programación, 2 placa, 3 sin señal.
-uniform float modo = 0.0;
-uniform float canal = 0.0;
-float ruido(vec2 p) {
-	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
-}
-void fragment() {
-	vec2 uv = UV;
-	vec3 c = vec3(0.0);
-	if (modo > 2.5) {
-		c = vec3(ruido(floor(uv * vec2(88.0, 66.0)) + floor(TIME * 24.0))) * 0.75;
-	} else if (modo > 1.5) {
-		c = texture(placa, uv).rgb;
-	} else if (modo > 0.5) {
-		// La tanda vista de lejos: manchas de color que se mueven y cambian de plano cada tanto.
-		float corte = floor(TIME * 0.42 + canal * 3.7);
-		vec2 q = floor(uv * vec2(4.0, 3.0) + vec2(sin(TIME * 0.7 + corte), cos(TIME * 0.5 + corte)) * 0.7);
-		float a = ruido(q + corte);
-		float b = ruido(q.yx + corte * 1.7);
-		c = mix(vec3(0.74, 0.52, 0.3), vec3(0.2, 0.42, 0.68), a);
-		c = mix(c, vec3(0.86, 0.82, 0.74), step(0.72, b));
-		if (canal > 0.5) {
-			c = c.gbr * 0.9;
-		}
-	}
-	// Líneas del tubo y bordes más oscuros. Apagada, el vidrio gris verdoso de siempre.
-	float lineas = 0.84 + 0.16 * step(0.5, fract(uv.y * 102.0));
-	float centro = smoothstep(0.78, 0.2, distance(uv, vec2(0.5)));
-	ALBEDO = mix(vec3(0.02, 0.026, 0.024), c * lineas * (0.5 + 0.5 * centro), step(0.5, modo));
-}
-"""
 	_senal = ShaderMaterial.new()
-	_senal.shader = codigo
+	_senal.shader = sombreador()
 	_pantalla.material_override = _senal
 	add_child(_pantalla)
 	_area = g.action(self, Vector3(-.045, .19, .27), Vector3(.3, .34, .2), "tele", Copy.t("tele.accion.prender"))

@@ -303,7 +303,7 @@ func _calabaza():
 	disco.height = .0012
 	disco.radial_segments = 20
 	disco.rings = 0
-	var agua := _material(Color(.36, .4, .16, .82), .06, .15)
+	var agua := _material(Color(.36, .4, .16, .82), .06, .15, true)
 	agua.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	agua.metallic_specular = 1.0
 	_agua_vis = _pieza(disco, agua)
@@ -317,12 +317,15 @@ func _pieza(malla: Mesh, m: Material) -> MeshInstance3D:
 	return n
 
 
-func _material(color: Color, aspereza: float, metal := 0.0) -> StandardMaterial3D:
+## Las caras miran hacia afuera (la calabaza, la virola) o hacia arriba (la montañita): con una sola cara, el
+## sombreador es el de cualquier pieza lisa. `dos_caras`, para el agua, que es el de la niebla de la laguna.
+func _material(color: Color, aspereza: float, metal := 0.0, dos_caras := false) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.roughness = aspereza
 	m.metallic = metal
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if dos_caras:
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return m
 
 
