@@ -13,9 +13,11 @@ var _desde := 0
 ## Cuánto trabajo de CPU acumular antes de devolver el control a la ventana.
 const PRESUPUESTO_US := 12000
 const ANCHO := 240.0
-## TN_MEDIR_SOMBREADORES=1: una línea por tramo y por paso grande, con los ms desde el arranque.
-static var medir := OS.has_environment("TN_MEDIR_SOMBREADORES")
+## TN_MEDIR_SOMBREADORES=1 (o TN_MEDIR_CARGA=1, que no muestra de a una las muestras del precalentado):
+## una línea por tramo y por paso grande, con los ms desde el arranque.
+static var medir := OS.has_environment("TN_MEDIR_SOMBREADORES") or OS.has_environment("TN_MEDIR_CARGA")
 var _anotado := -1.0
+var _cuadro := 0
 
 
 func _ready():
@@ -46,6 +48,16 @@ func _ready():
 	porcentaje.custom_minimum_size.x = 60
 	porcentaje.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_desde = Time.get_ticks_usec()
+	if medir and OS.has_environment("TN_MEDIR_CUADROS"):
+		_cuadro = Time.get_ticks_usec()
+		RenderingServer.frame_post_draw.connect(_anotar_cuadro)
+
+
+## Con TN_MEDIR_CUADROS además: «CUADRO\t<ms>\t<lo que duró>» por cada cuadro dibujado detrás de la carga.
+func _anotar_cuadro():
+	var t := Time.get_ticks_usec()
+	print("CUADRO\t%d\t%.1f" % [t / 1000, (t - _cuadro) / 1000.0])
+	_cuadro = t
 
 
 func avance(valor: float):
