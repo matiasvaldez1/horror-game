@@ -1345,7 +1345,7 @@ Cada clave lleva a su texto en `textos.md` y a los lugares del código que la us
 - [`mundo.accion.mirar_ventanilla`](textos.md#L4014) · [edificio.gd L233](../../juego/edificio.gd#L233)
 - [`mundo.puerta.abrir`](textos.md#L4017) · [edificio.gd L329](../../juego/edificio.gd#L329), [edificio.gd L373](../../juego/edificio.gd#L373), [edificio.gd L439](../../juego/edificio.gd#L439)
 - [`mundo.puerta.paso_atras`](textos.md#L4020) · [edificio.gd L363](../../juego/edificio.gd#L363), [edificio.gd L365](../../juego/edificio.gd#L365)
-- [`mundo.puerta.cerrar`](textos.md#L4023) · [edificio.gd L371](../../juego/edificio.gd#L371), [edificio.gd L437](../../juego/edificio.gd#L437), [inquietud.gd L564](../../juego/inquietud.gd#L564)
+- [`mundo.puerta.cerrar`](textos.md#L4023) · [edificio.gd L371](../../juego/edificio.gd#L371), [edificio.gd L437](../../juego/edificio.gd#L437), [inquietud.gd L565](../../juego/inquietud.gd#L565)
 - [`mundo.accion.cerrar_canilla`](textos.md#L4026) · [edificio.gd L670](../../juego/edificio.gd#L670), [utileria.gd L345](../../juego/utileria.gd#L345), [utileria.gd L438](../../juego/utileria.gd#L438)
 - [`mundo.accion.escuchar_rejilla`](textos.md#L4029) · [edificio.gd L684](../../juego/edificio.gd#L684)
 - [`mundo.accion.revisar_caja`](textos.md#L4032) · [interior.gd L483](../../juego/interior.gd#L483)
