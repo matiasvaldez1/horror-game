@@ -293,6 +293,9 @@ func _neon() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = AZUL_NEON * .55
+	# El cubo no trae colores (queda blanco): así usa el programa de las luces sin sombra y no compila otro.
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
 	for lado in [
 		[Vector3(0, .34, 0), Vector3(1.5, .016, .016)],
 		[Vector3(0, -.38, 0), Vector3(1.5, .016, .016)],
