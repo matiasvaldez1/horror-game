@@ -13,6 +13,9 @@ var _desde := 0
 ## Cuánto trabajo de CPU acumular antes de devolver el control a la ventana.
 const PRESUPUESTO_US := 12000
 const ANCHO := 240.0
+## TN_MEDIR_SOMBREADORES=1: una línea por tramo y por paso grande, con los ms desde el arranque.
+static var medir := OS.has_environment("TN_MEDIR_SOMBREADORES")
+var _anotado := -1.0
 
 
 func _ready():
@@ -51,8 +54,17 @@ func avance(valor: float):
 	porcentaje.text = "%d%%" % floori(fraccion * 100.)
 
 
+## «CARGA\t<ms>\t<valor>\t<etapa>». El valor es la fracción de la línea, o un guion en un bloque sin ella.
+static func anotar(etapa: String, valor := -1.0):
+	if medir:
+		print("CARGA\t%d\t%s\t%s" % [Time.get_ticks_msec(), "-" if valor < 0.0 else "%.3f" % valor, etapa])
+
+
 func paso(valor: float):
 	avance(valor)
+	if medir and valor - _anotado >= .01:
+		_anotado = valor
+		anotar(etapa, valor)
 	if Time.get_ticks_usec() - _desde >= PRESUPUESTO_US:
 		await get_tree().process_frame
 		_desde = Time.get_ticks_usec()
@@ -68,12 +80,15 @@ func tramo(texto: String, valor: float):
 	etapa = texto
 	rotulo.text = texto
 	avance(valor)
+	_anotado = valor
+	anotar(texto, valor)
 	await RenderingServer.frame_post_draw
 	await get_tree().process_frame
 	_desde = Time.get_ticks_usec()
 
 
 func cerrar():
+	anotar("lista")
 	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fundido := create_tween()
 	fundido.tween_property(base, "modulate:a", 0., .18)

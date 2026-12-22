@@ -1,5 +1,6 @@
 extends Node
 const Copy = preload("res://copy.gd")
+const Carga = preload("res://carga.gd")
 ## Ajustes según el equipo: mira qué máquina es, la mide unos segundos detrás de la carga del primer
 ## arranque (o con «Detectar» en Ajustes → Equipo) y elige sola calidad, escala de la vista, suavizado,
 ## sombras y tope de cuadros. Lo que quien juega eligió a mano no se toca nunca.
@@ -444,7 +445,9 @@ func detectar(carga = null) -> void:
 	if puede_medir():
 		var t0 := Time.get_ticks_usec()
 		await _abrir_banco(carga)
+		Carga.anotar("equipo.elegir")
 		r = await elegir(maquina, _medir_perfil)
+		Carga.anotar("equipo.cerrar")
 		_cerrar_banco()
 		_aplicar_decision(r, maquina)
 		# Dos cuadros con lo decidido, todavía detrás de la carga: lo que cambió compila acá.

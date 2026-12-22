@@ -4,6 +4,7 @@ extends Node3D
 ## el vidrio donde lo espera Sergio, y la imagen se funde en sus ojos detrás del mostrador.
 ## Sin ventana no arma nada: las pruebas no ven ni la cámara ni el auto (la entrada queda en un fundido).
 
+const Carga = preload("res://carga.gd")
 const PLANOS := [
 	# Arranca a la derecha del poste de luz de x = -16: a dos metros de la lente partía el cuadro en dos.
 	{
@@ -287,6 +288,7 @@ func calentar(carga) -> void:
 	gotas.visible = true
 	foco.light_energy = 2.2
 	for rayo in [false, true]:
+		Carga.anotar("titulo.calentar.rayo" if rayo else "titulo.calentar.planos")
 		j.clima.calentar_rayo(rayo)
 		for i in PLANOS.size():
 			var p: Dictionary = PLANOS[i]

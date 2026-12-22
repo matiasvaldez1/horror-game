@@ -4,6 +4,7 @@ const Copy = preload("res://copy.gd")
 const Taller = preload("res://taller.gd")
 const Marca = preload("res://marca.gd")
 const Relieve = preload("res://relieve.gd")
+const Carga = preload("res://carga.gd")
 ## Capas de dibujo por habitación (número de capa, de 1 a 20): lo de adentro de la gomería, el baño y el
 ## depósito. La cámara que dibuja la vista apaga la capa cuando está donde las paredes lo tapan entero
 ## (habitaciones()). La 13 a la 17 las usa personas.gd para la luz de las caras.
@@ -113,7 +114,7 @@ var fundidas := Vector2i.ZERO
 
 func abrir_carga():
 	process_mode = Node.PROCESS_MODE_DISABLED
-	carga = preload("res://carga.gd").new()
+	carga = Carga.new()
 	add_child(carga)
 
 
@@ -124,6 +125,7 @@ func cerrar_carga():
 
 
 func _ready():
+	Carga.anotar("turno")
 	get_tree().auto_accept_quit = false
 	Marca.titular_ventana(get_window())
 	prueba = depurar("--prueba")
@@ -308,10 +310,13 @@ func _ready():
 	_separar_habitaciones()
 	_acortar_letras()
 	_fundir_quietos()
+	Carga.anotar("fundido")
 	if carga:
 		await carga.tramo(Copy.t("carga.luces"), .81)
 		await precalentar()
+		Carga.anotar("titulo.calentar")
 		await titulo.calentar(carga)
+		Carga.anotar("equipo.arrancar")
 		await ajustes.equipo.arrancar(carga)  # gancho de equipo.gd: mide el equipo una vez, detrás de la carga
 		await carga.tramo(Copy.t("carga.lista"), 1.)
 		cerrar_carga()
@@ -446,6 +451,7 @@ func precalentar():
 	previa.position = Vector3(0, 500, 0)
 	previa.far = 1.
 	previa.make_current()
+	Carga.anotar("precalentar.muestras")
 	var muestras: Node3D = g.calentar(mundo, previa)
 	var luz := OmniLight3D.new()
 	luz.omni_range = .03
@@ -460,6 +466,7 @@ func precalentar():
 	# TN_MEDIR_SOMBREADORES=1: de a una muestra, anotando cuánto tardó cada firma y de dónde sale.
 	var medir := OS.has_environment("TN_MEDIR_SOMBREADORES")
 	for pasada in 2:
+		Carga.anotar("precalentar.pasada%d" % pasada)
 		clima.calentar_rayo(pasada == 1)
 		var lote := 1 if medir else (2 if pasada == 0 else 5)
 		for a in range(0, lista.size(), lote):
@@ -484,13 +491,16 @@ func precalentar():
 	muestras.free()
 	luz.free()
 	if luces:
+		Carga.anotar("luces.preparar_vistas")
 		await luces.preparar_vistas(carga)
 	# Variantes concretas de la calle y de la cámara de seguridad.
 	previa.far = cam.far
 	previa.look_at_from_position(Vector3(3.63, 1.7, -5.66), Vector3(4.01, 1.34, -7.08))
 	carga.avance(.98)
 	await RenderingServer.frame_post_draw
+	Carga.anotar("preparar_faro")
 	await preparar_faro(previa)
+	Carga.anotar("precalentar.fin")
 	local._crt.render_target_update_mode = SubViewport.UPDATE_ONCE
 	cam.make_current()
 	previa.queue_free()
