@@ -255,6 +255,15 @@ func _perfiles():
 	verificar(
 		suelto.visibility_range_end == 0.0 and not suelto.has_meta("detalle"), "en Alta lo suelto se dibuja siempre"
 	)
+	j.titulo.activo = true
+	j.actualizar_detalle()
+	verificar(suelto.visibility_range_end > 13.0 and suelto.visibility_range_end < 28.0, "detalle de portada")
+	j.ajustes.calidad("Baja")
+	verificar(is_equal_approx(suelto.visibility_range_end, e.PERFILES["Baja"].detalle), "Baja en portada")
+	j.ajustes.calidad("Alta")
+	j.titulo.activo = false
+	j.actualizar_detalle()
+	verificar(suelto.visibility_range_end == 0.0 and not suelto.has_meta("detalle"), "entrar recupera el detalle")
 	if j.afueras:
 		j.afueras._ocultar_interior(true)
 		verificar(suelto.visibility_range_end == j.afueras.RANGO_SUELTOS, "lejos de la estación, el corte de siempre")

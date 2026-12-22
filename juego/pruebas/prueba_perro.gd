@@ -6,6 +6,8 @@ var fallos := 0
 var j
 var p
 var o
+## Atrás del shop, a más de siete metros de la cucha.
+const LEJOS_ATRAS := Vector3(-7, 0, 7.5)
 
 
 func _initialize():
@@ -84,6 +86,39 @@ func tirar(direccion: Vector3, fuerza: float):
 	o.tirar()
 
 
+## Atrás del shop y fuera del paso: ni en el playón, ni en el camino de la puerta de servicio a la
+## tranquerita, ni contra la leña. Todo entra entre la pared y el alambrado.
+func _sitio_de_la_cucha():
+	const Edificio = preload("res://edificio.gd")
+	const Fondo = preload("res://fondo.gd")
+	verificar(p.CUCHA.z > 5.5 and p.CUCHA.z < 9.0, "la cucha no está atrás del shop: " + str(p.CUCHA))
+	var caja := AABB(p.CUCHA + p.CASITA, Vector3.ZERO)
+	for pieza in p._cosas.casita.get_parent().find_children("*", "MeshInstance3D", true, false):
+		caja = caja.merge(pieza.global_transform * pieza.get_aabb())
+	verificar(caja.position.z > 5.07, "la casita se mete en la pared del fondo: " + str(caja))
+	verificar(caja.end.x < p.CUCHA.x - .1, "el techo de la casita tapa la manta: " + str(caja))
+	verificar(p.PLATO.x + .15 < Edificio.LENA.x - 1.0 - .6, "el plato queda contra la leña")
+	var paso := [p.PUERTAS[1], Vector3(9.0, 0, 6.6), Vector3(Fondo.BOCA.x, 0, 9.3)]
+	for i in paso.size() - 1:
+		verificar(p._recta(paso[i], paso[i + 1]), "tapado el paso a la tranquerita en %s" % paso[i])
+		for cosa in [p.CUCHA, p.PLATO, p.CUCHA + p.CASITA]:
+			var cerca := Geometry3D.get_closest_point_to_segment(cosa, paso[i], paso[i + 1])
+			verificar(cerca.distance_to(cosa) > 2.0, "la cucha invade el paso a la tranquerita: %s" % cosa)
+	# Por atrás del edificio se sigue pasando de punta a punta, también a pie.
+	verificar(p._recta(Vector3(-8.5, 0, 8), Vector3(9, 0, 8)), "tapado el fondo de punta a punta")
+	for lugar in p.RINCONES + p.PUERTAS + p.BAJO_TECHO + p.ESCONDITES + [p.PLATO]:
+		var ida: Array = p._astar.get_id_path(p._celda(p.CUCHA), p._cerca_libre(lugar, 3))
+		verificar(not ida.is_empty(), "desde la cucha no llega a " + str(lugar))
+
+
+## Echado en la manta, ningún hueso toca la pared del fondo ni la casita.
+func _echado_en_la_manta(detalle: String):
+	var frente: float = p.CUCHA.x + p.CASITA.x + .54
+	for n in [p.cabeza, p.boca, p.grupa, p.cola[2]]:
+		var q: Vector3 = n.global_position
+		verificar(q.z > 5.15 and q.x > frente, "%s: %s atraviesa la cucha o la pared" % [detalle, str(q)])
+
+
 func ejecutar():
 	change_scene_to_file("res://turno.tscn")
 	await scene_changed
@@ -97,6 +132,7 @@ func ejecutar():
 	await cuadros(2)
 	verificar(p._grilla, "la grilla no se armó")
 	verificar(p.libre(p.CUCHA), "la cucha quedó en una celda ocupada")
+	_sitio_de_la_cucha()
 	for e in p.ESCONDITES + p.PUERTAS + p.BAJO_TECHO:
 		verificar(p._cerca_libre(e, 3).x >= 0, "punto sin celda libre cerca: " + str(e))
 	var ids := 0
@@ -171,7 +207,13 @@ func ejecutar():
 		j.descanso.accion(silla)
 		await cuadros(3)
 		verificar(j.nico.sentado and p.estado == "descansar" and p._en_boca, silla + " interrumpe la entrega")
-		await cuadros(600)
+		# La cucha está atrás del shop: desde el frente da la vuelta entera al edificio.
+		verificar(
+			await hasta(func(): return p._llego() and p._pose == "echado" and p._w >= 1.0, 30.0),
+			silla + ": no llegó a echarse, quedó en " + str(p.raiz.position)
+		)
+		await cuadros(60)
+		_echado_en_la_manta(silla)
 		verificar(p.raiz.position.distance_to(p.CUCHA) < .6 and p._pose == "echado", silla + " descansa en la cucha")
 		verificar(
 			not p._en_boca and p.pelota.global_position.distance_to(p.CUCHA) < 2,
@@ -194,7 +236,13 @@ func ejecutar():
 	j.vecinos._estado = "esperando"
 	j.vecinos._vuelta = 55.0
 	await cuadros(100)
-	verificar(p.estado == "descansar" and not p._en_boca, "deja libre la ventanilla")
+	var ventanilla := Vector3(1.75, 0, -4.75)
+	verificar(p.raiz.position.distance_to(ventanilla) > 3.0, "deja libre la ventanilla")
+	verificar(await hasta(func(): return not p._en_boca, 30.0), "no deja la pelota en la cucha")
+	verificar(
+		p.estado == "descansar" and p.pelota.global_position.distance_to(p.CUCHA) < 2.0,
+		"la dejó lejos de la cucha: " + str(p.pelota.global_position)
+	)
 	j.vecinos._estado = "espera"
 	await cuadros(5)
 	verificar(p.estado == "pasear" and p._ganas > 0.0, "no insiste al irse el pasajero")
@@ -279,15 +327,15 @@ func ejecutar():
 	# Con la ruta abierta la pelota cae en el asfalto, lejos: camina hasta el borde y recién ahí gime.
 	verificar(await hasta(func(): return "gemido" in p.oidas, 20.0), "no gime con la pelota perdida")
 	verificar(await hasta(func(): return p.estado == "pasear", 20.0), "no vuelve a pasear después de rendirse")
-	# Mirando a la ruta tiene la cucha a la vista: no la repone delante de él.
-	pararse(Vector3(8, 0, 6), Vector3(8, 1.6, 0))
+	# Desde la otra punta del fondo, mirándola, tiene la cucha a la vista: no la repone delante de él.
+	pararse(LEJOS_ATRAS, p.CUCHA)
 	p._reponer = .1
 	await cuadros(10)
 	verificar(
 		p.pelota.global_position.distance_to(p.CUCHA) > 3.0,
 		"la pelota apareció en la cucha a la vista de Nico: " + str(p.pelota.global_position)
 	)
-	pararse(Vector3(8, 0, 6), Vector3(8, 1.6, 12))
+	pararse(LEJOS_ATRAS, LEJOS_ATRAS + Vector3(-6, 1.6, 0))
 	p._reponer = .1
 	await cuadros(10)
 	verificar(
@@ -295,6 +343,12 @@ func ejecutar():
 		"la pelota no volvió a la cucha: " + str(p.pelota.global_position)
 	)
 	verificar(p._alcanzable(p.pelota.global_position) == "si", "la pelota repuesta no se alcanza")
+	# Desde la caja la pared del fondo tapa la cucha, aunque esté a menos de siete metros. Afuera, no.
+	pararse(Vector3(-1.7, 0, 3.4), p.CUCHA)
+	verificar(not p._cucha_a_la_vista(), "desde la caja la cucha cuenta como vista a través de la pared")
+	pararse(p.CUCHA + Vector3(3, 0, 1.5), p.CUCHA + Vector3(9, 0, 1.5))
+	verificar(p._cucha_a_la_vista(), "a tres metros, de espaldas, la pelota puede aparecer")
+	pararse(LEJOS_ATRAS, LEJOS_ATRAS + Vector3(-6, 1.6, 0))
 	# Tirada lejos sin que estuviera jugando (en el pueblo): también vuelve sola a la cucha.
 	var ganas: float = p._ganas
 	p._ganas = 999.0
@@ -312,14 +366,14 @@ func ejecutar():
 		"la pelota del pueblo no volvió a la cucha: " + str(p.pelota.global_position)
 	)
 	# Arriba del mostrador, adentro del shop: no cuenta como perdida ni se mueve sola.
-	pararse(Vector3(0, 0, 2.5), Vector3(1, 1, 1.5))
+	pararse(Vector3(0, 0, 3.4), Vector3(1, 1, 2.0))
 	p._reponer = -1.0
-	p.pelota.global_position = Vector3(1, 1.0, 1.5)
+	p.pelota.global_position = Vector3(1, 1.05, 2.05)
 	p.pelota.linear_velocity = Vector3.ZERO
 	await cuadros(180)
 	verificar(p._quieta > 2.0, "la pelota del mostrador no se quedó quieta")
 	verificar(p._reponer < 0.0, "la pelota del mostrador quedó para reponer")
-	pararse(Vector3(8, 0, 6), Vector3(8, 1.6, 12))
+	pararse(LEJOS_ATRAS, LEJOS_ATRAS + Vector3(-6, 1.6, 0))
 	var sobre: Vector3 = p.pelota.global_position
 	p._reponer = .1
 	await cuadros(10)
@@ -330,7 +384,7 @@ func ejecutar():
 	# Dormida arriba del surtidor 1 o del techo del shop: el rescate por altura de objetos no la manda
 	# a la cucha delante de Nico. La repone el perro cuando nadie mira.
 	for arriba in [Vector3(-3, 4.2, -10.95), Vector3(-4.5, 3.8, -3.5)]:
-		pararse(Vector3(-3.5, 0, -6), Vector3(-6.3, .3, -12.3))
+		pararse(Vector3(-3.5, 0, -6), p.CUCHA + Vector3.UP * .3)
 		await cuadros(2)
 		verificar(p.a_la_vista(p.CUCHA), "la cucha no queda a la vista para la prueba del techo")
 		p._reponer = -1.0
@@ -344,7 +398,7 @@ func ejecutar():
 			p.pelota.global_position.y > 3.0,
 			"la pelota de arriba apareció en la cucha a la vista de Nico: " + str(p.pelota.global_position)
 		)
-		pararse(Vector3(8, 0, 6), Vector3(8, 1.6, 12))
+		pararse(LEJOS_ATRAS, LEJOS_ATRAS + Vector3(-6, 1.6, 0))
 		await cuadros(2)
 		p._reponer = .1
 		await cuadros(10)
@@ -373,7 +427,7 @@ func ejecutar():
 	p._cambiar("pasear")
 	p._ganas = 0.0
 	p._afuera_t = 30.0
-	pararse(Vector3(-4, 0, -10.5), p.CUCHA)
+	pararse(p.CUCHA + Vector3(2.3, 0, 1.8), p.CUCHA)
 	await cuadros(300)
 	verificar(p.estado == "pasear", "no se acerca por tercera vez")
 	# 5. API de la historia. En una simulación acelerada los tres ladridos pueden
@@ -384,6 +438,10 @@ func ejecutar():
 		if p.estado == "ladrar":
 			OS.delay_msec(16)
 	physics_frame.connect(acompasar)
+	# Se mide la voz, no la vuelta al edificio desde la cucha.
+	p.raiz.position = Vector3(-3, 0, -6.5)
+	p._antes = p.raiz.position
+	p._parar()
 	p.ladrar_hacia(Vector3(-1, 1.6, -4.2), 3)
 	verificar(p.estado == "ladrar", "ladrar_hacia no ladra")
 	verificar(await hasta(func(): return p.estado != "ladrar", 15.0), "no termina de ladrar")

@@ -285,7 +285,7 @@ func turno():
 	j.tareas.resolver("reponer")
 	await hasta(func(): return d.paso == "mate", 20.0)
 	await andar([Vector3(-.2, 0, 3.7)])
-	mirar(Vector3(.3, 1.5, 1.15))
+	mirar(Vector3(.3, 1.5, 1.45))
 	await responder(0, "mie_mate")
 	await foto("de_que_te_escapas")
 	await responder(0, "mie_mate_resp")

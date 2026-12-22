@@ -20,7 +20,7 @@ const PLANOS := [
 		"dur": 15.0,
 		"fov": 30.0,
 		"adentro": false,
-		# A ras del piso, de costado a los surtidores: la cucha queda atrás, a la izquierda, fuera del cuadro.
+		# A ras del piso, de costado a los surtidores.
 		"desde": [Vector3(-8.6, .55, -10.8), Vector3(0.0, 1.2, -9.4)],
 		"hasta": [Vector3(-8.0, .65, -10.2), Vector3(0.4, 1.3, -9.2)]
 	},
@@ -58,8 +58,8 @@ const PLANOS := [
 		"dur": 15.0,
 		"fov": 40.0,
 		"adentro": false,
-		"desde": [Vector3(5.6, 1.2, 9.7), Vector3(9.0, 1.35, 6.9)],
-		"hasta": [Vector3(6.1, 1.15, 9.7), Vector3(9.3, 1.35, 6.9)]
+		"desde": [Vector3(13.55, 1.22, 5.9), Vector3(13.05, .87, 9.25)],
+		"hasta": [Vector3(13.05, 1.1, 6.1), Vector3(12.85, .82, 9.25)]
 	},
 ]
 const CORTE := .9
@@ -93,7 +93,7 @@ var coche: Node3D
 var ruedas: Array[Node3D] = []
 var motor: AudioStreamPlayer3D
 var gotas: CPUParticles3D
-var foco: OmniLight3D
+var foco: SpotLight3D
 ## Objetos sueltos que la portada congeló. Tiemblan apenas sobre el mostrador y cada temblor
 ## obliga a redibujar la sombra del fluorescente: en la portada nadie los toca.
 var quietos: Array[RigidBody3D] = []
@@ -111,8 +111,16 @@ func montar(juego):
 	_cortina()
 	_auto(j.g)
 	_lluvia()
-	# Luz del patio de los retornables, que titila solo en su plano.
-	foco = j.g.light(self, Vector3(11.7, 2.5, 8.7), "#e9c98a", 0.0, 6.0)
+	# Luz del patio, dirigida a los cajones sin iluminar el otro lado de la casilla.
+	foco = SpotLight3D.new()
+	add_child(foco)
+	foco.position = Vector3(11.7, 2.5, 8.7)
+	foco.look_at(j.tareas.RETORNABLES + Vector3.UP * .62)
+	foco.light_color = Color("#e9c98a")
+	foco.light_energy = 0.0
+	foco.spot_angle = 65.0
+	foco.spot_range = 6.0
+	foco.spot_attenuation = 1.35
 	j.ui.aceptada.connect(_aceptar)
 	j.ui.saltar_plano.connect(func(): _saltar = entrando)
 	hide()
@@ -170,7 +178,17 @@ func _auto(g):
 		haz.spot_range = 26.0
 		haz.spot_angle = 28.0
 		coche.add_child(haz)
-	g.light(coche, Vector3(0, .7, -2.6), "#ff3a24", .8, 3.0)
+	# La luz de cola apunta al asfalto detrás del coche. La portada comparte el cupo
+	# de luces omnidireccionales con la estación, incluido el neón de la vidriera.
+	var cola := SpotLight3D.new()
+	cola.position = Vector3(0, .7, -2.6)
+	cola.rotation.x = -.55
+	cola.light_color = Color("#ff3a24")
+	cola.light_energy = .8
+	cola.spot_angle = 68.0
+	cola.spot_range = 3.0
+	cola.spot_attenuation = 1.35
+	coche.add_child(cola)
 	g.fundir(coche)
 	motor = AudioStreamPlayer3D.new()
 	motor.stream = load("res://sonidos/camion.wav")
@@ -263,6 +281,7 @@ func empezar():
 		sintonia.process_mode = PROCESS_MODE_ALWAYS
 	_inicio_pendiente = true
 	activo = true
+	j.actualizar_detalle()
 	show()
 	set_process(true)
 	cam.current = true
@@ -326,6 +345,7 @@ func parar():
 	if not listo or not activo:
 		return
 	activo = false
+	j.actualizar_detalle()
 	# Las cuerdas no se cortan en seco al entrar: se apagan mientras carga.
 	if sintonia.playing:
 		var t := sintonia.create_tween()

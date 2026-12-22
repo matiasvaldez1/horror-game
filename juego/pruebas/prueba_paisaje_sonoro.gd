@@ -263,12 +263,15 @@ func silencio():
 	ver(s._grillos.volume_db > grillos - 3.0, "vuelven los grillos")
 	correr(120.)
 	ver(c.cuenta > desde + 3, "y el campo sigue sonando")
-	# Sin remate: silencio y nada.
+	# Dejar un sonido ambiente a punto de entrar. Tiene que esperar los cinco
+	# segundos completos, pero ya puede sonar durante la vuelta gradual.
 	desde = c.cuenta
-	c.silencio(5.0, "")
-	correr(5.5)
+	c._espera = .001
+	ver(c.silencio(5.0, ""), "empieza el silencio sin remate")
+	correr(5.0)
 	ver(c.cuenta == desde, "silencio sin remate")
 	correr(Campo.VUELTA + 1.0)
+	ver(c.cuenta > desde and not tipos_desde(desde).has("remate"), "vuelve el ambiente sin remate tardío")
 	ver(not c.callado(), "y también vuelve")
 	# El remate en un punto dado: una rama.
 	desde = c.cuenta

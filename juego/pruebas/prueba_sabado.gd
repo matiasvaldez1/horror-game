@@ -95,7 +95,10 @@ func turno():
 	ver(d.elenco.visita.get("quien") == "cliente" and d.elenco.visita.get("auto") == "rural", "la rural de la familia")
 	ver(hasta(func(): return d.elenco.estado == "espera", 60.0), "llegan al surtidor (%s)" % d.elenco.estado)
 	ver(d.texto("cliente") == Copy.t("sabado.accion.despachar"), "se los despacha")
-	usar("cliente")
+	ver(d.texto("surtidor2") == d.texto("cliente"), "el pico y el cliente ofrecen lo mismo")
+	usar("surtidor2")
+	correr(1.0)
+	ver(j.playa._en_uso.visible, "se ve la carga de la rural")
 	ver(d.texto("cliente") == "", "una sola vez")
 	ver(hasta(func(): return d.paso == "calla", 80.0), "siguen viaje y falta poco para cerrar (%s)" % d.paso)
 	# Chiquito se calla.

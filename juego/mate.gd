@@ -129,9 +129,9 @@ func build(juego, objetos):
 	g.cyl(self, TACHO + Vector3.UP * .23, .17, .46, "#3d4a3f", 10)
 	g.cyl(self, TACHO + Vector3.UP * .455, .15, .01, "#151715", 10)
 	g.action(self, TACHO + Vector3.UP * .5, Vector3(.36, .14, .36), "tacho", Copy.t("mate.accion.tacho"))
-	# Mate, termo y yerba quedan sobre el mostrador, donde estaban en la 0.1.
+	# Mate, termo y yerba quedan sobre el mostrador, juntos y a la derecha: al lado de la caja no hay nada.
 	mate = o.nuevo(
-		"mate", "mate", Vector3(.37, 1.014, 2.28), "simple", Vector3(.045, .095, .045), "#71381f", .15, "madera"
+		"mate", "mate", Vector3(.37, 1.014, 2.58), "simple", Vector3(.045, .095, .045), "#71381f", .15, "madera"
 	)
 	_calabaza()
 	_bombilla_vis = Node3D.new()
@@ -151,7 +151,7 @@ func build(juego, objetos):
 		mate, Vector3(-.008, .04, 0), 6, .9, Color(.93, .95, .96, .1), .011, Vector3.UP * .05, Vector3.UP, 18, .03, .08
 	)
 	termo = o.nuevo(
-		"termo", "termo", Vector3(.1, 1.014, 2.14), "simple", Vector3(.045, .3, .045), "#a19d8d", .8, "plastico"
+		"termo", "termo", Vector3(.5, 1.014, 2.46), "simple", Vector3(.045, .3, .045), "#a19d8d", .8, "plastico"
 	)
 	g.cyl(termo, Vector3(0, -.13, 0), .048, .05, "#292320", 12)
 	g.cyl(termo, Vector3(0, .12, 0), .047, .04, "#c4bda5", 12)
@@ -160,7 +160,7 @@ func build(juego, objetos):
 	yerba = o.nuevo(
 		"yerba",
 		Copy.t("objeto.paquete_yerba"),
-		Vector3(-.04, 1.014, 2.42),
+		Vector3(.27, 1.014, 2.33),
 		"caja",
 		Vector3(.11, .2, .07),
 		"#d8c85a",
@@ -170,7 +170,7 @@ func build(juego, objetos):
 	g.box(yerba, Vector3(0, -.02, .0365), Vector3(.09, .05, .002), "#2d5a2a")
 	g.box(yerba, Vector3(0, .08, .0365), Vector3(.1, .025, .002), "#b8262a")
 	bombilla = o.nuevo(
-		"bombilla", "bombilla", Vector3(.2, 1.014, 2.5), "caja", Vector3(.012, .012, .2), "#d6d2c4", .03, "lata"
+		"bombilla", "bombilla", Vector3(.2, 1.014, 2.8), "caja", Vector3(.012, .012, .2), "#d6d2c4", .03, "lata"
 	)
 	g.box(bombilla, Vector3(0, 0, -.09), Vector3(.028, .006, .03), "#c9c4b4")
 	# Si se pierde o se cae del mapa, vuelve a la mesada como al vaciar el mate.

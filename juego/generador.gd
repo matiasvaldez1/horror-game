@@ -20,7 +20,8 @@ const Copy = preload("res://copy.gd")
 ## (10.6, 0, 8.2): ahí pisaba la tarima de los cajones. El frente mira al oeste.
 const CASILLA := Vector3(10.6, 0, 8.75)
 ## El pilar de luz, en el borde del playón del lado de la ruta. La caja mira a la estación.
-const PILAR := Vector3(10.4, 0, -16.7)
+## Al este de la entrada: los autos que vienen al surtidor doblan entre x 8 y x 14.
+const PILAR := Vector3(15.5, 0, -16.7)
 const ACCIONES := ["generador_puerta", "generador_canilla", "generador_cebador", "generador_piola", "generador_apagar"]
 ## Tirones que hacen falta con todo bien puesto: los dos primeros fallan.
 const TIRONES := 3

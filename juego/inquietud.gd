@@ -26,7 +26,7 @@ const EVENTOS := {
 	"reflejo": 3,
 	"f100_vuelta": 3,
 }
-const FIJO := Vector3(1.18, 1.15, 2.24)
+const FIJO := Vector3(1.18, 1.15, 2.54)
 const LAVABO := Vector3(9.54, .94, -1.37)
 ## El aplique de afuera, sobre la puerta del baño, y su luz (edificio.gd). Va en la tecla del baño
 ## (utileria.gd): la inquietud apaga esa tecla y Nico la vuelve a prender con la misma.

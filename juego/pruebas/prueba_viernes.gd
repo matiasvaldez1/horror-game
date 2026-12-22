@@ -203,6 +203,8 @@ func sola():
 	correr(.5)
 	ver(aviso() == Copy.t("viernes.camionero_pide"), "pide: " + aviso())
 	ver(d.texto("surtidor2") == Copy.t("viernes.prompt_cargar"), "el surtidor ofrece cargar")
+	ver(d.texto("cliente") == d.texto("surtidor2"), "el cliente y el pico permiten cargar")
+	tocar("cliente")
 	tocar("surtidor2")
 	correr(Viernes.CARGA + .5)
 	ver(aviso() == Copy.t("viernes.camionero_paga"), "paga y se va: " + aviso())

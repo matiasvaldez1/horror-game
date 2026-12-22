@@ -10,8 +10,17 @@ const Autos = preload("res://desvio_auto.gd")
 const Personas = preload("res://personas.gd")
 const Copy = preload("res://copy.gd")
 const Tramos = preload("res://tramos.gd")
-const SERGIO := Vector3(.3, 0, 1.15)
-const PLAYA := Vector3(4.4, 0, -7.05)
+const SERGIO := Vector3(.3, 0, 1.45)
+## Mientras Nico cobra, Sergio le deja la caja: da la vuelta por la punta oeste del mostrador y espera del
+## lado de adentro, junto a la radio. RODEO es la vuelta, por el medio del pasillo y lejos de la esquina.
+const SERGIO_APARTE := Vector3(-2.6, 0, 3.27)
+const RODEO := [Vector3(-3.7, 0, 1.35), Vector3(-3.7, 0, 3.27)]
+## Al salir de ahí, la punta de la góndola: recién después encara la puerta.
+const ESQUINA := Vector3(-.2, 0, 1.3)
+const PLAYA := Vector3(4.2, 0, -7.2)
+## Desde la isla pasa por el centro de la puerta y espera del lado del público.
+const CAJA := Vector3(-.38, 0, 1.32)
+const HASTA_CAJA := [PLAYA, Vector3(.05, 0, -5.45), Vector3(0, 0, -2.9), CAJA]
 const VIDRIO := Vector3(1.46, 0, -4.61)
 const SALIR := [
 	Vector3(.1, 0, -2.3), Vector3(0, 0, -5.3), Vector3(-6, 0, -5.6), Vector3(-16.5, 0, -6.3), Vector3(-17.3, 0, 4.1)
@@ -61,6 +70,8 @@ var _veces := 0
 var _mirar_en := 0.
 var _volver_en := 0.
 var _sergio_sale := false
+## Va camino a SERGIO_APARTE.
+var _sergio_va := false
 ## Los autos ya armados, por modelo, con su motor.
 var _autos := {}
 
@@ -132,8 +143,9 @@ func fase(id: String, instantaneo := false):
 		if not _gente._actores.sergio.raiz.visible or instantaneo:
 			_gente.ubicar("sergio", SERGIO, -.15)
 			_gente.mirar("sergio", j.nico.cam)
+			_sergio_va = false
 		_sergio_sale = false
-	elif _sergio_en_caja(antes) and not instantaneo:
+	elif _sergio_en_caja(antes) and not instantaneo and _gente._actores.sergio.raiz.visible:
 		_salir_sergio()
 	elif not _sergio_sale or instantaneo:
 		_gente.ocultar("sergio")
@@ -176,8 +188,36 @@ func _salir_sergio():
 	if not j.edificio.puertas.frente.abierta:
 		j.accion_puerta("frente")
 	_gente.mirar("sergio", null)
-	_gente.andar("sergio", SALIR, 1.69, PI)
+	_gente.andar("sergio", _salida_de_sergio(), 1.69, PI)
+	_sergio_va = false
 	_sergio_sale = true
+
+
+## Desde donde esté, sin cortar por el mostrador ni por la góndola.
+func _salida_de_sergio() -> Array:
+	var p: Vector3 = _gente.posicion("sergio")
+	var camino := []
+	if p.z > RODEO[0].z + .5:
+		if p.x > RODEO[1].x + .4:
+			camino.append(RODEO[1])
+		camino.append(RODEO[0])
+	if p.x < ESQUINA.x:
+		camino.append(ESQUINA)
+	return camino + SALIR
+
+
+## Le deja la caja a Nico durante el cobro. Con «instantaneo» ya está del otro lado (al retomar).
+func apartar_sergio(instantaneo := false):
+	if not _sergio_en_caja(etapa) or _sergio_sale or not _gente._actores.sergio.raiz.visible:
+		return
+	if instantaneo:
+		_gente.ubicar("sergio", SERGIO_APARTE, PI / 2)
+		_gente.mirar("sergio", j.nico.cam)
+		_sergio_va = false
+		return
+	_gente.mirar("sergio", null)
+	_gente.andar("sergio", RODEO + [SERGIO_APARTE], 1.6, PI / 2)
+	_sergio_va = true
 
 
 func _limpiar():
@@ -216,11 +256,29 @@ func _destino() -> Vector3:
 	return PLAYA if visita.carga else VIDRIO
 
 
+## Al costado de la puerta del conductor, fuera de la chapa aunque el vehículo sea el camión.
 func _chofer() -> Vector3:
-	return auto_actual.transform * Vector3(-1.33, 0, .29)
+	var ancho: float = auto_actual.get_node("Casco").get_child(0).shape.size.x
+	return auto_actual.transform * Vector3(-ancho * .5 - .46, 0, .29)
+
+
+func pasar_a_caja(retoma: bool):
+	visita.sitio = CAJA
+	visita.llama = ""
+	apartar_sergio(retoma)
+	if retoma:
+		_gente.ubicar(_id, CAJA, 0.0)
+		_esperar(false)
+		return
+	_gente.mirar(_id, null)
+	_gente.andar(_id, HASTA_CAJA.slice(1), visita.paso, 0.0)
+	_gente._actores[_id].area.collision_layer = 0
+	estado = "camina"
 
 
 func _camino() -> Array:
+	if visita.sitio == CAJA:
+		return [Vector3(3.968, 0, -7.65)] + HASTA_CAJA
 	var meta := _destino()
 	if visita.carga:
 		return [Vector3(3.968, 0, -7.65), meta]
@@ -276,16 +334,17 @@ func despedir():
 func _entrar():
 	estado = "llega"
 	# Los que van a El Tala llegan desde el oeste.
-	var puntos := [Vector4(-52, -21.5, -PI / 2, 8), Vector4(2, -21.5, -PI / 2, 5), Vector4(10.9, -12.4, -PI, 4)]
+	var puntos := [Vector4(-52, -21.5, -PI / 2, 8), Vector4(2, -21.5, -PI / 2, 5), j.playa.ENTRA_OESTE]
 	if visita.desde == "este":
-		puntos = [Vector4(65, -24.4, PI / 2, 9), Vector4(18, -24.4, PI / 2, 5), Vector4(11.3, -11.4, 2.84, 2.8)]
-	puntos.append_array([Vector4(8, -6.52, PI / 2, 1.65), Vector4(5.6, -9, j.playa.ANG_DOS, 1.56)])
+		puntos = [Vector4(65, -24.4, PI / 2, 9), Vector4(18, -24.4, PI / 2, 5), j.playa.ENTRA_ESTE]
+	puntos.append_array(j.playa.AL_PICO)
 	_recorrido(puntos)
 
 
 func _salir():
 	estado = "sale"
-	var puntos := [Vector4(5.6, -9, j.playa.ANG_DOS, 2), Vector4(7.9, -16.85, -.57, 2.3)]
+	var pico := Vector4(j.playa.POS_DOS.x, j.playa.POS_DOS.z, j.playa.ANG_DOS, 2)
+	var puntos := [pico, j.playa.SALIDA_DOS]
 	match visita.hacia:
 		"pueblo":
 			# Elvira queda en z 60.8, la escuela está más allá de las últimas casas.
@@ -300,12 +359,7 @@ func _salir():
 				]
 			)
 		"oeste":
-			puntos = [
-				Vector4(5.6, -9, j.playa.ANG_DOS, 2),
-				Vector4(5.9, -17, .38, 3),
-				Vector4(-4, -24.4, PI / 2, 4),
-				Vector4(-89, -24.4, PI / 2, 16)
-			]
+			puntos = [pico, Vector4(6.7, -17, .38, 3), Vector4(-4, -24.4, PI / 2, 4), Vector4(-89, -24.4, PI / 2, 16)]
 		_:
 			puntos.append_array([Vector4(17, -21.5, -PI / 2, 5), Vector4(115, -21.5, -PI / 2, 17)])
 	_recorrido(puntos)
@@ -387,9 +441,12 @@ func _mover(dt: float):
 func _process(dt: float):
 	if j.pausa:
 		return
+	if _sergio_va and not _gente.en_camino("sergio"):
+		_sergio_va = false
+		_gente.mirar("sergio", j.nico.cam)
 	# Nico llega desde la playa y puede acercarse por ambos lados de la caja.
-	if _sergio_en_caja(etapa) and not _sergio_sale:
-		var hacia: Vector3 = j.nico.position - SERGIO
+	if _sergio_en_caja(etapa) and not _sergio_sale and not _sergio_va:
+		var hacia: Vector3 = j.nico.position - _gente.posicion("sergio")
 		var metros := Vector2(hacia.x, hacia.z).length()
 		if metros > .38 and metros < 5.5:
 			_gente._actores.sergio.rumbo = atan2(hacia.x, hacia.z)
@@ -398,6 +455,10 @@ func _process(dt: float):
 		_sergio_sale = false
 	if not auto_actual:
 		return
+	if visita.sitio == CAJA and estado in ["camina", "vuelve"]:
+		var z: float = _gente.posicion(_id).z
+		if absf(z + 4.) < 2. and not j.edificio.puertas.frente.abierta:
+			j.accion_puerta("frente")
 	_bocina -= dt
 	var nene: Node3D = auto_actual.get_node_or_null("Pasajeros/Nene")
 	if nene:

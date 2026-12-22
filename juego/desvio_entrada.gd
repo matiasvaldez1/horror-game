@@ -1,21 +1,19 @@
 extends RefCounted
-## El plano de apertura del martes: la casa de los abuelos, cerrada desde 2002. Plano fijo, no jugable, de
-## unos veinte segundos: los muebles con sábanas, el colchón en el piso, la persiana baja; en la mesa, las
-## llaves y el Nokio apagado; en la silla, la mochila bordó. Dos textos; en el segundo, la mano de Nico
-## levanta la mochila. Corta al playón, con Nico parado junto al auto.
+## La casa del martes en tres planos. La persiana, el teléfono apagado y la silla.
+## La salida ocurre fuera de cuadro. El portazo une la casa con el playón.
 ## La casa no se juega ni existe en el pueblo: es un decorado chico, lejos y bajo el piso, que se arma una
 ## vez (montar) y queda oculto. No tiene luz con sombra ni nada que corra fuera del plano.
 const Copy = preload("res://copy.gd")
 ## Dónde queda Nico al cortar: junto a su auto, al costado del depósito, mirando la puerta de servicio.
 const PIE := Vector3(10.6, .025, 6.4)
 const MIRA := Vector3(8.6, 1.2, 2.7)
-## Segundos: los dos textos, la mano, el fundido, el corte a la vista de Nico y el final.
-const TEXTO_CAMA := 2.6
-const TEXTO_MOCHILA := 10.4
-const MANO := 12.2
-const FUNDE := 17.6
-const CORTE := 19.4
-const FIN := 20.8
+const TEXTO_CAMA := 1.6
+const MESA := 6.2
+const SILLA := 9.8
+const TEXTO_MOCHILA := 10.25
+const FUNDE := 14.1
+const CORTE := 15.3
+const FIN := 16.6
 ## El decorado, lejos de todo y bajo el piso: desde el mundo no se ve nunca.
 const LUGAR := Vector3(150., -60., -150.)
 const OJO := Vector3(1.55, 1.42, 2.25)
@@ -28,7 +26,8 @@ var campo: Camera3D
 var ocultos: Array[CanvasItem] = []
 var _casa: Node3D
 var _mochila: Node3D
-var _brazo: Node3D
+var _omitiendo := false
+var _negro_al_saltar := 0.
 var _luz: OmniLight3D
 var _sol_antes := true
 var _dicho := 0
@@ -106,35 +105,70 @@ func montar(juego):
 	for pata in [Vector2(.33, -.39), Vector2(.71, -.39), Vector2(.33, -.01), Vector2(.71, -.01)]:
 		g.box(fijo, Vector3(pata.x, .215, pata.y), Vector3(.04, .43, .04), "#3f3024")
 	# En la mesa: el Nokio con la pantalla negra y las llaves del auto.
-	g.box(fijo, Vector3(-.22, .779, -.42), Vector3(.047, .018, .108), "#2d3340", false, 0.0, .35)
-	g.box(fijo, Vector3(-.213, .789, -.44), Vector3(.034, .002, .036), "#050607", false, 0.0, .35)
-	g.box(fijo, Vector3(-.229, .789, -.39), Vector3(.03, .002, .04), "#474e5c", false, 0.0, .35)
-	g.cyl(fijo, Vector3(-.5, .773, -.36), .016, .004, "#a5a699", 10)
+	var telefono := Transform3D(Basis(Vector3.UP, .35), Vector3(-.22, .791, -.42))
+	g.box(fijo, telefono * Vector3(0, -.012, 0), Vector3(.047, .018, .108), "#2d3340", false, 0., .35)
+	g.box(fijo, telefono * Vector3(0, -.002, -.022), Vector3(.034, .002, .033), "#050607", false, 0., .35)
+	g.box(fijo, telefono * Vector3(0, -.002, .025), Vector3(.036, .002, .041), "#474e5c", false, 0., .35)
+	for lado in [-1, 1]:
+		g.box(fijo, telefono * Vector3(lado * .012, 0., .002), Vector3(.01, .002, .004), "#878997", false, 0., .35)
+	for i in 12:
+		var ang := TAU * i / 12.
+		var centro := Vector3(-.5 + .025 * sin(ang), .774, -.36 + .025 * cos(ang))
+		g.box(fijo, centro, Vector3(.014, .003, .004), "#a5a699", false, 0., ang)
 	for k in 2:
 		g.box(
-			fijo, Vector3(-.47 + k * .02, .774, -.33 + k * .012), Vector3(.012, .003, .05), "#b9b6a8", false, 0., .5 - k
+			fijo,
+			Vector3(-.462 - k * .047, .774, -.328 + k * .012),
+			Vector3(.012, .003, .05),
+			"#b9b6a8",
+			false,
+			0.,
+			.5 - k
 		)
-	g.box(fijo, Vector3(-.535, .775, -.375), Vector3(.03, .006, .02), "#1f2226", false, 0.0, .8)
+	g.box(fijo, Vector3(-.527, .775, -.37), Vector3(.03, .006, .02), "#1f2226", false, 0.0, .8)
+	# Botones gastados, parlante y dientes de las dos llaves para el plano de la mesa.
+	for fila in 4:
+		for columna in 3:
+			var tecla := Vector3((columna - 1) * .011, 0, .012 + fila * .009)
+			g.box(fijo, telefono * tecla, Vector3(.009, .002, .006), "#8b8980", false, 0., .35)
+	g.box(fijo, telefono * Vector3(0, 0, -.044), Vector3(.014, .002, .003), "#101116", false, 0., .35)
+	for k in 2:
+		var llave := Transform3D(Basis(Vector3.UP, .5 - k), Vector3(-.462 - k * .047, .774, -.328 + k * .012))
+		g.cyl(fijo, llave * Vector3(0, .002, -.022), .012, .004, "#b9b6a8", 8)
+		for i in 3:
+			g.box(
+				fijo, llave * Vector3(.007, 0, .006 + .007 * i), Vector3(.007, .002, .004), "#b9b6a8", false, 0., .5 - k
+			)
+	# Las sombras de apoyo no requieren una luz adicional.
+	g.box(fijo, Vector3(-.22, .7707, -.42), Vector3(.051, .001, .112), "#382921", false, 0., .35)
+	# Luz de las rendijas sobre la madera.
+	for i in 6:
+		g.box(fijo, Vector3(-.34, .7704, -.8 + i * .063), Vector3(.95, .0005, .012), "#855c38", false, .12, -.12)
 	g.fundir(fijo)
 	# En la silla, la mochila bordó: la misma que después va al armario (cosas_nico.gd).
 	_mochila = Node3D.new()
 	_casa.add_child(_mochila)
 	_mochila.position = Vector3(.52, .47, -.24)
 	_mochila.rotation.y = -.35
-	g.box(_mochila, Vector3(0, .2, 0), Vector3(.3, .4, .17), BORDO)
+	g.box(_mochila, Vector3(0, .19, 0), Vector3(.3, .38, .17), BORDO)
+	# La tapa que después se levanta en el armario. El refuerzo de la base apoya en el asiento.
+	g.box(_mochila, Vector3(0, .389, 0), Vector3(.302, .022, .172), BORDO)
+	g.box(_mochila, Vector3(0, .362, .086), Vector3(.302, .06, .012), "#822031")
+	g.box(_mochila, Vector3(0, .334, .093), Vector3(.296, .005, .003), "#461624")
+	g.box(_mochila, Vector3(0, .015, 0), Vector3(.304, .03, .174), "#3c2525")
+	g.box(_mochila, Vector3(0, .28, .086), Vector3(.066, .034, .005), "#7b5538")
+	g.box(_mochila, Vector3(0, .28, .089), Vector3(.047, .018, .002), "#49352e")
 	g.box(_mochila, Vector3(0, .13, .095), Vector3(.22, .2, .03), "#6e1f2b")
 	g.box(_mochila, Vector3(0, .21, .112), Vector3(.2, .012, .006), "#8d8b82")
 	for lado in [-1, 1]:
+		g.box(_mochila, Vector3(lado * .14, .18, .085), Vector3(.005, .30, .005), "#521826")
 		g.box(_mochila, Vector3(lado * .09, .22, -.09), Vector3(.04, .34, .012), "#3b1218")
-	g.box(_mochila, Vector3(0, .425, -.02), Vector3(.09, .05, .02), "#3b1218")
+	for lado in [-1, 1]:
+		g.box(_mochila, Vector3(lado * .047, .419, 0), Vector3(.014, .04, .022), "#3b1218")
+	g.box(_mochila, Vector3(0, .44, 0), Vector3(.107, .013, .022), "#451621")
+	g.box(_mochila, Vector3(.078, .208, .115), Vector3(.018, .015, .007), "#635f53")
+	g.box(_mochila, Vector3(.078, .191, .12), Vector3(.012, .035, .007), "#b6ab85")
 	g.fundir(_mochila)
-	# El brazo de Nico: la manga de la campera y la mano. Entra de abajo, del lado de la cámara.
-	_brazo = Node3D.new()
-	_casa.add_child(_brazo)
-	g.box(_brazo, Vector3(0, 0, .32), Vector3(.1, .09, .5), "#39404b")
-	g.box(_brazo, Vector3(0, 0, .04), Vector3(.075, .06, .1), "#c39a7e")
-	g.box(_brazo, Vector3(0, -.03, -.03), Vector3(.07, .03, .06), "#b88f74")
-	g.fundir(_brazo)
 	for n in _casa.find_children("*", "GeometryInstance3D", true, false):
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# La claridad que entra por las rendijas. Sin sombra.
@@ -180,9 +214,7 @@ func empezar(juego):
 		_sol_antes = sol.visible
 		sol.hide()
 	_casa.show()
-	_mochila.position = Vector3(.52, .47, -.24)
-	_mochila.rotation = Vector3(0, -.35, 0)
-	_brazo.hide()
+	_omitiendo = false
 	campo.look_at_from_position(LUGAR + OJO, LUGAR + MIRADA)
 	campo.current = true
 	avanzar(0.)
@@ -200,39 +232,53 @@ func avanzar(dt: float) -> bool:
 	t += dt
 	if _saltar:
 		_saltar = false
+		_omitiendo = true
+		_negro_al_saltar = j.direccion.velo.color.a
 		t = maxf(t, FUNDE)
+		j.hud.aviso("")
 	if t < CORTE:
-		if _dicho == 0 and t >= TEXTO_CAMA and t < FUNDE:
-			_dicho = 1
-			j.hud.aviso(Copy.t("martes.casa_cama"), 6.4, 2)
-		if _dicho == 1 and t >= TEXTO_MOCHILA and t < FUNDE:
-			_dicho = 2
-			j.hud.aviso(Copy.t("martes.casa_mochila"), 5.6, 2)
-		_levantar(clampf((t - MANO) / 3.4, 0., 1.))
-		j.direccion.oscurecer(maxf(1. - smoothstep(0., 1.8, t), smoothstep(FUNDE, CORTE - .2, t)))
+		if not _omitiendo:
+			_encuadrar()
+			if _dicho == 0 and t >= TEXTO_CAMA and t < MESA:
+				_dicho = 1
+				j.hud.aviso(Copy.t("martes.casa_cama"), 4.2, 2)
+			if _dicho < 2 and t >= TEXTO_MOCHILA and t < FUNDE:
+				_dicho = 2
+				j.hud.aviso(Copy.t("martes.casa_mochila"), 3.4, 2)
+		var negro := _negro_al_saltar if _omitiendo else 1. - smoothstep(0., 1.2, t)
+		j.direccion.oscurecer(lerpf(negro, 1., smoothstep(FUNDE, CORTE - .35, t)))
+		j.direccion.volumen(lerpf(-60., -12., smoothstep(FUNDE, CORTE, t)))
 		return false
 	if antes < CORTE:
 		_soltar_casa()
 		j.nico.cam.current = true
-		j.direccion.volumen(0.)
-	j.direccion.oscurecer(1. - smoothstep(CORTE, FIN - .1, t))
+		if not _omitiendo:
+			j.sonido.cuerpo("portazo")
+	j.direccion.volumen(lerpf(-12., 0., smoothstep(CORTE, FIN, t)))
+	j.direccion.oscurecer(1. - smoothstep(CORTE + .12, FIN - .1, t))
 	return t >= FIN
 
 
-## La mano entra, agarra la manija y se lleva la mochila para arriba, fuera del cuadro.
-func _levantar(u: float):
-	_brazo.visible = u > 0.
-	if u <= 0.:
-		return
-	var manija := Vector3(.52, .93, -.26)
-	var entra := smoothstep(0., .34, u)
-	var sube := smoothstep(.42, 1., u)
-	var desde := Vector3(1.15, .55, 1.3)
-	var mano: Vector3 = desde.lerp(manija, entra) + Vector3(.25, .95, .75) * sube
-	_brazo.position = mano
-	_brazo.look_at(LUGAR + mano + (manija - desde), Vector3.UP)
-	_mochila.position = Vector3(.52, .47, -.24) + Vector3(.25, .95, .75) * sube
-	_mochila.rotation.z = -.5 * sube
+## Cada plano recorre unos centímetros. La curva depende de los segundos de la escena.
+func _encuadrar():
+	var ojo: Vector3
+	var mira: Vector3
+	if t < MESA:
+		var u := smoothstep(0., MESA, t)
+		ojo = OJO.lerp(Vector3(1.32, 1.33, 2.11), u)
+		mira = MIRADA.lerp(Vector3(.37, .68, -.53), u)
+		campo.fov = 50.
+	elif t < SILLA:
+		var u := smoothstep(MESA, SILLA, t)
+		ojo = Vector3(-.40, 1.19, -.045).lerp(Vector3(-.34, 1.16, -.07), u)
+		mira = Vector3(-.38, .78, -.38).lerp(Vector3(-.356, .78, -.38), u)
+		campo.fov = 33.
+	else:
+		var u := smoothstep(SILLA, FUNDE, t)
+		ojo = Vector3(.15, 1.08, .89).lerp(Vector3(.22, 1.005, .73), u)
+		mira = Vector3(.44, .74, -.21)
+		campo.fov = 36.
+	campo.look_at_from_position(LUGAR + ojo, LUGAR + mira)
 
 
 func _soltar_casa():

@@ -14,7 +14,7 @@ const Copy = preload("res://copy.gd")
 const Autos = preload("res://desvio_auto.gd")
 ## El auto queda al costado del depósito, de trompa al fondo: para llegar a la puerta del conductor viniendo
 ## del frente se pasa por al lado del baúl, y la Cámara 2 del monitor lo tiene abajo.
-const AUTO := Vector3(11.3, 0, 2.7)
+const AUTO := Vector3(11.3, 0, 3.45)
 const AUTO_GIRO := PI
 ## La alarma del celular de ella: suena esta cantidad de veces, una por minuto, y calla.
 const ALARMA_VECES := 4

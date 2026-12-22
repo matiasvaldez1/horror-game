@@ -133,7 +133,7 @@ func ejecutar():
 	var algo = j.mate.mate
 	# Agarrarlo desde la radio lo arrastraba casi tres metros en dos cuadros. El golpe
 	# al soltarlo tapaba el aviso de la emisora. Solo simulamos la perilla bajo la mira.
-	var junto_al_mate := Vector3(.37, .02, 3.25)
+	var junto_al_mate := Vector3(.37, .02, 3.5)
 	var apoyo: Vector3 = algo.global_position
 	await mirar(apoyo, junto_al_mate)
 	tecla(KEY_E)

@@ -34,7 +34,7 @@ Supuestos de mundo, ya confirmados por la conciliación del guion:
 
 | # | Supuesto | Qué habilita |
 |---|---|---|
-| S1 | **Nico no duerme en la estación.** La casa frente a la plaza es un plano fijo de apertura y no se juega. Cada día cierra cuando Nico sube al auto (el viernes, cuando sale caminando del playón). No hay catre. | El paso de un día al otro sin construir un lugar. La mochila va y viene con él y de 18:00 al cierre está en su armario del depósito. |
+| S1 | **Nico no duerme en la estación.** La casa frente a la plaza se ve en tres planos al inicio y no se juega. Cada día cierra cuando Nico sube al auto (el viernes, cuando sale caminando del playón). No hay catre. | El paso de un día al otro sin construir un lugar. La mochila va y viene con él y de 18:00 al cierre está en su armario del depósito. |
 | S2 | Nico llegó en **un auto propio**, estacionado al costado del depósito desde el martes. El baúl no se muestra hasta el cierre del miércoles. | Trajo el cuerpo; la pala; las cubiertas tajeadas del viernes; en HUIR se va en el auto de Julián porque el suyo no anda. |
 | S3 | **Doña Irma vive cruzando la ruta, en la casa que ya existe** (`caserio.gd`). No hay casa nueva al borde del fondo. | Cero mundo nuevo. Chiquito, atado enfrente, ladra hacia la banquina donde está el auto gris. |
 | S4 | El sábado **no hay tormenta eléctrica**: niebla en el bajo y destellos de cielo pintados por el sombreador `CIELO`, sin `Light3D`, sin sombras y sin efecto en la detección. | Ninguna combinación de luces nueva por el cielo (§4). |
@@ -91,10 +91,10 @@ El almanaque ya coincide: el juego corre el 14/11/06 (hud.gd L210, libreta.gd L4
 
 | Id | Día | Hora | Hasta | Luz | Sonido | Caja | Qué pasa | Pasos |
 |---|---|---|---|---|---|---|---|---|
-| `mar_surtidor` | mar | 18:00 | 18:40 | `tarde` | calmo | sergio | Plano de la casa. Chiquito y la mochila. Sergio enseña el surtidor. | `llegada`, `armario`, `cargar` |
-| `mar_caja` | mar | 18:40 | 19:45 | `atardecer` | calmo | sergio | La caja y el vuelto. Sergio pide el número: el Nokio se prende. | `cobrar`, `vuelto`, `parabrisas`, `numero` |
-| `mar_tormenta` | mar | 19:45 | 21:15 | `tormenta` | inquieto | sergio | La lista de la tormenta, el parpadeo de luz, el mate. | `lista`, `parpadeo`, `mate` |
-| `mar_ventanilla` | mar | 21:15 | 22:50 | `noche` | calmo | nico | La ventanilla nocturna. Sergio se va. Llama la madre: decisión `madre`. | `bandeja`, `sergio_se_va`, `madre` |
+| `mar_surtidor` | mar | 18:00 | 18:40 | `tarde` | calmo | sergio | Sergio recibe a Nico y llega Aníbal. | `llegada`, `cargar` |
+| `mar_caja` | mar | 18:40 | 19:45 | `atardecer` | calmo | sergio | Aníbal paga en el mostrador. | `cobrar` |
+| `mar_tormenta` | mar | 19:45 | 22:00 | `tormenta` | inquieto | sergio | Sergio se despide. Nico prende el teléfono. | `sergio_se_va` |
+| `mar_ventanilla` | mar | 22:00 | 22:50 | `noche` | calmo | nico | Llama la madre. | `madre` |
 | `mar_fijo` | mar | 22:50 | 23:40 | `noche_cerrada` | inquieto | nico | Suena el fijo. «¿Hola?». Cortan. Cierre. | `suena`, `cerrar` |
 | `mie_turno` | mie | 18:00 | 19:40 | `tarde` | calmo | sergio | SMS de la madre sobre Julián. Mate: decisión `sergio`. | `sms`, `tareas`, `mate` |
 | `mie_perro` | mie | 19:40 | 20:30 | `noche` | inquieto | sergio | La misión: huellas, paredón, huella vieja, tala, claro, la figura, los pasos, la corrida. | `irma`, `tranquera`, `huellas`, `paredon`, `huella_vieja`, `tala`, `claro`, `figura`, `pasos`, `luces` |
@@ -116,7 +116,7 @@ El almanaque ya coincide: el juego corre el 14/11/06 (hud.gd L210, libreta.gd L4
 | `sab_tajamar` | sab | 21:39 | 21:42 | `apagon` | tenso | nadie | Arena D (sistémica). La captura. | `arena`, `captura` |
 | `sab_final` | sab | 21:42 | 21:50 | `apagon` | tenso | nadie | La elección y el epílogo. **Único tramo con `espera`.** | `eleccion`, `entrega`, `huida`, `epilogo` |
 
-Son **24 tramos** (uno más que las 23 etapas que barre hoy la medición: el presupuesto por etapa no cambia de escala). Duración objetivo: martes 18 a 20 min, miércoles 18 a 20, jueves 16 a 18, viernes 14 a 16, sábado 14. Entre 80 y 90 minutos.
+Son **24 tramos** (uno más que las 23 etapas que barre hoy la medición: el presupuesto por etapa no cambia de escala). Duración objetivo: martes 3 a 7 min, miércoles 18 a 20, jueves 16 a 18, viernes 14 a 16, sábado 14.
 
 En el reloj de la persecución las horas del sábado son nominales: adentro de una arena manda el tiempo de la arena, no el reloj del tramo.
 
@@ -298,7 +298,7 @@ El aviso de contenido tampoco puede quedar en lo viejo: `calibrar()` sólo apare
 ```gdscript
 ## [tramo, paso, rótulo, sitio]
 const ESCENAS := [
-	["mar_surtidor", "sergio", "Mar · Sergio", "Sergio"],
+	["mar_surtidor", "llegada", "Mar · Primer turno", "Auto"],
 	["mie_perro", "claro", "Mié · El claro", "Claro"],
 	["sab_sendero", "arena", "Sáb · Sendero", "Boca"],
 	...
@@ -389,7 +389,7 @@ Las pruebas de cada sistema nuevo están en §3 y en la tabla de paquetes (§5).
 | `charlas.gd` (121) | `_nota()` (L30-90). | `agregar`, `anotar`, `lista`, `gente`. La tabla nueva sale del guion. |
 | `libreta.gd` (536) | `apuntes()` (L207-283), `_minutos_turno()` (L286-288), la fecha fija (L443). | El objeto: atril, pestañas, paginado, tachado. |
 | `inquietud.gd` (1.233) | El planificador (`ETAPAS` L36, el corte de L301-306) y los comentarios de Nico que explican (`decir` L1137). | Los eventos como funciones públicas que llama el día: la F-100 (base del auto lento), la sombra del vidrio, el ripio. `_a_la_vista()` (L608) pasa a `a_la_vista()`. |
-| `hogar.gd` (394) | Las notas y los objetos de la trama (bolso, carta documento, tele con la cancha). | La casa como decorado cerrado: se ve en el plano fijo de apertura del martes (S1) y la puerta no abre. |
+| `hogar.gd` (394) | Las notas y los objetos de la trama (bolso, carta documento, tele con la cancha). | La casa como decorado cerrado: se ve en los tres planos de apertura del martes (S1) y la puerta no abre. |
 | `laguna.gd` (1.157) | `TEXTOS` (L51-80) y el hallazgo de la llave (`RAROS` L37). | La laguna queda **cerrada con la tranquera**, fuera de la campaña (D8). El sombreador del agua y la neblina (`_niebla_mat` L268) los reusa `tajamar.gd`. |
 | `afueras.gd` | `CLIMAX` y `climax()` (L65, L2337, L2352-2375); `TEXTOS`/`HALLAZGOS` de la trama (L17-63). | Todo lo demás. `climax()` se borra y nace `cerco()` (§3.9). Ojo: hoy `climax()` no encierra a nadie (`forzar_climax` no lo fija nadie y `CLIMAX` son etapas heredadas que ya no ocurren): `cerco()` parte de código sin ejercitar y por eso nace con su prueba. |
 | `turno.gd` | Las ramas por fase y por cinta (L710-732, L930-935), `mundo.tablero.sergio_habia_marcado` (L1084). | El montaje. |
@@ -1118,7 +1118,7 @@ Cada beat del guion que pide algo que hoy no existe tiene dueño. Lo que no tien
 
 | Día | Beat | Paquete | Archivo |
 |---|---|---|---|
-| Mar | Plano fijo de la casa de los abuelos | `martes` | `desvio_entrada.gd`, `hogar.gd` (sólo lectura) |
+| Mar | Tres planos de la casa de los abuelos | `martes` | `desvio_entrada.gd`, `hogar.gd` (sólo lectura) |
 | Mar | Chiquito pegado a la mochila; echado en la puerta de servicio | `fondo` (`perro.pegado`) / `martes` | `perro.gd`, `dia_martes.gd` |
 | Mar | Armario con la cinta RUBÉN; la mochila va y viene | `estacion` | `cosas_nico.gd`, `interior.gd` |
 | Mar | Enseñar surtidor, caja, vuelto, ventanilla | `martes` | `dia_martes.gd` sobre `desvio_cobro.gd` y `mostrador.gd` |
@@ -1234,7 +1234,7 @@ Los cinco días van en paralelo. Cada uno es dueño de su `dia_<día>.gd`, su se
 
 | Paquete | Depende de | Aceptación (medible) | Entrega |
 |---|---|---|---|
-| **`martes`** | `nokio`, `estacion`, `luz`, `fondo` (perro), `elenco` | Plano de la casa; surtidor, caja y ventanilla enseñados con Sergio y jugables por quien no sabe; **ningún baúl**; las tres salidas de `madre` y la omisión; el fijo suena y corta; el cierre arma el relato con lo hecho; de 18 a 20 min en el recorrido directo. | `prueba_martes`, `medicion/recorrido_martes.gd` |
+| **`martes`** | `nokio`, `estacion`, `luz`, `fondo` (perro), `elenco` | Plano de la casa; un cliente, cobro en caja y despedida de Sergio; **ningún baúl**; las tres salidas de `madre` y la omisión; el fijo suena y corta; el cierre arma el relato con lo hecho; de 18 a 20 min en el recorrido directo. | `prueba_martes`, `medicion/recorrido_martes.gd` |
 | **`miercoles`** | `fondo`, `elenco`, `sigilo` (linterna), `nokio`, `estacion` | La misión entera, con el paredón; el perdido recibe pista a los 100 s y el perro lo guía a los 360; la figura y los pasos a más de 60 s y en lugares distintos; la clienta con el baño con llave y sin tocar nada del mundo; las cuatro salidas de `tapar`; `sergio` con sus cuatro salidas. | `prueba_miercoles` (con Julián ya ubicado antes de la aparición), `recorrido_miercoles.gd` |
 | **`jueves`** | `luz`, `sigilo` (linterna), `estacion`, `fondo`, `nokio`, `elenco` | Corte, borrador, pilas, casilla y generador con sus empujones al Nokio; los tres resultados de `noticia` con el contador atado a la vista; la alarma, el paredón y las tres salidas de `celular_cami`; el pilar en el cierre. | `prueba_jueves`, `recorrido_jueves.gd` |
 | **`viernes`** | `nokio`, `elenco`, `estacion`, `luz`, `fondo` (perro atado) | «Fui yo.» tachada; sobre, cubiertas por la Cámara 2 y volante con su rastro; Camila empapada sólo sin testigos, y el tubo por `corriente`; el Nokio sube solo; las tres salidas de `mensajes_cami`, con el corte en el 6/11; la casilla una sola vez. | `prueba_viernes`, `recorrido_viernes.gd` |

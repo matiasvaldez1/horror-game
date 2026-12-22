@@ -10,9 +10,14 @@ const VERDE := "#2d514d"
 const GOMA := "#191b20"
 const MADERA := "#6b5038"
 const ALTO := 2.4
-const ANCHO := 2.2
-const EJE := -1.84
+## El vano de la persiana, del ancho de un auto con aire a los costados: da al acceso pintado del playón
+## (playa.gd ACCESO_TALLER).
+const ANCHO := 2.9
+const EJE := -1.55
+const BATEA := Vector3(.04, 0, .95)
 const FRENTE := -2.5
+## El cartón de Tito, en el paño que queda entre el vano y la ventana.
+const CARTON := .48
 const MEDIA := .92
 var j
 var g
@@ -89,7 +94,7 @@ func _galpon():
 	for z in [-1.5, .0, 1.5]:
 		g.box(self, Vector3(0, 3.0, z), Vector3(6.46, .18, .1), HIERRO)
 	# Frente: un paño ciego, la ventana que da al descanso, otro paño y el vano de la persiana.
-	for datos in [[2.97, .66], [.17, 1.82], [-3.12, .36]]:
+	for datos in [[2.97, .66], [.49, 1.18], [-3.15, .3]]:
 		g.box(self, Vector3(datos[0], 1.56, FRENTE), Vector3(datos[1], 3.12, .14), VERDE, true)
 	g.box(self, Vector3(1.86, .59, FRENTE), Vector3(1.56, 1.18, .14), VERDE, true)
 	g.box(self, Vector3(0, 2.76, FRENTE), Vector3(6.65, .72, .15), HIERRO, true)
@@ -108,19 +113,20 @@ func _galpon():
 	g.letrero(self, "gomeria_frente", Vector3(0, 2.78, -2.64), PI)
 	g.letrero(self, "gomeria_costado", Vector3(3.376, 1.99, 0), PI / 2)
 	# El cartón de Tito, colgado de un clavo con alambre.
-	g.box(self, Vector3(.23, 1.64, -2.574), Vector3(1.12, .5, .008), "#7a5c3a")
-	g.letrero(self, "gomeria_cerrado", Vector3(.23, 1.64, -2.581), PI)
-	g.box(self, Vector3(.23, 2.05, -2.58), Vector3(.02, .02, .02), HIERRO)
+	g.box(self, Vector3(CARTON, 1.64, -2.574), Vector3(1.12, .5, .008), "#7a5c3a")
+	g.letrero(self, "gomeria_cerrado", Vector3(CARTON, 1.64, -2.581), PI)
+	g.box(self, Vector3(CARTON, 2.05, -2.58), Vector3(.02, .02, .02), HIERRO)
 	for s in [-1, 1]:
 		var alambre: MeshInstance3D = g.box(
-			self, Vector3(.23 + s * .2575, 1.95, -2.586), Vector3(.005, .55, .005), "#9a988e"
+			self, Vector3(CARTON + s * .2575, 1.95, -2.586), Vector3(.005, .55, .005), "#9a988e"
 		)
 		alambre.rotation.z = s * 1.2
-	for x in [EJE, 1.5]:
+	# El del lado del shop va casi en la esquina y alcanza más: es lo que alumbra la vuelta al local de noche.
+	for x in [EJE, 2.4]:
 		g.box(self, Vector3(x, 3.33, -2.86), Vector3(.04, .05, .5), HIERRO)
 		g.box(self, Vector3(x, 3.27, -3.1), Vector3(.4, .1, .17), HIERRO)
 		g.box(self, Vector3(x, 3.212, -3.1), Vector3(.34, .02, .13), "#ffd7a0", false, 1.35)
-		g.light(self, Vector3(x, 2.98, -3.18), "#ffd096", 1.1, 3.4)
+		g.light(self, Vector3(x, 2.98, -3.18), "#ffd096", 1.1 if x == EJE else 1.3, 3.4 if x == EJE else 5.4)
 
 
 func _persiana():
@@ -135,7 +141,7 @@ func _persiana():
 	# Guías laterales, cajón del rollo y la cadena del lado de adentro.
 	for x in [EJE - ANCHO * .5 - .02, EJE + ANCHO * .5 + .02]:
 		g.box(self, Vector3(x, ALTO * .5, FRENTE), Vector3(.05, ALTO, .12), HIERRO)
-	g.box(self, Vector3(EJE, 2.58, -2.33), Vector3(2.36, .34, .3), HIERRO)
+	g.box(self, Vector3(EJE, 2.58, -2.33), Vector3(ANCHO + .1, .34, .3), HIERRO)
 	g.box(self, Vector3(-3.07, 2.4, -2.3), Vector3(.06, .04, .06), HIERRO)
 	_cadena = g.box(self, Vector3(-3.07, 1.82, -2.3), Vector3(.022, 1.1, .022), "#b3ac8b")
 	g.box(self, Vector3(EJE, ALTO + .01, FRENTE), Vector3(ANCHO + .1, .02, .16), HIERRO)
@@ -148,7 +154,7 @@ func _ajustar_uso():
 	# Arriba solo queda la cadena. Nada intercepta el rayo al cruzar.
 	var forma: BoxShape3D = _accion.get_child(0).shape
 	if abierta:
-		_accion.position = Vector3(-3.04, 1.6, -2.3)
+		_accion.position = Vector3(-3.09, 1.6, -2.3)
 		forma.size = Vector3(.3, 1.3, .36)
 	else:
 		_accion.position = Vector3(EJE, 1.2, FRENTE)
@@ -240,12 +246,12 @@ func _banco():
 	for x in [2.35, 2.58]:
 		g.box(self, Vector3(x, 1.075, 1.9), Vector3(.05, .01, .32), HIERRO).rotation.y = .4
 	# Batea con agua turbia para buscar la pinchadura.
-	g.cyl(self, Vector3(-.35, .21, .95), .36, .42, "#4b5257", 12)
-	var agua: MeshInstance3D = g.cyl(self, Vector3(-.35, .37, .95), .33, .01, "#1d2a2c", 12)
+	g.cyl(self, BATEA + Vector3.UP * .21, .36, .42, "#4b5257", 12)
+	var agua: MeshInstance3D = g.cyl(self, BATEA + Vector3.UP * .37, .33, .01, "#1d2a2c", 12)
 	agua.material_override = g.material("#22343a")
 	var batea := StaticBody3D.new()
 	add_child(batea)
-	batea.position = Vector3(-.35, .21, .95)
+	batea.position = BATEA + Vector3.UP * .21
 	g.shape(batea, Vector3(.66, .42, .66))
 	# Gato carrito bajo el banco, con la palanca hacia afuera.
 	g.box(self, Vector3(2.55, .09, 1.2), Vector3(.3, .14, .62), ROJO)
@@ -309,15 +315,17 @@ func _escritorio():
 
 
 func _balanceadora():
-	var base := Vector3(-2.6, 0, .45)
+	# De espaldas al cartel de cerrado, del lado del compresor. Dejar libre el carril.
+	var base := Vector3(.51, 0, -1.88)
 	g.box(self, base + Vector3.UP * .49, Vector3(.98, .98, .93), ROJO, true)
 	g.box(self, base + Vector3(0, .985, 0), Vector3(1.02, .03, .97), "#7a2f20")
-	g.box(self, base + Vector3(0, 1.48, .29), Vector3(.71, .96, .32), HIERRO)
-	g.box(self, base + Vector3(0, 1.86, .08), Vector3(.98, .36, .3), VERDE)
-	g.letrero(self, "gomeria_balansur", base + Vector3(0, 1.86, -.074), PI)
-	g.cyl(self, base + Vector3(0, 1.25, -.03), .05, .34, "#99978c", 8).rotation.x = PI / 2
+	g.box(self, base + Vector3(0, 1.48, -.29), Vector3(.71, .96, .32), HIERRO)
+	g.box(self, base + Vector3(0, 1.86, -.08), Vector3(.98, .36, .3), VERDE)
+	g.letrero(self, "gomeria_balansur", base + Vector3(0, 1.86, .074), 0.0)
+	g.cyl(self, base + Vector3(0, 1.25, .03), .05, .34, "#99978c", 8).rotation.x = PI / 2
 	add_child(_rueda)
-	_rueda.position = base + Vector3(0, 1.25, -.3)
+	_rueda.position = base + Vector3(0, 1.25, .3)
+	_rueda.rotation.y = PI
 	var rueda := MeshInstance3D.new()
 	rueda.mesh = _aro()
 	rueda.material_override = g.material(GOMA)
@@ -413,7 +421,7 @@ func _piso():
 			int(datos[1] * 10),
 			datos[1] * 5.0
 		)
-	for x in [-.9, -2.78]:
+	for x in [EJE - .94, EJE + .94]:
 		g.box(self, Vector3(x, .006, -.9), Vector3(.05, .002, 3.0), "#bb9541")
 
 

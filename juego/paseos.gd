@@ -17,6 +17,7 @@ extends Node3D
 ## queda como lo dejó el relieve.
 const Copy = preload("res://copy.gd")
 const Relieve = preload("res://relieve.gd")
+const POSTE_VUELTA := Vector2(-79.4, -9.9)
 const Datos = preload("res://paseos_datos.gd")
 ## Los que cuentan, en el orden en que se suelen encontrar.
 ## Los minutos, desde el martes a las 00:00, en que empieza el sábado.
@@ -333,7 +334,17 @@ func _carteles() -> void:
 		af._p(arriba + giro * Vector3(.176, .15, .06), Vector3(.012, .12, .085), "#2a1f17", giro)
 		_zona("nido", arriba + Vector3.UP * .05, Vector3(.6, .7, .6), TEXTOS.nido[0])
 	# En la vega, donde arranca la vuelta: para el que bajó y no sabe por dónde se vuelve.
-	_poste_cartel("cartel de la vega", -79.4, -9.9, 1.15, [[Copy.t("paseos.cartel.estacion"), 1.0, .9, PI + .25, 1.0]])
+	# La punta apunta al siguiente tramo pisado. La leyenda se lee también desde el vado.
+	var rumbo := POSTE_VUELTA.direction_to(Vector2(Relieve.VUELTA[1].x, Relieve.VUELTA[1].y))
+	var giro_vuelta := -rumbo.angle()
+	var texto := Copy.t("paseos.cartel.estacion")
+	_poste_cartel(
+		"cartel de la vega",
+		POSTE_VUELTA.x,
+		POSTE_VUELTA.y,
+		1.15,
+		[[texto, 1.0, .96, giro_vuelta, 1.0], [texto, 1.0, .96, giro_vuelta + PI, -1.0]]
+	)
 
 
 # --- Las huellas ---
@@ -350,9 +361,9 @@ func _huellas() -> void:
 		[Relieve.ORILLA, .5],
 		[Relieve.A_LA_PLAYITA, .46],
 		[Relieve.AL_RINCON, .42],
-		[Relieve.VUELTA, .44],
+		[Relieve.VUELTA, .6],
 	]:
-		_cinta(st, fila[0], fila[1], fila[0] == Relieve.VUELTA)
+		_cinta(st, fila[0], fila[1])
 	cinta = MeshInstance3D.new()
 	cinta.name = "huella_paseos"
 	cinta.mesh = st.commit()
@@ -400,8 +411,8 @@ func _normal(x: float, z: float) -> Vector3:
 
 
 ## La cinta de una huella: tierra pisada en el medio, pasto pisado a los costados y, en el borde, el tono
-## del terreno, para que no se note dónde termina. `floja` es la que se usa menos: más pasto que tierra.
-func _cinta(st: SurfaceTool, nodos: Array, medio: float, floja: bool) -> void:
+## del terreno, para que no se note dónde termina.
+func _cinta(st: SurfaceTool, nodos: Array, medio: float) -> void:
 	var linea := _linea(nodos, .6)
 	var antes := []
 	for i in linea.size():
@@ -418,11 +429,8 @@ func _cinta(st: SurfaceTool, nodos: Array, medio: float, floja: bool) -> void:
 			var n := _normal(q.x, q.y)
 			var tono: Color = r._tinte(q.x, q.y, n.y, true)
 			if absf(paso) < 1.5:
-				var medio_tono := TIERRA.lerp(PISADO, .55) if floja else TIERRA
-				var borde_tono := PISADO if floja else PISADO.lerp(TIERRA, .3)
-				tono = (
-					(medio_tono if absf(paso) < .5 else borde_tono) * (.94 + .09 * Relieve.ondas(q.x * 6.1, q.y * 6.1))
-				)
+				var borde_tono := PISADO.lerp(TIERRA, .3)
+				tono = ((TIERRA if absf(paso) < .5 else borde_tono) * (.94 + .09 * Relieve.ondas(q.x * 6.1, q.y * 6.1)))
 				tono.a = 1.0
 			fila.append([Vector3(q.x, r.suelo(q.x, q.y) - Relieve.HUNDIDO + ALZA, q.y), tono, n])
 		if not antes.is_empty():

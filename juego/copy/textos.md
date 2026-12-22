@@ -41,9 +41,7 @@ Los textos del guion (docs/diseno/CINCO-DIAS.md) no se vuelcan de una vez: cada 
 
 ## Martes
 
-> Sección del paquete «martes». Prefijos: `prologo.*` (el relato de apertura), `martes.*`. Cada clave entra junto con su uso en el código.
-> Lo que tiene que quedar: la estación es un buen lugar, Sergio es un buen tipo, el trabajo se entiende, la madre lo quiere y él la esquiva. Lo único raro es chico: un perro que no se le despega de la mochila y un teléfono que corta. Nada del martes apunta a lo que trajo: ni el auto por atrás, ni herramientas, ni preguntas.
-> Los objetivos (`martes.obj.*`) son indicaciones, no la voz de Nico: van en imperativo y nombran el lugar. Los empujones (`martes.empuja.*`) los dice alguien del mundo cuando el paso se demora; lo que se resuelve solo (`martes.resuelve.*`) cuesta una línea.
+> Primer turno. Un cliente, la despedida de Sergio y dos llamadas.
 
 ### Lo que Nico contesta cuando no hay nada que decir
 
@@ -63,415 +61,146 @@ Martes 14 de noviembre de 2006
 
 `prologo.relato_nico`
 > Texto a máquina antes del martes. Nico habla desde después, y no miente.
-Llegué a El Tala un viernes, cuando amanecía. Había manejado toda la noche.
+El viernes volví a El Tala. Me instalé en la casa de mis abuelos, frente a la plaza.
 
-De chico venía los veranos. Mis abuelos tenían la casa frente a la plaza. Atrás de la estación había un monte y, pasando el monte, el tajamar.
-
-El martes empecé a trabajar. Tenía treinta años.
-
-Tenía el celular apagado desde el jueves.
-
-De lo otro, ahora no.
+El martes empecé a trabajar en la estación de Sergio. Todavía tenía el celular apagado.
 
 ### 17:50 · La casa de los abuelos
 
-> Plano fijo, no jugable, después del prólogo. Dos textos sobre el plano.
+> Tres planos después del prólogo. El teléfono queda apagado.
 
 `martes.casa_cama`
 No desarmé el bolso. Tampoco armé la cama.
 
 `martes.casa_mochila`
-> No dice de quién es. Vuelve a decirlo a la noche, si quiere subir al auto sin ella.
+> La mochila queda en primer plano antes del corte al auto.
 Acá no la dejo.
 
-### 18:00 · Llegada
+### 18:00 · Primer turno
 
 `martes.obj.llegada`
-Entrá al shop. Sergio te espera.
+Hablá con Sergio en la caja
 
 `martes.obj.llegada_detalle`
-La puerta del shop es la de vidrio, del lado de la ruta. Sergio está en la caja.
+Entrá por la puerta de vidrio. Sergio está en el mostrador.
 
-`martes.irma_perro`
-> Doña Irma. Tonada apenas. Primer encuentro.
-¡Chiquito! Dejalo tranquilo al muchacho, che.
+`martes.sergio_inicio`
+¿Cómo andás, Nico? Hoy hacés playa y caja. Cuando termines de cargar, cobrás acá adentro.
 
-`martes.irma_reconoce`
-Vos sos el nieto de la Chola. El Nicolás.
-Viniste en el verano con una chica, ¿no? Tan dada, ella.
-¿Y no vino?
-
-`martes.irma_op_cortamos`
-Cortamos.
-
-`martes.irma_op_perro`
-¿El perro es suyo, doña?
-
-`martes.irma_resp_cortamos`
-Ay. Qué lástima.
-Le caía bien al Chiquito, y mirá que a este no le cae bien nadie.
-
-`martes.irma_resp_perro`
-Mío, mío… Come acá y duerme acá. Es de él mismo.
-Y no le hace caso a nadie, te aviso.
-
-`martes.sergio_perro`
-> Sergio, desde la caja, mirando al perro que quedó del otro lado del vidrio, pegado a la mochila.
-Mirá vos. Le gustó la mochila.
-Vení, que te muestro.
-
-### 18:10 · El armario
-
-`martes.obj.armario`
-Dejá la mochila en tu armario, en el depósito.
-
-`martes.obj.armario_detalle`
-El depósito está pasando la caja, por la puerta de madera. Tu armario es el tercero, el de la cinta.
-
-`martes.accion.mochila_guardar`
-Guardar la mochila
-
-`martes.sergio_armario`
-> Le da la chomba y señala el depósito.
-Este es tuyo. Era del Rubén, que se fue a Río Cuarto.
-La llave del depósito, en el gancho de atrás de la caja. Siempre en el gancho. Si no está en el gancho, la perdimos.
-
-`martes.sergio_mochila`
-> Nico mete la mochila en el armario. Sergio, desde la puerta del depósito.
-¿Eso es todo lo que trajiste?
-
-`martes.nico_mochila`
-Es… sí. Eso.
-
-`martes.empuja.armario`
-> Sergio, si Nico no va.
-El armario, Nico. El de la cinta, en el depósito.
-
-`martes.resuelve.armario`
-> Sergio, si Nico no la guardó. La mochila sigue al hombro todo el turno, y el perro con ella.
-Dejala para después. Vení, que hay gente.
-
-### 18:20 · El surtidor
-
-`martes.obj.cargar`
-Atendé a Aníbal en el surtidor 2.
-
-`martes.obj.cargar_detalle`
-En el surtidor 2: descolgá el pico, cargá veinte pesos de gasoil y colgalo.
-
-`martes.obj.gatillo`
-Cargá veinte pesos de gasoil y soltá el gatillo.
-
-`martes.obj.colgar`
-Colgá el pico.
+### El primer cliente
 
 `martes.nombre.anibal`
 Aníbal
 
-`martes.sergio_surtidor`
-Pico, gatillo, mirás los números y no el pico. Cuando llega a veinte soltás.
-Si te pasás, la diferencia la ponés vos. Así se aprende, ¿vistes?
-
-`martes.anibal_saluda`
-> Aníbal, el verdulero. No sabe nada.
-¿Vos sos el nuevo? Poneme veinte de gasoil, que con esto llego a Sampacho y vuelvo.
-
-`martes.accion.descolgar`
-Descolgar el pico
-
-`martes.accion.gatillo`
-Apretar el gatillo
-
-`martes.accion.soltar`
-Soltar el gatillo
-
-`martes.accion.colgar`
-Colgar el pico
-
-`martes.nico_pasado`
-> Nico, si soltó tarde.
-Me pasé. La diferencia la ponía yo.
-
-`martes.empuja.cargar`
-> Aníbal descuelga el pico él.
-Dejá, pibe, el pico lo descuelgo yo. Vos apretá.
-
-`martes.resuelve.cargar`
-> Aníbal, si Nico no cargó.
-Dejá, cargo yo. Cobrame veinte.
-
-### 18:40 · La caja
-
-`martes.obj.cobrar`
-Cobrale a Aníbal: marcá veinte en la caja.
-
-`martes.obj.cobrar_detalle`
-Llevá el billete de Aníbal a la caja, marcá los veinte y guardalo en el cajón.
-
-`martes.obj.vuelto`
-Sacá el vuelto del cajón y llevaselo a Aníbal.
-
-`martes.obj.vuelto_detalle`
-Son treinta de vuelto: sacalos del cajón de la caja y llevaselos a Aníbal, que espera en el surtidor.
-
-`martes.anibal_paga`
-> Le da un billete de cincuenta.
-Cobrate de acá. No tengo más chico.
-
-`martes.sergio_caja`
-Marcás, cobrás, cerrás el cajón. Nunca dejés el cajón abierto con gente adentro.
-Y anotá todo. Aunque no carguen.
-
-`martes.sergio_padre`
-> Mientras Nico cuenta el vuelto. La única vez que Sergio habla del padre hasta el viernes.
-Tu viejo me fió tres meses de gasoil en el ochenta y nueve. Sin firmar nada.
-Por eso estás acá. Para que sepas.
-
-`martes.accion.dar_vuelto`
-Darle el vuelto
-
-`martes.anibal_chau`
-Gracias, pibe. Aguantalo al Sergio.
-
-`martes.empuja.cobrar`
-> Sergio.
-Marcá veinte y guardá el de cincuenta en el cajón.
-
-`martes.empuja.vuelto`
-> Sergio dicta el vuelto.
-Veinte de cincuenta, treinta. Tres de diez, del cajón.
-
-`martes.resuelve.cobrar`
-> Sergio cobra él.
-Correte. Mirá cómo se hace.
-
-`martes.resuelve.vuelto`
-> Sergio.
-El vuelto se lo alcanzo yo.
-
-### 18:55 · El parabrisas (si quiere)
-
-`martes.obj.parabrisas`
-Don Oscar pide el parabrisas. Si querés.
-
-`martes.obj.parabrisas_detalle`
-El balde con el secador está al lado del surtidor 2. El vidrio es opcional.
-
 `martes.nombre.oscar`
 Don Oscar
 
-`martes.oscar_vidrio`
-> Don Oscar, súper. Ya cargó.
-Buenas. ¿Me le pasás el secador al vidrio? Vengo comiendo bichos desde Achiras.
+`martes.obj.llega_anibal`
+Esperá en el surtidor 2
 
-`martes.oscar_gracias`
-Así da gusto. Gracias, pibe.
+`martes.obj.atender`
+Atendé el surtidor 2
 
-`martes.sergio_vidrio`
-> Si no lo hace.
-El vidrio otro día.
+`martes.obj.cargar`
+Cargá $20 de súper
 
-### 19:10 · El número
+`martes.obj.cargar_detalle`
+Usá el surtidor 2, al lado de la camioneta.
 
-`martes.obj.numero`
-Hablá con Sergio en la caja.
+`martes.anibal_saluda`
+Buenas. ¿Me cargás veinte de súper?
 
-`martes.obj.numero_detalle`
-Sergio te llama desde la caja.
+`martes.accion.cargar`
+Cargar $20 de súper
 
-`martes.obj.prender`
-Prendé el celular: [{tecla_celular}].
+`martes.obj.cargando`
+Cargando súper…
 
-`martes.sergio_celular`
-> 19:10. Si el Nokio sigue apagado.
-Dame tu número, por si tengo que avisarte algo.
-…¿Apagado? Prendelo, haceme el favor. Acá el teléfono se atiende.
+### 18:40 · La caja
 
-`martes.sergio_numero`
-> 19:10. Si Nico ya lo había prendido.
-Dame tu número, por si tengo que avisarte algo.
+`martes.obj.a_caja`
+Volvé a la caja
 
-`martes.nico_numero`
-Anotá.
+`martes.obj.cobrar`
+Cobrá $20 en la caja
 
-`martes.sergio_celular_suena`
-> Después de los timbres.
-Epa. Te extrañan.
+`martes.obj.cobrar_detalle`
+Usá la caja para cobrar y dar el vuelto.
 
-`martes.empuja.numero`
-> Sergio insiste.
-Dale, Nico. Prendelo.
+`martes.anibal_paga`
+Tengo cincuenta. ¿Tenés cambio?
 
-`martes.resuelve.numero`
-> Nico, cuando ya no le queda otra.
-Lo prendí.
+`martes.accion.cobrar`
+Cobrar $20 y dar $30 de vuelto
 
-### 19:45 · La tormenta
+`martes.obj.cobrado`
+Cobro listo
 
-`martes.obj.lista`
-Se viene el agua. Leé la lista de Sergio, junto a la caja.
+`martes.anibal_chau`
+Gracias. Hasta luego.
 
-`martes.obj.lista_detalle`
-Entrá el cartel de la vereda, poné el balde bajo la gotera del baño y atá la lona de la leña, atrás del depósito.
-
-`martes.tele_pronostico`
-> La tele del shop (14 pulgadas, sobre las heladeras). Placa del canal de Río Cuarto.
-ALERTA POR TORMENTAS FUERTES PARA EL SUR DE CÓRDOBA
-
-`martes.empuja.lista`
-> Sergio hace un renglón él, rezongando.
-Dejá, dejá. Eso lo hago yo, que se larga.
-
-`martes.obj.parpadeo`
-Volvé al shop.
-
-`martes.obj.parpadeo_detalle`
-Volvé al shop. Sergio está en la caja.
-
-`martes.sergio_luz`
-Tranquilo, vuelve sola. Cuando no vuelve, hay un generador en la casilla de atrás.
-La linterna grande está en el cajón de abajo de la caja. Las pilas, a veces.
-
-`martes.sergio_se_queda`
-Con esta agua no cruzo ni en pedo. Y vos tampoco te vas a ir.
-Poné la pava.
-
-`martes.obj.mate`
-Poné la pava en el anafe, atrás del mostrador.
-
-`martes.obj.mate_detalle`
-El anafe está atrás del mostrador. Poné la pava y cebá un mate. A Sergio se le puede dar charla.
-
-`martes.mate_sergio`
-> Charla opcional mientras llueve. Ninguna pregunta personal: eso es mañana.
-Qué manera de llover. Hasta que pare no hay nada que hacer.
-
-`martes.mate_op_tajamar`
-¿El tajamar sigue estando?
-
-`martes.mate_op_monte`
-¿Y el monte de atrás?
-
-`martes.mate_op_nada`
-Nada. Está bien así.
-
-`martes.mate_resp_tajamar`
-Sigue. En el verano se llena de gurises. Ahora está bajo, se ve el barro.
-
-`martes.mate_resp_monte`
-Igual que siempre. De ahí sacábamos leña con tu abuelo.
-
-`martes.empuja.mate`
-> Sergio.
-Traé, que cebo yo.
-
-### 21:15 · Ventanilla nocturna
-
-`martes.obj.bandeja`
-Atendé al camionero por la ventanilla.
-
-`martes.obj.bandeja_detalle`
-Lo que pide va en la bandeja de la ventanilla: los Derbi están en la cigarrera y la Cola-Coca, en la heladera. La plata se marca en la caja y va al cajón.
-
-`martes.sergio_ventanilla`
-Desde las diez, puerta cerrada y todo por acá. Bandeja para afuera, plata para adentro, bandeja para afuera.
-No le abrás a nadie. Al que conozcas tampoco.
-
-`martes.camionero_pide`
-> El camionero, por la ventanilla. Paga con cambio.
-Dos atados de Derbi y una Cola-Coca. ¿Fría tenés?
-
-`martes.accion.pedido`
-Preguntar qué lleva
-
-`martes.camionero_no`
-> Le pusieron otra cosa en la bandeja.
-Eso no. Dos Derbi y una Cola-Coca.
-
-`martes.camionero_paga`
-> Deja la plata justa en la bandeja.
-Nueve con sesenta. Está justo.
-
-`martes.camionero_chau`
-Buenas noches, pibe.
-
-`martes.empuja.bandeja`
-> Sergio.
-Dos Derbi de la cigarrera y la Cola-Coca de la heladera. A la bandeja.
-
-`martes.resuelve.bandeja`
-> Sergio lo atiende él.
-Yo lo atiendo. Mirá.
+### 19:45 · Sergio se va
 
 `martes.obj.sergio_se_va`
-Sergio se va.
-
-`martes.obj.sergio_se_va_detalle`
-Sergio se va. Escuchá lo que te deja dicho.
+Despedite de Sergio
 
 `martes.sergio_fijo`
-Si suena el fijo, atendés: «YPN, buenas noches». Son proveedores o es la Marta.
-Me voy, que me mata. Mañana a las seis.
+Me voy, Nico. Dejá el celular prendido por si te llamo. Antes de irte, contá la caja.
 
 ### 22:00 · Llama la madre
 
 > Decisión 1 (`madre`): `medias` (enfrenta), `mentira` o `ignoro` (evaden). Suena veinte segundos. La pregunta de ella nace de un llamado de anoche, que no nombra. Si no atiende, a las 22:04 entra `sms.mama_martes` con las mismas dos respuestas; si al cierre no contestó, vale ignorar.
 
 `martes.obj.madre`
-Quedaste solo. La ventanilla es tuya.
+Quedate de guardia
 
 `martes.obj.madre_suena`
-Suena tu celular: [{tecla_celular}].
+Atendé el celular [{tecla_celular}]
 
 `martes.mama_atiende`
 > Por teléfono. Voz de la madre: apurada, sin tonada.
-¡Nicolás! Por fin. ¿Vos sabés las veces que te llamé?
-¿Estás bien? ¿Comiste? ¿Sergio cómo te trató?
+Nico, por fin. ¿Estás bien?
 
 `martes.nico_mama_bien`
 Bien, ma. Bien.
 
 `martes.mama_pregunta`
-Decime la verdad, que soy tu madre.
-¿Te fuiste por lo de la plata o por lo de Cami?
+Decime una cosa. ¿Te fuiste por la plata o por Cami?
 
 `martes.mama_op_medias`
 > Verdad a medias. ENFRENTA.
-Por lo de Cami. No quiero hablar.
+Por Cami, ma. Después te cuento.
 
 `martes.mama_op_mentira`
 > Mentira. EVADE.
-Por la plata, ya te dije. Con Cami quedamos bien.
+Por la plata. Con Cami está todo bien.
 
 `martes.mama_op_cortar`
 > Cuenta como ignorar. EVADE.
-Tengo gente, ma. Te llamo.
+Estoy trabajando, ma. Te llamo después.
 
 `martes.mama_resp_medias`
-…Bueno. Bueno, hijo. Las cosas se terminan.
-Es buena chica. Dejala tranquila y que el tiempo acomode.
-Abrigate.
+Bueno, hijo. Cuando quieras, hablamos.
 
 `martes.mama_resp_mentira`
-Ah, bueno. Mejor así. Porque esa chica te quería.
-Cuando hables con ella mandale un beso de mi parte.
+Ah, me quedo tranquila. Mandale un beso.
 
 `martes.nico_mama_corta`
 > Después de la mentira. No promete el beso.
-Tengo que cortar, ma. Hay gente.
+Te dejo, ma.
 
 `martes.mama_resp_cortar`
-Siempre tenés gente. Llamame. No me hagas llamar a mí.
+Bueno. Llamame mañana, ¿sí?
 
 ### 22:50 · El fijo
 
-> Susto real. Sin opciones: Nico dice dos frases y cortan. Si no atiende, suena ocho veces y para; a los noventa segundos vuelve a sonar. Si tampoco atiende, queda para el miércoles. Susto de culpa: ninguno. Es martes.
+> Susto real. Sin opciones: Nico dice dos frases y cortan. Si no atiende, suena ocho veces y para; vuelve a sonar al rato. Si tampoco atiende, queda para el miércoles. Susto de culpa: ninguno. Es martes.
 
 `martes.obj.suena`
-Quedaste solo en el shop.
+Atendé el local
 
 `martes.obj.suena_fijo`
-Suena el fijo, al lado de la caja.
+Atendé el fijo de la caja
 
 `martes.accion.atender_fijo`
 Atender
@@ -497,26 +226,22 @@ Dejó de sonar.
 ### 23:30 · Cierre
 
 `martes.obj.cerrar`
-Cerrá. La lista está pegada junto a la caja.
+Contá la caja
 
 `martes.obj.cerrar_detalle`
-Contá la caja, apagá los tubos, cerrá el baño con llave, poné el candado de servicio y colgá la llave en el gancho.
+Usá la registradora del mostrador para contar la plata.
 
 `martes.obj.irse`
-Sacá la mochila del armario y subí al auto.
+Buscá la mochila en el depósito
 
 `martes.obj.irse_detalle`
-La mochila está en tu armario, en el depósito. El auto, al costado, saliendo por el frente.
+Sacá la mochila de tu armario y volvé al auto.
 
 `martes.obj.auto`
-Subí al auto.
+Subí al auto
 
 `martes.accion.mochila_llevar`
-Colgarse la mochila
-
-`martes.resuelve.cerrar`
-> Nico, si se fue sin terminar la lista.
-Cerré apurado. Mañana lo hago bien.
+Llevar la mochila
 
 ## Miércoles
 
@@ -527,19 +252,39 @@ Cerré apurado. Mañana lo hago bien.
 
 `miercoles.pista.mochila`
 > Lo hace todos los días: no la deja en la casa.
-Guardar la mochila en el armario.
+Guardá la mochila en el armario
 
 `miercoles.nico_julian`
 > Pensamiento al cerrar el teléfono. Es verdad. Desde acá Nico sabe quién lo busca.
 Julián no es amigo mío.
 
+`miercoles.pista.trapear`
+Trapeá el salón
+
+`miercoles.pista.reponer`
+Reponé la heladera
+
+`miercoles.pista.tranquera`
+Salí por la tranquera
+
+`miercoles.pista.huellas`
+Seguí las huellas
+
+`miercoles.pista.bano`
+Revisá el baño
+
+`miercoles.pista.pala`
+Volvé al claro con la pala
+
+`miercoles.pista.sms`
+Leé el mensaje de mamá
+
 `miercoles.pista.tareas`
-Trapear el barro del salón y reponer la heladera.
+Revisá las tareas del turno
 
 `miercoles.sergio_llamaron`
 > Sergio. Sólo si el martes no atendió el fijo.
-Che, a la mañana llamó uno preguntando si acá trabajaba un Nicolás. Le dije que sí, que entrabas a las seis.
-…¿Hice mal?
+Esta mañana preguntaron por vos. Les dije que entrabas a las seis.
 
 `miercoles.op_seguir`
 > Nico no contesta: sigue. La respuesta única de una línea que no pregunta nada.
@@ -548,16 +293,15 @@ Che, a la mañana llamó uno preguntando si acá trabajaba un Nicolás. Le dije 
 ### 18:45 · El mate y la pregunta
 
 `miercoles.pista.mate`
-Sergio ceba mate en el mostrador.
+Hablá con Sergio en la caja
 
 `miercoles.sergio_pregunta`
-> Sergio. Chiste de mostrador, no sentencia. Un solo «pibe».
-Un taller andando en Buenos Aires y te venís a cargar nafta acá.
-¿Y vos de qué te escapás, pibe?
+> Sergio. Le pregunta mientras le alcanza el mate.
+¿Y qué pasó con el taller, Nico? ¿Por qué te viniste?
 
 `miercoles.sergio_op_mujer`
 > Verdad a medias. ENFRENTA.
-De una mujer.
+Me separé.
 
 `miercoles.sergio_op_plata`
 > La mentira que ya le dijo a la madre. EVADE.
@@ -565,19 +309,16 @@ Debo plata.
 
 `miercoles.sergio_op_chiste`
 > Cambia de tema. EVADE.
-Del calor. ¿Está lavado ese mate?
+¿Me convidás uno o es de adorno?
 
 `miercoles.sergio_resp_mujer`
-¡Ja! Como todos.
-…¿La del verano? Linda chica. Le compró un alfajor al perro.
-Bueno. No me meto.
+¿De la chica que vino con vos en el verano? No sabía.
 
 `miercoles.sergio_resp_plata`
-Ah. Algo me dijo tu vieja.
-Mientras no te vengan a cobrar acá, es cosa tuya.
+Algo me contó tu vieja.
 
 `miercoles.sergio_resp_chiste`
-Ja. Tomá, tomá. Lavado está, lo que no sé es desde cuándo.
+Tomá, ya está medio lavado.
 
 `miercoles.sergio_resp_nada`
 > A los 12 s sin elegir. EVADE.
@@ -586,7 +327,7 @@ Era un chiste, che. Qué cara.
 ### 19:40 · El perro
 
 `miercoles.pista.irma`
-Doña Irma está en el salón.
+Hablá con Irma en el salón
 
 `miercoles.irma_pide`
 > Doña Irma, agitada. Sergio está en la caja.
@@ -615,7 +356,7 @@ De chico.
 
 `miercoles.pista.buscar`
 > En la hoja de pendientes. En pantalla, de la misión sólo aparece «Volver a las luces.».
-Buscar a Chiquito en el monte.
+Buscá a Chiquito en el monte
 
 `miercoles.nico_tranquera`
 > A los 100 s sin abrirla.
@@ -662,7 +403,7 @@ Agarrar a Chiquito del collar.
 Dale. Dale, vamos.
 
 `miercoles.pista.sacar`
-Sacar a Chiquito del monte.
+Salí del monte con Chiquito
 
 `miercoles.prompt_quien`
 > Opcional, después de los pasos.
@@ -673,12 +414,12 @@ Preguntar quién anda
 
 `miercoles.objetivo_luces`
 > El único objetivo de la misión que aparece en pantalla.
-Volver a las luces.
+Corré hacia las luces
 
 ### 20:30 · La vuelta
 
 `miercoles.pista.marquesina`
-Doña Irma y Sergio esperan bajo la marquesina.
+Volvé a la marquesina
 
 `miercoles.irma_vuelve`
 ¡Ahí está! Vení para acá, bandido. Mirá cómo estás, embarrado hasta el codo.
@@ -711,7 +452,7 @@ Mañana a las seis. La linterna dejala en el cajón.
 ### 21:40 · El auto de enfrente
 
 `miercoles.pista.ventanilla`
-Atender la ventanilla.
+Atendé la ventanilla
 
 `miercoles.nico_auto`
 > Si lo mira más de 20 s.
@@ -719,8 +460,7 @@ Hace un rato que está ahí.
 
 `miercoles.cacho_auto`
 > Cacho, por la ventanilla, a los 180 s. Dice cosas ciertas que nadie le cree.
-Che, porteño. Ahí enfrente hay uno durmiendo en el auto. Desde la tarde.
-No es de acá. Yo los conozco a todos los que duermen en auto.
+Che, ¿viste el auto de enfrente? Está ahí desde la tarde.
 
 `miercoles.nico_colilla`
 > Al mirar la banquina.
@@ -761,11 +501,11 @@ No hay nada que trapear.
 ### 23:15 · Cierre y la pala
 
 `miercoles.pista.cerrar`
-Cerrar la estación. La lista está al lado de la caja.
+Completá el cierre
 
 `miercoles.pista.irse`
 > Del baúl no dice nada: no hay objetivo que lo señale.
-Irse a casa.
+Volvé al auto
 
 `miercoles.nico_escarbo`
 > Al acercarse al auto.
@@ -802,13 +542,13 @@ Eso fue un flash.
 
 `jueves.objetivo.sms`
 > Objetivos del día: primero el breve; si el paso se demora, el detallado.
-Empezar el turno.
+Buscá a Sergio en la caja
 
 `jueves.detalle.sms`
 Sergio está en la caja. Se quiere ir antes de que baje la niebla.
 
 `jueves.objetivo.irma`
-Doña Irma viene para el shop.
+Hablá con Irma
 
 `jueves.detalle.irma`
 Doña Irma te espera en el salón, al lado de la caja.
@@ -839,14 +579,13 @@ Uno de Buenos Aires.
 Ni idea.
 
 `jueves.sergio_resp_uno`
-Ah.
-…¿Y se viene de Buenos Aires a buscarte a vos? Hay que tener ganas.
+¿Vino hasta acá a buscarte?
 
 `jueves.sergio_resp_ni_idea`
-Mm. Si es por plata, acá no quiero quilombo. ¿Estamos?
+Si es por plata, arreglalo afuera, Nico.
 
 `jueves.objetivo.sergio_se_va`
-Seguir el turno con Sergio.
+Seguí con el turno
 
 `jueves.detalle.sergio_se_va`
 Sergio se va antes de que baje la niebla. Después quedás solo hasta el cierre.
@@ -859,13 +598,13 @@ Cualquier cosa me llamás al celular, que el fijo de casa anda cuando quiere.
 ### 21:00 · El corte, el borrador y el generador
 
 `jueves.objetivo.corte`
-Solo en la estación hasta el cierre.
+Atendé el local
 
 `jueves.detalle.corte`
 Atendé la caja. El turno cierra a las 23:30.
 
 `jueves.objetivo.borrador`
-Se cortó la luz.
+Sacá el celular
 
 `jueves.detalle.borrador`
 La linterna grande no prende. Queda la luz del Nokio.    [{tecla_celular}]  Sacar el Nokio
@@ -880,12 +619,10 @@ Eso lo escribí yo. No lo terminé.
 
 `jueves.sergio_llama`
 > Por el Nokio, a los veinte segundos del corte. Un patrón de veinte años mira primero lo obvio y lo descarta en voz alta.
-¿Se cortó ahí? Desde acá se ve el cartel apagado, y en el pueblo hay luz.
-Será el fusible de la línea: eso es de la cooperativa. Mañana los llamo.
-Arrancá el generador, no me dejés las heladeras sin frío. Canilla, cebador y tirás. Dale.
+¿Se cortó ahí? En el pueblo hay luz. Prendé el generador por las heladeras. Abrí la canilla, sacá el cebador y tirá.
 
 `jueves.objetivo.pilas`
-Cambiarle las pilas a la linterna.
+Cambiá las pilas de la linterna
 
 `jueves.detalle.pilas`
 Las pilas están en el mostrador, al lado de los encendedores. La linterna, donde la dejaste.
@@ -898,8 +635,11 @@ Pilas. En el mostrador, al lado de los encendedores.
 > A los 240 s, Sergio vuelve a llamar al Nokio. Nunca por el fijo.
 Pilas hay en el mostrador, al lado de los encendedores.
 
+`jueves.objetivo.casilla`
+Andá a la casilla del generador
+
 `jueves.objetivo.generador`
-Arrancar el generador.
+Arrancá el generador
 
 `jueves.detalle.casilla`
 La casilla del generador está atrás del depósito, pasando la leña. Se sale por la puerta de servicio.
@@ -914,7 +654,7 @@ La casilla está pasando la leña.
 Abrir la nafta, sacar el cebador y tirar de la piola.
 
 `jueves.sergio_empuja_arrancar`
-Cebador afuera y tirá con ganas, no con miedo.
+Sacá el cebador y tirá de la soga.
 
 `jueves.nico_arranca_tarde`
 > Sólo en el último recurso: un fundido corto y el motor ya anda.
@@ -923,7 +663,7 @@ Arrancó al sexto tirón.
 ### 21:50 · La noticia
 
 `jueves.objetivo.tele`
-Volver al salón.
+Mirá la tele del salón
 
 `jueves.detalle.tele`
 Volvió la luz. La tele del salón se prendió sola.
@@ -972,7 +712,7 @@ Esa foto se la saqué yo.
 No subí el volumen.
 
 `jueves.objetivo.turno`
-Seguir el turno.
+Atendé el local
 
 `jueves.detalle.turno`
 Falta para el cierre. Atendé la caja.
@@ -980,7 +720,7 @@ Falta para el cierre. Atendé la caja.
 ### 22:50 · La mochila y el paredón
 
 `jueves.objetivo.alarma`
-Suena una alarma en el depósito.
+Revisá el armario del depósito
 
 `jueves.detalle.alarma`
 Viene de tu armario, en el depósito.
@@ -990,7 +730,7 @@ Viene de tu armario, en el depósito.
 (una alarma de celular, en el depósito)
 
 `jueves.objetivo.mochila`
-La alarma viene de la mochila.
+Abrí la mochila
 
 `jueves.detalle.mochila`
 Abrí la mochila. Suena adentro.
@@ -1016,7 +756,7 @@ Está apagado. La alarma suena igual. Los jueves salía tarde.
 Acá no puede quedar. Diez minutos.
 
 `jueves.objetivo.paredon`
-Bajar al tajamar.
+Bajá al tajamar
 
 `jueves.detalle.paredon`
 Por la puerta de servicio, la tranquerita y el sendero. Derecho en la bifurcación, hasta el paredón.
@@ -1047,13 +787,13 @@ No.
 ### 23:30 · El cierre y el pilar
 
 `jueves.objetivo.volver`
-Volver a la estación.
+Volvé a la estación
 
 `jueves.detalle.volver`
 Por el sendero, hasta la tranquerita.
 
 `jueves.objetivo.cerrar`
-Cerrar la estación.
+Completá el cierre
 
 `jueves.detalle.cerrar`
 La lista de cierre está pegada junto a la caja. Hoy suma apagar el generador.
@@ -1067,7 +807,7 @@ Apagar el generador
 La luz de la calle no volvió.
 
 `jueves.objetivo.pilar`
-La estación quedó sin luz.
+Revisá el pilar del playón
 
 `jueves.detalle.pilar`
 El pilar de luz está en el borde del playón, del lado de la ruta.
@@ -1077,7 +817,7 @@ El pilar de luz está en el borde del playón, del lado de la ruta.
 Así las heladeras quedan sin frío.
 
 `jueves.objetivo.auto`
-Subir al auto.
+Subí al auto
 
 `jueves.detalle.auto`
 El auto está al costado del depósito.
@@ -1115,8 +855,7 @@ El viernes.
 ¿Por?
 
 `viernes.sergio_resp_viernes`
-El viernes.
-…Mirá vos.
+El viernes…
 
 `viernes.sergio_resp_por`
 Por nada. Por saber.
@@ -1134,8 +873,7 @@ Uno de Buenos Aires, me dijiste. El que te anda buscando.
 No, nada.
 
 `viernes.sergio_padre`
-Tu viejo me sacó de una muy jodida. Yo eso no me lo olvido.
-Pero tu viejo era tu viejo.
+A tu viejo le debo mucho, Nico. Por eso te di el laburo.
 
 ### 19:00 · Doña Irma
 
@@ -1182,14 +920,14 @@ Hoy cerrás vos. Yo me voy.
 La llave, en el gancho.
 
 `viernes.camionero_pide`
-> El camionero del martes, de vuelta. El guion no le da línea: son las dos que hacen falta para cargar y cobrar. Es el último rato normal del juego.
+> El camionero. El guion no le da línea: son las dos que hacen falta para cargar y cobrar. Es el último rato normal del juego.
 Buenas. Poneme treinta.
 
 `viernes.camionero_paga`
-Justo. Hasta la vuelta.
+Acá tenés los treinta. Gracias.
 
 `viernes.prompt_cargar`
-Cargar treinta
+Cargar $30 de súper
 
 ### 21:40 · El sobre
 
@@ -1310,83 +1048,86 @@ La mochila. Acá no la dejo.
 > Lo que dice la pantalla en cada paso: primero breve y, si el paso se demora, con el detalle. Ninguno adelanta un susto: el que nombra el monitor o el papel aparece después de que pasó.
 
 `viernes.objetivo.sergio`
-Entrar al shop.
+Buscá a Sergio en la caja
 
 `viernes.objetivo.sergio_detalle`
 Sergio está en la caja. Entrar al shop.
 
 `viernes.objetivo.sms`
-El celular.
+Leé los mensajes del celular
 
 `viernes.objetivo.sms_detalle`
 Entraron tres mensajes seguidos.     [{tecla_celular}]  Sacar el celular
 
 `viernes.objetivo.irma`
-Doña Irma.
+Hablá con Irma
 
 `viernes.objetivo.irma_detalle`
 Doña Irma está en la puerta del shop.
 
 `viernes.objetivo.sergio_se_va`
-Sergio se va.
+Despedite de Sergio
 
 `viernes.objetivo.turno`
 > Mientras no pasa nada: el último rato normal.
-Seguir el turno.
+Atendé el local
 
 `viernes.objetivo.camionero`
-Atender el surtidor.
+Cargá $30 en el surtidor 2
 
 `viernes.objetivo.camionero_detalle`
-Hay un camión en el surtidor 2. Cargarle treinta.
+Usá el surtidor 2 o hablá con el camionero.
 
 `viernes.objetivo.sobre`
-La ventanilla.
+Revisá la bandeja de la ventanilla
 
 `viernes.objetivo.sobre_detalle`
 Golpearon el vidrio de la ventanilla. Hay algo en la bandeja.
 
 `viernes.objetivo.cubiertas`
-El monitor.
+Revisá las cámaras
 
 `viernes.objetivo.cubiertas_detalle`
 Un siseo largo, del lado del depósito. Mirar el monitor o salir a ver el auto.
 
 `viernes.objetivo.auto`
-El auto.
+Revisá tu auto
 
 `viernes.objetivo.auto_detalle`
 El auto quedó bajo. Salir a verlo, al costado del depósito.
 
 `viernes.objetivo.volver`
-Volver al shop.
+Volvé al local
 
 `viernes.objetivo.volante`
-El surtidor 2.
+Leé el papel del surtidor 2
 
 `viernes.objetivo.volante_detalle`
 Hay un papel pegado en la columna del surtidor 2.
 
 `viernes.objetivo.caja`
-Volver a la caja.
+Volvé a la caja
 
 `viernes.objetivo.caja_detalle`
 Volver a la caja. Falta cerrar.
 
 `viernes.objetivo.lista`
-La lista de cierre.
+Revisá la lista de cierre
 
 `viernes.objetivo.lista_detalle`
 La lista de cierre está junto a la caja. Hoy cierra Nico.
 
 `viernes.objetivo.mensajes`
-Los mensajes.
+Leé los mensajes
 
 `viernes.objetivo.mensajes_detalle`
 Los mensajes. El teléfono ya está en la mano.
 
+`viernes.objetivo.a_pie`
+Volvé a casa a pie
+
 `viernes.objetivo.cerrar`
-La mochila. Y a pie.
+Buscá la mochila en el depósito
 
 `viernes.objetivo.cerrar_detalle`
 El auto no sirve. Sacar la mochila del armario del depósito y salir caminando del playón.
@@ -1400,39 +1141,38 @@ El auto no sirve. Sacar la mochila del armario del depósito y salir caminando d
 > Los objetivos son de obra, no del guion: una línea breve y, si el paso se demora, otra con el detalle. Nico no explica lo que se ve ni nombra a nadie que no deba.
 
 `sabado.objetivo.tito`
-Tito está con el auto.
+Hablá con Tito junto al auto
 
 `sabado.objetivo.tito_detalle`
 Tito está agachado al lado del auto, al costado del depósito.
 
 `sabado.objetivo.nota`
-Hay un papel sobre la caja.
+Leé la nota de la caja
 
 `sabado.objetivo.nota_detalle`
 Sobre la caja hay una hoja del talonario. Es la letra de Sergio.
 
 `sabado.objetivo.sms`
-La caja. Hasta las diez.
+Revisá el celular
 
 `sabado.objetivo.sms_detalle`
-Atender la caja hasta las diez. El Nokio, en el bolsillo.
+Leé el mensaje de mamá en el celular.
 
 `sabado.objetivo.familia`
-Hay gente en el surtidor.
+Atendé el surtidor 2
 
 `sabado.objetivo.familia_detalle`
-Una rural en el surtidor dos. Salir a despachar.
+Usá el surtidor 2 o atendé al conductor de la rural.
 
 `sabado.objetivo.calla`
-Falta poco para las diez.
+Atendé el local
 
 `sabado.objetivo.calla_detalle`
 Falta poco para cerrar. Chiquito ladra desde enfrente.
 
 `sabado.tito_gomas`
 > Tito, el gomero. Tonada.
-Esto no es un clavo, porteño. Es un tajo. Trincheta o cuchillo, de costado. Las cuatro.
-De esa medida no tengo. El lunes voy a Río Cuarto y te traigo.
+Te cortaron las cuatro, Nico. De esa medida no tengo. El lunes te traigo de Río Cuarto.
 
 `sabado.tito_debes`
 ¿A quién le debés, vos?
@@ -1475,37 +1215,37 @@ No vengas, ma.
 Ya estoy en la terminal. Perdoname, hijo.
 
 `sabado.accion.despachar`
-> La familia de la rural, de paso. Dos minutos de trabajo.
-Despachar
+> La familia de la rural, de paso.
+Cargar $30 de súper
 
 ### 21:15 · El apagón (`sab_apagon`)
 
 `sabado.objetivo.apagon`
-Se cortó la luz.
+Fijate si hay luz afuera
 
 `sabado.objetivo.apagon_detalle`
 No hay luz en ningún lado. Enfrente tampoco.
 
 `sabado.objetivo.irma`
-Doña Irma grita desde su puerta.
+Escuchá a Irma
 
 `sabado.objetivo.irma_detalle`
 Doña Irma grita desde su puerta, del otro lado de la ruta.
 
 `sabado.objetivo.generador`
-El generador.
+Revisá el generador
 
 `sabado.objetivo.generador_detalle`
 El generador está en la casilla, detrás del depósito.
 
 `sabado.objetivo.fijo`
-Suena el fijo.
+Atendé el fijo
 
 `sabado.objetivo.fijo_detalle`
 Suena el teléfono fijo, en el mostrador.
 
 `sabado.objetivo.cruza`
-Viene para acá.
+Mirá hacia la ruta
 
 `sabado.objetivo.cruza_detalle`
 Cruza la ruta. Viene para acá.
@@ -1930,41 +1670,24 @@ Camila no apareció.
 
 ### Martes
 
-`cierre.martes`
-> Texto a máquina sobre negro. Se arma con una línea de cada grupo (dia_martes.cierre).
-Primer día. Sé cargar, sé cobrar y sé dónde va la llave del depósito.
-
-Sergio dice que mi viejo le fió tres meses de gasoil sin firmar nada. Yo no sabía.
-
 `cierre.martes_madre_medias`
-Le dije a mi vieja que fue por lo de Cami. Es verdad. No le dije más.
+Le dije a mi vieja que me vine por Cami.
 
 `cierre.martes_madre_mentira`
-Le dije a mi vieja que con Cami quedamos bien. Se quedó tranquila. Por hoy alcanza.
+Le dije a mi vieja que con Cami estaba todo bien.
 
 `cierre.martes_madre_ignoro`
-Mi vieja llamó ocho veces. Mañana la llamo.
-
-Mañana.
-
-`cierre.martes_celular_sergio`
-> Sólo si lo prendió porque Sergio se lo pidió.
-Prendí el teléfono porque me lo pidió Sergio. Si no, seguía apagado.
+Mañana llamo a mi vieja.
 
 `cierre.martes_mensajes`
 Tengo tres mensajes sin abrir. Ahí se quedan.
 
 `cierre.martes_fijo`
 > Si atendió.
-Llamaron al fijo y cortaron. No dijeron nada. Yo tampoco.
-
-`cierre.martes_perro`
-El perro no se despegó de la mochila en toda la tarde.
+Se escuchaba a alguien respirar. Cuando dije «hola», cortaron.
 
 `libreta.martes`
-> La hoja Personal del martes, desde que Sergio le enseñó la caja. El trabajo lo anota con cuidado.
-Súper 1,889. Gasoil 1,439. La llave del depósito, en el gancho.
-Llamar a mamá.
+Contar la caja antes de irme.
 
 ### Miércoles
 
@@ -2427,25 +2150,25 @@ Te llame cuatro veces hoy. Empezas mañana no? Avisame como te fue. Abrigate que
 
 `sms.mama_martes`
 > 14/11 22:04. Sólo si no atendió.
-No me atendes. Decime al menos si te fuiste por la plata o por lo de Cami. Mamá
+Nico, te fuiste por la plata o por Cami? Mamá
 
 `sms.mama_martes_r_medias`
-Por lo de Cami. No quiero hablar.
+Por Cami, ma. Despues te cuento.
 
 `sms.mama_martes_r_mentira`
 Por la plata. Con Cami quedamos bien.
 
 `sms.mama_martes_medias`
 > Respuesta de ella, 22:11.
-Bueno hijo. Dejala tranquila. Abrigate.
+Bueno hijo. Hablamos cuando puedas.
 
 `sms.mama_martes_mentira`
 > Respuesta de ella, 22:11.
-Mejor asi. Mandale un beso. Abrigate.
+Mejor asi. Mandale un beso.
 
 `sms.sergio_martes`
-> 14/11 23:36. El empujón del cierre: sólo si Nico se demora con la lista.
-Cerraste? Caja, tubos, baño con llave, candado y la llave al gancho. Hasta mañana.
+> En partidas anteriores, si Nico se demoraba con el cierre.
+Te acordaste de contar la caja? Hasta mañana.
 
 `sms.mama_miercoles`
 > 15/11 18:12. Texto del dueño. Es lo que le quedó dando vueltas desde el lunes a la noche.
@@ -3830,6 +3553,9 @@ Sentarme atrás del mostrador
 `descanso.afuera`
 Sentarme a mirar la lluvia
 
+`descanso.barra`
+Sentarme en la barra
+
 `descanso.levantar`
 [Espacio]  Levantarme
 
@@ -4054,7 +3780,10 @@ Mirar el Renault
 Leer cartel de la ruta
 
 `mundo.caja.treinta_super`
-Treinta pesos de súper. Quedó anotado en la cuenta del taller.
+$30 de súper a la cuenta del taller.
+
+`mundo.caja.sin_venta`
+No hay nada para cobrar.
 
 `mundo.ticket.pie`
 Tel. del shop   42-1148
@@ -4116,7 +3845,7 @@ Ruta 8, kilómetro 662. A esta hora pasaban más camiones que autos.
 Este no se había usado en toda la noche.
 
 `mundo.surtidor1.carga_super`
-Súper  ·  15,88 litros  ·  $ 30,00
+Surtidor 2 · Súper
 
 ### Muebles y objetos interactivos
 
@@ -4694,7 +4423,7 @@ Buscá la caja de reposición en el depósito
 Midiendo…
 
 `tareas.ayuda.medidores_playon`
-los medidores están en el playón, junto al baño
+los medidores están en el piso, al lado del surtidor 1
 
 `tareas.ayuda.tacho_basura_primero`
 Tacho de basura  ·  primero tirá esta bolsa
@@ -4871,7 +4600,7 @@ Peor. Ahora ni se veía la punta.
 
 ### Cierre, tormenta y trancas
 
-> Lo que usan los días de «Ahora no» en la estación: la lista de cierre, la lista de la tormenta del martes, la llave del gancho, las puertas con llave y lo que se trabaja con las manos.
+> Hojas del turno, llaves, puertas y herramientas. La lista de tormenta queda para exploración.
 
 `tareas.accion.lista_cierre`
 Lista de cierre
@@ -4882,9 +4611,52 @@ Leer la lista de cierre
 `lista.cierre.titulo`
 Lista de cierre
 
+`lista.primer_turno`
+Nico, cobrá adentro. Antes de irte, contá la caja.
+Sergio
+
+`lista.breve.contar`
+Contá la caja
+
+`lista.breve.buscar`
+Buscá la llave detrás de la caja
+
+`lista.breve.bano`
+Cerrá el baño con llave
+
+`lista.breve.candado`
+Poné el candado de servicio
+
+`lista.breve.colgar`
+Colgá la llave en la caja
+
+`lista.breve.tubos`
+Apagá la luz del salón
+
+`lista.breve.generador`
+Apagá el generador
+
+`lista.siguiente.contar`
+Contá la plata en la caja.
+
+`lista.siguiente.buscar`
+Agarrá la llave del baño del gancho detrás de la caja.
+
+`lista.siguiente.bano`
+Cerrá el baño con llave.
+
+`lista.siguiente.candado`
+Poné el candado en la puerta de servicio del depósito.
+
+`lista.siguiente.colgar`
+Colgá la llave detrás de la caja.
+
+`lista.siguiente.tubos`
+Apagá la luz del salón.
+
 `lista.cierre.orden`
 > Encabezado de la hoja al leerla. La escribió Sergio; es la misma los cinco días.
-Antes de irte, todos los días
+Antes de irte
 
 `lista.cierre.papel`
 > Encabezado del papel pegado al mostrador.
@@ -4931,7 +4703,7 @@ Cierra con el rollo de la registradora.
 Todo cerrado.
 
 `lista.tormenta.orden`
-> Encabezado de la hoja de Sergio el martes, con la tormenta encima.
+> Encabezado de la hoja de Sergio para la tormenta.
 Nico, antes de que se largue
 
 `lista.tormenta.papel`
@@ -6331,6 +6103,9 @@ Me tuve que correr para dejarlo pasar.
 Hablar
 
 ### Ayudas de pantalla y subtítulos de sonido
+
+`ayuda.atajo.pendientes`
+[{tecla_ronda}]  Pendientes    [M]  Mapa
 
 `ayuda.atajo.ronda`
 [{tecla_ronda}]  Ronda

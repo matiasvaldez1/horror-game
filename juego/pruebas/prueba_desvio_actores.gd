@@ -88,11 +88,77 @@ func probar():
 	puesta.fase("")
 	ver(puesta.estado == "" and not puesta.auto_actual, "al volver a la portada no quedan autos")
 	ver(not j.gente._actores.sergio.raiz.visible and not j.gente._actores.viajero.raiz.visible, "ni gente")
+	await sergio_deja_la_caja()
 	d.detener()
 	await j.apagar_audio_de_prueba()
 	borrar_temporales()
 	print("ACTORES | errores=", fallos)
 	quit(1 if fallos else 0)
+
+
+## 9. Durante el cobro Sergio da la vuelta y espera junto a la radio, y se va sin cortar camino.
+func sergio_deja_la_caja():
+	var tramo := "mar_caja"
+	j.nico.position = Vector3(-.16, 0, 3.72)
+	await physics_frame
+	await physics_frame
+	puesta.fase(tramo, true)
+	ver(j.gente.posicion("sergio").distance_to(Actores.SERGIO) < .05, "la primera charla, del lado del público")
+	puesta.visitar({"quien": "vec_anibal", "auto": "feria"}, true)
+	puesta.pasar_a_caja(false)
+	var choques := []
+	var cerca := INF
+	for i in ceili(40. / DT):
+		j.gente._process(DT)
+		puesta._process(DT)
+		_tocar("sergio", choques)
+		_tocar("vec_anibal", choques)
+		cerca = minf(cerca, j.gente.posicion("sergio").distance_to(j.gente.posicion("vec_anibal")))
+		if puesta.listo() and not puesta._sergio_va:
+			break
+	ver(choques.is_empty(), "nadie atraviesa un mueble al ir a la caja: %s" % [choques.slice(0, 3)])
+	ver(cerca > 1.2, "Sergio y el cliente no se cruzan: %.2f" % cerca)
+	ver(j.gente.posicion("sergio").distance_to(Actores.SERGIO_APARTE) < .1, "Sergio espera junto a la radio")
+	ver(j.gente.posicion("vec_anibal").distance_to(Actores.CAJA) < .1, "el cliente, frente a la caja")
+	ver(j.gente._actores.sergio.mira == j.nico.cam, "y Sergio vuelve a mirar a Nico")
+	# Sale por la puerta desde ahí, y también si lo despiden a mitad de la vuelta.
+	for a_medias in [false, true]:
+		if a_medias:
+			puesta.fase(tramo, true)
+			puesta.apartar_sergio()
+			pasar(3.2)
+		choques.clear()
+		puesta._salir_sergio()
+		for i in ceili(40. / DT):
+			j.gente._process(DT)
+			puesta._process(DT)
+			if j.gente.posicion("sergio").z > -3.0 and puesta._sergio_sale:
+				_tocar("sergio", choques)
+			if not puesta._sergio_sale:
+				break
+		ver(choques.is_empty(), "Sergio sale sin atravesar nada (%s): %s" % [a_medias, choques.slice(0, 3)])
+		ver(not puesta._sergio_sale and not j.gente._actores.sergio.raiz.visible, "y se va (%s)" % a_medias)
+	# Al retomar en pleno cobro ya está de su lado.
+	puesta.fase(tramo, true)
+	puesta.visitar({"quien": "vec_anibal", "auto": "feria"}, true)
+	puesta.pasar_a_caja(true)
+	ver(j.gente.posicion("sergio").distance_to(Actores.SERGIO_APARTE) < .05, "al retomar no vuelve a la fila")
+	puesta.fase("")
+
+
+## Anota si el cuerpo de alguien, a la altura de la cadera, toca lo sólido del edificio.
+func _tocar(quien: String, choques: Array):
+	var pie: Vector3 = j.gente.posicion(quien)
+	if pie.z < -3.0:
+		return
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = SphereShape3D.new()
+	q.shape.radius = .2
+	q.transform.origin = pie + Vector3.UP * .8
+	q.collision_mask = 1
+	q.exclude = [j.nico.get_rid()]
+	if not j.nico.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+		choques.append([quien, pie])
 
 
 func await_llega() -> bool:

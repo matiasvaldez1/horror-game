@@ -1,7 +1,8 @@
 extends SceneTree
 ## Luces y reflejos (luces.gd): cada nivel de calidad aplica lo suyo, el reflejo plano se prende solo
 ## cerca de un charco grande y en Alto, el neón parpadea y sigue a los tubos del shop.
-## Ejecutar con --headless --script res://pruebas/prueba_luces.gd
+## Con ventana también cubre los faros de la portada, que comparten el cupo del neón.
+const Copy = preload("res://copy.gd")
 var fallos := 0
 var j
 var l
@@ -38,12 +39,16 @@ func ejecutar():
 	await scene_changed
 	await process_frame
 	j = current_scene
+	while j.carga:
+		await process_frame
 	l = j.luces
 	verificar(l != null, "turno sin luces.gd")
 	if l == null:
 		quit(1)
 		return
-	j.ui.aceptada.emit(j.ui.opciones.find("Explorar la estación"))
+	j.ui.aceptada.emit(j.ui.opciones.find(Copy.t("portada.explorar_estacion")))
+	while j.carga:
+		await process_frame
 	await create_timer(1.0).timeout
 	j.prueba = true
 	j.poner_pausa(false)
@@ -61,6 +66,7 @@ func ejecutar():
 	for n in j.mundo.find_children("*", "OmniLight3D", true, false):
 		omni += 1
 	verificar(omni <= l.TOPE_GLOBAL, "tope global de luces omni pasado: %d" % omni)
+	verificar(l._luz_neon != null, "el neón se quedó sin luz propia")
 	verificar(l.tramos.size() == 3, "tramos del neón: %d" % l.tramos.size())
 	var reflejables := 0
 	for n in j.mundo.find_children("*", "GeometryInstance3D", true, false):
@@ -101,14 +107,20 @@ func ejecutar():
 	verificar(not l.reflejo_activo, "desde la caja se dibuja el espejo")
 
 	# El refresco del monitor proyectaba manchas de luz sobre el km 662.
-	# Cubrir varios refrescos mirando la ruta y comprobar que vuelve al acercarse a la caja.
+	# El reloj se reinicia incluso cuando se omite el dibujo. Comprobar la orden efectiva al
+	# viewport antes de que el render consuma UPDATE_ONCE, tanto de espaldas como desde la caja.
 	if j.local._crt:
 		camara(Vector3(-7.91, 1.69, -15.55), Vector3(-7, 1.39, -17))
-		await create_timer(.5).timeout
-		verificar(j.local._elapsed >= .4, "el monitor sigue dibujando de espaldas desde el km 662")
+		var crt: SubViewport = j.local._crt
+		crt.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		for i in 3:
+			j.local._process(1.0 / j.local.CUADROS_CAMARA)
+			verificar(crt.render_target_update_mode == SubViewport.UPDATE_DISABLED, "el monitor dibuja en el km 662")
 		camara(Vector3(-.35, 1.7, 3.5), j.historia.MONITOR)
-		await cuadros(2)
-		verificar(j.local._elapsed < .2, "el monitor no volvió al regresar a la caja")
+		j.local._process(1.0 / j.local.CUADROS_CAMARA)
+		verificar(
+			crt.render_target_update_mode == SubViewport.UPDATE_ONCE, "el monitor no volvió al regresar a la caja"
+		)
 
 	# Medio: glow, charcos con gotas, sin reflejo plano aunque se mire el charco.
 	l.calidad("medio")
@@ -136,6 +148,11 @@ func ejecutar():
 	verificar(l.nivel == "alto", "una calidad desconocida cambió el nivel")
 	verificar(l.vidrio_mat.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL, "alto: el vidrio sin brillo")
 
+	# El marco de tubo debe verse completo desde afuera, sin que lo muerda el revoque.
+	var bordes: Array = j.edificio.VIDRIO_NEON
+	for tubo in l.tramos[1][0].get_children():
+		var caja: AABB = tubo.global_transform * tubo.get_aabb()
+		verificar(caja.position.x > bordes[0] + .07 and caja.end.x < bordes[1] - .07, "neón fuera del vidrio")
 	# Neón: el tramo del horario chisporrotea solo y vuelve; con los tubos del shop cortados se apaga.
 	l.set_process(false)
 	l._prox_parpadeo = 0.0
@@ -155,7 +172,7 @@ func ejecutar():
 		f.light_energy = .05
 	l._neon_paso(.05)
 	verificar(l.tramos.all(func(t): return not t[0].get_meta("prendido", true)), "corte de luz y el neón sigue")
-	verificar(not l._luz_neon.visible, "corte de luz y la luz del neón sigue")
+	verificar(l._luz_neon != null and not l._luz_neon.visible, "corte de luz y la luz del neón sigue")
 	for i in focos.size():
 		focos[i].light_energy = antes[i]
 	l._neon_paso(.05)

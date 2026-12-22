@@ -4,6 +4,7 @@ extends CanvasLayer
 const Estilo = preload("res://menu_estilo.gd")
 const Copy = preload("res://copy.gd")
 var base := ColorRect.new()
+var centro := Control.new()
 var linea := ColorRect.new()
 var rotulo: Label
 var porcentaje: Label
@@ -26,15 +27,10 @@ func _ready():
 	base.color = Estilo.NEGRO
 	add_child(base)
 	base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var centro := Control.new()
 	base.add_child(centro)
 	centro.size = Vector2(ANCHO, 96)
 	centro.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
-	var marca := Estilo.texto(centro, Copy.t("portada.marca"), 0, 0, 24, Estilo.HUESO, Estilo.serif(500, 7))
-	# El aire entre letras también queda después de la última: se corre la mitad para centrar lo que se ve.
-	marca.position.x = 4
-	marca.size.x = ANCHO
-	marca.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Estilo.logotipo(centro, Copy.t("portada.marca"), 0, -2, int(ANCHO))
 	var guia := ColorRect.new()
 	guia.position = Vector2(0, 52)
 	guia.size = Vector2(ANCHO, 1)
@@ -103,5 +99,7 @@ func cerrar():
 	anotar("lista")
 	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fundido := create_tween()
-	fundido.tween_property(base, "modulate:a", 0., .18)
+	# El logo centrado se apaga antes de descubrir el de la esquina del menú.
+	fundido.tween_property(centro, "modulate:a", 0., .07)
+	fundido.tween_property(base, "modulate:a", 0., .11)
 	fundido.tween_callback(queue_free)

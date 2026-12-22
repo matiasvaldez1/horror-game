@@ -15,7 +15,7 @@ const Fondo = preload("res://fondo.gd")
 ##   modo("libre")            Por defecto. Pasea, sigue a Nico, propone la pelota y ladra a lo lejos.
 ##   modo("quieto")           Se queda donde está, echado o sentado, mirando a Nico. Sin pelota.
 ##   modo("inquieto")         Va y viene con las orejas paradas, mira hacia el último foco y gime o gruñe bajito.
-##   modo("oculto")           Igual que esconderse(): detrás de la gomería o bajo la marquesina, callado.
+##   modo("oculto")           Igual que esconderse(): detrás de la gomería o al lado de la casita, callado.
 ##   ir_a(pos)                Camina hasta pos y se queda ahí (pasa a "quieto") hasta que se le cambie el modo.
 ##   ladrar_hacia(pos,veces)  Se da vuelta hacia pos (se acerca si está a más de 9 m) y ladra; con 0 solo gruñe.
 ##                            Después vuelve a su modo, y en "libre" se queda alerta un rato.
@@ -50,17 +50,17 @@ const FILAS := 54
 ## Adentro del alambrado y lejos de la ruta.
 const BORDE_X := 17.2
 const BORDE_Z := Vector2(-16.2, 9.4)
-const CUCHA := Vector3(-6.3, 0, -12.3)
-const ESCONDITES := [Vector3(-16.9, 0, 7.0), Vector3(-7.1, 0, -12.8)]
+## Atrás del shop, contra la pared del fondo y del lado del depósito: lejos de los autos y del paso a la
+## tranquerita. Es el centro de la manta; la casita queda al oeste y el plato, al este.
+const CUCHA := Vector3(3.9, 0, 5.95)
+const CASITA := Vector3(-1.25, 0, -.2)
+## Echado en la manta mira al fondo, con la pared en la espalda.
+const RUMBO_CUCHA := .5
+## Detrás de la gomería, y entre la pared del fondo y la casita.
+const ESCONDITES := [Vector3(-16.9, 0, 7.0), Vector3(1.75, 0, 5.75)]
 ## Afuera de cada puerta: frente del shop, servicio, baño y gomería.
 const PUERTAS := [Vector3(-.73, 0, -5.1), Vector3(9.5, 0, 2.7), Vector3(10.63, 0, -.1), Vector3(-14.34, 0, 2.75)]
-const BAJO_TECHO := [
-	Vector3(-6.3, 0, -12.3),
-	Vector3(-6.6, 0, -7.5),
-	Vector3(.2, 0, -12.7),
-	Vector3(-1.3, 0, -7.4),
-	Vector3(1.4, 0, -12.5)
-]
+const BAJO_TECHO := [Vector3(-6.6, 0, -7.5), Vector3(.2, 0, -12.7), Vector3(-1.3, 0, -7.4), Vector3(1.4, 0, -12.5)]
 const RINCONES := [
 	Vector3(-12.4, 0, 2.3),
 	Vector3(-8.0, 0, 6.0),
@@ -79,8 +79,8 @@ const RINCONES := [
 	Vector3(-9.5, 0, -15.2)
 ]
 const ESPERA_TIRO := 25.0
-## El plato abollado, al lado de la manta (la cucha está girada .35).
-const PLATO := CUCHA + Vector3(.472, 0, -.513)
+## El plato abollado, al lado de la manta.
+const PLATO := CUCHA + Vector3(.66, 0, .12)
 ## Voces de Chiquito: variantes, prioridad y espera mínima entre dos del mismo tipo.
 ## Prioridad 2 (ladridos) suena siempre; 1 se calla lejos de Nico; 0 (lo chico) solo de cerca y si no hay mucho sonando.
 const PERRO_VECINO := Vector3(57.5, .62, 23.)
@@ -113,7 +113,8 @@ const BRAZO := Vector2(.25, .22)
 const MUSLO := Vector2(.25, .25)
 const CANA_D := .085
 const CANA_T := .15
-const ALCANCE := .36
+## Con más que esto, en una curva al galope la pata no llega y el pie apoyado patina.
+const ALCANCE := .33
 const NEGRO := "#1d1d21"
 const LOMO := "#24242a"
 const PANZA := "#141417"
@@ -282,6 +283,8 @@ var _frase_t := -99.0
 var _ronca := 4.0
 var _sed := 30.0
 var _a_tomar := false
+## La pose con la que se va a echar en la manta, mientras se da vuelta. Vacío: no está por echarse.
+var _a_cama := ""
 var _techo_antes := true
 var _sacudir_pend := false
 var _cosas := {}
@@ -320,7 +323,7 @@ func build(juego):
 	rebote.rough = true
 	pelota.physics_material_override = rebote
 	raiz.position = CUCHA
-	raiz.rotation.y = 2.3
+	raiz.rotation.y = RUMBO_CUCHA
 	_rumbo = raiz.rotation.y
 	_antes = raiz.position
 	for p in patas:
@@ -524,16 +527,15 @@ func _modelo():
 	cuerpo.add_child(_gotas)
 
 
-## Un cartón con una manta vieja y un plato abollado bajo la marquesina. Alguien le da de comer.
+## La casita, un cartón con una manta vieja y un plato abollado, atrás del shop. Alguien le da de comer.
 func _cucha():
 	var n := Node3D.new()
 	add_child(n)
 	n.position = CUCHA
-	n.rotation.y = .35
 	# La manta queda afuera, libre para acostarse y devolver la pelota.
 	var refugio := Node3D.new()
 	n.add_child(refugio)
-	refugio.position = Vector3(-1.45, 0, -.62)
+	refugio.position = CASITA
 	g.box(refugio, Vector3(0, .34, -.46), Vector3(1.08, .68, .06), "#694731")
 	g.box(refugio, Vector3(0, .04, 0), Vector3(1.08, .08, .96), "#473226")
 	for lado in [-1., 1.]:
@@ -551,7 +553,7 @@ func _cucha():
 	)
 	g.fundir(refugio)
 	g.box(n, Vector3(0, .006, 0), Vector3(.95, .012, .7), "#7a6345")
-	g.box(n, Vector3(.05, .022, -.03), Vector3(.78, .022, .56), "#4c3b45")
+	g.box(n, Vector3(.05, .022, -.03), Vector3(.78, .022, .56), "#4c3b45").rotation.y = .07
 	# El cartón y la manta frenan la pelota. Son de la capa de los objetos: Nico y el perro pasan por arriba.
 	for capa in [[Vector3(0, .006, 0), Vector3(.95, .012, .7)], [Vector3(.05, .022, -.03), Vector3(.78, .022, .56)]]:
 		var cama := StaticBody3D.new()
@@ -566,10 +568,10 @@ func _cucha():
 		cama.set_meta("id", id)
 		_cosas[id] = cama
 	g.box(n, Vector3(-.2, .03, .12), Vector3(.3, .02, .24), "#5b4652", false, 0.0, .4)
-	var plato: MeshInstance3D = g.cyl(n, Vector3(.62, .025, -.32), .11, .05, "#8d9091", 10)
+	var plato: MeshInstance3D = g.cyl(n, Vector3(PLATO.x - CUCHA.x, .025, PLATO.z - CUCHA.z), .11, .05, "#8d9091", 10)
 	plato.rotation.z = .06
-	g.cyl(n, Vector3(.62, .045, -.32), .085, .012, "#3b3a30", 10)
-	_cosas["plato"] = g.action(n, Vector3(.62, .05, -.32), Vector3(.26, .12, .26), "plato", "")
+	g.cyl(n, Vector3(PLATO.x - CUCHA.x, .045, PLATO.z - CUCHA.z), .085, .012, "#3b3a30", 10)
+	_cosas["plato"] = g.action(n, PLATO - CUCHA + Vector3.UP * .05, Vector3(.26, .12, .26), "plato", "")
 	_nombrar()
 
 
@@ -839,7 +841,8 @@ func _mirar_rumbo() -> float:
 		return INF
 	var ang := atan2(d.x, d.z)
 	# Gira el cuerpo solo si la cabeza no alcanza.
-	if absf(wrapf(ang - raiz.rotation.y, -PI, PI)) < 1.25:
+	# Para levantar la pelota sí la encara: la boca tiene que quedarle encima.
+	if absf(wrapf(ang - raiz.rotation.y, -PI, PI)) < (.3 if estado == "levantar" else 1.25):
 		return INF
 	return ang
 
@@ -1399,7 +1402,8 @@ func _pensar(dt: float):
 		_mirar = null
 		_parar()
 		if raiz.position.distance_to(CUCHA) > .5:
-			_ir(CUCHA, 1.6)
+			# Desde el playón hay que dar la vuelta al edificio: lejos, va al trote.
+			_ir(CUCHA, 1.6 if raiz.position.distance_to(CUCHA) < 6.0 else 2.4)
 	match estado:
 		"descansar":
 			_descansar(descanso)
@@ -1473,7 +1477,19 @@ func _descansar(descanso: bool):
 	if not descanso:
 		_volver()
 	elif _v < .05:
-		_poner("echado", .8)
+		_echarse_en_cucha("echado", .8)
+
+
+## Se da vuelta hacia el fondo y recién ahí se echa: ni la nariz contra la pared ni el cuerpo en la casita.
+## Verdadero cuando ya se echó.
+func _echarse_en_cucha(pose: String, dur: float) -> bool:
+	if _pose == pose:
+		return true
+	_mirar = CUCHA + Vector3(sin(RUMBO_CUCHA) * 6.0, .4, cos(RUMBO_CUCHA) * 6.0)
+	if _pose == "parado" and (not _quieto_pose() or _mirar_rumbo() != INF or absf(_giro) > .1):
+		return false
+	_poner(pose, dur)
+	return true
 
 
 func _pasear(dt: float):
@@ -1506,17 +1522,21 @@ func _pasear(dt: float):
 				_mirar_nico_si_cerca()
 				return
 			_hocico = 0.0
+			_a_cama = ""
 			var r := azar.randf()
 			_a_tomar = _sed <= 0.0 and r < .4 and _alcanzable_punto(PLATO)
 			if _a_tomar:
 				_meta = PLATO + (PLATO - CUCHA).normalized() * .55
+			elif r < .1:
+				_meta = CUCHA
 			elif r < .3:
 				_meta = BAJO_TECHO[azar.randi_range(0, BAJO_TECHO.size() - 1)]
 			elif r < .75:
 				_meta = RINCONES[azar.randi_range(0, RINCONES.size() - 1)]
 			else:
 				_meta = _al_azar(6.0)
-			_meta = _cerca_destino(_meta + Vector3(azar.randf_range(-.6, .6), 0, azar.randf_range(-.6, .6)))
+			if _meta != CUCHA:
+				_meta = _cerca_destino(_meta + Vector3(azar.randf_range(-.6, .6), 0, azar.randf_range(-.6, .6)))
 			if _ir(_meta, azar.randf_range(.9, 1.25) if azar.randf() < .8 else 2.1):
 				_sub = 1
 				_mirar = null
@@ -1537,6 +1557,8 @@ func _pasear(dt: float):
 				_t = 0.0
 				_actividad()
 		2:
+			if _a_cama != "" and _echarse_en_cucha(_a_cama, 1.0):
+				_a_cama = ""
 			_espera -= dt
 			if _rasca > 0.0:
 				_rasca -= dt
@@ -1559,6 +1581,11 @@ func _actividad():
 	if _a_tomar and _plano(raiz.position).distance_to(PLATO) < 1.2:
 		_a_tomar = false
 		_tomar_agua()
+		return
+	# En su manta se echa siempre, llueva o no.
+	if _plano(raiz.position).distance_to(CUCHA) < .5:
+		_a_cama = "echado" if azar.randf() < .6 else "dormido"
+		_espera = azar.randf_range(20.0, 50.0)
 		return
 	if techo and _mojado > 20.0 and r < .75:
 		_sacudirse()
@@ -1817,7 +1844,8 @@ func _levantar_pelota(dt: float):
 	if not _quieto_pose():
 		return
 	var desvio := wrapf(atan2(d.x, d.z) - raiz.rotation.y, -PI, PI)
-	if absf(desvio) > .4 and _t < 1.2:
+	# Con la pelota entre las patas no hay hacia dónde girar: la levanta así.
+	if absf(desvio) > .4 and _t < 1.2 and _mirar_rumbo() != INF:
 		_t = minf(_t, .05)
 		return
 	_hocico = minf(1.0, _t / .3)
@@ -2081,10 +2109,9 @@ func _reponer_pelota(dt: float):
 		return
 	# Ni la cucha ni la pelota a la vista de Nico: si no, se vería desaparecer.
 	if (
-		j.nico.global_position.distance_to(CUCHA) < 7.0
+		_cucha_a_la_vista()
 		or j.nico.global_position.distance_to(pelota.global_position) < 7.0
 		or a_la_vista(pelota.global_position)
-		or a_la_vista(CUCHA)
 	):
 		_reponer = 5.0
 		return
@@ -2094,6 +2121,14 @@ func _reponer_pelota(dt: float):
 	pelota.angular_velocity = Vector3.ZERO
 	pelota.sleeping = false
 	_reponer = -1.0
+
+
+## Desde el salón y el depósito la pared del fondo, que no tiene ventanas, la tapa por más cerca que esté.
+func _cucha_a_la_vista() -> bool:
+	var n: Vector3 = j.nico.global_position
+	if j.interior(n) and n.x < 8.55 and n.x > -5.0 and n.z < 5.0:
+		return false
+	return n.distance_to(CUCHA) < 7.0 or a_la_vista(CUCHA)
 
 
 func a_la_vista(p: Vector3) -> bool:
@@ -2194,7 +2229,7 @@ func disparar(hacia: Vector3):
 func devolver(pos := CUCHA):
 	_soltar_tarea()
 	afuera = false
-	_plantar(pos, 2.3)
+	_plantar(pos, RUMBO_CUCHA if pos == CUCHA else 2.3)
 	visible_en_historia = true
 	modo("libre")
 
@@ -2778,7 +2813,7 @@ func _fondo(dt: float):
 			var nico := _plano(j.nico.global_position)
 			var llego := (
 				raiz.position.distance_to(_junto) < 2.6
-				or (nico.distance_to(_junto) < 1.5 and raiz.position.distance_to(nico) < 3.5)
+				or (nico.distance_to(_junto) < 1.5 and raiz.position.distance_to(nico) < 2.4)
 			)
 			# Sólo suelta adentro del playón: afuera no hay grilla para volver a la rutina.
 			if llego and libre(raiz.position):

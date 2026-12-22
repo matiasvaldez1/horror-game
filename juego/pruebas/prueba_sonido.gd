@@ -314,7 +314,10 @@ func ultimo_paso() -> String:
 func pisadas():
 	var casos := {
 		Vector3(0, 0, 2): ["baldosa", true],
-		Vector3(6.6, 0, -6.5): ["chapa", false],
+		j.tareas.BOCAS.boca_super: ["chapa", false],
+		j.tareas.BOCAS.boca_gasoil: ["chapa", false],
+		Vector3(-6.325, 0, -10.55): ["piedra", false],
+		Vector3(6.6, 0, -6.5): ["piedra", false],
 		Vector3(1.5, 0, -6.3): ["charco", false],
 		Vector3(0, 0, -23): ["charco", false],
 		Vector3(12, 0, -12): ["piedra", false],

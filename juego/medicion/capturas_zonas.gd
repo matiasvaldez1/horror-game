@@ -31,7 +31,8 @@ const ZONAS := [
 	["ruta", Vector3(-6, 1.7, -21.5), Vector3(20, 1.4, -23.5)],
 	["ruta_acceso", Vector3(-2.5, 1.7, -13.5), Vector3(-10, 2.5, -20)],
 	["contenedor_salida", Vector3(9.15, 1.7, 2.0), Vector3(14.0, 1.2, 3.4)],
-	["retornables", Vector3(9.5, 1.7, 2.6), Vector3(10.9, .8, 7.3)],
+	["retornables", Vector3(10.2, 1.7, 6.1), Vector3(12.32, .6, 9.34)],
+	["medidores", Vector3(-6.32, 1.6, -8.65), Vector3(-6.32, .1, -10.55)],
 	["contenedor", Vector3(10., 1.7, -9.95), Vector3(14.6, .8, -5.25)],
 	["contenedor_cerca", Vector3(13.9, 1.7, -7.75), Vector3(14.6, .8, -5.25)],
 ]

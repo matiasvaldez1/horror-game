@@ -6,18 +6,10 @@ const Tramos = preload("res://tramos.gd")
 ## [tramo, paso, rótulo, sitio]
 const ESCENAS := [
 	# Martes
-	["mar_surtidor", "llegada", "Mar · Surtidor", "Auto"],
-	["mar_surtidor", "armario", "Mar · El armario", "Caja"],
+	["mar_surtidor", "llegada", "Mar · Primer turno", "Auto"],
 	["mar_surtidor", "cargar", "Mar · Aníbal", "Surtidor 2"],
 	["mar_caja", "cobrar", "Mar · Caja", "Caja"],
-	["mar_caja", "vuelto", "Mar · El vuelto", "Caja"],
-	["mar_caja", "parabrisas", "Mar · Parabrisas", "Surtidor 2"],
-	["mar_caja", "numero", "Mar · El número", "Caja"],
-	["mar_tormenta", "lista", "Mar · Tormenta", "Caja"],
-	["mar_tormenta", "parpadeo", "Mar · El parpadeo", "Servicio"],
-	["mar_tormenta", "mate", "Mar · Mate", "Caja"],
-	["mar_ventanilla", "bandeja", "Mar · Ventanilla", "Ventanilla"],
-	["mar_ventanilla", "sergio_se_va", "Mar · Sergio se va", "Ventanilla"],
+	["mar_tormenta", "sergio_se_va", "Mar · Sergio se va", "Caja"],
 	["mar_ventanilla", "madre", "Mar · La madre", "Caja"],
 	["mar_fijo", "suena", "Mar · El fijo", "Teléfono"],
 	["mar_fijo", "cerrar", "Mar · Cierre", "Caja"],
@@ -186,7 +178,7 @@ static func iniciar(j, i: int, perfil := "mixto"):
 	for anterior in dia:
 		d._dias[anterior].saltar("", "", PERFILES[perfil])
 	d._dias[dia].saltar(escena[0], escena[1], PERFILES[perfil])
-	d.dia = dia
+	# ir() necesita el día anterior para desmontar el turno al saltar.
 	d.ir(escena[0], true, {"paso": escena[1]})
 	mover(j, escena[3])
 	j.hud.aviso(d.meta(), 6)

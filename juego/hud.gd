@@ -5,6 +5,8 @@ const Marca = preload("res://marca.gd")
 
 var j
 var atajo: Label
+var objetivo: Label
+var _consulta_objetivo := 0.0
 var prompt: Label
 var texto: Label
 var tiempo := 0.0
@@ -293,7 +295,12 @@ func montar(juego):
 	capa_juego.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	reloj = a_maquina(rotulo(capa_juego, "03:17", Vector2(36, 20), Vector2(148, 35), 14))
 	atajo = rotulo(capa_juego, "", Vector2(676, 20), Vector2(442, 35), MINIMO)
-	for rot in [atajo, reloj]:
+	objetivo = rotulo(capa_juego, "", Vector2(676, 20), Vector2(442, 35), 17)
+	objetivo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	objetivo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	medida(objetivo, 17, MINIMO)
+	objetivo.hide()
+	for rot in [atajo, reloj, objetivo]:
 		rot.add_theme_color_override("font_outline_color", Color("#090f12dc"))
 		rot.add_theme_constant_override("outline_size", 3)
 	atajo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -530,7 +537,7 @@ func refrescar_atajo():
 	if atajo_historia and not conoce("celular", 1) and j and j.celular and j.celular.a_la_vista():
 		partes.append(Copy.t("ayuda.atajo.celular"))
 	if not conoce("ronda", 1):
-		partes.append(Copy.t("ayuda.atajo.ronda"))
+		partes.append(Copy.t("ayuda.atajo.pendientes") if atajo_historia else Copy.t("ayuda.atajo.ronda"))
 	atajo.text = "    ".join(partes)
 	atajo.modulate.a = .62
 
@@ -718,7 +725,27 @@ func libre() -> bool:
 	return tiempo <= .25 and cola.is_empty()
 
 
+## El teléfono, el cobro y el cierre pueden cambiar la indicación sin cambiar de paso.
+## Los subtítulos y su cola son independientes de este renglón.
+func actualizar_objetivo(dt := 0.0):
+	var libre: bool = reloj.visible and not j.pausa and not panel.visible and j.ui.modo == "" and j.lectura == ""
+	atajo.self_modulate.a = 1.0 if libre else 0.0
+	var mostrar: bool = libre and j.desvio != null and j.desvio.activo
+	if mostrar and objetivo.visible and dt > 0.0:
+		_consulta_objetivo -= dt
+		if _consulta_objetivo > 0.0:
+			return
+	var siguiente: String = j.desvio.indicador() if mostrar else ""
+	_consulta_objetivo = .12
+	if objetivo.text == siguiente:
+		return
+	objetivo.text = siguiente
+	objetivo.visible = siguiente != ""
+	atajo.position.y = 48 if objetivo.visible else 20
+
+
 func _process(dt):
+	actualizar_objetivo(dt)
 	if not j.pausa and not panel.visible:
 		# Alguien escribió el aviso a mano o lo cortó (una etapa nueva): lo que esperaba ya no corresponde.
 		if texto.text != _puesto or tiempo < _previo - dt - .05:

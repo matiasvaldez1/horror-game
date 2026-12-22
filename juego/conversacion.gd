@@ -151,10 +151,10 @@ func _process(dt: float):
 	# Al hablar desde la caja, Nico se asoma por el costado del visor.
 	# El cuerpo queda quieto y el rayo de uso sigue saliendo de la cámara.
 	var lado := Vector2.ZERO
-	var caja: bool = actor == "sergio" and nico.position.z > 2.65
+	var caja: bool = actor == "sergio" and nico.position.z > 2.95 and _cabeza().z < 2.0
 	if caja:
 		lado.x = clampf(.48 - nico.position.x, 0.0, .29)
-		lado.y = -minf(.27, nico.position.z - 2.65)
+		lado.y = -minf(.27, nico.position.z - 2.95)
 	_asomarse(_lado0.lerp(lado, e))
 	# Seguir la cabeza sin copiar cada cabeceo, asentimiento o gesto: lo chico queda dentro del cuadro
 	# y la cámara solo acompaña, despacio, lo que se corre de verdad (un paso atrás, un giro). Sin mareo.

@@ -869,7 +869,7 @@ func mundo_real():
 	await physics_frame
 	await physics_frame
 	# Mariana del mostrador al surtidor (despedida), por la puerta abierta.
-	g.ubicar("mariana", Vector3(.08, 0, 1.13), PI)
+	g.ubicar("mariana", Vector3(.08, 0, 1.43), PI)
 	g.andar("mariana", [Vector3(0, 0, -2.3), Vector3(0, 0, -5.3), Vector3(4.12, 0, -6.65)], 1.58, PI / 2)
 	validar(await sin_chocar(j, "mariana"), "Mariana entre el mostrador y el surtidor")
 	g.ocultar("mariana")

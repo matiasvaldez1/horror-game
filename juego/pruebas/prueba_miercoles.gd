@@ -230,7 +230,10 @@ func mision():
 	ver(j.gente.en_camino("hombre"), "la silueta se mete detrás del tronco")
 	ver(hasta(func(): return d.paso == "luces", 6.0), "y queda un solo objetivo")
 	pasar(.3)
-	ver(aviso() == Copy.t("miercoles.objetivo_luces"), "«Volver a las luces.»: " + aviso())
+	ver(
+		j.hud.objetivo.text == Copy.t("miercoles.objetivo_luces") and aviso() != j.hud.objetivo.text,
+		"las luces se indican sólo en la esquina"
+	)
 	ver(
 		is_equal_approx(j.musica.sonando().tension, 1.0),
 		"la música entera, para correr: %s" % j.musica.sonando().tension

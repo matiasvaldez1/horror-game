@@ -12,8 +12,9 @@ const CAMINO := [
 	Vector3(59, 0, -18.97),
 	Vector3(26, 0, -18.97),
 	Vector3(10, 0, -18.97),
-	Vector3(8.15, 0, -14.3),
-	Vector3(8.15, 0, -6.2),
+	# Rodear la trompa incluso si en el surtidor 2 está el camión.
+	Vector3(8.95, 0, -14.3),
+	Vector3(8.95, 0, -6.2),
 	Vector3(6.3, 0, -5.68),
 	Vector3(2.14, 0, -5.61)
 ]

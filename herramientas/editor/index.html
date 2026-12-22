@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Guion · Madrugada</title>
+  <link rel="icon" href="/marca.svg">
+  <link rel="stylesheet" href="/editor.css">
+  <script type="module" src="/editor.js"></script>
+</head>
+<body>
+  <nav aria-label="Índice del guion">
+    <div class="marca"><img src="/marca.svg" alt="Madrugada"><span>Editor de guion</span><button class="movil" id="cerrarIndice">Cerrar</button></div>
+    <div class="buscar">
+      <input type="search" id="buscar" placeholder="Buscar en el guion" aria-label="Buscar frase, clave, personaje o nota">
+      <select id="filtro" aria-label="Filtrar el guion">
+        <option value="">Todos los textos</option><option value="pendiente">Pendientes</option>
+        <option value="aprobado">Aprobados</option><option value="quitar">Para quitar</option>
+        <option value="notas">Con notas</option><option value="cambios">Modificados</option>
+      </select>
+    </div>
+    <div id="indice"></div>
+    <footer><div><span>Revisión</span><span id="cuenta"></span></div><progress id="avance" max="1" value="0"></progress></footer>
+  </nav>
+  <header>
+    <button id="abrirIndice" class="movil">Índice</button><span id="ruta"></span>
+    <button id="guardado" aria-live="polite">Cargando…</button>
+    <button id="validar" title="Revisar el guion y regenerar el índice">Verificar guion</button>
+    <button id="abrirNotas" class="movil">Revisión</button>
+  </header>
+  <main>
+    <div id="pagina">
+      <div class="titulo">
+        <h1 id="escena">Abriendo el guion…</h1>
+        <button id="anterior" aria-label="Escena anterior" title="Escena anterior">‹</button>
+        <button id="siguiente" aria-label="Escena siguiente" title="Escena siguiente">›</button>
+      </div>
+      <div id="resumen"></div><div id="lineas"></div>
+      <button id="continuar"></button>
+    </div>
+  </main>
+  <aside aria-label="Revisión del texto seleccionado">
+    <div class="fila"><h2>En pantalla</h2><button id="ampliar">Ampliar</button><button class="movil" id="cerrarNotas">Cerrar</button></div>
+    <button id="vista" aria-label="Ampliar la vista previa"></button>
+    <div class="fila pequeno"><span id="tipo"></span><span id="largo"></span></div>
+    <section>
+      <h2>Revisión</h2>
+      <div id="estados" role="group" aria-label="Estado">
+        <button data-estado="pendiente">Pendiente</button>
+        <button data-estado="aprobado">Aprobado</button>
+        <button data-estado="quitar">Para quitar</button>
+      </div>
+      <label for="nota">Nota privada</label>
+      <textarea id="nota" rows="4" placeholder="¿Qué cambiarías en esta línea?"></textarea>
+    </section>
+    <section id="contexto"><h2>Contexto</h2><div id="acotacion"></div></section>
+    <section>
+      <div class="fila"><h2>Original y cambios</h2><button id="historial">Ver historial</button></div>
+      <code id="clave"></code>
+      <div id="variables"></div>
+    </section>
+    <button id="instrucciones">Cómo probar los cambios</button>
+  </aside>
+  <dialog id="modal">
+    <div class="fila"><h2 id="tituloModal"></h2><button id="cerrar">Cerrar</button></div>
+    <div id="detalle"></div>
+  </dialog>
+  <div id="aviso" role="alert" hidden></div>
+</body>
+</html>

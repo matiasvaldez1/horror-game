@@ -105,7 +105,7 @@ func ejecutar():
 		verificar(not m._dentro(b), "%s no arranca dentro de un mueble" % o.nombre(b))
 
 	# Bug: vaciar en el tacho tiraba la bombilla al hueco entre la mesada y el tacho, fuera de alcance.
-	await mirar(Vector3(.37, .02, 3.25), m.mate.global_position)
+	await mirar(Vector3(.37, .02, 3.5), m.mate.global_position)
 	j.usar(m.mate)
 	await mirar(Vector3(2.62, .02, 3.75), m.TACHO + Vector3.UP * .5)
 	tecla(KEY_E)
@@ -162,7 +162,7 @@ func ejecutar():
 
 	# Bug: el mate prestado volvía sin bombilla pero ofrecía Tomar, y caía al piso.
 	await de_nuevo()
-	await mirar(Vector3(.37, .02, 3.25), m.mate.global_position)
+	await mirar(Vector3(.37, .02, 3.5), m.mate.global_position)
 	o.agarrar(m.mate)
 	m.cebado = true
 	m._prestar()
@@ -175,7 +175,7 @@ func ejecutar():
 	verificar(m.uso(m.mate) != "Tomar", "sin bombilla no ofrece tomar")
 	tecla(KEY_R)
 	verificar(m.cebado, "R sin bombilla no toma")
-	await mirar(Vector3(.37, .02, 3.25), Vector3(.37, .98, 2.3))
+	await mirar(Vector3(.37, .02, 3.5), Vector3(.37, .98, 2.6))
 	tecla(KEY_Q)
 	await segundos(.8)
 	await mirar(Vector3(10.3, .02, -2.3), m.bombilla.global_position)
@@ -201,7 +201,7 @@ func ejecutar():
 
 	# Bug: Q después de girarlo dejaba el mate acostado y rodaba del mostrador.
 	await de_nuevo()
-	await mirar(Vector3(.37, .02, 3.25), m.mate.global_position)
+	await mirar(Vector3(.37, .02, 3.5), m.mate.global_position)
 	tecla(KEY_E)
 	boton(MOUSE_BUTTON_RIGHT, true)
 	for i in 12:
@@ -215,7 +215,7 @@ func ejecutar():
 	m.tapada = false
 	await cuadros(10)
 	verificar(inclinacion(m.mate) > 20.0, "girado en la mano (%.0f°)" % inclinacion(m.mate))
-	await mirar(Vector3(.37, .02, 3.25), Vector3(.2, .98, 2.2))
+	await mirar(Vector3(.37, .02, 3.5), Vector3(.2, .98, 2.5))
 	var antes := rumbo(m.mate)
 	# Q llega en un cuadro de proceso, como en el juego, no dentro del paso de física.
 	await process_frame
@@ -231,7 +231,7 @@ func ejecutar():
 
 	# Un mate acostado no queda lleno: se vuelca y la bombilla aparece al lado.
 	await de_nuevo()
-	m.mate.global_transform = Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(.37, 1.05, 2.3))
+	m.mate.global_transform = Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(.37, 1.05, 2.6))
 	await segundos(1.2)
 	verificar(not m.cargado and m.sucio, "el mate acostado se vuelca")
 	verificar(
@@ -257,7 +257,7 @@ func ejecutar():
 	m.mate.linear_velocity = Vector3.ZERO
 	await segundos(.8)
 	verificar(m.mate.global_position.distance_to(inicio) < .2, "bajo el piso vuelve al mostrador")
-	m.mate.global_position = Vector3(-1.0, .5, 2.13)
+	m.mate.global_position = Vector3(-1.0, .5, 2.43)
 	m.mate.freeze = true
 	await cuadros(2)
 	m.mate.freeze = false
@@ -279,12 +279,12 @@ func ejecutar():
 
 	# Bug: trabado detrás del mostrador, el mate se soltaba de golpe. Ahora vuelve a la mano.
 	await de_nuevo()
-	await mirar(Vector3(.37, .02, 3.25), m.mate.global_position)
+	await mirar(Vector3(.37, .02, 3.5), m.mate.global_position)
 	tecla(KEY_E)
 	await cuadros(10)
 	j.nico.rotation.y = 0.0
 	j.nico.cam.rotation.x = 0.0
-	m.mate.global_position = Vector3(.37, .45, 1.45)
+	m.mate.global_position = Vector3(.37, .45, 1.6)
 	m.mate.linear_velocity = Vector3.ZERO
 	await segundos(.8)
 	verificar(o.mano == m.mate, "no se suelta trabado")
@@ -295,7 +295,7 @@ func ejecutar():
 	verificar(m.cargado, "trabado no vuelca la yerba")
 
 	# Girar sin inspeccionar: Z y X sobre el eje vertical, Shift+Rueda de a quince grados, T endereza.
-	await mirar(Vector3(.37, .02, 3.25), Vector3(.37, 1.0, 2.3))
+	await mirar(Vector3(.37, .02, 3.5), Vector3(.37, 1.0, 2.6))
 	await cuadros(15)
 	verificar(inclinacion(m.mate) < 5.0, "el mate se lleva derecho (%.0f°)" % inclinacion(m.mate))
 	j.pista()
@@ -373,7 +373,7 @@ func ejecutar():
 	# Algo que no se para conserva el giro que le di.
 	await de_nuevo()
 	var atado: RigidBody3D = o.lista.filter(func(b): return b.get_meta("id") == "atado")[0]
-	await mirar(Vector3(1.38, .02, 2.9), atado.global_position)
+	await mirar(Vector3(1.38, .02, 3.25), atado.global_position)
 	o.agarrar(atado)
 	await cuadros(8)
 	tecla(KEY_Z)
@@ -500,11 +500,11 @@ func tomar_y_lavar():
 		if c is MeshInstance3D and c.mesh is CylinderMesh and c.position.y > .03 and c != m._agua_vis:
 			verificar(false, "sigue habiendo una tapa sobre la boca")
 	# Sin cebar, R explica y la ayuda dice qué falta.
-	await mirar(Vector3(.37, .02, 3.25), m.mate.global_position)
+	await mirar(Vector3(.37, .02, 3.5), m.mate.global_position)
 	tecla(KEY_E)
 	await cuadros(3)
 	verificar(o.mano == m.mate, "agarrar el mate")
-	await mirar(Vector3(.37, .02, 3.25), Vector3(.37, .6, 1.2))
+	await mirar(Vector3(.37, .02, 3.5), Vector3(.37, .6, 1.2))
 	j.pista()
 	verificar(j.hud.prompt.text.contains("cebalo con el termo"), "la ayuda pide cebar: " + j.hud.prompt.text)
 	tecla(KEY_R)
@@ -512,7 +512,7 @@ func tomar_y_lavar():
 	# Cebar con el termo mirándolo, con la tecla de siempre.
 	var termo: float = m.termo_agua
 	m.termo_temp = 80.0
-	await mirar(Vector3(.6, .02, 3.0), m.termo.global_position)
+	await mirar(Vector3(.6, .02, 3.3), m.termo.global_position)
 	verificar(
 		j.blanco == m.termo and j.hud.prompt.text.contains("[E]  Cebar"),
 		"mirar el termo con el mate ofrece cebar: " + j.hud.prompt.text
@@ -568,7 +568,7 @@ func tomar_y_lavar():
 	verificar(m.termo_agua < 1.0 - .04 * (m.LAVADO - 4), "el termo se fue gastando (%.2f)" % m.termo_agua)
 	m.ejecutar(m.mate, m.termo)
 	verificar(not m.cebado and j.hud.texto.text.contains("tacho"), "lavado no se ceba: " + j.hud.texto.text)
-	await mirar(Vector3(.37, .02, 3.25), Vector3(.37, .6, 1.2))
+	await mirar(Vector3(.37, .02, 3.5), Vector3(.37, .6, 1.2))
 	verificar(j.hud.prompt.text.contains("Lavado"), "la ayuda pide tirar la yerba: " + j.hud.prompt.text)
 	# Vaciar en el tacho, enjuagar y armar otro con yerba nueva.
 	await mirar(Vector3(2.62, .02, 3.75), m.TACHO + Vector3.UP * .5)
@@ -756,7 +756,7 @@ func bombilla_nunca_se_pierde():
 	# Revolear el mate armado contra la pared y las heladeras: se vuelca al golpear y la bombilla aparece.
 	for hacia in [Vector3(.37, 1.3, 1.0), Vector3(3.0, 1.0, 4.6), Vector3(-1.0, 1.6, 5.2), Vector3(.37, .2, 2.9)]:
 		await de_nuevo()
-		await mirar(Vector3(.37, .02, 3.25), hacia)
+		await mirar(Vector3(.37, .02, 3.5), hacia)
 		o.agarrar(m.mate)
 		await cuadros(4)
 		o.carga = .9
@@ -765,7 +765,7 @@ func bombilla_nunca_se_pierde():
 		await bombilla_bien("mate revoleado hacia " + str(hacia))
 	# Agarrar el mate en el aire después del golpe: la bombilla no puede quedar esperando.
 	await de_nuevo()
-	await mirar(Vector3(.37, .02, 3.25), Vector3(.37, 1.3, 1.0))
+	await mirar(Vector3(.37, .02, 3.5), Vector3(.37, 1.3, 1.0))
 	o.agarrar(m.mate)
 	await cuadros(4)
 	o.carga = .9
@@ -809,11 +809,11 @@ func bombilla_nunca_se_pierde():
 		Vector3(1.95, 1.02, 4.66),
 		Vector3(1.04, 1.08, 4.6),
 		Vector3(2.62, .75, 4.68),
-		Vector3(1.18, 1.25, 2.24),
-		Vector3(-.53, 1.62, 1.98),
+		Vector3(1.18, 1.25, 2.54),
+		Vector3(-.53, 1.62, 2.28),
 		Vector3(-2.45, 1.04, 2.3),
 		Vector3(1.3, 1.0, 4.93),
-		Vector3(.2, 1.1, 2.5)
+		Vector3(.2, 1.1, 2.8)
 	]:
 		m.bombilla.global_transform = Transform3D(Basis.IDENTITY, lugar)
 		m.bombilla.linear_velocity = Vector3.ZERO
@@ -940,7 +940,7 @@ func cebado_en_la_mano():
 ## El sorbo animado: fases con easing, sin saltos, R que no reinicia, cortes suaves y la cámara que vuelve.
 func sorbo_animado():
 	await de_nuevo()
-	await mirar(Vector3(.37, .02, 3.25), Vector3(.37, 1.5, 0))
+	await mirar(Vector3(.37, .02, 3.5), Vector3(.37, 1.5, 0))
 	m.cebadas = 0
 	cebado_en_la_mano()
 	await segundos(2.0)
@@ -1073,7 +1073,7 @@ func sorbo_animado():
 	for corte in ["soltar", "otro", "dialogo", "pausa"]:
 		# Soltado a medias puede volcarse: cada corte empieza con el mate armado.
 		await de_nuevo()
-		await mirar(Vector3(.37, .02, 3.25), Vector3(.37, 1.5, 0))
+		await mirar(Vector3(.37, .02, 3.5), Vector3(.37, 1.5, 0))
 		cebado_en_la_mano()
 		await cuadros(3)
 		pitch = c.rotation.x
@@ -1136,7 +1136,7 @@ func sorbo_sin_llegar():
 		await process_frame
 	for corte in ["soltar", "dialogo", "pausa"]:
 		await de_nuevo()
-		await mirar(Vector3(.37, .02, 3.25), Vector3(.37, 1.5, 0))
+		await mirar(Vector3(.37, .02, 3.5), Vector3(.37, 1.5, 0))
 		cebado_en_la_mano()
 		# El último: cortado antes no deja el mate vacío.
 		m.sorbos = 1
@@ -1185,7 +1185,7 @@ func sorbo_sin_llegar():
 			o.soltar(false)
 	# Cortado por una charla después de tomar el último: se tomó, pero Nico no habla encima.
 	await de_nuevo()
-	await mirar(Vector3(.37, .02, 3.25), Vector3(.37, 1.5, 0))
+	await mirar(Vector3(.37, .02, 3.5), Vector3(.37, 1.5, 0))
 	cebado_en_la_mano()
 	m.sorbos = 1
 	m.cebadas = 1

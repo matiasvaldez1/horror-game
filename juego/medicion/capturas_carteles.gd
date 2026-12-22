@@ -11,7 +11,7 @@ const VISTAS := [
 	["gomeria_cartel", Vector3(-13.1, 1.6, 2.2), Vector3(-12.3, 1.9, 3.6), 44.0],
 	["gomeria_costado", Vector3(-5.8, 1.7, 2.4), Vector3(-9.1, 2.0, 6.1), 48.0],
 	["gomeria_pizarra", Vector3(-13.4, 1.7, 6.6), Vector3(-13.7, 2.1, 8.5), 40.0],
-	["gomeria_balanceadora", Vector3(-14.6, 1.6, 4.6), Vector3(-15.1, 1.7, 6.5), 44.0],
+	["gomeria_balanceadora", Vector3(-12.65, 1.6, 6.4), Vector3(-11.99, 1.7, 4.3), 44.0],
 	["gomeria_almanaque", Vector3(-10.4, 1.62, 6.1), Vector3(-9.3, 1.62, 6.4), 40.0],
 	["gomeria_mundial", Vector3(-14.4, 1.75, 7.3), Vector3(-15.7, 1.85, 7.55), 40.0],
 	["servicio", Vector3(12.2, 1.7, 2.4), Vector3(8.6, 2.2, 2.2), 50.0],

@@ -26,7 +26,7 @@ func montar(juego):
 	add_child(sobre)
 	# Al lado del fijo, en el tramo del mostrador que dejan libre las golosinas: amarillo fuerte sobre la
 	# fórmica marrón, con la franja roja del laboratorio, para que se vea desde la puerta.
-	sobre.position = Vector3(.82, 1.021, 2.2)
+	sobre.position = Vector3(.82, 1.021, 2.5)
 	sobre.rotation.y = PI / 2 - .12
 	j.g.box(sobre, Vector3.ZERO, Vector3(.29, .012, .18), "#f2c014")
 	j.g.box(sobre, Vector3(-.02, .008, 0), Vector3(.17, .004, .075), "#f7f0dc")

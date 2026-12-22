@@ -9,8 +9,8 @@ extends RefCounted
 const TRAMOS := [
 	["mar_surtidor", 0, "18:00", "18:40", "tarde", "calmo", "sergio", false, false],
 	["mar_caja", 0, "18:40", "19:45", "atardecer", "calmo", "sergio", false, false],
-	["mar_tormenta", 0, "19:45", "21:15", "tormenta", "inquieto", "sergio", false, false],
-	["mar_ventanilla", 0, "21:15", "22:50", "noche", "calmo", "nico", false, false],
+	["mar_tormenta", 0, "19:45", "22:00", "tormenta", "inquieto", "sergio", false, false],
+	["mar_ventanilla", 0, "22:00", "22:50", "noche", "calmo", "nico", false, false],
 	["mar_fijo", 0, "22:50", "23:40", "noche_cerrada", "inquieto", "nico", true, false],
 	["mie_turno", 1, "18:00", "19:40", "tarde", "calmo", "sergio", false, false],
 	["mie_perro", 1, "19:40", "20:30", "noche", "inquieto", "sergio", false, false],

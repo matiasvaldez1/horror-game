@@ -515,6 +515,11 @@ func probar():
 			cerca = minf(cerca, Vector2(planta[0].x - cruce.x, planta[0].z - cruce.z).length())
 		ver(cerca > 1.5, "nada plantado a menos de un metro y medio del cruce de Irma en %s (%.1f m)" % [cruce, cerca])
 	# El auto gris, con la regla del juego (inquietud.a_la_vista): desde la caja, el playón y el paseo.
+	# Se mide el terreno con la ruta libre. Un camión de paso puede tapar la banquina
+	# durante todo el barrido. Los dos pasos de física de abajo retiran también su cuerpo.
+	var espera_trafico: float = j.sonido._traffic_wait
+	j.sonido._traffic_wait = INF
+	j.sonido._truck.stop()
 	j.acecho.banquina(false)
 	j.acecho.banquina(true)
 	j.acecho.estado = ""
@@ -556,6 +561,7 @@ func probar():
 		)
 		print("  desde %s: %s (el rayo llega a «%s»)" % [parada[0], "se ve" if visto else "no se ve", tapa])
 	j.acecho.banquina(false)
+	j.sonido._traffic_wait = espera_trafico
 
 	# 7. El fondo: el arroyo llega al tajamar entre los troncos, sin sacar un árbol y lejos de lo que se camina.
 	ver(not j.fondo.get_script().source_code.contains("Relieve"), "fondo.gd no sabe del relieve")

@@ -540,7 +540,11 @@ func cierre():
 	await tecla(KEY_SPACE)
 	await espera(1.2)
 	# Al depósito por la mochila (salta a la puerta del armario) y de ahí a pie, por el frente.
-	DiasDev.mover(j, "Depósito")
+	# El punto de entrada al depósito mira a la puerta de servicio. Ir de frente
+	# al tercer armario para que el lateral del segundo no tape la mochila.
+	var boca: Vector3 = j.local.armarios[2].boca
+	j.nico.position = Vector3(7.2, .02, boca.z - .17)
+	j.nico.velocity = Vector3.ZERO
 	await espera(.5)
 	await usar("armario_nico")
 	await espera(.8)

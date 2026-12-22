@@ -147,7 +147,7 @@ func inventario():
 
 
 func llamada():
-	await vista(Vector3(1.18, 0, 3.22), j.historia.FIJO)
+	await vista(Vector3(1.18, 0, 3.4), j.historia.FIJO)
 	p.paso(23.0)
 	verificar(not p.atiende(), "llamada anticipada")
 	p.paso(1.1)

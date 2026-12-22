@@ -1,6 +1,6 @@
 extends "res://pruebas/arnes.gd"
-## El plano de apertura del martes (desvio_entrada.gd): la casa de los abuelos con cámara propia y fija,
-## los dos textos, la mano que se lleva la mochila, el fundido, el corte a la vista de Nico y el control de
+## El plano de apertura del martes (desvio_entrada.gd): la casa de los abuelos con cámara propia,
+## los dos textos, el teléfono, la silla, el fundido, el corte a la vista de Nico y el control de
 ## vuelta, parado junto al auto. Y que se pueda pasar.
 const Entrada = preload("res://desvio_entrada.gd")
 
@@ -23,20 +23,20 @@ func probar():
 	var fin := false
 	var textos := []
 	var t := 0.0
-	while t < Entrada.MANO - .1:
+	while t < Entrada.FUNDE - .1:
 		fin = e.avanzar(DT)
 		t += DT
+		if t >= Entrada.MESA and t < Entrada.SILLA:
+			ver(e.campo.is_position_in_frustum(Entrada.LUGAR + Vector3(-.22, .79, -.42)), "se ve el Nokio")
+		if t >= Entrada.SILLA:
+			ver(e.campo.is_position_in_frustum(e._mochila.global_position + Vector3.UP * .2), "se ve la mochila")
 		if j.hud.texto.text != "" and not j.hud.texto.text in textos:
 			textos.append(j.hud.texto.text)
 	ver(
 		textos == [Copy.t("martes.casa_cama"), Copy.t("martes.casa_mochila")], "los dos textos, en orden: %s" % [textos]
 	)
-	ver(not fin and e._mochila.position == mochila and not e._brazo.visible, "la mochila sigue en la silla")
-	while t < Entrada.FUNDE - .1:
-		fin = e.avanzar(DT)
-		t += DT
-	ver(e._brazo.visible and e._mochila.position.y > mochila.y + .5, "la mano levanta la mochila")
-	ver(not fin and e.campo.global_transform == antes and not n.cam.current, "el plano es fijo hasta el corte")
+	ver(not fin and e._mochila.position == mochila, "la mochila permanece apoyada")
+	ver(e.campo.global_transform != antes and not n.cam.current, "la cámara de la casa cambia de plano")
 	while t < Entrada.CORTE + .1:
 		fin = e.avanzar(DT)
 		t += DT
@@ -51,15 +51,22 @@ func probar():
 	ver(n.cam.current and j.ui.modo == "" and j.hud.reloj.visible, "el control vuelve a Nico")
 	ver(n.position.distance_to(Entrada.PIE) < .1 and not j.adentro, "arranca junto al auto, afuera")
 	# Pasarlo: va derecho al fundido.
-	e.empezar(j)
-	e.avanzar(1.0)
-	e.saltar()
-	e.avanzar(DT)
-	ver(e.t >= Entrada.FUNDE and e.t < Entrada.CORTE, "pasar el plano lleva al fundido: %.1f" % e.t)
-	while not e.avanzar(DT):
-		pass
-	e.cerrar()
-	ver(j.ui.modo == "" and n.cam.current and not e._casa.visible, "y termina igual")
+	for momento in [0., .3, Entrada.MESA + .1, Entrada.SILLA + .2]:
+		e.empezar(j)
+		e.avanzar(momento)
+		var negro: float = j.direccion.velo.color.a
+		var cuadro: Transform3D = e.campo.global_transform
+		e.saltar()
+		e.avanzar(DT)
+		ver(
+			j.direccion.velo.color.a >= negro and e.campo.global_transform == cuadro,
+			"omitir sin destello ni salto de plano"
+		)
+		ver(e.t >= Entrada.FUNDE and e.t < Entrada.CORTE, "pasar el plano lleva al fundido: %.1f" % e.t)
+		while not e.avanzar(DT):
+			pass
+		e.cerrar()
+		ver(j.ui.modo == "" and n.cam.current and not e._casa.visible, "y termina igual")
 	d.detener()
 	await j.apagar_audio_de_prueba()
 	borrar_temporales()

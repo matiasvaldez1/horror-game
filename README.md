@@ -2,6 +2,38 @@
 
 Terror narrativo en primera persona. Ruta 8, sur de Córdoba, noviembre de 2006.
 
+## 4.2.3 · Objetivo del turno
+
+- Durante la historia, el paso actual queda arriba a la derecha. **Tab** abre los pendientes con más detalle y **M** abre el mapa.
+- Los subtítulos se pueden apagar sin perder el objetivo. La esquina se despeja para las conversaciones, las secuencias y la persecución.
+
+### 4.2.2 · MADRUGADA
+
+- El título comparte el mismo dibujo en el arranque, el menú, las cargas, los créditos y el final. La última A forma la ruta del ícono.
+- Para regenerar la marca, ejecutá `python3 -m herramientas.marca` desde la raíz con la variable `GODOT` apuntando al ejecutable del motor. Después importá el proyecto antes de exportar.
+
+### 4.2.1 · La estación
+
+- Las góndolas son más cortas. El pasillo junto a la pared oeste tiene 1,42 m de ancho.
+- Desde la caja se puede cruzar el depósito en línea recta. Los útiles de limpieza quedan en una mesada baja. El baño tiene el centro libre y más espacio para entrar desde la parra.
+- Junto al arroyo, el cartel de la estación señala la senda que vuelve al playón.
+- El martes abre con tres planos de la casa de Nico. Se puede saltear la secuencia desde el primer cuadro.
+
+### Cambios de la 4.2.0
+
+- Hay más lugar para circular entre las góndolas y la caja. Cuando Aníbal entra a pagar, Sergio se corre al lado de la radio y deja libre el mostrador.
+- Las puertas de las heladeras se deslizan y hay dos banquetas junto al vidrio del frente. La entrada del local y la del baño son más anchas.
+- La gomería tiene el acceso despejado. El pilar de la luz queda fuera del giro de los vehículos y las tapas de los tanques están junto al surtidor 1.
+- Una vereda conecta el playón con el baño y el patio. El farol del costado prende de noche cuando hay corriente.
+- La cucha de Chiquito está detrás del local. Los cajones de retornables dejaron libre el camino al generador.
+
+Para generar esta versión desde el código, seguí la [guía de Windows](docs/windows/Desarrollo.md). El ZIP publicado más abajo corresponde a la 4.1.4.
+
+## 4.1.5 · Primer turno
+
+- Sergio explica el trabajo. Aníbal pide $20 de súper, entra al local y paga en el mostrador. Una acción en el surtidor carga el monto exacto y otra en la caja cobra y da el vuelto.
+- El primer cierre solo pide contar la caja y volver al auto. En los turnos siguientes, la libreta indica qué falta y reconoce si el baño ya está cerrado con llave.
+
 ## 4.1.4 · carga más corta
 
 - La carga inicial compila una docena de sombreadores menos: los carteles, las luces sin sombra, el mate, la tele y el monitor, el maíz y los halos comparten programa con lo que ya se ve igual. Se ve todo como antes.
@@ -54,7 +86,7 @@ Una campaña nueva que reemplaza a El Desvío. Cinco días en la estación de El
 - El juego guarda al entrar a cada tramo. Una partida de El Desvío no se puede continuar en esta versión.
 - La historia tiene violencia contra una mujer, acoso, amenazas y una muerte violenta. El aviso completo aparece al empezar.
 
-**Pendientes conocidos.** Ninguna persona jugó todavía la versión final con la pantalla adelante: todo se revisó con recorridos automáticos y capturas. El EXE de Windows no se probó en una PC con Windows. Si no sabés qué hacer, el martes se resuelve solo y puede durar más de una hora. En 21:9 y en 16:10 la imagen queda en 16:9, con barras. En una placa de video modesta pueden aparecer tirones al entrar a algunos tramos y, a la tarde, con el monitor de la caja a la vista. La lista completa está en [docs/auditorias/4.0/PENDIENTES.md](docs/auditorias/4.0/PENDIENTES.md) **(spoilers)**.
+**Pendientes conocidos.** Ninguna persona jugó todavía la versión final con la pantalla adelante: todo se revisó con recorridos automáticos y capturas. El EXE de Windows no se probó en una PC con Windows. En 21:9 y en 16:10 la imagen queda en 16:9, con barras. En una placa de video modesta pueden aparecer tirones al entrar a algunos tramos y, a la tarde, con el monitor de la caja a la vista. La lista completa está en [docs/auditorias/4.0/PENDIENTES.md](docs/auditorias/4.0/PENDIENTES.md) **(spoilers)**.
 
 ## Jugar en Windows
 
@@ -86,6 +118,18 @@ El editor y la versión de jugador usan la misma carpeta de guardado. [Respaldá
 | Shift + F4 | Guardar una captura con la interfaz |
 
 ## Editar el copy y probarlo
+
+### Editor de guion
+
+Abrí **[Editar guion.command](<Editar guion.command>)** en Mac o **[Editar guion.cmd](<Editar guion.cmd>)** en Windows con doble clic desde la carpeta del proyecto. Necesitás Python 3.9 o posterior y un navegador. También podés ejecutar `python3 herramientas/editor/servidor.py` desde la raíz (en Windows, `py -3 herramientas/editor/servidor.py`). Se abre [el editor local](http://127.0.0.1:18423/). Dejá la terminal abierta mientras trabajás. Si el puerto está ocupado, agregá `--puerto 18425`.
+
+1. Elegí una escena a la izquierda. La primera vez se abre la llamada del martes a las 22. Con **Ctrl/⌘ + K** podés buscar por frase, personaje, clave o nota. En escenas mixtas, **Mostrar indicaciones** incluye los objetivos y las acciones.
+2. Hacé clic sobre una frase para escribir. **Tab** pasa a la siguiente. Las opciones de Nico se agrupan con sus réplicas cuando la conversación tiene una rama definida. **Ampliar** simula el diálogo sobre una captura de referencia. El encuadre, las condiciones y los tiempos definitivos se prueban en Godot.
+3. Los textos se guardan automáticamente en [textos.md](juego/copy/textos.md). Conservá las variables entre llaves. Si aparece **Sin guardar**, hacé clic en **Revisar** antes de salir. Si editaste a mano fuera del navegador, recargá la página una vez guardados los cambios.
+4. Las notas, el estado de revisión y hasta 30 versiones anteriores de cada texto quedan en `.editor-guion/revision.json`, fuera del juego y de Git. **Para quitar** marca una propuesta de corte. Borrar una clave requiere cambiar también el código que la usa. Para deshacer una edición ya guardada, elegí **Ver historial**.
+5. Con **Verificar guion** validás el archivo y regenerás el índice. Esperá a ver **✓ Guardado**, cerrá la pestaña y detené el servidor con **Ctrl + C** en la terminal. Volvé a ejecutar el proyecto desde Godot con **F5**. Los paquetes instalados requieren volver a exportar.
+
+### Edición manual
 
 El guion empieza con `prologo.relato_nico` y sigue los cinco días, de martes a sábado, con el reloj del juego. Buscá el día, la hora o el nombre del personaje. Después vienen la persecución, los finales, los cierres de día y el celular; más abajo, las charlas opcionales del pueblo, las interacciones de la estación, el entorno y la interfaz. Lo que dice, piensa o anota Nico tiene reglas propias: antes de tocarlo, leé la [revisión de juego limpio](docs/auditorias/4.0/JUEGO-LIMPIO.md) **(spoilers)**.
 

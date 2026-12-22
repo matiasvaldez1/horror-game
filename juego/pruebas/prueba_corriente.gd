@@ -41,6 +41,7 @@ func mundo() -> Dictionary:
 		"neon": j.luces.red if j.luces else false,
 		"deposito": cuartos.deposito.foco.visible,
 		"bano": cuartos.bano.foco.visible and cuartos.bano.afuera.foco.visible,
+		"farol": j.edificio.farol.foco.visible,
 		"marquesina": j.playa.luces_marquesina.all(func(l): return l.visible),
 		"columnas": j.playa.luces_columnas.all(func(l): return l.visible),
 		"playon_apagado": (j.playa.luces_marquesina + j.playa.luces_columnas).all(func(l): return not l.visible),
@@ -77,6 +78,7 @@ func fila(estado: String, m: Dictionary, salon: String, cuartos: bool, playon: b
 	if salon != "emergencia":
 		ver(not c.emergencia(), "%s: sin emergencia" % estado)
 	ver(m.deposito == cuartos and m.bano == cuartos, "%s: depósito y baño %s" % [estado, m])
+	ver(m.farol == (salon in ["si", "sesenta"]), "%s: el farol del costado del baño sigue al salón" % estado)
 	ver(c.hay("deposito") == cuartos and c.hay("bano") == cuartos, "%s: hay() de depósito y baño" % estado)
 	ver(m.marquesina == playon and m.columnas == playon and m.playon_apagado == (not playon), "%s: playón" % estado)
 	ver(c.hay("playon") == playon and c.hay("totem") == playon, "%s: hay() de playón y tótem" % estado)
@@ -172,6 +174,15 @@ func probar():
 	ver(c.estado == "apagon", "el generador no saca de un apagón")
 	c.volver()
 	fila("red", mundo(), "si", true, true, true, true)
+	# La fotocélula del farol: con la marquesina apagada por la hora no alumbra, y vuelve con ella.
+	j.playa.corriente(false)
+	await process_frame
+	await process_frame
+	ver(not j.edificio.farol.foco.visible, "de día el farol no alumbra")
+	j.playa.corriente(true)
+	await process_frame
+	await process_frame
+	ver(j.edificio.farol.foco.visible, "de noche, sí")
 	ver(rojas().size() == antes.size() and antes.all(func(l): return l in rojas()), "vuelve cada luz")
 	ver(antes.all(func(l): return is_equal_approx(l.light_energy, energias[l])), "y con la energía de antes")
 	ver(caja.foco.shadow_enabled == con_sombra, "y la caja con su sombra")
@@ -319,6 +330,8 @@ func probar():
 		var donde: Array = cerca.miradores_de(a).map(func(m): return m[0])
 		if a[7] == "todos":
 			ver(donde.size() == cerca.miradores.size(), "un ánimo de siempre se mira desde todos lados")
+		elif a[7] == "tranquera":
+			ver(donde == ["tranquera"] and a[8] == 1, "sólo la vista de la tranquera el miércoles")
 		else:
 			ver("caja" in donde or a[7] == "afuera", "el salón entra en %s" % str(a))
 			ver("playon" in donde and not "pueblo" in donde and not "plaza" in donde, "y el pueblo no: %s" % str(donde))
@@ -347,7 +360,30 @@ func probar():
 	await process_frame
 	ver(j.mundo.find_children("*", "Light3D", true, false).size() == luces_antes, "los focos del recorrido se van")
 	var otra_vez: bool = await cerca.recorrer_dia(4)
-	var sin_animos: bool = await cerca.recorrer_dia(1)
+	var cuadros_tranquera := [0]
+	var revisar_vista := func():
+		var actual: Camera3D = j.vista.get_camera_3d()
+		if actual == camara:
+			return
+		cuadros_tranquera[0] += 1
+		ver(not luz.sol.visible, "en la tranquera ya se apagó el sol")
+		ver(is_equal_approx(actual.fov, j.nico.cam.fov), "la vista tiene el campo visual de Nico")
+		if j.verde.activo:
+			ver(not j.verde._muestras.visible, "la tranquera se dibuja sin las luces de prueba")
+	set_meta(&"carga_dia", true)
+	process_frame.connect(revisar_vista)
+	var miercoles: bool = await cerca.recorrer_dia(1)
+	process_frame.disconnect(revisar_vista)
+	ver(cuadros_tranquera[0] > 0, "se alcanzó a dibujar la vista del miércoles")
+	if j.verde.activo:
+		ver(j.verde._muestras.visible, "vuelven las muestras para el resto de la carga")
+	remove_meta(&"carga_dia")
+	await process_frame
+	ver(not j.verde._muestras.is_visible_in_tree(), "las muestras quedan fuera de la partida")
+	ver(miercoles and cerca.dias_hechos.has(1), "el miércoles se prepara la vista de la tranquera")
+	ver(j.vista.get_camera_3d() == camara and not cerca.forzado, "el miércoles también devuelve la cámara")
+	ver(c.estado == "red" and cambios.is_empty(), "preparar la tranquera no cambia la corriente")
+	var sin_animos: bool = await cerca.recorrer_dia(2)
 	ver(not otra_vez, "y no se repite")
 	ver(not sin_animos, "un día sin ánimos propios no recorre nada")
 	await j.apagar_audio_de_prueba()

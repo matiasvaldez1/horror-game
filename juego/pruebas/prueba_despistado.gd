@@ -27,11 +27,15 @@ var _habladas := 0
 var _alcanzable := {}
 
 
-## Una pista es un aviso nuevo, el mismo que vuelve a aparecer o alguien que habla.
+## Un objetivo visible orienta mientras siga vigente, aun sin repetir avisos.
 func mirar():
 	var texto: String = j.hud.texto.text
 	var tiempo_aviso: float = j.hud.tiempo
 	var nueva: bool = texto != "" and (texto != _aviso or tiempo_aviso > _aviso_t + .5)
+	if j.hud.objetivo.visible and j.hud.objetivo.text != "" and j.hud.objetivo.text == d.indicador():
+		nueva = true
+	if j.ui.modo == "dialogo" and d.paso == "eleccion":
+		nueva = true
 	if d.habladas != _habladas:
 		nueva = true
 	_habladas = d.habladas
@@ -227,6 +231,12 @@ func alcanzabilidad() -> int:
 			if zona == null:
 				ver(false, "%s / %s pide la zona «%s» y no está" % [fila[0], f[0], f[1]])
 				continue
+			# Las zonas temporales sólo ofrecen la acción cuando llega el auto o suena el teléfono.
+			if [fila[0], f[0]] in [["mar_surtidor", "cargar"], ["mar_fijo", "suena"]]:
+				for k in 400:
+					if d.texto(f[1]) != "" or d.paso != f[0]:
+						break
+					j.tick(PASO)
 			ver(d.texto(f[1]) != "", "%s / %s no ofrece su acción en «%s»" % [fila[0], f[0], f[1]])
 			ver(
 				_alcanza(_alcanzable[fila[3]], zona),

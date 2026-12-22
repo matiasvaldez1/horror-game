@@ -196,7 +196,7 @@ func uno_testigos():
 	# El miércoles Sergio se queda en la caja: en la estación no puede aparecer, en el claro sí.
 	d.ir("mie_perro", true)
 	solo()
-	g.ubicar("sergio", Vector3(.3, 0, 1.15), 0.0)
+	g.ubicar("sergio", Vector3(.3, 0, 1.45), 0.0)
 	ver(Tramos.rasgo(d.fase, "caja") == "sergio", "Sergio atiende la caja en la misión del perro")
 	ver(not c.aparecer("entre_arboles", SURTIDOR, COLUMNA), "con Sergio en la caja, en el playón no aparece")
 	# Julián a treinta metros en el monte: aparece igual. El orden en que se lo ubica no cambia nada.

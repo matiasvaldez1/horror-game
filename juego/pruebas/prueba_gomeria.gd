@@ -78,6 +78,27 @@ func ejecutar():
 	var frente := Vector3(gm.EJE, 0, -3.4)
 	var adentro := Vector3(gm.EJE, 0, -1.0)
 
+	# Un auto llega derecho hasta la persiana: ni topes ni postes en el acceso, y el vano queda entre sus rayas.
+	var acceso: Vector2 = j.playa.ACCESO_TALLER
+	var oeste: float = gm.to_global(Vector3(gm.EJE - gm.ANCHO * .5, 0, 0)).x
+	var este: float = gm.to_global(Vector3(gm.EJE + gm.ANCHO * .5, 0, 0)).x
+	verificar(gm.ANCHO >= 2.8 and acceso.x < oeste and acceso.y > este, "la persiana no da al acceso pintado")
+	var auto := BoxShape3D.new()
+	auto.size = Vector3(1.9, 1.3, 9.0)
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = auto
+	consulta.collision_mask = 1
+	consulta.transform.origin = Vector3((oeste + este) * .5, .8, gm.to_global(Vector3(0, 0, gm.FRENTE)).z - 4.7)
+	var choques: Array = gm.get_world_3d().direct_space_state.intersect_shape(consulta)
+	verificar(choques.is_empty(), "algo tapa el acceso al taller: " + str(choques))
+	# Quedan las dos plazas del descanso, cada una con su tope.
+	for x in [-10.8, -7.8]:
+		auto.size = Vector3(1.9, .1, .4)
+		consulta.transform.origin = Vector3(x, .1, 1.06)
+		verificar(
+			gm.get_world_3d().direct_space_state.intersect_shape(consulta).size() > 0, "falta el tope en x " + str(x)
+		)
+
 	# La persiana cerrada no deja pasar.
 	await pararse(frente)
 	verificar(not caminar(adentro), "la persiana cerrada no frena a Nico")
@@ -93,6 +114,18 @@ func ejecutar():
 	await physics_frame
 	verificar(caminar(adentro), "no se puede entrar con la persiana arriba")
 	verificar(j.interior(j.nico.position), "adentro no cuenta como interior")
+
+	# El auto entero pasa bajo la persiana y cabe delante del banco y las cubiertas.
+	auto.size = Vector3(1.9, 1.5, 3.86)
+	consulta.transform.origin = gm.to_global(Vector3(gm.EJE, .85, -.45))
+	verificar(gm.get_world_3d().direct_space_state.intersect_shape(consulta).is_empty(), "carril del taller ocupado")
+	consulta.motion = Vector3(0, 0, -5.0)
+	var libre: float = gm.get_world_3d().direct_space_state.cast_motion(consulta)[0]
+	verificar(libre == 1.0, "el auto no puede salir derecho del taller")
+	# El vano está libre de punta a punta, no solo al medio.
+	for lado in [-1, 1]:
+		await pararse(frente + Vector3(lado * 1.05, 0, 0))
+		verificar(caminar(Vector3(gm.EJE + lado * 1.05, 0, -1.7)), "el vano se traba del lado " + str(lado))
 
 	# Tubo fluorescente.
 	await pararse(Vector3(-2.6, 0, -1.6))
@@ -115,7 +148,7 @@ func ejecutar():
 	for datos in [
 		["gom_calendario", Vector3(2.4, 0, .3)],
 		["gom_compresor", Vector3(1.7, 0, -1.5)],
-		["gom_rueda", Vector3(-2.3, 0, -.8)]
+		["gom_rueda", Vector3(.51, 0, -.45)]
 	]:
 		await pararse(datos[1])
 		j.hud.texto.text = ""

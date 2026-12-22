@@ -98,7 +98,9 @@ func ejecutar(turno) -> bool:
 		"fondo_tranquera",
 		"fondo_tierra",
 		"tajamar_agua",
-		"tajamar_cadena"
+		"tajamar_cadena",
+		"banqueta0",
+		"banqueta1"
 	]
 	# La vida del playón (estacion_vida.gd): con `-- --sin-vida` no está.
 	if juego.verde.activo:

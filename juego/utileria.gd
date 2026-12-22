@@ -1,4 +1,7 @@
 extends Node3D
+const Local = preload("res://interior.gd")
+const Gomeria = preload("res://gomeria.gd")
+const USO_GONDOLA := Local.FRENTE_GONDOLA + .02
 const Copy = preload("res://copy.gd")
 ## Utilería: lo que parece que se puede usar y no es de la lista, del mate, del mostrador ni de la historia.
 ## Cada cosa tiene un área `ut_*` con su prompt (verbo + objeto). Al usarla hace algo de verdad cuando es
@@ -20,8 +23,8 @@ signal llave_movida(donde: String)
 signal usada(id: String)
 
 ## Matafuego y botiquín, en la pared del depósito que da a la salida, entre la estantería y la puerta.
-const EXTINTOR := Vector3(8.39, .55, 1.06)
-const BOTIQUIN := Vector3(8.44, 1.55, 1.06)
+const EXTINTOR := Vector3(8.39, .55, .87)
+const BOTIQUIN := Vector3(8.44, 1.55, .87)
 ## Trancas: id de la acción → puerta de edificio.trancas, segundos sosteniendo, sonido y cada cuánto suena.
 const TRANCAS := {
 	"deposito_cerradura": {"puerta": "deposito", "segundos": 6.0, "sonido": "cerradura_dura", "cada": 1.9},
@@ -49,18 +52,21 @@ const TELEFONO := Vector3(-5.085, 0, -2.85)
 ## Lo que solo se mira o se prueba: id → [posición, tamaño]. Los que se repiten llevan varias áreas.
 const COSAS := {
 	"ut_gondola":
-	[[Vector3(-1.24, .75, .392), Vector3(.06, 1.3, .7)], [Vector3(-1.24, .75, -1.401), Vector3(.06, 1.3, .7)]],
+	[
+		[Vector3(USO_GONDOLA, .75, .392), Vector3(.06, 1.3, .7)],
+		[Vector3(USO_GONDOLA, .75, -1.401), Vector3(.06, 1.3, .7)]
+	],
 	"ut_freezer": [[Vector3(4.286, 1.13, -1.997), Vector3(1.2, .06, 2.45)]],
-	"ut_arbolitos": [[Vector3(1.48, 1.47, 1.75), Vector3(.1, .22, .42)]],
-	"ut_golosinas": [[Vector3(.16, 1.155, 1.77), Vector3(.64, .08, .27)]],
+	"ut_arbolitos": [[Vector3(1.48, 1.47, 2.05), Vector3(.1, .22, .42)]],
+	"ut_golosinas": [[Vector3(.16, 1.155, 2.07), Vector3(.64, .08, .27)]],
 	# Solo el último paño: la hoja del frente se guarda detrás del de la izquierda y el primero de la derecha
 	# tiene la ventanilla.
 	"ut_vidriera": [[Vector3(3.575, 1.44, -4), Vector3(2.85, 1.9, .3)]],
-	"ut_cajas": [[Vector3(6.8, 1.1, .86), Vector3(2.9, 1.9, .06)], [Vector3(6.8, 1.1, 4.17), Vector3(2.9, 1.9, .06)]],
+	"ut_cajas": [[Vector3(6.8, 1.1, 4.17), Vector3(2.9, 1.9, .06)]],
 	"ut_extintor": [[EXTINTOR + Vector3(-.02, .1, 0), Vector3(.24, .7, .24)]],
 	"ut_botiquin": [[BOTIQUIN + Vector3(-.05, 0, 0), Vector3(.14, .34, .42)]],
 	"ut_inodoro":
-	[[Vector3(9.94, .5, -3.15), Vector3(.64, .22, .64)], [Vector3(9.94, .87, -3.45), Vector3(.51, .34, .08)]],
+	[[Vector3(9.94, .5, -3.34), Vector3(.64, .22, .64)], [Vector3(9.94, .87, -3.64), Vector3(.51, .34, .08)]],
 	"ut_portarrollo": [[Vector3(10.31, 1.15, -3.76), Vector3(.2, .2, .16)]],
 	"ut_cartel_bano": [[Vector3(11.85, 1.42, -2.4), Vector3(.1, .6, .45)]],
 }
@@ -69,13 +75,13 @@ const GOMERIA := {
 	"ut_gom_radio": [Vector3(3.02, .86, -.1), Vector3(.2, .26, .36)],
 	"ut_gom_mate": [Vector3(2.98, .84, .66), Vector3(.14, .16, .14)],
 	"ut_gom_velador": [Vector3(3.0, 1.03, .32), Vector3(.22, .14, .22)],
-	"ut_gom_batea": [Vector3(-.35, .42, .95), Vector3(.72, .12, .72)],
+	"ut_gom_batea": [Gomeria.BATEA + Vector3.UP * .42, Vector3(.72, .12, .72)],
 	"ut_gom_herramientas": [Vector3(.6, 1.92, 2.33), Vector3(1.8, 1.0, .1)],
 	"ut_gom_pizarra": [Vector3(-1.2, 2.1, 2.33), Vector3(1.2, .8, .08)],
 }
 const TECLAS := {
-	"bano": [Vector3(10.48, 1.25, -1.085), 0.0],
-	"deposito": [Vector3(5.085, 1.3, 1.64), -PI / 2],
+	"bano": [Vector3(10.18, 1.25, -1.085), 0.0],
+	"deposito": [Vector3(5.085, 1.3, 1.29), -PI / 2],
 	# Los tubos del salón: en la pared de atrás de la caja, al lado del gancho de la llave.
 	"shop": [Vector3(.68, 1.34, 4.915), 0.0],
 }
@@ -165,7 +171,7 @@ func build(juego):
 		_area(self, id, j.gomeria.CENTRO + datos[0], datos[1])
 	# Cajones del mostrador, del lado de Nico (interior.gd CAJONES y cajon_x): cada uno con lo suyo.
 	for n in j.local.CAJONES:
-		var a := _area(self, "ut_cajon", Vector3(j.local.cajon_x(n), .55, 2.665), Vector3(.7, .62, .08))
+		var a := _area(self, "ut_cajon", Vector3(j.local.cajon_x(n), .55, 2.965), Vector3(.7, .62, .08))
 		a.set_meta("n", n)
 	_extintor()
 	_botiquin()
@@ -224,7 +230,7 @@ func _extintor():
 ## Botiquín de chapa blanca con la cruz, en la misma pared.
 func _botiquin():
 	var b := BOTIQUIN
-	g.box(self, b, Vector3(.08, .3, .38), "#e4e1d6", true)
+	g.box(self, b, Vector3(.08, .3, .32), "#e4e1d6", true)
 	g.box(self, b + Vector3(-.041, 0, 0), Vector3(.004, .14, .04), "#b3241c")
 	g.box(self, b + Vector3(-.041, 0, 0), Vector3(.004, .04, .14), "#b3241c")
 

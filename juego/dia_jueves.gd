@@ -576,7 +576,6 @@ func _ultimo_recurso():
 	d.ir("jue_noticia")
 	j.hud.aviso("")
 	d.aviso(Copy.t("jueves.nico_arranca_tarde"), 4.0)
-	j.hud.aviso(d.meta(), 5.0, 0)
 
 
 ## La tecla del celular en pleno corte: el aparato no está en el menú, está en Borradores, y el cursor
@@ -1028,7 +1027,9 @@ func pista() -> String:
 			return Copy.t("jueves.objetivo.borrador")
 		"pilas":
 			return Copy.t("jueves.objetivo.pilas")
-		"casilla", "arrancar":
+		"casilla":
+			return Copy.t("jueves.objetivo.casilla")
+		"arrancar":
 			return Copy.t("jueves.objetivo.generador")
 		"tele":
 			return Copy.t("jueves.objetivo.tele")
@@ -1085,7 +1086,9 @@ func _pista_cierre(detalle: bool) -> String:
 	if Fondo.en_fondo(j.nico.position):
 		return Copy.t("jueves.detalle.volver") if detalle else Copy.t("jueves.objetivo.volver")
 	if not j.tareas.cierre_listo():
-		return Copy.t("jueves.detalle.cerrar") if detalle else Copy.t("jueves.objetivo.cerrar")
+		return j.tareas.siguiente_cierre(
+			Copy.t("jueves.detalle.cerrar") if detalle else Copy.t("jueves.objetivo.cerrar"), not detalle
+		)
 	if j.generador.pilar_baja or j.corriente.estado != "red":
 		return Copy.t("jueves.detalle.pilar") if detalle else Copy.t("jueves.objetivo.pilar")
 	return Copy.t("jueves.detalle.auto") if detalle else Copy.t("jueves.objetivo.auto")
@@ -1218,7 +1221,7 @@ func responder(nodo: String, i: int) -> bool:
 # --- Cómo se dice -----------------------------------------------------------------
 
 
-## Cambia de paso con lo que piensa Nico por delante: sus líneas primero y el objetivo después.
+## Las líneas de Nico conservan su orden al cambiar el objetivo de la esquina.
 func _seguir(sigue: String, lineas: Array):
 	d.objetivo(sigue, false)
 	if j.ui.modo != "" or j.lectura != "":
@@ -1226,7 +1229,6 @@ func _seguir(sigue: String, lineas: Array):
 	j.hud.aviso("")
 	for i in lineas.size():
 		j.hud.aviso(lineas[i], 4.0, 1 if i == 0 else 0)
-	j.hud.aviso(d.meta(), 5.0, 1 if lineas.is_empty() else 0)
 
 
 ## Lo que Nico contesta cuando escucha y no dice nada: toda línea lleva al menos una respuesta.
@@ -1326,7 +1328,7 @@ func _base(dd: Dictionary) -> bool:
 	if not dd.get("sms_espera") is Array:
 		dd.sms_espera = []
 	if not dd.get("nokio_prendido", false):
-		# El martes a las 19:10 Sergio pide el número: el jueves el Nokio está prendido siempre. Lo que
+		# Desde la despedida de Sergio del martes, el Nokio está prendido. Lo que
 		# esperaba con el aparato apagado ya entró.
 		dd.nokio_prendido = true
 		dd.nokio_prendio = "guion"

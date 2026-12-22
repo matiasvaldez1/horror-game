@@ -297,6 +297,12 @@ func _abrir_paso(destino: Vector3):
 		var p: Dictionary = j.edificio.puertas[id]
 		if p.abierta or p.moviendo or p.trabada:
 			continue
+		# Acercarse a la cerradura no implica querer cruzar la puerta. Basta abrir
+		# cuando el próximo paso alcanza el umbral o sigue hacia el otro lado.
+		var lado: float = p.base.to_local(j.nico.position).z
+		var meta: float = p.base.to_local(destino).z
+		if lado * meta > 0 and absf(meta) > .4:
+			continue
 		var donde: Vector3 = p.area.global_position
 		var a_puerta := Vector2(donde.x - j.nico.position.x, donde.z - j.nico.position.z)
 		var a_destino := Vector2(destino.x - j.nico.position.x, destino.z - j.nico.position.z)
@@ -571,7 +577,7 @@ func _vencio():
 func turno():
 	await foto("llegada")
 	await ir(Vector3(-.16, 0, 3.72))
-	await mirar(Vector3(.3, 1.5, 1.15))
+	await mirar(Vector3(.3, 1.5, 1.45))
 	await foto("sergio_en_la_caja")
 	if not await hasta(func(): return d.bandeja.estado("mama_jueves_dos") == "nuevo", 40.0):
 		falla("no llegaron los mensajes de la madre")
@@ -844,7 +850,9 @@ func cierre():
 	await esperar(.5)
 	await foto("tubos_apagados")
 	await usar("gancho")
-	await usar("bano_llave")
+	# La cerradura está en la cara exterior. De costado el rayo da en la hoja.
+	await ir(Vector3(11.5, 0, -.12))
+	await usar("bano_llave", 0.0, [], false)
 	await usar("gancho")
 	# El generador, antes de poner el candado de la puerta de servicio.
 	await usar("generador_apagar")
@@ -853,7 +861,8 @@ func cierre():
 		falla("al apagar el generador la red tenía que seguir caída")
 	await foto("la_luz_no_volvio")
 	# De vuelta adentro: cierra la puerta de servicio desde el depósito y le pone el candado.
-	await ir(Vector3(8.0, 0, 2.05))
+	# Dar un paso hacia adentro antes de cerrar para no quedar en el barrido de la hoja.
+	await ir(Vector3(7.6, 0, 2.45))
 	var servicio: Dictionary = j.edificio.puertas.servicio
 	if servicio.abierta:
 		await usar_cosa(servicio.area, 0.0, [], false)

@@ -10,9 +10,9 @@ var ensayo := false
 var partida := "user://turno02.cfg"
 const VIDRIO = Vector3(1.46, 0, -4.61)
 const CHAPA = Vector3(9.32, 0, 2.05)
-const FIJO = Vector3(1.18, 1.15, 2.24)
+const FIJO = Vector3(1.18, 1.15, 2.54)
 const MONITOR = Vector3(-.35, 1.74, 4.4)
-const MOSTRADOR = Vector3(.08, 0, 1.13)
+const MOSTRADOR = Vector3(.08, 0, 1.43)
 var j
 var ui
 var gente

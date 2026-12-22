@@ -3,7 +3,7 @@ const Copy = preload("res://copy.gd")
 
 # Coordenadas de pie y punto de mira. Evitan las hojas móviles y las góndolas.
 const SITIOS = {
-	"Caja": [Vector3(-.16, .02, 3.72), Vector3(-.5, 1.27, 2.2)],
+	"Caja": [Vector3(-.16, .02, 3.72), Vector3(-.5, 1.27, 2.5)],
 	"Monitor": [Vector3(-.35, .02, 3.45), Vector3(-.35, 1.74, 4.4)],
 	"Ventanilla": [Vector3(1.44, .02, -2.46), Vector3(1.46, 1.46, -4.61)],
 	"Surtidor 2": [Vector3(3.18, .02, -8.29), Vector3(3, 1.21, -10)],
@@ -11,7 +11,7 @@ const SITIOS = {
 	"Depósito": [Vector3(7.28, .02, 2.12), Vector3(8.55, 1.24, 2.05)],
 	"Baño": [Vector3(11.26, .02, -2.36), Vector3(9.55, .96, -1.43)],
 	"Servicio": [Vector3(10.03, .02, 2.05), Vector3(8.55, 1.24, 2.05)],
-	"Teléfono": [Vector3(1.11, .02, 3.70), Vector3(1.18, 1.15, 2.24)],
+	"Teléfono": [Vector3(1.11, .02, 3.70), Vector3(1.18, 1.15, 2.54)],
 	"Cafetera": [Vector3(3.35, .02, .72), Vector3(4.6, 1.28, .72)],
 	"Gomería": [Vector3(-14.34, .02, 1.9), Vector3(-13.6, 1.2, 7.6)]
 }

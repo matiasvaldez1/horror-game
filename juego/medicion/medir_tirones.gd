@@ -2,6 +2,7 @@ extends SceneTree
 ## Diagnóstico de tirones: dónde se va el peor cuadro de cada momento. Con ventana y sin vsync:
 ##   "./Jugar El Desvío.command" --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy \
 ##     --script res://medicion/medir_tirones.gd -- [--calidad Baja] [--pasadas 2] [--csv <ruta>] [--sin-empezar]
+## --sin-presentar dibuja en GPU aunque la ventana esté tapada, sin medir la presentación al escritorio.
 ## Para cada momento anota el peor cuadro y lo parte con las señales del servidor: «juego» va de
 ## process_frame a frame_pre_draw (scripts, animaciones, partículas de CPU), «dibujo» de frame_pre_draw a
 ## frame_post_draw (ahí Compatibility compila los sombreadores que faltan y sube mallas y texturas) y
@@ -39,6 +40,7 @@ var sin_dibujar := []
 var _proceso := 0
 var _pre := 0
 var _post := 0
+var _dibujados := 0
 
 
 func _initialize():
@@ -50,9 +52,18 @@ func _initialize():
 		quit(1)
 		return
 	csv = _arg("--csv", "")
+	if "--sin-presentar" in OS.get_cmdline_user_args():
+		RenderingServer.render_loop_enabled = false
+		process_frame.connect(func(): RenderingServer.force_draw(false))
+		print("Medición de GPU sin presentar cuadros al escritorio.")
 	RenderingServer.frame_pre_draw.connect(func(): _pre = Time.get_ticks_usec())
-	RenderingServer.frame_post_draw.connect(func(): _post = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(_tras_dibujar)
 	call_deferred("ejecutar")
+
+
+func _tras_dibujar():
+	_post = Time.get_ticks_usec()
+	_dibujados += 1
 
 
 func _arg(nombre: String, defecto: String) -> String:
@@ -64,12 +75,15 @@ func _arg(nombre: String, defecto: String) -> String:
 ## Mira `segundos` de cuadros después de `accion` y devuelve el peor partido en sus componentes.
 func momento(nombre: String, accion: Callable, segundos := 1.2) -> Dictionary:
 	await process_frame
+	var inicio_dibujo := _dibujados
 	var nodos := Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
 	var t0 := Time.get_ticks_usec()
 	accion.call()
 	var antes := Time.get_ticks_usec()
 	var llamada := (antes - t0) / 1000.0
-	_proceso = t0
+	# La acción ya figura en «llamada». Los componentes del cuadro se
+	# miden desde el mismo instante que el intervalo total.
+	_proceso = antes
 	var peor := {"ms": 0.0}
 	var lentos := 0
 	var carga := 0.0
@@ -114,6 +128,8 @@ func momento(nombre: String, accion: Callable, segundos := 1.2) -> Dictionary:
 		"carga": carga,
 	}
 	filas.append(fila)
+	if _dibujados - inicio_dibujo < 10:
+		sin_dibujar.append("%s: sólo se dibujaron %d cuadros" % [nombre, _dibujados - inicio_dibujo])
 	if j.vista.get_camera_3d() != j.nico.cam and j.ui.modo != "plano" and sin_dibujar.size() < 4:
 		sin_dibujar.append("%s: no dibuja la cámara de Nico" % nombre)
 	print(
@@ -177,7 +193,7 @@ func ejecutar():
 			var dia: int = preload("res://tramos.gd").dia(Ruta.ESCENAS[i][0])
 			if dia != dia_en_curso:
 				# En una partida el día se abre detrás de su placa y ahí cercanía recorre sus ánimos de
-				# luz (los del apagón, el sábado). El salto del panel no pasa por la placa: se hace acá.
+				# luz. El salto del panel no pasa por la placa, así que se hace acá.
 				dia_en_curso = dia
 				var antes_dia := Time.get_ticks_msec()
 				if await j.cercania.recorrer_dia(dia):
@@ -258,6 +274,9 @@ func noche():
 	for i in 10:
 		await process_frame
 	await momento("subir de noche", bici.subir, 1.4)
+	if not bici.montado:
+		sin_dibujar.append("Nico no se pudo subir a la bici")
+		return
 	if not bici.luz.visible:
 		bici._faro(true)
 	for i in PASEO.size():

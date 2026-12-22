@@ -14,7 +14,7 @@ const CAPA_DEPOSITO := 18
 ## Lo que entra en el baño y en el depósito: cajas apenas metidas adentro de las paredes, así las paredes
 ## (que también se ven desde afuera) y las mallas fundidas por celda quedan en la capa de siempre.
 const BANO := Rect2(9.15, -3.85, 2.7, 2.7)
-const DEPOSITO := Rect2(5.1, .15, 3.3, 4.7)
+const DEPOSITO := Rect2(5.1, .83, 3.3, 4.02)
 ## Un clic más corto que esto, con algo en la mano y un [E] a la vista, usa en vez de revolear.
 const CLIC_CORTO := .15
 var g := Taller.new()
@@ -410,7 +410,7 @@ func _fundir_quietos():
 	# Para comparar con y sin esta pasada (medicion/perfil_dibujo.gd --fotos).
 	if depurar("--sin-fundir-quietos"):
 		_fundido_hecho = true
-		_detallar(_detalle_pedido)
+		actualizar_detalle()
 		return
 	var deposito := Node3D.new()
 	deposito.name = "Retirados"
@@ -423,7 +423,7 @@ func _fundir_quietos():
 			raices.append(cercania.sectores[id].raiz)
 	fundidas = g.fundir_todo(self, raices, deposito)
 	_fundido_hecho = true
-	_detallar(_detalle_pedido)
+	actualizar_detalle()
 
 
 func _se_mueve(n: Node, raiz: Node) -> bool:
@@ -567,8 +567,7 @@ func aplicar_calidad(c: Array):
 	repartir_sombras()
 	_detalle_pedido = perfil.get("detalle", 0.0)
 	# Antes de fundir no: una pieza con rango y meta propios ya no se junta con sus hermanas.
-	if _fundido_hecho:
-		_detallar(_detalle_pedido)
+	actualizar_detalle()
 	clima.densidad(c[3])
 	verde.calidad(c)  # gancho de estacion_vida.gd: menos cartas y menos alcance en los perfiles bajos
 	if afueras:
@@ -610,6 +609,14 @@ func repartir_sombras():
 		elif not de_dia and _sin_sombra_de_dia.has(l):
 			_sin_sombra_de_dia.erase(l)
 			l.shadow_enabled = l.get_meta("sombra", false)
+
+
+## En el plano desde la ruta los objetos chicos quedan tras el vidrio, a más de
+## 28 m. Las tomas cercanas siguen mostrando la caja y el mate completos.
+func actualizar_detalle():
+	if not _fundido_hecho:
+		return
+	_detallar(22.0 if titulo.activo and _detalle_pedido == 0.0 else _detalle_pedido)
 
 
 ## En los perfiles bajos, lo chico de adentro (lo que se agarra, la utilería del mostrador, del mate y de
@@ -672,7 +679,7 @@ func ambiente():
 		Vector4(-12.1, -1, 9.2, 22),
 		Vector4(14.8, -2, 5.4, 23),
 		Vector4(0, -5.75, 15.8, 2.9),
-		Vector4(6.94, -2, 3.55, 3.6),
+		Vector4(6.94, -1.66, 3.55, 4.28),
 		Vector4(10.4, 2.46, 3.34, 6.75),
 		Vector4(0, 7.9, 19, 4.5)
 	]:
@@ -688,7 +695,7 @@ func lluvia(zona: Vector4):
 func interior(p: Vector3) -> bool:
 	return (
 		(absf(p.x) < 5 and p.z > -4 and p.z < 5)
-		or (p.x >= 5 and p.x < 8.55 and p.z > 0 and p.z < 5)
+		or (p.x >= 5 and p.x < 8.55 and p.z > .68 and p.z < 5)
 		or (p.x > 9 and p.x < 12 and p.z > -4 and p.z < -1)
 		or preload("res://hogar.gd").PLANTA.has_point(Vector2(p.x, p.z))
 		or preload("res://casa_lito.gd").PLANTA.has_point(Vector2(p.x, p.z))
@@ -1310,7 +1317,7 @@ func usar(a: CollisionObject3D):
 	match id:
 		"caja":
 			sonido.play_fx("caja", pos)
-			hud.aviso(Copy.t("mundo.caja.treinta_super"))
+			hud.aviso(Copy.t("mundo.caja.treinta_super") if local.papel.visible else Copy.t("mundo.caja.sin_venta"))
 		"ticket":
 			sonido.play_fx("papel", pos)
 			ver(
@@ -1388,21 +1395,26 @@ func salir(reiniciar := false):
 		dev.cerrar()
 	set_process_input(false)
 	set_physics_process(false)
-	sonido.apagar()
 	# La portada que sigue no toma la E de quien venía pasando carteles.
 	get_tree().set_meta(&"tn_gracia_portada", reiniciar)
-	if reiniciar and DisplayServer.get_name() != "headless":
+	if not reiniciar:
+		await _apagar_audio()
+		get_tree().quit()
+		return
+	sonido.apagar()
+	if DisplayServer.get_name() != "headless":
 		abrir_carga()
 		await carga.tramo(Copy.t("carga.titulo"), .04)
 	else:
 		await get_tree().create_timer(.12).timeout
-	if reiniciar:
-		get_tree().reload_current_scene()
-	else:
-		get_tree().quit()
+	get_tree().reload_current_scene()
 
 
 func apagar_audio_de_prueba():
+	await _apagar_audio()
+
+
+func _apagar_audio():
 	# Evita que el clima o el perro generen otra voz mientras se vacía el audio.
 	process_mode = Node.PROCESS_MODE_DISABLED
 	sonido.apagar()
@@ -1417,7 +1429,8 @@ func apagar_audio_de_prueba():
 	var limite := Time.get_ticks_msec() + 230
 	while Time.get_ticks_msec() < limite:
 		await get_tree().process_frame
-		OS.delay_msec(6)
+		if DisplayServer.get_name() == "headless":
+			OS.delay_msec(6)
 
 
 func probar():

@@ -37,6 +37,7 @@ func montar(juego):
 	name = "Descanso"
 	_armar_silla("silla_caja", Copy.t("descanso.adentro"))
 	_armar_silla("silla_afuera", Copy.t("descanso.afuera"))
+	_banquetas()
 	_armar_pucho()
 	# La mano y el mate se dibujan después de haber acomodado la cámara.
 	process_priority = -15
@@ -88,6 +89,19 @@ func _armar_silla(id: String, texto: String):
 	g.fundir(n)
 
 
+## Las dos banquetas de la barra del café (interior.gd), de cara al playón.
+func _banquetas():
+	var alto: float = j.local.BANQUETA_ALTO
+	for i in j.local.BANQUETAS.size():
+		var id := "banqueta%d" % i
+		var pie: Vector3 = j.local.BANQUETAS[i]
+		var zona: Area3D = j.g.action(
+			self, pie + Vector3.UP * alto * .5, Vector3(.36, alto + .06, .36), id, Copy.t("descanso.barra")
+		)
+		# La de la derecha mira apenas de costado: derecho adelante tiene el parante del ventanal.
+		sumar(id, pie, .2 * i, alto + .77, CABECEO, zona)
+
+
 ## Un asiento armado por otro sistema (laguna.gd): `zona` es su área de uso, con la meta `id`.
 func sumar(id: String, pie: Vector3, rumbo: float, altura: float, cabeceo: float, zona: Area3D):
 	extras[id] = [pie, rumbo, altura, cabeceo]
@@ -111,7 +125,7 @@ func accion(id: String) -> bool:
 	if j.objetos.mano and j.tareas.clic(j.objetos.mano) != "":
 		j.hud.aviso(Copy.t("descanso.manos"))
 		return true
-	if n.position.distance_to(_pie_de(id)) > 2.18 or (id == "silla_caja" and n.position.z < 2.7):
+	if n.position.distance_to(_pie_de(id)) > 2.18 or (id == "silla_caja" and n.position.z < 3.0):
 		j.hud.aviso(Copy.t("descanso.acercate"))
 		return true
 	silla = id

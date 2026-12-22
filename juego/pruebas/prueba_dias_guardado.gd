@@ -60,8 +60,8 @@ func probar():
 	ver(not FileAccess.file_exists(d.archivo() + ".tmp"), "la escritura es atómica: no queda el temporal")
 	# 3. A mitad de un tramo y en cada cambio de día: guardar, retomar y saltar dan lo mismo.
 	for dia in 5:
-		# A mitad de un tramo del día: el segundo paso de su segundo tramo.
-		var medio: String = Tramos.siguiente(Tramos.primero(dia))
+		# A mitad de un tramo del día: el segundo paso de un tramo con más de un paso.
+		var medio: String = Tramos.primero(dia) if dia == 0 else Tramos.siguiente(Tramos.primero(dia))
 		ver(
 			await jugar_hasta(func(): return d.fase == medio and d.paso != d._dia.primero(medio), perfil),
 			"llega a " + medio

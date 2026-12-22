@@ -17,6 +17,9 @@ const DATOS := {
 	# Un sedán oscuro con la chapa tapada de barro.
 	"noche": ["", "#2c3034", .83, 2.0, 1.45, 1.38],
 }
+## La boca del tanque, a la izquierda: altura y distancia al centro. Es la misma en todos los modelos porque
+## la manguera del surtidor es una sola (playa._surtidor), y queda debajo del furgón del camión.
+const BOCA := Vector3(0, .68, 1.094)
 const GOMA := "#1d2024"
 const CROMO := "#a5a699"
 const SOMBRA := "#27292c"
@@ -71,7 +74,7 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 		vidrio.roughness = .13
 		cristal = vidrio
 	# Piso, guardabarros, capot, zócalos, tablero. La puerta es una pieza aparte.
-	g.box(caja, Vector3(0, .374, 0), Vector3(ancho * 1.93, .18, 2 * largo), GOMA)
+	g.box(caja, Vector3(0, .374, 0), Vector3(ancho * 1.93, .18, 2 * largo - .02), GOMA)
 	g.box(
 		caja, Vector3(0, (piso + .43) / 2, (-largo + frente) / 2), Vector3(2 * ancho, piso - .43, largo + frente), chapa
 	)
@@ -167,10 +170,10 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 				false,
 				1.65
 			)
-			g.box(caja, Vector3((ancho - .053) * lado, .74, z), Vector3(.08, .14, .042), "#9a5424")
+			g.box(caja, Vector3((ancho - .042) * lado, .74, z), Vector3(.08, .14, .042), "#9a5424")
 			g.box(
 				balizas,
-				Vector3((ancho - .053) * lado, .74, z + .026 * signo),
+				Vector3((ancho - .042) * lado, .74, z + .026 * signo),
 				Vector3(.08, .14, .018),
 				"#ff9e2a",
 				false,
@@ -193,7 +196,7 @@ static func armar(g, tipo: String, cristal: Material = null) -> Node3D:
 	g.box(caja, Vector3(-ancho + .234, .864, largo + .012), Vector3(.221, .023, .016), CROMO)
 	for y in [.68, .74, .8]:
 		g.box(caja, Vector3(0, y, -largo - .04), Vector3(2 * ancho - .867, .015, .009), CROMO)
-	g.box(caja, Vector3(-ancho - .004, .85, 1.094), Vector3(.014, .114, .14), GOMA)
+	g.box(caja, Vector3(-ancho - .004, BOCA.y, BOCA.z), Vector3(.014, .114, .14), GOMA)
 	_vidrio(
 		caja,
 		cristal,

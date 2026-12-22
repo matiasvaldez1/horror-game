@@ -65,7 +65,7 @@ func ejecutar():
 	j.hud.prompt.hide()
 	j.hud.texto.hide()
 	var n = j.nico
-	n.position = Vector3(.37, .02, 3.25)
+	n.position = Vector3(.37, .02, 3.5)
 	n.velocity = Vector3.ZERO
 	n.rotation.y = 0.0
 	n.cam.rotation = Vector3(-.12, 0, 0)

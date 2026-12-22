@@ -577,7 +577,7 @@ func cierre():
 	en("Caja")
 	ver(j.tareas.en_cierre and j.tareas.faltan_cierre().has("generador"), "la lista suma «apagar el generador»")
 	ver(j.tareas.cierre_extras[0][1] == Copy.t("jueves.lista_generador"), "con su renglón")
-	ver(d._dia.pista() == Copy.t("jueves.objetivo.cerrar"), "después, la lista")
+	ver(d._dia.pista() == Copy.t("lista.breve.contar"), "después, el primer pendiente de la lista")
 	dichos.clear()
 	usar("auto_nico")
 	ver(d.dia == 2 and dijo("cosas.auto.falta_cerrar"), "con la lista a medias no se va")

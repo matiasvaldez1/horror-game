@@ -11,9 +11,12 @@ python3 herramientas/verificar_demo.py --paralelo 6 --solo prueba_martes prueba_
 | Prueba | Qué mira |
 |---|---|
 | `prueba_martes` … `prueba_sabado` | Cada día de punta a punta, con sus ramas y sus omisiones. |
+| `prueba_desvio_entrada` | Comprueba los planos de la casa, los textos, la luz al volver al playón y el salto desde el primer cuadro o a mitad de la secuencia. |
+| `prueba_circulacion` | Barre el paso por el depósito, la parra y el baño con tres trayectorias paralelas. Recorre con el cuerpo de Nico los pasillos del local, la entrada de Irma, el depósito, el baño, la tranquera y el paso junto al generador. |
+| `prueba_transito` | Revisa los giros de cinco vehículos y del Renault, la separación del pilar y la isla, el paso del pasajero, la bajada del chofer y el alcance de la manguera. |
 | `prueba_finales` | Las 64 combinaciones de decisiones con los dos finales, las respuestas tachadas, los tres golpes y las tarjetas. |
 | `prueba_persecucion`, `prueba_persecucion_azar` | Las cuatro arenas del sábado con cinco jugadores y veinte semillas por arena. |
-| `prueba_despistado` | Los 24 tramos con el que no hace nada, el que se va lejos y el que toca todo. Sin lista de excepciones: sólo espera la elección del final. |
+| `prueba_despistado` | Los 24 tramos con el que no hace nada, el que se va lejos y el que toca todo. Cuenta como orientación el objetivo visible que coincide con el paso en curso. Sólo espera la elección del final. |
 | `prueba_dias_recorrido` | La campaña entera sin tocar nada: llega sola a la elección. |
 | `prueba_dias_guardado` | Guardar, retomar y saltar al mismo punto dan lo mismo, en cada día. |
 | `prueba_sustos` | Las dos capas (lo real y la culpa) nunca caen en el mismo minuto, sobre un recorrido de los cinco días. |
@@ -24,7 +27,7 @@ python3 herramientas/verificar_demo.py --paralelo 6 --solo prueba_martes prueba_
 | `prueba_relieve_plantas` | Lo plantado del relieve de la 4.1: cada especie está, el costo (seis mallas, un material, sombra sólo de las que no se ven), las cartas ralean con el perfil, nada crece en el fondo, en el pasillo del auto gris, en el cruce de Irma ni en la cuña de la fuga, el viento llega al sombreador y lo que reverdece no toca lo que rodea al fondo. |
 | `prueba_relieve` | El relieve de la 4.1: todo lo que se pisaba sigue en cero; el paseo a pie y en bici (portillo, mirador, vega, playita, rincón y vuelta) sin trabarse; los límites no dejan salir; el auto gris se ve desde la caja, la ventanilla, el playón y el mirador y ningún paseo lo espanta; nada corta una visual ni la cuña de la fuga; el arroyo no toca el fondo; el relleno del sol bajo (cero de tarde y de noche, sólo en el terreno del relieve); lo plantado y el agua en las muestras de carga. Con `TN_SIN_RELIEVE=1`, que el mundo es el de la 4.0.3: sin relieve, sin paseos, sin la vida del playón y con la sierra de antes. |
 | `prueba_arroyo` | El agua por su traza y sin una luz nueva; pisarla frena y suena a charco, y sobre las piedras de un vado no; la barranca se baja y no se sube; se oye antes de verla y más cerca más fuerte, y en la estación y en el fondo de la persecución no se oye; el coro de la noche calla donde está Nico; todo calla con el silencio del campo y con la veda; con lluvia crece. |
-| `prueba_paseos` | Nada de lo puesto corta una visual; el portillo arranca cerrado, se abre con la tecla y cede al que lo empuja; se llega al mirador y se vuelve con el motor de Nico; los dos asientos sientan y desde el banco se ve el auto gris sin espantarlo; los seis hallazgos dicen su línea, cuentan una vez, quedan en «Cosas mías» y en la partida; los límites dicen la suya; con Nico sentado en el mirador cinco tramos terminan solos. |
+| `prueba_paseos` | Comprueba que las flechas apunten al siguiente tramo de la senda. Nada de lo puesto corta una visual; el portillo arranca cerrado, se abre con la tecla y cede al que lo empuja; se llega al mirador y se vuelve con el motor de Nico; los dos asientos sientan y desde el banco se ve el auto gris sin espantarlo; los seis hallazgos dicen su línea, cuentan una vez, quedan en «Cosas mías» y en la partida; los límites dicen la suya; con Nico sentado en el mirador cinco tramos terminan solos. |
 | `prueba_estacion_vida` | La vida del playón no estorba: 259 lugares y 79 recorridos de los guiones libres de todo lo sólido, las curvas de cada visita, el perro llega a sus rincones, el auto gris visible desde trece puestos, el primer plano de cada plano de la portada y de «entrega», nada en el fondo, lo que se usa responde, las torcazas, el costo y los perfiles bajos. Con `TN_SIN_VIDA=1` (o sin relieve), que no queda nada armado. |
 
 El paisaje de la 4.1 tiene dos interruptores para comparar: `TN_SIN_RELIEVE=1 python3 herramientas/verificar_demo.py --paralelo 6` corre la batería sobre el mundo de la 4.0.3 (sin relieve, plantas, arroyo, paseos ni vida del playón) y `TN_SIN_VIDA=1` deja sólo el playón de antes. Las dos tienen que dar verde.
@@ -63,6 +66,7 @@ Cada día tiene un jugador automático que camina, apunta y aprieta las teclas d
 
 ```sh
 J="./Jugar El Desvío.command" ; V="--windowed --always-on-top --resolution 1152x648 --audio-driver Dummy"
+"$J" $V --fixed-fps 30 --script res://pruebas/prueba_luces.gd
 "$J" $V --script res://medicion/recorrido_martes.gd    -- --velocidad 6 --calidad Alta --salida /tmp/martes
 "$J" $V --script res://medicion/recorrido_miercoles.gd -- --ritmo 4 --calidad Alta --salida /tmp/miercoles
 "$J" $V --script res://medicion/recorrido_jueves.gd    -- --escala 4 --calidad Alta --salida /tmp/jueves
@@ -71,21 +75,23 @@ J="./Jugar El Desvío.command" ; V="--windowed --always-on-top --resolution 1152
 "$J" $V --fixed-fps 30 --script res://medicion/recorrido_sabado.gd -- --final huida --desde sab_deposito --perfil evade --negar --salida /tmp/sabado
 ```
 
-El del sábado necesita `--fixed-fps 30`: sin eso el reloj del guion corre más rápido que la letra y que los planos del final, y falla en la elección. Todos aceptan `--calidad Baja`. Salen con 1 si el día no cierra o si Godot dejó un error.
+Corré la prueba de luces también con ventana. Así se arman el auto de portada y el monitor de seguridad, y se comprueba que el neón tenga luz propia y que el monitor deje de dibujar cuando Nico está de espaldas. El aviso de calidad desconocida «ultra» es intencional.
+
+El recorrido del sábado necesita `--fixed-fps 30`. Sin eso el reloj del guion corre más rápido que la letra y que los planos del final, y falla en la elección. Los recorridos aceptan `--calidad Baja`. Salen con 1 si el día no cierra o si Godot dejó un error.
 
 ## Qué mirar a mano, día por día
 
 Elegí **Empezar**. Con **F1** (sólo en el proyecto, no en el EXE) la pestaña **Escenas** salta a cualquier paso de cualquier día con un perfil de decisiones ya tomadas (enfrenta, evade o mixto), y la pestaña **Trama** muestra las seis decisiones, lo que quedaría tachado en la confesión y deja forzar un susto, cortar la luz o mover la persecución.
 
-**Martes 14 · nada raro**
+**Martes 14 · primer turno**
 
-- La apertura: la placa, el relato y el plano fijo de la casa de los abuelos, que se puede pasar. La mochila bordó en la silla.
-- Chiquito no se despega de la mochila. Doña Irma pregunta «¿Y no vino?».
-- El armario, veinte pesos de gasoil a Aníbal, el vuelto de un billete de cincuenta. A las 19:10 Sergio pide el número: al prender el Nokio entran cinco mensajes y la fila «Cami (3)» contesta «Ahora no.».
-- La tormenta: la lista, el parpadeo, el mate. Sergio se va.
-- Llama la madre: probá las tres respuestas, el SMS de las 22:04 si no atendés, y no contestar nada.
-- 22:50, el fijo: «YPN, buenas noches… ¿Hola?», una respiración y cortan. Probá no atender: vuelve a sonar a los 90 segundos y el miércoles Sergio cuenta que llamaron.
-- El cierre de día cambia con lo hecho. No nombra el baúl ni la pala.
+- Empezá frente al auto con Chiquito. Acercate a Sergio y comprobá que la hoja del mostrador coincida con lo que te pide.
+- Probá usar el surtidor antes de que estacione la camioneta. Cuando Aníbal pida $20 de súper, usá el surtidor 2 una vez. El importe debe parar en $20 aunque vuelvas a tocar la tecla.
+- Volvé al local antes que Aníbal. Tiene que entrar por la puerta, dejar $50 en el mostrador y esperar. Probá guardar y retomar ahí.
+- Apuntá a la registradora, el cajón, el billete o el cliente. Un toque cobra y devuelve $30. Aníbal vuelve a la camioneta y Sergio se despide.
+- El celular queda prendido. Comprobá los cinco mensajes y la fila de Cami. Probá las tres respuestas a mamá, el SMS de las 22:04 si no atendés y la omisión.
+- A las 22:50 suena el fijo. Si no atendés, vuelve a sonar 25 segundos después. Si lo dejás pasar las dos veces, Sergio lo comenta el miércoles.
+- Contá la caja y volvé al auto. El cierre cambia con lo hecho. Al empezar el miércoles vuelve la lista habitual.
 
 **Miércoles 15 · algo no cierra**
 
@@ -181,3 +187,7 @@ Y lo mismo con `--calidad Baja`. Las dos salen con 1 si algo pasa su tope. Qué 
 - Nadie jugó la campaña entera a mano todavía: los recorridos son automáticos. Jugar una partida por cada final, en Alta y en Baja, en Windows real.
 - Verificar que los nombres (Camila y Julián Iriarte) no coincidan con una víctima real y revisar con alguien de derecho penal las tarjetas de ENTREGARSE (homicidio simple, 2008, la ley de 2012).
 - Comprobar que el EXE no trae el panel F1 y que la versión de la pantalla de cierre coincide con la del preset.
+
+## Editor local de guion
+
+Desde la raíz, ejecutá `python3 herramientas/editor/test_guion.py` o `py -3 herramientas/editor/test_guion.py` en Windows. Compara la lectura con el validador, comprueba los recursos de la vista previa y ensaya notas, guardado, restauración, variables y conflictos en archivos temporales.

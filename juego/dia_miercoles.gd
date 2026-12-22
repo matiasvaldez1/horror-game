@@ -94,7 +94,7 @@ const LUCES := Vector3(3.2, 0, -8.2)
 const IRMA_AFUERA := Vector3(-.4, 0, -7.2)
 const SERGIO_AFUERA := Vector3(1.2, 0, -6.6)
 ## Doña Irma entra al salón por la puerta del frente y se para del lado de los clientes.
-const IRMA_ENTRA := [Vector3(-.75, 0, -5.7), Vector3(-.75, 0, -3.2), Vector3(-1.0, 0, -.5)]
+const IRMA_ENTRA := [Vector3(-.18, 0, -5.7), Vector3(-.18, 0, -3.2), Vector3(-.32, 0, -.5)]
 ## Por donde se va Sergio cuando no pasa por el salón.
 const SERGIO_SE_VA := [Vector3(-6, 0, -5.6), Vector3(-16.5, 0, -6.3), Vector3(-17.3, 0, 4.1)]
 ## Cacho llega del lado del pueblo y golpea la ventanilla.
@@ -629,12 +629,23 @@ func pista() -> String:
 			if d.paso == "sms":
 				if j.cosas_nico.mochila_lugar() == "hombro":
 					return Copy.t("miercoles.pista.mochila")
+				if _e.has("sms") and not _x().get("mie_julian", false):
+					return Copy.t("miercoles.pista.sms")
 				return Copy.t("miercoles.pista.tareas")
-			return Copy.t("miercoles.pista.tareas") if d.paso == "tareas" else Copy.t("miercoles.pista.mate")
+			if d.paso == "tareas":
+				if not j.tareas.hecho.trapear:
+					return Copy.t("miercoles.pista.trapear")
+				if not j.tareas.hecho.reponer:
+					return Copy.t("miercoles.pista.reponer")
+			return Copy.t("miercoles.pista.mate")
 		"mie_perro":
 			match d.paso:
 				"irma":
 					return Copy.t("miercoles.pista.irma")
+				"tranquera":
+					return Copy.t("miercoles.pista.tranquera")
+				"huellas", "paredon":
+					return Copy.t("miercoles.pista.huellas")
 				"figura", "pasos":
 					return Copy.t("miercoles.pista.sacar")
 				"luces":
@@ -643,16 +654,21 @@ func pista() -> String:
 		"mie_vuelta":
 			return Copy.t("miercoles.pista.marquesina")
 	match d.paso:
+		"clienta":
+			if _e.get("ella", "") == "fue":
+				return Copy.t("miercoles.pista.bano")
 		"cerrar":
-			return Copy.t("miercoles.pista.cerrar")
+			return j.tareas.siguiente_cierre(Copy.t("miercoles.pista.cerrar"), true)
 		"baul":
 			return Copy.t("miercoles.pista.irse")
 		"tapar":
-			return Copy.t("miercoles.nico_diez") if not _x().get("mie_tapo", false) else Copy.t("miercoles.pista.irse")
+			return Copy.t("miercoles.pista.pala") if not _x().get("mie_tapo", false) else Copy.t("miercoles.pista.irse")
 	return Copy.t("miercoles.pista.ventanilla")
 
 
 func indicacion() -> String:
+	if d.paso == "cerrar":
+		return j.tareas.siguiente_cierre(Copy.t("miercoles.pista.cerrar"))
 	var propia := empujon()
 	return propia if propia != "" else pista()
 
@@ -1474,7 +1490,6 @@ func _luces(t: float, n: Vector3) -> bool:
 		_e["objetivo"] = true
 		_e["sigue"] = [1.6, 3.2, 5.4]
 		_aviso("")
-		_aviso(Copy.t("miercoles.objetivo_luces"), 6.0, 2)
 		_musica(1.0, 1.0)
 	var sigue: Array = _e.sigue
 	if not sigue.is_empty() and t >= float(sigue[0]) and Fondo.en_fondo(n):

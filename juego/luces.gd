@@ -56,8 +56,10 @@ const PISO := -0.003
 ## Charcos: el rectángulo XZ que cubre la máscara y los dos grandes, que llevan reflejo plano.
 const ZONA_CHARCOS := Rect2(-8, -14, 16, 10)
 const CHARCOS_GRANDES := [Rect2(.1, -7.2, 3.0, 1.9), Rect2(-1.5, -12.7, 2.3, 3.3)]
-## Neón de la vidriera: dentro del paño grande del frente, colgado del travesaño.
-const NEON := Vector3(-1.84, 1.86, -3.93)
+## Dejar libres los parantes aun mirando de costado desde los surtidores.
+const PAÑO := preload("res://edificio.gd").VIDRIO_NEON
+const NEON := Vector3((PAÑO[0] + PAÑO[1]) * .5, 1.86, -3.93)
+const ESCALA_NEON := (PAÑO[1] - PAÑO[0] - .24) / 1.5
 const ROJO_NEON := Color(3.4, .42, .5)
 const AZUL_NEON := Color(.42, 1.5, 3.4)
 const APAGADO := Color(.2, .07, .08)
@@ -284,6 +286,7 @@ func _neon() -> void:
 	add_child(neon)
 	neon.position = NEON
 	neon.rotation.y = PI
+	neon.scale = Vector3.ONE * ESCALA_NEON
 	var abierto := _tubo_texto(Copy.t("cartel.neon_abierto"), Vector3(0, .1, 0), 1.18, ROJO_NEON)
 	var horas := _tubo_texto(Copy.t("cartel.neon_24_hs"), Vector3(0, -.2, 0), .5, AZUL_NEON)
 	tramos.append([abierto, ROJO_NEON])
@@ -311,9 +314,10 @@ func _neon() -> void:
 		marco.add_child(t)
 	tramos.append([marco, AZUL_NEON * .55])
 	tramos.append([horas, AZUL_NEON])
-	# Dos tensores hasta el travesaño del vidrio y la caja del transformador.
+	# Los tensores llegan al travesaño aunque cambie el tamaño del letrero.
+	var alto := (2.40 - NEON.y) / ESCALA_NEON - .34
 	for x in [-.6, .6]:
-		var cable: MeshInstance3D = g.box(neon, Vector3(x, .38 + .06, 0), Vector3(.006, .12, .006), "#1a1c1d")
+		var cable: MeshInstance3D = g.box(neon, Vector3(x, .34 + alto * .5, 0), Vector3(.008, alto, .008), "#1a1c1d")
 		cable.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_luz_neon = _luz(NEON + Vector3(0, -.15, -.2), "#ff4a5e", .85, 3.4)
 	if _luz_neon:
@@ -484,6 +488,9 @@ func _marcar_reflejables() -> void:
 	var piso_charcos := get_tree().get_nodes_in_group("charcos")
 	for n in j.mundo.find_children("*", "GeometryInstance3D", true, false):
 		if n is CPUParticles3D or n in piso_charcos or not n.is_inside_tree():
+			continue
+		# El sedán de la portada se arma en el origen, pero sólo se ve en la ruta.
+		if j.titulo.is_ancestor_of(n):
 			continue
 		var gi := n as GeometryInstance3D
 		var caja := gi.global_transform * gi.get_aabb()

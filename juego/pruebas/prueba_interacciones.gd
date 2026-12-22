@@ -11,6 +11,23 @@ var o
 var u
 
 
+## Metros de vano sin nada sólido, del piso al dintel, en el plano del muro y en el de la hoja.
+func paso_libre(d: Dictionary) -> float:
+	var forma := BoxShape3D.new()
+	forma.size = Vector3(.01, 2.0, .2)
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = forma
+	consulta.collision_mask = 1
+	consulta.exclude = [j.nico.get_rid()]
+	var libres := 0
+	for i in int(d.ancho * 100.0):
+		var p := Vector3((i + .5) * .01, 1.1, d.hoja.position.z * .5)
+		consulta.transform = d.base.global_transform * Transform3D(Basis.IDENTITY, p)
+		if j.edificio.get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty():
+			libres += 1
+	return libres * .01
+
+
 func _initialize():
 	set_meta(&"tn_archivo_ajustes", "user://prueba_interacciones_%d.cfg" % OS.get_process_id())
 	call_deferred("ejecutar")
@@ -138,6 +155,19 @@ func ejecutar():
 			if visto:
 				break
 		verificar(visto, "no se alcanza %s en %s" % [utileria[a], str(c)])
+
+	# 3a. El paso libre con la hoja abierta: lo que queda entre las jambas y el canto de la hoja.
+	for fila in [["frente", 1.54], ["bano", 1.5], ["deposito", 1.6], ["servicio", 1.68]]:
+		var d: Dictionary = j.edificio.puertas[fila[0]]
+		j.edificio.abrir_de_una(fila[0], true)
+		await physics_frame
+		await physics_frame
+		var ancho := paso_libre(d)
+		verificar(ancho >= fila[1], "la puerta %s deja %.2f m de paso" % [fila[0], ancho])
+		j.edificio.abrir_de_una(fila[0], false)
+		await physics_frame
+		await physics_frame
+		verificar(paso_libre(d) == 0.0, "la puerta %s cierra todo el vano" % fila[0])
 
 	# 3b. Las puertas se apuntan abiertas y cerradas, de los dos lados: la utilería no tapa la hoja corrida.
 	for id in j.edificio.puertas:

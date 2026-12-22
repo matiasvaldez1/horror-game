@@ -27,6 +27,10 @@ extends RefCounted
 ## Julián no pasa el tala caído (su grafo termina cuatro metros adentro de la huella vieja): el claro queda
 ## fuera de su camino y de su haz. Lo prueba pruebas/prueba_persecucion.gd sobre el fondo real.
 const Copy = preload("res://copy.gd")
+const Local = preload("res://interior.gd")
+## Pasar por fuera de las dos cabeceras. El escondite termina antes de que asome Nico.
+const FIN_ESTANTE := Local.GONDOLA_X + Local.GONDOLA_LARGO * .5
+const PASO_ESTANTE := Local.FRENTE_GONDOLA + .46
 ## El pie del paredón: donde termina todo. Es Tajamar.CAPTURA (captura() la lee de tajamar.gd si ya existe).
 const CAPTURA := Rect2(-52, 46, 8, 10)
 ## Dónde quedan Nico y Julián en la captura, y el nodo de Julián.
@@ -44,13 +48,13 @@ const ARENAS := [
 			"afuera_v": Vector3(1.46, 0, -4.95),
 			"afuera_p": Vector3(0, 0, -4.95),
 			"puerta": Vector3(0, 0, -3.3),
-			"frente_o": Vector3(-.9, 0, -2.42),
-			"frente_e": Vector3(2.72, 0, -2.42),
+			"frente_o": Vector3(PASO_ESTANTE, 0, -2.42),
+			"frente_e": Vector3(2.4, 0, -2.0),
 			"norte_o": Vector3(-4.0, 0, -2.42),
-			"medio_e": Vector3(-.9, 0, -.5),
+			"medio_e": Vector3(PASO_ESTANTE, 0, -.5),
 			"medio_o": Vector3(-4.0, 0, -.5),
-			"sur_e": Vector3(-.9, 0, 1.12),
-			"sur_o": Vector3(-4.0, 0, 1.12),
+			"sur_e": Vector3(PASO_ESTANTE, 0, 1.32),
+			"sur_o": Vector3(-4.0, 0, 1.32),
 			"este_m": Vector3(2.72, 0, -.5),
 			"este_s": Vector3(2.72, 0, 1.12),
 			"esquina": Vector3(2.72, 0, 2.55),
@@ -118,7 +122,7 @@ const ARENAS := [
 		],
 		# En la punta de cada pasillo de afuera se queda mirando las heladeras: es la ventana de la cerradura.
 		"pausas": {"deposito": 4.0, "caja": 5.0, "norte_o": 8.0, "sur_o": 8.0},
-		"escondites": [[Rect2(-4.3, -1.1, 2.7, 1.2), "agachado"]],
+		"escondites": [[Rect2(FIN_ESTANTE - Local.GONDOLA_LARGO, -1.1, Local.GONDOLA_LARGO - .24, 1.2), "agachado"]],
 		"tranca":
 		{
 			"accion": "deposito_cerradura",
@@ -162,7 +166,7 @@ const ARENAS := [
 		"id": "deposito",
 		"tramo": "sab_deposito",
 		"tipo": "guionada",
-		"zonas": [Rect2(5.0, .1, 3.5, 4.8)],
+		"zonas": [Rect2(5.0, .78, 3.5, 4.12)],
 		# Lo que se suma al cerco cuando corre el pasador: el patio de atrás hasta la tranquerita.
 		"patio": [Rect2(8.4, -.8, 4.0, 6.3), Rect2(5.0, 5.3, 7.4, 4.8)],
 		"nodos":

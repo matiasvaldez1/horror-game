@@ -28,7 +28,17 @@ const PARAISO := Vector3(14.1, 0, 1.0)
 const MESA := Vector3(16.0, 0, 3.6)
 const BANCO := Vector3(15.6, 0, 8.3)
 const TACHO := Vector3(17.15, 0, 5.6)
-const CHULENGO := Vector3(17.1, 0, 7.5)
+## Contra el alambrado: entre los dos no queda un hueco por donde meterse, y del lado del banco se pasa.
+const CHULENGO := Vector3(17.52, 0, 7.5)
+## La vereda baja que une el playón, la puerta del baño y el patio (en planta). Empieza al este de las
+## últimas pisadas del baño (tareas.gd), que se pintan en el pavimento, y bordea el auto de Nico.
+const VEREDA := [
+	Rect2(12.1, -4.7, 1.15, 3.78),
+	Rect2(10.19, -.92, 3.06, 1.86),
+	Rect2(12.45, .94, .8, 5.06),
+	Rect2(12.45, 6.0, 2.75, 1.0)
+]
+const VEREDA_ALTO := .02
 ## El bicicletero, contra el alambrado, a la sombra del paraíso.
 const BICICLETERO := Vector3(17.45, 0, 1.2)
 ## El cerco verde: el tramo del alambrado del este que da al patio (de qué Z a qué Z).
@@ -40,12 +50,12 @@ const CUBIERTAS := [-15.4, -13.9, -12.4, -10.9, -9.5]
 const CUBIERTAS_X := 17.25
 ## El rincón de la parra: el hueco entre el shop y el baño, del lado del baño (el lado del shop entra en
 ## el plano 3 de la portada y queda pelado).
-const PARRA := [Vector3(6.45, 0, -3.75), Vector3(8.72, 0, -3.75), Vector3(7.05, 0, -.28), Vector3(8.72, 0, -.28)]
+const PARRA := [Vector3(6.45, 0, -3.75), Vector3(8.72, 0, -3.75), Vector3(6.45, 0, .59), Vector3(8.48, 0, .59)]
 const PARRA_ALTO := 2.45
-const SILLON := Vector3(7.2, 0, -1.7)
+const SILLON := Vector3(7.15, 0, -1.28)
 const SILLON_MIRA := Vector3(-1.0, 0, -14.3)
 const BEBEDERO := Vector3(8.62, 0, -2.35)
-const CANILLA := Vector3(7.9, 0, -.07)
+const CANILLA := Vector3(6.95, 0, .61)
 ## La vereda: la jardinera contra el muro ciego (entre la esquina y la silla; debajo de los paños no va
 ## nada: ahí se para la gente) y una lata a la vuelta de la esquina, contra la pared del oeste.
 const JARDINERA := Rect2(-4.97, -4.42, .72, .3)
@@ -145,6 +155,7 @@ var _alcance := 1.0
 ## Las muestras de sus materiales bajo cada combinación de luces: sólo se dibujan detrás de una carga.
 var _muestras := Node3D.new()
 var _cargando := false
+var _suspendidas := false
 var _turno := 0
 ## Para la prueba: cuántas veces se volaron.
 var vuelos := 0
@@ -163,6 +174,9 @@ func montar(juego) -> void:
 	add_child(norte)
 	patio.name = "patio"
 	add_child(patio)
+	_muestras.name = "muestras"
+	_muestras.visible = false
+	add_child(_muestras)
 	if not activo:
 		set_process(false)
 		return
@@ -176,6 +190,7 @@ func montar(juego) -> void:
 	_bola_base = esfera.get_mesh_arrays()
 	_materiales()
 	_patio()
+	_vereda_este()
 	_cerco()
 	_entrada()
 	_rincon()
@@ -689,6 +704,9 @@ func _patio() -> void:
 		var p := PARAISO + Vector3(cos(a) * d + .6, .013 + azar.randf() * .004, sin(a) * d + .5)
 		if absf(p.x) > 17.7 or _libre_de_paso(p) < .3:
 			continue
+		# Sobre la vereda, la hoja queda arriba de la losa.
+		if VEREDA.any(func(r): return r.grow(.12).has_point(Vector2(p.x, p.z))):
+			p.y += VEREDA_ALTO
 		var lado := azar.randf_range(.1, .16)
 		var giro := Basis(Vector3.UP, azar.randf() * TAU) * Basis(Vector3.RIGHT, -PI * .5)
 		_carta(
@@ -702,6 +720,57 @@ func _patio() -> void:
 			false,
 			.6
 		)
+
+
+## La vereda baja: losas de un metro con la junta abierta y el cordón amarillo gastado del lado de los autos.
+## Todo a la malla del patio. El azar es propio: el de la estación siembra las plantas.
+func _vereda_este() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 662
+	for tramo: Rect2 in VEREDA:
+		var filas := maxi(1, roundi(tramo.size.y))
+		var columnas := maxi(1, roundi(tramo.size.x))
+		var paso := Vector2(tramo.size.x / columnas, tramo.size.y / filas)
+		for f in filas:
+			for c in columnas:
+				var p := tramo.position + Vector2((c + .5) * paso.x, (f + .5) * paso.y)
+				var tono := Color(CEMENTO_VIEJO) * r.randf_range(.86, 1.0)
+				_caja(
+					"patio",
+					Vector3(p.x, VEREDA_ALTO * .5, p.y),
+					Vector3(paso.x - .015, VEREDA_ALTO, paso.y - .015),
+					"#" + tono.to_html(false)
+				)
+		# Dos centímetros: se sube sin saltar, y lo que se cae queda apoyado arriba y no adentro.
+		var col := CollisionShape3D.new()
+		var forma := BoxShape3D.new()
+		forma.size = Vector3(tramo.size.x, VEREDA_ALTO, tramo.size.y)
+		col.shape = forma
+		col.position = Vector3(tramo.get_center().x, VEREDA_ALTO * .5, tramo.get_center().y)
+		cuerpo.add_child(col)
+	# El cordón, en los bordes que dan al pavimento: tramos desparejos, con pedazos que ya no están.
+	for borde in [
+		[Vector2(13.2, -4.65), Vector2(13.2, 5.95)],
+		[Vector2(10.24, .89), Vector2(12.4, .89)],
+		[Vector2(12.5, .99), Vector2(12.5, 6.95)],
+		[Vector2(13.3, 6.05), Vector2(15.15, 6.05)],
+		[Vector2(12.6, 6.95), Vector2(15.15, 6.95)],
+	]:
+		var a: Vector2 = borde[0]
+		var largo: float = a.distance_to(borde[1])
+		var eje: Vector2 = (borde[1] - a) / largo
+		var t := 0.0
+		while t < largo:
+			var tira := minf(r.randf_range(.12, .6), largo - t)
+			if r.randf() < .72:
+				var m := a + eje * (t + tira * .5)
+				var ancho := r.randf_range(.045, .08)
+				var tam := Vector3(
+					absf(eje.x) * tira + absf(eje.y) * ancho, .004, absf(eje.y) * tira + absf(eje.x) * ancho
+				)
+				var color: String = ["#b8962a", "#a88d3a", "#958450"][r.randi_range(0, 2)]
+				_caja("patio", Vector3(m.x, VEREDA_ALTO + .002, m.y), tam, color)
+			t += tira + r.randf_range(.02, .14)
 
 
 ## La mesa de cemento de plaza, con el tablero de damas de azulejos y sus dos bancos.
@@ -774,6 +843,9 @@ func _cerco() -> void:
 		var tope := 1.25 + .3 * sin(z * 1.3) + .16 * sin(z * 3.1 + 1.0)
 		var y := azar.randf_range(.12, tope)
 		var x := 18.0 + azar.randf_range(-.16, .12)
+		# Detrás del chulengo la planta está podada: las hojas no caen sobre la parrilla.
+		if absf(z - CHULENGO.z) < .8:
+			x += .2
 		var lado := azar.randf_range(.5, .8)
 		var giro := (
 			Basis(Vector3.UP, PI * .5 + azar.randf_range(-.6, .6)) * Basis(Vector3.RIGHT, azar.randf_range(-.4, .4))
@@ -859,7 +931,8 @@ func _entrada() -> void:
 
 func _rincon() -> void:
 	var alto := PARRA_ALTO
-	for p in PARRA:
+	# El fondo apoya sobre el muro del depósito. El poste suelto tapaba el paso al baño.
+	for p in [PARRA[0], PARRA[1]]:
 		_caja("rincon", p + Vector3(0, alto * .5, 0), Vector3(.1, alto, .1), QUEBRACHO)
 		_ocupa("poste_parra", p + Vector3(0, alto * .5, 0), Vector3(.14, alto, .14), true)
 	# Los dos largueros y los alambres de lado a lado.
@@ -917,13 +990,13 @@ func _rincon() -> void:
 		var der: Vector3 = PARRA[1].lerp(PARRA[3], fz)
 		var p := izq.lerp(der, azar.randf_range(.15, .9)) + Vector3(0, alto - .2, 0)
 		_carta("rincon", FLOR, p, Vector2(.17, .26), Basis(Vector3.UP, azar.randf() * TAU), Color("#93a85c"), .3)
-	piezas.append(["parra", AABB(Vector3(6.3, alto - .4, -3.95), Vector3(2.6, .8, 3.8)), false])
+	piezas.append(["parra", AABB(Vector3(6.3, alto - .4, -3.95), Vector3(2.6, .8, 4.6)), false])
 	_sillon()
 	_bebedero()
 	_canilla()
-	# Dos latas contra la pared del baño y el lazo de amor colgado del larguero.
-	_lata("rincon", "rincon", Vector3(8.72, 0, -1.2), .15, .34, "#1d3f86", ["#4f7a3c", "#5a8644"], [MALVONES[2]])
-	_lata("rincon", "rincon", Vector3(8.74, 0, -.78), .11, .24, "#a33a2c", ["#4f7a3c"], [MALVONES[0]])
+	# Dos latas junto al poste de la vid y el lazo de amor colgado del larguero.
+	_lata("rincon", "rincon", Vector3(8.71, 0, -3.26), .15, .34, "#1d3f86", ["#4f7a3c", "#5a8644"], [MALVONES[2]])
+	_lata("rincon", "rincon", Vector3(8.78, 0, -2.91), .11, .24, "#a33a2c", ["#4f7a3c"], [MALVONES[0]])
 	var cuelga: Vector3 = PARRA[0].lerp(PARRA[1], .42) + Vector3(0, alto - .5, 0)
 	_tramo("rincon", cuelga + Vector3(0, .5, 0), cuelga + Vector3(0, .1, 0), .008, ALAMBRE)
 	_tubo("rincon", cuelga + Vector3(0, -.06, 0), cuelga + Vector3(0, .1, 0), .09, .12, "#8d4b34", 8)
@@ -1594,9 +1667,6 @@ func _pintar_aves() -> void:
 ## alcance), van pegadas a la cámara mientras dura una carga: de Empezar, de Continuar o de un día. Así
 ## cada ánimo deja compiladas las cinco variantes. Fuera de una carga no existen para nadie.
 func _armar_muestras() -> void:
-	_muestras.name = "muestras"
-	_muestras.visible = false
-	add_child(_muestras)
 	var carta := QuadMesh.new()
 	# Dónde va cada muestra: sin luz, con la lámpara, con el foco, con los dos y con el foco con sombra.
 	# La lámpara (5 cm de alcance, en el origen) toca la segunda y la cuarta; el foco (8 cm, mirando hacia
@@ -1672,8 +1742,15 @@ func _armar_muestras() -> void:
 	tree_exiting.connect(func(): get_tree().process_frame.disconnect(_seguir_carga))
 
 
+## Una vista que prepara las luces reales no debe recibir las de las muestras.
+func suspender_muestras(valor: bool) -> void:
+	if activo and valor != _suspendidas:
+		_suspendidas = valor
+		_seguir_carga()
+
+
 func _seguir_carga() -> void:
-	var cargando: bool = j.carga != null or get_tree().get_meta(&"carga_dia", false)
+	var cargando: bool = not _suspendidas and (j.carga != null or get_tree().get_meta(&"carga_dia", false))
 	if cargando:
 		var cam: Camera3D = j.vista.get_camera_3d()
 		if cam and cam.is_inside_tree():

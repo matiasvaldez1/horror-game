@@ -258,7 +258,7 @@ func ejecutar():
 		)
 
 	# Agarrar el mate mirándolo desde atrás del mostrador.
-	await mirar(Vector3(.37, .02, 3.25), m.mate.global_position)
+	await mirar(Vector3(.37, .02, 3.5), m.mate.global_position)
 	verificar(j.blanco == m.mate, "mirar el mate, vi " + str(j.blanco))
 	tecla(KEY_E)
 	verificar(o.mano == m.mate, "agarrar el mate")
@@ -392,13 +392,13 @@ func ejecutar():
 	await cuadros(2)
 	verificar(botella.visible and m.cargado and m.en_anafe, "reiniciar objetos y mate")
 
-	# Escoba y trapeador soltados con Q frente al estante del depósito, mirando derecho: no quedan
-	# en la ranura entre el estante y la pared y se pueden volver a agarrar.
+	# Escoba y trapeador soltados con Q frente a la mesada del depósito, mirando derecho: no quedan
+	# en la ranura entre la mesada y la pared y se pueden volver a agarrar.
 	for id in ["trapeador", "escoba"]:
 		var h: RigidBody3D = o.lista.filter(func(b): return b.get_meta("id") == id)[0]
 		for paso in 6:
 			var x := 6.0 + paso * .17
-			var z := 1.07 + (paso % 3) * .07
+			var z := 1.75 + (paso % 3) * .07
 			o.agarrar(h)
 			await mirar(Vector3(x, .02, z), Vector3(x, 1.6, -1.0))
 			await cuadros(20)
@@ -406,18 +406,18 @@ func ejecutar():
 			await segundos(2.0)
 			verificar(
 				(
-					h.global_position.z > .81
-					or h.global_position.z < .07
-					or h.global_position.x < 5.3
-					or h.global_position.x > 8.3
+					h.global_position.z > 1.3
+					or h.global_position.z < .75
+					or h.global_position.x < 5.77
+					or h.global_position.x > 7.99
 				),
 				(
-					"%s fuera de la ranura del estante (%.2f, %.2f, %.2f)"
+					"%s fuera de la ranura de la mesada (%.2f, %.2f, %.2f)"
 					% [id, h.global_position.x, h.global_position.y, h.global_position.z]
 				)
 			)
 			# Si cayó para atrás, a los pies, Nico da un paso atrás para verla (como cualquiera).
-			await mirar(Vector3(x, .02, maxf(1.75, h.global_position.z + .6)), h.global_position)
+			await mirar(Vector3(x, .02, maxf(2.43, h.global_position.z + .6)), h.global_position)
 			verificar(j.blanco == h, "%s se vuelve a apuntar desde el frente, vi %s" % [id, str(j.blanco)])
 			tecla(KEY_E)
 			verificar(o.mano == h, "volver a agarrar %s" % id)
@@ -588,7 +588,7 @@ func ejecutar():
 	verificar(absf(j.nico.cam.fov - j.nico.campo_visual) < 1.5, "volver al campo visual")
 
 	# Un golpe cerca de Sergio lo da vuelta a mirar a Nico, pero después lo suelta: la historia manda.
-	j.gente.ubicar("sergio", Vector3(.3, 0, 1.15), 0.0)
+	j.gente.ubicar("sergio", Vector3(.3, 0, 1.45), 0.0)
 	var sergio = j.gente._actores["sergio"]
 	o._reaccion(Vector3(-1.4, 1.5, 1.0), 1.0)
 	await segundos(3.2)

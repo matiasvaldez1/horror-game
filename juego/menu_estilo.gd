@@ -49,6 +49,31 @@ static func texto(padre: Control, valor: String, x: int, y: int, px: int, color 
 	return l
 
 
+## El mismo dibujo en portada, carga, créditos y cierre. Si cambia el nombre en el
+## archivo de textos, mostramos el nombre nuevo mientras se prepara otro dibujo.
+const LOGOTIPO := preload("res://logotipo.svg")
+
+
+static func logotipo(padre: Control, titulo: String, x: int, y: int, ancho: int) -> Control:
+	var pieza: Control
+	if titulo == "MADRUGADA":
+		var logo := TextureRect.new()
+		logo.texture = LOGOTIPO
+		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		logo.position = Vector2(x, y)
+		logo.size = Vector2(ancho, roundf(ancho * LOGOTIPO.get_height() / float(LOGOTIPO.get_width())))
+		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		padre.add_child(logo)
+		pieza = logo
+	else:
+		pieza = texto(padre, titulo, x, y, int(ancho * .128), HUESO, serif(500, 2))
+	pieza.name = "LogoMadrugada"
+	pieza.accessibility_name = titulo
+	return pieza
+
+
 ## El velo que oscurece el fondo donde va el texto: más denso abajo a la izquierda, casi nada arriba a
 ## la derecha, para que la imagen respire. `tapa` oscurece además todo el cuadro por igual: nada en la
 ## portada (ya es de noche), algo en la pausa (el shop está prendido) y casi todo en lo que se lee

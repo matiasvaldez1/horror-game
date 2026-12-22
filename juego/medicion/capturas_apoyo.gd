@@ -74,14 +74,14 @@ func ejecutar():
 	m._echar_yerba()
 	m.montana = true
 	m._mostrar()
-	m.bombilla.global_transform = Transform3D(Basis(Vector3.UP, 1.2), Vector3(.24, 1.03, 2.5))
+	m.bombilla.global_transform = Transform3D(Basis(Vector3.UP, 1.2), Vector3(.24, 1.03, 2.8))
 	m.bombilla.sleeping = false
 	j.objetos.reponer(m.mate)
 	await create_timer(3.0).timeout
-	await foto("mostrador_mate_termo_yerba", Vector3(.5, 1.028, 3.4), Vector3(.5, 1.02, 2.2))
-	await foto("mostrador_mate_cerca", Vector3(.33, 1.022, 2.95), Vector3(.36, 1.03, 2.28), 14.0)
-	await foto("mostrador_bombilla", Vector3(.62, 1.022, 2.95), Vector3(.24, 1.02, 2.5), 16.0)
-	await foto("mostrador_termo_yerba_costado", Vector3(-.06, 1.026, 2.17), Vector3(.66, 1.04, 2.2), 24.0)
+	await foto("mostrador_mate_termo_yerba", Vector3(.5, 1.028, 3.7), Vector3(.5, 1.02, 2.5))
+	await foto("mostrador_mate_cerca", Vector3(.33, 1.022, 3.25), Vector3(.36, 1.03, 2.58), 14.0)
+	await foto("mostrador_bombilla", Vector3(.62, 1.022, 3.25), Vector3(.24, 1.02, 2.8), 16.0)
+	await foto("mostrador_termo_yerba_costado", Vector3(-.1, 1.026, 2.5), Vector3(.66, 1.04, 2.58), 24.0)
 	m._vaciar(m.BOMBILLA_MESADA)
 	m.puesta = false
 	m.bombilla.global_transform = Transform3D(Basis.IDENTITY, m.BOMBILLA_MESADA + Vector3.UP * .01)

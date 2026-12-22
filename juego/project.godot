@@ -4,10 +4,10 @@ config_version=5
 [application]
 config/name="Turno Noche"
 config/icon="res://madrugada.svg"
-config/version="4.1.4"
+config/version="4.2.3"
 run/main_scene="res://inicio.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
-boot_splash/bg_color=Color(0.012,0.031,0.024,1)
+boot_splash/bg_color=Color(0.024,0.027,0.031,1)
 boot_splash/stretch_mode=0
 boot_splash/image="res://arranque.png"
 config/windows_native_icon="res://madrugada.ico"

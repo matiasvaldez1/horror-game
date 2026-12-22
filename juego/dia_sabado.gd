@@ -57,7 +57,7 @@ const TITO_SITIO := Vector3(9.95, 0, 3.95)
 const TITO_MIRA := Vector3(10.6, .3, 3.95)
 const TITO_SE_VA := [Vector3(9.6, 0, 6.4), Vector3(2.0, 0, 8.2), Vector3(-9.0, 0, 6.5), Vector3(-14.3, 0, 3.0)]
 ## La hoja del talonario, sobre el mostrador, al lado de la caja.
-const NOTA := Vector3(.16, 1.118, 2.2)
+const NOTA := Vector3(.1, 1.0165, 2.48)
 ## Cada cuánto ladra Chiquito mientras ladra, y hacia dónde: la banquina de enfrente y, después, la estación.
 const LADRA_CADA := 7.0
 const BANQUINA_JULIAN := Vector3(-9.0, 0, -26.78)
@@ -369,6 +369,7 @@ func _turno(dt: float):
 		"familia":
 			if _despacho > 0.0:
 				_despacho -= dt
+				j.playa.carga(1.0 - maxf(_despacho, 0.0) / 5.0)
 				if _despacho <= 0.0:
 					_familia_sigue()
 			elif not _se_va and d.tiempo_paso > TOPES.familia[1] - 22.0 and d.elenco.estado == "espera":
@@ -505,7 +506,11 @@ func pista() -> String:
 			"sms":
 				return Copy.t("sabado.objetivo.sms")
 			"familia":
-				return Copy.t("sabado.objetivo.familia")
+				if _despacho > 0.0:
+					return Copy.t("martes.obj.cargando")
+				if _se_va:
+					return Copy.t("sabado.objetivo.calla")
+				return Copy.t("sabado.objetivo.familia") if d.elenco.listo() else Copy.t("martes.obj.llega_anibal")
 			"calla":
 				return Copy.t("sabado.objetivo.calla")
 			"apagon":
@@ -530,7 +535,7 @@ func indicacion() -> String:
 			"sms":
 				return Copy.t("sabado.objetivo.sms_detalle")
 			"familia":
-				return Copy.t("sabado.objetivo.familia_detalle")
+				return Copy.t("sabado.objetivo.familia_detalle") if _despacho < 0.0 and d.elenco.listo() else pista()
 			"calla":
 				return Copy.t("sabado.objetivo.calla_detalle")
 			"apagon":
@@ -560,7 +565,7 @@ func texto(id: String) -> String:
 			return Copy.t("sabado.accion.nota")
 		TITO:
 			return Copy.t("accion.hablar") if _tito == "espera" else ""
-		"cliente":
+		"cliente", "surtidor2":
 			if d.fase == "sab_turno" and d.paso == "familia" and d.elenco.estado == "espera" and _despacho < 0.0:
 				return Copy.t("sabado.accion.despachar")
 		"fijo":
@@ -585,10 +590,10 @@ func accion(id: String) -> bool:
 				return _tito != ""
 			fin.hablar("tito", TITO, Copy.t("tito.nombre"), Copy.t("sabado.tito_gomas"), [Copy.t("sabado.nico_calla")])
 			return true
-		"cliente":
+		"cliente", "surtidor2":
 			if texto(id) == "":
 				return d.fase == "sab_turno" and d.paso == "familia" and not _se_va
-			# Dos minutos de trabajo: la manguera, el contador y siguen viaje.
+			j.playa.carga(0.0, true)
 			j.sonido.play_fx("surtidor", j.playa.POS_DOS + Vector3(-1.6, 1.0, .6))
 			_despacho = 5.0
 			return true

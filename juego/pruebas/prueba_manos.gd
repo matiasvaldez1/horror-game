@@ -79,7 +79,7 @@ func armado():
 func sostener():
 	var chico := objeto("encendedor")
 	ver(chico != null, "hay un encendedor en el mostrador")
-	await mirar(Vector3(.1, .04, 2.9), chico.global_position)
+	await mirar(Vector3(.1, .04, 3.25), chico.global_position)
 	o.agarrar(chico)
 	await segundos(.8)
 	ver(m.derecha.visible and not m.izquierda.visible, "lo chico se lleva con la derecha")

@@ -16,7 +16,7 @@ Este guion y `CINCO-DIAS-TECNICO.md` describen **el mismo juego**. Donde los dos
 | 2 | Horas | Cierres entre 00:30 y 01:30 | Ningún día cruza la medianoche (D5) | **D5.** El turno va de 18:00 a un cierre entre 23:30 y 23:50. Ningún texto cita una hora posterior a las 23:59 del mismo día. |
 | 3 | Tajamar | La laguna rebautizada (84, 162) | Un lugar nuevo y chico detrás del monte (D8) | **D8.** Tajamar nuevo al final del sendero, a 70 m de la tranquerita. La laguna de la 3.0 queda como laguna, cerrada con tranquera, fuera de la campaña. |
 | 4 | Sendero | 150 m, claro a 95 m | 65 a 80 m | **70 m**, con el croquis único de la sección 2. |
-| 5 | Dónde duerme Nico | La casa de los abuelos, jugable | Un catre en el depósito | **La casa, sin jugarla.** Es un plano fijo en la apertura del martes. Cada día cierra cuando Nico sube al auto (el viernes, cuando sale caminando del playón). No hay catre. |
+| 5 | Dónde duerme Nico | La casa de los abuelos, jugable | Un catre en el depósito | **La casa, sin jugarla.** Se ve en tres planos al empezar el martes. Cada día cierra cuando Nico sube al auto (el viernes, cuando sale caminando del playón). No hay catre. |
 | 6 | Doña Irma | Vive cruzando la ruta | Casa nueva al borde del fondo (S3) | **Cruzando la ruta**, en la casa que ya existe (`caserio.gd`). No se construye nada. |
 | 7 | Clima del sábado | Relámpagos que suben la detección | Sin tormenta eléctrica (S4) | **Destellos de cielo, muy lejos, sin luz ni sombra** (los pinta el sombreador del cielo, no una `Light3D`). Sirven para orientarse. No tocan la detección. |
 | 8 | La revelación | En el depósito, tercer armario, con la mochila | Al entrar a `sab_sendero` | **El depósito.** Es la única versión con objeto y con cara. La arena B deja de ser sistémica: es una escena guionada con un solo verbo. |
@@ -208,7 +208,7 @@ Recomendación: **no cambiar de mes**. La niebla da el mismo servicio (poca visi
 ### Doña Irma y Chiquito
 
 - Doña Irma, 70 y pico, viuda, vive en la casa del oeste, cruzando la ruta (la que tiene la tele prendida toda la noche, `caserio.gd`). Usa el actor `vec_peaton`. Conoció a la abuela de Nico («la Chola»). No duerme: mira tele y mira por la ventana. Es la testigo del pueblo: ve el auto gris, habla con el forastero, reconoce a la chica del noticiero. Trata a Nico de vos; él a ella de usted.
-- Chiquito es **de ella**, aunque come y duerme en la estación (la cucha del playón queda donde está). No le hace caso a nadie. El martes le huele **la mochila bordó** a Nico y no se le despega (es el olor de ella, y a ella la conocía: «Le caía bien al Chiquito»). El miércoles se mete al monte y escarba. El viernes se vuelve a escapar para el mismo lado; **doña Irma lo ataja en la tranquerita**, antes de que entre, y lo ata. El sábado, atado, ladra hacia donde está Julián.
+- Chiquito es **de ella**, aunque come y duerme en la estación. La cucha está contra la pared de atrás del local, a un costado del camino a la tranquera. No le hace caso a nadie. El martes le huele **la mochila bordó** a Nico y no se le despega (es el olor de ella, y a ella la conocía: «Le caía bien al Chiquito»). El miércoles se mete al monte y escarba. El viernes se vuelve a escapar para el mismo lado; **doña Irma lo ataja en la tranquerita**, antes de que entre, y lo ata. El sábado, atado, ladra hacia donde está Julián.
 
 ### Qué pasó en Buenos Aires
 
@@ -256,13 +256,13 @@ Recomendación: **no cambiar de mes**. La niebla da el mismo servicio (poca visi
 | Cacho | **Se queda.** Dice cosas ciertas que nadie le cree: el auto gris sin luces, el muchacho que duerme en el auto. Capa real. |
 | Elvira | **Se queda.** Su kiosco tiene el teléfono público: desde ahí llamó Nico el sábado 11 y el domingo 12, y desde ahí llama Julián a su madre. El viernes le vende a Julián una tarjeta de celular. Sabe más de lo que dice. |
 | Tito (gomero) | **Se queda.** El viernes mira las cubiertas: «Esto no es un clavo». No tiene cuatro gomas hasta el lunes. |
-| Aníbal (verdulero) | **Se queda** como primer cliente del martes (gasoil para la chata). |
+| Aníbal (verdulero) | **Se queda** como único cliente del martes ($20 de súper para la chata). |
 | Don Oscar, la familia, el viajero, el camionero | **Se quedan** como clientes sin trama, uno o dos por día. |
 | Gómez (destacamento) | **Se queda.** Aparece en ENTREGARSE. |
 | Chiquito | **Cambia de dueña** (doña Irma) y de función (encuentra el lugar). |
 | El aullido, la flecha, la cantera, la cinta, la planilla, las fotos de Elvira | **Se van.** |
 | El facón del padre | **Se queda como herramienta** y nada más (un precinto, una soga). No amenaza ni hiere a nadie. No es el arma del final HUIR: matar con el cuchillo del padre le daría una épica que esta historia no tiene. `facon.gd` pierde `amenazar`, `trabar`, `asedio` y `epilogo`. |
-| Casa 128 | **Cambia**: es la casa cerrada de los abuelos. Muebles con sábanas, un colchón en el piso. Sin madre (`casa_nico.gd` se borra). **No se juega**: es el plano fijo de apertura del martes y una foto del sobre del viernes. La puerta no abre. |
+| Casa 128 | **Cambia**: es la casa cerrada de los abuelos. Muebles con sábanas, un colchón en el piso. Sin madre (`casa_nico.gd` se borra). **No se juega**: aparece en los tres planos que abren el martes y en una foto del sobre del viernes. La puerta no abre. |
 | La laguna, el muelle y la pesca | **Quedan fuera de la campaña**, cerrados con la tranquera. La laguna no es el tajamar. |
 
 ## 4. Las dos capas de sustos
@@ -301,7 +301,7 @@ La adaptación a 2006 de «escribiendo…» (ver sección 14) junta las dos capa
 
 ## 5. Cómo se juega un día
 
-Cada día dura entre 14 y 20 minutos y tiene la misma forma, para que el jugador aprenda el ritmo y note cuando se rompe:
+El martes presenta el trabajo con un solo cliente. Desde el miércoles, los turnos siguen esta estructura general.
 
 1. **Llegada** (18:00, con luz): Sergio o su ausencia, el mensaje del día de la madre.
 2. **Trabajo**: una o dos tareas cortas y un cliente. Es el descanso entre sustos.
@@ -310,7 +310,7 @@ Cada día dura entre 14 y 20 minutos y tiene la misma forma, para que el jugador
 5. **La decisión del día**.
 6. **Cierre**: la lista de cierre (caja, luces, candado) y el auto. Al subir, funde a negro, **lo que Nico piensa** (texto a máquina, `ui.relato`), armado con lo que el jugador hizo, y la placa del día siguiente.
 
-Duración objetivo: martes 18 a 20 min, miércoles 18 a 20, jueves 16 a 18, viernes 14 a 16, sábado 14 (unos 10 de persecución). Total, entre 80 y 90 minutos.
+El recorrido automático directo del martes dura unos cuatro minutos y medio. Los objetivos de diseño para los demás días son de 18 a 20 minutos el miércoles, de 16 a 18 el jueves, de 14 a 16 el viernes y 14 el sábado.
 
 **Contra las trabas** (regla del repo: ningún tramo queda mudo más de 100 s): **todo paso termina solo**, también las seis decisiones (cada una tiene su valor por omisión, sección 13) y cada arena del sábado. La única espera sin tope de toda la campaña es la elección del final. Cada paso de misión tiene tres escalones. A los 100 s sin avanzar, un pensamiento de Nico que nombra el lugar. A los 240 s, el mundo empuja (alguien llama, algo suena, un personaje lo hace por él). A los 420 s el paso se resuelve solo con una pérdida chica (se pierde una línea, un susto o una decisión cae en su valor por omisión). Cada misión dice abajo cuál es su empujón.
 
@@ -320,10 +320,10 @@ Los tramos son los 24 del técnico (§1.2): son el contrato. Lo que este guion c
 
 | Día | Tramo · hora | Pasos, en orden (hora de guion) |
 |---|---|---|
-| Mar | `mar_surtidor` 18:00 | Plano de la casa → `llegada` (Chiquito y la mochila, doña Irma) → `armario` → `cargar` (Aníbal) |
-| | `mar_caja` 18:40 | `cobrar`, `vuelto` → `parabrisas` (opcional) → `numero` (19:10, Sergio pide el número) |
-| | `mar_tormenta` 19:45 | `lista` (cartel, balde, lona) → `parpadeo` → `mate` |
-| | `mar_ventanilla` 21:15 | `bandeja` (el camionero) → `sergio_se_va` (21:40) → `madre` (22:00, decisión 1) |
+| Mar | `mar_surtidor` 18:00 | Prólogo → `llegada` (Sergio) → `cargar` (Aníbal) |
+| | `mar_caja` 18:40 | `cobrar` |
+| | `mar_tormenta` 19:45 | `sergio_se_va` |
+| | `mar_ventanilla` 22:00 | `madre` (decisión 1) |
 | | `mar_fijo` 22:50 | `suena` → `cerrar` (23:30) |
 | Mié | `mie_turno` 18:00 | `sms` (18:12) → `tareas` → `mate` (18:45, decisión 2) |
 | | `mie_perro` 19:40 | `irma` → `tranquera` → `huellas` → `paredon` → `huella_vieja` → `tala` → `claro` → `figura` → `pasos` → `luces` |
@@ -345,31 +345,13 @@ Los tramos son los 24 del técnico (§1.2): son el contrato. Lo que este guion c
 | | `sab_tajamar` 21:39 | `arena` (D) → `captura` |
 | | `sab_final` 21:42 | `eleccion` → `entrega` o `huida` → `epilogo` |
 
-### Prólogo
+### Prólogo y Nokio
 
-Texto a máquina antes del martes. Nico habla desde después, y no miente.
+El prólogo se edita en [textos.md](../../juego/copy/textos.md), bajo `prologo.relato_nico`. Nico vuelve a la casa de sus abuelos y empieza a trabajar el martes.
 
-```text
-`prologo.titulo`
-Martes 14 de noviembre de 2006
+El teléfono arranca apagado. Si sigue así cuando Sergio se despide, Nico lo prende. La partida guarda quién tomó la iniciativa en `datos.nokio_prendio` y eso cambia una línea del cierre.
 
-`prologo.relato_nico`
-Llegué a El Tala un viernes, cuando amanecía. Había manejado toda la noche.
-
-De chico venía los veranos. Mis abuelos tenían la casa frente a la plaza. Atrás de la estación había un monte y, pasando el monte, el tajamar.
-
-El martes empecé a trabajar. Tenía treinta años.
-
-Tenía el celular apagado desde el jueves.
-
-De lo otro, ahora no.
-```
-
-### El Nokio al empezar
-
-Está **apagado**. La tecla del celular muestra la pantalla negra y un solo prompt (`movi.prender`). El jugador puede prenderlo cuando quiera; si a las 19:10 del martes sigue apagado, Sergio le pide el número y lo obliga. No da puntos: queda en `datos.nokio_prendio` = `"solo"` o `"sergio"` y cambia una línea del cierre.
-
-Al prender entran, uno por uno, con un timbre cada uno (seis timbres seguidos en un shop en silencio):
+Al prenderlo entran cinco mensajes.
 
 ```text
 `movi.prender`
@@ -408,7 +390,7 @@ Cami (3)
 Ahora no.
 ```
 
-Agenda: Mamá, Cami, Julián, y Sergio desde las 19:10 del martes. Llamar a **Cami** desde la agenda da el mensaje de la operadora (es una pista justa: el teléfono de ella está apagado). Llamar a **Julián**: de martes a jueves Nico cierra el teléfono sin marcar y sin decir nada; el viernes da apagado (lo tiene apagado a propósito: lo prende sólo para llamar él). **Si Nico lo llama el sábado después de las 21:25, suena**: un tono polifónico en lo oscuro, del otro lado de la ruta o donde esté Julián. Es un susto real más y un riesgo para Julián (en la persecución cuenta como ruido que lo delata a él).
+Agenda: Mamá, Cami, Julián, y Sergio desde su despedida del martes. Llamar a **Cami** desde la agenda da el mensaje de la operadora (es una pista justa: el teléfono de ella está apagado). Llamar a **Julián**: de martes a jueves Nico cierra el teléfono sin marcar y sin decir nada; el viernes da apagado (lo tiene apagado a propósito: lo prende sólo para llamar él). **Si Nico lo llama el sábado después de las 21:25, suena**: un tono polifónico en lo oscuro, del otro lado de la ruta o donde esté Julián. Es un susto real más y un riesgo para Julián (en la persecución cuenta como ruido que lo delata a él).
 
 ```text
 `movi.llamar_cami`
@@ -422,281 +404,21 @@ El celular al que usted llama se encuentra apagado o fuera del area de cobertura
 Después del tono, deje su mensaje.
 ```
 
-## 6. Martes 14 · nada raro
-
-Lo que tiene que quedar: la estación es un buen lugar, Sergio es un buen tipo, el trabajo se entiende, la madre lo quiere y él la esquiva. Lo único raro es chico: un perro que no se le despega de la mochila y un teléfono que corta. **Nada del martes apunta a un cuerpo**: no hay baúl, no hay pala, no hay preguntas sobre qué trajo.
-
-### 17:50 · La casa de los abuelos (plano de apertura de `mar_surtidor`)
-
-**Plano fijo, no jugable** (conciliación 5), de unos veinte segundos, después del prólogo. Muebles tapados con sábanas, un colchón en el piso, persianas bajas; por la ventana, la plaza y el reloj parado. En la mesa, las llaves del auto y el Nokio, con la pantalla negra. En la silla, la mochila bordó. Dos textos sobre el plano; en el segundo, la mano de Nico levanta la mochila. Corte al playón.
-
-```text
-`martes.casa_cama`
-No desarmé el bolso. Tampoco armé la cama.
-
-`martes.casa_mochila`
-> No dice de quién es.
-Acá no la dejo.
-```
-
-### 18:00 · Surtidor y caja (`mar_surtidor`, `mar_caja`)
-
-Nico estaciona al costado del depósito y baja con la mochila al hombro. Chiquito se acerca, le huele la mochila, gime bajito, mueve la cola y **no se le despega**: lo sigue pegado a la pierna hasta la puerta del shop. Doña Irma cruza la ruta a buscarlo.
-
-```text
-`martes.irma_perro`
-> Doña Irma. Tonada apenas. Primer encuentro.
-¡Chiquito! Dejalo tranquilo al muchacho, che.
-
-`martes.irma_reconoce`
-Vos sos el nieto de la Chola. El Nicolás.
-Viniste en el verano con una chica, ¿no? Tan dada, ella.
-¿Y no vino?
-
-`martes.irma_op_cortamos`
-Cortamos.
-
-`martes.irma_op_perro`
-¿El perro es suyo, doña?
-
-`martes.irma_resp_cortamos`
-Ay. Qué lástima.
-Le caía bien al Chiquito, y mirá que a este no le cae bien nadie.
-
-`martes.irma_resp_perro`
-Mío, mío… Come acá y duerme acá. Es de él mismo.
-Y no le hace caso a nadie, te aviso.
-
-`martes.sergio_perro`
-> Sergio, desde la puerta del shop, mirando al perro pegado a la mochila.
-Mirá vos. Le gustó la mochila.
-Vení, que te muestro.
-```
-
-Primera vez se lee: al perro le gusta la mochila. Al rejugar: es el olor de ella.
-
-**Misión: aprender la estación.** Cuatro pasos, cada uno con un cliente real. Sergio está al lado y habla poco.
-
-| Paso | Qué hace el jugador | Cliente | Empujón |
-|---|---|---|---|
-| 1. Chomba y armario | Sergio le da la chomba y el armario del depósito (cinta RUBÉN, tachada). Nico deja la mochila adentro; Chiquito se echa del lado de afuera de la puerta de servicio y no se mueve en toda la tarde. | — | Sergio señala el armario y espera. |
-| 2. Surtidor | Descolgar el pico, cargar $ 20 de gasoil, colgar. | Aníbal, con la chata de la verdura. | A los 100 s Sergio descuelga el pico y se lo da. |
-| 3. Caja | Marcar, cobrar, dar el vuelto del cajón. | Aníbal paga con uno de cincuenta. | Sergio dicta el vuelto. |
-| 4. Parabrisas (opcional) | Balde y secador. | Don Oscar, súper. | Si no lo hace, Sergio: «El vidrio otro día». |
-
-```text
-`martes.sergio_armario`
-Este es tuyo. Era del Rubén, que se fue a Río Cuarto.
-La llave del depósito, en el gancho de atrás de la caja. Siempre en el gancho. Si no está en el gancho, la perdimos.
-
-`martes.sergio_mochila`
-> Nico mete la mochila en el armario.
-¿Eso es todo lo que trajiste?
-
-`martes.nico_mochila`
-Es… sí. Eso.
-
-`martes.sergio_surtidor`
-Pico, gatillo, mirás los números y no el pico. Cuando llega a veinte soltás.
-Si te pasás, la diferencia la ponés vos. Así se aprende, ¿vistes?
-
-`martes.anibal_saluda`
-> Aníbal, el verdulero. No sabe nada.
-¿Vos sos el nuevo? Poneme veinte de gasoil, que con esto llego a Sampacho y vuelvo.
-
-`martes.sergio_caja`
-Marcás, cobrás, cerrás el cajón. Nunca dejés el cajón abierto con gente adentro.
-Y anotá todo. Aunque no carguen.
-
-`martes.sergio_padre`
-> Mientras Nico cuenta el vuelto. La única vez que Sergio habla del padre hasta el viernes.
-Tu viejo me fió tres meses de gasoil en el ochenta y nueve. Sin firmar nada.
-Por eso estás acá. Para que sepas.
-
-`martes.sergio_celular`
-> 19:10. Si el Nokio sigue apagado.
-Dame tu número, por si tengo que avisarte algo.
-…¿Apagado? Prendelo, haceme el favor. Acá el teléfono se atiende.
-
-`martes.sergio_celular_suena`
-> Después de los seis timbres.
-Epa. Te extrañan.
-```
-
-### 19:45 · La tormenta (`mar_tormenta`)
-
-Se oscurece antes de hora. Viento, tierra, primeras gotas gordas. Misión corta con lista de Sergio en un papel (objeto del mundo, no HUD). Tres renglones:
-
-1. Entrar el cartel caballete.
-2. Poner el balde bajo la gotera del pasillo del baño.
-3. Atar la lona de la leña (detrás del depósito: **primera vista de la tranquerita y de la casilla del generador**).
-
-En el paso 3 cae un rayo cerca y **parpadea la luz dos segundos** (`tareas._parpadeo`). Sergio aprovecha para enseñar lo que hará falta el jueves y el sábado:
-
-```text
-`martes.sergio_luz`
-Tranquilo, vuelve sola. Cuando no vuelve, hay un generador en la casilla de atrás.
-La linterna grande está en el cajón de abajo de la caja. Las pilas, a veces.
-
-`martes.sergio_se_queda`
-Con esta agua no cruzo ni en pedo. Y vos tampoco te vas a ir.
-Poné la pava.
-
-`martes.tele_pronostico`
-> La tele del shop (14 pulgadas, sobre las heladeras). Placa del canal de Río Cuarto.
-ALERTA POR TORMENTAS FUERTES PARA EL SUR DE CÓRDOBA
-```
-
-Mate con Sergio (el ritual de `mate.gd` sirve tal cual). Charla opcional mientras llueve: el pueblo, el tajamar («En el verano se llena de gurises. Ahora está bajo, se ve el barro»), el monte («De ahí sacábamos leña con tu abuelo»). Ninguna pregunta personal: eso es mañana.
-
-Empujón: cada paso de la lista se tacha solo a los 240 s (lo hace Sergio, rezongando).
-
-### 21:15 · Ventanilla nocturna (`mar_ventanilla`)
-
-Afloja. Sergio cierra la puerta del frente, baja la mitad de los tubos y le enseña la ventanilla con un camionero.
-
-```text
-`martes.sergio_ventanilla`
-Desde las diez, puerta cerrada y todo por acá. Bandeja para afuera, plata para adentro, bandeja para afuera.
-No le abrás a nadie. Al que conozcas tampoco.
-
-`martes.sergio_fijo`
-Si suena el fijo, atendés: «YPN, buenas noches». Son proveedores o es la Marta.
-Me voy, que me mata. Mañana a las seis.
-
-`martes.camionero_pide`
-> El camionero, por la ventanilla. Paga con cambio.
-Dos atados de Derbi y una Cola-Coca. ¿Fría tenés?
-```
-
-**22:00 · Llama la madre** al Nokio (paso `madre`). Suena veinte segundos. Atender o dejar sonar. La pregunta de ella nace del llamado de Julián de anoche, que no nombra.
-
-```text
-`martes.mama_atiende`
-> Por teléfono. Voz de la madre: apurada, sin tonada.
-¡Nicolás! Por fin. ¿Vos sabés las veces que te llamé?
-¿Estás bien? ¿Comiste? ¿Sergio cómo te trató?
-
-`martes.nico_mama_bien`
-Bien, ma. Bien.
-
-`martes.mama_pregunta`
-Decime la verdad, que soy tu madre.
-¿Te fuiste por lo de la plata o por lo de Cami?
-
-`martes.mama_op_medias`
-> Verdad a medias. ENFRENTA.
-Por lo de Cami. No quiero hablar.
-
-`martes.mama_op_mentira`
-> Mentira. EVADE.
-Por la plata, ya te dije. Con Cami quedamos bien.
-
-`martes.mama_op_cortar`
-> Cuenta como ignorar. EVADE.
-Tengo gente, ma. Te llamo.
-
-`martes.mama_resp_medias`
-…Bueno. Bueno, hijo. Las cosas se terminan.
-Es buena chica. Dejala tranquila y que el tiempo acomode.
-Abrigate.
-
-`martes.mama_resp_mentira`
-Ah, bueno. Mejor así. Porque esa chica te quería.
-Cuando hables con ella mandale un beso de mi parte.
-
-`martes.nico_mama_corta`
-> Después de la mentira. No promete el beso.
-Tengo que cortar, ma. Hay gente.
-
-`martes.mama_resp_cortar`
-Siempre tenés gente. Llamame. No me hagas llamar a mí.
-```
-
-Si no atiende, queda la perdida y a las 22:04 entra el SMS con las mismas dos respuestas. Si al cierre no contestó, vale **ignorar**.
-
-```text
-`sms.mama_martes`
-> 14/11 22:04. Sólo si no atendió.
-No me atendes. Decime al menos si te fuiste por la plata o por lo de Cami. Mamá
-
-`sms.mama_martes_r_medias`
-Por lo de Cami. No quiero hablar.
-
-`sms.mama_martes_r_mentira`
-Por la plata. Con Cami quedamos bien.
-
-`sms.mama_martes_medias`
-> Respuesta de ella, 22:11.
-Bueno hijo. Dejala tranquila. Abrigate.
-
-`sms.mama_martes_mentira`
-> Respuesta de ella, 22:11.
-Mejor asi. Mandale un beso. Abrigate.
-```
-
-### 22:50 · El fijo (`mar_fijo`, paso `suena`) · susto real
-
-Nico está solo. El playón gotea. Suena el fijo.
-
-```text
-`martes.fijo_atiende`
-YPN, buenas noches.
-
-`martes.fijo_silencio`
-> Rótulo de sonido. Se oye un lugar cerrado, un televisor lejos, alguien que respira por la nariz. El ambiente baja (`llamadas.callar`).
-(una respiración)
-
-`martes.fijo_hola`
-¿Hola?
-
-`martes.fijo_corta`
-> Rótulo de sonido.
-(cortaron)
-```
-
-Sin opciones: Nico dice dos frases y cortan. **Era Julián.** Lo que reconoció fue la voz.
-
-Empujón: si no atiende, suena ocho veces y para. A los 90 s vuelve a sonar. Si tampoco atiende, el tramo sigue igual, y el miércoles Sergio cuenta que a la mañana llamó uno preguntando si ahí trabajaba un Nicolás (`miercoles.sergio_llamaron`). Julián lo encuentra de las dos maneras.
-
-Susto de culpa: **ninguno**. Es martes.
-
-### 23:30 · Cierre (`mar_fijo`, paso `cerrar`)
-
-**La lista de cierre** (un papel junto a la caja, el mismo los cinco días; es la lista de `tareas.gd` con otros renglones): contar la caja, apagar los tubos del salón, cerrar el baño con llave, candado de la puerta de servicio, llave en el gancho. Nico saca la mochila del armario, sale por el frente y sube al auto. Chiquito lo sigue hasta la puerta del auto.
-
-```text
-`cierre.martes`
-> Texto a máquina sobre negro. Se arma con una línea de cada grupo.
-Primer día. Sé cargar, sé cobrar y sé dónde va la llave del depósito.
-
-Sergio dice que mi viejo le fió tres meses de gasoil sin firmar nada. Yo no sabía.
-
-`cierre.martes_madre_medias`
-Le dije a mi vieja que fue por lo de Cami. Es verdad. No le dije más.
-
-`cierre.martes_madre_mentira`
-Le dije a mi vieja que con Cami quedamos bien. Se quedó tranquila. Por hoy alcanza.
-
-`cierre.martes_madre_ignoro`
-Mi vieja llamó ocho veces. Mañana la llamo.
-
-Mañana.
-
-`cierre.martes_celular_sergio`
-> Sólo si lo prendió porque Sergio se lo pidió.
-Prendí el teléfono porque me lo pidió Sergio. Si no, seguía apagado.
-
-`cierre.martes_mensajes`
-Tengo tres mensajes sin abrir. Ahí se quedan.
-
-`cierre.martes_fijo`
-> Si atendió.
-Llamaron al fijo y cortaron. No dijeron nada. Yo tampoco.
-
-`cierre.martes_perro`
-El perro no se despegó de la mochila en toda la tarde.
-```
+## 6. Martes 14 · primer turno
+
+La casa, el perro y la mochila quedan a la vista. La primera conversación es con Sergio. Nico aprende a hacer una venta completa antes de quedarse solo. Las líneas y sus variantes se editan en [textos.md](../../juego/copy/textos.md), en las secciones Martes, Cierres de día y El celular de Nico.
+
+| Paso | Qué hace Nico | Qué cambia |
+|---|---|---|
+| Llegada | Entra y habla con Sergio. | Llega la camioneta de Aníbal. |
+| Carga | Escucha el pedido y usa el surtidor 2. | La carga corta en $20 de súper. Aníbal entra a pagar. |
+| Caja | Cobra en el mostrador. | Aníbal deja $50, recibe $30 y vuelve a la camioneta. |
+| Despedida | Escucha a Sergio. | Sergio se va. El celular queda prendido. |
+| Madre | Puede atender, responder después por SMS o dejarlo pasar. | La decisión conserva los valores `medias`, `mentira` e `ignoro`. |
+| Fijo | Puede atender una de las dos llamadas. | Si atiende, oye respirar y cortan. Si no, Sergio lo menciona el miércoles. |
+| Cierre | Cuenta la caja y sube al auto. | El relato recoge lo que ocurrió y abre el miércoles. |
+
+La tormenta acompaña la salida de Sergio. El mate y la exploración siguen disponibles. Chiquito acompaña la mochila. El baúl y la pala todavía quedan fuera de escena.
 
 ## 7. Miércoles 15 · algo no cierra
 
@@ -1511,7 +1233,7 @@ Hoy cerrás vos. Yo me voy.
 La llave, en el gancho.
 ```
 
-Un cliente (el camionero del martes, de vuelta). Carga, paga, se va. Es el último rato normal del juego y dura dos minutos. Afuera no hay viento ni grillos (`campo_sonoro.forzar("tenso")`).
+Llega un camionero. Carga, paga, se va. Es el último rato normal del juego y dura dos minutos. Afuera no hay viento ni grillos (`campo_sonoro.forzar("tenso")`).
 
 ### 21:40 · El sobre (`vie_fotos`, paso `sobre`) · susto real
 
@@ -2409,8 +2131,7 @@ Y dos reglas de oído, para todo el elenco: **sólo dos cortes a mitad de palabr
 
 ```text
 `libreta.martes`
-Súper 1,889. Gasoil 1,439. La llave del depósito, en el gancho.
-Llamar a mamá.
+Contar la caja antes de irme.
 
 `libreta.miercoles`
 Chiquito se mete al monte.

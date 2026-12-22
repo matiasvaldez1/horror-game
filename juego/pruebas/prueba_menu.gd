@@ -123,8 +123,15 @@ func revisar_portada():
 	verificar(ui.modo == "inicio" and ui.ficha == "", "arranca en la portada")
 	verificar(ui.botones.size() >= 3 and ui.botones.size() <= 6, "portada: %d opciones" % ui.botones.size())
 	revisar_estilo(ui.base, "portada")
-	var marca := ui.base.find_child("LogoMadrugada", true, false) as Label
-	verificar(marca != null and marca.text == Copy.t("portada.marca"), "portada: el nombre")
+	var marca := ui.base.find_child("LogoMadrugada", true, false) as TextureRect
+	verificar(
+		(
+			marca != null
+			and marca.texture == preload("res://logotipo.svg")
+			and marca.accessibility_name == Copy.t("portada.marca")
+		),
+		"portada: el nombre"
+	)
 	var dichos := PackedStringArray()
 	for l in visibles(ui.base, "Label"):
 		dichos.append(l.text)
@@ -133,7 +140,7 @@ func revisar_portada():
 	verificar(dichos.size() <= 4, "portada: %d rótulos además de las opciones" % dichos.size())
 	# La imagen respira: el nombre y la lista ocupan la esquina de abajo a la izquierda y nada más.
 	var bloque: Rect2 = marca.get_global_rect()
-	bloque.size = marca.get_minimum_size()
+	verificar(bloque.size.x > 300 and bloque.size.y > 50, "marca visible en portada")
 	for b in ui.botones:
 		bloque = bloque.merge(Rect2(b.global_position, b.get_minimum_size()))
 	verificar(bloque.end.x < 576, "portada: el texto pasa de la mitad (%d)" % bloque.end.x)
@@ -576,15 +583,25 @@ func revisar_carga():
 	carga.avance(.2)
 	verificar(is_equal_approx(carga.fraccion, .4), "carga: la línea no retrocede")
 	verificar(is_equal_approx(carga.linea.size.x, carga.ANCHO * .4) and carga.linea.size.y <= 2, "carga: una raya fina")
-	revisar_estilo(carga.base, "carga")
+	revisar_estilo(carga.base, "carga", false)
 	var dichos := visibles(carga.base, "Label")
-	verificar(dichos.size() == 3, "carga: el nombre, la etapa y el avance (%d)" % dichos.size())
+	var logo := carga.base.find_child("LogoMadrugada", true, false) as TextureRect
+	verificar(
+		logo and logo.texture == preload("res://logotipo.svg") and logo.size.x == carga.ANCHO, "carga: mismo logo"
+	)
+	verificar(dichos.size() == 2, "carga: etapa y avance (%d)" % dichos.size())
 	carga.fallo()
 	verificar(carga.rotulo.text == Copy.t("carga.error") and not carga.porcentaje.visible, "carga: aviso de error")
 	for clave in ["estacion", "audio", "pueblo", "luces", "titulo", "turno", "lista", "error"]:
 		var t := Copy.t("carga." + clave)
 		verificar(t != t.to_upper(), "carga: «%s» en mayúsculas" % t)
-	carga.queue_free()
+	carga.cerrar()
+	var cuadros := 0
+	while is_instance_valid(carga) and cuadros < 180:
+		verificar(carga.base.modulate.a >= .999 or carga.centro.modulate.a <= .001, "los dos logos no se superponen")
+		cuadros += 1
+		await process_frame
+	verificar(not is_instance_valid(carga), "la carga se retira al terminar el fundido")
 
 
 func revisar_sonidos():

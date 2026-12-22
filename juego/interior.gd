@@ -44,11 +44,12 @@ var _mallas := {}
 const GANCHO := Vector3(.38, 1.72, 4.93)
 var llave_vis: Node3D
 ## El exhibidor de pilas del mostrador, al lado de los encendedores.
-const PILAS := Vector3(.6, 1.014, 1.8)
+const PILAS := Vector3(.6, 1.014, 2.1)
 ## Los tres armarios del depósito, contra la pared de la chapa. El tercero es el de Nico (era de Rubén).
 ## Cada uno: {"puerta", "area", "abierto", "boca"}; «boca» es el centro del hueco, para lo que va adentro.
-const ARMARIOS := Vector3(8.03, .05, 2.82)
-const ARMARIO_ANCHO := .44
+## Entre la jamba de servicio y el extremo de la estantería.
+const ARMARIOS := Vector3(8.03, .05, 2.96)
+const ARMARIO_ANCHO := .39
 const ARMARIO_FONDO := .45
 const ARMARIO_ALTO := 1.8
 ## La capa de dibujo del depósito (turno.CAPA_DEPOSITO): lo que se mueve ahí adentro la lleva puesta.
@@ -73,6 +74,7 @@ func build(geometry, carga = null) -> void:
 	_phone()
 	_radio()
 	_cafe()
+	_barra()
 	if carga:
 		await carga.paso(0.14)
 	_drinks()
@@ -188,12 +190,12 @@ func _finish_batches() -> void:
 
 ## Formato de cada producto en el estante: tamaño de un envase, cuántos se apilan y cuántos van de costado.
 const FORMATO := {
-	"exhibidor": {"tam": Vector3(0.176, 0.096, 0.1), "pila": 2, "lado": 1},
-	"paquete": {"tam": Vector3(0.176, 0.062, 0.1), "pila": 3, "lado": 1},
-	"bolsa": {"tam": Vector3(0.17, 0.235, 0.075), "pila": 1, "lado": 1},
-	"yerba": {"tam": Vector3(0.084, 0.19, 0.056), "pila": 1, "lado": 2},
+	"exhibidor": {"tam": Vector3(0.135, 0.096, 0.1), "pila": 2, "lado": 1},
+	"paquete": {"tam": Vector3(0.135, 0.062, 0.1), "pila": 3, "lado": 1},
+	"bolsa": {"tam": Vector3(0.133, 0.235, 0.075), "pila": 1, "lado": 1},
+	"yerba": {"tam": Vector3(0.063, 0.19, 0.056), "pila": 1, "lado": 2},
 	"botella": {"tam": Vector3(0.102, 0.266, 0.102), "pila": 1, "lado": 1},
-	"lata": {"tam": Vector3(0.066, 0.122, 0.066), "pila": 2, "lado": 2},
+	"lata": {"tam": Vector3(0.062, 0.122, 0.066), "pila": 2, "lado": 2},
 }
 const FORMATO_MARCA := {
 	"jorgelin": "exhibidor",
@@ -387,26 +389,26 @@ func cajon_x(n: int) -> float:
 
 
 ## Centro del exhibidor de golosinas sobre la tapa del mostrador (utileria.gd ut_golosinas).
-const GOLOSINAS := Vector3(.16, 1.07, 1.774)
+const GOLOSINAS := Vector3(.16, 1.07, 2.074)
 
 
 func _counter() -> void:
 	var cx := (MOSTRADOR_X.x + MOSTRADOR_X.y) * .5
 	var largo := MOSTRADOR_X.y - MOSTRADOR_X.x
-	_b(cx, 0.49, 2.13, largo, 0.98, 0.96, "#70412b", true)
+	_b(cx, 0.49, 2.43, largo, 0.98, 0.96, "#70412b", true)
 	# La tapa laminada también es sólida: sin ella lo apoyado se hundía cuatro centímetros en la fórmica.
-	_b(cx, 0.98, 2.13, largo + .14, 0.068, 1.0, "#9e8465", true).material_override = _laminate()
-	_b(cx, 0.939, 2.13, largo + .1, 0.036, 0.985, "#432c22")
-	_b(cx, 0.078, 2.13, largo + .05, 0.145, 0.984, "#392925")
+	_b(cx, 0.98, 2.43, largo + .14, 0.068, 1.0, "#9e8465", true).material_override = _laminate()
+	_b(cx, 0.939, 2.43, largo + .1, 0.036, 0.985, "#432c22")
+	_b(cx, 0.078, 2.43, largo + .05, 0.145, 0.984, "#392925")
 	var paso := largo / CAJONES
 	for k in CAJONES:
 		var x := cajon_x(k)
-		_b(x, 0.55, 2.619, paso - .04, 0.72, 0.016, "#84523b")
-		_b(x, 0.82, 2.645, 0.22, 0.026, 0.042, "#ac9d84")
-		_b(x, 0.52, 1.639, paso - .04, 0.72, 0.018, "#905536")
+		_b(x, 0.55, 2.919, paso - .04, 0.72, 0.016, "#84523b")
+		_b(x, 0.82, 2.945, 0.22, 0.026, 0.042, "#ac9d84")
+		_b(x, 0.52, 1.939, paso - .04, 0.72, 0.018, "#905536")
 	# Frente visto por el cliente.
-	_b(-0.45, 0.62, 1.618, 1.62, 0.32, 0.014, "#224858")
-	_text(Copy.t("cartel.caja_efectivo"), -0.45, 0.62, 1.605, 1.42, "#ffe9a5", PI)
+	_b(-0.45, 0.62, 1.918, 1.62, 0.32, 0.014, "#224858")
+	_text(Copy.t("cartel.caja_efectivo"), -0.45, 0.62, 1.905, 1.42, "#ffe9a5", PI)
 	# Exhibidor de golosinas, más corto y corrido hacia la caja: tiras de pastillas y obleas, con la marca
 	# impresa arriba. Deja libre el tramo del fijo, donde queda el sobre de las fotos, y no lo tapa desde la
 	# puerta.
@@ -424,16 +426,16 @@ func _counter() -> void:
 	for j in 9:
 		var x := GOLOSINAS.x - 0.252 + j * 0.063
 		var tira: String = tiras[(j * 3) % tiras.size()]
-		_item(Vector3(x, 1.149, 1.77), Vector3(0.051, 0.057, 0.205), g.marca(tira).color)
-		_etiqueta(Vector3(x, 1.1785, 1.77), Vector2(0.049, 0.2), tira, 0.0, -PI / 2)
+		_item(Vector3(x, 1.149, 2.07), Vector3(0.051, 0.057, 0.205), g.marca(tira).color)
+		_etiqueta(Vector3(x, 1.1785, 2.07), Vector2(0.049, 0.2), tira, 0.0, -PI / 2)
 	_arbolitos()
 	for i in 5:
-		_c(0.014 + 0.044 * i, 1.017, 2.357 + _rng.randf_range(-0.075, 0.08), 0.023, 0.009, "#b99455", 10)
+		_c(0.014 + 0.044 * i, 1.017, 2.657 + _rng.randf_range(-0.075, 0.08), 0.023, 0.009, "#b99455", 10)
 
 
 ## La registradora, más chica que la de antes. Se achica desde el canto de atrás, donde sale el cajón
 ## (mostrador.gd CAJON): el cajón y su ranura quedan donde estaban.
-const CAJA_PIVOTE := Vector3(-0.42, 1.0125, 2.49)
+const CAJA_PIVOTE := Vector3(-0.42, 1.0125, 2.79)
 const CAJA_ESCALA := .86
 
 
@@ -448,17 +450,17 @@ func _rb(x, y, z, w, h, d, color, solid = false) -> MeshInstance3D:
 # Los aparatos del mostrador son sólidos: lo que se revolea rebota y no queda escondido adentro
 # (la bombilla se perdía metida en la base del teléfono).
 func _register() -> void:
-	_rb(-0.53, 1.09, 2.14, 0.82, 0.155, 0.695, "#bfaf8f", true)
+	_rb(-0.53, 1.09, 2.44, 0.82, 0.155, 0.695, "#bfaf8f", true)
 	# Ranura del cajón: va a la medida del cajón, sin achicar.
-	_b(-0.42, 1.095, 2.49, 0.515, 0.104, 0.018, "#453f33")
-	_b(-0.42, 1.095, 2.502, 0.505, 0.081, 0.016, "#928770")
-	_rb(-0.53, 1.226, 2.01, 0.78, 0.182, 0.37, "#d7c8a4", true)
-	_rb(-0.53, 1.359, 1.938, 0.72, 0.223, 0.26, "#ccb88e", true)
-	_rb(-0.47, 1.371, 2.073, 0.484, 0.142, 0.023, "#172119")
+	_b(-0.42, 1.095, 2.79, 0.515, 0.104, 0.018, "#453f33")
+	_b(-0.42, 1.095, 2.802, 0.505, 0.081, 0.016, "#928770")
+	_rb(-0.53, 1.226, 2.31, 0.78, 0.182, 0.37, "#d7c8a4", true)
+	_rb(-0.53, 1.359, 2.238, 0.72, 0.223, 0.26, "#ccb88e", true)
+	_rb(-0.47, 1.371, 2.373, 0.484, 0.142, 0.023, "#172119")
 	# El ancho sale del importe más largo; el ticket y el surtidor lo dicen en pesos de 2006.
-	visor = g.label(self, "30,00", _rp(-0.43, 1.374, 2.089), 0.36 * CAJA_ESCALA, "#adfc58")
+	visor = g.label(self, "30,00", _rp(-0.43, 1.374, 2.389), 0.36 * CAJA_ESCALA, "#adfc58")
 	visor.shaded = false
-	_rb(-0.441, 1.208, 2.3, 0.535, 0.04, 0.327, "#544c39").rotation.x = 0.31
+	_rb(-0.441, 1.208, 2.6, 0.535, 0.04, 0.327, "#544c39").rotation.x = 0.31
 	for j in 5:
 		for i in 8:
 			var col := "#d4c098"
@@ -467,24 +469,24 @@ func _register() -> void:
 			if i == 7:
 				col = "#b73720"
 			_item(
-				_rp(-0.656 + i * 0.062, 1.278 - j * 0.0177, 2.194 + j * 0.055),
+				_rp(-0.656 + i * 0.062, 1.278 - j * 0.0177, 2.494 + j * 0.055),
 				Vector3(0.053, 0.035, 0.047) * CAJA_ESCALA,
 				col
 			)
-	_rb(-0.83, 1.304, 2.176, 0.163, 0.042, 0.052, "#483e2b")
+	_rb(-0.83, 1.304, 2.476, 0.163, 0.042, 0.052, "#483e2b")
 	papel = Node3D.new()
 	add_child(papel)
 	var s := CAJA_ESCALA
-	g.box(papel, _rp(-0.83, 1.252, 2.352), Vector3(0.168, 0.008, 0.359) * s, "#fff1d2").rotation.x = 0.36
-	g.box(papel, _rp(-0.83, 1.075, 2.521), Vector3(0.168, 0.258, 0.005) * s, "#f2e7c5")
+	g.box(papel, _rp(-0.83, 1.252, 2.652), Vector3(0.168, 0.008, 0.359) * s, "#fff1d2").rotation.x = 0.36
+	g.box(papel, _rp(-0.83, 1.075, 2.821), Vector3(0.168, 0.258, 0.005) * s, "#f2e7c5")
 	for i in 6:
-		g.box(papel, _rp(-0.83, 1.173 - i * 0.02, 2.526), Vector3(0.1 if i % 3 else 0.063, 0.006, 0.003) * s, "#776756")
-	g.box(papel, _rp(-0.83, 0.96, 2.526), Vector3(0.126, 0.018, 0.004) * s, "#96351b")
+		g.box(papel, _rp(-0.83, 1.173 - i * 0.02, 2.826), Vector3(0.1 if i % 3 else 0.063, 0.006, 0.003) * s, "#776756")
+	g.box(papel, _rp(-0.83, 0.96, 2.826), Vector3(0.126, 0.018, 0.004) * s, "#96351b")
 	g.action(
-		self, _rp(-0.482, 1.266, 2.222), Vector3(0.467, 0.396, 0.56) * s, "caja", Copy.t("mundo.accion.revisar_caja")
+		self, _rp(-0.482, 1.266, 2.522), Vector3(0.467, 0.396, 0.56) * s, "caja", Copy.t("mundo.accion.revisar_caja")
 	)
 	ticket = g.action(
-		self, _rp(-0.84, 1.21, 2.42), Vector3(0.258, 0.455, 0.362) * s, "ticket", Copy.t("mundo.accion.leer_ticket")
+		self, _rp(-0.84, 1.21, 2.72), Vector3(0.258, 0.455, 0.362) * s, "ticket", Copy.t("mundo.accion.leer_ticket")
 	)
 
 
@@ -524,16 +526,16 @@ func _monitor() -> void:
 
 
 func _phone() -> void:
-	_b(1.18, 1.06, 2.24, 0.366, 0.09, 0.317, "#a59a85", true)
-	_b(1.088, 1.168, 2.237, 0.056, 0.045, 0.279, "#424037")
-	for z in [2.104, 2.37]:
+	_b(1.18, 1.06, 2.54, 0.366, 0.09, 0.317, "#a59a85", true)
+	_b(1.088, 1.168, 2.537, 0.056, 0.045, 0.279, "#424037")
+	for z in [2.404, 2.67]:
 		_b(1.088, 1.14, z, 0.084, 0.075, 0.093, "#43413c")
 	for j in 4:
 		for i in 3:
-			_item(Vector3(1.182 + i * 0.045, 1.112, 2.214 + j * 0.042), Vector3(0.037, 0.017, 0.029), "#474641")
+			_item(Vector3(1.182 + i * 0.045, 1.112, 2.514 + j * 0.042), Vector3(0.037, 0.017, 0.029), "#474641")
 	for i in 25:
-		_item(Vector3(0.985 + 0.023 * sin(i * 2.4), 1.03, 2.107 + i * 0.009), Vector3(0.031, 0.014, 0.009), "#393633")
-	g.action(self, Vector3(1.18, 1.15, 2.24), Vector3(0.41, 0.274, 0.357), "fijo", Copy.t("mundo.accion.levantar_tubo"))
+		_item(Vector3(0.985 + 0.023 * sin(i * 2.4), 1.03, 2.407 + i * 0.009), Vector3(0.031, 0.014, 0.009), "#393633")
+	g.action(self, Vector3(1.18, 1.15, 2.54), Vector3(0.41, 0.274, 0.357), "fijo", Copy.t("mundo.accion.levantar_tubo"))
 
 
 ## Estación de café donde estaba la mesa de ofertas, contra la pared este y debajo del afiche de la promo.
@@ -583,15 +585,66 @@ func _cafe() -> void:
 	_c(e.x + .12, 1.045, e.z - .2, 0.047, 0.01, "#5e605d", 10)
 
 
+## Barra corta contra el vidrio, entre la ventanilla y el freezer: el café se toma mirando el playón. La tapa
+## queda por debajo de la franja amarilla del paño, y a la derecha se pasa al rincón de atrás del freezer.
+const BARRA := Vector3(2.68, 1.0, -3.75)
+const BARRA_TAM := Vector3(.92, .04, .3)
+## Pie de cada banqueta y alto del asiento. Son asientos de descanso.gd.
+const BANQUETAS := [Vector3(2.43, 0, -3.45), Vector3(2.84, 0, -3.45)]
+const BANQUETA_ALTO := .73
+
+
+func _barra() -> void:
+	var b := BARRA
+	var t := BARRA_TAM
+	# Dos tablas de madera con la junta a la vista y un canto oscuro del lado de las banquetas.
+	var tabla := (t.z - .008) * .5
+	for lado in [-1, 1]:
+		_b(b.x, b.y, b.z + lado * (tabla + .008) * .5, t.x, t.y, tabla, "#8d5b36" if lado > 0 else "#7f5030", true)
+	_b(b.x, b.y - .004, b.z + t.z * .5 + .005, t.x - .012, .026, .012, "#4a2f1e")
+	_b(b.x, b.y - .035, b.z, t.x - .1, .03, t.z - .08, "#5a3a25")
+	# Dos marcos de hierro, con su refuerzo, y el caño para apoyar los pies.
+	var alto := b.y - t.y * .5
+	for lado in [-1, 1]:
+		var x: float = b.x + lado * (t.x * .5 - .06)
+		for z in [-.1, .1]:
+			_b(x, alto * .5, b.z + z, .032, alto, .032, "#2c3134", true)
+		_b(x, .025, b.z, .028, .03, .168, "#2c3134")
+		_b(x, .62, b.z, .024, .024, .168, "#2c3134")
+	_c(b.x, .22, b.z + .1, .014, t.x - .152, "#a7aaa6", 10).rotation.z = PI / 2
+	var pies := StaticBody3D.new()
+	add_child(pies)
+	pies.position = Vector3(b.x, .22, b.z + .1)
+	g.shape(pies, Vector3(t.x - .152, .028, .028))
+	# Servilletero, azucarera de vidrio con tapa de lata y un cenicero.
+	var y := b.y + t.y * .5
+	_b(b.x, y + .05, b.z - .06, .11, .1, .06, "#a5aeb1")
+	_b(b.x, y + .055, b.z - .06, .094, .104, .038, "#efece2")
+	_c(b.x + .13, y + .045, b.z - .06, .03, .09, "#e4e6df", 10)
+	_c(b.x + .13, y + .097, b.z - .06, .031, .014, "#8d9294", 10)
+	_c(b.x - .14, y + .012, b.z - .05, .05, .024, "#6d4a2c", 10)
+	_c(b.x - .14, y + .0245, b.z - .05, .04, .003, "#3a3631", 10)
+	for p in BANQUETAS:
+		_c(p.x, .012, p.z, .16, .024, "#8b9294", 14)
+		_c(p.x, .35, p.z, .02, .66, "#a7aaa6", 8)
+		_c(p.x, .27, p.z, .115, .012, "#8b9294", 14)
+		_c(p.x, BANQUETA_ALTO - .053, p.z, .157, .022, "#b3b7b5", 14)
+		_c(p.x, BANQUETA_ALTO - .021, p.z, .162, .042, "#8f2f28", 14)
+		var cuerpo := StaticBody3D.new()
+		add_child(cuerpo)
+		cuerpo.position = Vector3(p.x, BANQUETA_ALTO * .5, p.z)
+		g.shape(cuerpo, Vector3(.28, BANQUETA_ALTO, .28))
+
+
 func _radio() -> void:
-	_b(-2.47, 1.172, 2.142, 0.535, 0.314, 0.18, "#383434", true)
-	_b(-2.57, 1.176, 2.238, 0.255, 0.244, 0.026, "#242524")
+	_b(-2.47, 1.172, 2.442, 0.535, 0.314, 0.18, "#383434", true)
+	_b(-2.57, 1.176, 2.538, 0.255, 0.244, 0.026, "#242524")
 	for i in 11:
-		_b(-2.572, 1.069 + 0.021 * i, 2.256, 0.241, 0.005, 0.014, "#5c5753")
-	_c(-2.715, 1.52, 2.109, 0.005, 0.47, "#8d8b80").rotation.z = 0.19
+		_b(-2.572, 1.069 + 0.021 * i, 2.556, 0.241, 0.005, 0.014, "#5c5753")
+	_c(-2.715, 1.52, 2.409, 0.005, 0.47, "#8d8b80").rotation.z = 0.19
 	# El dial, las perillas y las estaciones están en radio.gd.
 	radio = preload("res://radio.gd").new()
-	radio.position = Vector3(-2.47, 1.19, 2.24)
+	radio.position = Vector3(-2.47, 1.19, 2.54)
 	add_child(radio)
 	radio.build(g)
 
@@ -684,20 +737,22 @@ const GONDOLAS := {
 
 ## Góndolas bajas y angostas: panel del medio, cuatro estantes por cara y la mercadería adentro del
 ## estante, no colgando del borde. GONDOLA_X es el centro del largo; la cabecera da al pasillo de la puerta.
-const GONDOLA_X := -2.825
-const GONDOLA_LARGO := 2.93
+## Del lado oeste quedan 1,42 m hasta la pared: se da la vuelta sin rozar.
+const GONDOLA_X := -2.34
+const GONDOLA_LARGO := 2.34
 const GONDOLA_ALTO := 1.25
 ## Fondo total (las dos caras y el panel) y alto del eje de cada estante (de abajo hacia arriba).
 const GONDOLA_FONDO := .54
 const GONDOLA_ESTANTES := [.1, .4, .7, 1.0]
 const GONDOLA_ESPESOR := .03
 ## Paso entre los quince lugares de un estante y distancia del centro del envase al eje de la góndola.
-const GONDOLA_PASO := .19
+const GONDOLA_PASO := .15
 const GONDOLA_ADENTRO := .165
 ## Punta de góndola (cabecera) que da al pasillo de la puerta: espesor, alto y fondo.
 const CABECERA := .1
+const FRENTE_GONDOLA := GONDOLA_X + GONDOLA_LARGO * .5 + CABECERA
 const CABECERA_ALTO := 1.42
-const CABECERA_FONDO := .74
+const CABECERA_FONDO := .56
 
 
 ## Base de un lugar de góndola (centro del envase apoyado en el estante): lugar i (0 a 14), estante j,
@@ -961,10 +1016,10 @@ func abrir_armario(n: int, abierto: bool, animar := true) -> void:
 
 ## Aromatizantes Arbolito colgados de una varilla en la punta del mostrador.
 func _arbolitos() -> void:
-	_c(1.48, 1.32, 1.75, 0.006, 0.6, "#8d8b80")
-	_b(1.48, 1.6, 1.75, 0.012, 0.012, 0.36, "#8d8b80")
+	_c(1.48, 1.32, 2.05, 0.006, 0.6, "#8d8b80")
+	_b(1.48, 1.6, 2.05, 0.012, 0.012, 0.36, "#8d8b80")
 	for i in 5:
-		var zz := 1.6 + i * 0.075
+		var zz := 1.9 + i * 0.075
 		_b(1.48, 1.555, zz, 0.003, 0.07, 0.003, "#d8d2c2")
 		g.etiqueta(self, Vector3(1.48, 1.47, zz), Vector2(0.07, 0.12), "arbolito", PI / 2 + _rng.randf_range(-0.3, 0.3))
 

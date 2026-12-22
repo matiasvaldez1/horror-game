@@ -13,7 +13,7 @@ const HORAS := {
 	"tarde": ["mie_turno", "sms"],
 	"atardecer": ["jue_turno", "sms"],
 	"noche": ["vie_sola", "sergio_se_va"],
-	"lluvia": ["mar_tormenta", "lista"],
+	"lluvia": ["mar_tormenta", "sergio_se_va"],
 	"apagon": ["sab_tajamar", "arena"],
 }
 const M := Relieve.MIRADOR

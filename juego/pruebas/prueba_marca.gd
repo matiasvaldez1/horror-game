@@ -74,8 +74,16 @@ func ejecutar():
 	verificar(OS.get_user_data_dir().ends_with("Turno Noche"), "carpeta de datos de siempre")
 	verificar(not j.depurar("--prueba") and not j.prueba, "sin argumentos de prueba no hay ensayo")
 
-	var marca := buscar(j.ui.base, "LogoMadrugada") as Label
-	verificar(j.ui.modo == "inicio" and marca and marca.text == Copy.t("portada.marca"), "marca en la portada")
+	var marca := buscar(j.ui.base, "LogoMadrugada") as TextureRect
+	verificar(
+		(
+			j.ui.modo == "inicio"
+			and marca
+			and marca.texture == preload("res://logotipo.svg")
+			and marca.accessibility_name == Copy.t("portada.marca")
+		),
+		"marca en la portada"
+	)
 	verificar(Copy.t("menu.episodio") in textos(j.ui.base), "episodio en portada")
 	verificar(j.ui.botones[0].text == Copy.t("menu.empezar"), "acción principal")
 	verificar(j.ui.botones[0].get_meta(&"seleccionado", false), "cursor inicial")

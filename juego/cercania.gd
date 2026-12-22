@@ -43,7 +43,7 @@ const MIRADORES := {
 	"remis": [Vector3(56.0, 1.6, 80.0), Vector3(52.1, 1.2, 83.35)],
 	"plaza": [Vector3(66.0, 1.6, 66.0), Vector3(82.0, 1.3, 70.0)],
 	# Desde la caja hacia el salón: ningún otro mira el shop desde adentro, y es donde más compila el apagón.
-	"caja": [Vector3(-.16, 1.6, 3.72), Vector3(-.5, 1.27, 2.2)],
+	"caja": [Vector3(-.16, 1.6, 3.72), Vector3(-.5, 1.27, 2.5)],
 }
 ## En qué zona está cada mirador, para los ánimos que no hace falta ver desde todos lados: «adentro» y
 ## «afuera» son la estación (donde llegan el corte y el apagón); «afuera» es además donde la linterna de
@@ -80,6 +80,8 @@ const ANIMOS := [
 	# El corte del jueves, con la emergencia de la caja: solo y con la luz del Nokio.
 	[false, true, false, false, false, false, "corte", "estacion", -1],
 	[false, true, false, false, true, false, "corte", "estacion", -1],
+	# Al buscar a Chiquito ya se apagó el sol. Quedan el farol y la luz del local.
+	[false, true, false, false, false, false, "red", "tranquera", 1],
 	# El apagón del sábado: sin nada (en toda carga), con la linterna de Nico, con la de Julián y con las dos.
 	[false, false, false, false, false, false, "apagon", "estacion", -1],
 	[false, false, false, false, true, false, "apagon", "estacion", 4],
@@ -424,7 +426,7 @@ func animos(dia: int, solo_del_dia := false) -> Array:
 	for animo: Array in ANIMOS:
 		if animo[8] != dia and (solo_del_dia or animo[8] != -1):
 			continue
-		if animo[5] and not sombras:
+		if (animo[5] or animo[7] == "tranquera") and not sombras:
 			continue
 		lista.append(animo)
 	return lista
@@ -432,6 +434,8 @@ func animos(dia: int, solo_del_dia := false) -> Array:
 
 ## Los miradores desde los que se mira un ánimo: [id, [desde, hacia]].
 func miradores_de(animo: Array) -> Array:
+	if animo[7] == "tranquera":
+		return [["tranquera", [Vector3(6.2, 1.69, 8.4), Vector3(6.0, .9, 10.1)]]]
 	var lista := []
 	for id in miradores:
 		var zona: String = zonas.get(id, "pueblo")
@@ -450,7 +454,7 @@ func recorrer(previa: Camera3D, carga, desde: float, hasta: float) -> void:
 	dias_hechos[dia] = true
 
 
-## La carga de día: los ánimos propios del día `n` (hoy, los del apagón del sábado), con una cámara propia.
+## La carga de día: los ánimos propios del día `n`, con una cámara propia.
 ## En el juego corre sola detrás de la placa del día (la marca `carga_dia` del árbol sigue puesta) y se
 ## corta si la placa se va antes. Devuelve true si los recorrió todos.
 func recorrer_dia(n: int, detras_de_la_placa := false) -> bool:
@@ -524,7 +528,6 @@ func _recorrer(previa: Camera3D, carga, desde: float, hasta: float, lista: Array
 	}
 	# Detrás de la placa de un día el mundo sigue andando: la luz por aspecto no repinta mientras tanto.
 	luz.set_process(false)
-	previa.fov = 90.0
 	# El faro de la bici va con la cámara, a la altura del manubrio, como cuando Nico pedalea.
 	var faro: SpotLight3D = j.paseo.bici.luz.duplicate()
 	previa.add_child(faro)
@@ -556,6 +559,11 @@ func _recorrer(previa: Camera3D, carga, desde: float, hasta: float, lista: Array
 	var hecho := 0
 	var entero := true
 	for animo: Array in lista:
+		# En la tranquera las lámparas de muestra pegadas a la cámara cambian
+		# la combinación de luces de las aves y el monte. Dibujar como Nico.
+		var tranquera: bool = animo[7] == "tranquera"
+		previa.fov = j.nico.cam.fov if tranquera else 90.0
+		j.verde.suspender_muestras(tranquera)
 		# La corriente primero: el alumbrado del pueblo depende de ella. Se viste, no se cambia: ni los
 		# datos de la partida ni quien escucha `cambio` se enteran.
 		j.corriente.vestir(animo[6])
@@ -597,6 +605,7 @@ func _recorrer(previa: Camera3D, carga, desde: float, hasta: float, lista: Array
 				break
 		if not entero:
 			break
+	j.verde.suspender_muestras(false)
 	j.corriente.vestir(antes.corriente)
 	clima.calentar_rayo(false)
 	clima._rayo.rotation = antes.giro

@@ -149,12 +149,26 @@ func ejecutar():
 	# El atajo de arriba: tenue, y cada tecla se va con su primer uso. El celular arranca apagado en la
 	# mochila: su tecla no se nombra hasta que se prende o el guion lo trae.
 	h.atajos(true)
-	verificar(not "Celular" in h.atajo.text and "Ronda" in h.atajo.text, "el celular apagado no se anuncia")
+	verificar(
+		not "Celular" in h.atajo.text and "Pendientes" in h.atajo.text and "Mapa" in h.atajo.text,
+		"el celular apagado no se anuncia"
+	)
 	j.desvio.activo = true
 	j.celular.ensenar()
-	verificar("Celular" in h.atajo.text and "Ronda" in h.atajo.text and h.atajo.modulate.a < 1.0, "atajo tenue")
+	verificar(
+		(
+			"Celular" in h.atajo.text
+			and "Pendientes" in h.atajo.text
+			and "Mapa" in h.atajo.text
+			and h.atajo.modulate.a < 1.0
+		),
+		"atajo tenue"
+	)
 	h.usado("celular")
-	verificar(not "Celular" in h.atajo.text and "Ronda" in h.atajo.text, "el celular se va al usarlo")
+	verificar(
+		not "Celular" in h.atajo.text and "Pendientes" in h.atajo.text and "Mapa" in h.atajo.text,
+		"el celular se va al usarlo"
+	)
 	h.usado("ronda")
 	verificar(h.atajo.text == "", "la ronda también")
 	j.desvio.datos.erase("nokio_atajo")

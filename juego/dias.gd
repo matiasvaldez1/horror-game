@@ -17,9 +17,6 @@ const DIAS := [
 ## El sábado llega caminando por la banquina.
 const AUTO := [Vector3(10.6, 0, 6.4), Vector3(8.6, 1.2, 2.7)]
 const BANQUINA := [Vector3(-14.0, 0, -16.5), Vector3(0, 1.5, -4)]
-## Segundos entre un recordatorio del objetivo y el siguiente. En el tramo que espera al jugador, menos.
-const RECORDAR := 60.0
-const RECORDAR_ESPERA := 30.0
 ## Cada cuántos segundos de juego corre un minuto del reloj, hasta el tope del tramo.
 const MINUTO := 45.0
 ## Ninguna charla espera para siempre: la que nadie contesta en estos segundos se cierra sin respuesta (el
@@ -55,7 +52,6 @@ var persecucion
 var finales
 var tiempo_paso := 0.0
 var segundos := 0.0
-var recordar := 0.0
 var cartel := 0.0
 ## Cuántas veces habló alguien por el director: una línea repetida también cuenta como pista.
 var habladas := 0
@@ -148,6 +144,12 @@ func empezar(continuar := false, ensayo := false):
 	_cierre = ""
 	habladas = 0
 	if anterior:
+		# En partidas anteriores a la simplificación, conservar lo ya cobrado y las decisiones.
+		if anterior.fase == "mar_surtidor" and anterior.paso == "armario":
+			anterior.paso = "cargar"
+		elif anterior.fase == "mar_caja" and anterior.paso in ["vuelto", "parabrisas", "numero"]:
+			anterior.fase = "mar_tormenta"
+			anterior.paso = "sergio_se_va"
 		datos = anterior.datos
 		dia = clampi(int(anterior.get("dia", Tramos.dia(anterior.fase))), 0, DIAS.size() - 1)
 		j.tareas.restaurar(anterior.tareas)
@@ -225,7 +227,6 @@ func preparar_entrada(_nueva: bool):
 func _hecha(_id: String):
 	if activo:
 		guardar()
-		recordar = minf(recordar, 6.0)
 
 
 func detener():
@@ -292,12 +293,13 @@ func ir(id: String, retoma := false, guardado: Dictionary = {}):
 func objetivo(id: String, mostrar := true, entrada := false):
 	paso = id
 	tiempo_paso = 0.0
-	recordar = RECORDAR_ESPERA if Tramos.rasgo(fase, "espera") else RECORDAR * .5
 	h.medir("paso:" + id)
-	_dia.paso(id)
-	if mostrar and j.ui.modo == "" and j.lectura == "":
+	# Al retomar o cambiar de tramo no arrastrar voces ni avisos del anterior.
+	if entrada and j.ui.modo == "" and j.lectura == "":
 		j.hud.aviso("")
-		j.hud.aviso(meta(), 5.0)
+	_dia.paso(id)
+	if mostrar:
+		j.hud.actualizar_objetivo()
 	if entrada or _dia.guarda():
 		guardar()
 
@@ -329,7 +331,7 @@ func seguir():
 		_fin_de_carga()
 		j.direccion.despertar()
 	h.jugar()
-	j.hud.aviso(meta(), 6)
+	j.hud.actualizar_objetivo()
 
 
 func avanzar(dt: float):
@@ -358,17 +360,19 @@ func avanzar(dt: float):
 		if int(h.minutos) + 1 < limite:
 			var m := int(h.minutos) + 1
 			h.fijar_hora("%02d:%02d" % [m / 60, m % 60])
-	if _dia.avanzar(dt):
-		return
-	recordar -= dt
-	if recordar <= 0:
-		recordar = RECORDAR_ESPERA if Tramos.rasgo(fase, "espera") else RECORDAR
-		if not j.hud.tiempo > 0:
-			var empujon: String = _dia.empujon()
-			j.hud.aviso(meta() if empujon == "" else empujon, 4.0 if empujon == "" else 6.0)
+	_dia.avanzar(dt)
 
 
-## El objetivo en pantalla: primero breve; si el paso se demora, con todo el detalle.
+## Durante la persecución los pensamientos de Nico son pistas, no órdenes.
+func indicador() -> String:
+	if not activo or not _dia or paso == "" or final != "" or _cierre != "":
+		return ""
+	if dia == 4 and fase not in ["sab_turno", "sab_apagon"]:
+		return ""
+	return _dia.pista()
+
+
+## Para el diagnóstico se conserva la indicación ampliada al vencer el primer plazo.
 func meta() -> String:
 	if _dia == null:
 		return ""

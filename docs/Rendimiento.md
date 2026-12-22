@@ -33,17 +33,19 @@ Con Godot 4.6.3 Standard en el PATH, desde la raíz del repositorio. Usá la ver
 ```sh
 godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_fluidez.gd -- --sin-presentar
 godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_tormenta.gd -- --comparar
-godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd -- --sin-presentar --segundos 1 --presupuesto
-godot --path juego --windowed --always-on-top --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_tirones.gd -- --calidad Baja --csv /tmp/tirones.csv
+godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_rendimiento.gd -- --sin-presentar --calidad Alta --presupuesto --csv alta.csv
+godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --script res://medicion/medir_tirones.gd -- --sin-presentar --calidad Alta --csv tirones_alta.csv
 godot --path juego --headless --fixed-fps 30 --script res://medicion/medir_rendimiento.gd -- --larga --minutos 45 --velocidad 4
 python3 herramientas/verificar_demo.py
 ```
 
-El primer recorrido admite `--media` o `--baja`. Quitá `--sin-presentar` para probar la presentación en pantalla. Conservá la primera corrida y las siguientes por separado. La caché del controlador, el uso simultáneo de la GPU y el límite de refresco pueden cambiar el resultado. La prueba larga mide memoria del motor y nodos con tiempo simulado. No mide VRAM ni la velocidad de la GPU.
+Corré un comando por vez, con el equipo enchufado. Repetí rendimiento y tirones con `--calidad Baja` y otros nombres de CSV. En ambas pruebas `--sin-presentar` dibuja en la GPU y cuenta los cuadros terminados aunque la ventana esté tapada. Para medir también lo que cuesta presentar cada cuadro, quitá esa opción y mantené visible la ventana.
 
-`medir_tirones.gd` entra como el jugador (Empezar con su carga), salta las 21 etapas (`--pasadas 2` repite la vuelta: lo que en la segunda ya no tira era compilación), arma la tormenta, tira relámpagos y recorre de noche en bici con el faro desde el playón hasta la cabina y el remís. Para cada momento parte el peor cuadro con las señales del servidor: `juego` (scripts, animación, partículas de CPU), `dibujo` (ahí compila Compatibility y se suben mallas) y `resto` (física y presentación). `--sin-empezar` mide como las versiones anteriores, saltando desde la portada. Los monitores de Performance llegan con un segundo de atraso y Compatibility no informa compilaciones: no sirven para partir un tirón.
+El primer recorrido admite `--media` o `--baja`. Conservá la primera corrida y las siguientes por separado. La caché del controlador, el uso simultáneo de la GPU y el límite de refresco pueden cambiar el resultado. La prueba larga mide memoria del motor y nodos con tiempo simulado. No mide VRAM ni la velocidad de la GPU.
 
-Desde la 4.0 las dos mediciones pasan la apertura del martes con la tecla antes de barrer nada, y declaran la corrida inválida si la cámara que dibuja no es la de Nico (ver «Resultados locales de la 4.0»). `medir_rendimiento.gd` abre además cada día por el director, como en una partida, y `medir_tirones.gd` sale con 1 si un momento pasa los 60 ms.
+`medir_tirones.gd` pasa por Empezar y la apertura del martes, recorre dos veces los tramos de [dias_dev.gd](../juego/medicion/dias_dev.gd) y prueba la tormenta, los relámpagos y la bici con el faro. La segunda pasada ayuda a distinguir el costo de la primera aparición. Cada fila separa el peor cuadro en lógica, dibujo y resto. En dibujo se incluyen la compilación de sombreadores y la subida de mallas y texturas. Un pico en esa columna por sí solo no identifica la causa.
+
+La prueba falla si un pico supera los 60 ms, si no se dibujan suficientes cuadros, si la cámara no vuelve a Nico o si no llega a subirse a la bici. `medir_rendimiento.gd` abre cada día desde la historia y mide por separado la preparación detrás de la placa. En la 4.2 se prepara la vista de la tranquera el miércoles con sombras y la del apagón el sábado. El tope de entrada a un tramo es de 50 ms.
 
 Desde la 3.0, `medir_rendimiento.gd` también pasa por Empezar antes de las etapas y antes del salto de las 03:12. Hasta la 2.9.0 saltaba desde la portada o desde Explorar y medía el armado del desvío y su precalentado, que en el juego quedan detrás de la pantalla de carga. La carga de Empezar se anota aparte (`empezar`), fuera del presupuesto.
 
@@ -74,6 +76,25 @@ godot --path juego --windowed --always-on-top --resolution 1152x648 --audio-driv
 ```
 
 `perfil_cpu.gd` les saca al motor los `_process` y los `_physics_process` de todos los nodos con script durante dos segundos por situación (los 24 tramos, la portada, el pueblo de tarde y de noche, la lluvia, la bici de noche y el Nokio abierto) y los llama él con el reloj puesto; hace lo mismo con cada `avanzar()` del reloj único y con lo que `turno.tick()` hace después (caminar, apuntar, la ayuda). Da microsegundos por sistema, cuántos nodos lo llevan y, aparte, lo que el motor mueve solo: animaciones, partículas, reproductores sonando, cuerpos despiertos, luces con sombra. `perfil_dibujo.gd` dice de qué sistema y de qué clase (suelta en un cuerpo, lisa, que emite, con textura, letras, ya fundida) son las superficies de cada vista; con `--detalle` lista las repetidas, con `--sombras` apaga de a una cada luz con sombra y dice cuántas llamadas ponía, y con `--fotos` guarda un cuadro de la vista del juego por vista, para comparar dos corridas píxel a píxel (con `-- --sin-fundir-quietos --sin-aspecto` en una de las dos se ve que el fundido no cambia la imagen).
+
+## Resultados locales de la 4.2.0
+
+Godot 4.6.3, Compatibility, Mac M4 Pro enchufada, 1152 × 648 y audio simulado. Se dibujó en la GPU sin presentar al escritorio. Los tiempos excluyen la presentación de la ventana. Falta medir el ejecutable en Windows.
+
+| Medición | Alta | Baja |
+| --- | ---: | ---: |
+| Armado inicial de la escena | 10,0 s | 10,7 s |
+| Primera vez que se elige Empezar | 6,5 s | 5,8 s |
+| Peor cuadro durante esa carga | 283 ms | 441 ms |
+| Portada, llamadas de dibujo | 747 | 645 |
+| Tranquera del miércoles | 18,5 ms | 8,5 ms |
+| Tele del jueves | 44,6 ms | 8,5 ms |
+| Peor entrada entre 73 tramos | 44,6 ms | 23,0 ms |
+| Peor intervalo en la prueba de tirones | 55,0 ms | 21,0 ms |
+| Primer relámpago | 11,9 ms | 7,3 ms |
+| Subir a la bici de noche | 8,4 ms | 7,2 ms |
+
+Pasaron las 23 vistas y los 73 tramos en ambas calidades. Para la tranquera se preparó la vista con el ángulo de Nico y la iluminación que encuentra al llegar. En Alta la tele quedó a unos 5 ms del límite. Conviene repetir esa transición con la caché fría al cambiar los materiales. El mayor corte durante Empezar quedó en Baja, fuera del límite de los tramos jugables. Hay que medirlo aparte si se toca la pantalla de carga.
 
 ## Resultados locales de la 4.0 (optimización)
 

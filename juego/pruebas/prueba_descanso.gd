@@ -64,7 +64,7 @@ func ejecutar():
 	var o = j.objetos
 	await create_timer(1.0).timeout
 	for id in d.ASIENTOS:
-		var inicio := Vector3(-1.74, .01, 3.36) if id == "silla_caja" else Vector3(-3.33, 0, -5.7)
+		var inicio := Vector3(-1.74, .01, 3.5) if id == "silla_caja" else Vector3(-3.33, 0, -5.7)
 		await mirar(inicio, d.ASIENTOS[id] + Vector3.UP * .5)
 		verificar(j.blanco == d._zona[id], id + " no se alcanza: " + str(j.blanco))
 		foto(id)
@@ -103,7 +103,7 @@ func ejecutar():
 		m.reiniciar()
 		m.termo_agua = .8
 		m._cebar("termo")
-		await mirar(Vector3(.37, .02, 3.25), m.mate.global_position)
+		await mirar(Vector3(.37, .02, 3.5), m.mate.global_position)
 		clic(MOUSE_BUTTON_LEFT)
 		await create_timer(.3).timeout
 		verificar(o.mano == m.mate, id + " agarrar y soltar el botón")

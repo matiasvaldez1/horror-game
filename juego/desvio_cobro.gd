@@ -3,7 +3,7 @@ extends RefCounted
 ## ("rollo"). La pide el día en su paso de cobrar y se guarda antes de preguntar, para que recargar no
 ## cambie lo que pasó.
 const Copy = preload("res://copy.gd")
-const CAJA := Vector3(-.53, 1.25, 2.14)
+const CAJA := Vector3(-.53, 1.25, 2.44)
 const INCIDENCIAS := ["vuelto", "rollo"]
 
 

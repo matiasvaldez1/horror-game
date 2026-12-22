@@ -22,7 +22,7 @@ const DURA := 900.0
 ## Con menos de esto la luz amarillea y titila sola cada tanto.
 const POCAS := .12
 ## Donde queda cuando Nico la tiene y no la lleva: sobre el mostrador, entre la caja y la radio.
-const CASA := Vector3(-1.3, 1.014, 2.3)
+const CASA := Vector3(-1.5, 1.014, 2.64)
 ## En la mano va derecha y adelante: el cabo en el puño y el vidrio hacia donde se mira, apenas hacia abajo.
 const EN_MANO := .44
 const CUERPO := "#2b2e33"

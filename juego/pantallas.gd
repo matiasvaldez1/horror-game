@@ -509,8 +509,7 @@ func portada():
 		lista.append(Copy.t("portada.explorar_estacion"))
 	lista.append_array([Copy.t("portada.ajustes"), Copy.t("portada.creditos"), Copy.t("portada.salir")])
 	var y := 648 - 54 - lista.size() * Estilo.PASO
-	var marca := Estilo.texto(base, Copy.t("portada.marca"), 95, y - 116, 46, Estilo.HUESO, Estilo.serif(500, 9))
-	marca.name = "LogoMadrugada"
+	Estilo.logotipo(base, Copy.t("portada.marca"), 95, y - 137, 414)
 	Estilo.texto(base, Copy.t("menu.episodio"), 98, y - 60, 23, Color(Estilo.HUESO, .8), Estilo.serif(420, 1, true))
 	elegir(lista, 98, y, 320, Estilo.PASO)
 	var lugar := rotulo(Copy.t("portada.lugar"), 656, 596, 400, 24, 12, Estilo.TENUE)
@@ -934,9 +933,7 @@ func final(nombre: String, frase: String, lista: Array):
 	iniciar("final")
 	gracia = 0.0 if instantaneo else GRACIA
 	fondo(0, 0, 1152, 648, Color("#050708"))
-	var marca := Estilo.texto(base, Copy.t("portada.marca"), 0, 40, 22, Estilo.TENUE, Estilo.serif(500, 7))
-	marca.name = "LogoMadrugada"
-	marca.position.x = (1152 - marca.get_minimum_size().x) * .5 + 4
+	Estilo.logotipo(base, Copy.t("portada.marca"), 468, 27, 216)
 	var ep := Estilo.texto(base, Copy.t("menu.episodio"), 0, 72, 17, Estilo.TENUE, Estilo.serif(420, 1, true))
 	ep.position.x = (1152 - ep.get_minimum_size().x) * .5
 	var titulo := rotulo(nombre, 0, 136, 1152, 70, 44, Estilo.HUESO, true)

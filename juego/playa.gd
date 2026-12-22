@@ -26,13 +26,31 @@ static func _visor(v: float, enteros: int) -> String:
 
 # Tres milímetros debajo del piso de los locales: coincide con el piso físico y no parpadea.
 const PISO := -0.003
-const POS_DOS := Vector3(5.6, 0, -9)
+## Junto al surtidor 2: entre la isla y el camión, que es el más ancho, pasa el que baja (prueba_transito).
+const POS_DOS := Vector3(6.4, 0, -9.4)
+## El pico en uso, en los ejes del surtidor 2: la punta entra en la boca del tanque (desvio_auto.BOCA) de lo
+## que esté parado en POS_DOS.
+const PICO_MANGO := Vector3(1.976, .73, 1.317)
+const PICO_PUNTA := Vector3(2.35, .66, 1.428)
 const POS_DESCANSO := Vector3(-10.8, 0, -1.62)
 const POS_RUTA := Vector3(39, 0, -21)
 ## La boca del fondo en el alambrado sur (Fondo.BOCA): el centro en X y el medio ancho del hueco.
 const BOCA_X := 6.0
 const BOCA_MEDIO := .7
 const ANG_DOS := -0.29
+## Los puntos de paso (X, Z, rumbo, tangente) de quien llega al pico: por dónde entra según de qué lado de la
+## ruta viene, y la vuelta entre la vereda y la isla. Los usan el Renault y las visitas (desvio_actores.gd).
+const ENTRA_OESTE := Vector4(11.46, -11.54, -PI, 4.32)
+const ENTRA_ESTE := Vector4(11.5, -11.4, 2.9, 2.8)
+const SALIDA_DOS := Vector4(8.3, -17, -.57, 2.3)
+const AL_PICO := [Vector4(8.35, -6.94, 1.6, 1.51), Vector4(POS_DOS.x, POS_DOS.z, ANG_DOS, 1.23)]
+## El acceso al taller: del borde oeste al este, a los costados de la persiana (gomeria.gd EJE y ANCHO).
+const ACCESO_TALLER := Vector2(-15.62, -12.48)
+## Dónde se parte la losa del pavimento: la franja del oeste (descanso y taller) es otra malla.
+const CORTE_LOSA := -5.7
+const CAL := "#aea995"
+const AMARILLO_VIAL := "#b8973c"
+const ASFALTO := "#5b5f60"
 var luces_marquesina: Array[Node3D] = []
 var luces_columnas: Array[Node3D] = []
 ## Lo que pide la hora para la marquesina y si hay corriente en el playón.
@@ -159,6 +177,18 @@ func _suelo() -> void:
 	_pavimento = g.piso(piso, pav, Rect2(-4, -13, 16, 13), PISO, 56.0)
 	# clima.gd sube y baja el brillo de los reflejos con la lluvia.
 	piso.add_to_group("charcos")
+	# Compatibility alumbra cada malla con ocho luces: con la losa entera, las de la gomería no llegaban nunca al
+	# suelo. La franja del oeste va aparte, con el mismo material; el cuerpo sigue siendo uno solo.
+	var corte := (CORTE_LOSA + 18.0) / 36.0
+	var oeste := MeshInstance3D.new()
+	oeste.name = "PavimentoOeste"
+	oeste.mesh = _tajada(piso.mesh, 0.0, corte)
+	oeste.transform = piso.transform
+	oeste.material_override = piso.material_override
+	oeste.cast_shadow = piso.cast_shadow
+	add_child(oeste)
+	oeste.add_to_group("charcos")
+	piso.mesh = _tajada(piso.mesh, corte, 1.0)
 	_pieza(self, Vector3(0, -0.23, 0), Vector3(240, 0.28, 175), "#353e2a")
 	for lado in [-1, 1]:
 		_tope(Vector3(lado * 18.1, 1.5, -4), Vector3(0.2, 4, 29))
@@ -166,6 +196,28 @@ func _suelo() -> void:
 	for tramo in [[-18.0, BOCA_X - BOCA_MEDIO], [BOCA_X + BOCA_MEDIO, 18.0]]:
 		_tope(Vector3((tramo[0] + tramo[1]) * .5, 1.5, 10.1), Vector3(tramo[1] - tramo[0], 4, 0.2))
 	_tope(Vector3(0, 1.5, -18.1), Vector3(36, 4, 0.2))
+
+
+## La caja unidad `caja` entre dos fracciones de su ancho, con la textura en el mismo lugar que en la entera.
+func _tajada(caja: Mesh, desde: float, hasta: float) -> ArrayMesh:
+	var partes := caja.surface_get_arrays(0)
+	var vertices: PackedVector3Array = partes[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = partes[Mesh.ARRAY_TEX_UV]
+	var uvs_enteras := uvs.duplicate()
+	for i in vertices.size():
+		var v := vertices[i]
+		var u := lerpf(desde, hasta, v.x + .5)
+		# El vértice de enfrente en la misma cara (BoxMesh arma cada una con cuatro seguidos).
+		for k in range(i - i % 4, i - i % 4 + 4):
+			var w := vertices[k]
+			if k != i and is_equal_approx(w.y, v.y) and is_equal_approx(w.z, v.z) and not is_equal_approx(w.x, v.x):
+				uvs[i] = uvs_enteras[i].lerp(uvs_enteras[k], absf(u - .5 - v.x))
+				break
+		partes[Mesh.ARRAY_VERTEX][i].x = u - .5
+	partes[Mesh.ARRAY_TEX_UV] = uvs
+	var malla := ArrayMesh.new()
+	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, partes)
+	return malla
 
 
 # Manchas de luz de baja resolución sobre el piso, como en una textura horneada.
@@ -383,16 +435,17 @@ func _surtidor(x: float, num: int) -> void:
 		var ultimo := Vector3(.46, 1.66, -.07)
 		for punto in [
 			Vector3(.61, 1.53, .07),
-			Vector3(.78, .98, .44),
-			Vector3(.91, .57, .90),
-			Vector3(.99, .45, 1.33),
-			Vector3(1.07, .49, 1.65),
-			Vector3(1.25, .74, 1.89)
+			Vector3(.78, .98, .30),
+			Vector3(.95, .50, .60),
+			Vector3(1.18, .20, .84),
+			Vector3(1.45, .13, 1.02),
+			Vector3(1.72, .27, 1.17),
+			Vector3(1.90, .55, 1.29)
 		]:
 			_tramo(_en_uso, ultimo, punto, .039, GOMA)
 			ultimo = punto
-		_tramo(_en_uso, ultimo, Vector3(1.29, .92, 1.89), .088, "#187443")
-		_tramo(_en_uso, Vector3(1.29, .92, 1.89), Vector3(1.50, .85, 1.89), .042, "#8a9393")
+		_tramo(_en_uso, ultimo, PICO_MANGO, .088, "#187443")
+		_tramo(_en_uso, PICO_MANGO, PICO_PUNTA, .042, "#8a9393")
 	else:
 		importe.text = _visor(0.0, 6)
 		litros.text = _visor(0.0, 6)
@@ -529,12 +582,123 @@ func _auto() -> void:
 	)
 
 
-func _playon() -> void:
-	# Descanso, rayas de cal y topes. Dejar un pasillo libre detrás de los edificios.
+## Señalización del suelo: amarilla en el taller y en las islas, de cal en las flechas del sentido de circulación.
+## Dos mallas, una por zona, para que cada una reciba las luces que tiene cerca.
+func _demarcacion() -> void:
+	var gasto := FastNoiseLite.new()
+	gasto.seed = 662
+	gasto.frequency = .9
+	# El acceso al taller: el borde del oeste entero y, delante de la persiana, los dos costados y el rayado
+	# de «no estacionar». Del lado de las plazas el borde es la raya de cal.
+	var taller := _pintura_nueva()
+	var borde := ACCESO_TALLER
+	_raya(taller, Vector2(borde.x, -4.1), Vector2(borde.x, 3.3), .1, AMARILLO_VIAL, gasto)
+	_raya(taller, Vector2(borde.y, 1.7), Vector2(borde.y, 3.3), .1, AMARILLO_VIAL, gasto)
 	for i in 4:
-		var x := -15.3 + 3.0 * i
-		_pieza(self, Vector3(x, PISO + 0.002, -1.35), Vector3(0.086, 0.004, 5.49), "#aea995")
-		if i < 3:
+		var x := borde.x + .12 + i * .72
+		_raya(taller, Vector2(x, 3.2), Vector2(x + .72, 2.1), .1, AMARILLO_VIAL, gasto)
+	_cerrar_pintura(taller, "PinturaTaller")
+	# Las islas: una raya a cada lado, con las puntas dobladas hacia el cordón.
+	var islas := _pintura_nueva()
+	for x in [-3.0, 3.0]:
+		for lado in [-1, 1]:
+			var a := Vector2(x + 1.12 * lado, -12.0)
+			var b := Vector2(x + 1.12 * lado, -8.55)
+			_raya(islas, a, b, .08, AMARILLO_VIAL, gasto)
+			for p in [a, b]:
+				_raya(islas, p - Vector2(.04 * lado, 0), p - Vector2(.4 * lado, 0), .08, AMARILLO_VIAL, gasto)
+	# Las flechas van sobre lo que recorren los autos (desvio_actores.gd _entrar y _salir): entran desde la
+	# ruta, doblan hacia el surtidor 2 y vuelven a salir. Cada una, a qué altura de su tramo.
+	for flecha in [
+		[Vector4(2, -21.5, -PI / 2, 5), ENTRA_OESTE, .8],
+		[ENTRA_OESTE, AL_PICO[0], .45],
+		[Vector4(POS_DOS.x, POS_DOS.z, ANG_DOS, 2), SALIDA_DOS, .68]
+	]:
+		var de: Vector4 = flecha[0]
+		var a: Vector4 = flecha[1]
+		var salida := Vector2(de.x, de.y) - Vector2(sin(de.z), cos(de.z)) * de.w
+		var llegada := Vector2(a.x, a.y) + Vector2(sin(a.z), cos(a.z)) * a.w
+		var centro := Vector2(de.x, de.y).bezier_interpolate(salida, llegada, Vector2(a.x, a.y), flecha[2])
+		var rumbo := Vector2(de.x, de.y).bezier_derivative(salida, llegada, Vector2(a.x, a.y), flecha[2])
+		_flecha(islas, centro, rumbo, gasto)
+	_cerrar_pintura(islas, "PinturaPlayon")
+
+
+func _pintura_nueva() -> SurfaceTool:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	return st
+
+
+func _cerrar_pintura(st: SurfaceTool, nombre: String) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = .81
+	var m := MeshInstance3D.new()
+	m.name = nombre
+	m.mesh = st.commit()
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)
+
+
+func _raya(st: SurfaceTool, a: Vector2, b: Vector2, ancho: float, color: String, gasto: FastNoiseLite) -> void:
+	var canto := (b - a).normalized().orthogonal() * ancho * .5
+	_pintar(st, [a - canto, a + canto, b + canto, b - canto], color, gasto)
+
+
+## Dos metros de flecha con el centro en `centro`; `rumbo` es hacia dónde va el auto, en XZ.
+func _flecha(st: SurfaceTool, centro: Vector2, rumbo: Vector2, gasto: FastNoiseLite) -> void:
+	var dir := rumbo.normalized()
+	var punta := centro + dir
+	var cuello := centro + dir * .3
+	var ala := dir.orthogonal() * .29
+	_raya(st, centro - dir, cuello, .15, CAL, gasto)
+	_pintar(st, [cuello - ala, cuello + ala, punta, punta], CAL, gasto)
+
+
+## Un paño de pintura a ras del pavimento, de cuatro esquinas (con dos iguales, un triángulo). Va en celdas
+## chicas: donde el ruido dice que se gastó se funde con el asfalto y donde más, falta.
+func _pintar(st: SurfaceTool, esquinas: Array, color: String, gasto: FastNoiseLite) -> void:
+	var a: Vector2 = esquinas[0]
+	var b: Vector2 = esquinas[1]
+	var c: Vector2 = esquinas[2]
+	var d: Vector2 = esquinas[3]
+	var a_lo_ancho := maxi(2, ceili(a.distance_to(b) / .07))
+	var a_lo_largo := maxi(2, ceili(((a + b) * .5).distance_to((c + d) * .5) / .12))
+	var punto := func(i: int, k: int) -> Vector2:
+		var u := float(i) / a_lo_ancho
+		var v := float(k) / a_lo_largo
+		return a.lerp(b, u).lerp(d.lerp(c, u), v)
+	var falta := func(p: Vector2) -> float: return .5 + .9 * gasto.get_noise_2d(p.x * 3.0, p.y * 3.0)
+	st.set_normal(Vector3.UP)
+	for k in a_lo_largo:
+		for i in a_lo_ancho:
+			var celda := [punto.call(i, k), punto.call(i + 1, k), punto.call(i + 1, k + 1), punto.call(i, k + 1)]
+			if falta.call((celda[0] + celda[2]) * .5) > .76:
+				continue
+			for tri in [[0, 1, 2], [0, 2, 3]]:
+				var p: Vector2 = celda[tri[0]]
+				var q: Vector2 = celda[tri[1]]
+				var r: Vector2 = celda[tri[2]]
+				var vuelta := (q - p).cross(r - p)
+				if absf(vuelta) < .000001:
+					continue
+				# Godot dibuja de frente lo que gira como las agujas del reloj visto desde arriba.
+				for v in [p, q, r] if vuelta > 0.0 else [p, r, q]:
+					st.set_color(Color(color).lerp(Color(ASFALTO), smoothstep(.3, .8, falta.call(v)) * .8))
+					st.add_vertex(Vector3(v.x, PISO + .005, v.y))
+
+
+func _playon() -> void:
+	_demarcacion()
+	# Descanso: dos plazas con rayas de cal y topes. Donde estaba la tercera pasa el acceso al taller.
+	# Dejar un pasillo libre detrás de los edificios.
+	for i in 3:
+		var x := -12.3 + 3.0 * i
+		_pieza(self, Vector3(x, PISO + 0.002, -1.35), Vector3(0.086, 0.004, 5.49), CAL)
+		if i < 2:
 			g.box(self, Vector3(x + 1.48, 0.083, 1.06), Vector3(2.075, 0.196, 0.29), "#a58b56", true)
 	# El caño llega hasta abajo de la caja: antes la atravesaba y partía el cartel al medio.
 	g.box(self, Vector3(-10.72, 0.81, 1.33), Vector3(0.11, 1.62, 0.11), METAL, true)
@@ -987,21 +1151,12 @@ func trasladar(estado: String) -> void:
 	_pilotos.visible = true
 	match _estado + "-" + estado:
 		"ruta-dos":
-			_recorrido(
-				[
-					Vector4(39, -21, PI / 2, 6),
-					Vector4(18, -20, 1.89, 3.5),
-					Vector4(11.3, -11.4, 2.84, 2.8),
-					Vector4(8, -6.52, PI / 2, 1.65),
-					Vector4(5.6, -9, ANG_DOS, 1.56)
-				],
-				5.0
-			)
+			_recorrido([Vector4(39, -21, PI / 2, 6), Vector4(15.5, -20.8, 1.75, 3), ENTRA_ESTE] + AL_PICO, 5.0)
 		"dos-descanso":
 			_recorrido(
 				[
-					Vector4(5.6, -9, ANG_DOS, 1.16),
-					Vector4(5.82, -11.7, .29, 1.56),
+					Vector4(POS_DOS.x, POS_DOS.z, ANG_DOS, 1.16),
+					Vector4(6.55, -12.1, .29, 1.56),
 					Vector4(.9, -14.6, PI / 2, 3),
 					Vector4(-6.5, -14.47, 1.75, 2.19),
 					Vector4(-10.8, -8.27, PI, 3),

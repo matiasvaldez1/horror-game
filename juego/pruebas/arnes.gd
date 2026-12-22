@@ -16,7 +16,7 @@ const MOMENTOS := {
 	"mediodia": ["mar_surtidor", "llegada"],
 	"tarde": ["mar_surtidor", "cargar"],
 	"atardecer": ["mar_caja", "cobrar"],
-	"noche": ["mar_ventanilla", "bandeja"],
+	"noche": ["mar_ventanilla", "madre"],
 	"noche_cerrada": ["mar_fijo", "suena"],
 	"madrugada": ["mie_noche", "auto"],
 	"visita": ["vie_sola", "camionero"],

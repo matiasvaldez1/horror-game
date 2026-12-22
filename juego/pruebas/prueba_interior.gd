@@ -1,5 +1,5 @@
 extends SceneTree
-## El shop remodelado: góndolas bajas con la mercadería adentro, puertas de heladera con resorte, mostrador
+## El shop remodelado: góndolas bajas con la mercadería adentro, heladeras corredizas con resorte, mostrador
 ## con paso de los dos lados, estación de café, sobre de las fotos a la vista, monitor detrás de la caja,
 ## ventanilla del lado del freezer y teléfono público afuera. Y lo que suma «Ahora no»: la puerta del
 ## depósito con su cerradura dura, el pasador y el candado de la de servicio, el baño con llave, el vidrio
@@ -7,6 +7,7 @@ extends SceneTree
 ## recorre el salón como alguien que no sabe dónde está nada: se para en cualquier lado, mira alrededor y
 ## cuenta desde cuántos lugares encuentra cada cosa.
 ## Ejecutar con --headless --script res://pruebas/prueba_interior.gd
+const Copy = preload("res://copy.gd")
 var fallos := 0
 var j
 var o
@@ -111,6 +112,8 @@ func ejecutar():
 	gondolas()
 	await circulacion()
 	await heladeras()
+	await corredizas()
+	await barra()
 	await muebles()
 	await recorrido_a_ciegas()
 	await mision()
@@ -162,9 +165,9 @@ func circulacion():
 	paso_libre([Vector3(0, 0, -3.3), Vector3(0, 0, -.4), Vector3(2.4, 0, -.4), Vector3(3.6, 0, .72)], "puerta → café")
 	paso_libre([Vector3(0, 0, -3.3), Vector3(-1, 0, -2.25), Vector3(-4.2, 0, -2.25)], "puerta → heladeras")
 	paso_libre([Vector3(-1, 0, -.5), Vector3(-4.3, 0, -.5)], "pasillo entre góndolas")
-	paso_libre([Vector3(-1, 0, 1.18), Vector3(-3.6, 0, 1.18)], "entre la góndola y el mostrador")
+	paso_libre([Vector3(-1, 0, 1.35), Vector3(-3.6, 0, 1.35)], "entre la góndola y el mostrador")
 	paso_libre(
-		[Vector3(-3.6, 0, 1.18), Vector3(-3.8, 0, 2.13), Vector3(-3.5, 0, 3.6), Vector3(-.3, 0, 3.6)],
+		[Vector3(-3.6, 0, 1.35), Vector3(-3.8, 0, 2.43), Vector3(-3.5, 0, 3.6), Vector3(-.3, 0, 3.6)],
 		"vuelta por la punta del mostrador hasta la caja"
 	)
 	paso_libre(
@@ -172,6 +175,15 @@ func circulacion():
 		"vuelta por el lado del café hasta la caja"
 	)
 	paso_libre([Vector3(2.4, 0, 3.3), Vector3(4.4, 0, 2.6)], "de la caja al depósito")
+	# Las góndolas, más al centro: por el oeste se da la vuelta entera y por la puerta se sigue pasando.
+	var oeste: float = l.GONDOLA_X - l.GONDOLA_LARGO * .5 + 4.93
+	verificar(oeste >= 1.4, "pasillo del oeste de al menos 1,40 m: %.2f" % oeste)
+	paso_libre([Vector3(-4.42, 0, -2.2), Vector3(-4.42, 0, 1.18), Vector3(-3.0, 0, 1.18)], "pasillo del oeste")
+	paso_libre([Vector3(-.5, 0, -2.4), Vector3(-.5, 0, 1.1)], "por las puntas de las góndolas")
+	for z in [-1.401, .392]:
+		var punta: Vector3 = Vector3(l.FRENTE_GONDOLA, .75, z)
+		var visto = await mirar(Vector3(.5, 0, z), punta)
+		verificar(id_de(visto) == "ut_gondola", "cabecera de góndola tapada en z %.2f" % z)
 	# La punta del mostrador deja casi dos metros hasta la pared oeste.
 	verificar(l.MOSTRADOR_X.x + 4.9 > 1.7, "paso del lado oeste del mostrador: %.2f" % (l.MOSTRADOR_X.x + 4.9))
 
@@ -223,6 +235,129 @@ func heladeras():
 		parar(Vector3(h.x, 0, .9 if h.x < -3.5 else -.5))
 		await segundos(m.RESORTE_LEJOS + .6)
 		verificar(not m.abierta(n), "la heladera %d se cierra cuando Nico se va" % n)
+
+
+## El borde izquierdo y el derecho de una hoja, medidos sobre lo que se dibuja (con --sin-fundir o sin él).
+func caja_de(hoja: Node3D) -> AABB:
+	var caja := AABB()
+	for n in hoja.find_children("*", "MeshInstance3D", true, false):
+		var c: AABB = n.global_transform * n.get_aabb()
+		caja = c if caja.size == Vector3.ZERO else caja.merge(c)
+	return caja
+
+
+## Las hojas corren por rieles separados: nunca se tocan, ni entre ellas ni con los envases, ni invaden la
+## heladera de al lado. Se saca de las dos mitades y a través del vidrio no.
+func corredizas():
+	var m = j.mostrador
+	for n in 2:
+		var x: float = m.HELADERAS[n].x
+		m.reiniciar()
+		await cuadros(2)
+		for mitad in [0, 1, 0]:
+			m.abrir_mitad(n, mitad)
+			for k in 60:
+				await cuadros(1)
+				var a: AABB = caja_de(m.puertas[n].hojas[0])
+				var b: AABB = caja_de(m.puertas[n].hojas[1])
+				if a.end.z > b.position.z - .003:
+					verificar(false, "las hojas de la heladera %d se rozan: %.4f y %.4f" % [n, a.end.z, b.position.z])
+					break
+				if minf(a.position.x, b.position.x) < x - .572 or maxf(a.end.x, b.end.x) > x + .572:
+					verificar(false, "una hoja de la heladera %d se sale del marco" % n)
+					break
+				if a.position.z < -2.8:
+					verificar(false, "la hoja de la heladera %d toca los estantes: %.4f" % [n, a.position.z])
+					break
+				# El resorte no la cierra en medio de la medición.
+				m._lejos[n] = 0.0
+			verificar(m.destapada(n, mitad), "queda destapada la mitad %d de la heladera %d" % [mitad, n])
+			# Los envases de esa mitad, sin nada adelante; los de la otra, detrás del vidrio.
+			var libres := 0
+			for lugar in l.lugares:
+				if lugar.zona != "heladera%d" % n or m._mitad_de(n, lugar.pos.x) != mitad:
+					continue
+				libres += 1
+				for hoja in m.puertas[n].hojas:
+					var c := caja_de(hoja)
+					if lugar.pos.x > c.position.x - .02 and lugar.pos.x < c.end.x + .02:
+						verificar(false, "el vidrio tapa %s en %s" % [lugar.marca, str(lugar.pos)])
+			verificar(libres > 8, "hay envases en la mitad %d de la heladera %d: %d" % [mitad, n, libres])
+		# Mirando un envase de cada mitad: abre esa mitad, lo saca, lo devuelve, y lo de al lado pide correrla.
+		m.reiniciar()
+		parar(Vector3(x, 0, -1.95))
+		await cuadros(2)
+		var blancos := [null, null]
+		for lugar in l.lugares:
+			if lugar.zona == "heladera%d" % n and lugar.pos.y > 1.1 and lugar.pos.y < 1.4:
+				var lado: int = m._mitad_de(n, lugar.pos.x)
+				if blancos[lado] == null:
+					blancos[lado] = lugar.pos
+		for mitad in 2:
+			for vez in 2:
+				apuntar_a(blancos[mitad])
+				var texto: String = m.accion(o.mano, j.blanco)
+				if vez == 0:
+					verificar(texto == Copy.t("mostrador.accion.abrir_heladera"), "ofrece abrir: " + texto)
+				else:
+					verificar(m.apuntado("heladera%d" % n) >= 0 and texto != "", "ofrece agarrar: " + texto)
+				m.ejecutar(o.mano, j.blanco)
+			var botella: RigidBody3D = o.mano
+			verificar(botella != null, "se saca de la mitad %d de la heladera %d" % [mitad, n])
+			if botella == null:
+				continue
+			# Cerrada con la botella en la mano, [E] vuelve a abrir su mitad y después la guarda.
+			await segundos(m.RESORTE_SACA + .6)
+			verificar(not m.abierta(n), "se cierra con la botella en la mano")
+			apuntar_a(blancos[1 - mitad])
+			m.ejecutar(o.mano, j.blanco)
+			verificar(m.destapada(n, mitad), "abre la mitad de donde salió la botella")
+			verificar(m.accion(o.mano, j.blanco) == Copy.t("mostrador.accion.devolver_heladera"), "ofrece devolverla")
+			m.ejecutar(o.mano, j.blanco)
+			verificar(o.mano == null, "la devuelve")
+	m.reiniciar()
+	for n in 2:
+		var a := caja_de(m.puertas[n].hojas[0])
+		var b := caja_de(m.puertas[n].hojas[1])
+		verificar(b.position.x < a.end.x, "cerrada, la heladera %d no deja rendija" % n)
+
+
+## La barra del café contra el vidrio: baja, sin tapar la ventanilla, el freezer ni el rincón, y con las dos
+## banquetas usables.
+func barra():
+	var tapa := AABB(l.BARRA - l.BARRA_TAM * .5, l.BARRA_TAM)
+	verificar(tapa.end.y < 1.09, "la barra queda por debajo de la franja del vidrio: %.2f" % tapa.end.y)
+	verificar(tapa.position.x > j.edificio.VENTANILLA_X + .67, "la barra no pisa el marco de la ventanilla")
+	verificar(tapa.position.z > -3.91, "la barra no se mete en el zócalo")
+	paso_libre([Vector3(0, 0, -3.3), Vector3(1.48, 0, -3.3)], "puerta → ventanilla")
+	paso_libre([Vector3(1.48, 0, -3.3), Vector3(1.9, 0, -2.6), Vector3(3.38, 0, -2.6)], "ventanilla → freezer")
+	paso_libre([Vector3(3.38, 0, -3.1), Vector3(3.38, 0, -.6)], "a lo largo del freezer")
+	paso_libre(
+		[Vector3(3.38, 0, -3.1), Vector3(3.41, 0, -3.42), Vector3(3.5, 0, -3.57), Vector3(4.6, 0, -3.57)],
+		"rincón de atrás del freezer"
+	)
+	for i in l.BANQUETAS.size():
+		var id := "banqueta%d" % i
+		var pie: Vector3 = l.BANQUETAS[i]
+		var desde := Vector3(pie.x, 0, -2.75)
+		verificar(cabe(desde), "hay lugar detrás de la " + id)
+		var visto = await mirar(desde, pie + Vector3.UP * .6)
+		verificar(id_de(visto) == id, "se apunta la %s: %s" % [id, id_de(visto)])
+		if id_de(visto) != id:
+			continue
+		j.usar(visto)
+		await segundos(.9)
+		verificar(j.descanso.silla == id and j.nico.sentado, "Nico se sienta en la " + id)
+		verificar(j.nico.cam.global_position.y > 1.4, "sentado mira por arriba de la barra")
+		verificar(j.nico.cam.global_basis.z.z > .9, "y de cara al playón")
+		var ojo: Vector3 = j.nico.cam.global_position
+		var cristal = j.nico.get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(ojo, ojo - j.nico.cam.global_basis.z * 3.0, 1)
+		)
+		verificar(not cristal.is_empty() and cristal.position.z < -3.95, "nada le tapa el vidrio: %s" % str(cristal))
+		j.descanso._levantar()
+		await segundos(.9)
+		verificar(not j.nico.sentado and cabe(j.nico.position), "se levanta y queda en el pasillo")
 
 
 ## 4. Cada mueble donde tiene que estar y a mano.
@@ -326,7 +461,7 @@ func recorrido_a_ciegas():
 				hallado[id] = hallado.get(id, 0) + 1
 	print("  a ciegas: %d lugares, %d cosas distintas" % [puntos, hallado.size()])
 	verificar(puntos > 50, "hay lugar para pararse en el salón: %d" % puntos)
-	for id in ["sobre_fotos", "cafe", "monitor", "fijo", "caja", "heladera0", "heladera1"]:
+	for id in ["sobre_fotos", "cafe", "monitor", "fijo", "caja", "heladera0", "heladera1", "banqueta0"]:
 		print("    %s desde %d lugares" % [id, hallado.get(id, 0)])
 		verificar(hallado.get(id, 0) >= 2, "%s se encuentra mirando alrededor desde varios lugares" % id)
 
@@ -392,7 +527,7 @@ func mision():
 	)
 	visto = await mirar(Vector3(.6, 0, .95), centro_de(pilas))
 	verificar(visto == pilas, "las pilas se agarran desde el salón: %s" % id_de(visto))
-	visto = await mirar(Vector3(.6, 0, 3.0), centro_de(pilas))
+	visto = await mirar(Vector3(.6, 0, 3.3), centro_de(pilas))
 	verificar(visto == pilas, "y desde atrás del mostrador: %s" % id_de(visto))
 	# La cerradura dura del depósito: con llave puesta la puerta no abre; sin la llave del gancho no se trabaja.
 	u.trancar("deposito_cerradura", true)

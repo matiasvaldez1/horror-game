@@ -117,16 +117,8 @@ static func bloque_opinion(
 ## sobre el velo: un rótulo chico apagado y lo que dice, en hueso.
 static func creditos(hud, padre: Control, foco := false):
 	Estilo.texto(padre, Copy.t("portada.creditos"), 96, 48, 34)
-	var marca := Estilo.texto(
-		padre,
-		Copy.t("portada.marca") + "   ·   " + Copy.t("menu.episodio"),
-		98,
-		100,
-		15,
-		Estilo.TENUE,
-		Estilo.serif(500, 3)
-	)
-	marca.name = "LogoMadrugada"
+	Estilo.logotipo(padre, Copy.t("portada.marca"), 97, 93, 152)
+	Estilo.texto(padre, Copy.t("menu.episodio"), 261, 97, 17, Estilo.TENUE, Estilo.serif(420, 1, true))
 	var version := Copy.t("portada.version", {"version": ProjectSettings.get_setting("application/config/version")})
 	Estilo.texto(padre, version, 98, 124, 12, Estilo.TENUE, Estilo.LETRA)
 	var izq := [

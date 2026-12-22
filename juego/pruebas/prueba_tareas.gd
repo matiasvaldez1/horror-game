@@ -177,7 +177,7 @@ func listas_del_guion():
 	t.hecha.connect(func(id: String): avisadas.append(id))
 	await cuadros(3)
 	# 1. El papel de cierre está junto a la caja y se lee; cerrado, lo que se haga no tilda.
-	await mirar(Vector3(-1.1, .02, 3.3), t.LISTA_CIERRE)
+	await mirar(Vector3(-1.1, .02, 3.45), t.LISTA_CIERRE)
 	verificar(id_blanco() == "lista_cierre", "mirar la lista de cierre, vi " + id_blanco())
 	verificar(Copy.t("tareas.accion.leer_lista_cierre") in ayuda(), "ofrece leerla: " + ayuda())
 	tecla(KEY_E)
@@ -276,6 +276,15 @@ func listas_del_guion():
 		var hoy: String = Tramos.DIAS[dia]
 		verificar(j.desvio.dia == dia and j.ui.modo == "", "el %s deja a Nico con el control" % hoy)
 		avisadas.clear()
+		if dia == 0:
+			j.desvio.objetivo("cerrar")
+			verificar(t.faltan_cierre() == ["contar"], "el martes sólo pide contar la caja")
+			verificar(t._papel_cierre.text.count("□") == 1, "un renglón en el papel del martes")
+			await usar_desde(Vector3(-.16, .02, 3.72), "caja", hoy + ", contar la caja")
+			verificar(t.cierre_listo() and avisadas.count("cierre") == 1, "primer cierre completo")
+			continue
+		# Probar los cinco gestos con el baño abierto. La variante ya cerrada va al final.
+		u.trabar_bano(false)
 		t.abrir_cierre()
 		# El día puede haber sumado ya el suyo (el viernes, «Los mensajes.»).
 		verificar(
@@ -357,13 +366,13 @@ func listas_del_guion():
 		"con el baño cerrado, los tubos apagados y la llave en la mano"
 	)
 	verificar(t.cierre_extras.size() == 1 and igual(t.estado(), foto_cierre), "y el renglón extra")
-	# El baño que ya estaba con llave (miércoles): la lista lleva a Nico a probarlo, y probarlo lo tilda.
+	# El baño que ya estaba con llave (miércoles): no obliga a caminar hasta la puerta.
 	t.reiniciar()
 	u.trabar_bano(true)
 	t.abrir_cierre()
-	verificar(not t.cierre.bano, "el baño cerrado de antes no se tilda solo")
+	verificar(t.cierre.bano and t.cierre.llave, "el baño con llave y la llave colgada ya cuentan")
 	j.usar(e.puertas.bano.area)
-	verificar(t.cierre.bano and t.cierre.llave, "probar la puerta lo tilda, y la llave sigue en el gancho")
+	verificar(t.cierre.bano and t.cierre.llave, "probar la puerta mantiene ambas tildes")
 	t.reiniciar()
 	j.desvio.detener()
 
@@ -452,6 +461,10 @@ func ejecutar():
 	verificar(j.local.ticket.collision_layer == 2, "el vale impreso se puede leer")
 	j.usar(area("caja"))
 	verificar("cuenta del taller" in aviso(), "la caja recuerda la venta ya hecha")
+	j.local.venta(false, false)
+	j.usar(area("caja"))
+	verificar(aviso() == Copy.t("mundo.caja.sin_venta"), "la caja vacía no inventa una venta")
+	j.local.venta(true, false)
 	j.usar(area("auto"))
 	verificar(Copy.t("mundo.auto.renault_9_blanco") in aviso(), "descripción del Renault")
 	j.leidas = leidas_antes
@@ -684,8 +697,8 @@ func ejecutar():
 
 	# Reposición: levantar una sola caja y llenar cada sector de un clic o con E.
 	var lugares := {
-		"hueco_alfajores": Vector3(-2.146, .02, -.78),
-		"hueco_galletitas": Vector3(-2.146, .02, -.2),
+		"hueco_alfajores": Vector3(-1.766, .02, -.78),
+		"hueco_galletitas": Vector3(-1.766, .02, -.2),
 		"hueco_gaseosas": Vector3(-2.774, .02, -1.95)
 	}
 	verificar(o.lista.filter(func(b): return b.has_meta("reposicion")).size() == 1, "una sola caja de reposición")
@@ -777,14 +790,14 @@ func ejecutar():
 		"sin medir, la planilla manda a los medidores sin [E]: " + ayuda()
 	)
 	# Tanques: leer ambos medidores y anotarlos en el depósito.
-	await mirar(Vector3(6.3, .02, -5.2), t.BOCAS.boca_super)
+	await mirar(t.BOCAS.boca_super + Vector3(0, .02, 1.25), t.BOCAS.boca_super)
 	verificar(t.accion(o.mano, j.blanco) == "Medir el tanque", "ofrecer medir, vi " + id_blanco())
 	tecla(KEY_E)
 	await segundos(.2)
 	verificar(t.medidas.has("boca_super") and o.mano == null, "medir súper con las manos libres")
 	# Midiendo de verdad (sin acelerar): no se puede iniciar una segunda lectura.
 	j.ui.instantaneo = false
-	await mirar(Vector3(7.25, .02, -5.2), t.BOCAS.boca_gasoil)
+	await mirar(t.BOCAS.boca_gasoil + Vector3(0, .02, 1.25), t.BOCAS.boca_gasoil)
 	tecla(KEY_E)
 	verificar(t._medicion != null and o.mano == null, "medición sin ocupar la mano")
 	verificar(

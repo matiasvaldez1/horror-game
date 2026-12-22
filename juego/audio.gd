@@ -506,7 +506,7 @@ const TRAFICO := {"camion": [3.0, 5.0, 20.0, 0.0], "auto": [5.0, 3.0, 26.0, -1.0
 const CARRIL_ESTE := -21.2
 const CARRIL_OESTE := -24.8
 ## Superficies de afuera. Las bocas de los tanques son chapa; la ruta, asfalto con agua; las banquinas, ripio.
-const BOCAS := Rect2(5.7, -7.0, 2.2, 1.1)
+const Tareas = preload("res://tareas.gd")
 const PLAYON := Rect2(-18.0, -19.0, 36.0, 30.0)
 const RUTA := Vector2(-27.4, -18.6)
 const BANQUINAS := Vector2(-29.8, -16.4)
@@ -1318,7 +1318,7 @@ func habitacion(p: Vector3) -> String:
 	var q := Vector2(p.x, p.z)
 	if _bano.has_point(q):
 		return "bano"
-	if _deposito.has_point(q) or (p.x >= 5.0 and p.x < 8.55 and p.z > 0.0 and p.z < 5.0):
+	if _deposito.has_point(q) or (p.x >= 5.0 and p.x < 8.55 and p.z > .68 and p.z < 5.0):
 		return "deposito"
 	if absf(p.x) < 5.0 and p.z > -4.0 and p.z < 5.0:
 		return "shop"
@@ -1433,8 +1433,10 @@ func superficie(p: Vector3, adentro: bool) -> String:
 	if adentro:
 		return "piedra" if habitacion(p) == "gomeria" else "baldosa"
 	var q := Vector2(p.x, p.z)
-	if BOCAS.has_point(q):
-		return "chapa"
+	for id in Tareas.BOCAS:
+		var tapa: Vector3 = Tareas.BOCAS[id]
+		if q.distance_squared_to(Vector2(tapa.x, tapa.z)) <= Tareas.RADIO_BOCA * Tareas.RADIO_BOCA:
+			return "chapa"
 	# El arroyo (arroyo.gd): el agua a los tobillos suena a charco; las piedras para cruzar, a piedra.
 	if p.x < -50.0:
 		if Arroyo.en_agua(p):

@@ -18,8 +18,8 @@ const Copy = preload("res://copy.gd")
 const Dia = preload("res://dia_martes.gd")
 const Entrada = preload("res://desvio_entrada.gd")
 const DiasDev = preload("res://medicion/dias_dev.gd")
-## Lo que tiene que durar el camino directo, en minutos de juego.
-const MINUTOS := Vector2(18.0, 20.0)
+## El primer turno de un solo cliente, en minutos de juego, con el prólogo y ambas llamadas.
+const MINUTOS := Vector2(3.0, 7.0)
 const CELDA := .5
 ## Dónde se busca camino: la estación con su playón y el fondo del depósito.
 const ZONA := Rect2(-22, -24, 46, 40)
@@ -30,20 +30,8 @@ const ZONA := Rect2(-22, -24, 46, 40)
 ##   resultado para ver qué pasó después de usarlo
 ##   objetivo  para leer el objetivo nuevo y decidir a dónde ir
 ##   giro      para darse vuelta y encarar cada tramo del camino (el recorrido gira de golpe)
-##   papel     para leer una lista
-##   mensajes  con el Nokio abierto la primera vez, leyendo lo que entró
 const PAUSAS := {
-	"humano":
-	{
-		"leer": 1.6,
-		"opcion": 1.3,
-		"ubicar": 1.5,
-		"resultado": .8,
-		"objetivo": 2.5,
-		"giro": .8,
-		"papel": 8.0,
-		"mensajes": 40.0
-	},
+	"humano": {"leer": 1.6, "opcion": 1.3, "ubicar": 1.5, "resultado": .8, "objetivo": 2.5, "giro": .8},
 	"experto":
 	{
 		"leer": .4,
@@ -52,27 +40,11 @@ const PAUSAS := {
 		"resultado": .4,
 		"objetivo": 0.0,
 		"giro": 0.0,
-		"papel": 2.0,
-		"mensajes": 2.0
 	},
 }
 ## El nodo de diálogo de cada clave, cuando no es la clave sin su prefijo.
-const NODOS := {
-	"martes.irma_resp_cortamos": "irma_resp",
-	"martes.mate_resp_tajamar": "mate_resp",
-	"martes.mate_resp_monte": "mate_resp",
-	"martes.mama_resp_medias": "mama_medias",
-}
-## Lo que se puede decir más de una vez.
-const REPETIBLES := ["mate_sergio", "mate_resp"]
-## La captura que se saca con cada línea en pantalla, ya escrita entera.
-const FOTOS := {
-	"irma_reconoce": "irma_pregunta",
-	"sergio_mochila": "armario_mochila",
-	"sergio_padre": "sergio_padre",
-	"camionero_pide": "camionero_pide",
-	"mama_pregunta": "mama_pregunta",
-}
+const NODOS := {"martes.mama_resp_medias": "mama_medias"}
+const FOTOS := {"sergio_inicio": "sergio_inicio", "anibal_saluda": "pedido", "mama_pregunta": "mama_pregunta"}
 var j
 var d
 var dia
@@ -480,7 +452,7 @@ func atender_todo():
 ## la línea ya se había dicho, sigue.
 func contestar(clave: String, tope := 25.0) -> bool:
 	var nodo: String = NODOS.get(clave, clave.trim_prefix("martes."))
-	if not en_dialogo() and nodo in atendidos and not nodo in REPETIBLES:
+	if not en_dialogo() and nodo in atendidos:
 		return true
 	var fin_espera := t_juego + tope
 	while t_juego < fin_espera:
@@ -491,14 +463,10 @@ func contestar(clave: String, tope := 25.0) -> bool:
 				return true
 		else:
 			await paso()
-	if nodo in atendidos and not nodo in REPETIBLES:
+	if nodo in atendidos:
 		return true
 	falla("no se dijo «%s»" % clave)
 	return false
-
-
-func con_sergio():
-	await caminar(Vector3(-.2, 0, -.9))
 
 
 # --- El recorrido ------------------------------------------------------------
@@ -537,10 +505,10 @@ func ejecutar():
 	t_juego = 0.0
 	print("RECORRIDO MARTES | velocidad x%.0f  salida %s" % [velocidad, salida])
 	var etapas := [
-		["mar_surtidor", [apertura, llegada, armario, surtidor]],
-		["mar_caja", [caja, parabrisas, numero]],
-		["mar_tormenta", [tormenta, mate]],
-		["mar_ventanilla", [ventanilla, madre]],
+		["mar_surtidor", [apertura, llegada, surtidor]],
+		["mar_caja", [caja]],
+		["mar_tormenta", [despedida]],
+		["mar_ventanilla", [madre]],
 		["mar_fijo", [fijo, cierre]],
 	]
 	var corre := desde == ""
@@ -570,7 +538,9 @@ func apertura():
 		falla("no entró el plano de la casa")
 	await esperar(Entrada.TEXTO_CAMA + 1.5)
 	await captura("casa_cama")
-	await esperar(Entrada.MANO + 1.6 - Entrada.TEXTO_CAMA - 1.5)
+	await esperar(Entrada.MESA + 1.0 - Entrada.TEXTO_CAMA - 1.5)
+	await captura("casa_telefono")
+	await esperar(Entrada.SILLA + 1.6 - Entrada.MESA - 1.0)
 	await captura("casa_mochila")
 	if not await hasta(func(): return j.ui.modo == "", 15.0):
 		falla("el plano no devolvió el control")
@@ -580,295 +550,44 @@ func apertura():
 
 
 func llegada():
-	# Da la vuelta por el costado del baño hasta la vereda: doña Irma viene a buscar al perro.
 	await caminar(Vector3(12.8, 0, 4.0))
 	await caminar(Vector3(12.8, 0, -5.4))
 	await caminar(Vector3(4.0, 0, -5.8))
-	mirar(j.gente.cabeza_global(Dia.IRMA))
-	await captura("irma_viene")
-	await caminar(Dia.IRMA_CAMINO[1] + Vector3(1.8, 0, .3))
-	if libre():
-		mirar(j.gente.cabeza_global(Dia.IRMA))
-	await contestar("martes.irma_reconoce", 30.0)
-	await contestar("martes.irma_resp_cortamos")
-	mirar(j.perro.cabeza.global_position)
-	await captura("chiquito_pegado")
 	await abrir_puerta("frente")
-	await caminar(Vector3(0, 0, -3.0))
-	await contestar("martes.sergio_perro")
-	await contestar("martes.sergio_armario")
+	await caminar(Vector3(0, 0, -1.0), .65)
+	await contestar("martes.sergio_inicio")
 	anotar("fin de la llegada")
 
 
-func armario():
-	await caminar(Vector3(4.2, 0, 3.4))
-	await caminar(Vector3(6.6, 0, 3.0))
-	await usar("armario_nico")
-	if j.cosas_nico.mochila_lugar() != "armario":
-		falla("la mochila no quedó en el armario")
-	await contestar("martes.sergio_mochila")
-	anotar("mochila guardada")
-
-
 func surtidor():
-	await con_sergio()
-	await contestar("martes.sergio_surtidor")
 	await abrir_puerta("frente")
-	await hasta(func(): return dia._hay(Dia.ANIBAL), 60.0)
 	await caminar(Vector3(3.3, 0, -8.2))
-	await contestar("martes.anibal_saluda")
+	await contestar("martes.anibal_saluda", 55.0)
 	await usar("surtidor2")
-	await usar("surtidor2")
-	if dia._pico != "cargando":
-		falla("el gatillo no quedó apretado: " + dia._pico)
-	await esperar(5.0)
+	await esperar(2.0)
 	await captura("surtidor_cargando")
-	await hasta(func(): return dia._pesos >= Dia.CARGA - .12, 20.0)
-	await tocar(j.nico.acciones.usar)
-	anotar("soltó en $ %.2f" % dia._pesos)
-	if dia._pico == "cargando":
-		atajo("el gatillo no se soltó con la tecla")
-		dia._soltar_gatillo()
-	await esperar(pausa.resultado)
-	await usar("surtidor2")
-	if d.fase != "mar_caja":
-		falla("no pasó a la caja después de colgar")
+	if not await hasta(func(): return d.fase == "mar_caja", 8.0):
+		falla("no pasó a la caja después de cargar")
 
 
 func caja():
-	var m = j.mostrador
-	if j.objetos.mano != m.billete:
-		anotar("el billete quedó en la bandeja: lo va a buscar")
-		await caminar(Vector3(1.44, 0, -2.6))
-		await usar_cosa(m.billete, "billete")
-	await esperar(1.0)
+	await abrir_puerta("frente")
+	await caminar(Vector3(0, 0, -2.0))
+	await caminar(Vector3(-.16, 0, 3.72))
+	if not await hasta(func(): return j.mostrador.pago_en_caja, 15.0):
+		falla("Aníbal no llegó al mostrador")
+	mirar(j.mostrador.billete.global_position + Vector3(.35, .24, 0))
+	await esperar(.5)
 	await captura("anibal_paga")
-	await abrir_puerta("frente")
-	await caminar(Vector3(0, 0, -3.0))
-	await caminar(Vector3(-.16, 0, 3.72))
-	await contestar("martes.sergio_caja")
 	await usar("caja")
-	await esperar(1.6)
-	await usar("cajon")
-	await esperar(.8)
-	await usar("cajon")
-	if not m.guardado:
-		falla("el billete no quedó en el cajón")
-	await hasta(func(): return d.paso == "vuelto", 5.0)
-	await usar("cajon")
-	if j.objetos.mano != m.cambio:
-		falla("no sacó el vuelto")
-	await contestar("martes.sergio_padre")
-	await abrir_puerta("frente")
-	await caminar(Vector3(3.4, 0, -7.6))
-	await usar(Dia.ANIBAL, 2.2)
-	if not await hasta(func(): return d.paso == "parabrisas", 5.0):
-		falla("el vuelto no llegó a Aníbal")
-	anotar("vuelto dado")
+	if not await hasta(func(): return d.paso == "sergio_se_va", 6.0):
+		falla("no terminó el cobro")
 
 
-func parabrisas():
-	if not await hasta(func(): return dia._hecho.has("pide"), 90.0):
-		falla("no llegó don Oscar")
-		return
-	await esperar(1.5)
-	mirar(j.gente.cabeza_global(Dia.OSCAR))
-	await captura("oscar_vidrio")
-	await usar("desvio_secador", 1.9)
-	for i in 3:
-		var z = zona("desvio_vidrio_%d" % i)
-		if z != null:
-			await usar_cosa(z, "vidrio %d" % i, 2.6)
-			await esperar(1.3)
-	if not await hasta(func(): return d.paso == "numero", 8.0):
-		atajo("el vidrio no terminó con la tecla: se espera a que Sergio lo deje para otro día")
-		await hasta(func(): return d.paso == "numero", Dia.TOPES.parabrisas[1])
-	anotar("parabrisas")
-
-
-func numero():
-	await abrir_puerta("frente")
-	await caminar(Vector3(0, 0, -3.0))
-	await con_sergio()
-	await contestar("martes.sergio_celular")
-	# La tecla del celular: la pantalla negra y un solo prompt.
-	await tocar(j.nico.acciones.celular)
-	await esperar(1.2)
-	await captura("nokio_apagado")
-	await tocar(j.nico.acciones.usar)
-	if not await hasta(func(): return j.celular.prendido(), 4.0):
-		atajo("el Nokio no prendió con la tecla")
-		j.celular.prender()
-	await hasta(func(): return d.datos.get("sms_espera", []).is_empty(), 15.0)
-	await esperar(.6)
-	await captura("nokio_mensajes")
-	# Lee lo que entró: el aparato queda abierto ese rato. El recorrido no navega la bandeja con las teclas:
-	# los cinco quedan leídos por el modelo (los de Cami no se abren).
-	await esperar(pausa.mensajes)
-	for id in d.bandeja.visibles():
-		if d.bandeja.estado(id) == "nuevo":
-			d.bandeja.marcar(id, "leido")
-	atajo("los cinco mensajes se marcan leídos por el sistema: el recorrido no navega la bandeja")
-	if j.lectura != "":
-		await tocar(j.nico.acciones.celular)
-	if j.lectura != "":
-		j.cerrar()
-	await contestar("martes.sergio_celular_suena")
-	if not await hasta(func(): return d.fase == "mar_tormenta", Dia.NOKIO_RESPIRO + 8.0):
-		falla("no entró la tormenta")
-
-
-func tormenta():
-	await esperar(3.0)
-	mirar(j.tele.global_position)
-	await captura("tele_pronostico")
-	await usar("lista")
-	await esperar(1.0)
-	await captura("lista_tormenta")
-	await esperar(pausa.papel)
-	if j.lectura != "":
-		await tocar(j.nico.acciones.usar)
-	if j.lectura != "":
-		j.cerrar()
-	# El cartel caballete, de la vereda para adentro.
-	await abrir_puerta("frente")
-	await usar("caballete", 1.9)
-	if not j.tareas.tormenta.cartel:
-		atajo("el cartel no entró con la tecla")
-		j.tareas.resolver("cartel")
-	# El balde, bajo la gotera del baño.
-	var balde: RigidBody3D = j.tareas._objeto("balde")
-	await usar_cosa(balde, "balde", 1.7)
-	if j.objetos.mano != balde:
-		atajo("no agarró el balde con la tecla")
-		j.objetos.agarrar(balde)
-	await abrir_puerta("frente")
-	await caminar(Vector3(8.0, 0, -5.4))
-	await caminar(Vector3(10.6, 0, -.2))
-	await abrir_puerta("bano")
-	await usar("gotera", 1.9)
-	if not j.tareas.tormenta.balde:
-		atajo("el balde no quedó bajo la gotera con la tecla")
-		j.tareas.resolver("balde")
-	await captura("balde_gotera")
-	await caminar(Vector3(10.6, 0, -.2))
-	if j.edificio.puertas.bano.abierta:
-		await usar_cosa(j.edificio.puertas.bano.area, "puerta del baño", 1.9)
-		await esperar(.8)
-	# La lona de la leña, atrás del depósito: desde ahí se ven la tranquerita y la casilla.
-	await caminar(Vector3(12.8, 0, 1.0))
-	await caminar(Vector3(12.8, 0, 6.6))
-	await caminar(Vector3(8.6, 0, 7.4))
-	mirar(Vector3(6.2, 1.0, 11.0))
-	await captura("fondo_tranquerita")
-	await usar("lona", 2.0)
-	if not j.tareas.tormenta.lona:
-		atajo("la lona no se ató con la tecla")
-		j.tareas.resolver("lona")
-	if not await hasta(func(): return d.paso == "parpadeo", 4.0):
-		falla("la lista de la tormenta no cerró")
-	await esperar(2.2)
-	await captura("rayo")
-	# Vuelve por la puerta de servicio.
-	await abrir_puerta("servicio")
-	await caminar(Vector3(6.8, 0, 2.8))
-	await caminar(Vector3(4.2, 0, 3.4))
-	await con_sergio()
-	await contestar("martes.sergio_luz")
-	await contestar("martes.sergio_se_queda")
-	if not await hasta(func(): return d.paso == "mate", 4.0):
-		falla("no entró el mate")
-
-
-func mate():
-	await usar("anafe", 1.8)
-	if not j.mate.anafe:
-		atajo("el anafe no prendió con la tecla")
-		j.mate.anafe = true
-	await captura("pava")
-	# Mientras calienta, la charla con Sergio.
-	for tema in ["martes.mate_resp_tajamar", "martes.mate_resp_monte"]:
-		await usar("sergio", 2.6)
-		await contestar("martes.mate_sergio", 5.0)
-		await contestar(tema, 5.0)
-	await captura("mate_sergio")
-	if not await hasta(func(): return d.fase == "mar_ventanilla", Dia.MATE_PAVA + 20.0):
-		falla("no entró la ventanilla")
-
-
-## Saca un producto de su lugar mirándolo y lo deja en la bandeja de la ventanilla.
-func llevar_a_la_bandeja(marca: String) -> bool:
-	var m = j.mostrador
-	for i in j.local.lugares.size():
-		var l: Dictionary = j.local.lugares[i]
-		if l.marca != marca or not l.lleno:
-			continue
-		var z = zona(str(l.zona))
-		if z == null:
-			continue
-		if m.es_heladera(str(l.zona)) and not m.abierta(m.heladera_de(str(l.zona))):
-			await usar_cosa(z, "heladera", 1.9)
-			await esperar(.6)
-		await caminar(l.pos, 2.2)
-		mirar(l.pos)
-		for k in 5:
-			await paso()
-		if m.apuntado(str(l.zona)) == i and j.blanco == z:
-			await tocar(j.nico.acciones.usar)
-		if j.objetos.mano == null:
-			atajo("no sacó «%s» mirándolo: lo saca el sistema" % marca)
-			m.sacar(i)
-		await esperar(pausa.resultado)
-		await usar("bandeja", 1.8)
-		if j.objetos.mano != null:
-			atajo("«%s» no quedó en la bandeja con la tecla" % marca)
-			m.dejar(j.objetos.mano)
-		await esperar(.4)
-		return true
-	falla("no hay «%s» en el shop" % marca)
-	return false
-
-
-func ventanilla():
-	var m = j.mostrador
-	await esperar(3.5)
-	await caminar(Vector3(1.44, 0, -2.3))
-	# Sergio explica y el camionero pide, en el orden en que lleguen.
-	var fin_espera := t_juego + 110.0
-	while t_juego < fin_espera and not (dia._pedido == "busca" and dia._ya("sergio_ventanilla") and libre()):
-		if not libre():
-			await atender_todo()
-		elif j.nico.position.distance_to(Vector3(1.44, 0, -2.3)) > .9:
-			await caminar(Vector3(1.44, 0, -2.3))
-		else:
-			await paso()
-	if dia._pedido != "busca":
-		falla("el camionero no llegó a pedir (visita %s, pedido %s)" % [d.elenco.estado, dia._pedido])
-	for marca in Dia.PEDIDO:
-		await llevar_a_la_bandeja(marca)
-	if not await hasta(func(): return dia._pedido == "cobrar", 8.0):
-		falla("el camionero no se llevó el pedido")
-	await captura("camionero_paga")
-	await usar_cosa(m.billete, "plata", 1.7)
-	if j.objetos.mano != m.billete:
-		atajo("no agarró la plata con la tecla")
-		j.objetos.agarrar(m.billete)
-	await caminar(Vector3(-.16, 0, 3.72))
-	await usar("caja")
-	await esperar(1.6)
-	await usar("cajon")
-	await esperar(.8)
-	if not m.guardado and d.paso == "bandeja":
-		await usar("cajon")
-	if not await hasta(func(): return d.paso == "sergio_se_va", 5.0):
-		falla("la venta del camionero no cerró")
-	await caminar(Vector3(1.6, 0, -1.4))
+func despedida():
 	await contestar("martes.sergio_fijo")
-	await esperar(2.5)
-	mirar(j.gente.cabeza_global("sergio"))
-	await captura("sergio_se_va")
-	if not await hasta(func(): return d.paso == "madre", 40.0):
-		falla("Sergio no terminó de irse")
+	if not await hasta(func(): return d.paso == "madre", 30.0):
+		falla("Sergio no salió")
 
 
 func madre():
@@ -913,67 +632,10 @@ func fijo():
 
 func cierre():
 	var t = j.tareas
-	await usar("lista_cierre")
-	await esperar(1.0)
-	await captura("lista_cierre")
-	await esperar(pausa.papel)
-	if j.lectura != "":
-		await tocar(j.nico.acciones.usar)
-	if j.lectura != "":
-		j.cerrar()
 	await usar("caja")
-	if not t.cierre.contar:
-		atajo("la caja no se contó con la tecla")
-		t.resolver("contar")
-	await usar("gancho", 1.9)
-	# El baño con llave: por la puerta de servicio y de vuelta.
-	await caminar(Vector3(4.2, 0, 3.4))
-	await caminar(Vector3(6.8, 0, 2.8))
-	await abrir_puerta("servicio")
-	await caminar(Vector3(10.6, 0, 1.6))
-	if j.edificio.puertas.bano.abierta:
-		await usar_cosa(j.edificio.puertas.bano.area, "puerta del baño", 1.9)
-		await esperar(.8)
-	await usar("bano_llave", 2.0)
-	if not t.cierre.bano:
-		atajo("el baño no quedó con llave con la tecla")
-		t.resolver("bano")
-	await caminar(Vector3(9.6, 0, 2.7))
-	await caminar(Vector3(7.4, 0, 2.7))
-	if j.edificio.puertas.servicio.abierta:
-		await usar_cosa(j.edificio.puertas.servicio.area, "puerta de servicio", 1.9, true)
-		await esperar(.8)
-	var pasador = zona("servicio_pasador")
-	if pasador:
-		await usar_cosa(pasador, "servicio_pasador", 1.9, true)
-	if not t.cierre.candado:
-		atajo("el candado no quedó puesto con la tecla")
-		t.resolver("candado")
-	await captura("candado")
-	await abrir_puerta("deposito")
-	await caminar(Vector3(4.2, 0, 3.4))
-	await usar("gancho", 1.9)
-	if not t.cierre.llave:
-		atajo("la llave no volvió al gancho con la tecla")
-		t.resolver("llave")
-	await usar("ut_luz_shop", 1.9)
-	if not t.cierre.tubos:
-		atajo("los tubos no se apagaron con la tecla")
-		t.resolver("tubos")
+	await esperar(1.0)
 	if not t.cierre_listo():
-		falla("la lista de cierre no quedó completa: %s" % [t.faltan_cierre()])
-	# La mochila, y por el frente hasta el auto.
-	await caminar(Vector3(4.2, 0, 3.4))
-	await caminar(Vector3(6.6, 0, 3.0))
-	if not j.local.armarios[2].abierto:
-		await usar("armario_nico")
-		await esperar(.6)
-	await usar("mochila", 1.7)
-	await esperar(.4)
-	if j.cosas_nico.mochila_lugar() != "hombro":
-		falla("la mochila no quedó al hombro")
-	await captura("mochila_al_hombro")
-	await caminar(Vector3(4.2, 0, 3.4))
+		falla("la caja no se contó con la tecla")
 	await caminar(Vector3(0, 0, -3.0))
 	await abrir_puerta("frente")
 	await caminar(Vector3(4.0, 0, -5.8))

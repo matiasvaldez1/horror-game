@@ -603,7 +603,7 @@ func _seguir_camion(dt: float, ronda: bool):
 			j.playa.carga(minf(_carga, .999), true)
 			if _carga >= 1.0:
 				j.playa.carga(1.0)
-				j.sonido.play_fx("surtidor", j.playa.POS_DOS + Vector3.UP)
+				j.sonido.play_fx("clic", j.playa.POS_DOS + Vector3.UP)
 				_sub = "se_va"
 				_t = 0.0
 				_decir(CAMION, Copy.t("viernes.camionero_paga"), 3.0)
@@ -693,8 +693,6 @@ func _siseo():
 	_tajear(true)
 	_sub = "julian" if _julian and not _yendo else "fue"
 	_t = 0.0
-	j.hud.aviso("")
-	j.hud.aviso(pista(), 5.0)
 
 
 func _tajear(sonar: bool):
@@ -756,8 +754,7 @@ func _seguir_volante():
 			# Al pasar cerca, por afuera, lo ve: recién ahí la pantalla lo nombra.
 			if not j.adentro and _metros(papel) < 9.0:
 				_sub = "cerca"
-				j.hud.aviso("")
-				j.hud.aviso(pista(), 5.0)
+
 		"leido":
 			# Lo dejó pegado: el paso sigue cuando se aleja.
 			if _metros(papel) > 5.0:
@@ -937,7 +934,6 @@ func _mochila():
 
 func _limpiar_aviso():
 	j.hud.aviso("")
-	j.hud.aviso(pista(), 4.0)
 
 
 ## El auto no sirve: sale caminando. Con la mochila al hombro, al dejar el playón el día funde.
@@ -965,15 +961,15 @@ func pista() -> String:
 		"sergio":
 			return Copy.t("viernes.objetivo.sergio")
 		"sms":
-			return Copy.t("viernes.objetivo.sms")
+			return Copy.t("viernes.objetivo.turno") if _sub == "leido" else Copy.t("viernes.objetivo.sms")
 		"irma":
 			return Copy.t("viernes.objetivo.irma") if _sub != "se_va" else Copy.t("viernes.objetivo.turno")
 		"sergio_se_va":
 			return Copy.t("viernes.objetivo.sergio_se_va")
 		"camionero":
-			return (
-				Copy.t("viernes.objetivo.camionero") if _sub in ["pide", "carga"] else Copy.t("viernes.objetivo.turno")
-			)
+			if _sub == "carga":
+				return Copy.t("martes.obj.cargando")
+			return Copy.t("viernes.objetivo.camionero") if _sub == "pide" else Copy.t("viernes.objetivo.turno")
 		"sobre":
 			return Copy.t("viernes.objetivo.sobre")
 		"cubiertas":
@@ -981,14 +977,16 @@ func pista() -> String:
 				return Copy.t("viernes.objetivo.turno")
 			return Copy.t("viernes.objetivo.cubiertas") if _sub == "julian" else Copy.t("viernes.objetivo.auto")
 		"volante":
-			return Copy.t("viernes.objetivo.volver") if _sub == "" else Copy.t("viernes.objetivo.volante")
+			return Copy.t("viernes.objetivo.volver") if _sub in ["", "leido"] else Copy.t("viernes.objetivo.volante")
 		"surtidor":
 			return Copy.t("viernes.objetivo.caja")
 		"lista":
-			return Copy.t("viernes.objetivo.lista")
+			return j.tareas.siguiente_cierre(Copy.t("viernes.objetivo.lista"), true)
 		"nokio", "hilo", "casilla":
 			return Copy.t("viernes.objetivo.mensajes")
 		"cerrar":
+			if j.cosas_nico.mochila_lugar() == "hombro":
+				return Copy.t("viernes.objetivo.a_pie")
 			return Copy.t("viernes.objetivo.cerrar")
 	return ""
 
@@ -1002,7 +1000,7 @@ func indicacion() -> String:
 		"irma":
 			return Copy.t("viernes.objetivo.irma_detalle") if _sub != "se_va" else pista()
 		"camionero":
-			return Copy.t("viernes.objetivo.camionero_detalle") if _sub in ["pide", "carga"] else pista()
+			return Copy.t("viernes.objetivo.camionero_detalle") if _sub == "pide" else pista()
 		"sobre":
 			return Copy.t("viernes.objetivo.sobre_detalle")
 		"cubiertas":
@@ -1016,7 +1014,7 @@ func indicacion() -> String:
 		"surtidor":
 			return Copy.t("viernes.objetivo.caja_detalle")
 		"lista":
-			return Copy.t("viernes.objetivo.lista_detalle")
+			return j.tareas.siguiente_cierre(Copy.t("viernes.objetivo.lista_detalle"))
 		"nokio", "hilo", "casilla":
 			return Copy.t("viernes.objetivo.mensajes_detalle")
 		"cerrar":
@@ -1047,7 +1045,7 @@ func texto(id: String) -> String:
 				return Copy.t("accion.hablar")
 		CAMION:
 			if d.paso == "camionero" and _sub == "pide":
-				return Copy.t("accion.hablar")
+				return Copy.t("viernes.prompt_cargar")
 	return ""
 
 
@@ -1069,19 +1067,15 @@ func accion(id: String) -> bool:
 			else:
 				_leer_volante()
 			return true
-		"surtidor2":
-			if d.paso == "camionero" and _sub == "pide":
-				_cargar()
+		"surtidor2", CAMION:
+			if d.paso == "camionero":
+				if _sub == "pide":
+					_cargar()
 				return true
 		IRMA:
 			if d.paso == "irma":
 				if _sub in ["viene", "espera"]:
 					_irma_habla()
-				return true
-		CAMION:
-			if d.paso == "camionero":
-				if _sub == "pide":
-					_decir(CAMION, Copy.t("viernes.camionero_pide"), 3.5)
 				return true
 	return false
 

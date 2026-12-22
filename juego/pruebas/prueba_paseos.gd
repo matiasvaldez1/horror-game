@@ -129,6 +129,9 @@ func tramo_en_el_mirador(tramo: String) -> String:
 		t += PASO
 		var texto := aviso()
 		var nueva: bool = texto != "" and (texto != visto or j.hud.tiempo > visto_t + .5)
+		if j.hud.objetivo.visible and j.hud.objetivo.text != "":
+			pistas[j.hud.objetivo.text] = true
+			nueva = true
 		if d.habladas != habladas:
 			nueva = true
 		habladas = d.habladas
@@ -141,7 +144,7 @@ func tramo_en_el_mirador(tramo: String) -> String:
 		pasos[d.paso] = true
 		if d.llamadas.sonando_en() == "fijo":
 			sono_fijo = true
-			if texto == Copy.t("martes.obj.suena_fijo"):
+			if j.hud.objetivo.text == Copy.t("martes.obj.suena_fijo") and texto != j.hud.objetivo.text:
 				anuncio_fijo = true
 		if d.llamadas.estado("fijo_martes") == "perdida":
 			perdida = true
@@ -196,6 +199,22 @@ func probar():
 	if p == null:
 		quit(1)
 		return
+
+	# Desde las dos orillas de la curva la flecha debe señalar el camino que vuelve al portillo.
+	var caras := 0
+	for cartel in p.find_children("*", "Label3D", true, false):
+		if cartel.text != Copy.t("paseos.cartel.estacion"):
+			continue
+		var hacia: Vector3 = cartel.global_basis.x
+		if cartel.global_basis.z.z < 0:
+			hacia = -hacia
+		var siguiente := Vector2(Relieve.VUELTA[1].x, Relieve.VUELTA[1].y)
+		ver(
+			Vector2(hacia.x, hacia.z).dot(Paseos.POSTE_VUELTA.direction_to(siguiente)) > .99,
+			"la flecha sigue la vuelta"
+		)
+		caras += 1
+	ver(caras == 2, "la vuelta se lee desde la playita y desde la vega")
 
 	# 1. Lo que se puso: nada corta una visual ni cae donde no debe, y todo queda lejos del auto gris.
 	ver(p.vedadas.is_empty(), "nada quedó afuera por cortar una visual: %s" % [p.vedadas])

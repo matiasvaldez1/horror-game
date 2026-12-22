@@ -93,11 +93,11 @@ func build(juego):
 	_azar.seed = 2006
 	# Mostrador: caja en -0,51 y radio en -2,47. El monitor está en la pared y el café en su estación.
 	var m := 1.014
-	nuevo("birome", "birome", Vector3(-2.02, m, 2.42), "birome", Vector3(.012, .012, .145), "#1d3b9a", .012, "plastico")
+	nuevo("birome", "birome", Vector3(-2.02, m, 2.72), "birome", Vector3(.012, .012, .145), "#1d3b9a", .012, "plastico")
 	nuevo(
 		"cuaderno",
 		Copy.t("objeto.cuaderno_turnos"),
-		Vector3(-1.98, m, 1.93),
+		Vector3(-1.98, m, 2.23),
 		"caja",
 		Vector3(.21, .016, .29),
 		"#2f5a3b",
@@ -107,7 +107,7 @@ func build(juego):
 	nuevo(
 		"calculadora",
 		"calculadora",
-		Vector3(-1.58, m, 2.38),
+		Vector3(-1.76, m, 2.68),
 		"caja",
 		Vector3(.09, .02, .145),
 		"#2a2a2c",
@@ -115,16 +115,16 @@ func build(juego):
 		"plastico"
 	)
 	nuevo(
-		"encendedor", "encendedor", Vector3(.09, m, 1.86), "caja", Vector3(.024, .08, .012), "#c5281c", .02, "plastico"
+		"encendedor", "encendedor", Vector3(.09, m, 2.16), "caja", Vector3(.024, .08, .012), "#c5281c", .02, "plastico"
 	)
 	nuevo(
-		"encendedor2", "encendedor", Vector3(.14, m, 1.92), "caja", Vector3(.024, .08, .012), "#2e7fbd", .02, "plastico"
+		"encendedor2", "encendedor", Vector3(.14, m, 2.22), "caja", Vector3(.024, .08, .012), "#2e7fbd", .02, "plastico"
 	)
 	_impreso(
 		nuevo(
 			"atado",
 			g.marca("marlbro").nombre,
-			Vector3(1.38, m, 1.72),
+			Vector3(1.38, m, 2.02),
 			"caja",
 			Vector3(.056, .088, .023),
 			"#e7e1d0",
@@ -217,11 +217,11 @@ func build(juego):
 		),
 		"elaion"
 	)
-	nuevo("balde", "balde", Vector3(5.52, 0, 1.12), "balde", Vector3(.14, .26, .14), "#2c66b1", .6, "plastico")
+	nuevo("balde", "balde", Vector3(5.55, 0, 1.39), "balde", Vector3(.14, .26, .14), "#2c66b1", .6, "plastico")
 	nuevo(
 		"cajon",
 		Copy.t("objeto.cajon_envases"),
-		Vector3(6.55, 0, 1.1),
+		Vector3(6.32, .91, 1.03),
 		"caja",
 		Vector3(.42, .27, .32),
 		"#a52a1d",
@@ -231,14 +231,14 @@ func build(juego):
 	nuevo(
 		"rollo",
 		Copy.t("objeto.rollo_papel"),
-		Vector3(7.7, 0, 1.05),
+		Vector3(7.7, .91, 1.03),
 		"rollo",
 		Vector3(.055, .11, .055),
 		"#ece7d9",
 		.1,
 		"carton"
 	)
-	nuevo("escoba", "escoba", Vector3(8.05, .03, 1.6), "escoba", Vector3(.03, 1.2, .03), "#9b6b3b", .8, "madera")
+	nuevo("escoba", "escoba", Vector3(8.15, .03, 1.12), "escoba", Vector3(.03, 1.2, .03), "#9b6b3b", .8, "madera")
 	for i in 3:
 		nuevo(
 			"envase" + str(i),

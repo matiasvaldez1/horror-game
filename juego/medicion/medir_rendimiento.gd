@@ -135,6 +135,11 @@ func _arg(nombre: String, defecto: String) -> String:
 	return args[i + 1] if i >= 0 and i + 1 < args.size() else defecto
 
 
+## force_draw(false) dibuja sin presentar. En ese modo sólo avanza frame_post_draw.
+func _dibujados() -> int:
+	return Engine.get_frames_drawn() if RenderingServer.render_loop_enabled else dibujados_gpu
+
+
 func cuadros(n: int):
 	for i in n:
 		await process_frame
@@ -186,7 +191,7 @@ func medir(nombre: String):
 	var antes := Time.get_ticks_usec()
 	var fin := antes + int(segundos * 1e6)
 	var n := 0
-	var dibujados := Engine.get_frames_drawn() if RenderingServer.render_loop_enabled else dibujados_gpu
+	var dibujados := _dibujados()
 	var nodos_antes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 	var peor_ms := 0.0
 	var peor_nota := ""
@@ -227,7 +232,7 @@ func medir(nombre: String):
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(_vista_rid)
 	# Con la ventana tapada o minimizada el motor sigue procesando pero no dibuja, y los monitores de
 	# render repiten las cifras del último cuadro: esa vista no se compara con el presupuesto.
-	dibujados = (Engine.get_frames_drawn() if RenderingServer.render_loop_enabled else dibujados_gpu) - dibujados
+	dibujados = _dibujados() - dibujados
 	var orden := tiempos.duplicate()
 	orden.sort()
 	var suma := 0.0
@@ -426,7 +431,7 @@ func ejecutar():
 	j.hud.hide()
 	camara(Vector3(.3, 1.7, -5.6), Vector3(2.0, 1.0, -12))
 	await cronometrar("relámpago cerca", func(): j.clima.relampago(true))
-	camara(Vector3(-1.1, 1.7, 3.72), Vector3(-1.51, 1.36, 2.24))
+	camara(Vector3(-1.1, 1.7, 3.72), Vector3(-1.51, 1.36, 2.54))
 	await medir("monitor")
 	await vistas_de_la_campana()
 	print("  audio: %d reproductores, %d sonando al final" % [_reproductores(), _sonando()])
@@ -557,7 +562,7 @@ func etapas():
 		var hubo_carga := _carga_dia()
 		_luces_del_mundo = root.find_children("*", "Light3D", true, false)
 		var nodos_etapa := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
-		var dibujados := Engine.get_frames_drawn()
+		var dibujados := _dibujados()
 		_proceso = antes
 		var carga := llamada if hubo_carga else 0.0
 		var placa := carga
@@ -599,10 +604,8 @@ func etapas():
 		if j.vista.get_camera_3d() != j.nico.cam and j.ui.modo != "plano":
 			sin_dibujar.append("etapa %s: no dibuja la cámara de Nico" % id)
 		# Una ventana tapada o sin foco deja de dibujar y los cuadros salen iguales y vacíos: no vale.
-		if Engine.get_frames_drawn() - dibujados < 10:
-			sin_dibujar.append(
-				"etapa %s: la ventana no dibujó (%d cuadros)" % [id, Engine.get_frames_drawn() - dibujados]
-			)
+		if _dibujados() - dibujados < 10:
+			sin_dibujar.append("etapa %s: la ventana no dibujó (%d cuadros)" % [id, _dibujados() - dibujados])
 		print(
 			(
 				"  etapa %-28s llamada %6.1f ms   peor cuadro %6.1f ms   dibujos %4d%s"
@@ -635,8 +638,8 @@ func etapas():
 
 
 ## El cambio de día como en una partida, desde el último tramo del día anterior: el director rearma la
-## estación con la placa puesta y cercanía recorre detrás los ánimos de luz propios del día (hoy, los del
-## apagón del sábado). Cuenta lo que el juego queda congelado (la llamada y cada cuadro de más de
+## estación con la placa puesta y cercanía recorre detrás los ánimos de luz propios del día.
+## Cuenta lo que el juego queda congelado (la llamada y cada cuadro de más de
 ## ETAPA_MAX) y lo compara con CARGA_DIA_MAX. Un salto del panel no pasa por acá: por eso se hace aparte.
 func _abrir(dia: int):
 	var d = j.desvio

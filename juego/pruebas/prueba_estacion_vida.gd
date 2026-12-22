@@ -64,7 +64,7 @@ const OJOS := [
 	Vector3(.8, 1.6, 3.6),
 	Vector3(-1.5, 1.6, 3.5),
 	Vector3(1.0, 1.6, 3.7),
-	Vector3(-.6, 1.6, 2.9),
+	Vector3(-.6, 1.6, 3.3),
 	Vector3(1.48, 1.6, -3.3),
 	Vector3(0, 1.6, -5.0),
 	Vector3(-2.4, 1.6, -8.9),
@@ -191,6 +191,7 @@ func probar():
 	)
 	_estructura()
 	_caminos()
+	_vereda_este()
 	_autos()
 	await _perro()
 	_vistas()
@@ -358,6 +359,36 @@ func _caminos():
 				if not cabe(p):
 					ver(false, "Nico pasa por %s" % p)
 					break
+
+
+# --- La vereda del este y el patio ---
+
+
+func _vereda_este():
+	var tramos: Array = Vida.VEREDA
+	for i in tramos.size() - 1:
+		ver(tramos[i].grow(.01).intersects(tramos[i + 1]), "la vereda sigue del tramo %d al %d" % [i, i + 1])
+	var puerta: Vector3 = j.edificio.puertas.bano.area.global_position
+	ver(a_rect(tramos[1], Vector2(puerta.x, puerta.z)) < .1, "la vereda llega a la puerta del baño")
+	for tramo: Rect2 in tramos:
+		for s in solidos:
+			ver(not tramo.intersects(s[1]), "la vereda queda libre de %s" % s[0])
+		var auto: Vector3 = j.cosas_nico.AUTO
+		ver(not tramo.intersects(Rect2(auto.x - 1.0, auto.z - 2.2, 2.0, 4.4)), "y no se mete abajo del auto de Nico")
+	# El chulengo contra el alambrado: atrás no entra nadie; entre él y el banco se pasa de largo.
+	for s in solidos:
+		if s[0] == "chulengo":
+			ver(18.0 - s[1].end.x < .3, "atrás del chulengo no hay paso: %.2f" % (18.0 - s[1].end.x))
+	for k in 15:
+		ver(cabe(Vector3(16.79, 0, 6.4 + k * .2)), "Nico pasa entre el banco y el chulengo (%d)" % k)
+	# El cartel del baño queda a la vista: ninguna hoja de la santa rita lo pisa.
+	var c: Vector3 = j.edificio.CARTEL_BANOS
+	var t: Vector2 = j.edificio.CARTEL_BANOS_TAM
+	var cartel := Rect2(c.x - t.x * .5, c.y - t.y * .5, t.x, t.y).grow(.2)
+	for q in vida.puntos().rincon:
+		if q.z < -4.0 and cartel.has_point(Vector2(q.x, q.y)):
+			ver(false, "la santa rita tapa el cartel del baño en %s" % q)
+			break
 
 
 # --- Los autos ---

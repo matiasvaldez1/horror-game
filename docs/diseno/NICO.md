@@ -53,7 +53,7 @@ La biblia de la 3.0 («El pasado de Nico») decía lo contrario de esta historia
 ## Doña Irma y Chiquito
 
 - Doña Irma, 70 y pico, viuda, vive en la casa del oeste, cruzando la ruta (la que tiene la tele prendida toda la noche, `caserio.gd`). Usa el actor `vec_peaton`. Conoció a la abuela de Nico («la Chola»). No duerme: mira tele y mira por la ventana. Es la testigo del pueblo: ve el auto gris, habla con el forastero, reconoce a la chica del noticiero. Trata a Nico de vos; él a ella de usted.
-- Chiquito es **de ella**, aunque come y duerme en la estación (la cucha del playón queda donde está). No le hace caso a nadie. El martes le huele **la mochila bordó** a Nico y no se le despega (es el olor de ella, y a ella la conocía: «Le caía bien al Chiquito»). El miércoles se mete al monte y escarba. El viernes se vuelve a escapar para el mismo lado; **doña Irma lo ataja en la tranquerita**, antes de que entre, y lo ata. El sábado, atado, ladra hacia donde está Julián.
+- Chiquito es **de ella**, aunque come y duerme en la estación. La cucha está contra la pared de atrás del local, a un costado del camino a la tranquera. No le hace caso a nadie. El martes le huele **la mochila bordó** a Nico y no se le despega (es el olor de ella, y a ella la conocía: «Le caía bien al Chiquito»). El miércoles se mete al monte y escarba. El viernes se vuelve a escapar para el mismo lado; **doña Irma lo ataja en la tranquerita**, antes de que entre, y lo ata. El sábado, atado, ladra hacia donde está Julián.
 
 ## Qué pasó en Buenos Aires
 
