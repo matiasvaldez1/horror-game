@@ -32,6 +32,9 @@ var _quad := QuadMesh.new()
 var _tubo: ArrayMesh
 var _materiales_marca := {}
 var _material_atlas: ShaderMaterial
+## Para medir (TN_MEDIR_SOMBREADORES): de dónde sale cada firma de `calentar`, {clave: [rutas]}.
+var origenes := {}
+var _origen := ""
 
 
 func material(color: String, glow: float = 0.0) -> StandardMaterial3D:
@@ -1159,10 +1162,12 @@ func calentar(raiz: Node, camara: Camera3D, lado := 0.0) -> Node3D:
 	nodo.position = Vector3(lado, 0, -maxf(camara.near * 4.0, .2))
 	nodo.scale = Vector3.ONE * .0004
 	var vistos := {}
+	origenes.clear()
 	var cuadrado := QuadMesh.new()
 	for n in raiz.find_children("*", "GeometryInstance3D", true, false):
 		if n.get_parent() == nodo:
 			continue
+		_origen = str(raiz.get_path_to(n))
 		if n is MeshInstance3D:
 			if n.mesh == null:
 				continue
@@ -1200,6 +1205,7 @@ func calentar(raiz: Node, camara: Camera3D, lado := 0.0) -> Node3D:
 				copia.text = "a"
 			nodo.add_child(copia)
 	for a in _anotados:
+		_origen = "anotado:" + str(a[0].resource_name)
 		var malla: Mesh = a[1] if a[1] else cuadrado
 		_copia(nodo, vistos, a[0], malla, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, false)
 	return nodo
@@ -1245,6 +1251,7 @@ func _copia(
 	elif m is ShaderMaterial and m.shader:
 		firma = m.shader.get_instance_id()
 	var clave := [firma, multi, colores, datos, sombra]
+	origenes.get_or_add(str(clave), []).append(_origen)
 	if vistos.has(clave):
 		return
 	vistos[clave] = true
@@ -1266,4 +1273,5 @@ func _copia(
 	g3.material_override = m
 	g3.cast_shadow = sombra
 	g3.extra_cull_margin = 1.0
+	g3.set_meta(&"firma", str(clave))
 	nodo.add_child(g3)

@@ -457,15 +457,27 @@ func precalentar():
 	var lista := muestras.get_children()
 	for m in lista:
 		m.hide()
+	# TN_MEDIR_SOMBREADORES=1: de a una muestra, anotando cuánto tardó cada firma y de dónde sale.
+	var medir := OS.has_environment("TN_MEDIR_SOMBREADORES")
 	for pasada in 2:
 		clima.calentar_rayo(pasada == 1)
-		var lote := 2 if pasada == 0 else 5
+		var lote := 1 if medir else (2 if pasada == 0 else 5)
 		for a in range(0, lista.size(), lote):
 			carga.avance(.82 + .05 * (pasada + float(a) / lista.size()))
 			var fin := mini(a + lote, lista.size())
 			for i in range(a, fin):
 				lista[i].show()
+			var desde := Time.get_ticks_usec()
 			await RenderingServer.frame_post_draw
+			if medir:
+				var firma: String = lista[a].get_meta(&"firma", "?")
+				var de: Array = g.origenes.get(firma, [])
+				print(
+					(
+						"SOMBREADOR\t%d\t%d\t%s\t%d\t%s"
+						% [pasada, (Time.get_ticks_usec() - desde) / 1000, firma, de.size(), de.slice(0, 6)]
+					)
+				)
 			for i in range(a, fin):
 				lista[i].hide()
 	clima.calentar_rayo(false)
