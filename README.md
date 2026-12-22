@@ -2,6 +2,11 @@
 
 Terror narrativo en primera persona. Ruta 8, sur de Córdoba, noviembre de 2006.
 
+## 4.1.4 · carga más corta
+
+- La carga inicial compila una docena de sombreadores menos: los carteles, las luces sin sombra, el mate, la tele y el monitor, el maíz y los halos comparten programa con lo que ya se ve igual. Se ve todo como antes.
+- Mientras carga no espera al refresco de la pantalla y empieza a leer la estación desde el primer cuadro. En una Mac con M4 Pro pasa de unos 17 s a unos 14,7 s.
+
 ## 4.1.3 · el monte cierra el cielo
 
 - Sobre el sendero del fondo las ramas largas se arquean y se cruzan: un túnel de hojas que tapa casi todo el cielo, con huecos chicos. Sobre el claro y el tajamar el cielo sigue abierto.
@@ -53,7 +58,7 @@ Una campaña nueva que reemplaza a El Desvío. Cinco días en la estación de El
 
 ## Jugar en Windows
 
-1. [Descargá la versión 4.1.3 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.1.3-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
+1. [Descargá la versión 4.1.4 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.1.4-Windows.zip). Si ya clonaste el repo, tenés el mismo ZIP en [distribucion/](distribucion/).
 2. Hacé clic derecho en el ZIP y elegí **Extraer todo**. Abrí la carpeta extraída y ejecutá **El Desvío.exe**. El ejecutable y la carpeta de guardado conservan sus nombres de siempre.
 3. Elegí **Empezar** para una partida nueva o **Continuar Ahora no** para retomar. Empezar de nuevo reemplaza la partida anterior.
 
