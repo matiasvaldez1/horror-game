@@ -1,5 +1,6 @@
 extends Node3D
 const Copy = preload("res://copy.gd")
+const Tele = preload("res://tele.gd")
 ## Muebles del shop. Coordenadas en metros, con el frente de la tienda en -Z.
 
 var g
@@ -1076,7 +1077,8 @@ func _papel(nombre: String) -> StandardMaterial3D:
 	m.albedo_texture = ImageTexture.create_from_image(imagen)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	m.alpha_scissor_threshold = 0.5
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# Anisotrópico como los carteles recortados de taller.gd: se leen de costado y comparten sombreador.
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	m.roughness = 0.86
 	_papeles[nombre] = m
 	return m
@@ -1245,20 +1247,10 @@ func _connect_feed(screen: MeshInstance3D) -> void:
 	# También se graba al rebobinar. La placa y los controles se dibujan aparte.
 	cinta_crt = preload("res://cinta.gd").new()
 	cinta_crt.montar(_crt, true)
-	var shader := Shader.new()
-	shader.code = """
-shader_type spatial;
-render_mode unshaded, shadows_disabled;
-uniform sampler2D cam : filter_nearest;
-void fragment() {
-	vec3 c = texture(cam, UV).rgb;
-	float y = dot(c,vec3(0.299,0.587,0.114));
-	float scan = mod(floor(UV.y*120.0),2.0) * 0.18;
-	ALBEDO = (0.066 + y*1.8) * vec3(0.69,0.94,0.91) * (1.0-scan);
-}
-"""
+	# El sombreador de la tele en su modo monitor: uno solo para las dos pantallas de tubo.
 	var mat := ShaderMaterial.new()
-	mat.shader = shader
+	mat.shader = Tele.sombreador()
+	mat.set_shader_parameter("modo", 4.0)
 	_senal = mat
 	senal(_crt.get_texture())
 	screen.material_override = mat

@@ -180,7 +180,6 @@ func _calentar():
 		g._textura_mancha("mano" if k < 2 else "barro", k)
 	_calentador = g.mancha(self, Vector3(2.66, 1.5, -4.026), Vector2(.05, .05), "#c7ae86", "mano", 0)
 	_calentador.rotation = Vector3(PI / 2, 0, 0)
-	_calentador.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_calentador.material_override.albedo_color.a = 0.0
 
 
@@ -1864,7 +1863,10 @@ func de_madrugada():
 		var tam := Vector2(.17, .21) if k < 2 else Vector2(.15, .6)
 		var marca: MeshInstance3D = g.mancha(_huellas, pos, tam, "#c7ae86", forma, k)
 		marca.rotation = Vector3(PI / 2, 0, [.2, -.2, .03][k])
-		marca.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+		# Desde el playón se ve el revés: el mismo plano espejado, no una cara doble (sería otro sombreador).
+		var reves := marca.duplicate() as MeshInstance3D
+		reves.scale.y = -1.0
+		_huellas.add_child(reves)
 	_pisadas(
 		[
 			Vector3(2.7, 0, -4.5),
