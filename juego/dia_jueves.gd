@@ -222,6 +222,11 @@ func limpiar():
 
 
 func avanzar(dt: float) -> bool:
+	# Si la charla venció, éste es el primer cuadro libre. Sólo el primer aviso abre la misión.
+	if d.llamadas.linea_atendida == "nokio":
+		d.llamadas.colgar()
+		if d.paso == "borrador":
+			_seguir_mision()
 	_desde_real += dt
 	if not _citas.is_empty():
 		_correr_citas(dt)
@@ -287,6 +292,8 @@ func _hora(hora: String):
 func _turno():
 	match d.paso:
 		"sms":
+			if not _hechos.has("llego_caja") and j.nico.position.distance_to(j.gente.posicion("sergio")) < 3.0:
+				_hechos["llego_caja"] = true
 			if _hito("uno", 8.0):
 				_hora("18:05")
 				d.bandeja.llegar("mama_jueves")
@@ -335,6 +342,8 @@ func _silencio():
 
 
 func _irma_viene():
+	# Sergio escucha desde la radio y deja la línea de visión a la puerta libre.
+	d.elenco.apartar_sergio()
 	var rutinas = d.vida.rutinas
 	var a = j.gente._actores[IRMA]
 	rutinas.ocupar_irma(true)
@@ -1013,10 +1022,22 @@ func resolver():
 # --- Objetivos --------------------------------------------------------------------
 
 
+## Hasta llegar al mostrador orientamos hacia Sergio. La charla la abre Irma.
+## Mientras tanto la única interacción disponible son los mensajes que van entrando.
+func _inicio(detalle: bool) -> String:
+	if d.bandeja.estado("mama_jueves") == "nuevo":
+		return Copy.t("sabado.objetivo.sms_detalle") if detalle else Copy.t("miercoles.pista.sms")
+	if _hechos.has("llego_caja"):
+		if not detalle and d.bandeja.estado("mama_jueves") == "":
+			return ""
+		return Copy.t("jueves.detalle.turno") if detalle else Copy.t("jueves.objetivo.turno")
+	return Copy.t("jueves.detalle.sms") if detalle else Copy.t("jueves.objetivo.sms")
+
+
 func pista() -> String:
 	match d.paso:
 		"sms":
-			return Copy.t("jueves.objetivo.sms")
+			return _inicio(false)
 		"irma":
 			return Copy.t("jueves.objetivo.irma")
 		"sergio_se_va":
@@ -1042,7 +1063,7 @@ func pista() -> String:
 		"mochila":
 			return Copy.t("jueves.objetivo.mochila")
 		"paredon":
-			return Copy.t("jueves.objetivo.paredon")
+			return "" if j.tajamar.decide_celular() else Copy.t("jueves.objetivo.paredon")
 		"cerrar":
 			return _pista_cierre(false)
 	return super()
@@ -1051,7 +1072,7 @@ func pista() -> String:
 func indicacion() -> String:
 	match d.paso:
 		"sms":
-			return Copy.t("jueves.detalle.sms")
+			return _inicio(true)
 		"irma":
 			return Copy.t("jueves.detalle.irma")
 		"sergio_se_va":
@@ -1149,10 +1170,9 @@ func accion(id: String) -> bool:
 
 ## La tecla del celular. En el corte, el borrador; en el borde del paredón, guardarse el teléfono de ella.
 func celular() -> bool:
-	if d.fase == "jue_mochila" and d.paso == "paredon" and _orilla >= 0.0 and is_instance_valid(j.blanco):
-		if str(j.blanco.get_meta("id", "")) == "tajamar_agua" and j.cosas_nico.celular_cami() == "encima":
-			_guardar(true)
-			return true
+	if d.fase == "jue_mochila" and d.paso == "paredon" and j.tajamar.decide_celular():
+		_guardar(true)
+		return true
 	return _borrador()
 
 

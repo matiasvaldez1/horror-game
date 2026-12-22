@@ -397,6 +397,10 @@ func _hora(hora: String):
 
 
 func _apagon(dt: float):
+	# Si venció el diálogo, Julián cruza igual, sin elegir una respuesta por Nico.
+	if d.paso == "fijo" and d.llamadas.linea_atendida == "fijo":
+		_colgar()
+		return
 	if _grita and d.paso == "irma" and _t >= .8:
 		_grita = false
 		_voz(Rutinas.IRMA, Copy.t("sabado.irma_apagon"), 7.0)

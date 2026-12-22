@@ -1,10 +1,9 @@
 extends "res://pruebas/arnes_dias.gd"
 ## El jugador despistado recorre «Ahora no». Para cada tramo de la tabla, tres jugadores: el que no hace
 ## nada, el que se va lo más lejos que puede y el que toca todo lo que tiene cerca. Ninguno puede trabar la
-## historia: el objetivo nunca queda vacío, no pasan más de 100 s sin una pista y cada paso termina solo
-## antes de su tope, las decisiones y las arenas del sábado incluidas. No hay lista de excepciones: la
-## única espera es la que declara la tabla (la elección del final), y ahí se exige que no quede muda más
-## de 40 s y que no siga sin que alguien elija.
+## historia: el objetivo nunca queda vacío ni pasan más de 100 s sin una pista. Los pasos con tope se
+## resuelven a tiempo. Las acciones obligatorias del primer turno esperan a Nico y la elección del final
+## sigue ofrecida hasta que alguien elija.
 ## También comprueba que toda acción de un paso se pueda alcanzar: hay camino pisable desde la entrada
 ## del tramo hasta menos de 1,6 m de la zona y, desde ahí, la mirada llega a la zona sin un cuerpo en el medio.
 ## Segundos que un jugador perdido aguanta sin ninguna pista nueva; y en la espera del final.
@@ -98,9 +97,8 @@ func jugador(i: int, quien: String) -> String:
 	elif quien == "toca" and not espera:
 		tocadas = tocar_todo()
 	olvidar()
-	var tope_total := 5.0
-	for f in d._dias[dia].pasos()[tramo]:
-		tope_total += d._dias[dia].tope(f[0])[1]
+	var tope_total := tiempo_del_tramo(tramo)
+	var cobro: bool = tramo == "mar_caja" and (d.fase != tramo or j.mostrador.cobrado())
 	if espera:
 		tope_total = ESPERA
 	var t := 0.0
@@ -131,6 +129,10 @@ func jugador(i: int, quien: String) -> String:
 		ver(d.paso == "eleccion" and d.final == "", "la elección sigue esperando (%s): %s" % [quien, d.paso])
 		ver(j.ui.modo == "dialogo", "la elección sigue ofrecida (%s)" % quien)
 		ver(peor_mudo <= SIN_PISTA_ESPERA, "%s mudo %.0f s (%s)" % [tramo, peor_mudo, quien])
+	elif tramo in ["mar_surtidor", "mar_fijo"] or (tramo == "mar_caja" and not cobro):
+		var pendiente: String = {"mar_surtidor": "llegada", "mar_fijo": "cerrar", "mar_caja": "cobrar"}[tramo]
+		ver(not termino and d.paso == pendiente, "%s espera en %s (%s)" % [tramo, pendiente, quien])
+		ver(peor_mudo <= SIN_PISTA, "%s sin pista %.0f s (%s)" % [tramo, peor_mudo, quien])
 	else:
 		ver(termino, "%s no termina solo en %.0f s (%s): quedó en %s" % [tramo, tope_total, quien, d.paso])
 		ver(peor_mudo <= SIN_PISTA, "%s sin pista %.0f s (%s)" % [tramo, peor_mudo, quien])
@@ -265,7 +267,7 @@ func probar():
 		for quien in ["quieto", "lejos", "toca"]:
 			informe.append(jugador(i, quien))
 		print("%-15s %s" % [tramo, "   ".join(informe)])
-	ver(esperas == 1, "una sola espera en toda la campaña")
+	ver(esperas == 1, "solo el tramo de la decisión final deja abierto el diálogo indefinidamente")
 	# 2. En la espera, elegir sí termina: entregarse y huir, las dos.
 	for cual in [[0, "entrega"], [2, "huida"]]:
 		saltar(DiasDev.fila("sab_final"))

@@ -56,11 +56,23 @@ func probar():
 		ver(FileAccess.file_exists("res://afiches/%s.svg" % t.PLACAS[id]), "existe la placa " + id)
 		ver(t._texturas[id] is Texture2D and t._texturas[id].get_width() > 32, "la placa %s está cargada" % id)
 	# El resto del arte fijo de la campaña: el volante, el sobre del laboratorio y las cinco copias.
-	for nombre in ["volante", "sobre_laboratorio", "foto_paredon", "foto_1", "foto_2", "foto_3", "foto_4", "foto_5"]:
+	for nombre in ["volante", "sobre_laboratorio", "foto_paredon"]:
 		ver(FileAccess.file_exists("res://afiches/%s.svg" % nombre), "existe el arte " + nombre)
 		var imagen := Image.new()
 		var leida := imagen.load_svg_from_string(FileAccess.get_file_as_string("res://afiches/%s.svg" % nombre))
 		ver(leida == OK and imagen.get_width() >= 256, "el arte %s se rasteriza" % nombre)
+	var copias: Dictionary = d._dias[Tramos.dia("vie_fotos")].visor._texturas
+	for numero in range(1, 6):
+		var nombre := "foto_%d" % numero
+		var foto = copias.get(nombre)
+		ver(
+			(
+				foto is Texture2D
+				and foto.get_size() == Vector2(810, 540)
+				and foto.resource_path == "res://afiches/%s.webp" % nombre
+			),
+			"el visor tiene precargada la copia %d a resolución de zoom" % numero
+		)
 	ver(
 		j.local.volante != null and not j.local.volante_pegado() and zona("volante") == null,
 		"el volante está armado y oculto"

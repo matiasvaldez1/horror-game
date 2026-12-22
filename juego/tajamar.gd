@@ -157,6 +157,11 @@ func ofrecer_tirar(prompt: String):
 	_rotular()
 
 
+## La decisión corresponde a la orilla completa, sin depender de la mira ni de la linterna.
+func decide_celular() -> bool:
+	return _prompt_tirar != "" and en_borde(j.nico.position) and celular_donde() == "encima"
+
+
 ## Lo tira al agua desde el borde. Hace falta tenerlo encima y estar en el borde. Devuelve si lo tiró.
 func tirar_celular() -> bool:
 	if celular_donde() != "encima" or not en_borde(j.nico.position):

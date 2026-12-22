@@ -128,6 +128,13 @@ func ejecutar():
 	for i in 60:
 		h._process(.1)
 	verificar(h.texto.text == "Algo que puede esperar." and h.cola.is_empty(), "y después el que esperaba")
+	h.aviso("A", 3.0, 1, "baul")
+	h.aviso("B", 3.0, 1, "baul")
+	verificar(h.texto.text == "B" and h.cola.is_empty(), "el siguiente pensamiento reemplaza al anterior")
+	h.aviso("Interrupción", 3.0)
+	h.aviso("C", 3.0, 1, "baul")
+	verificar(h.cola.size() == 1 and h.cola.front().texto == "Interrupción", "descarta también las pistas pendientes")
+	h.aviso("")
 	var largo := "Un aviso largo que tiene que quedarse en pantalla el tiempo suficiente para leerlo sin apuro."
 	h.aviso(largo, 2.0)
 	verificar(h.tiempo > 6.0, "el tiempo sigue al largo: %.1f s" % h.tiempo)

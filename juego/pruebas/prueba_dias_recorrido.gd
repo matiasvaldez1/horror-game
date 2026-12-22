@@ -1,7 +1,6 @@
 extends "res://pruebas/arnes_dias.gd"
-## Una partida entera de «Ahora no» sobre el esqueleto con un jugador que no toca nada: de martes a sábado
-## cada paso termina por su tope, cada día cierra y abre el siguiente con su placa, las seis decisiones
-## caen en su omisión y la campaña llega sola hasta la elección del final, que es lo único que espera.
+## Una partida entera de «Ahora no» haciendo solo lo obligatorio del martes. Cada día cierra y abre
+## el siguiente con su placa, las seis decisiones caen en su omisión y la campaña llega al final.
 ## Ahí el jugador elige y la partida termina. El reloj nunca retrocede dentro de un día ni pasa del tope
 ## de su tramo.
 const TOPE := 14000.0
@@ -20,6 +19,7 @@ func probar():
 	var ultimo := ""
 	var minutos := -1
 	while t < TOPE and d.final == "" and not (d.fase == "sab_final" and d.paso == "eleccion"):
+		atender_primer_turno()
 		j.tick(PASO)
 		t += PASO
 		if j.ui.modo == "corte" and not en_placa:
@@ -44,17 +44,14 @@ func probar():
 		minutos = int(h.minutos)
 		# Lo único que se abre sin que nadie lo toque es el Nokio del viernes, que sube solo.
 		ver(j.lectura == "" or (d.fase == "vie_mensajes" and j.lectura == "sms"), "nadie abrió un papel")
-	ver(
-		d.fase == "sab_final" and d.paso == "eleccion",
-		"llega sola a la elección en %.0f s: %s / %s" % [t, d.fase, d.paso]
-	)
+	ver(d.fase == "sab_final" and d.paso == "eleccion", "llega a la elección en %.0f s: %s / %s" % [t, d.fase, d.paso])
 	ver(tramos.size() == Tramos.TRAMOS.size(), "pasó por los 24 tramos: %d" % tramos.size())
 	ver(dias == [0, 1, 2, 3, 4] and placas == 5, "cinco días con su placa: %s, %d placas" % [str(dias), placas])
 	for f in d.conciencia.DECISIONES:
 		ver(d.decision(f[0]) == f[4], "%s cayó en su omisión: %s" % [f[0], d.decision(f[0])])
-	ver(d.conciencia.enfrenta() == 0, "sin hacer nada no se gana ningún punto")
+	ver(d.conciencia.enfrenta() == 0, "sin tomar decisiones no se gana ningún punto")
 	ver(j.corriente.estado == "apagon", "el sábado termina en apagón")
-	# La única espera: sin entrada no hay final.
+	# Sin entrada no hay final.
 	correr(120)
 	ver(d.final == "" and d.paso == "eleccion" and j.ui.modo == "dialogo", "la elección espera")
 	j.ui.aceptada.emit(0)

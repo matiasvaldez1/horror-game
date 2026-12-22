@@ -801,6 +801,13 @@ func rotulo(b) -> String:
 		return con_facon
 	if not is_instance_valid(b) or not b.has_meta("prompt"):
 		return ""
+	if b.get_meta("id", "") == "fijo" and desvio.activo and desvio.llamadas.linea_atendida == "fijo":
+		return ""
+	if b.get_meta("id", "") == "tajamar_agua" and not tajamar.decide_celular():
+		return ""
+	# El jueves Sergio escucha a Irma. El actor conserva el rótulo genérico de otros turnos.
+	if desvio.activo and desvio.fase == "jue_turno" and b.get_meta("id", "") == "sergio":
+		return ""
 	var r = b.get_meta("prompt")
 	return "" if r == null else str(r).strip_edges()
 
@@ -811,6 +818,9 @@ func pista():
 	var mano = objetos.mano
 	var texto := ""
 	var usar: String = hud.tecla("usar")
+	if desvio.activo and tajamar.decide_celular():
+		hud.ayuda(Copy.t("cosas.celular_cami.nombre").to_upper() + "\n" + usar + tajamar.texto("tajamar_agua"), true)
+		return
 	if historia.activo and blanco and not mano:
 		var guion: String = historia.texto_accion(str(blanco.get_meta("id", "")))
 		if guion != "":
@@ -920,8 +930,7 @@ func poner_pausa(valor: bool):
 	)
 	# También se detienen la máquina de escribir y la entrada de los subtítulos.
 	ui.process_mode = mundo.process_mode
-	# Los carteles y la pantalla final quedan de fondo negro: el menú no destapa la tienda.
-	ui.visible = not valor or ui.modo in ["corte", "final"]
+	ui.visible = not valor or ui.sobre_negro()
 	# «Volver a la caja» destraba a Nico en el turno; en una charla, el celular o un cartel lo sacaría de
 	# la escena.
 	hud.boton_caja.disabled = ui.modo != "" or conversacion.activo or (historia.activo and historia.etapa == "fin")
@@ -1052,6 +1061,23 @@ func _input(event):
 		):
 			cerrar()
 		return
+	if desvio.activo and tajamar.decide_celular():
+		objetos.carga = -1.0
+		tareas.frotando = false
+		if objetos.mirando:
+			objetos.inspeccionar(false)
+		if event is InputEventMouseButton:
+			nico.enfocar = false
+			return
+		if tecla:
+			if event.keycode == KEY_E:
+				tajamar.tirar_celular()
+				return
+			if event.keycode == KEY_C:
+				historia.celular()
+				return
+			if event.keycode in [KEY_R, KEY_Q, KEY_T, KEY_Z, KEY_X]:
+				return
 	if descanso.entrada(event):
 		return
 	if facon.entrada(event):
@@ -1273,6 +1299,8 @@ func usar(a: CollisionObject3D):
 	if not a.has_meta("id"):
 		return
 	var id: String = a.get_meta("id")
+	if id == "fijo" and desvio.activo and desvio.llamadas.linea_atendida == "fijo":
+		return
 	registro.usar(historia, id)
 	if dev:
 		dev.anotar("Usar  /  " + id)

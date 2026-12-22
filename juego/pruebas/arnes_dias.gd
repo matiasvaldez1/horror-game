@@ -14,6 +14,41 @@ func correr(s: float):
 		j.tick(PASO)
 
 
+## La simulación espera cinco minutos ante la primera acción que exige al jugador.
+func tiempo_del_tramo(tramo: String) -> float:
+	var dia = d._dias[Tramos.dia(tramo)]
+	var total := 5.0
+	for f in dia.pasos()[tramo]:
+		var limite: float = dia.tope(f[0])[1]
+		if is_inf(limite):
+			return total + 300.0
+		total += limite
+	return total
+
+
+## Para los recorridos de los cinco días. Hace solo las acciones indispensables del martes a través
+## de las zonas reales, sin contestar llamadas, elegir por Nico ni adelantar el director.
+func atender_primer_turno():
+	if d.dia != 0:
+		return
+	if j.ui.modo == "dialogo" and h.pendiente in ["d/sergio_inicio", "d/anibal_saluda"]:
+		resp()
+		return
+	if j.ui.modo != "" or j.lectura != "":
+		return
+	match d.paso:
+		"llegada":
+			usar("sergio")
+		"cargar":
+			if d.texto("surtidor2") != "":
+				usar("surtidor2")
+		"cobrar":
+			if d.texto("caja") != "":
+				usar("caja")
+		"cerrar":
+			usar("auto_nico" if j.tareas.cierre_listo() else "caja")
+
+
 ## Lo que haría alguien sin idea: baja los papeles, elige lo primero en un diálogo y pasa las placas.
 func soltar_pantallas():
 	if j.lectura != "":

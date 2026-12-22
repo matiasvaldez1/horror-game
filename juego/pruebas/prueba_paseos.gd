@@ -108,9 +108,7 @@ func tramo_en_el_mirador(tramo: String) -> String:
 	ver(d.fase == tramo, "salto a " + tramo)
 	ver(await sentarse("banco"), "en %s Nico se sienta en el mirador" % tramo)
 	var dia: int = Tramos.dia(tramo)
-	var tope_total := 5.0
-	for f in d._dias[dia].pasos()[tramo]:
-		tope_total += d._dias[dia].tope(f[0])[1]
+	var tope_total := tiempo_del_tramo(tramo)
 	var t := 0.0
 	var mudo := 0.0
 	var peor := 0.0
@@ -157,7 +155,12 @@ func tramo_en_el_mirador(tramo: String) -> String:
 		if int(t / 5.0) != int((t - PASO) / 5.0) and d.fase == tramo:
 			ver(d.meta() != "", "objetivo vacío en %s / %s con Nico en el mirador" % [tramo, d.paso])
 	var termino: bool = d.fase != tramo or d.dia != dia or d.final != ""
-	ver(termino, "%s termina solo con Nico en el mirador (%.0f s; quedó en %s)" % [tramo, tope_total, d.paso])
+	if tramo == "mar_surtidor":
+		ver(not termino and d.paso == "llegada", "Sergio espera a Nico mientras está en el mirador")
+	elif tramo == "mar_fijo":
+		ver(not termino and d.paso == "cerrar" and not j.tareas.cierre.contar, "desde el mirador no se cierra la caja")
+	else:
+		ver(termino, "%s termina solo con Nico en el mirador (%.0f s; quedó en %s)" % [tramo, tope_total, d.paso])
 	ver(peor <= SIN_PISTA, "%s: con Nico en el mirador pasan %.0f s sin una pista" % [tramo, peor])
 	ver(pistas.size() >= 1, "%s: al mirador no llegó ninguna pista" % tramo)
 	ver(not auto_espantado, "%s: sentarse en el mirador espantó al auto gris" % tramo)

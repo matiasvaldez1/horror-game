@@ -125,6 +125,9 @@ func turno():
 	ir_a("jue_turno", "sms")
 	en("Caja")
 	pasar(9)
+	ver(j.rotulo(j.gente._actores.sergio.area) == "", "Sergio no ofrece una charla inexistente")
+	ver(d.indicador() == Copy.t("miercoles.pista.sms"), "el aviso sigue al SMS pendiente")
+	ver(d._dia.indicacion() == Copy.t("sabado.objetivo.sms_detalle"), "Tab también remite al celular")
 	ver(d.bandeja.estado("mama_jueves") == "nuevo" and son("18:05"), "a las 18:05 escribe la madre")
 	pasar(12)
 	ver(d.bandeja.estado("mama_jueves_dos_bien") == "nuevo", "el martes mintió: «Vos me dijiste…»")
@@ -306,6 +309,19 @@ func corte():
 		if str(f[0]).begins_with("jue_"):
 			ver(f[4] == "nokio" and f[3] == "sergio", "%s es de Sergio y va al Nokio" % f[0])
 	ver(d.apuntes().any(func(r): return r[1] == Copy.t("jueves.libreta_generador")), "anota los pasos del generador")
+	# Dejar vencer tanto la primera llamada como el recordatorio.
+	ir_a("jue_corte", "borrador")
+	en("Caja")
+	pasar(21)
+	ver(atender() == Copy.t("jueves.sergio_llama"), "atiende el aviso del corte")
+	pasar(d.CHARLA_TOPE + 1.0)
+	ver(d.paso == "pilas" and not d.llamadas.callado(), "al vencer la charla, sigue la misión y vuelve el ambiente")
+	ver(d.llamadas.linea_atendida == "", "Nokio libre tras el aviso del corte")
+	pasar(241)
+	ver(atender() == Copy.t("jueves.sergio_empuja_pilas"), "atiende el recordatorio")
+	pasar(d.CHARLA_TOPE + 1.0)
+	ver(d.paso == "pilas" and not d.datos.get("jue_pilas", false), "el recordatorio vencido no cambia las pilas")
+	ver(d.llamadas.linea_atendida == "" and not d.llamadas.callado(), "también cuelga tras el recordatorio")
 
 
 func ultimo_recurso():
@@ -525,7 +541,25 @@ func mochila():
 	al_borde("evade")
 	puntos = d.conciencia.enfrenta()
 	ver(not dijo("jueves.nico_paredon"), "el que no escuchó la noticia no dice dónde se sentó")
+	var orilla: Vector3 = j.nico.position
 	j.blanco = zona("tajamar_agua")
+	poner(Vector3(-47.4, 0, 48.6))
+	pasar(.3)
+	ver(d.texto("tajamar_agua") == "" and j.rotulo(zona("tajamar_agua")) == "", "en el agua no ofrece tirar")
+	ver(d.indicador() == Copy.t("jueves.objetivo.paredon"), "si se aleja, vuelve la indicación")
+	poner(orilla)
+	pasar(.3)
+	j.blanco = null
+	j.objetos.agarrar(j.linterna.cuerpo)
+	j.pista()
+	var pista: String = j.hud.prompt.text
+	ver(
+		d.indicador() == "" and Copy.t("cosas.celular_cami.nombre").to_upper() in pista,
+		"el borde identifica el celular"
+	)
+	ver(pista.count("[") == 2 and prompt in pista, "sólo las dos opciones del teléfono: " + pista)
+	tecla(KEY_Q)
+	ver(j.objetos.mano == j.linterna.cuerpo, "la decisión no suelta la linterna")
 	dichos.clear()
 	tecla(KEY_C)
 	ver(d.decision("celular_cami") == "guardo" and d.paso == "cerrar", "guardárselo")
@@ -533,6 +567,9 @@ func mochila():
 	ver(j.lectura == "" and j.cosas_nico.celular_cami() == "mochila", "vuelve a la mochila (y el Nokio no se abre)")
 	ver(dijo("jueves.nico_guarda") and not j.tajamar.celular_visible(), "«No.»")
 	ver(d._dia.cierre().has("cierre.jueves_guardo"), "«Lo tuve en la mano, en el paredón. No lo tiré.»")
+	ver(j.objetos.mano == j.linterna.cuerpo, "guardar el celular conserva la linterna")
+	tecla(KEY_Q)
+	ver(not j.objetos.mano, "al decidir vuelven los controles habituales")
 	# Darse vuelta sin elegir.
 	al_borde("mixto")
 	dichos.clear()

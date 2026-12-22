@@ -150,7 +150,7 @@ func irma(perfil: String, elige: int):
 	correr(1)
 	ver(j.ui.modo == "", "de lejos no arranca la charla")
 	j.nico.position = Viernes.PUERTA_IRMA + Vector3(.3, 0, 2.6)
-	correr(.6)
+	ver(hasta(func(): return j.ui.modo == "dialogo", 2.0), "habla cuando queda a la vista")
 	ver(j.ui.modo == "dialogo" and j.ui.texto.text == Copy.t("viernes.irma_perro"), "cuenta lo del perro")
 	resp(0)
 	ver(j.ui.modo == "dialogo" and j.ui.opciones.size() == 3, "y lo de la chica del noticiero")
@@ -179,8 +179,12 @@ func irma(perfil: String, elige: int):
 func irma_sin_contestar():
 	ir("vie_turno", "irma", "evade")
 	ver(hasta(func(): return not g.en_camino(Viernes.IRMA), 40.0), "sin contestar: llega a la puerta")
-	j.nico.position = Viernes.PUERTA_IRMA + Vector3(.3, 0, 2.6)
-	correr(.6)
+	# Vista oblicua desde adentro, con el cartel a la altura de los ojos.
+	j.nico.position = Vector3(-.6, 0, -2.7)
+	j.edificio.abrir_de_una("frente", false)
+	ver(not d._dia._vista_irma(j.nico.cam.global_position, Viernes.PUERTA_IRMA), "el cartel tapa la primera posición")
+	ver(hasta(func(): return j.ui.modo == "dialogo", 5.0), "Irma se corre del cartel")
+	ver(d._dia._vista_irma(j.nico.cam.global_position, g.posicion(Viernes.IRMA)), "la vista quedó limpia")
 	resp(0)
 	ver(j.ui.modo == "dialogo" and j.ui.opciones.size() == 3, "sin contestar: pregunta lo de la tele")
 	correr(d.CHARLA_TOPE + 1.0)

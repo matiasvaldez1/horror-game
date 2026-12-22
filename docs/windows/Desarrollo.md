@@ -53,7 +53,7 @@ python3 herramientas/copy.py && python3 herramientas/windows.py --exportar
 
 `copy.py` valida los textos y regenera el índice. Si marca un error, corregí la clave o variable indicada y repetí los comandos. `windows.py` importa los recursos, genera el EXE, verifica su contenido y comprueba la integridad del ZIP. La última línea muestra la ruta del paquete.
 
-- Para la versión 4.2.3 queda en `exportar/4.2.3/MADRUGADA-Ahora-no-4.2.3-Windows.zip`. La versión sale de `config/version` en [project.godot](../../juego/project.godot).
+- Para la versión 4.3.0 queda en `exportar/4.3.0/MADRUGADA-Ahora-no-4.3.0-Windows.zip`. La versión sale de `config/version` en [project.godot](../../juego/project.godot).
 - **El EXE está dentro del ZIP.** Extraé todo en una carpeta nueva y abrí **El Desvío.exe** en Windows. Comprobá el cambio en la escena correspondiente.
 - Repetir la exportación reemplaza el ZIP de esa versión en `exportar/`. Para compartirlo por GitHub, copiá el ZIP probado a [distribucion/](../../distribucion/). Si cambió el nombre, actualizá el enlace del [README](../../README.md) y la excepción en [.gitignore](../../.gitignore) antes del commit.
 

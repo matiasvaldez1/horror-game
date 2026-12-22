@@ -2,7 +2,14 @@
 
 Terror narrativo en primera persona. Ruta 8, sur de Córdoba, noviembre de 2006.
 
-## 4.2.3 · Objetivo del turno
+## 4.3.0 · El ritmo del turno
+
+- El martes podés salir a explorar antes de hablar con Sergio, cargar combustible, cobrar y cerrar. Las cuatro acciones quedan a tu cargo. Las llamadas sí se pueden perder.
+- La indicación de la ventanilla aparece con el cliente. En el tajamar se muestran juntas las dos opciones del celular rojo. Irma se corre si el marco de la entrada le tapa la cara.
+- Las fotos del viernes se tomaron en el escenario del juego. La última noche, la distancia y el recorrido de Nico cambian cuándo habla Julián.
+- En la pantalla de cierre, **Leer el diario** permite consultar las consecuencias de tus decisiones.
+
+### 4.2.3 · Objetivo del turno
 
 - Durante la historia, el paso actual queda arriba a la derecha. **Tab** abre los pendientes con más detalle y **M** abre el mapa.
 - Los subtítulos se pueden apagar sin perder el objetivo. La esquina se despeja para las conversaciones, las secuencias y la persecución.

@@ -465,6 +465,14 @@ func tarjetas_y_cierre(planos: Array):
 	await esperar_s(1.5)
 	await capturar("pantalla_de_cierre")
 	ver(j.ui.modo == "final", "la pantalla de cierre")
+	pulsar(KEY_DOWN)
+	pulsar(j.nico.acciones.usar)
+	await esperar_s(1.5)
+	ver(j.ui.modo == "regional", "abre el diario desde el cierre")
+	await capturar("diario_opcional")
+	pulsar(j.nico.acciones.usar)
+	await esperar_s(.5)
+	ver(j.ui.modo == "final", "vuelve del diario")
 
 
 # --- Medir las vistas del sábado ------------------------------------------------------

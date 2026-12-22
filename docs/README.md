@@ -94,3 +94,14 @@ Prueba: `python3 herramientas/verificar_demo.py --solo prueba_caserio` (con vent
 [Guion de «Ahora no»](diseno/CINCO-DIAS.md) **(spoilers)** · [Música de la 4.0](diseno/MUSICA-4.0.md) · [El Nokio](diseno/NOKIO-ASPECTO.md) · [Nico](diseno/NICO.md) · [Guion de la 3.0](diseno/GUION-3.0.md) **(spoilers, campaña anterior)** · [Menús](diseno/UI-3.0.md) · [Precios de 2006](diseno/PRECIOS-2006.md) · [Góndolas](diseno/REFERENCIAS-GONDOLA.md) · [Estación YPN](diseno/REFERENCIAS-YPN.md)
 
 [Volver al README principal](../README.md)
+
+### Fotografías del viernes · 4.3
+
+Las cinco copias ya están en [juego/afiches](../juego/afiches). Para cambiar un encuadre o una pose, editá [fotos_viernes.gd](../juego/medicion/fotos_viernes.gd). Desde la raíz, usá Godot 4.6.3 con ventana para sacar las fotos y después importá las texturas nuevas. Reemplazá `godot` por la ruta del ejecutable si hace falta.
+
+```sh
+godot --path juego --windowed --resolution 1152x648 --audio-driver Dummy --fixed-fps 30 --script res://medicion/fotos_viernes.gd -- --sin-aspecto
+godot --headless --path juego --import
+```
+
+Para ensayar sin cambiar los originales, añadí `--salida` y la ruta absoluta de una carpeta al final del primer comando. El juego carga las copias WebP ya reveladas. Los reversos siguen en el guion.

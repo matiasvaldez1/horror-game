@@ -1,6 +1,6 @@
 extends "res://pruebas/arnes_dias.gd"
 ## La música de los cinco días (docs/diseno/MUSICA-4.0.md) sobre una partida entera de «Ahora no» con un
-## jugador que no toca nada: cada paso termina por su tope y cada día pide lo suyo. Se escucha al director
+## jugador que solo hace lo indispensable del martes. Se escucha al director
 ## de la música en cada paso del reloj y se anota, por día y por tramo, qué se pidió:
 ##   · el martes casi no hay música: un hilo después de que cortan el fijo;
 ##   · el miércoles, el jueves y el viernes suben por escalones y cada aparición de culpa la veda;
@@ -26,19 +26,17 @@ func probar():
 		dias.append(_anotador())
 	var t := 0.0
 	while t < TOPE and d.final == "" and not (d.fase == "sab_final" and d.paso == "eleccion"):
+		atender_primer_turno()
 		j.tick(PASO)
 		j.sonido.campo.avanzar(j.sonido, j, PASO)
 		t += PASO
 		oir()
-	ver(
-		d.fase == "sab_final" and d.paso == "eleccion",
-		"la campaña llega sola a la elección (%s / %s)" % [d.fase, d.paso]
-	)
+	ver(d.fase == "sab_final" and d.paso == "eleccion", "la campaña llega a la elección (%s / %s)" % [d.fase, d.paso])
 	for n in dias.size():
 		print("MUSICA %s: %s" % [Tramos.DIAS[n], _resumen(dias[n])])
 	for tramo in tramos:
 		print("MUSICA   %s: %s" % [tramo, _resumen(tramos[tramo])])
-	# Sin tocar nada, lo que suena es lo que dispara el guion solo: lo que depende de lo que haga quien
+	# Lo que suena es lo que dispara el guion solo: lo que depende de lo que haga quien
 	# juega (atender el fijo, mirar las fotos, arrancar el generador) lo escucha la prueba de cada día.
 	# Martes: nada raro. Ni una nota.
 	ver(

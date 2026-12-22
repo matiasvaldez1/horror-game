@@ -4,16 +4,15 @@ extends RefCounted
 ## El comportamiento está en persecucion.gd; acá no hay código que decida nada.
 ##
 ## Qué quedó del prototipo en gris (docs/auditorias/4.0/GRIS.md): el veredicto fue «plan B por tramos
-## guionados». Por eso CADA arena trae su `guion`: lo que hace Julián segundo a segundo. Lo que cambia
-## según quien juega es lo que le pasa a Nico (lo ven, lo agarran, pierde la linterna, el tobillo), no
-## cuánto dura la noche:
+## guionados». Cada arena trae un recorrido para Julián. El momento de la captura depende de cuánto
+## consigue adelantar Nico, cuándo lo ven y dónde se esconde:
 ##   · `estacion` sigue siendo sistémica adentro (recorre, sospecha, persigue), pero cuándo entra, cuándo
 ##     se planta en la caja y cuándo revisa pasillo por pasillo lo dice el guion.
 ##   · `deposito` es una escena con un solo verbo (el pasador), como ya era.
 ##   · `sendero` y `tajamar` son «tramos»: Julián sigue su línea de tiempo, con ventanas para esconderse.
 ## `minimo` es el segundo del guion en que la salida queda libre (el beat "abre") y `maximo`, el beat
-## "desaloja": Julián va a buscarlo. Lo que Nico se adelanta en el sendero se lo descuenta Julián en el
-## tajamar: llega más tarde (persecucion.gd, `_demora`).
+## "desaloja": Julián va a buscarlo. En el sendero, `abre` marca la oportunidad de cruzar sin que
+## lo vean. Nico puede bajar antes y ganar distancia.
 ##
 ## Verbos del guion, [segundo, verbo, …]:
 ##   aparece nodo · oculta · va nodo velocidad · mira punto · dice línea · dice! línea (no se pierde)
@@ -203,8 +202,6 @@ const ARENAS := [
 		"paso": 1.2,
 		"corrida": 1.2,
 		"sombra": true,
-		"lineas": [],
-		"cada": 0.0,
 		"guion":
 		[
 			[0.0, "aparece", "salon"],
@@ -278,14 +275,11 @@ const ARENAS := [
 			[Rect2(-33.2, 41.3, 2.0, 1.4), "agachado"],
 		],
 		"entrada": [Vector3(4.6, .08, 13.3), Vector3(-.45, 0, .89)],
-		"minimo": 160.0,
-		"maximo": 210.0,
+		"minimo": 49.0,
+		"maximo": 95.0,
 		"paso": 1.3,
 		"corrida": 3.2,
 		"sombra": true,
-		"lineas":
-		["c_monte", "c_aviso", "c_acompanar", "c_minuto", "c_comisaria", "c_gomas", "c_pala", "c_juro", "c_anios"],
-		"cada": 18.0,
 		"guion":
 		[
 			# La bajada corriendo: se frena, barre, escucha.
@@ -299,35 +293,21 @@ const ARENAS := [
 			[21.5, "mira", Vector3(-7.2, .7, 33)],
 			[22.0, "musica", "sospecha"],
 			[28.0, "mira", Vector3(-17, .8, 33)],
-			[34.0, "va", "troncos", 1.6],
+			[34.0, "va", "s28", 1.6],
 			[34.5, "musica", "recorre"],
-			[44.0, "mira", Vector3(-23, .8, 38)],
-			[50.0, "va", "bajo", 1.6],
-			[61.0, "mira", Vector3(-35, .7, 47.5)],
-			[66.0, "va", "alambre", 1.3],
-			[73.0, "mira", Vector3(-44, .8, 51)],
-			# La vuelta desde el bajo.
-			[82.0, "va", "bajo", 1.3],
-			[89.0, "mira", Vector3(-31.5, .6, 41.5)],
-			[94.0, "va", "troncos", 1.3],
-			[107.0, "mira", Vector3(-20, .9, 31)],
-			[113.0, "va", "bif", 1.3],
-			[124.0, "mira", Vector3(-4, .7, 21)],
-			[130.0, "va", "s9", 1.3],
-			[141.0, "mira", Vector3(5, .8, 12)],
-			[146.0, "va", "bif", 1.3],
-			# Se mete por la huella vieja: el sendero al bajo queda libre a su espalda.
-			[157.0, "mira", Vector3(-7.2, .7, 33)],
-			[160.0, "abre"],
-			[160.0, "va", "h4", 1.3],
-			[165.0, "mira", Vector3(-7, .6, 35)],
-			[176.0, "va", "bif", 1.3],
-			[181.0, "mira", Vector3(-12, .8, 29.5)],
-			[188.0, "va", "s28", 1.3],
-			[194.0, "mira", Vector3(-19, .8, 35)],
-			[203.0, "escucha"],
-			[203.8, "musica", "persigue"],
-			[210.0, "desaloja"],
+			[39.0, "mira", Vector3(-23, .8, 38)],
+			# Vuelve a la bifurcación y se mete por la huella vieja. Deja libre la bajada.
+			[43.0, "va", "bif", 1.6],
+			[49.0, "abre"],
+			[49.0, "va", "h4", 1.3],
+			[53.0, "mira", Vector3(-7, .6, 35)],
+			[63.0, "va", "bif", 1.3],
+			[68.0, "mira", Vector3(-12, .8, 29.5)],
+			[73.0, "va", "troncos", 1.6],
+			[82.0, "mira", Vector3(-23, .8, 38)],
+			[88.0, "escucha"],
+			[88.8, "musica", "persigue"],
+			[95.0, "desaloja"],
 		],
 	},
 	{
@@ -368,44 +348,30 @@ const ARENAS := [
 		"recorrido": ["pie"],
 		"escondites": [[Rect2(-45.8, 56.9, 3.2, 1.4), "agachado"], [Rect2(-41.6, 55.4, 2.4, 1.2), "agachado"]],
 		"entrada": [Vector3(-39.6, .08, 50.4), Vector3(-.83, 0, .55)],
-		# Lo que tarda en bajar detrás de Nico cuando éste ya cumplió el sendero.
-		"entra": 15.0,
-		"minimo": 80.0,
-		"maximo": 120.0,
+		# Ventaja máxima al bajar desde el sendero. Si lo venía pisando, llega casi con él.
+		"entra": 16.0,
+		"minimo": 22.0,
+		"maximo": 43.0,
 		# Baja despacio: sabe que no hay salida.
 		"paso": 1.0,
 		"corrida": 1.3,
 		"sombra": true,
-		"lineas": [],
-		"cada": 0.0,
 		"guion":
 		[
 			[0.0, "aparece", "alto"],
 			[0.5, "va", "entrada", 1.0],
-			[6.0, "dice", "d_no_hay"],
-			# Alumbra el pie del paredón, el agua, la pasarela.
-			[6.0, "mira", Vector3(-47.0, .9, 49.5)],
-			[14.0, "mira", Vector3(-52.0, .2, 53.0)],
-			[22.0, "mira", Vector3(-45.4, 1.9, 45.5)],
-			[30.0, "va", "d1", 1.0],
-			[36.0, "mira", Vector3(-47.0, .9, 50.0)],
-			[44.0, "va", "playa", 1.0],
-			[49.0, "mira", Vector3(-52.0, .3, 55.0)],
-			# Da la vuelta al paredón por el lado seco.
-			[56.0, "va", "terraplen", 1.0],
-			# Lo vuelve a decir, más para él: en el tajamar no queda otra cosa que decir hasta la captura, y
-			# el que está quieto en un rincón no pasa cien segundos sin oír nada.
-			[62.0, "dice", "d_no_hay"],
-			[66.0, "mira", Vector3(-43.7, .6, 40.0)],
-			[72.0, "va", "d1", 1.0],
-			[78.0, "mira", Vector3(-47.0, 1.0, 51.0)],
-			[80.0, "abre"],
-			[82.0, "va", "pie", 1.0],
-			[90.0, "mira", Vector3(-46.6, .4, 46.5)],
-			[100.0, "va", "orilla_s", 1.0],
-			[108.0, "mira", Vector3(-44.2, .5, 57.6)],
-			# Va derecho al pajonal.
-			[120.0, "desaloja"],
+			[5.5, "dice", "d_no_hay"],
+			# Desde arriba barre el agua y la pasarela. Al bajar ya le corta la salida.
+			[5.5, "mira", Vector3(-52.0, .2, 53.0)],
+			[10.0, "mira", Vector3(-45.4, 1.9, 45.5)],
+			[14.0, "va", "d1", 1.0],
+			[19.0, "mira", Vector3(-47.0, .9, 50.0)],
+			[22.0, "abre"],
+			[22.0, "va", "playa", 1.0],
+			[27.0, "va", "pie", 1.0],
+			[32.0, "mira", Vector3(-46.6, .4, 46.5)],
+			[35.0, "va", "orilla_s", 1.0],
+			[43.0, "desaloja"],
 		],
 	},
 ]

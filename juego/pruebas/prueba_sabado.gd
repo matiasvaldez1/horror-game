@@ -179,7 +179,24 @@ func apagon():
 		ver(d.datos.get("sab_fijo") == salida[1], "queda anotado: %s" % d.datos.get("sab_fijo"))
 		ver(d.paso == "cruza" and not d.llamadas.callado(), "cuelga y cruza (%s)" % d.paso)
 		ver(d.conciencia.enfrenta() == puntos, "no da puntos")
+	# Puede vencer tanto la pregunta de Julián como su réplica después de contestar.
+	for contesto in [false, true]:
+		ir_a("sab_apagon", "fijo")
+		usar("fijo")
+		resp(0)
+		if contesto:
+			resp(0)
+		var anterior: String = d.datos.get("sab_fijo", "")
+		ver(d.llamadas.callado(), "atendió antes de dejar la charla abierta")
+		correr(d.CHARLA_TOPE + 1.0)
+		ver(d.paso == "cruza" and not d.llamadas.callado(), "al vencer la charla, cuelga y cruza sin otra espera")
+		ver(
+			d.llamadas.linea_atendida == "" and d.llamadas.estado("fijo_sabado") == "atendida",
+			"el fijo queda libre y la llamada cuenta como atendida"
+		)
+		ver(d.datos.get("sab_fijo", "") == anterior, "el vencimiento respeta lo respondido")
 	ir_a("sab_apagon", "fijo")
+	ver(not p.foco_suelto(), "retomar la llamada no deja la linterna del cruce anterior en la ruta")
 	ver(hasta(func(): return d.paso == "cruza", 20.0), "si no atiende, también cruza")
 	ver(d.datos.get("sab_fijo") == "no_atendio" and d.llamadas.estado("fijo_sabado") == "perdida", "queda como perdida")
 	# Las dos guiñadas, la linterna y la estación.

@@ -7,8 +7,8 @@ Las fotos de banda, el perro y la chica son siluetas pintadas con PIL y pasadas 
 trama de puntos. Nada identificable.
 
 El arte fijo de «Ahora no» sale de acá también: las placas de la tele del shop (tele_*), la foto del
-paredón, el volante, el sobre del laboratorio y las cinco copias del sobre (foto_1 a foto_5). Son
-vector plano con grano encima, sin trama de puntos: pesan poco y se cargan sin tirón.
+paredón, el volante y el sobre del laboratorio. Las cinco copias del sobre se toman en Godot
+con juego/medicion/fotos_viernes.gd.
 
 Uso:  python3 -m herramientas.afiches      (necesita fonttools y Pillow)
 Las unidades del dibujo son milímetros del papel real. El lado largo sale a 512 px
@@ -881,44 +881,6 @@ def _vineta(a, fuerza=0.5, color="#050507"):
 	a.rect(0, 0, a.w, a.h, f"url(#{clave})")
 
 
-def _persona(a, x, pie, alto, ropa, pantalon, pelo, piel="#b58a68", op=1.0, espaldas=True, inclina=0.0, brazos="caidos"):
-	"""Una figura de pie. `x` es el eje, `pie` el piso. De espaldas no tiene cara; `inclina` la vuelca."""
-	c = alto * 0.07
-	hombro = alto * 0.13
-	cuello = pie - alto + c * 2.1
-	cadera = pie - alto * 0.47
-	dx = inclina * alto * 0.12
-	# Piernas.
-	a.poli([(x - hombro * 0.8, cadera), (x - hombro * 0.05, cadera), (x - hombro * 0.25, pie), (x - hombro * 0.85, pie)], pantalon, op)
-	a.poli([(x + hombro * 0.05, cadera), (x + hombro * 0.8, cadera), (x + hombro * 0.9, pie), (x + hombro * 0.3, pie)], pantalon, op)
-	# Torso.
-	a.poli([(x + dx - hombro, cuello + c * 0.5), (x + dx + hombro, cuello + c * 0.5), (x + hombro * 0.85, cadera + c * 0.3), (x - hombro * 0.85, cadera + c * 0.3)], ropa, op)
-	# Brazos.
-	if brazos == "caidos":
-		for s in (-1, 1):
-			a.poli([(x + dx + s * hombro, cuello + c * 0.6), (x + dx + s * hombro * 1.35, cuello + c), (x + s * hombro * 1.3, cadera + c * 0.6), (x + s * hombro * 0.95, cadera + c * 0.4)], ropa, op)
-	elif brazos == "adelante":
-		a.poli([(x + dx + hombro, cuello + c * 0.6), (x + dx + hombro * 2.6, cuello + c * 2.6), (x + dx + hombro * 2.5, cuello + c * 3.3), (x + dx + hombro * 0.8, cuello + c * 1.8)], ropa, op)
-		a.poli([(x + dx - hombro, cuello + c * 0.6), (x + dx - hombro * 1.3, cuello + c), (x - hombro * 1.2, cadera + c * 0.4), (x - hombro * 0.9, cadera + c * 0.3)], ropa, op)
-	# Cuello y cabeza.
-	a.rect(x + dx - c * 0.35, cuello - c * 0.5, c * 0.7, c * 1.1, piel, op)
-	_elipse(a, x + dx, cuello - c * 1.1, c * 0.82, c, pelo if espaldas else piel, op)
-	if not espaldas:
-		_elipse(a, x + dx, cuello - c * 1.55, c * 0.86, c * 0.6, pelo, op)
-
-
-def _perro_grande(a, x, pie, largo, color="#0e0e10", op=1.0):
-	"""Chiquito: grande y negro, de costado, al trote."""
-	alto = largo * 0.62
-	_elipse(a, x, pie - alto * 0.62, largo * 0.42, alto * 0.24, color, op)
-	_elipse(a, x + largo * 0.42, pie - alto * 0.84, largo * 0.14, alto * 0.16, color, op)
-	a.poli([(x + largo * 0.5, pie - alto * 0.82), (x + largo * 0.66, pie - alto * 0.76), (x + largo * 0.5, pie - alto * 0.68)], color, op)
-	a.poli([(x + largo * 0.36, pie - alto), (x + largo * 0.42, pie - alto * 1.12), (x + largo * 0.46, pie - alto * 0.96)], color, op)
-	for px, corr in ((-0.3, -0.08), (-0.2, 0.1), (0.22, -0.1), (0.32, 0.08)):
-		a.linea(x + largo * px, pie - alto * 0.5, x + largo * (px + corr), pie, color, largo * 0.07, op)
-	a.linea(x - largo * 0.4, pie - alto * 0.7, x - largo * 0.6, pie - alto * 0.95, color, largo * 0.05, op)
-
-
 def _paredon(a, x0, y0, w, h, gris=False):
 	"""La foto del paredón dentro de la caja (x0, y0, w, h): enero, sol de frente, el tajamar atrás.
 	Una chica sentada en el paredón de piedra, las piernas colgando, la mochila bordó al lado."""
@@ -1169,198 +1131,10 @@ def sobre_laboratorio():
 	a.guardar()
 
 
-def _copia(n, fondo):
-	return Afiche(f"foto_{n}", 150, 100, fondo, px=384, semilla=n, sol=0.0, recto=True)
-
-
-def _estacion_lejos(a, x, y, w, noche=True):
-	"""La estación vista de lejos: la marquesina, la cenefa del shop y la vidriera con sus tubos."""
-	h = w * 0.34
-	a.rect(x, y - h, w, h, "#161a1f" if noche else "#b9b2a0")
-	a.rect(x - w * 0.04, y - h * 1.18, w * 1.08, h * 0.2, "#dfe6e3" if noche else "#e8e6de")
-	a.rect(x - w * 0.04, y - h * 1.0, w * 1.08, h * 0.05, "#17377f")
-	a.rect(x + w * 0.24, y - h * 0.72, w * 0.72, h * 0.6, "#cfeee0" if noche else "#5f7a80")
-	a.rect(x + w * 0.4, y - h * 0.72, w * 0.012, h * 0.6, "#2a3133")
-	a.rect(x + w * 0.66, y - h * 0.72, w * 0.012, h * 0.6, "#2a3133")
-	if noche:
-		_halo(a, x + w * 0.6, y - h * 0.4, w * 0.62, "#bfe8da", 0.42)
-		_halo(a, x + w * 0.5, y - h * 1.1, w * 0.5, "#e6efe9", 0.3)
-
-
-def foto_1():
-	"""Miércoles, casi de noche, desde adentro del monte: Nico de espaldas corre hacia la marquesina con
-	Chiquito al lado. Movida."""
-	a = _copia(1, "#0b1018")
-	_degrade(a, 0, 0, 150, 52, "#1c2a44", "#3b3f52")
-	a.rect(0, 50, 150, 50, "#12140f")
-	_degrade(a, 0, 50, 150, 22, "#2a2c24", "#14160f")
-	_estacion_lejos(a, 70, 52, 62)
-	_halo(a, 84, 70, 44, "#9fc4b8", 0.3)
-	# El que corre y el perro: cuatro pasadas corridas, que es como sale con 1/15.
-	for i, op in enumerate((0.22, 0.3, 0.42, 0.7)):
-		dx = (i - 3) * 2.6
-		_persona(a, 62 + dx, 78, 30, "#4f6178", "#2a2f3a", "#17130f", op=op, inclina=0.5)
-		_perro_grande(a, 82 + dx * 1.2, 80, 17, color="#060607", op=op)
-	# El monte en primer plano: troncos y ramas fuera de foco, casi negros.
-	for x, ancho, giro in ((6, 13, 3), (31, 5, -2), (128, 16, -5), (146, 8, 2)):
-		a.poli([(x - ancho / 2, 100), (x - ancho / 2 + giro, 0), (x + ancho / 2 + giro, 0), (x + ancho / 2, 100)], "#050607", 0.93)
-	for x1, y1, x2, y2, g in ((8, 30, 50, 12, 2.4), (130, 44, 96, 18, 2), (122, 22, 150, 6, 3), (0, 60, 26, 52, 1.6), (150, 70, 118, 60, 1.4)):
-		a.linea(x1, y1, x2, y2, "#050607", g, 0.9)
-	for _ in range(26):
-		_elipse(a, a.rng.uniform(0, 150), a.rng.uniform(0, 34), a.rng.uniform(2, 6), a.rng.uniform(1, 3), "#060807", 0.8)
-	_grano(a, 1500, 0.22, 0.14, 0.6)
-	_vineta(a, 0.6)
-	a.guardar()
-
-
-def foto_2():
-	"""De noche, desde la ruta: Nico en la ventanilla, con los tubos atrás. Afuera, del otro lado del
-	vidrio, no hay nadie."""
-	a = _copia(2, "#07090c")
-	_degrade(a, 0, 0, 150, 60, "#06080c", "#0c1014")
-	a.rect(0, 60, 150, 40, "#0a0c0d")
-	# El frente del shop: la cenefa, la vidriera encendida y el paño de la ventanilla.
-	a.rect(8, 14, 134, 9, "#cfd8d4")
-	a.rect(8, 23, 134, 2, "#17377f")
-	a.rect(8, 25, 134, 39, "#12161a")
-	a.rect(20, 29, 112, 31, "#bfe6d6")
-	for x in (20, 57, 94, 131):
-		a.rect(x - 0.8, 29, 1.6, 31, "#20272a")
-	a.rect(20, 43, 112, 1.3, "#d7a52a")
-	# Adentro: las góndolas, la heladera y Nico inclinado hacia la bandeja, la mano levantada.
-	a.rect(24, 46, 28, 14, "#55705f", 0.8)
-	a.rect(100, 34, 14, 26, "#39525a", 0.85)
-	for i, op in enumerate((0.35, 0.8)):
-		dx = (i - 1) * 1.6
-		_persona(a, 76 + dx, 66, 27, "#1d2a44", "#161a22", "#17130f", op=op, espaldas=False, inclina=0.35, brazos="adelante")
-	a.rect(70, 49, 18, 1.4, "#2a3133")
-	# Del lado de afuera: el playón mojado, vacío. La luz de la vidriera en el piso y nadie parado ahí.
-	_halo(a, 76, 44, 66, "#bfe8da", 0.3)
-	a.poli([(20, 64), (132, 64), (150, 100), (0, 100)], "#1b2a28", 0.7)
-	for i in range(6):
-		a.linea(30 + i * 17, 68 + (i % 2) * 3, 44 + i * 17, 68 + (i % 2) * 3, "#9fd0c2", 0.7, 0.35)
-	# La banquina, fuera de foco, abajo.
-	a.poli([(0, 88), (150, 84), (150, 100), (0, 100)], "#030404", 0.9)
-	_grano(a, 1700, 0.25, 0.16, 0.6)
-	_vineta(a, 0.7)
-	a.guardar()
-
-
-def foto_3():
-	"""Miércoles, casi las doce: Nico en la tranquerita con la pala, quemado por el flash."""
-	a = _copia(3, "#020203")
-	a.rect(0, 0, 150, 100, "#020203")
-	_halo(a, 78, 52, 78, "#f4efe2", 0.5)
-	# El alambrado y la tranquerita, blancos de flash.
-	for x in (14, 52, 118):
-		a.rect(x, 34, 3.4, 60, "#cfc8b4")
-	for y in (44, 58, 72):
-		a.linea(0, y, 54, y + 1, "#d9d4c4", 0.5, 0.9)
-		a.linea(120, y + 1, 150, y, "#d9d4c4", 0.5, 0.9)
-	a.poli([(54, 40), (58, 40), (58, 92), (54, 92)], "#b9b09a")
-	a.linea(56, 44, 76, 90, "#b9b09a", 2)
-	# Él, de frente, sorprendido: la cara y las manos quemadas, los ojos rojos.
-	_persona(a, 88, 96, 62, "#aab6c6", "#6c7280", "#3a302a", piel="#fbf3e6", espaldas=False)
-	for s in (-1, 1):
-		a.circ(88 + s * 1.7, 42.4, 0.85, "#e0261c")
-		a.circ(88 + s * 1.7, 42.4, 0.3, "#fff2d0")
-	# La pala, agarrada con las dos manos, cruzada.
-	a.linea(70, 88, 104, 50, "#d9c9a2", 2)
-	a.poli([(63, 86), (72, 82), (75, 93), (66, 97)], "#c9ccd0")
-	a.poli([(64.5, 89), (71, 86), (72.5, 91.5), (66.5, 94.5)], "#6a5238")
-	for x, y in ((80, 77), (97, 58)):
-		_elipse(a, x, y, 2.6, 2.2, "#fbf3e6")
-	# El pasto de adelante, blanco, y atrás nada.
-	for _ in range(60):
-		x = a.rng.uniform(0, 150)
-		a.linea(x, 100, x + a.rng.uniform(-2, 2), a.rng.uniform(88, 97), "#e6e2cf", 0.5, 0.7)
-	_grano(a, 1100, 0.2, 0.2, 0.6)
-	_vineta(a, 0.85, "#000000")
-	a.guardar()
-
-
-def foto_4():
-	"""Jueves a la tarde, desde adentro del auto gris: Nico cargándole a un auto en el surtidor."""
-	a = _copia(4, "#b9b2a0")
-	_degrade(a, 0, 0, 150, 46, "#c9d2d6", "#e6dcc4")
-	a.rect(0, 46, 150, 54, "#8f8a7e")
-	# La marquesina, la isla, el surtidor y el shop al fondo.
-	a.rect(18, 8, 132, 8, "#e6e8e4")
-	a.rect(18, 16, 132, 2, "#17377f")
-	for x in (44, 122):
-		a.rect(x, 18, 3.4, 46, "#dfe2de")
-	a.rect(120, 24, 30, 26, "#b9b2a0")
-	a.rect(124, 30, 26, 14, "#55707a")
-	a.rect(50, 60, 70, 4, "#c9c5b8")
-	a.rect(70, 34, 13, 27, "#eceee9")
-	a.rect(70, 34, 13, 6, "#17377f")
-	a.rect(72.5, 42, 8, 5, "#1d2a22")
-	# El auto que carga, de costado, y Nico con el pico en la mano.
-	a.poli([(84, 60), (87, 50), (98, 46), (124, 46), (132, 52), (140, 54), (140, 64), (84, 64)], "#7a2f3a")
-	a.poli([(99, 47.5), (122, 47.5), (128, 52.5), (96, 52.5)], "#2a3a44")
-	for x in (95, 129):
-		a.circ(x, 64, 5, "#17181a")
-		a.circ(x, 64, 2.2, "#8d8b82")
-	_persona(a, 90, 66, 31, "#2f4f86", "#2a2e38", "#17130f", espaldas=False, inclina=0.25, brazos="adelante")
-	a.linea(80, 44, 96, 52, "#1b1b1d", 1.1)
-	# Desde adentro: el borde del parabrisas, el parante, el espejo y el tablero, oscuros y fuera de foco.
-	a.poli([(0, 0), (150, 0), (150, 6), (26, 9), (0, 14)], "#101113")
-	a.poli([(0, 0), (20, 0), (9, 100), (0, 100)], "#0d0e10")
-	a.poli([(0, 84), (150, 78), (150, 100), (0, 100)], "#131416")
-	a.rect(60, 7, 26, 8, "#0d0e10", rx=2)
-	a.poli([(98, 80), (132, 78.5), (134, 84), (98, 85)], "#1d1f22")
-	# Reflejos del vidrio sucio.
-	a.linea(30, 20, 120, 70, "#f6efe0", 9, 0.07)
-	a.linea(50, 12, 140, 60, "#f6efe0", 5, 0.06)
-	a.rect(0, 0, 150, 100, "#e8b96a", 0.1)
-	_grano(a, 900, 0.14, 0.12, 0.55)
-	_vineta(a, 0.4)
-	a.guardar()
-
-
-def foto_5():
-	"""La casa de los abuelos, de día. El auto blanco en la puerta, con el baúl hacia la cámara."""
-	a = _copia(5, "#b9c4c9")
-	_degrade(a, 0, 0, 150, 44, "#a9c2d2", "#dfe4dc")
-	a.rect(0, 62, 150, 38, "#9a927f")
-	a.rect(0, 58, 150, 6, "#7d8a5a")
-	# La casa: frente bajo, revoque descascarado, puerta y dos ventanas con las persianas bajas.
-	a.rect(20, 22, 110, 38, "#d2c8ae")
-	a.poli([(16, 23), (134, 23), (128, 15), (22, 15)], "#8a4f3a")
-	a.rect(68, 34, 15, 26, "#5a4632")
-	a.rect(69.5, 36, 12, 10, "#46372a")
-	for x in (32, 100):
-		a.rect(x, 32, 20, 16, "#6f7a6a")
-		for i in range(5):
-			a.linea(x, 34.5 + i * 3, x + 20, 34.5 + i * 3, "#56604f", 0.6)
-	for _ in range(14):
-		_elipse(a, a.rng.uniform(22, 128), a.rng.uniform(24, 58), a.rng.uniform(2, 6), a.rng.uniform(1, 3), "#b9ae93", 0.7)
-	# El paraíso de la vereda.
-	a.rect(8, 30, 3.4, 32, "#4a3a2a")
-	for x, y, rr in ((6, 24, 11), (14, 18, 12), (2, 14, 9)):
-		a.circ(x, y, rr, "#4f6b3c", 0.95)
-	# El auto blanco, de cola: el baúl, la luneta, las ópticas y la chapa.
-	a.poli([(54, 78), (56, 62), (62, 58), (98, 58), (104, 62), (106, 78)], "#dcdacb")
-	a.poli([(63, 59), (97, 59), (93, 49), (67, 49)], "#c9c8bb")
-	a.poli([(66.5, 58), (93.5, 58), (90.5, 51), (69.5, 51)], "#3a4a54")
-	a.rect(54, 76, 52, 5, "#27292c")
-	for x in (56.5, 96.5):
-		a.rect(x, 66, 7, 4.4, "#c2301f")
-	a.rect(73, 70, 14, 4.4, "#12161d")
-	a.linea(57, 64.5, 103, 64.5, "#a9a798", 0.6)
-	for x in (58, 102):
-		a.rect(x - 3.5, 79, 7, 6, "#17181a")
-	a.rect(50, 84, 60, 2.2, "#6c6658", 0.5)
-	a.rect(0, 0, 150, 100, "#f6f0dc", 0.08)
-	_grano(a, 800, 0.12, 0.12, 0.55)
-	_vineta(a, 0.3)
-	a.guardar()
-
-
 TODOS = [kilmes, fernet, manaus, playadita, marlburro, no_se_fia, bustamante, camionero, pampa, promo_cafe,
 	calendario, pulgas, patricios, callejeritos, suspendido, changas, se_busca, falcon, damas,
 	tele_canal, tele_pronostico, tele_buscan, foto_paredon, tele_portarretrato, tele_viernes, volante,
-	sobre_laboratorio, foto_1, foto_2, foto_3, foto_4, foto_5]
+	sobre_laboratorio]
 
 if __name__ == "__main__":
 	for f in TODOS:

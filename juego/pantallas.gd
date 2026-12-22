@@ -142,6 +142,11 @@ func plano():
 	iniciar("plano")
 
 
+## La pausa y Ajustes conservan estas pantallas para no destapar la escena 3D.
+func sobre_negro() -> bool:
+	return modo in ["corte", "final", "regional"]
+
+
 func rotulo(
 	mensaje: String, x: int, y: int, w: int, h: int, tam: int, color: Color = MARFIL, centro: bool = false
 ) -> Label:
@@ -926,6 +931,38 @@ func diario(fecha: String, titular: String, cuerpo: String):
 	_aparecer()
 
 
+## Recorte opcional de El Regional. Sin temporizador, para leerlo con la letra elegida en Ajustes.
+func regional(hechos: PackedStringArray):
+	iniciar("regional")
+	gracia = 0.0 if instantaneo else GRACIA
+	fondo(0, 0, 1152, 648, Color("#050708"))
+	var tinta := Color("#24211c")
+	fondo(184, 38, 784, 488, Color("#d8d0bb"))
+	var cabecera := rotulo(Copy.t("final.diario.regional"), 226, 51, 700, 66, 34, tinta, true)
+	cabecera.add_theme_font_override("font", Estilo.serif(720, 2))
+	fondo(220, 128, 712, 2, tinta)
+	fondo(220, 133, 712, 1, tinta)
+	rotulo(Copy.t("final.diario.policiales_ruta"), 222, 142, 706, 28, 13, Color("#802e21"))
+	var texto_nota := rotulo("\n\n".join(hechos), 222, 185, 706, 310, 18, tinta)
+	texto_nota.name = "Hechos"
+	texto_nota.add_theme_font_override("font", Estilo.serif(440, 0))
+	texto_nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texto_nota.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	ajustar_regional()
+	fondo(220, 502, 712, 1, tinta)
+	elegir([Copy.t("movi.atras")], 515, 558, 185, Estilo.PASO)
+	_aparecer()
+
+
+## Al perder el foco, la pausa permite cambiar la letra incluso con la nota abierta.
+func ajustar_regional():
+	var texto_nota: Label = base.get_node("Hechos")
+	texto_nota.update_minimum_size()
+	while texto_nota.get_minimum_size().y > 310 and texto_nota.get_theme_font_size("font_size") > 14:
+		texto_nota.add_theme_font_size_override("font_size", texto_nota.get_theme_font_size("font_size") - 1)
+		texto_nota.update_minimum_size()
+
+
 ## Pantalla de cierre del episodio: nombre del final, una frase de Nico, la antología que sigue, el link
 ## para opinar, la carpeta con ritmo.csv y la vuelta al título. Los botones de abajo van con el mouse: la
 ## lista de siempre se sigue eligiendo con el teclado y la E de los carteles no abre nada.
@@ -941,9 +978,9 @@ func final(nombre: String, frase: String, lista: Array):
 	var l := rotulo(frase, 176, 212, 800, 52, 16, Color(Estilo.HUESO, .82), true)
 	l.add_theme_font_override("font", Estilo.serif(420, 0, true))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# Después de esta historia no se agradece nada: la raya y las dos opciones.
+	# Dejar la línea de ayuda y el pie libres también con el acceso al diario.
 	fondo(556, 276, 40, 1, Estilo.TENUE)
-	elegir(lista, 486, 344, 280, Estilo.PASO)
+	elegir(lista, 486, 344 - (lista.size() - 2) * Estilo.PASO, 320, Estilo.PASO)
 	var opinion := Marca.bloque_opinion(
 		hud, base, Vector2(176, 438), 800, Copy.t("final.opinion_titulo"), Copy.t("final.opinion")
 	)
@@ -1043,7 +1080,7 @@ func entrada(e: InputEvent):
 		return
 	if (
 		gracia > 0.0
-		and (modo in ["final", "inicio"] or (modo == "dialogo" and _final))
+		and (modo in ["final", "inicio", "regional"] or (modo == "dialogo" and _final))
 		and (k in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or (k >= KEY_1 and k <= KEY_5))
 	):
 		return

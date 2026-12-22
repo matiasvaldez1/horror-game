@@ -284,6 +284,8 @@ func aplicar():
 	var escala: float = hud.ESCALAS[valores.letra]
 	if escala != hud.escala:
 		hud.reescalar(j, escala)
+		if j.ui.modo == "regional":
+			j.ui.ajustar_regional()
 	equipo.aplicar()  # gancho de equipo.gd: el único lugar donde se decide la calidad
 	aplicar_estetica()
 	if DisplayServer.get_name() != "headless":
@@ -667,8 +669,7 @@ func restablecer():
 func abrir():
 	if j.dev:
 		j.dev.hide()
-	# Sobre un cartel o la pantalla final el fondo negro sigue detrás de Ajustes.
-	j.ui.visible = j.ui.modo in ["corte", "final"]
+	j.ui.visible = j.ui.sobre_negro()
 	j.hud.menu.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if leer_pantalla() and guardar_luego:
@@ -692,7 +693,7 @@ func cerrar():
 	if guardar_luego and not guardar_luego.is_stopped():
 		guardar()
 	hide()
-	j.ui.visible = not j.pausa or j.ui.modo in ["corte", "final"]
+	j.ui.visible = not j.pausa or j.ui.sobre_negro()
 	j.hud.menu.visible = j.pausa
 	if j.pausa:
 		j.hud.boton_ajustes.grab_focus()

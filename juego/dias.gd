@@ -367,6 +367,8 @@ func avanzar(dt: float):
 func indicador() -> String:
 	if not activo or not _dia or paso == "" or final != "" or _cierre != "":
 		return ""
+	if llamadas and llamadas.linea_atendida == "fijo":
+		return ""
 	if dia == 4 and fase not in ["sab_turno", "sab_apagon"]:
 		return ""
 	return _dia.pista()
@@ -445,6 +447,8 @@ func _comunes() -> Array:
 
 
 func texto(id: String) -> String:
+	if id == "tajamar_agua" and not j.tajamar.decide_celular():
+		return ""
 	for sistema in _comunes():
 		var suyo: String = sistema.texto(id)
 		if suyo != "":

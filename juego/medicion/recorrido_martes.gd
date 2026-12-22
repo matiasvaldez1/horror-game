@@ -555,6 +555,7 @@ func llegada():
 	await caminar(Vector3(4.0, 0, -5.8))
 	await abrir_puerta("frente")
 	await caminar(Vector3(0, 0, -1.0), .65)
+	await usar("sergio")
 	await contestar("martes.sergio_inicio")
 	anotar("fin de la llegada")
 

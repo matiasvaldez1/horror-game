@@ -27,6 +27,8 @@ var d
 var tabla: Array = Datos.LLAMADAS
 ## El id de la que está sonando, o "".
 var sonando := ""
+## Mientras se escucha del otro lado, el tubo ya está descolgado aunque no haya diálogo en pantalla.
+var linea_atendida := ""
 ## El tramo en que empezó a sonar: si cambia, se pierde.
 var _fase_sonando := ""
 var _resta := 0.0
@@ -87,9 +89,7 @@ func _puede(cual: String) -> bool:
 func avanzar(dt: float):
 	if not d.activo or d.final != "":
 		return
-	# Otra partida, o un salto del panel: lo que sonaba en la anterior no sigue en esta.
 	if not is_same(_partida, d.datos):
-		_partida = d.datos
 		reponer(d.datos)
 	_entrar_mensajes(dt)
 	if sonando != "":
@@ -122,6 +122,10 @@ func _entrar_mensajes(dt: float):
 ## Para el día: hace sonar `id` ahora, si la línea puede y no hay otra en curso. Una llamada suena una
 ## sola vez por partida; con «de_nuevo», una que se perdió vuelve a sonar (el fijo del martes insiste).
 func llamar(id: String, de_nuevo := false) -> bool:
+	# Al retomar, el paso puede hacer sonar el fijo antes del primer avanzar().
+	# Limpiar la partida anterior ahora evita cortar la llamada nueva en ese cuadro.
+	if not is_same(_partida, d.datos):
+		reponer(d.datos)
 	var f := fila(id)
 	if f.is_empty():
 		push_error("Llamadas: no existe la llamada " + id)
@@ -189,6 +193,7 @@ func atender(cual := "nokio") -> bool:
 		return false
 	var id := sonando
 	sonando = ""
+	linea_atendida = cual
 	_anotar(id, "atendida")
 	if cual == "fijo":
 		j.sonido.descolgar()
@@ -213,6 +218,7 @@ func rechazar(cual := "nokio") -> bool:
 
 ## Corta: el ambiente vuelve despacio.
 func colgar():
+	linea_atendida = ""
 	callar(false)
 	j.sonido.cuerpo("clic")
 
@@ -266,8 +272,10 @@ func perdidas() -> Array:
 
 
 ## Al cambiar de partida o saltar: nada sonando y el ambiente en su lugar.
-func reponer(_datos: Dictionary):
+func reponer(datos: Dictionary):
+	_partida = datos
 	if sonando != "" and linea(sonando) == "fijo":
 		j.sonido.descolgar()
 	sonando = ""
+	linea_atendida = ""
 	callar(false)

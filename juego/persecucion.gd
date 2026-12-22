@@ -9,8 +9,8 @@ extends Node3D
 ## Variante por tramos guionados (el «plan B» que pidió docs/auditorias/4.0/GRIS.md): el tiempo es de
 ## Julián. Cada arena tiene su línea de tiempo y él la sigue; si ve a Nico la deja, lo corre, lo agarra
 ## (o no llega) y vuelve a donde su guion dice que tiene que estar. La salida de una arena queda libre en
-## un momento de ese guion (`abre`, el mínimo) y a `desaloja` (el máximo) va a buscarlo. Así la noche dura
-## parecido corra o se esconda, y lo que cambia es lo que cuesta.
+## un momento de ese guion (`abre`) y a `desaloja` (el máximo) va a buscarlo. En el sendero Nico puede
+## adelantarse por su cuenta y llegar al pie del paredón antes que él.
 ##
 ## Lo que cerró el hueco de los agarres que encontró el prototipo:
 ##   · como mucho dos agarres por arena, y ninguno termina la partida;
@@ -162,9 +162,8 @@ var _dichas := {}
 var _pendientes: Array = []
 ## Las del guion que pueden esperar unos segundos a que se vaya el aviso que hay: [línea, hasta cuándo].
 var _blandas: Array = []
-var _relleno: Array = []
-var _cada := 0.0
 var _linea_t := 0.0
+var _explico_monte := false
 var _relleno_t := 0.0
 var _visto_t := 0.0
 var _grito_pedido := false
@@ -398,6 +397,10 @@ func limpiar():
 func reponer(_datos_partida: Dictionary):
 	if activa or _puesto:
 		limpiar()
+	# Al cruzar la ruta el foco ya está en el mundo, antes de que empiece la primera arena.
+	if is_instance_valid(foco) and foco_suelto():
+		foco.hide()
+		recoger_foco()
 
 
 ## El prompt de [E] de la tranca de la arena. "" si no es suya o si todavía no responde.
@@ -495,10 +498,10 @@ func _entrar(i: int, demora: float):
 	_grito_pedido = false
 	_grito = false
 	_quieto_t = 0.0
-	if not _a.lineas.is_empty() or not _a.get("final", false):
-		_relleno = _a.lineas
-		_cada = _a.cada
-	_relleno_t = _cada
+	_relleno_t = _a.get("cada", 0.0)
+	_linea_t = 0.0
+	_explico_monte = false
+	_visto_t = 0.0
 	_preparar_grafo()
 	plan = []
 	en = {"a": "", "b": ""}
@@ -551,11 +554,12 @@ func _pasar(motivo: String):
 		_capturar()
 		return
 	var sigue: Dictionary = Arenas.ARENAS[arena + 1]
-	# Lo que Nico se adelantó, Julián lo tarda en llegar; si lo traía corrido, llega atrás suyo.
+	# Tras el corte sólo le falta bajar desde donde se quedó al perderlo de vista.
 	var demora := 0.0
 	if sigue.has("entra"):
-		var corrido: bool = motivo in ["agarre", "desalojo"] and t_arena >= _a.minimo
-		demora = 4.0 if corrido else maxf(0.0, _a.minimo - t_arena) + float(sigue.entra)
+		demora = 4.0
+		if motivo == "camina" and _presente:
+			demora = minf(sigue.entra, demora + _plano(_pie() - nodos.alambre) / _a.corrida)
 	var a_donde := arena + 1
 	_transicion(func(): _entrar(a_donde, demora))
 
@@ -1040,9 +1044,10 @@ func _revelar():
 	if j.get("musica"):
 		j.musica.callar()
 	j.sonido.campo.silencio(9.0, "")
+	# El día limpia el HUD al cambiar al paso de la revelación. Primero ese cambio y después la línea.
+	revelacion.emit()
 	_decir("b_mochila_uno", true)
 	_linea_t = 2.4
-	revelacion.emit()
 
 
 func _cambiar(a: String):
@@ -1242,8 +1247,7 @@ func _perseguir(dt: float):
 		if agarres_arena < 2:
 			_agarrar()
 			return
-		# Con los dos gastados: en una arena por tramos se le escapa otra vez y baja solo (Julián tarda en
-		# seguirlo lo que faltaba); en la estación, desde que la salida responde.
+		# Con los dos gastados se escapa del sendero. En la estación necesita la salida abierta.
 		if _abierta or _a.tipo == "tramos":
 			_desalojar()
 			return
@@ -1631,9 +1635,11 @@ func _vale(id: String) -> bool:
 		"b_telefono":
 			# Sólo si el celular de ella está adentro de la mochila (lo guardó o no lo miró).
 			return d.decision("celular_cami") != "tiro"
+		"c_gomas":
+			return not d.datos.get("vie_vio_julian", false)
 		"c_pala":
 			# Sólo si el miércoles fue con la pala.
-			return d.decision("tapar") in ["miro", "no_miro"]
+			return d.decision("tapar") == "volvio"
 	return true
 
 
@@ -1653,21 +1659,51 @@ func _hablar(dt: float):
 	if _a.tipo == "guionada":
 		_gritar(dt)
 		return
-	# El relleno de la arena: una cada tanto, nunca dos seguidas, y sólo mientras busca.
-	if _relleno.is_empty() or _cada <= 0.0 or estado in ["sospecha", "persigue", "agarra"]:
+	if _a.id == "sendero":
+		if _presente and _linea_t <= 0.0 and estado != "agarra" and j.culpa.activa() != "claro_espaldas":
+			var id := _voz_monte()
+			if id != "" and not _dichas.has(id) and _decir(id):
+				_linea_t = 6.0 if id == "c_acompanar" else 10.0
+				if id not in ["c_acompanar", "c_minuto", "c_juro", "c_anios"]:
+					_explico_monte = true
 		return
-	if _a.id == "estacion" and not _suelto:
+	if _a.id != "estacion" or not _suelto or estado in ["sospecha", "persigue", "agarra"]:
 		return
 	_relleno_t -= dt
 	if _relleno_t > 0.0 or _linea_t > 0.0:
 		return
-	for id in _relleno:
+	for id in _a.lineas:
 		if _dichas.has(id) or not _vale(id):
 			continue
 		if _decir(id):
-			_relleno_t = _cada
+			_relleno_t = _a.cada
 			_linea_t = 3.0
 		return
+
+
+## El recuerdo de Julián acompaña la bajada, incluso si Nico se le adelanta. Un encuentro o un
+## desvío puede sumar una frase. Al salir del monte, las que no llegaron a decirse se quedan ahí.
+func _voz_monte() -> String:
+	var n: Vector3 = j.nico.global_position
+	var avance := maxf(n.z, _pie().z)
+	if not _dichas.has("c_acompanar"):
+		return "c_acompanar" if _veo or avance >= nodos.s9.z else ""
+	if not _dichas.has("c_minuto"):
+		return "c_minuto" if avance >= nodos.bif.z else ""
+	if _veo and not _dichas.has("c_juro"):
+		return "c_juro"
+	if n.x <= nodos.s42.x:
+		return "c_anios"
+	# Una sola explicación, según dónde esté Nico cuando Julián deja libre la bajada.
+	if _explico_monte or not _abierta:
+		return ""
+	if n.z <= nodos.s9.z:
+		return "c_gomas" if _vale("c_gomas") else "c_comisaria"
+	if en.a == "h4" and n.x > nodos.s28.x:
+		return "c_pala" if _vale("c_pala") else "c_monte"
+	if n.x <= nodos.s28.x:
+		return "c_aviso"
+	return ""
 
 
 ## El grito del depósito: cuando Nico toca el alambre de la tranquerita (después de «¿Qué hace acá?»), o

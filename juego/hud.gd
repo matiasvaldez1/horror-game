@@ -238,7 +238,7 @@ func sonar_menu(id: String):
 func fondo_de_pausa(oscuro := false):
 	if is_instance_valid(fondo_pausa):
 		fondo_pausa.free()
-	fondo_pausa = camara(menu, oscuro or j.ui.modo in ["corte", "final"])
+	fondo_pausa = camara(menu, oscuro or j.ui.sobre_negro())
 
 
 func al_pausar():
@@ -670,13 +670,20 @@ static func lectura(txt: String) -> float:
 ## Un aviso abajo. No pisa al que se está leyendo: si el nuevo es menos importante espera su turno, y si
 ## pasa adelante, el cortado vuelve después. Dura según su largo (nunca menos que `segundos`).
 ## Prioridad: 0 espera siempre, 1 lo normal, 2 urgente (el cortado no vuelve). Vacío, borra todo.
-func aviso(txt: String, segundos: float = 3.0, prioridad := 1):
+## Los pensamientos encadenados llevan el mismo grupo. Al avanzar en la escena,
+## una pista anterior ya no tiene sentido aunque no se haya terminado de leer.
+func aviso(txt: String, segundos: float = 3.0, prioridad := 1, grupo := ""):
 	# Un aviso vacío borra lo que hay y lo que esperaba.
 	if txt == "":
 		cola.clear()
 		_mostrar({"texto": "", "dura": 0.0, "prioridad": 1})
 		return
 	var nuevo := {"texto": txt, "dura": maxf(segundos, lectura(txt)), "prioridad": prioridad, "desde": _ahora()}
+	if grupo != "":
+		nuevo["grupo"] = grupo
+		for i in range(cola.size() - 1, -1, -1):
+			if cola[i].get("grupo", "") == grupo:
+				cola.remove_at(i)
 	var leyendo := tiempo > .25 and _puesto != "" and texto.text == _puesto
 	if leyendo and txt == _puesto:
 		tiempo = maxf(tiempo, nuevo.dura)
@@ -684,10 +691,12 @@ func aviso(txt: String, segundos: float = 3.0, prioridad := 1):
 	if leyendo and prioridad < actual.get("prioridad", 1):
 		_encolar(nuevo)
 		return
-	if leyendo and prioridad < 2 and actual.get("prioridad", 1) >= 1:
+	var reemplaza: bool = grupo != "" and actual.get("grupo", "") == grupo
+	if leyendo and not reemplaza and prioridad < 2 and actual.get("prioridad", 1) >= 1:
 		var dura: float = actual.get("dura", 3.0)
-		if dura - tiempo < dura * .6:
+		if dura - tiempo < dura * .6 and not actual.get("reanudado", false):
 			var resto := actual.duplicate()
+			resto.reanudado = true
 			resto.dura = maxf(1.8, tiempo)
 			resto.desde = _ahora()
 			_encolar(resto, true)
@@ -729,8 +738,9 @@ func libre() -> bool:
 ## Los subtítulos y su cola son independientes de este renglón.
 func actualizar_objetivo(dt := 0.0):
 	var libre: bool = reloj.visible and not j.pausa and not panel.visible and j.ui.modo == "" and j.lectura == ""
-	atajo.self_modulate.a = 1.0 if libre else 0.0
 	var mostrar: bool = libre and j.desvio != null and j.desvio.activo
+	var en_orilla: bool = mostrar and j.tajamar.decide_celular()
+	atajo.self_modulate.a = 1.0 if libre and not en_orilla else 0.0
 	if mostrar and objetivo.visible and dt > 0.0:
 		_consulta_objetivo -= dt
 		if _consulta_objetivo > 0.0:

@@ -52,9 +52,9 @@ const JUE_BUSCAN := "buenos_aires"
 ## Sergio, de espaldas a la puerta y a la tele: no se da vuelta en todo el día.
 const RUMBO_SERGIO := -.15
 ## Doña Irma viene de la punta del playón hasta la puerta del shop.
-const PUERTA_IRMA := Vector3(-1.5, 0, -5.6)
+const PUERTA_IRMA := Vector3(.30, 0, -5.6)
 const CAMINO_IRMA := [Vector3(-9.5, 0, -8.4), Vector3(-2.8, 0, -6.0)]
-const HABLA_IRMA := 4.2
+const HABLA_IRMA := 3.8
 ## Julián, agachado junto a la rueda trasera del auto de Nico: la Cámara 2 lo tiene en cuadro. Se va
 ## caminando por debajo de la cámara, hacia el fondo.
 const JULIAN_AUTO := Vector3(9.95, 0, 1.3)
@@ -502,7 +502,7 @@ func _seguir_turno():
 				_t = 0.0
 				j.sonido.play_fx("aplausos", PUERTA_IRMA + Vector3.UP * 1.36)
 		["irma", "espera"]:
-			if _metros(PUERTA_IRMA) < HABLA_IRMA:
+			if _metros(j.gente.posicion(IRMA)) < HABLA_IRMA and not j.gente.en_camino(IRMA):
 				_irma_habla()
 			elif _t > 25.0:
 				_t = 0.0
@@ -549,7 +549,38 @@ func _irma_viene():
 	_sub = "viene"
 
 
+## Las jambas y el cartel están fundidos con la puerta y no tienen colisión propia.
+## Proyectar la mirada sobre los dos paños evita apuntar al marco en vez de a los ojos.
+func _vista_irma(ojos: Vector3, donde: Vector3) -> bool:
+	var frente = j.edificio.puertas.frente
+	var hoja: Vector3 = frente.hoja.global_position
+	var base: Vector3 = frente.base.global_position
+	if ojos.z > base.z and donde.z < base.z:
+		var x := lerpf(ojos.x, donde.x, inverse_lerp(ojos.z, donde.z, base.z))
+		if x < -2.1 or absf(x - base.x) < .16 or absf(x - base.x - frente.ancho) < .16:
+			return false
+	if ojos.z > hoja.z and donde.z < hoja.z:
+		var x := lerpf(ojos.x, donde.x, inverse_lerp(ojos.z, donde.z, hoja.z)) - hoja.x
+		if absf(x - .045) < .18 or absf(x - (frente.ancho - .045)) < .18 or absf(x - frente.ancho * .5) < .32:
+			return false
+	return true
+
+
 func _irma_habla():
+	var ojos: Vector3 = j.nico.cam.global_position
+	var pie: Vector3 = j.gente.posicion(IRMA)
+	if not _vista_irma(ojos, pie):
+		# Irma da un paso al costado antes de hablar. No desplazar a Nico ni atravesar el vidrio.
+		if j.gente.en_camino(IRMA) or j.edificio.puertas.frente.moviendo:
+			return
+		for i in range(1, 10):
+			for signo in [-1, 1]:
+				var otra: Vector3 = pie + Vector3.RIGHT * (.23 * i * signo)
+				if absf(otra.x) < 2.0 and _metros(otra) < HABLA_IRMA and _vista_irma(ojos, otra):
+					j.gente.andar(IRMA, [otra], 1.15, 0.0)
+					return
+		return
+	j.gente.mirar(IRMA, j.nico.cam)
 	_sub = "habla"
 	_cola.clear()
 	_hablar("vie_irma", IRMA, Copy.t("viernes.irma_perro"), [Copy.t("viernes.nico_calla")])
@@ -1330,9 +1361,9 @@ class Visor:
 		mouse_filter = MOUSE_FILTER_IGNORE
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		hide()
-		# Las cinco copias y el volante se rasterizan con la carga: abrir el sobre no carga nada.
+		# Las copias de medicion/fotos_viernes.gd ya están reveladas. Al abrir el sobre sólo se dibujan.
 		for nombre in ["foto_1", "foto_2", "foto_3", "foto_4", "foto_5"]:
-			_texturas[nombre] = _afiche(nombre, 2.0)
+			_texturas[nombre] = load("res://afiches/%s.webp" % nombre)
 		_texturas["volante"] = _afiche("volante", 2.0)
 		j.hud.panel.visibility_changed.connect(_panel)
 

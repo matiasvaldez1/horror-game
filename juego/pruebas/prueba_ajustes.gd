@@ -580,6 +580,23 @@ func ejecutar():
 	j.poner_pausa(true)
 	verificar(not j.hud.boton_caja.disabled, "«Volver a la caja» en el turno")
 	j.poner_pausa(false)
+	# Al cambiar de ventana durante el epílogo, la pausa deja a la vista el mismo recorte.
+	var hechos := PackedStringArray()
+	for fila in j.finales.epilogo("huida"):
+		hechos.append(fila[1])
+	j.ui.regional(hechos)
+	var nota: Label = j.ui.base.get_node("Hechos")
+	j.poner_pausa(true)
+	verificar(j.ui.visible and j.hud.boton_caja.disabled, "el diario sigue debajo de la pausa")
+	a.abrir()
+	verificar(j.ui.visible, "Ajustes no destapa el mundo detrás del diario")
+	for letra in ["Chico", "Muy grande", "Normal"]:
+		a.cambiar("letra", letra)
+		verificar(nota.position.y + nota.get_minimum_size().y < 502, "el diario entra al cambiar la letra a " + letra)
+	a.cerrar()
+	verificar(j.ui.visible and j.pausa, "la nota sigue detrás del menú al volver de Ajustes")
+	j.poner_pausa(false)
+	verificar(j.ui.modo == "regional" and j.ui.base.get_node("Hechos") == nota, "reanudar conserva el recorte")
 	migracion(a)
 	await j.apagar_audio_de_prueba()
 	await create_timer(.15).timeout

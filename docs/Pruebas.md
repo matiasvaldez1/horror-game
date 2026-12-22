@@ -14,10 +14,10 @@ python3 herramientas/verificar_demo.py --paralelo 6 --solo prueba_martes prueba_
 | `prueba_desvio_entrada` | Comprueba los planos de la casa, los textos, la luz al volver al playón y el salto desde el primer cuadro o a mitad de la secuencia. |
 | `prueba_circulacion` | Barre el paso por el depósito, la parra y el baño con tres trayectorias paralelas. Recorre con el cuerpo de Nico los pasillos del local, la entrada de Irma, el depósito, el baño, la tranquera y el paso junto al generador. |
 | `prueba_transito` | Revisa los giros de cinco vehículos y del Renault, la separación del pilar y la isla, el paso del pasajero, la bajada del chofer y el alcance de la manguera. |
-| `prueba_finales` | Las 64 combinaciones de decisiones con los dos finales, las respuestas tachadas, los tres golpes y las tarjetas. |
+| `prueba_finales` | Las 64 combinaciones de decisiones con los dos finales, las respuestas tachadas, los tres golpes, los planos de cierre y la consulta opcional del diario. |
 | `prueba_persecucion`, `prueba_persecucion_azar` | Las cuatro arenas del sábado con cinco jugadores y veinte semillas por arena. |
-| `prueba_despistado` | Los 24 tramos con el que no hace nada, el que se va lejos y el que toca todo. Cuenta como orientación el objetivo visible que coincide con el paso en curso. Sólo espera la elección del final. |
-| `prueba_dias_recorrido` | La campaña entera sin tocar nada: llega sola a la elección. |
+| `prueba_despistado` | Los 24 tramos con el que no hace nada, el que se va lejos y el que toca todo. Cuenta como orientación el objetivo visible que coincide con el paso en curso. El martes debe esperar al jugador en la charla inicial, el despacho, el cobro y el cierre. |
+| `prueba_dias_recorrido` | La campaña hasta la elección, con las acciones obligatorias del martes simuladas en sus zonas. |
 | `prueba_dias_guardado` | Guardar, retomar y saltar al mismo punto dan lo mismo, en cada día. |
 | `prueba_sustos` | Las dos capas (lo real y la culpa) nunca caen en el mismo minuto, sobre un recorrido de los cinco días. |
 | `prueba_dias_dev_<día>` | Cada fila del panel F1 abre con objetivo y con Nico sobre piso. |
@@ -85,7 +85,7 @@ Elegí **Empezar**. Con **F1** (sólo en el proyecto, no en el EXE) la pestaña 
 
 **Martes 14 · primer turno**
 
-- Empezá frente al auto con Chiquito. Acercate a Sergio y comprobá que la hoja del mostrador coincida con lo que te pide.
+- Empezá frente al auto con Chiquito. Esperá cinco minutos al lado del auto. El objetivo de hablar con Sergio debe seguir activo. Acercate, usá la tecla de interacción y comprobá que la hoja del mostrador coincida con lo que te pide.
 - Probá usar el surtidor antes de que estacione la camioneta. Cuando Aníbal pida $20 de súper, usá el surtidor 2 una vez. El importe debe parar en $20 aunque vuelvas a tocar la tecla.
 - Volvé al local antes que Aníbal. Tiene que entrar por la puerta, dejar $50 en el mostrador y esperar. Probá guardar y retomar ahí.
 - Apuntá a la registradora, el cajón, el billete o el cliente. Un toque cobra y devuelve $30. Aníbal vuelve a la camioneta y Sergio se despide.
@@ -100,17 +100,22 @@ Elegí **Empezar**. Con **F1** (sólo en el proyecto, no en el EXE) la pestaña 
 - **Las dos capas tienen que leerse como dos cosas.** Al agarrar el collar, la figura quieta entre los árboles: sin sonido, y el perro no la mira. Un minuto después, pasos atrás: se oyen, y el perro es el primero en notarlos. Si la alumbrás, queda una rama con una bolsa.
 - Quedate quieto: a los 100 segundos hay pista, a los 6 minutos Chiquito viene a buscarte y a los 10 vuelve solo. La línea de doña Irma («nunca se mete ahí») no se pierde.
 - De noche: el auto gris enfrente (mirarlo, cruzar y encontrar la colilla, o esperar a Cacho) y la clienta del baño: «Es un minuto.», las pisadas mojadas que no se pueden trapear, el baño que estaba con llave.
-- El baúl entreabierto y la pala: volver a tapar (hay un flash en la tranquerita), mirar y cerrar, o no mirar.
+- Al ver y agarrar la pala no tiene que reaparecer el pensamiento anterior sobre Chiquito. El baúl entreabierto y la pala: volver a tapar (hay un flash en la tranquerita), mirar y cerrar, o no mirar.
 
 **Jueves 16 · siluetas**
 
+- Andá directo a la caja sin leer el SMS. Sergio no ofrece una charla vacía. Cuando llegue el mensaje, comprobá que tanto el HUD como Tab te remitan al celular.
 - Doña Irma cuenta que preguntaron «si andabas solo o con una chica», con Sergio oyendo.
 - El corte: sacá el Nokio a oscuras. Sale en Borradores, el cursor escribe «Yo no quise» y lo borra, una sola vez. Las pilas, la casilla con el candado abierto y el generador (canilla, cebador, tirar).
 - La noticia: subí el volumen, cambiá de canal o no toques nada. La foto es la clienta del baño y el paredón es el de ayer.
 - 22:50: la alarma en el armario. El teléfono rojo en la mochila. En el paredón, tirarlo o guardárselo; darse vuelta sin elegir también es guardárselo.
 - El cierre: no deja irse con la llave del pilar baja.
 
+- En la orilla, probá llegar con la linterna y sin ella. Al elegir qué hacer con el celular rojo no hace falta apuntar al agua. Comprobá que la linterna quede en la mano y que vuelvan sus controles al terminar.
+
 **Viernes 17 · escalada**
+
+- Acercate a Irma desde el centro y los lados de la entrada con la puerta abierta y cerrada. Se tiene que ver la cara. Revisá las copias del sobre, el dorso y el zoom con ambos antecedentes del miércoles.
 
 - Sergio no mira a Nico en todo el tramo. Los tres mensajes de la madre: «Fui yo.» se ve tachada y no se puede mandar.
 - El sobre con las copias (cuatro, o cinco si el miércoles volvió con la pala), las cubiertas con Julián en la Cámara 2, el volante en la columna del surtidor.
@@ -123,7 +128,7 @@ Elegí **Empezar**. Con **F1** (sólo en el proyecto, no en el EXE) la pestaña 
 - Tito y las gomas, la nota de Sergio (con un renglón más si el volante quedó pegado), el pasaje de la madre.
 - 21:15, el apagón. El generador sin capuchón. El fijo: es la primera vez que Julián habla.
 - La persecución, en cuatro arenas: la estación, el depósito (la revelación: «Esta es la mochila de Cami»), el sendero y el tajamar. **«¡DECIME DÓNDE LA DEJASTE!» tiene que oírse de cerca**, en la tranquerita. Ella aparece de espaldas, con Julián ahí: él no la ve. **El sendero tiene que poder caminarse con la sola pantalla del Nokio.**
-- La captura es siempre en el paredón. La elección no tiene reloj: sin entrada no hay final, y Julián insiste cada 40 segundos.
+- Corré y repetí escondiéndote. Al llegar al tajamar, Julián debe alcanzarte sin sumarte al final el tiempo que ganaste en el sendero. La captura es siempre en el paredón. La elección no tiene reloj: sin entrada no hay final, y Julián insiste cada 40 segundos.
 
 ## Los dos finales
 
@@ -131,9 +136,9 @@ Elegí **Empezar**. Con **F1** (sólo en el proyecto, no en el EXE) la pestaña 
 |---|---|---|
 | Cómo se elige | «En el monte. Yo te llevo.» | «Estirar la mano hasta la linterna.» y tres veces «Pegar», una por pulsación. |
 | Qué probar | La confesión con sus tachadas según cuánto enfrentó (con 0 o 1, sólo «…»). «Perdoname.» está siempre tachada. El teléfono como prueba, si lo guardó o si lo tiró. «Ayudar» no ayuda: «No la toques.» | Negar una vez antes. Entre golpe y golpe no pasa nada solo. «Arrancar» y las tres llamadas de «Mamá». |
-| Cómo termina | Las tarjetas, el amanecer y los dos últimos SMS de la madre, que cambian con lo que le contestó el viernes. | Las tarjetas: a Camila la siguen buscando. |
+| Cómo termina | Dos placas, el amanecer y los SMS de la madre. El primero depende de la respuesta del viernes. | Tres llamadas en la ruta y la vibración sobre negro. |
 
-En los dos el guardado se borra y la pantalla de cierre lleva la línea de ayuda (144).
+En ambos finales, abrí **Leer el diario**, verificá los hechos correspondientes a esa partida y volvé con Esc o con el botón. No hay un límite de tiempo para leer. En los dos el guardado se borra y la pantalla de cierre lleva la línea de ayuda (144).
 
 ## Dos vueltas para contrastar decisiones
 

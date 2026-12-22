@@ -102,6 +102,7 @@ func probar():
 	await feliz()
 	await madre()
 	await fijo_sin_atender()
+	await explorar()
 	await solo()
 	textos_sin_baul()
 	await j.apagar_audio_de_prueba()
@@ -171,6 +172,9 @@ func feliz():
 	j.cerrar()
 	# El único que da instrucciones es Sergio. El surtidor espera al cliente.
 	con_sergio()
+	correr(.5)
+	ver(not en_dialogo() and d.texto("sergio") == Copy.t("accion.hablar"), "pasar cerca no toma la cámara")
+	usar("sergio")
 	await charla("martes.sergio_inicio")
 	ver(d.paso == "cargar", "del saludo al cliente sin recados")
 	usar("surtidor2")
@@ -235,6 +239,9 @@ func feliz():
 	ver(d.llamadas.callado(), "al atender baja el ambiente")
 	await charla("martes.fijo_atiende", 0, 1)
 	ver(aviso() == Copy.t("martes.fijo_silencio"), "una respiración: " + aviso())
+	usar("fijo")
+	ver(j.rotulo(j.blanco) == "" and j.hud.prompt.text == "", "el tubo ya descolgado no se ofrece otra vez")
+	ver(aviso() == Copy.t("martes.fijo_silencio"), "usar otra vez el fijo no interrumpe la llamada")
 	ver(not d.sustos.hecho("fijo_corta"), "todavía no cortaron")
 	correr(3)
 	ver(j.ui.modo == "", "nadie contesta")
@@ -243,6 +250,7 @@ func feliz():
 	ver(d.sustos.hecho("fijo_corta") and d.datos.sustos.fijo_corta[2] == "real", "queda como susto real")
 	ver(d.llamadas.estado("fijo_martes") == "atendida" and d.datos.mar_fijo == "atendio", "atendido")
 	ver(not d.llamadas.callado(), "y vuelve el ambiente")
+	ver(d.llamadas.linea_atendida == "", "la línea queda libre al cortar")
 	ver(is_equal_approx(j.musica.sonando().tension, .25), "la música sube después: %s" % j.musica.sonando().tension)
 	for id in d.datos.sustos:
 		ver(d.datos.sustos[id][2] != "culpa", "ningún susto de culpa el martes: " + id)
@@ -377,9 +385,53 @@ func fijo_sin_atender():
 	await charla("martes.fijo_hola", 0, 1, 8.0)
 	ver(d.datos.get("mar_fijo") == "atendio" and d.sustos.hecho("fijo_corta"), "atendido a la segunda")
 	ver("cierre.martes_fijo" in d._dias[0].cierre(), "y el cierre lo cuenta")
+	# Dejar una charla abierta hasta que venza tampoco deja el ambiente bajo por el resto del turno.
+	a_paso("mar_fijo", "suena")
+	await hasta(func(): return d.llamadas.sonando == "fijo_martes", Dia.FIJO_SUENA + 3.0)
+	usar("fijo")
+	correr(d.CHARLA_TOPE + 1.0)
+	ver(not d.llamadas.callado() and d.llamadas.linea_atendida == "", "cuelga aunque Nico no responda")
+	a_paso("mar_ventanilla", "madre")
+	await hasta(func(): return d.llamadas.sonando == "madre_martes", Dia.MADRE_LLAMA + 3.0)
+	j.celular.abrir()
+	correr(d.CHARLA_TOPE + Dia.MADRE_SMS + 2.0)
+	ver(not d.llamadas.callado() and d.bandeja.estado("mama_martes") != "", "si la charla vence, queda el SMS")
 
 
-# --- 4. Lo que se resuelve solo ----------------------------------------------
+# --- 4. Qué espera mientras Nico explora y qué se resuelve solo ----------------
+
+
+func explorar():
+	await empezar_martes(false)
+	parar(Entrada.PIE)
+	correr(300.0)
+	ver(d.paso == "llegada" and d.elenco.auto_actual == null, "sin saludar no llega la camioneta")
+	d.guardar()
+	await retomar()
+	con_sergio()
+	usar("sergio")
+	await charla("martes.sergio_inicio")
+	parar(Entrada.PIE)
+	correr(300.0)
+	ver(d.paso == "cargar" and dia._hay(Dia.ANIBAL) and dia._pesos == 0.0, "sin despachar el cliente espera")
+	parar(Vector3(3.18, 0, -8.29))
+	await charla("martes.anibal_saluda")
+	usar("surtidor2")
+	ver(await hasta(func(): return m.pago_en_caja, 30.0), "al volver todavía se puede despachar")
+	correr(300.0)
+	ver(d.paso == "cobrar" and m.billete.visible and not m.cobrado(), "sin cobrar el billete sigue ahí")
+	d.ir("mar_fijo", true, {"paso": "cerrar"})
+	parar(Entrada.PIE)
+	correr(300.0)
+	ver(d.paso == "cerrar" and not j.tareas.cierre.contar and j.ui.modo == "", "no se cuenta al esperar")
+	usar("caja")
+	correr(.5)
+	await retomar()
+	correr(300.0)
+	ver(d.paso == "cerrar" and j.tareas.cierre.contar and j.ui.modo == "", "al retomar falta subir al auto")
+	usar("auto_nico")
+	ver(d._cierre == "relato", "subir al auto cierra el martes")
+	d.detener()
 
 
 func solo():

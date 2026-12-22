@@ -11,7 +11,7 @@ extends "res://pruebas/arnes_dias.gd"
 ## Y el azar: veinte semillas por arena con órdenes al azar cada medio segundo.
 ## En todos, en cada paso: Nico dentro del cerco y sobre piso, Julián a menos de medio metro de su grafo,
 ## como mucho dos agarres por arena, la revelación una vez y a menos de 5 m, la captura una vez, adentro
-## de la zona y antes de los doce minutos.
+## de la zona y antes de los ocho minutos.
 ## Todo pasa en el mundo de verdad: el salón, el depósito, la tranquerita, el sendero de fondo.gd y el
 ## tajamar de tajamar.gd, con el sábado armado por su día (dia_sabado.gd).
 const Arenas = preload("res://persecucion_arenas.gd")
@@ -347,7 +347,7 @@ func capturado(quien: String):
 	var n: Vector3 = j.nico.position
 	ver(p.terminada and p.capturas == 1, "%s: la captura pasa exactamente una vez (%d)" % [quien, p.capturas])
 	ver(Arenas.captura(j.tajamar).has_point(Vector2(n.x, n.z)), "%s: la captura es al pie del paredón %s" % [quien, n])
-	ver(p.reloj < 720.0, "%s: la captura llega antes de los doce minutos (%.0f s)" % [quien, p.reloj])
+	ver(p.reloj < 480.0, "%s: la captura llega antes de los ocho minutos (%.0f s)" % [quien, p.reloj])
 	ver(
 		d.fase == "sab_tajamar" and d.paso == "captura",
 		"%s: el director queda en la captura (%s / %s)" % [quien, d.fase, d.paso]
@@ -391,9 +391,15 @@ func paso(quien: String, orden: Dictionary):
 	mandar(orden)
 	var arena_antes: int = p.arena
 	var agarres_antes: int = p.agarres
+	var revelaciones_antes: int = p.revelaciones
 	j.tick(DTP)
+	if p.revelaciones != revelaciones_antes:
+		ver(j.hud.texto.text == p._lineas.b_mochila_uno, quien + ": el cambio de objetivo conserva la revelación")
 	if p.arena != arena_antes:
 		_m["entra_%d" % p.arena] = p.reloj
+		if p.arena == 3:
+			ver(p._demora <= 16.0, quien + ": adelantar a Julián no suma la parte del sendero que no caminó")
+			_m.hasta_tajamar = p._dichas.keys().filter(func(id): return id.begins_with("c_"))
 		_m["agarres_%d" % arena_antes] = _m.get("agarres_arena_actual", 0)
 		_m.agarres_arena_actual = 0
 		_destino = Vector3.INF
@@ -444,6 +450,8 @@ func partida(perfil: String):
 	for i in 30:
 		await paso(perfil, {})
 	var agarres: int = p.agarres
+	var monte: Array = p._dichas.keys().filter(func(id): return id.begins_with("c_"))
+	ver(monte == _m.hasta_tajamar, perfil + ": el diálogo del monte no se arrastra al tajamar")
 	var fila := (
 		"PARTIDA %-9s captura %s · depósito %s · sendero %s · tajamar %s · agarres %d · desalojos %d · quieto %s"
 		% [
@@ -457,28 +465,26 @@ func partida(perfil: String):
 			str(d.datos.get("sab_quieto", false))
 		]
 	)
-	_resumen.append(fila)
+	_resumen.append(fila + " · monte " + str(monte))
 	for e in _eventos:
 		_resumen.append("        " + e)
 	cierre(perfil, true)
 	capturado(perfil)
-	if perfil != "plantado":
-		# Corra o se esconda, la noche dura parecido. (Al plantado lo baja Julián de la campera: llega antes.)
-		ver(
-			p.reloj >= 420.0 and p.reloj <= 720.0,
-			"%s llega a la captura entre 7 y 12 min (%s)" % [perfil, mmss(p.reloj)]
-		)
+	if perfil in ["corredor", "sigiloso"]:
+		ver(monte.has("c_acompanar") and monte.has("c_minuto"), perfil + ": el recuerdo del miércoles")
+		ver(monte.size() <= 5, perfil + ": en el camino directo no recita la lista entera")
+		ver(p.reloj - _m.entra_3 < 72.0, "%s: nadie espera al pie del agua más de una bajada y una búsqueda" % perfil)
 	match perfil:
 		"quieto":
 			ver(
-				p.reloj >= 600.0 and p.reloj <= 720.0,
-				"el quieto llega a la captura entre 10 y 12 min (%s)" % mmss(p.reloj)
+				p.reloj >= 402.0 and p.reloj <= 480.0,
+				"el escondido pasa por los desalojos y llega antes de ocho minutos (%s)" % mmss(p.reloj)
 			)
 			ver(not d.datos.get("sab_quieto", false), "el que se esconde no es «el que no corrió»")
 			ver(_m.get("contuvo", false), "escondido con Julián cerca, contiene la respiración")
 			ver(j.sonido.contenido == 0.0, "capturado, ya no contiene nada")
 		"corredor":
-			ver(p.reloj >= 420.0, "el corredor no llega a la captura del tajamar antes de 7 min (%s)" % mmss(p.reloj))
+			ver(p.reloj >= 250.0 and p.reloj <= 330.0, "al corredor le rinde bajar rápido (%s)" % mmss(p.reloj))
 			ver(agarres >= 1, "el corredor pasa por los agarres (%d)" % agarres)
 			ver(_m.get("perdio", false), "el primer agarre de la noche le cuesta la linterna")
 			ver(_m.get("manga", false) and _m.get("anclado", false), "agarrado no se mueve y la manga queda tironeada")
@@ -487,7 +493,7 @@ func partida(perfil: String):
 			if agarres >= 2:
 				ver(p.tobillo and d.datos.get("sab_tobillo", false), "el segundo agarre le cuesta el tobillo")
 		"sigiloso":
-			ver(p.reloj >= 480.0 and p.reloj <= 660.0, "el sigiloso llega entre 8 y 11 min (%s)" % mmss(p.reloj))
+			ver(p.reloj >= 300.0 and p.reloj <= 360.0, "el sigiloso llega entre 5 y 6 min (%s)" % mmss(p.reloj))
 			ver(agarres == 0, "el sigiloso llega sin agarres (%d)" % agarres)
 		"vuelve":
 			ver(agarres + p.desalojos >= 1, "al que vuelve Julián lo encuentra")

@@ -10,13 +10,14 @@ const PASOS := {
 	"mar_fijo": [["suena", "fijo", ""], ["cerrar", "caja", ""]],
 }
 const TOPES := {
-	"llegada": [25.0, 240.0],
-	"cargar": [25.0, 240.0],
-	"cobrar": [25.0, 240.0],
+	# La pista se amplía igual, pero explorar no saluda a Sergio, despacha, cobra ni cierra por Nico.
+	"llegada": [25.0, INF],
+	"cargar": [25.0, INF],
+	"cobrar": [25.0, INF],
 	"sergio_se_va": [15.0, 75.0],
 	"madre": [30.0, 90.0],
 	"suena": [25.0, 100.0],
-	"cerrar": [25.0, 240.0],
+	"cerrar": [25.0, INF],
 }
 const ANIBAL := "vec_anibal"
 const CARGA := 20.0
@@ -217,11 +218,6 @@ func avanzar(dt: float) -> bool:
 	var en := [d.fase, d.paso]
 	_respuesta_de_la_madre(dt)
 	match d.paso:
-		"llegada":
-			if _ya("sergio_inicio"):
-				_listo()
-			elif _con_sergio(3.2):
-				_saludar()
 		"cargar":
 			_cargar(dt)
 		"cobrar":
@@ -238,8 +234,7 @@ func avanzar(dt: float) -> bool:
 				d.guardar()
 	if en != [d.fase, d.paso] or not _hoy() or not _libre():
 		return true
-	# Reservar el tiempo del relato dentro del tope de cierre.
-	if d.tiempo_paso >= TOPES[d.paso][1] - (14.0 if d.paso == "cerrar" else 0.0):
+	if d.tiempo_paso >= TOPES[d.paso][1]:
 		resolver()
 		return true
 	return false
@@ -412,6 +407,10 @@ func _despedir_a_sergio():
 func _madre():
 	var t: float = d.tiempo_paso
 	var ll = d.llamadas
+	# Si venció la charla sin respuesta, no dejar la línea ocupada ni el ambiente atenuado.
+	if ll.linea_atendida == "nokio" and _libre():
+		ll.colgar()
+		_madre_perdida()
 	if not _hecho.has("llamo") and t >= MADRE_LLAMA:
 		_hecho.llamo = true
 		if ll.estado("madre_martes") == "" and ll.sonando == "" and not ll.llamar("madre_martes"):
@@ -468,6 +467,10 @@ func _suena():
 	if _fin >= 0.0:
 		if t >= _fin and _libre():
 			_listo()
+		return
+	if ll.linea_atendida == "fijo" and _libre():
+		# Venció una de las respuestas del fijo. La respiración y el corte normal ya se trataron arriba.
+		_cortaron()
 		return
 	if ll.sonando != "" or ll.estado("fijo_martes") == "atendida":
 		return

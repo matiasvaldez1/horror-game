@@ -654,16 +654,21 @@ func pista() -> String:
 		"mie_vuelta":
 			return Copy.t("miercoles.pista.marquesina")
 	match d.paso:
+		"auto":
+			if _e.get("cacho", "") == "ventana":
+				return Copy.t("miercoles.pista.ventanilla")
 		"clienta":
 			if _e.get("ella", "") == "fue":
 				return Copy.t("miercoles.pista.bano")
+			if _e.get("ella", "") in ["ventana", "dijo", "pedido"]:
+				return Copy.t("miercoles.pista.ventanilla")
 		"cerrar":
 			return j.tareas.siguiente_cierre(Copy.t("miercoles.pista.cerrar"), true)
 		"baul":
 			return Copy.t("miercoles.pista.irse")
 		"tapar":
 			return Copy.t("miercoles.pista.pala") if not _x().get("mie_tapo", false) else Copy.t("miercoles.pista.irse")
-	return Copy.t("miercoles.pista.ventanilla")
+	return Copy.t("martes.obj.madre")
 
 
 func indicacion() -> String:
@@ -1773,12 +1778,12 @@ func _baul():
 	var baul: Vector3 = j.cosas_nico._area_baul.global_position
 	if not _e.has("escarbo") and _x().get("mie_claro", false) and _nico().distance_to(baul) < 4.2:
 		_e["escarbo"] = true
-		_aviso(Copy.t("miercoles.nico_escarbo"), 4.0)
+		j.hud.aviso(Copy.t("miercoles.nico_escarbo"), 4.0, 1, "baul")
 	if not _e.has("pala") and is_instance_valid(j.blanco):
 		if str(j.blanco.get_meta("id", "")) in ["baul", "pala"] and j.cosas_nico.baul_estado() != "cerrado":
 			_e["pala"] = true
 			_x()["mie_vio_pala"] = true
-			_aviso(Copy.t("miercoles.baul_pala"), 4.5)
+			j.hud.aviso(Copy.t("miercoles.baul_pala"), 4.5, 1, "baul")
 
 
 ## Cerrar el baúl es mirarlo: un acto, no una omisión.
@@ -1792,7 +1797,7 @@ func _pala_agarrada():
 	if not _mio("mie_noche", "baul"):
 		return
 	_x()["mie_pala_mano"] = true
-	_aviso(Copy.t("miercoles.nico_diez"), 4.5)
+	j.hud.aviso(Copy.t("miercoles.nico_diez"), 4.5, 1, "baul")
 	d.objetivo("tapar", false)
 
 

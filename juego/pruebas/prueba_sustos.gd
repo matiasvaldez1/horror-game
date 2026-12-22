@@ -5,7 +5,7 @@ extends "res://pruebas/arnes_dias.gd"
 ## - Desde el miércoles cada día tiene un susto real con rastro; la culpa tiene los suyos el miércoles, el
 ##   viernes y el sábado (el del jueves es el borrador del Nokio, que no es de culpa.gd).
 ## - Las dos capas nunca se mezclan en el mismo minuto de juego: se comprueba sobre el registro de un
-##   recorrido de la campaña entera, con un jugador que sólo saca el teléfono una vez, el jueves a oscuras.
+##   recorrido de la campaña entera, con las acciones obligatorias y una mirada al teléfono el jueves.
 const Culpa = preload("res://culpa.gd")
 const Acecho = preload("res://acecho.gd")
 const Sobresaltos = preload("res://desvio_sobresaltos.gd")
@@ -123,9 +123,10 @@ func recorrido():
 	var t := 0.0
 	var saco := false
 	while t < 14000.0 and d.final == "" and not (d.fase == "sab_final" and d.paso == "eleccion"):
+		atender_primer_turno()
 		j.tick(PASO)
 		t += PASO
-		# Lo único que hace este jugador en toda la campaña: sacar el teléfono a oscuras, el jueves. El
+		# Lo único que hace este jugador después del martes: sacar el teléfono a oscuras, el jueves. El
 		# borrador que se escribe solo es la culpa de ese día y no aparece si nadie mira el aparato.
 		if not saco and d.fase == "jue_corte" and d.paso == "borrador" and j.ui.modo == "" and j.lectura == "":
 			if d.tiempo_paso > 6.0:

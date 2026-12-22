@@ -7,7 +7,7 @@ extends Node3D
 ##   HUIR        la mano en la linterna de Julián y tres pulsaciones de «Pegar». No hay vuelta después de
 ##               la primera, no hay fundido y el golpe no se ve: se mueve el haz.
 ## Ninguna de las dos se tacha nunca. Negar se puede una vez. Sin entrada no hay final: Julián habla cada
-## 40 s y espera. Es la única espera sin tope de la campaña (la elección, y cada golpe una vez elegido).
+## 40 s y espera. La elección y cada golpe esperan hasta que el jugador actúe.
 ## Todo lo demás sigue solo: una línea que nadie pasa sigue a los 14 s y «¿Qué le hiciste?», sin
 ## respuesta, es «…».
 ##
@@ -968,7 +968,8 @@ func _tarjetas():
 	d.cartel = TARJETA
 
 
-## Las tarjetas del final y, después, la pantalla de cierre. Entra al paso «epílogo».
+## El último plano es el teléfono. Los hechos posteriores se leen a voluntad desde el cierre,
+## también si se retomó un guardado hecho en el paso «epílogo» de la versión anterior.
 func _tarjetas_finales(cual: String):
 	estado = "epilogo"
 	d.datos.sab_final = cual
@@ -976,7 +977,16 @@ func _tarjetas_finales(cual: String):
 		d.objetivo("epilogo", false)
 	j.hud.aviso("")
 	j.plano_final.cortar()
-	_encolar(epilogo(cual), "cierre")
+	_cerrar()
+
+
+func leer_diario():
+	if estado != "fin" or d.final == "":
+		return
+	var hechos := PackedStringArray()
+	for fila in epilogo(d.final):
+		hechos.append(fila[1])
+	j.ui.regional(hechos)
 
 
 ## Las tarjetas de un final, en orden: [[hora, texto, clave]]. Una sola condena: lo que cambia es quién
@@ -1032,14 +1042,11 @@ func _cerrar():
 
 ## La pantalla del final `cual`, con la línea de ayuda fuera de la ficción, chica, al pie.
 func pantalla(cual: String):
+	var opciones := [Copy.t("final.volver_titulo"), Copy.t("afueras.diario.accion"), Copy.t("final.salir")]
 	if cual == "huida":
-		j.ui.final(
-			Copy.t("final.h_nombre"), Copy.t("final.h_frase"), [Copy.t("final.volver_titulo"), Copy.t("final.salir")]
-		)
+		j.ui.final(Copy.t("final.h_nombre"), Copy.t("final.h_frase"), opciones)
 	else:
-		j.ui.final(
-			Copy.t("final.e_nombre"), Copy.t("final.e_frase"), [Copy.t("final.volver_titulo"), Copy.t("final.salir")]
-		)
+		j.ui.final(Copy.t("final.e_nombre"), Copy.t("final.e_frase"), opciones)
 	j.ui.despejar_pie(j.hud.pie_de_ayuda(j.ui.base, 76.0, 600.0, 1000.0))
 
 

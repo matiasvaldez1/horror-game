@@ -72,7 +72,10 @@ func preparar(juego, actores, pantallas):
 	# En la portada, Esc no cierra el juego: lleva el cursor a «Salir».
 	ui.atras.connect(
 		func():
-			if ui.modo == "inicio":
+			if ui.modo == "regional":
+				j.finales.pantalla(j.desvio.final)
+				ui.apuntar(1)
+			elif ui.modo == "inicio":
 				ui.apuntar(ui.opciones.size() - 1)
 			else:
 				j.poner_pausa(true)
@@ -300,7 +303,14 @@ func responder(i: int):
 	if ui.modo == "inicio":
 		elegir_modo(ui.opciones[i])
 		return
+	if ui.modo == "regional":
+		j.finales.pantalla(j.desvio.final)
+		ui.apuntar(1)
+		return
 	if ui.modo == "final":
+		if ui.opciones.size() == 3 and i == 1:
+			j.finales.leer_diario()
+			return
 		j.salir(i == 0)
 		return
 	if ui.modo != "dialogo":

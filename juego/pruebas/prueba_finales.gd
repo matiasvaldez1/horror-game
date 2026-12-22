@@ -348,7 +348,11 @@ func entrega(cami: String, negar: bool, madre: String, usa_extra := true):
 	if cami != "guardo":
 		esperadas.append("final.e_epilogo_voz")
 	esperadas.append("final.e_epilogo_ley")
-	ver(f.tarjetas == esperadas, rotulo + ": las tarjetas, en orden: %s" % str(f.tarjetas))
+	ver(f.tarjetas == esperadas.slice(0, 2), rotulo + ": sólo quedan las dos placas previas al amanecer")
+	var claves := []
+	for dato in f.epilogo("entrega"):
+		claves.append(dato[2])
+	ver(claves == esperadas.slice(2), rotulo + ": el diario conserva las consecuencias de las decisiones")
 	ver(f.sms_final == "mama_final_" + madre, rotulo + ": el último mensaje de la madre (%s)" % f.sms_final)
 	ver(d.bandeja.respuestas(f.sms_final).is_empty(), rotulo + ": con la tecla de responder vacía")
 	cierre(rotulo, Copy.t("final.e_nombre"), Copy.t("final.e_frase"))
@@ -402,7 +406,7 @@ func huida(cami: String, negar: bool):
 	ver(not hasta(func(): return f.etapa != "silencio", 6.5), rotulo + ": diez segundos de silencio")
 	ver(hasta(func(): return d.final != "", 200.0), rotulo + ": termina")
 	ver(d.final == "huida", rotulo + ": el final es el elegido (%s)" % d.final)
-	ver(f.tarjetas == H_TARJETAS, rotulo + ": las tarjetas de víctimas y ausencia, en orden: %s" % str(f.tarjetas))
+	ver(f.tarjetas.is_empty(), rotulo + ": la última llamada queda sobre negro")
 	ver(j.culpa.activa() == "", rotulo + ": no vuelve a aparecer")
 	if cami == "tiro" and not negar:
 		ver(d.datos.get("sab_telefono", "") == "", rotulo + ": el teléfono queda donde estaba")
@@ -436,9 +440,20 @@ func cierre(rotulo: String, nombre: String, frase: String):
 	j.hud.escala = antes
 	f.pantalla(d.final)
 	ver(
-		j.ui.opciones == [Copy.t("final.volver_titulo"), Copy.t("final.salir")],
-		rotulo + ": sin agradecimiento: volver o salir"
+		j.ui.opciones == [Copy.t("final.volver_titulo"), Copy.t("afueras.diario.accion"), Copy.t("final.salir")],
+		rotulo + ": el diario queda a elección"
 	)
+	for letra in j.hud.ESCALAS:
+		j.hud.escala = j.hud.ESCALAS[letra]
+		j.ui.aceptada.emit(1)
+		ver(j.ui.modo == "regional", rotulo + ": se puede consultar el diario")
+		var nota: Label = j.ui.base.get_node("Hechos")
+		for fila in f.epilogo(d.final):
+			ver(fila[1] in nota.text, rotulo + ": conserva " + fila[2])
+		ver(nota.position.y + nota.get_minimum_size().y < 502, rotulo + ": entra el recorte en " + letra)
+		j.ui.aceptada.emit(0)
+		ver(j.ui.modo == "final" and j.ui.seleccion == 1, rotulo + ": se vuelve sin perder el foco")
+	j.hud.escala = antes
 	ver(f.estado == "fin" and not f.p.foco_suelto(), rotulo + ": la linterna de Julián vuelve a su mano")
 	h.ensayo = true
 
