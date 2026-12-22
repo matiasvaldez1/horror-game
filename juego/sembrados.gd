@@ -114,7 +114,6 @@ func _maiz() -> ArrayMesh:
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.metallic_specular = 0.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -128,8 +127,11 @@ func _maiz() -> ArrayMesh:
 		var punta := Vector3(.5 - .06 * i, alto + .16 + i * .038, 0)
 		var lado := Vector3.BACK * .067
 		var puntos := [raiz, codo - lado, codo + lado, punta]
-		for k in [0, 1, 2, 2, 1, 3]:
-			st.set_normal(Vector3.UP)
-			st.set_color(Color("#223922") if k == 0 else Color("#527039").lerp(Color("#95a94b"), i / 9.))
-			st.add_vertex(giro * puntos[k])
+		# Las dos caras van en la malla, el revés con la normal dada vuelta (lo que hace cull_disabled): así
+		# el material es el mismo programa que el de las cajas del pueblo y no compila uno propio.
+		for cara in [[Vector3.UP, [0, 1, 2, 2, 1, 3]], [Vector3.DOWN, [0, 2, 1, 2, 3, 1]]]:
+			for k in cara[1]:
+				st.set_normal(cara[0])
+				st.set_color(Color("#223922") if k == 0 else Color("#527039").lerp(Color("#95a94b"), i / 9.))
+				st.add_vertex(giro * puntos[k])
 	return st.commit()
