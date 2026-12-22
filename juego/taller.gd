@@ -109,11 +109,15 @@ func label(
 	# Cada combinación de banderas de un Label3D es otro sombreador. Lo que es luz propia (visores, pantallas,
 	# el neón) va de las dos caras: el neón cuelga en el vidrio y los demás tienen la caja detrás, así que se
 	# ven igual. Se mira al terminar el cuadro, cuando quien lo armó ya le apagó `shaded`.
-	var dos_caras := func():
-		if is_instance_valid(n) and not n.shaded:
-			n.double_sided = true
-	dos_caras.call_deferred()
+	# Con una referencia débil: un cartel que se libera en el mismo cuadro no deja una captura muerta.
+	_dos_caras.call_deferred(weakref(n))
 	return n
+
+
+func _dos_caras(ref: WeakRef):
+	var n: Label3D = ref.get_ref()
+	if n and not n.shaded:
+		n.double_sided = true
 
 
 ## Ajusta el tamaño de un cartel para que su renglón más largo mida `width` metros.
