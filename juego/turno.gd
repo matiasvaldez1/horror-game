@@ -110,12 +110,31 @@ var _cono_fov := -1.0
 var _cono_cos := 0.0
 ## Piezas que fundió _fundir_quietos() y en cuántas mallas quedaron.
 var fundidas := Vector2i.ZERO
+## La sincronización vertical y el tope de cuadros de antes de la primera carga (_soltar_cuadros()).
+var _cuadros_previos: Array = []
 
 
 func abrir_carga():
 	process_mode = Node.PROCESS_MODE_DISABLED
 	carga = Carga.new()
 	add_child(carga)
+
+
+## Detrás de la primera carga los cuadros no esperan al refresco de la pantalla: cada uno sólo tiene que
+## dibujar las muestras del precalentado. Lo de Ajustes vuelve con equipo.arrancar().
+func _soltar_cuadros():
+	if _cuadros_previos.is_empty():
+		_cuadros_previos = [DisplayServer.window_get_vsync_mode(), Engine.max_fps]
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+
+
+func _devolver_cuadros():
+	if _cuadros_previos.is_empty():
+		return
+	DisplayServer.window_set_vsync_mode(_cuadros_previos[0])
+	Engine.max_fps = _cuadros_previos[1]
+	_cuadros_previos.clear()
 
 
 func cerrar_carga():
@@ -134,6 +153,7 @@ func _ready():
 	Relieve.activo = not ("--sin-relieve" in OS.get_cmdline_user_args() or OS.has_environment("TN_SIN_RELIEVE"))
 	if not prueba and DisplayServer.get_name() != "headless":
 		abrir_carga()
+		_soltar_cuadros()
 		await carga.tramo(Copy.t("carga.estacion"), .08)
 	vista.size = Vector2i(576, 324)
 	vista.own_world_3d = true
@@ -279,6 +299,7 @@ func _ready():
 	# Ajustes ya cargó la calidad, pero el rayo, las afueras y las gotas de la portada se arman después.
 	ajustes.equipo.aplicar()  # gancho de equipo.gd: antes, aplicar_calidad(ajustes.CALIDADES[...])
 	if carga:
+		_soltar_cuadros()
 		await carga.paso(0.71)
 	if not prueba:
 		gente.build(g)
@@ -317,6 +338,7 @@ func _ready():
 		Carga.anotar("titulo.calentar")
 		await titulo.calentar(carga)
 		Carga.anotar("equipo.arrancar")
+		_devolver_cuadros()
 		await ajustes.equipo.arrancar(carga)  # gancho de equipo.gd: mide el equipo una vez, detrás de la carga
 		await carga.tramo(Copy.t("carga.lista"), 1.)
 		cerrar_carga()

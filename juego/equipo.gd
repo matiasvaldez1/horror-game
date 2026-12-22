@@ -429,8 +429,10 @@ func puede_medir() -> bool:
 func arrancar(carga = null) -> void:
 	if puede_medir() and not medido():
 		await detectar(carga)
-	# Lo último de la carga: si el precalentado dejó la vista en otro tamaño, vuelve al decidido.
+	# Lo último de la carga: si el precalentado dejó la vista en otro tamaño, vuelve al decidido, y el tope
+	# de cuadros y el vsync, a los de Ajustes.
 	_poner_vista()
+	_poner_ventana()
 
 
 ## Mide y decide de nuevo. Es el botón «Detectar»; sin ventana decide sólo por el nombre.
