@@ -548,8 +548,11 @@ func _armar_boya() -> void:
 	g.cyl(_boya, Vector3(0, .02, 0), .028, .05, "#c8342a", 8)
 	g.cyl(_boya, Vector3(0, .06, 0), .022, .03, "#e8e4d6", 8)
 	g.cyl(_boya, Vector3(0, .1, 0), .004, .06, "#2a2a28", 4)
+	# Sin luz y con el color del vértice (blanco: g.box no lleva) como las ventanas de afueras.gd: el mismo programa.
 	var quimica := StandardMaterial3D.new()
 	quimica.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	quimica.vertex_color_use_as_albedo = true
+	quimica.vertex_color_is_srgb = true
 	quimica.albedo_color = Color("#8dff6a")
 	g.precalentar(quimica)
 	_quimica = g.box(_boya, Vector3(0, .14, 0), Vector3(.012, .05, .012), "#8dff6a")
@@ -573,6 +576,8 @@ func _armar_boya() -> void:
 	# El farol del pescador del otro lado: sólo de noche.
 	_farol_on = StandardMaterial3D.new()
 	_farol_on.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_farol_on.vertex_color_use_as_albedo = true
+	_farol_on.vertex_color_is_srgb = true
 	_farol_on.albedo_color = Color("#ffd38a")
 	_farol_off = g.material("#2c2a24")
 	g.precalentar(_farol_on)

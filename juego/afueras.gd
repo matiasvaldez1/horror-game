@@ -372,8 +372,8 @@ func _cerrar_lotes() -> void:
 		padre.add_child(m)
 		if clave == "luz_tele":
 			_tele = m
-			m.material_override = StandardMaterial3D.new()
-			m.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			# Su propio material para cambiarle el color, con las banderas de `brillo` (la malla es blanca).
+			m.material_override = brillo.duplicate()
 		elif clave == "luz_ojos":
 			_ojos = m
 	_lotes.clear()
