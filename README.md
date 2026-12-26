@@ -4,12 +4,14 @@ Terror narrativo en primera persona. Cinco días en una estación de servicio de
 
 La historia tiene violencia contra una mujer, acoso, amenazas y una muerte violenta. También hay oscuridad, destellos de luz y sonidos repentinos.
 
-El código está en la **4.3.0**. La última descarga publicada es la **4.1.4**. [Cambios por versión](docs/CAMBIOS.md)
+La versión actual es la **4.3.1**. [Cambios por versión](docs/CAMBIOS.md)
 
 ## Jugar en Windows
 
-1. [Descargá la 4.1.4 para Windows x64 (58 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.1.4-Windows.zip).
+1. [Descargá la 4.3.1 para Windows x64 (61 MB)](https://raw.githubusercontent.com/matiasvaldez1/horror-game/main/distribucion/MADRUGADA-Ahora-no-4.3.1-Windows.zip).
 2. Hacé clic derecho en el ZIP, elegí **Extraer todo** y abrí **El Desvío.exe**. No hay que instalar nada.
+
+Si venís de una versión anterior, conviene empezar una partida nueva.
 
 | Tecla | Acción |
 | --- | --- |

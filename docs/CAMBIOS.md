@@ -2,16 +2,18 @@
 
 La versión del código sale de `config/version` en [project.godot](../juego/project.godot). [Volver al README](../README.md)
 
-## Sin publicar · Continuidad, copy y editor (spoilers)
+## 4.3.1 · Los textos y lo que se ve (spoilers)
 
-Está en el código, pero todavía no en un ejecutable.
+Es la primera descarga para Windows desde la 4.1.4: trae también todo lo de la 4.1.5 a la 4.3.0.
 
+- Se revisaron los textos de todo el juego, con diálogos más cortos y cotidianos.
+- Lo que dice Nico coincide con lo que hay en pantalla. Las líneas sobre las cubiertas tajeadas, la puerta del baño, las huellas y la luz bajo la puerta esperan a que las mires.
+- Las pisadas mojadas del miércoles tienen forma de suela. Con el corte del sábado se apagan también los carteles de la ruta y del shop.
 - El sobre del viernes trae sólo las fotos de lo que Nico hizo en esa partida. Si evitó todos esos momentos, queda únicamente la de la casa.
-- El diario distingue empezar los mensajes de Cami de leerlos hasta el final. También cambian según lo que pasó algunas frases de Julián, en la persecución y al entregarse.
+- El diario distingue empezar los mensajes de Cami de leerlos hasta el final. También cambian según lo que pasó algunas frases de Julián, en la persecución y al entregarse. Si Nico huye, a Julián lo encuentran el domingo 19.
 - Al terminar el mensaje de voz ya no aparece «Todo cerrado» ni suena un papel.
 - Los carteles, el neón, el rótulo del monitor y la charla del café coinciden con el horario de la estación.
 - Las ayudas del mapa y de los bolsillos muestran la tecla que corresponde a los controles elegidos.
-- Hubo 93 cambios de texto, con diálogos más cortos y cotidianos.
 - El [editor de guion](Editor-de-guion.md) se abre con un comando y tiene un paquete para Windows que no necesita instalar nada.
 
 Conviene empezar una partida nueva: las anteriores no tienen guardados algunos de estos datos.

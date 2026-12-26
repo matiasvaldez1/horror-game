@@ -4,7 +4,7 @@ La campaña de la 4.0 es **«Ahora no»**: cinco días en la estación de El Tal
 
 ## Jugar en Windows
 
-La descarga publicada es la 4.1.4. Abrí [distribucion/](../distribucion/), descargá el ZIP para Windows x64 y elegí **Extraer todo**. Ejecutá **El Desvío.exe** desde la carpeta extraída. Para jugar alcanza con el ZIP.
+La descarga publicada es la 4.3.1. Abrí [distribucion/](../distribucion/), descargá el ZIP para Windows x64 y elegí **Extraer todo**. Ejecutá **El Desvío.exe** desde la carpeta extraída. Para jugar alcanza con el ZIP.
 
 [Controles](windows/Controles.txt) · [Problemas de arranque y respaldo de partidas](windows/Ayuda.txt)
 
