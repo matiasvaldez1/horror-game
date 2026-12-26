@@ -279,7 +279,7 @@ func _luz(pos: Vector3, color: String, energia: float, radio: float) -> OmniLigh
 	return l
 
 
-## Neón clásico «ABIERTO 24 HS» colgado detrás del vidrio: tubos rojos, el horario en azul y un
+## Neón del shop colgado detrás del vidrio: tubos rojos, la marca en azul y un
 ## marco de tubo. Mira al playón; desde la caja se lee al revés, como en cualquier vidriera.
 func _neon() -> void:
 	neon.name = "Neon"
@@ -288,7 +288,7 @@ func _neon() -> void:
 	neon.rotation.y = PI
 	neon.scale = Vector3.ONE * ESCALA_NEON
 	var abierto := _tubo_texto(Copy.t("cartel.neon_abierto"), Vector3(0, .1, 0), 1.18, ROJO_NEON)
-	var horas := _tubo_texto(Copy.t("cartel.neon_24_hs"), Vector3(0, -.2, 0), .5, AZUL_NEON)
+	var marca := _tubo_texto(Copy.t("cartel.neon_marca"), Vector3(0, -.2, 0), .5, AZUL_NEON)
 	tramos.append([abierto, ROJO_NEON])
 	# Marco: cuatro tubos finos, en el mismo azul.
 	var marco := Node3D.new()
@@ -313,7 +313,7 @@ func _neon() -> void:
 		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		marco.add_child(t)
 	tramos.append([marco, AZUL_NEON * .55])
-	tramos.append([horas, AZUL_NEON])
+	tramos.append([marca, AZUL_NEON])
 	# Los tensores llegan al travesaño aunque cambie el tamaño del letrero.
 	var alto := (2.40 - NEON.y) / ESCALA_NEON - .34
 	for x in [-.6, .6]:

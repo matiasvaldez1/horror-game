@@ -239,6 +239,7 @@ func mision():
 		"la música entera, para correr: %s" % j.musica.sonando().tension
 	)
 	ver(j.perro.tarea == "junto", "Chiquito corre al lado")
+	ver(not d.datos.get("mie_corrida", false), "todavía no pasó por el encuadre de Julián")
 	caminar([Fondo.TALA_CAIDO + Vector3(-.3, 0, -1.6)], .95)
 	j.nico.agache_fijo = false
 	caminar(
@@ -253,6 +254,7 @@ func mision():
 		],
 		3.6
 	)
+	ver(d.datos.get("mie_corrida", false), "pasó con Chiquito por el encuadre de la foto")
 	ver(d.fase == "mie_vuelta", "llega a las luces: " + d.fase + " / " + d.paso)
 	ver(j.musica.sonando().tension == 0.0, "bajo la marquesina la música se va: %s" % j.musica.sonando().tension)
 	ver(mezclas(d.datos.sustos).is_empty(), "las dos capas, nunca en el mismo minuto")
@@ -345,6 +347,7 @@ func perdido():
 	pasar(6.0)
 	ver(d.fase == "mie_vuelta" and d.datos.get("mie_solo", false), "a los 600 s vuelve solo: " + d.fase)
 	ver(not j.perro.afuera, "Chiquito, en el playón")
+	ver(not d.datos.get("mie_corrida", false), "sin correr no queda foto para el viernes")
 	ver(not d.datos.get("sustos", {}).has("entre_arboles"), "se pierde la figura")
 	ver(not d.datos.get("sustos", {}).has("pasos_atras"), "y se pierden los pasos")
 	var oida := false
@@ -382,7 +385,10 @@ func clienta():
 		ver(d.indicador() == Copy.t("miercoles.pista.ventanilla"), "recién al llegar pide atenderla")
 		ver(hasta(func(): return h.pendiente == "d/mie_clienta", 5.0), "Nico completa el pedido")
 		ver(j.ui.opciones.size() == 2, "con dos respuestas que terminan igual")
+		ver(not d.datos.get("mie_ventanilla", false), "oírla no alcanza para la foto")
+		j.nico.position = Vector3(1.35, .02, -3.5)
 		resp(opcion)
+		ver(d.datos.get("mie_ventanilla", false), "Nico habló en la ventanilla")
 		ver(j.utileria.llave == ("nico" if opcion == 0 else "gancho"), "la llave: " + j.utileria.llave)
 		pasar(2.0)
 		ver(j.culpa.activa() == "", "cuando vuelve a mirar, ya dobló la esquina")

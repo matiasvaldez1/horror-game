@@ -4,7 +4,7 @@ La campaña de la 4.0 es **«Ahora no»**: cinco días en la estación de El Tal
 
 ## Jugar en Windows
 
-Abrí [distribucion/](../distribucion/), descargá el ZIP para Windows x64 y elegí **Extraer todo**. Ejecutá **El Desvío.exe** desde la carpeta extraída. Para jugar alcanza con el ZIP.
+La descarga publicada es la 4.1.4. Abrí [distribucion/](../distribucion/), descargá el ZIP para Windows x64 y elegí **Extraer todo**. Ejecutá **El Desvío.exe** desde la carpeta extraída. Para jugar alcanza con el ZIP.
 
 [Controles](windows/Controles.txt) · [Problemas de arranque y respaldo de partidas](windows/Ayuda.txt)
 
@@ -14,14 +14,7 @@ Importá [juego/project.godot](../juego/project.godot) en Godot 4.6.3 Standard. 
 
 ## Editar un diálogo
 
-Al principio de [textos.md](../juego/copy/textos.md) está la guía de estilo: voz de Nico, tonada del pueblo, tratamientos y pausas. `prueba_estilo` vigila lo que se puede medir y el [informe editorial de la 3.0](auditorias/3.0/EDITORIAL.md) explica los criterios. El guion empieza con `prologo.relato_nico` y sigue los cinco días, de martes a sábado, con el reloj del juego; después vienen la persecución, los finales, los cierres de día y el celular. Buscá el día, la hora o el nombre del personaje. Más abajo están las charlas opcionales del pueblo, las interacciones de la estación, el entorno y la interfaz.
-
-Lo que dice, piensa o anota Nico tiene reglas propias (no le miente a quien juega): antes de tocarlo, leé la [revisión de juego limpio](auditorias/4.0/JUEGO-LIMPIO.md).
-
-1. Buscá la frase con **Ctrl + F** en [textos.md](../juego/copy/textos.md). El [índice de textos](../juego/copy/INDICE.md) indica en qué archivos se usa.
-2. Cambiá el texto debajo de la clave, sin tocar la clave ni las variables entre llaves. Guardá en UTF-8.
-3. Desde la carpeta que contiene `juego`, `docs` y `herramientas`, ejecutá `py -3 herramientas/copy.py` en Windows o `python3 herramientas/copy.py` en macOS y Linux. Falla si queda una clave sin definir o sin uso.
-4. Detené la partida y volvé a iniciar con **F5**.
+Ejecutá `.\guion.cmd` en Windows o `sh guion.command` en macOS y Linux. La [guía del guion](Editor-de-guion.md) explica cómo usar el editor web, compartirlo, editar a mano y probar los cambios. `prueba_estilo` vigila lo que se puede medir del estilo y el [informe editorial de la 3.0](auditorias/3.0/EDITORIAL.md) explica los criterios.
 
 ## Regenerar el EXE y el ZIP
 
@@ -29,6 +22,7 @@ Seguí la [guía de exportación desde Windows o macOS](windows/Desarrollo.md#re
 
 ## Código y pruebas
 
+- [Cambios por versión](CAMBIOS.md)
 - [Configurar Godot, probar y exportar en Windows](windows/Desarrollo.md)
 - [Arranque](../juego/inicio.gd) · [Montaje de la estación](../juego/turno.gd) · [Director de «Ahora no»](../juego/dias.gd) y sus cinco días ([martes](../juego/dia_martes.gd), [miércoles](../juego/dia_miercoles.gd), [jueves](../juego/dia_jueves.gd), [viernes](../juego/dia_viernes.gd), [sábado](../juego/dia_sabado.gd)) · [Finales](../juego/finales.gd) · [Menú, diálogos y reloj](../juego/episodio.gd)
 - [Rendimiento, carga y diagnóstico en Windows](Rendimiento.md)

@@ -105,6 +105,12 @@ func ejecutar():
 	)
 	for clave in textos:
 		verificar(str(textos[clave]).strip_edges() != "", "%s tiene texto" % clave)
+	verificar(not "conversaciones son opcionales" in textos["campo.sin_hambre"], "el maíz no muestra notas internas")
+	verificar("01" in textos["mundo.monitor.camara_01_playon"], "el playón es la cámara uno")
+	verificar("02" in textos["viernes.monitor_costado"], "el costado es la cámara dos")
+	for clave in ["lista.nota_cierre", "mundo.ventana.bandeja", "tareas.espejo.limpio", "mundo.cafe.doble"]:
+		var texto := str(textos[clave]).to_lower()
+		verificar(not ("las dos" in texto or "las seis" in texto or "relevo" in texto), "horario de campaña en " + clave)
 	# Cada Copy.t del código pide una clave que existe y completa justo sus variables.
 	var usadas := {}
 	var uso := RegEx.create_from_string('Copy\\.t\\(\\s*"([a-z0-9_.]+)"')
@@ -157,6 +163,14 @@ func ejecutar():
 		j.hud.texto.text.begins_with("[%s]" % j.nico.movimiento),
 		"el aviso de explorar sale del archivo: " + j.hud.texto.text
 	)
+	var acciones: Dictionary = j.nico.acciones.duplicate()
+	j.nico.acciones.tomar = KEY_M
+	j.nico.acciones.dejar = KEY_I
+	j.nico.publicar()
+	verificar("[F6]" in Copy.t("libreta.ir_diario"), "si M está ocupada se ofrece F6 para el mapa")
+	verificar("[0]" in Copy.t("pausa.controles.atajos"), "si I está ocupada se ofrece 0 para bolsillos")
+	j.nico.acciones = acciones
+	j.nico.publicar()
 	verificar(Copy.faltantes.is_empty(), "ninguna clave faltante en juego: %s" % [Copy.faltantes.keys()])
 	print("COPY | textos ", textos.size(), " | usadas ", usadas.size(), " | fallos ", fallos)
 	await j.apagar_audio_de_prueba()

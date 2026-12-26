@@ -1619,6 +1619,8 @@ func _decir(id: String, fuerza := false) -> bool:
 	elif j.hud.tiempo > .3:
 		return false
 	_dichas[id] = true
+	if id == "c_minuto" and _dichas.has("c_acompanar"):
+		_datos()["sab_oyo_minuto"] = true
 	if id == "visto":
 		_visto_t = 8.0
 	j.historia.comentar(ID, _lineas[id])
@@ -1632,6 +1634,8 @@ func _vale(id: String) -> bool:
 	if not d or not d.activo:
 		return true
 	match id:
+		"a_solo":
+			return d.datos.get("mie_ventanilla", false)
 		"b_telefono":
 			# Sólo si el celular de ella está adentro de la mochila (lo guardó o no lo miró).
 			return d.decision("celular_cami") != "tiro"

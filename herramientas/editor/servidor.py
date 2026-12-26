@@ -93,35 +93,53 @@ def iniciar(raiz=RAIZ, puerto=0):
     return servidor
 
 
-if __name__ == "__main__":
+def mismo_proyecto(puerto):
+    conexion = HTTPConnection("127.0.0.1", puerto, timeout=1)
+    try:
+        conexion.request("GET", "/proyecto")
+        respuesta = conexion.getresponse()
+        return respuesta.status == 200 and json.loads(respuesta.read(128)) == PROYECTO
+    except (OSError, HTTPException, ValueError):
+        return False
+    finally:
+        conexion.close()
+
+
+def abrir(host, sin_abrir):
+    url = "http://" + host + "/"
+    print("Madrugada · Editor de guion", url, flush=True)
+    if not sin_abrir and not webbrowser.open(url):
+        print("Abrí el enlace de arriba en tu navegador.", flush=True)
+
+
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sin-abrir", action="store_true")
-    parser.add_argument("--puerto", type=int, default=18423)
+    parser.add_argument("--puerto", type=int)
     args = parser.parse_args()
-    try:
-        local = iniciar(puerto=args.puerto)
-    except OSError:
-        # Doble clic por segunda vez. Sólo reutilizar una instancia de esta misma copia.
-        conexion = HTTPConnection("127.0.0.1", args.puerto, timeout=2)
+    if args.puerto is not None and not 0 <= args.puerto <= 65535:
+        parser.error("El puerto debe estar entre 0 y 65535.")
+    # Las copias en distintas carpetas nunca deben compartir el guion.
+    puertos = [args.puerto] if args.puerto is not None else range(18423, 18433)
+    for puerto in puertos:
         try:
-            conexion.request("GET", "/proyecto")
-            if json.loads(conexion.getresponse().read(128)) == PROYECTO:
-                url = f"http://127.0.0.1:{args.puerto}/"
-                print("El editor ya está abierto en", url)
-                if not args.sin_abrir:
-                    webbrowser.open(url)
-                sys.exit(0)
-        except (OSError, HTTPException, ValueError):
-            pass
-        finally:
-            conexion.close()
-        sys.exit(f"Puerto {args.puerto} ocupado. Probá con --puerto 18425.")
+            local = iniciar(puerto=puerto)
+            break
+        except OSError:
+            if mismo_proyecto(puerto):
+                print("El editor ya está abierto en otra terminal.")
+                abrir(f"127.0.0.1:{puerto}", args.sin_abrir)
+                return
+    else:
+        sys.exit("No hay un puerto disponible. Probá con --puerto 0.")
     with local:
-        url = "http://" + local.host + "/"
-        print("Madrugada · Editor de guion", url, "\nDejá esta ventana abierta. Ctrl+C para cerrar.", flush=True)
-        if not args.sin_abrir:
-            webbrowser.open(url)
+        abrir(local.host, args.sin_abrir)
+        print("Dejá esta ventana abierta. Ctrl+C para cerrar.", flush=True)
         try:
             local.serve_forever()
         except KeyboardInterrupt:
             pass
+
+
+if __name__ == "__main__":
+    main()

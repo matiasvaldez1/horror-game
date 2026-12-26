@@ -1309,13 +1309,16 @@ func _connect_feed(screen: MeshInstance3D) -> void:
 	_senal = mat
 	senal(_crt.get_texture())
 	screen.material_override = mat
-	_rotulo_cam = g.label(screen.get_parent(), Copy.t("cartel.cam_02"), Vector3(-.216, .5065, .3), 0.102, "#bcddd4")
+	_rotulo_cam = g.label(screen.get_parent(), Copy.t("cartel.cam_01"), Vector3(-.216, .5065, .3), 0.102, "#bcddd4")
 	_rotulo_cam.shaded = false
 	_rotulo_cam.visible = not sin_red
 
 
 func senal(textura: Texture2D):
-	_grabando = textura != _crt.get_texture()
+	var costado := textura != _crt.get_texture()
+	if costado != _grabando and _rotulo_cam:
+		_rotulo_cam.text = Copy.t("cartel.cam_02") if costado else Copy.t("cartel.cam_01")
+	_grabando = costado
 	_senal.set_shader_parameter("cam", textura)
 
 

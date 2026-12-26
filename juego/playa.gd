@@ -746,7 +746,7 @@ func _playon() -> void:
 			precio.render_priority = 1
 		g.label(p, Copy.t("cartel.precio_litro"), cara * 1.04 + Vector3(0, 2.6, 0), 1.6, "#c9d6f2", yaw)
 		g.label(p, Copy.t("cartel.lleno"), cara * 1.04 + Vector3(0, 2.24, 0), 0.9, "#ffffff", yaw)
-		g.label(p, Copy.t("cartel.abierto_24_hs"), cara * 1.04 + Vector3(0, 1.27, 0), 0.74, "#c9d6f2", yaw)
+		g.label(p, Copy.t("cartel.servicios"), cara * 1.04 + Vector3(0, 1.27, 0), 0.74, "#c9d6f2", yaw)
 
 
 func _ruta() -> void:

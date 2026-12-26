@@ -1373,21 +1373,19 @@ func usar(a: CollisionObject3D):
 			if not utileria.servir_cafe():
 				return
 			sonido.play_fx("cafe", pos)
-			# El relevo es a las seis: la frase sale del reloj de pantalla.
-			var partes: PackedStringArray = hud.reloj.text.split(":")
-			var falta: int = 360 - (int(partes[0]) * 60 + int(partes[1])) if partes.size() == 2 else 163
-			var horas := Copy.t("mundo.cafe.numeros").split(",")
-			var n := clampi(falta / 60, 1, 5)
-			var resto: String = (
-				Copy.t("mundo.cafe.casi_horas", {"n": horas[n]})
-				if falta % 60 >= 30
-				else (
-					Copy.t("mundo.cafe.mas_horas", {"n": horas[n - 1]})
-					if n > 1
-					else Copy.t("mundo.cafe.mas_hora", {"n": horas[n - 1]})
-				)
-			)
-			hud.aviso(Copy.t("mundo.cafe.doble", {"resto": resto}))
+			# Sólo en exploración hay un relevo a las seis. La campaña cierra antes de medianoche.
+			var falta := 360 - int(historia.minutos)
+			if desvio.activo or falta < 60 or falta >= 360:
+				hud.aviso(Copy.t("mundo.cafe.doble"))
+			else:
+				var horas := Copy.t("mundo.cafe.numeros").split(",")
+				var n := int(falta / 60)
+				if falta % 60 >= 30:
+					hud.aviso(Copy.t("mundo.cafe.casi_horas", {"n": horas[n]}))
+				elif n > 1:
+					hud.aviso(Copy.t("mundo.cafe.mas_horas", {"n": horas[n - 1]}))
+				else:
+					hud.aviso(Copy.t("mundo.cafe.una_hora"))
 		"fijo":
 			sonido.play_fx("clic", pos)
 			hud.aviso(Copy.t("exploracion.habia_tono_deje"))
@@ -1399,7 +1397,7 @@ func usar(a: CollisionObject3D):
 		"rejilla":
 			hud.aviso(Copy.t("mundo.rejilla.desde_bano_escuchaba"))
 		"ventana":
-			hud.aviso(Copy.t("mundo.ventana.despues_dos_atendiamos"))
+			hud.aviso(Copy.t("mundo.ventana.bandeja"))
 		"ruta":
 			hud.aviso(Copy.t("mundo.ruta.kilometro"))
 		"surtidor1", "surtidor2":

@@ -1,7 +1,7 @@
 extends "res://pruebas/arnes_dias.gd"
 ## El viernes 17 de punta a punta (dia_viernes.gd): Sergio que no lo mira, los tres mensajes con «Fui yo.»
 ## tachada, doña Irma con «Es ella» tachada según la noticia, el camionero, el sobre con sus copias (la
-## tercera sólo si tapó), las cubiertas con Julián en la Cámara 2, el volante, ella junto al surtidor (nunca
+## de la pala sólo si tapó), las cubiertas con Julián en la Cámara 2, el volante, ella junto al surtidor (nunca
 ## con un testigo, en ninguna cámara, con el tubo anotado como hecho del mundo), el Nokio que sube solo, las
 ## tres salidas de «mensajes_cami» con el corte exacto en el SMS del 6/11, la casilla una sola vez y el
 ## cierre caminando.
@@ -218,7 +218,7 @@ func sola():
 	ver(v.madre() == "callo" and d.bandeja.estado("mama_viernes_silencio") == "nuevo", "«Nicolas.» si no contestó")
 	# Al que contestó, no.
 	ir("vie_sola", "camionero")
-	ver(d.bandeja.responder(TRES, 1) and v.madre() == "hijo", "contesta «Soy tu hijo.»")
+	ver(d.bandeja.responder(TRES, 1) and v.madre() == "hijo", "contesta «Vos me conoces, ma.»")
 	v.resolver()
 	ver(d.fase == "vie_fotos" and d.bandeja.estado("mama_viernes_silencio") == "", "y «Nicolas.» no llega")
 
@@ -228,6 +228,7 @@ func sola():
 
 func sobre():
 	ir("vie_fotos", "sobre", "evade")
+	d.datos.jue_surtidor = true
 	var a = j.acecho
 	ver(a.rastro("sobre_fotos"), "el sobre está en la bandeja")
 	var tapa := []
@@ -276,9 +277,35 @@ func sobre():
 	ver(d.paso == "cubiertas", "sigue la noche: " + d.paso)
 	# Sin haber tapado, la de la pala no existe.
 	ir("vie_fotos", "sobre", "mixto")
+	d.datos.jue_surtidor = true
 	ver(d.decision("tapar") != "volvio" and v.copias().size() == 4, "sin tapar son cuatro")
 	for copia in v.copias():
 		ver(copia[0] != "foto_3", "y ninguna es la de la pala")
+
+
+func contenido_del_sobre():
+	ir("vie_fotos", "sobre", "mixto")
+	d.datos.jue_surtidor = true
+	for corrida in [true, false]:
+		for ventana in [true, false]:
+			d.datos.mie_corrida = corrida
+			d.datos.mie_ventanilla = ventana
+			var ids: Array = v.copias().map(func(foto): return foto[0])
+			ver(ids.has("foto_1") == corrida, "la corrida se fotografía sólo si pasó")
+			ver(ids.has("foto_2") == ventana, "la ventanilla depende de la respuesta")
+			ver(ids.slice(-2) == ["foto_4", "foto_5"], "las últimas dos conservan el orden")
+			ver(ids.size() == 2 + int(corrida) + int(ventana), "cantidad según el miércoles")
+			j.persecucion.d = d
+			ver(j.persecucion._vale("a_solo") == ventana, "Julián recuerda sólo lo que vio")
+	d.datos.jue_surtidor = false
+	ver(v.copias().size() == 1 and v.copias()[0][0] == "foto_5", "si no pasó por la isla queda la casa")
+	v._abrir_copias()
+	j.cerrar()
+	ver("cierre.viernes_casa" in v.cierre(), "ver una foto sin darla vuelta cuenta como abrir el sobre")
+	v._abrir_copias()
+	v.visor.pasar()
+	v.visor.pasar()
+	ver(not v.visor.abierta and d.datos.vie_copias == 1, "una sola foto también permite avanzar")
 
 
 func cubiertas():
@@ -476,7 +503,7 @@ func abrir_y_leer():
 	ver(Copy.t("hilo.casilla").ends_with("abier"), "termina cortado a mitad de palabra")
 	cerrado("abrio", "cierre.viernes_abrio")
 	correr(1.8)
-	ver(aviso() == Copy.t("viernes.nico_leyo"), "«Lo escribí yo.»: " + aviso())
+	ver(aviso() == "", "queda el silencio de la casilla: " + aviso())
 	# La casilla se ofrece una sola vez.
 	ver(b.cami_abre(), "lo que leyó se puede volver a leer")
 	b.cami_abrir()
@@ -517,6 +544,30 @@ func asomarse():
 	hoja._correr(99999.0)
 	ver(hoja.pie_accion == "", "y no se le vuelve a ofrecer")
 	j.cerrar()
+
+
+func lectura_parcial():
+	for cantidad in [19, 26, 27]:
+		al_nokio()
+		var hoja = j.hud.lector
+		tecla(KEY_E)
+		correr(.2)
+		for n in 4000:
+			if hoja._pasadas.size() >= cantidad:
+				break
+			hoja._correr(6.0)
+		ver(hoja._pasadas.size() == cantidad, "probando la salida en el SMS %d" % cantidad)
+		tecla(KEY_LEFT)
+		hoja.avanzar(Lector.SOSTEN + .1)
+		correr(.2)
+		var entero: bool = cantidad == 27
+		cerrado("abrio", "cierre.viernes_abrio" if entero else "cierre.viernes_empezados")
+		ver(("cierre.viernes_abrio" in v.cierre()) == entero, "sólo lo leyó todo con los 27 SMS")
+		if not entero:
+			d.bandeja.cami_abrir()
+			hoja._correr(99999.0)
+			ver("cierre.viernes_abrio" in v.cierre(), "puede terminarlo al releer")
+			j.cerrar()
 
 
 func borrar():
@@ -620,7 +671,7 @@ func cierre():
 	ver(not j.local.volante_pegado(), "lo del viernes no queda a cargo de nadie")
 	# La madre, en las otras dos.
 	ir("vie_mensajes", "cerrar")
-	ver(d.bandeja.responder(TRES, 1) and v.madre() == "hijo", "«Soy tu hijo.»")
+	ver(d.bandeja.responder(TRES, 1) and v.madre() == "hijo", "«Vos me conoces, ma.»")
 	ver("cierre.viernes_madre_hijo" in v.cierre(), "queda en el cierre")
 	ir("vie_mensajes", "cerrar", "evade")
 	ver(d.bandeja.responder(TRES, 0) and "cierre.viernes_madre_mintio" in v.cierre(), "y la mentira")
@@ -645,11 +696,13 @@ func probar():
 	irma("mixto", 0)
 	sola()
 	sobre()
+	contenido_del_sobre()
 	cubiertas()
 	volante()
 	surtidor()
 	abrir_y_leer()
 	asomarse()
+	lectura_parcial()
 	borrar()
 	letras()
 	sin_tocar()

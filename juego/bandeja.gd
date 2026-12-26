@@ -335,7 +335,13 @@ func _leyendo() -> bool:
 
 
 func _avance(marca: String):
-	if not _leyendo() or marca != hilo.corte or str(d.datos.get("cami_hilo", "")) != "":
+	if not _leyendo():
+		return
+	# Haber visto la amenaza decide la confesión. El diario sólo da por leído el hilo entero.
+	if j.hud.lector.como == "hilo" and j.hud.lector.progreso() == 1.0 and not d.datos.get("cami_fin", false):
+		d.datos.cami_fin = true
+		d.guardar()
+	if marca != hilo.corte or str(d.datos.get("cami_hilo", "")) != "":
 		return
 	d.datos.cami_hilo = "leido"
 	d.decidir("mensajes_cami", "abrio")

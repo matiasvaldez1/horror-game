@@ -730,6 +730,10 @@ Chiquito se metió en el monte y lo fui a buscar. Ese sendero lo conozco de chic
 
 Escarbaba. No lo podía sacar.
 
+`cierre.miercoles_perdido`
+> Si no llegó al claro: Chiquito volvió solo. No dice lo que no vio.
+Chiquito volvió solo, con las patas llenas de barro.
+
 `cierre.miercoles_pasos`
 > Si llegó al claro. No dice «alguien»: ya sabe quién lo busca.
 Atrás mío había pasos. El perro los oyó antes que yo.
@@ -803,12 +807,12 @@ Doña Irma viene a comprar pan lactal. Sergio está en la caja y oye.
 
 ```text
 `jueves.irma_pregunto`
-Nico. Hoy a la mañana anduvo un muchacho por lo de la Elvira, preguntando por el chico nuevo de la YPN.
-Porteño, como vos. Educado. Que si hacía mucho que estabas.
-Que si andabas solo o con una chica.
+> Doña Irma, que vino a comprar pan lactal. Sergio está en la caja y oye. Susto real: lo cuenta un tercero.
+Nico, esta mañana en lo de la Elvira me preguntaron por vos.
+Un muchacho de Buenos Aires. Quería saber si habías venido solo o con una chica.
 
 `jueves.irma_solo`
-Yo le dije que solo. ¿Hice mal?
+Le dije que solo. ¿Hice mal?
 
 `jueves.sergio_quien`
 ¿Quién te anda buscando, Nico?
@@ -1155,15 +1159,15 @@ Decime que no fuiste vos.
 
 `sms.mama_viernes_tres`
 > 18:21
-Seguis siendo mi hijo? Mamá
+Contestame, hijo. Mamá
 
 `sms.mama_viernes_r_no_fui`
 > Mentira.
 No fui yo, ma.
 
 `sms.mama_viernes_r_hijo`
-> Contesta sólo la última.
-Soy tu hijo.
+> Esquiva la pregunta. La rama «hijo» se conserva para los guardados.
+Vos me conoces, ma.
 
 `sms.mama_viernes_r_fui`
 > SIEMPRE TACHADA. Es la primera opción tachada que ve **todo** jugador: le enseña la regla un día antes del final. A esta hora ya no adelanta nada (hay sangre en el departamento) y prepara que el último mensaje de la madre no tenga respuesta posible.
@@ -1175,7 +1179,7 @@ Gracias a Dios. Entonces volve y decilo vos. Yo te acompaño.
 
 `sms.mama_viernes_hijo`
 > 18:31
-Eso no es lo que te pregunte.
+Si o no, Nicolas.
 
 `sms.mama_viernes_silencio`
 > 21:10, si no contestó.
@@ -1189,13 +1193,13 @@ No da puntos. `datos.vie_madre` (`"mintio"`, `"hijo"`, `"callo"`) elige el últi
 ```text
 `viernes.irma_perro`
 > El perro no llega al claro: lo ataja ella. Julián tampoco: estaba del lado de afuera, mirando.
-El Chiquito se me volvió a ir para el monte. Para el mismo lado.
-Lo atajé en la tranquerita de ustedes, a los gritos. Ahí andaba el muchacho ese, el porteño que preguntaba por vos, mirando para adentro. De lo más amable. Dice que busca un campito para comprar.
-Lo até. No me gusta, pero lo até.
+Otra vez se me fue el Chiquito. Lo agarré en la tranquerita de ustedes y lo até.
+¿Sabés quién estaba ahí? El muchacho que preguntaba por vos.
+Dice que anda buscando un campito.
 
 `viernes.irma_tele`
-Che, y en el noticiero había una chica igualita a la que trajiste en el verano. Igualita.
-Hasta el paredón de atrás parecía el del tajamar.
+Y esa chica del noticiero… ¿Te acordás de la que trajiste el verano pasado?
+Igualita. Y atrás se veía el paredón del tajamar, ¿o no?
 
 `viernes.irma_op_es_ella`
 > TACHADA si el jueves no escuchó la noticia. La regla de las tachadas ya la enseñó «Fui yo.», a las 18:20, a todos.
@@ -1245,14 +1249,14 @@ FOTO COLOR · Río Cuarto
 Revelado en 1 hora
 ```
 
-Cinco copias 10×15 (visor de `desvio_foto.gd`: acercar y dar vuelta). Atrás, birome azul, mayúsculas. **Camila no está en ninguna.** Son de una réflex vieja con rollo de 800: granuladas, movidas, sin flash salvo la tercera. **Arte fijo** (conciliación): no se sacan de la partida.
+Entre una y cinco copias 10×15 (visor de `desvio_foto.gd`: acercar y dar vuelta). Atrás, birome azul, mayúsculas. **Camila no está en ninguna.** Son de una réflex vieja con rollo de 800: granuladas, movidas, sin flash salvo la tercera. **Arte fijo** (conciliación): no se sacan de la partida.
 
 | Foto | Qué se ve | Reverso | Nico |
 |---|---|---|---|
-| 1 | Nico **de espaldas**, corriendo hacia la marquesina con Chiquito al lado, movida. Tomada desde adentro del monte. | MIÉRCOLES | — |
-| 2 | Nico en la ventanilla iluminada por los tubos, de noche, tomada desde la ruta. **Le habla a nadie.** | ¿CON QUIÉN HABLÁS? | `viernes.foto_ventanilla` |
+| 1 (si volvió por el sendero con Chiquito) | Nico **de espaldas**, corriendo hacia la marquesina con Chiquito al lado, movida. Tomada desde adentro del monte. | MIÉRCOLES | — |
+| 2 (si le habló junto al vidrio) | Nico en la ventanilla iluminada por los tubos, de noche, tomada desde la ruta. **Le habla a nadie.** | ¿CON QUIÉN HABLÁS? | `viernes.foto_ventanilla` |
 | 3 (sólo si tapó) | Nico en la tranquerita con la pala, quemado por el flash, los ojos rojos. | MIÉRCOLES · CASI LAS 12 | `viernes.foto_pala` |
-| 4 | Nico en el surtidor, de tarde, cargándole a un auto, tomada desde adentro del auto gris (se ve el borde del parabrisas). | JUEVES | — |
+| 4 (si pasó por el surtidor 2 el jueves al atardecer) | Nico en el surtidor, tomada desde adentro del auto gris (se ve el borde del parabrisas). | JUEVES | — |
 | 5 | La casa de los abuelos, de día. El auto blanco en la puerta, con el baúl hacia la cámara. | ¿DÓNDE ESTÁ? | — |
 
 ```text
@@ -1347,7 +1351,7 @@ Atrás
 Mensajes borrados.
 ```
 
-- **Abrir. ENFRENTA** (`"abrio"`), pero **recién cuenta al pasar el SMS del 6/11 («Si no es conmigo no es con nadie»)**. Salir antes (hay que mantener «Atrás») deja `"cerrados"`: asomarse no es leer. Después de ese mensaje se puede salir y vale igual.
+- **Abrir. ENFRENTA** (`"abrio"`), pero **recién cuenta al pasar el SMS del 6/11 («Si no es conmigo no es con nadie»)**. Salir antes (hay que mantener «Atrás») deja `"cerrados"`: asomarse no es leer. Después de ese mensaje se puede salir y vale igual. El cierre sólo dice que terminó si vio completo el último SMS del 9/11 a las 19:58.
 - **Borrar todos. EVADE** (`"borro"`). El teléfono pregunta si está seguro. El mensaje de voz queda en la casilla: nadie lo va a escuchar.
 - **Atrás**, o 120 s sin tocar nada. **EVADE** (`"cerrados"`), y a conciencia: el menú estaba abierto delante de él.
 
@@ -1469,7 +1473,7 @@ Llamar *555
 `hilo.casilla_cabeza`
 Casilla de mensajes.
 Tiene un mensaje nuevo.
-Recibido el nueve de noviembre a las veinte y un minutos.
+Recibido el nueve de noviembre a las veinte horas, un minuto.
 
 `hilo.casilla`
 > Texto letra por letra en la hoja, siempre visible (no depende de los subtítulos). Pips de voz baja, filtro de teléfono, lluvia de fondo. Entre corchetes, lo que se oye. Él le habla por el portero y no se entiende.
@@ -1492,11 +1496,7 @@ Me dijiste que ibas a estar bien.
 Dejá la puerta abier
 
 `hilo.casilla_fin`
-Fin del mensaje. Para borrarlo, marque siete. Para guardarlo, marque nueve.
-
-`viernes.nico_leyo`
-> Único pensamiento. Después de la casilla.
-Lo escribí yo.
+Fin del mensaje.
 ```
 
 Ninguna opción después de la casilla: el teléfono se cierra solo a los diez segundos. El texto de la casilla termina cortado a mitad de palabra («abier»): es uno de los **dos únicos cortes a mitad de palabra de toda la campaña** (el otro es el borrador, «Yo no q»). Nadie más habla así.
@@ -1507,14 +1507,25 @@ El auto no sirve. Nico saca la mochila del armario y sale caminando del playón:
 
 ```text
 `cierre.viernes`
+> Viernes. Texto a máquina sobre negro. Se arma con una línea de cada grupo: lo que pasó, los mensajes de Cami, la madre y el final.
 Sergio no me miró en todo el día.
 
-Me dejaron un sobre con fotos mías. Me tajearon las cuatro gomas. Pegaron un papel en el surtidor.
+En la bandeja había un sobre. En la primera foto salgo yo. Me tajearon las cuatro gomas. Pegaron un papel en el surtidor.
+
+`cierre.viernes_casa`
+> La única copia era la de la casa.
+Sergio no me miró en todo el día.
+
+En el sobre había una foto de la casa de mis abuelos. Me tajearon las cuatro gomas. Pegaron un papel en el surtidor.
+
+`cierre.viernes_sin_sobre`
+> En lugar de la anterior, si nunca abrió el sobre: no cuenta fotos que no vio.
+Sergio no me miró en todo el día.
+
+Me dejaron un sobre en la bandeja. No lo abrí. Me tajearon las cuatro gomas. Pegaron un papel en el surtidor.
 
 `cierre.viernes_abrio`
-Leí todo. Lo que me escribió ella y lo que le escribí yo.
-
-Lo escribí yo.
+Leí hasta el último mensaje.
 
 `cierre.viernes_borro`
 Borré los mensajes. Veintisiete. El teléfono me preguntó si estaba seguro.
@@ -1522,14 +1533,19 @@ Borré los mensajes. Veintisiete. El teléfono me preguntó si estaba seguro.
 `cierre.viernes_cerrados`
 Los mensajes siguen ahí. Sin abrir.
 
+`cierre.viernes_empezados`
+> Abrió la hoja, pero salió antes de ver el último mensaje. La amenaza del 6/11 cuenta aparte.
+Empecé a leer. No terminé.
+
 `cierre.viernes_madre_mintio`
-Mi vieja me preguntó si sigo siendo su hijo. Le dije que no fui yo.
+Le dije a mi vieja que no fui yo.
 
 `cierre.viernes_madre_hijo`
-Mi vieja me preguntó si fui yo y si sigo siendo su hijo. Le contesté una sola.
+Mi vieja me pidió que le dijera que no fui yo.
+Le puse que ella me conoce.
 
 `cierre.viernes_madre_callo`
-Mi vieja me preguntó si sigo siendo su hijo. No le contesté.
+No le contesté a mi vieja.
 
 `cierre.viernes_fin`
 Mañana le golpeo a Tito por las gomas.
@@ -1703,6 +1719,7 @@ El jueves te corté la luz para ver si salía ella.
 Saliste vos solo.
 
 `julian.a_solo`
+> Sólo cuando habló junto a la ventanilla el miércoles.
 Te vi hablar solo en la ventanilla, Nico.
 
 `julian.visto`
@@ -1812,7 +1829,7 @@ No corriste.
 
 `sabado.julian_pregunta`
 > «Te lo juro por mi vieja» es lo que Nico le escribió a ella el 28/10.
-¿Dónde está?
+¿Dónde está mi hermana?
 Decime dónde está y te suelto. Te lo juro por mi vieja.
 
 `sabado.op_entregarse`
@@ -1883,9 +1900,13 @@ Perdoname.
 …
 
 `final.e_julian_minuto`
-> Si dijo algo.
+> Si dijo algo y en el sendero no se oyó todo el recuerdo.
 Ella me dijo que era un minuto.
 Yo le dije que la acompañaba.
+
+`final.e_julian_sola`
+> Ya le gritó a Nico que quiso acompañarla y que sólo iba a ser un minuto.
+La dejé ir sola.
 
 `final.e_julian_callar`
 > Si calló.
@@ -1938,8 +1959,7 @@ Tarjetas (cola `tarjetas`, hora y texto):
 
 ```text
 `final.e_tarjeta_sergio`
-> 22:10
-Sergio había ido a Sampacho a decir lo que sabía. La madre de Nicolás había dicho el nombre del pueblo esa tarde. Llegaron juntos.
+Esa tarde, la madre de Nicolás le dio a la policía el nombre del pueblo. Sergio fue a declarar a Sampacho y volvió con Gómez.
 
 `final.e_tarjeta_domingo`
 > Domingo 19/11 · 07:40
@@ -1954,8 +1974,8 @@ La sacaron a las siete y cuarenta de la mañana. La reconoció el hermano.
 Estoy en la terminal de Rio Cuarto. En el bar esta la tele prendida. Me dijiste que no habias sido vos. Me lo dijiste a mi. Mamá
 
 `final.e_sms_hijo`
-> Si el viernes contestó «Soy tu hijo».
-Estoy en la terminal de Rio Cuarto. En el bar esta la tele prendida. Me dijiste que eras mi hijo. No se que hago con eso ahora. Mamá
+> Si el viernes contestó «Vos me conoces, ma».
+Estoy en la terminal de Rio Cuarto. Te vi en la tele del bar. Me preguntaron si te conocia. Mamá
 
 `final.e_sms_callo`
 > Si el viernes no contestó.
@@ -1991,10 +2011,10 @@ El mensaje de voz lo escuchó primero un perito. Nicolás no lo había escuchado
 En 2012 la ley argentina incorporó como agravante matar a una mujer por violencia de género. En 2006 no tenía nombre.
 
 `final.e_nombre`
-Dijo dónde estaba.
+Se entregó.
 
 `final.e_frase`
-No arregla nada.
+Dijo dónde estaba Camila.
 ```
 
 **(Guion: la figura legal, el año de la condena y la tarjeta de 2012 hay que revisarlos con alguien que sepa de derecho penal antes de publicar. No se pone monto de pena. En 2006 el agravante por vínculo no alcanzaba a una ex pareja sin matrimonio; por eso «homicidio simple».)**

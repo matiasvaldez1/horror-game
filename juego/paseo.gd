@@ -74,9 +74,7 @@ func paso(dt: float):
 
 
 func tecla() -> String:
-	return (
-		"0" if KEY_I in j.nico.teclas or KEY_I in j.nico.acciones.values() or j.nico.esquema == "WASD + IJKL" else "I"
-	)
+	return j.nico.tecla_bolsillos()
 
 
 func pista(texto: String) -> String:

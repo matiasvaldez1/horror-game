@@ -227,15 +227,17 @@ func madre() -> String:
 	return "mintio" if i == 0 else ("hijo" if i == 1 else "callo")
 
 
-## Las copias del sobre, en orden: [afiche, reverso, lo que piensa Nico]. La tercera sólo si volvió a tapar.
+## El sobre conserva el orden de las tomas. Cada foto del miércoles exige su propia escena.
 func copias() -> Array:
-	var lista := [
-		["foto_1", Copy.t("viernes.reverso_corriendo"), ""],
-		["foto_2", Copy.t("viernes.reverso_ventanilla"), Copy.t("viernes.foto_ventanilla")],
-	]
+	var lista := []
+	if d.datos.get("mie_corrida", false):
+		lista.append(["foto_1", Copy.t("viernes.reverso_corriendo"), ""])
+	if d.datos.get("mie_ventanilla", false):
+		lista.append(["foto_2", Copy.t("viernes.reverso_ventanilla"), Copy.t("viernes.foto_ventanilla")])
 	if d.decision("tapar") == "volvio":
 		lista.append(["foto_3", Copy.t("viernes.reverso_pala"), Copy.t("viernes.foto_pala")])
-	lista.append(["foto_4", Copy.t("viernes.reverso_surtidor"), ""])
+	if d.datos.get("jue_surtidor", false):
+		lista.append(["foto_4", Copy.t("viernes.reverso_surtidor"), ""])
 	lista.append(["foto_5", Copy.t("viernes.reverso_casa"), ""])
 	return lista
 
@@ -410,7 +412,7 @@ func avanzar(dt: float) -> bool:
 		"lista":
 			# El sobre que nadie levantó se abre al pasar por la ventanilla para el cierre.
 			if ronda and not _sobre_solo and _dejado("sobre_fotos") == 1 and _metros(j.acecho.BANDEJA) < 2.0:
-				if int(d.datos.get("vie_copias", 0)) == 0 and _libre() and j.objetos.mano == null:
+				if not _abrio_sobre() and _libre() and j.objetos.mano == null:
 					_sobre_solo = true
 					_abrir_copias()
 		"nokio":
@@ -664,11 +666,17 @@ func _camion_fin():
 # --- 21:40 · El sobre -----------------------------------------------------------
 
 
+func _abrio_sobre() -> bool:
+	# En partidas anteriores sólo quedó guardado el número de fotos que pasó.
+	return d.datos.get("vie_abrio_sobre", false) or int(d.datos.get("vie_copias", 0)) > 0
+
+
 func _abrir_copias():
 	var lista := copias()
 	var desde: int = int(d.datos.get("vie_copias", 0))
 	if desde >= lista.size():
 		desde = 0
+	d.datos.vie_abrio_sobre = true
 	visor.abrir(lista, "copias", desde, Copy.t("viernes.sobre"), Copy.t("viernes.ayuda_copias"))
 
 
@@ -896,6 +904,8 @@ func _presentar():
 	if not _libre():
 		_en(1.0, _presentar)
 		return
+	# Las indicaciones del cierre caducan al sentarse. No deben volver tras la casilla.
+	j.hud.aviso("")
 	j.celular.presentar(d.bandeja.CAMI, "opciones")
 	_sub = "abierto"
 	_nokio_t = 0.0
@@ -927,7 +937,6 @@ func _cami(evento: String):
 			d.objetivo("casilla", false)
 		"casilla_fin":
 			_tras_decision()
-			_en(1.5, _decir.bind("nico", Copy.t("viernes.nico_leyo"), 4.0))
 		"borro":
 			_sub = "borro"
 			_t = 0.0
@@ -947,7 +956,8 @@ func _tras_decision():
 		d.datos.cami_hilo = "leido" if valor == "abrio" else "borrado"
 	if j.celular.abierto:
 		j.cerrar()
-	j.tareas.tachar("mensajes")
+	# Después de la voz cortada no suenan papeles ni aparece «Todo cerrado».
+	j.tareas.tachar("mensajes", not d.datos.get("vie_casilla", false))
 	d.objetivo("cerrar")
 
 
@@ -1209,13 +1219,20 @@ func resolver():
 func cierre() -> Array:
 	var claves := []
 	# El que nunca abrió el sobre no cuenta las fotos: no las vio.
-	if int(d.datos.get("vie_copias", 0)) > 0:
-		claves.append(_c("cierre.viernes", Copy.t("cierre.viernes")))
+	if _abrio_sobre():
+		if copias().size() == 1:
+			claves.append(_c("cierre.viernes_casa", Copy.t("cierre.viernes_casa")))
+		else:
+			claves.append(_c("cierre.viernes", Copy.t("cierre.viernes")))
 	else:
 		claves.append(_c("cierre.viernes_sin_sobre", Copy.t("cierre.viernes_sin_sobre")))
 	match d.decision("mensajes_cami"):
 		"abrio":
-			claves.append(_c("cierre.viernes_abrio", Copy.t("cierre.viernes_abrio")))
+			# En guardados anteriores sólo se ofrecía la casilla al final del hilo.
+			if d.datos.get("cami_fin", false) or str(d.datos.get("cami_casilla", "")) != "":
+				claves.append(_c("cierre.viernes_abrio", Copy.t("cierre.viernes_abrio")))
+			else:
+				claves.append(_c("cierre.viernes_empezados", Copy.t("cierre.viernes_empezados")))
 		"borro":
 			claves.append(_c("cierre.viernes_borro", Copy.t("cierre.viernes_borro")))
 		_:

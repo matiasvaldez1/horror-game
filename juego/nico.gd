@@ -261,6 +261,10 @@ func rotular_esquema(id: String) -> String:
 	return " + ".join(partes)
 
 
+func tecla_bolsillos() -> String:
+	return "0" if KEY_I in teclas or KEY_I in acciones.values() or esquema == "WASD + IJKL" else "I"
+
+
 ## Las teclas de cada acción quedan a mano de los textos: «[{tecla_usar}]  Abrir».
 func publicar():
 	var datos := {}
@@ -269,6 +273,8 @@ func publicar():
 	datos.tecla_girar = rotulo("girar") + " " + rotulo("girar_otro")
 	datos.erase("tecla_girar_otro")
 	datos.tecla_caminar = movimiento
+	datos.tecla_mapa = "F6" if KEY_M in acciones.values() or KEY_M in teclas else nombre(KEY_M)
+	datos.tecla_bolsillos = tecla_bolsillos()
 	Copy.globales = datos
 
 

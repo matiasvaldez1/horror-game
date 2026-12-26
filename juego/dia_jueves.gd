@@ -235,6 +235,9 @@ func avanzar(dt: float) -> bool:
 		_hora(HORAS[d.paso])
 	match d.fase:
 		"jue_turno":
+			# La réflex mira el segundo surtidor desde el auto gris al atardecer.
+			if not d.datos.get("jue_surtidor", false) and j.nico.position.distance_to(Vector3(4.72, 0, -10.36)) < 3.0:
+				d.datos.jue_surtidor = true
 			_turno()
 		"jue_corte":
 			_corte()

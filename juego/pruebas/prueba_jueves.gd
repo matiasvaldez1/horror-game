@@ -116,6 +116,10 @@ func turno():
 	ver(j.linterna.estado == "tiene" and j.linterna.pilas() == 0.0, "la linterna grande llega sin pilas")
 	ver(j.celular.prendido(), "el Nokio está prendido desde el martes")
 	ver(j.tele.encendida(), "la tele del salón está prendida")
+	ver(not d.datos.get("jue_surtidor", false), "no hay foto en la isla al arrancar")
+	j.nico.position = Vector3(4.72, .02, -10.36)
+	pasar(.2)
+	ver(d.datos.get("jue_surtidor", false), "Julián lo vio junto al surtidor dos")
 	pasar(30)
 	ver(
 		d.bandeja.estado("mama_jueves") == "nuevo" and d.bandeja.estado("mama_jueves_dos") == "nuevo",

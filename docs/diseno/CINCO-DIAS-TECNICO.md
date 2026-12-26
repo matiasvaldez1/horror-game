@@ -508,7 +508,7 @@ func opciones_confesion() -> Array           # [[frase, clave, habilitada]]
 - **Las seis tienen omisión y la omisión siempre es evadir.** Ningún punto se gana sin hacer nada, y ninguna decisión bloquea el cierre del día. Cada omisión la dispara un hecho del mundo, no un diálogo que espera: `tapar` vence al subir al auto o a los 240 s junto al baúl; `celular_cami`, cuando la alarma deja de sonar (la cuarta vez); `mensajes_cami`, cuando el Nokio se cierra (Atrás, o 120 s). `conciencia.vencer(dia)` las aplica siempre, en el cierre.
 - `tapar` = `"miro"` exige un acto: apuntar al baúl (se ve la pala) y cerrarlo, o agarrar la pala y dejarla en la tranquerita.
 - `noticia`: el contador de 40 s no arranca hasta que la tele entra en la vista de Nico (§3.13).
-- `mensajes_cami` = `"abrio"` recién al pasar el SMS del 6/11 en la hoja de lectura; salir antes deja `"cerrados"`.
+- `mensajes_cami` = `"abrio"` recién al pasar el SMS del 6/11 en la hoja de lectura. Salir antes deja `"cerrados"`. El cierre usa `cami_fin` para distinguir al que llegó al último mensaje.
 - **Nunca al HUD ni a la libreta.** A `h.medir()` van con ids neutros (`d1` a `d6`), no con el nombre de la decisión: `ritmo.csv` es un archivo que la pantalla final invita a mandar. La pestaña Trama del panel F1 sí los muestra (el EXE de jugador no trae el panel).
 
 Prueba: `prueba_conciencia` (las 64 combinaciones de enfrentar o evadir: 7 dejan sólo «…», 35 abren «No la dejé irse.», 22 abren además «La maté yo.»; con cada valor de evasión el resultado es el mismo que con cualquier otro).
@@ -754,7 +754,7 @@ func reponer(datos: Dictionary)
 | El auto enfrente | `_banquina` (desvio_inquietud.gd L232): del otro lado de la ruta, en (-9, -26.78), con alguien adentro. **No sale en el monitor**: el lente del CRT está en (-3,77, 2,94, -6,2) mirando a (2,53, 0,86, -7,07), hacia los surtidores; la banquina queda a unos 96° del eje. El rastro es `objeto` (huellas y colilla) y `tercero` (Cacho). |
 | Alguien preguntó | Un diálogo de doña Irma en el shop (`dia_jueves.gd`). |
 | Cubiertas tajeadas | Variante del auto de Nico (`cosas_nico.tajear()`): las cuatro ruedas bajas, el tajo visible. Mientras pasa, la Cámara 2 del monitor muestra a Julián agachado (el actor en su capa normal: las cámaras del mundo lo ven). |
-| Sobre con fotos | Sobre de laboratorio en la bandeja de la ventanilla (el de paseo.gd L26-36); adentro, cinco copias que se miran con `desvio_foto.gd` (acercar con {tecla_inspeccionar}, dar vuelta con {tecla_girar}). **Arte fijo** en `juego/afiches/`; la foto 3 entra sólo si `tapar == "volvio"`. |
+| Sobre con fotos | Sobre de laboratorio en la bandeja de la ventanilla (el de paseo.gd L26-36); adentro, de una a cinco copias que se miran con `desvio_foto.gd` (acercar con {tecla_inspeccionar}, dar vuelta con {tecla_girar}). **Arte fijo** en `juego/afiches/`; las fotos 1 a 4 requieren, en orden, `mie_corrida`, `mie_ventanilla`, `tapar == "volvio"` y `jue_surtidor`. La de la casa va siempre. `vie_abrio_sobre` registra la apertura aunque no haya dado vuelta la primera foto. |
 | El volante | `interior._afiche()` (L897, pasa a `afiche()`), que ya pega un afiche en la columna del surtidor 2 (L970). Se lee con `hud.leer` e imagen. |
 
 **`sustos.gd`** es el registro, nada más:

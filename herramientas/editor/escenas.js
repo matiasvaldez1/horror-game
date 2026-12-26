@@ -47,7 +47,7 @@ const nombres = {
   irma:'Doña Irma', nico:'Nico', sergio:'Sergio', mama:'Mamá', anibal:'Aníbal', cliente:'Cliente',
   clienta:'Clienta', camionero:'Camionero', camila:'Camila', julian:'Julián', cacho:'Cacho',
   elvira:'Elvira', tito:'Tito', nieto:'Pibe', abuelo:'Hombre del banco', ciclista:'Ciclista',
-  corral:'Raúl', fm:'Norma', remisero:'Remisero', pasajero:'Pasajero'
+  corral:'Raúl', fm:'Norma de la FM', remisero:'Remisero', pasajero:'Pasajero'
 }
 const voces = {
   'martes.fijo_atiende':'Nico', 'martes.fijo_hola':'Nico', 'martes.fijo_paro':'Nico',

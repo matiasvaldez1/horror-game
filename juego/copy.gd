@@ -21,6 +21,8 @@ const TECLAS := {
 	"tecla_celular": "C",
 	"tecla_ronda": "Tab",
 	"tecla_caminar": "WASD",
+	"tecla_mapa": "M",
+	"tecla_bolsillos": "I",
 }
 static var globales := {}
 

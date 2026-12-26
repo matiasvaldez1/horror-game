@@ -500,7 +500,12 @@ func confesar(frase: String):
 	d.datos.sab_confesion = frase
 	d.h.medir("c:%d" % ["callar", "irse", "mate"].find(frase))
 	_ir("dijo")
-	_julian("e_julian", Copy.t("final.e_julian_callar") if frase == "callar" else Copy.t("final.e_julian_minuto"))
+	var respuesta := Copy.t("final.e_julian_minuto")
+	if frase == "callar":
+		respuesta = Copy.t("final.e_julian_callar")
+	elif d.datos.get("sab_oyo_minuto", false):
+		respuesta = Copy.t("final.e_julian_sola")
+	_julian("e_julian", respuesta)
 
 
 func _entrega(dt: float):

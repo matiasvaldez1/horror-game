@@ -210,7 +210,7 @@ func marquesina_shop():
 	g.box(self, caja + Vector3(0, -.3, -.024), Vector3(2.276, .046, .09), AMARILLO_YPN, false, .7)
 	g.label(self, Copy.t("cartel.ypn"), caja + Vector3(0, .04, -.063), 1.43, "#ffffff", PI)
 	g.label(self, Copy.t("cartel.lleno"), Vector3(-3.27, 3.45, -4.628), 1.46, AZUL_YPN, PI)
-	g.label(self, Copy.t("cartel.tienda_cafe_24"), Vector3(3.55, 3.42, -4.628), 2.4, "#2a3f73", PI)
+	g.label(self, Copy.t("cartel.tienda_cafe"), Vector3(3.55, 3.42, -4.628), 2.4, "#2a3f73", PI)
 	# El tramo ciego del frente lleva el mismo zócalo azul que los paños vidriados.
 	g.box(self, Vector3(-3.62, .59, -4.083), Vector3(2.83, .9, .02), AZUL_YPN)
 	g.box(self, Vector3(-3.62, 1.07, -4.083), Vector3(2.83, .06, .022), AMARILLO_YPN)

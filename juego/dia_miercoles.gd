@@ -471,6 +471,7 @@ func _vivido(tramo: String, paso_id: String):
 			_rastro_dado("pasos_atras")
 			x["mie_pasos"] = true
 		"mie_perro/luces":
+			x["mie_corrida"] = true
 			x["fondo_rastro"] = false
 		"mie_vuelta/sergio_se_va":
 			x["linterna_pilas"] = 0.0
@@ -483,6 +484,7 @@ func _vivido(tramo: String, paso_id: String):
 		"mie_noche/clienta":
 			_susto_dado("clienta_bano")
 			x["mie_clienta"] = true
+			x["mie_ventanilla"] = true
 		"mie_noche/baul":
 			x["nico_baul"] = "cerrado" if d.decision("tapar") in ["miro", "volvio"] else "entreabierto"
 		"mie_noche/tapar":
@@ -1491,6 +1493,10 @@ func _preguntar_quien():
 
 ## Correr con el perro al lado hasta la marquesina. Los pasos siguen un trecho y se quedan.
 func _luces(t: float, n: Vector3) -> bool:
+	# Encuadre de la copia del viernes, a la vuelta entre el tala y la tranquera.
+	# Llegar al claro o agotar el tiempo lejos de la estación no alcanza.
+	if n.z > 10.0 and n.z < 21.0 and absf(n.x - 3.1) < 5.0 and j.perro.tarea == "junto":
+		_x()["mie_corrida"] = true
 	if not _e.has("objetivo"):
 		_e["objetivo"] = true
 		_e["sigue"] = [1.6, 3.2, 5.4]
@@ -1750,6 +1756,9 @@ func _clienta(dt: float, t: float):
 func _clienta_respondio(i: int):
 	if not _mio("mie_noche", "clienta"):
 		return
+	# El pedido se puede oír desde el salón. Sólo queda foto si le habló junto al vidrio.
+	if _lejos(_nico(), CLIENTA_VIENE[-1]) < 4.6:
+		_x()["mie_ventanilla"] = true
 	_e["ella"] = "fue"
 	_e["fue"] = d.tiempo_paso
 	var gancho: Vector3 = j.local.llave_vis.global_position

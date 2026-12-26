@@ -1020,35 +1020,38 @@ func cierre_extra(id: String, texto: String, letra := "sergio"):
 
 
 ## Tilda un renglón de la tormenta, del cierre o de los que sumó el día, sin tocar el mundo.
-func tachar(id: String):
+func tachar(id: String, avisar := true):
 	if tormenta.has(id):
-		_tildar(tormenta, "tormenta", id)
+		_tildar(tormenta, "tormenta", id, avisar)
 	elif cierre.has(id):
-		_tildar(cierre, "cierre", id)
+		_tildar(cierre, "cierre", id, avisar)
 	else:
 		for extra in cierre_extras:
 			if extra[0] == id and not extra[3]:
 				extra[3] = true
 				_mostrar()
-				_avisar_renglon("cierre", id)
+				_avisar_renglon("cierre", id, avisar)
 
 
-func _tildar(lista: Dictionary, cual: String, id: String):
+func _tildar(lista: Dictionary, cual: String, id: String, avisar := true):
 	if lista[id]:
 		return
 	lista[id] = true
 	_mostrar()
-	_avisar_renglon(cual, id)
+	_avisar_renglon(cual, id, avisar)
 
 
-func _avisar_renglon(cual: String, id: String):
+func _avisar_renglon(cual: String, id: String, avisar: bool):
 	if _silencioso:
 		return
-	j.sonido.play_fx("papel", j.nico.cam.global_position)
+	if avisar:
+		j.sonido.play_fx("papel", j.nico.cam.global_position)
 	hecha.emit(cual + "_" + id)
 	var completa: bool = tormenta_lista() if cual == "tormenta" else cierre_listo()
 	if completa:
-		j.hud.aviso(Copy.t("lista.tormenta.completa") if cual == "tormenta" else Copy.t("lista.cierre.completa"), 4.0)
+		if avisar:
+			var listo := Copy.t("lista.tormenta.completa") if cual == "tormenta" else Copy.t("lista.cierre.completa")
+			j.hud.aviso(listo, 4.0)
 		hecha.emit(cual)
 
 

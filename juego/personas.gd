@@ -348,7 +348,7 @@ func build(g):
 		a.azar.randomize()
 		a.raiz = _articulacion(self, Vector3.ZERO)
 		a.raiz.name = id.capitalize()
-		var nombre := Copy.t("personas.nombre.mariana")
+		var nombre := Copy.t("personas.nombre.camila")
 		if id == "hombre":
 			# Julián: veintiocho, campera de nailon azul, jean y zapatillas. Torpe, no se queda quieto.
 			nombre = Copy.t("personas.nombre.hombre")

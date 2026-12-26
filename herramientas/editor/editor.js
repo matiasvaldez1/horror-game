@@ -346,7 +346,7 @@ function fotograma(grande=false) {
   const caja = crear('div')
   if (f.voz==='Objetivo') caja.className = 'mision'
   else if (!['Texto','Pendientes','Sonido','Interfaz','Rótulo','Interacción'].includes(f.voz)) caja.append(crear('strong',f.voz))
-  const teclas = {tecla_usar:'E',tecla_tomar:'R',tecla_dejar:'Q',tecla_inspeccionar:'Clic der.',tecla_girar:'Z X',tecla_enderezar:'T',tecla_correr:'Shift',tecla_celular:'C',tecla_ronda:'Tab',tecla_caminar:'WASD'}
+  const teclas = {tecla_usar:'E',tecla_tomar:'R',tecla_dejar:'Q',tecla_inspeccionar:'Clic der.',tecla_girar:'Z X',tecla_enderezar:'T',tecla_correr:'Shift',tecla_celular:'C',tecla_ronda:'Tab',tecla_caminar:'WASD',tecla_mapa:'M',tecla_bolsillos:'I'}
   caja.append(document.createTextNode(f.texto.replace(/\{(tecla_\w+)\}/g,(v,k)=>teclas[k] || v)))
   const alternativas = ramas.get(f.clave) || []
   const telefono = actual.clave.startsWith('final.e_telefono') ? actual.clave : ''

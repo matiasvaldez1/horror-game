@@ -15,7 +15,7 @@ El editor y la demo usan el mismo directorio de guardado. [Respaldá tu partida]
 
 Con el juego en primer plano, cerrá Ajustes y presioná **F1** o **Ctrl + D**. En **Escenas**, elegí **Elvira → Ir a** para probar el diálogo del kiosco. El salto reemplaza el turno en curso sin guardar. **F2** muestra las zonas de interacción y **F3** muestra la etapa, la posición y los FPS.
 
-[Cómo editar un diálogo y probarlo](../README.md#editar-un-diálogo) · [Todos los atajos de desarrollo](../../README.md#correr-en-modo-desarrollo)
+[Cómo editar un diálogo y probarlo](../Editor-de-guion.md) · [Todos los atajos de desarrollo](../../README.md#correr-en-modo-desarrollo)
 
 ## Regenerar el EXE y el ZIP de Windows
 

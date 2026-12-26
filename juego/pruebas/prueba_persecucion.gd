@@ -43,11 +43,14 @@ func voz_en_el_monte():
 	ver(p._voz_monte() == "", "a solas en la boca del sendero no llega el recuerdo todavía")
 	j.nico.position = p.nodos.s9
 	ver(p._voz_monte() == "c_acompanar", "el recuerdo empieza al avanzar")
-	p._dichas.c_acompanar = true
+	d.datos.erase("sab_oyo_minuto")
+	ver(p._decir("c_acompanar", true), "Julián dice la primera mitad")
+	ver(not d.datos.get("sab_oyo_minuto", false), "una sola línea no acorta la confesión")
 	ver(p._voz_monte() == "", "la segunda parte espera el cruce")
 	j.nico.position = p.nodos.bif
 	ver(p._voz_monte() == "c_minuto", "al llegar al cruce vuelve la frase del miércoles")
-	p._dichas.c_minuto = true
+	ver(p._decir("c_minuto", true), "Julián termina el recuerdo")
+	ver(d.datos.get("sab_oyo_minuto", false), "el final recuerda que ya se oyeron las dos partes")
 	p._abierta = true
 	j.nico.position = p.nodos.s9
 	d.datos.vie_vio_julian = true

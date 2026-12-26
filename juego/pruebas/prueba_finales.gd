@@ -246,6 +246,7 @@ func confesion():
 			tecla_ui(KEY_1)
 			f.confesar("mate")
 			ver(d.datos.get("sab_confesion", "") == "", "«La maté yo.» tachada no se dice (%d)" % n)
+		d.datos.sab_oyo_minuto = n == 1 or n == 3
 		var frase := "mate" if n >= 4 else ("irse" if n >= 2 else "callar")
 		if frase == "callar":
 			# Nadie contesta: a los 40 s es «…».
@@ -255,6 +256,8 @@ func confesion():
 		ver(d.datos.get("sab_confesion", "") == frase, "dijo «%s» (%s)" % [frase, d.datos.get("sab_confesion", "")])
 		ver(en_charla("e_julian"), "Julián contesta")
 		var contesta := Copy.t("final.e_julian_callar") if frase == "callar" else Copy.t("final.e_julian_minuto")
+		if n == 3:
+			contesta = Copy.t("final.e_julian_sola")
 		ver(j.ui.texto.text == contesta, "lo que contesta Julián a «%s»" % frase)
 
 
