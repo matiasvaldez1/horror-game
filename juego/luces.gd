@@ -74,6 +74,8 @@ var env: Environment
 var neon := Node3D.new()
 ## Tramos del neón: [Label3D o MeshInstance3D, color encendido]. El último parpadea a veces.
 var tramos := []
+## Los carteles con luz de adentro: [lugar de la corriente, material, energía].
+var _retroiluminados: Array = []
 var luces_extra: Array[OmniLight3D] = []
 var espejo := SubViewport.new()
 var cam_espejo := Camera3D.new()
@@ -235,23 +237,25 @@ func _paleta(e: Dictionary) -> ImageTexture:
 ## Comparten material con g.material(color, brillo) y g.material_cartel, así que se ajustan acá.
 func _carteles() -> void:
 	# Cajas de luz de la marquesina, el tótem y el frente del shop: blanco, filete y banda azul.
-	for par in [
-		["#e3e6e3", .42, .62],
-		["#f0b21e", .55, .9],
-		["#17377f", .32, .55],
-		["#e3e6e3", .6, .85],
-		["#17377f", .45, .7],
-		["#f0b21e", .7, 1.0],
-		["#e3e6e3", .38, .55],
-		["#f0b21e", .5, .8],
-		["#17377f", .25, .42],
-		["#f0b21e", .6, .9],
-		["#1e7a46", .25, .5],
-		["#1d1f22", .25, .25],
+	for fila in [
+		["playon", "#e3e6e3", .42, .62],
+		["playon", "#f0b21e", .55, .9],
+		["playon", "#17377f", .32, .55],
+		["playon", "#e3e6e3", .6, .85],
+		["playon", "#17377f", .45, .7],
+		["playon", "#f0b21e", .7, 1.0],
+		["shop", "#e3e6e3", .38, .55],
+		["shop", "#f0b21e", .5, .8],
+		["shop", "#17377f", .25, .42],
+		["playon", "#f0b21e", .6, .9],
+		["playon", "#1e7a46", .25, .5],
+		["playon", "#1d1f22", .25, .25],
+		# Visor de cristal líquido de los surtidores.
+		["playon", "#a7bf86", .55, 1.05],
 	]:
-		_brillo(par[0], par[1], par[2])
-	# Visor de cristal líquido de los surtidores.
-	_brillo("#a7bf86", .55, 1.05)
+		_brillo(fila[0], fila[1], fila[2], fila[3])
+	for lugar in ["playon", "shop"]:
+		j.corriente.registrar(lugar, _corriente_carteles.bind(lugar))
 	# Caja de luz de los baños y cartel de salida.
 	g.material_cartel(false, .35).emission_energy_multiplier = .5
 	g.material_cartel(false, .45).emission_energy_multiplier = .62
@@ -263,10 +267,18 @@ func _carteles() -> void:
 		_luz(salida.global_position + Vector3(-.25, -.15, 0), "#5cff8a", .5, 1.8)
 
 
-func _brillo(color: String, antes: float, ahora: float) -> void:
+func _brillo(lugar: String, color: String, antes: float, ahora: float) -> void:
 	var clave := color + "/" + str(antes)
 	if g._materials.has(clave):
 		g._materials[clave].emission_energy_multiplier = ahora
+		_retroiluminados.append([lugar, g._materials[clave], ahora])
+
+
+## Sin corriente el acrílico queda, pero no alumbra. Es sólo energía: no cambia el sombreador.
+func _corriente_carteles(hay: bool, lugar: String):
+	for fila in _retroiluminados:
+		if fila[0] == lugar:
+			fila[1].emission_energy_multiplier = fila[2] if hay else 0.0
 
 
 func _luz(pos: Vector3, color: String, energia: float, radio: float) -> OmniLight3D:

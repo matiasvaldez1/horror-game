@@ -182,7 +182,7 @@ func ejecutar():
 			[
 				["18:12", "Chiquito se mete al monte.\n~~Cami~~"],
 				["21:00", "Generador: canilla, cebador, tirar.\n~~El teléfono~~"],
-				["22:30", "Gomas: lunes.\n~~Decirle a mi vieja~~"],
+				["22:30", "Gomas: Tito.\n~~Decirle a mi vieja~~"],
 			]
 		)
 	)
@@ -198,7 +198,7 @@ func ejecutar():
 	j.cerrar()
 
 	# Las respuestas tachadas, la elección del final y la pausa con la línea de ayuda.
-	ui.dialogo("Julián", "¿Qué le hiciste?", ["La maté yo.", "No la dejé irse.", "Perdoname.", "…"], "", false, [0, 2])
+	ui.dialogo("Julián", "¿Qué le hiciste?", ["La maté yo.", "No la dejé ir.", "Perdoname.", "…"], "", false, [0, 2])
 	await foto("60_tachadas")
 	ui.dialogo("", "…", ["Entregarse.", "No sé de qué me hablás.", "La linterna."], "", false, [1], true)
 	await foto("61_final_sin_apuntar")

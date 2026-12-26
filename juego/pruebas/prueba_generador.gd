@@ -178,7 +178,7 @@ func probar():
 	j.hud.aviso("")
 	usar("pilar_llave")
 	ver(c.estado == "red" and not gen.pilar_baja, "subir la llave devuelve la red")
-	ver(dijo("generador.pilar.cuchilla") and not prendida("pilar_llave"), "y Nico dice que no salta sola")
+	ver(dijo("generador.pilar.cuchilla") and not prendida("pilar_llave"), "y Nico dice que estaba baja")
 	ver(is_zero_approx(gen._tapa.rotation.x) and is_zero_approx(gen._cuchilla.rotation.x), "la tapa cerrada")
 	# Subirla con el motor andando: vuelve la red y el motor sigue hasta que lo apaguen.
 	gen.pilar(true)

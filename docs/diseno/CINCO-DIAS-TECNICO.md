@@ -504,14 +504,14 @@ func opciones_final() -> Array               # [["entrega", clave, true], ["nega
 func opciones_confesion() -> Array           # [[frase, clave, habilitada]]
 ```
 
-- **HUIR y ENTREGARSE no se tachan nunca.** Los puntos gradúan qué puede decir Nico cuando se entrega: con 0 o 1, sólo «…»; desde 2, «No la dejé irse.»; desde 4, «La maté yo.». «Perdoname.» está siempre tachada.
+- **HUIR y ENTREGARSE no se tachan nunca.** Los puntos gradúan qué puede decir Nico cuando se entrega: con 0 o 1, sólo «…»; desde 2, «No la dejé ir.»; desde 4, «La maté yo.». «Perdoname.» está siempre tachada.
 - **Las seis tienen omisión y la omisión siempre es evadir.** Ningún punto se gana sin hacer nada, y ninguna decisión bloquea el cierre del día. Cada omisión la dispara un hecho del mundo, no un diálogo que espera: `tapar` vence al subir al auto o a los 240 s junto al baúl; `celular_cami`, cuando la alarma deja de sonar (la cuarta vez); `mensajes_cami`, cuando el Nokio se cierra (Atrás, o 120 s). `conciencia.vencer(dia)` las aplica siempre, en el cierre.
 - `tapar` = `"miro"` exige un acto: apuntar al baúl (se ve la pala) y cerrarlo, o agarrar la pala y dejarla en la tranquerita.
 - `noticia`: el contador de 40 s no arranca hasta que la tele entra en la vista de Nico (§3.13).
 - `mensajes_cami` = `"abrio"` recién al pasar el SMS del 6/11 en la hoja de lectura. Salir antes deja `"cerrados"`. El cierre usa `cami_fin` para distinguir al que llegó al último mensaje.
 - **Nunca al HUD ni a la libreta.** A `h.medir()` van con ids neutros (`d1` a `d6`), no con el nombre de la decisión: `ritmo.csv` es un archivo que la pantalla final invita a mandar. La pestaña Trama del panel F1 sí los muestra (el EXE de jugador no trae el panel).
 
-Prueba: `prueba_conciencia` (las 64 combinaciones de enfrentar o evadir: 7 dejan sólo «…», 35 abren «No la dejé irse.», 22 abren además «La maté yo.»; con cada valor de evasión el resultado es el mismo que con cualquier otro).
+Prueba: `prueba_conciencia` (las 64 combinaciones de enfrentar o evadir: 7 dejan sólo «…», 35 abren «No la dejé ir.», 22 abren además «La maté yo.»; con cada valor de evasión el resultado es el mismo que con cualquier otro).
 
 ### 3.3 El Nokio: bandeja, hilo de Cami y llamadas
 

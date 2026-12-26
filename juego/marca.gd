@@ -142,7 +142,7 @@ static func creditos(hud, padre: Control, foco := false):
 			if parte.size() > 2:
 				texto(hud, padre, parte[2], Vector2(columna[1], y + 39), Vector2(452, 20), 13, Estilo.TENUE)
 				y += 20
-			y += 70
+			y += maxf(70.0, 30.0 + l.get_minimum_size().y)
 	bloque_opinion(
 		hud, padre, Vector2(236, 400), 680, Copy.t("creditos.opinion_titulo"), Copy.t("creditos.opinion"), foco
 	)

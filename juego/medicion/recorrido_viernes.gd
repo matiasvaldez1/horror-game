@@ -430,6 +430,8 @@ func surtidor():
 	mirar(Vector3(-.35, 1.74, 4.4))
 	await espera(1.2)
 	await foto("monitor_playon_vacio")
+	# De la caja no se la oye: la frase es desde la vidriera.
+	await andar([Vector3(2.7, 0, 3.6), Vector3(2.7, 0, .4), Vector3(1.4, 0, -2.6)])
 	mirar(Viernes.CAMILA + Vector3.UP * 1.3)
 	await hasta(func(): return d.datos.get("vie_camila_hablo", false), 14.0, "«Dejá la puerta abierta.»")
 	await espera(.4)

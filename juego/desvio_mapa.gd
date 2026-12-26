@@ -154,7 +154,7 @@ func _calles():
 	draw_colored_polygon(escudo, CAMINO)
 	draw_polyline(escudo, TINTA, 2.6, true)
 	draw_set_transform(Vector2.ZERO)
-	_texto(Vector2(63, 113), "3", 29, 16, TITULAR)
+	_texto(Vector2(63, 113), "8", 29, 16, TITULAR)
 	_texto(Vector2(111, 89), Copy.t("mapa.ruta"), 18, 146, LETRA)
 	_texto(Vector2(471, 86), Copy.t("mapa.acceso"), 26, 120, BIROME, AZUL, -.045)
 	_texto(Vector2(126, 160), Copy.t("mapa.estacion"), 24, 138, LETRA)

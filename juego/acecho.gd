@@ -15,6 +15,7 @@ extends Node3D
 ##   reponer(datos)         el mundo como dicen los datos
 ## Las zonas de [E] y los textos son de cada día: acá sólo hay cosas puestas.
 const Autos = preload("res://desvio_auto.gd")
+const Linterna = preload("res://linterna.gd")
 const Copy = preload("res://copy.gd")
 ## [tramo, rastro]. «objeto»: algo que queda en el mundo. «llamada», «perro», «tercero» y «cinta»: lo que
 ## queda es de otro sistema (el historial del fijo, el perro, lo que cuenta doña Irma, la Cámara 2).
@@ -72,6 +73,8 @@ var estado := ""
 var mirado := 0.0
 var _auto: Node3D
 var _brasa: MeshInstance3D
+## La brasa de la colilla que tira al irse: se ve recién cuando arranca y se apaga con la hora.
+var _brasa_colilla: MeshInstance3D
 var _motor: AudioStreamPlayer3D
 var _recorrido := 0.0
 var _velocidad := 0.0
@@ -84,6 +87,7 @@ var _flash_t := 0.0
 var _prepara := -1
 var _cosas := {}
 var _pisadas: MultiMeshInstance3D
+var _pisadas_puntos: Array[Vector3] = []
 
 
 func montar(juego):
@@ -137,6 +141,8 @@ func _armar_banquina(g):
 	g.fundir(n)
 	g.cyl(n, COLILLA, .0045, .03, "#e6dfce", 6).rotation.z = PI / 2
 	g.cyl(n, COLILLA + Vector3(.021, 0, 0), .0047, .012, "#c98f4b", 6).rotation.z = PI / 2
+	_brasa_colilla = g.box(n, COLILLA + Vector3(.03, .008, 0), Vector3.ONE * .02, "#ff6a1e", false, 2.0)
+	_brasa_colilla.hide()
 	_sin_sombra(n)
 
 
@@ -168,9 +174,7 @@ func _armar_volante(g):
 
 ## Pisadas de zapatilla en el barro del sendero: una sola malla repetida.
 func _armar_pisadas(g):
-	var suela := QuadMesh.new()
-	suela.size = Vector2(.11, .29)
-	suela.orientation = PlaneMesh.FACE_Y
+	var suela: ArrayMesh = g.suela(Vector2(.11, .29))
 	var barro: StandardMaterial3D = g.material("#272019")
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -188,8 +192,21 @@ func _armar_pisadas(g):
 	g.precalentar(barro, suela)
 
 
+## Alguna pisada del sendero está adentro de la luz que lleva Nico (la linterna o el celular).
+func pisada_alumbrada() -> bool:
+	var haz: Array = j.linterna.haz()
+	if haz.is_empty() or not _pisadas.visible:
+		return false
+	for pie in _pisadas_puntos:
+		# Bien adentro del haz: en el borde la suela no se distingue.
+		if pie.distance_to(haz[0]) < 4.5 and Linterna.en_haz(haz[0], haz[1], haz[2], haz[3] * .7, pie, j.nico):
+			return true
+	return false
+
+
 func _poner_pisadas(camino: Array):
 	var mm := _pisadas.multimesh
+	_pisadas_puntos.clear()
 	var n := 0
 	var resto := ZANCADA * .5
 	for i in range(1, camino.size()):
@@ -207,6 +224,7 @@ func _poner_pisadas(camino: Array):
 			var lado := -1.0 if n % 2 == 0 else 1.0
 			var pie := desde + rumbo * d + costado * .1 * lado + Vector3.UP * .012
 			mm.set_instance_transform(n, Transform3D(giro, pie))
+			_pisadas_puntos.append(pie)
 			n += 1
 			d += ZANCADA
 		resto = d - largo
@@ -265,7 +283,13 @@ func _arrancar():
 	_anotar_auto("")
 	# Lo que queda donde estuvo.
 	dejar("auto_enfrente")
+	brasa(true)
 	auto_se_fue.emit()
+
+
+## La brasa de la colilla en el piso.
+func brasa(valor: bool):
+	_brasa_colilla.visible = valor
 
 
 func _seguir_auto(dt: float):
@@ -439,6 +463,7 @@ func reponer(datos: Dictionary):
 	_flash_t = 0.0
 	_prepara = -1
 	_guino = -1.0
+	brasa(false)
 	_guardar_auto()
 	if datos.get("acecho_auto", "") == "banquina":
 		banquina(true)

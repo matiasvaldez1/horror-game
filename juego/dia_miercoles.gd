@@ -296,7 +296,7 @@ func paso(id: String):
 			_irma_entra()
 		"mie_perro/tranquera", "mie_perro/huellas", "mie_perro/paredon":
 			_linterna_en_mano(id != "tranquera")
-			j.fondo.rastro(true)
+			j.fondo.rastro(true, false)
 			if j.afueras:
 				j.afueras.cerco(ANTES_DEL_AGUA)
 		"mie_perro/huella_vieja", "mie_perro/tala":
@@ -588,7 +588,10 @@ func cierre() -> Array:
 	if x.get("mie_pasos", false):
 		claves.append(_c("cierre.miercoles_pasos", Copy.t("cierre.miercoles_pasos")))
 	if x.get("mie_clienta", false):
-		claves.append(_c("cierre.miercoles_clienta", Copy.t("cierre.miercoles_clienta")))
+		if x.get("mie_bano_abierto", false):
+			claves.append(_c("cierre.miercoles_clienta_abierto", Copy.t("cierre.miercoles_clienta_abierto")))
+		else:
+			claves.append(_c("cierre.miercoles_clienta", Copy.t("cierre.miercoles_clienta")))
 	match d.decision("tapar"):
 		"volvio":
 			claves.append(_c("cierre.miercoles_tapo", Copy.t("cierre.miercoles_tapo")))
@@ -654,7 +657,7 @@ func pista() -> String:
 					return Copy.t("miercoles.objetivo_luces")
 			return Copy.t("miercoles.pista.buscar")
 		"mie_vuelta":
-			return Copy.t("miercoles.pista.marquesina")
+			return Copy.t("miercoles.pista.marquesina" if d.paso == "irma" else "martes.obj.sergio_se_va")
 	match d.paso:
 		"auto":
 			if _e.get("cacho", "") == "ventana":
@@ -1042,6 +1045,10 @@ func _seguir_corte(dt: float):
 		if j.acecho.estado == "banquina":
 			j.acecho.banquina(false)
 			j.acecho.dejar("auto_enfrente")
+		j.acecho.brasa(false)
+		# Lo que haya abierto antes quedó cerrado con llave en esa hora.
+		if _lejos(_nico(), PUERTA_BANO) > 4.0:
+			j.utileria.trabar_bano(true)
 		if _rut():
 			_rut().ocupar_cacho(false)
 		_musica(0.0, 2.0)
@@ -1083,7 +1090,7 @@ func _turno(_dt: float, t: float):
 				_perro_escarba()
 			if not _e.has("pregunto") and d.decision("sergio") == "":
 				if (t >= 2.0 and _lejos(_nico(), Actores.SERGIO) < 3.4) or t >= 26.0:
-					if _lejos(_nico(), Actores.SERGIO) < 12.0:
+					if _lejos(_nico(), Actores.SERGIO) < 4.0:
 						_preguntar_sergio()
 
 
@@ -1151,7 +1158,7 @@ func _perro(dt: float, t: float) -> bool:
 			if not _e.has("gemido") and t >= 100.0:
 				_e["gemido"] = true
 				j.sonido.play_fx("perro_gemido", n + (Fondo.BIFURCACION - n).normalized() * 12.0 + Vector3.UP * .4)
-				j.hud.rotular("perro_gemido", Fondo.BIFURCACION)
+				j.hud.rotular("gemido", Fondo.BIFURCACION)
 			_no_doblar(n)
 			if n.x < -15.0 and n.z > 30.0:
 				d.objetivo("paredon", false)
@@ -1432,7 +1439,7 @@ func _secuencia(dt: float, n: Vector3):
 				j.sonido.play_fx("paso_pasto1", suena)
 			"paso2":
 				j.sonido.play_fx("paso_pasto3", suena)
-				j.hud.rotular("paso_pasto3", suena)
+				j.hud.rotular("pasos_pasto", suena)
 				_anotar_pasos()
 			"grune":
 				j.perro.notar(JULIAN_PASOS + Vector3.UP, true)
@@ -1621,7 +1628,7 @@ func _auto(t: float):
 				_cacho_habla()
 	if _e.has("fue") and not _e.has("colilla") and a.rastro("auto_enfrente"):
 		var lugar: Vector3 = a.lugar("auto_enfrente")
-		if _nico().distance_to(lugar) < 5.0 and j.inquietud.a_la_vista(lugar, 6.0, 1.0):
+		if _nico().distance_to(lugar) < 2.6 and j.inquietud.a_la_vista(lugar, 6.0, 1.0):
 			_e["colilla"] = true
 			_x()["mie_colilla"] = true
 			_aviso(Copy.t("miercoles.nico_colilla"), 4.5)
@@ -1722,6 +1729,7 @@ func _clienta(dt: float, t: float):
 			):
 				if c.decir(_c("miercoles.clienta_pide", Copy.t("miercoles.clienta_pide"))):
 					_x()["mie_clienta"] = true
+					_x()["mie_bano_abierto"] = not j.edificio.puertas.bano.trabada
 					_e["ella"] = "dijo"
 					_e["dijo"] = t
 		"dijo":
@@ -1731,7 +1739,9 @@ func _clienta(dt: float, t: float):
 				_decir("mie_clienta", "nico", Copy.t("miercoles.nico_bano"), opciones, 14.0, 1)
 		"fue":
 			var desde: float = t - float(_e.fue)
-			if not _e.has("llave") and desde >= 1.4:
+			# La llave y las pisadas, cuando vuelve a mirar la ventanilla y ya no hay nadie.
+			var mira: bool = j.inquietud.a_la_vista(ventana + Vector3.UP * 1.4, 40.0, .6)
+			if not _e.has("llave") and (desde >= 6.0 or (desde >= 1.4 and mira)):
 				_e["llave"] = true
 				_aviso(Copy.t("miercoles.nico_llave"), 4.0)
 				c.pisadas(PASILLO)
@@ -1739,9 +1749,13 @@ func _clienta(dt: float, t: float):
 				_e["minuto"] = true
 				_aviso(Copy.t("miercoles.nico_minuto"), 4.5)
 			var n := _nico()
-			if not _e.has("puerta") and _lejos(n, PUERTA_BANO) < 2.6 and n.z > -1.0:
+			var frente: bool = _lejos(n, PUERTA_BANO) < 2.6 and n.z > -1.0
+			frente = frente and j.inquietud.a_la_vista(PUERTA_BANO + Vector3.UP * 1.1, 6.0, .8)
+			if _e.has("llave") and not _e.has("puerta") and frente:
 				_e["puerta"] = true
-				_aviso(Copy.t("miercoles.nico_no_entro"), 4.5)
+				# Si el baño quedó abierto de antes, la llave no prueba nada: lo que ve es el piso seco.
+				var trabada: bool = j.edificio.puertas.bano.trabada
+				_aviso(Copy.t("miercoles.nico_no_entro" if trabada else "miercoles.nico_nada_trapear"), 4.5)
 				c.secar()
 				_fin_en(8.0)
 			if _e.has("llave") and not _e.has("trapo") and not c.hay_pisadas() and _lejos(n, PASILLO[1]) < 6.0:

@@ -822,7 +822,13 @@ func _paredon(dt: float):
 	if d.decision("celular_cami") != "":
 		return
 	var n: Vector3 = j.nico.position
-	if not d.datos.get("jue_pisadas", false) and n.z > 12.5 and Fondo.al_sendero(n, false) < 2.5:
+	# Las nombra cuando su propia luz le muestra una.
+	if (
+		not d.datos.get("jue_pisadas", false)
+		and n.z > 12.5
+		and Fondo.al_sendero(n, false) < 2.5
+		and j.acecho.pisada_alumbrada()
+	):
 		d.datos.jue_pisadas = true
 		d.guardar()
 		d.aviso(Copy.t("jueves.nico_pisadas"), 4.0)

@@ -410,7 +410,6 @@ func accion(id: String) -> bool:
 				)
 			else:
 				_seguir = true
-				_gente.gesto(id, "senalar", j.nico.cam.global_position + j.nico.cam.global_basis.z * 1.5)
 				_decir(
 					_pasajero,
 					Copy.t("vecinos.pasajero"),

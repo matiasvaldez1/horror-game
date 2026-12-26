@@ -299,12 +299,18 @@ func mision():
 	ver(j.acecho.estado == "se_va", "si cruza, arranca")
 	ver(j.acecho.rastro("auto_enfrente"), "y quedan las huellas y la colilla")
 	var colilla: Vector3 = j.acecho.lugar("auto_enfrente")
-	j.nico.position = colilla + Vector3(.2, .02, 2.2)
+	ver(j.acecho._brasa_colilla.is_visible_in_tree(), "la brasa de la colilla, prendida")
+	j.nico.position = colilla + Vector3(.2, .02, 3.6)
 	mirar(colilla)
 	pasar(.4)
-	ver(aviso() == Copy.t("miercoles.nico_colilla"), "«Una colilla. Todavía tibia.»: " + aviso())
+	ver(aviso() != Copy.t("miercoles.nico_colilla"), "de lejos la colilla no se distingue")
+	j.nico.position = colilla + Vector3(.2, .02, 2.0)
+	mirar(colilla)
+	pasar(.4)
+	ver(aviso() == Copy.t("miercoles.nico_colilla"), "«Dejó una colilla.»: " + aviso())
 	ver(hasta(func(): return d.paso == "clienta", 30.0), "una hora después")
 	ver(j.acecho.estado == "", "el auto ya no está")
+	ver(not j.acecho._brasa_colilla.visible, "y la brasa se apagó")
 
 
 ## Los pares de sustos de capas distintas en el mismo minuto del mismo día (la regla de prueba_sustos).
@@ -390,9 +396,10 @@ func clienta():
 		resp(opcion)
 		ver(d.datos.get("mie_ventanilla", false), "Nico habló en la ventanilla")
 		ver(j.utileria.llave == ("nico" if opcion == 0 else "gancho"), "la llave: " + j.utileria.llave)
+		mirar(Dia.CLIENTA_VIENE[-1] + Vector3.UP * 1.4)
 		pasar(2.0)
 		ver(j.culpa.activa() == "", "cuando vuelve a mirar, ya dobló la esquina")
-		ver(aviso() == Copy.t("miercoles.nico_llave"), "«Ni la llave esperó.»")
+		ver(aviso() == Copy.t("miercoles.nico_llave"), "«No esperó la llave.»")
 		ver(j.culpa.hay_pisadas(), "pisadas mojadas hasta el baño")
 		if opcion == 1:
 			ver(foto() == antes, "nada del mundo cambió")
@@ -401,7 +408,7 @@ func clienta():
 		j.nico.position = Dia.PUERTA_BANO + Vector3(.2, .02, 1.0)
 		mirar(Dia.PUERTA_BANO + Vector3.UP)
 		pasar(.3)
-		ver(aviso() == Copy.t("miercoles.nico_no_entro"), "frente a la puerta: «No pudo entrar.»")
+		ver(aviso() == Copy.t("miercoles.nico_no_entro"), "frente a la puerta: «Está con llave. No pudo entrar.»")
 		ver(not j.culpa.hay_pisadas(), "el piso, seco")
 		ver(j.edificio.puertas.bano.trabada and not j.edificio.puertas.bano.abierta, "la puerta, con llave")
 		if opcion == 1:
@@ -411,6 +418,23 @@ func clienta():
 		pasar(1.2)
 		ver(j.hud.reloj.text == "23:15" and j.tareas.en_cierre, "23:15: la lista de cierre")
 		ver("cierre.miercoles_clienta" in dia.cierre(), "y queda en lo que piensa a la noche")
+	# Si el baño quedó abierto de antes, Nico no puede decir que está con llave.
+	ir_a("mie_noche", "clienta")
+	j.utileria.trabar_bano(false)
+	ver(hasta(func(): return h.pendiente == "d/mie_clienta", 60.0), "otra vez pide el baño")
+	j.nico.position = Vector3(1.35, .02, -3.5)
+	resp(1)
+	mirar(Dia.CLIENTA_VIENE[-1] + Vector3.UP * 1.4)
+	pasar(2.0)
+	j.nico.position = Dia.PUERTA_BANO + Vector3(.2, .02, 1.0)
+	mirar(Dia.PUERTA_BANO + Vector3.UP)
+	pasar(.3)
+	ver(aviso() == Copy.t("miercoles.nico_nada_trapear"), "sin llave, sólo ve el piso seco: " + aviso())
+	var piensa: Array = dia.cierre()
+	ver(
+		"cierre.miercoles_clienta_abierto" in piensa and not "cierre.miercoles_clienta" in piensa,
+		"y a la noche no dice que estaba con llave"
+	)
 
 
 # --- 4. El baúl: las cuatro salidas de «tapar» -------------------------------------

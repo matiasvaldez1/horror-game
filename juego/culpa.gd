@@ -105,9 +105,10 @@ func montar(juego):
 	_charco.hide()
 	add_child(_charco)
 	# Las pisadas: una sola malla repetida (una llamada de dibujo), oculta hasta que el día las pide.
-	var suela := QuadMesh.new()
-	suela.size = Vector2(.095, .25)
-	suela.orientation = PlaneMesh.FACE_Y
+	var suela: ArrayMesh = j.g.suela(Vector2(.095, .25))
+	# Sobre la vereda clara el agua oscurece, no tapa.
+	var mojado: StandardMaterial3D = agua.duplicate()
+	mojado.albedo_color.a = .42
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = suela
@@ -116,12 +117,12 @@ func montar(juego):
 	_huellas = MultiMeshInstance3D.new()
 	_huellas.name = "Pisadas"
 	_huellas.multimesh = mm
-	_huellas.material_override = agua
+	_huellas.material_override = mojado
 	_huellas.layers = bit
 	_huellas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_huellas.hide()
 	add_child(_huellas)
-	j.g.precalentar(agua, suela)
+	j.g.precalentar(mojado, suela)
 
 
 ## Deja su parte del mundo como dicen los datos de la partida, y de nada más: lo usan el cierre de día,
@@ -283,7 +284,7 @@ func pisadas(camino: Array):
 		var d := resto
 		while d < largo and n < PISADAS:
 			var lado := -1.0 if n % 2 == 0 else 1.0
-			var pie := desde + rumbo * d + costado * .085 * lado + Vector3.UP * .011
+			var pie := desde + rumbo * d + costado * .085 * lado + Vector3.UP * .026
 			mm.set_instance_transform(n, Transform3D(giro, _huellas.to_local(pie)))
 			_huellas_puntos.append(pie)
 			n += 1

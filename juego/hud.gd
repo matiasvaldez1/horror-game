@@ -866,6 +866,7 @@ func texto_sonido(clave: String) -> String:
 			"silbido_lejos": Copy.t("ayuda.sonido.silbido_lejos"),
 			"cimarrones": Copy.t("ayuda.sonido.cimarrones"),
 			"pasos_lejos": Copy.t("ayuda.sonido.pasos_lejos"),
+			"pasos_pasto": Copy.t("ayuda.sonido.pasos_pasto"),
 			"jadeo": Copy.t("ayuda.sonido.jadeo"),
 			"zorro": Copy.t("ayuda.sonido.zorro"),
 			"lechuza": Copy.t("ayuda.sonido.lechuza"),

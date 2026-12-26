@@ -165,25 +165,25 @@ Nico, por fin. ¿Estás bien?
 Bien, ma. Bien.
 
 `martes.mama_pregunta`
-Decime una cosa. ¿Te fuiste por la plata o por Cami?
+Decime una cosa. ¿Te peleaste con Cami?
 
 `martes.mama_op_medias`
 > Verdad a medias. ENFRENTA.
-Por Cami, ma. Después te cuento.
+Sí, me vine por eso. Después te cuento.
 
 `martes.mama_op_mentira`
 > Mentira. EVADE.
-Por la plata. Con Cami está todo bien.
+No, ma. Con Cami está todo bien.
 
 `martes.mama_op_cortar`
 > Cuenta como ignorar. EVADE.
 Estoy trabajando, ma. Te llamo después.
 
 `martes.mama_resp_medias`
-Bueno, hijo. Cuando quieras, hablamos.
+Bueno, hijo. Contame cuando quieras. Y comé algo.
 
 `martes.mama_resp_mentira`
-Ah, me quedo tranquila. Mandale un beso.
+Ah, me quedo tranquila. Decile que le terminé el pantalón.
 
 `martes.nico_mama_corta`
 > Después de la mentira. No promete el beso.
@@ -262,7 +262,7 @@ Julián no es amigo mío.
 Trapeá el salón
 
 `miercoles.pista.reponer`
-Reponé la heladera
+Reponé las góndolas y la heladera
 
 `miercoles.pista.tranquera`
 Salí por la tranquera
@@ -297,7 +297,7 @@ Hablá con Sergio en la caja
 
 `miercoles.sergio_pregunta`
 > Sergio. Le pregunta mientras le alcanza el mate.
-¿Y qué pasó con el taller, Nico? ¿Por qué te viniste?
+¿Y el taller, Nico? ¿Qué pasó que te viniste?
 
 `miercoles.sergio_op_mujer`
 > Verdad a medias. ENFRENTA.
@@ -309,20 +309,20 @@ Debo plata.
 
 `miercoles.sergio_op_chiste`
 > Cambia de tema. EVADE.
-¿Me convidás uno o es de adorno?
+¿Está lavado ese mate?
 
 `miercoles.sergio_resp_mujer`
 ¿De la chica que vino con vos en el verano? No sabía.
 
 `miercoles.sergio_resp_plata`
-Algo me contó tu vieja.
+Ah. Por eso llamó tu vieja.
 
 `miercoles.sergio_resp_chiste`
-Tomá, ya está medio lavado.
+Sí, está medio lavado.
 
 `miercoles.sergio_resp_nada`
 > A los 12 s sin elegir. EVADE.
-Era un chiste, che. Qué cara.
+Bueno, otro día me contás.
 
 ### 19:40 · El perro
 
@@ -364,11 +364,11 @@ La tranquerita está atrás del depósito, al lado de la leña.
 
 `miercoles.indicacion.huellas`
 > Las patas sólo levantan con el haz encima.
-Hay patas en el barro. Con la linterna se ven. Bajan por el sendero.
+Hay huellas en el barro. Con la linterna se ven. Bajan por el sendero.
 
 `miercoles.nico_derecho`
 > Si quiere doblar por la huella vieja antes de llegar al agua. Es verdad: las patas pasan de largo.
-Las patas siguen derecho.
+Las huellas siguen por el sendero.
 
 `miercoles.nico_tajamar`
 > En la orilla. Es verdad.
@@ -397,7 +397,7 @@ Salí. ¡Salí!
 Agarrarlo del collar
 
 `miercoles.indicacion.claro`
-Agarrar a Chiquito del collar.
+Agarrá a Chiquito del collar.
 
 `miercoles.nico_collar`
 Dale. Dale, vamos.
@@ -422,7 +422,7 @@ Corré hacia las luces
 Volvé a la marquesina
 
 `miercoles.irma_vuelve`
-¡Ahí está! Vení para acá, bandido. Mirá cómo estás, embarrado hasta el codo.
+¡Ahí está! Vení para acá, bandido.
 
 `miercoles.irma_nunca`
 > La frase del dueño, sin contradecirse: nunca entra; desde hace una semana, llora en la puerta. No se pierde nunca.
@@ -430,7 +430,7 @@ Qué raro. Si este nunca se mete ahí.
 Desde la semana pasada se me para en la tranquera y llora.
 
 `miercoles.sergio_blanco`
-Estás blanco, pibe. ¿Qué viste?
+¿Qué te pasó, pibe? Estás blanco.
 
 `miercoles.sergio_op_alguien`
 Había alguien.
@@ -447,7 +447,7 @@ Dejá el pucho, entonces.
 
 `miercoles.sergio_se_va`
 > 21:15.
-Mañana a las seis. La linterna dejala en el cajón.
+Mañana a las seis. La linterna dejala en el mostrador.
 
 ### 21:40 · El auto de enfrente
 
@@ -464,7 +464,7 @@ Che, ¿viste el auto de enfrente? Está ahí desde la tarde.
 
 `miercoles.nico_colilla`
 > Al mirar la banquina.
-Una colilla. Todavía tibia.
+Dejó una colilla.
 
 ### 22:40 · El baño
 
@@ -484,7 +484,7 @@ Está con llave. Ahora te abro.
 
 `miercoles.nico_llave`
 > Las dos opciones terminan igual. Con la primera, se queda con la llave en la mano; con la segunda, la llave sigue colgada.
-Ni la llave esperó.
+No esperó la llave.
 
 `miercoles.nico_minuto`
 > A los 60 s. El empujón es de él.
@@ -492,11 +492,11 @@ Le di un minuto.
 
 `miercoles.nico_no_entro`
 > Frente a la puerta del baño, cerrada con llave.
-No pudo entrar.
+Está con llave. No pudo entrar.
 
 `miercoles.nico_nada_trapear`
 > Si vuelve con el trapo.
-No hay nada que trapear.
+El piso está seco.
 
 ### 23:15 · Cierre y la pala
 
@@ -509,7 +509,7 @@ Volvé al auto
 
 `miercoles.nico_escarbo`
 > Al acercarse al auto.
-El perro escarbó.
+El perro escarbó en el claro.
 
 `miercoles.baul_pala`
 > Al apuntar al baúl. Adentro: una pala con barro seco, una frazada, una soga.
@@ -530,7 +530,7 @@ Taparlo mejor. Diez minutos.
 Dejar la pala
 
 `miercoles.nico_flash`
-Eso fue un flash.
+Me sacaron una foto.
 
 ## Jueves
 
@@ -650,10 +650,10 @@ La casilla del generador. Atrás, pasando la leña.
 La casilla está pasando la leña.
 
 `jueves.detalle.arrancar`
-Abrir la nafta, sacar el cebador y tirar de la piola.
+Abrí la nafta, sacá el cebador y tirá de la piola.
 
 `jueves.sergio_empuja_arrancar`
-Sacá el cebador y tirá de la soga.
+Abrí la nafta, sacá el cebador y tirá de la piola.
 
 `jueves.nico_arranca_tarde`
 > Sólo en el último recurso: un fundido corto y el motor ya anda.
@@ -693,7 +693,6 @@ Vestía campera de jean y llevaba una mochila bordó.
 > Norma, en la puerta de su casa. Detrás de ella, en el pasillo, un portarretrato: dos hermanos, ella y un muchacho de campera azul. Julián no está en la nota: está en la foto.
 Mi hija no se va sin avisar. Mi hija avisa hasta cuando llega tarde del trabajo.
 Mi hijo la salió a buscar.
-Alguien sabe dónde está.
 
 `jueves.tele_cierre`
 Cualquier dato, a la comisaría de Wilde.
@@ -762,7 +761,7 @@ Por la puerta de servicio, la tranquerita y el sendero. Derecho en la bifurcaci�
 
 `jueves.nico_pisadas`
 > En el barro del sendero. No dice de quién son: no finge no saber. Rastro real.
-Zapatillas. No son mías.
+Huellas de zapatilla. No son mías.
 
 `jueves.nico_paredon`
 > En el borde. Sólo si escuchó la noticia.
@@ -813,7 +812,7 @@ El pilar de luz está en el borde del playón, del lado de la ruta.
 
 `jueves.nico_falta_pilar`
 > Si prueba el auto con la estación todavía a oscuras.
-Así las heladeras quedan sin frío.
+No puedo dejar las heladeras sin luz.
 
 `jueves.objetivo.auto`
 Subí al auto
@@ -861,7 +860,7 @@ Por nada. Por saber.
 
 `viernes.sergio_buscan`
 > Sólo si el jueves Nico dijo «Uno de Buenos Aires».
-Uno de Buenos Aires, me dijiste. El que te anda buscando.
+Uno de Buenos Aires, me dijiste.
 …¿Y la chica del verano?
 
 `viernes.nico_calla`
@@ -872,7 +871,7 @@ Uno de Buenos Aires, me dijiste. El que te anda buscando.
 No, nada.
 
 `viernes.sergio_padre`
-A tu viejo le debo mucho, Nico. Por eso te di el laburo.
+A tu viejo le debo mucho, Nico.
 
 ### 19:00 · Doña Irma
 
@@ -884,7 +883,7 @@ Dice que anda buscando un campito.
 
 `viernes.irma_tele`
 Y esa chica del noticiero… ¿Te acordás de la que trajiste el verano pasado?
-Igualita. Y atrás se veía el paredón del tajamar, ¿o no?
+Igualita.
 
 `viernes.irma_op_es_ella`
 > TACHADA si el jueves no escuchó la noticia. La regla de las tachadas ya la enseñó «Fui yo.», a las 18:20, a todos.
@@ -922,7 +921,7 @@ La llave, en el gancho.
 Buenas. Poneme treinta.
 
 `viernes.camionero_paga`
-Acá tenés los treinta. Gracias.
+Listo. Gracias.
 
 `viernes.prompt_cargar`
 Cargar $30 de súper
@@ -982,11 +981,11 @@ Me vio.
 Cámara 02    /    Costado
 
 `viernes.nico_cubiertas`
-Las cuatro. Un tajo en el costado de cada una.
+Me tajearon las cubiertas.
 
 `viernes.libreta`
 > La hoja Personal del viernes, después de las cubiertas. Lo otro lo empieza y lo tacha.
-Gomas: lunes.
+Gomas: Tito.
 ~~Decirle a mi vieja~~
 
 ### 22:30 · El volante
@@ -1045,7 +1044,7 @@ La mochila. Acá no la dejo.
 Buscá a Sergio en la caja
 
 `viernes.objetivo.sergio_detalle`
-Sergio me espera adentro, en la caja.
+Sergio está adentro, en la caja.
 
 `viernes.objetivo.sms`
 Leé los mensajes del celular
@@ -1088,7 +1087,7 @@ El ruido viene del costado del depósito. Se ve en el monitor de la caja.
 Revisá tu auto
 
 `viernes.objetivo.auto_detalle`
-Dejé el auto al costado del depósito.
+El auto está al costado del depósito.
 
 `viernes.objetivo.volver`
 Volvé al local
@@ -1103,19 +1102,19 @@ Hay un papel pegado en la columna del surtidor 2.
 Volvé a la caja
 
 `viernes.objetivo.caja_detalle`
-Todavía tengo que cerrar.
+Falta hacer el cierre.
 
 `viernes.objetivo.lista`
 Revisá la lista de cierre
 
 `viernes.objetivo.lista_detalle`
-Hoy cierro yo. Sergio dejó la lista al lado de la caja.
+Hoy cerrás vos. La lista está al lado de la caja.
 
 `viernes.objetivo.mensajes`
 Leé los mensajes
 
 `viernes.objetivo.mensajes_detalle`
-Me quedan los mensajes de Cami.
+Quedan los mensajes de Cami.
 
 `viernes.objetivo.a_pie`
 Volvé a casa a pie
@@ -1124,7 +1123,7 @@ Volvé a casa a pie
 Buscá la mochila en el depósito
 
 `viernes.objetivo.cerrar_detalle`
-Me vuelvo a pie. La mochila quedó en el armario del depósito.
+El auto no sirve así. La mochila está en el armario del depósito.
 
 ## Sábado
 
@@ -1162,7 +1161,7 @@ Usá el surtidor 2 o atendé al conductor de la rural.
 Atendé el local
 
 `sabado.objetivo.calla_detalle`
-Falta poco para cerrar. Chiquito ladra desde enfrente.
+Falta poco para cerrar.
 
 `sabado.tito_gomas`
 > Tito, el gomero. Tonada.
@@ -1261,7 +1260,7 @@ Teléfono
 > Julián. Porteño. Habla bajo, se le corta la voz. No amenaza.
 Nico.
 Soy Julián.
-Estoy enfrente. Te veo la linterna.
+Estoy enfrente.
 
 `sabado.fijo_julian_dos`
 No cortes. No vine a hacerte nada.
@@ -1278,7 +1277,7 @@ Andate, Julián.
 …
 
 `sabado.fijo_resp_no_se`
-No me mientas. Por favor. No me mientas.
+No me mientas. Por favor.
 
 `sabado.fijo_resp_andate`
 No me voy a ir.
@@ -1291,14 +1290,14 @@ No me voy a ir.
 La llave. En el gancho.
 
 `sabado.nico_luz_puerta`
-Tiene la linterna pegada a la puerta. Esperá.
+Está alumbrando la puerta. Mejor espero.
 
 `sabado.nico_tranquera`
 La tranquerita.
 
 `sabado.nico_despues`
 > Único pensamiento después de la revelación. No se repite.
-Sabía que iba a venir.
+Encontró la mochila.
 
 ### La captura (`sab_tajamar`, paso `captura`; la elección, en `sab_final`)
 
@@ -1327,16 +1326,15 @@ No sé de qué me hablás.
 
 `sabado.op_huir`
 > Es una acción, no una frase. NUNCA TACHADA: esa mano siempre está.
-Estirar la mano hasta la linterna.
+Agarrar la linterna del piso.
 
 `sabado.julian_negar`
 Mirame.
-Mirame a la cara y decímelo de nuevo.
 Tenías la mochila en tu armario.
 
 `sabado.julian_telefono_agua`
 > Después de negar, sólo si el jueves lo tiró. El haz de la linterna caída lo alumbra, en dos palmos de agua. Julián lo levanta, chorreando.
-…Ese es el teléfono de Cami.
+El teléfono de Cami.
 Lo tiraste al agua.
 
 `sabado.julian_espera`
@@ -1347,7 +1345,7 @@ Decímelo.
 No me voy a ir, Nico.
 
 `sabado.julian_espera_tres`
-Tengo toda la noche.
+Por favor.
 
 ## La persecución
 
@@ -1359,7 +1357,7 @@ Tengo toda la noche.
 
 `persecucion.accion.cerradura`
 > Arena A. La puerta del depósito, con la llave del gancho: seis segundos manteniendo la tecla, con ruido.
-Forzar la cerradura
+Abrir la cerradura
 
 `persecucion.accion.pasador`
 > Arena B. La puerta de servicio: pasador y candado, ocho segundos. Sólo con Julián ya en los armarios.
@@ -1384,11 +1382,11 @@ Quiero hablar. Nada más.
 
 `julian.a_kilometros`
 > Alumbrando por la ventanilla.
-Manejé setecientos kilómetros. Hablemos.
+Manejé setecientos kilómetros.
 
 `julian.a_vieja`
 > Ya adentro, mientras recorre. Una cada tanto, nunca dos seguidas.
-Mi vieja no duerme desde el jueves.
+Mi vieja no duerme desde el otro jueves.
 
 `julian.a_conmigo`
 > Ya no espera: desde ayer sabe lo de la sangre. Pide la mentira.
@@ -1397,8 +1395,8 @@ Mentime. Decime eso y me voy.
 
 `julian.a_luz`
 > El motivo del jueves.
-El jueves te corté la luz para ver si salía ella.
-Saliste vos solo.
+El jueves te corté la luz.
+Pensé que iba a salir ella.
 
 `julian.a_solo`
 Te vi hablar solo en la ventanilla, Nico.
@@ -1427,10 +1425,10 @@ La billetera. Las llaves de casa.
 
 `julian.b_telefono`
 > Sólo si el celular está adentro (guardado o sin mirar).
-Y el teléfono. Tenés el teléfono.
+Y el teléfono.
 
 `julian.b_mochila_tres`
-¿Qué hace acá? ¡¿Qué hace acá, Nico?!
+¿Qué hace acá, Nico?
 
 `julian.b_donde`
 > Texto del dueño. Gritado. Lo alcanza en la tranquerita, con las manos en el alambre; al que no trabajó la puerta lo desaloja.
@@ -1440,10 +1438,10 @@ Y el teléfono. Tenés el teléfono.
 
 `julian.c_monte`
 > Gritos sueltos, uno cada quince o veinte segundos, nunca dos seguidos.
-¡Dos días caminé este monte! ¡Dos días!
+¡Dos días caminé este monte!
 
 `julian.c_aviso`
-¡Ella me avisó que iba a tu casa! ¡Me avisó!
+¡Ella me avisó que iba a tu casa!
 
 `julian.c_acompanar`
 ¡Yo le dije que la acompañaba!
@@ -1454,7 +1452,7 @@ Y el teléfono. Tenés el teléfono.
 
 `julian.c_comisaria`
 > Por qué no fue a la policía.
-¡En la comisaría me dijeron que esperara! ¡Esperé una semana!
+¡En la comisaría me dijeron que esperara! ¡Esperé cinco días!
 
 `julian.c_gomas`
 > Por qué las gomas y las fotos.
@@ -1462,10 +1460,10 @@ Y el teléfono. Tenés el teléfono.
 
 `julian.c_pala`
 > Sólo si el miércoles fue con la pala.
-¡Te vi salir de acá con una pala! ¡Con una pala, hijo de puta!
+¡Te vi salir con una pala, hijo de puta!
 
 `julian.c_juro`
-¡No te voy a hacer nada! ¡Decime dónde y me voy! ¡Te lo juro!
+¡No te voy a hacer nada! ¡Decime dónde y me voy!
 
 `julian.c_anios`
 > Más bajo. En presente.
@@ -1500,11 +1498,11 @@ No.
 
 `final.e_op_mate`
 > TACHADA si `enfrenta()` es menor que 4. Nombrarlo entero es lo que cuesta.
-La maté yo. El jueves. En mi casa.
+La maté yo. El jueves nueve. En mi casa.
 
 `final.e_op_irse`
 > TACHADA si `enfrenta()` es menor que 2.
-No la dejé irse.
+No la dejé ir.
 
 `final.e_op_perdon`
 > SIEMPRE TACHADA. Ningún puntaje la habilita. No hay redención y la interfaz lo dice.
@@ -1529,17 +1527,16 @@ Ni eso.
 
 `final.e_telefono`
 > Opción extra, sólo si el celular de ella está en la mochila y Nico lo miró (`guardo`). Lo usa como prueba.
-El teléfono de ella está en la mochila. Está todo ahí. Lo que le escribí.
+En el teléfono de ella está todo. Lo que le escribí.
 
 `final.e_telefono_agua`
 > Opción extra, sólo si lo tiró y Julián todavía no lo encontró (no hubo «negar»). Decir dónde está es entregar la prueba.
 El teléfono está ahí abajo. Lo tiré yo.
 
 `final.e_julian_telefono`
-Ya sé lo que le escribiste. Me los mostró ella.
+Los mensajes ya los leí. Me los mostró ella.
 
 `final.e_caminar`
-Levantate.
 Caminá adelante.
 
 `final.e_tronco`
@@ -1575,7 +1572,7 @@ Esa tarde, la madre de Nicolás le dio a la policía el nombre del pueblo. Sergi
 Domingo 19/11 · 07:40
 
 `final.e_tarjeta_domingo`
-La sacaron a las siete y cuarenta de la mañana. La reconoció el hermano.
+La sacaron del monte. La reconoció el hermano.
 
 `final.e_sms_mintio`
 > 19/11 07:52. Si el viernes contestó «No fui yo».
@@ -1587,7 +1584,7 @@ Estoy en la terminal de Rio Cuarto. Te vi en la tele del bar. Me preguntaron si 
 
 `final.e_sms_callo`
 > Si el viernes no contestó.
-Estoy en la terminal de Rio Cuarto. En el bar esta la tele prendida. Dicen tu nombre. No me contestaste y ahora entiendo por que. Mamá
+Estoy en la terminal de Rio Cuarto. En el bar esta la tele prendida. Dicen tu nombre. Mamá
 
 `final.e_sms_dos`
 > 07:53. Para todos. Último texto de la campaña dentro de la ficción.
@@ -1613,7 +1610,7 @@ Los mensajes los contó Julián de memoria. La defensa dijo que no había consta
 El mensaje de voz lo escuchó primero un perito. Nicolás no lo había escuchado nunca.
 
 `final.e_epilogo_ley`
-En 2012 la ley argentina incorporó como agravante matar a una mujer por violencia de género. En 2006 no tenía nombre.
+En 2012 la ley argentina incorporó como agravante matar a una mujer por violencia de género.
 
 `final.e_nombre`
 Se entregó.
@@ -1639,7 +1636,7 @@ Mamá
 llamando…
 
 `final.h_tarjeta_julian`
-A Julián Iriarte lo encontraron el lunes 20 de noviembre en el tajamar de El Tala. Tenía 28 años.
+A Julián Iriarte lo encontraron el domingo 19 de noviembre en el tajamar de El Tala. Tenía 28 años.
 
 `final.h_tarjeta_madre`
 La madre de Nicolás llegó a Río Cuarto el domingo a las siete. No la fue a buscar nadie.
@@ -1660,7 +1657,7 @@ A Camila Iriarte la siguen buscando.
 Se fue.
 
 `final.h_frase`
-Camila no apareció.
+No dijo dónde estaba Camila.
 
 ## Cierres de día
 
@@ -1678,11 +1675,11 @@ Le dije a mi vieja que con Cami estaba todo bien.
 Mañana llamo a mi vieja.
 
 `cierre.martes_mensajes`
-Tengo tres mensajes sin abrir. Ahí se quedan.
+Me quedaron tres mensajes sin abrir.
 
 `cierre.martes_fijo`
 > Si atendió.
-Se escuchaba a alguien respirar. Cuando dije «hola», cortaron.
+Casi a las once sonó el fijo. Se escuchaba a alguien respirar. Cuando dije «hola», cortaron.
 
 `libreta.martes`
 Contar la caja antes de irme.
@@ -1700,7 +1697,7 @@ Chiquito volvió solo, con las patas llenas de barro.
 
 `cierre.miercoles_pasos`
 > Si oyó los pasos. No dice «alguien»: ya sabe quién lo busca.
-Atrás mío había pasos. El perro los oyó antes que yo.
+En el monte había pasos atrás mío. El perro los oyó antes que yo.
 
 `cierre.miercoles_tapo`
 Volví con la pala. Diez minutos. Me sacaron una foto.
@@ -1722,6 +1719,10 @@ Agarré la pala. No volví.
 `cierre.miercoles_clienta`
 > Verbos de percepción, sin sustantivo: no es «una mujer».
 Pidió el baño. Dijo que era un minuto. El baño estaba con llave.
+
+`cierre.miercoles_clienta_abierto`
+> Si el baño había quedado abierto.
+Pidió el baño. Dijo que era un minuto.
 
 `cierre.miercoles_julian`
 > Si leyó el mensaje de la madre.
@@ -1785,7 +1786,7 @@ El teléfono de ella sigue en la mochila. Lo tuve en la mano, en el paredón. No
 El teléfono de ella sigue en la mochila. Lo tuve en la mano.
 
 `cierre.jueves_tiro`
-Tiré el teléfono de ella al tajamar. Hizo menos ruido del que pensaba.
+Tiré el teléfono de ella al tajamar.
 
 `cierre.jueves_sin_mirar`
 > La alarma es real: lo puede afirmar.
@@ -1820,7 +1821,7 @@ Me dejaron un sobre en la bandeja. No lo abrí. Me tajearon las cuatro gomas. Pe
 Leí hasta el último mensaje.
 
 `cierre.viernes_borro`
-Borré los mensajes. Veintisiete. El teléfono me preguntó si estaba seguro.
+Borré los mensajes. Eran veintisiete.
 
 `cierre.viernes_cerrados`
 Los mensajes siguen ahí. Sin abrir.
@@ -1841,8 +1842,6 @@ No le contesté a mi vieja.
 
 `cierre.viernes_fin`
 Mañana le golpeo a Tito por las gomas.
-
-Mañana es sábado.
 
 ## El celular de Nico
 
@@ -2151,13 +2150,13 @@ Te llame cuatro veces hoy. Empezas mañana no? Avisame como te fue. Abrigate que
 
 `sms.mama_martes`
 > 14/11 22:04. Sólo si no atendió.
-Nico, te fuiste por la plata o por Cami? Mamá
+Nico, te peleaste con Cami? Mamá
 
 `sms.mama_martes_r_medias`
-Por Cami, ma. Despues te cuento.
+Si, me vine por eso. Despues te cuento.
 
 `sms.mama_martes_r_mentira`
-Por la plata. Con Cami quedamos bien.
+No, ma. Quedamos bien.
 
 `sms.mama_martes_medias`
 > Respuesta de ella, 22:11.
@@ -2179,7 +2178,7 @@ Julian anduvo preguntando por vos, que bueno que tengas amigos asi. Le dije que 
 Que le dijiste exactamente?
 
 `sms.mama_miercoles_r_nadie`
-Ma no le digas a nadie donde estoy. A nadie.
+Ma no le digas a nadie donde estoy.
 
 `sms.mama_miercoles_que`
 > 18:20, si preguntó.
@@ -2205,7 +2204,7 @@ Vos me dijiste que habian quedado bien. Cuando hablaste con ella?
 
 `sms.mama_jueves_dos`
 > 18:06. Para todos (después del anterior, si lo hubo). Lo cubre sin saber qué cubre: por esto la policía no tiene el pueblo hasta el sábado.
-Les dije que estas en Cordoba. El pueblo no se lo dije, como me pediste. Hice bien?
+Les dije que estas en Cordoba. El pueblo no se lo dije. Hice bien?
 
 `sms.mama_jueves_r_cortamos`
 > Verdad.
@@ -2217,7 +2216,7 @@ Hace mucho que no la veo.
 
 `sms.mama_jueves_cortamos`
 > 18:15
-Eso les dije. La madre esta desesperada, pobre mujer. Si sabes algo llamalos, Nico.
+Eso pense. La madre esta muy mal, pobre mujer. Si sabes algo llamalos, Nico.
 
 `sms.mama_jueves_no_la_veo`
 > 18:15
@@ -2229,7 +2228,7 @@ Nico contestame. Me dejaron un telefono para que llames.
 
 `sms.mama_jueves_foto`
 > 16/11 22:20. La madre es de El Tala: reconoce el paredón.
-No puedo dormir. En la tele pasaron la foto de Camila. Esa foto es en el tajamar, no? Se la sacaste vos.
+No puedo dormir. En la tele pasaron la foto de Camila. Esa foto es en el tajamar, no?
 
 `sms.mama_jueves_foto_r_si`
 Si. En enero.
@@ -2305,15 +2304,15 @@ Yo  11:31
 Atendeme
 
 Yo  14:20
-Perdoname por lo de anoche. No soy asi, vos me conoces. Estaba sacado. No va a pasar mas te lo juro por mi vieja
+Perdoname por lo de anoche. Estaba sacado, vos me conoces. No va a pasar mas te lo juro por mi vieja
 
 Cami  14:48
-Ya me lo juraste en agosto. No es solo por anoche. Me voy, Nico. Ya está.
+Ya me lo juraste en agosto. No es solo por anoche, Nico.
 
 Domingo 29/10
 
 Yo  02:13
-No puedo dormir. La casa tiene tu olor. Decime que tengo que hacer y lo hago
+Estas despierta? No puedo dormir. Decime que tengo que hacer y lo hago
 
 Yo  02:40
 Te amo
@@ -2349,21 +2348,21 @@ Perdon. Perdon. No quise decir eso
 Viernes 3/11
 
 Cami  13:10
-Nico: no me escribas más al trabajo ni vayas a lo de mi mamá. Julián te vio en la esquina. Si seguís hago la denuncia. Te lo digo en serio.
+Nico: no me escribas más al trabajo ni vayas a lo de mi mamá. Julián te vio en la esquina. Si seguís, hago la denuncia.
 
 Yo  13:12
-Denunciame. A ver que les decis. Que te quise demasiado
+Por estar parado en una esquina me vas a denunciar. Dale, anda
 
 Yo  13:30
-Nadie te va a aguantar como te aguante yo
+Dos años te aguante yo. A ver quien te aguanta ahora
 
 Lunes 6/11
 
 Yo  23:48
-Si no es conmigo no es con nadie. Pensalo
+Se a que hora salis y se por donde volves
 
 Yo  23:55
-Se a que hora salis y se por donde volves
+Lo de la denuncia pensalo bien
 
 Martes 7/11
 
@@ -2373,13 +2372,13 @@ Guardé todos los mensajes. Mi hermano ya los vio. No me escribas más.
 Miércoles 8/11
 
 Yo  21:14
-Tenes razon en todo. No te jodo mas. Veni a buscar la caja el jueves a las 8 y listo. Veni sola, que con tu hermano va a ser para quilombo
+Tenes razon en todo. No te jodo mas. Veni mañana a las 8 a buscar la caja y listo. Veni sola, que con tu hermano va a ser para quilombo
 
 Cami  21:40
-Paso el jueves a las 8. Es un minuto, Nico. Me bajás la caja a la puerta y me voy.
+Paso mañana a las 8. Es un minuto, Nico. Me bajás la caja a la puerta y me voy.
 
 Yo  21:41
-Dale. Un minuto
+Dale. Te la bajo
 
 Jueves 9/11
 
@@ -2387,7 +2386,7 @@ Cami  19:52
 Estoy abajo.
 
 Cami  19:55
-Nico, estoy abajo. Bajame la caja.
+Nico, ¿bajás con la caja?
 
 Cami  19:58
 No me hagas subir.
@@ -2414,7 +2413,7 @@ No. No voy a subir.
 
 [el portero eléctrico]
 
-Me dijiste que ibas a estar bien.
+Me dijiste que la bajabas.
 
 [lluvia]
 
@@ -2498,7 +2497,7 @@ Subir la llave
 
 `generador.pilar.cuchilla`
 > Nico, al subirla. No era el fusible de la cooperativa.
-La llave del pilar es de cuchilla. No salta sola.
+La llave del pilar estaba baja.
 
 ## Linterna
 
@@ -2625,7 +2624,7 @@ Mirar la herradura
 
 `paseos.herradura`
 > En el poste del portillo, del lado del playón.
-Una herradura clavada en el poste, con las puntas para abajo. Así dicen que la suerte se cae.
+Una herradura clavada en el poste, con las puntas para abajo.
 
 `paseos.nota.herradura`
 > Lo que queda en «Cosas mías» de cada hallazgo. El trabajo y lo que ve lo anota con cuidado.
@@ -2656,7 +2655,7 @@ Mirar el bebedero
 
 `paseos.bebedero`
 > En la vega, bajo el sauce.
-Un bebedero de cemento, rajado. Seco. Hace rato que acá no toma agua ningún animal.
+Un bebedero de cemento, rajado y seco.
 
 `paseos.nota.bebedero`
 Bebedero seco en la vega del arroyo.
@@ -2680,7 +2679,7 @@ Mirar el arado
 
 `paseos.arado`
 > Enfrente, junto al arroyo, en la franja sin arar.
-Un arado de mancera, comido por el óxido.
+Un arado de los que tiraba el caballo, con los fierros oxidados.
 
 `paseos.nota.arado`
 Arado viejo del otro lado de la ruta, junto al arroyo.
@@ -2696,7 +2695,7 @@ Sentarme en el banco
 
 `paseos.mirador`
 > La primera vez que se sienta en el banco del mirador.
-Desde acá la estación entra en una mano.
+Desde acá se ve si para un cliente.
 
 `paseos.accion.piedra`
 Sentarme en la piedra
@@ -2724,7 +2723,7 @@ Probar la tranquera
 
 `paseos.tranquera`
 > La tranquera de alambre donde la huella de enfrente llega al alambrado del fondo.
-Tranquera de alambre, con cadena y candado. Del otro lado la quebrada sigue sola.
+Tranquera de alambre, con cadena y candado.
 
 ## Pueblo
 
@@ -2736,16 +2735,16 @@ Dar vuelta el frasco de Sergio
 `campo.etiqueta`
 Abajo tenía pegado un papelito con cinta.
 
-«Sergio, los frascos. Y decile al pibe que se lleve el que está arriba de la heladera de la madre. Es de los míos.»
+«Sergio, devolveme el otro frasco. Lo tenés arriba de la heladera.»
 
 `campo.probar`
 Probar un pedacito de queso
 
 `campo.queso`
-Picaba. Al segundo bocado me di cuenta de por qué había dejado el pan al lado.
+Picaba. Al segundo bocado entendí para qué habían dejado el pan al lado.
 
 `campo.alcanza`
-Con eso ya estaba. Si seguía comiendo le iba a tener que pagar la tabla.
+Ya había probado bastante para no llevar nada.
 
 `campo.maiz`
 Tirarles un puñado de maíz
@@ -2754,7 +2753,7 @@ Tirarles un puñado de maíz
 La colorada siempre llegaba primera.
 
 `campo.sin_hambre`
-Todavía les quedaba en el piso.
+Todavía tenían maíz en el piso y ya me estaban mirando la mano.
 
 ### Los caballos a soga del árbol seco
 
@@ -2765,15 +2764,15 @@ Palmearle el cuello
 > Nico, la primera vez y las impares.
 
 `animales.caballo_palmea`
-Bajó la cabeza y me resopló en la mano. Olía a pasto y a tierra mojada.
+Resopló. Olía a pasto y a tierra mojada.
 
 `animales.caballo_palmea.otra`
-Tenía el cuero tibio. Ni se movió.
+Se quedó quieto.
 
 > Nico, si el caballo está espantado, hay tormenta, las vacas miran o el campo se calló.
 
 `animales.caballo_espantado`
-No se dejó tocar. Tenía las orejas para atrás y no me miraba a mí.
+No se dejó tocar.
 
 ### Elvira, los vecinos y el gato
 
@@ -2781,7 +2780,7 @@ No se dejó tocar. Tenía las orejas para atrás y no me miraba a mí.
 Tocar el timbre
 
 `kiosco_timbre.timbre_aviso`
-Se oyó hasta el fondo de la casa.
+Sonó fuerte.
 
 `kiosco_timbre.timbre_otra`
 Ya me había escuchado. Mejor no insistir.
@@ -2791,7 +2790,7 @@ TOQUE TIMBRE
 
 `elvira.persiana`
 Agachate un poco, Nico.
-Si levanto un poquito más la persiana, se me sale de la guía.
+Si levanto más la persiana, se me sale de la guía.
 
 `elvira.nico_ofrece_ayuda`
 ¿Quiere que le dé una mano?
@@ -2807,27 +2806,27 @@ Pasajero
 
 `vecinos.elvira_turno`
 Buenas noches. ¿Venís de la estación?
-A Sergio le había dicho que me tocara el timbre. Mirá la hora que es, y yo con la persiana a medio subir.
+A Sergio le había dicho que me tocara el timbre. Mirá la hora que es, y yo todavía atendiendo.
 
 `vecinos.elvira_turno.respuesta`
 Sí, doña. Hoy me toca a mí.
 
 `vecinos.elvira_gato`
-Al colorado no le des más mortadela, ¿eh?
-Te hace ese verso a vos y en diez minutos se lo hace al del remís.
+Al colorado no le des mortadela, ¿eh?
+Te hace el verso a vos y a los diez minutos se lo está haciendo al del remís.
 
 `vecinos.elvira_gato.respuesta`
 Mirá vos. Y yo que le creí.
 
 `vecinos.elvira_foto`
-¿Sabés qué me llama la atención? La cámara esa no salió del patio.
-Si hasta le saqué yo el rollo.
+La cámara del cumpleaños no salió del patio.
+El rollo se lo saqué yo.
 
 `vecinos.elvira_foto.respuesta`
-¿Y la de la estación, entonces?
+¿Y la foto de la estación?
 
 `vecinos.remisero_motor`
-Buenas. Disculpá, ¿me dejás pasar un poquito de luz?
+Buenas. Correte un poco, que me tapás la luz.
 Ahí está. Mirá dónde se me vino a cortar el cable.
 
 `vecinos.remisero_motor.respuesta`
@@ -2861,8 +2860,8 @@ Ah, ¿estás solo? Recién te iba a pedir que le avisaras al otro que ya me voy.
 ¿A qué otro?
 
 `vecinos.pasajero_vidrio`
-Al que estaba ahí, atrás tuyo.
-Bah… debe ser el reflejo mío. Disculpá.
+Al que estaba ahí atrás. Lo saludé y todo.
+Uh, no, era yo en el vidrio.
 
 `vecinos.pasajero_vidrio.respuesta`
 Que te vaya bien.
@@ -2874,7 +2873,7 @@ Acariciar al gato
 Con esa cara de hambre me había convencido hasta a mí.
 
 `vecinos.gato_mimos`
-Me dejó todos los pelos en el pantalón.
+Tenía grasa de motor en el lomo. Me quedó en la mano.
 
 ### La parada del micro y la casa de Lito
 
@@ -2904,23 +2903,23 @@ Sí. Le dije «cinco más y nos vamos».
 Ya van dos veces que pasan a buscarme a mí.
 
 `abuelo.pregunta_horario`
-¿Hasta qué hora se quedan?
+¿Se quedan mucho más?
 
 `abuelo.respuesta_horario`
-Hasta que prendan las luces.
-Antes miraba el farol de esa esquina, pero hace como un mes que no anda. Ni en pedo lo arreglan.
+Hasta que se prenda el farol de la otra esquina.
+Hace como un mes que no anda, pero quedamos en eso.
 
 `abuelo.retoma_nieto`
 Cinco más, me dijo. Llevo la cuenta desde que te fuiste.
 
 `abuelo.pregunta_alquiler`
-¿Y si le cobra el alquiler de la cancha?
+¿Y si le cobra la cancha?
 
 `abuelo.respuesta_alquiler`
-Me funde. Con la jubilación le compré la pelota y todavía me debe el vuelto.
+¿Con qué me va a pagar? La pelota se la compré yo, y el vuelto no lo vi más.
 
 `abuelo.retoma_horario`
-¿Ubicás el farol que te decía? Justo al lado del cartel.
+¿Ubicás el farol que te decía? El de la otra esquina.
 
 `abuelo.pregunta_luz`
 ¿Hicieron el reclamo por la luz?
@@ -2935,7 +2934,7 @@ Al otro día miré para arriba y no estaba más.
 Pibe
 
 `nieto.saludo`
-¡No vale mano, eh! De acá hasta el árbol es el arco.
+¡No vale mano, eh! El arco es de la mochila al buzo.
 
 `nieto.reencuentro`
 Ahora voy nueve a ocho.
@@ -2948,10 +2947,10 @@ Contra mí. Cuando pateo para allá soy Boca.
 Para acá soy el Rojo, por mi abuelo.
 
 `nieto.pregunta_cancha`
-¿Siempre venís acá?
+¿Siempre jugás acá?
 
 `nieto.respuesta_cancha`
-Antes jugábamos en la esquina. Pero el otro día uno dobló por la vereda y me hizo pelota la otra.
+Antes jugaba en la esquina. Pero el otro día uno dobló por la vereda y me reventó la otra pelota.
 Mirá, ésta es nueva.
 
 `nieto.retoma_rival`
@@ -2981,13 +2980,13 @@ Ciclista
 ¿Qué hacé'? Pará, que si freno del todo se me sale la cadena.
 
 `ciclista.reencuentro`
-Ahí va de nuevo. ¿Escuchás cómo raspa?
+Otra vez la cadena. Se me sale cada dos cuadras.
 
 `ciclista.pregunta_llave`
 ¿Querés que te preste una llave?
 
 `ciclista.respuesta_llave`
-Gracias, tengo. Me falta la tuerca.
+Llave tengo, lo que me falta es la tuerca.
 La perdí por el puente y volví tres veces a buscarla.
 
 `ciclista.pregunta_cantera`
@@ -3004,7 +3003,7 @@ Lo que daría por una ferretería abierta.
 ¿Le va la del eje de mi bici?
 
 `ciclista.respuesta_eje`
-Si te saco la tuya, ¿después cómo volvés vos? Dejá, en casa tengo una lata llena.
+No, dejá, que te quedás a pie vos. En casa tengo una lata llena.
 
 `ciclista.retoma_cantera`
 Si vas por la huella, agarrá por donde está seco. Me enterré hasta las medias.
@@ -3013,8 +3012,7 @@ Si vas por la huella, agarrá por donde está seco. Me enterré hasta las medias
 ¿Nadie te ayudó a correrlo?
 
 `ciclista.respuesta_arbol`
-Pasó uno de la cooperativa con el tractor y ni frenó. Me dio una bronca…
-Lo corría en un minuto.
+Pasó uno de la cooperativa con el tractor. Le hice señas y me saludó.
 
 ### En el alambrado de la granja
 
@@ -3022,11 +3020,11 @@ Lo corría en un minuto.
 Raúl
 
 `corral.saludo`
-¿Me hacés un favor? Quedate de este lado.
+Quedate de este lado, haceme el favor.
 Si me ven con alguien, se vienen todas al alambre.
 
 `corral.reencuentro`
-Ahí está. ¿Ves la de la oreja blanca? Esa es la que arranca.
+Ahí está. ¿Ves la vaca más grande? Esa es la que arranca.
 
 `corral.pregunta_a`
 ¿Les toca comer?
@@ -3036,14 +3034,14 @@ Ahí está. ¿Ves la de la oreja blanca? Esa es la que arranca.
 
 `corral.respuesta_a`
 Recién comieron.
-Pero el del reparto les tira las hojas de la verdura y ya le conocen la bocina.
+Pero el verdulero les tira las hojas que no vende y ya le conocen la bocina.
 
 `corral.respuesta_b`
-Con la bici, ni en pedo. Hay un bajo atrás del molino.
+Con la bici no. Hay un bajo atrás del molino.
 Parece pasto y es todo agua.
 
 `corral.retoma_a`
-Ahí vienen de nuevo. Escucharon el motor.
+Cuando oyen la bocina del verdulero se vienen todas.
 
 `corral.retoma_b`
 Si vas para el cruce, mirá bien por dónde te metés.
@@ -3056,7 +3054,7 @@ Si vas para el cruce, mirá bien por dónde te metés.
 
 `corral.detalle_a`
 Martes y viernes.
-El viernes trae sandía y me deja un enchastre bárbaro.
+El viernes trae sandía. A la más vieja se la tengo que cortar aparte.
 
 `corral.detalle_b`
 Por la huella grande. Cuando sale uno cargado, me tiemblan los vidrios de la cocina.
@@ -3064,14 +3062,14 @@ Por la huella grande. Cuando sale uno cargado, me tiemblan los vidrios de la coc
 ### En la puerta de la FM
 
 `fm.nombre`
-Norma de la FM
+Graciela de la FM
 
 `fm.saludo`
-Disculpá, ¿vos sos el de la estación? ¿El hijo de la Delia?
+¿Vos sos el de la estación? ¿El hijo de la Delia?
 Me quedaron dos avisos para Sergio.
 
 `fm.reencuentro`
-¿Pudiste avisarle a Sergio?
+¿Lo viste a Sergio? Es por los avisos.
 
 `fm.pregunta_a`
 ¿Qué le digo?
@@ -3081,14 +3079,14 @@ Me quedaron dos avisos para Sergio.
 
 `fm.respuesta_a`
 Que pase por los recibos.
-Y que el sábado el partido va a las cuatro, cambiamos el horario.
+Y que el domingo el partido va a las cuatro, cambiamos el horario.
 
 `fm.respuesta_b`
 Hasta la curva, sí. Después se mete una de Río Cuarto.
 A veces terminás escuchando dos partidos juntos.
 
 `fm.retoma_a`
-Si pasa a la tarde, los recibos se los dejo en el buzón.
+Si pasa mañana, los recibos se los dejo en el buzón.
 
 `fm.retoma_b`
 El otro día me llamó uno por la interferencia.
@@ -3100,11 +3098,11 @@ El otro día me llamó uno por la interferencia.
 ¿Desde dónde llamó?
 
 `fm.detalle_a`
-A las cinco me voy a buscar al nene. Después queda la música grabada.
+En un rato me voy a buscar al nene. Después queda la música grabada.
 
 `fm.detalle_b`
 Desde el teléfono del kiosco de la Elvira.
-Me gastó todas las monedas en contarme que allá se escucha bárbaro.
+Se gastó todas las monedas para contarme que ahí se escucha bárbaro.
 
 ### Tito a la salida del club
 
@@ -3122,8 +3120,8 @@ No me mires así. La primera fue con la cena.
 ¿Quiere que llame a alguien?
 
 `tito.respuesta_llamada`
-A mi señora ni en pedo. A mi cuñado.
-Bah, viven al lado. Dejame que se me pase un poco.
+A mi señora ni en pedo.
+Dejame que se me pase un poco.
 
 `tito.pregunta_espera`
 ¿Hace mucho que está acá afuera?
@@ -3133,23 +3131,22 @@ Desde el entretiempo. Mi cuñado se llevó las llaves de casa.
 Dijo que volvía en diez minutos.
 
 `tito.retoma_llamada`
-La llave la tenía acá. Mirá dónde la vine a guardar.
+Me quedó una sola llave, y es la del portón del club.
 
 `tito.pregunta_auto`
 ¿Y el auto?
 
 `tito.respuesta_auto`
-Se lo llevó mi cuñado. Le di la del auto y me quedé con la del candado del club.
+Se lo llevó mi cuñado, con las llaves de casa y todo.
 
 `tito.retoma_espera`
-¿Qué te decía? Ah, mi cuñado.
+Diez minutos, me dijo.
 
 `tito.pregunta_cunado`
 ¿Y no lo llamó?
 
 `tito.respuesta_cunado`
 ¿De dónde? El teléfono del club tiene candado.
-¿Qué sé yo? Acá a esta hora ni el kiosco te abre.
 
 `ciclista.indica_kiosco`
 Paré a comprar una soda. Si salgo de vuelta sin tomar nada me va a dar algo.
@@ -3179,10 +3176,10 @@ Como vuelva con barro en las zapatillas, mi hija me hace lavarlas a mí.
 ¿Ya se van?
 
 `abuelo.vuelta_respuesta`
-Sí. Él se lleva la pelota y yo las dos camperas. Mirá qué negocio hice.
+Sí. Él ya tiene la pelota. A mí me falta juntar las cosas.
 
 `abuelo.despedida`
-A ver si me dejás mirar un rato. Después me pregunta quién ganó.
+Dejame mirar, que después me pregunta quién ganó.
 
 `nieto.cinco`
 ¿Mi abuelo te dijo cinco más? Son cinco goles. Él dice que eran minutos.
@@ -3205,11 +3202,11 @@ Pará, que ahora viene el tiro libre.
 ¿Tenés un diario, maestro? Uno viejo. Para sentarme un rato, que está todo mojado.
 
 `tito.otra_vuelta`
-Ah, sos vos. De acá veo la puerta, ¿sabés? Si sale mi cuñado, lo agarro.
+Ah, sos vos. De acá veo la puerta, ¿sabés? Si vuelve mi cuñado, lo agarro.
 
 `tito.ya_tarde`
-Me quedé acá abajo por el agua.
-Ahora resulta que llueve más de este lado del alero que afuera.
+Me quedé acá, al lado de la puerta.
+Ya ni sé qué hora es, maestro.
 
 `tito.otra_cunado`
 ¿No tiene otra llave?
@@ -3218,10 +3215,10 @@ Ahora resulta que llueve más de este lado del alero que afuera.
 Sí, la tiene mi señora. Si la despierto a esta hora, me mata.
 
 `tito.despedida`
-¿Me hacés un favor? Si ves salir al de la gorra, chiflame. Ése es mi cuñado.
+¿Me hacés un favor? Si ves venir a uno de gorra, chiflame. Es mi cuñado.
 
 `tito.demora`
-Si ves que miro para allá es por la puerta. Mi cuñado sale y no me ve.
+Vos hablá, que de acá veo la puerta.
 
 `abuelo.al_paso`
 Esperá que me corra un poco. Ahí va. ¿Qué me decías?
@@ -3237,19 +3234,20 @@ Esperá que me corra un poco. Ahí va. ¿Qué me decías?
 Cacho
 
 `cacho.saludo_plaza`
-¡El porteño! El de la Delia, ¿no? Vení, arrimate, que a vos todavía no te conté nada.
+¡Porteño! Vos sos el de la Delia, ¿no? Vení, arrimate un rato.
 
 `cacho.saludo_garita`
-Acá espero el de las once. Hace como diez años que lo espero, vistes.
+Acá espero el de las once. Seña no le hago, porque para, vistes.
 
 `cacho.saludo_club`
-Shh. Escuchá. Para el lado de las sierras. ¿No oíste nada?
+¿Oís? Allá, para el lado de las sierras.
+Ahora paró.
 
 `cacho.reencuentro`
-¿Volviste? Sos el único que vuelve.
+¿Volviste? Desde que te fuiste no paró nadie.
 
 `cacho.despedida`
-Andá, andá. Después no digas que Cacho no te avisó.
+Andá, andá, que yo me quedo un rato más.
 
 ### Corrillos del pueblo
 
@@ -3273,19 +3271,19 @@ Mm. Decí.
 ### Objetos y lugares de El Tala
 
 `pueblo.radio_antigua`
-Mi viejo tenía una igual. Para que agarre la AM había que apoyarle la mano arriba.
+Mi viejo tenía una igual. Para que agarrara la AM había que dejarle la mano apoyada arriba.
 
 `pueblo.remis_detenido`
 Con el capot levantado, de vuelta. Ayer me llevó hasta casa en ese auto.
 
 `pueblo.remis_ausente`
-Se ve que lo pudo arrancar. Quedó la mancha de aceite en la tierra.
+El remís no estaba. Quedó la mancha de aceite en la calle.
 
 `pueblo.accion_mirar_bici`
 Mirar la bici
 
 `pueblo.bici_infantil`
-Una bici rodado doce. Todavía le quedaba una ruedita de cada lado.
+Una bici rodado doce, con las dos rueditas puestas.
 
 `pueblo.capilla_cerrada`
 Tenía el pasador puesto de adentro.
@@ -3305,10 +3303,10 @@ Don Luis
 Me levanto a las seis, barro, y a las siete pasa el micro y me las trae todas de vuelta.
 
 `don_luis.ruido_de_ruta`
-Del otro lado de la ruta le deben estar dando las gracias.
+¿Y si barre después de que pasa el micro?
 
 `don_luis.pasa_colectivo`
-¿Viste? Ahí tenés. Recién barrí.
+Ahí tenés. Recién barrí.
 
 `don_luis.nico_pide_permiso`
 Permiso, don.
@@ -3321,13 +3319,13 @@ Permiso, don.
 Rico.
 
 `mate.sorbo.punto_justo`
-Justo como me gusta.
+El agua estaba a punto.
 
 `mate.sorbo.ruta`
 Todavía aguantaba la yerba.
 
 `mate.sorbo.frio`
-Con este frío era lo único que andaba bien.
+Estaba bien caliente.
 
 `mate.sorbo.volver_a_caja`
 Uno más y vuelvo a la caja.
@@ -3432,23 +3430,23 @@ Estaba vacío.
 Golpecito contra el tacho. Dejé la bombilla en la mesada.
 
 `mate.limpieza.cambiar_yerba`
-Golpecito contra el tacho. Yerba nueva.
+Tiré la yerba en el tacho.
 
 `mate.limpieza.vaciar_antes_de_lavar`
-Primero tirá la yerba en el tacho.
+Primero hay que vaciarlo en el tacho.
 
 `mate.limpieza.enjuague_completo`
-Lo enjuagué. Quedó listo.
+Lo enjuagué.
 
 `mate.convidar.ruben`
 —Gracias, pibe.
 Si golpean la chapa, preguntá quién es antes de abrir.
 
 `mate.preparacion.ya_tiene_yerba`
-Todavía tiene yerba. Vacialo en el tacho.
+Todavía tiene yerba. Hay que vaciarlo en el tacho.
 
 `mate.preparacion.falta_enjuagar`
-Antes de poner yerba, enjuagalo en la pileta.
+Falta enjuagarlo en la pileta.
 
 `mate.preparacion.cantidad_yerba`
 [{tecla_tomar}]  Tapar y sacudir
@@ -3463,7 +3461,7 @@ Ya tiene bombilla.
 [{tecla_tomar}]  Tomar
 
 `mate.bombilla.lado_bajo`
-La clavé del lado bajo. Sin moverla más.
+La clavé del lado bajo y no la moví más.
 
 `mate.preparacion.sin_sacudir`
 Me olvidé de sacudirlo. Se me va a tapar.
@@ -3472,13 +3470,13 @@ Me olvidé de sacudirlo. Se me va a tapar.
 La destapé moviéndola un poquito. Mal hecho, pero salía.
 
 `mate.sorbo.sin_bombilla`
-Poné la bombilla primero.
+Me falta poner la bombilla.
 
 `mate.sorbo.renovar_yerba`
-Está lavado. Tirá la yerba en el tacho.
+Está lavado. Esa yerba va al tacho.
 
 `mate.sorbo.falta_cebar`
-Está vacío. Cebá con el termo o la pava.
+Está vacío. Falta cebarlo, con el termo o con la pava.
 
 `mate.preparacion.sacudido`
 Tapé con la mano, sacudí y lo incliné. La montañita.
@@ -3493,10 +3491,10 @@ Falta yerba.
 Todavía tiene agua.  [{tecla_tomar}]  Tomar
 
 `mate.cebada.llenar_pava`
-Llená la pava en la pileta.
+Falta llenar la pava en la pileta.
 
 `mate.cebada.llenar_termo`
-Llená el termo con la pava.
+Falta llenar el termo con la pava.
 
 `mate.cebada.agua_hirviendo`
 Uh. El agua estaba hirviendo. Quemé la yerba.
@@ -3508,7 +3506,7 @@ El agua estaba tibia.
 No salía nada. Se había tapado la bombilla.  [{tecla_tomar}]
 
 `mate.sorbo.yerba_quemada`
-Amargo. La yerba quemada no se arregla.
+Quedó con gusto a quemado.
 
 `mate.sorbo.tibio`
 Tibio. Así no se puede.
@@ -3526,16 +3524,16 @@ Se estaba lavando.
 —Gracias, maestro.
 
 `mate.convidar.devuelto`
-Me lo devolvió lleno. No había tomado. ¿Y la bombilla?
+Me lo devolvió lleno y sin la bombilla.
 
 `mate.bombilla.movida`
 Moví la bombilla. Se iba a tapar.
 
 `mate.derrame.yerba`
-Volcó la yerba por todos lados. Había que enjuagarlo.
+Se volcó la yerba. Había que enjuagarlo.
 
 `mate.derrame.mate`
-Se volcó el mate. Yerba por todos lados.
+Se volcó el mate.
 
 `mate.pava.seco_al_fuego`
 Se secó la pava. Olía a fierro quemado. Había que apagar el anafe.
@@ -3549,7 +3547,7 @@ La pava estaba vacía en el fuego. Había que llenarla en la pileta.
 Sentarme atrás del mostrador
 
 `descanso.afuera`
-Sentarme a mirar la lluvia
+Sentarme afuera
 
 `descanso.barra`
 Sentarme en la barra
@@ -3601,7 +3599,7 @@ Fría. Con gusto a caño.
 Mirar la manguera
 
 `vida.canilla`
-La manguera de Sergio. Enrollada siempre para el mismo lado.
+Sergio la enrolla siempre para el mismo lado.
 
 ### Chiquito y la pelota
 
@@ -3621,13 +3619,13 @@ Ni me miró. Tenía los ojos clavados afuera.
 Acariciar a Chiquito
 
 `perro.collar`
-Estaba empapado. Tenía un collar de cuero gastado con una chapita: CHIQUITO.
+Tenía un collar de cuero gastado con una chapita: CHIQUITO.
 
 `perro.caricia.olio_mano_movio`
 Me olió la mano y movió la cola.
 
 `perro.caricia.apoyo_contra_pierna`
-Se apoyó contra mi pierna. Pesaba como una bolsa de arena.
+Se quedó quieto para que lo acariciara.
 
 `perro.caricia.oreja`
 Le rasqué atrás de la oreja. Cerró los ojos.
@@ -3636,7 +3634,7 @@ Le rasqué atrás de la oreja. Cerró los ojos.
 Olía a perro mojado y a gasoil.
 
 `perro.caricia.lamio`
-Me lamió los dedos. Tenía la lengua tibia.
+Me lamió los dedos.
 
 `perro.accion.cucha_perro`
 Cucha del perro
@@ -3841,7 +3839,7 @@ Con el shop cerrado, cobrábamos por acá.
 Ruta 8, kilómetro 662. A esta hora pasaban más camiones que autos.
 
 `mundo.surtidor1.este_no_habia`
-Este no se había usado en toda la noche.
+Este no se había usado en todo el turno.
 
 `mundo.surtidor1.carga_super`
 Surtidor 2 · Súper
@@ -3852,48 +3850,48 @@ Surtidor 2 · Súper
 Mirar la góndola
 
 `utileria.gondola`
-Papas, galletitas y puré en caja, todo con la etiqueta para adelante. Sergio es un obsesivo.
+Papas, galletitas y puré en caja, todo con la etiqueta para adelante.
 
 `utileria.freezer.accion`
 Abrir el freezer
 
 `utileria.freezer`
-Palitos de agua y dos potes con escarcha de otra temporada. Lo cerré antes de que se escapara el frío.
+Palitos de agua y dos potes llenos de escarcha. Lo cerré.
 
 `utileria.arbolitos.accion`
 Oler los arbolitos
 
 `utileria.arbolitos`
-Pino, vainilla y uno que dice «auto nuevo». Los tres olían igual.
+Eran todos de pino. Olían fuerte.
 
 `utileria.golosinas.accion`
 Mirar las golosinas
 
 `utileria.golosinas`
-Pastillas, obleas y chicles sueltos. Sergio cuenta las tiras al final del turno: mejor no tocar.
+Pastillas, obleas y chicles sueltos. Sergio cuenta las tiras al final del turno.
 
 `utileria.vidriera.accion`
 Mirar por la vidriera
 
 `utileria.vidriera.adentro`
 > Desde adentro.
-Del otro lado del vidrio, la lluvia y el playón vacío. Y mi reflejo, encima de todo.
+Desde ahí se veían los surtidores y la ruta.
 
 `utileria.vidriera.afuera`
 > Desde la vereda.
-Adentro, las góndolas y la caja, todo prendido para nadie.
+Desde la vereda se veían las góndolas y la caja.
 
 `utileria.cajas.accion`
 Revisar las cajas
 
 `utileria.cajas`
-Aceite YPN, de a doce. Sergio dijo que no se tocan hasta que venga el pedido del jueves.
+Aceite YPN, de a doce. Sergio no quiere que las abra hasta que venga el pedido.
 
 `utileria.extintor.accion`
 Revisar el matafuego
 
 `utileria.extintor`
-Cargado hasta marzo de 2007, con la aguja en verde. Ojalá nunca tuviera que leer las instrucciones.
+Cargado hasta marzo de 2007.
 
 `utileria.botiquin.accion`
 Abrir el botiquín
@@ -3906,11 +3904,11 @@ Levantar el tubo
 
 `utileria.telefono`
 > El teléfono público de la estación, afuera, en la pared del costado.
-Tenía tono. Monedas no tenía, y a esa hora tampoco a quién llamar.
+Tenía tono, pero yo no tenía monedas.
 
 `utileria.telefono.otra`
 > Las veces siguientes.
-El tono seguía ahí, esperando una moneda. Colgué despacio.
+Escuché el tono y colgué.
 
 `utileria.luz.prender`
 Prender la luz
@@ -3920,24 +3918,24 @@ Apagar la luz
 
 `utileria.luz_bano.apagada`
 > La primera vez que apaga la luz del baño.
-A oscuras, el baño se oía más grande. Me quedé con la mano en la tecla.
+Quedó medio oscuro.
 
 `utileria.luz_deposito.apagada`
 > La primera vez que apaga la luz del depósito.
-Quedó la luz del shop entrando por el vano. Las cajas parecían más altas.
+Quedó medio oscuro.
 
 `utileria.lavabo.accion.abrir`
 Abrir la canilla
 
 `utileria.lavabo.agua`
 > La primera vez que abre la canilla del baño.
-Agua helada, de pozo. Me mojé la cara y me despabilé un poco.
+Me mojé la cara. El agua salía helada.
 
 `utileria.inodoro.accion`
 Tirar la cadena
 
 `utileria.inodoro`
-Funcionaba. Tardaba en cargar, como todo acá.
+Andaba, pero tardaba en cargar.
 
 `utileria.inodoro.cargando`
 La mochila todavía se estaba llenando.
@@ -3946,7 +3944,7 @@ La mochila todavía se estaba llenando.
 Sacar papel
 
 `utileria.portarrollo`
-Quedaba medio rollo. Hasta el cambio de turno alcanzaba, si nadie se ponía creativo.
+Quedaba medio rollo. Alcanzaba hasta el cambio de turno.
 
 `utileria.cartel_bano.accion`
 Leer el cartel
@@ -3961,10 +3959,10 @@ Abrir el cajón
 Bolsitas de nailon, un talonario de vales y gomitas para los billetes.
 
 `utileria.cajon.facturas`
-Facturas de la distribuidora atadas con un elástico. Nada que me tocara a mí.
+Facturas de la distribuidora atadas con un elástico.
 
 `utileria.cajon.pilas`
-Pilas de dudosa carga, un destornillador y una linterna sin foco.
+Pilas gastadas, un destornillador y una linterna sin foco.
 
 `utileria.cajon.biromes`
 Un paraguas roto y tres biromes. Ninguna escribía.
@@ -3983,10 +3981,10 @@ Ya tenía un café servido. Primero ese.
 Tomar el café
 
 `utileria.cafe.sorbo`
-Quemaba. Café de máquina, del que deja gusto a vaso.
+Quemaba y tenía gusto a vasito.
 
 `utileria.cafe.vacio`
-Se terminó. Quedó el vasito vacío.
+Se terminó.
 
 `utileria.cafe.accion.tirar`
 Tirar el vasito
@@ -4007,56 +4005,56 @@ La yerba lavada desde la tarde y la bombilla torcida. El mate de otro no se toca
 Apagar el velador
 
 `utileria.gom_velador`
-Lo apagué y lo volví a prender. Tito lo deja así para que se vea que hay alguien.
+Tito lo deja prendido para que se vea que hay alguien.
 
 `utileria.gom_batea.accion`
 Mirar la batea
 
 `utileria.gom_batea`
-Agua negra de buscar pinchaduras. No pensaba meter la mano.
+Agua negra de buscar pinchaduras. Hacía rato que no la cambiaban.
 
 `utileria.gom_herramientas.accion`
 Mirar las herramientas
 
 `utileria.gom_herramientas`
-Cada llave colgada en su silueta pintada. Si faltaba una, Tito se iba a dar cuenta.
+Cada llave colgada en su lugar. Si faltaba una, Tito se iba a dar cuenta.
 
 `utileria.gom_pizarra.accion`
 Leer la pizarra
 
 `utileria.gom_pizarra`
-Precios escritos con tiza, tachados y vueltos a escribir. El último cambio era de esa semana.
+Los precios, escritos con tiza. Abajo decía «No fiamos».
 
 `utileria.camioneta.accion`
 Mirar la F-100
 
 `utileria.camioneta`
-Una F-100 gris, barrosa hasta las manijas. No era mía y no pensaba tocarla.
+Una F-100 gris, barrosa hasta las manijas.
 
 `utileria.casa.accion`
 > Las puertas del Paraje El Tala: se golpean, nadie abre.
 Golpear la puerta
 
 `utileria.casa.primera`
-Golpeé dos veces. Nadie. A esa hora en El Tala dormían todos.
+Golpeé dos veces y no salió nadie.
 
 `utileria.casa.segunda`
-Golpeé otra vez. Un perro ladró del fondo y nada más.
+Golpeé otra vez. Nada.
 
 `utileria.casa.otra`
-No iba a insistir. No a esa hora.
+Ya había golpeado bastante.
 
 `utileria.capilla.accion`
 Golpear la puerta de la capilla
 
 `utileria.capilla`
-Cerrada con candado. Del otro lado, ni un ruido.
+Estaba cerrada de adentro.
 
 `utileria.almacen.accion`
 Golpear la persiana
 
 `utileria.almacen`
-Del otro lado golpearon dos veces. «¡Por la ventanita, querido!»
+Gritaron de adentro: «¡Por la ventanita, querido!»
 
 ### Objetos que se pueden levantar
 
@@ -4145,10 +4143,10 @@ Tomar un trago
 Tibia. Después la pago.
 
 `manos.trago.agua`
-Agua de góndola. Después la anoto.
+Después anoto el agua.
 
 `manos.trago.gaseosa`
-Dulce de más para esta hora. Después la anoto.
+Muy dulce. Después la anoto.
 
 `facon.accion.abrir_caja`
 > La caja de reposición con la cinta entera y el facón en el cinto.
@@ -4252,7 +4250,7 @@ Martes 14  —
 Arrancó con un golpe y cortó solo. Tenía presión de sobra.
 
 `gomeria.13_estaba_marcado`
-El 13 estaba marcado en birome. Al lado decía «Aníbal, debe».
+El 13 estaba marcado en birome.
 
 `gomeria.giro_rato_largo`
 Giró un rato largo. Tito la tenía bien aceitada.
@@ -4470,7 +4468,7 @@ Primero tenía que llenar el balde en la pileta de atrás del mostrador.
 Espejo
 
 `tareas.susto.gato`
-Un gato. Me hizo saltar como un pibe.
+Era un gato. Qué salto pegué.
 
 `tareas.susto.tapa`
 El viento me cerró la tapa en la cara.
@@ -4485,10 +4483,10 @@ Mirarse al espejo
 Mirar el espejo empañado
 
 `tareas.espejo.limpio`
-Treinta años y cara de cuarenta.
+Me hacía falta un corte de pelo.
 
 `tareas.espejo.empanado`
-En el vapor había una pasada de mano. A la altura de una cara.
+En el vapor había una pasada de mano, a la altura de la cara.
 
 `tareas.ayuda.reposicion`
 Un clic por estante  ·  {hechos}/3
@@ -4556,7 +4554,7 @@ Buscar el secador al lado del surtidor
 El balde está en la punta del auto, del lado del surtidor.
 
 `parabrisas.uso`
-Apuntá a los bichos del parabrisas y mantené el clic o apretá {tecla_usar}.
+Apuntar a los bichos del parabrisas.  [Clic sostenido o {tecla_usar}]
 
 `parabrisas.vidrio`
 Limpiar · {cuantos}/3   [Clic sostenido]
@@ -4627,7 +4625,7 @@ Cerrá el baño con llave
 Poné el candado de servicio
 
 `lista.breve.colgar`
-Colgá la llave en la caja
+Colgá la llave detrás de la caja
 
 `lista.breve.tubos`
 Apagá la luz del salón
@@ -4775,7 +4773,7 @@ Mirar el vidrio roto
 
 `mundo.vidrio_bajo`
 > Nico, mirando el paño roto de la puerta del frente.
-El paño de abajo, entero en el piso.
+El vidrio de abajo, todo en el piso.
 
 `mundo.tranca.bano_cerrar`
 Cerrar el baño con llave
@@ -4877,14 +4875,14 @@ Primero, la lista de cierre.
 
 `cosas.auto.tajeado`
 > Nico, con las cuatro cubiertas tajeadas. No dice quién.
-Así no llega ni a la banquina.
+El auto así no llega ni a la banquina.
 
 ## Entorno
 
 ### Pampa Adentro · avisos al aire
 
 `radio.pampa.manana`
-FM 97.3 · «El domingo, en cancha del club. Y los chicos de quinta lleven el documento, por favor.»
+FM 97.3 · «El domingo se juega en cancha del club. Los chicos de quinta lleven el documento, por favor, que la fotocopia no se la toman.»
 
 `radio.pampa.mediodia`
 FM 97.3 · «Va una chacarera. La pidió Elvira, que nos escucha desde el kiosco.»
@@ -4893,10 +4891,10 @@ FM 97.3 · «Va una chacarera. La pidió Elvira, que nos escucha desde el kiosco
 FM 97.3 · «Hasta las seis recibimos avisos. Déjenme un teléfono, si no, ¿cómo les van a contestar?»
 
 `radio.pampa.avisos`
-FM 97.3 · «Se perdió un manojo de llaves. Tiene un destapador de Kilmes. Si aparece, arrímenlo a la radio.»
+FM 97.3 · «Se perdió un manojo de llaves con un destapador de Kilmes. Si lo encuentran, me lo arriman a la radio.»
 
 `radio.pampa.noche`
-FM 97.3 · «Un saludo a los que siguen en la ruta. Nosotros dejamos la música hasta el primer micro.»
+FM 97.3 · «Bueno, avisos no me quedan. Les dejo música hasta el primer micro.»
 
 `radio.pampa.alba`
 FM 97.3 · «Buen día, El Tala. Enseguida, la entrada de hacienda en Liniers.»
@@ -4927,7 +4925,7 @@ Leer los avisos de la radio
 Elvira — dos de medio. Pagó.
 Sergio, YPN — uno grande. Debe el frasco.
 
-A los de la cooperativa no les den más a cuenta. Dejaron un teléfono que es de una escuela.
+A los de la cooperativa no les den más a cuenta. Llamé al teléfono que dejaron y es de una escuela.
 
 `campo.menu`
 Salame de la colonia, queso, aceitunas y pan casero.
@@ -4945,7 +4943,7 @@ Para salir en los avisos de las seis, dejar nombre y teléfono. No se leen más 
 
 `afueras.borde_ruta`
 > Lo que dice Nico al llegar a las puntas de la ruta.
-¿Adónde voy a esta hora? Dejé la caja sola.
+¿Adónde voy? Tengo que volver a la estación.
 
 `afueras.bocina`
 > Cuando un auto o el camión lo encuentran parado en el asfalto.
@@ -4953,7 +4951,7 @@ Me tocaron bocina. Estaba parado en el medio de la ruta.
 
 `afueras.roce`
 > Si Nico se tira contra el camión más cerca de lo que alcanza a esquivar.
-El aire del acoplado me empujó a la banquina. Lo tuve a un palmo.
+El aire del acoplado me empujó.
 
 `afueras.cartel.obras`
 > Placa amarilla de Vialidad junto a los caballetes de las dos puntas.
@@ -5017,7 +5015,7 @@ Línea 8
 El alambrado del fondo. Del otro lado empiezan las lomas.
 
 `afueras.borde`
-Más allá no había nada. Mejor no alejarme de la estación.
+Por acá no puedo seguir.
 
 `afueras.cartel.molino`
 > Chapa del fabricante en la cola del molino.
@@ -5051,7 +5049,7 @@ Pob. 614 hab.
 Leer el cartel
 
 `afueras.pueblo`
-Paraje El Tala, seiscientos catorce habitantes. A esa hora parecían menos.
+Paraje El Tala, seiscientos catorce habitantes.
 
 `afueras.cartel.loteo`
 LOTEO EL TALA
@@ -5062,7 +5060,7 @@ Financiación en 36 cuotas
 Leer el cartel
 
 `afueras.lotes`
-«Loteo El Tala. Lotes de 10 x 30, en 36 cuotas». Nunca vi a nadie construir nada.
+«Loteo El Tala. Lotes de 10 x 30, en 36 cuotas». No decía de cuánto.
 
 `afueras.cartel.basura`
 PROHIBIDO ARROJAR
@@ -5123,7 +5121,7 @@ FIN DEL ASFALTO
 Leer el cartel
 
 `afueras.asfalto`
-Fin del asfalto. Lo habían prometido hasta la plaza; llegó hasta el cartel.
+Fin del asfalto. De acá en adelante es todo tierra.
 
 `afueras.cartel.propiedad_privada`
 PROPIEDAD PRIVADA
@@ -5157,7 +5155,7 @@ Don Roque · Tablas de algarrobo
 Leer los carteles
 
 `afueras.frente`
-El Tala, el kiosco de Elvira, la miel, las picadas de Don Roque. Cada uno pintó su tabla y la clavó en el mismo poste. La flecha del kiosco apuntaba un poco para el campo.
+El Tala, el kiosco de Elvira, la miel, las picadas de Don Roque. Cada uno pintó su tabla y la clavó en el mismo poste.
 
 `afueras.cartel.granja`
 > Tablas pintadas en el alambrado de la granja, sobre el camino de tierra.
@@ -5171,7 +5169,7 @@ Lechones a pedido
 Leer el cartel
 
 `afueras.granja`
-«Granja. Huevos de campo, pollos, lechones a pedido». Abajo, una lata con la tapa atada con alambre y la plata adentro. Nadie la cuidaba.
+«Granja. Huevos de campo, pollos, lechones a pedido». Abajo había una lata con la tapa atada con alambre y la plata adentro.
 
 `afueras.cartel.tablas`
 > Cartón en el caballete de las tablas, al lado del puesto de picadas.
@@ -5184,13 +5182,13 @@ Chica $ 12 · Grande $ 20
 Mirar las tablas
 
 `afueras.tablas`
-Tablas de algarrobo para la picada, con el agujero para colgarlas. Una tenía quemado a fuego «Recuerdo de El Tala». No sé quién se lleva un recuerdo de acá.
+Tablas de algarrobo para la picada, de distintos tamaños.
 
 `afueras.campanario.accion`
 Mirar el campanario
 
 `afueras.campanario`
-La puertita del campanario tenía candado. La soga de la campana bajaba por adentro; alguien le había hecho un nudo alto para que no la tocaran los chicos.
+La puertita del campanario tenía candado.
 
 `afueras.borde_pueblo`
 Hasta acá llegué. Tengo que volver a la estación.
@@ -5201,7 +5199,7 @@ Hasta acá llegué. Tengo que volver a la estación.
 
 `afueras.borde_laguna`
 > Al llegar al último alambrado lejos de la tranquera.
-El último alambrado. Por la tranquera de Los Talas se baja a la laguna.
+El último alambrado. A la laguna se baja por la tranquera de Los Talas, pero tiene candado.
 
 `laguna.llegar`
 La laguna de El Tala. De chico me parecía más grande.
@@ -5321,11 +5319,11 @@ Golpear la puerta
 
 `enfrente.puerta_dia`
 > Casas del otro lado de la ruta, de día. Contesta una mujer de adentro, con tonada, sin abrir.
-Desde adentro, una mujer: «Si es por la luz, ya pagamo', eh». No abrió.
+Golpeé y una mujer gritó de adentro: «Si es por la luz, ya pagamo', eh».
 
 `enfrente.puerta_noche`
 > De noche: nadie contesta y la luz de la ventana se apaga.
-Golpeé. Adentro se apagó la luz. Nadie preguntó quién era.
+Golpeé y adentro apagaron la luz.
 
 `enfrente.rancho_dia`
 > Los ranchos de la estancia, de día.
@@ -5375,31 +5373,31 @@ Alguien había arrancado la página del horóscopo.
 Mirar las pintadas
 
 `afueras.pintadas`
-«SERGIO 89», con aerosol, abajo de veinte capas de otros nombres. Sergio decía que se había criado por acá.
+«SERGIO 89», con aerosol, entre otras pintadas. Sergio decía que se había criado por acá.
 
 `afueras.huellas.accion`
 Mirar las huellas
 
 `afueras.huellas`
-Huellas de tractor en el barro, de hace días. Se metían al campo y salían por la otra tranquera.
+Huellas de tractor en el barro, de hace días. Seguían derecho para el pueblo.
 
 `afueras.afiche.accion`
 Mirar el afiche
 
 `afueras.afiche`
-«2007: ¡RAMÍREZ VUELVE! · Frente Vecinal del Tala · Lista 503». Faltaba un año para votar y ya empapelaban el pueblo. Alguien le había dibujado anteojos.
+«2007: ¡RAMÍREZ VUELVE! · Frente Vecinal del Tala · Lista 503». Le habían dibujado anteojos.
 
 `afueras.radio.accion`
 Escuchar la radio
 
 `afueras.radio`
-Una radio a pilas en el alféizar, clavada en AM 1580. Entre la estática hablaba un camionero, como contestándole a alguien que nadie más oía. Adentro no había luz.
+Una radio a pilas en el alféizar, clavada en AM 1580. Entre la estática se metía un camionero: «¿Y la heladera entró, o tuvieron que sacar la puerta?».
 
 `afueras.remis.accion`
 Leer el cartel del remís
 
 `afueras.remis`
-«REMISES EL TALA · 24 HS». El auto tenía el cartel en el techo y el capó todavía tibio. En la casa no había ninguna luz.
+«REMISES EL TALA · 24 HS». El auto tenía el cartel puesto en el techo y el capó tibio.
 
 `afueras.lechuza.accion`
 Mirar adentro del auto
@@ -5656,18 +5654,18 @@ Atender a la mujer que llamó
 Laura
 
 `paseo.telefono`
-Buenas noches. ¿Está Sergio? Habla Laura, de El Tala.
-Le dejé un sobre para mi mamá. ¿Se fijaría si quedó al lado del teléfono? Uno amarillo.
+Buenas noches, habla Laura, de El Tala. ¿No estará Sergio?
+Le dejé un sobre para mi mamá, uno amarillo. ¿Se fijaría si quedó al lado del teléfono?
 
 `paseo.si`
-Recién se fue. Acá está el sobre. ¿Se lo alcanzo?
+Recién se fue, pero el sobre está acá. Si quiere, se lo alcanzo yo.
 
 `paseo.no`
-Sergio ya salió y estoy solo. ¿Podrá esperar hasta mañana?
+Sergio ya se fue y no puedo dejar esto solo. ¿Podrá esperar hasta mañana?
 
 `paseo.direccion`
-Si le queda de paso, se lo agradezco. Son las fotos del cumple. Mi mamá es Elvira, la del kiosco.
-Doble en el cartel de El Tala. Es la primera ventanita con luz, a mano derecha.
+Bueno, si le queda de paso, se lo agradezco. Mi mamá es Elvira, la del kiosco. Son las fotos del cumple.
+Usted dobla en el cartel de El Tala y es la primera ventanita con luz, a mano derecha.
 
 `paseo.voy`
 Bueno, en un rato me doy una vuelta.
@@ -5685,15 +5683,15 @@ Guardé el sobre. La bici de Sergio estaba afuera, contra el vidrio.  [{bolso}] 
 Darle las fotos a Elvira
 
 `paseo.entrega`
-¿De parte de Laura? Ay, Nico, gracias, con esta lluvia…
-A ver… Mirá qué grande está mi nieto. Pará un momento. ¿Y ésta?
+¿De parte de Laura? Ay, Nico, gracias.
+Mirá qué grande está mi nieto. Acá cerró los ojos. Acá también. ¿Y ésta?
 
 `paseo.ver`
 ¿Me deja ver?
 
 `paseo.revelado`
-Quedátela. Es la de ustedes, ¿no? Mirá, se ve hasta el cartel de la nafta.
-¿Quién se habrá parado ahí enfrente a sacarles una foto?
+Es la estación de ustedes, ¿no? Se ve hasta el cartel de la nafta. Quedátela, que yo quiero las del cumpleaños.
+¿Quién la habrá sacado, de ahí enfrente?
 
 `paseo.volver`
 No sé, doña. Gracias por la foto.
@@ -5711,7 +5709,7 @@ BOLSILLOS
 Sobre amarillo al lado del fijo, para Elvira. Es de la hija.
 
 `paseo.encargo`
-Llevarle el sobre a Elvira · Kiosco Los Primos
+Llevarle el sobre a Elvira · Kiosco Elvira
 A la derecha por la banquina. Doblar en el cartel de El Tala.
 
 `paseo.foto`
@@ -5761,7 +5759,7 @@ YPN    /    Ronda de madrugada
 Había tono. Dejé el tubo en su lugar.
 
 `guia.explorar.teclas`
-[{movimiento}]  Caminar      [{tecla_usar}]  Usar      [{tecla_ronda}]  Ronda      [Esc]  Pausa
+[{movimiento}]  Caminar      [{tecla_usar}]  Usar      [{tecla_ronda}]  Pendientes      [Esc]  Pausa
 
 ## Interfaz
 
@@ -5771,7 +5769,7 @@ Había tono. Dejé el tubo en su lugar.
 Guías del turno
 
 `ajustes.guias_ayuda`
-Consejos de Sergio, atajos y ayuda para limpiar. Las acciones siguen a la vista.
+Atajos y ayuda para limpiar. Las acciones siguen a la vista.
 
 `tutorial.llevar_balde`
 Llevar a la pileta de atrás del mostrador
@@ -5783,7 +5781,7 @@ Apoyá el balde y mojá el trapeador
 Probar el trapeador
 
 `tutorial.sin_agua`
-Qué voy a mojar si ni le puse agua.
+Falta llenar el balde.
 
 `tutorial.lleno`
 Ya está lleno.
@@ -5803,7 +5801,7 @@ Ajustes
 Salir
 
 `portada.version`
-DEMO  {version}
+Versión {version}
 
 `portada.marca`
 MADRUGADA
@@ -6105,7 +6103,7 @@ Hablar
 [{tecla_ronda}]  Pendientes    [{tecla_mapa}]  Mapa
 
 `ayuda.atajo.ronda`
-[{tecla_ronda}]  Ronda
+[{tecla_ronda}]  Pendientes
 
 `ayuda.atajo.celular`
 [{tecla_celular}]  Celular
@@ -6242,6 +6240,9 @@ Fuerza  {barra}
 `ayuda.sonido.cimarrones`
 [ Perros, lejos, en el campo ]
 
+`ayuda.sonido.pasos_pasto`
+[ Pasos en el pasto ]
+
 `ayuda.sonido.pasos_lejos`
 [ Pasos en el ripio ]
 
@@ -6346,14 +6347,14 @@ CON ALGO EN LA MANO
 [{tecla_dejar}]  Dejar
 
 `pausa.controles.herramientas`
-TRAPEADOR, ESCOBA Y REJILLA
-Mantené el clic para usarlos: no se tiran.
+TRAPEADOR
+Mantené el clic para usarlo: no se tira.
 [Clic o {tecla_usar}]  Reponer un estante
 
 `pausa.controles.atajos`
 ATAJOS
 [{tecla_celular}]  Celular
-[{tecla_ronda}]  Ronda
+[{tecla_ronda}]  Pendientes
 [{tecla_bolsillos}]  Bolsillos
 [F11]  Pantalla completa
 [Esc]  Pausa
@@ -6381,7 +6382,7 @@ Cambiar teclas
 `ajustes.teclas_resumen`
 Caminar: {movimiento}
 Usar {tecla_usar}  ·  Tomar {tecla_tomar}  ·  Dejar {tecla_dejar}  ·  Inspeccionar {tecla_inspeccionar}
-Apurar {tecla_correr}  ·  Celular {tecla_celular}  ·  Ronda {tecla_ronda}
+Apurar {tecla_correr}  ·  Celular {tecla_celular}  ·  Pendientes {tecla_ronda}
 
 `ajustes.accion.usar`
 Usar o agarrar
@@ -6411,7 +6412,7 @@ Apurar el paso
 Celular
 
 `ajustes.accion.ronda`
-Ronda
+Pendientes
 
 `ajustes.acciones_pedir`
 Pulsá la tecla o el botón del mouse que querés usar. Esc cancela el cambio.
@@ -6714,7 +6715,7 @@ Mínima
 Rendimiento
 
 `ajustes.equipo.escala`
-Escala de render
+Escala de la imagen
 
 `ajustes.equipo.porcentaje`
 {valor} %
@@ -6794,7 +6795,7 @@ Pintados por código. Las caras no son de nadie y las marcas son de mentira.
 Gracias
 
 `creditos.gracias`
-A quienes juegan esta demo y nos cuentan qué sintieron. Este renglón es de ustedes.
+A quienes jugaron y nos contaron qué les pareció.
 
 `creditos.opinion_titulo`
 Tu opinión
@@ -6812,7 +6813,7 @@ Copiar
 Copiado
 
 `creditos.pausa`
-Créditos y opinión
+Créditos
 
 `creditos.volver_pausa`
 Volver a la pausa
@@ -6854,13 +6855,13 @@ Cualquier dato, a la comisaría más cercana o al 101.
 [{tecla_usar}]  Seguir
 
 `final.pie`
-MADRUGADA   /   FIN DE LA DEMO   ·   {version}
+MADRUGADA   /   FIN   ·   {version}
 
 `final.opinion_titulo`
-¿Cómo te fue en el turno?
+¿Qué te pareció?
 
 `final.opinion`
-Contanos qué sentiste. Son un par de minutos y nos ayudan a terminar el juego.
+Contanos qué sentiste. Son un par de minutos y nos sirve mucho.
 
 `final.carpeta`
 Abrir carpeta de datos

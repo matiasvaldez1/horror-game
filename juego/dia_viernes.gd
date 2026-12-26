@@ -48,7 +48,7 @@ const CAMION := "cliente"
 const CULPA := "surtidor_empapada"
 const SMS := ["mama_viernes_uno", "mama_viernes_dos", "mama_viernes_tres"]
 ## Lo que el jueves deja en datos.jue_sergio si Nico dijo «Uno de Buenos Aires.» (lo escribe dia_jueves.gd).
-const JUE_BUSCAN := "buenos_aires"
+const JUE_BUSCAN := "uno"
 ## Sergio, de espaldas a la puerta y a la tele: no se da vuelta en todo el día.
 const RUMBO_SERGIO := -.15
 ## Doña Irma viene de la punta del playón hasta la puerta del shop.
@@ -398,7 +398,16 @@ func avanzar(dt: float) -> bool:
 				_golpe2 = true
 				j.sonido.play_fx("golpe_ventanilla", j.acecho.BANDEJA + Vector3(0, .45, -.12))
 		"cubiertas":
-			if ronda and _sub == "fue" and not j.adentro and _metros(j.cosas_nico.AUTO) < 5.5:
+			# Al lado del auto y mirándolo.
+			var auto: Vector3 = j.cosas_nico.AUTO + Vector3.UP * .5
+			var cam: Camera3D = j.nico.cam
+			if (
+				ronda
+				and _sub == "fue"
+				and not j.adentro
+				and _metros(j.cosas_nico.AUTO) < 3.2
+				and (-cam.global_basis.z).angle_to(auto - cam.global_position) < deg_to_rad(32.0)
+			):
 				_sub = "visto"
 				_decir("nico", Copy.t("viernes.nico_cubiertas"), 4.5)
 				_musica(.75, 1.5)
@@ -628,7 +637,8 @@ func _seguir_camion(dt: float, ronda: bool):
 	var e = d.elenco
 	match _sub:
 		"viene":
-			if ronda and e.interlocutor() == CAMION and e.estado == "espera":
+			var cerca: bool = _metros(j.gente.posicion(CAMION)) < 7.0
+			if ronda and cerca and e.interlocutor() == CAMION and e.estado == "espera":
 				_sub = "pide"
 				_decir(CAMION, Copy.t("viernes.camionero_pide"), 3.5)
 		"carga":
@@ -842,7 +852,9 @@ func _seguir_surtidor(lapso: float):
 				return
 			if not d.datos.has("vie_camila"):
 				d.datos.vie_camila = "vista"
-			_mirada += lapso
+			# De la caja la ve, pero la frase es de cerca de la vidriera.
+			if _metros(CAMILA) < 10.5:
+				_mirada += lapso
 			if _mirada >= CAMILA_HABLA and not d.datos.get("vie_camila_hablo", false):
 				d.datos.vie_camila_hablo = j.culpa.decir(_c("viernes.camila_puerta", Copy.t("viernes.camila_puerta")))
 
@@ -1010,6 +1022,8 @@ func pista() -> String:
 		"camionero":
 			if _sub == "carga":
 				return Copy.t("martes.obj.cargando")
+			if _sub == "viene" and d.elenco.estado == "espera":
+				return Copy.t("martes.obj.atender")
 			return Copy.t("viernes.objetivo.camionero") if _sub == "pide" else Copy.t("viernes.objetivo.turno")
 		"sobre":
 			return Copy.t("viernes.objetivo.sobre")
@@ -1059,6 +1073,8 @@ func indicacion() -> String:
 		"nokio", "hilo", "casilla":
 			return Copy.t("viernes.objetivo.mensajes_detalle")
 		"cerrar":
+			if j.cosas_nico.mochila_lugar() == "hombro":
+				return pista()
 			return Copy.t("viernes.objetivo.cerrar_detalle")
 	return pista()
 

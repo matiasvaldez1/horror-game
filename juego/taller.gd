@@ -37,6 +37,23 @@ var origenes := {}
 var _origen := ""
 
 
+## La huella de un calzado, plana y con la punta hacia +Z: la planta y, separado, el taco.
+func suela(tam: Vector2) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	for parte in [[.17, Vector2(.5, .33)], [-.345, Vector2(.38, .155)]]:
+		var centro := Vector3(0, 0, parte[0] * tam.y)
+		var radio: Vector2 = parte[1] * tam
+		for i in 14:
+			var a := TAU * i / 14.0
+			var b := TAU * (i + 1) / 14.0
+			st.add_vertex(centro)
+			st.add_vertex(centro + Vector3(cos(a) * radio.x, 0, sin(a) * radio.y))
+			st.add_vertex(centro + Vector3(cos(b) * radio.x, 0, sin(b) * radio.y))
+	return st.commit()
+
+
 func material(color: String, glow: float = 0.0) -> StandardMaterial3D:
 	var key := color + "/" + str(glow)
 	if not _materials.has(key):

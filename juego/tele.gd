@@ -101,6 +101,8 @@ var _boletin := ""
 var _espera := 0.0
 var _cuenta := -1.0
 var _resuelto := false
+## La placa la puso el día con placa(): la cuenta del boletín no la cambia.
+var _fija := false
 var _empujon := false
 
 static var _sombreador: Shader
@@ -223,6 +225,7 @@ func placa(id: String):
 		push_error("Tele: no hay placa " + id)
 		return
 	_placa = id
+	_fija = id != ""
 	_pintar()
 
 
@@ -245,6 +248,7 @@ func boletin(id: String):
 	canal = 0
 	alto = false
 	_placa = ""
+	_fija = false
 	prender(true)
 	_pintar()
 
@@ -255,6 +259,7 @@ func cancelar():
 	_cuenta = -1.0
 	_empujon = false
 	_placa = ""
+	_fija = false
 	_pintar()
 
 
@@ -282,6 +287,7 @@ func reponer(_datos: Dictionary):
 	_cuenta = -1.0
 	_empujon = false
 	_placa = ""
+	_fija = false
 	canal = 0
 	alto = false
 	prendida = false
@@ -304,7 +310,7 @@ func avanzar(dt: float):
 		return
 	_cuenta += dt
 	var entra := _placa_de(_cuenta)
-	if entra != _placa and not (_resuelto and canal != 0):
+	if entra != _placa and not _fija and not (_resuelto and canal != 0):
 		_placa = entra
 		_pintar()
 	if _cuenta >= VENTANA:

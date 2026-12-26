@@ -808,6 +808,15 @@ func rotulo(b) -> String:
 	# El jueves Sergio escucha a Irma. El actor conserva el rótulo genérico de otros turnos.
 	if desvio.activo and desvio.fase == "jue_turno" and b.get_meta("id", "") == "sergio":
 		return ""
+	# El sábado el camionero espera el surtidor: lo que se le puede hacer lo dice el día.
+	if desvio.activo and desvio.fase == "sab_turno" and b.get_meta("id", "") == "cliente":
+		return ""
+	# Con Julián atrás las puertas las maneja la persecución; las trancas tienen su propia zona.
+	if persecucion.activa and edificio.puertas.has(str(b.get_meta("id", ""))):
+		return ""
+	# Con Cacho se habla sólo cuando el día o la calle le dan un tema.
+	if desvio.activo and b.get_meta("id", "") == "vec_borracho":
+		return ""
 	var r = b.get_meta("prompt")
 	return "" if r == null else str(r).strip_edges()
 

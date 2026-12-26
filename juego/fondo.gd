@@ -122,6 +122,8 @@ var _tala_tope: CollisionShape3D
 var _rastro: MultiMeshInstance3D
 var _rastro_mat: ShaderMaterial
 var _con_rastro := false
+## Cuántas patas son de la ida: la vuelta por la huella vieja se ve recién cuando toca buscarla.
+var _rastro_ida := 0
 ## La obra en curso: {area, segundos, hecho, paso (Callable), fin (Callable), tic}. Vacío si no hay.
 var _obra := {}
 ## El monte vestido con lo plantado del relieve (fondo_monte.gd). Nulo con `--sin-relieve`: queda el de antes.
@@ -234,10 +236,11 @@ func tranquera_abierta() -> bool:
 
 
 ## Las patas de Chiquito en el barro del sendero: sólo levantan con una luz de mano encima.
-func rastro(valor: bool):
+func rastro(valor: bool, vuelta := true):
 	_con_rastro = valor
 	_datos()["fondo_rastro"] = valor
 	_rastro_mat.set_shader_parameter("fuerza", 1.0 if valor else 0.0)
+	_rastro.multimesh.visible_instance_count = -1 if vuelta else _rastro_ida
 
 
 func con_rastro() -> bool:
@@ -1139,6 +1142,7 @@ void light() {
 	vuelta.append(Vector3(-6.4, 0, 41.5))
 	vuelta.append(TIERRA + Vector3(-.9, 0, -.5))
 	_pisar_tira(lugares, ida, .34, r)
+	_rastro_ida = lugares.size()
 	_pisar_tira(lugares, vuelta, -.3, r)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

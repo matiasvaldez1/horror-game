@@ -134,7 +134,7 @@ Elegí **Empezar**. Con **F1** (sólo en el proyecto, no en el EXE) la pestaña 
 
 | | ENTREGARSE | HUIR |
 |---|---|---|
-| Cómo se elige | «En el monte. Yo te llevo.» | «Estirar la mano hasta la linterna.» y tres veces «Pegar», una por pulsación. |
+| Cómo se elige | «En el monte. Yo te llevo.» | «Agarrar la linterna del piso.» y tres veces «Pegar», una por pulsación. |
 | Qué probar | La confesión con sus tachadas según cuánto enfrentó (con 0 o 1, sólo «…»). «Perdoname.» está siempre tachada. El teléfono como prueba, si lo guardó o si lo tiró. «Ayudar» no ayuda: «No la toques.» | Negar una vez antes. Entre golpe y golpe no pasa nada solo. «Arrancar» y las tres llamadas de «Mamá». |
 | Cómo termina | Dos placas, el amanecer y los SMS de la madre. El primero depende de la respuesta del viernes. | Tres llamadas en la ruta y la vibración sobre negro. |
 

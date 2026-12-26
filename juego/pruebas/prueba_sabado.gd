@@ -299,7 +299,7 @@ func arenas():
 	j.hud.aviso("")
 	s._sin_avanzar = 59.9
 	correr(.3)
-	ver(j.hud.texto.text == Copy.t("sabado.nico_despues"), "«Sabía que iba a venir.»")
+	ver(j.hud.texto.text == Copy.t("sabado.nico_despues"), "«Encontró la mochila.»")
 	j.hud.aviso("")
 	s._sin_avanzar = 59.9
 	correr(.3)

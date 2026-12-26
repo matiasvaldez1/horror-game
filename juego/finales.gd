@@ -812,7 +812,7 @@ func _huida(dt: float):
 					_mudo = 0.0
 					d.habladas += 1
 					j.sonido.cuerpo("forcejeo")
-					j.hud.rotular("amb_respiracion", j.nico.global_position + Vector3.DOWN)
+					j.hud.rotular("respiracion", j.nico.global_position + Vector3.DOWN)
 					j.nico.cam.rotation.x -= .05
 			elif _barrido <= 0.0:
 				# Después del tercero: la linterna queda alumbrando el agua. Silencio completo.

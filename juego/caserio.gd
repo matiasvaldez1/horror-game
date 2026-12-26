@@ -673,7 +673,7 @@ func _vivir(v: Ventana, dt: float, noche: float, etapa: String) -> void:
 	if v.luz:
 		v.callada = maxf(v.callada - dt, 0.0)
 		var prender := noche > .5 and not dormida and v.callada <= 0.0
-		if dormida and v.modo == "desvelo":
+		if dormida and v.modo == "desvelo" and v.callada <= 0.0:
 			prender = true
 		# Sin corriente en el pueblo no hay ventana prendida: la decide la corriente y nadie más.
 		if sin_red:
@@ -754,12 +754,17 @@ func golpear(casa: int) -> void:
 	var texto := ""
 	if veces > 2:
 		texto = Copy.t("enfrente.puerta_otra")
+	elif casa == 0:
+		texto = Copy.t("enfrente.rancho_noche")
 	elif casa >= CASAS.size():
 		texto = Copy.t("enfrente.rancho_noche") if noche else Copy.t("enfrente.rancho_dia")
 	elif noche:
-		texto = Copy.t("enfrente.puerta_noche")
+		texto = Copy.t("enfrente.rancho_noche")
 		for v in ventanas:
 			if v.sector == "enfrente_%d" % casa:
+				# Sólo si había una luz para apagar.
+				if v.luz and v.prendida:
+					texto = Copy.t("enfrente.puerta_noche")
 				v.callada = 90.0
 	else:
 		texto = Copy.t("enfrente.puerta_dia")

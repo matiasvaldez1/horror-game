@@ -47,7 +47,7 @@ const TEXTOS := {
 	"Te llame cuatro veces hoy. Empezas mañana no? Avisame como te fue. Abrigate que alla refresca de noche.",
 	"sms.p_martes": "No me atendes. Decime al menos si te fuiste por la plata o por lo de Cami. Mamá",
 	"sms.p_r_medias": "Por lo de Cami. No quiero hablar.",
-	"sms.p_r_mentira": "Por la plata. Con Cami quedamos bien.",
+	"sms.p_r_mentira": "No, ma. Quedamos bien.",
 	"sms.p_viernes": "Seguis siendo mi hijo? Mamá",
 	"sms.p_r_no_fui": "No fui yo, ma.",
 	"sms.p_r_hijo": "Soy tu hijo.",
@@ -73,10 +73,10 @@ Yo  11:05
 Cami no hagas esto. Hablemos. Voy para alla ahora
 
 Yo  14:20
-Perdoname por lo de anoche. No soy asi, vos me conoces. Estaba sacado. No va a pasar mas te lo juro por mi vieja
+Perdoname por lo de anoche. Estaba sacado, vos me conoces. No va a pasar mas te lo juro por mi vieja
 
 Cami  14:48
-Ya me lo juraste en agosto. No es solo por anoche. Me voy, Nico. Ya está.
+Ya me lo juraste en agosto. No es solo por anoche, Nico.
 
 Lunes 30/10
 
@@ -92,18 +92,18 @@ Ahora no. Y cuando
 Viernes 3/11
 
 Cami  13:10
-Nico: no me escribas más al trabajo ni vayas a lo de mi mamá. Julián te vio en la esquina. Si seguís hago la denuncia. Te lo digo en serio.
+Nico: no me escribas más al trabajo ni vayas a lo de mi mamá. Julián te vio en la esquina. Si seguís, hago la denuncia.
 
 Yo  13:12
-Denunciame. A ver que les decis. Que te quise demasiado
+Por estar parado en una esquina me vas a denunciar. Dale, anda
 
 Lunes 6/11
 
 Yo  23:48
-Si no es conmigo no es con nadie. Pensalo
+Se a que hora salis y se por donde volves
 
 Yo  23:55
-Se a que hora salis y se por donde volves
+Lo de la denuncia pensalo bien
 
 Martes 7/11
 
@@ -113,10 +113,10 @@ Guardé todos los mensajes. Mi hermano ya los vio. No me escribas más.
 Miércoles 8/11
 
 Yo  21:14
-Tenes razon en todo. No te jodo mas. Veni a buscar la caja el jueves a las 8 y listo. Veni sola, que con tu hermano va a ser para quilombo
+Tenes razon en todo. No te jodo mas. Veni mañana a las 8 a buscar la caja y listo. Veni sola, que con tu hermano va a ser para quilombo
 
 Cami  21:40
-Paso el jueves a las 8. Es un minuto, Nico. Me bajás la caja a la puerta y me voy.
+Paso mañana a las 8. Es un minuto, Nico. Me bajás la caja a la puerta y me voy.
 
 Jueves 9/11
 
@@ -124,7 +124,7 @@ Cami  19:52
 Estoy abajo.
 
 Cami  19:55
-Nico, estoy abajo. Bajame la caja.
+Nico, ¿bajás con la caja?
 
 Cami  19:58
 No me hagas subir."""
@@ -136,7 +136,7 @@ No. No voy a subir.
 
 [el portero eléctrico]
 
-Me dijiste que ibas a estar bien.
+Me dijiste que la bajabas.
 
 [lluvia]
 

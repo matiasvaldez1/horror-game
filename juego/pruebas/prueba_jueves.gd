@@ -84,6 +84,21 @@ func poner(pos: Vector3):
 	j.adentro = j.interior(pos)
 
 
+## La linterna prendida en la mano, apuntando a una huella del sendero a dos pasos.
+func alumbrar_pisada():
+	var pie: Vector3 = j.acecho._pisadas_puntos[8]
+	poner(pie + Vector3(0, .02, 2.2))
+	j.objetos.agarrar(j.linterna.cuerpo)
+	if not j.linterna.prendida():
+		j.linterna.usar(j.linterna.cuerpo)
+	var hacia: Vector3 = pie - j.nico.cam.global_position
+	j.nico.rotation.y = atan2(-hacia.x, -hacia.z)
+	j.nico.cam.rotation = Vector3(atan2(hacia.y, Vector2(hacia.x, hacia.z).length()), 0, 0)
+	# Lo que se lleva en la mano lo mueve la física, que acá no corre: el foco sale por el eje del cuerpo.
+	var eje := Basis(Quaternion(Vector3.UP, hacia.normalized()))
+	j.linterna.cuerpo.global_transform = Transform3D(eje, j.nico.cam.global_position)
+
+
 ## Atiende el Nokio con la tecla del celular y devuelve la línea que se oye.
 func atender() -> String:
 	tecla(KEY_C)
@@ -361,7 +376,7 @@ func pilar_antes():
 	ir_a("jue_corte", "pilas")
 	usar("pilar_llave")
 	ver(j.corriente.estado == "red" and d.datos.jue_generador == "sin" and d.datos.jue_pilar, "subió la llave primero")
-	ver(dijo("generador.pilar.cuchilla"), "«No salta sola»")
+	ver(dijo("generador.pilar.cuchilla"), "«La llave del pilar estaba baja.»")
 	pasar(7)
 	ver(d.fase == "jue_noticia", "la noticia entra igual")
 	ver(d._dia.cierre()[0] == "cierre.jueves_pilar_antes", "y el cierre no dice que arrancó el generador")
@@ -513,8 +528,13 @@ func mochila():
 	)
 	# El sendero: las pisadas que no son suyas.
 	poner(Vector3(2, 0, 18))
+	if j.linterna.prendida():
+		j.linterna.usar(j.linterna.cuerpo)
 	pasar(.3)
-	ver(dijo("jueves.nico_pisadas") and d.datos.jue_pisadas, "«Zapatillas. No son mías.»")
+	ver(not dijo("jueves.nico_pisadas"), "a oscuras no ve las huellas")
+	alumbrar_pisada()
+	pasar(.3)
+	ver(dijo("jueves.nico_pisadas") and d.datos.jue_pisadas, "«Huellas de zapatilla. No son mías.»")
 	ver(j.celular.senal() == 0, "en el fondo no hay señal")
 	ver(
 		zona("tajamar_agua").collision_layer == 0 or not Tajamar.en_borde(j.nico.position),
@@ -644,7 +664,7 @@ func cierre():
 	)
 	ver(
 		dijo("generador.pilar.cuchilla") and not j.acecho.rastro("pilar"),
-		"«La llave del pilar es de cuchilla. No salta sola.»"
+		"«La llave del pilar estaba baja.»"
 	)
 	ver(d._dia.pista() == Copy.t("jueves.objetivo.auto"), "ahora sí, el auto")
 	usar("auto_nico")

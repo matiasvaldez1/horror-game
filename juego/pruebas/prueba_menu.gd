@@ -399,7 +399,7 @@ func revisar_presentacion():
 ## Las respuestas tachadas y la elección del final, con las teclas y el mouse de quien juega.
 func revisar_dialogo():
 	var ui = j.ui
-	var respuestas := ["La maté yo.", "No la dejé irse.", "Perdoname.", "…"]
+	var respuestas := ["La maté yo.", "No la dejé ir.", "Perdoname.", "…"]
 	aceptadas.clear()
 	ui.dialogo("Julián", "¿Qué le hiciste?", respuestas, "", false, [0, 2])
 	tecla(KEY_E)

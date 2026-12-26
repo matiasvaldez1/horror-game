@@ -404,7 +404,10 @@ func usar(a: CollisionObject3D) -> bool:
 			_decir(dice[1] if j.interior(j.nico.position) else dice[2])
 		"ut_casa":
 			j.sonido.play_fx("nudillos", pos)
-			_decir(dice[mini(vez, 3)])
+			# Cada puerta lleva su cuenta.
+			var casa := id + str(a.get_instance_id())
+			_usos[casa] = veces(casa) + 1
+			_decir(dice[mini(veces(casa), 3)])
 		"ut_capilla", "ut_almacen":
 			j.sonido.play_fx("nudillos" if id == "ut_capilla" else "chapa", pos)
 			_decir(dice[1])

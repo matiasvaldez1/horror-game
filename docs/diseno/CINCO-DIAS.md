@@ -234,7 +234,7 @@ Recomendación: **no cambiar de mes**. La niebla da el mismo servicio (poca visi
 | Dom 12/11, mediodía | Delia llama a Sergio. | — |
 | Dom 12/11, tarde | Nico vuelve a llamar a la madre desde el kiosco: Sergio lo espera el lunes. A las 18:15 ella le manda un SMS que él no ve (teléfono apagado). | Delia. |
 | Lun 13/11, tarde | Nico pasa por la estación. «Empezás mañana.» | Sergio. |
-| Lun 13/11, 22:15 | Julián llama a Delia: que no lo ubica a Nico. Ella: «Está en Córdoba, trabajando en una estación de servicio. Más no te puedo decir, querido». Julián se acuerda del pueblo del tajamar, «pasando Río Cuarto, por la 8», pero no del nombre. | Julián. A Delia le queda dando vueltas: por eso el martes pregunta «¿por la plata o por lo de Cami?» y recién el miércoles lo cuenta. |
+| Lun 13/11, 22:15 | Julián llama a Delia: que no lo ubica a Nico. Ella: «Está en Córdoba, trabajando en una estación de servicio. Más no te puedo decir, querido». Julián se acuerda del pueblo del tajamar, «pasando Río Cuarto, por la 8», pero no del nombre. | Julián. A Delia le queda dando vueltas: por eso el martes pregunta «¿Te peleaste con Cami?» y recién el miércoles lo cuenta. |
 | Mar 14/11, desde las 20:00 | Julián llama desde un locutorio de Wilde a todas las estaciones de la 8 al oeste de Río Cuarto y escucha quién atiende. | — |
 | Mar 14/11, 22:50 | Atiende Nico: «YPN, buenas noches… ¿Hola?». Julián corta. | **Primer susto real.** |
 | Mié 15/11, 05:00 | Julián sale para Córdoba. Llega a las 15:30. | — |
@@ -437,7 +437,7 @@ Julian anduvo preguntando por vos, que bueno que tengas amigos asi. Le dije que 
 Que le dijiste exactamente?
 
 `sms.mama_miercoles_r_nadie`
-Ma no le digas a nadie donde estoy. A nadie.
+Ma no le digas a nadie donde estoy.
 
 `sms.mama_miercoles_que`
 > 18:20, si preguntó.
@@ -499,7 +499,7 @@ Ja. Tomá, tomá. Lavado está, lo que no sé es desde cuándo.
 
 `miercoles.sergio_resp_nada`
 > A los 12 s sin elegir. EVADE.
-Era un chiste, che. Qué cara.
+Bueno, otro día me contás.
 ```
 
 ### 19:40 · El perro (`mie_perro`) · la misión
@@ -594,7 +594,7 @@ Sergio y doña Irma bajo la marquesina.
 
 ```text
 `miercoles.irma_vuelve`
-¡Ahí está! Vení para acá, bandido. Mirá cómo estás, embarrado hasta el codo.
+¡Ahí está! Vení para acá, bandido.
 
 `miercoles.irma_nunca`
 > La frase del dueño, sin contradecirse: nunca entra; desde hace una semana, llora en la puerta.
@@ -602,7 +602,7 @@ Qué raro. Si este nunca se mete ahí.
 Desde la semana pasada se me para en la tranquera y llora.
 
 `miercoles.sergio_blanco`
-Estás blanco, pibe. ¿Qué viste?
+¿Qué te pasó, pibe? Estás blanco.
 
 `miercoles.sergio_op_alguien`
 Había alguien.
@@ -618,7 +618,7 @@ Igual, de noche ahí no te metás.
 Dejá el pucho, entonces.
 ```
 
-Sergio se va a las 21:15 (`miercoles.sergio_se_va`: «Mañana a las seis. La linterna dejala en el cajón.»).
+Sergio se va a las 21:15 (`miercoles.sergio_se_va`: «Mañana a las seis. La linterna dejala en el mostrador.»).
 
 **Contra las trabas, la misión entera:** a los 360 s sin llegar al claro, Chiquito aparece en el sendero, ladra, vuelve hacia el claro y espera (lo guía). A los 600 s vuelve solo a la estación con las patas embarradas; se pierden la figura y los pasos, **no** la línea de doña Irma («nunca se mete ahí») ni el cierre del día. El que no llegó al paredón lo ve igual el jueves a la noche o el sábado.
 
@@ -638,7 +638,7 @@ No es de acá. Yo los conozco a todos los que duermen en auto.
 
 `miercoles.nico_colilla`
 > Al mirar la banquina.
-Una colilla. Todavía tibia.
+Dejó una colilla.
 ```
 
 ### 22:40 · La clienta del baño (`mie_noche`, paso `clienta`) · susto de culpa
@@ -664,7 +664,7 @@ Está con llave. Ahora te abro.
 
 `miercoles.nico_llave`
 > Las dos opciones terminan igual: Nico se da vuelta hacia el gancho y, cuando vuelve a mirar, ella ya dobló la esquina. Con la primera, se queda con la llave en la mano; con la segunda, la llave sigue colgada.
-Ni la llave esperó.
+No esperó la llave.
 
 `miercoles.nico_minuto`
 > A los 60 s. El empujón es de él.
@@ -672,11 +672,11 @@ Le di un minuto.
 
 `miercoles.nico_no_entro`
 > Frente a la puerta del baño, cerrada con llave. Adentro, al abrir: luz apagada, piso seco, nadie.
-No pudo entrar.
+Está con llave. No pudo entrar.
 
 `miercoles.nico_nada_trapear`
 > Si vuelve con el trapo.
-No hay nada que trapear.
+El piso está seco.
 ```
 
 Secuencia: ella dobla la esquina del edificio. Pisadas mojadas en el piso del pasillo (no llovió hoy), que llegan hasta la puerta del baño. A los 60 s, `miercoles.nico_minuto`. La puerta del baño está **con llave**; la llave está en la mano de Nico o en el gancho, donde estuvo toda la noche. Abre: la luz apagada, el piso seco, nadie. Afuera, la ruta vacía hasta donde da la vista. Si vuelve a mirar el pasillo, no hay pisadas.
@@ -690,7 +690,7 @@ Lista de cierre. Nico saca la mochila del armario y va al auto. **El baúl está
 ```text
 `miercoles.nico_escarbo`
 > Al acercarse.
-El perro escarbó.
+El perro escarbó en el claro.
 
 `miercoles.baul_pala`
 > Al apuntar al baúl. Adentro: una pala con barro seco, una frazada, una soga.
@@ -721,7 +721,7 @@ Dejar la pala
 Tapar
 
 `miercoles.nico_flash`
-Eso fue un flash.
+Me sacaron una foto.
 ```
 
 ```text
@@ -736,7 +736,7 @@ Chiquito volvió solo, con las patas llenas de barro.
 
 `cierre.miercoles_pasos`
 > Si llegó al claro. No dice «alguien»: ya sabe quién lo busca.
-Atrás mío había pasos. El perro los oyó antes que yo.
+En el monte había pasos atrás mío. El perro los oyó antes que yo.
 
 `cierre.miercoles_tapo`
 Volví con la pala. Diez minutos. Me sacaron una foto.
@@ -776,7 +776,7 @@ Vos me dijiste que habian quedado bien. Cuando hablaste con ella?
 
 `sms.mama_jueves_dos`
 > 18:06. Para todos (después del anterior, si lo hubo). Lo cubre sin saber qué cubre: por esto la policía no tiene el pueblo hasta el sábado.
-Les dije que estas en Cordoba. El pueblo no se lo dije, como me pediste. Hice bien?
+Les dije que estas en Cordoba. El pueblo no se lo dije. Hice bien?
 
 `sms.mama_jueves_r_cortamos`
 > Verdad.
@@ -788,7 +788,7 @@ Hace mucho que no la veo.
 
 `sms.mama_jueves_cortamos`
 > 18:15
-Eso les dije. La madre esta desesperada, pobre mujer. Si sabes algo llamalos, Nico.
+Eso pense. La madre esta muy mal, pobre mujer. Si sabes algo llamalos, Nico.
 
 `sms.mama_jueves_no_la_veo`
 > 18:15
@@ -948,7 +948,6 @@ Vestía campera de jean y llevaba una mochila bordó.
 > Norma, la madre, en la puerta de su casa, grabada hoy. Detrás de ella, en el pasillo, un portarretrato: dos hermanos, ella y un muchacho de campera azul. Julián no está en la nota: está en la foto.
 Mi hija no se va sin avisar. Mi hija avisa hasta cuando llega tarde del trabajo.
 Mi hijo la salió a buscar.
-Alguien sabe dónde está.
 
 `jueves.tele_cierre`
 Cualquier dato, a la comisaría de Wilde.
@@ -973,7 +972,7 @@ A las 22:20, para todos:
 ```text
 `sms.mama_jueves_foto`
 > 16/11 22:20. La madre es de El Tala: reconoce el paredón.
-No puedo dormir. En la tele pasaron la foto de Camila. Esa foto es en el tajamar, no? Se la sacaste vos.
+No puedo dormir. En la tele pasaron la foto de Camila. Esa foto es en el tajamar, no?
 
 `sms.mama_jueves_foto_r_si`
 Si. En enero.
@@ -1021,7 +1020,7 @@ En el borde del paredón, con el teléfono en la mano, dos prompts:
 ```text
 `jueves.nico_pisadas`
 > No dice de quién son: no finge no saber.
-Zapatillas. No son mías.
+Huellas de zapatilla. No son mías.
 
 `jueves.nico_paredon`
 > Sólo si escuchó la noticia.
@@ -1054,7 +1053,7 @@ La lista de cierre suma un renglón escrito por Sergio: «apagar el generador».
 
 ```text
 `jueves.nico_pilar`
-La llave del pilar es de cuchilla. No salta sola.
+La llave del pilar estaba baja.
 
 `jueves.prompt_pilar`
 Subir la llave
@@ -1081,7 +1080,7 @@ En la tele había una foto. No subí el volumen.
 El teléfono de ella sigue en la mochila. Lo tuve en la mano, en el paredón. No lo tiré.
 
 `cierre.jueves_tiro`
-Tiré el teléfono de ella al tajamar. Hizo menos ruido del que pensaba.
+Tiré el teléfono de ella al tajamar.
 
 `cierre.jueves_sin_mirar`
 > La alarma es real: lo puede afirmar.
@@ -1129,7 +1128,7 @@ Por nada. Por saber.
 
 `viernes.sergio_buscan`
 > Sólo si el jueves Nico dijo «Uno de Buenos Aires».
-Uno de Buenos Aires, me dijiste. El que te anda buscando.
+Uno de Buenos Aires, me dijiste.
 …¿Y la chica del verano?
 
 `viernes.nico_calla`
@@ -1199,7 +1198,7 @@ Dice que anda buscando un campito.
 
 `viernes.irma_tele`
 Y esa chica del noticiero… ¿Te acordás de la que trajiste el verano pasado?
-Igualita. Y atrás se veía el paredón del tajamar, ¿o no?
+Igualita.
 
 `viernes.irma_op_es_ella`
 > TACHADA si el jueves no escuchó la noticia. La regla de las tachadas ya la enseñó «Fui yo.», a las 18:20, a todos.
@@ -1278,7 +1277,7 @@ Un siseo largo afuera. En el monitor, **Cámara 2 (el costado del depósito)**: 
 
 ```text
 `viernes.nico_cubiertas`
-Las cuatro. Un tajo en el costado de cada una.
+Me tajearon las cubiertas.
 ```
 
 ### 22:30 · El volante (`vie_fotos`, paso `volante`) · susto real
@@ -1351,7 +1350,7 @@ Atrás
 Mensajes borrados.
 ```
 
-- **Abrir. ENFRENTA** (`"abrio"`), pero **recién cuenta al pasar el SMS del 6/11 («Si no es conmigo no es con nadie»)**. Salir antes (hay que mantener «Atrás») deja `"cerrados"`: asomarse no es leer. Después de ese mensaje se puede salir y vale igual. El cierre sólo dice que terminó si vio completo el último SMS del 9/11 a las 19:58.
+- **Abrir. ENFRENTA** (`"abrio"`), pero **recién cuenta al pasar el SMS del 6/11 («Se a que hora salis y se por donde volves»)**. Salir antes (hay que mantener «Atrás») deja `"cerrados"`: asomarse no es leer. Después de ese mensaje se puede salir y vale igual. El cierre sólo dice que terminó si vio completo el último SMS del 9/11 a las 19:58.
 - **Borrar todos. EVADE** (`"borro"`). El teléfono pregunta si está seguro. El mensaje de voz queda en la casilla: nadie lo va a escuchar.
 - **Atrás**, o 120 s sin tocar nada. **EVADE** (`"cerrados"`), y a conciencia: el menú estaba abierto delante de él.
 
@@ -1377,15 +1376,15 @@ Yo  11:31
 Atendeme
 
 Yo  14:20
-Perdoname por lo de anoche. No soy asi, vos me conoces. Estaba sacado. No va a pasar mas te lo juro por mi vieja
+Perdoname por lo de anoche. Estaba sacado, vos me conoces. No va a pasar mas te lo juro por mi vieja
 
 Cami  14:48
-Ya me lo juraste en agosto. No es solo por anoche. Me voy, Nico. Ya está.
+Ya me lo juraste en agosto. No es solo por anoche, Nico.
 
 Domingo 29/10
 
 Yo  02:13
-No puedo dormir. La casa tiene tu olor. Decime que tengo que hacer y lo hago
+Estas despierta? No puedo dormir. Decime que tengo que hacer y lo hago
 
 Yo  02:40
 Te amo
@@ -1421,21 +1420,21 @@ Perdon. Perdon. No quise decir eso
 Viernes 3/11
 
 Cami  13:10
-Nico: no me escribas más al trabajo ni vayas a lo de mi mamá. Julián te vio en la esquina. Si seguís hago la denuncia. Te lo digo en serio.
+Nico: no me escribas más al trabajo ni vayas a lo de mi mamá. Julián te vio en la esquina. Si seguís, hago la denuncia.
 
 Yo  13:12
-Denunciame. A ver que les decis. Que te quise demasiado
+Por estar parado en una esquina me vas a denunciar. Dale, anda
 
 Yo  13:30
-Nadie te va a aguantar como te aguante yo
+Dos años te aguante yo. A ver quien te aguanta ahora
 
 Lunes 6/11
 
 Yo  23:48
-Si no es conmigo no es con nadie. Pensalo
+Se a que hora salis y se por donde volves
 
 Yo  23:55
-Se a que hora salis y se por donde volves
+Lo de la denuncia pensalo bien
 
 Martes 7/11
 
@@ -1445,13 +1444,13 @@ Guardé todos los mensajes. Mi hermano ya los vio. No me escribas más.
 Miércoles 8/11
 
 Yo  21:14
-Tenes razon en todo. No te jodo mas. Veni a buscar la caja el jueves a las 8 y listo. Veni sola, que con tu hermano va a ser para quilombo
+Tenes razon en todo. No te jodo mas. Veni mañana a las 8 a buscar la caja y listo. Veni sola, que con tu hermano va a ser para quilombo
 
 Cami  21:40
-Paso el jueves a las 8. Es un minuto, Nico. Me bajás la caja a la puerta y me voy.
+Paso mañana a las 8. Es un minuto, Nico. Me bajás la caja a la puerta y me voy.
 
 Yo  21:41
-Dale. Un minuto
+Dale. Te la bajo
 
 Jueves 9/11
 
@@ -1459,7 +1458,7 @@ Cami  19:52
 Estoy abajo.
 
 Cami  19:55
-Nico, estoy abajo. Bajame la caja.
+Nico, ¿bajás con la caja?
 
 Cami  19:58
 No me hagas subir.
@@ -1485,7 +1484,7 @@ No. No voy a subir.
 
 [el portero eléctrico]
 
-Me dijiste que ibas a estar bien.
+Me dijiste que la bajabas.
 
 [lluvia]
 
@@ -1528,7 +1527,7 @@ Me dejaron un sobre en la bandeja. No lo abrí. Me tajearon las cuatro gomas. Pe
 Leí hasta el último mensaje.
 
 `cierre.viernes_borro`
-Borré los mensajes. Veintisiete. El teléfono me preguntó si estaba seguro.
+Borré los mensajes. Eran veintisiete.
 
 `cierre.viernes_cerrados`
 Los mensajes siguen ahí. Sin abrir.
@@ -1549,8 +1548,6 @@ No le contesté a mi vieja.
 
 `cierre.viernes_fin`
 Mañana le golpeo a Tito por las gomas.
-
-Mañana es sábado.
 ```
 
 ## 10. Sábado 18 · el clímax
@@ -1632,7 +1629,7 @@ Suena el fijo en el shop a oscuras. Es la primera vez que Julián habla. Llama d
 > Julián. Porteño. Habla bajo, se le corta la voz. No amenaza.
 Nico.
 Soy Julián.
-Estoy enfrente. Te veo la linterna.
+Estoy enfrente.
 
 `sabado.fijo_julian_dos`
 No cortes. No vine a hacerte nada.
@@ -1649,7 +1646,7 @@ Andate, Julián.
 …
 
 `sabado.fijo_resp_no_se`
-No me mientas. Por favor. No me mientas.
+No me mientas. Por favor.
 
 `sabado.fijo_resp_andate`
 No me voy a ir.
@@ -1703,10 +1700,10 @@ Nico. Abrime.
 Quiero hablar. Nada más.
 
 `julian.a_kilometros`
-Manejé setecientos kilómetros. Hablemos.
+Manejé setecientos kilómetros.
 
 `julian.a_vieja`
-Mi vieja no duerme desde el jueves.
+Mi vieja no duerme desde el otro jueves.
 
 `julian.a_conmigo`
 > Ya no espera: desde ayer sabe lo de la sangre. Pide la mentira. Es lo que hace insoportable todo lo demás.
@@ -1715,8 +1712,8 @@ Mentime. Decime eso y me voy.
 
 `julian.a_luz`
 > El motivo del jueves.
-El jueves te corté la luz para ver si salía ella.
-Saliste vos solo.
+El jueves te corté la luz.
+Pensé que iba a salir ella.
 
 `julian.a_solo`
 > Sólo cuando habló junto a la ventanilla el miércoles.
@@ -1744,10 +1741,10 @@ La billetera. Las llaves de casa.
 
 `julian.b_telefono`
 > Sólo si el celular está adentro (guardado o sin mirar).
-Y el teléfono. Tenés el teléfono.
+Y el teléfono.
 
 `julian.b_mochila_tres`
-¿Qué hace acá? ¡¿Qué hace acá, Nico?!
+¿Qué hace acá, Nico?
 
 `julian.b_donde`
 > Texto del dueño. Gritado. Lo alcanza en la tranquerita.
@@ -1755,10 +1752,10 @@ Y el teléfono. Tenés el teléfono.
 
 `julian.c_monte`
 > Arena C. Gritos sueltos, uno cada quince o veinte segundos, nunca dos seguidos.
-¡Dos días caminé este monte! ¡Dos días!
+¡Dos días caminé este monte!
 
 `julian.c_aviso`
-¡Ella me avisó que iba a tu casa! ¡Me avisó!
+¡Ella me avisó que iba a tu casa!
 
 `julian.c_acompanar`
 ¡Yo le dije que la acompañaba!
@@ -1769,7 +1766,7 @@ Y el teléfono. Tenés el teléfono.
 
 `julian.c_comisaria`
 > Por qué no fue a la policía.
-¡En la comisaría me dijeron que esperara! ¡Esperé una semana!
+¡En la comisaría me dijeron que esperara! ¡Esperé cinco días!
 
 `julian.c_gomas`
 > Por qué las gomas y las fotos.
@@ -1777,10 +1774,10 @@ Y el teléfono. Tenés el teléfono.
 
 `julian.c_pala`
 > Sólo si el miércoles tapó.
-¡Te vi salir de acá con una pala! ¡Con una pala, hijo de puta!
+¡Te vi salir con una pala, hijo de puta!
 
 `julian.c_juro`
-¡No te voy a hacer nada! ¡Decime dónde y me voy! ¡Te lo juro!
+¡No te voy a hacer nada! ¡Decime dónde y me voy!
 
 `julian.c_anios`
 > Más bajo. En presente.
@@ -1802,14 +1799,14 @@ Pensamientos de Nico, sólo como empujón (a los 60 s sin avanzar dentro de una 
 La llave. En el gancho.
 
 `sabado.nico_luz_puerta`
-Tiene la linterna pegada a la puerta. Esperá.
+Está alumbrando la puerta. Mejor espero.
 
 `sabado.nico_tranquera`
 La tranquerita.
 
 `sabado.nico_despues`
 > Único pensamiento después de la revelación. No se repite.
-Sabía que iba a venir.
+Encontró la mochila.
 ```
 
 ### La captura (`sab_tajamar`, paso `captura`; la elección, en `sab_final`)
@@ -1842,16 +1839,16 @@ No sé de qué me hablás.
 
 `sabado.op_huir`
 > Es una acción, no una frase. NUNCA TACHADA: esa mano siempre está.
-Estirar la mano hasta la linterna.
+Agarrar la linterna del piso.
 
 `sabado.julian_negar`
 Mirame.
-Mirame a la cara y decímelo de nuevo.
 Tenías la mochila en tu armario.
 
 `sabado.julian_telefono_agua`
 > Después de negar, sólo si el jueves lo tiró. Al sacudirlo, el haz de la linterna caída barre el pie del paredón y lo alumbra, en dos palmos de agua. Julián lo levanta, chorreando.
-…Ese es el teléfono de Cami.
+El teléfono de Cami.
+Lo tiraste al agua.
 Lo tiraste al agua.
 
 `sabado.julian_espera`
@@ -1862,7 +1859,7 @@ Decímelo.
 No me voy a ir, Nico.
 
 `sabado.julian_espera_tres`
-Tengo toda la noche.
+Por favor.
 ```
 
 Después de negar, la pregunta vuelve con esa opción tachada. **Siempre hay dos caminos reales**, con cualquier puntaje (sección 13). **Gracia de dos segundos** antes de aceptar entrada y **ninguna opción apuntada de entrada**: hay que elegir con número o con clic, para que quien venía apretando la tecla de usar no elija sin leer. **Es la única espera sin tope de la campaña**: el juego no elige por nadie, pero tampoco queda mudo (Julián habla cada 40 s).
@@ -1885,11 +1882,11 @@ No.
 
 `final.e_op_mate`
 > TACHADA si `enfrenta()` es menor que 4. Nombrarlo entero es lo que cuesta.
-La maté yo. El jueves. En mi casa.
+La maté yo. El jueves nueve. En mi casa.
 
 `final.e_op_irse`
 > TACHADA si `enfrenta()` es menor que 2.
-No la dejé irse.
+No la dejé ir.
 
 `final.e_op_perdon`
 > SIEMPRE TACHADA. Ningún puntaje la habilita. No hay redención y la interfaz lo dice.
@@ -1914,17 +1911,17 @@ Ni eso.
 
 `final.e_telefono`
 > Opción extra, sólo si el celular de ella está en la mochila y Nico lo miró (`guardo`). Lo usa como prueba.
-El teléfono de ella está en la mochila. Está todo ahí. Lo que le escribí.
+En el teléfono de ella está todo. Lo que le escribí.
 
 `final.e_telefono_agua`
 > Opción extra, sólo si lo tiró y Julián todavía no lo encontró (no hubo «negar»). Decir dónde está es entregar la prueba.
 El teléfono está ahí abajo. Lo tiré yo.
 
 `final.e_julian_telefono`
-Ya sé lo que le escribiste. Me los mostró ella.
+Los mensajes ya los leí. Me los mostró ella.
 
 `final.e_caminar`
-Levantate.
+Caminá adelante.
 Caminá adelante.
 ```
 
@@ -1963,7 +1960,7 @@ Esa tarde, la madre de Nicolás le dio a la policía el nombre del pueblo. Sergi
 
 `final.e_tarjeta_domingo`
 > Domingo 19/11 · 07:40
-La sacaron a las siete y cuarenta de la mañana. La reconoció el hermano.
+La sacaron del monte. La reconoció el hermano.
 ```
 
 **Plano final** (`plano_final`, plano nuevo `entrega`): amanece. Desde el asiento de atrás del móvil, estacionado en el playón. Volvió la luz: los tubos de la marquesina prendidos de día. Doña Irma en su puerta, con Chiquito de la soga. Sergio de espaldas, hablando con Gómez. Nadie mira al auto. En el bolsillo de la campera vibra el Nokio. Nico tiene las manos esposadas atrás: el teléfono aparece en pantalla, abierto en el mensaje, **con la tecla de responder vacía**.
@@ -1979,7 +1976,7 @@ Estoy en la terminal de Rio Cuarto. Te vi en la tele del bar. Me preguntaron si 
 
 `final.e_sms_callo`
 > Si el viernes no contestó.
-Estoy en la terminal de Rio Cuarto. En el bar esta la tele prendida. Dicen tu nombre. No me contestaste y ahora entiendo por que. Mamá
+Estoy en la terminal de Rio Cuarto. En el bar esta la tele prendida. Dicen tu nombre. Mamá
 
 `final.e_sms_dos`
 > 07:53. Para todos. Último texto de la campaña dentro de la ficción.
@@ -2008,7 +2005,7 @@ Los mensajes los contó Julián de memoria. La defensa dijo que no había consta
 El mensaje de voz lo escuchó primero un perito. Nicolás no lo había escuchado nunca.
 
 `final.e_epilogo_ley`
-En 2012 la ley argentina incorporó como agravante matar a una mujer por violencia de género. En 2006 no tenía nombre.
+En 2012 la ley argentina incorporó como agravante matar a una mujer por violencia de género.
 
 `final.e_nombre`
 Se entregó.
@@ -2061,7 +2058,7 @@ Las tarjetas dicen víctimas y ausencia. **Ninguna cuenta un plan que salió bie
 
 ```text
 `final.h_tarjeta_julian`
-A Julián Iriarte lo encontraron el lunes 20 de noviembre en el tajamar de El Tala. Tenía 28 años.
+A Julián Iriarte lo encontraron el domingo 19 de noviembre en el tajamar de El Tala. Tenía 28 años.
 
 `final.h_tarjeta_madre`
 La madre de Nicolás llegó a Río Cuarto el domingo a las siete. No la fue a buscar nadie.
@@ -2082,7 +2079,7 @@ A Camila Iriarte la siguen buscando.
 Se fue.
 
 `final.h_frase`
-Camila no apareció.
+No dijo dónde estaba Camila.
 ```
 
 ### Variantes por el celular de Camila
@@ -2162,7 +2159,7 @@ Generador: canilla, cebador, tirar.
 ~~El teléfono~~
 
 `libreta.viernes`
-Gomas: lunes.
+Gomas: Tito.
 ~~Decirle a mi vieja~~
 
 `libreta.sabado`
@@ -2177,7 +2174,7 @@ Invisibles. No miden ser bueno: miden si Nico mira lo que hizo o lo tapa. Se der
 
 | # | Día | Decisión | Clave | ENFRENTA (+1) | EVADE (0) | Si no hace nada |
 |---|---|---|---|---|---|---|
-| 1 | Mar | La madre pregunta si fue por la plata o por Cami | `madre` | `medias`: «Por lo de Cami. No quiero hablar.» | `mentira` («quedamos bien») o `ignoro` (cortar) | `ignoro` |
+| 1 | Mar | La madre pregunta si se peleó con Cami | `madre` | `medias`: «Sí, me vine por eso. Después te cuento.» | `mentira` («quedamos bien») o `ignoro` (cortar) | `ignoro` |
 | 2 | Mié | Sergio: «¿de qué te escapás?» | `sergio` | `mujer`: «De una mujer.» | `plata`, `chiste` | `nada` (12 s) |
 | 3 | Mié | La pala, de noche | `tapar` | `miro`: mirar la pala y cerrar el baúl (o agarrarla y dejarla) | `volvio`: volver a tapar | `no_miro` (240 s o subir al auto) |
 | 4 | Jue | La noticia en la tele | `noticia` | `escucho`: subir el volumen | `cambio`: cambiar de canal | `mudo` (40 s con la placa adelante) |
@@ -2193,7 +2190,7 @@ No puntúan, pero quedan guardadas y cambian texto: las respuestas a la madre de
 | `enfrenta()` | En el tajamar | Al entregarse, «¿Qué le hiciste?» | Sentido |
 |---|---|---|---|
 | 0 o 1 | Las dos abiertas. | Sólo «…». Dijo el lugar y camina sin una palabra. | El que no miró nada en cinco días puede señalar, no puede nombrar. |
-| 2 o 3 | Las dos abiertas. | Se abre «No la dejé irse.» | Lo dice de costado. |
+| 2 o 3 | Las dos abiertas. | Se abre «No la dejé ir.» | Lo dice de costado. |
 | 4, 5 o 6 | Las dos abiertas. | Se abre «La maté yo.» | Lo dice entero. |
 | cualquiera | — | «Perdoname.», siempre tachada. | No hay redención. |
 
@@ -2201,7 +2198,7 @@ No puntúan, pero quedan guardadas y cambian texto: las respuestas a la madre de
 - **Por qué ENTREGARSE no se tacha nunca:** con una sola salida no hay decisión, hay un pasillo. El dueño pidió que la decisión la ejecute el jugador: tiene que existir en las 64 combinaciones.
 - **La decisión la ejecuta el jugador**: una frase para entregarse; tres pulsaciones para huir.
 - **El quieto:** sin entrada, Julián repite cada 40 s y no hay final hasta que el jugador elija. Es la única espera sin tope de la campaña.
-- De las 64 combinaciones de enfrentar o evadir, 7 dejan sólo «…», 35 abren «No la dejé irse.» y 22 abren además «La maté yo.». La prueba las recorre todas (`prueba_conciencia`).
+- De las 64 combinaciones de enfrentar o evadir, 7 dejan sólo «…», 35 abren «No la dejé ir.» y 22 abren además «La maté yo.». La prueba las recorre todas (`prueba_conciencia`).
 - Otras tachadas: «Fui yo.» (viernes, siempre: enseña la regla a todos); «Es ella» (viernes) si no escuchó la noticia; «No sé de qué me hablás» después de usarla una vez.
 
 **(Para el dueño: su decisión decía «los puntos habilitan o tachan opciones del final». Se cumple, pero las opciones que se tachan son las de la confesión, no los dos finales. Está en la lista de la sección 15.)**

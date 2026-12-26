@@ -1,7 +1,7 @@
 extends SceneTree
 ## Los puntos invisibles (conciencia.gd): las 64 combinaciones de enfrentar o evadir. HUIR y ENTREGARSE
 ## están siempre; las tachadas de la confesión dan lo que dice la tabla del guion (7 dejan sólo «…», 35
-## abren «No la dejé irse.» y 22 abren además «La maté yo.»); «Perdoname» nunca se habilita; cada valor de
+## abren «No la dejé ir.» y 22 abren además «La maté yo.»); «Perdoname» nunca se habilita; cada valor de
 ## evasión pesa lo mismo; una decisión cuenta una sola vez y vencer() aplica la omisión a las seis.
 const Conciencia = preload("res://conciencia.gd")
 var fallos := 0

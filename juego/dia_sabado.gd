@@ -791,6 +791,9 @@ func _arena_dia(dt: float):
 
 func _deposito():
 	var t: float = p.t_arena
+	# Mientras la linterna de Julián se ve por debajo de la puerta de servicio.
+	if p._rendija.visible and not p.en_patio() and j.inquietud.a_la_vista(p._rendija.global_position, 8.0, .6):
+		_pensar("luz_puerta", Copy.t("sabado.nico_luz_puerta"), true)
 	while _armario < ARMARIOS.size() and t >= ARMARIOS[_armario]:
 		if not j.local.armarios[_armario].abierto:
 			j.sonido.play_fx("chapa", j.local.armarios[_armario].area.global_position)
@@ -822,13 +825,11 @@ func _empujar():
 		return
 	match p.arena:
 		0:
-			if p.salida_abierta() or j.utileria.llave != "nico":
+			if j.utileria.llave != "nico":
 				_pensar("gancho", Copy.t("sabado.nico_gancho"))
 		1:
 			if p.en_patio():
 				_pensar("tranquera", Copy.t("sabado.nico_tranquera"))
-			elif p.traba() == "luz_puerta":
-				_pensar("luz_puerta", Copy.t("sabado.nico_luz_puerta"))
 
 
 func _pensar(id: String, linea: String, una_vez := false):

@@ -182,7 +182,7 @@ func ejecutar():
 	j.desvio.activo = false
 	# La hoja de lectura del Nokio comparte el panel de los papeles: abre, tapa lo demás y cierra con él.
 	h.leer(
-		"Cami", "Lunes 6/11\n\nYo  23:48\nSi no es conmigo no es con nadie. Pensalo", null, {"como": "hilo", "yo": "Yo"}
+		"Cami", "Lunes 6/11\n\nYo  23:48\nSe a que hora salis y se por donde volves", null, {"como": "hilo", "yo": "Yo"}
 	)
 	verificar(h.lector.abierta and h.panel.visible and h.parrafo.text == "", "la hoja de lectura ocupa el panel")
 	verificar(h.lector.paso("6/11 23:48"), "y lleva la cuenta de lo que pasó por la pantalla")

@@ -58,7 +58,7 @@ var COMENTARIOS := {
 	"cliente": {"cerca": Copy.t("camionero.reaccion.cerca"), "mirada": Copy.t("camionero.reaccion.mirada")},
 }
 ## Los que no se pueden encarar con [E]: Nico (sólo en la portada) y Camila (no es nadie con quien hablar).
-const SIN_TRATO := ["nico", "mariana"]
+const SIN_TRATO := ["nico", "mariana", "vec_lito"]
 ## La manera de quedarse clavado, sin retroceder, parpadear ni asentir. En «Ahora no» no la tiene nadie.
 var impasibles: Array[String] = []
 ## Lo que el reparto de la calle no elige: doña Irma (vec_peaton) es canosa, de rodete y cardigan.

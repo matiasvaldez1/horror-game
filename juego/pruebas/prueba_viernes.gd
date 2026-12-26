@@ -202,8 +202,13 @@ func sola():
 	ver(aviso() == Copy.t("viernes.sergio_se_va"), "«Hoy cerrás vos.»: " + aviso())
 	ver(hasta(func(): return d.paso == "camionero", 42.0), "queda solo")
 	ver(hasta(func(): return d.elenco.auto_actual != null, 8.0), "llega un camión")
+	j.nico.position = Vector3(-14, .02, -8)
 	ver(v.texto("surtidor2") == "", "mientras llega no hay nada que cargar")
 	ver(hasta(func(): return d.elenco.estado == "espera", 70.0), "el camionero baja y espera")
+	correr(.5)
+	ver(aviso() != Copy.t("viernes.camionero_pide"), "de lejos no pide")
+	ver(d.indicador() == Copy.t("martes.obj.atender"), "el objetivo es atenderlo: " + d.indicador())
+	j.nico.position = g.posicion("cliente") + Vector3(-3, .02, 0)
 	correr(.5)
 	ver(aviso() == Copy.t("viernes.camionero_pide"), "pide: " + aviso())
 	ver(d.texto("surtidor2") == Copy.t("viernes.prompt_cargar"), "el surtidor ofrece cargar")
@@ -347,6 +352,10 @@ func cubiertas():
 	ver(hasta(func(): return not hombre.raiz.visible, 12.0), "y ya no está")
 	ver(v.pista() == Copy.t("viernes.objetivo.auto"), "queda ir a ver el auto")
 	j.nico.position = Vector3(9.9, 0, 4.6)
+	mirar(Vector3(-20, 1.5, 4.6))
+	correr(.6)
+	ver(aviso() != Copy.t("viernes.nico_cubiertas"), "de espaldas al auto no las ve")
+	mirar(j.cosas_nico.AUTO + Vector3.UP * .5)
 	correr(.6)
 	ver(not j.adentro, "afuera, junto al auto")
 	ver(not hombre.raiz.visible, "al salir no hay nadie")
@@ -408,9 +417,14 @@ func surtidor():
 		if m.layers != bit:
 			ver(false, "una malla suya está en una capa del mundo")
 			break
-	# No se va cuando la mira. A los ocho segundos seguidos, dice su frase, una vez.
+	# No se va cuando la mira. A los ocho segundos seguidos y cerca de la vidriera, dice su frase, una vez.
 	mirar(cabeza)
 	ver(j.inquietud.a_la_vista(cabeza, 90.0, .6), "desde la caja se la ve por la vidriera")
+	correr(9.0)
+	ver(aviso() != Copy.t("viernes.camila_puerta"), "desde la caja no se la oye")
+	j.nico.position = Vector3(1.4, .02, -2.6)
+	mirar(cabeza)
+	ver(j.inquietud.a_la_vista(cabeza, 90.0, .6), "y desde la vidriera también se la ve")
 	correr(7.4)
 	ver(culpa.activa() == Viernes.CULPA and aviso() != Copy.t("viernes.camila_puerta"), "siete segundos: nada")
 	correr(1.2)
@@ -651,6 +665,7 @@ func cierre():
 	tocar("mochila")
 	await process_frame
 	ver(j.cosas_nico.mochila_lugar() == "hombro", "mochila al hombro")
+	ver(v.indicacion() == Copy.t("viernes.objetivo.a_pie"), "y Pendientes ya no la manda a buscar: " + v.indicacion())
 	ver(aviso() != Copy.t("cosas.mochila.cerrada"), "sin «La dejo cerrada»: " + aviso())
 	tocar("auto_nico")
 	ver(aviso() == Copy.t("cosas.auto.tajeado") and d.dia == 3, "el auto no lo saca de acá")

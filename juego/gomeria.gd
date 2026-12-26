@@ -247,7 +247,7 @@ func _banco():
 		g.box(self, Vector3(x, 1.075, 1.9), Vector3(.05, .01, .32), HIERRO).rotation.y = .4
 	# Batea con agua turbia para buscar la pinchadura.
 	g.cyl(self, BATEA + Vector3.UP * .21, .36, .42, "#4b5257", 12)
-	var agua: MeshInstance3D = g.cyl(self, BATEA + Vector3.UP * .37, .33, .01, "#1d2a2c", 12)
+	var agua: MeshInstance3D = g.cyl(self, BATEA + Vector3.UP * .42, .33, .01, "#1d2a2c", 12)
 	agua.material_override = g.material("#22343a")
 	var batea := StaticBody3D.new()
 	add_child(batea)

@@ -79,6 +79,10 @@ var lotes := {}
 var puntos := BoxMesh.new().get_mesh_arrays()
 ## Paredes invisibles del playón: afueras.gd abre la de la ruta y la vuelve a cerrar en el clímax.
 var topes: Array[StaticBody3D] = []
+## Los números que prende la corriente: los visores de los surtidores y los precios del tótem.
+var con_luz_propia: Array = []
+## Las ventanas prendidas de los ranchos del otro lado de la ruta: son del pueblo.
+var ventanas_ranchos: Array = []
 
 
 func build(helper) -> void:
@@ -274,11 +278,19 @@ func enchufar(red):
 		if luz is Light3D:
 			luz.add_to_group("red")
 	red.registrar("playon", _red)
+	red.registrar("pueblo", _red_pueblo)
 
 
 func _red(hay: bool):
 	con_red = hay
 	_alumbrar()
+	for pieza in con_luz_propia:
+		pieza.visible = hay
+
+
+func _red_pueblo(hay: bool):
+	for v in ventanas_ranchos:
+		v.visible = hay
 
 
 func _marquesina() -> void:
@@ -405,10 +417,9 @@ func _surtidor(x: float, num: int) -> void:
 	# El visor queda 2,5 mm detrás de los segmentos apagados: a esa distancia ya no titilan.
 	g.box(n, Vector3(0, 1.47, 0.3205), Vector3(0.7, 0.34, 0.01), "#a7bf86", false, 0.55)
 	for fila in [[1.555, Copy.t("cartel.importe")], [1.4, Copy.t("cartel.litros")]]:
-		g.label(
-			n, fila[1], Vector3(-0.27, fila[0], 0.329), 0.11 if fila[1] == Copy.t("cartel.litros") else 0.15, "#2c3a24"
-		)
-		g.label(n, "88888888", Vector3(0.07, fila[0], 0.328), 0.44, "#9bb37e", 0.0, g.visor)
+		var tam := 0.11 if fila[1] == Copy.t("cartel.litros") else 0.15
+		con_luz_propia.append(g.label(n, fila[1], Vector3(-0.27, fila[0], 0.329), tam, "#2c3a24"))
+		con_luz_propia.append(g.label(n, "88888888", Vector3(0.07, fila[0], 0.328), 0.44, "#9bb37e", 0.0, g.visor))
 	var importe: Label3D = g.label(n, _visor(CARGA_SUPER, 6), Vector3(0.07, 1.555, 0.33), 0.44, "#1b2414", 0.0, g.visor)
 	var litros: Label3D = g.label(
 		n, _visor(CARGA_SUPER / PRECIO_SUPER, 6), Vector3(0.07, 1.4, 0.33), 0.44, "#1b2414", 0.0, g.visor
@@ -416,6 +427,7 @@ func _surtidor(x: float, num: int) -> void:
 	# Los segmentos encendidos se dibujan después de los apagados aunque estén casi en el mismo plano.
 	importe.render_priority = 1
 	litros.render_priority = 1
+	con_luz_propia.append_array([importe, litros])
 	g.label(
 		n,
 		Copy.t(
@@ -738,12 +750,13 @@ func _playon() -> void:
 			g.box(p, Vector3(-0.68 * d, y, 0.143 * d), Vector3(1.0, 0.56, 0.02), fila[2], false, 0.25)
 			g.label(p, fila[1], Vector3(-0.68 * d, y, 0.156 * d), 0.78, "#ffffff", yaw)
 			g.box(p, Vector3(0.52 * d, y, 0.143 * d), Vector3(1.3, 0.62, 0.02), "#0b0c0d")
-			g.label(p, "8888", Vector3(0.52 * d, y, 0.155 * d), 1.12, "#3a120c", yaw, g.visor)
+			con_luz_propia.append(g.label(p, "8888", Vector3(0.52 * d, y, 0.155 * d), 1.12, "#3a120c", yaw, g.visor))
 			var precio: Label3D = g.label(
 				p, "%.3f" % fila[3], Vector3(0.52 * d, y, 0.157 * d), 1.12, "#ff3a1c", yaw, g.visor
 			)
 			precio.modulate = Color(1.6, 0.45, 0.25)
 			precio.render_priority = 1
+			con_luz_propia.append(precio)
 		g.label(p, Copy.t("cartel.precio_litro"), cara * 1.04 + Vector3(0, 2.6, 0), 1.6, "#c9d6f2", yaw)
 		g.label(p, Copy.t("cartel.lleno"), cara * 1.04 + Vector3(0, 2.24, 0), 0.9, "#ffffff", yaw)
 		g.label(p, Copy.t("cartel.servicios"), cara * 1.04 + Vector3(0, 1.27, 0), 0.74, "#c9d6f2", yaw)
@@ -828,7 +841,7 @@ func _campo() -> void:
 			crown.add_to_group("copas")
 	# Las dos ventanas de la derecha quedan a un costado del saludo en el surtidor 2.
 	for x in [-17.3, -15.4, 21.0, 22.28]:
-		g.box(self, Vector3(x, 1.79, -41), Vector3(0.38, 0.28, 0.2), AMBAR, false, 1.4)
+		ventanas_ranchos.append(g.box(self, Vector3(x, 1.79, -41), Vector3(0.38, 0.28, 0.2), AMBAR, false, 1.4))
 
 
 func carga(fraccion: float, pico_afuera := false) -> void:

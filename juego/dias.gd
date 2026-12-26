@@ -403,8 +403,13 @@ func apuntes() -> Array:
 	notas.sort_custom(func(a, b): return a[0] > b[0])
 	var renglones := []
 	for nota in notas:
+		var cuando: int = int(nota[0]) / 1440
 		var minutos: int = int(nota[0]) % 1440
-		renglones.append(["%02d:%02d" % [minutos / 60, minutos % 60], Copy.t(nota[1])])
+		# Lo de hoy lleva la hora; lo de otro día, la fecha.
+		var margen := "%02d:%02d" % [minutos / 60, minutos % 60]
+		if cuando != dia:
+			margen = Tramos.FECHAS[clampi(cuando, 0, Tramos.FECHAS.size() - 1)].left(5)
+		renglones.append([margen, Copy.t(nota[1])])
 	return renglones
 
 
@@ -457,7 +462,7 @@ func texto(id: String) -> String:
 	if del_dia != "" or not vida:
 		return del_dia
 	# La gente del pueblo: lo que el día no usa para otra cosa se puede charlar.
-	if vida.calle.charlas.has(id) or id == vida.rutinas.CACHO:
+	if vida.calle.charlas.has(id) or (id == vida.rutinas.CACHO and vida.rutinas.temas.has(id)):
 		return Copy.t("accion.hablar")
 	return vida.prompt() if vida.atiende(id) else ""
 

@@ -829,7 +829,7 @@ func relato(cabeza: String, cuerpo: String, titulo := "", lugar_placa := ""):
 		l.reparent(_placa)
 	_placa.modulate.a = 0.0
 	_placa_t = 0.0
-	_relato = rotulo(cuerpo, 276, 112, 600, 450, 19, Color(Estilo.HUESO, .92))
+	_relato = rotulo(cuerpo, 276, 84, 600, 450, 19, Color(Estilo.HUESO, .92))
 	_relato.add_theme_font_override("font", Estilo.serif(440))
 	_relato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_relato.vertical_alignment = VERTICAL_ALIGNMENT_TOP

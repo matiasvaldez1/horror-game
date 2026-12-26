@@ -202,7 +202,7 @@ Propuesta para los paquetes de cada día. La columna «Quién» dice qué sistem
 | | Encuentra la colilla | `tension(.5, 2)`; al minuto, `tension(0, 8)` | miércoles |
 | `mie_noche` · `clienta` (culpa) | Desde que ella llega hasta `miercoles.nico_no_entro` | `vedar(true)` … `vedar(false)` | capa de culpa |
 | `mie_noche` · `tapar` | Entra al sendero de noche con la pala | `tension(.5, 4)` | miércoles |
-| | Después del flash en la tranquerita («Eso fue un flash.») | `tension(1, 1)`; cuando el motor se aleja, `tension(0, 8)` | miércoles |
+| | Después del flash en la tranquerita («Me sacaron una foto.») | `tension(1, 1)`; cuando el motor se aleja, `tension(0, 8)` | miércoles |
 
 ### Jueves 16 · siluetas
 

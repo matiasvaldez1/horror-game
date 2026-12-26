@@ -113,12 +113,12 @@ func combinaciones():
 			c[fila[0]] = fila[2]
 		ver(c.callar, "«…» siempre se puede (%d)" % mascara)
 		ver(not c.perdon, "«Perdoname.» no se habilita nunca (%d)" % mascara)
-		ver(c.irse == (n >= 2), "«No la dejé irse.» desde 2 (%d, enfrenta %d)" % [mascara, n])
+		ver(c.irse == (n >= 2), "«No la dejé ir.» desde 2 (%d, enfrenta %d)" % [mascara, n])
 		ver(c.mate == (n >= 4), "«La maté yo.» desde 4 (%d, enfrenta %d)" % [mascara, n])
 		cuenta["mate" if c.mate else ("irse" if c.irse else "callar")] += 1
 	ver(
 		cuenta.callar == 7 and cuenta.irse == 35 and cuenta.mate == 22,
-		"7 dejan sólo «…», 35 abren «No la dejé irse.» y 22 «La maté yo.»: %s" % str(cuenta)
+		"7 dejan sólo «…», 35 abren «No la dejé ir.» y 22 «La maté yo.»: %s" % str(cuenta)
 	)
 
 
