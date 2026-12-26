@@ -77,13 +77,13 @@ codesign --verify --deep --strict "$app"
 
 leeme="$destino/LEEME.txt"
 python3 - "$raiz/herramientas/LEEME-jugador.txt" "$leeme" "$version" "$linea_opinion" \
-	"$(texto portada.autor)" "$(texto portada.desarrollo)" <<'PY'
+	"$(texto portada.autor)" <<'PY'
 import sys
 from pathlib import Path
-plantilla, salida, version, opinion, autor, desarrollo = sys.argv[1:]
+plantilla, salida, version, opinion, autor = sys.argv[1:]
 t = open(plantilla, encoding="utf-8").read()
 controles = (Path(plantilla).resolve().parents[1] / "docs/windows/Controles.txt").read_text(encoding="utf-8").strip()
-t = t.format(controles=controles, version=version, opinion=opinion, autor=autor, desarrollo=desarrollo)
+t = t.format(controles=controles, version=version, opinion=opinion, autor=autor)
 # Windows abre el LEEME con el Bloc de notas: fin de línea CRLF y BOM para los acentos.
 open(salida, "w", encoding="utf-8-sig", newline="\r\n").write(t)
 PY

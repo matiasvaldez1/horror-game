@@ -117,7 +117,7 @@ func ejecutar():
 	verificar(buscar(j.ui.base, "LogoMadrugada") != null, "logo en los créditos")
 	verificar(Copy.t("creditos.sonido") in t and Copy.t("creditos.imagen") in t, "sonido y retratos en créditos")
 	verificar(Copy.t("creditos.gracias") in t, "agradecimiento a quienes prueban")
-	verificar(Copy.t("portada.autor") in t and Copy.t("portada.desarrollo") in t, "autoría sin cambios")
+	verificar(Copy.t("portada.autor") in t, "autoría sin cambios")
 	verificar(buscar(j.ui.base, "Opinion") == null, "link vacío: sin bloque de opinión")
 	verificar(not Copy.t("creditos.opinion_titulo") in t, "link vacío: sin título de opinión")
 

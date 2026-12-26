@@ -49,9 +49,7 @@ def documentos(version, opinion):
 
     plantilla = (ROOT / "herramientas/LEEME-jugador.txt").read_text(encoding="utf-8")
     creditos = plantilla[plantilla.index("CRÉDITOS\n"):]
-    yield "docs/Creditos.txt", creditos.format(
-        autor=texto("portada.autor"), desarrollo=texto("portada.desarrollo")
-    ) + "\n" + (opinion or "Contale a quien te pasó la demo dónde te trabaste y qué te dio miedo.")
+    yield "docs/Creditos.txt", creditos.format(autor=texto("portada.autor")) + "\n" + (opinion or "Contale a quien te pasó la demo dónde te trabaste y qué te dio miedo.")
 
 
 def main():

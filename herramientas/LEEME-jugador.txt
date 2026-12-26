@@ -59,7 +59,6 @@ CRÉDITOS
 --------
 
 Idea y dirección: {autor}
-{desarrollo}
 Motor: Godot Engine (godotengine.org/license), licencia MIT.
 Tipografías: EB Garamond, Barlow, Oswald, Caveat, Cousine y DSEG7 (SIL Open Font License 1.1) y
 Special Elite (Apache License 2.0). Los textos completos están en el juego,

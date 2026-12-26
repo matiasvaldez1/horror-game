@@ -122,7 +122,7 @@ static func creditos(hud, padre: Control, foco := false):
 	var version := Copy.t("portada.version", {"version": ProjectSettings.get_setting("application/config/version")})
 	Estilo.texto(padre, version, 98, 124, 12, Estilo.TENUE, Estilo.LETRA)
 	var izq := [
-		[Copy.t("portada.autoria"), Copy.t("portada.autor"), Copy.t("portada.desarrollo")],
+		[Copy.t("portada.autoria"), Copy.t("portada.autor")],
 		[Copy.t("portada.fuentes"), Copy.t("portada.licencias")],
 		[Copy.t("creditos.motor_titulo"), Copy.t("portada.motor")],
 	]
@@ -139,9 +139,6 @@ static func creditos(hud, padre: Control, foco := false):
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 			l.add_theme_constant_override("line_spacing", 2)
-			if parte.size() > 2:
-				texto(hud, padre, parte[2], Vector2(columna[1], y + 39), Vector2(452, 20), 13, Estilo.TENUE)
-				y += 20
 			y += maxf(70.0, 30.0 + l.get_minimum_size().y)
 	bloque_opinion(
 		hud, padre, Vector2(236, 400), 680, Copy.t("creditos.opinion_titulo"), Copy.t("creditos.opinion"), foco

@@ -5815,9 +5815,6 @@ Idea y dirección
 `portada.autor`
 matiasvaldez1
 
-`portada.desarrollo`
-Desarrollo asistido por Claude y Codex
-
 `portada.motor`
 Godot Engine  ·  godotengine.org/license
 
